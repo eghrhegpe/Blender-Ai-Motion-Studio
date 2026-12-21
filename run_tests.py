@@ -43,7 +43,8 @@ AUDITS = (
 # Core gates: if one fails, stop and return non-zero. Keep this list small and about lesson delivery.
 GATES = (
     ("unit tests", [sys.executable, "-m", "unittest", "test_publish", "test_publish_crash",
-                    "test_course_library", "test_toolchain", "test_run_tests", "test_camera_track"]),
+                    "test_course_library", "test_toolchain", "test_run_tests", "test_camera_track",
+                    "test_native_signature"]),
     ("test_edits.py", [sys.executable, "test_edits.py"]),
     ("test_native_replay.py", [sys.executable, "test_native_replay.py"]),
     ("test_bow_intent.py", [sys.executable, "test_bow_intent.py"]),
