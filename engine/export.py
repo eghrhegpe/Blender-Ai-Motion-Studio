@@ -4,6 +4,7 @@ from mathutils import Matrix
 sys.path.insert(0,str(Path(__file__).parent))
 from scene import *
 from mesh_ops import edit
+from snapshot_rows import render_rows
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
 ops=bpy.ops
@@ -20,12 +21,7 @@ def snap(churn=()):
   keys[ob]=key
   if key not in meshes:
    wire[key]=[[list(v.co) for v in m.vertices],[list(e.vertices) for e in m.edges],[[*t.vertices,t.polygon_index] for t in m.loop_triangles]]
-   if len(m.loop_triangles):
-    # 第 7 列是面材质槽索引（0 = 默认主色），供 GPU 调色板使用
-    meshes[key]=[[*m.vertices[k].co,*(m.vertices[k].normal if t.use_smooth else t.normal),m.polygons[t.polygon_index].material_index] for t in m.loop_triangles for k in t.vertices]
-   else:
-    # 线框网格（如尚未挤出的圆环）：每个顶点重复 3 次的退化三角形，保持取景/阴影统计可用
-    meshes[key]=[[*v.co,0.,0.,1.,0] for v in m.vertices for _ in range(3)]
+   meshes[key]=render_rows(m, wire[key][0])
   ev.to_mesh_clear()
   a.append([key,list(ob.location),list(ob.rotation_euler),list(ob.scale),ob.name])
  snaps.append(a)

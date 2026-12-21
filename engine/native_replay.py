@@ -6,7 +6,7 @@ from pathlib import Path
 from pprint import pformat
 import re
 
-SOURCES = ("scene.py", "mesh_ops.py", "export.py")
+SOURCES = ("scene.py", "mesh_ops.py", "snapshot_rows.py", "export.py")
 RUNTIME = '''
 def main():
     import argparse
