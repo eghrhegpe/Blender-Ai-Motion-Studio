@@ -119,6 +119,7 @@ python3 -m unittest test_publish test_publish_crash test_course_library test_too
 - `test_lessons.py`：点 `#backFrame` 后先 `blur()` 再按 `ArrowRight`，修掉按钮保持焦点导致全局逐帧快捷键不响应的测试缺陷。
 - `test_share.py`：动画 WebP 改用 Pillow 解码校验（并允许 libwebp_anim 合并相同帧），兼容 ffmpeg 4.x。
 - `run_tests.py`（新）：跨平台测试入口（默认 / `--browser` / `--full` 三档）。
+- 上游 `2e49858` 引入、随后由上游 `8b16ee5` 修复的两处回归（云主机回归测试发现并回报）：`engine/check.py` 步骤级校验入口漏了 `VERT`/`EDGE`（verts/edges expect 永不触发）；`test_edits.py` 对 `EXIT` 带 expect 的报错文案断言过期。本轮同步把 `test_native_replay.py` 中 skirt 的期望步数更新为重建后的 76 步。
 - `pyproject.toml` / `README.md`：Python 版本与跨平台说明更新。
 
 ## 6. 在云主机实测通过的用例（Linux Chromium 146 + Blender 5.2.5 + llvmpipe）
@@ -127,7 +128,7 @@ python3 -m unittest test_publish test_publish_crash test_course_library test_too
 | --- | --- | --- |
 | `unittest test_publish test_publish_crash test_course_library test_toolchain` | 发布回滚/崩溃恢复、课程库索引、工具链发现 | 约 8.5 s（22 个用例） |
 | `test_edits.py` | 预览全链路（Blender 导出 + 几何检查 + 字体渲染） | 约 37–72 s（上游新增断言后实测 72 s） |
-| `test_native_replay.py` | cup 21 步 / skirt 41 步独立重放与原导出一致 | 约 40 s |
+| `test_native_replay.py` | cup 21 步（通过）/ skirt 76 步（**上游回归，见第 7 节**） | 约 47 s |
 | `test_bow_intent.py` | 蝴蝶结 10 步正/负例 + 选点证据 | 约 22 s |
 | `test_bow_transfer.py` | 蝴蝶结迁移基准 20 组 / 60 次试验评分 | 约 7 s |
 | `test_course.py` | 两步合成课 build/preview/pack、锁、失败保留、独立解包回放 | 约 54 s |
@@ -140,5 +141,6 @@ python3 -m unittest test_publish test_publish_crash test_course_library test_too
 - **成片文字不会跨平台逐像素一致**：Linux 用 Noto Sans CJK SC，Windows 用微软雅黑，字宽/字形略异。需要一致成片时，把同一份字体文件通过 `MOTION_STUDIO_FONT` / `MOTION_STUDIO_FONT_BOLD` 指给两边。构建回执只校验课程与引擎哈希，不校验字体文件。
 - **动画 WebP 校验**：云主机 ffmpeg 4.4 不能解码动画 WebP，`test_share.py` 已改用 Pillow；如果后续需要 ffmpeg 侧回读，需要升级 ffmpeg ≥ 5。
 - **依赖 desk 成品的浏览器测试**：`test_focus.py`、`test_practice.py`、`test_transfer.py` 写死了 `build/desk/output/desk/index.html` 的特定帧（如 23/24/60/61/63/10374/10386…），`test_sync.py` 需要 `build/desk/desk.json`。云主机用 llvmpipe 构建 desk（64 步）耗时较长，本次未跑；可在 Windows 本地跑，或在云主机后台先 `python3 studio.py build desk` 再跑。
+- **`test_native_replay.py` 的 skirt 用例**：上游 `2e49858` 把 skirt 重建为 76 步后，独立重放与直接导出的控制笼拓扑/选区一致，但求值网格（细分+实体化修改器）顶点坐标在约第 59 步快照出现约 2e-5 级浮点漂移，测试按 5 位小数四舍五入精确比对会报 `AssertionError: ('skirt same-version', 59)`。该失败只涉及上游新课程/引擎，与本轮跨平台改动无关；未擅自放宽容差，需上游确认是求值顺序噪声还是几何偏差。
 - **`test_lessons.py --full`**：四门正式课全量构建（cup/chair/desk/bow）在软件渲染下很慢；本次记录见最终交付说明，若未跑完不要当作已验证。
 - **其他工作副本**：`/home/user/Doubao/chats/38461397816509186/motion-studio` 是另一个会话留下的并行副本（含未提交改动），本次未动它；合并或丢弃后建议删除，只保留 `/home/user/motion-studio`。
