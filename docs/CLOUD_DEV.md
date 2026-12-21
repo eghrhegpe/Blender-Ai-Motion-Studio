@@ -1,5 +1,9 @@
 # 云端开发环境（Linux 云主机）交接
 
+[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [性能哨兵](PERFORMANCE.md) · [课程节奏](COURSE-PACING.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
+
+> 这是某台特定 Linux 云主机的交接快照（固定路径、密钥指纹与已装版本会随环境变化）。换机或环境变动时，依赖与复现要求以 [README](../README.md) 和 [贡献指南](../CONTRIBUTING.md) 为准。
+
 这份文档写给明天什么都不记得的人：照做就能把仓库拉起来、跑构建、跑测试并推回 GitHub。
 
 ## 1. 仓库固定位置
@@ -143,4 +147,3 @@ python3 -m unittest test_publish test_publish_crash test_course_library test_too
 - **依赖 desk 成品的浏览器测试**：`test_focus.py`、`test_practice.py`、`test_transfer.py` 写死了 `build/desk/output/desk/index.html` 的特定帧（如 23/24/60/61/63/10374/10386…），`test_sync.py` 需要 `build/desk/desk.json`。云主机用 llvmpipe 构建 desk（64 步）耗时较长，本次未跑；可在 Windows 本地跑，或在云主机后台先 `python3 studio.py build desk` 再跑。
 - **`test_native_replay.py` 的 skirt 用例偶发漂移**：上游 `2e49858` 重建的 skirt（76 步）在两次云主机回归中曾出现一次 `('skirt same-version', 59)` 失败——独立重放与直接导出的控制笼拓扑/选区一致，但求值网格（SUBSURF+SOLIDIFY 修改器）顶点坐标在该快照差约 2e-5，越过测试 5 位小数四舍五入的精确比对边界；同一提交后续复跑又通过，判断为非确定性的求值浮点噪声（上游新课程/引擎侧，与本轮跨平台改动无关）。未擅自放宽容差，若再次出现建议上游按容差比对或固定求值顺序。
 - **`test_lessons.py --full`**：四门正式课全量构建（cup/chair/desk/bow）在软件渲染下很慢；本次记录见最终交付说明，若未跑完不要当作已验证。
-- **其他工作副本**：`/home/user/Doubao/chats/38461397816509186/motion-studio` 是另一个会话留下的并行副本（含未提交改动），本次未动它；合并或丢弃后建议删除，只保留 `/home/user/motion-studio`。

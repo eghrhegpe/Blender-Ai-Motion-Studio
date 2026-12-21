@@ -6,15 +6,17 @@
 
 ## 先逛逛
 
-- [README.md](README.md)：项目在做什么、构建与打包命令、课程 JSON 语法、查看器操作。
-- [MODELING.md](MODELING.md)：建模命令与 Blender 操作怎么对应。
-- [docs/CLOUD_DEV.md](docs/CLOUD_DEV.md)：Linux 云主机的依赖位置和复现环境。
+- [README.md](README.md)：项目在做什么、构建与打包命令、课程 JSON 语法、查看器操作，以及按角色整理的文档入口。
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：各层管什么，以及改动后先验证哪一层。
 - [docs/PERFORMANCE.md](docs/PERFORMANCE.md)：性能哨兵、L0 操作次数契约与 L1 探针。
+- [docs/CLOUD_DEV.md](docs/CLOUD_DEV.md)：Linux 云主机的依赖位置和复现环境。
+- [docs/SOURCES.md](docs/SOURCES.md)：现有素材的可核对出处与待确认的授权范围。
+- [MODELING.md](MODELING.md)：建模命令与 Blender 操作怎么对应。
 - 写课或改课前，可以看看 [.agents/skills/motion-studio-course/SKILL.md](.agents/skills/motion-studio-course/SKILL.md)。
 
 ## 把环境跑起来
 
-需要 Python 3.12+、Blender 5.2、FFmpeg、Node.js（生成跟练页）、中文字体和 OpenGL 3.3；Windows、macOS、无窗口 Linux 都行。找不到程序时怎么指定，见 README 的「构建与打包课程」。
+需要 Python 3.12+、Blender 5.2、FFmpeg、Node.js（生成跟练页）、中文字体和 OpenGL 3.3；Windows、macOS、无窗口 Linux 都行。依赖版本和找不到程序时怎么指定，统一见 README 的[构建与打包课程](README.md#构建与打包课程)；云主机的固定环境见 [docs/CLOUD_DEV.md](docs/CLOUD_DEV.md)。
 
 ```bash
 python -m pip install --group runtime   # 运行、构建与打包课程
@@ -38,8 +40,9 @@ python -m pip install --group dev       # 额外装 Playwright，跑浏览器回
 python run_tests.py
 ```
 
-它会跑单元测试、性能契约、编辑/构建/打包/分享、原生重放等。按你改的地方再补：
+它会跑单元测试、性能契约、编辑/构建/打包/分享、原生重放等，各脚本覆盖什么见 README 的[回归测试](README.md#回归测试)。按你改的地方再补：
 
+- 只改文档或文档链接：跑 `python test_docs.py`（已包含在 `run_tests.py` 默认套件里，约 0.5 s），会查相对链接、图片、README 任务锚点和 docs 顶栏导航。
 - 改了跟练页或浏览器交互：`python run_tests.py --browser`，或单独跑 `test_viewer_keyboard.py`、`test_focus.py`、`test_practice.py`、`test_transfer.py`。
 - 改了课程、导出或几何行为：跑对应测试，必要时 `python run_tests.py --full`（会完整构建 cup/chair/desk/bow，慢一点）。课程步骤或暂停点变了，记得同步核对 `test_lessons.py` 里的预期步数、暂停点和对象数。
 - 改了渲染或 `gpu.py`、`film.py`、`cut.py` 这些热路径：跑 `python test_perf_contract.py` 和 `python perf_probe.py`。
@@ -68,6 +71,7 @@ python run_tests.py
 
 - 文档主要是中文，命令、路径、环境变量和代码标识符保持原样，方便直接复制。
 - 新功能或行为变化，记得同步更新 README、`docs/` 或 [.agents/skills/motion-studio-course/SKILL.md](.agents/skills/motion-studio-course/SKILL.md) 里受影响的说明。
+- 新增或移动文档时，顺手更新 README 的“按角色找文档”入口；`docs/` 下的专题文档在标题后留同一行顶栏导航，再跑一下 `python test_docs.py` 查链接和锚点。
 - 给学员看的提示语尽量具体、能照着做，和实际按键、鼠标动作对得上。
 
 ## 提 PR 时写这些就够了
@@ -77,7 +81,7 @@ python run_tests.py
 3. 有没有改画面、性能或课程步骤，怎么验证的；
 4. 还有哪些平台/环境没验证，或已知的小风险。
 
-维护者可能请你拆小一点、补个测试或补句文档，都不算刁难。代码贡献按本仓库的 [MIT 许可证](LICENSE) 授权；课程、独立文档和素材的授权范围见[许可范围](LICENSE-SCOPE.md)。个人维护，回复可能慢一点，见谅。
+维护者可能请你拆小一点、补个测试或补句文档，都不算刁难。代码贡献按本仓库的 [MIT 许可证](LICENSE) 授权；课程、独立文档和素材的授权范围见[许可范围](LICENSE-SCOPE.md)。提交文档或课程内容时，默认沿用该文件原有的权利声明；想保留别的授权，在 PR 里说一声就行。用第三方素材前，先按[素材出处](docs/SOURCES.md)记下来源、确认能不能再分发。个人维护，回复可能慢一点，见谅。
 
 ---
 
@@ -96,8 +100,8 @@ python -m pip install --group dev       # plus Playwright for browser tests
 
 **Working style.** Branch off latest `master`; when several people or agents touch `engine/`, use `git worktree` (see README “并发”). Keep PRs small and focused; don't reformat unrelated files or change existing line endings (`engine/page.py` uses CRLF). Don't commit `build/`, `releases/`, `archive/`, generated media or `__pycache__/`. Say what changed and why in commits; don't present guesses as verified facts.
 
-**Tests.** Start with `python run_tests.py`. Add `--browser` for viewer/keyboard changes and `--full` for full course builds when needed. For render hot paths (`gpu.py`, `film.py`, `cut.py`), run `python test_perf_contract.py` and `python perf_probe.py`. Measure first, never fake performance wins by cutting frames, quality or teaching content, and don't raise contract ceilings without explaining why in the same PR. Intentional visual changes should update locked baselines in the same PR; refactors should keep pixels identical.
+**Tests.** Start with `python run_tests.py`. Add `--browser` for viewer/keyboard changes and `--full` for full course builds when needed. For render hot paths (`gpu.py`, `film.py`, `cut.py`), run `python test_perf_contract.py` and `python perf_probe.py`. Docs links, anchors and navigation are checked by `python test_docs.py` (part of `run_tests.py`); when adding or moving docs, update README's role-based entry and the shared `docs/` top nav. Measure first, never fake performance wins by cutting frames, quality or teaching content, and don't raise contract ceilings without explaining why in the same PR. Intentional visual changes should update locked baselines in the same PR; refactors should keep pixels identical.
 
 **Courses.** Put lessons in `courses/<id>/<id>.json`, check frames with `python studio.py preview <id>` or `frames`, verify geometry with step/chapter `expect` assertions, and use `build`/`pack` when you need a full release. Read the course skill before writing or revising one.
 
-**PRs.** Tell us what changed, which tests you actually ran, whether visuals/performance/steps changed, and what remains unverified. Code contributions are licensed under [MIT](LICENSE); course content, standalone docs and assets are outside that grant — see [license scope](LICENSE-SCOPE.md). Replies may be slow: this is a one-person project.
+**PRs.** Tell us what changed, which tests you actually ran, whether visuals/performance/steps changed, and what remains unverified. Code contributions are licensed under [MIT](LICENSE); course content, standalone docs and assets are outside that grant — see [license scope](LICENSE-SCOPE.md). Doc and course contributions keep the file's existing rights notice unless you say otherwise in the PR; record third-party sources in [docs/SOURCES.md](docs/SOURCES.md) before reusing them. Replies may be slow: this is a one-person project.

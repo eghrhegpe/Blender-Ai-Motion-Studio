@@ -17,11 +17,18 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 
 **按任务找入口：**[写课程](#写一节课) · [原生重放](#复现这个蝴蝶结) · [构建与打包](#构建与打包课程) · [整理课程库](#查看与存放课程) · [逐帧跟练](#逐帧跟练) · [生成分享素材](#分享素材)。
 
-[构建性能与复现](docs/PERFORMANCE.md) · [课程节奏与成片记录](docs/COURSE-PACING.md) · [架构边界](docs/ARCHITECTURE.md) · [素材出处](docs/SOURCES.md)
+**按角色找文档：**
+
+| 角色 | 先看 |
+| --- | --- |
+| 学课程、跟练 | [逐帧跟练](#逐帧跟练) · [查看与存放课程](#查看与存放课程) · [START.txt](START.txt) |
+| 写或改课程 | [写一节课](#写一节课) · [命令和显示](#命令和显示) · [建模提示词](MODELING.md) · [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md) |
+| 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [性能哨兵与复现](docs/PERFORMANCE.md) · [回归测试](#回归测试) · [贡献指南](CONTRIBUTING.md) |
+| 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [素材出处](docs/SOURCES.md) · [云主机交接](docs/CLOUD_DEV.md) · [许可范围](LICENSE-SCOPE.md) |
 
 给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数、查看器操作和技术约定仍以本文档为准。
 
-**许可：**项目自有源码按 [MIT](LICENSE) 授权；课程、图片、视频等不在本次授权内，见[许可范围](LICENSE-SCOPE.md)。
+**许可：**项目自有源码按 [MIT](LICENSE) 授权；课程、独立文档、图片、视频等不在本次授权内，见[许可范围](LICENSE-SCOPE.md)。
 
 ## 复现这个蝴蝶结
 
@@ -166,6 +173,7 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 
 - 跨平台一键入口：`python run_tests.py` 依次运行默认离线套件（不需要浏览器或预构建成品）；加 `--browser` 追加一个两步合成课的浏览器键盘与回放冒烟，加 `--full` 追加四门正式课的完整构建。可用 `--blender`、`--browser-path` 指定程序路径。
 - `python test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。`python test_toolchain.py` 覆盖 Blender、浏览器、字体与 GL 后端的跨平台发现规则。
+- `python test_docs.py` 是文档区哨兵（约 0.5 s，不需要 Blender 或浏览器）：检查全部 Markdown 的相对链接与图片、页内锚点、`docs/` 统一顶栏导航、README 角色入口是否覆盖所有文档，以及文档中提到的脚本入口是否存在。
 - `python test_perf_contract.py` 是性能哨兵：在合成夹具上校验 `perf/contracts.json` 里的 L0 操作次数契约（上传、全屏绘制、字体加载、历史扫描、快照解析），并主动注入五类性能缺陷验证哨兵确实会失败。`python perf_probe.py` 运行 L0 + 八个带硬时间预算的 L1 探针，详见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
 - `python test_edits.py` 还会重开四步 EXIT 样例，检查对象模式和网格。将指定 Blender 所在目录放到 PATH 开头可切换版本。
 - `python test_lessons.py` 在临时副本内完整构建 cup、chair、desk、bow，重开模型并全量解码有声、静音视频。可加 `--blender <exe绝对路径>`。课程变更后复核脚本中的预期步数、暂停点和对象数。

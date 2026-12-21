@@ -1,6 +1,6 @@
 # 架构边界：从课件源到正式交付
 
-[项目首页和使用命令](../README.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md) · [构建性能与复现](PERFORMANCE.md) · [素材出处](SOURCES.md)
+[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [性能哨兵](PERFORMANCE.md) · [课程节奏](COURSE-PACING.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
 
 Motion Studio 不重新实现 Blender。它把可执行的建模步骤做成能看、能跟练、能从空场景复现的课程。
 
