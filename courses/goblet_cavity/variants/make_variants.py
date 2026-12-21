@@ -1,6 +1,6 @@
 """Generate two proportion-transfer experiments from the goblet control-ring skeleton.
 
-Same 44 steps / same command vocabulary as courses/goblet/goblet.json:
+Same 44 steps / same command vocabulary as courses/goblet_cavity/goblet_cavity.json:
 CYL -> S -> S Z -> G Z -> APPLY -> TAB -> CUT 5 -> 5 ring scales/moves ->
 2 extra CUT/LOOP pairs -> FACE -> I -> 5x(E Z + S) -> EXIT -> SUB 1 -> SMOOTH.
 Only ring heights, radii, inset and cavity depths are parameterised.

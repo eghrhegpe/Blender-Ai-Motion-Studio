@@ -1,6 +1,6 @@
 """Assert generic vessel geometry for both proportion-transfer variants.
 
-Usage: python3 courses/goblet/variants/verify_variants.py /tmp/variants
+Usage: python3 courses/goblet_cavity/variants/verify_variants.py /tmp/variants
 where /tmp/variants/<name>/probe.json is the output of vessel_probe.py.
 """
 import json
