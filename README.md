@@ -1,5 +1,18 @@
 # Motion Studio · V17
 
+一个可以播放、暂停、观察、回退、检查的三维建模教学软件。
+
+AI不仅能教你如何通过blender快捷键，加速人工建模速度，还能亲自上上手，为你复现电脑控制的建模过程。
+
+用户可以：
+1. 暂停在某个顶点操作发生之前。
+2. 对比操作前后的拓扑。
+3. 切换线框和实体显示。
+4. 旋转视角观察模型。
+5. 重复播放某个难懂的步骤。
+6. 把某个步骤导出成独立教学视频。
+
+# 构建方式：
 在 Windows 项目根目录运行。需要 Python 3.14、Blender 5.2、微软雅黑、OpenGL 3.3、FFmpeg、Node.js。默认从 PATH 或标准安装目录寻找 Blender，支持用 --blender 指定 exe。
 
     python -m pip install -r requirements.txt
@@ -104,3 +117,15 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤、按键、动作相位和场景时间，snapshot 选择 Blender 快照。视频和 web_track.py 共用该采样器和 film.data。教学插值只影响显示。网页按视频呈现时间查找最近的状态，缺少视频帧回调时按播放时钟估算。片头片尾展示成品，视频转场、指针、材质与相机不绑定到自由观察视图。
 
 构建目录的 lesson.ir.json 含 steps 和稀疏 track。记录按 [起始帧, 从零计的步骤, 快照号, 活动物体世界坐标覆盖或 null, 顶点边面选区] 排列，快照 0 是空场景。页面内嵌轨道和几何库。修改器导致编辑笼与求值网格计数不同时跳过选区。运行 python test_sync.py build/desk/desk.json 对照所有帧的三角形位置和适用选区，浏览器回归见 test_lessons.py --edge。
+
+## 明确五条禁区：
+
+不要把 Motion Studio 做成 Blender 的竞争者，而要做成 Blender 缺少的那一层——能够把三维建模过程变成可交互、可解释、可重复学习的内容。
+
+禁区	原因
+不自研完整网格编辑内核	Blender 已经做得很好
+不自研通用曲线算法库	直接复用 Blender
+不自研完整骨骼系统	没有必要
+不为每个模型开发专属动画引擎	避免课程分裂
+不把所有教学过程烘焙成视频	保留交互能力
+真正值得自研的只有教学编排、状态记录、视觉解释和交互播放。
