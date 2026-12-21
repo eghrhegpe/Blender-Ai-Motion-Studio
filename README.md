@@ -198,6 +198,8 @@ Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤�
 
 第 64–66 步可用 `python courses/bow/notch_evidence.py <模型输出目录>/topology.json` 查看只读证据：新切出的飘带底边中点、两端顶点和抬升量。它检查编辑网格，不拿镜像、细分后的外观替代选点验证。两处都可用 `python test_bow_intent.py --blender <路径>` 复测正确样本和跑得完却选错轴/顶点的负例。
 
+研究用途：[燕尾几何迁移盲测](courses/bow/TRANSFER.md)可选择运行，不属于课程。
+
 
 按真实教程结构重写 `courses/bow/bow.json`（78 步、5 章、3 个物体、288 个暂停点），并在引擎里补齐它用到的命令。不复用这些命令的既有课程产物不变。
 
