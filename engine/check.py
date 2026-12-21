@@ -33,7 +33,11 @@ for i, row in enumerate(events):
         assert shown == cue and f >= cue.frame+cue.travel, (i,f,cue)
         if '左键' in cue.text or cue.text.startswith('单击'):
             np.testing.assert_allclose(position(starts12[i]+cue.frame),target(i,cue.frame))
-    if op in ('CUT','BOUNDARY','LOOP','BEVEL','I','E'):
+    if op=='CHECKER':
+        from overlay import topo
+        assert len(topo[i]['sel'][0])==len(topo[i-1]['sel'][0])//2>0
+        assert not topo[i]['sel'][1] and not topo[i]['sel'][2]
+    if op in ('CUT','BOUNDARY','LOOP','BEVEL','I','E') or (op=='S' and S[i]['in_edit']):
         from overlay import topo,editstate
         rec=topo[i]
         if op=='CUT':

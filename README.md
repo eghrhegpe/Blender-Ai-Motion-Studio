@@ -61,6 +61,18 @@
 - G/S/R 在编辑模式下也可用，只作用于当前选中的顶点/边/环线（如 LOOP 之后 G X 0.3 把环线推远，S Z 1.2 把环线撑高）。物体态快照取修改器求值后的网格，SUB 1..3 添加细分曲面修改器（Ctrl+1/2/3），SMOOTH 对当前物体全部面开启平滑着色（右键 → 平滑着色）。二者只允许在物体模式。示例见 courses/bow/bow.json（蝴蝶结：压扁→收腰→细分→支撑线→撑翼与褶皱→束带→飘带→缎面材质，共 48 步）。
 - python test_edits.py 测试不同边数、重复切割、单边倒角与无效命令。python test_course.py 测试独立构建与打包。build/<id>/output/<id>/topology.json 按步骤索引记录几何、选区和鼠标目标。
 
+## 圆环与线框课程（courses/skirt）
+
+`python studio.py build skirt` 构建 JK 百褶裙（12 步 3 章）。在 V14 基础上新增以下命令，只影响使用它们的课程，cup 的 23 张预览帧与 V14 逐字节一致。
+
+- `CIRC` 添加 32 顶点、半径 1 m、无填充的圆环（线框）。`CRAD 0.16` 紧跟 CIRC，演示 F9「添加圆环」把半径改为 0.16 m；数值自动写入按键和提示。线框网格在 mesh.json 中以「每顶点重复 3 次」的退化三角形保存，导出末端的流形检查放宽为允许边界边（开放曲面）。
+- 无面线框在视口里用浅色线 + 金色选中线绘制，并在物体模式显示；进入编辑模式后照常按「黑线金点」叠加。
+- `TOP`（小键盘. 小键盘7）、`FRONT`（小键盘1）只切视角，可放在任意模式。仰角 90° 为顶视、0° 为正视；仰角接近 0° 时着色器自动关闭地面网格、红绿轴线与投影。
+- `VMODE`（1）顶点选择模式、`ALL`（A）全选、`CHECKER`（F3 间隔式弃选 Enter）按极角排序隔一个留一个，F3 搜索框在右栏按键高亮前后显示。
+- 编辑模式下的 `S 0.85`、`S 1.65` 缩放当前选中的顶点（轴心为选中顶点中点），与物体模式 S 共用命令；插值复用 origins 机制，缩放过程平滑。
+- 取景 `fit` 对包围盒最大边小于 1 m 的物体不再套用 227 的上限，取景由画布边距约束；大尺寸课程取景不变。
+- 线框网格没有三角面时，导出与 check 用顶点重复的退化三角形对齐 origins/triangles；check 额外断言 CHECKER 后选区减半且无边、面被选中。
+
 ## 开发与备份
 
 engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Blender 导出，timeline.py 和 pointer.py 编排输入，film.py、gpu.py、overlay.py、cut.py 绘制，render.py 与 page.py 输出。engine/check.py 对照 Blender 快照验证操作结果。build/ 可重建。releases/ 和 archive/ 不在 Git 中，需要另行备份。

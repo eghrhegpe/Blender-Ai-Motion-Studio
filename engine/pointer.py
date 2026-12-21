@@ -31,7 +31,7 @@ for i,row in enumerate(events):
     base=starts12[i]
     a=base+row[0].frame
     b=base+row[-1].frame
-    if op in ('CYL','TOR','ADD'):
+    if op in ('CYL','TOR','ADD','CIRC'):
         x=110 if op=='TOR' else 279
         point(a,(x+32,281))
         point(base+row[1].frame,(x+153,341))
@@ -58,6 +58,11 @@ for i,row in enumerate(events):
         point(a,(440,344))
         point(base+row[1].frame,(265,700),'L')
         point(b,(265,700))
+        point(b+35,(822,353))
+    if op=='CRAD':
+        point(a,(440,344))
+        point(base+row[1].frame,(217,670),'L')
+        point(b,(217,670))
         point(b+35,(822,353))
 times=sorted(path)
 
