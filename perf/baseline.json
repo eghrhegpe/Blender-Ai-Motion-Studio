@@ -1,0 +1,381 @@
+{
+  "generated": "2026-12-22T00:14:59+0800",
+  "platform": "linux",
+  "python": "3.12.11",
+  "l0": {
+    "status": "ok",
+    "wall_s": 2.47,
+    "budget_s": 8.0,
+    "payload": {
+      "kind": "L0",
+      "l0": {
+        "_import": {
+          "film.data": 514,
+          "history.scan_steps": 5135,
+          "snapshot.file_parse": 1
+        },
+        "static_shot": {
+          "first": {
+            "cut.shot": 1,
+            "film.data": 1,
+            "film.frame": 1,
+            "font.load": 10,
+            "gpu.fullscreen_draw": 1,
+            "gpu.mat_upload": 1,
+            "gpu.material_data": 1,
+            "gpu.mesh_upload": 1,
+            "gpu.mesh_vertices": 36,
+            "gpu.readback": 1,
+            "gpu.render": 1,
+            "history.scan_steps": 15,
+            "ir.sample": 1
+          },
+          "rest": {
+            "cut.shot": 4,
+            "ir.sample": 4
+          },
+          "frames": 5,
+          "size": [
+            1440,
+            810
+          ]
+        },
+        "camera_only": {
+          "frames": 5,
+          "counters": {
+            "gpu.fullscreen_draw": 5,
+            "gpu.mat_upload": 5,
+            "gpu.material_data": 5,
+            "gpu.mesh_upload": 5,
+            "gpu.mesh_vertices": 180,
+            "gpu.readback": 5,
+            "gpu.render": 5
+          }
+        },
+        "distinct_frames": {
+          "frames": 5,
+          "counters": {
+            "cut.shot": 5,
+            "film.data": 5,
+            "film.frame": 5,
+            "font.load": 2,
+            "gpu.fullscreen_draw": 5,
+            "gpu.mat_upload": 5,
+            "gpu.material_data": 5,
+            "gpu.mesh_upload": 5,
+            "gpu.mesh_vertices": 180,
+            "gpu.readback": 5,
+            "gpu.render": 5,
+            "history.scan_steps": 75,
+            "ir.sample": 5
+          }
+        },
+        "hero_frame": {
+          "frames": 1,
+          "counters": {
+            "cut.hero": 1,
+            "film.data": 2,
+            "font.load": 4,
+            "gpu.fullscreen_draw": 1,
+            "gpu.mat_upload": 1,
+            "gpu.material_data": 1,
+            "gpu.mesh_upload": 1,
+            "gpu.mesh_vertices": 36,
+            "gpu.readback": 1,
+            "gpu.render": 1,
+            "history.scan_steps": 10
+          }
+        },
+        "magnifier_frame": {
+          "frames": 1,
+          "counters": {
+            "cut.shot": 1,
+            "film.data": 1,
+            "film.frame": 1,
+            "film.magnifier": 1,
+            "font.load": 2,
+            "gpu.fullscreen_draw": 2,
+            "gpu.mat_upload": 2,
+            "gpu.material_data": 2,
+            "gpu.mesh_upload": 2,
+            "gpu.mesh_vertices": 72,
+            "gpu.overlay": 2,
+            "gpu.overlay_readback": 2,
+            "gpu.readback": 2,
+            "gpu.render": 2,
+            "history.scan_steps": 15,
+            "ir.sample": 1
+          }
+        },
+        "font_warm": {
+          "rest": {
+            "font.load": 0
+          }
+        },
+        "snapshot_frames": {
+          "rest": {
+            "snapshot.file_parse": 0
+          },
+          "import_parse_count": 1
+        }
+      },
+      "status": "ok",
+      "wall_s": 2.33
+    },
+    "violations": [],
+    "contracts_checked": true
+  },
+  "l1": [
+    {
+      "id": "P01",
+      "title": "空场景（固定像素/回读成本）",
+      "kind": "P01",
+      "probe": {
+        "fixed_ms": 57.27,
+        "samples_ms": [
+          57.27,
+          55.82,
+          57.94
+        ],
+        "counters": {
+          "gpu.fullscreen_draw": 4,
+          "gpu.material_data": 4,
+          "gpu.readback": 4,
+          "gpu.render": 4
+        }
+      },
+      "status": "ok",
+      "wall_s": 1.02,
+      "budget_s": 3.0
+    },
+    {
+      "id": "P02",
+      "title": "静止立方体",
+      "kind": "P02",
+      "probe": {
+        "static_ms": 104.72,
+        "samples_ms": [
+          106.31,
+          103.21,
+          104.72
+        ],
+        "counters": {
+          "gpu.fullscreen_draw": 4,
+          "gpu.mat_upload": 4,
+          "gpu.material_data": 4,
+          "gpu.mesh_upload": 4,
+          "gpu.mesh_vertices": 144,
+          "gpu.readback": 4,
+          "gpu.render": 4
+        }
+      },
+      "status": "ok",
+      "wall_s": 1.42,
+      "budget_s": 4.0
+    },
+    {
+      "id": "P03",
+      "title": "仅字幕/面板变化（UI 合成层）",
+      "kind": "P03",
+      "probe": {
+        "ui_only_ms": 3.4,
+        "samples_ms": [
+          3.52,
+          3.37,
+          3.4
+        ],
+        "counters": {
+          "cut.shot": 4,
+          "ir.sample": 4
+        }
+      },
+      "status": "ok",
+      "wall_s": 0.97,
+      "budget_s": 4.0
+    },
+    {
+      "id": "P04",
+      "title": "仅镜头旋转（几何不变）",
+      "kind": "P04",
+      "probe": {
+        "camera_ms": 105.27,
+        "samples_ms": [
+          105.39,
+          105.27,
+          102.7
+        ],
+        "counters": {
+          "gpu.fullscreen_draw": 4,
+          "gpu.mat_upload": 4,
+          "gpu.material_data": 4,
+          "gpu.mesh_upload": 4,
+          "gpu.mesh_vertices": 144,
+          "gpu.readback": 4,
+          "gpu.render": 4
+        }
+      },
+      "status": "ok",
+      "wall_s": 1.22,
+      "budget_s": 5.0
+    },
+    {
+      "id": "P05",
+      "title": "网格倍增（100→2000→16000 面）",
+      "kind": "P05",
+      "probe": {
+        "tris_ms": {
+          "100": 65.44,
+          "2000": 63.42,
+          "16000": 69.82
+        },
+        "floor_ms": 60.87,
+        "net_growth": [
+          [
+            100,
+            4.57
+          ],
+          [
+            2000,
+            2.55
+          ],
+          [
+            16000,
+            8.95
+          ]
+        ],
+        "slope_alpha": 0.109,
+        "counters": {
+          "gpu.fullscreen_draw": 12,
+          "gpu.mat_upload": 9,
+          "gpu.material_data": 12,
+          "gpu.mesh_upload": 9,
+          "gpu.mesh_vertices": 162900,
+          "gpu.readback": 12,
+          "gpu.render": 12
+        },
+        "note_vertices_max": 48000
+      },
+      "status": "ok",
+      "wall_s": 1.57,
+      "budget_s": 8.0
+    },
+    {
+      "id": "P06",
+      "title": "分辨率倍增（480×405→960×810→1440×1215）",
+      "kind": "P06",
+      "probe": {
+        "res_ms": {
+          "480x405": 31.5,
+          "960x810": 102.65,
+          "1440x1215": 209.31
+        },
+        "slope_alpha": 0.861,
+        "counters": {
+          "gpu.fullscreen_draw": 9,
+          "gpu.mat_upload": 9,
+          "gpu.material_data": 9,
+          "gpu.mesh_upload": 9,
+          "gpu.mesh_vertices": 324,
+          "gpu.readback": 9,
+          "gpu.render": 9
+        }
+      },
+      "status": "ok",
+      "wall_s": 1.93,
+      "budget_s": 8.0
+    },
+    {
+      "id": "P07",
+      "title": "裙子级极端快照（50,688 行）+ 密集叠加层",
+      "kind": "P07",
+      "probe": {
+        "rows": 50688,
+        "tris": 16896,
+        "floor_ms": 57.73,
+        "render_ms": 67.18,
+        "render_samples_ms": [
+          66.86,
+          67.49
+        ],
+        "net_ms": 9.44,
+        "overlay_ms": 41.92,
+        "overlay_samples_ms": [
+          40.61,
+          43.24
+        ],
+        "counters": {
+          "gpu.overlay": 3,
+          "gpu.overlay_readback": 3
+        }
+      },
+      "status": "ok",
+      "wall_s": 1.42,
+      "budget_s": 10.0
+    },
+    {
+      "id": "P08",
+      "title": "时间轴/步数倍增（导入期全局扫描）",
+      "kind": "P08",
+      "probe": {
+        "steps": [
+          1,
+          4,
+          8,
+          12
+        ],
+        "import_ms": {
+          "1": 913.4,
+          "4": 1011.6,
+          "8": 1255.4,
+          "12": 1499.1
+        },
+        "floor_ms": 913.4,
+        "net_import": [
+          [
+            1,
+            0.0
+          ],
+          [
+            4,
+            98.2
+          ],
+          [
+            8,
+            342.0
+          ],
+          [
+            12,
+            585.7
+          ]
+        ],
+        "slope_alpha": 1.644,
+        "import_ops": {
+          "1": {
+            "film.data": 214,
+            "history.scan_steps": 427,
+            "gpu.render": 0
+          },
+          "4": {
+            "film.data": 394,
+            "history.scan_steps": 3148,
+            "gpu.render": 0
+          },
+          "8": {
+            "film.data": 634,
+            "history.scan_steps": 10136,
+            "gpu.render": 0
+          },
+          "12": {
+            "film.data": 874,
+            "history.scan_steps": 20964,
+            "gpu.render": 0
+          }
+        },
+        "scan_steps_slope": 1.557
+      },
+      "status": "ok",
+      "wall_s": 5.63,
+      "budget_s": 8.0
+    }
+  ]
+}

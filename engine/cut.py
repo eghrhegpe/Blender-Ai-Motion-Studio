@@ -1,6 +1,7 @@
 import hashlib, time
 from lesson_ir import sample
 from film import *
+import perf
 ink='#0c1419';panel='#121d23';aqua='#79e3d1';dim='#9bafb6';paper='#f4f7f5';amber='#ffb460'
 from timeline import *
 from pointer import pointer, viewtime
@@ -15,6 +16,7 @@ def draw(im):
  return d,tx,box
 final=data(end)[2]
 def hero(t,ending=False):
+ perf.inc('cut.hero')
  u=ease(t/(3.3 if ending else 2.65))
  start,stop,height=L.get('hero',[15,45,22])
  az=radians(start+(stop-start)*(1-u if ending else u));el=radians(height+4*(u if ending else 1-u))
@@ -45,6 +47,7 @@ def viewport(t,view):
  return frame(t,view)
 
 def shot(t):
+ perf.inc('cut.shot')
  if t<intro:return hero(t)
  if t>=last:return hero(t-last,True)
  moment=sample(round(t*FPS))

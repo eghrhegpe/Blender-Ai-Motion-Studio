@@ -12,6 +12,7 @@ import re
 import sys
 
 from PIL import ImageFont
+import perf
 
 _ENV = {True: "MOTION_STUDIO_FONT_BOLD", False: "MOTION_STUDIO_FONT"}
 _WINDOWS_FONTS = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
@@ -66,6 +67,7 @@ def _auto_index(path):
 
 @lru_cache(maxsize=None)
 def font(size, bold=True):
+    perf.inc('font.load')
     index_env = os.environ.get("MOTION_STUDIO_FONT_INDEX")
     explicit = os.environ.get(_ENV[bool(bold)])
     if explicit:

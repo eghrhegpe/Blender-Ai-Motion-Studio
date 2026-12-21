@@ -85,7 +85,8 @@ def main():
 
     suites = [("unit tests", [sys.executable, "-m", "unittest", "test_publish", "test_publish_crash",
                               "test_course_library", "test_toolchain"])]
-    for script in ("test_edits.py", "test_native_replay.py", "test_bow_intent.py", "test_bow_transfer.py",
+    for script in ("test_perf_contract.py", "test_edits.py", "test_native_replay.py",
+                   "test_bow_intent.py", "test_bow_transfer.py",
                    "test_course.py", "test_share.py"):
         suites.append((script, [sys.executable, script]))
     results = []

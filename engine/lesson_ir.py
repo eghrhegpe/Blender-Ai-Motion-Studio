@@ -3,6 +3,7 @@ from bisect import bisect_right
 from dataclasses import dataclass
 from scene import S, starts, duration
 from timeline import FPS, Cue, starts12, state, last, total
+import perf
 
 
 @dataclass(frozen=True)
@@ -15,6 +16,7 @@ class Sample:
 
 
 def sample(frame):
+    perf.inc('ir.sample')
     if not 0 <= frame < round(total * FPS):
         raise IndexError(frame)
     i = bisect_right(starts12, frame) - 1

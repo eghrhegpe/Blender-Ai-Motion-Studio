@@ -1,6 +1,6 @@
 import moderngl as gl,numpy as np
 from PIL import Image
-import os,sys
+import os,sys,perf
 def _context():
  """MOTION_STUDIO_GL_BACKEND wins; otherwise use the platform default and fall back to EGL on POSIX."""
  requested=os.environ.get("MOTION_STUDIO_GL_BACKEND")
@@ -151,26 +151,32 @@ void main(){t=vec4(m,0.,0.,1.);}
 matbuf=ctx.buffer(reserve=1000000)
 matmesh=ctx.vertex_array(pmat,[(matbuf,'3f 1f','point','mat')])
 def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=()):
+ perf.inc('gpu.render')
  for pr in (p,prog,pmat):
   for k,v in dict(right=right,up=up,eye=eye,origin=origin,zoom=zoom).items():pr[k].value=tuple(v) if k!='zoom' else v
  f.use();f.clear();ctx.enable(gl.DEPTH_TEST)
  if rows:
   a=np.ascontiguousarray(np.vstack(rows).astype('f'))
   if a.shape[1]<8:a=np.column_stack([a,np.zeros(len(a),'f')])
+  perf.inc('gpu.mesh_upload');perf.inc('gpu.mesh_vertices',len(a))
   buf.write(np.ascontiguousarray(a[:,:7]).tobytes());mesh.render(vertices=len(a))
   matf.use();matf.clear(depth=1.,color=(0.,0.,0.,0.))
+  perf.inc('gpu.mat_upload')
   matbuf.write(np.ascontiguousarray(np.column_stack([a[:,:3],a[:,7]])).tobytes());matmesh.render(vertices=len(a))
  ctx.disable(gl.DEPTH_TEST);out.use();geo.use();matgeo.use(location=1)
  for k,v in dict(finish=finish,selected=selected,ground=ground,count=len(blobs),nmats=min(8,len(palette))).items():prog[k].value=v
  prog['mtex'].value=1
  m=np.zeros((8,3),'f')
  if palette:m[:min(8,len(palette))]=np.array(palette[:8],'f').reshape(-1,3)
+ perf.inc('gpu.material_data')
  prog['mats'].write(m.tobytes())
  tt=np.empty((8,3),'f');tt[:]=base
  for j,c in enumerate(tints or []):tt[j]=c
  prog['tint'].write(tt.tobytes())
  b=np.zeros((32,4),'f');b[:len(blobs)]=np.array(blobs).reshape(-1,4);prog['blobs'].write(b.tobytes())
+ perf.inc('gpu.fullscreen_draw')
  vao.render(vertices=3)
+ perf.inc('gpu.readback')
  return Image.frombytes('RGB',out.size,out.read(components=3,alignment=1))
 overlay_tex=ctx.texture(wh,4)
 clearbuf=ctx.framebuffer([overlay_tex])
@@ -190,6 +196,7 @@ void main(){if(dotmode==1&&length(gl_PointCoord-vec2(.5))>.5)discard;col=rgba;}
 vbo=ctx.buffer(reserve=800000)
 lines=ctx.vertex_array(shader,[(vbo,'3f','pt')])
 def overlay(im,points,edges,faces,sel,mode):
+ perf.inc('gpu.overlay')
  clearbuf.use();clearbuf.clear();linesbuf.use();ctx.enable(gl.DEPTH_TEST);ctx.depth_mask=False
  for k in ['right','up','eye','origin','zoom']:shader[k].value=p[k].value
  def draw(lst,kind,col,size,bias):
@@ -211,6 +218,7 @@ def overlay(im,points,edges,faces,sel,mode):
   # 布线检查：亮色半透明线框直接叠在实体表面上
   draw(points[edges],gl.LINES,(.90,.94,1.,.62),1.5,.0009)
   ctx.disable(gl.DEPTH_TEST);ctx.depth_mask=True
+  perf.inc('gpu.overlay_readback')
   layer=Image.frombytes('RGBA',wh,overlay_tex.read()).resize(im.size,Image.Resampling.BILINEAR)
   im.paste(layer,(0,0),layer)
   return
@@ -222,5 +230,6 @@ def overlay(im,points,edges,faces,sel,mode):
   draw([points[face].mean(0) for face in faces],gl.POINTS,black,7,.0008)
   draw([points[faces[j]].mean(0) for j in sel[2]],gl.POINTS,gold,10,.001)
  ctx.disable(gl.DEPTH_TEST);ctx.depth_mask=True
+ perf.inc('gpu.overlay_readback')
  layer=Image.frombytes('RGBA',wh,overlay_tex.read()).resize(im.size,Image.Resampling.BILINEAR)
  im.paste(layer,(0,0),layer)

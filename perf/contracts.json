@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "note": "ceilings = deterministic ratchet baseline measured on this repo (operation counts, machine-independent). targets = architecture goal. Never raise a ceiling silently; lower it with `python perf_probe.py --init-contracts` after an intentional improvement.",
+  "scenarios": {
+    "static_shot": {
+      "frames": 5,
+      "ceilings": {
+        "first/gpu.render": 1,
+        "first/gpu.mesh_upload": 1,
+        "first/gpu.mat_upload": 1,
+        "first/gpu.fullscreen_draw": 1,
+        "first/gpu.material_data": 1,
+        "first/gpu.readback": 1,
+        "first/font.load": 10,
+        "first/film.data": 1,
+        "first/film.frame": 1,
+        "first/cut.shot": 1,
+        "first/history.scan_steps": 15,
+        "first/ir.sample": 1,
+        "rest/cut.shot": 4,
+        "rest/ir.sample": 4,
+        "rest/gpu.render": 0,
+        "rest/gpu.mesh_upload": 0,
+        "rest/gpu.fullscreen_draw": 0,
+        "rest/font.load": 0,
+        "rest/film.frame": 0,
+        "rest/snapshot.file_parse": 0
+      },
+      "targets": {
+        "first/gpu.render": 1,
+        "first/gpu.mesh_upload": 1,
+        "rest/gpu.render": 0,
+        "rest/font.load": 0,
+        "rest/film.frame": 0
+      }
+    },
+    "camera_only": {
+      "frames": 5,
+      "ceilings": {
+        "counters/gpu.render": 5,
+        "counters/gpu.mesh_upload": 5,
+        "counters/gpu.mat_upload": 5,
+        "counters/gpu.fullscreen_draw": 5,
+        "counters/gpu.material_data": 5,
+        "counters/gpu.readback": 5,
+        "counters/snapshot.file_parse": 0
+      },
+      "targets": {
+        "counters/gpu.mesh_upload": 1,
+        "counters/gpu.material_data": 1
+      }
+    },
+    "distinct_frames": {
+      "frames": 5,
+      "ceilings": {
+        "counters/gpu.render": 5,
+        "counters/gpu.mesh_upload": 5,
+        "counters/gpu.mat_upload": 5,
+        "counters/gpu.fullscreen_draw": 5,
+        "counters/gpu.material_data": 5,
+        "counters/gpu.readback": 5,
+        "counters/font.load": 2,
+        "counters/film.data": 5,
+        "counters/film.frame": 5,
+        "counters/cut.shot": 5,
+        "counters/history.scan_steps": 75,
+        "counters/ir.sample": 5,
+        "counters/snapshot.file_parse": 0
+      },
+      "targets": {
+        "counters/history.scan_steps": null
+      }
+    },
+    "hero_frame": {
+      "frames": 1,
+      "ceilings": {
+        "counters/gpu.render": 1,
+        "counters/gpu.mesh_upload": 1,
+        "counters/gpu.mat_upload": 1,
+        "counters/gpu.fullscreen_draw": 1,
+        "counters/gpu.material_data": 1,
+        "counters/gpu.readback": 1,
+        "counters/font.load": 4,
+        "counters/film.data": 2,
+        "counters/cut.hero": 1,
+        "counters/history.scan_steps": 10,
+        "counters/snapshot.file_parse": 0
+      },
+      "targets": {
+        "counters/film.data": 0,
+        "counters/gpu.mesh_upload": 1
+      }
+    },
+    "magnifier_frame": {
+      "frames": 1,
+      "ceilings": {
+        "counters/gpu.render": 2,
+        "counters/gpu.mesh_upload": 2,
+        "counters/gpu.mat_upload": 2,
+        "counters/gpu.fullscreen_draw": 2,
+        "counters/gpu.material_data": 2,
+        "counters/gpu.readback": 2,
+        "counters/gpu.overlay": 2,
+        "counters/gpu.overlay_readback": 2,
+        "counters/font.load": 2,
+        "counters/film.data": 1,
+        "counters/film.frame": 1,
+        "counters/film.magnifier": 1,
+        "counters/cut.shot": 1,
+        "counters/history.scan_steps": 15,
+        "counters/ir.sample": 1,
+        "counters/snapshot.file_parse": 0
+      },
+      "targets": {
+        "counters/film.magnifier": 1,
+        "counters/gpu.render": 2
+      }
+    },
+    "font_warm": {
+      "ceilings": {
+        "rest/font.load": 0
+      },
+      "targets": {
+        "rest/font.load": 0
+      }
+    },
+    "snapshot_frames": {
+      "ceilings": {
+        "rest/snapshot.file_parse": 0
+      },
+      "targets": {
+        "rest/snapshot.file_parse": 0
+      }
+    }
+  }
+}

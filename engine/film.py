@@ -7,8 +7,9 @@ from cage_motion import nearest_cage_motion
 from PIL import Image,ImageDraw
 from typeface import font as load_font
 from math import *
-import numpy as np,functools,os,subprocess
+import numpy as np,functools,os,subprocess,perf
 meshes,snaps=json.loads((out/'mesh.json').read_text(encoding='utf8'))
+perf.inc('snapshot.file_parse')
 meshes={k:np.asarray(v) for k,v in meshes.items()}
 mats=[m['color'] for m in L.get('materials',[])]
 def matrix(rot):
@@ -16,6 +17,7 @@ def matrix(rot):
  return np.array([[cos(z),-sin(z),0],[sin(z),cos(z),0],[0,0,1]])@np.array([[cos(y),0,sin(y)],[0,1,0],[-sin(y),0,cos(y)]])@np.array([[1,0,0],[0,cos(x),-sin(x)],[0,sin(x),cos(x)]])
 @functools.lru_cache(None)
 def cage(i):
+ perf.inc('film.cage')
  # Nearest point and face normal on the previous (low-poly) surface for every vertex of snapshot i+1.
  a=meshes[snaps[i][-1][0]];A=a[:,:3].reshape(-1,3,3);N=a[:,3:6].reshape(-1,3,3)
  P=meshes[snaps[i+1][-1][0]][:,:3]
@@ -39,6 +41,8 @@ def cage_motion(i,key):
  return nearest_cage_motion(meshes[key][:,:3],np.array(rec['v']),np.array(rec['origins']))
 
 def data(t):
+ perf.inc('film.data')
+ perf.inc('history.scan_steps', len(starts))
  i=max(0,sum(t>=b for b in starts)-1);q=t-starts[i];op=S[i]['op'];q*=2/duration(op)
  u=ease((q-.47)/1.15)
  prev=snaps[i];curr=snaps[snapshot(i,q)]
@@ -82,6 +86,7 @@ def data(t):
   if lo[2]<.04:blobs.append([*loc[:2],*((hi-lo)[:2]*.66+.05)])
  return i,q,rows,blobs,names
 def camera(t):
+ perf.inc('history.scan_steps', len(S))
  view=np.array(L['view'],float)
  for st,b in zip(S,starts):
   if st['view'] and t>b:view+=(np.array(st['view'])-view)*ease((t-b)/.38)
@@ -114,6 +119,7 @@ def layout(t,a):
   xy=np.vstack(a)[:,:3]@np.array([right,up]).T-[mx,my]
   zoom=min(zoom,422/abs(xy[:,0]).max(),281/abs(xy[:,1]).max())
  close=0.
+ perf.inc('history.scan_steps', len(S))
  for step,b in zip(S,starts):
   if step['op'] in ('BOUNDARY','LOOP'):close=max(close,ease((t-b+.5)/1.2))
   if step['op']=='EXIT':close*=1-ease((t-b+.45)/1.1)
@@ -124,6 +130,7 @@ def layout(t,a):
  return right,up,eye,zoom,close,origin,vec
 
 def frame(t,view=None):
+ perf.inc('film.frame')
  i,q,a,blobs,objects=data(t);op=S[i]['op'];r=S[i]['chapter'];done=t>=end
  right,up,eye,zoom,close,origin,vec=layout(t if view is None else view,a)
  finish=ease((t-end)/1.55);gray=np.array([.87,.91,.963]);base=(1-finish)*gray+finish*np.array(L['color'])
@@ -144,6 +151,7 @@ def frame(t,view=None):
  if op in ('LOOP','BOUNDARY','BEVEL','CLEAR') and overlay.topo[i]['target']:
   target=np.array(overlay.topo[i]['target'])
   off=np.array(vec(*target));scale=6
+  perf.inc('film.magnifier')
   detail=gpu.render(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[],None,mats)
   mode,pts,edges,faces,sel=info
   gpu.overlay(detail,pts,edges,faces,sel,mode)
