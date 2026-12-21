@@ -25,7 +25,7 @@ def hero(t,ending=False):
  style=2 if L.get('material')=='glaze' else 3
  colmap=L.get('colors',{})
  tints=[np.array(colmap.get(name,L['color']),float) for name in data(end)[4]]
- im=gpu.render(final,right,up,eye,origin,zoom,L['color'],style,0,1,data(end)[3],tints)
+ im=gpu.render(final,right,up,eye,origin,zoom,L['color'],style,0,1,data(end)[3],tints,[m['color'] for m in L.get('materials',[])])
  canvas=Image.new('RGB',(1440,810),ink);canvas.paste(im,(480,0))
  grad=Image.new('L',(360,810));dr=ImageDraw.Draw(grad)
  for j in range(360):dr.line((j,0,j,810),fill=round(255*(1-ease(j/360))))

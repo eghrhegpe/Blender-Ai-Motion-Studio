@@ -31,13 +31,15 @@ uniform vec3 right,up,eye,base;
 uniform vec3 tint[8];
 uniform float zoom,finish,selected,ground;
 uniform vec2 origin;
-uniform sampler2D tex;
+uniform sampler2D tex;uniform sampler2D mtex;
+uniform vec3 mats[8];uniform int nmats;
 uniform vec4 blobs[32];uniform int count;
 out vec4 col;
 vec3 paint(vec2 pixel){
  vec2 uv=pixel/vec2(960,810);
  vec4 data=texture(tex,uv);
  float tag=floor(data.z);
+ float mid=texture(mtex,uv).x;
  vec2 xy=(pixel-origin)/zoom;
  vec3 plane=right*xy.x-up*xy.y;
  vec3 P=plane+eye*data.w;
@@ -72,6 +74,7 @@ vec3 paint(vec2 pixel){
  }else{
   vec3 N=normalize(vec3(data.xy,fract(data.z)*5.-1.));
   vec3 baseC=tint[int(clamp(tag-1.,0.,7.))];
+  vec3 albedo=(mid>.5&&int(mid+.5)<nmats&&int(mid+.5)<8)?mats[int(mid+.5)]:baseC;
   vec3 L=normalize(vec3(-.52,-.62,1.));
   float ao=0.;
   for(int k=0;k<16;k++){
@@ -83,7 +86,7 @@ vec3 paint(vec2 pixel){
    ao+=max(0.,dot(normalize(diff),N)-.09)*max(0.,1.-length(diff)*1.9);
   }
   float light=.56+.41*max(0.,dot(L,N))+.095*N.z+.05*sin(P.z*1.6-P.x*.76);
-  color=baseC*light*(1.-min(.52,ao*.09));
+  color=albedo*light*(1.-min(.52,ao*.09));
   color+=.34*pow(max(0.,dot(normalize(eye+L),N)),34.)+.13*pow(1.-max(0.,dot(N,eye)),4.);
   color*=1.-ground*.24*exp(-abs(P.z)*15.);
   if(finish>1.5 && finish<2.5){
@@ -92,7 +95,7 @@ vec3 paint(vec2 pixel){
     float u=dot(N,normalize(vec3(-.68,-.74,.84)));
     float wall=dot(N.xy,P.xy)<-.3 ? .45+.28*P.z:1.;
     float edge=pow(1.-max(0.,dot(N,eye)),3.);
-    color=baseC*(.45+.77*max(0.,u)+.22*N.z+.066*P.z)*wall*(1.-min(.55,ao*.12));
+    color=albedo*(.45+.77*max(0.,u)+.22*N.z+.066*P.z)*wall*(1.-min(.55,ao*.12));
     color+=vec3(.37,.48,.49)*edge;
     color+=vec3(.8,.97,1.)*(.26*exp(-pow(abs(refl.x+.49)*7.,2.))+.33*exp(-pow(abs(refl.x+.66)*45.,2.)))*max(.0,-refl.y);
     color+=vec3(.63,.91,1.)*.38*pow(max(.0,dot(refl,normalize(vec3(.73,.49,.45)))),8.);
@@ -117,14 +120,40 @@ geo.filter=(gl.NEAREST,gl.NEAREST)
 vao=ctx.vertex_array(prog,[])
 buf=ctx.buffer(reserve=8000000)
 mesh=ctx.vertex_array(p,[(buf,'3f 3f 1f','point','normal','idx')])
-def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None):
- for pr in (p,prog):
+# 材质槽：单独一趟只写材质索引（8 位），主通道 data.z 的 tag/法线编码完全不变
+matgeo=ctx.texture(wh,1,dtype='f4')
+matgeo.filter=(gl.NEAREST,gl.NEAREST)
+matf=ctx.framebuffer([matgeo],depth)
+pmat=ctx.program(vertex_shader="""#version 330
+in vec3 point;in float mat;
+uniform vec3 right,up,eye;uniform vec2 origin;uniform float zoom;
+flat out float m;
+void main(){
+ vec2 xy=origin+zoom*vec2(dot(point,right),-dot(point,up));
+ gl_Position=vec4(xy/vec2(480,405)-1.,-dot(point,eye)*.05,1.);
+ m=mat;
+}""",fragment_shader="""#version 330
+flat in float m;out vec4 t;
+void main(){t=vec4(m,0.,0.,1.);}
+""")
+matbuf=ctx.buffer(reserve=1000000)
+matmesh=ctx.vertex_array(pmat,[(matbuf,'3f 1f','point','mat')])
+def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=()):
+ for pr in (p,prog,pmat):
   for k,v in dict(right=right,up=up,eye=eye,origin=origin,zoom=zoom).items():pr[k].value=tuple(v) if k!='zoom' else v
  f.use();f.clear();ctx.enable(gl.DEPTH_TEST)
  if rows:
-  a=np.vstack(rows).astype('f');buf.write(a.tobytes());mesh.render(vertices=len(a))
- ctx.disable(gl.DEPTH_TEST);out.use();geo.use()
- for k,v in dict(finish=finish,selected=selected,ground=ground,count=len(blobs)).items():prog[k].value=v
+  a=np.ascontiguousarray(np.vstack(rows).astype('f'))
+  if a.shape[1]<8:a=np.column_stack([a,np.zeros(len(a),'f')])
+  buf.write(np.ascontiguousarray(a[:,:7]).tobytes());mesh.render(vertices=len(a))
+  matf.use();matf.clear(depth=1.,color=(0.,0.,0.,0.))
+  matbuf.write(np.ascontiguousarray(np.column_stack([a[:,:3],a[:,7]])).tobytes());matmesh.render(vertices=len(a))
+ ctx.disable(gl.DEPTH_TEST);out.use();geo.use();matgeo.use(location=1)
+ for k,v in dict(finish=finish,selected=selected,ground=ground,count=len(blobs),nmats=min(8,len(palette))).items():prog[k].value=v
+ prog['mtex'].value=1
+ m=np.zeros((8,3),'f')
+ if palette:m[:min(8,len(palette))]=np.array(palette[:8],'f').reshape(-1,3)
+ prog['mats'].write(m.tobytes())
  tt=np.empty((8,3),'f');tt[:]=base
  for j,c in enumerate(tints or []):tt[j]=c
  prog['tint'].write(tt.tobytes())
@@ -160,11 +189,19 @@ def overlay(im,points,edges,faces,sel,mode):
  # 纯线框网格（尚无面）在暗色背景上用浅色线框，避免黑线看不见
  black=(.06,.066,.076,1) if len(faces) else (.66,.72,.80,1);gold=(1.,.54,.095,1) if mode!='PREVIEW' else (1.,.88,.06,1)
  triangles=[]
- for j in sel[2]:
-  face=faces[j]
-  triangles.extend([[points[face[0]],points[x],points[y]] for x,y in zip(face[1:],face[2:])])
+ if mode!='WIRE':
+  for j in sel[2]:
+   face=faces[j]
+   triangles.extend([[points[face[0]],points[x],points[y]] for x,y in zip(face[1:],face[2:])])
  draw(triangles,gl.TRIANGLES,(1.,.52,.12,.49),1,.00003)
  draw(points[edges],gl.LINES,black,2,.00048)
+ if mode=='WIRE':
+  # 布线检查：亮色半透明线框直接叠在实体表面上
+  draw(points[edges],gl.LINES,(.90,.94,1.,.62),1.5,.0009)
+  ctx.disable(gl.DEPTH_TEST);ctx.depth_mask=True
+  layer=Image.frombytes('RGBA',wh,overlay_tex.read()).resize(im.size,Image.Resampling.BILINEAR)
+  im.paste(layer,(0,0),layer)
+  return
  draw(points[edges[sel[1]]],gl.LINES,gold,6 if mode in ('EDGE','PREVIEW') and len(sel[1])<=32 else 2.6,.00085)
  if mode in ('TAB','VERT'):
   draw(points,gl.POINTS,black,10,.0016)
