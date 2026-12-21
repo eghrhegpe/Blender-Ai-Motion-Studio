@@ -1,0 +1,10 @@
+steps=42
+step 12 BEND     | 简易变形：绕 Z 轴弯 180° | 扳手 → 添加修改器 → 简易变形 → 角度 180
+step 13 MODAPPLY | 应用弯曲修改器 | Ctrl+A → 应用修改器
+step 18 PIVOT    | 轴心点切到 3D 游标 | . → 3D 游标
+step 29 PIVOT    | 轴心点恢复中点 | . → 中点
+step 30 FACE     | 选中肩侧两块面 | 3 → 单击面
+step 37 DEL      | 删除端面留袖口 | X → F
+step 39 MIRROR   | 镜像并焊接中线 | 扳手 → 添加修改器 → 镜像
+WEB_NEW_OPS_OK checked=7
+IR/meta steps=42; each step keys-split count == hints count; all cue row indices valid

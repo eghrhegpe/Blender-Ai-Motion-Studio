@@ -1,0 +1,7 @@
+Command:
+  python engine/native_replay.py courses/tshirt-c/tshirt-c.json --out /tmp/replay_c.py
+  blender -b --factory-startup --python-exit-code 1 --python /tmp/replay_c.py -- --output /tmp/replay_c_out
+Result:
+  replay.json steps=42 (topology entries 41 with 1 None matching preview)
+  final wire vertices=3084, max per-vertex difference vs preview = 0.0 m
+  operations exercised: PIVOT CURSOR/MEDIAN, BEND Z 180, MODAPPLY, FACE multi-near, DEL, MIRROR merge, SOLIDIFY
