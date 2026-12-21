@@ -43,7 +43,7 @@ void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0,1);}
 _SCENE_FRAGMENT="""#version 330
 uniform vec3 right,up,eye,base;
 uniform vec3 tint[8];
-uniform float zoom,finish,selected,ground;
+uniform float zoom,finish,selected,ground,fabric;
 uniform vec2 origin;
 uniform sampler2D tex;uniform sampler2D mtex;
 uniform vec3 mats[8];uniform int nmats;
@@ -104,7 +104,7 @@ vec3 paint(vec2 pixel){
   }
   float light=.56+.41*max(0.,dot(L,N))+.095*N.z+.05*sin(P.z*1.6-P.x*.76);
   color=albedo*light*(1.-min(.52,ao*.09));
-  color+=.34*pow(max(0.,dot(normalize(eye+L),N)),34.)+.13*pow(1.-max(0.,dot(N,eye)),4.);
+  color+=mix(.34,.055,fabric)*pow(max(0.,dot(normalize(eye+L),N)),mix(34.,7.,fabric))+mix(.13,.022,fabric)*pow(1.-max(0.,dot(N,eye)),4.);
   color*=1.-ground*.24*exp(-abs(P.z)*15.);
   if(finish>1.5 && finish<2.5){
     if(tag==1. && abs(N.z)<.02)N=normalize(vec3(P.xy,0))*sign(dot(N.xy,P.xy));
@@ -184,7 +184,7 @@ def _crop_box(crop,width,height,kind):
   raise ValueError(f"Invalid {kind} crop")
  return x0,y0,x1,y1
 
-def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=(),*,crop=None):
+def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=(),*,crop=None,fabric=False):
  global _mesh_payload,_mat_payload,_palette_payload,_mat_key
  if crop is not None:
   x0,y0,x1,y1=_crop_box(crop,out.width,out.height,"render")
@@ -220,7 +220,7 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
     _mat_key=(_mesh_payload,mat_ids)
    matmesh.render(vertices=len(a))
  ctx.disable(gl.DEPTH_TEST);out.use();geo.use();matgeo.use(location=1)
- for k,v in dict(finish=finish,selected=selected,ground=ground,count=len(blobs),nmats=min(8,len(palette))).items():prog[k].value=v
+ for k,v in dict(finish=finish,selected=selected,ground=ground,fabric=float(fabric),count=len(blobs),nmats=min(8,len(palette))).items():prog[k].value=v
  prog['mtex'].value=1
  m=np.zeros((8,3),'f')
  if palette:m[:min(8,len(palette))]=np.array(palette[:8],'f').reshape(-1,3)

@@ -1,0 +1,8 @@
+Command:
+  python engine/native_replay.py courses/tshirt-b2/tshirt-b2.json --out /tmp/replay_b2.py
+  blender -b --factory-startup --python-exit-code 1 --python /tmp/replay_b2.py -- --output /tmp/replay_b2_out
+Result:
+  replay.json steps=64 (topology entries 63 None pattern identical to preview)
+  final wire vertices=3468, bbox [-0.440795,-0.152623,-0.000056]..[0.440795,0.152623,0.696363] identical
+  vertex order differs after modifier evaluation; Hausdorff max = 1.2e-7 m, mean = 2.5e-9 m (shape identical)
+  operations exercised: FACE multi-near, DEL, MIRROR merge, SOLIDIFY 3 mm, fabric material

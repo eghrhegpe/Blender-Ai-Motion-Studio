@@ -1,0 +1,327 @@
+Blender: /home/user/blender-5.2.5-linux-x64/blender
+
+=== test_docs.py: /opt/python3.12/bin/python test_docs.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.557s
+
+OK
+=== test_docs.py: PASS in 0.6s
+
+=== test_perf_contract.py: /opt/python3.12/bin/python test_perf_contract.py
+test_background_prunes_outline_without_changing_finished_or_edit_pixels (__main__.PerfContractTest.test_background_prunes_outline_without_changing_finished_or_edit_pixels) ... ok
+test_baseline_contracts_hold (__main__.PerfContractTest.test_baseline_contracts_hold) ... ok
+test_budget_envelope_within_60s (__main__.PerfContractTest.test_budget_envelope_within_60s) ... ok
+test_camera_motion_does_not_repack_material_geometry (__main__.PerfContractTest.test_camera_motion_does_not_repack_material_geometry) ... ok
+test_contracts_cover_all_scenarios_with_targets (__main__.PerfContractTest.test_contracts_cover_all_scenarios_with_targets) ... ok
+test_dense_camera_history_has_no_per_frame_full_scan (__main__.PerfContractTest.test_dense_camera_history_has_no_per_frame_full_scan) ... ok
+test_failed_material_write_does_not_leave_a_stale_cache_hit (__main__.PerfContractTest.test_failed_material_write_does_not_leave_a_stale_cache_hit) ... ok
+test_fault_extra_fullscreen_draw_caught (__main__.PerfContractTest.test_fault_extra_fullscreen_draw_caught)
+Drawing the scene twice per frame (extra full-screen shading pass) must trip the gate. ... ok
+test_fault_font_reload_caught (__main__.PerfContractTest.test_fault_font_reload_caught)
+Clearing the font cache on every text draw must be caught on warm frames. ... ok
+test_fault_history_rescan_caught (__main__.PerfContractTest.test_fault_history_rescan_caught)
+Re-scanning all history steps on every frame must trip the gate. ... ok
+test_fault_reupload_static_mesh_caught (__main__.PerfContractTest.test_fault_reupload_static_mesh_caught)
+Without viewport reuse and without upload reuse, a static frame re-renders + re-uploads. ... ok
+test_fault_snapshot_reparse_caught (__main__.PerfContractTest.test_fault_snapshot_reparse_caught)
+Re-reading and parsing mesh.json on every frame must trip the gate. ... ok
+test_hero_mask_and_sidebar_measurements_are_reused_without_pixel_changes (__main__.PerfContractTest.test_hero_mask_and_sidebar_measurements_are_reused_without_pixel_changes) ... ok
+test_magnifier_fragment_window_matches_full_and_restores_next_render (__main__.PerfContractTest.test_magnifier_fragment_window_matches_full_and_restores_next_render) ... ok
+test_magnifier_overlay_reads_bounded_consumer_window (__main__.PerfContractTest.test_magnifier_overlay_reads_bounded_consumer_window) ... ok
+test_movie_transitions_reuse_only_two_exact_anchors (__main__.PerfContractTest.test_movie_transitions_reuse_only_two_exact_anchors) ... ok
+test_no_selectable_palette_skips_second_draw_without_losing_depth (__main__.PerfContractTest.test_no_selectable_palette_skips_second_draw_without_losing_depth) ... ok
+test_overlay_crop_declines_unproven_projection_inputs (__main__.PerfContractTest.test_overlay_crop_declines_unproven_projection_inputs) ... ok
+test_overlay_crop_preserves_extreme_alpha_and_transparent_rgb (__main__.PerfContractTest.test_overlay_crop_preserves_extreme_alpha_and_transparent_rgb) ... ok
+test_page_stage_skips_verify_renders (__main__.PerfContractTest.test_page_stage_skips_verify_renders)
+page.py must not re-render every step for a size assert; the debug switch still works. ... ok
+test_small_overlay_reads_less_without_changing_any_pixel (__main__.PerfContractTest.test_small_overlay_reads_less_without_changing_any_pixel) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 21.265s
+
+OK
+=== test_perf_contract.py: PASS in 21.5s
+
+=== test_perf_verdict: /opt/python3.12/bin/python -m unittest test_perf_verdict
+contracts written to /tmp/tmp4svjn8yx/contracts.json
+..contracts written to /tmp/tmplcv3imqt/contracts.json
+.
+report written to /tmp/tmpvtywixc7/probe.json
+........
+----------------------------------------------------------------------
+Ran 11 tests in 0.445s
+
+OK
+=== test_perf_verdict: PASS in 0.6s
+
+=== unit tests: /opt/python3.12/bin/python -m unittest test_publish test_publish_crash test_course_library test_toolchain test_run_tests test_camera_track test_native_signature test_web_track test_render_feed test_course_lock test_geometry_pool
+[studio] freeze-replay: start
+[studio] freeze-replay: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] render: start
+[studio] render: done in 0.00s
+[studio] page: start
+[studio] page: done in 0.00s
+[studio] decode-lesson.mp4: start
+[studio] decode-lesson.mp4: done in 0.00s
+[studio] decode-silent.mp4: start
+[studio] decode-silent.mp4: done in 0.00s
+[studio] zip-compress: start
+[studio] zip-compress: done in 0.00s
+[studio] zip-verify: start
+[studio] zip-verify: done in 0.00s
+/tmp/tmp6y9vew8v/releases/demo-V1
+usage: studio.py [-h] [--version VERSION] [--frame FRAME [FRAME ...]]
+                 [--dest DEST] [--blender BLENDER]
+                 [--share [{all,gif,vertical}]]
+                 {preview,frames,build,pack} COURSE
+studio.py: error: Build this version of the course before packing (missing or stale build receipt)
+usage: studio.py [-h] [--version VERSION] [--frame FRAME [FRAME ...]]
+                 [--dest DEST] [--blender BLENDER]
+                 [--share [{all,gif,vertical}]]
+                 {preview,frames,build,pack} COURSE
+studio.py: error: Build this version of the course before packing (missing or stale build receipt)
+usage: studio.py [-h] [--version VERSION] [--frame FRAME [FRAME ...]]
+                 [--dest DEST] [--blender BLENDER]
+                 [--share [{all,gif,vertical}]]
+                 {preview,frames,build,pack} COURSE
+studio.py: error: Build artifacts do not match the receipt; rebuild before packing
+usage: studio.py [-h] [--version VERSION] [--frame FRAME [FRAME ...]]
+                 [--dest DEST] [--blender BLENDER]
+                 [--share [{all,gif,vertical}]]
+                 {preview,frames,build,pack} COURSE
+studio.py: error: Build artifacts do not match the receipt; rebuild before packing
+usage: studio.py [-h] [--version VERSION] [--frame FRAME [FRAME ...]]
+                 [--dest DEST] [--blender BLENDER]
+                 [--share [{all,gif,vertical}]]
+                 {preview,frames,build,pack} COURSE
+studio.py: error: Build artifacts do not match the receipt; rebuild before packing
+usage: studio.py [-h] [--version VERSION] [--frame FRAME [FRAME ...]]
+                 [--dest DEST] [--blender BLENDER]
+                 [--share [{all,gif,vertical}]]
+                 {preview,frames,build,pack} COURSE
+studio.py: error: Build artifacts do not match the receipt; rebuild before packing
+.[studio] freeze-replay: start
+[studio] freeze-replay: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] render: start
+[studio] render: done in 0.00s
+[studio] page: start
+[studio] page: done in 0.00s
+[studio] freeze-replay: start
+[studio] freeze-replay: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] render: start
+[studio] render: done in 0.00s
+[studio] page: start
+[studio] page: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] preview-frames: start
+[studio] preview-frames: done in 0.00s
+[studio] freeze-replay: start
+[studio] freeze-replay: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] render: start
+[studio] render: done in 0.00s
+[studio] page: start
+[studio] page: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] preview-frames: start
+[studio] preview-frames: done in 0.00s
+[studio] freeze-replay: start
+[studio] freeze-replay: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] render: start
+[studio] render: done in 0.00s
+[studio] page: start
+[studio] page: done in 0.00s
+[studio] freeze-replay: start
+[studio] freeze-replay: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] render: start
+[studio] render: done in 0.00s
+[studio] page: start
+[studio] page: done in 0.00s
+[studio] freeze-replay: start
+[studio] freeze-replay: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] render: start
+[studio] render: done in 0.00s
+[studio] page: start
+[studio] page: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] preview-frames: start
+[studio] preview-frames: done in 0.00s
+[studio] freeze-replay: start
+[studio] freeze-replay: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] render: start
+[studio] render: done in 0.00s
+[studio] page: start
+[studio] page: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] preview-frames: start
+[studio] preview-frames: done in 0.00s
+[studio] freeze-replay: start
+[studio] freeze-replay: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] render: start
+[studio] render: done in 0.00s
+[studio] page: start
+[studio] page: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] preview-frames: start
+[studio] preview-frames: done in 0.00s
+[studio] freeze-replay: start
+[studio] freeze-replay: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] render: start
+[studio] render: done in 0.00s
+[studio] page: start
+[studio] page: done in 0.00s
+[studio] freeze-replay: start
+[studio] freeze-replay: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] render: start
+[studio] render: done in 0.00s
+[studio] page: start
+[studio] page: done in 0.00s
+[studio] freeze-replay: start
+[studio] freeze-replay: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] render: start
+[studio] render: done in 0.00s
+[studio] page: start
+[studio] page: done in 0.00s
+[studio] freeze-replay: start
+[studio] freeze-replay: done in 0.00s
+[studio] blender-export: start
+[studio] blender-export: done in 0.00s
+[studio] geometry-check: start
+[studio] geometry-check: done in 0.00s
+[studio] render: start
+[studio] render: done in 0.00s
+[studio] page: start
+[studio] page: done in 0.00s
+..........................camera_track write: 4 frames, 0.000s
+camera_track read: 4 frames, 0.000s
+camera_track read: 4 frames, 0.001s
+.camera_track write: 1 frames, 0.000s
+camera_track read: 1 frames, 0.000s
+............................
+----------------------------------------------------------------------
+Ran 56 tests in 5.800s
+
+OK
+=== unit tests: PASS in 6.9s
+
+=== test_edits.py: /opt/python3.12/bin/python test_edits.py
+00:02.146  blend            | Read blend: "/tmp/tmplcg0mipt/build/probe/preview/output/probe/model.blend"
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 02:15:05)
+
+Blender quit
+00:02.223  blend            | Read blend: "/tmp/tmplcg0mipt/build/probe/preview/output/probe/model.blend"
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 02:15:05)
+
+Blender quit
+16-edge loop, single edge, repeated cuts and failure controls OK
+=== test_edits.py: PASS in 131.3s
+
+=== test_native_replay.py: /opt/python3.12/bin/python test_native_replay.py
+cup 5.2.5 LTS steps 21 reopened [['杯把', 576, 1152, 576, []], ['杯身', 256, 480, 226, []]]
+skirt 5.2.5 LTS steps 76 reopened [['Skirt_Main', 288, 544, 256, ['SUBSURF', 'SOLIDIFY']], ['Skirt_Waistband', 64, 96, 32, ['SOLIDIFY', 'BEVEL']]]
+cup (21), skirt (76): standalone parity, no overwrite, unsupported step rejection
+=== test_native_replay.py: PASS in 73.6s
+
+=== test_bow_intent.py: /opt/python3.12/bin/python test_bow_intent.py
+original accepted
+wider accepted
+wrong-axis rejected
+notch accepted
+wrong-notch rejected
+=== test_bow_intent.py: PASS in 19.7s
+
+=== test_goblet_intent.py: /opt/python3.12/bin/python test_goblet_intent.py
+fixed accepted {"closed": true, "euler": 2, "genus": 0, "self_intersections": 0, "inner_floor_z": 1.04063, "underside_z": 0.00112, "cavity_depth": 0.8432, "wall_thickness_m": {"1.15": 0.06297, "1.3": 0.03974, "1.45": 0.02881, "1.6": 0.02958, "1.75": 0.02725, "1.85": 0.01623}, "stem_waist_r": 0.08906, "stem_waist_ratio": 0.16303, "foot_flat_radius_15mm": 0.44, "foot_flat_radius_10mm": 0.3, "foot_flat_radius_5mm": 0.15, "foot_flat_radius_2mm": 0.05, "foot_height_sag_mm": 13.76, "overall_m": {"height": 1.88379, "max_radius": 0.54628}}
+solid-without-cavity rejected
+open-tube-draft rejected
+=== test_goblet_intent.py: PASS in 29.3s
+
+=== test_course.py: /opt/python3.12/bin/python test_course.py
+Cube 8 7.999999999999999 0
+Info: Saved as "model.blend"
+Native replay complete: 2 steps, Blender 5.2.5 LTS
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 02:15:05)
+
+Blender quit
+00:03.911  blend            | Read blend: "/tmp/only-replay-ouba3w4k/新文件夹/model.blend"
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 02:15:05)
+
+Blender quit
+Isolated build, page, package, overwrite, stale source, lock and failed build checks passed
+=== test_course.py: PASS in 49.4s
+
+==== summary ====
+PASS  test_docs.py
+PASS  test_perf_contract.py
+PASS  test_perf_verdict
+PASS  unit tests
+PASS  test_edits.py
+PASS  test_native_replay.py
+PASS  test_bow_intent.py
+PASS  test_goblet_intent.py
+PASS  test_course.py
+Not run (opt-in): browser smoke (--browser), full lessons (--full), test_share.py (--share), test_bow_transfer.py (--research)
+exit=0

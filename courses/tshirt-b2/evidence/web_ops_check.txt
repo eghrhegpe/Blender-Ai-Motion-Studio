@@ -1,0 +1,6 @@
+steps=64
+step 49 FACE     | 选中肩侧两块面 | 3 → 单击面
+step 59 DEL      | 删除端面留袖口 | X → F
+step 61 MIRROR   | 镜像并焊接中线 | 扳手 → 添加修改器 → 镜像
+WEB_NEW_OPS_OK checked=3
+IR/meta steps=64; each step keys-split count == hints count; all cue row indices valid

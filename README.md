@@ -94,7 +94,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - 首步 ADD、CYL、TOR 分别添加立方体、圆柱、圆环。object 可命名新物体。始终操作最后添加或复制的对象。
 - G X 1 移动，S 0.5 等比缩放，S Z 2 单轴缩放，R X -15 旋转，D Y -1.6 复制后移动。轴用全局 X、Y、Z，距离用米，角度用度。数值使用普通十进制，缩放为正。
 - 每步用 cmd 与 title。按键、提示、数值前缀、暂停点自动生成。hints 可逐行覆盖提示，长度与操作行数一致。view 如 [71,14] 指定方位角与仰角，从本步延续到下次变更。
-- 顶层 number 为字符串，subtitle、closing、summary 控制片头片尾。hero 为起始方位、结束方位、俯角。color 为三个 0–1 色值，material 可选 satin 或用于圆柱的 glaze。colors 可选，把物体名映射到三个 0–1 色值，片头片尾按物体分别上色，未列出的物体沿用 color。材质仅作视频预览。
+- 顶层 number 为字符串，subtitle、closing、summary 控制片头片尾。hero 为起始方位、结束方位、俯角。color 为三个 0–1 色值，material 可选 satin、用于圆柱的 glaze，或降低镜面高光、拉宽高光衰减以表现棉布的 fabric。colors 可选，把物体名映射到三个 0–1 色值，片头片尾按物体分别上色，未列出的物体沿用 color。材质仅作视频预览。
 - 后台 Blender 通过 bpy 和 BMesh 执行几何操作，保存网格快照和 model.blend。视频按快照重绘视口、鼠标轨迹和按键，画面不代表原生界面的点击命中测试。跟练页按预设时间暂停，不读取学员的 Blender 操作。成品带提示音，无旁白。
 
 ## 编辑模式：环切与倒角
@@ -159,6 +159,14 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - 新增通用原语：`PIVOT CURSOR|MEDIAN`、`BEND <axis> <angle>`、`MODAPPLY`；没有 T 恤专用宏命令，也没有隐藏真实 Blender 操作。
 - 验收：最终 3084 顶点 / 3088 面、1 个连通闭合壳、Euler −4、非流形 0、自相交 0、体积 0.003827 m³，与 B 的 native replay 最大顶点差为 0；实体化前 4 个边界环（领口、下摆、左右袖口）；`MIRROR`/`SUB`/`SOLIDIFY` 与 B 相同。
 - 多端一致性与性能：`courses/tshirt-c/REPORT.md`、`courses/tshirt-c/evidence/`（审计、同机位三方案对照、浏览器新操作回放记录与 L0/L1 性能探针）。
+
+## 短袖 T 恤方案 B2（courses/tshirt-b2）
+
+`python studio.py preview tshirt-b2` 检查造型优化草案（64 步 6 章，382 个暂停点，保留 B 的连续分支拓扑）：沿用 7 列 × 6 排半身控制网格与肩侧挤出袖子，只调整控制点与局部步骤——领围收至 0.36 并 `E Z 0.016` 挤出集成领边、`S Y 0.94` 内收；前领中央 4 点下降 0.065 m、两侧 2 点下降 0.030 m 形成前低后高圆领；肩线排上抬 0.035 m；袖子沿 +X 分段挤出并累计下垂约 0.063 m，末端 `S YZ 0.96` 后 `DEL` 留袖口；`MIRROR 0.001` 焊接、`SUB 2`、`SMOOTH`、`SOLIDIFY 0.003` 生成 3 mm 布料厚度。顶层 `material: "fabric"` 走通用低高光织物着色路径（`engine/gpu.py` 的可选 uniform，不改默认 satin/glaze 外观）。
+
+- 验收：实体化前 1 个连通分量、4 个边界环（领口 48 边、下摆 48 边、左右袖口各 24 边）、Euler −2、自相交 0；最终 1 个连通闭合壳、Euler −4、非流形 0、自相交 0、厚度中位数 2.87 mm。第 3、4 章移除 Y 轴完全对称断言；第 5、6 章只保留 X 对称（真实前低后高领口）。
+- 对照与证据：[courses/tshirt-b2/REPORT.md](courses/tshirt-b2/REPORT.md)、`courses/tshirt-b2/evidence/`（同机位 B/B2/C 视图、审计、性能探针与浏览器回放记录）。
+- 复现：`python studio.py preview tshirt-b2 --blender <blender>`；`courses/tshirt-b2/tools/audit_blend.py` 与 `render_evidence.py` 可复算审计和截图。
 
 ## 回转器型课程（courses/goblet）
 
