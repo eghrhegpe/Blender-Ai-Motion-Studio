@@ -1,10 +1,9 @@
-# 拓扑原语实验交接：FILL / DELETE_FACE
+# 拓扑原语交接：FILL / DELETE_FACE
 
-[项目首页](../README.md) · [命令和显示](../README.md#命令和显示) · [架构边界](ARCHITECTURE.md) · [性能哨兵](PERFORMANCE.md) · [课程节奏](COURSE-PACING.md)
+[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [课程节奏](COURSE-PACING.md) · [性能显微镜](PERFORMANCE.md) · [拓扑原语交接](TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
 
-> 实验分支：`engine-topology-ops`（worktree `/home/user/motion-studio-engine`，基于 `origin/master` `c9d7955`）。
-> 对照分支保持原样：`course-lamp`（V2，提交 `516f1e0`，已推 `origin/course-lamp`）与 `course-goblet`（并行草稿）。
-> 本次未合入 `master`；是否合入由维护者验收后决定。
+> **状态：已合入 `master`（合并提交 `2fc0007`）。** `FILL` / `DELETE_FACE` 已成为通用引擎原语；`FILL` 版本是 `courses/goblet` 正式版，cavity 方案保留在 `courses/goblet_cavity` 作对照，蘑菇台灯见 `courses/lamp`。
+> 历史背景：`engine-topology-ops`（worktree `/home/user/motion-studio-engine`，基于 `c9d7955`）为实验分支，`course-lamp`（V2，`516f1e0`）与 `course-goblet` 为当时的对照草稿。
 
 ## 1. 为什么做
 
@@ -173,11 +172,11 @@ python3 studio.py frames goblet --frame 2892 2830 2600 3000
 
 ## 7. 未解决风险与边界
 
-1. **合入策略未定**：改动仅在 `engine-topology-ops` 实验分支，未合入 `master`；`course-lamp` / `course-goblet` 保留为对照，不被本分支覆盖。
-2. **花器版本分叉**：本分支的 `courses/goblet/goblet.json` 是 35 步 FILL 薄壳验证版，与并行 `course-goblet` 的 44 步 cavity 草稿不同；需要课程负责人决定最终保留哪版或合并两版意图。
-3. **未跑完整成片/打包**：按本次任务裁定只跑最小草案、几何测试、预览与代表帧，未执行 `studio.py build`、`pack` 或完整视频渲染；正式发布前需跑 `python3 run_tests.py --full` 与完整 build。
-4. **原语范围**：`FILL` 只支持单条闭合边界环生成一个 n-gon（不支持多条环、凹洞等复杂情况下自动桥接/补洞）；`DELETE_FACE` 只做 FACES_ONLY 删除；`MERGE_CENTER`、`BRIDGE` 未实现。
-5. **`expect.rays` 是几何意图断言，不是完整制造公差**：它验证指定射线的命中距离/开口/壁厚，能拦住闭底灯罩（底部开口射线不对）与未 FILL 的花器（底封射线不对），但不能替代对所有自相交或零件装配公差的检查；`expect.modifiers` 只比较类型顺序，不比较修改器参数（参数由确定性回放与网格尺寸/射线间接约束）。
-6. **`cage_surface` 性能依赖网格局部性**：顶点远离前一表面时回退全量扫描，结果正确但会慢；当前课程已实测通过，若未来有极端大位移形态过渡，建议再测一次。
-7. **跨导出顶点顺序不稳定**：Blender 导出同一几何可能产生不同顶点排列；若需要逐像素哈希基线，应在同一份导出产物上比较，或在比较工具里先做几何规范化。
-8. **既有 `test_native_replay.py` 抖动**：clean master 在本机 Blender 5.2.5 上同样在 `skirt same-version` 因 `1e-5` 舍入边界差异失败（详见第 5 节）；与本分支改动无关，但会让 `run_tests.py --strict` 退出码为 1，发布前建议单独改为容差/规范化比较。
+已解决：本改动已合入 `master`（`2fc0007`）；`courses/goblet` 为 35 步 FILL 正式版，`courses/goblet_cavity` 保留 44 步 cavity 对照，`courses/lamp` 为 44 步拓扑编辑课程。
+
+1. **完整成片/打包（发布前执行）**：本次交接只覆盖最小草案、几何测试、预览与代表帧，未执行 `studio.py build`、`pack` 或完整视频渲染；正式发布前需跑 `python3 run_tests.py --full` 与完整 build。
+2. **原语范围**：`FILL` 只支持单条闭合边界环生成一个 n-gon（不支持多条环、凹洞等复杂情况下自动桥接/补洞）；`DELETE_FACE` 只做 FACES_ONLY 删除；`MERGE_CENTER`、`BRIDGE` 未实现。
+3. **`expect.rays` 是几何意图断言，不是完整制造公差**：它验证指定射线的命中距离/开口/壁厚，能拦住闭底灯罩（底部开口射线不对）与未 FILL 的花器（底封射线不对），但不能替代对所有自相交或零件装配公差的检查；`expect.modifiers` 只比较类型顺序，不比较修改器参数（参数由确定性回放与网格尺寸/射线间接约束）。
+4. **`cage_surface` 性能依赖网格局部性**：顶点远离前一表面时回退全量扫描，结果正确但会慢；当前课程已实测通过，若未来有极端大位移形态过渡，建议再测一次。
+5. **跨导出顶点顺序不稳定**：Blender 导出同一几何可能产生不同顶点排列；若需要逐像素哈希基线，应在同一份导出产物上比较，或在比较工具里先做几何规范化。
+6. **既有 `test_native_replay.py` 抖动**：clean master 在本机 Blender 5.2.5 上同样在 `skirt same-version` 因 `1e-5` 舍入边界差异失败（详见第 5 节）；与本分支改动无关，但会让 `run_tests.py --strict` 退出码为 1，发布前建议单独改为容差/规范化比较。

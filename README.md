@@ -15,7 +15,9 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 
 演示画面由 Blender 执行后的快照重绘，不是原生界面录屏；跟练页也不会读取你在 Blender 里的操作。
 
-**按任务找入口：**[写课程](#写一节课) · [原生重放](#复现这个蝴蝶结) · [构建与打包](#构建与打包课程) · [整理课程库](#查看与存放课程) · [逐帧跟练](#逐帧跟练) · [生成分享素材](#分享素材)。
+**本页结构：** [一、看课与跟练](#一看课与跟练) · [二、写课程](#二写课程) · [三、构建、发布与维护](#三构建发布与维护) · [四、项目原则与致谢](#四项目原则与致谢)
+
+**按任务找入口：**[逐帧跟练](#逐帧跟练) · [课程库](#查看与存放课程) · [原生重放](#复现这个蝴蝶结) · [写课程](#写一节课) · [命令参考](#命令和显示) · [构建与打包](#构建与打包课程) · [生成分享素材](#分享素材)。
 
 **按角色找文档：**
 
@@ -23,14 +25,44 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 | --- | --- |
 | 学课程、跟练 | [逐帧跟练](#逐帧跟练) · [查看与存放课程](#查看与存放课程) · [START.txt](START.txt) |
 | 写或改课程 | [写一节课](#写一节课) · [命令和显示](#命令和显示) · [建模提示词](MODELING.md) · [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md) |
-| 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [性能哨兵与复现](docs/PERFORMANCE.md) · [回归测试](#回归测试) · [贡献指南](CONTRIBUTING.md) |
-| 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语实验交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [素材出处](docs/SOURCES.md) · [云主机交接](docs/CLOUD_DEV.md) · [许可范围](LICENSE-SCOPE.md) |
+| 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [性能显微镜（性能哨兵）与复现](docs/PERFORMANCE.md) · [回归测试](#回归测试) · [贡献指南](CONTRIBUTING.md) |
+| 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](docs/CLOUD_DEV.md) · [素材出处](docs/SOURCES.md) · [许可范围](LICENSE-SCOPE.md) |
 
 给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数、查看器操作和技术约定仍以本文档为准。
 
 **许可：**项目自有源码按 [MIT](LICENSE) 授权；课程、独立文档、图片、视频等不在本次授权内，见[许可范围](LICENSE-SCOPE.md)。
 
-## 复现这个蝴蝶结
+## 一、看课与跟练
+
+### 查看与存放课程
+
+运行 `python course_library.py`，然后双击 `releases/index.html`。课程库按题材分组、组内按步数从少到多排列（≤48 入门、49–70 进阶、≥71 挑战），每个课程再按数字版本列出跟练页、离线 ZIP、可编辑模型和独立回放。题材只记在 `courses/catalog.json`，不挪动课程目录、也不改课程 JSON，已有构建回执不会失效；没登记的课程归到「未分类」。用过 `studio.py pack --dest` 的话，生成索引时也传同一个 `--dest`。增删版本后重新运行；索引和版本子目录一起移动时仍可离线访问。
+
+- `courses/` 是可复现的课程源，随 Git 保存；`courses/catalog.json` 只供课程库分组，不参与构建和回执校验。
+- `build/` 是工作区，日常跟练和分发不要依赖它。
+- `releases/<课程>-<版本>/` 是正式成品，单独备份；跨机器分享用对应的离线 ZIP。查看器本身不联网、不搬文件，索引不代替回执或内容校验。
+
+### 逐帧跟练
+
+解压后用支持 WebGL 2 的浏览器打开 index.html。左侧为操作过程，右侧根据视频呈现帧显示 Blender 快照和教学插值，片头预览成品。可用步骤目录、横向步骤卡或共享进度条跳转。拖动进度条会暂停，点步骤卡会从本步开头播放。
+
+左键旋转、滚轮缩放、右键平移、双击复位。线框叠加 Blender 原始边，单独看只显示当前操作对象。切换步骤保留视角，切换单独查看时重新取景。几何数据内嵌在页面里，无需联网。旧构建需要重新导出 wire.json 才能生成新版页面。
+
+左右方向键或 ±1 帧可暂停并逐帧检查。操作前、操作后分别跳到当前步骤首帧和末帧。视频原生控件和下拉菜单获得焦点时保留各自的键盘行为。帧号从 0 开始。推荐用办公桌第 35 步观察抽屉推进，第 62 步检查倒角。
+
+#### Lesson IR v1
+
+Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤、按键、动作相位和场景时间，snapshot 选择 Blender 快照。视频和 web_track.py 共用该采样器和 film.data。教学插值只影响显示。网页按视频呈现时间查找最近的状态，缺少视频帧回调时按播放时钟估算。片头片尾展示成品，视频转场、指针、材质与相机不绑定到自由观察视图。
+
+构建目录的 lesson.ir.json 含 steps 和稀疏 track。记录按 [起始帧, 从零计的步骤, 快照号, 活动物体世界坐标覆盖或 null, 顶点边面选区] 排列，快照 0 是空场景。页面内嵌轨道和几何库。修改器导致编辑笼与求值网格计数不同时跳过选区。运行 python test_sync.py build/desk/desk.json 对照所有帧的三角形位置和适用选区，浏览器回归见 test_lessons.py --edge。
+
+### 自动运镜
+
+右侧「自动聚焦」依据 Blender 选区和目标点取景。普通过渡 22 帧，倒角推近 30 帧，退出编辑模式用 36 帧恢复全景和周围物体的不透明度。镜头按视频帧号采样，支持反向定位。启用系统减少动态效果时直接切换机位。
+
+拖动可接管角度，滚轮和右键可调整缩放及平移，双击复位并恢复自动朝向。用办公桌第 24–25、61–64 步检查转场。执行 `python -m pip install --group dev` 后运行 python test_focus.py releases/desk-V19/index.html 可用 Edge 复测镜头和交互。
+
+### 复现这个蝴蝶结
 
 想直接得到可编辑的模型？在项目根目录运行：
 
@@ -41,36 +73,9 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 在 Blender 里打开 `bow-replay-out/model.blend`。生成的 `bow-replay.py` 可单独带走。想看完整跟练页，按下面的构建要求准备环境后，运行 `python studio.py build bow`，再打开 `build/bow/output/bow/index.html`。
 
-## 构建与打包课程
-在项目根目录运行，支持 Windows、macOS 与无窗口 Linux。需要 Python 3.12+、Blender 5.2、中文字体（Windows 微软雅黑；Linux Noto Sans CJK SC；macOS 苹方/冬青黑体）、OpenGL 3.3、FFmpeg、Node.js。默认依次从环境变量 `MOTION_STUDIO_BLENDER`、PATH、标准安装位置寻找 Blender，也可用 `--blender` 指定 exe 或命令。Python 依赖声明在 `pyproject.toml` 的 `[dependency-groups]` 中（PEP 735，`pip >= 25.1` 支持 `--group`）：`runtime` 是运行、构建与打包课程所需，`dev` 在其上追加浏览器回归测试用的 Playwright。云主机（Linux）的固定位置、环境清单与复现步骤见 [docs/CLOUD_DEV.md](docs/CLOUD_DEV.md)。
+## 二、写课程
 
-    python -m pip install --group runtime      # 只构建与打包课程
-    python -m pip install --group dev          # 额外安装 Playwright，跑浏览器回归
-    python studio.py preview chair
-    python studio.py build chair
-    python studio.py pack chair --version V14.1
-
-把 chair 换成 cup 即可构建杯子。preview 重新导出并在 build/<id>/preview/ 生成封面、每步结束帧和片尾。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。加 `--share` 会额外生成每步与整课合并版 GIF/WebP 及竖屏短片，见「分享素材」。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
-
-只检查几帧时可运行 `python studio.py frames skirt --frame 30 3000 5675`（0 起算、30 fps）。图像与成片共用原分辨率和转场，不编码视频。首次先导出与校验；只改课程、章节、步骤标题或片头片尾文字，再运行会复用已经验证的草稿快照和取景。建模指令、其他课程字段或引擎变化会重新生成。PNG 在 `build/<课程>/draft-frames/`，不会替换正式构建或用于 `pack`。同目录的 `frames.json` 记录渲染器、选中帧的出图和 PNG 写入耗时、原始 RGB 摘要，方便用相同帧号复测；不把这组样本外推成整课耗时。
-
-构建日志会分别显示 Blender 导出、几何校验、渲染、网页、视频解码和 ZIP 的耗时。整课取景轨迹由几何校验算一次，渲染和网页只在同一个构建运行目录内复用；轨迹不会进入成品或跨构建复用。
-
-新构建的离线包包含 `replay.py`、`replay.json` 和 `build-inputs.json`。构建先冻结课程与引擎，再用**同一份**独立脚本驱动 Blender 生成成品。打包不会重新生成回放；课程或引擎有变动、成品与凭据不符，或旧构建没凭据时，先重新 build。静音版仍只放在发布目录，不放进离线 ZIP。
-
-发布过程中如果程序被强制终止，下次对同一课程运行 `preview`、`build` 或 `pack` 时会先恢复。静音版替换前，恢复上一版；替换后，保留整套新版。若仍提示文件被占用，关闭正在打开发布目录或成品的应用后再运行同一命令。可用 `python -m unittest test_publish test_publish_crash` 复现进程终止与二次恢复；测试模拟目录被锁，不等于真实 Windows 或断电验证。
-
-字体会按平台自动选择：Windows 用微软雅黑，Linux 用 Noto Sans CJK SC（字体合集自动挑简体字面），macOS 用苹方/冬青黑体。OpenGL 在无窗口 Linux 上默认后端失败时会自动回退到 EGL。仍可用 `MOTION_STUDIO_FONT`、`MOTION_STUDIO_FONT_BOLD` 指定中文字体文件，`MOTION_STUDIO_FONT_INDEX` 选字面，`MOTION_STUDIO_GL_BACKEND` 强制 GL 后端。
-
-## 查看与存放课程
-
-运行 `python course_library.py`，然后双击 `releases/index.html`。课程库按题材分组、组内按步数从少到多排列（≤48 入门、49–70 进阶、≥71 挑战），每个课程再按数字版本列出跟练页、离线 ZIP、可编辑模型和独立回放。题材只记在 `courses/catalog.json`，不挪动课程目录、也不改课程 JSON，已有构建回执不会失效；没登记的课程归到「未分类」。用过 `studio.py pack --dest` 的话，生成索引时也传同一个 `--dest`。增删版本后重新运行；索引和版本子目录一起移动时仍可离线访问。
-
-- `courses/` 是可复现的课程源，随 Git 保存；`courses/catalog.json` 只供课程库分组，不参与构建和回执校验。
-- `build/` 是工作区，日常跟练和分发不要依赖它。
-- `releases/<课程>-<版本>/` 是正式成品，单独备份；跨机器分享用对应的离线 ZIP。查看器本身不联网、不搬文件，索引不代替回执或内容校验。
-
-## 写一节课
+### 写一节课
 
 建立 courses/block/block.json，目录名和文件名相同，使用英文字母、数字和短横线。保存为 UTF-8。新课程在 `courses/catalog.json` 的 `courses` 里补一条分类（`categories` 先定义 id），否则课程库会先归到「未分类」。下面是可直接运行的完整脚本。
 
@@ -89,7 +94,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 运行 python studio.py build block。课程自动发现，无需登记。python test_course.py 在临时目录用这两步测试完整链路和错误处理。
 
-## 命令和显示
+### 命令和显示
 
 - 首步 ADD、CYL、TOR 分别添加立方体、圆柱、圆环。object 可命名新物体。始终操作最后添加或复制的对象。
 - G X 1 移动，S 0.5 等比缩放，S Z 2 单轴缩放，R X -15 旋转，D Y -1.6 复制后移动。轴用全局 X、Y、Z，距离用米，角度用度。数值使用普通十进制，缩放为正。
@@ -97,7 +102,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - 顶层 number 为字符串，subtitle、closing、summary 控制片头片尾。hero 为起始方位、结束方位、俯角。color 为三个 0–1 色值，material 可选 satin、用于圆柱的 glaze，或降低镜面高光、拉宽高光衰减以表现棉布的 fabric。colors 可选，把物体名映射到三个 0–1 色值，片头片尾按物体分别上色，未列出的物体沿用 color。材质仅作视频预览。
 - 后台 Blender 通过 bpy 和 BMesh 执行几何操作，保存网格快照和 model.blend。视频按快照重绘视口、鼠标轨迹和按键，画面不代表原生界面的点击命中测试。跟练页按预设时间暂停，不读取学员的 Blender 操作。成品带提示音，无旁白。
 
-## 编辑模式：环切与倒角
+### 编辑模式：环切与倒角
 
 以坐面为例，在缩放、移动之后插入下列 steps。靠背把环切轴改为 Y，near 改为 [1,0,1]，选面 normal 改为 -Y，倒角命令改为 BEVEL 0.04 4。
 
@@ -116,19 +121,40 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 ~~~
 
 - TAB 至 EXIT 作用在当前物体，可在一节课中反复使用。APPLY 在物体模式下应用缩放。BEVEL 参数为米和段数，要求单位缩放、有效的边选择，宽度由作者根据相邻面间距决定。
-- near 使用当前网格的局部包围盒，最小值、中心、最大值依次为 -1、0、1。VERT 取最近顶点，EDGE 取中点最近的边，可用 axis 限定平行方向。FACE 按局部有向法线筛选（默认阈值 0.999，可用 normal_tol 设为 0–1 之间的值），缺少 near 时选最外面的面；写 near 时点击点取该面平面上的映射点（位于凸多边形内时采用），用于绕开立柱等遮挡选目标面。VERT、EDGE、FACE 的 near 还可传坐标数组，按多个目标做 Shift 加选（如整列顶点或相邻面片）。near 尽量对准目标边中点，避免等距。检查器会从相机方向检测鼠标落点是否被三角面遮住。步骤级 `expect` 可在 `CUT`（`edges` 校验新选中边数，`radius` 与 `height` 校验世界坐标下距 Z 轴的半径和切线高度）、`LOOP` / `EDGE`（`edges` 校验选中边数）、`VERT`（`verts` 校验选中顶点数）以及编辑模式 `S`（`selection_world_span_ratio` 校验同一选区沿世界轴的跨度比）上声明；数量或比例不符时检查器直接报出第几步、期望值与实际值，见 `courses/bow/bow.json` 与 `cup.json`。
-- `FILL`（F）把选中的单条闭合边界环填成一个 n-gon，要求编辑模式、选中边全部是边界边且每个顶点恰好连接两条选中边；顶点与边数量不变、面数 +1。`DELETE_FACE`（X → 仅面）只删除选中面并保留顶点与边，随后切到边选择模式并选中留下的边界环；`DEL`（X → F）用于既有课程删除选中面并留出袖口。三者只允许编辑模式，失败时直接报错，不猜测选区。示例见 `courses/lamp/lamp.json`（删底面开口）、`courses/goblet/goblet.json`（F 封底）与 `courses/tshirt-d/tshirt-d.json`（DEL 留袖口）。
-- 章节级 `expect` 写在课程 JSON 的每个章节对象下，以物体名为键，在章节最后一步完成后对 Blender 求值网格（世界坐标，含修改器）检查：`size` / `center` 与 `tol`（默认 0.01 米）校验包围盒尺寸与中心，`symmetric` 列出 `X`/`Y`/`Z`（镜像最近点最大误差不超过 0.005 米），`waist` 用 `across`/`along`/`ratio`/`tol` 校验跨 `across` 轴中央 1% 薄片沿 `along` 轴的跨度比，`notch` 用 `across`/`along`/`depth`/`tol` 校验左右半底部带中线缺口深度；`topology` 是通用拓扑契约，可含 `components`（连通分量数）、`boundaries`（开放边界环数）、`euler`（V−E+F 欧拉示性数）、`nonmanifold_edges`（被超过两个三角面共享的边数），边界必须由闭合环组成；`modifiers` 精确比较按顺序的修改器类型列表（如 `["SUBSURF","SOLIDIFY","BEVEL"]`），`rays` 对求值网格做射线求交（每项含 `from`/`dir`/`hits`，可选 `name`/`tol`；`hits` 为排序去重的正距离列表，`[]` 表示期望不命中）。修改器栈按步骤写入 `build/<id>/output/<id>/stacks.json`。检查失败会报出章节号、物体名、实际值与期望值；它只校验结果，不增加学员操作，也不改变步骤、按键或暂停点。
-- CUT 从种子边沿四边面的对边扩展，执行一次居中环切。LOOP 沿四价顶点追踪不共享面的相邻边，遇到极点停止（boundary 可沿开放边界整圈选中）。BOUNDARY 从单个选中面切换到边选择，near 指定放大位置。三角面、复杂极点、多面区域和自交情况不保证与交互式 Blender 一致。
-- `PIVOT CURSOR` / `PIVOT MEDIAN` 切换变换轴心点（按键 `. → 3D 游标` / `. → 中点`），影响物体模式与编辑模式的旋转与缩放；`PIVOT CURSOR` 时以 3D 游标为轴心（导出设置 `transform_pivot_point`，无头 Blender 的 `transform.resize/rotate` 额外通过 `center_override` 按游标定位）。顶层可选 `"cursor":[x,y,z]` 指定初始 3D 游标（默认世界原点）。`test_primitives_stress.py` 覆盖原点/非原点游标、物体与编辑模式、对象平移旋转、轴心恢复。
+- near 使用当前网格的局部包围盒，最小值、中心、最大值依次为 -1、0、1。VERT 取最近顶点，EDGE 取中点最近的边，可用 axis 限定平行方向。FACE 按局部有向法线筛选（默认阈值 0.999，可用 normal_tol 设为 0–1 之间的值以选中曲面侧片），缺少 near 时选最外面的面；FACE 写 near 时，点击点落在该面平面内映射点（位于凸多边形内时采用），用于绕开立柱等遮挡选目标面。VERT、EDGE、FACE 的 near 还可传坐标数组，按多个目标做 Shift 加选（如整列顶点或相邻面片）。near 尽量对准目标边中点，避免等距。检查器会从相机方向检测鼠标落点是否被三角面遮住。步骤级 `expect` 可在 `CUT`（`edges` 校验新选中边数，`radius` 与 `height` 校验世界坐标下距 Z 轴的半径和切线高度）、`LOOP` / `EDGE`（`edges` 校验选中边数）、`VERT`（`verts` 校验选中顶点数）以及编辑模式 `S`（`selection_world_span_ratio` 校验同一选区沿世界轴的跨度比）上声明；数量或比例不符时检查器直接报出第几步、期望值与实际值，见 `courses/bow/bow.json` 与 `cup.json`。
+- `FILL`（F）把选中的单条闭合边界环填成一个 n-gon，要求编辑模式、选中边全部是边界边且每个顶点恰好连接两条选中边；顶点与边数量不变、面数 +1。`DELETE_FACE`（X → 仅面）只删除选中面并保留顶点与边，随后切到边选择模式并选中留下的边界环。两者只允许编辑模式，失败时直接报错，不猜测选区。示例见 `courses/lamp/lamp.json`（删底面开口）与 `courses/goblet/goblet.json`（F 封底）。
+- `DEL`（X → F）删除当前选中面，删掉挤出端面即可留下开放袖口（示例见 `courses/tshirt-b/tshirt-b.json`、`courses/tshirt-d/tshirt-d.json`）。
+- 章节级 `expect` 写在课程 JSON 的每个章节对象下，以物体名为键，在章节最后一步完成后对 Blender 求值网格（世界坐标，含修改器）检查：`size` / `center` 与 `tol`（默认 0.01 米）校验包围盒尺寸与中心，`symmetric` 列出 `X`/`Y`/`Z`（镜像最近点最大误差不超过 0.005 米），`waist` 用 `across`/`along`/`ratio`/`tol` 校验跨 `across` 轴中央 1% 薄片沿 `along` 轴的跨度比，`notch` 用 `across`/`along`/`depth`/`tol` 校验左右半底部带中线缺口深度，`modifiers` 精确比较按顺序的修改器类型列表（如 `["SUBSURF","SOLIDIFY","BEVEL"]`），`rays` 对求值网格做射线求交（每项含 `from`/`dir`/`hits`，可选 `name`/`tol`；`hits` 为排序去重的正距离列表，`[]` 表示期望不命中），`topology` 是通用拓扑契约，可含 `components`（连通分量数）、`boundaries`（开放边界环数）、`euler`（V−E+F 欧拉示性数）、`nonmanifold_edges`（被超过两个三角面共享的边数）、`degenerate_faces`（面积不大于 1e-12 平方米的三角面数）、`self_intersections`（不共享顶点的三角面相交对数），边界必须由闭合环组成（例如实体化前开放衣身可断言 4 个开口环、实体化后可断言闭合单连通）。修改器栈按步骤写入 `build/<id>/output/<id>/stacks.json`。检查失败会报出章节号、物体名、实际值与期望值；它只校验结果，不增加学员操作，也不改变步骤、按键或暂停点。
+- CUT 从种子边沿四边面的对边扩展，执行一次居中环切。LOOP 沿四价顶点追踪不共享面的相邻边，遇到极点停止。BOUNDARY 从单个选中面切换到边选择，near 指定放大位置。三角面、复杂极点、多面区域和自交情况不保证与交互式 Blender 一致。
+- `PIVOT CURSOR` / `PIVOT MEDIAN` 切换变换轴心点（按键 `. → 3D 游标` / `. → 中点`），影响物体模式与编辑模式的旋转与缩放；`PIVOT CURSOR` 时以 3D 游标为轴心（导出设置 `transform_pivot_point`，无头 Blender 的 `transform.resize/rotate` 额外通过 `center_override` 按游标定位）。顶层可选 `"cursor":[x,y,z]` 指定初始 3D 游标（默认世界原点）；`test_primitives_stress.py` 覆盖原点/非原点游标、物体与编辑模式、对象平移旋转、轴心恢复。
 - `BEND <axis> <angle>` 在物体模式给当前物体添加简易变形（`SIMPLE_DEFORM`，`deform_method='BEND'`）修改器：轴仅接受 `X/Y/Z`，角度为 −360..360 的非零数；按键 `扳手 → 添加修改器 → 简易变形 → 角度 <angle>`。`test_primitives_stress.py` 验证 X/Y/Z 三轴、负角度、连续叠放两次弯曲以及带对象平移旋转的弯曲。
 - `MODAPPLY` 在物体模式执行 `Ctrl+A → 应用修改器`，按修改器顺序应用当前物体的全部修改器；没有修改器时直接报错，不会静默空转。
-- `FACE` 的 `near` 除用于挑选面外，还是鼠标实际落点：提供 `near` 时检查器与指针动画取该点在所选面平面上的投影（位于凸多边形内时），不再取可能被其它物体遮住的面中心（例如灯罩底面中心被立柱挡住但边缘可见）。
 - I 0.1 和 E Z -1.8 分别示范内插和轴向挤出。RAD 紧跟 TOR。CYL 默认 32 边，vertices 可用于变更几何测试，非默认边数不会自动演示 F9。网格变化使用实际 Blender 快照，中间帧采用插值。选区和鼠标根据当前步骤的几何坐标生成。
 - G/S/R 在编辑模式下也可用，只作用于当前选中的顶点/边/环线（如 LOOP 之后 G X 0.3 把环线推远，S Z 1.2 把环线撑高）。物体态快照取修改器求值后的网格，SUB 1..3 添加细分曲面修改器（Ctrl+1/2/3），SMOOTH 对当前物体全部面开启平滑着色（右键 → 平滑着色）。二者只允许在物体模式。示例见 courses/bow/bow.json（蝴蝶结 V2：压扁→居中环切收腰→二级细分→多刀环切撑翼与褶皱→压槽与比例编辑→束带倒角→飘带挤出镜像实体化纵切弯弧→折痕，共 78 步 5 章）。
-- python test_edits.py 测试不同边数、重复切割、单边倒角、无效命令、PIVOT/BEND/MODAPPLY 通用原语，以及步骤/章节 expect 的失败反例（选择数量不符、尺寸实测、不对称、字段非法、连通/边界/欧拉数拓扑契约）。python test_primitives_stress.py 覆盖通用原语压力矩阵；python test_tshirt_d.py 校验正式 T 恤 D 的 49 步/240 暂停点、拓扑与原生重放；python test_topology_ops.py 端到端验证 DELETE_FACE / FILL 与 `modifiers` / `rays` 正反例；python test_cage_surface.py 校验修改器形态过渡的最近点网格搜索。python test_course.py 测试独立构建与打包。build/<id>/output/<id>/topology.json 按步骤索引记录几何、选区和鼠标目标，stacks.json 记录每步各对象的修改器顺序。
+- python test_edits.py 测试不同边数、重复切割、单边倒角、无效命令、PIVOT/BEND/MODAPPLY 通用原语，以及步骤/章节 expect 的失败反例（选择数量不符、尺寸实测、不对称、字段非法、连通/边界/欧拉数/退化面/自相交拓扑契约）。python test_primitives_stress.py 覆盖通用原语压力矩阵；python test_tshirt_d.py 校验正式 T 恤 D 的 49 步/240 暂停点、拓扑与原生重放；python test_topology_ops.py 端到端验证 DELETE_FACE / FILL 的网格、拓扑、封闭性与非法用法，以及 chapter expect 的 modifiers / rays 正反例；python test_cage_surface.py 校验修改器形态过渡的最近点网格搜索与参考循环逐字节一致。python test_course.py 测试独立构建与打包。build/<id>/output/<id>/topology.json 按步骤索引记录几何、选区和鼠标目标，stacks.json 记录每步各对象的修改器顺序。
 
-## 圆环与线框课程（courses/skirt）
+### 进阶建模命令：蝴蝶结案例
+
+蝴蝶结第 8–9 步：选中中央一圈后，沿 Z 收到原高度的 25%，Y 向厚度不变。课程用 `expect.selection_world_span_ratio` 声明这个几何预期，`engine/check.py` 从同一选区的前后快照核对，不从指令反推。如果把 Z 误写成 Y，即使四个顶点全选对，也会报错。
+
+第 64–66 步可用 `python courses/bow/notch_evidence.py <模型输出目录>/topology.json` 查看只读证据：新切出的飘带底边中点、两端顶点和抬升量。它检查编辑网格，不拿镜像、细分后的外观替代选点验证。两处都可用 `python test_bow_intent.py --blender <路径>` 复测正确样本和跑得完却选错轴/顶点的负例。
+
+研究用途：[燕尾几何迁移盲测](courses/bow/TRANSFER.md)可选择运行，不属于课程。
+
+
+按真实教程结构重写 `courses/bow/bow.json`（78 步、5 章、3 个物体、288 个暂停点），并在引擎里补齐它用到的命令。不复用这些命令的既有课程产物不变。
+
+- `PLANE`：Shift+A → 网格 → 平面（2×2 m），进入 `primitives` 菜单与提示。
+- `CUT` 可选 `cuts: 1..5`（悬停竖边滚动滚轮多段环切）：一次切出多圈。`mesh_ops.cut` 先沿条带边（方向归一到坐标字典序，保证跨面两端分数 t 一致）细分，再取「两端都在新顶点上且 t 相同」的跨面新边作为选中环；CLOSED 条带得到若干圈，开放条带（如飘带燕尾纵切）得到开放链。check 的新顶点数断言放宽为 `新顶点 − 旧顶点 ≥ 新选中边数 > 0`。
+- `VERT` / `EDGE` 的 `near` 可写嵌套列表（如 `[[-0.3,-1,0.04],[0.14,-1,0.04]]`）依次点选多个目标，仅这两种选择器支持。鼠标落点与可见性取第一个目标，其余选中元素一起高亮。
+- `MIRROR`（镜像修改器，只开 X；默认不合并，`MIRROR 0.001` 开启按阈值焊接中线）、`ROUND w n`（倒角修改器，宽度 w 米、n 段、角度限制 30°）、`SOLIDIFY t`（实体化修改器，厚度 t 米、偏移 0、封边）、`MODUP`（把最后一个修改器上移一位，用于细分曲面挪到实体化之前）。四者只允许物体模式，时间轴给三键菜单流程，快照在相位 0.55 切换。
+- `ECREASE w`（Shift+E 边折痕，默认 1）、`VCREASE w`（F3 顶点折痕，默认 1）：在当前选边/选点写入 Blender 5 的 `crease_edge` / `crease_vert` 浮点属性；新建属性层后重新读取 bmesh 再赋值。`ECREASE` 按键 3 行、`VCREASE` 4 行，沿用 Enter 类通用时间轴（任意长度按键列表都能逐行亮起）。
+- `SOFT S Y 1.6 0.8`：比例编辑缩放，参数为 `S 轴 倍率 半径(米)`，对应 `use_proportional_edit=True, proportional_edit_falloff='SMOOTH', proportional_size=半径`；形变插值复用 origins 机制，细分后的求值网格按最近控制笼顶点的位移跟随。
+- 可见性检查放宽：同一物体的三角面只有在目标后方不超过 5 厘米时才忽略（实体化薄壳包住控制笼、细分求值面略缩），其他物体与更大深度的自遮挡仍报 Hidden target；test_edits 的反例照旧拦截。
+- 蝴蝶结 V2 流程：立方体编辑模式压成 3×0.3×1.2 并居中环切收腰→二级细分平滑→4 刀环切出 7 圈支撑线并撑开两端、内圈收拢→TAB 后沿竖边 3 段环切，选中间一圈 `S Y 0.5` 压出凹槽，选两端 4 个中点 `SOFT S Y 1.6 0.8` 撑回→束带立方体缩放应用后倒角 0.08 米 4 段→平面立起缩小挤出三段并逐段左摆，镜像、实体化 0.025 米，纵切一刀把底边中点 `G Z 0.15` 剪出燕尾，中间一排 `G Y -0.1` 弯出弧线，细分上移到实体化之前，最后对燕尾两斜边 `ECREASE 1`、三个顶点 `VCREASE 1`。材质为单一酒红缎面（`color`），不再使用 `colors`。
+- 蝴蝶结教学与几何检查：5 章 `prep` / `result` 说明 X 左右、Y 前后、Z 上下的空间意图、对称面、需要变形与保留的部位及实测尺寸；全部 `CUT`、`LOOP`、关键 `EDGE` / `VERT` 选择带步骤级 `expect`，每章末尾用章节级 `expect` 校验蝴蝶结/束带/飘带的求值包围盒、XYZ（飘带仅 X）对称、中央收腰比例与燕尾缺口深度。提示细化集中在 CUT / LOOP / SOFT（并修正 VERT 选点提示），与按键逐行对应，不改变 78 步、288 个暂停点和学员操作。
+
+### 圆环与线框课程（courses/skirt）
 
 `python studio.py build skirt` 构建 JK 百褶裙（76 步 9 章，从基础轮廓、三维挤出、裙摆渐变分段、To Sphere 褶皱深度、独立裙腰、细分与边折痕、深蓝材质与 4 圈环切双白线，到比例编辑裙摆微起伏）。下面是这节课用到的主要能力。
 
@@ -145,13 +171,13 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - 顶层 `materials` 声明最多 8 个材质槽（name + 0–1 的 color）；`MAT 1` 给选中对象/面指定材质槽，`LINKMAT 1`（Ctrl+L 关联材质）把当前对象全部分配到指定材质槽。导出 mesh.json 第 7 列写面材质索引，GPU 用单独一趟 `matgeo` 材质索引纹理 + `mats[8]` 调色板逐面着色；与原 per-object `colors` 的 `tint[8]` 共存：物体色作底，面材质槽非 0 时覆盖。
 - `PS 0.86 0.45` 保留比例编辑缩放（`O` 开启、`S` 加数值、第二参数为影响半径）；`SPLIT`/`WIRE` 仍可继续作为旧课程可选能力使用。
 
-## 短袖 T 恤方案 B（courses/tshirt-b）
+### 短袖 T 恤方案 B（courses/tshirt-b）
 
-`python studio.py preview tshirt-b` 检查连续服装拓扑草案（57 步 6 章，334 个暂停点）：从一张半身平面网格起步，用两次环切分成 7 列 × 6 排，逐列弯成半圈衣身；逐排缩放并补偿中位枢轴位移，收出下摆、腰线、胸围与肩部领围；在肩侧选中两块面，向外挤出袖筒并删除端面留下袖口；随后 `MIRROR 0.001` 镜像并焊接中线，`SUB 2` 细分，`SOLIDIFY 0.004` 实体化 4 mm 布料厚度。实体化前只有 4 个边界环（领口、两个袖口、下摆），最终是 1 个连续闭合壳，自相交与非流形均为 0。
+`python studio.py preview tshirt-b` 检查连续服装拓扑草案（64 步 7 章，376 个暂停点）：从一张半身平面网格起步，用两次环切分成 7 列 × 6 排，逐列弯成半圈衣身；逐排缩放并补偿中位枢轴位移，收出下摆、腰线、胸围、肩胸过渡与领围；在肩侧选中两块面，向外挤出袖筒并删除端面留下袖口；新增领口前后差章节，下挖前领中点 4.5 cm、前领两侧过渡点 1.2 cm，后领保持高位；随后 `MIRROR 0.001` 镜像并焊接中线，`SUB 2` 细分，`SOLIDIFY 0.002` 实体化 2 mm 布料厚度。实体化前 1 连通分量、4 个边界环（领口、两个袖口、下摆）、Euler χ = -2；最终 1 个闭合壳、边界边 0、非流形 0、退化面 0、自相交 0、Euler χ = -4。
 
-- 方案 B 用到的新增通用原语：`FACE` 支持多个 `near` 目标与 `normal_tol` 法线容差、`DEL` 删除选中面、`MIRROR <阈值>` 开启合并焊接；均为通用建模操作，没有 T 恤专用命令。
-- 方案 A 保留在 `course-tshirt` 分支作为对照（84 步 6 章，`courses/tshirt/tshirt.json`）；A/B 对照结论与核查数据见 `courses/tshirt-b/REPORT.md`，截图在 `courses/tshirt-b/evidence/`。
-- 复现拓扑审计：`MOTION_STUDIO_BLENDER=<blender> python studio.py preview tshirt-b` 后运行 `courses/tshirt-b/tools/audit_blend.py`（Blender 后台脚本，参数为 `model.blend 输出.json 标签`）；截图脚本为 `courses/tshirt-b/tools/render_evidence.py`（参数为 `model.blend 输出目录 A|B`）。
+- 方案 B 用到的通用原语：`FACE` 支持多个 `near` 目标与 `normal_tol` 法线容差、`DEL` 删除选中面、`MIRROR <阈值>` 开启合并焊接；均为通用建模操作，没有 T 恤专用命令。
+- 方案 A 保留在 `course-tshirt` 分支作为对照（84 步 6 章，`courses/tshirt/tshirt.json`）；A/B 对照结论、逐条静态审核核验与核查数据见 `courses/tshirt-b/REPORT.md`，截图在 `courses/tshirt-b/evidence/`。
+- 复现预览：`/opt/python3.12/bin/python studio.py preview tshirt-b --blender <blender>`；拓扑审计脚本为 `courses/tshirt-b/tools/audit_blend.py`，对照截图脚本为 `courses/tshirt-b/tools/render_evidence.py`，合成图版脚本为 `courses/tshirt-b/tools/compose_evidence.py`。
 
 ## 短袖 T 恤方案 C（courses/tshirt-c）
 
@@ -179,24 +205,21 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - 对照与证据：[courses/tshirt-d/REPORT.md](courses/tshirt-d/REPORT.md)、`courses/tshirt-d/evidence/`（B/B2/C/D 同机位八类视图拼图 `compare_B_B2_C_D_views.png` 与 `compare_B_B2_C_D_details.png`、审计、指标、性能探针、构建/打包/浏览器验证记录）。
 - 复现：`python run_tests.py --keep-going --blender <blender>`；`python studio.py build tshirt-d --blender <blender>`；`python studio.py pack tshirt-d --version V1`；`python courses/tshirt-d/tools/verify_web.py build/tshirt-d/output/tshirt-d/index.html /tmp/webcheck --chromium <chromium>`。
 
-## 回转器型课程（courses/goblet）
+### 高脚花器 FILL 正式版（courses/goblet）
 
-`python studio.py build goblet` 构建高脚花器（44 步 5 章，1 个物体，228 个暂停点）。路线与杯子课不同：实体 `CYL` 起形 → 5 圈 `CUT` 后逐环 `S`/`G Z` 塑出杯脚、细梗与杯腹外轮廓 → `FACE` + `I 0.03` + 5 组 `E Z`/`S` 在杯身里挖出曲面杯腔 → `SUB 1` + `SMOOTH`。只使用现有命令，零引擎改动。
+`python studio.py preview goblet` 预览 35 步 5 章的高脚花器正式版（1 个物体，207 个暂停点，37 张预览帧）：32 边开放圆环起底，`E Z` + `S XY` 逐圈挤出杯脚、细梗、杯腹与杯口，`LOOP` 选 32 边底部边界环后 `FILL` 补 1 个 n-gon 封底，再 `SUB 1` → `SOLID 0.02 -1` → `SMOOTH` 得到均匀 20 mm 薄壳。第 1 章 `G Z 0.02` 使求值外底落在 z≈0.001 m；第 4 章用 `expect.modifiers []` 与三条射线验证“杯口开放、杯底封闭、控制网格单层杯壁”，第 5 章用 `expect.modifiers ['SUBSURF','SOLIDIFY']` 与四条射线验证双层底、±X 壁厚与开口到底。
 
-- 章节级 `expect` 覆盖每章包围盒尺寸 / 中心与 X、Y 对称；步骤级 `selection_world_span_ratio` 锁住杯脚外翻、梗中收腰、鼓腹三次关键缩放；细梗腰比（0.163）由成品证据复验。
-- 几何意图验收：[courses/goblet/README.md](courses/goblet/README.md)。`python courses/goblet/vessel_evidence.py <probe.json>` 读取 `courses/goblet/vessel_probe.py` 在 Blender 内对 `model.blend` 的实测：闭合、亏格 0、自相交 0、顶/底中轴射线分别命中内底（z≈1.041）与外底（z≈0.001）、径向壁厚 16–63 mm、最小内外表面距离 6.21 mm（口沿圆唇处）、杯腔体积 586.3 L、14 组控制环 / 9 个语义环匹配、杯脚 15 mm 容差内近似平整到 r≈0.44 m（全底高差 13.8 mm，不称完全平整）、内底放射纹保留为已知瑕疵。
-- `python test_goblet_intent.py` 用真实 Blender 跑正例（44 步课程）与两个负例：删掉「挖出杯腔」后的闭合实体（顶视射线击中顶盖）、旧 28 步开口管草案（boundary=0 但亏格 1）。`run_tests.py` 已把它列入核心门禁。
-- 暂停点从修正草案的 273 降到 228（−16.5%）：只把数值四舍五入到毫米并去掉尾零，未删步骤或按键。片尾与 [courses/goblet/README.md](courses/goblet/README.md) 给出高脚杯 / 高脚花器 / 高脚果盘的比例迁移表。
-- 变体实验（V2 候选，未并入正式 44 步）：[courses/goblet/variants/](courses/goblet/variants/) 用同一 44 步骨架实际生成并实测了高脚杯（273.2 L、最小壁厚 6.66 mm）与高脚果盘（419.5 L、最小壁厚 6.17 mm），均闭合亏格 0、9/9 语义环匹配；`support_crease.json` 原型在口沿加 `CREASE 0.5` 后最小壁厚 6.21→14.25 mm、求值总高 1.8838→1.8938 m。
+- 几何意图验收与对照记录：[courses/goblet/README.md](courses/goblet/README.md)。`python courses/goblet/vessel_probe.py` 实测：闭合、亏格 0、自相交 0、内底 z≈0.021 m / 外底 z≈0.001 m（腔深 1.839 m）、杯腔容积 891.1 L、径向壁厚 19.9–20.3 mm、最小内外表面距离 13.82 mm、杯脚 15 mm 接触半径 0.46 m、杯脚高差 11.71 mm、13 组控制环 / 8 个语义环匹配。`python courses/goblet/compare_candidates.py` 生成同条件剖面 / 成片 / 证据对照图。
+- `python test_goblet_intent.py` 用真实 Blender 跑 FILL 正例与去掉 `FILL` 的负例，并同时复验保留的 cavity 基线（正例 + 去掉挖腔的实体 + 旧开口管草案）；`run_tests.py` 已列入核心门禁。
+- 保留对照：[courses/goblet_cavity](courses/goblet_cavity/README.md) 完整保存 44 步 / 228 暂停点的 cavity 挖腔方案及其探针、证据、负例、高脚杯 / 高脚果盘 / 口沿折痕变体与比例迁移表。两版同条件实测：FILL 用少 20.5% 步骤得到更均匀壁厚、更平杯脚与完整内腔，代价是求值面数约为 cavity 的 1.7 倍（3200 面对 1856 面）。
 
-## 拓扑编辑课程（courses/lamp 与 courses/goblet_fill）
+### 拓扑编辑课程（courses/lamp 与 courses/goblet）
 
-`python studio.py preview lamp` 预览 44 步 4 章的蘑菇台灯 V3：保留 V2 外观、配色与材质，灯罩在顶面逐圈挤出后用 `FACE` 选底面、`DELETE_FACE` 仅删面留下 32 边开口，再按 `SUBSURF → SOLIDIFY 0.025 → BEVEL 0.012` 得到真实薄壳，并把薄圆柱扩散片嵌入灯罩下沿（z=1.44–1.48 m）。`python studio.py preview goblet_fill` 预览 35 步 5 章的 FILL 候选版（与正式 `courses/goblet` 44 步 cavity 版待同条件对照定版）：开放环逐圈挤出，`LOOP` 选 32 边底环后 `FILL` 补一个 n-gon 封底，再 `SUBSURF → SOLIDIFY 0.02` 得到封闭杯底与开放杯口。两门课都用章节级 `expect.rays` 验证“开口/封闭/壁厚”几何意图，用 `expect.modifiers` 验证修改器顺序。
+`python studio.py preview lamp` 预览 44 步 4 章的蘑菇台灯 V3（196 个暂停点）：保留 V2 外观、配色与材质，灯罩在顶面逐圈挤出后用 `FACE` 选底面、`DELETE_FACE` 仅删面留下 32 边开口，再按 `SUBSURF → SOLIDIFY 0.025 → BEVEL 0.012` 得到真实薄壳，并把薄圆柱扩散片嵌入灯罩下沿（z=1.44–1.48 m）。灯罩与花器都用章节级 `expect.rays` 验证“开口/封闭/壁厚”几何意图，用 `expect.modifiers` 验证修改器顺序。
 
-`python courses/lamp/evidence_sheets.py --v2-preview <V2 preview 目录>` 从两份 preview 的求值网格生成 x=0 真实剖面、V2/V3 前后对照与修改器顺序拼图，写到 `build/topology-report/`。改动清单、测试结果、性能拆解与剩余风险见[拓扑原语实验交接](docs/TOPOLOGY_OPS_HANDOFF.md)。
+`python courses/lamp/evidence_sheets.py --v2-preview <V2 preview 目录>` 从两份 preview 的求值网格生成 x=0 真实剖面、V2/V3 前后对照与修改器顺序拼图，写到 `build/topology-report/`。改动清单、测试结果、性能拆解与剩余风险见[拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md)。
 
-
-## 脱离 Motion Studio 重放
+### 脱离 Motion Studio 重放
 
 从仓库生成单个 Python 文件，然后可把它拷到另一台只装有 Blender 的机器：
 
@@ -213,82 +236,45 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 
 百褶裙第 6 步的原生对照：以圆环 **+X 顶点为活动顶点**，间隔式弃选的间隔设为一选一跳、偏移设为 **1**。在已核对的两版中，偏移 0 也选 16 点，但选中的恰好是另一半。此结论来自原生操作器实测，不是逐鼠标跟练验收。
 
-## 开发与备份
+## 三、构建、发布与维护
 
-engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Blender 导出，timeline.py 和 pointer.py 编排输入，film.py、gpu.py、overlay.py、cut.py 绘制，render.py 与 page.py 输出。engine/check.py 对照 Blender 快照验证操作结果。build/ 可重建。releases/ 和 archive/ 不在 Git 中，需要另行备份。
+### 构建与打包课程
+在项目根目录运行，支持 Windows、macOS 与无窗口 Linux。需要 Python 3.12+、Blender 5.2、中文字体（Windows 微软雅黑；Linux Noto Sans CJK SC；macOS 苹方/冬青黑体）、OpenGL 3.3、FFmpeg、Node.js。默认依次从环境变量 `MOTION_STUDIO_BLENDER`、PATH、标准安装位置寻找 Blender，也可用 `--blender` 指定 exe 或命令。Python 依赖声明在 `pyproject.toml` 的 `[dependency-groups]` 中（PEP 735，`pip >= 25.1` 支持 `--group`）：`runtime` 是运行、构建与打包课程所需，`dev` 在其上追加浏览器回归测试用的 Playwright。云主机（Linux）的固定位置、环境清单与复现步骤见 [docs/CLOUD_DEV.md](docs/CLOUD_DEV.md)。
 
-## 并发
+    python -m pip install --group runtime      # 只构建与打包课程
+    python -m pip install --group dev          # 额外安装 Playwright，跑浏览器回归
+    python studio.py preview chair
+    python studio.py build chair
+    python studio.py pack chair --version V14.1
 
-- 同一课程的 preview、build、pack 用 build/<课程>/.lock 加上系统文件锁，同一时刻只跑一个；第二个进程立刻报 Another studio run is using <课程> 并退出，不会互相覆盖。进程异常退出时锁由系统自动释放。
-- build 每次在 build/<课程>/runs/<日期-时间-进程号>/ 里从头跑完，完成后在锁内先切换 output，再替换 silent.mp4。后一步成功即提交。普通异常触发回滚，进程中断后由下一次 preview、build 或 pack 在锁内恢复。保留含 .publishing 标记的运行目录及其内容，直到恢复完成。绕过锁直接读 build 可能看到切换中的状态，对外分发请用 pack。
-- 如果系统因目录占用而拒绝改名，发布会尝试逐文件替换：先记录恢复清单，旧文件备份到 runs/<…>/file-backup/，再以 silent.mp4 的替换为提交点。关闭仍占用文件的应用后，可通过下一次课程命令恢复。实际 Windows 锁定场景尚未实测。
-- 不同课程之间完全独立（各自的 build/<课程>/ 与锁）。同一课程也不要手改 build/ 下的文件来"修复"产物，重新 build 即可。
-- 多人或多个代理同时改 engine/ 时，用 git worktree 各开独立文件夹：git worktree add ../motion-studio-<名字> -b <分支>，在各自目录里 build、test，完成后再合回 master。releases/、archive/、build/ 不在 Git 里，每个 worktree 各有一份；要统一收进发布目录时用 pack --dest <主目录>/releases。
+把 chair 换成 cup 即可构建杯子。preview 重新导出并在 build/<id>/preview/ 生成封面、每步结束帧和片尾。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。加 `--share` 会额外生成每步与整课合并版 GIF/WebP 及竖屏短片，见「分享素材」。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
 
-## 回归测试
+只检查几帧时可运行 `python studio.py frames skirt --frame 30 3000 5675`（0 起算、30 fps）。图像与成片共用原分辨率和转场，不编码视频。首次先导出与校验；只改课程、章节、步骤标题或片头片尾文字，再运行会复用已经验证的草稿快照和取景。建模指令、其他课程字段或引擎变化会重新生成。PNG 在 `build/<课程>/draft-frames/`，不会替换正式构建或用于 `pack`。同目录的 `frames.json` 记录渲染器、选中帧的出图和 PNG 写入耗时、原始 RGB 摘要，方便用相同帧号复测；不把这组样本外推成整课耗时。
 
-- 跨平台一键入口：`python run_tests.py` 分三层。**核心门禁**默认跑且失败即停：单元测试（发布、课程库、工具链发现）、`test_edits.py`、`test_native_replay.py`、`test_bow_intent.py`、`test_goblet_intent.py`、`test_course.py`。**审计项**默认也跑，但失败只打印 `WARN`、不挡后面的测试：`test_docs.py`、`test_perf_contract.py`、`test_perf_verdict`；加 `--strict`（或各自的 `--strict-docs` / `--strict-perf`）才升级为门禁。**按需套件**只在给开关时运行：`--browser`（两步合成课的浏览器键盘与回放冒烟）、`--full`（四门正式课完整构建）、`--share`（分享素材，约 2.5 分钟）、`--research`（蝴蝶结迁移研究基准）；`--all` 等于发布前全开并升级审计项。可用 `--blender`、`--browser-path` 指定程序路径。
-- `python test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。`python test_toolchain.py` 覆盖 Blender、浏览器、字体与 GL 后端的跨平台发现规则。
-- `python test_docs.py` 是文档区检查（约 0.5 s，不需要 Blender 或浏览器）：检查全部 Markdown 的相对链接与图片、页内锚点、`docs/` 是否链回 README、README 角色入口是否覆盖所有文档，以及文档中提到的脚本入口是否存在。`run_tests.py` 默认把它当审计项（失败只打印 `WARN`，不阻塞后面的引擎与课程套件）；加 `--strict-docs` 或 `--strict` 才作为硬门禁。
-- `python test_perf_contract.py` 是性能哨兵：在合成夹具上校验 `perf/contracts.json` 里的 L0 操作次数契约（上传、全屏绘制、字体加载、历史扫描、快照解析），并主动注入五类性能缺陷验证哨兵确实会失败。`run_tests.py` 默认把它当审计项（失败只警告；`--strict-perf` 或 `--strict` 才当门禁）。`python perf_probe.py` 运行 L0 + 八个带硬时间预算的 L1 探针，详见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
-- `python test_edits.py` 还会重开四步 EXIT 样例，检查对象模式和网格。将指定 Blender 所在目录放到 PATH 开头可切换版本。
-- `python test_lessons.py` 在临时副本内完整构建 cup、chair、desk、bow，重开模型并全量解码有声、静音视频。可加 `--blender <exe绝对路径>`。课程变更后复核脚本中的预期步数、暂停点和对象数。
-- 浏览器回归测试先执行 `python -m pip install --group dev`。默认 Windows 驱动系统 Edge（`channel="msedge"`），Linux/macOS 自动寻找系统 Chromium/Chrome/Edge，也可用 `MOTION_STUDIO_BROWSER` 指定可执行文件或 channel；不需要再执行 `playwright install`。`python test_lessons.py --browser`（旧参数 `--edge` 仍可用）检查全部暂停点的顺序与范围，并抽测逐键暂停、下一步、重播、变速及跳至末步播放结束；加 `--existing .` 可只检查当前目录已有的构建结果，跳过重建。同一组依赖还供 `test_focus.py`、`test_transfer.py`、`test_practice.py`、`test_viewer_keyboard.py` 使用，把生成的 `index.html` 路径作为参数。
+构建日志会分别显示 Blender 导出、几何校验、渲染、网页、视频解码和 ZIP 的耗时。整课取景轨迹由几何校验算一次，渲染和网页只在同一个构建运行目录内复用；轨迹不会进入成品或跨构建复用。
 
-## 逐帧跟练
+#### 怎么选命令（先看这张表）
 
-解压后用支持 WebGL 2 的浏览器打开 index.html。左侧为操作过程，右侧根据视频呈现帧显示 Blender 快照和教学插值，片头预览成品。可用步骤目录、横向步骤卡或共享进度条跳转。拖动进度条会暂停，点步骤卡会从本步开头播放。
+| 想做的事 | 命令 | 已知耗时口径 |
+| --- | --- | --- |
+| 只改文案/标题，或只看几帧 | `python studio.py frames <id> --frame ...` | 裙课首次约 64 s（导出+校验），同快照复用约 5.3 s；不产正式成品 |
+| 看封面和每步样张 | `python studio.py preview <id>` | 杯课实测 12.8 s（llvmpipe 云主机，Blender 5.2.5） |
+| 正式出成片、跟练页、离线包 | `python studio.py build <id>` 后 `pack` | 高脚花器 44 步 cavity 版历史记录 4 分 27 秒（其中渲染 250.8 s）；裙课 76 步 7,205 帧另一台机器 Blender 4.3.2 记录 9 分 34 秒（优化前 18 分 13 秒） |
+| 追加分享素材 | `build <id> --share` | 约 2.5 分钟；只在需要时开 |
+| 性能回归（不跑整课） | `python test_perf_contract.py` / `python perf_probe.py` | 约 8 s / L0+L1 约 15–18 s（硬预算 ≤60 s） |
 
-左键旋转、滚轮缩放、右键平移、双击复位。线框叠加 Blender 原始边，单独看只显示当前操作对象。切换步骤保留视角，切换单独查看时重新取景。几何数据内嵌在页面里，无需联网。旧构建需要重新导出 wire.json 才能生成新版页面。
+- 以上数字只用于同一台机器前后对比，不能跨机器、跨 Blender 版本相加；软件光栅下主导是“帧数 × 分辨率”，不是 JSON 解析或模型面数。
+- 裙课当前版（76 步 / 5,717 帧）单独成片阶段实测 226.12 s（不含 Blender 导出、几何校验、网页与打包，见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md) §8）。
+- 尚无完整 build 计时的课程：chair、desk、nightstand、lamp、当前 `goblet`（35 步 FILL）与当前 skirt 版本；`build` 日志会按阶段打印耗时，可用本机实测补齐。
+- 拆解与提速边界见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)（§6 实测、§7 风险与决策表、§8 裙课改稿反馈）。
 
-左右方向键或 ±1 帧可暂停并逐帧检查。操作前、操作后分别跳到当前步骤首帧和末帧。视频原生控件和下拉菜单获得焦点时保留各自的键盘行为。帧号从 0 开始。推荐用办公桌第 35 步观察抽屉推进，第 62 步检查倒角。
+新构建的离线包包含 `replay.py`、`replay.json` 和 `build-inputs.json`。构建先冻结课程与引擎，再用**同一份**独立脚本驱动 Blender 生成成品。打包不会重新生成回放；课程或引擎有变动、成品与凭据不符，或旧构建没凭据时，先重新 build。静音版仍只放在发布目录，不放进离线 ZIP。
 
-### Lesson IR v1
+发布过程中如果程序被强制终止，下次对同一课程运行 `preview`、`build` 或 `pack` 时会先恢复。静音版替换前，恢复上一版；替换后，保留整套新版。若仍提示文件被占用，关闭正在打开发布目录或成品的应用后再运行同一命令。可用 `python -m unittest test_publish test_publish_crash` 复现进程终止与二次恢复；测试模拟目录被锁，不等于真实 Windows 或断电验证。
 
-Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤、按键、动作相位和场景时间，snapshot 选择 Blender 快照。视频和 web_track.py 共用该采样器和 film.data。教学插值只影响显示。网页按视频呈现时间查找最近的状态，缺少视频帧回调时按播放时钟估算。片头片尾展示成品，视频转场、指针、材质与相机不绑定到自由观察视图。
+字体会按平台自动选择：Windows 用微软雅黑，Linux 用 Noto Sans CJK SC（字体合集自动挑简体字面），macOS 用苹方/冬青黑体。OpenGL 在无窗口 Linux 上默认后端失败时会自动回退到 EGL。仍可用 `MOTION_STUDIO_FONT`、`MOTION_STUDIO_FONT_BOLD` 指定中文字体文件，`MOTION_STUDIO_FONT_INDEX` 选字面，`MOTION_STUDIO_GL_BACKEND` 强制 GL 后端。
 
-构建目录的 lesson.ir.json 含 steps 和稀疏 track。记录按 [起始帧, 从零计的步骤, 快照号, 活动物体世界坐标覆盖或 null, 顶点边面选区] 排列，快照 0 是空场景。页面内嵌轨道和几何库。修改器导致编辑笼与求值网格计数不同时跳过选区。运行 python test_sync.py build/desk/desk.json 对照所有帧的三角形位置和适用选区，浏览器回归见 test_lessons.py --edge。
-
-## 明确五条禁区：
-
-不要把 Motion Studio 做成 Blender 的竞争者，而要做成 Blender 缺少的那一层——能够把三维建模过程变成可交互、可解释、可重复学习的内容。
-
-禁区	原因
-不自研完整网格编辑内核	Blender 已经做得很好
-不自研通用曲线算法库	直接复用 Blender
-不自研完整骨骼系统	没有必要
-不为每个模型开发专属动画引擎	避免课程分裂
-不把所有教学过程烘焙成视频	保留交互能力
-真正值得自研的只有教学编排、状态记录、视觉解释和交互播放。
-
-## 自动运镜
-
-右侧「自动聚焦」依据 Blender 选区和目标点取景。普通过渡 22 帧，倒角推近 30 帧，退出编辑模式用 36 帧恢复全景和周围物体的不透明度。镜头按视频帧号采样，支持反向定位。启用系统减少动态效果时直接切换机位。
-
-拖动可接管角度，滚轮和右键可调整缩放及平移，双击复位并恢复自动朝向。用办公桌第 24–25、61–64 步检查转场。执行 `python -m pip install --group dev` 后运行 python test_focus.py releases/desk-V19/index.html 可用 Edge 复测镜头和交互。
-
-## 进阶建模命令：蝴蝶结案例
-
-蝴蝶结第 8–9 步：选中中央一圈后，沿 Z 收到原高度的 25%，Y 向厚度不变。课程用 `expect.selection_world_span_ratio` 声明这个几何预期，`engine/check.py` 从同一选区的前后快照核对，不从指令反推。如果把 Z 误写成 Y，即使四个顶点全选对，也会报错。
-
-第 64–66 步可用 `python courses/bow/notch_evidence.py <模型输出目录>/topology.json` 查看只读证据：新切出的飘带底边中点、两端顶点和抬升量。它检查编辑网格，不拿镜像、细分后的外观替代选点验证。两处都可用 `python test_bow_intent.py --blender <路径>` 复测正确样本和跑得完却选错轴/顶点的负例。
-
-研究用途：[燕尾几何迁移盲测](courses/bow/TRANSFER.md)可选择运行，不属于课程。
-
-
-按真实教程结构重写 `courses/bow/bow.json`（78 步、5 章、3 个物体、288 个暂停点），并在引擎里补齐它用到的命令。不复用这些命令的既有课程产物不变。
-
-- `PLANE`：Shift+A → 网格 → 平面（2×2 m），进入 `primitives` 菜单与提示。
-- `CUT` 可选 `cuts: 1..5`（悬停竖边滚动滚轮多段环切）：一次切出多圈。`mesh_ops.cut` 先沿条带边（方向归一到坐标字典序，保证跨面两端分数 t 一致）细分，再取「两端都在新顶点上且 t 相同」的跨面新边作为选中环；CLOSED 条带得到若干圈，开放条带（如飘带燕尾纵切）得到开放链。check 的新顶点数断言放宽为 `新顶点 − 旧顶点 ≥ 新选中边数 > 0`。
-- `VERT` / `EDGE` 的 `near` 可写嵌套列表（如 `[[-0.3,-1,0.04],[0.14,-1,0.04]]`）依次点选多个目标，仅这两种选择器支持。鼠标落点与可见性取第一个目标，其余选中元素一起高亮。
-- `MIRROR`（镜像修改器，只开 X；默认不合并，`MIRROR 0.001` 开启合并并按阈值焊接中线）、`ROUND w n`（倒角修改器，宽度 w 米、n 段、角度限制 30°）、`SOLIDIFY t`（实体化修改器，厚度 t 米、偏移 0、封边）、`MODUP`（把最后一个修改器上移一位，用于细分曲面挪到实体化之前）。四者只允许物体模式，时间轴给三键菜单流程，快照在相位 0.55 切换。
-- `ECREASE w`（Shift+E 边折痕，默认 1）、`VCREASE w`（F3 顶点折痕，默认 1）：在当前选边/选点写入 Blender 5 的 `crease_edge` / `crease_vert` 浮点属性；新建属性层后重新读取 bmesh 再赋值。`ECREASE` 按键 3 行、`VCREASE` 4 行，沿用 Enter 类通用时间轴（任意长度按键列表都能逐行亮起）。
-- `SOFT S Y 1.6 0.8`：比例编辑缩放，参数为 `S 轴 倍率 半径(米)`，对应 `use_proportional_edit=True, proportional_edit_falloff='SMOOTH', proportional_size=半径`；形变插值复用 origins 机制，细分后的求值网格按最近控制笼顶点的位移跟随。
-- 可见性检查放宽：同一物体的三角面只有在目标后方不超过 5 厘米时才忽略（实体化薄壳包住控制笼、细分求值面略缩），其他物体与更大深度的自遮挡仍报 Hidden target；test_edits 的反例照旧拦截。
-- 蝴蝶结 V2 流程：立方体编辑模式压成 3×0.3×1.2 并居中环切收腰→二级细分平滑→4 刀环切出 7 圈支撑线并撑开两端、内圈收拢→TAB 后沿竖边 3 段环切，选中间一圈 `S Y 0.5` 压出凹槽，选两端 4 个中点 `SOFT S Y 1.6 0.8` 撑回→束带立方体缩放应用后倒角 0.08 米 4 段→平面立起缩小挤出三段并逐段左摆，镜像、实体化 0.025 米，纵切一刀把底边中点 `G Z 0.15` 剪出燕尾，中间一排 `G Y -0.1` 弯出弧线，细分上移到实体化之前，最后对燕尾两斜边 `ECREASE 1`、三个顶点 `VCREASE 1`。材质为单一酒红缎面（`color`），不再使用 `colors`。
-- 蝴蝶结教学与几何检查：5 章 `prep` / `result` 说明 X 左右、Y 前后、Z 上下的空间意图、对称面、需要变形与保留的部位及实测尺寸；全部 `CUT`、`LOOP`、关键 `EDGE` / `VERT` 选择带步骤级 `expect`，每章末尾用章节级 `expect` 校验蝴蝶结/束带/飘带的求值包围盒、XYZ（飘带仅 X）对称、中央收腰比例与燕尾缺口深度。提示细化集中在 CUT / LOOP / SOFT（并修正 VERT 选点提示），与按键逐行对应，不改变 78 步、288 个暂停点和学员操作。
-
-## 分享素材
+### 分享素材
 
     python studio.py build cup --share
     python studio.py build cup --share gif
@@ -314,10 +300,46 @@ Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤�
 
 share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta.json（步骤标题、按键、提示、每个 cue 的帧号与行号），只用 ffmpeg 与 Pillow，不创建 OpenGL 上下文。主视频的逐帧渲染、1440×810 契约与页面完全没动；换版式只需改 share.py 里的 compact_frame / vertical_frame；单步与合并版共用同一套 `encode_gif` / `encode_vertical`（传入一段或多段步骤计划）。`python test_share.py` 在临时目录用三步课验证单步与合并版 GIF/WebP/1080×1920 竖屏/清单、pack 收录与两种 `--only` 模式；它属于 `run_tests.py --share` 按需套件（约 2.5 分钟），不占默认套件时间。
 
-## 社区与许可
+### 并发
+
+- 同一课程的 preview、build、pack 用 build/<课程>/.lock 加上系统文件锁，同一时刻只跑一个；第二个进程立刻报 Another studio run is using <课程> 并退出，不会互相覆盖。进程异常退出时锁由系统自动释放。
+- build 每次在 build/<课程>/runs/<日期-时间-进程号>/ 里从头跑完，完成后在锁内先切换 output，再替换 silent.mp4。后一步成功即提交。普通异常触发回滚，进程中断后由下一次 preview、build 或 pack 在锁内恢复。保留含 .publishing 标记的运行目录及其内容，直到恢复完成。绕过锁直接读 build 可能看到切换中的状态，对外分发请用 pack。
+- 如果系统因目录占用而拒绝改名，发布会尝试逐文件替换：先记录恢复清单，旧文件备份到 runs/<…>/file-backup/，再以 silent.mp4 的替换为提交点。关闭仍占用文件的应用后，可通过下一次课程命令恢复。实际 Windows 锁定场景尚未实测。
+- 不同课程之间完全独立（各自的 build/<课程>/ 与锁）。同一课程也不要手改 build/ 下的文件来"修复"产物，重新 build 即可。
+- 多人或多个代理同时改 engine/ 时，用 git worktree 各开独立文件夹：git worktree add ../motion-studio-<名字> -b <分支>，在各自目录里 build、test，完成后再合回 master。releases/、archive/、build/ 不在 Git 里，每个 worktree 各有一份；要统一收进发布目录时用 pack --dest <主目录>/releases。
+
+### 开发与备份
+
+engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Blender 导出，timeline.py 和 pointer.py 编排输入，film.py、gpu.py、overlay.py、cut.py 绘制，render.py 与 page.py 输出。engine/check.py 对照 Blender 快照验证操作结果。build/ 可重建。releases/ 和 archive/ 不在 Git 中，需要另行备份。
+
+### 回归测试
+
+- 跨平台一键入口：`python run_tests.py` 分三层。**核心门禁**默认跑且失败即停：单元测试（发布、课程库、工具链发现）、`test_edits.py`、`test_native_replay.py`、`test_bow_intent.py`、`test_goblet_intent.py`、`test_course.py`。**审计项**默认也跑，但失败只打印 `WARN`、不挡后面的测试：`test_docs.py`、`test_perf_contract.py`、`test_perf_verdict`；加 `--strict`（或各自的 `--strict-docs` / `--strict-perf`）才升级为门禁。**按需套件**只在给开关时运行：`--browser`（两步合成课的浏览器键盘与回放冒烟）、`--full`（`test_lessons.py`：cup、chair、desk、bow 四门课的完整构建）、`--share`（分享素材，约 2.5 分钟）、`--research`（蝴蝶结迁移研究基准）；`--all` 等于发布前全开并升级审计项。可用 `--blender`、`--browser-path` 指定程序路径。
+- `python test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。`python test_toolchain.py` 覆盖 Blender、浏览器、字体与 GL 后端的跨平台发现规则。
+- `python test_docs.py` 是文档区检查（约 0.5 s，不需要 Blender 或浏览器）：检查全部 Markdown 的相对链接与图片、页内锚点、`docs/` 是否链回 README、README 角色入口是否覆盖所有文档，以及文档中提到的脚本入口是否存在。`run_tests.py` 默认把它当审计项（失败只打印 `WARN`，不阻塞后面的引擎与课程套件）；加 `--strict-docs` 或 `--strict` 才作为硬门禁。
+- `python test_perf_contract.py` 是性能哨兵：在合成夹具上校验 `perf/contracts.json` 里的 L0 操作次数契约（上传、全屏绘制、字体加载、历史扫描、快照解析），并主动注入五类性能缺陷验证哨兵确实会失败。`run_tests.py` 默认把它当审计项（失败只警告；`--strict-perf` 或 `--strict` 才当门禁）。`python perf_probe.py` 运行 L0 + 八个带硬时间预算的 L1 探针，详见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
+- `python test_edits.py` 还会重开四步 EXIT 样例，检查对象模式和网格。将指定 Blender 所在目录放到 PATH 开头可切换版本。
+- `python test_lessons.py` 在临时副本内完整构建 cup、chair、desk、bow 四门课（课程源共 9 门，其余课程不在此套件），重开模型并全量解码有声、静音视频。可加 `--blender <exe绝对路径>`。课程变更后复核脚本中的预期步数、暂停点和对象数。
+- 浏览器回归测试先执行 `python -m pip install --group dev`。默认 Windows 驱动系统 Edge（`channel="msedge"`），Linux/macOS 自动寻找系统 Chromium/Chrome/Edge，也可用 `MOTION_STUDIO_BROWSER` 指定可执行文件或 channel；不需要再执行 `playwright install`。`python test_lessons.py --browser`（旧参数 `--edge` 仍可用）检查全部暂停点的顺序与范围，并抽测逐键暂停、下一步、重播、变速及跳至末步播放结束；加 `--existing .` 可只检查当前目录已有的构建结果，跳过重建。同一组依赖还供 `test_focus.py`、`test_transfer.py`、`test_practice.py`、`test_viewer_keyboard.py` 使用，把生成的 `index.html` 路径作为参数。
+
+## 四、项目原则与致谢
+
+### 明确五条禁区：
+
+不要把 Motion Studio 做成 Blender 的竞争者，而要做成 Blender 缺少的那一层——能够把三维建模过程变成可交互、可解释、可重复学习的内容。
+
+禁区	原因
+不自研完整网格编辑内核	Blender 已经做得很好
+不自研通用曲线算法库	直接复用 Blender
+不自研完整骨骼系统	没有必要
+不为每个模型开发专属动画引擎	避免课程分裂
+不把所有教学过程烘焙成视频	保留交互能力
+真正值得自研的只有教学编排、状态记录、视觉解释和交互播放。
+
+### 社区与许可
 
 项目自有源码采用 [MIT 许可证](LICENSE)，课程、独立文档、图片、视频等素材不在该授权内，详见[许可范围](LICENSE-SCOPE.md) 与[素材出处](docs/SOURCES.md)。参与贡献前请阅读 [贡献指南](CONTRIBUTING.md) 与 [行为准则](CODE_OF_CONDUCT.md)；安全漏洞请按 [安全策略](SECURITY.md) 私下报告；无障碍目标、已知障碍与反馈方式见 [无障碍声明](ACCESSIBILITY.md)（这几篇都附了简短英文版）。
 
-## 灵感来源
+### 灵感来源
 
 项目受 [AI All-Round Bench 的几何建模任务](https://github.com/Wendystar0628/AI-All-Round-Bench)及[相关演示视频](<https://www.bilibili.com/video/BV1aAyFzjEjT/?spm_id_from=333.788.recommend_more_video.-1&trackid=web_related_0.router-related-2479604-9kkcc.1797861597973.670>)启发。

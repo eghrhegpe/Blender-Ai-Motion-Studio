@@ -252,22 +252,22 @@ def lamp_section():
 def goblet_section():
     preview = ROOT / "build/goblet/preview"
     tris = world_triangles(preview)
-    im, d = bg(1600, 1020, "高脚花器 · FILL 封底真实剖面", "开放环逐圈挤出 → LOOP 选 32 边底环 → FILL 封底 → SUBSURF → SOLIDIFY")
+    im, d = bg(1600, 1020, "高脚花器 · FILL 封底真实剖面", "开放环逐圈挤出 → LOOP 选 32 边底环 → FILL 封底 → SUBSURF → SOLIDIFY（底环落地修正）")
     left = (48, 168, 700, 800)
     panel(d, left)
-    sc = SectionCanvas(d, (80, 190, 636, 740), (-0.72, 0.72), (-0.14, 2.02))
+    sc = SectionCanvas(d, (80, 190, 636, 740), (-0.72, 0.72), (-0.10, 1.98))
     sc.hline((-0.72, 0.72), 0.0, color="#40525c", width=1, dash=6)
     sc.vline(0.0, (-0.12, 1.98), color="#31424b", width=1, dash=5)
     draw_section(sc, tris, 2)
-    mouth = sc.pt((0.5208, 1.90))
+    mouth = sc.pt((0.5214, 1.86))
     label_line(d, (560, 252), mouth, "杯口开放 → 直达内底", 17, PAPER, side="left")
-    inner = sc.pt((0.0, 0.05))
+    inner = sc.pt((0.0, 0.021))
     label_line(d, (500, 800), inner, "FILL 封底 → 双层底", 17, AMBER, side="left")
-    stem = sc.pt((0.085, 0.45))
+    stem = sc.pt((0.085, 0.41))
     label_line(d, (310, 590), stem, "细梗 Ø≈0.17", 17, PAPER, side="left")
-    foot = sc.pt((0.44, 0.06))
+    foot = sc.pt((0.44, 0.02))
     label_line(d, (470, 900), foot, "杯脚 Ø≈0.88", 17, PAPER, side="left")
-    belly = sc.pt((0.59, 1.32))
+    belly = sc.pt((0.59, 1.28))
     label_line(d, (585, 390), belly, "杯腹最宽 Ø≈1.18", 17, PAPER, side="left")
     # Right panels
     right = (776, 168, 776, 800)
@@ -278,9 +278,9 @@ def goblet_section():
     d.line((812, 314, 1516, 314), fill=LINE, width=1)
     d.text((812, 334), "几何意图射线验收（最终求值网格）", fill=AQUA, font=font(23, True))
     rows = [
-        ("杯口开放", "从 z=2.20 向下：穿过杯口直达内底", "2.139 / 2.159 m"),
-        ("杯底封闭", "从 z=-0.30 向上：命中封底双层壁", "0.341 / 0.361 m"),
-        ("侧壁厚度", "沿 ±X 内外壁距离 → 厚约 0.021 m", "0.564 / 0.585 m"),
+        ("杯口开放", "从 z=2.20 向下：穿过杯口直达内底", "2.179 / 2.199 m"),
+        ("杯底封闭", "从 z=-0.30 向上：命中封底双层壁", "0.301 / 0.321 m"),
+        ("侧壁厚度", "沿 ±X 内外壁距离 → 厚约 0.020 m", "0.569 / 0.589 m"),
         ("拓扑操作", "闭合边界环补 1 个 n-gon；v/e 不变", "面 +1"),
     ]
     y = 382
@@ -293,20 +293,20 @@ def goblet_section():
     inset = (812, 648, 700, 286)
     panel(d, inset, fill="#0f181d")
     d.text((832, 662), "杯底放大：FILL 之后的双层底与内腔", fill=PAPER, font=font(19, True))
-    zc = SectionCanvas(d, (832, 700, 360, 214), (-0.30, 0.30), (-0.01, 0.11))
+    zc = SectionCanvas(d, (832, 700, 360, 214), (-0.30, 0.30), (-0.01, 0.09))
     zc.vline(0.0, (-0.02, 0.28), color=LINE)
     draw_section(zc, tris, 4)
-    zp = zc.pt((0.18, 0.06))
+    zp = zc.pt((0.18, 0.021))
     d.line((*zp, 1220, 760), fill=AQUA, width=2)
     d.text((1230, 746), "FILL 生成的 n-gon 被细分/实体化", fill=AMBER, font=font(17, True))
-    zp2 = zc.pt((0.0, 0.06))
+    zp2 = zc.pt((0.0, 0.021))
     d.line((*zp2, 1220, 806), fill=AQUA, width=2)
-    d.text((1230, 792), "内底 z≈0.061 m；外底 z≈0.041 m", fill=PAPER, font=font(17, False))
-    zp3 = zc.pt((0.0, 0.041))
+    d.text((1230, 792), "内底 z≈0.021 m；外底 z≈0.001 m", fill=PAPER, font=font(17, False))
+    zp3 = zc.pt((0.0, 0.001))
     d.line((*zp3, 1220, 852), fill=AQUA, width=2)
     d.text((1230, 838), "壁厚 ≈ 0.021 m（SOLIDIFY 0.02）", fill="#ffc85c", font=font(17, True))
-    d.text((832, 944), "对照：去掉 FILL 时底环开放，向上射线不会在 0.341–0.361 m 命中", fill=MUTED, font=font(17, False))
-    d.text((52, 986), "35 步 · 5 章 · 最终 3202 顶点 / 6400 三角面 · geometry OK", fill=MUTED, font=font(17, False))
+    d.text((832, 944), "对照：去掉 FILL 时底环开放，向上射线不会在 0.301–0.321 m 命中", fill=MUTED, font=font(17, False))
+    d.text((52, 986), "35 步 · 5 章 · 207 暂停点 · 最终 3202 顶点 / 6400 三角面 · geometry OK", fill=MUTED, font=font(17, False))
     out = ROOT / "build/topology-report/goblet-section.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     im.save(out)

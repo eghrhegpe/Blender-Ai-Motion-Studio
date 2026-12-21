@@ -275,12 +275,12 @@ for c,ch in enumerate(R):
    if 'topology' in spec:
     topo=spec['topology']
     if not isinstance(topo,dict) or not topo:raise ValueError('topology must be a non-empty object')
-    unknown_t=set(topo)-{'components','boundaries','euler','nonmanifold_edges'}
+    unknown_t=set(topo)-{'components','boundaries','euler','nonmanifold_edges','degenerate_faces','self_intersections'}
     if unknown_t:raise ValueError('unsupported topology field '+', '.join(sorted(unknown_t)))
     for key,value in topo.items():
      if isinstance(value,bool) or not isinstance(value,int):raise ValueError('topology.'+key+' must be an integer')
      if key=='components' and value<1:raise ValueError('topology.components must be at least 1')
-     if key in ('boundaries','nonmanifold_edges') and value<0:raise ValueError('topology.'+key+' must be non-negative')
+     if key in ('boundaries','nonmanifold_edges','degenerate_faces','self_intersections') and value<0:raise ValueError('topology.'+key+' must be non-negative')
    if 'modifiers' in spec:
     mods=spec['modifiers']
     if not isinstance(mods,list) or any(not isinstance(m,str) or not re.fullmatch(r'[A-Z][A-Z0-9_]*',m) for m in mods):raise ValueError('modifiers must list modifier type names')

@@ -143,14 +143,13 @@ def edit(ob,step,previous):
             if near:
                 # near is both the face selector and the click point on that face.
                 lo,hi=box
-                t=targets[0]
-                p=Vector([lo[a]+(hi[a]-lo[a])*(t[a]+1)/2 for a in range(3)])
-                n=picked[0].normal
-                p=p-n*(p-center(picked[0])).dot(n)
-                if all((l.link_loop_next.vert.co-l.vert.co).cross(p-l.vert.co).dot(n)>=-1e-6 for l in picked[0].loops):
+                hint=Vector([lo[a]+(hi[a]-lo[a])*(targets[0][a]+1)/2 for a in range(3)])
+                face=picked[0];n=face.normal
+                p=hint-n*n.dot(hint-center(face))
+                if all((l.link_loop_next.vert.co-l.vert.co).cross(p-l.vert.co).dot(n)>=-1e-6 for l in face.loops):
                     focus=world@p
                 else:
-                    focus=world@center(picked[0])
+                    focus=world@center(face)
             else:
                 focus=world@center(picked[0])
         else:
