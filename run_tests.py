@@ -94,7 +94,9 @@ def browser_smoke():
             "    test_lessons.playback(browser, out/'index.html', len(meta['steps']), sum(len(s['cues']) for s in meta['steps']))\n"
             "    browser.close()\n"
             "print('playback OK')\n")
-        return run("browser playback smoke", [sys.executable, "-c", probe, ROOT, html.parent])
+        if not run("browser playback smoke", [sys.executable, "-c", probe, ROOT, html.parent]):
+            return False
+        return run("browser transfer cache smoke", [sys.executable, "test_transfer_cache.py"])
 
 
 def main():

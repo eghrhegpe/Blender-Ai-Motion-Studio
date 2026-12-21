@@ -123,6 +123,13 @@ const viewport=gl&&(()=>{
   az=a*Math.PI/180;el=e*Math.PI/180
  }
  function reset(){manual=false;orient();zoom=1;pan=[0,0];draw()}
+ // Course pieces are immutable; migration questions explicitly replace one piece.
+ function replacePiece(key,rows){
+  pieces[key]=rows
+  pieceCache.delete(key)
+  sceneCache.clear()
+  buffered=null
+ }
  function load(n,pose){
   stats.loads++
   frame=[n,pose]
@@ -361,5 +368,5 @@ const viewport=gl&&(()=>{
   zoom=1;pan=[0,0];load(...frame)
  }
  reset()
- return {load,travel,reset,stats}
+ return {load,travel,reset,replacePiece,stats}
 })()
