@@ -2,10 +2,12 @@ from lesson_ir import snapshot
 import overlay
 from scene import *
 import gpu
+from camera_track import run_track
+from cage_motion import nearest_cage_motion
 from PIL import Image,ImageDraw
 from typeface import font as load_font
 from math import *
-import numpy as np,functools,subprocess
+import numpy as np,functools,os,subprocess
 meshes,snaps=json.loads((out/'mesh.json').read_text(encoding='utf8'))
 meshes={k:np.asarray(v) for k,v in meshes.items()}
 mats=[m['color'] for m in L.get('materials',[])]
@@ -31,6 +33,11 @@ def cage(i):
    m=de<d;d=np.where(m,de,d);Q=np.where(m[:,None],Qe,Q)
   m=d<best;best=np.where(m,d,best);BP[m]=Q[m];BN[m]=nz[k]
  return BP,BN
+@functools.lru_cache(maxsize=16)
+def cage_motion(i,key):
+ rec=overlay.topo[i]
+ return nearest_cage_motion(meshes[key][:,:3],np.array(rec['v']),np.array(rec['origins']))
+
 def data(t):
  i=max(0,sum(t>=b for b in starts)-1);q=t-starts[i];op=S[i]['op'];q*=2/duration(op)
  u=ease((q-.47)/1.15)
@@ -50,9 +57,7 @@ def data(t):
       pos=local*(1-u)+pos*u
      else:
       # Modified object (SUB): evaluated vertices are not cage vertices; shift them by the nearest cage vertex's motion.
-      cg=np.array(rec['v']);d=cg-np.array(rec['origins'])
-      idx=((pos[:,None,:]-cg[None,:,:])**2).sum(-1).argmin(1)
-      pos=pos+d[idx]*(1-u)
+      pos=pos+cage_motion(i,key)*(1-u)
    if op=='CREASE' and u<1 and prev:
     pk=prev[-1][0];a0=meshes[pk]
     if len(a0)==len(v):
@@ -94,9 +99,12 @@ def fit(t):
  if max(size)>=1:z=min(z,227)
  return z,*((hi+lo)/2)
 frames=round((end+4)*30)
-track=np.array([fit(n/30) for n in range(frames)])
-for j in range(3):
- track[:,j]=np.convolve(np.pad(track[:,j],(24,24),mode='edge'),np.hanning(49)/24,mode='valid')
+def fit_track():
+ result=np.array([fit(n/30) for n in range(frames)])
+ for j in range(3):
+  result[:,j]=np.convolve(np.pad(result[:,j],(24,24),mode='edge'),np.hanning(49)/24,mode='valid')
+ return result
+track=run_track(Path.cwd(),os.environ.get('MOTION_STUDIO_RUN_TRACK'),frames,fit_track)
 
 def font(n,b=True):return load_font(n,b)
 white='#f0f3f7';muted='#9faab9';orange='#ffa444';rgb=['#f56178','#96d661','#5daaff']

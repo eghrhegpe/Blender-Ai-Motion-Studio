@@ -75,10 +75,27 @@ def archive_files(folder):
             for p in sorted(share.rglob("*")) if p.is_file())]
 
 
-def call(work, script, *extra, engine=None):
+@contextlib.contextmanager
+def timed(stage):
+    start = time.perf_counter()
+    print(f"[studio] {stage}: start", file=sys.stderr, flush=True)
+    status = "failed"
+    try:
+        yield
+        status = "done"
+    finally:
+        print(f"[studio] {stage}: {status} in {time.perf_counter()-start:.2f}s",
+              file=sys.stderr, flush=True)
+
+
+def call(work, script, *extra, engine=None, camera_track=None):
     engine = engine or root/"engine"
+    env = os.environ.copy()
+    env.pop("MOTION_STUDIO_RUN_TRACK", None)
+    if camera_track is not None:
+        env["MOTION_STUDIO_RUN_TRACK"] = camera_track
     subprocess.run([sys.executable, engine/(script+".py"), args.course+".json", *extra],
-                   cwd=work, check=True)
+                   cwd=work, env=env, check=True)
 
 
 def build(action):
@@ -87,9 +104,12 @@ def build(action):
     shutil.copy2(source, course)
     native = [args.blender, "-b", "--factory-startup", "--python-exit-code", "1", "--python"]
     if action == "preview":
-        subprocess.run([*native, root/"engine/export.py", "--", course], cwd=work, check=True)
-        call(work, "check")
-        call(work, "cut", "samples")
+        with timed("blender-export"):
+            subprocess.run([*native, root/"engine/export.py", "--", course], cwd=work, check=True)
+        with timed("geometry-check"):
+            call(work, "check")
+        with timed("preview-frames"):
+            call(work, "cut", "samples")
         return
 
     engine = work/"engine"
@@ -100,13 +120,19 @@ def build(action):
     fresh = work/"output"/args.course
     fresh.parent.mkdir()
     replay = work/"replay.py"
-    call(work, "native_replay", "--out", str(replay), engine=engine)
-    subprocess.run([*native, replay, "--", "--output", fresh], cwd=work, check=True)
-    call(work, "check", engine=engine)
-    call(work, "render", engine=engine)
-    call(work, "page", engine=engine)
+    with timed("freeze-replay"):
+        call(work, "native_replay", "--out", str(replay), engine=engine)
+    with timed("blender-export"):
+        subprocess.run([*native, replay, "--", "--output", fresh], cwd=work, check=True)
+    with timed("geometry-check"):
+        call(work, "check", engine=engine, camera_track="write")
+    with timed("render"):
+        call(work, "render", engine=engine, camera_track="read")
+    with timed("page"):
+        call(work, "page", engine=engine, camera_track="read")
     if args.share:
-        call(work, "share", *(["--only", args.share] if args.share != "all" else []), engine=engine)
+        with timed("share"):
+            call(work, "share", *(["--only", args.share] if args.share != "all" else []), engine=engine)
     shutil.copy2(replay, fresh/"replay.py")
     receipt["artifacts"] = {rel: digest(fresh/rel) for rel in archive_files(fresh)}
     receipt["silent_sha256"] = digest(work/"silent.mp4")
@@ -264,9 +290,10 @@ def pack():
             cli.error("Build artifacts do not match the receipt; rebuild before packing")
         (stage/RECEIPT).write_text(json.dumps(receipt, indent=2, sort_keys=True)+"\n", encoding="utf-8")
         for f in (stage/"lesson.mp4", stage/"silent.mp4"):
-            subprocess.run(["ffmpeg","-v","error","-xerror","-i",f,"-f","null","-"], check=True)
+            with timed(f"decode-{f.name}"):
+                subprocess.run(["ffmpeg","-v","error","-xerror","-i",f,"-f","null","-"], check=True)
         bundle = stage/(target.name+"-offline.zip")
-        with zipfile.ZipFile(bundle,"w",zipfile.ZIP_DEFLATED) as z:
+        with timed("zip-compress"), zipfile.ZipFile(bundle,"w",zipfile.ZIP_DEFLATED) as z:
             for name in [*names, RECEIPT]:
                 z.write(stage/name,name)
             z.writestr("使用说明.txt", (
@@ -276,7 +303,7 @@ def pack():
                 "replay.py 与成品来自同一次构建；replay.json 记录该次 Blender 版本。\n"
                 "share/ 内有每步及整课合并版 GIF/WebP 与竖屏短片（如有）。"
             ).encode("utf-8-sig"))
-        with zipfile.ZipFile(bundle) as z:
+        with timed("zip-verify"), zipfile.ZipFile(bundle) as z:
             if z.testzip() is not None:
                 raise RuntimeError("Archive verification failed")
         sums=[]
