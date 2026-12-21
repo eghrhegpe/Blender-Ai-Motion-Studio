@@ -17,6 +17,7 @@ deliberate performance faults and require check_l0() to report the affected scen
 Part 3 keeps the budget envelope honest: L0 + L1 hard budgets must stay inside 60 s.
 """
 
+import hashlib
 import json
 import os
 import shutil
@@ -119,6 +120,61 @@ class PerfContractTest(unittest.TestCase):
                     draw(b)
             self.assertTrue(draw(a) == original, "material A must be uploaded after interrupted B")
         finally:
+            gpu.reset_upload_cache()
+
+    def test_dense_camera_history_has_no_per_frame_full_scan(self):
+        from camera_track import ViewHistory
+
+        film = self.film
+        frame_count = 600
+        for count in (12, 48):
+            # Deliberately place events on every-several frames to exercise overlap.
+            events = [((20. + j, 25. - j / 4), j * .19) for j in range(count)]
+            history = ViewHistory((30., 22.), events, film.ease)
+            self.perf.reset()
+            with patch.object(film, "view_history", history):
+                for i in range(frame_count):
+                    film.camera(i / 30)
+            # Only a small active window may contribute; not 48 visited events per frame.
+            visits = self.perf.snapshot()["history.scan_steps"]
+            self.assertGreaterEqual(visits, frame_count)
+            self.assertLessEqual(visits, frame_count * 3)
+
+    def test_movie_transitions_reuse_only_two_exact_anchors(self):
+        cut, gpu = self.cut, self.gpu
+        frames = sorted({n for anchor in (round(cut.intro * 30), round(cut.last * 30))
+                         for n in range(anchor - 9, anchor + 2)})
+
+        def render_frames():
+            cut.viewport.cache_clear()
+            gpu.reset_upload_cache()
+            self.perf.reset()
+            pixels = [hashlib.sha256(cut.movie_frame(n).tobytes()).digest() for n in frames]
+            return pixels, self.perf.snapshot()
+
+        anchor = cut._transition_anchor
+        try:
+            # Replace the cache with the previous implementation: a fresh shot per blend.
+            with patch.object(cut, "_transition_anchor", cut.shot):
+                expected, old = render_frames()
+            anchor.cache_clear()
+            actual, new = render_frames()
+            self.assertEqual(actual, expected)
+            self.assertEqual(old["cut.shot"], len(frames) + 11)
+            self.assertEqual(new["cut.shot"], len(frames) + 2)
+            self.assertEqual(old["gpu.readback"] - new["gpu.readback"], 6)
+            self.assertEqual(anchor.cache_info().currsize, 2)
+            original = anchor(cut.last).tobytes()
+            blend = cut.movie_frame(round(cut.last * 30) - 1)
+            blend.putpixel((0, 0), (1, 2, 3))
+            self.assertEqual(anchor(cut.last).tobytes(), original)
+            anchor.cache_clear()
+            cut.movie_frame(frames[0])
+            cut.movie_frame(frames[-1])
+            self.assertEqual(anchor.cache_info().currsize, 0)
+        finally:
+            anchor.cache_clear()
+            cut.viewport.cache_clear()
             gpu.reset_upload_cache()
 
     # ---- Part 2: fault injection ----------------------------------------------------

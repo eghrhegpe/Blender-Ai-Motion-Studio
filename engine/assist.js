@@ -11,6 +11,19 @@ function occluded([x,y,z],points,triangles){
  return false
 }
 
+// The original scan lets the last visible edge win a distance tie.
+function pickBlindEdge(near,visible){
+ let nearest=null
+ for(const item of near)if(!nearest||item[2]<=nearest[2])nearest=item
+ if(!nearest||visible(nearest[1]))return nearest
+ // Only the known-hidden nearest edge is skipped; keep the old order otherwise.
+ let hit=null,best=14
+ for(const item of near)if(item!==nearest&&item[2]<=best&&visible(item[1])){
+  hit=item;best=item[2]
+ }
+ return hit
+}
+
 function createAssist(canvas,help){
  const original=help.textContent
  const ring=document.createElement('span')
@@ -28,6 +41,11 @@ function createAssist(canvas,help){
   hitIndex=-1
   const blind=exercise?.round>0
   const candidates=blind&&picking?surface[2].map(pair=>pair.map(k=>surface[0][k])):edges
+  const near=blind&&picking&&candidates.length>=64?[]:null
+  const visible=p=>{
+   projected=projected||surface[0].map(project)
+   return !occluded(p,projected,surface[1])
+  }
   if(mouse&&(!blind||picking))for(const [index,edge] of candidates.entries()){
    const [a,b]=edge.map(project)
    const dx=b[0]-a[0],dy=b[1]-a[1]
@@ -37,9 +55,13 @@ function createAssist(canvas,help){
    const p=a.map((x,k)=>x+t*(b[k]-x))
    const d=Math.hypot(mouse[0]-p[0],mouse[1]-p[1])
    if(d<=best){
-    projected=projected||surface[0].map(project)
-    if(!occluded(p,projected,surface[1])){best=d;hit=p;hitIndex=index}
+    if(near)near.push([index,p,d])
+    else if(visible(p)){best=d;hit=p;hitIndex=index}
    }
+  }
+  if(near){
+   const selected=pickBlindEdge(near,visible)
+   if(selected){hitIndex=selected[0];hit=selected[1]}
   }
   if(blind&&picking)hitIndex=exercise.edges.indexOf(hitIndex)
   ring.hidden=blind||!hit

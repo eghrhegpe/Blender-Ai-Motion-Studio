@@ -2,7 +2,7 @@ from lesson_ir import snapshot
 import overlay
 from scene import *
 import gpu
-from camera_track import run_track
+from camera_track import ViewHistory, run_track
 from cage_motion import nearest_cage_motion
 from PIL import Image,ImageDraw
 from typeface import font as load_font
@@ -14,7 +14,7 @@ meshes,snaps=json.loads((out/'mesh.json').read_text(encoding='utf8'))
 perf.inc('snapshot.file_parse')
 meshes={k:np.asarray(v) for k,v in meshes.items()}
 mats=[m['color'] for m in L.get('materials',[])]
-view_steps=[(np.array(st['view'],float),b) for st,b in zip(S,starts) if st['view']]
+view_history=ViewHistory(L['view'],[(st['view'],b) for st,b in zip(S,starts) if st['view']],ease)
 close_steps=[(st['op'],b) for st,b in zip(S,starts) if st['op'] in ('BOUNDARY','LOOP','EXIT')]
 def matrix(rot):
  x,y,z=rot
@@ -141,10 +141,8 @@ def data(t):
  return i,q,rows,blobs,names
 
 def camera(t):
- perf.inc('history.scan_steps',max(1,len(view_steps)))
- view=np.array(L['view'],float)
- for target,b in view_steps:
-  if t>b:view+=(target-view)*ease((t-b)/.38)
+ view,active=view_history.sample(t)
+ perf.inc('history.scan_steps',max(1,active))
  az=radians(view[0]);el=radians(view[1])
  c,s,h,g=cos(az),sin(az),sin(el),cos(el)
  return np.array([c,s,0]),np.array([-s*h,c*h,g]),np.array([s*g,-c*g,h])

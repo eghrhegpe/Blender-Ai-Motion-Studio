@@ -103,6 +103,40 @@ def test_resident_pose(page):
     assert page.evaluate("() => { uploads = 0; cancelPractice(); return uploads }") == 1
 
 
+def test_dense_blind_pick(page):
+    result = page.evaluate("""() => {
+      // Drive the real assist picker with projected geometry and a front face.
+      // 64+ edges triggers the blind optimization, including the hidden fallback.
+      const points = [], edges = []
+      const edge = (x, z) => {
+        edges.push([points.length, points.length + 1])
+        points.push([x, -1, z], [x, 1, z])
+      }
+      for (let i = 0; i < 64; i++) edge(100 + i, 1)
+      edge(2, 1); edge(1, -1); edge(-2, 1)
+      const first = points.length
+      points.push([-20, -20, 0], [20, -20, 0], [0, 20, 0])
+      const triangles = [[first, first + 1, first + 2]]
+      const stub = createAssist(document.createElement('canvas'), document.createElement('span'))
+      exercise = {edges: [64, 65, 66], round: 2, picked: new Set()}
+      stub.update([], [points, triangles, edges], null, p => p)
+      const fallbackTie = stub.pick(0, 0)
+      points[130][2] = points[131][2] = 1
+      const nearestVisible = stub.pick(0, 0)
+      for (let i = 128; i < 134; i++) points[i][2] = -1
+      const allHidden = stub.pick(0, 0)
+      exercise = null
+      // The visible nearest fast path must perform no unnecessary depth query.
+      let queries = 0
+      const nearest = pickBlindEdge([[9, [2,0,0], 2], [10,[1,0,0], 1]], () => {
+        queries++
+        return true
+      })
+      return [fallbackTie, nearestVisible, allHidden, nearest[0], queries]
+    }""")
+    assert result == [2, 1, -1, 10, 1], result
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("html", type=Path)
@@ -117,5 +151,6 @@ if __name__ == "__main__":
         page = browser.new_page()
         test_keyboard(page, args.html)
         test_resident_pose(page)
+        test_dense_blind_pick(page)
         browser.close()
     print("Keyboard ownership and resident WebGL pose OK")

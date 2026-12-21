@@ -66,6 +66,15 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 复验：`python test_perf_contract.py`、`python -m unittest test_run_tests`、
 `python run_tests.py --keep-going --strict-perf --browser`（需要 Blender、FFmpeg 和 Chromium/Edge）。这些是操作次数和结果一致性证据，不是整课耗时推算。
 
+### 1.3 镜头密集课件、转场和盲选
+
+- **镜头轨迹**：按原计算顺序记录已完成的镜头状态，查找当前位置后只重放尚在插值的镜头事件。起止边界和同时开始的事件必须与旧算法一致；不得把浮点更新替换成直接赋值。原有少镜头夹具继续保留，新增密集镜头测试，检查每帧不扫全课程。
+- **片头与片尾转场**：每个课程进程最多保留两张固定锚点画面，窗外不填缓存。真实裙课使用同一份 Blender 快照，5,937 帧拟合轨迹和 30 张代表帧原始 RGB 逐字节一致；这批帧的 GPU 绘制和读回各 36→30，不是整课测速。
+- **盲选**：只有至少 64 条边的盲选点击才先查最近候选；若被遮挡，仍以旧顺序处理其余候选，同距离时保留后者优先。普通悬停不走此分支。杯子历史网格的 Chrome 对照（480 边、508 三角、1,440 个采样位置）选中结果一致；全遮挡不减少三角检查，不据此承诺浏览器尾延迟。
+
+本节回归：`python -m unittest test_camera_track test_perf_contract test_perf_verdict`。
+浏览器验证：`python run_tests.py --keep-going --strict-perf --browser`。性能比较固定 Blender 快照、机位、分辨率和采样输入；正式发布仍需要完整构建与打包。
+
 ## 2. 文件与计数器
 
 | 文件 | 作用 |

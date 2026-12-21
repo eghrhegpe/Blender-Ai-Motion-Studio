@@ -127,10 +127,15 @@ def shot(t):
  draw_op_hud(im,i,f,cue,st)
  pointer(im,i,f)
  return im
+@functools.lru_cache(maxsize=2)
+def _transition_anchor(t):
+ # Blends create new images; the two anchors stay read-only within this course run.
+ return shot(t)
+
 def movie_frame(n):
  t=n/30;im=shot(t)
- if intro-.16<t<intro:im=Image.blend(im,shot(intro),ease((t-intro+.16)/.16))
- if last-.24<t<last:im=Image.blend(im,shot(last),ease((t-last+.24)/.24))
+ if intro-.16<t<intro:im=Image.blend(im,_transition_anchor(intro),ease((t-intro+.16)/.16))
+ if last-.24<t<last:im=Image.blend(im,_transition_anchor(last),ease((t-last+.24)/.24))
  return im
 
 if __name__=='__main__':
