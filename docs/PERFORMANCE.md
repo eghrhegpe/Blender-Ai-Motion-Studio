@@ -133,14 +133,14 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 
 | ID | 探针 | 预算 | 第三轮微调后基线（云主机 llvmpipe，独占；当前数值以 `perf/baseline.json` 为准） | 解读 |
 | --- | --- | --- | --- | --- |
-| P01 | 空场景 | 3 s | 用时 1.1 s；`fixed_ms = 62.1` | 固定像素/回读底噪 |
-| P02 | 静止立方体 | 4 s | 1.3 s；`static_ms = 110.2` | 底噪 + 几何通道 ≈ 48 ms |
-| P03 | 仅字幕/面板变化（UI 合成层） | 4 s | 1.0 s；`ui_only_ms = 3.5` | 3D 缓存命中后，PIL 面板/文字成本极低（本仓库字幕/面板在 `cut.shot` 的 2D 层） |
-| P04 | 仅镜头旋转（几何不变） | 5 s | 1.3 s；`camera_ms = 108.7`；counters `mesh_upload=1、mat_upload=1、material_data=1` | 5 帧仍各渲染一次（像素成本），但不再重复上传/重写材质；与 P02 差值在噪声内 |
-| P05 | 网格倍增 100→2000→16000 面 | 8 s | 1.6 s；68.6 / 69.5 / 70.6 ms，floor 58.6，净增长 10.1/10.9/12.1 ms，**α≈0.04** | 几何光栅化成本小且亚线性；16,000 面已贴近 skirt 极端快照（16,896 面）与 `matbuf` 1 MB 上限（≈20,833 面） |
-| P06 | 分辨率倍增 480×405→960×810→1440×1215 | 8 s | 2.0 s；40.2 / 106.6 / 235.8 ms，**α≈0.79** | 像素成本近似线性，仍是单帧大头 |
-| P07 | 裙子级极端快照（50,688 行）+ 密集叠加层 | 10 s | 1.5 s；render 73.7（净 13.8 ms），`overlay_ms = 43.5` | 编辑态密集叠加层的 2× 超采样回读 + PIL 缩放仍比主渲染净成本高；本轮为保视觉未改 |
-| P08 | 时间轴/步数倍增（1→4→8→12 步导入） | 8 s | 4.3 s；import 766/819/852/930 ms，净增长 0/53/86/164 ms，墙钟 α≈0.99（单次样本，多次运行会波动）；**确定性 `import_ops.film.data` = 1/1/1/1（原 214/394/634/874），`history.scan_steps` 427/787/1267/1747（原 427/3148/10136/20964），scan slope 0.557（原 1.557）** | 导入期 `fit_track` 曾每帧走完整 `data(t)` 并重复解算；现走 `surface=False` 轻量几何 + 记忆化，且跳过 fit 不需要的 min/max/blob 扫描；`film.data` 恒定 1，墙钟含子进程启动/导入底噪，**以 ops 计数为主证据** |
+| P01 | 空场景 | 3 s | 用时 1.2 s；`fixed_ms = 59.9` | 固定像素/回读底噪 |
+| P02 | 静止立方体 | 4 s | 1.3 s；`static_ms = 104.6` | 底噪 + 几何通道 ≈ 48 ms |
+| P03 | 仅字幕/面板变化（UI 合成层） | 4 s | 1.0 s；`ui_only_ms = 3.3` | 3D 缓存命中后，PIL 面板/文字成本极低（本仓库字幕/面板在 `cut.shot` 的 2D 层） |
+| P04 | 仅镜头旋转（几何不变） | 5 s | 1.2 s；`camera_ms = 104.7`；counters `mesh_upload=1、mat_upload=1、material_data=1` | 5 帧仍各渲染一次（像素成本），但不再重复上传/重写材质；与 P02 差值在噪声内 |
+| P05 | 网格倍增 100→2000→16000 面 | 8 s | 1.7 s；67.4 / 92.4 / 73.0 ms，floor 61.0，净增长 6.4/31.4/12.1 ms，**α≈0.15**（单样本，含噪声） | 几何光栅化成本小且亚线性；16,000 面已贴近 skirt 极端快照（16,896 面）与 `matbuf` 1 MB 上限（≈20,833 面） |
+| P06 | 分辨率倍增 480×405→960×810→1440×1215 | 8 s | 2.0 s；35.6 / 109.0 / 224.6 ms，**α≈0.84** | 像素成本近似线性，仍是单帧大头 |
+| P07 | 裙子级极端快照（50,688 行）+ 密集叠加层 | 10 s | 1.5 s；render 76.2（净 5.3 ms），`overlay_ms = 43.9` | 编辑态密集叠加层的 2× 超采样回读 + PIL 缩放仍比主渲染净成本高；本轮为保视觉未改 |
+| P08 | 时间轴/步数倍增（1→4→8→12 步导入） | 8 s | 4.3 s；import 765/792/863/918 ms，净增长 0/26/98/152 ms，墙钟 α≈1.63（单次样本，多次运行会波动）；**确定性 `import_ops.film.data` = 1/1/1/1（原 214/394/634/874），`history.scan_steps` 427/787/1267/1747（原 427/3148/10136/20964），scan slope 0.557（原 1.557）** | 导入期 `fit_track` 曾每帧走完整 `data(t)` 并重复解算；现走 `surface=False` 轻量几何 + 记忆化，且跳过 fit 不需要的 min/max/blob 扫描；`film.data` 恒定 1，墙钟含子进程启动/导入底噪，**以 ops 计数为主证据** |
 
 正交实验对应关系：A 面数→P05；B 分辨率→P06；C 步数→P08；D 帧数→P04/静态复用 + L0 `static_shot`；E 画面状态（静止/字幕/镜头）→P01/P02/P03/P04；F 放大镜→L0 `magnifier_frame` 对照 `distinct_frames`。
 
@@ -231,7 +231,8 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 
 - 改动：`engine/film.py` 的 `_evaluate(surface=False)` 不再执行 fit 结果不需要的逐物体 `pts.min/max`、blob 统计与 `pos.copy()`；`_fit_values` 对单物体避免 `np.vstack` 拷贝。计数器与视觉路径不变。
 - 验证：合成夹具 20 帧像素 SHA-256 与优化前一致；cup `preview` 产物 25 个文件（`.camera-track.npy`、`cup.json`、22 张样张等）逐文件 SHA-256 完全一致；`camera_track write` 0.260→0.188 s（-28%）。
-- `perf/baseline.json` 已刷新（第三轮，独占）：P08 净导入 0/53/86/164 ms（第二轮记录 0/126/191/265 ms，两次均单样本有噪声；确定性 ops 仍为 `film.data=1/1/1/1`、`history.scan_steps=427/787/1267/1747`、scan slope 0.557）。
+- `perf/baseline.json` 已在变基到最新 `origin/master` 后独占刷新（第三轮）：P08 净导入 0/26/98/152 ms（墙钟 α 1.63，单样本有噪声；确定性 ops 仍为 `film.data=1/1/1/1`、`history.scan_steps=427/787/1267/1747`、scan slope 0.557）。
+- 变基后复跑：`test_perf_contract.py` 13 项通过、`test_camera_track.py` 6 项通过、`test_perf_verdict.py` 11 项通过；`studio.py preview cup` 25 个产物逐字节一致（含 `.camera-track.npy`）。
 - 回归：`test_perf_contract.py` 11 项通过、`test_perf_verdict`+`test_run_tests` 15 项通过、`test_docs.py` 6 项通过、`test_camera_track.py` 3 项通过、`test_frame_preview.py` 1 项通过、`test_course.py` 通过。`test_native_replay.py` 的已知 `skirt same-version` 漂移仍未纳入本轮改动；`test_focus/practice/transfer` 仍依赖 `build/desk`，本工作区未构建。
 
 ## 7. 未解决风险与限制
