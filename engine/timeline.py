@@ -5,6 +5,15 @@ from scene import S
 
 FPS = 30
 intro = 2
+# V22 pacing: cut silent waiting frames without removing any key cue or pause point.
+LEAD = 6            # step start -> first key cue (was 12)
+KEY_GAP = 12        # consecutive keys in a chord, e.g. G -> X (was 36)
+VALUE_GAP = 18      # ready -> typing value, and last digit -> Enter (was 33 / 36)
+DIGIT_STEP = 16     # frames per typed digit (was 19; pause lead is 6, travel is 10)
+SPECIAL_GAP = 30    # value start after second cue for RAD / BEVEL / CRAD (was 50)
+TAIL = 40           # frames after the last cue for steps with pointer exits or overlay fades
+SHORT_TAIL = 16     # Enter-ending moves / transforms (G S R D I E PS): nothing moves after Enter
+SHORT_OPS = ('G', 'S', 'R', 'D', 'I', 'E', 'PS')
 
 @dataclass(frozen=True)
 class Cue:
@@ -23,50 +32,51 @@ def plan(step):
     op = step['op']
     keys = step['keys'].split(' → ')
     if op == 'CHECKER':
-        return [Cue(14, 0, keys[0], .1), Cue(46, 1, keys[1], .56), Cue(92, 2, keys[2], 1.88)]
+        return [Cue(LEAD + 2, 0, keys[0], .1), Cue(LEAD + 34, 1, keys[1], .56), Cue(LEAD + 80, 2, keys[2], 1.88)]
     if keys[-1] == 'Enter':
-        events = [Cue(12, 0, keys[0], .12)]
+        events = [Cue(LEAD, 0, keys[0], .12)]
         for j in range(1, len(keys) - 2):
-            events.append(Cue(48 + 15 * (j - 1), j, keys[j], .27))
+            events.append(Cue(LEAD + KEY_GAP + 15 * (j - 1), j, keys[j], .27))
         if op == 'BEVEL':
-            events[1] = Cue(57, 1, keys[1], phase(.56), 14)
+            events[1] = Cue(LEAD + KEY_GAP + 9, 1, keys[1], phase(.56), 14)
         value = keys[-2]
-        start = events[-1].frame + (50 if op in ('RAD','BEVEL','CRAD') else 33)
+        start = events[-1].frame + (SPECIAL_GAP if op in ('RAD','BEVEL','CRAD') else VALUE_GAP)
         for j in range(len(value)):
             prefix = value[:j+1]
             progress = float(prefix) / float(value) if prefix != '-' else 0
             q = phase(progress) if progress else events[-1].phase
-            events.append(Cue(start + 19*j, len(keys)-2, prefix, q, 10 if q!=events[-1].phase else 0))
-        events.append(Cue(events[-1].frame+36, len(keys)-1, 'Enter', 1.88))
+            events.append(Cue(start + DIGIT_STEP*j, len(keys)-2, prefix, q, 10 if q!=events[-1].phase else 0))
+        events.append(Cue(events[-1].frame + VALUE_GAP, len(keys)-1, 'Enter', 1.88))
         return events
     schedule = {
-        'ADD': [(12,.05),(48,.4),(87,.86)],
-        'CYL': [(12,.05),(48,.4),(87,.86)],
-        'TOR': [(12,.05),(48,.4),(87,.86)],
-        'CIRC': [(12,.05),(48,.4),(87,.86)],
-        'PLANE': [(12,.05),(48,.4),(87,.86)],
-        'MIRROR': [(12,.05),(48,.4),(87,.86)],
-        'SOLIDIFY': [(12,.05),(48,.4),(87,.86)],
-        'ROUND': [(12,.05),(48,.4),(87,.86)],
-        'MODUP': [(14,.1),(57,.56)],
-        'BOUNDARY': [(16,.56)], 'TAB': [(16,.16)], 'EXIT': [(16,.17)],
-        'PRE': [(12,.1),(46,.56)],
-        'CUT': [(36,.13),(85,1.13),(124,1.59)],
-        'LOOP': [(46,.56)], 'CLEAR': [(16,.26)],
-'SUB': [(16,.15)], 'SMOOTH': [(12,.1),(57,.56)],
-        'VMODE': [(14,.1)], 'ALL': [(14,.1)],
-        'TOP': [(14,.1),(46,.56)], 'FRONT': [(14,.1)],
-        'SPLIT': [(12,.08),(50,.4),(98,.9)],
-        'SOLID': [(12,.1),(48,.4),(90,.9)],
-        'MAT': [(12,.1),(48,.5),(90,.9)],
-        'PICK': [(12,.1),(57,.56)],
-        'WIRE': [(14,.15)]
-    }.get(op, [(12,.1),(57,.56)])
+        'ADD': [(6,.05),(42,.4),(81,.86)],
+        'CYL': [(6,.05),(42,.4),(81,.86)],
+        'TOR': [(6,.05),(42,.4),(81,.86)],
+        'CIRC': [(6,.05),(42,.4),(81,.86)],
+        'PLANE': [(6,.05),(42,.4),(81,.86)],
+        'MIRROR': [(6,.05),(42,.4),(81,.86)],
+        'SOLIDIFY': [(6,.05),(42,.4),(81,.86)],
+        'ROUND': [(6,.05),(42,.4),(81,.86)],
+        'MODUP': [(8,.1),(51,.56)],
+        'BOUNDARY': [(10,.56)], 'TAB': [(10,.16)], 'EXIT': [(10,.17)],
+        'PRE': [(6,.1),(40,.56)],
+        'CUT': [(30,.13),(79,1.13),(118,1.59)],
+        'LOOP': [(40,.56)], 'CLEAR': [(10,.26)],
+        'SUB': [(10,.15)], 'SMOOTH': [(6,.1),(51,.56)],
+        'VMODE': [(8,.1)], 'ALL': [(8,.1)],
+        'TOP': [(8,.1),(40,.56)], 'FRONT': [(8,.1)],
+        'SPLIT': [(6,.08),(44,.4),(92,.9)],
+        'SOLID': [(6,.1),(42,.4),(84,.9)],
+        'MAT': [(6,.1),(42,.5),(84,.9)],
+        'PICK': [(6,.1),(51,.56)],
+        'WIRE': [(8,.15)]
+    }.get(op, [(6,.1),(51,.56)])
     assert len(keys)==len(schedule)
     return [Cue(f,j,keys[j],q) for j,(f,q) in enumerate(schedule)]
 
 events = [plan(s) for s in S]
-counts = [row[-1].frame+40 for row in events]
+counts = [row[-1].frame + (SHORT_TAIL if S[i]['op'] in SHORT_OPS and row[-1].text=='Enter' else TAIL)
+          for i,row in enumerate(events)]
 lengths = [x/FPS for x in counts]
 starts12 = [intro*FPS+sum(counts[:i]) for i in range(len(S))]
 at = [x/FPS for x in starts12]
