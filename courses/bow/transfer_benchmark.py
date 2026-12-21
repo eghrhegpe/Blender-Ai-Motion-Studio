@@ -8,11 +8,16 @@ from random import Random
 
 from notch_evidence import notch_evidence
 
-CONTEXTS = (
-    "原课是这样做的：纵向环切一刀，选中底边中点，然后 G Z 0.15 向上剪出燕尾。",
-    "规则：连接端保持不动。在另一端的末端边界找同时连接两侧端点的中点。"
+INTENT_POINTS = (
+    "规则：连接端保持不动。",
+    "在另一端的末端边界找同时连接两侧端点的中点。",
     "沿垂直于这条末端边、朝连接端的飘带内侧方向移动中点；如果末端尚未切出中点，就不移动。",
 )
+CONTEXTS = {
+    "legacy": "原课是这样做的：纵向环切一刀，选中底边中点，然后 G Z 0.15 向上剪出燕尾。",
+    "intent": "\n".join("- " + point for point in INTENT_POINTS),
+    "prose": " ".join(INTENT_POINTS),
+}
 TASK = (
     "attached_ends 标出接束带的一端。请在另一端做居中的燕尾，只移动一个已存在的顶点，"
     "用世界坐标向量表示位移，长度为 inset。原课示例的尺寸、朝向和编号未必适用。"
@@ -67,22 +72,26 @@ def sample(topology, evidence, mode, rng):
 def make(topology, output, seed):
     evidence = notch_evidence(topology)
     rng = Random(seed)
+    # Preserve the original fixtures and the original two trial ID streams.
+    prose_rng = Random(f"bow-prose:{seed}")
     cases, trials, labels = {}, [], {}
     for mode in MODES:
         for _ in range(4):
             case = f"c{rng.getrandbits(64):016x}"
             cases[case], label = sample(topology, evidence, mode, rng)
-            for arm, context in zip(("legacy", "intent"), CONTEXTS):
-                trial = f"t{rng.getrandbits(64):016x}"
+            for arm, context in CONTEXTS.items():
+                trial_rng = prose_rng if arm == "prose" else rng
+                trial = f"t{trial_rng.getrandbits(64):016x}"
                 trials.append({"trial": trial, "case": case, "prompt": TASK+"\n\n"+context})
                 labels[trial] = {**label, "case": case, "arm": arm}
-    rng.shuffle(trials)
+    Random(f"bow-order-v2:{seed}").shuffle(trials)
     # Private outputs are not exposed to the test runner. Never publish this directory.
     output.mkdir()
     (output/"private").mkdir(mode=0o700)
     (output/"runner.json").write_text(json.dumps({"cases": cases, "trials": trials}, ensure_ascii=False),
                                       encoding="utf-8")
-    (output/"private/answers.json").write_text(json.dumps(labels), encoding="utf-8")
+    answers = {"schema": 2, "arms": list(CONTEXTS), "labels": labels}
+    (output/"private/answers.json").write_text(json.dumps(answers), encoding="utf-8")
 
 
 def grade(response, label):
@@ -105,21 +114,50 @@ def grade(response, label):
     return flags
 
 
-def score(results, labels):
+def score(results, answers):
+    if not isinstance(answers, dict) or not answers:
+        raise ValueError("private answer file is missing or empty")
+    if "schema" in answers:
+        if answers["schema"] != 2 or answers.get("arms") != list(CONTEXTS):
+            raise ValueError("unknown answer schema or arm set")
+        labels = answers.get("labels")
+    else:
+        labels = answers
+    expected = tuple(CONTEXTS) if "schema" in answers else ("legacy", "intent")
+    if not isinstance(labels, dict) or not labels:
+        raise ValueError("private labels are missing or empty")
     if not isinstance(results, dict) or results.keys() != labels.keys():
         raise ValueError("results must contain exactly the trial IDs in the private answer file")
-    totals = {"legacy": Counter(), "intent": Counter()}
+    totals = {arm: Counter() for arm in expected}
     pairs = {}
     for trial, label in labels.items():
         flags = grade(results[trial], label)
         empty = label["vertex"] is None
         passed = flags["abstention"] if empty else all(flags[k] for k in ("selection", "direction", "depth"))
         arm = label["arm"]
+        if arm not in totals:
+            raise ValueError(f"unknown arm: {arm}")
+        pair = pairs.setdefault(label["case"], {})
+        if arm in pair:
+            raise ValueError("duplicate arm in one case")
+        pair[arm] = passed
         totals[arm].update({**flags, "pass": passed, "cases": 1, "missing_cases": empty})
-        pairs.setdefault(label["case"], {})[arm] = passed
-    return {**totals, "paired_cases": len(pairs),
-            "intent_only": sum(p["intent"] and not p["legacy"] for p in pairs.values()),
-            "legacy_only": sum(p["legacy"] and not p["intent"] for p in pairs.values())}
+    if any(pair.keys() != totals.keys() for pair in pairs.values()):
+        raise ValueError("incomplete arm set in one case")
+
+    pairs_to_compare = [("intent", "legacy")]
+    if "prose" in totals:
+        pairs_to_compare.extend((("prose", "legacy"), ("intent", "prose")))
+    pairwise = {}
+    for left, right in pairs_to_compare:
+        outcomes = Counter((pair[left], pair[right]) for pair in pairs.values())
+        pairwise[f"{left}_vs_{right}"] = {
+            "both_pass": outcomes[True, True], "left_only": outcomes[True, False],
+            "right_only": outcomes[False, True], "both_fail": outcomes[False, False],
+        }
+    old = pairwise["intent_vs_legacy"]
+    return {**totals, "paired_cases": len(pairs), "pairwise": pairwise,
+            "intent_only": old["left_only"], "legacy_only": old["right_only"]}
 
 
 def main():
