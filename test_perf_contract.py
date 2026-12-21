@@ -125,9 +125,31 @@ class PerfContractTest(unittest.TestCase):
             self.assertNotEqual(raster, image.tobytes(), "overlay was not visible")
             return image.tobytes()
 
+        class InterruptedGrowth:
+            @property
+            def size(self):
+                return buffers[1].size
+
+            def orphan(self, size):
+                buffers[1].orphan(size)
+
+            def write(self, payload):
+                self_test.assertGreater(self.size, mat_limit)
+                self_test.assertGreater(len(payload), mat_limit)
+                raise RuntimeError("material write interrupted after growth")
+
+        self_test = self
         gpu.reset_upload_cache()
         try:
             expected = paint(triangle)
+            gpu.matbuf = InterruptedGrowth()
+            try:
+                with self.assertRaisesRegex(RuntimeError, "interrupted after growth"):
+                    paint(dense)
+            finally:
+                gpu.matbuf = buffers[1]
+            # The old small payload is no longer in the orphaned store.
+            self.assertEqual(paint(triangle), expected)
             self.assertEqual(paint(dense), expected)
             # Force both other VAO-backed buffers to exercise the growth path
             # without rasterizing millions of vertices or drawing a giant overlay.
