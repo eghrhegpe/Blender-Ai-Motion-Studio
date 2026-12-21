@@ -1,5 +1,6 @@
 import sys,bpy,math,json,bmesh
 from pathlib import Path
+from mathutils import Matrix
 sys.path.insert(0,str(Path(__file__).parent))
 from scene import *
 from mesh_ops import edit
@@ -92,12 +93,17 @@ for i,st in enumerate(S):
   rec=edit(obs[-1],st,topology[i-1])
   topology[i]=rec
   print(i,op,[len(rec[k]) for k in 'vef'],list(map(len,rec['sel'])))
- else:
+ elif op in ('D','G','R','S'):
   if op=='D':ops.object.duplicate()
   val=float(args[-1]);axis=args[0] if len(args)>1 else None
   if op=='S':ops.transform.resize(value=[val if axis in (None,k) else 1 for k in 'XYZ'])
-  elif op=='R':ops.transform.rotate(value=math.radians(val),orient_axis=axis,orient_type='GLOBAL')
+  elif op=='R':
+   # 全局轴采用右手正角，不依赖 Blender operator 的后台视角或版本默认值。
+   ob=obs[-1]
+   orientation=Matrix.Rotation(math.radians(val),3,axis) @ ob.rotation_euler.to_matrix()
+   ob.rotation_euler=orientation.to_euler(ob.rotation_mode,ob.rotation_euler)
   else:ops.transform.translate(value=[val if axis==k else 0 for k in 'XYZ'])
+ else:raise ValueError(f'Unsupported Blender operation at step {i+1}: {op}')
  if op=='TAB':in_edit=True
  if op in ('EXIT','SPLIT'):in_edit=False
  if op in ('ADD','CIRC','CRAD','CYL','TOR','RAD','D','SEG'):
