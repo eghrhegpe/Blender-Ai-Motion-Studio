@@ -1,0 +1,16 @@
+MP4 decode OK: duration=145.43s, 1440x810, readyState=4, buffered=[[0, 145.433333]]
+step 11: HUD OK: 简易变形：绕 Z 轴弯 180° | 扳手 → 添加修改器 → 简易变形 → 角度 180
+step 12: HUD OK: 应用弯曲修改器 | Ctrl+A → 应用修改器
+step 13: HUD OK: 压出 0.16 米椭圆纵深 | S → Y → 0.571 → 回车
+step 17: HUD OK: 轴心点切到 3D 游标 | . → 3D 游标
+step 29: HUD OK: 选中前领中央与过渡 4 点 | 1 → 单击顶点
+step 31: HUD OK: 选中前领两侧 2 点 | 1 → 单击顶点
+step 33: HUD OK: 轴心点恢复中点 | . → 中点
+step 34: HUD OK: 选中肩侧两块面 | 3 → 单击面
+step 44: HUD OK: 删除端面留袖口 | X → F
+step 46: HUD OK: 镜像并焊接中线 | 扳手 → 添加修改器 → 镜像
+step 49: HUD OK: 3 毫米布料厚度 | 扳手 → 添加修改器 → 实体化
+HUD layout: {"title": "压出 0.16 米椭圆纵深", "currentOverflow": 0, "selectedOverflow": 0, "card": [490.421875, 679.109375], "aside": [43.1875, 1396.8125], "clipped": []}
+Elements with horizontal overflow: []
+Keyboard ownership and resident WebGL pose OK
+Standalone replay from extracted ZIP: exit 0, 49 steps, Blender 5.2.5 LTS, output /tmp/d_pack_replay (no .incomplete, model.blend + replay.json present)

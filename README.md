@@ -169,6 +169,16 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - 对照与证据：[courses/tshirt-b2/REPORT.md](courses/tshirt-b2/REPORT.md)、`courses/tshirt-b2/evidence/`（同机位 B/B2/C 视图、审计、性能探针与浏览器回放记录）。
 - 复现：`python studio.py preview tshirt-b2 --blender <blender>`；`courses/tshirt-b2/tools/audit_blend.py` 与 `render_evidence.py` 可复算审计和截图。
 
+## 短袖 T 恤正式版 D（courses/tshirt-d）
+
+`python studio.py build tshirt-d` 构建正式版 D（49 步 6 章，240 个暂停点，章节步数 9/7/17/11/4/1）：以 C 的通用建模方法为主线——平面按弧长 0.4398 m 定宽、5+4 次环切得到 42 顶点控制网格，`BEND Z 180` + `MODAPPLY` 整体弯成半圆，`S Y 0.571` 压出椭圆纵深，`PIVOT CURSOR` 以世界原点为轴心收出下摆/腰线/肩线/领围后再 `PIVOT MEDIAN`——完整继承 B2 造型：肩线上抬、`E Z 0.016` 连续挤出领边、前领 4+2 点局部 `VERT` 压低成前低后高圆领、肩侧三段 `E X` 挤出并累计下垂的自然垂袖、`DEL` 留袖口、`MIRROR 0.001` 焊接、`SUB 2`、`SMOOTH`、`SOLIDIFY 0.003` 与顶层 `fabric` 材质。禁止逐列搬点和手工中线补偿，无 T 恤专用宏。
+
+- 验收（`test_tshirt_d.py`，已列入 `run_tests.py` 默认门禁）：49 步 / 240 暂停点；数值字面量 31 token / 135 字符；VERT 仅 2 步共 6 点；第 3 章无 `G X`。实体化前 1734v/1664f、1 分量、4 边界环（48+48+24+24 边）、Euler −2；最终 3468v/3472f、1 分量、Euler −4、非流形 0、自相交 0、体积 0.002985 m³、壁厚中位 2.87 mm（p90 2.97 mm）。原生重放与 preview 表面 Hausdorff 1.37e-7 m；D 与 B2 表面 Hausdorff 0.000248 m（0.25 mm，来自 `0.4398/0.571` 三位小数裁剪）。
+- 通用能力：`PIVOT CURSOR|MEDIAN`、`BEND <axis> <angle>`、`MODAPPLY`、顶层可选 `"cursor":[x,y,z]`；`test_primitives_stress.py` 覆盖原点/非原点游标、物体与编辑模式、对象平移旋转、X/Y/Z 三轴、负角度、连续弯曲、轴心恢复与 MODAPPLY 无修改器报错。`FILL` / `DELETE_FACE` 与既有 `DEL` 并存；章节 `expect` 同时支持 `topology`、`modifiers`、`rays`。
+- 完整构建与离线包：`build tshirt-d` 真实渲染 4363 帧、145.4 s H.264/AAC 成片（1440×810，30 fps），`ffmpeg -xerror` 全量解码通过；`pack tshirt-d --version V1` 生成 `releases/tshirt-d-V1/tshirt-d-V1-offline.zip`（9.4 MB），完整解压后 `lesson.mp4` 解码、`verify_web.py`（真实 MP4 `readyState=4`、新原语与 DEL 等 11 个代表步骤 HUD 标题/按键逐项一致、无横向溢出）和 `test_viewer_keyboard.py` 均通过；解压出的 `replay.py` 在全新 Blender 5.2.5 重放 49 步无 `.incomplete`。HUD 截断通过缩短第 2 章缩放标题为「压出 0.16 米椭圆纵深」修复，截图见 `courses/tshirt-d/evidence/web_hud_d.png`。
+- 对照与证据：[courses/tshirt-d/REPORT.md](courses/tshirt-d/REPORT.md)、`courses/tshirt-d/evidence/`（B/B2/C/D 同机位八类视图拼图 `compare_B_B2_C_D_views.png` 与 `compare_B_B2_C_D_details.png`、审计、指标、性能探针、构建/打包/浏览器验证记录）。
+- 复现：`python run_tests.py --keep-going --blender <blender>`；`python studio.py build tshirt-d --blender <blender>`；`python studio.py pack tshirt-d --version V1`；`python courses/tshirt-d/tools/verify_web.py build/tshirt-d/output/tshirt-d/index.html /tmp/webcheck --chromium <chromium>`。
+
 ## 回转器型课程（courses/goblet）
 
 `python studio.py build goblet` 构建高脚花器（44 步 5 章，1 个物体，228 个暂停点）。路线与杯子课不同：实体 `CYL` 起形 → 5 圈 `CUT` 后逐环 `S`/`G Z` 塑出杯脚、细梗与杯腹外轮廓 → `FACE` + `I 0.03` + 5 组 `E Z`/`S` 在杯身里挖出曲面杯腔 → `SUB 1` + `SMOOTH`。只使用现有命令，零引擎改动。

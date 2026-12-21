@@ -1,0 +1,11 @@
+# Formal D build / offline package verification (2026-12-22)
+Command: python studio.py build tshirt-d --blender /home/user/blender-5.2.5-linux-x64/blender
+Log: 49 steps; 240 pause points; geometry OK
+Stages: freeze-replay, blender-export 3.63s, geometry-check 2.14s, render 245.96s, page 2.02s
+Video: ffprobe h264 1440x810 30/1 fps, nb_frames 4363, aac audio, duration 145.434s, size 9056991 bytes, bit_rate 498204
+Full decode: ffmpeg -v error -xerror -i lesson.mp4 -f null - => OK
+Page: 49 steps, 240 pauses, 2.3 MB index.html, 1.6 MB lesson.ir.json, 15 KB lesson.meta.json
+Pack: python studio.py pack tshirt-d --version V1 => releases/tshirt-d-V1/tshirt-d-V1-offline.zip (9.4 MB)
+ZIP sha256: 6587da25e569af8801c8ae69e475bc4e07818c6e4d882733c0ec501c52915f65
+ZIP full extraction: 8 files; lesson.mp4 ffmpeg full decode OK; verify_web.py passed (readyState 4, HUD titles exact, no horizontal overflow); test_viewer_keyboard.py passed
+Standalone replay from ZIP replay.py: exit 0, 49 steps, Blender 5.2.5 LTS, no .incomplete

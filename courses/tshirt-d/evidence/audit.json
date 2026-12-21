@@ -1,6 +1,6 @@
 {
   "tag": "D",
-  "blend": "build/tshirt-d/preview/output/tshirt-d/model.blend",
+  "blend": "build/tshirt-d/output/tshirt-d/model.blend",
   "objects": {
     "衣身": {
       "verts": 3468,

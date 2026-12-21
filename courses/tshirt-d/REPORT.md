@@ -1,0 +1,199 @@
+# T 恤正式版 D：C 方法 + B2 造型融合报告
+
+> 正式分支 `course-tshirt-d`，工作区 `/home/user/motion-studio-tshirt-d`。基于最新 `origin/master`（已完成合并）合并 `course-tshirt-c` 与 `course-tshirt-b2`，保留 B、B2、C 作为独立实验基准；B 路原语压力测试与 C 路全课程复用审计均已完成并进入本分支。
+
+## 1. 结论
+
+正式版 D 以 **C 的通用建模方法** 为主线、以 **B2 的造型** 为最终标准，同时继承拓扑验收契约：
+
+- **49 步 / 240 个暂停点**（6 章，章节步数 9/7/17/11/4/1），达到建议验收预算上限；相比 B2（64 步 / 382 暂停点）步数减少 **23.4%**、暂停点减少 **37.2%**、数值输入字符减少 **41.6%**（135 vs 231），且保留 B2 的 2 步 6 点局部领口选点（不强行清零）。
+- **造型不劣于 B2**：最终 3468v / 6944e / 3472f，1 个连通闭合壳，Euler −4，非流形 0，自相交 0，体积 0.002985 m³，包围盒 0.8816×0.3050×0.6964 m，壁厚中位数 **2.87 mm**（p90 2.97 mm），与 B2 表面 Hausdorff 最大 **0.000248 m（0.25 mm）**，差异仅来自按预算把 `0.439823→0.4398`、`0.571429→0.571` 的数值裁剪。
+- **教学操作量显著优于 B2**：逐列搬点 0、手工中线 `G X` 补偿 0、VERT 仅 2 步（6 个顶点，均有教学塑形价值）；`ALL` 多余全选 0；数值字面量 31 token / 135 字符。
+- **通用能力沉淀**：`PIVOT CURSOR|MEDIAN`、`BEND <axis> <angle>`、`MODAPPLY`、`FACE near` 点击投影、可选顶层 `"cursor":[x,y,z]`、`FILL` / `DELETE_FACE` 与既有 `DEL` 并存、`topology` + `modifiers` + `rays` 章节契约，全部为通用引擎能力，无 T 恤专用宏。
+- **真实交付验证**：完整 `build` 渲染 4363 帧、145.434 s H.264/AAC 成片（1440×810，30 fps）并全量解码通过；离线 `pack V1`（9.4 MB ZIP）完整解压后 MP4 解码、真实浏览器 MP4 `readyState=4`、11 个代表步骤 HUD 逐项核对、键盘/WebGL 契约、独立 `replay.py` 全部通过。
+- **默认测试套件全部 PASS**（3 项审计 + 9 项门禁，含新增 `test_primitives_stress.py` 与 `test_tshirt_d.py`；最终复跑见 `courses/tshirt-d/evidence/tests_default.txt`）。
+
+## 2. 四版统一量化对照
+
+数据口径：步数/暂停点/数值字面量来自课程 JSON；B、B2、C 几何与审计来自各自 `evidence/metrics.json` 与 `audit.json`；D 来自最终构建模型 `build/tshirt-d/output/tshirt-d/model.blend` 的 `courses/tshirt-d/evidence/audit.json`、`metrics.json` 与 `test_tshirt_d.py`。
+
+| 指标 | B 基线 | B2 造型 | C 方法 | **D 正式版** |
+| --- | --- | --- | --- | --- |
+| 步数（章节分布） | 57（10/19/15/8/4/1） | 64（10/19/19/11/4/1） | 42（10/7/12/8/4/1） | **49（9/7/17/11/4/1）** |
+| 跟练暂停点 | 334 | 382 | 188 | **240** |
+| 手动 VERT 选择（步 / 顶点目标） | 7 / 42 | 9 / 48 | 0 / 0 | **2 / 6**（仅领口塑形） |
+| 数值字面量（token / 字符） | 38 / 204 | 44 / 231 | 24 / 106 | **31 / 135** |
+| 控制网格规模 | 42v / 71e / 30f | 42v / 71e / 30f | 42v / 71e / 30f | 42v / 71e / 30f |
+| 实体化前求值网格 | 1542v / 1472f | 1734v / 1664f | 1542v / 1472f | **1734v / 1664f** |
+| 实体化前拓扑 | 1 分量 / 4 环 / Euler −2 | 1 分量 / 4 环 / Euler −2 | 1 分量 / 4 环 / Euler −2 | **1 分量 / 4 环 / Euler −2** |
+| 最终求值网格 | 3084v / 3088f | 3468v / 3472f | 3084v / 3088f | **3468v / 3472f** |
+| 最终拓扑 | 1 分量 / Euler −4 | 1 分量 / Euler −4 | 1 分量 / Euler −4 | **1 分量 / Euler −4** |
+| 非流形边 / 自相交 | 0 / 0 | 0 / 0 | 0 / 0 | **0 / 0** |
+| 体积 (m³) | 0.003827 | 0.002986 | 0.003827 | **0.002985** |
+| 包围盒 (m) | 0.8914×0.3001×0.6816 | 0.8816×0.3052×0.6964 | 0.8913×0.3001×0.6816 | **0.8816×0.3050×0.6964** |
+| 壁厚中位数 / p90 (mm) | 3.86 / 3.98 | 2.87 / 2.97 | 3.86 / 3.98 | **2.87 / 2.97** |
+| 材质 | 默认 satin | `fabric` | 默认 satin | **`fabric`** |
+| 方法主线 | 逐列搬点 | B 步骤 + 造型微调 | BEND + PIVOT | **C 方法 + B2 造型** |
+
+- D 相对 B2：步数 −15（−23.4%）、暂停点 −142（−37.2%）、数值字符 −96（−41.6%）、逐列 `VERT` 48→6 个目标、手工中线补偿 4→0，同时最终顶点/面数、拓扑、体积、包围盒、厚度与材质保持 B2 水平。
+- 同机位八类截图（`evidence/compare_B_B2_C_D_views.png`、`compare_B_B2_C_D_details.png`）显示：D 与 B2 的正面、侧面、背面、斜视轮廓一致，均为 B2 的宽松衣身、前低后高圆领、连续领边、自然垂袖；控制网格视图显示 D 与 B2 同属 B2 造型控制笼（肩线抬高、袖子下垂），与 B、C 水平袖/平领口明显不同。
+
+## 3. D 验收目标逐项核对
+
+| 验收指标 | 目标 | D 实测 | 结果 |
+| --- | --- | --- | --- |
+| 建模步骤 | ≤ 49 | 49 | 达标 |
+| 教学暂停点 | ≤ 240 | 240 | 达标（恰为预算上限） |
+| 手动逐列选点 | 0 | 0 | 达标（第 2 章无 VERT） |
+| 局部 VERT 选择 | ≤ 2 步 | 2 步 / 6 点 | 达标（前领 4 点 + 两侧 2 点） |
+| 手动中线补偿 | 0 | 0 | 达标（第 3 章无 `G X`） |
+| 数值输入字符 | ≤ 140 | 135（31 token） | 达标 |
+| 实体化前开口 | 4 | 4 环：下摆 48 边、领口 48 边（z 跨度 0.065）、左右袖口各 24 边 | 达标 |
+| 最终连通分量 | 1 | 1 | 达标 |
+| 最终 Euler | −4 | −4 | 达标 |
+| 非流形边 | 0 | 0（loose 0） | 达标 |
+| 自相交 | 0 | 非相邻自相交 0，跨对象重叠 0 | 达标 |
+| 壁厚中位数 | 接近 2.87 mm | 2.87 mm（p90 2.97 mm，2–6 mm 占 77.1%，449 射线） | 达标 |
+| 默认测试 | 全部 PASS | 全部 PASS（见 `evidence/tests_default.txt`） | 达标 |
+| 造型不劣于 B2 | 不劣于 | D↔B2 表面 Hausdorff 0.000248 m（0.25 mm），同拓扑同轮廓 | 达标（数字裁剪误差） |
+| 教学操作量显著优于 B2 | 显著优于 | 步数 −23.4%、暂停点 −37.2%、数值字符 −41.6%、逐列选点 0 | 达标 |
+| 原生回放一致性 | — | D preview ↔ 独立 Blender 重放 Hausdorff 1.37e-7 m | 通过 |
+
+## 4. D 实现与融合细节
+
+| 模块 | D 采用 | 说明 |
+| --- | --- | --- |
+| 半身控制网格 | C 弧长网格 | `PLANE → R X 90 → S X 0.4398 → G X 0.4398 → S Z 0.34 → G Z 0.34 → CUT 5 (axis X) → CUT 4 (axis Z)`，9 步（C 的 `ALL` 去掉，`TAB` 已全选） |
+| 半椭圆成型 | C 整体 BEND | `EXIT → BEND Z 180 → MODAPPLY → S Y 0.571 → APPLY → G Y -0.16 → TAB`，7 步；标题缩短为「压出 0.16 米椭圆纵深」修复 HUD 截断 |
+| 衣身缩放 | C 原点轴心 | `PIVOT CURSOR` + B2 的 4 条环线缩放（.98/.93/.96/.36）直接以世界原点为轴心，删除 4 个手工 `G X` 补偿；结尾 `PIVOT MEDIAN` |
+| 衣身比例 | B2 宽松轮廓 | 下摆 0.98、腰线 0.93、肩线 0.96、领围 0.36，均保留 B2 数值 |
+| 领口 | B2 前低后高圆领 | 领围 `S Y 0.94`，2 步 VERT：前领中央 4 点 `G Z -0.065`，两侧 2 点 `G Z -0.030` |
+| 领边 | B2 连续挤出 | `E Z 0.016` 挤出集成领边 |
+| 肩部 | B2 肩线上抬 | 肩线 `G Z 0.035` |
+| 袖子 | B2 自然垂袖 | 肩侧两块 `FACE`（`normal +X`、`normal_tol 0.8`）连续 3 段 `E X`（0.045/0.100/0.028）+ 下垂 `G Z`（-0.010/-0.045/-0.008）+ `S Y 0.82` / `S Z 0.70` / `S YZ 0.96` + `DEL` 留袖口，共 11 步 |
+| 材质 | B2 `fabric` | 顶层 `material:"fabric"`，`color:[.86,.82,.73]` |
+| 布料厚度 | B2 3 mm | `MIRROR 0.001 → SUB 2 → SMOOTH → SOLIDIFY 0.003` |
+| 拓扑验收 | contract 分支 | 每章写入 `expect.衣身.topology`；第 3 章起移除 Y 对称，第 5/6 章仅保留 X 对称 |
+
+- D 课程文件：`courses/tshirt-d/tshirt-d.json`；回归契约：`test_tshirt_d.py`（`D contract OK: 49 steps, 240 pauses, 4 openings -> 1 shell, Euler -4, replay Hausdorff 1.365714012990793e-07 m`）；审计工具：`courses/tshirt-d/tools/audit_blend.py`。
+- 合并 `origin/master` 时保留双方能力：`DEL`（X→F）与 `FILL`（F）/`DELETE_FACE`（X→仅面）并存；章节 `expect` 同时支持 `topology` 与 `modifiers`/`rays`；`NO_MORPH_OPS` 与 `timeline` 同时包含 `PIVOT/BEND/MODAPPLY/FILL/DELETE_FACE`；`FACE` 保留 `normal_tol`、多 `near` 目标与点击点投影，并采用主线的凸多边形内判定。`courses/catalog.json` 补充 T 恤 B/B2/C/D 课程条目。
+
+## 5. 三路独立实验产出
+
+### A 路：D 融合课程（本报告主体）
+
+- 隔离分支 `course-tshirt-d`；D 课程与回归契约见第 3、4 节；四版同机位八类截图已生成并提交到 `courses/tshirt-d/evidence/`。
+
+### B 路：通用原语压力测试（已合入 D 引擎并列入默认门禁）
+
+`test_primitives_stress.py` 通过真实 Blender 导出 + 检查管线覆盖：
+
+- 对象模式 / 编辑模式 `PIVOT CURSOR` 与 `PIVOT MEDIAN` 的 `S`/`R`；
+- 非原点游标 `[2,3,4]` 下对象/编辑变换（新增可选顶层课程字段 `"cursor":[x,y,z]`，非法值报错）；
+- `BEND` X/Y/Z 三轴、负角度 `BEND Z -180`、连续 `BEND Z 180 + BEND X 90 + MODAPPLY`、对象平移旋转后的 BEND；
+- `MODAPPLY` 无修改器时显式报错 `MODAPPLY needs a modifier`，以及 `MODAPPLY` 后修改器栈为空。
+
+过程中发现并修复：对象模式 `S/R` 原先忽略 `PIVOT CURSOR`（现统一传 `center_override=scene.cursor.location`，`R` 改用 `ops.transform.rotate(..., orient_type='GLOBAL')`）；`MODAPPLY` 静默空操作；无可测非原点游标（新增 `cursor` 字段）。最终输出 `primitive stress OK: object/edit pivot, non-origin cursor, 3 bend axes, negative angle, stacked bends, transformed bend, MODAPPLY guard`。测试已加入 `run_tests.py` 默认门禁。
+
+### C 路：全课程复用审计（报告与工具已 cherry-pick 进入 D 分支）
+
+`course-reuse-audit` 分支提交 `725570d` 已 cherry-pick 为 `a3c0fce`，包含 `docs/COURSE-REUSE-AUDIT.md`、`tools/course_reuse_audit.py`、`tools/audit_blend.py`：
+
+- 审计快照为合并前 `origin/master`（`e2c13db`）的 7 门主课程：49 章 / 368 步；
+- **拓扑契约覆盖率 0/49 章**，39/49 章无任何 `expect`；手工选点/比例编辑 14 步；主分支对 `PIVOT/BEND/MODAPPLY/DEL` 采用数为 0；
+- 实测全部单物体最终 nonmanifold 0、self-intersections 0、loose 0；
+- 6/7 课程存在设计性跨物体装配穿插，当前四字段 `topology` 无法区分允许装配与误穿透，报告建议新增装配契约；
+- 最明确的重复是 desk/nightstand 抽屉模块（前 5 章相似度 0.600–1.000，24 个步骤命令逐字一致），建议共享“模块 + 契约”；
+- 说明：该审计报告覆盖快照为 `e2c13db`，未包含之后主线新增的 `lamp`、`goblet_fill`、`goblet/variants` 及本轮 T 恤课程；这些新课程可作为后续审计增量。
+
+## 6. 完整构建、成片与离线包验证
+
+| 项目 | 命令/产物 | 实测结果 |
+| --- | --- | --- |
+| 完整构建 | `python studio.py build tshirt-d --blender <blender>` | 49 steps / 240 pause points / geometry OK；freeze-replay、blender-export 3.63 s、geometry-check 2.14 s、render 245.96 s、page 2.02 s |
+| 成片规格 | `build/tshirt-d/output/tshirt-d/lesson.mp4` | H.264 + AAC，1440×810，30 fps，4363 帧，145.434 s，9,056,991 bytes；`ffmpeg -v error -xerror -i ... -f null -` 全量解码通过 |
+| 跟练页 | `build/tshirt-d/output/tshirt-d/index.html` 等 | 49 步、240 暂停点；`lesson.meta.json` 第 13 步标题「压出 0.16 米椭圆纵深」、按键 `S → Y → 0.571 → 回车` |
+| 真实浏览器与 HUD | `courses/tshirt-d/tools/verify_web.py` | 真实 MP4 `readyState=4`、时长 145.43 s、1440×810；`BEND` / `MODAPPLY` / `S Y` / `PIVOT` / 2×`VERT` / `PIVOT MEDIAN` / `FACE` / `DEL` / `MIRROR` / `SOLIDIFY` 11 个代表步骤 HUD 标题与按键逐项一致；所有卡片与 `#current` 横向溢出为 0，截图 `evidence/web_hud_d.png` 显示标题完整不截断 |
+| 键盘/WebGL 契约 | `python test_viewer_keyboard.py <built index.html> --chromium /usr/local/bin/chromium` | `Keyboard ownership and resident WebGL pose OK` |
+| 离线打包 | `python studio.py pack tshirt-d --version V1` | `releases/tshirt-d-V1/tshirt-d-V1-offline.zip`（9.4 MB，sha256 `6587da25e569af8801c8ae69e475bc4e07818c6e4d882733c0ec501c52915f65`），内置 `decode-lesson.mp4` / `decode-silent.mp4` 通过 |
+| 离线包解压复验 | 解压到干净目录后运行 | 8 个文件；解压 `lesson.mp4` `ffmpeg -xerror` 全量解码通过；解压 `index.html` 上 `verify_web.py` 与 `test_viewer_keyboard.py` 通过；解压 `replay.py` 在全新 Blender 5.2.5 重放 49 步、exit 0、无 `.incomplete` |
+| 性能探针 | `python perf_probe.py --json courses/tshirt-d/evidence/perf_probe.json` | exit 0，L0 全契约 0 violation，L1 8 个探针全部 ok（P07 50688 行快照净渲染 6.0 ms；P08 `history.scan_steps` 斜率 0.557 与基线一致） |
+
+构建/打包/浏览器原始记录见 `evidence/build_verify.txt`、`evidence/pack_verify.txt`、`evidence/web_ops_check.txt`、`evidence/viewer_keyboard_check.txt`。
+
+## 7. 同机位四版截图证据
+
+统一使用 `courses/tshirt-d/tools/render_compare.py`：同一 Workbench matcap、同一米色材质、同一分辨率 900×720、同一相机参数；B 基线取提交 `1d5b7b2` 的干净导出，B2 取 `course-tshirt-b2`、C 取 `course-tshirt-c`、D 取最终构建模型。
+
+- `courses/tshirt-d/evidence/compare_B_B2_C_D_views.png`：4 行（B/B2/C/D）× 4 列（正面 / 侧面 / 背面 / 斜视）。
+- `courses/tshirt-d/evidence/compare_B_B2_C_D_details.png`：4 行 × 4 列（领口 / 腋下 / 袖口 / 控制网格）。
+- `courses/tshirt-d/evidence/web_hud_d.png`：真实构建页面的 1440×832 浏览器截图，显示真实 MP4 帧与第 13 步 HUD 完整标题。
+
+## 8. 改动清单
+
+- `courses/tshirt-d/tshirt-d.json`：正式 D 课程（49 步 6 章）。
+- `courses/tshirt-d/tools/audit_blend.py`：D 拓扑/厚度/自交/跨对象重叠审计。
+- `courses/tshirt-d/tools/render_compare.py`、`compose_compare.py`：四版同机位八类截图与拼图。
+- `courses/tshirt-d/tools/verify_web.py`：真实构建页面 MP4/HUD/溢出检查与截图。
+- `test_tshirt_d.py`：D 静态预算 + Blender 导出/检查 + 拓扑审计 + 原生重放 Hausdorff 回归契约。
+- `test_primitives_stress.py`：PIVOT/BEND/MODAPPLY 压力测试矩阵。
+- `engine/export.py`、`engine/scene.py`、`engine/mesh_ops.py`、`engine/film.py`、`engine/timeline.py`、`engine/check.py`：合并主线 `FILL`/`DELETE_FACE`、`modifiers`/`rays`/`stacks.json` 与 PIVOT/BEND/MODAPPLY/DEL/fabric/FACE near 能力；对象模式 pivot、`cursor` 字段、MODAPPLY guard。
+- `docs/COURSE-REUSE-AUDIT.md`、`tools/course_reuse_audit.py`、`tools/audit_blend.py`：C 路审计报告与工具。
+- `courses/catalog.json`：登记 tshirt-b / tshirt-b2 / tshirt-c / tshirt-d。
+- `README.md`：补充命令说明（`FILL`/`DELETE_FACE`、`cursor`、`modifiers`/`rays`、pivot/bend 硬化）与正式版 D 小节。
+- `run_tests.py`：把 `test_primitives_stress.py`、`test_tshirt_d.py` 加入默认门禁。
+- `courses/tshirt-d/evidence/`：审计、指标、性能探针、测试/构建/打包/浏览器记录、对照拼图与截图。
+
+## 9. 复现命令
+
+```bash
+cd /home/user/motion-studio-tshirt-d
+# 1. D 契约与完整默认测试
+/opt/python3.12/bin/python test_tshirt_d.py --blender /home/user/blender-5.2.5-linux-x64/blender
+/opt/python3.12/bin/python run_tests.py --keep-going --blender /home/user/blender-5.2.5-linux-x64/blender
+
+# 2. D 完整构建（真实视频渲染）
+/opt/python3.12/bin/python studio.py build tshirt-d --blender /home/user/blender-5.2.5-linux-x64/blender
+
+# 3. 成片全量解码与独立审计
+ffmpeg -v error -xerror -i build/tshirt-d/output/tshirt-d/lesson.mp4 -f null -
+/home/user/blender-5.2.5-linux-x64/blender -b --factory-startup --python-exit-code 1 \
+  --python courses/tshirt-d/tools/audit_blend.py -- \
+  build/tshirt-d/output/tshirt-d/model.blend courses/tshirt-d/evidence/audit.json D
+
+# 4. 离线打包并复验（示例版本 V2，V1 已存在）
+/opt/python3.12/bin/python studio.py pack tshirt-d --version V2
+mkdir -p /tmp/tshirt-d-pack && unzip -q -o releases/tshirt-d-V2/tshirt-d-V2-offline.zip -d /tmp/tshirt-d-pack
+ffmpeg -v error -xerror -i /tmp/tshirt-d-pack/lesson.mp4 -f null -
+/opt/python3.12/bin/python courses/tshirt-d/tools/verify_web.py /tmp/tshirt-d-pack/index.html /tmp/tshirt-d-web --chromium /usr/local/bin/chromium
+/opt/python3.12/bin/python test_viewer_keyboard.py /tmp/tshirt-d-pack/index.html --chromium /usr/local/bin/chromium
+rm -rf /tmp/tshirt-d-replay && /home/user/blender-5.2.5-linux-x64/blender -b -t 2 --factory-startup \
+  --python-exit-code 1 --python /tmp/tshirt-d-pack/replay.py -- --output /tmp/tshirt-d-replay
+
+# 5. 四版同机位截图（B 基线需先导出干净提交 1d5b7b2）
+/home/user/blender-5.2.5-linux-x64/blender -b --factory-startup -t 2 \
+  --python courses/tshirt-d/tools/render_compare.py -- <model.blend> /tmp/compare/<TAG>
+/opt/python3.12/bin/python courses/tshirt-d/tools/compose_compare.py /tmp/compare courses/tshirt-d/evidence
+
+# 6. 性能探针
+/opt/python3.12/bin/python perf_probe.py --json courses/tshirt-d/evidence/perf_probe.json
+```
+
+## 10. 提交记录
+
+- `77ee16a`：合并最新 `origin/master`（4a2448b）并解决 README/engine 冲突，保留 `DEL`+`FILL`+`DELETE_FACE`、`topology`+`modifiers`/`rays`、fabric/原语能力。
+- `2709b5a`：带入 B 路原语硬化测试 `test_primitives_stress.py`。
+- `a3c0fce`：cherry-pick C 路全课程复用审计报告与工具。
+- `5641c82`：把 `test_primitives_stress.py`、`test_tshirt_d.py` 纳入默认测试门禁。
+- `aeea88f`：`courses/catalog.json` 登记四门 T 恤课程。
+- 更早的 D 课程本体：`5368c2e`（`Add formal T-shirt D course and regression contract`）；B2 `3814d9f` / `23381aa`；C `1cce3bd` / `42c9b06`；contract `2e8c3eb`；B 基线 `1d5b7b2`；B 路 `9a85bdb`；C 路审计原提交 `725570d`。
+- 本报告、README、工具与证据提交为本分支最终提交（合入 `origin/master` 后见远端提交历史）。
+
+## 11. 未解决风险
+
+1. **D 与 B2 存在 0.25 mm 级表面差**：来自按预算将数值字面量裁剪到 3–4 位小数（`0.4398`、`0.571`），拓扑、开口、厚度与轮廓一致；如课程未来要求与 B2 位级一致，可恢复 6 位小数但数值字符会超出 140 预算。
+2. **工程验证边界**：BEND/PIVOT/MODAPPLY 压力测试与 D 回放均通过 Blender 后台 API/全新进程验证，不等于人工 GUI 逐键操作录屏；真实课程拍屏验收仍建议抽查 `. → 3D 游标`、修改器面板与 `Ctrl+A → 应用修改器` 的界面文案。
+3. **壁厚分布尾部**：中位数 2.87 mm、p90 2.97 mm，但腋下/接缝处少量射线达 min 0.31 mm / max 58 mm；这是粗控制网格与 3 mm 实体化在转角处的局部折叠/交叠，单物体非流形与自相交仍为 0。
+4. **C 路审计快照范围**：审计基于 `e2c13db` 的 7 门主课程，未覆盖随后合入的 `lamp`、`goblet_fill`、`goblet/variants` 及 T 恤课程；增量补契约时可复用同一工具重跑。
+5. **装配契约缺失**：6/7 门旧课程存在跨物体设计性穿插，当前 `topology` 只校验单物体；建议后续单独设计允许重叠白名单/间隙契约，而不是把装配关系硬塞进单物体字段。
+6. **离线包与发布**：`releases/tshirt-d-V1/` 为本地离线构建产物（未入 Git）；对外分发与发布仍需单独授权，`--share`、`--full` 等 opt-in 测试未包含在默认套件中。
