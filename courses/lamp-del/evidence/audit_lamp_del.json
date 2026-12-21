@@ -1,0 +1,209 @@
+{
+  "tag": "lamp-del",
+  "blend": "build/lamp-del/preview/output/lamp-del/model.blend",
+  "objects": {
+    "底座": {
+      "verts": 256,
+      "edges": 480,
+      "faces": 226,
+      "euler": 2,
+      "components": 1,
+      "boundary_edges": 0,
+      "boundary_loops": 0,
+      "loops": [],
+      "nonmanifold_edges": 0,
+      "loose_edges": 0,
+      "volume": 0.155793,
+      "area": 2.99797,
+      "bbox": {
+        "lo": [
+          -0.65,
+          -0.65,
+          -0.0
+        ],
+        "hi": [
+          0.65,
+          0.65,
+          0.12
+        ],
+        "size": [
+          1.3,
+          1.3,
+          0.12
+        ]
+      },
+      "self_overlap_pairs": 0,
+      "self_intersections_nonadjacent": 0,
+      "self_sample": [],
+      "thickness": null
+    },
+    "扩散片": {
+      "verts": 256,
+      "edges": 480,
+      "faces": 226,
+      "euler": 2,
+      "components": 1,
+      "boundary_edges": 0,
+      "boundary_loops": 0,
+      "loops": [],
+      "nonmanifold_edges": 0,
+      "loose_edges": 0,
+      "volume": 0.075984,
+      "area": 3.21943,
+      "bbox": {
+        "lo": [
+          -0.7,
+          -0.7,
+          1.275
+        ],
+        "hi": [
+          0.7,
+          0.7,
+          1.325
+        ],
+        "size": [
+          1.4,
+          1.4,
+          0.05
+        ]
+      },
+      "self_overlap_pairs": 0,
+      "self_intersections_nonadjacent": 0,
+      "self_sample": [],
+      "thickness": null
+    },
+    "灯罩": {
+      "verts": 1666,
+      "edges": 3328,
+      "faces": 1664,
+      "euler": 2,
+      "components": 1,
+      "boundary_edges": 0,
+      "boundary_loops": 0,
+      "loops": [],
+      "nonmanifold_edges": 0,
+      "loose_edges": 0,
+      "volume": 0.102697,
+      "area": 8.36079,
+      "bbox": {
+        "lo": [
+          -0.8939,
+          -0.8939,
+          1.3996
+        ],
+        "hi": [
+          0.8939,
+          0.8939,
+          2.1192
+        ],
+        "size": [
+          1.7877,
+          1.7877,
+          0.7196
+        ]
+      },
+      "self_overlap_pairs": 0,
+      "self_intersections_nonadjacent": 0,
+      "self_sample": [],
+      "thickness": {
+        "samples": 224,
+        "median": 0.02475,
+        "p10": 0.00032,
+        "p90": 0.02488,
+        "min": 0.00032,
+        "max": 0.02488,
+        "within_2_6mm": 0.0
+      },
+      "pre_solidify": {
+        "verts": 705,
+        "edges": 1376,
+        "faces": 672,
+        "euler": 1,
+        "components": 1,
+        "boundary_edges": 64,
+        "boundary_loops": 1,
+        "loops": [
+          {
+            "edges": 64,
+            "verts": 64,
+            "center": [
+              0.0,
+              -0.0,
+              1.4
+            ],
+            "size": [
+              1.7885,
+              1.7885,
+              0.0
+            ],
+            "deg_ok": true
+          }
+        ],
+        "nonmanifold_edges": 0,
+        "loose_edges": 0,
+        "volume": 2.323346,
+        "area": 4.26819,
+        "bbox": {
+          "lo": [
+            -0.8942,
+            -0.8942,
+            1.4
+          ],
+          "hi": [
+            0.8942,
+            0.8942,
+            2.1192
+          ],
+          "size": [
+            1.7885,
+            1.7885,
+            0.7192
+          ]
+        },
+        "self_overlap_pairs": 0,
+        "self_intersections_nonadjacent": 0,
+        "self_sample": [],
+        "thickness": null
+      }
+    },
+    "立柱": {
+      "verts": 192,
+      "edges": 352,
+      "faces": 162,
+      "euler": 2,
+      "components": 1,
+      "boundary_edges": 0,
+      "boundary_loops": 0,
+      "loops": [],
+      "nonmanifold_edges": 0,
+      "loose_edges": 0,
+      "volume": 0.023686,
+      "area": 0.66665,
+      "bbox": {
+        "lo": [
+          -0.075,
+          -0.075,
+          0.12
+        ],
+        "hi": [
+          0.075,
+          0.075,
+          1.47
+        ],
+        "size": [
+          0.15,
+          0.15,
+          1.35
+        ]
+      },
+      "self_overlap_pairs": 0,
+      "self_intersections_nonadjacent": 0,
+      "self_sample": [],
+      "thickness": null
+    }
+  },
+  "cross_object_overlaps": {
+    "底座 / 立柱": 32,
+    "扩散片 / 立柱": 64
+  }
+}
