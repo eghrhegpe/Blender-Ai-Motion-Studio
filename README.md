@@ -64,15 +64,15 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 ## 查看与存放课程
 
-运行 `python course_library.py`，然后双击 `releases/index.html`。课程库按课程与数字版本排列，把跟练页、离线 ZIP、可编辑模型和独立回放放在一起。用过 `studio.py pack --dest` 的话，生成索引时也传同一个 `--dest`。增删版本后重新运行；索引和版本子目录一起移动时仍可离线访问。
+运行 `python course_library.py`，然后双击 `releases/index.html`。课程库按题材分组、组内按步数从少到多排列（≤48 入门、49–70 进阶、≥71 挑战），每个课程再按数字版本列出跟练页、离线 ZIP、可编辑模型和独立回放。题材只记在 `courses/catalog.json`，不挪动课程目录、也不改课程 JSON，已有构建回执不会失效；没登记的课程归到「未分类」。用过 `studio.py pack --dest` 的话，生成索引时也传同一个 `--dest`。增删版本后重新运行；索引和版本子目录一起移动时仍可离线访问。
 
-- `courses/` 是可复现的课程源，随 Git 保存。
+- `courses/` 是可复现的课程源，随 Git 保存；`courses/catalog.json` 只供课程库分组，不参与构建和回执校验。
 - `build/` 是工作区，日常跟练和分发不要依赖它。
 - `releases/<课程>-<版本>/` 是正式成品，单独备份；跨机器分享用对应的离线 ZIP。查看器本身不联网、不搬文件，索引不代替回执或内容校验。
 
 ## 写一节课
 
-建立 courses/block/block.json，目录名和文件名相同，使用英文字母、数字和短横线。保存为 UTF-8。下面是可直接运行的完整脚本。
+建立 courses/block/block.json，目录名和文件名相同，使用英文字母、数字和短横线。保存为 UTF-8。新课程在 `courses/catalog.json` 的 `courses` 里补一条分类（`categories` 先定义 id），否则课程库会先归到「未分类」。下面是可直接运行的完整脚本。
 
 ~~~json
 {
