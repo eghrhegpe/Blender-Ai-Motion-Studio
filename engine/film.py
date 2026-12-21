@@ -14,21 +14,18 @@ def data(t):
  u=ease((q-.47)/1.15)
  prev=snaps[i];curr=snaps[i+1]
  if op in ('ADD','CYL','TOR','SEG') and q<.85:curr=prev
- if op=='CUT' and q<1.12 or op=='BEVEL' and q<.48:curr=prev
+ if op=='CUT' and q<1.12 or op in ('I','E','BEVEL') and q<.48 or op=='APPLY' and q<.55:curr=prev
  rows=[];blobs=[];names=[]
  for j,(key,loc,rot,scale,name) in enumerate(curr):
   names.append(name)
   v=meshes[key];pos=v[:,:3].copy();n=v[:,3:]
-  if j==len(curr)-1 and op not in ('ADD','CYL','TOR'):
+  if j==len(curr)-1 and op not in ('ADD','CYL','TOR','APPLY'):
    before=prev[-1];loc,rot,scale=(1-u)*np.array(before[1:4])+u*np.array([loc,rot,scale])
-   if op=='I':
-    rad=np.linalg.norm(pos[:,:2],axis=1);mask=rad<.98
-    pos[mask,:2]*=u+(1-u)/rad[mask,None]
-   if op=='E':
-    mask=(pos[:,2]>-.95)&(pos[:,2]<.9);pos[mask,2]=1+(pos[mask,2]-1)*u
-   if op=='BEVEL' and q>=.48:
-    rad=np.linalg.norm(pos[:,:2],axis=1);mask=(rad>.925)&(pos[:,2]>.93)
-    pos[mask,:2]*=u+(1-u)/rad[mask,None];pos[mask,2]=u*pos[mask,2]+1-u
+   if op in ('I','E','BEVEL') and q>=.48 and u<1:
+    rec=overlay.topo[i]
+    origins=np.array(rec['origins'])[rec['triangles']]
+    local=(origins-loc)@matrix(rot)/scale
+    pos=local*(1-u)+pos*u
    if op=='RAD':
     center=pos.copy();center[:,2]=0;center/=np.linalg.norm(center,axis=1)[:,None]
     pos=center+(pos-center)*(1+.25*(1-u))
@@ -39,18 +36,10 @@ def data(t):
   if lo[2]<.04:blobs.append([*loc[:2],*((hi-lo)[:2]*.66+.05)])
  return i,q,rows,blobs,names
 def camera(t):
- orbit=ease((t-end)/3.55)
- top=next((b for st,b in zip(S,starts) if st['op']=='VERT'),1e5)
- bottom=next((b for st,b in zip(S,starts) if st['op']=='EXIT'),1e5)
- focus=ease((t-top+1)/1.6)*(1-ease((t-bottom)/2))
- cut=next((b for st,b in zip(S,starts) if st['op']=='PRE'),1e5)
- loop=next((b for st,b in zip(S,starts) if st['op']=='LOOP'),1e5)
- focus*=1-ease((t-cut+.55)/1.55)
- focus+=.43*ease((t-loop+.5)/1.25)*(1-ease((t-bottom)/1.3))
  view=np.array(L['view'],float)
  for st,b in zip(S,starts):
   if st['view'] and t>b:view+=(np.array(st['view'])-view)*ease((t-b)/.38)
- az=radians(view[0]);el=radians(view[1]+38*focus)
+ az=radians(view[0]);el=radians(view[1])
  c,s,h,g=cos(az),sin(az),sin(el),cos(el)
  return np.array([c,s,0]),np.array([-s*h,c*h,g]),np.array([s*g,-c*g,h])
 def fit(t):
@@ -73,9 +62,11 @@ def layout(t,a):
   zoom=min(zoom,422/abs(xy[:,0]).max(),281/abs(xy[:,1]).max())
  close=0.
  for step,b in zip(S,starts):
-  if step['op']=='LOOP':close+=ease((t-b+.5)/1.2)
+  if step['op'] in ('BOUNDARY','LOOP'):close=max(close,ease((t-b+.5)/1.2))
   if step['op']=='EXIT':close*=1-ease((t-b+.45)/1.1)
- origin=(472-zoom*mx-136*close,414+zoom*my)
+ if close and a:
+  zoom=min(zoom,(422-149*close)/abs(xy[:,0]).max())
+ origin=(472-zoom*mx-158*close,414+zoom*my)
  def vec(*v):return zoom*np.dot(right,v),-zoom*np.dot(up,v)
  return right,up,eye,zoom,close,origin,vec
 
@@ -83,13 +74,13 @@ def frame(t,view=None):
  i,q,a,blobs,objects=data(t);op=S[i]['op'];r=S[i]['chapter'];done=t>=end
  right,up,eye,zoom,close,origin,vec=layout(t if view is None else view,a)
  finish=ease((t-end)/1.55);base=(1-finish)*np.array([.87,.91,.963])+finish*np.array(L['color'])
- info=overlay.editstate(op,q)
+ info=overlay.editstate(i,q)
  edit=info is not None
  selected=0 if done or edit else len(a)
  im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs)
- if edit:overlay.paint(im,info,op,q,origin,vec)
- if op in ('LOOP','BEVEL','CLEAR'):
-  target=np.array([.468,-.874,1.97])
+ if edit:overlay.paint(im,info,i,q,origin,vec)
+ if op in ('LOOP','BOUNDARY','BEVEL','CLEAR') and overlay.topo[i]['target']:
+  target=np.array(overlay.topo[i]['target'])
   off=np.array(vec(*target));scale=6
   detail=gpu.render(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[])
   mode,pts,edges,faces,sel=info
@@ -99,7 +90,7 @@ def frame(t,view=None):
   d.line((x+17,y,626,383),'#ffb54e',2)
   im.paste(detail.crop((330,270,630,540)),(626,248))
   d.rectangle((625,247,926,518),outline='#ffb54e',width=2)
-  d.text((626,219),'外沿细节     × 6',font=font(19),fill='#ffd193',anchor='lm')
+  d.text((626,219),'边缘细节     × 6',font=font(19),fill='#ffd193',anchor='lm')
  d=ImageDraw.Draw(im,'RGBA')
  if op in ('G','S','D','R') and len(S[i]['args'])==2 and .18<q<1.8:
   k='XYZ'.index(S[i]['args'][0]);v=np.eye(3)[k];center=(a[-1][:,:3].min(0)+a[-1][:,:3].max(0))/2

@@ -1,0 +1,118 @@
+"""Blender edit operations. All selectors are resolved on the active local mesh."""
+import bpy, bmesh
+from mathutils import Vector
+from mathutils.kdtree import KDTree
+
+def center(item):
+    if isinstance(item,bmesh.types.BMVert):return item.co.copy()
+    if isinstance(item,bmesh.types.BMEdge):return (item.verts[0].co+item.verts[1].co)/2
+    return item.calc_center_median()
+
+def nearest(bm, items, step):
+    # A hint in [-1,1] is relative to the local bounding box.
+    bounds=[(min(v.co[k] for v in bm.verts),max(v.co[k] for v in bm.verts)) for k in range(3)]
+    p=Vector([lo+(hi-lo)*(x+1)/2 for (lo,hi),x in zip(bounds,step['near'] or [0,0,0])])
+    if step['axis']:
+        k='XYZ'.index(step['axis'])
+        items=[e for e in items if abs((e.verts[1].co-e.verts[0].co).normalized()[k])>.999]
+    return min(items,key=lambda item:(center(item)-p).length_squared)
+
+def trace(seed,ring):
+    # Ring cuts cross opposite sides of quads. Loops continue through regular vertices.
+    found={seed}
+    todo=[seed]
+    while todo:
+        edge=todo.pop()
+        if ring:
+            adjacent=[other for face in edge.link_faces if len(face.verts)==4
+                      for other in face.edges if not set(other.verts).intersection(edge.verts)]
+        else:
+            adjacent=[other for v in edge.verts if len(v.link_edges)==4
+                      for other in v.link_edges if not set(other.link_faces).intersection(edge.link_faces)]
+        for other in adjacent:
+            if other not in found:
+                todo.append(other)
+                found.add(other)
+    if len(found)<2:raise ValueError('No continuous strip at the requested edge')
+    return found
+
+def cut(bm,seed):
+    strip=trace(seed,True)
+    centers=[center(e) for e in strip]
+    bmesh.ops.subdivide_edges(bm,edges=list(strip),cuts=1,use_grid_fill=True)
+    mid={v for v in bm.verts if any((v.co-p).length<1e-5 for p in centers)}
+    edges=[e for e in bm.edges if set(e.verts)<=mid]
+    if len(mid)!=len(strip) or not edges:raise ValueError(f'Center cut failed on {len(strip)} input edges')
+    return edges
+
+def edit(ob,step,previous):
+    op,args=step['op'],step['args']
+    mesh=bpy.ops.mesh
+    if op=='TAB':
+        bpy.ops.object.mode_set(mode='EDIT')
+        mesh.select_mode(type='VERT')
+        mesh.select_all(action='SELECT')
+    bm=bmesh.from_edit_mesh(ob.data)
+    world=ob.matrix_world
+    focus=None
+    if op in ('VERT','EDGE','FACE','CUT','LOOP','PRE','CLEAR'):
+        mesh.select_mode(type=op if op in ('VERT','FACE') else 'EDGE')
+        mesh.select_all(action='DESELECT')
+        bm=bmesh.from_edit_mesh(ob.data)
+    if op in ('VERT','EDGE','FACE','CUT','LOOP'):
+        if op=='FACE':
+            normal=step['normal'] or '+Z'
+            k='XYZ'.index(normal[-1])
+            sign=-1 if normal.startswith('-') else 1
+            faces=[f for f in bm.faces if f.normal[k]*sign>.999]
+            item=nearest(bm,faces,step) if step['near'] else max(faces,key=lambda f:sign*center(f)[k])
+            bm.faces.active=item
+        else:
+            item=nearest(bm,bm.verts if op=='VERT' else bm.edges,step)
+        focus=world@center(item)
+        chosen=cut(bm,item) if op=='CUT' else trace(item,False) if op=='LOOP' else [item]
+        for elem in chosen:elem.select_set(True)
+        bm.select_history.add(next(iter(chosen)))
+    if op=='BOUNDARY':
+        faces=[f for f in bm.faces if f.select]
+        if len(faces)!=1:raise ValueError('BOUNDARY expects a single selected face')
+        perimeter=list(faces[0].edges)
+        focus=world@center(nearest(bm,perimeter,step))
+        mesh.select_mode(type='EDGE')
+        if set(e for e in bm.edges if e.select)!=set(perimeter):raise ValueError('Selection conversion failed')
+    if op=='BEVEL':
+        selected=[e for e in bm.edges if e.select]
+        if not selected:raise ValueError('Select edges before BEVEL')
+        if max(abs(s-1) for s in ob.scale)>1e-5:raise ValueError('Use APPLY before bevel')
+        focus=world@center(nearest(bm,selected,step)) if step['near'] or not previous.get('target') else Vector(previous['target'])
+        before=len(bm.faces)
+        mesh.bevel(offset=float(args[0]),segments=int(args[1]),profile=.5,affect='EDGES')
+        if len(bm.faces)<=before:raise ValueError('Bevel produced no faces')
+    if op=='CLEAR' and previous.get('target'):focus=Vector(previous['target'])
+    if op=='I':mesh.inset(thickness=float(args[0]),depth=0,use_even_offset=True)
+    if op=='E':
+        delta=Vector([float(args[1]) if k==args[0] else 0 for k in 'XYZ'])
+        mesh.extrude_region_move(TRANSFORM_OT_translate={'value':tuple(delta)})
+    bm=bmesh.from_edit_mesh(ob.data)
+    bm.normal_update()
+    for seq in [bm.verts,bm.edges,bm.faces]:seq.index_update()
+    bmesh.update_edit_mesh(ob.data)
+    ob.update_from_editmode()
+    verts=[world@v.co for v in bm.verts]
+    mode=next(k for k,b in zip(('VERT','EDGE','FACE'),bpy.context.tool_settings.mesh_select_mode) if b)
+    rec=dict(mode=mode,target=list(focus) if focus is not None else None,
+             v=[list(v) for v in verts],e=[[v.index for v in e.verts] for e in bm.edges],
+             f=[[v.index for v in f.verts] for f in bm.faces],
+             sel=[[x.index for x in seq if x.select] for seq in (bm.verts,bm.edges,bm.faces)])
+    if op in ('BEVEL','I','E'):
+        tree=KDTree(len(previous['v']))
+        for j,v in enumerate(previous['v']):tree.insert(Vector(v),j)
+        tree.balance()
+        origins=[tree.find(v)[0] for v in verts]
+        if op=='E':
+            origins=verts.copy()
+            for j in rec['sel'][0]:origins[j]=verts[j]-delta
+        rec['origins']=[list(v) for v in origins]
+        ob.data.calc_loop_triangles()
+        rec['triangles']=[j for tri in ob.data.loop_triangles for j in tri.vertices]
+    return rec

@@ -17,13 +17,7 @@ def target(i,f):
     _,q=state(i,f)
     rows=data(starts[i]+duration(op)*q/2)[2]
     origin,vec=layout(viewtime(i,f,q),rows)[-2:]
-    record=overlay.topo.get(op)
-    if op=='CUT':
-        v=(.382683,-.92388,1.12)
-    else:
-        if op=='LOOP':
-            record=overlay.topo['EDGE']
-        v=np.array(record['v'])[record['sel'][0]].mean(0)
+    v=overlay.topo[i]['target']
     return np.array(origin)+vec(*v)
 
 path={}
@@ -50,11 +44,16 @@ for i,row in enumerate(events):
         point(a-5 if op=='CUT' else hit-9,p)
         point(hit,p,'L')
         if op=='CUT':point(b,p,'R')
-    if op=='FACE':point(b+35,(753,397))
+    if op=='FACE':point(b+35,(574,541))
+    if op=='APPLY':
+        point(a,(372,294))
+        point(b-6,(481,390))
+        point(b,path[b-6],'L')
+        point(b+30,(739,392))
     if op=='BEVEL':
         point(a,path[max(path)])
         point(base+row[1].frame,(572,328),'wheel')
-        point(b+31,(735,560))
+        point(b+31,(575,568))
     if op=='RAD':
         point(a,(440,344))
         point(base+row[1].frame,(265,700),'L')
@@ -88,7 +87,7 @@ def pointer(im,i,f):
         d.ellipse((u-r,v-r,u+r,v+r),outline=(*c,255-age*11),width=3)
         if kind=='wheel':
             d.rounded_rectangle((u-93,v+35,u+9,v+75),8,fill='#14252c')
-            d.text((u-42,v+54),'滚至 3 段',font=font(18),fill='#ffbf75',anchor='mm')
+            d.text((u-42,v+54),'滚至 '+S[i]['args'][1]+' 段',font=font(18),fill='#ffbf75',anchor='mm')
         else:
             d.rounded_rectangle((u+25,v+18,u+58,v+65),15,fill='#14252c',outline='white',width=2)
             left=u+29 if kind=='L' else u+43

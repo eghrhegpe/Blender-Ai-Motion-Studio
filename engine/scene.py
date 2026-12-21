@@ -7,21 +7,45 @@ S=[];starts=[];offsets=[]
 L.setdefault('view',[30,22])
 L.setdefault('color',[.85,.58,.35])
 primitives={'ADD':'立方体','CYL':'圆柱体','TOR':'圆环'}
-presets={'PRE':'2 Alt+A','CUT':'Ctrl+R 左键 右键','LOOP':'Alt+左键','BEVEL':'Ctrl+B 3段 0.06 Enter','CLEAR':'Alt+A','TAB':'Tab','VERT':'1 单击顶点','EDGE':'2 单击边','FACE':'3 单击顶面','EXIT':'Tab','RAD':'F9 次半径 0.2 Enter'}
+presets={
+ 'APPLY':('Ctrl+A 缩放',['打开应用菜单','点击「缩放」']),
+ 'TAB':('Tab',['进入编辑模式']), 'EXIT':('Tab',['返回物体模式']),
+ 'PRE':('2 Alt+A',['切换到边选择','取消全选']),
+ 'VERT':('1 单击顶点',['顶点选择','点选目标顶点']),
+ 'EDGE':('2 单击边',['边选择','点选目标边']),
+ 'FACE':('3 单击面',['面选择','单击目标面']),
+ 'CUT':('Ctrl+R 左键 右键',['悬停在指定边上','确认黄色预览线','取消滑移，保留中线']),
+ 'LOOP':('Alt+左键',['按住 Alt 单击目标边']),
+ 'BOUNDARY':('2',['保留选中面的边']),
+ 'CLEAR':('Alt+A',['取消选择，检查布线']),
+ 'RAD':('F9 次半径 0.2 Enter',['调整上一步操作','点选数值框','输入 0.2 米','确认'])}
+edit_ops=(set(presets)-{'APPLY','RAD'})|{'BEVEL','I','E'}
 def compile_step(row,r):
  cmd=row['cmd']
  op,*args=cmd.split()
  hints=row.get('hints')
+ if 'near' in row and (len(row['near'])!=3 or any(not -1<=x<=1 for x in row['near'])):
+  raise ValueError('near must contain three normalized coordinates')
+ if 'axis' in row and (op not in ('CUT','EDGE','LOOP','BOUNDARY','BEVEL') or row['axis'] not in ('X','Y','Z')):
+  raise ValueError('axis requires an edge selector and X, Y or Z')
+ if 'normal' in row and (op!='FACE' or row['normal'] not in ('+X','-X','+Y','-Y','+Z','-Z')):
+  raise ValueError('normal requires FACE and a signed local axis')
  if op in (*primitives,*presets) and args:raise ValueError(cmd)
- if op in ('I','E') and cmd not in ('I 0.1','E Z -1.8'):
-  raise ValueError('Edit preset supports I 0.1 and E Z -1.8 only')
  if op in primitives:
   keys=['Shift+A','网格',primitives[op]]
   hints=hints or ['打开添加菜单','展开网格','选'+primitives[op]]
  elif op in presets:
-  keys=presets[op].split()
+  keys=presets[op][0].split()
+  hints=hints or presets[op][1]
+ elif op=='BEVEL':
+  width,n=args or ['0.06','3']
+  if not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',width) or float(width)<=0 or not 1<=int(n)<=12:raise ValueError(cmd)
+  args=[width,n]
+  keys=['Ctrl+B',n+'段',width,'Enter']
+  hints=hints or ['启动倒角','移动鼠标后滚动','宽度 '+width+' 米','确认']
  elif op in ('G','S','R','D','I','E'):
   axis=args[0] if len(args)==2 else ''
+  if op=='I' and len(args)!=1:raise ValueError(cmd)
   if not (len(args)==2 and axis in ('X','Y','Z') or len(args)==1 and op in ('S','I')):
    raise ValueError(cmd)
   if not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',args[-1]):raise ValueError(cmd)
@@ -36,7 +60,7 @@ def compile_step(row,r):
   hints=hints or [action,*([('绕 ' if op=='R' else '沿 ')+axis+' 轴'] if axis else []),amount,'确认']
  else:raise ValueError(cmd)
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
- return dict(keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))
+ return dict(expect=row.get('expect',{}),near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),segments=row.get('vertices',32),keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4}.get(op,2)
 for r,ch in enumerate(R):
  offsets.append(len(S))
@@ -47,12 +71,14 @@ for r,ch in enumerate(R):
 if not S or S[0]['op'] not in primitives:raise ValueError('Start with ADD, CYL or TOR')
 if any(st['op']=='RAD' and S[i-1]['op']!='TOR' for i,st in enumerate(S)):
  raise ValueError('RAD needs TOR immediately before it')
-# Editing currently supports one cylindrical profile.
-ops=[st['op'] for st in S]
-profile='TAB VERT EDGE FACE I E PRE CUT LOOP BEVEL CLEAR EXIT'.split()
-if any(op in profile for op in ops):
- if ops[:2+len(profile)]!=['CYL','G',*profile] or S[1]['args']!=['Z','1'] or any(op in profile for op in ops[2+len(profile):]):
-  raise ValueError('Unsupported edit sequence. See the cylindrical profile in courses/cup/cup.json')
+editing=False
+for step in S:
+ op=step['op']
+ if (op in edit_ops and op!='TAB')!=editing:
+  raise ValueError('Check edit mode before '+op)
+ if op=='TAB':editing=True
+ if op=='EXIT':editing=False
+if editing:raise ValueError('Finish with EXIT')
 end=starts[-1]+2
 def ease(t):
  t=max(0,min(1,t));return t*t*(3-2*t)

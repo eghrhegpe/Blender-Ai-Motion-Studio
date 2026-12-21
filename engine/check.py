@@ -4,9 +4,28 @@ from film import data, duration, starts, snaps, meshes, matrix
 from timeline import FPS, S, events, starts12, stops, state, counts
 from pointer import position, target
 
+def check_visibility(index,frame):
+    """The hovered edge must not be hidden behind another triangle."""
+    from film import camera
+    from pointer import viewtime
+    from overlay import topo
+    _,q=state(index,frame)
+    rows=data(starts[index]+q*duration(S[index]['op'])/2)[2]
+    basis=np.array(camera(viewtime(index,frame,q)))
+    point=topo[index]['target']
+    tri=((np.vstack(rows)[:,:3]-point)@basis.T).reshape(-1,3,3)
+    x,y,z=tri.transpose(2,0,1)
+    areas=x*np.roll(y,-1,axis=1)-y*np.roll(x,-1,axis=1)
+    det=areas.sum(axis=1)
+    inside=(abs(det)>1e-9)&((areas.min(axis=1)>=-1e-8)|(areas.max(axis=1)<=1e-8))
+    depth=(np.roll(areas[inside],-1,axis=1)*z[inside]).sum(axis=1)/det[inside]
+    if np.any(depth>1e-4):raise ValueError(f'Hidden target in step {index+1}: change near or view')
+
 cursor = 0
 for i, row in enumerate(events):
     op = S[i]['op']
+    if op in ('CUT','EDGE','LOOP','VERT','FACE'):
+        check_visibility(i,row[0].frame if op=='CUT' else row[-1].frame)
     for cue in row:
         f = round(stops[cursor]*FPS)-starts12[i]
         cursor += 1
@@ -14,10 +33,25 @@ for i, row in enumerate(events):
         assert shown == cue and f >= cue.frame+cue.travel, (i,f,cue)
         if '左键' in cue.text or cue.text.startswith('单击'):
             np.testing.assert_allclose(position(starts12[i]+cue.frame),target(i,cue.frame))
-        if op=='E' and cue.text in ('-1','-1.','-1.8'):
-            from overlay import editstate
-            _,pts,_,_,sel = editstate(op,q)
-            np.testing.assert_allclose(pts[sel[0],2],2+float(cue.text),atol=1e-5)
+    if op in ('CUT','BOUNDARY','LOOP','BEVEL','I','E'):
+        from overlay import topo,editstate
+        rec=topo[i]
+        if op=='CUT':
+            assert len(rec['v'])-len(topo[i-1]['v'])==len(rec['sel'][1])>0
+            expected=S[i]['expect']
+            ring=np.array(rec['v'])[rec['sel'][0]]
+            if 'edges' in expected:assert len(rec['sel'][1])==expected['edges']
+            if 'radius' in expected:
+                np.testing.assert_allclose(np.linalg.norm(ring[:,:2],axis=1),expected['radius'],atol=1e-5)
+            if 'height' in expected:
+                np.testing.assert_allclose(ring[:,2],expected['height'],atol=1e-5)
+        if op=='BOUNDARY':
+            assert len(rec['sel'][1])==len(topo[i-1]['f'][topo[i-1]['sel'][2][0]])
+        if op=='BEVEL':
+            assert len(rec['f'])>len(topo[i-1]['f'])
+        if 'origins' in rec:
+            points=np.array(rec['v'])[rec['triangles']]
+            np.testing.assert_allclose(points,data(starts[i]+duration(op)*.95)[2][-1][:,:3],atol=1e-5)
     # Compare the last numerical pause (before Enter) to the Blender snapshot.
     f = (row[-1].frame if row[-1].text=='Enter' else counts[i])-6
     _,q = state(i,f)

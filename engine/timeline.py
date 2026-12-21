@@ -27,7 +27,7 @@ def plan(step):
         if len(keys) == 4:
             events.append(Cue(48, 1, keys[1], .27))
         if op == 'BEVEL':
-            events[1] = Cue(57, 1, '3段', phase(.56), 14)
+            events[1] = Cue(57, 1, keys[1], phase(.56), 14)
         value = keys[-2]
         start = events[-1].frame + (50 if op in ('RAD','BEVEL') else 33)
         for j in range(len(value)):
@@ -41,7 +41,7 @@ def plan(step):
         'ADD': [(12,.05),(48,.4),(87,.86)],
         'CYL': [(12,.05),(48,.4),(87,.86)],
         'TOR': [(12,.05),(48,.4),(87,.86)],
-        'TAB': [(16,.16)], 'EXIT': [(16,.17)],
+        'BOUNDARY': [(16,.56)], 'TAB': [(16,.16)], 'EXIT': [(16,.17)],
         'PRE': [(12,.1),(46,.56)],
         'CUT': [(36,.13),(85,1.13),(124,1.59)],
         'LOOP': [(46,.56)], 'CLEAR': [(16,.26)]

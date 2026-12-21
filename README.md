@@ -1,11 +1,11 @@
-# Motion Studio · V13
+# Motion Studio · V14
 
 在 Windows 项目根目录运行。需要 Python 3.14、Blender 5.2、微软雅黑、OpenGL 3.3、FFmpeg、Node.js。默认从 PATH 或标准安装目录寻找 Blender，支持用 --blender 指定 exe。
 
     python -m pip install -r requirements.txt
     python studio.py preview chair
     python studio.py build chair
-    python studio.py pack chair --version V13.1
+    python studio.py pack chair --version V14.1
 
 把 chair 换成 cup 即可构建杯子。preview 重新导出并在 build/<id>/preview/ 生成封面、每步结束帧和片尾。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
 
@@ -34,9 +34,32 @@
 - G X 1 移动，S 0.5 等比缩放，S Z 2 单轴缩放，R X -15 旋转，D Y -1.6 复制后移动。轴用全局 X、Y、Z，距离用米，角度用度。数值使用普通十进制，缩放为正。
 - 每步用 cmd 与 title。按键、提示、数值前缀、暂停点自动生成。hints 可逐行覆盖提示，长度与操作行数一致。view 如 [71,14] 指定方位角与仰角，从本步延续到下次变更。
 - 顶层 number 为字符串，subtitle、closing、summary 控制片头片尾。hero 为起始方位、结束方位、俯角。color 为三个 0–1 色值，material 可选 satin 或用于圆柱的 glaze。材质仅作视频预览。
-- 杯子示范了圆柱编辑预设。请保留 cup.json 的圆柱到退出编辑模式整段命令和对应提示。当前固定为 32 边圆柱、内插 0.1、挤出 -1.8、居中环切、倒角 0.06 米三段。RAD 紧跟 TOR，次半径为 0.2。任意拓扑、任意选区和新操作仍需扩展引擎。
 - 视口与菜单是教学模拟。暂停由播放时间触发，不读取用户的 Blender 操作。成品带提示音，无旁白。
+
+## V14 编辑模式
+
+以坐面为例，在缩放、移动之后插入下列 steps。靠背把环切轴改为 Y，near 改为 [1,0,1]，选面 normal 改为 -Y，倒角命令改为 BEVEL 0.04 4。
+
+~~~json
+[
+  {"cmd":"APPLY","title":"应用缩放"},
+  {"cmd":"TAB","title":"进入编辑模式"},
+  {"cmd":"PRE","title":"切到边选择并取消全选"},
+  {"cmd":"CUT","axis":"Z","near":[1,-1,0],"title":"沿厚度环切"},
+  {"cmd":"FACE","normal":"+Z","title":"选择顶面"},
+  {"cmd":"BOUNDARY","near":[0,-1,1],"title":"选择顶面四边"},
+  {"cmd":"BEVEL 0.05 3","title":"坐面倒角"},
+  {"cmd":"CLEAR","title":"检查布线"},
+  {"cmd":"EXIT","title":"退出编辑模式"}
+]
+~~~
+
+- TAB 至 EXIT 作用在当前物体，可在一节课中反复使用。APPLY 在物体模式下应用缩放。BEVEL 参数为米和段数，要求单位缩放、有效的边选择，宽度由作者根据相邻面间距决定。
+- near 使用当前网格的局部包围盒，最小值、中心、最大值依次为 -1、0、1。VERT 取最近顶点，EDGE 取中点最近的边，可用 axis 限定平行方向。FACE 按局部有向法线筛选，缺少 near 时选最外面的面。near 尽量对准目标边中点，避免等距。检查器会从相机方向检测鼠标落点是否被三角面遮住。CUT 可选 expect 字段，edges 校验边数，radius 与 height 校验世界坐标下距 Z 轴的半径和切线高度，见 cup.json。
+- CUT 从种子边沿四边面的对边扩展，执行一次居中环切。LOOP 沿四价顶点追踪不共享面的相邻边，遇到极点停止。BOUNDARY 从单个选中面切换到边选择，near 指定放大位置。三角面、复杂极点、多面区域和自交情况不保证与交互式 Blender 一致。
+- I 0.1 和 E Z -1.8 分别示范内插和轴向挤出。RAD 紧跟 TOR。CYL 默认 32 边，vertices 可用于变更几何测试，非默认边数不会自动演示 F9。网格变化使用实际 Blender 快照，中间帧采用插值。选区和鼠标根据当前步骤的几何坐标生成。
+- python test_edits.py 测试不同边数、重复切割、单边倒角与无效命令。python test_course.py 测试独立构建与打包。build/<id>/output/<id>/topology.json 按步骤索引记录几何、选区和鼠标目标。
 
 ## 开发与备份
 
-engine/scene.py 编译脚本，export.py 在 Blender 导出，timeline.py 和 pointer.py 编排输入，film.py、gpu.py、overlay.py、cut.py 绘制，render.py 与 page.py 输出。engine/check.py 对照 Blender 快照验证操作结果。build/ 可重建。releases/ 和 archive/ 不在 Git 中，需要另行备份。
+engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Blender 导出，timeline.py 和 pointer.py 编排输入，film.py、gpu.py、overlay.py、cut.py 绘制，render.py 与 page.py 输出。engine/check.py 对照 Blender 快照验证操作结果。build/ 可重建。releases/ 和 archive/ 不在 Git 中，需要另行备份。

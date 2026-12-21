@@ -1,6 +1,6 @@
-Motion Studio V13
-斜背椅    releases\chair-V13\lesson.mp4
-陶瓷杯    releases\cup-V13\lesson.mp4
+Motion Studio V14
+斜背椅    releases\chair-V14\lesson.mp4
+陶瓷杯    releases\cup-V14\lesson.mp4
 跟练      打开对应目录的 index.html
 分发      发送对应目录的 offline.zip 结尾压缩包，完整解压后打开 index.html
 课程      courses\chair\chair.json 和 courses\cup\cup.json

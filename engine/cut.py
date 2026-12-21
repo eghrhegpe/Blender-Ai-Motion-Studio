@@ -54,10 +54,11 @@ def shot(t):
  box(1002,119,394,3,'#32424a')
  box(1002,119,round(394*(i+elapsed/lengths[i])/len(S)),3,aqua)
  tx(1000,201,st['title'],39)
- keys=st['keys'].replace('Enter','回车').replace('3段','滚轮至 3 段').replace('单击顶点','左键').replace('单击边','左键').replace('单击顶面','左键').split(' → ')
+ keys=st['keys'].replace('Enter','回车').replace('单击顶点','左键').replace('单击边','左键').replace('单击面','左键').split(' → ')
  active=cue.row if cue else -1
  for j,(key,label) in enumerate(zip(keys,labels[i])):
   y=322+j*108
+  if op=='BEVEL' and j==1:key='滚轮至 '+key[:-1]+' 段'
   lit=j==active;past=j<active
   dy=round(5*max(0,1-(f-cue.frame)/5)) if lit else 0
   if lit and st['keys'].endswith('Enter') and j==len(keys)-2:
@@ -82,6 +83,13 @@ def shot(t):
    box(x+196,314,165,57,'#1b1d21',7)
    box(x+202,320,153,45,'#37699d',4)
    tx(x+220,342,primitives[op],21)
+ if op=='APPLY' and active==0:
+  box(358,266,218,151,'#1b1d21',8)
+  tx(380,290,'应用',18,dim)
+  tx(380,323,'位置',18,paper)
+  tx(380,353,'旋转',18,paper)
+  box(364,370,206,39,'#37699d',5)
+  tx(380,390,'缩放',20,paper)
  if op=='RAD' and 0<=active<3:
   box(30,570,289,167,'#1b1d21',9)
   tx(48,600,'添加圆环',20)

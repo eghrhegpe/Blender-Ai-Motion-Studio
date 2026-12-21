@@ -2,43 +2,32 @@ from scene import *
 import numpy as np,gpu
 from PIL import ImageDraw
 topo=json.loads((out/'topology.json').read_text())
-def editstate(op,q):
- order=list(topo)+['EXIT']
- if op not in order or op=='TAB' and q<.15 or op=='EXIT' and q>.15:return
- if op=='PRE' and q<.05:return editstate('E',1.99)
- if op in ('VERT','EDGE','FACE') and q<.05:return editstate(order[order.index(op)-1],1.99)
- stage=op
- if op in ['VERT','EDGE','FACE'] and q<.55 or op in ['I','E'] and q<.48 or op=='EXIT':stage=order[order.index(op)-1]
- if op=='CUT' and q<1.12:stage='PRE'
- if op=='LOOP' and q<.55:stage='CUT'
- if op=='BEVEL' and q<.48:stage='LOOP'
- if op=='CLEAR' and q<.25:stage='BEVEL'
- rec=topo[stage];points=np.array(rec['v']);sel=rec['sel'];edges=np.array(rec['e']);faces=rec['f']
- if stage==op and op in ('I','E'):
+def editstate(i,q):
+ op=S[i]['op']
+ if op=='TAB' and q<.15 or op=='EXIT' and q>.15:return
+ threshold={'VERT':.55,'EDGE':.55,'FACE':.55,'PRE':.55,'CUT':1.12,'BOUNDARY':.55,
+            'LOOP':.55,'CLEAR':.25,'EXIT':2,'BEVEL':.48,'I':.48,'E':.48}.get(op,0)
+ rec=topo[i-1] if q<threshold else topo[i]
+ if not rec:return
+ points=np.array(rec['v'])
+ if rec is topo[i] and 'origins' in rec:
   u=ease((q-.47)/1.15)
-  if op=='I':
-   rad=np.linalg.norm(points[:,:2],axis=1);mask=rad<.98
-   points[mask,:2]*=u+(1-u)/rad[mask,None]
-  else:points[sel[0],2]=2-1.8*u
- mode=stage if stage in ('TAB','VERT','EDGE') else 'FACE'
- if op in ('VERT','EDGE','FACE') and q<.55:
-  mode=op
-  if op!='VERT':sel=[[],[],[]]
- if op=='PRE' and q<.55:sel=topo['E']['sel']
- if stage in ('PRE','CUT','LOOP','BEVEL','CLEAR'):mode='EDGE'
- if stage=='BEVEL' and op=='BEVEL':
-  u=ease((q-.47)/1.15)
-  ids=sel[0];p=points[ids].copy();p[:,:2]/=np.linalg.norm(p[:,:2],axis=1)[:,None];p[:,2]=2
-  points[ids]=u*points[ids]+(1-u)*p
- return mode,points,edges,faces,sel
-def paint(im,info,op,q,origin,vec):
+  points=u*points+(1-u)*np.array(rec['origins'])
+ mode=rec['mode'];sel=rec['sel']
+ if op in ('VERT','EDGE','FACE','PRE') and .05<=q<.55:
+  mode='EDGE' if op=='PRE' else op
+  if op!='PRE':sel=[[],[],[]]
+ if mode=='EDGE':sel=[sel[0],sel[1],[]]
+ return mode,points,np.array(rec['e']),rec['f'],sel
+def paint(im,info,i,q,origin,vec):
+ op=S[i]['op']
  mode,pts,edges,faces,sel=info
  if op=='CUT' and .09<q<1.12:
-  h=topo['CUT'];gpu.overlay(im,np.array(h['v']),np.array(h['e']),h['f'],h['sel'],'PREVIEW')
+  h=topo[i];gpu.overlay(im,np.array(h['v']),np.array(h['e']),h['f'],h['sel'],'PREVIEW')
  else:gpu.overlay(im,pts,edges,faces,sel,mode)
  if op in ('VERT','EDGE') and q>.5:
   from PIL import Image
-  center=np.array(origin)+vec(*np.array(topo[op]['v'])[topo[op]['sel'][0]].mean(0))
+  center=np.array(origin)+vec(*topo[i]['target'])
   x,y=map(round,center)
   piece=im.crop((x-32,y-32,x+32,y+32)).resize((184,184),Image.Resampling.LANCZOS)
   mask=Image.new('L',piece.size);ImageDraw.Draw(mask).ellipse((0,0,183,183),255)
