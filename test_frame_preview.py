@@ -1,6 +1,6 @@
 """A title-only edit uses proven draft snapshots, not the publish chain."""
 from pathlib import Path
-import json, shutil, subprocess, sys, tempfile, unittest
+import json, os, shutil, subprocess, sys, tempfile, unittest
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
@@ -57,6 +57,14 @@ class FramePreviewTest(unittest.TestCase):
             self.assertNotIn("draft-blender-export", web_only)
             same, = set(base.glob("draft-frames/*/frame-000030.png")) - old
             self.assertEqual(same.read_bytes(), after.read_bytes())
+            mode = browser_style.stat().st_mode
+            try:
+                browser_style.chmod(0)
+                if not os.access(browser_style, os.R_OK):
+                    inaccessible = run("frames", "cube", "--frame", "30", "--blender", impossible)
+                    self.assertNotIn("draft-blender-export", inaccessible)
+            finally:
+                browser_style.chmod(mode)
             # The frozen execution tree must not acquire excluded assets afterwards.
             injected = frozen / "viewer.css"
             injected.write_text("unexpected asset", encoding="utf-8")

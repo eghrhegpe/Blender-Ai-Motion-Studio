@@ -109,6 +109,17 @@ class PerfContractTest(unittest.TestCase):
         self.assertEqual(self.perf.get("gpu.readback_bytes"),300*270*3)
         self.assertTrue(expected.tobytes() == gpu.render(*args).tobytes())
 
+        class FailedDraw:
+            def render(self, **kwargs):
+                raise RuntimeError("injected shader failure")
+
+        gpu.out.use()
+        gpu.out.clear(1.,0.,1.,1.)
+        with patch.object(gpu,"vao",FailedDraw()):
+            with self.assertRaisesRegex(RuntimeError, "injected shader failure"):
+                gpu.render(*args,crop=clip)
+        self.assertTrue(expected.tobytes() == gpu.render(*args).tobytes())
+
     def test_no_selectable_palette_skips_second_draw_without_losing_depth(self):
         import numpy as np
 
@@ -118,15 +129,16 @@ class PerfContractTest(unittest.TestCase):
         a = np.array([[-1., -1., .2, 0, 0, 1, 1, 1],
                       [1., -1., .2, 0, 0, 1, 1, 1],
                       [0., 1., .2, 0, 0, 1, 1, 1]], dtype="f")
-        points = np.array([[-.8, 0., -.2], [.8, 0., -.2],
-                           [-.8, -.12, .3], [.8, -.12, .3]])
+        points = np.array([[-.2, 0., -.2], [.2, 0., -.2],
+                           [-.2, -.12, .3], [.2, -.12, .3]])
         edges = np.array([[0,1],[2,3]])
 
-        def draw(palette, show=True):
+        def draw(palette, lines=(0,1)):
             im=gpu.render([a],(1,0,0),(0,1,0),(0,0,1),(480,405),150,
                           (.3,.4,.5),1.,0,1,[],palette=palette)
-            if show:
-                gpu.overlay(im,points,edges,[],[[],[0,1],[]],"EDGE")
+            if lines:
+                shown = edges[list(lines)]
+                gpu.overlay(im,points,shown,[],[[],list(range(len(shown))),[]],"EDGE")
             return im.tobytes()
 
         color = [(.1,.1,.1), (.9,.1,.1)]
@@ -145,6 +157,9 @@ class PerfContractTest(unittest.TestCase):
                 self.assertEqual(self.perf.get("gpu.fullscreen_draw"),1)
                 self.assertTrue(actual_color == draw(color))
                 self.assertEqual(self.perf.get("gpu.material_pass"),1)
+                blank = draw(empty,())
+                self.assertTrue(draw(empty,(0,)) == blank, "rear edge should be occluded")
+                self.assertTrue(draw(empty,(1,)) != blank, "front edge must be visible")
 
     def test_failed_material_write_does_not_leave_a_stale_cache_hit(self):
         import numpy as np

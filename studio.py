@@ -69,10 +69,13 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def engine_hashes(folder):
-    return {p.relative_to(folder).as_posix(): digest(p)
-            for p in sorted(folder.rglob("*")) if p.is_file()
-            and "__pycache__" not in p.parts and p.suffix != ".pyc"}
+def engine_hashes(folder, *, excluded=()):
+    result = {}
+    for path in sorted(folder.rglob("*")):
+        name = path.relative_to(folder).as_posix()
+        if name not in excluded and "__pycache__" not in path.parts and path.suffix != ".pyc" and path.is_file():
+            result[name] = digest(path)
+    return result
 
 
 def archive_files(folder):
@@ -110,8 +113,7 @@ _DRAFT_PAGE_ASSETS = {"assist.js", "camera.js", "playback.js", "transfer.html", 
 
 
 def draft_engine_hashes(folder):
-    return {name: stamp for name, stamp in engine_hashes(folder).items()
-            if name not in _DRAFT_PAGE_ASSETS}
+    return engine_hashes(folder, excluded=_DRAFT_PAGE_ASSETS)
 
 
 def draft_frames():
