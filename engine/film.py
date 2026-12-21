@@ -78,8 +78,8 @@ def _evaluate(i,q,u,surface=True):
  op=S[i]['op'];prev=snaps[i];curr=snaps[snapshot(i,q)]
  rows=[];pts_list=[];blobs=[];names=[]
  for j,(key,loc,rot,scale,name) in enumerate(curr):
-  names.append(name)
-  v=meshes[key];pos=v[:,:3].copy();n=v[:,3:6] if surface else None
+  if surface:names.append(name)
+  v=meshes[key];pos=v[:,:3].copy() if surface else v[:,:3];n=v[:,3:6] if surface else None
   if j==len(curr)-1 and op not in NO_MORPH_OPS:
    before=prev[-1];loc,rot,scale=(1-u)*np.array(before[1:4])+u*np.array([loc,rot,scale])
    rec=overlay.topo[i] if i<len(overlay.topo) else None
@@ -118,8 +118,8 @@ def _evaluate(i,q,u,surface=True):
    tag=np.full(len(pos),j+1.)
    mid=v[:,6] if v.shape[1]>6 else np.zeros(len(v))
    rows.append(np.column_stack([pts,n/scale@mat.T,tag,mid]))
-  lo=pts.min(0);hi=pts.max(0)
-  if lo[2]<.04:blobs.append([*loc[:2],*((hi-lo)[:2]*.66+.05)])
+   lo=pts.min(0);hi=pts.max(0)
+   if lo[2]<.04:blobs.append([*loc[:2],*((hi-lo)[:2]*.66+.05)])
  return pts_list,rows,blobs,names
 
 def _geometry(i,q,u,key,surface=True):
@@ -149,7 +149,7 @@ def camera(t):
 
 def _fit_values(pts,right,up):
  if not pts:return (210,0,0)
- a=np.vstack(pts)@np.array([right,up]).T
+ a=(pts[0] if len(pts)==1 else np.vstack(pts))@np.array([right,up]).T
  lo=a.min(0);hi=a.max(0);size=hi-lo
  if max(size)<1e-6:return (210,0,0)
  z=min(790/max(size[0],1e-6),505/max(size[1],1e-6))

@@ -49,7 +49,7 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 | page 阶段断言空转默认关闭（`MOTION_STUDIO_VERIFY_SHOTS=1` 才执行） | `engine/page.py` | `page.verify_shot` 步数→0；cup page 5.73 s→1.76 s | 无（断言只检查尺寸） |
 | 片头终态几何/斑点/名称/色调/材质导入时预计算 | `engine/cut.py` | `hero()` 内 `film.data` 2→0、`history.scan_steps` 10→0 | 无（同一 `data(end)` 返回值） |
 | 网格/材质/材质 palette 字节比较缓存（payload 相同跳过 GL 写入） | `engine/gpu.py` | `camera_only`/`magnifier`/`distinct_frames` upload=1；drift 场景省 CPU→GL 拷贝 | 无（写入字节完全相同则跳过） |
-| 几何缓存（表面/轻量双缓存 LRU）+ `fit_track` 轻量路径与拟合记忆化 | `engine/film.py` | 静态快照与 hero 复用；P08 `film.data` 214→1 / 874→1 | 无（同一 `_evaluate` 计算结果按 key 复用） |
+| 几何缓存（表面/轻量双缓存 LRU）+ `fit_track` 轻量路径与拟合记忆化；轻量路径跳过 fit 不需要的逐物体 min/max/blob 扫描与单物体 `vstack` 拷贝 | `engine/film.py` | 静态快照与 hero 复用；P08 `film.data` 214→1 / 874→1；cup `camera_track write` 0.260→0.188 s | 无（同一 `_evaluate` 计算结果按 key 复用；cup preview 25 个产物含轨迹逐字节一致） |
 | `_state` 用 `bisect_right`；`camera`/`layout` 只遍历预过滤步骤列表 | `engine/film.py` | `distinct_frames` history 75→15；P08 scan 20964→1747 | 无（与线性扫描同值，边界保持一致） |
 | preview 阶段 `check` 写相机轨迹、`cut samples` 读取复用 | `studio.py` | check 阶段 fit_track 只算一次（fit=True 时 0.246 s + 0.000 s） | 无（同一 `run_track` 结果） |
 | `present()` 用二分 `lastAtMost` 替代线性 `findLast`/`findLastIndex` | `engine/playback.js` | 6,026 组帧号/步骤/字幕查询结果与原实现 0 差异；O(log n) | 无（逐帧结果等价已验证） |
@@ -131,16 +131,16 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 
 每个探针在独立子进程中运行，父进程按预算 `subprocess.run(timeout=budget)` 强杀；超时输出 `status: timeout` 与预算值，不等待整课构建。固定成本用 **P01 空场景** 扣除；耗时取多次采样的中位数。
 
-| ID | 探针 | 预算 | 第二轮基线（云主机 llvmpipe，独占） | 解读 |
+| ID | 探针 | 预算 | 第三轮微调后基线（云主机 llvmpipe，独占；当前数值以 `perf/baseline.json` 为准） | 解读 |
 | --- | --- | --- | --- | --- |
-| P01 | 空场景 | 3 s | 用时 1.1 s；`fixed_ms = 57.1` | 固定像素/回读底噪 |
-| P02 | 静止立方体 | 4 s | 1.3 s；`static_ms = 104.0` | 底噪 + 几何通道 ≈ 43 ms |
-| P03 | 仅字幕/面板变化（UI 合成层） | 4 s | 1.2 s；`ui_only_ms = 3.4` | 3D 缓存命中后，PIL 面板/文字成本极低（本仓库字幕/面板在 `cut.shot` 的 2D 层） |
-| P04 | 仅镜头旋转（几何不变） | 5 s | 1.2 s；`camera_ms = 99.9`；counters `mesh_upload=1、mat_upload=1、material_data=1` | 5 帧仍各渲染一次（像素成本），但不再重复上传/重写材质；与 P02 差值在噪声内 |
-| P05 | 网格倍增 100→2000→16000 面 | 8 s | 1.6 s；59.6 / 60.5 / 66.2 ms，floor 54.8，净增长 4.8/5.7/11.5 ms，**α≈0.16** | 几何光栅化成本小且亚线性；16,000 面已贴近 skirt 极端快照（16,896 面）与 `matbuf` 1 MB 上限（≈20,833 面） |
-| P06 | 分辨率倍增 480×405→960×810→1440×1215 | 8 s | 2.0 s；33.9 / 98.3 / 208.3 ms，**α≈0.82** | 像素成本近似线性，仍是单帧大头 |
-| P07 | 裙子级极端快照（50,688 行）+ 密集叠加层 | 10 s | 1.4 s；render 67.7（净 11.7 ms），`overlay_ms = 41.9` | 编辑态密集叠加层的 2× 超采样回读 + PIL 缩放仍比主渲染净成本高；本轮为保视觉未改 |
-| P08 | 时间轴/步数倍增（1→4→8→12 步导入） | 8 s | 4.5 s；import 752/878/943/1017 ms，净增长 0/126/191/265 ms，墙钟 α≈0.67（多次运行在 0.67–1.40 间波动）；**确定性 `import_ops.film.data` = 1/1/1/1（原 214/394/634/874），`history.scan_steps` 427/787/1267/1747（原 427/3148/10136/20964），scan slope 0.557（原 1.557）** | 导入期 `fit_track` 曾每帧走完整 `data(t)` 并重复解算；现走 `surface=False` 轻量几何 + 记忆化，`film.data` 恒定 1，历史扫描随步数仅线性低系数增长。墙钟含子进程启动/导入底噪，**以 ops 计数为主证据** |
+| P01 | 空场景 | 3 s | 用时 1.1 s；`fixed_ms = 62.1` | 固定像素/回读底噪 |
+| P02 | 静止立方体 | 4 s | 1.3 s；`static_ms = 110.2` | 底噪 + 几何通道 ≈ 48 ms |
+| P03 | 仅字幕/面板变化（UI 合成层） | 4 s | 1.0 s；`ui_only_ms = 3.5` | 3D 缓存命中后，PIL 面板/文字成本极低（本仓库字幕/面板在 `cut.shot` 的 2D 层） |
+| P04 | 仅镜头旋转（几何不变） | 5 s | 1.3 s；`camera_ms = 108.7`；counters `mesh_upload=1、mat_upload=1、material_data=1` | 5 帧仍各渲染一次（像素成本），但不再重复上传/重写材质；与 P02 差值在噪声内 |
+| P05 | 网格倍增 100→2000→16000 面 | 8 s | 1.6 s；68.6 / 69.5 / 70.6 ms，floor 58.6，净增长 10.1/10.9/12.1 ms，**α≈0.04** | 几何光栅化成本小且亚线性；16,000 面已贴近 skirt 极端快照（16,896 面）与 `matbuf` 1 MB 上限（≈20,833 面） |
+| P06 | 分辨率倍增 480×405→960×810→1440×1215 | 8 s | 2.0 s；40.2 / 106.6 / 235.8 ms，**α≈0.79** | 像素成本近似线性，仍是单帧大头 |
+| P07 | 裙子级极端快照（50,688 行）+ 密集叠加层 | 10 s | 1.5 s；render 73.7（净 13.8 ms），`overlay_ms = 43.5` | 编辑态密集叠加层的 2× 超采样回读 + PIL 缩放仍比主渲染净成本高；本轮为保视觉未改 |
+| P08 | 时间轴/步数倍增（1→4→8→12 步导入） | 8 s | 4.3 s；import 766/819/852/930 ms，净增长 0/53/86/164 ms，墙钟 α≈0.99（单次样本，多次运行会波动）；**确定性 `import_ops.film.data` = 1/1/1/1（原 214/394/634/874），`history.scan_steps` 427/787/1267/1747（原 427/3148/10136/20964），scan slope 0.557（原 1.557）** | 导入期 `fit_track` 曾每帧走完整 `data(t)` 并重复解算；现走 `surface=False` 轻量几何 + 记忆化，且跳过 fit 不需要的 min/max/blob 扫描；`film.data` 恒定 1，墙钟含子进程启动/导入底噪，**以 ops 计数为主证据** |
 
 正交实验对应关系：A 面数→P05；B 分辨率→P06；C 步数→P08；D 帧数→P04/静态复用 + L0 `static_shot`；E 画面状态（静止/字幕/镜头）→P01/P02/P03/P04；F 放大镜→L0 `magnifier_frame` 对照 `distinct_frames`。
 
@@ -226,6 +226,13 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 - `run_tests.py` 默认套件：unit tests（22 tests, OK）、`test_perf_contract.py`（9 tests, OK）、`test_edits.py`（PASS, 75.1 s）；`test_native_replay.py` 停在已知上游偶发 `AssertionError: ('skirt same-version', 50)`（已在未修改提交上复现）。
 - 其余套件单独跑全部通过：`test_bow_intent.py`、`test_bow_transfer.py`、`test_course.py`（隔离构建/page/package/overwrite/stale/lock/失败构建检查通过）、`test_share.py`（逐步骤 + 合并 GIF/WebP、1080×1920 竖屏、pack 与 `--only` 模式通过）、`test_camera_track.py`（3 tests OK）、`test_studio_timing.py`（3 tests OK）、`test_frame_preview.py`（1 test OK）。
 - 浏览器：`test_viewer_keyboard.py` 通过（2 步 block 课构建产物）；cup preview 页（无 mp4）加载无 JS 报错（`initialized=true, gl=true`，仅 `lesson.mp4` 404 导致 readyState=0）。
+
+### 6.3 第三轮微调：fit 轻量路径去冗余扫描
+
+- 改动：`engine/film.py` 的 `_evaluate(surface=False)` 不再执行 fit 结果不需要的逐物体 `pts.min/max`、blob 统计与 `pos.copy()`；`_fit_values` 对单物体避免 `np.vstack` 拷贝。计数器与视觉路径不变。
+- 验证：合成夹具 20 帧像素 SHA-256 与优化前一致；cup `preview` 产物 25 个文件（`.camera-track.npy`、`cup.json`、22 张样张等）逐文件 SHA-256 完全一致；`camera_track write` 0.260→0.188 s（-28%）。
+- `perf/baseline.json` 已刷新（第三轮，独占）：P08 净导入 0/53/86/164 ms（第二轮记录 0/126/191/265 ms，两次均单样本有噪声；确定性 ops 仍为 `film.data=1/1/1/1`、`history.scan_steps=427/787/1267/1747`、scan slope 0.557）。
+- 回归：`test_perf_contract.py` 11 项通过、`test_perf_verdict`+`test_run_tests` 15 项通过、`test_docs.py` 6 项通过、`test_camera_track.py` 3 项通过、`test_frame_preview.py` 1 项通过、`test_course.py` 通过。`test_native_replay.py` 的已知 `skirt same-version` 漂移仍未纳入本轮改动；`test_focus/practice/transfer` 仍依赖 `build/desk`，本工作区未构建。
 
 ## 7. 未解决风险与限制
 
