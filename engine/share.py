@@ -12,7 +12,8 @@ title / key caps / hint strip is drawn at target resolution so forum GIFs stay r
 """
 import argparse, json, subprocess, sys
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+from typeface import font as load_font
 
 INK = '#0c1419'; PANEL = '#121d23'; AQUA = '#79e3d1'; DIM = '#9bafb6'; PAPER = '#f4f7f5'
 AMBER = '#ffb460'; CAP_DONE = '#19272e'; CAP_NEXT = '#1a282f'; RULE = '#32424a'
@@ -22,15 +23,8 @@ GIF_FPS = 12
 WEBP_QUALITY = 72
 VERT_W, VERT_H = 1080, 1920
 
-_fonts = {}
-
-
 def font(size, bold=True):
-    key = (max(8, int(round(size))), bold)
-    if key not in _fonts:
-        path = Path('C:/Windows/Fonts') / ('msyhbd.ttc' if bold else 'msyh.ttc')
-        _fonts[key] = ImageFont.truetype(str(path), key[0])
-    return _fonts[key]
+    return load_font(max(8, int(round(size))), bold)
 
 
 def display_keys(step):

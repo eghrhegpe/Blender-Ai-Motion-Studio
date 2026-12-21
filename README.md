@@ -39,6 +39,10 @@ AI 研究建模方法，自主规划操作，通过 Blender 执行建模，并�
 
 把 chair 换成 cup 即可构建杯子。preview 重新导出并在 build/<id>/preview/ 生成封面、每步结束帧和片尾。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。加 `--share` 会额外生成每步 GIF/WebP 与竖屏短片，见「V21 分享格式」。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
 
+新构建的离线包包含 `replay.py`、`replay.json` 和 `build-inputs.json`。构建先冻结课程与引擎，再用**同一份**独立脚本驱动 Blender 生成成品。打包不会重新生成回放；课程或引擎有变动、成品与凭据不符，或旧构建没凭据时，先重新 build。静音版仍只放在发布目录，不放进离线 ZIP。
+
+无窗口 Linux 验证可设置 `MOTION_STUDIO_GL_BACKEND=egl`，并用 `MOTION_STUDIO_FONT`、`MOTION_STUDIO_FONT_BOLD` 指定可用的中文字体文件；字体合集可用 `MOTION_STUDIO_FONT_INDEX` 选字面。未设置时保持原 Windows 默认值。
+
 ## 写一节课
 
 建立 courses/block/block.json，目录名和文件名相同，使用英文字母、数字和短横线。保存为 UTF-8。下面是可直接运行的完整脚本。
