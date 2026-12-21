@@ -27,9 +27,36 @@ def check_visibility(index,frame):
     limit=np.where(tri_tag[inside]==owner,0.05,1e-4)
     if np.any(depth>limit):raise ValueError(f'Hidden target in step {index+1}: change near or view')
 
+def check_selection_span(index, before, after, ratios):
+    """Check an independently declared world-axis span ratio of the same edited selection."""
+    message = f"step {index+1}: selection world span ratio"
+    if (not isinstance(ratios, dict) or not ratios or
+            any(axis not in ("X", "Y", "Z") or type(ratio) not in (int, float)
+                or not np.isfinite(ratio) or ratio <= 0 for axis, ratio in ratios.items())):
+        raise ValueError(f"{message}: expected positive ratios by world axis")
+    selected = sorted(before["sel"][0]) if before else []
+    if (not after or not selected or selected != sorted(after["sel"][0]) or
+            len(before["v"]) != len(after["v"]) or before["f"] != after["f"]):
+        raise ValueError(f"{message}: expected the same nonempty edit selection and topology")
+    old = np.ptp(np.asarray(before["v"])[selected], axis=0)
+    new = np.ptp(np.asarray(after["v"])[selected], axis=0)
+    for axis, expected in ratios.items():
+        j = "XYZ".index(axis)
+        if not np.isfinite(old[j]) or old[j] <= 1e-6:
+            raise ValueError(f"{message}: {axis} has no measurable initial span")
+        actual = new[j] / old[j]
+        if not np.isclose(actual, expected, rtol=1e-4, atol=1e-6):
+            raise ValueError(f"{message}: {axis} expected {expected:g}, measured {actual:g}")
+
+
 cursor = 0
 for i, row in enumerate(events):
     op = S[i]['op']
+    if "selection_world_span_ratio" in S[i]["expect"]:
+        if op != "S" or not S[i]["in_edit"] or i == 0:
+            raise ValueError(f"step {i+1}: selection world span ratio requires an edit-mode scale")
+        from overlay import topo
+        check_selection_span(i, topo[i-1], topo[i], S[i]["expect"]["selection_world_span_ratio"])
     if op in ('CUT','EDGE','LOOP','VERT','FACE'):
         check_visibility(i,row[0].frame if op=='CUT' else row[-1].frame)
     for cue in row:
