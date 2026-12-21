@@ -1,37 +1,13 @@
 # Motion Studio · V21
 
-**一次 AI 建模，不再只产生一个最终模型，而是产生一份可以重现、检查、观察和学习的完整建模过程。**
+**AI 写步骤，Blender 真执行，你可以回看，也可以重做。**
 
-Motion Studio 希望让 AI 不仅能在自己的终端（例如codex）解释 Blender 的建模知识、教授快捷键和操作技巧，还能留下可供复现的建模过程。
+Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课程。它交付的不只是一份 `.blend`：浏览器里能看到每一步按了什么键、选了哪里、模型怎么变；离线包里还有独立回放脚本，能让 Blender 按原步骤重新生成可编辑模型。
 
-一个以 Blender 为执行环境，让 AI 书写结构化建模操作，将其记录为知识载体的三维建模与教学系统，就此诞生。
+- **想学建模：**解压离线包，打开 `index.html`。可以逐帧回看、旋转视角、切换线框，对照操作前后的几何与拓扑，再回 Blender 跟做。
+- **想复现或继续改：**打开 `model.blend` 继续编辑，或用 `replay.py` 在 Blender 中从空场景重跑。正式构建与独立回放使用同一份冻结的课程步骤和执行代码。
 
-灵感来自[【AI十项全能】GPT 6.3Astra：彻底杀穿！全面SOTA，逆天性能与性价比并行！](https://www.bilibili.com/video/BV1aAyFzjEjT/?spm_id_from=333.788.recommend_more_video.-1&trackid=web_related_0.router-related-2479604-9kkcc.1797861597973.670，即[text](https://github.com/Wendystar0628/AI-All-Round-Bench)中的几何建模。
-
-## 两种使用方式
-
-**AI 建模**
-
-AI 根据建模目标研究方法、规划操作步骤，通过 Blender 的 Python API、BMesh 等能力执行真实的三维建模。
-
-记录每一步的操作指令、几何状态、拓扑变化和执行结果。
-
-**人工跟练**
-
-用户跟随 AI 生成的建模过程，学习 Blender 快捷键、操作顺序和建模思路，逐步复现模型。
-
-帮助建模能力逊色与旗舰模型的AI上手细节满满的建模。
-
-## 可交互的建模过程
-
-用户可以在任意建模步骤中：
-
-1. 播放、暂停、回退和逐帧检查操作。
-2. 观察操作前后的几何与拓扑变化。
-3. 切换线框和实体显示。
-4. 自由旋转、缩放和平移视角。
-5. 重复播放某个难以理解的操作。
-6. 将选定步骤导出为独立教学视频。
+演示画面由 Blender 执行后的快照重绘，不是原生界面录屏；跟练页也不会读取你在 Blender 里的操作。
 
 # 构建方式：
 在 Windows 项目根目录运行。需要 Python 3.14、Blender 5.2、微软雅黑、OpenGL 3.3、FFmpeg、Node.js。默认从 PATH 或标准安装目录寻找 Blender，支持用 --blender 指定 exe。
@@ -230,3 +206,7 @@ Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤�
 - 横屏完整课仍是 `lesson.mp4`（1440×810、30fps、H.264 + AAC + faststart，含片头片尾），已满足 B 站开放平台投稿规范（MP4、yuv420 8bit、关键帧 ≤10 秒、音频 ≤320kbps / 48kHz），直接上传即可。
 
 share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta.json（步骤标题、按键、提示、每个 cue 的帧号与行号），只用 ffmpeg 与 Pillow，不创建 OpenGL 上下文。主视频的逐帧渲染、1440×810 契约与页面完全没动；换版式只需改 share.py 里的 compact_frame / vertical_frame；单步与合并版共用同一套 `encode_gif` / `encode_vertical`（传入一段或多段步骤计划）。`python test_share.py` 在临时目录用三步课验证单步与合并版 GIF/WebP/1080×1920 竖屏/清单、pack 收录与两种 `--only` 模式。
+
+## 灵感来源
+
+项目受 [AI All-Round Bench 的几何建模任务](https://github.com/Wendystar0628/AI-All-Round-Bench)及[相关演示视频](<https://www.bilibili.com/video/BV1aAyFzjEjT/?spm_id_from=333.788.recommend_more_video.-1&trackid=web_related_0.router-related-2479604-9kkcc.1797861597973.670>)启发。
