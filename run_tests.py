@@ -49,6 +49,8 @@ GATES = (
                     "test_cage_motion", "test_cage_surface"]),
     ("test_edits.py", [sys.executable, "test_edits.py"]),
     ("test_topology_ops.py", [sys.executable, "test_topology_ops.py"]),
+    ("test_primitives_stress.py", [sys.executable, "test_primitives_stress.py"]),
+    ("test_tshirt_d.py", [sys.executable, "test_tshirt_d.py"]),
     ("test_native_replay.py", [sys.executable, "test_native_replay.py"]),
     ("test_bow_intent.py", [sys.executable, "test_bow_intent.py"]),
     ("test_goblet_intent.py", [sys.executable, "test_goblet_intent.py"]),
