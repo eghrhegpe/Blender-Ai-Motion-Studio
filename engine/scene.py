@@ -6,6 +6,10 @@ out=src.parent/'output'/src.stem;out.mkdir(exist_ok=True,parents=True)
 S=[];starts=[];offsets=[]
 L.setdefault('view',[30,22])
 L.setdefault('color',[.85,.58,.35])
+if 'cursor' in L:
+ c=L['cursor']
+ if not isinstance(c,list) or len(c)!=3 or any(isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) for x in c):
+  raise ValueError('cursor must contain three finite coordinates')
 if 'colors' in L and (not isinstance(L['colors'],dict) or any(not isinstance(k,str) or not isinstance(v,list) or len(v)!=3 or any(isinstance(x,bool) or not isinstance(x,(int,float)) or not 0<=x<=1 for x in v) for k,v in L['colors'].items())):
  raise ValueError('colors must map object names to three 0-1 values')
 primitives={'ADD':'立方体','CYL':'圆柱体','TOR':'圆环','CIRC':'圆环','PLANE':'平面'}
@@ -30,7 +34,7 @@ presets={
  'FLOOP':('Alt+左键',['按住 Alt 单击目标排的面，选中整圈']),
  'FADD':('Shift+Alt+左键',['按住 Shift+Alt 单击另一排，加选整圈']),
  'DESEL':('Alt+A 取消全选',['按 Alt+A 取消全选','顶点全部取消选中'])}
-edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT','CUT'})|{'BEVEL','I','E','PS','SPLIT','CUT','ECREASE','VCREASE','SOFT','TS','CREASE','PG','DUPE','SEP','DESEL','DEL'}
+edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT','CUT'})|{'BEVEL','I','E','PS','SPLIT','CUT','ECREASE','VCREASE','SOFT','TS','CREASE','PG','DUPE','SEP','DESEL','DEL','FILL','DELETE_FACE'}
 materials=L.get('materials',[])
 if len(materials)>8:raise ValueError('At most 8 materials')
 for m in materials:
@@ -183,6 +187,14 @@ def compile_step(row,r):
   if args:raise ValueError(cmd)
   keys=['X','F']
   hints=hints or ['按 X 打开删除菜单','按 F 选「面」删除选中面']
+ elif op=='FILL':
+  if args:raise ValueError(cmd)
+  keys=['F']
+  hints=hints or ['按 F，把选中的闭合边界环填成一个面']
+ elif op=='DELETE_FACE':
+  if args:raise ValueError(cmd)
+  keys=['X','仅面']
+  hints=hints or ['按 X 打开删除菜单','选「仅面」，只删面、保留边环']
  elif op=='MAT':
   if len(args)!=1 or not args[0].isdigit() or int(args[0])>=len(materials):raise ValueError(cmd)
   slot=int(args[0]);name=materials[slot]['name']
@@ -242,7 +254,7 @@ def compile_step(row,r):
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
  "PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"PICK":2.4,"WIRE":3.2,
  "TS":2.8,"CREASE":2.8,"PG":3.4,"RING":2.6,"FLOOP":2.6,"FADD":2.6,"DUPE":2.8,"SEP":3.8,
- "SUBLEVEL":2.4,"BEVMOD":3.2,"LINKMAT":2.6,"DEL":2.6,"PIVOT":2.4,"BEND":3.0,"MODAPPLY":2.8}.get(op,2)
+ "SUBLEVEL":2.4,"BEVMOD":3.2,"LINKMAT":2.6,"DEL":2.6,"FILL":2.8,"DELETE_FACE":2.8,"PIVOT":2.4,"BEND":3.0,"MODAPPLY":2.8}.get(op,2)
 def number(v):return not isinstance(v,bool) and isinstance(v,(int,float)) and math.isfinite(v)
 def vector3(v):return isinstance(v,list) and len(v)==3 and all(number(x) for x in v)
 def axis(v):return isinstance(v,str) and v in ('X','Y','Z')
@@ -254,7 +266,7 @@ for c,ch in enumerate(R):
   if not isinstance(exp,dict) or not exp:raise ValueError('must map object names to checks')
   for name,spec in exp.items():
    if not isinstance(name,str) or not name or not isinstance(spec,dict) or not spec:raise ValueError('each object needs a non-empty check')
-   unknown=set(spec)-{'size','center','tol','symmetric','waist','notch','topology'}
+   unknown=set(spec)-{'size','center','tol','symmetric','waist','notch','topology','modifiers','rays'}
    if unknown:raise ValueError('unsupported field '+', '.join(sorted(unknown)))
    if 'size' in spec and (not vector3(spec['size']) or any(x<=0 for x in spec['size'])):raise ValueError('size must be three positive numbers')
    if 'center' in spec and not vector3(spec['center']):raise ValueError('center must be three numbers')
@@ -269,6 +281,18 @@ for c,ch in enumerate(R):
      if isinstance(value,bool) or not isinstance(value,int):raise ValueError('topology.'+key+' must be an integer')
      if key=='components' and value<1:raise ValueError('topology.components must be at least 1')
      if key in ('boundaries','nonmanifold_edges') and value<0:raise ValueError('topology.'+key+' must be non-negative')
+   if 'modifiers' in spec:
+    mods=spec['modifiers']
+    if not isinstance(mods,list) or any(not isinstance(m,str) or not re.fullmatch(r'[A-Z][A-Z0-9_]*',m) for m in mods):raise ValueError('modifiers must list modifier type names')
+   if 'rays' in spec:
+    rays=spec['rays']
+    if not isinstance(rays,list) or not rays:raise ValueError('rays must be a non-empty list')
+    for ray in rays:
+     if not isinstance(ray,dict) or not {'from','dir','hits'}<=set(ray) or set(ray)-{'name','from','dir','hits','tol'}:raise ValueError('ray needs from, dir, hits and optional name, tol')
+     if 'name' in ray and (not isinstance(ray['name'],str) or not ray['name']):raise ValueError('ray name must be non-empty text')
+     if not vector3(ray['from']) or not vector3(ray['dir']) or sum(x*x for x in ray['dir'])<=0:raise ValueError('ray from/dir must be three numbers and dir non-zero')
+     if not isinstance(ray['hits'],list) or any(not number(d) or d<0 for d in ray['hits']):raise ValueError('ray hits must list non-negative distances')
+     if 'tol' in ray and (not number(ray['tol']) or ray['tol']<=0):raise ValueError('ray tol must be positive')
    for key in ('waist','notch'):
     if key in spec:
      sub=spec[key]

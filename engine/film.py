@@ -3,7 +3,7 @@ import overlay
 from scene import *
 import gpu
 from camera_track import ViewHistory, run_track
-from cage_motion import nearest_cage_motion
+from cage_motion import nearest_cage_motion, project_surface
 from PIL import Image,ImageDraw
 from typeface import font as load_font
 from math import *
@@ -25,26 +25,13 @@ def cage(i):
  # Nearest point and face normal on the previous (low-poly) surface for every vertex of snapshot i+1.
  a=meshes[snaps[i][-1][0]];A=a[:,:3].reshape(-1,3,3);N=a[:,3:6].reshape(-1,3,3)
  P=meshes[snaps[i+1][-1][0]][:,:3]
- nz=N[:,0]/np.maximum(np.linalg.norm(N[:,0],axis=1,keepdims=True),1e-9)
- best=np.full(len(P),1e9);BP=np.zeros_like(P);BN=np.zeros_like(P)
- for k in range(len(A)):
-  a0,b,c=A[k];ab=b-a0;ac=c-a0;ap=P-a0
-  d1=ab@ab;d2=ab@ac;d3=ac@ac;det=d1*d3-d2*d2
-  r1=ap@ab;r2=ap@ac
-  s=(d3*r1-d2*r2)/det;t=(d1*r2-d2*r1)/det
-  q=a0+s[:,None]*ab+t[:,None]*ac
-  d=np.where((s>=0)&(t>=0)&(s+t<=1),np.linalg.norm(P-q,axis=1),1e9);Q=q
-  for S0,E0 in ((a0,b),(b,c),(c,a0)):
-   dv=E0-S0;tt=np.clip(((P-S0)@dv)/(dv@dv),0,1);Qe=S0+tt[:,None]*dv;de=np.linalg.norm(P-Qe,axis=1)
-   m=de<d;d=np.where(m,de,d);Q=np.where(m[:,None],Qe,Q)
-  m=d<best;best=np.where(m,d,best);BP[m]=Q[m];BN[m]=nz[k]
- return BP,BN
+ return project_surface(A,N[:,0],P)
 @functools.lru_cache(maxsize=16)
 def cage_motion(i,key):
  rec=overlay.topo[i]
  return nearest_cage_motion(meshes[key][:,:3],np.array(rec['v']),np.array(rec['origins']))
 
-NO_MORPH_OPS=('ADD','CYL','TOR','CIRC','CRAD','APPLY','PLANE','PIVOT','MODAPPLY')
+NO_MORPH_OPS=('ADD','CYL','TOR','CIRC','CRAD','APPLY','FILL','DELETE_FACE','PLANE','PIVOT','MODAPPLY')
 _GEO_CACHE=OrderedDict()
 _FIT_CACHE=OrderedDict()
 _GEO_CACHE_MAX=6

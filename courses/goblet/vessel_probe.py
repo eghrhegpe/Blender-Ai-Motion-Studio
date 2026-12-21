@@ -36,6 +36,7 @@ def evaluated_object():
     mesh.transform(obj.matrix_world)
     bm = bmesh.new()
     bm.from_mesh(mesh)
+    bm.normal_update()
     bpy.data.meshes.remove(mesh)
     return obj, bm
 
@@ -51,6 +52,77 @@ def topology(bm):
     return {"vertices": v, "edges": e, "faces": f, "euler": chi,
             "boundary_edges": boundary, "nonmanifold_edges": nonmanifold,
             "wire_edges": wire, "closed": closed, "genus": genus}
+
+
+def control_rings(obj):
+    """Control-cage vertex rings (pre-modifier), grouped by height."""
+    mw = obj.matrix_world
+    pts = sorted((mw @ v.co for v in obj.data.vertices), key=lambda p: p.z)
+    groups, cur = [], [pts[0]]
+    for p in pts[1:]:
+        if p.z - cur[-1].z > 0.01:
+            groups.append(cur)
+            cur = [p]
+        else:
+            cur.append(p)
+    groups.append(cur)
+    rings = []
+    for group in groups:
+        z = sum(p.z for p in group) / len(group)
+        rs = [math.hypot(p.x, p.y) for p in group]
+        rings.append({"z": round(z, 4), "r_min": round(min(rs), 4),
+                      "r_max": round(max(rs), 4), "vertices": len(group)})
+    return rings
+
+
+def wall_and_cavity(bm, inner_faces):
+    """Minimum inner-to-outer surface distance and exact cavity volume."""
+    bm.verts.index_update()
+    bm.faces.index_update()
+    inner_set = set(inner_faces)
+    outer_faces = [f.index for f in bm.faces if f.index not in inner_set]
+    verts = [v.co.copy() for v in bm.verts]
+
+    # Minimum distance from inner surface face centers to the outer surface.
+    outer_polys = [[v.index for v in bm.faces[i].verts] for i in outer_faces]
+    outer_tree = BVHTree.FromPolygons(verts, outer_polys, all_triangles=False)
+    best = None
+    for i in inner_faces:
+        p = bm.faces[i].calc_center_median()
+        loc, _n, _i, d = outer_tree.find_nearest(p)
+        if d is not None and (best is None or d < best[0]):
+            best = (d, tuple(p), tuple(loc))
+    min_wall = None if best is None else {
+        "distance": round(best[0], 5),
+        "inner_point": [round(x, 4) for x in best[1]],
+        "outer_point": [round(x, 4) for x in best[2]]}
+
+    # Exact cavity volume: inner faces + cap over their boundary loop at the mouth.
+    cav = bmesh.new()
+    vmap = {}
+    for i in inner_faces:
+        face = bm.faces[i]
+        nv = []
+        for v in face.verts:
+            if v.index not in vmap:
+                vmap[v.index] = cav.verts.new(v.co.copy())
+            nv.append(vmap[v.index])
+        try:
+            cav.faces.new(nv)
+        except ValueError:
+            pass
+    boundary = [e for e in cav.edges if len(e.link_faces) == 1]
+    if boundary:
+        bmesh.ops.holes_fill(cav, edges=boundary)
+    cav.normal_update()
+    volume = abs(cav.calc_volume(signed=True))
+    cav.free()
+    max_r = max((math.hypot(v.co.x, v.co.y) for v in bm.verts if v.index in
+                 {v.index for f in inner_faces for v in bm.faces[f].verts}), default=0.0)
+    cavity = {"volume_m3": round(volume, 4), "liters": round(volume * 1000, 1),
+              "method": "inner-faces + mouth cap volume", "max_radius_projected": round(max_r, 4)}
+    return {"inner_faces": len(inner_faces), "outer_faces": len(outer_faces),
+            "min_wall": min_wall}, cavity
 
 
 def self_intersections(bm):
@@ -113,7 +185,7 @@ def wall_thickness(bvh, heights):
 
 
 def main():
-    _obj, bm = evaluated_object()
+    obj, bm = evaluated_object()
     bm.verts.ensure_lookup_table()
     bm.edges.ensure_lookup_table()
     bm.faces.ensure_lookup_table()
@@ -142,7 +214,7 @@ def main():
         ok = [p["r"] for p in profile if p["z"] is not None and zc is not None and p["z"] <= zc + tol]
         flat[f"{tol * 1000:g}mm"] = max(ok) if ok else None
 
-    stem = [(r, z) for r, z in zip(rs, zs) if 0.25 <= z <= 0.75]
+    stem = [(r, z) for r, z in zip(rs, zs) if 0.25 <= z <= 0.75 and r > 0.005]
     if stem:
         stem_min = min(stem, key=lambda p: p[0])
         stem_waist = {"min_r": round(stem_min[0], 5), "at_z": round(stem_min[1], 5),
@@ -151,8 +223,23 @@ def main():
         stem_waist = {"min_r": None, "at_z": None, "ratio_to_max_r": None}
 
     rim_zs = [z for z in zs if z >= zmax - 0.005]
+    rings = control_rings(obj)
+    inner_faces = []
+    zmax = max(v.co.z for v in bm.verts)
+    for f in bm.faces:
+        c = f.calc_center_median()
+        n = f.normal
+        r = math.hypot(c.x, c.y)
+        radial = Vector((c.x / r, c.y / r, 0.0)) if r > 1e-6 else Vector((0.0, 0.0, 0.0))
+        if (n.dot(radial) < -0.15 or
+                (n.z > 0.5 and n.dot(radial) <= 0.05 and c.z < zmax - 0.03)):
+            inner_faces.append(f.index)
+    wall, cavity = wall_and_cavity(bm, inner_faces)
     evidence = {
         "object": "高脚花器",
+        "control_rings": rings,
+        "wall": wall,
+        "cavity": cavity,
         "evaluated": topo,
         "self_intersections": {"pairs": nself, "sample_face_centers": self_sample},
         "rays": ray_hits,
