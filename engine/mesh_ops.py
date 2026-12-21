@@ -177,9 +177,11 @@ def edit(ob,step,previous):
         mesh.extrude_region_move(TRANSFORM_OT_translate={'value':tuple(delta)})
     if op in ('G','S','R'):
         val=float(args[-1]);axis=args[0] if len(args)>1 else None
+        pivot=bpy.context.scene.cursor.location.copy() if bpy.context.scene.tool_settings.transform_pivot_point=='CURSOR' else None
+        over=dict(center_override=pivot) if pivot is not None else {}
         if op=='G':bpy.ops.transform.translate(value=[val if axis==k else 0 for k in 'XYZ'])
-        elif op=='S':bpy.ops.transform.resize(value=[val if (axis is None or k in axis) else 1 for k in 'XYZ'])
-        else:bpy.ops.transform.rotate(value=math.radians(val),orient_axis=axis,orient_type='GLOBAL')
+        elif op=='S':bpy.ops.transform.resize(value=[val if (axis is None or k in axis) else 1 for k in 'XYZ'],**over)
+        else:bpy.ops.transform.rotate(value=math.radians(val),orient_axis=axis,orient_type='GLOBAL',**over)
     if op=='DUPE':
         mesh.select_mode(type='EDGE')
         bm=bmesh.from_edit_mesh(ob.data)

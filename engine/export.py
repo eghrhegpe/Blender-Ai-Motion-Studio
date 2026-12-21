@@ -67,6 +67,14 @@ for i,st in enumerate(S):
  elif op=='EXIT':ops.object.mode_set(mode='OBJECT')
  elif op in ('TOP','FRONT'):pass
  elif op=='APPLY':ops.object.transform_apply(location=False,rotation=False,scale=True)
+ elif op=='PIVOT':
+  bpy.context.scene.tool_settings.transform_pivot_point='CURSOR' if args[0]=='CURSOR' else 'MEDIAN_POINT'
+ elif op=='BEND':
+  m=obs[-1].modifiers.new('简易变形','SIMPLE_DEFORM');m.deform_method='BEND';m.deform_axis=args[0];m.angle=math.radians(float(args[1]))
+ elif op=='MODAPPLY':
+  bpy.context.view_layer.objects.active=obs[-1]
+  for m in list(obs[-1].modifiers):
+   ops.object.modifier_apply(modifier=m.name)
  elif op=='SUB':
   mod=obs[-1].modifiers.new('细分曲面','SUBSURF');mod.levels=int(args[0]);mod.render_levels=int(args[0])
  elif op=='SUBLEVEL':
@@ -145,7 +153,7 @@ for i,st in enumerate(S):
   ob=bpy.context.object;ob.name=st['name'] or (prior if op in ('RAD','SEG','CRAD') else ob.name);obs.append(ob)
  bpy.context.view_layer.update();snap({obs[-1]} if obs else ())
  if topology[i] is None:
-  if op in ('TOP','FRONT') and topology[i-1] is not None:
+  if op in ('TOP','FRONT','PIVOT') and topology[i-1] is not None:
    # 纯视角步骤沿用上一步的显示记录，但不带 origins，避免重播一次上一步的 morph
    topology[i]={k:v for k,v in topology[i-1].items() if k not in ('origins','triangles')}
   elif not st['in_edit'] and op in ('CIRC','CRAD'):topology[i]=wire_record(obs[-1])

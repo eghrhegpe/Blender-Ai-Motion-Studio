@@ -1,0 +1,471 @@
+{
+  "title": "短袖 T 恤",
+  "number": "06",
+  "subtitle": "整体弯曲与原点轴心：更自然的连续服装拓扑方法",
+  "closing": "弯曲与轴心方案的连续短袖 T 恤完成",
+  "summary": "平面沿弧长网格整体弯曲成半椭圆，3D 游标轴心缩放收出轮廓，肩侧挤出袖子，镜像焊接、细分与实体化保留四处开口",
+  "color": [
+    0.82,
+    0.78,
+    0.69
+  ],
+  "view": [
+    20,
+    16
+  ],
+  "hero": [
+    18,
+    36,
+    14
+  ],
+  "colors": {
+    "衣身": [
+      0.82,
+      0.78,
+      0.69
+    ]
+  },
+  "chapters": [
+    {
+      "title": "平面控制网格与弧长",
+      "steps": [
+        {
+          "cmd": "PLANE",
+          "title": "添加平面作控制网格",
+          "object": "衣身"
+        },
+        {
+          "cmd": "TAB",
+          "title": "进入编辑模式"
+        },
+        {
+          "cmd": "ALL",
+          "title": "全选顶点"
+        },
+        {
+          "cmd": "R X 90",
+          "title": "立起到 XZ 平面"
+        },
+        {
+          "cmd": "S X 0.439823",
+          "title": "半圈弧长 π×0.28 米"
+        },
+        {
+          "cmd": "S Z 0.34",
+          "title": "衣长 0.68 米"
+        },
+        {
+          "cmd": "G X 0.439823",
+          "title": "把左边缘对齐弯曲轴"
+        },
+        {
+          "cmd": "G Z 0.34",
+          "title": "下摆对齐地面"
+        },
+        {
+          "cmd": "CUT 5",
+          "title": "沿弧长环切 5 刀",
+          "near": [
+            0,
+            0,
+            1
+          ],
+          "axis": "X"
+        },
+        {
+          "cmd": "CUT 4",
+          "title": "纵向环切 4 刀",
+          "near": [
+            1,
+            0,
+            0
+          ],
+          "axis": "Z"
+        }
+      ],
+      "expect": {
+        "衣身": {
+          "size": [
+            0.8796,
+            0.001,
+            0.68
+          ],
+          "center": [
+            0.4398,
+            0,
+            0.34
+          ],
+          "tol": 0.01,
+          "topology": {
+            "components": 1,
+            "boundaries": 1,
+            "euler": 1,
+            "nonmanifold_edges": 0
+          }
+        }
+      }
+    },
+    {
+      "title": "整体弯曲成半椭圆",
+      "steps": [
+        {
+          "cmd": "EXIT",
+          "title": "退出编辑模式"
+        },
+        {
+          "cmd": "BEND Z 180",
+          "title": "简易变形：绕 Z 轴弯 180°",
+          "hints": [
+            "打开修改器面板",
+            "点击「添加修改器」",
+            "选简易变形，模式选弯曲",
+            "变形轴 Z，角度 180°"
+          ]
+        },
+        {
+          "cmd": "MODAPPLY",
+          "title": "应用弯曲修改器",
+          "hints": [
+            "鼠标悬停在简易变形修改器上",
+            "按 Ctrl+A 应用，把弯曲落到网格"
+          ]
+        },
+        {
+          "cmd": "S Y 0.571429",
+          "title": "把半圆压成椭圆纵深 0.16 米"
+        },
+        {
+          "cmd": "APPLY",
+          "title": "应用缩放，保持壁厚均匀"
+        },
+        {
+          "cmd": "G Y -0.16",
+          "title": "把椭圆对中到身体中心"
+        },
+        {
+          "cmd": "TAB",
+          "title": "回到编辑模式继续塑形"
+        }
+      ],
+      "expect": {
+        "衣身": {
+          "size": [
+            0.28,
+            0.32,
+            0.68
+          ],
+          "center": [
+            0.14,
+            0,
+            0.34
+          ],
+          "tol": 0.01,
+          "symmetric": [
+            "Y"
+          ],
+          "topology": {
+            "components": 1,
+            "boundaries": 1,
+            "euler": 1,
+            "nonmanifold_edges": 0
+          }
+        }
+      }
+    },
+    {
+      "title": "原点轴心缩放收轮廓",
+      "steps": [
+        {
+          "cmd": "PIVOT CURSOR",
+          "title": "轴心点切到 3D 游标",
+          "hints": [
+            "按句号打开变换轴心点菜单",
+            "选择「3D 游标」"
+          ]
+        },
+        {
+          "cmd": "LOOP",
+          "title": "选中第 1 排环线",
+          "near": [
+            -0.5,
+            -0.933,
+            -1.0
+          ],
+          "expect": {
+            "edges": 6
+          },
+          "boundary": true
+        },
+        {
+          "cmd": "S XY 0.93",
+          "title": "下摆收口"
+        },
+        {
+          "cmd": "LOOP",
+          "title": "选中第 2 排环线",
+          "near": [
+            -0.5,
+            -0.933,
+            -0.6
+          ],
+          "expect": {
+            "edges": 6
+          }
+        },
+        {
+          "cmd": "S XY 0.91",
+          "title": "下腹略收"
+        },
+        {
+          "cmd": "LOOP",
+          "title": "选中第 3 排环线",
+          "near": [
+            -0.5,
+            -0.933,
+            -0.2
+          ],
+          "expect": {
+            "edges": 6
+          }
+        },
+        {
+          "cmd": "S XY 0.88",
+          "title": "腰部收窄"
+        },
+        {
+          "cmd": "LOOP",
+          "title": "选中第 4 排环线",
+          "near": [
+            -0.5,
+            -0.933,
+            0.2
+          ],
+          "expect": {
+            "edges": 6
+          }
+        },
+        {
+          "cmd": "S XY 0.965",
+          "title": "胸围放宽"
+        },
+        {
+          "cmd": "LOOP",
+          "title": "选中第 6 排环线",
+          "near": [
+            -0.5,
+            -0.933,
+            1.0
+          ],
+          "expect": {
+            "edges": 6
+          },
+          "boundary": true
+        },
+        {
+          "cmd": "S XY 0.375",
+          "title": "肩部收到领围"
+        },
+        {
+          "cmd": "PIVOT MEDIAN",
+          "title": "轴心点恢复中点",
+          "hints": [
+            "按句号打开变换轴心点菜单",
+            "选择「中点」"
+          ]
+        }
+      ],
+      "expect": {
+        "衣身": {
+          "size": [
+            0.28,
+            0.32,
+            0.68
+          ],
+          "center": [
+            0.14,
+            0,
+            0.34
+          ],
+          "tol": 0.01,
+          "symmetric": [
+            "Y"
+          ],
+          "topology": {
+            "components": 1,
+            "boundaries": 1,
+            "euler": 1,
+            "nonmanifold_edges": 0
+          }
+        }
+      }
+    },
+    {
+      "title": "肩侧挤出袖子",
+      "steps": [
+        {
+          "cmd": "FACE",
+          "title": "选中肩侧两块面",
+          "near": [
+            [
+              0.834,
+              -0.246,
+              0.4
+            ],
+            [
+              0.834,
+              0.246,
+              0.4
+            ]
+          ],
+          "normal": "+X",
+          "normal_tol": 0.8,
+          "hints": [
+            "面选择",
+            "按住 Shift 加选肩侧两块相邻面"
+          ]
+        },
+        {
+          "cmd": "E X 0.045",
+          "title": "从肩侧挤出袖根"
+        },
+        {
+          "cmd": "E X 0.105",
+          "title": "继续挤出袖筒"
+        },
+        {
+          "cmd": "G Z -0.018",
+          "title": "袖端自然下垂"
+        },
+        {
+          "cmd": "S YZ 0.84",
+          "title": "收窄袖筒"
+        },
+        {
+          "cmd": "E X 0.028",
+          "title": "挤出袖口边"
+        },
+        {
+          "cmd": "S YZ 0.96",
+          "title": "微调袖口"
+        },
+        {
+          "cmd": "DEL",
+          "title": "删除端面留袖口"
+        }
+      ],
+      "expect": {
+        "衣身": {
+          "size": [
+            0.458,
+            0.32,
+            0.68
+          ],
+          "center": [
+            0.229,
+            0,
+            0.34
+          ],
+          "tol": 0.01,
+          "symmetric": [
+            "Y"
+          ],
+          "topology": {
+            "components": 1,
+            "boundaries": 2,
+            "euler": 0,
+            "nonmanifold_edges": 0
+          }
+        }
+      }
+    },
+    {
+      "title": "镜像焊接与细分",
+      "steps": [
+        {
+          "cmd": "EXIT",
+          "title": "退出编辑模式",
+          "view": [
+            20,
+            16
+          ]
+        },
+        {
+          "cmd": "MIRROR 0.001",
+          "title": "镜像并焊接中线",
+          "hints": [
+            "打开修改器面板",
+            "添加镜像修改器（X 轴）",
+            "勾选「合并」并设阈值 0.001 米"
+          ]
+        },
+        {
+          "cmd": "SUB 2",
+          "title": "加二级细分曲面"
+        },
+        {
+          "cmd": "SMOOTH",
+          "title": "平滑着色"
+        }
+      ],
+      "expect": {
+        "衣身": {
+          "size": [
+            0.891,
+            0.2961,
+            0.68
+          ],
+          "center": [
+            0,
+            0,
+            0.34
+          ],
+          "tol": 0.015,
+          "symmetric": [
+            "X",
+            "Y"
+          ],
+          "topology": {
+            "components": 1,
+            "boundaries": 4,
+            "euler": -2,
+            "nonmanifold_edges": 0
+          }
+        }
+      }
+    },
+    {
+      "title": "实体化布料厚度",
+      "steps": [
+        {
+          "cmd": "SOLIDIFY 0.004",
+          "title": "实体化生成布料厚度"
+        }
+      ],
+      "expect": {
+        "衣身": {
+          "size": [
+            0.8914,
+            0.3001,
+            0.6816
+          ],
+          "center": [
+            0,
+            0,
+            0.3407
+          ],
+          "tol": 0.015,
+          "symmetric": [
+            "X",
+            "Y"
+          ],
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": -4,
+            "nonmanifold_edges": 0
+          }
+        }
+      }
+    }
+  ]
+}

@@ -142,6 +142,18 @@ def compile_step(row,r):
   if len(args)!=1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or float(args[0])<=0:raise ValueError(cmd)
   keys=['F9','半径',args[0],'Enter']
   hints=hints or ['调整上一步操作','点选半径数值框','输入 '+args[0]+' 米','确认']
+ elif op=='PIVOT':
+  if len(args)!=1 or args[0] not in ('CURSOR','MEDIAN'):raise ValueError(cmd)
+  keys=['.',{'CURSOR':'3D 游标','MEDIAN':'中点'}[args[0]]]
+  hints=hints or ['按句号打开变换轴心点菜单','选择「'+{'CURSOR':'3D 游标','MEDIAN':'中点'}[args[0]]+'」']
+ elif op=='BEND':
+  if len(args)!=2 or args[0] not in ('X','Y','Z') or not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',args[1]) or not -360<=float(args[1])<=360 or float(args[1])==0:raise ValueError(cmd)
+  keys=['扳手','添加修改器','简易变形','角度 '+args[1]]
+  hints=hints or ['打开修改器面板','点击「添加修改器」','选简易变形，模式选弯曲','变形轴 '+args[0]+'，角度 '+args[1]+'°']
+ elif op=='MODAPPLY':
+  if args:raise ValueError(cmd)
+  keys=['Ctrl+A','应用修改器']
+  hints=hints or ['鼠标悬停在刚添加的修改器上','按 Ctrl+A 应用，把变形落到网格']
  elif op in ('G','S','R','D','I','E'):
   axis=args[0] if len(args)==2 else ''
   if op=='I' and len(args)!=1:raise ValueError(cmd)
@@ -230,7 +242,7 @@ def compile_step(row,r):
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
  "PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"PICK":2.4,"WIRE":3.2,
  "TS":2.8,"CREASE":2.8,"PG":3.4,"RING":2.6,"FLOOP":2.6,"FADD":2.6,"DUPE":2.8,"SEP":3.8,
- "SUBLEVEL":2.4,"BEVMOD":3.2,"LINKMAT":2.6,"DEL":2.6}.get(op,2)
+ "SUBLEVEL":2.4,"BEVMOD":3.2,"LINKMAT":2.6,"DEL":2.6,"PIVOT":2.4,"BEND":3.0,"MODAPPLY":2.8}.get(op,2)
 def number(v):return not isinstance(v,bool) and isinstance(v,(int,float)) and math.isfinite(v)
 def vector3(v):return isinstance(v,list) and len(v)==3 and all(number(x) for x in v)
 def axis(v):return isinstance(v,str) and v in ('X','Y','Z')
@@ -282,14 +294,14 @@ if any(st['op']=='RAD' and S[i-1]['op']!='TOR' for i,st in enumerate(S)):
 if any(st['op']=='CRAD' and S[i-1]['op']!='CIRC' for i,st in enumerate(S)):
  raise ValueError('CRAD needs CIRC immediately before it')
 editing=False
-free=('G','S','R','TOP','FRONT','MAT','PICK','WIRE','SOLID','SUBLEVEL','BEVMOD','LINKMAT')
+free=('G','S','R','TOP','FRONT','MAT','PICK','WIRE','SOLID','SUBLEVEL','BEVMOD','LINKMAT','PIVOT','BEND','MODAPPLY')
 for step in S:
  op=step['op']
  # TAB..EXIT 成对；G/S/R 两种模式都可用（裙课的编辑模式子集缩放）；TOP/FRONT 只切视角
  step['in_edit']=editing or op=='TAB'
  if (op in edit_ops and op!='TAB')!=editing and op not in free:
   raise ValueError('Check edit mode before '+op)
- if op in ('PICK','WIRE','SOLID','SUB','SMOOTH','SUBLEVEL','BEVMOD','LINKMAT','APPLY') and editing:raise ValueError(op+' needs Object Mode')
+ if op in ('PICK','WIRE','SOLID','SUB','SMOOTH','SUBLEVEL','BEVMOD','LINKMAT','APPLY','BEND','MODAPPLY') and editing:raise ValueError(op+' needs Object Mode')
  if op=='TAB':editing=True
  if op in ('EXIT','SPLIT'):editing=False
 if editing:raise ValueError('Finish with EXIT')

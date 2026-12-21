@@ -104,4 +104,17 @@ with tempfile.TemporaryDirectory() as temp:
             expect={'Box':{'topology':{'area':1}}})
     preview([step('ADD',object='Box')],b'topology.euler must be an integer',
             expect={'Box':{'topology':{'euler':True}}})
+    # Generic pivot and modifier primitives: scale about world 3D cursor; bend flat strip and apply.
+    preview([step('ADD',object='Box'),step('TAB'),step('VERT',near=[[1,1,1]],expect={'verts':1}),
+             step('PIVOT CURSOR'),step('S 2'),step('PIVOT MEDIAN'),step('EXIT')],
+            expect={'Box':{'size':[3,3,3],'center':[.5,.5,.5],'tol':1e-4}})
+    preview([step('PLANE',object='Arc'),step('TAB'),step('ALL'),step('R X 90'),step('S X 0.5'),
+             step('S Z 0.34'),step('G X 0.5'),step('G Z 0.34'),
+             step('CUT 5',near=[0,0,1],axis='X'),step('EXIT'),step('BEND Z 180'),step('MODAPPLY')],
+            expect={'Arc':{'size':[0.3183,0.6366,0.68],'center':[0.15915,0.31831,0.34],'tol':0.01,
+                           'topology':{'components':1,'boundaries':1,'euler':1,'nonmanifold_edges':0}}})
+    preview([step('ADD'),step('TAB'),step('BEND Z 180')],b'BEND needs Object Mode')
+    preview([step('ADD'),step('TAB'),step('MODAPPLY')],b'MODAPPLY needs Object Mode')
+    preview([step('ADD'),step('PIVOT WORLD')],b'Invalid step 2')
+    preview([step('ADD'),step('BEND Q 180')],b'Invalid step 2')
     print('16-edge loop, single edge, repeated cuts and failure controls OK')
