@@ -108,6 +108,22 @@ class PerfVerdictTest(unittest.TestCase):
             self.assertEqual(pp.main(["--probe", "P01"]), 1)
         self.assertEqual(json.loads(out.getvalue())["status"], "timeout")
 
+    def test_l1_success_requires_the_named_measurements_and_samples(self):
+        cases = [
+            ("P01", {"unused": 1}), ("P01", {"fixed_ms": 1, "samples_ms": []}),
+            ("P05", {"tris_ms": {"100": 1}, "floor_ms": 0}),
+            ("P07", {"render_ms": 1, "overlay_ms": True}),
+            ("P08", {"steps": [1, 4, 8, 12], "import_ms": {"1": 1}}),
+        ]
+        for kind, measurement in cases:
+            def fake(cmd, **kwargs):
+                Path(cmd[-1]).write_text(json.dumps({"status": "ok", "kind": kind, "probe": measurement}))
+                return subprocess.CompletedProcess(cmd, 0)
+            with self.subTest(kind=kind, measurement=measurement), patch.object(pp.subprocess, "run", side_effect=fake):
+                run = pp.run_worker(kind, Path("."), 8)
+                self.assertEqual(run["status"], "error")
+                self.assertIn("measurement", run["error"])
+
     def test_l1_failed_run_retains_report_and_exits_nonzero(self):
         with tempfile.TemporaryDirectory() as tmp:
             report = Path(tmp) / "probe.json"

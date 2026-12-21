@@ -395,11 +395,16 @@ def _sheet_mesh(tris):
     return arr, P, N, rows_n, cols
 
 
+MESH_SIZES = (100, 2000, 16000)
+OUTPUT_SIZES = ((480, 405), (960, 810), (1440, 1215))
+STEP_SIZES = (1, 4, 8, 12)
+
+
 def probe_p05(fixture):
     import gpu, perf
     perf.reset()
     floor = None
-    sizes = [100, 2000, 16000]  # 16,000 tris = 48,000 rows, just under the real skirt 16,896 tris.
+    sizes = MESH_SIZES  # 16,000 tris = 48,000 rows, just under the real skirt 16,896 tris.
     out = {}
     for tris in sizes:
         arr, *_ = _sheet_mesh(tris)
@@ -420,7 +425,7 @@ def probe_p06(fixture):
     perf.reset()
     rows = _cube_rows_for_film(fixture)
     ctx = gpu.ctx
-    sizes = [(480, 405), (960, 810), (1440, 1215)]
+    sizes = OUTPUT_SIZES
     out = {}
     original = gpu.out
     try:
@@ -472,7 +477,7 @@ def probe_p07(fixture):
 
 def probe_p08(fixture):
     """Import-time global scan cost vs number of steps (film computes the camera track eagerly)."""
-    steps = [1, 4, 8, 12]
+    steps = list(STEP_SIZES)
     times_ms = {}
     ops = {}
     for n in steps:
@@ -680,6 +685,34 @@ TARGETS = {
 # --------------------------------------------------------------------------- orchestrator
 
 
+def has_l1_measurement(kind, probe):
+    """Check the expected measured inputs, not a machine-specific speed threshold."""
+    def milliseconds(value):
+        return valid_count(value) or (type(value) is float and math.isfinite(value) and value >= 0)
+
+    def samples(name, length):
+        values = probe.get(name)
+        return isinstance(values, list) and len(values) == length and all(map(milliseconds, values))
+
+    def series(name, labels):
+        values = probe.get(name)
+        return isinstance(values, dict) and set(values) == set(labels) and all(map(milliseconds, values.values()))
+
+    median = {"P01": "fixed_ms", "P02": "static_ms", "P03": "ui_only_ms", "P04": "camera_ms"}
+    if kind in median:
+        return milliseconds(probe.get(median[kind])) and samples("samples_ms", 3)
+    if kind == "P05":
+        return milliseconds(probe.get("floor_ms")) and series("tris_ms", map(str, MESH_SIZES))
+    if kind == "P06":
+        return series("res_ms", (f"{w}x{h}" for w, h in OUTPUT_SIZES))
+    if kind == "P07":
+        return (milliseconds(probe.get("render_ms")) and samples("render_samples_ms", 2)
+                and milliseconds(probe.get("overlay_ms")) and samples("overlay_samples_ms", 2))
+    if kind == "P08":
+        return probe.get("steps") == list(STEP_SIZES) and series("import_ms", map(str, STEP_SIZES))
+    return False
+
+
 def run_worker(kind, fixture, budget):
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONHOME", "PYTHONPATH")}
     t0 = time.perf_counter()
@@ -702,6 +735,8 @@ def run_worker(kind, fixture, budget):
                         or (payload["status"] == "ok" and
                             (not isinstance(payload.get(key), dict) or not payload[key]))):
                     raise ValueError(f"invalid {kind} result payload")
+                if kind != "L0" and payload["status"] == "ok" and not has_l1_measurement(kind, payload["probe"]):
+                    raise ValueError(f"missing or invalid {kind} measurement series")
     except subprocess.TimeoutExpired:
         payload = {"status": "timeout", "error": f"{kind} worker exceeded budget"}
     except (OSError, ValueError) as exc:
