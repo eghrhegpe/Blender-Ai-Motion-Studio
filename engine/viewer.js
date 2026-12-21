@@ -51,7 +51,12 @@ const viewport=gl&&(()=>{
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.polygonOffset(1,1)
  let az,el,zoom,pan,frame,center,radius,batches=[],wire=false,solo=false
  const stats={loads:0,cacheHits:0,builds:0,sceneBuilds:0,sceneHits:0,uploads:0,uploadBytes:0,
-  pieceBoundsBuilds:0,pieceTriBuilds:0,pieceEdgeBuilds:0,pieceFlatBytes:0}
+  uploadBytesMax:0,pieceBoundsBuilds:0,pieceTriBuilds:0,pieceEdgeBuilds:0,pieceFlatBytes:0,
+  pieceBytes:0,sceneBytes:0,scratchCapacityBytes:0,evictions:0,peakCacheBytes:0}
+ function notePeak(){
+  const total=stats.pieceBytes+stats.sceneBytes+stats.scratchCapacityBytes
+  if(total>stats.peakCacheBytes)stats.peakCacheBytes=total
+ }
  // Course arrays are immutable and the geometry pool interns equal components.
  // Cache by both coordinates and indices, not by snapshot key or shape alone.
  const positionCache=new WeakMap(),pieceCache=new WeakMap()
@@ -82,6 +87,8 @@ const viewport=gl&&(()=>{
     triFlat[fi+6]=cv[0];triFlat[fi+7]=cv[1];triFlat[fi+8]=cv[2]
    }
    stats.pieceFlatBytes+=triFlat.byteLength
+   stats.pieceBytes+=triFlat.byteLength
+   notePeak()
    pos.tris.set(tris,triFlat)
   }
   let edgeFlat=pos.edges.get(edges)
@@ -94,6 +101,8 @@ const viewport=gl&&(()=>{
     edgeFlat[fi+3]=b[0];edgeFlat[fi+4]=b[1];edgeFlat[fi+5]=b[2]
    }
    stats.pieceFlatBytes+=edgeFlat.byteLength
+   stats.pieceBytes+=edgeFlat.byteLength
+   notePeak()
    pos.edges.set(edges,edgeFlat)
   }
   const g={base,edges,tris,triFlat,edgeFlat,lo:pos.lo,hi:pos.hi}
@@ -115,7 +124,14 @@ const viewport=gl&&(()=>{
   for(const g of gs){tri.set(g.triFlat,to);to+=g.triFlat.length;edge.set(g.edgeFlat,eo);eo+=g.edgeFlat.length}
   const scene={tri,edge,hasBounds:true,lo,hi}
   sceneCache.set(key,scene)
-  while(sceneCache.size>SCENE_CACHE_MAX)sceneCache.delete(sceneCache.keys().next().value)
+  stats.sceneBytes+=tri.byteLength+edge.byteLength
+  notePeak()
+  while(sceneCache.size>SCENE_CACHE_MAX){
+   const [oldKey,old]=sceneCache.entries().next().value
+   sceneCache.delete(oldKey)
+   stats.sceneBytes-=old.tri.byteLength+old.edge.byteLength
+   stats.evictions++
+  }
   return scene
  }
  const btn=id=>document.querySelector('#'+id)
@@ -150,6 +166,7 @@ const viewport=gl&&(()=>{
  function replacePiece(key,rows){
   pieces[key]=rows
   sceneCache.clear()
+  stats.sceneBytes=0
   buffered=null
  }
  function load(n,pose){
@@ -235,7 +252,11 @@ const viewport=gl&&(()=>{
    radius=Math.max(.00001,Math.hypot(...hi.map((x,k)=>x-lo[k]))/2)
    const start=new Array(10);let total=0
    for(let k=0;k<10;k++){start[k]=total;total+=counts[k]}
-   if(!scratch||scratch.length<total)scratch=new Float32Array(total)
+   if(!scratch||scratch.length<total){
+    scratch=new Float32Array(total)
+    stats.scratchCapacityBytes=scratch.byteLength
+    notePeak()
+   }
    const pos=start.slice()
    if(scene.tri.length){const bin=staticGhost?6:0;scratch.set(scene.tri,pos[bin]);pos[bin]+=scene.tri.length}
    if(scene.edge.length){const bin=staticGhost?7:3;scratch.set(scene.edge,pos[bin]);pos[bin]+=scene.edge.length}
@@ -282,8 +303,9 @@ const viewport=gl&&(()=>{
      scratch[p]=v[0];scratch[p+1]=v[1];scratch[p+2]=v[2];pos[5]=p+3
     }
    }
-   const data=scratch.subarray(0,total)
-   stats.uploads++;stats.uploadBytes+=total*4
+   const data=scratch.subarray(0,total),bytes=total*4
+   stats.uploads++;stats.uploadBytes+=bytes
+   if(bytes>stats.uploadBytesMax)stats.uploadBytesMax=bytes
    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
    batches=start.map((f,k)=>[f/3,counts[k]/3])
    if(!gl.isContextLost())buffered={key,center,radius,surface,targets3d}

@@ -7,12 +7,13 @@ from timeline import *
 from pointer import pointer, viewtime
 from op_hud import draw as draw_op_hud
 labels=[step['hints'] for step in S]
-def draw(im):
+_CUSTOM_FONT=any(os.environ.get('MOTION_STUDIO_FONT'+suffix) for suffix in ('','_BOLD','_INDEX'))
+def draw(im,x0=0):
  d=ImageDraw.Draw(im)
  def tx(x,y,st,n=20,col=paper,anchor='lm',b=True):
-  d.text((x,y),st,fill=col,font=font(n,b),anchor=anchor)
+  d.text((x-x0,y),st,fill=col,font=font(n,b),anchor=anchor)
  def box(x,y,w,h,col,r=0):
-  d.rounded_rectangle((x,y,x+w,y+h),r,fill=col)
+  d.rounded_rectangle((x-x0,y,x+w-x0,y+h),r,fill=col)
  return d,tx,box
 _,_,final,_final_blobs,_final_names=data(end)
 _final_pts=np.vstack(final)[:,:3] if final else np.zeros((0,3))
@@ -55,40 +56,61 @@ def hero(t,ending=False):
 def viewport(t,view):
  return frame(t,view)
 
+def _draw_lesson_panel(im,i,active,dy,value,x0,progress=None):
+ d,tx,box=draw(im,x0)
+ box(960,0,480,810,panel)
+ st=S[i];op=st['op'];r=st['chapter']
+ tx(1002,85,L['title']+'    /    '+R[r]['title'],19,aqua)
+ tx(1396,85,f'{i+1:02}  /  {len(S)}',19,dim,'rm')
+ box(1002,119,394,3,'#32424a')
+ if progress is not None:box(1002,119,progress,3,aqua)
+ tx(1000,201,st['title'],39)
+ keys=st['keys'].replace('Enter','回车').replace('单击顶点','左键').replace('单击边','左键').replace('单击面','左键').split(' → ')
+ for j,(key,label) in enumerate(zip(keys,labels[i])):
+  y=322+j*108
+  if op=='BEVEL' and j==1:key='滚轮至 '+key[:-1]+' 段'
+  lit=j==active;past=j<active
+  offset=dy if lit else 0
+  if lit and st['keys'].endswith('Enter') and j==len(keys)-2:
+   key=value
+   if key!=st['keys'].split(' → ')[j]:
+    label='目标  '+st['keys'].split(' → ')[j]
+  box(1001,y-35,151,76,'#865b33' if lit else '#19272e',12)
+  box(1001,y-36+offset,151,71,amber if lit else '#24343c',12)
+  tx(1077,y+offset,key, min(34,int(131*30/_text_width(font(30),key))),ink if lit else aqua if past else dim,'mm')
+  if lit and st['keys'].endswith('Enter') and j==len(keys)-2:
+   right=1077+_text_width(font(34),key)/2
+   box(right-_text_width(font(34),key[-1]),y+23+offset,_text_width(font(34),key[-1]),3,'#79451e',1)
+  tx(1174,y,label,min(23,int(231*23/_text_width(font(23),label))),paper if lit else dim,b=lit)
+  if past:d.line([(978-x0,y),(984-x0,y+6),(994-x0,y-6)],aqua,3)
+
+@functools.lru_cache(maxsize=2)
+def _lesson_panel(i,active,dy,value):
+ # Subtitle/key layout depends on the teaching cue, not on camera or progress.
+ # The caller pastes this read-only right pane before drawing dynamic overlays.
+ im=Image.new('RGB',(480,810),panel)
+ _draw_lesson_panel(im,i,active,dy,value,960)
+ return im
+
 def shot(t):
  perf.inc('cut.shot')
  if t<intro:return hero(t)
  if t>=last:return hero(t-last,True)
  moment=sample(round(t*FPS))
  i,f,cue,q=moment.step,moment.local,moment.cue,moment.phase
- st=S[i];op=st['op'];r=st['chapter']
- elapsed=f/FPS
- im=viewport(moment.scene_time,viewtime(i,f,q)).copy();d,tx,box=draw(im)
- box(960,0,480,810,panel)
- tx(1002,85,L['title']+'    /    '+R[r]['title'],19,aqua)
- tx(1396,85,f'{i+1:02}  /  {len(S)}',19,dim,'rm')
- box(1002,119,394,3,'#32424a')
- box(1002,119,round(394*(i+elapsed/lengths[i])/len(S)),3,aqua)
- tx(1000,201,st['title'],39)
- keys=st['keys'].replace('Enter','回车').replace('单击顶点','左键').replace('单击边','左键').replace('单击面','左键').split(' → ')
+ st=S[i];op=st['op']
  active=cue.row if cue else -1
- for j,(key,label) in enumerate(zip(keys,labels[i])):
-  y=322+j*108
-  if op=='BEVEL' and j==1:key='滚轮至 '+key[:-1]+' 段'
-  lit=j==active;past=j<active
-  dy=round(5*max(0,1-(f-cue.frame)/5)) if lit else 0
-  if lit and st['keys'].endswith('Enter') and j==len(keys)-2:
-   key=cue.text
-   if key!=st['keys'].split(' → ')[j]:
-    label='目标  '+st['keys'].split(' → ')[j]
-  box(1001,y-35,151,76,'#865b33' if lit else '#19272e',12)
-  box(1001,y-36+dy,151,71,amber if lit else '#24343c',12)
-  tx(1077,y+dy,key, min(34,int(131*30/_text_width(font(30),key))),ink if lit else aqua if past else dim,'mm')
-  if lit and st['keys'].endswith('Enter') and j==len(keys)-2:
-   right=1077+_text_width(font(34),key)/2
-   box(right-_text_width(font(34),key[-1]),y+23+dy,_text_width(font(34),key[-1]),3,'#79451e',1)
-  tx(1174,y,label,min(23,int(231*23/_text_width(font(23),label))),paper if lit else dim,b=lit)
-  if past:d.line([(978,y),(984,y+6),(994,y-6)],aqua,3)
+ dy=round(5*max(0,1-(f-cue.frame)/5)) if cue else 0
+ im=viewport(moment.scene_time,viewtime(i,f,q)).copy()
+ value=cue.text if cue else ''
+ progress=round(394*(i+f/FPS/lengths[i])/len(S))
+ if _CUSTOM_FONT:
+  # An arbitrary font may paint past the pane edge; keep its original canvas.
+  _draw_lesson_panel(im,i,active,dy,value,0,progress)
+ else:
+  im.paste(_lesson_panel(i,active,dy,value),(960,0))
+ d,tx,box=draw(im)
+ if not _CUSTOM_FONT:box(1002,119,progress,3,aqua)
  if op in primitives and active in (0,1):
   x=110 if op=='TOR' else 279
   box(x,265,193,114,'#1b1d21',9)

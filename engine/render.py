@@ -2,11 +2,12 @@ from cut import *
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import wave
 from pathlib import Path
-from render_feed import feed_frames
+from render_feed import feed_encoder
 hz=48000
 audio=np.zeros(round(total*hz));rng=np.random.default_rng(17)
 def put(t,s):
@@ -39,21 +40,18 @@ with tempfile.TemporaryDirectory(prefix='motion-studio-render-') as temp:
  cmd=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1440x810','-r','30','-i','-',
       '-i',str(cue),'-c:v','libx264','-preset','veryfast','-crf','15','-pix_fmt','yuv420p',
       '-c:a','aac','-b:a','160k','-movflags','+faststart',str(lesson)]
- p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
  count=round(total*30)
  stats={} if os.environ.get("MOTION_STUDIO_RENDER_STATS")=="1" else None
- feed_frames(movie_frame,count,p.stdin,
+ feed_encoder(cmd,movie_frame,count,
              lambda done: print(f"[render] {done}/{count} frames fed",file=sys.stderr,flush=True),
              stats=stats)
- if stats is not None:start_wait=time.perf_counter()
- p.stdin.close();assert p.wait()==0
  if stats is not None:start_remux=time.perf_counter()
  silent=local/'silent.mp4'
  subprocess.run(['ffmpeg','-v','error','-y','-i',str(lesson),'-c:v','copy','-an','-movflags','+faststart',str(silent)],check=True)
  publish(lesson,Path('output')/src.stem/'lesson.mp4')
  publish(silent,'silent.mp4')
  if stats is not None:
-  stats.update(frames=count,encoder_drain_s=start_remux-start_wait,
+  stats.update(frames=count,
                silent_remux_s=time.perf_counter()-start_remux,
                renderer=gpu.ctx.info.get("GL_RENDERER"))
   print("[render-stats] "+json.dumps(stats,sort_keys=True),file=sys.stderr,flush=True)

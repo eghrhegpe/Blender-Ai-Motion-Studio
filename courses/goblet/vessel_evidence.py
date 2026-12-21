@@ -80,6 +80,44 @@ def check(evidence):
     if not 1.85 <= zmax <= 1.91 or not 0.52 <= bounds["max_radius"] <= 0.57:
         raise ValueError(
             f"overall proportions changed: height={zmax:.4f} max_radius={bounds['max_radius']:.4f}")
+
+    rings = evidence.get("control_rings") or []
+    if len(rings) < 10:
+        raise ValueError(f"control cage is missing rings: found {len(rings)}")
+    ring_z = [r["z"] for r in rings]
+    if any(b <= a for a, b in zip(ring_z, ring_z[1:])):
+        raise ValueError(f"control ring heights are not strictly increasing: {ring_z}")
+    semantic_rings = (
+        ("底面", 0.0, 0.52), ("杯脚边沿", 0.06, 0.55), ("杯脚肩部", 0.17, 0.37),
+        ("梗底", 0.30, 0.095), ("梗中收腰", 0.51, 0.082), ("梗顶", 0.72, 0.115),
+        ("下腹", 1.10, 0.40), ("最大杯腹", 1.32, 0.589), ("杯口", 1.90, 0.52),
+    )
+    matched = {}
+    profile_z = []
+    for label, z, r in semantic_rings:
+        found = [q for q in rings if abs(q["z"] - z) <= 0.015 and abs(q["r_max"] - r) <= 0.012]
+        if not found:
+            raise ValueError(f"control ring for {label} (z≈{z}, r≈{r}) is missing or moved: {rings}")
+        matched[label] = {"z": found[0]["z"], "r": found[0]["r_max"]}
+        profile_z.append(found[0]["z"])
+    if any(b <= a for a, b in zip(profile_z, profile_z[1:])):
+        raise ValueError(f"outer profile heights are not monotonic: {profile_z}")
+    rim_ring = rings[-1]
+    if abs(rim_ring["z"] - 1.90) > 0.015 or abs(rim_ring["r_min"] - 0.49) > 0.02:
+        raise ValueError(f"rim control ring does not carry inner/outer wall thickness: {rim_ring}")
+
+    wall = evidence.get("wall") or {}
+    min_wall = wall.get("min_wall")
+    if not min_wall:
+        raise ValueError("probe did not classify inner and outer surfaces for wall thickness")
+    if not 0.004 <= min_wall["distance"] <= 0.03:
+        raise ValueError(
+            f"minimum inner-to-outer wall thickness is {min_wall['distance']:.4f} m; "
+            "outside 4–30 mm for this design")
+    cavity = evidence.get("cavity") or {}
+    volume = cavity.get("volume_m3")
+    if volume is None or not 0.35 <= volume <= 0.80:
+        raise ValueError(f"cavity volume {volume} m³ is outside the designed 350–800 L vessel")
     return {
         "closed": True,
         "euler": topo["euler"],
@@ -88,7 +126,13 @@ def check(evidence):
         "inner_floor_z": top["z"],
         "underside_z": bottom["z"],
         "cavity_depth": round(zmax - top["z"], 4),
-        "wall_thickness_m": {str(r["z"]): r["thickness"] for r in evidence["wall_thickness"]},
+        "cavity_volume_m3": volume,
+        "cavity_liters": cavity.get("liters"),
+        "min_wall_thickness_m": min_wall["distance"],
+        "min_wall_where": {"inner": min_wall["inner_point"], "outer": min_wall["outer_point"]},
+        "wall_thickness_radial_m": {str(r["z"]): r["thickness"] for r in evidence["wall_thickness"]},
+        "control_rings": len(rings),
+        "control_profile": matched,
         "stem_waist_r": waist["min_r"],
         "stem_waist_ratio": waist["ratio_to_max_r"],
         "foot_flat_radius_15mm": flat["15mm"],

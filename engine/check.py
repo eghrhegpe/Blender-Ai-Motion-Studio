@@ -8,6 +8,7 @@ from pointer import position, target
 from scene import out, offsets, R
 
 wire=json.loads((out/'wire.json').read_text(encoding='utf8'))
+stacks=json.loads((out/'stacks.json').read_text(encoding='utf8'))
 
 def evaluated_objects(snap):
     """World-space evaluated vertices per object name at a snapshot."""
@@ -16,6 +17,37 @@ def evaluated_objects(snap):
         v=np.array(wire[key][0],float)
         result[name]=v*scale@matrix(rot).T+loc
     return result
+
+def evaluated_meshes(snap):
+    """World-space evaluated vertices and triangle indices per object name at a snapshot."""
+    result={}
+    for key,loc,rot,scale,name in snap:
+        v=np.array(wire[key][0],float)*scale@matrix(rot).T+loc
+        raw=wire[key][2]
+        tris=np.array([[t[0],t[1],t[2]] for t in raw],dtype=int) if raw else np.zeros((0,3),dtype=int)
+        result[name]=(v,tris)
+    return result
+
+def ray_hits(verts,tris,origin,direction):
+    """Sorted unique positive distances where a world-space ray meets the evaluated triangles."""
+    if not len(tris):return []
+    d=np.array(direction,float);d/=np.linalg.norm(d)
+    o=np.array(origin,float)
+    a=verts[tris[:,0]];e1=verts[tris[:,1]]-a;e2=verts[tris[:,2]]-a
+    p=np.cross(d,e2)
+    det=np.einsum('ij,ij->i',e1,p)
+    ok=np.abs(det)>1e-12
+    inv=np.zeros_like(det);inv[ok]=1.0/det[ok]
+    tvec=o-a
+    u=np.einsum('ij,ij->i',tvec,p)*inv
+    q=np.cross(tvec,e1)
+    v=np.einsum('j,ij->i',d,q)*inv
+    t=np.einsum('ij,ij->i',e2,q)*inv
+    mask=ok&(u>=-1e-9)&(v>=-1e-9)&(u+v<=1+1e-9)&(t>1e-9)
+    out=[]
+    for x in np.sort(t[mask]):
+        if not out or abs(float(x)-out[-1])>1e-5:out.append(float(x))
+    return out
 
 def mirror_error(points,axis):
     """Largest distance from a mirrored point to the nearest original point."""
@@ -133,6 +165,20 @@ def check_chapter(c,index):
             if any(abs(d-q['depth'])>tolq for d in depths):
                 raise ValueError(f'Chapter {c+1} {name} notch depth {[round(d,4) for d in depths]} != expected {q["depth"]} (tol {tolq})')
 
+        if 'modifiers' in spec:
+            stack=next((mods for obj,mods in stacks[index+1] if obj==name),None)
+            if stack!=spec['modifiers']:
+                raise ValueError(f'Chapter {c+1} {name} modifiers {stack} != expected {spec["modifiers"]}')
+        if 'rays' in spec:
+            v,t=evaluated_meshes(snaps[index+1])[name]
+            for j,ray in enumerate(spec['rays']):
+                label=ray.get('name') or f'#{j+1}'
+                tol=ray.get('tol',tol)
+                hits=ray_hits(v,t,ray['from'],ray['dir'])
+                expected=sorted(float(x) for x in ray['hits'])
+                if len(hits)!=len(expected) or any(abs(a-b)>tol for a,b in zip(hits,expected)):
+                    raise ValueError(f'Chapter {c+1} {name} ray {label} hits {[round(x,4) for x in hits]} != expected {expected} (tol {tol})')
+
 def check_visibility(index,frame):
     """The hovered edge must not be hidden behind another triangle."""
     from film import camera
@@ -203,7 +249,7 @@ for i, row in enumerate(events):
     if op=='SPLIT':
         from overlay import topo
         assert len(snaps[i+1])==len(snaps[i])+1 and len(topo[i]['f'])<len(topo[i-1]['f'])
-    if op in ('CUT','BOUNDARY','LOOP','VERT','EDGE','RING','FLOOP','FADD','DUPE','SEP','TS','PG','CREASE','BEVEL','I','E') or (op in ('S','PS') and S[i]['in_edit']):
+    if op in ('CUT','BOUNDARY','LOOP','VERT','EDGE','RING','FLOOP','FADD','DUPE','SEP','TS','PG','CREASE','BEVEL','I','E','FILL','DELETE_FACE') or (op in ('S','PS') and S[i]['in_edit']):
         from overlay import topo,editstate
         rec=topo[i]
         if op in ('RING','FLOOP','FADD'):
@@ -249,6 +295,13 @@ for i, row in enumerate(events):
             expected=S[i]['expect']
             if 'edges' in expected and len(rec['sel'][1])!=expected['edges']:
                 raise ValueError(f"Step {i+1} EDGE expected {expected['edges']} selected edges, got {len(rec['sel'][1])}")
+        if op=='FILL':
+            assert len(rec['f'])==len(topo[i-1]['f'])+1
+            assert len(rec['v'])==len(topo[i-1]['v']) and len(rec['e'])==len(topo[i-1]['e'])
+        if op=='DELETE_FACE':
+            assert len(rec['f'])<len(topo[i-1]['f'])
+            assert len(rec['v'])==len(topo[i-1]['v']) and len(rec['e'])==len(topo[i-1]['e'])
+            assert rec['mode']=='EDGE' and len(rec['sel'][1])>0
         if op=='BOUNDARY':
             assert len(rec['sel'][1])==len(topo[i-1]['f'][topo[i-1]['sel'][2][0]])
         if op=='BEVEL':
