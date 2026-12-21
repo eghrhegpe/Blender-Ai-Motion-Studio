@@ -32,11 +32,10 @@ def compile_track(pieces, frames):
                 base_array = np.array(base)
                 ids = np.array(tris)[:, :3].reshape(-1) if tris else None
                 last_row = None
-            # Film keeps unchanged rows by identity. Reuse only the previous
-            # projection for the same mesh key and exact row array; cues and
-            # selections must still be sampled on every call.
+            # Only immutable Film cache rows may be reused by identity; a
+            # mutable row may have new contents even when the object is reused.
             row = rows[-1]
-            if row is not last_row:
+            if row is not last_row or row.flags.writeable:
                 points = row[:, :3]
                 if ids is not None:
                     xyz = base_array.copy()
@@ -48,7 +47,7 @@ def compile_track(pieces, frames):
                 last_vertices = (
                     xyz.round(7).tolist() if not np.allclose(xyz, base_array, atol=1e-7, rtol=0) else None
                 )
-                last_row = row
+                last_row = None if row.flags.writeable else row
             vertices = last_vertices
             edit = overlay.editstate(i, q)
             if edit and len(edit[1]) == len(base) and len(edit[2]) == len(edges):

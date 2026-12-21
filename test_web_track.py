@@ -40,6 +40,8 @@ class WebTrackTests(unittest.TestCase):
         base = [[0., 0., 0.], [0., 1., 0.], [1., 0., 0.]]
         row = np.array(base)
         shifted = row + [0.5, 0., 0.]
+        for cached in (row, shifted):
+            cached.setflags(write=False)
         module = web_track([row, row, shifted, shifted])
         pieces = {"a": [base, [], [[0, 1, 2]]], "b": [shifted.tolist(), [], [[0, 1, 2]]]}
         # Same row identity twice, then both a new row and a new key: the
@@ -53,6 +55,7 @@ class WebTrackTests(unittest.TestCase):
     def test_empty_snapshot_cannot_leak_prior_vertex_override(self):
         base = np.eye(3)
         row = base + [0., 0., 1.]
+        row.setflags(write=False)
         module = web_track([row, None, row])
         with patch.object(module.np, "allclose", wraps=np.allclose) as checks:
             result = module.compile_track(
@@ -61,6 +64,22 @@ class WebTrackTests(unittest.TestCase):
         self.assertEqual(checks.call_count, 2)
         self.assertEqual([r[3] for r in result["track"]], [row.tolist(), None, row.tolist()])
         self.assertEqual(result["track"][1][4], [[], [], []])
+
+    def test_writable_row_modified_in_place_is_revalidated(self):
+        base = np.eye(3)
+        row = base.copy()
+        module = web_track([row, row])
+        original = module.data
+
+        def data(t):
+            result = original(t)
+            if t == 1:
+                row[0, 0] += .5
+            return result
+
+        module.data = data
+        output = module.compile_track({"a": [base.tolist(), [], [[0, 1, 2]]]}, [[["a", "part"]]] * 2)
+        self.assertEqual([r[3] for r in output["track"]], [None, row.tolist()])
 
     def test_first_inconsistent_indexed_surface_still_fails(self):
         base = [[0., 0., 0.], [0., 1., 0.], [1., 0., 0.]]

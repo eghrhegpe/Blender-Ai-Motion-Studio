@@ -127,6 +127,9 @@ def _geometry(i,q,u,key,surface=True):
  val=_cache_get(cache,key)
  if val is None:
   val=_evaluate(i,q,u,surface)
+  if surface and key is not None:
+   # Readers may reuse projections by identity only for immutable cached rows.
+   for row in val[1]:row.setflags(write=False)
   _cache_put(cache,key,val)
  return val
 
