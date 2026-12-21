@@ -34,9 +34,10 @@ AI 根据建模目标研究方法、规划操作步骤，通过 Blender 的 Pyth
 6. 将选定步骤导出为独立教学视频。
 
 # 构建方式：
-在 Windows 项目根目录运行。需要 Python 3.14、Blender 5.2、微软雅黑、OpenGL 3.3、FFmpeg、Node.js。默认从 PATH 或标准安装目录寻找 Blender，支持用 --blender 指定 exe。
+在 Windows 项目根目录运行。需要 Python 3.14、Blender 5.2、微软雅黑、OpenGL 3.3、FFmpeg、Node.js。默认从 PATH 或标准安装目录寻找 Blender，支持用 --blender 指定 exe。Python 依赖声明在 `pyproject.toml` 的 `[dependency-groups]` 中（PEP 735，`pip >= 25.1` 支持 `--group`）：`runtime` 是运行、构建与打包课程所需，`dev` 在其上追加浏览器回归测试用的 Playwright。
 
-    python -m pip install -r requirements.txt
+    python -m pip install --group runtime      # 只构建与打包课程
+    python -m pip install --group dev          # 额外安装 Playwright，跑浏览器回归
     python studio.py preview chair
     python studio.py build chair
     python studio.py pack chair --version V14.1
@@ -160,7 +161,7 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 - `python test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。
 - `python test_edits.py` 还会重开四步 EXIT 样例，检查对象模式和网格。将指定 Blender 所在目录放到 PATH 开头可切换版本。
 - `python test_lessons.py` 在临时副本内完整构建 cup、chair、desk、bow，重开模型并全量解码有声、静音视频。可加 `--blender <exe绝对路径>`。课程变更后复核脚本中的预期步数、暂停点和对象数。
-- 安装 Microsoft Edge 和 Python 包 playwright 后，加 `--edge` 检查全部暂停点的顺序与范围，并抽测逐键暂停、下一步、重播、变速及跳至末步播放结束。加 `--existing .` 可只检查当前目录已有的构建结果，跳过重建。
+- 浏览器回归测试先执行 `python -m pip install --group dev` 并确认已安装 Microsoft Edge（测试以 `channel="msedge"` 驱动系统 Edge，不需要再执行 `playwright install`）。`python test_lessons.py --edge` 检查全部暂停点的顺序与范围，并抽测逐键暂停、下一步、重播、变速及跳至末步播放结束；加 `--existing .` 可只检查当前目录已有的构建结果，跳过重建。同一组依赖还供 `test_focus.py`、`test_transfer.py`、`test_practice.py`、`test_viewer_keyboard.py` 使用，把生成的 `index.html` 路径作为参数。
 
 ## V17 逐帧跟练
 
@@ -192,7 +193,7 @@ Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤�
 
 右侧「自动聚焦」依据 Blender 选区和目标点取景。普通过渡 22 帧，倒角推近 30 帧，退出编辑模式用 36 帧恢复全景和周围物体的不透明度。镜头按视频帧号采样，支持反向定位。启用系统减少动态效果时直接切换机位。
 
-拖动可接管角度，滚轮和右键可调整缩放及平移，双击复位并恢复自动朝向。用办公桌第 24–25、61–64 步检查转场。安装 Playwright 后运行 python test_focus.py releases/desk-V19/index.html 可用 Edge 复测镜头和交互。
+拖动可接管角度，滚轮和右键可调整缩放及平移，双击复位并恢复自动朝向。用办公桌第 24–25、61–64 步检查转场。执行 `python -m pip install --group dev` 后运行 python test_focus.py releases/desk-V19/index.html 可用 Edge 复测镜头和交互。
 
 ## V20 进阶建模命令（蝴蝶结 V2）
 

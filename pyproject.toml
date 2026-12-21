@@ -1,0 +1,20 @@
+[project]
+name = "motion-studio"
+version = "21.0"
+description = "以 Blender 为执行环境、AI 为建模主体、结构化操作记录为知识载体的三维建模与教学系统"
+readme = "README.md"
+requires-python = ">=3.14"
+
+# 依赖组（PEP 735）。本仓库是脚本工具链而非可安装包，不需要 [build-system]。
+#   python -m pip install --group runtime   # 运行、构建与打包课程
+#   python -m pip install --group dev       # 额外安装 Playwright，跑浏览器回归测试
+[dependency-groups]
+runtime = [
+    "Pillow==13.0.0",
+    "moderngl==5.13.0",
+    "numpy==2.5.4",
+]
+dev = [
+    { include-group = "runtime" },
+    "playwright==1.66.1",
+]
