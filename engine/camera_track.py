@@ -1,5 +1,6 @@
 """Evaluate the camera history and share fitted track within one fresh build."""
 from bisect import bisect_left, bisect_right
+from math import isfinite
 import time
 import numpy as np
 
@@ -14,6 +15,9 @@ class ViewHistory:
         events = tuple(events)
         # Events arrive in timeline order; equal starts keep their original order.
         self.starts = tuple(start for _, start in events)
+        if (any(not isfinite(start) for start in self.starts) or
+                any(a > b for a, b in zip(self.starts, self.starts[1:]))):
+            raise ValueError("Camera events need finite chronological start times")
         self.ends = tuple(start + self.blend_seconds for start in self.starts)
         self.targets = tuple(np.array(target, dtype=float) for target, _ in events)
         self.prefix = [np.array(initial, dtype=float)]

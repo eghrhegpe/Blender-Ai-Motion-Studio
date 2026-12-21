@@ -35,6 +35,13 @@ class CameraTrackTest(unittest.TestCase):
             actual, _ = history.sample(t)
             self.assertEqual(actual.tobytes(), expected.tobytes(), t)
 
+    def test_unsorted_camera_events_fail_instead_of_silently_dropping_a_view(self):
+        for first in (1.0, float("nan"), float("inf")):
+            with self.subTest(first=first):
+                events = [((90., 0.), first), ((30., 0.), 0.0)]
+                with self.assertRaisesRegex(ValueError, "chronological"):
+                    ViewHistory((0., 0.), events, lambda u: min(1., max(0., u)))
+
     def test_settled_and_future_camera_events_are_not_replayed(self):
         events = [(np.array([float(i), 10.0]), .75 * i) for i in range(48)]
         ease = lambda x: min(1., max(0., x))
