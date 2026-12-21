@@ -1,4 +1,4 @@
-# Motion Studio · V14
+# Motion Studio · V16
 
 在 Windows 项目根目录运行。需要 Python 3.14、Blender 5.2、微软雅黑、OpenGL 3.3、FFmpeg、Node.js。默认从 PATH 或标准安装目录寻找 Blender，支持用 --blender 指定 exe。
 
@@ -78,3 +78,9 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 - `python test_edits.py` 还会重开四步 EXIT 样例，检查对象模式和网格。将指定 Blender 所在目录放到 PATH 开头可切换版本。
 - `python test_lessons.py` 在临时副本内完整构建 cup、chair、desk，重开模型并全量解码有声、静音视频。可加 `--blender <exe绝对路径>`。课程变更后复核脚本中的预期步数、暂停点和对象数。
 - 安装 Microsoft Edge 和 Python 包 playwright 后，加 `--edge` 检查全部暂停点的顺序与范围，并抽测逐键暂停、下一步、重播、变速及跳至末步播放结束。加 `--existing .` 可只检查当前目录已有的构建结果，跳过重建。
+
+## V16 双视图跟练
+
+解压后用支持 WebGL 2 的浏览器打开 index.html。左侧为操作过程，右侧为该步骤完成时的真实网格，片头预览成品。可用步骤目录、横向步骤卡或共享进度条跳转。拖动进度条会暂停，点步骤卡会从本步开头播放。
+
+左键旋转、滚轮缩放、右键平移、双击复位。线框叠加 Blender 原始边，单独看只显示当前操作对象。切换步骤保留视角，切换单独查看时重新取景。几何数据内嵌在页面里，无需联网。旧构建需要重新导出 wire.json 才能生成新版页面。

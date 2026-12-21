@@ -34,6 +34,16 @@ def playback(browser, html, count, cues):
     page.locator("aside button").last.click()
     page.wait_for_function("i===list.length-1 && !v.seeking && !v.paused")
     page.wait_for_function("v.ended")
+    # Seek backwards through the shared time base, including the final step.
+    page.wait_for_function("initialized && gl")
+    page.click("#wire")
+    for n in reversed(range(count)):
+        page.evaluate("n=>{slider.value=+list[n].dataset.at+.1; slider.oninput()}", n)
+        page.wait_for_function("""n=>!v.seeking && i===n && +canvas.dataset.step===n
+                                && gl.getError()===0""", arg=n, timeout=5000)
+    assert page.evaluate("geometry[1].length") == count
+    page.click("#isolate")
+    assert page.locator("#isolate").get_attribute("aria-pressed") == "true"
     assert not errors, errors
     page.close()
 
