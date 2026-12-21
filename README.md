@@ -21,6 +21,8 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 
 给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数、查看器操作和技术约定仍以本文档为准。
 
+**许可：**项目自有源码按 [MIT](LICENSE) 授权；课程、图片、视频等不在本次授权内，见[许可范围](LICENSE-SCOPE.md)。
+
 ## 复现这个蝴蝶结
 
 想直接得到可编辑的模型？在项目根目录运行：
