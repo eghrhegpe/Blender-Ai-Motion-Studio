@@ -44,7 +44,7 @@ def cage_motion(i,key):
  rec=overlay.topo[i]
  return nearest_cage_motion(meshes[key][:,:3],np.array(rec['v']),np.array(rec['origins']))
 
-NO_MORPH_OPS=('ADD','CYL','TOR','CIRC','CRAD','APPLY')
+NO_MORPH_OPS=('ADD','CYL','TOR','CIRC','CRAD','APPLY','PLANE')
 _GEO_CACHE=OrderedDict()
 _FIT_CACHE=OrderedDict()
 _GEO_CACHE_MAX=6

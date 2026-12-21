@@ -92,18 +92,27 @@ def edit(ob,step,previous):
         bm=bmesh.from_edit_mesh(ob.data)
     if op in ('VERT','EDGE','FACE','CUT','LOOP','RING'):
         if op=='FACE':
+            bm.normal_update()
             normal=step['normal'] or '+Z'
             k='XYZ'.index(normal[-1])
             sign=-1 if normal.startswith('-') else 1
-            faces=[f for f in bm.faces if f.normal[k]*sign>.999]
-            item=nearest(bm,faces,step) if step['near'] else max(faces,key=lambda f:sign*center(f)[k])
-            bm.faces.active=item
-            chosen=[item]
-            focus=world@center(item)
+            thr=step.get('normal_tol',.999)
+            faces=[f for f in bm.faces if f.normal[k]*sign>thr]
+            if not faces:raise ValueError('No face matches normal filter')
+            near=step['near']
+            targets=near if near and isinstance(near[0],list) else [near]
+            picked=[]
+            for t in targets:
+                sub=dict(step);sub['near']=t
+                f=nearest(bm,faces,sub) if t else max(faces,key=lambda f:sign*center(f)[k])
+                if f not in picked:picked.append(f)
+            bm.faces.active=picked[0]
+            chosen=picked
+            focus=world@center(picked[0])
         else:
             near=step['near']
             targets=near if near and isinstance(near[0],list) else [near]
-            if len(targets)>1 and op not in ('VERT','EDGE'):raise ValueError('Multiple near targets need VERT or EDGE')
+            if len(targets)>1 and op not in ('VERT','EDGE'):raise ValueError('Multiple near targets need VERT, EDGE or FACE')
             picked=[]
             for t in targets:
                 sub=dict(step);sub['near']=t
@@ -153,6 +162,15 @@ def edit(ob,step,previous):
         for v in selected:v.select_set(v in keep)
         bm.select_flush_mode()
         focus=world@c
+    if op=='DEL':
+        mesh.select_mode(type='FACE')
+        bm=bmesh.from_edit_mesh(ob.data)
+        faces=[f for f in bm.faces if f.select]
+        if not faces:raise ValueError('Select faces before DEL')
+        focus=world@(sum((center(f) for f in faces),Vector())/len(faces))
+        bmesh.update_edit_mesh(ob.data)
+        mesh.delete(type='FACE')
+        bm=bmesh.from_edit_mesh(ob.data)
     if op=='I':mesh.inset(thickness=float(args[0]),depth=0,use_even_offset=True)
     if op=='E':
         delta=Vector([float(args[1]) if k==args[0] else 0 for k in 'XYZ'])

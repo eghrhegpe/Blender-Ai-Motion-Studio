@@ -1,0 +1,309 @@
+{
+  "tag": "A",
+  "blend": "/home/user/motion-studio-next/build/tshirt/preview/output/tshirt/model.blend",
+  "objects": {
+    "口袋": {
+      "verts": 96,
+      "edges": 192,
+      "faces": 98,
+      "euler": 2,
+      "components": 1,
+      "boundary_edges": 0,
+      "boundary_loops": 0,
+      "loops": [],
+      "nonmanifold_edges": 0,
+      "loose_edges": 0,
+      "volume": 0.000132,
+      "area": 0.02104,
+      "bbox": {
+        "lo": [
+          0.05,
+          -0.171,
+          0.425
+        ],
+        "hi": [
+          0.14,
+          -0.155,
+          0.525
+        ],
+        "size": [
+          0.09,
+          0.016,
+          0.1
+        ]
+      },
+      "self_overlap_pairs": 0,
+      "self_intersections_nonadjacent": 0,
+      "self_sample": [],
+      "thickness": null
+    },
+    "衣身": {
+      "verts": 4224,
+      "edges": 8320,
+      "faces": 4096,
+      "euler": 0,
+      "components": 1,
+      "boundary_edges": 256,
+      "boundary_loops": 2,
+      "loops": [
+        {
+          "edges": 128,
+          "verts": 128,
+          "center": [
+            0.0,
+            0.0,
+            0.0014
+          ],
+          "size": [
+            0.5167,
+            0.3203,
+            0.0189
+          ],
+          "deg_ok": true
+        },
+        {
+          "edges": 128,
+          "verts": 128,
+          "center": [
+            0.0,
+            0.0,
+            0.68
+          ],
+          "size": [
+            0.2056,
+            0.1275,
+            0.0
+          ],
+          "deg_ok": true
+        }
+      ],
+      "nonmanifold_edges": 0,
+      "loose_edges": 0,
+      "volume": -0.077289,
+      "area": 0.93213,
+      "bbox": {
+        "lo": [
+          -0.2707,
+          -0.1679,
+          -0.008
+        ],
+        "hi": [
+          0.2707,
+          0.1678,
+          0.68
+        ],
+        "size": [
+          0.5414,
+          0.3357,
+          0.688
+        ]
+      },
+      "self_overlap_pairs": 0,
+      "self_intersections_nonadjacent": 0,
+      "self_sample": [],
+      "thickness": null
+    },
+    "袖子": {
+      "verts": 192,
+      "edges": 320,
+      "faces": 128,
+      "euler": 0,
+      "components": 2,
+      "boundary_edges": 128,
+      "boundary_loops": 4,
+      "loops": [
+        {
+          "edges": 32,
+          "verts": 32,
+          "center": [
+            0.1708,
+            0.0,
+            0.5208
+          ],
+          "size": [
+            0.0508,
+            0.21,
+            0.2038
+          ],
+          "deg_ok": true
+        },
+        {
+          "edges": 32,
+          "verts": 32,
+          "center": [
+            0.4182,
+            0.0,
+            0.4592
+          ],
+          "size": [
+            0.0453,
+            0.1874,
+            0.1818
+          ],
+          "deg_ok": true
+        },
+        {
+          "edges": 32,
+          "verts": 32,
+          "center": [
+            -0.1708,
+            0.0,
+            0.5208
+          ],
+          "size": [
+            0.0508,
+            0.21,
+            0.2038
+          ],
+          "deg_ok": true
+        },
+        {
+          "edges": 32,
+          "verts": 32,
+          "center": [
+            -0.4182,
+            0.0,
+            0.4592
+          ],
+          "size": [
+            0.0453,
+            0.1874,
+            0.1818
+          ],
+          "deg_ok": true
+        }
+      ],
+      "nonmanifold_edges": 0,
+      "loose_edges": 0,
+      "volume": -0.011468,
+      "area": 0.32035,
+      "bbox": {
+        "lo": [
+          -0.4409,
+          -0.105,
+          0.3682
+        ],
+        "hi": [
+          0.4409,
+          0.105,
+          0.6227
+        ],
+        "size": [
+          0.8818,
+          0.21,
+          0.2545
+        ]
+      },
+      "self_overlap_pairs": 0,
+      "self_intersections_nonadjacent": 0,
+      "self_sample": [],
+      "thickness": null
+    },
+    "领口": {
+      "verts": 192,
+      "edges": 384,
+      "faces": 192,
+      "euler": 0,
+      "components": 1,
+      "boundary_edges": 0,
+      "boundary_loops": 0,
+      "loops": [],
+      "nonmanifold_edges": 0,
+      "loose_edges": 0,
+      "volume": 2.1e-05,
+      "area": 0.02031,
+      "bbox": {
+        "lo": [
+          -0.1047,
+          -0.0654,
+          0.6797
+        ],
+        "hi": [
+          0.1047,
+          0.0654,
+          0.6968
+        ],
+        "size": [
+          0.2093,
+          0.1308,
+          0.0171
+        ]
+      },
+      "self_overlap_pairs": 0,
+      "self_intersections_nonadjacent": 0,
+      "self_sample": [],
+      "thickness": null,
+      "pre_solidify": {
+        "verts": 96,
+        "edges": 160,
+        "faces": 64,
+        "euler": 0,
+        "components": 1,
+        "boundary_edges": 64,
+        "boundary_loops": 2,
+        "loops": [
+          {
+            "edges": 32,
+            "verts": 32,
+            "center": [
+              0.0,
+              0.0,
+              0.68
+            ],
+            "size": [
+              0.2069,
+              0.1283,
+              0.0
+            ],
+            "deg_ok": true
+          },
+          {
+            "edges": 32,
+            "verts": 32,
+            "center": [
+              0.0,
+              0.0,
+              0.696
+            ],
+            "size": [
+              0.2067,
+              0.1282,
+              0.0
+            ],
+            "deg_ok": true
+          }
+        ],
+        "nonmanifold_edges": 0,
+        "loose_edges": 0,
+        "volume": -0.00022,
+        "area": 0.00884,
+        "bbox": {
+          "lo": [
+            -0.1035,
+            -0.0641,
+            0.68
+          ],
+          "hi": [
+            0.1035,
+            0.0641,
+            0.696
+          ],
+          "size": [
+            0.2069,
+            0.1283,
+            0.016
+          ]
+        },
+        "self_overlap_pairs": 0,
+        "self_intersections_nonadjacent": 0,
+        "self_sample": [],
+        "thickness": null
+      }
+    }
+  },
+  "cross_object_overlaps": {
+    "口袋 / 衣身": 20,
+    "衣身 / 袖子": 200,
+    "衣身 / 领口": 156
+  }
+}
