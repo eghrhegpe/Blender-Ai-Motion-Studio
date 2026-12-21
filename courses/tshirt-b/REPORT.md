@@ -91,7 +91,7 @@
   build/tshirt-b/preview/output/tshirt-b/model.blend /tmp/screens_B B
 ```
 
-方案 A 位于 `/home/user/motion-studio-next`（分支 `course-tshirt`，已 rebase 到最新 `origin/master`）：`/opt/python3.12/bin/python studio.py preview tshirt --blender ...` 已复跑通过（84 步；404 暂停点；geometry OK）。
+方案 A 位于 `/home/user/motion-studio-next`（分支 `course-tshirt`，已合并最新 `origin/master`）：`/opt/python3.12/bin/python studio.py preview tshirt --blender ...` 已复跑通过（84 步；404 暂停点；geometry OK）。方案 B 分支已变基到同一 `origin/master` 并复跑 preview 与默认测试套件。
 
 ## 6. 测试与未解决风险
 
