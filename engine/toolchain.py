@@ -4,6 +4,7 @@ Resolution order: explicit argument -> environment variable -> PATH -> standard 
 Every lookup returns a command/path string or None; callers decide whether a missing tool is fatal.
 """
 from pathlib import Path
+import glob
 import os
 import shutil
 import sys
@@ -24,21 +25,28 @@ def _is_program(path):
 
 
 def _blender_candidates():
+    """Yield install locations in priority order.
+
+    Keep the fixed paths lazy: on a typical install the first existing path
+    wins before any directory glob touches HOME (slow on network filesystems).
+    """
     home = Path.home()
     if os.name == "nt":
-        found = []
         for variable in ("ProgramFiles", "ProgramFiles(x86)"):
             base = os.environ.get(variable, "C:/Program Files")
-            found.extend(sorted((Path(base) / "Blender Foundation").glob("Blender */blender.exe"), reverse=True))
-        found.append(Path(_LEGACY_WINDOWS_BLENDER))
-        return found
+            yield from sorted((Path(p) for p in glob.glob(str(Path(base) / "Blender Foundation" / "Blender */blender.exe"))), reverse=True)
+        yield Path(_LEGACY_WINDOWS_BLENDER)
+        return
     if sys.platform == "darwin":
-        return [Path("/Applications/Blender.app/Contents/MacOS/Blender"),
-                home / "Applications/Blender.app/Contents/MacOS/Blender"]
-    return [home / "bin/blender", home / "opt/blender/blender",
-            *sorted(home.glob("opt/blender-*/blender"), reverse=True),
-            *sorted(home.glob("blender-*/blender"), reverse=True),
-            Path("/usr/local/bin/blender"), Path("/snap/bin/blender")]
+        yield Path("/Applications/Blender.app/Contents/MacOS/Blender")
+        yield home / "Applications/Blender.app/Contents/MacOS/Blender"
+        return
+    yield home / "bin/blender"
+    yield home / "opt/blender/blender"
+    yield from sorted((Path(p) for p in glob.glob(str(home / "opt/blender-*/blender"))), reverse=True)
+    yield from sorted((Path(p) for p in glob.glob(str(home / "blender-*/blender"))), reverse=True)
+    yield Path("/usr/local/bin/blender")
+    yield Path("/snap/bin/blender")
 
 
 def find_blender():

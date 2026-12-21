@@ -7,14 +7,21 @@ from toolchain import blender_command
 from course_lock import LockHeld, course_lock
 cli = argparse.ArgumentParser()
 cli.add_argument("action", choices=["preview","frames","build","pack"])
-cli.add_argument("course", choices=sorted(p.stem for p in (root/"courses").glob("*/*.json") if p.parent.name==p.stem))
+cli.add_argument("course", metavar="COURSE")
 cli.add_argument("--version")
 cli.add_argument("--frame", nargs="+", type=int, help="frames only: zero-based movie frame numbers")
 cli.add_argument("--dest", type=Path, default=root/"releases")
-cli.add_argument("--blender",default=blender_command())
+cli.add_argument("--blender")
 cli.add_argument("--share", nargs="?", const="all", choices=["all","gif","vertical"],
                  help="build only: also render share derivatives (per-step and merged full-lesson GIF/WebP strips, per-step and merged 1080x1920 vertical clips)")
 args = cli.parse_args()
+if args.course in (".", "..") or Path(args.course).name != args.course:
+    cli.error(f"argument course: invalid choice: {args.course!r}")
+source=root/"courses"/args.course/(args.course+".json")
+if not source.is_file():
+    choices=sorted(p.stem for p in (root/"courses").glob("*/*.json") if p.parent.name==p.stem)
+    cli.error("argument course: invalid choice: %r (choose from %s)" %
+              (args.course, ", ".join(map(repr, choices))))
 if args.share and args.action!="build":
     cli.error("--share only applies to build")
 if args.action == "frames":
@@ -22,7 +29,6 @@ if args.action == "frames":
         cli.error("frames requires unique nonnegative --frame indices")
 elif args.frame is not None:
     cli.error("--frame only applies to frames")
-source=root/"courses"/args.course/(args.course+".json")
 base=root/"build"/args.course
 published=base/"output"/args.course
 work=base if args.action=="pack" else base/("preview" if args.action=="preview" else Path("runs")/f"{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}")
@@ -87,6 +93,7 @@ def draft_engine_hashes(folder):
 
 
 def draft_frames():
+    blender = args.blender if args.blender is not None else blender_command()
     raw = source.read_bytes()
     lesson = json.loads(raw)
     # Only these presentation fields can change without a new checked snapshot.
@@ -124,7 +131,7 @@ def draft_frames():
             if engine_hashes(frozen) != engine_id:
                 cli.error("Engine changed while starting draft; retry")
             with timed("draft-blender-export"):
-                subprocess.run([args.blender, "-b", "--factory-startup", "--python-exit-code", "1",
+                subprocess.run([blender, "-b", "--factory-startup", "--python-exit-code", "1",
                                 "--python", frozen/"export.py", "--", stage/source.name],
                                cwd=stage, check=True)
             with timed("draft-geometry-check"):
@@ -158,7 +165,8 @@ def build(action):
     work.mkdir(parents=True, exist_ok=True)
     course = work/source.name
     shutil.copy2(source, course)
-    native = [args.blender, "-b", "--factory-startup", "--python-exit-code", "1", "--python"]
+    blender = args.blender if args.blender is not None else blender_command()
+    native = [blender, "-b", "--factory-startup", "--python-exit-code", "1", "--python"]
     if action == "preview":
         with timed("blender-export"):
             subprocess.run([*native, root/"engine/export.py", "--", course], cwd=work, check=True)
