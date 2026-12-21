@@ -25,6 +25,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
@@ -80,6 +81,45 @@ class PerfContractTest(unittest.TestCase):
         for name, spec in self.contracts["scenarios"].items():
             self.assertIn("targets", spec, name)
             self.assertIn("ceilings", spec, name)
+
+    def test_camera_motion_does_not_repack_material_geometry(self):
+        measured = pp.scenario_camera_only(self.perf, self.gpu, self.fixture, frames=5)
+        self.assertEqual(measured["counters"]["gpu.render"], 5)
+        self.assertEqual(measured["counters"]["gpu.material_pack"], 1)
+
+    def test_failed_material_write_does_not_leave_a_stale_cache_hit(self):
+        import numpy as np
+
+        gpu = self.gpu
+        a = np.array([[-1, -1, 0, 0, 0, 1, 1, 0],
+                      [1, -1, 0, 0, 0, 1, 1, 0],
+                      [0, 1, 0, 0, 0, 1, 1, 0]], dtype="f")
+        b = a.copy()
+        b[:, 7] = 1
+
+        def draw(rows):
+            return gpu.render([rows], (1, 0, 0), (0, 1, 0), (0, 0, 1),
+                              (480, 405), 140, (.3, .3, .3), 1., 0, 0, [],
+                              palette=[(.6, .1, .1), (.1, .1, .7)]).tobytes()
+
+        buf = gpu.matbuf
+
+        class InterruptedUpload:
+            def write(self, payload):
+                buf.write(payload)
+                raise RuntimeError("injected failure after material write")
+
+        gpu.reset_upload_cache()
+        try:
+            original = draw(a)
+            self.assertNotEqual(draw(b), original, "fixture must show a material change")
+            self.assertEqual(draw(a), original)
+            with patch.object(gpu, "matbuf", InterruptedUpload()):
+                with self.assertRaisesRegex(RuntimeError, "injected failure"):
+                    draw(b)
+            self.assertTrue(draw(a) == original, "material A must be uploaded after interrupted B")
+        finally:
+            gpu.reset_upload_cache()
 
     # ---- Part 2: fault injection ----------------------------------------------------
 

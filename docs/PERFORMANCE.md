@@ -57,6 +57,15 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 
 ---
 
+### 1.2 固定画质下的额外去重
+
+- 离线渲染：镜头变化的五帧仍绘制、读回各五次，材质顶点数据只打包一次。材料变更、几何变更仍重新判定；材质写入失败不保留旧缓存命中。
+- 跟练页：同一姿态下误选或重复选边只更新反馈，不重建几何。换选区、换回合或切换隔离会按新状态上传。缓存仅保留当前缓冲的对应状态。
+- 测试入口：`python run_tests.py --keep-going` 可在失败后继续报告其他已选的独立套件。任何阻断项失败时仍退出 1；不加此参数时维持原有的首个错误即停止。原生 Blender 回放判据未放宽。
+
+复验：`python test_perf_contract.py`、`python -m unittest test_run_tests`、
+`python run_tests.py --keep-going --strict-perf --browser`（需要 Blender、FFmpeg 和 Chromium/Edge）。这些是操作次数和结果一致性证据，不是整课耗时推算。
+
 ## 2. 文件与计数器
 
 | 文件 | 作用 |
@@ -156,7 +165,7 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 
 - **更新基线（只降不升）**：优化落地后用 `python perf_probe.py --level L0 --init-contracts` 重新生成 `perf/contracts.json`（本轮还会把已达成的整数 target 自动写为 ceiling；缺文件时只能显式初始化；已有契约时不得删除任何旧计数键或抬高上限）。提交时把 `perf/contracts.json` 与 `perf/baseline.json` 一并提交。
 - **新增契约**：在 `engine/*` 的架构关键点加 `perf.inc('名字')`，在 `perf_probe.py` 的 `COUNTER_KEYS`/`ZERO_CEILINGS`/`TARGETS` 登记，并在 `test_perf_contract.py` 加一条故障注入（先证明它能红）。
-- **回归套件**：`python run_tests.py` 把 `test_perf_contract.py` 与 `test_perf_verdict` 列为审计项（默认运行、失败只出 `WARN`；加 `--strict-perf` 或 `--strict` 才当门禁）。`test_share.py` 与 `test_bow_transfer.py` 属于按需套件（`--share` / `--research`），`--all` 用于发布前全开并升级审计项。L2 全量课程仍由 `python run_tests.py --full` 负责。`test_native_replay.py` 的 skirt same-version 偶发求值网格漂移是上游已知问题（已在未修改提交上复现），不属性能改动引入；跑全量回归时若停在此处，可单独继续跑其余套件：`python test_edits.py`、`python test_bow_intent.py`、`python test_bow_transfer.py`、`python test_course.py`、`python test_share.py`、`python test_camera_track.py`、`python test_studio_timing.py`、`python test_frame_preview.py`。
+- **回归套件**：`python run_tests.py` 把 `test_perf_contract.py` 与 `test_perf_verdict` 列为审计项（默认运行、失败只出 `WARN`；加 `--strict-perf` 或 `--strict` 才当门禁）。`test_share.py` 与 `test_bow_transfer.py` 属于按需套件（`--share` / `--research`），`--all` 用于发布前全开并升级审计项。L2 全量课程仍由 `python run_tests.py --full` 负责。`test_native_replay.py` 的 skirt same-version 偶发求值网格漂移是上游已知问题（已在未修改提交上复现），不属性能改动引入；使用 `--keep-going` 可继续运行已选套件，也可按需单测：`python test_edits.py`、`python test_bow_intent.py`、`python test_bow_transfer.py`、`python test_course.py`、`python test_share.py`、`python test_camera_track.py`、`python test_studio_timing.py`、`python test_frame_preview.py`。
 
 ---
 

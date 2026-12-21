@@ -55,7 +55,8 @@ const viewport=gl&&(()=>{
  const steps=geometry[2].steps
  const assist=createAssist(canvas,btn('help'))
  let surface,targets3d=[],result
- let wide=0,baseDepth=1
+ let wide=0,baseDepth=1,buffered=null
+ canvas.addEventListener('webglcontextlost',()=>{buffered=null})
  function travel(f,force=false){
   const [n,pose]=frame
   if(!auto||!pose||!center)return
@@ -86,48 +87,58 @@ const viewport=gl&&(()=>{
   if(!manual)orient()
   wide=0
   if(!all.length){
-   center=null;batches=[];gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+   buffered=null;center=null;batches=[];gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
    btn('object').textContent='空场景'
    return
   }
-  let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
-  const bins=Array.from({length:10},()=>[])
-  objects.forEach(([key,name],idx)=>{
-   const [base,edges,tris]=pieces[key],active=idx===objects.length-1&&!!pose
-   const verts=active&&pose[3]||base,[vs,es,fs]=active?pose[4]:[[],[],[]]
-   const faces=new Set(fs),lines=new Set(es)
-   const targets=new Set(active&&pose[2]===n+1?(exercise?.edges||guide?.edges):[])
-   if(targets.size){
-    surface=[verts,tris,edges]
-    for(const j of targets)targets3d.push(edges[j].map(k=>verts[k]))
-   }
-   const ghost=guide&&!active
-   for(const p of verts)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
-   for(const [a,b,c,f] of tris) bins[ghost?6:active?faces.has(f)&&!exercise?2:1:0].push(...verts[a],...verts[b],...verts[c])
-   edges.forEach(([a,b],j)=>bins[ghost?7:targets.has(j)?(exercise?.picked.has(j)?9:exercise?.round?3:8):active&&!exercise&&lines.has(j)?4:3].push(...verts[a],...verts[b]))
-   if(active&&!exercise)for(const j of vs)bins[5].push(...verts[j])
-  })
-  // Keep translation and uniform scaling visible even for a single object.
-  if(pose){
-   for(const index of [n-1,n]){
-    if(index<0)continue
-    const [key,name]=frames[index].at(-1)
-    if(solo&&name!==all.at(-1)[1])continue
-    for(const p of pieces[key][0])for(let k=0;k<3;k++){
-     lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])
+  // Keep just the geometry in the current GPU buffer. Wrong/duplicate answers
+  // change feedback, but not the pose, guide, isolation or selection bins.
+  const key=[n,pose,solo,guide,exercise,exercise?.round,...(exercise?.picked||[])]
+  if(buffered&&key.length===buffered.key.length&&key.every((value,j)=>value===buffered.key[j])){
+   center=buffered.center;radius=buffered.radius
+   surface=buffered.surface;targets3d=buffered.targets3d
+  }else{
+   buffered=null
+   let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
+   const bins=Array.from({length:10},()=>[])
+   objects.forEach(([key,name],idx)=>{
+    const [base,edges,tris]=pieces[key],active=idx===objects.length-1&&!!pose
+    const verts=active&&pose[3]||base,[vs,es,fs]=active?pose[4]:[[],[],[]]
+    const faces=new Set(fs),lines=new Set(es)
+    const targets=new Set(active&&pose[2]===n+1?(exercise?.edges||guide?.edges):[])
+    if(targets.size){
+     surface=[verts,tris,edges]
+     for(const j of targets)targets3d.push(edges[j].map(k=>verts[k]))
+    }
+    const ghost=guide&&!active
+    for(const p of verts)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
+    for(const [a,b,c,f] of tris) bins[ghost?6:active?faces.has(f)&&!exercise?2:1:0].push(...verts[a],...verts[b],...verts[c])
+    edges.forEach(([a,b],j)=>bins[ghost?7:targets.has(j)?(exercise?.picked.has(j)?9:exercise?.round?3:8):active&&!exercise&&lines.has(j)?4:3].push(...verts[a],...verts[b]))
+    if(active&&!exercise)for(const j of vs)bins[5].push(...verts[j])
+   })
+   // Keep translation and uniform scaling visible even for a single object.
+   if(pose){
+    for(const index of [n-1,n]){
+     if(index<0)continue
+     const [key,name]=frames[index].at(-1)
+     if(solo&&name!==all.at(-1)[1])continue
+     for(const p of pieces[key][0])for(let k=0;k<3;k++){
+      lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])
+     }
     }
    }
+   center=lo.map((x,k)=>(x+hi[k])/2)
+   radius=Math.max(.00001,Math.hypot(...hi.map((x,k)=>x-lo[k]))/2)
+   const data=new Float32Array(bins.flat())
+   gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
+   let offset=0
+   batches=bins.map(b=>{const start=offset;offset+=b.length/3;return [start,b.length/3]})
+   if(!gl.isContextLost())buffered={key,center,radius,surface,targets3d}
   }
-  center=lo.map((x,k)=>(x+hi[k])/2)
-  radius=Math.max(.00001,Math.hypot(...hi.map((x,k)=>x-lo[k]))/2)
   depth=radius
   baseDepth=depth*2
   if(guide)travel(displayed,true)
   canvas.dataset.focus=guide?.label||''
-  const data=new Float32Array(bins.flat())
-  gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
-  let offset=0
-  batches=bins.map(b=>{const start=offset;offset+=b.length/3;return [start,b.length/3]})
   btn('object').textContent=(!pose&&!solo?'整体':all.at(-1)[1])+'　·　'+(guide?.label||objects.length+' 件')
   draw()
  }

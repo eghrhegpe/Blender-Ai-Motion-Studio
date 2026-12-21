@@ -7,10 +7,11 @@
     python run_tests.py --share       # also run test_share.py (optional share assets, ~2.5 min)
     python run_tests.py --research    # also run test_bow_transfer.py (research benchmark, ~7 s)
     python run_tests.py --all         # release pass: --browser --full --share --research --strict
+    python run_tests.py --keep-going  # report independent suites after failure; still exit nonzero
     python run_tests.py --blender /path/to/blender --browser-path /path/to/chrome
 
 Gate responsibilities (three tiers):
-    gate    - the core tutorial promise (build, replay, publish). Blocking by default; stops at first failure.
+    gate    - the core tutorial promise (build, replay, publish). Blocking; stops at first failure unless --keep-going.
     audit   - engineering hygiene (docs links, performance contracts). Runs by default, warns only;
               --strict, --strict-docs or --strict-perf makes it blocking.
     opt-in  - slow, optional-feature or research suites; runs only with its flag.
@@ -42,7 +43,7 @@ AUDITS = (
 # Core gates: if one fails, stop and return non-zero. Keep this list small and about lesson delivery.
 GATES = (
     ("unit tests", [sys.executable, "-m", "unittest", "test_publish", "test_publish_crash",
-                    "test_course_library", "test_toolchain"]),
+                    "test_course_library", "test_toolchain", "test_run_tests"]),
     ("test_edits.py", [sys.executable, "test_edits.py"]),
     ("test_native_replay.py", [sys.executable, "test_native_replay.py"]),
     ("test_bow_intent.py", [sys.executable, "test_bow_intent.py"]),
@@ -109,6 +110,8 @@ def main():
                         help="release pass: --browser --full --share --research --strict")
     parser.add_argument("--blender", help=f"Blender executable or command (sets {BLENDER_ENV} for children)")
     parser.add_argument("--browser-path", help=f"browser executable or channel (sets {BROWSER_ENV} for children)")
+    parser.add_argument("--keep-going", action="store_true",
+                        help="run other requested suites after failure without changing the exit status")
     args = parser.parse_args()
     if args.all:
         args.strict = args.strict_docs = args.strict_perf = True
@@ -128,53 +131,43 @@ def main():
     if not blender:
         print("warning: Blender-dependent tests will fail until Blender is available", flush=True)
 
-    results = []
-    stopped = False
-
-    # Audits first: cheap feedback that warns without blocking unless promoted.
-    for label, command, strict_flag in AUDITS:
-        required = args.strict or getattr(args, strict_flag)
-        result = run(label, command, required=required)
-        results.append((label, result))
-        if result is False:
-            stopped = True
-            break
-
-    if not stopped:
-        for label, command in GATES:
-            if not run(label, command):
-                results.append((label, False))
-                stopped = True
-                break
-            results.append((label, True))
-
-    if not stopped and args.browser:
-        ok = browser_smoke()
-        results.append(("browser smoke", ok))
-        stopped = not ok
-    if not stopped and args.full:
+    suites = [(label, command, args.strict or getattr(args, flag))
+              for label, command, flag in AUDITS]
+    suites.extend((label, command, True) for label, command in GATES)
+    if args.browser:
+        suites.append(("browser smoke", None, True))
+    if args.full:
         command = [sys.executable, "test_lessons.py"]
         if args.browser:
             command.append("--browser")
-        ok = run("full lessons", command)
-        results.append(("full lessons", ok))
-        stopped = not ok
-    if not stopped and args.share:
-        ok = run("test_share.py", [sys.executable, "test_share.py"])
-        results.append(("test_share.py", ok))
-        stopped = not ok
-    if not stopped and args.research:
-        ok = run("test_bow_transfer.py", [sys.executable, "test_bow_transfer.py"])
-        results.append(("test_bow_transfer.py", ok))
-        stopped = not ok
+        suites.append(("full lessons", command, True))
+    if args.share:
+        suites.append(("test_share.py", [sys.executable, "test_share.py"], True))
+    if args.research:
+        suites.append(("test_bow_transfer.py", [sys.executable, "test_bow_transfer.py"], True))
+
+    results = []
+    not_reached = []
+    failed = False
+    # Only top-level suites are independent. The browser smoke still needs
+    # its small course build to succeed before running its browser assertions.
+    for label, command, required in suites:
+        if failed and not args.keep_going:
+            not_reached.append(label)
+            continue
+        ok = browser_smoke() if command is None else run(label, command, required=required)
+        results.append((label, ok))
+        failed |= ok is False
 
     print("\n==== summary ====")
     for label, ok in results:
         state = "WARN" if ok is None else "PASS" if ok else "FAIL"
         print(f"{state}  {label}")
+    for label in not_reached:
+        print(f"SKIP  {label}")
     if any(ok is None for _, ok in results):
         print("Audit checks reported issues; rerun with --strict to make them blocking.")
-    if stopped:
+    if not_reached:
         print("Stopped at the first failure.")
     skipped = []
     if not args.browser:
@@ -187,7 +180,7 @@ def main():
         skipped.append("test_bow_transfer.py (--research)")
     if skipped:
         print("Not run (opt-in): " + ", ".join(skipped))
-    return 0 if all(ok is not False for _, ok in results) else 1
+    return int(failed)
 
 
 if __name__ == "__main__":

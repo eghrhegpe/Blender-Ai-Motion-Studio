@@ -155,28 +155,37 @@ matmesh=ctx.vertex_array(pmat,[(matbuf,'3f 1f','point','mat')])
 _mesh_payload=None
 _mat_payload=None
 _palette_payload=None
+_mat_key=(None,None)
 def reset_upload_cache():
- global _mesh_payload,_mat_payload,_palette_payload
+ global _mesh_payload,_mat_payload,_palette_payload,_mat_key
  _mesh_payload=_mat_payload=_palette_payload=None
+ _mat_key=(None,None)
 def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=()):
- global _mesh_payload,_mat_payload,_palette_payload
+ global _mesh_payload,_mat_payload,_palette_payload,_mat_key
  perf.inc('gpu.render')
  for pr in (p,prog,pmat):
   for k,v in dict(right=right,up=up,eye=eye,origin=origin,zoom=zoom).items():pr[k].value=tuple(v) if k!='zoom' else v
  f.use();f.clear();ctx.enable(gl.DEPTH_TEST)
  if rows:
-  a=np.ascontiguousarray(np.vstack(rows).astype('f'))
+  a=np.ascontiguousarray(np.vstack(rows),dtype='f')
   if a.shape[1]<8:a=np.column_stack([a,np.zeros(len(a),'f')])
-  payload=np.ascontiguousarray(a[:,:7]).tobytes()
+  payload=a[:,:7].tobytes()
   if payload!=_mesh_payload:
    perf.inc('gpu.mesh_upload');perf.inc('gpu.mesh_vertices',len(a))
+   _mesh_payload=None
    buf.write(payload);_mesh_payload=payload
   mesh.render(vertices=len(a))
   matf.use();matf.clear(depth=1.,color=(0.,0.,0.,0.))
-  matpayload=np.ascontiguousarray(np.column_stack([a[:,:3],a[:,7]])).tobytes()
-  if matpayload!=_mat_payload:
-   perf.inc('gpu.mat_upload')
-   matbuf.write(matpayload);_mat_payload=matpayload
+  # A material buffer depends on mesh positions and material IDs, not the camera.
+  mat_ids=a[:,7].tobytes()
+  if _mat_key[0] is not _mesh_payload or _mat_key[1]!=mat_ids:
+   perf.inc('gpu.material_pack')
+   matpayload=np.column_stack((a[:,:3],a[:,7])).tobytes()
+   if matpayload!=_mat_payload:
+    perf.inc('gpu.mat_upload')
+    _mat_key=(None,None);_mat_payload=None
+    matbuf.write(matpayload);_mat_payload=matpayload
+   _mat_key=(_mesh_payload,mat_ids)
   matmesh.render(vertices=len(a))
  ctx.disable(gl.DEPTH_TEST);out.use();geo.use();matgeo.use(location=1)
  for k,v in dict(finish=finish,selected=selected,ground=ground,count=len(blobs),nmats=min(8,len(palette))).items():prog[k].value=v
@@ -186,6 +195,7 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
  pal=m.tobytes()
  if pal!=_palette_payload:
   perf.inc('gpu.material_data')
+  _palette_payload=None
   prog['mats'].write(pal);_palette_payload=pal
  tt=np.empty((8,3),'f');tt[:]=base
  for j,c in enumerate(tints or []):tt[j]=c
