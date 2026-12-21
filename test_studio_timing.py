@@ -75,6 +75,14 @@ class StudioTimingTest(unittest.TestCase):
         self.assertEqual({key: self.camera_modes[key] for key in ("check.py", "render.py", "page.py")},
                          {"check.py": "write", "render.py": "read", "page.py": "read"})
 
+    def test_invalid_course_is_rejected_before_lookup_or_build(self):
+        with self.assertRaises(SystemExit) as caught:
+            self.run_cli("preview", "missing")
+        self.assertEqual(caught.exception.code, 2)
+        self.assertIn("invalid choice: 'missing'", self.stderr.getvalue())
+        self.assertIn("'demo'", self.stderr.getvalue())
+        self.assertEqual(self.camera_modes, {})
+
     def test_failed_geometry_never_starts_render_or_page(self):
         self.fault = "check.py"
         with self.assertRaises(subprocess.CalledProcessError):

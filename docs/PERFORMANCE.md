@@ -133,6 +133,14 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 
 复验：`python -m unittest test_geometry_pool test_web_track`；`python studio.py build skirt` 后可断网从解压目录打开 `index.html` 检查拖动、跳步与选边。
 
+### 1.10 建模前的查找与选择器
+
+- **Blender 可执行文件查找**：`toolchain._blender_candidates()` 改为按优先级惰性产出安装位置，固定路径命中后不再扫描 HOME（云主机 HOME 的 `listdir` 约 8 ms）。同一台机器、未设 `MOTION_STUDIO_BLENDER`、`/home/user/bin/blender` 存在时，`find_blender()` 中位耗时 38.4→13.6 ms（约 2.8×）；剩余主要成本是必须保留优先级的 `PATH` 查找。`studio.py --help` 整进程墙钟 157→88 ms（含约 50 ms Python 启动，约 1.8×）。
+- **课程名与 Blender 参数延迟解析**：`studio.py` 不再在 argparse 建表时 glob 全部 `courses/*/*.json`（该机器约 21 ms），也不在 `--help`/`pack`/显式 `--blender` 时解析默认 Blender；正常课程只做一次直接文件检查，非法课程名仍列出可选课程并返回 2。正常 preview 的建模前查找从约 59 ms 降到约 15 ms；端到端仍由 Blender 启动、逐步快照和渲染主导，不能把两者相加当作整课加速。
+- **目标选择器 `nearest`**：一次编辑内的多个 `near` 目标共享同一次包围盒扫描；包围盒改为单趟遍历，顶点/边/面中心直接算标量平方距离，仍保留原顺序与并列时先到优先。80×80 网格合成夹具：单目标顶点 4.4→2.0 ms、边 8.3→6.0 ms、面 4.3→2.3 ms；4 个目标顶点 17.6→4.1 ms（约 4×）。真实 T 恤/裙课的控制笼较小，查找本身仅约 7/13 ms，属于可扩展性整理，不构成端到端提速。
+
+复验：`python -m unittest test_toolchain test_studio_timing test_edits`；`python run_tests.py --keep-going`。
+
 ## 2. 文件与计数器
 
 | 文件 | 作用 |
@@ -140,7 +148,8 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 | `engine/perf.py` | 进程内计数器 `inc/get/snapshot/reset` + `timer`；每次事件就是一次 dict 自增，常驻开启。 |
 | `engine/gpu.py`、`engine/film.py`、`engine/cut.py`、`engine/typeface.py`、`engine/lesson_ir.py`、`engine/page.py` | 计数器插桩；第二轮在相同文件内落地零视觉变化优化（见 1.1）。第一轮夹具 19 帧像素 SHA-256 与改动前逐字节一致；第二轮 cup 23 张样张、`.camera-track.npy` 与 page 产物亦逐字节一致。 |
 | `engine/playback.js`、`engine/assist.js`、`engine/viewer.js` | 跟练页运行时：二分查找替代线性扫描、遮挡测试复用投影点列、静态场景层预编译与 scratch 复用；`viewport.stats` 暴露浏览器操作计数（Node/浏览器内等价性已验证）。 |
-| `studio.py` | 阶段编排：`check`/`cut samples`/`page` 通过 `run_track(..., "write"/"read")` 共享同一份相机轨迹。 |
+| `studio.py` | 阶段编排：`check`/`cut samples`/`page` 通过 `run_track(..., "write"/"read")` 共享同一份相机轨迹；建模前按需解析课程路径和 Blender 路径。 |
+| `engine/toolchain.py`、`engine/mesh_ops.py` | 惰性 Blender 安装位置查找；共享包围盒的选择器查找（见 1.10）。 |
 | `perf_probe.py` | 统一入口：合成夹具生成、L0 场景、L1 八个探针、硬超时子进程、报告输出、契约初始化。L0 各场景开始前调用 `gpu.reset_upload_cache()` 保证冷测；`--init-contracts` 对已达成的整数 target 自动收紧 ceiling。 |
 | `perf/contracts.json` | L0 确定性上限（ratchet 地板）+ 架构目标；由 `--init-contracts` 从实测生成。 |
 | `perf/baseline.json` | 第二轮优化后标定（云主机 4 核 llvmpipe，独占无并发）的完整机器可读报告。 |

@@ -35,6 +35,21 @@ class BlenderLookupTest(unittest.TestCase):
                     mock.patch.object(toolchain, "_blender_candidates", return_value=[program]):
                 self.assertEqual(toolchain.find_blender(), str(program))
 
+    def test_fixed_install_short_circuits_home_globs(self):
+        if os.name == "nt" or sys.platform == "darwin":
+            self.skipTest("POSIX fixed install path check")
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            program = home / "bin" / "blender"
+            program.parent.mkdir()
+            program.write_text("#!/bin/sh\n")
+            program.chmod(0o755)
+            with mock.patch.object(toolchain.Path, "home", return_value=home), \
+                    mock.patch.object(toolchain.shutil, "which", return_value=None), \
+                    mock.patch.object(toolchain.Path, "glob", side_effect=AssertionError("scanned HOME")), \
+                    mock.patch.dict(os.environ, {toolchain.BLENDER_ENV: ""}):
+                self.assertEqual(toolchain.find_blender(), str(program))
+
     def test_missing_blender_is_reported_without_crashing_argparse(self):
         with mock.patch.dict(os.environ, {toolchain.BLENDER_ENV: ""}), \
                 mock.patch.object(toolchain.shutil, "which", return_value=None), \
