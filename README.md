@@ -1,4 +1,4 @@
-# Motion Studio · V19
+# Motion Studio · V21
 
 **一次 AI 建模，不再只产生一个最终模型，而是产生一份可以重现、检查、观察和学习的完整建模过程。**
 
@@ -41,7 +41,11 @@ AI 根据建模目标研究方法、规划操作步骤，通过 Blender 的 Pyth
     python studio.py build chair
     python studio.py pack chair --version V14.1
 
-把 chair 换成 cup 即可构建杯子。preview 重新导出并在 build/<id>/preview/ 生成封面、每步结束帧和片尾。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
+把 chair 换成 cup 即可构建杯子。preview 重新导出并在 build/<id>/preview/ 生成封面、每步结束帧和片尾。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。加 `--share` 会额外生成每步与整课合并版 GIF/WebP 及竖屏短片，见「V21 分享格式」。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
+
+新构建的离线包包含 `replay.py`、`replay.json` 和 `build-inputs.json`。构建先冻结课程与引擎，再用**同一份**独立脚本驱动 Blender 生成成品。打包不会重新生成回放；课程或引擎有变动、成品与凭据不符，或旧构建没凭据时，先重新 build。静音版仍只放在发布目录，不放进离线 ZIP。
+
+无窗口 Linux 验证可设置 `MOTION_STUDIO_GL_BACKEND=egl`，并用 `MOTION_STUDIO_FONT`、`MOTION_STUDIO_FONT_BOLD` 指定可用的中文字体文件；字体合集可用 `MOTION_STUDIO_FONT_INDEX` 选字面。未设置时保持原 Windows 默认值。
 
 ## 写一节课
 
@@ -112,6 +116,23 @@ AI 根据建模目标研究方法、规划操作步骤，通过 Blender 的 Pyth
 - 顶层 `materials` 声明最多 8 个材质槽（name + 0–1 的 color）；`MAT 1` 给选中对象/面指定材质槽。导出 mesh.json 第 7 列写面材质索引，GPU 用单独一趟 `matgeo` 材质索引纹理 + `mats[8]` 调色板逐面着色；与原 per-object `colors` 的 `tint[8]` 共存：物体色作底，面材质槽非 0 时覆盖。
 - `WIRE` 在物体模式叠加亮色线框（Shift+Alt+Z），左下角显示顶点/边/面与四边面统计；`check.py` 额外断言 SPLIT 后快照对象数 +1 且网格变小。
 
+## 脱离 Motion Studio 重放
+
+从仓库生成单个 Python 文件，然后可把它拷到另一台只装有 Blender 的机器：
+
+```sh
+python engine/native_replay.py courses/cup/cup.json --out cup-replay.py
+blender --background --factory-startup --python-exit-code 1 --python cup-replay.py -- --output cup-native
+```
+
+把 `cup` 换成 `skirt` 可重放百褶裙。不需要课程 JSON、仓库、Node.js、FFmpeg 或另外安装的 Python 包。脚本内嵌生成时的课程和现有建模引擎，不重新实现一份操作解释器。从新开的 Blender 后台进程执行；不要在正在编辑的 Blender 窗口运行。输出目录必须不存在，回放失败不会替换已有成品。
+
+输出包含可编辑的 `model.blend`、逐步几何和选区记录 `mesh.json`、`wire.json`、`topology.json`，以及带实际 Blender 版本和输入摘要的 `replay.json`。如果留下 `.incomplete`，不要使用那份未完成的目录。这个入口验证几何重放，不代替视频、跟练页验收，也不保证对应的 Blender 界面快捷键、选区初始锚点及参数完全等价。
+
+`python test_native_replay.py --blender <路径> --other-blender <第二版路径>` 对照原生导出与独立重放，核对两课的各步几何、选区身份和重新打开成品后的对象；不把顶点索引、三角剖分顺序或 `.blend` 字节作为跨版一致性的标准。
+
+百褶裙第 6 步的原生对照：以圆环 **+X 顶点为活动顶点**，间隔式弃选的间隔设为一选一跳、偏移设为 **1**。在已核对的两版中，偏移 0 也选 16 点，但选中的恰好是另一半。此结论来自原生操作器实测，不是逐鼠标跟练验收。
+
 ## 开发与备份
 
 engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Blender 导出，timeline.py 和 pointer.py 编排输入，film.py、gpu.py、overlay.py、cut.py 绘制，render.py 与 page.py 输出。engine/check.py 对照 Blender 快照验证操作结果。build/ 可重建。releases/ 和 archive/ 不在 Git 中，需要另行备份。
@@ -162,3 +183,27 @@ Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤�
 右侧「自动聚焦」依据 Blender 选区和目标点取景。普通过渡 22 帧，倒角推近 30 帧，退出编辑模式用 36 帧恢复全景和周围物体的不透明度。镜头按视频帧号采样，支持反向定位。启用系统减少动态效果时直接切换机位。
 
 拖动可接管角度，滚轮和右键可调整缩放及平移，双击复位并恢复自动朝向。用办公桌第 24–25、61–64 步检查转场。安装 Playwright 后运行 python test_focus.py releases/desk-V19/index.html 可用 Edge 复测镜头和交互。
+
+## V21 分享格式（GIF / WebP / 竖屏短片，含整课合并版）
+
+    python studio.py build cup --share
+    python studio.py build cup --share gif
+    python studio.py build cup --share vertical
+
+`--share` 在 build 的 page 之后调用 engine/share.py，把分享衍生物写进 output/<课程>/share/，与主产物在同一次原子发布里切换；pack 会把 share/ 一并收进 releases/<课程>-<版本>/ 和 offline.zip。预览、打包和普通 build 不受影响，`--share` 只允许用于 build。`--share gif` 只生成论坛动图（单步 + 合并版），`--share vertical` 只生成竖屏短片（单步 + 合并版）。
+
+单步版（按步骤切条）：
+
+- `step-NN.gif`：480×537、12fps、无限循环，实测约 0.1–1.3 MB/步（cup 21 步共约 13 MB）。上方 480×405 是主视频左侧 960×810 视口的等比缩小（指针、按键浮层、×6 放大镜与模式栏已在主视频里烘焙，直接复用）；下方 132px 在目标分辨率原生排版：步骤标题、`NN / 总数`、按键帽（当前键琥珀色、已按过水绿、未按灰）与当前按键提示。适合传统论坛、贴吧、IM 内嵌。
+- `step-NN.webp`：同帧同版式的动画 WebP（q72），实测体积约为 GIF 的 1/5–1/10（cup 每步 21–119 KB，21 步合计约 1.3 MB），支持 WebP 的现代论坛优先发它。
+- `vertical/step-NN.mp4`：1080×1920、30fps、H.264 yuv420p + AAC 48kHz，每步一条（1.9–8 秒，天然低于 Shorts/抖音 3 分钟限制），实测 110–380 KB/步（cup 21 步合计约 5.0 MB）。版式：章节头、进度条、视口放大 1.125× 到 1080×911、68px 标题、最多两行按键帽与当前提示；顶部约 140px、底部 1640px 以下留空，避开平台状态栏与按钮文案。
+
+合并版（整门课的步骤按顺序连成一条，只含步骤段、不含片头片尾；进度条与 `NN / 总数` 一路走到最后一步）：
+
+- `full.gif`：与单步同版式的 480×537、12fps 无限循环 GIF。cup 21 步实测 99.0 秒 / 1188 帧 / 11.5 MB。体积超过多数图文平台的单图上限（常见 5 MB），适合存档、大图平台或支持外链的场合；发帖看整段流程时优先用 `full.webp`，或把 `step-NN.gif` 分楼发。
+- `full.webp`：与 full.gif 同帧同版式的动画 WebP（q72），cup 实测约 1.23 MB（约为 full.gif 的 1/9），是体积受限论坛发「整课合并版」的首选。
+- `vertical/full.mp4`：整门课的 1080×1920、30fps、H.264 yuv420p + AAC 48kHz + faststart 竖屏教学视频，时长等于各步之和，音轨取自 lesson.mp4 同一区间。cup 实测 99.0 秒 / 2970 帧 / 4.9 MB。适合竖屏平台整课投稿；单条时长会超过平台上限（如 Shorts 3 分钟）的课程，仍用 `vertical/step-NN.mp4` 分步发。
+- `manifest.json`：`steps` 记录每步 `gif / webp / vertical`，`merged` 记录合并版的 `gif / webp / vertical` 文件名、字节数、帧数与总时长。`使用说明.txt` 给拿到离线包的人看。
+- 横屏完整课仍是 `lesson.mp4`（1440×810、30fps、H.264 + AAC + faststart，含片头片尾），已满足 B 站开放平台投稿规范（MP4、yuv420 8bit、关键帧 ≤10 秒、音频 ≤320kbps / 48kHz），直接上传即可。
+
+share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta.json（步骤标题、按键、提示、每个 cue 的帧号与行号），只用 ffmpeg 与 Pillow，不创建 OpenGL 上下文。主视频的逐帧渲染、1440×810 契约与页面完全没动；换版式只需改 share.py 里的 compact_frame / vertical_frame；单步与合并版共用同一套 `encode_gif` / `encode_vertical`（传入一段或多段步骤计划）。`python test_share.py` 在临时目录用三步课验证单步与合并版 GIF/WebP/1080×1920 竖屏/清单、pack 收录与两种 `--only` 模式。

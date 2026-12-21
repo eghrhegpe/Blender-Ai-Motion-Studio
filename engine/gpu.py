@@ -1,6 +1,8 @@
 import moderngl as gl,numpy as np
 from PIL import Image
-ctx=gl.create_standalone_context()
+import os
+backend=os.environ.get("MOTION_STUDIO_GL_BACKEND")
+ctx=gl.create_standalone_context(**({"backend":backend} if backend else {}))
 wh=(1920,1620)
 geo=ctx.texture(wh,4,dtype='f2')
 depth=ctx.depth_renderbuffer(wh)

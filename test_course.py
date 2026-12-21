@@ -28,6 +28,29 @@ with tempfile.TemporaryDirectory() as folder:
         html = package.read('index.html').decode()
         assert '方块' in html and '陶瓷杯' not in html and html.count('data-at=')==2
         assert len(package.read('lesson.mp4'))>10000
+        required = {"replay.py", "replay.json", "build-inputs.json"}
+        members = package.namelist()
+        assert required <= set(members) and len(members) == len(set(members))
+        release = work/'releases/block-V1'
+        receipt = json.loads(package.read('build-inputs.json'))
+        assert receipt["artifacts"]["replay.py"] == hashlib.sha256(package.read('replay.py')).hexdigest()
+        assert package.read('replay.py') == (release/'replay.py').read_bytes()
+        with tempfile.TemporaryDirectory(prefix="only-replay-") as dest:
+            isolated = Path(dest)
+            script = isolated/'独立回放.py'
+            script.write_bytes(package.read('replay.py'))
+            out_replay = isolated/'新文件夹'
+            blender = shutil.which('blender') or 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'
+            env = {k:v for k,v in os.environ.items() if k not in ('PYTHONHOME','PYTHONPATH')}
+            subprocess.run([blender,'-b','--factory-startup','--python-exit-code','1','--python',script,
+                            '--','--output',out_replay],cwd=isolated,env=env,check=True,timeout=120)
+            info = json.loads((out_replay/'replay.json').read_text(encoding='utf-8'))
+            assert info["steps"] == 2 and not (out_replay/'.incomplete').exists()
+            probe = ("import bpy; o=bpy.context.object; m=o.data; "
+                     "assert (len(m.vertices),len(m.edges),len(m.polygons))==(8,12,6); "
+                     "assert all(abs(a-b)<1e-5 for a,b in zip(o.dimensions,(2,2,.6)))")
+            subprocess.run([blender,'-b',out_replay/'model.blend','--python-exit-code','1',
+                            '--python-expr',probe],cwd=isolated,env=env,check=True,timeout=120)
     assert b'already exists' in run('pack','--version','V1',success=False)
     steps[1]['cmd']='S Z 0.6'
     source.write_text(json.dumps(lesson),encoding='utf8')

@@ -73,6 +73,15 @@ def check(root, name, blender, browser):
         assert (v["width"], v["height"], v["avg_frame_rate"]) == (1440, 810, "30/1")
         frames.append(int(v["nb_frames"]))
     assert frames[0] == frames[1] > 0
+    manifest = out/"share"/"manifest.json"
+    if manifest.exists():
+        share = json.loads(manifest.read_text(encoding="utf8"))
+        assert len(share["steps"]) == count
+        for entry in share["steps"]:
+            for key in ("gif", "webp", "vertical"):
+                if key in entry:
+                    subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-i", str(out/"share"/entry[key]),
+                                    "-f", "null", "-"], check=True)
     if browser:
         playback(browser, out/"index.html", count, cues)
     print(name, frames[0], "frames OK", flush=True)
