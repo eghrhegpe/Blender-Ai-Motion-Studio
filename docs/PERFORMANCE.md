@@ -85,6 +85,16 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 复验：`python -m unittest test_web_track test_native_signature test_perf_contract`；
 实物与浏览器：`python run_tests.py --keep-going --strict --browser --research`。
 
+### 1.5 长课：选区读回、页面几何与构建反馈
+
+- **选区叠层**：深度、线宽、采样与渲染分辨率不变。只在可证安全且读取面积小于一半时裁剪 RGBA 读回，覆盖范围大或条件不明则整帧读取。裁剪保留 Pillow 原始 2:1 双线性采样相位。
+- **页面编译**：跟练轨道只需要世界坐标，不再重复为它生成法线、材质、对象编号与阴影信息。继续逐帧核对选区；仅只读快照行可按身份复用。
+- **正式构建**：渲染期间报告已送进编码器的帧数，这不是编码完成帧数。设 `MOTION_STUDIO_RENDER_STATS=1` 可在渲染成功后得到一行 JSON：帧合成（含 OpenGL 等待与读回）、RGB 序列化、管道写入（会含编码器背压）、等待编码器结束、无声视频封装。不要把管道写入耗时当成编码器总耗时。
+
+复验：`python -m unittest test_render_feed test_web_track test_perf_contract test_native_signature`；
+正式长课原样复验：`python studio.py build skirt`，完成后 `python studio.py pack skirt --version V<新版本号>`。
+这是固定输入和像素的局部去重，不用不同帧数或重载缓存的构建时间计算提速。
+
 ## 2. 文件与计数器
 
 | 文件 | 作用 |

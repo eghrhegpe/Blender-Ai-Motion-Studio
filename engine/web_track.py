@@ -1,7 +1,7 @@
 """Sparse offline projection of the same presentation samples used by cut.shot."""
 import numpy as np
 import overlay
-from film import data, snaps
+from film import positions, snaps
 from lesson_ir import sample, snapshot
 from timeline import FPS, total, starts12, counts, events
 
@@ -18,13 +18,13 @@ def compile_track(pieces, frames):
         if m is None or m.scene_time in times:
             continue
         times.add(m.scene_time)
-        i, q, rows, _, _ = data(m.scene_time)
+        i, q, corners = positions(m.scene_time)
         assert i == m.step
         snap = snapshot(i, q)
-        assert len(rows) == len(snaps[snap])
+        assert len(corners) == len(snaps[snap])
         vertices = None
         selection = [[], [], []]
-        if rows:
+        if corners:
             key = frames[snap-1][-1][0]
             base, edges, tris = pieces[key][:3]
             if key != mesh_key:
@@ -34,9 +34,8 @@ def compile_track(pieces, frames):
                 last_row = None
             # Only immutable Film cache rows may be reused by identity; a
             # mutable row may have new contents even when the object is reused.
-            row = rows[-1]
-            if row is not last_row or row.flags.writeable:
-                points = row[:, :3]
+            points = corners[-1]
+            if points is not last_row or points.flags.writeable:
                 if ids is not None:
                     xyz = base_array.copy()
                     xyz[ids] = points
@@ -47,7 +46,7 @@ def compile_track(pieces, frames):
                 last_vertices = (
                     xyz.round(7).tolist() if not np.allclose(xyz, base_array, atol=1e-7, rtol=0) else None
                 )
-                last_row = None if row.flags.writeable else row
+                last_row = None if points.flags.writeable else points
             vertices = last_vertices
             edit = overlay.editstate(i, q)
             if edit and len(edit[1]) == len(base) and len(edit[2]) == len(edges):

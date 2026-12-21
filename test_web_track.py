@@ -13,15 +13,15 @@ def web_track(frame_rows, mirror_selection=True):
     def sample(frame):
         return types.SimpleNamespace(scene_time=float(frame), step=frame)
 
-    def data(t):
+    def positions(t):
         row = frame_rows[int(t)]
-        return int(t), int(t), ([] if row is None else [row]), [], ["part"]
+        return int(t), int(t), ([] if row is None else [row])
 
     def editstate(i, q):
         return "VERT", [[0, 0, 0]] * 3, [], [], [[i % 3], [], []] if mirror_selection else [[], [], []]
 
     dependencies = {
-        "film": types.SimpleNamespace(data=data, snaps=[[]] + [
+        "film": types.SimpleNamespace(positions=positions, snaps=[[]] + [
             [] if row is None else [None] for row in frame_rows
         ]),
         "overlay": types.SimpleNamespace(editstate=editstate),
@@ -69,15 +69,15 @@ class WebTrackTests(unittest.TestCase):
         base = np.eye(3)
         row = base.copy()
         module = web_track([row, row])
-        original = module.data
+        original = module.positions
 
-        def data(t):
+        def positions(t):
             result = original(t)
             if t == 1:
                 row[0, 0] += .5
             return result
 
-        module.data = data
+        module.positions = positions
         output = module.compile_track({"a": [base.tolist(), [], [[0, 1, 2]]]}, [[["a", "part"]]] * 2)
         self.assertEqual([r[3] for r in output["track"]], [None, row.tolist()])
 

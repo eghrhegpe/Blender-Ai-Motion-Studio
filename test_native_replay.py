@@ -235,6 +235,11 @@ def assert_match(left, right, what):
             assert same(x, y), (what, step)
 
 
+def assert_complete(output):
+    marker = output / ".incomplete"
+    assert not (marker.exists() or marker.is_symlink()), f"incomplete replay: {output}"
+
+
 def reopen(blender, model):
     probe = ("import bpy,json; print('REPLAY_OBJECTS '+json.dumps(sorted("
              "(o.name,len(o.data.vertices),len(o.data.edges),len(o.data.polygons),"
@@ -271,6 +276,7 @@ def main():
             assert list(clean.iterdir()) == [script]
             output = clean / "回放产物"
             ok(invoke(args.blender, script, "--output", output, cwd=clean))
+            assert_complete(output)
             assert (output / "model.blend").is_file()
             info = json.loads((output / "replay.json").read_text(encoding="utf-8"))
             assert info["steps"] == steps and info["blender"]
@@ -286,6 +292,7 @@ def main():
             if args.other_blender:
                 secondary = clean / "第二版回放"
                 ok(invoke(args.other_blender, script, "--output", secondary, cwd=clean))
+                assert_complete(secondary)
                 second = json.loads((secondary / "replay.json").read_text(encoding="utf-8"))
                 assert info["inputs_sha256"] == second["inputs_sha256"]
                 print(name, "comparison version", second["blender"])

@@ -7,6 +7,8 @@ decimal rounding boundary, the old `round(x, 5)` signature flipped bins and fail
 replaced exact rounded equality.
 """
 from collections import Counter
+from pathlib import Path
+import tempfile
 import unittest
 
 import test_native_replay as nr
@@ -26,6 +28,15 @@ def topology(verts):
 
 
 class TolerantSignatureTests(unittest.TestCase):
+    def test_success_with_incomplete_marker_is_not_valid_replay_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            marker = root / ".incomplete"
+            nr.assert_complete(root)
+            marker.touch()
+            with self.assertRaisesRegex(AssertionError, "incomplete"):
+                nr.assert_complete(root)
+
     def test_rounding_boundary_flip_matches(self):
         self.assertTrue(nr.same(Counter([nr.point(FLIP_A)]), Counter([nr.point(FLIP_B)])))
 

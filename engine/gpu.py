@@ -1,5 +1,6 @@
 import moderngl as gl,numpy as np
 from PIL import Image
+from math import ceil,floor
 import os,sys,perf
 def _context():
  """MOTION_STUDIO_GL_BACKEND wins; otherwise use the platform default and fall back to EGL on POSIX."""
@@ -222,6 +223,46 @@ void main(){if(dotmode==1&&length(gl_PointCoord-vec2(.5))>.5)discard;col=rgba;}
 """)
 vbo=ctx.buffer(reserve=800000)
 lines=ctx.vertex_array(shader,[(vbo,'3f','pt')])
+def _overlay_window(im,points):
+ # Project a conservative bound in output pixels; do not change GL's raster or depth.
+ if (im.size!=(wh[0]//2,wh[1]//2) or points.dtype!=np.float64
+     or points.ndim!=2 or points.shape[1]!=3 or not len(points)
+     or not np.isfinite(points).all()):return None
+ peak=np.abs(points).max()
+ ox,oy=p['origin'].value;z=p['zoom'].value
+ right,up=p['right'].value,p['up'].value
+ if (peak>10000 or not np.isfinite((ox,oy,z,*right,*up)).all()
+     or max(abs(ox),abs(oy),abs(z)*peak)>100000
+     or max(map(abs,(*right,*up)))>2):return None
+ x=ox+z*np.einsum('ij,j->i',points,right)
+ y=oy-z*np.einsum('ij,j->i',points,up)
+ # Margin covers float32 transform rounding, the widest stroke/point, and filtering.
+ x0,x1=max(0,floor(x.min())-12),min(im.width,ceil(x.max())+12)
+ y0,y1=max(0,floor(y.min())-12),min(im.height,ceil(y.max())+12)
+ if x0>=x1 or y0>=y1:return None
+ # Keep a 4-source-pixel halo and the original 2:1 resize phase at framebuffer edges.
+ sx,sy=max(0,2*x0-4),max(0,2*y0-4)
+ sw,sh=min(wh[0],2*x1+4)-sx,min(wh[1],2*y1+4)-sy
+ if 2*sw*sh>=wh[0]*wh[1]:return None
+ return (sx,sy,sw,sh),(x0,y0,x1,y1)
+
+
+def _paste_overlay(im,points):
+ window=_overlay_window(im,points)
+ perf.inc('gpu.overlay_readback')
+ if window is None:
+  perf.inc('gpu.overlay_readback_bytes',wh[0]*wh[1]*4)
+  layer=Image.frombytes('RGBA',wh,overlay_tex.read()).resize(im.size,Image.Resampling.BILINEAR)
+  im.paste(layer,(0,0),layer)
+ else:
+  (sx,sy,sw,sh),(x0,y0,x1,y1)=window
+  perf.inc('gpu.overlay_readback_bytes',sw*sh*4)
+  rgba=linesbuf.read(viewport=(sx,sy,sw,sh),components=4,alignment=1)
+  layer=Image.frombytes('RGBA',(sw,sh),rgba).resize(
+   (x1-x0,y1-y0),Image.Resampling.BILINEAR,box=(2*x0-sx,2*y0-sy,2*x1-sx,2*y1-sy))
+  im.paste(layer,(x0,y0),layer)
+
+
 def overlay(im,points,edges,faces,sel,mode):
  perf.inc('gpu.overlay')
  clearbuf.use();clearbuf.clear();linesbuf.use();ctx.enable(gl.DEPTH_TEST);ctx.depth_mask=False
@@ -245,9 +286,7 @@ def overlay(im,points,edges,faces,sel,mode):
   # 布线检查：亮色半透明线框直接叠在实体表面上
   draw(points[edges],gl.LINES,(.90,.94,1.,.62),1.5,.0009)
   ctx.disable(gl.DEPTH_TEST);ctx.depth_mask=True
-  perf.inc('gpu.overlay_readback')
-  layer=Image.frombytes('RGBA',wh,overlay_tex.read()).resize(im.size,Image.Resampling.BILINEAR)
-  im.paste(layer,(0,0),layer)
+  _paste_overlay(im,points)
   return
  draw(points[edges[sel[1]]],gl.LINES,gold,6 if mode in ('EDGE','PREVIEW') and len(sel[1])<=32 else 2.6,.00085)
  if mode in ('TAB','VERT'):
@@ -257,6 +296,4 @@ def overlay(im,points,edges,faces,sel,mode):
   draw([points[face].mean(0) for face in faces],gl.POINTS,black,7,.0008)
   draw([points[faces[j]].mean(0) for j in sel[2]],gl.POINTS,gold,10,.001)
  ctx.disable(gl.DEPTH_TEST);ctx.depth_mask=True
- perf.inc('gpu.overlay_readback')
- layer=Image.frombytes('RGBA',wh,overlay_tex.read()).resize(im.size,Image.Resampling.BILINEAR)
- im.paste(layer,(0,0),layer)
+ _paste_overlay(im,points)

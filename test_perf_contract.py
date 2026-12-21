@@ -122,6 +122,52 @@ class PerfContractTest(unittest.TestCase):
         finally:
             gpu.reset_upload_cache()
 
+    def test_small_overlay_reads_less_without_changing_any_pixel(self):
+        import numpy as np
+        from PIL import Image
+
+        gpu = self.gpu
+        points = np.array([[-.5, -.2, 0], [.52, -.18, 0], [-.06, .64, .05]])
+        edges = np.array([[0, 1], [1, 2], [0, 2]])
+        faces = [[0, 1, 2]]
+        for mode, zoom, origin in (("WIRE", 200., (480., 405.)),
+                                   ("VERT", 175., (1.33, 1.7)),
+                                   ("FACE", 180., (481.37, 405.69)),
+                                   ("EDGE", 160., (956.41, 804.35)),
+                                   ("EDGE", 800., (480., 405.))):
+            with self.subTest(mode=mode, origin=origin, zoom=zoom):
+                gpu.render([], (1,0,0), (0,1,0), (0,0,1), origin, zoom,
+                           (.4,.4,.4), 0, 0, 1, [])
+                old = Image.new("RGB", (960, 810), (31, 66, 192))
+                new = old.copy()
+                with patch.object(gpu, "_overlay_window", return_value=None):
+                    gpu.overlay(old, points, edges, faces, [[0], [0], [0]], mode)
+                gpu.render([], (1,0,0), (0,1,0), (0,0,1), origin, zoom,
+                           (.4,.4,.4), 0, 0, 1, [])
+                self.perf.reset()
+                gpu.overlay(new, points, edges, faces, [[0], [0], [0]], mode)
+                self.assertTrue(old.tobytes() == new.tobytes())
+                self.assertEqual(self.perf.get("gpu.overlay_readback"), 1)
+                size = self.perf.get("gpu.overlay_readback_bytes")
+                if zoom < 800:
+                    self.assertGreater(size, 0)
+                    self.assertLess(size, 1920 * 1620 * 2)
+                else:
+                    self.assertEqual(size, 1920 * 1620 * 4)
+
+    def test_overlay_crop_declines_unproven_projection_inputs(self):
+        import numpy as np
+        from PIL import Image
+
+        gpu = self.gpu
+        im = Image.new("RGB", (960, 810))
+        for points in (np.array([[float("nan"), 0., 0.]]),
+                       np.array([[10001., 0., 0.]]),
+                       np.array([[0., 0., 0.]], dtype=np.float32),
+                       np.zeros((0, 3))):
+            self.assertIsNone(gpu._overlay_window(im, points))
+        self.assertIsNone(gpu._overlay_window(Image.new("RGB", (959, 810)), np.zeros((1, 3))))
+
     def test_dense_camera_history_has_no_per_frame_full_scan(self):
         from camera_track import ViewHistory
 
