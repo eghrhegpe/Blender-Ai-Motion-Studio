@@ -45,6 +45,8 @@ AI 根据建模目标研究方法、规划操作步骤，通过 Blender 的 Pyth
 
 新构建的离线包包含 `replay.py`、`replay.json` 和 `build-inputs.json`。构建先冻结课程与引擎，再用**同一份**独立脚本驱动 Blender 生成成品。打包不会重新生成回放；课程或引擎有变动、成品与凭据不符，或旧构建没凭据时，先重新 build。静音版仍只放在发布目录，不放进离线 ZIP。
 
+发布过程中如果程序被强制终止，下次对同一课程运行 `preview`、`build` 或 `pack` 时会先恢复。静音版替换前，恢复上一版；替换后，保留整套新版。若仍提示文件被占用，关闭正在打开发布目录或成品的应用后再运行同一命令。可用 `python -m unittest test_publish test_publish_crash` 复现进程终止与二次恢复；测试模拟目录被锁，不等于真实 Windows 或断电验证。
+
 无窗口 Linux 验证可设置 `MOTION_STUDIO_GL_BACKEND=egl`，并用 `MOTION_STUDIO_FONT`、`MOTION_STUDIO_FONT_BOLD` 指定可用的中文字体文件；字体合集可用 `MOTION_STUDIO_FONT_INDEX` 选字面。未设置时保持原 Windows 默认值。
 
 ## 写一节课

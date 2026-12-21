@@ -122,7 +122,6 @@ def build(action):
             # directory renames on Windows; swap the files inside the folder instead.
             if (work/"previous").exists():
                 raise
-            marker.write_text("files")
             swap_in_place(work)
         # Commit point. Same-volume replacement consumes the staged video.
         (work/"silent.mp4").replace(base/"silent.mp4")
@@ -139,34 +138,61 @@ def move_entry(src, dst):
         dst.unlink()
     src.replace(dst)
 
+FILE_JOURNAL = ".files-journal.json"
+
+
 def swap_in_place(work):
-    """Replace published files one by one. Originals move to work/previous so recover() can undo it."""
+    """Install by atomic entry moves when the published directory is in use."""
     fresh = work/"output"/args.course
-    backup = work/"previous"
-    backup.mkdir()
+    backup = work/"file-backup"
+    had_output = published.is_dir()
+    old = {p.name for p in published.iterdir()} if had_output else set()
     names = sorted((p.name for p in fresh.iterdir()), key=lambda n: (n == "built.sha256", n))
-    (backup/"installed.json").write_text(json.dumps(names))
-    placed = []
-    (backup/"placed.json").write_text(json.dumps(placed))
+    backup.mkdir()
+    # Put the complete rollback plan in place before touching any live entry.
+    # The journal's existence, not the scratch directory, selects recovery mode.
+    tmp = work/".files-journal.tmp"
+    tmp.write_text(json.dumps(dict(old=sorted(old), new=names, had_output=had_output)), encoding="utf-8")
+    tmp.replace(work/FILE_JOURNAL)
     published.mkdir(parents=True, exist_ok=True)
     for name in names:
         target = published/name
-        if target.exists():
-            move_entry(target, backup/name)
-        placed.append(name)
-        (backup/"placed.json").write_text(json.dumps(placed))
-        fresh.joinpath(name).replace(target)
-    for p in list(published.iterdir()):
-        if p.name not in names:
-            p.replace(backup/("extra-"+p.name))
+        if name in old:
+            target.replace(backup/name)
+        (fresh/name).replace(target)
+    for name in sorted(old - set(names)):
+        (published/name).replace(backup/name)
+
+
+def entry_exists(path):
+    return path.exists() or path.is_symlink()
+
+
+def rollback_files(run):
+    plan = json.loads((run/FILE_JOURNAL).read_text(encoding="utf-8"))
+    fresh = run/"output"/args.course
+    backup = run/"file-backup"
+    # A staged entry only goes missing on installation. Move the new entry
+    # back first, so a second recovery never mistakes a restored original for it.
+    for name in plan["new"]:
+        if not entry_exists(fresh/name):
+            (published/name).replace(fresh/name)
+    for name in plan["old"]:
+        if entry_exists(backup/name):
+            (backup/name).replace(published/name)
+    if not plan["had_output"] and published.exists():
+        published.rmdir()
+
 
 def recover(marker):
     """Under the course lock. Each rename can be retried after interruption."""
     run = marker.parent
     mode = marker.read_text() if marker.exists() else ""
     if (run/"silent.mp4").exists():
-        if mode == "files":
-            restore_in_place(run)
+        if (run/FILE_JOURNAL).exists():
+            rollback_files(run)
+        elif mode == "files":
+            restore_in_place(run)  # Pending transaction from an older version.
         else:
             # Not committed. Undo installation before restoring the old directory.
             if not (run/"output").exists():
