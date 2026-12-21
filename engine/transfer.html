@@ -45,14 +45,14 @@ function next(){
  const q=queue.pop(),[lo,hi]=q.elevation
  const yaw=Math.random()*360,rad=yaw*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad)
  const [vertices,edges,tris]=q.mesh
- geometry[0].trial=[vertices.map(([x,y,z])=>[c*x-s*y,s*x+c*y,z]),edges,tris]
+ viewport?.replacePiece('trial',[vertices.map(([x,y,z])=>[c*x-s*y,s*x+c*y,z]),edges,tris])
  const view=[yaw+(Math.random()<.5?-1:1)*(14+Math.random()*24),lo+Math.random()*(hi-lo)]
  exercise={q,view,yaw,edges:q.edges,round:2,picked:new Set(),misses:0,message:'单击选边'}
  $('progress').textContent=(results.length+1)+' / '+bank.length
  $('phase').textContent=q.model+(q.model==='斜背椅'?'　 /　 拆分视图':'　 /　 独立选边')
  $('challenge').textContent=q.title
  show(0,[0,0,1,null,[[],[],[]]])
- viewport.reset()
+ viewport?.reset()
  update()
 }
 function update(){
