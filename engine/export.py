@@ -9,7 +9,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
 ops=bpy.ops
 topology=[None]*len(S)
-obs=[];snaps=[];meshes={};wire={};keys={}
+obs=[];snaps=[];meshes={};wire={};keys={};stacks=[]
 def snap(churn=()):
  # Snapshots use the evaluated mesh so SUB (subdivision), SOLID (solidify) and SMOOTH show up here.
  # Each object keeps its previous mesh key unless it was edited this step (churn) or is new.
@@ -41,6 +41,7 @@ def obj_record(ob):
  return dict(mode='VERT',target=None,v=[list(world@v.co) for v in me.vertices],
              e=[[*e.vertices] for e in me.edges],f=[[*p.vertices] for p in me.polygons],sel=[[],[],[]])
 snap()
+stacks.append([[ob.name,[m.type for m in ob.modifiers]] for ob in obs])
 in_edit=False
 for i,st in enumerate(S):
  op=st['op'];args=st['args'];prior=None
@@ -139,6 +140,7 @@ for i,st in enumerate(S):
  if op in ('ADD','CIRC','CRAD','CYL','TOR','RAD','D','SEG','PLANE'):
   ob=bpy.context.object;ob.name=st['name'] or (prior if op in ('RAD','SEG','CRAD') else ob.name);obs.append(ob)
  bpy.context.view_layer.update();snap({obs[-1]} if obs else ())
+ stacks.append([[ob.name,[m.type for m in ob.modifiers]] for ob in obs])
  if topology[i] is None:
   if op in ('TOP','FRONT') and topology[i-1] is not None:
    # 纯视角步骤沿用上一步的显示记录，但不带 origins，避免重播一次上一步的 morph
@@ -156,4 +158,5 @@ for ob in obs:
 (out/'topology.json').write_text(json.dumps(topology))
 (out/'wire.json').write_text(json.dumps(wire),encoding='utf8')
 (out/'mesh.json').write_text(json.dumps([meshes,snaps]),encoding='utf8')
+(out/'stacks.json').write_text(json.dumps(stacks),encoding='utf8')
 ops.wm.save_as_mainfile(filepath=str(out/'model.blend'))

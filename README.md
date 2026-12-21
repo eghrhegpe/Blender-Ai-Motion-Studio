@@ -24,7 +24,7 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 | 学课程、跟练 | [逐帧跟练](#逐帧跟练) · [查看与存放课程](#查看与存放课程) · [START.txt](START.txt) |
 | 写或改课程 | [写一节课](#写一节课) · [命令和显示](#命令和显示) · [建模提示词](MODELING.md) · [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md) |
 | 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [性能哨兵与复现](docs/PERFORMANCE.md) · [回归测试](#回归测试) · [贡献指南](CONTRIBUTING.md) |
-| 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [素材出处](docs/SOURCES.md) · [云主机交接](docs/CLOUD_DEV.md) · [许可范围](LICENSE-SCOPE.md) |
+| 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语实验交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [素材出处](docs/SOURCES.md) · [云主机交接](docs/CLOUD_DEV.md) · [许可范围](LICENSE-SCOPE.md) |
 
 给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数、查看器操作和技术约定仍以本文档为准。
 
@@ -116,12 +116,13 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 ~~~
 
 - TAB 至 EXIT 作用在当前物体，可在一节课中反复使用。APPLY 在物体模式下应用缩放。BEVEL 参数为米和段数，要求单位缩放、有效的边选择，宽度由作者根据相邻面间距决定。
-- near 使用当前网格的局部包围盒，最小值、中心、最大值依次为 -1、0、1。VERT 取最近顶点，EDGE 取中点最近的边，可用 axis 限定平行方向。FACE 按局部有向法线筛选，缺少 near 时选最外面的面。near 尽量对准目标边中点，避免等距。检查器会从相机方向检测鼠标落点是否被三角面遮住。步骤级 `expect` 可在 `CUT`（`edges` 校验新选中边数，`radius` 与 `height` 校验世界坐标下距 Z 轴的半径和切线高度）、`LOOP` / `EDGE`（`edges` 校验选中边数）、`VERT`（`verts` 校验选中顶点数）以及编辑模式 `S`（`selection_world_span_ratio` 校验同一选区沿世界轴的跨度比）上声明；数量或比例不符时检查器直接报出第几步、期望值与实际值，见 `courses/bow/bow.json` 与 `cup.json`。
-- 章节级 `expect` 写在课程 JSON 的每个章节对象下，以物体名为键，在章节最后一步完成后对 Blender 求值网格（世界坐标，含修改器）检查：`size` / `center` 与 `tol`（默认 0.01 米）校验包围盒尺寸与中心，`symmetric` 列出 `X`/`Y`/`Z`（镜像最近点最大误差不超过 0.005 米），`waist` 用 `across`/`along`/`ratio`/`tol` 校验跨 `across` 轴中央 1% 薄片沿 `along` 轴的跨度比，`notch` 用 `across`/`along`/`depth`/`tol` 校验左右半底部带中线缺口深度。检查失败会报出章节号、物体名、实际值与期望值；它只校验结果，不增加学员操作，也不改变步骤、按键或暂停点。
+- near 使用当前网格的局部包围盒，最小值、中心、最大值依次为 -1、0、1。VERT 取最近顶点，EDGE 取中点最近的边，可用 axis 限定平行方向。FACE 按局部有向法线筛选，缺少 near 时选最外面的面；FACE 写 near 时，点击点落在该面平面内映射点（位于凸多边形内时采用），用于绕开立柱等遮挡选目标面。near 尽量对准目标边中点，避免等距。检查器会从相机方向检测鼠标落点是否被三角面遮住。步骤级 `expect` 可在 `CUT`（`edges` 校验新选中边数，`radius` 与 `height` 校验世界坐标下距 Z 轴的半径和切线高度）、`LOOP` / `EDGE`（`edges` 校验选中边数）、`VERT`（`verts` 校验选中顶点数）以及编辑模式 `S`（`selection_world_span_ratio` 校验同一选区沿世界轴的跨度比）上声明；数量或比例不符时检查器直接报出第几步、期望值与实际值，见 `courses/bow/bow.json` 与 `cup.json`。
+- `FILL`（F）把选中的单条闭合边界环填成一个 n-gon，要求编辑模式、选中边全部是边界边且每个顶点恰好连接两条选中边；顶点与边数量不变、面数 +1。`DELETE_FACE`（X → 仅面）只删除选中面并保留顶点与边，随后切到边选择模式并选中留下的边界环。两者只允许编辑模式，失败时直接报错，不猜测选区。示例见 `courses/lamp/lamp.json`（删底面开口）与 `courses/goblet/goblet.json`（F 封底）。
+- 章节级 `expect` 写在课程 JSON 的每个章节对象下，以物体名为键，在章节最后一步完成后对 Blender 求值网格（世界坐标，含修改器）检查：`size` / `center` 与 `tol`（默认 0.01 米）校验包围盒尺寸与中心，`symmetric` 列出 `X`/`Y`/`Z`（镜像最近点最大误差不超过 0.005 米），`waist` 用 `across`/`along`/`ratio`/`tol` 校验跨 `across` 轴中央 1% 薄片沿 `along` 轴的跨度比，`notch` 用 `across`/`along`/`depth`/`tol` 校验左右半底部带中线缺口深度，`modifiers` 精确比较按顺序的修改器类型列表（如 `["SUBSURF","SOLIDIFY","BEVEL"]`），`rays` 对求值网格做射线求交（每项含 `from`/`dir`/`hits`，可选 `name`/`tol`；`hits` 为排序去重的正距离列表，`[]` 表示期望不命中）。修改器栈按步骤写入 `build/<id>/output/<id>/stacks.json`。检查失败会报出章节号、物体名、实际值与期望值；它只校验结果，不增加学员操作，也不改变步骤、按键或暂停点。
 - CUT 从种子边沿四边面的对边扩展，执行一次居中环切。LOOP 沿四价顶点追踪不共享面的相邻边，遇到极点停止。BOUNDARY 从单个选中面切换到边选择，near 指定放大位置。三角面、复杂极点、多面区域和自交情况不保证与交互式 Blender 一致。
 - I 0.1 和 E Z -1.8 分别示范内插和轴向挤出。RAD 紧跟 TOR。CYL 默认 32 边，vertices 可用于变更几何测试，非默认边数不会自动演示 F9。网格变化使用实际 Blender 快照，中间帧采用插值。选区和鼠标根据当前步骤的几何坐标生成。
 - G/S/R 在编辑模式下也可用，只作用于当前选中的顶点/边/环线（如 LOOP 之后 G X 0.3 把环线推远，S Z 1.2 把环线撑高）。物体态快照取修改器求值后的网格，SUB 1..3 添加细分曲面修改器（Ctrl+1/2/3），SMOOTH 对当前物体全部面开启平滑着色（右键 → 平滑着色）。二者只允许在物体模式。示例见 courses/bow/bow.json（蝴蝶结 V2：压扁→居中环切收腰→二级细分→多刀环切撑翼与褶皱→压槽与比例编辑→束带倒角→飘带挤出镜像实体化纵切弯弧→折痕，共 78 步 5 章）。
-- python test_edits.py 测试不同边数、重复切割、单边倒角、无效命令，以及步骤/章节 expect 的失败反例（选择数量不符、尺寸不符、不对称、字段非法）。python test_course.py 测试独立构建与打包。build/<id>/output/<id>/topology.json 按步骤索引记录几何、选区和鼠标目标。
+- python test_edits.py 测试不同边数、重复切割、单边倒角、无效命令，以及步骤/章节 expect 的失败反例（选择数量不符、尺寸不符、不对称、字段非法）。python test_topology_ops.py 端到端验证 DELETE_FACE / FILL 的网格、拓扑、封闭性与非法用法，以及 chapter expect 的 modifiers / rays 正反例；python test_cage_surface.py 校验修改器形态过渡的最近点网格搜索与参考循环逐字节一致。python test_course.py 测试独立构建与打包。build/<id>/output/<id>/topology.json 按步骤索引记录几何、选区和鼠标目标，stacks.json 记录每步各对象的修改器顺序。
 
 ## 圆环与线框课程（courses/skirt）
 
@@ -149,6 +150,13 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - `python test_goblet_intent.py` 用真实 Blender 跑正例（44 步课程）与两个负例：删掉「挖出杯腔」后的闭合实体（顶视射线击中顶盖）、旧 28 步开口管草案（boundary=0 但亏格 1）。`run_tests.py` 已把它列入核心门禁。
 - 暂停点从修正草案的 273 降到 228（−16.5%）：只把数值四舍五入到毫米并去掉尾零，未删步骤或按键。片尾与 [courses/goblet/README.md](courses/goblet/README.md) 给出高脚杯 / 高脚花器 / 高脚果盘的比例迁移表。
 - 变体实验（V2 候选，未并入正式 44 步）：[courses/goblet/variants/](courses/goblet/variants/) 用同一 44 步骨架实际生成并实测了高脚杯（273.2 L、最小壁厚 6.66 mm）与高脚果盘（419.5 L、最小壁厚 6.17 mm），均闭合亏格 0、9/9 语义环匹配；`support_crease.json` 原型在口沿加 `CREASE 0.5` 后最小壁厚 6.21→14.25 mm、求值总高 1.8838→1.8938 m。
+
+## 拓扑编辑课程（courses/lamp 与 courses/goblet_fill）
+
+`python studio.py preview lamp` 预览 44 步 4 章的蘑菇台灯 V3：保留 V2 外观、配色与材质，灯罩在顶面逐圈挤出后用 `FACE` 选底面、`DELETE_FACE` 仅删面留下 32 边开口，再按 `SUBSURF → SOLIDIFY 0.025 → BEVEL 0.012` 得到真实薄壳，并把薄圆柱扩散片嵌入灯罩下沿（z=1.44–1.48 m）。`python studio.py preview goblet_fill` 预览 35 步 5 章的 FILL 候选版（与正式 `courses/goblet` 44 步 cavity 版待同条件对照定版）：开放环逐圈挤出，`LOOP` 选 32 边底环后 `FILL` 补一个 n-gon 封底，再 `SUBSURF → SOLIDIFY 0.02` 得到封闭杯底与开放杯口。两门课都用章节级 `expect.rays` 验证“开口/封闭/壁厚”几何意图，用 `expect.modifiers` 验证修改器顺序。
+
+`python courses/lamp/evidence_sheets.py --v2-preview <V2 preview 目录>` 从两份 preview 的求值网格生成 x=0 真实剖面、V2/V3 前后对照与修改器顺序拼图，写到 `build/topology-report/`。改动清单、测试结果、性能拆解与剩余风险见[拓扑原语实验交接](docs/TOPOLOGY_OPS_HANDOFF.md)。
+
 
 ## 脱离 Motion Studio 重放
 
