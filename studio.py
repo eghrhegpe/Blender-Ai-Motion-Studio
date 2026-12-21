@@ -61,22 +61,36 @@ def build(action):
     call(work,"render")
     call(work,"page")
     fresh=work/"output"/args.course
-    (fresh/"built.sha256").write_text(hashlib.sha256(source.read_bytes()).hexdigest())
+    (fresh/"built.sha256").write_text(hashlib.sha256((work/source.name).read_bytes()).hexdigest())
     if not (work/"silent.mp4").exists():
         raise RuntimeError("render produced no silent.mp4")
-    # Swap the finished run into place only now; a failed run never touches the previous good build.
-    old=base/("output.old-"+work.name)
-    if published.parent.exists():
-        published.parent.rename(old)
+    marker = work/".publishing"
+    marker.touch(exist_ok=False)
     try:
+        if published.parent.exists():
+            published.parent.rename(work/"previous")
         (work/"output").rename(published.parent)
+        # Commit point. Same-volume replacement consumes the staged video.
         (work/"silent.mp4").replace(base/"silent.mp4")
     except Exception:
-        if old.exists() and not published.parent.exists():
-            old.rename(published.parent)
+        recover(marker)
         raise
-    shutil.rmtree(old,ignore_errors=True)
-    shutil.rmtree(work,ignore_errors=True)
+    recover(marker)
+
+def recover(marker):
+    """Under the course lock. Each rename can be retried after interruption."""
+    run = marker.parent
+    if (run/"silent.mp4").exists():
+        # Not committed. Undo installation before restoring the old directory.
+        if not (run/"output").exists():
+            published.parent.rename(run/"output")
+        if (run/"previous").exists():
+            (run/"previous").rename(published.parent)
+        marker.unlink()
+    else:
+        # Both files are live. Remove the marker before deleting the backup.
+        marker.unlink()
+        shutil.rmtree(run, ignore_errors=True)
 
 def pack():
     import re
@@ -117,6 +131,8 @@ def pack():
     print(target)
 
 with course_lock(base/".lock"):
+    for pending in (base/"runs").glob("*/.publishing"):
+        recover(pending)
     if args.action=="pack":
         pack()
     else:

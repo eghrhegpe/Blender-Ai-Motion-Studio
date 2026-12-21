@@ -23,6 +23,15 @@ with tempfile.TemporaryDirectory() as temp:
     source.parent.mkdir(parents=True)
     shutil.copy2(Path(__file__).with_name('studio.py'),root)
     shutil.copytree(Path(__file__).with_name('engine'),root/'engine',ignore=shutil.ignore_patterns('__pycache__'))
+    # EXIT must dispatch outside the BMesh edit handler and persist Object Mode.
+    topo = preview([step('ADD'), step('TAB'), step('FACE', normal='+Z'), step('EXIT')])
+    assert list(map(len, topo[2]['sel'])) == [4, 4, 1] and topo[3] is None
+    blender = shutil.which('blender') or 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'
+    subprocess.run([blender, '-b', '--factory-startup', root/'build/probe/preview/output/probe/model.blend',
+                    '--python-exit-code', '1', '--python-expr',
+                    "import bpy; o=bpy.context.object; m=o.data; "
+                    "assert o.mode=='OBJECT' and not m.is_editmode and not m.validate(); "
+                    "assert (len(m.vertices),len(m.edges),len(m.polygons))==(8,12,6)"], check=True)
     # A translated sixteen-sided body, with the cut before the inset.
     rows=[step('CYL',vertices=16),step('G Z 2'),step('TAB'),step('PRE'),
           step('CUT',axis='Z',near=[0,-1,0]),step('FACE',normal='+Z'),
