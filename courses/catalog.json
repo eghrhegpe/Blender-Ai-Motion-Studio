@@ -1,19 +1,61 @@
 {
   "schema": 1,
   "categories": [
-    {"id": "furniture", "title": "家具", "description": "从立方体或柜体起形，练倒角、挤出与复制装配"},
-    {"id": "vessel", "title": "器皿", "description": "圆柱与剖面回转起形，练环切、内插与细分曲面"},
-    {"id": "apparel", "title": "服饰织物", "description": "长方形或圆环起形，练比例编辑、折痕、镜像与材质"}
+    {
+      "id": "furniture",
+      "title": "家具",
+      "description": "从立方体或柜体起形，练倒角、挤出与复制装配"
+    },
+    {
+      "id": "vessel",
+      "title": "器皿",
+      "description": "圆柱与剖面回转起形，练环切、内插与细分曲面"
+    },
+    {
+      "id": "apparel",
+      "title": "服饰织物",
+      "description": "长方形或圆环起形，练比例编辑、折痕、镜像与材质"
+    }
   ],
   "courses": {
-    "chair": {"category": "furniture"},
-    "nightstand": {"category": "furniture"},
-    "desk": {"category": "furniture"},
-    "lamp": {"category": "furniture"},
-    "cup": {"category": "vessel"},
-    "goblet": {"category": "vessel"},
-    "goblet_fill": {"category": "vessel"},
-    "skirt": {"category": "apparel"},
-    "bow": {"category": "apparel"}
+    "chair": {
+      "category": "furniture"
+    },
+    "nightstand": {
+      "category": "furniture"
+    },
+    "desk": {
+      "category": "furniture"
+    },
+    "lamp": {
+      "category": "furniture"
+    },
+    "cup": {
+      "category": "vessel"
+    },
+    "goblet": {
+      "category": "vessel"
+    },
+    "goblet_fill": {
+      "category": "vessel"
+    },
+    "skirt": {
+      "category": "apparel"
+    },
+    "bow": {
+      "category": "apparel"
+    },
+    "tshirt-b": {
+      "category": "apparel"
+    },
+    "tshirt-b2": {
+      "category": "apparel"
+    },
+    "tshirt-c": {
+      "category": "apparel"
+    },
+    "tshirt-d": {
+      "category": "apparel"
+    }
   }
 }
