@@ -106,11 +106,13 @@ def layout(t,a):
 def frame(t,view=None):
  i,q,a,blobs,objects=data(t);op=S[i]['op'];r=S[i]['chapter'];done=t>=end
  right,up,eye,zoom,close,origin,vec=layout(t if view is None else view,a)
- finish=ease((t-end)/1.55);base=(1-finish)*np.array([.87,.91,.963])+finish*np.array(L['color'])
+ finish=ease((t-end)/1.55);gray=np.array([.87,.91,.963]);base=(1-finish)*gray+finish*np.array(L['color'])
+ cols=L.get('colors',{})
+ tints=[(1-finish)*gray+finish*np.array(cols.get(name,L['color']),float) for name in objects]
  info=overlay.editstate(i,q)
  edit=info is not None
  selected=0 if done or edit else len(a)
- im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs)
+ im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints)
  if edit:overlay.paint(im,info,i,q,origin,vec)
  if op in ('LOOP','BOUNDARY','BEVEL','CLEAR') and overlay.topo[i]['target']:
   target=np.array(overlay.topo[i]['target'])

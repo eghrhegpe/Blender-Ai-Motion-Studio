@@ -33,7 +33,7 @@
 - 首步 ADD、CYL、TOR 分别添加立方体、圆柱、圆环。object 可命名新物体。始终操作最后添加或复制的对象。
 - G X 1 移动，S 0.5 等比缩放，S Z 2 单轴缩放，R X -15 旋转，D Y -1.6 复制后移动。轴用全局 X、Y、Z，距离用米，角度用度。数值使用普通十进制，缩放为正。
 - 每步用 cmd 与 title。按键、提示、数值前缀、暂停点自动生成。hints 可逐行覆盖提示，长度与操作行数一致。view 如 [71,14] 指定方位角与仰角，从本步延续到下次变更。
-- 顶层 number 为字符串，subtitle、closing、summary 控制片头片尾。hero 为起始方位、结束方位、俯角。color 为三个 0–1 色值，material 可选 satin 或用于圆柱的 glaze。材质仅作视频预览。
+- 顶层 number 为字符串，subtitle、closing、summary 控制片头片尾。hero 为起始方位、结束方位、俯角。color 为三个 0–1 色值，material 可选 satin 或用于圆柱的 glaze。colors 可选，把物体名映射到三个 0–1 色值，片头片尾按物体分别上色（如蝴蝶结的深色束带和浅色飘带），未列出的物体沿用 color。材质仅作视频预览。
 - 后台 Blender 通过 bpy 和 BMesh 执行几何操作，保存网格快照和 model.blend。视频按快照重绘视口、鼠标轨迹和按键，画面不代表原生界面的点击命中测试。跟练页按预设时间暂停，不读取学员的 Blender 操作。成品带提示音，无旁白。
 
 ## V14 编辑模式
@@ -69,6 +69,7 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 
 - 同一课程的 preview、build、pack 用 build/<课程>/.lock 加上系统文件锁，同一时刻只跑一个；第二个进程立刻报 Another studio run is using <课程> 并退出，不会互相覆盖。进程异常退出时锁由系统自动释放。
 - build 每次在 build/<课程>/runs/<日期-时间-进程号>/ 里从头跑完，完成后在锁内先切换 output，再替换 silent.mp4。后一步成功即提交。普通异常触发回滚，进程中断后由下一次 preview、build 或 pack 在锁内恢复。保留含 .publishing 标记的运行目录及其内容，直到恢复完成。绕过锁直接读 build 可能看到切换中的状态，对外分发请用 pack。
+- 如果浏览器正开着 output/<课程>/index.html（Windows 会锁住该文件夹，目录改名报拒绝访问），发布自动降级为逐文件替换：旧文件先挪进 runs/<…>/previous/ 备份，built.sha256 最后写入；中途失败会从备份还原。此时刷新页面即可看到新成品。
 - 不同课程之间完全独立（各自的 build/<课程>/ 与锁）。同一课程也不要手改 build/ 下的文件来"修复"产物，重新 build 即可。
 - 多人或多个代理同时改 engine/ 时，用 git worktree 各开独立文件夹：git worktree add ../motion-studio-<名字> -b <分支>，在各自目录里 build、test，完成后再合回 master。releases/、archive/、build/ 不在 Git 里，每个 worktree 各有一份；要统一收进发布目录时用 pack --dest <主目录>/releases。
 
@@ -76,7 +77,7 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 
 - `python test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。
 - `python test_edits.py` 还会重开四步 EXIT 样例，检查对象模式和网格。将指定 Blender 所在目录放到 PATH 开头可切换版本。
-- `python test_lessons.py` 在临时副本内完整构建 cup、chair、desk，重开模型并全量解码有声、静音视频。可加 `--blender <exe绝对路径>`。课程变更后复核脚本中的预期步数、暂停点和对象数。
+- `python test_lessons.py` 在临时副本内完整构建 cup、chair、desk、bow，重开模型并全量解码有声、静音视频。可加 `--blender <exe绝对路径>`。课程变更后复核脚本中的预期步数、暂停点和对象数。
 - 安装 Microsoft Edge 和 Python 包 playwright 后，加 `--edge` 检查全部暂停点的顺序与范围，并抽测逐键暂停、下一步、重播、变速及跳至末步播放结束。加 `--existing .` 可只检查当前目录已有的构建结果，跳过重建。
 ## V16 双视图跟练
 

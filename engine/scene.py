@@ -6,6 +6,8 @@ out=src.parent/'output'/src.stem;out.mkdir(exist_ok=True,parents=True)
 S=[];starts=[];offsets=[]
 L.setdefault('view',[30,22])
 L.setdefault('color',[.85,.58,.35])
+if 'colors' in L and (not isinstance(L['colors'],dict) or any(not isinstance(k,str) or not isinstance(v,list) or len(v)!=3 or any(isinstance(x,bool) or not isinstance(x,(int,float)) or not 0<=x<=1 for x in v) for k,v in L['colors'].items())):
+ raise ValueError('colors must map object names to three 0-1 values')
 primitives={'ADD':'立方体','CYL':'圆柱体','TOR':'圆环'}
 presets={
  'APPLY':('Ctrl+A 缩放',['打开应用菜单','点击「缩放」']),

@@ -28,6 +28,7 @@ prog=ctx.program(vertex_shader="""#version 330
 void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0,1);}
 """,fragment_shader="""#version 330
 uniform vec3 right,up,eye,base;
+uniform vec3 tint[8];
 uniform float zoom,finish,selected,ground;
 uniform vec2 origin;
 uniform sampler2D tex;
@@ -66,6 +67,7 @@ vec3 paint(vec2 pixel){
   }
  }else{
   vec3 N=normalize(vec3(data.xy,fract(data.z)*5.-1.));
+  vec3 baseC=tint[int(clamp(tag-1.,0.,7.))];
   vec3 L=normalize(vec3(-.52,-.62,1.));
   float ao=0.;
   for(int k=0;k<16;k++){
@@ -77,7 +79,7 @@ vec3 paint(vec2 pixel){
    ao+=max(0.,dot(normalize(diff),N)-.09)*max(0.,1.-length(diff)*1.9);
   }
   float light=.56+.41*max(0.,dot(L,N))+.095*N.z+.05*sin(P.z*1.6-P.x*.76);
-  color=base*light*(1.-min(.52,ao*.09));
+  color=baseC*light*(1.-min(.52,ao*.09));
   color+=.34*pow(max(0.,dot(normalize(eye+L),N)),34.)+.13*pow(1.-max(0.,dot(N,eye)),4.);
   color*=1.-ground*.24*exp(-abs(P.z)*15.);
   if(finish>1.5 && finish<2.5){
@@ -86,7 +88,7 @@ vec3 paint(vec2 pixel){
     float u=dot(N,normalize(vec3(-.68,-.74,.84)));
     float wall=dot(N.xy,P.xy)<-.3 ? .45+.28*P.z:1.;
     float edge=pow(1.-max(0.,dot(N,eye)),3.);
-    color=base*(.45+.77*max(0.,u)+.22*N.z+.066*P.z)*wall*(1.-min(.55,ao*.12));
+    color=baseC*(.45+.77*max(0.,u)+.22*N.z+.066*P.z)*wall*(1.-min(.55,ao*.12));
     color+=vec3(.37,.48,.49)*edge;
     color+=vec3(.8,.97,1.)*(.26*exp(-pow(abs(refl.x+.49)*7.,2.))+.33*exp(-pow(abs(refl.x+.66)*45.,2.)))*max(.0,-refl.y);
     color+=vec3(.63,.91,1.)*.38*pow(max(.0,dot(refl,normalize(vec3(.73,.49,.45)))),8.);
@@ -111,14 +113,17 @@ geo.filter=(gl.NEAREST,gl.NEAREST)
 vao=ctx.vertex_array(prog,[])
 buf=ctx.buffer(reserve=8000000)
 mesh=ctx.vertex_array(p,[(buf,'3f 3f 1f','point','normal','idx')])
-def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs):
+def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None):
  for pr in (p,prog):
   for k,v in dict(right=right,up=up,eye=eye,origin=origin,zoom=zoom).items():pr[k].value=tuple(v) if k!='zoom' else v
  f.use();f.clear();ctx.enable(gl.DEPTH_TEST)
  if rows:
   a=np.vstack(rows).astype('f');buf.write(a.tobytes());mesh.render(vertices=len(a))
  ctx.disable(gl.DEPTH_TEST);out.use();geo.use()
- for k,v in dict(base=tuple(base),finish=finish,selected=selected,ground=ground,count=len(blobs)).items():prog[k].value=v
+ for k,v in dict(finish=finish,selected=selected,ground=ground,count=len(blobs)).items():prog[k].value=v
+ tt=np.empty((8,3),'f');tt[:]=base
+ for j,c in enumerate(tints or []):tt[j]=c
+ prog['tint'].write(tt.tobytes())
  b=np.zeros((32,4),'f');b[:len(blobs)]=np.array(blobs).reshape(-1,4);prog['blobs'].write(b.tobytes())
  vao.render(vertices=3)
  return Image.frombytes('RGB',out.size,out.read(components=3,alignment=1))
