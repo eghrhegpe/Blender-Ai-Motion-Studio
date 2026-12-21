@@ -155,6 +155,33 @@ class PerfContractTest(unittest.TestCase):
                 else:
                     self.assertEqual(size, 1920 * 1620 * 4)
 
+    def test_overlay_crop_preserves_extreme_alpha_and_transparent_rgb(self):
+        import numpy as np
+        from PIL import Image
+
+        gpu = self.gpu
+        gpu.render([], (1,0,0), (0,1,0), (0,0,1), (5.5, 6.25), 10.,
+                   (.4,.4,.4), 0, 0, 1, [])
+        points = np.array([[-.2,-.3,0], [.5,.5,0]])
+        rgba = np.empty((1620,1920,4), dtype=np.uint8)
+        rgba[:] = [240,70,160,0]  # transparent pixels intentionally have RGB
+        for y in range(0, 24):
+            for x in range(0, 20):
+                rgba[y,x] = [((x * 37) % 256), ((y * 53) % 256), 189,
+                              (0,1,127,254,255)[(x+y)%5]]
+        # Test the readback and resampling directly, independent of raster depth.
+        gpu.overlay_tex.write(rgba.tobytes(), alignment=1)
+        old = Image.new("RGB", (960,810), (13,93,130))
+        new = old.copy()
+        with patch.object(gpu,"_overlay_window",return_value=None):
+            gpu._paste_overlay(old,points)
+        self.perf.reset()
+        gpu._paste_overlay(new,points)
+        self.assertTrue(new.tobytes()==old.tobytes())
+        size = self.perf.get("gpu.overlay_readback_bytes")
+        self.assertGreater(size,0)
+        self.assertLess(size,1920*1620*2)
+
     def test_overlay_crop_declines_unproven_projection_inputs(self):
         import numpy as np
         from PIL import Image

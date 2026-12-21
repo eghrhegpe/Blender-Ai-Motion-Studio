@@ -236,7 +236,9 @@ def _overlay_window(im,points):
      or max(map(abs,(*right,*up)))>2):return None
  x=ox+z*np.einsum('ij,j->i',points,right)
  y=oy-z*np.einsum('ij,j->i',points,up)
- # Margin covers float32 transform rounding, the widest stroke/point, and filtering.
+ # Each projected term is bounded (|zoom|*peak <= 1e5, axis <= 2);
+ # even 16 float32 epsilons times 7e5 is < 1.34 output pixels.
+ # Add the 7-source-pixel point radius and filtering inside this 12-pixel margin.
  x0,x1=max(0,floor(x.min())-12),min(im.width,ceil(x.max())+12)
  y0,y1=max(0,floor(y.min())-12),min(im.height,ceil(y.max())+12)
  if x0>=x1 or y0>=y1:return None
