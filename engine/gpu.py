@@ -166,6 +166,14 @@ def reset_upload_cache():
  global _mesh_payload,_mat_payload,_palette_payload,_mat_key
  _mesh_payload=_mat_payload=_palette_payload=None
  _mat_key=(None,None)
+def _write_vertices(buffer,payload):
+ # Respecify storage on the same GL buffer, so its VAO binding stays valid.
+ # Reserve geometrically only on a new high-water mark, never on warm draws.
+ needed=len(payload)
+ if needed>buffer.size:
+  buffer.orphan(max(needed,buffer.size*2))
+ buffer.write(payload)
+
 def _needs_material_pass(palette):
  # Slot 0 is the base tint; only slots 1..7 can override it.
  return len(palette)>1
@@ -193,7 +201,7 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
   if payload!=_mesh_payload:
    perf.inc('gpu.mesh_upload');perf.inc('gpu.mesh_vertices',len(a))
    _mesh_payload=None
-   buf.write(payload);_mesh_payload=payload
+   _write_vertices(buf,payload);_mesh_payload=payload
   mesh.render(vertices=len(a))
   # Both geometry passes use the same positions and depth transform. The
   # main geometry depth is already available to the overlay if there are no materials.
@@ -208,7 +216,7 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
     if matpayload!=_mat_payload:
      perf.inc('gpu.mat_upload')
      _mat_key=(None,None);_mat_payload=None
-     matbuf.write(matpayload);_mat_payload=matpayload
+     _write_vertices(matbuf,matpayload);_mat_payload=matpayload
     _mat_key=(_mesh_payload,mat_ids)
    matmesh.render(vertices=len(a))
  ctx.disable(gl.DEPTH_TEST);out.use();geo.use();matgeo.use(location=1)
@@ -325,7 +333,7 @@ def overlay(im,points,edges,faces,sel,mode,*,crop=None):
   shader['bias'].value=bias;shader['rgba'].value=col;shader['dotmode'].value=int(kind==gl.POINTS)
   if kind==gl.LINES:ctx.line_width=size
   if kind==gl.POINTS:ctx.point_size=size
-  a=np.array(lst,dtype='f').reshape(-1,3);vbo.write(a.tobytes());lines.render(mode=kind,vertices=len(a))
+  a=np.array(lst,dtype='f').reshape(-1,3);_write_vertices(vbo,a.tobytes());lines.render(mode=kind,vertices=len(a))
  # 纯线框网格（尚无面）在暗色背景上用浅色线框，避免黑线看不见
  black=(.06,.066,.076,1) if len(faces) else (.66,.72,.80,1);gold=(1.,.54,.095,1) if mode!='PREVIEW' else (1.,.88,.06,1)
  triangles=[]

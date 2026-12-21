@@ -247,6 +247,50 @@ def test_dense_blind_projection_reuse(page):
     assert result == [0, 6, 1, 6, 0, 218], result
 
 
+
+def test_shared_piece_components(page):
+    """Cross-piece hits must require both position and topology identity."""
+    result = page.evaluate("""() => {
+      const key = '__cache_probe__', alias = key + 'alias'
+      const pos = [[0,0,0],[1,0,0],[0,1,0],[1,1,0]]
+      const edge = [[0,1]]
+      const tri = [[0,1,2,0]]
+      const mesh = [pos,edge,tri], shifted = pos.map(([x,y,z]) => [x+5,y,z])
+      const stats = () => {
+        const {pieceBoundsBuilds:b,pieceTriBuilds:t,pieceEdgeBuilds:e,pieceFlatBytes:n} = viewport.stats
+        return [b,t,e,n]
+      }
+      const start = stats(), original = gl.bufferData.bind(gl)
+      let data
+      gl.bufferData = (_, arr) => { data = [...arr]; original(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW) }
+      const load = (name, mesh) => {
+        viewport.replacePiece(name,mesh)
+        geometry[1].push([[name,'缓存验证']])
+        try { viewport.load(0,null); return [stats().map((n,i)=>n-start[i]),data] }
+        finally { geometry[1].pop() }
+      }
+      try {
+        return [
+          load(key,mesh),
+          load(alias,[pos,edge,tri]),
+          load(alias,[pos,[[1,3]],tri]),
+          load(alias,[pos,edge,[[1,3,2,0]]]),
+          load(alias,[shifted,edge,tri]),
+          load(key,mesh)
+        ]
+      } finally { gl.bufferData = original }
+    }""")
+    assert [row[0] for row in result] == [
+        [1,1,1,60], [1,1,1,60], [1,1,2,84],
+        [1,2,2,120], [2,3,3,180], [2,3,3,180],
+    ], result
+    first, shared, changed_edge, changed_tri, shifted, original = (row[1] for row in result)
+    assert first == shared == original == [0,0,0,1,0,0,0,1,0,0,0,0,1,0,0]
+    assert changed_edge == first[:9] + [1,0,0,1,1,0]
+    assert changed_tri == [1,0,0,1,1,0,0,1,0] + first[9:]
+    assert shifted == [x+5 if i%3 == 0 else x for i,x in enumerate(first)]
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("html", type=Path)
@@ -265,5 +309,6 @@ if __name__ == "__main__":
         test_static_scene_reuse(page)
         test_dense_blind_pick(page)
         test_dense_blind_projection_reuse(page)
+        test_shared_piece_components(page)
         browser.close()
     print("Keyboard ownership and resident WebGL pose OK")

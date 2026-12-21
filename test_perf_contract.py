@@ -95,6 +95,81 @@ class PerfContractTest(unittest.TestCase):
         self.assertEqual(self.perf.get("gpu.render"), 5)
         self.assertEqual(self.perf.get("gpu.material_pack"), 1)
 
+    def test_geometry_buffers_grow_without_changing_pixels(self):
+        import numpy as np
+
+        gpu = self.gpu
+        # A single visible triangle and enough clipped triangles to exceed the
+        # real initial material-buffer capacity. Clipped geometry adds no pixels.
+        triangle = np.array([[-.5,-.5,0,0,0,1,1,1],
+                             [.5,-.5,0,0,0,1,1,1],
+                             [0,.5,0,0,0,1,1,1]], dtype="f")
+        clipped = triangle.copy()
+        clipped[:, :2] += 100
+        mat_limit = gpu.matbuf.size
+        copies = mat_limit // (3 * 4 * 4) + 1
+        dense = np.vstack((triangle, np.tile(clipped, (copies, 1))))
+        buffers = [gpu.buf, gpu.matbuf, gpu.vbo]
+        limits = [buffer.size for buffer in buffers]
+        palette = ((.1,.1,.1), (.9,.1,.1))
+        points = np.asarray(triangle[:, :3], dtype="d")
+        edges = np.array([[0,1], [1,2], [0,2]])
+        crop = (380,305,580,505)
+
+        def paint(a):
+            image = gpu.render([a], (1,0,0), (0,1,0), (0,0,1),
+                               (480,405), 170, (.3,.4,.5), 0, 0, 1, [],
+                               palette=palette, crop=crop)
+            raster = image.tobytes()
+            gpu.overlay(image, points, edges, [], [[],[0],[]], "EDGE", crop=crop)
+            self.assertNotEqual(raster, image.tobytes(), "overlay was not visible")
+            return image.tobytes()
+
+        class InterruptedGrowth:
+            @property
+            def size(self):
+                return buffers[1].size
+
+            def orphan(self, size):
+                buffers[1].orphan(size)
+
+            def write(self, payload):
+                self_test.assertGreater(self.size, mat_limit)
+                self_test.assertGreater(len(payload), mat_limit)
+                raise RuntimeError("material write interrupted after growth")
+
+        self_test = self
+        gpu.reset_upload_cache()
+        try:
+            expected = paint(triangle)
+            gpu.matbuf = InterruptedGrowth()
+            try:
+                with self.assertRaisesRegex(RuntimeError, "interrupted after growth"):
+                    paint(dense)
+            finally:
+                gpu.matbuf = buffers[1]
+            # The old small payload is no longer in the orphaned store.
+            self.assertEqual(paint(triangle), expected)
+            self.assertEqual(paint(dense), expected)
+            # Force both other VAO-backed buffers to exercise the growth path
+            # without rasterizing millions of vertices or drawing a giant overlay.
+            gpu.buf.orphan(64)
+            gpu.vbo.orphan(16)
+            gpu.reset_upload_cache()
+            self.assertEqual(paint(dense), expected)
+            grown = [buffer.size for buffer in buffers]
+            self.assertGreater(grown[1], mat_limit)
+            self.assertGreaterEqual(grown[0], len(dense) * 7 * 4)
+            self.assertGreaterEqual(grown[2], edges.size * 3 * 4)
+            self.assertEqual(paint(dense), expected)
+            self.assertEqual([buffer.size for buffer in buffers], grown)
+            self.assertEqual(paint(triangle), expected)
+            self.assertEqual([buffer.size for buffer in buffers], grown)
+        finally:
+            for buffer, limit in zip(buffers, limits):
+                buffer.orphan(limit)
+            gpu.reset_upload_cache()
+
     def test_background_prunes_outline_without_changing_finished_or_edit_pixels(self):
         gpu = self.gpu
         # Restore the pre-pruning flow in a second GL program without maintaining
@@ -220,6 +295,13 @@ class PerfContractTest(unittest.TestCase):
         buf = gpu.matbuf
 
         class InterruptedUpload:
+            @property
+            def size(self):
+                return buf.size
+
+            def orphan(self, size):
+                buf.orphan(size)
+
             def write(self, payload):
                 buf.write(payload)
                 raise RuntimeError("injected failure after material write")

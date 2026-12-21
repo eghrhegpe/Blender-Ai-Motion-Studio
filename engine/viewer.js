@@ -50,31 +50,54 @@ const viewport=gl&&(()=>{
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0)
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.polygonOffset(1,1)
  let az,el,zoom,pan,frame,center,radius,batches=[],wire=false,solo=false
- const stats={loads:0,cacheHits:0,builds:0,sceneBuilds:0,sceneHits:0,uploads:0,uploadBytes:0}
- const pieceCache=new Map(),sceneCache=new Map(),SCENE_CACHE_MAX=4
+ const stats={loads:0,cacheHits:0,builds:0,sceneBuilds:0,sceneHits:0,uploads:0,uploadBytes:0,
+  pieceBoundsBuilds:0,pieceTriBuilds:0,pieceEdgeBuilds:0,pieceFlatBytes:0}
+ // Course arrays are immutable and the geometry pool interns equal components.
+ // Cache by both coordinates and indices, not by snapshot key or shape alone.
+ const positionCache=new WeakMap(),pieceCache=new WeakMap()
+ const sceneCache=new Map(),SCENE_CACHE_MAX=4
  let scratch=null
  function pieceData(key){
-  let g=pieceCache.get(key)
-  if(g)return g
-  const [base,edges,tris]=pieces[key]
-  const triFlat=new Float32Array(tris.length*9)
-  for(let f=0;f<tris.length;f++){
-   const t=tris[f],a=t[0],b=t[1],c=t[2],av=base[a],bv=base[b],cv=base[c]
-   const fi=f*9
-   triFlat[fi]=av[0];triFlat[fi+1]=av[1];triFlat[fi+2]=av[2]
-   triFlat[fi+3]=bv[0];triFlat[fi+4]=bv[1];triFlat[fi+5]=bv[2]
-   triFlat[fi+6]=cv[0];triFlat[fi+7]=cv[1];triFlat[fi+8]=cv[2]
+  const row=pieces[key]
+  const cached=pieceCache.get(row)
+  if(cached)return cached
+  const [base,edges,tris]=row
+  let pos=positionCache.get(base)
+  if(!pos){
+   stats.pieceBoundsBuilds++
+   const lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
+   for(const p of base)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
+   pos={lo,hi,tris:new WeakMap(),edges:new WeakMap()}
+   positionCache.set(base,pos)
   }
-  const edgeFlat=new Float32Array(edges.length*6)
-  for(let j=0;j<edges.length;j++){
-   const e=edges[j],a=base[e[0]],b=base[e[1]],fi=j*6
-   edgeFlat[fi]=a[0];edgeFlat[fi+1]=a[1];edgeFlat[fi+2]=a[2]
-   edgeFlat[fi+3]=b[0];edgeFlat[fi+4]=b[1];edgeFlat[fi+5]=b[2]
+  let triFlat=pos.tris.get(tris)
+  if(!triFlat){
+   stats.pieceTriBuilds++
+   triFlat=new Float32Array(tris.length*9)
+   for(let f=0;f<tris.length;f++){
+    const t=tris[f],a=t[0],b=t[1],c=t[2],av=base[a],bv=base[b],cv=base[c]
+    const fi=f*9
+    triFlat[fi]=av[0];triFlat[fi+1]=av[1];triFlat[fi+2]=av[2]
+    triFlat[fi+3]=bv[0];triFlat[fi+4]=bv[1];triFlat[fi+5]=bv[2]
+    triFlat[fi+6]=cv[0];triFlat[fi+7]=cv[1];triFlat[fi+8]=cv[2]
+   }
+   stats.pieceFlatBytes+=triFlat.byteLength
+   pos.tris.set(tris,triFlat)
   }
-  let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
-  for(const p of base)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
-  g={base,edges,tris,triFlat,edgeFlat,lo,hi}
-  pieceCache.set(key,g);return g
+  let edgeFlat=pos.edges.get(edges)
+  if(!edgeFlat){
+   stats.pieceEdgeBuilds++
+   edgeFlat=new Float32Array(edges.length*6)
+   for(let j=0;j<edges.length;j++){
+    const e=edges[j],a=base[e[0]],b=base[e[1]],fi=j*6
+    edgeFlat[fi]=a[0];edgeFlat[fi+1]=a[1];edgeFlat[fi+2]=a[2]
+    edgeFlat[fi+3]=b[0];edgeFlat[fi+4]=b[1];edgeFlat[fi+5]=b[2]
+   }
+   stats.pieceFlatBytes+=edgeFlat.byteLength
+   pos.edges.set(edges,edgeFlat)
+  }
+  const g={base,edges,tris,triFlat,edgeFlat,lo:pos.lo,hi:pos.hi}
+  pieceCache.set(row,g);return g
  }
  function sceneData(key,objects){
   if(!objects.length)return {tri:new Float32Array(0),edge:new Float32Array(0),hasBounds:false,lo:null,hi:null}
@@ -126,7 +149,6 @@ const viewport=gl&&(()=>{
  // Course pieces are immutable; migration questions explicitly replace one piece.
  function replacePiece(key,rows){
   pieces[key]=rows
-  pieceCache.delete(key)
   sceneCache.clear()
   buffered=null
  }
