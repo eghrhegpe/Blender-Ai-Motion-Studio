@@ -15,7 +15,7 @@ def run(script, *extra):
     subprocess.run([sys.executable, root/"engine"/(script+".py"), args.course+".json", *extra], cwd=work, check=True)
 
 if args.action == "preview":
-    run("cut", "4.3", "34", "45", "58.6")
+    run("cut", "15.4", "32.4", "45.4", "80.3")
 elif args.action == "build":
     run("render")
     run("page")

@@ -5,6 +5,8 @@ topo=json.loads((out/'topology.json').read_text())
 def editstate(op,q):
  order=list(topo)+['EXIT']
  if op not in order or op=='TAB' and q<.15 or op=='EXIT' and q>.15:return
+ if op=='PRE' and q<.05:return editstate('E',1.99)
+ if op in ('VERT','EDGE','FACE') and q<.05:return editstate(order[order.index(op)-1],1.99)
  stage=op
  if op in ['VERT','EDGE','FACE'] and q<.55 or op in ['I','E'] and q<.48 or op=='EXIT':stage=order[order.index(op)-1]
  if op=='CUT' and q<1.12:stage='PRE'
@@ -34,12 +36,6 @@ def paint(im,info,op,q,origin,vec):
  if op=='CUT' and .09<q<1.12:
   h=topo['CUT'];gpu.overlay(im,np.array(h['v']),np.array(h['e']),h['f'],h['sel'],'PREVIEW')
  else:gpu.overlay(im,pts,edges,faces,sel,mode)
- if op in ('CUT','LOOP') and .1<q<1.32:
-  v=[.38268,-.92388,1.12] if op=='CUT' else [.46,-.903,2]
-  x,y=np.array(origin)+vec(*v)
-  d=ImageDraw.Draw(im,'RGBA')
-  d.ellipse((x-17,y-17,x+17,y+17),outline='#ffae52',width=2)
-  d.polygon([(x,y),(x+3,y+26),(x+9,y+21),(x+15,y+31),(x+20,y+28),(x+14,y+18),(x+22,y+17)],fill='white',outline='#14161b',width=2)
  if op in ('VERT','EDGE') and q>.5:
   from PIL import Image
   center=np.array(origin)+vec(*np.array(topo[op]['v'])[topo[op]['sel'][0]].mean(0))
@@ -49,13 +45,6 @@ def paint(im,info,op,q,origin,vec):
   d=ImageDraw.Draw(im);d.line((x+24,y+13,749,546),'#ffad50',2)
   im.paste(piece,(735,454),mask)
   d.ellipse((735,454,918,637),outline='#ffa649',width=3)
- if op in ('VERT','EDGE','FACE') and .18<q<1.32:
-  item=topo[op];v=np.array(item['v'])[item['sel'][0]].mean(0)
-  x,y=np.array(origin)+vec(*v)
-  d=ImageDraw.Draw(im,'RGBA')
-  radius=11+10*ease((q-.55)/.5)
-  if q<1.12:d.ellipse((x-radius,y-radius,x+radius,y+radius),outline=(255,180,70,210),width=2)
-  d.polygon([(x,y),(x+3,y+26),(x+9,y+21),(x+15,y+31),(x+20,y+28),(x+14,y+18),(x+22,y+17)],fill='white',outline='#14161b',width=2)
 def hud(d,txt,rect,info,close):
  mode,pts,edges,faces,sel=info
  rect(245,3,670,45,'#181a1f')

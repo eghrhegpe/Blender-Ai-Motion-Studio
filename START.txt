@@ -1,9 +1,9 @@
 3D 动画工作区
 
-看成片　releases\cup-V11\lesson.mp4
-跟练　　releases\cup-V11\index.html
-发给学员　releases\cup-V11\cup-V11-offline.zip（完整解压后打开 index.html）
-剪辑配音　releases\cup-V11\silent.mp4
+看成片　releases\cup-V12\lesson.mp4
+跟练　　releases\cup-V12\index.html
+发给学员　releases\cup-V12\cup-V12-offline.zip（完整解压后打开 index.html）
+剪辑配音　releases\cup-V12\silent.mp4
 继续开发　README.md
 回看旧版　archive\V6.zip 至 V11.zip（原始工程包，不用于学员分发）
 

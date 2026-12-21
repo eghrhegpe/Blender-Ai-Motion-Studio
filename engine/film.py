@@ -64,8 +64,7 @@ for j in range(3):
 @functools.cache
 def font(n,b=True):return ImageFont.truetype('C:/Windows/Fonts/msyh'+('bd' if b else '')+'.ttc',n)
 white='#f0f3f7';muted='#9faab9';orange='#ffa444';rgb=['#f56178','#96d661','#5daaff']
-def frame(t):
- i,q,a,blobs,objects=data(t);op=S[i]['op'];r=S[i]['chapter'];done=t>=end
+def layout(t,a):
  right,up,eye=camera(t);zoom,mx,my=track[min(frames-1,round(t*30))]
  if a:
   xy=np.vstack(a)[:,:3]@np.array([right,up]).T-[mx,my]
@@ -73,11 +72,16 @@ def frame(t):
  close=ease((t-starts[next(k for k,v in enumerate(S) if v['op']=='LOOP')]+.5)/1.2)*(1-ease((t-starts[next(k for k,v in enumerate(S) if v['op']=='EXIT')]+.45)/1.1))
  origin=(472-zoom*mx-136*close,414+zoom*my)
  def vec(*v):return zoom*np.dot(right,v),-zoom*np.dot(up,v)
+ return right,up,eye,zoom,close,origin,vec
+
+def frame(t,view=None):
+ i,q,a,blobs,objects=data(t);op=S[i]['op'];r=S[i]['chapter'];done=t>=end
+ right,up,eye,zoom,close,origin,vec=layout(t if view is None else view,a)
  finish=ease((t-end)/1.55);base=(1-finish)*np.array([.87,.91,.963])+finish*np.array(L['color'])
  info=overlay.editstate(op,q)
  edit=info is not None
  selected=0 if done or edit else len(a)
- im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,ease(t/2),blobs)
+ im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs)
  if edit:overlay.paint(im,info,op,q,origin,vec)
  if op in ('LOOP','BEVEL','CLEAR'):
   target=np.array([.468,-.874,1.97])
@@ -98,9 +102,9 @@ def frame(t):
   d.line([project(center-9*v),project(center+9*v)],rgb[k]+'88',2)
   x,y=project(center);d.ellipse((x-4,y-4,x+4,y+4),orange,'#292323')
   if op=='R':
-   angle=radians(float(S[i]['args'][1]))
+   angle=radians(float(S[i]['args'][1]))*ease((q-.47)/1.15)
    pts=[project(center+.8*np.array([0,-sin(b),cos(b)])) for b in np.linspace(0,angle,48)]
-   d.line(pts,orange,4)
+   if angle:d.line(pts,orange,4)
  canvas=Image.new('RGB',(1440,810),'#21242a');canvas.paste(im);d=ImageDraw.Draw(canvas)
  def txt(x,y,l,n=20,col=white,anchor='lm',b=True):d.text((x,y),l,font=font(n,b),fill=col,anchor=anchor)
  def rect(x,y,w,l,fill,r=0):d.rounded_rectangle((x,y,x+w,y+l),r,fill)

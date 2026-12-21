@@ -1,9 +1,7 @@
 from film import *
 ink='#0c1419';panel='#121d23';aqua='#79e3d1';dim='#9bafb6';paper='#f4f7f5';amber='#ffb460'
-lengths=[4,4,2,3,3,3,4,5,3,5,3,6,2.5,2,4,5,4,4,4,4,5]
-intro=2
-at=[round(intro+sum(lengths[:i]),3) for i in range(len(S))]
-last=at[-1]+lengths[-1];total=last+3.5
+from timeline import *
+from pointer import pointer, viewtime
 labels=[
 ['打开添加菜单','展开网格','选圆柱体'],
 ['移动','沿竖直方向','向上 1 米','确认'],
@@ -26,9 +24,6 @@ labels=[
 ['等比缩放','缩到原来的 55%','确认'],
 ['移动','沿竖直方向','向上 1 米','确认'],
 ['移动','沿 X 轴','向左 0.82 米','确认']]
-def beats(i):
- n=len(labels[i])
- return np.linspace(.32,lengths[i]-1.22,n) if n>1 else [.58]
 def draw(im):
  d=ImageDraw.Draw(im)
  def tx(x,y,st,n=20,col=paper,anchor='lm',b=True):
@@ -55,17 +50,19 @@ def hero(t,ending=False):
  tx(84,519,'跟着亮起的按键操作' if not ending else '杯身与杯把为两个独立物体',22,dim,b=False)
  tx(84,694,'21 步     ·     从空场景开始' if not ending else '釉色为效果预览，工程保留白模',19,dim,b=False)
  return canvas
-def hits(i):
- op=S[i]['op'];n=len(S[i]['keys'].split(' → '))
- return {'CUT':[.08,1.12,1.58],'BEVEL':[.08,.48,1.05,1.63],'CYL':[.04,.4,.85],'TOR':[.04,.4,.85],'LOOP':[.55],'CLEAR':[.25]}.get(op,{1:[.15],2:[.04,.55],3:[.04,.5,1.62],4:[.04,.24,.53,1.62]}[n])
+@functools.lru_cache(maxsize=2)
+def viewport(t,view):
+ return frame(t,view)
+
 def shot(t):
  if t<intro:return hero(t)
  if t>=last:return hero(t-last,True)
- i=max(j for j,b in enumerate(at) if b<=t)
+ i=max(j for j,b in enumerate(starts12) if b<=round(t*FPS))
  st=S[i];op=st['op'];r=st['chapter']
- elapsed=t-at[i];times=beats(i)
- q=np.interp(elapsed,[0,*times,lengths[i]],[0,*hits(i),1.99])
- im=frame(starts[i]+q*duration(op)/2);d,tx,box=draw(im)
+ f=round(t*FPS)-starts12[i]
+ elapsed=f/FPS
+ cue,q=state(i,f)
+ im=viewport(starts[i]+q*duration(op)/2,viewtime(i,f,q)).copy();d,tx,box=draw(im)
  box(960,0,480,810,panel)
  tx(1002,85,'陶瓷杯    /    '+R[r]['title'],19,aqua)
  tx(1396,85,f'{i+1:02}  /  21',19,dim,'rm')
@@ -73,14 +70,21 @@ def shot(t):
  box(1002,119,round(394*(i+elapsed/lengths[i])/21),3,aqua)
  tx(1000,201,st['title'],39)
  keys=st['keys'].replace('Enter','回车').replace('3段','滚轮至 3 段').replace('单击顶点','左键').replace('单击边','左键').replace('单击顶面','左键').split(' → ')
- active=sum(elapsed>=b for b in times)-1
+ active=cue.row if cue else -1
  for j,(key,label) in enumerate(zip(keys,labels[i])):
   y=322+j*108
   lit=j==active;past=j<active
-  dy=round(5*max(0,1-abs(elapsed-times[j])*6))
+  dy=round(5*max(0,1-(f-cue.frame)/5)) if lit else 0
+  if lit and st['keys'].endswith('Enter') and j==len(keys)-2:
+   key=cue.text
+   if key!=st['keys'].split(' → ')[j]:
+    label='目标  '+st['keys'].split(' → ')[j]
   box(1001,y-35,151,76,'#865b33' if lit else '#19272e',12)
   box(1001,y-36+dy,151,71,amber if lit else '#24343c',12)
   tx(1077,y+dy,key, min(34,int(131*30/font(30).getlength(key))),ink if lit else aqua if past else dim,'mm')
+  if lit and st['keys'].endswith('Enter') and j==len(keys)-2:
+   right=1077+font(34).getlength(key)/2
+   box(right-font(34).getlength(key[-1]),y+23+dy,font(34).getlength(key[-1]),3,'#79451e',1)
   tx(1174,y,label,min(23,int(231*23/font(23).getlength(label))),paper if lit else dim,b=lit)
   if past:d.line([(978,y),(984,y+6),(994,y-6)],aqua,3)
  if op in ('CYL','TOR') and active in (0,1):
@@ -96,11 +100,12 @@ def shot(t):
  if op=='RAD' and 0<=active<3:
   box(30,570,289,167,'#1b1d21',9)
   tx(48,600,'添加圆环',20)
-  for j,(name,value) in enumerate([('主半径','1 m'),('次半径','0.25 m' if active<2 else '0.2 m')]):
+  for j,(name,value) in enumerate([('主半径','1 m'),('次半径','0.25 m' if active<2 else cue.text)]):
    y=650+50*j
    tx(48,y,name,19,dim)
    box(135,y-20,165,40,'#37699d' if j and active else '#373a41',6)
    tx(217,y,value,20,paper,'mm')
+ pointer(im,i,f)
  return im
 if __name__=='__main__':
  print(at,last,total,flush=True)

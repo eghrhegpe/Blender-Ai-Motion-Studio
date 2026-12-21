@@ -9,8 +9,8 @@ def chime(t,f,amp):
  put(t,amp*(1-np.exp(-x*180))*np.exp(-x*6)*(np.sin(x*2*pi*f)+.18*np.sin(x*2*pi*f*2.005)))
 for i,b in enumerate(at):
  if i in offsets:chime(b,392 if i else 523.25,.072)
- for z,k in enumerate(hits(i)):
-  t=b+beats(i)[z]
+ for z,cue in enumerate(events[i]):
+  t=b+cue.frame/FPS
   x=np.arange(3840)/hz;f=680+z*92
   noise=np.convolve(rng.normal(size=len(x)),np.ones(5)/5,'same')
   put(t,(.19*noise*np.exp(-x*190)+.085*np.sin(x*2*pi*f)*np.exp(-x*120)+.084*np.sin(x*2*pi*253)*np.exp(-x*110))*(1-np.exp(-1800*x)))
