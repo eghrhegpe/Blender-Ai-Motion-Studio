@@ -14,3 +14,14 @@ aside button:before{content:counter(step,decimal-leading-zero);grid-row:span 2;c
 #jump{margin-left:auto;max-width:42vw}#progress{margin-left:0;white-space:nowrap}@media(max-width:550px){header{gap:6px}h1{font-size:16px}#progress{font-size:13px}#jump{font-size:12px;max-width:38vw}}
 
 .bar{flex-wrap:wrap;height:auto;min-height:50px;padding-block:6px}.bar strong{margin-right:auto}.bar button{padding-inline:8px}
+
+.demo{position:relative}
+#coach:not([hidden]){position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:8%;background:radial-gradient(ellipse at right top,#23424a,#101d25 80%);gap:clamp(7px,1vw,18px)}
+#phase{letter-spacing:2px;color:#83eed8;font-weight:600}
+#challenge{font-size:clamp(17px,1.8vw,30px);margin:0}
+#prompt,#score{color:#b6cdd4;font-size:clamp(12px,1vw,16px)}
+#meter{display:flex;gap:6px;width:70%;margin-top:2%}
+#meter i{flex:1;height:5px;border-radius:4px;background:#37515b}
+#meter i.filled{background:#79e3d1}
+#areaHint{position:absolute;pointer-events:none;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#ffdd742e 25%,#ffdd7466 57%,transparent 71%)}
+.stage{overflow:hidden}
