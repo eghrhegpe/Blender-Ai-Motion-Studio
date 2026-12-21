@@ -1,0 +1,166 @@
+import moderngl as gl,numpy as np
+from PIL import Image
+ctx=gl.create_standalone_context()
+wh=(1920,1620)
+geo=ctx.texture(wh,4,dtype='f2')
+depth=ctx.depth_renderbuffer(wh)
+f=ctx.framebuffer([geo],depth)
+out=ctx.simple_framebuffer((960,810))
+p=ctx.program(vertex_shader="""#version 330
+in vec3 point,normal;
+in float idx;
+out vec3 n;flat out float tag;
+uniform vec3 right,up,eye;uniform vec2 origin;uniform float zoom;
+void main(){
+ vec2 xy=origin+zoom*vec2(dot(point,right),-dot(point,up));
+ gl_Position=vec4(xy/vec2(480,405)-1.,-dot(point,eye)*.05,1.);
+ n=normal;tag=idx;
+}""",fragment_shader="""#version 330
+in vec3 n;flat in float tag;
+out vec4 data;
+uniform vec3 eye;
+void main(){
+ vec3 norm=normalize(n);
+ if(dot(norm,eye)<0.)norm=-norm;
+ data=vec4(norm.xy,tag+(norm.z+1.)*.2,20.-40.*gl_FragCoord.z);
+}""")
+prog=ctx.program(vertex_shader="""#version 330
+void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0,1);}
+""",fragment_shader="""#version 330
+uniform vec3 right,up,eye,base;
+uniform float zoom,finish,selected,ground;
+uniform vec2 origin;
+uniform sampler2D tex;
+uniform vec4 blobs[32];uniform int count;
+out vec4 col;
+vec3 paint(vec2 pixel){
+ vec2 uv=pixel/vec2(960,810);
+ vec4 data=texture(tex,uv);
+ float tag=floor(data.z);
+ vec2 xy=(pixel-origin)/zoom;
+ vec3 plane=right*xy.x-up*xy.y;
+ vec3 P=plane+eye*data.w;
+ vec3 color;
+ if(tag==0.){
+  vec2 world=(plane-eye*(plane.z/eye.z)).xy;
+  float rad=length((pixel-vec2(480,350))/630.);
+  color=mix(vec3(.285,.301,.331),vec3(.113,.126,.152),smoothstep(.05,1.2,rad));
+  vec2 grid=abs(fract(world*2.+.5)-.5)*zoom*.5;
+  float line=min(grid.x,grid.y)*eye.z;
+  color*=1.-.23*(1.-smoothstep(.02,.65,line))*(1.-finish);
+  color=mix(color,vec3(.77,.26,.32),.65*(1.-smoothstep(.1,.86,abs(world.y)*zoom*eye.z))*(1.-finish));
+  color=mix(color,vec3(.41,.68,.31),.65*(1.-smoothstep(.1,.86,abs(world.x)*zoom*eye.z))*(1.-finish));
+  float shadow=0.;
+  for(int i=0;i<count;i++){
+   vec4 b=blobs[i];vec2 d=(world-b.xy)/b.zw;
+   shadow=max(shadow,.78*exp(-dot(d,d)*.8));
+  }
+  color*=1.-ground*shadow;
+  if(finish>1.5){
+   float g=length((pixel-vec2(510,340))/740.);
+   color=mix(vec3(.21,.32,.34),vec3(.048,.079,.097),smoothstep(0.,.98,g));
+   vec2 floorP=world-vec2(.22,.21);
+   float a=length(floorP*vec2(.72,1.));
+   color*=1.-.7*exp(-a*a*.79)-.2*exp(-abs(length(world)-.96)*13.);
+  }
+ }else{
+  vec3 N=normalize(vec3(data.xy,fract(data.z)*5.-1.));
+  vec3 L=normalize(vec3(-.52,-.62,1.));
+  float ao=0.;
+  for(int k=0;k<16;k++){
+   float a=2.39996*float(k);
+   vec2 off=vec2(cos(a),sin(a))*(2.+float(k)*float(k)*.18);
+   vec4 b=texture(tex,uv+off/vec2(960,810));
+   if(b.z<1.)continue;
+   vec3 diff=(right*off.x-up*off.y)/zoom+eye*(b.w-data.w);
+   ao+=max(0.,dot(normalize(diff),N)-.09)*max(0.,1.-length(diff)*1.9);
+  }
+  float light=.56+.41*max(0.,dot(L,N))+.095*N.z+.05*sin(P.z*1.6-P.x*.76);
+  color=base*light*(1.-min(.52,ao*.09));
+  color+=.34*pow(max(0.,dot(normalize(eye+L),N)),34.)+.13*pow(1.-max(0.,dot(N,eye)),4.);
+  color*=1.-ground*.24*exp(-abs(P.z)*15.);
+  if(finish>1.5){
+    if(tag==1. && abs(N.z)<.02)N=normalize(vec3(P.xy,0))*sign(dot(N.xy,P.xy));
+    vec3 refl=reflect(-eye,N);
+    float u=dot(N,normalize(vec3(-.68,-.74,.84)));
+    float wall=dot(N.xy,P.xy)<-.3 ? .45+.28*P.z:1.;
+    float edge=pow(1.-max(0.,dot(N,eye)),3.);
+    color=vec3(.086,.55,.552)*(.45+.77*max(0.,u)+.22*N.z+.066*P.z)*wall*(1.-min(.55,ao*.12));
+    color+=vec3(.37,.48,.49)*edge;
+    color+=vec3(.8,.97,1.)*(.26*exp(-pow(abs(refl.x+.49)*7.,2.))+.33*exp(-pow(abs(refl.x+.66)*45.,2.)))*max(.0,-refl.y);
+    color+=vec3(.63,.91,1.)*.38*pow(max(.0,dot(refl,normalize(vec3(.73,.49,.45)))),8.);
+    color*=.7+.3*smoothstep(0.,.22,P.z);
+  }
+  if(tag==selected&&data.z-tag>.37&&selected>32.)color=mix(color,vec3(1.,.56,.18),.6);
+ }
+ for(int k=0;k<4;k++){
+  vec2 off=vec2(cos(1.570796*k),sin(1.570796*k));
+  vec4 side=texture(tex,uv+off*1.45/vec2(960,810));
+  if(selected>0.&&tag==selected&&floor(side.z)!=tag)return vec3(1.,.61,.19);
+  if(tag>0.&&floor(side.z)==tag&&length(side.xy-data.xy)>.38&&side.w<data.w)color+=vec3(.092);
+ }
+ return color;
+}
+void main(){
+ vec2 xy=gl_FragCoord.xy;
+ col=vec4((paint(xy+vec2(.25,.25))+paint(xy+vec2(-.25,-.25))+paint(xy+vec2(.25,-.25))+paint(xy+vec2(-.25,.25)))*.25,1.);
+}
+""")
+geo.filter=(gl.NEAREST,gl.NEAREST)
+vao=ctx.vertex_array(prog,[])
+buf=ctx.buffer(reserve=8000000)
+mesh=ctx.vertex_array(p,[(buf,'3f 3f 1f','point','normal','idx')])
+def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs):
+ for pr in (p,prog):
+  for k,v in dict(right=right,up=up,eye=eye,origin=origin,zoom=zoom).items():pr[k].value=tuple(v) if k!='zoom' else v
+ f.use();f.clear();ctx.enable(gl.DEPTH_TEST)
+ if rows:
+  a=np.vstack(rows).astype('f');buf.write(a.tobytes());mesh.render(vertices=len(a))
+ ctx.disable(gl.DEPTH_TEST);out.use();geo.use()
+ for k,v in dict(base=tuple(base),finish=finish,selected=selected,ground=ground,count=len(blobs)).items():prog[k].value=v
+ b=np.zeros((32,4),'f');b[:len(blobs)]=np.array(blobs).reshape(-1,4);prog['blobs'].write(b.tobytes())
+ vao.render(vertices=3)
+ return Image.frombytes('RGB',out.size,out.read(components=3,alignment=1))
+overlay_tex=ctx.texture(wh,4)
+clearbuf=ctx.framebuffer([overlay_tex])
+linesbuf=ctx.framebuffer([overlay_tex],depth)
+shader=ctx.program(vertex_shader="""#version 330
+in vec3 pt;
+uniform vec3 right,up,eye;uniform vec2 origin;uniform float zoom,bias;
+void main(){
+ vec2 xy=origin+zoom*vec2(dot(pt,right),-dot(pt,up));
+ gl_Position=vec4(xy/vec2(480,405)-1.,-dot(pt,eye)*.05-bias,1.);
+}""",fragment_shader="""#version 330
+uniform vec4 rgba;
+uniform int dotmode;
+out vec4 col;
+void main(){if(dotmode==1&&length(gl_PointCoord-vec2(.5))>.5)discard;col=rgba;}
+""")
+vbo=ctx.buffer(reserve=800000)
+lines=ctx.vertex_array(shader,[(vbo,'3f','pt')])
+def overlay(im,points,edges,faces,sel,mode):
+ clearbuf.use();clearbuf.clear();linesbuf.use();ctx.enable(gl.DEPTH_TEST);ctx.depth_mask=False
+ for k in ['right','up','eye','origin','zoom']:shader[k].value=p[k].value
+ def draw(lst,kind,col,size,bias):
+  if len(lst)==0:return
+  shader['bias'].value=bias;shader['rgba'].value=col;shader['dotmode'].value=int(kind==gl.POINTS)
+  if kind==gl.LINES:ctx.line_width=size
+  if kind==gl.POINTS:ctx.point_size=size
+  a=np.array(lst,dtype='f').reshape(-1,3);vbo.write(a.tobytes());lines.render(mode=kind,vertices=len(a))
+ black=(.06,.066,.076,1);gold=(1.,.54,.095,1) if mode!='PREVIEW' else (1.,.88,.06,1)
+ triangles=[]
+ for j in sel[2]:
+  face=faces[j]
+  triangles.extend([[points[face[0]],points[x],points[y]] for x,y in zip(face[1:],face[2:])])
+ draw(triangles,gl.TRIANGLES,(1.,.52,.12,.49),1,.00003)
+ draw(points[edges],gl.LINES,black,2,.00048)
+ draw(points[edges[sel[1]]],gl.LINES,gold,6 if mode in ('EDGE','PREVIEW') and len(sel[1])<=32 else 2.6,.00085)
+ if mode in ('TAB','VERT'):
+  draw(points,gl.POINTS,black,10,.0016)
+  draw(points[sel[0]],gl.POINTS,gold,14,.002)
+ if mode=='FACE':
+  draw([points[face].mean(0) for face in faces],gl.POINTS,black,7,.0008)
+  draw([points[faces[j]].mean(0) for j in sel[2]],gl.POINTS,gold,10,.001)
+ ctx.disable(gl.DEPTH_TEST);ctx.depth_mask=True
+ layer=Image.frombytes('RGBA',wh,overlay_tex.read()).resize(im.size,Image.Resampling.BILINEAR)
+ im.paste(layer,(0,0),layer)

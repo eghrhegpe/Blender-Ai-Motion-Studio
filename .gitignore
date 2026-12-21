@@ -1,0 +1,8 @@
+__pycache__/
+*.mp4
+*.wav
+*.blend1
+*.png
+courses/*/output/*/index.html
+courses/*/output/*/cover.jpg
+.venv/
