@@ -9,3 +9,6 @@ courses/*/output/
 /releases/
 /archive/
 /build/
+
+!courses/tshirt-b/evidence/*.png
+!courses/tshirt-c/evidence/*.png

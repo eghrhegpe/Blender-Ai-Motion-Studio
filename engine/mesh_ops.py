@@ -123,14 +123,33 @@ def edit(ob,step,previous):
         bm=bmesh.from_edit_mesh(ob.data)
     if op in ('VERT','EDGE','FACE','CUT','LOOP','RING'):
         if op=='FACE':
+            bm.normal_update()
             normal=step['normal'] or '+Z'
             k='XYZ'.index(normal[-1])
             sign=-1 if normal.startswith('-') else 1
-            faces=[f for f in bm.faces if f.normal[k]*sign>.999]
-            item=nearest(bm,faces,step) if step['near'] else max(faces,key=lambda f:sign*center(f)[k])
-            bm.faces.active=item
-            chosen=[item]
-            focus=world@center(item)
+            thr=step.get('normal_tol',.999)
+            faces=[f for f in bm.faces if f.normal[k]*sign>thr]
+            if not faces:raise ValueError('No face matches normal filter')
+            near=step['near']
+            targets=near if near and isinstance(near[0],list) else [near]
+            box=bounds(bm)
+            picked=[]
+            for t in targets:
+                sub=dict(step);sub['near']=t
+                f=nearest(bm,faces,sub,box) if t else max(faces,key=lambda f:sign*center(f)[k])
+                if f not in picked:picked.append(f)
+            bm.faces.active=picked[0]
+            chosen=picked
+            if near:
+                # The click lands at the near point, not at an occluded face center.
+                lo,hi=box
+                t=targets[0]
+                p=Vector([lo[a]+(hi[a]-lo[a])*(t[a]+1)/2 for a in range(3)])
+                n=picked[0].normal
+                p=p-n*(p-center(picked[0])).dot(n)
+                focus=world@p
+            else:
+                focus=world@center(picked[0])
         else:
             near=step['near']
             targets=near if near and isinstance(near[0],list) else [near]
@@ -184,15 +203,26 @@ def edit(ob,step,previous):
         for v in selected:v.select_set(v in keep)
         bm.select_flush_mode()
         focus=world@c
+    if op=='DEL':
+        mesh.select_mode(type='FACE')
+        bm=bmesh.from_edit_mesh(ob.data)
+        faces=[f for f in bm.faces if f.select]
+        if not faces:raise ValueError('Select faces before DEL')
+        focus=world@(sum((center(f) for f in faces),Vector())/len(faces))
+        bmesh.update_edit_mesh(ob.data)
+        mesh.delete(type='FACE')
+        bm=bmesh.from_edit_mesh(ob.data)
     if op=='I':mesh.inset(thickness=float(args[0]),depth=0,use_even_offset=True)
     if op=='E':
         delta=Vector([float(args[1]) if k==args[0] else 0 for k in 'XYZ'])
         mesh.extrude_region_move(TRANSFORM_OT_translate={'value':tuple(delta)})
     if op in ('G','S','R'):
         val=float(args[-1]);axis=args[0] if len(args)>1 else None
+        pivot=bpy.context.scene.cursor.location.copy() if bpy.context.scene.tool_settings.transform_pivot_point=='CURSOR' else None
+        over=dict(center_override=pivot) if pivot is not None else {}
         if op=='G':bpy.ops.transform.translate(value=[val if axis==k else 0 for k in 'XYZ'])
-        elif op=='S':bpy.ops.transform.resize(value=[val if (axis is None or k in axis) else 1 for k in 'XYZ'])
-        else:bpy.ops.transform.rotate(value=math.radians(val),orient_axis=axis,orient_type='GLOBAL')
+        elif op=='S':bpy.ops.transform.resize(value=[val if (axis is None or k in axis) else 1 for k in 'XYZ'],**over)
+        else:bpy.ops.transform.rotate(value=math.radians(val),orient_axis=axis,orient_type='GLOBAL',**over)
     if op=='DUPE':
         mesh.select_mode(type='EDGE')
         bm=bmesh.from_edit_mesh(ob.data)

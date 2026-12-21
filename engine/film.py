@@ -44,7 +44,7 @@ def cage_motion(i,key):
  rec=overlay.topo[i]
  return nearest_cage_motion(meshes[key][:,:3],np.array(rec['v']),np.array(rec['origins']))
 
-NO_MORPH_OPS=('ADD','CYL','TOR','CIRC','CRAD','APPLY')
+NO_MORPH_OPS=('ADD','CYL','TOR','CIRC','CRAD','APPLY','PLANE','PIVOT','MODAPPLY')
 _GEO_CACHE=OrderedDict()
 _FIT_CACHE=OrderedDict()
 _GEO_CACHE_MAX=6
@@ -92,6 +92,11 @@ def _evaluate(i,q,u,surface=True):
      else:
       # Modified object (SUB): evaluated vertices are not cage vertices; shift them by the nearest cage vertex's motion.
       pos=pos+cage_motion(i,key)*(1-u)
+   if op=='BEND' and u<1 and prev:
+    pk=prev[-1][0];a0=meshes[pk]
+    if len(a0)==len(v):
+     pos=a0[:,:3]*(1-u)+pos*u
+     if surface:n=a0[:,3:6]*(1-u)+n*u
    if op=='CREASE' and u<1 and prev:
     pk=prev[-1][0];a0=meshes[pk]
     if len(a0)==len(v):

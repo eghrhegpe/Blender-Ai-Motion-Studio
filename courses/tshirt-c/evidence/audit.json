@@ -1,0 +1,146 @@
+{
+  "tag": "C",
+  "blend": "/home/user/motion-studio-tshirt-c/build/tshirt-c/preview/output/tshirt-c/model.blend",
+  "objects": {
+    "衣身": {
+      "verts": 3084,
+      "edges": 6176,
+      "faces": 3088,
+      "euler": -4,
+      "components": 1,
+      "boundary_edges": 0,
+      "boundary_loops": 0,
+      "loops": [],
+      "nonmanifold_edges": 0,
+      "loose_edges": 0,
+      "volume": 0.003827,
+      "area": 1.93101,
+      "bbox": {
+        "lo": [
+          -0.4457,
+          -0.15,
+          -0.0001
+        ],
+        "hi": [
+          0.4457,
+          0.15,
+          0.6816
+        ],
+        "size": [
+          0.8913,
+          0.3001,
+          0.6816
+        ]
+      },
+      "self_overlap_pairs": 0,
+      "self_intersections_nonadjacent": 0,
+      "self_sample": [],
+      "thickness": {
+        "samples": 252,
+        "median": 0.00386,
+        "p10": 0.00046,
+        "p90": 0.00398,
+        "min": 0.0003,
+        "max": 0.04355,
+        "within_2_6mm": 0.794
+      },
+      "pre_solidify": {
+        "verts": 1542,
+        "edges": 3016,
+        "faces": 1472,
+        "euler": -2,
+        "components": 1,
+        "boundary_edges": 144,
+        "boundary_loops": 4,
+        "loops": [
+          {
+            "edges": 48,
+            "verts": 48,
+            "center": [
+              -0.0,
+              0.0,
+              -0.0
+            ],
+            "size": [
+              0.4975,
+              0.2843,
+              0.0
+            ],
+            "deg_ok": true
+          },
+          {
+            "edges": 48,
+            "verts": 48,
+            "center": [
+              0.0,
+              0.0,
+              0.68
+            ],
+            "size": [
+              0.2006,
+              0.1146,
+              0.0
+            ],
+            "deg_ok": true
+          },
+          {
+            "edges": 24,
+            "verts": 24,
+            "center": [
+              0.4314,
+              0.0,
+              0.458
+            ],
+            "size": [
+              0.0282,
+              0.1215,
+              0.1097
+            ],
+            "deg_ok": true
+          },
+          {
+            "edges": 24,
+            "verts": 24,
+            "center": [
+              -0.4314,
+              0.0,
+              0.458
+            ],
+            "size": [
+              0.0282,
+              0.1215,
+              0.1097
+            ],
+            "deg_ok": true
+          }
+        ],
+        "nonmanifold_edges": 0,
+        "loose_edges": 0,
+        "volume": 0.066918,
+        "area": 0.96045,
+        "bbox": {
+          "lo": [
+            -0.4455,
+            -0.148,
+            -0.0
+          ],
+          "hi": [
+            0.4455,
+            0.148,
+            0.68
+          ],
+          "size": [
+            0.891,
+            0.2961,
+            0.68
+          ]
+        },
+        "self_overlap_pairs": 0,
+        "self_intersections_nonadjacent": 0,
+        "self_sample": [],
+        "thickness": null
+      }
+    }
+  },
+  "cross_object_overlaps": {}
+}

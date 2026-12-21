@@ -29,12 +29,27 @@ with tempfile.TemporaryDirectory() as temp:
     # EXIT must dispatch outside the BMesh edit handler and persist Object Mode.
     topo = preview([step('ADD'), step('TAB'), step('FACE', normal='+Z'), step('EXIT')])
     assert list(map(len, topo[2]['sel'])) == [4, 4, 1] and topo[3] is None
+    topo = preview([step('ADD'), step('TAB'), step('FACE', normal='+Z', near=[0.5, 0.5, 1]), step('EXIT')])
+    assert all(abs(a-b) < 1e-5 for a, b in zip(topo[2]['target'], [.5, .5, 1])), topo[2]['target']
     blender = blender_command()
     subprocess.run([blender, '-b', '--factory-startup', root/'build/probe/preview/output/probe/model.blend',
                     '--python-exit-code', '1', '--python-expr',
                     "import bpy; o=bpy.context.object; m=o.data; "
                     "assert o.mode=='OBJECT' and not m.is_editmode and not m.validate(); "
                     "assert (len(m.vertices),len(m.edges),len(m.polygons))==(8,12,6)"], check=True)
+    # Multi-face patch selection, face deletion (open a boundary), and merge-enabled mirror.
+    t=preview([step('ADD'),step('TAB'),step('PRE'),step('CUT',axis='X',near=[0,-1,1]),
+               step('FACE',near=[[-0.5,0,1],[0.5,0,1]],normal='+Z'),step('DEL'),step('EXIT')])
+    assert [len(x) for x in t[4]['sel']]==[6,7,2]
+    assert len(t[3]['f'])==10 and len(t[5]['f'])==8 and len(t[5]['v'])==12
+    assert t[5]['sel']==[[],[],[]]
+    t=preview([step('PLANE'),step('TAB'),step('ALL'),step('S X 0.5'),step('G X 0.5'),step('EXIT'),step('MIRROR 0.002')])
+    subprocess.run([blender,'-b','--factory-startup',root/'build/probe/preview/output/probe/model.blend',
+                    '--python-exit-code','1','--python-expr',
+                    "import bpy; o=bpy.context.object; ev=o.evaluated_get(bpy.context.evaluated_depsgraph_get()); m=ev.to_mesh(); "
+                    "assert (len(m.vertices),len(m.edges),len(m.polygons))==(6,7,2); "
+                    "assert all(abs(v.co.x)<1e-5 for v in m.vertices if abs(v.co.x)<1e-3)"], check=True)
+    preview([step('ADD'),step('MIRROR 0')],b'Invalid step 2')
     # A translated sixteen-sided body, with the cut before the inset.
     rows=[step('CYL',vertices=16),step('G Z 2'),step('TAB'),step('PRE'),
           step('CUT',axis='Z',near=[0,-1,0]),step('FACE',normal='+Z'),
@@ -77,6 +92,33 @@ with tempfile.TemporaryDirectory() as temp:
     preview([step('ADD')],b'Chapter 1 expect: missing object Ghost',expect={'Ghost':{'size':[2,2,2]}})
     preview([step('ADD',object='Box'),step('TAB'),step('PRE'),step('CUT',axis='X',near=[0,-1,1]),step('EXIT')],
             b'Chapter 1 Box waist ratio',expect={'Box':{'waist':{'across':'X','along':'Z','ratio':.5,'tol':.02}}})
+    # Topology contract: connected components, boundary loops, Euler number and non-manifold edges.
+    preview([step('ADD',object='Box')],expect={'Box':{'topology':{
+        'components':1,'boundaries':0,'euler':2,'nonmanifold_edges':0}}})
+    preview([step('PLANE',object='Sheet')],expect={'Sheet':{'topology':{
+        'components':1,'boundaries':1,'euler':1,'nonmanifold_edges':0}}})
+    preview([step('ADD',object='Box'),step('TAB'),step('FACE',normal='+Z'),step('DEL'),step('EXIT')],
+            expect={'Box':{'topology':{'components':1,'boundaries':1,'euler':1,'nonmanifold_edges':0}}})
+    preview([step('ADD',object='Box'),step('TAB'),step('FACE',normal='+Z'),step('DEL'),step('EXIT')],
+            b'Chapter 1 Box topology.boundaries 1 != expected 0',
+            expect={'Box':{'topology':{'boundaries':0}}})
+    preview([step('ADD',object='Box')],b'unsupported topology field area',
+            expect={'Box':{'topology':{'area':1}}})
+    preview([step('ADD',object='Box')],b'topology.euler must be an integer',
+            expect={'Box':{'topology':{'euler':True}}})
+    # Generic pivot and modifier primitives: scale about world 3D cursor; bend flat strip and apply.
+    preview([step('ADD',object='Box'),step('TAB'),step('VERT',near=[[1,1,1]],expect={'verts':1}),
+             step('PIVOT CURSOR'),step('S 2'),step('PIVOT MEDIAN'),step('EXIT')],
+            expect={'Box':{'size':[3,3,3],'center':[.5,.5,.5],'tol':1e-4}})
+    preview([step('PLANE',object='Arc'),step('TAB'),step('ALL'),step('R X 90'),step('S X 0.5'),
+             step('S Z 0.34'),step('G X 0.5'),step('G Z 0.34'),
+             step('CUT 5',near=[0,0,1],axis='X'),step('EXIT'),step('BEND Z 180'),step('MODAPPLY')],
+            expect={'Arc':{'size':[0.3183,0.6366,0.68],'center':[0.15915,0.31831,0.34],'tol':0.01,
+                           'topology':{'components':1,'boundaries':1,'euler':1,'nonmanifold_edges':0}}})
+    preview([step('ADD'),step('TAB'),step('BEND Z 180')],b'BEND needs Object Mode')
+    preview([step('ADD'),step('TAB'),step('MODAPPLY')],b'MODAPPLY needs Object Mode')
+    preview([step('ADD'),step('PIVOT WORLD')],b'Invalid step 2')
+    preview([step('ADD'),step('BEND Q 180')],b'Invalid step 2')
     # Shared bounding-box lookup: multiple targets and a shifted asymmetric mesh.
     t=preview([step('ADD'),step('TAB'),step('PRE'),step('VERT',near=[[-1,-1,-1],[1,-1,-1]]),step('EXIT')])
     assert [len(a) for a in t[3]['sel']]==[2,0,0]

@@ -116,12 +116,16 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 ~~~
 
 - TAB 至 EXIT 作用在当前物体，可在一节课中反复使用。APPLY 在物体模式下应用缩放。BEVEL 参数为米和段数，要求单位缩放、有效的边选择，宽度由作者根据相邻面间距决定。
-- near 使用当前网格的局部包围盒，最小值、中心、最大值依次为 -1、0、1。VERT 取最近顶点，EDGE 取中点最近的边，可用 axis 限定平行方向。FACE 按局部有向法线筛选，缺少 near 时选最外面的面。near 尽量对准目标边中点，避免等距。检查器会从相机方向检测鼠标落点是否被三角面遮住。步骤级 `expect` 可在 `CUT`（`edges` 校验新选中边数，`radius` 与 `height` 校验世界坐标下距 Z 轴的半径和切线高度）、`LOOP` / `EDGE`（`edges` 校验选中边数）、`VERT`（`verts` 校验选中顶点数）以及编辑模式 `S`（`selection_world_span_ratio` 校验同一选区沿世界轴的跨度比）上声明；数量或比例不符时检查器直接报出第几步、期望值与实际值，见 `courses/bow/bow.json` 与 `cup.json`。
-- 章节级 `expect` 写在课程 JSON 的每个章节对象下，以物体名为键，在章节最后一步完成后对 Blender 求值网格（世界坐标，含修改器）检查：`size` / `center` 与 `tol`（默认 0.01 米）校验包围盒尺寸与中心，`symmetric` 列出 `X`/`Y`/`Z`（镜像最近点最大误差不超过 0.005 米），`waist` 用 `across`/`along`/`ratio`/`tol` 校验跨 `across` 轴中央 1% 薄片沿 `along` 轴的跨度比，`notch` 用 `across`/`along`/`depth`/`tol` 校验左右半底部带中线缺口深度。检查失败会报出章节号、物体名、实际值与期望值；它只校验结果，不增加学员操作，也不改变步骤、按键或暂停点。
-- CUT 从种子边沿四边面的对边扩展，执行一次居中环切。LOOP 沿四价顶点追踪不共享面的相邻边，遇到极点停止。BOUNDARY 从单个选中面切换到边选择，near 指定放大位置。三角面、复杂极点、多面区域和自交情况不保证与交互式 Blender 一致。
+- near 使用当前网格的局部包围盒，最小值、中心、最大值依次为 -1、0、1。VERT 取最近顶点，EDGE 取中点最近的边，可用 axis 限定平行方向。FACE 按局部有向法线筛选（默认阈值 0.999，可用 normal_tol 设为 0–1 之间的值以选中曲面侧片），缺少 near 时选最外面的面。VERT、EDGE、FACE 的 near 还可传坐标数组，按多个目标做 Shift 加选（如整列顶点或相邻面片）。near 尽量对准目标边中点，避免等距。检查器会从相机方向检测鼠标落点是否被三角面遮住。步骤级 `expect` 可在 `CUT`（`edges` 校验新选中边数，`radius` 与 `height` 校验世界坐标下距 Z 轴的半径和切线高度）、`LOOP` / `EDGE`（`edges` 校验选中边数）、`VERT`（`verts` 校验选中顶点数）以及编辑模式 `S`（`selection_world_span_ratio` 校验同一选区沿世界轴的跨度比）上声明；数量或比例不符时检查器直接报出第几步、期望值与实际值，见 `courses/bow/bow.json` 与 `cup.json`。
+- 章节级 `expect` 写在课程 JSON 的每个章节对象下，以物体名为键，在章节最后一步完成后对 Blender 求值网格（世界坐标，含修改器）检查：`size` / `center` 与 `tol`（默认 0.01 米）校验包围盒尺寸与中心，`symmetric` 列出 `X`/`Y`/`Z`（镜像最近点最大误差不超过 0.005 米），`waist` 用 `across`/`along`/`ratio`/`tol` 校验跨 `across` 轴中央 1% 薄片沿 `along` 轴的跨度比，`notch` 用 `across`/`along`/`depth`/`tol` 校验左右半底部带中线缺口深度；`topology` 是通用拓扑契约，可含 `components`（连通分量数）、`boundaries`（开放边界环数）、`euler`（V−E+F 欧拉示性数）、`nonmanifold_edges`（被超过两个三角面共享的边数），边界必须由闭合环组成，例如实体化前开放衣身可断言 4 个开口环、实体化后可断言闭合单连通。检查失败会报出章节号、物体名、实际值与期望值；它只校验结果，不增加学员操作，也不改变步骤、按键或暂停点。
+- CUT 从种子边沿四边面的对边扩展，执行一次居中环切。LOOP 沿四价顶点追踪不共享面的相邻边，遇到极点停止（boundary 可沿开放边界整圈选中）。BOUNDARY 从单个选中面切换到边选择，near 指定放大位置。DEL（X → F）删除当前选中面，删掉挤出端面即可留下开放袖口。三角面、复杂极点、多面区域和自交情况不保证与交互式 Blender 一致。
+- `PIVOT CURSOR` / `PIVOT MEDIAN` 切换变换轴心点（按键 `. → 3D 游标` / `. → 中点`），影响后续旋转与缩放；`PIVOT CURSOR` 时世界原点 3D 游标作为轴心（导出设置 `transform_pivot_point`，无头 Blender 的 `transform.resize/rotate` 额外通过 `center_override` 按世界游标定位）。这是通用枢轴能力，可用于服装、机械零件与花器。
+- `BEND <axis> <angle>` 在物体模式给当前物体添加简易变形（`SIMPLE_DEFORM`，`deform_method='BEND'`）修改器：轴仅接受 `X/Y/Z`，角度为 −360..360 的非零数；按键 `扳手 → 添加修改器 → 简易变形 → 角度 <angle>`。本版课程验证 `BEND Z 180` 把 XZ 平面的条带弯成 XY 半圆；其它轴与角度的取景方向仍应按实际课程核对。
+- `MODAPPLY` 在物体模式执行 `Ctrl+A → 应用修改器`，按修改器顺序应用当前物体的全部修改器，之后对象回到可继续编辑的普通网格。
+- `FACE` 的 `near` 除用于挑选面外，还是鼠标实际落点：提供 `near` 时检查器与指针动画取该点在所选面平面上的投影，不再取可能被其它物体遮住的面中心（例如灯罩底面中心被立柱挡住但边缘可见）。
 - I 0.1 和 E Z -1.8 分别示范内插和轴向挤出。RAD 紧跟 TOR。CYL 默认 32 边，vertices 可用于变更几何测试，非默认边数不会自动演示 F9。网格变化使用实际 Blender 快照，中间帧采用插值。选区和鼠标根据当前步骤的几何坐标生成。
 - G/S/R 在编辑模式下也可用，只作用于当前选中的顶点/边/环线（如 LOOP 之后 G X 0.3 把环线推远，S Z 1.2 把环线撑高）。物体态快照取修改器求值后的网格，SUB 1..3 添加细分曲面修改器（Ctrl+1/2/3），SMOOTH 对当前物体全部面开启平滑着色（右键 → 平滑着色）。二者只允许在物体模式。示例见 courses/bow/bow.json（蝴蝶结 V2：压扁→居中环切收腰→二级细分→多刀环切撑翼与褶皱→压槽与比例编辑→束带倒角→飘带挤出镜像实体化纵切弯弧→折痕，共 78 步 5 章）。
-- python test_edits.py 测试不同边数、重复切割、单边倒角、无效命令，以及步骤/章节 expect 的失败反例（选择数量不符、尺寸不符、不对称、字段非法）。python test_course.py 测试独立构建与打包。build/<id>/output/<id>/topology.json 按步骤索引记录几何、选区和鼠标目标。
+- python test_edits.py 测试不同边数、重复切割、单边倒角、无效命令、PIVOT/BEND/MODAPPLY 通用原语，以及步骤/章节 expect 的失败反例（选择数量不符、尺寸实测、不对称、字段非法、连通/边界/欧拉数拓扑契约）。python test_course.py 测试独立构建与打包。build/<id>/output/<id>/topology.json 按步骤索引记录几何、选区和鼠标目标。
 
 ## 圆环与线框课程（courses/skirt）
 
@@ -139,6 +143,22 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - `SOLID 0.004 0` 在物体模式添加实体化修改器（厚度与偏移，偏移 0 居中对称），`BEVMOD 0.001 2 30` 添加带 2 段、角度限制 30° 的倒角修改器，`SUBLEVEL 2` 修改已有细分曲面修改器的视图层级。
 - 顶层 `materials` 声明最多 8 个材质槽（name + 0–1 的 color）；`MAT 1` 给选中对象/面指定材质槽，`LINKMAT 1`（Ctrl+L 关联材质）把当前对象全部分配到指定材质槽。导出 mesh.json 第 7 列写面材质索引，GPU 用单独一趟 `matgeo` 材质索引纹理 + `mats[8]` 调色板逐面着色；与原 per-object `colors` 的 `tint[8]` 共存：物体色作底，面材质槽非 0 时覆盖。
 - `PS 0.86 0.45` 保留比例编辑缩放（`O` 开启、`S` 加数值、第二参数为影响半径）；`SPLIT`/`WIRE` 仍可继续作为旧课程可选能力使用。
+
+## 短袖 T 恤方案 B（courses/tshirt-b）
+
+`python studio.py preview tshirt-b` 检查连续服装拓扑草案（57 步 6 章，334 个暂停点）：从一张半身平面网格起步，用两次环切分成 7 列 × 6 排，逐列弯成半圈衣身；逐排缩放并补偿中位枢轴位移，收出下摆、腰线、胸围与肩部领围；在肩侧选中两块面，向外挤出袖筒并删除端面留下袖口；随后 `MIRROR 0.001` 镜像并焊接中线，`SUB 2` 细分，`SOLIDIFY 0.004` 实体化 4 mm 布料厚度。实体化前只有 4 个边界环（领口、两个袖口、下摆），最终是 1 个连续闭合壳，自相交与非流形均为 0。
+
+- 方案 B 用到的新增通用原语：`FACE` 支持多个 `near` 目标与 `normal_tol` 法线容差、`DEL` 删除选中面、`MIRROR <阈值>` 开启合并焊接；均为通用建模操作，没有 T 恤专用命令。
+- 方案 A 保留在 `course-tshirt` 分支作为对照（84 步 6 章，`courses/tshirt/tshirt.json`）；A/B 对照结论与核查数据见 `courses/tshirt-b/REPORT.md`，截图在 `courses/tshirt-b/evidence/`。
+- 复现拓扑审计：`MOTION_STUDIO_BLENDER=<blender> python studio.py preview tshirt-b` 后运行 `courses/tshirt-b/tools/audit_blend.py`（Blender 后台脚本，参数为 `model.blend 输出.json 标签`）；截图脚本为 `courses/tshirt-b/tools/render_evidence.py`（参数为 `model.blend 输出目录 A|B`）。
+
+## 短袖 T 恤方案 C（courses/tshirt-c）
+
+`python studio.py preview tshirt-c` 检查建模方法优化草案（42 步 6 章，188 个暂停点）：几何目标与方案 B 等价，但把第二章 19 步逐列六位小数搬点压缩为 7 步整体弯曲——平面先按目标半椭圆弧长定宽 0.8796 m，`BEND Z 180` + `MODAPPLY` 弯成半圆，再 `S Y 0.571429` 压成 0.32 m 纵深；第三章把 5 次 `G X` 轴心补偿改为开头 `PIVOT CURSOR`、结尾 `PIVOT MEDIAN`，直接以世界原点为轴心缩放。袖部、镜像焊接、细分与实体化沿用 B 的通用原语。
+
+- 新增通用原语：`PIVOT CURSOR|MEDIAN`、`BEND <axis> <angle>`、`MODAPPLY`；没有 T 恤专用宏命令，也没有隐藏真实 Blender 操作。
+- 验收：最终 3084 顶点 / 3088 面、1 个连通闭合壳、Euler −4、非流形 0、自相交 0、体积 0.003827 m³，与 B 的 native replay 最大顶点差为 0；实体化前 4 个边界环（领口、下摆、左右袖口）；`MIRROR`/`SUB`/`SOLIDIFY` 与 B 相同。
+- 多端一致性与性能：`courses/tshirt-c/REPORT.md`、`courses/tshirt-c/evidence/`（审计、同机位三方案对照、浏览器新操作回放记录与 L0/L1 性能探针）。
 
 ## 回转器型课程（courses/goblet）
 
@@ -234,7 +254,7 @@ Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤�
 - `PLANE`：Shift+A → 网格 → 平面（2×2 m），进入 `primitives` 菜单与提示。
 - `CUT` 可选 `cuts: 1..5`（悬停竖边滚动滚轮多段环切）：一次切出多圈。`mesh_ops.cut` 先沿条带边（方向归一到坐标字典序，保证跨面两端分数 t 一致）细分，再取「两端都在新顶点上且 t 相同」的跨面新边作为选中环；CLOSED 条带得到若干圈，开放条带（如飘带燕尾纵切）得到开放链。check 的新顶点数断言放宽为 `新顶点 − 旧顶点 ≥ 新选中边数 > 0`。
 - `VERT` / `EDGE` 的 `near` 可写嵌套列表（如 `[[-0.3,-1,0.04],[0.14,-1,0.04]]`）依次点选多个目标，仅这两种选择器支持。鼠标落点与可见性取第一个目标，其余选中元素一起高亮。
-- `MIRROR`（镜像修改器，只开 X、不合并）、`ROUND w n`（倒角修改器，宽度 w 米、n 段、角度限制 30°）、`SOLIDIFY t`（实体化修改器，厚度 t 米、偏移 0、封边）、`MODUP`（把最后一个修改器上移一位，用于细分曲面挪到实体化之前）。四者只允许物体模式，时间轴给三键菜单流程，快照在相位 0.55 切换。
+- `MIRROR`（镜像修改器，只开 X；默认不合并，`MIRROR 0.001` 开启合并并按阈值焊接中线）、`ROUND w n`（倒角修改器，宽度 w 米、n 段、角度限制 30°）、`SOLIDIFY t`（实体化修改器，厚度 t 米、偏移 0、封边）、`MODUP`（把最后一个修改器上移一位，用于细分曲面挪到实体化之前）。四者只允许物体模式，时间轴给三键菜单流程，快照在相位 0.55 切换。
 - `ECREASE w`（Shift+E 边折痕，默认 1）、`VCREASE w`（F3 顶点折痕，默认 1）：在当前选边/选点写入 Blender 5 的 `crease_edge` / `crease_vert` 浮点属性；新建属性层后重新读取 bmesh 再赋值。`ECREASE` 按键 3 行、`VCREASE` 4 行，沿用 Enter 类通用时间轴（任意长度按键列表都能逐行亮起）。
 - `SOFT S Y 1.6 0.8`：比例编辑缩放，参数为 `S 轴 倍率 半径(米)`，对应 `use_proportional_edit=True, proportional_edit_falloff='SMOOTH', proportional_size=半径`；形变插值复用 origins 机制，细分后的求值网格按最近控制笼顶点的位移跟随。
 - 可见性检查放宽：同一物体的三角面只有在目标后方不超过 5 厘米时才忽略（实体化薄壳包住控制笼、细分求值面略缩），其他物体与更大深度的自遮挡仍报 Hidden target；test_edits 的反例照旧拦截。

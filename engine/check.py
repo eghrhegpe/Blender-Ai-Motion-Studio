@@ -25,11 +25,59 @@ def mirror_error(points,axis):
         worst=max(worst,float(np.sqrt((d*d).sum(-1)).min(axis=1).max()))
     return worst
 
+def topology_stats(snap):
+    """Connected components, boundary loops, non-manifold edges and Euler number of evaluated meshes."""
+    result={}
+    for key,loc,rot,scale,name in snap:
+        verts,edges,tris=wire[key]
+        parent={}
+        def find(x):
+            parent.setdefault(x,x)
+            while parent[x]!=x:
+                parent[x]=parent[parent[x]];x=parent[x]
+            return x
+        def union(a,b):
+            a=find(a);b=find(b)
+            if a!=b:parent[b]=a
+        incidence={}
+        for tri in tris:
+            a,b,c=tri[:3]
+            for x in (a,b,c):find(x)
+            union(a,b);union(b,c)
+            for e in ((a,b),(b,c),(c,a)):
+                e=(e[0],e[1]) if e[0]<e[1] else (e[1],e[0])
+                incidence[e]=incidence.get(e,0)+1
+        used=set(parent)
+        components=len({find(x) for x in used}) if used else 0
+        boundary=[e for e,count in incidence.items() if count==1]
+        nonmanifold=sum(1 for count in incidence.values() if count>2)
+        bparent={}
+        def bfind(x):
+            bparent.setdefault(x,x)
+            while bparent[x]!=x:
+                bparent[x]=bparent[bparent[x]];x=bparent[x]
+            return x
+        def bunion(a,b):
+            a=bfind(a);b=bfind(b)
+            if a!=b:bparent[b]=a
+        degree={}
+        for a,b in boundary:
+            bfind(a);bfind(b);bunion(a,b)
+            degree[a]=degree.get(a,0)+1;degree[b]=degree.get(b,0)+1
+        if any(d!=2 for d in degree.values()):
+            raise ValueError(f'{name} boundary is not a set of closed loops')
+        boundaries=len({bfind(x) for x in bparent})
+        euler=len(used)-len(incidence)+len(tris)
+        result[name]=dict(components=components,boundaries=boundaries,
+                          nonmanifold_edges=nonmanifold,euler=euler)
+    return result
+
 def check_chapter(c,index):
     """Assert chapter-level geometry outcomes on the evaluated snapshot after its last step."""
     exp=R[c].get('expect')
     if not exp:return
     objects=evaluated_objects(snaps[index+1])
+    topologies=topology_stats(snaps[index+1]) if any('topology' in spec for spec in exp.values()) else {}
     for name,spec in exp.items():
         if name not in objects:raise ValueError(f'Chapter {c+1} expect: missing object {name}')
         w=objects[name];lo=w.min(0);hi=w.max(0);size=hi-lo;center=(lo+hi)/2
@@ -50,6 +98,11 @@ def check_chapter(c,index):
             ratio=float((w[band,b].max()-w[band,b].min())/size[b]);tolq=q.get('tol',0.02)
             if abs(ratio-q['ratio'])>tolq:
                 raise ValueError(f'Chapter {c+1} {name} waist ratio {ratio:.4f} != expected {q["ratio"]} (tol {tolq})')
+        if 'topology' in spec:
+            for key,want in spec['topology'].items():
+                got=topologies[name][key]
+                if got!=want:
+                    raise ValueError(f'Chapter {c+1} {name} topology.{key} {got} != expected {want}')
         if 'notch' in spec:
             q=spec['notch'];a='XYZ'.index(q['across']);b='XYZ'.index(q['along']);tolq=q.get('tol',0.02)
             depths=[]
