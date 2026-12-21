@@ -1,5 +1,5 @@
 from pathlib import Path
-import argparse, hashlib, json, shutil, subprocess, sys, tempfile, zipfile
+import argparse, contextlib, hashlib, json, os, shutil, subprocess, sys, tempfile, time, zipfile
 
 root = Path(__file__).resolve().parent
 cli = argparse.ArgumentParser()
@@ -10,45 +10,93 @@ cli.add_argument("--dest", type=Path, default=root/"releases")
 cli.add_argument("--blender",default=shutil.which("blender") or "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
 args = cli.parse_args()
 source=root/"courses"/args.course/(args.course+".json")
-work=root/"build"/args.course
-if args.action=="preview":work=work/"preview"
-out = work/"output"/args.course
+base=root/"build"/args.course
+published=base/"output"/args.course
+work=base if args.action=="pack" else base/("preview" if args.action=="preview" else Path("runs")/f"{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}")
 
-def run(script, *extra):
+@contextlib.contextmanager
+def course_lock(path):
+    """One preview/build/pack per course at a time. The OS releases the lock if the process dies."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fh = open(path, "a+b")
+    held = False
+    try:
+        fh.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt; msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl; fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            held = True
+        except OSError:
+            fh.seek(1); who = fh.read().decode("utf8","replace").strip()
+            cli.error(f"Another studio run is using {args.course} right now ({who or 'lock held'}); wait for it to finish")
+        fh.seek(0); fh.truncate(1)
+        fh.write(f"pid {os.getpid()} {args.action} started {time.strftime('%H:%M:%S')}".encode()); fh.flush()
+        yield
+    finally:
+        if held:
+            try:
+                fh.seek(0)
+                if os.name == "nt":
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    fcntl.flock(fh, fcntl.LOCK_UN)
+            finally:
+                fh.close()
+        else:
+            fh.close()
+
+def call(work, script, *extra):
     subprocess.run([sys.executable, root/"engine"/(script+".py"), args.course+".json", *extra], cwd=work, check=True)
 
-if args.action in ("preview","build"):
+def build(action):
     work.mkdir(parents=True,exist_ok=True)
-    if args.action=="build" and out.exists():
-        (out/"built.sha256").write_text("building")
     shutil.copy2(source,work/source.name)
     subprocess.run([args.blender,"-b","--factory-startup","--python-exit-code","1","-P",root/"engine/export.py","--",work/source.name],cwd=work,check=True)
-    run("check")
-    if args.action=="preview":
-        run("cut","samples")
-    else:
-        run("render")
-        run("page")
-        (out/"built.sha256").write_text(hashlib.sha256((work/source.name).read_bytes()).hexdigest())
-else:
+    call(work,"check")
+    if action=="preview":
+        call(work,"cut","samples")
+        return
+    call(work,"render")
+    call(work,"page")
+    fresh=work/"output"/args.course
+    (fresh/"built.sha256").write_text(hashlib.sha256(source.read_bytes()).hexdigest())
+    if not (work/"silent.mp4").exists():
+        raise RuntimeError("render produced no silent.mp4")
+    # Swap the finished run into place only now; a failed run never touches the previous good build.
+    old=base/("output.old-"+work.name)
+    if published.parent.exists():
+        published.parent.rename(old)
+    try:
+        (work/"output").rename(published.parent)
+        (work/"silent.mp4").replace(base/"silent.mp4")
+    except Exception:
+        if old.exists() and not published.parent.exists():
+            old.rename(published.parent)
+        raise
+    shutil.rmtree(old,ignore_errors=True)
+    shutil.rmtree(work,ignore_errors=True)
+
+def pack():
     import re
     if not re.fullmatch(r"V[0-9]+(?:[.][0-9]+)*", args.version or ""):
         cli.error("Use --version V11 or V11.1")
     target = args.dest/(args.course+"-"+args.version)
     if target.exists():
         cli.error("Release already exists, choose a new version")
-    if not (out/"built.sha256").exists() or (out/"built.sha256").read_text()!=hashlib.sha256(source.read_bytes()).hexdigest():
+    if not (published/"built.sha256").exists() or (published/"built.sha256").read_text()!=hashlib.sha256(source.read_bytes()).hexdigest() or not (base/"silent.mp4").exists():
         cli.error("Build this version of the course before packing")
     target.parent.mkdir(parents=True, exist_ok=True)
     names = ["index.html","lesson.mp4","cover.jpg","model.blend"]
-    for f in (out/"lesson.mp4", work/"silent.mp4"):
+    for f in (published/"lesson.mp4", base/"silent.mp4"):
         subprocess.run(["ffmpeg","-v","error","-xerror","-i",f,"-f","null","-"],check=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
         stage = Path(temp)/"stage"
         stage.mkdir()
         for name in names:
-            shutil.copy2(out/name,stage/name)
-        shutil.copy2(work/"silent.mp4",stage)
+            shutil.copy2(published/name,stage/name)
+        shutil.copy2(base/"silent.mp4",stage)
         bundle = stage/(target.name+"-offline.zip")
         with zipfile.ZipFile(bundle,"w",zipfile.ZIP_DEFLATED) as z:
             for name in names:
@@ -62,5 +110,14 @@ else:
             with f.open("rb") as fp:
                 sums.append(hashlib.file_digest(fp,"sha256").hexdigest()+"  "+f.name)
         (stage/"SHA256SUMS.txt").write_text("\n".join(sums)+"\n",encoding="utf8")
-        stage.rename(target)
+        try:
+            stage.rename(target)
+        except OSError:
+            cli.error("Release already exists, choose a new version")
     print(target)
+
+with course_lock(base/".lock"):
+    if args.action=="pack":
+        pack()
+    else:
+        build(args.action)

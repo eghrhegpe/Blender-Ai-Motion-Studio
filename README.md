@@ -63,3 +63,10 @@
 ## 开发与备份
 
 engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Blender 导出，timeline.py 和 pointer.py 编排输入，film.py、gpu.py、overlay.py、cut.py 绘制，render.py 与 page.py 输出。engine/check.py 对照 Blender 快照验证操作结果。build/ 可重建。releases/ 和 archive/ 不在 Git 中，需要另行备份。
+
+## 并发
+
+- 同一课程的 preview、build、pack 用 build/<课程>/.lock 加上系统文件锁，同一时刻只跑一个；第二个进程立刻报 Another studio run is using <课程> 并退出，不会互相覆盖。进程异常退出时锁由系统自动释放。
+- build 每次在 build/<课程>/runs/<日期-时间-进程号>/ 里从头跑完，成功后才整体替换 build/<课程>/output/<课程>/ 和 build/<课程>/silent.mp4；成功的 run 目录自动删除，失败的留在 runs/ 里可查可删，上一次的成品不受影响。
+- 不同课程之间完全独立（各自的 build/<课程>/ 与锁）。同一课程也不要手改 build/ 下的文件来"修复"产物，重新 build 即可。
+- 多人或多个代理同时改 engine/ 时，用 git worktree 各开独立文件夹：git worktree add ../motion-studio-<名字> -b <分支>，在各自目录里 build、test，完成后再合回 master。releases/、archive/、build/ 不在 Git 里，每个 worktree 各有一份；要统一收进发布目录时用 pack --dest <主目录>/releases。
