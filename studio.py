@@ -8,7 +8,11 @@ cli.add_argument("course", choices=sorted(p.stem for p in (root/"courses").glob(
 cli.add_argument("--version")
 cli.add_argument("--dest", type=Path, default=root/"releases")
 cli.add_argument("--blender",default=shutil.which("blender") or "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+cli.add_argument("--share", nargs="?", const="all", choices=["all","gif","vertical"],
+                 help="build only: also render share derivatives (per-step GIF/WebP strips and 1080x1920 vertical clips)")
 args = cli.parse_args()
+if args.share and args.action!="build":
+    cli.error("--share only applies to build")
 source=root/"courses"/args.course/(args.course+".json")
 base=root/"build"/args.course
 published=base/"output"/args.course
@@ -60,6 +64,8 @@ def build(action):
         return
     call(work,"render")
     call(work,"page")
+    if args.share:
+        call(work,"share",*(["--only",args.share] if args.share!="all" else []))
     fresh=work/"output"/args.course
     (fresh/"built.sha256").write_text(hashlib.sha256((work/source.name).read_bytes()).hexdigest())
     if not (work/"silent.mp4").exists():
@@ -85,25 +91,37 @@ def build(action):
         raise
     recover(marker)
 
+def move_entry(src, dst):
+    """Rename a file or directory over an existing entry (files and non-empty folders alike)."""
+    if dst.is_dir() and not dst.is_symlink():
+        shutil.rmtree(dst)
+    elif dst.exists():
+        dst.unlink()
+    src.replace(dst)
+
 def swap_in_place(work):
     """Replace published files one by one. Originals move to work/previous so recover() can undo it."""
     fresh = work/"output"/args.course
     backup = work/"previous"
     backup.mkdir()
-    names = sorted(p.name for p in fresh.iterdir() if p.is_file())
+    names = sorted(p.name for p in fresh.iterdir())
     (backup/"installed.json").write_text(json.dumps(names))
+    placed = []
+    (backup/"placed.json").write_text(json.dumps(placed))
     published.mkdir(parents=True, exist_ok=True)
     for name in names:
         if name == "built.sha256":
             continue
         target = published/name
         if target.exists():
-            target.replace(backup/name)
-        (fresh/name).replace(target)
+            move_entry(target, backup/name)
+        fresh.joinpath(name).replace(target)
+        placed.append(name)
+        (backup/"placed.json").write_text(json.dumps(placed))
     if (fresh/"built.sha256").exists():
         (fresh/"built.sha256").replace(published/"built.sha256")
     for p in list(published.iterdir()):
-        if p.is_file() and p.name not in names:
+        if p.name not in names:
             p.replace(backup/("extra-"+p.name))
 
 def recover(marker):
@@ -128,15 +146,20 @@ def recover(marker):
 def restore_in_place(run):
     backup = run/"previous"
     installed = json.loads((backup/"installed.json").read_text())
+    placed = set(json.loads((backup/"placed.json").read_text()))
     for name in installed:
         saved = backup/name
         if saved.exists():
-            saved.replace(published/name)
-        elif (published/name).exists():
-            (published/name).unlink()
+            move_entry(saved, published/name)
+        elif name in placed and (published/name).exists():
+            # Newly added by this run (no old copy): undo it.
+            if (published/name).is_dir():
+                shutil.rmtree(published/name)
+            else:
+                (published/name).unlink()
     for saved in list(backup.iterdir()):
-        if saved.name.startswith("extra-") and saved.is_file():
-            saved.replace(published/saved.name[len("extra-"):])
+        if saved.name.startswith("extra-"):
+            move_entry(saved, published/saved.name[len("extra-"):])
 
 def pack():
     import re
@@ -149,6 +172,8 @@ def pack():
         cli.error("Build this version of the course before packing")
     target.parent.mkdir(parents=True, exist_ok=True)
     names = ["index.html","lesson.mp4","cover.jpg","model.blend"]
+    share = published/"share"
+    extras = sorted(p.relative_to(published).as_posix() for p in share.rglob("*") if p.is_file()) if share.is_dir() else []
     for f in (published/"lesson.mp4", base/"silent.mp4"):
         subprocess.run(["ffmpeg","-v","error","-xerror","-i",f,"-f","null","-"],check=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
@@ -156,19 +181,22 @@ def pack():
         stage.mkdir()
         for name in names:
             shutil.copy2(published/name,stage/name)
+        for rel in extras:
+            (stage/rel).parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(published/rel,stage/rel)
         shutil.copy2(base/"silent.mp4",stage)
         bundle = stage/(target.name+"-offline.zip")
         with zipfile.ZipFile(bundle,"w",zipfile.ZIP_DEFLATED) as z:
-            for name in names:
+            for name in names+extras:
                 z.write(stage/name,name)
-            z.writestr("使用说明.txt","完整解压后打开 index.html 跟练。空格继续。model.blend 是成品白模，材质为演示效果。".encode("utf-8-sig"))
+            z.writestr("使用说明.txt","完整解压后打开 index.html 跟练。空格继续。model.blend 是成品白模，材质为演示效果。share/ 内为每步 GIF/WebP 与竖屏短片（如有）。".encode("utf-8-sig"))
         with zipfile.ZipFile(bundle) as z:
             if z.testzip() is not None:
                 raise RuntimeError("Archive verification failed")
         sums=[]
-        for f in sorted(stage.iterdir()):
+        for f in sorted(p for p in stage.rglob("*") if p.is_file()):
             with f.open("rb") as fp:
-                sums.append(hashlib.file_digest(fp,"sha256").hexdigest()+"  "+f.name)
+                sums.append(hashlib.file_digest(fp,"sha256").hexdigest()+"  "+f.relative_to(stage).as_posix())
         (stage/"SHA256SUMS.txt").write_text("\n".join(sums)+"\n",encoding="utf8")
         try:
             stage.rename(target)

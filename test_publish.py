@@ -25,6 +25,8 @@ class PublishTest(unittest.TestCase):
             out = folder/"output/demo"
             out.mkdir(parents=True)
             (out/"lesson.mp4").write_text(label)
+            (out/"share").mkdir()
+            (out/"share"/"step-01.gif").write_text(label)
             (folder/"silent.mp4").write_text(label)
 
         if previous:
@@ -71,7 +73,7 @@ class PublishTest(unittest.TestCase):
         if fault in ("old", "new", "commit"):
             run("preview")
         expected = "new" if fault in ("commit", "success", "locked") else "old" if previous else None
-        for path in (base/"output/demo/lesson.mp4", base/"silent.mp4"):
+        for path in (base/"output/demo/lesson.mp4", base/"silent.mp4", base/"output/demo/share/step-01.gif"):
             self.assertEqual(path.read_text() if path.exists() else None, expected)
         if expected == "new":
             fingerprint = (base/"output/demo/built.sha256").read_text()

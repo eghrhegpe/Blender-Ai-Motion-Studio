@@ -7,13 +7,14 @@ from math import *
 import numpy as np,functools,subprocess
 meshes,snaps=json.loads((out/'mesh.json').read_text(encoding='utf8'))
 meshes={k:np.asarray(v) for k,v in meshes.items()}
+mats=[m['color'] for m in L.get('materials',[])]
 def matrix(rot):
  x,y,z=rot
  return np.array([[cos(z),-sin(z),0],[sin(z),cos(z),0],[0,0,1]])@np.array([[cos(y),0,sin(y)],[0,1,0],[-sin(y),0,cos(y)]])@np.array([[1,0,0],[0,cos(x),-sin(x)],[0,sin(x),cos(x)]])
 @functools.lru_cache(None)
 def cage(i):
  # Nearest point and face normal on the previous (low-poly) surface for every vertex of snapshot i+1.
- a=meshes[snaps[i][-1][0]];A=a[:,:3].reshape(-1,3,3);N=a[:,3:].reshape(-1,3,3)
+ a=meshes[snaps[i][-1][0]];A=a[:,:3].reshape(-1,3,3);N=a[:,3:6].reshape(-1,3,3)
  P=meshes[snaps[i+1][-1][0]][:,:3]
  nz=N[:,0]/np.maximum(np.linalg.norm(N[:,0],axis=1,keepdims=True),1e-9)
  best=np.full(len(P),1e9);BP=np.zeros_like(P);BN=np.zeros_like(P)
@@ -36,11 +37,11 @@ def data(t):
  rows=[];blobs=[];names=[]
  for j,(key,loc,rot,scale,name) in enumerate(curr):
   names.append(name)
-  v=meshes[key];pos=v[:,:3].copy();n=v[:,3:]
+  v=meshes[key];pos=v[:,:3].copy();n=v[:,3:6];mid=v[:,6] if v.shape[1]>6 else np.zeros(len(v))
   if j==len(curr)-1 and op not in ('ADD','CYL','TOR','CIRC','CRAD','APPLY'):
    before=prev[-1];loc,rot,scale=(1-u)*np.array(before[1:4])+u*np.array([loc,rot,scale])
    rec=overlay.topo[i] if i<len(overlay.topo) else None
-   if op in ('I','E','BEVEL','G','S','R','SOFT') and rec and 'origins' in rec and q>=.48 and u<1:
+   if op in ('I','E','BEVEL','G','S','R','PS','SOFT') and rec and 'origins' in rec and q>=.48 and u<1:
     if len(rec['origins'])==len(rec['v']):
      origins=np.array(rec['origins'])[rec['triangles']]
      local=(origins-loc)@matrix(rot)/scale
@@ -51,13 +52,13 @@ def data(t):
       cg=np.array(rec['v']);d=cg-np.array(rec['origins'])
       idx=((pos[:,None,:]-cg[None,:,:])**2).sum(-1).argmin(1)
       pos=pos+d[idx]*(1-u)
-   if op=='SUB' and u<1:
+   if op in ('SUB','SOLID') and u<1:
     bp,bn=cage(i)
     pos=bp*(1-u)+pos*u;n=bn*(1-u)+n*u
    if op=='SMOOTH':
     pk=prev[-1][0]
     if len(meshes[pk])==len(v):
-     us=ease((q-.55)/1.07);n=meshes[pk][:,3:]*(1-us)+n*us
+     us=ease((q-.55)/1.07);n=meshes[pk][:,3:6]*(1-us)+n*us
    if op=='RAD':
     center=pos.copy();center[:,2]=0;center/=np.linalg.norm(center,axis=1)[:,None]
     pos=center+(pos-center)*(1+.25*(1-u))
@@ -66,7 +67,7 @@ def data(t):
     pos=pos*(1+(1/float(S[i]['args'][0])-1)*(1-u))
   mat=matrix(rot);pts=pos*scale@mat.T+loc
   tag=np.full(len(pos),j+1.)
-  rows.append(np.column_stack([pts,n/scale@mat.T,tag]))
+  rows.append(np.column_stack([pts,n/scale@mat.T,tag,mid]))
   lo=pts.min(0);hi=pts.max(0)
   if lo[2]<.04:blobs.append([*loc[:2],*((hi-lo)[:2]*.66+.05)])
  return i,q,rows,blobs,names
@@ -118,7 +119,7 @@ def frame(t,view=None):
  info=overlay.editstate(i,q)
  edit=info is not None
  selected=0 if done or edit else len(a)
- im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints)
+ im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints,mats)
  if edit:overlay.paint(im,info,i,q,origin,vec)
  else:
   rec=overlay.topo[i]
@@ -130,7 +131,7 @@ def frame(t,view=None):
  if op in ('LOOP','BOUNDARY','BEVEL','CLEAR') and overlay.topo[i]['target']:
   target=np.array(overlay.topo[i]['target'])
   off=np.array(vec(*target));scale=6
-  detail=gpu.render(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[])
+  detail=gpu.render(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[],None,mats)
   mode,pts,edges,faces,sel=info
   gpu.overlay(detail,pts,edges,faces,sel,mode)
   d=ImageDraw.Draw(im);x,y=np.array(origin)+off
@@ -152,6 +153,20 @@ def frame(t,view=None):
  canvas=Image.new('RGB',(1440,810),'#21242a');canvas.paste(im);d=ImageDraw.Draw(canvas)
  def txt(x,y,l,n=20,col=white,anchor='lm',b=True):d.text((x,y),l,font=font(n,b),fill=col,anchor=anchor)
  def rect(x,y,w,l,fill,r=0):d.rounded_rectangle((x,y,x+w,y+l),r,fill)
+ if op=='PS' and overlay.topo[i] is not None and overlay.topo[i].get('target') and .1<q<1.9:
+  # 比例编辑的影响半径圆环（Blender 按 O 后在视口里显示的圆）
+  rec=overlay.topo[i]
+  cx,cy=np.array(origin)+np.array(vec(*rec['target']));R=zoom*float(S[i]['args'][1])
+  ring=[(cx+R*np.cos(b),cy+R*np.sin(b)) for b in np.linspace(0,6.283185,72)]
+  d.line(ring+[ring[0]],'#9ed4ff',2)
+  d.ellipse((cx-4,cy-4,cx+4,cy+4),fill='#9ed4ff')
+  txt(min(max(cx,120),840),max(76,cy-R-16),'影响半径 '+S[i]['args'][1]+' m',17,'#bfdcf7','mm',b=False)
+ if op=='WIRE' and overlay.topo[i]:
+  rec=overlay.topo[i];quads=sum(len(f)==4 for f in rec['f'])
+  rect(26,636,392,140,'#181a1f',10)
+  txt(48,672,'布线统计',19,orange)
+  txt(48,710,f'{len(rec["v"])} 顶点   {len(rec["e"])} 边   {len(rec["f"])} 面',20,white)
+  txt(48,746,f'四边面 {quads} / {len(rec["f"])}    可直接用于角色绑定',18,muted,b=False)
  rect(0,0,1440,53,'#181a1f');txt(23,26,'Blender',22);txt(148,26,('编辑模式' if edit else '物体模式')+'',17,'#ced3dc',b=False)
  txt(1410,26,'建模基础     /     '+L['title'],18,muted,'rm')
  d.polygon([(226,24),(236,24),(231,30)],muted)

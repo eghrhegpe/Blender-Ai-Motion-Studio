@@ -1,4 +1,4 @@
-# Motion Studio · V19
+# Motion Studio · V21
 
 **一个以 Blender 为执行环境，以 AI 为建模主体，以结构化操作记录为知识载体的三维建模与教学系统。**
 
@@ -37,7 +37,7 @@ AI 研究建模方法，自主规划操作，通过 Blender 执行建模，并�
     python studio.py build chair
     python studio.py pack chair --version V14.1
 
-把 chair 换成 cup 即可构建杯子。preview 重新导出并在 build/<id>/preview/ 生成封面、每步结束帧和片尾。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
+把 chair 换成 cup 即可构建杯子。preview 重新导出并在 build/<id>/preview/ 生成封面、每步结束帧和片尾。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。加 `--share` 会额外生成每步 GIF/WebP 与竖屏短片，见「V21 分享格式」。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
 
 ## 写一节课
 
@@ -63,7 +63,7 @@ AI 研究建模方法，自主规划操作，通过 Blender 执行建模，并�
 - 首步 ADD、CYL、TOR 分别添加立方体、圆柱、圆环。object 可命名新物体。始终操作最后添加或复制的对象。
 - G X 1 移动，S 0.5 等比缩放，S Z 2 单轴缩放，R X -15 旋转，D Y -1.6 复制后移动。轴用全局 X、Y、Z，距离用米，角度用度。数值使用普通十进制，缩放为正。
 - 每步用 cmd 与 title。按键、提示、数值前缀、暂停点自动生成。hints 可逐行覆盖提示，长度与操作行数一致。view 如 [71,14] 指定方位角与仰角，从本步延续到下次变更。
-- 顶层 number 为字符串，subtitle、closing、summary 控制片头片尾。hero 为起始方位、结束方位、俯角。color 为三个 0–1 色值，material 可选 satin 或用于圆柱的 glaze。colors 可选，把物体名映射到三个 0–1 色值，片头片尾按物体分别上色（例如给束带和飘带设不同颜色），未列出的物体沿用 color。材质仅作视频预览。
+- 顶层 number 为字符串，subtitle、closing、summary 控制片头片尾。hero 为起始方位、结束方位、俯角。color 为三个 0–1 色值，material 可选 satin 或用于圆柱的 glaze。colors 可选，把物体名映射到三个 0–1 色值，片头片尾按物体分别上色，未列出的物体沿用 color。材质仅作视频预览。
 - 后台 Blender 通过 bpy 和 BMesh 执行几何操作，保存网格快照和 model.blend。视频按快照重绘视口、鼠标轨迹和按键，画面不代表原生界面的点击命中测试。跟练页按预设时间暂停，不读取学员的 Blender 操作。成品带提示音，无旁白。
 
 ## V14 编辑模式
@@ -88,12 +88,12 @@ AI 研究建模方法，自主规划操作，通过 Blender 执行建模，并�
 - near 使用当前网格的局部包围盒，最小值、中心、最大值依次为 -1、0、1。VERT 取最近顶点，EDGE 取中点最近的边，可用 axis 限定平行方向。FACE 按局部有向法线筛选，缺少 near 时选最外面的面。near 尽量对准目标边中点，避免等距。检查器会从相机方向检测鼠标落点是否被三角面遮住。CUT 可选 expect 字段，edges 校验边数，radius 与 height 校验世界坐标下距 Z 轴的半径和切线高度，见 cup.json。
 - CUT 从种子边沿四边面的对边扩展，执行一次居中环切。LOOP 沿四价顶点追踪不共享面的相邻边，遇到极点停止。BOUNDARY 从单个选中面切换到边选择，near 指定放大位置。三角面、复杂极点、多面区域和自交情况不保证与交互式 Blender 一致。
 - I 0.1 和 E Z -1.8 分别示范内插和轴向挤出。RAD 紧跟 TOR。CYL 默认 32 边，vertices 可用于变更几何测试，非默认边数不会自动演示 F9。网格变化使用实际 Blender 快照，中间帧采用插值。选区和鼠标根据当前步骤的几何坐标生成。
-- G/S/R 在编辑模式下也可用，只作用于当前选中的顶点/边/环线（如 LOOP 之后 G X 0.3 把环线推远，S Z 1.2 把环线撑高）。物体态快照取修改器求值后的网格，SUB 1..3 添加细分曲面修改器（Ctrl+1/2/3），SMOOTH 对当前物体全部面开启平滑着色（右键 → 平滑着色）。二者只允许在物体模式。示例见 courses/bow/bow.json（蝴蝶结 V2：长方形收腰→二级细分→7 圈支撑线→3 圈横向环切压褶皱并比例编辑撑两端→束带倒角→平面挤出飘带、镜像、实体化、燕尾环切与折痕，共 78 步，见下方「V20」）。
+- G/S/R 在编辑模式下也可用，只作用于当前选中的顶点/边/环线（如 LOOP 之后 G X 0.3 把环线推远，S Z 1.2 把环线撑高）。物体态快照取修改器求值后的网格，SUB 1..3 添加细分曲面修改器（Ctrl+1/2/3），SMOOTH 对当前物体全部面开启平滑着色（右键 → 平滑着色）。二者只允许在物体模式。示例见 courses/bow/bow.json（蝴蝶结 V2：压扁→居中环切收腰→二级细分→多刀环切撑翼与褶皱→压槽与比例编辑→束带倒角→飘带挤出镜像实体化纵切弯弧→折痕，共 78 步 5 章）。
 - python test_edits.py 测试不同边数、重复切割、单边倒角与无效命令。python test_course.py 测试独立构建与打包。build/<id>/output/<id>/topology.json 按步骤索引记录几何、选区和鼠标目标。
 
 ## 圆环与线框课程（courses/skirt）
 
-`python studio.py build skirt` 构建 JK 百褶裙（12 步 3 章）。在 V14 基础上新增以下命令，只影响使用它们的课程，cup 的 23 张预览帧与 V14 逐字节一致。
+`python studio.py build skirt` 构建 JK 百褶裙（41 步 9 章，从基础轮廓到裙头、支撑线、布料厚度、学院风配色与布线检查）。在 V14 基础上新增以下命令，只影响使用它们的课程，cup/chair/bow 的预览帧与 origin/master 基线逐字节一致（desk 仅剩 3 帧最大 3/255 的渲染抖动）。
 
 - `CIRC` 添加 32 顶点、半径 1 m、无填充的圆环（线框）。`CRAD 0.16` 紧跟 CIRC，演示 F9「添加圆环」把半径改为 0.16 m；数值自动写入按键和提示。线框网格在 mesh.json 中以「每顶点重复 3 次」的退化三角形保存，导出末端的流形检查放宽为允许边界边（开放曲面）。
 - 无面线框在视口里用浅色线 + 金色选中线绘制，并在物体模式显示；进入编辑模式后照常按「黑线金点」叠加。
@@ -102,6 +102,11 @@ AI 研究建模方法，自主规划操作，通过 Blender 执行建模，并�
 - 编辑模式下的 `S 0.85`、`S 1.65` 缩放当前选中的顶点（轴心为选中顶点中点），与物体模式 S 共用命令；插值复用 origins 机制，缩放过程平滑。
 - 取景 `fit` 对包围盒最大边小于 1 m 的物体不再套用 227 的上限，取景由画布边距约束；大尺寸课程取景不变。
 - 线框网格没有三角面时，导出与 check 用顶点重复的退化三角形对齐 origins/triangles；check 额外断言 CHECKER 后选区减半且无边、面被选中。
+- `PS 0.86 0.45` 比例编辑缩放：`O` 开启比例编辑，`S` 加数值，第二个参数为影响半径（米），视口叠加影响半径圆环；编辑态缩放只在 q≥0.48 后生效（lesson_ir.snapshot 同步 `PS`）。
+- `SPLIT` 用 `P → 分离 → 选中项` 把选中的裙头拆成独立物体（新物体复用步骤的 object 名），export 的快照键按对象 churn 重写以支持新增对象；`PICK 裙头` 在物体模式下点选指定物体。
+- `SOLID 0.004` 在物体模式添加实体化修改器（厚度与偏移 -1 与 Blender 一致），渲染行取修改器求值网格并按控制笼做形变插值。
+- 顶层 `materials` 声明最多 8 个材质槽（name + 0–1 的 color）；`MAT 1` 给选中对象/面指定材质槽。导出 mesh.json 第 7 列写面材质索引，GPU 用单独一趟 `matgeo` 材质索引纹理 + `mats[8]` 调色板逐面着色；与原 per-object `colors` 的 `tint[8]` 共存：物体色作底，面材质槽非 0 时覆盖。
+- `WIRE` 在物体模式叠加亮色线框（Shift+Alt+Z），左下角显示顶点/边/面与四边面统计；`check.py` 额外断言 SPLIT 后快照对象数 +1 且网格变小。
 
 ## 开发与备份
 
@@ -156,7 +161,7 @@ Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤�
 
 ## V20 进阶建模命令（蝴蝶结 V2）
 
-按真实教程结构重写 `courses/bow/bow.json`（78 步、6 章、3 个物体、288 个暂停点），并在引擎里补齐它用到的命令。不复用这些命令的既有课程产物不变。
+按真实教程结构重写 `courses/bow/bow.json`（78 步、5 章、3 个物体、288 个暂停点），并在引擎里补齐它用到的命令。不复用这些命令的既有课程产物不变。
 
 - `PLANE`：Shift+A → 网格 → 平面（2×2 m），进入 `primitives` 菜单与提示。
 - `CUT` 可选 `cuts: 1..5`（悬停竖边滚动滚轮多段环切）：一次切出多圈。`mesh_ops.cut` 先沿条带边（方向归一到坐标字典序，保证跨面两端分数 t 一致）细分，再取「两端都在新顶点上且 t 相同」的跨面新边作为选中环；CLOSED 条带得到若干圈，开放条带（如飘带燕尾纵切）得到开放链。check 的新顶点数断言放宽为 `新顶点 − 旧顶点 ≥ 新选中边数 > 0`。
@@ -166,3 +171,19 @@ Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤�
 - `SOFT S Y 1.6 0.8`：比例编辑缩放，参数为 `S 轴 倍率 半径(米)`，对应 `use_proportional_edit=True, proportional_edit_falloff='SMOOTH', proportional_size=半径`；形变插值复用 origins 机制，细分后的求值网格按最近控制笼顶点的位移跟随。
 - 可见性检查放宽：同一物体的三角面只有在目标后方不超过 5 厘米时才忽略（实体化薄壳包住控制笼、细分求值面略缩），其他物体与更大深度的自遮挡仍报 Hidden target；test_edits 的反例照旧拦截。
 - 蝴蝶结 V2 流程：立方体编辑模式压成 3×0.3×1.2 并居中环切收腰→二级细分平滑→4 刀环切出 7 圈支撑线并撑开两端、内圈收拢→TAB 后沿竖边 3 段环切，选中间一圈 `S Y 0.5` 压出凹槽，选两端 4 个中点 `SOFT S Y 1.6 0.8` 撑回→束带立方体缩放应用后倒角 0.08 米 4 段→平面立起缩小挤出三段并逐段左摆，镜像、实体化 0.025 米，纵切一刀把底边中点 `G Z 0.15` 剪出燕尾，中间一排 `G Y -0.1` 弯出弧线，细分上移到实体化之前，最后对燕尾两斜边 `ECREASE 1`、三个顶点 `VCREASE 1`。材质为单一酒红缎面（`color`），不再使用 `colors`。
+
+## V21 分享格式（GIF / WebP / 竖屏短片）
+
+    python studio.py build cup --share
+    python studio.py build cup --share gif
+    python studio.py build cup --share vertical
+
+`--share` 在 build 的 page 之后调用 engine/share.py，把分享衍生物写进 output/<课程>/share/，与主产物在同一次原子发布里切换；pack 会把 share/ 一并收进 releases/<课程>-<版本>/ 和 offline.zip。预览、打包和普通 build 不受影响，`--share` 只允许用于 build。`--share gif` 只生成论坛动图，`--share vertical` 只生成竖屏短片。
+
+- `step-NN.gif`：480×537、12fps、无限循环，实测约 0.1–1.3 MB/步（cup 21 步共约 11 MB）。上方 480×405 是主视频左侧 960×810 视口的等比缩小（指针、按键浮层、×6 放大镜与模式栏已在主视频里烘焙，直接复用）；下方 132px 在目标分辨率原生排版：步骤标题、`NN / 总数`、按键帽（当前键琥珀色、已按过水绿、未按灰）与当前按键提示。适合传统论坛、贴吧、IM 内嵌。
+- `step-NN.webp`：同帧同版式的动画 WebP（q72），实测体积约为 GIF 的 1/5–1/10（cup 每步 21–119 KB），支持 WebP 的现代论坛优先发它。
+- `vertical/step-NN.mp4`：1080×1920、30fps、H.264 yuv420p + AAC 48kHz，每步一条（1.9–8 秒，天然低于 Shorts/抖音 3 分钟限制），实测 110–380 KB/步。版式：章节头、进度条、视口放大 1.125× 到 1080×911、68px 标题、最多两行按键帽与当前提示；顶部约 140px、底部 1640px 以下留空，避开平台状态栏与按钮文案。
+- `manifest.json`：每步 `gif / webp / vertical` 的文件名、字节数、帧数、时长，便于批量发帖或上传。`使用说明.txt` 给拿到离线包的人看。
+- 横屏完整课仍是 `lesson.mp4`（1440×810、30fps、H.264 + AAC + faststart），已满足 B 站开放平台投稿规范（MP4、yuv420 8bit、关键帧 ≤10 秒、音频 ≤320kbps / 48kHz），直接上传即可。不提供整课竖屏：desk 完整课 6 分钟，单条 Shorts 上限 3 分钟，按步骤切分才是正确单位。
+
+share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta.json（步骤标题、按键、提示、每个 cue 的帧号与行号），只用 ffmpeg 与 Pillow，不创建 OpenGL 上下文。主视频的逐帧渲染、1440×810 契约与页面完全没动；换版式只需改 share.py 里的 compact_frame / vertical_frame。`python test_share.py` 在临时目录用三步课验证 GIF/WebP/1080×1920 竖屏/清单、pack 收录与两种 `--only` 模式。

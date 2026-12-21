@@ -17,8 +17,9 @@ def nearest(bm, items, step):
         items=[e for e in items if abs((e.verts[1].co-e.verts[0].co).normalized()[k])>.999]
     return min(items,key=lambda item:(center(item)-p).length_squared)
 
-def trace(seed,ring):
+def trace(seed,ring,boundary=False):
     # Ring cuts cross opposite sides of quads. Loops continue through regular vertices.
+    # boundary=True 也沿开放边界（裙腰/裙摆的三价顶点）继续整圈，用于选中裙摆环线。
     found={seed}
     todo=[seed]
     while todo:
@@ -26,6 +27,12 @@ def trace(seed,ring):
         if ring:
             adjacent=[other for face in edge.link_faces if len(face.verts)==4
                       for other in face.edges if not set(other.verts).intersection(edge.verts)]
+        elif boundary:
+            adjacent=[]
+            for v in edge.verts:
+                cand=[other for other in v.link_edges
+                      if other is not edge and not set(other.link_faces).intersection(edge.link_faces)]
+                if len(cand)==1:adjacent+=cand
         else:
             adjacent=[other for v in edge.verts if len(v.link_edges)==4
                       for other in v.link_edges if not set(other.link_faces).intersection(edge.link_faces)]
@@ -93,7 +100,7 @@ def edit(ob,step,previous):
                 picked.append(nearest(bm,bm.verts if op=='VERT' else bm.edges,sub))
             item=picked[0]
             seed=world@center(item)
-            chosen=cut(bm,item,step.get('cuts',1)) if op=='CUT' else trace(item,False) if op=='LOOP' else set(picked)
+            chosen=cut(bm,item,step.get('cuts',1)) if op=='CUT' else trace(item,False,step.get('boundary',False)) if op=='LOOP' else set(picked)
             focus=world@center(picked[0]) if len(picked)>1 else seed
         for elem in chosen:elem.select_set(True)
         bm.select_history.add(next(iter(chosen)))
@@ -132,6 +139,25 @@ def edit(ob,step,previous):
         if op=='G':bpy.ops.transform.translate(value=[val if axis==k else 0 for k in 'XYZ'])
         elif op=='S':bpy.ops.transform.resize(value=[val if axis in (None,k) else 1 for k in 'XYZ'])
         else:bpy.ops.transform.rotate(value=math.radians(val),orient_axis=axis,orient_type='GLOBAL')
+    if op=='PS':
+        # 比例编辑（O）：选中部分按系数缩放，影响半径内其余顶点按平滑衰减跟随
+        s,r=float(args[0]),float(args[1])
+        picked=[v for v in bm.verts if v.select]
+        if not picked:raise ValueError('Select vertices before PS')
+        pivot=sum((v.co for v in picked),Vector())/len(picked)
+        tree=KDTree(len(picked))
+        for j,v in enumerate(picked):tree.insert(v.co,j)
+        tree.balance()
+        moved={}
+        for v in bm.verts:
+            _,_,dist=tree.find(v.co)
+            if dist<1e-9:w=1.
+            elif dist>=r:continue
+            else:
+                x=dist/r;w=1-3*x*x+2*x*x*x
+            if w>0:moved[v]=v.co+(v.co-pivot)*(s-1)*w
+        for v,co in moved.items():v.co=co
+        focus=world@pivot
     if op=='SOFT':
         val=float(args[2]);axis=args[1];radius=float(args[3])
         if not any(v.select for v in bm.verts):raise ValueError('Select vertices before SOFT')
@@ -156,6 +182,30 @@ def edit(ob,step,previous):
                 if v.select:v[layer]=val
             picked=[v for v in bm.verts if v.select]
         focus=world@(sum((center(x) for x in picked),Vector())/len(picked))
+    if op=='MAT':
+        # 把选中的面指定到指定材质槽
+        slot=int(args[0])
+        faces=[f for f in bm.faces if f.select]
+        if not faces:
+            faces=[f for f in bm.faces if all(v.select for v in f.verts) and any(v.select for v in f.verts)]
+        if not faces:raise ValueError('Select faces before MAT')
+        for f in faces:f.material_index=slot
+        focus=world@(sum((center(f) for f in faces),Vector())/len(faces))
+    if op=='SPLIT':
+        if ob.mode!='EDIT':raise ValueError('SPLIT needs Edit Mode')
+        chosen={f for f in bm.faces if any(e.select for e in f.edges)}
+        if not chosen:raise ValueError('Select the band loop before SPLIT')
+        for f in bm.faces:f.select_set(f in chosen)
+        for e in bm.edges:e.select_set(any(f in chosen for f in e.link_faces) and all(f in chosen for f in e.link_faces))
+        for v in bm.verts:v.select_set(any(f in chosen for f in v.link_faces))
+        mesh.select_mode(type='FACE')
+        bmesh.update_edit_mesh(ob.data)
+        mesh.separate(type='SELECTED')
+        bpy.ops.object.mode_set(mode='OBJECT')
+        me=ob.data
+        verts=[world@v.co for v in me.vertices]
+        return dict(mode='VERT',target=None,v=[list(v) for v in verts],
+                    e=[[*e.vertices] for e in me.edges],f=[[*p.vertices] for p in me.polygons],sel=[[],[],[]])
     bm=bmesh.from_edit_mesh(ob.data)
     bm.normal_update()
     for seq in [bm.verts,bm.edges,bm.faces]:seq.index_update()
@@ -167,8 +217,8 @@ def edit(ob,step,previous):
              v=[list(v) for v in verts],e=[[v.index for v in e.verts] for e in bm.edges],
              f=[[v.index for v in f.verts] for f in bm.faces],
              sel=[[x.index for x in seq if x.select] for seq in (bm.verts,bm.edges,bm.faces)])
-    if op in ('BEVEL','I','E','G','S','R','SOFT'):
-        if op in ('G','S','R','SOFT') and previous and len(previous['v'])==len(verts):
+    if op in ('BEVEL','I','E','G','S','R','PS','SOFT'):
+        if op in ('G','S','R','PS','SOFT') and previous and len(previous['v'])==len(verts):
             origins=[Vector(v) for v in previous['v']]
         else:
             tree=KDTree(len(previous['v']))

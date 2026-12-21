@@ -98,14 +98,14 @@ const viewport=gl&&(()=>{
    const faces=new Set(fs),lines=new Set(es)
    const targets=new Set(active&&pose[2]===n+1?(exercise?.edges||guide?.edges):[])
    if(targets.size){
-    surface=[verts,tris]
+    surface=[verts,tris,edges]
     for(const j of targets)targets3d.push(edges[j].map(k=>verts[k]))
    }
    const ghost=guide&&!active
    for(const p of verts)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
-   for(const [a,b,c,f] of tris) bins[ghost?6:active?faces.has(f)?2:1:0].push(...verts[a],...verts[b],...verts[c])
-   edges.forEach(([a,b],j)=>bins[ghost?7:targets.has(j)?(exercise?.picked.has(j)?9:8):active&&lines.has(j)?4:3].push(...verts[a],...verts[b]))
-   if(active)for(const j of vs)bins[5].push(...verts[j])
+   for(const [a,b,c,f] of tris) bins[ghost?6:active?faces.has(f)&&!exercise?2:1:0].push(...verts[a],...verts[b],...verts[c])
+   edges.forEach(([a,b],j)=>bins[ghost?7:targets.has(j)?(exercise?.picked.has(j)?9:exercise?.round?3:8):active&&!exercise&&lines.has(j)?4:3].push(...verts[a],...verts[b]))
+   if(active&&!exercise)for(const j of vs)bins[5].push(...verts[j])
   })
   // Keep translation and uniform scaling visible even for a single object.
   if(pose){
@@ -148,7 +148,7 @@ const viewport=gl&&(()=>{
     (1-pan[1]-(-x*s*t+y*c*t+z*g)*scale/h)*canvas.clientHeight/2,x*s*g-y*c*g+z*t]
   })
   batches.forEach(([start,count],k)=>{
-   if(!count||k===3&&!wire&&batches.slice(0,3).some(b=>b[1]))return
+   if(!count||k===3&&!wire&&!exercise?.round&&batches.slice(0,3).some(b=>b[1]))return
    const solid=k<3||k===6
    gl.uniform1f(loc('opacity'),1)
    if(solid)gl.enable(gl.POLYGON_OFFSET_FILL);else gl.disable(gl.POLYGON_OFFSET_FILL)

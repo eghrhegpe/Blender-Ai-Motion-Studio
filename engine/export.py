@@ -7,32 +7,41 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
 ops=bpy.ops
 topology=[None]*len(S)
-obs=[];snaps=[];meshes={};wire={}
-def snap():
- # Snapshots use the evaluated mesh so SUB (subdivision) and SMOOTH show up here.
+obs=[];snaps=[];meshes={};wire={};keys={}
+def snap(churn=()):
+ # Snapshots use the evaluated mesh so SUB (subdivision), SOLID (solidify) and SMOOTH show up here.
+ # Each object keeps its previous mesh key unless it was edited this step (churn) or is new.
  dg=bpy.context.evaluated_depsgraph_get()
  a=[]
  for ob in obs:
   ev=ob.evaluated_get(dg);m=ev.to_mesh();m.calc_loop_triangles()
-  key=ob.data.name+'-'+str(len(snaps)) if ob==obs[-1] else snaps[-1][len(a)][0]
+  key=ob.data.name+'-'+str(len(snaps)) if (ob in churn or ob not in keys) else keys[ob]
+  keys[ob]=key
   if key not in meshes:
    wire[key]=[[list(v.co) for v in m.vertices],[list(e.vertices) for e in m.edges],[[*t.vertices,t.polygon_index] for t in m.loop_triangles]]
    if len(m.loop_triangles):
-    meshes[key]=[[*m.vertices[k].co,*(m.vertices[k].normal if t.use_smooth else t.normal)] for t in m.loop_triangles for k in t.vertices]
+    # 第 7 列是面材质槽索引（0 = 默认主色），供 GPU 调色板使用
+    meshes[key]=[[*m.vertices[k].co,*(m.vertices[k].normal if t.use_smooth else t.normal),m.polygons[t.polygon_index].material_index] for t in m.loop_triangles for k in t.vertices]
    else:
     # 线框网格（如尚未挤出的圆环）：每个顶点重复 3 次的退化三角形，保持取景/阴影统计可用
-    meshes[key]=[[*v.co,0.,0.,1.] for v in m.vertices for _ in range(3)]
+    meshes[key]=[[*v.co,0.,0.,1.,0] for v in m.vertices for _ in range(3)]
   ev.to_mesh_clear()
   a.append([key,list(ob.location),list(ob.rotation_euler),list(ob.scale),ob.name])
  snaps.append(a)
+def add_slots(ob,n):
+ while len(ob.data.materials)<=n:ob.data.materials.append(bpy.data.materials.new('材质'))
 def wire_record(ob):
  me=ob.data
  return dict(mode='WIRE',target=None,v=[list(ob.matrix_world@v.co) for v in me.vertices],
              e=[[*e.vertices] for e in me.edges],f=[],sel=[[],[],[]])
+def obj_record(ob):
+ me=ob.data;world=ob.matrix_world
+ return dict(mode='VERT',target=None,v=[list(world@v.co) for v in me.vertices],
+             e=[[*e.vertices] for e in me.edges],f=[[*p.vertices] for p in me.polygons],sel=[[],[],[]])
 snap()
 in_edit=False
 for i,st in enumerate(S):
- op=st['op'];args=st['args']
+ op=st['op'];args=st['args'];prior=None
  if op=='ADD':ops.mesh.primitive_cube_add()
  elif op=='PLANE':ops.mesh.primitive_plane_add()
  elif op=='CIRC':ops.mesh.primitive_circle_add(vertices=32,radius=1,fill_type='NOTHING')
@@ -54,6 +63,8 @@ for i,st in enumerate(S):
  elif op=='APPLY':ops.object.transform_apply(location=False,rotation=False,scale=True)
  elif op=='SUB':
   mod=obs[-1].modifiers.new('细分曲面','SUBSURF');mod.levels=int(args[0]);mod.render_levels=int(args[0])
+ elif op=='SOLID':
+  mod=obs[-1].modifiers.new('实体化','SOLIDIFY');mod.thickness=float(args[0]);mod.offset=-1
  elif op=='SMOOTH':
   for p in obs[-1].data.polygons:p.use_smooth=True
  elif op=='MIRROR':
@@ -64,7 +75,29 @@ for i,st in enumerate(S):
   m=obs[-1].modifiers.new('倒角','BEVEL');m.width=float(args[0]);m.segments=int(args[1]);m.limit_method='ANGLE';m.angle_limit=math.radians(30)
  elif op=='MODUP':
   k=len(obs[-1].modifiers);obs[-1].modifiers.move(k-1,k-2)
- elif op in edit_ops or (in_edit and op in ('G','S','R')):
+ elif op=='SPLIT':
+  before=set(bpy.data.objects)
+  rec=edit(obs[-1],st,topology[i-1]);topology[i]=rec
+  new=next(o for o in bpy.data.objects if o not in before)
+  new.name=st['name'] or '裙头';new.data.name=new.name
+  if new.mode=='EDIT':
+   bpy.context.view_layer.objects.active=new;ops.object.mode_set(mode='OBJECT')
+  bpy.context.view_layer.objects.active=obs[-1]
+  for o in bpy.data.objects:o.select_set(o is obs[-1])
+  obs.insert(len(obs)-1,new)
+  print(i,op,new.name,[len(new.data.vertices),len(new.data.polygons)],list(map(len,rec['sel'])))
+ elif op=='PICK':
+  target=[o for o in obs if o.name==args[0]]
+  if len(target)!=1:raise ValueError('PICK unknown object '+args[0])
+  for o in obs:o.select_set(False)
+  obs.remove(target[0]);obs.append(target[0]);target[0].select_set(True)
+  bpy.context.view_layer.objects.active=target[0]
+ elif op=='WIRE':topology[i]=obj_record(obs[-1])
+ elif op=='MAT' and not in_edit:
+  slot=int(args[0]);add_slots(obs[-1],slot)
+  for p in obs[-1].data.polygons:p.material_index=slot
+ elif op in edit_ops or (in_edit and op in ('G','S','R','MAT')):
+  if op=='MAT':add_slots(obs[-1],int(args[0]))
   rec=edit(obs[-1],st,topology[i-1])
   topology[i]=rec
   print(i,op,[len(rec[k]) for k in 'vef'],list(map(len,rec['sel'])))
@@ -75,16 +108,17 @@ for i,st in enumerate(S):
   elif op=='R':ops.transform.rotate(value=math.radians(val),orient_axis=axis,orient_type='GLOBAL')
   else:ops.transform.translate(value=[val if axis==k else 0 for k in 'XYZ'])
  if op=='TAB':in_edit=True
- if op=='EXIT':in_edit=False
- if op in ('ADD','PLANE','CIRC','CRAD','CYL','TOR','RAD','D','SEG'):
+ if op in ('EXIT','SPLIT'):in_edit=False
+ if op in ('ADD','CIRC','CRAD','CYL','TOR','RAD','D','SEG','PLANE'):
   ob=bpy.context.object;ob.name=st['name'] or (prior if op in ('RAD','SEG','CRAD') else ob.name);obs.append(ob)
- bpy.context.view_layer.update();snap()
+ bpy.context.view_layer.update();snap({obs[-1]} if obs else ())
  if topology[i] is None:
   if op in ('TOP','FRONT') and topology[i-1] is not None:
    # 纯视角步骤沿用上一步的显示记录，但不带 origins，避免重播一次上一步的 morph
    topology[i]={k:v for k,v in topology[i-1].items() if k not in ('origins','triangles')}
   elif not st['in_edit'] and op in ('CIRC','CRAD'):topology[i]=wire_record(obs[-1])
  if op=='R':print('rotation',list(obs[-1].rotation_euler))
+# 材质槽：第 7 列写入面材质索引，GPU 单独一趟读取（最多 8 个槽，见 scene.py 校验）
 for ob in obs:
  bm=bmesh.new();bm.from_mesh(ob.data)
  # 允许边界边（未实体化的开放曲面，如裙身）；只拒绝非流形（>2 面共享）的边
