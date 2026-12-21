@@ -242,12 +242,21 @@ for c,ch in enumerate(R):
   if not isinstance(exp,dict) or not exp:raise ValueError('must map object names to checks')
   for name,spec in exp.items():
    if not isinstance(name,str) or not name or not isinstance(spec,dict) or not spec:raise ValueError('each object needs a non-empty check')
-   unknown=set(spec)-{'size','center','tol','symmetric','waist','notch'}
+   unknown=set(spec)-{'size','center','tol','symmetric','waist','notch','topology'}
    if unknown:raise ValueError('unsupported field '+', '.join(sorted(unknown)))
    if 'size' in spec and (not vector3(spec['size']) or any(x<=0 for x in spec['size'])):raise ValueError('size must be three positive numbers')
    if 'center' in spec and not vector3(spec['center']):raise ValueError('center must be three numbers')
    if 'tol' in spec and (not number(spec['tol']) or spec['tol']<=0):raise ValueError('tol must be a positive number')
    if 'symmetric' in spec and (not isinstance(spec['symmetric'],list) or not spec['symmetric'] or any(not axis(a) for a in spec['symmetric'])):raise ValueError('symmetric must list X, Y or Z')
+   if 'topology' in spec:
+    topo=spec['topology']
+    if not isinstance(topo,dict) or not topo:raise ValueError('topology must be a non-empty object')
+    unknown_t=set(topo)-{'components','boundaries','euler','nonmanifold_edges'}
+    if unknown_t:raise ValueError('unsupported topology field '+', '.join(sorted(unknown_t)))
+    for key,value in topo.items():
+     if isinstance(value,bool) or not isinstance(value,int):raise ValueError('topology.'+key+' must be an integer')
+     if key=='components' and value<1:raise ValueError('topology.components must be at least 1')
+     if key in ('boundaries','nonmanifold_edges') and value<0:raise ValueError('topology.'+key+' must be non-negative')
    for key in ('waist','notch'):
     if key in spec:
      sub=spec[key]

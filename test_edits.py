@@ -90,4 +90,18 @@ with tempfile.TemporaryDirectory() as temp:
     preview([step('ADD')],b'Chapter 1 expect: missing object Ghost',expect={'Ghost':{'size':[2,2,2]}})
     preview([step('ADD',object='Box'),step('TAB'),step('PRE'),step('CUT',axis='X',near=[0,-1,1]),step('EXIT')],
             b'Chapter 1 Box waist ratio',expect={'Box':{'waist':{'across':'X','along':'Z','ratio':.5,'tol':.02}}})
+    # Topology contract: connected components, boundary loops, Euler number and non-manifold edges.
+    preview([step('ADD',object='Box')],expect={'Box':{'topology':{
+        'components':1,'boundaries':0,'euler':2,'nonmanifold_edges':0}}})
+    preview([step('PLANE',object='Sheet')],expect={'Sheet':{'topology':{
+        'components':1,'boundaries':1,'euler':1,'nonmanifold_edges':0}}})
+    preview([step('ADD',object='Box'),step('TAB'),step('FACE',normal='+Z'),step('DEL'),step('EXIT')],
+            expect={'Box':{'topology':{'components':1,'boundaries':1,'euler':1,'nonmanifold_edges':0}}})
+    preview([step('ADD',object='Box'),step('TAB'),step('FACE',normal='+Z'),step('DEL'),step('EXIT')],
+            b'Chapter 1 Box topology.boundaries 1 != expected 0',
+            expect={'Box':{'topology':{'boundaries':0}}})
+    preview([step('ADD',object='Box')],b'unsupported topology field area',
+            expect={'Box':{'topology':{'area':1}}})
+    preview([step('ADD',object='Box')],b'topology.euler must be an integer',
+            expect={'Box':{'topology':{'euler':True}}})
     print('16-edge loop, single edge, repeated cuts and failure controls OK')
