@@ -98,6 +98,24 @@ def shot(t):
    tx(48,y,name,19,dim)
    box(135,y-20,165,40,'#37699d' if j and active else '#373a41',6)
    tx(217,y,value,20,paper,'mm')
+ if op=='CRAD' and 0<=active<3:
+  box(30,540,289,207,'#1b1d21',9)
+  tx(48,570,'添加圆环',20)
+  for j,(name,value) in enumerate([('顶点数量','32'),('半径','1 m' if active<2 else cue.text),('填充类型','无')]):
+   y=620+50*j
+   tx(48,y,name,19,dim)
+   box(135,y-20,165,40,'#37699d' if j==1 and active>=1 else '#373a41',6)
+   tx(217,y,value,20,paper,'mm')
+ if op=='CHECKER' and 0<=active<2:
+  box(300,150,430,96 if active==0 else 170,'#1b1d21',9)
+  tx(318,176,'搜索',17,dim)
+  box(308,192,414,44,'#373a41',6)
+  if active>=1:
+   tx(322,214,cue.text,21,paper)
+   box(308,242,414,44,'#37699d',5)
+   tx(322,264,'间隔式弃选',21,paper)
+   tx(730,264,'Checker Deselect',16,dim,'rm')
+   tx(318,306,'中文版也可能显示为「间隔弃选」',15,dim)
  pointer(im,i,f)
  return im
 if __name__=='__main__':

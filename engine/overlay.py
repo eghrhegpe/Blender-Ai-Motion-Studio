@@ -6,9 +6,10 @@ def editstate(i,q):
  op=S[i]['op']
  if op=='TAB' and q<.15 or op=='EXIT' and q>.15:return
  threshold={'VERT':.55,'EDGE':.55,'FACE':.55,'PRE':.55,'CUT':1.12,'BOUNDARY':.55,
-            'LOOP':.55,'CLEAR':.25,'EXIT':2,'BEVEL':.48,'I':.48,'E':.48}.get(op,0)
+            'LOOP':.55,'CLEAR':.25,'EXIT':2,'BEVEL':.48,'I':.48,'E':.48,'S':.48,
+            'VMODE':.1,'ALL':.1,'CHECKER':1.5}.get(op,0)
  rec=topo[i-1] if q<threshold else topo[i]
- if not rec:return
+ if not rec or rec['mode']=='WIRE':return
  points=np.array(rec['v'])
  if rec is topo[i] and 'origins' in rec:
   u=ease((q-.47)/1.15)

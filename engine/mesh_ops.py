@@ -52,6 +52,10 @@ def edit(ob,step,previous):
         bpy.ops.object.mode_set(mode='EDIT')
         mesh.select_mode(type='VERT')
         mesh.select_all(action='SELECT')
+    if op=='VMODE':mesh.select_mode(type='VERT')
+    if op=='ALL':
+        mesh.select_mode(type='VERT')
+        mesh.select_all(action='SELECT')
     bm=bmesh.from_edit_mesh(ob.data)
     world=ob.matrix_world
     focus=None
@@ -89,6 +93,16 @@ def edit(ob,step,previous):
         mesh.bevel(offset=float(args[0]),segments=int(args[1]),profile=.5,affect='EDGES')
         if len(bm.faces)<=before:raise ValueError('Bevel produced no faces')
     if op=='CLEAR' and previous.get('target'):focus=Vector(previous['target'])
+    if op=='CHECKER':
+        # 间隔式弃选：按绕中心的极角排序后隔一个留一个（向外/向内顶点交替）
+        selected=[v for v in bm.verts if v.select]
+        if len(selected)<2:raise ValueError('Select vertices before CHECKER')
+        c=sum((v.co for v in selected),Vector())/len(selected)
+        selected.sort(key=lambda v:math.atan2(v.co.y-c.y,v.co.x-c.x))
+        keep=set(selected[::2])
+        for v in selected:v.select_set(v in keep)
+        bm.select_flush_mode()
+        focus=world@c
     if op=='I':mesh.inset(thickness=float(args[0]),depth=0,use_even_offset=True)
     if op=='E':
         delta=Vector([float(args[1]) if k==args[0] else 0 for k in 'XYZ'])
@@ -123,4 +137,7 @@ def edit(ob,step,previous):
         rec['origins']=[list(v) for v in origins]
         ob.data.calc_loop_triangles()
         rec['triangles']=[j for tri in ob.data.loop_triangles for j in tri.vertices]
+        if not rec['triangles'] and not rec['f']:
+            # 线框网格没有面：export 以「每个顶点重复 3 次」的退化三角形写 mesh.json
+            rec['triangles']=[j for j in range(len(verts)) for _ in range(3)]
     return rec
