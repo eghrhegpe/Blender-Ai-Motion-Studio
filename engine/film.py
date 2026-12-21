@@ -147,11 +147,17 @@ def frame(t,view=None):
   d.text((626,219),'边缘细节     × 6',font=font(19),fill='#ffd193',anchor='lm')
  d=ImageDraw.Draw(im,'RGBA')
  if op in ('G','S','D','R') and len(S[i]['args'])==2 and .18<q<1.8:
-  k='XYZ'.index(S[i]['args'][0]);v=np.eye(3)[k];center=(a[-1][:,:3].min(0)+a[-1][:,:3].max(0))/2
+  axis_name=S[i]['args'][0]
+  center=(a[-1][:,:3].min(0)+a[-1][:,:3].max(0))/2
   def project(pt):return tuple(np.array(origin)+vec(*pt))
-  d.line([project(center-9*v),project(center+9*v)],rgb[k]+'88',2)
-  x,y=project(center);d.ellipse((x-4,y-4,x+4,y+4),orange,'#292323')
-  if op=='R' and k==0:
+  for ch in axis_name:
+   k='XYZ'.index(ch);v=np.eye(3)[k]
+   ends=[project(center-9*v),project(center+9*v)]
+   d.line(ends,rgb[k]+'40',9)
+   d.line(ends,rgb[k],3)
+   for pt in ends:d.ellipse((pt[0]-4,pt[1]-4,pt[0]+4,pt[1]+4),rgb[k])
+  x,y=project(center);d.ellipse((x-6,y-6,x+6,y+6),orange,'#292323')
+  if op=='R' and axis_name=='X':
    angle=radians(float(S[i]['args'][1]))*ease((q-.47)/1.15)
    pts=[project(center+.8*np.array([0,-sin(b),cos(b)])) for b in np.linspace(0,angle,48)]
    if angle:d.line(pts,orange,4)

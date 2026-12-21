@@ -3,6 +3,7 @@ from film import *
 ink='#0c1419';panel='#121d23';aqua='#79e3d1';dim='#9bafb6';paper='#f4f7f5';amber='#ffb460'
 from timeline import *
 from pointer import pointer, viewtime
+from op_hud import draw as draw_op_hud
 labels=[step['hints'] for step in S]
 def draw(im):
  d=ImageDraw.Draw(im)
@@ -118,6 +119,7 @@ def shot(t):
    tx(322,264,'间隔式弃选',21,paper)
    tx(730,264,'Checker Deselect',16,dim,'rm')
    tx(318,306,'中文版也可能显示为「间隔弃选」',15,dim)
+ draw_op_hud(im,i,f,cue,st)
  pointer(im,i,f)
  return im
 if __name__=='__main__':

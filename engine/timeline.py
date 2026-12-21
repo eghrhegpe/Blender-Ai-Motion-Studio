@@ -5,15 +5,26 @@ from scene import S
 
 FPS = 30
 intro = 2
-# V22 pacing: cut silent waiting frames without removing any key cue or pause point.
-LEAD = 6            # step start -> first key cue (was 12)
-KEY_GAP = 12        # consecutive keys in a chord, e.g. G -> X (was 36)
-VALUE_GAP = 18      # ready -> typing value, and last digit -> Enter (was 33 / 36)
-DIGIT_STEP = 16     # frames per typed digit (was 19; pause lead is 6, travel is 10)
-SPECIAL_GAP = 30    # value start after second cue for RAD / BEVEL / CRAD (was 50)
-TAIL = 40           # frames after the last cue for steps with pointer exits or overlay fades
-SHORT_TAIL = 16     # Enter-ending moves / transforms (G S R D I E PS): nothing moves after Enter
-SHORT_OPS = ('G', 'S', 'R', 'D', 'I', 'E', 'PS', 'TS', 'CREASE', 'PG')
+# V23 flow: typed prefixes that do not move geometry advance at typing speed; only
+# key beats that actually move the viewport keep a full travel + pause gap.
+LEAD = 6            # step start -> first key cue
+KEY_GAP = 8         # keyboard chord keys without motion, e.g. G -> X
+UI_KEY_GAP = 12     # pointer/panel chords, e.g. F9 -> field click
+VALUE_GAP = 10      # last key -> first typed digit
+SPECIAL_GAP = 30    # value start after second cue for RAD / BEVEL / CRAD (pointer click/travel)
+DIGIT_STEP = 16     # frame gap after a digit that moves the mesh (10 travel + 6 pause lead)
+DIGIT_IDLE_STEP = 9 # typed digit that leaves geometry unchanged ("0", "0.", sign)
+ENTER_GAP = 10      # last digit -> Enter, raised to travel + 6 when the digit moved
+TAIL = 40           # pointer exit / UI panel / detail inset / wireframe stats
+SETTLE_TAIL = 30    # viewport click ripple (20f) or morph settle (q -> 1.62 needs 20f)
+KEY_TAIL = 16       # keyboard-only mode/selection steps with no pointer exit or morph
+SHORT_TAIL = 10     # Enter-ending keyboard transforms: nothing moves after Enter
+SHORT_OPS = ('G', 'S', 'R', 'D', 'I', 'E', 'PS', 'SOFT', 'ECREASE', 'VCREASE',
+             'TS', 'CREASE', 'PG')
+POINTER_EXIT_OPS = ('ADD', 'CYL', 'TOR', 'CIRC', 'PLANE', 'FACE', 'APPLY', 'BEVEL',
+                    'RAD', 'CRAD', 'CHECKER', 'WIRE')
+CLICK_OPS = ('VERT', 'EDGE', 'CUT', 'LOOP', 'PICK', 'RING', 'FLOOP', 'FADD')
+KEY_TAIL_OPS = ('TAB', 'EXIT', 'PRE', 'CLEAR', 'DESEL', 'VMODE', 'ALL', 'TOP', 'FRONT')
 
 @dataclass(frozen=True)
 class Cue:
@@ -35,18 +46,25 @@ def plan(step):
         return [Cue(LEAD + 2, 0, keys[0], .1), Cue(LEAD + 34, 1, keys[1], .56), Cue(LEAD + 80, 2, keys[2], 1.88)]
     if keys[-1] == 'Enter':
         events = [Cue(LEAD, 0, keys[0], .12)]
+        gap = UI_KEY_GAP if op in ('RAD', 'CRAD') else KEY_GAP
         for j in range(1, len(keys) - 2):
-            events.append(Cue(LEAD + KEY_GAP + 15 * (j - 1), j, keys[j], .27))
+            events.append(Cue(events[-1].frame + gap, j, keys[j], .27))
         if op == 'BEVEL':
-            events[1] = Cue(LEAD + KEY_GAP + 9, 1, keys[1], phase(.56), 14)
+            events[1] = Cue(LEAD + UI_KEY_GAP + 9, 1, keys[1], phase(.56), 14)
         value = keys[-2]
         start = events[-1].frame + (SPECIAL_GAP if op in ('RAD','BEVEL','CRAD') else VALUE_GAP)
         for j in range(len(value)):
             prefix = value[:j+1]
             progress = float(prefix) / float(value) if prefix != '-' else 0
             q = phase(progress) if progress else events[-1].phase
-            events.append(Cue(start + DIGIT_STEP*j, len(keys)-2, prefix, q, 10 if q!=events[-1].phase else 0))
-        events.append(Cue(events[-1].frame + VALUE_GAP, len(keys)-1, 'Enter', 1.88))
+            if j:
+                prev = events[-1]
+                frame = prev.frame + max(DIGIT_STEP if prev.travel else DIGIT_IDLE_STEP, prev.travel + 6)
+            else:
+                frame = start
+            events.append(Cue(frame, len(keys)-2, prefix, q, 10 if q!=events[-1].phase else 0))
+        prev = events[-1]
+        events.append(Cue(prev.frame + max(ENTER_GAP, prev.travel + 6), len(keys)-1, 'Enter', 1.88))
         return events
     schedule = {
 'ADD': [(6,.05),(42,.4),(81,.86)],
@@ -80,9 +98,18 @@ def plan(step):
     assert len(keys)==len(schedule)
     return [Cue(f,j,keys[j],q) for j,(f,q) in enumerate(schedule)]
 
+def tail_for(i, row):
+    op = S[i]['op']
+    if op in POINTER_EXIT_OPS:
+        return TAIL
+    if row[-1].text == 'Enter':
+        return SHORT_TAIL if op in SHORT_OPS else TAIL
+    if op in KEY_TAIL_OPS:
+        return KEY_TAIL
+    return SETTLE_TAIL
+
 events = [plan(s) for s in S]
-counts = [row[-1].frame + (SHORT_TAIL if S[i]['op'] in SHORT_OPS and row[-1].text=='Enter' else TAIL)
-          for i,row in enumerate(events)]
+counts = [row[-1].frame + tail_for(i, row) for i, row in enumerate(events)]
 lengths = [x/FPS for x in counts]
 starts12 = [intro*FPS+sum(counts[:i]) for i in range(len(S))]
 at = [x/FPS for x in starts12]
