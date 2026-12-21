@@ -11,3 +11,4 @@ courses/*/output/
 /build/
 
 !courses/tshirt-b/evidence/*.png
+!courses/lamp-del/evidence/*.png
