@@ -10,7 +10,7 @@
 | **L2 真实课程** | 正式课程能否完整构建、画面/视频是否一致？ | 数分钟 | 发布前 | `python run_tests.py --full`（原有 `test_lessons.py`） |
 
 L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上整轮约 **18 s**。
-不要让 L2 承担 L0/L1 的职责。
+不要让 L2 承担 L0/L1 的职责。缺失契约、缺失计数或子进程失败不是 L0 通过。单项和整组 L1 都受探针预算约束；已测的墙钟数值不设硬上限门禁，但请求的探针超时、失败或缺结果时，报告保留其状态并以非零退出。
 
 ---
 
@@ -120,7 +120,7 @@ python perf_probe.py --probe P05      # 单独跑一个探针（调试用）
 python perf_probe.py --budget-scale 2 # 慢机器上临时把预算 ×2（仅调试，不改契约）
 ```
 
-- **更新基线（只降不升）**：优化落地后用 `python perf_probe.py --level L0 --init-contracts` 重新生成 `perf/contracts.json`；`--init-contracts` 会拒绝把显式零契约设成非零。提交时把 `perf/contracts.json` 与 `perf/baseline.json` 一并提交。
+- **更新基线（只降不升）**：优化落地后用 `python perf_probe.py --level L0 --init-contracts` 重新生成 `perf/contracts.json`；`--init-contracts` 缺文件时只能显式初始化；已有契约时不得删除任何旧计数键或抬高上限。提交时把 `perf/contracts.json` 与 `perf/baseline.json` 一并提交。
 - **新增契约**：在 `engine/*` 的架构关键点加 `perf.inc('名字')`，在 `perf_probe.py` 的 `COUNTER_KEYS`/`ZERO_CEILINGS`/`TARGETS` 登记，并在 `test_perf_contract.py` 加一条故障注入（先证明它能红）。
 - **回归套件**：`python run_tests.py` 已包含 `test_perf_contract.py`（位于默认离线套件第一项）。L2 全量课程仍由 `python run_tests.py --full` 负责。
 

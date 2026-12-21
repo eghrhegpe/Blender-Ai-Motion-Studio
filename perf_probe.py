@@ -208,17 +208,23 @@ def _clear_viewport_cache(cut):
         clear()
 
 
+def measure_counts(perf):
+    """The producer spells out registered zeros; readers never infer them."""
+    observed = perf.snapshot()
+    return {**dict.fromkeys(COUNTER_KEYS, 0), **observed}
+
+
 def scenario_static_shot(cut, perf, frames=5):
     """Identical frame requested repeatedly: 3D must be drawn once, warm frames cost 0 ops."""
     _clear_viewport_cache(cut)
     perf.reset()
     t = _static_t(cut)
     first = cut.shot(t)
-    c_first = perf.snapshot()
+    c_first = measure_counts(perf)
     perf.reset()
     for _ in range(frames - 1):
         cut.shot(t)
-    c_rest = perf.snapshot()
+    c_rest = measure_counts(perf)
     assert first.size == (1440, 810), first.size
     return dict(first=c_first, rest=c_rest, frames=frames, size=list(first.size))
 
@@ -229,7 +235,7 @@ def scenario_camera_only(perf, gpu, fixture, frames=5):
     rows = _cube_rows_for_film(fixture)
     for k in range(frames):
         render_call(gpu, rows, k)
-    return dict(frames=frames, counters=perf.snapshot())
+    return dict(frames=frames, counters=measure_counts(perf))
 
 
 def scenario_distinct_frames(cut, perf, frames=5):
@@ -238,14 +244,14 @@ def scenario_distinct_frames(cut, perf, frames=5):
     for k in range(frames):
         _clear_viewport_cache(cut)
         cut.shot(cut.at[1] + (0.15 + 0.12 * k))
-    return dict(frames=frames, counters=perf.snapshot())
+    return dict(frames=frames, counters=measure_counts(perf))
 
 
 def scenario_hero_frame(cut, perf, frames=1):
     """One title-card frame: hero() still recomputes data(end) twice per call."""
     perf.reset()
     cut.hero(0.5)
-    return dict(frames=frames, counters=perf.snapshot())
+    return dict(frames=frames, counters=measure_counts(perf))
 
 
 def scenario_magnifier_frame(cut, perf, frames=1):
@@ -253,7 +259,7 @@ def scenario_magnifier_frame(cut, perf, frames=1):
     perf.reset()
     _clear_viewport_cache(cut)
     cut.shot(cut.at[3] + 0.6 * cut.lengths[3])
-    return dict(frames=frames, counters=perf.snapshot())
+    return dict(frames=frames, counters=measure_counts(perf))
 
 
 def run_l0(fixture):
@@ -263,7 +269,7 @@ def run_l0(fixture):
 
     FRAMES = 5
     results = {}
-    results["_import"] = perf.snapshot()
+    results["_import"] = measure_counts(perf)
 
     results["static_shot"] = scenario_static_shot(cut, perf, FRAMES)
     results["camera_only"] = scenario_camera_only(perf, gpu, fixture, FRAMES)
@@ -274,10 +280,10 @@ def run_l0(fixture):
     # Aggregated contracts: warm frames load no fonts; no frame re-parses mesh.json.
     c_rest = results["static_shot"]["rest"]
     results["font_warm"] = {"rest": {"font.load": c_rest.get("font.load", 0)}}
-    parse_total = sum((results[s].get("counters") or results[s].get("rest") or {})
-                      .get("snapshot.file_parse", 0)
-                      for s in ("static_shot", "camera_only", "distinct_frames",
-                                "hero_frame", "magnifier_frame"))
+    parse_total = sum(results[name][group]["snapshot.file_parse"]
+                      for name, groups in L0_GROUPS.items()
+                      if name not in ("font_warm", "snapshot_frames")
+                      for group in groups)
     results["snapshot_frames"] = {"rest": {"snapshot.file_parse": parse_total},
                                   "import_parse_count": results["_import"].get(
                                       "snapshot.file_parse", 0)}
@@ -532,44 +538,123 @@ def worker_main(kind, fixture, result_path):
 
 
 def load_contracts():
-    if not CONTRACTS.is_file():
+    if not CONTRACTS.exists() and not CONTRACTS.is_symlink():
         return None
-    return json.loads(CONTRACTS.read_text(encoding="utf8"))
+    data = json.loads(CONTRACTS.read_text(encoding="utf8"))
+    if not isinstance(data, dict):
+        raise ValueError("L0 contracts must be a JSON object")
+    return data
 
 
 def resolve_path(data, path):
-    """Resolve ``section/counter.name`` (slash separates the section from a dotted counter).
-
-    Returns ``(True, value)``; a missing counter inside an existing section is 0
-    (zero operations were recorded); a missing section returns ``(False, None)``.
-    """
-    keys = path.split("/")
+    """Resolve section/counter.name without interpreting a missing value as zero."""
     value = data
-    for i, key in enumerate(keys):
-        if not isinstance(value, dict):
+    for key in path.split("/"):
+        if not isinstance(value, dict) or key not in value:
             return False, None
-        if key in value:
-            value = value[key]
-        elif i == len(keys) - 1:
-            value = 0
-        else:
-            return False, None
+        value = value[key]
     return True, value
 
 
-def check_l0(results, contracts):
-    """Return a list of violation strings; empty means every contract holds."""
-    violations = []
-    scenarios = contracts.get("scenarios", {})
-    for name, spec in scenarios.items():
-        if name not in results:
-            violations.append(f"{name}: missing measurement")
+def valid_count(value):
+    return type(value) is int and value >= 0
+
+
+L0_GROUPS = {"static_shot": ("first", "rest"), "camera_only": ("counters",),
+             "distinct_frames": ("counters",), "hero_frame": ("counters",),
+             "magnifier_frame": ("counters",), "font_warm": ("rest",),
+             "snapshot_frames": ("rest",)}
+L0_FRAMES = {"static_shot": 5, "camera_only": 5, "distinct_frames": 5,
+             "hero_frame": 1, "magnifier_frame": 1}
+# These outer calls prove the fixed samples ran. Do not require unchanged
+# upload counts: lowering upload counts is one purpose of this gate.
+L0_WITNESSES = {"static_shot": {"first/cut.shot": 1, "rest/cut.shot": 4},
+                "camera_only": {"counters/gpu.render": 5},
+                "distinct_frames": {"counters/cut.shot": 5},
+                "hero_frame": {"counters/cut.hero": 1},
+                "magnifier_frame": {"counters/cut.shot": 1}}
+
+
+def evidence_issues(results):
+    if not isinstance(results, dict):
+        return ["L0 missing measurements object"]
+    issues = []
+    for name, groups in L0_GROUPS.items():
+        data = results.get(name)
+        if not isinstance(data, dict):
+            issues.append(f"{name}: missing measurement")
             continue
-        actual = results[name]
-        for path, limit in spec.get("ceilings", {}).items():
+        if name in L0_FRAMES and (not valid_count(data.get("frames"))
+                                 or data["frames"] != L0_FRAMES[name]):
+            issues.append(f"{name}: expected {L0_FRAMES[name]} measured frames")
+        for group in groups:
+            values = data.get(group)
+            if not isinstance(values, dict) or not values:
+                issues.append(f"{name}: missing measurement group {group}")
+            else:
+                if name in L0_FRAMES:
+                    for key in COUNTER_KEYS:
+                        if key not in values:
+                            issues.append(f"{name}: missing counter {group}/{key}")
+                if not all(valid_count(value) for value in values.values()):
+                    issues.append(f"{name}: invalid counter in {group}")
+        for path, expected in L0_WITNESSES.get(name, {}).items():
+            found, actual = resolve_path(data, path)
+            if not found or not valid_count(actual) or actual != expected:
+                issues.append(f"{name}: {path} must record {expected} calls")
+        for path in ZERO_CEILINGS.get(name, ()):
+            if not resolve_path(data, path)[0]:
+                issues.append(f"{name}: missing counter {path}")
+    found, parses = resolve_path(results, "_import/snapshot.file_parse")
+    if not found or not valid_count(parses) or parses != 1:
+        issues.append("L0: expected one snapshot parse before sampling")
+    return issues
+
+
+def contract_issues(contracts):
+    if (not isinstance(contracts, dict) or not valid_count(contracts.get("schema"))
+            or contracts["schema"] != 1 or not isinstance(contracts.get("scenarios"), dict)):
+        return ["Missing or invalid L0 contract (schema 1 required)"]
+    issues = []
+    scenarios = contracts["scenarios"]
+    for name in scenarios.keys() - L0_GROUPS.keys():
+        issues.append(f"{name}: unrecognized contract scenario")
+    for name, groups in L0_GROUPS.items():
+        spec = scenarios.get(name)
+        ceilings = spec.get("ceilings") if isinstance(spec, dict) else None
+        if not isinstance(ceilings, dict) or not ceilings:
+            issues.append(f"{name}: missing contract ceilings")
+            continue
+        if name in L0_FRAMES and (not valid_count(spec.get("frames"))
+                                 or spec["frames"] != L0_FRAMES[name]):
+            issues.append(f"{name}: invalid contracted frame count")
+        for group in groups:
+            if not any(path.partition("/")[0] == group for path in ceilings):
+                issues.append(f"{name}: missing contract group {group}")
+        for path, limit in ceilings.items():
+            group, separator, counter = path.partition("/")
+            if group not in groups or not separator or not counter or "/" in counter or not valid_count(limit):
+                issues.append(f"{name}: invalid ceiling {path}")
+        for path in ZERO_CEILINGS.get(name, ()):
+            if ceilings.get(path) != 0:
+                issues.append(f"{name}: missing or altered zero ceiling {path}")
+    return issues
+
+
+def check_l0(results, contracts):
+    """Return contract or evidence violations; an empty list is a measured pass."""
+    invalid_contract = contract_issues(contracts)
+    violations = invalid_contract + evidence_issues(results)
+    if invalid_contract or not isinstance(results, dict):
+        return violations
+    for name, spec in contracts["scenarios"].items():
+        actual = results.get(name, {})
+        for path, limit in spec["ceilings"].items():
             found, value = resolve_path(actual, path)
             if not found:
-                violations.append(f"{name}: missing section for {path}")
+                violations.append(f"{name}: missing counter {path}")
+            elif not valid_count(value):
+                violations.append(f"{name}: invalid counter {path}")
             elif value > limit:
                 violations.append(f"{name}: {path} = {value} > ceiling {limit}")
     return violations
@@ -595,54 +680,65 @@ TARGETS = {
 # --------------------------------------------------------------------------- orchestrator
 
 
-def build_report(fixture, level="all", budget_scale=1.0):
+def run_worker(kind, fixture, budget):
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONHOME", "PYTHONPATH")}
+    t0 = time.perf_counter()
+    payload = {}
+    try:
+        with tempfile.TemporaryDirectory(prefix="perf-probe-") as tmp:
+            result = Path(tmp) / "result.json"
+            command = [sys.executable, str(Path(__file__).resolve()), "--worker", kind,
+                       "--fixture", str(fixture), "--result", str(result)]
+            child = subprocess.run(command, env=env, timeout=budget, check=False,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if child.returncode:
+                payload = {"status": "error", "error": f"worker exit code {child.returncode}",
+                           "returncode": child.returncode}
+            else:
+                payload = json.loads(result.read_text(encoding="utf8"))
+                key = "l0" if kind == "L0" else "probe"
+                if (not isinstance(payload, dict) or payload.get("kind") != kind
+                        or payload.get("status") not in ("ok", "error")
+                        or (payload["status"] == "ok" and
+                            (not isinstance(payload.get(key), dict) or not payload[key]))):
+                    raise ValueError(f"invalid {kind} result payload")
+    except subprocess.TimeoutExpired:
+        payload = {"status": "timeout", "error": f"{kind} worker exceeded budget"}
+    except (OSError, ValueError) as exc:
+        payload = {"status": "error", "error": f"{kind} result unavailable: {exc}"}
+    return {**payload, "wall_s": round(time.perf_counter() - t0, 2), "budget_s": round(budget, 2)}
+
+
+def build_report(fixture, level="all", budget_scale=1.0, *, bootstrap=False):
     report = {"generated": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "platform": sys.platform,
               "python": sys.version.split()[0], "l0": None, "l1": []}
-    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONHOME", "PYTHONPATH")}
-    base = [sys.executable, str(Path(__file__).resolve()), "--worker"]
-    tmp = Path(tempfile.mkdtemp(prefix="perf-probe-"))
-
     if level in ("all", "L0"):
-        result = tmp / "l0.json"
-        budget = L0_BUDGET_S * budget_scale
-        t0 = time.perf_counter()
-        try:
-            subprocess.run([*base, "L0", "--fixture", str(fixture), "--result", str(result)],
-                           env=env, timeout=budget, check=False,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            elapsed = time.perf_counter() - t0
-            payload = json.loads(result.read_text(encoding="utf8")) if result.is_file() else {}
-            contracts = load_contracts()
-            violations = []
-            if payload.get("status") == "ok" and contracts:
-                violations = check_l0(payload["l0"], contracts)
-            report["l0"] = {"status": payload.get("status", "missing"), "wall_s": round(elapsed, 2),
-                            "budget_s": budget, "payload": payload,
-                            "violations": violations,
-                            "contracts_checked": bool(contracts)}
-        except subprocess.TimeoutExpired:
-            report["l0"] = {"status": "timeout", "wall_s": round(time.perf_counter() - t0, 2),
-                            "budget_s": budget, "violations": ["L0 worker exceeded budget"]}
-
-    if level in ("all", "L1"):
-        for pid, _title, budget in L1_PROBES:
-            budget = budget * budget_scale
-            result = tmp / f"{pid}.json"
-            t0 = time.perf_counter()
+        payload = run_worker("L0", fixture, L0_BUDGET_S * budget_scale)
+        violations = []
+        checked = False
+        status = payload["status"]
+        if status == "ok":
+            data = payload["l0"]
             try:
-                subprocess.run([*base, pid, "--fixture", str(fixture), "--result", str(result)],
-                               env=env, timeout=budget, check=False,
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                elapsed = time.perf_counter() - t0
-                payload = json.loads(result.read_text(encoding="utf8")) if result.is_file() else {}
-                payload["wall_s"] = round(time.perf_counter() - t0, 2)
-                payload["budget_s"] = round(budget, 2)
-                payload.setdefault("status", "missing")
-                report["l1"].append({"id": pid, "title": PROBE_TITLE[pid], **payload})
-            except subprocess.TimeoutExpired:
-                report["l1"].append({"id": pid, "title": PROBE_TITLE[pid], "status": "timeout",
-                                     "wall_s": round(time.perf_counter() - t0, 2),
-                                     "budget_s": round(budget, 2)})
+                contracts = load_contracts()
+                if bootstrap and contracts is None:
+                    violations = evidence_issues(data)
+                else:
+                    violations = check_l0(data, contracts)
+                    checked = not contract_issues(contracts)
+            except (OSError, ValueError) as exc:
+                violations = [f"Cannot read L0 contracts: {exc}"]
+            if violations:
+                status = "fail"
+        else:
+            violations = [payload.get("error", "no measurement")]
+        report["l0"] = {"status": status, "wall_s": payload["wall_s"],
+                        "budget_s": payload["budget_s"], "payload": payload,
+                        "violations": violations, "contracts_checked": checked}
+    if level in ("all", "L1"):
+        for pid, title, budget in L1_PROBES:
+            report["l1"].append({"id": pid, "title": title,
+                                 **run_worker(pid, fixture, budget * budget_scale)})
     return report
 
 
@@ -680,7 +776,8 @@ def print_report(report):
             else:
                 print("  all deterministic op-count ceilings hold")
         else:
-            print("  error:", (l0.get("payload") or {}).get("error", "no result"))
+            for violation in l0.get("violations", []):
+                print("  VIOLATION:", violation)
     if report.get("l1"):
         print("\nL1 time probes (hard budgets, llvmpipe software GL):")
         for p in report["l1"]:
@@ -692,7 +789,7 @@ def print_report(report):
                                                                      "render_samples_ms",
                                                                      "overlay_samples_ms")}
                 print("     ", json.dumps(shown, ensure_ascii=False))
-            elif p.get("status") == "error":
+            elif p.get("status") != "ok":
                 print("     ", p.get("error"))
 
 
@@ -722,6 +819,13 @@ def main(argv=None):
         worker_main(args.worker, args.fixture, args.result)
         return 0
 
+    if not math.isfinite(args.budget_scale) or args.budget_scale <= 0:
+        parser.error("--budget-scale must be finite and positive")
+    if args.init_contracts and (args.probe or args.level == "L1"):
+        parser.error("--init-contracts requires L0")
+    if args.json is not None and args.json.resolve() == CONTRACTS.resolve():
+        parser.error("--json cannot write the contract file")
+
     if args.fixture:
         fixture = args.fixture.resolve()
         fixture.mkdir(parents=True, exist_ok=True)
@@ -733,22 +837,24 @@ def main(argv=None):
         write_fixture(fixture)
     try:
         if args.probe:
-            out = Path(tempfile.mkdtemp(prefix="perf-one-")) / f"{args.probe}.json"
-            worker_main(args.probe, fixture, out)
-            payload = json.loads(out.read_text(encoding="utf8"))
-            print(json.dumps(payload, ensure_ascii=False, indent=2))
-            return 0 if payload.get("status") == "ok" else 1
-        report = build_report(fixture, args.level, args.budget_scale)
+            payload = run_worker(args.probe, fixture, PROBE_BUDGET[args.probe] * args.budget_scale)
+            result_text = json.dumps(payload, ensure_ascii=False, indent=2)
+            print(result_text)
+            if args.json:
+                args.json.parent.mkdir(parents=True, exist_ok=True)
+                args.json.write_text(result_text + "\n", encoding="utf8")
+            return 0 if payload["status"] == "ok" else 1
+        report = build_report(fixture, args.level, args.budget_scale, bootstrap=args.init_contracts)
         print_report(report)
         if args.json:
             args.json.parent.mkdir(parents=True, exist_ok=True)
             args.json.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf8")
             print(f"\nreport written to {args.json}")
-        if args.init_contracts:
-            init_contracts(report, args.json)
-        l0_ok = not report.get("l0") or (report["l0"]["status"] == "ok"
-                                         and not report["l0"].get("violations"))
-        return 0 if l0_ok else 1
+        l0_ok = not report.get("l0") or report["l0"]["status"] == "ok"
+        l1_ok = all(result["status"] == "ok" for result in report["l1"])
+        if args.init_contracts and l0_ok and l1_ok:
+            init_contracts(report)
+        return 0 if l0_ok and l1_ok else 1
     finally:
         if cleanup is not None:
             cleanup.cleanup()
@@ -765,12 +871,19 @@ ZERO_CEILINGS = {
 }
 
 
-def init_contracts(report, report_path=None):
+def init_contracts(report):
     """Derive deterministic ceilings from a measured L0 run (ratchet baseline)."""
     l0 = report.get("l0") or {}
     if l0.get("status") != "ok":
         raise SystemExit("L0 did not complete; cannot initialise contracts")
-    data = l0["payload"]["l0"]
+    data = l0.get("payload", {}).get("l0")
+    try:
+        previous = load_contracts()
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"Cannot read L0 contracts: {exc}") from exc
+    issues = evidence_issues(data) if previous is None else check_l0(data, previous)
+    if issues:
+        raise SystemExit("Refusing to rewrite L0 contracts: " + "; ".join(issues))
     scenarios = {}
     for name in ("static_shot", "camera_only", "distinct_frames", "hero_frame",
                  "magnifier_frame"):
@@ -779,7 +892,7 @@ def init_contracts(report, report_path=None):
         for sub in ("first", "rest", "counters"):
             if sub in entry and isinstance(entry[sub], dict):
                 for k in COUNTER_KEYS:
-                    if k in entry[sub]:
+                    if entry[sub].get(k, 0) > 0:
                         ceilings[f"{sub}/{k}"] = entry[sub][k]
         if name == "static_shot":
             ceilings["rest/cut.shot"] = entry["rest"].get("cut.shot", 0)
@@ -806,8 +919,28 @@ def init_contracts(report, report_path=None):
                 "lower it with `python perf_probe.py --init-contracts` after an intentional improvement.",
         "scenarios": scenarios,
     }
+    # Rebuild can lower or add a ceiling, but must not remove any old guard,
+    # including a count that legitimately reached an explicitly measured zero.
+    if previous is not None:
+        for name, spec in previous["scenarios"].items():
+            for path in spec["ceilings"]:
+                found, count = resolve_path(data[name], path)
+                if not found:
+                    raise SystemExit(f"Refusing to drop L0 ceiling {name}: {path}")
+                scenarios[name]["ceilings"][path] = count
+    problems = contract_issues(contracts)
+    if problems:
+        raise SystemExit("; ".join(problems))
     CONTRACTS.parent.mkdir(parents=True, exist_ok=True)
-    CONTRACTS.write_text(json.dumps(contracts, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+    pending = tempfile.NamedTemporaryFile(mode="w", encoding="utf8", dir=CONTRACTS.parent,
+                                          suffix=".tmp", delete=False)
+    target = Path(pending.name)
+    try:
+        with pending:
+            pending.write(json.dumps(contracts, ensure_ascii=False, indent=2) + "\n")
+        target.replace(CONTRACTS)
+    finally:
+        target.unlink(missing_ok=True)
     print(f"contracts written to {CONTRACTS}")
     return scenarios
 

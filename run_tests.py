@@ -84,7 +84,7 @@ def main():
         print("warning: Blender-dependent tests will fail until Blender is available", flush=True)
 
     suites = [("unit tests", [sys.executable, "-m", "unittest", "test_publish", "test_publish_crash",
-                              "test_course_library", "test_toolchain"])]
+                              "test_course_library", "test_toolchain", "test_perf_verdict"])]
     for script in ("test_perf_contract.py", "test_edits.py", "test_native_replay.py",
                    "test_bow_intent.py", "test_bow_transfer.py",
                    "test_course.py", "test_share.py"):

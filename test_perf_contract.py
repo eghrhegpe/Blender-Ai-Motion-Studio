@@ -145,7 +145,7 @@ class PerfContractTest(unittest.TestCase):
         cut.font = reloading_font
         film.font = reloading_font
         try:
-            measured = pp.scenario_static_shot(cut, self.perf, frames=3)
+            measured = pp.scenario_static_shot(cut, self.perf, frames=5)
         finally:
             cut.font, film.font = original_cut, original_film
         violations = self.violations("static_shot", measured)
