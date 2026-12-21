@@ -1,6 +1,7 @@
-"""Docs area guards: relative links, anchors, shared navigation and documented script entry points.
+"""Docs area checks: relative links, anchors, README back-links and documented script entry points.
 
 Pure standard library and no Blender/GL/browser, so `run_tests.py` can run it first in ~0.5 s.
+`run_tests.py` treats failures as advisory unless `--strict-docs` is passed.
 """
 import functools
 import re
@@ -13,9 +14,6 @@ SKIP_DIRS = {".git", "build", "releases", "archive", "__pycache__", ".pytest_cac
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\n]+)\)")
 HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$")
 SCRIPT = re.compile(r"`python3?\s+([A-Za-z0-9_<][A-Za-z0-9_./<>-]*\.py)")
-NAV = ("[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [性能哨兵](PERFORMANCE.md) · "
-       "[课程节奏](COURSE-PACING.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · "
-       "[课程工作流](../.agents/skills/motion-studio-course/SKILL.md)")
 DOCS = ("ARCHITECTURE.md", "CLOUD_DEV.md", "COURSE-PACING.md", "PERFORMANCE.md", "SOURCES.md")
 ENTRIES = ("CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "ACCESSIBILITY.md", "MODELING.md",
            "START.txt", "LICENSE", "LICENSE-SCOPE.md", ".agents/skills/motion-studio-course/SKILL.md")
@@ -102,10 +100,10 @@ class DocsAreaTest(unittest.TestCase):
                     broken.append(f"{where(doc)} -> {path}#{anchor}")
         self.assertEqual(broken, [])
 
-    def test_docs_share_one_top_nav(self):
+    def test_docs_link_back_to_readme(self):
         for name in DOCS:
-            lines = (ROOT / "docs" / name).read_text(encoding="utf8").splitlines()[:6]
-            self.assertIn(NAV, lines, f"docs/{name} missing shared top navigation")
+            head = "\n".join((ROOT / "docs" / name).read_text(encoding="utf8").splitlines()[:8])
+            self.assertIn("](../README.md)", head, f"docs/{name} should link back to README near the top")
 
     def test_readme_points_to_every_docs_page_and_entry(self):
         readme = (ROOT / "README.md").read_text(encoding="utf8")

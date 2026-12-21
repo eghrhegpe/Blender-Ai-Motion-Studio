@@ -171,9 +171,9 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 
 ## 回归测试
 
-- 跨平台一键入口：`python run_tests.py` 依次运行默认离线套件（不需要浏览器或预构建成品）；加 `--browser` 追加一个两步合成课的浏览器键盘与回放冒烟，加 `--full` 追加四门正式课的完整构建。可用 `--blender`、`--browser-path` 指定程序路径。
+- 跨平台一键入口：`python run_tests.py` 依次运行默认离线套件（不需要浏览器或预构建成品）；加 `--browser` 追加一个两步合成课的浏览器键盘与回放冒烟，加 `--full` 追加四门正式课的完整构建，加 `--strict-docs` 把文档检查从建议项改为硬门禁。可用 `--blender`、`--browser-path` 指定程序路径。
 - `python test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。`python test_toolchain.py` 覆盖 Blender、浏览器、字体与 GL 后端的跨平台发现规则。
-- `python test_docs.py` 是文档区哨兵（约 0.5 s，不需要 Blender 或浏览器）：检查全部 Markdown 的相对链接与图片、页内锚点、`docs/` 统一顶栏导航、README 角色入口是否覆盖所有文档，以及文档中提到的脚本入口是否存在。
+- `python test_docs.py` 是文档区检查（约 0.5 s，不需要 Blender 或浏览器）：检查全部 Markdown 的相对链接与图片、页内锚点、`docs/` 是否链回 README、README 角色入口是否覆盖所有文档，以及文档中提到的脚本入口是否存在。`run_tests.py` 默认把它当建议项（失败只打印 `WARN`，不阻塞后面的引擎与课程套件）；加 `--strict-docs` 才作为硬门禁。
 - `python test_perf_contract.py` 是性能哨兵：在合成夹具上校验 `perf/contracts.json` 里的 L0 操作次数契约（上传、全屏绘制、字体加载、历史扫描、快照解析），并主动注入五类性能缺陷验证哨兵确实会失败。`python perf_probe.py` 运行 L0 + 八个带硬时间预算的 L1 探针，详见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
 - `python test_edits.py` 还会重开四步 EXIT 样例，检查对象模式和网格。将指定 Blender 所在目录放到 PATH 开头可切换版本。
 - `python test_lessons.py` 在临时副本内完整构建 cup、chair、desk、bow，重开模型并全量解码有声、静音视频。可加 `--blender <exe绝对路径>`。课程变更后复核脚本中的预期步数、暂停点和对象数。

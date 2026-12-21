@@ -42,7 +42,7 @@ python run_tests.py
 
 它会跑单元测试、性能契约、编辑/构建/打包/分享、原生重放等，各脚本覆盖什么见 README 的[回归测试](README.md#回归测试)。按你改的地方再补：
 
-- 只改文档或文档链接：跑 `python test_docs.py`（已包含在 `run_tests.py` 默认套件里，约 0.5 s），会查相对链接、图片、README 任务锚点和 docs 顶栏导航。
+- 只改文档或文档链接：跑 `python test_docs.py`（约 0.5 s；在 `run_tests.py` 里默认是建议项，失败只出 `WARN`、不挡后面的测试，加 `--strict-docs` 才当硬门禁），会查相对链接、图片、页内锚点和 README 入口。
 - 改了跟练页或浏览器交互：`python run_tests.py --browser`，或单独跑 `test_viewer_keyboard.py`、`test_focus.py`、`test_practice.py`、`test_transfer.py`。
 - 改了课程、导出或几何行为：跑对应测试，必要时 `python run_tests.py --full`（会完整构建 cup/chair/desk/bow，慢一点）。课程步骤或暂停点变了，记得同步核对 `test_lessons.py` 里的预期步数、暂停点和对象数。
 - 改了渲染或 `gpu.py`、`film.py`、`cut.py` 这些热路径：跑 `python test_perf_contract.py` 和 `python perf_probe.py`。
@@ -71,7 +71,7 @@ python run_tests.py
 
 - 文档主要是中文，命令、路径、环境变量和代码标识符保持原样，方便直接复制。
 - 新功能或行为变化，记得同步更新 README、`docs/` 或 [.agents/skills/motion-studio-course/SKILL.md](.agents/skills/motion-studio-course/SKILL.md) 里受影响的说明。
-- 新增或移动文档时，顺手更新 README 的“按角色找文档”入口；`docs/` 下的专题文档在标题后留同一行顶栏导航，再跑一下 `python test_docs.py` 查链接和锚点。
+- 新增或移动文档时，顺手更新 README 的“按角色找文档”入口，并在 `docs/` 专题文档标题后留一行链回 README 的顶栏导航；改完跑一下 `python test_docs.py` 查链接和锚点。
 - 给学员看的提示语尽量具体、能照着做，和实际按键、鼠标动作对得上。
 
 ## 提 PR 时写这些就够了
@@ -100,7 +100,7 @@ python -m pip install --group dev       # plus Playwright for browser tests
 
 **Working style.** Branch off latest `master`; when several people or agents touch `engine/`, use `git worktree` (see README “并发”). Keep PRs small and focused; don't reformat unrelated files or change existing line endings (`engine/page.py` uses CRLF). Don't commit `build/`, `releases/`, `archive/`, generated media or `__pycache__/`. Say what changed and why in commits; don't present guesses as verified facts.
 
-**Tests.** Start with `python run_tests.py`. Add `--browser` for viewer/keyboard changes and `--full` for full course builds when needed. For render hot paths (`gpu.py`, `film.py`, `cut.py`), run `python test_perf_contract.py` and `python perf_probe.py`. Docs links, anchors and navigation are checked by `python test_docs.py` (part of `run_tests.py`); when adding or moving docs, update README's role-based entry and the shared `docs/` top nav. Measure first, never fake performance wins by cutting frames, quality or teaching content, and don't raise contract ceilings without explaining why in the same PR. Intentional visual changes should update locked baselines in the same PR; refactors should keep pixels identical.
+**Tests.** Start with `python run_tests.py`. Add `--browser` for viewer/keyboard changes and `--full` for full course builds when needed. For render hot paths (`gpu.py`, `film.py`, `cut.py`), run `python test_perf_contract.py` and `python perf_probe.py`. Docs links, anchors and README back-links are checked by `python test_docs.py` (advisory inside `run_tests.py`; add `--strict-docs` to make it blocking); when adding or moving docs, update README's role-based entry and keep a link back to README near the top. Measure first, never fake performance wins by cutting frames, quality or teaching content, and don't raise contract ceilings without explaining why in the same PR. Intentional visual changes should update locked baselines in the same PR; refactors should keep pixels identical.
 
 **Courses.** Put lessons in `courses/<id>/<id>.json`, check frames with `python studio.py preview <id>` or `frames`, verify geometry with step/chapter `expect` assertions, and use `build`/`pack` when you need a full release. Read the course skill before writing or revising one.
 
