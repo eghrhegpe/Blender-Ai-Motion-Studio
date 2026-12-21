@@ -59,7 +59,7 @@ with tempfile.TemporaryDirectory() as temp:
     preview([step('ADD'),step('TAB'),step('PRE'),step('CUT',axis='Z',near=[1,-1,0]),
              step('LOOP',near=[0,-1,0],expect={'edges':8}),step('EXIT')],b'Step 5 LOOP expected a ring of 8 edges, got 4')
     preview([step('ADD'),step('TAB'),step('PRE'),step('CUT',axis='Z',near=[1,-1,0]),step('EXIT',expect={'edges':4})],
-            b'expect requires CUT, LOOP, VERT, EDGE or edit-mode S')
+            b'expect requires CUT, LOOP, RING, FLOOP, FADD, VERT, EDGE or edit-mode S')
     preview([step('ADD'),step('TAB'),step('PRE'),step('VERT',near=[[1,1,1]],expect={'verts':2}),step('EXIT')],
             b'Step 4 VERT expected 2 selected vertices, got 1')
     preview([step('ADD'),step('TAB'),step('PRE'),step('EDGE',near=[[1,-1,1]],expect={'edges':2}),step('EXIT')],
