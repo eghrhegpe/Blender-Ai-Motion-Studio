@@ -1,8 +1,69 @@
 """Check every cue against the actual geometry and projected click coordinates."""
+import json
 import numpy as np
 from film import data, duration, starts, snaps, meshes, matrix
 from timeline import FPS, S, events, starts12, stops, state, counts
 from pointer import position, target
+from scene import out, offsets, R
+
+wire=json.loads((out/'wire.json').read_text(encoding='utf8'))
+
+def evaluated_objects(snap):
+    """World-space evaluated vertices per object name at a snapshot."""
+    result={}
+    for key,loc,rot,scale,name in snap:
+        v=np.array(wire[key][0],float)
+        result[name]=v*scale@matrix(rot).T+loc
+    return result
+
+def mirror_error(points,axis):
+    """Largest distance from a mirrored point to the nearest original point."""
+    q=points.copy();q[:,axis]*=-1
+    worst=0.
+    for s in range(0,len(q),128):
+        d=q[s:s+128,None,:]-points[None,:,:]
+        worst=max(worst,float(np.sqrt((d*d).sum(-1)).min(axis=1).max()))
+    return worst
+
+def check_chapter(c,index):
+    """Assert chapter-level geometry outcomes on the evaluated snapshot after its last step."""
+    exp=R[c].get('expect')
+    if not exp:return
+    objects=evaluated_objects(snaps[index+1])
+    for name,spec in exp.items():
+        if name not in objects:raise ValueError(f'Chapter {c+1} expect: missing object {name}')
+        w=objects[name];lo=w.min(0);hi=w.max(0);size=hi-lo;center=(lo+hi)/2
+        tol=spec.get('tol',0.01)
+        if 'size' in spec and np.any(np.abs(size-np.array(spec['size'],float))>tol):
+            raise ValueError(f'Chapter {c+1} {name} size {np.round(size,4).tolist()} != expected {spec["size"]} (tol {tol})')
+        if 'center' in spec and np.any(np.abs(center-np.array(spec['center'],float))>tol):
+            raise ValueError(f'Chapter {c+1} {name} center {np.round(center,4).tolist()} != expected {spec["center"]} (tol {tol})')
+        if 'symmetric' in spec:
+            for ax in spec['symmetric']:
+                err=mirror_error(w,'XYZ'.index(ax))
+                if err>0.005:
+                    raise ValueError(f'Chapter {c+1} {name} not symmetric about {ax}=0: max mirror error {err:.4f} m')
+        if 'waist' in spec:
+            q=spec['waist'];a='XYZ'.index(q['across']);b='XYZ'.index(q['along'])
+            band=np.abs(w[:,a]-center[a])<=0.01*size[a]
+            if not band.any():raise ValueError(f'Chapter {c+1} {name} waist: no vertices in central slice')
+            ratio=float((w[band,b].max()-w[band,b].min())/size[b]);tolq=q.get('tol',0.02)
+            if abs(ratio-q['ratio'])>tolq:
+                raise ValueError(f'Chapter {c+1} {name} waist ratio {ratio:.4f} != expected {q["ratio"]} (tol {tolq})')
+        if 'notch' in spec:
+            q=spec['notch'];a='XYZ'.index(q['across']);b='XYZ'.index(q['along']);tolq=q.get('tol',0.02)
+            depths=[]
+            for mask in (w[:,a]<center[a],w[:,a]>=center[a]):
+                half=w[mask]
+                if not len(half):raise ValueError(f'Chapter {c+1} {name} notch: half is empty')
+                low=half[:,b].min();high=half[:,b].max()
+                slab=half[half[:,b]<=low+0.2*(high-low)]
+                alo,ahi=slab[:,a].min(),slab[:,a].max();mid=(alo+ahi)/2
+                if ahi-alo<=0:raise ValueError(f'Chapter {c+1} {name} notch: empty bottom slab')
+                middle=slab[np.abs(slab[:,a]-mid)<=0.1*(ahi-alo)]
+                depths.append(float(middle[:,b].min()-low))
+            if any(abs(d-q['depth'])>tolq for d in depths):
+                raise ValueError(f'Chapter {c+1} {name} notch depth {[round(d,4) for d in depths]} != expected {q["depth"]} (tol {tolq})')
 
 def check_visibility(index,frame):
     """The hovered edge must not be hidden behind another triangle."""
@@ -73,18 +134,31 @@ for i, row in enumerate(events):
     if op=='SPLIT':
         from overlay import topo
         assert len(snaps[i+1])==len(snaps[i])+1 and len(topo[i]['f'])<len(topo[i-1]['f'])
-    if op in ('CUT','BOUNDARY','LOOP','BEVEL','I','E') or (op in ('S','PS') and S[i]['in_edit']):
+    if op in ('CUT','BOUNDARY','LOOP','VERT','EDGE','BEVEL','I','E') or (op in ('S','PS') and S[i]['in_edit']):
         from overlay import topo,editstate
         rec=topo[i]
         if op=='CUT':
             assert len(rec['v'])-len(topo[i-1]['v'])>=len(rec['sel'][1])>0
             expected=S[i]['expect']
             ring=np.array(rec['v'])[rec['sel'][0]]
-            if 'edges' in expected:assert len(rec['sel'][1])==expected['edges']
+            if 'edges' in expected and len(rec['sel'][1])!=expected['edges']:
+                raise ValueError(f"Step {i+1} CUT expected {expected['edges']} new edges, got {len(rec['sel'][1])}")
             if 'radius' in expected:
                 np.testing.assert_allclose(np.linalg.norm(ring[:,:2],axis=1),expected['radius'],atol=1e-5)
             if 'height' in expected:
                 np.testing.assert_allclose(ring[:,2],expected['height'],atol=1e-5)
+        if op=='LOOP':
+            expected=S[i]['expect']
+            if 'edges' in expected and len(rec['sel'][1])!=expected['edges']:
+                raise ValueError(f"Step {i+1} LOOP expected a ring of {expected['edges']} edges, got {len(rec['sel'][1])}")
+        if op=='VERT':
+            expected=S[i]['expect']
+            if 'verts' in expected and len(rec['sel'][0])!=expected['verts']:
+                raise ValueError(f"Step {i+1} VERT expected {expected['verts']} selected vertices, got {len(rec['sel'][0])}")
+        if op=='EDGE':
+            expected=S[i]['expect']
+            if 'edges' in expected and len(rec['sel'][1])!=expected['edges']:
+                raise ValueError(f"Step {i+1} EDGE expected {expected['edges']} selected edges, got {len(rec['sel'][1])}")
         if op=='BOUNDARY':
             assert len(rec['sel'][1])==len(topo[i-1]['f'][topo[i-1]['sel'][2][0]])
         if op=='BEVEL':
@@ -102,5 +176,7 @@ for i, row in enumerate(events):
     for obj,(key,loc,rot,scale,name) in zip(actual,snaps[i+1]):
         expected = (meshes[key][:,:3]*scale) @ matrix(rot).T + loc
         np.testing.assert_allclose(obj[:,:3],expected,atol=1e-6,err_msg=str(i))
+    end=(offsets[S[i]['chapter']+1] if S[i]['chapter']+1<len(offsets) else len(S))-1
+    if i==end:check_chapter(S[i]['chapter'],i)
 assert cursor==len(stops) and stops==sorted(set(stops))
 print(len(events),'steps;',cursor,'pause points; geometry OK')

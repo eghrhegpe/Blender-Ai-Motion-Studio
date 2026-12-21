@@ -5,8 +5,8 @@ from pathlib import Path
 def step(cmd, **kw):
     return dict(cmd=cmd,title=cmd,**kw)
 
-def preview(rows, error=None):
-    course=dict(title='验证',chapters=[dict(title='拓扑',steps=rows)])
+def preview(rows, error=None, **chapter):
+    course=dict(title='验证',chapters=[dict(title='拓扑',steps=rows,**chapter)])
     source.write_text(json.dumps(course),encoding='utf8')
     res=subprocess.run([sys.executable,'studio.py','preview','probe'],cwd=root,
                        stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
@@ -55,4 +55,23 @@ with tempfile.TemporaryDirectory() as temp:
     preview([step('ADD'),step('TAB'),step('PRE'),step('BEVEL 0.1 2'),step('EXIT')],b'Select edges before BEVEL')
     preview([step('ADD'),step('CUT',axis='X')],b'Check edit mode')
     preview([step('ADD'),step('TAB'),step('PRE'),step('CUT',axis='Z',near=[-1,1,0]),step('EXIT')],b'Hidden target')
+    # Step-level expect: selection-count mismatches stop the build with the step number.
+    preview([step('ADD'),step('TAB'),step('PRE'),step('CUT',axis='Z',near=[1,-1,0]),
+             step('LOOP',near=[0,-1,0],expect={'edges':8}),step('EXIT')],b'Step 5 LOOP expected a ring of 8 edges, got 4')
+    preview([step('ADD'),step('TAB'),step('PRE'),step('CUT',axis='Z',near=[1,-1,0]),step('EXIT',expect={'edges':4})],
+            b'expect requires CUT, LOOP, VERT, EDGE or edit-mode S')
+    preview([step('ADD'),step('TAB'),step('PRE'),step('VERT',near=[[1,1,1]],expect={'verts':2}),step('EXIT')],
+            b'Step 4 VERT expected 2 selected vertices, got 1')
+    preview([step('ADD'),step('TAB'),step('PRE'),step('EDGE',near=[[1,-1,1]],expect={'edges':2}),step('EXIT')],
+            b'Step 4 EDGE expected 2 selected edges, got 1')
+    preview([step('ADD'),step('TAB'),step('PRE'),step('CUT',axis='Z',near=[1,-1,0],expect={'verts':2}),step('EXIT')],
+            b'Unsupported expect field verts for CUT')
+    # Chapter-level expect: evaluated bounding box, symmetry and schema checks report which chapter failed.
+    preview([step('ADD',object='Box')],b'Chapter 1 Box size',expect={'Box':{'size':[4,2,2]}})
+    preview([step('ADD',object='Box'),step('G X 1')],b'Chapter 1 Box not symmetric about X=0',
+            expect={'Box':{'symmetric':['X']}})
+    preview([step('ADD')],b'Invalid chapter 1 expect',expect={'Cube':{'waist':{'across':'X','along':'X','ratio':.5}}})
+    preview([step('ADD')],b'Chapter 1 expect: missing object Ghost',expect={'Ghost':{'size':[2,2,2]}})
+    preview([step('ADD',object='Box'),step('TAB'),step('PRE'),step('CUT',axis='X',near=[0,-1,1]),step('EXIT')],
+            b'Chapter 1 Box waist ratio',expect={'Box':{'waist':{'across':'X','along':'Z','ratio':.5,'tol':.02}}})
     print('16-edge loop, single edge, repeated cuts and failure controls OK')

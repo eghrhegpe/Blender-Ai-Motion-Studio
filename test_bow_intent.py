@@ -24,6 +24,9 @@ def main():
     full_lesson = copy.deepcopy(source)
     source["chapters"] = source["chapters"][:1]
     steps = source["chapters"][0]["steps"] = source["chapters"][0]["steps"][:10]
+    # The truncated ten-step fixture stops before subdivision/smoothing, so the full chapter's
+    # evaluated-outcome expectation does not apply here; span checking is tested on its own.
+    source["chapters"][0].pop("expect", None)
     assert steps[5]["cmd"] == "S X 1.5" and steps[8]["cmd"] == "S Z 0.25"
     # This independent expectation is held constant even in the wrong-axis recipe.
     assert steps[8]["expect"]["selection_world_span_ratio"] == {"Y": 1.0, "Z": 0.25}

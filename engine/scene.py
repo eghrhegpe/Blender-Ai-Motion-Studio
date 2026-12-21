@@ -42,6 +42,23 @@ def compile_step(row,r):
    raise ValueError('near must contain three normalized coordinates')
  if 'cuts' in row and (op!='CUT' or isinstance(row['cuts'],bool) or not isinstance(row['cuts'],int) or not 1<=row['cuts']<=5):
   raise ValueError('cuts requires CUT and 1..5')
+ expect=row.get('expect',{})
+ if not isinstance(expect,dict):raise ValueError('expect must be an object')
+ allowed={'CUT':{'edges','radius','height'},'LOOP':{'edges'},'VERT':{'verts'},'EDGE':{'edges'},'S':{'selection_world_span_ratio'}}
+ if expect:
+  if op not in allowed:raise ValueError('expect requires CUT, LOOP, VERT, EDGE or edit-mode S')
+  bad=set(expect)-allowed[op]
+  if bad:raise ValueError('Unsupported expect field '+', '.join(sorted(bad))+' for '+op)
+  if op=='S':
+   span=expect['selection_world_span_ratio']
+   if (not isinstance(span,dict) or not span or any(a not in ('X','Y','Z') or isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or v<=0 for a,v in span.items())):
+    raise ValueError('selection_world_span_ratio must map X, Y or Z to positive numbers')
+  for k in ('edges','verts'):
+   if k in expect and (isinstance(expect[k],bool) or not isinstance(expect[k],int) or expect[k]<=0):
+    raise ValueError('expect.'+k+' must be a positive integer')
+  for k in ('radius','height'):
+   if k in expect and (isinstance(expect[k],bool) or not isinstance(expect[k],(int,float)) or not math.isfinite(expect[k])):
+    raise ValueError('expect.'+k+' must be a number')
  if 'axis' in row and (op not in ('CUT','EDGE','LOOP','BOUNDARY','BEVEL') or row['axis'] not in ('X','Y','Z')):
   raise ValueError('axis requires an edge selector and X, Y or Z')
  if 'normal' in row and (op!='FACE' or row['normal'] not in ('+X','-X','+Y','-Y','+Z','-Z')):
@@ -147,9 +164,36 @@ def compile_step(row,r):
   hints=hints or ['打开修改器菜单','展开「生成」','添加实体化']
  else:raise ValueError(cmd)
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
- return dict(expect=row.get('expect',{}),near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=row.get('cuts',1),keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))
+ return dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=row.get('cuts',1),keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
  "PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"PICK":2.4,"WIRE":3.2}.get(op,2)
+def number(v):return not isinstance(v,bool) and isinstance(v,(int,float)) and math.isfinite(v)
+def vector3(v):return isinstance(v,list) and len(v)==3 and all(number(x) for x in v)
+def axis(v):return isinstance(v,str) and v in ('X','Y','Z')
+# 章节级几何结果检查：在章节最后一步之后，用 Blender 求值后网格（世界坐标）验证包围盒、对称性、收腰比例与燕尾缺口。
+for c,ch in enumerate(R):
+ exp=ch.get('expect')
+ if exp is None:continue
+ try:
+  if not isinstance(exp,dict) or not exp:raise ValueError('must map object names to checks')
+  for name,spec in exp.items():
+   if not isinstance(name,str) or not name or not isinstance(spec,dict) or not spec:raise ValueError('each object needs a non-empty check')
+   unknown=set(spec)-{'size','center','tol','symmetric','waist','notch'}
+   if unknown:raise ValueError('unsupported field '+', '.join(sorted(unknown)))
+   if 'size' in spec and (not vector3(spec['size']) or any(x<=0 for x in spec['size'])):raise ValueError('size must be three positive numbers')
+   if 'center' in spec and not vector3(spec['center']):raise ValueError('center must be three numbers')
+   if 'tol' in spec and (not number(spec['tol']) or spec['tol']<=0):raise ValueError('tol must be a positive number')
+   if 'symmetric' in spec and (not isinstance(spec['symmetric'],list) or not spec['symmetric'] or any(not axis(a) for a in spec['symmetric'])):raise ValueError('symmetric must list X, Y or Z')
+   for key in ('waist','notch'):
+    if key in spec:
+     sub=spec[key]
+     if not isinstance(sub,dict) or set(sub)-{'across','along','ratio' if key=='waist' else 'depth','tol'}:raise ValueError(key+' has invalid fields')
+     if not axis(sub.get('across')) or not axis(sub.get('along')) or sub.get('across')==sub.get('along'):raise ValueError(key+' needs two different axes')
+     value=sub.get('ratio' if key=='waist' else 'depth')
+     if not number(value) or value<=0:raise ValueError(key+' needs a positive '+( 'ratio' if key=='waist' else 'depth'))
+     if 'tol' in sub and (not number(sub['tol']) or sub['tol']<=0):raise ValueError(key+'.tol must be positive')
+ except ValueError as exc:
+  raise ValueError(f'Invalid chapter {c+1} expect: {exc}') from exc
 for r,ch in enumerate(R):
  offsets.append(len(S))
  for row in ch['steps']:
