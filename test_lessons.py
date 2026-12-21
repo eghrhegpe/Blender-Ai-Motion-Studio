@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
-COURSES = {"cup": (21, 79, 2), "chair": (37, 146, 6), "desk": (64, 327, 8), "bow": (48, 208, 4)}
+COURSES = {"cup": (21, 79, 2), "chair": (37, 146, 6), "desk": (64, 327, 8), "bow": (78, 288, 3)}
 
 
 def playback(browser, html, count, cues):

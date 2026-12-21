@@ -40,7 +40,7 @@ def data(t):
   if j==len(curr)-1 and op not in ('ADD','CYL','TOR','CIRC','CRAD','APPLY'):
    before=prev[-1];loc,rot,scale=(1-u)*np.array(before[1:4])+u*np.array([loc,rot,scale])
    rec=overlay.topo[i] if i<len(overlay.topo) else None
-   if op in ('I','E','BEVEL','G','S','R') and rec and 'origins' in rec and q>=.48 and u<1:
+   if op in ('I','E','BEVEL','G','S','R','SOFT') and rec and 'origins' in rec and q>=.48 and u<1:
     if len(rec['origins'])==len(rec['v']):
      origins=np.array(rec['origins'])[rec['triangles']]
      local=(origins-loc)@matrix(rot)/scale

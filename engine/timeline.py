@@ -26,8 +26,8 @@ def plan(step):
         return [Cue(14, 0, keys[0], .1), Cue(46, 1, keys[1], .56), Cue(92, 2, keys[2], 1.88)]
     if keys[-1] == 'Enter':
         events = [Cue(12, 0, keys[0], .12)]
-        if len(keys) == 4:
-            events.append(Cue(48, 1, keys[1], .27))
+        for j in range(1, len(keys) - 2):
+            events.append(Cue(48 + 15 * (j - 1), j, keys[j], .27))
         if op == 'BEVEL':
             events[1] = Cue(57, 1, keys[1], phase(.56), 14)
         value = keys[-2]
@@ -44,6 +44,11 @@ def plan(step):
         'CYL': [(12,.05),(48,.4),(87,.86)],
         'TOR': [(12,.05),(48,.4),(87,.86)],
         'CIRC': [(12,.05),(48,.4),(87,.86)],
+        'PLANE': [(12,.05),(48,.4),(87,.86)],
+        'MIRROR': [(12,.05),(48,.4),(87,.86)],
+        'SOLIDIFY': [(12,.05),(48,.4),(87,.86)],
+        'ROUND': [(12,.05),(48,.4),(87,.86)],
+        'MODUP': [(14,.1),(57,.56)],
         'BOUNDARY': [(16,.56)], 'TAB': [(16,.16)], 'EXIT': [(16,.17)],
         'PRE': [(12,.1),(46,.56)],
         'CUT': [(36,.13),(85,1.13),(124,1.59)],

@@ -13,13 +13,19 @@ def check_visibility(index,frame):
     rows=data(starts[index]+q*duration(S[index]['op'])/2)[2]
     basis=np.array(camera(viewtime(index,frame,q)))
     point=topo[index]['target']
-    tri=((np.vstack(rows)[:,:3]-point)@basis.T).reshape(-1,3,3)
+    allrows=np.vstack(rows)
+    tris=allrows[:,:3].reshape(-1,3,3)
+    tri_tag=allrows[:,6].reshape(-1,3)[:,0]
+    # 同一物体只容差 5 厘米（实体化薄壳包住控制笼、细分求值面略缩）；别的物体仍按 0.1 毫米判遮挡
+    owner=tri_tag[np.linalg.norm(allrows[:,:3]-point,axis=1).argmin()//3]
+    tri=((tris-point)@basis.T)
     x,y,z=tri.transpose(2,0,1)
     areas=x*np.roll(y,-1,axis=1)-y*np.roll(x,-1,axis=1)
     det=areas.sum(axis=1)
     inside=(abs(det)>1e-9)&((areas.min(axis=1)>=-1e-8)|(areas.max(axis=1)<=1e-8))
     depth=(np.roll(areas[inside],-1,axis=1)*z[inside]).sum(axis=1)/det[inside]
-    if np.any(depth>1e-4):raise ValueError(f'Hidden target in step {index+1}: change near or view')
+    limit=np.where(tri_tag[inside]==owner,0.05,1e-4)
+    if np.any(depth>limit):raise ValueError(f'Hidden target in step {index+1}: change near or view')
 
 cursor = 0
 for i, row in enumerate(events):
@@ -41,7 +47,7 @@ for i, row in enumerate(events):
         from overlay import topo,editstate
         rec=topo[i]
         if op=='CUT':
-            assert len(rec['v'])-len(topo[i-1]['v'])==len(rec['sel'][1])>0
+            assert len(rec['v'])-len(topo[i-1]['v'])>=len(rec['sel'][1])>0
             expected=S[i]['expect']
             ring=np.array(rec['v'])[rec['sel'][0]]
             if 'edges' in expected:assert len(rec['sel'][1])==expected['edges']

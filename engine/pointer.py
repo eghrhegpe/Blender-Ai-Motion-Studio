@@ -31,7 +31,7 @@ for i,row in enumerate(events):
     base=starts12[i]
     a=base+row[0].frame
     b=base+row[-1].frame
-    if op in ('CYL','TOR','ADD','CIRC'):
+    if op in ('CYL','TOR','ADD','CIRC','PLANE'):
         x=110 if op=='TOR' else 279
         point(a,(x+32,281))
         point(base+row[1].frame,(x+153,341))

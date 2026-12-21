@@ -28,12 +28,12 @@ def sample(frame):
 def snapshot(i, q):
     """Index into Blender snapshots, including the empty scene at zero."""
     op = S[i]['op']
-    if op in ('ADD', 'CYL', 'TOR', 'SEG', 'CIRC'):
+    if op in ('ADD', 'CYL', 'TOR', 'SEG', 'CIRC', 'PLANE'):
         return i + int(q >= .85)
     if op == 'CUT':
         return i + int(q >= 1.12)
-    if op in ('I', 'E', 'BEVEL') or (op == 'S' and S[i]['in_edit']):
+    if op in ('I', 'E', 'BEVEL', 'SOFT') or (op == 'S' and S[i]['in_edit']):
         return i + int(q >= .48)
-    if op == 'APPLY':
+    if op in ('APPLY', 'MIRROR', 'SOLIDIFY', 'ROUND', 'MODUP', 'ECREASE', 'VCREASE'):
         return i + int(q >= .55)
     return i + 1

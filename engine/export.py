@@ -34,6 +34,7 @@ in_edit=False
 for i,st in enumerate(S):
  op=st['op'];args=st['args']
  if op=='ADD':ops.mesh.primitive_cube_add()
+ elif op=='PLANE':ops.mesh.primitive_plane_add()
  elif op=='CIRC':ops.mesh.primitive_circle_add(vertices=32,radius=1,fill_type='NOTHING')
  elif op=='CRAD':
   prev=obs.pop();prior=prev.name;bpy.data.objects.remove(prev,do_unlink=True)
@@ -55,6 +56,14 @@ for i,st in enumerate(S):
   mod=obs[-1].modifiers.new('细分曲面','SUBSURF');mod.levels=int(args[0]);mod.render_levels=int(args[0])
  elif op=='SMOOTH':
   for p in obs[-1].data.polygons:p.use_smooth=True
+ elif op=='MIRROR':
+  m=obs[-1].modifiers.new('镜像','MIRROR');m.use_axis=(True,False,False);m.use_mirror_merge=False
+ elif op=='SOLIDIFY':
+  m=obs[-1].modifiers.new('实体化','SOLIDIFY');m.thickness=float(args[0]);m.offset=0;m.use_even_offset=False;m.use_rim=True
+ elif op=='ROUND':
+  m=obs[-1].modifiers.new('倒角','BEVEL');m.width=float(args[0]);m.segments=int(args[1]);m.limit_method='ANGLE';m.angle_limit=math.radians(30)
+ elif op=='MODUP':
+  k=len(obs[-1].modifiers);obs[-1].modifiers.move(k-1,k-2)
  elif op in edit_ops or (in_edit and op in ('G','S','R')):
   rec=edit(obs[-1],st,topology[i-1])
   topology[i]=rec
@@ -67,7 +76,7 @@ for i,st in enumerate(S):
   else:ops.transform.translate(value=[val if axis==k else 0 for k in 'XYZ'])
  if op=='TAB':in_edit=True
  if op=='EXIT':in_edit=False
- if op in ('ADD','CIRC','CRAD','CYL','TOR','RAD','D','SEG'):
+ if op in ('ADD','PLANE','CIRC','CRAD','CYL','TOR','RAD','D','SEG'):
   ob=bpy.context.object;ob.name=st['name'] or (prior if op in ('RAD','SEG','CRAD') else ob.name);obs.append(ob)
  bpy.context.view_layer.update();snap()
  if topology[i] is None:

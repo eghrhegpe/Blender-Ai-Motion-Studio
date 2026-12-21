@@ -8,7 +8,7 @@ L.setdefault('view',[30,22])
 L.setdefault('color',[.85,.58,.35])
 if 'colors' in L and (not isinstance(L['colors'],dict) or any(not isinstance(k,str) or not isinstance(v,list) or len(v)!=3 or any(isinstance(x,bool) or not isinstance(x,(int,float)) or not 0<=x<=1 for x in v) for k,v in L['colors'].items())):
  raise ValueError('colors must map object names to three 0-1 values')
-primitives={'ADD':'立方体','CYL':'圆柱体','TOR':'圆环','CIRC':'圆环'}
+primitives={'ADD':'立方体','CYL':'圆柱体','TOR':'圆环','CIRC':'圆环','PLANE':'平面'}
 presets={
  'APPLY':('Ctrl+A 缩放',['打开应用菜单','点击「缩放」']),
  'TAB':('Tab',['进入编辑模式']), 'EXIT':('Tab',['返回物体模式']),
@@ -26,13 +26,18 @@ presets={
  'FRONT':('小键盘1',['切到正视图检查轮廓']),
  'CHECKER':('F3 间隔式弃选 Enter',['打开搜索框','输入 间隔式弃选','确认：隔一个选一个']),
  'RAD':('F9 次半径 0.2 Enter',['调整上一步操作','点选数值框','输入 0.2 米','确认'])}
-edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT'})|{'BEVEL','I','E'}
+edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT'})|{'BEVEL','I','E','ECREASE','VCREASE','SOFT'}
 def compile_step(row,r):
  cmd=row['cmd']
  op,*args=cmd.split()
  hints=row.get('hints')
- if 'near' in row and (len(row['near'])!=3 or any(not -1<=x<=1 for x in row['near'])):
-  raise ValueError('near must contain three normalized coordinates')
+ if 'near' in row:
+  near=row['near']
+  pts=near if near and isinstance(near[0],list) else [near]
+  if (len(pts)!=1 and op not in ('VERT','EDGE')) or any(len(p)!=3 or any(not -1<=x<=1 for x in p) for p in pts):
+   raise ValueError('near must contain three normalized coordinates')
+ if 'cuts' in row and (op!='CUT' or isinstance(row['cuts'],bool) or not isinstance(row['cuts'],int) or not 1<=row['cuts']<=5):
+  raise ValueError('cuts requires CUT and 1..5')
  if 'axis' in row and (op not in ('CUT','EDGE','LOOP','BOUNDARY','BEVEL') or row['axis'] not in ('X','Y','Z')):
   raise ValueError('axis requires an edge selector and X, Y or Z')
  if 'normal' in row and (op!='FACE' or row['normal'] not in ('+X','-X','+Y','-Y','+Z','-Z')):
@@ -59,6 +64,37 @@ def compile_step(row,r):
  elif op=='SMOOTH':
   keys=['右键','平滑着色']
   hints=hints or ['在模型上点右键','选「平滑着色」']
+ elif op=='MIRROR':
+  keys=['扳手','添加修改器','镜像']
+  hints=hints or ['打开修改器面板','点击「添加修改器」','选镜像，只开 X 轴']
+ elif op=='SOLIDIFY':
+  t=args[0] if args else '0.025'
+  if len(args)>1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',t) or float(t)<=0:raise ValueError(cmd)
+  args=[t]
+  keys=['扳手','添加修改器','实体化']
+  hints=hints or ['打开修改器面板','点击「添加修改器」','选实体化，厚度 '+t+' 米']
+ elif op=='ROUND':
+  w,n=args or ['0.08','4']
+  if not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',w) or float(w)<=0 or not 1<=int(n)<=8:raise ValueError(cmd)
+  args=[w,n]
+  keys=['扳手','添加修改器','倒角']
+  hints=hints or ['打开修改器面板','点击「添加修改器」','倒角 '+w+' 米 '+n+' 段']
+ elif op=='MODUP':
+  if args:raise ValueError(cmd)
+  keys=['拖动','细分曲面上移']
+  hints=hints or ['抓住修改器右侧拖柄','拖到实体化上方']
+ elif op in ('ECREASE','VCREASE'):
+  v=args[0] if args else '1'
+  if len(args)>1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',v) or not 0<float(v)<=1:raise ValueError(cmd)
+  args=[v]
+  if op=='ECREASE':
+   keys=['Shift+E',v,'Enter']; hints=hints or ['边折痕','权重 '+v,'确认']
+  else:
+   keys=['F3','顶点折痕',v,'Enter']; hints=hints or ['打开搜索','输入 顶点折痕','权重 '+v,'确认']
+ elif op=='SOFT':
+  if len(args)!=4 or args[0]!='S' or args[1] not in ('X','Y','Z') or not all(re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',x) for x in args[2:]) or float(args[2])<=0 or float(args[3])<=0:raise ValueError(cmd)
+  keys=['O','S',args[1],args[2],'Enter']
+  hints=hints or ['开启比例编辑','缩放','沿 '+args[1]+' 轴','放大到 '+args[2]+' 倍','确认']
  elif op=='CRAD':
   if len(args)!=1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or float(args[0])<=0:raise ValueError(cmd)
   keys=['F9','半径',args[0],'Enter']
@@ -80,7 +116,7 @@ def compile_step(row,r):
   hints=hints or [action,*([('绕 ' if op=='R' else '沿 ')+axis+' 轴'] if axis else []),amount,'确认']
  else:raise ValueError(cmd)
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
- return dict(expect=row.get('expect',{}),near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),segments=row.get('vertices',32),keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))
+ return dict(expect=row.get('expect',{}),near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),segments=row.get('vertices',32),cuts=row.get('cuts',1),keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6}.get(op,2)
 for r,ch in enumerate(R):
  offsets.append(len(S))
@@ -100,6 +136,8 @@ for step in S:
  step['in_edit']=editing or op=='TAB'
  if (op in edit_ops and op!='TAB')!=editing and op not in ('G','S','R','TOP','FRONT'):
   raise ValueError('Check edit mode before '+op)
+ if op in ('MIRROR','SOLIDIFY','ROUND','MODUP') and editing:
+  raise ValueError('Exit edit mode before '+op)
  if op=='TAB':editing=True
  if op=='EXIT':editing=False
 if editing:raise ValueError('Finish with EXIT')

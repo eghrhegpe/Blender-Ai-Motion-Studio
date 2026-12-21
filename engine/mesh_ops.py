@@ -36,13 +36,23 @@ def trace(seed,ring):
     if len(found)<2:raise ValueError('No continuous strip at the requested edge')
     return found
 
-def cut(bm,seed):
+def cut(bm,seed,cuts=1):
     strip=trace(seed,True)
-    centers=[center(e) for e in strip]
-    bmesh.ops.subdivide_edges(bm,edges=list(strip),cuts=1,use_grid_fill=True)
-    mid={v for v in bm.verts if any((v.co-p).length<1e-5 for p in centers)}
-    edges=[e for e in bm.edges if set(e.verts)<=mid]
-    if len(mid)!=len(strip) or not edges:raise ValueError(f'Center cut failed on {len(strip)} input edges')
+    # 统一每条条带边的方向，使跨面新边的两端分数 t 一致
+    segs=[(e.verts[0].co.copy(),e.verts[1].co.copy()) for e in strip]
+    segs=[(a,b) if tuple(a)<=tuple(b) else (b,a) for a,b in segs]
+    orig=[v.co.copy() for v in bm.verts]
+    bmesh.ops.subdivide_edges(bm,edges=list(strip),cuts=cuts,use_grid_fill=True)
+    frac={}
+    for v in bm.verts:
+        if any((v.co-o).length<1e-6 for o in orig):continue
+        for A,B in segs:
+            d=B-A;t=(v.co-A).dot(d)/d.length_squared
+            if -.01<=t<=1.01 and ((A+d*t)-v.co).length<1e-5:
+                frac[v]=round(t,3);break
+        else:raise ValueError('Cut vertex is off the ring strip')
+    edges=[e for e in bm.edges if e.verts[0] in frac and e.verts[1] in frac and frac[e.verts[0]]==frac[e.verts[1]]]
+    if len(frac)!=len(strip)*cuts or not edges:raise ValueError(f'Ring cut failed on {len(strip)} input edges')
     return edges
 
 def edit(ob,step,previous):
@@ -71,10 +81,20 @@ def edit(ob,step,previous):
             faces=[f for f in bm.faces if f.normal[k]*sign>.999]
             item=nearest(bm,faces,step) if step['near'] else max(faces,key=lambda f:sign*center(f)[k])
             bm.faces.active=item
+            chosen=[item]
+            focus=world@center(item)
         else:
-            item=nearest(bm,bm.verts if op=='VERT' else bm.edges,step)
-        focus=world@center(item)
-        chosen=cut(bm,item) if op=='CUT' else trace(item,False) if op=='LOOP' else [item]
+            near=step['near']
+            targets=near if near and isinstance(near[0],list) else [near]
+            if len(targets)>1 and op not in ('VERT','EDGE'):raise ValueError('Multiple near targets need VERT or EDGE')
+            picked=[]
+            for t in targets:
+                sub=dict(step);sub['near']=t
+                picked.append(nearest(bm,bm.verts if op=='VERT' else bm.edges,sub))
+            item=picked[0]
+            seed=world@center(item)
+            chosen=cut(bm,item,step.get('cuts',1)) if op=='CUT' else trace(item,False) if op=='LOOP' else set(picked)
+            focus=world@center(picked[0]) if len(picked)>1 else seed
         for elem in chosen:elem.select_set(True)
         bm.select_history.add(next(iter(chosen)))
     if op=='BOUNDARY':
@@ -112,6 +132,30 @@ def edit(ob,step,previous):
         if op=='G':bpy.ops.transform.translate(value=[val if axis==k else 0 for k in 'XYZ'])
         elif op=='S':bpy.ops.transform.resize(value=[val if axis in (None,k) else 1 for k in 'XYZ'])
         else:bpy.ops.transform.rotate(value=math.radians(val),orient_axis=axis,orient_type='GLOBAL')
+    if op=='SOFT':
+        val=float(args[2]);axis=args[1];radius=float(args[3])
+        if not any(v.select for v in bm.verts):raise ValueError('Select vertices before SOFT')
+        bpy.ops.transform.resize(value=[val if axis==k else 1 for k in 'XYZ'],
+            use_proportional_edit=True,proportional_edit_falloff='SMOOTH',proportional_size=radius)
+    if op in ('ECREASE','VCREASE'):
+        val=float(args[0] if args else 1)
+        if op=='ECREASE':
+            if not any(e.select for e in bm.edges):raise ValueError('Select edges before ECREASE')
+            if not bm.edges.layers.float.get('crease_edge'):bm.edges.layers.float.new('crease_edge')
+            bm=bmesh.from_edit_mesh(ob.data)
+            layer=bm.edges.layers.float['crease_edge']
+            for e in bm.edges:
+                if e.select:e[layer]=val
+            picked=[e for e in bm.edges if e.select]
+        else:
+            if not any(v.select for v in bm.verts):raise ValueError('Select vertices before VCREASE')
+            if not bm.verts.layers.float.get('crease_vert'):bm.verts.layers.float.new('crease_vert')
+            bm=bmesh.from_edit_mesh(ob.data)
+            layer=bm.verts.layers.float['crease_vert']
+            for v in bm.verts:
+                if v.select:v[layer]=val
+            picked=[v for v in bm.verts if v.select]
+        focus=world@(sum((center(x) for x in picked),Vector())/len(picked))
     bm=bmesh.from_edit_mesh(ob.data)
     bm.normal_update()
     for seq in [bm.verts,bm.edges,bm.faces]:seq.index_update()
@@ -123,8 +167,8 @@ def edit(ob,step,previous):
              v=[list(v) for v in verts],e=[[v.index for v in e.verts] for e in bm.edges],
              f=[[v.index for v in f.verts] for f in bm.faces],
              sel=[[x.index for x in seq if x.select] for seq in (bm.verts,bm.edges,bm.faces)])
-    if op in ('BEVEL','I','E','G','S','R'):
-        if op in ('G','S','R') and previous and len(previous['v'])==len(verts):
+    if op in ('BEVEL','I','E','G','S','R','SOFT'):
+        if op in ('G','S','R','SOFT') and previous and len(previous['v'])==len(verts):
             origins=[Vector(v) for v in previous['v']]
         else:
             tree=KDTree(len(previous['v']))
