@@ -9,8 +9,10 @@
     "chair": {"category": "furniture"},
     "nightstand": {"category": "furniture"},
     "desk": {"category": "furniture"},
+    "lamp": {"category": "furniture"},
     "cup": {"category": "vessel"},
     "goblet": {"category": "vessel"},
+    "goblet_fill": {"category": "vessel"},
     "skirt": {"category": "apparel"},
     "bow": {"category": "apparel"}
   }
