@@ -8,14 +8,45 @@ def center(item):
     if isinstance(item,bmesh.types.BMEdge):return (item.verts[0].co+item.verts[1].co)/2
     return item.calc_center_median()
 
-def nearest(bm, items, step):
-    # A hint in [-1,1] is relative to the local bounding box.
-    bounds=[(min(v.co[k] for v in bm.verts),max(v.co[k] for v in bm.verts)) for k in range(3)]
-    p=Vector([lo+(hi-lo)*(x+1)/2 for (lo,hi),x in zip(bounds,step['near'] or [0,0,0])])
+def bounds(bm):
+    # One pass over the vertices avoids six Python generators per selector call.
+    lo=[float('inf')]*3;hi=[float('-inf')]*3
+    for v in bm.verts:
+        c=v.co;x=c.x
+        if x<lo[0]:lo[0]=x
+        if x>hi[0]:hi[0]=x
+        y=c.y
+        if y<lo[1]:lo[1]=y
+        if y>hi[1]:hi[1]=y
+        z=c.z
+        if z<lo[2]:lo[2]=z
+        if z>hi[2]:hi[2]=z
+    return lo,hi
+
+def nearest(bm, items, step, box=None):
+    # A hint in [-1,1] is relative to the local bounding box. Callers resolving
+    # several targets on the same mesh pass the shared box.
+    lo,hi=box if box is not None else bounds(bm)
+    near=step['near'] or (0,0,0)
+    px=lo[0]+(hi[0]-lo[0])*(near[0]+1)/2
+    py=lo[1]+(hi[1]-lo[1])*(near[1]+1)/2
+    pz=lo[2]+(hi[2]-lo[2])*(near[2]+1)/2
     if step['axis']:
         k='XYZ'.index(step['axis'])
         items=[e for e in items if abs((e.verts[1].co-e.verts[0].co).normalized()[k])>.999]
-    return min(items,key=lambda item:(center(item)-p).length_squared)
+    best=None;bestd=0.0
+    for item in items:
+        if isinstance(item,bmesh.types.BMVert):
+            c=item.co;dx=c.x-px;dy=c.y-py;dz=c.z-pz
+        elif isinstance(item,bmesh.types.BMEdge):
+            a,b=item.verts[0].co,item.verts[1].co
+            dx=(a.x+b.x)/2-px;dy=(a.y+b.y)/2-py;dz=(a.z+b.z)/2-pz
+        else:
+            c=item.calc_center_median();dx=c.x-px;dy=c.y-py;dz=c.z-pz
+        d=dx*dx+dy*dy+dz*dz
+        if best is None or d<bestd:best=item;bestd=d
+    if best is None:raise ValueError('min() iterable argument is empty')
+    return best
 
 def trace(seed,ring,boundary=False):
     # Ring cuts cross opposite sides of quads. Loops continue through regular vertices.
@@ -101,22 +132,32 @@ def edit(ob,step,previous):
             if not faces:raise ValueError('No face matches normal filter')
             near=step['near']
             targets=near if near and isinstance(near[0],list) else [near]
+            box=bounds(bm)
             picked=[]
             for t in targets:
                 sub=dict(step);sub['near']=t
-                f=nearest(bm,faces,sub) if t else max(faces,key=lambda f:sign*center(f)[k])
+                f=nearest(bm,faces,sub,box) if t else max(faces,key=lambda f:sign*center(f)[k])
                 if f not in picked:picked.append(f)
             bm.faces.active=picked[0]
             chosen=picked
-            focus=world@center(picked[0])
+            if near:
+                # The click lands at the near point, not at an occluded face center.
+                lo,hi=box
+                t=targets[0]
+                p=Vector([lo[a]+(hi[a]-lo[a])*(t[a]+1)/2 for a in range(3)])
+                n=picked[0].normal
+                p=p-n*(p-center(picked[0])).dot(n)
+                focus=world@p
+            else:
+                focus=world@center(picked[0])
         else:
             near=step['near']
             targets=near if near and isinstance(near[0],list) else [near]
-            if len(targets)>1 and op not in ('VERT','EDGE'):raise ValueError('Multiple near targets need VERT, EDGE or FACE')
-            picked=[]
+            if len(targets)>1 and op not in ('VERT','EDGE'):raise ValueError('Multiple near targets need VERT or EDGE')
+            picked=[];box=bounds(bm)
             for t in targets:
                 sub=dict(step);sub['near']=t
-                picked.append(nearest(bm,bm.verts if op=='VERT' else bm.edges,sub))
+                picked.append(nearest(bm,bm.verts if op=='VERT' else bm.edges,sub,box))
             item=picked[0]
             seed=world@center(item)
             chosen=cut(bm,item,step.get('cuts',1)) if op=='CUT' else trace(item,True) if op=='RING' else trace(item,False,step.get('boundary',False)) if op=='LOOP' else set(picked)

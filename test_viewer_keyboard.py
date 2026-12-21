@@ -137,6 +137,57 @@ def test_stable_view_redraw(page):
     assert result == [[0, True, 0], 1, 2, 3], result
 
 
+def test_static_scene_reuse(page):
+    """Compile the snapshot's non-active layer once and reuse it across poses."""
+    setup = page.evaluate("""() => {
+      for (const id of ['focusMode', 'isolate', 'wire']) {
+        const el = document.querySelector('#' + id)
+        if (el.getAttribute('aria-pressed') === 'true') el.click()
+      }
+      exercise = null
+      const tr = ir.track.find(r => r[2] > 0 && geometry[1][r[2] - 1]?.length)
+      if (!tr) return null
+      displayed = tr[0]
+      window.__staticProbe = tr
+      const s = viewport.stats
+      return {n: tr[1], staticObjects: geometry[1][tr[2] - 1].length - 1,
+        baseline: {builds: s.builds, cacheHits: s.cacheHits, uploads: s.uploads,
+          sceneBuilds: s.sceneBuilds, sceneHits: s.sceneHits}}
+    }""")
+    assert setup is not None, "fixture needs a visible pose"
+    deltas = page.evaluate("""() => {
+      const tr = window.__staticProbe, n = tr[1], a = [...tr], b = [...tr]
+      const step = (pose) => {
+        const s = viewport.stats
+        return {builds: s.builds, cacheHits: s.cacheHits, uploads: s.uploads,
+          sceneBuilds: s.sceneBuilds, sceneHits: s.sceneHits}
+      }
+      const mark = step()
+      show(n, a)
+      const first = step()
+      show(n, a)
+      const hit = step()
+      show(n, b)
+      const second = step()
+      return {
+        first: [first.builds - mark.builds, first.cacheHits - mark.cacheHits,
+          first.uploads - mark.uploads, first.sceneBuilds - mark.sceneBuilds],
+        hit: [hit.builds - first.builds, hit.cacheHits - first.cacheHits, hit.uploads - first.uploads],
+        second: [second.builds - hit.builds, second.uploads - hit.uploads,
+          second.sceneBuilds - hit.sceneBuilds, second.sceneHits - hit.sceneHits],
+      }
+    }""")
+    assert deltas["first"][:3] == [1, 0, 1], deltas
+    assert deltas["hit"] == [0, 1, 0], deltas
+    assert deltas["second"][:2] == [1, 1], deltas
+    if setup["staticObjects"] > 0:
+        assert deltas["second"][2] == 0, deltas
+        assert deltas["second"][3] == 1, deltas
+    first_shot = page.locator("#model").screenshot()
+    page.evaluate("() => show(window.__staticProbe[1], [...window.__staticProbe])")
+    assert page.locator("#model").screenshot() == first_shot
+
+
 def test_dense_blind_pick(page):
     result = page.evaluate("""() => {
       // Drive the real assist picker with projected geometry and a front face.
@@ -211,6 +262,7 @@ if __name__ == "__main__":
         test_keyboard(page, args.html)
         test_resident_pose(page)
         test_stable_view_redraw(page)
+        test_static_scene_reuse(page)
         test_dense_blind_pick(page)
         test_dense_blind_projection_reuse(page)
         browser.close()

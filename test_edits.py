@@ -29,6 +29,8 @@ with tempfile.TemporaryDirectory() as temp:
     # EXIT must dispatch outside the BMesh edit handler and persist Object Mode.
     topo = preview([step('ADD'), step('TAB'), step('FACE', normal='+Z'), step('EXIT')])
     assert list(map(len, topo[2]['sel'])) == [4, 4, 1] and topo[3] is None
+    topo = preview([step('ADD'), step('TAB'), step('FACE', normal='+Z', near=[0.5, 0.5, 1]), step('EXIT')])
+    assert all(abs(a-b) < 1e-5 for a, b in zip(topo[2]['target'], [.5, .5, 1])), topo[2]['target']
     blender = blender_command()
     subprocess.run([blender, '-b', '--factory-startup', root/'build/probe/preview/output/probe/model.blend',
                     '--python-exit-code', '1', '--python-expr',
@@ -117,4 +119,11 @@ with tempfile.TemporaryDirectory() as temp:
     preview([step('ADD'),step('TAB'),step('MODAPPLY')],b'MODAPPLY needs Object Mode')
     preview([step('ADD'),step('PIVOT WORLD')],b'Invalid step 2')
     preview([step('ADD'),step('BEND Q 180')],b'Invalid step 2')
+    # Shared bounding-box lookup: multiple targets and a shifted asymmetric mesh.
+    t=preview([step('ADD'),step('TAB'),step('PRE'),step('VERT',near=[[-1,-1,-1],[1,-1,-1]]),step('EXIT')])
+    assert [len(a) for a in t[3]['sel']]==[2,0,0]
+    t=preview([step('ADD'),step('TAB'),step('ALL'),step('S X 0.5'),step('G X 0.5'),step('PRE'),
+               step('VERT',near=[1,-1,1]),step('EXIT')])
+    picked=[t[6]['v'][j] for j in t[6]['sel'][0]]
+    assert len(picked)==1 and all(abs(a-b)<1e-5 for a,b in zip(picked[0],[1,-1,1])), picked
     print('16-edge loop, single edge, repeated cuts and failure controls OK')
