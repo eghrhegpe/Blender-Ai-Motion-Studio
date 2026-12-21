@@ -1,4 +1,5 @@
 from cut import *
+import sys
 from web_track import compile_track
 from html import escape
 rows=''
@@ -60,6 +61,7 @@ function resetCue(){cursor=stops.findIndex(x=>x>v.currentTime+.04);if(cursor<0)c
 v.addEventListener('seeked',resetCue)
 pace.onchange=()=>{cancelPractice();resetCue();pace.blur()}
 document.addEventListener('keydown',e=>{
+ if(document.querySelector('#exam[open]'))return
  if(e.code==='Space'&&!['SELECT','VIDEO'].includes(e.target.tagName)){e.preventDefault();if(!e.repeat)v.paused?v.play():v.pause()}
 })
 function playVideo(){v.play().catch(e=>{if(e.name!=='AbortError')throw e})}
@@ -80,8 +82,21 @@ slider.max="""+str(total)+"""
 slider.oninput=()=>{v.pause();v.currentTime=+slider.value}
 function stamp(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
 """+Path(__file__).with_name('playback.js').read_text(encoding='utf8')+"""
-</script></html>"""
+</script>"""
+html+='</html>'
 html=html.replace('__NAME__',escape(L['title'])).replace('__NUM__',escape(L.get('number','01')))
+if len(sys.argv)==4 and sys.argv[2]=="--transfer":
+ from transfer import render
+ test=render(out,Path(sys.argv[3]))
+ html=html.replace('<button id="practiceJump">','<button id="transfer">迁移测试</button><button id="practiceJump">')
+ html+=f"""<dialog id="exam" style="background:#0c1419;width:96vw;height:94vh;border:1px solid #37515b;border-radius:16px;padding:0">
+ <button id="returnCourse" style="position:absolute;right:12px;top:10px">返回课程</button>
+ <iframe title="独立选边" style="width:100%;height:100%;border:0" srcdoc="{escape(test)}"></iframe></dialog>
+ <script>
+ $('transfer').disabled=!gl
+ $('transfer').onclick=()=>{{v.pause();$('exam').showModal()}}
+ $('returnCourse').onclick=()=>$('exam').close()
+ </script>"""
 (out/'index.html').write_text(html,encoding='utf8')
 hero(1).save(out/'cover.jpg',quality=97)
 for idx,s in enumerate(S):

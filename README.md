@@ -1,22 +1,26 @@
 # Motion Studio · V21
 
-**一个以 Blender 为执行环境，以 AI 为建模主体，以结构化操作记录为知识载体的三维建模与教学系统。**
+**一次 AI 建模，不再只产生一个最终模型，而是产生一份可以重现、检查、观察和学习的完整建模过程。**
 
-Motion Studio 希望让 AI 不仅能解释 Blender 的建模知识、教授快捷键和操作技巧，还能亲自参与建模。
+Motion Studio 希望让 AI 不仅能在自己的终端（例如codex）解释 Blender 的建模知识、教授快捷键和操作技巧，还能留下可供复现的建模过程。
 
-AI 根据建模目标研究方法、规划操作步骤，通过 Blender 的 Python API、BMesh 等能力执行真实的三维建模，并记录每一步的操作指令、几何状态、拓扑变化和执行结果。
+一个以 Blender 为执行环境，让 AI 书写结构化建模操作，将其记录为知识载体的三维建模与教学系统，就此诞生。
 
-一次 AI 建模，不再只产生一个最终模型，而是产生一份可以重现、检查、观察和学习的完整建模过程。
+灵感来自[【AI十项全能】GPT 6.3Astra：彻底杀穿！全面SOTA，逆天性能与性价比并行！](https://www.bilibili.com/video/BV1aAyFzjEjT/?spm_id_from=333.788.recommend_more_video.-1&trackid=web_related_0.router-related-2479604-9kkcc.1797861597973.670，即[text](https://github.com/Wendystar0628/AI-All-Round-Bench)中的几何建模。
 
 ## 两种使用方式
 
 **AI 建模**
 
-AI 研究建模方法，自主规划操作，通过 Blender 执行建模，并保留结构化操作记录。
+AI 根据建模目标研究方法、规划操作步骤，通过 Blender 的 Python API、BMesh 等能力执行真实的三维建模。
+
+记录每一步的操作指令、几何状态、拓扑变化和执行结果。
 
 **人工跟练**
 
-用户可以跟随 AI 生成的建模过程，学习 Blender 快捷键、操作顺序和建模思路，逐步复现模型。
+用户跟随 AI 生成的建模过程，学习 Blender 快捷键、操作顺序和建模思路，逐步复现模型。
+
+帮助建模能力逊色与旗舰模型的AI上手细节满满的建模。
 
 ## 可交互的建模过程
 
@@ -40,6 +44,8 @@ AI 研究建模方法，自主规划操作，通过 Blender 执行建模，并�
 把 chair 换成 cup 即可构建杯子。preview 重新导出并在 build/<id>/preview/ 生成封面、每步结束帧和片尾。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。加 `--share` 会额外生成每步与整课合并版 GIF/WebP 及竖屏短片，见「V21 分享格式」。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
 
 新构建的离线包包含 `replay.py`、`replay.json` 和 `build-inputs.json`。构建先冻结课程与引擎，再用**同一份**独立脚本驱动 Blender 生成成品。打包不会重新生成回放；课程或引擎有变动、成品与凭据不符，或旧构建没凭据时，先重新 build。静音版仍只放在发布目录，不放进离线 ZIP。
+
+发布过程中如果程序被强制终止，下次对同一课程运行 `preview`、`build` 或 `pack` 时会先恢复。静音版替换前，恢复上一版；替换后，保留整套新版。若仍提示文件被占用，关闭正在打开发布目录或成品的应用后再运行同一命令。可用 `python -m unittest test_publish test_publish_crash` 复现进程终止与二次恢复；测试模拟目录被锁，不等于真实 Windows 或断电验证。
 
 无窗口 Linux 验证可设置 `MOTION_STUDIO_GL_BACKEND=egl`，并用 `MOTION_STUDIO_FONT`、`MOTION_STUDIO_FONT_BOLD` 指定可用的中文字体文件；字体合集可用 `MOTION_STUDIO_FONT_INDEX` 选字面。未设置时保持原 Windows 默认值。
 

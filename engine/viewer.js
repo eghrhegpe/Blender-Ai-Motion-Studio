@@ -72,7 +72,7 @@ const viewport=gl&&(()=>{
   if(!force)draw()
  }
  function orient(){
-  const [a,e]=guide?.view||[32,26]
+  const [a,e]=exercise?.view||guide?.view||[32,26]
   az=a*Math.PI/180;el=e*Math.PI/180
  }
  function reset(){manual=false;orient();zoom=1;pan=[0,0];draw()}
@@ -81,7 +81,7 @@ const viewport=gl&&(()=>{
   targets3d=[];result=null
   assist.clear()
   const all=pose?(pose[2]?frames[pose[2]-1]:[]):frames.at(-1),objects=solo?all.slice(-1):all
-  const hint=auto&&pose&&cameraAt(steps,n,displayed,reduced.matches)
+  const hint=!exercise?.view&&auto&&pose&&cameraAt(steps,n,displayed,reduced.matches)
   guide=hint&&all.at(-1)?.[1]===hint.name?hint:null
   if(!manual)orient()
   wide=0
@@ -218,5 +218,5 @@ const viewport=gl&&(()=>{
   zoom=1;pan=[0,0];load(...frame)
  }
  reset()
- return {load,travel}
+ return {load,travel,reset}
 })()
