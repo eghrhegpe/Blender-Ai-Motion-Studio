@@ -51,19 +51,33 @@ const viewport=gl&&(()=>{
  let az,el,zoom,pan,frame,center,radius,batches=[],wire=false,solo=false
  const btn=id=>document.querySelector('#'+id)
  let auto=true,guide=null,depth=1,manual=false
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const steps=geometry[2].steps
+ let wide=0,baseDepth=1
+ function travel(f,force=false){
+  const [n,pose]=frame
+  if(!auto||!pose||!center)return
+  const next=cameraAt(steps,n,f,reduced.matches)
+  if(!force&&next===guide)return
+  guide=next
+  center=guide.center;radius=guide.radius
+  depth=Math.max(baseDepth,guide.fit||radius)
+  wide=guide.context??+!!guide.overview
+  if(!manual)orient()
+  if(!force)draw()
+ }
  function orient(){
   const [a,e]=guide?.view||[32,26]
   az=a*Math.PI/180;el=e*Math.PI/180
  }
  function reset(){manual=false;orient();zoom=1;pan=[0,0];draw()}
  function load(n,pose){
-  const changed=frame?.[0]!==n||!!frame?.[1]!==!!pose
   frame=[n,pose]
   const all=pose?(pose[2]?frames[pose[2]-1]:[]):frames.at(-1),objects=solo?all.slice(-1):all
-  const hint=auto&&pose&&geometry[2].steps[n].focus
+  const hint=auto&&pose&&cameraAt(steps,n,displayed,reduced.matches)
   guide=hint&&all.at(-1)?.[1]===hint.name?hint:null
   if(!manual)orient()
-  if(changed&&auto){zoom=1;pan=[0,0]}
+  wide=0
   if(!all.length){
    center=null;batches=[];gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
    btn('object').textContent='空场景'
@@ -96,10 +110,8 @@ const viewport=gl&&(()=>{
   center=lo.map((x,k)=>(x+hi[k])/2)
   radius=Math.max(.00001,Math.hypot(...hi.map((x,k)=>x-lo[k]))/2)
   depth=radius
-  if(guide){
-   center=guide.center;radius=guide.radius
-   depth=Math.max(depth*2,radius)
-  }
+  baseDepth=depth*2
+  if(guide)travel(displayed,true)
   canvas.dataset.focus=guide?.label||''
   const data=new Float32Array(bins.flat())
   gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
@@ -133,7 +145,7 @@ const viewport=gl&&(()=>{
     }
     gl.enable(gl.BLEND)
     gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
-    gl.uniform1f(loc('opacity'),k===6?.22:wire?.42:.17)
+    gl.uniform1f(loc('opacity'),k===6?.22+.78*wide:wire?.42:.17*(1-wide))
     gl.depthMask(false)
     gl.drawArrays(solid?gl.TRIANGLES:gl.LINES,start,count)
     gl.depthMask(true);gl.disable(gl.BLEND)
@@ -168,5 +180,5 @@ const viewport=gl&&(()=>{
   zoom=1;pan=[0,0];load(...frame)
  }
  reset()
- return {load}
+ return {load,travel}
 })()

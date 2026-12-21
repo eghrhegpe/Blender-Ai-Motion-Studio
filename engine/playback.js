@@ -27,7 +27,7 @@ function present(f){
  if(pose!==previousPose||!initialized||index!==i){
    show(index,pose)
    previousPose=pose
- }
+ }else if(viewport)viewport.travel(f)
  if(index!==i||!$('progress').textContent){
    i=index;locked=-1
    $('progress').textContent=String(i+1).padStart(2,'0')+' / '+list.length

@@ -54,3 +54,20 @@ def guide_steps(steps, topo, pieces, frames):
         focus.update(center=center.tolist(), radius=radius)
         cue['focus'] = focus
         previous = rec
+
+
+def plan_camera(ir, pieces, frames):
+    """Frame-relative moves, including delayed creation and returns to context."""
+    appearances = {}
+    for frame, step, snap, *_ in ir['track']:
+        if snap and frames[snap-1][-1][1] == frames[step][-1][1]:
+            appearances.setdefault(step, frame)
+    for i, cue in enumerate(ir['steps']):
+        goal = cue['focus']
+        if S[i]['op'] == 'EXIT':
+            center, radius = bounds([v for key, _ in frames[i] for v in pieces[key][0]])
+            goal.update(center=center.tolist(), radius=radius, fit=radius if i==len(frames)-1 else radius*.87,
+                        view=[32,26], label='整体观察', overview=True)
+        start = appearances.get(i, cue['start'])
+        duration = 36 if goal.get('overview') else 30 if S[i]['op']=='BEVEL' else 22
+        cue['camera'] = dict(start=start, duration=min(duration, cue['start']+cue['length']-start-1))
