@@ -2,7 +2,8 @@ from lesson_ir import snapshot
 import overlay
 from scene import *
 import gpu
-from PIL import Image,ImageDraw,ImageFont
+from PIL import Image,ImageDraw
+from typeface import font as load_font
 from math import *
 import numpy as np,functools,subprocess
 meshes,snaps=json.loads((out/'mesh.json').read_text(encoding='utf8'))
@@ -92,8 +93,8 @@ frames=round((end+4)*30)
 track=np.array([fit(n/30) for n in range(frames)])
 for j in range(3):
  track[:,j]=np.convolve(np.pad(track[:,j],(24,24),mode='edge'),np.hanning(49)/24,mode='valid')
-@functools.cache
-def font(n,b=True):return ImageFont.truetype('C:/Windows/Fonts/msyh'+('bd' if b else '')+'.ttc',n)
+
+def font(n,b=True):return load_font(n,b)
 white='#f0f3f7';muted='#9faab9';orange='#ffa444';rgb=['#f56178','#96d661','#5daaff']
 def layout(t,a):
  right,up,eye=camera(t);zoom,mx,my=track[min(frames-1,round(t*30))]

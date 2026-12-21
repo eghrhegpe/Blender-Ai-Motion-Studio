@@ -153,7 +153,10 @@ def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"S
 for r,ch in enumerate(R):
  offsets.append(len(S))
  for row in ch['steps']:
-  step=compile_step(row,r)
+  try:
+   step=compile_step(row,r)
+  except (ValueError, KeyError, TypeError) as exc:
+   raise ValueError(f'Invalid step {len(S)+1} (chapter {r+1}): {exc}') from exc
   starts.append(1.1+sum(duration(x["op"]) for x in S)+.8*r)
   S.append(step)
 if not S or S[0]['op'] not in primitives:raise ValueError('Start with ADD, CYL, TOR or CIRC')

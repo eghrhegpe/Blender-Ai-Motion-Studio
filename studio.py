@@ -9,7 +9,7 @@ cli.add_argument("--version")
 cli.add_argument("--dest", type=Path, default=root/"releases")
 cli.add_argument("--blender",default=shutil.which("blender") or "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
 cli.add_argument("--share", nargs="?", const="all", choices=["all","gif","vertical"],
-                 help="build only: also render share derivatives (per-step GIF/WebP strips and 1080x1920 vertical clips)")
+                 help="build only: also render share derivatives (per-step and merged full-lesson GIF/WebP strips, per-step and merged 1080x1920 vertical clips)")
 args = cli.parse_args()
 if args.share and args.action!="build":
     cli.error("--share only applies to build")
@@ -51,25 +51,65 @@ def course_lock(path):
         else:
             fh.close()
 
-def call(work, script, *extra):
-    subprocess.run([sys.executable, root/"engine"/(script+".py"), args.course+".json", *extra], cwd=work, check=True)
+RELEASE_FILES = ("index.html", "lesson.mp4", "cover.jpg", "model.blend",
+                 "replay.py", "replay.json")
+RECEIPT = "build-inputs.json"
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def engine_hashes(folder):
+    return {p.relative_to(folder).as_posix(): digest(p)
+            for p in sorted(folder.rglob("*")) if p.is_file()
+            and "__pycache__" not in p.parts and p.suffix != ".pyc"}
+
+
+def archive_files(folder):
+    share = folder/"share"
+    return [*RELEASE_FILES, *(p.relative_to(folder).as_posix()
+            for p in sorted(share.rglob("*")) if p.is_file())]
+
+
+def call(work, script, *extra, engine=None):
+    engine = engine or root/"engine"
+    subprocess.run([sys.executable, engine/(script+".py"), args.course+".json", *extra],
+                   cwd=work, check=True)
+
 
 def build(action):
-    work.mkdir(parents=True,exist_ok=True)
-    shutil.copy2(source,work/source.name)
-    subprocess.run([args.blender,"-b","--factory-startup","--python-exit-code","1","-P",root/"engine/export.py","--",work/source.name],cwd=work,check=True)
-    call(work,"check")
-    if action=="preview":
-        call(work,"cut","samples")
+    work.mkdir(parents=True, exist_ok=True)
+    course = work/source.name
+    shutil.copy2(source, course)
+    native = [args.blender, "-b", "--factory-startup", "--python-exit-code", "1", "--python"]
+    if action == "preview":
+        subprocess.run([*native, root/"engine/export.py", "--", course], cwd=work, check=True)
+        call(work, "check")
+        call(work, "cut", "samples")
         return
-    call(work,"render")
-    call(work,"page")
+
+    engine = work/"engine"
+    shutil.copytree(root/"engine", engine, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    source_digest = digest(course)
+    receipt = dict(schema=1, course_sha256=source_digest, engine=engine_hashes(engine),
+                   pipeline_sha256=digest(root/"studio.py"))
+    fresh = work/"output"/args.course
+    fresh.parent.mkdir()
+    replay = work/"replay.py"
+    call(work, "native_replay", "--out", str(replay), engine=engine)
+    subprocess.run([*native, replay, "--", "--output", fresh], cwd=work, check=True)
+    call(work, "check", engine=engine)
+    call(work, "render", engine=engine)
+    call(work, "page", engine=engine)
     if args.share:
-        call(work,"share",*(["--only",args.share] if args.share!="all" else []))
-    fresh=work/"output"/args.course
-    (fresh/"built.sha256").write_text(hashlib.sha256((work/source.name).read_bytes()).hexdigest())
-    if not (work/"silent.mp4").exists():
-        raise RuntimeError("render produced no silent.mp4")
+        call(work, "share", *(["--only", args.share] if args.share != "all" else []), engine=engine)
+    shutil.copy2(replay, fresh/"replay.py")
+    receipt["artifacts"] = {rel: digest(fresh/rel) for rel in archive_files(fresh)}
+    receipt["silent_sha256"] = digest(work/"silent.mp4")
+    (fresh/RECEIPT).write_text(json.dumps(receipt, indent=2, sort_keys=True)+"\n", encoding="utf-8")
+    (fresh/"built.sha256").write_text(source_digest)
     marker = work/".publishing"
     marker.touch(exist_ok=False)
     try:
@@ -104,22 +144,18 @@ def swap_in_place(work):
     fresh = work/"output"/args.course
     backup = work/"previous"
     backup.mkdir()
-    names = sorted(p.name for p in fresh.iterdir())
+    names = sorted((p.name for p in fresh.iterdir()), key=lambda n: (n == "built.sha256", n))
     (backup/"installed.json").write_text(json.dumps(names))
     placed = []
     (backup/"placed.json").write_text(json.dumps(placed))
     published.mkdir(parents=True, exist_ok=True)
     for name in names:
-        if name == "built.sha256":
-            continue
         target = published/name
         if target.exists():
             move_entry(target, backup/name)
-        fresh.joinpath(name).replace(target)
         placed.append(name)
         (backup/"placed.json").write_text(json.dumps(placed))
-    if (fresh/"built.sha256").exists():
-        (fresh/"built.sha256").replace(published/"built.sha256")
+        fresh.joinpath(name).replace(target)
     for p in list(published.iterdir()):
         if p.name not in names:
             p.replace(backup/("extra-"+p.name))
@@ -168,28 +204,50 @@ def pack():
     target = args.dest/(args.course+"-"+args.version)
     if target.exists():
         cli.error("Release already exists, choose a new version")
-    if not (published/"built.sha256").exists() or (published/"built.sha256").read_text()!=hashlib.sha256(source.read_bytes()).hexdigest() or not (base/"silent.mp4").exists():
-        cli.error("Build this version of the course before packing")
+    try:
+        receipt = json.loads((published/RECEIPT).read_text(encoding="utf-8"))
+        current_course = digest(source)
+        if (receipt["schema"] != 1 or receipt["course_sha256"] != current_course
+                or (published/"built.sha256").read_text() != current_course
+                or receipt["engine"] != engine_hashes(root/"engine")
+                or receipt["pipeline_sha256"] != digest(root/"studio.py")
+                or not isinstance(receipt["artifacts"], dict)
+                or not isinstance(receipt["silent_sha256"], str)):
+            raise ValueError("course or engine changed")
+    except (OSError, ValueError, KeyError, TypeError):
+        cli.error("Build this version of the course before packing (missing or stale build receipt)")
+
+    names = archive_files(published)
+    if set(receipt["artifacts"]) != set(names):
+        cli.error("Build artifacts do not match the receipt; rebuild before packing")
     target.parent.mkdir(parents=True, exist_ok=True)
-    names = ["index.html","lesson.mp4","cover.jpg","model.blend"]
-    share = published/"share"
-    extras = sorted(p.relative_to(published).as_posix() for p in share.rglob("*") if p.is_file()) if share.is_dir() else []
-    for f in (published/"lesson.mp4", base/"silent.mp4"):
-        subprocess.run(["ffmpeg","-v","error","-xerror","-i",f,"-f","null","-"],check=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
         stage = Path(temp)/"stage"
         stage.mkdir()
-        for name in names:
-            shutil.copy2(published/name,stage/name)
-        for rel in extras:
-            (stage/rel).parent.mkdir(parents=True,exist_ok=True)
-            shutil.copy2(published/rel,stage/rel)
-        shutil.copy2(base/"silent.mp4",stage)
+        try:
+            for name in names:
+                (stage/name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(published/name, stage/name)
+            shutil.copy2(base/"silent.mp4", stage)
+            if (any(digest(stage/name) != receipt["artifacts"][name] for name in names)
+                    or digest(stage/"silent.mp4") != receipt["silent_sha256"]):
+                raise ValueError("build artifact changed")
+        except (OSError, ValueError, KeyError, TypeError):
+            cli.error("Build artifacts do not match the receipt; rebuild before packing")
+        (stage/RECEIPT).write_text(json.dumps(receipt, indent=2, sort_keys=True)+"\n", encoding="utf-8")
+        for f in (stage/"lesson.mp4", stage/"silent.mp4"):
+            subprocess.run(["ffmpeg","-v","error","-xerror","-i",f,"-f","null","-"], check=True)
         bundle = stage/(target.name+"-offline.zip")
         with zipfile.ZipFile(bundle,"w",zipfile.ZIP_DEFLATED) as z:
-            for name in names+extras:
+            for name in [*names, RECEIPT]:
                 z.write(stage/name,name)
-            z.writestr("使用说明.txt","完整解压后打开 index.html 跟练。空格继续。model.blend 是成品白模，材质为演示效果。share/ 内为每步 GIF/WebP 与竖屏短片（如有）。".encode("utf-8-sig"))
+            z.writestr("使用说明.txt", (
+                "完整解压后打开 index.html 跟练。model.blend 是可编辑白模。\n"
+                "独立重放（只需 Blender，指定尚不存在的输出目录）：\n"
+                "blender -b --factory-startup --python-exit-code 1 --python replay.py -- --output replay-out\n"
+                "replay.py 与成品来自同一次构建；replay.json 记录该次 Blender 版本。\n"
+                "share/ 内有每步及整课合并版 GIF/WebP 与竖屏短片（如有）。"
+            ).encode("utf-8-sig"))
         with zipfile.ZipFile(bundle) as z:
             if z.testzip() is not None:
                 raise RuntimeError("Archive verification failed")
