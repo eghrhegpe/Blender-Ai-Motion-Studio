@@ -4,6 +4,7 @@ import argparse, contextlib, hashlib, json, os, shutil, subprocess, sys, tempfil
 root = Path(__file__).resolve().parent
 sys.path.insert(0, str(root/"engine"))
 from toolchain import blender_command
+from course_lock import LockHeld, course_lock
 cli = argparse.ArgumentParser()
 cli.add_argument("action", choices=["preview","frames","build","pack"])
 cli.add_argument("course", choices=sorted(p.stem for p in (root/"courses").glob("*/*.json") if p.parent.name==p.stem))
@@ -26,38 +27,7 @@ base=root/"build"/args.course
 published=base/"output"/args.course
 work=base if args.action=="pack" else base/("preview" if args.action=="preview" else Path("runs")/f"{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}")
 
-@contextlib.contextmanager
-def course_lock(path):
-    """One preview/build/pack per course at a time. The OS releases the lock if the process dies."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fh = open(path, "a+b")
-    held = False
-    try:
-        fh.seek(0)
-        try:
-            if os.name == "nt":
-                import msvcrt; msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
-            else:
-                import fcntl; fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            held = True
-        except OSError:
-            fh.seek(1); who = fh.read().decode("utf8","replace").strip()
-            cli.error(f"Another studio run is using {args.course} right now ({who or 'lock held'}); wait for it to finish")
-        fh.seek(0); fh.truncate(1)
-        fh.write(f"pid {os.getpid()} {args.action} started {time.strftime('%H:%M:%S')}".encode()); fh.flush()
-        yield
-    finally:
-        if held:
-            try:
-                fh.seek(0)
-                if os.name == "nt":
-                    msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
-                else:
-                    fcntl.flock(fh, fcntl.LOCK_UN)
-            finally:
-                fh.close()
-        else:
-            fh.close()
+
 
 RELEASE_FILES = ("index.html", "lesson.mp4", "cover.jpg", "model.blend",
                  "replay.py", "replay.json")
@@ -403,12 +373,19 @@ def pack():
             cli.error("Release already exists, choose a new version")
     print(target)
 
-with course_lock(base/".lock"):
-    for pending in (base/"runs").glob("*/.publishing"):
-        recover(pending)
-    if args.action=="pack":
-        pack()
-    elif args.action=="frames":
-        draft_frames()
-    else:
-        build(args.action)
+def main():
+    with course_lock(base/".lock", args.course, args.action):
+        for pending in (base/"runs").glob("*/.publishing"):
+            recover(pending)
+        if args.action=="pack":
+            pack()
+        elif args.action=="frames":
+            draft_frames()
+        else:
+            build(args.action)
+
+
+try:
+    main()
+except LockHeld as exc:
+    cli.error(str(exc))
