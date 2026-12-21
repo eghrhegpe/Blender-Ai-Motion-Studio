@@ -79,4 +79,7 @@ def plan_camera(ir, pieces, frames):
                         view=[32,26], label='整体观察', overview=True)
         start = appearances.get(i, cue['start'])
         duration = 36 if goal.get('overview') else 30 if S[i]['op']=='BEVEL' else 22
+        if S[i]['op']=='BOUNDARY' and goal.get('edges') and cue['length']>24:
+            cue['exercise'] = dict(frame=min(start+26, cue['start']+cue['length']-2),
+                                   edges=goal['edges'])
         cue['camera'] = dict(start=start, duration=min(duration, cue['start']+cue['length']-start-1))

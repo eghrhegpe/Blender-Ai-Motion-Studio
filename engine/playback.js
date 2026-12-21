@@ -2,6 +2,48 @@ const ir=geometry[2],fps=ir.fps
 const clampFrame=f=>Math.max(0,Math.min(ir.length-1,f))
 const frameAt=t=>clampFrame(Math.floor(t*fps+.00001))
 let displayed=-1,previousPose
+const drills=ir.steps.flatMap((s,n)=>s.exercise?[n]:[])
+let passed=-1
+if(!drills.length||!gl){
+ pace.selectedIndex=1
+ pace.options[3].disabled=true
+ $('practiceJump').hidden=true
+}
+$('practiceJump').onclick=()=>{
+ pace.selectedIndex=3
+ go(drills.find(n=>n>i)??drills[0])
+}
+function cancelPractice(){
+ passed=-1
+ if(!exercise)return
+ exercise=null
+ show(i,previousPose)
+ $('stateLabel').textContent='同步 3D'
+}
+function answerEdge(index){
+ const task=exercise
+ if(task.done)return
+ const edge=task.edges[index]
+ task.error=index<0
+ if(index<0)task.message='未命中，请点击黄色边线的中段'
+ else if(task.picked.has(edge))task.message='这条已选，继续点击黄色边'
+ else{
+  task.picked.add(edge)
+  task.message='选对了，继续点击黄色边'
+  if(task.picked.size===task.edges.length){
+   task.done=true
+   task.message='全部选对，继续播放'
+   setTimeout(()=>{
+    if(exercise!==task)return
+    cancelPractice()
+    passed=i
+    playVideo()
+   },650)
+  }
+ }
+ show(i,previousPose)
+}
+v.addEventListener('play',()=>{if(exercise&&!v.seeking)v.pause()})
 function stepFrame(delta){
  v.pause()
  const base=v.seeking?frameAt(v.currentTime):displayed
@@ -14,6 +56,7 @@ document.addEventListener('keydown',e=>{
  e.preventDefault();stepFrame(e.key==='ArrowRight'?1:-1)
 })
 function present(f){
+ if(exercise&&f!==exercise.frame)cancelPractice()
  if(f===displayed)return
  displayed=f
  canvas.dataset.frame=f
@@ -37,7 +80,17 @@ function present(f){
    list.forEach((el,k)=>el.classList.toggle('active',i===k))
    if(i>=0)a.scrollLeft=list[i].offsetLeft-a.clientWidth*.33
  }
+ if(passed!==i||f<step?.exercise?.frame)passed=-1
  if(!step||v.paused)return
+ if(pace.selectedIndex===3&&step.exercise&&passed!==i&&f>=step.exercise.frame&&!ending){
+  v.pause()
+  exercise={...step.exercise,picked:new Set(),message:'依次点击黄色轮廓边'}
+  v.currentTime=(exercise.frame+.25)/fps
+  if(f!==exercise.frame)present(exercise.frame)
+  show(i,previousPose)
+  $('stateLabel').textContent='选边练习'
+  return
+ }
  const x=(f-step.start)/step.length
  if(x<.85)locked=-1
  if(pace.selectedIndex===2&&f>=Math.round(stops[cursor]*fps)){v.pause();v.currentTime=(Math.round(stops[cursor++]*fps)+.25)/fps}

@@ -91,12 +91,12 @@ const viewport=gl&&(()=>{
    return
   }
   let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
-  const bins=Array.from({length:9},()=>[])
+  const bins=Array.from({length:10},()=>[])
   objects.forEach(([key,name],idx)=>{
    const [base,edges,tris]=pieces[key],active=idx===objects.length-1&&!!pose
    const verts=active&&pose[3]||base,[vs,es,fs]=active?pose[4]:[[],[],[]]
    const faces=new Set(fs),lines=new Set(es)
-   const targets=new Set(active&&guide&&pose[2]===n+1?guide.edges:[])
+   const targets=new Set(active&&pose[2]===n+1?(exercise?.edges||guide?.edges):[])
    if(targets.size){
     surface=[verts,tris]
     for(const j of targets)targets3d.push(edges[j].map(k=>verts[k]))
@@ -104,7 +104,7 @@ const viewport=gl&&(()=>{
    const ghost=guide&&!active
    for(const p of verts)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
    for(const [a,b,c,f] of tris) bins[ghost?6:active?faces.has(f)?2:1:0].push(...verts[a],...verts[b],...verts[c])
-   edges.forEach(([a,b],j)=>bins[ghost?7:targets.has(j)?8:active&&lines.has(j)?4:3].push(...verts[a],...verts[b]))
+   edges.forEach(([a,b],j)=>bins[ghost?7:targets.has(j)?(exercise?.picked.has(j)?9:8):active&&lines.has(j)?4:3].push(...verts[a],...verts[b]))
    if(active)for(const j of vs)bins[5].push(...verts[j])
   })
   // Keep translation and uniform scaling visible even for a single object.
@@ -131,7 +131,7 @@ const viewport=gl&&(()=>{
   btn('object').textContent=(!pose&&!solo?'整体':all.at(-1)[1])+'　·　'+(guide?.label||objects.length+' 件')
   draw()
  }
- const colors=[[.76,.83,.87],[.48,.93,.85],[1,.65,.27],[.08,.16,.19],[1,.54,.13],[1,.74,.32],[.68,.81,.89],[.67,.85,.94],[1,.92,.28]]
+ const colors=[[.76,.83,.87],[.48,.93,.85],[1,.65,.27],[.08,.16,.19],[1,.54,.13],[1,.74,.32],[.68,.81,.89],[.67,.85,.94],[1,.92,.28],[.08,.97,.72]]
  function draw(){
   if(!center)return
   const w=canvas.width,h=canvas.height,s=Math.sin(az),c=Math.cos(az),g=Math.cos(el),t=Math.sin(el)
@@ -153,7 +153,7 @@ const viewport=gl&&(()=>{
    gl.uniform1f(loc('opacity'),1)
    if(solid)gl.enable(gl.POLYGON_OFFSET_FILL);else gl.disable(gl.POLYGON_OFFSET_FILL)
    gl.uniform1i(loc('solid'),solid?1:0);gl.uniform3fv(loc('tint'),colors[k])
-   if(result&&k===1)gl.uniform3f(loc('tint'),.35,.57,.62)
+   if((result||exercise)&&k===1)gl.uniform3f(loc('tint'),.35,.57,.62)
    if(result&&k===5)gl.uniform3f(loc('tint'),.83,1,.94)
    if(k===6||k===7){
     // Depth prepass keeps overlapping transparent shells at uniform opacity.
@@ -168,8 +168,8 @@ const viewport=gl&&(()=>{
     gl.depthMask(false)
     gl.drawArrays(solid?gl.TRIANGLES:gl.LINES,start,count)
     gl.depthMask(true);gl.disable(gl.BLEND)
-   }else if(k===8||k===4){
-    const width=k===8?1.5+2.4*pulse:1.6
+   }else if(k===8||k===4||k===9){
+    const width=k===8?(exercise?2.2:1.5+2.4*pulse):k===9?2.4:1.6
     if(k===8)gl.uniform3f(loc('tint'),1,.66+.32*pulse,.07+.42*pulse)
     if(k===4&&result)gl.uniform3f(loc('tint'),.26,1,.82)
     for(const [x,y] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){
@@ -186,19 +186,31 @@ const viewport=gl&&(()=>{
  }).observe(canvas)
  canvas.oncontextmenu=e=>e.preventDefault()
  canvas.onpointerleave=()=>assist.leave()
- canvas.onpointerdown=e=>{assist.leave();canvas.setPointerCapture(e.pointerId)}
+ let press
+ canvas.onpointercancel=()=>{press=null}
+ canvas.onpointerup=e=>{
+  const click=press&&press.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)<5
+  press=null
+  if(click&&exercise)answerEdge(assist.pick(e.offsetX,e.offsetY))
+ }
+ canvas.onpointerdown=e=>{
+  press=exercise&&e.button===0&&!e.shiftKey?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
+  assist.leave();canvas.setPointerCapture(e.pointerId)}
  canvas.onpointermove=e=>{
   if(!canvas.hasPointerCapture(e.pointerId)){
    if(e.pointerType==='mouse'&&!e.buttons)assist.hover(e.offsetX,e.offsetY)
    return
   }
+  if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)<5)return
+  press=null
   if(e.buttons!==1||e.shiftKey){pan[0]+=2*e.movementX/canvas.clientWidth;pan[1]-=2*e.movementY/canvas.clientHeight}
   else{manual=true;az-=e.movementX*.009;el=Math.max(-1.56,Math.min(1.56,el+e.movementY*.009))}
   draw()
  }
  function magnify(factor){zoom=Math.min(16,Math.max(.22,zoom*factor));draw()}
  canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0015))}
- canvas.ondblclick=btn('home').onclick=reset
+ canvas.ondblclick=()=>{if(!exercise)reset()}
+ btn('home').onclick=reset
  btn('wire').onclick=function(){this.setAttribute('aria-pressed',wire=!wire);draw()}
  btn('isolate').onclick=function(){this.setAttribute('aria-pressed',solo=!solo);load(...frame)}
  btn('focusMode').onclick=function(){

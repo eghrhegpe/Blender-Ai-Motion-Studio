@@ -33,13 +33,14 @@ html="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="view
 <section><div class="bar"><strong id="stateLabel">成品预览</strong>
 <button id="focusMode" aria-pressed="true">自动聚焦</button><button id="before">操作前</button><button id="after">操作后</button><button id="isolate" aria-pressed="false">单独看</button><button id="wire" aria-pressed="false">线框</button><button id="home">复位</button></div>
 <div class="stage"><canvas id="model" aria-label="三维模型，拖动旋转，滚轮缩放"></canvas>
-<span id="object"></span><span id="help">拖动旋转 · 滚轮缩放 · 双击复位</span></div></section></div>
+<span id="object"></span><span id="help" role="status">拖动旋转 · 滚轮缩放 · 双击复位</span></div></section></div>
 <input type="range" id="scrub" min="0" step=".001" value="0" aria-label="共享时间轴">
-<div class="controls"><button id="backFrame" title="上一帧（←）">−1 帧</button><button id="forwardFrame" title="下一帧（→）">+1 帧</button><button id="prev">上一步</button><button id="replay">重播本步</button><button id="nextstep">下一步</button><select id="pace" aria-label="暂停方式"><option>连续播放</option><option selected>每步暂停</option><option>逐键暂停</option></select><select id="rate" aria-label="速度"><option value=".5">0.5 ×</option><option value=".75">0.75 ×</option><option selected value="1">1 ×</option></select>
+<div class="controls"><button id="backFrame" title="上一帧（←）">−1 帧</button><button id="forwardFrame" title="下一帧（→）">+1 帧</button><button id="prev">上一步</button><button id="replay">重播本步</button><button id="nextstep">下一步</button><select id="pace" aria-label="暂停方式"><option>连续播放</option><option>每步暂停</option><option>逐键暂停</option><option selected>选边练习</option></select><button id="practiceJump">下一处练习</button><select id="rate" aria-label="速度"><option value=".5">0.5 ×</option><option value=".75">0.75 ×</option><option selected value="1">1 ×</option></select>
 <strong id="current"></strong><code id="keys"></code></div>
 <aside>"""+rows+"""</aside>
 <footer>空格播放或暂停　·　从空场景和原点游标开始　·　左右方向键逐帧查看，黄色提示目标边，橙色为当前选区　·　视频为操作模拟，片尾材质仅供预览</footer></main>
 <script>
+let exercise=null
 const geometry="""+payload+"""
 """+Path(__file__).with_name('camera.js').read_text(encoding='utf8')+'\n'+Path(__file__).with_name('assist.js').read_text(encoding='utf8')+'\n'+Path(__file__).with_name('viewer.js').read_text(encoding='utf8')+"""
 const list=[...document.querySelectorAll('aside button')],a=document.querySelector('aside'),v=document.querySelector('video')
@@ -48,12 +49,12 @@ const pace=document.querySelector('#pace')
 let i=-1,locked=-1,cursor=0
 function resetCue(){cursor=stops.findIndex(x=>x>v.currentTime+.04);if(cursor<0)cursor=stops.length}
 v.addEventListener('seeked',resetCue)
-pace.onchange=()=>{resetCue();pace.blur()}
+pace.onchange=()=>{cancelPractice();resetCue();pace.blur()}
 document.addEventListener('keydown',e=>{
  if(e.code==='Space'&&!['SELECT','VIDEO'].includes(e.target.tagName)){e.preventDefault();if(!e.repeat)v.paused?v.play():v.pause()}
 })
 function playVideo(){v.play().catch(e=>{if(e.name!=='AbortError')throw e})}
-function go(j){locked=-1;v.currentTime=+list[j].dataset.at+.001;playVideo()}
+function go(j){cancelPractice();locked=-1;v.currentTime=+list[j].dataset.at+.001;playVideo()}
 list.forEach((el,j)=>el.onclick=()=>go(j))
 replay.onclick=()=>go(Math.max(0,i))
 nextstep.onclick=()=>i+1<list.length?go(i+1):v.play()
