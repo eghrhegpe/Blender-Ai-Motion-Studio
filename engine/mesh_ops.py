@@ -131,6 +131,13 @@ def edit(ob,step,previous):
             bm.faces.active=item
             chosen=[item]
             focus=world@center(item)
+            if step['near']:
+                # near selects both the face and the click point on it; keeps a target clear of an occluding stem or hub.
+                bounds=[(min(v.co[j] for v in bm.verts),max(v.co[j] for v in bm.verts)) for j in range(3)]
+                hint=Vector([lo+(hi-lo)*(x+1)/2 for (lo,hi),x in zip(bounds,step['near'])])
+                p0=hint-item.normal*item.normal.dot(hint-item.calc_center_median())
+                if all((l.link_loop_next.vert.co-l.vert.co).cross(p0-l.vert.co).dot(item.normal)>=-1e-6 for l in item.loops):
+                    focus=world@p0
         else:
             near=step['near']
             targets=near if near and isinstance(near[0],list) else [near]
@@ -292,6 +299,45 @@ def edit(ob,step,previous):
                 if v.select:v[layer]=val
             picked=[v for v in bm.verts if v.select]
         focus=world@(sum((center(x) for x in picked),Vector())/len(picked))
+    if op=='FILL':
+        if ob.mode!='EDIT':raise ValueError('FILL needs Edit Mode')
+        mesh.select_mode(type='EDGE')
+        bm=bmesh.from_edit_mesh(ob.data)
+        picked=[e for e in bm.edges if e.select]
+        if not picked or any(not e.is_boundary for e in picked):raise ValueError('Select a closed boundary loop before FILL')
+        verts={v for e in picked for v in e.verts}
+        degree={v:0 for v in verts}
+        for e in picked:
+            for v in e.verts:degree[v]+=1
+        seen=set();todo=[next(iter(verts))] if verts else []
+        while todo:
+            v=todo.pop()
+            if v in seen:continue
+            seen.add(v)
+            for e in picked:
+                if v in e.verts:
+                    other=e.other_vert(v)
+                    if other not in seen:todo.append(other)
+        if len(picked)!=len(verts) or any(n!=2 for n in degree.values()) or len(seen)!=len(verts):
+            raise ValueError('Select a closed boundary loop before FILL')
+        focus=world@(sum((center(e) for e in picked),Vector())/len(picked))
+        bm.select_flush_mode();bmesh.update_edit_mesh(ob.data)
+        before=len(bm.faces)
+        mesh.edge_face_add()
+        bm=bmesh.from_edit_mesh(ob.data)
+        if len(bm.faces)<=before:raise ValueError('FILL produced no face')
+    if op=='DELETE_FACE':
+        if ob.mode!='EDIT':raise ValueError('DELETE_FACE needs Edit Mode')
+        mesh.select_mode(type='FACE')
+        bm=bmesh.from_edit_mesh(ob.data)
+        faces=[f for f in bm.faces if f.select]
+        if not faces:raise ValueError('Select faces before DELETE_FACE')
+        focus=world@(sum((center(f) for f in faces),Vector())/len(faces))
+        ring=set(e for f in faces for e in f.edges)
+        bmesh.ops.delete(bm,geom=faces,context='FACES_ONLY')
+        for e in bm.edges:e.select_set(e in ring)
+        bm.select_flush_mode();bmesh.update_edit_mesh(ob.data)
+        mesh.select_mode(type='EDGE')
     if op=='MAT':
         # 把选中的面指定到指定材质槽
         slot=int(args[0])
