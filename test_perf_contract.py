@@ -466,6 +466,37 @@ class PerfContractTest(unittest.TestCase):
             cut.viewport.cache_clear()
             gpu.reset_upload_cache()
 
+    def test_lessons_reuse_sidebar_without_freezing_progress_or_key_bounce(self):
+        from PIL import Image
+
+        cut = self.cut
+        i = next(i for i, beats in enumerate(cut.events)
+                 if len(beats) > 1 and beats[1].frame - beats[0].frame > 7)
+        tick = cut.events[i][0].frame
+        frames = [round(cut.at[i] * cut.FPS) + tick + j for j in range(8)]
+        canvas = Image.new("RGB", (1440, 810), "#303033")
+        cache = cut._lesson_panel
+        try:
+            def pictures():
+                return [cut.shot(n / cut.FPS) for n in frames]
+
+            with patch.object(cut, "viewport", return_value=canvas):
+                with patch.object(cut, "_CUSTOM_FONT", True):
+                    expected = [im.tobytes() for im in pictures()]
+                cache.cache_clear()
+                with patch.object(cut, "_CUSTOM_FONT", False):
+                    actual = pictures()
+            self.assertEqual([im.tobytes() for im in actual], expected)
+            self.assertEqual((cache.cache_info().misses, cache.cache_info().hits), (6, 2))
+            self.assertNotEqual(actual[0].crop((960, 260, 1440, 810)).tobytes(),
+                                actual[5].crop((960, 260, 1440, 810)).tobytes())
+            self.assertEqual(actual[5].crop((960, 260, 1440, 810)).tobytes(),
+                             actual[7].crop((960, 260, 1440, 810)).tobytes())
+            self.assertNotEqual(actual[5].crop((1002, 119, 1397, 123)).tobytes(),
+                                actual[7].crop((1002, 119, 1397, 123)).tobytes())
+        finally:
+            cache.cache_clear()
+
     def test_movie_transitions_reuse_only_two_exact_anchors(self):
         cut, gpu = self.cut, self.gpu
         frames = sorted({n for anchor in (round(cut.intro * 30), round(cut.last * 30))

@@ -3,8 +3,7 @@ import overlay
 from scene import *
 import gpu
 from camera_track import ViewHistory, run_track
-from cage_motion import nearest_cage_motion
-from cage_surface import closest_cage_surface
+from cage_motion import nearest_cage_motion, project_surface
 from PIL import Image,ImageDraw
 from typeface import font as load_font
 from math import *
@@ -26,7 +25,7 @@ def cage(i):
  # Nearest point and face normal on the previous (low-poly) surface for every vertex of snapshot i+1.
  a=meshes[snaps[i][-1][0]];A=a[:,:3].reshape(-1,3,3);N=a[:,3:6].reshape(-1,3,3)
  P=meshes[snaps[i+1][-1][0]][:,:3]
- return closest_cage_surface(A,N,P)
+ return project_surface(A,N[:,0],P)
 @functools.lru_cache(maxsize=16)
 def cage_motion(i,key):
  rec=overlay.topo[i]
