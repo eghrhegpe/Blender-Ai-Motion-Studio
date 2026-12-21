@@ -140,6 +140,14 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - 顶层 `materials` 声明最多 8 个材质槽（name + 0–1 的 color）；`MAT 1` 给选中对象/面指定材质槽，`LINKMAT 1`（Ctrl+L 关联材质）把当前对象全部分配到指定材质槽。导出 mesh.json 第 7 列写面材质索引，GPU 用单独一趟 `matgeo` 材质索引纹理 + `mats[8]` 调色板逐面着色；与原 per-object `colors` 的 `tint[8]` 共存：物体色作底，面材质槽非 0 时覆盖。
 - `PS 0.86 0.45` 保留比例编辑缩放（`O` 开启、`S` 加数值、第二参数为影响半径）；`SPLIT`/`WIRE` 仍可继续作为旧课程可选能力使用。
 
+## 短袖 T 恤课程（courses/tshirt）
+
+`python studio.py build tshirt` 构建短袖 T 恤（84 步 6 章）：圆环压成椭圆后逐圈挤出下摆、腰身、胸口与肩斜，领口整圈原地复制并分离成独立领边；袖子用另一只圆环挤出袖筒与卷边、倾斜后镜像成对；胸袋是带倒角修改器的独立立方体；最后给下摆加折痕并二级细分，用比例编辑捏出腰褶和下摆微起伏。每章都带 `expect` 结果校验（尺寸、中心、对称与领口分离）。
+
+- 袖子章节先用物体模式 `G Y -0.42` 把新建圆环移到衣身前方的空处编辑，做好后再 `G Y 0.42` 送回肩侧，避免被衣身遮挡；`MIRROR` 在送回前添加，镜像轴仍是 X=0。
+- 领口沿用裙课的 `LOOP boundary` → `DUPE` → `SEP` 路线；新物体在 `SEP` 的 `object` 字段命名，后续用 `PICK 领口` 切回。
+- 快速检查用 `python studio.py preview tshirt`；打包前先 `python studio.py build tshirt`，再 `python studio.py pack tshirt --version V1`。
+
 ## 脱离 Motion Studio 重放
 
 从仓库生成单个 Python 文件，然后可把它拷到另一台只装有 Blender 的机器：
