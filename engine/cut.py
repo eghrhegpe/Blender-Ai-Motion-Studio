@@ -1,3 +1,4 @@
+import hashlib, time
 from lesson_ir import sample
 from film import *
 ink='#0c1419';panel='#121d23';aqua='#79e3d1';dim='#9bafb6';paper='#f4f7f5';amber='#ffb460'
@@ -122,9 +123,33 @@ def shot(t):
  draw_op_hud(im,i,f,cue,st)
  pointer(im,i,f)
  return im
+def movie_frame(n):
+ t=n/30;im=shot(t)
+ if intro-.16<t<intro:im=Image.blend(im,shot(intro),ease((t-intro+.16)/.16))
+ if last-.24<t<last:im=Image.blend(im,shot(last),ease((t-last+.24)/.24))
+ return im
+
 if __name__=='__main__':
  print(at,last,total,flush=True)
  times=sys.argv[2:]
+ if times and times[0]=='--movie-frames':
+  dest=Path(times[1])
+  frames=[int(n) for n in times[2:]]
+  if any(not 0<=n<round(total*30) for n in frames):
+   raise SystemExit(f'Movie frame out of range (0–{round(total*30)-1})')
+  sizes=[]
+  for n in frames:
+   start=time.perf_counter()
+   im=movie_frame(n)
+   drawn=time.perf_counter()
+   name=f'frame-{n:06d}.png'
+   im.save(dest/name)
+   sizes.append(dict(frame=n,file=name,render_ms=round((drawn-start)*1000,3),
+                     png_ms=round((time.perf_counter()-drawn)*1000,3),
+                     rgb_sha256=hashlib.sha256(im.tobytes()).hexdigest()))
+  (dest/'frames.json').write_text(json.dumps(dict(fps=FPS,renderer=gpu.ctx.info['GL_RENDERER'],
+     output_size=[1440,810],frames=sizes),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+  raise SystemExit(0)
  if times==['samples']:
   times=[1,*[at[i]+lengths[i]-.6 for i in range(len(S))],last+1]
  for j,t in enumerate(times):shot(float(t)).resize((864,486)).save(f'frame-{j:02}.png')

@@ -21,9 +21,6 @@ with wave.open('cue.wav','wb') as w:
 cmd=f'ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1440x810 -r 30 -i - -i cue.wav -c:v libx264 -preset veryfast -crf 15 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart output/{src.stem}/lesson.mp4'
 p=subprocess.Popen(cmd.split(),stdin=subprocess.PIPE)
 for n in range(round(total*30)):
- t=n/30;im=shot(t)
- if intro-.16<t<intro:im=Image.blend(im,shot(intro),ease((t-intro+.16)/.16))
- if last-.24<t<last:im=Image.blend(im,shot(last),ease((t-last+.24)/.24))
- p.stdin.write(im.tobytes())
+ p.stdin.write(movie_frame(n).tobytes())
 p.stdin.close();assert p.wait()==0
 subprocess.run(f'ffmpeg -v error -y -i output/{src.stem}/lesson.mp4 -c:v copy -an -movflags +faststart silent.mp4'.split(),check=True)

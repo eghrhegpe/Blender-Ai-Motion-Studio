@@ -5,9 +5,10 @@ root = Path(__file__).resolve().parent
 sys.path.insert(0, str(root/"engine"))
 from toolchain import blender_command
 cli = argparse.ArgumentParser()
-cli.add_argument("action", choices=["preview","build","pack"])
+cli.add_argument("action", choices=["preview","frames","build","pack"])
 cli.add_argument("course", choices=sorted(p.stem for p in (root/"courses").glob("*/*.json") if p.parent.name==p.stem))
 cli.add_argument("--version")
+cli.add_argument("--frame", nargs="+", type=int, help="frames only: zero-based movie frame numbers")
 cli.add_argument("--dest", type=Path, default=root/"releases")
 cli.add_argument("--blender",default=blender_command())
 cli.add_argument("--share", nargs="?", const="all", choices=["all","gif","vertical"],
@@ -15,6 +16,11 @@ cli.add_argument("--share", nargs="?", const="all", choices=["all","gif","vertic
 args = cli.parse_args()
 if args.share and args.action!="build":
     cli.error("--share only applies to build")
+if args.action == "frames":
+    if not args.frame or min(args.frame) < 0 or len(set(args.frame)) != len(args.frame):
+        cli.error("frames requires unique nonnegative --frame indices")
+elif args.frame is not None:
+    cli.error("--frame only applies to frames")
 source=root/"courses"/args.course/(args.course+".json")
 base=root/"build"/args.course
 published=base/"output"/args.course
@@ -96,6 +102,65 @@ def call(work, script, *extra, engine=None, camera_track=None):
         env["MOTION_STUDIO_RUN_TRACK"] = camera_track
     subprocess.run([sys.executable, engine/(script+".py"), args.course+".json", *extra],
                    cwd=work, env=env, check=True)
+
+
+def draft_frames():
+    raw = source.read_bytes()
+    lesson = json.loads(raw)
+    # Only these presentation fields can change without a new checked snapshot.
+    for name in ("title", "subtitle", "closing", "summary"):
+        lesson.pop(name, None)
+    for chapter in lesson["chapters"]:
+        chapter.pop("title", None)
+        for step in chapter["steps"]:
+            step.pop("title", None)
+    engine = root / "engine"
+    engine_id = engine_hashes(engine)
+    identity = json.dumps([1, lesson, engine_id], ensure_ascii=False)
+    key = hashlib.sha256(identity.encode()).hexdigest()
+    cache = base / "draft-cache" / key
+    files = [f"output/{args.course}/{name}.json" for name in ("mesh", "wire", "topology")]
+    files.append(".camera-track.npy")
+    manifest = "draft-inputs.json"
+    if not cache.exists():
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=cache.parent) as temp:
+            stage = Path(temp) / "snapshot"
+            stage.mkdir()
+            (stage / source.name).write_bytes(raw)
+            frozen = stage / "engine"
+            shutil.copytree(engine, frozen, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            if engine_hashes(frozen) != engine_id:
+                cli.error("Engine changed while starting draft; retry")
+            with timed("draft-blender-export"):
+                subprocess.run([args.blender, "-b", "--factory-startup", "--python-exit-code", "1",
+                                "--python", frozen/"export.py", "--", stage/source.name],
+                               cwd=stage, check=True)
+            with timed("draft-geometry-check"):
+                call(stage, "check", engine=frozen, camera_track="write")
+            hashes = {name: digest(stage/name) for name in files}
+            (stage/manifest).write_text(json.dumps(dict(key=key, hashes=hashes)), encoding="utf-8")
+            stage.rename(cache)
+    try:
+        expected = json.loads((cache/manifest).read_text(encoding="utf-8"))
+        hashes = {name: digest(cache/name) for name in files}
+        if engine_hashes(cache/"engine") != engine_id or expected != dict(key=key, hashes=hashes):
+            raise ValueError("content mismatch")
+    except (ValueError, OSError) as exc:
+        cli.error(f"Invalid draft snapshot at {cache}; move it aside and retry ({exc})")
+    # Reuse only the verified geometry and camera, never any previous frame.
+    (cache/source.name).write_bytes(raw)
+    previews = base / "draft-frames"
+    previews.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=previews) as temp:
+        stage = Path(temp) / "frames"
+        stage.mkdir()
+        with timed("draft-frames"):
+            call(cache, "cut", "--movie-frames", str(stage), *map(str, args.frame),
+                 engine=cache/"engine", camera_track="read")
+        target = previews / ("frames-" + Path(temp).name)
+        stage.rename(target)
+    print(target)
 
 
 def build(action):
@@ -322,5 +387,7 @@ with course_lock(base/".lock"):
         recover(pending)
     if args.action=="pack":
         pack()
+    elif args.action=="frames":
+        draft_frames()
     else:
         build(args.action)
