@@ -1,80 +1,103 @@
-# 贡献指南
+# 贡献指南 / Contributing
 
-感谢你愿意改进 Motion Studio。参与前请阅读 [行为准则](CODE_OF_CONDUCT.md)；安全漏洞请不要公开提交 Issue，按 [安全策略](SECURITY.md) 私下报告。
+这是个还很年轻的小项目，没什么大厂流程。无论你是来修错字、提课程想法，还是想动渲染和引擎，都欢迎；不用有压力。
 
-## 先了解项目
+只有两条小底线：对人友善（见[行为准则](CODE_OF_CONDUCT.md)）；安全漏洞别公开发（见[安全策略](SECURITY.md) 私下说）。
 
-- [README.md](README.md)：项目目标、构建与打包命令、课程 JSON 语法和查看器操作。
-- [MODELING.md](MODELING.md)：建模命令与 Blender 操作的对应关系。
-- [docs/CLOUD_DEV.md](docs/CLOUD_DEV.md)：Linux 云主机的依赖位置与复现环境。
+## 先逛逛
+
+- [README.md](README.md)：项目在做什么、构建与打包命令、课程 JSON 语法、查看器操作。
+- [MODELING.md](MODELING.md)：建模命令与 Blender 操作怎么对应。
+- [docs/CLOUD_DEV.md](docs/CLOUD_DEV.md)：Linux 云主机的依赖位置和复现环境。
 - [docs/PERFORMANCE.md](docs/PERFORMANCE.md)：性能哨兵、L0 操作次数契约与 L1 探针。
-- 编写或修订课程时，先读 [.agents/skills/motion-studio-course/SKILL.md](.agents/skills/motion-studio-course/SKILL.md)。
+- 写课或改课前，可以看看 [.agents/skills/motion-studio-course/SKILL.md](.agents/skills/motion-studio-course/SKILL.md)。
 
-## 准备开发环境
+## 把环境跑起来
 
-需要 Python 3.12+、Blender 5.2、FFmpeg、Node.js（构建跟练页）、中文字体与 OpenGL 3.3。支持 Windows、macOS 与无窗口 Linux；程序查找顺序与环境变量见 README 的「构建与打包课程」。
+需要 Python 3.12+、Blender 5.2、FFmpeg、Node.js（生成跟练页）、中文字体和 OpenGL 3.3；Windows、macOS、无窗口 Linux 都行。找不到程序时怎么指定，见 README 的「构建与打包课程」。
 
 ```bash
 python -m pip install --group runtime   # 运行、构建与打包课程
-python -m pip install --group dev       # 追加 Playwright，跑浏览器回归
+python -m pip install --group dev       # 额外装 Playwright，跑浏览器回归
 ```
 
-`pip` 需要 25.1 及以上以支持 PEP 735 依赖组。没有安装 Blender、FFmpeg 或中文字体时，相关构建与测试无法执行；请先按 README 配置。
+`pip` 需要 25.1+（PEP 735 依赖组）。少了 Blender、FFmpeg 或中文字体时，相关构建会跑不起来，先按 README 配好即可。
 
-## 工作方式
+## 怎么改比较顺
 
-- 从最新 `master` 拉出短生命周期分支；多人或多个代理同时修改 `engine/` 时，按 README「并发」一节用 `git worktree` 各开独立目录，完成后合回 `master`。
-- 改动尽量小而聚焦，一个 Pull Request 只做一件事；不要顺手格式化无关文件或改变既有换行符（例如 `engine/page.py` 使用 CRLF）。
-- 不要提交 `build/`、`releases/`、`archive/`、`__pycache__/`、`.venv/`、生成的视频/图片或 Blender 备份文件，它们已被 `.gitignore` 忽略或应当只在本地保留。
-- 提交信息用简洁的英文或中文说明「改了什么、为什么」；不要把未验证的推断写成结论。
+- 从最新 `master` 拉个短分支就好；如果几个人（或几个 AI）同时在改 `engine/`，按 README「并发」一节用 `git worktree` 各开一个目录，最后合回 `master`。
+- 一次 PR 做一件事，小而清楚最好；别顺手格式化无关文件，也别改动既有换行符（比如 `engine/page.py` 是 CRLF）。
+- `build/`、`releases/`、`archive/`、`__pycache__/`、`.venv/`、生成的视频/图片和 `.blend1` 不用提交，本地留着就行。
+- 提交信息说清楚「改了什么、为什么」即可；没验证过的事别写成结论。
 
-## 测试要求
+## 测试
 
-默认离线回归入口是：
+最省心的默认回归：
 
 ```bash
 python run_tests.py
 ```
 
-它会依次运行单元测试、性能契约、编辑/构建/打包/分享与原生重放等套件。按改动范围追加：
+它会跑单元测试、性能契约、编辑/构建/打包/分享、原生重放等。按你改的地方再补：
 
-- 改了跟练页或浏览器交互：`python run_tests.py --browser`，或单独运行 `test_viewer_keyboard.py`、`test_focus.py`、`test_practice.py`、`test_transfer.py`。
-- 改了课程、导出或引擎的几何行为：运行对应测试，必要时运行 `python run_tests.py --full`（完整构建 cup/chair/desk/bow，较慢）。课程变更后同步核对 `test_lessons.py` 中的预期步数、暂停点与对象数。
-- 改了渲染、`gpu.py`、`film.py`、`cut.py` 等热路径：运行 `python test_perf_contract.py` 与 `python perf_probe.py`。
+- 改了跟练页或浏览器交互：`python run_tests.py --browser`，或单独跑 `test_viewer_keyboard.py`、`test_focus.py`、`test_practice.py`、`test_transfer.py`。
+- 改了课程、导出或几何行为：跑对应测试，必要时 `python run_tests.py --full`（会完整构建 cup/chair/desk/bow，慢一点）。课程步骤或暂停点变了，记得同步核对 `test_lessons.py` 里的预期步数、暂停点和对象数。
+- 改了渲染或 `gpu.py`、`film.py`、`cut.py` 这些热路径：跑 `python test_perf_contract.py` 和 `python perf_probe.py`。
 
-### 性能改动的规则
+### 性能改动的小规矩
 
-- 先量后改：先用 `python perf_probe.py` 或阶段耗时确认瓶颈，再修改。
-- **禁止通过减少帧数、降低正式画质、删减教学效果来冒充架构优化。**
-- `perf/contracts.json` 的 L0 操作次数是最优先的确定性门禁；不要为了通过而抬高 ceiling。确需调整契约或基线时，在同一个 PR 里说明原因并更新 `perf/baseline.json`。
-- 新增绘制、上传、字体、快照或历史扫描路径时，补上 `engine/perf.py` 计数，并让哨兵（含故障注入）能覆盖它。
-- L1 斜率与墙钟受共享机器负载影响，只作参考；判断回归以确定性操作次数为主。
+- 先量再改：先用 `python perf_probe.py` 或阶段耗时看看瓶颈在哪。
+- **别靠减少帧数、降低正式画质、删教学效果来「优化」**。
+- `perf/contracts.json` 的 L0 操作次数是首要门禁；别为了过测试偷偷抬高 ceiling。确实要调契约或基线，同一个 PR 里说明原因并更新 `perf/baseline.json`。
+- 新增绘制、上传、字体、快照或历史扫描路径时，记得在 `engine/perf.py` 补计数，并让哨兵（含故障注入）覆盖到。
+- L1 斜率和墙钟会受机器负载影响，当参考就好；判断回归主要看确定性操作次数。
 
-### 视觉与数据基线
+### 画面基线
 
-渲染或查看器画面改动可能与固定帧号/逐字节像素基线冲突。若画面变化是有意的，请在同一 PR 中重新生成相关基线并明确说明差异；不要静默修改基线或放宽断言。与画面无关的重构应保持像素输出一致（可用 `cut.shot` / `cut.hero` 对同一组帧做改前改后哈希比对）。
+改渲染或查看器画面时，可能会撞上固定帧号/逐字节像素基线。如果画面变化本来就是你想要的，同一个 PR 里重新生成相关基线并写清楚差异；别静默改基线或放宽断言。和画面无关的重构应该保持像素不变（可以拿 `cut.shot` / `cut.hero` 对同一组帧做改前改后哈希对照）。
 
-## 修改课程
+## 写课 / 改课
 
-- 课程放在 `courses/<id>/<id>.json`，目录名、文件名使用小写英文字母、数字与短横线。
-- 优先复用已有命令与几何检查；需要新 DSL 指令或修改建模引擎时，先在 Issue 或 PR 中说明为什么现有能力不足。
-- 用 `python studio.py preview <id>` 或 `python studio.py frames <id> --frame ...` 检查局部画面；需要完整成片时再 `build`，交付用 `pack` 生成正式版本。
-- 依靠 `expect`（步骤级与章节级）验证几何结果，不要只靠标题、选中数量或肉眼截图判断正确。
-- 多章节/多步骤课程改动后，核对暂停点、步骤数与原生重放测试。
+- 课程放在 `courses/<id>/<id>.json`，目录名和文件名用小写英文字母、数字、短横线。
+- 先看看已有命令够不够用；确实需要新 DSL 指令或改建模引擎时，在 Issue 或 PR 里说一句为什么现有能力不够。
+- 看局部画面用 `python studio.py preview <id>` 或 `python studio.py frames <id> --frame ...`；要完整成片再 `build`，对外交付用 `pack`。
+- 几何对不对靠 `expect`（步骤级和章节级）验证，别只看标题、选中数量或截图「看起来差不多」。
+- 课程有多个章节/步骤改动后，顺手核对暂停点、步骤数和原生重放测试。
 
-## 文档与界面文本
+## 文案和界面提示
 
-- 文档以中文为主，命令、路径、环境变量与代码标识符保持原样，方便直接复制执行。
-- 新功能或行为变化要同步更新 README、`docs/` 或 [.agents/skills/motion-studio-course/SKILL.md](.agents/skills/motion-studio-course/SKILL.md) 中受影响的说明。
-- 面向学员的提示语保持具体、可操作，并与实际按键、鼠标动作一致。
+- 文档主要是中文，命令、路径、环境变量和代码标识符保持原样，方便直接复制。
+- 新功能或行为变化，记得同步更新 README、`docs/` 或 [.agents/skills/motion-studio-course/SKILL.md](.agents/skills/motion-studio-course/SKILL.md) 里受影响的说明。
+- 给学员看的提示语尽量具体、能照着做，和实际按键、鼠标动作对得上。
 
-## 提交 Pull Request
+## 提 PR 时写这些就够了
 
-在 PR 描述中写清楚：
+1. 改了什么、想解决什么；
+2. 实际跑过哪些测试、结果怎样（没跑或失败的也如实写）；
+3. 有没有改画面、性能或课程步骤，怎么验证的；
+4. 还有哪些平台/环境没验证，或已知的小风险。
 
-1. 改了什么、解决什么问题；
-2. 实际运行过的测试命令与结果（未运行或失败的项要注明）；
-3. 是否改变画面、性能或课程步骤，以及如何验证；
-4. 仍未验证的平台、环境或已知风险。
+维护者可能请你拆小一点、补个测试或补句文档，都不算刁难。代码贡献按本仓库的 [MIT 许可证](LICENSE) 授权；课程、独立文档和素材的授权范围见[许可范围](LICENSE-SCOPE.md)。个人维护，回复可能慢一点，见谅。
 
-维护者可能要求拆分改动、补充测试或更新文档。代码贡献按本仓库的 [MIT 许可证](LICENSE) 授权；课程、独立文档与素材的授权范围见 [许可范围](LICENSE-SCOPE.md)。
+---
+
+## English
+
+Motion Studio is a small, young project — no corporate process here. Typos, course ideas, renderer or engine fixes are all welcome, no pressure.
+
+Two small ground rules: be kind (see [Code of Conduct](CODE_OF_CONDUCT.md)), and report security issues privately (see [Security](SECURITY.md)).
+
+**Setup.** You need Python 3.12+, Blender 5.2, FFmpeg, Node.js, Chinese fonts and OpenGL 3.3 (Windows, macOS and headless Linux work). Then:
+
+```bash
+python -m pip install --group runtime   # build and pack courses
+python -m pip install --group dev       # plus Playwright for browser tests
+```
+
+**Working style.** Branch off latest `master`; when several people or agents touch `engine/`, use `git worktree` (see README “并发”). Keep PRs small and focused; don't reformat unrelated files or change existing line endings (`engine/page.py` uses CRLF). Don't commit `build/`, `releases/`, `archive/`, generated media or `__pycache__/`. Say what changed and why in commits; don't present guesses as verified facts.
+
+**Tests.** Start with `python run_tests.py`. Add `--browser` for viewer/keyboard changes and `--full` for full course builds when needed. For render hot paths (`gpu.py`, `film.py`, `cut.py`), run `python test_perf_contract.py` and `python perf_probe.py`. Measure first, never fake performance wins by cutting frames, quality or teaching content, and don't raise contract ceilings without explaining why in the same PR. Intentional visual changes should update locked baselines in the same PR; refactors should keep pixels identical.
+
+**Courses.** Put lessons in `courses/<id>/<id>.json`, check frames with `python studio.py preview <id>` or `frames`, verify geometry with step/chapter `expect` assertions, and use `build`/`pack` when you need a full release. Read the course skill before writing or revising one.
+
+**PRs.** Tell us what changed, which tests you actually ran, whether visuals/performance/steps changed, and what remains unverified. Code contributions are licensed under [MIT](LICENSE); course content, standalone docs and assets are outside that grant — see [license scope](LICENSE-SCOPE.md). Replies may be slow: this is a one-person project.

@@ -1,41 +1,55 @@
-# 安全策略
+# 安全策略 / Security
 
-## 支持的版本
+发现安全问题？先谢谢你，也请先别公开。
 
-本项目从源码构建，不发布独立的安全维护分支或长期支持版本。安全修复只进入 `master` 最新代码；请先把问题复现在最新 `master` 上。
+## 怎么报
 
-## 报告漏洞
+用仓库的 **Security → Report a vulnerability**（私密漏洞报告）最方便；如果找不到这个入口，就在 GitHub 上联系维护者 [@eghrhegpe](https://github.com/eghrhegpe)。别开公开 Issue 或在社交平台发细节。
 
-**请不要通过公开 Issue、Pull Request、讨论区或社交平台披露漏洞细节。**
+顺手带上这些会很有帮助：
 
-请使用 GitHub 仓库的 **Security → Report a vulnerability**（私密漏洞报告）提交。若该入口不可用，请通过 GitHub 联系维护者 [@eghrhegpe](https://github.com/eghrhegpe) 私下沟通。
+- 受影响的提交号/版本、系统和运行环境；
+- 怎么复现：步骤、最小课程 JSON / 命令或 PoC；
+- 会造成什么影响（任意代码执行、路径穿越、覆盖文件、拒绝服务、信息泄露……）；
+- 如果你有缓解或修复思路，也欢迎。
 
-报告时请尽量包含：
+这是个人维护的小项目：我会尽量快点回，但没有固定响应时限，也没有漏洞赏金。修复发布前，我们商量好再公开细节。
 
-- 受影响的提交号或版本、操作系统与运行环境；
-- 复现步骤、最小课程 JSON / 命令或概念验证（PoC）；
-- 影响范围（例如任意代码执行、路径穿越、覆盖任意文件、拒绝服务、信息泄露）；
-- 已知的缓解方式或修复建议（可选）。
+## 哪些算
 
-维护者会在确认问题后尽量及时回复，并在修复发布前与你协调披露时间。本项目为个人维护的开源项目，不提供漏洞赏金。
+项目在本地跑 Python 并调用 Blender、FFmpeg，生成的跟练页是本地静态页面。这些方向的问题都欢迎：
 
-## 范围
+- 课程 JSON、引擎输入或打包/解压导致的路径穿越、任意文件读写或覆盖；
+- `engine/`、`studio.py`、`course_library.py` 和生成脚本里的命令注入、代码注入、不安全反序列化；
+- 离线包、跟练页或查看器的内容安全（多余的外部请求、XSS 等）；
+- `pack` / `preview` / `build` 发布与恢复过程中的权限、临时文件或竞态问题。
 
-本项目在本地运行 Python 引擎并调用 Blender、FFmpeg，生成的跟练页是本地静态页面。欢迎报告与以下方面有关的问题：
+这些一般不算：
 
-- 课程 JSON、引擎输入或打包/解压流程导致的路径穿越、任意文件读写或覆盖；
-- `engine/`、`studio.py`、`course_library.py` 及生成脚本中的命令注入、代码注入或不安全反序列化；
-- 离线包、跟练页或查看器的内容安全（例如不必要的外部请求、跨站脚本）；
-- 发布与恢复流程（`pack`、`preview`、`build`）中的文件权限、临时文件或竞态问题。
+- 需要对方已经能改你的课程 JSON、引擎源码或本机 Blender/FFmpeg 的问题——这些文件本来就会被当代码执行，只跑可信来源的课程和脚本就好；
+- Blender、FFmpeg、浏览器或操作系统自身的漏洞，麻烦报给对应上游；
+- 课程内容、建模结果或画面不对，当普通 Issue 提就行。
 
-以下情况通常不在本项目范围内：
+## 日常使用提醒
 
-- 需要攻击者已经能修改课程 JSON、引擎源码或本机 Blender/FFmpeg 环境的问题（这些文件本身按可执行代码对待，只应运行可信来源的课程与脚本）；
-- Blender、FFmpeg、浏览器或操作系统的上游漏洞，请报告给对应上游；
-- 课程内容、建模结果或画面表现的正确性问题，请按普通 Issue 反馈。
+- 只跑来源可信的课程和生成的 `replay.py`，它们会以你的用户权限驱动 Blender；
+- 别把私人路径、Token 或未公开素材写进课程、构建产物或提交记录；
+- 对外分发尽量用 `python studio.py pack <id> --version ...` 生成离线包，并保留完整性回执。
 
-## 安全使用建议
+---
 
-- 只运行来源可信的课程与生成的 `replay.py`；它们会在本机以你的用户权限驱动 Blender 执行操作。
-- 不要把私人路径、凭据、Token 或未公开素材写进课程、构建产物或提交记录。
-- 对外分发优先使用 `python studio.py pack <id> --version ...` 生成的离线包，并保留完整性回执。
+## English
+
+Found a security issue? Thanks for checking — please don't post it publicly yet.
+
+**How to report.** Use the repository's **Security → Report a vulnerability** (private advisory). If that isn't available, contact [@eghrhegpe](https://github.com/eghrhegpe) privately on GitHub. Please avoid public issues or social media for details.
+
+Helpful details: affected commit/version and OS, steps or a minimal course JSON/command/PoC to reproduce, impact (RCE, path traversal, file overwrite, DoS, info leak…), and any mitigation ideas.
+
+This is a one-person project: I'll reply as soon as I reasonably can, but there's no fixed SLA and no bug bounty. We'll agree on disclosure timing before publishing.
+
+**In scope:** path traversal or arbitrary file read/write through course JSON, engine inputs or packing/unpacking; command/code injection or unsafe deserialization in `engine/`, `studio.py`, `course_library.py` or generated scripts; content security of the offline viewer (unwanted external requests, XSS); permission, temp-file or race issues in `pack`/`preview`/`build` publishing and recovery.
+
+**Usually out of scope:** issues that require an attacker to already edit course JSON, engine source or your local Blender/FFmpeg (those files are executable by nature — only run trusted courses and scripts); upstream bugs in Blender, FFmpeg, browsers or the OS; course accuracy or visual bugs (normal issues are fine).
+
+**Everyday tips:** only run trusted courses and generated `replay.py`; keep private paths, tokens and unreleased assets out of courses and artifacts; prefer `python studio.py pack <id> --version ...` for distribution and keep the receipt.

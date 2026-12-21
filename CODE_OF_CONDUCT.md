@@ -1,54 +1,53 @@
-# 贡献者行为准则
+# 行为准则 / Code of Conduct
 
-本准则改编自 [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/)，适用于本仓库的代码、课程、文档、Issue、Pull Request、讨论区及其他以本项目名义开展的空间。
+改编自 [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/)。适用于本仓库及以本项目名义开展的空间（Issue、PR、讨论区等）。
 
-## 我们的承诺
+## 一句话
 
-作为成员、贡献者和维护者，我们承诺：无论年龄、体型、是否残疾、族裔、性征、性别认同与表达、经验水平、教育程度、社会经济地位、国籍、外貌、种族、宗教或性取向如何，都让参与本项目的每个人免受骚扰。
+好好说话，对事不对人。这个项目很小，但希望每个来的人都能待得舒服。
 
-我们承诺以有助于建设开放、友善、多元、包容和健康社区的方式行动与互动。
+## 欢迎的做法
 
-## 我们的标准
+- 对别人多一点耐心和善意；
+- 不同意见很正常，聊观点就好，别针对人；
+- 给反馈时具体、可操作，收到反馈也别太往心里去；
+- 做错了就认，道个歉，下次改；
+- 心里装着整个项目，而不只是自己的那部分。
 
-有助于营造良好环境的行为包括：
+## 不欢迎的做法
 
-- 对他人展现同理心与善意；
-- 尊重不同的意见、观点和经验；
-- 给出并虚心接受建设性的反馈；
-- 为自己的错误承担责任，向受影响的人道歉，并从中学习；
-- 关注对整个社区最有利的事情，而不只是个人利益。
-
-不可接受的行为包括：
-
-- 使用带有性暗示的语言或图像，以及任何形式的性关注或性骚扰；
-- 挑衅、侮辱性或贬损性评论，以及人身攻击或政治攻击；
+- 性暗示的言辞或图片、任何形式的性骚扰；
+- 挑衅、辱骂、贬低，以及人身或政治攻击；
 - 公开或私下的骚扰；
-- 未经明确许可公布他人的私人信息，例如住址、邮箱或联系方式；
-- 其他在专业场合中可被合理认定为不当的行为。
+- 未经允许公开别人的隐私信息（住址、邮箱、联系方式等）；
+- 其他在正常协作里明显不合适的行为。
 
-## 执行责任
+## 范围
 
-项目维护者负责解释并执行可接受行为的标准，并会对任何不当、威胁、冒犯或有害行为采取适当且公平的纠正措施。
+所有项目空间都适用；当你以项目名义出现在公共场合（比如代表项目发言、参加活动）时同样适用。
 
-维护者有权删除、编辑或拒绝不符合本准则的评论、提交、代码、Issue 和其他贡献，并会在适当时说明删改原因。
+## 遇到问题怎么办
 
-## 适用范围
+请通过 GitHub 私下联系维护者 [@eghrhegpe](https://github.com/eghrhegpe)。敏感信息别公开贴，你的隐私会被尊重。
 
-本准则适用于所有项目空间，也适用于个人在公共场合代表项目时的行为，例如使用官方账号、通过项目邮箱发言，或在线上/线下活动中作为指定代表。
-
-## 举报与执行
-
-如遇骚扰或其他不可接受的行为，请通过 GitHub 联系维护者 [@eghrhegpe](https://github.com/eghrhegpe) 私下举报。涉及敏感信息时，请勿公开细节或他人隐私。所有举报都会被及时、审慎地审查和调查，维护者有义务尊重举报人的隐私与安全。
-
-维护者将依据以下阶梯采取行动：
-
-1. **纠正**：私下提醒，说明不当之处，必要时要求公开道歉；
-2. **警告**：持续不当行为将收到警告，并约定后续行为的边界；
-3. **临时禁止**：严重或反复的不当行为将导致一段时间内禁止参与项目互动；
-4. **永久禁止**：持续违反本准则，或对他人进行骚扰、威胁、人身攻击，将被永久禁止参与项目互动。
-
-具体措施由维护者根据情节严重程度与影响范围决定。
+维护者会按情况处理：先私下提醒，屡次不改或情节严重会警告、暂时禁止参与，极端情况永久禁止。具体怎么处理，看情节和影响决定。
 
 ## 来源
 
-本准则改编自 [Contributor Covenant](https://www.contributor-covenant.org) 2.1 版，问答与中文翻译见其官网。
+改编自 [Contributor Covenant](https://www.contributor-covenant.org) 2.1 版，问答和多种语言译本见官网。
+
+---
+
+## English
+
+Adapted from [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). It applies to this repository and any space where you represent the project.
+
+**In one sentence:** be decent to people, argue about ideas not people. This is a tiny project, but everyone should feel comfortable here.
+
+**Please:** show patience and kindness; disagree respectfully; give specific, constructive feedback and take it gracefully; own mistakes and learn from them; put the project's health first.
+
+**Not okay:** sexualized language or imagery and sexual harassment of any kind; trolling, insults, put-downs, personal or political attacks; public or private harassment; publishing others' private information without permission; any other conduct that would reasonably be considered inappropriate in a professional setting.
+
+**Scope.** All project spaces, plus public situations where you represent the project.
+
+**Reporting.** Contact the maintainer [@eghrhegpe](https://github.com/eghrhegpe) privately on GitHub. Don't post sensitive details publicly; your privacy will be respected. Consequences depend on severity and history: a private reminder, a warning, a temporary ban, or a permanent ban for serious or repeated violations.

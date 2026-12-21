@@ -252,7 +252,7 @@ share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta
 
 ## 社区与许可
 
-项目自有源码采用 [MIT 许可证](LICENSE)，课程、独立文档、图片、视频等素材不在该授权内，详见[许可范围](LICENSE-SCOPE.md) 与[素材出处](docs/SOURCES.md)。参与贡献前请阅读 [贡献指南](CONTRIBUTING.md) 与 [行为准则](CODE_OF_CONDUCT.md)；安全漏洞请按 [安全策略](SECURITY.md) 私下报告；无障碍目标、已知障碍与反馈方式见 [无障碍声明](ACCESSIBILITY.md)。
+项目自有源码采用 [MIT 许可证](LICENSE)，课程、独立文档、图片、视频等素材不在该授权内，详见[许可范围](LICENSE-SCOPE.md) 与[素材出处](docs/SOURCES.md)。参与贡献前请阅读 [贡献指南](CONTRIBUTING.md) 与 [行为准则](CODE_OF_CONDUCT.md)；安全漏洞请按 [安全策略](SECURITY.md) 私下报告；无障碍目标、已知障碍与反馈方式见 [无障碍声明](ACCESSIBILITY.md)（这几篇都附了简短英文版）。
 
 ## 灵感来源
 
