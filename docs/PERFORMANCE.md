@@ -125,6 +125,14 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 
 复验：`python -m unittest test_docs`、`python test_viewer_keyboard.py <构建出的 index.html> --chromium <浏览器>`；或 `python run_tests.py --browser` 在临时两步课构建后一起跑。浏览器控制台可直接查看 `viewport.stats` 的累计值。
 
+### 1.9 跟练页内的网格去重
+
+页面快照仍保留原模型键、物体名和出现顺序。坐标、边与三角面数组只有在 JSON 字节相同时才共享一份，打开页面时恢复原来的读法。不舍入坐标、不修改选区、不引入外部资源请求或压缩 API，`lesson.ir.json` 格式与内容不变。小课、不足 10% 的体积收益或包含非标准 JSON 数值时，沿用原页面写法。
+
+裙课实测有 77 份模型快照片段，但分别只有 30 份不同的坐标、11 份边和 10 份三角面数组。另有 304 份动态姿态坐标，全部不同，并未池化。共享的数组是只读数据：以后要编辑，请先复制。页面减小不等于成片渲染变快。
+
+复验：`python -m unittest test_geometry_pool test_web_track`；`python studio.py build skirt` 后可断网从解压目录打开 `index.html` 检查拖动、跳步与选边。
+
 ## 2. 文件与计数器
 
 | 文件 | 作用 |

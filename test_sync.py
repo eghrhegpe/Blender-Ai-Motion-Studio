@@ -1,5 +1,4 @@
 """python test_sync.py build/desk/desk.json — replay offline positions against film."""
-import json
 from pathlib import Path
 import sys
 import numpy as np
@@ -8,9 +7,10 @@ sys.path.insert(0, str(Path(__file__).parent / 'engine'))
 from film import data, out, end
 from lesson_ir import sample
 from overlay import editstate
+from geometry_pool import read_geometry
 
 html = (out / 'index.html').read_text(encoding='utf8')
-(pieces, frames, ir), _ = json.JSONDecoder().raw_decode(html.split('const geometry=', 1)[1])
+pieces, frames, ir = read_geometry(html)
 track = iter(ir['track'])
 pending = next(track)
 pose = None
