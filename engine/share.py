@@ -206,7 +206,11 @@ def _finish(proc):
         raise RuntimeError('ffmpeg encode failed: ' + ' '.join(proc.args))
 
 
-def encode_gif(video, step, t0, duration, width, geo, total, meta, gif_path, webp_path):
+def encode_gif(video, plan, width, geo, total, meta, gif_path, webp_path):
+    """Encode one animated GIF + WebP from `plan`, a list of (step, t0, duration) segments.
+
+    A single step gives the per-step strip; the whole course in order gives the merged full-lesson GIF.
+    """
     h = geo['height']
     raw = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{width}x{h}',
            '-r', str(GIF_FPS), '-i', '-']
@@ -216,32 +220,41 @@ def encode_gif(video, step, t0, duration, width, geo, total, meta, gif_path, web
                           '-loop', '0', str(gif_path)])
     webp = _encoder(raw + ['-c:v', 'libwebp_anim', '-lossless', '0', '-q:v', str(WEBP_QUALITY), '-loop', '0', str(webp_path)])
     frames = 0
-    for j, data in enumerate(_stage_frames(video, t0, duration, GIF_FPS, width, geo['stage_h'])):
-        local = min(step['length'] - 1, round(j * meta['fps'] / GIF_FPS))
-        stage = Image.frombytes('RGB', (width, geo['stage_h']), data)
-        buf = compact_frame(stage, step, local, total, meta, geo).tobytes()
-        gif.stdin.write(buf)
-        webp.stdin.write(buf)
-        frames += 1
+    for step, t0, duration in plan:
+        for j, data in enumerate(_stage_frames(video, t0, duration, GIF_FPS, width, geo['stage_h'])):
+            local = min(step['length'] - 1, round(j * meta['fps'] / GIF_FPS))
+            stage = Image.frombytes('RGB', (width, geo['stage_h']), data)
+            buf = compact_frame(stage, step, local, total, meta, geo).tobytes()
+            gif.stdin.write(buf)
+            webp.stdin.write(buf)
+            frames += 1
     _finish(gif)
     _finish(webp)
     return frames
 
 
-def encode_vertical(video, step, t0, duration, path, total, meta):
+def encode_vertical(video, plan, path, total, meta):
+    """Encode a 1080x1920 H.264+AAC clip from `plan`, a list of (step, t0, duration) segments.
+
+    The audio slice is taken from the same span of the master video, so one step gives a short clip
+    and the whole course gives the merged full-lesson vertical video.
+    """
+    span0 = plan[0][1]
+    span = sum(duration for _, _, duration in plan)
     encoder = _encoder([
         'ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{VERT_W}x{VERT_H}',
-        '-r', str(meta['fps']), '-i', '-', '-ss', f'{t0:.6f}', '-t', f'{duration:.6f}', '-i', str(video),
-        '-map', '0:v:0', '-map', '1:a:0?', '-t', f'{duration:.6f}',
+        '-r', str(meta['fps']), '-i', '-', '-ss', f'{span0:.6f}', '-t', f'{span:.6f}', '-i', str(video),
+        '-map', '0:v:0', '-map', '1:a:0?', '-t', f'{span:.6f}',
         '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p',
         '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', str(path)])
     frames = 0
     # 960x810 viewport scaled 1.125x -> 1080x911 stage (same aspect as the master lesson frame)
-    for j, data in enumerate(_stage_frames(video, t0, duration, meta['fps'], VERT_W, round(810 * VERT_W / 960))):
-        local = min(step['length'] - 1, j)
-        stage = Image.frombytes('RGB', (VERT_W, round(810 * VERT_W / 960)), data)
-        encoder.stdin.write(vertical_frame(stage, step, local, total, meta).tobytes())
-        frames += 1
+    for step, t0, duration in plan:
+        for j, data in enumerate(_stage_frames(video, t0, duration, meta['fps'], VERT_W, round(810 * VERT_W / 960))):
+            local = min(step['length'] - 1, j)
+            stage = Image.frombytes('RGB', (VERT_W, round(810 * VERT_W / 960)), data)
+            encoder.stdin.write(vertical_frame(stage, step, local, total, meta).tobytes())
+            frames += 1
     _finish(encoder)
     return frames
 
@@ -252,8 +265,14 @@ step-NN.gif    论坛/IM 内嵌用：480 宽、12fps、无限循环，视口 + �
 step-NN.webp   同版式的动画 WebP，体积约为 GIF 的 1/5，适合支持 WebP 的现代论坛
 vertical/step-NN.mp4   竖屏短片 1080x1920、30fps、H.264 + AAC，每步一条（2-6 秒），
                        可直接投 YouTube Shorts / 抖音 / 视频号 / B 站竖屏
-manifest.json  每步的时长、帧数、字节数与文件名，便于批量发帖或上传
-横屏完整课仍是上一级目录的 lesson.mp4（1440x810，30fps，H.264 + AAC），直接上传 B 站/YouTube。
+full.gif       合并版：把整门课的步骤按顺序连成一条 480 宽、12fps 的 GIF（版式同单步版，
+               带步骤计数与按键条），适合整段展示完整建模流程；体积较大（杯子 21 步约 11-14 MB）
+full.webp      合并版的动画 WebP，画质与 full.gif 相同，体积约 1/10，体积敏感时优先用它
+vertical/full.mp4      合并版竖屏课：整门课全部步骤连成一条 1080x1920、30fps、H.264 + AAC 的完整教学视频，
+                       时长等于各步之和（不含片头片尾），适合作为竖屏平台的正片投稿
+manifest.json  每步与合并版的时长、帧数、字节数与文件名，便于批量发帖或上传
+横屏完整课仍是上一级目录的 lesson.mp4（1440x810，30fps，H.264 + AAC，含片头片尾），直接上传 B 站/YouTube。
+平台单图限制较小（如 5 MB）时：合并版请用 full.webp，或改用单步 GIF 分楼/分段发布。
 """
 
 
@@ -270,19 +289,25 @@ def build_share(source, only='all'):
     total = len(steps)
     fps = meta['fps']
     report = dict(version=1, gif_width=GIF_WIDTH, gif_fps=GIF_FPS,
-                  vertical=dict(width=VERT_W, height=VERT_H, fps=fps), steps=[])
+                  vertical=dict(width=VERT_W, height=VERT_H, fps=fps), steps=[], merged={})
     geo = compact_geometry(GIF_WIDTH)
+    plans = [(st, st['start'] / fps, st['length'] / fps) for st in steps]
+    whole = (sum(st['length'] for st in steps) / fps) if steps else 0.0
 
     if only in ('all', 'gif'):
-        for st in steps:
-            t0 = st['start'] / fps
-            duration = st['length'] / fps
+        for st, t0, duration in plans:
             name = f"step-{st['index'] + 1:02d}"
             gif_path, webp_path = share / f'{name}.gif', share / f'{name}.webp'
-            frames = encode_gif(video, st, t0, duration, GIF_WIDTH, geo, total, meta, gif_path, webp_path)
+            frames = encode_gif(video, [(st, t0, duration)], GIF_WIDTH, geo, total, meta, gif_path, webp_path)
             report['steps'].append(dict(index=st['index'], title=st['title'], gif=gif_path.name, webp=webp_path.name,
                                         gif_bytes=gif_path.stat().st_size, webp_bytes=webp_path.stat().st_size,
                                         frames=frames, duration=round(duration, 3)))
+        if steps:
+            gif_path, webp_path = share / 'full.gif', share / 'full.webp'
+            frames = encode_gif(video, plans, GIF_WIDTH, geo, total, meta, gif_path, webp_path)
+            report['merged'].update(gif=gif_path.name, gif_bytes=gif_path.stat().st_size,
+                                    webp=webp_path.name, webp_bytes=webp_path.stat().st_size,
+                                    frames=frames, duration=round(whole, 3))
     else:
         for st in steps:
             report['steps'].append(dict(index=st['index'], title=st['title']))
@@ -290,14 +315,17 @@ def build_share(source, only='all'):
     if only in ('all', 'vertical'):
         folder = share / 'vertical'
         folder.mkdir(exist_ok=True)
-        for entry, st in zip(report['steps'], steps):
-            t0 = st['start'] / fps
-            duration = st['length'] / fps
+        for entry, (st, t0, duration) in zip(report['steps'], plans):
             path = folder / f"step-{st['index'] + 1:02d}.mp4"
-            frames = encode_vertical(video, st, t0, duration, path, total, meta)
+            frames = encode_vertical(video, [(st, t0, duration)], path, total, meta)
             entry['vertical'] = f'vertical/{path.name}'
             entry['vertical_bytes'] = path.stat().st_size
             entry['vertical_frames'] = frames
+        if steps:
+            path = folder / 'full.mp4'
+            frames = encode_vertical(video, plans, path, total, meta)
+            report['merged'].update(vertical=f'vertical/{path.name}', vertical_bytes=path.stat().st_size,
+                                    vertical_frames=frames)
 
     (share / 'manifest.json').write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding='utf8')
     (share / '使用说明.txt').write_text(USAGE, encoding='utf-8-sig')
@@ -318,6 +346,15 @@ def main(argv=None):
         if 'vertical' in e:
             bits.append(f"vertical {e['vertical_bytes'] / 1024:.0f} KB / {e['vertical_frames']}f")
         print(f"share step {e['index'] + 1:02d}: " + ', '.join(bits), flush=True)
+    m = report['merged']
+    if m:
+        bits = []
+        if 'gif_bytes' in m:
+            bits.append(f"full gif {m['gif_bytes'] / 1048576:.1f} MB")
+            bits.append(f"full webp {m['webp_bytes'] / 1024:.0f} KB")
+        if 'vertical_bytes' in m:
+            bits.append(f"full vertical {m['vertical_bytes'] / 1048576:.1f} MB / {m['vertical_frames']}f")
+        print(f"share merged ({m.get('duration', 0):.1f}s): " + ', '.join(bits), flush=True)
 
 
 if __name__ == '__main__':

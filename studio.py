@@ -9,7 +9,7 @@ cli.add_argument("--version")
 cli.add_argument("--dest", type=Path, default=root/"releases")
 cli.add_argument("--blender",default=shutil.which("blender") or "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
 cli.add_argument("--share", nargs="?", const="all", choices=["all","gif","vertical"],
-                 help="build only: also render share derivatives (per-step GIF/WebP strips and 1080x1920 vertical clips)")
+                 help="build only: also render share derivatives (per-step and merged full-lesson GIF/WebP strips, per-step and merged 1080x1920 vertical clips)")
 args = cli.parse_args()
 if args.share and args.action!="build":
     cli.error("--share only applies to build")
@@ -246,7 +246,7 @@ def pack():
                 "独立重放（只需 Blender，指定尚不存在的输出目录）：\n"
                 "blender -b --factory-startup --python-exit-code 1 --python replay.py -- --output replay-out\n"
                 "replay.py 与成品来自同一次构建；replay.json 记录该次 Blender 版本。\n"
-                "share/ 内有每步 GIF/WebP 与竖屏短片（如有）。"
+                "share/ 内有每步及整课合并版 GIF/WebP 与竖屏短片（如有）。"
             ).encode("utf-8-sig"))
         with zipfile.ZipFile(bundle) as z:
             if z.testzip() is not None:
