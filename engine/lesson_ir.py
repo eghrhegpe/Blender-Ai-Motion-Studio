@@ -1,0 +1,39 @@
+"""Compile teaching cues into immutable, frame-addressable presentation samples."""
+from bisect import bisect_right
+from dataclasses import dataclass
+from scene import S, starts, duration
+from timeline import FPS, Cue, starts12, state, last, total
+
+
+@dataclass(frozen=True)
+class Sample:
+    step: int
+    local: int
+    cue: Cue | None
+    phase: float
+    scene_time: float
+
+
+def sample(frame):
+    if not 0 <= frame < round(total * FPS):
+        raise IndexError(frame)
+    i = bisect_right(starts12, frame) - 1
+    if i < 0 or frame >= round(last * FPS):
+        return None  # Both bookends show the finished asset.
+    local = frame - starts12[i]
+    cue, q = state(i, local)
+    return Sample(i, local, cue, q, starts[i] + q * duration(S[i]['op']) / 2)
+
+
+def snapshot(i, q):
+    """Index into Blender snapshots, including the empty scene at zero."""
+    op = S[i]['op']
+    if op in ('ADD', 'CYL', 'TOR', 'SEG', 'CIRC'):
+        return i + int(q >= .85)
+    if op == 'CUT':
+        return i + int(q >= 1.12)
+    if op in ('I', 'E', 'BEVEL', 'PS') or (op == 'S' and S[i]['in_edit']):
+        return i + int(q >= .48)
+    if op == 'APPLY':
+        return i + int(q >= .55)
+    return i + 1

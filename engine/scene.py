@@ -6,6 +6,8 @@ out=src.parent/'output'/src.stem;out.mkdir(exist_ok=True,parents=True)
 S=[];starts=[];offsets=[]
 L.setdefault('view',[30,22])
 L.setdefault('color',[.85,.58,.35])
+if 'colors' in L and (not isinstance(L['colors'],dict) or any(not isinstance(k,str) or not isinstance(v,list) or len(v)!=3 or any(isinstance(x,bool) or not isinstance(x,(int,float)) or not 0<=x<=1 for x in v) for k,v in L['colors'].items())):
+ raise ValueError('colors must map object names to three 0-1 values')
 primitives={'ADD':'立方体','CYL':'圆柱体','TOR':'圆环','CIRC':'圆环'}
 presets={
  'APPLY':('Ctrl+A 缩放',['打开应用菜单','点击「缩放」']),
@@ -67,6 +69,21 @@ def compile_step(row,r):
   if len(args)!=1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or float(args[0])<=0:raise ValueError(cmd)
   keys=['F9','半径',args[0],'Enter']
   hints=hints or ['调整上一步操作','点选半径数值框','输入 '+args[0]+' 米','确认']
+ elif op in ('G','S','R','D','I','E'):
+  axis=args[0] if len(args)==2 else ''
+  if op=='I' and len(args)!=1:raise ValueError(cmd)
+  if not (len(args)==2 and axis in ('X','Y','Z') or len(args)==1 and op in ('S','I')):
+   raise ValueError(cmd)
+  if not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',args[-1]):raise ValueError(cmd)
+  val=float(args[-1])
+  if not math.isfinite(val) or not val or (op=='S' and val<0):raise ValueError(cmd)
+  keys=['Shift+D' if op=='D' else op,*args,'Enter']
+  action={'D':'复制并移动','G':'移动','S':'缩放' if axis else '等比缩放','R':'旋转','I':'内插面','E':'挤出'}[op]
+  if op=='S':amount=f'缩放至 {val*100:g}%'
+  elif op=='R':amount=f'旋转 {val:g}°'
+  elif op=='I':amount=f'宽度 {val:g} 米'
+  else:amount='向'+dict(X='左右',Y='前后',Z='下上')[axis][int(val>0)]+f' {abs(val):g} 米'
+  hints=hints or [action,*([('绕 ' if op=='R' else '沿 ')+axis+' 轴'] if axis else []),amount,'确认']
  elif op=='PS':
   if len(args)!=2 or any(not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',a) or float(a)<=0 for a in args):raise ValueError(cmd)
   keys=['O','S',args[0],'Enter']
@@ -92,21 +109,6 @@ def compile_step(row,r):
   if len(args)!=1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or float(args[0])<=0:raise ValueError(cmd)
   keys=['添加修改器','生成','实体化']
   hints=hints or ['打开修改器菜单','展开「生成」','添加实体化']
- elif op in ('G','S','R','D','I','E'):
-  axis=args[0] if len(args)==2 else ''
-  if op=='I' and len(args)!=1:raise ValueError(cmd)
-  if not (len(args)==2 and axis in ('X','Y','Z') or len(args)==1 and op in ('S','I')):
-   raise ValueError(cmd)
-  if not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',args[-1]):raise ValueError(cmd)
-  val=float(args[-1])
-  if not math.isfinite(val) or not val or (op=='S' and val<0):raise ValueError(cmd)
-  keys=['Shift+D' if op=='D' else op,*args,'Enter']
-  action={'D':'复制并移动','G':'移动','S':'缩放' if axis else '等比缩放','R':'旋转','I':'内插面','E':'挤出'}[op]
-  if op=='S':amount=f'缩放至 {val*100:g}%'
-  elif op=='R':amount=f'旋转 {val:g}°'
-  elif op=='I':amount=f'宽度 {val:g} 米'
-  else:amount='向'+dict(X='左右',Y='前后',Z='下上')[axis][int(val>0)]+f' {abs(val):g} 米'
-  hints=hints or [action,*([('绕 ' if op=='R' else '沿 ')+axis+' 轴'] if axis else []),amount,'确认']
  else:raise ValueError(cmd)
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
  return dict(expect=row.get('expect',{}),near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))

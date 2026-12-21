@@ -1,3 +1,4 @@
+from lesson_ir import snapshot
 import overlay
 from scene import *
 import gpu
@@ -32,14 +33,7 @@ def cage(i):
 def data(t):
  i=max(0,sum(t>=b for b in starts)-1);q=t-starts[i];op=S[i]['op'];q*=2/duration(op)
  u=ease((q-.47)/1.15)
- prev=snaps[i];curr=snaps[i+1]
- if op in ('ADD','CYL','TOR','SEG','CIRC') and q<.85:curr=prev
- if op=='CUT' and q<1.12 or op in ('I','E','BEVEL') and q<.48 or op=='APPLY' and q<.55:curr=prev
- if op in ('S','PS') and S[i]['in_edit'] and q<.48:
-  # 编辑模式缩放：在数值确认前保持上一步姿态。只对控制笼=渲染网格（无修改器）的课程生效，
-  # 保持 bow（带细分修改器）既有的 morph 时序逐字节不变。
-  rec=overlay.topo[i]
-  if rec and 'origins' in rec and 'triangles' in rec and len(rec['triangles'])==len(meshes[curr[-1][0]]):curr=prev
+ prev=snaps[i];curr=snaps[snapshot(i,q)]
  rows=[];blobs=[];names=[]
  for j,(key,loc,rot,scale,name) in enumerate(curr):
   names.append(name)
@@ -91,8 +85,8 @@ def fit(t):
  lo=a.min(0);hi=a.max(0);size=hi-lo
  if max(size)<1e-6:return (210,0,0)
  z=min(790/max(size[0],1e-6),505/max(size[1],1e-6))
- # 小尺寸物体（如 0.16 m 圆环）在声明 closeup 的课程里不再被 227 上限卡住；其余课程保持 V14 原取景
- if max(size)>=1 or not L.get('closeup'):z=min(z,227)
+ # 小尺寸物体（如 0.16 m 圆环）不再被 227 上限卡住；大物体保持 V14 原取景
+ if max(size)>=1:z=min(z,227)
  return z,*((hi+lo)/2)
 frames=round((end+4)*30)
 track=np.array([fit(n/30) for n in range(frames)])
@@ -119,11 +113,13 @@ def layout(t,a):
 def frame(t,view=None):
  i,q,a,blobs,objects=data(t);op=S[i]['op'];r=S[i]['chapter'];done=t>=end
  right,up,eye,zoom,close,origin,vec=layout(t if view is None else view,a)
- finish=ease((t-end)/1.55);base=(1-finish)*np.array([.87,.91,.963])+finish*np.array(L['color'])
+ finish=ease((t-end)/1.55);gray=np.array([.87,.91,.963]);base=(1-finish)*gray+finish*np.array(L['color'])
+ cols=L.get('colors',{})
+ tints=[(1-finish)*gray+finish*np.array(cols.get(name,L['color']),float) for name in objects]
  info=overlay.editstate(i,q)
  edit=info is not None
- selected=0 if done or edit or op=='WIRE' else len(a)
- im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,mats)
+ selected=0 if done or edit else len(a)
+ im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints,mats)
  if edit:overlay.paint(im,info,i,q,origin,vec)
  else:
   rec=overlay.topo[i]
@@ -132,13 +128,10 @@ def frame(t,view=None):
    gpu.overlay(im,np.array(rec['v']),np.array(rec['e']),rec['f'],[[],list(range(len(rec['e']))),[]],'EDGE')
   elif rec and rec.get('mode')=='WIRE' and not (op=='CIRC' and q<.85):
    gpu.overlay(im,np.array(rec['v']),np.array(rec['e']),rec['f'],[[],list(range(len(rec['e']))) if not done else [],[]],'EDGE')
-  elif op=='WIRE' and rec:
-   # 布线检查：在实体表面叠加全部边线
-   gpu.overlay(im,np.array(rec['v']),np.array(rec['e']),[],[],'WIRE')
  if op in ('LOOP','BOUNDARY','BEVEL','CLEAR') and overlay.topo[i]['target']:
   target=np.array(overlay.topo[i]['target'])
   off=np.array(vec(*target));scale=6
-  detail=gpu.render(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[],mats)
+  detail=gpu.render(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[],None,mats)
   mode,pts,edges,faces,sel=info
   gpu.overlay(detail,pts,edges,faces,sel,mode)
   d=ImageDraw.Draw(im);x,y=np.array(origin)+off

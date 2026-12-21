@@ -1,3 +1,4 @@
+from lesson_ir import sample
 from film import *
 ink='#0c1419';panel='#121d23';aqua='#79e3d1';dim='#9bafb6';paper='#f4f7f5';amber='#ffb460'
 from timeline import *
@@ -22,7 +23,9 @@ def hero(t,ending=False):
  zoom=min(np.array([710,605])/(hi-lo))*(.95+.05*u)
  origin=np.array([520,405])-zoom*(lo+hi)*[.5,-.5]
  style=2 if L.get('material')=='glaze' else 3
- im=gpu.render(final,right,up,eye,origin,zoom,L['color'],style,0,1,data(end)[3],[m['color'] for m in L.get('materials',[])])
+ colmap=L.get('colors',{})
+ tints=[np.array(colmap.get(name,L['color']),float) for name in data(end)[4]]
+ im=gpu.render(final,right,up,eye,origin,zoom,L['color'],style,0,1,data(end)[3],tints,[m['color'] for m in L.get('materials',[])])
  canvas=Image.new('RGB',(1440,810),ink);canvas.paste(im,(480,0))
  grad=Image.new('L',(360,810));dr=ImageDraw.Draw(grad)
  for j in range(360):dr.line((j,0,j,810),fill=round(255*(1-ease(j/360))))
@@ -42,12 +45,11 @@ def viewport(t,view):
 def shot(t):
  if t<intro:return hero(t)
  if t>=last:return hero(t-last,True)
- i=max(j for j,b in enumerate(starts12) if b<=round(t*FPS))
+ moment=sample(round(t*FPS))
+ i,f,cue,q=moment.step,moment.local,moment.cue,moment.phase
  st=S[i];op=st['op'];r=st['chapter']
- f=round(t*FPS)-starts12[i]
  elapsed=f/FPS
- cue,q=state(i,f)
- im=viewport(starts[i]+q*duration(op)/2,viewtime(i,f,q)).copy();d,tx,box=draw(im)
+ im=viewport(moment.scene_time,viewtime(i,f,q)).copy();d,tx,box=draw(im)
  box(960,0,480,810,panel)
  tx(1002,85,L['title']+'    /    '+R[r]['title'],19,aqua)
  tx(1396,85,f'{i+1:02}  /  {len(S)}',19,dim,'rm')

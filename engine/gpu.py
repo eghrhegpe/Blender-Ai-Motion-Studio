@@ -28,6 +28,7 @@ prog=ctx.program(vertex_shader="""#version 330
 void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0,1);}
 """,fragment_shader="""#version 330
 uniform vec3 right,up,eye,base;
+uniform vec3 tint[8];
 uniform float zoom,finish,selected,ground;
 uniform vec2 origin;
 uniform sampler2D tex;uniform sampler2D mtex;
@@ -72,7 +73,8 @@ vec3 paint(vec2 pixel){
   }
  }else{
   vec3 N=normalize(vec3(data.xy,fract(data.z)*5.-1.));
-  vec3 albedo=(mid>.5&&int(mid+.5)<nmats&&int(mid+.5)<8)?mats[int(mid+.5)]:base;
+  vec3 baseC=tint[int(clamp(tag-1.,0.,7.))];
+  vec3 albedo=(mid>.5&&int(mid+.5)<nmats&&int(mid+.5)<8)?mats[int(mid+.5)]:baseC;
   vec3 L=normalize(vec3(-.52,-.62,1.));
   float ao=0.;
   for(int k=0;k<16;k++){
@@ -136,21 +138,25 @@ void main(){t=vec4(m,0.,0.,1.);}
 """)
 matbuf=ctx.buffer(reserve=1000000)
 matmesh=ctx.vertex_array(pmat,[(matbuf,'3f 1f','point','mat')])
-def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,palette=()):
+def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=()):
  for pr in (p,prog,pmat):
   for k,v in dict(right=right,up=up,eye=eye,origin=origin,zoom=zoom).items():pr[k].value=tuple(v) if k!='zoom' else v
  f.use();f.clear();ctx.enable(gl.DEPTH_TEST)
  if rows:
   a=np.ascontiguousarray(np.vstack(rows).astype('f'))
+  if a.shape[1]<8:a=np.column_stack([a,np.zeros(len(a),'f')])
   buf.write(np.ascontiguousarray(a[:,:7]).tobytes());mesh.render(vertices=len(a))
   matf.use();matf.clear(depth=1.,color=(0.,0.,0.,0.))
   matbuf.write(np.ascontiguousarray(np.column_stack([a[:,:3],a[:,7]])).tobytes());matmesh.render(vertices=len(a))
  ctx.disable(gl.DEPTH_TEST);out.use();geo.use();matgeo.use(location=1)
- for k,v in dict(base=tuple(base),finish=finish,selected=selected,ground=ground,count=len(blobs),nmats=min(8,len(palette))).items():prog[k].value=v
+ for k,v in dict(finish=finish,selected=selected,ground=ground,count=len(blobs),nmats=min(8,len(palette))).items():prog[k].value=v
  prog['mtex'].value=1
  m=np.zeros((8,3),'f')
  if palette:m[:min(8,len(palette))]=np.array(palette[:8],'f').reshape(-1,3)
  prog['mats'].write(m.tobytes())
+ tt=np.empty((8,3),'f');tt[:]=base
+ for j,c in enumerate(tints or []):tt[j]=c
+ prog['tint'].write(tt.tobytes())
  b=np.zeros((32,4),'f');b[:len(blobs)]=np.array(blobs).reshape(-1,4);prog['blobs'].write(b.tobytes())
  vao.render(vertices=3)
  return Image.frombytes('RGB',out.size,out.read(components=3,alignment=1))

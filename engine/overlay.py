@@ -8,7 +8,7 @@ def editstate(i,q):
  if op=='TAB' and q<.15 or op=='EXIT' and q>.15:return
  threshold={'VERT':.55,'EDGE':.55,'FACE':.55,'PRE':.55,'CUT':1.12,'BOUNDARY':.55,
             'LOOP':.55,'CLEAR':.25,'EXIT':2,'BEVEL':.48,'I':.48,'E':.48,'S':.48,
-            'PS':.48,'VMODE':.1,'ALL':.1,'CHECKER':1.5}.get(op,0)
+'PS':.48,'VMODE':.1,'ALL':.1,'CHECKER':1.5}.get(op,0)
  rec=topo[i-1] if q<threshold else topo[i]
  if not rec or rec['mode']=='WIRE':return
  points=np.array(rec['v'])

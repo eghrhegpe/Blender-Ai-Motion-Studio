@@ -67,9 +67,17 @@ def build(action):
     marker = work/".publishing"
     marker.touch(exist_ok=False)
     try:
-        if published.parent.exists():
-            published.parent.rename(work/"previous")
-        (work/"output").rename(published.parent)
+        try:
+            if published.parent.exists():
+                published.parent.rename(work/"previous")
+            (work/"output").rename(published.parent)
+        except PermissionError:
+            # A viewer holding the published folder open (e.g. a browser tab on index.html) blocks
+            # directory renames on Windows; swap the files inside the folder instead.
+            if (work/"previous").exists():
+                raise
+            marker.write_text("files")
+            swap_in_place(work)
         # Commit point. Same-volume replacement consumes the staged video.
         (work/"silent.mp4").replace(base/"silent.mp4")
     except Exception:
@@ -77,20 +85,58 @@ def build(action):
         raise
     recover(marker)
 
+def swap_in_place(work):
+    """Replace published files one by one. Originals move to work/previous so recover() can undo it."""
+    fresh = work/"output"/args.course
+    backup = work/"previous"
+    backup.mkdir()
+    names = sorted(p.name for p in fresh.iterdir() if p.is_file())
+    (backup/"installed.json").write_text(json.dumps(names))
+    published.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        if name == "built.sha256":
+            continue
+        target = published/name
+        if target.exists():
+            target.replace(backup/name)
+        (fresh/name).replace(target)
+    if (fresh/"built.sha256").exists():
+        (fresh/"built.sha256").replace(published/"built.sha256")
+    for p in list(published.iterdir()):
+        if p.is_file() and p.name not in names:
+            p.replace(backup/("extra-"+p.name))
+
 def recover(marker):
     """Under the course lock. Each rename can be retried after interruption."""
     run = marker.parent
+    mode = marker.read_text() if marker.exists() else ""
     if (run/"silent.mp4").exists():
-        # Not committed. Undo installation before restoring the old directory.
-        if not (run/"output").exists():
-            published.parent.rename(run/"output")
-        if (run/"previous").exists():
-            (run/"previous").rename(published.parent)
+        if mode == "files":
+            restore_in_place(run)
+        else:
+            # Not committed. Undo installation before restoring the old directory.
+            if not (run/"output").exists():
+                published.parent.rename(run/"output")
+            if (run/"previous").exists():
+                (run/"previous").rename(published.parent)
         marker.unlink()
     else:
         # Both files are live. Remove the marker before deleting the backup.
         marker.unlink()
         shutil.rmtree(run, ignore_errors=True)
+
+def restore_in_place(run):
+    backup = run/"previous"
+    installed = json.loads((backup/"installed.json").read_text())
+    for name in installed:
+        saved = backup/name
+        if saved.exists():
+            saved.replace(published/name)
+        elif (published/name).exists():
+            (published/name).unlink()
+    for saved in list(backup.iterdir()):
+        if saved.name.startswith("extra-") and saved.is_file():
+            saved.replace(published/saved.name[len("extra-"):])
 
 def pack():
     import re
