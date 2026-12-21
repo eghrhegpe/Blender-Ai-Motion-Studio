@@ -3,9 +3,9 @@ __pycache__/
 *.wav
 *.blend1
 *.png
-courses/*/output/*/index.html
-courses/*/output/*/cover.jpg
+courses/*/output/
 .venv/
 
 /releases/
 /archive/
+/build/

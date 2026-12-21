@@ -18,7 +18,7 @@ for t in [.04,last+.08]:
  for n,f in enumerate([392,587.33,783.99]):chime(t+.115*n,f,.093)
 with wave.open('cue.wav','wb') as w:
  w.setparams((1,2,hz,0,'NONE',''));w.writeframes((audio*48000).clip(-32000,32000).astype('<i2').tobytes())
-cmd='ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1440x810 -r 30 -i - -i cue.wav -c:v libx264 -preset veryfast -crf 15 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart output/cup/lesson.mp4'
+cmd=f'ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1440x810 -r 30 -i - -i cue.wav -c:v libx264 -preset veryfast -crf 15 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart output/{src.stem}/lesson.mp4'
 p=subprocess.Popen(cmd.split(),stdin=subprocess.PIPE)
 for n in range(round(total*30)):
  t=n/30;im=shot(t)
@@ -26,4 +26,4 @@ for n in range(round(total*30)):
  if last-.24<t<last:im=Image.blend(im,shot(last),ease((t-last+.24)/.24))
  p.stdin.write(im.tobytes())
 p.stdin.close();assert p.wait()==0
-subprocess.run('ffmpeg -v error -y -i output/cup/lesson.mp4 -c:v copy -an -movflags +faststart silent.mp4'.split(),check=True)
+subprocess.run(f'ffmpeg -v error -y -i output/{src.stem}/lesson.mp4 -c:v copy -an -movflags +faststart silent.mp4'.split(),check=True)

@@ -61,7 +61,8 @@ vec3 paint(vec2 pixel){
    color=mix(vec3(.21,.32,.34),vec3(.048,.079,.097),smoothstep(0.,.98,g));
    vec2 floorP=world-vec2(.22,.21);
    float a=length(floorP*vec2(.72,1.));
-   color*=1.-.7*exp(-a*a*.79)-.2*exp(-abs(length(world)-.96)*13.);
+   if(finish>2.5)color*=1.-.82*shadow-.36*exp(-a*a*.86);
+   else color*=1.-.7*exp(-a*a*.79)-.2*exp(-abs(length(world)-.96)*13.);
   }
  }else{
   vec3 N=normalize(vec3(data.xy,fract(data.z)*5.-1.));
@@ -79,13 +80,13 @@ vec3 paint(vec2 pixel){
   color=base*light*(1.-min(.52,ao*.09));
   color+=.34*pow(max(0.,dot(normalize(eye+L),N)),34.)+.13*pow(1.-max(0.,dot(N,eye)),4.);
   color*=1.-ground*.24*exp(-abs(P.z)*15.);
-  if(finish>1.5){
+  if(finish>1.5 && finish<2.5){
     if(tag==1. && abs(N.z)<.02)N=normalize(vec3(P.xy,0))*sign(dot(N.xy,P.xy));
     vec3 refl=reflect(-eye,N);
     float u=dot(N,normalize(vec3(-.68,-.74,.84)));
     float wall=dot(N.xy,P.xy)<-.3 ? .45+.28*P.z:1.;
     float edge=pow(1.-max(0.,dot(N,eye)),3.);
-    color=vec3(.086,.55,.552)*(.45+.77*max(0.,u)+.22*N.z+.066*P.z)*wall*(1.-min(.55,ao*.12));
+    color=base*(.45+.77*max(0.,u)+.22*N.z+.066*P.z)*wall*(1.-min(.55,ao*.12));
     color+=vec3(.37,.48,.49)*edge;
     color+=vec3(.8,.97,1.)*(.26*exp(-pow(abs(refl.x+.49)*7.,2.))+.33*exp(-pow(abs(refl.x+.66)*45.,2.)))*max(.0,-refl.y);
     color+=vec3(.63,.91,1.)*.38*pow(max(.0,dot(refl,normalize(vec3(.73,.49,.45)))),8.);

@@ -3,6 +3,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
 from scene import *
 bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.context.preferences.filepaths.save_version=0
 ops=bpy.ops
 topology={}
 obs=[];snaps=[];meshes={}
@@ -15,8 +16,6 @@ def snap():
    meshes[key]=[[*m.vertices[k].co,*(m.vertices[k].normal if t.use_smooth else t.normal)] for t in m.loop_triangles for k in t.vertices]
   a.append([key,list(ob.location),list(ob.rotation_euler),list(ob.scale),ob.name])
  snaps.append(a)
-if S[0]['op'] not in ['CYL','ADD','TOR']:
- ops.mesh.primitive_cube_add();obs.append(bpy.context.object);obs[0].name=L['initial']
 snap()
 for i,st in enumerate(S):
  op=st['op'];args=st['args']
@@ -69,11 +68,6 @@ for i,st in enumerate(S):
   rec=dict(v=[list(ob.matrix_world@v.co) for v in bm.verts],e=[[v.index for v in e.verts] for e in bm.edges],f=[[v.index for v in f.verts] for f in bm.faces],sel=[[x.index for x in seq if x.select] for seq in [bm.verts,bm.edges,bm.faces]])
   topology[op]=rec
   print(op,[len(rec[k]) for k in 'vef'],list(map(len,rec['sel'])))
-  if op in ('VERT','EDGE','FACE','I','E','PRE','CUT','LOOP','BEVEL','CLEAR'):
-   for area in bpy.context.screen.areas:
-    if area.type=='VIEW_3D':
-     rv=area.spaces.active.region_3d;rv.view_distance=5;rv.view_location=(0,0,1);rv.view_rotation=__import__('mathutils').Euler((.6,0,.31)).to_quaternion();rv.view_perspective='ORTHO'
-   ops.wm.save_as_mainfile(filepath=str(out/(op+'.blend')),copy=True)
  else:
   if op=='D':ops.object.duplicate()
   val=float(args[-1]);axis=args[0] if len(args)>1 else None
@@ -81,7 +75,7 @@ for i,st in enumerate(S):
   elif op=='R':ops.transform.rotate(value=math.radians(val),orient_axis=axis,orient_type='GLOBAL')
   else:ops.transform.translate(value=[val if axis==k else 0 for k in 'XYZ'])
  if op in ('ADD','CYL','TOR','RAD','D','SEG'):
-  ob=bpy.context.object;ob.name=st['name'] or prior;obs.append(ob)
+  ob=bpy.context.object;ob.name=st['name'] or (prior if op in ('RAD','SEG') else ob.name);obs.append(ob)
  bpy.context.view_layer.update();snap()
  if op=='R':print('rotation',list(obs[-1].rotation_euler))
 for ob in obs:

@@ -43,12 +43,14 @@ def camera(t):
  top=next((b for st,b in zip(S,starts) if st['op']=='VERT'),1e5)
  bottom=next((b for st,b in zip(S,starts) if st['op']=='EXIT'),1e5)
  focus=ease((t-top+1)/1.6)*(1-ease((t-bottom)/2))
- cut=next(b for st,b in zip(S,starts) if st['op']=='PRE')
- loop=next(b for st,b in zip(S,starts) if st['op']=='LOOP')
+ cut=next((b for st,b in zip(S,starts) if st['op']=='PRE'),1e5)
+ loop=next((b for st,b in zip(S,starts) if st['op']=='LOOP'),1e5)
  focus*=1-ease((t-cut+.55)/1.55)
  focus+=.43*ease((t-loop+.5)/1.25)*(1-ease((t-bottom)/1.3))
- turn=any(s['op']=='TOR' for s in S)
- az=radians((18-9*orbit if turn else 29+21*orbit));el=radians((23+7*orbit if turn else 19-4*orbit)+38*focus)
+ view=np.array(L['view'],float)
+ for st,b in zip(S,starts):
+  if st['view'] and t>b:view+=(np.array(st['view'])-view)*ease((t-b)/.38)
+ az=radians(view[0]);el=radians(view[1]+38*focus)
  c,s,h,g=cos(az),sin(az),sin(el),cos(el)
  return np.array([c,s,0]),np.array([-s*h,c*h,g]),np.array([s*g,-c*g,h])
 def fit(t):
@@ -69,7 +71,10 @@ def layout(t,a):
  if a:
   xy=np.vstack(a)[:,:3]@np.array([right,up]).T-[mx,my]
   zoom=min(zoom,422/abs(xy[:,0]).max(),281/abs(xy[:,1]).max())
- close=ease((t-starts[next(k for k,v in enumerate(S) if v['op']=='LOOP')]+.5)/1.2)*(1-ease((t-starts[next(k for k,v in enumerate(S) if v['op']=='EXIT')]+.45)/1.1))
+ close=0.
+ for step,b in zip(S,starts):
+  if step['op']=='LOOP':close+=ease((t-b+.5)/1.2)
+  if step['op']=='EXIT':close*=1-ease((t-b+.45)/1.1)
  origin=(472-zoom*mx-136*close,414+zoom*my)
  def vec(*v):return zoom*np.dot(right,v),-zoom*np.dot(up,v)
  return right,up,eye,zoom,close,origin,vec
@@ -101,7 +106,7 @@ def frame(t,view=None):
   def project(pt):return tuple(np.array(origin)+vec(*pt))
   d.line([project(center-9*v),project(center+9*v)],rgb[k]+'88',2)
   x,y=project(center);d.ellipse((x-4,y-4,x+4,y+4),orange,'#292323')
-  if op=='R':
+  if op=='R' and k==0:
    angle=radians(float(S[i]['args'][1]))*ease((q-.47)/1.15)
    pts=[project(center+.8*np.array([0,-sin(b),cos(b)])) for b in np.linspace(0,angle,48)]
    if angle:d.line(pts,orange,4)

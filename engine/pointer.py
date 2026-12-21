@@ -9,6 +9,7 @@ def viewtime(i,f,q):
     op=S[i]['op']
     if op in ('TAB','EXIT','PRE','CLEAR','VERT','EDGE','FACE','LOOP','CUT'):
         q=1.99*ease(f/min(36,counts[i]-1))
+    if S[i]['view']:q=max(q,.4*ease(f/30))
     return starts[i]+duration(op)*q/2
 
 def target(i,f):
@@ -36,8 +37,8 @@ for i,row in enumerate(events):
     base=starts12[i]
     a=base+row[0].frame
     b=base+row[-1].frame
-    if op in ('CYL','TOR'):
-        x=279 if op=='CYL' else 110
+    if op in ('CYL','TOR','ADD'):
+        x=110 if op=='TOR' else 279
         point(a,(x+32,281))
         point(base+row[1].frame,(x+153,341))
         point(b-7,(x+312,345))

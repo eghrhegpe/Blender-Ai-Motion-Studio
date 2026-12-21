@@ -38,6 +38,7 @@ def plan(step):
         events.append(Cue(events[-1].frame+36, len(keys)-1, 'Enter', 1.88))
         return events
     schedule = {
+        'ADD': [(12,.05),(48,.4),(87,.86)],
         'CYL': [(12,.05),(48,.4),(87,.86)],
         'TOR': [(12,.05),(48,.4),(87,.86)],
         'TAB': [(16,.16)], 'EXIT': [(16,.17)],
