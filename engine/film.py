@@ -236,13 +236,14 @@ def frame(t,view=None):
   target=np.array(overlay.topo[i]['target'])
   off=np.array(vec(*target));scale=6
   perf.inc('film.magnifier')
-  detail=gpu.render(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[],None,mats)
+  crop=(330,270,630,540)
+  detail=gpu.render(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[],None,mats,crop=crop)
   mode,pts,edges,faces,sel=info
   gpu.overlay(detail,pts,edges,faces,sel,mode)
   d=ImageDraw.Draw(im);x,y=np.array(origin)+off
   d.ellipse((x-17,y-17,x+17,y+17),outline='#ffb54e',width=2)
   d.line((x+17,y,626,383),'#ffb54e',2)
-  im.paste(detail.crop((330,270,630,540)),(626,248))
+  im.paste(detail.crop(crop),(626,248))
   d.rectangle((625,247,926,518),outline='#ffb54e',width=2)
   d.text((626,219),'边缘细节     × 6',font=font(19),fill='#ffd193',anchor='lm')
  d=ImageDraw.Draw(im,'RGBA')

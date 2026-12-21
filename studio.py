@@ -104,6 +104,16 @@ def call(work, script, *extra, engine=None, camera_track=None):
                    cwd=work, env=env, check=True)
 
 
+# The draft Blender export, geometry check and frame renderer do not read
+# these browser resources. New engine files remain included by default.
+_DRAFT_PAGE_ASSETS = {"assist.js", "camera.js", "playback.js", "transfer.html", "viewer.css", "viewer.js"}
+
+
+def draft_engine_hashes(folder):
+    return {name: stamp for name, stamp in engine_hashes(folder).items()
+            if name not in _DRAFT_PAGE_ASSETS}
+
+
 def draft_frames():
     raw = source.read_bytes()
     lesson = json.loads(raw)
@@ -115,8 +125,16 @@ def draft_frames():
         for step in chapter["steps"]:
             step.pop("title", None)
     engine = root / "engine"
-    engine_id = engine_hashes(engine)
-    identity = json.dumps([1, lesson, engine_id], ensure_ascii=False)
+    ignore_bytecode = shutil.ignore_patterns("__pycache__", "*.pyc")
+
+    def ignore_draft_files(folder, names):
+        ignored = set(ignore_bytecode(folder, names))
+        if Path(folder) == engine:
+            ignored.update(_DRAFT_PAGE_ASSETS.intersection(names))
+        return ignored
+
+    engine_id = draft_engine_hashes(engine)
+    identity = json.dumps([2, lesson, engine_id], ensure_ascii=False)
     key = hashlib.sha256(identity.encode()).hexdigest()
     cache = base / "draft-cache" / key
     files = [f"output/{args.course}/{name}.json" for name in ("mesh", "wire", "topology")]
@@ -129,7 +147,8 @@ def draft_frames():
             stage.mkdir()
             (stage / source.name).write_bytes(raw)
             frozen = stage / "engine"
-            shutil.copytree(engine, frozen, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            # No browser assets are present to satisfy an accidental draft import.
+            shutil.copytree(engine, frozen, ignore=ignore_draft_files)
             if engine_hashes(frozen) != engine_id:
                 cli.error("Engine changed while starting draft; retry")
             with timed("draft-blender-export"):

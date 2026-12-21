@@ -52,7 +52,7 @@ vec3 paint(vec2 pixel){
  vec2 uv=pixel/vec2(960,810);
  vec4 data=texture(tex,uv);
  float tag=floor(data.z);
- float mid=texture(mtex,uv).x;
+ float mid=nmats>1?texture(mtex,uv).x:0.;
  vec2 xy=(pixel-origin)/zoom;
  vec3 plane=right*xy.x-up*xy.y;
  vec3 P=plane+eye*data.w;
@@ -161,10 +161,20 @@ def reset_upload_cache():
  global _mesh_payload,_mat_payload,_palette_payload,_mat_key
  _mesh_payload=_mat_payload=_palette_payload=None
  _mat_key=(None,None)
-def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=()):
+def _needs_material_pass(palette):
+ # Slot 0 is the base tint; only slots 1..7 can override it.
+ return len(palette)>1
+
+def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=(),*,crop=None):
  global _mesh_payload,_mat_payload,_palette_payload,_mat_key
+ if crop is not None:
+  x0,y0,x1,y1=crop
+  if not (0<=x0<x1<=out.width and 0<=y0<y1<=out.height):
+   raise ValueError("Invalid render crop")
+  window=(x0,y0,x1-x0,y1-y0)
  perf.inc('gpu.render')
- for pr in (p,prog,pmat):
+ use_materials=_needs_material_pass(palette)
+ for pr in (p,prog,pmat) if use_materials else (p,prog):
   for k,v in dict(right=right,up=up,eye=eye,origin=origin,zoom=zoom).items():pr[k].value=tuple(v) if k!='zoom' else v
  f.use();f.clear();ctx.enable(gl.DEPTH_TEST)
  if rows:
@@ -176,18 +186,22 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
    _mesh_payload=None
    buf.write(payload);_mesh_payload=payload
   mesh.render(vertices=len(a))
-  matf.use();matf.clear(depth=1.,color=(0.,0.,0.,0.))
-  # A material buffer depends on mesh positions and material IDs, not the camera.
-  mat_ids=a[:,7].tobytes()
-  if _mat_key[0] is not _mesh_payload or _mat_key[1]!=mat_ids:
-   perf.inc('gpu.material_pack')
-   matpayload=np.column_stack((a[:,:3],a[:,7])).tobytes()
-   if matpayload!=_mat_payload:
-    perf.inc('gpu.mat_upload')
-    _mat_key=(None,None);_mat_payload=None
-    matbuf.write(matpayload);_mat_payload=matpayload
-   _mat_key=(_mesh_payload,mat_ids)
-  matmesh.render(vertices=len(a))
+  # Both geometry passes use the same positions and depth transform. The
+  # main geometry depth is already available to the overlay if there are no materials.
+  if use_materials:
+   perf.inc('gpu.material_pass')
+   matf.use();matf.clear(depth=1.,color=(0.,0.,0.,0.))
+   # A material buffer depends on mesh positions and material IDs, not the camera.
+   mat_ids=a[:,7].tobytes()
+   if _mat_key[0] is not _mesh_payload or _mat_key[1]!=mat_ids:
+    perf.inc('gpu.material_pack')
+    matpayload=np.column_stack((a[:,:3],a[:,7])).tobytes()
+    if matpayload!=_mat_payload:
+     perf.inc('gpu.mat_upload')
+     _mat_key=(None,None);_mat_payload=None
+     matbuf.write(matpayload);_mat_payload=matpayload
+    _mat_key=(_mesh_payload,mat_ids)
+   matmesh.render(vertices=len(a))
  ctx.disable(gl.DEPTH_TEST);out.use();geo.use();matgeo.use(location=1)
  for k,v in dict(finish=finish,selected=selected,ground=ground,count=len(blobs),nmats=min(8,len(palette))).items():prog[k].value=v
  prog['mtex'].value=1
@@ -203,9 +217,27 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
  prog['tint'].write(tt.tobytes())
  b=np.zeros((32,4),'f');b[:len(blobs)]=np.array(blobs).reshape(-1,4);prog['blobs'].write(b.tobytes())
  perf.inc('gpu.fullscreen_draw')
- vao.render(vertices=3)
+ if crop is None:
+  vao.render(vertices=3)
+  perf.inc('gpu.fullscreen_pixels',out.width*out.height)
+  perf.inc('gpu.readback')
+  perf.inc('gpu.readback_bytes',out.width*out.height*3)
+  return Image.frombytes('RGB',out.size,out.read(components=3,alignment=1))
+ # Only the final color pass is clipped. Lighting still samples full geometry,
+ # and the overlay still depth-tests against the full-sized depth buffer.
+ try:
+  out.scissor=window
+  vao.render(vertices=3)
+ finally:
+  out.scissor=None
+ w,h=window[2:]
+ perf.inc('gpu.fullscreen_pixels',w*h)
  perf.inc('gpu.readback')
- return Image.frombytes('RGB',out.size,out.read(components=3,alignment=1))
+ perf.inc('gpu.readback_bytes',w*h*3)
+ pixels=out.read(viewport=window,components=3,alignment=1)
+ im=Image.new('RGB',out.size)
+ im.paste(Image.frombytes('RGB',(w,h),pixels),crop[:2])
+ return im
 overlay_tex=ctx.texture(wh,4)
 clearbuf=ctx.framebuffer([overlay_tex])
 linesbuf=ctx.framebuffer([overlay_tex],depth)

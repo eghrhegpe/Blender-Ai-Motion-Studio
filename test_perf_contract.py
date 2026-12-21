@@ -84,9 +84,67 @@ class PerfContractTest(unittest.TestCase):
             self.assertIn("ceilings", spec, name)
 
     def test_camera_motion_does_not_repack_material_geometry(self):
-        measured = pp.scenario_camera_only(self.perf, self.gpu, self.fixture, frames=5)
-        self.assertEqual(measured["counters"]["gpu.render"], 5)
-        self.assertEqual(measured["counters"]["gpu.material_pack"], 1)
+        gpu = self.gpu
+        gpu.reset_upload_cache()
+        self.perf.reset()
+        rows = pp._cube_rows_for_film(self.fixture)
+        for n in range(5):
+            right, up, eye = pp.camera_basis(n)
+            gpu.render(rows, right, up, eye, (480,405), 180, (.3,.4,.5), 0, 0, 1, [],
+                       palette=[(.1,.1,.1), (.8,.2,.3)])
+        self.assertEqual(self.perf.get("gpu.render"), 5)
+        self.assertEqual(self.perf.get("gpu.material_pack"), 1)
+
+    def test_magnifier_fragment_window_matches_full_and_restores_next_render(self):
+        gpu = self.gpu
+        rows = pp._cube_rows_for_film(self.fixture)
+        clip = (330,270,630,540)
+        args = (rows, *pp.camera_basis(2), (473.8,409.1), 170.,
+                (.7,.45,.2), 0., 0., 1., [])
+        expected = gpu.render(*args)
+        self.perf.reset()
+        detail = gpu.render(*args,crop=clip)
+        self.assertTrue(expected.crop(clip).tobytes() == detail.crop(clip).tobytes())
+        self.assertEqual(self.perf.get("gpu.fullscreen_pixels"),300*270)
+        self.assertEqual(self.perf.get("gpu.readback_bytes"),300*270*3)
+        self.assertTrue(expected.tobytes() == gpu.render(*args).tobytes())
+
+    def test_no_selectable_palette_skips_second_draw_without_losing_depth(self):
+        import numpy as np
+
+        gpu = self.gpu
+        # Front triangle hides a line behind it. Palette entry zero is only a
+        # placeholder; even nonzero per-face slots must not leak into the image.
+        a = np.array([[-1., -1., .2, 0, 0, 1, 1, 1],
+                      [1., -1., .2, 0, 0, 1, 1, 1],
+                      [0., 1., .2, 0, 0, 1, 1, 1]], dtype="f")
+        points = np.array([[-.8, 0., -.2], [.8, 0., -.2],
+                           [-.8, -.12, .3], [.8, -.12, .3]])
+        edges = np.array([[0,1],[2,3]])
+
+        def draw(palette, show=True):
+            im=gpu.render([a],(1,0,0),(0,1,0),(0,0,1),(480,405),150,
+                          (.3,.4,.5),1.,0,1,[],palette=palette)
+            if show:
+                gpu.overlay(im,points,edges,[],[[],[0,1],[]],"EDGE")
+            return im.tobytes()
+
+        color = [(.1,.1,.1), (.9,.1,.1)]
+        for empty in ([], [(.1,.99,.1)]):
+            with self.subTest(palette=empty):
+                with patch.object(gpu,"_needs_material_pass",return_value=True):
+                    gpu.reset_upload_cache()
+                    old = draw(empty)
+                gpu.reset_upload_cache()
+                actual_color = draw(color)  # Poison the previous material texture.
+                self.assertNotEqual(old, actual_color)
+                self.perf.reset()
+                self.assertTrue(old == draw(empty))
+                self.assertEqual(self.perf.get("gpu.material_pass"),0)
+                self.assertEqual(self.perf.get("gpu.material_pack"),0)
+                self.assertEqual(self.perf.get("gpu.fullscreen_draw"),1)
+                self.assertTrue(actual_color == draw(color))
+                self.assertEqual(self.perf.get("gpu.material_pass"),1)
 
     def test_failed_material_write_does_not_leave_a_stale_cache_hit(self):
         import numpy as np
