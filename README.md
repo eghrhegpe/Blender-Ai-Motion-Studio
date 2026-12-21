@@ -145,10 +145,10 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 `python studio.py build goblet` 构建高脚花器（44 步 5 章，1 个物体，228 个暂停点）。路线与杯子课不同：实体 `CYL` 起形 → 5 圈 `CUT` 后逐环 `S`/`G Z` 塑出杯脚、细梗与杯腹外轮廓 → `FACE` + `I 0.03` + 5 组 `E Z`/`S` 在杯身里挖出曲面杯腔 → `SUB 1` + `SMOOTH`。只使用现有命令，零引擎改动。
 
 - 章节级 `expect` 覆盖每章包围盒尺寸 / 中心与 X、Y 对称；步骤级 `selection_world_span_ratio` 锁住杯脚外翻、梗中收腰、鼓腹三次关键缩放；细梗腰比（0.163）由成品证据复验。
-- 几何意图验收：[courses/goblet/README.md](courses/goblet/README.md)。`python courses/goblet/vessel_evidence.py <probe.json>` 读取 `courses/goblet/vessel_probe.py` 在 Blender 内对 `model.blend` 的实测：闭合、亏格 0、自相交 0、顶/底中轴射线分别命中内底（z≈1.041）与外底（z≈0.001）、径向壁厚 16–63 mm、最小内外表面距离 6.21 mm（口沿圆唇处）、杯腔体积 586.3 L、14 组控制环 / 9 个语义环匹配、杯脚 15 mm 容差内近似平整到 r≈0.44 m（全底高差 13.8 mm，不称完全平整）、内底放射纹保留为已知瑕疵。
-- `python test_goblet_intent.py` 用真实 Blender 跑正例（44 步课程）与两个负例：删掉「挖出杯腔」后的闭合实体（顶视射线击中顶盖）、旧 28 步开口管草案（boundary=0 但亏格 1）。`run_tests.py` 已把它列入核心门禁。
+- 几何意图验收：[courses/goblet/README.md](courses/goblet/README.md)。`python courses/goblet/vessel_evidence.py <probe.json>` 读取 `courses/goblet/vessel_probe.py`（schema 2）在 Blender 内对 `model.blend` 的实测：闭合、单连通、朝向一致、亏格 0、自相交 0、顶/底中轴与归一化射线命中内底（z≈1.041）/外底（z≈0.001）、径向壁厚 25.4–57.9 mm、面中心采样最近距离 19.66 mm / 法向射线最小 20.06 mm / 精确 tri-tri 真实最小壁厚 12.42 mm（口沿圆唇，z≈1.867）、连通泛洪分类 inner 672 / outer 1120 / rim 64、唯一杯口封盖后杯腔体积 572.9 L（96×96 射线交叉校验差 0.01%）、15 个真实拓扑控制环 / 10 个语义环按路径顺序一对一对齐、杯脚 15 mm 容差内近似平整到 r≈0.44 m（全底高差 13.8 mm，不称完全平整）、内底放射纹保留为已知瑕疵。
+- `python test_goblet_intent.py` 用真实 Blender 跑正例（44 步课程）与两个负例：删掉「挖出杯腔」后的闭合实体（分类阶段拒绝无腔体）、旧 28 步开口管草案（boundary=0 但亏格 1）。`python test_goblet_mutations.py` 再跑 13 个证据 JSON 变异 + 6 个真实模型变异（多余壳体、削薄、翻面、内底下移、环高交叉、杯脚朝内斜面），拒绝率 19/19；两套测试均列入 `run_tests.py` 核心门禁。
 - 暂停点从修正草案的 273 降到 228（−16.5%）：只把数值四舍五入到毫米并去掉尾零，未删步骤或按键。片尾与 [courses/goblet/README.md](courses/goblet/README.md) 给出高脚杯 / 高脚花器 / 高脚果盘的比例迁移表。
-- 变体实验（V2 候选，未并入正式 44 步）：[courses/goblet/variants/](courses/goblet/variants/) 用同一 44 步骨架实际生成并实测了高脚杯（273.2 L、最小壁厚 6.66 mm）与高脚果盘（419.5 L、最小壁厚 6.17 mm），均闭合亏格 0、9/9 语义环匹配；`support_crease.json` 原型在口沿加 `CREASE 0.5` 后最小壁厚 6.21→14.25 mm、求值总高 1.8838→1.8938 m。
+- 变体实验（V2 候选，未并入正式 44 步）：[courses/goblet/variants/](courses/goblet/variants/) 用同一 44 步骨架实际生成并实测了高脚杯（44 步/229 暂停点、266.7 L、真实最小壁厚 13.33 mm）与高脚果盘（44 步/228 暂停点、415.5 L、真实最小壁厚 12.33 mm），第 7 步 `CUT 5` 已补 `near` 且通过 `check.py` 可见性；两变体由独立静态 `variants/contracts.json` + 共享 `vessel_evidence_core.py` 验收（15 控制环 / 10 语义环），`test_goblet_variants.py` 还验证原生回放签名。`CREASE 0.5 / 1.0` 复核后真实最小壁厚反而降至 6.71 / 1.40 mm（z≈1.42 环向薄壁），已撤回旧「+129%」结论，不并入正式课程。
 
 ## 脱离 Motion Studio 重放
 

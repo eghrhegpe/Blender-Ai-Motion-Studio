@@ -34,7 +34,7 @@ def build(name, title, subtitle, R0, H, outer, waist_r, belly_r, belly_z,
     add(f"G Z {f(H / 2)}", "圆柱落地")
     add("APPLY", "应用缩放")
     add("TAB", "进入编辑模式")
-    add("CUT 5", "沿竖边环切 5 圈（6 等分）")
+    add("CUT 5", "沿竖边环切 5 圈（6 等分）", near=near(R0, H / 2, R0, H))
 
     bbox = R0
     for idx, (r, z, label, dz_frac) in enumerate((
