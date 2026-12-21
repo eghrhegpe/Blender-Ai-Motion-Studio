@@ -44,7 +44,8 @@ def plan(step):
         'BOUNDARY': [(16,.56)], 'TAB': [(16,.16)], 'EXIT': [(16,.17)],
         'PRE': [(12,.1),(46,.56)],
         'CUT': [(36,.13),(85,1.13),(124,1.59)],
-        'LOOP': [(46,.56)], 'CLEAR': [(16,.26)]
+        'LOOP': [(46,.56)], 'CLEAR': [(16,.26)],
+        'SUB': [(16,.15)], 'SMOOTH': [(12,.1),(57,.56)]
     }.get(op, [(12,.1),(57,.56)])
     assert len(keys)==len(schedule)
     return [Cue(f,j,keys[j],q) for j,(f,q) in enumerate(schedule)]

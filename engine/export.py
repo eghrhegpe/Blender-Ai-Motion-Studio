@@ -9,15 +9,19 @@ ops=bpy.ops
 topology=[None]*len(S)
 obs=[];snaps=[];meshes={}
 def snap():
+ # Snapshots use the evaluated mesh so SUB (subdivision) and SMOOTH show up here.
+ dg=bpy.context.evaluated_depsgraph_get()
  a=[]
  for ob in obs:
-  m=ob.data;m.calc_loop_triangles()
-  key=m.name+'-'+str(len(snaps)) if ob==obs[-1] else snaps[-1][len(a)][0]
+  ev=ob.evaluated_get(dg);m=ev.to_mesh();m.calc_loop_triangles()
+  key=ob.data.name+'-'+str(len(snaps)) if ob==obs[-1] else snaps[-1][len(a)][0]
   if key not in meshes:
    meshes[key]=[[*m.vertices[k].co,*(m.vertices[k].normal if t.use_smooth else t.normal)] for t in m.loop_triangles for k in t.vertices]
+  ev.to_mesh_clear()
   a.append([key,list(ob.location),list(ob.rotation_euler),list(ob.scale),ob.name])
  snaps.append(a)
 snap()
+in_edit=False
 for i,st in enumerate(S):
  op=st['op'];args=st['args']
  if op=='ADD':ops.mesh.primitive_cube_add()
@@ -33,7 +37,11 @@ for i,st in enumerate(S):
 
  elif op=='EXIT':ops.object.mode_set(mode='OBJECT')
  elif op=='APPLY':ops.object.transform_apply(location=False,rotation=False,scale=True)
- elif op in edit_ops:
+ elif op=='SUB':
+  mod=obs[-1].modifiers.new('细分曲面','SUBSURF');mod.levels=int(args[0]);mod.render_levels=int(args[0])
+ elif op=='SMOOTH':
+  for p in obs[-1].data.polygons:p.use_smooth=True
+ elif op in edit_ops or (in_edit and op in ('G','S','R')):
   rec=edit(obs[-1],st,topology[i-1])
   topology[i]=rec
   print(i,op,[len(rec[k]) for k in 'vef'],list(map(len,rec['sel'])))
@@ -43,6 +51,8 @@ for i,st in enumerate(S):
   if op=='S':ops.transform.resize(value=[val if axis in (None,k) else 1 for k in 'XYZ'])
   elif op=='R':ops.transform.rotate(value=math.radians(val),orient_axis=axis,orient_type='GLOBAL')
   else:ops.transform.translate(value=[val if axis==k else 0 for k in 'XYZ'])
+ if op=='TAB':in_edit=True
+ if op=='EXIT':in_edit=False
  if op in ('ADD','CYL','TOR','RAD','D','SEG'):
   ob=bpy.context.object;ob.name=st['name'] or (prior if op in ('RAD','SEG') else ob.name);obs.append(ob)
  bpy.context.view_layer.update();snap()
@@ -55,4 +65,3 @@ for ob in obs:
 (out/'topology.json').write_text(json.dumps(topology))
 (out/'mesh.json').write_text(json.dumps([meshes,snaps]),encoding='utf8')
 ops.wm.save_as_mainfile(filepath=str(out/'model.blend'))
-
