@@ -23,6 +23,34 @@ with sync_playwright() as pw:
     for step in [24, 61]:
         seek(page.evaluate('n=>ir.steps[n-1].start+5', step))
         assert page.evaluate("canvas.dataset.focus==='目标轮廓' && ir.steps[i].focus.edges.length===4")
+    def camera():
+        return page.evaluate("""()=>{
+          const program=gl.getParameter(gl.CURRENT_PROGRAM)
+          return ['center','eye','scale','pan'].map(k=>Array.from(gl.getUniform(program,gl.getUniformLocation(program,k))))
+        }""")
+
+    for n in [24, 61, 63]:
+        start, duration = page.evaluate('n=>Object.values(ir.steps[n].camera)', n)
+        seek(start)
+        wide = picture()
+        seek(start+duration//2)
+        mid = picture()
+        matrix = camera()
+        seek(start+duration)
+        assert picture() != mid != wide
+        seek(start+duration//2)
+        assert camera() == matrix
+        from PIL import Image, ImageChops
+        from io import BytesIO
+        diff = ImageChops.difference(Image.open(BytesIO(mid)), Image.open(BytesIO(picture())))
+        assert max(high for low, high in diff.getextrema()) <= 2
+        seek(start-1)
+        page.emulate_media(reduced_motion="reduce")
+        seek(start+duration//2)
+        still = camera()
+        seek(start+duration//2+1)
+        assert camera() == still
+        page.emulate_media(reduced_motion="no-preference")
     seek(10575)
     assert page.evaluate("canvas.dataset.focus==='倒角细节'")
     initial = picture()
