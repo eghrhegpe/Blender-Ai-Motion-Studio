@@ -133,8 +133,8 @@ def edit(ob,step,previous):
             focus=world@center(item)
             if step['near']:
                 # near selects both the face and the click point on it; keeps a target clear of an occluding stem or hub.
-                bounds=[(min(v.co[j] for v in bm.verts),max(v.co[j] for v in bm.verts)) for j in range(3)]
-                hint=Vector([lo+(hi-lo)*(x+1)/2 for (lo,hi),x in zip(bounds,step['near'])])
+                extent=[(min(v.co[j] for v in bm.verts),max(v.co[j] for v in bm.verts)) for j in range(3)]
+                hint=Vector([lo+(hi-lo)*(x+1)/2 for (lo,hi),x in zip(extent,step['near'])])
                 p0=hint-item.normal*item.normal.dot(hint-item.calc_center_median())
                 if all((l.link_loop_next.vert.co-l.vert.co).cross(p0-l.vert.co).dot(item.normal)>=-1e-6 for l in item.loops):
                     focus=world@p0
