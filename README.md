@@ -141,22 +141,19 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - 顶层 `materials` 声明最多 8 个材质槽（name + 0–1 的 color）；`MAT 1` 给选中对象/面指定材质槽，`LINKMAT 1`（Ctrl+L 关联材质）把当前对象全部分配到指定材质槽。导出 mesh.json 第 7 列写面材质索引，GPU 用单独一趟 `matgeo` 材质索引纹理 + `mats[8]` 调色板逐面着色；与原 per-object `colors` 的 `tint[8]` 共存：物体色作底，面材质槽非 0 时覆盖。
 - `PS 0.86 0.45` 保留比例编辑缩放（`O` 开启、`S` 加数值、第二参数为影响半径）；`SPLIT`/`WIRE` 仍可继续作为旧课程可选能力使用。
 
-## 回转器型课程（courses/goblet）
+## 高脚花器 FILL 正式版（courses/goblet）
 
-`python studio.py build goblet` 构建高脚花器（44 步 5 章，1 个物体，228 个暂停点）。路线与杯子课不同：实体 `CYL` 起形 → 5 圈 `CUT` 后逐环 `S`/`G Z` 塑出杯脚、细梗与杯腹外轮廓 → `FACE` + `I 0.03` + 5 组 `E Z`/`S` 在杯身里挖出曲面杯腔 → `SUB 1` + `SMOOTH`。只使用现有命令，零引擎改动。
+`python studio.py preview goblet` 预览 35 步 5 章的高脚花器正式版（1 个物体，207 个暂停点，37 张预览帧）：32 边开放圆环起底，`E Z` + `S XY` 逐圈挤出杯脚、细梗、杯腹与杯口，`LOOP` 选 32 边底部边界环后 `FILL` 补 1 个 n-gon 封底，再 `SUB 1` → `SOLID 0.02 -1` → `SMOOTH` 得到均匀 20 mm 薄壳。第 1 章 `G Z 0.02` 使求值外底落在 z≈0.001 m；第 4 章用 `expect.modifiers []` 与三条射线验证“杯口开放、杯底封闭、控制网格单层杯壁”，第 5 章用 `expect.modifiers ['SUBSURF','SOLIDIFY']` 与四条射线验证双层底、±X 壁厚与开口到底。
 
-- 章节级 `expect` 覆盖每章包围盒尺寸 / 中心与 X、Y 对称；步骤级 `selection_world_span_ratio` 锁住杯脚外翻、梗中收腰、鼓腹三次关键缩放；细梗腰比（0.163）由成品证据复验。
-- 几何意图验收：[courses/goblet/README.md](courses/goblet/README.md)。`python courses/goblet/vessel_evidence.py <probe.json>` 读取 `courses/goblet/vessel_probe.py` 在 Blender 内对 `model.blend` 的实测：闭合、亏格 0、自相交 0、顶/底中轴射线分别命中内底（z≈1.041）与外底（z≈0.001）、径向壁厚 16–63 mm、最小内外表面距离 6.21 mm（口沿圆唇处）、杯腔体积 586.3 L、14 组控制环 / 9 个语义环匹配、杯脚 15 mm 容差内近似平整到 r≈0.44 m（全底高差 13.8 mm，不称完全平整）、内底放射纹保留为已知瑕疵。
-- `python test_goblet_intent.py` 用真实 Blender 跑正例（44 步课程）与两个负例：删掉「挖出杯腔」后的闭合实体（顶视射线击中顶盖）、旧 28 步开口管草案（boundary=0 但亏格 1）。`run_tests.py` 已把它列入核心门禁。
-- 暂停点从修正草案的 273 降到 228（−16.5%）：只把数值四舍五入到毫米并去掉尾零，未删步骤或按键。片尾与 [courses/goblet/README.md](courses/goblet/README.md) 给出高脚杯 / 高脚花器 / 高脚果盘的比例迁移表。
-- 变体实验（V2 候选，未并入正式 44 步）：[courses/goblet/variants/](courses/goblet/variants/) 用同一 44 步骨架实际生成并实测了高脚杯（273.2 L、最小壁厚 6.66 mm）与高脚果盘（419.5 L、最小壁厚 6.17 mm），均闭合亏格 0、9/9 语义环匹配；`support_crease.json` 原型在口沿加 `CREASE 0.5` 后最小壁厚 6.21→14.25 mm、求值总高 1.8838→1.8938 m。
+- 几何意图验收与对照记录：[courses/goblet/README.md](courses/goblet/README.md)。`python courses/goblet/vessel_probe.py` 实测：闭合、亏格 0、自相交 0、内底 z≈0.021 m / 外底 z≈0.001 m（腔深 1.839 m）、杯腔容积 891.1 L、径向壁厚 19.9–20.3 mm、最小内外表面距离 13.82 mm、杯脚 15 mm 接触半径 0.46 m、杯脚高差 11.71 mm、13 组控制环 / 8 个语义环匹配。`python courses/goblet/compare_candidates.py` 生成同条件剖面 / 成片 / 证据对照图。
+- `python test_goblet_intent.py` 用真实 Blender 跑 FILL 正例与去掉 `FILL` 的负例，并同时复验保留的 cavity 基线（正例 + 去掉挖腔的实体 + 旧开口管草案）；`run_tests.py` 已列入核心门禁。
+- 保留对照：[courses/goblet_cavity](courses/goblet_cavity/README.md) 完整保存 44 步 / 228 暂停点的 cavity 挖腔方案及其探针、证据、负例、高脚杯 / 高脚果盘 / 口沿折痕变体与比例迁移表。两版同条件实测：FILL 用少 20.5% 步骤得到更均匀壁厚、更平杯脚与完整内腔，代价是求值面数约为 cavity 的 1.7 倍（3200 面对 1856 面）。
 
-## 拓扑编辑课程（courses/lamp 与 courses/goblet_fill）
+## 拓扑编辑课程（courses/lamp 与 courses/goblet）
 
-`python studio.py preview lamp` 预览 44 步 4 章的蘑菇台灯 V3：保留 V2 外观、配色与材质，灯罩在顶面逐圈挤出后用 `FACE` 选底面、`DELETE_FACE` 仅删面留下 32 边开口，再按 `SUBSURF → SOLIDIFY 0.025 → BEVEL 0.012` 得到真实薄壳，并把薄圆柱扩散片嵌入灯罩下沿（z=1.44–1.48 m）。`python studio.py preview goblet_fill` 预览 35 步 5 章的 FILL 候选版（与正式 `courses/goblet` 44 步 cavity 版待同条件对照定版）：开放环逐圈挤出，`LOOP` 选 32 边底环后 `FILL` 补一个 n-gon 封底，再 `SUBSURF → SOLIDIFY 0.02` 得到封闭杯底与开放杯口。两门课都用章节级 `expect.rays` 验证“开口/封闭/壁厚”几何意图，用 `expect.modifiers` 验证修改器顺序。
+`python studio.py preview lamp` 预览 44 步 4 章的蘑菇台灯 V3（196 个暂停点）：保留 V2 外观、配色与材质，灯罩在顶面逐圈挤出后用 `FACE` 选底面、`DELETE_FACE` 仅删面留下 32 边开口，再按 `SUBSURF → SOLIDIFY 0.025 → BEVEL 0.012` 得到真实薄壳，并把薄圆柱扩散片嵌入灯罩下沿（z=1.44–1.48 m）。灯罩与花器都用章节级 `expect.rays` 验证“开口/封闭/壁厚”几何意图，用 `expect.modifiers` 验证修改器顺序。
 
 `python courses/lamp/evidence_sheets.py --v2-preview <V2 preview 目录>` 从两份 preview 的求值网格生成 x=0 真实剖面、V2/V3 前后对照与修改器顺序拼图，写到 `build/topology-report/`。改动清单、测试结果、性能拆解与剩余风险见[拓扑原语实验交接](docs/TOPOLOGY_OPS_HANDOFF.md)。
-
 
 ## 脱离 Motion Studio 重放
 
