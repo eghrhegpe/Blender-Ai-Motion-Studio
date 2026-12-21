@@ -1,10 +1,10 @@
 const canvas=document.querySelector('#model'), gl=canvas.getContext('webgl2',{antialias:true,alpha:true})
 let initialized=false
-function show(n){
+function show(n,pose){
  initialized=true
  canvas.dataset.step=n
  if(!gl){document.querySelector('#help').textContent='请启用 WebGL 2 硬件加速';return}
- viewport.load(n)
+ viewport.load(n,pose)
 }
 const viewport=gl&&(()=>{
  const [pieces,frames]=geometry, program=gl.createProgram()
@@ -50,26 +50,43 @@ const viewport=gl&&(()=>{
  let az,el,zoom,pan,frame,center,radius,batches=[],wire=false,solo=false
  const btn=id=>document.querySelector('#'+id)
  function reset(){az=.57;el=.46;zoom=1;pan=[0,0];draw()}
- function load(n){
-  frame=n
-  const all=frames.at(n),objects=solo?all.slice(-1):all
+ function load(n,pose){
+  frame=[n,pose]
+  const all=pose?(pose[2]?frames[pose[2]-1]:[]):frames.at(-1),objects=solo?all.slice(-1):all
+  if(!all.length){
+   center=null;batches=[];gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+   btn('object').textContent='空场景'
+   return
+  }
   let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
   const bins=Array.from({length:6},()=>[])
   objects.forEach(([key,name],idx)=>{
-   const [verts,edges,tris,[vs,es,fs]]=pieces[key],active=idx===objects.length-1&&n>=0
+   const [base,edges,tris]=pieces[key],active=idx===objects.length-1&&!!pose
+   const verts=active&&pose[3]||base,[vs,es,fs]=active?pose[4]:[[],[],[]]
    const faces=new Set(fs),lines=new Set(es)
    for(const p of verts)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
    for(const [a,b,c,f] of tris) bins[active?faces.has(f)?2:1:0].push(...verts[a],...verts[b],...verts[c])
    edges.forEach(([a,b],j)=>bins[active&&lines.has(j)?4:3].push(...verts[a],...verts[b]))
    if(active)for(const j of vs)bins[5].push(...verts[j])
   })
+  // Keep translation and uniform scaling visible even for a single object.
+  if(pose){
+   for(const index of [n-1,n]){
+    if(index<0)continue
+    const [key,name]=frames[index].at(-1)
+    if(solo&&name!==all.at(-1)[1])continue
+    for(const p of pieces[key][0])for(let k=0;k<3;k++){
+     lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])
+    }
+   }
+  }
   center=lo.map((x,k)=>(x+hi[k])/2)
   radius=Math.max(.00001,Math.hypot(...hi.map((x,k)=>x-lo[k]))/2)
   const data=new Float32Array(bins.flat())
   gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
   let offset=0
   batches=bins.map(b=>{const start=offset;offset+=b.length/3;return [start,b.length/3]})
-  btn('object').textContent=(n<0&&!solo?'整体':all.at(-1)[1])+'　·　'+objects.length+' 件'
+  btn('object').textContent=(!pose&&!solo?'整体':all.at(-1)[1])+'　·　'+objects.length+' 件'
   draw()
  }
  const colors=[[.76,.83,.87],[.48,.93,.85],[1,.65,.27],[.08,.16,.19],[1,.54,.13],[1,.74,.32]]
@@ -82,7 +99,7 @@ const viewport=gl&&(()=>{
   const scale=.85*zoom*Math.min(w,h)/radius
   gl.uniform3f(loc('scale'),scale/w,scale/h,.8/radius)
   batches.forEach(([start,count],k)=>{
-   if(!count||k===3&&!wire)return
+   if(!count||k===3&&!wire&&batches.slice(0,3).some(b=>b[1]))return
    if(k<3)gl.enable(gl.POLYGON_OFFSET_FILL);else gl.disable(gl.POLYGON_OFFSET_FILL)
    gl.uniform1i(loc('solid'),k<3?1:0);gl.uniform3fv(loc('tint'),colors[k])
    gl.drawArrays(k<3?gl.TRIANGLES:k<5?gl.LINES:gl.POINTS,start,count)
@@ -104,7 +121,7 @@ const viewport=gl&&(()=>{
  canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0015))}
  canvas.ondblclick=btn('home').onclick=reset
  btn('wire').onclick=function(){this.setAttribute('aria-pressed',wire=!wire);draw()}
- btn('isolate').onclick=function(){this.setAttribute('aria-pressed',solo=!solo);reset();load(frame)}
+ btn('isolate').onclick=function(){this.setAttribute('aria-pressed',solo=!solo);reset();load(...frame)}
  reset()
  return {load}
 })()

@@ -1,3 +1,4 @@
+from lesson_ir import snapshot
 import overlay
 from scene import *
 import gpu
@@ -31,9 +32,7 @@ def cage(i):
 def data(t):
  i=max(0,sum(t>=b for b in starts)-1);q=t-starts[i];op=S[i]['op'];q*=2/duration(op)
  u=ease((q-.47)/1.15)
- prev=snaps[i];curr=snaps[i+1]
- if op in ('ADD','CYL','TOR','SEG','CIRC') and q<.85:curr=prev
- if op=='CUT' and q<1.12 or (op in ('I','E','BEVEL') or (op=='S' and S[i]['in_edit'])) and q<.48 or op=='APPLY' and q<.55:curr=prev
+ prev=snaps[i];curr=snaps[snapshot(i,q)]
  rows=[];blobs=[];names=[]
  for j,(key,loc,rot,scale,name) in enumerate(curr):
   names.append(name)

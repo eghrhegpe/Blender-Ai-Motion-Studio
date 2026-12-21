@@ -42,6 +42,14 @@ def playback(browser, html, count, cues):
         page.wait_for_function("""n=>!v.seeking && i===n && +canvas.dataset.step===n
                                 && gl.getError()===0""", arg=n, timeout=5000)
     assert page.evaluate("geometry[1].length") == count
+    page.click("#after")
+    page.wait_for_function("!v.seeking && displayed===ir.steps[0].start+ir.steps[0].length-1")
+    page.click("#backFrame")
+    page.wait_for_function("!v.seeking && displayed===ir.steps[0].start+ir.steps[0].length-2")
+    page.keyboard.press("ArrowRight")
+    page.wait_for_function("!v.seeking && displayed===ir.steps[0].start+ir.steps[0].length-1")
+    page.click("#before")
+    page.wait_for_function("!v.seeking && displayed===ir.steps[0].start && previousPose[2]===0")
     page.click("#isolate")
     assert page.locator("#isolate").get_attribute("aria-pressed") == "true"
     assert not errors, errors

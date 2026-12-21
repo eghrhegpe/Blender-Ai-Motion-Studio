@@ -1,3 +1,4 @@
+from lesson_ir import sample
 from film import *
 ink='#0c1419';panel='#121d23';aqua='#79e3d1';dim='#9bafb6';paper='#f4f7f5';amber='#ffb460'
 from timeline import *
@@ -42,12 +43,11 @@ def viewport(t,view):
 def shot(t):
  if t<intro:return hero(t)
  if t>=last:return hero(t-last,True)
- i=max(j for j,b in enumerate(starts12) if b<=round(t*FPS))
+ moment=sample(round(t*FPS))
+ i,f,cue,q=moment.step,moment.local,moment.cue,moment.phase
  st=S[i];op=st['op'];r=st['chapter']
- f=round(t*FPS)-starts12[i]
  elapsed=f/FPS
- cue,q=state(i,f)
- im=viewport(starts[i]+q*duration(op)/2,viewtime(i,f,q)).copy();d,tx,box=draw(im)
+ im=viewport(moment.scene_time,viewtime(i,f,q)).copy();d,tx,box=draw(im)
  box(960,0,480,810,panel)
  tx(1002,85,L['title']+'    /    '+R[r]['title'],19,aqua)
  tx(1396,85,f'{i+1:02}  /  {len(S)}',19,dim,'rm')
