@@ -129,13 +129,14 @@
 - `courses/tshirt-b/tools/audit_blend.py`：壁厚统计新增 `within_1_3mm`。
 - `courses/tshirt-b/tools/compose_evidence.py`：可复现生成 A/B 证据图版。
 - `courses/tshirt-b/evidence/*`：按 64 步 / 2 mm / 前领下挖版本刷新截图与审计数据。
+- `courses/catalog.json`：登记 `tshirt-b` 到 `apparel` 分类，满足主线课程目录覆盖测试。
 - `courses/tshirt-b/REPORT.md`：本报告。
 
 **测试结果**
 
 - `preview tshirt-b`：`64 steps; 376 pause points; geometry OK`。
 - `python test_edits.py`：通过（含多面选择、删除面、镜像焊接、非法参数、拓扑契约正反例、合成三角面自相交数学测试）。
-- 默认测试套件 `python run_tests.py --keep-going --blender /home/user/blender-5.2.5-linux-x64/blender`：9 项全部 PASS（`test_docs.py`、`test_perf_contract.py`、`test_perf_verdict`、unit tests、`test_edits.py`、`test_native_replay.py`、`test_bow_intent.py`、`test_goblet_intent.py`、`test_course.py`）。
+- 默认测试套件 `python run_tests.py --keep-going --blender /home/user/blender-5.2.5-linux-x64/blender`：10 项全部 PASS（`test_docs.py`、`test_perf_contract.py`、`test_perf_verdict`、unit tests 70 项、`test_edits.py`、`test_topology_ops.py`、`test_native_replay.py`、`test_bow_intent.py`、`test_goblet_intent.py`、`test_course.py`）。
 - 审计：实体化前 `components=1, boundaries=4 (48/48/24/24), euler=-2, nonmanifold=0, self_intersections=0`；实体化后 `components=1, boundaries=0, euler=-4, nonmanifold=0, self_intersections=0`；壁厚中位数 1.89 mm、P90 1.98 mm。
 
 **未解决风险**
