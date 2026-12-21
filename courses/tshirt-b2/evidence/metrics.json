@@ -1,0 +1,347 @@
+{
+  "B": {
+    "chapters": 6,
+    "steps_per_chapter": [
+      10,
+      19,
+      15,
+      8,
+      4,
+      1
+    ],
+    "steps": 57,
+    "pause_points": 334,
+    "timings_s": {
+      "blender-export": 4.85,
+      "geometry-check": 2.76,
+      "preview-frames": 10.52
+    },
+    "vert_steps": 7,
+    "vert_targets": 42,
+    "numeric_tokens": 38,
+    "numeric_chars": 204,
+    "control_cage": {
+      "verts": 42,
+      "edges": 71,
+      "faces": 30
+    },
+    "final": {
+      "verts": 3084,
+      "edges": 6176,
+      "faces": 3088,
+      "components": 1,
+      "boundaries": 0,
+      "euler": -4,
+      "nonmanifold": 0,
+      "self_intersections": 0,
+      "volume": 0.003827,
+      "area": 1.93105,
+      "bbox": [
+        0.8914,
+        0.3001,
+        0.6816
+      ]
+    },
+    "pre_solidify": {
+      "verts": 1542,
+      "edges": 3016,
+      "faces": 1472,
+      "components": 1,
+      "boundaries": 4,
+      "euler": -2,
+      "loops": [
+        {
+          "edges": 48,
+          "center": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "size": [
+            0.4976,
+            0.2843,
+            0.0
+          ]
+        },
+        {
+          "edges": 48,
+          "center": [
+            0.0,
+            0.0,
+            0.68
+          ],
+          "size": [
+            0.2006,
+            0.1146,
+            0.0
+          ]
+        },
+        {
+          "edges": 24,
+          "center": [
+            0.4314,
+            0.0,
+            0.458
+          ],
+          "size": [
+            0.0282,
+            0.1215,
+            0.1097
+          ]
+        },
+        {
+          "edges": 24,
+          "center": [
+            -0.4314,
+            0.0,
+            0.458
+          ],
+          "size": [
+            0.0282,
+            0.1215,
+            0.1097
+          ]
+        }
+      ]
+    },
+    "thickness_mm": {
+      "samples": 252000,
+      "median": 3.86,
+      "p10": 0.46,
+      "p90": 3.98,
+      "min": 0.3,
+      "max": 43.55,
+      "within_2_6mm": 794.0
+    }
+  },
+  "B2": {
+    "chapters": 6,
+    "steps_per_chapter": [
+      10,
+      19,
+      19,
+      11,
+      4,
+      1
+    ],
+    "steps": 64,
+    "pause_points": 382,
+    "timings_s": {
+      "blender-export": 5.06,
+      "geometry-check": 2.68,
+      "preview-frames": 11.03
+    },
+    "vert_steps": 9,
+    "vert_targets": 48,
+    "numeric_tokens": 44,
+    "numeric_chars": 231,
+    "control_cage": {
+      "verts": 42,
+      "edges": 71,
+      "faces": 30
+    },
+    "final": {
+      "verts": 3468,
+      "edges": 6944,
+      "faces": 3472,
+      "components": 1,
+      "boundaries": 0,
+      "euler": -4,
+      "nonmanifold": 0,
+      "self_intersections": 0,
+      "volume": 0.002986,
+      "area": 2.00697,
+      "bbox": [
+        0.8816,
+        0.3052,
+        0.6964
+      ]
+    },
+    "pre_solidify": {
+      "verts": 1734,
+      "edges": 3400,
+      "faces": 1664,
+      "components": 1,
+      "boundaries": 4,
+      "euler": -2,
+      "loops": [
+        {
+          "edges": 48,
+          "center": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "size": [
+            0.5243,
+            0.2996,
+            0.0
+          ]
+        },
+        {
+          "edges": 48,
+          "center": [
+            0.0,
+            0.0,
+            0.6635
+          ],
+          "size": [
+            0.1926,
+            0.1035,
+            0.065
+          ]
+        },
+        {
+          "edges": 24,
+          "center": [
+            0.426,
+            0.0,
+            0.4305
+          ],
+          "size": [
+            0.029,
+            0.1183,
+            0.1149
+          ]
+        },
+        {
+          "edges": 24,
+          "center": [
+            -0.426,
+            0.0,
+            0.4305
+          ],
+          "size": [
+            0.029,
+            0.1183,
+            0.1149
+          ]
+        }
+      ]
+    },
+    "thickness_mm": {
+      "samples": 449000,
+      "median": 2.87,
+      "p10": 0.4,
+      "p90": 2.97,
+      "min": 0.31,
+      "max": 58.0,
+      "within_2_6mm": 771.0
+    }
+  },
+  "C": {
+    "chapters": 6,
+    "steps_per_chapter": [
+      10,
+      7,
+      12,
+      8,
+      4,
+      1
+    ],
+    "steps": 42,
+    "pause_points": 188,
+    "timings_s": {
+      "blender-export": 3.4,
+      "geometry-check": 2.49,
+      "preview-frames": 8.24
+    },
+    "vert_steps": 0,
+    "vert_targets": 0,
+    "numeric_tokens": 24,
+    "numeric_chars": 106,
+    "control_cage": {
+      "verts": 42,
+      "edges": 71,
+      "faces": 30
+    },
+    "final": {
+      "verts": 3084,
+      "edges": 6176,
+      "faces": 3088,
+      "components": 1,
+      "boundaries": 0,
+      "euler": -4,
+      "nonmanifold": 0,
+      "self_intersections": 0,
+      "volume": 0.003827,
+      "area": 1.93101,
+      "bbox": [
+        0.8913,
+        0.3001,
+        0.6816
+      ]
+    },
+    "pre_solidify": {
+      "verts": 1542,
+      "edges": 3016,
+      "faces": 1472,
+      "components": 1,
+      "boundaries": 4,
+      "euler": -2,
+      "loops": [
+        {
+          "edges": 48,
+          "center": [
+            -0.0,
+            0.0,
+            -0.0
+          ],
+          "size": [
+            0.4975,
+            0.2843,
+            0.0
+          ]
+        },
+        {
+          "edges": 48,
+          "center": [
+            0.0,
+            0.0,
+            0.68
+          ],
+          "size": [
+            0.2006,
+            0.1146,
+            0.0
+          ]
+        },
+        {
+          "edges": 24,
+          "center": [
+            0.4314,
+            0.0,
+            0.458
+          ],
+          "size": [
+            0.0282,
+            0.1215,
+            0.1097
+          ]
+        },
+        {
+          "edges": 24,
+          "center": [
+            -0.4314,
+            0.0,
+            0.458
+          ],
+          "size": [
+            0.0282,
+            0.1215,
+            0.1097
+          ]
+        }
+      ]
+    },
+    "thickness_mm": {
+      "samples": 252000,
+      "median": 3.86,
+      "p10": 0.46,
+      "p90": 3.98,
+      "min": 0.3,
+      "max": 43.55,
+      "within_2_6mm": 794.0
+    }
+  }
+}

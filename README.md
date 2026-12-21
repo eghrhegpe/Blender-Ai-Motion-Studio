@@ -148,6 +148,14 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - 方案 A 保留在 `course-tshirt` 分支作为对照（84 步 6 章，`courses/tshirt/tshirt.json`）；A/B 对照结论与核查数据见 `courses/tshirt-b/REPORT.md`，截图在 `courses/tshirt-b/evidence/`。
 - 复现拓扑审计：`MOTION_STUDIO_BLENDER=<blender> python studio.py preview tshirt-b` 后运行 `courses/tshirt-b/tools/audit_blend.py`（Blender 后台脚本，参数为 `model.blend 输出.json 标签`）；截图脚本为 `courses/tshirt-b/tools/render_evidence.py`（参数为 `model.blend 输出目录 A|B`）。
 
+## 短袖 T 恤方案 B2（courses/tshirt-b2）
+
+`python studio.py preview tshirt-b2` 检查造型优化草案（64 步 6 章，382 个暂停点，保留 B 的连续分支拓扑）：沿用 7 列 × 6 排半身控制网格与肩侧挤出袖子，只调整控制点与局部步骤——领围收至 0.36 并 `E Z 0.016` 挤出集成领边、`S Y 0.94` 内收；前领中央 4 点下降 0.065 m、两侧 2 点下降 0.030 m 形成前低后高圆领；肩线排上抬 0.035 m；袖子沿 +X 分段挤出并累计下垂约 0.063 m，末端 `S YZ 0.96` 后 `DEL` 留袖口；`MIRROR 0.001` 焊接、`SUB 2`、`SMOOTH`、`SOLIDIFY 0.003` 生成 3 mm 布料厚度。顶层 `material: "fabric"` 走通用低高光织物着色路径（`engine/gpu.py` 的可选 uniform，不改默认 satin/glaze 外观）。
+
+- 验收：实体化前 1 个连通分量、4 个边界环（领口 48 边、下摆 48 边、左右袖口各 24 边）、Euler −2、自相交 0；最终 1 个连通闭合壳、Euler −4、非流形 0、自相交 0、厚度中位数 2.87 mm。第 3、4 章移除 Y 轴完全对称断言；第 5、6 章只保留 X 对称（真实前低后高领口）。
+- 对照与证据：[courses/tshirt-b2/REPORT.md](courses/tshirt-b2/REPORT.md)、`courses/tshirt-b2/evidence/`（同机位 B/B2/C 视图、审计、性能探针与浏览器回放记录）。
+- 复现：`python studio.py preview tshirt-b2 --blender <blender>`；`courses/tshirt-b2/tools/audit_blend.py` 与 `render_evidence.py` 可复算审计和截图。
+
 ## 回转器型课程（courses/goblet）
 
 `python studio.py build goblet` 构建高脚花器（44 步 5 章，1 个物体，228 个暂停点）。路线与杯子课不同：实体 `CYL` 起形 → 5 圈 `CUT` 后逐环 `S`/`G Z` 塑出杯脚、细梗与杯腹外轮廓 → `FACE` + `I 0.03` + 5 组 `E Z`/`S` 在杯身里挖出曲面杯腔 → `SUB 1` + `SMOOTH`。只使用现有命令，零引擎改动。
