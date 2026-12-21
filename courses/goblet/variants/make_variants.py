@@ -23,11 +23,8 @@ def near(r, z, bbox_r, H):
     return [round(x / bbox_r, 6), round(y / bbox_r, 6), round((z - H / 2) / (H / 2), 6)]
 
 
-MANIFEST = {}
-
-
 def build(name, title, subtitle, R0, H, outer, waist_r, belly_r, belly_z,
-          inset, depths, inner_scales, volume_liters):
+          inset, depths, inner_scales):
     r1, z1, r2, z2, r3, z3, r4, z4, r5, z5 = outer
     steps = []
     add = lambda cmd, title, **kw: steps.append({"cmd": cmd, "title": title, **kw})
@@ -93,13 +90,6 @@ def build(name, title, subtitle, R0, H, outer, waist_r, belly_r, belly_z,
         "chapters": chapters,
     }
     (HERE / f"{name}.json").write_text(json.dumps(lesson, ensure_ascii=False, indent=1), encoding="utf-8")
-    z_mid = (z3 + z4) / 2
-    MANIFEST[name] = {
-        "R0": R0, "H": H, "inset": inset,
-        "rings": [[0.0, R0], [z1, r1], [z2, r2], [z3, r3], [z_mid, waist_r],
-                  [z4, r4], [z5, r5], [belly_z, belly_r], [H, R0]],
-        "volume_liters": volume_liters,
-    }
     print(name, sum(len(c["steps"]) for c in chapters), "steps")
 
 
@@ -111,7 +101,6 @@ def main():
         waist_r=0.065, belly_r=0.48, belly_z=1.40,
         inset=0.03, depths=(0.17, 0.24, 0.23, 0.068, 0.026),
         inner_scales=(1.039, 1.071, 0.66, 0.70, 0.55),
-        volume_liters=(200, 350),
     )
     build(
         "goblet_compote", "高脚果盘（变体实验）", "短梗、宽口、浅腹",
@@ -120,10 +109,8 @@ def main():
         waist_r=0.105, belly_r=0.78, belly_z=0.66,
         inset=0.03, depths=(0.10, 0.12, 0.10, 0.07, 0.04),
         inner_scales=(1.039, 1.071, 1.12, 0.85, 0.70),
-        volume_liters=(350, 500),
     )
-    (HERE / "variants_manifest.json").write_text(
-        json.dumps(MANIFEST, ensure_ascii=False, indent=1), encoding="utf-8")
+
 
 
 if __name__ == "__main__":

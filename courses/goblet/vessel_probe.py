@@ -777,10 +777,16 @@ def main():
         zlist = [floor_z + (zmax - floor_z) * f for f in (0.15, 0.30, 0.45, 0.60, 0.75, 0.88)]
         wall["radial_distribution"] = radial_wall_rows(bvh, zlist)
     wall["radial_wall_at_heights"] = radial_wall_rows(bvh, [1.15, 1.30, 1.45, 1.60, 1.75, 1.85])
+    inner_zs = [bm.faces[i].calc_center_median().z for i in inner_ids]
+    outer_zs = [bm.faces[i].calc_center_median().z for i in outer_ids]
     wall["classification"] = {
         "inner_faces": len(inner_ids), "outer_faces": len(outer_ids),
         "rim_faces": len(rim_ids), "inner_components": len(inner_comps),
         "outer_components": len(outer_comps), "rim_components": len(rim_comps),
+        "inner_min_z": None if not inner_zs else round(min(inner_zs), 4),
+        "inner_max_z": None if not inner_zs else round(max(inner_zs), 4),
+        "outer_min_z": None if not outer_zs else round(min(outer_zs), 4),
+        "outer_max_z": None if not outer_zs else round(max(outer_zs), 4),
         "boundary_loops": loop_info["loop_count"],
         "boundary_loop_detail": loop_info["loops"],
         "boundary_edges": loop_info["boundary_edges"],

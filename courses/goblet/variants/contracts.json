@@ -1,0 +1,318 @@
+{
+  "goblet_cup": {
+    "rays": {
+      "inner_floor_z": [
+        1.12,
+        1.2
+      ],
+      "underside_z": [
+        -0.001,
+        0.005
+      ],
+      "top_bottom_min_gap_m": 0.6,
+      "cavity_depth_min_m": 0.6,
+      "top_norm_max_rise_m": 0.15,
+      "bottom_norm_z_slack_m": 0.02
+    },
+    "wall": {
+      "face_center_m": [
+        0.012,
+        0.045
+      ],
+      "normal_ray_min_m": [
+        0.012,
+        0.045
+      ],
+      "normal_ray_median_m": [
+        0.025,
+        0.08
+      ],
+      "true_min_m": [
+        0.008,
+        0.025
+      ],
+      "radial_distribution_m": [
+        0.015,
+        0.12
+      ],
+      "radial_min_rows": 4
+    },
+    "cavity": {
+      "volume_m3": [
+        0.23,
+        0.3
+      ],
+      "boundary_loops": 1,
+      "boundary_edges_min": 32,
+      "cap_faces": 1,
+      "crosscheck_rel_diff_max": 0.02,
+      "inner_min_z_m": [
+        1.08,
+        1.25
+      ]
+    },
+    "loops": {
+      "count_min": 15,
+      "graph_is_path": true,
+      "angular_uniform": true,
+      "radial_rel_std_max": 0.02,
+      "semantic": [
+        {
+          "label": "底面",
+          "z": 0.0,
+          "r": 0.4,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "杯脚边沿",
+          "z": 0.05,
+          "r": 0.55,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "杯脚肩部",
+          "z": 0.14,
+          "r": 0.43,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "梗底",
+          "z": 0.5,
+          "r": 0.085,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "梗中收腰",
+          "z": 0.76,
+          "r": 0.065,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "梗顶",
+          "z": 1.02,
+          "r": 0.095,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "下腹",
+          "z": 1.25,
+          "r": 0.29,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "最大杯腹",
+          "z": 1.4,
+          "r": 0.48,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "杯口外沿",
+          "z": 1.9,
+          "r": 0.4,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "杯口内沿",
+          "z": 1.9,
+          "r": 0.37,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        }
+      ]
+    },
+    "stem_waist": {
+      "r_m": [
+        0.055,
+        0.1
+      ],
+      "ratio_max": 0.2,
+      "z_m": [
+        0.25,
+        0.75
+      ]
+    },
+    "foot": {
+      "flat_15mm_min_m": 0.3,
+      "flat_2mm_max_m": 0.08,
+      "flat_5mm_max_m": 0.25,
+      "flat_1mm_max_m": 0.06
+    },
+    "overall": {
+      "height_m": [
+        1.85,
+        1.91
+      ],
+      "max_radius_m": [
+        0.46,
+        0.53
+      ]
+    }
+  },
+  "goblet_compote": {
+    "rays": {
+      "inner_floor_z": [
+        0.68,
+        0.76
+      ],
+      "underside_z": [
+        -0.001,
+        0.005
+      ],
+      "top_bottom_min_gap_m": 0.3,
+      "cavity_depth_min_m": 0.35,
+      "top_norm_max_rise_m": 0.1,
+      "bottom_norm_z_slack_m": 0.02
+    },
+    "wall": {
+      "face_center_m": [
+        0.012,
+        0.045
+      ],
+      "normal_ray_min_m": [
+        0.012,
+        0.045
+      ],
+      "normal_ray_median_m": [
+        0.025,
+        0.08
+      ],
+      "true_min_m": [
+        0.008,
+        0.025
+      ],
+      "radial_distribution_m": [
+        0.02,
+        0.13
+      ],
+      "radial_min_rows": 4
+    },
+    "cavity": {
+      "volume_m3": [
+        0.36,
+        0.46
+      ],
+      "boundary_loops": 1,
+      "boundary_edges_min": 32,
+      "cap_faces": 1,
+      "crosscheck_rel_diff_max": 0.02,
+      "inner_min_z_m": [
+        0.62,
+        0.82
+      ]
+    },
+    "loops": {
+      "count_min": 15,
+      "graph_is_path": true,
+      "angular_uniform": true,
+      "radial_rel_std_max": 0.02,
+      "semantic": [
+        {
+          "label": "底面",
+          "z": 0.0,
+          "r": 0.56,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "杯脚边沿",
+          "z": 0.04,
+          "r": 0.64,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "杯脚肩部",
+          "z": 0.09,
+          "r": 0.46,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "梗底",
+          "z": 0.17,
+          "r": 0.11,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "梗中收腰",
+          "z": 0.255,
+          "r": 0.105,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "梗顶",
+          "z": 0.34,
+          "r": 0.13,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "下腹",
+          "z": 0.52,
+          "r": 0.52,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "最大杯腹",
+          "z": 0.66,
+          "r": 0.78,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "杯口外沿",
+          "z": 1.15,
+          "r": 0.56,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        },
+        {
+          "label": "杯口内沿",
+          "z": 1.15,
+          "r": 0.53,
+          "tol_z": 0.015,
+          "tol_r": 0.012
+        }
+      ]
+    },
+    "stem_waist": {
+      "r_m": [
+        0.08,
+        0.14
+      ],
+      "ratio_max": 0.2,
+      "z_m": [
+        0.2,
+        0.5
+      ]
+    },
+    "foot": {
+      "flat_15mm_min_m": 0.4,
+      "flat_2mm_max_m": 0.14,
+      "flat_5mm_max_m": 0.3,
+      "flat_1mm_max_m": 0.08
+    },
+    "overall": {
+      "height_m": [
+        1.1,
+        1.18
+      ],
+      "max_radius_m": [
+        0.63,
+        0.72
+      ]
+    }
+  }
+}

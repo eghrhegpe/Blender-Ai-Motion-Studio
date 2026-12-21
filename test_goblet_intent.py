@@ -56,14 +56,23 @@ def main():
         assert summary.returncode == 0, summary.stderr
         accepted = json.loads(summary.stdout)
         assert accepted["closed"] and accepted["genus"] == 0 and accepted["euler"] == 2
+        assert accepted["connected_components"] == 1
+        assert accepted["orientation_consistent"] is True
         assert accepted["self_intersections"] == 0
         assert 1.02 <= accepted["inner_floor_z"] <= 1.06
         assert accepted["underside_z"] <= 0.005
         assert accepted["cavity_depth"] > 0.80
-        assert 0.35 <= accepted["cavity_volume_m3"] <= 0.80
-        assert 0.004 <= accepted["min_wall_thickness_m"] <= 0.03
-        assert accepted["control_rings"] >= 14
-        assert len(accepted["control_profile"]) == 9
+        assert 0.50 <= accepted["cavity_volume_m3"] <= 0.65
+        assert accepted["cavity_crosscheck_rel_diff"] <= 0.02
+        assert accepted["cavity_boundary_loops"] == 1
+        assert accepted["cavity_cap_faces"] == 1
+        assert 0.012 <= accepted["wall_face_center_nearest_m"] <= 0.04
+        assert 0.012 <= accepted["wall_normal_ray_min_m"] <= 0.04
+        assert 0.008 <= accepted["wall_true_min_m"] <= 0.025
+        assert accepted["wall_true_min_m"] <= accepted["wall_face_center_nearest_m"]
+        assert accepted["control_loops"] >= 15
+        assert accepted["control_loop_order_is_path"] is True
+        assert len(accepted["control_profile"]) == 10
         assert accepted["stem_waist_ratio"] <= 0.20
         assert 0.35 <= accepted["foot_flat_radius_15mm"] <= 0.46
         assert accepted["foot_flat_radius_2mm"] <= 0.06   # not a truly flat foot
@@ -82,7 +91,8 @@ def main():
                         "--python-exit-code", "1", "--python", ROOT / "engine/export.py", "--", solid_path])
         assert exported.returncode == 0, exported.stdout + exported.stderr
         rejected = probe(args, solid_path, solid_path.parent / "probe.json")
-        assert rejected.returncode != 0 and "cavity" in rejected.stderr, rejected.stdout + rejected.stderr
+        assert rejected.returncode != 0 and ("cavity" in rejected.stderr or "inner floor" in rejected.stderr), \
+            rejected.stdout + rejected.stderr
         print("solid-without-cavity", "rejected")
 
         # 3. Negative: the rejected 28-step open-tube draft. Applied subdivision/solidify
