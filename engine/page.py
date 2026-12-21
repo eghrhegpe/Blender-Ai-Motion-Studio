@@ -60,9 +60,13 @@ let i=-1,locked=-1,cursor=0
 function resetCue(){cursor=stops.findIndex(x=>x>v.currentTime+.04);if(cursor<0)cursor=stops.length}
 v.addEventListener('seeked',resetCue)
 pace.onchange=()=>{cancelPractice();resetCue();pace.blur()}
+function courseShortcut(e){
+ return !e.defaultPrevented&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&
+  !document.querySelector('#exam[open]')&&
+  !e.target?.closest?.('button,input,select,textarea,a[href],video,audio,summary,[contenteditable]:not([contenteditable="false"])')
+}
 document.addEventListener('keydown',e=>{
- if(document.querySelector('#exam[open]'))return
- if(e.code==='Space'&&!['SELECT','VIDEO'].includes(e.target.tagName)){e.preventDefault();if(!e.repeat)v.paused?v.play():v.pause()}
+ if(e.code==='Space'&&courseShortcut(e)){e.preventDefault();if(!e.repeat)v.paused?v.play():v.pause()}
 })
 function playVideo(){v.play().catch(e=>{if(e.name!=='AbortError')throw e})}
 function go(j){cancelPractice();locked=-1;v.currentTime=+list[j].dataset.at+.001;playVideo()}
