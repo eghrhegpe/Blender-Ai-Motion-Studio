@@ -17,6 +17,8 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 
 **按任务找入口：**[写课程](#写一节课) · [原生重放](#复现这个蝴蝶结) · [构建与打包](#构建与打包课程) · [整理课程库](#查看与存放课程) · [逐帧跟练](#逐帧跟练) · [生成分享素材](#分享素材)。
 
+[构建性能与复现](docs/PERFORMANCE.md) · [课程节奏与成片记录](docs/COURSE-PACING.md)
+
 给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数、查看器操作和技术约定仍以本文档为准。
 
 ## 复现这个蝴蝶结
@@ -114,7 +116,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 ## 圆环与线框课程（courses/skirt）
 
-`python studio.py build skirt` 构建 JK 百褶裙（76 步 9 章，从基础轮廓、三维挤出、裙摆渐变分段、To Sphere 褶皱深度、独立裙腰、细分与边折痕、深蓝材质与 4 圈环切双白线，到比例编辑裙摆微起伏）。在 V14 基础上新增以下命令，只影响使用它们的课程，cup/chair/bow 的预览帧与 origin/master 基线逐字节一致（desk 仅剩 2 帧最大 2/255 的渲染抖动）。
+`python studio.py build skirt` 构建 JK 百褶裙（76 步 9 章，从基础轮廓、三维挤出、裙摆渐变分段、To Sphere 褶皱深度、独立裙腰、细分与边折痕、深蓝材质与 4 圈环切双白线，到比例编辑裙摆微起伏）。下面是这节课用到的主要能力。
 
 - `CIRC` 添加 32 顶点、半径 1 m、无填充的圆环（线框）。`CRAD 0.16` 紧跟 CIRC，演示 F9「添加圆环」把半径改为 0.16 m；数值自动写入按键和提示。线框网格在 mesh.json 中以「每顶点重复 3 次」的退化三角形保存，导出末端的流形检查放宽为允许边界边（开放曲面）。
 - 无面线框在视口里用浅色线 + 金色选中线绘制，并在物体模式显示；进入编辑模式后照常按「黑线金点」叠加。
@@ -162,7 +164,7 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 
 - 跨平台一键入口：`python run_tests.py` 依次运行默认离线套件（不需要浏览器或预构建成品）；加 `--browser` 追加一个两步合成课的浏览器键盘与回放冒烟，加 `--full` 追加四门正式课的完整构建。可用 `--blender`、`--browser-path` 指定程序路径。
 - `python test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。`python test_toolchain.py` 覆盖 Blender、浏览器、字体与 GL 后端的跨平台发现规则。
-- `python test_perf_contract.py` 是性能哨兵：在合成夹具上校验 `perf/contracts.json` 里的 L0 操作次数契约（上传、全屏绘制、字体加载、历史扫描、快照解析），并主动注入五类性能缺陷验证哨兵确实会失败。`python perf_probe.py` 运行 L0 + 八个带硬时间预算的 L1 探针（约 20 s，上限 60 s），详见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
+- `python test_perf_contract.py` 是性能哨兵：在合成夹具上校验 `perf/contracts.json` 里的 L0 操作次数契约（上传、全屏绘制、字体加载、历史扫描、快照解析），并主动注入五类性能缺陷验证哨兵确实会失败。`python perf_probe.py` 运行 L0 + 八个带硬时间预算的 L1 探针，详见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
 - `python test_edits.py` 还会重开四步 EXIT 样例，检查对象模式和网格。将指定 Blender 所在目录放到 PATH 开头可切换版本。
 - `python test_lessons.py` 在临时副本内完整构建 cup、chair、desk、bow，重开模型并全量解码有声、静音视频。可加 `--blender <exe绝对路径>`。课程变更后复核脚本中的预期步数、暂停点和对象数。
 - 浏览器回归测试先执行 `python -m pip install --group dev`。默认 Windows 驱动系统 Edge（`channel="msedge"`），Linux/macOS 自动寻找系统 Chromium/Chrome/Edge，也可用 `MOTION_STUDIO_BROWSER` 指定可执行文件或 channel；不需要再执行 `playwright install`。`python test_lessons.py --browser`（旧参数 `--edge` 仍可用）检查全部暂停点的顺序与范围，并抽测逐键暂停、下一步、重播、变速及跳至末步播放结束；加 `--existing .` 可只检查当前目录已有的构建结果，跳过重建。同一组依赖还供 `test_focus.py`、`test_transfer.py`、`test_practice.py`、`test_viewer_keyboard.py` 使用，把生成的 `index.html` 路径作为参数。
@@ -228,17 +230,19 @@ Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤�
 
 `--share` 在 build 的 page 之后调用 engine/share.py，把分享衍生物写进 output/<课程>/share/，与主产物在同一次原子发布里切换；pack 会把 share/ 一并收进 releases/<课程>-<版本>/ 和 offline.zip。预览、打包和普通 build 不受影响，`--share` 只允许用于 build。`--share gif` 只生成论坛动图（单步 + 合并版），`--share vertical` 只生成竖屏短片（单步 + 合并版）。
 
+历史样片的时长与体积见 [课程节奏与成片记录](docs/COURSE-PACING.md#v21-分享素材体积)。
+
 单步版（按步骤切条）：
 
-- `step-NN.gif`：480×537、12fps、无限循环，实测约 0.1–1.3 MB/步（cup 21 步共约 13 MB）。上方 480×405 是主视频左侧 960×810 视口的等比缩小（指针、按键浮层、×6 放大镜与模式栏已在主视频里烘焙，直接复用）；下方 132px 在目标分辨率原生排版：步骤标题、`NN / 总数`、按键帽（当前键琥珀色、已按过水绿、未按灰）与当前按键提示。适合传统论坛、贴吧、IM 内嵌。
-- `step-NN.webp`：同帧同版式的动画 WebP（q72），实测体积约为 GIF 的 1/5–1/10（cup 每步 21–119 KB，21 步合计约 1.3 MB），支持 WebP 的现代论坛优先发它。
-- `vertical/step-NN.mp4`：1080×1920、30fps、H.264 yuv420p + AAC 48kHz，每步一条（1.9–8 秒，天然低于 Shorts/抖音 3 分钟限制），实测 110–380 KB/步（cup 21 步合计约 5.0 MB）。版式：章节头、进度条、视口放大 1.125× 到 1080×911、68px 标题、最多两行按键帽与当前提示；顶部约 140px、底部 1640px 以下留空，避开平台状态栏与按钮文案。
+- `step-NN.gif`：480×537、12fps、无限循环。上方 480×405 是主视频左侧 960×810 视口的等比缩小（指针、按键浮层、×6 放大镜与模式栏已在主视频里烘焙，直接复用）；下方 132px 在目标分辨率原生排版：步骤标题、`NN / 总数`、按键帽（当前键琥珀色、已按过水绿、未按灰）与当前按键提示。适合传统论坛、贴吧、IM 内嵌。
+- `step-NN.webp`：同帧同版式的动画 WebP（q72），支持 WebP 的现代论坛优先发它。
+- `vertical/step-NN.mp4`：1080×1920、30fps、H.264 yuv420p + AAC 48kHz，每步一条。版式：章节头、进度条、视口放大 1.125× 到 1080×911、68px 标题、最多两行按键帽与当前提示；顶部约 140px、底部 1640px 以下留空，避开平台状态栏与按钮文案。
 
 合并版（整门课的步骤按顺序连成一条，只含步骤段、不含片头片尾；进度条与 `NN / 总数` 一路走到最后一步）：
 
-- `full.gif`：与单步同版式的 480×537、12fps 无限循环 GIF。cup 21 步实测 99.0 秒 / 1188 帧 / 11.5 MB。体积超过多数图文平台的单图上限（常见 5 MB），适合存档、大图平台或支持外链的场合；发帖看整段流程时优先用 `full.webp`，或把 `step-NN.gif` 分楼发。
-- `full.webp`：与 full.gif 同帧同版式的动画 WebP（q72），cup 实测约 1.23 MB（约为 full.gif 的 1/9），是体积受限论坛发「整课合并版」的首选。
-- `vertical/full.mp4`：整门课的 1080×1920、30fps、H.264 yuv420p + AAC 48kHz + faststart 竖屏教学视频，时长等于各步之和，音轨取自 lesson.mp4 同一区间。cup 实测 99.0 秒 / 2970 帧 / 4.9 MB。适合竖屏平台整课投稿；单条时长会超过平台上限（如 Shorts 3 分钟）的课程，仍用 `vertical/step-NN.mp4` 分步发。
+- `full.gif`：与单步同版式的 480×537、12fps 无限循环 GIF，体积通常比 WebP 大，适合存档、大图平台或支持外链的场合；发帖看整段流程时优先用 `full.webp`，或把 `step-NN.gif` 分楼发。
+- `full.webp`：与 full.gif 同帧同版式的动画 WebP（q72），是体积受限论坛发「整课合并版」的首选。
+- `vertical/full.mp4`：整门课的 1080×1920、30fps、H.264 yuv420p + AAC 48kHz + faststart 竖屏教学视频，时长等于各步之和，音轨取自 lesson.mp4 同一区间。适合竖屏平台整课投稿；单条时长会超过平台上限（如 Shorts 3 分钟）的课程，仍用 `vertical/step-NN.mp4` 分步发。
 - `manifest.json`：`steps` 记录每步 `gif / webp / vertical`，`merged` 记录合并版的 `gif / webp / vertical` 文件名、字节数、帧数与总时长。`使用说明.txt` 给拿到离线包的人看。
 - 横屏完整课仍是 `lesson.mp4`（1440×810、30fps、H.264 + AAC + faststart，含片头片尾），已满足 B 站开放平台投稿规范（MP4、yuv420 8bit、关键帧 ≤10 秒、音频 ≤320kbps / 48kHz），直接上传即可。
 
@@ -247,30 +251,3 @@ share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta
 ## 灵感来源
 
 项目受 [AI All-Round Bench 的几何建模任务](https://github.com/Wendystar0628/AI-All-Round-Bench)及[相关演示视频](<https://www.bilibili.com/video/BV1aAyFzjEjT/?spm_id_from=333.788.recommend_more_video.-1&trackid=web_related_0.router-related-2479604-9kkcc.1797861597973.670>)启发。
-
-以上体积与时长是 V21 节奏下的实测；V22 收紧等待后（见下节）同一课程会更短更小（cup 步骤段 99.0→68.7 秒）。
-
-## V22 节奏：去掉没有画面变化的等待
-
-`timeline.py` 把每步拆成「开始前导 / 按键拍 / 数值输入 / 确认收尾」，参数集中在文件顶部：
-
-- 步骤前导 12→6 帧；组合键内相邻两拍间隔 36→12 帧（多键操作后续每拍 15 帧）；数值输入开始前等待 33→18 帧（RAD / BEVEL / CRAD 50→30）；逐位输入间隔 19→16 帧；Enter 与最后一拍间隔 36→18 帧。
-- 以 Enter 收尾的变换 / 内插 / 挤出 / 比例编辑步（G S R D I E PS）确认后已经没有指针或叠加层动画，收尾 40→16 帧；其余步骤保留 40 帧（指针退场、模式叠加层淡出与 q→1.99 需要）。BEVEL / RAD / CRAD 的指针在确认后还有 31–35 帧的退场动画，同样保留 40 帧。
-- 不删除任何按键、提示或暂停点：cup 仍为 21 步 / 79 个暂停点，chair 146、desk 327、bow 288，`engine/check.py` 的暂停点与几何断言全部通过。
-- 步骤段总时长实测：cup 99.0→68.7 秒（-30.6%），chair 177.3→119.4 秒（-32.7%），desk 356.6→223.9 秒（-37.2%），bow 357.2→259.0 秒（-27.5%），skirt 178.7→135.3 秒（-24.3%），nightstand 250.1→161.7 秒（-35.4%）。其中 skirt 行对应上游重建前的 41 步版本；上游后来重建为 76 步，V22→V23 的对照见下节。
-- cup 成片（主视频视口 960×810 缩到 320×270 灰度，单帧变化像素占比 <0.05% 记为「视口静止」，不含右侧按键条）：步骤段静止 72.4%→62.1%，静止秒数 71.7→42.7 秒；整课成片 3135→2225 帧（104.5→74.2 秒）。
-- V22 下重跑 `build cup --share`：`full.gif` 11.6→11.1 MB（几乎不变：GIF 里重复的静止帧本来就被 LZW 压到极小）、`full.webp` 1.26→1.18 MB、`vertical/full.mp4` 4.9→4.3 MB（2060 帧 / 68.7 秒）、横屏 `lesson.mp4` 7.3→6.7 MB。收紧等待主要省的是观看时间与视频体积，不是 GIF 体积。
-
-仍然存在「只有按键帽亮、视口几乎不动」的拍：G / S / R / E / I 等变换起始键与 X / Y / Z 轴向键（只叠加一条细轴向导引线）、Ctrl+R 悬停确认前、Enter 确认拍，以及空选区下的 Alt+A 与 1 / 2 / 3 模式切换。它们保留在时间线上，因为按键顺序本身就是教学内容；进一步改善应在视口补反馈（模式 / 约束状态 HUD），而不是删按键。`python test_lessons.py` 在收紧节奏后重新构建并通过 cup / chair / desk / bow 的完整检查。
-
-## V23 按键流：无位移拍提速 + 视口操作卡
-
-V22 之后剩余静止主要来自两类：不会立刻改变几何的输入拍（G、X 轴键、尚未成形的数值前缀 `0` / `0.`、Enter 确认）仍按固定 16 帧一拍；以及用不上的 40 帧收尾。V23 做了两件事：
-
-- `timeline.py` 按「这一拍是否真的改变视口」决定间隔：键盘组合键 12→8 帧（RAD / CRAD / BEVEL 的指针面板操作保留 12 帧与原时间点）；数值输入前等待 18→10 帧（RAD / BEVEL / CRAD 仍保留 30 帧）；不改变 phase 的数值前缀（`-`、`0`、`0.`、`0.0`）9 帧一拍，真正让模型动起来的数字后仍保留 16 帧（10 帧位移 + 6 帧暂停前导）；Enter 间隔 10 帧，但前一位数字有位移时自动拉回 16 帧；Enter 收尾的键盘变换 16→10 帧，并把新版折痕 / 比例编辑（SOFT / ECREASE / VCREASE）纳入同一规则。
-- 非 Enter 步骤按收尾需要分档：带指针退场的 ADD / CYL / TOR / CIRC / PLANE / FACE / APPLY / BEVEL / RAD / CRAD 与 WIRE / CHECKER 保留 40 帧；视口点击（VERT / EDGE / CUT / LOOP / PICK / RING / FLOOP / FADD）40→30 帧（20 帧点击涟漪完整走完再留 4 帧）；纯键盘模式 / 选择（TAB / EXIT / PRE / CLEAR / DESEL / VMODE / ALL / TOP / FRONT）40→16 帧；其余修改器 / 形变步骤（含 SEP / BEVMOD / SUBLEVEL / LINKMAT）30 帧，仍保证最后一个暂停点前 q 已过 1.62、冻结快照与几何校验一致。
-- 新增 `engine/op_hud.py` 视口操作卡：所有以 Enter 收尾的步骤（G / S / R / D / I / E / PS / SOFT / ECREASE / VCREASE / TS / CREASE / PG / BEVEL / RAD / CRAD / CHECKER）在按下第一个键时于视口左上角出现，显示当前键帽、动作名与当前提示；每拍有 7 帧外圈脉冲和 6 帧键帽回弹，数值前缀实时回显，按 Enter 时整卡变绿显示「回车 / 确认」。X / Y / Z 轴向导引线也从 2px 半透明加强为 9px 柔光 + 3px 实线 + 两端圆点；S / D 的多轴缩放（如 `S XY`）同时画出对应轴，并修复了原先多轴命令会让导引线取值报错的问题。
-- 不删除任何按键、提示或暂停点：cup 仍为 21 步 / 79 个暂停点，chair 146、desk 327、bow 288、skirt（76 步重建版）227。
-- 步骤段总时长模拟：cup 68.7→55.4 秒（-19.3%），chair 119.4→93.5 秒（-21.7%），desk 223.9→168.2 秒（-24.9%），bow 259.0→199.2 秒（-23.1%），skirt 234.7→185.1 秒（-21.1%），nightstand 161.7→122.2 秒（-24.4%）。相对 V21 原节奏，cup / chair / desk / bow / nightstand 累计缩短 44% / 47% / 53% / 44% / 51%；skirt 在上游重建为 76 步后以 V22 为基线缩短 21.1%。
-- 实测重建 cup：步骤段 68.7→55.4 秒，整课成片 2225→1828 帧（74.2→60.9 秒）；同一像素探针下步骤段视口静止 62.1%→38.2%（42.7→21.2 秒）。分类看：轴向键静止占比 96%→30%，变换起始键 G 92%→12.5%，Enter 62%→19%，数值输入 65%→34%。
-- 剩余被探针记为「静止」的片段主要是慢速指针点击涟漪与 Ctrl+R 悬停：例如 Ctrl+R 后视口确实有黄色环切预览线，只是线宽在 320×270 灰度探针下低于 0.05% 阈值；点击涟漪也完整保留 20 帧。按键本身不再各自停顿半秒。

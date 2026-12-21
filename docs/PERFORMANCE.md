@@ -143,3 +143,22 @@ python perf_probe.py --budget-scale 2 # 慢机器上临时把预算 ×2（仅调
 6. **`matbuf` 1 MB 预留**：单物体超过 ≈20,833 面会在 `gpu.render` 抛 `out of range`；这既是探针 P05 的封顶原因，也是真实课程扩展网格时的稳定性风险。
 7. **并发构建/探测**：同一台 4 核 VM 上若同时有 Blender 构建或另一个会话在跑全量渲染，L1 墙钟会互相拖慢；基准数据必须注明是否并发（本轮为独占）。
 8. **未覆盖的分支**：`engine/share.py` 的可选 `--share` 编码（GIF/WebP 与竖屏短片，实测数分钟量级）以及 ffmpeg 编解码耗时、浏览器跟练页运行时均不在本轮 L0/L1 内；它们仍属于 L2/后续专项。P07 用的是按真实 skirt 最大快照规模（16,896 面 / 50,688 行）生成的合成波浪网格，而不是重新触发 Blender 导出；真实 skirt 的 `mesh.json` 体量（145 MB、77 个快照、5,717 帧）已在本轮初探中单独核实。
+## 8. 真实裙课：构建速度和改稿反馈
+
+以下是 2026-12-22 记录的另一组 Linux Blender 4.3.2 / llvmpipe 实跑，不与上面的合成探针耗时混算。
+
+| 对照 | 结果 | 边界 |
+| --- | --- | --- |
+| 76 步同节奏整课，1440×810、7,205 帧 | 完整构建 18 分 13 秒 → 9 分 34 秒 | 同机实跑；只比较构建，不含另行打包，也不外推到硬件 GPU |
+| 含更新节奏的 [7858ad8](https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/commit/7858ad88af8555b62e2ba18cef8892fea7f75b66) | 构建 9 分 31 秒，产物 5,717 帧 | 帧数不同，不用来计算等画幅、等帧数的优化收益 |
+| [b65a4b1](https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/commit/b65a4b115a7ea0be6f7014d4a96334291d891533) 的三张指定帧 | 首次约 64 秒，同一快照命中约 5.3 秒 | 两次原始 RGB 一致；衡量的是改稿反馈，不是整课提速 |
+
+在独立工作目录、同一 Blender 和 GL 后端下复测。第一次 `frames` 会准备并校验草稿快照，第二次用相同帧号复用；报告位于 `build/skirt/draft-frames/` 下本次出图目录的 `frames.json`。比较完整构建时，先固定课程步数、分辨率、帧数与选区内容，再比较各阶段日志。
+
+```sh
+python studio.py frames skirt --frame 30 3000 5675
+python studio.py frames skirt --frame 30 3000 5675
+python studio.py build skirt
+```
+
+指定帧使用 [README 的草稿入口](../README.md#构建与打包课程)，不替代正式构建验收。播放节奏、时间轴改动和分享素材体积见 [课程节奏与成片记录](COURSE-PACING.md)。
