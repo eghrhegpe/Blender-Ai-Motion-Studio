@@ -172,9 +172,9 @@ def build(action):
         with timed("blender-export"):
             subprocess.run([*native, root/"engine/export.py", "--", course], cwd=work, check=True)
         with timed("geometry-check"):
-            call(work, "check")
+            call(work, "check", camera_track="write")
         with timed("preview-frames"):
-            call(work, "cut", "samples")
+            call(work, "cut", "samples", camera_track="read")
         return
 
     engine = work/"engine"

@@ -14,7 +14,10 @@ def draw(im):
  def box(x,y,w,h,col,r=0):
   d.rounded_rectangle((x,y,x+w,y+h),r,fill=col)
  return d,tx,box
-final=data(end)[2]
+_,_,final,_final_blobs,_final_names=data(end)
+_final_pts=np.vstack(final)[:,:3] if final else np.zeros((0,3))
+_final_tints=[np.array(L.get('colors',{}).get(name,L['color']),float) for name in _final_names]
+_final_mats=[m['color'] for m in L.get('materials',[])]
 def hero(t,ending=False):
  perf.inc('cut.hero')
  u=ease(t/(3.3 if ending else 2.65))
@@ -22,14 +25,12 @@ def hero(t,ending=False):
  az=radians(start+(stop-start)*(1-u if ending else u));el=radians(height+4*(u if ending else 1-u))
  c,s=cos(az),sin(az);h,g=sin(el),cos(el)
  right,up,eye=(c,s,0),(-s*h,c*h,g),(s*g,-c*g,h)
- points=np.vstack(final)[:,:3]@np.array([right,up]).T
+ points=_final_pts@np.array([right,up]).T
  lo,hi=points.min(0),points.max(0)
  zoom=min(np.array([710,605])/(hi-lo))*(.95+.05*u)
  origin=np.array([520,405])-zoom*(lo+hi)*[.5,-.5]
  style=2 if L.get('material')=='glaze' else 3
- colmap=L.get('colors',{})
- tints=[np.array(colmap.get(name,L['color']),float) for name in data(end)[4]]
- im=gpu.render(final,right,up,eye,origin,zoom,L['color'],style,0,1,data(end)[3],tints,[m['color'] for m in L.get('materials',[])])
+ im=gpu.render(final,right,up,eye,origin,zoom,L['color'],style,0,1,_final_blobs,_final_tints,_final_mats)
  canvas=Image.new('RGB',(1440,810),ink);canvas.paste(im,(480,0))
  grad=Image.new('L',(360,810));dr=ImageDraw.Draw(grad)
  for j in range(360):dr.line((j,0,j,810),fill=round(255*(1-ease(j/360))))

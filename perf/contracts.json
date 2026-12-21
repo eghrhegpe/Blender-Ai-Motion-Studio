@@ -15,7 +15,7 @@
         "first/film.data": 1,
         "first/film.frame": 1,
         "first/cut.shot": 1,
-        "first/history.scan_steps": 15,
+        "first/history.scan_steps": 3,
         "first/ir.sample": 1,
         "rest/cut.shot": 4,
         "rest/ir.sample": 4,
@@ -24,29 +24,32 @@
         "rest/gpu.fullscreen_draw": 0,
         "rest/font.load": 0,
         "rest/film.frame": 0,
-        "rest/snapshot.file_parse": 0
+        "rest/snapshot.file_parse": 0,
+        "rest/history.scan_steps": 0
       },
       "targets": {
         "first/gpu.render": 1,
         "first/gpu.mesh_upload": 1,
         "rest/gpu.render": 0,
         "rest/font.load": 0,
-        "rest/film.frame": 0
+        "rest/film.frame": 0,
+        "first/history.scan_steps": 3
       }
     },
     "camera_only": {
       "frames": 5,
       "ceilings": {
         "counters/gpu.render": 5,
-        "counters/gpu.mesh_upload": 5,
-        "counters/gpu.mat_upload": 5,
+        "counters/gpu.mesh_upload": 1,
+        "counters/gpu.mat_upload": 1,
         "counters/gpu.fullscreen_draw": 5,
-        "counters/gpu.material_data": 5,
+        "counters/gpu.material_data": 1,
         "counters/gpu.readback": 5,
         "counters/snapshot.file_parse": 0
       },
       "targets": {
         "counters/gpu.mesh_upload": 1,
+        "counters/gpu.mat_upload": 1,
         "counters/gpu.material_data": 1
       }
     },
@@ -54,21 +57,22 @@
       "frames": 5,
       "ceilings": {
         "counters/gpu.render": 5,
-        "counters/gpu.mesh_upload": 5,
-        "counters/gpu.mat_upload": 5,
+        "counters/gpu.mesh_upload": 1,
+        "counters/gpu.mat_upload": 1,
         "counters/gpu.fullscreen_draw": 5,
-        "counters/gpu.material_data": 5,
+        "counters/gpu.material_data": 1,
         "counters/gpu.readback": 5,
         "counters/font.load": 2,
         "counters/film.data": 5,
         "counters/film.frame": 5,
         "counters/cut.shot": 5,
-        "counters/history.scan_steps": 75,
+        "counters/history.scan_steps": 15,
         "counters/ir.sample": 5,
         "counters/snapshot.file_parse": 0
       },
       "targets": {
-        "counters/history.scan_steps": null
+        "counters/gpu.mesh_upload": 1,
+        "counters/gpu.material_data": 1
       }
     },
     "hero_frame": {
@@ -81,13 +85,14 @@
         "counters/gpu.material_data": 1,
         "counters/gpu.readback": 1,
         "counters/font.load": 4,
-        "counters/film.data": 2,
         "counters/cut.hero": 1,
-        "counters/history.scan_steps": 10,
-        "counters/snapshot.file_parse": 0
+        "counters/snapshot.file_parse": 0,
+        "counters/film.data": 0,
+        "counters/history.scan_steps": 0
       },
       "targets": {
         "counters/film.data": 0,
+        "counters/history.scan_steps": 0,
         "counters/gpu.mesh_upload": 1
       }
     },
@@ -95,10 +100,10 @@
       "frames": 1,
       "ceilings": {
         "counters/gpu.render": 2,
-        "counters/gpu.mesh_upload": 2,
-        "counters/gpu.mat_upload": 2,
+        "counters/gpu.mesh_upload": 1,
+        "counters/gpu.mat_upload": 1,
         "counters/gpu.fullscreen_draw": 2,
-        "counters/gpu.material_data": 2,
+        "counters/gpu.material_data": 1,
         "counters/gpu.readback": 2,
         "counters/gpu.overlay": 2,
         "counters/gpu.overlay_readback": 2,
@@ -107,13 +112,14 @@
         "counters/film.frame": 1,
         "counters/film.magnifier": 1,
         "counters/cut.shot": 1,
-        "counters/history.scan_steps": 15,
+        "counters/history.scan_steps": 3,
         "counters/ir.sample": 1,
         "counters/snapshot.file_parse": 0
       },
       "targets": {
         "counters/film.magnifier": 1,
-        "counters/gpu.render": 2
+        "counters/gpu.render": 2,
+        "counters/gpu.mesh_upload": 1
       }
     },
     "font_warm": {

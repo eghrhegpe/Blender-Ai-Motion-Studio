@@ -1,6 +1,5 @@
 // Distances are CSS pixels. Compare interpolated eye depth on the active mesh.
-function occluded([x,y,z],[vertices,triangles],project){
- const points=vertices.map(project)
+function occluded([x,y,z],points,triangles){
  for(const [a,b,c] of triangles){
   const [ax,ay,az]=points[a],[bx,by,bz]=points[b],[cx,cy,cz]=points[c]
   const det=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy)
@@ -25,7 +24,7 @@ function createAssist(canvas,help){
  let mouse,edges=[],surface,project,result,hitIndex
  const signed=n=>n>0?'+'+n:n
  function paint(picking=false){
-  let hit=null,best=14
+  let hit=null,best=14,projected
   hitIndex=-1
   const blind=exercise?.round>0
   const candidates=blind&&picking?surface[2].map(pair=>pair.map(k=>surface[0][k])):edges
@@ -37,7 +36,10 @@ function createAssist(canvas,help){
    const t=Math.max(0,Math.min(1,((mouse[0]-a[0])*dx+(mouse[1]-a[1])*dy)/len))
    const p=a.map((x,k)=>x+t*(b[k]-x))
    const d=Math.hypot(mouse[0]-p[0],mouse[1]-p[1])
-   if(d<=best&&!occluded(p,surface,project)){best=d;hit=p;hitIndex=index}
+   if(d<=best){
+    projected=projected||surface[0].map(project)
+    if(!occluded(p,projected,surface[1])){best=d;hit=p;hitIndex=index}
+   }
   }
   if(blind&&picking)hitIndex=exercise.edges.indexOf(hitIndex)
   ring.hidden=blind||!hit

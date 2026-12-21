@@ -150,7 +150,16 @@ void main(){t=vec4(m,0.,0.,1.);}
 """)
 matbuf=ctx.buffer(reserve=1000000)
 matmesh=ctx.vertex_array(pmat,[(matbuf,'3f 1f','point','mat')])
+# Last payload uploaded to each buffer; identical geometry (camera-only moves, repeated
+# static states) skips the CPU->GL copy while the draw still runs.
+_mesh_payload=None
+_mat_payload=None
+_palette_payload=None
+def reset_upload_cache():
+ global _mesh_payload,_mat_payload,_palette_payload
+ _mesh_payload=_mat_payload=_palette_payload=None
 def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=()):
+ global _mesh_payload,_mat_payload,_palette_payload
  perf.inc('gpu.render')
  for pr in (p,prog,pmat):
   for k,v in dict(right=right,up=up,eye=eye,origin=origin,zoom=zoom).items():pr[k].value=tuple(v) if k!='zoom' else v
@@ -158,18 +167,26 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
  if rows:
   a=np.ascontiguousarray(np.vstack(rows).astype('f'))
   if a.shape[1]<8:a=np.column_stack([a,np.zeros(len(a),'f')])
-  perf.inc('gpu.mesh_upload');perf.inc('gpu.mesh_vertices',len(a))
-  buf.write(np.ascontiguousarray(a[:,:7]).tobytes());mesh.render(vertices=len(a))
+  payload=np.ascontiguousarray(a[:,:7]).tobytes()
+  if payload!=_mesh_payload:
+   perf.inc('gpu.mesh_upload');perf.inc('gpu.mesh_vertices',len(a))
+   buf.write(payload);_mesh_payload=payload
+  mesh.render(vertices=len(a))
   matf.use();matf.clear(depth=1.,color=(0.,0.,0.,0.))
-  perf.inc('gpu.mat_upload')
-  matbuf.write(np.ascontiguousarray(np.column_stack([a[:,:3],a[:,7]])).tobytes());matmesh.render(vertices=len(a))
+  matpayload=np.ascontiguousarray(np.column_stack([a[:,:3],a[:,7]])).tobytes()
+  if matpayload!=_mat_payload:
+   perf.inc('gpu.mat_upload')
+   matbuf.write(matpayload);_mat_payload=matpayload
+  matmesh.render(vertices=len(a))
  ctx.disable(gl.DEPTH_TEST);out.use();geo.use();matgeo.use(location=1)
  for k,v in dict(finish=finish,selected=selected,ground=ground,count=len(blobs),nmats=min(8,len(palette))).items():prog[k].value=v
  prog['mtex'].value=1
  m=np.zeros((8,3),'f')
  if palette:m[:min(8,len(palette))]=np.array(palette[:8],'f').reshape(-1,3)
- perf.inc('gpu.material_data')
- prog['mats'].write(m.tobytes())
+ pal=m.tobytes()
+ if pal!=_palette_payload:
+  perf.inc('gpu.material_data')
+  prog['mats'].write(pal);_palette_payload=pal
  tt=np.empty((8,3),'f');tt[:]=base
  for j,c in enumerate(tints or []):tt[j]=c
  prog['tint'].write(tt.tobytes())

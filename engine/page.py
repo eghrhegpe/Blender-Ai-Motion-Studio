@@ -1,5 +1,6 @@
 from cut import *
 import sys
+import os
 import perf
 from web_track import compile_track
 from html import escape
@@ -104,9 +105,10 @@ if len(sys.argv)==4 and sys.argv[2]=="--transfer":
  </script>"""
 (out/'index.html').write_text(html,encoding='utf8')
 hero(1).save(out/'cover.jpg',quality=97)
-for idx,s in enumerate(S):
- perf.inc('page.verify_shot')
- im=shot(at[idx]+lengths[idx]*.72)
- assert im.size==(1440,810)
+if os.environ.get('MOTION_STUDIO_VERIFY_SHOTS')=='1':
+ for idx,s in enumerate(S):
+  perf.inc('page.verify_shot')
+  im=shot(at[idx]+lengths[idx]*.72)
+  assert im.size==(1440,810)
 subprocess.run(['node','--check'],input=html.split('<script>')[1].split('</script>')[0].encode(),check=True)
 print(len(S),'steps')

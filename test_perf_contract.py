@@ -18,6 +18,9 @@ Part 3 keeps the budget envelope honest: L0 + L1 hard budgets must stay inside 6
 """
 
 import json
+import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -81,14 +84,23 @@ class PerfContractTest(unittest.TestCase):
     # ---- Part 2: fault injection ----------------------------------------------------
 
     def test_fault_reupload_static_mesh_caught(self):
-        """Dropping the viewport cache makes a static frame render + upload every time."""
+        """Without viewport reuse and without upload reuse, a static frame re-renders + re-uploads."""
         cut = self.cut
-        original = cut.viewport
-        cut.viewport = original.__wrapped__  # bypass lru_cache: the injected regression
+        original_viewport = cut.viewport
+        original_render = self.gpu.render
+
+        def uncached_render(*args, **kwargs):
+            self.gpu.reset_upload_cache()  # injected regression: no geometry reuse either
+            return original_render(*args, **kwargs)
+
+        cut.viewport = original_viewport.__wrapped__  # bypass lru_cache: the injected regression
+        self.gpu.render = uncached_render
         try:
             measured = pp.scenario_static_shot(cut, self.perf, frames=5)
         finally:
-            cut.viewport = original
+            cut.viewport = original_viewport
+            self.gpu.render = original_render
+            self.gpu.reset_upload_cache()
         violations = self.violations("static_shot", measured)
         self.assertTrue(any(v.startswith("static_shot") and "gpu.render" in v for v in violations),
                         violations)
@@ -172,7 +184,44 @@ class PerfContractTest(unittest.TestCase):
         self.assertTrue(any(v.startswith("distinct_frames") and "snapshot.file_parse" in v
                             for v in violations), violations)
 
-    # ---- Part 3: budget envelope ----------------------------------------------------
+    # ---- Part 3: page stage must not re-render every step just to assert image size ----
+
+    @staticmethod
+    def _run_page(fixture, extra_env=None):
+        work = Path(tempfile.mkdtemp(prefix="perf-page-"))
+        shutil.copytree(fixture, work, dirs_exist_ok=True)
+        course = work / "courses" / pp.FIXTURE_COURSE / (pp.FIXTURE_COURSE + ".json")
+        code = (
+            "import json,runpy,sys;"
+            f"sys.path.insert(0,{str(ROOT / 'engine')!r});"
+            f"sys.argv=['page.py',{str(course)!r}];"
+            "import perf;"
+            f"runpy.run_path({str(ROOT / 'engine' / 'page.py')!r},run_name='__main__');"
+            "print('PERF='+json.dumps(perf.snapshot(),sort_keys=True))"
+        )
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("PYTHONHOME", "PYTHONPATH", "MOTION_STUDIO_RUN_TRACK",
+                            "MOTION_STUDIO_VERIFY_SHOTS")}
+        env.update(extra_env or {})
+        proc = subprocess.run([sys.executable, "-c", code], cwd=work, env=env,
+                              capture_output=True, text=True, timeout=60)
+        if proc.returncode != 0:
+            raise AssertionError((proc.stderr or proc.stdout)[-2000:])
+        line = [x for x in proc.stdout.splitlines() if x.startswith("PERF=")]
+        snap = json.loads(line[-1][len("PERF="):])
+        return snap, (work / "courses" / pp.FIXTURE_COURSE / "output" / pp.FIXTURE_COURSE)
+
+    def test_page_stage_skips_verify_renders(self):
+        """page.py must not re-render every step for a size assert; the debug switch still works."""
+        snap, out = self._run_page(self.fixture)
+        self.assertEqual(snap.get("page.verify_shot", 0), 0)
+        self.assertEqual(snap.get("gpu.render", 0), 1, "only the cover hero should draw")
+        self.assertTrue((out / "index.html").is_file())
+        debug, _ = self._run_page(self.fixture, {"MOTION_STUDIO_VERIFY_SHOTS": "1"})
+        self.assertEqual(debug.get("page.verify_shot", 0), 5)
+        self.assertGreaterEqual(debug.get("gpu.render", 0), 6)
+
+    # ---- Part 4: budget envelope ----------------------------------------------------
 
     def test_budget_envelope_within_60s(self):
         total = pp.L0_BUDGET_S + sum(pp.PROBE_BUDGET.values())

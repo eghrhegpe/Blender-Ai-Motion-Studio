@@ -29,14 +29,31 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 - **分辨率近似线性**：480×405→960×810→1440×1215，α≈0.86。
 - **叠加层不可忽略**：裙子级极端快照（50,688 行 / 16,896 三角面）主渲染只比空场景多 ~9 ms，但密集 `gpu.overlay`（1920×1620 RGBA 回读 + PIL 缩放）要 ~42 ms。
 - **随步数超线性的是导入期全局预计算**：`film` 导入时为每一帧预算相机轨迹 `fit_track()`，每帧 `data(t)` 又线性扫描全部 `starts`/`S`。夹具步数 1→12 时，`import cut` 的净耗时从 0 涨到 ~586 ms（α≈1.64），历史扫描步数 427→20,964（α≈1.56）。真实 76 步的 skirt 课程有 5,717 帧、最大快照 50,688 行，这项是数量级放大。
-- **确定性操作次数暴露的架构债**（机器快慢无关）：
-  - `camera_only`：同一份几何 5 帧，`gpu.mesh_upload` = 5、`gpu.material_data` = 5（目标各 1）。
-  - `distinct_frames`：每帧固定 3 次全量历史扫描（5 步夹具 15 次/帧），`history.scan_steps` 随步数线性放大（目标 bisect O(log n)）。
-  - `hero_frame`：片头每帧重复调用 2 次 `film.data(end)`（目标 0；实测 165 帧/课 × 2 次）。
-  - `page.py` 末尾 `for idx,s in enumerate(S): im=shot(...)` 只做尺寸断言，却把每步整帧重渲染一遍（计数器 `page.verify_shot` = 步数；78 步课 ≈ 11 s，目标 0）。
-  - 放大镜帧（BEVEL 等带 target 的步骤）每帧多一次整场景渲染（`film.magnifier` = 1，`gpu.render` = 2）。
+- **确定性操作次数暴露的架构债**（机器快慢无关，第一轮标定时的状态）：
+  - `camera_only`：同一份几何 5 帧，`gpu.mesh_upload` = 5、`gpu.material_data` = 5（当时目标各 1）。→ **第二轮已修**：均为 1，5 帧 render/draw 保持 5。
+  - `distinct_frames`：每帧固定 3 次全量历史扫描（5 步夹具 15 次/帧），`history.scan_steps` 随步数线性放大（目标 bisect O(log n)）。→ **第二轮已修**：`history.scan_steps` 75→15（3/帧），`_state` 改 `bisect_right`；上传/材质计数 = 1。
+  - `hero_frame`：片头每帧重复调用 2 次 `film.data(end)`（目标 0；实测 165 帧/课 × 2 次）。→ **第二轮已修**：片头所需终态几何/斑点/名称/色调/材质在 `cut.py` 导入时预计算一次，`film.data` = 0、`history.scan_steps` = 0，渲染/上传保持 1。
+  - `page.py` 末尾 `for idx,s in enumerate(S): im=shot(...)` 只做尺寸断言，却把每步整帧重渲染一遍（计数器 `page.verify_shot` = 步数；78 步课 ≈ 11 s，目标 0）。→ **第二轮已修**：默认关闭该空转循环，仅在 `MOTION_STUDIO_VERIFY_SHOTS=1` 时执行（调试开关）；cup 课程 page 阶段 5.73 s→1.76 s。
+  - 放大镜帧（BEVEL 等带 target 的步骤）每帧多一次整场景渲染（`film.magnifier` = 1，`gpu.render` = 2）→ 这是功能所需的真实第二次渲染，保留；但主视图与放大镜共享 upload 缓存，`gpu.mesh_upload/mat_upload/material_data` 均为 1。
+  - 导入期 `fit_track()` 曾对每帧调用完整 `data(t)`（含表面行构建）并重复解算；→ **第二轮已修**：新增 `surface=False` 轻量几何路径 + 按 (几何 key, 相机 right/up) 记忆化，P08 的 `film.data` 从 214/394/634/874 降为恒定 1，`history.scan_steps` 从 427/3148/10136/20964 降为 427/787/1267/1747（夹具 1/4/8/12 步）。
+  - 浏览器跟练页：`present()` 每视频帧线性 `findLast`/`findLastIndex` → **第二轮已改** 二分 `lastAtMost`；`assist.occluded()` 每条候选边重复投影全部顶点 → **第二轮已改** `paint()` 内缓存一次投影点列；`viewport.load` 每姿态全量重建 bins 仍未改（见风险）。
 
 所以门禁**优先使用确定性的操作次数**（不受远端负载波动影响），绝对耗时只作为 L1 参考数据；斜率在扣除固定成本后用多次采样中位数计算，首轮只记录、不设硬门禁（阈值待更多机器标定）。
+
+### 1.1 第二轮优化策略（零视觉变化约束）
+
+本轮只做**不改变任何像素、视频帧、几何轨迹与数据文件**的架构优化，改的是"重复做同一件事"与"每帧扫描全历史"：
+
+| 优化 | 位置 | 确定性收益 | 视觉影响 |
+| --- | --- | --- | --- |
+| page 阶段断言空转默认关闭（`MOTION_STUDIO_VERIFY_SHOTS=1` 才执行） | `engine/page.py` | `page.verify_shot` 步数→0；cup page 5.73 s→1.76 s | 无（断言只检查尺寸） |
+| 片头终态几何/斑点/名称/色调/材质导入时预计算 | `engine/cut.py` | `hero()` 内 `film.data` 2→0、`history.scan_steps` 10→0 | 无（同一 `data(end)` 返回值） |
+| 网格/材质/材质 palette 字节比较缓存（payload 相同跳过 GL 写入） | `engine/gpu.py` | `camera_only`/`magnifier`/`distinct_frames` upload=1；drift 场景省 CPU→GL 拷贝 | 无（写入字节完全相同则跳过） |
+| 几何缓存（表面/轻量双缓存 LRU）+ `fit_track` 轻量路径与拟合记忆化 | `engine/film.py` | 静态快照与 hero 复用；P08 `film.data` 214→1 / 874→1 | 无（同一 `_evaluate` 计算结果按 key 复用） |
+| `_state` 用 `bisect_right`；`camera`/`layout` 只遍历预过滤步骤列表 | `engine/film.py` | `distinct_frames` history 75→15；P08 scan 20964→1747 | 无（与线性扫描同值，边界保持一致） |
+| preview 阶段 `check` 写相机轨迹、`cut samples` 读取复用 | `studio.py` | check 阶段 fit_track 只算一次（fit=True 时 0.246 s + 0.000 s） | 无（同一 `run_track` 结果） |
+| `present()` 用二分 `lastAtMost` 替代线性 `findLast`/`findLastIndex` | `engine/playback.js` | 6,026 组帧号/步骤/字幕查询结果与原实现 0 差异；O(log n) | 无（逐帧结果等价已验证） |
+| `assist.occluded` 接收预投影点列，`paint()` 缓存一次投影 | `engine/assist.js` | 悬停候选边遮挡测试从 O(E·(V+F)) 投影降为一次 O(V) + O(E·F) 数值判定 | 无（200 组随机点新旧函数 0 差异） |
 
 ---
 
@@ -45,13 +62,17 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 | 文件 | 作用 |
 | --- | --- |
 | `engine/perf.py` | 进程内计数器 `inc/get/snapshot/reset` + `timer`；每次事件就是一次 dict 自增，常驻开启。 |
-| `engine/gpu.py`、`engine/film.py`、`engine/cut.py`、`engine/typeface.py`、`engine/lesson_ir.py`、`engine/page.py` | 仅新增计数插桩，**不改变任何渲染结果**（夹具 19 帧像素 SHA-256 与改动前逐字节一致）。 |
-| `perf_probe.py` | 统一入口：合成夹具生成、L0 场景、L1 八个探针、硬超时子进程、报告输出、契约初始化。 |
+| `engine/gpu.py`、`engine/film.py`、`engine/cut.py`、`engine/typeface.py`、`engine/lesson_ir.py`、`engine/page.py` | 计数器插桩；第二轮在相同文件内落地零视觉变化优化（见 1.1）。第一轮夹具 19 帧像素 SHA-256 与改动前逐字节一致；第二轮 cup 23 张样张、`.camera-track.npy` 与 page 产物亦逐字节一致。 |
+| `engine/playback.js`、`engine/assist.js` | 跟练页运行时：二分查找替代线性扫描、遮挡测试复用投影点列（Node/浏览器内等价性已验证）。 |
+| `studio.py` | 阶段编排：`check`/`cut samples`/`page` 通过 `run_track(..., "write"/"read")` 共享同一份相机轨迹。 |
+| `perf_probe.py` | 统一入口：合成夹具生成、L0 场景、L1 八个探针、硬超时子进程、报告输出、契约初始化。L0 各场景开始前调用 `gpu.reset_upload_cache()` 保证冷测；`--init-contracts` 对已达成的整数 target 自动收紧 ceiling。 |
 | `perf/contracts.json` | L0 确定性上限（ratchet 地板）+ 架构目标；由 `--init-contracts` 从实测生成。 |
-| `perf/baseline.json` | 本轮标定（云主机 4 核 llvmpipe）的完整机器可读报告。 |
-| `test_perf_contract.py` | L0 契约校验 + **五类故障注入 TDD** + 预算上限检查（默认回归套件已包含）。 |
+| `perf/baseline.json` | 第二轮优化后标定（云主机 4 核 llvmpipe，独占无并发）的完整机器可读报告。 |
+| `test_perf_contract.py` | L0 契约校验 + **五类故障注入 TDD** + page 阶段空转测试 + 预算上限检查，共 9 项（默认回归套件已包含，实测 ~8 s）。 |
 
 主要计数器：`gpu.render`、`gpu.mesh_upload`、`gpu.mat_upload`、`gpu.material_data`、`gpu.fullscreen_draw`、`gpu.readback`、`gpu.overlay`、`gpu.overlay_readback`、`font.load`（仅 lru 未命中时计数）、`snapshot.file_parse`、`film.data/frame/magnifier/cage`、`cut.shot/hero`、`history.scan_steps`、`ir.sample`、`page.verify_shot`。
+
+> 上传缓存的边界：`engine/gpu.py` 的 `_mesh_payload/_mat_payload/_palette_payload` 通过字节比较跳过相同 payload 的 `buf.write`/`matbuf.write`/`mats.write`，并在进程内仅保留最后一份 payload 字节；`reset_upload_cache()` 清空（L0 探针每个场景开头调用，保证仍能测到冷上传）。draw 调用不跳过。
 
 ---
 
@@ -59,18 +80,18 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 
 夹具 `perfblock` 是纯 Python 生成的 5 步合成课（ADD / S Z 0.3 / TAB / BEVEL / EXIT），不依赖 Blender；`perf_probe.write_fixture()` 写出 `mesh.json / topology.json / wire.json`。
 
-| 场景 | 变量 | 保持不变 | 当前基线（ceiling） | 架构目标（target） |
+| 场景 | 变量 | 保持不变 | 当前基线（ceiling，第二轮已收紧） | 架构目标（target） |
 | --- | --- | --- | --- | --- |
-| `static_shot`（5 帧同帧） | 无（重复请求同一帧） | 全部 | 首帧 render/upload/draw=1；**后续 4 帧 render=0、mesh_upload=0、font.load=0、film.frame=0** | 已达标（视口 lru 缓存有效） |
-| `static_shot.rest` | — | — | `font.load = 0` | 0（已达标） |
-| `camera_only`（5 帧转镜头） | 镜头 | 几何、分辨率、材质 | render=5，**mesh_upload=5，material_data=5** | mesh_upload=1、material_data=1（债） |
-| `distinct_frames`（5 帧不同时刻） | 时间/形变 | 步数=5 | render=upload=5，**history.scan_steps=75（15/帧）** | 扫描改 bisect O(log n)（债） |
-| `hero_frame`（1 帧片头） | — | — | render=1，**film.data=2（每帧重复取 data(end)）** | film.data=0（债） |
-| `magnifier_frame`（1 帧 BEVEL 特写） | 放大镜开启 | — | render=2、upload=2、overlay=2、`film.magnifier=1` | 与基线一致（无放大镜场景 0 次额外渲染） |
+| `static_shot`（5 帧同帧） | 无（重复请求同一帧） | 全部 | 首帧 render/upload/draw=1、`history.scan_steps=3`；**后续 4 帧 render=0、mesh_upload=0、font.load=0、film.frame=0、history.scan_steps=0** | 全部达标 |
+| `static_shot.rest` | — | — | `font.load = 0`、`history.scan_steps = 0` | 0（已达标） |
+| `camera_only`（5 帧转镜头） | 镜头 | 几何、分辨率、材质 | render=5，**mesh_upload=1、mat_upload=1、material_data=1** | 已达标（payload 缓存命中） |
+| `distinct_frames`（5 帧不同时刻） | 时间/形变 | 步数=5 | render=5，**mesh_upload=1、mat_upload=1、material_data=1、history.scan_steps=15（3/帧）** | 上传/材质已达标；`_state` 已改 bisect |
+| `hero_frame`（1 帧片头） | — | — | render=1、upload=1，**film.data=0、history.scan_steps=0** | 已达标（终态预计算） |
+| `magnifier_frame`（1 帧 BEVEL 特写） | 放大镜开启 | — | render=2、upload=1、overlay=2、`film.magnifier=1`、`history.scan_steps=3`、`film.data=1` | 已达标（放大镜必要二次渲染保留，上传复用） |
 | `font_warm` | — | — | 暖帧 `font.load=0` | 0（已达标） |
 | `snapshot_frames`（全部帧汇总） | — | — | 帧渲染期间 `snapshot.file_parse=0`（仅导入时 1 次） | 0（已达标） |
 
-> 契约中的 "债"（debt）当前值就是 ceiling：只允许持平或下降。优化完成后用 `python perf_probe.py --level L0 --init-contracts` 收紧地板，**不允许无说明地抬高 ceiling**。
+> 契约中的 ceiling 是确定性 ratchet 地板：只允许持平或下降。优化完成后用 `python perf_probe.py --level L0 --init-contracts` 收紧地板（本轮已执行：`camera_only/magnifier_frame` 的 upload/mat/material 均收紧为 1，`distinct_frames` upload/mat/material=1，`hero_frame` `film.data/history.scan_steps=0`，`static_shot` 首帧 history=3、rest history=0，`magnifier_frame.history.scan_steps=3`），**不允许无说明地抬高 ceiling**。
 
 ### 故障注入 TDD（证明哨兵真的能抓到退化）
 
@@ -78,11 +99,13 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 
 | 注入的缺陷 | 模拟方式 | 被哪条契约抓到 |
 | --- | --- | --- |
-| 强制每帧重新上传静态网格 | 绕过 `cut.viewport` 的 lru 缓存 | `static_shot` `rest/gpu.render`、`rest/gpu.mesh_upload` |
+| 强制每帧重新上传静态网格 | 同时绕过 `cut.viewport` 的 lru 缓存与 `gpu` 上传字节缓存 | `static_shot` `rest/gpu.render`、`rest/gpu.mesh_upload` |
 | 强制多绘制一次全屏着色 | `gpu.render` 每帧调用两次 | `camera_only` `counters/gpu.fullscreen_draw` |
 | 强制每帧扫描全部历史步骤 | 每帧额外调用 `film.data` / `film.camera` | `distinct_frames` `counters/history.scan_steps` |
 | 强制重复加载字体 | 每次取字体前 `typeface.font.cache_clear()` | `static_shot` `rest/font.load` |
 | 强制重复解析几何快照 | 每帧重新读取并 `json.loads(mesh.json)` | `distinct_frames` `counters/snapshot.file_parse` |
+
+额外哨兵：`test_page_stage_skips_verify_renders` 在临时夹具上直接调用 `page.py` 阶段：默认环境要求 `page.verify_shot=0`、`gpu.render=1`；设置 `MOTION_STUDIO_VERIFY_SHOTS=1` 后要求 `page.verify_shot=5` 且 `gpu.render≥6`（证明调试开关仍会重渲染每步，但默认路径不空转）。
 
 ---
 
@@ -90,16 +113,16 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 
 每个探针在独立子进程中运行，父进程按预算 `subprocess.run(timeout=budget)` 强杀；超时输出 `status: timeout` 与预算值，不等待整课构建。固定成本用 **P01 空场景** 扣除；耗时取多次采样的中位数。
 
-| ID | 探针 | 预算 | 本轮实测（云主机 llvmpipe） | 解读 |
+| ID | 探针 | 预算 | 第二轮基线（云主机 llvmpipe，独占） | 解读 |
 | --- | --- | --- | --- | --- |
-| P01 | 空场景 | 3 s | 用时 1.0 s；`fixed_ms = 57.3` | 固定像素/回读底噪 |
-| P02 | 静止立方体 | 4 s | 1.4 s；`static_ms = 104.7` | 底噪 + 几何通道 ≈ 47 ms |
-| P03 | 仅字幕/面板变化（UI 合成层） | 4 s | 1.0 s；`ui_only_ms = 3.4` | 3D 缓存命中后，PIL 面板/文字成本极低（本仓库字幕/面板在 `cut.shot` 的 2D 层） |
-| P04 | 仅镜头旋转（几何不变） | 5 s | 1.2 s；`camera_ms = 105.3` | 与 P02 持平：当前每帧仍重复上传/重写材质（对应 L0 的 `camera_only` 债） |
-| P05 | 网格倍增 100→2000→16000 面 | 8 s | 1.6 s；65.4 / 63.4 / 69.8 ms，floor 60.9，净增长 4.6→2.6→9.0 ms，**α≈0.11** | 几何上传+光栅化成本小且亚线性；16,000 面已贴近 skirt 极端快照（16,896 面）与 `matbuf` 1 MB 上限（≈20,833 面） |
-| P06 | 分辨率倍增 480×405→960×810→1440×1215 | 8 s | 1.9 s；31.5 / 102.7 / 209.3 ms，**α≈0.86** | 像素成本近似线性，是当前单帧大头 |
-| P07 | 裙子级极端快照（50,688 行）+ 密集叠加层 | 10 s | 1.4 s；render 67.2（净 9.4 ms），`overlay_ms = 41.9` | 编辑态密集叠加层的 2× 超采样回读 + PIL 缩放比主渲染净成本还高（与 P01 对照） |
-| P08 | 时间轴/步数倍增（1→4→8→12 步导入） | 8 s | 5.6 s；import 913/1012/1255/1499 ms，净增长 0/98/342/586 ms，**墙钟 α≈1.64；确定性 `history.scan_steps` 427→3148→10136→20964，ops α≈1.56** | 导入期逐帧相机轨迹预计算 + 每帧全量扫描步骤，超线性增长（真实 skirt：76 步 / 5,717 帧 / 145 MB mesh.json） |
+| P01 | 空场景 | 3 s | 用时 1.1 s；`fixed_ms = 57.1` | 固定像素/回读底噪 |
+| P02 | 静止立方体 | 4 s | 1.3 s；`static_ms = 104.0` | 底噪 + 几何通道 ≈ 43 ms |
+| P03 | 仅字幕/面板变化（UI 合成层） | 4 s | 1.2 s；`ui_only_ms = 3.4` | 3D 缓存命中后，PIL 面板/文字成本极低（本仓库字幕/面板在 `cut.shot` 的 2D 层） |
+| P04 | 仅镜头旋转（几何不变） | 5 s | 1.2 s；`camera_ms = 99.9`；counters `mesh_upload=1、mat_upload=1、material_data=1` | 5 帧仍各渲染一次（像素成本），但不再重复上传/重写材质；与 P02 差值在噪声内 |
+| P05 | 网格倍增 100→2000→16000 面 | 8 s | 1.6 s；59.6 / 60.5 / 66.2 ms，floor 54.8，净增长 4.8/5.7/11.5 ms，**α≈0.16** | 几何光栅化成本小且亚线性；16,000 面已贴近 skirt 极端快照（16,896 面）与 `matbuf` 1 MB 上限（≈20,833 面） |
+| P06 | 分辨率倍增 480×405→960×810→1440×1215 | 8 s | 2.0 s；33.9 / 98.3 / 208.3 ms，**α≈0.82** | 像素成本近似线性，仍是单帧大头 |
+| P07 | 裙子级极端快照（50,688 行）+ 密集叠加层 | 10 s | 1.4 s；render 67.7（净 11.7 ms），`overlay_ms = 41.9` | 编辑态密集叠加层的 2× 超采样回读 + PIL 缩放仍比主渲染净成本高；本轮为保视觉未改 |
+| P08 | 时间轴/步数倍增（1→4→8→12 步导入） | 8 s | 4.5 s；import 752/878/943/1017 ms，净增长 0/126/191/265 ms，墙钟 α≈0.67（多次运行在 0.67–1.40 间波动）；**确定性 `import_ops.film.data` = 1/1/1/1（原 214/394/634/874），`history.scan_steps` 427/787/1267/1747（原 427/3148/10136/20964），scan slope 0.557（原 1.557）** | 导入期 `fit_track` 曾每帧走完整 `data(t)` 并重复解算；现走 `surface=False` 轻量几何 + 记忆化，`film.data` 恒定 1，历史扫描随步数仅线性低系数增长。墙钟含子进程启动/导入底噪，**以 ops 计数为主证据** |
 
 正交实验对应关系：A 面数→P05；B 分辨率→P06；C 步数→P08；D 帧数→P04/静态复用 + L0 `static_shot`；E 画面状态（静止/字幕/镜头）→P01/P02/P03/P04；F 放大镜→L0 `magnifier_frame` 对照 `distinct_frames`。
 
@@ -115,38 +138,90 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 
 ```sh
 # 0) 无需 Blender/浏览器；任意机器默认离线可用
-python test_perf_contract.py          # L0 契约 + 五类故障注入，~5.5 s
+python test_perf_contract.py          # L0 契约 + 五类故障注入 + page 空转检查，9 项 ~8 s
 python perf_probe.py --level L0       # 只跑 L0 场景并打印操作次数（~2.5 s）
-python perf_probe.py                  # L0 + 8 个 L1 探针（硬预算 58 s，实测 ~18 s）
+python perf_probe.py                  # L0 + 8 个 L1 探针（硬预算 58 s，实测 ~15–18 s）
 python perf_probe.py --json out.json  # 同时保存机器可读报告
+python perf_probe.py --level all --json perf/baseline.json  # 刷新完整基线（独占无并发）
 python perf_probe.py --list           # 列出探针与预算
 python perf_probe.py --probe P05      # 单独跑一个探针（调试用）
 python perf_probe.py --budget-scale 2 # 慢机器上临时把预算 ×2（仅调试，不改契约）
+
+# 调试：page 阶段每步重渲染做尺寸断言（默认关闭）
+MOTION_STUDIO_VERIFY_SHOTS=1 python perf_probe.py --level L0
+# 视觉保真抽查（Linux/bash）
+python run_tests.py                   # 默认离线回归套件（首个失败会停止，summary 列出已跑项）
+python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练页键盘回归（需先构建）
 ```
 
-- **更新基线（只降不升）**：优化落地后用 `python perf_probe.py --level L0 --init-contracts` 重新生成 `perf/contracts.json`；`--init-contracts` 缺文件时只能显式初始化；已有契约时不得删除任何旧计数键或抬高上限。提交时把 `perf/contracts.json` 与 `perf/baseline.json` 一并提交。
+- **更新基线（只降不升）**：优化落地后用 `python perf_probe.py --level L0 --init-contracts` 重新生成 `perf/contracts.json`（本轮还会把已达成的整数 target 自动写为 ceiling；缺文件时只能显式初始化；已有契约时不得删除任何旧计数键或抬高上限）。提交时把 `perf/contracts.json` 与 `perf/baseline.json` 一并提交。
 - **新增契约**：在 `engine/*` 的架构关键点加 `perf.inc('名字')`，在 `perf_probe.py` 的 `COUNTER_KEYS`/`ZERO_CEILINGS`/`TARGETS` 登记，并在 `test_perf_contract.py` 加一条故障注入（先证明它能红）。
-- **回归套件**：`python run_tests.py` 已包含 `test_perf_contract.py`（位于默认离线套件第一项）。L2 全量课程仍由 `python run_tests.py --full` 负责。
+- **回归套件**：`python run_tests.py` 已包含 `test_perf_contract.py`（位于默认离线套件第一项）。L2 全量课程仍由 `python run_tests.py --full` 负责。`test_native_replay.py` 的 skirt same-version 偶发求值网格漂移是上游已知问题（已在未修改提交上复现），不属性能改动引入；跑全量回归时若停在此处，可单独继续跑其余套件：`python test_edits.py`、`python test_bow_intent.py`、`python test_bow_transfer.py`、`python test_course.py`、`python test_share.py`、`python test_camera_track.py`、`python test_studio_timing.py`、`python test_frame_preview.py`。
 
 ---
 
-## 6. 本轮实测记录（2026-12-22，云主机 4 核 / 7 GB / llvmpipe Mesa 23.2.1）
+## 6. 两轮实测记录（2026-12-22，云主机 4 核 / 7 GB / llvmpipe Mesa 23.2.1）
+
+### 6.1 第一轮：测量/插桩与测试架构
 
 - `test_perf_contract.py`：8 项测试全部通过，~5.5 s；五类故障注入全部被对应契约抓到。
 - `perf_probe.py` 整轮：L0 2.5 s + L1 ~15 s = ~18 s（上限 58 s）。
 - 视觉回归：对同一合成夹具渲染 19 张帧（含片头、片尾、逐步时间点、BEVEL 放大镜帧），改动前后 `cut.shot/hero` 像素字节 SHA-256 **完全一致**。
-- 本轮只做测量/插桩与测试架构，**未实施优化**；下一轮优化的确定性入口来自 L0 的债与 L1 数据：`page.verify_shot`（删空转）、`hero_frame` 的 `film.data=2/帧`、`camera_only` 的每帧重复上传与材质 uniform 重写、`history.scan_steps` 改 bisect、密集叠加层回读路径（P07 42 ms）、`matbuf` 容量上限。
+- 本轮只做测量/插桩与测试架构，**未实施优化**；下一轮优化的确定性入口来自 L0 的债与 L1 数据（见 1.1 与第二轮结果）。
+
+### 6.2 第二轮：零视觉变化架构优化（本轮）
+
+**契约与探针**
+
+- `python perf_probe.py --level L0 --init-contracts` 重标定 `perf/contracts.json`；`perf_probe.py --level all --json perf/baseline.json` 刷新基线（独占，无并发负载）。
+- L0 全部确定性 ceiling 通过（2.5 s）：`static_shot` 首帧 render/upload/draw=1、history=3，后续 render/upload/font/film.frame/history=0；`camera_only` render=5 但 mesh/mat/material_data=1；`distinct_frames` render=5、upload/mat/material_data=1、history=15；`hero_frame` render/upload=1、`film.data=0`、history=0；`magnifier_frame` render=2、upload=1、`film.magnifier=1`、history=3、film.data=1。
+- `python test_perf_contract.py`：**9 项全部通过**（~8 s），含五类故障注入与新增 `test_page_stage_skips_verify_renders`。
+
+**视觉与数据逐字节一致性**
+
+| 对象 | 对比方法 | 结果 |
+| --- | --- | --- |
+| 合成夹具 19 帧（片头/片尾/逐步/放大镜） | 优化前后 `cut.shot/hero` 输出 PNG 像素 SHA-256 | 19/19 逐字节一致 |
+| cup 真实课程 23 张 `cut samples` PNG | 优化前副本与优化后 SHA-256 逐文件对比 | 23/23 一致 |
+| cup 相机轨迹 `.camera-track.npy` | 文件 SHA-256 / 字节长度 | 39,944 字节，完全一致 |
+| cup page 产物 `lesson.ir.json` / `index.html` / `cover.jpg` | 逐文件对比 | 一致 |
+| 跟练页 JS：`lastAtMost` 二分 | 在 cup preview 页对 `ir.steps/ir.track/cues` 6,026 组帧号对比原生 `findLastIndex` | 0 差异 |
+| 跟练页 JS：`occluded` 预投影缓存 | 200 组随机查询点对比旧线性实现（同一随机顶点/三角面/投影） | 0 差异 |
+| 浏览器键盘回归 | `test_viewer_keyboard.py` 跑 2 步 block 课真实构建产物 | 通过 |
+
+**真实耗时（cup 课程 21 步 / 61 s / 1828 帧，llvmpipe）**
+
+| 项目 | 优化前 | 优化后 | 说明 |
+| --- | --- | --- | --- |
+| `preview` 总耗时 | 13.2 s | 12.8 s | export 5.05 / check 1.91→1.36（check 写轨迹 0.246 s，cut read 0.000 s）/ frames 6.44→6.14；总耗时中 6 s 为 22 张样张固定像素成本，故净改善被稀释 |
+| cup `page` 阶段 | 5.73 s | **1.76 s** | 主因删除每步整帧断言空转（21 步 × ~142 ms） |
+| 2 步 block 全量 build（验证用） | — | 34.0 s | export 4.36 / check 1.25 / render 27.19 / page 0.98 |
+
+**L1 关键变化（本轮基线 vs 第一轮，详见 `perf/baseline.json`）**
+
+- P08 导入期确定性操作：`film.data` 214/394/634/874 → **1/1/1/1**；`history.scan_steps` 427/3148/10136/20964 → **427/787/1267/1747**（scan slope 1.557→0.557）；墙钟净增长 0/98/342/586 ms（α≈1.64）→ 0/126/191/265 ms（α≈0.67，另一次独占运行 0/62/172/285、α≈1.40；含进程底噪与共享 CPU 噪声，以 ops 为主）。
+- P04 镜头旋转 counters：`mesh_upload 5→1`、`mat_upload 5→1`、`material_data 5→1`，render/draw 仍为 5（必要像素成本）。
+- P01/P02/P03/P06/P07 基本持平（llvmpipe 固定像素/回读与叠加层 2× 超采样路径未改，符合"零视觉变化"边界）。
+
+**回归测试结果**
+
+- `run_tests.py` 默认套件：unit tests（22 tests, OK）、`test_perf_contract.py`（9 tests, OK）、`test_edits.py`（PASS, 75.1 s）；`test_native_replay.py` 停在已知上游偶发 `AssertionError: ('skirt same-version', 50)`（已在未修改提交上复现）。
+- 其余套件单独跑全部通过：`test_bow_intent.py`、`test_bow_transfer.py`、`test_course.py`（隔离构建/page/package/overwrite/stale/lock/失败构建检查通过）、`test_share.py`（逐步骤 + 合并 GIF/WebP、1080×1920 竖屏、pack 与 `--only` 模式通过）、`test_camera_track.py`（3 tests OK）、`test_studio_timing.py`（3 tests OK）、`test_frame_preview.py`（1 test OK）。
+- 浏览器：`test_viewer_keyboard.py` 通过（2 步 block 课构建产物）；cup preview 页（无 mp4）加载无 JS 报错（`initialized=true, gl=true`，仅 `lesson.mp4` 404 导致 readyState=0）。
 
 ## 7. 未解决风险与限制
 
-1. **L1 绝对耗时依赖机器**：上面所有毫秒数只用于同一台机器上的前后对比；换机/换驱动需要重新标定。斜率尚未设硬门禁（首轮只记录），后续可按多机数据加"扣除固定成本后 α 上限"。
-2. **计数器依赖插桩点**：如果未来有人在未插桩的新热路径里做重复上传/重复解析，L0 不会自动看到；新增渲染路径时必须同步加 `perf.inc` 并补故障注入测试。
-3. **P08 墙钟有噪声**：单次子进程导入时间受共享 4 核 CPU 影响（本轮 n=8/12 的墙钟接近）；因此 P08 同时输出确定性的 `history.scan_steps` 计数与 ops 斜率作为主证据。
-4. **夹具是合成数据**：文案长度、真实课程步数（skirt 76 步 / bow 78 步）比夹具大一个数量级；L1 的 P08 已验证超线性，但全课程量级仍由 L2/L1 手动探针跟踪。
-5. **浏览器跟练页（viewer.js/assist.js/present）未纳入本套契约**：本轮显微镜覆盖离线构建/渲染管线；跟练页的 `viewport.load` 重建 bins、`assist.occluded` 的 O(E·(V+F))、`present()` 线性扫描是已知热点，需要 Playwright 侧的操作计数探针（另开一轮，避免与当前 L0/L1 混层）。
-6. **`matbuf` 1 MB 预留**：单物体超过 ≈20,833 面会在 `gpu.render` 抛 `out of range`；这既是探针 P05 的封顶原因，也是真实课程扩展网格时的稳定性风险。
-7. **并发构建/探测**：同一台 4 核 VM 上若同时有 Blender 构建或另一个会话在跑全量渲染，L1 墙钟会互相拖慢；基准数据必须注明是否并发（本轮为独占）。
-8. **未覆盖的分支**：`engine/share.py` 的可选 `--share` 编码（GIF/WebP 与竖屏短片，实测数分钟量级）以及 ffmpeg 编解码耗时、浏览器跟练页运行时均不在本轮 L0/L1 内；它们仍属于 L2/后续专项。P07 用的是按真实 skirt 最大快照规模（16,896 面 / 50,688 行）生成的合成波浪网格，而不是重新触发 Blender 导出；真实 skirt 的 `mesh.json` 体量（145 MB、77 个快照、5,717 帧）已在本轮初探中单独核实。
+1. **L1 绝对耗时依赖机器且受并发影响**：上面毫秒数只用于同一台机器前后对比；同一 4 核 VM 上同时跑回归/Blender 会显著拉高 P01/P07/P08 的墙钟（本轮首次基线采集与回归并发时 P08 floor 1048 ms，独占重跑为 752 ms），发布基线必须独占运行并在报告中注明。斜率尚未设硬门禁，后续可按多机数据加"扣除固定成本后 α 上限"。
+2. **计数器依赖插桩点**：如果未来有人在未插桩的新热路径里做重复上传/重复解析/全量扫描，L0 不会自动看到；新增渲染路径时必须同步加 `perf.inc` 并补故障注入测试。当前 `camera`/`layout` 的 `history.scan_steps` 以过滤后列表长度近似计费，`_state` 以调用次数计费（不是实际循环迭代数），语义已在代码注明。
+3. **P08 墙钟仍有噪声**：单次子进程导入时间受共享 4 核 CPU 影响；因此 P08 同时输出确定性的 `import_ops`（`film.data`、`history.scan_steps`）与 ops 斜率作为主证据。
+4. **夹具是合成数据**：文案长度、真实课程步数（skirt 76 步 / bow 78 步）比夹具大一个数量级；本轮在真实 cup preview 上验证了 page 与样张一致性，但全课程（尤其 skirt）导入期绝对耗时仍未完整重跑（此前 skirt preview 曾卡在 check 导入超时，属本轮之外）。
+5. **浏览器跟练页仍无操作计数契约**：本轮已把 `present()` 的线性扫描改二分、`assist.occluded` 的重复投影改为一次预投影，并做了逐点等价验证；但 `viewport.load()` 每次 pose 变化仍全量重建 bins/重新 `bufferData`（静态物体批次未预上传 VBO），这是跟练页运行时下一大热点，需要 Playwright 侧操作计数探针（另开一轮，避免与离线 L0/L1 混层）。
+6. **视觉保真约束下未动的渲染成本**：主通道 4× 十字超采样 + 16-tap AO + 32 blob 阴影循环（占单帧 `gpu.render` 85 ms 的大头），以及编辑态 overlay 2× 超采样回读（1920×1620 RGBA 回读 28 ms + PIL resize 20 ms，P07 测得 44 ms），改动会改变逐字节/固定帧号基线（`test_focus/practice/transfer` 锁定帧号 23/24/60/61/63/10374/10386），本轮未触碰；若业务允许"画面轻微变化"，这是下一个 30–50% 单帧收益来源，需要显式确认并重拍视觉基线。
+7. **未改的 hero/并行/share 分支**：`hero()` 165 帧仍逐帧完整渲染 3D 动画（渐变与文字是 2D，但 3D 相机/几何逐帧变化，仅缓存 `data(end)` 数据）；多进程渲染（需 `LP_NUM_THREADS=1` + 分帧段 + ffmpeg 拼接，且共享 VM 上易互相抢核）与 `engine/share.py --share` 并行化未实施；share 可选分支仍是 2–3 分钟量级。
+8. **`matbuf` 1 MB 预留**：单物体超过 ≈20,833 面会在 `gpu.render` 抛 `out of range`；这既是探针 P05 的封顶原因，也是真实课程扩展网格时的稳定性风险。
+9. **内存/调试开关边界**：`engine/gpu.py` 上传字节缓存与 `engine/film.py` 几何/拟合 LRU（各上限 6 份）会常驻保留最后若干份 payload/几何（约单帧网格量级）；`engine/page.py` 新增 `MOTION_STUDIO_VERIFY_SHOTS=1` 调试开关（默认关闭），仅用于人工复核每步成片尺寸。
+10. **已知前置失败**：`test_native_replay.py` 的 `('skirt same-version', 50)` 为上游偶发求值网格漂移（历史记录见 `ef37d75`，已在无本轮改动的提交上复现），与本轮无关但会阻断 `run_tests.py` 顺序执行后续套件，修复它属于独立问题。
+
 ## 8. 真实裙课：构建速度和改稿反馈
 
 以下是 2026-12-22 记录的另一组 Linux Blender 4.3.2 / llvmpipe 实跑，不与上面的合成探针耗时混算。

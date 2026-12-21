@@ -3,6 +3,12 @@ const clampFrame=f=>Math.max(0,Math.min(ir.length-1,f))
 const frameAt=t=>clampFrame(Math.floor(t*fps+.00001))
 let displayed=-1,previousPose
 const drills=ir.steps.flatMap((s,n)=>s.exercise?[n]:[])
+// Last index whose key(item) <= value (same result as findLastIndex, O(log n) instead of O(n)).
+function lastAtMost(items,value,key){
+ let lo=0,hi=items.length
+ while(lo<hi){const mid=(lo+hi)>>1;if(key(items[mid])<=value)lo=mid+1;else hi=mid}
+ return lo-1
+}
 let passed=-1
 if(!drills.length||!gl){
  pace.selectedIndex=1
@@ -91,10 +97,10 @@ function present(f){
  canvas.dataset.frame=f
  slider.value=f/fps
  $('clock').textContent=stamp(f/fps)+' / '+stamp(+slider.max)+'　·　F '+String(f).padStart(5,'0')
- const index=ir.steps.findLastIndex(s=>s.start<=f)
+ const index=lastAtMost(ir.steps,f,s=>s.start)
  const step=ir.steps[index],ending=step&&f>=step.start+step.length
- const pose=index<0||ending?null:ir.track.findLast(p=>p[0]<=f)
- const cue=step?.cues.findLast(c=>c[0]<=f-step.start)
+ const pose=index<0||ending?null:ir.track[lastAtMost(ir.track,f,p=>p[0])]
+ const cue=step?step.cues[lastAtMost(step.cues,f-step.start,c=>c[0])]:undefined
  $('stateLabel').textContent=index<0?'成品预览':ending?'建模完成':'同步 3D　·　'+(cue?.[1]||'准备')
  if(pose!==previousPose||!initialized||index!==i){
    show(index,pose)

@@ -7,11 +7,15 @@ from cage_motion import nearest_cage_motion
 from PIL import Image,ImageDraw
 from typeface import font as load_font
 from math import *
+from bisect import bisect_right
+from collections import OrderedDict
 import numpy as np,functools,os,subprocess,perf
 meshes,snaps=json.loads((out/'mesh.json').read_text(encoding='utf8'))
 perf.inc('snapshot.file_parse')
 meshes={k:np.asarray(v) for k,v in meshes.items()}
 mats=[m['color'] for m in L.get('materials',[])]
+view_steps=[(np.array(st['view'],float),b) for st,b in zip(S,starts) if st['view']]
+close_steps=[(st['op'],b) for st,b in zip(S,starts) if st['op'] in ('BOUNDARY','LOOP','EXIT')]
 def matrix(rot):
  x,y,z=rot
  return np.array([[cos(z),-sin(z),0],[sin(z),cos(z),0],[0,0,1]])@np.array([[cos(y),0,sin(y)],[0,1,0],[-sin(y),0,cos(y)]])@np.array([[1,0,0],[0,cos(x),-sin(x)],[0,sin(x),cos(x)]])
@@ -40,17 +44,43 @@ def cage_motion(i,key):
  rec=overlay.topo[i]
  return nearest_cage_motion(meshes[key][:,:3],np.array(rec['v']),np.array(rec['origins']))
 
-def data(t):
- perf.inc('film.data')
- perf.inc('history.scan_steps', len(starts))
- i=max(0,sum(t>=b for b in starts)-1);q=t-starts[i];op=S[i]['op'];q*=2/duration(op)
+NO_MORPH_OPS=('ADD','CYL','TOR','CIRC','CRAD','APPLY')
+_GEO_CACHE=OrderedDict()
+_FIT_CACHE=OrderedDict()
+_GEO_CACHE_MAX=6
+
+def _cache_get(cache,key):
+ if key is None:return None
+ val=cache.get(key)
+ if val is not None:cache.move_to_end(key)
+ return val
+
+def _cache_put(cache,key,val):
+ if key is None:return
+ cache[key]=val;cache.move_to_end(key)
+ while len(cache)>_GEO_CACHE_MAX:cache.popitem(last=False)
+
+def _state(t):
+ perf.inc('history.scan_steps',1)
+ i=max(0,bisect_right(starts,t)-1)
+ q=(t-starts[i])*2/duration(S[i]['op'])
  u=ease((q-.47)/1.15)
- prev=snaps[i];curr=snaps[snapshot(i,q)]
- rows=[];blobs=[];names=[]
+ return i,q,u
+
+def _geo_key(i,q,u):
+ if S[i]['op'] in NO_MORPH_OPS:return (i,snapshot(i,q))
+ if u==0.0 or u==1.0:
+  if S[i]['op']!='SMOOTH' or ease((q-.55)/1.07) in (0.0,1.0):
+   return (i,snapshot(i,q),u)
+ return None
+
+def _evaluate(i,q,u,surface=True):
+ op=S[i]['op'];prev=snaps[i];curr=snaps[snapshot(i,q)]
+ rows=[];pts_list=[];blobs=[];names=[]
  for j,(key,loc,rot,scale,name) in enumerate(curr):
   names.append(name)
-  v=meshes[key];pos=v[:,:3].copy();n=v[:,3:6];mid=v[:,6] if v.shape[1]>6 else np.zeros(len(v))
-  if j==len(curr)-1 and op not in ('ADD','CYL','TOR','CIRC','CRAD','APPLY'):
+  v=meshes[key];pos=v[:,:3].copy();n=v[:,3:6] if surface else None
+  if j==len(curr)-1 and op not in NO_MORPH_OPS:
    before=prev[-1];loc,rot,scale=(1-u)*np.array(before[1:4])+u*np.array([loc,rot,scale])
    rec=overlay.topo[i] if i<len(overlay.topo) else None
    if op in ('I','E','BEVEL','G','S','R','PS','SOFT','TS','PG') and rec and 'origins' in rec and q>=.48 and u<1:
@@ -65,14 +95,17 @@ def data(t):
    if op=='CREASE' and u<1 and prev:
     pk=prev[-1][0];a0=meshes[pk]
     if len(a0)==len(v):
-     pos=a0[:,:3]*(1-u)+pos*u;n=a0[:,3:6]*(1-u)+n*u
+     pos=a0[:,:3]*(1-u)+pos*u
+     if surface:n=a0[:,3:6]*(1-u)+n*u
    if op in ('SUB','SOLID','BEVMOD') and u<1:
     bp,bn=cage(i)
-    pos=bp*(1-u)+pos*u;n=bn*(1-u)+n*u
+    pos=bp*(1-u)+pos*u
+    if surface:n=bn*(1-u)+n*u
    if op=='SMOOTH':
     pk=prev[-1][0]
     if len(meshes[pk])==len(v):
-     us=ease((q-.55)/1.07);n=meshes[pk][:,3:6]*(1-us)+n*us
+     us=ease((q-.55)/1.07)
+     if surface:n=meshes[pk][:,3:6]*(1-us)+n*us
    if op=='RAD':
     center=pos.copy();center[:,2]=0;center/=np.linalg.norm(center,axis=1)[:,None]
     pos=center+(pos-center)*(1+.25*(1-u))
@@ -80,32 +113,77 @@ def data(t):
     # F9 改半径：从默认半径 1 m 缩到参数值
     pos=pos*(1+(1/float(S[i]['args'][0])-1)*(1-u))
   mat=matrix(rot);pts=pos*scale@mat.T+loc
-  tag=np.full(len(pos),j+1.)
-  rows.append(np.column_stack([pts,n/scale@mat.T,tag,mid]))
+  pts_list.append(pts)
+  if surface:
+   tag=np.full(len(pos),j+1.)
+   mid=v[:,6] if v.shape[1]>6 else np.zeros(len(v))
+   rows.append(np.column_stack([pts,n/scale@mat.T,tag,mid]))
   lo=pts.min(0);hi=pts.max(0)
   if lo[2]<.04:blobs.append([*loc[:2],*((hi-lo)[:2]*.66+.05)])
+ return pts_list,rows,blobs,names
+
+def _geometry(i,q,u,key,surface=True):
+ cache=_GEO_CACHE if surface else _FIT_CACHE
+ val=_cache_get(cache,key)
+ if val is None:
+  val=_evaluate(i,q,u,surface)
+  _cache_put(cache,key,val)
+ return val
+
+def data(t):
+ perf.inc('film.data')
+ i,q,u=_state(t)
+ key=_geo_key(i,q,u)
+ if key is None:
+  pts_list,rows,blobs,names=_evaluate(i,q,u)
+ else:
+  pts_list,rows,blobs,names=_geometry(i,q,u,key)
  return i,q,rows,blobs,names
+
 def camera(t):
- perf.inc('history.scan_steps', len(S))
+ perf.inc('history.scan_steps',max(1,len(view_steps)))
  view=np.array(L['view'],float)
- for st,b in zip(S,starts):
-  if st['view'] and t>b:view+=(np.array(st['view'])-view)*ease((t-b)/.38)
+ for target,b in view_steps:
+  if t>b:view+=(target-view)*ease((t-b)/.38)
  az=radians(view[0]);el=radians(view[1])
  c,s,h,g=cos(az),sin(az),sin(el),cos(el)
  return np.array([c,s,0]),np.array([-s*h,c*h,g]),np.array([s*g,-c*g,h])
-def fit(t):
- right,up,_=camera(t);rows=data(t)[2]
- if not rows:return (210,0,0)
- a=np.vstack(rows)[:,:3]@np.array([right,up]).T
+
+def _fit_values(pts,right,up):
+ if not pts:return (210,0,0)
+ a=np.vstack(pts)@np.array([right,up]).T
  lo=a.min(0);hi=a.max(0);size=hi-lo
  if max(size)<1e-6:return (210,0,0)
  z=min(790/max(size[0],1e-6),505/max(size[1],1e-6))
  # 小尺寸物体（如 0.16 m 圆环）不再被 227 上限卡住；大物体保持 V14 原取景
  if max(size)>=1:z=min(z,227)
  return z,*((hi+lo)/2)
+
+def fit(t):
+ right,up,_=camera(t)
+ i,q,u=_state(t);key=_geo_key(i,q,u)
+ pts_list=_geometry(i,q,u,key,surface=False)[0]
+ return _fit_values(pts_list,right,up)
+
 frames=round((end+4)*30)
 def fit_track():
- result=np.array([fit(n/30) for n in range(frames)])
+ result=np.empty((frames,3))
+ memo={}
+ for n in range(frames):
+  t=n/30
+  right,up,_=camera(t)
+  i,q,u=_state(t);key=_geo_key(i,q,u)
+  if key is None:
+   pts=_evaluate(i,q,u,surface=False)[0]
+   result[n]=_fit_values(pts,right,up)
+  else:
+   fk=(key,right.tobytes(),up.tobytes())
+   val=memo.get(fk)
+   if val is None:
+    pts=_geometry(i,q,u,key,surface=False)[0]
+    val=_fit_values(pts,right,up)
+    memo[fk]=val
+   result[n]=val
  for j in range(3):
   result[:,j]=np.convolve(np.pad(result[:,j],(24,24),mode='edge'),np.hanning(49)/24,mode='valid')
  return result
@@ -119,10 +197,10 @@ def layout(t,a):
   xy=np.vstack(a)[:,:3]@np.array([right,up]).T-[mx,my]
   zoom=min(zoom,422/abs(xy[:,0]).max(),281/abs(xy[:,1]).max())
  close=0.
- perf.inc('history.scan_steps', len(S))
- for step,b in zip(S,starts):
-  if step['op'] in ('BOUNDARY','LOOP'):close=max(close,ease((t-b+.5)/1.2))
-  if step['op']=='EXIT':close*=1-ease((t-b+.45)/1.1)
+ perf.inc('history.scan_steps', max(1, len(close_steps)))
+ for op, b in close_steps:
+  if op in ('BOUNDARY','LOOP'): close=max(close,ease((t-b+.5)/1.2))
+  if op=='EXIT': close*=1-ease((t-b+.45)/1.1)
  if close and a:
   zoom=min(zoom,(422-149*close)/abs(xy[:,0]).max())
  origin=(472-zoom*mx-158*close,414+zoom*my)
