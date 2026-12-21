@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<style>@CSS@
+header{height:60px;padding-right:105px}#progress{margin-left:auto}
+.pair{grid-template-columns:minmax(240px,28%) 1fr}
+.stage{aspect-ratio:auto;height:calc(100vh - 143px)}
+article{padding:6%;display:flex;flex-direction:column;gap:20px;background:#142128;border-radius:14px}
+#meter{width:100%}#challenge{line-height:1.5}#report{white-space:pre-line;line-height:2;color:#b6cdd4}
+#again{background:#79e3d1;color:#101d25}button[hidden]{display:none}
+@media(max-width:800px){.pair{grid-template-columns:1fr}article{gap:6px;padding:12px}.stage{height:56vh}header{gap:5px}h1{font-size:16px}}
+</style>
+<header><b>MOTION STUDIO　 /　 23</b><h1>选边迁移测试</h1><span id="progress"></span></header>
+<div class="pair"><article>
+<small id="phase"></small><h2 id="challenge"></h2>
+<div id="prompt">选出构成这圈轮廓的四条边，顺序不限。</div>
+<div id="meter"></div><span id="score"></span>
+<div id="report" aria-live="polite"></div>
+<button id="again" hidden>换一组视角再测</button>
+</article><section><div class="bar"><strong>自由观察</strong><button id="home">复位</button></div>
+<div class="stage"><canvas id="model" aria-label="拖动旋转，滚轮缩放，单击选边"></canvas>
+<span id="object" hidden></span><span id="help" role="status"></span></div></section></div>
+<footer>拖动旋转　·　滚轮缩放　·　Shift 拖动平移　·　重复选择不计错</footer>
+<div hidden><button id="wire"></button><button id="focusMode"></button><button id="isolate"></button></div>
+<script>
+const bank=@BANK@
+const geometry=[{},[[['trial','']]],{steps:[]}]
+let exercise=null,displayed=0
+@VIEWER@
+const $=id=>document.getElementById(id)
+let queue,results
+function restart(){
+ $('score').hidden=false
+ $('meter').style.display=''
+ results=[]
+ queue=bank.slice()
+ for(let j=queue.length-1;j>0;j--){
+  const k=Math.floor(Math.random()*(j+1))
+  ;[queue[j],queue[k]]=[queue[k],queue[j]]
+ }
+ $('again').hidden=true
+ $('prompt').hidden=false
+ $('report').textContent=''
+ next()
+}
+function next(){
+ const q=queue.pop(),[lo,hi]=q.elevation
+ const yaw=Math.random()*360,rad=yaw*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad)
+ const [vertices,edges,tris]=q.mesh
+ geometry[0].trial=[vertices.map(([x,y,z])=>[c*x-s*y,s*x+c*y,z]),edges,tris]
+ const view=[yaw+(Math.random()<.5?-1:1)*(14+Math.random()*24),lo+Math.random()*(hi-lo)]
+ exercise={q,view,yaw,edges:q.edges,round:2,picked:new Set(),misses:0,message:'单击选边'}
+ $('progress').textContent=(results.length+1)+' / '+bank.length
+ $('phase').textContent=q.model+(q.model==='斜背椅'?'　 /　 拆分视图':'　 /　 独立选边')
+ $('challenge').textContent=q.title
+ show(0,[0,0,1,null,[[],[],[]]])
+ viewport.reset()
+ update()
+}
+function update(){
+ const {picked,misses}=exercise
+ $('meter').replaceChildren(...exercise.edges.map((_,j)=>{
+  const el=document.createElement('i')
+  if(j<picked.size)el.className='filled'
+  return el
+ }))
+ $('score').textContent='已选 '+picked.size+' / 4　·　误选 '+misses
+}
+function answerEdge(index){
+ const t=exercise
+ if(t.done)return
+ const id=t.edges[index]
+ t.error=index<0
+ if(t.error){t.misses++;t.message='未命中，请重试'}
+ else if(t.picked.has(id))t.message='已经选过这条边'
+ else{t.picked.add(id);t.message='选对了'}
+ if(t.picked.size===t.edges.length){
+  t.done=true
+  t.message='轮廓完整'
+  results.push({model:t.q.model,title:t.q.title,misses:t.misses})
+  if(queue.length)setTimeout(next,850)
+  else{
+   $('phase').textContent='本轮结果'
+   $('score').hidden=true
+   $('meter').style.display='none'
+   $('challenge').textContent=results.filter(r=>!r.misses).length+' / '+results.length+' 题零误选'
+   $('prompt').hidden=true
+   $('report').textContent=results.map(r=>r.model+' · '+r.title+'　误选 '+r.misses).join('\n')
+   $('again').hidden=false
+  }
+ }
+ update()
+ show(0,[0,0,1,null,[[],[],[]]])
+}
+$('again').onclick=restart
+if(gl)restart()
+else $('help').textContent='请启用 WebGL 2'
+</script></html>

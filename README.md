@@ -1,22 +1,26 @@
 # Motion Studio · V19
 
-**一个以 Blender 为执行环境，以 AI 为建模主体，以结构化操作记录为知识载体的三维建模与教学系统。**
+**一次 AI 建模，不再只产生一个最终模型，而是产生一份可以重现、检查、观察和学习的完整建模过程。**
 
-Motion Studio 希望让 AI 不仅能解释 Blender 的建模知识、教授快捷键和操作技巧，还能亲自参与建模。
+Motion Studio 希望让 AI 不仅能在自己的终端（例如codex）解释 Blender 的建模知识、教授快捷键和操作技巧，还能留下可供复现的建模过程。
 
-AI 根据建模目标研究方法、规划操作步骤，通过 Blender 的 Python API、BMesh 等能力执行真实的三维建模，并记录每一步的操作指令、几何状态、拓扑变化和执行结果。
+一个以 Blender 为执行环境，让 AI 书写结构化建模操作，将其记录为知识载体的三维建模与教学系统，就此诞生。
 
-一次 AI 建模，不再只产生一个最终模型，而是产生一份可以重现、检查、观察和学习的完整建模过程。
+灵感来自[【AI十项全能】GPT 6.3Astra：彻底杀穿！全面SOTA，逆天性能与性价比并行！](https://www.bilibili.com/video/BV1aAyFzjEjT/?spm_id_from=333.788.recommend_more_video.-1&trackid=web_related_0.router-related-2479604-9kkcc.1797861597973.670，即[text](https://github.com/Wendystar0628/AI-All-Round-Bench)中的几何建模。
 
 ## 两种使用方式
 
 **AI 建模**
 
-AI 研究建模方法，自主规划操作，通过 Blender 执行建模，并保留结构化操作记录。
+AI 根据建模目标研究方法、规划操作步骤，通过 Blender 的 Python API、BMesh 等能力执行真实的三维建模。
+
+记录每一步的操作指令、几何状态、拓扑变化和执行结果。
 
 **人工跟练**
 
-用户可以跟随 AI 生成的建模过程，学习 Blender 快捷键、操作顺序和建模思路，逐步复现模型。
+用户跟随 AI 生成的建模过程，学习 Blender 快捷键、操作顺序和建模思路，逐步复现模型。
+
+帮助建模能力逊色与旗舰模型的AI上手细节满满的建模。
 
 ## 可交互的建模过程
 

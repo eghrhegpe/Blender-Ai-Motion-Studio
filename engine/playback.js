@@ -17,31 +17,60 @@ function cancelPractice(){
  passed=-1
  if(!exercise)return
  exercise=null
+ $('coach').hidden=true
  show(i,previousPose)
  $('stateLabel').textContent='同步 3D'
+}
+function displayRound(){
+ const {round,picked,edges,misses,done}=exercise
+ $('coach').hidden=false
+ $('phase').textContent='0'+(round+1)+'  /  03　'+['跟随高亮','区域提示','独立选边'][round]
+ $('challenge').textContent=list[i].firstChild.textContent
+ $('prompt').textContent=['点击右侧所有黄色边线，顺序不限','观察暖色区域，找出同一组轮廓边','没有位置提示，凭记忆选出目标边'][round]
+ $('meter').replaceChildren(...edges.map((_,k)=>{
+  const bar=document.createElement('i')
+  if(k<picked.size)bar.className='filled'
+  return bar
+ }))
+ $('score').textContent='已选 '+picked.size+' / '+edges.length+'　·　本轮误选 '+misses+
+  (done&&round===2?(misses?'　·　可重播再练':'　·　零误选完成'):'')
+ $('stateLabel').textContent='选边练习　'+(round+1)+'/3'
+ show(i,previousPose)
 }
 function answerEdge(index){
  const task=exercise
  if(task.done)return
  const edge=task.edges[index]
  task.error=index<0
- if(index<0)task.message='未命中，请点击黄色边线的中段'
- else if(task.picked.has(edge))task.message='这条已选，继续点击黄色边'
+ if(index<0){
+  task.misses++
+  task.message='未命中，请重试或转动视角'
+ }
+ else if(task.picked.has(edge))task.message='这条已选，继续选择其余边'
  else{
   task.picked.add(edge)
-  task.message='选对了，继续点击黄色边'
+  task.message='选对了，继续选择其余边'
   if(task.picked.size===task.edges.length){
    task.done=true
-   task.message='全部选对，继续播放'
+   task.message=task.round===2?'全部选对，继续播放':'全部选对，即将减少提示'
    setTimeout(()=>{
     if(exercise!==task)return
+    if(task.round<2){
+     task.round++
+     task.picked.clear()
+     task.misses=0
+     task.done=false
+     task.message=task.round===1?'在提示区域内选边':'独立选出轮廓边'
+     displayRound()
+     return
+    }
     cancelPractice()
     passed=i
     playVideo()
    },650)
   }
  }
- show(i,previousPose)
+ displayRound()
 }
 v.addEventListener('play',()=>{if(exercise&&!v.seeking)v.pause()})
 function stepFrame(delta){
@@ -84,11 +113,10 @@ function present(f){
  if(!step||v.paused)return
  if(pace.selectedIndex===3&&step.exercise&&passed!==i&&f>=step.exercise.frame&&!ending){
   v.pause()
-  exercise={...step.exercise,picked:new Set(),message:'依次点击黄色轮廓边'}
+  exercise={...step.exercise,round:0,misses:0,picked:new Set(),message:'依次点击黄色轮廓边'}
   v.currentTime=(exercise.frame+.25)/fps
   if(f!==exercise.frame)present(exercise.frame)
-  show(i,previousPose)
-  $('stateLabel').textContent='选边练习'
+  displayRound()
   return
  }
  const x=(f-step.start)/step.length

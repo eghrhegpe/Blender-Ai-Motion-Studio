@@ -18,13 +18,18 @@ function createAssist(canvas,help){
  ring.id='snap'
  ring.style.cssText='position:absolute;pointer-events:none;transform:translate(-50%,-50%);width:20px;height:20px;border:2px solid #fff59b;border-radius:50%;box-shadow:0 0 0 2px #17232d,0 0 14px #ffbd46;background:radial-gradient(#fff 2px,#122028 3px,transparent 4px)'
  ring.hidden=true
- canvas.after(ring)
+ const area=document.createElement('span')
+ area.id='areaHint'
+ area.hidden=true
+ canvas.after(area,ring)
  let mouse,edges=[],surface,project,result,hitIndex
  const signed=n=>n>0?'+'+n:n
- function paint(){
+ function paint(picking=false){
   let hit=null,best=14
   hitIndex=-1
-  if(mouse)for(const [index,edge] of edges.entries()){
+  const blind=exercise?.round>0
+  const candidates=blind&&picking?surface[2].map(pair=>pair.map(k=>surface[0][k])):edges
+  if(mouse&&(!blind||picking))for(const [index,edge] of candidates.entries()){
    const [a,b]=edge.map(project)
    const dx=b[0]-a[0],dy=b[1]-a[1]
    const len=dx*dx+dy*dy
@@ -34,7 +39,17 @@ function createAssist(canvas,help){
    const d=Math.hypot(mouse[0]-p[0],mouse[1]-p[1])
    if(d<=best&&!occluded(p,surface,project)){best=d;hit=p;hitIndex=index}
   }
-  ring.hidden=!hit
+  if(blind&&picking)hitIndex=exercise.edges.indexOf(hitIndex)
+  ring.hidden=blind||!hit
+  area.hidden=exercise?.round!==1||!edges.length
+  if(!area.hidden){
+   const pts=edges.flat().map(project)
+   for(const [k,pos,size] of [[0,'left','width'],[1,'top','height']]){
+    const values=pts.map(p=>p[k]),lo=Math.min(...values),hi=Math.max(...values)
+    area.style[pos]=(lo+hi)/2+'px'
+    area.style[size]=Math.max(90,(hi-lo)*1.55)+'px'
+   }
+  }
   if(hit){ring.style.left=hit[0]+'px';ring.style.top=hit[1]+'px'}
   if(exercise){
    const {picked,edges:ids,message,error}=exercise
@@ -50,7 +65,7 @@ function createAssist(canvas,help){
   }
  }
  return {
-  pick(x,y){mouse=[x,y];paint();return hitIndex},
+  pick(x,y){mouse=[x,y];paint(true);return hitIndex},
   clear(){edges=[];result=null;paint()},
   leave(){mouse=null;paint()},
   hover(x,y){mouse=[x,y];if(edges.length)paint()},
