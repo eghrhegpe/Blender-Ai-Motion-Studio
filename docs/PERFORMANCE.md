@@ -382,3 +382,17 @@ python studio.py build skirt
 - 细分、实体化和倒角的过渡投影只查同字节的 XYZ 一次，按原角点顺序还原，不改距离、精度、法线或平局规则。冻结裙课四个过渡的 13,056 个角点合为 2,240 个查询；最近面投影阶段约 3.07 → 0.52 秒，两个输出数组逐字节一致。另一份真实高脚杯快照的细分过渡为 11,136 → 1,858 个查询，冷投影约 4.29 → 0.59 秒，输出同样逐字节一致。以上不是整课构建计时。
 
 复验：`python -m unittest test_cage_motion test_perf_contract`。真实帧可用 `python studio.py frames skirt --frame 165 2640 2757 2886 3518 5716` 在同一冻结快照上核对 `frames.json` 的 RGB 摘要；不要用两次独立 Blender 求值替代同源差分。
+
+### 裙课完整成片同源对照
+
+同一台 Linux 软件渲染机（Blender 4.3.2、llvmpipe LLVM 19.1.7、FFmpeg 7.1.6），先跑 `cb8d7f6`，再跑 `4a2448b`。两次读取同一份 76 步课程、同一份 Blender 求值快照和相机轨迹，输入 SHA-256 在对照期间没有变化；都是 1440×810、30fps、5,717 帧。
+
+| 成片阶段 | 旧版 | 新版 |
+| --- | ---: | ---: |
+| 渲染入口到输出就绪（不含 Blender 导出、几何检查、网页或打包） | 249.23 s | 226.12 s |
+| 帧生成及其 GPU 同步 | 217.81 s | 193.67 s |
+| 向 FFmpeg 写入 RGB（含回压，不等于编码耗时） | 21.56 s | 23.02 s |
+
+有声、静音 MP4 各自逐字节相同。单轮 A/B 的成片阶段少约 23 秒（9.3%）；不外推到其他机器，也不把随后修复 `python -O` 等待编码器的改动算作提速。
+
+复测用两个独立检出，在同一冻结输出目录串行运行各自的 `engine/render.py skirt.json`，设置 `MOTION_STUDIO_RUN_TRACK=read`、`MOTION_STUDIO_RENDER_STATS=1`。每轮单独保留日志、`lesson.mp4` 和 `silent.mp4`，用 `cmp` 对照，避免第二轮覆盖第一轮。
