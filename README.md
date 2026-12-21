@@ -1,4 +1,4 @@
-# Motion Studio · V21
+# Blender AI Motion Studio
 
 **AI 能做出一个蝴蝶结。但它到底是怎么把腰收出来的？**
 
@@ -15,6 +15,10 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 
 演示画面由 Blender 执行后的快照重绘，不是原生界面录屏；跟练页也不会读取你在 Blender 里的操作。
 
+**按任务找入口：**[写课程](#写一节课) · [原生重放](#复现这个蝴蝶结) · [构建与打包](#构建与打包课程) · [整理课程库](#查看与存放课程) · [逐帧跟练](#逐帧跟练) · [生成分享素材](#分享素材)。
+
+给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数、查看器操作和技术约定仍以本文档为准。
+
 ## 复现这个蝴蝶结
 
 想直接得到可编辑的模型？在项目根目录运行：
@@ -26,7 +30,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 在 Blender 里打开 `bow-replay-out/model.blend`。生成的 `bow-replay.py` 可单独带走。想看完整跟练页，按下面的构建要求准备环境后，运行 `python studio.py build bow`，再打开 `build/bow/output/bow/index.html`。
 
-# 构建方式：
+## 构建与打包课程
 在 Windows 项目根目录运行。需要 Python 3.14、Blender 5.2、微软雅黑、OpenGL 3.3、FFmpeg、Node.js。默认从 PATH 或标准安装目录寻找 Blender，支持用 --blender 指定 exe。
 
     python -m pip install -r requirements.txt
@@ -34,7 +38,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
     python studio.py build chair
     python studio.py pack chair --version V14.1
 
-把 chair 换成 cup 即可构建杯子。preview 重新导出并在 build/<id>/preview/ 生成封面、每步结束帧和片尾。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。加 `--share` 会额外生成每步与整课合并版 GIF/WebP 及竖屏短片，见「V21 分享格式」。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
+把 chair 换成 cup 即可构建杯子。preview 重新导出并在 build/<id>/preview/ 生成封面、每步结束帧和片尾。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。加 `--share` 会额外生成每步与整课合并版 GIF/WebP 及竖屏短片，见「分享素材」。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
 
 新构建的离线包包含 `replay.py`、`replay.json` 和 `build-inputs.json`。构建先冻结课程与引擎，再用**同一份**独立脚本驱动 Blender 生成成品。打包不会重新生成回放；课程或引擎有变动、成品与凭据不符，或旧构建没凭据时，先重新 build。静音版仍只放在发布目录，不放进离线 ZIP。
 
@@ -77,7 +81,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - 顶层 number 为字符串，subtitle、closing、summary 控制片头片尾。hero 为起始方位、结束方位、俯角。color 为三个 0–1 色值，material 可选 satin 或用于圆柱的 glaze。colors 可选，把物体名映射到三个 0–1 色值，片头片尾按物体分别上色，未列出的物体沿用 color。材质仅作视频预览。
 - 后台 Blender 通过 bpy 和 BMesh 执行几何操作，保存网格快照和 model.blend。视频按快照重绘视口、鼠标轨迹和按键，画面不代表原生界面的点击命中测试。跟练页按预设时间暂停，不读取学员的 Blender 操作。成品带提示音，无旁白。
 
-## V14 编辑模式
+## 编辑模式：环切与倒角
 
 以坐面为例，在缩放、移动之后插入下列 steps。靠背把环切轴改为 Y，near 改为 [1,0,1]，选面 normal 改为 -Y，倒角命令改为 BEVEL 0.04 4。
 
@@ -144,7 +148,7 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 
 - 同一课程的 preview、build、pack 用 build/<课程>/.lock 加上系统文件锁，同一时刻只跑一个；第二个进程立刻报 Another studio run is using <课程> 并退出，不会互相覆盖。进程异常退出时锁由系统自动释放。
 - build 每次在 build/<课程>/runs/<日期-时间-进程号>/ 里从头跑完，完成后在锁内先切换 output，再替换 silent.mp4。后一步成功即提交。普通异常触发回滚，进程中断后由下一次 preview、build 或 pack 在锁内恢复。保留含 .publishing 标记的运行目录及其内容，直到恢复完成。绕过锁直接读 build 可能看到切换中的状态，对外分发请用 pack。
-- 如果浏览器正开着 output/<课程>/index.html（Windows 会锁住该文件夹，目录改名报拒绝访问），发布自动降级为逐文件替换：旧文件先挪进 runs/<…>/previous/ 备份，built.sha256 最后写入；中途失败会从备份还原。此时刷新页面即可看到新成品。
+- 如果系统因目录占用而拒绝改名，发布会尝试逐文件替换：先记录恢复清单，旧文件备份到 runs/<…>/file-backup/，再以 silent.mp4 的替换为提交点。关闭仍占用文件的应用后，可通过下一次课程命令恢复。实际 Windows 锁定场景尚未实测。
 - 不同课程之间完全独立（各自的 build/<课程>/ 与锁）。同一课程也不要手改 build/ 下的文件来"修复"产物，重新 build 即可。
 - 多人或多个代理同时改 engine/ 时，用 git worktree 各开独立文件夹：git worktree add ../motion-studio-<名字> -b <分支>，在各自目录里 build、test，完成后再合回 master。releases/、archive/、build/ 不在 Git 里，每个 worktree 各有一份；要统一收进发布目录时用 pack --dest <主目录>/releases。
 
@@ -155,7 +159,7 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 - `python test_lessons.py` 在临时副本内完整构建 cup、chair、desk、bow，重开模型并全量解码有声、静音视频。可加 `--blender <exe绝对路径>`。课程变更后复核脚本中的预期步数、暂停点和对象数。
 - 安装 Microsoft Edge 和 Python 包 playwright 后，加 `--edge` 检查全部暂停点的顺序与范围，并抽测逐键暂停、下一步、重播、变速及跳至末步播放结束。加 `--existing .` 可只检查当前目录已有的构建结果，跳过重建。
 
-## V17 逐帧跟练
+## 逐帧跟练
 
 解压后用支持 WebGL 2 的浏览器打开 index.html。左侧为操作过程，右侧根据视频呈现帧显示 Blender 快照和教学插值，片头预览成品。可用步骤目录、横向步骤卡或共享进度条跳转。拖动进度条会暂停，点步骤卡会从本步开头播放。
 
@@ -181,13 +185,13 @@ Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤�
 不把所有教学过程烘焙成视频	保留交互能力
 真正值得自研的只有教学编排、状态记录、视觉解释和交互播放。
 
-## V19 自动运镜
+## 自动运镜
 
 右侧「自动聚焦」依据 Blender 选区和目标点取景。普通过渡 22 帧，倒角推近 30 帧，退出编辑模式用 36 帧恢复全景和周围物体的不透明度。镜头按视频帧号采样，支持反向定位。启用系统减少动态效果时直接切换机位。
 
 拖动可接管角度，滚轮和右键可调整缩放及平移，双击复位并恢复自动朝向。用办公桌第 24–25、61–64 步检查转场。安装 Playwright 后运行 python test_focus.py releases/desk-V19/index.html 可用 Edge 复测镜头和交互。
 
-## V20 进阶建模命令（蝴蝶结 V2）
+## 进阶建模命令：蝴蝶结案例
 
 按真实教程结构重写 `courses/bow/bow.json`（78 步、5 章、3 个物体、288 个暂停点），并在引擎里补齐它用到的命令。不复用这些命令的既有课程产物不变。
 
@@ -200,7 +204,7 @@ Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤�
 - 可见性检查放宽：同一物体的三角面只有在目标后方不超过 5 厘米时才忽略（实体化薄壳包住控制笼、细分求值面略缩），其他物体与更大深度的自遮挡仍报 Hidden target；test_edits 的反例照旧拦截。
 - 蝴蝶结 V2 流程：立方体编辑模式压成 3×0.3×1.2 并居中环切收腰→二级细分平滑→4 刀环切出 7 圈支撑线并撑开两端、内圈收拢→TAB 后沿竖边 3 段环切，选中间一圈 `S Y 0.5` 压出凹槽，选两端 4 个中点 `SOFT S Y 1.6 0.8` 撑回→束带立方体缩放应用后倒角 0.08 米 4 段→平面立起缩小挤出三段并逐段左摆，镜像、实体化 0.025 米，纵切一刀把底边中点 `G Z 0.15` 剪出燕尾，中间一排 `G Y -0.1` 弯出弧线，细分上移到实体化之前，最后对燕尾两斜边 `ECREASE 1`、三个顶点 `VCREASE 1`。材质为单一酒红缎面（`color`），不再使用 `colors`。
 
-## V21 分享格式（GIF / WebP / 竖屏短片，含整课合并版）
+## 分享素材
 
     python studio.py build cup --share
     python studio.py build cup --share gif
