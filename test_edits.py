@@ -4,6 +4,19 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).with_name('engine')))
 from toolchain import blender_command
+from topology_math import self_intersections as tri_self_intersections
+import numpy as np
+
+# Synthetic triangle pairs: a well-formed cube has no overlaps, crossing triangles have one.
+cube_pts=np.array([[x,y,z] for x in (0,1) for y in (0,1) for z in (0,1)],float)
+cube_tris=np.array([[0,1,3],[0,3,2],[4,6,7],[4,7,5],[0,4,5],[0,5,1],[2,3,7],[2,7,6],[0,2,6],[0,6,4],[1,5,7],[1,7,3]])
+assert tri_self_intersections(cube_pts,cube_tris)==0
+cross_pts=np.array([[0,0,0],[2,0,0],[0,2,0],[0.5,0.5,-1],[0.5,0.5,1],[1,0.5,0]],float)
+cross_tris=np.array([[0,1,2],[3,4,5]])
+assert tri_self_intersections(cross_pts,cross_tris)==1
+# Coplanar but disjoint triangles must not be reported as intersecting.
+flat_pts=np.array([[0,0,0],[1,0,0],[0,1,0],[2,0,0],[3,0,0],[2,1,0]],float)
+assert tri_self_intersections(flat_pts,np.array([[0,1,2],[3,4,5]]))==0
 
 def step(cmd, **kw):
     return dict(cmd=cmd,title=cmd,**kw)
@@ -92,11 +105,14 @@ with tempfile.TemporaryDirectory() as temp:
     preview([step('ADD')],b'Chapter 1 expect: missing object Ghost',expect={'Ghost':{'size':[2,2,2]}})
     preview([step('ADD',object='Box'),step('TAB'),step('PRE'),step('CUT',axis='X',near=[0,-1,1]),step('EXIT')],
             b'Chapter 1 Box waist ratio',expect={'Box':{'waist':{'across':'X','along':'Z','ratio':.5,'tol':.02}}})
-    # Topology contract: connected components, boundary loops, Euler number and non-manifold edges.
+    # Topology contract: connected components, boundary loops, Euler number, non-manifold edges,
+    # degenerate triangles and non-adjacent self intersections.
     preview([step('ADD',object='Box')],expect={'Box':{'topology':{
-        'components':1,'boundaries':0,'euler':2,'nonmanifold_edges':0}}})
+        'components':1,'boundaries':0,'euler':2,'nonmanifold_edges':0,
+        'degenerate_faces':0,'self_intersections':0}}})
     preview([step('PLANE',object='Sheet')],expect={'Sheet':{'topology':{
-        'components':1,'boundaries':1,'euler':1,'nonmanifold_edges':0}}})
+        'components':1,'boundaries':1,'euler':1,'nonmanifold_edges':0,
+        'degenerate_faces':0,'self_intersections':0}}})
     preview([step('ADD',object='Box'),step('TAB'),step('FACE',normal='+Z'),step('DEL'),step('EXIT')],
             expect={'Box':{'topology':{'components':1,'boundaries':1,'euler':1,'nonmanifold_edges':0}}})
     preview([step('ADD',object='Box'),step('TAB'),step('FACE',normal='+Z'),step('DEL'),step('EXIT')],
@@ -106,6 +122,10 @@ with tempfile.TemporaryDirectory() as temp:
             expect={'Box':{'topology':{'area':1}}})
     preview([step('ADD',object='Box')],b'topology.euler must be an integer',
             expect={'Box':{'topology':{'euler':True}}})
+    preview([step('ADD',object='Box')],b'topology.degenerate_faces must be non-negative',
+            expect={'Box':{'topology':{'degenerate_faces':-1}}})
+    preview([step('ADD',object='Box')],b'topology.self_intersections must be non-negative',
+            expect={'Box':{'topology':{'self_intersections':-1}}})
     # Shared bounding-box lookup: multiple targets and a shifted asymmetric mesh.
     t=preview([step('ADD'),step('TAB'),step('PRE'),step('VERT',near=[[-1,-1,-1],[1,-1,-1]]),step('EXIT')])
     assert [len(a) for a in t[3]['sel']]==[2,0,0]

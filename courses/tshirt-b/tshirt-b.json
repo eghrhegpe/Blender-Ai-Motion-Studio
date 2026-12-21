@@ -3,7 +3,7 @@
   "number": "06",
   "subtitle": "从半身控制网格长出的连续服装拓扑",
   "closing": "连续拓扑短袖 T 恤完成",
-  "summary": "半身平面网格弯成衣身，肩侧直接挤出袖子，镜像焊接中线，细分后实体化出布料厚度——领口、双袖口和下摆四处开口全部保留",
+  "summary": "半身平面网格弯成衣身，肩侧直接挤出袖子，前领下挖、后领保持高位，镜像焊接中线，细分后实体化出 2 毫米布料厚度——领口、双袖口和下摆四处开口全部保留",
   "color": [
     0.82,
     0.78,
@@ -557,6 +557,26 @@
         },
         {
           "cmd": "LOOP",
+          "title": "选中第 5 排环线",
+          "near": [
+            -0.5,
+            -0.933,
+            0.6
+          ],
+          "expect": {
+            "edges": 6
+          }
+        },
+        {
+          "cmd": "S XY 0.94",
+          "title": "肩胸过渡略收"
+        },
+        {
+          "cmd": "G X -0.008400",
+          "title": "把中线拉回 X=0"
+        },
+        {
+          "cmd": "LOOP",
           "title": "选中第 6 排环线",
           "near": [
             -0.5,
@@ -580,19 +600,27 @@
       "expect": {
         "衣身": {
           "size": [
-            0.28,
-            0.32,
+            0.2702,
+            0.3088,
             0.68
           ],
           "center": [
-            0.14,
+            0.1351,
             0,
             0.34
           ],
-          "tol": 0.01,
+          "tol": 0.005,
           "symmetric": [
             "Y"
-          ]
+          ],
+          "topology": {
+            "components": 1,
+            "boundaries": 1,
+            "euler": 1,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "self_intersections": 0
+          }
         }
       }
     },
@@ -604,13 +632,13 @@
           "title": "选中肩侧两块面",
           "near": [
             [
-              0.834,
-              -0.246,
+              0.842,
+              -0.247,
               0.4
             ],
             [
-              0.834,
-              0.246,
+              0.842,
+              0.247,
               0.4
             ]
           ],
@@ -653,19 +681,99 @@
       "expect": {
         "衣身": {
           "size": [
-            0.458,
-            0.32,
+            0.4482,
+            0.3088,
             0.68
           ],
           "center": [
-            0.229,
+            0.2241,
             0,
             0.34
           ],
-          "tol": 0.01,
+          "tol": 0.005,
           "symmetric": [
             "Y"
+          ],
+          "topology": {
+            "components": 1,
+            "boundaries": 2,
+            "euler": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "self_intersections": 0
+          }
+        }
+      }
+    },
+    {
+      "title": "领口前后差",
+      "steps": [
+        {
+          "cmd": "VERT",
+          "title": "选中前领中点",
+          "near": [
+            [
+              -1,
+              -0.375,
+              1
+            ]
+          ],
+          "expect": {
+            "verts": 1
+          },
+          "hints": [
+            "顶点选择",
+            "单击前领正中顶点"
           ]
+        },
+        {
+          "cmd": "G Z -0.045",
+          "title": "前领中点下降 4.5 厘米"
+        },
+        {
+          "cmd": "VERT",
+          "title": "选中前领两侧过渡点",
+          "near": [
+            [
+              -0.766,
+              -0.65,
+              1
+            ]
+          ],
+          "expect": {
+            "verts": 1
+          },
+          "hints": [
+            "顶点选择",
+            "单击前领两侧的过渡顶点"
+          ]
+        },
+        {
+          "cmd": "G Z -0.012",
+          "title": "前领两侧略降"
+        }
+      ],
+      "expect": {
+        "衣身": {
+          "size": [
+            0.4482,
+            0.3088,
+            0.68
+          ],
+          "center": [
+            0.2241,
+            0,
+            0.34
+          ],
+          "tol": 0.005,
+          "topology": {
+            "components": 1,
+            "boundaries": 2,
+            "euler": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "self_intersections": 0
+          }
         }
       }
     },
@@ -701,8 +809,8 @@
       "expect": {
         "衣身": {
           "size": [
-            0.891,
-            0.2961,
+            0.8723,
+            0.2925,
             0.68
           ],
           "center": [
@@ -710,11 +818,18 @@
             0,
             0.34
           ],
-          "tol": 0.015,
+          "tol": 0.005,
           "symmetric": [
-            "X",
-            "Y"
-          ]
+            "X"
+          ],
+          "topology": {
+            "components": 1,
+            "boundaries": 4,
+            "euler": -2,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "self_intersections": 0
+          }
         }
       }
     },
@@ -722,27 +837,34 @@
       "title": "实体化布料厚度",
       "steps": [
         {
-          "cmd": "SOLIDIFY 0.004",
-          "title": "实体化生成布料厚度"
+          "cmd": "SOLIDIFY 0.002",
+          "title": "实体化 2 毫米布料厚度"
         }
       ],
       "expect": {
         "衣身": {
           "size": [
-            0.8914,
-            0.3001,
-            0.6816
+            0.8724,
+            0.2945,
+            0.6807
           ],
           "center": [
             0,
             0,
-            0.3407
+            0.3403
           ],
-          "tol": 0.015,
+          "tol": 0.005,
           "symmetric": [
-            "X",
-            "Y"
-          ]
+            "X"
+          ],
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": -4,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "self_intersections": 0
+          }
         }
       }
     }

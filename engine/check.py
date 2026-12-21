@@ -1,6 +1,7 @@
 """Check every cue against the actual geometry and projected click coordinates."""
 import json
 import numpy as np
+from topology_math import self_intersections as _self_intersections
 from film import data, duration, starts, snaps, meshes, matrix
 from timeline import FPS, S, events, starts12, stops, state, counts
 from pointer import position, target
@@ -25,11 +26,20 @@ def mirror_error(points,axis):
         worst=max(worst,float(np.sqrt((d*d).sum(-1)).min(axis=1).max()))
     return worst
 
-def topology_stats(snap):
-    """Connected components, boundary loops, non-manifold edges and Euler number of evaluated meshes."""
+def topology_stats(snap,fields=()):
+    """Topology contract stats: components, boundary loops, Euler number, non-manifold,
+    degenerate triangles and non-adjacent self intersections of evaluated meshes."""
     result={}
     for key,loc,rot,scale,name in snap:
         verts,edges,tris=wire[key]
+        points=np.array(verts,float)*scale@matrix(rot).T+loc
+        tri=np.asarray(tris,int)[:,:3] if len(tris) else np.zeros((0,3),int)
+        if len(tri):
+            a=points[tri[:,0]];b=points[tri[:,1]];c=points[tri[:,2]]
+            areas=np.linalg.norm(np.cross(b-a,c-a),axis=1)/2
+            degenerate=int(np.count_nonzero(areas<=1e-12))
+        else:
+            degenerate=0
         parent={}
         def find(x):
             parent.setdefault(x,x)
@@ -40,8 +50,8 @@ def topology_stats(snap):
             a=find(a);b=find(b)
             if a!=b:parent[b]=a
         incidence={}
-        for tri in tris:
-            a,b,c=tri[:3]
+        for tri_row in tris:
+            a,b,c=tri_row[:3]
             for x in (a,b,c):find(x)
             union(a,b);union(b,c)
             for e in ((a,b),(b,c),(c,a)):
@@ -68,8 +78,12 @@ def topology_stats(snap):
             raise ValueError(f'{name} boundary is not a set of closed loops')
         boundaries=len({bfind(x) for x in bparent})
         euler=len(used)-len(incidence)+len(tris)
-        result[name]=dict(components=components,boundaries=boundaries,
-                          nonmanifold_edges=nonmanifold,euler=euler)
+        stats=dict(components=components,boundaries=boundaries,
+                   nonmanifold_edges=nonmanifold,euler=euler,
+                   degenerate_faces=degenerate)
+        if 'self_intersections' in fields:
+            stats['self_intersections']=_self_intersections(points,tri)
+        result[name]=stats
     return result
 
 def check_chapter(c,index):
@@ -77,7 +91,8 @@ def check_chapter(c,index):
     exp=R[c].get('expect')
     if not exp:return
     objects=evaluated_objects(snaps[index+1])
-    topologies=topology_stats(snaps[index+1]) if any('topology' in spec for spec in exp.values()) else {}
+    fields={key for spec in exp.values() for key in spec.get('topology',{})}
+    topologies=topology_stats(snaps[index+1],fields) if fields else {}
     for name,spec in exp.items():
         if name not in objects:raise ValueError(f'Chapter {c+1} expect: missing object {name}')
         w=objects[name];lo=w.min(0);hi=w.max(0);size=hi-lo;center=(lo+hi)/2
