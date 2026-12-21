@@ -90,6 +90,14 @@ def test_resident_pose(page):
       return [uploads, exercise.misses]
     }""") == [0, 1]
     assert "本轮误选 1" in page.locator("#score").inner_text()
+    before_new_targets = page.locator("#model").screenshot()
+    assert page.evaluate("""() => {
+      uploads = 0
+      exercise.edges[0] = 2
+      displayRound()
+      return uploads
+    }""") == 1
+    assert page.locator("#model").screenshot() != before_new_targets
     assert page.evaluate("() => { uploads = 0; answerEdge(0); return uploads }") == 1
     assert page.evaluate("() => { uploads = 0; answerEdge(0); return uploads }") == 0
     assert page.evaluate("() => { uploads = 0; cancelPractice(); return uploads }") == 1

@@ -93,7 +93,9 @@ const viewport=gl&&(()=>{
   }
   // Keep just the geometry in the current GPU buffer. Wrong/duplicate answers
   // change feedback, but not the pose, guide, isolation or selection bins.
-  const key=[n,pose,solo,guide,exercise,exercise?.round,...(exercise?.picked||[])]
+  const targetEdges=exercise?.edges||guide?.edges||[]
+  const key=[n,pose,solo,guide,exercise,exercise?.round,
+   targetEdges.length,...targetEdges,...(exercise?.picked||[])]
   if(buffered&&key.length===buffered.key.length&&key.every((value,j)=>value===buffered.key[j])){
    center=buffered.center;radius=buffered.radius
    surface=buffered.surface;targets3d=buffered.targets3d
@@ -105,7 +107,7 @@ const viewport=gl&&(()=>{
     const [base,edges,tris]=pieces[key],active=idx===objects.length-1&&!!pose
     const verts=active&&pose[3]||base,[vs,es,fs]=active?pose[4]:[[],[],[]]
     const faces=new Set(fs),lines=new Set(es)
-    const targets=new Set(active&&pose[2]===n+1?(exercise?.edges||guide?.edges):[])
+    const targets=new Set(active&&pose[2]===n+1?targetEdges:[])
     if(targets.size){
      surface=[verts,tris,edges]
      for(const j of targets)targets3d.push(edges[j].map(k=>verts[k]))
