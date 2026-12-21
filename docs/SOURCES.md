@@ -1,6 +1,6 @@
 # 素材出处与待核对的授权范围
 
-[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [性能哨兵](PERFORMANCE.md) · [课程节奏](COURSE-PACING.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
+[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [课程节奏](COURSE-PACING.md) · [性能显微镜](PERFORMANCE.md) · [拓扑原语交接](TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
 
 这里记录仓库现有资料的可核对出处。**出处说明不是许可证，也不授予再分发权利。** 项目 MIT 仅覆盖[列明的自有源码](../LICENSE-SCOPE.md)。 未核实的权利和归属明确留空，不凭文件名推断。
 

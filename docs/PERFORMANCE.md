@@ -1,6 +1,6 @@
 # 性能显微镜（Performance Microscope）
 
-[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [性能哨兵](PERFORMANCE.md) · [课程节奏](COURSE-PACING.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
+[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [课程节奏](COURSE-PACING.md) · [性能显微镜](PERFORMANCE.md) · [拓扑原语交接](TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
 
 > 本文中的毫秒/秒数是 2026-12-22 云主机（4 核 Linux / 7 GB / llvmpipe）快照，只用于同一台机器上的前后对比。当前数值以 `python perf_probe.py --json` 的输出和 `perf/baseline.json` 为准；回归门禁以 `perf/contracts.json` 的确定性操作次数为准。
 
@@ -126,6 +126,14 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 
 复验：`python -m unittest test_docs`、`python test_viewer_keyboard.py <构建出的 index.html> --chromium <浏览器>`；或 `python run_tests.py --browser` 在临时两步课构建后一起跑。浏览器控制台可直接查看 `viewport.stats` 的累计值。
 
+### 1.9 跟练页内的网格去重
+
+页面快照仍保留原模型键、物体名和出现顺序。坐标、边与三角面数组只有在 JSON 字节相同时才共享一份，打开页面时恢复原来的读法。不舍入坐标、不修改选区、不引入外部资源请求或压缩 API，`lesson.ir.json` 格式与内容不变。小课、不足 10% 的体积收益或包含非标准 JSON 数值时，沿用原页面写法。
+
+裙课实测有 77 份模型快照片段，但分别只有 30 份不同的坐标、11 份边和 10 份三角面数组。另有 304 份动态姿态坐标，全部不同，并未池化。共享的数组是只读数据：以后要编辑，请先复制。页面减小不等于成片渲染变快。
+
+复验：`python -m unittest test_geometry_pool test_web_track`；`python studio.py build skirt` 后可断网从解压目录打开 `index.html` 检查拖动、跳步与选边。
+
 ### 1.10 浏览器确定性性能契约与内存观测（第五轮 A 路）
 
 - **统计字段**：`viewport.stats` 在保留既有 `loads / cacheHits / builds / sceneBuilds / sceneHits / uploads / uploadBytes / pieceFlatBytes / piece*Builds` 的基础上新增：
@@ -142,15 +150,7 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
   - 合成 30 物体 / 17,340 三角面、同一快照 24 个姿态：1 次场景编译 + 23 次命中，但每姿态仍整包上传 `1,456,560 B`（均值/p95/max 相同）；`scratchCapacityBytes=1,357,632 B`、`sceneBytes=1,408,008 B`。这量化了下一步静态 VBO 分离可消除的重复上传。
 - **复验**：`python run_tests.py --browser`（临时两步课执行 `test_viewer_keyboard.py`，含新增 `test_upload_and_memory_contract`、`test_scene_cache_lru_and_memory`）。
 
-### 1.9 跟练页内的网格去重
-
-页面快照仍保留原模型键、物体名和出现顺序。坐标、边与三角面数组只有在 JSON 字节相同时才共享一份，打开页面时恢复原来的读法。不舍入坐标、不修改选区、不引入外部资源请求或压缩 API，`lesson.ir.json` 格式与内容不变。小课、不足 10% 的体积收益或包含非标准 JSON 数值时，沿用原页面写法。
-
-裙课实测有 77 份模型快照片段，但分别只有 30 份不同的坐标、11 份边和 10 份三角面数组。另有 304 份动态姿态坐标，全部不同，并未池化。共享的数组是只读数据：以后要编辑，请先复制。页面减小不等于成片渲染变快。
-
-复验：`python -m unittest test_geometry_pool test_web_track`；`python studio.py build skirt` 后可断网从解压目录打开 `index.html` 检查拖动、跳步与选边。
-
-### 1.10 建模前的查找与选择器
+### 1.11 建模前的查找与选择器
 
 - **Blender 可执行文件查找**：`toolchain._blender_candidates()` 改为按优先级惰性产出安装位置，固定路径命中后不再扫描 HOME（云主机 HOME 的 `listdir` 约 8 ms）。同一台机器、未设 `MOTION_STUDIO_BLENDER`、`/home/user/bin/blender` 存在时，`find_blender()` 中位耗时 38.4→13.6 ms（约 2.8×）；剩余主要成本是必须保留优先级的 `PATH` 查找。`studio.py --help` 整进程墙钟 157→88 ms（含约 50 ms Python 启动，约 1.8×）。
 - **课程名与 Blender 参数延迟解析**：`studio.py` 不再在 argparse 建表时 glob 全部 `courses/*/*.json`（该机器约 21 ms），也不在 `--help`/`pack`/显式 `--blender` 时解析默认 Blender；正常课程只做一次直接文件检查，非法课程名仍列出可选课程并返回 2。正常 preview 的建模前查找从约 59 ms 降到约 15 ms；端到端仍由 Blender 启动、逐步快照和渲染主导，不能把两者相加当作整课加速。
@@ -166,7 +166,7 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 | `engine/gpu.py`、`engine/film.py`、`engine/cut.py`、`engine/typeface.py`、`engine/lesson_ir.py`、`engine/page.py` | 计数器插桩；第二轮在相同文件内落地零视觉变化优化（见 1.1）。第一轮夹具 19 帧像素 SHA-256 与改动前逐字节一致；第二轮 cup 23 张样张、`.camera-track.npy` 与 page 产物亦逐字节一致。 |
 | `engine/playback.js`、`engine/assist.js`、`engine/viewer.js` | 跟练页运行时：二分查找替代线性扫描、遮挡测试复用投影点列、静态场景层预编译与 scratch 复用；`viewport.stats` 暴露浏览器操作计数（Node/浏览器内等价性已验证）。 |
 | `studio.py` | 阶段编排：`check`/`cut samples`/`page` 通过 `run_track(..., "write"/"read")` 共享同一份相机轨迹；建模前按需解析课程路径和 Blender 路径。 |
-| `engine/toolchain.py`、`engine/mesh_ops.py` | 惰性 Blender 安装位置查找；共享包围盒的选择器查找（见 1.10）。 |
+| `engine/toolchain.py`、`engine/mesh_ops.py` | 惰性 Blender 安装位置查找；共享包围盒的选择器查找（见 1.11）。 |
 | `perf_probe.py` | 统一入口：合成夹具生成、L0 场景、L1 八个探针、硬超时子进程、报告输出、契约初始化。L0 各场景开始前调用 `gpu.reset_upload_cache()` 保证冷测；`--init-contracts` 对已达成的整数 target 自动收紧 ceiling。 |
 | `perf/contracts.json` | L0 确定性上限（ratchet 地板）+ 架构目标；由 `--init-contracts` 从实测生成。 |
 | `perf/baseline.json` | 第二轮优化后标定（云主机 4 核 llvmpipe，独占无并发）的完整机器可读报告。 |
@@ -263,7 +263,7 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 
 ---
 
-## 6. 两轮实测记录（2026-12-22，云主机 4 核 / 7 GB / llvmpipe Mesa 23.2.1）
+## 6. 多轮实测记录（2026-12-22，云主机 4 核 / 7 GB / llvmpipe Mesa 23.2.1）
 
 ### 6.1 第一轮：测量/插桩与测试架构
 
@@ -272,7 +272,7 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 - 视觉回归：对同一合成夹具渲染 19 张帧（含片头、片尾、逐步时间点、BEVEL 放大镜帧），改动前后 `cut.shot/hero` 像素字节 SHA-256 **完全一致**。
 - 本轮只做测量/插桩与测试架构，**未实施优化**；下一轮优化的确定性入口来自 L0 的债与 L1 数据（见 1.1 与第二轮结果）。
 
-### 6.2 第二轮：零视觉变化架构优化（本轮）
+### 6.2 第二轮：零视觉变化架构优化
 
 **契约与探针**
 

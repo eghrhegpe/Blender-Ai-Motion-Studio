@@ -1,6 +1,6 @@
 # 课程节奏与成片记录
 
-[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [性能哨兵](PERFORMANCE.md) · [课程节奏](COURSE-PACING.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
+[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [课程节奏](COURSE-PACING.md) · [性能显微镜](PERFORMANCE.md) · [拓扑原语交接](TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
 
 这页保留发布时记录的播放时长、帧数和分享素材体积。**播放时长缩短不等于渲染器单帧提速。** 同一节课的不同步数版本也不能直接比较。V22、V23 为历史记录，不代表当前分支的实时指标。
 
