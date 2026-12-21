@@ -6,6 +6,7 @@ from scene import *
 from mesh_ops import edit
 from snapshot_rows import render_rows
 bpy.ops.wm.read_factory_settings(use_empty=True)
+if 'cursor' in L:bpy.context.scene.cursor.location=tuple(float(v) for v in L['cursor'])
 bpy.context.preferences.filepaths.save_version=0
 ops=bpy.ops
 topology=[None]*len(S)
@@ -68,6 +69,7 @@ for i,st in enumerate(S):
  elif op=='BEND':
   m=obs[-1].modifiers.new('简易变形','SIMPLE_DEFORM');m.deform_method='BEND';m.deform_axis=args[0];m.angle=math.radians(float(args[1]))
  elif op=='MODAPPLY':
+  if not obs[-1].modifiers:raise ValueError('MODAPPLY needs a modifier')
   bpy.context.view_layer.objects.active=obs[-1]
   for m in list(obs[-1].modifiers):
    ops.object.modifier_apply(modifier=m.name)
@@ -135,12 +137,10 @@ for i,st in enumerate(S):
  elif op in ('D','G','R','S'):
   if op=='D':ops.object.duplicate()
   val=float(args[-1]);axis=args[0] if len(args)>1 else None
-  if op=='S':ops.transform.resize(value=[val if (axis is None or k in axis) else 1 for k in 'XYZ'])
-  elif op=='R':
-   # 全局轴采用右手正角，不依赖 Blender operator 的后台视角或版本默认值。
-   ob=obs[-1]
-   orientation=Matrix.Rotation(math.radians(val),3,axis) @ ob.rotation_euler.to_matrix()
-   ob.rotation_euler=orientation.to_euler(ob.rotation_mode,ob.rotation_euler)
+  pivot=bpy.context.scene.cursor.location.copy() if bpy.context.scene.tool_settings.transform_pivot_point=='CURSOR' else None
+  over=dict(center_override=pivot) if pivot is not None else {}
+  if op=='S':ops.transform.resize(value=[val if axis is None or k in axis else 1 for k in 'XYZ'],**over)
+  elif op=='R':ops.transform.rotate(value=math.radians(val),orient_axis=axis,orient_type='GLOBAL',**over)
   else:ops.transform.translate(value=[val if axis==k else 0 for k in 'XYZ'])
  else:raise ValueError(f'Unsupported Blender operation at step {i+1}: {op}')
  if op=='TAB':in_edit=True
