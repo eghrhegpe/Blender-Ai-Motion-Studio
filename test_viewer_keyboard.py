@@ -188,6 +188,138 @@ def test_static_scene_reuse(page):
     assert page.locator("#model").screenshot() == first_shot
 
 
+def test_upload_and_memory_contract(page):
+    """Stats account bytes honestly and stay flat for view-only redraws."""
+    result = page.evaluate("""() => {
+      for (const id of ['focusMode', 'isolate', 'wire']) {
+        const el = document.querySelector('#' + id)
+        if (el.getAttribute('aria-pressed') === 'true') el.click()
+      }
+      exercise = null
+      const tr = ir.track.find(r => r[2] > 0 && geometry[1][r[2] - 1]?.length)
+      if (!tr) return null
+      const n = tr[1], a = [...tr]
+      const s = viewport.stats
+      const fields = ['uploads', 'uploadBytes', 'uploadBytesMax', 'pieceBytes',
+        'sceneBytes', 'scratchCapacityBytes', 'evictions', 'peakCacheBytes']
+      const snap = () => Object.fromEntries(fields.map(k => [k, s[k]]))
+      const original = gl.bufferData.bind(gl)
+      let calls = 0, bytes = 0, max = 0
+      gl.bufferData = (...args) => {
+        if (args[0] === gl.ARRAY_BUFFER && args[1] && typeof args[1].byteLength === 'number') {
+          const size = args[1].byteLength
+          calls++; bytes += size; max = Math.max(max, size)
+        }
+        return original(...args)
+      }
+      try {
+        displayed = tr[0]
+        const before = snap()
+        show(n, a)
+        const uploaded = snap()
+        document.querySelector('#model').onwheel({deltaY: 30, preventDefault() {}})
+        document.querySelector('#home').click()
+        const wire = document.querySelector('#wire')
+        wire.click(); wire.click()
+        const viewed = snap()
+        return {
+          fieldsPresent: fields.every(k => typeof before[k] === 'number'),
+          upload: [calls, bytes, max],
+          delta: [uploaded.uploads - before.uploads,
+            uploaded.uploadBytes - before.uploadBytes,
+            uploaded.uploadBytesMax, before.uploadBytesMax],
+          viewDelta: fields.reduce((o, k) => (o[k] = viewed[k] - uploaded[k], o), {}),
+        }
+      } finally {
+        gl.bufferData = original
+      }
+    }""")
+    assert result is not None, "fixture needs a visible pose"
+    assert result["fieldsPresent"], result
+    calls, byte_sum, max_size = result["upload"]
+    assert calls >= 1 and result["delta"][0] == calls, result
+    assert result["delta"][1] == byte_sum, result
+    assert result["delta"][2] == max(max_size, result["delta"][3]), result
+    assert all(value == 0 for value in result["viewDelta"].values()), result
+
+
+def test_scene_cache_lru_and_memory(page):
+    """Five distinct snapshots evict the oldest; reloading it is pixel-stable."""
+    setup = page.evaluate("""() => {
+      for (const id of ['focusMode', 'isolate', 'wire']) {
+        const el = document.querySelector('#' + id)
+        if (el.getAttribute('aria-pressed') === 'true') el.click()
+      }
+      exercise = null
+      const verts = [[0,0,0],[1,0,0],[0,1,0]], edge = [[0,1],[1,2],[2,0]], tri = [[0,1,2,0]]
+      const piece = dx => [verts.map(([x,y,z]) => [x + dx,y,z]), edge, tri]
+      viewport.replacePiece('__lru_active__', piece(0))
+      const originalLen = geometry[1].length
+      const poses = []
+      for (let i = 0; i < 5; i++) {
+        const key = '__lru_static_' + i + '__'
+        viewport.replacePiece(key, piece(i * 3))
+        const snap = originalLen + 1 + i, n = originalLen + i
+        geometry[1].push([[key, 'static'], ['__lru_active__', 'active']])
+        poses.push({n, snap, frame: 0})
+      }
+      viewport.replacePiece('__lru_reset__', piece(0))
+      const s = viewport.stats
+      const fields = ['sceneBuilds', 'sceneHits', 'evictions', 'sceneBytes',
+        'pieceBytes', 'scratchCapacityBytes', 'peakCacheBytes', 'uploads', 'uploadBytes']
+      window.__lruProbe = {originalLen, poses, fields,
+        baseline: Object.fromEntries(fields.map(k => [k, s[k]]))}
+      return {originalLen, poses, fields,
+        baseline: window.__lruProbe.baseline}
+    }""")
+    assert setup["poses"], "fixture needs frames"
+    shots, steps = [], []
+    try:
+        for index, pose in enumerate(setup["poses"] + [setup["poses"][0]]):
+            step = page.evaluate("""(pose) => {
+              const probe = window.__lruProbe, s = viewport.stats
+              const before = Object.fromEntries(probe.fields.map(k => [k, s[k]]))
+              show(pose.n, [pose.frame, pose.n, pose.snap, null, null])
+              const after = Object.fromEntries(probe.fields.map(k => [k, s[k]]))
+              const d = Object.fromEntries(probe.fields.map(k => [k, after[k] - before[k]]))
+              return {delta: d, sceneBytes: after.sceneBytes, peak: after.peakCacheBytes,
+                resident: after.pieceBytes + after.sceneBytes + after.scratchCapacityBytes}
+            }""", pose)
+            steps.append(step)
+            if index == 0 or index == 5:
+                shots.append(page.locator("#model").screenshot())
+        base_bytes = setup["baseline"]["sceneBytes"]
+        assert base_bytes == 0, setup["baseline"]
+        # First four snapshots build once, never evict, and grow sceneBytes.
+        for i in range(4):
+            assert steps[i]["delta"]["sceneBuilds"] == 1, (i, steps[i])
+            assert steps[i]["delta"]["sceneHits"] == 0, (i, steps[i])
+            assert steps[i]["delta"]["evictions"] == 0, (i, steps[i])
+            assert steps[i]["sceneBytes"] > 0, (i, steps[i])
+        # Fifth snapshot evicts exactly one layer; bytes stay bounded and accounted.
+        assert steps[4]["delta"]["sceneBuilds"] == 1, steps[4]
+        assert steps[4]["delta"]["evictions"] == 1, steps[4]
+        assert steps[4]["sceneBytes"] > 0, steps[4]
+        assert steps[4]["delta"]["uploads"] == 1, steps[4]
+        assert steps[4]["delta"]["uploadBytes"] > 0, steps[4]
+        # Returning to the evicted first snapshot rebuilds it (no stale reuse).
+        assert steps[5]["delta"]["sceneBuilds"] == 1, steps[5]
+        assert steps[5]["delta"]["sceneHits"] == 0, steps[5]
+        assert steps[5]["delta"]["evictions"] == 1, steps[5]
+        assert steps[5]["delta"]["uploads"] == 1, steps[5]
+        for step in steps:
+            assert step["peak"] >= step["resident"], step
+        assert steps[-1]["peak"] > 0, steps[-1]
+        assert shots[0] == shots[1], "evicted snapshot must redraw identically after cold reload"
+    finally:
+        page.evaluate("""() => {
+          const probe = window.__lruProbe
+          if (probe) geometry[1].splice(probe.originalLen)
+          viewport.replacePiece('__lru_cleanup__', [[], [], []])
+          delete window.__lruProbe
+        }""")
+
+
 def test_dense_blind_pick(page):
     result = page.evaluate("""() => {
       // Drive the real assist picker with projected geometry and a front face.
@@ -307,6 +439,8 @@ if __name__ == "__main__":
         test_resident_pose(page)
         test_stable_view_redraw(page)
         test_static_scene_reuse(page)
+        test_upload_and_memory_contract(page)
+        test_scene_cache_lru_and_memory(page)
         test_dense_blind_pick(page)
         test_dense_blind_projection_reuse(page)
         test_shared_piece_components(page)

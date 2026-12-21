@@ -117,13 +117,30 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 
 - **一次编译，跨姿态复用**：`viewport.load()` 原先每次姿态变化都把所有物体的三角/边展开进 10 个临时 JS 数组，`flat()` 后再建 `Float32Array`。现在把每个几何 key 的三角/边坐标编译为紧凑 `Float32Array`；把快照里非活动物体（`frames[snap-1]` 除最后一个物体）合并成一份静态层，按快照缓存 4 项 LRU（仅保留最近 4 项，避免裙课累积快照占满内存）。同一快照内发生顶点覆盖、选区/选边/提示变化时，静态层只做 `TypedArray.set` 拷贝，只有活动物体重新分类；上传仍是一次 `gl.bufferData`、字节数和旧实现完全一致。
 - **复用缓冲**：装配用一份只增不减的 `Float32Array` scratch，避免每姿态构造大型临时数组和 `flat()` 造成 GC 抖动。三角面的选区分组按 wire 数据的第 4 项面标签匹配，而不是数组下标；覆盖层（pose 顶点）与基础层几何分别走各自路径。
-- **可观测操作计数**：`viewport.stats` 暴露 `loads / cacheHits / builds / sceneBuilds / sceneHits / uploads / uploadBytes`，用于确定性回归；不改变渲染与缓存命中语义（重复姿态仍 0 次上传）。`test_viewer_keyboard.py` 新增 `test_static_scene_reuse`：同一快照两个姿态只编译一次静态层、同 key 重复加载不重建也不上传、画面逐像素一致。
+- **可观测操作计数**：`viewport.stats` 暴露 `loads / cacheHits / builds / sceneBuilds / sceneHits / uploads / uploadBytes / uploadBytesMax` 以及内存观测 `pieceBytes / sceneBytes / scratchCapacityBytes / evictions / peakCacheBytes`（见 1.10），用于确定性回归；不改变渲染与缓存命中语义（重复姿态仍 0 次上传）。`test_viewer_keyboard.py` 新增 `test_static_scene_reuse`：同一快照两个姿态只编译一次静态层、同 key 重复加载不重建也不上传、画面逐像素一致。
 - **实测（同一台云主机、同一 Chromium headless SwiftShader、同一份杯课几何）**：
-  - 真实杯课页 179 个 track 姿态 × 2 轮：中位耗时 0.9→0.1 ms，358 次姿态总耗时 284.9→81.8 ms（~3.5×）；单轮 178 次姿态构建只触发 7 次静态场景编译（只有 7 个快照含多个物体；其余单物体快照只重建活动物体）；`uploads=356`、上传字节 `5,484,756` 两版完全相同。
-  - 合成大场景（基于杯课几何复制为 30 个物体、末快照 15,376 三角面）：中位 8→0.3 ms，总耗时 2,214→152 ms（~14.5×）；单轮 178 次构建中 157 次命中已编译静态层；`uploads=356`、上传字节 `52,467,348` 完全相同。
+  - 真实杯课页 179 个 track 姿态 × 2 轮：中位耗时 0.9→0.1 ms，358 次姿态总耗时 284.9→81.8 ms（~3.5×）；单轮 178 次姿态构建只触发 7 次静态场景编译（只有 7 个快照含多个物体；其余单物体快照只重建活动物体）；`uploads=356`、上传字节 `21,939,024 B` 两版完全相同（平均 61,626 B/次，p95/max 98,928 B）。
+  - 合成大场景（基于杯课几何复制为 30 个物体、末快照 15,376 三角面）：中位 8→0.3 ms，总耗时 2,214→152 ms（~14.5×）；单轮 178 次构建中 157 次命中已编译静态层；`uploads=356`、上传字节 `209,869,392 B` 完全相同（平均 589,520 B/次）。
+  - 口径更正：早期报告把拦截到的 `Float32Array` 浮点元素个数（`5,484,756` / `52,467,348`）误标为“上传字节”；真实字节数是元素数 ×4，与 `viewport.stats.uploadBytes` 的 `total * 4` 一致，即 `21,939,024 B` / `209,869,392 B`。两者相差正好 4×，不是测量漂移。
   - 画面一致性：杯课 12 个代表姿态 × 10 种状态（自动提示/无提示、选边三轮、误选、隔离、线框）共 120 张 canvas 截图逐像素 0 差异；另 44 张遍历截图亦 0 差异。这是浏览器姿态重建的局部对比，不是整课或完整构建测速。
 
 复验：`python -m unittest test_docs`、`python test_viewer_keyboard.py <构建出的 index.html> --chromium <浏览器>`；或 `python run_tests.py --browser` 在临时两步课构建后一起跑。浏览器控制台可直接查看 `viewport.stats` 的累计值。
+
+### 1.10 浏览器确定性性能契约与内存观测（第五轮 A 路）
+
+- **统计字段**：`viewport.stats` 在保留既有 `loads / cacheHits / builds / sceneBuilds / sceneHits / uploads / uploadBytes / pieceFlatBytes / piece*Builds` 的基础上新增：
+  - `uploadBytesMax`：单次 `gl.bufferData` 的最大字节数；均值由 `uploadBytes / uploads` 得到。
+  - `pieceBytes`：已分配进 WeakMap 几何扁平缓存的唯一 `Float32Array` 字节总和（弱引用缓存无法枚举回收，这是保守的累计分配量；与既有 `pieceFlatBytes` 同步）。
+  - `sceneBytes`：当前 `sceneCache` 中静态场景层的实时字节总和；LRU 淘汰和 `replacePiece` 清空都会扣回/归零。
+  - `scratchCapacityBytes`：装配复用 scratch 的当前容量字节；`peakCacheBytes`：`pieceBytes + sceneBytes + scratchCapacityBytes` 的历史峰值；`evictions`：场景层 LRU 淘汰次数。
+- **确定性契约**（复用 `test_viewer_keyboard.py`，不引入绝对毫秒门禁）：
+  - 字节口径：`gl.bufferData` 拦截到的 `byteLength` 总和必须等于 `stats.uploadBytes` 增量，且单次最大值等于 `uploadBytesMax`（防止再次把浮点数个数当字节）。
+  - 视图操作零重建：缩放、复位、线框开关前后 `builds / uploads / sceneBuilds / sceneHits / evictions` 增量全为 0。
+  - LRU 淘汰与冷加载一致：构造 5 个不同静态场景快照，前 4 次只 build 不淘汰，第 5 次淘汰 1 项；返回已淘汰的快照必须重新 `sceneBuilds+1`（不能读脏缓存），且截图与首次加载逐像素一致；每步 `peakCacheBytes >= 当前常驻字节`。
+- **实测（`/tmp/cup_latest.html` = 杯课几何 + 本提交 `engine/viewer.js`，headless SwiftShader）**：
+  - 真实杯课 178 次上传：总 `10,969,512 B`，均值 `61,626.5 B`，p50/p95/max 均 `98,928 B`；单轮 7 次 `sceneBuilds`、90 次 `sceneHits`、4 次 LRU `evictions`，`sceneBytes` 峰值控制在 4 个快照内，`peakCacheBytes=641,136 B`（增量口径）。
+  - 合成 30 物体 / 17,340 三角面、同一快照 24 个姿态：1 次场景编译 + 23 次命中，但每姿态仍整包上传 `1,456,560 B`（均值/p95/max 相同）；`scratchCapacityBytes=1,357,632 B`、`sceneBytes=1,408,008 B`。这量化了下一步静态 VBO 分离可消除的重复上传。
+- **复验**：`python run_tests.py --browser`（临时两步课执行 `test_viewer_keyboard.py`，含新增 `test_upload_and_memory_contract`、`test_scene_cache_lru_and_memory`）。
 
 ### 1.9 跟练页内的网格去重
 
@@ -306,8 +323,14 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 ### 6.4 第四轮：跟练页静态场景预编译
 
 - 改动：`engine/viewer.js` 增加按几何 key 的扁平化 `Float32Array` 缓存、按快照静态层缓存（LRU=4）和复用 scratch 装配；`viewport.stats` 提供确定性计数；`test_viewer_keyboard.py` 新增 `test_static_scene_reuse`。
-- 验证：杯课 179 姿态 × 2 轮中位 0.9→0.1 ms、总 284.9→81.8 ms；合成 30 物体大场景中位 8→0.3 ms、总 2,214→152 ms；两版上传次数与字节数完全相同；120 张交互状态截图逐像素一致。
+- 验证：杯课 179 姿态 × 2 轮中位 0.9→0.1 ms、总 284.9→81.8 ms；合成 30 物体大场景中位 8→0.3 ms、总 2,214→152 ms；两版上传次数（356）与真实字节数（杯课 21,939,024 B、合成 209,869,392 B）完全相同；120 张交互状态截图逐像素一致。早期文档把浮点元素个数误写成字节，已按 `byteLength` 更正。
 - 复验：`python run_tests.py --browser`（会临时构建两步课并跑 `test_viewer_keyboard.py`），或对任意带 `lesson.mp4` 的完整构建执行 `python test_viewer_keyboard.py <index.html> --chromium <浏览器>`；查看 `viewport.stats` 可核对静态层编译/命中次数。
+
+### 6.5 第五轮 A 路：浏览器性能契约与内存观测
+
+- 改动：`engine/viewer.js` 新增 `uploadBytesMax / pieceBytes / sceneBytes / scratchCapacityBytes / evictions / peakCacheBytes`，LRU 淘汰/清空时同步维护 `sceneBytes`；`test_viewer_keyboard.py` 新增 `test_upload_and_memory_contract`（字节口径 + 视图零重建）和 `test_scene_cache_lru_and_memory`（5 快照淘汰 + 冷加载像素一致 + 峰值账目）。
+- 验证：`python3 -c "import run_tests; print(run_tests.browser_smoke())"` 通过（键盘/驻留/静态复用/字节内存契约/LRU/盲选/播放/转移缓存）；杯课 178 次上传字节均值 61,626.5 B、p95/max 98,928 B；合成 24 姿态整包上传 1,456,560 B/次。
+- 结论：P0 先锁住确定性操作计数和真实字节口径，不设绝对毫秒门禁；下一步 B 路再拆静态 VBO。
 
 ## 7. 未解决风险与限制
 
@@ -315,7 +338,7 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 2. **计数器依赖插桩点**：如果未来有人在未插桩的新热路径里做重复上传/重复解析/全量扫描，L0 不会自动看到；新增渲染路径时必须同步加 `perf.inc` 并补故障注入测试。当前 `camera`/`layout` 的 `history.scan_steps` 以过滤后列表长度近似计费，`_state` 以调用次数计费（不是实际循环迭代数），语义已在代码注明。
 3. **P08 墙钟仍有噪声**：单次子进程导入时间受共享 4 核 CPU 影响；因此 P08 同时输出确定性的 `import_ops`（`film.data`、`history.scan_steps`）与 ops 斜率作为主证据。
 4. **夹具是合成数据**：文案长度、真实课程步数（skirt 76 步 / bow 78 步）比夹具大一个数量级；本轮在真实 cup preview 上验证了 page 与样张一致性，但全课程（尤其 skirt）导入期绝对耗时仍未完整重跑（此前 skirt preview 曾卡在 check 导入超时，属本轮之外）。
-5. **浏览器跟练页已去静态层重复装配，但仍未接入 L0/L1 门禁**：`viewport.load()` 现在按快照预编译非活动物体静态层并复用 scratch（见 1.8），`viewport.stats` 提供 `builds/sceneBuilds/sceneHits/uploads/uploadBytes` 供 Playwright 断言；但每次姿态变化仍重新上传一次 `gl.bufferData`（约 150 KB 级），活动物体的顶点覆盖/选区仍按姿态重建，且尚无跨机操作计数上限或 L0/L1 等价探针。静态物体仍未拆成独立预上传 VBO；下一条路是把静态 VBO 与动态缓冲拆开，需先确认 draw 顺序和深度/透明混合不变。
+5. **浏览器跟练页已去静态层重复装配并接入确定性契约，但静态层仍随姿态整包上传**：`viewport.load()` 现在按快照预编译非活动物体静态层并复用 scratch（见 1.8/1.10），`viewport.stats` 提供 `builds/sceneBuilds/sceneHits/uploads/uploadBytes/uploadBytesMax/pieceBytes/sceneBytes/scratchCapacityBytes/evictions/peakCacheBytes` 供 Playwright 断言；每次姿态变化仍重新上传一次 `gl.bufferData`（杯课均值约 61.6 KB、合成大场景均值约 1.46 MB），活动物体的顶点覆盖/选区仍按姿态重建；`pieceBytes` 对弱引用缓存是累计保守值，尚未按字节设硬预算。静态物体仍未拆成独立预上传 VBO；下一条路是把静态 VBO 与动态缓冲拆开，需先确认 draw 顺序和深度/透明混合不变。
 6. **视觉保真约束下未动的渲染成本**：主通道 4× 十字超采样 + 16-tap AO + 32 blob 阴影循环（占单帧 `gpu.render` 85 ms 的大头），以及编辑态 overlay 2× 超采样回读（1920×1620 RGBA 回读 28 ms + PIL resize 20 ms，P07 测得 44 ms），改动会改变逐字节/固定帧号基线（`test_focus/practice/transfer` 锁定帧号 23/24/60/61/63/10374/10386），本轮未触碰；若业务允许"画面轻微变化"，这是下一个 30–50% 单帧收益来源，需要显式确认并重拍视觉基线。
 7. **未改的 hero/并行/share 分支**：`hero()` 165 帧仍逐帧完整渲染 3D 动画（渐变与文字是 2D，但 3D 相机/几何逐帧变化，仅缓存 `data(end)` 数据）；多进程渲染（需 `LP_NUM_THREADS=1` + 分帧段 + ffmpeg 拼接，且共享 VM 上易互相抢核）与 `engine/share.py --share` 并行化未实施；share 可选分支仍是 2–3 分钟量级。
 8. **GPU 顶点缓冲高水位**：网格、材质和选区缓冲都按需增长，不再受固定预留值限制。缓冲在进程内不缩小，极端密网格仍受实际内存与显存限制。
