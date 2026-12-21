@@ -7,6 +7,8 @@ decimal rounding boundary, the old `round(x, 5)` signature flipped bins and fail
 replaced exact rounded equality.
 """
 from collections import Counter
+from pathlib import Path
+import tempfile
 import unittest
 
 import test_native_replay as nr
@@ -26,6 +28,15 @@ def topology(verts):
 
 
 class TolerantSignatureTests(unittest.TestCase):
+    def test_success_with_incomplete_marker_is_not_valid_replay_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            marker = root / ".incomplete"
+            nr.assert_complete(root)
+            marker.touch()
+            with self.assertRaisesRegex(AssertionError, "incomplete"):
+                nr.assert_complete(root)
+
     def test_rounding_boundary_flip_matches(self):
         self.assertTrue(nr.same(Counter([nr.point(FLIP_A)]), Counter([nr.point(FLIP_B)])))
 
@@ -56,6 +67,40 @@ class TolerantSignatureTests(unittest.TestCase):
         self.assertFalse(nr.same(one, two))
         self.assertFalse(nr.same(Counter({0: 2}), Counter({0: 1})))
         self.assertTrue(nr.same(Counter({0: 2}), Counter({0: 2})))
+
+    def test_mixed_size_faces_and_reassignment_after_exact_match(self):
+        tol = nr.TOLERANCE
+        points = lambda x: (x * tol, 0.0, 0.0)
+        # The common point cannot be paired with itself in a complete solution.
+        a, b = Counter(map(points, (0, .75))), Counter(map(points, (.75, 1.5)))
+        self.assertTrue(nr.same(a, b))
+        face_a = [((0., 0., 0.), (1., 0., 0.), (0., 1., 0.)),
+                  ((2., 0., 0.), (3., 0., 0.), (3., 1., 0.), (2., 1., 0.))]
+        def shifted(amount):
+            return [tuple((x, y, z + amount) for x, y, z in face) for face in face_a]
+        self.assertTrue(nr.same(Counter(face_a), Counter(shifted(.5 * tol))))
+        self.assertFalse(nr.same(Counter(face_a), Counter(shifted(2 * tol))))
+        self.assertFalse(nr.same(Counter(face_a), Counter([face_a[0], face_a[0]])))
+
+    def test_large_face_uses_bounded_vertex_matching(self):
+        from unittest.mock import patch
+
+        n = 24
+        old = nr._close
+        checks = 0
+
+        def counted(a, b):
+            nonlocal checks
+            checks += 1
+            self.assertLess(checks, n * n, "large face falling back to permutation search")
+            return old(a, b)
+
+        left = tuple((float(j), 0., 0.) for j in range(n))
+        right = tuple(reversed(left))
+        with patch.object(nr, "_close", counted):
+            self.assertTrue(nr._facet_close(left, right))
+            bad = right[:-1] + ((0., nr.TOLERANCE * 2, 0.),)
+            self.assertFalse(nr._facet_close(left, bad))
 
     def test_facet_vertex_order_may_swap_with_jitter(self):
         p1, p2 = nr.point(FLIP_A), nr.point((0.1, 0.2, 0.3))

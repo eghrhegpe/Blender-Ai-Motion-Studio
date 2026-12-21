@@ -127,6 +127,9 @@ def _geometry(i,q,u,key,surface=True):
  val=_cache_get(cache,key)
  if val is None:
   val=_evaluate(i,q,u,surface)
+  if key is not None:
+   # Readers may reuse projections by identity only for immutable cache entries.
+   for array in val[1] if surface else val[0]:array.setflags(write=False)
   _cache_put(cache,key,val)
  return val
 
@@ -139,6 +142,11 @@ def data(t):
  else:
   pts_list,rows,blobs,names=_geometry(i,q,u,key)
  return i,q,rows,blobs,names
+
+def positions(t):
+ """Return evaluated world-space corner positions without raster-only attributes."""
+ i,q,u=_state(t)
+ return i,q,_geometry(i,q,u,_geo_key(i,q,u),surface=False)[0]
 
 def camera(t):
  view,active=view_history.sample(t)
