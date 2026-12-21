@@ -7,7 +7,7 @@ from timeline import S, events, counts, starts12, state
 
 def viewtime(i,f,q):
     op=S[i]['op']
-    if op in ('TAB','EXIT','PRE','CLEAR','VERT','EDGE','FACE','LOOP','CUT'):
+    if op in ('TAB','EXIT','PRE','CLEAR','VERT','EDGE','FACE','LOOP','RING','FLOOP','FADD','DUPE','SEP','CUT'):
         q=1.99*ease(f/min(36,counts[i]-1))
     if S[i]['view']:q=max(q,.4*ease(f/30))
     return starts[i]+duration(op)*q/2
@@ -38,7 +38,7 @@ for i,row in enumerate(events):
         point(b-7,(x+312,345))
         point(b,path[b-7],'L')
         point(b+32,(729,526))
-    if op in ('VERT','EDGE','FACE','CUT','LOOP'):
+    if op in ('VERT','EDGE','FACE','CUT','LOOP','RING','FLOOP','FADD'):
         hit=base+row[1].frame if op=='CUT' else b
         p=target(i,hit-base)
         point(a-5 if op=='CUT' else hit-9,p)
@@ -97,7 +97,9 @@ def pointer(im,i,f):
             d.rounded_rectangle((u+25,v+18,u+58,v+65),15,fill='#14252c',outline='white',width=2)
             left=u+29 if kind=='L' else u+43
             d.rounded_rectangle((left,v+22,left+11,v+39),5,fill=c)
-    if S[i]['op']=='LOOP' and 12<=f<=events[i][0].frame+4:
-        d.rounded_rectangle((x-57,y+18,x-7,y+50),6,fill='#ffb460')
-        d.text((x-32,y+34),'Alt',font=font(18),anchor='mm',fill='#121d23')
+    badge={'LOOP':'Alt','FLOOP':'Alt','RING':'Ctrl Alt','FADD':'Shift Alt'}.get(S[i]['op'])
+    if badge and 12<=f<=events[i][0].frame+4:
+        w=50 if len(badge)<=4 else 84
+        d.rounded_rectangle((x-w-7,y+18,x-7,y+50),6,fill='#ffb460')
+        d.text((x-(w+14)//2,y+34),badge,font=font(18),anchor='mm',fill='#121d23')
     d.polygon([(x,y),(x+3,y+27),(x+9,y+21),(x+16,y+32),(x+22,y+28),(x+15,y+18),(x+24,y+17)],fill='white',outline='#14161b',width=2)

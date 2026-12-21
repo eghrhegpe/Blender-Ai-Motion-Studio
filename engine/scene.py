@@ -25,8 +25,12 @@ presets={
  'TOP':('小键盘. 小键盘7',['聚焦圆环','切到顶视图']),
  'FRONT':('小键盘1',['切到正视图检查轮廓']),
  'CHECKER':('F3 间隔式弃选 Enter',['打开搜索框','输入 间隔式弃选','确认：隔一个选一个']),
- 'RAD':('F9 次半径 0.2 Enter',['调整上一步操作','点选数值框','输入 0.2 米','确认'])}
-edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT'})|{'BEVEL','I','E','PS','SPLIT','ECREASE','VCREASE','SOFT'}
+'RAD':('F9 次半径 0.2 Enter',['调整上一步操作','点选数值框','输入 0.2 米','确认']),
+ 'RING':('Ctrl+Alt+左键',['按住 Ctrl+Alt 单击纵向边，并排边整圈亮起']),
+ 'FLOOP':('Alt+左键',['按住 Alt 单击目标排的面，选中整圈']),
+ 'FADD':('Shift+Alt+左键',['按住 Shift+Alt 单击另一排，加选整圈']),
+ 'DESEL':('Alt+A 取消全选',['按 Alt+A 取消全选','顶点全部取消选中'])}
+edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT','CUT'})|{'BEVEL','I','E','PS','SPLIT','CUT','ECREASE','VCREASE','SOFT','TS','CREASE','PG','DUPE','SEP','DESEL'}
 materials=L.get('materials',[])
 if len(materials)>8:raise ValueError('At most 8 materials')
 for m in materials:
@@ -44,29 +48,42 @@ def compile_step(row,r):
   raise ValueError('cuts requires CUT and 1..5')
  expect=row.get('expect',{})
  if not isinstance(expect,dict):raise ValueError('expect must be an object')
- allowed={'CUT':{'edges','radius','height'},'LOOP':{'edges'},'VERT':{'verts'},'EDGE':{'edges'},'S':{'selection_world_span_ratio'}}
+ allowed={'CUT':{'edges','radius','height'},'LOOP':{'edges'},'RING':{'edges'},'FLOOP':{'faces'},'FADD':{'faces'},'VERT':{'verts'},'EDGE':{'edges'},'S':{'selection_world_span_ratio'}}
  if expect:
-  if op not in allowed:raise ValueError('expect requires CUT, LOOP, VERT, EDGE or edit-mode S')
+  if op not in allowed:raise ValueError('expect requires CUT, LOOP, RING, FLOOP, FADD, VERT, EDGE or edit-mode S')
   bad=set(expect)-allowed[op]
   if bad:raise ValueError('Unsupported expect field '+', '.join(sorted(bad))+' for '+op)
   if op=='S':
    span=expect['selection_world_span_ratio']
    if (not isinstance(span,dict) or not span or any(a not in ('X','Y','Z') or isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or v<=0 for a,v in span.items())):
     raise ValueError('selection_world_span_ratio must map X, Y or Z to positive numbers')
-  for k in ('edges','verts'):
+  for k in ('edges','verts','faces'):
    if k in expect and (isinstance(expect[k],bool) or not isinstance(expect[k],int) or expect[k]<=0):
     raise ValueError('expect.'+k+' must be a positive integer')
   for k in ('radius','height'):
    if k in expect and (isinstance(expect[k],bool) or not isinstance(expect[k],(int,float)) or not math.isfinite(expect[k])):
     raise ValueError('expect.'+k+' must be a number')
- if 'axis' in row and (op not in ('CUT','EDGE','LOOP','BOUNDARY','BEVEL') or row['axis'] not in ('X','Y','Z')):
+ if 'axis' in row and (op not in ('CUT','EDGE','LOOP','RING','BOUNDARY','BEVEL') or row['axis'] not in ('X','Y','Z')):
   raise ValueError('axis requires an edge selector and X, Y or Z')
  if 'normal' in row and (op!='FACE' or row['normal'] not in ('+X','-X','+Y','-Y','+Z','-Z')):
   raise ValueError('normal requires FACE and a signed local axis')
  if row.get('boundary') and op!='LOOP':
   raise ValueError('boundary is only valid on LOOP')
- if op in (*primitives,*presets) and args:raise ValueError(cmd)
- if op in primitives:
+ if op in (*primitives,*(k for k in presets if k!='CUT')) and args:raise ValueError(cmd)
+ if op=='CUT':
+  explicit=bool(args)
+  n=args[0] if args else str(row.get('cuts',1))
+  if len(args)>1 or not n.isdigit() or not 1<=int(n)<=6:raise ValueError(cmd)
+  if 'cuts' in row and int(n)!=row['cuts']:raise ValueError('CUT count mismatch')
+  args=[str(int(n))]
+  if not explicit:
+   keys=presets['CUT'][0].split();hints=hints or presets['CUT'][1]
+  elif args[0]=='1':
+   keys=presets['CUT'][0].split();hints=hints or presets['CUT'][1]
+  else:
+   keys=['Ctrl+R','滚轮×'+args[0]+' 左键','右键']
+   hints=hints or ['悬停在指定边上','滚轮加到 '+args[0]+' 条环切线，左键确认','右键居中，保留环线']
+ elif op in primitives:
   keys=['Shift+A','网格',primitives[op]]
   hints=hints or ['打开添加菜单','展开网格','选'+primitives[op]]
  elif op in presets:
@@ -125,18 +142,20 @@ def compile_step(row,r):
  elif op in ('G','S','R','D','I','E'):
   axis=args[0] if len(args)==2 else ''
   if op=='I' and len(args)!=1:raise ValueError(cmd)
-  if not (len(args)==2 and axis in ('X','Y','Z') or len(args)==1 and op in ('S','I')):
-   raise ValueError(cmd)
+  ok=len(args)==2 and (axis in ('X','Y','Z') or (op=='S' and axis in ('XY','XZ','YZ'))) or len(args)==1 and op in ('S','I')
+  if not ok:raise ValueError(cmd)
   if not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',args[-1]):raise ValueError(cmd)
   val=float(args[-1])
   if not math.isfinite(val) or not val or (op=='S' and val<0):raise ValueError(cmd)
-  keys=['Shift+D' if op=='D' else op,*args,'Enter']
+  exclude=('X'+'Y'+'Z').replace(axis[0],'').replace(axis[-1],'') if axis in ('XY','XZ','YZ') else ''
+  keys=['Shift+D' if op=='D' else op,('Shift+'+exclude if exclude else axis),args[-1],'Enter'] if axis else ['Shift+D' if op=='D' else op,*args,'Enter']
   action={'D':'复制并移动','G':'移动','S':'缩放' if axis else '等比缩放','R':'旋转','I':'内插面','E':'挤出'}[op]
   if op=='S':amount=f'缩放至 {val*100:g}%'
   elif op=='R':amount=f'旋转 {val:g}°'
   elif op=='I':amount=f'宽度 {val:g} 米'
   else:amount='向'+dict(X='左右',Y='前后',Z='下上')[axis][int(val>0)]+f' {abs(val):g} 米'
-  hints=hints or [action,*([('绕 ' if op=='R' else '沿 ')+axis+' 轴'] if axis else []),amount,'确认']
+  if exclude:hints=hints or [action,'排除 '+exclude+' 轴，仅缩放 '+axis,amount,'确认']
+  else:hints=hints or [action,*([('绕 ' if op=='R' else '沿 ')+axis+' 轴'] if axis else []),amount,'确认']
  elif op=='PS':
   if len(args)!=2 or any(not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',a) or float(a)<=0 for a in args):raise ValueError(cmd)
   keys=['O','S',args[0],'Enter']
@@ -158,15 +177,53 @@ def compile_step(row,r):
   if args:raise ValueError(cmd)
   keys=['Shift+Alt+Z']
   hints=hints or ['叠加线框检查布线']
- elif op=='SOLID':
-  if len(args)!=1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or float(args[0])<=0:raise ValueError(cmd)
-  keys=['添加修改器','生成','实体化']
-  hints=hints or ['打开修改器菜单','展开「生成」','添加实体化']
+ elif op in ('SOLID','BEVMOD','SUBLEVEL','LINKMAT','TS','CREASE','RING','FLOOP','FADD','DUPE','SEP','PG'):
+  if op=='SOLID':
+   if not 1<=len(args)<=2 or not all(re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',a) for a in args) or float(args[0])<=0:raise ValueError(cmd)
+   args=[args[0],args[1] if len(args)>1 else '-1']
+   keys=['添加修改器','生成','实体化']
+   hints=hints or ['打开修改器菜单','展开「生成」','添加实体化']
+  elif op=='BEVMOD':
+   if len(args)!=3 or any(not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',a) for a in args) or float(args[0])<=0 or not 1<=int(args[1])<=12 or not 0<float(args[2])<=90:raise ValueError(cmd)
+   keys=['添加修改器','生成','倒角']
+   hints=hints or ['打开修改器菜单','展开「生成」','添加倒角修改器']
+  elif op=='SUBLEVEL':
+   if len(args)!=1 or args[0] not in ('1','2','3'):raise ValueError(cmd)
+   keys=['视图层级',args[0]]
+   hints=hints or ['找到细分曲面修改器','视图层级调到 '+args[0]]
+  elif op=='LINKMAT':
+   if len(args)>1 or (args and (not args[0].isdigit() or int(args[0])>=len(materials))):raise ValueError(cmd)
+   slot=args[0] if args else '1'
+   if int(slot)>=max(1,len(materials)):raise ValueError(cmd)
+   args=[slot];name=materials[int(slot)]['name'] if int(slot)<len(materials) else '材质'
+   keys=['Ctrl+L','关联材质']
+   hints=hints or ['先选裙腰，再 Shift 加选裙身','把裙身的「'+name+'」共享给裙腰']
+  elif op in ('TS','CREASE'):
+   if len(args)!=1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or not 0<=float(args[0])<=1:raise ValueError(cmd)
+   keys=['Shift+Alt+S' if op=='TS' else 'Shift+E',args[0],'Enter']
+   hints=hints or [('启动球形化' if op=='TS' else '启动边折痕'),('球形化系数 ' if op=='TS' else '折痕权重 ')+args[0],'确认']
+  elif op in ('RING','FLOOP','FADD'):
+   if args:raise ValueError(cmd)
+   keys=presets[op][0].split();hints=hints or presets[op][1]
+  elif op=='DUPE':
+   if args:raise ValueError(cmd)
+   keys=['Shift+D','右键取消移动']
+   hints=hints or ['启动复制并移动','右键取消位移，保留副本']
+  elif op=='SEP':
+   if args:raise ValueError(cmd)
+   keys=['P','分离','选中项']
+   hints=hints or ['打开分离菜单','选「分离」','选「选中项」']
+  elif op=='PG':
+   if len(args)!=3 or args[0] not in ('X','Y','Z') or any(not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',a) for a in args[1:]) or not float(args[1]) or float(args[2])<=0:raise ValueError(cmd)
+   keys=['O','G',args[0],args[1],'Enter']
+   hints=hints or ['开启比例编辑','移动选中顶点','沿 '+args[0]+' 轴',('上移 ' if float(args[1])>0 else '下移 ')+str(abs(float(args[1])))+' 米','确认']
  else:raise ValueError(cmd)
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
- return dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=row.get('cuts',1),keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))
+ return dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
- "PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"PICK":2.4,"WIRE":3.2}.get(op,2)
+ "PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"PICK":2.4,"WIRE":3.2,
+ "TS":2.8,"CREASE":2.8,"PG":3.4,"RING":2.6,"FLOOP":2.6,"FADD":2.6,"DUPE":2.8,"SEP":3.8,
+ "SUBLEVEL":2.4,"BEVMOD":3.2,"LINKMAT":2.6}.get(op,2)
 def number(v):return not isinstance(v,bool) and isinstance(v,(int,float)) and math.isfinite(v)
 def vector3(v):return isinstance(v,list) and len(v)==3 and all(number(x) for x in v)
 def axis(v):return isinstance(v,str) and v in ('X','Y','Z')
@@ -209,14 +266,14 @@ if any(st['op']=='RAD' and S[i-1]['op']!='TOR' for i,st in enumerate(S)):
 if any(st['op']=='CRAD' and S[i-1]['op']!='CIRC' for i,st in enumerate(S)):
  raise ValueError('CRAD needs CIRC immediately before it')
 editing=False
-free=('G','S','R','TOP','FRONT','MAT','PICK','WIRE','SOLID')
+free=('G','S','R','TOP','FRONT','MAT','PICK','WIRE','SOLID','SUBLEVEL','BEVMOD','LINKMAT')
 for step in S:
  op=step['op']
  # TAB..EXIT 成对；G/S/R 两种模式都可用（裙课的编辑模式子集缩放）；TOP/FRONT 只切视角
  step['in_edit']=editing or op=='TAB'
  if (op in edit_ops and op!='TAB')!=editing and op not in free:
   raise ValueError('Check edit mode before '+op)
- if op in ('PICK','WIRE','SOLID') and editing:raise ValueError(op+' needs Object Mode')
+ if op in ('PICK','WIRE','SOLID','SUB','SMOOTH','SUBLEVEL','BEVMOD','LINKMAT','APPLY') and editing:raise ValueError(op+' needs Object Mode')
  if op=='TAB':editing=True
  if op in ('EXIT','SPLIT'):editing=False
 if editing:raise ValueError('Finish with EXIT')

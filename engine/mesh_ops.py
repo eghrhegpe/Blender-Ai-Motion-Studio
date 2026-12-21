@@ -45,21 +45,26 @@ def trace(seed,ring,boundary=False):
 
 def cut(bm,seed,cuts=1):
     strip=trace(seed,True)
-    # 统一每条条带边的方向，使跨面新边的两端分数 t 一致
     segs=[(e.verts[0].co.copy(),e.verts[1].co.copy()) for e in strip]
-    segs=[(a,b) if tuple(a)<=tuple(b) else (b,a) for a,b in segs]
     orig=[v.co.copy() for v in bm.verts]
     bmesh.ops.subdivide_edges(bm,edges=list(strip),cuts=cuts,use_grid_fill=True)
-    frac={}
+    # 给每个新顶点标记它所在的原始条带边；跨不同条带边的新边就是环切环线
+    parent={}
     for v in bm.verts:
         if any((v.co-o).length<1e-6 for o in orig):continue
-        for A,B in segs:
+        best=None
+        for si,(A,B) in enumerate(segs):
             d=B-A;t=(v.co-A).dot(d)/d.length_squared
-            if -.01<=t<=1.01 and ((A+d*t)-v.co).length<1e-5:
-                frac[v]=round(t,3);break
-        else:raise ValueError('Cut vertex is off the ring strip')
-    edges=[e for e in bm.edges if e.verts[0] in frac and e.verts[1] in frac and frac[e.verts[0]]==frac[e.verts[1]]]
-    if len(frac)!=len(strip)*cuts or not edges:raise ValueError(f'Ring cut failed on {len(strip)} input edges')
+            if -.01<=t<=1.01:
+                dist=((A+d*t)-v.co).length
+                if best is None or dist<best[0]:best=(dist,si)
+        if best is None or best[0]>1e-5:raise ValueError('Cut vertex is off the ring strip')
+        parent[v]=best[1]
+    counts={si:0 for si in range(len(segs))}
+    for si in parent.values():counts[si]+=1
+    edges=[e for e in bm.edges if e.verts[0] in parent and e.verts[1] in parent and parent[e.verts[0]]!=parent[e.verts[1]]]
+    if len(parent)!=len(strip)*cuts or any(n!=cuts for n in counts.values()) or not edges:
+        raise ValueError(f'Ring cut failed on {len(strip)} input edges')
     return edges
 
 def edit(ob,step,previous):
@@ -70,17 +75,22 @@ def edit(ob,step,previous):
         mesh.select_mode(type='VERT')
         mesh.select_all(action='SELECT')
     if op=='VMODE':mesh.select_mode(type='VERT')
+    if op=='DESEL':mesh.select_all(action='DESELECT')
     if op=='ALL':
         mesh.select_mode(type='VERT')
         mesh.select_all(action='SELECT')
     bm=bmesh.from_edit_mesh(ob.data)
     world=ob.matrix_world
     focus=None
-    if op in ('VERT','EDGE','FACE','CUT','LOOP','PRE','CLEAR'):
+    if op in ('VERT','EDGE','FACE','CUT','LOOP','RING','PRE','CLEAR'):
         mesh.select_mode(type=op if op in ('VERT','FACE') else 'EDGE')
         mesh.select_all(action='DESELECT')
         bm=bmesh.from_edit_mesh(ob.data)
-    if op in ('VERT','EDGE','FACE','CUT','LOOP'):
+    if op in ('FLOOP','FADD'):
+        mesh.select_mode(type='FACE')
+        if op=='FLOOP':mesh.select_all(action='DESELECT')
+        bm=bmesh.from_edit_mesh(ob.data)
+    if op in ('VERT','EDGE','FACE','CUT','LOOP','RING'):
         if op=='FACE':
             normal=step['normal'] or '+Z'
             k='XYZ'.index(normal[-1])
@@ -100,10 +110,23 @@ def edit(ob,step,previous):
                 picked.append(nearest(bm,bm.verts if op=='VERT' else bm.edges,sub))
             item=picked[0]
             seed=world@center(item)
-            chosen=cut(bm,item,step.get('cuts',1)) if op=='CUT' else trace(item,False,step.get('boundary',False)) if op=='LOOP' else set(picked)
+            chosen=cut(bm,item,step.get('cuts',1)) if op=='CUT' else trace(item,True) if op=='RING' else trace(item,False,step.get('boundary',False)) if op=='LOOP' else set(picked)
             focus=world@center(picked[0]) if len(picked)>1 else seed
         for elem in chosen:elem.select_set(True)
         bm.select_history.add(next(iter(chosen)))
+    if op in ('FLOOP','FADD'):
+        faces=list(bm.faces)
+        item=nearest(bm,faces,step)
+        band={item};todo=[item]
+        while todo:
+            f=todo.pop()
+            for e in f.edges:
+                if abs(e.verts[0].co.z-e.verts[1].co.z)>1e-9 and abs(e.verts[0].co.z-e.verts[1].co.z)>.5*(e.verts[0].co-e.verts[1].co).length:
+                    for g in e.link_faces:
+                        if g not in band:band.add(g);todo.append(g)
+        for f in band:f.select_set(True)
+        bm.faces.active=item
+        focus=world@center(item)
     if op=='BOUNDARY':
         faces=[f for f in bm.faces if f.select]
         if len(faces)!=1:raise ValueError('BOUNDARY expects a single selected face')
@@ -137,8 +160,64 @@ def edit(ob,step,previous):
     if op in ('G','S','R'):
         val=float(args[-1]);axis=args[0] if len(args)>1 else None
         if op=='G':bpy.ops.transform.translate(value=[val if axis==k else 0 for k in 'XYZ'])
-        elif op=='S':bpy.ops.transform.resize(value=[val if axis in (None,k) else 1 for k in 'XYZ'])
+        elif op=='S':bpy.ops.transform.resize(value=[val if (axis is None or k in axis) else 1 for k in 'XYZ'])
         else:bpy.ops.transform.rotate(value=math.radians(val),orient_axis=axis,orient_type='GLOBAL')
+    if op=='DUPE':
+        mesh.select_mode(type='EDGE')
+        bm=bmesh.from_edit_mesh(ob.data)
+        picked=[e for e in bm.edges if e.select]
+        if not picked:raise ValueError('Select edges before DUPE')
+        verts={v for e in picked for v in e.verts}
+        res=bmesh.ops.duplicate(bm,geom=list(verts)+picked)
+        new=[g for g in res['geom'] if isinstance(g,(bmesh.types.BMVert,bmesh.types.BMEdge))]
+        for e in picked:e.select_set(False)
+        for v in verts:v.select_set(False)
+        for g in new:g.select_set(True)
+        bm.select_flush_mode()
+        focus=world@(sum((center(e) for e in picked),Vector())/len(picked))
+    if op=='SEP':
+        if ob.mode!='EDIT':raise ValueError('SEP needs Edit Mode')
+        mesh.select_mode(type='EDGE')
+        bm=bmesh.from_edit_mesh(ob.data)
+        if not any(e.select for e in bm.edges):raise ValueError('Select edges before SEP')
+        bmesh.update_edit_mesh(ob.data)
+        mesh.separate(type='SELECTED')
+        bm=bmesh.from_edit_mesh(ob.data)
+        focus=None
+    if op=='TS':
+        picked=[v for v in bm.verts if v.select] or list({v for e in bm.edges if e.select for v in e.verts})
+        if not picked:raise ValueError('Select vertices before TS')
+        focus=world@(sum((v.co for v in picked),Vector())/len(picked))
+        bmesh.update_edit_mesh(ob.data)
+        bpy.ops.transform.tosphere(value=float(args[0]))
+        bm=bmesh.from_edit_mesh(ob.data)
+    if op=='CREASE':
+        picked=[e for e in bm.edges if e.select]
+        if not picked:raise ValueError('Select edges before CREASE')
+        focus=world@(sum((center(e) for e in picked),Vector())/len(picked))
+        bmesh.update_edit_mesh(ob.data)
+        bpy.ops.transform.edge_crease(value=float(args[0]))
+        bm=bmesh.from_edit_mesh(ob.data)
+    if op=='PG':
+        axis,delta,r=args[0],float(args[1]),float(args[2])
+        k='XYZ'.index(axis)
+        picked=[v for v in bm.verts if v.select] or list({v for e in bm.edges if e.select for v in e.verts})
+        if not picked:raise ValueError('Select vertices before PG')
+        pivot=sum((v.co for v in picked),Vector())/len(picked)
+        tree=KDTree(len(picked))
+        for j,v in enumerate(picked):tree.insert(v.co,j)
+        tree.balance()
+        moved={}
+        for v in bm.verts:
+            _,_,dist=tree.find(v.co)
+            if dist<1e-9:w=1.
+            elif dist>=r:continue
+            else:
+                x=dist/r;w=1-3*x*x+2*x*x*x
+            if w>0:
+                co=v.co.copy();co[k]+=delta*w;moved[v]=co
+        for v,co in moved.items():v.co=co
+        focus=world@pivot
     if op=='PS':
         # 比例编辑（O）：选中部分按系数缩放，影响半径内其余顶点按平滑衰减跟随
         s,r=float(args[0]),float(args[1])
@@ -217,8 +296,8 @@ def edit(ob,step,previous):
              v=[list(v) for v in verts],e=[[v.index for v in e.verts] for e in bm.edges],
              f=[[v.index for v in f.verts] for f in bm.faces],
              sel=[[x.index for x in seq if x.select] for seq in (bm.verts,bm.edges,bm.faces)])
-    if op in ('BEVEL','I','E','G','S','R','PS','SOFT'):
-        if op in ('G','S','R','PS','SOFT') and previous and len(previous['v'])==len(verts):
+    if op in ('BEVEL','I','E','G','S','R','PS','SOFT','TS','PG'):
+        if op in ('G','S','R','PS','SOFT','TS','PG') and previous and len(previous['v'])==len(verts):
             origins=[Vector(v) for v in previous['v']]
         else:
             tree=KDTree(len(previous['v']))

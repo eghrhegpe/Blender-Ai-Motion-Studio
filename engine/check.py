@@ -85,7 +85,8 @@ def check_visibility(index,frame):
     det=areas.sum(axis=1)
     inside=(abs(det)>1e-9)&((areas.min(axis=1)>=-1e-8)|(areas.max(axis=1)<=1e-8))
     depth=(np.roll(areas[inside],-1,axis=1)*z[inside]).sum(axis=1)/det[inside]
-    limit=np.where(tri_tag[inside]==owner,0.05,1e-4)
+    tol=0.005 if S[index]['op'] in ('RING','FLOOP','FADD') else 1e-4
+    limit=np.where(tri_tag[inside]==owner,0.05,tol)
     if np.any(depth>limit):raise ValueError(f'Hidden target in step {index+1}: change near or view')
 
 def check_selection_span(index, before, after, ratios):
@@ -118,7 +119,7 @@ for i, row in enumerate(events):
             raise ValueError(f"step {i+1}: selection world span ratio requires an edit-mode scale")
         from overlay import topo
         check_selection_span(i, topo[i-1], topo[i], S[i]["expect"]["selection_world_span_ratio"])
-    if op in ('CUT','EDGE','LOOP','VERT','FACE'):
+    if op in ('CUT','EDGE','LOOP','RING','VERT','FACE','FLOOP','FADD'):
         check_visibility(i,row[0].frame if op=='CUT' else row[-1].frame)
     for cue in row:
         f = round(stops[cursor]*FPS)-starts12[i]
@@ -134,9 +135,30 @@ for i, row in enumerate(events):
     if op=='SPLIT':
         from overlay import topo
         assert len(snaps[i+1])==len(snaps[i])+1 and len(topo[i]['f'])<len(topo[i-1]['f'])
-    if op in ('CUT','BOUNDARY','LOOP','VERT','EDGE','BEVEL','I','E') or (op in ('S','PS') and S[i]['in_edit']):
+    if op in ('CUT','BOUNDARY','LOOP','RING','FLOOP','FADD','DUPE','SEP','TS','PG','CREASE','BEVEL','I','E') or (op in ('S','PS') and S[i]['in_edit']):
         from overlay import topo,editstate
         rec=topo[i]
+        if op in ('RING','FLOOP','FADD'):
+            expected=S[i].get('expect') or {}
+            if op=='RING':
+                assert rec['mode']=='EDGE' and len(rec['sel'][1])>0
+                if 'edges' in expected:assert len(rec['sel'][1])==expected['edges']
+            else:
+                assert rec['mode']=='FACE' and len(rec['sel'][2])>0
+                if 'faces' in expected:assert len(rec['sel'][2])==expected['faces']
+                if op=='FADD':assert len(rec['sel'][2])>len(topo[i-1]['sel'][2])
+        if op=='DUPE':
+            assert len(rec['e'])>len(topo[i-1]['e']) and len(rec['v'])>len(topo[i-1]['v'])
+            assert len(snaps[i+1])==len(snaps[i])
+        if op=='SEP':
+            assert len(snaps[i+1])==len(snaps[i])+1 and len(rec['f'])==len(topo[i-1]['f'])
+        if op in ('TS','PG'):
+            assert 'origins' in rec and not np.allclose(np.array(rec['v']),np.array(rec['origins']),atol=1e-7),'Edit had no effect: '+op
+        if op=='CREASE':
+            assert float(S[i]['args'][0])>0
+            pk=snaps[i][-1][0];nk=snaps[i+1][-1][0]
+            assert len(meshes[pk])==len(meshes[nk])
+            assert not np.allclose(meshes[pk][:,:3],meshes[nk][:,:3],atol=1e-7),'Crease did not change evaluated surface'
         if op=='CUT':
             assert len(rec['v'])-len(topo[i-1]['v'])>=len(rec['sel'][1])>0
             expected=S[i]['expect']

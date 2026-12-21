@@ -29,8 +29,13 @@ def snap(churn=()):
   ev.to_mesh_clear()
   a.append([key,list(ob.location),list(ob.rotation_euler),list(ob.scale),ob.name])
  snaps.append(a)
+palette=[]
+for m in L.get('materials',[]):
+ mat=bpy.data.materials.new(m['name']);mat.diffuse_color=tuple(m['color'])+(1,);palette.append(mat)
 def add_slots(ob,n):
- while len(ob.data.materials)<=n:ob.data.materials.append(bpy.data.materials.new('材质'))
+ while len(ob.data.materials)<=n:
+  k=len(ob.data.materials)
+  ob.data.materials.append(palette[k] if k<len(palette) else bpy.data.materials.new('材质'))
 def wire_record(ob):
  me=ob.data
  return dict(mode='WIRE',target=None,v=[list(ob.matrix_world@v.co) for v in me.vertices],
@@ -64,8 +69,16 @@ for i,st in enumerate(S):
  elif op=='APPLY':ops.object.transform_apply(location=False,rotation=False,scale=True)
  elif op=='SUB':
   mod=obs[-1].modifiers.new('细分曲面','SUBSURF');mod.levels=int(args[0]);mod.render_levels=int(args[0])
+ elif op=='SUBLEVEL':
+  mods=[m for m in obs[-1].modifiers if m.type=='SUBSURF']
+  if not mods:raise ValueError('SUBLEVEL needs an existing subdivision modifier')
+  mods[-1].levels=int(args[0]);mods[-1].render_levels=int(args[0])
  elif op=='SOLID':
-  mod=obs[-1].modifiers.new('实体化','SOLIDIFY');mod.thickness=float(args[0]);mod.offset=-1
+  mod=obs[-1].modifiers.new('实体化','SOLIDIFY');mod.thickness=float(args[0]);mod.offset=float(args[1] if len(args)>1 else -1)
+  mod.use_even_offset=False;mod.use_rim=True
+ elif op=='BEVMOD':
+  mod=obs[-1].modifiers.new('倒角','BEVEL');mod.width=float(args[0]);mod.segments=int(args[1])
+  mod.limit_method='ANGLE';mod.angle_limit=math.radians(float(args[2]))
  elif op=='SMOOTH':
   for p in obs[-1].data.polygons:p.use_smooth=True
  elif op=='MIRROR':
@@ -76,6 +89,9 @@ for i,st in enumerate(S):
   m=obs[-1].modifiers.new('倒角','BEVEL');m.width=float(args[0]);m.segments=int(args[1]);m.limit_method='ANGLE';m.angle_limit=math.radians(30)
  elif op=='MODUP':
   k=len(obs[-1].modifiers);obs[-1].modifiers.move(k-1,k-2)
+ elif op=='LINKMAT' and not in_edit:
+  slot=int(args[0]) if args else 1;add_slots(obs[-1],slot)
+  for p in obs[-1].data.polygons:p.material_index=slot
  elif op=='SPLIT':
   before=set(bpy.data.objects)
   rec=edit(obs[-1],st,topology[i-1]);topology[i]=rec
@@ -99,13 +115,22 @@ for i,st in enumerate(S):
   for p in obs[-1].data.polygons:p.material_index=slot
  elif op in edit_ops or (in_edit and op in ('G','S','R','MAT')):
   if op=='MAT':add_slots(obs[-1],int(args[0]))
+  before=set(bpy.data.objects) if op=='SEP' else None
   rec=edit(obs[-1],st,topology[i-1])
   topology[i]=rec
-  print(i,op,[len(rec[k]) for k in 'vef'],list(map(len,rec['sel'])))
+  if op=='SEP':
+   new=next(o for o in bpy.data.objects if o not in before)
+   new.name=st['name'] or '裙腰';new.data.name=new.name
+   if new.mode!='OBJECT':bpy.context.view_layer.objects.active=new;ops.object.mode_set(mode='OBJECT')
+   bpy.context.view_layer.objects.active=obs[-1]
+   for o in bpy.data.objects:o.select_set(o is obs[-1])
+   obs.insert(len(obs)-1,new)
+   print(i,op,new.name,[len(new.data.vertices),len(new.data.edges),len(new.data.polygons)])
+  else:print(i,op,[len(rec[k]) for k in 'vef'],list(map(len,rec['sel'])))
  elif op in ('D','G','R','S'):
   if op=='D':ops.object.duplicate()
   val=float(args[-1]);axis=args[0] if len(args)>1 else None
-  if op=='S':ops.transform.resize(value=[val if axis in (None,k) else 1 for k in 'XYZ'])
+  if op=='S':ops.transform.resize(value=[val if (axis is None or k in axis) else 1 for k in 'XYZ'])
   elif op=='R':
    # 全局轴采用右手正角，不依赖 Blender operator 的后台视角或版本默认值。
    ob=obs[-1]

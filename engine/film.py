@@ -42,7 +42,7 @@ def data(t):
   if j==len(curr)-1 and op not in ('ADD','CYL','TOR','CIRC','CRAD','APPLY'):
    before=prev[-1];loc,rot,scale=(1-u)*np.array(before[1:4])+u*np.array([loc,rot,scale])
    rec=overlay.topo[i] if i<len(overlay.topo) else None
-   if op in ('I','E','BEVEL','G','S','R','PS','SOFT') and rec and 'origins' in rec and q>=.48 and u<1:
+   if op in ('I','E','BEVEL','G','S','R','PS','SOFT','TS','PG') and rec and 'origins' in rec and q>=.48 and u<1:
     if len(rec['origins'])==len(rec['v']):
      origins=np.array(rec['origins'])[rec['triangles']]
      local=(origins-loc)@matrix(rot)/scale
@@ -53,7 +53,11 @@ def data(t):
       cg=np.array(rec['v']);d=cg-np.array(rec['origins'])
       idx=((pos[:,None,:]-cg[None,:,:])**2).sum(-1).argmin(1)
       pos=pos+d[idx]*(1-u)
-   if op in ('SUB','SOLID') and u<1:
+   if op=='CREASE' and u<1 and prev:
+    pk=prev[-1][0];a0=meshes[pk]
+    if len(a0)==len(v):
+     pos=a0[:,:3]*(1-u)+pos*u;n=a0[:,3:6]*(1-u)+n*u
+   if op in ('SUB','SOLID','BEVMOD') and u<1:
     bp,bn=cage(i)
     pos=bp*(1-u)+pos*u;n=bn*(1-u)+n*u
    if op=='SMOOTH':
@@ -154,14 +158,15 @@ def frame(t,view=None):
  canvas=Image.new('RGB',(1440,810),'#21242a');canvas.paste(im);d=ImageDraw.Draw(canvas)
  def txt(x,y,l,n=20,col=white,anchor='lm',b=True):d.text((x,y),l,font=font(n,b),fill=col,anchor=anchor)
  def rect(x,y,w,l,fill,r=0):d.rounded_rectangle((x,y,x+w,y+l),r,fill)
- if op=='PS' and overlay.topo[i] is not None and overlay.topo[i].get('target') and .1<q<1.9:
+ if op in ('PS','PG') and overlay.topo[i] is not None and overlay.topo[i].get('target') and .1<q<1.9:
   # 比例编辑的影响半径圆环（Blender 按 O 后在视口里显示的圆）
   rec=overlay.topo[i]
-  cx,cy=np.array(origin)+np.array(vec(*rec['target']));R=zoom*float(S[i]['args'][1])
+  ridx=1 if op=='PS' else 2
+  cx,cy=np.array(origin)+np.array(vec(*rec['target']));R=zoom*float(S[i]['args'][ridx])
   ring=[(cx+R*np.cos(b),cy+R*np.sin(b)) for b in np.linspace(0,6.283185,72)]
   d.line(ring+[ring[0]],'#9ed4ff',2)
   d.ellipse((cx-4,cy-4,cx+4,cy+4),fill='#9ed4ff')
-  txt(min(max(cx,120),840),max(76,cy-R-16),'影响半径 '+S[i]['args'][1]+' m',17,'#bfdcf7','mm',b=False)
+  txt(min(max(cx,120),840),max(76,cy-R-16),'影响半径 '+S[i]['args'][ridx]+' m',17,'#bfdcf7','mm',b=False)
  if op=='WIRE' and overlay.topo[i]:
   rec=overlay.topo[i];quads=sum(len(f)==4 for f in rec['f'])
   rect(26,636,392,140,'#181a1f',10)

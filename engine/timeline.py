@@ -13,7 +13,7 @@ DIGIT_STEP = 16     # frames per typed digit (was 19; pause lead is 6, travel is
 SPECIAL_GAP = 30    # value start after second cue for RAD / BEVEL / CRAD (was 50)
 TAIL = 40           # frames after the last cue for steps with pointer exits or overlay fades
 SHORT_TAIL = 16     # Enter-ending moves / transforms (G S R D I E PS): nothing moves after Enter
-SHORT_OPS = ('G', 'S', 'R', 'D', 'I', 'E', 'PS')
+SHORT_OPS = ('G', 'S', 'R', 'D', 'I', 'E', 'PS', 'TS', 'CREASE', 'PG')
 
 @dataclass(frozen=True)
 class Cue:
@@ -49,7 +49,7 @@ def plan(step):
         events.append(Cue(events[-1].frame + VALUE_GAP, len(keys)-1, 'Enter', 1.88))
         return events
     schedule = {
-        'ADD': [(6,.05),(42,.4),(81,.86)],
+'ADD': [(6,.05),(42,.4),(81,.86)],
         'CYL': [(6,.05),(42,.4),(81,.86)],
         'TOR': [(6,.05),(42,.4),(81,.86)],
         'CIRC': [(6,.05),(42,.4),(81,.86)],
@@ -66,10 +66,16 @@ def plan(step):
         'VMODE': [(8,.1)], 'ALL': [(8,.1)],
         'TOP': [(8,.1),(40,.56)], 'FRONT': [(8,.1)],
         'SPLIT': [(6,.08),(44,.4),(92,.9)],
+        'SEP': [(6,.08),(44,.4),(92,.9)],
         'SOLID': [(6,.1),(42,.4),(84,.9)],
+        'BEVMOD': [(6,.1),(42,.4),(84,.9)],
         'MAT': [(6,.1),(42,.5),(84,.9)],
         'PICK': [(6,.1),(51,.56)],
-        'WIRE': [(8,.15)]
+        'WIRE': [(8,.15)],
+        'RING': [(40,.56)], 'FLOOP': [(40,.56)], 'FADD': [(40,.56)],
+        'DUPE': [(6,.1),(51,.56)],
+        'SUBLEVEL': [(6,.1),(51,.56)],
+        'LINKMAT': [(6,.1),(51,.56)]
     }.get(op, [(6,.1),(51,.56)])
     assert len(keys)==len(schedule)
     return [Cue(f,j,keys[j],q) for j,(f,q) in enumerate(schedule)]
