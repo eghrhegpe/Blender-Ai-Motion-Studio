@@ -9,7 +9,7 @@
 
 | 层级 | 回答的问题 | 耗时 | 何时跑 | 入口 |
 | --- | --- | --- | --- | --- |
-| **L0 架构契约** | 有没有重复上传、重复绘制、重复加载、全量历史扫描、重复解析快照？ | ~2.5 s（预算 8 s） | 每次提交 | `python test_perf_contract.py` / `python perf_probe.py --level L0` |
+| **L0 架构契约** | 有没有重复上传、重复绘制、重复加载、全量历史扫描、重复解析快照？ | ~2.5 s（预算 8 s） | 每次默认跑（审计项，不阻断；`--strict-perf`/`--strict` 才阻断） | `python test_perf_contract.py` / `python perf_probe.py --level L0` |
 | **L1 性能探针** | 时间花在像素、几何、镜头、分辨率、叠加层还是步数上？斜率是否异常？ | ~15 s（8 个探针硬预算合计 50 s） | 渲染相关改动 | `python perf_probe.py --level L1` |
 | **L2 真实课程** | 正式课程能否完整构建、画面/视频是否一致？ | 数分钟 | 发布前 | `python run_tests.py --full`（原有 `test_lessons.py`） |
 
@@ -150,13 +150,13 @@ python perf_probe.py --budget-scale 2 # 慢机器上临时把预算 ×2（仅调
 # 调试：page 阶段每步重渲染做尺寸断言（默认关闭）
 MOTION_STUDIO_VERIFY_SHOTS=1 python perf_probe.py --level L0
 # 视觉保真抽查（Linux/bash）
-python run_tests.py                   # 默认离线回归套件（首个失败会停止，summary 列出已跑项）
+python run_tests.py                   # 默认：审计项（警告不阻断）+ 核心门禁（失败即停）；--strict 升级审计项
 python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练页键盘回归（需先构建）
 ```
 
 - **更新基线（只降不升）**：优化落地后用 `python perf_probe.py --level L0 --init-contracts` 重新生成 `perf/contracts.json`（本轮还会把已达成的整数 target 自动写为 ceiling；缺文件时只能显式初始化；已有契约时不得删除任何旧计数键或抬高上限）。提交时把 `perf/contracts.json` 与 `perf/baseline.json` 一并提交。
 - **新增契约**：在 `engine/*` 的架构关键点加 `perf.inc('名字')`，在 `perf_probe.py` 的 `COUNTER_KEYS`/`ZERO_CEILINGS`/`TARGETS` 登记，并在 `test_perf_contract.py` 加一条故障注入（先证明它能红）。
-- **回归套件**：`python run_tests.py` 已包含 `test_perf_contract.py`（位于默认离线套件第一项）。L2 全量课程仍由 `python run_tests.py --full` 负责。`test_native_replay.py` 的 skirt same-version 偶发求值网格漂移是上游已知问题（已在未修改提交上复现），不属性能改动引入；跑全量回归时若停在此处，可单独继续跑其余套件：`python test_edits.py`、`python test_bow_intent.py`、`python test_bow_transfer.py`、`python test_course.py`、`python test_share.py`、`python test_camera_track.py`、`python test_studio_timing.py`、`python test_frame_preview.py`。
+- **回归套件**：`python run_tests.py` 把 `test_perf_contract.py` 与 `test_perf_verdict` 列为审计项（默认运行、失败只出 `WARN`；加 `--strict-perf` 或 `--strict` 才当门禁）。`test_share.py` 与 `test_bow_transfer.py` 属于按需套件（`--share` / `--research`），`--all` 用于发布前全开并升级审计项。L2 全量课程仍由 `python run_tests.py --full` 负责。`test_native_replay.py` 的 skirt same-version 偶发求值网格漂移是上游已知问题（已在未修改提交上复现），不属性能改动引入；跑全量回归时若停在此处，可单独继续跑其余套件：`python test_edits.py`、`python test_bow_intent.py`、`python test_bow_transfer.py`、`python test_course.py`、`python test_share.py`、`python test_camera_track.py`、`python test_studio_timing.py`、`python test_frame_preview.py`。
 
 ---
 

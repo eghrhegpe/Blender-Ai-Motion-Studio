@@ -40,18 +40,19 @@ python -m pip install --group dev       # 额外装 Playwright，跑浏览器回
 python run_tests.py
 ```
 
-它会跑单元测试、性能契约、编辑/构建/打包/分享、原生重放等，各脚本覆盖什么见 README 的[回归测试](README.md#回归测试)。按你改的地方再补：
+它会先跑审计项（`test_docs.py`、`test_perf_contract.py`、`test_perf_verdict`，默认只警告不阻断），再跑核心离线门禁（单元测试、编辑、原生重放、蝴蝶结意图、课程构建，任一失败即停），最后提示未启用的按需套件。各脚本覆盖什么见 README 的[回归测试](README.md#回归测试)。按你改的地方再补：
 
-- 只改文档或文档链接：跑 `python test_docs.py`（约 0.5 s；在 `run_tests.py` 里默认是建议项，失败只出 `WARN`、不挡后面的测试，加 `--strict-docs` 才当硬门禁），会查相对链接、图片、页内锚点和 README 入口。
+- 只改文档或文档链接：跑 `python test_docs.py`（约 0.5 s；在 `run_tests.py` 里默认是审计项，加 `--strict-docs` 或 `--strict` 才当硬门禁），会查相对链接、图片、页内锚点和 README 入口。
 - 改了跟练页或浏览器交互：`python run_tests.py --browser`，或单独跑 `test_viewer_keyboard.py`、`test_focus.py`、`test_practice.py`、`test_transfer.py`。
 - 改了课程、导出或几何行为：跑对应测试，必要时 `python run_tests.py --full`（会完整构建 cup/chair/desk/bow，慢一点）。课程步骤或暂停点变了，记得同步核对 `test_lessons.py` 里的预期步数、暂停点和对象数。
-- 改了渲染或 `gpu.py`、`film.py`、`cut.py` 这些热路径：跑 `python test_perf_contract.py` 和 `python perf_probe.py`。
+- 改了渲染或 `gpu.py`、`film.py`、`cut.py` 这些热路径：跑 `python test_perf_contract.py` 和 `python perf_probe.py`；想让性能审计在整轮套件里拦住，加 `--strict-perf` 或 `--strict`。
+- 改了分享素材或迁移实验：`python run_tests.py --share` / `--research`（都属按需套件，默认不跑）；发布前自检用 `--all`。
 
 ### 性能改动的小规矩
 
 - 先量再改：先用 `python perf_probe.py` 或阶段耗时看看瓶颈在哪。
 - **别靠减少帧数、降低正式画质、删教学效果来「优化」**。
-- `perf/contracts.json` 的 L0 操作次数是首要门禁；别为了过测试偷偷抬高 ceiling。确实要调契约或基线，同一个 PR 里说明原因并更新 `perf/baseline.json`。
+- `perf/contracts.json` 的 L0 操作次数是性能改动的首要门禁（默认审计项，改渲染时用 `--strict-perf` 或 `--strict` 拦整轮）；别为了过测试偷偷抬高 ceiling。确实要调契约或基线，同一个 PR 里说明原因并更新 `perf/baseline.json`。
 - 新增绘制、上传、字体、快照或历史扫描路径时，记得在 `engine/perf.py` 补计数，并让哨兵（含故障注入）覆盖到。
 - L1 斜率和墙钟会受机器负载影响，当参考就好；判断回归主要看确定性操作次数。
 
@@ -100,7 +101,7 @@ python -m pip install --group dev       # plus Playwright for browser tests
 
 **Working style.** Branch off latest `master`; when several people or agents touch `engine/`, use `git worktree` (see README “并发”). Keep PRs small and focused; don't reformat unrelated files or change existing line endings (`engine/page.py` uses CRLF). Don't commit `build/`, `releases/`, `archive/`, generated media or `__pycache__/`. Say what changed and why in commits; don't present guesses as verified facts.
 
-**Tests.** Start with `python run_tests.py`. Add `--browser` for viewer/keyboard changes and `--full` for full course builds when needed. For render hot paths (`gpu.py`, `film.py`, `cut.py`), run `python test_perf_contract.py` and `python perf_probe.py`. Docs links, anchors and README back-links are checked by `python test_docs.py` (advisory inside `run_tests.py`; add `--strict-docs` to make it blocking); when adding or moving docs, update README's role-based entry and keep a link back to README near the top. Measure first, never fake performance wins by cutting frames, quality or teaching content, and don't raise contract ceilings without explaining why in the same PR. Intentional visual changes should update locked baselines in the same PR; refactors should keep pixels identical.
+**Tests.** Start with `python run_tests.py`: core offline gates are blocking, while audits (docs links, performance contracts) only warn unless you pass `--strict` (or `--strict-docs` / `--strict-perf`). Opt-in suites: `--browser` for viewer/keyboard changes, `--full` for full course builds, `--share` for share assets, `--research` for the bow transfer benchmark; `--all` enables everything with strict audits for releases. For render hot paths (`gpu.py`, `film.py`, `cut.py`), run `python test_perf_contract.py` and `python perf_probe.py`. Measure first, never fake performance wins by cutting frames, quality or teaching content, and don't raise contract ceilings without explaining why in the same PR. Intentional visual changes should update locked baselines in the same PR; refactors should keep pixels identical.
 
 **Courses.** Put lessons in `courses/<id>/<id>.json`, check frames with `python studio.py preview <id>` or `frames`, verify geometry with step/chapter `expect` assertions, and use `build`/`pack` when you need a full release. Read the course skill before writing or revising one.
 

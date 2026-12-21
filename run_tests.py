@@ -1,10 +1,19 @@
 """Cross-platform test runner: the same commands on Windows, macOS and Linux.
 
-    python run_tests.py             # default tier: offline suite, no browser or prebuilt outputs needed
-    python run_tests.py --browser   # also build a tiny synthetic course and exercise it in a real browser
-    python run_tests.py --full      # also run test_lessons.py: full builds of cup/chair/desk/bow (slow)
+    python run_tests.py               # default: core gates (blocking) + audits (warn-only), offline
+    python run_tests.py --strict      # promote audits (docs, performance contracts) to blocking
+    python run_tests.py --browser     # also build a tiny synthetic course and exercise it in a real browser
+    python run_tests.py --full        # also run test_lessons.py: full builds of cup/chair/desk/bow (slow)
+    python run_tests.py --share       # also run test_share.py (optional share assets, ~2.5 min)
+    python run_tests.py --research    # also run test_bow_transfer.py (research benchmark, ~7 s)
+    python run_tests.py --all         # release pass: --browser --full --share --research --strict
     python run_tests.py --blender /path/to/blender --browser-path /path/to/chrome
-    python run_tests.py --strict-docs  # make the advisory docs check fail the run
+
+Gate responsibilities (three tiers):
+    gate    - the core tutorial promise (build, replay, publish). Blocking by default; stops at first failure.
+    audit   - engineering hygiene (docs links, performance contracts). Runs by default, warns only;
+              --strict, --strict-docs or --strict-perf makes it blocking.
+    opt-in  - slow, optional-feature or research suites; runs only with its flag.
 
 Tool lookup goes through engine/toolchain.py (PATH -> MOTION_STUDIO_BLENDER / MOTION_STUDIO_BROWSER ->
 standard install locations), so no test hard-codes a Windows or Linux path.
@@ -22,6 +31,23 @@ import time
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "engine"))
 from toolchain import BLENDER_ENV, BROWSER_ENV, find_blender, browser_launch_options
+
+# Audits never stop the run unless promoted; the third field names the argparse flag that promotes them.
+AUDITS = (
+    ("test_docs.py", [sys.executable, "test_docs.py"], "strict_docs"),
+    ("test_perf_contract.py", [sys.executable, "test_perf_contract.py"], "strict_perf"),
+    ("test_perf_verdict", [sys.executable, "-m", "unittest", "test_perf_verdict"], "strict_perf"),
+)
+
+# Core gates: if one fails, stop and return non-zero. Keep this list small and about lesson delivery.
+GATES = (
+    ("unit tests", [sys.executable, "-m", "unittest", "test_publish", "test_publish_crash",
+                    "test_course_library", "test_toolchain"]),
+    ("test_edits.py", [sys.executable, "test_edits.py"]),
+    ("test_native_replay.py", [sys.executable, "test_native_replay.py"]),
+    ("test_bow_intent.py", [sys.executable, "test_bow_intent.py"]),
+    ("test_course.py", [sys.executable, "test_course.py"]),
+)
 
 
 def run(label, command, cwd=ROOT, required=True):
@@ -71,11 +97,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--browser", action="store_true", help="include the synthetic browser smoke test")
     parser.add_argument("--full", action="store_true", help="include the slow full-lesson suite (test_lessons.py)")
+    parser.add_argument("--share", action="store_true", help="include test_share.py (optional share assets, ~2.5 min)")
+    parser.add_argument("--research", action="store_true",
+                        help="include test_bow_transfer.py (research benchmark, ~7 s)")
+    parser.add_argument("--strict", action="store_true", help="treat all audit checks as blocking gates")
+    parser.add_argument("--strict-docs", action="store_true",
+                        help="treat test_docs.py as blocking (implied by --strict)")
+    parser.add_argument("--strict-perf", action="store_true",
+                        help="treat performance audits as blocking (implied by --strict)")
+    parser.add_argument("--all", action="store_true",
+                        help="release pass: --browser --full --share --research --strict")
     parser.add_argument("--blender", help=f"Blender executable or command (sets {BLENDER_ENV} for children)")
     parser.add_argument("--browser-path", help=f"browser executable or channel (sets {BROWSER_ENV} for children)")
-    parser.add_argument("--strict-docs", action="store_true",
-                        help="treat test_docs.py failures as blocking (default: advisory warning, suite continues)")
     args = parser.parse_args()
+    if args.all:
+        args.strict = args.strict_docs = args.strict_perf = True
+        args.browser = args.full = args.share = args.research = True
     if args.blender:
         os.environ[BLENDER_ENV] = args.blender
     if args.browser_path:
@@ -91,27 +128,26 @@ def main():
     if not blender:
         print("warning: Blender-dependent tests will fail until Blender is available", flush=True)
 
-    suites = [("unit tests", [sys.executable, "-m", "unittest", "test_publish", "test_publish_crash",
-                              "test_course_library", "test_toolchain", "test_perf_verdict"])]
-    for script in ("test_perf_contract.py", "test_edits.py", "test_native_replay.py",
-                   "test_bow_intent.py", "test_bow_transfer.py",
-                   "test_course.py", "test_share.py"):
-        suites.append((script, [sys.executable, script]))
     results = []
     stopped = False
-    # Docs checks are advisory by default: a stale link should warn, not block engine/lesson suites.
-    docs = run("test_docs.py", [sys.executable, "test_docs.py"], required=args.strict_docs)
-    results.append(("test_docs.py", docs))
-    if docs is False:
-        stopped = True
-    for label, command in suites:
-        if stopped:
-            break
-        if not run(label, command):
-            results.append((label, False))
+
+    # Audits first: cheap feedback that warns without blocking unless promoted.
+    for label, command, strict_flag in AUDITS:
+        required = args.strict or getattr(args, strict_flag)
+        result = run(label, command, required=required)
+        results.append((label, result))
+        if result is False:
             stopped = True
             break
-        results.append((label, True))
+
+    if not stopped:
+        for label, command in GATES:
+            if not run(label, command):
+                results.append((label, False))
+                stopped = True
+                break
+            results.append((label, True))
+
     if not stopped and args.browser:
         ok = browser_smoke()
         results.append(("browser smoke", ok))
@@ -123,15 +159,34 @@ def main():
         ok = run("full lessons", command)
         results.append(("full lessons", ok))
         stopped = not ok
+    if not stopped and args.share:
+        ok = run("test_share.py", [sys.executable, "test_share.py"])
+        results.append(("test_share.py", ok))
+        stopped = not ok
+    if not stopped and args.research:
+        ok = run("test_bow_transfer.py", [sys.executable, "test_bow_transfer.py"])
+        results.append(("test_bow_transfer.py", ok))
+        stopped = not ok
 
     print("\n==== summary ====")
     for label, ok in results:
         state = "WARN" if ok is None else "PASS" if ok else "FAIL"
         print(f"{state}  {label}")
     if any(ok is None for _, ok in results):
-        print("Advisory check reported issues (test_docs.py); rerun with --strict-docs to make it blocking.")
+        print("Audit checks reported issues; rerun with --strict to make them blocking.")
     if stopped:
         print("Stopped at the first failure.")
+    skipped = []
+    if not args.browser:
+        skipped.append("browser smoke (--browser)")
+    if not args.full:
+        skipped.append("full lessons (--full)")
+    if not args.share:
+        skipped.append("test_share.py (--share)")
+    if not args.research:
+        skipped.append("test_bow_transfer.py (--research)")
+    if skipped:
+        print("Not run (opt-in): " + ", ".join(skipped))
     return 0 if all(ok is not False for _, ok in results) else 1
 
 

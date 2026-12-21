@@ -1,7 +1,7 @@
 """Docs area checks: relative links, anchors, README back-links and documented script entry points.
 
 Pure standard library and no Blender/GL/browser, so `run_tests.py` can run it first in ~0.5 s.
-`run_tests.py` treats failures as advisory unless `--strict-docs` is passed.
+`run_tests.py` treats failures as an advisory audit unless `--strict-docs` or `--strict` is passed.
 """
 import functools
 import re
