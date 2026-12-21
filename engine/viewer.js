@@ -31,6 +31,7 @@ const viewport=gl&&(()=>{
  in vec3 point;
  uniform vec3 tint,eye;
  uniform bool solid;
+ uniform float opacity;
  out vec4 color;
  void main(){
   float light=1.;
@@ -38,7 +39,7 @@ const viewport=gl&&(()=>{
    vec3 n=normalize(cross(dFdx(point),dFdy(point)));
    light=.57+.4*max(dot(n,normalize(vec3(-.45,-.38,.83))),0.)+.09*abs(dot(n,eye));
   }
-  color=vec4(light*tint,1.);
+  color=vec4(light*tint,opacity);
  }`)
  gl.linkProgram(program)
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
@@ -49,24 +50,36 @@ const viewport=gl&&(()=>{
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.polygonOffset(1,1)
  let az,el,zoom,pan,frame,center,radius,batches=[],wire=false,solo=false
  const btn=id=>document.querySelector('#'+id)
- function reset(){az=.57;el=.46;zoom=1;pan=[0,0];draw()}
+ let auto=true,guide=null,depth=1,manual=false
+ function orient(){
+  const [a,e]=guide?.view||[32,26]
+  az=a*Math.PI/180;el=e*Math.PI/180
+ }
+ function reset(){manual=false;orient();zoom=1;pan=[0,0];draw()}
  function load(n,pose){
+  const changed=frame?.[0]!==n||!!frame?.[1]!==!!pose
   frame=[n,pose]
   const all=pose?(pose[2]?frames[pose[2]-1]:[]):frames.at(-1),objects=solo?all.slice(-1):all
+  const hint=auto&&pose&&geometry[2].steps[n].focus
+  guide=hint&&all.at(-1)?.[1]===hint.name?hint:null
+  if(!manual)orient()
+  if(changed&&auto){zoom=1;pan=[0,0]}
   if(!all.length){
    center=null;batches=[];gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
    btn('object').textContent='空场景'
    return
   }
   let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
-  const bins=Array.from({length:6},()=>[])
+  const bins=Array.from({length:9},()=>[])
   objects.forEach(([key,name],idx)=>{
    const [base,edges,tris]=pieces[key],active=idx===objects.length-1&&!!pose
    const verts=active&&pose[3]||base,[vs,es,fs]=active?pose[4]:[[],[],[]]
    const faces=new Set(fs),lines=new Set(es)
+   const targets=new Set(active&&guide&&pose[2]===n+1?guide.edges:[])
+   const ghost=guide&&!active
    for(const p of verts)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
-   for(const [a,b,c,f] of tris) bins[active?faces.has(f)?2:1:0].push(...verts[a],...verts[b],...verts[c])
-   edges.forEach(([a,b],j)=>bins[active&&lines.has(j)?4:3].push(...verts[a],...verts[b]))
+   for(const [a,b,c,f] of tris) bins[ghost?6:active?faces.has(f)?2:1:0].push(...verts[a],...verts[b],...verts[c])
+   edges.forEach(([a,b],j)=>bins[ghost?7:targets.has(j)?8:active&&lines.has(j)?4:3].push(...verts[a],...verts[b]))
    if(active)for(const j of vs)bins[5].push(...verts[j])
   })
   // Keep translation and uniform scaling visible even for a single object.
@@ -82,27 +95,55 @@ const viewport=gl&&(()=>{
   }
   center=lo.map((x,k)=>(x+hi[k])/2)
   radius=Math.max(.00001,Math.hypot(...hi.map((x,k)=>x-lo[k]))/2)
+  depth=radius
+  if(guide){
+   center=guide.center;radius=guide.radius
+   depth=Math.max(depth*2,radius)
+  }
+  canvas.dataset.focus=guide?.label||''
   const data=new Float32Array(bins.flat())
   gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
   let offset=0
   batches=bins.map(b=>{const start=offset;offset+=b.length/3;return [start,b.length/3]})
-  btn('object').textContent=(!pose&&!solo?'整体':all.at(-1)[1])+'　·　'+objects.length+' 件'
+  btn('object').textContent=(!pose&&!solo?'整体':all.at(-1)[1])+'　·　'+(guide?.label||objects.length+' 件')
   draw()
  }
- const colors=[[.76,.83,.87],[.48,.93,.85],[1,.65,.27],[.08,.16,.19],[1,.54,.13],[1,.74,.32]]
+ const colors=[[.76,.83,.87],[.48,.93,.85],[1,.65,.27],[.08,.16,.19],[1,.54,.13],[1,.74,.32],[.68,.81,.89],[.67,.85,.94],[1,.92,.28]]
  function draw(){
   if(!center)return
   const w=canvas.width,h=canvas.height,s=Math.sin(az),c=Math.cos(az),g=Math.cos(el),t=Math.sin(el)
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
   gl.uniform3fv(loc('center'),center);gl.uniform2fv(loc('pan'),pan)
   gl.uniform3f(loc('r'),c,s,0);gl.uniform3f(loc('u'),-s*t,c*t,g);gl.uniform3f(loc('eye'),s*g,-c*g,t)
-  const scale=.85*zoom*Math.min(w,h)/radius
-  gl.uniform3f(loc('scale'),scale/w,scale/h,.8/radius)
+  const fit=guide?.fit||radius
+  const scale=.85*zoom*Math.min(w,h)/fit
+  gl.uniform3f(loc('scale'),scale/w,scale/h,.8/depth)
   batches.forEach(([start,count],k)=>{
    if(!count||k===3&&!wire&&batches.slice(0,3).some(b=>b[1]))return
-   if(k<3)gl.enable(gl.POLYGON_OFFSET_FILL);else gl.disable(gl.POLYGON_OFFSET_FILL)
-   gl.uniform1i(loc('solid'),k<3?1:0);gl.uniform3fv(loc('tint'),colors[k])
-   gl.drawArrays(k<3?gl.TRIANGLES:k<5?gl.LINES:gl.POINTS,start,count)
+   const solid=k<3||k===6
+   gl.uniform1f(loc('opacity'),1)
+   if(solid)gl.enable(gl.POLYGON_OFFSET_FILL);else gl.disable(gl.POLYGON_OFFSET_FILL)
+   gl.uniform1i(loc('solid'),solid?1:0);gl.uniform3fv(loc('tint'),colors[k])
+   if(k===6||k===7){
+    // Depth prepass keeps overlapping transparent shells at uniform opacity.
+    if(k===6){
+     gl.colorMask(false,false,false,false)
+     gl.drawArrays(gl.TRIANGLES,start,count)
+     gl.colorMask(true,true,true,true)
+    }
+    gl.enable(gl.BLEND)
+    gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+    gl.uniform1f(loc('opacity'),k===6?.22:wire?.42:.17)
+    gl.depthMask(false)
+    gl.drawArrays(solid?gl.TRIANGLES:gl.LINES,start,count)
+    gl.depthMask(true);gl.disable(gl.BLEND)
+   }else if(k===8||k===4){
+    for(const [x,y] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){
+     gl.uniform2f(loc('pan'),pan[0]+x*1.6/w,pan[1]+y*1.6/h)
+     gl.drawArrays(gl.LINES,start,count)
+    }
+    gl.uniform2fv(loc('pan'),pan)
+   }else gl.drawArrays(solid?gl.TRIANGLES:k===5?gl.POINTS:gl.LINES,start,count)
   })
  }
  new ResizeObserver(()=>{
@@ -114,14 +155,18 @@ const viewport=gl&&(()=>{
  canvas.onpointermove=e=>{
   if(!canvas.hasPointerCapture(e.pointerId))return
   if(e.buttons!==1||e.shiftKey){pan[0]+=2*e.movementX/canvas.clientWidth;pan[1]-=2*e.movementY/canvas.clientHeight}
-  else{az-=e.movementX*.009;el=Math.max(-1.56,Math.min(1.56,el+e.movementY*.009))}
+  else{manual=true;az-=e.movementX*.009;el=Math.max(-1.56,Math.min(1.56,el+e.movementY*.009))}
   draw()
  }
  function magnify(factor){zoom=Math.min(16,Math.max(.22,zoom*factor));draw()}
  canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0015))}
  canvas.ondblclick=btn('home').onclick=reset
  btn('wire').onclick=function(){this.setAttribute('aria-pressed',wire=!wire);draw()}
- btn('isolate').onclick=function(){this.setAttribute('aria-pressed',solo=!solo);reset();load(...frame)}
+ btn('isolate').onclick=function(){this.setAttribute('aria-pressed',solo=!solo);load(...frame)}
+ btn('focusMode').onclick=function(){
+  this.setAttribute('aria-pressed',auto=!auto)
+  zoom=1;pan=[0,0];load(...frame)
+ }
  reset()
  return {load}
 })()
