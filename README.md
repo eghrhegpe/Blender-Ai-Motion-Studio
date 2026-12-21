@@ -1,6 +1,12 @@
 # Motion Studio · V21
 
-**AI 写步骤，Blender 真执行，你可以回看，也可以重做。**
+**AI 能做出一个蝴蝶结。但它到底是怎么把腰收出来的？**
+
+![真实 Blender 课程节选：立方体压薄拉长、中央环切、收腰细分，最后亮出带燕尾的蝴蝶结。](docs/media/bow-preview.gif)
+
+*蝴蝶结课约 10 秒节选。画面根据 Blender 实际执行后的快照重绘，中间步骤有跳切。*
+
+[看完整 78 步课程源](courses/bow/bow.json) · [在 Blender 里重跑这个蝴蝶结](#复现这个蝴蝶结)
 
 Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课程。它交付的不只是一份 `.blend`：浏览器里能看到每一步按了什么键、选了哪里、模型怎么变；离线包里还有独立回放脚本，能让 Blender 按原步骤重新生成可编辑模型。
 
@@ -8,6 +14,17 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 - **想复现或继续改：**打开 `model.blend` 继续编辑，或用 `replay.py` 在 Blender 中从空场景重跑。正式构建与独立回放使用同一份冻结的课程步骤和执行代码。
 
 演示画面由 Blender 执行后的快照重绘，不是原生界面录屏；跟练页也不会读取你在 Blender 里的操作。
+
+## 复现这个蝴蝶结
+
+想直接得到可编辑的模型？在项目根目录运行：
+
+```sh
+python engine/native_replay.py courses/bow/bow.json --out bow-replay.py
+blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --output bow-replay-out
+```
+
+在 Blender 里打开 `bow-replay-out/model.blend`。生成的 `bow-replay.py` 可单独带走。想看完整跟练页，按下面的构建要求准备环境后，运行 `python studio.py build bow`，再打开 `build/bow/output/bow/index.html`。
 
 # 构建方式：
 在 Windows 项目根目录运行。需要 Python 3.14、Blender 5.2、微软雅黑、OpenGL 3.3、FFmpeg、Node.js。默认从 PATH 或标准安装目录寻找 Blender，支持用 --blender 指定 exe。
