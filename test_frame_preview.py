@@ -1,6 +1,6 @@
 """A title-only edit uses proven draft snapshots, not the publish chain."""
 from pathlib import Path
-import json, shutil, subprocess, sys, tempfile, unittest
+import json, os, shutil, subprocess, sys, tempfile, unittest
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
@@ -38,6 +38,9 @@ class FramePreviewTest(unittest.TestCase):
             self.assertEqual([row["frame"] for row in info["frames"]], [30, 120])
             self.assertTrue(info["renderer"])
             self.assertIn("draft-blender-export", first)
+            frozen, = list(base.glob("draft-cache/*/engine"))
+            self.assertFalse((frozen / "viewer.css").exists())
+            self.assertTrue((frozen / "cut.py").is_file())
             lesson["title"] = "新的方块标题"
             lesson["chapters"][0]["steps"][0]["title"] = "新操作标题"
             save()
@@ -47,6 +50,33 @@ class FramePreviewTest(unittest.TestCase):
             pictures = list(base.glob("draft-frames/*/frame-000030.png"))
             after, = [p for p in pictures if p != before]
             self.assertNotEqual(before.read_bytes(), after.read_bytes())
+            browser_style = root / "engine" / "viewer.css"
+            browser_style.write_bytes(browser_style.read_bytes() + b"\n/* browser layout only */\n")
+            old = set(base.glob("draft-frames/*/frame-000030.png"))
+            web_only = run("frames", "cube", "--frame", "30", "--blender", impossible)
+            self.assertNotIn("draft-blender-export", web_only)
+            same, = set(base.glob("draft-frames/*/frame-000030.png")) - old
+            self.assertEqual(same.read_bytes(), after.read_bytes())
+            mode = browser_style.stat().st_mode
+            try:
+                browser_style.chmod(0)
+                if not os.access(browser_style, os.R_OK):
+                    inaccessible = run("frames", "cube", "--frame", "30", "--blender", impossible)
+                    self.assertNotIn("draft-blender-export", inaccessible)
+            finally:
+                browser_style.chmod(mode)
+            # The frozen execution tree must not acquire excluded assets afterwards.
+            injected = frozen / "viewer.css"
+            injected.write_text("unexpected asset", encoding="utf-8")
+            self.assertIn("Invalid draft snapshot",
+                          run("frames", "cube", "--frame", "30", "--blender", impossible, fail=True))
+            injected.unlink()
+            cut = root / "engine" / "cut.py"
+            original = cut.read_bytes()
+            cut.write_bytes(original + b"\n# changes the draft engine identity\n")
+            self.assertIn("draft-blender-export",
+                          run("frames", "cube", "--frame", "30", "--blender", impossible, fail=True))
+            cut.write_bytes(original)
             self.assertFalse((base / "output").exists())
             self.assertIn("Build this version", run("pack", "cube", "--version", "V1", fail=True))
             self.assertIn("out of range", run("frames", "cube", "--frame", "999999", "--blender", impossible, fail=True))

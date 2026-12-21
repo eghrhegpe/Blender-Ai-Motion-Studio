@@ -44,7 +44,8 @@ const viewport=gl&&(()=>{
  gl.linkProgram(program)
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
  gl.useProgram(program)
- const loc=k=>gl.getUniformLocation(program,k)
+ const uniforms={}
+ const loc=k=>Object.hasOwn(uniforms,k)?uniforms[k]:uniforms[k]=gl.getUniformLocation(program,k)
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0)
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.polygonOffset(1,1)
@@ -54,7 +55,7 @@ const viewport=gl&&(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const steps=geometry[2].steps
  const assist=createAssist(canvas,btn('help'))
- let surface,targets3d=[],result
+ let surface,targets3d=[],result,assistView
  let wide=0,baseDepth=1,buffered=null
  canvas.addEventListener('webglcontextlost',()=>{buffered=null})
  function travel(f,force=false){
@@ -80,6 +81,7 @@ const viewport=gl&&(()=>{
  function load(n,pose){
   frame=[n,pose]
   targets3d=[];result=null
+  assistView=null
   assist.clear()
   const all=pose?(pose[2]?frames[pose[2]-1]:[]):frames.at(-1),objects=solo?all.slice(-1):all
   const hint=!exercise?.view&&auto&&pose&&cameraAt(steps,n,displayed,reduced.matches)
@@ -155,11 +157,19 @@ const viewport=gl&&(()=>{
   const scale=.85*zoom*Math.min(w,h)/fit
   gl.uniform3f(loc('scale'),scale/w,scale/h,.8/depth)
   const pulse=reduced.matches?1:.5-.5*Math.cos(displayed*Math.PI/21)
-  assist.update(targets3d,surface,result,p=>{
-   const [x,y,z]=p.map((v,k)=>v-center[k])
-   return [(1+pan[0]+(x*c+y*s)*scale/w)*canvas.clientWidth/2,
-    (1-pan[1]-(-x*s*t+y*c*t+z*g)*scale/h)*canvas.clientHeight/2,x*s*g-y*c*g+z*t]
-  })
+  const cw=canvas.clientWidth,ch=canvas.clientHeight
+  const view=[targets3d,surface,result,center,az,el,pan[0],pan[1],scale,w,h,cw,ch]
+  // Animated yellow edges still redraw in GL. Outside drills the coach only
+  // changes with its geometry or projection; hover and leave paint directly.
+  if(exercise||!assistView||view.some((value,i)=>value!==assistView[i])){
+   const origin=center,[px,py]=pan
+   assist.update(targets3d,surface,result,p=>{
+    const [x,y,z]=p.map((v,k)=>v-origin[k])
+    return [(1+px+(x*c+y*s)*scale/w)*canvas.clientWidth/2,
+     (1-py-(-x*s*t+y*c*t+z*g)*scale/h)*canvas.clientHeight/2,x*s*g-y*c*g+z*t]
+   })
+   assistView=exercise?null:view
+  }
   batches.forEach(([start,count],k)=>{
    if(!count||k===3&&!wire&&!exercise?.round&&batches.slice(0,3).some(b=>b[1]))return
    const solid=k<3||k===6

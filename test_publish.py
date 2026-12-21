@@ -60,7 +60,7 @@ class PublishTest(unittest.TestCase):
                 self.assertEqual(z.read("replay.py"), b"frozen replay")
                 self.assertEqual(z.read("share/step-01.gif"), b"forum clip")
                 self.assertEqual(len(z.namelist()), len(set(z.namelist())))
-            for path in (root / "engine/export.py", published / "replay.py",
+            for path in (root / "engine/export.py", root / "engine/viewer.css", published / "replay.py",
                          published / "model.blend", published / "share/step-01.gif",
                          root / "build/demo/silent.mp4"):
                 before = path.read_bytes()

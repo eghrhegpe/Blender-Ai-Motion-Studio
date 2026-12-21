@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory() as folder:
     source.write_text(json.dumps(lesson),encoding='utf8')
     run('preview')
     assert b'Build this version' in run('pack','--version','V2',success=False)
-    # A second run on the same course fails fast while the course lock is held.
+    # A second run on the same course fails fast while the course lock file is held.
     lock = work/'build/block/.lock'
     with lock.open('a+b') as held:
         if os.name=='nt':
@@ -67,6 +67,7 @@ with tempfile.TemporaryDirectory() as folder:
             import fcntl; fcntl.flock(held, fcntl.LOCK_EX)
         assert b'Another studio run is using block' in run('preview',success=False)
         assert b'Another studio run is using block' in run('pack','--version','V2',success=False)
+    lock.unlink()
     good = first
     steps[1]['cmd']='G W 2'
     source.write_text(json.dumps(lesson),encoding='utf8')

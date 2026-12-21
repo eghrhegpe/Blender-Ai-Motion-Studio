@@ -84,9 +84,123 @@ class PerfContractTest(unittest.TestCase):
             self.assertIn("ceilings", spec, name)
 
     def test_camera_motion_does_not_repack_material_geometry(self):
-        measured = pp.scenario_camera_only(self.perf, self.gpu, self.fixture, frames=5)
-        self.assertEqual(measured["counters"]["gpu.render"], 5)
-        self.assertEqual(measured["counters"]["gpu.material_pack"], 1)
+        gpu = self.gpu
+        gpu.reset_upload_cache()
+        self.perf.reset()
+        rows = pp._cube_rows_for_film(self.fixture)
+        for n in range(5):
+            right, up, eye = pp.camera_basis(n)
+            gpu.render(rows, right, up, eye, (480,405), 180, (.3,.4,.5), 0, 0, 1, [],
+                       palette=[(.1,.1,.1), (.8,.2,.3)])
+        self.assertEqual(self.perf.get("gpu.render"), 5)
+        self.assertEqual(self.perf.get("gpu.material_pack"), 1)
+
+    def test_background_prunes_outline_without_changing_finished_or_edit_pixels(self):
+        gpu = self.gpu
+        # Restore the pre-pruning flow in a second GL program without maintaining
+        # a separate copy of the entire shader.
+        pruned = """  // Tag zero cannot be selected and never receives a mesh outline.
+  return color;
+ }else{
+  // These buffers are nearest-filtered at level zero, including across silhouettes.
+  float mid=nmats>1?textureLod(mtex,uv,0.).x:0.;
+  vec3 P=plane+eye*data.w;"""
+        original_material = "float mid=nmats>1?texture(mtex,uv).x:0.;"
+        reference_source = gpu._SCENE_FRAGMENT
+        for before, after in (
+            (pruned, " }else{\n  vec3 P=plane+eye*data.w;"),
+            ("float tag=floor(data.z);", "float tag=floor(data.z);\n " + original_material),
+            ("textureLod(tex,uv+off*1.45/vec2(960,810),0.)",
+             "texture(tex,uv+off*1.45/vec2(960,810))"),
+        ):
+            self.assertEqual(reference_source.count(before), 1)
+            reference_source = reference_source.replace(before, after, 1)
+        reference = gpu.ctx.program(vertex_shader=gpu._SCENE_VERTEX, fragment_shader=reference_source)
+        reference_vao = gpu.ctx.vertex_array(reference, [])
+        rows = [row.copy() for row in pp._cube_rows_for_film(self.fixture)]
+        for row in rows:
+            row[:, 7] = 1
+        try:
+            for angle, finish, selected in ((0,0.,1), (2,2.,0), (3,3.,0)):
+                args = (rows, *pp.camera_basis(angle), (482.7,412.9), 170., (.3,.4,.5),
+                        finish, selected, 1.,[(0.,0.,.5,.5)])
+                palette = [(.1,.1,.1), (.9,.1,.1)]
+                with patch.object(gpu,"prog",reference), patch.object(gpu,"vao",reference_vao):
+                    gpu.reset_upload_cache()
+                    ref = gpu.render(*args,palette=palette)
+                gpu.reset_upload_cache()
+                actual = gpu.render(*args,palette=palette)
+                self.assertEqual(actual.tobytes(), ref.tobytes())
+        finally:
+            gpu.reset_upload_cache()
+            reference_vao.release()
+            reference.release()
+
+    def test_magnifier_fragment_window_matches_full_and_restores_next_render(self):
+        gpu = self.gpu
+        rows = pp._cube_rows_for_film(self.fixture)
+        clip = (330,270,630,540)
+        args = (rows, *pp.camera_basis(2), (473.8,409.1), 170.,
+                (.7,.45,.2), 0., 0., 1., [])
+        expected = gpu.render(*args)
+        self.perf.reset()
+        detail = gpu.render(*args,crop=clip)
+        self.assertTrue(expected.crop(clip).tobytes() == detail.crop(clip).tobytes())
+        self.assertEqual(self.perf.get("gpu.fullscreen_pixels"),300*270)
+        self.assertEqual(self.perf.get("gpu.readback_bytes"),300*270*3)
+        self.assertTrue(expected.tobytes() == gpu.render(*args).tobytes())
+
+        class FailedDraw:
+            def render(self, **kwargs):
+                raise RuntimeError("injected shader failure")
+
+        gpu.out.use()
+        gpu.out.clear(1.,0.,1.,1.)
+        with patch.object(gpu,"vao",FailedDraw()):
+            with self.assertRaisesRegex(RuntimeError, "injected shader failure"):
+                gpu.render(*args,crop=clip)
+        self.assertTrue(expected.tobytes() == gpu.render(*args).tobytes())
+
+    def test_no_selectable_palette_skips_second_draw_without_losing_depth(self):
+        import numpy as np
+
+        gpu = self.gpu
+        # Front triangle hides a line behind it. Palette entry zero is only a
+        # placeholder; even nonzero per-face slots must not leak into the image.
+        a = np.array([[-1., -1., .2, 0, 0, 1, 1, 1],
+                      [1., -1., .2, 0, 0, 1, 1, 1],
+                      [0., 1., .2, 0, 0, 1, 1, 1]], dtype="f")
+        points = np.array([[-.2, 0., -.2], [.2, 0., -.2],
+                           [-.2, -.12, .3], [.2, -.12, .3]])
+        edges = np.array([[0,1],[2,3]])
+
+        def draw(palette, lines=(0,1)):
+            im=gpu.render([a],(1,0,0),(0,1,0),(0,0,1),(480,405),150,
+                          (.3,.4,.5),1.,0,1,[],palette=palette)
+            if lines:
+                shown = edges[list(lines)]
+                gpu.overlay(im,points,shown,[],[[],list(range(len(shown))),[]],"EDGE")
+            return im.tobytes()
+
+        color = [(.1,.1,.1), (.9,.1,.1)]
+        for empty in ([], [(.1,.99,.1)]):
+            with self.subTest(palette=empty):
+                with patch.object(gpu,"_needs_material_pass",return_value=True):
+                    gpu.reset_upload_cache()
+                    old = draw(empty)
+                gpu.reset_upload_cache()
+                actual_color = draw(color)  # Poison the previous material texture.
+                self.assertNotEqual(old, actual_color)
+                self.perf.reset()
+                self.assertTrue(old == draw(empty))
+                self.assertEqual(self.perf.get("gpu.material_pass"),0)
+                self.assertEqual(self.perf.get("gpu.material_pack"),0)
+                self.assertEqual(self.perf.get("gpu.fullscreen_draw"),1)
+                self.assertTrue(actual_color == draw(color))
+                self.assertEqual(self.perf.get("gpu.material_pass"),1)
+                blank = draw(empty,())
+                self.assertTrue(draw(empty,(0,)) == blank, "rear edge should be occluded")
+                self.assertTrue(draw(empty,(1,)) != blank, "front edge must be visible")
 
     def test_failed_material_write_does_not_leave_a_stale_cache_hit(self):
         import numpy as np
@@ -154,6 +268,64 @@ class PerfContractTest(unittest.TestCase):
                     self.assertLess(size, 1920 * 1620 * 2)
                 else:
                     self.assertEqual(size, 1920 * 1620 * 4)
+
+    def test_overlay_crop_preserves_extreme_alpha_and_transparent_rgb(self):
+        import numpy as np
+        from PIL import Image
+
+        gpu = self.gpu
+        gpu.render([], (1,0,0), (0,1,0), (0,0,1), (5.5, 6.25), 10.,
+                   (.4,.4,.4), 0, 0, 1, [])
+        points = np.array([[-.2,-.3,0], [.5,.5,0]])
+        rgba = np.empty((1620,1920,4), dtype=np.uint8)
+        rgba[:] = [240,70,160,0]  # transparent pixels intentionally have RGB
+        for y in range(0, 24):
+            for x in range(0, 20):
+                rgba[y,x] = [((x * 37) % 256), ((y * 53) % 256), 189,
+                              (0,1,127,254,255)[(x+y)%5]]
+        # Test the readback and resampling directly, independent of raster depth.
+        gpu.overlay_tex.write(rgba.tobytes(), alignment=1)
+        old = Image.new("RGB", (960,810), (13,93,130))
+        new = old.copy()
+        with patch.object(gpu,"_overlay_window",return_value=None):
+            gpu._paste_overlay(old,points)
+        self.perf.reset()
+        gpu._paste_overlay(new,points)
+        self.assertTrue(new.tobytes()==old.tobytes())
+        size = self.perf.get("gpu.overlay_readback_bytes")
+        self.assertGreater(size,0)
+        self.assertLess(size,1920*1620*2)
+
+    def test_magnifier_overlay_reads_bounded_consumer_window(self):
+        import numpy as np
+        from PIL import Image
+
+        gpu = self.gpu
+        points = np.array([[-.7,-.7,0], [.7,-.7,0], [.7,.7,0], [-.7,.7,0]])
+        edges = np.array([[0,1], [1,2], [2,3], [3,0], [0,2]])
+        faces = [[0,1,2,3]]
+        sel = [[0,1], [4], [0]]
+        for crop in ((330,270,630,540), (0,0,33,29), (927,783,960,810)):
+            for mode in ("WIRE", "FACE", "VERT"):
+                with self.subTest(crop=crop, mode=mode):
+                    old = Image.new("RGB", (960,810), (31,66,192))
+                    new = old.copy()
+                    origin = ((crop[0]+crop[2])/2, (crop[1]+crop[3])/2)
+                    gpu.render([], (1,0,0), (0,1,0), (0,0,1), origin, 800.,
+                               (.4,.4,.4), 0, 0, 1, [])
+                    gpu.overlay(old, points, edges, faces, sel, mode)
+                    gpu.render([], (1,0,0), (0,1,0), (0,0,1), origin, 800.,
+                               (.4,.4,.4), 0, 0, 1, [])
+                    self.perf.reset()
+                    gpu.overlay(new, points, edges, faces, sel, mode, crop=crop)
+                    self.assertNotEqual(old.crop(crop).tobytes(),
+                                        Image.new("RGB", old.crop(crop).size, (31,66,192)).tobytes())
+                    self.assertEqual(old.crop(crop).tobytes(), new.crop(crop).tobytes())
+                    self.assertEqual(self.perf.get("gpu.overlay_readback"), 1)
+                    w, h = crop[2]-crop[0], crop[3]-crop[1]
+                    self.assertLessEqual(self.perf.get("gpu.overlay_readback_bytes"),
+                                         (2*w+8)*(2*h+8)*4)
+                    self.assertEqual(new.getpixel((900,700)), (31,66,192))
 
     def test_overlay_crop_declines_unproven_projection_inputs(self):
         import numpy as np

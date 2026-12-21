@@ -22,6 +22,8 @@ class StudioTimingTest(unittest.TestCase):
         (self.root / "engine").mkdir()
         shutil.copy2(Path(__file__).with_name("engine") / "toolchain.py",
                      self.root / "engine" / "toolchain.py")
+        shutil.copy2(Path(__file__).with_name("engine") / "course_lock.py",
+                     self.root / "engine" / "course_lock.py")
         course = self.root / "courses/demo/demo.json"
         course.parent.mkdir(parents=True)
         course.write_text("{}", encoding="utf-8")
