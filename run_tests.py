@@ -45,10 +45,11 @@ GATES = (
     ("unit tests", [sys.executable, "-m", "unittest", "test_publish", "test_publish_crash",
                     "test_course_library", "test_toolchain", "test_run_tests", "test_camera_track",
                     "test_native_signature", "test_web_track", "test_render_feed",
-                    "test_course_lock"]),
+                    "test_course_lock", "test_geometry_pool"]),
     ("test_edits.py", [sys.executable, "test_edits.py"]),
     ("test_native_replay.py", [sys.executable, "test_native_replay.py"]),
     ("test_bow_intent.py", [sys.executable, "test_bow_intent.py"]),
+    ("test_goblet_intent.py", [sys.executable, "test_goblet_intent.py"]),
     ("test_course.py", [sys.executable, "test_course.py"]),
 )
 
@@ -93,7 +94,9 @@ def browser_smoke():
             "    test_lessons.playback(browser, out/'index.html', len(meta['steps']), sum(len(s['cues']) for s in meta['steps']))\n"
             "    browser.close()\n"
             "print('playback OK')\n")
-        return run("browser playback smoke", [sys.executable, "-c", probe, ROOT, html.parent])
+        if not run("browser playback smoke", [sys.executable, "-c", probe, ROOT, html.parent]):
+            return False
+        return run("browser transfer cache smoke", [sys.executable, "test_transfer_cache.py"])
 
 
 def main():

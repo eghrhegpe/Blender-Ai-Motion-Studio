@@ -4,6 +4,7 @@ import os
 import perf
 from web_track import compile_track
 from html import escape
+from geometry_pool import choose_geometry
 rows=''
 for i,s in enumerate(S):
  if i in offsets:rows+=f"<h3>0{s['chapter']+1}　{escape(R[s['chapter']]['title'])}</h3>"
@@ -33,10 +34,10 @@ meta=dict(title=L['title'],number=L.get('number','01'),subtitle=L.get('subtitle'
                       start=ir['steps'][i]['start'],length=ir['steps'][i]['length'],
                       cues=[[c.frame,c.row,c.text] for c in events[i]]) for i,st in enumerate(S)])
 (out/'lesson.meta.json').write_text(json.dumps(meta,ensure_ascii=False),encoding='utf8')
-payload=json.dumps([pieces,frames,ir],separators=(',',':')).replace('<',r'\u003c')
-html="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__NAME__ · Blender 跟练</title>
+geometry_data,geometry_binding=choose_geometry(pieces,frames,ir)
+html="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>"""+escape(L['title'])+""" · Blender 跟练</title>
 <style>"""+Path(__file__).with_name('viewer.css').read_text(encoding='utf8')+"""</style>
-<header><b>MOTION STUDIO　 /　 BLENDER</b><h1>__NAME__</h1><select id="jump" aria-label="跳转步骤"></select><span id="progress"></span></header>
+<header><b>MOTION STUDIO　 /　 BLENDER</b><h1>"""+escape(L['title'])+"""</h1><select id="jump" aria-label="跳转步骤"></select><span id="progress"></span></header>
 <main><div class="pair">
 <section><div class="bar"><strong>操作演示</strong><span id="clock"></span></div>
 <div class="demo"><video id="v" controls playsinline preload="metadata" poster="cover.jpg" src="lesson.mp4"></video><div id="coach" hidden>
@@ -51,9 +52,9 @@ html="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="view
 <strong id="current"></strong><code id="keys"></code></div>
 <aside>"""+rows+"""</aside>
 <footer>空格播放或暂停　·　从空场景和原点游标开始　·　左右方向键逐帧查看，黄色提示目标边，橙色为当前选区　·　视频为操作模拟，片尾材质仅供预览</footer></main>
-<script>
+"""+geometry_data+"""<script>
 let exercise=null
-const geometry="""+payload+"""
+"""+geometry_binding+"""
 """+Path(__file__).with_name('camera.js').read_text(encoding='utf8')+'\n'+Path(__file__).with_name('assist.js').read_text(encoding='utf8')+'\n'+Path(__file__).with_name('viewer.js').read_text(encoding='utf8')+"""
 const list=[...document.querySelectorAll('aside button')],a=document.querySelector('aside'),v=document.querySelector('video')
 const stops="""+json.dumps(stops)+"""
@@ -90,7 +91,6 @@ function stamp(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(
 """+Path(__file__).with_name('playback.js').read_text(encoding='utf8')+"""
 </script>"""
 html+='</html>'
-html=html.replace('__NAME__',escape(L['title'])).replace('__NUM__',escape(L.get('number','01')))
 if len(sys.argv)==4 and sys.argv[2]=="--transfer":
  from transfer import render
  test=render(out,Path(sys.argv[3]))

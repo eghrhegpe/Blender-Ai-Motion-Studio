@@ -148,6 +148,15 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - 方案 A 保留在 `course-tshirt` 分支作为对照（84 步 6 章，`courses/tshirt/tshirt.json`）；A/B 对照结论与核查数据见 `courses/tshirt-b/REPORT.md`，截图在 `courses/tshirt-b/evidence/`。
 - 复现拓扑审计：`MOTION_STUDIO_BLENDER=<blender> python studio.py preview tshirt-b` 后运行 `courses/tshirt-b/tools/audit_blend.py`（Blender 后台脚本，参数为 `model.blend 输出.json 标签`）；截图脚本为 `courses/tshirt-b/tools/render_evidence.py`（参数为 `model.blend 输出目录 A|B`）。
 
+## 回转器型课程（courses/goblet）
+
+`python studio.py build goblet` 构建高脚花器（44 步 5 章，1 个物体，228 个暂停点）。路线与杯子课不同：实体 `CYL` 起形 → 5 圈 `CUT` 后逐环 `S`/`G Z` 塑出杯脚、细梗与杯腹外轮廓 → `FACE` + `I 0.03` + 5 组 `E Z`/`S` 在杯身里挖出曲面杯腔 → `SUB 1` + `SMOOTH`。只使用现有命令，零引擎改动。
+
+- 章节级 `expect` 覆盖每章包围盒尺寸 / 中心与 X、Y 对称；步骤级 `selection_world_span_ratio` 锁住杯脚外翻、梗中收腰、鼓腹三次关键缩放；细梗腰比（0.163）由成品证据复验。
+- 几何意图验收：[courses/goblet/README.md](courses/goblet/README.md)。`python courses/goblet/vessel_evidence.py <probe.json>` 读取 `courses/goblet/vessel_probe.py` 在 Blender 内对 `model.blend` 的实测：闭合、亏格 0、自相交 0、顶/底中轴射线分别命中内底（z≈1.041）与外底（z≈0.001）、壁厚 16–63 mm、杯脚 15 mm 容差内近似平整到 r≈0.44 m（全底高差 13.8 mm，不称完全平整）、内底放射纹保留为已知瑕疵。
+- `python test_goblet_intent.py` 用真实 Blender 跑正例（44 步课程）与两个负例：删掉「挖出杯腔」后的闭合实体（顶视射线击中顶盖）、旧 28 步开口管草案（boundary=0 但亏格 1）。`run_tests.py` 已把它列入核心门禁。
+- 暂停点从修正草案的 273 降到 228（−16.5%）：只把数值四舍五入到毫米并去掉尾零，未删步骤或按键。片尾与 [courses/goblet/README.md](courses/goblet/README.md) 给出高脚杯 / 高脚花器 / 高脚果盘的比例迁移表（后两者为示意，未单独建课）。
+
 ## 脱离 Motion Studio 重放
 
 从仓库生成单个 Python 文件，然后可把它拷到另一台只装有 Blender 的机器：
@@ -179,7 +188,7 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 
 ## 回归测试
 
-- 跨平台一键入口：`python run_tests.py` 分三层。**核心门禁**默认跑且失败即停：单元测试（发布、课程库、工具链发现）、`test_edits.py`、`test_native_replay.py`、`test_bow_intent.py`、`test_course.py`。**审计项**默认也跑，但失败只打印 `WARN`、不挡后面的测试：`test_docs.py`、`test_perf_contract.py`、`test_perf_verdict`；加 `--strict`（或各自的 `--strict-docs` / `--strict-perf`）才升级为门禁。**按需套件**只在给开关时运行：`--browser`（两步合成课的浏览器键盘与回放冒烟）、`--full`（四门正式课完整构建）、`--share`（分享素材，约 2.5 分钟）、`--research`（蝴蝶结迁移研究基准）；`--all` 等于发布前全开并升级审计项。可用 `--blender`、`--browser-path` 指定程序路径。
+- 跨平台一键入口：`python run_tests.py` 分三层。**核心门禁**默认跑且失败即停：单元测试（发布、课程库、工具链发现）、`test_edits.py`、`test_native_replay.py`、`test_bow_intent.py`、`test_goblet_intent.py`、`test_course.py`。**审计项**默认也跑，但失败只打印 `WARN`、不挡后面的测试：`test_docs.py`、`test_perf_contract.py`、`test_perf_verdict`；加 `--strict`（或各自的 `--strict-docs` / `--strict-perf`）才升级为门禁。**按需套件**只在给开关时运行：`--browser`（两步合成课的浏览器键盘与回放冒烟）、`--full`（四门正式课完整构建）、`--share`（分享素材，约 2.5 分钟）、`--research`（蝴蝶结迁移研究基准）；`--all` 等于发布前全开并升级审计项。可用 `--blender`、`--browser-path` 指定程序路径。
 - `python test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。`python test_toolchain.py` 覆盖 Blender、浏览器、字体与 GL 后端的跨平台发现规则。
 - `python test_docs.py` 是文档区检查（约 0.5 s，不需要 Blender 或浏览器）：检查全部 Markdown 的相对链接与图片、页内锚点、`docs/` 是否链回 README、README 角色入口是否覆盖所有文档，以及文档中提到的脚本入口是否存在。`run_tests.py` 默认把它当审计项（失败只打印 `WARN`，不阻塞后面的引擎与课程套件）；加 `--strict-docs` 或 `--strict` 才作为硬门禁。
 - `python test_perf_contract.py` 是性能哨兵：在合成夹具上校验 `perf/contracts.json` 里的 L0 操作次数契约（上传、全屏绘制、字体加载、历史扫描、快照解析），并主动注入五类性能缺陷验证哨兵确实会失败。`run_tests.py` 默认把它当审计项（失败只警告；`--strict-perf` 或 `--strict` 才当门禁）。`python perf_probe.py` 运行 L0 + 八个带硬时间预算的 L1 探针，详见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
