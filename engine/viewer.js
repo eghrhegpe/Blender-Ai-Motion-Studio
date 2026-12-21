@@ -44,7 +44,8 @@ const viewport=gl&&(()=>{
  gl.linkProgram(program)
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
  gl.useProgram(program)
- const loc=k=>gl.getUniformLocation(program,k)
+ const uniforms={}
+ const loc=k=>Object.hasOwn(uniforms,k)?uniforms[k]:uniforms[k]=gl.getUniformLocation(program,k)
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0)
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.polygonOffset(1,1)
@@ -54,8 +55,9 @@ const viewport=gl&&(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const steps=geometry[2].steps
  const assist=createAssist(canvas,btn('help'))
- let surface,targets3d=[],result
- let wide=0,baseDepth=1
+ let surface,targets3d=[],result,assistView
+ let wide=0,baseDepth=1,buffered=null
+ canvas.addEventListener('webglcontextlost',()=>{buffered=null})
  function travel(f,force=false){
   const [n,pose]=frame
   if(!auto||!pose||!center)return
@@ -79,6 +81,7 @@ const viewport=gl&&(()=>{
  function load(n,pose){
   frame=[n,pose]
   targets3d=[];result=null
+  assistView=null
   assist.clear()
   const all=pose?(pose[2]?frames[pose[2]-1]:[]):frames.at(-1),objects=solo?all.slice(-1):all
   const hint=!exercise?.view&&auto&&pose&&cameraAt(steps,n,displayed,reduced.matches)
@@ -86,48 +89,60 @@ const viewport=gl&&(()=>{
   if(!manual)orient()
   wide=0
   if(!all.length){
-   center=null;batches=[];gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+   buffered=null;center=null;batches=[];gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
    btn('object').textContent='空场景'
    return
   }
-  let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
-  const bins=Array.from({length:10},()=>[])
-  objects.forEach(([key,name],idx)=>{
-   const [base,edges,tris]=pieces[key],active=idx===objects.length-1&&!!pose
-   const verts=active&&pose[3]||base,[vs,es,fs]=active?pose[4]:[[],[],[]]
-   const faces=new Set(fs),lines=new Set(es)
-   const targets=new Set(active&&pose[2]===n+1?(exercise?.edges||guide?.edges):[])
-   if(targets.size){
-    surface=[verts,tris,edges]
-    for(const j of targets)targets3d.push(edges[j].map(k=>verts[k]))
-   }
-   const ghost=guide&&!active
-   for(const p of verts)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
-   for(const [a,b,c,f] of tris) bins[ghost?6:active?faces.has(f)&&!exercise?2:1:0].push(...verts[a],...verts[b],...verts[c])
-   edges.forEach(([a,b],j)=>bins[ghost?7:targets.has(j)?(exercise?.picked.has(j)?9:exercise?.round?3:8):active&&!exercise&&lines.has(j)?4:3].push(...verts[a],...verts[b]))
-   if(active&&!exercise)for(const j of vs)bins[5].push(...verts[j])
-  })
-  // Keep translation and uniform scaling visible even for a single object.
-  if(pose){
-   for(const index of [n-1,n]){
-    if(index<0)continue
-    const [key,name]=frames[index].at(-1)
-    if(solo&&name!==all.at(-1)[1])continue
-    for(const p of pieces[key][0])for(let k=0;k<3;k++){
-     lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])
+  // Keep just the geometry in the current GPU buffer. Wrong/duplicate answers
+  // change feedback, but not the pose, guide, isolation or selection bins.
+  const targetEdges=exercise?.edges||guide?.edges||[]
+  const key=[n,pose,solo,guide,exercise,exercise?.round,
+   targetEdges.length,...targetEdges,...(exercise?.picked||[])]
+  if(buffered&&key.length===buffered.key.length&&key.every((value,j)=>value===buffered.key[j])){
+   center=buffered.center;radius=buffered.radius
+   surface=buffered.surface;targets3d=buffered.targets3d
+  }else{
+   buffered=null
+   let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
+   const bins=Array.from({length:10},()=>[])
+   objects.forEach(([key,name],idx)=>{
+    const [base,edges,tris]=pieces[key],active=idx===objects.length-1&&!!pose
+    const verts=active&&pose[3]||base,[vs,es,fs]=active?pose[4]:[[],[],[]]
+    const faces=new Set(fs),lines=new Set(es)
+    const targets=new Set(active&&pose[2]===n+1?targetEdges:[])
+    if(targets.size){
+     surface=[verts,tris,edges]
+     for(const j of targets)targets3d.push(edges[j].map(k=>verts[k]))
+    }
+    const ghost=guide&&!active
+    for(const p of verts)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
+    for(const [a,b,c,f] of tris) bins[ghost?6:active?faces.has(f)&&!exercise?2:1:0].push(...verts[a],...verts[b],...verts[c])
+    edges.forEach(([a,b],j)=>bins[ghost?7:targets.has(j)?(exercise?.picked.has(j)?9:exercise?.round?3:8):active&&!exercise&&lines.has(j)?4:3].push(...verts[a],...verts[b]))
+    if(active&&!exercise)for(const j of vs)bins[5].push(...verts[j])
+   })
+   // Keep translation and uniform scaling visible even for a single object.
+   if(pose){
+    for(const index of [n-1,n]){
+     if(index<0)continue
+     const [key,name]=frames[index].at(-1)
+     if(solo&&name!==all.at(-1)[1])continue
+     for(const p of pieces[key][0])for(let k=0;k<3;k++){
+      lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])
+     }
     }
    }
+   center=lo.map((x,k)=>(x+hi[k])/2)
+   radius=Math.max(.00001,Math.hypot(...hi.map((x,k)=>x-lo[k]))/2)
+   const data=new Float32Array(bins.flat())
+   gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
+   let offset=0
+   batches=bins.map(b=>{const start=offset;offset+=b.length/3;return [start,b.length/3]})
+   if(!gl.isContextLost())buffered={key,center,radius,surface,targets3d}
   }
-  center=lo.map((x,k)=>(x+hi[k])/2)
-  radius=Math.max(.00001,Math.hypot(...hi.map((x,k)=>x-lo[k]))/2)
   depth=radius
   baseDepth=depth*2
   if(guide)travel(displayed,true)
   canvas.dataset.focus=guide?.label||''
-  const data=new Float32Array(bins.flat())
-  gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
-  let offset=0
-  batches=bins.map(b=>{const start=offset;offset+=b.length/3;return [start,b.length/3]})
   btn('object').textContent=(!pose&&!solo?'整体':all.at(-1)[1])+'　·　'+(guide?.label||objects.length+' 件')
   draw()
  }
@@ -142,11 +157,19 @@ const viewport=gl&&(()=>{
   const scale=.85*zoom*Math.min(w,h)/fit
   gl.uniform3f(loc('scale'),scale/w,scale/h,.8/depth)
   const pulse=reduced.matches?1:.5-.5*Math.cos(displayed*Math.PI/21)
-  assist.update(targets3d,surface,result,p=>{
-   const [x,y,z]=p.map((v,k)=>v-center[k])
-   return [(1+pan[0]+(x*c+y*s)*scale/w)*canvas.clientWidth/2,
-    (1-pan[1]-(-x*s*t+y*c*t+z*g)*scale/h)*canvas.clientHeight/2,x*s*g-y*c*g+z*t]
-  })
+  const cw=canvas.clientWidth,ch=canvas.clientHeight
+  const view=[targets3d,surface,result,center,az,el,pan[0],pan[1],scale,w,h,cw,ch]
+  // Animated yellow edges still redraw in GL. Outside drills the coach only
+  // changes with its geometry or projection; hover and leave paint directly.
+  if(exercise||!assistView||view.some((value,i)=>value!==assistView[i])){
+   const origin=center,[px,py]=pan
+   assist.update(targets3d,surface,result,p=>{
+    const [x,y,z]=p.map((v,k)=>v-origin[k])
+    return [(1+px+(x*c+y*s)*scale/w)*canvas.clientWidth/2,
+     (1-py-(-x*s*t+y*c*t+z*g)*scale/h)*canvas.clientHeight/2,x*s*g-y*c*g+z*t]
+   })
+   assistView=exercise?null:view
+  }
   batches.forEach(([start,count],k)=>{
    if(!count||k===3&&!wire&&!exercise?.round&&batches.slice(0,3).some(b=>b[1]))return
    const solid=k<3||k===6

@@ -116,12 +116,12 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 ~~~
 
 - TAB 至 EXIT 作用在当前物体，可在一节课中反复使用。APPLY 在物体模式下应用缩放。BEVEL 参数为米和段数，要求单位缩放、有效的边选择，宽度由作者根据相邻面间距决定。
-- near 使用当前网格的局部包围盒，最小值、中心、最大值依次为 -1、0、1。VERT 取最近顶点，EDGE 取中点最近的边，可用 axis 限定平行方向。FACE 按局部有向法线筛选，缺少 near 时选最外面的面。near 尽量对准目标边中点，避免等距。检查器会从相机方向检测鼠标落点是否被三角面遮住。步骤级 `expect` 可在 `CUT`（`edges` 校验新选中边数，`radius` 与 `height` 校验世界坐标下距 Z 轴的半径和切线高度）、`LOOP` / `EDGE`（`edges` 校验选中边数）、`VERT`（`verts` 校验选中顶点数）以及编辑模式 `S`（`selection_world_span_ratio` 校验同一选区沿世界轴的跨度比）上声明；数量或比例不符时检查器直接报出第几步、期望值与实际值，见 `courses/bow/bow.json` 与 `cup.json`。
-- 章节级 `expect` 写在课程 JSON 的每个章节对象下，以物体名为键，在章节最后一步完成后对 Blender 求值网格（世界坐标，含修改器）检查：`size` / `center` 与 `tol`（默认 0.01 米）校验包围盒尺寸与中心，`symmetric` 列出 `X`/`Y`/`Z`（镜像最近点最大误差不超过 0.005 米），`waist` 用 `across`/`along`/`ratio`/`tol` 校验跨 `across` 轴中央 1% 薄片沿 `along` 轴的跨度比，`notch` 用 `across`/`along`/`depth`/`tol` 校验左右半底部带中线缺口深度。检查失败会报出章节号、物体名、实际值与期望值；它只校验结果，不增加学员操作，也不改变步骤、按键或暂停点。
-- CUT 从种子边沿四边面的对边扩展，执行一次居中环切。LOOP 沿四价顶点追踪不共享面的相邻边，遇到极点停止。BOUNDARY 从单个选中面切换到边选择，near 指定放大位置。三角面、复杂极点、多面区域和自交情况不保证与交互式 Blender 一致。
+- near 使用当前网格的局部包围盒，最小值、中心、最大值依次为 -1、0、1。VERT 取最近顶点，EDGE 取中点最近的边，可用 axis 限定平行方向。FACE 按局部有向法线筛选（默认阈值 0.999，可用 normal_tol 设为 0–1 之间的值以选中曲面侧片），缺少 near 时选最外面的面。VERT、EDGE、FACE 的 near 还可传坐标数组，按多个目标做 Shift 加选（如整列顶点或相邻面片）。near 尽量对准目标边中点，避免等距。检查器会从相机方向检测鼠标落点是否被三角面遮住。步骤级 `expect` 可在 `CUT`（`edges` 校验新选中边数，`radius` 与 `height` 校验世界坐标下距 Z 轴的半径和切线高度）、`LOOP` / `EDGE`（`edges` 校验选中边数）、`VERT`（`verts` 校验选中顶点数）以及编辑模式 `S`（`selection_world_span_ratio` 校验同一选区沿世界轴的跨度比）上声明；数量或比例不符时检查器直接报出第几步、期望值与实际值，见 `courses/bow/bow.json` 与 `cup.json`。
+- 章节级 `expect` 写在课程 JSON 的每个章节对象下，以物体名为键，在章节最后一步完成后对 Blender 求值网格（世界坐标，含修改器）检查：`size` / `center` 与 `tol`（默认 0.01 米）校验包围盒尺寸与中心，`symmetric` 列出 `X`/`Y`/`Z`（镜像最近点最大误差不超过 0.005 米），`waist` 用 `across`/`along`/`ratio`/`tol` 校验跨 `across` 轴中央 1% 薄片沿 `along` 轴的跨度比，`notch` 用 `across`/`along`/`depth`/`tol` 校验左右半底部带中线缺口深度；`topology` 是通用拓扑契约，可含 `components`（连通分量数）、`boundaries`（开放边界环数）、`euler`（V−E+F 欧拉示性数）、`nonmanifold_edges`（被超过两个三角面共享的边数），边界必须由闭合环组成，例如实体化前开放衣身可断言 4 个开口环、实体化后可断言闭合单连通。检查失败会报出章节号、物体名、实际值与期望值；它只校验结果，不增加学员操作，也不改变步骤、按键或暂停点。
+- CUT 从种子边沿四边面的对边扩展，执行一次居中环切。LOOP 沿四价顶点追踪不共享面的相邻边，遇到极点停止（boundary 可沿开放边界整圈选中）。BOUNDARY 从单个选中面切换到边选择，near 指定放大位置。DEL（X → F）删除当前选中面，删掉挤出端面即可留下开放袖口。三角面、复杂极点、多面区域和自交情况不保证与交互式 Blender 一致。
 - I 0.1 和 E Z -1.8 分别示范内插和轴向挤出。RAD 紧跟 TOR。CYL 默认 32 边，vertices 可用于变更几何测试，非默认边数不会自动演示 F9。网格变化使用实际 Blender 快照，中间帧采用插值。选区和鼠标根据当前步骤的几何坐标生成。
 - G/S/R 在编辑模式下也可用，只作用于当前选中的顶点/边/环线（如 LOOP 之后 G X 0.3 把环线推远，S Z 1.2 把环线撑高）。物体态快照取修改器求值后的网格，SUB 1..3 添加细分曲面修改器（Ctrl+1/2/3），SMOOTH 对当前物体全部面开启平滑着色（右键 → 平滑着色）。二者只允许在物体模式。示例见 courses/bow/bow.json（蝴蝶结 V2：压扁→居中环切收腰→二级细分→多刀环切撑翼与褶皱→压槽与比例编辑→束带倒角→飘带挤出镜像实体化纵切弯弧→折痕，共 78 步 5 章）。
-- python test_edits.py 测试不同边数、重复切割、单边倒角、无效命令，以及步骤/章节 expect 的失败反例（选择数量不符、尺寸不符、不对称、字段非法）。python test_course.py 测试独立构建与打包。build/<id>/output/<id>/topology.json 按步骤索引记录几何、选区和鼠标目标。
+- python test_edits.py 测试不同边数、重复切割、单边倒角、无效命令，以及步骤/章节 expect 的失败反例（选择数量不符、尺寸实测、不对称、字段非法、连通/边界/欧拉数拓扑契约）。python test_course.py 测试独立构建与打包。build/<id>/output/<id>/topology.json 按步骤索引记录几何、选区和鼠标目标。
 
 ## 圆环与线框课程（courses/skirt）
 
@@ -140,6 +140,14 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - 顶层 `materials` 声明最多 8 个材质槽（name + 0–1 的 color）；`MAT 1` 给选中对象/面指定材质槽，`LINKMAT 1`（Ctrl+L 关联材质）把当前对象全部分配到指定材质槽。导出 mesh.json 第 7 列写面材质索引，GPU 用单独一趟 `matgeo` 材质索引纹理 + `mats[8]` 调色板逐面着色；与原 per-object `colors` 的 `tint[8]` 共存：物体色作底，面材质槽非 0 时覆盖。
 - `PS 0.86 0.45` 保留比例编辑缩放（`O` 开启、`S` 加数值、第二参数为影响半径）；`SPLIT`/`WIRE` 仍可继续作为旧课程可选能力使用。
 
+## 短袖 T 恤方案 B（courses/tshirt-b）
+
+`python studio.py preview tshirt-b` 检查连续服装拓扑草案（57 步 6 章，334 个暂停点）：从一张半身平面网格起步，用两次环切分成 7 列 × 6 排，逐列弯成半圈衣身；逐排缩放并补偿中位枢轴位移，收出下摆、腰线、胸围与肩部领围；在肩侧选中两块面，向外挤出袖筒并删除端面留下袖口；随后 `MIRROR 0.001` 镜像并焊接中线，`SUB 2` 细分，`SOLIDIFY 0.004` 实体化 4 mm 布料厚度。实体化前只有 4 个边界环（领口、两个袖口、下摆），最终是 1 个连续闭合壳，自相交与非流形均为 0。
+
+- 方案 B 用到的新增通用原语：`FACE` 支持多个 `near` 目标与 `normal_tol` 法线容差、`DEL` 删除选中面、`MIRROR <阈值>` 开启合并焊接；均为通用建模操作，没有 T 恤专用命令。
+- 方案 A 保留在 `course-tshirt` 分支作为对照（84 步 6 章，`courses/tshirt/tshirt.json`）；A/B 对照结论与核查数据见 `courses/tshirt-b/REPORT.md`，截图在 `courses/tshirt-b/evidence/`。
+- 复现拓扑审计：`MOTION_STUDIO_BLENDER=<blender> python studio.py preview tshirt-b` 后运行 `courses/tshirt-b/tools/audit_blend.py`（Blender 后台脚本，参数为 `model.blend 输出.json 标签`）；截图脚本为 `courses/tshirt-b/tools/render_evidence.py`（参数为 `model.blend 输出目录 A|B`）。
+
 ## 脱离 Motion Studio 重放
 
 从仓库生成单个 Python 文件，然后可把它拷到另一台只装有 Blender 的机器：
@@ -153,7 +161,7 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 
 输出包含可编辑的 `model.blend`、逐步几何和选区记录 `mesh.json`、`wire.json`、`topology.json`，以及带实际 Blender 版本和输入摘要的 `replay.json`。如果留下 `.incomplete`，不要使用那份未完成的目录。这个入口验证几何重放，不代替视频、跟练页验收，也不保证对应的 Blender 界面快捷键、选区初始锚点及参数完全等价。
 
-`python test_native_replay.py --blender <路径> --other-blender <第二版路径>` 对照原生导出与独立重放，核对两课的各步几何、选区身份和重新打开成品后的对象；不把顶点索引、三角剖分顺序或 `.blend` 字节作为跨版一致性的标准。
+`python test_native_replay.py --blender <路径> --other-blender <第二版路径>` 对照原生导出与独立重放，核对两课的各步几何、选区身份和重新打开成品后的对象；顶点坐标按 5e-6 m 容差做多重集匹配（吸收 Blender 求值约 1 ULP 的浮点抖动），选区和材质计数保持精确，不把顶点索引、三角剖分顺序或 `.blend` 字节作为跨版一致性的标准。
 
 百褶裙第 6 步的原生对照：以圆环 **+X 顶点为活动顶点**，间隔式弃选的间隔设为一选一跳、偏移设为 **1**。在已核对的两版中，偏移 0 也选 16 点，但选中的恰好是另一半。此结论来自原生操作器实测，不是逐鼠标跟练验收。
 
@@ -171,10 +179,10 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 
 ## 回归测试
 
-- 跨平台一键入口：`python run_tests.py` 依次运行默认离线套件（不需要浏览器或预构建成品）；加 `--browser` 追加一个两步合成课的浏览器键盘与回放冒烟，加 `--full` 追加四门正式课的完整构建，加 `--strict-docs` 把文档检查从建议项改为硬门禁。可用 `--blender`、`--browser-path` 指定程序路径。
+- 跨平台一键入口：`python run_tests.py` 分三层。**核心门禁**默认跑且失败即停：单元测试（发布、课程库、工具链发现）、`test_edits.py`、`test_native_replay.py`、`test_bow_intent.py`、`test_course.py`。**审计项**默认也跑，但失败只打印 `WARN`、不挡后面的测试：`test_docs.py`、`test_perf_contract.py`、`test_perf_verdict`；加 `--strict`（或各自的 `--strict-docs` / `--strict-perf`）才升级为门禁。**按需套件**只在给开关时运行：`--browser`（两步合成课的浏览器键盘与回放冒烟）、`--full`（四门正式课完整构建）、`--share`（分享素材，约 2.5 分钟）、`--research`（蝴蝶结迁移研究基准）；`--all` 等于发布前全开并升级审计项。可用 `--blender`、`--browser-path` 指定程序路径。
 - `python test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。`python test_toolchain.py` 覆盖 Blender、浏览器、字体与 GL 后端的跨平台发现规则。
-- `python test_docs.py` 是文档区检查（约 0.5 s，不需要 Blender 或浏览器）：检查全部 Markdown 的相对链接与图片、页内锚点、`docs/` 是否链回 README、README 角色入口是否覆盖所有文档，以及文档中提到的脚本入口是否存在。`run_tests.py` 默认把它当建议项（失败只打印 `WARN`，不阻塞后面的引擎与课程套件）；加 `--strict-docs` 才作为硬门禁。
-- `python test_perf_contract.py` 是性能哨兵：在合成夹具上校验 `perf/contracts.json` 里的 L0 操作次数契约（上传、全屏绘制、字体加载、历史扫描、快照解析），并主动注入五类性能缺陷验证哨兵确实会失败。`python perf_probe.py` 运行 L0 + 八个带硬时间预算的 L1 探针，详见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
+- `python test_docs.py` 是文档区检查（约 0.5 s，不需要 Blender 或浏览器）：检查全部 Markdown 的相对链接与图片、页内锚点、`docs/` 是否链回 README、README 角色入口是否覆盖所有文档，以及文档中提到的脚本入口是否存在。`run_tests.py` 默认把它当审计项（失败只打印 `WARN`，不阻塞后面的引擎与课程套件）；加 `--strict-docs` 或 `--strict` 才作为硬门禁。
+- `python test_perf_contract.py` 是性能哨兵：在合成夹具上校验 `perf/contracts.json` 里的 L0 操作次数契约（上传、全屏绘制、字体加载、历史扫描、快照解析），并主动注入五类性能缺陷验证哨兵确实会失败。`run_tests.py` 默认把它当审计项（失败只警告；`--strict-perf` 或 `--strict` 才当门禁）。`python perf_probe.py` 运行 L0 + 八个带硬时间预算的 L1 探针，详见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
 - `python test_edits.py` 还会重开四步 EXIT 样例，检查对象模式和网格。将指定 Blender 所在目录放到 PATH 开头可切换版本。
 - `python test_lessons.py` 在临时副本内完整构建 cup、chair、desk、bow，重开模型并全量解码有声、静音视频。可加 `--blender <exe绝对路径>`。课程变更后复核脚本中的预期步数、暂停点和对象数。
 - 浏览器回归测试先执行 `python -m pip install --group dev`。默认 Windows 驱动系统 Edge（`channel="msedge"`），Linux/macOS 自动寻找系统 Chromium/Chrome/Edge，也可用 `MOTION_STUDIO_BROWSER` 指定可执行文件或 channel；不需要再执行 `playwright install`。`python test_lessons.py --browser`（旧参数 `--edge` 仍可用）检查全部暂停点的顺序与范围，并抽测逐键暂停、下一步、重播、变速及跳至末步播放结束；加 `--existing .` 可只检查当前目录已有的构建结果，跳过重建。同一组依赖还供 `test_focus.py`、`test_transfer.py`、`test_practice.py`、`test_viewer_keyboard.py` 使用，把生成的 `index.html` 路径作为参数。
@@ -225,7 +233,7 @@ Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤�
 - `PLANE`：Shift+A → 网格 → 平面（2×2 m），进入 `primitives` 菜单与提示。
 - `CUT` 可选 `cuts: 1..5`（悬停竖边滚动滚轮多段环切）：一次切出多圈。`mesh_ops.cut` 先沿条带边（方向归一到坐标字典序，保证跨面两端分数 t 一致）细分，再取「两端都在新顶点上且 t 相同」的跨面新边作为选中环；CLOSED 条带得到若干圈，开放条带（如飘带燕尾纵切）得到开放链。check 的新顶点数断言放宽为 `新顶点 − 旧顶点 ≥ 新选中边数 > 0`。
 - `VERT` / `EDGE` 的 `near` 可写嵌套列表（如 `[[-0.3,-1,0.04],[0.14,-1,0.04]]`）依次点选多个目标，仅这两种选择器支持。鼠标落点与可见性取第一个目标，其余选中元素一起高亮。
-- `MIRROR`（镜像修改器，只开 X、不合并）、`ROUND w n`（倒角修改器，宽度 w 米、n 段、角度限制 30°）、`SOLIDIFY t`（实体化修改器，厚度 t 米、偏移 0、封边）、`MODUP`（把最后一个修改器上移一位，用于细分曲面挪到实体化之前）。四者只允许物体模式，时间轴给三键菜单流程，快照在相位 0.55 切换。
+- `MIRROR`（镜像修改器，只开 X；默认不合并，`MIRROR 0.001` 开启合并并按阈值焊接中线）、`ROUND w n`（倒角修改器，宽度 w 米、n 段、角度限制 30°）、`SOLIDIFY t`（实体化修改器，厚度 t 米、偏移 0、封边）、`MODUP`（把最后一个修改器上移一位，用于细分曲面挪到实体化之前）。四者只允许物体模式，时间轴给三键菜单流程，快照在相位 0.55 切换。
 - `ECREASE w`（Shift+E 边折痕，默认 1）、`VCREASE w`（F3 顶点折痕，默认 1）：在当前选边/选点写入 Blender 5 的 `crease_edge` / `crease_vert` 浮点属性；新建属性层后重新读取 bmesh 再赋值。`ECREASE` 按键 3 行、`VCREASE` 4 行，沿用 Enter 类通用时间轴（任意长度按键列表都能逐行亮起）。
 - `SOFT S Y 1.6 0.8`：比例编辑缩放，参数为 `S 轴 倍率 半径(米)`，对应 `use_proportional_edit=True, proportional_edit_falloff='SMOOTH', proportional_size=半径`；形变插值复用 origins 机制，细分后的求值网格按最近控制笼顶点的位移跟随。
 - 可见性检查放宽：同一物体的三角面只有在目标后方不超过 5 厘米时才忽略（实体化薄壳包住控制笼、细分求值面略缩），其他物体与更大深度的自遮挡仍报 Hidden target；test_edits 的反例照旧拦截。
@@ -256,7 +264,7 @@ Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤�
 - `manifest.json`：`steps` 记录每步 `gif / webp / vertical`，`merged` 记录合并版的 `gif / webp / vertical` 文件名、字节数、帧数与总时长。`使用说明.txt` 给拿到离线包的人看。
 - 横屏完整课仍是 `lesson.mp4`（1440×810、30fps、H.264 + AAC + faststart，含片头片尾），已满足 B 站开放平台投稿规范（MP4、yuv420 8bit、关键帧 ≤10 秒、音频 ≤320kbps / 48kHz），直接上传即可。
 
-share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta.json（步骤标题、按键、提示、每个 cue 的帧号与行号），只用 ffmpeg 与 Pillow，不创建 OpenGL 上下文。主视频的逐帧渲染、1440×810 契约与页面完全没动；换版式只需改 share.py 里的 compact_frame / vertical_frame；单步与合并版共用同一套 `encode_gif` / `encode_vertical`（传入一段或多段步骤计划）。`python test_share.py` 在临时目录用三步课验证单步与合并版 GIF/WebP/1080×1920 竖屏/清单、pack 收录与两种 `--only` 模式。
+share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta.json（步骤标题、按键、提示、每个 cue 的帧号与行号），只用 ffmpeg 与 Pillow，不创建 OpenGL 上下文。主视频的逐帧渲染、1440×810 契约与页面完全没动；换版式只需改 share.py 里的 compact_frame / vertical_frame；单步与合并版共用同一套 `encode_gif` / `encode_vertical`（传入一段或多段步骤计划）。`python test_share.py` 在临时目录用三步课验证单步与合并版 GIF/WebP/1080×1920 竖屏/清单、pack 收录与两种 `--only` 模式；它属于 `run_tests.py --share` 按需套件（约 2.5 分钟），不占默认套件时间。
 
 ## 社区与许可
 

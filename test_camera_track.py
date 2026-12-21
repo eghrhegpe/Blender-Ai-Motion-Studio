@@ -1,13 +1,59 @@
 """Run-scoped camera reuse must preserve the exact fitted values."""
 from pathlib import Path
 import io
+import math
+import random
 import tempfile
 import unittest
 import numpy as np
-from engine.camera_track import run_track
+from engine.camera_track import ViewHistory, run_track
 
 
 class CameraTrackTest(unittest.TestCase):
+    def test_view_history_matches_original_across_overlapping_boundaries(self):
+        def ease(t):
+            t = max(0, min(1, t))
+            return t * t * (3 - 2 * t)
+
+        # Includes exact simultaneous starts, overlapping blends and a jump back.
+        starts = [0.0, .12, .12, .38, .38000000000000006, .55, 1.0, 24.]
+        rng = random.Random(44)
+        initial = np.array([-0., 3.125])
+        events = [(np.array([rng.uniform(-150, 150), rng.uniform(-75, 75)]), b)
+                  for b in starts]
+        history = ViewHistory(initial, events, ease)
+        probes = [-1., 30.] + [i / 30 for i in range(800)]
+        for b in starts:
+            for f in (b, b + .38):
+                probes.extend((math.nextafter(f, -math.inf), f, math.nextafter(f, math.inf)))
+        rng.shuffle(probes)
+        for t in probes:
+            expected = initial.copy()
+            for target, b in events:
+                if t > b:
+                    expected += (target - expected) * ease((t - b) / .38)
+            actual, _ = history.sample(t)
+            self.assertEqual(actual.tobytes(), expected.tobytes(), t)
+
+    def test_unsorted_camera_events_fail_instead_of_silently_dropping_a_view(self):
+        for first in (1.0, float("nan"), float("inf")):
+            with self.subTest(first=first):
+                events = [((90., 0.), first), ((30., 0.), 0.0)]
+                with self.assertRaisesRegex(ValueError, "chronological"):
+                    ViewHistory((0., 0.), events, lambda u: min(1., max(0., u)))
+
+    def test_settled_and_future_camera_events_are_not_replayed(self):
+        events = [(np.array([float(i), 10.0]), .75 * i) for i in range(48)]
+        ease = lambda x: min(1., max(0., x))
+        initial = np.array([5., 15.])
+        history = ViewHistory(initial, events, ease)
+        self.assertEqual(history.sample(-1.)[1], 0)
+        self.assertEqual(history.sample(100.)[1], 0)
+        self.assertEqual(history.sample(15.09)[1], 1)
+        value, _ = history.sample(100.)
+        value[:] = -999.  # A caller cannot overwrite the prefix used by later seeks.
+        np.testing.assert_array_equal(history.sample(100.)[0], events[-1][0])
+
     def test_build_shares_identical_track_but_standalone_does_not(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

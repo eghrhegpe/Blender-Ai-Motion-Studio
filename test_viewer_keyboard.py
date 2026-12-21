@@ -48,6 +48,154 @@ def test_keyboard(page, html):
     assert page.evaluate("shortcutCancelled === true")
 
 
+def test_resident_pose(page):
+    """Actual viewer/WebGL: repeated loads do not replace the live buffer."""
+    page.emulate_media(reduced_motion="reduce")
+    probe_frame = page.evaluate("""() => ir.track.find(p => p[2] > 0 &&
+      p[0] >= ir.steps[p[2] - 1].start &&
+      p[0] < ir.steps[p[2] - 1].start + ir.steps[p[2] - 1].length)?.[0]""")
+    assert probe_frame is not None, "fixture needs a visible pose"
+    page.evaluate("f => { v.pause(); v.currentTime = (f + .25) / fps }", probe_frame)
+    page.wait_for_function("f => !v.seeking && displayed === f", arg=probe_frame)
+    page.evaluate("""() => {
+      window.uploads = 0
+      const upload = gl.bufferData.bind(gl)
+      gl.bufferData = (...args) => { ++window.uploads; return upload(...args) }
+    }""")
+    page.evaluate("document.querySelector('#isolate').click()")
+    assert page.evaluate("uploads === 1 && Boolean(previousPose?.[2])")
+    before = page.locator("#model").screenshot()
+    assert page.evaluate("() => { uploads = 0; show(i, previousPose); return uploads }") == 0
+    assert page.locator("#model").screenshot() == before
+    # Invalidation is checked separately from the no-op, so a disabled upload
+    # or no WebGL context cannot satisfy the regression.
+    assert page.evaluate("""() => {
+      uploads = 0
+      document.querySelector('#isolate').click()
+      return uploads
+    }""") == 1
+    assert page.evaluate("() => { uploads = 0; show(i, previousPose); return uploads }") == 0
+
+    # Seed a two-edge drill on this real generated pose, then use the normal
+    # answer handler; both visual bins and the coach's miss counter are live.
+    assert page.evaluate("""() => {
+      uploads = 0
+      exercise = {edges: [0, 1], round: 0, picked: new Set(), misses: 0}
+      displayRound()
+      return uploads
+    }""") == 1
+    assert page.evaluate("""() => {
+      uploads = 0
+      answerEdge(-1)
+      return [uploads, exercise.misses]
+    }""") == [0, 1]
+    assert "本轮误选 1" in page.locator("#score").inner_text()
+    before_new_targets = page.locator("#model").screenshot()
+    assert page.evaluate("""() => {
+      uploads = 0
+      exercise.edges[0] = 2
+      displayRound()
+      return uploads
+    }""") == 1
+    assert page.locator("#model").screenshot() != before_new_targets
+    assert page.evaluate("() => { uploads = 0; answerEdge(0); return uploads }") == 1
+    assert page.evaluate("() => { uploads = 0; answerEdge(0); return uploads }") == 0
+    assert page.evaluate("() => { uploads = 0; cancelPractice(); return uploads }") == 1
+
+
+def test_stable_view_redraw(page):
+    """Actual viewer redraws GL without repainting the stationary coach."""
+    result = page.evaluate("""() => {
+      const ring = document.querySelector('#snap')
+      const hidden = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden')
+      let paints = 0, draws = 0, lookups = 0
+      const draw = gl.drawArrays.bind(gl), lookup = gl.getUniformLocation.bind(gl)
+      gl.drawArrays = (...args) => { ++draws; return draw(...args) }
+      gl.getUniformLocation = (...args) => { ++lookups; return lookup(...args) }
+      Object.defineProperty(ring, 'hidden', {
+        get() { return hidden.get.call(this) },
+        set(value) { ++paints; hidden.set.call(this, value) },
+        configurable: true,
+      })
+      try {
+        const wire = document.querySelector('#wire')
+        wire.click()
+        wire.click()
+        const resident = [paints, draws > 0, lookups]
+        document.querySelector('#model').onwheel({deltaY: 30, preventDefault() {}})
+        const zoom = paints
+        document.querySelector('#home').click()
+        const reset = paints
+        document.querySelector('#model').onpointerleave()
+        return [resident, zoom, reset, paints]
+      } finally {
+        delete ring.hidden
+        gl.drawArrays = draw
+        gl.getUniformLocation = lookup
+      }
+    }""")
+    assert result == [[0, True, 0], 1, 2, 3], result
+
+
+def test_dense_blind_pick(page):
+    result = page.evaluate("""() => {
+      // Drive the real assist picker with projected geometry and a front face.
+      // 64+ edges triggers the blind optimization, including the hidden fallback.
+      const points = [], edges = []
+      const edge = (x, z) => {
+        edges.push([points.length, points.length + 1])
+        points.push([x, -1, z], [x, 1, z])
+      }
+      for (let i = 0; i < 64; i++) edge(100 + i, 1)
+      edge(2, 1); edge(1, -1); edge(-2, 1)
+      const first = points.length
+      points.push([-20, -20, 0], [20, -20, 0], [0, 20, 0])
+      const triangles = [[first, first + 1, first + 2]]
+      const stub = createAssist(document.createElement('canvas'), document.createElement('span'))
+      exercise = {edges: [64, 65, 66], round: 2, picked: new Set()}
+      stub.update([], [points, triangles, edges], null, p => p)
+      const fallbackTie = stub.pick(0, 0)
+      points[130][2] = points[131][2] = 1
+      const nearestVisible = stub.pick(0, 0)
+      for (let i = 128; i < 134; i++) points[i][2] = -1
+      const allHidden = stub.pick(0, 0)
+      exercise = null
+      // The visible nearest fast path must perform no unnecessary depth query.
+      let queries = 0
+      const nearest = pickBlindEdge([[9, [2,0,0], 2], [10,[1,0,0], 1]], () => {
+        queries++
+        return true
+      })
+      return [fallbackTie, nearestVisible, allHidden, nearest[0], queries]
+    }""")
+    assert result == [2, 1, -1, 10, 1], result
+
+
+def test_dense_blind_projection_reuse(page):
+    result = page.evaluate("""() => {
+      const verts = [[0,-2,0],[0,2,0],[8,-2,0],[8,2,0],[100,-2,0],[100,2,0]]
+      const edges = [[0,1],[2,3],...Array.from({length:64},()=>[4,5])]
+      const assist = createAssist(document.createElement('canvas'), document.createElement('span'))
+      exercise = {edges: [0,1], round: 2, picked: new Set()}
+      let calls = 0
+      const project = offset => ([x,y,z]) => {++calls; return [x+offset,y,z]}
+      assist.update([], [verts,[],edges], null, project(0))
+      const first = assist.pick(0,0)
+      const firstCalls = calls
+      calls = 0
+      assist.update([], [verts,[],edges], null, project(-8))
+      const second = assist.pick(0,0)
+      const secondCalls = calls
+      calls = 0
+      const disconnected = verts.concat(Array.from({length: 80},()=>[200,200,0]))
+      assist.update([], [disconnected,[],edges], null, project(0))
+      const withIsolated = assist.pick(0,0)
+      exercise = null
+      return [first, firstCalls, second, secondCalls, withIsolated, calls]
+    }""")
+    assert result == [0, 6, 1, 6, 0, 218], result
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("html", type=Path)
@@ -61,5 +209,9 @@ if __name__ == "__main__":
             browser = launch_browser(pw)
         page = browser.new_page()
         test_keyboard(page, args.html)
+        test_resident_pose(page)
+        test_stable_view_redraw(page)
+        test_dense_blind_pick(page)
+        test_dense_blind_projection_reuse(page)
         browser.close()
-    print("Focused button, range, modal and global frame shortcut OK")
+    print("Keyboard ownership and resident WebGL pose OK")

@@ -217,6 +217,7 @@ def measure_counts(perf):
 def scenario_static_shot(cut, perf, frames=5):
     """Identical frame requested repeatedly: 3D must be drawn once, warm frames cost 0 ops."""
     _clear_viewport_cache(cut)
+    cut.gpu.reset_upload_cache()
     perf.reset()
     t = _static_t(cut)
     first = cut.shot(t)
@@ -230,7 +231,8 @@ def scenario_static_shot(cut, perf, frames=5):
 
 
 def scenario_camera_only(perf, gpu, fixture, frames=5):
-    """Same geometry rows, rotating camera: every draw currently re-uploads the mesh."""
+    """Same geometry rows, rotating camera: draw each frame, upload the mesh once."""
+    gpu.reset_upload_cache()
     perf.reset()
     rows = _cube_rows_for_film(fixture)
     for k in range(frames):
@@ -240,6 +242,7 @@ def scenario_camera_only(perf, gpu, fixture, frames=5):
 
 def scenario_distinct_frames(cut, perf, frames=5):
     """Every frame advances the shot inside a morph step: distinct scene_time -> cache miss."""
+    cut.gpu.reset_upload_cache()
     perf.reset()
     for k in range(frames):
         _clear_viewport_cache(cut)
@@ -248,7 +251,8 @@ def scenario_distinct_frames(cut, perf, frames=5):
 
 
 def scenario_hero_frame(cut, perf, frames=1):
-    """One title-card frame: hero() still recomputes data(end) twice per call."""
+    """One title-card frame: hero() reuses the final geometry/names instead of rescanning history."""
+    cut.gpu.reset_upload_cache()
     perf.reset()
     cut.hero(0.5)
     return dict(frames=frames, counters=measure_counts(perf))
@@ -258,6 +262,7 @@ def scenario_magnifier_frame(cut, perf, frames=1):
     """A BEVEL frame with a target pays an extra scene render for the detail inset."""
     perf.reset()
     _clear_viewport_cache(cut)
+    cut.gpu.reset_upload_cache()
     cut.shot(cut.at[3] + 0.6 * cut.lengths[3])
     return dict(frames=frames, counters=measure_counts(perf))
 
@@ -672,11 +677,15 @@ COUNTER_KEYS = ["gpu.render", "gpu.mesh_upload", "gpu.mat_upload", "gpu.fullscre
 
 TARGETS = {
     "static_shot": {"first/gpu.render": 1, "first/gpu.mesh_upload": 1,
-                    "rest/gpu.render": 0, "rest/font.load": 0, "rest/film.frame": 0},
-    "camera_only": {"counters/gpu.mesh_upload": 1, "counters/gpu.material_data": 1},
-    "distinct_frames": {"counters/history.scan_steps": None},
-    "hero_frame": {"counters/film.data": 0, "counters/gpu.mesh_upload": 1},
-    "magnifier_frame": {"counters/film.magnifier": 1, "counters/gpu.render": 2},
+                    "rest/gpu.render": 0, "rest/font.load": 0, "rest/film.frame": 0,
+                    "first/history.scan_steps": 3},
+    "camera_only": {"counters/gpu.mesh_upload": 1, "counters/gpu.mat_upload": 1,
+                    "counters/gpu.material_data": 1},
+    "distinct_frames": {"counters/gpu.mesh_upload": 1, "counters/gpu.material_data": 1},
+    "hero_frame": {"counters/film.data": 0, "counters/history.scan_steps": 0,
+                   "counters/gpu.mesh_upload": 1},
+    "magnifier_frame": {"counters/film.magnifier": 1, "counters/gpu.render": 2,
+                        "counters/gpu.mesh_upload": 1},
     "font_warm": {"rest/font.load": 0},
     "snapshot_frames": {"rest/snapshot.file_parse": 0},
 }
@@ -799,8 +808,9 @@ def print_report(report):
                           f"rest[{' '.join(f'{k}={r.get(k, 0)}' for k in rk)}]")
                     continue
                 c = entry.get("counters") or entry.get("rest") or {}
-                keys = ("gpu.render", "gpu.mesh_upload", "gpu.fullscreen_draw", "font.load",
-                        "history.scan_steps", "film.data", "film.magnifier", "snapshot.file_parse")
+                keys = ("gpu.render", "gpu.mesh_upload", "gpu.mat_upload", "gpu.material_data",
+                        "gpu.fullscreen_draw", "font.load", "history.scan_steps", "film.data",
+                        "film.magnifier", "snapshot.file_parse")
                 summary = " ".join(f"{k}={c[k]}" for k in keys if k in c)
                 print(f"  {name:<16} {summary}")
             if not l0["contracts_checked"]:
@@ -897,10 +907,12 @@ def main(argv=None):
 
 ZERO_CEILINGS = {
     "static_shot": ["rest/gpu.render", "rest/gpu.mesh_upload", "rest/gpu.fullscreen_draw",
-                    "rest/font.load", "rest/film.frame", "rest/snapshot.file_parse"],
+                    "rest/font.load", "rest/film.frame", "rest/snapshot.file_parse",
+                    "rest/history.scan_steps"],
     "camera_only": ["counters/snapshot.file_parse"],
     "distinct_frames": ["counters/snapshot.file_parse"],
-    "hero_frame": ["counters/snapshot.file_parse"],
+    "hero_frame": ["counters/snapshot.file_parse", "counters/film.data",
+                   "counters/history.scan_steps"],
     "magnifier_frame": ["counters/snapshot.file_parse"],
     "font_warm": ["rest/font.load"],
 }
@@ -937,6 +949,11 @@ def init_contracts(report):
             if not found or actual != 0:
                 raise SystemExit(f"baseline {name}.{path} is {actual if found else 'missing'}, expected 0")
             ceilings[path] = 0
+        for path, target in TARGETS.get(name, {}).items():
+            if isinstance(target, int):
+                found, actual = resolve_path(entry, path)
+                if found and actual <= target:
+                    ceilings[path] = min(ceilings.get(path, actual), target)
         scenarios[name] = {"frames": entry.get("frames"), "ceilings": ceilings,
                            "targets": TARGETS.get(name, {})}
     for name in ("font_warm", "snapshot_frames"):
@@ -946,6 +963,11 @@ def init_contracts(report):
             if not found or actual != 0:
                 raise SystemExit(f"baseline {name}.{path} is {actual if found else 'missing'}, expected 0")
             ceilings[path] = 0
+        for path, target in TARGETS.get(name, {}).items():
+            if isinstance(target, int):
+                found, actual = resolve_path(data[name], path)
+                if found and actual <= target:
+                    ceilings[path] = min(ceilings.get(path, actual), target)
         scenarios[name] = {"ceilings": ceilings, "targets": TARGETS.get(name, {})}
     contracts = {
         "schema": 1,

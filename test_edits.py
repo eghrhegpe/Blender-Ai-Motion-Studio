@@ -35,6 +35,19 @@ with tempfile.TemporaryDirectory() as temp:
                     "import bpy; o=bpy.context.object; m=o.data; "
                     "assert o.mode=='OBJECT' and not m.is_editmode and not m.validate(); "
                     "assert (len(m.vertices),len(m.edges),len(m.polygons))==(8,12,6)"], check=True)
+    # Multi-face patch selection, face deletion (open a boundary), and merge-enabled mirror.
+    t=preview([step('ADD'),step('TAB'),step('PRE'),step('CUT',axis='X',near=[0,-1,1]),
+               step('FACE',near=[[-0.5,0,1],[0.5,0,1]],normal='+Z'),step('DEL'),step('EXIT')])
+    assert [len(x) for x in t[4]['sel']]==[6,7,2]
+    assert len(t[3]['f'])==10 and len(t[5]['f'])==8 and len(t[5]['v'])==12
+    assert t[5]['sel']==[[],[],[]]
+    t=preview([step('PLANE'),step('TAB'),step('ALL'),step('S X 0.5'),step('G X 0.5'),step('EXIT'),step('MIRROR 0.002')])
+    subprocess.run([blender,'-b','--factory-startup',root/'build/probe/preview/output/probe/model.blend',
+                    '--python-exit-code','1','--python-expr',
+                    "import bpy; o=bpy.context.object; ev=o.evaluated_get(bpy.context.evaluated_depsgraph_get()); m=ev.to_mesh(); "
+                    "assert (len(m.vertices),len(m.edges),len(m.polygons))==(6,7,2); "
+                    "assert all(abs(v.co.x)<1e-5 for v in m.vertices if abs(v.co.x)<1e-3)"], check=True)
+    preview([step('ADD'),step('MIRROR 0')],b'Invalid step 2')
     # A translated sixteen-sided body, with the cut before the inset.
     rows=[step('CYL',vertices=16),step('G Z 2'),step('TAB'),step('PRE'),
           step('CUT',axis='Z',near=[0,-1,0]),step('FACE',normal='+Z'),
@@ -77,4 +90,18 @@ with tempfile.TemporaryDirectory() as temp:
     preview([step('ADD')],b'Chapter 1 expect: missing object Ghost',expect={'Ghost':{'size':[2,2,2]}})
     preview([step('ADD',object='Box'),step('TAB'),step('PRE'),step('CUT',axis='X',near=[0,-1,1]),step('EXIT')],
             b'Chapter 1 Box waist ratio',expect={'Box':{'waist':{'across':'X','along':'Z','ratio':.5,'tol':.02}}})
+    # Topology contract: connected components, boundary loops, Euler number and non-manifold edges.
+    preview([step('ADD',object='Box')],expect={'Box':{'topology':{
+        'components':1,'boundaries':0,'euler':2,'nonmanifold_edges':0}}})
+    preview([step('PLANE',object='Sheet')],expect={'Sheet':{'topology':{
+        'components':1,'boundaries':1,'euler':1,'nonmanifold_edges':0}}})
+    preview([step('ADD',object='Box'),step('TAB'),step('FACE',normal='+Z'),step('DEL'),step('EXIT')],
+            expect={'Box':{'topology':{'components':1,'boundaries':1,'euler':1,'nonmanifold_edges':0}}})
+    preview([step('ADD',object='Box'),step('TAB'),step('FACE',normal='+Z'),step('DEL'),step('EXIT')],
+            b'Chapter 1 Box topology.boundaries 1 != expected 0',
+            expect={'Box':{'topology':{'boundaries':0}}})
+    preview([step('ADD',object='Box')],b'unsupported topology field area',
+            expect={'Box':{'topology':{'area':1}}})
+    preview([step('ADD',object='Box')],b'topology.euler must be an integer',
+            expect={'Box':{'topology':{'euler':True}}})
     print('16-edge loop, single edge, repeated cuts and failure controls OK')

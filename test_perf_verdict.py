@@ -63,13 +63,16 @@ class PerfVerdictTest(unittest.TestCase):
             original = contract.read_bytes()
             report = {"l0": {"status": "ok", "payload": {"l0": self.observed}}}
             with patch.object(pp, "CONTRACTS", contract):
-                self.observed["camera_only"]["counters"]["gpu.mesh_upload"] = 6
+                self.observed["camera_only"]["counters"]["gpu.mesh_upload"] = 2
                 with self.assertRaises(SystemExit):
                     pp.init_contracts(report)
                 self.assertEqual(contract.read_bytes(), original)
-                self.observed["camera_only"]["counters"]["gpu.mesh_upload"] = 4
+                # A count within the tightened ceiling can be re-measured and lowers the ratchet.
+                self.observed["camera_only"]["counters"]["gpu.mesh_upload"] = 1
+                self.observed["static_shot"]["first"]["font.load"] = 9
                 updated = pp.init_contracts(report)
-                self.assertEqual(updated["camera_only"]["ceilings"]["counters/gpu.mesh_upload"], 4)
+                self.assertEqual(updated["camera_only"]["ceilings"]["counters/gpu.mesh_upload"], 1)
+                self.assertEqual(updated["static_shot"]["ceilings"]["first/font.load"], 9)
                 self.assertEqual(updated["static_shot"]["ceilings"]["rest/gpu.render"], 0)
 
     def test_failed_worker_with_success_payload_is_not_success(self):

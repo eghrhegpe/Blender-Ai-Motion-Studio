@@ -4,6 +4,7 @@ import argparse, contextlib, hashlib, json, os, shutil, subprocess, sys, tempfil
 root = Path(__file__).resolve().parent
 sys.path.insert(0, str(root/"engine"))
 from toolchain import blender_command
+from course_lock import LockHeld, course_lock
 cli = argparse.ArgumentParser()
 cli.add_argument("action", choices=["preview","frames","build","pack"])
 cli.add_argument("course", choices=sorted(p.stem for p in (root/"courses").glob("*/*.json") if p.parent.name==p.stem))
@@ -26,38 +27,7 @@ base=root/"build"/args.course
 published=base/"output"/args.course
 work=base if args.action=="pack" else base/("preview" if args.action=="preview" else Path("runs")/f"{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}")
 
-@contextlib.contextmanager
-def course_lock(path):
-    """One preview/build/pack per course at a time. The OS releases the lock if the process dies."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fh = open(path, "a+b")
-    held = False
-    try:
-        fh.seek(0)
-        try:
-            if os.name == "nt":
-                import msvcrt; msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
-            else:
-                import fcntl; fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            held = True
-        except OSError:
-            fh.seek(1); who = fh.read().decode("utf8","replace").strip()
-            cli.error(f"Another studio run is using {args.course} right now ({who or 'lock held'}); wait for it to finish")
-        fh.seek(0); fh.truncate(1)
-        fh.write(f"pid {os.getpid()} {args.action} started {time.strftime('%H:%M:%S')}".encode()); fh.flush()
-        yield
-    finally:
-        if held:
-            try:
-                fh.seek(0)
-                if os.name == "nt":
-                    msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
-                else:
-                    fcntl.flock(fh, fcntl.LOCK_UN)
-            finally:
-                fh.close()
-        else:
-            fh.close()
+
 
 RELEASE_FILES = ("index.html", "lesson.mp4", "cover.jpg", "model.blend",
                  "replay.py", "replay.json")
@@ -69,10 +39,13 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def engine_hashes(folder):
-    return {p.relative_to(folder).as_posix(): digest(p)
-            for p in sorted(folder.rglob("*")) if p.is_file()
-            and "__pycache__" not in p.parts and p.suffix != ".pyc"}
+def engine_hashes(folder, *, excluded=()):
+    result = {}
+    for path in sorted(folder.rglob("*")):
+        name = path.relative_to(folder).as_posix()
+        if name not in excluded and "__pycache__" not in path.parts and path.suffix != ".pyc" and path.is_file():
+            result[name] = digest(path)
+    return result
 
 
 def archive_files(folder):
@@ -104,6 +77,15 @@ def call(work, script, *extra, engine=None, camera_track=None):
                    cwd=work, env=env, check=True)
 
 
+# The draft Blender export, geometry check and frame renderer do not read
+# these browser resources. New engine files remain included by default.
+_DRAFT_PAGE_ASSETS = {"assist.js", "camera.js", "playback.js", "transfer.html", "viewer.css", "viewer.js"}
+
+
+def draft_engine_hashes(folder):
+    return engine_hashes(folder, excluded=_DRAFT_PAGE_ASSETS)
+
+
 def draft_frames():
     raw = source.read_bytes()
     lesson = json.loads(raw)
@@ -115,8 +97,16 @@ def draft_frames():
         for step in chapter["steps"]:
             step.pop("title", None)
     engine = root / "engine"
-    engine_id = engine_hashes(engine)
-    identity = json.dumps([1, lesson, engine_id], ensure_ascii=False)
+    ignore_bytecode = shutil.ignore_patterns("__pycache__", "*.pyc")
+
+    def ignore_draft_files(folder, names):
+        ignored = set(ignore_bytecode(folder, names))
+        if Path(folder) == engine:
+            ignored.update(_DRAFT_PAGE_ASSETS.intersection(names))
+        return ignored
+
+    engine_id = draft_engine_hashes(engine)
+    identity = json.dumps([2, lesson, engine_id], ensure_ascii=False)
     key = hashlib.sha256(identity.encode()).hexdigest()
     cache = base / "draft-cache" / key
     files = [f"output/{args.course}/{name}.json" for name in ("mesh", "wire", "topology")]
@@ -129,7 +119,8 @@ def draft_frames():
             stage.mkdir()
             (stage / source.name).write_bytes(raw)
             frozen = stage / "engine"
-            shutil.copytree(engine, frozen, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            # No browser assets are present to satisfy an accidental draft import.
+            shutil.copytree(engine, frozen, ignore=ignore_draft_files)
             if engine_hashes(frozen) != engine_id:
                 cli.error("Engine changed while starting draft; retry")
             with timed("draft-blender-export"):
@@ -172,9 +163,9 @@ def build(action):
         with timed("blender-export"):
             subprocess.run([*native, root/"engine/export.py", "--", course], cwd=work, check=True)
         with timed("geometry-check"):
-            call(work, "check")
+            call(work, "check", camera_track="write")
         with timed("preview-frames"):
-            call(work, "cut", "samples")
+            call(work, "cut", "samples", camera_track="read")
         return
 
     engine = work/"engine"
@@ -382,12 +373,19 @@ def pack():
             cli.error("Release already exists, choose a new version")
     print(target)
 
-with course_lock(base/".lock"):
-    for pending in (base/"runs").glob("*/.publishing"):
-        recover(pending)
-    if args.action=="pack":
-        pack()
-    elif args.action=="frames":
-        draft_frames()
-    else:
-        build(args.action)
+def main():
+    with course_lock(base/".lock", args.course, args.action):
+        for pending in (base/"runs").glob("*/.publishing"):
+            recover(pending)
+        if args.action=="pack":
+            pack()
+        elif args.action=="frames":
+            draft_frames()
+        else:
+            build(args.action)
+
+
+try:
+    main()
+except LockHeld as exc:
+    cli.error(str(exc))

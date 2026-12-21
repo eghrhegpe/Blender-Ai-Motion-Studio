@@ -1,6 +1,5 @@
 // Distances are CSS pixels. Compare interpolated eye depth on the active mesh.
-function occluded([x,y,z],[vertices,triangles],project){
- const points=vertices.map(project)
+function occluded([x,y,z],points,triangles){
  for(const [a,b,c] of triangles){
   const [ax,ay,az]=points[a],[bx,by,bz]=points[b],[cx,cy,cz]=points[c]
   const det=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy)
@@ -10,6 +9,19 @@ function occluded([x,y,z],[vertices,triangles],project){
   if(Math.min(u,v,1-u-v)>=-1e-7&&u*az+v*bz+(1-u-v)*cz>z+1e-6)return true
  }
  return false
+}
+
+// The original scan lets the last visible edge win a distance tie.
+function pickBlindEdge(near,visible){
+ let nearest=null
+ for(const item of near)if(!nearest||item[2]<=nearest[2])nearest=item
+ if(!nearest||visible(nearest[1]))return nearest
+ // Only the known-hidden nearest edge is skipped; keep the old order otherwise.
+ let hit=null,best=14
+ for(const item of near)if(item!==nearest&&item[2]<=best&&visible(item[1])){
+  hit=item;best=item[2]
+ }
+ return hit
 }
 
 function createAssist(canvas,help){
@@ -25,19 +37,37 @@ function createAssist(canvas,help){
  let mouse,edges=[],surface,project,result,hitIndex
  const signed=n=>n>0?'+'+n:n
  function paint(picking=false){
-  let hit=null,best=14
+  let hit=null,best=14,projected
   hitIndex=-1
   const blind=exercise?.round>0
-  const candidates=blind&&picking?surface[2].map(pair=>pair.map(k=>surface[0][k])):edges
+  const blindPick=blind&&picking
+  const meshEdges=blindPick?surface[2]:null
+  // In dense blind picking, edges and visibility share this one projection.
+  // Do not eagerly project a large population of disconnected vertices.
+  const reuse=meshEdges?.length>=64&&surface[0].length<=meshEdges.length
+  const candidates=reuse?meshEdges:blindPick?meshEdges.map(pair=>pair.map(k=>surface[0][k])):edges
+  const near=blindPick&&candidates.length>=64?[]:null
+  const visible=p=>{
+   projected=projected||surface[0].map(project)
+   return !occluded(p,projected,surface[1])
+  }
+  if(mouse&&reuse)projected=surface[0].map(project)
   if(mouse&&(!blind||picking))for(const [index,edge] of candidates.entries()){
-   const [a,b]=edge.map(project)
+   const [a,b]=reuse?[projected[edge[0]],projected[edge[1]]]:edge.map(project)
    const dx=b[0]-a[0],dy=b[1]-a[1]
    const len=dx*dx+dy*dy
    if(len<1)continue
    const t=Math.max(0,Math.min(1,((mouse[0]-a[0])*dx+(mouse[1]-a[1])*dy)/len))
    const p=a.map((x,k)=>x+t*(b[k]-x))
    const d=Math.hypot(mouse[0]-p[0],mouse[1]-p[1])
-   if(d<=best&&!occluded(p,surface,project)){best=d;hit=p;hitIndex=index}
+   if(d<=best){
+    if(near)near.push([index,p,d])
+    else if(visible(p)){best=d;hit=p;hitIndex=index}
+   }
+  }
+  if(near){
+   const selected=pickBlindEdge(near,visible)
+   if(selected){hitIndex=selected[0];hit=selected[1]}
   }
   if(blind&&picking)hitIndex=exercise.edges.indexOf(hitIndex)
   ring.hidden=blind||!hit

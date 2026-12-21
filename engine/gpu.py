@@ -1,5 +1,6 @@
 import moderngl as gl,numpy as np
 from PIL import Image
+from math import ceil,floor
 import os,sys,perf
 def _context():
  """MOTION_STUDIO_GL_BACKEND wins; otherwise use the platform default and fall back to EGL on POSIX."""
@@ -36,9 +37,10 @@ void main(){
  if(dot(norm,eye)<0.)norm=-norm;
  data=vec4(norm.xy,tag+(norm.z+1.)*.2,20.-40.*gl_FragCoord.z);
 }""")
-prog=ctx.program(vertex_shader="""#version 330
+_SCENE_VERTEX="""#version 330
 void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0,1);}
-""",fragment_shader="""#version 330
+"""
+_SCENE_FRAGMENT="""#version 330
 uniform vec3 right,up,eye,base;
 uniform vec3 tint[8];
 uniform float zoom,finish,selected,ground;
@@ -51,10 +53,8 @@ vec3 paint(vec2 pixel){
  vec2 uv=pixel/vec2(960,810);
  vec4 data=texture(tex,uv);
  float tag=floor(data.z);
- float mid=texture(mtex,uv).x;
  vec2 xy=(pixel-origin)/zoom;
  vec3 plane=right*xy.x-up*xy.y;
- vec3 P=plane+eye*data.w;
  vec3 color;
  if(tag==0.){
   float ezn=max(abs(eye.z),.06);
@@ -83,7 +83,12 @@ vec3 paint(vec2 pixel){
    if(finish>2.5)color*=1.-.82*shadow-.36*exp(-a*a*.86);
    else color*=1.-.7*exp(-a*a*.79)-.2*exp(-abs(length(world)-.96)*13.);
   }
+  // Tag zero cannot be selected and never receives a mesh outline.
+  return color;
  }else{
+  // These buffers are nearest-filtered at level zero, including across silhouettes.
+  float mid=nmats>1?textureLod(mtex,uv,0.).x:0.;
+  vec3 P=plane+eye*data.w;
   vec3 N=normalize(vec3(data.xy,fract(data.z)*5.-1.));
   vec3 baseC=tint[int(clamp(tag-1.,0.,7.))];
   vec3 albedo=(mid>.5&&int(mid+.5)<nmats&&int(mid+.5)<8)?mats[int(mid+.5)]:baseC;
@@ -117,7 +122,7 @@ vec3 paint(vec2 pixel){
  }
  for(int k=0;k<4;k++){
   vec2 off=vec2(cos(1.570796*k),sin(1.570796*k));
-  vec4 side=texture(tex,uv+off*1.45/vec2(960,810));
+  vec4 side=textureLod(tex,uv+off*1.45/vec2(960,810),0.);
   if(selected>0.&&tag==selected&&floor(side.z)!=tag)return vec3(1.,.61,.19);
   if(tag>0.&&floor(side.z)==tag&&length(side.xy-data.xy)>.38&&side.w<data.w)color+=vec3(.092);
  }
@@ -127,7 +132,8 @@ void main(){
  vec2 xy=gl_FragCoord.xy;
  col=vec4((paint(xy+vec2(.25,.25))+paint(xy+vec2(-.25,-.25))+paint(xy+vec2(.25,-.25))+paint(xy+vec2(-.25,.25)))*.25,1.);
 }
-""")
+"""
+prog=ctx.program(vertex_shader=_SCENE_VERTEX,fragment_shader=_SCENE_FRAGMENT)
 geo.filter=(gl.NEAREST,gl.NEAREST)
 vao=ctx.vertex_array(prog,[])
 buf=ctx.buffer(reserve=8000000)
@@ -150,34 +156,97 @@ void main(){t=vec4(m,0.,0.,1.);}
 """)
 matbuf=ctx.buffer(reserve=1000000)
 matmesh=ctx.vertex_array(pmat,[(matbuf,'3f 1f','point','mat')])
-def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=()):
+# Last payload uploaded to each buffer; identical geometry (camera-only moves, repeated
+# static states) skips the CPU->GL copy while the draw still runs.
+_mesh_payload=None
+_mat_payload=None
+_palette_payload=None
+_mat_key=(None,None)
+def reset_upload_cache():
+ global _mesh_payload,_mat_payload,_palette_payload,_mat_key
+ _mesh_payload=_mat_payload=_palette_payload=None
+ _mat_key=(None,None)
+def _needs_material_pass(palette):
+ # Slot 0 is the base tint; only slots 1..7 can override it.
+ return len(palette)>1
+
+def _crop_box(crop,width,height,kind):
+ x0,y0,x1,y1=crop
+ if not (0<=x0<x1<=width and 0<=y0<y1<=height):
+  raise ValueError(f"Invalid {kind} crop")
+ return x0,y0,x1,y1
+
+def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=(),*,crop=None):
+ global _mesh_payload,_mat_payload,_palette_payload,_mat_key
+ if crop is not None:
+  x0,y0,x1,y1=_crop_box(crop,out.width,out.height,"render")
+  window=(x0,y0,x1-x0,y1-y0)
  perf.inc('gpu.render')
- for pr in (p,prog,pmat):
+ use_materials=_needs_material_pass(palette)
+ for pr in (p,prog,pmat) if use_materials else (p,prog):
   for k,v in dict(right=right,up=up,eye=eye,origin=origin,zoom=zoom).items():pr[k].value=tuple(v) if k!='zoom' else v
  f.use();f.clear();ctx.enable(gl.DEPTH_TEST)
  if rows:
-  a=np.ascontiguousarray(np.vstack(rows).astype('f'))
+  a=np.ascontiguousarray(np.vstack(rows),dtype='f')
   if a.shape[1]<8:a=np.column_stack([a,np.zeros(len(a),'f')])
-  perf.inc('gpu.mesh_upload');perf.inc('gpu.mesh_vertices',len(a))
-  buf.write(np.ascontiguousarray(a[:,:7]).tobytes());mesh.render(vertices=len(a))
-  matf.use();matf.clear(depth=1.,color=(0.,0.,0.,0.))
-  perf.inc('gpu.mat_upload')
-  matbuf.write(np.ascontiguousarray(np.column_stack([a[:,:3],a[:,7]])).tobytes());matmesh.render(vertices=len(a))
+  payload=a[:,:7].tobytes()
+  if payload!=_mesh_payload:
+   perf.inc('gpu.mesh_upload');perf.inc('gpu.mesh_vertices',len(a))
+   _mesh_payload=None
+   buf.write(payload);_mesh_payload=payload
+  mesh.render(vertices=len(a))
+  # Both geometry passes use the same positions and depth transform. The
+  # main geometry depth is already available to the overlay if there are no materials.
+  if use_materials:
+   perf.inc('gpu.material_pass')
+   matf.use();matf.clear(depth=1.,color=(0.,0.,0.,0.))
+   # A material buffer depends on mesh positions and material IDs, not the camera.
+   mat_ids=a[:,7].tobytes()
+   if _mat_key[0] is not _mesh_payload or _mat_key[1]!=mat_ids:
+    perf.inc('gpu.material_pack')
+    matpayload=np.column_stack((a[:,:3],a[:,7])).tobytes()
+    if matpayload!=_mat_payload:
+     perf.inc('gpu.mat_upload')
+     _mat_key=(None,None);_mat_payload=None
+     matbuf.write(matpayload);_mat_payload=matpayload
+    _mat_key=(_mesh_payload,mat_ids)
+   matmesh.render(vertices=len(a))
  ctx.disable(gl.DEPTH_TEST);out.use();geo.use();matgeo.use(location=1)
  for k,v in dict(finish=finish,selected=selected,ground=ground,count=len(blobs),nmats=min(8,len(palette))).items():prog[k].value=v
  prog['mtex'].value=1
  m=np.zeros((8,3),'f')
  if palette:m[:min(8,len(palette))]=np.array(palette[:8],'f').reshape(-1,3)
- perf.inc('gpu.material_data')
- prog['mats'].write(m.tobytes())
+ pal=m.tobytes()
+ if pal!=_palette_payload:
+  perf.inc('gpu.material_data')
+  _palette_payload=None
+  prog['mats'].write(pal);_palette_payload=pal
  tt=np.empty((8,3),'f');tt[:]=base
  for j,c in enumerate(tints or []):tt[j]=c
  prog['tint'].write(tt.tobytes())
  b=np.zeros((32,4),'f');b[:len(blobs)]=np.array(blobs).reshape(-1,4);prog['blobs'].write(b.tobytes())
  perf.inc('gpu.fullscreen_draw')
- vao.render(vertices=3)
+ if crop is None:
+  vao.render(vertices=3)
+  perf.inc('gpu.fullscreen_pixels',out.width*out.height)
+  perf.inc('gpu.readback')
+  perf.inc('gpu.readback_bytes',out.width*out.height*3)
+  return Image.frombytes('RGB',out.size,out.read(components=3,alignment=1))
+ # Only the final color pass is clipped. Lighting still samples full geometry,
+ # and the overlay still depth-tests against the full-sized depth buffer.
+ try:
+  out.scissor=window
+  vao.render(vertices=3)
+ finally:
+  out.scissor=None
+ w,h=window[2:]
+ perf.inc('gpu.fullscreen_pixels',w*h)
  perf.inc('gpu.readback')
- return Image.frombytes('RGB',out.size,out.read(components=3,alignment=1))
+ perf.inc('gpu.readback_bytes',w*h*3)
+ pixels=out.read(viewport=window,components=3,alignment=1)
+ im=Image.new('RGB',out.size)
+ im.paste(Image.frombytes('RGB',(w,h),pixels),crop[:2])
+ return im
 overlay_tex=ctx.texture(wh,4)
 clearbuf=ctx.framebuffer([overlay_tex])
 linesbuf=ctx.framebuffer([overlay_tex],depth)
@@ -195,7 +264,59 @@ void main(){if(dotmode==1&&length(gl_PointCoord-vec2(.5))>.5)discard;col=rgba;}
 """)
 vbo=ctx.buffer(reserve=800000)
 lines=ctx.vertex_array(shader,[(vbo,'3f','pt')])
-def overlay(im,points,edges,faces,sel,mode):
+def _overlay_window(im,points):
+ # Project a conservative bound in output pixels; do not change GL's raster or depth.
+ if (im.size!=(wh[0]//2,wh[1]//2) or points.dtype!=np.float64
+     or points.ndim!=2 or points.shape[1]!=3 or not len(points)
+     or not np.isfinite(points).all()):return None
+ peak=np.abs(points).max()
+ ox,oy=p['origin'].value;z=p['zoom'].value
+ right,up=p['right'].value,p['up'].value
+ if (peak>10000 or not np.isfinite((ox,oy,z,*right,*up)).all()
+     or max(abs(ox),abs(oy),abs(z)*peak)>100000
+     or max(map(abs,(*right,*up)))>2):return None
+ x=ox+z*np.einsum('ij,j->i',points,right)
+ y=oy-z*np.einsum('ij,j->i',points,up)
+ # Each projected term is bounded (|zoom|*peak <= 1e5, axis <= 2);
+ # even 16 float32 epsilons times 7e5 is < 1.34 output pixels.
+ # Add the 7-source-pixel point radius and filtering inside this 12-pixel margin.
+ x0,x1=max(0,floor(x.min())-12),min(im.width,ceil(x.max())+12)
+ y0,y1=max(0,floor(y.min())-12),min(im.height,ceil(y.max())+12)
+ if x0>=x1 or y0>=y1:return None
+ viewport=_overlay_read_window((x0,y0,x1,y1))
+ if 2*viewport[2]*viewport[3]>=wh[0]*wh[1]:return None
+ return viewport,(x0,y0,x1,y1)
+
+
+def _overlay_read_window(bounds):
+ # Preserve the full-frame 2:1 resize phase and bilinear support.
+ x0,y0,x1,y1=bounds
+ sx,sy=max(0,2*x0-4),max(0,2*y0-4)
+ return sx,sy,min(wh[0],2*x1+4)-sx,min(wh[1],2*y1+4)-sy
+
+
+def _paste_overlay(im,points,crop=None):
+ # A known consumer crop bounds the necessary readback without projecting points.
+ # Keep the full raster/depth; the halo allows lines crossing the crop to filter normally.
+ window=_overlay_window(im,points) if crop is None else (_overlay_read_window(crop),crop)
+ perf.inc('gpu.overlay_readback')
+ if window is None:
+  perf.inc('gpu.overlay_readback_bytes',wh[0]*wh[1]*4)
+  layer=Image.frombytes('RGBA',wh,overlay_tex.read()).resize(im.size,Image.Resampling.BILINEAR)
+  im.paste(layer,(0,0),layer)
+ else:
+  (sx,sy,sw,sh),(x0,y0,x1,y1)=window
+  perf.inc('gpu.overlay_readback_bytes',sw*sh*4)
+  rgba=linesbuf.read(viewport=(sx,sy,sw,sh),components=4,alignment=1)
+  layer=Image.frombytes('RGBA',(sw,sh),rgba).resize(
+   (x1-x0,y1-y0),Image.Resampling.BILINEAR,box=(2*x0-sx,2*y0-sy,2*x1-sx,2*y1-sy))
+  im.paste(layer,(x0,y0),layer)
+
+
+def overlay(im,points,edges,faces,sel,mode,*,crop=None):
+ if crop is not None:
+  if im.size!=(wh[0]//2,wh[1]//2):raise ValueError("Invalid overlay crop")
+  crop=_crop_box(crop,im.width,im.height,"overlay")
  perf.inc('gpu.overlay')
  clearbuf.use();clearbuf.clear();linesbuf.use();ctx.enable(gl.DEPTH_TEST);ctx.depth_mask=False
  for k in ['right','up','eye','origin','zoom']:shader[k].value=p[k].value
@@ -218,9 +339,7 @@ def overlay(im,points,edges,faces,sel,mode):
   # 布线检查：亮色半透明线框直接叠在实体表面上
   draw(points[edges],gl.LINES,(.90,.94,1.,.62),1.5,.0009)
   ctx.disable(gl.DEPTH_TEST);ctx.depth_mask=True
-  perf.inc('gpu.overlay_readback')
-  layer=Image.frombytes('RGBA',wh,overlay_tex.read()).resize(im.size,Image.Resampling.BILINEAR)
-  im.paste(layer,(0,0),layer)
+  _paste_overlay(im,points,crop)
   return
  draw(points[edges[sel[1]]],gl.LINES,gold,6 if mode in ('EDGE','PREVIEW') and len(sel[1])<=32 else 2.6,.00085)
  if mode in ('TAB','VERT'):
@@ -230,6 +349,4 @@ def overlay(im,points,edges,faces,sel,mode):
   draw([points[face].mean(0) for face in faces],gl.POINTS,black,7,.0008)
   draw([points[faces[j]].mean(0) for j in sel[2]],gl.POINTS,gold,10,.001)
  ctx.disable(gl.DEPTH_TEST);ctx.depth_mask=True
- perf.inc('gpu.overlay_readback')
- layer=Image.frombytes('RGBA',wh,overlay_tex.read()).resize(im.size,Image.Resampling.BILINEAR)
- im.paste(layer,(0,0),layer)
+ _paste_overlay(im,points,crop)
