@@ -1,3 +1,4 @@
+from lesson_ir import snapshot
 import overlay
 from scene import *
 import gpu
@@ -31,14 +32,12 @@ def cage(i):
 def data(t):
  i=max(0,sum(t>=b for b in starts)-1);q=t-starts[i];op=S[i]['op'];q*=2/duration(op)
  u=ease((q-.47)/1.15)
- prev=snaps[i];curr=snaps[i+1]
- if op in ('ADD','CYL','TOR','SEG') and q<.85:curr=prev
- if op=='CUT' and q<1.12 or op in ('I','E','BEVEL') and q<.48 or op=='APPLY' and q<.55:curr=prev
+ prev=snaps[i];curr=snaps[snapshot(i,q)]
  rows=[];blobs=[];names=[]
  for j,(key,loc,rot,scale,name) in enumerate(curr):
   names.append(name)
   v=meshes[key];pos=v[:,:3].copy();n=v[:,3:]
-  if j==len(curr)-1 and op not in ('ADD','CYL','TOR','APPLY'):
+  if j==len(curr)-1 and op not in ('ADD','CYL','TOR','CIRC','CRAD','APPLY'):
    before=prev[-1];loc,rot,scale=(1-u)*np.array(before[1:4])+u*np.array([loc,rot,scale])
    rec=overlay.topo[i] if i<len(overlay.topo) else None
    if op in ('I','E','BEVEL','G','S','R') and rec and 'origins' in rec and q>=.48 and u<1:
@@ -62,6 +61,9 @@ def data(t):
    if op=='RAD':
     center=pos.copy();center[:,2]=0;center/=np.linalg.norm(center,axis=1)[:,None]
     pos=center+(pos-center)*(1+.25*(1-u))
+   if op=='CRAD':
+    # F9 改半径：从默认半径 1 m 缩到参数值
+    pos=pos*(1+(1/float(S[i]['args'][0])-1)*(1-u))
   mat=matrix(rot);pts=pos*scale@mat.T+loc
   tag=np.full(len(pos),j+1.)
   rows.append(np.column_stack([pts,n/scale@mat.T,tag]))
@@ -80,7 +82,11 @@ def fit(t):
  if not rows:return (210,0,0)
  a=np.vstack(rows)[:,:3]@np.array([right,up]).T
  lo=a.min(0);hi=a.max(0);size=hi-lo
- return min(227,790/size[0],505/size[1]),*((hi+lo)/2)
+ if max(size)<1e-6:return (210,0,0)
+ z=min(790/max(size[0],1e-6),505/max(size[1],1e-6))
+ # 小尺寸物体（如 0.16 m 圆环）不再被 227 上限卡住；大物体保持 V14 原取景
+ if max(size)>=1:z=min(z,227)
+ return z,*((hi+lo)/2)
 frames=round((end+4)*30)
 track=np.array([fit(n/30) for n in range(frames)])
 for j in range(3):
@@ -114,6 +120,13 @@ def frame(t,view=None):
  selected=0 if done or edit else len(a)
  im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints)
  if edit:overlay.paint(im,info,i,q,origin,vec)
+ else:
+  rec=overlay.topo[i]
+  if op=='TAB' and rec:
+   # 编辑模式亮起的瞬间：物体模式下的线框（全部边高亮=已选中）
+   gpu.overlay(im,np.array(rec['v']),np.array(rec['e']),rec['f'],[[],list(range(len(rec['e']))),[]],'EDGE')
+  elif rec and rec.get('mode')=='WIRE' and not (op=='CIRC' and q<.85):
+   gpu.overlay(im,np.array(rec['v']),np.array(rec['e']),rec['f'],[[],list(range(len(rec['e']))) if not done else [],[]],'EDGE')
  if op in ('LOOP','BOUNDARY','BEVEL','CLEAR') and overlay.topo[i]['target']:
   target=np.array(overlay.topo[i]['target'])
   off=np.array(vec(*target));scale=6

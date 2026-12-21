@@ -1,3 +1,4 @@
+from lesson_ir import sample
 from film import *
 ink='#0c1419';panel='#121d23';aqua='#79e3d1';dim='#9bafb6';paper='#f4f7f5';amber='#ffb460'
 from timeline import *
@@ -44,12 +45,11 @@ def viewport(t,view):
 def shot(t):
  if t<intro:return hero(t)
  if t>=last:return hero(t-last,True)
- i=max(j for j,b in enumerate(starts12) if b<=round(t*FPS))
+ moment=sample(round(t*FPS))
+ i,f,cue,q=moment.step,moment.local,moment.cue,moment.phase
  st=S[i];op=st['op'];r=st['chapter']
- f=round(t*FPS)-starts12[i]
  elapsed=f/FPS
- cue,q=state(i,f)
- im=viewport(starts[i]+q*duration(op)/2,viewtime(i,f,q)).copy();d,tx,box=draw(im)
+ im=viewport(moment.scene_time,viewtime(i,f,q)).copy();d,tx,box=draw(im)
  box(960,0,480,810,panel)
  tx(1002,85,L['title']+'    /    '+R[r]['title'],19,aqua)
  tx(1396,85,f'{i+1:02}  /  {len(S)}',19,dim,'rm')
@@ -100,6 +100,24 @@ def shot(t):
    tx(48,y,name,19,dim)
    box(135,y-20,165,40,'#37699d' if j and active else '#373a41',6)
    tx(217,y,value,20,paper,'mm')
+ if op=='CRAD' and 0<=active<3:
+  box(30,540,289,207,'#1b1d21',9)
+  tx(48,570,'添加圆环',20)
+  for j,(name,value) in enumerate([('顶点数量','32'),('半径','1 m' if active<2 else cue.text),('填充类型','无')]):
+   y=620+50*j
+   tx(48,y,name,19,dim)
+   box(135,y-20,165,40,'#37699d' if j==1 and active>=1 else '#373a41',6)
+   tx(217,y,value,20,paper,'mm')
+ if op=='CHECKER' and 0<=active<2:
+  box(300,150,430,96 if active==0 else 170,'#1b1d21',9)
+  tx(318,176,'搜索',17,dim)
+  box(308,192,414,44,'#373a41',6)
+  if active>=1:
+   tx(322,214,cue.text,21,paper)
+   box(308,242,414,44,'#37699d',5)
+   tx(322,264,'间隔式弃选',21,paper)
+   tx(730,264,'Checker Deselect',16,dim,'rm')
+   tx(318,306,'中文版也可能显示为「间隔弃选」',15,dim)
  pointer(im,i,f)
  return im
 if __name__=='__main__':

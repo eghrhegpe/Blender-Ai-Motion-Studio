@@ -8,7 +8,7 @@ L.setdefault('view',[30,22])
 L.setdefault('color',[.85,.58,.35])
 if 'colors' in L and (not isinstance(L['colors'],dict) or any(not isinstance(k,str) or not isinstance(v,list) or len(v)!=3 or any(isinstance(x,bool) or not isinstance(x,(int,float)) or not 0<=x<=1 for x in v) for k,v in L['colors'].items())):
  raise ValueError('colors must map object names to three 0-1 values')
-primitives={'ADD':'立方体','CYL':'圆柱体','TOR':'圆环'}
+primitives={'ADD':'立方体','CYL':'圆柱体','TOR':'圆环','CIRC':'圆环'}
 presets={
  'APPLY':('Ctrl+A 缩放',['打开应用菜单','点击「缩放」']),
  'TAB':('Tab',['进入编辑模式']), 'EXIT':('Tab',['返回物体模式']),
@@ -20,8 +20,13 @@ presets={
  'LOOP':('Alt+左键',['按住 Alt 单击目标边']),
  'BOUNDARY':('2',['保留选中面的边']),
  'CLEAR':('Alt+A',['取消选择，检查布线']),
+ 'VMODE':('1',['切到顶点选择模式']),
+ 'ALL':('A',['全选顶点']),
+ 'TOP':('小键盘. 小键盘7',['聚焦圆环','切到顶视图']),
+ 'FRONT':('小键盘1',['切到正视图检查轮廓']),
+ 'CHECKER':('F3 间隔式弃选 Enter',['打开搜索框','输入 间隔式弃选','确认：隔一个选一个']),
  'RAD':('F9 次半径 0.2 Enter',['调整上一步操作','点选数值框','输入 0.2 米','确认'])}
-edit_ops=(set(presets)-{'APPLY','RAD'})|{'BEVEL','I','E'}
+edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT'})|{'BEVEL','I','E'}
 def compile_step(row,r):
  cmd=row['cmd']
  op,*args=cmd.split()
@@ -54,6 +59,10 @@ def compile_step(row,r):
  elif op=='SMOOTH':
   keys=['右键','平滑着色']
   hints=hints or ['在模型上点右键','选「平滑着色」']
+ elif op=='CRAD':
+  if len(args)!=1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or float(args[0])<=0:raise ValueError(cmd)
+  keys=['F9','半径',args[0],'Enter']
+  hints=hints or ['调整上一步操作','点选半径数值框','输入 '+args[0]+' 米','确认']
  elif op in ('G','S','R','D','I','E'):
   axis=args[0] if len(args)==2 else ''
   if op=='I' and len(args)!=1:raise ValueError(cmd)
@@ -79,13 +88,17 @@ for r,ch in enumerate(R):
   step=compile_step(row,r)
   starts.append(1.1+sum(duration(x["op"]) for x in S)+.8*r)
   S.append(step)
-if not S or S[0]['op'] not in primitives:raise ValueError('Start with ADD, CYL or TOR')
+if not S or S[0]['op'] not in primitives:raise ValueError('Start with ADD, CYL, TOR or CIRC')
 if any(st['op']=='RAD' and S[i-1]['op']!='TOR' for i,st in enumerate(S)):
  raise ValueError('RAD needs TOR immediately before it')
+if any(st['op']=='CRAD' and S[i-1]['op']!='CIRC' for i,st in enumerate(S)):
+ raise ValueError('CRAD needs CIRC immediately before it')
 editing=False
 for step in S:
  op=step['op']
- if (op in edit_ops and op!='TAB')!=editing and op not in ('G','S','R'):
+ # TAB..EXIT 成对；G/S/R 两种模式都可用（裙课的编辑模式子集缩放）；TOP/FRONT 只切视角
+ step['in_edit']=editing or op=='TAB'
+ if (op in edit_ops and op!='TAB')!=editing and op not in ('G','S','R','TOP','FRONT'):
   raise ValueError('Check edit mode before '+op)
  if op=='TAB':editing=True
  if op=='EXIT':editing=False

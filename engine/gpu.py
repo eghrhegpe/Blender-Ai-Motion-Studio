@@ -43,20 +43,24 @@ vec3 paint(vec2 pixel){
  vec3 P=plane+eye*data.w;
  vec3 color;
  if(tag==0.){
-  vec2 world=(plane-eye*(plane.z/eye.z)).xy;
+  float ezn=max(abs(eye.z),.06);
+  float gz=smoothstep(.02,.12,abs(eye.z));
+  vec2 world=(plane-eye*(plane.z/ezn)).xy;
   float rad=length((pixel-vec2(480,350))/630.);
   color=mix(vec3(.285,.301,.331),vec3(.113,.126,.152),smoothstep(.05,1.2,rad));
-  vec2 grid=abs(fract(world*2.+.5)-.5)*zoom*.5;
-  float line=min(grid.x,grid.y)*eye.z;
-  color*=1.-.23*(1.-smoothstep(.02,.65,line))*(1.-finish);
-  color=mix(color,vec3(.77,.26,.32),.65*(1.-smoothstep(.1,.86,abs(world.y)*zoom*eye.z))*(1.-finish));
-  color=mix(color,vec3(.41,.68,.31),.65*(1.-smoothstep(.1,.86,abs(world.x)*zoom*eye.z))*(1.-finish));
+  if(gz>.001){
+   vec2 grid=abs(fract(world*2.+.5)-.5)*zoom*.5;
+   float line=min(grid.x,grid.y)*eye.z;
+   color*=1.-.23*(1.-smoothstep(.02,.65,line))*(1.-finish);
+   color=mix(color,vec3(.77,.26,.32),.65*(1.-smoothstep(.1,.86,abs(world.y)*zoom*eye.z))*(1.-finish));
+   color=mix(color,vec3(.41,.68,.31),.65*(1.-smoothstep(.1,.86,abs(world.x)*zoom*eye.z))*(1.-finish));
+  }
   float shadow=0.;
   for(int i=0;i<count;i++){
    vec4 b=blobs[i];vec2 d=(world-b.xy)/b.zw;
    shadow=max(shadow,.78*exp(-dot(d,d)*.8));
   }
-  color*=1.-ground*shadow;
+  color*=1.-ground*shadow*gz;
   if(finish>1.5){
    float g=length((pixel-vec2(510,340))/740.);
    color=mix(vec3(.21,.32,.34),vec3(.048,.079,.097),smoothstep(0.,.98,g));
@@ -153,7 +157,8 @@ def overlay(im,points,edges,faces,sel,mode):
   if kind==gl.LINES:ctx.line_width=size
   if kind==gl.POINTS:ctx.point_size=size
   a=np.array(lst,dtype='f').reshape(-1,3);vbo.write(a.tobytes());lines.render(mode=kind,vertices=len(a))
- black=(.06,.066,.076,1);gold=(1.,.54,.095,1) if mode!='PREVIEW' else (1.,.88,.06,1)
+ # 纯线框网格（尚无面）在暗色背景上用浅色线框，避免黑线看不见
+ black=(.06,.066,.076,1) if len(faces) else (.66,.72,.80,1);gold=(1.,.54,.095,1) if mode!='PREVIEW' else (1.,.88,.06,1)
  triangles=[]
  for j in sel[2]:
   face=faces[j]
