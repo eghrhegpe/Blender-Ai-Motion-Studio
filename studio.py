@@ -119,7 +119,7 @@ def draft_frames():
     identity = json.dumps([1, lesson, engine_id], ensure_ascii=False)
     key = hashlib.sha256(identity.encode()).hexdigest()
     cache = base / "draft-cache" / key
-    files = [f"output/{args.course}/{name}.json" for name in ("mesh", "wire", "topology")]
+    files = [f"output/{args.course}/{name}.json" for name in ("mesh", "wire", "topology", "stacks")]
     files.append(".camera-track.npy")
     manifest = "draft-inputs.json"
     if not cache.exists():

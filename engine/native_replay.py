@@ -43,7 +43,7 @@ def main():
         finally:
             sys.argv = prior_argv
         source = root / "output" / COURSE
-        files = ("model.blend", "mesh.json", "topology.json", "wire.json")
+        files = ("model.blend", "mesh.json", "topology.json", "wire.json", "stacks.json")
         if any(not (source / name).is_file() for name in files):
             raise RuntimeError("Native replay did not produce all geometry artifacts")
         output.mkdir()  # exclusive: another replay may have won after the first check

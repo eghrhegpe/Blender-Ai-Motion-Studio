@@ -93,7 +93,8 @@ def plan(step):
         'RING': [(40,.56)], 'FLOOP': [(40,.56)], 'FADD': [(40,.56)],
         'DUPE': [(6,.1),(51,.56)],
         'SUBLEVEL': [(6,.1),(51,.56)],
-        'LINKMAT': [(6,.1),(51,.56)]
+        'LINKMAT': [(6,.1),(51,.56)],
+        'FILL': [(10,.56)], 'DELETE_FACE': [(6,.1),(40,.56)]
     }.get(op, [(6,.1),(51,.56)])
     assert len(keys)==len(schedule)
     return [Cue(f,j,keys[j],q) for j,(f,q) in enumerate(schedule)]
