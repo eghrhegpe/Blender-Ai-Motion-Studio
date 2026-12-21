@@ -41,6 +41,7 @@ def set_mods(disable_types=()):
 # 1 front / 2 back / 3 threequarter / 4 armpit closeup
 setup_cam((0,-3,0.34),(0,0,0.34),ortho=1.02); render('front')
 setup_cam((0,3,0.34),(0,0,0.34),ortho=1.02); render('back')
+setup_cam((3,0,0.34),(0,0,0.34),ortho=1.02); render('side')
 setup_cam((1.6,-2.4,1.35),(0,0,0.34),ortho=1.05); render('hero')
 # armpit: from front-below-right looking up to right armhole
 setup_cam((0.72,-1.1,0.12),(0.255,0.0,0.47),ortho=0.46); render('armpit')
