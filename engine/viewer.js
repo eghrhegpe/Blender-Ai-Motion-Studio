@@ -50,6 +50,51 @@ const viewport=gl&&(()=>{
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0)
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.polygonOffset(1,1)
  let az,el,zoom,pan,frame,center,radius,batches=[],wire=false,solo=false
+ const stats={loads:0,cacheHits:0,builds:0,sceneBuilds:0,sceneHits:0,uploads:0,uploadBytes:0}
+ const pieceCache=new Map(),sceneCache=new Map(),SCENE_CACHE_MAX=4
+ let scratch=null
+ function pieceData(key){
+  let g=pieceCache.get(key)
+  if(g)return g
+  const [base,edges,tris]=pieces[key]
+  const triFlat=new Float32Array(tris.length*9)
+  for(let f=0;f<tris.length;f++){
+   const t=tris[f],a=t[0],b=t[1],c=t[2],av=base[a],bv=base[b],cv=base[c]
+   const fi=f*9
+   triFlat[fi]=av[0];triFlat[fi+1]=av[1];triFlat[fi+2]=av[2]
+   triFlat[fi+3]=bv[0];triFlat[fi+4]=bv[1];triFlat[fi+5]=bv[2]
+   triFlat[fi+6]=cv[0];triFlat[fi+7]=cv[1];triFlat[fi+8]=cv[2]
+  }
+  const edgeFlat=new Float32Array(edges.length*6)
+  for(let j=0;j<edges.length;j++){
+   const e=edges[j],a=base[e[0]],b=base[e[1]],fi=j*6
+   edgeFlat[fi]=a[0];edgeFlat[fi+1]=a[1];edgeFlat[fi+2]=a[2]
+   edgeFlat[fi+3]=b[0];edgeFlat[fi+4]=b[1];edgeFlat[fi+5]=b[2]
+  }
+  let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
+  for(const p of base)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
+  g={base,edges,tris,triFlat,edgeFlat,lo,hi}
+  pieceCache.set(key,g);return g
+ }
+ function sceneData(key,objects){
+  if(!objects.length)return {tri:new Float32Array(0),edge:new Float32Array(0),hasBounds:false,lo:null,hi:null}
+  const cached=sceneCache.get(key)
+  if(cached){sceneCache.delete(key);sceneCache.set(key,cached);stats.sceneHits++;return cached}
+  stats.sceneBuilds++
+  const gs=objects.map(([k])=>pieceData(k))
+  let triLen=0,edgeLen=0,lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
+  for(const g of gs){
+   triLen+=g.triFlat.length;edgeLen+=g.edgeFlat.length
+   for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],g.lo[k]);hi[k]=Math.max(hi[k],g.hi[k])}
+  }
+  const tri=new Float32Array(triLen),edge=new Float32Array(edgeLen)
+  let to=0,eo=0
+  for(const g of gs){tri.set(g.triFlat,to);to+=g.triFlat.length;edge.set(g.edgeFlat,eo);eo+=g.edgeFlat.length}
+  const scene={tri,edge,hasBounds:true,lo,hi}
+  sceneCache.set(key,scene)
+  while(sceneCache.size>SCENE_CACHE_MAX)sceneCache.delete(sceneCache.keys().next().value)
+  return scene
+ }
  const btn=id=>document.querySelector('#'+id)
  let auto=true,guide=null,depth=1,manual=false
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -79,6 +124,7 @@ const viewport=gl&&(()=>{
  }
  function reset(){manual=false;orient();zoom=1;pan=[0,0];draw()}
  function load(n,pose){
+  stats.loads++
   frame=[n,pose]
   targets3d=[];result=null
   assistView=null
@@ -99,44 +145,118 @@ const viewport=gl&&(()=>{
   const key=[n,pose,solo,guide,exercise,exercise?.round,
    targetEdges.length,...targetEdges,...(exercise?.picked||[])]
   if(buffered&&key.length===buffered.key.length&&key.every((value,j)=>value===buffered.key[j])){
+   stats.cacheHits++
    center=buffered.center;radius=buffered.radius
    surface=buffered.surface;targets3d=buffered.targets3d
   }else{
+   stats.builds++
    buffered=null
    let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
-   const bins=Array.from({length:10},()=>[])
-   objects.forEach(([key,name],idx)=>{
-    const [base,edges,tris]=pieces[key],active=idx===objects.length-1&&!!pose
-    const verts=active&&pose[3]||base,[vs,es,fs]=active?pose[4]:[[],[],[]]
+   const active=!!pose
+   // Non-active objects are a pure function of the snapshot: compile their
+   // flattened triangle/edge payloads once and reuse them across pose changes.
+   let sceneKey=null,staticObjects=objects
+   if(active){
+    if(solo)staticObjects=[]
+    else{sceneKey='p:'+pose[2];staticObjects=objects.slice(0,-1)}
+   }else sceneKey=(solo?'solo:':'all:')+(pose?pose[2]:'preview')
+   const scene=sceneData(sceneKey,staticObjects)
+   const staticGhost=active&&!!guide
+   const counts=[0,0,0,0,0,0,0,0,0,0]
+   counts[staticGhost?6:0]+=scene.tri.length
+   counts[staticGhost?7:3]+=scene.edge.length
+   if(scene.hasBounds)for(let k=0;k<3;k++){lo[k]=scene.lo[k];hi[k]=scene.hi[k]}
+   let verts=null,g=null,tris=null,edges=null,vs=[],es=[],fs=[],targets=new Set(),picked=null
+   if(active){
+    const [key,name]=objects.at(-1)
+    g=pieceData(key)
+    tris=g.tris;edges=g.edges
+    verts=pose[3]||g.base
+    ;[vs,es,fs]=pose[4]||[[],[],[]]
     const faces=new Set(fs),lines=new Set(es)
-    const targets=new Set(active&&pose[2]===n+1?targetEdges:[])
+    targets=new Set(pose[2]===n+1?targetEdges:[])
+    picked=exercise?.picked
     if(targets.size){
      surface=[verts,tris,edges]
      for(const j of targets)targets3d.push(edges[j].map(k=>verts[k]))
     }
-    const ghost=guide&&!active
-    for(const p of verts)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
-    for(const [a,b,c,f] of tris) bins[ghost?6:active?faces.has(f)&&!exercise?2:1:0].push(...verts[a],...verts[b],...verts[c])
-    edges.forEach(([a,b],j)=>bins[ghost?7:targets.has(j)?(exercise?.picked.has(j)?9:exercise?.round?3:8):active&&!exercise&&lines.has(j)?4:3].push(...verts[a],...verts[b]))
-    if(active&&!exercise)for(const j of vs)bins[5].push(...verts[j])
-   })
+    if(verts===g.base){
+     for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],g.lo[k]);hi[k]=Math.max(hi[k],g.hi[k])}
+    }else{
+     for(const p of verts)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
+    }
+    for(let i=0;i<tris.length;i++)counts[faces.has(tris[i][3])&&!exercise?2:1]+=9
+    for(let j=0;j<edges.length;j++){
+     const bin=targets.has(j)?(picked?.has(j)?9:exercise?.round?3:8):!exercise&&lines.has(j)?4:3
+     counts[bin]+=6
+    }
+    if(!exercise)counts[5]+=vs.length*3
+   }
    // Keep translation and uniform scaling visible even for a single object.
    if(pose){
     for(const index of [n-1,n]){
      if(index<0)continue
      const [key,name]=frames[index].at(-1)
      if(solo&&name!==all.at(-1)[1])continue
-     for(const p of pieces[key][0])for(let k=0;k<3;k++){
-      lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])
-     }
+     const pg=pieceData(key)
+     for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],pg.lo[k]);hi[k]=Math.max(hi[k],pg.hi[k])}
     }
    }
    center=lo.map((x,k)=>(x+hi[k])/2)
    radius=Math.max(.00001,Math.hypot(...hi.map((x,k)=>x-lo[k]))/2)
-   const data=new Float32Array(bins.flat())
+   const start=new Array(10);let total=0
+   for(let k=0;k<10;k++){start[k]=total;total+=counts[k]}
+   if(!scratch||scratch.length<total)scratch=new Float32Array(total)
+   const pos=start.slice()
+   if(scene.tri.length){const bin=staticGhost?6:0;scratch.set(scene.tri,pos[bin]);pos[bin]+=scene.tri.length}
+   if(scene.edge.length){const bin=staticGhost?7:3;scratch.set(scene.edge,pos[bin]);pos[bin]+=scene.edge.length}
+   if(active){
+    const faces=new Set(fs),lines=new Set(es)
+    if(verts===g.base&&(exercise||!faces.size)){
+     scratch.set(g.triFlat,pos[1]);pos[1]+=g.triFlat.length
+    }else{
+     const base=g.triFlat
+     for(let i=0;i<tris.length;i++){
+      const bin=faces.has(tris[i][3])&&!exercise?2:1,p=pos[bin]
+      if(verts===g.base){const fi=i*9
+       scratch[p]=base[fi];scratch[p+1]=base[fi+1];scratch[p+2]=base[fi+2]
+       scratch[p+3]=base[fi+3];scratch[p+4]=base[fi+4];scratch[p+5]=base[fi+5]
+       scratch[p+6]=base[fi+6];scratch[p+7]=base[fi+7];scratch[p+8]=base[fi+8]
+      }else{
+       const t=tris[i],a=verts[t[0]],b=verts[t[1]],c=verts[t[2]]
+       scratch[p]=a[0];scratch[p+1]=a[1];scratch[p+2]=a[2]
+       scratch[p+3]=b[0];scratch[p+4]=b[1];scratch[p+5]=b[2]
+       scratch[p+6]=c[0];scratch[p+7]=c[1];scratch[p+8]=c[2]
+      }
+      pos[bin]=p+9
+     }
+    }
+    if(verts===g.base&&!targets.size&&(exercise||!lines.size)){
+     scratch.set(g.edgeFlat,pos[3]);pos[3]+=g.edgeFlat.length
+    }else{
+     const base=g.edgeFlat
+     for(let j=0;j<edges.length;j++){
+      const bin=targets.has(j)?(picked?.has(j)?9:exercise?.round?3:8):!exercise&&lines.has(j)?4:3,p=pos[bin]
+      if(verts===g.base){const fi=j*6
+       scratch[p]=base[fi];scratch[p+1]=base[fi+1];scratch[p+2]=base[fi+2]
+       scratch[p+3]=base[fi+3];scratch[p+4]=base[fi+4];scratch[p+5]=base[fi+5]
+      }else{
+       const e=edges[j],a=verts[e[0]],b=verts[e[1]]
+       scratch[p]=a[0];scratch[p+1]=a[1];scratch[p+2]=a[2]
+       scratch[p+3]=b[0];scratch[p+4]=b[1];scratch[p+5]=b[2]
+      }
+      pos[bin]=p+6
+     }
+    }
+    if(!exercise)for(const j of vs){
+     const p=pos[5],v=verts[j]
+     scratch[p]=v[0];scratch[p+1]=v[1];scratch[p+2]=v[2];pos[5]=p+3
+    }
+   }
+   const data=scratch.subarray(0,total)
+   stats.uploads++;stats.uploadBytes+=total*4
    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
-   let offset=0
-   batches=bins.map(b=>{const start=offset;offset+=b.length/3;return [start,b.length/3]})
+   batches=start.map((f,k)=>[f/3,counts[k]/3])
    if(!gl.isContextLost())buffered={key,center,radius,surface,targets3d}
   }
   depth=radius
@@ -241,5 +361,5 @@ const viewport=gl&&(()=>{
   zoom=1;pan=[0,0];load(...frame)
  }
  reset()
- return {load,travel,reset}
+ return {load,travel,reset,stats}
 })()
