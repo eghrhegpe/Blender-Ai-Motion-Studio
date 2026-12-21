@@ -10,6 +10,8 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "engine"))
+from toolchain import BLENDER_ENV, find_blender
 
 
 def invoke(blender, script, *args, cwd):
@@ -86,11 +88,11 @@ def reopen(blender, model):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--blender", default=shutil.which("blender"))
+    p.add_argument("--blender", default=find_blender())
     p.add_argument("--other-blender", help="optional second Blender for cross-version parity")
     args = p.parse_args()
     if not args.blender:
-        p.error("pass --blender")
+        p.error(f"Blender not found: pass --blender or set {BLENDER_ENV}")
     with tempfile.TemporaryDirectory(prefix="native-replay-") as tmp:
         base = Path(tmp)
         for name, steps in (("cup", 21), ("skirt", 41)):

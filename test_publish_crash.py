@@ -77,6 +77,7 @@ class CrashTest(unittest.TestCase):
                 root = Path(tmp)
                 shutil.copy2(script, root / "studio.py")
                 (root / "engine").mkdir()
+                shutil.copy2(script.with_name("engine") / "toolchain.py", root / "engine" / "toolchain.py")
                 (root / "courses/demo").mkdir(parents=True)
                 (root / "courses/demo/demo.json").write_text("{}")
                 base = root / "build/demo"

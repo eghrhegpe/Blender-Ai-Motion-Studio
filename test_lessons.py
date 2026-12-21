@@ -8,6 +8,8 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / 'engine'))
+from toolchain import blender_command, launch_browser
 COURSES = {"cup": (21, 79, 2), "chair": (37, 146, 6), "desk": (64, 327, 8), "bow": (78, 288, 3)}
 
 
@@ -46,6 +48,9 @@ def playback(browser, html, count, cues):
     page.wait_for_function("!v.seeking && displayed===ir.steps[0].start+ir.steps[0].length-1")
     page.click("#backFrame")
     page.wait_for_function("!v.seeking && displayed===ir.steps[0].start+ir.steps[0].length-2")
+    # Buttons keep focus after a mouse click (Chromium on Windows/Linux); release it so the
+    # global frame-step shortcut owns ArrowRight, as it does for a user who clicks the canvas.
+    page.evaluate("document.activeElement?.blur?.()")
     page.keyboard.press("ArrowRight")
     page.wait_for_function("!v.seeking && displayed===ir.steps[0].start+ir.steps[0].length-1")
     page.click("#before")
@@ -89,9 +94,10 @@ def check(root, name, blender, browser):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--blender", default=shutil.which("blender") or "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+    parser.add_argument("--blender", default=blender_command())
     parser.add_argument("--existing", type=Path, help="inspect an already built studio root")
-    parser.add_argument("--edge", action="store_true", help="requires playwright and Microsoft Edge")
+    parser.add_argument("--browser", "--edge", dest="browser", action="store_true",
+                        help="also run Playwright playback checks (--edge kept as an alias); needs the dev group")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         root = (args.existing or Path(tmp)).resolve()
@@ -102,11 +108,11 @@ def main():
                 (root/"courses"/name).mkdir(parents=True)
                 shutil.copy2(ROOT/"courses"/name/(name+".json"), root/"courses"/name)
                 subprocess.run([sys.executable, "studio.py", "build", name, "--blender", args.blender], cwd=root, check=True)
-        if args.edge:
+        if args.browser:
             from playwright.sync_api import sync_playwright
             with sync_playwright() as pw:
-                browser = pw.chromium.launch(channel="msedge")
-                print("Edge", browser.version)
+                browser = launch_browser(pw)
+                print("Browser", browser.version)
                 for name in COURSES:
                     check(root, name, args.blender, browser)
                 browser.close()

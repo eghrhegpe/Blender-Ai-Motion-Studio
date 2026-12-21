@@ -2,10 +2,12 @@
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'engine'))
+from toolchain import launch_browser
 
 html = Path(sys.argv[1] if len(sys.argv)>1 else 'build/desk/output/desk/index.html')
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(channel='msedge')
+    browser = launch_browser(pw)
     page = browser.new_page(viewport=dict(width=1440, height=830))
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))

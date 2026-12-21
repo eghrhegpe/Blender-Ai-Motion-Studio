@@ -1,8 +1,18 @@
 import moderngl as gl,numpy as np
 from PIL import Image
-import os
-backend=os.environ.get("MOTION_STUDIO_GL_BACKEND")
-ctx=gl.create_standalone_context(**({"backend":backend} if backend else {}))
+import os,sys
+def _context():
+ """MOTION_STUDIO_GL_BACKEND wins; otherwise use the platform default and fall back to EGL on POSIX."""
+ requested=os.environ.get("MOTION_STUDIO_GL_BACKEND")
+ if requested:return gl.create_standalone_context(backend=requested)
+ try:return gl.create_standalone_context()
+ except Exception as first:
+  if os.name=="nt" or sys.platform=="darwin":raise
+  try:return gl.create_standalone_context(backend="egl")
+  except Exception:
+   raise RuntimeError("No OpenGL context: default backend and EGL both failed. "
+     "Set MOTION_STUDIO_GL_BACKEND (for example egl), install libEGL, or run under Xvfb.") from first
+ctx=_context()
 wh=(1920,1620)
 geo=ctx.texture(wh,4,dtype='f2')
 depth=ctx.depth_renderbuffer(wh)

@@ -2,6 +2,9 @@
 import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).with_name('engine')))
+from toolchain import blender_command
+
 def step(cmd, **kw):
     return dict(cmd=cmd,title=cmd,**kw)
 
@@ -26,7 +29,7 @@ with tempfile.TemporaryDirectory() as temp:
     # EXIT must dispatch outside the BMesh edit handler and persist Object Mode.
     topo = preview([step('ADD'), step('TAB'), step('FACE', normal='+Z'), step('EXIT')])
     assert list(map(len, topo[2]['sel'])) == [4, 4, 1] and topo[3] is None
-    blender = shutil.which('blender') or 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'
+    blender = blender_command()
     subprocess.run([blender, '-b', '--factory-startup', root/'build/probe/preview/output/probe/model.blend',
                     '--python-exit-code', '1', '--python-expr',
                     "import bpy; o=bpy.context.object; m=o.data; "

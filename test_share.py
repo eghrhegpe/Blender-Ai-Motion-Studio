@@ -2,6 +2,8 @@
 from pathlib import Path
 import json, shutil, subprocess, sys, tempfile, zipfile
 
+from PIL import Image
+
 root = Path(__file__).resolve().parent
 FPS = 30
 
@@ -9,6 +11,28 @@ FPS = 30
 def streams(path):
     out = subprocess.check_output(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', str(path)])
     return json.loads(out)['streams']
+
+
+def check_animated_webp(path, frame_limit):
+    """Decode an animated WebP with Pillow (ffmpeg < 5 cannot read animated WebP).
+
+    ffmpeg's libwebp_anim encoder may merge identical consecutive frames, so the decoded count
+    is bounded by the GIF frame count rather than equal to it; every frame must still decode.
+    """
+    with Image.open(path) as im:
+        assert im.format == 'WEBP' and im.size == (480, 537), (im.format, im.size)
+        assert getattr(im, 'is_animated', False), path
+        decoded = 0
+        try:
+            while True:
+                im.load()
+                decoded += 1
+                assert decoded <= frame_limit + 1, (path, decoded, frame_limit)
+                im.seek(im.tell() + 1)
+        except EOFError:
+            pass
+    assert decoded >= 1, path
+    return decoded
 
 
 def run(work, action, *options, success=True):
@@ -62,7 +86,7 @@ with tempfile.TemporaryDirectory() as folder:
             head = fp.read(16)
         assert head[:4] == b'RIFF' and head[8:12] == b'WEBP' and head[12:16] == b'VP8X', head
         subprocess.run(['ffmpeg', '-v', 'error', '-xerror', '-i', str(gif), '-f', 'null', '-'], check=True)
-        subprocess.run(['ffmpeg', '-v', 'error', '-xerror', '-i', str(webp), '-f', 'null', '-'], check=True)
+        check_animated_webp(webp, entry['frames'])
         # vertical: 1080x1920 h264 + aac, one clip per step with exactly the step frames
         vert = share / entry['vertical']
         assert entry['vertical'] == f'vertical/step-{idx:02d}.mp4' and vert.stat().st_size == entry['vertical_bytes'] > 5000
@@ -94,7 +118,7 @@ with tempfile.TemporaryDirectory() as folder:
         head = fp.read(16)
     assert head[:4] == b'RIFF' and head[8:12] == b'WEBP' and head[12:16] == b'VP8X', head
     subprocess.run(['ffmpeg', '-v', 'error', '-xerror', '-i', str(fg), '-f', 'null', '-'], check=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-xerror', '-i', str(fw), '-f', 'null', '-'], check=True)
+    check_animated_webp(fw, total_gif_frames)
     fv = share / merged['vertical']
     assert fv.stat().st_size == merged['vertical_bytes'] > 5000
     fstreams = streams(fv)

@@ -2,12 +2,14 @@ from pathlib import Path
 import argparse, contextlib, hashlib, json, os, shutil, subprocess, sys, tempfile, time, zipfile
 
 root = Path(__file__).resolve().parent
+sys.path.insert(0, str(root/"engine"))
+from toolchain import blender_command
 cli = argparse.ArgumentParser()
 cli.add_argument("action", choices=["preview","build","pack"])
 cli.add_argument("course", choices=sorted(p.stem for p in (root/"courses").glob("*/*.json") if p.parent.name==p.stem))
 cli.add_argument("--version")
 cli.add_argument("--dest", type=Path, default=root/"releases")
-cli.add_argument("--blender",default=shutil.which("blender") or "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+cli.add_argument("--blender",default=blender_command())
 cli.add_argument("--share", nargs="?", const="all", choices=["all","gif","vertical"],
                  help="build only: also render share derivatives (per-step and merged full-lesson GIF/WebP strips, per-step and merged 1080x1920 vertical clips)")
 args = cli.parse_args()

@@ -31,7 +31,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 在 Blender 里打开 `bow-replay-out/model.blend`。生成的 `bow-replay.py` 可单独带走。想看完整跟练页，按下面的构建要求准备环境后，运行 `python studio.py build bow`，再打开 `build/bow/output/bow/index.html`。
 
 ## 构建与打包课程
-在 Windows 项目根目录运行。需要 Python 3.14、Blender 5.2、微软雅黑、OpenGL 3.3、FFmpeg、Node.js。默认从 PATH 或标准安装目录寻找 Blender，支持用 --blender 指定 exe。Python 依赖声明在 `pyproject.toml` 的 `[dependency-groups]` 中（PEP 735，`pip >= 25.1` 支持 `--group`）：`runtime` 是运行、构建与打包课程所需，`dev` 在其上追加浏览器回归测试用的 Playwright。
+在项目根目录运行，支持 Windows、macOS 与无窗口 Linux。需要 Python 3.12+、Blender 5.2、中文字体（Windows 微软雅黑；Linux Noto Sans CJK SC；macOS 苹方/冬青黑体）、OpenGL 3.3、FFmpeg、Node.js。默认依次从环境变量 `MOTION_STUDIO_BLENDER`、PATH、标准安装位置寻找 Blender，也可用 `--blender` 指定 exe 或命令。Python 依赖声明在 `pyproject.toml` 的 `[dependency-groups]` 中（PEP 735，`pip >= 25.1` 支持 `--group`）：`runtime` 是运行、构建与打包课程所需，`dev` 在其上追加浏览器回归测试用的 Playwright。云主机（Linux）的固定位置、环境清单与复现步骤见 [docs/CLOUD_DEV.md](docs/CLOUD_DEV.md)。
 
     python -m pip install --group runtime      # 只构建与打包课程
     python -m pip install --group dev          # 额外安装 Playwright，跑浏览器回归
@@ -45,7 +45,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 发布过程中如果程序被强制终止，下次对同一课程运行 `preview`、`build` 或 `pack` 时会先恢复。静音版替换前，恢复上一版；替换后，保留整套新版。若仍提示文件被占用，关闭正在打开发布目录或成品的应用后再运行同一命令。可用 `python -m unittest test_publish test_publish_crash` 复现进程终止与二次恢复；测试模拟目录被锁，不等于真实 Windows 或断电验证。
 
-无窗口 Linux 验证可设置 `MOTION_STUDIO_GL_BACKEND=egl`，并用 `MOTION_STUDIO_FONT`、`MOTION_STUDIO_FONT_BOLD` 指定可用的中文字体文件；字体合集可用 `MOTION_STUDIO_FONT_INDEX` 选字面。未设置时保持原 Windows 默认值。
+字体会按平台自动选择：Windows 用微软雅黑，Linux 用 Noto Sans CJK SC（字体合集自动挑简体字面），macOS 用苹方/冬青黑体。OpenGL 在无窗口 Linux 上默认后端失败时会自动回退到 EGL。仍可用 `MOTION_STUDIO_FONT`、`MOTION_STUDIO_FONT_BOLD` 指定中文字体文件，`MOTION_STUDIO_FONT_INDEX` 选字面，`MOTION_STUDIO_GL_BACKEND` 强制 GL 后端。
 
 ## 查看与存放课程
 
@@ -156,10 +156,11 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 
 ## 回归测试
 
-- `python test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。
+- 跨平台一键入口：`python run_tests.py` 依次运行默认离线套件（不需要浏览器或预构建成品）；加 `--browser` 追加一个两步合成课的浏览器键盘与回放冒烟，加 `--full` 追加四门正式课的完整构建。可用 `--blender`、`--browser-path` 指定程序路径。
+- `python test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。`python test_toolchain.py` 覆盖 Blender、浏览器、字体与 GL 后端的跨平台发现规则。
 - `python test_edits.py` 还会重开四步 EXIT 样例，检查对象模式和网格。将指定 Blender 所在目录放到 PATH 开头可切换版本。
 - `python test_lessons.py` 在临时副本内完整构建 cup、chair、desk、bow，重开模型并全量解码有声、静音视频。可加 `--blender <exe绝对路径>`。课程变更后复核脚本中的预期步数、暂停点和对象数。
-- 浏览器回归测试先执行 `python -m pip install --group dev` 并确认已安装 Microsoft Edge（测试以 `channel="msedge"` 驱动系统 Edge，不需要再执行 `playwright install`）。`python test_lessons.py --edge` 检查全部暂停点的顺序与范围，并抽测逐键暂停、下一步、重播、变速及跳至末步播放结束；加 `--existing .` 可只检查当前目录已有的构建结果，跳过重建。同一组依赖还供 `test_focus.py`、`test_transfer.py`、`test_practice.py`、`test_viewer_keyboard.py` 使用，把生成的 `index.html` 路径作为参数。
+- 浏览器回归测试先执行 `python -m pip install --group dev`。默认 Windows 驱动系统 Edge（`channel="msedge"`），Linux/macOS 自动寻找系统 Chromium/Chrome/Edge，也可用 `MOTION_STUDIO_BROWSER` 指定可执行文件或 channel；不需要再执行 `playwright install`。`python test_lessons.py --browser`（旧参数 `--edge` 仍可用）检查全部暂停点的顺序与范围，并抽测逐键暂停、下一步、重播、变速及跳至末步播放结束；加 `--existing .` 可只检查当前目录已有的构建结果，跳过重建。同一组依赖还供 `test_focus.py`、`test_transfer.py`、`test_practice.py`、`test_viewer_keyboard.py` 使用，把生成的 `index.html` 路径作为参数。
 
 ## 逐帧跟练
 

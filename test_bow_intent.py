@@ -3,12 +3,13 @@ import argparse
 import copy
 import json
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "engine"))
+from toolchain import BLENDER_ENV, blender_command
 
 
 def run(cmd):
@@ -18,7 +19,7 @@ def run(cmd):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--blender", default=shutil.which("blender"), required=not shutil.which("blender"))
+    cli.add_argument("--blender", default=blender_command(), help=f"defaults to {BLENDER_ENV} or the standard install")
     args = cli.parse_args()
     source = json.loads((ROOT / "courses/bow/bow.json").read_text(encoding="utf-8"))
     full_lesson = copy.deepcopy(source)

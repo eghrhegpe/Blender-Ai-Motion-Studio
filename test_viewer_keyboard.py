@@ -1,10 +1,15 @@
 """Browser smoke for keyboard ownership in a generated local course.
-Pass index.html and optionally a Chromium executable (otherwise use Edge).
+Pass index.html and optionally a Chromium executable (otherwise pick the platform browser:
+Edge on Windows, system Chrome/Chromium on Linux/macOS, or MOTION_STUDIO_BROWSER).
 """
 import argparse
 from pathlib import Path
+import sys
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "engine"))
+from toolchain import BROWSER_ENV, launch_browser
 
 
 def test_keyboard(page, html):
@@ -46,11 +51,14 @@ def test_keyboard(page, html):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("html", type=Path)
-    cli.add_argument("--chromium", type=Path)
+    cli.add_argument("--chromium", type=Path,
+                     help=f"browser executable; defaults to {BROWSER_ENV} or the platform browser")
     args = cli.parse_args()
     with sync_playwright() as pw:
-        launch = {"executable_path": args.chromium} if args.chromium else {"channel": "msedge"}
-        browser = pw.chromium.launch(**launch)
+        if args.chromium:
+            browser = pw.chromium.launch(executable_path=str(args.chromium))
+        else:
+            browser = launch_browser(pw)
         page = browser.new_page()
         test_keyboard(page, args.html)
         browser.close()

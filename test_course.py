@@ -3,6 +3,8 @@ from pathlib import Path
 import hashlib, json, os, shutil, subprocess, sys, tempfile, zipfile
 
 root = Path(__file__).resolve().parent
+sys.path.insert(0, str(root/'engine'))
+from toolchain import blender_command
 with tempfile.TemporaryDirectory() as folder:
     work = Path(folder)
     shutil.copytree(root/'engine', work/'engine', ignore=shutil.ignore_patterns('__pycache__'))
@@ -40,7 +42,7 @@ with tempfile.TemporaryDirectory() as folder:
             script = isolated/'独立回放.py'
             script.write_bytes(package.read('replay.py'))
             out_replay = isolated/'新文件夹'
-            blender = shutil.which('blender') or 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'
+            blender = blender_command()
             env = {k:v for k,v in os.environ.items() if k not in ('PYTHONHOME','PYTHONPATH')}
             subprocess.run([blender,'-b','--factory-startup','--python-exit-code','1','--python',script,
                             '--','--output',out_replay],cwd=isolated,env=env,check=True,timeout=120)
