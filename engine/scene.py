@@ -24,7 +24,11 @@ presets={
  'FRONT':('小键盘1',['切到正视图检查轮廓']),
  'CHECKER':('F3 间隔式弃选 Enter',['打开搜索框','输入 间隔式弃选','确认：隔一个选一个']),
  'RAD':('F9 次半径 0.2 Enter',['调整上一步操作','点选数值框','输入 0.2 米','确认'])}
-edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT'})|{'BEVEL','I','E'}
+edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT'})|{'BEVEL','I','E','PS','SPLIT'}
+materials=L.get('materials',[])
+if len(materials)>8:raise ValueError('At most 8 materials')
+for m in materials:
+ if not m.get('name') or not (isinstance(m.get('color'),list) and len(m['color'])==3):raise ValueError('Each material needs a name and color[r,g,b]')
 def compile_step(row,r):
  cmd=row['cmd']
  op,*args=cmd.split()
@@ -35,6 +39,8 @@ def compile_step(row,r):
   raise ValueError('axis requires an edge selector and X, Y or Z')
  if 'normal' in row and (op!='FACE' or row['normal'] not in ('+X','-X','+Y','-Y','+Z','-Z')):
   raise ValueError('normal requires FACE and a signed local axis')
+ if row.get('boundary') and op!='LOOP':
+  raise ValueError('boundary is only valid on LOOP')
  if op in (*primitives,*presets) and args:raise ValueError(cmd)
  if op in primitives:
   keys=['Shift+A','网格',primitives[op]]
@@ -61,6 +67,31 @@ def compile_step(row,r):
   if len(args)!=1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or float(args[0])<=0:raise ValueError(cmd)
   keys=['F9','半径',args[0],'Enter']
   hints=hints or ['调整上一步操作','点选半径数值框','输入 '+args[0]+' 米','确认']
+ elif op=='PS':
+  if len(args)!=2 or any(not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',a) or float(a)<=0 for a in args):raise ValueError(cmd)
+  keys=['O','S',args[0],'Enter']
+  hints=hints or ['开启比例编辑','等比缩放',f'缩放至 {float(args[0])*100:g}%','确认']
+ elif op=='SPLIT':
+  if args:raise ValueError(cmd)
+  keys=['P','分离','选中项']
+  hints=hints or ['打开分离菜单','选「分离」','选「选中项」']
+ elif op=='MAT':
+  if len(args)!=1 or not args[0].isdigit() or int(args[0])>=len(materials):raise ValueError(cmd)
+  slot=int(args[0]);name=materials[slot]['name']
+  keys=['材质属性',name,'指定']
+  hints=hints or ['打开材质属性','选「'+name+'」材质槽','点「指定」']
+ elif op=='PICK':
+  if len(args)!=1:raise ValueError(cmd)
+  keys=['选择',args[0]]
+  hints=hints or ['在视口中点选物体',args[0]+' 成为活动物体']
+ elif op=='WIRE':
+  if args:raise ValueError(cmd)
+  keys=['Shift+Alt+Z']
+  hints=hints or ['叠加线框检查布线']
+ elif op=='SOLID':
+  if len(args)!=1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or float(args[0])<=0:raise ValueError(cmd)
+  keys=['添加修改器','生成','实体化']
+  hints=hints or ['打开修改器菜单','展开「生成」','添加实体化']
  elif op in ('G','S','R','D','I','E'):
   axis=args[0] if len(args)==2 else ''
   if op=='I' and len(args)!=1:raise ValueError(cmd)
@@ -78,8 +109,9 @@ def compile_step(row,r):
   hints=hints or [action,*([('绕 ' if op=='R' else '沿 ')+axis+' 轴'] if axis else []),amount,'确认']
  else:raise ValueError(cmd)
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
- return dict(expect=row.get('expect',{}),near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),segments=row.get('vertices',32),keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))
-def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6}.get(op,2)
+ return dict(expect=row.get('expect',{}),near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))
+def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
+ "PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"PICK":2.4,"WIRE":3.2}.get(op,2)
 for r,ch in enumerate(R):
  offsets.append(len(S))
  for row in ch['steps']:
@@ -92,14 +124,16 @@ if any(st['op']=='RAD' and S[i-1]['op']!='TOR' for i,st in enumerate(S)):
 if any(st['op']=='CRAD' and S[i-1]['op']!='CIRC' for i,st in enumerate(S)):
  raise ValueError('CRAD needs CIRC immediately before it')
 editing=False
+free=('G','S','R','TOP','FRONT','MAT','PICK','WIRE','SOLID')
 for step in S:
  op=step['op']
  # TAB..EXIT 成对；G/S/R 两种模式都可用（裙课的编辑模式子集缩放）；TOP/FRONT 只切视角
  step['in_edit']=editing or op=='TAB'
- if (op in edit_ops and op!='TAB')!=editing and op not in ('G','S','R','TOP','FRONT'):
+ if (op in edit_ops and op!='TAB')!=editing and op not in free:
   raise ValueError('Check edit mode before '+op)
+ if op in ('PICK','WIRE','SOLID') and editing:raise ValueError(op+' needs Object Mode')
  if op=='TAB':editing=True
- if op=='EXIT':editing=False
+ if op in ('EXIT','SPLIT'):editing=False
 if editing:raise ValueError('Finish with EXIT')
 end=starts[-1]+2
 def ease(t):
