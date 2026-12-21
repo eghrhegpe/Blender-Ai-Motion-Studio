@@ -250,6 +250,10 @@ Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤�
 
 share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta.json（步骤标题、按键、提示、每个 cue 的帧号与行号），只用 ffmpeg 与 Pillow，不创建 OpenGL 上下文。主视频的逐帧渲染、1440×810 契约与页面完全没动；换版式只需改 share.py 里的 compact_frame / vertical_frame；单步与合并版共用同一套 `encode_gif` / `encode_vertical`（传入一段或多段步骤计划）。`python test_share.py` 在临时目录用三步课验证单步与合并版 GIF/WebP/1080×1920 竖屏/清单、pack 收录与两种 `--only` 模式。
 
+## 社区与许可
+
+项目自有源码采用 [MIT 许可证](LICENSE)，课程、独立文档、图片、视频等素材不在该授权内，详见[许可范围](LICENSE-SCOPE.md) 与[素材出处](docs/SOURCES.md)。参与贡献前请阅读 [贡献指南](CONTRIBUTING.md) 与 [行为准则](CODE_OF_CONDUCT.md)；安全漏洞请按 [安全策略](SECURITY.md) 私下报告；无障碍目标、已知障碍与反馈方式见 [无障碍声明](ACCESSIBILITY.md)。
+
 ## 灵感来源
 
 项目受 [AI All-Round Bench 的几何建模任务](https://github.com/Wendystar0628/AI-All-Round-Bench)及[相关演示视频](<https://www.bilibili.com/video/BV1aAyFzjEjT/?spm_id_from=333.788.recommend_more_video.-1&trackid=web_related_0.router-related-2479604-9kkcc.1797861597973.670>)启发。
