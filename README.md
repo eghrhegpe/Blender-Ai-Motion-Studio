@@ -17,7 +17,7 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 
 **按任务找入口：**[写课程](#写一节课) · [原生重放](#复现这个蝴蝶结) · [构建与打包](#构建与打包课程) · [整理课程库](#查看与存放课程) · [逐帧跟练](#逐帧跟练) · [生成分享素材](#分享素材)。
 
-[构建性能与复现](docs/PERFORMANCE.md) · [课程节奏与成片记录](docs/COURSE-PACING.md)
+[构建性能与复现](docs/PERFORMANCE.md) · [课程节奏与成片记录](docs/COURSE-PACING.md) · [架构边界](docs/ARCHITECTURE.md) · [素材出处](docs/SOURCES.md)
 
 给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数、查看器操作和技术约定仍以本文档为准。
 

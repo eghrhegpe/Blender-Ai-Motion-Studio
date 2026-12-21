@@ -1,0 +1,45 @@
+# 架构边界：从课件源到正式交付
+
+[项目首页和使用命令](../README.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md) · [构建性能与复现](PERFORMANCE.md) · [素材出处](SOURCES.md)
+
+Motion Studio 不重新实现 Blender。它把可执行的建模步骤做成能看、能跟练、能从空场景复现的课程。
+
+```text
+courses/<课程>/<课程>.json
+  ↓ 课件步骤、提示、预期结果
+scene.py / Blender 中的 export.py
+  ↓ 原生几何与拓扑快照
+check.py ── 对照选区、几何与暂停点
+  ↓
+timeline.py / lesson_ir.py ── 整数帧、步骤、按键、动作相位
+  ├─ film / cut / gpu → 指定帧与正式视频
+  └─ web_track / page → 离线跟练页与自由观察
+  ↓
+studio.py build / pack → 带凭据的成品和独立 Blender 回放
+```
+
+## 谁负责什么
+
+| 层 | 事实来源与边界 |
+| --- | --- |
+| 建模与校验 | [Blender 导出](../engine/export.py)产生几何、拓扑和建模结果；[几何校验](../engine/check.py)验证声明的预期。教学画面通过不等于 Blender 的原生 GUI 操作已验收。 |
+| 教学时间 | [时间轴](../engine/timeline.py)定义按键与暂停节奏，[Lesson IR](../engine/lesson_ir.py)统一帧采样。视频与[网页轨道](../engine/web_track.py)共用它；自由观察不负责重新求解 Blender 模型。 |
+| 画面 | [指定帧与正式视频](../engine/cut.py)共用取景、合成和转场。GPU 渲染、视口高亮和教学插值只解释「怎么看」，不修改源快照。 |
+| 交付 | [构建与打包](../studio.py)检查冻结输入和产物凭据。正式离线包包含独立回放；草稿帧不是发布产物，不能代替整课解码和发布验收。 |
+
+同一课程命令使用同一把锁。构建中间产物在 `build/`；对外分发使用 `pack` 的离线 ZIP。不从预览结果补写正式回执，也不把旧快照冒充新版本验证。
+
+## 改动后先验证哪一层
+
+| 改动 | 先验证 | 正式交付前 |
+| --- | --- | --- |
+| 仅改标题或片头片尾文案 | 用 `frames --frame` 检查首屏、最长标题、章边、片尾，复用已核验草稿快照。 | 文案烧进视频或网页，发布新版仍需完整构建和打包。 |
+| 改建模命令、选区、拓扑或 Blender 版本 | 独立原生回放、几何校验及正负样本；换 Blender 版本必须用新目录，不以草稿缓存命中作证。 | 检查成品、暂停点及离线回放。 |
+| 改节奏、镜头或渲染 | 固定代表帧核对画面、时间轴对照；性能改动跑短探针，标清渲染后端和样本。 | 视频与网页同步、完整解码和打包。不同帧数的总时长不算同口径提速。 |
+| 仅改 README 宣传或实测记录 | 核对图片、链接、数字的版本与口径。 | 文档单独提交，不需要重出课件。 |
+
+## 外部参考：只借鉴边界，不引入依赖
+
+- **Manim Community**：只读查看了 [片段路径和连续编码](https://github.com/ManimCommunity/manim/blob/5668ba317124b52a3946ab26df4293488ff67fc3/manim/scene/scene_file_writer.py)与[缓存身份](https://github.com/ManimCommunity/manim/blob/5668ba317124b52a3946ab26df4293488ff67fc3/manim/utils/hashing.py)。值得借的是把后端、编码配置和渲染状态纳入片段身份。Motion Studio 若试分段，先取两个相邻章，仍从全课时间轴获取跨章取景、转场和音轨；不直接移植实现。
+- **Blender Studio Pipeline**：[环境固定与成品存放](https://studio.blender.org/tools/pipeline/getting-started)值得参考；当前不需要引入整套制片工具。
+- **OpenTimelineIO**：只有需要跨剪辑器交付时，再参考其[时间轴、片段与外部媒体引用](https://opentimelineio.readthedocs.io/en/v0.18.1/)；不替换 Lesson IR。
