@@ -94,7 +94,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - 首步 ADD、CYL、TOR 分别添加立方体、圆柱、圆环。object 可命名新物体。始终操作最后添加或复制的对象。
 - G X 1 移动，S 0.5 等比缩放，S Z 2 单轴缩放，R X -15 旋转，D Y -1.6 复制后移动。轴用全局 X、Y、Z，距离用米，角度用度。数值使用普通十进制，缩放为正。
 - 每步用 cmd 与 title。按键、提示、数值前缀、暂停点自动生成。hints 可逐行覆盖提示，长度与操作行数一致。view 如 [71,14] 指定方位角与仰角，从本步延续到下次变更。
-- 顶层 number 为字符串，subtitle、closing、summary 控制片头片尾。hero 为起始方位、结束方位、俯角。color 为三个 0–1 色值，material 可选 satin 或用于圆柱的 glaze。colors 可选，把物体名映射到三个 0–1 色值，片头片尾按物体分别上色，未列出的物体沿用 color。材质仅作视频预览。
+- 顶层 number 为字符串，subtitle、closing、summary 控制片头片尾。hero 为起始方位、结束方位、俯角。color 为三个 0–1 色值，material 可选 satin、用于圆柱的 glaze，或降低镜面高光、拉宽高光衰减以表现棉布的 fabric。colors 可选，把物体名映射到三个 0–1 色值，片头片尾按物体分别上色，未列出的物体沿用 color。材质仅作视频预览。
 - 后台 Blender 通过 bpy 和 BMesh 执行几何操作，保存网格快照和 model.blend。视频按快照重绘视口、鼠标轨迹和按键，画面不代表原生界面的点击命中测试。跟练页按预设时间暂停，不读取学员的 Blender 操作。成品带提示音，无旁白。
 
 ## 编辑模式：环切与倒角

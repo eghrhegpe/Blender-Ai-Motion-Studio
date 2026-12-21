@@ -223,7 +223,8 @@ def frame(t,view=None):
  info=overlay.editstate(i,q)
  edit=info is not None
  selected=0 if done or edit else len(a)
- im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints,mats)
+ fabric=L.get('material')=='fabric'
+ im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints,mats,fabric=fabric)
  if edit:overlay.paint(im,info,i,q,origin,vec)
  else:
   rec=overlay.topo[i]
@@ -237,7 +238,7 @@ def frame(t,view=None):
   off=np.array(vec(*target));scale=6
   perf.inc('film.magnifier')
   crop=(330,270,630,540)
-  detail=gpu.render(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[],None,mats,crop=crop)
+  detail=gpu.render(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[],None,mats,crop=crop,fabric=fabric)
   mode,pts,edges,faces,sel=info
   gpu.overlay(detail,pts,edges,faces,sel,mode,crop=crop)
   d=ImageDraw.Draw(im);x,y=np.array(origin)+off
