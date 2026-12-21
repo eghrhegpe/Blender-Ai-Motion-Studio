@@ -60,6 +60,10 @@ def main():
         assert 1.02 <= accepted["inner_floor_z"] <= 1.06
         assert accepted["underside_z"] <= 0.005
         assert accepted["cavity_depth"] > 0.80
+        assert 0.35 <= accepted["cavity_volume_m3"] <= 0.80
+        assert 0.004 <= accepted["min_wall_thickness_m"] <= 0.03
+        assert accepted["control_rings"] >= 14
+        assert len(accepted["control_profile"]) == 9
         assert accepted["stem_waist_ratio"] <= 0.20
         assert 0.35 <= accepted["foot_flat_radius_15mm"] <= 0.46
         assert accepted["foot_flat_radius_2mm"] <= 0.06   # not a truly flat foot
