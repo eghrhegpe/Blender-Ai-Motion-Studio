@@ -23,6 +23,13 @@ ir=compile_track(pieces,frames)
 guide_steps(ir["steps"],overlay.topo,pieces,frames)
 plan_camera(ir,pieces,frames)
 (out/'lesson.ir.json').write_text(json.dumps(ir),encoding='utf8')
+# Compact step metadata for share derivatives (engine/share.py); keeps them free of GL/Blender imports.
+meta=dict(title=L['title'],number=L.get('number','01'),subtitle=L.get('subtitle',''),closing=L.get('closing',''),
+          summary=L.get('summary',''),color=L['color'],fps=FPS,chapters=[r['title'] for r in R],
+          steps=[dict(index=i,chapter=st['chapter'],title=st['title'],op=st['op'],keys=st['keys'],hints=st['hints'],
+                      start=ir['steps'][i]['start'],length=ir['steps'][i]['length'],
+                      cues=[[c.frame,c.row,c.text] for c in events[i]]) for i,st in enumerate(S)])
+(out/'lesson.meta.json').write_text(json.dumps(meta,ensure_ascii=False),encoding='utf8')
 payload=json.dumps([pieces,frames,ir],separators=(',',':')).replace('<',r'\u003c')
 html="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__NAME__ · Blender 跟练</title>
 <style>"""+Path(__file__).with_name('viewer.css').read_text(encoding='utf8')+"""</style>
