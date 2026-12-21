@@ -266,7 +266,9 @@ def test_scene_cache_lru_and_memory(page):
       viewport.replacePiece('__lru_reset__', piece(0))
       const s = viewport.stats
       const fields = ['sceneBuilds', 'sceneHits', 'evictions', 'sceneBytes',
-        'pieceBytes', 'scratchCapacityBytes', 'peakCacheBytes', 'uploads', 'uploadBytes']
+        'pieceBytes', 'scratchCapacityBytes', 'peakCacheBytes', 'uploads', 'uploadBytes',
+        'staticUploads', 'staticUploadBytes', 'dynamicUploads', 'dynamicUploadBytes',
+        'staticGpuBytes', 'peakStaticGpuBytes']
       window.__lruProbe = {originalLen, poses, fields,
         baseline: Object.fromEntries(fields.map(k => [k, s[k]]))}
       return {originalLen, poses, fields,
@@ -283,6 +285,7 @@ def test_scene_cache_lru_and_memory(page):
               const after = Object.fromEntries(probe.fields.map(k => [k, s[k]]))
               const d = Object.fromEntries(probe.fields.map(k => [k, after[k] - before[k]]))
               return {delta: d, sceneBytes: after.sceneBytes, peak: after.peakCacheBytes,
+                staticGpuBytes: after.staticGpuBytes, peakStaticGpuBytes: after.peakStaticGpuBytes,
                 resident: after.pieceBytes + after.sceneBytes + after.scratchCapacityBytes}
             }""", pose)
             steps.append(step)
@@ -300,13 +303,22 @@ def test_scene_cache_lru_and_memory(page):
         assert steps[4]["delta"]["sceneBuilds"] == 1, steps[4]
         assert steps[4]["delta"]["evictions"] == 1, steps[4]
         assert steps[4]["sceneBytes"] > 0, steps[4]
-        assert steps[4]["delta"]["uploads"] == 1, steps[4]
-        assert steps[4]["delta"]["uploadBytes"] > 0, steps[4]
-        # Returning to the evicted first snapshot rebuilds it (no stale reuse).
+        # Cold snapshots upload their static VBO once plus one dynamic buffer.
+        for i in range(5):
+            assert steps[i]["delta"]["staticUploads"] == 1, (i, steps[i])
+            assert steps[i]["delta"]["dynamicUploads"] == 1, (i, steps[i])
+            assert steps[i]["delta"]["uploads"] == 2, (i, steps[i])
+            assert steps[i]["delta"]["staticUploadBytes"] > 0, (i, steps[i])
+            assert steps[i]["delta"]["staticUploadBytes"] == steps[i]["delta"]["uploadBytes"] - steps[i]["delta"]["dynamicUploadBytes"], (i, steps[i])
+        # Returning to the evicted first snapshot rebuilds and reuploads it (no stale GPU buffer).
         assert steps[5]["delta"]["sceneBuilds"] == 1, steps[5]
         assert steps[5]["delta"]["sceneHits"] == 0, steps[5]
         assert steps[5]["delta"]["evictions"] == 1, steps[5]
-        assert steps[5]["delta"]["uploads"] == 1, steps[5]
+        assert steps[5]["delta"]["staticUploads"] == 1, steps[5]
+        assert steps[5]["delta"]["dynamicUploads"] == 1, steps[5]
+        assert steps[5]["delta"]["uploads"] == 2, steps[5]
+        assert steps[-1]["staticGpuBytes"] <= steps[3]["staticGpuBytes"], steps[-1]
+        assert steps[-1]["peakStaticGpuBytes"] >= steps[-1]["staticGpuBytes"], steps[-1]
         for step in steps:
             assert step["peak"] >= step["resident"], step
         assert steps[-1]["peak"] > 0, steps[-1]
@@ -317,6 +329,68 @@ def test_scene_cache_lru_and_memory(page):
           if (probe) geometry[1].splice(probe.originalLen)
           viewport.replacePiece('__lru_cleanup__', [[], [], []])
           delete window.__lruProbe
+        }""")
+
+
+def test_static_vbo_reuse_across_poses(page):
+    """A snapshot's static VBO uploads once; pose changes only upload dynamic data."""
+    setup = page.evaluate("""() => {
+      for (const id of ['focusMode', 'isolate', 'wire']) {
+        const el = document.querySelector('#' + id)
+        if (el.getAttribute('aria-pressed') === 'true') el.click()
+      }
+      exercise = null
+      const verts = [[0,0,0],[1,0,0],[0,1,0]], edge = [[0,1],[1,2],[2,0]], tri = [[0,1,2,0]]
+      const shifted = dx => verts.map(([x,y,z]) => [x + dx,y,z])
+      viewport.replacePiece('__vbo_static__', [shifted(-3), edge, tri])
+      viewport.replacePiece('__vbo_active__', [verts, edge, tri])
+      window.__vboLen = geometry[1].length
+      geometry[1].push([['__vbo_static__','static'], ['__vbo_active__','active']])
+      const snap = window.__vboLen + 1, n = window.__vboLen
+      window.__vboPose = [0, n, snap, null, null]
+      const s = viewport.stats
+      const fields = ['sceneBuilds', 'sceneHits', 'uploads', 'uploadBytes',
+        'staticUploads', 'staticUploadBytes', 'dynamicUploads', 'dynamicUploadBytes',
+        'staticGpuBytes', 'peakStaticGpuBytes']
+      window.__vboFields = fields
+      window.__vboBase = Object.fromEntries(fields.map(k => [k, s[k]]))
+      return {snap, n}
+    }""")
+    shots = []
+    deltas = []
+    try:
+        for dx in (0, 0.25, 0.5):
+            step = page.evaluate("""(dx) => {
+              const pose = window.__vboPose, fields = window.__vboFields, s = viewport.stats
+              const before = Object.fromEntries(fields.map(k => [k, s[k]]))
+              pose[3] = [[dx,0,0],[1+dx,0,0],[dx,1,0]]
+              pose[4] = [[], [], []]
+              show(pose[1], [pose[0], pose[1], pose[2], pose[3], pose[4]])
+              const after = Object.fromEntries(fields.map(k => [k, s[k]]))
+              return {delta: Object.fromEntries(fields.map(k => [k, after[k] - before[k]])),
+                staticGpu: after.staticGpuBytes, peakStatic: after.peakStaticGpuBytes}
+            }""", dx)
+            deltas.append(step)
+            shots.append(page.locator("#model").screenshot())
+        first = deltas[0]["delta"]
+        assert first["staticUploads"] == 1 and first["dynamicUploads"] == 1, deltas[0]
+        assert first["uploads"] == 2, deltas[0]
+        assert first["staticUploadBytes"] > 0 and first["dynamicUploadBytes"] > 0, deltas[0]
+        assert deltas[0]["staticGpu"] == first["staticUploadBytes"], deltas[0]
+        assert deltas[0]["peakStatic"] >= deltas[0]["staticGpu"], deltas[0]
+        for step in deltas[1:]:
+            d = step["delta"]
+            assert d["sceneBuilds"] == 0 and d["sceneHits"] == 1, d
+            assert d["staticUploads"] == 0 and d["staticUploadBytes"] == 0, d
+            assert d["dynamicUploads"] == 1 and d["uploads"] == 1, d
+            assert d["staticGpuBytes"] == 0, d
+            assert step["staticGpu"] == deltas[0]["staticGpu"], step
+        assert shots[0] != shots[1] and shots[1] != shots[2], "pose uploads must still redraw"
+    finally:
+        page.evaluate("""() => {
+          if (window.__vboLen !== undefined) geometry[1].splice(window.__vboLen)
+          viewport.replacePiece('__vbo_cleanup__', [[], [], []])
+          delete window.__vboLen; delete window.__vboPose; delete window.__vboFields; delete window.__vboBase
         }""")
 
 
@@ -441,6 +515,7 @@ if __name__ == "__main__":
         test_static_scene_reuse(page)
         test_upload_and_memory_contract(page)
         test_scene_cache_lru_and_memory(page)
+        test_static_vbo_reuse_across_poses(page)
         test_dense_blind_pick(page)
         test_dense_blind_projection_reuse(page)
         test_shared_piece_components(page)
