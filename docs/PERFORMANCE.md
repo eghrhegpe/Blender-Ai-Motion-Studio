@@ -103,6 +103,16 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 
 复验：`python -m unittest test_perf_contract test_perf_verdict test_frame_preview test_publish`。
 
+### 1.7 长课放大镜与跟练提示
+
+- **放大镜选区**：叠层也按最终可见窗口读回，仍以全尺寸绘制、保持原深度与采样相位。真实裙课放大镜的 RGBA 读回从 12,441,600 降为 1,332,736 字节；7 张真实放大镜帧和 9 张普通对照帧，完整画面 RGB 均一致。该数字只统计放大镜选区层，不代表整帧加速。
+- **背景着色**：空背景不参与模型轮廓判定，不取无效材质或轮廓样本。地面、接触阴影、几何区域的 AO、4 次子像素采样均保留。材质和轮廓固定用最近邻、0 级纹理。
+- **跟练页提示**：固定相机下只更新黄色选边的 WebGL 脉冲，不重新布局静止提示；换视角、换姿态、缩放、悬停及练习模式仍响应。真实裙课第 13 步的 12 帧 Chromium 对照：提示重绘 12→0，uniform 位置查询 264→0，GL 绘制 84→84；3 张对照画布 PNG 一致。未以此推出浏览器墙钟收益。
+
+复验：`python -m unittest test_perf_contract test_perf_verdict`；
+浏览器：`python run_tests.py --browser`（参见浏览器依赖配置）。
+正式裙课复验使用 `MOTION_STUDIO_RENDER_STATS=1 python studio.py build skirt`、相同 Blender 和 GL 后端；以 FFprobe 核对帧数，不把相机轨迹项数当视频帧数。
+
 ## 2. 文件与计数器
 
 | 文件 | 作用 |

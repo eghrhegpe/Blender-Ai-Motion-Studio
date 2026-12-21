@@ -103,6 +103,40 @@ def test_resident_pose(page):
     assert page.evaluate("() => { uploads = 0; cancelPractice(); return uploads }") == 1
 
 
+def test_stable_view_redraw(page):
+    """Actual viewer redraws GL without repainting the stationary coach."""
+    result = page.evaluate("""() => {
+      const ring = document.querySelector('#snap')
+      const hidden = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden')
+      let paints = 0, draws = 0, lookups = 0
+      const draw = gl.drawArrays.bind(gl), lookup = gl.getUniformLocation.bind(gl)
+      gl.drawArrays = (...args) => { ++draws; return draw(...args) }
+      gl.getUniformLocation = (...args) => { ++lookups; return lookup(...args) }
+      Object.defineProperty(ring, 'hidden', {
+        get() { return hidden.get.call(this) },
+        set(value) { ++paints; hidden.set.call(this, value) },
+        configurable: true,
+      })
+      try {
+        const wire = document.querySelector('#wire')
+        wire.click()
+        wire.click()
+        const resident = [paints, draws > 0, lookups]
+        document.querySelector('#model').onwheel({deltaY: 30, preventDefault() {}})
+        const zoom = paints
+        document.querySelector('#home').click()
+        const reset = paints
+        document.querySelector('#model').onpointerleave()
+        return [resident, zoom, reset, paints]
+      } finally {
+        delete ring.hidden
+        gl.drawArrays = draw
+        gl.getUniformLocation = lookup
+      }
+    }""")
+    assert result == [[0, True, 0], 1, 2, 3], result
+
+
 def test_dense_blind_pick(page):
     result = page.evaluate("""() => {
       // Drive the real assist picker with projected geometry and a front face.
@@ -176,6 +210,7 @@ if __name__ == "__main__":
         page = browser.new_page()
         test_keyboard(page, args.html)
         test_resident_pose(page)
+        test_stable_view_redraw(page)
         test_dense_blind_pick(page)
         test_dense_blind_projection_reuse(page)
         browser.close()

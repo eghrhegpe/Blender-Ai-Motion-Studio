@@ -239,7 +239,7 @@ def frame(t,view=None):
   crop=(330,270,630,540)
   detail=gpu.render(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[],None,mats,crop=crop)
   mode,pts,edges,faces,sel=info
-  gpu.overlay(detail,pts,edges,faces,sel,mode)
+  gpu.overlay(detail,pts,edges,faces,sel,mode,crop=crop)
   d=ImageDraw.Draw(im);x,y=np.array(origin)+off
   d.ellipse((x-17,y-17,x+17,y+17),outline='#ffb54e',width=2)
   d.line((x+17,y,626,383),'#ffb54e',2)
