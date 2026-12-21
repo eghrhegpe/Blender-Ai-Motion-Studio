@@ -52,6 +52,8 @@ GATES = (
     ("test_native_replay.py", [sys.executable, "tests/test_native_replay.py"]),
     ("test_bow_intent.py", [sys.executable, "tests/test_bow_intent.py"]),
     ("test_goblet_intent.py", [sys.executable, "tests/test_goblet_intent.py"]),
+    ("test_goblet_mutations.py", [sys.executable, "tests/test_goblet_mutations.py"]),
+    ("test_goblet_variants.py", [sys.executable, "tests/test_goblet_variants.py"]),
     ("test_course.py", [sys.executable, "tests/test_course.py"]),
 )
 
