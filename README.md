@@ -1,6 +1,6 @@
 # Motion Studio · Blender 教学动画
 
-开发源在 D:\GameDev\projects\motion-studio。D:\GameDev\3D动画\开发 是同一目录的联接。不要把联接作为备份。工程不依赖旧会话路径。
+项目根目录为 D:\GameDev\projects\motion-studio。releases/ 存放发布包，archive/ 保存历史工程。两者都不纳入 Git，备份请复制整个项目目录。
 
 ## 运行
 使用 Windows、微软雅黑、Python 3.14、OpenGL 3.3、FFmpeg 和 Node.js。在本目录运行
@@ -10,7 +10,7 @@
     python studio.py build cup
     python studio.py pack cup --version V12
 
-预览在 courses/cup 下生成四帧。build 重新渲染有声和无声 MP4 及跟练页。pack 只打包现有文件，改过源码后先 build 并检查视频，再用新版本号发布。默认写入 D:\GameDev\3D动画\发布，可传 --dest 指定目录。已发布的同名目录拒绝覆盖。
+预览在 courses/cup 下生成四帧。build 重新渲染有声和无声 MP4 及跟练页。pack 只打包现有文件，改过源码后先 build 并检查视频，再用新版本号发布。默认写入 项目根目录下的 releases/，可传 --dest 指定目录。已发布的同名目录拒绝覆盖。
 
 ## 修改入口
 - courses/cup/cup.json 是操作序列。output/cup 里的 model.blend、mesh.json、topology.json 是对应的模型和渲染输入，随 Git 保存。

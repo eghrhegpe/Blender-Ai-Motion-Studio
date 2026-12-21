@@ -6,3 +6,6 @@ __pycache__/
 courses/*/output/*/index.html
 courses/*/output/*/cover.jpg
 .venv/
+
+/releases/
+/archive/

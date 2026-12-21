@@ -6,7 +6,7 @@ cli = argparse.ArgumentParser()
 cli.add_argument("action", choices=["preview","build","pack"])
 cli.add_argument("course", choices=["cup"])
 cli.add_argument("--version")
-cli.add_argument("--dest", type=Path, default=root.parent.parent/"3D动画"/"发布")
+cli.add_argument("--dest", type=Path, default=root/"releases")
 args = cli.parse_args()
 work = root/"courses"/args.course
 out = work/"output"/args.course
