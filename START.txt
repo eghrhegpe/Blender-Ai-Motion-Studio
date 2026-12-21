@@ -1,8 +1,13 @@
-Motion Studio V14
-斜背椅    releases\chair-V14\lesson.mp4
-陶瓷杯    releases\cup-V14\lesson.mp4
-跟练      打开对应目录的 index.html
-分发      发送对应目录的 offline.zip 结尾压缩包，完整解压后打开 index.html
-课程      courses\chair\chair.json 和 courses\cup\cup.json
-开发      README.md
-历史      releases 和 archive 保留旧版，需单独备份
+Motion Studio · 从这里开始
+
+已有课程：运行 python course_library.py，然后打开 releases/index.html。
+换了存放位置：运行 python course_library.py --dest "D:\课程成品"。
+可以整目录移动或备份，目录中的相对链接仍可使用；增删版本后重新生成索引。
+
+没有课程包：先看 README.md 的构建方式。
+自己跟练：打开版本目录里的 index.html。
+发给别人：发送对应离线 ZIP；请对方完整解压，再打开 index.html。
+继续编辑：打开 model.blend；要复现全过程，用同目录 replay.py。
+
+courses/ 是课程源，build/ 是中间构建，releases/ 是正式存档。
+本地成品不随 Git 下载，请单独备份。

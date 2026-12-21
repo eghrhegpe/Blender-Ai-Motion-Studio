@@ -81,7 +81,7 @@ function stepFrame(delta){
 $('backFrame').onclick=()=>stepFrame(-1)
 $('forwardFrame').onclick=()=>stepFrame(1)
 document.addEventListener('keydown',e=>{
- if(!['ArrowLeft','ArrowRight'].includes(e.key)||['SELECT','VIDEO'].includes(e.target.tagName))return
+ if(!['ArrowLeft','ArrowRight'].includes(e.key)||!courseShortcut(e))return
  e.preventDefault();stepFrame(e.key==='ArrowRight'?1:-1)
 })
 function present(f){

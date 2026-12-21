@@ -49,6 +49,14 @@ AI 根据建模目标研究方法、规划操作步骤，通过 Blender 的 Pyth
 
 无窗口 Linux 验证可设置 `MOTION_STUDIO_GL_BACKEND=egl`，并用 `MOTION_STUDIO_FONT`、`MOTION_STUDIO_FONT_BOLD` 指定可用的中文字体文件；字体合集可用 `MOTION_STUDIO_FONT_INDEX` 选字面。未设置时保持原 Windows 默认值。
 
+## 查看与存放课程
+
+运行 `python course_library.py`，然后双击 `releases/index.html`。课程库按课程与数字版本排列，把跟练页、离线 ZIP、可编辑模型和独立回放放在一起。用过 `studio.py pack --dest` 的话，生成索引时也传同一个 `--dest`。增删版本后重新运行；索引和版本子目录一起移动时仍可离线访问。
+
+- `courses/` 是可复现的课程源，随 Git 保存。
+- `build/` 是工作区，日常跟练和分发不要依赖它。
+- `releases/<课程>-<版本>/` 是正式成品，单独备份；跨机器分享用对应的离线 ZIP。查看器本身不联网、不搬文件，索引不代替回执或内容校验。
+
 ## 写一节课
 
 建立 courses/block/block.json，目录名和文件名相同，使用英文字母、数字和短横线。保存为 UTF-8。下面是可直接运行的完整脚本。
