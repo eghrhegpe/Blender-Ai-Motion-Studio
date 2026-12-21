@@ -15,6 +15,15 @@ def guide_steps(steps, topo, pieces, frames):
         op = step['op']
         key, name = frames[i][-1]
         points = pieces[key][0]
+        cue['operation'] = dict(op=op, object=name, args=step.get('args', []))
+        labels = {'BEVEL':'倒角', 'I':'内插', 'E':'挤出', 'CUT':'环切'}
+        if i and op in labels and frames[i-1][-1][1] == name:
+            before = pieces[frames[i-1][-1][0]]
+            dv, de = [len(pieces[key][k])-len(before[k]) for k in (0,1)]
+            confirm = next((f for f, text in reversed(cue['cues']) if text == 'Enter'), None)
+            if confirm is not None and (dv or de):
+                cue['result'] = dict(frame=cue['start']+confirm, label=labels[op],
+                                     vertices=dv, edges=de, before=i, after=i+1)
         view = step.get('view') or view
         focus = dict(view=view, label='当前物体', name=name)
         area = list(points)

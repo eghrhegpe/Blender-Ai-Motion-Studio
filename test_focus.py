@@ -23,6 +23,36 @@ with sync_playwright() as pw:
     for step in [24, 61]:
         seek(page.evaluate('n=>ir.steps[n-1].start+5', step))
         assert page.evaluate("canvas.dataset.focus==='目标轮廓' && ir.steps[i].focus.edges.length===4")
+    # Desk top front edge, at this test viewport. Approach from below.
+    seek(10386)
+    box = page.locator('#model').bounding_box()
+    page.mouse.move(box['x']+360, box['y']+245)
+    assert page.is_hidden('#snap')
+    page.mouse.move(box['x']+360, box['y']+230)
+    assert page.is_visible('#snap')
+    assert abs(page.evaluate("parseFloat(document.querySelector('#snap').style.top)")-224)<3
+    page.mouse.down()
+    assert page.is_hidden('#snap')
+    page.mouse.up()
+    page.mouse.move(0, 0)
+    seek(10374)
+    dim = picture()
+    seek(10395)
+    assert picture()!=dim
+    page.emulate_media(reduced_motion='reduce')
+    seek(10374)
+    still = picture()
+    seek(10395)
+    assert picture()==still
+    page.emulate_media(reduced_motion='no-preference')
+    for f in [3995, 10606]:
+        seek(f)
+        assert '倒角完成　顶点 +12　边 +24' == page.inner_text('#help')
+        seek(f-1)
+        assert '完成' not in page.inner_text('#help')
+        seek(f)
+        assert '倒角完成' in page.inner_text('#help')
+
     def camera():
         return page.evaluate("""()=>{
           const program=gl.getParameter(gl.CURRENT_PROGRAM)

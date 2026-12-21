@@ -53,12 +53,17 @@ const viewport=gl&&(()=>{
  let auto=true,guide=null,depth=1,manual=false
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const steps=geometry[2].steps
+ const assist=createAssist(canvas,btn('help'))
+ let surface,targets3d=[],result
  let wide=0,baseDepth=1
  function travel(f,force=false){
   const [n,pose]=frame
   if(!auto||!pose||!center)return
   const next=cameraAt(steps,n,f,reduced.matches)
-  if(!force&&next===guide)return
+  const change=steps[n].result
+  const completed=change&&f>=change.frame&&pose[2]===change.after?change:null
+  if(!force&&next===guide&&completed===result&&(!targets3d.length||reduced.matches))return
+  result=completed
   guide=next
   center=guide.center;radius=guide.radius
   depth=Math.max(baseDepth,guide.fit||radius)
@@ -73,6 +78,8 @@ const viewport=gl&&(()=>{
  function reset(){manual=false;orient();zoom=1;pan=[0,0];draw()}
  function load(n,pose){
   frame=[n,pose]
+  targets3d=[];result=null
+  assist.clear()
   const all=pose?(pose[2]?frames[pose[2]-1]:[]):frames.at(-1),objects=solo?all.slice(-1):all
   const hint=auto&&pose&&cameraAt(steps,n,displayed,reduced.matches)
   guide=hint&&all.at(-1)?.[1]===hint.name?hint:null
@@ -90,6 +97,10 @@ const viewport=gl&&(()=>{
    const verts=active&&pose[3]||base,[vs,es,fs]=active?pose[4]:[[],[],[]]
    const faces=new Set(fs),lines=new Set(es)
    const targets=new Set(active&&guide&&pose[2]===n+1?guide.edges:[])
+   if(targets.size){
+    surface=[verts,tris]
+    for(const j of targets)targets3d.push(edges[j].map(k=>verts[k]))
+   }
    const ghost=guide&&!active
    for(const p of verts)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
    for(const [a,b,c,f] of tris) bins[ghost?6:active?faces.has(f)?2:1:0].push(...verts[a],...verts[b],...verts[c])
@@ -130,12 +141,20 @@ const viewport=gl&&(()=>{
   const fit=guide?.fit||radius
   const scale=.85*zoom*Math.min(w,h)/fit
   gl.uniform3f(loc('scale'),scale/w,scale/h,.8/depth)
+  const pulse=reduced.matches?1:.5-.5*Math.cos(displayed*Math.PI/21)
+  assist.update(targets3d,surface,result,p=>{
+   const [x,y,z]=p.map((v,k)=>v-center[k])
+   return [(1+pan[0]+(x*c+y*s)*scale/w)*canvas.clientWidth/2,
+    (1-pan[1]-(-x*s*t+y*c*t+z*g)*scale/h)*canvas.clientHeight/2,x*s*g-y*c*g+z*t]
+  })
   batches.forEach(([start,count],k)=>{
    if(!count||k===3&&!wire&&batches.slice(0,3).some(b=>b[1]))return
    const solid=k<3||k===6
    gl.uniform1f(loc('opacity'),1)
    if(solid)gl.enable(gl.POLYGON_OFFSET_FILL);else gl.disable(gl.POLYGON_OFFSET_FILL)
    gl.uniform1i(loc('solid'),solid?1:0);gl.uniform3fv(loc('tint'),colors[k])
+   if(result&&k===1)gl.uniform3f(loc('tint'),.35,.57,.62)
+   if(result&&k===5)gl.uniform3f(loc('tint'),.83,1,.94)
    if(k===6||k===7){
     // Depth prepass keeps overlapping transparent shells at uniform opacity.
     if(k===6){
@@ -150,8 +169,11 @@ const viewport=gl&&(()=>{
     gl.drawArrays(solid?gl.TRIANGLES:gl.LINES,start,count)
     gl.depthMask(true);gl.disable(gl.BLEND)
    }else if(k===8||k===4){
+    const width=k===8?1.5+2.4*pulse:1.6
+    if(k===8)gl.uniform3f(loc('tint'),1,.66+.32*pulse,.07+.42*pulse)
+    if(k===4&&result)gl.uniform3f(loc('tint'),.26,1,.82)
     for(const [x,y] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){
-     gl.uniform2f(loc('pan'),pan[0]+x*1.6/w,pan[1]+y*1.6/h)
+     gl.uniform2f(loc('pan'),pan[0]+x*width/w,pan[1]+y*width/h)
      gl.drawArrays(gl.LINES,start,count)
     }
     gl.uniform2fv(loc('pan'),pan)
@@ -163,9 +185,13 @@ const viewport=gl&&(()=>{
   canvas.width=canvas.clientWidth*d;canvas.height=canvas.clientHeight*d;draw()
  }).observe(canvas)
  canvas.oncontextmenu=e=>e.preventDefault()
- canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId)
+ canvas.onpointerleave=()=>assist.leave()
+ canvas.onpointerdown=e=>{assist.leave();canvas.setPointerCapture(e.pointerId)}
  canvas.onpointermove=e=>{
-  if(!canvas.hasPointerCapture(e.pointerId))return
+  if(!canvas.hasPointerCapture(e.pointerId)){
+   if(e.pointerType==='mouse'&&!e.buttons)assist.hover(e.offsetX,e.offsetY)
+   return
+  }
   if(e.buttons!==1||e.shiftKey){pan[0]+=2*e.movementX/canvas.clientWidth;pan[1]-=2*e.movementY/canvas.clientHeight}
   else{manual=true;az-=e.movementX*.009;el=Math.max(-1.56,Math.min(1.56,el+e.movementY*.009))}
   draw()
