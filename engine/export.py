@@ -7,7 +7,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
 ops=bpy.ops
 topology=[None]*len(S)
-obs=[];snaps=[];meshes={}
+obs=[];snaps=[];meshes={};wire={}
 def snap():
  # Snapshots use the evaluated mesh so SUB (subdivision) and SMOOTH show up here.
  dg=bpy.context.evaluated_depsgraph_get()
@@ -16,6 +16,7 @@ def snap():
   ev=ob.evaluated_get(dg);m=ev.to_mesh();m.calc_loop_triangles()
   key=ob.data.name+'-'+str(len(snaps)) if ob==obs[-1] else snaps[-1][len(a)][0]
   if key not in meshes:
+   wire[key]=[[list(v.co) for v in m.vertices],[list(e.vertices) for e in m.edges],[[*t.vertices,t.polygon_index] for t in m.loop_triangles]]
    meshes[key]=[[*m.vertices[k].co,*(m.vertices[k].normal if t.use_smooth else t.normal)] for t in m.loop_triangles for k in t.vertices]
   ev.to_mesh_clear()
   a.append([key,list(ob.location),list(ob.rotation_euler),list(ob.scale),ob.name])
@@ -63,5 +64,6 @@ for ob in obs:
  assert all(e.is_manifold for e in bm.edges)
  bm.free()
 (out/'topology.json').write_text(json.dumps(topology))
+(out/'wire.json').write_text(json.dumps(wire),encoding='utf8')
 (out/'mesh.json').write_text(json.dumps([meshes,snaps]),encoding='utf8')
 ops.wm.save_as_mainfile(filepath=str(out/'model.blend'))
