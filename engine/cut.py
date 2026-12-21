@@ -18,6 +18,16 @@ _,_,final,_final_blobs,_final_names=data(end)
 _final_pts=np.vstack(final)[:,:3] if final else np.zeros((0,3))
 _final_tints=[np.array(L.get('colors',{}).get(name,L['color']),float) for name in _final_names]
 _final_mats=[m['color'] for m in L.get('materials',[])]
+@functools.lru_cache(maxsize=1)
+def _hero_gradient():
+ grad=Image.new('L',(360,810));dr=ImageDraw.Draw(grad)
+ for j in range(360):dr.line((j,0,j,810),fill=round(255*(1-ease(j/360))))
+ return grad
+
+@functools.lru_cache(maxsize=512)
+def _text_width(face,text):
+ return face.getlength(text)
+
 def hero(t,ending=False):
  perf.inc('cut.hero')
  u=ease(t/(3.3 if ending else 2.65))
@@ -32,9 +42,7 @@ def hero(t,ending=False):
  style=2 if L.get('material')=='glaze' else 3
  im=gpu.render(final,right,up,eye,origin,zoom,L['color'],style,0,1,_final_blobs,_final_tints,_final_mats)
  canvas=Image.new('RGB',(1440,810),ink);canvas.paste(im,(480,0))
- grad=Image.new('L',(360,810));dr=ImageDraw.Draw(grad)
- for j in range(360):dr.line((j,0,j,810),fill=round(255*(1-ease(j/360))))
- canvas.paste(ink,(480,0,840,810),grad)
+ canvas.paste(ink,(480,0,840,810),_hero_gradient())
  d,tx,box=draw(canvas);y=round(14*(1-ease(t/.58)))
  box(82,124,42,5,aqua)
  tx(82,173,'BLENDER    /    建模练习     '+L.get('number','01'),22,aqua)
@@ -75,11 +83,11 @@ def shot(t):
     label='目标  '+st['keys'].split(' → ')[j]
   box(1001,y-35,151,76,'#865b33' if lit else '#19272e',12)
   box(1001,y-36+dy,151,71,amber if lit else '#24343c',12)
-  tx(1077,y+dy,key, min(34,int(131*30/font(30).getlength(key))),ink if lit else aqua if past else dim,'mm')
+  tx(1077,y+dy,key, min(34,int(131*30/_text_width(font(30),key))),ink if lit else aqua if past else dim,'mm')
   if lit and st['keys'].endswith('Enter') and j==len(keys)-2:
-   right=1077+font(34).getlength(key)/2
-   box(right-font(34).getlength(key[-1]),y+23+dy,font(34).getlength(key[-1]),3,'#79451e',1)
-  tx(1174,y,label,min(23,int(231*23/font(23).getlength(label))),paper if lit else dim,b=lit)
+   right=1077+_text_width(font(34),key)/2
+   box(right-_text_width(font(34),key[-1]),y+23+dy,_text_width(font(34),key[-1]),3,'#79451e',1)
+  tx(1174,y,label,min(23,int(231*23/_text_width(font(23),label))),paper if lit else dim,b=lit)
   if past:d.line([(978,y),(984,y+6),(994,y-6)],aqua,3)
  if op in primitives and active in (0,1):
   x=110 if op=='TOR' else 279

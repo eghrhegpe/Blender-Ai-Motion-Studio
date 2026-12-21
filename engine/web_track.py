@@ -10,6 +10,9 @@ def compile_track(pieces, frames):
     track = []
     previous = None
     times = set()
+    mesh_key = None
+    last_row = None
+    last_vertices = None
     for frame in range(round(total * FPS)):
         m = sample(frame)
         if m is None or m.scene_time in times:
@@ -24,17 +27,29 @@ def compile_track(pieces, frames):
         if rows:
             key = frames[snap-1][-1][0]
             base, edges, tris = pieces[key][:3]
-            points = rows[-1][:, :3]
-            xyz = np.array(base)
-            if tris:
-                ids = np.array(tris)[:, :3].reshape(-1)
-                xyz[ids] = points
-                if not np.allclose(xyz[ids], points, atol=1e-6):
-                    raise ValueError(f'Inconsistent indexed surface at frame {frame}')
-            else:
-                xyz = points[::3]
-            if not np.allclose(xyz, base, atol=1e-7, rtol=0):
-                vertices = xyz.round(7).tolist()
+            if key != mesh_key:
+                mesh_key = key
+                base_array = np.array(base)
+                ids = np.array(tris)[:, :3].reshape(-1) if tris else None
+                last_row = None
+            # Film keeps unchanged rows by identity. Reuse only the previous
+            # projection for the same mesh key and exact row array; cues and
+            # selections must still be sampled on every call.
+            row = rows[-1]
+            if row is not last_row:
+                points = row[:, :3]
+                if ids is not None:
+                    xyz = base_array.copy()
+                    xyz[ids] = points
+                    if not np.allclose(xyz[ids], points, atol=1e-6):
+                        raise ValueError(f'Inconsistent indexed surface at frame {frame}')
+                else:
+                    xyz = points[::3]
+                last_vertices = (
+                    xyz.round(7).tolist() if not np.allclose(xyz, base_array, atol=1e-7, rtol=0) else None
+                )
+                last_row = row
+            vertices = last_vertices
             edit = overlay.editstate(i, q)
             if edit and len(edit[1]) == len(base) and len(edit[2]) == len(edges):
                 selection = edit[-1]

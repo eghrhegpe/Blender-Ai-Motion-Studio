@@ -40,14 +40,20 @@ function createAssist(canvas,help){
   let hit=null,best=14,projected
   hitIndex=-1
   const blind=exercise?.round>0
-  const candidates=blind&&picking?surface[2].map(pair=>pair.map(k=>surface[0][k])):edges
-  const near=blind&&picking&&candidates.length>=64?[]:null
+  const blindPick=blind&&picking
+  const meshEdges=blindPick?surface[2]:null
+  // In dense blind picking, edges and visibility share this one projection.
+  // Do not eagerly project a large population of disconnected vertices.
+  const reuse=meshEdges?.length>=64&&surface[0].length<=meshEdges.length
+  const candidates=reuse?meshEdges:blindPick?meshEdges.map(pair=>pair.map(k=>surface[0][k])):edges
+  const near=blindPick&&candidates.length>=64?[]:null
   const visible=p=>{
    projected=projected||surface[0].map(project)
    return !occluded(p,projected,surface[1])
   }
+  if(mouse&&reuse)projected=surface[0].map(project)
   if(mouse&&(!blind||picking))for(const [index,edge] of candidates.entries()){
-   const [a,b]=edge.map(project)
+   const [a,b]=reuse?[projected[edge[0]],projected[edge[1]]]:edge.map(project)
    const dx=b[0]-a[0],dy=b[1]-a[1]
    const len=dx*dx+dy*dy
    if(len<1)continue

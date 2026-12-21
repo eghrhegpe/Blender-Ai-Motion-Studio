@@ -2,7 +2,6 @@
 import argparse
 from collections import Counter, defaultdict
 import hashlib
-from itertools import permutations
 import json
 import math
 from pathlib import Path
@@ -76,7 +75,9 @@ def _facet_close(a, b):
         return False
     if all(_close(p, q) for p, q in zip(a, b)):
         return True
-    return any(all(_close(p, q) for p, q in zip(a, perm)) for perm in permutations(b))
+    # Coordinate sort order can flip across an ULP tie. Match occurrences
+    # one-to-one without enumerating permutations of a polygon's vertices.
+    return _match_counter(Counter(a), Counter(b))
 
 
 def _anchor(key, kind):
@@ -154,25 +155,45 @@ def _match_multiset(left_keys, right_keys, kind):
 
 
 def _match_counter(left, right):
-    left_only = left - right
-    right_only = right - left
-    if not left_only and not right_only:
+    if left == right:
         return True
-    if not left_only or not right_only:
+    if sum(left.values()) != sum(right.values()):
         return False
-    if sum(left_only.values()) != sum(right_only.values()):
-        return False
-    kinds = {_kind(key) for key in left_only} | {_kind(key) for key in right_only}
+    kinds = {_kind(key) for key in left} | {_kind(key) for key in right}
     if len(kinds) != 1:
         return False
     kind = kinds.pop()
     if kind == "scalar":
         return False
-    left_keys = [key for key, n in left_only.items() for _ in range(n)]
-    right_keys = [key for key, n in right_only.items() for _ in range(n)]
-    if kind == "facet" and len({len(key) for key in left_keys + right_keys}) != 1:
+    if kind == "facet":
+        # Triangles, quads, and n-gons can coexist but cannot match each other.
+        def grouped(values):
+            groups = defaultdict(Counter)
+            for key, count in values.items():
+                groups[len(key)][key] = count
+            return groups
+
+        by_left, by_right = grouped(left), grouped(right)
+        return by_left.keys() == by_right.keys() and all(
+            _match_group(values, by_right[size], kind) for size, values in by_left.items())
+    return _match_group(left, right, kind)
+
+
+def _match_group(left, right, kind):
+    if sum(left.values()) != sum(right.values()):
         return False
-    return _match_multiset(left_keys, right_keys, kind)
+    left_only, right_only = left - right, right - left
+    if not left_only:
+        return True
+
+    def match(a, b):
+        return _match_multiset(list(a.elements()), list(b.elements()), kind)
+
+    if match(left_only, right_only):
+        return True
+    # Under tolerance, an exact pair may need to be reassigned to complete a
+    # one-to-one match. Retry the full group only if exact cancellation mattered.
+    return sum(left_only.values()) < sum(left.values()) and match(left, right)
 
 
 def signature(directory):

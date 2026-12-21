@@ -140,6 +140,32 @@ class PerfContractTest(unittest.TestCase):
             self.assertGreaterEqual(visits, frame_count)
             self.assertLessEqual(visits, frame_count * 3)
 
+    def test_hero_mask_and_sidebar_measurements_are_reused_without_pixel_changes(self):
+        cut, gpu = self.cut, self.gpu
+        grad, widths = cut._hero_gradient, cut._text_width
+        times = [i / 30 for i in range(8)] + [cut.intro + i / 30 for i in range(8)]
+
+        def pictures():
+            cut.viewport.cache_clear()
+            gpu.reset_upload_cache()
+            return [hashlib.sha256(cut.shot(t).tobytes()).digest() for t in times]
+
+        try:
+            with patch.object(cut, "_hero_gradient", grad.__wrapped__), \
+                 patch.object(cut, "_text_width", widths.__wrapped__):
+                cold = pictures()
+            grad.cache_clear()
+            widths.cache_clear()
+            self.assertEqual(pictures(), cold)
+            self.assertEqual((grad.cache_info().misses, grad.cache_info().hits), (1, 7))
+            self.assertGreater(widths.cache_info().misses, 0)
+            self.assertGreater(widths.cache_info().hits, widths.cache_info().misses)
+        finally:
+            grad.cache_clear()
+            widths.cache_clear()
+            cut.viewport.cache_clear()
+            gpu.reset_upload_cache()
+
     def test_movie_transitions_reuse_only_two_exact_anchors(self):
         cut, gpu = self.cut, self.gpu
         frames = sorted({n for anchor in (round(cut.intro * 30), round(cut.last * 30))

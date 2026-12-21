@@ -75,6 +75,16 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 本节回归：`python -m unittest test_camera_track test_perf_contract test_perf_verdict`。
 浏览器验证：`python run_tests.py --keep-going --strict-perf --browser`。性能比较固定 Blender 快照、机位、分辨率和采样输入；正式发布仍需要完整构建与打包。
 
+### 1.4 合成、投影与跟练页出件
+
+- **片头合成**：固定渐变每个课程进程只生成一次；侧栏按字体对象和文本复用宽度测量。真实像素对照仍涵盖两种字体路径（缓存和原始度量）。
+- **盲选投影**：一次盲选点击内共享已投影顶点，普通悬停不变。仅当网格至少 64 条边、顶点不多于边时启用；孤立顶点密集时保留旧路径。不跨相机或姿态复用投影。
+- **跟练页出件**：同 mesh key、同一个不变的渲染行才复用投影结果。每帧仍读选区，换 key、变形或首个不一致的索引不会借用上一个结果。
+- **原生回放**：保持既有坐标容差，按面边数分别匹配，消除 n 边形的排列穷举。多重集数量与材料类别仍严格对照。
+
+复验：`python -m unittest test_web_track test_native_signature test_perf_contract`；
+实物与浏览器：`python run_tests.py --keep-going --strict --browser --research`。
+
 ## 2. 文件与计数器
 
 | 文件 | 作用 |

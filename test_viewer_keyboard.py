@@ -137,6 +137,31 @@ def test_dense_blind_pick(page):
     assert result == [2, 1, -1, 10, 1], result
 
 
+def test_dense_blind_projection_reuse(page):
+    result = page.evaluate("""() => {
+      const verts = [[0,-2,0],[0,2,0],[8,-2,0],[8,2,0],[100,-2,0],[100,2,0]]
+      const edges = [[0,1],[2,3],...Array.from({length:64},()=>[4,5])]
+      const assist = createAssist(document.createElement('canvas'), document.createElement('span'))
+      exercise = {edges: [0,1], round: 2, picked: new Set()}
+      let calls = 0
+      const project = offset => ([x,y,z]) => {++calls; return [x+offset,y,z]}
+      assist.update([], [verts,[],edges], null, project(0))
+      const first = assist.pick(0,0)
+      const firstCalls = calls
+      calls = 0
+      assist.update([], [verts,[],edges], null, project(-8))
+      const second = assist.pick(0,0)
+      const secondCalls = calls
+      calls = 0
+      const disconnected = verts.concat(Array.from({length: 80},()=>[200,200,0]))
+      assist.update([], [disconnected,[],edges], null, project(0))
+      const withIsolated = assist.pick(0,0)
+      exercise = null
+      return [first, firstCalls, second, secondCalls, withIsolated, calls]
+    }""")
+    assert result == [0, 6, 1, 6, 0, 218], result
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("html", type=Path)
@@ -152,5 +177,6 @@ if __name__ == "__main__":
         test_keyboard(page, args.html)
         test_resident_pose(page)
         test_dense_blind_pick(page)
+        test_dense_blind_projection_reuse(page)
         browser.close()
     print("Keyboard ownership and resident WebGL pose OK")
