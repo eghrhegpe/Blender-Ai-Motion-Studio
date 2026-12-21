@@ -1,5 +1,5 @@
 """Blender edit operations. All selectors are resolved on the active local mesh."""
-import bpy, bmesh
+import bpy, bmesh, math
 from mathutils import Vector
 from mathutils.kdtree import KDTree
 
@@ -93,6 +93,11 @@ def edit(ob,step,previous):
     if op=='E':
         delta=Vector([float(args[1]) if k==args[0] else 0 for k in 'XYZ'])
         mesh.extrude_region_move(TRANSFORM_OT_translate={'value':tuple(delta)})
+    if op in ('G','S','R'):
+        val=float(args[-1]);axis=args[0] if len(args)>1 else None
+        if op=='G':bpy.ops.transform.translate(value=[val if axis==k else 0 for k in 'XYZ'])
+        elif op=='S':bpy.ops.transform.resize(value=[val if axis in (None,k) else 1 for k in 'XYZ'])
+        else:bpy.ops.transform.rotate(value=math.radians(val),orient_axis=axis,orient_type='GLOBAL')
     bm=bmesh.from_edit_mesh(ob.data)
     bm.normal_update()
     for seq in [bm.verts,bm.edges,bm.faces]:seq.index_update()
@@ -104,11 +109,14 @@ def edit(ob,step,previous):
              v=[list(v) for v in verts],e=[[v.index for v in e.verts] for e in bm.edges],
              f=[[v.index for v in f.verts] for f in bm.faces],
              sel=[[x.index for x in seq if x.select] for seq in (bm.verts,bm.edges,bm.faces)])
-    if op in ('BEVEL','I','E'):
-        tree=KDTree(len(previous['v']))
-        for j,v in enumerate(previous['v']):tree.insert(Vector(v),j)
-        tree.balance()
-        origins=[tree.find(v)[0] for v in verts]
+    if op in ('BEVEL','I','E','G','S','R'):
+        if op in ('G','S','R') and previous and len(previous['v'])==len(verts):
+            origins=[Vector(v) for v in previous['v']]
+        else:
+            tree=KDTree(len(previous['v']))
+            for j,v in enumerate(previous['v']):tree.insert(Vector(v),j)
+            tree.balance()
+            origins=[tree.find(v)[0] for v in verts]
         if op=='E':
             origins=verts.copy()
             for j in rec['sel'][0]:origins[j]=verts[j]-delta

@@ -9,6 +9,25 @@ meshes={k:np.asarray(v) for k,v in meshes.items()}
 def matrix(rot):
  x,y,z=rot
  return np.array([[cos(z),-sin(z),0],[sin(z),cos(z),0],[0,0,1]])@np.array([[cos(y),0,sin(y)],[0,1,0],[-sin(y),0,cos(y)]])@np.array([[1,0,0],[0,cos(x),-sin(x)],[0,sin(x),cos(x)]])
+@functools.lru_cache(None)
+def cage(i):
+ # Nearest point and face normal on the previous (low-poly) surface for every vertex of snapshot i+1.
+ a=meshes[snaps[i][-1][0]];A=a[:,:3].reshape(-1,3,3);N=a[:,3:].reshape(-1,3,3)
+ P=meshes[snaps[i+1][-1][0]][:,:3]
+ nz=N[:,0]/np.maximum(np.linalg.norm(N[:,0],axis=1,keepdims=True),1e-9)
+ best=np.full(len(P),1e9);BP=np.zeros_like(P);BN=np.zeros_like(P)
+ for k in range(len(A)):
+  a0,b,c=A[k];ab=b-a0;ac=c-a0;ap=P-a0
+  d1=ab@ab;d2=ab@ac;d3=ac@ac;det=d1*d3-d2*d2
+  r1=ap@ab;r2=ap@ac
+  s=(d3*r1-d2*r2)/det;t=(d1*r2-d2*r1)/det
+  q=a0+s[:,None]*ab+t[:,None]*ac
+  d=np.where((s>=0)&(t>=0)&(s+t<=1),np.linalg.norm(P-q,axis=1),1e9);Q=q
+  for S0,E0 in ((a0,b),(b,c),(c,a0)):
+   dv=E0-S0;tt=np.clip(((P-S0)@dv)/(dv@dv),0,1);Qe=S0+tt[:,None]*dv;de=np.linalg.norm(P-Qe,axis=1)
+   m=de<d;d=np.where(m,de,d);Q=np.where(m[:,None],Qe,Q)
+  m=d<best;best=np.where(m,d,best);BP[m]=Q[m];BN[m]=nz[k]
+ return BP,BN
 def data(t):
  i=max(0,sum(t>=b for b in starts)-1);q=t-starts[i];op=S[i]['op'];q*=2/duration(op)
  u=ease((q-.47)/1.15)
@@ -21,11 +40,25 @@ def data(t):
   v=meshes[key];pos=v[:,:3].copy();n=v[:,3:]
   if j==len(curr)-1 and op not in ('ADD','CYL','TOR','APPLY'):
    before=prev[-1];loc,rot,scale=(1-u)*np.array(before[1:4])+u*np.array([loc,rot,scale])
-   if op in ('I','E','BEVEL') and q>=.48 and u<1:
-    rec=overlay.topo[i]
-    origins=np.array(rec['origins'])[rec['triangles']]
-    local=(origins-loc)@matrix(rot)/scale
-    pos=local*(1-u)+pos*u
+   rec=overlay.topo[i] if i<len(overlay.topo) else None
+   if op in ('I','E','BEVEL','G','S','R') and rec and 'origins' in rec and q>=.48 and u<1:
+    if len(rec['origins'])==len(rec['v']):
+     origins=np.array(rec['origins'])[rec['triangles']]
+     local=(origins-loc)@matrix(rot)/scale
+     if len(local)==len(pos):
+      pos=local*(1-u)+pos*u
+     else:
+      # Modified object (SUB): evaluated vertices are not cage vertices; shift them by the nearest cage vertex's motion.
+      cg=np.array(rec['v']);d=cg-np.array(rec['origins'])
+      idx=((pos[:,None,:]-cg[None,:,:])**2).sum(-1).argmin(1)
+      pos=pos+d[idx]*(1-u)
+   if op=='SUB' and u<1:
+    bp,bn=cage(i)
+    pos=bp*(1-u)+pos*u;n=bn*(1-u)+n*u
+   if op=='SMOOTH':
+    pk=prev[-1][0]
+    if len(meshes[pk])==len(v):
+     us=ease((q-.55)/1.07);n=meshes[pk][:,3:]*(1-us)+n*us
    if op=='RAD':
     center=pos.copy();center[:,2]=0;center/=np.linalg.norm(center,axis=1)[:,None]
     pos=center+(pos-center)*(1+.25*(1-u))

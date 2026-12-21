@@ -43,6 +43,15 @@ def compile_step(row,r):
   args=[width,n]
   keys=['Ctrl+B',n+'段',width,'Enter']
   hints=hints or ['启动倒角','移动鼠标后滚动','宽度 '+width+' 米','确认']
+ elif op=='SUB':
+  n=args[0] if args else '2'
+  if len(args)>1 or n not in ('1','2','3'):raise ValueError(cmd)
+  args=[n]
+  keys=['Ctrl+'+n]
+  hints=hints or ['添加'+{'1':'一级','2':'二级','3':'三级'}[n]+'细分曲面']
+ elif op=='SMOOTH':
+  keys=['右键','平滑着色']
+  hints=hints or ['在模型上点右键','选「平滑着色」']
  elif op in ('G','S','R','D','I','E'):
   axis=args[0] if len(args)==2 else ''
   if op=='I' and len(args)!=1:raise ValueError(cmd)
@@ -61,7 +70,7 @@ def compile_step(row,r):
  else:raise ValueError(cmd)
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
  return dict(expect=row.get('expect',{}),near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),segments=row.get('vertices',32),keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))
-def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4}.get(op,2)
+def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6}.get(op,2)
 for r,ch in enumerate(R):
  offsets.append(len(S))
  for row in ch['steps']:
@@ -74,7 +83,7 @@ if any(st['op']=='RAD' and S[i-1]['op']!='TOR' for i,st in enumerate(S)):
 editing=False
 for step in S:
  op=step['op']
- if (op in edit_ops and op!='TAB')!=editing:
+ if (op in edit_ops and op!='TAB')!=editing and op not in ('G','S','R'):
   raise ValueError('Check edit mode before '+op)
  if op=='TAB':editing=True
  if op=='EXIT':editing=False
