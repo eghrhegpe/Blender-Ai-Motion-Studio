@@ -189,3 +189,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium \
 ## 第七轮 add_inset 单步生产预览证据（验证证据）
 
 `evidence/inset-prod-preview-goblet-step12-square.mp4` 与同名 `.json` 是 `python3 tools/inset_production_preview.py` 对 Goblet #12 生成的 opt-in 单步方形预览（1080×1080、30fps、84 帧、H.264/yuv420p + AAC）。报告记录编码前真实布局/操作卡预检、面板外 84/84 帧与生产 plain 方形帧逐字节一致、对第六轮 PIL 参考的像素差异、叠加/额外主帧解码耗时与整课边际成本投影（3.403%，<5% 实验目标但非硬门禁）。该视频仅作工程验证证据，不被站点引用；默认生产路径与触发集合未改。详见 [INSET-PROD-PREVIEW-R7.md](../INSET-PROD-PREVIEW-R7.md)。
+
+## 第八轮 Goblet 全课程 opt-in add_inset 预览证据（验证证据）
+
+`evidence/inset-course-preview-goblet-square.json` 是 `python3 tools/inset_course_preview.py` 对 Goblet 完整课程（35 步/2931 帧）生成的 opt-in 全课程方形对比证据：4 个 `add_inset` 触发步骤共 323 帧面板外与 plain 同帧逐字节一致、31/31 未触发步骤 MP4 字节一致、同轮墙钟 51.031s→51.691s（+1.294%）、零额外 GPU 场景渲染。该证据仅记录工程一致性与成本，不包含教学效果结论，不被站点页面引用；默认生产路径与触发集合未改。详见 [INSET-COURSE-PREVIEW-R8.md](../INSET-COURSE-PREVIEW-R8.md)。

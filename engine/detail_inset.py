@@ -47,6 +47,12 @@ def _rects_intersect(a, b, pad=0.0):
             and ay < by + bh + pad and ay + ah > by - pad)
 
 
+def crop_window(crop):
+    """Integer source-pixel crop window ``(x, y, side)`` shared by drawing and decoding."""
+    return (int(round(float(crop[0]))), int(round(float(crop[1]))),
+            int(round(float(crop[2]))))
+
+
 def apply_inset(img, source_img, crop, placement, display_magnification, style, copy=True):
     """Paste a source-pixel crop into a share frame and draw the shared border/label.
 
@@ -159,6 +165,9 @@ def validate_add_inset_plan(meta, plan, total, measure, pixel_size):
         raise DetailInsetError("crop_master.side must be positive")
     if cx < 0 or cy < 0 or cx + side > MASTER_W + 1e-6 or cy + side > MASTER_H + 1e-6:
         raise DetailInsetError("crop_master leaves the 960x810 master frame")
+    rx, ry, rside = crop_window(crop)
+    if rside <= 0 or rx < 0 or ry < 0 or rx + rside > MASTER_W or ry + rside > MASTER_H:
+        raise DetailInsetError("rounded crop_master window leaves the 960x810 master frame")
 
     magn = _number(plan.get("display_magnification"), "display_magnification")
     expected_magn = size / (side * SQUARE_KX)

@@ -592,3 +592,7 @@ MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py c
 ### R28：第七轮 add_inset 单步生产预览性能（opt-in）
 
 生产预览复用 ffmpeg 舞台流 + 仅目标步骤的 960×810 原始主帧解码流，零额外 GPU 场景渲染。Goblet #12（84 帧）：单步墙钟 inset 2.130s vs plain 1.121s（+1.009s/+90.0%，短编码固定启动开销占比高，非门禁）；逐帧叠加中位 2.094ms/P95 2.729ms，额外主帧解码 4.883ms/帧；按整课 4 个触发步骤/323 帧边际投影新增 2.254s，占 66.244s 参考墙钟 3.403%（<5% 首轮实验目标，参考来自不同环境/阶段，`is_hard_gate=false`）。面板外 84/84 帧与生产 plain 方形帧逐字节一致；对第六轮影子参考平均通道差 0.7671/255、最大 69（ffmpeg 舞台 vs PIL LANCZOS，不宣称逐字节一致）。证据：`docs/media/evidence/inset-prod-preview-goblet-step12-square.json`。
+
+### R29：第八轮 Goblet 全课程 opt-in add_inset 方形分享（同轮对比）
+
+复用已有 `lesson.mp4`，同一进程先后跑 plain 与 opt-in `encode_square_with_merged_inset`（Goblet 35 步/2931 帧/97.7s，4 个 add_inset 步骤共 323 帧）。墙钟 plain 51.031s vs inset 51.691s（+0.660s/+1.294%，<5% 首轮实验目标，`is_hard_gate=false`）；逐帧叠加中位 1.772ms/P95 3.471ms（总 680.8ms），源窗读取中位 0.023ms/总等待 57.5ms（小源窗解码与舞台解码并行，读等待被重叠）；`extra_gpu_scene_renders=0`。一致性：面板外 323/323 帧逐字节一致、面板内 323/323 变化、31/31 未触发步骤 MP4 字节一致、`full.mp4` 6,878,618→7,000,097 bytes。证据：`docs/media/evidence/inset-course-preview-goblet-square.json`。

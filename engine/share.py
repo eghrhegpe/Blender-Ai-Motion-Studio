@@ -304,14 +304,30 @@ def encode_gif_with_merged(video, plans, width, geo, total, meta, step_paths, me
 
 
 def _encode_mp4_groups(video, groups, total, meta, group_paths, merged_path, merged_plan,
-                       width, height, stage_h, crop, frame_fn):
+                       width, height, stage_h, crop, frame_fn, inset_plans=None,
+                       on_frame=None, stats=None):
     """Decode/scale/crop each group once, feed its own encoder and optionally a merged encoder.
 
     `groups` is a list of segment lists; each group produces one output file (`group_paths[g]`).
     `merged_path` receives every frame of every group in order, with audio sliced from
     `merged_plan`. Returns (per_group_frame_counts, merged_frame_count).
+
+    Optional `inset_plans` maps 1-based step numbers to already-validated add_inset plans for
+    square output.  Only those steps open a tiny source-crop decoder stream; all other steps
+    follow the exact default path.  `on_frame(step_no, local, master_crop, stage, plain_frame,
+    frame)` is an optional verification hook, and `stats` optionally receives per-frame timings.
     """
     fps = meta['fps']
+    inset_style = None
+    if inset_plans:
+        if (width, height, stage_h) != (detail_inset.SQUARE_WIDTH, detail_inset.SQUARE_HEIGHT,
+                                        detail_inset.STAGE_HEIGHT) or crop != render_plan.SHARE_SQUARE_CROP:
+            raise detail_inset.DetailInsetError("inset plans are only supported for square share output")
+        inset_plans = {int(k): v for k, v in inset_plans.items()}
+        inset_style = {'font': font, 'ink': INK, 'paper': PAPER, 'aqua': AQUA}
+        if stats is not None:
+            stats.update(overlay_ms=[], master_read_ms=[], triggered_steps=sorted(inset_plans),
+                         target_frames=0)
     full = None
     if merged_path is not None and merged_plan:
         full = _start_mp4(merged_path, video, merged_plan[0][1],
@@ -323,21 +339,72 @@ def _encode_mp4_groups(video, groups, total, meta, group_paths, merged_path, mer
             span0 = group[0][1]
             span = sum(duration for _, _, duration in group)
             encoder = _start_mp4(path, video, span0, span, fps, width, height)
+            decoder = None
             count = 0
             try:
                 for step, t0, duration in group:
+                    step_no = int(step['index']) + 1
+                    inset = inset_plans.get(step_no) if inset_plans else None
+                    decoder = None
+                    master_size = 0
+                    source_side = 0
+                    decoded = 0
+                    if inset is not None:
+                        source_x, source_y, source_side = detail_inset.crop_window(inset['crop_master'])
+                        master_size = source_side * source_side * 3
+                        decoder = subprocess.Popen([
+                            'ffmpeg', '-v', 'error', '-ss', f'{t0:.6f}', '-t', f'{duration:.6f}',
+                            '-i', str(video), '-vf',
+                            f'format=rgb24,crop={source_side}:{source_side}:{source_x}:{source_y}',
+                            '-an', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
                     for j, data in enumerate(_stage_frames(video, t0, duration, fps, width, stage_h, crop=crop)):
                         local = min(step['length'] - 1, j)
                         stage = Image.frombytes('RGB', (width, stage_h), data)
-                        buf = frame_fn(stage, step, local, total, meta).tobytes()
+                        plain_frame = frame_fn(stage, step, local, total, meta)
+                        frame = plain_frame
+                        master_crop = None
+                        if inset is not None:
+                            t_read = time.perf_counter()
+                            master_data = decoder.stdout.read(master_size)
+                            if len(master_data) < master_size:
+                                raise RuntimeError(
+                                    'source crop decoder produced too few frames for step %d' % step_no)
+                            if stats is not None:
+                                stats['master_read_ms'].append((time.perf_counter() - t_read) * 1000.0)
+                            t_overlay = time.perf_counter()
+                            master_crop = Image.frombytes('RGB', (source_side, source_side), master_data)
+                            frame = detail_inset.apply_inset(
+                                plain_frame, master_crop, [0.0, 0.0, float(source_side)],
+                                inset['placement'], inset['display_magnification'], inset_style)
+                            if stats is not None:
+                                stats['overlay_ms'].append((time.perf_counter() - t_overlay) * 1000.0)
+                            decoded += 1
+                        if on_frame is not None and inset is not None:
+                            on_frame(step_no, local, master_crop, stage, plain_frame, frame)
+                        buf = frame.tobytes()
                         encoder.stdin.write(buf)
                         if full is not None:
                             full.stdin.write(buf)
                             merged_frames += 1
                         count += 1
+                    if inset is not None:
+                        extra = decoder.stdout.read(1)
+                        decoder.stdout.close()
+                        rc = decoder.wait()
+                        decoder = None
+                        if rc != 0 or extra:
+                            raise RuntimeError(
+                                'source crop decoder frame count mismatch for step %d' % step_no)
+                        if decoded != int(step['length']):
+                            raise RuntimeError(
+                                'expected %d inset frames for step %d, got %d'
+                                % (int(step['length']), step_no, decoded))
+                        if stats is not None:
+                            stats['target_frames'] += decoded
                 _finish(encoder)
             except BaseException:
-                _abort((encoder,))
+                _abort((encoder, decoder))
                 raise
             group_counts.append(count)
         if full is not None:
@@ -379,6 +446,41 @@ def encode_square_with_merged(video, plans, total, meta, step_paths, merged_path
                               merged_path, plans, width=SQUARE_W, height=SQUARE_H,
                               stage_h=SQUARE_STAGE_H, crop=render_plan.SHARE_SQUARE_CROP,
                               frame_fn=square_frame)
+
+
+def encode_square_with_merged_inset(video, plans, total, meta, step_paths, merged_path,
+                                    inset_plans, on_frame=None):
+    """Opt-in full-course square batch with validated per-step add_inset plans.
+
+    Validates every inset plan before spawning any encoder, then delegates to the same
+    single-decode square batch path as ``encode_square_with_merged``; only triggered steps open
+    an extra tiny master-crop decoder stream.  Default build_share does not call this.  Returns
+    ``(per_step_frame_counts, merged_frame_count, stats)``.
+    """
+    if not isinstance(inset_plans, (list, tuple)) or not inset_plans:
+        raise detail_inset.DetailInsetError(
+            "inset_plans must be a non-empty list of add_inset square plans")
+    encoded_steps = {int(seg[0]['index']) + 1: seg for seg in plans}
+    validated = {}
+    for raw in inset_plans:
+        plan = detail_inset.validate_add_inset_plan(meta, raw, total, _measure, _pixel_size)
+        step_no = plan['step']
+        if step_no not in encoded_steps:
+            raise detail_inset.DetailInsetError(
+                "inset plan step %d is not present in the encoded plans" % step_no)
+        if int(encoded_steps[step_no][0]['index']) + 1 != step_no:
+            raise detail_inset.DetailInsetError(
+                "inset plan step %d disagrees with its encoded segment" % step_no)
+        if step_no in validated:
+            raise detail_inset.DetailInsetError("duplicate inset plan for step %d" % step_no)
+        validated[step_no] = plan
+    stats = {}
+    counts, merged = _encode_mp4_groups(
+        video, [[seg] for seg in plans], total, meta, step_paths,
+        merged_path, plans, width=SQUARE_W, height=SQUARE_H,
+        stage_h=SQUARE_STAGE_H, crop=render_plan.SHARE_SQUARE_CROP,
+        frame_fn=square_frame, inset_plans=validated, on_frame=on_frame, stats=stats)
+    return counts, merged, stats
 
 
 def encode_square_inset_preview(video, plan, path, total, meta, inset_plan, on_frame=None):

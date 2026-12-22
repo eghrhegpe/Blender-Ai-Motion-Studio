@@ -118,6 +118,7 @@ GATES = (
                     "tests.test_semantic_inset_counterfactual",
                     "tests.test_semantic_inset_clip_ab",
                     "tests.test_detail_inset",
+                    "tests.test_inset_course_preview",
                     "tests.test_errors", "tests.test_studio_cli", "tests.test_studio_timing",
                     "tests.test_teaching_numbers"]),
     ("test_edits.py", [sys.executable, "tests/test_edits.py"]),

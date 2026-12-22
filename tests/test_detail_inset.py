@@ -1,10 +1,13 @@
 """Unit checks for the opt-in add_inset validation/drawing kernel and preview plan admission."""
 import json
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +31,13 @@ def _synthetic_meta(length=4, cues=None):
             "cues": cues or [[0, 0, "E"], [1, 1, "Z"], [2, 2, "确认"]],
         }],
     }
+
+
+
+def _stream_md5(path, stream):
+    return subprocess.check_output(
+        ["ffmpeg", "-v", "error", "-i", str(path), "-map", stream, "-f", "md5", "-"],
+        text=True).strip()
 
 
 def _valid_plan():
@@ -131,6 +141,75 @@ class DetailInsetTests(unittest.TestCase):
                 share.encode_square_inset_preview(
                     Path(tmp) / "missing-video.mp4", (step, 0.0, 4 / 30), Path(tmp) / "out.mp4",
                     1, meta, bad)
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg is required for square batch encoding")
+    def test_square_batch_inset_only_touches_target_step_and_rejects_bad_plans(self):
+        meta = _synthetic_meta(length=4)
+        step2 = dict(meta["steps"][0])
+        step2.update(index=1, title="挤出上段")
+        meta["steps"].append(step2)
+        args = ["ffmpeg", "-v", "error", "-y",
+                "-f", "lavfi", "-i", "testsrc2=size=1440x810:rate=30:duration=0.3",
+                "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=0.3",
+                "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-shortest"]
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            video = tmp / "lesson.mp4"
+            subprocess.run(args + [str(video)], check=True)
+            total = len(meta["steps"])
+            steps = meta["steps"]
+            fps = meta["fps"]
+            plans = [(st, st["index"] * st["length"] / fps, st["length"] / fps) for st in steps]
+            plain_paths = [tmp / f"plain-{i + 1}.mp4" for i in range(2)]
+            plain_counts, plain_merged = share.encode_square_with_merged(
+                video, plans, total, meta, plain_paths, tmp / "plain-full.mp4")
+            self.assertEqual(plain_counts, [4, 4])
+            self.assertEqual(plain_merged, 8)
+
+            plan = dict(_valid_plan(), step=2, title="挤出上段")
+            px, py, size = 700, 40, 264
+            outside = np.ones((1080, 1080), dtype=bool)
+            outside[py:py + size, px:px + size] = False
+            seen = {"frames": 0, "outside": 0, "changed": 0}
+
+            def on_frame(step_no, local, master_crop, stage, plain_frame, frame):
+                self.assertEqual(step_no, 2)
+                self.assertEqual(master_crop.size, (56, 56))
+                pa = np.asarray(plain_frame)
+                fa = np.asarray(frame)
+                seen["frames"] += 1
+                if np.array_equal(pa[outside], fa[outside]):
+                    seen["outside"] += 1
+                if not np.array_equal(pa[py:py + size, px:px + size], fa[py:py + size, px:px + size]):
+                    seen["changed"] += 1
+
+            inset_paths = [tmp / f"inset-{i + 1}.mp4" for i in range(2)]
+            counts, merged, stats = share.encode_square_with_merged_inset(
+                video, plans, total, meta, inset_paths, tmp / "inset-full.mp4", [plan],
+                on_frame=on_frame)
+            self.assertEqual(counts, [4, 4])
+            self.assertEqual(merged, 8)
+            self.assertEqual(stats["triggered_steps"], [2])
+            self.assertEqual(stats["target_frames"], 4)
+            self.assertEqual(len(stats["overlay_ms"]), 4)
+            self.assertEqual(len(stats["master_read_ms"]), 4)
+            self.assertEqual(seen, {"frames": 4, "outside": 4, "changed": 4})
+            # Non-target step is untouched: identical decoded video and audio streams.
+            for stream in ("0:v:0", "0:a:0?"):
+                self.assertEqual(_stream_md5(plain_paths[0], stream),
+                                 _stream_md5(inset_paths[0], stream), stream)
+            # Target step changes video, keeps the same audio slice.
+            self.assertNotEqual(_stream_md5(plain_paths[1], "0:v:0"),
+                                _stream_md5(inset_paths[1], "0:v:0"))
+            self.assertEqual(_stream_md5(plain_paths[1], "0:a:0?"),
+                             _stream_md5(inset_paths[1], "0:a:0?"))
+
+            bad = dict(plan, action="replacement_1ring")
+            with self.assertRaisesRegex(detail_inset.DetailInsetError, "not promoted"):
+                share.encode_square_with_merged_inset(
+                    tmp / "missing-video.mp4", plans, total, meta,
+                    inset_paths, tmp / "bad.mp4", [bad])
 
     def test_plan_from_shadow_report_admits_goblet_add_and_rejects_tshirt_replace(self):
         goblet = json.loads((ROOT / "docs" / "media" / "evidence" / "semantic-inset-goblet.json").read_text())
