@@ -1,0 +1,89 @@
+"""Tests for change-impact classification (course production vs site vs fast gate)."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import course_impact  # noqa: E402
+
+SCRIPT = ROOT / "scripts" / "course_impact.py"
+
+
+class ImpactTest(unittest.TestCase):
+    def setUp(self):
+        self.courses = course_impact.course_sources(ROOT)
+        self.hidden = course_impact.hidden_courses(ROOT)
+
+    def test_docs_only_requires_site_rebuild_not_production(self):
+        report = course_impact.classify(ROOT, ["README.md", "docs/SITE.md"])
+        self.assertEqual(report["production_courses"], [])
+        self.assertTrue(report["site_changed"])
+        self.assertFalse(report["fast_only"])
+
+    def test_single_course_source_only_bluilds_that_course(self):
+        report = course_impact.classify(ROOT, ["courses/goblet/goblet.json"])
+        self.assertEqual(report["production_courses"], ["goblet"])
+        self.assertEqual(report["visible_production_courses"], ["goblet"])
+        self.assertTrue(report["site_changed"])
+        self.assertFalse(report["shared_production_changed"])
+
+    def test_shared_engine_change_affects_all_courses_not_site_by_default(self):
+        report = course_impact.classify(ROOT, ["engine/mesh_ops.py"])
+        self.assertEqual(report["production_courses"], sorted(self.courses))
+        self.assertTrue(report["shared_production_changed"])
+        self.assertFalse(report["site_changed"])
+        self.assertFalse(report["fast_only"])
+
+    def test_site_only_manifest_change_does_not_rebuild_courses(self):
+        # engine/** is part of build_identity's engine_sha256, so theme file changes do
+        # affect production identity; pure site manifests do not.
+        report = course_impact.classify(ROOT, ["site.json", "artifacts.index.json"])
+        self.assertEqual(report["production_courses"], [])
+        self.assertTrue(report["site_changed"])
+
+    def test_engine_theme_change_counts_as_shared_production_input(self):
+        report = course_impact.classify(ROOT, ["engine/themes/studio.json"])
+        self.assertEqual(report["production_courses"], sorted(self.courses))
+        self.assertTrue(report["site_changed"])
+
+    def test_unrelated_code_change_is_fast_gate_only(self):
+        report = course_impact.classify(ROOT, ["tests/test_site_build.py", "tools/audit_site_dedup.py"])
+        self.assertEqual(report["production_courses"], [])
+        self.assertFalse(report["site_changed"])
+        self.assertTrue(report["fast_only"])
+
+    def test_hidden_courses_are_reported_separately(self):
+        report = course_impact.classify(ROOT, ["engine/mesh_ops.py"])
+        self.assertEqual(set(report["hidden_production_courses"]), set(self.hidden))
+        self.assertFalse(set(report["visible_production_courses"]) & self.hidden)
+        self.assertEqual(
+            sorted(report["visible_production_courses"] + report["hidden_production_courses"]),
+            sorted(report["production_courses"]),
+        )
+
+    def test_cli_files_json_and_github_summary(self):
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT), "--files", "courses/lamp/lamp.json", "--json"],
+            capture_output=True, text=True, check=True,
+        )
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["production_courses"], ["lamp"])
+        with tempfile.TemporaryDirectory() as tmp:
+            summary = Path(tmp) / "summary.md"
+            env = {**os.environ, "GITHUB_STEP_SUMMARY": str(summary)}
+            subprocess.run(
+                [sys.executable, str(SCRIPT), "--files", "README.md", "--github-summary"],
+                capture_output=True, text=True, check=True, env=env,
+            )
+            text = summary.read_text(encoding="utf-8")
+            self.assertIn("## Course production impact", text)
+            self.assertIn("Site rebuild needed: yes", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

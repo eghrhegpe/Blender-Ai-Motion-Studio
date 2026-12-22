@@ -137,6 +137,9 @@ class CiWorkflowContractTest(unittest.TestCase):
         text = read("ci.yml")
         self.assertEqual(set(runs_on_values(text)), {"ubuntu-latest"})
         self.assertIn("python run_tests.py --fast", text)
+        self.assertIn("fetch-depth: 0", text)
+        self.assertIn("scripts/course_impact.py", text)
+        self.assertIn("--github-summary", text)
 
 
 if __name__ == "__main__":

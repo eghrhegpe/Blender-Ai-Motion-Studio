@@ -86,7 +86,7 @@ GATES = (
     ("unit tests", [sys.executable, "-m", "unittest", "tests.test_publish", "tests.test_publish_crash",
                     "tests.test_course_library", "tests.test_releases_index", "tests.test_release_check", "tests.test_play_mirror",
                     "tests.test_course_artifacts", "tests.test_course_tag", "tests.test_build_identity",
-                    "tests.test_workflow_contracts",
+                    "tests.test_workflow_contracts", "tests.test_course_impact",
                     "tests.test_toolchain", "tests.test_run_tests",
                     "tests.test_camera_track", "tests.test_native_signature", "tests.test_web_track",
                     "tests.test_render_feed", "tests.test_course_lock", "tests.test_geometry_pool",
