@@ -193,3 +193,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium \
 ## 第八轮 Goblet 全课程 opt-in add_inset 预览证据（验证证据）
 
 `evidence/inset-course-preview-goblet-square.json` 是 `python3 tools/inset_course_preview.py` 对 Goblet 完整课程（35 步/2931 帧）生成的 opt-in 全课程方形对比证据：4 个 `add_inset` 触发步骤共 323 帧面板外与 plain 同帧逐字节一致、31/31 未触发步骤 MP4 字节一致、同轮墙钟 51.031s→51.691s（+1.294%）、零额外 GPU 场景渲染。该证据仅记录工程一致性与成本，不包含教学效果结论，不被站点页面引用；默认生产路径与触发集合未改。详见 [INSET-COURSE-PREVIEW-R8.md](../INSET-COURSE-PREVIEW-R8.md)。
+
+## 第九轮 opt-in add_inset 可播放预览包证据（验证证据）
+
+`evidence/inset-course-preview-goblet-square-published.json` 记录第九轮 `tools/inset_course_preview.py --out-dir` 生成的 Goblet 全课程 opt-in 方形预览包验证结果：35 条分步 MP4 + `full.mp4` + `manifest.json` + `使用说明.txt`，manifest 标记 4 个 `add_inset` 触发步骤；面板外 323/323 帧一致、31/31 未触发步骤字节一致、同轮墙钟 +1.224%、零额外 GPU 场景渲染。预览包位于本地 `build/goblet/inset-preview-r9/`（不随仓库跟踪、不被站点或 release 引用）；默认生产路径未改。详见 [INSET-PREVIEW-PACKAGE-R9.md](../INSET-PREVIEW-PACKAGE-R9.md)。

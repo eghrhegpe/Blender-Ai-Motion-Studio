@@ -596,3 +596,7 @@ MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py c
 ### R29：第八轮 Goblet 全课程 opt-in add_inset 方形分享（同轮对比）
 
 复用已有 `lesson.mp4`，同一进程先后跑 plain 与 opt-in `encode_square_with_merged_inset`（Goblet 35 步/2931 帧/97.7s，4 个 add_inset 步骤共 323 帧）。墙钟 plain 51.031s vs inset 51.691s（+0.660s/+1.294%，<5% 首轮实验目标，`is_hard_gate=false`）；逐帧叠加中位 1.772ms/P95 3.471ms（总 680.8ms），源窗读取中位 0.023ms/总等待 57.5ms（小源窗解码与舞台解码并行，读等待被重叠）；`extra_gpu_scene_renders=0`。一致性：面板外 323/323 帧逐字节一致、面板内 323/323 变化、31/31 未触发步骤 MP4 字节一致、`full.mp4` 6,878,618→7,000,097 bytes。证据：`docs/media/evidence/inset-course-preview-goblet-square.json`。
+
+### R30：第九轮 opt-in 预览包发布（无额外编码路径）
+
+在第八轮工具上增加 `--out-dir` 发布已编码的方形预览包；发布仅是 36 个 MP4 的本地复制 + manifest/说明写入，不改变编码路径。Goblet 同轮复测：plain 50.115s vs inset 50.728s（+0.613s/+1.224%）；叠加中位 1.702ms/P95 3.252ms（总 607.1ms），源窗读取中位 0.022ms/总等待 93.7ms；面板外 323/323 一致、31/31 未触发步骤一致、`full.mp4` 7,000,097 bytes/2931 帧；非空发布目录拒绝覆盖。证据：`docs/media/evidence/inset-course-preview-goblet-square-published.json`。

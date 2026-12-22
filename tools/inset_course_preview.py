@@ -14,6 +14,7 @@ does not claim a teaching-effect score.
 import argparse
 import hashlib
 import json
+import shutil
 import sys
 import tempfile
 import time
@@ -48,6 +49,74 @@ def _sha256(path):
         for chunk in iter(lambda: fp.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+
+
+def publish_package(inset_dir, out_dir, meta, course_name, validated_plans, counts, full_probe):
+    """Copy an already-verified opt-in square preview to a new/empty folder + manifest.
+
+    Never overwrites a non-empty folder.  The manifest marks the package as experimental and
+    records per-step sizes/frames plus which steps carry ``add_inset`` panels.
+    """
+    inset_dir, out_dir = Path(inset_dir), Path(out_dir)
+    if out_dir.exists() and any(out_dir.iterdir()):
+        raise FileExistsError("out_dir must be new or empty (refusing to overwrite): %s" % out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    steps = meta["steps"]
+    fps = meta["fps"]
+    triggered = set(validated_plans)
+    manifest_steps = []
+    for st, frames in zip(steps, counts):
+        idx = int(st["index"]) + 1
+        name = "step-%02d.mp4" % idx
+        src = inset_dir / name
+        if not src.is_file():
+            raise FileNotFoundError(src)
+        dst = out_dir / name
+        shutil.copy2(src, dst)
+        manifest_steps.append({
+            "index": st["index"], "step": idx, "title": st["title"],
+            "file": name, "bytes": dst.stat().st_size, "frames": int(frames),
+            "duration": round(int(frames) / float(fps), 3),
+            "detail_inset": idx in triggered,
+        })
+    full_src = inset_dir / "full.mp4"
+    if not full_src.is_file():
+        raise FileNotFoundError(full_src)
+    shutil.copy2(full_src, out_dir / "full.mp4")
+    manifest = {
+        "version": 1,
+        "kind": "opt_in_square_detail_inset_preview",
+        "experimental": True,
+        "default_production_path": False,
+        "human_teaching_review": "pending; not a learning-effect conclusion",
+        "course": course_name,
+        "width": 1080, "height": 1080, "fps": fps,
+        "steps": manifest_steps,
+        "merged": {
+            "file": "full.mp4", "bytes": (out_dir / "full.mp4").stat().st_size,
+            "frames": int(full_probe["frames"]), "duration": round(float(full_probe["duration"]), 3),
+            "probe": dict(full_probe),
+        },
+        "triggered_steps": sorted(triggered),
+        "plans": [validated_plans[s] for s in sorted(triggered)],
+        "notes": (
+            "opt-in add_inset square preview; untouched steps are byte-identical to the plain "
+            "square batch; panels reuse 960x810 master pixels (display upscale, no native "
+            "high-resolution rerender); replacement_1ring not admitted; not referenced by "
+            "site/release and not a default build_share output."
+        ),
+    }
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1),
+                                          encoding="utf8")
+    (out_dir / "使用说明.txt").write_text(
+        "这是一份 opt-in 方形细节放大预览实验包（非默认生产输出、未纳入站点/发布）。\n"
+        "square full.mp4 为整门课连续预览；step-NN.mp4 为分步片段；manifest.json 标记了\n"
+        "哪些步骤带有 detail_inset 面板。面板复用已有 960x810 主视频像素，仅做显示放大，\n"
+        "没有新增原生高分辨率几何渲染；四维教学评价仍待人工观看确认。\n",
+        encoding="utf-8-sig")
+    return manifest
 
 
 def _verify_outputs(plain_dir, inset_dir, steps, triggered_steps, full_plain, full_inset,
@@ -87,7 +156,7 @@ def _verify_outputs(plain_dir, inset_dir, steps, triggered_steps, full_plain, fu
     }
 
 
-def run(course_dir, shadow_json, steps, json_path):
+def run(course_dir, shadow_json, steps, json_path, out_dir=None):
     course_dir = Path(course_dir).resolve()
     meta = json.loads((course_dir / "lesson.meta.json").read_text(encoding="utf8"))
     video = course_dir / "lesson.mp4"
@@ -176,6 +245,28 @@ def run(course_dir, shadow_json, steps, json_path):
         output_check = _verify_outputs(
             plain_dir, inset_dir, steps_meta, set(triggered_steps), plain_full, inset_full,
             total_frames)
+        published = None
+        if out_dir is not None:
+            out_path = Path(out_dir)
+            manifest = publish_package(
+                inset_dir, out_path, meta, course_name, validated, inset_counts,
+                output_check["full_inset_probe"])
+            try:
+                shown = str(out_path.resolve().relative_to(ROOT))
+            except ValueError:
+                shown = str(out_path.resolve())
+            published = {
+                "out_dir": shown,
+                "steps": len(manifest["steps"]),
+                "triggered_steps": manifest["triggered_steps"],
+                "manifest": "manifest.json",
+                "manifest_steps": len(manifest["steps"]),
+                "manifest_bytes_match": all(
+                    (out_path / e["file"]).stat().st_size == e["bytes"] for e in manifest["steps"]),
+                "full_bytes": manifest["merged"]["bytes"],
+                "full_frames": manifest["merged"]["frames"],
+                "guide": "使用说明.txt",
+            }
 
     delta_s = inset_wall - plain_wall
     delta_pct = 100.0 * delta_s / plain_wall if plain_wall else None
@@ -224,6 +315,7 @@ def run(course_dir, shadow_json, steps, json_path):
             "extra_gpu_scene_renders": 0,
             "note": "same-run plain vs opt-in full-course square share encode; verification callback time subtracted from inset wall; 5% is an experiment target, not a production gate",
         },
+        "published_package": published,
         "guardrails": {
             "default_production_path_changed": False,
             "only_add_inset_admitted": True,
@@ -257,6 +349,11 @@ def _print_payload(p):
         perf["plain_square_wall_s"], perf["inset_wall_s"], perf["wall_delta_s"],
         perf["wall_delta_percent"], perf["target_frames"], perf["frame_overlay_ms"]["median_ms"],
         perf["master_read_ms"]["median_ms"]))
+    if p.get("published_package"):
+        pub = p["published_package"]
+        print("   published: %s steps=%s manifest_match=%s full=%s bytes/%s frames" % (
+            pub["out_dir"], pub["steps"], pub["manifest_bytes_match"],
+            pub["full_bytes"], pub["full_frames"]))
 
 
 def main(argv=None):
@@ -265,9 +362,10 @@ def main(argv=None):
     cli.add_argument("--shadow-json", default=str(ROOT / "docs" / "media" / "evidence" / "semantic-inset-goblet.json"))
     cli.add_argument("--steps", default="", help="comma-separated 1-based steps; default all add_inset triggered")
     cli.add_argument("--json", default=str(ROOT / "docs" / "media" / "evidence" / "inset-course-preview-goblet-square.json"))
+    cli.add_argument("--out-dir", default="", help="optional new/empty folder to publish the opt-in preview + manifest")
     args = cli.parse_args(argv)
     steps = [int(x) for x in args.steps.split(",") if x.strip()] if args.steps else None
-    payload = run(args.course_dir, args.shadow_json, steps, args.json)
+    payload = run(args.course_dir, args.shadow_json, steps, args.json, out_dir=args.out_dir or None)
     _print_payload(payload)
     ok = (payload["equivalence"]["outside_panel_all_match"]
           and payload["outputs"]["untouched_all_bytes_identical"]
