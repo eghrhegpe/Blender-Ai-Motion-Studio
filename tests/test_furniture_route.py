@@ -1,5 +1,6 @@
 # test-suite: unit
 """Pure-Python contract checks for the shared desk/nightstand furniture route."""
+import importlib.util
 import sys
 import unittest
 from pathlib import Path
@@ -106,6 +107,29 @@ class FurnitureRouteTests(unittest.TestCase):
     def test_bad_drawer_count_is_rejected(self):
         with self.assertRaises(ValueError):
             drawer_names(0)
+
+    def test_legacy_desk_spec_and_direct_route_exports_remain_compatible(self):
+        spec = desk_spec()
+        self.assertAlmostEqual(spec.desktop_w, spec.top_w)
+        self.assertAlmostEqual(spec.desktop_d, spec.top_d)
+        self.assertAlmostEqual(spec.desktop_t, spec.top_t)
+        self.assertAlmostEqual(spec.drawer_height, spec.drawer_h)
+        self.assertAlmostEqual(spec.drawer_origin_y, spec.drawer_y0)
+        self.assertAlmostEqual(spec.drawer_z, spec.drawer_z0)
+        drawers = spec.drawers()
+        self.assertEqual([d[0] for d in drawers],
+                         ["下层抽屉", "中层抽屉", "上层抽屉"])
+        self.assertAlmostEqual(drawers[1][3] - drawers[0][3], spec.drawer_step)
+
+        path = ROOT / "courses/desk/variants/direct_route.py"
+        module_spec = importlib.util.spec_from_file_location("desk_direct_route_compat", path)
+        module = importlib.util.module_from_spec(module_spec)
+        module_spec.loader.exec_module(module)
+        self.assertIs(module.DeskSpec, FurnitureSpec)
+        self.assertEqual(module._s("TAB", "进入编辑模式"),
+                         {"cmd": "TAB", "title": "进入编辑模式"})
+        self.assertTrue(callable(module.direct_route))
+        self.assertTrue(module.SOURCE.exists())
 
 
 if __name__ == "__main__":

@@ -13,13 +13,13 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(ROOT / "engine"), str(ROOT / "courses/nightstand/variants"),
+sys.path[:0] = [str(ROOT), str(ROOT / "engine"), str(ROOT / "courses/nightstand/variants"),
                 str(Path(__file__).resolve().parent)]
 from solidify_reuse import open_shell, select, derive_rotated_shell
-from direct_route import DeskSpec
+from courses._furniture_route import desk_spec
 from topology_math import self_intersections
 
-S = DeskSpec()
+S = desk_spec()
 EPS = 2e-6
 
 

@@ -43,3 +43,7 @@ python courses/desk/variants/rotated_route.py --exact --cabinet-width 0.50 /tmp/
 ```
 
 证据目录和派生 JSON 输出须不存在。正式 JSON、视频、发布产物保持不变。原生专项属 manual，不是日常快速门禁；未测人工 GUI、跨Blender版本、连续碰撞或承重。
+
+## Blender 5.2.5 复测
+
+在共享生成器重构后重新运行 `test_desk_rotated.py` 与 `solidify_order_probe.py`：42/47 步（床头柜）与 55/60 步（办公桌）旋转路线继续通过；办公桌开口壳 20 mm 时底板 `-0.085 m`、侧/后壁 `0.16/0.28 m`，24 mm 时底板 `-0.081 m`、侧/后壁 `0.156/0.276 m`，外盒不变且 0 非流形/检测到的非邻面自交；先做拉手再实体化仍有 20 对自交负控，先应用实体化再做拉手为 36V/68E/34F、0 自交且拉手/内壁正确。三抽 `Alt+D` 共享控制网格、独立 Solidify 厚度（24/20/20 mm）成立。

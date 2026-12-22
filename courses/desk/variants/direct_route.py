@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from courses._furniture_route import FurnitureSpec as DeskSpec, build_route, desk_spec
+from courses._furniture_route import (FurnitureSpec as DeskSpec, _step as _s,
+                                      build_route, desk_spec)
 
 SOURCE = Path(__file__).resolve().parents[1] / "desk.json"
 

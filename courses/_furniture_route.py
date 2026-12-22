@@ -151,6 +151,36 @@ class FurnitureSpec:
     def drawer_names(self) -> tuple[str, ...]:
         return drawer_names(self.drawer_count)
 
+    # Read-only compatibility aliases for the first desk experiment's callers.
+    @property
+    def desktop_w(self) -> float:
+        return self.top_w
+
+    @property
+    def desktop_d(self) -> float:
+        return self.top_d
+
+    @property
+    def desktop_t(self) -> float:
+        return self.top_t
+
+    @property
+    def drawer_height(self) -> float:
+        return self.drawer_h
+
+    @property
+    def drawer_origin_y(self) -> float:
+        return self.drawer_y0
+
+    @property
+    def drawer_z(self) -> float:
+        return self.drawer_z0
+
+    def drawers(self):
+        return [(name, self.cabinet_x, self.drawer_y0,
+                 self.drawer_z0 + i * self.drawer_step)
+                for i, name in enumerate(self.drawer_names)]
+
     # ---- Validation ---------------------------------------------------------
     def validate(self) -> None:
         positive = ("top_w", "top_d", "top_t", "cabinet_w", "cabinet_d", "cabinet_h",
