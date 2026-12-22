@@ -22,7 +22,7 @@
 | `engine/check.py` | 读取 `stacks.json`；新增 `evaluated_meshes()` 与 `ray_hits()`（世界空间求值三角面 Möller–Trumbore 求交，距离排序并按 1e-5 去重）；章节 `expect` 支持 `modifiers`（精确比较修改器类型顺序）与 `rays`（逐束 `name`/`tol` 比较命中距离列表，空列表表示不命中）；逐步断言 `FILL` 面数 +1 且 v/e 不变、`DELETE_FACE` 面数减少且 v/e 不变、EDGE 模式选中 rim。 |
 | `engine/export.py`、`engine/native_replay.py`、`studio.py` | 导出每步各对象修改器栈，写 `stacks.json`；原生回放复制文件列表与 draft-cache 文件校验加入 `stacks.json`。 |
 | `engine/film.py`、`engine/lesson_ir.py`、`engine/timeline.py`、`engine/overlay.py` | `FILL` / `DELETE_FACE` 纳入 `NO_MORPH_OPS`；快照切换相位 `.48`；时间轴与提示键（`F`；`X` → `仅面`）对齐。 |
-| `engine/cage_surface.py`（新增） | 修改器形态过渡的最近点搜索改为“顶点分格 + 三角形只测邻近格子 + 远点回退全量扫描”；平局保留最小三角形索引，与参考循环逐字节一致。 |
+| `engine/cage_surface.py`（新增） | 保留“顶点分格 + 三角形只测邻近格子 + 远点回退全量扫描”的实验实现；合并后的生产路径仍用 `cage_motion.project_surface`，见下方核验边界。 |
 | `run_tests.py` | 门禁注册 `test_topology_ops.py`；单元测试列表加入 `test_cage_surface.py`、`test_cage_motion.py`。 |
 | `test_topology_ops.py`（新增） | 端到端 TDD：`DELETE_FACE` 只删面且 rim 变 32 边选区；`FILL` 补回 32 边 n-gon 并恢复闭合流形、法线朝外；无选择/非编辑模式/非闭合环失败；`expect.modifiers` 与 `expect.rays` 正反例及 schema 非法例。 |
 | `test_cage_surface.py`（新增） | 校验分格搜索与参考循环在随机网格、精确顶点/边平局及不同 `divisions` 下结果逐字节一致。 |
@@ -101,7 +101,9 @@
 
 `preview` 的“平均每张 505 ms 是独立抽帧 94 ms 的 5.4 倍”来自双峰分布：典型帧 render ~90–150 ms + PNG 保存/缩放 ~50–90 ms，但少数落在 morph 窗口的帧曾独占 7.5–16.5 s；优化后这些帧降到 0.2–0.65 s，平均差距回到正常范围。
 
-### 优化正确性
+### 优化正确性（原分支实验）
+
+后续主线未启用分格：2026-12-22 三路复审发现 NumPy 矩阵向量乘法的批次形状改变可导致重叠或近等距源面选中不同法线。下述读数是原分支实测样本，不是当前默认路径的保证。
 
 - `test_cage_surface.py`：随机网格、顶点/边平局与多组分格参数下，与参考循环输出**逐字节一致**。
 - 真实课程全部修改器步骤（灯罩 ROUND/BEVMOD/SOLID/SUB/BEVMOD、花器 SUB/SOLID）：旧/新 `cage(i)` 返回的最近点与法线 **`tobytes()` 完全一致**。
@@ -177,6 +179,6 @@ python3 studio.py frames goblet --frame 2892 2830 2600 3000
 1. **完整成片/打包（发布前执行）**：本次交接只覆盖最小草案、几何测试、预览与代表帧，未执行 `studio.py build`、`pack` 或完整视频渲染；正式发布前需跑 `python3 run_tests.py --full` 与完整 build。
 2. **原语范围**：`FILL` 只支持单条闭合边界环生成一个 n-gon（不支持多条环、凹洞等复杂情况下自动桥接/补洞）；`DELETE_FACE` 只做 FACES_ONLY 删除；`MERGE_CENTER`、`BRIDGE` 未实现。
 3. **`expect.rays` 是几何意图断言，不是完整制造公差**：它验证指定射线的命中距离/开口/壁厚，能拦住闭底灯罩（底部开口射线不对）与未 FILL 的花器（底封射线不对），但不能替代对所有自相交或零件装配公差的检查；`expect.modifiers` 只比较类型顺序，不比较修改器参数（参数由确定性回放与网格尺寸/射线间接约束）。
-4. **`cage_surface` 性能依赖网格局部性**：顶点远离前一表面时回退全量扫描，结果正确但会慢；当前课程已实测通过，若未来有极端大位移形态过渡，建议再测一次。
+4. **`cage_surface` 暂不上生产**：格子边界、远点回退和近等距时的浮点批次差异仍待严格验证；不能凭已通过的样本或计时替换现有路径。
 5. **跨导出顶点顺序不稳定**：Blender 导出同一几何可能产生不同顶点排列；若需要逐像素哈希基线，应在同一份导出产物上比较，或在比较工具里先做几何规范化。
 6. **既有 `test_native_replay.py` 抖动**：clean master 在本机 Blender 5.2.5 上同样在 `skirt same-version` 因 `1e-5` 舍入边界差异失败（详见第 5 节）；与本分支改动无关，但会让 `run_tests.py --strict` 退出码为 1，发布前建议单独改为容差/规范化比较。
