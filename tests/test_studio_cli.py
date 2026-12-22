@@ -11,7 +11,7 @@ class StudioCliTest(unittest.TestCase):
             root = Path(tmp)
             (root / "engine").mkdir()
             shutil.copy2(ROOT / "studio.py", root)
-            for name in ("toolchain.py", "course_lock.py", "check.py"):
+            for name in ("toolchain.py", "course_lock.py", "errors.py", "check.py"):
                 shutil.copy2(ROOT / "engine" / name, root / "engine" / name)
             source = root / "courses" / "cube" / "cube.json"
             source.parent.mkdir(parents=True)
@@ -32,6 +32,7 @@ class StudioCliTest(unittest.TestCase):
             ):
                 result = run(args)
                 self.assertNotEqual(result.returncode, 0)
+                self.assertIn("[E_USAGE]", result.stdout)
                 self.assertIn("--dest only applies to pack", result.stdout)
 
             result = run(["studio.py", "preview", "cube", "--version", "V1"])
@@ -47,6 +48,7 @@ class StudioCliTest(unittest.TestCase):
             for args in (["studio.py", "preview", "cube"], ["studio.py", "build", "cube"]):
                 result = run(args, isolated=True)
                 self.assertNotEqual(result.returncode, 0)
+                self.assertIn("[E_DEPENDENCY]", result.stdout)
                 self.assertIn("missing Python runtime dependency", result.stdout)
                 self.assertIn("numpy", result.stdout)
                 self.assertIn("python -m pip install --group runtime", result.stdout)

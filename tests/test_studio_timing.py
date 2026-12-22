@@ -24,6 +24,8 @@ class StudioTimingTest(unittest.TestCase):
                      self.root / "engine" / "toolchain.py")
         shutil.copy2(Path(__file__).resolve().parents[1] / "engine" / "course_lock.py",
                      self.root / "engine" / "course_lock.py")
+        shutil.copy2(Path(__file__).resolve().parents[1] / "engine" / "errors.py",
+                     self.root / "engine" / "errors.py")
         course = self.root / "courses/demo/demo.json"
         course.parent.mkdir(parents=True)
         course.write_text("{}", encoding="utf-8")
@@ -59,7 +61,8 @@ class StudioTimingTest(unittest.TestCase):
         for name in stages:
             stage = re.escape(f"[studio] {name}:")
             expected.extend((rf"{stage} start", rf"{stage} {'failed' if name == failed else 'done'} in \d+\.\d{{2}}s"))
-        lines = self.stderr.getvalue().splitlines()
+        lines = [line for line in self.stderr.getvalue().splitlines()
+                 if re.match(r"^\[studio\] [a-z0-9.-]+: (?:start|(?:done|failed) in \d+\.\d{2}s)$", line)]
         self.assertEqual(len(lines), len(expected))
         for line, pattern in zip(lines, expected):
             self.assertRegex(line, rf"^{pattern}$")
@@ -85,18 +88,28 @@ class StudioTimingTest(unittest.TestCase):
 
     def test_failed_geometry_never_starts_render_or_page(self):
         self.fault = "check.py"
-        with self.assertRaises(subprocess.CalledProcessError):
+        with self.assertRaises(SystemExit) as caught:
             self.run_cli("build", "demo")
+        self.assertEqual(caught.exception.code, 1)
         self.assert_stages(("freeze-replay", "blender-export", "geometry-check"), failed="geometry-check")
+        err = self.stderr.getvalue()
+        self.assertIn("[studio] ERROR [E_COURSE] (build / demo / stage=geometry-check)", err)
+        self.assertIn("HINT:", err)
+        self.assertIn("LOG:", err)
         self.assertNotIn("render.py", self.camera_modes)
         self.assertNotIn("page.py", self.camera_modes)
 
     def test_failed_render_keeps_error_and_never_starts_page(self):
         self.fault = "render.py"
-        with self.assertRaises(subprocess.CalledProcessError) as error:
+        with self.assertRaises(SystemExit) as caught:
             self.run_cli("build", "demo")
-        self.assertEqual(error.exception.returncode, 7)
+        self.assertEqual(caught.exception.code, 1)
         self.assert_stages(("freeze-replay", "blender-export", "geometry-check", "render"), failed="render")
+        err = self.stderr.getvalue()
+        self.assertIn("[studio] ERROR [E_STAGE] (build / demo / stage=render)", err)
+        self.assertIn("HINT:", err)
+        self.assertIn("LOG:", err)
+        self.assertNotIn("page.py", self.camera_modes)
         self.assertFalse((self.root / "build/demo/output").exists())
 
 

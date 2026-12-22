@@ -1,7 +1,19 @@
 from pathlib import Path
 import sys,json,math,re
 src=Path(sys.argv[-1] if '--' in sys.argv else sys.argv[1]).resolve()
-L=json.loads(src.read_text(encoding='utf-8-sig'));R=L['chapters']
+try:
+ raw=src.read_text(encoding='utf-8-sig')
+except OSError as exc:
+ raise ValueError(f'cannot read course {src.name}: {exc}') from exc
+try:
+ L=json.loads(raw)
+except json.JSONDecodeError as exc:
+ raise ValueError(f'Invalid JSON in {src.name} at line {exc.lineno}, column {exc.colno}: {exc.msg}') from exc
+if not isinstance(L,dict):
+ raise ValueError('Course JSON must be an object')
+R=L.get('chapters')
+if not isinstance(R,list) or not R:
+ raise ValueError('Course JSON needs a non-empty "chapters" list')
 out=src.parent/'output'/src.stem;out.mkdir(exist_ok=True,parents=True)
 S=[];starts=[];offsets=[]
 L.setdefault('view',[30,22])
@@ -40,7 +52,14 @@ if len(materials)>8:raise ValueError('At most 8 materials')
 for m in materials:
  if not m.get('name') or not (isinstance(m.get('color'),list) and len(m['color'])==3):raise ValueError('Each material needs a name and color[r,g,b]')
 def compile_step(row,r):
- cmd=row['cmd']
+ if not isinstance(row,dict):
+  raise ValueError('each step must be an object')
+ cmd=row.get('cmd')
+ if not isinstance(cmd,str) or not cmd.strip():
+  raise ValueError('each step needs a non-empty string "cmd"')
+ title=row.get('title')
+ if not isinstance(title,str) or not title.strip():
+  raise ValueError('each step needs a non-empty string "title"')
  op,*args=cmd.split()
  hints=row.get('hints')
  if 'near' in row:
@@ -75,11 +94,11 @@ def compile_step(row,r):
   raise ValueError('normal_tol requires FACE and a number in (0,1]')
  if row.get('boundary') and op!='LOOP':
   raise ValueError('boundary is only valid on LOOP')
- if op in (*primitives,*(k for k in presets if k!='CUT')) and args:raise ValueError(cmd)
+ if op in (*primitives,*(k for k in presets if k!='CUT')) and args:raise ValueError('invalid command or arguments: '+cmd)
  if op=='CUT':
   explicit=bool(args)
   n=args[0] if args else str(row.get('cuts',1))
-  if len(args)>1 or not n.isdigit() or not 1<=int(n)<=6:raise ValueError(cmd)
+  if len(args)>1 or not n.isdigit() or not 1<=int(n)<=6:raise ValueError('invalid command or arguments: '+cmd)
   if 'cuts' in row and int(n)!=row['cuts']:raise ValueError('CUT count mismatch')
   args=[str(int(n))]
   if not explicit:
@@ -97,13 +116,13 @@ def compile_step(row,r):
   hints=hints or presets[op][1]
  elif op=='BEVEL':
   width,n=args or ['0.06','3']
-  if not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',width) or float(width)<=0 or not 1<=int(n)<=12:raise ValueError(cmd)
+  if not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',width) or float(width)<=0 or not 1<=int(n)<=12:raise ValueError('invalid command or arguments: '+cmd)
   args=[width,n]
   keys=['Ctrl+B',n+'段',width,'Enter']
   hints=hints or ['启动倒角','移动鼠标后滚动','宽度 '+width+' 米','确认']
  elif op=='SUB':
   n=args[0] if args else '2'
-  if len(args)>1 or n not in ('1','2','3'):raise ValueError(cmd)
+  if len(args)>1 or n not in ('1','2','3'):raise ValueError('invalid command or arguments: '+cmd)
   args=[n]
   keys=['Ctrl+'+n]
   hints=hints or ['添加'+{'1':'一级','2':'二级','3':'三级'}[n]+'细分曲面']
@@ -111,61 +130,61 @@ def compile_step(row,r):
   keys=['右键','平滑着色']
   hints=hints or ['在模型上点右键','选「平滑着色」']
  elif op=='MIRROR':
-  if len(args)>1 or (args and (not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or float(args[0])<=0)):raise ValueError(cmd)
+  if len(args)>1 or (args and (not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or float(args[0])<=0)):raise ValueError('invalid command or arguments: '+cmd)
   keys=['扳手','添加修改器','镜像']
   hints=hints or (['打开修改器面板','点击「添加修改器」','选镜像，只开 X 轴并开启合并'] if args else ['打开修改器面板','点击「添加修改器」','选镜像，只开 X 轴'])
  elif op=='SOLIDIFY':
   t=args[0] if args else '0.025'
-  if len(args)>1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',t) or float(t)<=0:raise ValueError(cmd)
+  if len(args)>1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',t) or float(t)<=0:raise ValueError('invalid command or arguments: '+cmd)
   args=[t]
   keys=['扳手','添加修改器','实体化']
   hints=hints or ['打开修改器面板','点击「添加修改器」','选实体化，厚度 '+t+' 米']
  elif op=='ROUND':
   w,n=args or ['0.08','4']
-  if not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',w) or float(w)<=0 or not 1<=int(n)<=8:raise ValueError(cmd)
+  if not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',w) or float(w)<=0 or not 1<=int(n)<=8:raise ValueError('invalid command or arguments: '+cmd)
   args=[w,n]
   keys=['扳手','添加修改器','倒角']
   hints=hints or ['打开修改器面板','点击「添加修改器」','倒角 '+w+' 米 '+n+' 段']
  elif op=='MODUP':
-  if args:raise ValueError(cmd)
+  if args:raise ValueError('invalid command or arguments: '+cmd)
   keys=['拖动','细分曲面上移']
   hints=hints or ['抓住修改器右侧拖柄','拖到实体化上方']
  elif op in ('ECREASE','VCREASE'):
   v=args[0] if args else '1'
-  if len(args)>1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',v) or not 0<float(v)<=1:raise ValueError(cmd)
+  if len(args)>1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',v) or not 0<float(v)<=1:raise ValueError('invalid command or arguments: '+cmd)
   args=[v]
   if op=='ECREASE':
    keys=['Shift+E',v,'Enter']; hints=hints or ['边折痕','权重 '+v,'确认']
   else:
    keys=['F3','顶点折痕',v,'Enter']; hints=hints or ['打开搜索','输入 顶点折痕','权重 '+v,'确认']
  elif op=='SOFT':
-  if len(args)!=4 or args[0]!='S' or args[1] not in ('X','Y','Z') or not all(re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',x) for x in args[2:]) or float(args[2])<=0 or float(args[3])<=0:raise ValueError(cmd)
+  if len(args)!=4 or args[0]!='S' or args[1] not in ('X','Y','Z') or not all(re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',x) for x in args[2:]) or float(args[2])<=0 or float(args[3])<=0:raise ValueError('invalid command or arguments: '+cmd)
   keys=['O','S',args[1],args[2],'Enter']
   hints=hints or ['开启比例编辑','缩放','沿 '+args[1]+' 轴','放大到 '+args[2]+' 倍','确认']
  elif op=='CRAD':
-  if len(args)!=1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or float(args[0])<=0:raise ValueError(cmd)
+  if len(args)!=1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or float(args[0])<=0:raise ValueError('invalid command or arguments: '+cmd)
   keys=['F9','半径',args[0],'Enter']
   hints=hints or ['调整上一步操作','点选半径数值框','输入 '+args[0]+' 米','确认']
  elif op=='PIVOT':
-  if len(args)!=1 or args[0] not in ('CURSOR','MEDIAN'):raise ValueError(cmd)
+  if len(args)!=1 or args[0] not in ('CURSOR','MEDIAN'):raise ValueError('invalid command or arguments: '+cmd)
   keys=['.',{'CURSOR':'3D 游标','MEDIAN':'中点'}[args[0]]]
   hints=hints or ['按句号打开变换轴心点菜单','选择「'+{'CURSOR':'3D 游标','MEDIAN':'中点'}[args[0]]+'」']
  elif op=='BEND':
-  if len(args)!=2 or args[0] not in ('X','Y','Z') or not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',args[1]) or not -360<=float(args[1])<=360 or float(args[1])==0:raise ValueError(cmd)
+  if len(args)!=2 or args[0] not in ('X','Y','Z') or not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',args[1]) or not -360<=float(args[1])<=360 or float(args[1])==0:raise ValueError('invalid command or arguments: '+cmd)
   keys=['扳手','添加修改器','简易变形','角度 '+args[1]]
   hints=hints or ['打开修改器面板','点击「添加修改器」','选简易变形，模式选弯曲','变形轴 '+args[0]+'，角度 '+args[1]+'°']
  elif op=='MODAPPLY':
-  if args:raise ValueError(cmd)
+  if args:raise ValueError('invalid command or arguments: '+cmd)
   keys=['Ctrl+A','应用修改器']
   hints=hints or ['鼠标悬停在刚添加的修改器上','按 Ctrl+A 应用，把变形落到网格']
  elif op in ('G','S','R','D','I','E'):
   axis=args[0] if len(args)==2 else ''
-  if op=='I' and len(args)!=1:raise ValueError(cmd)
+  if op=='I' and len(args)!=1:raise ValueError('invalid command or arguments: '+cmd)
   ok=len(args)==2 and (axis in ('X','Y','Z') or (op=='S' and axis in ('XY','XZ','YZ'))) or len(args)==1 and op in ('S','I')
-  if not ok:raise ValueError(cmd)
-  if not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',args[-1]):raise ValueError(cmd)
+  if not ok:raise ValueError('invalid command or arguments: '+cmd)
+  if not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',args[-1]):raise ValueError('invalid command or arguments: '+cmd)
   val=float(args[-1])
-  if not math.isfinite(val) or not val or (op=='S' and val<0):raise ValueError(cmd)
+  if not math.isfinite(val) or not val or (op=='S' and val<0):raise ValueError('invalid command or arguments: '+cmd)
   exclude=('X'+'Y'+'Z').replace(axis[0],'').replace(axis[-1],'') if axis in ('XY','XZ','YZ') else ''
   keys=['Shift+D' if op=='D' else op,('Shift+'+exclude if exclude else axis),args[-1],'Enter'] if axis else ['Shift+D' if op=='D' else op,*args,'Enter']
   action={'D':'复制并移动','G':'移动','S':'缩放' if axis else '等比缩放','R':'旋转','I':'内插面','E':'挤出'}[op]
@@ -176,81 +195,81 @@ def compile_step(row,r):
   if exclude:hints=hints or [action,'排除 '+exclude+' 轴，仅缩放 '+axis,amount,'确认']
   else:hints=hints or [action,*([('绕 ' if op=='R' else '沿 ')+axis+' 轴'] if axis else []),amount,'确认']
  elif op=='PS':
-  if len(args)!=2 or any(not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',a) or float(a)<=0 for a in args):raise ValueError(cmd)
+  if len(args)!=2 or any(not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',a) or float(a)<=0 for a in args):raise ValueError('invalid command or arguments: '+cmd)
   keys=['O','S',args[0],'Enter']
   hints=hints or ['开启比例编辑','等比缩放',f'缩放至 {float(args[0])*100:g}%','确认']
  elif op=='SPLIT':
-  if args:raise ValueError(cmd)
+  if args:raise ValueError('invalid command or arguments: '+cmd)
   keys=['P','分离','选中项']
   hints=hints or ['打开分离菜单','选「分离」','选「选中项」']
  elif op=='DEL':
-  if args:raise ValueError(cmd)
+  if args:raise ValueError('invalid command or arguments: '+cmd)
   keys=['X','F']
   hints=hints or ['按 X 打开删除菜单','按 F 选「面」删除选中面']
  elif op=='FILL':
-  if args:raise ValueError(cmd)
+  if args:raise ValueError('invalid command or arguments: '+cmd)
   keys=['F']
   hints=hints or ['按 F，把选中的闭合边界环填成一个面']
  elif op=='DELETE_FACE':
-  if args:raise ValueError(cmd)
+  if args:raise ValueError('invalid command or arguments: '+cmd)
   keys=['X','仅面']
   hints=hints or ['按 X 打开删除菜单','选「仅面」，只删面、保留边环']
  elif op=='MAT':
-  if len(args)!=1 or not args[0].isdigit() or int(args[0])>=len(materials):raise ValueError(cmd)
+  if len(args)!=1 or not args[0].isdigit() or int(args[0])>=len(materials):raise ValueError('invalid command or arguments: '+cmd)
   slot=int(args[0]);name=materials[slot]['name']
   keys=['材质属性',name,'指定']
   hints=hints or ['打开材质属性','选「'+name+'」材质槽','点「指定」']
  elif op=='PICK':
-  if len(args)!=1:raise ValueError(cmd)
+  if len(args)!=1:raise ValueError('invalid command or arguments: '+cmd)
   keys=['选择',args[0]]
   hints=hints or ['在视口中点选物体',args[0]+' 成为活动物体']
  elif op=='WIRE':
-  if args:raise ValueError(cmd)
+  if args:raise ValueError('invalid command or arguments: '+cmd)
   keys=['Shift+Alt+Z']
   hints=hints or ['叠加线框检查布线']
  elif op in ('SOLID','BEVMOD','SUBLEVEL','LINKMAT','TS','CREASE','RING','FLOOP','FADD','DUPE','SEP','PG'):
   if op=='SOLID':
-   if not 1<=len(args)<=2 or not all(re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',a) for a in args) or float(args[0])<=0:raise ValueError(cmd)
+   if not 1<=len(args)<=2 or not all(re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',a) for a in args) or float(args[0])<=0:raise ValueError('invalid command or arguments: '+cmd)
    args=[args[0],args[1] if len(args)>1 else '-1']
    keys=['添加修改器','生成','实体化']
    hints=hints or ['打开修改器菜单','展开「生成」','添加实体化']
   elif op=='BEVMOD':
-   if len(args)!=3 or any(not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',a) for a in args) or float(args[0])<=0 or not 1<=int(args[1])<=12 or not 0<float(args[2])<=90:raise ValueError(cmd)
+   if len(args)!=3 or any(not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',a) for a in args) or float(args[0])<=0 or not 1<=int(args[1])<=12 or not 0<float(args[2])<=90:raise ValueError('invalid command or arguments: '+cmd)
    keys=['添加修改器','生成','倒角']
    hints=hints or ['打开修改器菜单','展开「生成」','添加倒角修改器']
   elif op=='SUBLEVEL':
-   if len(args)!=1 or args[0] not in ('1','2','3'):raise ValueError(cmd)
+   if len(args)!=1 or args[0] not in ('1','2','3'):raise ValueError('invalid command or arguments: '+cmd)
    keys=['视图层级',args[0]]
    hints=hints or ['找到细分曲面修改器','视图层级调到 '+args[0]]
   elif op=='LINKMAT':
-   if len(args)>1 or (args and (not args[0].isdigit() or int(args[0])>=len(materials))):raise ValueError(cmd)
+   if len(args)>1 or (args and (not args[0].isdigit() or int(args[0])>=len(materials))):raise ValueError('invalid command or arguments: '+cmd)
    slot=args[0] if args else '1'
-   if int(slot)>=max(1,len(materials)):raise ValueError(cmd)
+   if int(slot)>=max(1,len(materials)):raise ValueError('invalid command or arguments: '+cmd)
    args=[slot];name=materials[int(slot)]['name'] if int(slot)<len(materials) else '材质'
    keys=['Ctrl+L','关联材质']
    hints=hints or ['先选裙腰，再 Shift 加选裙身','把裙身的「'+name+'」共享给裙腰']
   elif op in ('TS','CREASE'):
-   if len(args)!=1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or not 0<=float(args[0])<=1:raise ValueError(cmd)
+   if len(args)!=1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or not 0<=float(args[0])<=1:raise ValueError('invalid command or arguments: '+cmd)
    keys=['Shift+Alt+S' if op=='TS' else 'Shift+E',args[0],'Enter']
    hints=hints or [('启动球形化' if op=='TS' else '启动边折痕'),('球形化系数 ' if op=='TS' else '折痕权重 ')+args[0],'确认']
   elif op in ('RING','FLOOP','FADD'):
-   if args:raise ValueError(cmd)
+   if args:raise ValueError('invalid command or arguments: '+cmd)
    keys=presets[op][0].split();hints=hints or presets[op][1]
   elif op=='DUPE':
-   if args:raise ValueError(cmd)
+   if args:raise ValueError('invalid command or arguments: '+cmd)
    keys=['Shift+D','右键取消移动']
    hints=hints or ['启动复制并移动','右键取消位移，保留副本']
   elif op=='SEP':
-   if args:raise ValueError(cmd)
+   if args:raise ValueError('invalid command or arguments: '+cmd)
    keys=['P','分离','选中项']
    hints=hints or ['打开分离菜单','选「分离」','选「选中项」']
   elif op=='PG':
-   if len(args)!=3 or args[0] not in ('X','Y','Z') or any(not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',a) for a in args[1:]) or not float(args[1]) or float(args[2])<=0:raise ValueError(cmd)
+   if len(args)!=3 or args[0] not in ('X','Y','Z') or any(not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',a) for a in args[1:]) or not float(args[1]) or float(args[2])<=0:raise ValueError('invalid command or arguments: '+cmd)
    keys=['O','G',args[0],args[1],'Enter']
    hints=hints or ['开启比例编辑','移动选中顶点','沿 '+args[0]+' 轴',('上移 ' if float(args[1])>0 else '下移 ')+str(abs(float(args[1])))+' 米','确认']
- else:raise ValueError(cmd)
+ else:raise ValueError('invalid command or arguments: '+cmd)
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
- return dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))
+ return dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=title,op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
  "PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"PICK":2.4,"WIRE":3.2,
  "TS":2.8,"CREASE":2.8,"PG":3.4,"RING":2.6,"FLOOP":2.6,"FADD":2.6,"DUPE":2.8,"SEP":3.8,
@@ -318,31 +337,39 @@ for c,ch in enumerate(R):
  except ValueError as exc:
   raise ValueError(f'Invalid chapter {c+1} expect: {exc}') from exc
 for r,ch in enumerate(R):
+ if not isinstance(ch,dict):
+  raise ValueError(f'Invalid chapter {r+1}: each chapter must be an object')
+ steps=ch.get('steps')
+ if not isinstance(steps,list):
+  raise ValueError(f'Invalid chapter {r+1}: "steps" must be a list')
  offsets.append(len(S))
- for row in ch['steps']:
+ for row in steps:
   try:
    step=compile_step(row,r)
   except (ValueError, KeyError, TypeError) as exc:
    raise ValueError(f'Invalid step {len(S)+1} (chapter {r+1}): {exc}') from exc
   starts.append(1.1+sum(duration(x["op"]) for x in S)+.8*r)
   S.append(step)
-if not S or S[0]['op'] not in primitives:raise ValueError('Start with ADD, CYL, TOR or CIRC')
-if any(st['op']=='RAD' and S[i-1]['op']!='TOR' for i,st in enumerate(S)):
- raise ValueError('RAD needs TOR immediately before it')
-if any(st['op']=='CRAD' and S[i-1]['op']!='CIRC' for i,st in enumerate(S)):
- raise ValueError('CRAD needs CIRC immediately before it')
+if not S or S[0]['op'] not in primitives:
+ raise ValueError('Start with ADD, CYL, TOR or CIRC' + (f" (step 1: {S[0]['title']})" if S else ''))
+for i,st in enumerate(S):
+ if st['op']=='RAD' and (i==0 or S[i-1]['op']!='TOR'):
+  raise ValueError(f"RAD needs TOR immediately before it (step {i+1}: {st['title']})")
+ if st['op']=='CRAD' and (i==0 or S[i-1]['op']!='CIRC'):
+  raise ValueError(f"CRAD needs CIRC immediately before it (step {i+1}: {st['title']})")
 editing=False
 free=('G','S','R','TOP','FRONT','MAT','PICK','WIRE','SOLID','SUBLEVEL','BEVMOD','LINKMAT','PIVOT','BEND','MODAPPLY')
-for step in S:
+for i,step in enumerate(S):
  op=step['op']
  # TAB..EXIT 成对；G/S/R 两种模式都可用（裙课的编辑模式子集缩放）；TOP/FRONT 只切视角
  step['in_edit']=editing or op=='TAB'
  if (op in edit_ops and op!='TAB')!=editing and op not in free:
-  raise ValueError('Check edit mode before '+op)
- if op in ('PICK','WIRE','SOLID','SUB','SMOOTH','SUBLEVEL','BEVMOD','LINKMAT','APPLY','BEND','MODAPPLY') and editing:raise ValueError(op+' needs Object Mode')
+  raise ValueError(f'Check edit mode before {op} (step {i+1}: {step["title"]})')
+ if op in ('PICK','WIRE','SOLID','SUB','SMOOTH','SUBLEVEL','BEVMOD','LINKMAT','APPLY','BEND','MODAPPLY') and editing:
+  raise ValueError(f'{op} needs Object Mode (step {i+1}: {step["title"]})')
  if op=='TAB':editing=True
  if op in ('EXIT','SPLIT'):editing=False
-if editing:raise ValueError('Finish with EXIT')
+if editing:raise ValueError(f'Finish with EXIT (step {len(S)}: {S[-1]["title"]} is still in edit mode)')
 end=starts[-1]+2
 def ease(t):
  t=max(0,min(1,t));return t*t*(3-2*t)

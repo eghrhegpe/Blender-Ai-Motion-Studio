@@ -39,6 +39,25 @@ Tag 校验规则（`scripts/course_tag.py`，只读、不创建或移动 Tag）�
 2. **Phase 2（代码已接入，托管 runner 实跑验收中）**：`course-release.yml` 增加 `push.tags: ["course-*-V*"]`，由 `prepare` 作业校验 Tag 并解析课程/版本/源提交，`release` 作业按课程串行（`course-release-<course>`）；接入 `scripts/build_identity.py` 生成并写入 `build-inputs.json` 的 `build_identity`（源提交、课程源哈希、引擎文件哈希、`studio.py` 哈希、Blender/FFmpeg 版本、字体哈希、主题指纹、`share` 配置与 `build_id`）。`checkout` 使用 `clean: false` 以兼容可能存在的本地缓存；已有同名 Release 时下载其 `build-inputs.json` 对比 BuildID 与源提交，一致则跳过构建直接补登记，不一致则拒绝覆盖；本地 pack 经 `SHA256SUMS.txt` 与身份复核后可断点跳过构建/打包。GitHub 托管 runner 默认从干净工作区开始，因此实际通常执行完整构建与打包。Pages 合并 `releases.index.json` 与 `artifacts.index.json` 时按版本号取新（同版本仍以 Pages 产物为准），因此 Release 登记 V3 后在线跟练自动切到 V3。
 3. **Phase 3（待做）**：完成真实 runner 上的失败注入与恢复演练（上传失败、登记失败、重复触发、并发版本），并补齐 Tag 权限规则（Rulesets 限制 `course-*` 创建）与发布运行记录。
 
+## 托管 Runner 构建耗时基准与已落地优化（2026-12-22）
+
+在 GitHub 托管 `ubuntu-24.04`（4 核，llvmpipe 软件渲染）上用临时基准工作流连续实测 Goblet 构建；临时工作流与结果分支已清理，数据保留于此供回归对照。
+
+| 配置 | build wall（含 export/check/page） | render | page | frame_s | pipe_write_s | 备注 |
+| --- | --- | --- | --- | --- | --- | --- |
+| baseline（同步写编码器） | 52.917s | 47.15s | 1.80s | 36.64s | 8.18s | 同一作业内对比 |
+| `MOTION_STUDIO_ENCODER_OVERLAP=1` | 47.205s（−10.8%） | 42.96s | 1.69s | 38.11s | 26.15s | 写管道与渲染重叠，pipe_wait 2.37s；帧循环略慢但总耗时最短 |
+| `MOTION_STUDIO_TERMINAL_FRAME=1` | 49.878s | 45.66s | 1.68s | 35.45s | 8.00s | 对 Goblet 收益与噪声同量级，无计数器变化 |
+| `LP_NUM_THREADS=2` | 55.771s | 51.54s | 1.70s | 41.32s | 8.00s | 明显变慢，保持默认线程数 |
+
+- 渲染占 build 约 89%，其中 3096 帧固定 GPU 合成/overlay 是主成本；`overlap` 仅隐藏编码写入等待，不改画面，但现有文档只验证过 cup/skirt 逐字节一致，且本轮不同配置间容器哈希也受上游构建非确定性影响，故**不默认开启**，留作后续按课程做等价性验证后的候选开关。
+- 工具链准备实测：Blender 缓存命中后安装 0.01s；pip 约 2.2–5.1s；`apt-get update` + 安装约 16–39s（随 Runner 网络波动）。2026-12-22 探针确认：未装 `libegl1/libegl-mesa0` 时 `xvfb-run` 下 moderngl 默认后端也能用 llvmpipe 创建 GL 4.5 上下文（`moderngl` 5.13 不支持 `glx` 后端名），因此 EGL 包不是必需；`apt-get install` 跳过 update 会失败（rc=100），必须保留 update。
+- 已落地优化：
+  1. `course-release.yml` 工具链安装改为 `dpkg-query` 逐个检查，只安装真正缺失的包（当前托管镜像缺失 `ffmpeg`、`fonts-noto-cjk`），其余已预装包不再进入 apt 事务。
+  2. Noto CJK 字体改由 master 作用域的 `warm-course-cache.yml` 从 Ubuntu 包提取到 `~/.cache/motion-studio-fonts` 并缓存（key `fonts-noto-cjk-20220127-v1`）；Tag 运行只读恢复后复制到系统字体目录，保持与 apt 包相同的字体字节与 BuildID 字体哈希，同时跳过字体包下载与解包。
+  3. 删除 build 前单独启动 Xvfb 的 GL 自检（约 4.5s），只保留 Python 依赖 import 检查；真正 GL 上下文由 `studio.py build` 验证，失败仍会阻止发布。
+- 未采用：`overlap` 默认开启（等待逐课程等价性证据）、`LP_NUM_THREADS=2`（更慢）、预构建容器镜像（需额外维护 GHCR 镜像与权限，当前 apt 剩余开销约 10s 级，暂不划算）。
+
 ## 一条发布链路
 
 1. 正式发布：在 master 对应提交上创建 annotated Tag 并推送，例如 `git tag -a course-goblet-V3 -m "Release goblet V3" && git push origin course-goblet-V3`；调试/补救也可在 GitHub Actions 页面选 **Course release** → Run workflow，填 `course`、`version`（新版本号，如 `V3` 或 `V3.1`）与 `share`（`none` / `all` / `gif` / `vertical`）。

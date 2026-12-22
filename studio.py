@@ -5,6 +5,8 @@ root = Path(__file__).resolve().parent
 sys.path.insert(0, str(root/"engine"))
 from toolchain import blender_command
 from course_lock import LockHeld, course_lock
+from errors import (EXIT_RUNTIME, EXIT_USAGE, StudioError, classify_failure,
+                    extract_cause, tool_hint)
 cli = argparse.ArgumentParser()
 cli.add_argument("action", choices=["preview","frames","build","pack"])
 cli.add_argument("course", metavar="COURSE")
@@ -16,42 +18,74 @@ cli.add_argument("--share", nargs="?", const="all", choices=["all","gif","vertic
                  help="build only: also render share derivatives (GIF/WebP strips, 1080x1920 vertical clips, 1080x1080 square clips)")
 cli.add_argument("--theme", help="preview/frames/build: presentation theme preset (studio, classroom, minimal) or theme JSON path")
 args = cli.parse_args()
+
+
+def usage_error(message, hint=None):
+    text = f"[E_USAGE] {message}"
+    if hint:
+        text += f"\n  HINT: {hint}"
+    cli.error(text)
+
+
+def studio_error(code, message, *, stage=None, hint=None, log=None, exit_code=EXIT_RUNTIME):
+    return StudioError(code, message, action=args.action, course=args.course,
+                       stage=stage, hint=hint, log=log, exit_code=exit_code)
+
+
+def abort(error):
+    print(error.format(), file=sys.stderr, flush=True)
+    raise SystemExit(error.exit_code)
+
+
 if args.course in (".", "..") or Path(args.course).name != args.course:
-    cli.error(f"argument course: invalid choice: {args.course!r}")
+    usage_error(f"argument course: invalid choice: {args.course!r}",
+                hint="Use a folder name from courses/<id>/<id>.json.")
 source=root/"courses"/args.course/(args.course+".json")
 if not source.is_file():
     choices=sorted(p.stem for p in (root/"courses").glob("*/*.json") if p.parent.name==p.stem)
-    cli.error("argument course: invalid choice: %r (choose from %s)" %
-              (args.course, ", ".join(map(repr, choices))))
+    usage_error("argument course: invalid choice: %r (choose from %s)" %
+                (args.course, ", ".join(map(repr, choices))),
+                hint="Create courses/<id>/<id>.json first, or pick an existing course.")
 if args.share and args.action!="build":
-    cli.error("--share only applies to build")
+    usage_error("--share only applies to build",
+                hint="Move --share to the build command; preview and pack never render share derivatives.")
 if args.theme and args.action=="pack":
-    cli.error("--theme only applies to preview, frames or build")
+    usage_error("--theme only applies to preview, frames or build",
+                hint="Pack reuses the theme recorded by the latest build.")
 if args.dest is not None and args.action!="pack":
-    cli.error("--dest only applies to pack")
+    usage_error("--dest only applies to pack",
+                hint="preview/frames/build write under build/<course>/; only pack accepts a release directory.")
 if args.version is not None and args.action!="pack":
-    cli.error("--version only applies to pack")
+    usage_error("--version only applies to pack",
+                hint="Run: python studio.py build <course>, then python studio.py pack <course> --version V11.")
 if args.blender is not None and args.action=="pack":
-    cli.error("--blender only applies to preview, frames or build")
+    usage_error("--blender only applies to preview, frames or build",
+                hint="Pack does not start Blender; remove --blender.")
 THEME_SPEC=None
 if args.theme:
     try:
         import theme as presentation_theme
         THEME_SPEC=presentation_theme.canonical_spec(args.theme)
     except presentation_theme.ThemeError as exc:
-        cli.error(f"argument --theme: {exc}")
+        usage_error(f"argument --theme: {exc}",
+                    hint="Use studio, classroom, minimal or a path to a JSON theme file.")
 if args.action == "frames":
     if not args.frame or min(args.frame) < 0 or len(set(args.frame)) != len(args.frame):
-        cli.error("frames requires unique nonnegative --frame indices")
+        usage_error("frames requires unique nonnegative --frame indices",
+                    hint="Example: python studio.py frames <course> --frame 0 30 (zero-based, 30 fps).")
 elif args.frame is not None:
-    cli.error("--frame only applies to frames")
+    usage_error("--frame only applies to frames",
+                hint="Use --frame with the frames action.")
 if args.action != "pack":
     import importlib.util
     missing = [package for module, package in (("numpy", "numpy"), ("PIL", "Pillow"), ("moderngl", "moderngl"))
                if importlib.util.find_spec(module) is None]
     if missing:
-        cli.error("missing Python runtime dependency: %s. Install with: python -m pip install --group runtime "
-                  "(or python -m pip install Pillow moderngl numpy)" % ", ".join(missing))
+        abort(StudioError("E_DEPENDENCY", "missing Python runtime dependency: %s" % ", ".join(missing),
+                          action=args.action, course=args.course,
+                          hint="Install with: python -m pip install --group runtime "
+                               "(or python -m pip install Pillow moderngl numpy).",
+                          exit_code=EXIT_USAGE))
 base=root/"build"/args.course
 published=base/"output"/args.course
 work=base if args.action=="pack" else base/("preview" if args.action=="preview" else Path("runs")/f"{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}")
@@ -96,7 +130,67 @@ def timed(stage):
               file=sys.stderr, flush=True)
 
 
-def call(work, script, *extra, engine=None, camera_track=None):
+def display_path(path):
+    try:
+        return Path(path).relative_to(root).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def save_stage_log(log_dir, stage, command, output):
+    if log_dir is None:
+        log_dir = root/"build"/args.course
+    path = Path(log_dir)/"studio-error.log"
+    body = ("stage: %s\ncommand: %s\n\n%s" %
+            (stage, " ".join(map(str, command)), output))
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body, encoding="utf-8")
+    except OSError:
+        return None
+    return display_path(path)
+
+
+def run_stage(stage, command, *, log_dir, cwd=None, env=None, tool=None):
+    """Run one child stage, keep its full output in a log, and surface one concise error."""
+    command = [str(part) for part in command]
+    run_env = (os.environ.copy() if env is None else env.copy())
+    run_env.setdefault("PYTHONUTF8", "1")
+    run_env.setdefault("PYTHONIOENCODING", "utf-8")
+    try:
+        proc = subprocess.run(command, cwd=cwd, env=run_env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                              errors="replace")
+    except FileNotFoundError as exc:
+        name = tool or (Path(command[0]).name if command else "command")
+        raise studio_error("E_TOOL", f"{name} could not be started: {exc}",
+                           stage=stage, hint=tool_hint(name)) from exc
+    except subprocess.CalledProcessError as exc:
+        proc = exc
+    except OSError as exc:
+        name = tool or (command[0] if command else "command")
+        raise studio_error("E_TOOL", f"{name} could not be started: {exc}",
+                           stage=stage, hint=tool_hint(name)) from exc
+    if proc is None:  # mocked runners in unit tests
+        return
+    code = getattr(proc, "returncode", 0)
+    output = getattr(proc, "stdout", None)
+    if output is None:
+        output = getattr(proc, "output", None)
+    if isinstance(output, bytes):
+        output = output.decode("utf-8", "replace")
+    output = output or ""
+    if code:
+        cause = extract_cause(output) or f"stage exited with code {code} without a diagnostic line"
+        err_code, hint = classify_failure(stage, cause, output)
+        log = save_stage_log(log_dir, stage, command, output)
+        raise studio_error(err_code, cause, stage=stage, hint=hint, log=log)
+    # Blender banners and frame loops stay quiet; short engine reports remain visible.
+    if stage not in ("blender-export", "draft-blender-export") and output.strip():
+        print(output, end="" if output.endswith("\n") else "\n")
+
+
+def call(work, script, *extra, engine=None, camera_track=None, stage=None, log_dir=None):
     engine = engine or root/"engine"
     env = os.environ.copy()
     env.pop("MOTION_STUDIO_RUN_TRACK", None)
@@ -106,8 +200,8 @@ def call(work, script, *extra, engine=None, camera_track=None):
         env["MOTION_STUDIO_THEME"] = THEME_SPEC
     else:
         env.pop("MOTION_STUDIO_THEME", None)
-    subprocess.run([sys.executable, engine/(script+".py"), args.course+".json", *extra],
-                   cwd=work, env=env, check=True)
+    run_stage(stage or script, [sys.executable, engine/(script+".py"), args.course+".json", *extra],
+              cwd=work, env=env, log_dir=log_dir or work)
 
 
 # The draft Blender export, geometry check and frame renderer do not read
@@ -120,16 +214,27 @@ def draft_engine_hashes(folder):
 
 
 def draft_frames():
-    blender = args.blender if args.blender is not None else blender_command()
     raw = source.read_bytes()
-    lesson = json.loads(raw)
-    # Only these presentation fields can change without a new checked snapshot.
-    for name in ("title", "subtitle", "closing", "summary"):
-        lesson.pop(name, None)
-    for chapter in lesson["chapters"]:
-        chapter.pop("title", None)
-        for step in chapter["steps"]:
-            step.pop("title", None)
+    try:
+        lesson = json.loads(raw)
+        if not isinstance(lesson, dict) or not isinstance(lesson.get("chapters"), list):
+            raise TypeError('course JSON needs a "chapters" list')
+        # Only these presentation fields can change without a new checked snapshot.
+        for name in ("title", "subtitle", "closing", "summary"):
+            lesson.pop(name, None)
+        for chapter in lesson["chapters"]:
+            chapter.pop("title", None)
+            for step in chapter["steps"]:
+                step.pop("title", None)
+    except json.JSONDecodeError as exc:
+        raise studio_error("E_COURSE",
+                           f"Invalid JSON in {source.name} at line {exc.lineno}, column {exc.colno}: {exc.msg}",
+                           stage="draft-blender-export",
+                           hint="Fix the JSON syntax in the course file, then rerun frames (see docs/COMMANDS.md).") from exc
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise studio_error("E_COURSE", f"Invalid course structure in {source.name}: {exc}",
+                           stage="draft-blender-export",
+                           hint='Each chapter needs a "steps" list; see docs/COMMANDS.md for the course JSON schema.') from exc
     engine = root / "engine"
     ignore_bytecode = shutil.ignore_patterns("__pycache__", "*.pyc")
 
@@ -156,13 +261,18 @@ def draft_frames():
             # No browser assets are present to satisfy an accidental draft import.
             shutil.copytree(engine, frozen, ignore=ignore_draft_files)
             if engine_hashes(frozen) != engine_id:
-                cli.error("Engine changed while starting draft; retry")
+                raise studio_error("E_STATE", "Engine changed while starting draft; retry",
+                                   stage="draft-blender-export",
+                                   hint="Another process modified engine/; wait for it to finish and rerun frames.")
+            blender = args.blender if args.blender is not None else blender_command()
             with timed("draft-blender-export"):
-                subprocess.run([blender, "-b", "--factory-startup", "--python-exit-code", "1",
-                                "--python", frozen/"export.py", "--", stage/source.name],
-                               cwd=stage, check=True)
+                run_stage("draft-blender-export",
+                          [blender, "-b", "--factory-startup", "--python-exit-code", "1",
+                           "--python", frozen/"export.py", "--", stage/source.name],
+                          cwd=stage, log_dir=base, tool="Blender")
             with timed("draft-geometry-check"):
-                call(stage, "check", engine=frozen, camera_track="write")
+                call(stage, "check", engine=frozen, camera_track="write",
+                     stage="draft-geometry-check", log_dir=base)
             hashes = {name: digest(stage/name) for name in files}
             (stage/manifest).write_text(json.dumps(dict(key=key, hashes=hashes)), encoding="utf-8")
             stage.rename(cache)
@@ -172,7 +282,10 @@ def draft_frames():
         if engine_hashes(cache/"engine") != engine_id or expected != dict(key=key, hashes=hashes):
             raise ValueError("content mismatch")
     except (ValueError, OSError) as exc:
-        cli.error(f"Invalid draft snapshot at {cache}; move it aside and retry ({exc})")
+        raise studio_error("E_STATE",
+                           f"Invalid draft snapshot at {display_path(cache)}; move it aside and retry ({exc})",
+                           stage="draft-geometry-check",
+                           hint="Delete or move aside that draft-cache directory, then rerun frames.") from exc
     # Reuse only the verified geometry and camera, never any previous frame.
     (cache/source.name).write_bytes(raw)
     previews = base / "draft-frames"
@@ -182,7 +295,8 @@ def draft_frames():
         stage.mkdir()
         with timed("draft-frames"):
             call(cache, "cut", "--movie-frames", str(stage), *map(str, args.frame),
-                 engine=cache/"engine", camera_track="read")
+                 engine=cache/"engine", camera_track="read",
+                 stage="draft-frames", log_dir=base)
         target = previews / ("frames-" + Path(temp).name)
         stage.rename(target)
     print(target)
@@ -196,11 +310,13 @@ def build(action):
     native = [blender, "-b", "--factory-startup", "--python-exit-code", "1", "--python"]
     if action == "preview":
         with timed("blender-export"):
-            subprocess.run([*native, root/"engine/export.py", "--", course], cwd=work, check=True)
+            run_stage("blender-export",
+                      [*native, root/"engine/export.py", "--", course],
+                      cwd=work, log_dir=work, tool="Blender")
         with timed("geometry-check"):
-            call(work, "check", camera_track="write")
+            call(work, "check", camera_track="write", stage="geometry-check")
         with timed("preview-frames"):
-            call(work, "cut", "samples", camera_track="read")
+            call(work, "cut", "samples", camera_track="read", stage="preview-frames")
         return
 
     engine = work/"engine"
@@ -212,18 +328,20 @@ def build(action):
     fresh.parent.mkdir()
     replay = work/"replay.py"
     with timed("freeze-replay"):
-        call(work, "native_replay", "--out", str(replay), engine=engine)
+        call(work, "native_replay", "--out", str(replay), engine=engine, stage="freeze-replay")
     with timed("blender-export"):
-        subprocess.run([*native, replay, "--", "--output", fresh], cwd=work, check=True)
+        run_stage("blender-export", [*native, replay, "--", "--output", fresh],
+                  cwd=work, log_dir=work, tool="Blender")
     with timed("geometry-check"):
-        call(work, "check", engine=engine, camera_track="write")
+        call(work, "check", engine=engine, camera_track="write", stage="geometry-check")
     with timed("render"):
-        call(work, "render", engine=engine, camera_track="read")
+        call(work, "render", engine=engine, camera_track="read", stage="render")
     with timed("page"):
-        call(work, "page", engine=engine, camera_track="read")
+        call(work, "page", engine=engine, camera_track="read", stage="page")
     if args.share:
         with timed("share"):
-            call(work, "share", *(["--only", args.share] if args.share != "all" else []), engine=engine)
+            call(work, "share", *(["--only", args.share] if args.share != "all" else []),
+                 engine=engine, stage="share", log_dir=work)
     shutil.copy2(replay, fresh/"replay.py")
     receipt["artifacts"] = {rel: digest(fresh/rel) for rel in archive_files(fresh)}
     receipt["silent_sha256"] = digest(work/"silent.mp4")
@@ -352,10 +470,13 @@ def restore_in_place(run):
 def pack():
     import re
     if not re.fullmatch(r"V[0-9]+(?:[.][0-9]+)*", args.version or ""):
-        cli.error("Use --version V11 or V11.1")
+        usage_error("Use --version V11 or V11.1",
+                    hint="Version must start with V followed by dot-separated integers.")
     target = (args.dest or root/"releases")/(args.course+"-"+args.version)
     if target.exists():
-        cli.error("Release already exists, choose a new version")
+        raise studio_error("E_STATE", "Release already exists, choose a new version",
+                           stage="pack",
+                           hint=f"Choose a new --version; existing release: {display_path(target)}.")
     try:
         receipt = json.loads((published/RECEIPT).read_text(encoding="utf-8"))
         current_course = digest(source)
@@ -367,11 +488,15 @@ def pack():
                 or not isinstance(receipt["silent_sha256"], str)):
             raise ValueError("course or engine changed")
     except (OSError, ValueError, KeyError, TypeError):
-        cli.error("Build this version of the course before packing (missing or stale build receipt)")
+        raise studio_error(
+            "E_STATE", "Build this version of the course before packing (missing or stale build receipt)",
+            stage="pack",
+            hint="Run: python studio.py build <course>, then pack again with a new version.")
 
     names = archive_files(published)
     if set(receipt["artifacts"]) != set(names):
-        cli.error("Build artifacts do not match the receipt; rebuild before packing")
+        raise studio_error("E_ARTIFACT", "Build artifacts do not match the receipt; rebuild before packing",
+                           stage="pack", hint="Run build again; do not add or remove files under build/.")
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
         stage = Path(temp)/"stage"
@@ -385,11 +510,15 @@ def pack():
                     or digest(stage/"silent.mp4") != receipt["silent_sha256"]):
                 raise ValueError("build artifact changed")
         except (OSError, ValueError, KeyError, TypeError):
-            cli.error("Build artifacts do not match the receipt; rebuild before packing")
+            raise studio_error("E_ARTIFACT", "Build artifacts do not match the receipt; rebuild before packing",
+                               stage="pack", hint="Run build again; do not edit files under build/.")
         (stage/RECEIPT).write_text(json.dumps(receipt, indent=2, sort_keys=True)+"\n", encoding="utf-8")
         for f in (stage/"lesson.mp4", stage/"silent.mp4"):
-            with timed(f"decode-{f.name}"):
-                subprocess.run(["ffmpeg","-v","error","-xerror","-i",f,"-f","null","-"], check=True)
+            stage_name = f"decode-{f.name}"
+            with timed(stage_name):
+                run_stage(stage_name,
+                          ["ffmpeg", "-v", "error", "-xerror", "-i", f, "-f", "null", "-"],
+                          cwd=None, log_dir=base, tool="ffmpeg")
         bundle = stage/(target.name+"-offline.zip")
         with timed("zip-compress"), zipfile.ZipFile(bundle,"w",zipfile.ZIP_DEFLATED) as z:
             for name in [*names, RECEIPT]:
@@ -403,7 +532,8 @@ def pack():
             ).encode("utf-8-sig"))
         with timed("zip-verify"), zipfile.ZipFile(bundle) as z:
             if z.testzip() is not None:
-                raise RuntimeError("Archive verification failed")
+                raise studio_error("E_ARTIFACT", "Archive verification failed", stage="zip-verify",
+                                   hint="Rebuild and pack again; the generated ZIP did not pass testzip().")
         sums=[]
         for f in sorted(p for p in stage.rglob("*") if p.is_file()):
             with f.open("rb") as fp:
@@ -411,11 +541,21 @@ def pack():
         (stage/"SHA256SUMS.txt").write_text("\n".join(sums)+"\n",encoding="utf8")
         try:
             stage.rename(target)
-        except OSError:
-            cli.error("Release already exists, choose a new version")
+        except OSError as exc:
+            raise studio_error("E_STATE", "Release already exists, choose a new version",
+                               stage="pack",
+                               hint="Another pack created that release; choose a new --version.") from exc
     print(target)
 
+def error_log_path():
+    return base/"studio-error.log" if args.action in ("frames", "pack") else work/"studio-error.log"
+
+
 def main():
+    try:
+        error_log_path().unlink()
+    except OSError:
+        pass
     with course_lock(base/".lock", args.course, args.action):
         for pending in (base/"runs").glob("*/.publishing"):
             recover(pending)
@@ -429,5 +569,11 @@ def main():
 
 try:
     main()
+except StudioError as exc:
+    print(exc.format(), file=sys.stderr, flush=True)
+    raise SystemExit(exc.exit_code)
 except LockHeld as exc:
-    cli.error(str(exc))
+    err = StudioError("E_STATE", str(exc), action=args.action, course=args.course,
+                      hint="Wait for the other studio run on this course to finish, or use a separate worktree.")
+    print(err.format(), file=sys.stderr, flush=True)
+    raise SystemExit(err.exit_code)

@@ -51,7 +51,7 @@ studio.py build / pack → 带凭据的成品和独立 Blender 回放
 | `scripts/`、`tools/` | 质量、证据、构建与发布；消费引擎和课程**数据**（JSON/快照） | 导入或动态加载课程目录里的 `.py` |
 | `courses/<id>/variants/`、`courses/<id>/tools/` | 课程变体、负样本、审计与实验入口，可导入 `engine/` | 被引擎或通用生产脚本依赖 |
 
-现有几何内核（约 3,130 行，Blender 无关模块与执行层分列）：
+现有几何内核（约 3,450 行，Blender 无关模块与执行层分列）：
 
 | 模块 | 职责 |
 | --- | --- |
@@ -60,17 +60,19 @@ studio.py build / pack → 带凭据的成品和独立 Blender 回放
 | `geometry_intent.py`（218） | 对称、开口、薄壳与结构契约组合 |
 | `vessel_geometry.py`（898） | 器皿分类、壁厚、空腔体积、控制环 |
 | `vessel_evidence_core.py`（244） | 器皿证据 schema 与契约校验 |
+| `vessel_probe.py`（324） | Blender 器皿探头公共采集与 schema-2 证据组装（课程入口只声明 profile） |
 | `mesh_ops.py`（418） | Blender 网格选择、切割、编辑执行层 |
 | `cage_surface.py`（268） | 控制笼表面精确投影 |
 | `topology_math.py`（43） | NumPy 三角面自相交检测 |
 
-能力进入 `engine/` 的条件：有一个真实会失败的几何场景，配套契约或探头及至少一个负样本；只有课程声明能解决时不写 Python；单课程规划器或实验脚本要等第二门课程真实消费后再抽象。门禁见 `tests/test_dependency_boundary.py`（AST 与路径污点扫描，覆盖普通导入、`importlib`/`runpy`、`subprocess` 与 `sys.path`）。
+能力进入 `engine/` 的条件：有一个真实会失败的几何场景，配套契约或探头及至少一个负样本；只有课程声明能解决时不写 Python；单课程规划器或实验脚本要等第二门课程真实消费后再抽象。门禁见 `tests/test_dependency_boundary.py`（AST 与路径污点扫描，覆盖普通导入、`importlib`/`runpy`、`subprocess` 与 `sys.path`）与 `tests/test_tool_convergence.py`（重复工具必须保持薄启动器/薄 profile）。
 
 2026-12-22 治理边界：
 
 - `courses/bow/variants/autonomous_repair.py` 是蝴蝶结实验区自有的修复闭环，由研究测试 `tests/test_bow_repair.py` 调用；不再位于 `scripts/`，也不进入 `studio.py build`。
-- `tools/audit_blend.py` 是审计脚本唯一实现；`courses/tshirt-{b2,c,d}/tools/audit_blend.py` 是兼容入口的薄启动器。`courses/tshirt-b/tools/audit_blend.py` 仍保留带 `within_1_3mm` 字段的历史版本，本轮不合并。
-- `courses/goblet/vessel_probe.py` 与 `courses/goblet_cavity/vessel_probe.py` 保留各自课程测量入口，共享 `engine.vessel_geometry`；cavity 版本含额外空腔/底部测量，本轮不强行合并。
+- `tools/audit_blend.py` 是审计脚本唯一实现，同时输出 `within_2_6mm` 与 `within_1_3mm`；`courses/tshirt-{b,b2,c,d}/tools/audit_blend.py` 全部是兼容入口的薄启动器。
+- `tools/render_evidence.py` 是 T 恤证据板渲染的唯一实现；`courses/tshirt-{b,b2,c}/tools/render_evidence.py` 是兼容入口的薄启动器。
+- `engine/vessel_probe.py` 拥有器皿测量与证据组装；`courses/goblet/vessel_probe.py`（`control_rings=z_levels`、无 `radial_scan`）与 `courses/goblet_cavity/vessel_probe.py`（`control_rings=loops_compat`、含 `radial_scan`）只剩 `PROFILE` 声明。收敛前后两份真实 Blender 实测证据除 `seconds` 计时字段外逐字段一致。
 
 ## 外部参考：只借鉴边界，不引入依赖
 

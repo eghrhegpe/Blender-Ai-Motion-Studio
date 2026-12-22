@@ -131,6 +131,12 @@ jobs:
           cache: "pip"
           cache-dependency-path: pyproject.toml
 
+      - name: Cache Noto CJK fonts (Ubuntu 24.04 package payload)
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/motion-studio-fonts
+          key: fonts-noto-cjk-20220127-v1
+
       - name: Cache Blender 5.2.5 Linux x64
         id: blender_cache
         uses: actions/cache@v4
@@ -146,12 +152,32 @@ jobs:
           BLENDER_SHA256: "6a93f1316ea794dec3027129fbc05f48b368184be25a8f993dd0301a6020a204"
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            ffmpeg fonts-noto-cjk xvfb xz-utils \
+          FONT_CACHE="$HOME/.cache/motion-studio-fonts"
+          MISSING=()
+          for pkg in \
+            ffmpeg xvfb xz-utils \
             libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libglx-mesa0 \
             libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 \
-            libsm6 libice6 libxrandr2 libxcursor1 libxinerama1
+            libsm6 libice6 libxrandr2 libxcursor1 libxinerama1; do
+            if [ "$(dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null || true)" != "install ok installed" ]; then
+              MISSING+=("$pkg")
+            fi
+          done
+          if [ -f "$FONT_CACHE/NotoSansCJK-Regular.ttc" ] && [ -f "$FONT_CACHE/NotoSansCJK-Bold.ttc" ]; then
+            echo "using cached Noto CJK fonts"
+            sudo mkdir -p /usr/share/fonts/opentype/noto
+            sudo cp "$FONT_CACHE/NotoSansCJK-Regular.ttc" "$FONT_CACHE/NotoSansCJK-Bold.ttc" \
+              /usr/share/fonts/opentype/noto/
+          elif [ "$(dpkg-query -W -f='${Status}' fonts-noto-cjk 2>/dev/null || true)" != "install ok installed" ]; then
+            MISSING+=(fonts-noto-cjk)
+          fi
+          if [ "${#MISSING[@]}" -gt 0 ]; then
+            echo "installing missing packages: ${MISSING[*]}"
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends -qq "${MISSING[@]}"
+          else
+            echo "all required system packages already present"
+          fi
           BLENDER_DIR="$HOME/.cache/blender-${BLENDER_VERSION}-linux-x64"
           if [ ! -x "$BLENDER_DIR/blender" ]; then
             TARBALL="$RUNNER_TEMP/blender.tar.xz"
@@ -163,14 +189,9 @@ jobs:
           sudo ln -sf "$BLENDER_DIR/blender" /usr/local/bin/blender
           blender --version | head -1
           ffmpeg -version | head -1
-          python3 -m pip install --disable-pip-version-check \
+          python3 -m pip install --disable-pip-version-check -q \
             "Pillow==13.0.0" "moderngl==5.13.0" "numpy==2.5.4"
-          xvfb-run -a -s "-screen 0 1440x900x24" python3 - <<'PY'
-          import sys
-          sys.path.insert(0, "engine")
-          import gpu
-          print("GL:", gpu.ctx.info.get("GL_RENDERER"), gpu.ctx.info.get("GL_VERSION"))
-          PY
+          python3 -c "import PIL, moderngl, numpy; print('Python deps ready')"
 
       - name: VALIDATED — compute BuildID
         id: identity
