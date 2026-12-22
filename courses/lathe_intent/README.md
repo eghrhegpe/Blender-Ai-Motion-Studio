@@ -204,6 +204,7 @@ python3 tests/test_lathe_generalization.py
 - `tests/test_feedback_stability.py`：纯 Python 证据/独立硬约束/方法结论门禁；默认带真实 Blender 复验 C/鼓形。
 - `courses/lathe_intent/README.md`、`docs/INDEX.md`、`run_tests.py` 登记。
 - 第六轮继续在 `variants/feedback_stability.py` 上补充通用底部支撑环吸附规则，并新增 3 个盲测意图与证据（见下节）。
+- 第七轮新增 3 个边界盲测意图（既有 token 的未测组合），首次 C 运行 3/3 通过，并记录 D/E 候选稳定化方案的回退证据（见末节）。
 - 未修改 `engine/`、未修改生产 `plan_vessel.py`、未新增生产课程 JSON、未改变 `segments=32` 与非对称拒绝边界。
 
 复现命令（在独立工作区 `/home/user/motion-studio-feedback`，基线 `d319293`）：
@@ -283,3 +284,39 @@ python3 tests/test_feedback_stability.py
    说明 Broyden 近似 Jacobian 在接近固定拓扑离散地板时仍不可靠，反馈稳定性不能只靠“最终 2 轮收敛”宣称完成。
 4. **下一步**：在把 C 下沉 `engine/` 前，应继续验证新 blind 形状的更大参数边界（更极端肩部/腰部曲率），
    并研究更保守的全局更新（如小步长梯度/线搜索或环拓扑联动插入）以及停止策略的可解释性。
+
+
+---
+
+# 第七轮：边界参数盲测与稳定化候选回退
+
+目标：不改任何采样/反馈参数，只换现有语义 token 的未测组合，检查 C 的边界泛化。
+三个新盲测意图均在首次运行前声明，使用现有单个特征：
+- `intent_blind_lower_sharp_waist.json`：低位锐利强收腰（lower + sharp + pinch 0.82，height 1.10）
+- `intent_blind_top_flare.json`：顶扩落地灯（skew=top，height 1.20，单调外扩）
+- `intent_blind_wide_bulge.json`：宽肩大腹矮罐（span=wide，max_radius 0.60，height 0.80）
+
+## 1. 首次边界盲测结果（C，未调参）
+
+| 形状 | 环数 | 轮数 | 最大径向 | RMS | P95 | 关键高度 | 环移动 L1 | Blender |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 低位锐腰长瓶 | 13 | 2 | 0.0072 | 0.0029 | 0.0059 | 0.014 | 0.0715 | `35 steps; 207 pause points; geometry OK` |
+| 顶扩喇叭落地灯 | 6 | 1 | 0.0060 | 0.0042 | 0.0058 | 0.0186 | 0.0 | `21 steps; 102 pause points; geometry OK` |
+| 宽肩大腹矮罐 | 15 | 4 | 0.0067 | 0.0028 | 0.0055 | 0.0 | 0.1562 | `39 steps; 235 pause points; geometry OK` |
+
+**首次边界盲测通过率 3/3**，说明 C 在当前单特征 token 空间内没有只适配第六轮三个比例的迹象；
+其中低位锐腰与顶扩落地灯贴近预算边缘（P95 0.0059/0.0058，RMS 0.0042），提示预算余量并不宽裕。
+完整轨迹和真实 Blender 验收记录见 `variants/blind_round7_evidence.json`。
+
+## 2. 稳定化候选：D 与 E 的尝试及回退
+
+针对不可达探针的试探大偏差，实验了两个候选，**均未采用并从 `feedback_stability.py` 回退**：
+- **D（风险感知峰值上限 + 目标函数停止）**：将每轮步长峰值限为 `max(0.003, 0.75 × 当前最佳最大误差)`，并用全局残差平方和目标停止。
+  不可达探针 6 轮 `stalled_no_improvement`，最佳最大误差 0.0066 m（不优于 C 的 0.0064 m），且峰值上下界/停止策略仍是启发式。
+- **E（仅接受态更新 Broyden + 几何回溯）**：拒绝态不更新 Jacobian，同方向折半重试。
+  不可达探针 9 轮 `oscillation_detected`，最佳 0.0061 m，但出现 0.0146/0.0196 m 试探大偏差；
+  更严重的是在可达的宽肩大腹矮罐上 5 轮振荡失败（最佳 0.0103 m > 预算），而 C 同形状 4 轮通过。
+  说明“拒绝态完全不更新 Broyden”会丢失有用的曲率信息，不能作为通用替换。
+
+结论：C 仍是当前最优的统一路线；不可达探针的瞬态试探偏差属于“真实 Blender 每次必须评估候选”的固有限制，
+下一步若要继续改善，应做带真实试评预算的显式线搜索/信赖域比率，而不是只改缩放系数或丢弃拒绝态信息。

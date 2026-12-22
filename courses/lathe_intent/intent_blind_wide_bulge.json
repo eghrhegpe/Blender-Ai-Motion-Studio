@@ -1,0 +1,28 @@
+{
+  "name": "blind_wide_bulge",
+  "group": "blind",
+  "split_note": "第七轮边界盲测：仅使用既有位置/宽度/偏斜/跨度 token 的未测组合，首次运行不调采样或反馈参数",
+  "title": "宽肩大腹矮罐",
+  "object": "宽肩大腹矮罐",
+  "number": "18",
+  "subtitle": "宽双肩与超大腹部",
+  "closing": "宽肩大腹 · 边界盲测",
+  "summary": "只声明宽双肩与大腹部意图，首次运行直接使用统一C反馈，检测短高宽比大鼓腹的环位与响应",
+  "symmetry": "rotational",
+  "shape": {
+    "height": 0.8,
+    "base_z": 0.02,
+    "base_radius": 0.22,
+    "top_radius": 0.24,
+    "wall": 0.02,
+    "segments": 32,
+    "features": [
+      {
+        "type": "bulge",
+        "shoulders": 2,
+        "span": "wide",
+        "max_radius": 0.6
+      }
+    ]
+  }
+}

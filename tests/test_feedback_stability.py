@@ -167,6 +167,36 @@ def pure_tests():
     assert len({c["ring_count"] for c in blind_cases.values()}) == 3
     blind_total_rounds = sum(c["rounds"] for c in blind_cases.values())
 
+    # Round-7 boundary blind shapes (new uses of existing tokens only, initial C run).
+    r7 = read_json(VARIANTS / "blind_round7_evidence.json")
+    r7_cases = r7["cases"]
+    assert set(r7_cases) == {
+        "C:blind_lower_sharp_waist", "C:blind_top_flare", "C:blind_wide_bulge"}
+    assert r7["meta"]["status"].startswith("initial blind run")
+    for key, case in r7_cases.items():
+        name = case["shape"]
+        intent = read_json(LATHE / f"intent_{name}.json")
+        shape = intent["shape"]
+        assert intent["group"] == "blind" and shape["segments"] == 32
+        assert len(shape["features"]) == 1
+        assert not ({"sampling", "config", "rings", "ring_z", "steps", "cmd"} & set(intent))
+        assert case["method"] == "C"
+        assert case["budget_met"] is True and case["stop_reason"] == "converged"
+        fm = case["final_metrics"]
+        for field in ("radial_max", "radial_p95", "radial_rms", "rim_height", "key_height"):
+            assert fm[field] <= budget[field], (name, field, fm[field])
+        assert case["verified"]["geometry_check"] == "OK", name
+        assert case["rounds"] == len(case["history"]) and 1 <= case["rounds"] <= 4
+        assert round(shape["base_z"] + 0.05, 2) in [round(z, 2) for z in case["ring_z_final"]], name
+        assert all(len(h["radial_error_curve"]) >= 20 for h in case["history"])
+    assert len({c["ring_count"] for c in r7_cases.values()}) == 3
+    # Negative evidence for candidate mitigations that were reverted (not adopted).
+    attempts = r7["reverted_candidate_attempts"]
+    assert attempts["E_accepted_only_broyden_wide_bulge"]["stop_reason"] == "oscillation_detected"
+    assert attempts["E_accepted_only_broyden_wide_bulge"]["best_metrics"]["radial_max"] > budget["radial_max"]
+    assert attempts["D_risk_cap_0.75_probe"]["best_metrics"]["radial_max"] > 0.001
+    assert attempts["E_accepted_only_broyden_probe"]["best_metrics"]["radial_max"] > 0.001
+
     # Unreachable target probe: C knows when to stop; A does not.
     probes = doc["probes"]
     pa = probes["A:drum_vessel"]
@@ -188,7 +218,9 @@ def pure_tests():
           ", ".join(f"{m}:{total_rounds[m]} rounds" for m in METHODS) +
           f"; C all 3 converged; B drum OK / hourglass stalled@{b_hour['rounds']}; "
           f"A drum oscillated {a_drum['rounds']} rounds; probe C stopped@{pc['rounds']} vs A {pa['rounds']}; "
-          f"blind-6 3/3 in {blind_total_rounds} rounds after generic support-snap fix)")
+          f"blind-6 3/3 in {blind_total_rounds} rounds after generic support-snap fix; "
+          f"blind-7 boundary 3/3 initial in {sum(c['rounds'] for c in r7_cases.values())} rounds; "
+          "D/E candidate mitigations reverted)")
 
 
 def blender_tests():

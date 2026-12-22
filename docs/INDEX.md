@@ -60,7 +60,7 @@
 | [折叠支架轴心实验](../courses/folding-stand/README.md) | 实验记录 | 三姿态、原生旋转方向与圆弧跟练的可复现验证（非实体铰链） |
 | [courses/goblet/README.md](../courses/goblet/README.md) | 当前事实源 | 高脚花器 FILL 正式版：35 步薄壳路线、几何意图与探针对照 |
 | [courses/goblet/variants/README.md](../courses/goblet/variants/README.md) | 研究资料 | 高脚花器参数化目标实验：13 环剖面目标推导 35 步、基准与正式课程逐字段相等、矮腹变体真实导出与 3 个反例 |
-| [courses/lathe_intent/README.md](../courses/lathe_intent/README.md) | 研究资料 | 第四轮跨形状泛化、第五轮反馈稳定性对照（A/B/C、统一误差预算、停止探针）与第六轮新盲测（初始2/3，支撑环吸附修复后3/3，真实 Blender 复验） |
+| [courses/lathe_intent/README.md](../courses/lathe_intent/README.md) | 研究资料 | 第四轮跨形状泛化、第五轮反馈稳定性对照（A/B/C、统一误差预算、停止探针）、第六轮盲测（修复后3/3）与第七轮边界盲测（首次3/3，D/E候选回退） |
 | [courses/goblet_cavity/README.md](../courses/goblet_cavity/README.md) | 历史基线 | 44 步 cavity 挖腔方案、探针升级与高脚杯/果盘变体实验 |
 | [courses/bow/TRANSFER.md](../courses/bow/TRANSFER.md) | 研究资料 | 燕尾几何迁移盲测；可选研究，不属于课程或门禁 |
 | [courses/bow/VARIATIONS.md](../courses/bow/VARIATIONS.md) | 研究资料 | 蝴蝶结五类结构差异（宽扁支撑线、离原点束带、不对称飘带、燕尾深浅、加环拓扑）的规则、4 个可执行变体与静态契约 |
