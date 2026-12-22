@@ -153,70 +153,21 @@ def _style_subset(style):
 
 def web_player_spec(measure=None):
     """Desktop (1440) layout facts; responsive boxes at 900/500 live in metadata."""
+    regions = render_plan.web_player_fallback_regions()
     desktop = {}
     if measure and "1440" in measure:
         desktop = measure["1440"]["boxes"]
-
-    def box_of(sel, index=0, fallback=(0, 0, 0, 0)):
+    for name, sel, index in (
+        ("header", "header", 0), ("demo_video", "#v", 0), ("model_stage", "#model", 0),
+        ("operation_bar", ".bar", 0), ("timeline_scrub", "#scrub", 0),
+        ("transport_controls", ".controls", 0), ("step_catalog", "aside", 0),
+        ("footer", "footer", 0),
+    ):
         items = desktop.get(sel) or []
-        if len(items) <= index or not items[index].get("box"):
-            return list(fallback)
-        b = items[index]["box"]
-        return [round(b["x"], 2), round(b["y"], 2), round(b["width"], 2), round(b["height"], 2)]
-
-    regions = {
-        "header": {
-            "rect": box_of("header", fallback=(43.2, 0, 1353.6, 82)), "priority": "P2",
-            "overflow": "wrap", "content": "站点标题、课程标题、播放设置、步骤跳转、总进度",
-            "min_size": [320, 44], "font_size": 22.05,
-            "notes": "viewer.css: header{height:82px;gap:24px}; ≤950px 变 60px 并隐藏英文眉题",
-        },
-        "demo_video": {
-            "rect": box_of("#v", fallback=(44.2, 133, 666.8, 375.1)), "priority": "P0",
-            "overflow": "clip", "content": "操作演示视频（共享时间轴驱动）",
-            "min_size": [240, 135],
-            "notes": "viewer.css: .pair{grid-template-columns:1fr 1fr;gap:16px}; video aspect-ratio:16/9",
-        },
-        "model_stage": {
-            "rect": box_of("#model", fallback=(729, 133, 666.8, 375.1)), "priority": "P0",
-            "overflow": "clip", "content": "三维跟练视口（Canvas / Three.js）",
-            "min_size": [240, 135],
-            "notes": "viewer.css: .stage{aspect-ratio:16/9}; ≤950px 两列 stack 为单列",
-        },
-        "operation_bar": {
-            "rect": box_of(".bar", fallback=(43.2, 82, 668.8, 51)), "priority": "P2",
-            "overflow": "wrap", "content": "左：操作演示/时钟；右：自动聚焦/前/后/单独看/线框/复位",
-            "min_size": [220, 36], "font_size": 15,
-            "notes": "viewer.css: .bar{min-height:50px;padding-block:6px}; 按钮 flex-wrap",
-        },
-        "timeline_scrub": {
-            "rect": box_of("#scrub", fallback=(43.2, 526.1, 1353.6, 16)), "priority": "P1",
-            "overflow": "clip", "content": "共享时间轴（拖动/逐帧）", "min_size": [240, 16],
-            "notes": "viewer.css: #scrub{width:100%;margin:17px 0}",
-        },
-        "transport_controls": {
-            "rect": box_of(".controls", fallback=(43.2, 559.1, 1353.6, 42)), "priority": "P1",
-            "overflow": "wrap", "content": "播放控制、速度、当前步骤、按键序列", "min_size": [320, 36],
-            "font_size": 15,
-            "notes": "viewer.css: .controls{display:flex;flex-wrap:wrap}",
-        },
-        "step_catalog": {
-            "rect": box_of("aside", fallback=(43.2, 623.1, 1353.6, 78)), "priority": "P2",
-            "overflow": "wrap", "content": "章节与步骤目录（横向滚动）", "min_size": [320, 60],
-            "notes": "viewer.css: aside{display:flex;overflow:auto;margin:22px 0 12px}",
-        },
-        "footer": {
-            "rect": box_of("footer", fallback=(43.2, 713.1, 1353.6, 26)), "priority": "P3",
-            "overflow": "wrap", "content": "操作提示与免责声明", "min_size": [240, 24], "font_size": 15,
-            "notes": "viewer.css: footer{line-height:2;margin-bottom:18px}",
-        },
-        "played_settings_panel": {
-            "rect": [43.2, 185, 1353.6, 168], "priority": "P2", "overflow": "wrap",
-            "content": "播放设置弹层（显示字号/高对比/隐藏提示/速度），默认 hidden",
-            "min_size": [320, 120], "font_size": 15,
-            "notes": "viewer.css: .settings grid auto-fit minmax(190px,1fr); 测量时不占布局高度",
-        },
-    }
+        if len(items) > index and items[index].get("box"):
+            box = items[index]["box"]
+            regions[name]["rect"] = [round(box["x"], 2), round(box["y"], 2),
+                                     round(box["width"], 2), round(box["height"], 2)]
     return {
         "schema": render_plan.SCHEMA,
         "id": "web-player-responsive",
@@ -502,6 +453,45 @@ def cmd_measure_web(args):
     print(f"wrote {args.out}")
 
 
+def _measure_diffs(old, new, tolerance=0.01, path=""):
+    diffs = []
+    if isinstance(old, dict) and isinstance(new, dict):
+        for key in sorted(set(old) | set(new)):
+            child = f"{path}/{key}"
+            if key not in old or key not in new:
+                diffs.append((child, old.get(key), new.get(key)))
+            else:
+                diffs.extend(_measure_diffs(old[key], new[key], tolerance, child))
+    elif isinstance(old, list) and isinstance(new, list):
+        if len(old) != len(new):
+            diffs.append((path + "/len", len(old), len(new)))
+        for index, (left, right) in enumerate(zip(old, new)):
+            diffs.extend(_measure_diffs(left, right, tolerance, f"{path}[{index}]"))
+    elif isinstance(old, (int, float)) and not isinstance(old, bool) \
+            and isinstance(new, (int, float)) and not isinstance(new, bool):
+        if abs(float(old) - float(new)) > tolerance:
+            diffs.append((path, old, new))
+    elif old != new:
+        diffs.append((path, old, new))
+    return diffs
+
+
+def compare_web_measure(old, new, tolerance=0.01):
+    """Return every box/style/scroll difference between two measure-web outputs."""
+    return _measure_diffs(old, new, tolerance)
+
+
+def cmd_compare_web(args):
+    old = json.loads(Path(args.old).read_text(encoding="utf8"))
+    new = json.loads(Path(args.new).read_text(encoding="utf8"))
+    diffs = compare_web_measure(old, new, tolerance=args.tolerance)
+    if diffs:
+        for path, left, right in diffs[:40]:
+            print(f"{path}: {left!r} != {right!r}")
+        raise SystemExit(f"{len(diffs)} web measurement difference(s)")
+    print(f"OK: web measurements match within {args.tolerance:g}px")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -527,6 +517,11 @@ def main(argv=None):
     p.add_argument("--wait-ms", type=int, default=900)
     p.add_argument("--timeout", type=int, default=30)
     p.set_defaults(func=cmd_measure_web)
+    p = sub.add_parser("compare-web")
+    p.add_argument("--old", required=True)
+    p.add_argument("--new", required=True)
+    p.add_argument("--tolerance", type=float, default=0.01)
+    p.set_defaults(func=cmd_compare_web)
     args = parser.parse_args(argv)
     return args.func(args)
 

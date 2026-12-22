@@ -4,6 +4,7 @@ import os
 import perf
 import theme
 import presentation
+import render_plan
 from web_track import compile_track
 from html import escape
 from geometry_pool import choose_geometry
@@ -37,8 +38,9 @@ meta=dict(title=L['title'],number=L.get('number','01'),subtitle=L.get('subtitle'
                       cues=[[c.frame,c.row,c.text] for c in events[i]]) for i,st in enumerate(S)])
 (out/'lesson.meta.json').write_text(json.dumps(meta,ensure_ascii=False),encoding='utf8')
 geometry_data,geometry_binding=choose_geometry(pieces,frames,ir)
-html="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>"""+escape(L['title'])+""" · Blender 跟练</title>
-<style>"""+theme.css_text(THEME)+"""</style><style>"""+Path(__file__).with_name('viewer.css').read_text(encoding='utf8')+"""</style><style>"""+presentation.preferences_css()+"""</style>
+web_plan=render_plan.web_layout_plan()
+html="""<!doctype html><html lang="zh-CN" data-layout-plan="""+web_plan.id+""" data-layout-fingerprint="""+web_plan.fingerprint[:16]+"""><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>"""+escape(L['title'])+""" · Blender 跟练</title>
+<style>"""+theme.css_text(THEME)+"""</style><style id="layout-plan">"""+render_plan.web_layout_css()+"""</style><style>"""+Path(__file__).with_name('viewer.css').read_text(encoding='utf8')+"""</style><style>"""+presentation.preferences_css()+"""</style>
 <header><b>MOTION STUDIO　 /　 BLENDER</b><h1>"""+escape(L['title'])+"""</h1><button id="settingsToggle" class="settings-toggle" aria-expanded="false" aria-controls="playerSettings">播放设置</button><select id="jump" aria-label="跳转步骤"></select><span id="progress"></span></header>
 <main><div class="pair">
 <section><div class="bar"><strong>操作演示</strong><span id="clock"></span></div>

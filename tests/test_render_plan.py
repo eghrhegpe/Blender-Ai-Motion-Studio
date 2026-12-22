@@ -221,13 +221,18 @@ class PhaseABaselineTests(unittest.TestCase):
     def test_extracted_web_facts_match_css_and_measured_breakpoints(self):
         css = (ROOT / "engine" / "viewer.css").read_text(encoding="utf8")
         for fragment in (
-            "header{height:82px;gap:24px}",
-            ".pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}",
-            "video,.stage{display:block;width:100%;aspect-ratio:16/9}",
+            "header{height:var(--layout-header-h,82px);gap:var(--layout-header-gap,24px)}",
+            ".pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--layout-pair-gap,16px)}",
+            "video,.stage{display:block;width:100%;aspect-ratio:var(--layout-stage-aspect,16/9)}",
             "@media(max-width:950px){.pair{grid-template-columns:1fr}",
             "@media(max-width:550px)",
         ):
             self.assertIn(fragment, css)
+        facts = render_plan.web_layout_facts()
+        self.assertEqual(facts["breakpoints"], {"stack": 950, "compact": 550})
+        layout_css = render_plan.web_layout_css()
+        self.assertIn("@media(max-width:950px){:root{--layout-header-h:60px;", layout_css)
+        self.assertIn("@media(max-width:550px){:root{--layout-header-gap:6px;", layout_css)
         responsive = self.baseline["surfaces"]["web_player"]["metadata"]["responsive"]
         self.assertEqual(set(responsive), {"1440", "900", "500"})
         # 1440: two columns; <=950: stacked single column; <=550: compact header still 60px.
@@ -257,6 +262,74 @@ class PhaseABaselineTests(unittest.TestCase):
                 self.assertEqual(len(frame["rgb_sha256"]), 64, (cid, frame["frame"]))
                 int(frame["rgb_sha256"], 16)
             self.assertEqual(course["frames"][0]["frame"], 0)
+
+    def test_web_page_consumes_layout_plan_css_and_fingerprint(self):
+        page = (ROOT / "engine" / "page.py").read_text(encoding="utf8")
+        css = (ROOT / "engine" / "viewer.css").read_text(encoding="utf8")
+        for fragment in (
+            "render_plan.web_layout_plan()",
+            "render_plan.web_layout_css()",
+            "data-layout-plan=",
+            "data-layout-fingerprint=",
+            '<style id="layout-plan">',
+        ):
+            self.assertIn(fragment, page, fragment)
+        for stale in (
+            "gap:24px", "aspect-ratio:16/9", "padding:0 3vw;max-width:1900px",
+            "header{height:60px}.controls{gap:5px}button,select{padding:7px}",
+        ):
+            self.assertNotIn(stale, css, stale)
+        facts = render_plan.web_layout_facts()
+        plan = render_plan.web_layout_plan()
+        render_plan.assert_visible_priority(
+            plan, ["header", "demo_video", "model_stage", "operation_bar",
+                   "timeline_scrub", "transport_controls", "step_catalog", "footer"])
+        self.assertEqual(page.count('data-layout-fingerprint='), 1)
+        for fragment in ("web_plan.id", "web_plan.fingerprint[:16]"):
+            self.assertIn(fragment, page)
+        generated = render_plan.web_layout_css()
+        for token in ("--layout-page-max", "--layout-header-h", "--layout-header-gap",
+                      "--layout-pair-gap", "--layout-section-radius", "--layout-bar-min-h",
+                      "--layout-bar-pad-x", "--layout-bar-pad-y", "--layout-controls-gap",
+                      "--layout-button-pad", "--layout-stage-aspect", "--layout-scrub-margin",
+                      "--layout-aside-gap", "--layout-aside-margin"):
+            self.assertIn(f"{token}:", generated, token)
+            self.assertIn(f"var({token}", css, token)
+        self.assertEqual(facts["header_height"], 82)
+        self.assertEqual(facts["header_compact_height"], 60)
+        self.assertEqual(facts["header_gap"], 24)
+        self.assertEqual(facts["header_mobile_gap"], 6)
+        # layout collector uses the same canonical fallback facts
+        spec = layout_audit.web_player_spec()
+        self.assertEqual(spec["regions"], render_plan.web_player_fallback_regions())
+        render_plan.validate_spec(spec)
+
+    def test_phase_c_web_parity_evidence_matches_reference_geometry(self):
+        path = ROOT / "tests" / "render_plan_phase_c_web_parity.json"
+        data = json.loads(path.read_text(encoding="utf8"))
+        self.assertEqual(data["phase"], "C")
+        self.assertEqual(data["differences"], 0)
+        self.assertEqual(data["max_delta_px"], 0.0)
+        self.assertEqual(set(data["viewports"]), {"1440", "900", "500"})
+        heights = {w: data["viewports"][w]["boxes"]["header"][3] for w in data["viewports"]}
+        self.assertEqual(heights, {"1440": 82, "900": 60, "500": 60})
+        for width, entry in data["viewports"].items():
+            self.assertLessEqual(entry["scroll"]["w"], int(width), width)
+        desktop = data["viewports"]["1440"]["boxes"]
+        self.assertLess(desktop["#v"][0], desktop["#model"][0])
+        self.assertAlmostEqual(desktop["#v"][1], desktop["#model"][1], delta=0.1)
+        tablet = data["viewports"]["900"]["boxes"]
+        self.assertGreater(tablet["#model"][1], tablet["#v"][1] + tablet["#v"][3])
+        self.assertEqual(layout_audit.compare_web_measure(data, data), [])
+
+    def test_compare_web_measure_honours_tolerance(self):
+        old = {"1440": {"scroll": {"w": 1440}, "boxes": {"header": [{"box": {"x": 10.0}}]}}}
+        near = {"1440": {"scroll": {"w": 1440}, "boxes": {"header": [{"box": {"x": 10.005}}]}}}
+        moved = {"1440": {"scroll": {"w": 1440}, "boxes": {"header": [{"box": {"x": 11.0}}]}}}
+        self.assertEqual(layout_audit.compare_web_measure(old, near), [])
+        diffs = layout_audit.compare_web_measure(old, moved)
+        self.assertEqual(len(diffs), 1)
+        self.assertIn("x", diffs[0][0])
 
     def test_web_golden_screenshots_exist_and_are_nonempty_webp(self):
         golden = self.baseline["golden"]["web_player"]
