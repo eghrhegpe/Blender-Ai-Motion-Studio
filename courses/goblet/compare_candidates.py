@@ -120,6 +120,10 @@ def main():
     d.line((x, y0 + 40, x + 608, y0 + 40), fill=sheets.LINE, width=1)
     ev_f, ev_c = fill["evaluated"], cav["evaluated"]
     def mm(v): return f"{v*1000:.1f} mm"
+    def exact_wall(probe):
+        wall = probe.get("wall") or {}
+        point = wall.get("true_min") or wall.get("min_wall")
+        return "—" if not point else mm(point["distance"])
     rows = [
         ("教学步骤", "35 步", "44 步（−20.5%）"),
         ("章节 / 暂停点", "5 章 / 207", "5 章 / 228"),
@@ -127,7 +131,7 @@ def main():
         ("最终网格", f"{ev_f['vertices']}v / {ev_f['faces']}f", f"{ev_c['vertices']}v / {ev_c['faces']}f"),
         ("三角面", "6400", "3712"),
         ("闭合 / 亏格 / 自交", "closed / 0 / 0", "closed / 0 / 0"),
-        ("最小壁厚", mm(fill["wall"]["min_wall"]["distance"]), mm(cav["wall"]["min_wall"]["distance"])),
+        ("最小壁厚（精确 tri-tri）", exact_wall(fill), exact_wall(cav)),
         ("直壁厚度 z=1.45–1.85", "19.9–20.3 mm", "16.2–29.6 mm"),
         ("杯腔容积", f"{fill['cavity']['liters']:.1f} L", f"{cav['cavity']['liters']:.1f} L"),
         ("杯腔深度", f"{fill['bounds']['z_max']-fill['rays']['top_center']['z']:.3f} m", f"{cav['bounds']['z_max']-cav['rays']['top_center']['z']:.3f} m"),

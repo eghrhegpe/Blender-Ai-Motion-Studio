@@ -38,7 +38,7 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 
 ### 查看与存放课程
 
-运行 `python scripts/course_library.py`，然后双击 `releases/index.html`。课程库按题材分组、组内按步数从少到多排列（≤48 入门、49–70 进阶、≥71 挑战），每个课程再按数字版本列出跟练页、离线 ZIP、可编辑模型和独立回放。题材只记在 `courses/catalog.json`，不挪动课程目录、也不改课程 JSON，已有构建回执不会失效；没登记的课程归到「未分类」。用过 `studio.py pack --dest` 的话，生成索引时也传同一个 `--dest`。增删版本后重新运行；索引和版本子目录一起移动时仍可离线访问。
+运行 `python scripts/course_library.py`，然后双击 `releases/index.html`。课程库按题材分组、组内按操作量从少到多排列（操作量 = 步数 + 数值输入字符数：≤100 入门、≤200 进阶、>200 挑战），每个课程再按数字版本列出跟练页、离线 ZIP、可编辑模型和独立回放。题材只记在 `courses/catalog.json`，不挪动课程目录、也不改课程 JSON，已有构建回执不会失效；同名课程可用 `catalog.json` 里的 `display` 字段给学员侧显示名加后缀（如「高脚花器（薄壳版）」），源文件标题保持不变；`status` 标 `formal` / `baseline` / `experiment`，非正式课在课程库里标注「对照基线 / 实验版 · 已由 <课程> 取代」并排在正式课之后，`hidden: true` 的中间实验不进入课程库和站点课程目录（课程源仍保留，可单独 `preview` / `build`）；没登记的课程归到「未分类」。用过 `studio.py pack --dest` 的话，生成索引时也传同一个 `--dest`。增删版本后重新运行；索引和版本子目录一起移动时仍可离线访问。
 
 - `courses/` 是可复现的课程源，随 Git 保存；`courses/catalog.json` 只供课程库分组，不参与构建和回执校验。
 - `build/` 是工作区，日常跟练和分发不要依赖它。
@@ -173,31 +173,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - 顶层 `materials` 声明最多 8 个材质槽（name + 0–1 的 color）；`MAT 1` 给选中对象/面指定材质槽，`LINKMAT 1`（Ctrl+L 关联材质）把当前对象全部分配到指定材质槽。导出 mesh.json 第 7 列写面材质索引，GPU 用单独一趟 `matgeo` 材质索引纹理 + `mats[8]` 调色板逐面着色；与原 per-object `colors` 的 `tint[8]` 共存：物体色作底，面材质槽非 0 时覆盖。
 - `PS 0.86 0.45` 保留比例编辑缩放（`O` 开启、`S` 加数值、第二参数为影响半径）；`SPLIT`/`WIRE` 仍可继续作为旧课程可选能力使用。
 
-### 短袖 T 恤方案 B（courses/tshirt-b）
-
-`python studio.py preview tshirt-b` 检查连续服装拓扑草案（64 步 7 章，376 个暂停点）：从一张半身平面网格起步，用两次环切分成 7 列 × 6 排，逐列弯成半圈衣身；逐排缩放并补偿中位枢轴位移，收出下摆、腰线、胸围、肩胸过渡与领围；在肩侧选中两块面，向外挤出袖筒并删除端面留下袖口；新增领口前后差章节，下挖前领中点 4.5 cm、前领两侧过渡点 1.2 cm，后领保持高位；随后 `MIRROR 0.001` 镜像并焊接中线，`SUB 2` 细分，`SOLIDIFY 0.002` 实体化 2 mm 布料厚度。实体化前 1 连通分量、4 个边界环（领口、两个袖口、下摆）、Euler χ = -2；最终 1 个闭合壳、边界边 0、非流形 0、退化面 0、自相交 0、Euler χ = -4。
-
-- 方案 B 用到的通用原语：`FACE` 支持多个 `near` 目标与 `normal_tol` 法线容差、`DEL` 删除选中面、`MIRROR <阈值>` 开启合并焊接；均为通用建模操作，没有 T 恤专用命令。
-- 方案 A 保留在 `course-tshirt` 分支作为对照（84 步 6 章，`courses/tshirt/tshirt.json`）；A/B 对照结论、逐条静态审核核验与核查数据见 `courses/tshirt-b/REPORT.md`，截图在 `courses/tshirt-b/evidence/`。
-- 复现预览：`/opt/python3.12/bin/python studio.py preview tshirt-b --blender <blender>`；拓扑审计脚本为 `courses/tshirt-b/tools/audit_blend.py`，对照截图脚本为 `courses/tshirt-b/tools/render_evidence.py`，合成图版脚本为 `courses/tshirt-b/tools/compose_evidence.py`。
-
-## 短袖 T 恤方案 C（courses/tshirt-c）
-
-`python studio.py preview tshirt-c` 检查建模方法优化草案（42 步 6 章，188 个暂停点）：几何目标与方案 B 等价，但把第二章 19 步逐列六位小数搬点压缩为 7 步整体弯曲——平面先按目标半椭圆弧长定宽 0.8796 m，`BEND Z 180` + `MODAPPLY` 弯成半圆，再 `S Y 0.571429` 压成 0.32 m 纵深；第三章把 5 次 `G X` 轴心补偿改为开头 `PIVOT CURSOR`、结尾 `PIVOT MEDIAN`，直接以世界原点为轴心缩放。袖部、镜像焊接、细分与实体化沿用 B 的通用原语。
-
-- 新增通用原语：`PIVOT CURSOR|MEDIAN`、`BEND <axis> <angle>`、`MODAPPLY`；没有 T 恤专用宏命令，也没有隐藏真实 Blender 操作。
-- 验收：最终 3084 顶点 / 3088 面、1 个连通闭合壳、Euler −4、非流形 0、自相交 0、体积 0.003827 m³，与 B 的 native replay 最大顶点差为 0；实体化前 4 个边界环（领口、下摆、左右袖口）；`MIRROR`/`SUB`/`SOLIDIFY` 与 B 相同。
-- 多端一致性与性能：`courses/tshirt-c/REPORT.md`、`courses/tshirt-c/evidence/`（审计、同机位三方案对照、浏览器新操作回放记录与 L0/L1 性能探针）。
-
-## 短袖 T 恤方案 B2（courses/tshirt-b2）
-
-`python studio.py preview tshirt-b2` 检查造型优化草案（64 步 6 章，382 个暂停点，保留 B 的连续分支拓扑）：沿用 7 列 × 6 排半身控制网格与肩侧挤出袖子，只调整控制点与局部步骤——领围收至 0.36 并 `E Z 0.016` 挤出集成领边、`S Y 0.94` 内收；前领中央 4 点下降 0.065 m、两侧 2 点下降 0.030 m 形成前低后高圆领；肩线排上抬 0.035 m；袖子沿 +X 分段挤出并累计下垂约 0.063 m，末端 `S YZ 0.96` 后 `DEL` 留袖口；`MIRROR 0.001` 焊接、`SUB 2`、`SMOOTH`、`SOLIDIFY 0.003` 生成 3 mm 布料厚度。顶层 `material: "fabric"` 走通用低高光织物着色路径（`engine/gpu.py` 的可选 uniform，不改默认 satin/glaze 外观）。
-
-- 验收：实体化前 1 个连通分量、4 个边界环（领口 48 边、下摆 48 边、左右袖口各 24 边）、Euler −2、自相交 0；最终 1 个连通闭合壳、Euler −4、非流形 0、自相交 0、厚度中位数 2.87 mm。第 3、4 章移除 Y 轴完全对称断言；第 5、6 章只保留 X 对称（真实前低后高领口）。
-- 对照与证据：[courses/tshirt-b2/REPORT.md](courses/tshirt-b2/REPORT.md)、`courses/tshirt-b2/evidence/`（同机位 B/B2/C 视图、审计、性能探针与浏览器回放记录）。
-- 复现：`python studio.py preview tshirt-b2 --blender <blender>`；`courses/tshirt-b2/tools/audit_blend.py` 与 `render_evidence.py` 可复算审计和截图。
-
-## 短袖 T 恤正式版 D（courses/tshirt-d）
+### 短袖 T 恤正式版 D（courses/tshirt-d）
 
 `python studio.py build tshirt-d` 构建正式版 D（49 步 6 章，240 个暂停点，章节步数 9/7/17/11/4/1）：以 C 的通用建模方法为主线——平面按弧长 0.4398 m 定宽、5+4 次环切得到 42 顶点控制网格，`BEND Z 180` + `MODAPPLY` 整体弯成半圆，`S Y 0.571` 压出椭圆纵深，`PIVOT CURSOR` 以世界原点为轴心收出下摆/腰线/肩线/领围后再 `PIVOT MEDIAN`——完整继承 B2 造型：肩线上抬、`E Z 0.016` 连续挤出领边、前领 4+2 点局部 `VERT` 压低成前低后高圆领、肩侧三段 `E X` 挤出并累计下垂的自然垂袖、`DEL` 留袖口、`MIRROR 0.001` 焊接、`SUB 2`、`SMOOTH`、`SOLIDIFY 0.003` 与顶层 `fabric` 材质。禁止逐列搬点和手工中线补偿，无 T 恤专用宏。
 
@@ -207,14 +183,46 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - 对照与证据：[courses/tshirt-d/REPORT.md](courses/tshirt-d/REPORT.md)、`courses/tshirt-d/evidence/`（B/B2/C/D 同机位八类视图拼图 `compare_B_B2_C_D_views.png` 与 `compare_B_B2_C_D_details.png`、审计、指标、性能探针、构建/打包/浏览器验证记录）。
 - 复现：`python run_tests.py --keep-going --blender <blender>`；`python studio.py build tshirt-d --blender <blender>`；`python studio.py pack tshirt-d --version V4`；`python courses/tshirt-d/tools/verify_web.py build/tshirt-d/output/tshirt-d/index.html /tmp/webcheck --chromium <chromium>`。
 
+
+### 短袖 T 恤历史对照（已由正式版 D 取代）
+
+学员入口只保留正式版 D。以下三版保留在仓库和 `courses/catalog.json` 里作为可复现对照，不再作为正式课程推荐：B 是逐列搬点的对照基线，仍在课程库显示并标注「已由 tshirt-d 取代」；B2、C 是中间实验，`hidden: true` 不进学员课程库与站点课程目录。
+
+#### 方案 B：逐列搬点对照基线（courses/tshirt-b）
+
+`python studio.py preview tshirt-b` 检查连续服装拓扑草案（64 步 7 章，376 个暂停点）：从一张半身平面网格起步，用两次环切分成 7 列 × 6 排，逐列弯成半圈衣身；逐排缩放并补偿中位枢轴位移，收出下摆、腰线、胸围、肩胸过渡与领围；在肩侧选中两块面，向外挤出袖筒并删除端面留下袖口；新增领口前后差章节，下挖前领中点 4.5 cm、前领两侧过渡点 1.2 cm，后领保持高位；随后 `MIRROR 0.001` 镜像并焊接中线，`SUB 2` 细分，`SOLIDIFY 0.002` 实体化 2 mm 布料厚度。实体化前 1 连通分量、4 个边界环（领口、两个袖口、下摆）、Euler χ = -2；最终 1 个闭合壳、边界边 0、非流形 0、退化面 0、自相交 0、Euler χ = -4。
+
+- 方案 B 用到的通用原语：`FACE` 支持多个 `near` 目标与 `normal_tol` 法线容差、`DEL` 删除选中面、`MIRROR <阈值>` 开启合并焊接；均为通用建模操作，没有 T 恤专用命令。
+- 方案 A 保留在 `course-tshirt` 分支作为对照（84 步 6 章，`courses/tshirt/tshirt.json`）；A/B 对照结论、逐条静态审核核验与核查数据见 `courses/tshirt-b/REPORT.md`，截图在 `courses/tshirt-b/evidence/`。
+- 复现预览：`/opt/python3.12/bin/python studio.py preview tshirt-b --blender <blender>`；拓扑审计脚本为 `courses/tshirt-b/tools/audit_blend.py`，对照截图脚本为 `courses/tshirt-b/tools/render_evidence.py`，合成图版脚本为 `courses/tshirt-b/tools/compose_evidence.py`。
+
+
+#### 方案 C：整体弯曲与原点轴心实验（courses/tshirt-c）
+
+`python studio.py preview tshirt-c` 检查建模方法优化草案（42 步 6 章，188 个暂停点）：几何目标与方案 B 等价，但把第二章 19 步逐列六位小数搬点压缩为 7 步整体弯曲——平面先按目标半椭圆弧长定宽 0.8796 m，`BEND Z 180` + `MODAPPLY` 弯成半圆，再 `S Y 0.571429` 压成 0.32 m 纵深；第三章把 5 次 `G X` 轴心补偿改为开头 `PIVOT CURSOR`、结尾 `PIVOT MEDIAN`，直接以世界原点为轴心缩放。袖部、镜像焊接、细分与实体化沿用 B 的通用原语。
+
+- 新增通用原语：`PIVOT CURSOR|MEDIAN`、`BEND <axis> <angle>`、`MODAPPLY`；没有 T 恤专用宏命令，也没有隐藏真实 Blender 操作。
+- 验收：最终 3084 顶点 / 3088 面、1 个连通闭合壳、Euler −4、非流形 0、自相交 0、体积 0.003827 m³，与 B 的 native replay 最大顶点差为 0；实体化前 4 个边界环（领口、下摆、左右袖口）；`MIRROR`/`SUB`/`SOLIDIFY` 与 B 相同。
+- 多端一致性与性能：`courses/tshirt-c/REPORT.md`、`courses/tshirt-c/evidence/`（审计、同机位三方案对照、浏览器新操作回放记录与 L0/L1 性能探针）。
+
+
+#### 方案 B2：造型优化实验（courses/tshirt-b2）
+
+`python studio.py preview tshirt-b2` 检查造型优化草案（64 步 6 章，382 个暂停点，保留 B 的连续分支拓扑）：沿用 7 列 × 6 排半身控制网格与肩侧挤出袖子，只调整控制点与局部步骤——领围收至 0.36 并 `E Z 0.016` 挤出集成领边、`S Y 0.94` 内收；前领中央 4 点下降 0.065 m、两侧 2 点下降 0.030 m 形成前低后高圆领；肩线排上抬 0.035 m；袖子沿 +X 分段挤出并累计下垂约 0.063 m，末端 `S YZ 0.96` 后 `DEL` 留袖口；`MIRROR 0.001` 焊接、`SUB 2`、`SMOOTH`、`SOLIDIFY 0.003` 生成 3 mm 布料厚度。顶层 `material: "fabric"` 走通用低高光织物着色路径（`engine/gpu.py` 的可选 uniform，不改默认 satin/glaze 外观）。
+
+- 验收：实体化前 1 个连通分量、4 个边界环（领口 48 边、下摆 48 边、左右袖口各 24 边）、Euler −2、自相交 0；最终 1 个连通闭合壳、Euler −4、非流形 0、自相交 0、厚度中位数 2.87 mm。第 3、4 章移除 Y 轴完全对称断言；第 5、6 章只保留 X 对称（真实前低后高领口）。
+- 对照与证据：[courses/tshirt-b2/REPORT.md](courses/tshirt-b2/REPORT.md)、`courses/tshirt-b2/evidence/`（同机位 B/B2/C 视图、审计、性能探针与浏览器回放记录）。
+- 复现：`python studio.py preview tshirt-b2 --blender <blender>`；`courses/tshirt-b2/tools/audit_blend.py` 与 `render_evidence.py` 可复算审计和截图。
+
+
 ### 高脚花器 FILL 正式版（courses/goblet）
 
 `python studio.py preview goblet` 预览 35 步 5 章的高脚花器正式版（1 个物体，207 个暂停点，37 张预览帧）：32 边开放圆环起底，`E Z` + `S XY` 逐圈挤出杯脚、细梗、杯腹与杯口，`LOOP` 选 32 边底部边界环后 `FILL` 补 1 个 n-gon 封底，再 `SUB 1` → `SOLID 0.02 -1` → `SMOOTH` 得到均匀 20 mm 薄壳。第 1 章 `G Z 0.02` 使求值外底落在 z≈0.001 m；第 4 章用 `expect.modifiers []` 与三条射线验证“杯口开放、杯底封闭、控制网格单层杯壁”，第 5 章用 `expect.modifiers ['SUBSURF','SOLIDIFY']` 与四条射线验证双层底、±X 壁厚与开口到底。
 
-- 几何意图验收与对照记录：[courses/goblet/README.md](courses/goblet/README.md)。`python courses/goblet/vessel_probe.py` 实测：闭合、亏格 0、自相交 0、内底 z≈0.021 m / 外底 z≈0.001 m（腔深 1.839 m）、杯腔容积 891.1 L、径向壁厚 19.9–20.3 mm、最小内外表面距离 13.82 mm、杯脚 15 mm 接触半径 0.46 m、杯脚高差 11.71 mm、13 组控制环 / 8 个语义环匹配。`python courses/goblet/compare_candidates.py` 生成同条件剖面 / 成片 / 证据对照图。
+- 几何意图验收与对照记录：[courses/goblet/README.md](courses/goblet/README.md)。`python courses/goblet/vessel_probe.py` 实测：闭合、亏格 0、自相交 0、内底 z≈0.021 m / 外底 z≈0.001 m（腔深 1.839 m）、杯腔容积 891.1 L、径向壁厚 19.9–20.3 mm、最小内外表面距离精确 tri-tri 11.64 mm（面中心采样 13.82 mm）、杯脚 15 mm 接触半径 0.46 m、杯脚高差 11.71 mm、13 组控制环 / 8 个语义环匹配。`python courses/goblet/compare_candidates.py` 生成同条件剖面 / 成片 / 证据对照图。
 - `python tests/test_goblet_intent.py` 用真实 Blender 跑 FILL 正例与去掉 `FILL` 的负例，并同时复验保留的 cavity 基线（正例 + 去掉挖腔的实体 + 旧开口管草案）；`tests/test_goblet_mutations.py`（19 个证据/真实模型反例，拒绝率 19/19）与 `tests/test_goblet_variants.py`（两变体可见性/契约/原生回放）也已列入 `run_tests.py` 核心门禁。
 - 保留对照：[courses/goblet_cavity](courses/goblet_cavity/README.md) 完整保存 44 步 / 228 暂停点的 cavity 挖腔方案及其探针、证据、负例、高脚杯 / 高脚果盘 / 口沿折痕变体与比例迁移表。两版同条件实测：FILL 用少 20.5% 步骤得到更均匀壁厚、更平杯脚与完整内腔，代价是求值面数约为 cavity 的 1.7 倍（3200 面对 1856 面）。
-- 保留对照：[courses/goblet_cavity](courses/goblet_cavity/README.md) 完整保存 44 步 / 228 暂停点的 cavity 挖腔方案及其探针、证据、负例、高脚杯 / 高脚果盘 / 口沿折痕变体与比例迁移表。cavity 探针已升级 schema 2：连通泛洪内表面分类、15 个真实拓扑控制环 / 10 个语义环、三口径壁厚（面中心采样 19.66 mm / 法向射线最小 20.06 mm / 精确 tri-tri 真实最小 12.42 mm）与带唯一杯口封盖的杯腔体积 572.9 L（射线交叉校验差 0.01%）；旧报告 6.21 mm 与 586.3 L 分别误把 rim 顶面和唇部算入。两变体第 7 步 `CUT 5` 已补 `near` 并通过 `check.py` 可见性 + 独立 `contracts.json` 验收（高脚杯 266.7 L / 真实最小壁厚 13.33 mm；高脚果盘 415.5 L / 12.33 mm），`CREASE 0.5 / 1.0` 复核后真实最小壁厚反而降至 6.71 / 1.40 mm，已撤回旧「+129%」结论。FILL 版仍用自身 `vessel_probe.py` 的面中心采样口径（13.82 mm），未在本轮升级为精确 tri-tri，不能与 cavity 的 12.42 mm 直接作同口径比值；求值面数约为 cavity 的 1.7 倍（3200 对 1856）。
+- 保留对照：[courses/goblet_cavity](courses/goblet_cavity/README.md) 完整保存 44 步 / 228 暂停点的 cavity 挖腔方案及其探针、证据、负例、高脚杯 / 高脚果盘 / 口沿折痕变体与比例迁移表。cavity 探针已升级 schema 2：连通泛洪内表面分类、15 个真实拓扑控制环 / 10 个语义环、三口径壁厚（面中心采样 19.66 mm / 法向射线最小 20.06 mm / 精确 tri-tri 真实最小 12.42 mm）与带唯一杯口封盖的杯腔体积 572.9 L（射线交叉校验差 0.01%）；旧报告 6.21 mm 与 586.3 L 分别误把 rim 顶面和唇部算入。两变体第 7 步 `CUT 5` 已补 `near` 并通过 `check.py` 可见性 + 独立 `contracts.json` 验收（高脚杯 266.7 L / 真实最小壁厚 13.33 mm；高脚果盘 415.5 L / 12.33 mm），`CREASE 0.5 / 1.0` 复核后真实最小壁厚反而降至 6.71 / 1.40 mm，已撤回旧「+129%」结论。FILL 探针已升级为同一精确 tri-tri 口径：FILL 11.64 mm（面中心采样 13.82 mm）、cavity 12.42 mm（面中心采样 19.66 mm），可直接比较；求值面数约为 cavity 的 1.7 倍（3200 对 1856）。
 
 ### 拓扑编辑课程（courses/lamp 与 courses/goblet）
 

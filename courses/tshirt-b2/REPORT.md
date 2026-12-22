@@ -1,5 +1,7 @@
 # T 恤方案 B2：造型优化对照报告
 
+> **状态：已由正式版 D 取代（`courses/tshirt-d`，C 的方法 + B2 的造型）。** 本报告保留为造型基准的实验记录，课程源仍在仓库但不进学员课程库（`catalog.json` 中 `hidden: true`）。正式课见 [courses/tshirt-d/REPORT.md](../tshirt-d/REPORT.md)。
+
 > 独立分支 `course-tshirt-b2`，基于 `course-tshirt-contract`（含通用 `topology` 验收契约与最新 `origin/master` 7d5ec5d 引擎优化）。基线 B 保留在 `course-tshirt-b`；A 仅作结构错误对照，不再优化。C 在独立分支 `course-tshirt-c` 验证方法优化。
 
 ## 1. 结论

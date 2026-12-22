@@ -62,8 +62,18 @@ def check(evidence):
         raise ValueError("probe did not classify inner and outer surfaces for wall thickness")
     if not 0.010 <= min_wall["distance"] <= 0.030:
         raise ValueError(
-            f"minimum inner-to-outer wall thickness is {min_wall['distance']:.4f} m; "
+            f"sampled inner-to-outer wall thickness is {min_wall['distance']:.4f} m; "
             "outside 10-30 mm for the 20 mm shell")
+    true_min = wall.get("true_min")
+    if not true_min or "distance" not in true_min:
+        raise ValueError("probe did not compute exact triangle-triangle wall thickness (true_min)")
+    if not 0.010 <= true_min["distance"] <= 0.030:
+        raise ValueError(
+            f"exact minimum wall thickness is {true_min['distance']:.4f} m; "
+            "outside 10-30 mm for the 20 mm shell")
+    if true_min["distance"] > min_wall["distance"] + 1e-9:
+        raise ValueError(
+            f"exact minimum wall {true_min['distance']:.4f} m exceeds sampled {min_wall['distance']:.4f} m")
 
     waist = evidence["stem_waist"]
     if not 0.05 <= waist["min_r"] <= 0.11 or waist["ratio_to_max_r"] > 0.20:
@@ -128,8 +138,10 @@ def check(evidence):
         "cavity_depth": depth,
         "cavity_volume_m3": volume,
         "cavity_liters": cavity.get("liters"),
-        "min_wall_thickness_m": min_wall["distance"],
-        "min_wall_where": {"inner": min_wall["inner_point"], "outer": min_wall["outer_point"]},
+        "min_wall_thickness_m": true_min["distance"],
+        "min_wall_where": {"inner": true_min["inner_point"], "outer": true_min["outer_point"]},
+        "min_wall_thickness_sampled_m": min_wall["distance"],
+        "min_wall_where_sampled": {"inner": min_wall["inner_point"], "outer": min_wall["outer_point"]},
         "wall_thickness_radial_m": {str(r["z"]): r["thickness"] for r in radial},
         "control_rings": len(rings),
         "control_profile": matched,

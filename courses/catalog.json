@@ -34,10 +34,15 @@
       "category": "vessel"
     },
     "goblet": {
-      "category": "vessel"
+      "category": "vessel",
+      "display": "高脚花器（薄壳版）",
+      "status": "formal"
     },
     "goblet_cavity": {
-      "category": "vessel"
+      "category": "vessel",
+      "display": "高脚花器（挖腔对照版）",
+      "status": "baseline",
+      "superseded_by": "goblet"
     },
     "skirt": {
       "category": "apparel"
@@ -46,16 +51,29 @@
       "category": "apparel"
     },
     "tshirt-b": {
-      "category": "apparel"
+      "category": "apparel",
+      "display": "短袖 T 恤 B（逐列搬点）",
+      "status": "baseline",
+      "superseded_by": "tshirt-d"
     },
     "tshirt-b2": {
-      "category": "apparel"
+      "category": "apparel",
+      "display": "短袖 T 恤 B2（造型基准）",
+      "status": "experiment",
+      "superseded_by": "tshirt-d",
+      "hidden": true
     },
     "tshirt-c": {
-      "category": "apparel"
+      "category": "apparel",
+      "display": "短袖 T 恤 C（弯曲与轴心）",
+      "status": "experiment",
+      "superseded_by": "tshirt-d",
+      "hidden": true
     },
     "tshirt-d": {
-      "category": "apparel"
+      "category": "apparel",
+      "display": "短袖 T 恤 D（正式版）",
+      "status": "formal"
     }
   }
 }

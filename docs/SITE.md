@@ -39,6 +39,7 @@ python scripts/site_build.py --no-releases   # 忽略本机 releases/（云端 /
 
 - **新增/修改文档**：照常改 `README.md`、`docs/*.md` 或 `.github/` 里的社区文档，运行 `python scripts/site_build.py`。页内链接、图片与跨页锚点自动改写；不在 `docs` 列表里的被链接文件会按原路径作为原始文件拷贝。
 - **新增课程**：照常加 `courses/<id>/<id>.json` 并在 `courses/catalog.json` 登记分类；课程目录与课程页自动出现。
+- **被取代的课程**：`catalog.json` 里旧版标 `status: "baseline"`（或 `"experiment"`）并写 `superseded_by`，课程目录和课程页会标注「已由 <课程> 取代」且排在正式课之后；中间实验可加 `"hidden": true`，不生成课程页、不进课程目录（课程源保留在仓库，链接会退化为纯文本或原始文件）。
 - **不想公开某页**：从 `docs` 移除并把路径加入 `exclude`，链接会变成纯文本，文件也不会进 `_site/`。
 - **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点可解析、课程页派生、排除规则、发布包相对链接、`--check`、拒绝覆盖非站点目录。`run_tests.py` 默认把它当审计项（`WARN`），`--strict` 或 `--strict-site` 升级为门禁。
 

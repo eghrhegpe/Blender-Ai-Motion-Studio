@@ -1,5 +1,7 @@
 # T 恤方案 C：建模方法优化与通用原语对照报告
 
+> **状态：已由正式版 D 取代（`courses/tshirt-d`，C 的方法 + B2 的造型）。** 本报告保留为方法优化的实验记录，课程源仍在仓库但不进学员课程库（`catalog.json` 中 `hidden: true`）。正式课见 [courses/tshirt-d/REPORT.md](../tshirt-d/REPORT.md)。
+
 > 独立分支 `course-tshirt-c`，基于 `course-tshirt-contract`（2e8c3eb，已合并最新 `origin/master` 7d5ec5d、通用 `topology` 验收与 `FACE near` 点击目标修复）。几何基线为方案 B；造型优化在独立分支 `course-tshirt-b2`，本轮不混入 C。
 
 ## 1. 结论

@@ -94,8 +94,11 @@ class SiteBuildTest(unittest.TestCase):
         self.assertIn("docs/SITE.html", first)
         self.assertIn("docs/media/bow-preview.gif", first)
         catalog = json.loads((ROOT / "courses/catalog.json").read_text(encoding="utf-8"))
-        for cid in catalog["courses"]:
-            self.assertIn(f"courses/{cid}/index.html", first, f"missing page for {cid}")
+        for cid, entry in catalog["courses"].items():
+            if entry.get("hidden"):
+                self.assertNotIn(f"courses/{cid}/index.html", first, f"hidden course page emitted: {cid}")
+            else:
+                self.assertIn(f"courses/{cid}/index.html", first, f"missing page for {cid}")
 
         pages = {rel: parse(data.decode("utf-8")) for rel, data in first.items() if rel.endswith(".html")}
         checked = 0
@@ -247,7 +250,7 @@ class SiteBuildTest(unittest.TestCase):
             root = self.make_root(tmp)
             self.write_course(root, "chair", "斜背椅", 37)
             self.write_course(root, "desk", "抽屉办公桌", 64)
-            self.write_course(root, "mystery", "未分类物", 80)
+            self.write_course(root, "mystery", "未分类物", 8)
             catalog = {
                 "schema": 1,
                 "categories": [{"id": "furniture", "title": "家具", "description": "椅、桌、柜"}],
@@ -272,6 +275,7 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn("斜背椅副标题", chair)
             self.assertIn("斜背椅摘要", chair)
             self.assertIn("37 步", chair)
+            self.assertIn("操作量 145", chair)  # 37 steps + 36 x len("0.3") typed characters
             self.assertIn("No. 03", chair)
             self.assertIn("<summary>01　形状", chair)
             self.assertIn("准备起形", chair)
@@ -286,6 +290,35 @@ class SiteBuildTest(unittest.TestCase):
             (root / "courses/chair/chair.json").write_text("{broken", encoding="utf-8")
             broken = site_build.build(root, use_releases=False)
             self.assertIn("课程源无法解析", broken["courses/chair/index.html"].decode("utf-8"))
+
+    def test_hidden_courses_are_skipped_and_superseded_courses_are_labeled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            self.write_course(root, "formal", "正式课", 60)
+            self.write_course(root, "baseline", "对照课", 10)
+            self.write_course(root, "experiment", "实验课", 5)
+            catalog = {
+                "schema": 1,
+                "categories": [{"id": "apparel", "title": "服饰织物"}],
+                "courses": {
+                    "formal": {"category": "apparel", "status": "formal"},
+                    "baseline": {"category": "apparel", "status": "baseline", "superseded_by": "formal"},
+                    "experiment": {"category": "apparel", "status": "experiment",
+                                   "superseded_by": "formal", "hidden": True},
+                },
+            }
+            (root / "courses/catalog.json").write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
+            files = site_build.build(root, use_releases=False)
+            index = files["courses/index.html"].decode("utf-8")
+            self.assertIn("共 2 门课程", index)
+            self.assertNotIn("实验课", index)
+            self.assertNotIn("courses/experiment/index.html", files)
+            # formal sorts before baseline even though its practice load is larger
+            self.assertLess(index.index("正式课"), index.index("对照课"))
+            self.assertIn("对照基线 · 已由 formal 取代", index)
+            self.assertNotIn("已由 formal 取代", files["courses/formal/index.html"].decode("utf-8"))
+            baseline = files["courses/baseline/index.html"].decode("utf-8")
+            self.assertIn("对照基线 · 已由 formal 取代", baseline)
 
     def test_local_releases_list_versions_with_relative_links(self):
         with tempfile.TemporaryDirectory() as tmp:
