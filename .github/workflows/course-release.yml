@@ -55,6 +55,11 @@ jobs:
         shell: bash
         run: git fetch --no-tags origin +refs/heads/master:refs/remotes/origin/master
 
+      - name: Fetch annotated release tag object
+        if: github.event_name == 'push'
+        shell: bash
+        run: git fetch --no-tags origin "+refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+
       - name: DETECTED / VALIDATED — resolve Tag or manual inputs
         id: resolve
         shell: bash
