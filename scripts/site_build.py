@@ -516,7 +516,7 @@ class Plan:
         self.practice_conf = manifest.get("practice")
         self.presentation_conf = manifest.get("presentation")
         self.dev_conf = manifest.get("dev")
-        self.paths_out = "paths/index.html" if self.paths_conf else None
+        self.paths_out = None  # learning paths are embedded in the course library, not a standalone page
         self.projects_out = "projects/index.html" if self.projects_conf else None
         self.practice_out = "practice/index.html" if self.practice_conf else None
         self.presentation_out = "presentation/index.html" if self.presentation_conf else None
@@ -783,12 +783,6 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .chapters details[open]>summary .chapter-preview{display:none}
 .judgment-archive>summary{font-size:1.02rem}.judgment-archive>summary small{color:var(--muted);font-weight:400}
 .judgment-archive>section{margin-top:.8rem}
-.unpublished-courses>summary{font-size:1rem}.unpublished-courses>summary small{color:var(--muted);font-weight:400}
-.unpublished-list{list-style:none;margin:.6rem 0 .2rem;padding:0;display:grid;gap:.4rem}
-.unpublished-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .7rem;border:1px solid var(--line2);border-radius:.55rem;background:var(--surface);padding:.45rem .7rem}
-.unpublished-list a{font-weight:600}
-.unpublished-desc{flex:1 1 16rem;min-width:0}
-.unpublished-meta{margin-left:auto;white-space:nowrap}
 .entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1rem 0}
 .entry{border:1px solid var(--line2);border-radius:.8rem;background:var(--surface);padding:.85rem .95rem;display:flex;flex-direction:column;gap:.3rem}
 .entry h3{margin:0;font-size:1rem}.entry p{margin:0;color:var(--muted);font-size:.86rem}
@@ -825,6 +819,60 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .play-body p{margin:0;color:var(--soft);font-size:.9rem}
 .play-body .links{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin-top:.2rem;font-size:.9rem}
 .play-body .links a{font-weight:600}
+/* Course library: difficulty filter (no scripts), embedded paths */
+.courses-page .filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .8rem;margin:.9rem 0 .2rem}
+.level-filter{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:0}
+.level-filter input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.level-filter label{cursor:pointer;border:1px solid var(--line2);border-radius:999px;padding:.22rem .75rem;font-size:.86rem;color:var(--soft);background:var(--surface)}
+.level-filter label:hover{border-color:var(--link);color:var(--fg)}
+.level-filter input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.level-filter input:checked+label{background:var(--link);border-color:var(--link);color:#062024;font-weight:600}
+.courses-page:has(#level-beginner:checked) .course-card:not([data-level="beginner"]){display:none}
+.courses-page:has(#level-intermediate:checked) .course-card:not([data-level="intermediate"]){display:none}
+.courses-page:has(#level-advanced:checked) .course-card:not([data-level="advanced"]){display:none}
+.courses-page:has(#level-beginner:checked) .group:not(:has(.course-card[data-level="beginner"])){display:none}
+.courses-page:has(#level-intermediate:checked) .group:not(:has(.course-card[data-level="intermediate"])){display:none}
+.courses-page:has(#level-advanced:checked) .group:not(:has(.course-card[data-level="advanced"])){display:none}
+.paths-embed{margin:1.1rem 0 .4rem;padding:1rem 1.1rem;border:1px solid var(--line2);border-radius:.85rem;background:var(--surface2)}
+.paths-embed h2{border:0;margin:0 0 .15rem;padding:0;font-size:1.18rem}
+.path-mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin-top:.7rem}
+.path-mini{border:1px solid var(--line);border-radius:.7rem;background:var(--surface);padding:.7rem .85rem}
+.path-mini h3{margin:0 0 .2rem;font-size:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.path-mini p{margin:.15rem 0 .45rem;font-size:.84rem;color:var(--muted)}
+.path-chain{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .35rem;font-size:.88rem}
+.path-chain li{margin:0}
+.path-chain li+li::before{content:"→";color:var(--faint);margin-right:.35rem}
+/* Independent creation: compact project page */
+.task-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .65rem}
+.task-goal{margin:.25rem 0 .65rem}
+.task-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.task-cols h3{margin:.1rem 0 .2rem;font-size:.92rem;color:var(--soft)}
+.task-cols ul{margin:.15rem 0 .1rem}
+.task-foot{margin:.65rem 0 0;padding-top:.5rem;border-top:1px solid var(--line)}
+.home-teasers{list-style:none;padding:0;margin:1rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.home-teasers li{margin:0;border:1px solid var(--line);border-radius:.7rem;background:var(--surface);padding:.7rem .85rem}
+.home-teasers a{font-weight:600}
+.home-teasers p{margin:.2rem 0 0;font-size:.84rem;color:var(--muted)}
+/* Online player shell: cross-course navigation above the verified viewer */
+.learn-page main{padding-top:1rem}
+.learn-title{font-size:1.25rem;margin:0 0 .45rem}
+.learn-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .7rem;margin:0 0 .6rem}
+.learn-current{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .5rem;flex:1 1 16rem;min-width:0}
+.learn-current strong{font-size:1rem}
+.learn-prevnext{display:flex;flex-wrap:wrap;gap:.35rem}
+.learn-prevnext a,.learn-prevnext span{border:1px solid var(--line2);border-radius:.5rem;padding:.28rem .6rem;font-size:.85rem;background:var(--surface);color:var(--fg)}
+.learn-prevnext span{color:var(--faint)}
+.learn-picker{margin:0;padding:.24rem .6rem;border-radius:.5rem}
+.learn-picker>summary{font-size:.85rem;white-space:nowrap}
+.learn-picker>summary small{color:var(--muted);font-weight:400}
+.learn-picker-list{list-style:none;margin:.45rem 0 .1rem;padding:0;display:grid;gap:.25rem;min-width:15rem}
+.learn-picker-list li{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .5rem}
+.learn-picker-list a,.learn-picker-list span{font-size:.88rem}
+.learn-frame-wrap{border:1px solid var(--line2);border-radius:.8rem;overflow:hidden;background:#0b1116}
+.learn-frame{display:block;width:100%;height:min(78vh,760px);min-height:560px;border:0;background:#0b1116}
+.learn-hint{margin:.45rem 0 0}
+@media (max-width:900px){.path-mini-grid{grid-template-columns:minmax(0,1fr)}.task-cols{grid-template-columns:minmax(0,1fr)}.home-teasers{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.learn-frame{height:72vh;min-height:420px}.learn-bar{gap:.4rem}.learn-prevnext{width:100%}.learn-picker{width:100%}.learn-picker-list{min-width:0}}
 .dev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.8rem;margin:1rem 0}
 .dev-card{border:1px solid var(--line);border-radius:.7rem;background:var(--surface2);padding:.75rem .9rem}
 .dev-card h3{margin:0 0 .2rem;font-size:1rem}
@@ -1066,6 +1114,8 @@ def _footer_html(plan, out, note):
     courses = plan.course_index_out
     if out != courses:
         links.append(f'<a href="{escape(rel_url(out, courses), quote=True)}">课程库</a>')
+    if plan.presentation_out and out != plan.presentation_out:
+        links.append(f'<a href="{escape(rel_url(out, plan.presentation_out), quote=True)}">{escape(plan.page_titles.get("presentation") or "界面预览")}</a>')
     repo = plan.manifest.get("repository")
     if repo:
         links.append(f'<a href="https://github.com/{escape(repo, quote=True)}">GitHub 源码</a>')
@@ -1183,6 +1233,9 @@ def category_info(root):
     return categories, assignments, displays, metas
 
 
+LEVEL_KEYS = {"入门": "beginner", "进阶": "intermediate", "挑战": "advanced"}
+
+
 def difficulty_text(load):
     """Learner-facing meaning of the engineering load tiers."""
     tier = library.difficulty(load)
@@ -1245,6 +1298,7 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
     names = {cid_: title_ for cid_, title_, _ in categories}
     category = category_title or names.get(assignments.get(cid, ""), library.UNCATEGORIZED[1])
     tier, _meaning = difficulty_text(info["load"])
+    level_key = LEVEL_KEYS.get(tier, "beginner")
     chips = [tier, f'{info["steps"]} 步', f'{len(info["chapters"])} 章']
     note = library.status_label(info)
     if note:
@@ -1272,7 +1326,7 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
             f'<ul class="chips">{"".join(f"<li>{escape(chip)}</li>" for chip in chips)}</ul>{entry}'
             f'<p class="card-meta">操作量 {info["load"]} · {escape(category)}</p>'
             f'<p class="card-actions"><a href="{escape(href, quote=True)}">查看课程 →</a></p></div>')
-    return (f'<article class="course-card">{cover_html(plan, out, cid, info["title"], category, href)}{body}'
+    return (f'<article class="course-card" data-level="{level_key}">{cover_html(plan, out, cid, info["title"], category, href)}{body}'
             f'</article>')
 
 
@@ -1325,26 +1379,88 @@ def _home_kicker(number, text):
     return f'<p class="home-kicker"><span>{escape(number)}</span>{escape(text)}</p>'
 
 
+def load_paths_data(plan, infos):
+    """Validated learning-path rows from courses/paths.json (embedded in the course library)."""
+    conf = plan.paths_conf
+    if not conf:
+        return []
+    data = load_declared_data(plan.root, conf["source"], "paths")
+    rows = data.get("paths")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("paths: paths must be a non-empty list")
+    out = []
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("paths: every path must be an object")
+        pid = row.get("id")
+        if not isinstance(pid, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", pid) or pid in seen:
+            raise ValueError(f"paths: invalid or duplicate path id {pid!r}")
+        seen.add(pid)
+        for key in ("title", "summary"):
+            if not isinstance(row.get(key), str) or not row[key].strip():
+                raise ValueError(f"paths: {pid} needs a non-empty {key}")
+        course_ids = row.get("courses")
+        if not isinstance(course_ids, list) or not course_ids:
+            raise ValueError(f"paths: {pid} needs a non-empty courses list")
+        for cid in course_ids:
+            _check_course_ref(infos, cid, f"paths: {pid}")
+        out.append({
+            "id": pid,
+            "title": row["title"],
+            "summary": row["summary"],
+            "level": row.get("level") if isinstance(row.get("level"), str) else "",
+            "note": row.get("note") if isinstance(row.get("note"), str) else "",
+            "courses": course_ids,
+        })
+    return out
+
+
+def ready_course_ids(plan, infos):
+    """Published, verified online players visible to learners (never degraded or hidden)."""
+    return [cid for cid in plan.course_ids
+            if cid in plan.course_out and cid in infos and not infos[cid]["hidden"]
+            and cid in plan.mirror and plan.mirror[cid].get("state") == "ready"]
+
+
+def ordered_ready_courses(plan, infos):
+    """Ready courses in learning-path order, then any remaining ready courses by course id."""
+    ready = set(ready_course_ids(plan, infos))
+    ordered = []
+    for row in load_paths_data(plan, infos):
+        for cid in row["courses"]:
+            if cid in ready and cid not in ordered:
+                ordered.append(cid)
+    for cid in ready_course_ids(plan, infos):
+        if cid not in ordered:
+            ordered.append(cid)
+    return ordered
+
+
+def path_neighbors(plan, infos, cid):
+    """The path row containing cid plus its previous/next course ids, if any."""
+    for row in load_paths_data(plan, infos):
+        if cid in row["courses"]:
+            index = row["courses"].index(cid)
+            prev_id = row["courses"][index - 1] if index > 0 else None
+            next_id = row["courses"][index + 1] if index + 1 < len(row["courses"]) else None
+            return {"path": row, "prev": prev_id, "next": next_id}
+    return None
+
+
 def render_home(plan, infos, categories, assignments):
     out = plan.home_out
     home = plan.home
-    cat_names = {cid: title for cid, title, _ in categories}
-    cat_desc = {cid: desc for cid, _, desc in categories}
 
     def nav_href(target):
         target_out, _label = plan.nav_target(target)
         return rel_url(out, target_out)
 
-    # Derived proof numbers (never hand-written): visible courses, paths, projects, ready mirrors
+    # Derived proof numbers: only what helps a new learner decide (course count + ready now)
     visible_courses = sum(1 for info in infos.values() if not info["hidden"])
-    paths_count = 0
-    if plan.paths_conf:
-        paths_data = load_declared_data(plan.root, plan.paths_conf["source"], "paths")
-        rows = paths_data.get("paths")
-        paths_count = len(rows) if isinstance(rows, list) else 0
     projects = _home_projects(plan, infos)
-    ready_courses = [(cid, plan.mirror[cid]) for cid in sorted(plan.mirror)
-                     if plan.mirror[cid].get("state") == "ready" and cid in infos and not infos[cid]["hidden"]]
+    ready_ids = ordered_ready_courses(plan, infos)
+    ready_courses = [(cid, plan.mirror[cid]) for cid in ready_ids]
 
     hero_art = ""
     if home.get("hero_image"):
@@ -1357,17 +1473,13 @@ def render_home(plan, infos, categories, assignments):
         f'<a class="btn {"primary" if index == 0 else ""}" href="{escape(nav_href(cta["target"]), quote=True)}">'
         f'{escape(cta["label"])}</a>' for index, cta in enumerate(home.get("ctas", [])))
     stats = [f'<li><b>{visible_courses}</b> 门课程</li>']
-    if paths_count:
-        stats.append(f'<li><b>{paths_count}</b> 条学习路线</li>')
-    if projects:
-        stats.append(f'<li><b>{len(projects)}</b> 个作品任务</li>')
     if ready_courses:
         stats.append(f'<li><b>{len(ready_courses)}</b> 门可在线跟练</li>')
     parts = [f'<section class="hero"><div class="hero-copy"><p class="eyebrow">{escape(home.get("eyebrow") or plan.manifest["title"])}</p>'
              f'<h1>{escape(home["headline"])}</h1><p class="lede">{escape(home["subheadline"])}</p>'
              f'<div class="cta-row">{ctas}</div><ul class="hero-stats">{"".join(stats)}</ul></div>{hero_art}</section>']
 
-    # 2) Course exploration: real works first, then directions
+    # 2) Featured works: a curated preview, not a second course catalogue
     featured_ids = home.get("featured") or []
     featured_cards = []
     for cid in featured_ids:
@@ -1375,36 +1487,14 @@ def render_home(plan, infos, categories, assignments):
         if info is None or info["hidden"]:
             raise ValueError(f"site.json: home.featured names unknown or hidden course {cid!r}")
         featured_cards.append(course_card(plan, out, info, categories, assignments, outcome=True))
-    explore_head = (f'<div class="sec-head home-head"><div>{_home_kicker("02", "课程探索")}'
+    explore_head = (f'<div class="sec-head home-head"><div>{_home_kicker("02", "精选作品")}'
                     f'<h2>{escape(home.get("showcase_title") or "从真实作品出发选课")}</h2>'
                     f'<p class="sec-lead">{escape(home.get("showcase_lead") or "每张卡片都是一件真实渲染的成品；难度、步数与学习成果从课程源实时派生。")}</p></div>'
-                    f'<a class="small" href="{escape(rel_url(out, plan.course_index_out), quote=True)}">浏览课程库 →</a></div>')
+                    f'<a class="small" href="{escape(rel_url(out, plan.course_index_out), quote=True)}">浏览全部课程 →</a></div>')
     explore_html = [f'<section class="home-section" id="courses-showcase">{explore_head}']
     if featured_cards:
         explore_html.append(f'<div class="course-grid">{"".join(featured_cards)}</div>')
-
-    dirs = home.get("directions") or [cid for cid, _, _ in categories]
-    dir_cards = []
-    for cid in dirs:
-        if cid not in cat_names:
-            raise ValueError(f"site.json: home.directions names unknown category {cid!r}")
-        visible = [info for info in infos.values()
-                   if not info["hidden"] and assignments.get(info["id"]) == cid]
-        preferred = (home.get("direction_covers") or {}).get(cid)
-        if preferred is not None:
-            pref_info = infos.get(preferred)
-            if pref_info is None or pref_info["hidden"] or assignments.get(preferred) != cid:
-                raise ValueError(f"site.json: home.direction_covers[{cid!r}]={preferred!r} is not a visible course of that category")
-        order_ids = ([preferred] if preferred else []) + [item["id"] for item in visible]
-        first_cover = next((cid_ for cid_ in order_ids if cover_repo_path(plan, cid_)), None)
-        image = (f'<img src="{escape(register_asset(plan, out, cover_repo_path(plan, first_cover)), quote=True)}" alt="" loading="lazy">'
-                 if first_cover else "")
-        href = rel_url(out, plan.course_index_out) + f"#cat-{cid}"
-        dir_cards.append(
-            f'<a class="dir" href="{escape(href, quote=True)}">{image}<div class="dir-body">'
-            f'<h3>{escape(cat_names[cid])}</h3><p>{escape(cat_desc.get(cid) or "")}</p>'
-            f'<div class="count">{len(visible)} 门课程 →</div></div></a>')
-    explore_html.append(f'<h3 class="home-subhead">按方向浏览</h3><div class="dirs">{"".join(dir_cards)}</div></section>')
+    explore_html.append('</section>')
     parts.append("".join(explore_html))
 
     # 3) Teaching difference: real step frames from one model, then the mechanism claims
@@ -1457,8 +1547,7 @@ def render_home(plan, infos, categories, assignments):
         cards = "".join(f'<div><h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p></div>' for item in why)
         parts.append(f'<section class="home-section"><h2>为什么这里的课程不同</h2><div class="why">{cards}</div></section>')
 
-    # 4) Practice centre is the core product entry: real screenshot + flow + one-click CTA
-    flow = home.get("flow") or list(FLOW_DEFAULT)
+    # 4) Online practice: one real screenshot + direct start links (no second catalogue)
     practice_parts = ['<section class="home-section" id="practice">']
     practice_parts.append(
         f'<div class="sec-head home-head"><div>{_home_kicker("04", "在线跟练")}'
@@ -1471,40 +1560,34 @@ def render_home(plan, infos, categories, assignments):
         practice_parts.append(
             f'<figure class="practice-shot"><img src="{escape(src, quote=True)}" '
             f'alt="{escape(home.get("practice_alt") or "跟练页真实界面", quote=True)}" loading="lazy">{cap}</figure>')
-    features = home.get("practice_features") or []
-    if features:
-        cards = "".join(f'<div><h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p></div>' for item in features)
-        practice_parts.append(f'<div class="practice-features">{cards}</div>')
     practice_ctas = []
-    if plan.practice_out:
-        practice_ctas.append(f'<a class="btn primary" href="{escape(rel_url(out, plan.practice_out), quote=True)}">进入跟练中心 →</a>')
-    for cid, _mirror in ready_courses[:2]:
-        practice_ctas.append(f'<a class="btn small" href="{escape(rel_url(out, f"practice/{cid}/index.html"), quote=True)}">'
-                             f'打开《{escape(infos[cid]["title"])}》在线跟练 →</a>')
+    if ready_ids:
+        first = ready_ids[0]
+        practice_ctas.append(f'<a class="btn primary" href="{escape(rel_url(out, f"learn/{first}/index.html"), quote=True)}">'
+                             f'打开《{escape(infos[first]["title"])}》在线跟练 →</a>')
+        for cid in ready_ids[1:3]:
+            practice_ctas.append(f'<a class="btn small" href="{escape(rel_url(out, f"learn/{cid}/index.html"), quote=True)}">'
+                                 f'《{escape(infos[cid]["title"])}》</a>')
+    elif plan.practice_out:
+        practice_ctas.append(f'<a class="btn primary" href="{escape(rel_url(out, plan.practice_out), quote=True)}">查看在线跟练 →</a>')
+    if plan.practice_out and ready_ids:
+        practice_ctas.append(f'<a class="small" href="{escape(rel_url(out, plan.practice_out), quote=True)}">'
+                             f'查看全部 {len(ready_ids)} 门可在线跟练 →</a>')
     if practice_ctas:
         practice_parts.append(f'<div class="cta-row">{"".join(practice_ctas)}</div>')
-    steps = "".join(f'<li><strong>{escape(step["title"])}</strong><span>{escape(step["text"])}</span></li>' for step in flow)
-    practice_parts.append(f'<h3 class="home-subhead">学习流程</h3><ol class="flow">{steps}</ol></section>')
+    practice_parts.append('</section>')
     parts.append("".join(practice_parts))
 
-    # 5) Independent creation: real project tasks derived from courses/projects.json
+    # 5) Independent creation: compact teaser list, details live on the projects page
     if projects and plan.projects_out:
-        project_cards = []
+        project_items = []
         for project in projects[:4]:
             info = project["info"]
             href = rel_url(out, plan.projects_out) + f"#project-{project['id']}"
-            cover = cover_src(plan, out, info["id"])
-            if cover:
-                art = f'<img src="{escape(cover, quote=True)}" alt="" loading="lazy">'
-            else:
-                art = f'<div class="pc-cover fallback"><span>{escape(info["title"])}</span></div>'
-            level = f'<span class="badge warn">{escape(project["level"])}</span>' if project["level"] else ""
-            check = f'<p class="pc-check"><span>验收示例</span>{escape(project["check"])}</p>' if project["check"] else ""
-            project_cards.append(
-                f'<a class="project-card" href="{escape(href, quote=True)}">{art}'
-                f'<div class="pc-body">{level}<h3>{escape(project["title"])}</h3>'
-                f'<p class="pc-goal">{escape(project["goal"])}</p>{check}'
-                f'<p class="card-meta">对照课程 · {escape(info["title"])}</p></div></a>')
+            level = f' <span class="small">· {escape(project["level"])}</span>' if project["level"] else ""
+            project_items.append(
+                f'<li><a href="{escape(href, quote=True)}">{escape(project["title"])} →</a>{level}'
+                f'<p>{escape(project["goal"])}</p></li>')
         lead = (plan.projects_conf.get("description") or "把课程里学会的结构迁移到变体任务，按检查清单独立完成一件作品。")
         parts.append(
             f'<section class="home-section" id="projects-showcase">'
@@ -1512,7 +1595,7 @@ def render_home(plan, infos, categories, assignments):
             f'<h2>{escape(home.get("projects_title") or "学完之后，独立完成一件作品")}</h2>'
             f'<p class="sec-lead">{escape(lead)}</p></div>'
             f'<a class="small" href="{escape(rel_url(out, plan.projects_out), quote=True)}">查看全部作品任务 →</a></div>'
-            f'<div class="project-grid">{"".join(project_cards)}</div></section>')
+            f'<ul class="home-teasers">{"".join(project_items)}</ul></section>')
 
     return render_shell(plan, out, plan.manifest["title"], "\n".join(parts),
                         main_class="wide home-page")
@@ -1533,6 +1616,28 @@ def render_courses_index(plan, infos, categories, assignments):
         key = assignments.get(cid, uncategorized[0])
         grouped.setdefault(key, []).append(info)
 
+    # Learning paths are a lightweight recommendation strip at the top, not a separate page
+    path_rows = load_paths_data(plan, infos)
+    path_section = ""
+    if path_rows:
+        mini = []
+        for row in path_rows:
+            level = f' <span class="badge warn">{escape(row["level"])}</span>' if row["level"] else ""
+            chain = []
+            for cid in row["courses"]:
+                href = rel_url(out, plan.course_out[cid])
+                chain.append(f'<li><a href="{escape(href, quote=True)}">{escape(infos[cid]["title"])}</a></li>')
+            mini.append(
+                f'<article class="path-mini" id="path-{escape(row["id"], quote=True)}">'
+                f'<h3>{escape(row["title"])}{level}</h3>'
+                f'<p>{escape(row["summary"])}</p>'
+                f'<ol class="path-chain">{"".join(chain)}</ol></article>')
+        path_section = (
+            f'<section class="paths-embed" id="paths" aria-labelledby="paths-title">'
+            f'<h2 id="paths-title">{escape(plan.paths_conf.get("title") or "学习路线")} <small>{len(path_rows)} 条推荐</small></h2>'
+            '<p class="small">按顺序推荐先修与下一步；路线只是选课参考，课程内容都在下方课程库。</p>'
+            f'<div class="path-mini-grid">{"".join(mini)}</div></section>')
+
     legend = ("学习难度按练习量分档（入门：认识建模工具 · 进阶：能够控制模型形状 · 挑战：能够处理复杂结构）；"
               "操作量 = 步数 + 数值输入字符数，作为工程指标列在卡片次要信息里。")
     nav = []
@@ -1551,28 +1656,37 @@ def render_courses_index(plan, infos, categories, assignments):
         sections.append(f'<section class="group" id="cat-{escape(cid, quote=True)}">'
                         f'<h2>{escape(cat_title)} <small>{len(items)} 门</small></h2>{intro}'
                         f'<div class="course-grid">{"".join(cards)}</div></section>')
-    ready_count = sum(1 for info in infos.values()
-                      if not info["hidden"] and (plan.mirror.get(info["id"]) or {}).get("state") == "ready")
+    ready_count = len(ready_course_ids(plan, infos))
     stats = [f'<li><b>{total}</b> 门课程</li>', f'<li><b>{shown_categories}</b> 个题材方向</li>']
     if ready_count:
         stats.append(f'<li><b>{ready_count}</b> 门可在线跟练</li>')
     actions = []
-    if plan.practice_out:
-        actions.append(f'<a class="btn primary" href="{escape(rel_url(out, plan.practice_out), quote=True)}">进入跟练中心</a>')
+    if plan.practice_out and ready_count:
+        actions.append(f'<a class="btn primary" href="{escape(rel_url(out, plan.practice_out), quote=True)}">查看可立即跟练的 {ready_count} 门课</a>')
     if plan.projects_out:
-        actions.append(f'<a class="btn" href="{escape(rel_url(out, plan.projects_out), quote=True)}">独立作品实践</a>')
-    body = (f'<header class="hub-head"><p class="eyebrow">课程库 · 真实作品驱动</p>'
+        actions.append(f'<a class="btn" href="{escape(rel_url(out, plan.projects_out), quote=True)}">独立创作任务</a>')
+    level_filter = (
+        '<div class="filter-row"><span class="small">按难度筛选</span>'
+        '<div class="level-filter" role="radiogroup" aria-label="按难度筛选">'
+        '<input type="radio" name="course-level" id="level-all" checked><label for="level-all">全部</label>'
+        '<input type="radio" name="course-level" id="level-beginner"><label for="level-beginner">入门</label>'
+        '<input type="radio" name="course-level" id="level-intermediate"><label for="level-intermediate">进阶</label>'
+        '<input type="radio" name="course-level" id="level-advanced"><label for="level-advanced">挑战</label>'
+        '</div></div>')
+    body = (f'<header class="hub-head"><p class="eyebrow">课程库 · 唯一课程总目录</p>'
             f'<h1>{escape(title)}</h1>'
-            f'<p class="lede">从真实渲染成品出发选课：每张卡片写明难度、步数与学完能做到什么，数据全部从课程源实时派生。</p>'
+            f'<p class="lede">从真实渲染成品出发选课：每张卡片写明难度、步数与学完能做到什么；课程说明、在线跟练与下载都从课程详情进入。</p>'
             f'<div class="hub-actions">{"".join(actions)}</div>'
             f'<ul class="hub-stats">{"".join(stats)}</ul></header>'
-            f'<p class="small hub-note">共 {total} 门课程，按题材分组。{escape(legend)} '
-            f'数据来自 <code>courses/catalog.json</code> 与各课程源。</p>'
-            f'<ul class="cat-nav">{"".join(nav)}</ul>'
+            + path_section
+            + f'<p class="small hub-note">共 {total} 门课程，按题材分组。{escape(legend)} '
+              f'数据来自 <code>courses/catalog.json</code> 与各课程源。</p>'
+            + level_filter
+            + f'<ul class="cat-nav">{"".join(nav)}</ul>'
             + ("".join(sections) or "<p>没有找到课程源。</p>"))
-    return render_shell(plan, out, title, body, source="courses/catalog.json", main_class="wide",
-                        description=f"{title}：从真实渲染成品出发选课，共 {total} 门正式课程，"
-                                    "按题材分组展示难度、步数、章节与学完能做到什么。")
+    return render_shell(plan, out, title, body, source="courses/catalog.json", main_class="wide courses-page",
+                        description=f"{title}：唯一课程总目录，共 {total} 门正式课程，含学习路线推荐、"
+                                    "题材与难度筛选，以及每门课程的难度、步数、章节与学完能做到什么。")
 
 
 def _course_entries_html(plan, out, cid, info, releases, online):
@@ -1582,15 +1696,15 @@ def _course_entries_html(plan, out, cid, info, releases, online):
     video_url = next((url for label, url in (newest or {}).get("links", []) if "成片" in label), None)
     cards = []
     if mirror and mirror["state"] == "ready" and mirror.get("roles", {}).get("html", {}).get("status") == "ok":
-        practice_href = rel_url(out, f"practice/{cid}/index.html")
+        player_href = rel_url(out, f"learn/{cid}/index.html" if plan.practice_out else f"practice/{cid}/index.html")
         watch = (f' <a class="btn small" href="{escape(video_url, quote=True)}">观看课程成片</a>'
                  if video_url else "")
         cards.append(f'<div class="entry"><span class="badge ok">资产校验通过</span><h3>在线查看操作过程</h3>'
-                     f'<p>浏览器直接打开 {escape(mirror["version"])} 的三维跟练页，按步骤查看真实几何变化。</p>'
-                     f'<p><a class="btn small primary" href="{escape(practice_href, quote=True)}">打开在线跟练 →</a>{watch}</p></div>')
+                     f'<p>浏览器直接打开 {escape(mirror["version"])} 的三维跟练页；播放器上方可切换到其他已发布课程。</p>'
+                     f'<p><a class="btn small primary" href="{escape(player_href, quote=True)}">打开在线跟练 →</a>{watch}</p></div>')
     elif mirror:
         why = mirror["reason"] or "镜像资产不完整"
-        link = (f'<a href="{escape(rel_url(out, plan.practice_out), quote=True)}">查看跟练中心说明</a>'
+        link = (f'<a href="{escape(rel_url(out, f"practice/{cid}/index.html"), quote=True)}">查看降级说明</a>'
                 if plan.practice_out else "")
         watch = (f' <a href="{escape(video_url, quote=True)}">观看课程成片</a>' if video_url else "")
         cards.append(f'<div class="entry"><span class="badge warn">在线镜像受限</span><h3>在线查看操作过程</h3>'
@@ -1598,7 +1712,7 @@ def _course_entries_html(plan, out, cid, info, releases, online):
     else:
         watch = (f'<p><a href="{escape(video_url, quote=True)}">观看课程成片</a></p>' if video_url else "")
         cards.append('<div class="entry"><span class="badge">尚未发布</span><h3>在线查看操作过程</h3>'
-                     f'<p>本课还没有在线发布版本；发布后会出现在跟练中心。</p>{watch}</div>')
+                     f'<p>本课还没有在线发布版本；发布后这里会出现「打开在线跟练」。</p>{watch}</div>')
     zip_link = ""
     if newest:
         for label, url in newest["links"]:
@@ -1827,7 +1941,7 @@ def _attach_course_projects(plan, infos):
         })
 
 
-def render_course_page(plan, info, categories, assignments):
+def render_course_page(plan, info, categories, assignments, infos=None):
     cid, out = info["id"], plan.course_out[info["id"]]
     title = info["title"]
     names = {cid_: title_ for cid_, title_, _ in categories}
@@ -1911,10 +2025,25 @@ def render_course_page(plan, info, categories, assignments):
 
     parts.append(_course_entries_html(plan, out, cid, info, releases, online))
 
+    # Course learning continues along its learning path (details still live on the course page)
+    if infos:
+        neighbors = path_neighbors(plan, infos, cid)
+        if neighbors and (neighbors["prev"] or neighbors["next"]):
+            steps = []
+            if neighbors["prev"]:
+                prev_id = neighbors["prev"]
+                steps.append(f'<a href="{escape(rel_url(out, plan.course_out[prev_id]), quote=True)}">'
+                             f'← 上一门：{escape(infos[prev_id]["title"])}</a>')
+            if neighbors["next"]:
+                next_id = neighbors["next"]
+                steps.append(f'<a href="{escape(rel_url(out, plan.course_out[next_id]), quote=True)}">'
+                             f'下一门：{escape(infos[next_id]["title"])} →</a>')
+            parts.append(f'<p class="small path-next">学习路线《{escape(neighbors["path"]["title"])}》：'
+                         + " · ".join(steps) + '</p>')
+
     related = info.get("projects") or []
     if related:
         project_index = rel_url(out, plan.projects_out)
-        method = info["subtitle"] or info["summary"] or "按课程步骤完成基础形体"
         cards = []
         for project in related:
             level = f'<span class="badge warn">{escape(project["level"])}</span> ' if project["level"] else ""
@@ -1923,8 +2052,7 @@ def render_course_page(plan, info, categories, assignments):
                 f'<article class="release" id="practice-task-{escape(project["id"], quote=True)}">'
                 f'<strong><a href="{escape(project_index, quote=True)}#project-{escape(project["id"], quote=True)}">'
                 f'{escape(project["title"])} →</a></strong> {level}'
-                f'<small>学习方法：{escape(method)}</small>'
-                f'<div><p><span class="small">实践目标：</span>{escape(project["goal"])}</p>'
+                f'<div><p class="small">{escape(project["goal"])}</p>'
                 f'<p class="small">检查条件：{checks}</p></div></article>')
         parts.append('<section id="practice-task"><h2>学完之后的独立实践</h2>'
                      '<p class="small">离开逐步提示，把课程里的方法迁移到自己的变体任务；'
@@ -2074,21 +2202,16 @@ def render_projects(plan, infos, categories, assignments):
         level = f'<span class="badge warn">{escape(row["level"])}</span>' if isinstance(row.get("level"), str) else ""
         req_items = "".join(f"<li>{escape(item)}</li>" for item in requirements)
         check_items = "".join(f"<li>{escape(item)}</li>" for item in checklist)
-        reference = row.get("reference") if isinstance(row.get("reference"), str) else ""
-        ref_html = (f'<p>{escape(reference)} <a href="{escape(href, quote=True)}">对照课程：{escape(info["title"])} →</a></p>'
-                    if reference else f'<p><a href="{escape(href, quote=True)}">对照课程：{escape(info["title"])} →</a></p>')
         blocks.append(
-            f'<article class="task" id="project-{escape(pid, quote=True)}"><h2>{escape(row["title"])}</h2>'
-            f'<p>{level}</p><p>{escape(row["goal"])}</p><dl>'
-            f'<dt>学习方法</dt><dd>{escape(info["subtitle"] or info["summary"] or "按课程步骤完成基础形体")} '
-            f'<a href="{escape(href, quote=True)}">看《{escape(info["title"])}》如何做 →</a></dd>'
-            f'<dt>起始素材</dt><dd>{escape(row["start"])}</dd>'
-            f'<dt>技术要求</dt><dd><ul>{req_items}</ul></dd>'
-            f'<dt>检查清单</dt><dd><ul>{check_items}</ul></dd>'
-            f'<dt>参考成品</dt><dd>{ref_html}</dd></dl></article>')
+            f'<article class="task" id="project-{escape(pid, quote=True)}">'
+            f'<div class="task-head"><h2>{escape(row["title"])}</h2>{level}</div>'
+            f'<p class="task-goal">{escape(row["goal"])}</p>'
+            f'<div class="task-cols"><div><h3>技术要求</h3><ul>{req_items}</ul></div>'
+            f'<div><h3>检查清单</h3><ul>{check_items}</ul></div></div>'
+            f'<p class="small task-foot">先修：<a href="{escape(href, quote=True)}">《{escape(info["title"])}》→</a>'
+            f' · 起始素材：{escape(row["start"])}</p></article>')
     body = (f'<h1>{escape(title)}</h1>'
-            '<p class="lede">作品实践把课程里的结构迁移到变体任务：先完成对应课程的跟练，再按目标、技术要求与检查清单独立做一遍。'
-            '任务不提供自动评分，成果由你自己对照参考成品检查。</p>'
+            '<p class="lede">把课程里的方法迁移到变体任务：先完成对应课程，再按目标、技术要求与检查清单独立做一遍。</p>'
             + "".join(blocks))
     return render_shell(plan, out, title, body, source=conf["source"], main_class="wide",
                         description=conf.get("description"))
@@ -2108,90 +2231,100 @@ def render_practice_index(plan, infos, categories, assignments):
     out = plan.practice_out
     conf = plan.practice_conf
     title = plan.page_titles["practice"]
-    home = plan.home or {}
-    art = ""
-    if home.get("practice_image"):
-        src = register_asset(plan, out, normalize(home["practice_image"]))
-        caption = home.get("practice_caption") or ""
-        art = (f'<figure class="practice-art"><img src="{escape(src, quote=True)}" '
-               f'alt="{escape(caption or "跟练页界面", quote=True)}" loading="lazy">'
-               f'<figcaption>{escape(caption)}</figcaption></figure>')
-    else:
-        art = ('<div class="practice-art"><p class="lede">跟练中心直接托管 Blender 实际生成的课程证据：'
-               '三维几何变化、自由观察、选区与线框、操作前后对照、时间线逐帧，以及可离线复现的课程工程。</p></div>')
-    ready, degraded, unpublished = [], [], []
-    visible = [info for cid, info in sorted(infos.items()) if not info["hidden"] and cid in plan.course_out]
-    for info in visible:
-        cid = info["id"]
-        mirror = plan.mirror.get(cid)
-        name_map = {cid_: title_ for cid_, title_, _ in categories}
+    name_map = {cid_: title_ for cid_, title_, _ in categories}
+    ready = []
+    for cid in ordered_ready_courses(plan, infos):
+        info = infos[cid]
+        mirror = plan.mirror[cid]
         category = name_map.get(assignments.get(cid, ""), library.UNCATEGORIZED[1])
-        if mirror is None:
-            unpublished.append(info)
-            continue
         entry = mirror["entry"]
         links = _release_files_links(entry)
-        chosen = [item for item in links if item[0] in ("离线 ZIP", "打开跟练", "观看成片")]
+        chosen = [item for item in links if item[0] in ("离线 ZIP", "观看成片")]
         link_html = " ".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>' for label, url in chosen)
-        if mirror["state"] == "ready":
-            play_href = rel_url(out, f"practice/{cid}/index.html")
-            course_href = rel_url(out, plan.course_out[cid])
-            ready.append(
-                f'<article class="play-card">{cover_html(plan, out, cid, info["title"], category, play_href)}'
-                f'<div class="play-body"><span class="badge ok">完整在线跟练 · 资产 SHA-256 校验通过</span>'
-                f'<h3><a href="{escape(play_href, quote=True)}">{escape(info["title"])}</a></h3>'
-                f'<p>{escape(info["subtitle"] or info["summary"] or "")}</p>'
-                f'<p class="small">版本 {escape(mirror["version"])} · {info["steps"]} 步 · {len(info["chapters"])} 章 · '
-                f'{escape(category)}</p>'
-                f'<p class="links"><a href="{escape(play_href, quote=True)}">进入在线跟练 →</a>'
-                f'<a href="{escape(course_href, quote=True)}">课程详情</a>{link_html}</p></div></article>')
-        else:
-            label = "视频缺失 · 降级" if mirror["state"] == "video_missing" else "镜像未就绪 · 降级"
-            badge = "warn" if mirror["state"] == "video_missing" else "bad"
-            page_href = rel_url(out, f"practice/{cid}/index.html")
-            course_href = rel_url(out, plan.course_out[cid])
-            degraded.append(
-                f'<article class="play-card">{cover_html(plan, out, cid, info["title"], category, page_href)}'
-                f'<div class="play-body"><span class="badge {badge}">{escape(label)}</span>'
-                f'<h3>{escape(info["title"])}</h3><p>{escape(mirror["reason"] or "镜像资产不完整")}。'
-                f'当前不提供完整在线跟练；视频与时间线、三维演示同步，缺失时不会伪装成完整体验。</p>'
-                f'<p class="small">版本 {escape(mirror["version"])} · 等待下次构建重试镜像，或到课程页查看可用下载。</p>'
-                f'<p class="links"><a href="{escape(page_href, quote=True)}">查看降级说明</a>'
-                f'<a href="{escape(course_href, quote=True)}">课程详情</a>{link_html}</p></div></article>')
+        player_href = rel_url(out, f"learn/{cid}/index.html")
+        course_href = rel_url(out, plan.course_out[cid])
+        ready.append(
+            f'<article class="play-card">{cover_html(plan, out, cid, info["title"], category, player_href)}'
+            f'<div class="play-body"><span class="badge ok">完整在线跟练 · 资产 SHA-256 校验通过</span>'
+            f'<h3><a href="{escape(player_href, quote=True)}">{escape(info["title"])}</a></h3>'
+            f'<p>{escape(info["subtitle"] or info["summary"] or "")}</p>'
+            f'<p class="small">版本 {escape(mirror["version"])} · {info["steps"]} 步 · {len(info["chapters"])} 章 · '
+            f'{escape(category)}</p>'
+            f'<p class="links"><a href="{escape(player_href, quote=True)}">进入在线跟练 →</a>'
+            f'<a href="{escape(course_href, quote=True)}">课程详情</a>{link_html}</p></div></article>')
 
-    parts = [f'<h1>{escape(title)}</h1>']
-    # Ready course first: on a phone the usable lesson must be visible in the first screen,
-    # before decorative art, notices and the collapsed unpublished list.
+    parts = [f'<h1>{escape(title)}</h1>',
+             '<p class="lede">这里只列出已通过资产校验、可以立即打开的在线跟练；打开后可在播放器上方切换已发布课程。</p>']
     if ready:
-        parts.append(f'<h2>在线跟练 <small>{len(ready)} 门已就绪</small></h2><div class="play-list">{"".join(ready)}</div>')
+        parts.append(f'<h2>可立即跟练 <small>{len(ready)} 门</small></h2><div class="play-list">{"".join(ready)}</div>')
     else:
-        parts.append('<h2>在线跟练</h2><p class="small">还没有完成资产校验的在线跟练页。</p>')
-    if degraded:
-        parts.append(f'<h2>降级中 <small>{len(degraded)} 门</small></h2><div class="play-list">{"".join(degraded)}</div>')
-    if unpublished:
-        items = []
-        for info in unpublished:
-            href = rel_url(out, plan.course_out[info["id"]])
-            desc = info["subtitle"] or info["summary"] or ""
-            items.append(
-                f'<li><a href="{escape(href, quote=True)}">{escape(info["title"])} →</a>'
-                f'<span class="small unpublished-desc">{escape(desc)}</span>'
-                f'<span class="small unpublished-meta">{info["steps"]} 步 · {len(info["chapters"])} 章</span></li>')
-        parts.append(f'<details class="unpublished-courses" id="unpublished-courses">'
-                     f'<summary>其他课程 <small>{len(unpublished)} 门尚未发布线上跟练</small></summary>'
-                     '<p class="small">这些课程可以照常阅读课程详情并本地构建发布包；发布后会自动出现在跟练中心。</p>'
-                     f'<ul class="unpublished-list">{"".join(items)}</ul></details>')
-    if plan.presentation_out:
-        parts.append(f'<p class="pres-callout"><a class="btn small" href="{escape(rel_url(out, plan.presentation_out), quote=True)}">'
-                     f'预览外观主题与播放设置 →</a> <span class="small">不依赖在线发布，直接在浏览器里查看三套主题与字号、提示、'
-                     f'高对比、单步循环、速度设置的效果。</span></p>')
-    parts.append('<div class="notice"><strong>关于跟练页的边界：</strong>浏览器回放的是 Blender 实际生成的课程证据，'
-             '不会读取你本机 Blender 的操作，也不做实时评分；“本步检查”是课程源提示派生的静态对照清单。'
-             '每门课的在线版本都按发布清单记录的 SHA-256 校验后镜像，缺失时明确降级而不是假装完整。</div>')
-    parts.append(art)
+        parts.append('<h2>可立即跟练</h2><p class="small">还没有完成资产校验的在线跟练页。'
+                     f'可以到<a href="{escape(rel_url(out, plan.course_index_out), quote=True)}">课程库</a>查看全部课程与学习方式。</p>')
+    parts.append(f'<p class="small">尚未上线的课程只在<a href="{escape(rel_url(out, plan.course_index_out), quote=True)}">课程库</a>'
+                 '与对应课程详情中说明学习方式，这里不重复维护未发布课程目录。</p>')
     body = "\n".join(parts)
     return render_shell(plan, out, title, body, source=plan.manifest.get("releases_index"),
                         main_class="wide", description=conf.get("description"))
+
+
+def render_learn_shell(plan, infos, cid):
+    """Learner-facing player shell: verified viewer in an iframe plus cross-course navigation.
+
+    Only ready courses are listed; the embedded viewer bytes stay an untouched mirror asset.
+    """
+    info = infos[cid]
+    mirror = plan.mirror[cid]
+    out = f"learn/{cid}/index.html"
+    title = info["title"]
+    ready = ordered_ready_courses(plan, infos)
+    if cid not in ready:
+        ready = [cid] + ready
+    index = ready.index(cid)
+    prev_id = ready[index - 1] if index > 0 else None
+    next_id = ready[index + 1] if index + 1 < len(ready) else None
+    course_href = rel_url(out, plan.course_out[cid])
+    player_src = rel_url(out, f"practice/{cid}/index.html")
+
+    prevnext = []
+    if prev_id:
+        prev_href = rel_url(out, f"learn/{prev_id}/index.html")
+        prevnext.append(f'<a href="{escape(prev_href, quote=True)}">← 上一门：{escape(infos[prev_id]["title"])}</a>')
+    else:
+        prevnext.append('<span>没有上一门在线课程</span>')
+    if next_id:
+        next_href = rel_url(out, f"learn/{next_id}/index.html")
+        prevnext.append(f'<a href="{escape(next_href, quote=True)}">下一门：{escape(infos[next_id]["title"])} →</a>')
+    else:
+        prevnext.append('<span>没有下一门在线课程</span>')
+
+    options = []
+    for rid in ready:
+        rinfo = infos[rid]
+        if rid == cid:
+            options.append(f'<li><span aria-current="page">{escape(rinfo["title"])} · 当前</span></li>')
+        else:
+            rhref = rel_url(out, f"learn/{rid}/index.html")
+            options.append(f'<li><a href="{escape(rhref, quote=True)}">{escape(rinfo["title"])}</a></li>')
+    bar = (
+        f'<nav class="learn-bar" aria-label="在线跟练课程切换">'
+        f'<a class="btn small" href="{escape(course_href, quote=True)}">← 课程详情</a>'
+        f'<div class="learn-current"><span class="small">当前学习</span><strong>{escape(title)}</strong>'
+        f'<span class="small">{escape(mirror["version"])} · {info["steps"]} 步 · {len(info["chapters"])} 章</span></div>'
+        f'<div class="learn-prevnext">{"".join(prevnext)}</div>'
+        f'<details class="learn-picker"><summary>切换课程 <small>{len(ready)} 门在线可用</small></summary>'
+        f'<ul class="learn-picker-list">{"".join(options)}</ul></details></nav>')
+    body = (
+        f'<h1 class="learn-title">在线跟练 · {escape(title)}</h1>'
+        f'{bar}'
+        f'<div class="learn-frame-wrap"><iframe class="learn-frame" src="{escape(player_src, quote=True)}" '
+        f'title="《{escape(title, quote=True)}》在线跟练" loading="eager" allow="autoplay; fullscreen" '
+        f'allowfullscreen></iframe></div>'
+        '<p class="small learn-hint">播放器内可查看真实几何变化、线框与时间线；这里只列出已通过资产校验的已发布课程。'
+        f'离线包与工程文件在 <a href="{escape(course_href, quote=True)}#start-learning">课程详情</a> 下载。</p>')
+    return render_shell(plan, out, f"在线跟练：{title}", body, source=None,
+                        description=f"{title} 在线跟练：当前版本 {mirror['version']}，"
+                                    f"{info['steps']} 步 {len(info['chapters'])} 章；播放器上方可切换已发布课程。",
+                        main_class="wide learn-page")
 
 
 def render_practice_degraded(plan, info, mirror):
@@ -2249,7 +2382,7 @@ def _doc_group_title(plan, out):
                     primary_targets.add(plan.nav_target(item)[0])
                 except ValueError:
                     continue
-    if out in primary_targets or out == plan.home_out:
+    if out in primary_targets or out == plan.home_out or out == "learn/index.html":
         return None
     return "工程档案"
 
@@ -2970,7 +3103,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
         judgment = library.load_judgment(root / "courses", cid)
         if judgment is not None:
             infos[cid]["judgment"] = judgment
-        pages[plan.course_out[cid]] = render_course_page(plan, infos[cid], categories, assignments)
+        pages[plan.course_out[cid]] = render_course_page(plan, infos[cid], categories, assignments, infos)
     pages[plan.course_index_out] = render_courses_index(plan, infos, categories, assignments)
 
     # 3) Portal pages derived from site.json declarations
@@ -2993,6 +3126,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
                     files[f"practice/{cid}/{item['name']}"] = Path(item["path"]).read_bytes()
             else:
                 pages[f"practice/{cid}/index.html"] = render_practice_degraded(plan, info, mirror)
+        for cid in ordered_ready_courses(plan, infos):
+            pages[f"learn/{cid}/index.html"] = render_learn_shell(plan, infos, cid)
     if plan.presentation_out:
         pages[plan.presentation_out] = render_presentation_preview(plan)
     if plan.dev_out:

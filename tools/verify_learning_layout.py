@@ -4,9 +4,11 @@ Measures the rendered pages in Chromium at 390 px and 1070 px and writes full-pa
 screenshots plus a machine-readable metrics report. Checks:
   * course page order: learning goals -> course chapters -> start learning -> folded
     engineering evidence; chapter 1 open, other chapters closed with real previews;
-  * learning goals and the single ready practice card are inside the 390 px first screen;
-  * unpublished courses stay in one closed <details> link list, never a blank-cover grid;
-  * no horizontal overflow at either width; the static course/practice pages stay script-free.
+  * learning goals and the ready practice cards stay inside the 390 px first screen;
+  * the practice index lists ready players only — never a second unpublished course catalogue;
+  * the player shell (learn/<cid>/index.html) keeps the verified viewer in an iframe and exposes
+    cross-course navigation only for published courses;
+  * no horizontal overflow at either width; static course/practice/shell pages stay script-free.
 
 Usage:
   python tools/verify_learning_layout.py --site-dir /tmp/site-learning-after \\
@@ -28,6 +30,7 @@ from playwright.sync_api import sync_playwright
 PAGES = {
     "course": "courses/goblet/index.html",
     "practice": "practice/index.html",
+    "shell": "learn/goblet/index.html",
     "viewer": "practice/goblet/index.html",
 }
 VIEWPORTS = ((390, True), (1070, False))
@@ -61,7 +64,7 @@ MEASURE_JS = r"""() => {
       expert_judgment: h2('专家判断卡'),
       expert_archive: y(archive),
       unpublished: y(unpub),
-      online_h2: h2('在线跟练'),
+      online_h2: h2('可立即跟练') ?? h2('在线跟练'),
     },
     detailsCount: details.length,
     detailsOpen: details.filter(d => d.open).map(d => d.id || clean(d.querySelector(':scope > summary')).slice(0, 30)),
@@ -82,7 +85,12 @@ MEASURE_JS = r"""() => {
     readyCardTop: y(document.querySelector('.play-list .play-card')),
     courseGridOnPractice: document.querySelectorAll('.course-grid .course-card').length,
     startLinks: start ? [...start.querySelectorAll('a')].map(a => clean(a)) : [],
-    startHasOnline: !!(start && start.querySelector('a[href*="/practice/"]')),
+    startHasOnline: !!(start && start.querySelector('a[href*="/learn/"]')),
+    shellNav: document.querySelectorAll('.learn-bar').length,
+    shellLinks: document.querySelectorAll('.learn-bar a').length,
+    shellFrame: (() => { const f = document.querySelector('iframe.learn-frame'); if (!f) return null; const r = f.getBoundingClientRect();
+      return {src: f.getAttribute('src'), w: Math.round(r.width), h: Math.round(r.height), top: y(f)}; })(),
+    shellBarTop: y(document.querySelector('.learn-bar')),
     scriptCount: document.querySelectorAll('script').length,
     titleBox: (() => { const h = document.querySelector('h1'); if (!h) return null; const r = h.getBoundingClientRect();
       return {w: Math.round(r.width), h: Math.round(r.height), text: clean(h)}; })(),
@@ -204,12 +212,22 @@ def check(report):
             if width == 390 and ("完整在线跟练" not in practice["firstScreenText"]):
                 failures.append("390-practice: ready lesson badge not visible in first screen")
         if practice["unpublishedExists"]:
-            if practice["unpublishedOpen"]:
-                failures.append(f"{width}-practice: unpublished <details> must be closed by default")
-            if not practice["unpublishedCourseLinks"]:
-                failures.append(f"{width}-practice: unpublished course links missing")
-            if practice["unpublishedImgs"] or practice["courseGridOnPractice"]:
-                failures.append(f"{width}-practice: unpublished block must not contain cover cards")
+            failures.append(f"{width}-practice: unpublished course catalogue must not exist on the practice index")
+        if practice["courseGridOnPractice"]:
+            failures.append(f"{width}-practice: practice index must not repeat the course library grid")
+        if course["startHasOnline"] is False:
+            failures.append(f"{width}-course: ready courses should link to the player shell")
+
+        shell = report[f"{width}-shell"]
+        if not shell["shellNav"] or not shell["shellLinks"]:
+            failures.append(f"{width}-shell: cross-course navigation bar missing")
+        frame = shell["shellFrame"]
+        if not frame or frame["src"] != "../../practice/goblet/index.html":
+            failures.append(f"{width}-shell: expected iframe -> ../../practice/goblet/index.html, got {frame}")
+        elif frame["w"] <= 0 or frame["h"] <= 0:
+            failures.append(f"{width}-shell: iframe has no visible box {frame}")
+        if shell["shellBarTop"] is None or shell["shellBarTop"] >= FIRST_SCREEN:
+            failures.append(f"{width}-shell: course switcher not in first screen ({shell['shellBarTop']}px)")
     return failures
 
 
@@ -244,7 +262,7 @@ def main():
         t = row["tops"]
         print(f"{key}: height={row['docHeight']} overflowX={row['overflowX']} goals={t['learning_goals']} "
               f"chapters={t['chapters']} start={t['start']} archive={t['expert_archive']} "
-              f"onlineH2={t['online_h2']} readyCard={row['readyCardTop']} unknown/unpub={row['unpublishedItems']}")
+              f"onlineH2={t['online_h2']} readyCard={row['readyCardTop']} shell={bool(row.get('shellFrame'))}")
     if failures:
         print("FAIL learning layout:")
         for failure in failures:

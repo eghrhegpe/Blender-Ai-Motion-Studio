@@ -1,0 +1,620 @@
+{
+  "base": "build/ia-after",
+  "failures": [],
+  "pages": {
+    "390-course": {
+      "docHeight": 4054,
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflowX": false,
+      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 首页 / 课程库 / 器皿 高脚花器（薄壳版） 开放环线塑出脚、梗与杯身 器皿 进阶 · 能够控制模型形状 35 步 5 章 操作量 157 No. 07 从一片开放圆环起形，逐圈挤出剖面，最后 F 填面封住杯底 学习目标 完成 5 个章节、35 步操作，独立复现「高脚花器（薄壳版）」。每章完成后应得到： 起形与杯脚：杯脚从 z=0.02 的半径 0.55 m 外翻边，经 0.11 m 高的弧面收到 z=0.13 的半径 0.37 m。 收出细梗：细梗从 z=0.26 的半径 0.095 m 起，经 z=0.41 的 0.085 m 收腰，到 z=0.76 的半径 0.14 m。 放腹与杯口：杯腹最宽在 z=1.28 的半径 0.589 m，杯口收在 z=1.86 的半径 0.52 m，顶部保持开放。 F 填面封住杯底：底部边界环被一个 32 边形封住，杯口保持开放；控制网格上从杯口放一束竖直射线能一路落到杯底，从杯底下方往上则立刻撞到封底。 细分与实体化：细分曲面 → 实体化 0.02 m：杯口保留开放内腔，杯壁与杯底出现约 0.02 m 的真实厚度，底部半径约 0.59 m、总高 1.86 m，高脚花器完成。 课程章节 5 章 · 35 步 01 起形与杯脚 9 步 从一片没有面的圆环起形：缩小到半径 0.55 m，抬到 z=0.02 当杯脚底沿。进入编辑模式后整圈选中断面，沿 +Z 挤出第一段并缩小，再挤一段收成杯脚肩部。 添加圆环起底 CIRC 高脚花器# 杯脚底沿半径 0.55 m S 0.55# 应用缩放 APPLY# 落在 z=0.02 G Z 0.02# 进入编辑模式 TAB# 挤出杯脚斜边 E Z 0.05# 杯脚斜边微收 S XY 0.945# 挤出杯脚肩部 E Z 0.06# 肩部收到半径 0.37 m S XY 0.712# 结果：杯脚从 z=0.02 的半径 0.55 m 外翻边，经 0.11 m 高的弧面收到 z=0.13 的半径 0",
+      "bodyTextLen": 2174,
+      "heads": [
+        {
+          "text": "学习目标",
+          "top": 651
+        },
+        {
+          "text": "课程章节 5 章 · 35 步",
+          "top": 1321
+        },
+        {
+          "text": "开始学习",
+          "top": 2172
+        },
+        {
+          "text": "学完之后的独立实践",
+          "top": 2844
+        },
+        {
+          "text": "练习检查清单",
+          "top": 3212
+        },
+        {
+          "text": "发布包",
+          "top": 3527
+        },
+        {
+          "text": "专家判断卡 杯口先看收颈，再看外翻",
+          "top": 3884
+        }
+      ],
+      "tops": {
+        "learning_goals": 651,
+        "chapters": 1321,
+        "start": 2172,
+        "practice_task": 2844,
+        "checklist": 3212,
+        "releases": 3527,
+        "expert_judgment": 3884,
+        "expert_archive": 3786,
+        "unpublished": null,
+        "online_h2": null
+      },
+      "detailsCount": 8,
+      "detailsOpen": [
+        "chapter-1"
+      ],
+      "chapters": [
+        {
+          "id": "chapter-1",
+          "open": true,
+          "top": 1373,
+          "summary": "01 起形与杯脚 9 步"
+        },
+        {
+          "id": "chapter-2",
+          "open": false,
+          "top": 1842,
+          "summary": "02 收出细梗 8 步结果：细梗从 z=0.26 的半径 0.095 m 起，经 z=0.41 的 0.085 m 收腰，到 z=0.76 的半径 0.14 m。"
+        },
+        {
+          "id": "chapter-3",
+          "open": false,
+          "top": 1918,
+          "summary": "03 放腹与杯口 12 步结果：杯腹最宽在 z=1.28 的半径 0.589 m，杯口收在 z=1.86 的半径 0.52 m，顶部保持开放。"
+        },
+        {
+          "id": "chapter-4",
+          "open": false,
+          "top": 1994,
+          "summary": "04 F 填面封住杯底 3 步结果：底部边界环被一个 32 边形封住，杯口保持开放；控制网格上从杯口放一束竖直射线能一路落到杯底，从杯底下方往上则立刻撞到封底。"
+        },
+        {
+          "id": "chapter-5",
+          "open": false,
+          "top": 2069,
+          "summary": "05 细分与实体化 3 步结果：细分曲面 → 实体化 0.02 m：杯口保留开放内腔，杯壁与杯底出现约 0.02 m 的真实厚度，底部半径约 0.59 m、总高 1.86 m，高脚花器完成。"
+        }
+      ],
+      "chapterStepCount": 35,
+      "chapterPreviewCount": 4,
+      "tocCount": 0,
+      "archiveExists": true,
+      "archiveOpen": false,
+      "archiveHasJudgment": true,
+      "archiveTop": 3786,
+      "unpublishedExists": false,
+      "unpublishedOpen": null,
+      "unpublishedItems": null,
+      "unpublishedCourseLinks": null,
+      "unpublishedImgs": null,
+      "readyCards": 0,
+      "readyCardTop": null,
+      "courseGridOnPractice": 0,
+      "startLinks": [
+        "打开在线跟练 →",
+        "观看课程成片",
+        "下载离线跟练包（V3）",
+        "Blender 模型",
+        "独立重放"
+      ],
+      "startHasOnline": true,
+      "shellNav": 0,
+      "shellLinks": 0,
+      "shellFrame": null,
+      "shellBarTop": null,
+      "scriptCount": 0,
+      "titleBox": {
+        "w": 358,
+        "h": 32,
+        "text": "高脚花器（薄壳版）"
+      },
+      "video": null,
+      "canvas": null,
+      "statusError": null
+    },
+    "390-practice": {
+      "docHeight": 949,
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflowX": false,
+      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 跟练中心 这里只列出已通过资产校验、可以立即打开的在线跟练；打开后可在播放器上方切换已发布课程。 可立即跟练 1 门 完整在线跟练 · 资产 SHA-256 校验通过 高脚花器（薄壳版） 开放环线塑出脚、梗与杯身 版本 V3 · 35 步 · 5 章 · 器皿 进入在线跟练 → 课程详情 离线 ZIP 观看成片 尚未上线的课程只在课程库与对应课程详情中说明学习方式，这里不重复维护未发布课程目录。 本页由 site_build.py 从仓库源自动派生，请勿手改。 源文件：releases.index.json · 查看源码 · 在 GitHub 编辑 开发者文档 课程库 界面预览 GitHub 源码",
+      "bodyTextLen": 346,
+      "heads": [
+        {
+          "text": "可立即跟练 1 门",
+          "top": 272
+        }
+      ],
+      "tops": {
+        "learning_goals": null,
+        "chapters": null,
+        "start": null,
+        "practice_task": null,
+        "checklist": null,
+        "releases": null,
+        "expert_judgment": null,
+        "expert_archive": null,
+        "unpublished": null,
+        "online_h2": 272
+      },
+      "detailsCount": 2,
+      "detailsOpen": [],
+      "chapters": [],
+      "chapterStepCount": 0,
+      "chapterPreviewCount": 0,
+      "tocCount": 0,
+      "archiveExists": false,
+      "archiveOpen": null,
+      "archiveHasJudgment": false,
+      "archiveTop": null,
+      "unpublishedExists": false,
+      "unpublishedOpen": null,
+      "unpublishedItems": null,
+      "unpublishedCourseLinks": null,
+      "unpublishedImgs": null,
+      "readyCards": 1,
+      "readyCardTop": 330,
+      "courseGridOnPractice": 0,
+      "startLinks": [],
+      "startHasOnline": false,
+      "shellNav": 0,
+      "shellLinks": 0,
+      "shellFrame": null,
+      "shellBarTop": null,
+      "scriptCount": 0,
+      "titleBox": {
+        "w": 358,
+        "h": 32,
+        "text": "跟练中心"
+      },
+      "video": null,
+      "canvas": null,
+      "statusError": null
+    },
+    "390-shell": {
+      "docHeight": 1121,
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflowX": false,
+      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 在线跟练 · 高脚花器（薄壳版） ← 课程详情 当前学习 高脚花器（薄壳版） V3 · 35 步 · 5 章 没有上一门在线课程 没有下一门在线课程 切换课程 1 门在线可用 播放器内可查看真实几何变化、线框与时间线；这里只列出已通过资产校验的已发布课程。离线包与工程文件在 课程详情 下载。 本页由 site_build.py 从仓库源自动派生，请勿手改。 开发者文档 课程库 界面预览 GitHub 源码",
+      "bodyTextLen": 248,
+      "heads": [],
+      "tops": {
+        "learning_goals": null,
+        "chapters": null,
+        "start": null,
+        "practice_task": null,
+        "checklist": null,
+        "releases": null,
+        "expert_judgment": null,
+        "expert_archive": null,
+        "unpublished": null,
+        "online_h2": null
+      },
+      "detailsCount": 3,
+      "detailsOpen": [],
+      "chapters": [],
+      "chapterStepCount": 0,
+      "chapterPreviewCount": 0,
+      "tocCount": 0,
+      "archiveExists": false,
+      "archiveOpen": null,
+      "archiveHasJudgment": false,
+      "archiveTop": null,
+      "unpublishedExists": false,
+      "unpublishedOpen": null,
+      "unpublishedItems": null,
+      "unpublishedCourseLinks": null,
+      "unpublishedImgs": null,
+      "readyCards": 0,
+      "readyCardTop": null,
+      "courseGridOnPractice": 0,
+      "startLinks": [],
+      "startHasOnline": false,
+      "shellNav": 1,
+      "shellLinks": 1,
+      "shellFrame": {
+        "src": "../../practice/goblet/index.html",
+        "w": 356,
+        "h": 608,
+        "top": 293
+      },
+      "shellBarTop": 135,
+      "scriptCount": 0,
+      "titleBox": {
+        "w": 358,
+        "h": 26,
+        "text": "在线跟练 · 高脚花器（薄壳版）"
+      },
+      "video": null,
+      "canvas": null,
+      "statusError": null
+    },
+    "390-viewer": {
+      "docHeight": 949,
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflowX": false,
+      "firstScreenText": "高脚花器 播放设置 步骤目录 01 添加圆环起底 02 杯脚底沿半径 0.55 m 03 应用缩放 04 落在 z=0.02 05 进入编辑模式 06 挤出杯脚斜边 07 杯脚斜边微收 08 挤出杯脚肩部 09 肩部收到半径 0.37 m 10 挤出到细梗底部 11 收成 0.095 m 细梗 12 挤出梗身下段 13 梗身微微收腰 14 挤出梗身上段 15 梗顶放粗到 0.115 m 16 挤出梗顶过渡圈 17 梗顶收到 0.14 m 18 挤出杯腹下沿 19 放下杯腹到 0.40 m 20 挤出杯腹下段 21 杯腹鼓到 0.52 m 22 挤出杯腹最宽圈 23 杯腹鼓到 0.589 m 24 挤出杯腹上段 25 杯腹开始收拢 26 挤到杯颈 27 杯颈收到 0.503 m 28 挤出杯口最后一圈 29 杯口外翻到 0.52 m 30 选中最底部边界环 31 F 填面封住杯底 32 返回物体模式 33 添加一级细分曲面 34 实体化 0.02 m 生成内壁 35 花器平滑着色 00 / 35 操作演示 0:00 / 1:43 · F 00000 成品预览 自动聚焦 操作前 操作后 单独看 线框 复位 整体 · 1 件 拖动旋转 · 滚轮缩放 · 双击复位 −1 帧 +1 帧 上一步 重播本步 下一步 连续播放 每步暂停 逐键暂停 选边练习 0.5 × 0.75 × 1 × 1.25 × 从空场景开始 01 起形与杯脚 添加圆环起底 Shift+A → 网格 → 圆环 杯脚底沿半径 0.55 m S → 0.55 → 回车 应用缩放 Ctrl+A → 缩放 落在 z=0.02 G → Z → 0.02 → 回车 进入编辑模式 Tab 挤出杯脚斜边 E → Z → 0.05 → 回车 杯脚斜边微收 S → Shift+Z → 0.945 → 回车 挤出杯脚肩部 E → Z → 0.06 → 回车 肩部收到半径 0.37 m S → Shift+Z → 0.712 → 回车 02 收出细梗 挤出到细梗底部 E → Z → 0.13 → 回车 收成 0.095 m 细梗 S",
+      "bodyTextLen": 1681,
+      "heads": [
+        {
+          "text": "",
+          "top": 0
+        }
+      ],
+      "tops": {
+        "learning_goals": null,
+        "chapters": null,
+        "start": null,
+        "practice_task": null,
+        "checklist": null,
+        "releases": null,
+        "expert_judgment": null,
+        "expert_archive": null,
+        "unpublished": null,
+        "online_h2": null
+      },
+      "detailsCount": 0,
+      "detailsOpen": [],
+      "chapters": [],
+      "chapterStepCount": 0,
+      "chapterPreviewCount": 0,
+      "tocCount": 0,
+      "archiveExists": false,
+      "archiveOpen": null,
+      "archiveHasJudgment": false,
+      "archiveTop": null,
+      "unpublishedExists": false,
+      "unpublishedOpen": null,
+      "unpublishedItems": null,
+      "unpublishedCourseLinks": null,
+      "unpublishedImgs": null,
+      "readyCards": 0,
+      "readyCardTop": null,
+      "courseGridOnPractice": 0,
+      "startLinks": [],
+      "startHasOnline": false,
+      "shellNav": 0,
+      "shellLinks": 0,
+      "shellFrame": null,
+      "shellBarTop": null,
+      "scriptCount": 1,
+      "titleBox": {
+        "w": 62,
+        "h": 48,
+        "text": "高脚花器"
+      },
+      "video": {
+        "w": 1440,
+        "h": 810,
+        "dur": 103.2,
+        "ready": 4
+      },
+      "canvas": {
+        "w": 365,
+        "h": 205
+      },
+      "statusError": null
+    },
+    "1070-course": {
+      "docHeight": 2755,
+      "innerWidth": 1070,
+      "scrollWidth": 1070,
+      "overflowX": false,
+      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 首页 / 课程库 / 器皿 高脚花器（薄壳版） 开放环线塑出脚、梗与杯身 器皿 进阶 · 能够控制模型形状 35 步 5 章 操作量 157 No. 07 从一片开放圆环起形，逐圈挤出剖面，最后 F 填面封住杯底 学习目标 完成 5 个章节、35 步操作，独立复现「高脚花器（薄壳版）」。每章完成后应得到： 起形与杯脚：杯脚从 z=0.02 的半径 0.55 m 外翻边，经 0.11 m 高的弧面收到 z=0.13 的半径 0.37 m。 收出细梗：细梗从 z=0.26 的半径 0.095 m 起，经 z=0.41 的 0.085 m 收腰，到 z=0.76 的半径 0.14 m。 放腹与杯口：杯腹最宽在 z=1.28 的半径 0.589 m，杯口收在 z=1.86 的半径 0.52 m，顶部保持开放。 F 填面封住杯底：底部边界环被一个 32 边形封住，杯口保持开放；控制网格上从杯口放一束竖直射线能一路落到杯底，从杯底下方往上则立刻撞到封底。 细分与实体化：细分曲面 → 实体化 0.02 m：杯口保留开放内腔，杯壁与杯底出现约 0.02 m 的真实厚度，底部半径约 0.59 m、总高 1.86 m，高脚花器完成。 课程章节 5 章 · 35 步 01 起形与杯脚 9 步 从一片没有面的圆环起形：缩小到半径 0.55 m，抬到 z=0.02 当杯脚底沿。进入编辑模式后整圈选中断面，沿 +Z 挤出第一段并缩小，再挤一段收成杯脚肩部。 添加圆环起底 CIRC 高脚花器# 杯脚底沿半径 0.55 m S 0.55# 应用缩放 APPLY# 落在 z=0.02 G Z 0.02# 进入编辑模式 TAB# 挤出杯脚斜边 E Z 0.05# 杯脚斜边微收 S XY 0.945# 挤出杯脚肩部 E Z 0.06# 肩部收到半径 0.37 m S XY 0.712# 结果：杯脚从 z=0.02 的半径 0.55 m 外翻边，经 0.11 m 高的弧面收到 z=0.13 的半径 0",
+      "bodyTextLen": 2174,
+      "heads": [
+        {
+          "text": "学习目标",
+          "top": 425
+        },
+        {
+          "text": "课程章节 5 章 · 35 步",
+          "top": 804
+        },
+        {
+          "text": "开始学习",
+          "top": 1588
+        },
+        {
+          "text": "学完之后的独立实践",
+          "top": 1897
+        },
+        {
+          "text": "练习检查清单",
+          "top": 2152
+        },
+        {
+          "text": "发布包",
+          "top": 2396
+        },
+        {
+          "text": "专家判断卡 杯口先看收颈，再看外翻",
+          "top": 2628
+        }
+      ],
+      "tops": {
+        "learning_goals": 425,
+        "chapters": 804,
+        "start": 1588,
+        "practice_task": 1897,
+        "checklist": 2152,
+        "releases": 2396,
+        "expert_judgment": 2628,
+        "expert_archive": 2557,
+        "unpublished": null,
+        "online_h2": null
+      },
+      "detailsCount": 8,
+      "detailsOpen": [
+        "chapter-1"
+      ],
+      "chapters": [
+        {
+          "id": "chapter-1",
+          "open": true,
+          "top": 857,
+          "summary": "01 起形与杯脚 9 步"
+        },
+        {
+          "id": "chapter-2",
+          "open": false,
+          "top": 1259,
+          "summary": "02 收出细梗 8 步结果：细梗从 z=0.26 的半径 0.095 m 起，经 z=0.41 的 0.085 m 收腰，到 z=0.76 的半径 0.14 m。"
+        },
+        {
+          "id": "chapter-3",
+          "open": false,
+          "top": 1334,
+          "summary": "03 放腹与杯口 12 步结果：杯腹最宽在 z=1.28 的半径 0.589 m，杯口收在 z=1.86 的半径 0.52 m，顶部保持开放。"
+        },
+        {
+          "id": "chapter-4",
+          "open": false,
+          "top": 1410,
+          "summary": "04 F 填面封住杯底 3 步结果：底部边界环被一个 32 边形封住，杯口保持开放；控制网格上从杯口放一束竖直射线能一路落到杯底，从杯底下方往上则立刻撞到封底。"
+        },
+        {
+          "id": "chapter-5",
+          "open": false,
+          "top": 1486,
+          "summary": "05 细分与实体化 3 步结果：细分曲面 → 实体化 0.02 m：杯口保留开放内腔，杯壁与杯底出现约 0.02 m 的真实厚度，底部半径约 0.59 m、总高 1.86 m，高脚花器完成。"
+        }
+      ],
+      "chapterStepCount": 35,
+      "chapterPreviewCount": 4,
+      "tocCount": 0,
+      "archiveExists": true,
+      "archiveOpen": false,
+      "archiveHasJudgment": true,
+      "archiveTop": 2557,
+      "unpublishedExists": false,
+      "unpublishedOpen": null,
+      "unpublishedItems": null,
+      "unpublishedCourseLinks": null,
+      "unpublishedImgs": null,
+      "readyCards": 0,
+      "readyCardTop": null,
+      "courseGridOnPractice": 0,
+      "startLinks": [
+        "打开在线跟练 →",
+        "观看课程成片",
+        "下载离线跟练包（V3）",
+        "Blender 模型",
+        "独立重放"
+      ],
+      "startHasOnline": true,
+      "shellNav": 0,
+      "shellLinks": 0,
+      "shellFrame": null,
+      "shellBarTop": null,
+      "scriptCount": 0,
+      "titleBox": {
+        "w": 461,
+        "h": 40,
+        "text": "高脚花器（薄壳版）"
+      },
+      "video": null,
+      "canvas": null,
+      "statusError": null
+    },
+    "1070-practice": {
+      "docHeight": 844,
+      "innerWidth": 1070,
+      "scrollWidth": 1070,
+      "overflowX": false,
+      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 跟练中心 这里只列出已通过资产校验、可以立即打开的在线跟练；打开后可在播放器上方切换已发布课程。 可立即跟练 1 门 完整在线跟练 · 资产 SHA-256 校验通过 高脚花器（薄壳版） 开放环线塑出脚、梗与杯身 版本 V3 · 35 步 · 5 章 · 器皿 进入在线跟练 → 课程详情 离线 ZIP 观看成片 尚未上线的课程只在课程库与对应课程详情中说明学习方式，这里不重复维护未发布课程目录。 本页由 site_build.py 从仓库源自动派生，请勿手改。 源文件：releases.index.json · 查看源码 · 在 GitHub 编辑 开发者文档 课程库 界面预览 GitHub 源码",
+      "bodyTextLen": 346,
+      "heads": [
+        {
+          "text": "可立即跟练 1 门",
+          "top": 209
+        }
+      ],
+      "tops": {
+        "learning_goals": null,
+        "chapters": null,
+        "start": null,
+        "practice_task": null,
+        "checklist": null,
+        "releases": null,
+        "expert_judgment": null,
+        "expert_archive": null,
+        "unpublished": null,
+        "online_h2": 209
+      },
+      "detailsCount": 2,
+      "detailsOpen": [],
+      "chapters": [],
+      "chapterStepCount": 0,
+      "chapterPreviewCount": 0,
+      "tocCount": 0,
+      "archiveExists": false,
+      "archiveOpen": null,
+      "archiveHasJudgment": false,
+      "archiveTop": null,
+      "unpublishedExists": false,
+      "unpublishedOpen": null,
+      "unpublishedItems": null,
+      "unpublishedCourseLinks": null,
+      "unpublishedImgs": null,
+      "readyCards": 1,
+      "readyCardTop": 267,
+      "courseGridOnPractice": 0,
+      "startLinks": [],
+      "startHasOnline": false,
+      "shellNav": 0,
+      "shellLinks": 0,
+      "shellFrame": null,
+      "shellBarTop": null,
+      "scriptCount": 0,
+      "titleBox": {
+        "w": 990,
+        "h": 40,
+        "text": "跟练中心"
+      },
+      "video": null,
+      "canvas": null,
+      "statusError": null
+    },
+    "1070-shell": {
+      "docHeight": 1001,
+      "innerWidth": 1070,
+      "scrollWidth": 1070,
+      "overflowX": false,
+      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 在线跟练 · 高脚花器（薄壳版） ← 课程详情 当前学习 高脚花器（薄壳版） V3 · 35 步 · 5 章 没有上一门在线课程 没有下一门在线课程 切换课程 1 门在线可用 播放器内可查看真实几何变化、线框与时间线；这里只列出已通过资产校验的已发布课程。离线包与工程文件在 课程详情 下载。 本页由 site_build.py 从仓库源自动派生，请勿手改。 开发者文档 课程库 界面预览 GitHub 源码",
+      "bodyTextLen": 248,
+      "heads": [],
+      "tops": {
+        "learning_goals": null,
+        "chapters": null,
+        "start": null,
+        "practice_task": null,
+        "checklist": null,
+        "releases": null,
+        "expert_judgment": null,
+        "expert_archive": null,
+        "unpublished": null,
+        "online_h2": null
+      },
+      "detailsCount": 3,
+      "detailsOpen": [],
+      "chapters": [],
+      "chapterStepCount": 0,
+      "chapterPreviewCount": 0,
+      "tocCount": 0,
+      "archiveExists": false,
+      "archiveOpen": null,
+      "archiveHasJudgment": false,
+      "archiveTop": null,
+      "unpublishedExists": false,
+      "unpublishedOpen": null,
+      "unpublishedItems": null,
+      "unpublishedCourseLinks": null,
+      "unpublishedImgs": null,
+      "readyCards": 0,
+      "readyCardTop": null,
+      "courseGridOnPractice": 0,
+      "startLinks": [],
+      "startHasOnline": false,
+      "shellNav": 1,
+      "shellLinks": 1,
+      "shellFrame": {
+        "src": "../../practice/goblet/index.html",
+        "w": 988,
+        "h": 658,
+        "top": 167
+      },
+      "shellBarTop": 120,
+      "scriptCount": 0,
+      "titleBox": {
+        "w": 990,
+        "h": 26,
+        "text": "在线跟练 · 高脚花器（薄壳版）"
+      },
+      "video": null,
+      "canvas": null,
+      "statusError": null
+    },
+    "1070-viewer": {
+      "docHeight": 844,
+      "innerWidth": 1070,
+      "scrollWidth": 1070,
+      "overflowX": false,
+      "firstScreenText": "MOTION STUDIO / BLENDER 高脚花器 播放设置 步骤目录 01 添加圆环起底 02 杯脚底沿半径 0.55 m 03 应用缩放 04 落在 z=0.02 05 进入编辑模式 06 挤出杯脚斜边 07 杯脚斜边微收 08 挤出杯脚肩部 09 肩部收到半径 0.37 m 10 挤出到细梗底部 11 收成 0.095 m 细梗 12 挤出梗身下段 13 梗身微微收腰 14 挤出梗身上段 15 梗顶放粗到 0.115 m 16 挤出梗顶过渡圈 17 梗顶收到 0.14 m 18 挤出杯腹下沿 19 放下杯腹到 0.40 m 20 挤出杯腹下段 21 杯腹鼓到 0.52 m 22 挤出杯腹最宽圈 23 杯腹鼓到 0.589 m 24 挤出杯腹上段 25 杯腹开始收拢 26 挤到杯颈 27 杯颈收到 0.503 m 28 挤出杯口最后一圈 29 杯口外翻到 0.52 m 30 选中最底部边界环 31 F 填面封住杯底 32 返回物体模式 33 添加一级细分曲面 34 实体化 0.02 m 生成内壁 35 花器平滑着色 00 / 35 操作演示 0:00 / 1:43 · F 00000 成品预览 自动聚焦 操作前 操作后 单独看 线框 复位 整体 · 1 件 拖动旋转 · 滚轮缩放 · 双击复位 −1 帧 +1 帧 上一步 重播本步 下一步 连续播放 每步暂停 逐键暂停 选边练习 0.5 × 0.75 × 1 × 1.25 × 从空场景开始 01 起形与杯脚 添加圆环起底 Shift+A → 网格 → 圆环 杯脚底沿半径 0.55 m S → 0.55 → 回车 应用缩放 Ctrl+A → 缩放 落在 z=0.02 G → Z → 0.02 → 回车 进入编辑模式 Tab 挤出杯脚斜边 E → Z → 0.05 → 回车 杯脚斜边微收 S → Shift+Z → 0.945 → 回车 挤出杯脚肩部 E → Z → 0.06 → 回车 肩部收到半径 0.37 m S → Shift+Z → 0.712 → 回车 02 收出细梗 挤出到细梗底部 E → Z →",
+      "bodyTextLen": 1705,
+      "heads": [
+        {
+          "text": "",
+          "top": 0
+        }
+      ],
+      "tops": {
+        "learning_goals": null,
+        "chapters": null,
+        "start": null,
+        "practice_task": null,
+        "checklist": null,
+        "releases": null,
+        "expert_judgment": null,
+        "expert_archive": null,
+        "unpublished": null,
+        "online_h2": null
+      },
+      "detailsCount": 0,
+      "detailsOpen": [],
+      "chapters": [],
+      "chapterStepCount": 0,
+      "chapterPreviewCount": 0,
+      "tocCount": 0,
+      "archiveExists": false,
+      "archiveOpen": null,
+      "archiveHasJudgment": false,
+      "archiveTop": null,
+      "unpublishedExists": false,
+      "unpublishedOpen": null,
+      "unpublishedItems": null,
+      "unpublishedCourseLinks": null,
+      "unpublishedImgs": null,
+      "readyCards": 0,
+      "readyCardTop": null,
+      "courseGridOnPractice": 0,
+      "startLinks": [],
+      "startHasOnline": false,
+      "shellNav": 0,
+      "shellLinks": 0,
+      "shellFrame": null,
+      "shellBarTop": null,
+      "scriptCount": 1,
+      "titleBox": {
+        "w": 88,
+        "h": 32,
+        "text": "高脚花器"
+      },
+      "video": {
+        "w": 1440,
+        "h": 810,
+        "dur": 103.2,
+        "ready": 4
+      },
+      "canvas": {
+        "w": 493,
+        "h": 277
+      },
+      "statusError": null
+    }
+  }
+}
