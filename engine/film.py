@@ -17,21 +17,21 @@ meshes={k:np.asarray(v) for k,v in meshes.items()}
 mats=[m['color'] for m in L.get('materials',[])]
 view_history=ViewHistory(L['view'],[(st['view'],b) for st,b in zip(S,starts) if st['view']],ease)
 close_steps=[(st['op'],b) for st,b in zip(S,starts) if st['op'] in ('BOUNDARY','LOOP','EXIT')]
-# Scene pivot is timeline state, not the center of the active mesh.
-_cursor_pivots=[]
-_cursor_mode=False
-for _step in S:
- _cursor_pivots.append(np.array(L.get('cursor',[0,0,0]),float) if _cursor_mode else None)
- if _step['op']=='PIVOT':_cursor_mode=_step['args'][0]=='CURSOR'
+_cursor_pivots=overlay.cursor_pivots
+axis_turn=overlay.axis_turn
 
-def axis_turn(axis,angle):
- rot=[0.,0.,0.]
- rot['XYZ'.index(axis)]=angle
- return matrix(rot)
+@functools.lru_cache(maxsize=16)
+def _median_rotation_radial(i):
+ key,loc,rot,scale,_=snaps[i][-1]
+ prior=meshes[key][:,:3]*scale@matrix(rot).T+loc
+ radial=(prior.min(0)+prior.max(0))/2-loc
+ radial['XYZ'.index(S[i]['args'][0])]=0
+ return radial
 
 def guide_center(i,rows):
  pivot=_cursor_pivots[i]
  if pivot is not None and S[i]['op'] in ('R','S'):return pivot
+ if S[i]['op']=='R' and not S[i]['in_edit']:return np.array(snaps[i][-1][1])
  return (rows[-1][:,:3].min(0)+rows[-1][:,:3].max(0))/2
 
 def matrix(rot):
@@ -48,6 +48,20 @@ def cage(i):
 def cage_motion(i,key):
  rec=overlay.topo[i]
  return nearest_cage_motion(meshes[key][:,:3],np.array(rec['v']),np.array(rec['origins']))
+
+@functools.lru_cache(maxsize=8)
+def _edit_rotation_surface(i,key):
+ # Never apply cage vertex IDs to an evaluated modifier surface. Also verify
+ # the exported corner order matches the recorded edit topology at the endpoint.
+ if overlay.edit_rotation_plan(i) is None:return None
+ k,loc,rot,scale,name=snaps[i+1][-1]
+ if k!=key:return None
+ rec=overlay.topo[i];ids=np.asarray(rec.get('triangles',[]),int)
+ end=np.asarray(rec['v'],float);v=meshes[key][:,:3]
+ if not len(ids) or len(ids)!=len(v) or ids.min()<0 or ids.max()>=len(end):return None
+ world=v*scale@matrix(rot).T+loc
+ if not np.allclose(world,end[ids],atol=1e-6,rtol=1e-7):return None
+ return ids
 
 NO_MORPH_OPS=('ADD','CYL','TOR','CIRC','CRAD','APPLY','PLANE','FILL','DELETE_FACE','PIVOT','MODAPPLY')
 _GEO_CACHE=OrderedDict()
@@ -88,15 +102,20 @@ def _evaluate(i,q,u,surface=True):
   turn_mat=None
   if j==len(curr)-1 and op not in NO_MORPH_OPS:
    before=prev[-1];loc,rot,scale=(1-u)*np.array(before[1:4])+u*np.array([loc,rot,scale])
-   # An off-origin object rotation follows a circular orbit, not the chord
-   # between snapshots. Keep snapshot endpoints exact and use the real world axis.
+   # World-axis multiplication is required even for median rotation of
+   # an already-rotated object. Preserve exact native snapshot endpoints.
    pivot=_cursor_pivots[i]
-   if op=='R' and pivot is not None and not S[i]['in_edit'] and 0<u<1:
+   if op=='R' and not S[i]['in_edit'] and 0<u<1:
+    if pivot is None:pivot=np.array(before[1])
     turn=axis_turn(S[i]['args'][0],radians(float(S[i]['args'][1]))*u)
     loc=pivot+turn@(np.array(before[1])-pivot)
     turn_mat=turn@matrix(before[2])
    rec=overlay.topo[i] if i<len(overlay.topo) else None
-   if op in ('I','E','BEVEL','G','S','R','PS','SOFT','TS','PG') and rec and 'origins' in rec and q>=.48 and u<1:
+   arc_ids=_edit_rotation_surface(i,key) if op=='R' and S[i]['in_edit'] and u<1 else None
+   if arc_ids is not None:
+    points=overlay.edit_rotation_points(i,u)[arc_ids]
+    pos=(points-loc)@matrix(rot)/scale
+   elif op in ('I','E','BEVEL','G','S','R','PS','SOFT','TS','PG') and rec and 'origins' in rec and q>=.48 and u<1:
     if len(rec['origins'])==len(rec['v']):
      origins=np.array(rec['origins'])[rec['triangles']]
      local=(origins-loc)@matrix(rot)/scale
@@ -285,9 +304,17 @@ def frame(t,view=None):
      radial=np.array(snaps[i][-1][1])-center
      pts=[project(center+axis_turn(axis_name,b)@radial) for b in np.linspace(0,angle,48)]
      d.line(pts,orange,4)
-   elif axis_name=='X':
+   elif not S[i]['in_edit'] and angle:
+    radial=_median_rotation_radial(i)
+    if np.linalg.norm(radial)>1e-6:
+     pts=[project(center+axis_turn(axis_name,b)@radial) for b in np.linspace(0,angle,48)]
+     d.line(pts,orange,4)
+    elif axis_name=='X':
+     pts=[project(center+.8*np.array([0,-sin(b),cos(b)])) for b in np.linspace(0,angle,48)]
+     d.line(pts,orange,4)
+   elif axis_name=='X' and angle:
     pts=[project(center+.8*np.array([0,-sin(b),cos(b)])) for b in np.linspace(0,angle,48)]
-    if angle:d.line(pts,orange,4)
+    d.line(pts,orange,4)
  canvas=Image.new('RGB',(1440,810),'#21242a');canvas.paste(im);d=ImageDraw.Draw(canvas)
  def txt(x,y,l,n=20,col=white,anchor='lm',b=True):d.text((x,y),l,font=font(n,b),fill=col,anchor=anchor)
  def rect(x,y,w,l,fill,r=0):d.rounded_rectangle((x,y,x+w,y+l),r,fill)

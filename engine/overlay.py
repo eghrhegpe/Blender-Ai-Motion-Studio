@@ -2,6 +2,57 @@ from scene import *
 import numpy as np
 from PIL import ImageDraw
 topo=json.loads((out/'topology.json').read_text())
+from functools import lru_cache
+
+# Pivot is timeline state; the same value drives mesh and selection animation.
+cursor_pivots=[]
+_cursor=None
+for _step in S:
+ cursor_pivots.append(_cursor)
+ if _step['op']=='PIVOT':
+  _cursor=np.array(L.get('cursor',[0,0,0]),float) if _step['args'][0]=='CURSOR' else None
+
+def axis_turn(axis,angle):
+ k='XYZ'.index(axis);a,b=(k+1)%3,(k+2)%3
+ turn=np.eye(3)
+ c,s=math.cos(angle),math.sin(angle)
+ turn[a,a]=turn[b,b]=c;turn[a,b]=-s;turn[b,a]=s
+ return turn
+
+@lru_cache(maxsize=1)
+def _modifier_stacks():
+ path=out/'stacks.json'
+ return json.loads(path.read_text(encoding='utf8')) if path.is_file() else None
+
+@lru_cache(maxsize=8)
+def edit_rotation_plan(i):
+ # A selected-cage index is valid only when the recorded endpoint confirms
+ # the same world-axis operation. Unknown correspondence keeps the old path.
+ rec=topo[i];pivot=cursor_pivots[i]
+ if S[i]['op']!='R' or not S[i]['in_edit'] or pivot is None or not rec or 'origins' not in rec:return None
+ stacks=_modifier_stacks()
+ # The active object is the last entry in the exported snapshot order.
+ # Keep both cage guide and evaluated mesh on the legacy path for modifiers.
+ if stacks is None or not stacks[i+1] or stacks[i+1][-1][1]:return None
+ start=np.asarray(rec['origins'],float);end=np.asarray(rec['v'],float)
+ sel=np.asarray(rec['sel'][0],dtype=int)
+ if not len(sel) or start.shape!=end.shape or sel.min()<0 or sel.max()>=len(start):return None
+ axis=S[i]['args'][0];angle=math.radians(float(S[i]['args'][1]))
+ target=start.copy();target[sel]=pivot+(start[sel]-pivot)@axis_turn(axis,angle).T
+ if not np.allclose(target,end,atol=1e-6,rtol=1e-7):return None
+ for array in (start,end,sel):array.setflags(write=False)
+ return start,end,sel,pivot,axis,angle
+
+def edit_rotation_points(i,u):
+ plan=edit_rotation_plan(i)
+ if plan is None:return None
+ start,end,sel,pivot,axis,angle=plan
+ if u>=1:return end
+ if u<=0:return start
+ points=start.copy()
+ points[sel]=pivot+(start[sel]-pivot)@axis_turn(axis,angle*u).T
+ return points
+
 def editstate(i,q):
  op=S[i]['op']
  if op in ('PICK','WIRE','SPLIT','LINKMAT','SUBLEVEL'):return
@@ -14,7 +65,8 @@ def editstate(i,q):
  points=np.array(rec['v'])
  if rec is topo[i] and 'origins' in rec:
   u=ease((q-.47)/1.15)
-  points=u*points+(1-u)*np.array(rec['origins'])
+  arc=edit_rotation_points(i,u) if op=='R' else None
+  points=arc if arc is not None else u*points+(1-u)*np.array(rec['origins'])
  mode=rec['mode'];sel=rec['sel']
  if op in ('VERT','EDGE','FACE','PRE') and .05<=q<.55:
   mode='EDGE' if op=='PRE' else op

@@ -15,6 +15,7 @@
       "description": "物体/整体包围盒尺寸与上限",
       "courses": [
         "bow",
+        "dual-axis-lamp",
         "folding-stand",
         "goblet",
         "goblet_cavity",
@@ -32,6 +33,7 @@
       "description": "包围盒中心与平移位置",
       "courses": [
         "bow",
+        "dual-axis-lamp",
         "folding-stand",
         "goblet",
         "goblet_cavity",
@@ -94,6 +96,7 @@
       "label": "闭合与流形拓扑",
       "description": "连通分量、边界环数、Euler、非流形边、亏格/闭合",
       "courses": [
+        "dual-axis-lamp",
         "folding-stand",
         "goblet",
         "goblet_cavity",
@@ -332,6 +335,48 @@
       ],
       "layers": {
         "lesson": [],
+        "step": [],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "dual-axis-lamp",
+      "title": "双轴调节台灯",
+      "steps": 31,
+      "chapters": 6,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ]
+      },
+      "missing": [
+        "symmetry",
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "placement",
+          "topology"
+        ],
         "step": [],
         "judgment": [],
         "structure": [],
@@ -961,7 +1006,7 @@
     }
   ],
   "summary": {
-    "courses": 15,
+    "courses": 16,
     "semantics": 15,
     "shared_semantics": [
       "envelope",
@@ -1003,6 +1048,7 @@
     "layer_courses": {
       "lesson": [
         "bow",
+        "dual-axis-lamp",
         "folding-stand",
         "goblet",
         "goblet_cavity",
@@ -1039,7 +1085,7 @@
       ]
     },
     "layer_coverage": {
-      "lesson": 10,
+      "lesson": 11,
       "step": 9,
       "judgment": 2,
       "structure": 3,

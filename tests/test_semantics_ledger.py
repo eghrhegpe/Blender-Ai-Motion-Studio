@@ -29,11 +29,11 @@ class SemanticsLedgerTest(unittest.TestCase):
 
     def test_course_inventory_and_summary_shape(self):
         summary = self.built["summary"]
-        self.assertEqual(summary["courses"], 15)
+        self.assertEqual(summary["courses"], 16)
         self.assertEqual(summary["semantics"], 15)
         self.assertEqual(len(self.built["semantics"]), 15)
         self.assertEqual(set(self.by_id), {
-            "bow", "chair", "cup", "desk", "folding-stand", "goblet", "goblet_cavity", "lamp",
+            "bow", "chair", "cup", "desk", "dual-axis-lamp", "folding-stand", "goblet", "goblet_cavity", "lamp",
             "nightstand", "shelf", "skirt", "tshirt-b", "tshirt-b2", "tshirt-c", "tshirt-d"})
         self.assertEqual(summary["uncovered_semantics"], [])
         self.assertEqual(summary["single_course_semantics"], {"seam": ["tshirt-d"]})

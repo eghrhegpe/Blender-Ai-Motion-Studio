@@ -116,6 +116,7 @@ GATES = (
     ("test_topology_ops.py", [sys.executable, "tests/test_topology_ops.py"]),
     ("test_primitives_stress.py", [sys.executable, "tests/test_primitives_stress.py"]),
     ("test_folding_stand.py", [sys.executable, "tests/test_folding_stand.py"]),
+    ("test_dual_axis_lamp.py", [sys.executable, "tests/test_dual_axis_lamp.py"]),
     ("test_tshirt_d.py", [sys.executable, "tests/test_tshirt_d.py"]),
     ("test_native_replay.py", [sys.executable, "tests/test_native_replay.py"]),
     ("test_bow_intent.py", [sys.executable, "tests/test_bow_intent.py"]),
@@ -174,14 +175,14 @@ DOMAIN_RULES = (
      ("test_docs.py", "test_site_build.py", "unit tests")),
     ("render-share", ("engine/share.py", "tests/test_share.py"), ("unit tests", "test_share.py")),
     ("render-runtime", (
-        "engine/render.py", "engine/film.py", "engine/page.py"),
-     ("test_docs.py", "unit tests", "test_native_replay.py", "test_course.py", "test_folding_stand.py")),
+        "engine/render.py", "engine/film.py", "engine/page.py", "engine/overlay.py"),
+     ("test_docs.py", "test_site_build.py", "unit tests", "test_native_replay.py", "test_course.py", "test_folding_stand.py", "test_dual_axis_lamp.py")),
     ("player-runtime", (
         "engine/viewer.js", "engine/playback.js", "engine/camera.js", "engine/assist.js"),
      ("test_docs.py", "test_site_build.py", "unit tests", "test_course.py", "test_share.py")),
     ("render-layout", (
         "engine/render_plan.py", "engine/presentation.py", "engine/theme.py", "engine/themes/**",
-        "engine/overlay.py", "engine/op_hud.py", "engine/viewer.css", "engine/transfer.html",
+        "engine/op_hud.py", "engine/viewer.css", "engine/transfer.html",
         "tests/test_render_plan.py", "tests/test_render_trace.py",
         "tests/test_render_scope_probe.py", "tests/test_theme.py",
         "tests/test_theme_preview.py", "tests/test_overlay_plan.py", "tests/test_preferences.py",
@@ -205,6 +206,8 @@ DOMAIN_RULES = (
      ("test_docs.py", "unit tests", "test_tshirt_d.py")),
     ("course-folding-stand", ("courses/folding-stand/**", "tests/test_folding_stand.py"),
      ("test_docs.py", "unit tests", "test_folding_stand.py")),
+    ("course-dual-axis-lamp", ("courses/dual-axis-lamp/**", "tests/test_dual_axis_lamp.py"),
+     ("test_docs.py", "unit tests", "test_dual_axis_lamp.py")),
     ("course-generic", ("courses/**",), ("test_docs.py", "unit tests", "test_course.py")),
 )
 

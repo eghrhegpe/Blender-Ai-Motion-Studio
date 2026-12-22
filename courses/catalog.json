@@ -82,6 +82,11 @@
       "category": "furniture",
       "status": "experiment",
       "hidden": true
+    },
+    "dual-axis-lamp": {
+      "category": "furniture",
+      "status": "experiment",
+      "hidden": true
     }
   }
 }

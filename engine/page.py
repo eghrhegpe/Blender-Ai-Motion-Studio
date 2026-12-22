@@ -39,6 +39,8 @@ meta=dict(title=L['title'],number=L.get('number','01'),subtitle=L.get('subtitle'
 (out/'lesson.meta.json').write_text(json.dumps(meta,ensure_ascii=False),encoding='utf8')
 geometry_data,geometry_binding=choose_geometry(pieces,frames,ir)
 web_plan=render_plan.web_layout_plan()
+initial_cursor=L.get('cursor',[0,0,0])
+start_hint='从空场景和原点游标开始' if not any(initial_cursor) else '从空场景和游标 ('+', '.join(f'{x:g}' for x in initial_cursor)+') 开始'
 html="""<!doctype html><html lang="zh-CN" data-layout-plan="""+web_plan.id+""" data-layout-fingerprint="""+web_plan.fingerprint[:16]+"""><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>"""+escape(L['title'])+""" · Blender 跟练</title>
 <style>"""+theme.css_text(THEME)+"""</style><style id="layout-plan">"""+render_plan.web_layout_css()+"""</style><style>"""+Path(__file__).with_name('viewer.css').read_text(encoding='utf8')+"""</style><style>"""+presentation.preferences_css()+"""</style>
 <header><b>MOTION STUDIO　 /　 BLENDER</b><h1>"""+escape(L['title'])+"""</h1><button id="settingsToggle" class="settings-toggle" aria-expanded="false" aria-controls="playerSettings">播放设置</button><select id="jump" aria-label="跳转步骤"></select><span id="progress"></span></header>
@@ -63,7 +65,7 @@ html="""<!doctype html><html lang="zh-CN" data-layout-plan="""+web_plan.id+""" d
 </div>
 """+presentation.moves_dialog_html(S,R)+"""
 <aside>"""+rows+"""</aside>
-<footer>空格播放或暂停　·　从空场景和原点游标开始　·　左右方向键逐帧查看，黄色提示目标边，橙色为当前选区　·　视频为操作模拟，片尾材质仅供预览</footer></main>
+<footer>空格播放或暂停　·　"""+escape(start_hint)+"""　·　左右方向键逐帧查看，黄色提示目标边，橙色为当前选区　·　视频为操作模拟，片尾材质仅供预览</footer></main>
 """+geometry_data+"""<script>
 let exercise=null
 """+geometry_binding+"""
