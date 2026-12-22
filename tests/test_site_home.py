@@ -66,19 +66,22 @@ class SiteHomeContractTest(SiteBuildCase):
         files = site_build.build(ROOT, use_releases=False)
         index = files["index.html"].decode("utf-8")
         courses = files["courses/index.html"].decode("utf-8")
+        css = files["site.css"].decode("utf-8")
         # desktop breakpoint widens the page and fits the featured cards / catalogue groups
-        self.assertIn("@media (min-width:1400px)", index)
-        self.assertIn("main.wide{max-width:96rem}", index)
-        self.assertIn(".home-page .course-grid{grid-template-columns:repeat(4,minmax(0,1fr))", index)
-        self.assertIn(".courses-page .course-grid{grid-template-columns:repeat(auto-fit,minmax(15.5rem,1fr))", courses)
+        self.assertIn("@media (min-width:1400px)", css)
+        self.assertIn("main.wide{max-width:96rem}", css)
+        self.assertIn(".home-page .course-grid{grid-template-columns:repeat(4,minmax(0,1fr))", css)
+        self.assertIn(".courses-page .course-grid{grid-template-columns:repeat(auto-fit,minmax(15.5rem,1fr))", css)
         # cards fold meta + CTA into one footer row instead of stacking two blocks
         self.assertIn('<div class="card-foot"><p class="card-meta">操作量 ', courses)
         self.assertEqual(courses.count('class="card-foot"'), courses.count('class="course-card"'))
-        self.assertIn(".card-foot{margin:auto 0 0;display:flex;", index)
+        self.assertIn(".card-foot{margin:auto 0 0;display:flex;", css)
         # teaching-difference puts the frame strip and the process sheet side by side
         self.assertIn('<div class="compare-board">', index)
-        self.assertIn(".compare-board{display:grid;", index)
-        self.assertIn(".compare-board .compare-sheet img{width:auto;max-width:100%;max-height:15rem;", index)
+        self.assertIn(".compare-board{display:grid;", css)
+        self.assertIn(".compare-board .compare-sheet img{width:auto;max-width:100%;max-height:15rem;", css)
+        # practice screenshot keeps a bounded height instead of blowing up to full content width
+        self.assertIn("grid-template-columns:minmax(0,50rem) minmax(0,1fr)", css)
         # course step rows keep deep-link ids without a per-step "#" anchor link
         chair = files["courses/chair/index.html"].decode("utf-8")
         self.assertNotIn('href="#step-', chair)
