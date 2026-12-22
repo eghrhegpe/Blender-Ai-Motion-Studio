@@ -17,6 +17,7 @@ ALLOWED_ROOT_FILES = frozenset({
     "LICENSE",
     "README.md",
     "pyproject.toml",
+    "releases.index.json",
     "run_tests.py",
     "site.json",
     "studio.py",

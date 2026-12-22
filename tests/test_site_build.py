@@ -15,6 +15,7 @@ TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(TESTS))
 import site_build  # noqa: E402
+import releases_index  # noqa: E402
 import test_docs  # noqa: E402
 
 SCRIPT = ROOT / "scripts" / "site_build.py"
@@ -280,7 +281,7 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn("步骤35 <code>S Z 0.3</code>", chair)
             self.assertIn('href="../../index.html"', chair)
             self.assertIn('href="../index.html"', chair)
-            self.assertIn("本地尚无发布包", chair)
+            self.assertIn("尚无发布包", chair)
 
             # broken course source still yields a placeholder page
             (root / "courses/chair/chair.json").write_text("{broken", encoding="utf-8")
@@ -311,6 +312,90 @@ class SiteBuildTest(unittest.TestCase):
             # public build drops local release links
             public = site_build.build(root, use_releases=False)
             self.assertNotIn("releases/", public["courses/chair/index.html"].decode("utf-8"))
+
+    def declare_online_index(self, root):
+        manifest = json.loads((root / "site.json").read_text(encoding="utf-8"))
+        manifest["releases_index"] = "releases.index.json"
+        (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+
+    def online_entry(self, root, course, version, seed="a", receipt=True):
+        folder = root / "staging" / f"{course}-{version}"
+        folder.mkdir(parents=True, exist_ok=True)
+        for name in ("index.html", "lesson.mp4", f"{course}-{version}-offline.zip", "SHA256SUMS.txt"):
+            (folder / name).write_text("x", encoding="utf-8")
+        (folder / "build-inputs.json").write_text(json.dumps({
+            "schema": 1, "course_sha256": seed * 64, "pipeline_sha256": "b" * 64,
+            "engine": {"page.py": "c" * 64},
+        }), encoding="utf-8")
+        entry = releases_index.entry_from_folder(folder, course, version, "owner/repo")
+        entry["receipt"] = receipt
+        return entry
+
+    def test_online_releases_from_index_show_even_without_local_releases(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            self.write_course(root, "chair", "斜背椅", 12)
+            self.declare_online_index(root)
+
+            # declared but not yet published: no online block, no error
+            empty = site_build.build(root, use_releases=False)
+            self.assertIn("尚无发布包", empty["courses/chair/index.html"].decode("utf-8"))
+
+            index = releases_index.empty_index()
+            index = releases_index.upsert(index, self.online_entry(root, "chair", "V10", seed="a", receipt=True))
+            index = releases_index.upsert(index, self.online_entry(root, "chair", "V2", seed="b", receipt=False))
+            releases_index.write_index(root / "releases.index.json", index)
+
+            # public/CI build (--no-releases) still shows the online manifest
+            online = site_build.build(root, use_releases=False)
+            chair = online["courses/chair/index.html"].decode("utf-8")
+            self.assertLess(chair.index("<strong>V10</strong>"), chair.index("<strong>V2</strong>"))
+            self.assertIn("线上发布 · 附构建回执", chair)
+            self.assertIn("线上发布 · 未附构建回执", chair)
+            self.assertIn('href="https://github.com/owner/repo/releases/download/course-chair-V10/chair-V10-offline.zip"', chair)
+            self.assertIn('href="https://github.com/owner/repo/releases/download/course-chair-V10/index.html"', chair)
+            self.assertIn(">离线 ZIP</a>", chair)
+            self.assertIn(">校验清单</a>", chair)
+            self.assertNotIn("../../../releases/", chair)
+            self.assertIn("线上 2 个版本", online["courses/index.html"].decode("utf-8"))
+            manifest = json.loads(online["site-manifest.json"])
+            self.assertIn("releases.index.json", manifest["inputs"])
+
+            # local releases still render in their own block alongside the online one
+            self.write_release(root, "chair-V9", "9", receipt=True)
+            local = site_build.build(root)["courses/chair/index.html"].decode("utf-8")
+            self.assertIn("线上发布：", local)
+            self.assertIn("本机发布包：", local)
+            self.assertIn('href="../../../releases/chair-V9/index.html"', local)
+            self.assertIn("本地 1 个版本", site_build.build(root)["courses/index.html"].decode("utf-8"))
+            self.assertIn("线上 2 个版本", site_build.build(root)["courses/index.html"].decode("utf-8"))
+
+            # removing the declaration hides the manifest again
+            manifest = json.loads((root / "site.json").read_text(encoding="utf-8"))
+            del manifest["releases_index"]
+            (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+            dropped = site_build.build(root, use_releases=False)["courses/chair/index.html"].decode("utf-8")
+            self.assertNotIn("github.com/owner/repo/releases", dropped)
+
+    def test_broken_or_unknown_online_index_fails_loudly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            self.write_course(root, "chair", "斜背椅", 12)
+            self.declare_online_index(root)
+            (root / "releases.index.json").write_text("{broken", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                site_build.build(root, use_releases=False)
+
+            index = releases_index.empty_index()
+            entry = self.online_entry(root, "chair", "V1")
+            ghost = dict(entry, course="ghost", version="V1", tag="course-ghost-V1",
+                         release_url="https://github.com/owner/repo/releases/tag/course-ghost-V1",
+                         files={name.replace("chair-V1", "ghost-V1"): url.replace("chair-V1", "ghost-V1")
+                                for name, url in entry["files"].items()})
+            index["releases"] = [ghost]
+            releases_index.write_index(root / "releases.index.json", index)
+            with self.assertRaisesRegex(ValueError, "unknown course"):
+                site_build.build(root, use_releases=False)
 
     def test_cli_writes_checks_and_refuses_foreign_output(self):
         with tempfile.TemporaryDirectory() as tmp:

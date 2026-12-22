@@ -4,6 +4,7 @@ Single manifest: site.json. Nothing in the output is hand-written:
   docs pages    <- Markdown listed in site.json (links/anchors rewritten to the output layout)
   course index  <- courses/catalog.json + courses/<id>/<id>.json (shared logic: course_library.py)
   course pages  <- courses/<id>/<id>.json + optional local releases/ (course_library.release_entry)
+                   + optional releases.index.json declared by site.json: releases_index (online releases)
   assets        <- repo files linked from Markdown, copied at the same relative path
 
     python site_build.py                 # build into _site/ (gitignored)
@@ -29,6 +30,7 @@ ROOT = SCRIPT_DIR.parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 import course_library as library  # noqa: E402  (lives beside this script)
+import releases_index  # noqa: E402  (validates releases.index.json)
 
 MARKER = "<!-- Motion Studio site_build.py -->"
 MANIFEST = "site-manifest.json"
@@ -338,6 +340,42 @@ def normalize(path):
     return posixpath.normpath(str(path).replace("\\", "/"))
 
 
+def load_online_releases(root, rel):
+    """Read releases.index.json (site.json: releases_index) -> {course: [view, ...]} newest first.
+
+    A declared but missing file means "no release published yet"; a broken file raises ValueError
+    so CI fails loudly instead of silently dropping download links.
+    """
+    if not rel:
+        return {}
+    clean = normalize(rel.strip())
+    if clean.startswith("../") or clean.startswith("/"):
+        raise ValueError(f"site.json: releases_index escapes the repository: {rel}")
+    path = root / clean
+    if not path.is_file():
+        return {}
+    index = releases_index.load_index(path)
+    grouped = {}
+    for item in index["releases"]:
+        cid, version = item["course"], item["version"]
+        if not (root / "courses" / cid / f"{cid}.json").is_file():
+            raise ValueError(f"releases.index.json: release {item['tag']} names unknown course {cid!r}")
+        package = f"{cid}-{version}-offline.zip"
+        known = [(pattern.format(package=package), label) for pattern, label in library.FILES]
+        files = item["files"]
+        links = [(label, files[pattern]) for pattern, label in known if pattern in files]
+        seen = {pattern for pattern, _ in known}
+        links += [(name, files[name]) for name in sorted(files) if name not in seen]
+        grouped.setdefault(cid, []).append({
+            "version": version,
+            "status": "线上发布 · 附构建回执" if item["receipt"] else "线上发布 · 未附构建回执",
+            "links": links,
+        })
+    for rows in grouped.values():
+        rows.sort(key=lambda row: releases_index.version_key(row["version"]), reverse=True)
+    return grouped
+
+
 class Plan:
     """Everything the render pass needs to agree on: page slugs, course ids, exclusions."""
 
@@ -376,6 +414,9 @@ class Plan:
                 self.course_ids.append(cid)
                 self.course_out[cid] = f"{self.course_slug}/{cid}/index.html"
         self.course_ids.sort()
+        # Online releases come from the committed manifest; load_online_releases guarantees every
+        # referenced course has a source JSON, so no extra course page is needed here.
+        self.online = load_online_releases(self.root, manifest.get("releases_index"))
         self.assets = {}          # repo path -> True (copied to the same relative path)
 
     def excluded(self, repo_path):
@@ -608,6 +649,9 @@ def render_courses_index(plan, infos, categories, assignments):
             releases = plan.releases.get(info["id"], [])
             if releases:
                 chips.append(f'本地 {len(releases)} 个版本')
+            online = plan.online.get(info["id"], [])
+            if online:
+                chips.append(f'线上 {len(online)} 个版本')
             lede = info["subtitle"] or info["summary"] or info["id"]
             cards.append(f'<article class="card"><h3><a href="{escape(href, quote=True)}">{escape(info["title"])}</a></h3>'
                          f'<p>{escape(lede)}</p><ul class="chips">'
@@ -661,11 +705,20 @@ def render_course_page(plan, info, categories, assignments):
                                 f' <small>{len(chapter["steps"])} 步</small></summary>{"".join(inner)}</details>')
         parts.append(f'<h2>章节 <small>{len(info["chapters"])} 章 · {steps} 步</small></h2>' + "".join(chapter_html))
 
+    online = plan.online.get(cid, [])
     releases = plan.releases.get(cid, [])
     release_html = []
+    if online:
+        release_html.append('<p class="small">线上发布：产物由自托管 runner 构建并打包，托管在 GitHub Releases；'
+                            '下载离线 ZIP 解压后打开 index.html 即可离线跟练。清单见 releases.index.json。</p>')
+        for row in online:
+            links = " ".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>' for label, url in row["links"])
+            release_html.append(f'<div class="release"><strong>{escape(row["version"])}</strong> '
+                                f'<small>{escape(row["status"])}</small><div>{links}</div></div>')
     if releases:
         ups = "../" * (out.count("/") + 1)
-        release_html.append('<p class="small">以下版本来自本机 releases/ 目录，仅在本机打开 _site 时有效；对外分发请用离线 ZIP。</p>')
+        release_html.append('<p class="small">本机发布包：来自本机 releases/ 目录，仅在本机打开 _site 时有效；'
+                            '对外分发请用离线 ZIP 或上方线上发布。</p>')
         for _, version, folder in releases:
             entry = library.release_entry(folder, version)
             links = " ".join(
@@ -673,8 +726,8 @@ def render_course_page(plan, info, categories, assignments):
                 for rel, label in entry["files"].items())
             release_html.append(f'<div class="release"><strong>V{escape(version)}</strong> '
                                 f'<small>{escape(entry["status"])}</small><div>{links}</div></div>')
-    else:
-        release_html.append(f'<p class="small">本地尚无发布包。构建：<code>python studio.py build {escape(cid)}</code>，'
+    if not release_html:
+        release_html.append(f'<p class="small">尚无发布包。本地构建：<code>python studio.py build {escape(cid)}</code>，'
                             f'再 <code>python studio.py pack {escape(cid)} --version V1</code>。</p>')
     parts.append("<h2>发布包</h2>" + "".join(release_html))
     return render_shell(plan, out, title, "\n".join(parts), source=f"courses/{cid}/{cid}.json")
@@ -700,6 +753,9 @@ def load_manifest(root):
         raise ValueError("site.json: nav must be a list")
     if not isinstance(data.get("exclude", []), list):
         raise ValueError("site.json: exclude must be a list")
+    if "releases_index" in data and (not isinstance(data["releases_index"], str)
+                                     or not data["releases_index"].strip()):
+        raise ValueError("site.json: releases_index must be a non-empty string")
     return data
 
 
@@ -759,6 +815,10 @@ def build(root=ROOT, releases_dir=None, use_releases=True):
         course_file = f"courses/{cid}/{cid}.json"
         if (root / course_file).is_file():
             inputs[course_file] = sha256((root / course_file).read_bytes()).hexdigest()
+    online_path = manifest.get("releases_index")
+    if online_path and (root / normalize(online_path.strip())).is_file():
+        key = normalize(online_path.strip())
+        inputs[key] = sha256((root / key).read_bytes()).hexdigest()
     for rows in plan.releases.values():
         for _, _, folder in rows:
             receipt = folder / "build-inputs.json"

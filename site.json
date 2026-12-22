@@ -4,6 +4,7 @@
   "tagline": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
   "lang": "zh-CN",
   "output": "_site",
+  "releases_index": "releases.index.json",
   "nav": [
     {
       "title": "开始",
@@ -15,7 +16,7 @@
     },
     {
       "title": "参与",
-      "items": ["CONTRIBUTING", "MODELING", "docs/SITE"]
+      "items": ["CONTRIBUTING", "MODELING", "docs/SITE", "docs/RELEASE-CI"]
     }
   ],
   "docs": [
@@ -27,6 +28,7 @@
     {"source": "docs/SOURCES.md"},
     {"source": "docs/TOPOLOGY_OPS_HANDOFF.md"},
     {"source": "docs/SITE.md"},
+    {"source": "docs/RELEASE-CI.md"},
     {"source": ".github/CONTRIBUTING.md", "slug": "CONTRIBUTING"},
     {"source": "docs/MODELING.md", "slug": "MODELING"},
     {"source": ".github/SECURITY.md", "slug": "SECURITY"},

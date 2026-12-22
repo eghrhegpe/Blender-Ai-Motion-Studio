@@ -14,7 +14,8 @@ SKIP_DIRS = {".git", "build", "releases", "archive", "_site", "__pycache__", ".p
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\n]+)\)")
 HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$")
 SCRIPT = re.compile(r"`python3?\s+([A-Za-z0-9_<][A-Za-z0-9_./<>-]*\.py)")
-DOCS = ("ARCHITECTURE.md", "CLOUD_DEV.md", "COURSE-PACING.md", "PERFORMANCE.md", "SOURCES.md", "SITE.md")
+DOCS = ("ARCHITECTURE.md", "CLOUD_DEV.md", "COURSE-PACING.md", "PERFORMANCE.md", "RELEASE-CI.md",
+        "SOURCES.md", "SITE.md")
 ENTRIES = (".github/CONTRIBUTING.md", ".github/CODE_OF_CONDUCT.md", ".github/SECURITY.md",
            ".github/ACCESSIBILITY.md", "docs/MODELING.md", "docs/START.txt",
            "LICENSE", "docs/LICENSE-SCOPE.md", ".agents/skills/motion-studio-course/SKILL.md")

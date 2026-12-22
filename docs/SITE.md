@@ -20,7 +20,8 @@ python scripts/site_build.py --no-releases   # 忽略本机 releases/（云端 /
 | 文档页 `*.html` | `site.json` 的 `docs` 列表指向的 Markdown | `slug()` 与 `test_docs.py` 的 GitHub 锚点规则一致；链接与 `#锚点` 改写到输出布局 |
 | 课程目录 `courses/index.html` | `courses/catalog.json` + `courses/<id>/<id>.json` | `course_library.load_catalog` / `difficulty` / `source_meta` |
 | 课程页 `courses/<id>/index.html` | 同名课程 JSON 的 title/subtitle/summary/chapters/steps | `course_library.release_entry` / `release_folders` |
-| 发布包列表 | 本机 `releases/<课程>-V<版本>/`（可选） | `course_library.release_entry`，与本机课程库同一套“文件是否齐全 / 是否附回执”判定 |
+| 发布包列表 · 本机 | 本机 `releases/<课程>-V<版本>/`（可选） | `course_library.release_entry`，与本机课程库同一套“文件是否齐全 / 是否附回执”判定 |
+| 发布包列表 · 线上 | 仓库根的 `releases.index.json`（由发版工作流回写，`site.json` 用 `releases_index` 声明） | `releases_index.load_index` 校验清单；链接直接指向 GitHub Release 资产 |
 | 链接到的本地资源 | 被 Markdown 引用的仓库文件，按原相对路径拷贝 | — |
 | `site-manifest.json` | 所有输入与输出的 SHA-256 | 无时间戳，重复构建逐字节一致 |
 
@@ -34,6 +35,7 @@ python scripts/site_build.py --no-releases   # 忽略本机 releases/（云端 /
 | `courses` | 课程目录的 slug 与标题；课程页由 `courses/*/*.json` 自动发现 |
 | `exclude` | 仓库相对路径或通配符；命中目标的链接降级为纯文本、资源不拷贝（用于把内部文件挡在站点外） |
 | `output` | 默认输出目录，`_site` |
+| `releases_index` | 线上发布清单路径（`releases.index.json`）；声明了但文件不存在视为暂无线上发布，清单损坏或指向不存在的课程会直接报错 |
 
 ## 改内容时怎么做
 
@@ -45,6 +47,6 @@ python scripts/site_build.py --no-releases   # 忽略本机 releases/（云端 /
 ## 部署与边界
 
 - `.github/workflows/pages.yml` 在推送到 `master` 或手动触发时运行 `python tests/test_docs.py`、`python tests/test_repo_layout.py`、`python tests/test_site_build.py` 与 `python scripts/site_build.py --no-releases`，用官方 Pages 工作流发布 `_site/`；产出目录不入库。首次启用需在仓库 Settings → Pages 把 Source 设为 GitHub Actions。
-- `releases/` 不在 Git 里。云端构建没有本机产物，课程页只显示课程源与构建命令；本机构建时才会列出 `releases/` 下的版本（这些链接只在 `_site/` 与 `releases/` 同级的本机布局下有效，对外分发仍用离线 ZIP）。
+- `releases/` 不在 Git 里。云端构建（`--no-releases`）只忽略本机目录，仍会读提交进仓库的 `releases.index.json`，在课程页列出线上发布的版本与 GitHub Release 下载链接；本机构建时会额外列出 `releases/` 下的版本（这些相对链接只在 `_site/` 与 `releases/` 同级的本机布局下有效）。线上构建流程、runner 准备与“何时真的需要重建”的判据见 [RELEASE-CI.md](RELEASE-CI.md)。
 - 站点内容继承仓库的[许可范围](LICENSE-SCOPE.md)：公开部署前先确认要公开的页面清单。
 - 不要把生成后的 HTML 手改回仓库，也不要给站点加第二份手写目录或课程元数据。

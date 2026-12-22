@@ -44,7 +44,8 @@ AUDITS = (
 # Core gates: if one fails, stop and return non-zero. Keep this list small and about lesson delivery.
 GATES = (
     ("unit tests", [sys.executable, "-m", "unittest", "tests.test_publish", "tests.test_publish_crash",
-                    "tests.test_course_library", "tests.test_toolchain", "tests.test_run_tests",
+                    "tests.test_course_library", "tests.test_releases_index", "tests.test_release_check",
+                    "tests.test_toolchain", "tests.test_run_tests",
                     "tests.test_camera_track", "tests.test_native_signature", "tests.test_web_track",
                     "tests.test_render_feed", "tests.test_course_lock", "tests.test_geometry_pool",
                     "tests.test_snapshot_rows", "tests.test_cage_motion", "tests.test_cage_surface",

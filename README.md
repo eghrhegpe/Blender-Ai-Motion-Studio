@@ -26,11 +26,11 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 | 学课程、跟练 | [逐帧跟练](#逐帧跟练) · [查看与存放课程](#查看与存放课程) · [START.txt](docs/START.txt) |
 | 写或改课程 | [写一节课](#写一节课) · [命令和显示](#命令和显示) · [建模提示词](docs/MODELING.md) · [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md) |
 | 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [性能显微镜（性能哨兵）与复现](docs/PERFORMANCE.md) · [回归测试](#回归测试) · [贡献指南](.github/CONTRIBUTING.md) |
-| 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](docs/CLOUD_DEV.md) · [素材出处](docs/SOURCES.md) · [静态站](docs/SITE.md) · [许可范围](docs/LICENSE-SCOPE.md) |
+| 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](docs/CLOUD_DEV.md) · [素材出处](docs/SOURCES.md) · [静态站](docs/SITE.md) · [线上构建与发布](docs/RELEASE-CI.md) · [许可范围](docs/LICENSE-SCOPE.md) |
 
 给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数、查看器操作和技术约定仍以本文档为准。
 
-**仓库布局：**根目录只保留入口脚本和仓库级说明：`studio.py`（预览、构建、打包）、`run_tests.py`（回归测试总入口）、`README.md` 与 `LICENSE`。其余文件按职责收拢：`.github/` 放贡献指南、安全策略、行为准则等 GitHub 社区文件与 Pages 工作流，`tests/` 放测试与夹具，`scripts/` 放课程库与静态站生成器，`perf/` 放性能探针、基准脚本与契约，`engine/` 放执行与渲染引擎，`courses/` 放课程源，`docs/` 放建模、架构、许可范围与交接文档。根目录白名单由 `tests/test_repo_layout.py` 阻塞门禁守住；新增顶层条目需同步更新白名单与本段说明。
+**仓库布局：**根目录只保留入口脚本和仓库级声明：`studio.py`（预览、构建、打包）、`run_tests.py`（回归测试总入口）、`README.md`、`LICENSE`，以及两份声明清单 `site.json`（静态站）与 `releases.index.json`（线上发布）。其余文件按职责收拢：`.github/` 放贡献指南、安全策略、行为准则等 GitHub 社区文件与 Pages / 发版工作流，`tests/` 放测试与夹具，`scripts/` 放课程库、静态站生成器与发布清单工具，`perf/` 放性能探针、基准脚本与契约，`engine/` 放执行与渲染引擎，`courses/` 放课程源，`docs/` 放建模、架构、许可范围与交接文档。根目录白名单由 `tests/test_repo_layout.py` 阻塞门禁守住；新增顶层条目需同步更新白名单与本段说明。
 
 **许可：**项目自有源码按 [MIT](LICENSE) 授权；课程、独立文档、图片、视频等不在本次授权内，见[许可范围](docs/LICENSE-SCOPE.md)。
 
@@ -317,7 +317,7 @@ share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta
     python scripts/site_build.py --check         # 与现有 _site/ 逐字节比对，过期返回非零
     python scripts/site_build.py --no-releases   # 公开 / 云端构建：忽略本机 releases/
 
-站点不保存第二份内容：文档页来自 `site.json` 列出的 Markdown，课程目录与课程页来自 `courses/` 课程源，被引用的图片等文件按原相对路径拷贝；产物全部是相对链接、无脚本、无外部资源，可离线打开。输出目录带 `site-manifest.json` 回执（输入输出 SHA-256，无时间戳），重复构建逐字节一致。`python tests/test_site_build.py` 校验确定性、内部链接与锚点、课程页派生、排除规则与 `--check`；`run_tests.py` 默认把它当审计项，`--strict-site` 或 `--strict` 升级为门禁。声明字段、排除规则与 Pages 部署见 [docs/SITE.md](docs/SITE.md)。
+站点不保存第二份内容：文档页来自 `site.json` 列出的 Markdown，课程目录与课程页来自 `courses/` 课程源，被引用的图片等文件按原相对路径拷贝；产物全部是相对链接、无脚本、无外部资源，可离线打开。输出目录带 `site-manifest.json` 回执（输入输出 SHA-256，无时间戳），重复构建逐字节一致。`python tests/test_site_build.py` 校验确定性、内部链接与锚点、课程页派生、排除规则与 `--check`；`run_tests.py` 默认把它当审计项，`--strict-site` 或 `--strict` 升级为门禁。线上成片的自动构建与发布（自托管 runner → GitHub Release → `releases.index.json` → 课程页下载链接），以及“合并冲突后何时真正需要重建”的判据 `scripts/release_check.py`，见 [docs/RELEASE-CI.md](docs/RELEASE-CI.md)。声明字段、排除规则与 Pages 部署见 [docs/SITE.md](docs/SITE.md)。
 
 ### 开发与备份
 
