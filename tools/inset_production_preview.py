@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(ROOT / "tools"))
 import detail_inset  # noqa: E402
+import inset_preview_shared as ips  # noqa: E402
 import semantic_inset_clip_ab as clip_ab  # noqa: E402
 import semantic_inset_shadow as si  # noqa: E402
 import share  # noqa: E402
@@ -146,6 +147,9 @@ def run(course_dir, shadow_json, step_number, out_path, json_path, skip_baseline
         raise FileNotFoundError(video)
     report = json.loads(Path(shadow_json).read_text(encoding="utf8"))
     course_name = meta.get("course") or course_dir.name
+    # Fail closed before layout preflight, plan validation or any ffmpeg process:
+    # the report must belong to this exact build and the current engine/pipeline.
+    provenance = ips.verify_preview_report(course_dir, report, ROOT)
     plan = plan_from_shadow_report(report, step_number, course_name)
     share.set_theme(theme.from_meta(meta.get("theme")))
     steps = meta["steps"]
@@ -275,8 +279,11 @@ def run(course_dir, shadow_json, step_number, out_path, json_path, skip_baseline
             "size": [1080, 1080],
         },
         "plan": {**validated, "shadow_source": plan.get("shadow_source")},
+        "provenance": provenance,
         "validation": {
             "passed": True,
+            "provenance_verified": True,
+            "provenance": "report provenance equals recomputed build files + actual runtime engine/pipeline",
             "layout_preflight_ms": round(preflight_ms, 2),
             "inset_validate_ms": round(validate_ms, 2),
             "layout_preflight": "square: passed",
@@ -366,13 +373,14 @@ def _print_payload(p):
 def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--course-dir", default=str(ROOT / "build" / "goblet" / "output" / "goblet"))
-    cli.add_argument("--shadow-json", default=str(ROOT / "docs" / "media" / "evidence" / "semantic-inset-goblet.json"))
+    cli.add_argument("--shadow-json", default="", help="default: auto-detect docs/media/evidence/semantic-inset-<course>-provenance.json")
     cli.add_argument("--step", type=int, default=12)
     cli.add_argument("--out", default=str(ROOT / "docs" / "media" / "evidence" / "inset-prod-preview-goblet-step12-square.mp4"))
     cli.add_argument("--json", default=str(ROOT / "docs" / "media" / "evidence" / "inset-prod-preview-goblet-step12.json"))
     cli.add_argument("--skip-baseline", action="store_true")
     args = cli.parse_args(argv)
-    payload = run(args.course_dir, args.shadow_json, args.step, args.out, args.json,
+    shadow_json = args.shadow_json or str(ips.default_shadow_report(args.course_dir))
+    payload = run(args.course_dir, shadow_json, args.step, args.out, args.json,
                   skip_baseline=args.skip_baseline)
     _print_payload(payload)
     return 0 if payload["equivalence_round6"]["outside_panel_all_match"] else 1
