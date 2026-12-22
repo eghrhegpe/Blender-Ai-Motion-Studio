@@ -1,6 +1,6 @@
 # 性能显微镜（Performance Microscope）
 
-[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [性能哨兵](PERFORMANCE.md) · [课程节奏](COURSE-PACING.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
+[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [课程节奏](COURSE-PACING.md) · [性能显微镜](PERFORMANCE.md) · [拓扑原语交接](TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
 
 > 本文中的毫秒/秒数是 2026-12-22 云主机（4 核 Linux / 7 GB / llvmpipe）快照，只用于同一台机器上的前后对比。当前数值以 `python perf_probe.py --json` 的输出和 `perf/baseline.json` 为准；回归门禁以 `perf/contracts.json` 的确定性操作次数为准。
 
@@ -126,6 +126,14 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 
 复验：`python -m unittest test_docs`、`python test_viewer_keyboard.py <构建出的 index.html> --chromium <浏览器>`；或 `python run_tests.py --browser` 在临时两步课构建后一起跑。浏览器控制台可直接查看 `viewport.stats` 的累计值。
 
+### 1.9 跟练页内的网格去重
+
+页面快照仍保留原模型键、物体名和出现顺序。坐标、边与三角面数组只有在 JSON 字节相同时才共享一份，打开页面时恢复原来的读法。不舍入坐标、不修改选区、不引入外部资源请求或压缩 API，`lesson.ir.json` 格式与内容不变。小课、不足 10% 的体积收益或包含非标准 JSON 数值时，沿用原页面写法。
+
+裙课实测有 77 份模型快照片段，但分别只有 30 份不同的坐标、11 份边和 10 份三角面数组。另有 304 份动态姿态坐标，全部不同，并未池化。共享的数组是只读数据：以后要编辑，请先复制。页面减小不等于成片渲染变快。
+
+复验：`python -m unittest test_geometry_pool test_web_track`；`python studio.py build skirt` 后可断网从解压目录打开 `index.html` 检查拖动、跳步与选边。
+
 ### 1.10 浏览器确定性性能契约与内存观测（第五轮 A 路）
 
 - **统计字段**：`viewport.stats` 在保留既有 `loads / cacheHits / builds / sceneBuilds / sceneHits / uploads / uploadBytes / pieceFlatBytes / piece*Builds` 的基础上新增：
@@ -142,21 +150,25 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
   - 合成 30 物体 / 17,340 三角面、同一快照 24 个姿态：1 次场景编译 + 23 次命中，但每姿态仍整包上传 `1,456,560 B`（均值/p95/max 相同）；`scratchCapacityBytes=1,357,632 B`、`sceneBytes=1,408,008 B`。这量化了下一步静态 VBO 分离可消除的重复上传。
 - **复验**：`python run_tests.py --browser`（临时两步课执行 `test_viewer_keyboard.py`，含新增 `test_upload_and_memory_contract`、`test_scene_cache_lru_and_memory`）。
 
-### 1.9 跟练页内的网格去重
-
-页面快照仍保留原模型键、物体名和出现顺序。坐标、边与三角面数组只有在 JSON 字节相同时才共享一份，打开页面时恢复原来的读法。不舍入坐标、不修改选区、不引入外部资源请求或压缩 API，`lesson.ir.json` 格式与内容不变。小课、不足 10% 的体积收益或包含非标准 JSON 数值时，沿用原页面写法。
-
-裙课实测有 77 份模型快照片段，但分别只有 30 份不同的坐标、11 份边和 10 份三角面数组。另有 304 份动态姿态坐标，全部不同，并未池化。共享的数组是只读数据：以后要编辑，请先复制。页面减小不等于成片渲染变快。
-
-复验：`python -m unittest test_geometry_pool test_web_track`；`python studio.py build skirt` 后可断网从解压目录打开 `index.html` 检查拖动、跳步与选边。
-
-### 1.10 建模前的查找与选择器
+### 1.11 建模前的查找与选择器
 
 - **Blender 可执行文件查找**：`toolchain._blender_candidates()` 改为按优先级惰性产出安装位置，固定路径命中后不再扫描 HOME（云主机 HOME 的 `listdir` 约 8 ms）。同一台机器、未设 `MOTION_STUDIO_BLENDER`、`/home/user/bin/blender` 存在时，`find_blender()` 中位耗时 38.4→13.6 ms（约 2.8×）；剩余主要成本是必须保留优先级的 `PATH` 查找。`studio.py --help` 整进程墙钟 157→88 ms（含约 50 ms Python 启动，约 1.8×）。
 - **课程名与 Blender 参数延迟解析**：`studio.py` 不再在 argparse 建表时 glob 全部 `courses/*/*.json`（该机器约 21 ms），也不在 `--help`/`pack`/显式 `--blender` 时解析默认 Blender；正常课程只做一次直接文件检查，非法课程名仍列出可选课程并返回 2。正常 preview 的建模前查找从约 59 ms 降到约 15 ms；端到端仍由 Blender 启动、逐步快照和渲染主导，不能把两者相加当作整课加速。
 - **目标选择器 `nearest`**：一次编辑内的多个 `near` 目标共享同一次包围盒扫描；包围盒改为单趟遍历，顶点/边/面中心直接算标量平方距离，仍保留原顺序与并列时先到优先。80×80 网格合成夹具：单目标顶点 4.4→2.0 ms、边 8.3→6.0 ms、面 4.3→2.3 ms；4 个目标顶点 17.6→4.1 ms（约 4×）。真实 T 恤/裙课的控制笼较小，查找本身仅约 7/13 ms，属于可扩展性整理，不构成端到端提速。
 
 复验：`python -m unittest test_toolchain test_studio_timing test_edits`；`python run_tests.py --keep-going`。
+
+### 1.12 静态 VBO 常驻与动态缓冲分离（第五轮 B 路）
+
+- **GPU 层生命周期**：`sceneCache` 里每个静态层首次被用到时上传到独立 VBO（布局为静态三角顶点在前、静态边顶点在后，均按顶点计数 `len/3`），之后同一快照跨姿态、导览提示、隔离/线框/练习切换都直接复用；只有 LRU 淘汰、`replacePiece` 或 WebGL 上下文丢失才 `deleteBuffer` 并扣回 `staticGpuBytes`。
+- **动态缓冲**：`scratch` 与 `dynamicBuffer` 只装活动物体的 10 个绘制分区；同一快照换姿态时不再重复构造或上传静态物体。场景的静态 bounds 仍参与中心/半径计算，保持相机取景不变。
+- **绘制顺序不变**：`plan` 按原分区 k=0..9 生成段列表：bin0 静态三角→活动三角 bin1/2；bin3 先静态边段再动态边段（保持原单缓冲中“静态边在前、活动边在后”的顺序），无实体三角且非线框/练习时仍跳过 bin3；bin6 仍先对全部分段做关闭颜色写入的深度预写，再混合绘制；bin7 静态 ghost 边；bin8/4/9 保持 5 次 pan 偏移描边；bin5 点保持原样。切换 VBO 时重新执行 `vertexAttribPointer`，uniform 查询缓存不受影响。
+- **新增统计**：`staticUploads / staticUploadBytes / dynamicUploads / dynamicUploadBytes / staticGpuBytes / peakStaticGpuBytes`；既有 `uploads / uploadBytes / uploadBytesMax` 统计全部 `gl.bufferData` 调用（冷加载可能为 2 次：静态 VBO + 动态缓冲）。
+- **浏览器回归**：`test_viewer_keyboard.py` 新增 `test_static_vbo_reuse_across_poses`（冷加载静态+动态各 1 次上传，随后同快照换姿态静态上传 0 次、只传动态、画面随姿态变化）；`test_scene_cache_lru_and_memory` 更新为冷快照 2 次上传、LRU 淘汰后重新进入重新上传静态 VBO 且截图一致。
+- **实测（同一云主机 headless Chromium SwiftShader）**：
+  - 真实杯课 178 个 track 姿态：总上传字节 `8,286,792 B`（旧 10,969,512 B，降低 24.5%），`uploads=185`（7 次多物体快照静态 VBO 共 208,656 B + 178 次动态 8,078,136 B），单次上传均值 44,793.5 B、最大 69,120 B（旧均值 61,626.5 B、最大 98,928 B）。
+  - 合成 30 物体 / 17,340 三角面、同一快照 24 姿态：旧版 24 次 × 1,456,560 B = 34,957,440 B；新版 1 次静态 1,408,008 B + 24 次动态 48,552 B = 2,573,256 B（降低 92.6%，13.6×）；热姿态单次上传 48,552 B，是旧版的 1/30；浏览器内姿态耗时中位 4.40→0.50 ms（只作同机参考）。
+  - 像素一致性：杯课 44 姿态遍历 + 12 个代表姿态 × 12 种状态（导览 ghost/无导览、线框、隔离、导览+线框/隔离、三轮选边/已选/误选等）共 188 张 `#model` 截图与基线逐像素 0 差异；其中 9 个代表姿态命中多物体快照的 ghost 透明静态层（bin6/7）。
 
 ## 2. 文件与计数器
 
@@ -166,7 +178,7 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 | `engine/gpu.py`、`engine/film.py`、`engine/cut.py`、`engine/typeface.py`、`engine/lesson_ir.py`、`engine/page.py` | 计数器插桩；第二轮在相同文件内落地零视觉变化优化（见 1.1）。第一轮夹具 19 帧像素 SHA-256 与改动前逐字节一致；第二轮 cup 23 张样张、`.camera-track.npy` 与 page 产物亦逐字节一致。 |
 | `engine/playback.js`、`engine/assist.js`、`engine/viewer.js` | 跟练页运行时：二分查找替代线性扫描、遮挡测试复用投影点列、静态场景层预编译与 scratch 复用；`viewport.stats` 暴露浏览器操作计数（Node/浏览器内等价性已验证）。 |
 | `studio.py` | 阶段编排：`check`/`cut samples`/`page` 通过 `run_track(..., "write"/"read")` 共享同一份相机轨迹；建模前按需解析课程路径和 Blender 路径。 |
-| `engine/toolchain.py`、`engine/mesh_ops.py` | 惰性 Blender 安装位置查找；共享包围盒的选择器查找（见 1.10）。 |
+| `engine/toolchain.py`、`engine/mesh_ops.py` | 惰性 Blender 安装位置查找；共享包围盒的选择器查找（见 1.11）。 |
 | `perf_probe.py` | 统一入口：合成夹具生成、L0 场景、L1 八个探针、硬超时子进程、报告输出、契约初始化。L0 各场景开始前调用 `gpu.reset_upload_cache()` 保证冷测；`--init-contracts` 对已达成的整数 target 自动收紧 ceiling。 |
 | `perf/contracts.json` | L0 确定性上限（ratchet 地板）+ 架构目标；由 `--init-contracts` 从实测生成。 |
 | `perf/baseline.json` | 第二轮优化后标定（云主机 4 核 llvmpipe，独占无并发）的完整机器可读报告。 |
@@ -263,7 +275,7 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 
 ---
 
-## 6. 两轮实测记录（2026-12-22，云主机 4 核 / 7 GB / llvmpipe Mesa 23.2.1）
+## 6. 多轮实测记录（2026-12-22，云主机 4 核 / 7 GB / llvmpipe Mesa 23.2.1）
 
 ### 6.1 第一轮：测量/插桩与测试架构
 
@@ -272,7 +284,7 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 - 视觉回归：对同一合成夹具渲染 19 张帧（含片头、片尾、逐步时间点、BEVEL 放大镜帧），改动前后 `cut.shot/hero` 像素字节 SHA-256 **完全一致**。
 - 本轮只做测量/插桩与测试架构，**未实施优化**；下一轮优化的确定性入口来自 L0 的债与 L1 数据（见 1.1 与第二轮结果）。
 
-### 6.2 第二轮：零视觉变化架构优化（本轮）
+### 6.2 第二轮：零视觉变化架构优化
 
 **契约与探针**
 
@@ -332,7 +344,14 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 - 验证：`python3 -c "import run_tests; print(run_tests.browser_smoke())"` 通过（键盘/驻留/静态复用/字节内存契约/LRU/盲选/播放/转移缓存）；杯课 178 次上传字节均值 61,626.5 B、p95/max 98,928 B；合成 24 姿态整包上传 1,456,560 B/次。
 - 结论：P0 先锁住确定性操作计数和真实字节口径，不设绝对毫秒门禁；下一步 B 路再拆静态 VBO。
 
-### 6.6 第六轮 B 路：`film.cage` 空间分格与逐字节回归
+### 6.6 第五轮 B 路：静态 VBO 常驻与动态缓冲分离
+
+- 改动：`engine/viewer.js` 将静态场景层拆为按快照懒上传的独立 VBO（三角+边按顶点计数分段），动态分区改走 `dynamicBuffer` 与独立 scratch；`draw()` 改为按原 k=0..9 顺序消费静态/动态分段计划，保留 bin3 混合顺序、bin6 深度预写+透明混合、bin7 ghost 边、bin8/4/9 五遍 pan 描边；新增静态/动态上传与 GPU 字节统计，LRU/清空/上下文丢失释放静态 buffer；`test_viewer_keyboard.py` 新增 `test_static_vbo_reuse_across_poses` 并更新 LRU 计数契约。
+- 验证：`python3 run_tests.py --keep-going --strict-perf` 全 PASS；`python3 -c "import run_tests; print(run_tests.browser_smoke())"` 全 PASS；`python3 /tmp/compare_pages.py /tmp/cup_base.html /tmp/cup_b.html` 188 张截图 0 像素差异。
+- 量化：杯课上传字节 10,969,512→8,286,792 B（-24.5%）；合成大场景 34,957,440→2,573,256 B（-92.6%，13.6×），热姿态单次上传 1,456,560→48,552 B（1/30）。
+- 风险：静态 VBO 按 LRU=4 场景数而非字节设限；`scene.tri/edge` CPU 副本仍保留（`sceneBytes` 仍计入）；选区/顶点覆盖仍会重建并重传活动物体动态缓冲（下一路 C 处理）。
+
+### 6.7 第六轮 B 路：`film.cage` 空间分格与逐字节回归
 
 - **改动**：新增 `engine/cage_surface.py` 作为 `film.cage` 的最近面投影实现：目标顶点先按原始字节去重（保留 `-0.0` / NaN payload 区分），再落入均匀网格；每个三角形只在自身 AABB 外扩一格的候选点里求最近点，最近距离仍大于一格的点走全量补算。平局保持最小三角形索引，三角形跨度超过 `SPAN_GUARD_CELLS=4096` 时退回全量候选，防止细长面枚举大量空格。`engine/cage_motion.py::project_surface` 保留作 oracle，逐字节对照。
 - **正确性边界**：发现 NumPy 单行 matvec 与 ≥2 行批量的 FMA/舍入路径相差 1 ULP；因此每次评估批不足两行时复制到两行（仅当调用方原本至少有两个目标顶点），并增加单行候选/单行回退回归。另一处边界是目标点大面积落在网格远处时回退会变慢：预检目标到笼包围盒的距离，若 ≥25% 目标已超出一格（且唯一目标 ≥16），直接执行一次全批基准投影，避免“网格扫描 + 全量回退”双份成本；退化面、零面积面、等距面、连续修改器变形与跨度保护均有字节一致测试。
@@ -345,11 +364,21 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 
 ## 7. 未解决风险与限制
 
+**想再提速，先看约束能松到哪：**
+
+| 约束 / 目标 | 可动的杠杆 | 预期与代价 |
+| --- | --- | --- |
+| 画面允许轻微变化 | 降低 4× 十字超采样、16-tap AO、32 blob 阴影，或 overlay 不再 2× 超采样回读（见下方限制 6） | 单帧估 30–50% 收益；必须重拍视觉基线（`test_focus/practice/transfer` 锁定帧）并显式确认 |
+| 画面必须逐字节不变 | 只做重复工作去重：操作栏复用、面角投影去重、网格组件池化、静态层预编译 | 已落地，剩余空间有限；静态 VBO 分离只降浏览器上传，不降成片 |
+| 想靠并行缩短单门构建 | 按帧分段多进程（`LP_NUM_THREADS=1`）+ ffmpeg 拼接；不同课程可并行（各有锁） | 单课分帧并行未实现；共享 VM 易互相抢核，需先独占实测 |
+| 只改了文案/标题 | 走 `frames <id> --frame ...` 草稿入口，不跑 `build` | 首次仍需导出校验，同快照复用为秒级 |
+| 只是验证没改坏 | L0 契约 + L1 探针（约 15–18 s，≤60 s 预算），不跑 `--full` | 不替代发布前完整构建与打包 |
+
 1. **L1 绝对耗时依赖机器且受并发影响**：上面毫秒数只用于同一台机器前后对比；同一 4 核 VM 上同时跑回归/Blender 会显著拉高 P01/P07/P08 的墙钟（本轮首次基线采集与回归并发时 P08 floor 1048 ms，独占重跑为 752 ms），发布基线必须独占运行并在报告中注明。斜率尚未设硬门禁，后续可按多机数据加"扣除固定成本后 α 上限"。
 2. **计数器依赖插桩点**：如果未来有人在未插桩的新热路径里做重复上传/重复解析/全量扫描，L0 不会自动看到；新增渲染路径时必须同步加 `perf.inc` 并补故障注入测试。当前 `camera`/`layout` 的 `history.scan_steps` 以过滤后列表长度近似计费，`_state` 以调用次数计费（不是实际循环迭代数），语义已在代码注明。
 3. **P08 墙钟仍有噪声**：单次子进程导入时间受共享 4 核 CPU 影响；因此 P08 同时输出确定性的 `import_ops`（`film.data`、`history.scan_steps`）与 ops 斜率作为主证据。
 4. **夹具是合成数据**：文案长度、真实课程步数（skirt 76 步 / bow 78 步）比夹具大一个数量级；本轮在真实 cup preview 上验证了 page 与样张一致性，但全课程（尤其 skirt）导入期绝对耗时仍未完整重跑（此前 skirt preview 曾卡在 check 导入超时，属本轮之外）。
-5. **浏览器跟练页已去静态层重复装配并接入确定性契约，但静态层仍随姿态整包上传**：`viewport.load()` 现在按快照预编译非活动物体静态层并复用 scratch（见 1.8/1.10），`viewport.stats` 提供 `builds/sceneBuilds/sceneHits/uploads/uploadBytes/uploadBytesMax/pieceBytes/sceneBytes/scratchCapacityBytes/evictions/peakCacheBytes` 供 Playwright 断言；每次姿态变化仍重新上传一次 `gl.bufferData`（杯课均值约 61.6 KB、合成大场景均值约 1.46 MB），活动物体的顶点覆盖/选区仍按姿态重建；`pieceBytes` 对弱引用缓存是累计保守值，尚未按字节设硬预算。静态物体仍未拆成独立预上传 VBO；下一条路是把静态 VBO 与动态缓冲拆开，需先确认 draw 顺序和深度/透明混合不变。
+5. **浏览器跟练页已拆静态 VBO 与动态缓冲，但活动物体仍按姿态重传且缓存未按字节限额**：`viewport.load()` 的静态层已上传为按快照懒加载的常驻 VBO（见 1.12），姿态/导览/线框切换只重传活动物体动态缓冲（杯课总上传字节 -24.5%，合成大场景 -92.6%），188 张交互截图 0 像素差异；剩余限制：静态 GPU/CPU 缓存仍按 LRU=4 场景数而非字节预算，`sceneBytes` CPU 副本未释放，`pieceBytes` 仍是保守累计值；活动物体的顶点覆盖/选区/高亮仍会重建并整段上传（下一条路 C 探索选区与几何解耦、跨快照几何共享）。
 6. **视觉保真约束下未动的渲染成本**：主通道 4× 十字超采样 + 16-tap AO + 32 blob 阴影循环（占单帧 `gpu.render` 85 ms 的大头），以及编辑态 overlay 2× 超采样回读（1920×1620 RGBA 回读 28 ms + PIL resize 20 ms，P07 测得 44 ms），改动会改变逐字节/固定帧号基线（`test_focus/practice/transfer` 锁定帧号 23/24/60/61/63/10374/10386），本轮未触碰；若业务允许"画面轻微变化"，这是下一个 30–50% 单帧收益来源，需要显式确认并重拍视觉基线。
 7. **未改的 hero/并行/share 分支**：`hero()` 165 帧仍逐帧完整渲染 3D 动画（渐变与文字是 2D，但 3D 相机/几何逐帧变化，仅缓存 `data(end)` 数据）；多进程渲染（需 `LP_NUM_THREADS=1` + 分帧段 + ffmpeg 拼接，且共享 VM 上易互相抢核）与 `engine/share.py --share` 并行化未实施；share 可选分支仍是 2–3 分钟量级。
 8. **GPU 顶点缓冲高水位**：网格、材质和选区缓冲都按需增长，不再受固定预留值限制。缓冲在进程内不缩小，极端密网格仍受实际内存与显存限制。
@@ -358,7 +387,7 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 
 ## 8. 真实裙课：构建速度和改稿反馈
 
-以下是 2026-12-22 记录的另一组 Linux Blender 4.3.2 / llvmpipe 实跑，不与上面的合成探针耗时混算。
+以下是 2026-12-22 记录的另一组 Linux Blender 4.3.2 / llvmpipe 实跑，不与上面的合成探针耗时混算，也不能与云主机 Blender 5.2.5 或 `docs/COURSE-PACING.md` 的高脚花器记录直接比较。
 
 | 对照 | 结果 | 边界 |
 | --- | --- | --- |
@@ -390,6 +419,28 @@ python studio.py build skirt
 ### 成片合成：复用操作栏与重复面角投影
 
 - 裙课 5,552 个步骤帧中，右侧操作栏实际绘制 1,438 次；进度条、指针及浮层仍逐帧绘制。固定非均匀视口输入的 528 帧 A/B/B/A 合成对照约 2.69–2.74 → 1.19–1.38 秒，不含三维绘制。独立差分覆盖 5,717 个时间轴帧与 300 次乱序跳帧。指定自定义字体时保留直接绘制。
-- 细分、实体化和倒角的过渡投影只查同字节的 XYZ 一次，按原角点顺序还原，不改距离、精度、法线或平局规则。冻结裙课四个过渡的 13,056 个角点合为 2,240 个查询；最近面投影阶段约 3.07 → 0.52 秒，两个输出数组逐字节一致。另一份真实高脚杯快照的细分过渡为 11,136 → 1,858 个查询，冷投影约 4.29 → 0.59 秒，输出同样逐字节一致。以上不是整课构建计时。
+- 细分、实体化和倒角的过渡投影在测过的常规 float64 行布局下复用同字节的 XYZ 查询，按原角点顺序还原。实际投影公式和平局遍历保持不变；特殊布局及批次见本节末的数值护栏。冻结裙课四个过渡的 13,056 个角点合为 2,240 个查询；最近面投影阶段约 3.07 → 0.52 秒，两个输出数组逐字节一致。另一份真实高脚杯快照的细分过渡为 11,136 → 1,858 个查询，冷投影约 4.29 → 0.59 秒，输出同样逐字节一致。以上不是整课构建计时。
 
 复验：`python -m unittest test_cage_motion test_perf_contract`。真实帧可用 `python studio.py frames skirt --frame 165 2640 2757 2886 3518 5716` 在同一冻结快照上核对 `frames.json` 的 RGB 摘要；不要用两次独立 Blender 求值替代同源差分。
+
+### 裙课完整成片同源对照
+
+同一台 Linux 软件渲染机（Blender 4.3.2、llvmpipe LLVM 19.1.7、FFmpeg 7.1.6），先跑 `cb8d7f6`，再跑 `4a2448b`。两次读取同一份 76 步课程、同一份 Blender 求值快照和相机轨迹，输入 SHA-256 在对照期间没有变化；都是 1440×810、30fps、5,717 帧。
+
+| 成片阶段 | 旧版 | 新版 |
+| --- | ---: | ---: |
+| 渲染入口到输出就绪（不含 Blender 导出、几何检查、网页或打包） | 249.23 s | 226.12 s |
+| 帧生成及其 GPU 同步 | 217.81 s | 193.67 s |
+| 向 FFmpeg 写入 RGB（含回压，不等于编码耗时） | 21.56 s | 23.02 s |
+
+有声、静音 MP4 各自逐字节相同。单轮 A/B 的成片阶段少约 23 秒（9.3%）；不外推到其他机器，也不把随后修复 `python -O` 等待编码器的改动算作提速。
+
+复测用两个独立检出，在同一冻结输出目录串行运行各自的 `engine/render.py skirt.json`，设置 `MOTION_STUDIO_RUN_TRACK=read`、`MOTION_STUDIO_RENDER_STATS=1`。每轮单独保留日志、`lesson.mp4` 和 `silent.mp4`，用 `cmp` 对照，避免第二轮覆盖第一轮。
+
+### 分格投影复核：先保留参考路径
+
+同一 Blender 4.3.2 / NumPy 2.5.4 云端环境，固定灯、FILL 花器、裙课的十个修改器过渡，对去重全扫描与实验分格做单线程 A/B/B/A 比较。实际样本的投影点和法线逐字节一致。最大花器实体化局部约 3.37 → 0.48 秒，台灯倒角约 1.68 → 0.44 秒；这些是冷投影，不是整课加速。
+
+但合成反例已证实：NumPy 的矩阵向量乘法随数据类型、布局和批次变化，可能使近等距面选到另一条法线；实验分格甚至在默认 32 格时也出现过。生产路径不启用分格。不要以新候选作为旧输出的验收真值；以原全批次 `_project_surface` 作参照，运行 `python -m unittest test_cage_motion test_cage_surface`。跨 Windows/BLAS 尚未复测。
+
+本轮在现有主线另行确证了单目标去重、float32 和列优先布局的变化，因此生产去重仅限原生 float64 行优先 XYZ（含普通跨列步幅）且至少两个唯一查询；其他输入直接保留原批次。本机对上述十个实际修改器快照，去重路径与未去重参考的完整投影点、法线也均逐字节一致。

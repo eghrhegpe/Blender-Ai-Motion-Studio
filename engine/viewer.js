@@ -46,13 +46,20 @@ const viewport=gl&&(()=>{
  gl.useProgram(program)
  const uniforms={}
  const loc=k=>Object.hasOwn(uniforms,k)?uniforms[k]:uniforms[k]=gl.getUniformLocation(program,k)
- gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
- gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0)
+ const dynamicBuffer=gl.createBuffer(), bound={buffer:null}
+ function useBuffer(buffer){
+  if(buffer===bound.buffer)return
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
+  gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0)
+  bound.buffer=buffer
+ }
+ gl.enableVertexAttribArray(0)
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.polygonOffset(1,1)
- let az,el,zoom,pan,frame,center,radius,batches=[],wire=false,solo=false
+ let az,el,zoom,pan,frame,center,radius,batches=[],staticPart=null,plan=[],wire=false,solo=false
  const stats={loads:0,cacheHits:0,builds:0,sceneBuilds:0,sceneHits:0,uploads:0,uploadBytes:0,
-  uploadBytesMax:0,pieceBoundsBuilds:0,pieceTriBuilds:0,pieceEdgeBuilds:0,pieceFlatBytes:0,
-  pieceBytes:0,sceneBytes:0,scratchCapacityBytes:0,evictions:0,peakCacheBytes:0}
+  uploadBytesMax:0,staticUploads:0,staticUploadBytes:0,dynamicUploads:0,dynamicUploadBytes:0,
+  staticGpuBytes:0,peakStaticGpuBytes:0,pieceBoundsBuilds:0,pieceTriBuilds:0,pieceEdgeBuilds:0,
+  pieceFlatBytes:0,pieceBytes:0,sceneBytes:0,scratchCapacityBytes:0,evictions:0,peakCacheBytes:0}
  function notePeak(){
   const total=stats.pieceBytes+stats.sceneBytes+stats.scratchCapacityBytes
   if(total>stats.peakCacheBytes)stats.peakCacheBytes=total
@@ -122,17 +129,39 @@ const viewport=gl&&(()=>{
   const tri=new Float32Array(triLen),edge=new Float32Array(edgeLen)
   let to=0,eo=0
   for(const g of gs){tri.set(g.triFlat,to);to+=g.triFlat.length;edge.set(g.edgeFlat,eo);eo+=g.edgeFlat.length}
-  const scene={tri,edge,hasBounds:true,lo,hi}
+  const scene={tri,edge,hasBounds:true,lo,hi,buffer:null,gpuBytes:0}
   sceneCache.set(key,scene)
   stats.sceneBytes+=tri.byteLength+edge.byteLength
   notePeak()
   while(sceneCache.size>SCENE_CACHE_MAX){
    const [oldKey,old]=sceneCache.entries().next().value
    sceneCache.delete(oldKey)
+   if(old.buffer){
+    gl.deleteBuffer(old.buffer)
+    stats.staticGpuBytes-=old.gpuBytes
+    old.buffer=null;old.gpuBytes=0
+   }
    stats.sceneBytes-=old.tri.byteLength+old.edge.byteLength
    stats.evictions++
   }
   return scene
+ }
+ function sceneBuffer(scene){
+  if(!scene.tri.length&&!scene.edge.length)return null
+  if(!scene.buffer){
+   const data=new Float32Array(scene.tri.length+scene.edge.length)
+   data.set(scene.tri,0);data.set(scene.edge,scene.tri.length)
+   const buffer=gl.createBuffer();useBuffer(buffer)
+   const bytes=data.byteLength
+   gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
+   scene.buffer=buffer;scene.gpuBytes=bytes
+   stats.staticUploads++;stats.staticUploadBytes+=bytes
+   stats.uploads++;stats.uploadBytes+=bytes
+   if(bytes>stats.uploadBytesMax)stats.uploadBytesMax=bytes
+   stats.staticGpuBytes+=bytes
+   if(stats.staticGpuBytes>stats.peakStaticGpuBytes)stats.peakStaticGpuBytes=stats.staticGpuBytes
+  }
+  return {buffer:scene.buffer,triLen:scene.tri.length/3,edgeLen:scene.edge.length/3}
  }
  const btn=id=>document.querySelector('#'+id)
  let auto=true,guide=null,depth=1,manual=false
@@ -141,7 +170,12 @@ const viewport=gl&&(()=>{
  const assist=createAssist(canvas,btn('help'))
  let surface,targets3d=[],result,assistView
  let wide=0,baseDepth=1,buffered=null
- canvas.addEventListener('webglcontextlost',()=>{buffered=null})
+ canvas.addEventListener('webglcontextlost',event=>{
+  if(event?.preventDefault)event.preventDefault()
+  buffered=null
+  for(const scene of sceneCache.values()){scene.buffer=null;scene.gpuBytes=0}
+  stats.staticGpuBytes=0
+ })
  function travel(f,force=false){
   const [n,pose]=frame
   if(!auto||!pose||!center)return
@@ -165,8 +199,12 @@ const viewport=gl&&(()=>{
  // Course pieces are immutable; migration questions explicitly replace one piece.
  function replacePiece(key,rows){
   pieces[key]=rows
+  for(const scene of sceneCache.values())if(scene.buffer){
+   gl.deleteBuffer(scene.buffer)
+   scene.buffer=null;scene.gpuBytes=0
+  }
   sceneCache.clear()
-  stats.sceneBytes=0
+  stats.sceneBytes=0;stats.staticGpuBytes=0
   buffered=null
  }
  function load(n,pose){
@@ -181,7 +219,8 @@ const viewport=gl&&(()=>{
   if(!manual)orient()
   wide=0
   if(!all.length){
-   buffered=null;center=null;batches=[];gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+   buffered=null;center=null;batches=[];staticPart=null;plan=[]
+   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
    btn('object').textContent='空场景'
    return
   }
@@ -194,6 +233,7 @@ const viewport=gl&&(()=>{
    stats.cacheHits++
    center=buffered.center;radius=buffered.radius
    surface=buffered.surface;targets3d=buffered.targets3d
+   staticPart=buffered.staticPart;batches=buffered.batches;plan=buffered.plan
   }else{
    stats.builds++
    buffered=null
@@ -209,8 +249,6 @@ const viewport=gl&&(()=>{
    const scene=sceneData(sceneKey,staticObjects)
    const staticGhost=active&&!!guide
    const counts=[0,0,0,0,0,0,0,0,0,0]
-   counts[staticGhost?6:0]+=scene.tri.length
-   counts[staticGhost?7:3]+=scene.edge.length
    if(scene.hasBounds)for(let k=0;k<3;k++){lo[k]=scene.lo[k];hi[k]=scene.hi[k]}
    let verts=null,g=null,tris=null,edges=null,vs=[],es=[],fs=[],targets=new Set(),picked=null
    if(active){
@@ -252,14 +290,12 @@ const viewport=gl&&(()=>{
    radius=Math.max(.00001,Math.hypot(...hi.map((x,k)=>x-lo[k]))/2)
    const start=new Array(10);let total=0
    for(let k=0;k<10;k++){start[k]=total;total+=counts[k]}
-   if(!scratch||scratch.length<total){
+   if(total&&(!scratch||scratch.length<total)){
     scratch=new Float32Array(total)
     stats.scratchCapacityBytes=scratch.byteLength
     notePeak()
    }
    const pos=start.slice()
-   if(scene.tri.length){const bin=staticGhost?6:0;scratch.set(scene.tri,pos[bin]);pos[bin]+=scene.tri.length}
-   if(scene.edge.length){const bin=staticGhost?7:3;scratch.set(scene.edge,pos[bin]);pos[bin]+=scene.edge.length}
    if(active){
     const faces=new Set(fs),lines=new Set(es)
     if(verts===g.base&&(exercise||!faces.size)){
@@ -303,12 +339,28 @@ const viewport=gl&&(()=>{
      scratch[p]=v[0];scratch[p+1]=v[1];scratch[p+2]=v[2];pos[5]=p+3
     }
    }
-   const data=scratch.subarray(0,total),bytes=total*4
-   stats.uploads++;stats.uploadBytes+=bytes
-   if(bytes>stats.uploadBytesMax)stats.uploadBytesMax=bytes
-   gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
+   const gpu=sceneBuffer(scene)
+   staticPart=gpu?{buffer:gpu.buffer,triLen:gpu.triLen,edgeLen:gpu.edgeLen,ghost:staticGhost}:null
+   if(total){
+    const data=scratch.subarray(0,total),bytes=total*4
+    useBuffer(dynamicBuffer)
+    stats.dynamicUploads++;stats.dynamicUploadBytes+=bytes
+    stats.uploads++;stats.uploadBytes+=bytes
+    if(bytes>stats.uploadBytesMax)stats.uploadBytesMax=bytes
+    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
+   }
    batches=start.map((f,k)=>[f/3,counts[k]/3])
-   if(!gl.isContextLost())buffered={key,center,radius,surface,targets3d}
+   plan=[]
+   for(let k=0;k<10;k++){
+    const segs=[]
+    if(staticPart){
+     if(k===(staticPart.ghost?6:0)&&staticPart.triLen)segs.push([staticPart.buffer,0,staticPart.triLen])
+     if(k===(staticPart.ghost?7:3)&&staticPart.edgeLen)segs.push([staticPart.buffer,staticPart.triLen,staticPart.edgeLen])
+    }
+    if(batches[k][1])segs.push([dynamicBuffer,batches[k][0],batches[k][1]])
+    plan.push(segs)
+   }
+   if(!gl.isContextLost())buffered={key,center,radius,surface,targets3d,staticPart,batches,plan}
   }
   depth=radius
   baseDepth=depth*2
@@ -341,8 +393,10 @@ const viewport=gl&&(()=>{
    })
    assistView=exercise?null:view
   }
-  batches.forEach(([start,count],k)=>{
-   if(!count||k===3&&!wire&&!exercise?.round&&batches.slice(0,3).some(b=>b[1]))return
+  const solidTris=(staticPart&&!staticPart.ghost&&staticPart.triLen>0)||batches.slice(0,3).some(b=>b[1])
+  plan.forEach((segments,k)=>{
+   if(!segments.length||k===3&&!wire&&!exercise?.round&&solidTris)return
+   const drawSegments=mode=>segments.forEach(([buffer,start,count])=>{useBuffer(buffer);gl.drawArrays(mode,start,count)})
    const solid=k<3||k===6
    gl.uniform1f(loc('opacity'),1)
    if(solid)gl.enable(gl.POLYGON_OFFSET_FILL);else gl.disable(gl.POLYGON_OFFSET_FILL)
@@ -353,14 +407,14 @@ const viewport=gl&&(()=>{
     // Depth prepass keeps overlapping transparent shells at uniform opacity.
     if(k===6){
      gl.colorMask(false,false,false,false)
-     gl.drawArrays(gl.TRIANGLES,start,count)
+     drawSegments(gl.TRIANGLES)
      gl.colorMask(true,true,true,true)
     }
     gl.enable(gl.BLEND)
     gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
     gl.uniform1f(loc('opacity'),k===6?.22+.78*wide:wire?.42:.17*(1-wide))
     gl.depthMask(false)
-    gl.drawArrays(solid?gl.TRIANGLES:gl.LINES,start,count)
+    drawSegments(solid?gl.TRIANGLES:gl.LINES)
     gl.depthMask(true);gl.disable(gl.BLEND)
    }else if(k===8||k===4||k===9){
     const width=k===8?(exercise?2.2:1.5+2.4*pulse):k===9?2.4:1.6
@@ -368,10 +422,10 @@ const viewport=gl&&(()=>{
     if(k===4&&result)gl.uniform3f(loc('tint'),.26,1,.82)
     for(const [x,y] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){
      gl.uniform2f(loc('pan'),pan[0]+x*width/w,pan[1]+y*width/h)
-     gl.drawArrays(gl.LINES,start,count)
+     drawSegments(gl.LINES)
     }
     gl.uniform2fv(loc('pan'),pan)
-   }else gl.drawArrays(solid?gl.TRIANGLES:k===5?gl.POINTS:gl.LINES,start,count)
+   }else drawSegments(solid?gl.TRIANGLES:k===5?gl.POINTS:gl.LINES)
   })
  }
  new ResizeObserver(()=>{

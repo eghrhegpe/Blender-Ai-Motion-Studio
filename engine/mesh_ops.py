@@ -123,21 +123,35 @@ def edit(ob,step,previous):
         bm=bmesh.from_edit_mesh(ob.data)
     if op in ('VERT','EDGE','FACE','CUT','LOOP','RING'):
         if op=='FACE':
+            bm.normal_update()
             normal=step['normal'] or '+Z'
             k='XYZ'.index(normal[-1])
             sign=-1 if normal.startswith('-') else 1
-            faces=[f for f in bm.faces if f.normal[k]*sign>.999]
-            item=nearest(bm,faces,step) if step['near'] else max(faces,key=lambda f:sign*center(f)[k])
-            bm.faces.active=item
-            chosen=[item]
-            focus=world@center(item)
-            if step['near']:
-                # near selects both the face and the click point on it; keeps a target clear of an occluding stem or hub.
-                extent=[(min(v.co[j] for v in bm.verts),max(v.co[j] for v in bm.verts)) for j in range(3)]
-                hint=Vector([lo+(hi-lo)*(x+1)/2 for (lo,hi),x in zip(extent,step['near'])])
-                p0=hint-item.normal*item.normal.dot(hint-item.calc_center_median())
-                if all((l.link_loop_next.vert.co-l.vert.co).cross(p0-l.vert.co).dot(item.normal)>=-1e-6 for l in item.loops):
-                    focus=world@p0
+            thr=step.get('normal_tol',.999)
+            faces=[f for f in bm.faces if f.normal[k]*sign>thr]
+            if not faces:raise ValueError('No face matches normal filter')
+            near=step['near']
+            targets=near if near and isinstance(near[0],list) else [near]
+            box=bounds(bm)
+            picked=[]
+            for t in targets:
+                sub=dict(step);sub['near']=t
+                f=nearest(bm,faces,sub,box) if t else max(faces,key=lambda f:sign*center(f)[k])
+                if f not in picked:picked.append(f)
+            bm.faces.active=picked[0]
+            chosen=picked
+            if near:
+                # The click lands at the near point, not at an occluded face center.
+                lo,hi=box
+                hint=Vector([lo[a]+(hi[a]-lo[a])*(targets[0][a]+1)/2 for a in range(3)])
+                face=picked[0];n=face.normal
+                p=hint-n*n.dot(hint-center(face))
+                if all((l.link_loop_next.vert.co-l.vert.co).cross(p-l.vert.co).dot(n)>=-1e-6 for l in face.loops):
+                    focus=world@p
+                else:
+                    focus=world@center(face)
+            else:
+                focus=world@center(picked[0])
         else:
             near=step['near']
             targets=near if near and isinstance(near[0],list) else [near]
@@ -191,6 +205,15 @@ def edit(ob,step,previous):
         for v in selected:v.select_set(v in keep)
         bm.select_flush_mode()
         focus=world@c
+    if op=='DEL':
+        mesh.select_mode(type='FACE')
+        bm=bmesh.from_edit_mesh(ob.data)
+        faces=[f for f in bm.faces if f.select]
+        if not faces:raise ValueError('Select faces before DEL')
+        focus=world@(sum((center(f) for f in faces),Vector())/len(faces))
+        bmesh.update_edit_mesh(ob.data)
+        mesh.delete(type='FACE')
+        bm=bmesh.from_edit_mesh(ob.data)
     if op=='I':mesh.inset(thickness=float(args[0]),depth=0,use_even_offset=True)
     if op=='E':
         delta=Vector([float(args[1]) if k==args[0] else 0 for k in 'XYZ'])

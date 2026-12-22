@@ -1,6 +1,6 @@
 # 云端开发环境（Linux 云主机）交接
 
-[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [性能哨兵](PERFORMANCE.md) · [课程节奏](COURSE-PACING.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
+[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [课程节奏](COURSE-PACING.md) · [性能显微镜](PERFORMANCE.md) · [拓扑原语交接](TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
 
 > 这是某台特定 Linux 云主机的交接快照（固定路径、密钥指纹与已装版本会随环境变化）。换机或环境变动时，依赖与复现要求以 [README](../README.md) 和 [贡献指南](../CONTRIBUTING.md) 为准。
 
@@ -85,11 +85,11 @@ cd /home/user/motion-studio
 # 看一节课的封面/关键帧（不渲染成片，最快）
 python3 studio.py preview cup
 
-# 完整构建 + 打包离线包（以两步合成课为例见 run_tests.py；正式课如 cup/chair/bow）
+# 完整构建 + 打包离线包（以两步合成课为例见 run_tests.py；正式课见 courses/，如 cup/chair/bow）
 python3 studio.py build cup
 python3 studio.py pack cup --version V1
 
-# 跨平台测试入口（默认档约 6 分钟；加 --browser 约 7 分钟：不需要预构建成品）
+# 跨平台测试入口（默认档约数分钟，随套件增长变化，以本机日志为准；加 --browser 追加两步合成课构建与浏览器冒烟）
 python3 run_tests.py
 python3 run_tests.py --browser   # 追加：两步合成课构建 + 真实浏览器键盘/回放冒烟
 python3 run_tests.py --full      # 追加：test_lessons.py 完整构建 cup/chair/desk/bow（软件渲染很慢）

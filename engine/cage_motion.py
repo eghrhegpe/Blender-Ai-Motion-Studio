@@ -24,9 +24,23 @@ def _unique_targets(pos):
     return coords[first], inverse
 
 
+def _row_major_xyz(a):
+    """Accept native float64 rows such as the strided XYZ view of mesh data."""
+    return (a.dtype == np.dtype(np.float64) and a.strides[-1] == a.itemsize
+            and all(outer >= inner * count
+                    for outer, inner, count in zip(a.strides, a.strides[1:], a.shape[1:])))
+
+
 def project_surface(triangles, normals, pos):
-    """Project each exact target once without changing source face or tie order."""
+    """Reuse repeated corners while retaining the original source face order."""
+    # A dtype or layout change can pick different BLAS arithmetic near a tie.
+    if not all(_row_major_xyz(a) for a in (triangles, normals, pos)):
+        return _project_surface(triangles, normals, pos)
     targets, inverse = _unique_targets(pos)
+    if inverse is not None and len(targets) == 1:
+        # One-row matmul can use a different dot-product kernel; rounding
+        # near an equidistant face can change the selected normal.
+        targets, inverse = pos, None
     points, face_normals = _project_surface(triangles, normals, targets)
     if inverse is None:
         return points, face_normals

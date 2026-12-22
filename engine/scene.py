@@ -30,7 +30,7 @@ presets={
  'FLOOP':('Alt+左键',['按住 Alt 单击目标排的面，选中整圈']),
  'FADD':('Shift+Alt+左键',['按住 Shift+Alt 单击另一排，加选整圈']),
  'DESEL':('Alt+A 取消全选',['按 Alt+A 取消全选','顶点全部取消选中'])}
-edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT','CUT'})|{'BEVEL','I','E','PS','SPLIT','CUT','ECREASE','VCREASE','SOFT','TS','CREASE','PG','DUPE','SEP','DESEL','FILL','DELETE_FACE'}
+edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT','CUT'})|{'BEVEL','I','E','PS','SPLIT','CUT','ECREASE','VCREASE','SOFT','TS','CREASE','PG','DUPE','SEP','DESEL','DEL','FILL','DELETE_FACE'}
 materials=L.get('materials',[])
 if len(materials)>8:raise ValueError('At most 8 materials')
 for m in materials:
@@ -42,7 +42,7 @@ def compile_step(row,r):
  if 'near' in row:
   near=row['near']
   pts=near if near and isinstance(near[0],list) else [near]
-  if (len(pts)!=1 and op not in ('VERT','EDGE')) or any(len(p)!=3 or any(not -1<=x<=1 for x in p) for p in pts):
+  if (len(pts)!=1 and op not in ('VERT','EDGE','FACE')) or any(len(p)!=3 or any(not -1<=x<=1 for x in p) for p in pts):
    raise ValueError('near must contain three normalized coordinates')
  if 'cuts' in row and (op!='CUT' or isinstance(row['cuts'],bool) or not isinstance(row['cuts'],int) or not 1<=row['cuts']<=5):
   raise ValueError('cuts requires CUT and 1..5')
@@ -67,6 +67,8 @@ def compile_step(row,r):
   raise ValueError('axis requires an edge selector and X, Y or Z')
  if 'normal' in row and (op!='FACE' or row['normal'] not in ('+X','-X','+Y','-Y','+Z','-Z')):
   raise ValueError('normal requires FACE and a signed local axis')
+ if 'normal_tol' in row and (op!='FACE' or isinstance(row['normal_tol'],bool) or not isinstance(row['normal_tol'],(int,float)) or not math.isfinite(row['normal_tol']) or not 0<row['normal_tol']<=1):
+  raise ValueError('normal_tol requires FACE and a number in (0,1]')
  if row.get('boundary') and op!='LOOP':
   raise ValueError('boundary is only valid on LOOP')
  if op in (*primitives,*(k for k in presets if k!='CUT')) and args:raise ValueError(cmd)
@@ -105,8 +107,9 @@ def compile_step(row,r):
   keys=['右键','平滑着色']
   hints=hints or ['在模型上点右键','选「平滑着色」']
  elif op=='MIRROR':
+  if len(args)>1 or (args and (not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or float(args[0])<=0)):raise ValueError(cmd)
   keys=['扳手','添加修改器','镜像']
-  hints=hints or ['打开修改器面板','点击「添加修改器」','选镜像，只开 X 轴']
+  hints=hints or (['打开修改器面板','点击「添加修改器」','选镜像，只开 X 轴并开启合并'] if args else ['打开修改器面板','点击「添加修改器」','选镜像，只开 X 轴'])
  elif op=='SOLIDIFY':
   t=args[0] if args else '0.025'
   if len(args)>1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',t) or float(t)<=0:raise ValueError(cmd)
@@ -164,6 +167,10 @@ def compile_step(row,r):
   if args:raise ValueError(cmd)
   keys=['P','分离','选中项']
   hints=hints or ['打开分离菜单','选「分离」','选「选中项」']
+ elif op=='DEL':
+  if args:raise ValueError(cmd)
+  keys=['X','F']
+  hints=hints or ['按 X 打开删除菜单','按 F 选「面」删除选中面']
  elif op=='FILL':
   if args:raise ValueError(cmd)
   keys=['F']
@@ -227,11 +234,11 @@ def compile_step(row,r):
    hints=hints or ['开启比例编辑','移动选中顶点','沿 '+args[0]+' 轴',('上移 ' if float(args[1])>0 else '下移 ')+str(abs(float(args[1])))+' 米','确认']
  else:raise ValueError(cmd)
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
- return dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))
+ return dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
  "PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"PICK":2.4,"WIRE":3.2,
  "TS":2.8,"CREASE":2.8,"PG":3.4,"RING":2.6,"FLOOP":2.6,"FADD":2.6,"DUPE":2.8,"SEP":3.8,
- "SUBLEVEL":2.4,"BEVMOD":3.2,"LINKMAT":2.6,"FILL":2.8,"DELETE_FACE":2.8}.get(op,2)
+ "SUBLEVEL":2.4,"BEVMOD":3.2,"LINKMAT":2.6,"DEL":2.6,"FILL":2.8,"DELETE_FACE":2.8}.get(op,2)
 def number(v):return not isinstance(v,bool) and isinstance(v,(int,float)) and math.isfinite(v)
 def vector3(v):return isinstance(v,list) and len(v)==3 and all(number(x) for x in v)
 def axis(v):return isinstance(v,str) and v in ('X','Y','Z')
@@ -243,12 +250,21 @@ for c,ch in enumerate(R):
   if not isinstance(exp,dict) or not exp:raise ValueError('must map object names to checks')
   for name,spec in exp.items():
    if not isinstance(name,str) or not name or not isinstance(spec,dict) or not spec:raise ValueError('each object needs a non-empty check')
-   unknown=set(spec)-{'size','center','tol','symmetric','waist','notch','modifiers','rays'}
+   unknown=set(spec)-{'size','center','tol','symmetric','waist','notch','topology','modifiers','rays'}
    if unknown:raise ValueError('unsupported field '+', '.join(sorted(unknown)))
    if 'size' in spec and (not vector3(spec['size']) or any(x<=0 for x in spec['size'])):raise ValueError('size must be three positive numbers')
    if 'center' in spec and not vector3(spec['center']):raise ValueError('center must be three numbers')
    if 'tol' in spec and (not number(spec['tol']) or spec['tol']<=0):raise ValueError('tol must be a positive number')
    if 'symmetric' in spec and (not isinstance(spec['symmetric'],list) or not spec['symmetric'] or any(not axis(a) for a in spec['symmetric'])):raise ValueError('symmetric must list X, Y or Z')
+   if 'topology' in spec:
+    topo=spec['topology']
+    if not isinstance(topo,dict) or not topo:raise ValueError('topology must be a non-empty object')
+    unknown_t=set(topo)-{'components','boundaries','euler','nonmanifold_edges','degenerate_faces','self_intersections'}
+    if unknown_t:raise ValueError('unsupported topology field '+', '.join(sorted(unknown_t)))
+    for key,value in topo.items():
+     if isinstance(value,bool) or not isinstance(value,int):raise ValueError('topology.'+key+' must be an integer')
+     if key=='components' and value<1:raise ValueError('topology.components must be at least 1')
+     if key in ('boundaries','nonmanifold_edges','degenerate_faces','self_intersections') and value<0:raise ValueError('topology.'+key+' must be non-negative')
    if 'modifiers' in spec:
     mods=spec['modifiers']
     if not isinstance(mods,list) or any(not isinstance(m,str) or not re.fullmatch(r'[A-Z][A-Z0-9_]*',m) for m in mods):raise ValueError('modifiers must list modifier type names')

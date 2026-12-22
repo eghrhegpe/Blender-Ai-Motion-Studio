@@ -30,6 +30,13 @@ DIVISIONS = 32
 SPAN_GUARD_CELLS = 4096
 
 
+def _row_major_xyz(a):
+    """Accept native float64 rows such as the strided XYZ view of mesh data."""
+    return (a.dtype == np.dtype(np.float64) and a.strides[-1] == a.itemsize
+            and all(outer >= inner * count
+                    for outer, inner, count in zip(a.strides, a.strides[1:], a.shape[1:])))
+
+
 def _unique_targets(pos):
     """Group only identical XYZ bytes; keep signed zeros and NaN payloads distinct."""
     if len(pos) < 2:
@@ -84,6 +91,26 @@ def closest_cage_surface(A, N, P, divisions=DIVISIONS, stats=None):
     timing = stats is not None
     t_start = time.perf_counter() if timing else 0.0
     A = np.asarray(A); N = np.asarray(N); P = np.asarray(P)
+    if not all(_row_major_xyz(a) for a in (A, N, P)):
+        # Other dtypes/layouts can select a different BLAS kernel; delegate to the
+        # original batch-preserving oracle rather than guessing its rounding.
+        try:
+            from .cage_motion import project_surface
+        except ImportError:
+            from cage_motion import project_surface
+        start = time.perf_counter() if timing else 0.0
+        points, normals = project_surface(A, N[:, 0], P)
+        if stats is not None:
+            done = time.perf_counter()
+            stats.update(
+                triangles=len(A), points_total=len(P), points_unique=len(P),
+                divisions=divisions, mode="delegated", occupied_cells=0,
+                cell_entries=0, candidate_tests=len(A)*len(P), fallback_points=0,
+                fallback_tests=0, dense_triangles=len(A), max_candidates_per_triangle=len(P),
+                max_triangle_cells=0, cell_size=0.0, index_build_s=0.0,
+                search_s=done-start, total_s=done-start, candidate_p50=len(P),
+                candidate_p90=len(P), candidate_p99=len(P))
+        return points, normals
     nz = N[:, 0]/np.maximum(np.linalg.norm(N[:, 0], axis=1, keepdims=True), 1e-9)
     points_total = len(P)
     triangles = len(A)
