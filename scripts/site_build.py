@@ -90,6 +90,47 @@ def first_heading(text, level=1):
     return None
 
 
+def markdown_lead(text, limit=104):
+    """First prose paragraph of a Markdown doc, stripped to a short card summary."""
+    fence = None
+    blocks, current = [], []
+    def flush():
+        if current:
+            blocks.append(" ".join(current))
+            current.clear()
+    for line in text.splitlines():
+        m = FENCE.match(line)
+        if m:
+            flush()
+            char = m.group(1)[0]
+            fence = None if fence == char else (fence or char)
+            continue
+        if fence:
+            continue
+        if not line.strip():
+            flush()
+            continue
+        stripped = line.strip()
+        if HEADING.match(stripped) or HR.match(stripped) or stripped.startswith("|"):
+            flush()
+            continue
+        if stripped.startswith(">") or LIST_ITEM.match(stripped):
+            flush()
+            continue
+        current.append(stripped)
+    flush()
+    for block in blocks:
+        if re.fullmatch(r"(\s*\[[^\]]+\]\([^)]+\)\s*[·|/]?\s*)+", block):
+            continue
+        cleaned = re.sub(r"\s+", " ", plain(block)).strip()
+        if len(cleaned) < 8:
+            continue
+        if len(cleaned) > limit:
+            cleaned = cleaned[:limit - 1].rstrip() + "…"
+        return cleaned
+    return ""
+
+
 def split_table_row(line):
     s = line.strip()
     if s.startswith("|"):
@@ -264,12 +305,17 @@ class Markdown:
 
                 def cell_html(tag, text, col):
                     style = f' style="text-align:{align[col]}"' if col < len(align) and align[col] else ""
-                    return f"<{tag}{style}>{self.inline(text)}</{tag}>"
+                    label = ""
+                    if tag == "td":
+                        raw_label = head[col] if col < len(head) else ""
+                        label = f' data-label="{escape(plain(raw_label), quote=True)}"'
+                    return f"<{tag}{style}{label}>{self.inline(text)}</{tag}>"
 
                 thead = "".join(cell_html("th", c, k) for k, c in enumerate(head))
                 rows = "".join("<tr>" + "".join(cell_html("td", c, k) for k, c in enumerate(row)) + "</tr>"
                                for row in body)
-                out.append(f"<table><thead><tr>{thead}</tr></thead><tbody>{rows}</tbody></table>")
+                out.append(f'<div class="table-scroll" role="region" aria-label="表格" tabindex="0">'
+                           f'<table><thead><tr>{thead}</tr></thead><tbody>{rows}</tbody></table></div>')
                 continue
             if LIST_ITEM.match(line):
                 html, i = self.list_block(lines, i)
@@ -609,6 +655,7 @@ header.top nav{display:flex;flex-wrap:wrap;gap:.45rem 1rem;align-items:center;fl
 .nav-primary a:hover{background:var(--surface);text-decoration:none;color:var(--fg)}
 .nav-primary a[aria-current]{color:var(--fg);background:var(--surface);font-weight:600}
 details.nav-more{position:relative;margin-left:auto}
+details.nav-more+details.nav-more{margin-left:0}
 details.nav-more>summary{cursor:pointer;color:var(--muted);font-size:.85rem;list-style:none;padding:.28rem .6rem;border:1px solid var(--line);border-radius:.45rem}
 details.nav-more>summary::-webkit-details-marker{display:none}
 details.nav-more[open]>summary{color:var(--fg);border-color:var(--line2)}
@@ -860,6 +907,70 @@ h2,h3{break-after:avoid}pre{white-space:pre-wrap}}
   .home-page .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
   .home-page .cta-row .btn{flex:1 1 auto;text-align:center}
 }
+/* ---- Developer / reference hubs, docs pages, responsive tables ---- */
+details.nav-more>summary::after{content:"▾";display:inline-block;margin-left:.3rem;font-size:.72em;opacity:.75;line-height:1}
+details.nav-more[open]>summary::after{transform:rotate(180deg)}
+details.nav-more>summary[aria-current="true"]{color:var(--fg);border-color:var(--link);background:var(--surface)}
+.hub-head{padding:.35rem 0 .15rem}
+.hub-head h1{font-size:clamp(1.85rem,4vw,2.55rem);line-height:1.18;letter-spacing:-.015em;margin:.1rem 0 .55rem}
+.hub-head .lede{max-width:46rem;color:var(--soft);font-size:1.02rem}
+.hub-stats{display:flex;flex-wrap:wrap;gap:.4rem;list-style:none;padding:0;margin:.8rem 0 .1rem}
+.hub-stats li{font-size:.8rem;color:var(--muted);border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:.18rem .68rem}
+.hub-stats b{color:var(--fg);margin-right:.15rem}
+.hub-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin:.85rem 0 .2rem}
+.hub-note{border-left:3px solid var(--line2);padding:.12rem 0 .12rem .7rem;margin:.7rem 0 1rem;max-width:54rem}
+.doc-group{margin-top:1.55rem}
+.doc-group>h2{font-size:1.12rem;margin:0 0 .2rem;padding:0;border:0}
+.doc-group>p.small{margin:.1rem 0 .55rem}
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:.75rem;margin:.7rem 0 0}
+.doc-card{border:1px solid var(--line2);border-radius:.8rem;background:var(--surface);padding:.85rem .95rem;display:flex;flex-direction:column;gap:.28rem;min-width:0;transition:border-color .15s ease,transform .15s ease}
+.doc-card:hover{border-color:var(--link);transform:translateY(-1px)}
+.doc-card .doc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .5rem;margin:0;font-size:.74rem;color:var(--faint)}
+.doc-card .doc-kind{font-size:.68rem;letter-spacing:.08em;color:var(--link);border:1px solid var(--line);border-radius:999px;padding:.04rem .48rem;background:var(--surface2)}
+.doc-card h3{margin:0;font-size:1rem;line-height:1.4}
+.doc-card h3 a{color:var(--fg)}
+.doc-card h3 a:hover{color:var(--link)}
+.doc-card p.doc-desc{margin:0;color:var(--muted);font-size:.85rem;line-height:1.55}
+.doc-card code{font-size:.72rem;color:var(--faint);background:transparent;padding:0;overflow-wrap:anywhere}
+.doc-foot{margin-top:1.6rem;padding-top:.9rem;border-top:1px solid var(--line);font-size:.9rem;color:var(--muted)}
+.doc-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .55rem;font-size:.82rem;color:var(--muted);margin:0 0 .65rem}
+.doc-crumb a{font-weight:600}
+.doc-crumb .sep{color:var(--faint)}
+.doc-crumb .doc-source{margin-left:auto;font-size:.78rem;color:var(--muted);background:var(--surface2);border:1px solid var(--line);padding:.05rem .4rem}
+.doc-page{overflow-wrap:anywhere}
+.doc-page pre{max-width:100%}
+.doc-page pre code{display:block;min-width:0}
+.doc-page code{overflow-wrap:anywhere}
+.doc-page td,.doc-page th{overflow-wrap:anywhere}
+.doc-page>h1:first-of-type{font-size:clamp(1.75rem,3.4vw,2.3rem);line-height:1.22;letter-spacing:-.01em;margin:.15rem 0 .7rem}
+.table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table-scroll table{display:table;width:100%;margin:0;overflow:visible}
+.table-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card-cover.fallback{position:relative;overflow:hidden;background:radial-gradient(90% 95% at 88% 8%,rgba(140,228,219,.2),transparent 55%),linear-gradient(135deg,#193842,#101c24 66%)}
+.card-cover.fallback::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(140,228,219,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(140,228,219,.08) 1px,transparent 1px);background-size:22px 22px;-webkit-mask-image:linear-gradient(135deg,#000 12%,transparent 76%);mask-image:linear-gradient(135deg,#000 12%,transparent 76%)}
+.card-cover.fallback::after{content:"";position:absolute;right:-1.2rem;top:-1.6rem;width:9rem;height:9rem;border-radius:50%;border:1px solid rgba(140,228,219,.3);box-shadow:0 0 0 1.2rem rgba(140,228,219,.05),0 0 0 2.4rem rgba(140,228,219,.035)}
+.card-cover.fallback span,.card-cover.fallback strong{position:relative;z-index:1}
+@media (max-width:640px){
+  header.top{position:relative}
+  details.nav-more{position:static;margin-left:0}
+  .nav-more-body{left:.95rem;right:.95rem;top:100%;width:auto;min-width:0;max-height:70vh;overflow:auto}
+  .hub-head{padding-top:.2rem}
+  .hub-actions .btn{flex:1 1 auto;text-align:center}
+  .doc-grid{grid-template-columns:minmax(0,1fr)}
+  .doc-crumb .doc-source{margin-left:0}
+  .table-scroll{overflow:visible}
+  .table-scroll table{display:block;border-collapse:separate;border-spacing:0}
+  .table-scroll thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .table-scroll tbody{display:grid;gap:.6rem}
+  .table-scroll tr{display:block;border:1px solid var(--line2);border-radius:.7rem;background:var(--surface);padding:.45rem .75rem .55rem}
+  .table-scroll td{display:block;border:0;padding:.24rem 0;text-align:left!important;min-width:0;overflow-wrap:anywhere}
+  .table-scroll td::before{content:attr(data-label);display:block;font-size:.72rem;letter-spacing:.05em;color:var(--muted);font-weight:600;margin-bottom:.05rem}
+  .table-scroll td:empty{display:none}
+  .table-scroll td[data-label=""]::before{display:none}
+  .doc-page pre{white-space:pre-wrap;overflow-wrap:anywhere}
+  .doc-page pre code{white-space:pre-wrap}
+  .course-card .card-cover.fallback{aspect-ratio:auto;min-height:6.2rem}
+}
 
 """.strip()
 
@@ -868,8 +979,10 @@ def nav_html(plan, out):
     groups = []
     for group in plan.manifest.get("nav", []):
         links = []
+        targets = []
         for item in group.get("items", []):
             target, label = plan.nav_target(item)
+            targets.append(target)
             href = rel_url(out, target)
             current = ' aria-current="page"' if target == out else ""
             links.append(f'<a href="{escape(href, quote=True)}"{current}>{escape(label)}</a>')
@@ -877,7 +990,8 @@ def nav_html(plan, out):
             groups.append(f'<div class="nav-primary">{"".join(links)}</div>')
         else:
             inner = f'<div class="nav-group"><span>{escape(group["title"])}</span>{"".join(links)}</div>'
-            groups.append(f'<details class="nav-more"><summary>{escape(group["title"])}</summary>'
+            active = ' aria-current="true"' if out in targets else ""
+            groups.append(f'<details class="nav-more"><summary{active}>{escape(group["title"])}</summary>'
                           f'<div class="nav-more-body">{inner}</div></details>')
     return f'<nav aria-label="站点导航">{"".join(groups)}</nav>' if groups else ""
 
@@ -1340,19 +1454,36 @@ def render_courses_index(plan, infos, categories, assignments):
               "操作量 = 步数 + 数值输入字符数，作为工程指标列在卡片次要信息里。")
     nav = []
     sections = []
+    shown_categories = 0
     for cid, cat_title, description in [*categories, uncategorized]:
         items = grouped.get(cid)
         if not items:
             continue
+        shown_categories += 1
         nav.append(f'<li><a href="#cat-{escape(cid, quote=True)}">{escape(cat_title)} · {len(items)}</a></li>')
         items = sorted(items, key=lambda item: (item["steps"] == 0, item["rank"], item["load"], item["id"]))
-        cards = [course_card(plan, out, info, categories, assignments, category_title=cat_title) for info in items]
+        cards = [course_card(plan, out, info, categories, assignments, category_title=cat_title, outcome=True)
+                 for info in items]
         intro = f'<p class="small">{escape(description)}</p>' if description else ""
         sections.append(f'<section class="group" id="cat-{escape(cid, quote=True)}">'
                         f'<h2>{escape(cat_title)} <small>{len(items)} 门</small></h2>{intro}'
                         f'<div class="course-grid">{"".join(cards)}</div></section>')
-    body = (f'<h1>{escape(title)}</h1>'
-            f'<p class="small">共 {total} 门课程，按题材分组。{escape(legend)} '
+    ready_count = sum(1 for info in infos.values()
+                      if not info["hidden"] and (plan.mirror.get(info["id"]) or {}).get("state") == "ready")
+    stats = [f'<li><b>{total}</b> 门课程</li>', f'<li><b>{shown_categories}</b> 个题材方向</li>']
+    if ready_count:
+        stats.append(f'<li><b>{ready_count}</b> 门可在线跟练</li>')
+    actions = []
+    if plan.practice_out:
+        actions.append(f'<a class="btn primary" href="{escape(rel_url(out, plan.practice_out), quote=True)}">进入跟练中心</a>')
+    if plan.projects_out:
+        actions.append(f'<a class="btn" href="{escape(rel_url(out, plan.projects_out), quote=True)}">独立作品实践</a>')
+    body = (f'<header class="hub-head"><p class="eyebrow">课程库 · 真实作品驱动</p>'
+            f'<h1>{escape(title)}</h1>'
+            f'<p class="lede">从真实渲染成品出发选课：每张卡片写明难度、步数与学完能做到什么，数据全部从课程源实时派生。</p>'
+            f'<div class="hub-actions">{"".join(actions)}</div>'
+            f'<ul class="hub-stats">{"".join(stats)}</ul></header>'
+            f'<p class="small hub-note">共 {total} 门课程，按题材分组。{escape(legend)} '
             f'数据来自 <code>courses/catalog.json</code> 与各课程源。</p>'
             f'<ul class="cat-nav">{"".join(nav)}</ul>'
             + ("".join(sections) or "<p>没有找到课程源。</p>"))
@@ -1987,29 +2118,106 @@ def render_practice_degraded(plan, info, mirror):
     return render_shell(plan, out, title, body, main_class="wide")
 
 
+def _doc_group_title(plan, out):
+    """Nav group label for a doc page, or None for learner-facing pages."""
+    primary_targets = set()
+    for group in plan.manifest.get("nav", []):
+        if not group.get("primary"):
+            for item in group.get("items", []):
+                try:
+                    target, _ = plan.nav_target(item)
+                except ValueError:
+                    continue
+                if target == out:
+                    return group.get("title") or "文档"
+        else:
+            for item in group.get("items", []):
+                try:
+                    primary_targets.add(plan.nav_target(item)[0])
+                except ValueError:
+                    continue
+    if out in primary_targets or out == plan.home_out:
+        return None
+    return "工程档案"
+
+
 def render_dev_index(plan):
     out = plan.dev_out
     conf = plan.dev_conf
     title = plan.page_titles["dev"]
-    cards = []
+    records = []
+    by_out = {}
     for source, doc_out, entry in plan.docs:
-        if doc_out == "learn/index.html":
+        if doc_out == "learn/index.html" or doc_out == out:
             continue
-        doc_title = plan.titles.get(doc_out) or doc_out
+        path = plan.root / source
         desc = entry.get("nav") or ""
-        cards.append(f'<article class="dev-card"><h3><a href="{escape(rel_url(out, doc_out), quote=True)}">'
-                     f'{escape(doc_title)}</a></h3><p><code>{escape(source)}</code>'
-                     + (f' · {escape(desc)}' if desc else "") + '</p></article>')
+        if not desc and path.is_file():
+            desc = markdown_lead(path.read_text(encoding="utf-8"))
+        if not desc:
+            desc = entry.get("title") or "仓库中的工程文档。"
+        rec = {"source": source, "out": doc_out,
+               "title": plan.titles.get(doc_out) or entry.get("title") or doc_out,
+               "desc": desc, "entry": entry}
+        records.append(rec)
+        by_out[doc_out] = rec
+
+    used = set()
+    groups = []
+    for group in plan.manifest.get("nav", []):
+        if group.get("primary"):
+            continue
+        items = []
+        for item in group.get("items", []):
+            try:
+                target, _ = plan.nav_target(item)
+            except ValueError:
+                continue
+            if target in by_out and target not in used:
+                items.append(by_out[target])
+                used.add(target)
+        if items:
+            groups.append((f'{group.get("title") or "文档"}文档', items))
+    rest = [rec for rec in records if rec["out"] not in used]
+    if rest:
+        groups.append(("更多工程档案", rest))
+
+    group_blocks = []
+    for idx, (group_title, items) in enumerate(groups, 1):
+        kind = {"更多工程档案": "档案"}.get(group_title, group_title[:-2] if group_title.endswith("文档") else group_title)
+        cards = []
+        for rec in items:
+            cards.append(
+                f'<article class="doc-card"><p class="doc-meta"><span class="doc-kind">{escape(kind)}</span>'
+                f'<code>{escape(rec["source"])}</code></p>'
+                f'<h3><a href="{escape(rel_url(out, rec["out"]), quote=True)}">{escape(rec["title"])}</a></h3>'
+                f'<p class="doc-desc">{escape(rec["desc"])}</p></article>')
+        lead = ""
+        if idx == 1:
+            lead = '<p class="small">先看架构与发布边界，再看参考速查；全部页面由仓库 Markdown 自动派生。</p>'
+        group_blocks.append(
+            f'<section class="doc-group"><h2>{escape(group_title)} <small>{len(items)} 篇</small></h2>{lead}'
+            f'<div class="doc-grid">{"".join(cards)}</div></section>')
+
     repo = plan.manifest.get("repository")
+    actions = [f'<a class="btn primary" href="{escape(rel_url(out, "index.html"), quote=True)}">← 返回首页</a>',
+               f'<a class="btn" href="{escape(rel_url(out, plan.course_index_out), quote=True)}">浏览课程库</a>']
     repo_html = ""
     if repo:
-        repo_html = (f'<p>源代码与问题反馈：<a href="https://github.com/{escape(repo, quote=True)}">'
-                     f'{escape(repo)}</a> · <a href="https://github.com/{escape(repo, quote=True)}/issues">Issues</a></p>')
-    body = (f'<h1>{escape(title)}</h1>'
+        repo_url = f"https://github.com/{repo}"
+        actions.append(f'<a class="btn" href="{escape(repo_url, quote=True)}">GitHub 源码</a>')
+        repo_html = (f'<p class="doc-foot">源代码与问题反馈：<a href="{escape(repo_url, quote=True)}">{escape(repo)}</a>'
+                     f' · <a href="{escape(repo_url + "/issues", quote=True)}">Issues</a>'
+                     f' · 所有工程文档均可在仓库中直接编辑。</p>')
+    stats = [f'<li><b>{len(records)}</b> 篇文档</li>', f'<li><b>{len(groups)}</b> 个分组</li>',
+             '<li>仓库 Markdown 自动派生</li>']
+    body = (f'<header class="hub-head"><p class="eyebrow">开发者 · 工程文档</p>'
+            f'<h1>{escape(title)}</h1>'
             f'<p class="lede">{escape(conf.get("description") or "面向开发者和贡献者的工程文档：架构边界、站点派生、发布管线、命令参考与贡献指南。")}</p>'
-            f'{repo_html}<div class="dev-grid">{"".join(cards)}</div>')
+            f'<div class="hub-actions">{"".join(actions)}</div>'
+            f'<ul class="hub-stats">{"".join(stats)}</ul></header>'
+            + "".join(group_blocks) + repo_html)
     return render_shell(plan, out, title, body, main_class="wide")
-
 
 def doc_pager(plan, index, out):
     """Previous / next links across the docs order declared in site.json."""
@@ -2555,9 +2763,17 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
             raise ValueError(f"site.json: doc source not found: {source}")
         md = Markdown(plan.resolver(source, out))
         body = md.render(path.read_text(encoding="utf-8"))
-        if out != plan.home_out:
-            body += doc_pager(plan, index, out)
         title = plan.titles[out]
+        group = _doc_group_title(plan, out)
+        crumb = ""
+        if group and plan.dev_out and out != plan.dev_out:
+            group_span = ('' if group == "开发者" else
+                          f'<span class="sep" aria-hidden="true">/</span><span>{escape(group)}</span>')
+            crumb = (f'<nav class="doc-crumb" aria-label="面包屑">'
+                     f'<a href="{escape(rel_url(out, plan.dev_out), quote=True)}">开发者文档</a>'
+                     f'{group_span}<code class="doc-source">{escape(source)}</code></nav>')
+        pager = "" if out == plan.home_out else doc_pager(plan, index, out)
+        body = f'<div class="doc-page">{crumb}{body}{pager}</div>'
         pages[out] = render_shell(plan, out, title, body, source=source)
 
     # 2) Course pages + index (after docs so titles are known for nav)

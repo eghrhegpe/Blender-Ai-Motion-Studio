@@ -840,6 +840,45 @@ class SiteBuildTest(unittest.TestCase):
                 if parts.scheme or href.startswith("data:"):
                     continue
 
+    def test_narrow_docs_tables_and_groups_hub_design_contract(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            (root / "docs/GUIDE.md").write_text(
+                "# 指南\n\n[首页](../README.md) · [说明](LEARN.md)\n\n"
+                "这是指南正文，用来验证开发者文档卡片摘要会自动取自第一段正文。\n\n"
+                "| 列一 | 列二 |\n| --- | --- |\n| 值一 | 很长的值二 |\n",
+                encoding="utf-8")
+            files = site_build.build(root, use_releases=False)
+
+            guide = files["docs/GUIDE.html"].decode("utf-8")
+            self.assertIn('<div class="doc-page">', guide)
+            self.assertIn('<nav class="doc-crumb" aria-label="面包屑">', guide)
+            self.assertIn('<code class="doc-source">docs/GUIDE.md</code>', guide)
+            self.assertIn('<div class="table-scroll" role="region" aria-label="表格" tabindex="0">'
+                          '<table><thead><tr><th>列一</th><th>列二</th></tr></thead>', guide)
+            self.assertIn('<td data-label="列一">值一</td>', guide)
+            self.assertIn('<td data-label="列二">很长的值二</td>', guide)
+            self.assertIn(".table-scroll td::before{content:attr(data-label)", guide)
+            self.assertIn("details.nav-more{position:static", guide)
+
+            dev = files["dev/index.html"].decode("utf-8")
+            self.assertIn('class="hub-head"', dev)
+            self.assertIn('class="doc-grid"', dev)
+            self.assertIn("开发者文档", dev)
+            self.assertIn("这是指南正文", dev)
+            self.assertIn('<summary aria-current="true">开发者</summary>', dev)
+            self.assertEqual(dev.count('class="doc-card"'), 2)  # README + GUIDE, learn hub excluded
+
+            learn = files["learn/index.html"].decode("utf-8")
+            self.assertNotIn('class="doc-crumb"', learn)
+
+            courses = files["courses/index.html"].decode("utf-8")
+            self.assertIn('class="hub-head"', courses)
+            self.assertIn("进入跟练中心", courses)
+            self.assertEqual(courses.count('class="course-card"'), courses.count('class="card-outcome"'))
+            self.assertIn('class="card-cover fallback"', courses)
+            self.assertIn(".course-card .card-cover.fallback{aspect-ratio:auto", courses)
+
     def test_practice_mirror_ready_video_missing_and_unavailable(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_portal_root(tmp)

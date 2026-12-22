@@ -32,7 +32,7 @@ python docs/media/render_bow_preview.py build/bow-teaser/bow.json docs/media/bow
 | `practice-view.webp` | `courses/tshirt-d/evidence/web_hud_d.png` | 跟练页实拍：左侧演示、右侧同步三维模型、下方时间线与步骤切换 |
 | `presentation-settings.webp` | 本机 Chromium 对 `build/block --theme classroom` 跟练页的实拍截图 | Classroom 主题与右上角「播放设置」入口；裁掉底部留白后压缩至 920px 宽 |
 
-前两张来自不入 Git 的本机发布目录，需要先在本机用 Blender 重新出片才能得到同源原图；其余源文件都在仓库内（`courses/tshirt-b2/evidence/hero.png`、`workbench/skirt-spike/spike_out/spike.jpg`、`docs/media/bow-preview.gif`、`courses/tshirt-d/evidence/web_hud_d.png`）。封面统一按课程 id 命名：`site_build.py` 按 `docs/media/covers/<课程id>.webp` 自动发现，缺封面时退回带分类与标题的 CSS 占位，不需要在 `site.json` 里逐门登记。
+前两张来自不入 Git 的本机发布目录，需要先在本机用 Blender 重新出片才能得到同源原图；其余源文件都在仓库内（`courses/tshirt-b2/evidence/hero.png`、`workbench/skirt-spike/spike_out/spike.jpg`、`docs/media/bow-preview.gif`、`courses/tshirt-d/evidence/web_hud_d.png`）。封面统一按课程 id 命名：`site_build.py` 按 `docs/media/covers/<课程id>.webp` 自动发现，缺封面时退回带网格纹、分类与标题的 CSS 课程占位（手机端高 6.2rem），不需要在 `site.json` 里逐门登记。
 
 ## 首页改版前后截图（验证证据）
 
@@ -45,6 +45,21 @@ python docs/media/render_bow_preview.py build/bow-teaser/bow.json docs/media/bow
 | 1280px | `home-before-1280.webp`（无对比屏、无跟练屏） | `home-after-1280.webp`（五屏齐全） |
 
 复现：`python tools/verify_home_reading.py --shots DIR --chromium /usr/local/bin/chromium`。
+
+## 开发者 / 参考文档与课程库窄屏改版截图（验证证据）
+
+`docs/media/evidence/narrow-{before,after}-{dev,courses,release-ci,architecture,contributing,index-docs}.webp` 是开发者入口、课程库、参考/开发者文档在 390px 下的整页截图对照（Playwright Chromium，懒加载图片已展开；改版前取自 `origin/master@1b8bb5e` 本地构建），只作验收对照，不被站点页面引用：
+
+| 页面 | 改版前 | 改版后 |
+| --- | --- | --- |
+| `dev/index.html` | 17 张等权纯文本卡平铺；展开「参考」菜单右侧到 401px（390px 视口外 11px） | 按「开发者文档 / 参考文档 / 更多工程档案」分组的文档卡，带摘要、统计与返回入口；390px 菜单左右 15px 内收不越界 |
+| `courses/index.html` | 纯文字目录页；6 张无封面课程卡为 200px 高暗色空白块 | 与首页一致的 hub 头部与学习成果行；无封面卡改为 99px 高网格纹课程卡 |
+| `docs/RELEASE-CI.html` | 整页宽 591px（390px 下横向溢出 201px），表格需内部横滚 246px，3 个代码块被裁切 | 文档页宽 390px 无溢出；表格按行堆叠为带列名的卡片，代码块自动换行 |
+| `docs/ARCHITECTURE.html` | 1 个表格需横滚 131px，1 个 ASCII 流程图被裁切 | 表格堆叠、代码块换行，无页面溢出 |
+| `CONTRIBUTING.html` | 2 个代码块横向被裁切 | 代码块自动换行 |
+| `docs/INDEX.html` | 2 个表格分别需横滚 188px / 117px | 表格堆叠为卡片，无内部横滚 |
+
+完整 14 页 × 390/420/1280 实测读数在 `docs/media/evidence/narrow-pages-report.json`（`ok: true`：页面溢出 0、手机端表格横滚 0、代码块裁切 0、菜单越界 0）。复现：`python tools/verify_narrow_pages.py --shots DIR --json-out report.json --chromium /usr/local/bin/chromium`。
 
 ## RenderPlan 阶段 A 布局基线截图
 
