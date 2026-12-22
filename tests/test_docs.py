@@ -19,7 +19,7 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from course_docs import discover as discover_course_docs
+from course_docs import discover as discover_course_docs, discover_media_reports
 
 
 @functools.lru_cache(maxsize=1)
@@ -111,7 +111,7 @@ def index_rows():
         if not target or re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", target):
             continue
         rows.append(((index.parent / target.split("#")[0]).resolve(), match.group(2).strip()))
-    return tuple(rows) + tuple((path, status) for path, status, *_ in local_index()[1])
+    return tuple(rows) + tuple((path, status) for path, status, *_ in (*local_index()[1], *discover_media_reports(ROOT)))
 
 
 def status_of(doc):
@@ -228,6 +228,15 @@ class DocsAreaTest(unittest.TestCase):
                          "use only one index owner per course document")
         linked.update(manifests)
         linked.update(local_docs)
+        media = {row[0] for row in discover_media_reports(ROOT)}
+        if media:
+            landing = ROOT / "docs/media/README.md"
+            self.assertIn(landing.resolve(), linked)
+            self.assertIn((landing.parent / "evidence").resolve(),
+                          {(landing.parent / path).resolve() for path, _ in links(landing.read_text(encoding="utf8"))})
+        self.assertEqual(sorted(where(path) for path in media & linked), [],
+                         "each independent evidence report belongs to the media index")
+        linked.update(media)
         missing = []
         for doc in markdown_files():
             if doc.resolve() == index.resolve():
@@ -256,6 +265,23 @@ class DocsAreaTest(unittest.TestCase):
                     manifest.write_text(heading + bad, encoding="utf8")
                     with self.assertRaises(ValueError):
                         discover_course_docs(root)
+
+    def test_media_discovery_requires_explicit_evidence_and_ignores_raw_assets(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "docs/media/evidence"
+            folder.mkdir(parents=True)
+            (folder / "image.webp").write_bytes(b"raw")
+            (folder / "unregistered.md").write_text("# ordinary note", encoding="utf8")
+            report = folder / "report-example.md"
+            report.write_text("# Example\n\n> 实验记录 · proof\n\nResult.\n", encoding="utf8")
+            self.assertEqual([r[0].name for r in discover_media_reports(root)], [report.name])
+            for bad in ("# Example\nResult", "# Example\n> 当前事实源\nResult", "# Example\n> 实验记录"):
+                report.write_text(bad, encoding="utf8")
+                with self.assertRaises(ValueError):
+                    discover_media_reports(root)
+            report.unlink()
+            self.assertEqual(discover_media_reports(root), ())
 
     def test_index_rows_declare_known_status(self):
         bad = [f"{where(target)}: {status}" for target, status in index_rows()
@@ -312,6 +338,10 @@ class DocsAreaTest(unittest.TestCase):
             manifests, _ = local_index()
             for manifest in manifests:
                 inbound[manifest].add(ROOT / "courses/README.md")
+        media_landing = ROOT / "docs/media/README.md"
+        if media_landing.resolve() in inbound:
+            for report, *_ in discover_media_reports(ROOT):
+                inbound[report].add(media_landing)
         orphans = sorted(where(doc) for doc, sources in inbound.items()
                          if not sources and where(doc) not in ORPHAN_ALLOW)
         self.assertEqual(orphans, [], "documents with no inbound link; add an entry in docs/INDEX.md or ORPHAN_ALLOW")
