@@ -118,8 +118,11 @@ class TypefaceTest(unittest.TestCase):
     def test_auto_detected_font_renders_chinese(self):
         with mock.patch.dict(os.environ, {"MOTION_STUDIO_FONT": "", "MOTION_STUDIO_FONT_BOLD": "", "MOTION_STUDIO_FONT_INDEX": ""}):
             for bold in (False, True):
-                f = typeface.font(30, bold)
-                self.assertGreater(f.getlength("从空场景开始"), 0)
+                if not any(Path(path).is_file() for path in typeface.candidates(bold)):
+                    self.skipTest("no platform font available")
+                with self.subTest(bold=bold):
+                    f = typeface.font(30, bold)
+                    self.assertGreater(f.getlength("从空场景开始"), 0)
 
     def test_auto_index_picks_simplified_chinese_face(self):
         ttc = next((p for p in typeface.candidates(True) if p.endswith(".ttc") and Path(p).is_file()), None)

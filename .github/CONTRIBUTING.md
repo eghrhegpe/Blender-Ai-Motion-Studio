@@ -40,7 +40,7 @@ python -m pip install --group dev       # 额外装 Playwright，跑浏览器回
 python run_tests.py
 ```
 
-CI 在 `pull_request` 和推送到 `master` 时跑轻量快速门禁 `python run_tests.py --fast`（文档、静态站与纯 Python 单元测试，不需要 Blender）；本地完整回归仍用 `python run_tests.py`。
+CI 在 `pull_request` 和推送到 `master` 时跑轻量快速门禁 `python run_tests.py --fast`（文档、静态站与纯 Python 单元测试，不需要 Blender）；CI 的 Ubuntu runner 会安装 `fonts-noto-cjk` 以覆盖字体测试，本地最小化 Linux 环境缺少中文字体时，对应字体用例会跳过，可安装该包或设置 `MOTION_STUDIO_FONT` 后复跑。本地完整回归仍用 `python run_tests.py`。
 
 默认回归会先跑审计项（`tests/test_docs.py`、`tests/test_perf_contract.py`、`tests.test_perf_verdict`，默认只警告不阻断），再跑核心离线门禁（单元测试、编辑、原生重放、蝴蝶结意图、课程构建，任一失败即停），最后提示未启用的按需套件。各脚本覆盖什么见 README 的[回归测试](../README.md#回归测试)。按你改的地方再补：
 
