@@ -86,7 +86,12 @@ def markdown_lead(text, limit=104):
         if len(cleaned) < 8:
             continue
         if len(cleaned) > limit:
-            cleaned = cleaned[:limit - 1].rstrip() + "…"
+            chunk = cleaned[:limit]
+            cut = max(chunk.rfind(mark) for mark in "。；！？")
+            if cut >= limit // 2:
+                cleaned = chunk[:cut + 1]
+            else:
+                cleaned = cleaned[:limit - 1].rstrip() + "…"
         return cleaned
     return ""
 
