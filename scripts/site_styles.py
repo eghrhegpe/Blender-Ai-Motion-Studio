@@ -429,14 +429,14 @@ header.top details.nav-more>summary::after{content:"▾";margin-left:0;font-size
   .home-page #teaching-difference .home-subhead{margin:1.1rem 0 .45rem}
   .home-page #teaching-difference .why{margin:.55rem 0 0}
   .home-page #teaching-difference .why div{padding:.65rem .85rem}
-  .home-page #practice{display:grid;grid-template-columns:minmax(0,50rem) minmax(0,1fr);grid-template-rows:max-content 1fr;column-gap:2.2rem;align-items:start}
-  .home-page #practice .practice-shot{grid-column:1;grid-row:1 / span 2;margin:0}
+  .home-page #practice{display:grid;grid-template-columns:minmax(0,50rem) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:2.2rem;align-items:start}
+  .home-page #practice .practice-shot{grid-column:1;grid-row:1 / -1;margin:0}
   .home-page #practice .practice-shot img{width:100%;height:auto}
-  .home-page #practice .sec-head{grid-column:2;grid-row:1;margin:0.8rem 0 0}
+  .home-page #practice .sec-head{grid-column:2;grid-row:2;margin:0}
   .home-page #practice .sec-head .sec-lead{max-width:none}
-  .home-page #practice .cta-row{grid-column:2;grid-row:2;margin:.9rem 0 0;padding-left:0}
+  .home-page #practice .cta-row{grid-column:2;grid-row:3;margin:.9rem 0 0;padding-left:0}
 }
-@media (min-width:1400px){
+@media (min-width:1200px){
   main.wide{max-width:96rem}
   main.course-detail{max-width:96rem}
   .home-page .course-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
@@ -445,11 +445,16 @@ header.top details.nav-more>summary::after{content:"▾";margin-left:0;font-size
   .home-page .course-card .card-lede{font-size:.88rem}
   .home-page .course-card .card-outcome{padding:.3rem .55rem;font-size:.82rem}
   .home-page .course-card .card-cover{aspect-ratio:16/8}
-  .home-page .hero{padding-top:clamp(1.2rem,2.6vw,2.2rem);padding-bottom:clamp(1.2rem,2.4vw,2rem)}
-  .home-page .home-section{margin-top:clamp(2rem,3.6vw,3rem)}
   .courses-page .course-grid{grid-template-columns:repeat(auto-fit,minmax(15.5rem,1fr));gap:.9rem}
   .courses-page .course-card .card-cover{aspect-ratio:16/8}
   .courses-page .course-card .card-body{padding:.8rem .9rem .9rem;gap:.3rem}
+}
+@media (min-width:1200px) and (max-width:1439px){
+  .courses-page .course-grid{grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}
+}
+@media (min-width:1400px){
+  .home-page .hero{padding-top:clamp(1.2rem,2.6vw,2.2rem);padding-bottom:clamp(1.2rem,2.4vw,2rem)}
+  .home-page .home-section{margin-top:clamp(2rem,3.6vw,3rem)}
   .courses-page .group>h2{margin-top:1rem}
 }
 
