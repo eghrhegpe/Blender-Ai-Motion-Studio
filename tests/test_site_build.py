@@ -173,8 +173,13 @@ class SiteBuildTest(unittest.TestCase):
         for item in presentation.RATES:
             self.assertIn(item["label"], preview)
         for marker in (presentation.PREF_STORAGE_KEY, "界面预览",
-                       'src="../docs/media/presentation-settings.webp"'):
+                       'src="../docs/media/presentation-settings.webp"',
+                       "在线跟练（Pages 课程产物）", "artifacts.index.json",
+                       "GitHub Release（可选归档）", "releases.index.json",
+                       "本地构建（开发者预览）", "独立的开发者预览流程"):
             self.assertIn(marker, preview)
+        self.assertNotIn("课程成片发布到 GitHub Release 并登记", preview)
+        self.assertNotIn("当前清单为空", preview)
         self.assertIn("--p-bg:" + studio["colors"]["background"], preview)
         self.assertIn("--p-bg:" + classroom["colors"]["background"], preview)
         self.assertIn("--p-bg:" + minimal["colors"]["background"], preview)
