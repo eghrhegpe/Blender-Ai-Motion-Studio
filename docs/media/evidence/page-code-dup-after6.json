@@ -151,11 +151,11 @@
     "largest_style_chars": 0,
     "largest_style_pages": 0,
     "largest_style_gzip_bytes": 0,
-    "html_bytes": 848379,
+    "html_bytes": 848578,
     "inline_style_bytes": 0,
     "inline_style_share": 0.0,
-    "html_gzip_bytes": 307724,
-    "externalized_gzip_bytes": 307724,
+    "html_gzip_bytes": 307807,
+    "externalized_gzip_bytes": 307807,
     "externalized_gzip_saving_bytes": 0,
     "externalized_gzip_saving_share": 0.0
   },
@@ -262,8 +262,8 @@
   "semantic": null,
   "site_wide": {
     "pages": 53,
-    "html_chars": 601254,
+    "html_chars": 601385,
     "cross_page_duplicated_chars": 233118,
-    "cross_page_duplicated_share": 0.3877196658982726
+    "cross_page_duplicated_share": 0.38763520872652296
   }
 }

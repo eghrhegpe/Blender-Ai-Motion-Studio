@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-22T21:14:10+08:00",
+  "generated_at": "2026-12-22T21:20:35+08:00",
   "site_html": {
     "pages": 53,
-    "html_bytes": 848379,
-    "html_chars": 601254,
+    "html_bytes": 848578,
+    "html_chars": 601385,
     "cross_page_duplicated_chars": 233118,
-    "cross_page_duplicated_share": 0.3877196658982726
+    "cross_page_duplicated_share": 0.38763520872652296
   },
   "lesson_payloads": {
     "chair": {
@@ -39,5 +39,5 @@
       "after_referenced_code_bytes": 3839064
     }
   },
-  "notes": "Per-frame pose[3] vertex snapshots are stored as frequency-ordered flat coordinate pool + delta/index frames (ir.vertex_pool / ir.vertex_frames) when smaller; restored losslessly in restoreGeometry() and decode_pool(). Metrics measured after rebasing latest upstream site/viewer changes."
+  "notes": "Per-frame pose[3] vertex snapshots are stored as frequency-ordered flat coordinate pool + delta/index frames (ir.vertex_pool / ir.vertex_frames) when smaller; restored losslessly in restoreGeometry() and decode_pool(). Metrics measured after rebasing latest upstream site/viewer/doc changes."
 }
