@@ -356,6 +356,13 @@ details.nav-more>summary[aria-current="true"]{color:var(--fg);border-color:var(-
 .doc-page code{overflow-wrap:anywhere}
 .doc-page td,.doc-page th{overflow-wrap:anywhere}
 .doc-page>h1:first-of-type{font-size:clamp(1.75rem,3.4vw,2.3rem);line-height:1.22;letter-spacing:-.01em;margin:.15rem 0 .7rem}
+.doc-toc{margin:.55rem 0 1rem;padding:.45rem .8rem}
+.doc-toc>summary{font-size:.86rem;font-weight:500;color:var(--soft)}
+.doc-toc>summary small{color:var(--muted);font-weight:400}
+.doc-toc ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.1rem 1.2rem;margin:.45rem 0 .2rem;padding-left:1.2rem}
+.doc-toc li{margin:.1rem 0;font-size:.87rem}
+.doc-toc li.toc-h3{list-style:circle;margin-left:.9rem}
+.doc-toc a{font-weight:500}
 .table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .table-scroll table{display:table;width:100%;margin:0;overflow:visible}
 .table-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -384,6 +391,14 @@ details.nav-more>summary[aria-current="true"]{color:var(--fg);border-color:var(-
   .table-scroll td[data-label=""]::before{display:none}
   .doc-page pre{white-space:pre-wrap;overflow-wrap:anywhere}
   .doc-page pre code{white-space:pre-wrap}
+  .doc-toc ol{grid-template-columns:minmax(0,1fr)}
+  .doc-page .table-scroll[data-wide]{overflow-x:auto;border:1px solid var(--line2);border-radius:.6rem;background:var(--surface);-webkit-overflow-scrolling:touch}
+  .doc-page .table-scroll[data-wide] table{display:table;width:100%;min-width:calc(var(--cols,3) * 12rem);border-collapse:collapse;border-spacing:0}
+  .doc-page .table-scroll[data-wide] thead{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;display:table-header-group}
+  .doc-page .table-scroll[data-wide] tbody{display:table-row-group}
+  .doc-page .table-scroll[data-wide] tr{display:table-row;border:0;border-radius:0;background:none;padding:0}
+  .doc-page .table-scroll[data-wide] th,.doc-page .table-scroll[data-wide] td{display:table-cell;border:1px solid var(--line);padding:.4rem .55rem;text-align:left!important;min-width:6.5rem;max-width:17rem;vertical-align:top;overflow-wrap:anywhere}
+  .doc-page .table-scroll[data-wide] td::before{display:none}
   .course-card .card-cover.fallback{aspect-ratio:auto;min-height:6.2rem}
 }
 /* ---- Header navigation: inline docs menus, no orphaned pill buttons ---- */

@@ -298,6 +298,19 @@ class MarkdownLeadTest(unittest.TestCase):
         self.assertTrue(short_limit.endswith("…"))
 
 
+class DocTocAndWideTableTest(unittest.TestCase):
+    def test_long_docs_get_toc_and_wide_tables_scroll_on_mobile(self):
+        from site_markdown import Markdown
+        md = Markdown(lambda src: src)
+        html = md.render("## A\n\nx\n\n## B\n\ny\n\n## C\n\nz\n\n## D\n\nw\n\n"
+                         "| a | b | c |\n| --- | --- | --- |\n| 1 | 2 | 3 |\n")
+        self.assertIn('data-wide="1"', html)
+        toc = site_build.render_doc_toc(html)
+        self.assertIn('<details class="doc-toc"><summary>本页目录 <small>4 节</small></summary>', toc)
+        self.assertIn('href="#a"', toc)
+        self.assertEqual(site_build.render_doc_toc("## A\n\nx"), "")
+
+
 class SiteDedupContractTest(unittest.TestCase):
     def test_retired_docs_page_redirects_and_public_pages_have_unique_metadata(self):
         files = site_build.build(ROOT, use_releases=False)

@@ -279,7 +279,10 @@ class Markdown:
                 thead = "".join(cell_html("th", c, k) for k, c in enumerate(head))
                 rows = "".join("<tr>" + "".join(cell_html("td", c, k) for k, c in enumerate(row)) + "</tr>"
                                for row in body)
-                out.append(f'<div class="table-scroll" role="region" aria-label="表格" tabindex="0">'
+                has_img = "<img" in thead or "<img" in rows
+                wide = (f' data-wide="1" style="--cols:{len(head)}"'
+                        if len(head) >= 3 and not has_img else "")
+                out.append(f'<div class="table-scroll" role="region" aria-label="表格" tabindex="0"{wide}>'
                            f'<table><thead><tr>{thead}</tr></thead><tbody>{rows}</tbody></table></div>')
                 continue
             if LIST_ITEM.match(line):
