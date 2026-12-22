@@ -205,7 +205,7 @@ class SiteBuildCase(unittest.TestCase):
                 "practice_image": "docs/media/covers/chair.webp", "practice_caption": "跟练界面说明",
             },
             "nav": [
-                {"title": "学习", "primary": True, "items": ["index", "courses", "projects"]},
+                {"title": "学习", "primary": True, "items": ["index", "courses", "learn", "projects"]},
                 {"title": "开发者", "items": ["dev", "docs/GUIDE"]},
             ],
             "docs": [

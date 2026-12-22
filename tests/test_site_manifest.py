@@ -61,9 +61,10 @@ class SiteManifestContractTest(SiteBuildCase):
         self.assertNotIn('class="dirs"', index)
         self.assertNotIn('class="flow"', index)
         nav = index[index.index("<nav"):index.index("</nav>")]
-        for target in ("index.html", "courses/index.html", "projects/index.html"):
+        for target in ("index.html", "courses/index.html", "learn/index.html", "projects/index.html"):
             self.assertIn(f'href="{target}"', nav)
-        for retired in ("paths/index.html", "practice/index.html", "presentation/index.html", "learn/index.html"):
+        self.assertIn('href="learn/index.html">知识中心</a>', nav)
+        for retired in ("paths/index.html", "practice/index.html", "presentation/index.html"):
             self.assertNotIn(f'href="{retired}"', nav)
         self.assertIn('href="dev/index.html"', nav)
         footer = index[index.index("<footer"):]
