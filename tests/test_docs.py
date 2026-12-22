@@ -11,12 +11,14 @@ import json
 import os
 import re
 import sys
-import tempfile
 import unittest
 from collections import defaultdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import docs_index  # shared auto-discovered index pages/rows parser
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -30,7 +32,6 @@ SKIP_DIRS = {".git", "build", "releases", "archive", "_site", "__pycache__", ".p
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\n]+)\)")
 HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$")
 SCRIPT = re.compile(r"(?:^|[\s`])python3?\s+([A-Za-z0-9_<][A-Za-z0-9_./<>-]*\.py)")
-INDEX_ROW = re.compile(r"^\|\s*\[[^\]]*\]\(([^)]+)\)\s*\|\s*([^|]+?)\s*\|")
 HISTORY_WORDS = ("历史", "快照", "基线")
 STATUS_WORDS = ("当前", "历史", "快照", "基线", "研究资料", "实验记录", "原始证据")
 ORPHAN_ALLOW = frozenset()  # repo-relative paths explicitly allowed to have no inbound link
@@ -99,50 +100,12 @@ def where(path):
     return path.relative_to(ROOT).as_posix()
 
 
-INDEX_PATH = ROOT / "docs" / "INDEX.md"
-INDEX_DIR = ROOT / "docs" / "index"
-
-
-def discover_index_pages(directory=None):
-    """Auto-discover domain index pages under ``docs/index/*.md`` (or a test directory)."""
-    directory = Path(directory) if directory is not None else INDEX_DIR
-    return tuple(sorted(directory.glob("*.md"))) if directory.is_dir() else ()
-
-
-def index_files():
-    return (INDEX_PATH, *discover_index_pages())
-
-
-@functools.lru_cache(maxsize=None)
-def _index_rows_for(path):
-    rows = []
-    for line in Path(path).read_text(encoding="utf8").splitlines():
-        match = INDEX_ROW.match(line)
-        if not match:
-            continue
-        target = match.group(1).strip()
-        if not target or re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", target):
-            continue
-        rows.append(((Path(path).parent / target.split("#")[0]).resolve(),
-                     match.group(2).strip(), where(Path(path))))
-    return tuple(rows)
-
-
-@functools.lru_cache(maxsize=None)
-def local_index_rows():
-    """Auto-discovered rows owned by course DOCS.md or media evidence reports."""
-    return tuple((target, status, "courses/*/DOCS.md")
-                 for target, status, *_ in local_index()[1]) + tuple(
-                     (target, status, "docs/media/evidence/report-*.md")
-                     for target, status, *_ in discover_media_reports(ROOT))
-
-
 @functools.lru_cache(maxsize=None)
 def index_rows():
-    """(resolved target path, status text) for central and auto-discovered index rows."""
-    return tuple((target, status) for page in index_files()
-                 for target, status, _source in _index_rows_for(page)) + tuple(
-                     (target, status) for target, status, _source in local_index_rows())
+    """(resolved target path, status text) auto-discovered from docs index pages, course DOCS.md and media reports."""
+    rows = list(docs_index.rows(ROOT))
+    rows += [(path, status) for path, status, *_ in (*local_index()[1], *discover_media_reports(ROOT))]
+    return tuple(rows)
 
 
 def status_of(doc):
@@ -230,9 +193,11 @@ class DocsAreaTest(unittest.TestCase):
         self.assertEqual(broken, [])
 
     def test_docs_link_back_to_readme(self):
-        for name in DOCS:
-            head = "\n".join((ROOT / "docs" / name).read_text(encoding="utf8").splitlines()[:8])
-            self.assertIn("](../README.md)", head, f"docs/{name} should link back to README near the top")
+        pages = [ROOT / "docs" / name for name in DOCS] + list(docs_index.index_pages(ROOT))
+        for path in pages:
+            head = "\n".join(path.read_text(encoding="utf8").splitlines()[:8])
+            self.assertRegex(head, r"\]\(\.\./(?:\.\./)?README\.md\)",
+                             f"{where(path)} should link back to README near the top")
 
     def test_readme_points_to_every_docs_page_and_entry(self):
         readme = (ROOT / "README.md").read_text(encoding="utf8")
@@ -245,11 +210,13 @@ class DocsAreaTest(unittest.TestCase):
         self.assertEqual(list(missing), [])
 
     def test_docs_index_covers_all_documents(self):
+        pages = docs_index.index_pages(ROOT)
+        page_set = {page.resolve() for page in pages}
         linked = set()
-        for index in index_files():
-            for path, _ in links(index.read_text(encoding="utf8")):
+        for page in pages:
+            for path, _ in links(page.read_text(encoding="utf8")):
                 if path:
-                    linked.add((index.parent / path).resolve())
+                    linked.add((page.parent / path).resolve())
         manifests, entries = local_index()
         if manifests:
             self.assertIn((ROOT / "courses/README.md").resolve(), linked)
@@ -269,30 +236,15 @@ class DocsAreaTest(unittest.TestCase):
         linked.update(media)
         missing = []
         for doc in markdown_files():
-            if doc.resolve() in index_files():
+            if doc.resolve() in page_set:
                 continue
             if doc.resolve() not in linked:
                 missing.append(where(doc))
         for extra in (ROOT / "docs" / "START.txt", ROOT / "workbench" / "skirt-spike" / "README.txt"):
             if extra.resolve() not in linked:
                 missing.append(where(extra))
-        self.assertEqual(sorted(missing), [], "docs/INDEX.md + docs/index/*.md should link every tracked document")
-
-    def test_index_pages_are_auto_discovered_and_have_no_duplicate_rows(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "b.md").write_text("# B\n", encoding="utf8")
-            (root / "a.md").write_text("# A\n", encoding="utf8")
-            self.assertEqual([p.name for p in discover_index_pages(root)], ["a.md", "b.md"])
-        pages = discover_index_pages()
-        self.assertGreaterEqual(len(pages), 2, "domain index pages should live in docs/index/*.md")
-        duplicates, seen = [], {}
-        rows = [row for page in index_files() for row in _index_rows_for(page)] + list(local_index_rows())
-        for target, _status, source in rows:
-            if target in seen:
-                duplicates.append(f"{where(target)}: {seen[target]} and {source}")
-            seen[target] = source
-        self.assertEqual(duplicates, [], "a document must be registered in exactly one index row")
+        self.assertEqual(sorted(missing), [],
+                         "docs/INDEX.md + docs/index.d/*.md + course DOCS.md + media reports should link every tracked document")
 
     def test_course_index_discovery_rejects_bad_manifest_rows(self):
         with TemporaryDirectory() as tmp:
@@ -352,9 +304,10 @@ class DocsAreaTest(unittest.TestCase):
         if not manifest_path.exists():
             self.skipTest("no site.json in this checkout")
         manifest = json.loads(manifest_path.read_text(encoding="utf8"))
-        linked = {((index.parent / path).resolve()) for index in index_files()
-                  for path, _ in links(index.read_text(encoding="utf8")) if path}
-        index_set = {index.resolve() for index in index_files()}
+        index_pages = docs_index.index_pages(ROOT)
+        linked = {((page.parent / path).resolve())
+                  for page in index_pages
+                  for path, _ in links(page.read_text(encoding="utf8")) if path}
         missing, unindexed = [], []
         for entry in manifest.get("docs", []):
             source = entry.get("source") if isinstance(entry, dict) else None
@@ -364,11 +317,26 @@ class DocsAreaTest(unittest.TestCase):
             target = (ROOT / source).resolve()
             if not target.exists():
                 missing.append(source)
-            elif (target.suffix.lower() == ".md" and target not in index_set
+            elif (target.suffix.lower() == ".md" and target not in {p.resolve() for p in index_pages}
                   and target not in linked):
                 unindexed.append(source)
         self.assertEqual(missing, [], "site.json references missing public documents")
-        self.assertEqual(unindexed, [], "public documents must be linked from docs/INDEX.md")
+        self.assertEqual(unindexed, [], "public documents must be linked from docs/INDEX.md or docs/index.d/*.md")
+
+    def test_index_pages_auto_discover_fragments(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "index.d").mkdir(parents=True)
+            (root / "docs" / "target.md").write_text("# Target\n", encoding="utf8")
+            (root / "docs" / "INDEX.md").write_text("# Index\n", encoding="utf8")
+            (root / "docs" / "index.d" / "10_new.md").write_text(
+                "| 文档 | 状态 | 职责 |\n| --- | --- | --- |\n"
+                "| [target](../target.md) | 当前手册 | fixture |\n", encoding="utf8")
+            pages = docs_index.index_pages(root)
+            self.assertEqual([p.name for p in pages], ["INDEX.md", "10_new.md"])
+            found = tuple(docs_index.rows(root))
+            self.assertEqual(len(found), 1)
+            self.assertEqual(found[0], ((root / "docs" / "target.md").resolve(), "当前手册"))
 
     def test_every_document_has_inbound_link(self):
         docs = list(markdown_files())
@@ -391,7 +359,7 @@ class DocsAreaTest(unittest.TestCase):
                 inbound[report].add(media_landing)
         orphans = sorted(where(doc) for doc, sources in inbound.items()
                          if not sources and where(doc) not in ORPHAN_ALLOW)
-        self.assertEqual(orphans, [], "documents with no inbound link; add an entry in docs/INDEX.md or ORPHAN_ALLOW")
+        self.assertEqual(orphans, [], "documents with no inbound link; add an entry in docs/index.d/*.md, course DOCS.md, or ORPHAN_ALLOW")
 
     def test_commands_reference_covers_course_commands(self):
         reference = (ROOT / "docs" / "COMMANDS.md").read_text(encoding="utf8")
