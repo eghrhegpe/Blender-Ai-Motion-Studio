@@ -17,7 +17,7 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 
 **本页结构：** [一、看课与跟练](#一看课与跟练) · [二、写课程](#二写课程) · [三、构建、发布与维护](#三构建发布与维护) · [四、项目原则与致谢](#四项目原则与致谢)
 
-**按任务找入口：**[逐帧跟练](#逐帧跟练) · [课程库](#查看与存放课程) · [原生重放](#复现这个蝴蝶结) · [写课程](#写一节课) · [命令参考](#命令和显示) · [构建与打包](#构建与打包课程) · [生成分享素材](#分享素材)。
+**按任务找入口：**[逐帧跟练](#逐帧跟练) · [课程库](#查看与存放课程) · [原生重放](#复现这个蝴蝶结) · [写课程](#写一节课) · [命令参考](#命令和显示) · [构建与打包](#构建与打包课程) · [生成分享素材](#分享素材) · [派生静态站](#静态站)。
 
 **按角色找文档：**
 
@@ -26,11 +26,11 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 | 学课程、跟练 | [逐帧跟练](#逐帧跟练) · [查看与存放课程](#查看与存放课程) · [START.txt](START.txt) |
 | 写或改课程 | [写一节课](#写一节课) · [命令和显示](#命令和显示) · [建模提示词](MODELING.md) · [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md) |
 | 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [性能显微镜（性能哨兵）与复现](docs/PERFORMANCE.md) · [回归测试](#回归测试) · [贡献指南](CONTRIBUTING.md) |
-| 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](docs/CLOUD_DEV.md) · [素材出处](docs/SOURCES.md) · [许可范围](LICENSE-SCOPE.md) |
+| 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](docs/CLOUD_DEV.md) · [素材出处](docs/SOURCES.md) · [静态站](docs/SITE.md) · [许可范围](LICENSE-SCOPE.md) |
 
 给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数、查看器操作和技术约定仍以本文档为准。
 
-**仓库布局：**根目录只保留两个入口脚本：`studio.py`（预览、构建、打包）和 `run_tests.py`（回归测试总入口）。其余代码按职责收拢：`tests/` 放测试与夹具，`scripts/` 放课程库生成器，`perf/` 放性能探针与契约，`engine/` 放执行与渲染引擎，`courses/` 放课程源，`docs/` 放架构与交接文档。
+**仓库布局：**根目录只保留两个入口脚本：`studio.py`（预览、构建、打包）和 `run_tests.py`（回归测试总入口）。其余代码按职责收拢：`tests/` 放测试与夹具，`scripts/` 放课程库与静态站生成器，`perf/` 放性能探针与契约，`engine/` 放执行与渲染引擎，`courses/` 放课程源，`docs/` 放架构与交接文档。
 
 **许可：**项目自有源码按 [MIT](LICENSE) 授权；课程、独立文档、图片、视频等不在本次授权内，见[许可范围](LICENSE-SCOPE.md)。
 
@@ -311,13 +311,21 @@ share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta
 - 不同课程之间完全独立（各自的 build/<课程>/ 与锁）。同一课程也不要手改 build/ 下的文件来"修复"产物，重新 build 即可。
 - 多人或多个代理同时改 engine/ 时，用 git worktree 各开独立文件夹：git worktree add ../motion-studio-<名字> -b <分支>，在各自目录里 build、test，完成后再合回 master。releases/、archive/、build/ 不在 Git 里，每个 worktree 各有一份；要统一收进发布目录时用 pack --dest <主目录>/releases。
 
+### 静态站
+
+    python scripts/site_build.py                 # 从仓库源派生 _site/（不入 Git）
+    python scripts/site_build.py --check         # 与现有 _site/ 逐字节比对，过期返回非零
+    python scripts/site_build.py --no-releases   # 公开 / 云端构建：忽略本机 releases/
+
+站点不保存第二份内容：文档页来自 `site.json` 列出的 Markdown，课程目录与课程页来自 `courses/` 课程源，被引用的图片等文件按原相对路径拷贝；产物全部是相对链接、无脚本、无外部资源，可离线打开。输出目录带 `site-manifest.json` 回执（输入输出 SHA-256，无时间戳），重复构建逐字节一致。`python tests/test_site_build.py` 校验确定性、内部链接与锚点、课程页派生、排除规则与 `--check`；`run_tests.py` 默认把它当审计项，`--strict-site` 或 `--strict` 升级为门禁。声明字段、排除规则与 Pages 部署见 [docs/SITE.md](docs/SITE.md)。
+
 ### 开发与备份
 
 engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Blender 导出，timeline.py 和 pointer.py 编排输入，film.py、gpu.py、overlay.py、cut.py 绘制，render.py 与 page.py 输出。engine/check.py 对照 Blender 快照验证操作结果。build/ 可重建。releases/ 和 archive/ 不在 Git 中，需要另行备份。
 
 ### 回归测试
 
-- 跨平台一键入口：`python run_tests.py` 分三层。**核心门禁**默认跑且失败即停：单元测试（发布、课程库、工具链发现）、`tests/test_edits.py`、`tests/test_native_replay.py`、`tests/test_bow_intent.py`、`tests/test_goblet_intent.py`、`tests/test_goblet_mutations.py`、`tests/test_goblet_variants.py`、`tests/test_course.py`。**审计项**默认也跑，但失败只打印 `WARN`、不挡后面的测试：`tests/test_docs.py`、`tests/test_perf_contract.py`、`test_perf_verdict`；加 `--strict`（或各自的 `--strict-docs` / `--strict-perf`）才升级为门禁。**按需套件**只在给开关时运行：`--browser`（两步合成课的浏览器键盘与回放冒烟）、`--full`（`tests/test_lessons.py`：cup、chair、desk、bow 四门课的完整构建）、`--share`（分享素材，约 2.5 分钟）、`--research`（蝴蝶结迁移研究基准）；`--all` 等于发布前全开并升级审计项。可用 `--blender`、`--browser-path` 指定程序路径。
+- 跨平台一键入口：`python run_tests.py` 分三层。**核心门禁**默认跑且失败即停：单元测试（发布、课程库、工具链发现）、`tests/test_edits.py`、`tests/test_native_replay.py`、`tests/test_bow_intent.py`、`tests/test_goblet_intent.py`、`tests/test_goblet_mutations.py`、`tests/test_goblet_variants.py`、`tests/test_course.py`。**审计项**默认也跑，但失败只打印 `WARN`、不挡后面的测试：`tests/test_docs.py`、`tests/test_site_build.py`、`tests/test_perf_contract.py`、`test_perf_verdict`；加 `--strict`（或各自的 `--strict-docs` / `--strict-site` / `--strict-perf`）才升级为门禁。**按需套件**只在给开关时运行：`--browser`（两步合成课的浏览器键盘与回放冒烟）、`--full`（`tests/test_lessons.py`：cup、chair、desk、bow 四门课的完整构建）、`--share`（分享素材，约 2.5 分钟）、`--research`（蝴蝶结迁移研究基准）；`--all` 等于发布前全开并升级审计项。可用 `--blender`、`--browser-path` 指定程序路径。
 - `python tests/test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。`python tests/test_toolchain.py` 覆盖 Blender、浏览器、字体与 GL 后端的跨平台发现规则。
 - `python tests/test_docs.py` 是文档区检查（约 0.5 s，不需要 Blender 或浏览器）：检查全部 Markdown 的相对链接与图片、页内锚点、`docs/` 是否链回 README、README 角色入口是否覆盖所有文档，以及文档中提到的脚本入口是否存在。`run_tests.py` 默认把它当审计项（失败只打印 `WARN`，不阻塞后面的引擎与课程套件）；加 `--strict-docs` 或 `--strict` 才作为硬门禁。
 - `python tests/test_perf_contract.py` 是性能哨兵：在合成夹具上校验 `perf/contracts.json` 里的 L0 操作次数契约（上传、全屏绘制、字体加载、历史扫描、快照解析），并主动注入五类性能缺陷验证哨兵确实会失败。`run_tests.py` 默认把它当审计项（失败只警告；`--strict-perf` 或 `--strict` 才当门禁）。`python perf/perf_probe.py` 运行 L0 + 八个带硬时间预算的 L1 探针，详见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。

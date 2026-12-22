@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "title": "Blender AI Motion Studio",
+  "tagline": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+  "lang": "zh-CN",
+  "output": "_site",
+  "nav": [
+    {
+      "title": "开始",
+      "items": ["index", "courses"]
+    },
+    {
+      "title": "文档",
+      "items": ["docs/ARCHITECTURE", "docs/COURSE-PACING", "docs/PERFORMANCE", "docs/SOURCES"]
+    },
+    {
+      "title": "参与",
+      "items": ["CONTRIBUTING", "MODELING", "docs/SITE"]
+    }
+  ],
+  "docs": [
+    {"source": "README.md", "slug": "index", "nav": "首页"},
+    {"source": "docs/ARCHITECTURE.md"},
+    {"source": "docs/CLOUD_DEV.md"},
+    {"source": "docs/COURSE-PACING.md"},
+    {"source": "docs/PERFORMANCE.md"},
+    {"source": "docs/SOURCES.md"},
+    {"source": "docs/TOPOLOGY_OPS_HANDOFF.md"},
+    {"source": "docs/SITE.md"},
+    {"source": "CONTRIBUTING.md"},
+    {"source": "MODELING.md"},
+    {"source": "SECURITY.md"},
+    {"source": "ACCESSIBILITY.md"},
+    {"source": "CODE_OF_CONDUCT.md"}
+  ],
+  "courses": {
+    "slug": "courses",
+    "title": "课程目录"
+  },
+  "exclude": []
+}

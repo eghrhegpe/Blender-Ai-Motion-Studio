@@ -13,7 +13,7 @@
 Gate responsibilities (three tiers):
     gate    - the core tutorial promise (build, replay, publish). Blocking; stops at first failure unless --keep-going.
     audit   - engineering hygiene (docs links, performance contracts). Runs by default, warns only;
-              --strict, --strict-docs or --strict-perf makes it blocking.
+              --strict, --strict-docs, --strict-site or --strict-perf makes it blocking.
     opt-in  - slow, optional-feature or research suites; runs only with its flag.
 
 Tool lookup goes through engine/toolchain.py (PATH -> MOTION_STUDIO_BLENDER / MOTION_STUDIO_BROWSER ->
@@ -36,6 +36,7 @@ from toolchain import BLENDER_ENV, BROWSER_ENV, find_blender, browser_launch_opt
 # Audits never stop the run unless promoted; the third field names the argparse flag that promotes them.
 AUDITS = (
     ("test_docs.py", [sys.executable, "tests/test_docs.py"], "strict_docs"),
+    ("test_site_build.py", [sys.executable, "tests/test_site_build.py"], "strict_site"),
     ("test_perf_contract.py", [sys.executable, "tests/test_perf_contract.py"], "strict_perf"),
     ("test_perf_verdict", [sys.executable, "-m", "unittest", "tests.test_perf_verdict"], "strict_perf"),
 )
@@ -116,6 +117,8 @@ def main():
     parser.add_argument("--strict", action="store_true", help="treat all audit checks as blocking gates")
     parser.add_argument("--strict-docs", action="store_true",
                         help="treat tests/test_docs.py as blocking (implied by --strict)")
+    parser.add_argument("--strict-site", action="store_true",
+                        help="treat tests/test_site_build.py as blocking (implied by --strict)")
     parser.add_argument("--strict-perf", action="store_true",
                         help="treat performance audits as blocking (implied by --strict)")
     parser.add_argument("--all", action="store_true",
@@ -126,7 +129,7 @@ def main():
                         help="run other requested suites after failure without changing the exit status")
     args = parser.parse_args()
     if args.all:
-        args.strict = args.strict_docs = args.strict_perf = True
+        args.strict = args.strict_docs = args.strict_site = args.strict_perf = True
         args.browser = args.full = args.share = args.research = True
     if args.blender:
         os.environ[BLENDER_ENV] = args.blender

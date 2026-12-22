@@ -14,3 +14,4 @@ courses/*/output/
 !courses/tshirt-c/evidence/*.png
 !courses/tshirt-b2/evidence/*.png
 !courses/tshirt-d/evidence/*.png
+/_site/
