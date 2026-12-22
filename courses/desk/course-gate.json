@@ -1,0 +1,11 @@
+{
+  "gates": [
+    {
+      "test": "test_desk_layout.py",
+      "domain": "course-desk-layout",
+      "order": 80,
+      "scope": "course",
+      "depends_on": []
+    }
+  ]
+}

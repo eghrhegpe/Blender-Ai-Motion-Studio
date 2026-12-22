@@ -17,6 +17,7 @@
         "bow",
         "cable-tray",
         "chair",
+        "desk",
         "dual-axis-lamp",
         "folding-stand",
         "goblet",
@@ -39,6 +40,7 @@
         "bow",
         "cable-tray",
         "chair",
+        "desk",
         "dual-axis-lamp",
         "folding-stand",
         "goblet",
@@ -100,6 +102,7 @@
       "description": "沿指定射线的命中距离列表（净空/壁厚/开口）",
       "courses": [
         "cable-tray",
+        "desk",
         "goblet",
         "goblet_cavity",
         "lamp",
@@ -113,6 +116,7 @@
       "courses": [
         "cable-tray",
         "chair",
+        "desk",
         "dual-axis-lamp",
         "folding-stand",
         "goblet",
@@ -134,6 +138,7 @@
       "courses": [
         "cable-tray",
         "chair",
+        "desk",
         "goblet",
         "goblet_cavity",
         "lamp",
@@ -415,16 +420,27 @@
       "title": "抽屉办公桌",
       "steps": 64,
       "chapters": 9,
-      "declared": {},
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "ray_section": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ],
+        "self_intersection": [
+          "lesson"
+        ]
+      },
       "missing": [
-        "envelope",
-        "placement",
         "symmetry",
         "profile",
         "modifier_stack",
-        "ray_section",
-        "topology",
-        "self_intersection",
         "opening_loop",
         "seam",
         "shell",
@@ -434,7 +450,13 @@
         "selection"
       ],
       "layers": {
-        "lesson": [],
+        "lesson": [
+          "envelope",
+          "placement",
+          "ray_section",
+          "self_intersection",
+          "topology"
+        ],
         "step": [],
         "judgment": [],
         "structure": [],
@@ -1235,14 +1257,12 @@
     "uncovered_semantics": [],
     "courses_without_lesson_expect": [
       "cup",
-      "desk",
       "nightstand",
       "skirt"
     ],
     "courses_without_topology_rule": [
       "bow",
       "cup",
-      "desk",
       "nightstand",
       "skirt"
     ],
@@ -1251,6 +1271,7 @@
         "bow",
         "cable-tray",
         "chair",
+        "desk",
         "dual-axis-lamp",
         "folding-stand",
         "goblet",
@@ -1292,7 +1313,7 @@
       ]
     },
     "layer_coverage": {
-      "lesson": 15,
+      "lesson": 16,
       "step": 11,
       "judgment": 2,
       "structure": 3,

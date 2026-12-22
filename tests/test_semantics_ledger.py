@@ -58,11 +58,13 @@ class SemanticsLedgerTest(unittest.TestCase):
     def test_unconstrained_courses_are_reported_not_hidden(self):
         summary = self.built["summary"]
         self.assertEqual(summary["courses_without_lesson_expect"],
-                         ["cup", "desk", "nightstand", "skirt"])
+                         ["cup", "nightstand", "skirt"])
         self.assertEqual(summary["courses_without_topology_rule"],
-                         ["bow", "cup", "desk", "nightstand", "skirt"])
-        for cid in ("desk", "nightstand"):
-            self.assertEqual(self.by_id[cid]["declared"], {}, cid)
+                         ["bow", "cup", "nightstand", "skirt"])
+        self.assertEqual(self.by_id["nightstand"]["declared"], {})
+        desk=self.by_id["desk"]["declared"]
+        for semantic in ("envelope", "placement", "ray_section", "topology", "self_intersection"):
+            self.assertEqual(desk[semantic], ["lesson"])
 
     def test_vessel_contract_is_parsed_not_imported(self):
         source = (ROOT / "tools/semantics_ledger.py").read_text(encoding="utf-8")
