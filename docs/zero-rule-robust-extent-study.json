@@ -1,0 +1,1456 @@
+{
+  "schema": 1,
+  "purpose": "round-21 opt-in trimmed-extent region descriptor sweep",
+  "training": false,
+  "mode": "shadow",
+  "blocking": false,
+  "production_integration": false,
+  "model_discovery": {
+    "mode": "auto",
+    "export_roots": [
+      "/tmp/zero_rule_exports"
+    ],
+    "all_exported_cohorts": {
+      "known_courses": [
+        "cup",
+        "goblet"
+      ],
+      "unseen_models": [
+        "cable-tray",
+        "dual-axis-lamp",
+        "folding-stand"
+      ]
+    }
+  },
+  "production_untouched": {
+    "shadow_imports_module": false,
+    "l2_imports_module": false,
+    "l2_changed_this_round": false
+  },
+  "tested_code_sha256": {
+    "engine/zero_rule_geometry_evidence.py": "3d34547580f7618b252e6caf575d037ec29d757680d220890b135a90e297d7d3",
+    "engine/zero_rule_representation_invariance.py": "c20d5a454f8c7bc85f7deaaf4b909931bbdc1faa420a5fe424a4afa270f0112c",
+    "engine/zero_rule_phase_partition.py": "903ab3ba238faba8b983d122ce083403e5de0a46659049e46b09afa6ee3074a5",
+    "engine/zero_rule_structure_stability.py": "5955a27af27f6d1ea7caa6caa081584038813aa9166b59d96287b1e9f5e3a931",
+    "engine/zero_rule_internal_structure.py": "cf4f2faca9c014d435728933049b4353f4698d54c474c674703576e9a6e7d7c3",
+    "scripts/zero_rule_robust_extent_study.py": "7a58b95146b47bf07dabca26e618b0bd3f50518d136475ea6f1d785844e16a5f",
+    "scripts/zero_rule_geometry_fixtures.py": "a5c0b61a1f5f0e1d91a3dfd6ad2902a35f513a820a2579cde666d0f7a3d0d74f",
+    "scripts/zero_rule_study_models.py": "a402c8ed786e16320663a1c97ca0ff11b4d5b8bf326d6d495e4861f91c7cf84d"
+  },
+  "forbidden_token_hits": [],
+  "method": {
+    "sampling": "canonical frame, hybrid sampling, res16/24, phase 0/0.5",
+    "trim_descriptor": "per-axis q-quantile of occupied cell centers, extent = qhi-qlo+one voxel width, fill = min(1, cell volume / trimmed bbox volume); size/fill/shape flags recomputed, spatial top/bottom/centroid/neighbors and partitions frozen",
+    "guard": "phase S reported jointly with unresolved-role ratio"
+  },
+  "synthetic_checks": {
+    "uniform_shapes": {
+      "slab": {
+        "before": {
+          "size": [
+            6.0,
+            6.0,
+            1.0
+          ],
+          "fill": 1.0,
+          "is_slab": true,
+          "is_column": false
+        },
+        "after": {
+          "size": [
+            6.0,
+            6.0,
+            1.0
+          ],
+          "fill": 1.0,
+          "is_slab": true,
+          "is_column": false
+        },
+        "is_slab_preserved": true,
+        "is_column_preserved": true
+      },
+      "column": {
+        "before": {
+          "size": [
+            2.0,
+            2.0,
+            8.0
+          ],
+          "fill": 1.0,
+          "is_slab": false,
+          "is_column": true
+        },
+        "after": {
+          "size": [
+            2.0,
+            2.0,
+            8.0
+          ],
+          "fill": 1.0,
+          "is_slab": false,
+          "is_column": true
+        },
+        "is_slab_preserved": true,
+        "is_column_preserved": true
+      },
+      "box": {
+        "before": {
+          "size": [
+            4.0,
+            4.0,
+            4.0
+          ],
+          "fill": 1.0,
+          "is_slab": false,
+          "is_column": false
+        },
+        "after": {
+          "size": [
+            4.0,
+            4.0,
+            4.0
+          ],
+          "fill": 1.0,
+          "is_slab": false,
+          "is_column": false
+        },
+        "is_slab_preserved": true,
+        "is_column_preserved": true
+      }
+    },
+    "sparse_outlier": {
+      "before": {
+        "size": [
+          11.0,
+          4.0,
+          4.0
+        ],
+        "fill": 0.3693,
+        "is_slab": false,
+        "is_column": false
+      },
+      "after": {
+        "size": [
+          6.52,
+          4.0,
+          4.0
+        ],
+        "fill": 0.6231,
+        "is_slab": false,
+        "is_column": false
+      },
+      "bbox_x_shrunk": true,
+      "fill_increased": true
+    }
+  },
+  "robust_extent": {
+    "rows": [
+      {
+        "model": "welded_table",
+        "group": "structured_fixtures",
+        "category": "table",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "by_trim": {
+              "0": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              },
+              "0.005": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              },
+              "0.01": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              },
+              "0.02": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              },
+              "0.05": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              }
+            }
+          },
+          {
+            "resolution": 24,
+            "by_trim": {
+              "0": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              },
+              "0.005": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              },
+              "0.01": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              },
+              "0.02": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              },
+              "0.05": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "model": "tilted_support",
+        "group": "structured_fixtures",
+        "category": "column_support",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "by_trim": {
+              "0": {
+                "phase_S": 0.0,
+                "unresolved_ratio": 0.3,
+                "region_count": [
+                  5,
+                  5
+                ]
+              },
+              "0.005": {
+                "phase_S": 0.6,
+                "unresolved_ratio": 0.2,
+                "region_count": [
+                  5,
+                  5
+                ]
+              },
+              "0.01": {
+                "phase_S": 0.6,
+                "unresolved_ratio": 0.2,
+                "region_count": [
+                  5,
+                  5
+                ]
+              },
+              "0.02": {
+                "phase_S": 0.6,
+                "unresolved_ratio": 0.2,
+                "region_count": [
+                  5,
+                  5
+                ]
+              },
+              "0.05": {
+                "phase_S": 0.6,
+                "unresolved_ratio": 0.2,
+                "region_count": [
+                  5,
+                  5
+                ]
+              }
+            }
+          },
+          {
+            "resolution": 24,
+            "by_trim": {
+              "0": {
+                "phase_S": 0.5455,
+                "unresolved_ratio": 0.0909,
+                "region_count": [
+                  11,
+                  11
+                ]
+              },
+              "0.005": {
+                "phase_S": 0.5455,
+                "unresolved_ratio": 0.0909,
+                "region_count": [
+                  11,
+                  11
+                ]
+              },
+              "0.01": {
+                "phase_S": 0.5455,
+                "unresolved_ratio": 0.0909,
+                "region_count": [
+                  11,
+                  11
+                ]
+              },
+              "0.02": {
+                "phase_S": 0.5455,
+                "unresolved_ratio": 0.0909,
+                "region_count": [
+                  11,
+                  11
+                ]
+              },
+              "0.05": {
+                "phase_S": 0.5455,
+                "unresolved_ratio": 0.0909,
+                "region_count": [
+                  11,
+                  11
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "model": "bracket_rib",
+        "group": "structured_fixtures",
+        "category": "reinforcement",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "by_trim": {
+              "0": {
+                "phase_S": 0.0,
+                "unresolved_ratio": 0.25,
+                "region_count": [
+                  2,
+                  3
+                ]
+              },
+              "0.005": {
+                "phase_S": 0.0,
+                "unresolved_ratio": 0.25,
+                "region_count": [
+                  2,
+                  3
+                ]
+              },
+              "0.01": {
+                "phase_S": 0.0,
+                "unresolved_ratio": 0.25,
+                "region_count": [
+                  2,
+                  3
+                ]
+              },
+              "0.02": {
+                "phase_S": 0.0,
+                "unresolved_ratio": 0.25,
+                "region_count": [
+                  2,
+                  3
+                ]
+              },
+              "0.05": {
+                "phase_S": 0.0,
+                "unresolved_ratio": 0.25,
+                "region_count": [
+                  2,
+                  3
+                ]
+              }
+            }
+          },
+          {
+            "resolution": 24,
+            "by_trim": {
+              "0": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  3,
+                  3
+                ]
+              },
+              "0.005": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  3,
+                  3
+                ]
+              },
+              "0.01": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  3,
+                  3
+                ]
+              },
+              "0.02": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  3,
+                  3
+                ]
+              },
+              "0.05": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  3,
+                  3
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "model": "segmented_beam",
+        "group": "structured_fixtures",
+        "category": "split_beam",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "by_trim": {
+              "0": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              },
+              "0.005": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              },
+              "0.01": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              },
+              "0.02": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              },
+              "0.05": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              }
+            }
+          },
+          {
+            "resolution": 24,
+            "by_trim": {
+              "0": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              },
+              "0.005": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              },
+              "0.01": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              },
+              "0.02": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              },
+              "0.05": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  4
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "model": "adjacent_decoration",
+        "group": "structured_fixtures",
+        "category": "decorations",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "by_trim": {
+              "0": {
+                "phase_S": 0.1818,
+                "unresolved_ratio": 0.2667,
+                "region_count": [
+                  6,
+                  5
+                ]
+              },
+              "0.005": {
+                "phase_S": 0.1818,
+                "unresolved_ratio": 0.2667,
+                "region_count": [
+                  6,
+                  5
+                ]
+              },
+              "0.01": {
+                "phase_S": 0.1818,
+                "unresolved_ratio": 0.2667,
+                "region_count": [
+                  6,
+                  5
+                ]
+              },
+              "0.02": {
+                "phase_S": 0.1818,
+                "unresolved_ratio": 0.2667,
+                "region_count": [
+                  6,
+                  5
+                ]
+              },
+              "0.05": {
+                "phase_S": 0.1818,
+                "unresolved_ratio": 0.2667,
+                "region_count": [
+                  6,
+                  5
+                ]
+              }
+            }
+          },
+          {
+            "resolution": 24,
+            "by_trim": {
+              "0": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.2,
+                "region_count": [
+                  5,
+                  5
+                ]
+              },
+              "0.005": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.2,
+                "region_count": [
+                  5,
+                  5
+                ]
+              },
+              "0.01": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.2,
+                "region_count": [
+                  5,
+                  5
+                ]
+              },
+              "0.02": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.2,
+                "region_count": [
+                  5,
+                  5
+                ]
+              },
+              "0.05": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.2,
+                "region_count": [
+                  5,
+                  5
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "model": "curved_arc",
+        "group": "structured_fixtures",
+        "category": "curved_strip",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "by_trim": {
+              "0": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 1.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              },
+              "0.005": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 1.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              },
+              "0.01": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 1.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              },
+              "0.02": {
+                "phase_S": 0.0,
+                "unresolved_ratio": 0.5,
+                "region_count": [
+                  1,
+                  1
+                ]
+              },
+              "0.05": {
+                "phase_S": 0.0,
+                "unresolved_ratio": 0.5,
+                "region_count": [
+                  1,
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "resolution": 24,
+            "by_trim": {
+              "0": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 1.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              },
+              "0.005": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 1.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              },
+              "0.01": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 1.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              },
+              "0.02": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 1.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              },
+              "0.05": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 1.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "model": "smooth_arc_sheet",
+        "group": "structured_fixtures",
+        "category": "smooth_ribbon",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "by_trim": {
+              "0": {
+                "phase_S": 0.5,
+                "unresolved_ratio": 0.75,
+                "region_count": [
+                  2,
+                  2
+                ]
+              },
+              "0.005": {
+                "phase_S": 0.5,
+                "unresolved_ratio": 0.75,
+                "region_count": [
+                  2,
+                  2
+                ]
+              },
+              "0.01": {
+                "phase_S": 0.5,
+                "unresolved_ratio": 0.75,
+                "region_count": [
+                  2,
+                  2
+                ]
+              },
+              "0.02": {
+                "phase_S": 0.5,
+                "unresolved_ratio": 0.75,
+                "region_count": [
+                  2,
+                  2
+                ]
+              },
+              "0.05": {
+                "phase_S": 0.5,
+                "unresolved_ratio": 0.75,
+                "region_count": [
+                  2,
+                  2
+                ]
+              }
+            }
+          },
+          {
+            "resolution": 24,
+            "by_trim": {
+              "0": {
+                "phase_S": 0.8,
+                "unresolved_ratio": 0.8333,
+                "region_count": [
+                  2,
+                  3
+                ]
+              },
+              "0.005": {
+                "phase_S": 0.8,
+                "unresolved_ratio": 0.8333,
+                "region_count": [
+                  2,
+                  3
+                ]
+              },
+              "0.01": {
+                "phase_S": 0.8,
+                "unresolved_ratio": 0.8333,
+                "region_count": [
+                  2,
+                  3
+                ]
+              },
+              "0.02": {
+                "phase_S": 0.8,
+                "unresolved_ratio": 0.8333,
+                "region_count": [
+                  2,
+                  3
+                ]
+              },
+              "0.05": {
+                "phase_S": 0.8,
+                "unresolved_ratio": 0.8333,
+                "region_count": [
+                  2,
+                  3
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "model": "cup",
+        "group": "known_courses",
+        "category": "vessel_shell",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "by_trim": {
+              "0": {
+                "phase_S": 0.7273,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  5,
+                  6
+                ]
+              },
+              "0.005": {
+                "phase_S": 0.7273,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  5,
+                  6
+                ]
+              },
+              "0.01": {
+                "phase_S": 0.7273,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  5,
+                  6
+                ]
+              },
+              "0.02": {
+                "phase_S": 0.7273,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  5,
+                  6
+                ]
+              },
+              "0.05": {
+                "phase_S": 0.7273,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  5,
+                  6
+                ]
+              }
+            }
+          },
+          {
+            "resolution": 24,
+            "by_trim": {
+              "0": {
+                "phase_S": 0.8571,
+                "unresolved_ratio": 0.0625,
+                "region_count": [
+                  8,
+                  6
+                ]
+              },
+              "0.005": {
+                "phase_S": 0.8571,
+                "unresolved_ratio": 0.0625,
+                "region_count": [
+                  8,
+                  6
+                ]
+              },
+              "0.01": {
+                "phase_S": 0.8571,
+                "unresolved_ratio": 0.0625,
+                "region_count": [
+                  8,
+                  6
+                ]
+              },
+              "0.02": {
+                "phase_S": 0.8571,
+                "unresolved_ratio": 0.0625,
+                "region_count": [
+                  8,
+                  6
+                ]
+              },
+              "0.05": {
+                "phase_S": 0.8571,
+                "unresolved_ratio": 0.0625,
+                "region_count": [
+                  8,
+                  6
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "model": "goblet",
+        "group": "known_courses",
+        "category": "curved_vessel",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "by_trim": {
+              "0": {
+                "phase_S": 0.0833,
+                "unresolved_ratio": 0.4196,
+                "region_count": [
+                  13,
+                  11
+                ]
+              },
+              "0.005": {
+                "phase_S": 0.0833,
+                "unresolved_ratio": 0.4196,
+                "region_count": [
+                  13,
+                  11
+                ]
+              },
+              "0.01": {
+                "phase_S": 0.0833,
+                "unresolved_ratio": 0.4196,
+                "region_count": [
+                  13,
+                  11
+                ]
+              },
+              "0.02": {
+                "phase_S": 0.5,
+                "unresolved_ratio": 0.4196,
+                "region_count": [
+                  13,
+                  11
+                ]
+              },
+              "0.05": {
+                "phase_S": 0.5,
+                "unresolved_ratio": 0.4196,
+                "region_count": [
+                  13,
+                  11
+                ]
+              }
+            }
+          },
+          {
+            "resolution": 24,
+            "by_trim": {
+              "0": {
+                "phase_S": 0.7407,
+                "unresolved_ratio": 0.4875,
+                "region_count": [
+                  24,
+                  30
+                ]
+              },
+              "0.005": {
+                "phase_S": 0.7407,
+                "unresolved_ratio": 0.4875,
+                "region_count": [
+                  24,
+                  30
+                ]
+              },
+              "0.01": {
+                "phase_S": 0.7407,
+                "unresolved_ratio": 0.4875,
+                "region_count": [
+                  24,
+                  30
+                ]
+              },
+              "0.02": {
+                "phase_S": 0.3704,
+                "unresolved_ratio": 0.5208,
+                "region_count": [
+                  24,
+                  30
+                ]
+              },
+              "0.05": {
+                "phase_S": 0.7778,
+                "unresolved_ratio": 0.5042,
+                "region_count": [
+                  24,
+                  30
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "model": "cable-tray",
+        "group": "unseen_models",
+        "category": "thin_shell_tray",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "by_trim": {
+              "0": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              },
+              "0.005": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              },
+              "0.01": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              },
+              "0.02": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              },
+              "0.05": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "resolution": 24,
+            "by_trim": {
+              "0": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              },
+              "0.005": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              },
+              "0.01": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              },
+              "0.02": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              },
+              "0.05": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "model": "dual-axis-lamp",
+        "group": "unseen_models",
+        "category": "lamp_assembly",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "by_trim": {
+              "0": {
+                "phase_S": 0.6667,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  5
+                ]
+              },
+              "0.005": {
+                "phase_S": 0.6667,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  5
+                ]
+              },
+              "0.01": {
+                "phase_S": 0.6667,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  5
+                ]
+              },
+              "0.02": {
+                "phase_S": 0.6667,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  5
+                ]
+              },
+              "0.05": {
+                "phase_S": 0.6667,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  4,
+                  5
+                ]
+              }
+            }
+          },
+          {
+            "resolution": 24,
+            "by_trim": {
+              "0": {
+                "phase_S": 0.0,
+                "unresolved_ratio": 0.2,
+                "region_count": [
+                  5,
+                  6
+                ]
+              },
+              "0.005": {
+                "phase_S": 0.7273,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  5,
+                  6
+                ]
+              },
+              "0.01": {
+                "phase_S": 0.7273,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  5,
+                  6
+                ]
+              },
+              "0.02": {
+                "phase_S": 0.7273,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  5,
+                  6
+                ]
+              },
+              "0.05": {
+                "phase_S": 0.7273,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  5,
+                  6
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "model": "folding-stand",
+        "group": "unseen_models",
+        "category": "articulated_stand",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "by_trim": {
+              "0": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  2,
+                  2
+                ]
+              },
+              "0.005": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  2,
+                  2
+                ]
+              },
+              "0.01": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  2,
+                  2
+                ]
+              },
+              "0.02": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  2,
+                  2
+                ]
+              },
+              "0.05": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  2,
+                  2
+                ]
+              }
+            }
+          },
+          {
+            "resolution": 24,
+            "by_trim": {
+              "0": {
+                "phase_S": 0.5,
+                "unresolved_ratio": 0.25,
+                "region_count": [
+                  2,
+                  2
+                ]
+              },
+              "0.005": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  2,
+                  2
+                ]
+              },
+              "0.01": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  2,
+                  2
+                ]
+              },
+              "0.02": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  2,
+                  2
+                ]
+              },
+              "0.05": {
+                "phase_S": 1.0,
+                "unresolved_ratio": 0.0,
+                "region_count": [
+                  2,
+                  2
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "models": 12,
+      "resolution_pairs": 24,
+      "resolutions": [
+        16,
+        24
+      ],
+      "phases": [
+        0.0,
+        0.5
+      ],
+      "trims": [
+        "0",
+        "0.005",
+        "0.01",
+        "0.02",
+        "0.05"
+      ],
+      "baseline_trim": "0",
+      "best_trim_by_mean_S": "0.005",
+      "baseline_phase_S_mean": 0.6918,
+      "baseline_unresolved_ratio_mean": 0.2546,
+      "trim_summaries": {
+        "0": {
+          "phase_S_mean": 0.6918,
+          "phase_S_median": 0.8286,
+          "unresolved_ratio_mean": 0.2546,
+          "delta_vs_base": -0.0,
+          "improved_pairs": 0,
+          "worsened_pairs": 0,
+          "equal_pairs": 24
+        },
+        "0.005": {
+          "phase_S_mean": 0.7679,
+          "phase_S_median": 0.9285,
+          "unresolved_ratio_mean": 0.2317,
+          "delta_vs_base": 0.0761,
+          "improved_pairs": 3,
+          "worsened_pairs": 0,
+          "equal_pairs": 21
+        },
+        "0.01": {
+          "phase_S_mean": 0.7679,
+          "phase_S_median": 0.9285,
+          "unresolved_ratio_mean": 0.2317,
+          "delta_vs_base": 0.0761,
+          "improved_pairs": 3,
+          "worsened_pairs": 0,
+          "equal_pairs": 21
+        },
+        "0.02": {
+          "phase_S_mean": 0.7282,
+          "phase_S_median": 0.8286,
+          "unresolved_ratio_mean": 0.2122,
+          "delta_vs_base": 0.0364,
+          "improved_pairs": 4,
+          "worsened_pairs": 2,
+          "equal_pairs": 18
+        },
+        "0.05": {
+          "phase_S_mean": 0.7451,
+          "phase_S_median": 0.8286,
+          "unresolved_ratio_mean": 0.2115,
+          "delta_vs_base": 0.0533,
+          "improved_pairs": 5,
+          "worsened_pairs": 1,
+          "equal_pairs": 18
+        }
+      },
+      "total_elapsed_ms": 85962.8
+    }
+  },
+  "summary": {
+    "models": 12,
+    "resolution_pairs": 24,
+    "resolutions": [
+      16,
+      24
+    ],
+    "phases": [
+      0.0,
+      0.5
+    ],
+    "trims": [
+      "0",
+      "0.005",
+      "0.01",
+      "0.02",
+      "0.05"
+    ],
+    "baseline_trim": "0",
+    "best_trim_by_mean_S": "0.005",
+    "baseline_phase_S_mean": 0.6918,
+    "baseline_unresolved_ratio_mean": 0.2546,
+    "trim_summaries": {
+      "0": {
+        "phase_S_mean": 0.6918,
+        "phase_S_median": 0.8286,
+        "unresolved_ratio_mean": 0.2546,
+        "delta_vs_base": -0.0,
+        "improved_pairs": 0,
+        "worsened_pairs": 0,
+        "equal_pairs": 24
+      },
+      "0.005": {
+        "phase_S_mean": 0.7679,
+        "phase_S_median": 0.9285,
+        "unresolved_ratio_mean": 0.2317,
+        "delta_vs_base": 0.0761,
+        "improved_pairs": 3,
+        "worsened_pairs": 0,
+        "equal_pairs": 21
+      },
+      "0.01": {
+        "phase_S_mean": 0.7679,
+        "phase_S_median": 0.9285,
+        "unresolved_ratio_mean": 0.2317,
+        "delta_vs_base": 0.0761,
+        "improved_pairs": 3,
+        "worsened_pairs": 0,
+        "equal_pairs": 21
+      },
+      "0.02": {
+        "phase_S_mean": 0.7282,
+        "phase_S_median": 0.8286,
+        "unresolved_ratio_mean": 0.2122,
+        "delta_vs_base": 0.0364,
+        "improved_pairs": 4,
+        "worsened_pairs": 2,
+        "equal_pairs": 18
+      },
+      "0.05": {
+        "phase_S_mean": 0.7451,
+        "phase_S_median": 0.8286,
+        "unresolved_ratio_mean": 0.2115,
+        "delta_vs_base": 0.0533,
+        "improved_pairs": 5,
+        "worsened_pairs": 1,
+        "equal_pairs": 18
+      }
+    },
+    "total_elapsed_ms": 85962.8
+  }
+}

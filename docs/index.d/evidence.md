@@ -32,3 +32,4 @@
 | [zero-rule-phase-stratified-study.md](../zero-rule-phase-stratified-study.md) | 当前事实源 | 零规则第十八轮相位分层共识稳健性审计与 grid-supersample 相位平滑实验：合成相位翻转/消失场景、12 模型 res16/24 相位分层影响、六模型 supersample 混合结果；未接入正式判定 |
 | [zero-rule-phase-failure-anatomy-study.md](../zero-rule-phase-failure-anatomy-study.md) | 当前事实源 | 零规则第十九轮网格相位失效解剖与近阈值角色不确定性审计：12 模型 res16/24 相位对的占用/角色/接触/组件漂移解剖、opt-in `role_margin` sweep 与退化解警示；未接入正式判定 |
 | [zero-rule-phase-partition-study.md](../zero-rule-phase-partition-study.md) | 当前事实源 | 零规则第二十轮网格相位区域切分失稳解剖与全局容差探针：精确体素重叠 split/merge/孤儿分类、稳定 1:1 角色翻转归因、interval tolerance=0 全模型对照；未接入正式判定 |
+| [zero-rule-robust-extent-study.md](../zero-rule-robust-extent-study.md) | 当前事实源 | 零规则第二十一轮 opt-in 稳健区域几何描述子：按轴修剪分位 extent/fill sweep、未解析比例守卫与受控合成检查；未接入正式判定 |

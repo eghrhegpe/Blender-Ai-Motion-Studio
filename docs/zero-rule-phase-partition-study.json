@@ -28,8 +28,8 @@
     "l2_changed_this_round": false
   },
   "tested_code_sha256": {
-    "engine/zero_rule_geometry_evidence.py": "06afb124497045726e9545a630c6b9ecc7be769735e5efe5b99b474f16f6d418",
-    "engine/zero_rule_representation_invariance.py": "de76d5b38ac2b3e9e5c9eeadf7350c4cea7c8577e5aca37baa4b14525ec79ba2",
+    "engine/zero_rule_geometry_evidence.py": "3d34547580f7618b252e6caf575d037ec29d757680d220890b135a90e297d7d3",
+    "engine/zero_rule_representation_invariance.py": "c20d5a454f8c7bc85f7deaaf4b909931bbdc1faa420a5fe424a4afa270f0112c",
     "engine/zero_rule_phase_partition.py": "903ab3ba238faba8b983d122ce083403e5de0a46659049e46b09afa6ee3074a5",
     "engine/zero_rule_mesh_expressions.py": "2bb36f5c4c160b81a431cbea08d00f764bcd190c8c7b09ac0c27f238b340f1d2",
     "engine/zero_rule_multiscale_consensus.py": "a54b2b705a84776195e81516ff0000070b9bc1d99c89c3c62674b540bb9aa2e3",
@@ -2342,5 +2342,6 @@
     "stable_shape_family_role_changes": 14,
     "stable_role_agreement_rate": 0.7143,
     "total_elapsed_ms": 159809.3
-  }
+  },
+  "hash_note": "round21 refresh: added opt-in extent_trim (default 0 keeps historical metrics/roles) and grid extent_trim metadata; tests pass"
 }

@@ -309,6 +309,55 @@ def _cells_from_intervals(group):
     return cells
 
 
+def _sanitize_extent_trim(value):
+    """Clamp opt-in quantile trimming to a finite [0, 0.40] fraction."""
+    try:
+        q = float(value)
+    except (TypeError, ValueError):
+        return 0.0
+    if not math.isfinite(q) or q <= 0.0:
+        return 0.0
+    return min(q, 0.40)
+
+
+def _apply_extent_trim(regions, occ, extent_trim):
+    """Opt-in robust region extents from per-axis trimmed cell quantiles.
+
+    With extent_trim=0 this is a no-op and historical metrics are untouched.
+    Positive q trims q of cell centers from each axis tail before adding one
+    voxel width back, so isolated outlying cells cannot stretch a bbox by a
+    full voxel on thin regions.  Fill is capped at 1.0 because trimming can
+    make a compact box's volume exceed its trimmed bbox volume.
+    """
+    q = _sanitize_extent_trim(extent_trim)
+    if q <= 0.0:
+        return
+    lo = np.asarray(occ["lo"], float)
+    step = float(occ["step"])
+    for r in regions:
+        cells = r.get("cells") or []
+        if not cells:
+            continue
+        arr = np.asarray(list(cells) if isinstance(cells, set) else cells, float)
+        pts = lo[None, :] + (arr + 0.5) * step
+        ext = []
+        for k in range(3):
+            qlo, qhi = np.quantile(pts[:, k], [q, 1.0 - q])
+            ext.append(max(float(qhi - qlo) + step, step))
+        lx, ly, lz = ext
+        max_h = max(lx, ly)
+        min_h = min(lx, ly)
+        vol = len(cells) * step ** 3
+        bbox_vol = max(lx * ly * lz, 1e-12)
+        r["size"] = [round(v, 6) for v in ext]
+        r["bbox_fill_ratio"] = round(min(1.0, vol / bbox_vol), 4)
+        r["is_slab"] = bool(lz <= SLAB_ASPECT_MAX * max_h and lz <= 0.5 * max_h)
+        r["is_column"] = bool(lz >= COLUMN_ASPECT_MIN * max_h and max_h > 0)
+        r["horizontal_area"] = round(lx * ly, 6)
+        r["max_horizontal"] = round(max_h, 6)
+        r["min_horizontal"] = round(min_h, 6)
+
+
 def _primary_and_roles(regions, occ, shared):
     for r in regions:
         r["neighbors"] = sorted({(b if a == r["id"] else a): faces
@@ -478,7 +527,7 @@ def analyze_geometry_evidence(parts, resolution=20, sampling="hybrid", connectiv
                               estimate_frame=True, body_axes=None, up_hint=(0, 0, 1),
                               grid_phase=(0.0, 0.0, 0.0), grid_supersample=1,
                               role_margin=0.0, return_cell_sets=False,
-                              interval_tolerance=None):
+                              interval_tolerance=None, extent_trim=0.0):
     """Shadow-only multi-evidence geometry probe (never integrated into L2)."""
     if isinstance(parts, dict):
         parts = [parts]
@@ -510,6 +559,8 @@ def analyze_geometry_evidence(parts, resolution=20, sampling="hybrid", connectiv
         r = _region_metrics({"id": rid, "cells": cells}, occ)
         r["cells"] = cells
         regions.append(r)
+    trim = _sanitize_extent_trim(extent_trim)
+    _apply_extent_trim(regions, occ, trim)
     cell_region, shared = _contact_graph(regions)
     primary, by_id = _primary_and_roles(regions, occ, shared)
     margin_changed = _apply_role_margin(by_id, role_margin)
@@ -571,7 +622,7 @@ def analyze_geometry_evidence(parts, resolution=20, sampling="hybrid", connectiv
                  "sampling": sampling, "connectivity": connectivity,
                  "grid_phase": occ.get("grid_phase", [0.0, 0.0, 0.0]),
                  "grid_supersample": occ.get("grid_supersample", 1),
-                 "interval_tolerance": tolerance},
+                 "interval_tolerance": tolerance, "extent_trim": trim},
         "primary_bearing_region": None if primary is None else primary["id"],
         "regions": public,
         "relations": relations,

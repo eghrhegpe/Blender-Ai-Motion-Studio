@@ -107,7 +107,7 @@ def analyze_with_canonical_frame(parts, resolution=16, sampling="hybrid",
                                  connectivity=8, up_hint=(0.0, 0.0, 1.0),
                                  grid_phase=(0.0, 0.0, 0.0), grid_supersample=1,
                                  role_margin=0.0, return_cell_sets=False,
-                                 interval_tolerance=None):
+                                 interval_tolerance=None, extent_trim=0.0):
     """Run the round-12 geometry probe in the canonical in-plane frame."""
     if isinstance(parts, dict):
         parts = [parts]
@@ -117,7 +117,7 @@ def analyze_with_canonical_frame(parts, resolution=16, sampling="hybrid",
         estimate_frame=False, body_axes=frame["axes"], up_hint=up_hint,
         grid_phase=grid_phase, grid_supersample=grid_supersample,
         role_margin=role_margin, return_cell_sets=return_cell_sets,
-        interval_tolerance=interval_tolerance)
+        interval_tolerance=interval_tolerance, extent_trim=extent_trim)
     result["body_frame"] = frame
     return result
 
