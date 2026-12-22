@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 ALLOWED_ROOT_FILES = frozenset({
     ".gitignore",
+    "artifacts.index.json",
     "LICENSE",
     "README.md",
     "pyproject.toml",

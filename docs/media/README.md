@@ -24,7 +24,28 @@ python docs/media/render_bow_preview.py build/bow-teaser/bow.json docs/media/bow
 | `covers/cup.webp` | `build/cup/preview/frame-22.png`（本机 Blender 预览帧） | 陶瓷杯建模过程帧 |
 | `covers/tshirt-d.webp` | `courses/tshirt-b2/evidence/hero.png` | **诚实说明**：取自同方向 T 恤 B2 基准渲染的主视觉，不是 D 版逐帧成品；等 D 版出正式封面后替换 |
 | `covers/skirt.webp` | `workbench/skirt-spike/spike_out/spike.jpg` | JK 百褶裙试作渲染 |
-| `covers/bow.webp` | `docs/media/bow-preview.gif` 第 18 帧 | 蝴蝶结真实课程节选画面 |
+| `covers/bow.webp` | `docs/media/bow-preview.gif` 最后一帧（蝴蝶结完成镜头） | 蝴蝶结最终成品封面；原先第 18 帧只是起形阶段的长方体，已替换 |
+| `covers/skirt.webp` | `workbench/skirt-spike/spike_out/spike.jpg` 右下「阶段结果 · 16 褶 A 字裙」面板 | 百褶裙最终成品封面（裁切 16:9）；原先用整张六格拼接，已替换 |
+| `showcase/bow-step08.webp` | `docs/media/bow-preview.gif` 第 21 帧（步骤 08 / 78） | 首页「教学差异」三帧对比：起形长方体 |
+| `showcase/bow-step11.webp` | `docs/media/bow-preview.gif` 第 61 帧（步骤 11 / 78） | 首页「教学差异」三帧对比：收腰 + 二级细分 |
+| `showcase/skirt-process.webp` | `workbench/skirt-spike/spike_out/spike.jpg` 整图缩放到 820px 宽 | 首页「教学差异」六阶段真实操作画面（间隔式弃选 → 16 点内收 → 向下挤出 → 放大下摆 → 正视图检查 → 16 褶 A 字裙） |
 | `practice-view.webp` | `courses/tshirt-d/evidence/web_hud_d.png` | 跟练页实拍：左侧演示、右侧同步三维模型、下方时间线与步骤切换 |
+| `presentation-settings.webp` | 本机 Chromium 对 `build/block --theme classroom` 跟练页的实拍截图 | Classroom 主题与右上角「播放设置」入口；裁掉底部留白后压缩至 920px 宽 |
 
 前两张来自不入 Git 的本机发布目录，需要先在本机用 Blender 重新出片才能得到同源原图；其余源文件都在仓库内（`courses/tshirt-b2/evidence/hero.png`、`workbench/skirt-spike/spike_out/spike.jpg`、`docs/media/bow-preview.gif`、`courses/tshirt-d/evidence/web_hud_d.png`）。封面统一按课程 id 命名：`site_build.py` 按 `docs/media/covers/<课程id>.webp` 自动发现，缺封面时退回带分类与标题的 CSS 占位，不需要在 `site.json` 里逐门登记。
+
+## 首页改版前后截图（验证证据）
+
+`docs/media/evidence/home-{before,after}-{390,420,1280}.webp` 是首页视觉升级前后的整页截图（Playwright Chromium，已滚动加载懒加载图片），只作验收对照，不被站点页面引用：
+
+| 宽度 | 改版前 | 改版后 |
+| --- | --- | --- |
+| 390px | `home-before-390.webp`（顶栏高 318px） | `home-after-390.webp`（顶栏高 156px，五屏齐全） |
+| 420px | `home-before-420.webp`（顶栏高 207px） | `home-after-420.webp`（顶栏高 156px） |
+| 1280px | `home-before-1280.webp`（无对比屏、无跟练屏） | `home-after-1280.webp`（五屏齐全） |
+
+复现：`python tools/verify_home_reading.py --shots DIR --chromium /usr/local/bin/chromium`。
+
+## RenderPlan 阶段 A 布局基线截图
+
+`evidence/layout-goblet-{1440,900,500}.webp` 是真实线上高脚花器跟练页在 Chromium 1440/900/500px 视口下的整页截图（由 `python3 tools/layout_audit.py measure-web --url https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/practice/goblet/index.html --out /tmp/web-measure.json --shots /tmp/layout-web` 生成，再压缩到 ≤920px 宽），用于阶段 A 三端布局事实普查与响应式断点核对，不被站点页面引用。

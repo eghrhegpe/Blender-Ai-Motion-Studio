@@ -10,22 +10,19 @@ import json
 import os
 import re
 
+import presentation
 import typeface
 
 THEMES_DIR = Path(__file__).with_name("themes")
-PRESETS = ("studio", "classroom", "minimal")
-DEFAULT_THEME = "studio"
+PRESETS = presentation.THEME_IDS
+DEFAULT_THEME = presentation.DEFAULT_THEME
 ENV_VAR = "MOTION_STUDIO_THEME"
-SCHEMA = 1
+SCHEMA = presentation.SCHEMA
 
-COLOR_KEYS = (
-    "background", "panel", "surface", "primary", "secondary", "text", "accent",
-    "rule", "button", "cap_done", "cap_next", "cap_press", "cap_idle",
-    "cap_underline", "on_accent", "highlight", "highlight_text",
-)
-FONT_KEYS = ("body", "bold", "mono")
-TYPOGRAPHY_KEYS = ("scale", "title", "body", "caption")
-SHAPE_KEYS = ("radius", "key_radius")
+COLOR_KEYS = presentation.COLOR_KEYS
+FONT_KEYS = presentation.FONT_KEYS
+TYPOGRAPHY_KEYS = presentation.TYPOGRAPHY_KEYS
+SHAPE_KEYS = presentation.SHAPE_KEYS
 TOP_KEYS = frozenset({"schema", "id", "label", "description", "base", "colors", "fonts", "typography", "shape"})
 _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 _ID = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
@@ -228,20 +225,14 @@ def font(theme_doc, size, bold=True):
 
 def css_vars(theme_doc):
     """CSS custom properties derived from the same tokens (for engine/viewer.css)."""
-    c = theme_doc["colors"]
-    return {
-        "--bg": c["background"], "--panel": c["panel"], "--surface": c["surface"],
-        "--primary": c["primary"], "--secondary": c["secondary"], "--text": c["text"],
-        "--accent": c["accent"], "--rule": c["rule"], "--button": c["button"],
-        "--cap-done": c["cap_done"], "--cap-next": c["cap_next"], "--cap-press": c["cap_press"],
-        "--cap-idle": c["cap_idle"], "--cap-underline": c["cap_underline"],
-        "--on-accent": c["on_accent"], "--highlight": c["highlight"],
-        "--highlight-text": c["highlight_text"],
+    tokens = presentation.color_css_vars(theme_doc["colors"])
+    tokens.update({
         "--font-body": '"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif',
         "--font-mono": 'ui-monospace,"SFMono-Regular",Consolas,monospace',
         "--radius": f"{theme_doc['shape']['radius']}px",
         "--key-radius": f"{theme_doc['shape']['key_radius']}px",
-    }
+    })
+    return tokens
 
 
 def css_text(theme_doc):

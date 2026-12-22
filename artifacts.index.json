@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "artifacts": [
+    {
+      "course": "goblet",
+      "version": "V2",
+      "source": {
+        "kind": "git-branch",
+        "ref": "ci-artifacts",
+        "path": "course-goblet-V2"
+      },
+      "assets": {
+        "index.html": {
+          "sha256": "201523445fec54ec5137ebccf4d4baac717c9ab223d685f386fac17b061901da",
+          "size": 7573237
+        },
+        "lesson.mp4": {
+          "sha256": "313face2084c96176e67b00557d5b4da3095fabbd112e7ee461985c320d31ef1",
+          "size": 11201759
+        },
+        "cover.jpg": {
+          "sha256": "44c6f677a9ce15578a04902336bf35b893a905be0f2c47394768d43b67cd26f3",
+          "size": 143403
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "poster": "cover.jpg"
+      }
+    }
+  ]
+}

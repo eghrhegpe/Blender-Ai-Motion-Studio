@@ -68,25 +68,33 @@ def verify_file(path, meta):
     return "ok"
 
 
-def inspect(index_data, assets_dir):
-    """Per-course mirror state. Pure read-only; returns {course: info} sorted by course id."""
+def mirror_entries(index_data):
+    """course id -> entry that drives the mirror (viewer entries win over legacy ones)."""
+    if not index_data:
+        return {}
     viewed = viewer_entries(index_data)
     latest_any = _latest_any(index_data)
-    courses = sorted(set(viewed) | set(latest_any))
+    combined = {course: latest_any[course] for course in latest_any}
+    combined.update(viewed)
+    return combined
+
+
+def inspect_entries(entries, assets_dir):
+    """Per-course mirror state for normalized entries (Release or Pages artifact entries)."""
     report = {}
-    for course in courses:
-        entry = viewed.get(course)
-        if entry is None:
-            entry = latest_any[course]
+    for course in sorted(entries):
+        entry = entries[course]
+        if not isinstance(entry.get("viewer"), dict):
             report[course] = {
                 "course": course, "version": entry["version"], "tag": entry["tag"],
-                "release_url": entry["release_url"], "entry": entry, "state": "unavailable",
+                "release_url": entry.get("release_url", ""), "entry": entry, "state": "unavailable",
                 "reason": "发布清单未声明 viewer 资产（旧版清单或成片未包含封面）",
                 "roles": {},
             }
             continue
         assets = entry.get("assets") or {}
         viewer = entry["viewer"]
+        files = entry.get("files") or {}
         roles = {}
         base = Path(assets_dir) / entry["tag"] if assets_dir else None
         for role in ("html", "video", "poster"):
@@ -101,7 +109,7 @@ def inspect(index_data, assets_dir):
                 "sha256": assets.get(name, {}).get("sha256", ""),
                 "size": assets.get(name, {}).get("size", 0),
                 "path": str(path) if path is not None and status == "ok" else "",
-                "url": entry["files"].get(name, ""),
+                "url": files.get(name, ""),
             }
         html_ok = roles.get("html", {}).get("status") == "ok"
         video_ok = roles.get("video", {}).get("status") == "ok"
@@ -116,7 +124,7 @@ def inspect(index_data, assets_dir):
         else:
             state = "unavailable"
             if assets_dir is None:
-                reason = "未提供 Release 资产目录（尚未执行镜像）"
+                reason = "未提供跟练资产目录（尚未执行镜像）"
             elif not html_ok:
                 state_of_html = roles.get("html", {}).get("status", "missing")
                 reason = ("跟练页 HTML 缺失" if state_of_html == "missing" else "跟练页 HTML 校验失败")
@@ -124,10 +132,15 @@ def inspect(index_data, assets_dir):
                 reason = "封面缺失或校验失败"
         report[course] = {
             "course": course, "version": entry["version"], "tag": entry["tag"],
-            "release_url": entry["release_url"], "entry": entry, "state": state,
+            "release_url": entry.get("release_url", ""), "entry": entry, "state": state,
             "reason": reason, "roles": roles,
         }
     return report
+
+
+def inspect(index_data, assets_dir):
+    """Per-course mirror state. Pure read-only; returns {course: info} sorted by course id."""
+    return inspect_entries(mirror_entries(index_data), assets_dir)
 
 
 def download_asset(url, target, timeout=60):

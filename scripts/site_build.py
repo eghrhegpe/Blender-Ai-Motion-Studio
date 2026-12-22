@@ -30,10 +30,13 @@ from urllib.parse import quote, unquote
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT = SCRIPT_DIR.parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+ENGINE_DIR = ROOT / "engine"
+for module_dir in (SCRIPT_DIR, ENGINE_DIR):
+    if str(module_dir) not in sys.path:
+        sys.path.insert(0, str(module_dir))
 import course_library as library  # noqa: E402  (lives beside this script)
 import releases_index  # noqa: E402  (validates releases.index.json)
+import presentation  # noqa: E402  (pure-stdlib Presentation System registry)
 
 MARKER = "<!-- Motion Studio site_build.py -->"
 MANIFEST = "site-manifest.json"
@@ -344,6 +347,7 @@ def normalize(path):
 
 
 import play_mirror  # noqa: E402  (lives beside this script; verifies Release viewer assets)
+import course_artifacts  # noqa: E402  (Pages-consumed course artifacts, independent from Releases)
 
 
 # ---------------------------------------------------------------------------
@@ -363,6 +367,22 @@ def load_online_index(root, rel):
     if not path.is_file():
         return None
     return releases_index.load_index(path)
+
+
+def load_artifacts_index(root, rel):
+    """Read artifacts.index.json (site.json: artifacts_index); None means "no Pages artifacts declared".
+
+    A broken file raises ValueError so CI fails loudly instead of silently dropping course assets.
+    """
+    if not rel:
+        return None
+    clean = normalize(rel.strip())
+    if clean.startswith("../") or clean.startswith("/"):
+        raise ValueError(f"site.json: artifacts_index escapes the repository: {rel}")
+    path = root / clean
+    if not path.is_file():
+        return None
+    return course_artifacts.load_manifest(path)
 
 
 def group_online_releases(index, root):
@@ -434,10 +454,12 @@ class Plan:
         self.paths_conf = manifest.get("paths")
         self.projects_conf = manifest.get("projects")
         self.practice_conf = manifest.get("practice")
+        self.presentation_conf = manifest.get("presentation")
         self.dev_conf = manifest.get("dev")
         self.paths_out = "paths/index.html" if self.paths_conf else None
         self.projects_out = "projects/index.html" if self.projects_conf else None
         self.practice_out = "practice/index.html" if self.practice_conf else None
+        self.presentation_out = "presentation/index.html" if self.presentation_conf else None
         self.dev_out = "dev/index.html" if self.dev_conf else None
 
         courses_conf = manifest.get("courses") or {}
@@ -459,7 +481,13 @@ class Plan:
         # referenced course has a source JSON, so no extra course page is needed here.
         self.online_index = load_online_index(self.root, manifest.get("releases_index"))
         self.online = group_online_releases(self.online_index, self.root)
-        self.mirror = {}          # course id -> play_mirror.inspect() info
+        self.artifacts_index = load_artifacts_index(self.root, manifest.get("artifacts_index"))
+        if self.artifacts_index:
+            for item in self.artifacts_index["artifacts"]:
+                if item["course"] not in self.course_out:
+                    raise ValueError(
+                        f"artifacts.index.json: artifact {item['course']} {item['version']} names unknown course {item['course']!r}")
+        self.mirror = {}          # course id -> play_mirror.inspect_entries() info
         self.hidden = set()       # catalog entries hidden from the learner-facing index
         self.assets = {}          # repo path -> True (copied to the same relative path)
 
@@ -473,6 +501,8 @@ class Plan:
             self.page_titles["projects"] = self.projects_conf.get("title") or "作品实践"
         if self.practice_conf:
             self.page_titles["practice"] = self.practice_conf.get("title") or "跟练中心"
+        if self.presentation_conf:
+            self.page_titles["presentation"] = self.presentation_conf.get("title") or "界面预览"
         if self.dev_conf:
             self.page_titles["dev"] = self.dev_conf.get("title") or "开发者文档"
 
@@ -546,7 +576,7 @@ class Plan:
             return self.home_out, self.page_titles["index"]
         if item == self.course_slug or item == f"{self.course_slug}.index" or item == "courses":
             return self.course_index_out, self.page_titles["courses"]
-        for key in ("paths", "projects", "practice", "dev"):
+        for key in ("paths", "projects", "practice", "presentation", "dev"):
             if item == key:
                 out = getattr(self, f"{key}_out")
                 if not out:
@@ -724,6 +754,113 @@ header.top,footer,.pager,.toc,a.anchor{display:none!important}
 main{max-width:none;padding:0}a{text-decoration:underline}
 details{border:0;padding:0;margin:.5rem 0;break-inside:avoid}
 h2,h3{break-after:avoid}pre{white-space:pre-wrap}}
+/* ---- Home page: five visual screens (real assets, no scripts) ---- */
+@media (prefers-color-scheme:light){.btn.primary{color:#ffffff}}
+.home-page{padding-top:0}
+.home-page .hero{grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr);gap:clamp(1.4rem,4vw,3rem);padding:clamp(1.4rem,3.4vw,2.8rem) 0 clamp(1.4rem,3vw,2.4rem);align-items:center}
+.home-page .hero h1{font-size:clamp(2rem,4.5vw,3.05rem);line-height:1.14;letter-spacing:-.015em;margin:.25rem 0 .85rem}
+.home-page .hero .lede{font-size:clamp(1rem,1.5vw,1.1rem);max-width:36em}
+.home-page .hero-art img{width:100%;display:block;border-radius:1.1rem;border:1px solid var(--line2);box-shadow:0 26px 64px rgba(0,0,0,.42)}
+.home-page .hero-art figcaption{font-size:.8rem;color:var(--muted);margin-top:.5rem}
+.hero-stats{list-style:none;display:flex;flex-wrap:wrap;gap:.45rem;margin:1.05rem 0 0;padding:0}
+.hero-stats li{font-size:.8rem;color:var(--muted);border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:.2rem .7rem}
+.hero-stats b{color:var(--fg);font-weight:700;margin-right:.18rem}
+.home-section{margin-top:clamp(2.6rem,6vw,4.2rem)}
+.home-kicker{display:inline-flex;align-items:center;gap:.5rem;font-size:.74rem;letter-spacing:.15em;text-transform:uppercase;color:var(--link);margin:0 0 .4rem;font-weight:600}
+.home-kicker span{display:inline-grid;place-items:center;width:1.65rem;height:1.65rem;border-radius:.5rem;background:var(--th);border:1px solid var(--line2);font-size:.72rem;letter-spacing:0;color:var(--accent);font-weight:700}
+.home-page .sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.4rem 1.2rem}
+.home-page .sec-head h2{border:0;padding:0;margin:0 0 .25rem;font-size:clamp(1.35rem,2.6vw,1.85rem);line-height:1.25}
+.home-page .sec-lead{color:var(--soft);max-width:48rem;margin:.15rem 0 .2rem;font-size:.98rem}
+.home-page .home-subhead{margin:1.7rem 0 .6rem;font-size:1.02rem;color:var(--soft);letter-spacing:.01em}
+.home-page .course-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.15rem;margin-top:1.1rem}
+.home-page .course-card{border-radius:1rem;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.home-page .course-card:hover{transform:translateY(-2px);border-color:var(--link);box-shadow:0 18px 44px rgba(0,0,0,.3)}
+.home-page .course-card .card-cover{aspect-ratio:16/9}
+.home-page .course-card .card-body{padding:1rem 1.1rem 1.15rem;gap:.4rem}
+.home-page .course-card .card-body h3{font-size:1.22rem}
+.home-page .course-card .card-lede{font-size:.92rem}
+.card-outcome{display:flex;flex-wrap:wrap;align-items:baseline;gap:.45rem;margin:.1rem 0 0;padding:.4rem .65rem;border-radius:.55rem;background:var(--surface2);border:1px solid var(--line);color:var(--fg);font-size:.86rem;font-weight:600}
+.card-outcome span{font-size:.72rem;letter-spacing:.08em;color:var(--link);font-weight:600}
+.home-page .card-body .chips{margin:.2rem 0 .1rem}
+.home-page .dirs{margin-top:.2rem}
+.home-page .dir{transition:transform .16s ease,border-color .16s ease}
+.home-page .dir:hover{transform:translateY(-2px)}
+.home-page .dir img{aspect-ratio:16/9}
+.home-page .dir-body{padding:.8rem .95rem .95rem}
+.compare-case{border:1px solid var(--line);border-radius:1rem;background:var(--surface2);padding:1rem 1.05rem 1.05rem;margin:1rem 0;display:grid;gap:.9rem}
+.compare-case-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1rem}
+.compare-case h3{margin:0;font-size:1.08rem}
+.compare-note{margin:0;color:var(--muted);font-size:.84rem}
+.compare-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;list-style:none;margin:0;padding:0}
+.compare-strip li{margin:0}
+.compare-strip figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:.75rem;overflow:hidden;display:flex;flex-direction:column;height:100%}
+.compare-strip img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:0;display:block}
+.compare-strip figcaption{padding:.55rem .7rem .65rem;display:flex;flex-direction:column;gap:.12rem;font-size:.86rem}
+.compare-step{font-size:.72rem;letter-spacing:.08em;color:var(--accent);font-weight:600}
+.compare-label{color:var(--fg);font-weight:600;line-height:1.4}
+.compare-split{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:1.1rem}
+.compare-sheet{margin:0}
+.compare-sheet img{width:100%;display:block;border-radius:.75rem;border:1px solid var(--line)}
+.compare-sheet-copy{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem}
+.compare-sheet-copy h3{margin:0;font-size:1.08rem;line-height:1.4}
+.compare-sheet-copy p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.6}
+.practice-shot{margin:1.1rem 0 0;border:1px solid var(--line2);border-radius:1rem;overflow:hidden;background:var(--panel);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.practice-shot img{width:100%;display:block;border-radius:0}
+.practice-shot figcaption{padding:.6rem .9rem;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+.practice-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1rem 0 .2rem}
+.practice-features div{border:1px solid var(--line);border-radius:.8rem;background:var(--surface2);padding:.75rem .9rem}
+.practice-features h3{margin:0 0 .15rem;font-size:.96rem;color:var(--link)}
+.practice-features p{margin:0;color:var(--muted);font-size:.84rem}
+.home-page .flow{margin-top:.3rem}
+.home-page .flow li{background:var(--surface)}
+.project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.1rem 0 0}
+.project-card{border:1px solid var(--line2);border-radius:1rem;background:var(--surface);overflow:hidden;display:grid;grid-template-columns:9.5rem minmax(0,1fr);color:var(--fg);transition:transform .16s ease,border-color .16s ease}
+.project-card:hover{text-decoration:none;border-color:var(--link);transform:translateY(-2px)}
+.project-card>img{width:100%;height:100%;object-fit:cover;border-radius:0;display:block;min-height:100%}
+.pc-cover.fallback{display:grid;place-items:center;padding:.8rem;background:radial-gradient(120% 120% at 15% 10%,#1c3a44 0%,#101a21 60%);color:#eef4f5;font-weight:600;font-size:.9rem;text-align:center}
+.pc-body{padding:.85rem .95rem 1rem;display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.pc-body h3{margin:0;font-size:1.02rem;line-height:1.4}
+.pc-goal{margin:0;color:var(--soft);font-size:.86rem;line-height:1.55}
+.pc-check{margin:0;color:var(--muted);font-size:.8rem;line-height:1.5}
+.pc-check span{display:inline-block;margin-right:.35rem;color:var(--link);font-weight:600}
+.project-card .card-meta{margin-top:auto;padding-top:.35rem}
+@media (max-width:900px){
+  .home-page .hero{grid-template-columns:minmax(0,1fr)}
+  .home-page .course-grid,.project-grid{grid-template-columns:minmax(0,1fr)}
+  .compare-split{grid-template-columns:minmax(0,1fr)}
+  .practice-features{grid-template-columns:minmax(0,1fr)}
+  .home-page .why{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  header.top{gap:.45rem .7rem;padding:.6rem .95rem}
+  .brand{flex:0 0 100%;font-size:.86rem;letter-spacing:.06em}
+  header.top nav{flex:1 1 100%;min-width:0;gap:.4rem .5rem}
+  .nav-primary{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;gap:.1rem;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav-primary::-webkit-scrollbar{display:none}
+  .nav-primary a{white-space:nowrap;padding:.3rem .55rem;font-size:.86rem}
+  details.nav-more{margin-left:0}
+  details.nav-more>summary{padding:.24rem .55rem;font-size:.8rem}
+  .home-page .hero{padding-top:.5rem;gap:1.1rem}
+  .home-page .hero h1{font-size:clamp(1.72rem,8vw,2.1rem)}
+  .home-page .hero .cta-row .btn{flex:1 1 auto;text-align:center}
+  .home-page .course-grid{gap:1rem}
+  .home-page .dir{display:grid;grid-template-columns:6.2rem minmax(0,1fr);align-items:center}
+  .home-page .dir img{height:100%;min-height:4.8rem;aspect-ratio:auto;border-bottom:0;border-right:1px solid var(--line)}
+  .home-page .dir-body{padding:.6rem .8rem}
+  .home-page .dir p{display:none}
+  .home-page .dir .count{margin-top:.25rem}
+  .home-page .why{grid-template-columns:minmax(0,1fr)}
+  .compare-strip{grid-template-columns:minmax(0,1fr)}
+  .compare-strip figure{flex-direction:row;align-items:stretch}
+  .compare-strip img{width:7.4rem;flex:none;aspect-ratio:16/10;height:auto}
+  .compare-strip figcaption{justify-content:center;padding:.45rem .6rem}
+  .project-card{grid-template-columns:6.4rem minmax(0,1fr)}
+  .project-card .pc-goal{font-size:.83rem}
+  .practice-shot{border-radius:.8rem}
+  .home-page .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-page .cta-row .btn{flex:1 1 auto;text-align:center}
+}
+
 """.strip()
 
 
@@ -905,7 +1042,7 @@ def cover_html(plan, out, cid, title, category_title, href):
             f'<span>{escape(category_title)}</span><strong>{escape(title)}</strong></a>')
 
 
-def course_card(plan, out, info, categories, assignments, category_title=None, compact=False):
+def course_card(plan, out, info, categories, assignments, category_title=None, compact=False, outcome=False):
     cid = info["id"]
     href = rel_url(out, plan.course_out[cid])
     names = {cid_: title_ for cid_, title_, _ in categories}
@@ -933,7 +1070,8 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
         entry = (f'<p class="method-entry"><a href="{escape(href, quote=True)}#method-selection">'
                  f'{escape(selection["entry"])} →</a>'
                  + (f'<br><span class="small">{escape(sentence)}</span>' if sentence else "") + "</p>")
-    body = (f'<div class="card-body">{titles}<p class="card-lede">{escape(lede)}</p>'
+    outcome_html = (f'<p class="card-outcome"><span>学完能</span>{escape(_meaning)}</p>' if outcome else "")
+    body = (f'<div class="card-body">{titles}<p class="card-lede">{escape(lede)}</p>{outcome_html}'
             f'<ul class="chips">{"".join(f"<li>{escape(chip)}</li>" for chip in chips)}</ul>{entry}'
             f'<p class="card-meta">操作量 {info["load"]} · {escape(category)}</p>'
             f'<p class="card-actions"><a href="{escape(href, quote=True)}">查看课程 →</a></p></div>')
@@ -949,6 +1087,47 @@ def release_download_urls(row):
 # ---------------------------------------------------------------------------
 # Derived pages: home, course library, course detail
 # ---------------------------------------------------------------------------
+def _home_projects(plan, infos):
+    """Validated project rows for the home 'independent creation' screen."""
+    conf = plan.projects_conf
+    if not conf or not plan.projects_out:
+        return []
+    data = load_declared_data(plan.root, conf["source"], "projects")
+    rows = data.get("projects")
+    if not isinstance(rows, list):
+        raise ValueError("projects: projects must be a list")
+    out = []
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("projects: every project must be an object")
+        pid = row.get("id")
+        if not isinstance(pid, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", pid):
+            raise ValueError(f"projects: invalid project id {pid!r}")
+        for key in ("title", "goal", "start"):
+            if not _is_text(row.get(key)):
+                raise ValueError(f"projects: {pid} needs a non-empty {key}")
+        cid = row.get("course")
+        info = infos.get(cid) if isinstance(cid, str) else None
+        if info is None or info["hidden"]:
+            raise ValueError(f"projects: {pid} references unknown or hidden course {cid!r}")
+        checklist = row.get("checklist")
+        if not isinstance(checklist, list) or not checklist or not all(isinstance(x, str) for x in checklist):
+            raise ValueError(f"projects: {pid} needs a non-empty checklist list")
+        out.append({
+            "id": pid,
+            "title": row["title"].strip(),
+            "goal": row["goal"].strip(),
+            "level": row["level"].strip() if isinstance(row.get("level"), str) else "",
+            "check": checklist[0].strip(),
+            "info": info,
+        })
+    return out
+
+
+def _home_kicker(number, text):
+    return f'<p class="home-kicker"><span>{escape(number)}</span>{escape(text)}</p>'
+
+
 def render_home(plan, infos, categories, assignments):
     out = plan.home_out
     home = plan.home
@@ -958,6 +1137,17 @@ def render_home(plan, infos, categories, assignments):
     def nav_href(target):
         target_out, _label = plan.nav_target(target)
         return rel_url(out, target_out)
+
+    # Derived proof numbers (never hand-written): visible courses, paths, projects, ready mirrors
+    visible_courses = sum(1 for info in infos.values() if not info["hidden"])
+    paths_count = 0
+    if plan.paths_conf:
+        paths_data = load_declared_data(plan.root, plan.paths_conf["source"], "paths")
+        rows = paths_data.get("paths")
+        paths_count = len(rows) if isinstance(rows, list) else 0
+    projects = _home_projects(plan, infos)
+    ready_courses = [(cid, plan.mirror[cid]) for cid in sorted(plan.mirror)
+                     if plan.mirror[cid].get("state") == "ready" and cid in infos and not infos[cid]["hidden"]]
 
     hero_art = ""
     if home.get("hero_image"):
@@ -969,11 +1159,33 @@ def render_home(plan, infos, categories, assignments):
     ctas = "".join(
         f'<a class="btn {"primary" if index == 0 else ""}" href="{escape(nav_href(cta["target"]), quote=True)}">'
         f'{escape(cta["label"])}</a>' for index, cta in enumerate(home.get("ctas", [])))
-    parts = [f'<section class="hero"><div><p class="eyebrow">{escape(home.get("eyebrow") or plan.manifest["title"])}</p>'
+    stats = [f'<li><b>{visible_courses}</b> 门课程</li>']
+    if paths_count:
+        stats.append(f'<li><b>{paths_count}</b> 条学习路线</li>')
+    if projects:
+        stats.append(f'<li><b>{len(projects)}</b> 个作品任务</li>')
+    if ready_courses:
+        stats.append(f'<li><b>{len(ready_courses)}</b> 门可在线跟练</li>')
+    parts = [f'<section class="hero"><div class="hero-copy"><p class="eyebrow">{escape(home.get("eyebrow") or plan.manifest["title"])}</p>'
              f'<h1>{escape(home["headline"])}</h1><p class="lede">{escape(home["subheadline"])}</p>'
-             f'<div class="cta-row">{ctas}</div></div>{hero_art}</section>']
+             f'<div class="cta-row">{ctas}</div><ul class="hero-stats">{"".join(stats)}</ul></div>{hero_art}</section>']
 
-    # 2) Course directions, derived from catalog + visible courses
+    # 2) Course exploration: real works first, then directions
+    featured_ids = home.get("featured") or []
+    featured_cards = []
+    for cid in featured_ids:
+        info = infos.get(cid)
+        if info is None or info["hidden"]:
+            raise ValueError(f"site.json: home.featured names unknown or hidden course {cid!r}")
+        featured_cards.append(course_card(plan, out, info, categories, assignments, outcome=True))
+    explore_head = (f'<div class="sec-head home-head"><div>{_home_kicker("02", "课程探索")}'
+                    f'<h2>{escape(home.get("showcase_title") or "从真实作品出发选课")}</h2>'
+                    f'<p class="sec-lead">{escape(home.get("showcase_lead") or "每张卡片都是一件真实渲染的成品；难度、步数与学习成果从课程源实时派生。")}</p></div>'
+                    f'<a class="small" href="{escape(rel_url(out, plan.course_index_out), quote=True)}">浏览课程库 →</a></div>')
+    explore_html = [f'<section class="home-section" id="courses-showcase">{explore_head}']
+    if featured_cards:
+        explore_html.append(f'<div class="course-grid">{"".join(featured_cards)}</div>')
+
     dirs = home.get("directions") or [cid for cid, _, _ in categories]
     dir_cards = []
     for cid in dirs:
@@ -995,39 +1207,118 @@ def render_home(plan, infos, categories, assignments):
             f'<a class="dir" href="{escape(href, quote=True)}">{image}<div class="dir-body">'
             f'<h3>{escape(cat_names[cid])}</h3><p>{escape(cat_desc.get(cid) or "")}</p>'
             f'<div class="count">{len(visible)} 门课程 →</div></div></a>')
-    parts.append('<section><div class="sec-head"><h2>课程方向</h2>'
-                 f'<a class="small" href="{escape(rel_url(out, plan.course_index_out), quote=True)}">查看全部课程 →</a></div>'
-                 f'<div class="dirs">{"".join(dir_cards)}</div></section>')
+    explore_html.append(f'<h3 class="home-subhead">按方向浏览</h3><div class="dirs">{"".join(dir_cards)}</div></section>')
+    parts.append("".join(explore_html))
 
-    # 3) Why these lessons are different (claims taken from real mechanisms in site.json)
+    # 3) Teaching difference: real step frames from one model, then the mechanism claims
+    compare = home.get("compare") or {}
     why = home.get("why") or []
-    if why:
+    if compare or why:
+        cmp_parts = ['<section class="home-section" id="teaching-difference">']
+        if compare:
+            cmp_parts.append(
+                f'<div class="sec-head home-head"><div>{_home_kicker("03", "教学差异")}'
+                f'<h2>{escape(compare.get("title") or "不是背快捷键，是看懂几何怎么变")}</h2>'
+                f'<p class="sec-lead">{escape(compare.get("lead") or "")}</p></div></div>')
+        strip = compare.get("strip")
+        if strip:
+            frames = strip.get("frames") or []
+            figs = []
+            for frame in frames:
+                src = register_asset(plan, out, normalize(frame["image"]))
+                step = f'<span class="compare-step">{escape(frame["step"])}</span>' if frame.get("step") else ""
+                figs.append(
+                    f'<li><figure><img src="{escape(src, quote=True)}" alt="{escape(frame["label"], quote=True)}" loading="lazy">'
+                    f'<figcaption>{step}<span class="compare-label">{escape(frame["label"])}</span></figcaption></figure></li>')
+            note = f'<p class="compare-note">{escape(strip["note"])}</p>' if strip.get("note") else ""
+            cmp_parts.append(
+                f'<div class="compare-case"><div class="compare-case-head"><h3>{escape(strip.get("title") or "同一个模型，从初始形态到最终几何")}</h3>{note}</div>'
+                f'<ol class="compare-strip">{"".join(figs)}</ol></div>')
+        sheet = compare.get("sheet")
+        if sheet:
+            src = register_asset(plan, out, normalize(sheet["image"]))
+            note = f'<p>{escape(sheet["note"])}</p>' if sheet.get("note") else ""
+            link = ""
+            cid = sheet.get("course")
+            if cid:
+                info = infos.get(cid)
+                if info is None or info["hidden"]:
+                    raise ValueError(f"site.json: home.compare.sheet.course is unknown or hidden: {cid!r}")
+                link = (f'<a class="small" href="{escape(rel_url(out, plan.course_out[cid]), quote=True)}">'
+                        f'看完整课程 →</a>')
+            cmp_parts.append(
+                f'<div class="compare-case compare-split"><figure class="compare-sheet">'
+                f'<img src="{escape(src, quote=True)}" alt="{escape(sheet.get("alt") or sheet.get("title") or "", quote=True)}" loading="lazy"></figure>'
+                f'<div class="compare-sheet-copy"><span class="badge">{escape(sheet.get("badge") or "真实操作画面")}</span>'
+                f'<h3>{escape(sheet.get("title") or "")}</h3>{note}{link}</div></div>')
+        if why:
+            cards = "".join(f'<div><h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p></div>' for item in why)
+            cmp_parts.append(f'<h3 class="home-subhead">为什么这里的课程不同</h3><div class="why">{cards}</div>')
+        cmp_parts.append('</section>')
+        parts.append("".join(cmp_parts))
+    elif why:
         cards = "".join(f'<div><h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p></div>' for item in why)
-        parts.append(f'<section><h2>为什么这里的课程不同</h2><div class="why">{cards}</div></section>')
+        parts.append(f'<section class="home-section"><h2>为什么这里的课程不同</h2><div class="why">{cards}</div></section>')
 
-    # 4) Featured courses: order from site.json, all metadata derived from course sources
-    featured_ids = home.get("featured") or []
-    if featured_ids:
-        featured_cards = []
-        for cid in featured_ids:
-            info = infos.get(cid)
-            if info is None or info["hidden"]:
-                raise ValueError(f"site.json: home.featured names unknown or hidden course {cid!r}")
-            featured_cards.append(course_card(plan, out, info, categories, assignments))
-        parts.append('<section><div class="sec-head"><h2>精选课程</h2>'
-                     f'<a class="small" href="{escape(rel_url(out, plan.course_index_out), quote=True)}">浏览课程库 →</a></div>'
-                     f'<div class="course-grid">{"".join(featured_cards)}</div></section>')
-
-    # 5) Learning flow
+    # 4) Practice centre is the core product entry: real screenshot + flow + one-click CTA
     flow = home.get("flow") or list(FLOW_DEFAULT)
-    steps = "".join(f'<li><strong>{escape(step["title"])}</strong><span>{escape(step["text"])}</span></li>' for step in flow)
-    cta = ""
+    practice_parts = ['<section class="home-section" id="practice">']
+    practice_parts.append(
+        f'<div class="sec-head home-head"><div>{_home_kicker("04", "在线跟练")}'
+        f'<h2>{escape(home.get("practice_title") or "打开页面，直接跟练")}</h2>'
+        f'<p class="sec-lead">{escape(home.get("practice_lead") or "左侧操作演示，右侧同步三维模型，下方时间线与逐步操作：看清这一步到底改了什么。")}</p></div></div>')
+    if home.get("practice_image"):
+        src = register_asset(plan, out, normalize(home["practice_image"]))
+        caption = home.get("practice_caption")
+        cap = f"<figcaption>{escape(caption)}</figcaption>" if caption else ""
+        practice_parts.append(
+            f'<figure class="practice-shot"><img src="{escape(src, quote=True)}" '
+            f'alt="{escape(home.get("practice_alt") or "跟练页真实界面", quote=True)}" loading="lazy">{cap}</figure>')
+    features = home.get("practice_features") or []
+    if features:
+        cards = "".join(f'<div><h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p></div>' for item in features)
+        practice_parts.append(f'<div class="practice-features">{cards}</div>')
+    practice_ctas = []
     if plan.practice_out:
-        cta = (f'<p><a class="btn small" href="{escape(rel_url(out, plan.practice_out), quote=True)}">'
-               f'进入跟练中心 →</a></p>')
-    parts.append(f'<section><h2>学习流程</h2><ol class="flow">{steps}</ol>{cta}</section>')
+        practice_ctas.append(f'<a class="btn primary" href="{escape(rel_url(out, plan.practice_out), quote=True)}">进入跟练中心 →</a>')
+    for cid, _mirror in ready_courses[:2]:
+        practice_ctas.append(f'<a class="btn small" href="{escape(rel_url(out, f"practice/{cid}/index.html"), quote=True)}">'
+                             f'打开《{escape(infos[cid]["title"])}》在线跟练 →</a>')
+    if practice_ctas:
+        practice_parts.append(f'<div class="cta-row">{"".join(practice_ctas)}</div>')
+    steps = "".join(f'<li><strong>{escape(step["title"])}</strong><span>{escape(step["text"])}</span></li>' for step in flow)
+    practice_parts.append(f'<h3 class="home-subhead">学习流程</h3><ol class="flow">{steps}</ol></section>')
+    parts.append("".join(practice_parts))
 
-    return render_shell(plan, out, plan.manifest["title"], "\n".join(parts), main_class="wide")
+    # 5) Independent creation: real project tasks derived from courses/projects.json
+    if projects and plan.projects_out:
+        project_cards = []
+        for project in projects[:4]:
+            info = project["info"]
+            href = rel_url(out, plan.projects_out) + f"#project-{project['id']}"
+            cover = cover_repo_path(plan, info["id"])
+            if cover:
+                art = (f'<img src="{escape(register_asset(plan, out, cover), quote=True)}" alt="" loading="lazy">')
+            else:
+                art = f'<div class="pc-cover fallback"><span>{escape(info["title"])}</span></div>'
+            level = f'<span class="badge warn">{escape(project["level"])}</span>' if project["level"] else ""
+            check = f'<p class="pc-check"><span>验收示例</span>{escape(project["check"])}</p>' if project["check"] else ""
+            project_cards.append(
+                f'<a class="project-card" href="{escape(href, quote=True)}">{art}'
+                f'<div class="pc-body">{level}<h3>{escape(project["title"])}</h3>'
+                f'<p class="pc-goal">{escape(project["goal"])}</p>{check}'
+                f'<p class="card-meta">对照课程 · {escape(info["title"])}</p></div></a>')
+        lead = (plan.projects_conf.get("description") or "把课程里学会的结构迁移到变体任务，按检查清单独立完成一件作品。")
+        parts.append(
+            f'<section class="home-section" id="projects-showcase">'
+            f'<div class="sec-head home-head"><div>{_home_kicker("05", "独立创作")}'
+            f'<h2>{escape(home.get("projects_title") or "学完之后，独立完成一件作品")}</h2>'
+            f'<p class="sec-lead">{escape(lead)}</p></div>'
+            f'<a class="small" href="{escape(rel_url(out, plan.projects_out), quote=True)}">查看全部作品任务 →</a></div>'
+            f'<div class="project-grid">{"".join(project_cards)}</div></section>')
+
+    return render_shell(plan, out, plan.manifest["title"], "\n".join(parts),
+                        main_class="wide home-page")
 
 
 def render_courses_index(plan, infos, categories, assignments):
@@ -1193,8 +1484,42 @@ def render_selection(plan, info, selection):
             f'没有对照课程，因此不列实测数字。</p></section>')
 
 
+def describe_probe(probe):
+    """One readable paragraph per probe, built only from the probe's own thresholds."""
+    parts = [f'第 {probe["after_chapter"]} 章结束后测量 <code>{escape(probe["object"])}</code>：']
+    if "components" in probe:
+        parts.append(f'连通分量须为 {probe["components"]}；')
+    if "seam" in probe:
+        seam = probe["seam"]
+        spread = ""
+        if "min" in seam and "max" in seam:
+            spread = f' {seam["min"]}–{seam["max"]} 个'
+        elif "min" in seam:
+            spread = f' ≥ {seam["min"]} 个'
+        elif "max" in seam:
+            spread = f' ≤ {seam["max"]} 个'
+        parts.append(f'中线 |{escape(seam["axis"])}| ≤ {seam["band"]} 米带内顶点{spread}；')
+    if "loops" in probe:
+        rows = []
+        for sig in probe["loops"]:
+            span = " × ".join(str(sig["span"][a]) for a in ("X", "Y", "Z"))
+            rows.append(f'{escape(sig["name"])} {sig["edges"]} 边环 × {sig.get("count", 1)}'
+                        f'（跨度 {span} 米 ± {sig["tol"]}）')
+        parts.append("边界环须为 " + "、".join(rows) + "，且不得有未认领的环；")
+    if "waist" in probe:
+        waist = probe["waist"]
+        parts.append(f'{escape(waist["across"])} ∈ [{waist["band"][0]}, {waist["band"][1]}] 区间最窄'
+                     f'{escape(waist["along"])}向截面宽 ÷ 下摆宽 = {waist["ratio"]} ± {waist["tol"]}；')
+    if "thickness" in probe:
+        th = probe["thickness"]
+        parts.append(f'第 {th["reference_after_chapter"]} 章求值面到最终壳的最近距离 × 2，'
+                     f'中位数 = {th["median"]} ± {th["tol"]} 米。')
+    return "".join(parts).rstrip("；") + "。"
+
+
 def render_judgment(info, judgment):
     """Render the expert-layer judgment cards (gate -> signal -> decision -> failure)."""
+    probes = judgment.get("probes", {})
     cards = []
     for card in judgment["cards"]:
         cid = escape(card["id"])
@@ -1211,12 +1536,11 @@ def render_judgment(info, judgment):
             f'<td>{escape(row["diagnose"])}</td><td>{escape(row["repair"])}</td></tr>'
             for row in card["failures"])
         probe = ""
-        if card.get("probe"):
-            loop = card["probe"]["boundary_loop"]
-            probe = (f'<p class="small">探头：第 {card["probe"]["after_chapter"]} 章结束后，'
-                     f'<code>{escape(card["probe"]["object"])}</code> 的边界环须有 {loop["edges"]} 条边、'
-                     f'{escape(loop["span_axis"])} 向跨度 {loop["span"]} ± {loop["tol"]} 米'
-                     f'（由 <code>scripts/judgment_gate.py</code> 在真实 Blender 导出上实测）。</p>')
+        pid = card.get("probe")
+        if pid and pid in probes:
+            probe = (f'<p class="small">探头 <code>{escape(pid)}</code>：{describe_probe(probes[pid])}'
+                     f'由 <code>scripts/judgment_gate.py</code> 在真实 Blender 导出上实测'
+                     f'（定义见 <code>scripts/loop_probe.py</code>）。</p>')
         transfer = "".join(f"<li>{escape(x)}</li>" for x in card["transfer"])
         cards.append(
             f'<article id="judgment-{cid}">'
@@ -1237,7 +1561,8 @@ def render_judgment(info, judgment):
             f'{"".join(cards)}'
             f'<p class="small">口径：判断卡来源为同目录 <code>judgment.json</code>（<code>course_library.load_judgment</code> 校验，'
             f'坏文件直接报错）；每条失效信号对应的负样本变异由 <code>scripts/judgment_gate.py</code> 逐个导出并验收，'
-            f'现有几何契约拦不住的由边界环探头拦截，<code>tests/test_judgment_cards.py</code> 在单元门禁里对账。</p></section>')
+            f'现有几何契约与通用探头（<code>scripts/loop_probe.py</code>）都拦不住的才算逃逸，'
+            f'<code>tests/test_judgment_cards.py</code> 在单元门禁里对账。</p></section>')
 
 
 def render_course_page(plan, info, categories, assignments):
@@ -1537,14 +1862,18 @@ def render_practice_index(plan, infos, categories, assignments):
                 f'<div class="play-body"><span class="badge {badge}">{escape(label)}</span>'
                 f'<h3>{escape(info["title"])}</h3><p>{escape(mirror["reason"] or "镜像资产不完整")}。'
                 f'当前不提供完整在线跟练；视频与时间线、三维演示同步，缺失时不会伪装成完整体验。</p>'
-                f'<p class="small">版本 {escape(mirror["version"])} · 可先下载发布包离线跟练，或等待下次构建重试镜像。</p>'
+                f'<p class="small">版本 {escape(mirror["version"])} · 等待下次构建重试镜像，或到课程页查看可用下载。</p>'
                 f'<p class="links"><a href="{escape(page_href, quote=True)}">查看降级说明</a>'
                 f'<a href="{escape(course_href, quote=True)}">课程详情</a>{link_html}</p></div></article>')
 
-    parts = [f'<h1>{escape(title)}</h1>', art,
-             '<div class="notice"><strong>关于跟练页的边界：</strong>浏览器回放的是 Blender 实际生成的课程证据，'
+    parts = [f'<h1>{escape(title)}</h1>', art]
+    if plan.presentation_out:
+        parts.append(f'<p class="pres-callout"><a class="btn small" href="{escape(rel_url(out, plan.presentation_out), quote=True)}">'
+                     f'预览外观主题与播放设置 →</a> <span class="small">不依赖在线发布，直接在浏览器里查看三套主题与字号、提示、'
+                     f'高对比、单步循环、速度设置的效果。</span></p>')
+    parts.append('<div class="notice"><strong>关于跟练页的边界：</strong>浏览器回放的是 Blender 实际生成的课程证据，'
              '不会读取你本机 Blender 的操作，也不做实时评分；“本步检查”是课程源提示派生的静态对照清单。'
-             '每门课的在线版本都按发布清单记录的 SHA-256 校验后镜像，缺失时明确降级而不是假装完整。</div>']
+             '每门课的在线版本都按发布清单记录的 SHA-256 校验后镜像，缺失时明确降级而不是假装完整。</div>')
     if ready:
         parts.append(f'<h2>在线跟练 <small>{len(ready)} 门</small></h2><div class="play-list">{"".join(ready)}</div>')
     else:
@@ -1579,15 +1908,19 @@ def render_practice_degraded(plan, info, mirror):
         badge = "镜像未就绪 · 已降级"
         tone = "bad"
     links = " ".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>' for label, url in _release_files_links(entry))
-    retry = ("可以先用下方离线 ZIP 在本地打开跟练；下一次 Pages 构建会重新从 GitHub Release 拉取资产并校验 SHA-256。"
-             "若持续失败，请对照发布清单里记录的 SHA-256 检查 Release 资产是否完整。")
+    if links:
+        download = f'<p>版本 {escape(mirror["version"])} 仍可下载发布资产：</p><p>{links}</p>'
+    else:
+        download = ('<p>该版本尚未归档为离线下载包；在线镜像恢复前，可在课程页查看章节说明或稍后重试。</p>')
+    retry = ("可以先用离线包在本地打开跟练；下一次 Pages 构建会重新拉取或构建课程资产并校验 SHA-256。"
+             "若持续失败，请对照 artifacts.index.json 里记录的 SHA-256 检查课程产物是否完整。")
     body = (f'<p class="small"><a href="{escape(rel_url(out, "index.html"), quote=True)}">首页</a> / '
             f'<a href="{escape(rel_url(out, plan.practice_out), quote=True)}">跟练中心</a> / {escape(info["title"])}</p>'
             f'<h1>{escape(title)}</h1>'
             f'<p><span class="badge {tone}">{escape(badge)}</span></p>'
             f'<div class="notice"><strong>{escape(lead)}</strong><p>{escape(mirror["reason"] or "")}</p>'
             f'<p>{escape(explain)}</p></div>'
-            f'<p>版本 {escape(mirror["version"])} 仍可下载发布资产：</p><p>{links}</p>'
+            f'{download}'
             f'<p class="small">{escape(retry)}</p>'
             f'<p><a href="{escape(rel_url(out, plan.course_out[cid]), quote=True)}">← 返回课程详情</a></p>')
     return render_shell(plan, out, title, body, main_class="wide")
@@ -1633,6 +1966,309 @@ def doc_pager(plan, index, out):
     return f'<nav class="pager" aria-label="上一篇与下一篇">{"".join(cells)}</nav>'
 
 
+def _pres_toggle_id(toggle):
+    """Preview mirrors the viewer's stable checkbox id without reusing the live DOM id."""
+    stem = toggle["id"][3:] if toggle["id"].startswith("opt") else toggle["key"]
+    return "pres-" + stem.lower()
+
+
+def _pres_rate_suffix(value):
+    return f"{value:g}".replace(".", "")
+
+
+def _pres_rate_id(value):
+    return "pres-rate-" + _pres_rate_suffix(value)
+
+
+PRESENTATION_CSS = r"""
+.pres-callout{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:.8rem 0 1rem}
+.pres-shot{max-width:58rem;margin:1rem 0 1.4rem}
+.pres-shot img{width:100%;border:1px solid var(--line2)}
+.pres-shot figcaption{font-size:.82rem;color:var(--muted);margin-top:.35rem}
+.pres-demo{margin:1.2rem 0 1.8rem;padding:1rem;border:1px solid var(--line2);border-radius:1rem;background:var(--surface2);display:grid;gap:1rem}
+.pres-demo-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem}
+.pres-demo-bar strong{font-size:.95rem}
+.pres-theme-pills{display:flex;flex-wrap:wrap;gap:.4rem}
+.pres-theme-pills label{display:flex;align-items:center;gap:.4rem;border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:.25rem .75rem;cursor:pointer;font-size:.86rem}
+.pres-theme-pills input{accent-color:var(--accent);margin:0}
+.pres-swatch{width:.7rem;height:.7rem;border-radius:50%;display:inline-block;border:2px solid transparent}
+.pres-demo:has(#pres-theme-studio:checked) label[for="pres-theme-studio"],
+.pres-demo:has(#pres-theme-classroom:checked) label[for="pres-theme-classroom"],
+.pres-demo:has(#pres-theme-minimal:checked) label[for="pres-theme-minimal"]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.pres-grid{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(15rem,1fr);gap:1rem;align-items:start}
+.pres-workspace{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:var(--p-bg);color:var(--p-text);border:1px solid var(--p-rule);border-radius:var(--p-radius);padding:1rem;display:grid;gap:.8rem;min-width:0;transition:background .18s,color .18s,border-color .18s}
+.pres-head{display:flex;align-items:center;gap:.7em;flex-wrap:wrap}
+.pres-brand{font:700 .7em Arial,sans-serif;letter-spacing:.12em;color:var(--p-primary)}
+.pres-head h2{font-size:1.4em;line-height:1.2;margin:0;padding:0;border:0;font-family:inherit;color:var(--p-text)}
+.pres-chip{font-size:.8em;background:var(--p-button);border:1px solid var(--p-rule);border-radius:7px;padding:.3em .65em;color:var(--p-text);white-space:nowrap}
+.pres-chip.primary{background:var(--p-primary);color:var(--p-bg);border-color:var(--p-primary)}
+.pres-progress{margin-left:auto;font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;color:var(--p-primary);font-size:1.05em;white-space:nowrap}
+.pres-pair{display:grid;grid-template-columns:1.12fr .88fr;gap:.75em}
+.pres-card{background:var(--p-surface);border:1px solid var(--p-rule);border-radius:calc(var(--p-radius) + 1px);overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.pres-card-head{display:flex;align-items:center;gap:.5em;padding:.55em .9em;font-size:.84em;color:var(--p-secondary)}
+.pres-card-head b{color:var(--p-text);margin-right:auto;font-size:1em}
+.pres-card-head b:before{content:"";display:inline-block;width:.45em;height:.45em;border-radius:50%;background:var(--p-primary);margin-right:.5em;vertical-align:.08em}
+.pres-stage{position:relative;flex:1;display:grid;grid-template-columns:1.05fr .95fr;overflow:hidden;background:radial-gradient(ellipse at 45% 40%,var(--p-surface),var(--p-panel) 78%);min-height:11em}
+.pres-stage-left{padding:7% 6%;display:flex;flex-direction:column;justify-content:center;gap:.5em;min-width:0}
+.pres-stage-kicker{font-size:.66em;letter-spacing:.1em;color:var(--p-primary);font-weight:700}
+.pres-stage-title{font-size:1.75em;line-height:1.12;font-weight:700;color:var(--p-text)}
+.pres-stage-sub{font-size:.74em;color:var(--p-secondary);line-height:1.45}
+.pres-hints{border-left:2px solid var(--p-accent);padding-left:.55em;color:var(--p-secondary);font-size:.76em;line-height:1.45}
+.pres-side{background:var(--p-panel);border-left:1px solid var(--p-rule);padding:7% 8%;display:flex;flex-direction:column;justify-content:center;gap:.5em;min-width:0}
+.pres-side-kicker{font-size:.66em;color:var(--p-primary);letter-spacing:.03em}
+.pres-side h3{font-size:1.2em;line-height:1.25;margin:0 0 .15em;color:var(--p-text);font-family:inherit;display:block;white-space:normal}
+.pres-keyhud{display:grid;gap:.3em}
+.pres-keyrow{display:flex;align-items:center;gap:.5em}
+.pres-key{min-width:4em;text-align:center;border-radius:var(--p-key-radius);padding:.28em .5em;font-family:ui-monospace,monospace;font-size:.82em;font-weight:600;background:var(--p-cap-done);color:var(--p-primary);border:2px solid transparent;white-space:nowrap}
+.pres-key.lit{background:var(--p-accent);color:var(--p-on-accent);border-color:var(--p-cap-press)}
+.pres-keyrow span:last-child{font-size:.72em;color:var(--p-secondary);line-height:1.3}
+.pres-view{flex:1;display:grid;place-items:center;padding:1em;min-height:11em;background:radial-gradient(ellipse at 55% 42%,var(--p-surface),var(--p-panel) 78%)}
+.pres-svg{width:78%;max-width:15em;height:auto;display:block}
+.pres-svg .top{fill:var(--p-accent);opacity:.9}
+.pres-svg .left{fill:var(--p-primary);opacity:.72}
+.pres-svg .right{fill:var(--p-primary);opacity:.4}
+.pres-svg .edge{fill:none;stroke:var(--p-primary);stroke-width:2;stroke-linejoin:round}
+.pres-progressline{height:.35em;border-radius:999px;background:var(--p-rule);overflow:hidden}
+.pres-progressline i{display:block;width:38%;height:100%;background:var(--p-primary)}
+.pres-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.45em;font-size:.82em}
+.pres-bar .grow{margin-left:auto}
+.pres-steps{display:flex;flex-wrap:wrap;gap:.45em;font-size:.8em}
+.pres-step{flex:1 1 9em;min-width:8em;background:var(--p-surface);border:1px solid var(--p-rule);border-radius:calc(var(--p-radius) * .6);padding:.45em .6em}
+.pres-step b{display:block;color:var(--p-text);font-weight:600}
+.pres-step span{color:var(--p-secondary);font-size:.9em}
+.pres-step.active{border-color:var(--p-primary);background:var(--p-highlight);color:var(--p-highlight-text)}
+.pres-step.active span{color:var(--p-highlight-text);opacity:.85}
+.pres-foot{color:var(--p-secondary);font-size:.74em;line-height:1.5;margin:0}
+.pres-loop-on{display:none}
+.pres-rate-v{display:none}
+.pres-settings{background:var(--panel);border:1px solid var(--line2);border-radius:.8rem;padding:.9rem 1rem;display:grid;gap:.75rem;font-size:.9rem}
+.pres-settings h3{margin:0;font-size:1rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.pres-tag{font-size:.72rem;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:.1rem .5rem;font-weight:400;white-space:nowrap}
+.pres-settings fieldset{border:0;margin:0;padding:0;display:grid;gap:.35rem}
+.pres-settings legend{color:var(--muted);font-size:.82rem;margin-bottom:.1rem;padding:0}
+.pres-opts{display:flex;flex-wrap:wrap;gap:.35rem .9rem}
+.pres-opts label{display:flex;align-items:center;gap:.4rem;cursor:pointer;font-size:.88rem}
+.pres-settings input{accent-color:var(--link);width:1rem;height:1rem;margin:0}
+.pres-settings .note{color:var(--muted);font-size:.8rem;line-height:1.55;margin:0}
+.pres-theme-notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.7rem;margin:.8rem 0 1.2rem}
+.pres-theme-notes div{border:1px solid var(--line2);background:var(--surface);border-radius:.7rem;padding:.7rem .85rem}
+.pres-theme-notes dt{font-weight:700;font-size:.95rem}
+.pres-theme-notes dd{margin:.2rem 0 0;color:var(--muted);font-size:.86rem;line-height:1.55}
+@media(max-width:900px){.pres-grid{grid-template-columns:1fr}}
+@media(max-width:680px){.pres-pair{grid-template-columns:1fr}.pres-stage{grid-template-columns:1fr}.pres-side{border-left:0;border-top:1px solid var(--p-rule)}}
+@media print{.pres-demo,.pres-shot{break-inside:avoid}}
+""".strip()
+
+
+def _load_presentation_themes(root):
+    """Read declarative theme presets; field names come from engine/presentation.py."""
+    themes = {}
+    for theme_id in presentation.THEME_IDS:
+        path = Path(root) / "engine" / "themes" / f"{theme_id}.json"
+        if not path.is_file():
+            raise ValueError(f"presentation preview: missing theme file {path}")
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, ValueError) as error:
+            raise ValueError(f"presentation preview: unreadable theme {theme_id}: {error}") from error
+        if not isinstance(doc, dict) or doc.get("schema") != presentation.SCHEMA or doc.get("id") != theme_id:
+            raise ValueError(f"presentation preview: theme {theme_id} must declare schema {presentation.SCHEMA} and matching id")
+        colors = doc.get("colors")
+        if not isinstance(colors, dict):
+            raise ValueError(f"presentation preview: theme {theme_id} colors must be an object")
+        clean_colors = {}
+        for key in presentation.COLOR_KEYS:
+            value = colors.get(key)
+            if not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+                raise ValueError(f"presentation preview: theme {theme_id} color {key} must be #rrggbb")
+            clean_colors[key] = value
+        shape = doc.get("shape")
+        if not isinstance(shape, dict):
+            raise ValueError(f"presentation preview: theme {theme_id} shape must be an object")
+        radius, key_radius = shape.get("radius"), shape.get("key_radius")
+        if not isinstance(radius, int) or isinstance(radius, bool) or not 0 <= radius <= 64:
+            raise ValueError(f"presentation preview: theme {theme_id} shape.radius must be 0..64")
+        if not isinstance(key_radius, int) or isinstance(key_radius, bool) or not 0 <= key_radius <= 64:
+            raise ValueError(f"presentation preview: theme {theme_id} shape.key_radius must be 0..64")
+        themes[theme_id] = {
+            "label": str(doc.get("label") or theme_id),
+            "description": str(doc.get("description") or ""),
+            "colors": clean_colors,
+            "shape": {"radius": radius, "key_radius": key_radius},
+        }
+    return themes
+
+
+def _presentation_theme_rule(theme):
+    decls = [f"{name}:{value}" for name, value in presentation.color_css_vars(theme["colors"], "--p-").items()]
+    decls.append(f"--p-radius:{theme['shape']['radius']}px")
+    decls.append(f"--p-key-radius:{theme['shape']['key_radius']}px")
+    return ";".join(decls)
+
+
+def _presentation_preference_css():
+    """Preview rules generated from the canonical viewer-preference registry."""
+    default_px = next(item["px"] for item in presentation.UI_SIZES if item["id"] == presentation.DEFAULT_UI_SIZE)
+    rules = [f".pres-workspace{{font-size:{default_px}}}"]
+    for item in presentation.UI_SIZES:
+        rules.append(f".pres-demo:has(#pres-size-{item['id']}:checked) .pres-workspace{{font-size:{item['px']}}}")
+    for toggle in presentation.PREF_TOGGLES:
+        input_id = _pres_toggle_id(toggle)
+        if toggle["key"] == "hints":
+            rules.append(f".pres-demo:has(#{input_id}:not(:checked)) .pres-hints{{display:none}}")
+        elif toggle["key"] == "keyHud":
+            rules.append(f".pres-demo:has(#{input_id}:not(:checked)) .pres-keyhud{{display:none}}")
+        elif toggle["key"] == "contrast":
+            decls = ";".join(f"{name}:{value}" for name, value in presentation.high_contrast_css_vars("--p-").items())
+            rules.append(f".pres-demo:has(#{input_id}:checked) .pres-workspace{{{decls};border-width:2px}}")
+        elif toggle["key"] == "loop":
+            rules.append(f".pres-demo:has(#{input_id}:checked) .pres-loop-on{{display:inline}}")
+            rules.append(f".pres-demo:has(#{input_id}:checked) .pres-loop-off{{display:none}}")
+        else:
+            raise ValueError(f"presentation preview: no CSS rule for viewer preference {toggle['key']!r}")
+    for item in presentation.RATES:
+        suffix = _pres_rate_suffix(item["value"])
+        rules.append(f".pres-demo:has(#{_pres_rate_id(item['value'])}:checked) .pres-rate-v.r{suffix}{{display:inline}}")
+    return "\n".join(rules)
+
+
+def render_presentation_preview(plan):
+    """Script-free online preview of the Presentation System themes and player preferences."""
+    out = plan.presentation_out
+    conf = plan.presentation_conf
+    title = plan.page_titles["presentation"]
+    themes = _load_presentation_themes(plan.root)
+    default_theme = presentation.DEFAULT_THEME
+
+    token_css = [".pres-workspace{" + _presentation_theme_rule(themes[default_theme]) + "}"]
+    for theme_id in presentation.THEME_IDS:
+        if theme_id == default_theme:
+            continue
+        token_css.append(f".pres-demo:has(#pres-theme-{theme_id}:checked) .pres-workspace{{"
+                         + _presentation_theme_rule(themes[theme_id]) + "}")
+
+    pills = []
+    notes = []
+    for theme_id in presentation.THEME_IDS:
+        theme = themes[theme_id]
+        colors = theme["colors"]
+        checked = " checked" if theme_id == default_theme else ""
+        role = presentation.THEME_ROLES[theme_id]
+        label = f'{theme["label"]} · {role}'
+        pills.append(
+            f'<label for="pres-theme-{theme_id}"><input type="radio" id="pres-theme-{theme_id}" name="pres-theme"{checked}>'
+            f'<span class="pres-swatch" style="background:{colors["background"]};border-color:{colors["accent"]}" aria-hidden="true"></span>'
+            f'{escape(label)}</label>')
+        notes.append(f'<div><dt>{escape(theme["label"])} · {escape(role)}</dt>'
+                     f'<dd>{escape(theme["description"])}</dd></div>')
+
+    size_controls = []
+    for item in presentation.UI_SIZES:
+        checked = " checked" if item["id"] == presentation.DEFAULT_UI_SIZE else ""
+        size_controls.append(
+            f'<label for="pres-size-{item["id"]}"><input type="radio" name="pres-size" '
+            f'id="pres-size-{item["id"]}"{checked}> {escape(item["label"])}</label>')
+    toggle_controls = []
+    for toggle in presentation.PREF_TOGGLES:
+        input_id = _pres_toggle_id(toggle)
+        checked = " checked" if toggle["default"] else ""
+        toggle_controls.append(
+            f'<label for="{input_id}"><input type="checkbox" id="{input_id}"{checked}> {escape(toggle["label"])}</label>')
+    rate_controls = []
+    for item in presentation.RATES:
+        input_id = _pres_rate_id(item["value"])
+        checked = " checked" if item["value"] == presentation.DEFAULT_RATE else ""
+        rate_controls.append(
+            f'<label for="{input_id}"><input type="radio" name="pres-rate" id="{input_id}"{checked}> {escape(item["label"])}</label>')
+    rate_spans = "".join(
+        f'<span class="pres-rate-v r{_pres_rate_suffix(item["value"])}">{escape(item["label"])}</span>'
+        for item in presentation.RATES)
+
+    shot = ""
+    if conf.get("image"):
+        src = register_asset(plan, out, conf["image"])
+        caption = conf.get("image_caption") or ""
+        shot = (f'<figure class="pres-shot"><img src="{escape(src, quote=True)}" '
+                f'alt="{escape(conf.get("image_alt") or "跟练页播放设置实拍", quote=True)}" loading="lazy">'
+                f'<figcaption>{escape(caption)}</figcaption></figure>')
+
+    body = f'''<style>
+{''.join(token_css)}
+{_presentation_preference_css()}
+{PRESENTATION_CSS}
+</style>
+<p class="eyebrow">Motion Studio Presentation System · V1 在线预览</p>
+<h1>{escape(title)}</h1>
+<p class="lede">同一份课程内容，换一个导出主题就换一种视觉语言；在浏览器里还能按自己的习惯调整字号、提示、对比度、单步循环和速度。下面是无脚本的交互预览，点选即可查看效果。</p>
+{shot}
+<section class="pres-demo" aria-label="主题与播放设置交互预览">
+  <div class="pres-demo-bar"><strong>导出主题（制作者偏好）</strong><div class="pres-theme-pills">{''.join(pills)}</div></div>
+  <div class="pres-grid">
+    <div class="pres-workspace">
+      <div class="pres-head"><span class="pres-brand">MOTION STUDIO / BLENDER</span><h2>方块</h2><span class="pres-chip primary">播放设置</span><span class="pres-progress">02 / 03</span></div>
+      <div class="pres-pair">
+        <div class="pres-card">
+          <div class="pres-card-head"><b>操作演示</b><span>0:00 / 0:14 · F 00042</span></div>
+          <div class="pres-stage">
+            <div class="pres-stage-left">
+              <div class="pres-stage-kicker">BLENDER / 建模练习 01</div>
+              <div class="pres-stage-title">方块</div>
+              <div class="pres-stage-sub">从基础几何体开始</div>
+              <div class="pres-hints">当前操作：拉长方块 — 沿 X 轴缩放 1.4 倍，回车确认。</div>
+            </div>
+            <div class="pres-side">
+              <div class="pres-side-kicker">形状 / 拉长方块</div>
+              <h3>拉长方块</h3>
+              <div class="pres-keyhud">
+                <div class="pres-keyrow"><span class="pres-key lit">S</span><span>缩放</span></div>
+                <div class="pres-keyrow"><span class="pres-key">X</span><span>沿 X 轴</span></div>
+                <div class="pres-keyrow"><span class="pres-key">回车</span><span>确认 1.4</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pres-card">
+          <div class="pres-card-head"><b>成品预览</b><span>整体 · 1 件</span></div>
+          <div class="pres-view">
+            <svg class="pres-svg" viewBox="0 0 240 140" role="img" aria-label="三维方块示意">
+              <polygon class="top" points="70,32 168,18 204,44 106,60"/><polygon class="left" points="70,32 106,60 106,118 70,88"/><polygon class="right" points="106,60 204,44 204,102 106,118"/>
+              <polygon class="edge" points="70,32 168,18 204,44 204,102 106,118 70,88"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="pres-progressline" aria-hidden="true"><i></i></div>
+      <div class="pres-bar"><span class="pres-chip">−1 帧</span><span class="pres-chip">+1 帧</span><span class="pres-chip">上一步</span><span class="pres-chip">重播本步</span><span class="pres-chip primary">下一步</span><span class="pres-chip">每步暂停 ▾</span><span class="pres-chip">速度 {rate_spans}</span><span class="grow">拉长方块 · S → X → 1.4 → 回车</span><span class="pres-loop">单步循环：<span class="pres-loop-on">开</span><span class="pres-loop-off">关</span></span></div>
+      <div class="pres-steps"><span class="pres-step"><b>01 添加方块</b><span>Shift+A → 网格 → 立方体</span></span><span class="pres-step"><b>02 压薄方块</b><span>S → Z → 0.3 → 回车</span></span><span class="pres-step active"><b>03 拉长方块</b><span>S → X → 1.4 → 回车</span></span></div>
+      <p class="pres-foot">空格播放或暂停 · 左右方向键逐帧查看 · 黄色提示目标边，橙色为当前选区 · 此页为界面示意预览，不是视频截图</p>
+    </div>
+    <aside class="pres-settings" aria-label="播放设置预览">
+      <h3>播放设置 <span class="pres-tag">观看者偏好</span></h3>
+      <fieldset><legend>显示字号</legend><div class="pres-opts">
+        {''.join(size_controls)}
+      </div></fieldset>
+      <fieldset><legend>显示选项</legend><div class="pres-opts">
+        {''.join(toggle_controls)}
+      </div></fieldset>
+      <fieldset><legend>播放速度</legend><div class="pres-opts">
+        {''.join(rate_controls)}
+      </div></fieldset>
+      <p class="note">此页不用脚本，点选即可看外观变化。真实跟练页在右上角「播放设置」中提供同样选项，并把偏好写入浏览器 localStorage（<code>{escape(presentation.PREF_STORAGE_KEY)}</code>），不会重新编码视频；导出主题由 <code>--theme</code> 决定。</p>
+    </aside>
+  </div>
+</section>
+<h2>三套导出主题</h2>
+<dl class="pres-theme-notes">{''.join(notes)}</dl>
+<h2>在哪里打开真实跟练页</h2>
+<div class="cards">
+  <article class="card"><h3>在线跟练（Pages 课程产物）</h3><p>由 Pages 直接消费的 <code>artifacts.index.json</code> 驱动：构建流水线校验资产 SHA-256 后自动镜像到跟练中心，发布后即可直接打开跟练。</p><p><a href="../practice/index.html">查看跟练中心 →</a></p></article>
+  <article class="card"><h3>GitHub Release（可选归档）</h3><p>可选的正式归档与下载出口，登记在 <code>releases.index.json</code>；它不再是 Pages 在线跟练的前置条件。</p></article>
+  <article class="card"><h3>本地构建（开发者预览）</h3><p>独立的开发者预览流程：在仓库根目录运行 <code>python studio.py build block --theme classroom</code>，打开 <code>build/block/output/block/index.html</code>，点右上角「播放设置」。</p></article>
+  <article class="card"><h3>换主题重新导出</h3><p><code>--theme studio|classroom|minimal</code> 或自定义主题 JSON；主视频、GIF/WebP/竖屏和页面 CSS 共用同一份主题 Token。</p><p><a href="../dev/README.html">主题与字体说明 →</a></p></article>
+</div>'''
+    return render_shell(plan, out, title, body, description=conf.get("description"), main_class="wide")
+
+
 def render_404(plan):
     base = plan.base_url
     home = f"{base}/" if base else "index.html"
@@ -1676,6 +2312,10 @@ def _validate_home(home):
     for key in ("headline", "subheadline"):
         if not _is_text(home.get(key)):
             raise ValueError(f"site.json: home.{key} must be a non-empty string")
+    for key in ("showcase_title", "showcase_lead", "practice_title", "practice_lead",
+                "practice_alt", "projects_title"):
+        if key in home and not _is_text(home[key]):
+            raise ValueError(f"site.json: home.{key} must be a non-empty string")
     ctas = home.get("ctas")
     if not isinstance(ctas, list) or not ctas:
         raise ValueError("site.json: home.ctas must be a non-empty list")
@@ -1687,7 +2327,7 @@ def _validate_home(home):
             values = home[key]
             if not isinstance(values, list) or not all(isinstance(v, str) and v.strip() for v in values):
                 raise ValueError(f"site.json: home.{key} must be a list of strings")
-    for key in ("why", "flow"):
+    for key in ("why", "flow", "practice_features"):
         if key in home:
             items = home[key]
             if not isinstance(items, list):
@@ -1696,12 +2336,49 @@ def _validate_home(home):
                 if not isinstance(item, dict) or not _is_text(item.get("title")) or not _is_text(item.get("text")):
                     raise ValueError(f"site.json: every home.{key} entry needs title and text")
     for key in ("hero_image", "practice_image"):
-        if key in home and not _is_text(home[key]):
-            raise ValueError(f"site.json: home.{key} must be a non-empty repo path")
         if key in home:
+            if not _is_text(home[key]):
+                raise ValueError(f"site.json: home.{key} must be a non-empty repo path")
             clean = normalize(home[key].strip())
             if clean.startswith("../") or clean.startswith("/"):
                 raise ValueError(f"site.json: home.{key} escapes the repository: {home[key]}")
+    compare = home.get("compare")
+    if compare is not None:
+        if not isinstance(compare, dict):
+            raise ValueError("site.json: home.compare must be an object")
+        for key in ("title", "lead"):
+            if key in compare and not _is_text(compare[key]):
+                raise ValueError(f"site.json: home.compare.{key} must be a non-empty string")
+        strip = compare.get("strip")
+        sheet = compare.get("sheet")
+        if strip is None and sheet is None:
+            raise ValueError("site.json: home.compare needs strip or sheet")
+        if strip is not None:
+            if not isinstance(strip, dict):
+                raise ValueError("site.json: home.compare.strip must be an object")
+            for key in ("title", "note"):
+                if key in strip and not _is_text(strip[key]):
+                    raise ValueError(f"site.json: home.compare.strip.{key} must be a non-empty string")
+            frames = strip.get("frames")
+            if not isinstance(frames, list) or not frames:
+                raise ValueError("site.json: home.compare.strip.frames must be a non-empty list")
+            for frame in frames:
+                if not isinstance(frame, dict) or not _is_text(frame.get("image")) or not _is_text(frame.get("label")):
+                    raise ValueError("site.json: every home.compare.strip frame needs image and label")
+                if "step" in frame and not _is_text(frame["step"]):
+                    raise ValueError("site.json: home.compare.strip frame step must be a non-empty string")
+                clean = normalize(frame["image"].strip())
+                if clean.startswith("../") or clean.startswith("/"):
+                    raise ValueError(f"site.json: home.compare.strip image escapes the repository: {frame['image']}")
+        if sheet is not None:
+            if not isinstance(sheet, dict) or not _is_text(sheet.get("image")) or not _is_text(sheet.get("title")):
+                raise ValueError("site.json: home.compare.sheet needs image and title")
+            clean = normalize(sheet["image"].strip())
+            if clean.startswith("../") or clean.startswith("/"):
+                raise ValueError(f"site.json: home.compare.sheet image escapes the repository: {sheet['image']}")
+            for key in ("note", "alt", "badge", "course"):
+                if key in sheet and not _is_text(sheet[key]):
+                    raise ValueError(f"site.json: home.compare.sheet.{key} must be a non-empty string")
 
 
 def load_manifest(root):
@@ -1733,7 +2410,7 @@ def load_manifest(root):
         raise ValueError("site.json: repository must look like owner/name")
     if "home" in data:
         _validate_home(data["home"])
-    for key in ("paths", "projects", "practice", "dev"):
+    for key in ("paths", "projects", "practice", "presentation", "dev"):
         if key not in data:
             continue
         section = data[key]
@@ -1750,12 +2427,37 @@ def load_manifest(root):
             raise ValueError(f"site.json: {key}.title must be a non-empty string")
         if "description" in section and not _is_text(section["description"]):
             raise ValueError(f"site.json: {key}.description must be a non-empty string")
+        if key == "presentation":
+            for field in ("image", "image_alt", "image_caption"):
+                if field in section and not _is_text(section[field]):
+                    raise ValueError(f"site.json: presentation.{field} must be a non-empty string")
+            if "image" in section:
+                clean = normalize(section["image"].strip())
+                if clean.startswith("../") or clean.startswith("/"):
+                    raise ValueError(f"site.json: presentation.image escapes the repository: {section['image']}")
+                section["image"] = clean
     return data
 
 
 # ---------------------------------------------------------------------------
 # Build, receipt, check, write
 # ---------------------------------------------------------------------------
+def merge_mirror_entries(release_entries, artifact_entries):
+    """Merge Release viewer entries with Pages artifact entries.
+
+    For the same course the newer version wins, so registering a newer GitHub Release makes
+    Pages pick it up automatically. For the same version the Pages artifact entry stays
+    authoritative (it is what the Pages cache was seeded from).
+    """
+    merged = dict(release_entries or {})
+    for cid, entry in (artifact_entries or {}).items():
+        current = merged.get(cid)
+        if current is None or (releases_index.version_key(entry["version"])
+                               >= releases_index.version_key(current["version"])):
+            merged[cid] = entry
+    return merged
+
+
 def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
     """Pure derivation: repository sources -> {output relative path: bytes}."""
     root = Path(root).resolve()
@@ -1776,7 +2478,11 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
     plan.hidden = {cid for cid, info in infos.items() if info["hidden"]}
     for source, out, entry in plan.docs:
         plan.titles[out] = plan.doc_title(source, out, entry)
-    plan.mirror = play_mirror.inspect(plan.online_index, release_assets) if plan.online_index else {}
+    mirror_entries = merge_mirror_entries(
+        play_mirror.mirror_entries(plan.online_index) if plan.online_index else {},
+        course_artifacts.artifact_entries(plan.artifacts_index),
+    )
+    plan.mirror = play_mirror.inspect_entries(mirror_entries, release_assets) if mirror_entries else {}
 
     files, pages = {}, {}
 
@@ -1827,6 +2533,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
                     files[f"practice/{cid}/{item['name']}"] = Path(item["path"]).read_bytes()
             else:
                 pages[f"practice/{cid}/index.html"] = render_practice_degraded(plan, info, mirror)
+    if plan.presentation_out:
+        pages[plan.presentation_out] = render_presentation_preview(plan)
     if plan.dev_out:
         pages[plan.dev_out] = render_dev_index(plan)
     pages["404.html"] = render_404(plan)
@@ -1870,9 +2578,24 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
         judgment_file = f"courses/{cid}/{library.JUDGMENT_FILE}"
         if (root / judgment_file).is_file():
             inputs[judgment_file] = sha256((root / judgment_file).read_bytes()).hexdigest()
+    if plan.presentation_out:
+        presentation_file = "engine/presentation.py"
+        if (root / presentation_file).is_file():
+            inputs[presentation_file] = sha256((root / presentation_file).read_bytes()).hexdigest()
+        for theme_id in presentation.THEME_IDS:
+            theme_file = f"engine/themes/{theme_id}.json"
+            if (root / theme_file).is_file():
+                inputs[theme_file] = sha256((root / theme_file).read_bytes()).hexdigest()
+        if plan.presentation_conf.get("image"):
+            image = plan.presentation_conf["image"]
+            inputs[image] = sha256((root / image).read_bytes()).hexdigest()
     online_path = manifest.get("releases_index")
     if online_path and (root / normalize(online_path.strip())).is_file():
         key = normalize(online_path.strip())
+        inputs[key] = sha256((root / key).read_bytes()).hexdigest()
+    artifacts_path = manifest.get("artifacts_index")
+    if artifacts_path and (root / normalize(artifacts_path.strip())).is_file():
+        key = normalize(artifacts_path.strip())
         inputs[key] = sha256((root / key).read_bytes()).hexdigest()
     for rows in plan.releases.values():
         for _, _, folder in rows:

@@ -222,35 +222,160 @@ rm -rf /tmp/tshirt-d-replay && /home/user/blender-5.2.5-linux-x64/blender -b -t 
 5. **装配契约缺失**：6/7 门旧课程存在跨物体设计性穿插，当前 `topology` 只校验单物体；建议后续单独设计允许重叠白名单/间隙契约，而不是把装配关系硬塞进单物体字段。
 6. **离线包与发布**：`releases/tshirt-d-V4/` 为本地离线构建产物（未入 Git）；对外分发与发布仍需单独授权，`--share`、`--full` 等 opt-in 测试未包含在默认套件中。
 
-## 13. 专家判断卡与负样本门禁（专家层）
+## 13. 专家判断卡、负样本普查与通用探头（专家层 · 第二轮 + 第三轮）
 
-课程步骤覆盖操作层、`selection.json` 覆盖方法选型（理解/设计层）；本节补专家层：**动手前先判断什么、看什么信号才继续、失败时怎么诊断与修复**。
+课程步骤覆盖操作层、`selection.json` 覆盖方法选型（理解/设计层）；本节补专家层：**动手前先判断什么、看什么信号才继续、失败时怎么诊断与修复**，并建立“第二层质量保障”——不只验证模型满足预设指标，还用真实负样本验证**检测指标本身是否足够**。
 
-- **结构化来源**：[`judgment.json`](judgment.json)（与课程 JSON 同目录的 sidecar，不改课程源、成片与离线包回执）。2 张卡覆盖 6 章中的 2 章（33.3%）。
-  - `shoulder-sleeve`（第 4 章 肩侧挤出自然垂袖）：先判断肩侧两块相邻面、法线朝 +X、衣身无裂缝 → 看边界环 1→2、袖口 6 边 / Y 向 0.126 米、非流形 0 → 分 3 段挤出并删袖口端面；失效：`tshirt-cuff-closed`、`tshirt-half-sleeve`。
-  - `mirror-weld`（第 5 章 镜像焊接与细分）：先判断中线顶点成对重合 → 看连通分量 1、4 条开口（48/48/24/24 边）、Euler -2、关于 X 对称、外形 0.882×0.296×0.694 → `MIRROR 0.001` + `SUB 2` + `SMOOTH`；失效：`tshirt-mirror-unwelded`。
-- **负样本怎么跑**：`python3 scripts/judgment_gate.py --course tshirt-d --blender <blender> --json courses/tshirt-d/evidence/judgment_gate.json`。脚本复用 `scripts/intent_mutations.py` 的导出 + 检查通道，对课程源做 3 个语义变异：
+### 13.1 第一轮（`d4e7240`）与第二轮的关系
 
-| 变异 | 改了什么 | 由谁拦住 | 实测输出 |
+第一轮只做了 2 张卡（第 4、5 章）和 1 个边界环探头（单轴跨度）。第二轮按评审意见做三件事：
+
+1. **先把剩余高风险章节普查一遍**：对第 1/2/3/4/5/6 章各造候选错误，在真实 Blender 上跑完整导出 + 章节契约；**只有“现有门禁全部放行、专家一眼能看出错”的候选才值得写卡**。不为覆盖率写卡。
+2. **把已验证的探头抽象成通用工具** `scripts/loop_probe.py`：判断卡不再内嵌探头参数，而是顶层 `probes` 表 + 卡片用 `probe` 引用（同一探头可服务多张卡）。
+3. **用真实负样本给每个新指标举证**：开口签名、焊缝顶点带、收腰比、壳厚度，每一项都先有实测变异证明旧契约会放行、新探头能拦住。
+
+### 13.2 普查结论：哪些章节有盲区，哪些没有
+
+普查命令：`python3 scripts/judgment_gate.py --course tshirt-d --survey --blender <blender> --json courses/tshirt-d/evidence/negative_survey.json`（约 42 秒，8 个候选）。
+
+**判定口径（第三轮修正）**：三种结果严格分开，只有 `caught` 算检出，`inconclusive` 绝不能算作检出：
+
+| 判定 | 含义 | 是否算检出 | 是否让 `ok` 为真 |
 | --- | --- | --- | --- |
-| `tshirt-cuff-closed` | 删第 4 章 `DEL` | 现有几何契约 | `Chapter 4 衣身 topology.boundaries 1 != expected 2` |
-| `tshirt-half-sleeve` | 第 4 章肩侧 `FACE` 只留 1 个 `near` 目标（漏选一块面） | **新增边界环探头** | 6 边环找到 0 个（边界环边数 [4, 24]） |
-| `tshirt-mirror-unwelded` | 第 5 章 `MIRROR 0.001` → `MIRROR`（不合并） | 现有几何契约 | `Chapter 5 衣身 size [0.881, 0.316, 0.696] != expected [0.882, 0.296, 0.694] (tol 0.02)` |
+| `caught` | 负样本完整跑完，被现有契约/步骤断言或探头拦住 | 是 | 是 |
+| `survived` | 负样本完整跑完，契约与探头都放行（真实盲区） | 否 | 否 |
+| `inconclusive` | 负样本没能完成构建/导出/检查，无法判定 | **否** | **否** |
 
-- **关键发现（契约盲区）**：补探头前，`tshirt-half-sleeve` 通过全部 6 章 `expect`。只选一块面挤出时，包围盒不变、边界数仍是 2、Euler 仍是 0、镜像后仍对称——现有尺寸/拓扑字段没有一个能发现“袖筒只有半幅”。`judgment.json` 的 `probe` 让 `judgment_gate.py` 在第 4 章快照（第 44 步之后）上量边界环：健康袖口 6 边 / Y 向 0.1259 米，半幅袖只有 4 边 / 0.0629 米。这正是“专家一眼能看出、现有契约抓不到”的缺口，说明专家层需要独立探头而不只是 `expect`。
-- **实测结果**（`courses/tshirt-d/evidence/judgment_gate.json`）：对照课通过且探头 1/1；3 个负样本全部拦住（契约 2 + 探头 1），检出率 100%，无存活变异、无导出失败；判断层覆盖率 2/6 = 33.3%。
-- **门禁**：`tests/test_judgment_cards.py`（已加入 `run_tests.py` 单元门禁与 CI fast gate）校验判断卡结构 fail-closed、卡片锚定到真实章节标题、变异注册表与卡内失效一一对应且只改目标步骤、边界环探头数学（合成网格 + 旋转平移快照）、已记录实测结果与判断卡/探头阈值不漂移、课程页在方法选型与章节之间渲染判断卡、`judgment.json` 进站点构建回执、坏文件让站点构建报错。
-- **复现命令**：
+`ok = bool(records) and not survived and not inconclusive`；`detection_rate = caught / (caught + survived)`，分母只算有效实验。
+
+| 候选（第 1/2 章） | 改了什么 | 判定 | 实测拦截信息 |
+| --- | --- | --- | --- |
+| `ch1-short-plane` | 起始平面 `S X 0.4398 → 0.30` | `caught` | `Chapter 1 衣身 size [0.6, 0.0, 0.68] != [0.8796, 0.001, 0.68]` |
+| `ch1-fewer-arc-cuts` | `CUT 5 → CUT 3` | `caught` | `Step 18 LOOP expected a ring of 6 edges, got 4` |
+| `ch1-fewer-row-cuts` | `CUT 4 → CUT 2` | `caught` | `Step 22 LOOP expected a ring of 6 edges, got 3` |
+| `ch1-misaligned-edge` | 左边缘 `G X 0.4398 → 0.30` | `caught` | `Chapter 1 衣身 center [0.3, 0.0, 0.34] != [0.4398, 0, 0.34]` |
+| `ch2-wrong-depth` | 椭圆纵深 `S Y 0.571 → 0.75` | `caught` | `Chapter 2 衣身 size [0.28, 0.42, 0.68] != [0.28, 0.32, 0.68]` |
+| `ch2-off-center` | 对中 `G Y -0.16 → -0.08` | `caught` | `Chapter 2 衣身 center [0.14, 0.0799, 0.34] != [0.14, 0, 0.34]` |
+| `ch2-bend-150` | `BEND Z 180 → BEND Z 150` | `caught` | `Chapter 2 衣身 size [0.3309, 0.358, 0.68] != [0.28, 0.32, 0.68]` |
+| `ch2-no-bend-apply` | 删 `MODAPPLY` | `inconclusive` | 导出阶段 `ValueError: No face matches normal filter`（弯曲未应用，后续选面找不到目标；实验未完成） |
+
+**诚实结论：7/7 个成功完成的有效实验被拦截，1/8 个实验无法判定，0 个有效实验变异存活。** 不能写成 8/8 全部被检出。因此 `negative_survey.json` 的 `ok=false`，`--survey` 命令退出码为 1（`detection_rate=1.0` 只针对 7 个有效实验）——这是按严格口径的预期结果，代表普查尚未闭合，不代表脚本出错。结论：第 1、2 章风险已经被尺寸/中心/步骤断言覆盖，不写判断卡；将来若这些章节契约放宽，`--survey` 可复跑发现回归。
+
+第 3/4/5/6 章的候选普查共 30+ 个，确认 6 类旧契约盲区，全部转成卡片 `failures`（见 13.4）：
+
+| 盲区 | 典型变异 | 旧契约为何放行 | 新探头抓它的信号 |
+| --- | --- | --- | --- |
+| 领口宽窄 / 平领 | `S XY 0.36→0.45`、删 `G Z -0.065` | 包围盒、边界数、Euler 全不变 | 领口 48 边环跨度 `0.241×0.129×0.065`、Z 向高差 `0.020`（应为 `0.065`） |
+| 下摆收窄 / 不收腰 | `S XY 0.98→0.85`、`S XY 0.93→1.0` | 同上 | 下摆环 `0.455×0.260`；腰部最窄截面 ÷ 下摆宽 `1.014`（应为 `0.968`） |
+| 肩线不抬 / 袖筒不收窄 | 删 `G Z 0.035`、删 `S Z 0.70` | 同上 | 袖口 24 边环 Z `0.091`（应 `0.115`）/ `0.164` |
+| 中线不焊 / 缺镜像 | `MIRROR 0.001→MIRROR`、删 `MIRROR 0.001` | 尺寸层能拦，但假若尺寸碰巧不变就漏 | 连通分量 `2`、中线带内顶点 `88`（应 `45–55`）、多出 96 边环 |
+| 壳厚 1 mm / 8 mm | `SOLIDIFY 0.003→0.001 / 0.008` | 尺寸只差 0.001–0.004 m，远小于 0.02 容差；边界 0、Euler -4 全不变 | 中位厚度 `0.0010` / `0.0080` 米（应 `0.003 ± 0.0008`） |
+
+### 13.3 通用探头 `scripts/loop_probe.py`
+
+纯标准库，输入是 `engine/export.py` 写出的 `wire.json` + `mesh.json` 快照；探头在 `judgment.json` 顶层 `probes` 里声明式定义，`evaluate_probe(wire, snaps, lesson, probe)` 独立执行每项检查并逐项报告：
+
+| 探头键 | 量什么 | 实现要点 |
+| --- | --- | --- |
+| `loops` | 边界环签名：边数、X/Y/Z 三向跨度、可选中心、期望个数 | 三角形边使用次数 = 1 即边界边；边界顶点度不为 2（捏合/开放分叉）直接报错；按签名顺序贪心认领环，**未认领的环报 `unexplained boundary loops`** |
+| `components` | 三角形连通分量数 | 并查集；未焊接镜像 = 2 |
+| `seam` | 中线带内顶点数（`axis` + `band`，可选 `min/max`） | 焊接后中线只有一层顶点（实测 50），未焊 88，缺镜像 44 |
+| `waist` | 收腰比 = 高度带内最窄切片宽 ÷ 下摆宽 | 沿 `across` 轴 0.02 米分箱、只算 ≥20 顶点的切片；实测 T 恤对照 0.9681、不收腰 1.0139；Goblet 杯梗 0.1548 |
+| `thickness` | 壳厚度 = 参考章求值面每顶点到最终壳最近顶点距离 × 2 的中位数 | 0.02 米网格邻域搜索；实体化偏移 0 时理论值精确等于厚度；实测对照 0.0030、变异 0.0010/0.0080（1734 采样） |
+
+**第三轮可信度加固（探头自身反向测试）**：
+
+- `evaluate_probe` 改为 fail-closed 包装：快照缺键、快照下标越界、对象缺失、三角形索引越界、快照条目畸形、坐标含 `NaN/Inf` 一律返回 `ok=false` 并带 `data` 检查项，不抛异常、不误过。
+- 比较统一走 `_within(value, target, tol)`：任一侧为 `NaN/Inf`、`tol` 为负或非有限一律判失败；`boundary_loops` / `world_points` / `waist_ratio` 产出非有限数直接报错（堵住 `NaN > tol` 为假从而被当成通过的空洞）。
+- `course_library.load_judgment` 同步拒绝阈值里的 `NaN/Infinity`（Python `json` 默认能读入这些值）。
+- 合成网格反向用例（`tests/test_loop_probe.py::ProbeTrustTests`）：错误阈值（超差、零容差、负容差、无穷容差、NaN 目标）不通过；缺快照/缺对象/缺 wire / 越界索引/畸形条目全部失败关闭；NaN 坐标失败；捏合边界给出 `boundary loops unavailable`；空网格无法满足 `loops`、`components`、`waist`。
+
+`judgment.json` v2 用两个共享探头覆盖 4 张卡：
+
+- `openings-after-weld`（第 5 章快照，48 步后）：`components 1`、`seam X ±0.004 → 45–55`、下摆 48 边 ×1 `0.5243×0.2994×0.0 ±0.02`、领口 48 边 ×1 `0.1926×0.1034×0.065 ±0.015`、袖口 24 边 ×2 `0.029×0.1182×0.1149 ±0.015`、`waist ratio 0.9681 ±0.015`。被第 3、4、5 章三张卡引用。
+- `shell-thickness`（第 6 章快照，参考第 5 章）：`thickness median 0.003 ±0.0008`。被第 6 章卡引用。
+
+### 13.4 判断卡覆盖：4/6 章（66.7%），12 个负样本 12/12 检出
+
+`courses/tshirt-d/judgment.json`（schema 1，v2 结构：`probes` + `cards`）现有 4 张卡：
+
+- `collar-hem-waist`（第 3 章）：领围收 0.36、前领下移 0.065/0.030、下摆 0.98、腰线 0.93、肩线抬高 0.035；5 个失效：`tshirt-wide-collar`、`tshirt-flat-collar`、`tshirt-narrow-hem`、`tshirt-no-waist`、`tshirt-no-shoulder-lift`。
+- `shoulder-sleeve`（第 4 章）：3 个失效：`tshirt-cuff-closed`、`tshirt-half-sleeve`、`tshirt-no-sleeve-taper`。
+- `mirror-weld`（第 5 章）：2 个失效：`tshirt-mirror-unwelded`、`tshirt-mirror-missing`。
+- `shell-thickness`（第 6 章）：2 个失效：`tshirt-thin-shell`、`tshirt-thick-shell`。
+
+真实 Blender 门禁：`python3 scripts/judgment_gate.py --course tshirt-d --blender <blender> --json courses/tshirt-d/evidence/judgment_gate.json`（约 100 秒，含 12 单点 + 4 组合）。对照课通过、2 个探头 2/2；12 个变异全部 `caught`（契约 3 + 仅探头 9），且 12/12 都触发探头失败（契约与探头双层独立报警）：
+
+| 变异 | 改了什么 | 由谁拦住（`caught_by`） | 实测输出 |
+| --- | --- | --- | --- |
+| `tshirt-wide-collar` | `S XY 0.36 → 0.45` | 探头 | 领口环 0 个匹配（同为 48 边的是 `0.241×0.129×0.065`） |
+| `tshirt-flat-collar` | 删 `G Z -0.065` | 探头 | 领口环 0 个匹配（同为 48 边的是 `0.193×0.103×0.020`） |
+| `tshirt-narrow-hem` | `S XY 0.98 → 0.85` | 探头 | 下摆环 0 个匹配（同为 48 边的是 `0.455×0.260×0.000`） |
+| `tshirt-no-waist` | `S XY 0.93 → 1.0` | 探头 | `waist ratio 1.0139 (expected 0.9681 +/- 0.015)` |
+| `tshirt-no-shoulder-lift` | 删 `G Z 0.035` | 探头 | 袖口 24 边环 0 个匹配（Z 向 0.091） |
+| `tshirt-cuff-closed` | 删 `DEL` | 契约（探头同时失败） | `Chapter 4 衣身 topology.boundaries 1 != expected 2` |
+| `tshirt-half-sleeve` | 肩侧 `FACE` 只留 1 个 `near` | 探头 | 袖口 24 边环 0 个；`unexplained boundary loops: [16, 16]` |
+| `tshirt-no-sleeve-taper` | 删 `S Z 0.70` | 探头 | 袖口 24 边环 0 个匹配（Z 向 0.164） |
+| `tshirt-mirror-unwelded` | `MIRROR 0.001 → MIRROR` | 契约（探头同时失败） | `Chapter 5 衣身 size [0.881, 0.316, 0.696] != [0.882, 0.296, 0.694]`；探头另报分量 2、带内 88 |
+| `tshirt-mirror-missing` | 删 `MIRROR 0.001` | 契约（探头同时失败） | `Chapter 5 衣身 size [0.4405, 0.316, 0.696] != ...` |
+| `tshirt-thin-shell` | `SOLIDIFY 0.003 → 0.001` | 探头 | `median thickness 0.0010 m (expected 0.003 +/- 0.0008, samples 1734)` |
+| `tshirt-thick-shell` | `SOLIDIFY 0.003 → 0.008` | 探头 | `median thickness 0.0080 m (expected 0.003 +/- 0.0008, samples 1734)` |
+
+- **覆盖率**：4/6 章 = 66.7%；12 个声明变异、12 个有效、12 个 `caught`，检出率 100%，存活 0，无法判定 0，注册表与卡内失效双向一致。
+- **第二次发现（新增盲区）**：第 6 章实体化厚度 1 mm / 8 mm 通过全部 6 章旧契约——尺寸差只在 0.001–0.004 米级、边界 0、非流形 0、Euler -4 都不变。新增厚度探头直接量第 5 章求值面到最终壳的中位距离 × 2，变异中位数精确等于被改的厚度（0.0010 / 0.0080），对照 0.0030。
+- **第 3 章同理**：领口过宽、平领、下摆收窄、不收腰、肩线不抬 5 个变异全部通过旧契约；共享的 `openings-after-weld` 探头一次覆盖第 3/4/5 章（分别在镜像后第 5 章快照读下摆/领口/袖口/收腰）。
+
+### 13.5 门禁与复现
 
 ```bash
+# 卡片负样本门禁：12 单点 + 4 组合（约 100 s；重写 evidence/judgment_gate.json）
 python3 scripts/judgment_gate.py --course tshirt-d --blender /path/to/blender \
   --json courses/tshirt-d/evidence/judgment_gate.json
-python3 -m unittest tests.test_judgment_cards -v
+# 无卡章节普查（约 42 s；重写 evidence/negative_survey.json）。注意：当前 1 个 inconclusive，按严格口径 ok=false、退出码 1
+python3 scripts/judgment_gate.py --course tshirt-d --survey --blender /path/to/blender \
+  --json courses/tshirt-d/evidence/negative_survey.json
+# 跨课程复用门禁：Goblet（约 23 s；重写 courses/goblet/evidence/judgment_gate.json）
+python3 scripts/judgment_gate.py --course goblet --blender /path/to/blender \
+  --json courses/goblet/evidence/judgment_gate.json
+# 单元门禁（不依赖 Blender）
+python3 -m unittest tests.test_loop_probe tests.test_judgment_cards -v
 python3 run_tests.py --fast
 ```
 
-- **边界面**：未改 `tshirt-d.json`、`engine/check.py`、成片视频、跟练页与离线包；探头只读导出快照（`wire.json`/`mesh.json`），不进入既有构建与打包链路。视频（操作层）、DeepSeek（理解层）与专家 AI（构思层）目前只约定到“判断卡”这一层数据，尚未有消费端代码。
-- **遗留与风险**：
-  1. 判断卡只覆盖 2/6 章，其余 4 章仍是 0；剩余章节的负样本与探头待逐章补。
-  2. 判断卡正文仍是人工撰写与审校（数字来自真实课程步骤与本次实测），尚无“专家 AI 写卡 → 负样本门禁判卷”的自动生成链路。
-  3. 探头目前只有一种（章节快照上的边界环边数 + 单轴跨度）；法线朝向、选区连续性与“左右对称”的独立探头尚未纳入。`tshirt-mirror-unwelded` 由尺寸层先拦截，尚未验证它是否同时触发对称/拓扑层。
+- `tests/test_loop_probe.py`（已进 `run_tests.py` 单元门禁与 CI fast gate）：合成网格覆盖 5 类探头数学与判定器契约；第三轮新增 `ProbeTrustTests` 反向测试（错误阈值、缺失数据、NaN/Inf、捏合边界、空网格都不能误过）。
+- `tests/test_judgment_cards.py`（第三轮更新）：加载器 fail-closed（含非有限阈值）、卡锚定真实章节标题、探头章序不早于依赖它的卡、12 个卡变异 + 8 个普查候选 + 4 个组合变异与注册表对账且只看改动章节、已记录 `judgment_gate.json` 与卡/探头阈值不漂移（契约 3 / 仅探头 9 / 探头 12 的精确分层）、组合变异 4/4 双层报警、`negative_survey.json` 诚实口径（7 有效 / 1 inconclusive / ok=false / 不宣称 8/8）、Goblet 跨课程证据与页面渲染、课程页在方法选型与章节之间渲染探头阈值、坏文件停建。
+- **边界面**：未改 `tshirt-d.json`、`goblet.json`、`engine/check.py`、成片视频与离线包；`scripts/loop_probe.py` 是 `scripts/` 下新增的纯标准库工具，只读导出快照。
+
+### 13.6 第三轮：判定口径修正、组合变异与跨课程复用（Goblet）
+
+**A. 探头可信度（最高优先级）**
+
+- **口径修正**：`summarize_survey` 与 `summarize` 改为 `caught / survived / inconclusive` 三态；`ok` 要求 `survived == 0` 且 `inconclusive == 0`。`negative_survey.json` 从“8/8 非存活”更正为“7/7 有效实验被拦、1/8 无法判定、0 存活、`ok=false`”。
+- **组合变异（两错并存，4 个，全部 `caught` 且全部被探头独立报警）**：
+
+| 组合变异 | 叠加的两处错误 | 由谁拦住 | 实测 |
+| --- | --- | --- | --- |
+| `combo-half-sleeve-no-taper` | 半幅袖 + 删 `S Z 0.70` | 仅探头 | 旧契约放行；袖口 24 边环 0 个匹配 |
+| `combo-wide-flat-collar` | 宽领 + 平领 | 仅探头 | 旧契约放行；领口 48 边环 0 个匹配（同为 48 边的是 `0.241×0.129×0.020`） |
+| `combo-unwelded-no-waist` | 镜像不焊 + 不收腰 | 契约（探头同时失败） | `Chapter 5 size [0.881, 0.3197, 0.696] != ...`；探头另报焊缝/收腰 |
+| `combo-closed-cuff-no-lift` | 删 `DEL` + 删 `G Z 0.035` | 契约（探头同时失败） | `Chapter 4 topology.boundaries 1 != expected 2`；探头另报袖口 |
+
+- **反向测试**：见 13.3 可信度加固；`tests/test_loop_probe.py` 25 用例全部通过。
+
+**C. 跨课程复用：Goblet（不复制任何 T 恤检测逻辑）**
+
+- `courses/goblet/judgment.json` 只做声明：1 个探头 `vessel-openings`（第 4 章 FILL 之后，32 边杯口环 `1.0427×1.0427×0.0`、环心 `z=1.86 ±0.02`；`waist` 杯梗收腰比 `0.1548 ±0.02`）+ 1 张判断卡 `vessel-mouth-profile`（第 3 章 放腹与杯口）。
+- 两个真实盲区（都是先跑完整 `engine/check.py` 全通过，才由通用 `loops` 探头拦住）：
+  - `goblet-neck-not-pinched`：第 3 章收颈 `S XY 0.898 → 0.98`，全部课程契约通过，杯口 32 边环跨度 `1.1379` 米（应 `1.0427`）。
+  - `goblet-mouth-not-flared`：第 3 章杯口外翻 `S XY 1.036 → 1.0`，全部课程契约通过，杯口环跨度 `1.0065` 米（应 `1.0427`）。
+- 实测（`courses/goblet/evidence/judgment_gate.json`，约 23 秒）：对照通过、探头 1/1（`loops` + `waist` 两项检查全过）；2/2 变异 `caught`，均为 `caught_by=probe`、`contract_rejected=false`；覆盖率 1/5 = 20%，`ok=true`。
+- 含义：`scripts/judgment_gate.py` 从 T 恤专用脚本扩为 `COURSES = ("tshirt-d", "goblet")`；`loop_probe.py` 一行未改为 Goblet 分支。成品求值网格的壁厚/容积/最小壁厚仍由 `courses/goblet/vessel_probe.py`（Blender 内实测 `model.blend`）负责，与本卡互补而非替代。
+
+### 13.7 遗留与风险
+
+1. **实验 B（法线方向 / 袖筒扭曲 / 左右袖口独立验证）未完成**：按评审建议它应独立成轮，本轮没有向 `loop_probe.py` 塞课程专用条件。现有 `loops` 用边数 + 三向跨度 + 环心（Goblet 已用环心）；左右袖口目前仍是一条 `count: 2` 的签名，尚未拆成左右两条带 `center` 的独立签名，也没有独立的平面法线/扭曲指标 `N`。验收所需的“尺寸与边界数量都正确、但空间方向错误”的真实负样本尚未构造。
+2. **`thickness` 仍只查中位数**：本轮未加入 p10/p90 分布检查、三角面采样或沿法线双向厚度；复杂曲率、非均匀细分与局部厚度异常仍可能被中位数掩盖（当前仅对 T 恤规则化偏移 0 的实体化有实测举证）。
+3. **`seam` 仍是顶点带计数**：未实现中线边配对、接缝边面邻接、接缝两侧空间距离、接缝附近非流形边；顶点数会随细分/重拓扑密度变化。
+4. **第 1/2 章普查尚未闭合**：7/7 有效实验被拦截、0 存活，但 1 个候选（删 `MODAPPLY`）在导出阶段即失败，判定为 `inconclusive`，按严格口径 `negative_survey.json` 的 `ok=false`。如需闭合，应把这个候选改成能完整跑完的实验，或明确接受“无法判定”。
+5. **覆盖仍非 100%**：第 1、2 章按普查结论不写卡，这是“按风险写卡”的结果；若未来 `tshirt-d.json` 放宽这两章契约，应重跑 `--survey` 复查。
+6. **判断卡正文仍人工撰写**：尚无“AI 生成判断卡 → 负样本门禁判卷”的自动链路（评审也建议暂不自动通过）；静态课程页已渲染两门课程的判断卡与探头阈值。

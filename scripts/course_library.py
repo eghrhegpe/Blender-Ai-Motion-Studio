@@ -3,6 +3,7 @@ import argparse
 from collections import defaultdict
 from html import escape
 import json
+import math
 from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
@@ -264,14 +265,121 @@ def judgment_coverage(lesson, judgment):
             "coverage": round(len(covered) / total, 4) if total else 0.0, "mutants": len(mutants)}
 
 
+def _axis_name(value, where):
+    if value not in ("X", "Y", "Z"):
+        raise ValueError(f"judgment.json: {where} must be X, Y or Z")
+
+
+def _positive(value, where):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not value > 0:
+        raise ValueError(f"judgment.json: {where} must be a positive finite number")
+
+
+def _positive_int(value, where):
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise ValueError(f"judgment.json: {where} must be a positive integer")
+
+
+def _axis_map(value, where):
+    if not isinstance(value, dict) or not value or set(value) - {"X", "Y", "Z"}:
+        raise ValueError(f"judgment.json: {where} must map X/Y/Z to numbers")
+    for axis, number in value.items():
+        if isinstance(number, bool) or not isinstance(number, (int, float)) or not math.isfinite(number):
+            raise ValueError(f"judgment.json: {where}.{axis} must be a finite number")
+
+
+def _load_probes(probes):
+    """Shape-check the shared probe table (keys mirror scripts/loop_probe.py)."""
+    if not isinstance(probes, dict) or not probes:
+        raise ValueError("judgment.json: probes must be a non-empty object")
+    for pid, probe in probes.items():
+        where = f"probe {pid}"
+        if not isinstance(pid, str) or not pid or not isinstance(probe, dict):
+            raise ValueError("judgment.json: each probe needs an id and an object")
+        allowed = {"after_chapter", "object", "components", "seam", "loops", "waist", "thickness"}
+        if set(probe) - allowed:
+            raise ValueError(f"judgment.json: {where} has unsupported fields {sorted(set(probe) - allowed)}")
+        _positive_int(probe.get("after_chapter"), f"{where}.after_chapter")
+        if not _selection_text(probe.get("object")):
+            raise ValueError(f"judgment.json: {where}.object must be text")
+        kinds = [k for k in ("components", "seam", "loops", "waist", "thickness") if k in probe]
+        if not kinds:
+            raise ValueError(f"judgment.json: {where} needs at least one check (components/seam/loops/waist/thickness)")
+        if "components" in probe:
+            _positive_int(probe["components"], f"{where}.components")
+        if "seam" in probe:
+            seam = probe["seam"]
+            if not isinstance(seam, dict) or set(seam) - {"axis", "band", "min", "max"} or "axis" not in seam or "band" not in seam:
+                raise ValueError(f"judgment.json: {where}.seam needs axis, band and optional min/max")
+            _axis_name(seam["axis"], f"{where}.seam.axis")
+            _positive(seam["band"], f"{where}.seam.band")
+            for key in ("min", "max"):
+                if key in seam:
+                    if isinstance(seam[key], bool) or not isinstance(seam[key], int) or seam[key] < 0:
+                        raise ValueError(f"judgment.json: {where}.seam.{key} must be a non-negative integer")
+            if "min" in seam and "max" in seam and seam["min"] > seam["max"]:
+                raise ValueError(f"judgment.json: {where}.seam.min must not exceed max")
+        if "loops" in probe:
+            loops = probe["loops"]
+            if not isinstance(loops, list) or not loops:
+                raise ValueError(f"judgment.json: {where}.loops must be a non-empty list")
+            names = set()
+            for sig in loops:
+                if not isinstance(sig, dict) or set(sig) - {"name", "edges", "count", "span", "center", "tol"}:
+                    raise ValueError(f"judgment.json: {where}.loops has invalid fields")
+                if not _selection_text(sig.get("name")) or sig["name"] in names:
+                    raise ValueError(f"judgment.json: {where}.loops needs unique non-empty names")
+                names.add(sig["name"])
+                if isinstance(sig.get("edges"), bool) or not isinstance(sig.get("edges"), int) or sig["edges"] < 3:
+                    raise ValueError(f"judgment.json: {where}.loops[{sig['name']}].edges must be an integer >= 3")
+                if "count" in sig:
+                    _positive_int(sig["count"], f"{where}.loops[{sig['name']}].count")
+                if "span" not in sig:
+                    raise ValueError(f"judgment.json: {where}.loops[{sig['name']}] needs a span object")
+                _axis_map(sig["span"], f"{where}.loops[{sig['name']}].span")
+                if "center" in sig:
+                    _axis_map(sig["center"], f"{where}.loops[{sig['name']}].center")
+                _positive(sig.get("tol"), f"{where}.loops[{sig['name']}].tol")
+        if "waist" in probe:
+            waist = probe["waist"]
+            if not isinstance(waist, dict) or set(waist) != {"across", "band", "hem_below", "along", "ratio", "tol"}:
+                raise ValueError(f"judgment.json: {where}.waist needs across, band, hem_below, along, ratio and tol")
+            _axis_name(waist["across"], f"{where}.waist.across")
+            _axis_name(waist["along"], f"{where}.waist.along")
+            if waist["across"] == waist["along"]:
+                raise ValueError(f"judgment.json: {where}.waist across and along must differ")
+            band = waist["band"]
+            if not (isinstance(band, list) and len(band) == 2
+                    and all(not isinstance(x, bool) and isinstance(x, (int, float)) and math.isfinite(x) for x in band)
+                    and band[0] < band[1]):
+                raise ValueError(f"judgment.json: {where}.waist.band must be [low, high] with low < high")
+            if isinstance(waist["hem_below"], bool) or not isinstance(waist["hem_below"], (int, float)) \
+                    or not math.isfinite(waist["hem_below"]):
+                raise ValueError(f"judgment.json: {where}.waist.hem_below must be a finite number")
+            _positive(waist["ratio"], f"{where}.waist.ratio")
+            _positive(waist["tol"], f"{where}.waist.tol")
+        if "thickness" in probe:
+            th = probe["thickness"]
+            if not isinstance(th, dict) or set(th) != {"reference_after_chapter", "median", "tol"}:
+                raise ValueError(f"judgment.json: {where}.thickness needs reference_after_chapter, median and tol")
+            _positive_int(th["reference_after_chapter"], f"{where}.thickness.reference_after_chapter")
+            if th["reference_after_chapter"] >= probe["after_chapter"]:
+                raise ValueError(f"judgment.json: {where}.thickness.reference_after_chapter must precede after_chapter")
+            _positive(th["median"], f"{where}.thickness.median")
+            _positive(th["tol"], f"{where}.thickness.tol")
+    return probes
+
+
 def load_judgment(courses_dir, cid):
     """Read and shape-check ``courses/<cid>/judgment.json``; None when the file is absent.
 
     Judgment cards are the expert layer beside the lesson source: for a chapter they
     record the precondition gate, the observable signals, the decision (plus rejected
     alternatives) and the failure -> diagnosis -> repair rows. Each failure names a
-    negative mutant that ``scripts/judgment_gate.py`` must catch. Optional: a course
-    without the file stays unchanged; a malformed file raises ValueError.
+    negative mutant that ``scripts/judgment_gate.py`` must catch; each card may point
+    at a shared probe in ``probes`` (boundary-loop signatures, connected components,
+    seam density, waist ratio, shell thickness — see ``scripts/loop_probe.py``).
+    Optional: a course without the file stays unchanged; a malformed file raises ValueError.
     """
     path = Path(courses_dir) / cid / JUDGMENT_FILE
     if not path.is_file():
@@ -281,6 +389,7 @@ def load_judgment(courses_dir, cid):
         raise ValueError("judgment.json: schema must be 1 and course must match its folder")
     if not _selection_text(data.get("title")) or not _selection_text(data.get("lead")):
         raise ValueError("judgment.json: title and lead are required")
+    probes = _load_probes(data.get("probes"))
 
     def text_list(value, where):
         if not (isinstance(value, list) and value and all(_selection_text(x) for x in value)):
@@ -289,7 +398,7 @@ def load_judgment(courses_dir, cid):
     cards = data.get("cards")
     if not isinstance(cards, list) or not cards:
         raise ValueError("judgment.json: cards must be a non-empty list")
-    ids, chapters = set(), set()
+    ids, chapters, used_probes = set(), set(), set()
     for card in cards:
         if not isinstance(card, dict) or not all(_selection_text(card.get(k)) for k in ("id", "chapter_title")):
             raise ValueError("judgment.json: each card needs id and chapter_title")
@@ -327,24 +436,13 @@ def load_judgment(courses_dir, cid):
             if row["mutant"] in seen_mutants:
                 raise ValueError(f"judgment.json: {where} duplicate mutant {row['mutant']}")
             seen_mutants.add(row["mutant"])
-        probe = card.get("probe")
-        if probe is not None:
-            if not isinstance(probe, dict) or set(probe) != {"after_chapter", "object", "boundary_loop"}:
-                raise ValueError(f"judgment.json: {where} probe needs after_chapter, object and boundary_loop")
-            after = probe["after_chapter"]
-            if isinstance(after, bool) or not isinstance(after, int) or after < 1 or not _selection_text(probe["object"]):
-                raise ValueError(f"judgment.json: {where} probe after_chapter must be >= 1 and object text")
-            loop = probe["boundary_loop"]
-            if not isinstance(loop, dict) or set(loop) != {"edges", "span_axis", "span", "tol"}:
-                raise ValueError(f"judgment.json: {where} boundary_loop needs edges, span_axis, span and tol")
-            if isinstance(loop["edges"], bool) or not isinstance(loop["edges"], int) or loop["edges"] < 3:
-                raise ValueError(f"judgment.json: {where} boundary_loop.edges must be an integer >= 3")
-            if loop["span_axis"] not in ("X", "Y", "Z"):
-                raise ValueError(f"judgment.json: {where} boundary_loop.span_axis must be X, Y or Z")
-            for key in ("span", "tol"):
-                value = loop[key]
-                if isinstance(value, bool) or not isinstance(value, (int, float)) or not value > 0:
-                    raise ValueError(f"judgment.json: {where} boundary_loop.{key} must be positive")
+        if "probe" in card:
+            if not isinstance(card["probe"], str) or card["probe"] not in probes:
+                raise ValueError(f"judgment.json: {where} probe must name a probe in probes")
+            used_probes.add(card["probe"])
+    unreferenced = sorted(set(probes) - used_probes)
+    if unreferenced:
+        raise ValueError("judgment.json: probe(s) not referenced by any card: " + ", ".join(unreferenced))
     return data
 
 

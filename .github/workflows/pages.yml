@@ -22,13 +22,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check docs, layout, release and site contracts
+      - name: Check docs, layout, release, artifact and site contracts
         run: |
           python tests/test_docs.py
           python tests/test_repo_layout.py
           python tests/test_releases_index.py
           python tests/test_play_mirror.py
+          python tests/test_course_artifacts.py
           python tests/test_site_build.py
+      - name: Restore Pages course assets cache (accelerates, never trusted without SHA-256)
+        uses: actions/cache@v4
+        with:
+          path: release-assets
+          key: pages-course-assets-v1-${{ hashFiles('artifacts.index.json') }}
+      - name: Stage Pages course assets and verify SHA-256
+        run: |
+          python scripts/course_artifacts.py stage --manifest artifacts.index.json --assets-dir release-assets --root . --git-fetch
+          python scripts/course_artifacts.py verify --manifest artifacts.index.json --assets-dir release-assets
       - name: Fetch viewer assets from GitHub Releases (verify SHA-256)
         run: |
           mkdir -p release-assets

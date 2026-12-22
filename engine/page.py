@@ -3,6 +3,7 @@ import sys
 import os
 import perf
 import theme
+import presentation
 from web_track import compile_track
 from html import escape
 from geometry_pool import choose_geometry
@@ -37,7 +38,7 @@ meta=dict(title=L['title'],number=L.get('number','01'),subtitle=L.get('subtitle'
 (out/'lesson.meta.json').write_text(json.dumps(meta,ensure_ascii=False),encoding='utf8')
 geometry_data,geometry_binding=choose_geometry(pieces,frames,ir)
 html="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>"""+escape(L['title'])+""" · Blender 跟练</title>
-<style>"""+theme.css_text(THEME)+"""</style><style>"""+Path(__file__).with_name('viewer.css').read_text(encoding='utf8')+"""</style>
+<style>"""+theme.css_text(THEME)+"""</style><style>"""+Path(__file__).with_name('viewer.css').read_text(encoding='utf8')+"""</style><style>"""+presentation.preferences_css()+"""</style>
 <header><b>MOTION STUDIO　 /　 BLENDER</b><h1>"""+escape(L['title'])+"""</h1><button id="settingsToggle" class="settings-toggle" aria-expanded="false" aria-controls="playerSettings">播放设置</button><select id="jump" aria-label="跳转步骤"></select><span id="progress"></span></header>
 <main><div class="pair">
 <section><div class="bar"><strong>操作演示</strong><span id="clock"></span></div>
@@ -49,18 +50,15 @@ html="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="view
 <div class="stage"><canvas id="model" aria-label="三维模型，拖动旋转，滚轮缩放"></canvas>
 <span id="object"></span><span id="help" role="status">拖动旋转 · 滚轮缩放 · 双击复位</span></div></section></div>
 <input type="range" id="scrub" min="0" step=".001" value="0" aria-label="共享时间轴">
-<div class="controls"><button id="backFrame" title="上一帧（←）">−1 帧</button><button id="forwardFrame" title="下一帧（→）">+1 帧</button><button id="prev">上一步</button><button id="replay">重播本步</button><button id="nextstep">下一步</button><select id="pace" aria-label="暂停方式"><option>连续播放</option><option>每步暂停</option><option>逐键暂停</option><option selected>选边练习</option></select><button id="practiceJump">下一处练习</button><select id="rate" aria-label="速度"><option value=".5">0.5 ×</option><option value=".75">0.75 ×</option><option selected value="1">1 ×</option><option value="1.25">1.25 ×</option></select>
+<div class="controls"><button id="backFrame" title="上一帧（←）">−1 帧</button><button id="forwardFrame" title="下一帧（→）">+1 帧</button><button id="prev">上一步</button><button id="replay">重播本步</button><button id="nextstep">下一步</button><select id="pace" aria-label="暂停方式"><option>连续播放</option><option>每步暂停</option><option>逐键暂停</option><option selected>选边练习</option></select><button id="practiceJump">下一处练习</button><select id="rate" aria-label="速度">"""+presentation.rate_options_html()+"""</select>
 <strong id="current"></strong><code id="keys"></code></div>
 <div id="playerSettings" class="settings" role="dialog" aria-label="播放器设置" hidden>
  <div class="settings-head"><strong>播放设置</strong><button type="button" id="settingsClose" aria-label="关闭设置">关闭</button></div>
  <fieldset><legend>显示字号</legend><div class="seg" role="radiogroup" aria-label="显示字号">
-  <button type="button" data-ui-size="small" aria-pressed="false">小</button><button type="button" data-ui-size="standard" aria-pressed="true">标准</button><button type="button" data-ui-size="large" aria-pressed="false">大</button>
+  """+presentation.size_buttons_html()+"""
  </div></fieldset>
- <label><input type="checkbox" id="optHints" checked> 显示操作提示</label>
- <label><input type="checkbox" id="optKeyHud" checked> 显示快捷键列表</label>
- <label><input type="checkbox" id="optContrast"> 高对比模式</label>
- <label><input type="checkbox" id="optLoop"> 单步循环</label>
- <label>播放速度 <select id="settingsRate" aria-label="设置面板速度"><option value=".5">0.5 ×</option><option value=".75">0.75 ×</option><option selected value="1">1 ×</option><option value="1.25">1.25 ×</option></select></label>
+"""+presentation.toggle_inputs_html()+"""
+ <label>播放速度 <select id="settingsRate" aria-label="设置面板速度">"""+presentation.rate_options_html()+"""</select></label>
  <p class="settings-note">设置只保存在本机浏览器，不会修改已发布的课程视频。</p>
 </div>
 <aside>"""+rows+"""</aside>
@@ -101,6 +99,7 @@ const slider=$('scrub')
 slider.max="""+str(total)+"""
 slider.oninput=()=>{v.pause();v.currentTime=+slider.value}
 function stamp(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
+const PRESENTATION_SPEC="""+json.dumps(presentation.preferences_config(),ensure_ascii=False,separators=(',',':'))+"""
 """+Path(__file__).with_name('playback.js').read_text(encoding='utf8')+"""
 </script>"""
 html+='</html>'

@@ -1,11 +1,15 @@
-"""Viewer preference contract: CSS tokens, settings controls, persistence and safe fallbacks."""
+"""Viewer preference contract: registry-driven CSS, settings controls, persistence and safe fallbacks."""
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ROOT / "engine"
+sys.path.insert(0, str(ENGINE))
+import presentation  # noqa: E402
+import theme  # noqa: E402
 
 
 class PlayerPreferencesTests(unittest.TestCase):
@@ -20,36 +24,68 @@ class PlayerPreferencesTests(unittest.TestCase):
                       "--accent", "--rule", "--button", "--highlight", "--highlight-text"):
             self.assertIn(f"var({token})", self.css, token)
         self.assertIn("theme.css_text(THEME)", self.page)
+        self.assertIn("presentation.preferences_css()", self.page)
         # The old hard-coded studio page palette must not linger as literal colors.
         for old in ("#0c1419", "#79e3d1", "#142128", "#1d313a"):
             self.assertNotIn(old, self.css, old)
+        # Theme tokens and high-contrast colours are derived from the shared registry.
+        for value in presentation.HIGH_CONTRAST_COLORS.values():
+            self.assertNotIn(value, self.css, value)
         # The video/share side consumes the same theme object.
         for text in ("import theme", "set_theme(theme.from_meta(meta.get('theme')))", "theme.font(THEME"):
             self.assertIn(text, self.share)
         self.assertIn("import theme", self.page)
 
     def test_settings_controls_and_size_scale_contract(self):
-        for ident in ('id="settingsToggle"', 'id="playerSettings"', 'id="optHints"', 'id="optKeyHud"',
-                      'id="optContrast"', 'id="optLoop"', 'id="settingsRate"', 'data-ui-size="small"',
-                      'data-ui-size="standard"', 'data-ui-size="large"'):
+        # page.py no longer carries private control markup; it renders the registry helpers.
+        for call in ("presentation.size_buttons_html()", "presentation.toggle_inputs_html()",
+                     "presentation.rate_options_html()", "presentation.preferences_config()"):
+            self.assertIn(call, self.page, call)
+        for ident in ('id="settingsToggle"', 'id="playerSettings"', 'id="settingsClose"'):
             self.assertIn(ident, self.page, ident)
-        self.assertIn('<option value="1.25">1.25 ×</option>', self.page)
-        for size in ("small", "standard", "large"):
-            self.assertIn(f'html[data-ui-size="{size}"]', self.css)
+
+        controls = (presentation.size_buttons_html() + "\n" + presentation.toggle_inputs_html()
+                    + "\n" + presentation.rate_options_html())
+        for item in presentation.UI_SIZES:
+            self.assertIn(f'data-ui-size="{item["id"]}"', controls)
+            self.assertIn(item["label"], controls)
+        for toggle in presentation.PREF_TOGGLES:
+            self.assertIn(f'id="{toggle["id"]}"', controls)
+            self.assertIn(toggle["label"], controls)
+        # Normalised decimal strings keep select.value synced for 0.5 as well as 1.25.
+        for item in presentation.RATES:
+            self.assertIn(f'<option value="{item["value"]:g}"', controls)
+            self.assertIn(item["label"], controls)
+        self.assertNotIn('<option value=".5"', controls)
+        self.assertEqual(controls.count(" selected"), 1)  # one selected default per <select>
+
+        # Generated viewer CSS carries the size scale and high-contrast palette.
+        generated = presentation.preferences_css()
+        for item in presentation.UI_SIZES:
+            rule = f'html[data-ui-size="{item["id"]}"]{{font-size:{item["px"]}}}'
+            self.assertIn(rule, generated)
+            self.assertNotIn(f'html[data-ui-size="{item["id"]}"]', self.css)
+        high = 'html[data-contrast="high"]{'
+        self.assertIn(high, generated)
+        self.assertNotIn(high, self.css)
+        for key in presentation.COLOR_KEYS:
+            name = "--" + presentation.COLOR_CSS_SUFFIX[key]
+            self.assertIn(f"{name}:{presentation.HIGH_CONTRAST_COLORS[key]}", generated)
         # Sizes are rem-based so headings, buttons, chapter list and status scale together.
         for rule in ("font:1rem var(--font-body)", "font-size:1.47rem", "font-size:.93rem"):
             self.assertIn(rule, self.css)
-        self.assertIn('html[data-contrast="high"]', self.css)
         self.assertIn("html.pref-no-hints #keys", self.css)
         self.assertIn("html.pref-no-key-hud aside small", self.css)
 
     def test_preferences_are_versioned_persisted_and_storage_safe(self):
-        self.assertIn("PREFS_KEY='motion-studio:player:v1'", self.js)
+        self.assertEqual(presentation.PREF_STORAGE_KEY, "motion-studio:player:v1")
+        self.assertIn("const PREFS_KEY=PRESENTATION_SPEC.storageKey", self.js)
+        self.assertIn("const UI_SIZES=PRESENTATION_SPEC.uiSizes", self.js)
+        self.assertIn("const RATES=PRESENTATION_SPEC.rates", self.js)
+        self.assertIn("const DEFAULT_PREFS=PRESENTATION_SPEC.defaults", self.js)
         self.assertIn("try{", self.js)
         self.assertIn("localStorage.getItem(PREFS_KEY)", self.js)
         self.assertIn("localStorage.setItem(PREFS_KEY", self.js)
-        self.assertIn("DEFAULT_PREFS", self.js)
-        self.assertIn("RATES=[.5,.75,1,1.25]", self.js)
         self.assertIn("prefs.loop", self.js)
         self.assertIn("applyPrefs()", self.js)
         # Settings never touch course data, and shortcuts remain governed by existing handlers.
@@ -57,6 +93,31 @@ class PlayerPreferencesTests(unittest.TestCase):
         self.assertIn("courseShortcut(e)", self.js)
         self.assertIn("toggleSettings", self.js)
         self.assertIn("Escape", self.js)
+
+    def test_shared_registry_matches_theme_and_runtime_config(self):
+        self.assertEqual(theme.PRESETS, presentation.THEME_IDS)
+        self.assertEqual(theme.COLOR_KEYS, presentation.COLOR_KEYS)
+        self.assertEqual(len(presentation.COLOR_CSS_SUFFIX), len(presentation.COLOR_KEYS))
+        studio = theme.load("studio")
+        vars_ = theme.css_vars(studio)
+        for name, value in presentation.color_css_vars(studio["colors"]).items():
+            self.assertEqual(vars_[name], value)
+        self.assertEqual(set(presentation.HIGH_CONTRAST_COLORS), set(presentation.COLOR_KEYS))
+        for value in presentation.HIGH_CONTRAST_COLORS.values():
+            self.assertRegex(value, r"^#[0-9a-f]{6}$")
+
+        config = presentation.preferences_config()
+        self.assertEqual(config["storageKey"], presentation.PREF_STORAGE_KEY)
+        self.assertEqual(config["uiSizes"], [item["id"] for item in presentation.UI_SIZES])
+        self.assertEqual(config["rates"], [item["value"] for item in presentation.RATES])
+        self.assertEqual(config["defaults"]["uiSize"], presentation.DEFAULT_UI_SIZE)
+        self.assertEqual(config["defaults"]["rate"], presentation.DEFAULT_RATE)
+        for toggle in presentation.PREF_TOGGLES:
+            self.assertEqual(config["defaults"][toggle["key"]], toggle["default"])
+        # Every persisted key is handled by playback.js.
+        for key in config["defaults"]:
+            self.assertIn(key, self.js, key)
+        self.assertIn('const PRESENTATION_SPEC="""+json.dumps(presentation.preferences_config()', self.page)
 
     def test_javascript_syntax_checks_cleanly(self):
         if not shutil.which("node"):

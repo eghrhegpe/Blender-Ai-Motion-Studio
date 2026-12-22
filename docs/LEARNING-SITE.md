@@ -49,11 +49,11 @@
 
 ### 4.1 首页（五屏）
 
-1. 品牌与作品：左侧一句话定位“让每一次建模操作，都成为看得见的进步。”+ 副标题；右侧真实 Blender 成品渲染（优先 `cover.jpg` 或 `docs/media/` 小图）；主按钮“开始学习 / 浏览课程”。
-2. 课程方向：家具、器皿、服饰三张方向卡，直接取自 `catalog.json` 的分类；进阶创作方向等有真实课程后再加，不在首页造分类。
-3. 为什么不同：每步可回看、几何变化可观察、课程可离线复现（三点均指向真实机制，不写无法兑现的承诺）。
-4. 精选课程：顺序取自 `site.json` 的 `home.featured`，卡片复用课程库组件。
-5. 学习流程：看演示 → 理解操作 → 在 Blender 跟练 → 检查成果。
+1. 作品驱动：真实 Blender 成品做主视觉，副标题直接说明与普通教程的区别；主按钮直达跟练中心，下方显示由数据统计的课程/路线/作品任务数。
+2. 课程探索：四张精选课程大卡（真实封面、学习成果、难度、步数、方法选型入口）+ 按方向浏览（家具、器皿、服饰）。
+3. 教学差异：同一个模型从初始形态到最终几何的真实画面——蝴蝶结三帧（08 → 11 → 78 步）与 JK 百褶裙六阶段过程图，下方是三点机制说明（每步可回看、几何变化可观察、可离线复现）。
+4. 在线跟练：跟练页真实界面大图、三条能力卡、进入跟练中心主按钮与四步学习流程。
+5. 独立创作：来自 `courses/projects.json` 的作品任务卡（封面、难度、目标、验收示例、对照课程）。
 
 ### 4.2 课程库
 
@@ -140,7 +140,8 @@
 
 - **Phase 1A 已实现**：首页五屏（`site.json.home` + catalog/课程源派生）、六入口导航（学习 6 项平铺 + 开发者/参考 `<details>` 分组）、`courses/paths.json`（3 条路线）与 `courses/projects.json`（4 个实践任务）、`docs/LEARN.md` 知识中心、`dev/index.html` 开发者文档总览、课程库卡片化（学习难度词义 + 操作量次要 + 分类锚点）、课程详情分区（学习目标 / 如何开始三入口 / 章节 TOC / 发布包 / 检查清单）、真实渲染封面 6 张、统一设计 Token 与 900/640px 响应式。
 - **Phase 1B 已实现并本地验证**：`releases.index.json` 升至整数 schema 2（`assets{sha256,size}` 覆盖 `files`，`viewer{html,video,poster?}`，schema 1 旧条目仍可读为仅下载）；新增 `scripts/play_mirror.py`（`ready` / `video_missing` / `unavailable` 三态，`--fetch` 下载后二次校验、坏文件删除）；`site_build.py --release-assets` 在 ready 时字节复制 `index.html + lesson.mp4 + cover.jpg` 到 `practice/<id>/`，否则生成明确降级页；`pages.yml` 已接 `play_mirror.py --fetch` 再构建。用本机真实 `goblet-V2` 发布目录（HTML 7.5 MB + 视频 11.2 MB + 封面 143 KB）做过端到端试验：三态页面、SHA-256 校验、浏览器视频 seek/线框/420px 均通过。
-- **未接入 / 后续**：`pages.yml` 暂未加 `actions/cache`（按用户决策：先基准，Release 为权威源）；`course-release.yml` 的磁盘复用（`clean: false`、一致时跳过 build）仍为独立任务，未改；真实 GitHub Release 尚未发布（本机无可用写凭据/自托管 runner 未运行），因此线上 `/practice/` 当前如实显示“尚未发布线上跟练”，不伪称已上线。
+- **Pages 直连课程产物最小实验（2026-12-22，已上线验证）**：新增根清单 `artifacts.index.json`（schema 1）与 `scripts/course_artifacts.py`（缓存逐文件重算 SHA-256、缺失/不符才从声明源拉取并二次校验）；`site_build.py` 优先使用 Pages 课程产物、无需 `releases.index.json` 条目也不伪造 Release 下载链接；`pages.yml` 恢复 `actions/cache` 缓存 → stage/verify → `site_build.py --release-assets` → 部署。goblet-V2 的 3 个 viewer 文件（HTML 7,573,237 B + lesson.mp4 11,201,759 B + cover.jpg 143,403 B，共约 19 MB）经一次性受控传递分支 `ci-artifacts` 提供（不合并进 master）；线上 `/practice/goblet/index.html` 返回 200，HTML 与 MP4 的 SHA-256 与清单一致，真实浏览器实测 103.2 s、36 步、Range seek 至 30 s、线框/单独看切换、420px 无横向溢出；`/practice/` 显示“完整在线跟练 · 资产 SHA-256 校验通过”，课程页出现“打开在线跟练”。随后完成 P0 缓存独立部署实验：删除远程 `ci-artifacts` 分支后 Pages workflow #36 成功、缓存 `lastAccessedAt` 从 03:00:20Z 更新到 03:02:52Z，线上 `/practice/goblet/` 三个文件 SHA-256 仍全部一致；冷缓存演练（临时使缓存键失配，等价缓存被驱逐）workflow #37 正常部署但如实降级（降级页 + `lesson.mp4` 404 + 跟练中心显示“镜像未就绪 · 降级”），撤销后 #38 命中暖缓存恢复完整在线播放（103.2 s / 36 步 / Range seek / 420px 无溢出）。Release 归档仍是独立第二出口，尚未发布（无写凭据/runner）。
+- **未接入 / 后续**：`course-release.yml` 的磁盘复用（`clean: false`、一致时跳过 build）仍为独立任务，未改；`ci-artifacts` 分支已删除，当前暖缓存是唯一在线资产来源（冷缓存会明确降级）；`artifacts.index.json` 保留的失效 source 声明导致任何清单改动都会让缓存键失配，下一轮应改为按课程/构建身份分键并把 Blender 构建接入专用 Runner 作为正式生产者；`tshirt-d.webp` 仍为 B2 基准渲染替代图。
 - 设计稿中“Phase 2 真实渲染封面”已提前到 Phase 1A 完成（6 张真实封面 + 1 张跟练界面图，来源见 `docs/media/README.md`）；`site-manifest.json` 回执字段名为 `mirror`（记录 `{version, state, reason}`）。
 
 ## 10. 风险与取舍
@@ -148,4 +149,4 @@
 - 放宽“零脚本”契约需要显式白名单与无脚本可读断言，避免为了搜索/进度引入不可控脚本。
 - 跟练页由 `studio.py` 在发版时生成，改其样式或结构需要递增版本号重出 Release；不能在清单里原地覆盖旧 tag。
 - Pages 站点体积与流量受配额约束，视频类资产必须可降级；Hero 大图不直接入库。
-- 新增声明文件必须放在 `courses/` 或 `docs/` 下，保持根目录白名单门禁通过；清单 schema 演进保持向后兼容，旧字段缺失时降级而不是崩溃。
+- 根目录只保留入口脚本与仓库级声明；新增根清单必须同步更新 `tests/test_repo_layout.py` 白名单与 README 布局说明；清单 schema 演进保持向后兼容，旧字段缺失或资产不可达时显式降级而不是崩溃。

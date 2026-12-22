@@ -1,0 +1,318 @@
+"""Pages-consumed course artifacts: declare viewer assets, stage them, verify every byte.
+
+The site is built by CI and can carry course viewer assets directly in the Pages artifact. This
+module owns the repository-level `artifacts.index.json` (schema 1), which is independent from
+`releases.index.json` (the long-term GitHub Release archive):
+
+    artifacts.index.json  -> what the Pages build consumes (viewer HTML / video / poster)
+    releases.index.json   -> what GitHub Releases archive (full offline package + viewer assets)
+
+Each artifact entry names its source and records SHA-256 + size for every viewer file. Staging
+never trusts an existing cache key alone: cached files are re-hashed against the manifest, and a
+missing / mismatched file is fetched from its declared source, verified again, then moved into
+place atomically. Missing sources leave the course in the same explicit degraded states as
+`play_mirror.py` (ready / video_missing / unavailable); they never block the rest of the site.
+
+Commands (stdlib only):
+
+    python scripts/course_artifacts.py verify --manifest artifacts.index.json --assets-dir release-assets
+    python scripts/course_artifacts.py stage --manifest artifacts.index.json --assets-dir release-assets --root . --git-fetch
+"""
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+import play_mirror  # noqa: E402
+import releases_index  # noqa: E402
+
+INDEX = "artifacts.index.json"
+SCHEMA = 1
+SOURCE_KINDS = ("git-branch",)
+REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
+
+
+def _fail(origin, message):
+    raise ValueError(f"{origin}: {message}")
+
+
+def _validate_source(source, origin, index):
+    if not isinstance(source, dict):
+        _fail(origin, f"artifacts[{index}].source must be an object")
+    kind = source.get("kind")
+    if kind not in SOURCE_KINDS:
+        _fail(origin, f"artifacts[{index}].source.kind must be one of {', '.join(SOURCE_KINDS)}")
+    if kind == "git-branch":
+        ref = source.get("ref")
+        path = source.get("path")
+        if not isinstance(ref, str) or not REF_RE.fullmatch(ref) or ".." in ref or ref.endswith("/"):
+            _fail(origin, f"artifacts[{index}].source.ref is not a valid branch name: {ref!r}")
+        if not isinstance(path, str) or not path or path.startswith("/") or ".." in path.split("/"):
+            _fail(origin, f"artifacts[{index}].source.path must stay inside the branch: {path!r}")
+
+
+def validate_manifest(data, origin=INDEX):
+    """Strict schema check; returns the validated manifest."""
+    if not isinstance(data, dict):
+        _fail(origin, "top level must be an object")
+    if data.get("schema") != SCHEMA:
+        _fail(origin, f"schema must be integer {SCHEMA}")
+    items = data.get("artifacts")
+    if not isinstance(items, list):
+        _fail(origin, "artifacts must be a list")
+    seen = set()
+    for index, entry in enumerate(items):
+        where = f"artifacts[{index}]"
+        if not isinstance(entry, dict):
+            _fail(origin, f"{where} must be an object")
+        course = entry.get("course")
+        version = entry.get("version")
+        if not isinstance(course, str) or not releases_index.COURSE.fullmatch(course):
+            _fail(origin, f"{where}.course is invalid: {course!r}")
+        if not isinstance(version, str) or not releases_index.VERSION.fullmatch(version):
+            _fail(origin, f"{where}.version is invalid: {version!r}")
+        if (course, version) in seen:
+            _fail(origin, f"duplicate artifact {course} {version}")
+        seen.add((course, version))
+        _validate_source(entry.get("source"), origin, index)
+        viewer = entry.get("viewer")
+        if not isinstance(viewer, dict):
+            _fail(origin, f"{where}.viewer must be an object")
+        if not isinstance(viewer.get("html"), str) or not viewer["html"]:
+            _fail(origin, f"{where}.viewer.html is required")
+        if not isinstance(viewer.get("video"), str) or not viewer["video"]:
+            _fail(origin, f"{where}.viewer.video is required")
+        if "poster" in viewer and (not isinstance(viewer["poster"], str) or not viewer["poster"]):
+            _fail(origin, f"{where}.viewer.poster must be a file name when present")
+        assets = entry.get("assets")
+        if not isinstance(assets, dict) or not assets:
+            _fail(origin, f"{where}.assets must be a non-empty object")
+        names = set(viewer.values())
+        if set(assets) != names:
+            _fail(origin, f"{where}.assets keys must match viewer files {sorted(names)}")
+        for name, meta in assets.items():
+            if not isinstance(name, str) or "/" in name or name in (".", ".."):
+                _fail(origin, f"{where}.assets has an unsafe file name: {name!r}")
+            if not isinstance(meta, dict) or set(meta) != {"sha256", "size"}:
+                _fail(origin, f"{where}.assets[{name!r}] must be {{sha256, size}}")
+            if not isinstance(meta["sha256"], str) or not releases_index.HEX64.fullmatch(meta["sha256"]):
+                _fail(origin, f"{where}.assets[{name!r}].sha256 must be 64 lowercase hex characters")
+            if not isinstance(meta["size"], int) or isinstance(meta["size"], bool) or meta["size"] < 0:
+                _fail(origin, f"{where}.assets[{name!r}].size must be a non-negative integer")
+    return data
+
+
+def load_manifest(path, origin=None):
+    path = Path(path)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except OSError as error:
+        raise ValueError(f"{path}: cannot read: {error}") from error
+    except (UnicodeError, ValueError) as error:
+        raise ValueError(f"{path}: invalid JSON: {error}") from error
+    return validate_manifest(data, str(origin or path))
+
+
+def _latest(entries):
+    return sorted(entries, key=lambda item: releases_index.version_key(item["version"]))[-1]
+
+
+def artifact_entries(manifest):
+    """course id -> newest artifact entry, shaped like a normalized mirror entry."""
+    if not manifest:
+        return {}
+    grouped = {}
+    for entry in manifest["artifacts"]:
+        grouped.setdefault(entry["course"], []).append(entry)
+    result = {}
+    for course, rows in grouped.items():
+        entry = _latest(rows)
+        result[course] = {
+            "course": entry["course"],
+            "version": entry["version"],
+            "tag": releases_index.tag_name(entry["course"], entry["version"]),
+            "release_url": "",
+            "files": {},  # artifacts are consumed by Pages; GitHub Release downloads stay in releases.index.json
+            "assets": entry["assets"],
+            "viewer": entry["viewer"],
+            "source": entry["source"],
+            "entry": entry,
+        }
+    return result
+
+
+def _git(root, *args, timeout=120):
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, timeout=timeout)
+
+
+def _ref_candidates(ref):
+    return (f"refs/remotes/origin/{ref}", ref, f"refs/heads/{ref}")
+
+
+def _read_from_git(root, ref, path, name):
+    rel = f"{path.rstrip('/')}/{name}"
+    for candidate in _ref_candidates(ref):
+        proc = _git(root, "show", f"{candidate}:{rel}")
+        if proc.returncode == 0:
+            return proc.stdout
+    return None
+
+
+def _fetch_refs(root, refs, log):
+    for ref in sorted(refs):
+        proc = _git(root, "fetch", "--no-tags", "--depth", "1", "origin",
+                    f"+refs/heads/{ref}:refs/remotes/origin/{ref}", timeout=180)
+        if proc.returncode == 0:
+            log(f"git fetch origin {ref}: ok")
+        else:
+            detail = proc.stderr.decode("utf-8", "replace").strip().splitlines()
+            log(f"git fetch origin {ref}: failed ({detail[-1] if detail else proc.returncode})")
+
+
+def _write_verified(target, data, meta):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=target.name + ".", suffix=".part", dir=target.parent)
+    try:
+        with open(fd, "wb") as handle:
+            handle.write(data)
+        status = play_mirror.verify_file(tmp, meta)
+        if status != "ok":
+            Path(tmp).unlink(missing_ok=True)
+            return status
+        Path(tmp).replace(target)
+        return "ok"
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
+def stage(root, manifest, assets_dir, fetch_refs=False, course=None, log=None):
+    """Verify cached files and fetch missing/mismatched ones from their declared source.
+
+    Returns {course: {version, tag, state, reason, roles, actions}} where state matches
+    `play_mirror.inspect_entries` and actions maps file names to full|cached|missing|mismatch.
+    """
+    say = log or (lambda _msg: None)
+    root = Path(root)
+    assets_dir = Path(assets_dir)
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    entries = artifact_entries(manifest)
+    actions = {}
+    needed_refs = set()
+
+    # First pass: trust nothing from the cache key; re-hash every file.
+    pending = {}
+    for cid in sorted(entries):
+        if course and cid != course:
+            continue
+        entry = entries[cid]
+        folder = assets_dir / entry["tag"]
+        actions[cid] = {}
+        pending[cid] = []
+        for name in sorted(entry["assets"]):
+            status = play_mirror.verify_file(folder / name, entry["assets"][name])
+            if status == "ok":
+                actions[cid][name] = "cached"
+            else:
+                if (folder / name).exists():
+                    (folder / name).unlink(missing_ok=True)
+                actions[cid][name] = status
+                pending[cid].append(name)
+        if pending[cid] and entry["source"]["kind"] == "git-branch":
+            needed_refs.add(entry["source"]["ref"])
+    if fetch_refs and needed_refs:
+        _fetch_refs(root, needed_refs, say)
+
+    # Second pass: materialize only what is missing or mismatched.
+    for cid in sorted(pending):
+        if not pending[cid]:
+            continue
+        entry = entries[cid]
+        folder = assets_dir / entry["tag"]
+        source = entry["source"]
+        for name in pending[cid]:
+            data = None
+            if source["kind"] == "git-branch":
+                data = _read_from_git(root, source["ref"], source["path"], name)
+            if data is None:
+                actions[cid][name] = "missing"
+                say(f"{entry['tag']}/{name}: missing (source {source['kind']}:{source['ref']}/{source['path']})")
+                continue
+            status = _write_verified(folder / name, data, entry["assets"][name])
+            if status == "ok":
+                actions[cid][name] = "fetched + verified"
+                say(f"{entry['tag']}/{name}: fetched + verified")
+            else:
+                actions[cid][name] = status
+                say(f"{entry['tag']}/{name}: source bytes {status}; discarded")
+
+    inspected = play_mirror.inspect_entries(entries, assets_dir)
+    report = {}
+    for cid in sorted(inspected):
+        info = inspected[cid]
+        report[cid] = {
+            "version": info["version"],
+            "tag": info["tag"],
+            "state": info["state"],
+            "reason": info["reason"],
+            "roles": {role: {key: item.get(key) for key in ("name", "status", "sha256", "size")}
+                      for role, item in info["roles"].items()},
+            "actions": actions.get(cid, {}),
+        }
+    return report
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Stage and verify Pages course artifacts")
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("stage", "verify"):
+        sub = commands.add_parser(name)
+        sub.add_argument("--manifest", type=Path, default=SCRIPT_DIR.parent / INDEX)
+        sub.add_argument("--assets-dir", type=Path, required=True)
+        sub.add_argument("--root", type=Path, default=SCRIPT_DIR.parent)
+        sub.add_argument("--course", help="limit to one course id")
+        sub.add_argument("--json", action="store_true")
+        sub.add_argument("--strict", action="store_true", help="exit 1 if any artifact is not ready")
+        if name == "stage":
+            sub.add_argument("--git-fetch", action="store_true",
+                             help="fetch missing git-branch sources from origin before reading")
+    args = parser.parse_args(argv)
+    try:
+        manifest = load_manifest(args.manifest)
+    except ValueError as error:
+        parser.error(str(error))
+    if args.command == "stage":
+        report = stage(args.root, manifest, args.assets_dir, fetch_refs=args.git_fetch,
+                       course=args.course, log=lambda msg: print(msg, file=sys.stderr))
+    else:
+        entries = artifact_entries(manifest)
+        if args.course:
+            entries = {cid: entry for cid, entry in entries.items() if cid == args.course}
+        inspected = play_mirror.inspect_entries(entries, args.assets_dir)
+        report = {cid: {"version": info["version"], "tag": info["tag"], "state": info["state"],
+                        "reason": info["reason"],
+                        "roles": {role: {"name": item["name"], "status": item["status"],
+                                         "sha256": item["sha256"], "size": item["size"]}
+                                  for role, item in info["roles"].items()}}
+                  for cid, info in sorted(inspected.items())}
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        if not report:
+            print("no course artifacts declared")
+        for cid, info in report.items():
+            extra = f" ({info['reason']})" if info["reason"] else ""
+            print(f"{cid}: {info['version']} {info['state']}{extra}")
+    if args.strict and any(info["state"] != "ready" for info in report.values()):
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

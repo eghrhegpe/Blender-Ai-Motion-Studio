@@ -7,14 +7,41 @@
 | 层 | 位置 | 做什么 |
 | --- | --- | --- |
 | 静态站（GitHub 托管 runner） | `.github/workflows/pages.yml` + `site.json` + `scripts/site_build.py` | 每次推 master 从仓库源派生 `_site/` 并部署 Pages，秒级、只读标准库 |
-| 课程成片（自托管 runner） | `.github/workflows/course-release.yml` + `scripts/releases_index.py` + `releases.index.json` | 手动选课程与版本，在已装 Blender/FFmpeg/字体的云主机上 build → pack → 发 GitHub Release → 回写发布清单 |
+| 课程成片（自托管 runner） | `.github/workflows/course-release.yml` + `scripts/course_tag.py` + `scripts/build_identity.py` + `scripts/releases_index.py` | 推送 `course-<课程>-V<版本>` Tag 或手动指定课程/版本，在已装 Blender/FFmpeg/字体的云主机上校验 Tag → 计算 BuildID → build → pack → 发 GitHub Release → 回写发布清单 |
 
 Pages 工作流本身不跑 Blender：托管 runner 没有 Blender 与 OpenGL 渲染栈，成片构建很重。成片由自托管 runner 产出并挂到 GitHub Release，静态站再从提交进仓库的 `releases.index.json` 读出下载链接展示到课程页，并在构建时从 Release 拉取通过 SHA-256 校验的跟练资产镜像到 Pages（失败则显式降级）。
 
+## Tag 驱动的正式课程发布（Commit-driven Course Release）
+
+正式发布继续复用现有 `course-release.yml`，不新建第二套构建流水线。已确认的设计方向：
+
+| 决策 | 采用方案 |
+| --- | --- |
+| 什么信号触发正式构建 | 推送课程 Release Tag：`course-<course>-V<version>`（如 `course-goblet-V3`、`course-tshirt-d-V2.1`）；`workflow_dispatch` 仅保留作调试与补救入口 |
+| 自动构建哪些课程 | 所有被显式打 Tag 的课程；首轮实验只对 Goblet 打 Tag，验证后再扩展 Bow 与 T-shirt D |
+| 正式构建成功后更新哪些出口 | Pages 在线跟练与 GitHub Release 归档同时更新；两条出口独立，Release 失败不撤下已由 Pages 资产清单发布的在线课程 |
+| 是否需要人工批准 | 由受保护 Tag 的创建权限控制发布意图，Tag 推送后自动执行，不额外加 Environment 人工审批 |
+
+Tag 只是**发布意图**：它指向的提交 SHA 才是源码身份；`BuildID`（课程源 + 引擎 + Blender/FFmpeg 版本 + 字体 + 主题 + 配置）是产物身份；`course-<course>-V<version>` 是正式版本号。
+
+Tag 校验规则（`scripts/course_tag.py`，只读、不创建或移动 Tag）：
+
+- 严格匹配 `^course-(?P<course>[a-z0-9][a-z0-9-]*)-(?P<version>V[0-9]+(?:\.[0-9]+)*)$`；拒绝 `course-goblet-latest`、`course-goblet-V3-test`、`course--V1` 等。
+- Tag 指向的提交必须包含 `courses/<course>/<course>.json`，且位于 `origin/master` 历史中；默认要求 annotated Tag（`git tag -a`）。
+- 现有 Release 同名不可覆盖；源提交与 BuildID 完全一致时按幂等成功处理，不一致则拒绝并要求提升版本号。
+- 同一课程用 `concurrency: course-release-<course>` 串行；`releases.index.json` 继续用 reset + 重新登记 + 推送重试。
+- 发布状态机：`DETECTED → VALIDATED → BUILDING → VERIFIED → PUBLISHED → REGISTERED`，失败记录阶段；上传失败重试上传不重跑 Blender，登记失败只重试登记。
+
+实施分三个阶段推进：
+
+1. **Phase 1（已完成）**：`scripts/course_tag.py` 解析与校验 Tag，`tests/test_course_tag.py` 覆盖合法/非法格式、课程源缺失、非 master 提交与 annotated Tag 要求；已纳入 `run_tests.py --fast`。
+2. **Phase 2（代码已接入，待自托管 runner 实跑验收）**：`course-release.yml` 增加 `push.tags: ["course-*-V*"]`，由 `prepare` 作业校验 Tag 并解析课程/版本/源提交，`release` 作业按课程串行（`course-release-<course>`）；接入 `scripts/build_identity.py` 生成并写入 `build-inputs.json` 的 `build_identity`（源提交、课程源哈希、引擎文件哈希、`studio.py` 哈希、Blender/FFmpeg 版本、字体哈希、主题指纹、`share` 配置与 `build_id`）。`checkout` 用 `clean: false` 保留 runner 上已验证的 `build/`、`releases/`；已有同名 Release 时下载其 `build-inputs.json` 对比 BuildID 与源提交，一致则跳过构建直接补登记，不一致则拒绝覆盖；本地 pack 经 `SHA256SUMS.txt` 与身份复核后可断点跳过构建/打包。Pages 合并 `releases.index.json` 与 `artifacts.index.json` 时按版本号取新（同版本仍以 Pages 产物为准），因此 Release 登记 V3 后在线跟练自动切到 V3。
+3. **Phase 3（待做）**：完成真实 runner 上的失败注入与恢复演练（上传失败、登记失败、重复触发、并发版本），并补齐 Tag 权限规则（Rulesets 限制 `course-*` 创建）与发布运行记录。在自托管 runner 注册并验证前，不推送真实课程 Tag。
+
 ## 一条发布链路
 
-1. 在 GitHub Actions 页面选 **Course release (self-hosted)** → Run workflow，填 `course`（如 `goblet`）、`version`（新版本号，如 `V1` 或 `V2.1`，不能与已有版本重复）、`share`（`none` / `all` / `gif` / `vertical`）。
-2. 工作流先校验参数并运行 `python scripts/release_check.py <course>`，在日志里打印当前源码是否与已有回执一致（见下文“不重建判据”）。
+1. 正式发布：在 master 对应提交上创建 annotated Tag 并推送，例如 `git tag -a course-goblet-V3 -m "Release goblet V3" && git push origin course-goblet-V3`；调试/补救也可在 GitHub Actions 页面选 **Course release (self-hosted)** → Run workflow，填 `course`、`version`（新版本号，如 `V3` 或 `V3.1`）与 `share`（`none` / `all` / `gif` / `vertical`）。
+2. `prepare` 作业用 `scripts/course_tag.py` 校验 Tag 格式、课程源存在、源提交位于 `origin/master` 历史（Tag 事件还要求 annotated Tag）；`release` 作业先计算 BuildID，检查同名 Release 是否已是同一 BuildID/源提交，再判断本地是否有可复用的已验证 build/pack。
 3. `python studio.py build <course>`（需要时加 `--share`），再 `python studio.py pack <course> --version <版本> --dest releases`。pack 会核对回执里的 `course_sha256` / `engine` / `pipeline_sha256` 与当前源码，不一致直接拒绝打包。
 4. `gh release create course-<course>-<version>`：把 `releases/<course>-<version>/` 顶层文件（`index.html`、`lesson.mp4`、`silent.mp4`、`cover.jpg`、`model.blend`、`replay.py`、`replay.json`、`build-inputs.json`、`SHA256SUMS.txt`、`<course>-<version>-offline.zip`）挂成 Release 资产。`index.html`、`lesson.mp4`、`cover.jpg` 同时是跟练镜像的 viewer 资产。
 5. `python scripts/releases_index.py add --course <id> --version <版本> --repo <owner/repo> --folder releases/<id>-<版本>` 读取打包目录与回执，把条目写进 `releases.index.json` 并提交。推送失败时用 **fetch → `reset --hard origin/master` → 重新 `add --replace` → commit → push** 重试最多 5 次：清单是派生数据，永远不需要人工解冲突。
@@ -64,6 +91,23 @@ Pages 工作流本身不跑 Blender：托管 runner 没有 Blender 与 OpenGL �
 | `viewer` | 跟练资产指针：`html` 与 `video` 必填，`poster` 可选（有 `cover.jpg` 时自动写入），都必须出现在 `files` 中 |
 
 站点侧的边界：清单**声明了但文件不存在**视为“尚无线上发布”；清单**损坏、字段不合法或指向不存在的课程**时 `site_build.py` 直接报错（不让链接静默丢失）。`--no-releases` 只忽略本机 `releases/` 目录，线上清单照常显示，所以 Pages 上的课程页也能直接下载。
+
+### Pages 直连课程产物（第一出口；Release 是第二出口）
+
+网页构建与视频构建在 Pages 部署前汇合，不再把 GitHub Release 当成在线播放的前置条件：
+
+```
+课程源 / Blender 构建产物
+   ├─ 出口 A（在线）：artifacts.index.json → Pages Artifact（_site/practice/<course>/{index.html,lesson.mp4,cover.jpg}）
+   └─ 出口 B（归档）：releases.index.json  → GitHub Release（离线 ZIP、模型、回放脚本、正式版本）
+```
+
+- `artifacts.index.json`（schema 1）由 `scripts/course_artifacts.py` 校验；条目记录 `source` 与每个 viewer 文件的 `sha256`/`size`，不要求存在同名 Release。
+- `pages.yml`：恢复 `release-assets/` 缓存 → `course_artifacts.py stage --git-fetch`（缓存逐个重算 SHA-256，缺失/不符才回源）→ `verify` → `site_build.py --release-assets` 把 ready 资产原样复制进 `_site/practice/<course>/` 并随 Pages Artifact 一次部署。
+- 首次迁移的**受控传递**：`goblet-V2` 的三个 viewer 文件（约 19 MB）先通过一次性临时分支 `ci-artifacts` 传至 CI（不合并进 master）；首次 Pages 构建把 `release-assets/` 写入 `actions/cache` 后，**该分支已于 2026-12-22 删除**（P0 缓存独立部署实验通过：删除分支后 Pages workflow #36 成功，缓存 `lastAccessedAt` 更新，线上三个文件 SHA-256 全部一致；随后 #38 再次确认恢复后在线可播放）。
+- 冷缓存（缓存未命中/被驱逐）行为已实测：临时变更 `artifacts.index.json` 使缓存键失配（等价于缓存被驱逐，源分支已不存在），Pages workflow #37 仍部署成功，但 `/practice/goblet/index.html` 变成“在线跟练未就绪”降级页、`lesson.mp4` 返回 404、跟练中心显示“镜像未就绪 · 降级”，不会伪装完整跟练；撤销变更后 workflow #38 命中暖缓存恢复 ready。`artifacts.index.json` 当前仍保留 `source: git-branch/ci-artifacts` 作为已失效的冷回源声明，**不要随意修改该文件**：缓存键是 `hash(artifacts.index.json)` 整体哈希，任何改动都会让所有课程资产缓存同时失效（后续应改为按课程/构建身份分键）。
+- 缓存键为 `pages-course-assets-v1-${{ hashFiles('artifacts.index.json') }}`；缓存仅加速，命中仍逐文件校验 SHA-256；丢失时回到 `source`，`source` 也不可达则页面明确降级。
+- Pages 容量预算：GitHub Pages 建议站点 ≤1 GB（推荐单文件 <100 MB、仓库/发布包尽量小）；当前 goblet-V2 三个 viewer 文件共约 19 MB。未来按课程重要性与站点体积预算决定纳入哪些课程，超出预算时显式降级而不是悄悄丢文件。
 
 ### 跟练镜像与降级
 

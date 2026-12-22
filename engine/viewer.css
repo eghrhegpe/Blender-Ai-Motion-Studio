@@ -1,9 +1,5 @@
 *{box-sizing:border-box}
 html{font-size:15px}
-html[data-ui-size="small"]{font-size:13px}
-html[data-ui-size="standard"]{font-size:15px}
-html[data-ui-size="large"]{font-size:18px}
-html[data-contrast="high"]{--bg:#05090b;--panel:#05090b;--surface:#0b1317;--primary:#7dffe6;--secondary:#e6f2f4;--text:#ffffff;--accent:#ffd166;--rule:#d5e6e9;--button:#12303a;--cap-done:#16303a;--cap-next:#0b1317;--cap-press:#7a4a12;--cap-idle:#16303a;--cap-underline:#ffd166;--on-accent:#05090b;--highlight:#124246;--highlight-text:#ffffff}
 html[data-contrast="high"] button,html[data-contrast="high"] select{border-color:var(--rule)}
 html[data-contrast="high"] :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 body{background:var(--bg);color:var(--text);font:1rem var(--font-body);margin:0 auto;padding:0 3vw;max-width:1900px}

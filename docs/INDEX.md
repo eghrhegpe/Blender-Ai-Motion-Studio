@@ -44,6 +44,7 @@
 | [courses/goblet_cavity/README.md](../courses/goblet_cavity/README.md) | 历史基线 | 44 步 cavity 挖腔方案、探针升级与高脚杯/果盘变体实验 |
 | [courses/bow/TRANSFER.md](../courses/bow/TRANSFER.md) | 研究资料 | 燕尾几何迁移盲测；可选研究，不属于课程或门禁 |
 | [courses/bow/VARIATIONS.md](../courses/bow/VARIATIONS.md) | 研究资料 | 蝴蝶结五类结构差异（宽扁支撑线、离原点束带、不对称飘带、燕尾深浅、加环拓扑）的规则、4 个可执行变体与静态契约 |
+| [courses/bow/COMPOSITE.md](../courses/bow/COMPOSITE.md) | 研究资料 | 蝴蝶结复合目标实验：只给旋转/偏移/左右不同/支撑环目标，规划器推导 149 步并通过旋转坐标系契约、原生回放与 8 语义反例 |
 | [workbench/skirt-spike/README.txt](../workbench/skirt-spike/README.txt) | 实验记录 | 百褶裙早期实验草稿说明，不参与构建 |
 | [docs/media/README.md](media/README.md) | 当前手册 | 仓库内媒体文件的用途与引用约束 |
 | `courses/tshirt-{b2,c,d}/evidence/*.txt` | 原始证据 | 各阶段真实运行的测试、审计、浏览器与重放日志；由课程报告引用，不单独维护 |
@@ -53,6 +54,7 @@
 | 文档 | 状态 | 职责 |
 | --- | --- | --- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 当前事实源 | 引擎分层、模块边界、课程源与产物边界 |
+| [RENDER-PLAN.md](RENDER-PLAN.md) | 当前手册 | RenderPlan 布局契约、阶段 A 三端布局事实普查、黄金帧基线、优先级与复现命令 |
 | [PERFORMANCE.md](PERFORMANCE.md) | 当前手册 | 性能显微镜当前契约、计数器、L0/L1 运行方式与未解决风险 |
 | [PERFORMANCE-LOG.md](PERFORMANCE-LOG.md) | 历史快照（2026-12-22） | 性能优化动机、多轮实测记录与真实裙课案例；新实测按日期追加到末尾 |
 | [GEO_HARDENING.md](GEO_HARDENING.md) | 变更交接快照 | 几何证据系统通用化 A/B/C 三路：共享 L1/L2 测量引擎、跨课程自动变异、阈值无关口沿分类与体积采样实验 |

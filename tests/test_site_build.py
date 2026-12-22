@@ -1,5 +1,6 @@
 """Contract tests for site_build.py: deterministic derivation, links, anchors, exclusions, CLI."""
 from html.parser import HTMLParser
+import hashlib
 import json
 from hashlib import sha256
 import posixpath
@@ -8,15 +9,18 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(TESTS))
 import site_build  # noqa: E402
 import releases_index  # noqa: E402
 import test_docs  # noqa: E402
+import presentation  # noqa: E402
 
 SCRIPT = ROOT / "scripts" / "site_build.py"
 
@@ -131,19 +135,143 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn(marker, index)
         nav = index[index.index("<nav"):index.index("</nav>")]
         for target in ("index.html", "courses/index.html", "paths/index.html", "practice/index.html",
-                       "projects/index.html", "learn/index.html"):
+                       "presentation/index.html", "projects/index.html", "learn/index.html"):
             self.assertIn(f'href="{target}"', nav)
         self.assertIn('href="dev/index.html"', nav)
         for rel in ("paths/index.html", "projects/index.html", "practice/index.html",
-                    "learn/index.html", "dev/index.html", "dev/README.html",
-                    "docs/media/covers/goblet.webp", "docs/media/practice-view.webp"):
+                    "presentation/index.html", "learn/index.html", "dev/index.html", "dev/README.html",
+                    "docs/media/covers/goblet.webp", "docs/media/practice-view.webp",
+                    "docs/media/presentation-settings.webp"):
             self.assertIn(rel, files, rel)
         manifest = json.loads(files["site-manifest.json"])
-        for key in ("courses/paths.json", "courses/projects.json", "docs/LEARN.md", "site.json"):
+        for key in ("courses/paths.json", "courses/projects.json", "docs/LEARN.md", "site.json",
+                    "engine/themes/studio.json", "engine/themes/classroom.json", "engine/themes/minimal.json",
+                    "docs/media/presentation-settings.webp"):
             self.assertIn(key, manifest["inputs"])
         practice = files["practice/index.html"].decode("utf-8")
         self.assertIn("尚未发布线上跟练", practice)
         self.assertIn('src="../docs/media/practice-view.webp"', practice)
+        self.assertIn('href="../presentation/index.html"', practice)
+        self.assertIn("预览外观主题与播放设置", practice)
+        self.assertIn('href="presentation/index.html"', index)
+        self.assertIn("界面预览", index)
+
+        preview = files["presentation/index.html"].decode("utf-8")
+        studio = json.loads((ROOT / "engine/themes/studio.json").read_text(encoding="utf-8"))
+        classroom = json.loads((ROOT / "engine/themes/classroom.json").read_text(encoding="utf-8"))
+        minimal = json.loads((ROOT / "engine/themes/minimal.json").read_text(encoding="utf-8"))
+        markers = ["pres-theme-" + theme_id for theme_id in presentation.THEME_IDS]
+        markers += ["pres-size-" + item["id"] for item in presentation.UI_SIZES]
+        markers += [site_build._pres_toggle_id(toggle) for toggle in presentation.PREF_TOGGLES]
+        markers += [site_build._pres_rate_id(item["value"]) for item in presentation.RATES]
+        for marker in markers:
+            self.assertIn(f'id="{marker}"', preview, marker)
+        for item in presentation.UI_SIZES:
+            self.assertIn(item["label"], preview)
+        for toggle in presentation.PREF_TOGGLES:
+            self.assertIn(toggle["label"], preview)
+        for item in presentation.RATES:
+            self.assertIn(item["label"], preview)
+        for marker in (presentation.PREF_STORAGE_KEY, "界面预览",
+                       'src="../docs/media/presentation-settings.webp"',
+                       "在线跟练（Pages 课程产物）", "artifacts.index.json",
+                       "GitHub Release（可选归档）", "releases.index.json",
+                       "本地构建（开发者预览）", "独立的开发者预览流程"):
+            self.assertIn(marker, preview)
+        self.assertNotIn("课程成片发布到 GitHub Release 并登记", preview)
+        self.assertNotIn("当前清单为空", preview)
+        self.assertIn("--p-bg:" + studio["colors"]["background"], preview)
+        self.assertIn("--p-bg:" + classroom["colors"]["background"], preview)
+        self.assertIn("--p-bg:" + minimal["colors"]["background"], preview)
+        self.assertIn("--p-radius:" + str(classroom["shape"]["radius"]) + "px", preview)
+        for name, value in presentation.high_contrast_css_vars("--p-").items():
+            self.assertIn(f"{name}:{value}", preview)
+        self.assertNotIn("<script", preview)
+
+    def test_repo_home_five_screens_use_real_assets_and_derived_numbers(self):
+        files = site_build.build(ROOT, use_releases=False)
+        index = files["index.html"].decode("utf-8")
+        # five visual screens in reading order
+        markers = ('<section class="hero">', 'id="courses-showcase"', 'id="teaching-difference"',
+                   'id="practice"', 'id="projects-showcase"')
+        positions = [index.index(marker) for marker in markers]
+        self.assertEqual(positions, sorted(positions))
+        # first screen: primary CTA leads straight to the practice centre (one click)
+        self.assertIn('class="btn primary" href="practice/index.html">进入跟练中心</a>', index)
+        self.assertIn('<figure class="hero-art"><img src="docs/media/covers/goblet.webp"', index)
+        # teaching difference uses real course frames, not placeholders
+        for asset in ("docs/media/showcase/bow-step08.webp", "docs/media/showcase/bow-step11.webp",
+                      "docs/media/showcase/skirt-process.webp", "docs/media/covers/bow.webp",
+                      "docs/media/practice-view.webp"):
+            self.assertIn(asset, files)
+            self.assertEqual(files[asset][:4], b"RIFF", asset)  # WebP
+            self.assertLessEqual(len(files[asset]), 40 * 1024, f"{asset} should stay small for Pages")
+            self.assertIn(asset, index, asset)
+        self.assertEqual(index.count('class="compare-step"'), 3)
+        self.assertIn('src="docs/media/practice-view.webp"', index)
+        self.assertIn('class="practice-shot"', index)
+        self.assertEqual(index.count('class="compare-case-head"'), 1)
+        self.assertEqual(index.count('class="compare-case compare-split"'), 1)
+        # screen 5: project cards come from courses/projects.json (real tasks + course covers)
+        projects = json.loads((ROOT / "courses/projects.json").read_text(encoding="utf-8"))["projects"]
+        self.assertGreaterEqual(index.count('class="project-card"'), 1)
+        for row in projects[:4]:
+            self.assertIn(f'href="projects/index.html#project-{row["id"]}"', index)
+            self.assertIn(row["title"], index)
+        # screens 2/3/4 proof numbers stay derived from sources, not hand-written
+        courses = files["courses/index.html"].decode("utf-8")
+        self.assertIn(f'<b>{courses.count("class=\"course-card\"")}</b> 门课程', index)
+        paths = json.loads((ROOT / "courses/paths.json").read_text(encoding="utf-8"))["paths"]
+        self.assertIn(f'<b>{len(paths)}</b> 条学习路线', index)
+        self.assertIn(f'<b>{len(projects)}</b> 个作品任务', index)
+        self.assertIn('class="home-kicker"', index)
+        self.assertNotIn("<script", index)
+
+    def test_home_compare_and_practice_features_validate_and_render(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            manifest = json.loads((root / "site.json").read_text(encoding="utf-8"))
+            manifest["home"]["compare"] = {
+                "title": "看懂几何怎么变", "lead": "真实画面",
+                "strip": {"title": "同一模型", "note": "课程截帧", "frames": [
+                    {"image": "docs/media/covers/chair.webp", "step": "01 / 12", "label": "起形"},
+                    {"image": "docs/media/covers/chair.webp", "step": "12 / 12", "label": "完成"},
+                ]},
+                "sheet": {"title": "六阶段", "image": "docs/media/covers/chair.webp",
+                          "alt": "真实界面", "note": "阶段说明", "course": "chair"},
+            }
+            manifest["home"]["practice_features"] = [{"title": "操作演示", "text": "真实界面与步骤"}]
+            (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+            files = site_build.build(root, use_releases=False)
+            index = files["index.html"].decode("utf-8")
+            self.assertIn("看懂几何怎么变", index)
+            self.assertIn('class="compare-strip"', index)
+            self.assertEqual(index.count('class="compare-step"'), 2)
+            self.assertIn("六阶段", index)
+            self.assertIn('href="courses/chair/index.html">看完整课程 →</a>', index)
+            self.assertIn("操作演示", index)
+            self.assertIn('href="projects/index.html#project-chair-variant"', index)
+
+            # broken compare frame -> loud failure
+            bad = json.loads(json.dumps(manifest))
+            bad["home"]["compare"]["strip"]["frames"] = [{"label": "缺图"}]
+            (root / "site.json").write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                site_build.build(root, use_releases=False)
+
+            # unknown sheet course -> loud failure
+            bad = json.loads(json.dumps(manifest))
+            bad["home"]["compare"]["sheet"]["course"] = "ghost"
+            (root / "site.json").write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                site_build.build(root, use_releases=False)
+
+            # malformed practice_features -> loud failure
+            bad = json.loads(json.dumps(manifest))
+            bad["home"]["practice_features"] = [{"title": "只有标题"}]
+            (root / "site.json").write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                site_build.build(root, use_releases=False)
 
     def test_repo_manifest_receipt_hashes_every_output(self):
         files = site_build.build(ROOT, use_releases=False)
@@ -623,6 +751,9 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn("入门", index)
             self.assertIn('class="flow"', index)
             self.assertIn("看演示", index)
+            self.assertIn('class="practice-shot"', index)
+            self.assertIn('class="project-card"', index)
+            self.assertIn('href="projects/index.html#project-chair-variant"', index)
 
             # six-entry navigation: six primary links and grouped developer/reference menus
             nav = index[index.index("<nav"):index.index("</nav>")]
@@ -729,8 +860,8 @@ class SiteBuildTest(unittest.TestCase):
             page = missing["practice/chair/index.html"].decode("utf-8")
             self.assertIn("在线跟练未就绪", page)
             self.assertIn("镜像未就绪 · 已降级", page)
-            self.assertIn("下一次 Pages 构建会重新从 GitHub Release 拉取资产并校验 SHA-256", page)
-            self.assertIn("未提供 Release 资产目录", page)
+            self.assertIn("下一次 Pages 构建会重新拉取或构建课程资产并校验 SHA-256", page)
+            self.assertIn("未提供跟练资产目录", page)
             self.assertNotIn("practice/chair/lesson.mp4", missing)
             manifest = json.loads(missing["site-manifest.json"])
             self.assertEqual(manifest["mirror"]["chair"]["state"], "unavailable")
@@ -744,6 +875,69 @@ class SiteBuildTest(unittest.TestCase):
             self.assertEqual(manifest["mirror"]["chair"]["state"], "video_missing")
             self.assertIn("校验失败", manifest["mirror"]["chair"]["reason"])
             self.assertIn("视频缺失 · 已降级", corrupt["practice/chair/index.html"].decode("utf-8"))
+
+    def write_artifacts_index(self, root, files_by_name, course="chair", version="V1", source=None):
+        manifest = json.loads((root / "site.json").read_text(encoding="utf-8"))
+        manifest["artifacts_index"] = "artifacts.index.json"
+        (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+        assets = {}
+        for name, data in files_by_name.items():
+            assets[name] = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+        payload = {
+            "schema": 1,
+            "artifacts": [{
+                "course": course, "version": version,
+                "source": source or {"kind": "git-branch", "ref": "ci-artifacts", "path": f"course-{course}-{version}"},
+                "assets": assets,
+                "viewer": {"html": "index.html", "video": "lesson.mp4", "poster": "cover.jpg"},
+            }],
+        }
+        (root / "artifacts.index.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        return payload
+
+    def test_practice_mirror_from_artifacts_index_without_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            release = {
+                "index.html": b"<html>viewer</html>",
+                "lesson.mp4": b"video-bytes",
+                "cover.jpg": b"cover-bytes",
+            }
+            self.write_artifacts_index(root, release)
+            assets = root / "release-assets" / "course-chair-V1"
+            assets.mkdir(parents=True)
+            for name, data in release.items():
+                (assets / name).write_bytes(data)
+
+            # no releases.index.json at all: the Pages artifact manifest alone drives the mirror
+            built = site_build.build(root, use_releases=False, release_assets=root / "release-assets")
+            self.assertEqual(built["practice/chair/index.html"], release["index.html"])
+            self.assertEqual(built["practice/chair/lesson.mp4"], release["lesson.mp4"])
+            self.assertEqual(built["practice/chair/cover.jpg"], release["cover.jpg"])
+            manifest = json.loads(built["site-manifest.json"])
+            self.assertEqual(manifest["mirror"]["chair"], {"version": "V1", "state": "ready", "reason": ""})
+            self.assertIn("artifacts.index.json", manifest["inputs"])
+            self.assertIn("完整在线跟练 · 资产 SHA-256 校验通过", built["practice/index.html"].decode("utf-8"))
+            chair = built["courses/chair/index.html"].decode("utf-8")
+            self.assertIn("打开在线跟练", chair)
+            self.assertNotIn("线上发布", chair)  # Release archive is a separate outlet and stays empty
+
+            # video missing -> explicit degraded page without broken Release download links
+            (assets / "lesson.mp4").unlink()
+            degraded = site_build.build(root, use_releases=False, release_assets=root / "release-assets")
+            page = degraded["practice/chair/index.html"].decode("utf-8")
+            self.assertIn("视频不可用", page)
+            self.assertIn("下一次 Pages 构建会重新拉取或构建课程资产并校验 SHA-256", page)
+            self.assertIn("该版本尚未归档为离线下载包", page)
+            self.assertNotIn("仍可下载发布资产", page)
+            self.assertEqual(json.loads(degraded["site-manifest.json"])["mirror"]["chair"]["state"], "video_missing")
+
+            # unknown course in artifacts.index.json fails loudly
+            payload = json.loads((root / "artifacts.index.json").read_text(encoding="utf-8"))
+            payload["artifacts"][0]["course"] = "ghost"
+            (root / "artifacts.index.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                site_build.build(root, use_releases=False)
 
     def test_home_direction_covers_must_reference_a_visible_course_of_that_category(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -786,6 +980,80 @@ class SiteBuildTest(unittest.TestCase):
             self.assertNotEqual(refuse.returncode, 0)
             self.assertIn("refusing to replace", refuse.stderr)
             self.assertEqual((root / "foreign/index.html").read_text(encoding="utf-8"), "my original")
+
+
+class PresentationPreviewThemeTest(unittest.TestCase):
+    def test_theme_presets_are_the_single_source_and_malformed_theme_is_rejected(self):
+        themes = site_build._load_presentation_themes(ROOT)
+        self.assertEqual(tuple(themes), presentation.THEME_IDS)
+        for theme_id in themes:
+            raw = json.loads((ROOT / "engine/themes" / f"{theme_id}.json").read_text(encoding="utf-8"))
+            self.assertEqual(themes[theme_id]["colors"], raw["colors"])
+            self.assertEqual(themes[theme_id]["shape"], raw["shape"])
+        with tempfile.TemporaryDirectory() as tmp:
+            theme_dir = Path(tmp) / "engine/themes"
+            theme_dir.mkdir(parents=True)
+            for theme_id in presentation.THEME_IDS:
+                raw = json.loads((ROOT / "engine/themes" / f"{theme_id}.json").read_text(encoding="utf-8"))
+                if theme_id == "classroom":
+                    raw["colors"]["background"] = "not-a-color"
+                (theme_dir / f"{theme_id}.json").write_text(
+                    json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                site_build._load_presentation_themes(tmp)
+
+    def test_preview_markup_and_css_are_generated_from_the_shared_registry(self):
+        source = SCRIPT.read_text(encoding="utf-8")
+        self.assertIn("import presentation", source)
+        self.assertIn("presentation.THEME_IDS", source)
+        self.assertIn("presentation.UI_SIZES", source)
+        self.assertIn("presentation.PREF_TOGGLES", source)
+        self.assertIn("presentation.RATES", source)
+        self.assertIn("presentation.high_contrast_css_vars", source)
+        # The old private copies of theme ids, colour keys and high-contrast palette must stay gone.
+        for stale in ("PRESENTATION_THEMES", "PRESENTATION_THEME_ROLES", "PRESENTATION_COLOR_KEYS",
+                      "PRESENTATION_CSS_TOKENS"):
+            self.assertNotIn(stale, source)
+        preview_source = source[source.index("def _pres_toggle_id"):source.index("def render_404")]
+        for value in presentation.HIGH_CONTRAST_COLORS.values():
+            self.assertNotIn(value, preview_source, value)
+
+        css = site_build._presentation_preference_css()
+        for item in presentation.UI_SIZES:
+            self.assertIn(f".pres-demo:has(#pres-size-{item['id']}:checked) .pres-workspace{{font-size:{item['px']}}}", css)
+        for item in presentation.RATES:
+            suffix = site_build._pres_rate_suffix(item["value"])
+            self.assertIn(f".pres-demo:has(#{site_build._pres_rate_id(item['value'])}:checked) .pres-rate-v.r{suffix}", css)
+        for name, value in presentation.high_contrast_css_vars("--p-").items():
+            self.assertIn(f"{name}:{value}", css)
+        for toggle in presentation.PREF_TOGGLES:
+            self.assertIn(site_build._pres_toggle_id(toggle), css)
+
+        # Patching the registry must flow through to generated preview CSS (no private cache).
+        with mock.patch.object(presentation, "UI_SIZES",
+                               presentation.UI_SIZES + ({"id": "xl", "label": "超大", "px": "22px"},)):
+            patched = site_build._presentation_preference_css()
+            self.assertIn("pres-size-xl", patched)
+            self.assertIn("font-size:22px", patched)
+
+
+class MirrorEntryMergeTest(unittest.TestCase):
+    def test_newer_version_wins_across_outlets_and_artifacts_win_ties(self):
+        release = {"chair": {"course": "chair", "version": "V2", "from": "release"}}
+        artifact_old = {"chair": {"course": "chair", "version": "V1", "from": "artifact"}}
+        merged = site_build.merge_mirror_entries(release, artifact_old)
+        self.assertEqual(merged["chair"]["version"], "V2")
+        self.assertEqual(merged["chair"]["from"], "release")
+
+        release_new = {"chair": {"course": "chair", "version": "V10", "from": "release"}}
+        artifact = {"chair": {"course": "chair", "version": "V3", "from": "artifact"}}
+        merged = site_build.merge_mirror_entries(release_new, artifact)
+        self.assertEqual(merged["chair"]["version"], "V10")
+        self.assertEqual(merged["chair"]["from"], "release")
+
+        release_same = {"chair": {"course": "chair", "version": "V3", "from": "release"}}
+        merged = site_build.merge_mirror_entries(release_same, artifact)
+        self.assertEqual(merged["chair"]["from"], "artifact")
 
 
 if __name__ == "__main__":
