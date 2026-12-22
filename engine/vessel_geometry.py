@@ -61,7 +61,8 @@ def triangulate(vertices, faces, ids=None):
 def classify_vessel(vertices, faces, mouth_dir=(0.0, 0.0, 1.0), rim_band_m=None,
                     band_frac=0.02, rim_nz=0.35, seed_face=None,
                     ray_origin=None, rim_band_abs_min=0.015,
-                    rim_faces=None, seed_reject=None, method_note=None):
+                    rim_faces=None, seed_reject=None, method_note=None,
+                    mode="auto"):
     """Partition faces into cavity / rim lip / outer skin by connectivity.
 
     Default (v1) rule: the cavity starts at the face hit by a centre ray along
@@ -71,6 +72,8 @@ def classify_vessel(vertices, faces, mouth_dir=(0.0, 0.0, 1.0), rim_band_m=None,
     callers and structural experiments share the identical flood-fill code.
     """
     axis = _normalize(mouth_dir)
+    if mode == "visibility":
+        return classify_vessel_visibility(vertices, faces, mouth_dir=axis)
     normals, centroids, _areas = face_metrics(vertices, faces)
     # A globally inside-out but otherwise consistent shell keeps the same
     # connectivity; flip only the normal signs used for the rim band so the
@@ -134,10 +137,34 @@ def classify_vessel(vertices, faces, mouth_dir=(0.0, 0.0, 1.0), rim_band_m=None,
 
     inner, _blocked = gs.flood_region(faces, seed_face, stop_faces=rim)
     outer = all_ids - inner - rim
-    return {"inner": inner, "rim": rim, "outer": outer,
-            "floor_index": seed_face, "floor_hit": loc, "reason": None,
-            "rim_band_m": band_h, "axis": axis, "source_flipped": source_flipped,
-            "method": method_note or "connected flood from mouth-axis ray, stop at mouth band"}
+    out = {"inner": inner, "rim": rim, "outer": outer,
+           "floor_index": seed_face, "floor_hit": loc, "reason": None,
+           "rim_band_m": band_h, "axis": axis, "source_flipped": source_flipped,
+           "method": method_note or "connected flood from mouth-axis ray, stop at mouth band"}
+    if mode == "auto" and not _partition_ok(vertices, faces, out):
+        out["band_valid"] = False
+        candidates = [axis]
+        pca = principal_axis(vertices)
+        if gm._dist(pca, axis) > 1e-3 and gm._dist(pca, gm._mul(axis, -1.0)) > 1e-3:
+            candidates.append(pca)
+        best = None
+        for cand in candidates:
+            vis = classify_vessel_visibility(vertices, faces, mouth_dir=cand)
+            if _partition_ok(vertices, faces, vis):
+                score = (len(vis["inner"]), -len(vis["rim"]))
+                if best is None or score > best[0]:
+                    best = (score, vis)
+        if best is not None:
+            res = dict(best[1])
+            res.update({"fallback_from": "band",
+                        "band_partition": {"inner": len(inner), "rim": len(rim),
+                                           "outer": len(outer)},
+                        "source_flipped": source_flipped})
+            return res
+        out["fallback_failed"] = True
+        out["fallback_note"] = "band partition invalid and visibility fallback found no valid split"
+    out.setdefault("band_valid", True)
+    return out
 
 
 def _normalize(v):
@@ -359,6 +386,82 @@ class VerticalRayIntegrator:
                 out.append(z)
         return out
 
+    def chord_length(self, x, y):
+        zs = self.hits(x, y)
+        if len(zs) < 2:
+            return 0.0
+        return sum(zs[k] - zs[k + 1] for k in range(0, len(zs) - 1, 2))
+
+    def volume_adaptive(self, base=16, max_depth=3, tol=0.02, max_samples=20000):
+        """Adaptive quadtree integration of the vertical chord field.
+
+        Each cell samples its centre and four corners.  Cells whose sample
+        spread indicates a boundary/curved transition above ``tol`` relative
+        to their local volume are split; flat interior and empty exterior cells
+        stop at the base level.  Sample values are cached by coordinate so
+        sibling cells share corners.  At the maximum depth the 5-point average
+        is used instead of a single midpoint, which removes the staircase bias
+        at curved walls without refining the whole domain uniformly.
+        """
+        x0, x1, y0, y1, _z0, _z1 = self.bounds
+        width, depth = x1 - x0, y1 - y0
+        step0 = max(width / base, depth / base, 1e-9)
+        nx = max(1, int(math.ceil(width / step0)))
+        ny = max(1, int(math.ceil(depth / step0)))
+        stack = [(x0 + i * step0, y0 + j * step0,
+                  x0 + (i + 1) * step0, y0 + (j + 1) * step0, 0)
+                 for i in range(nx) for j in range(ny)]
+        cache = {}
+        ledger = {"samples": 0, "lookups": 0}
+
+        def sample(x, y):
+            key = (x, y)
+            ledger["lookups"] += 1
+            v = cache.get(key)
+            if v is None:
+                v = self.chord_length(x, y)
+                cache[key] = v
+                ledger["samples"] += 1
+            return v
+
+        total = 0.0
+        error_est = 0.0
+        leaves = 0
+        refined = 0
+        max_depth_used = 0
+        budget_hit = False
+        while stack:
+            ax, ay, bx, by, d = stack.pop()
+            cx, cy = (ax + bx) * 0.5, (ay + by) * 0.5
+            area = (bx - ax) * (by - ay)
+            vals = (sample(cx, cy), sample(ax, ay), sample(bx, ay),
+                    sample(ax, by), sample(bx, by))
+            lo, hi = min(vals), max(vals)
+            avg = sum(vals) / 5.0
+            err_bound = (hi - lo) * area
+            can_refine = (d < max_depth and
+                          ledger["samples"] + 3 <= max_samples)
+            if can_refine and err_bound > tol * max(avg * area, 1e-12):
+                refined += 1
+                max_depth_used = max(max_depth_used, d + 1)
+                stack.extend([(ax, ay, cx, cy, d + 1),
+                              (cx, ay, bx, cy, d + 1),
+                              (ax, cy, cx, by, d + 1),
+                              (cx, cy, bx, by, d + 1)])
+            else:
+                if d < max_depth and not can_refine:
+                    budget_hit = True
+                total += avg * area
+                error_est += err_bound
+                leaves += 1
+        return {"volume_m3": total, "samples": ledger["samples"],
+                "lookups": ledger["lookups"], "leaves": leaves,
+                "refined_cells": refined, "max_depth": max_depth_used,
+                "budget_hit": budget_hit,
+                "error_estimate_m3": error_est,
+                "params": {"base": base, "max_depth": max_depth,
+                           "tol": tol, "max_samples": max_samples}}
+
     def volume(self, n):
         x0, x1, y0, y1, z0, z1 = self.bounds
         width, depth = x1 - x0, y1 - y0
@@ -381,6 +484,17 @@ class VerticalRayIntegrator:
 
 def grid_volume(vertices, faces, n):
     return VerticalRayIntegrator(vertices, faces).volume(n)
+
+
+def adaptive_volume(vertices, faces, base=16, max_depth=3, tol=0.02,
+                    max_samples=20000, bin_grid=128):
+    """Adaptive vertical chord integration; returns the same ledger as volume."""
+    integ = VerticalRayIntegrator(vertices, faces, bin_grid=bin_grid)
+    t0 = time.perf_counter()
+    res = integ.volume_adaptive(base=base, max_depth=max_depth, tol=tol,
+                                max_samples=max_samples)
+    res["seconds"] = round(time.perf_counter() - t0, 4)
+    return res
 
 
 def cavity_metrics(vertices, faces, inner_ids, grid_sizes=(32, 64, 96, 192),
@@ -612,3 +726,173 @@ def control_cage_loops(vertices, edges):
             "graph_connected": graph_connected}
 
 
+
+
+def _axis_origin(vertices, axis):
+    """Point on the vessel's central axis: bbox centre projected onto the axis line."""
+    if not vertices:
+        return (0.0, 0.0, 0.0)
+    lo = [min(v[k] for v in vertices) for k in range(3)]
+    hi = [max(v[k] for v in vertices) for k in range(3)]
+    centre = [(lo[k] + hi[k]) * 0.5 for k in range(3)]
+    t = gm._dot(centre, axis)
+    return gm._mul(axis, t)
+
+
+def principal_axis(vertices):
+    """Largest-index principal direction from the vertex covariance (power iteration)."""
+    n = len(vertices)
+    if n < 3:
+        return (0.0, 0.0, 1.0)
+    c = [sum(p[k] for p in vertices) / n for k in range(3)]
+    cov = [[0.0] * 3 for _ in range(3)]
+    for p in vertices:
+        d = [p[k] - c[k] for k in range(3)]
+        for i in range(3):
+            for j in range(3):
+                cov[i][j] += d[i] * d[j]
+    x = [0.3, 0.2, 1.0]
+    for _ in range(80):
+        y = [sum(cov[i][j] * x[j] for j in range(3)) for i in range(3)]
+        ln = math.sqrt(sum(v * v for v in y))
+        if ln <= 1e-18:
+            return (0.0, 0.0, 1.0)
+        x = [v / ln for v in y]
+    if x[2] < 0:
+        x = [-v for v in x]
+    return _normalize(x)
+
+
+def _partition_ok(vertices, faces, part):
+    if part.get("reason"):
+        return False
+    inner, rim, outer = part.get("inner") or set(), part.get("rim") or set(), part.get("outer") or set()
+    if not inner or not outer or not rim:
+        return False
+    if len(gs.boundary_loops(len(vertices), [list(faces[i]) for i in sorted(inner)])) != 1:
+        return False
+    info = boundary_loop_info(vertices, faces, sorted(inner))
+    if info["loop_count"] != 1 or not info["all_closed"]:
+        return False
+    inner_edges = set()
+    for fi in inner:
+        f = faces[fi]
+        for k in range(len(f)):
+            a, b = f[k], f[(k + 1) % len(f)]
+            inner_edges.add((a, b) if a < b else (b, a))
+    for fi in outer:
+        f = faces[fi]
+        for k in range(len(f)):
+            a, b = f[k], f[(k + 1) % len(f)]
+            if ((a, b) if a < b else (b, a)) in inner_edges:
+                return False
+    return True
+
+
+# --------------------------------------------- threshold-free rim experiment
+
+def _orthonormal_basis(axis):
+    ref = (0.0, 0.0, 1.0) if abs(axis[2]) < 0.9 else (1.0, 0.0, 0.0)
+    u = gm._cross(axis, ref)
+    u = _normalize(u)
+    v = _normalize(gm._cross(axis, u))
+    return u, v
+
+
+def classify_vessel_visibility(vertices, faces, mouth_dir=(0.0, 0.0, 1.0),
+                               axis_origin=None, interior_point=None,
+                               exterior_ring=8, radial_scale=2.5,
+                               axial_margin=0.15, interior_margin=0.2):
+    """Rim/inner/outer split from visibility instead of a height/normal band.
+
+    Inner faces are visible from an interior viewpoint on the mouth axis; rim
+    faces are additionally visible from an exterior ring around the vessel;
+    every remaining face is outer.  No fixed height band or normal.z threshold
+    is used, so slanted / rolled / non-axisymmetric mouths can be tested.
+    """
+    axis = _normalize(mouth_dir)
+    if axis_origin is None:
+        axis_origin = _axis_origin(vertices, axis)
+    normals, centroids, _ = face_metrics(vertices, faces)
+    along = [gm._dot(gm._sub(c, axis_origin), axis) for c in centroids]
+    along_max, along_min = (max(along), min(along)) if along else (0.0, 0.0)
+    height = max(along_max - along_min, 1e-6)
+    tris, owner = triangulate(vertices, faces)
+    bvh = gm.TriangleBVH(tris)
+
+    # A virtual inspection camera above the mouth centre looks down through the
+    # opening: it sees the inner wall, floor and lip, while lateral exterior
+    # viewpoints see outer wall, bottom and lip.  The overlap is the rim band;
+    # no fixed height band or normal.z threshold is used.
+    if interior_point is None:
+        interior_point = gm._add(axis_origin,
+                                 gm._mul(axis, along_max + interior_margin * height))
+
+    rmax = max((gm._len(gm._sub(gm._sub(v, axis_origin),
+                                gm._mul(axis, gm._dot(gm._sub(v, axis_origin), axis))))
+                for v in vertices), default=1.0)
+    rmax = max(rmax, 1e-6)
+    u, v = _orthonormal_basis(axis)
+    # Exterior ring: placed high and far enough outside that the mouth opening
+    # is occluded by the rim/outer wall, so only outer-facing lip faces qualify.
+    base_axis = gm._sub(gm._add(axis_origin, gm._mul(axis, along_max)),
+                        gm._mul(axis, 0.0))
+    ex_points = []
+    for k in range(exterior_ring):
+        th = 2.0 * math.pi * k / exterior_ring
+        radial = gm._add(gm._mul(u, math.cos(th)), gm._mul(v, math.sin(th)))
+        p = gm._add(base_axis, gm._mul(radial, radial_scale * rmax))
+        p = gm._add(p, gm._mul(axis, axial_margin * height))
+        ex_points.append(p)
+
+    def visible(pt, c):
+        d = gm._sub(c, pt)
+        dist = gm._len(d)
+        if dist <= 1e-6:
+            return True
+        hit = bvh.ray_cast(pt, gm._mul(d, 1.0 / dist), dist - 1e-4)
+        return hit is None
+
+    inside = set()
+    rim = set()
+    for i, c in enumerate(centroids):
+        if not visible(interior_point, c):
+            continue
+        inside.add(i)
+        if any(visible(p, c) for p in ex_points):
+            rim.add(i)
+    inner = inside - rim
+    outer = set(range(len(faces))) - inner - rim
+    # A measured wall needs inner and outer to be non-adjacent; on a wavy lip
+    # some top-lip quads may be missed by the chosen viewpoints.  Promote any
+    # outer face edge-adjacent to the cavity into the rim so separation is
+    # guaranteed topologically rather than by viewpoint luck.
+    inner_edges = set()
+    for fi in inner:
+        f = faces[fi]
+        for k in range(len(f)):
+            a, b = f[k], f[(k + 1) % len(f)]
+            inner_edges.add((a, b) if a < b else (b, a))
+    promoted = set()
+    for fi in outer:
+        f = faces[fi]
+        for k in range(len(f)):
+            a, b = f[k], f[(k + 1) % len(f)]
+            if ((a, b) if a < b else (b, a)) in inner_edges:
+                promoted.add(fi)
+                break
+    if promoted:
+        rim |= promoted
+        outer -= promoted
+    reason = None
+    if not inner:
+        reason = "visibility found no inner faces"
+    elif not rim:
+        reason = "visibility found no shared inner/exterior rim faces"
+    return {"inner": inner, "rim": rim, "outer": outer,
+            "floor_index": None, "floor_hit": None, "reason": reason,
+            "axis": axis, "interior_point": list(interior_point),
+            "exterior_points": [list(q) for q in ex_points],
+            "rim_promoted": len(promoted),
+            "method": "visibility from interior axis point + exterior ring (threshold-free)",
+            "rim_band_m": None}
