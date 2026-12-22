@@ -459,7 +459,13 @@
               }
             ],
             "auxiliary_parts": [],
-            "applicability": "applicable"
+            "applicability": "applicable",
+            "overhead_attachment": {
+              "status": "not_applicable",
+              "applicability": "no_parts_above_selected_bearing",
+              "members": [],
+              "unanchored_groups": []
+            }
           },
           "parts": "part_2,part_3,part_4,part_5"
         },
@@ -684,7 +690,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 15.745,
+      "elapsed_ms": 14.9959,
       "false_positive": false
     },
     {
@@ -1043,7 +1049,13 @@
               }
             ],
             "auxiliary_parts": [],
-            "applicability": "applicable"
+            "applicability": "applicable",
+            "overhead_attachment": {
+              "status": "not_applicable",
+              "applicability": "no_parts_above_selected_bearing",
+              "members": [],
+              "unanchored_groups": []
+            }
           },
           "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         },
@@ -1210,7 +1222,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 23.9618,
+      "elapsed_ms": 22.7189,
       "false_positive": false
     },
     {
@@ -1458,7 +1470,13 @@
               }
             ],
             "auxiliary_parts": [],
-            "applicability": "applicable"
+            "applicability": "applicable",
+            "overhead_attachment": {
+              "status": "not_applicable",
+              "applicability": "no_parts_above_selected_bearing",
+              "members": [],
+              "unanchored_groups": []
+            }
           },
           "parts": "part_1+part_2+part_3"
         },
@@ -1559,7 +1577,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 42.1626,
+      "elapsed_ms": 43.9231,
       "false_positive": false
     }
   ],
@@ -1885,7 +1903,13 @@
               }
             ],
             "auxiliary_parts": [],
-            "applicability": "applicable"
+            "applicability": "applicable",
+            "overhead_attachment": {
+              "status": "not_applicable",
+              "applicability": "no_parts_above_selected_bearing",
+              "members": [],
+              "unanchored_groups": []
+            }
           },
           "parts": "part_2,part_3,part_4,part_5"
         },
@@ -2110,7 +2134,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 14.8428,
+      "elapsed_ms": 15.0424,
       "false_positive": false
     },
     {
@@ -2433,7 +2457,13 @@
               }
             ],
             "auxiliary_parts": [],
-            "applicability": "applicable"
+            "applicability": "applicable",
+            "overhead_attachment": {
+              "status": "not_applicable",
+              "applicability": "no_parts_above_selected_bearing",
+              "members": [],
+              "unanchored_groups": []
+            }
           },
           "parts": "part_2,part_3,part_4,part_5"
         },
@@ -2658,7 +2688,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 14.7371,
+      "elapsed_ms": 14.7902,
       "false_positive": false
     },
     {
@@ -3023,7 +3053,13 @@
               }
             ],
             "auxiliary_parts": [],
-            "applicability": "applicable"
+            "applicability": "applicable",
+            "overhead_attachment": {
+              "status": "not_applicable",
+              "applicability": "no_parts_above_selected_bearing",
+              "members": [],
+              "unanchored_groups": []
+            }
           },
           "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         },
@@ -3190,7 +3226,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 22.7465,
+      "elapsed_ms": 22.36,
       "false_positive": false
     },
     {
@@ -3554,7 +3590,13 @@
               }
             ],
             "auxiliary_parts": [],
-            "applicability": "applicable"
+            "applicability": "applicable",
+            "overhead_attachment": {
+              "status": "not_applicable",
+              "applicability": "no_parts_above_selected_bearing",
+              "members": [],
+              "unanchored_groups": []
+            }
           },
           "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         },
@@ -3721,7 +3763,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 22.4068,
+      "elapsed_ms": 22.0132,
       "false_positive": false
     },
     {
@@ -3975,7 +4017,13 @@
               }
             ],
             "auxiliary_parts": [],
-            "applicability": "applicable"
+            "applicability": "applicable",
+            "overhead_attachment": {
+              "status": "not_applicable",
+              "applicability": "no_parts_above_selected_bearing",
+              "members": [],
+              "unanchored_groups": []
+            }
           },
           "parts": "part_1+part_2+part_3"
         },
@@ -4076,7 +4124,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 42.6701,
+      "elapsed_ms": 42.6685,
       "false_positive": false
     },
     {
@@ -4329,7 +4377,13 @@
               }
             ],
             "auxiliary_parts": [],
-            "applicability": "applicable"
+            "applicability": "applicable",
+            "overhead_attachment": {
+              "status": "not_applicable",
+              "applicability": "no_parts_above_selected_bearing",
+              "members": [],
+              "unanchored_groups": []
+            }
           },
           "parts": "part_1+part_2+part_3"
         },
@@ -4430,7 +4484,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 44.9348,
+      "elapsed_ms": 41.7707,
       "false_positive": false
     }
   ],
@@ -4464,6 +4518,9 @@
           "椅腿左后",
           "椅腿左前",
           "椅腿右前"
+        ],
+        "overhead_attachment": [
+          "靠背"
         ]
       },
       "suggestions": [
@@ -4769,7 +4826,27 @@
               }
             ],
             "auxiliary_parts": [],
-            "applicability": "applicable"
+            "applicability": "applicable",
+            "overhead_attachment": {
+              "status": "uncertain",
+              "applicability": "contact_chain_above_bearing_gap_within_near_band",
+              "members": [
+                "part_6"
+              ],
+              "unanchored_groups": [
+                {
+                  "members": [
+                    "part_6"
+                  ],
+                  "anchored": false,
+                  "nearest_member": "part_6",
+                  "nearest_bearing": "part_1",
+                  "gap_m": 0.13297,
+                  "method": "triangle_bvh",
+                  "relation": "near_gap"
+                }
+              ]
+            }
           },
           "parts": "part_2,part_3,part_4,part_5"
         },
@@ -4992,9 +5069,61 @@
             "applicability": "applicable"
           },
           "parts": ""
+        },
+        {
+          "code": "overhead_attachment",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": false,
+          "status": "uncertain",
+          "confidence": 0.72,
+          "uncertainty": [
+            "follows the contact chain of parts above the selected bearing; load direction (tension vs compression) is not inferred",
+            "external anchoring outside the model is not inferred; far gaps may be intentional decoration",
+            "exact surface contact is used when triangle data is available, AABB only as broad phase"
+          ],
+          "evidence": {
+            "bearing": "part_1",
+            "bearing_group": [
+              "part_1"
+            ],
+            "overhead_members": [
+              "part_6"
+            ],
+            "overhead_groups": [
+              {
+                "members": [
+                  "part_6"
+                ],
+                "anchored": false,
+                "nearest_member": "part_6",
+                "nearest_bearing": "part_1",
+                "gap_m": 0.13297,
+                "method": "triangle_bvh",
+                "relation": "near_gap"
+              }
+            ],
+            "unanchored_groups": [
+              {
+                "members": [
+                  "part_6"
+                ],
+                "anchored": false,
+                "nearest_member": "part_6",
+                "nearest_bearing": "part_1",
+                "gap_m": 0.13297,
+                "method": "triangle_bvh",
+                "relation": "near_gap"
+              }
+            ],
+            "contact_tolerance": 0.028285,
+            "near_gap_threshold": 0.141425,
+            "applicability": "contact_chain_above_bearing_gap_within_near_band"
+          },
+          "parts": "part_6"
         }
       ],
-      "elapsed_ms": 17.5864,
+      "elapsed_ms": 25.716,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -5328,7 +5457,13 @@
               }
             ],
             "auxiliary_parts": [],
-            "applicability": "applicable"
+            "applicability": "applicable",
+            "overhead_attachment": {
+              "status": "not_applicable",
+              "applicability": "no_parts_above_selected_bearing",
+              "members": [],
+              "unanchored_groups": []
+            }
           },
           "parts": "part_2,part_3,part_4,part_5"
         },
@@ -5555,7 +5690,7 @@
           "parts": "part_2"
         }
       ],
-      "elapsed_ms": 15.3009,
+      "elapsed_ms": 16.1089,
       "expected_family": "part_connection",
       "caught": true
     },
@@ -5934,7 +6069,13 @@
               }
             ],
             "auxiliary_parts": [],
-            "applicability": "applicable"
+            "applicability": "applicable",
+            "overhead_attachment": {
+              "status": "not_applicable",
+              "applicability": "no_parts_above_selected_bearing",
+              "members": [],
+              "unanchored_groups": []
+            }
           },
           "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         },
@@ -6101,7 +6242,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 22.8918,
+      "elapsed_ms": 22.3863,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -6477,7 +6618,13 @@
               }
             ],
             "auxiliary_parts": [],
-            "applicability": "applicable"
+            "applicability": "applicable",
+            "overhead_attachment": {
+              "status": "not_applicable",
+              "applicability": "no_parts_above_selected_bearing",
+              "members": [],
+              "unanchored_groups": []
+            }
           },
           "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         },
@@ -6626,7 +6773,7 @@
           "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         }
       ],
-      "elapsed_ms": 20.59,
+      "elapsed_ms": 19.2281,
       "expected_family": "part_connection",
       "caught": true
     },
@@ -6894,7 +7041,13 @@
               }
             ],
             "auxiliary_parts": [],
-            "applicability": "applicable"
+            "applicability": "applicable",
+            "overhead_attachment": {
+              "status": "not_applicable",
+              "applicability": "no_parts_above_selected_bearing",
+              "members": [],
+              "unanchored_groups": []
+            }
           },
           "parts": "part_1+part_2+part_3"
         },
@@ -6995,7 +7148,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 43.8051,
+      "elapsed_ms": 41.2042,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -7259,7 +7412,13 @@
               }
             ],
             "auxiliary_parts": [],
-            "applicability": "applicable"
+            "applicability": "applicable",
+            "overhead_attachment": {
+              "status": "not_applicable",
+              "applicability": "no_parts_above_selected_bearing",
+              "members": [],
+              "unanchored_groups": []
+            }
           },
           "parts": "part_1+part_2+part_3"
         },
@@ -7362,7 +7521,7 @@
           "parts": "part_1+part_2+part_3"
         }
       ],
-      "elapsed_ms": 43.4363,
+      "elapsed_ms": 44.2611,
       "expected_family": "part_connection",
       "caught": true
     }

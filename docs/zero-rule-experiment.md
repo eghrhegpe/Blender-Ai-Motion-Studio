@@ -21,12 +21,12 @@
 
 | 缺陷 | 课程 | 期望关系 | 结论 | 触发建议 | 耗时 ms |
 | --- | --- | --- | --- | --- | ---: |
-| `chair-thin-seat` | chair | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 17.5864 |
-| `chair-leg-detached` | chair | `part_connection` | 拦截 | `part_connection` | 15.3009 |
-| `desk-thin-top` | desk | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 22.8918 |
-| `desk-floating-top` | desk | `part_connection` | 拦截 | `part_connection` | 20.59 |
-| `nightstand-thin-top` | nightstand | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 43.8051 |
-| `nightstand-floating-top` | nightstand | `part_connection` | 拦截 | `part_connection` | 43.4363 |
+| `chair-thin-seat` | chair | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 25.716 |
+| `chair-leg-detached` | chair | `part_connection` | 拦截 | `part_connection` | 16.1089 |
+| `desk-thin-top` | desk | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 22.3863 |
+| `desk-floating-top` | desk | `part_connection` | 拦截 | `part_connection` | 19.2281 |
+| `nightstand-thin-top` | nightstand | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 41.2042 |
+| `nightstand-floating-top` | nightstand | `part_connection` | 拦截 | `part_connection` | 44.2611 |
 
 ## 合法变体与控制组
 

@@ -19,7 +19,7 @@
  },
  "tested_code_sha256": {
   "engine/zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
-  "engine/zero_rule_l2.py": "3abc9c4af8718b39f4e7360fe53699f7fb3116245999e331703be9717821fe04",
+  "engine/zero_rule_l2.py": "e64e96e698cbb8bc1d3e42baad27e77394d40c9de5e9e3e54c5c6a16a467fe22",
   "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
   "scripts/zero_rule_shadow.py": "abcc3792403e769ec06180680cf21b97dd9494b9178cf497fe9a756450131471",
   "scripts/zero_rule_unseen_model_audit.py": "018410541596c5e3280f2acfc16cf1edb9f3ed365a700751287422ead0d87c3d"
@@ -43,7 +43,7 @@
   "cable-tray": {
    "parts": 1,
    "components": 1,
-   "elapsed_ms": 1.737,
+   "elapsed_ms": 1.769,
    "states": {
     "base_geometry_health": "pass",
     "local_thickness": "pass",
@@ -99,7 +99,7 @@
   "dual-axis-lamp": {
    "parts": 3,
    "components": 3,
-   "elapsed_ms": 3.325,
+   "elapsed_ms": 4.213,
    "states": {
     "base_geometry_health": "pass",
     "local_thickness": "pass",
@@ -153,7 +153,7 @@
   "folding-stand": {
    "parts": 3,
    "components": 3,
-   "elapsed_ms": 5.902,
+   "elapsed_ms": 18.123,
    "states": {
     "base_geometry_health": "pass",
     "local_thickness": "pass",

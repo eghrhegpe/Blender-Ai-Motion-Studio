@@ -7,7 +7,7 @@
  "base_root": "/tmp/zero_round4",
  "tested_code_sha256": {
   "engine/zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
-  "engine/zero_rule_l2.py": "3abc9c4af8718b39f4e7360fe53699f7fb3116245999e331703be9717821fe04",
+  "engine/zero_rule_l2.py": "e64e96e698cbb8bc1d3e42baad27e77394d40c9de5e9e3e54c5c6a16a467fe22",
   "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
   "scripts/zero_rule_shadow.py": "abcc3792403e769ec06180680cf21b97dd9494b9178cf497fe9a756450131471",
   "scripts/zero_rule_dual_frame_stress.py": "5de459d8e933cdfaff5e52f3f7304de9d4430830df9c5fb6c4edeb781411fbd8"
@@ -52,7 +52,7 @@
     "intrinsic_bearing": "part_1",
     "gravity_bearing": "part_4",
     "roles_equal": false,
-    "elapsed_ms": 17.412,
+    "elapsed_ms": 15.455,
     "blocking": false
    },
    {
@@ -89,7 +89,7 @@
     "intrinsic_bearing": "part_1",
     "gravity_bearing": null,
     "roles_equal": false,
-    "elapsed_ms": 32.727,
+    "elapsed_ms": 31.006,
     "blocking": false
    },
    {
@@ -115,7 +115,7 @@
     "intrinsic_bearing": "part_1",
     "gravity_bearing": "part_1",
     "roles_equal": true,
-    "elapsed_ms": 13.308,
+    "elapsed_ms": 13.072,
     "blocking": false
    },
    {
@@ -152,7 +152,7 @@
     "intrinsic_bearing": "part_1",
     "gravity_bearing": null,
     "roles_equal": false,
-    "elapsed_ms": 48.598,
+    "elapsed_ms": 49.222,
     "blocking": false
    },
    {
@@ -189,7 +189,7 @@
     "intrinsic_bearing": "part_1",
     "gravity_bearing": null,
     "roles_equal": false,
-    "elapsed_ms": 49.298,
+    "elapsed_ms": 50.0,
     "blocking": false
    },
    {
@@ -215,7 +215,7 @@
     "intrinsic_bearing": "part_1",
     "gravity_bearing": "part_1",
     "roles_equal": true,
-    "elapsed_ms": 39.581,
+    "elapsed_ms": 36.649,
     "blocking": false
    },
    {
@@ -252,7 +252,7 @@
     "intrinsic_bearing": "part_8",
     "gravity_bearing": null,
     "roles_equal": false,
-    "elapsed_ms": 191.786,
+    "elapsed_ms": 198.806,
     "blocking": false
    },
    {
@@ -289,7 +289,7 @@
     "intrinsic_bearing": "part_8",
     "gravity_bearing": null,
     "roles_equal": false,
-    "elapsed_ms": 222.474,
+    "elapsed_ms": 214.468,
     "blocking": false
    },
    {
@@ -315,7 +315,7 @@
     "intrinsic_bearing": "part_8",
     "gravity_bearing": "part_8",
     "roles_equal": true,
-    "elapsed_ms": 86.602,
+    "elapsed_ms": 83.038,
     "blocking": false
    },
    {
@@ -352,7 +352,7 @@
     "intrinsic_bearing": "part_4",
     "gravity_bearing": null,
     "roles_equal": false,
-    "elapsed_ms": 112.186,
+    "elapsed_ms": 99.351,
     "blocking": false
    },
    {
@@ -389,7 +389,7 @@
     "intrinsic_bearing": "part_4",
     "gravity_bearing": null,
     "roles_equal": false,
-    "elapsed_ms": 221.814,
+    "elapsed_ms": 193.603,
     "blocking": false
    },
    {
@@ -415,7 +415,7 @@
     "intrinsic_bearing": "part_4",
     "gravity_bearing": "part_4",
     "roles_equal": true,
-    "elapsed_ms": 99.766,
+    "elapsed_ms": 98.14,
     "blocking": false
    },
    {
@@ -452,7 +452,7 @@
     "intrinsic_bearing": "part_4",
     "gravity_bearing": null,
     "roles_equal": false,
-    "elapsed_ms": 320.23,
+    "elapsed_ms": 328.396,
     "blocking": false
    },
    {
@@ -489,7 +489,7 @@
     "intrinsic_bearing": "part_4",
     "gravity_bearing": null,
     "roles_equal": false,
-    "elapsed_ms": 445.674,
+    "elapsed_ms": 408.987,
     "blocking": false
    },
    {
@@ -515,7 +515,7 @@
     "intrinsic_bearing": "part_4",
     "gravity_bearing": "part_4",
     "roles_equal": true,
-    "elapsed_ms": 468.413,
+    "elapsed_ms": 462.127,
     "blocking": false
    },
    {
@@ -552,7 +552,7 @@
     "intrinsic_bearing": "part_5",
     "gravity_bearing": null,
     "roles_equal": false,
-    "elapsed_ms": 28.941,
+    "elapsed_ms": 29.152,
     "blocking": false
    },
    {
@@ -589,7 +589,7 @@
     "intrinsic_bearing": "part_5",
     "gravity_bearing": null,
     "roles_equal": false,
-    "elapsed_ms": 166.099,
+    "elapsed_ms": 162.787,
     "blocking": false
    },
    {
@@ -615,7 +615,7 @@
     "intrinsic_bearing": "part_5",
     "gravity_bearing": "part_5",
     "roles_equal": true,
-    "elapsed_ms": 36.393,
+    "elapsed_ms": 38.137,
     "blocking": false
    }
   ],
@@ -664,9 +664,9 @@
   "yaw_rows": 6,
   "yaw_roles_equal": 6,
   "timing_ms": {
-   "median": 99.766,
-   "p95": 445.674,
-   "max": 468.413
+   "median": 98.14,
+   "p95": 408.987,
+   "max": 462.127
   },
   "no_structure_frame_contract": {
    "structure_frame_supplied": false,

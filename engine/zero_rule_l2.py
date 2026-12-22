@@ -223,6 +223,7 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
                 if linked:
                     edges.append((ma["label"], mb["label"]))
         groups = _union_find_groups([m["label"] for m in non_bearing], edges)
+        all_groups = groups
         support_groups = []
         for members in groups:
             grounded = [x for x in members
@@ -236,6 +237,7 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
                 "top_z": round(max(metrics_by_label[x]["height_hi"] for x in members), 6),
             })
     else:
+        all_groups = [[m["label"]] for m in non_bearing]
         support_groups = []
         for m in non_bearing:
             if abs(m["height_lo"] - ground_height) <= ground_tol:
@@ -267,6 +269,61 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
             "selected horizontal plate is itself at the scene ground level and no separate grounded "
             "support member exists below it; below-bearing support check is not applicable "
             "(plate may be a base, a suspended member, or a single-piece shape)")
+
+    # Overhead attachment relation: parts above the selected bearing are
+    # followed as a contact chain (exact surface contact when triangle data is
+    # available).  This is deliberately separate from the below-bearing support
+    # verdict and does not claim tension vs compression or external anchoring.
+    overhead_rows, overhead_members = [], []
+    overhead_near_tol = NEAR_GAP_FACTOR * contact_tol
+    if bearing is not None:
+        for m in non_bearing:
+            if m["height_lo"] >= bearing["height_hi"] - contact_tol:
+                overhead_members.append(m["label"])
+    overhead_set = set(overhead_members)
+    unanchored = []
+    for members in all_groups:
+        above = [x for x in members if x in overhead_set]
+        if not above:
+            continue
+        anchored = any(
+            surfaces_contact(x, b["label"]) for x in members for b in bearing_group)
+        row = {"members": above, "anchored": anchored}
+        if not anchored:
+            cands = []
+            for member in above:
+                for b in bearing_group:
+                    cands.append((_fallback_box_gap(metrics_by_label[member], b),
+                                  member, b["label"]))
+            cands.sort()
+            _, member, nearest = cands[0]
+            gap, method, _exact = gap_between(member, nearest, upper_bound=None)
+            if gap <= contact_tol:
+                rel = "touching"
+            elif gap <= overhead_near_tol:
+                rel = "near_gap"
+            else:
+                rel = "far_gap"
+            row.update({"nearest_member": member, "nearest_bearing": nearest,
+                        "gap_m": round(gap, 6), "method": method,
+                        "relation": rel})
+            unanchored.append(row)
+        overhead_rows.append(row)
+    if bearing is None:
+        overhead_status = "not_applicable"
+        overhead_applicability = "no_horizontal_bearing"
+    elif not overhead_members:
+        overhead_status = "not_applicable"
+        overhead_applicability = "no_parts_above_selected_bearing"
+    elif not unanchored:
+        overhead_status = "pass"
+        overhead_applicability = "contact_chain_above_bearing"
+    elif all(r["relation"] == "near_gap" for r in unanchored):
+        overhead_status = "uncertain"
+        overhead_applicability = "contact_chain_above_bearing_gap_within_near_band"
+    else:
+        overhead_status = "fail"
+        overhead_applicability = "contact_chain_above_bearing_far_gap"
 
     structural_status = "not_applicable" if structural_na else (
         "pass" if (support_groups and bearing is not None) else "fail")
@@ -465,6 +522,32 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
         ",".join(disconnected),
         status=connection_status,
     ))
+    support_evidence = suggestions[0]["evidence"]
+    support_evidence["overhead_attachment"] = {
+        "status": overhead_status,
+        "applicability": overhead_applicability,
+        "members": sorted(overhead_members),
+        "unanchored_groups": unanchored,
+    }
+    if overhead_members:
+        suggestions.append(_suggestion(
+        "overhead_attachment",
+        overhead_status == "pass",
+        0.72 if overhead_status != "not_applicable" else 0.3,
+        ["follows the contact chain of parts above the selected bearing; load direction (tension vs compression) is not inferred",
+         "external anchoring outside the model is not inferred; far gaps may be intentional decoration",
+         "exact surface contact is used when triangle data is available, AABB only as broad phase"],
+        {"bearing": bearing_label,
+         "bearing_group": sorted(bearing_labels),
+         "overhead_members": sorted(overhead_members),
+         "overhead_groups": overhead_rows,
+         "unanchored_groups": unanchored,
+         "contact_tolerance": round(contact_tol, 6),
+         "near_gap_threshold": round(overhead_near_tol, 6),
+         "applicability": overhead_applicability},
+        ",".join(x for r in unanchored for x in r["members"]),
+        status=overhead_status,
+        ))
     stats["contact_pairs"] = len(gaps)
     return {"suggestions": suggestions,
             "support_parts": [g["part"] for g in support_groups],

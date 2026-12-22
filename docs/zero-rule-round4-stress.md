@@ -67,21 +67,21 @@
 
 | 模型 | 组 | 部件 | 三角面 | 冷 ms | 热均值 ms | 热 P95 ms | 结构失败代码 | 全部失败代码 | contact relation |
 |---|---|---:|---:|---:|---:|---:|---|---|---|
-| chair | base | 6 | 144 | 15.2255 | 15.4475 | 15.7422 | — | — | touching |
-| desk | base | 8 | 304 | 37.4035 | 24.121 | 25.6319 | — | — | touching |
-| nightstand | base | 4 | 200 | 42.594 | 42.9333 | 44.2626 | — | — | touching |
-| cup | new_real_model | 2 | 1660 | 34.7564 | 28.7444 | 34.9923 | — | — | — |
-| lamp | new_real_model | 4 | 4724 | 229.5285 | 226.814 | 234.6926 | — | local_wall_thickness | deep_embedding |
-| shelf | new_real_model | 6 | 120 | 12.221 | 11.7432 | 12.0735 | — | local_thickness, local_wall_thickness | shallow_penetration |
-| bow | new_real_model | 3 | 3692 | 77.4622 | 67.5883 | 73.5339 | — | — | — |
-| goblet | new_real_model | 1 | 6400 | 119.5897 | 112.3982 | 130.0274 | — | local_wall_thickness | — |
+| chair | base | 6 | 144 | 14.9127 | 14.1724 | 14.3743 | — | — | touching |
+| desk | base | 8 | 304 | 29.2693 | 34.2087 | 39.2853 | — | — | touching |
+| nightstand | base | 4 | 200 | 40.7974 | 42.6959 | 43.5302 | — | — | touching |
+| cup | new_real_model | 2 | 1660 | 34.644 | 29.3645 | 34.9874 | — | — | — |
+| lamp | new_real_model | 4 | 4724 | 244.6851 | 223.0771 | 237.014 | — | local_wall_thickness | deep_embedding |
+| shelf | new_real_model | 6 | 120 | 11.7989 | 12.7789 | 13.861 | — | local_thickness, local_wall_thickness | shallow_penetration |
+| bow | new_real_model | 3 | 3692 | 61.8871 | 70.2395 | 75.5492 | — | — | — |
+| goblet | new_real_model | 1 | 6400 | 117.4589 | 111.5265 | 129.5362 | — | local_wall_thickness | — |
 
 ### 跨模型盲测明细
 
 | 模型 | 变异 | 类型 | 结果 | 失败代码 |
 |---|---|---|---|---|
 | chair | detach_bearing | part_connection_fail | PASS | part_connection |
-| chair | thin_bearing_0.005 | thickness_fail | PASS | local_thickness, local_wall_thickness |
+| chair | thin_bearing_0.005 | thickness_fail | PASS | local_thickness, local_wall_thickness, overhead_attachment |
 | chair | penetrating_probe_part | deep_embedding_probe | PASS | — |
 | desk | detach_bearing | part_connection_fail | PASS | part_connection |
 | desk | thin_bearing_0.005 | thickness_fail | PASS | local_thickness, local_wall_thickness |
