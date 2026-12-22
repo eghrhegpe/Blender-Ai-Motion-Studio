@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Autonomous repair loop over real Blender exports and geometry contracts.
 
+Research experiment owned by the bow course.  It lives beside the bow planner
+it drives so generic production scripts never import course-local Python.
+
 Loop shape (no fault labels, no gold lesson visible to the agent):
 
     target -> initial plan -> Blender export -> check + full contract ledger
@@ -31,8 +34,8 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-VARIANTS = ROOT / "courses/bow/variants"
+ROOT = Path(__file__).resolve().parents[3]
+VARIANTS = Path(__file__).resolve().parent
 if str(ROOT / "engine") not in sys.path:
     sys.path.insert(0, str(ROOT / "engine"))
 from contract_ledger import evaluate_contracts, summarize_ledger  # noqa: E402

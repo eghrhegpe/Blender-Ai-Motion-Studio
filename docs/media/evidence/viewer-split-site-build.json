@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "date": "2026-12-22",
+  "build": {
+    "command": "python3 scripts/site_build.py --no-releases --release-assets release-assets --out _site",
+    "pages": 60,
+    "files": 150,
+    "site_bytes": 178492880,
+    "site_mib": 170.22,
+    "local_build_s": 11.06,
+    "blender_runs": 0,
+    "ffmpeg_runs": 0,
+    "split_courses": 11,
+    "fallback_courses": 0
+  },
+  "shared": {
+    "fingerprint": "9ea2eeaa29e8",
+    "css_bytes": 10935,
+    "js_bytes": 40833,
+    "total_bytes": 51768
+  },
+  "viewer_payload": {
+    "old_monolithic_html_bytes": 40249311,
+    "new_split_page_plus_data_bytes": 40022531,
+    "shared_bytes_counted_once": 51768,
+    "new_total_bytes": 40074299,
+    "saved_bytes": 175012
+  },
+  "courses": {
+    "bow": {
+      "version": "V1",
+      "old_html_bytes": 3033147,
+      "split_page_bytes": 42171,
+      "data_bytes": 2982367,
+      "page_data_bytes": 3024538,
+      "delta_bytes": -8609,
+      "steps": 78,
+      "source": "file:courses/bow/bow.json"
+    },
+    "chair": {
+      "version": "V1",
+      "old_html_bytes": 183526,
+      "split_page_bytes": 23764,
+      "data_bytes": 132247,
+      "page_data_bytes": 156011,
+      "delta_bytes": -27515,
+      "steps": 37,
+      "source": "file:courses/chair/chair.json"
+    },
+    "cup": {
+      "version": "V1",
+      "old_html_bytes": 2080158,
+      "split_page_bytes": 15762,
+      "data_bytes": 2029312,
+      "page_data_bytes": 2045074,
+      "delta_bytes": -35084,
+      "steps": 21,
+      "source": "file:courses/cup/cup.json"
+    },
+    "desk": {
+      "version": "V1",
+      "old_html_bytes": 452256,
+      "split_page_bytes": 37240,
+      "data_bytes": 399185,
+      "page_data_bytes": 436425,
+      "delta_bytes": -15831,
+      "steps": 64,
+      "source": "file:courses/desk/desk.json"
+    },
+    "goblet": {
+      "version": "V3",
+      "old_html_bytes": 7582159,
+      "split_page_bytes": 23269,
+      "data_bytes": 7532502,
+      "page_data_bytes": 7555771,
+      "delta_bytes": -26388,
+      "steps": 35,
+      "source": "git:5f73f4a041b5:courses/goblet/goblet.json"
+    },
+    "lamp": {
+      "version": "V2",
+      "old_html_bytes": 4600501,
+      "split_page_bytes": 27434,
+      "data_bytes": 4550004,
+      "page_data_bytes": 4577438,
+      "delta_bytes": -23063,
+      "steps": 44,
+      "source": "file:courses/lamp/lamp.json"
+    },
+    "nightstand": {
+      "version": "V1",
+      "old_html_bytes": 356893,
+      "split_page_bytes": 28576,
+      "data_bytes": 305761,
+      "page_data_bytes": 334337,
+      "delta_bytes": -22556,
+      "steps": 48,
+      "source": "file:courses/nightstand/nightstand.json"
+    },
+    "shelf": {
+      "version": "V1",
+      "old_html_bytes": 162143,
+      "split_page_bytes": 20934,
+      "data_bytes": 110872,
+      "page_data_bytes": 131806,
+      "delta_bytes": -30337,
+      "steps": 31,
+      "source": "file:courses/shelf/shelf.json"
+    },
+    "skirt": {
+      "version": "V1",
+      "old_html_bytes": 16921923,
+      "split_page_bytes": 43003,
+      "data_bytes": 16873341,
+      "page_data_bytes": 16916344,
+      "delta_bytes": -5579,
+      "steps": 76,
+      "source": "file:courses/skirt/skirt.json"
+    },
+    "tshirt-b": {
+      "version": "V1",
+      "old_html_bytes": 2548091,
+      "split_page_bytes": 37310,
+      "data_bytes": 2498456,
+      "page_data_bytes": 2535766,
+      "delta_bytes": -12325,
+      "steps": 64,
+      "source": "file:courses/tshirt-b/tshirt-b.json"
+    },
+    "tshirt-d": {
+      "version": "V1",
+      "old_html_bytes": 2328514,
+      "split_page_bytes": 30269,
+      "data_bytes": 2278752,
+      "page_data_bytes": 2309021,
+      "delta_bytes": -19493,
+      "steps": 49,
+      "source": "file:courses/tshirt-d/tshirt-d.json"
+    }
+  },
+  "browser_http_checks": "docs/media/evidence/viewer-split-site-report.json",
+  "workflow": ".github/workflows/pages.yml checkout fetch-depth: 0 (historical course JSON by sha256)"
+}

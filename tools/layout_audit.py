@@ -140,6 +140,63 @@ def share_vertical_spec():
     }
 
 
+def share_square_spec():
+    """Phase D facts for the independent 1080x1080 square share composition."""
+    regions = {
+        "stage": {
+            "rect": [0, 0, 1080, 880], "priority": "P0", "overflow": "clip",
+            "content": "主视频 960×782 中心裁切缩放的方形舞台", "min_size": [540, 440],
+            "notes": "render_plan.square_layout; SHARE_SQUARE_CROP=(0,14,960,782) -> 1080×880",
+        },
+        "stage_rule": {
+            "rect": [0, 880, 1080, 2], "priority": "P3", "overflow": "clip",
+            "content": "舞台与文字区之间的分隔线", "min_size": [100, 2],
+            "notes": "square_frame stage_rule",
+        },
+        "progress_bar": {
+            "rect": [48, 886, 984, 4], "priority": "P3", "overflow": "clip",
+            "content": "全片进度条", "min_size": [240, 4],
+            "notes": "square_frame progress_track/fill",
+        },
+        "header_row": {
+            "rect": [48, 896, 984, 28], "priority": "P2", "overflow": "shrink",
+            "content": "课程标题 / 章节名（左）与步骤计数（右）", "min_size": [360, 20],
+            "font_size": 22, "notes": "square_layout header_title 22 / counter 20",
+        },
+        "title_row": {
+            "rect": [48, 928, 984, 40], "priority": "P1", "overflow": "shrink",
+            "content": "当前步骤标题", "min_size": [360, 32], "font_size": 38,
+            "notes": "square_layout 38px 缩到 24px，单行",
+        },
+        "key_row": {
+            "rect": [48, 972, 984, 56], "priority": "P1", "overflow": "shrink",
+            "content": "按键胶囊单行（每行最多 usable=984，超出缩字；最小字号仍放不下报布局不可行）",
+            "min_size": [360, 56], "font_size": 32,
+            "notes": "square_layout 32px 缩到 18px；单键宽 max(53.2, 文本宽+28)；间距 16",
+        },
+        "hint_row": {
+            "rect": [48, 1028, 984, 28], "priority": "P2", "overflow": "shrink",
+            "content": "当前活跃按键提示", "min_size": [320, 20], "font_size": 26,
+            "notes": "square_layout 26px 缩到 16px，加粗；center y=1042",
+        },
+        "footer": {
+            "rect": [48, 1058, 984, 22], "priority": "P3", "overflow": "clip",
+            "content": "固定页脚说明：材质为效果预览 · 工程保留白模", "min_size": [260, 16],
+            "font_size": 18, "notes": "square_layout footer center y=1068",
+        },
+    }
+    return {
+        "schema": render_plan.SCHEMA,
+        "id": "share-square-1080x1080",
+        "surface": "share_square",
+        "canvas": {"w": render_plan.SHARE_SQUARE_WIDTH, "h": render_plan.SHARE_SQUARE_HEIGHT},
+        "theme": "lesson.meta.json theme (default studio)",
+        "source": "engine/render_plan.py square_layout(), engine/share.py square_frame()",
+        "notes": "1:1 独立构图：舞台 1080×880 + 200px 文字区（进度/头部/步骤标题/单行按键/提示/页脚）；不复用竖屏固定坐标。",
+        "regions": regions,
+    }
+
+
 WEB_SELECTORS = [
     "header", "main", ".pair", ".pair section", ".bar", ".demo", "#v", ".stage", "#model",
     "#scrub", ".controls", "aside", "footer", ".settings-toggle", "#jump", "#progress", "h1",
@@ -153,70 +210,21 @@ def _style_subset(style):
 
 def web_player_spec(measure=None):
     """Desktop (1440) layout facts; responsive boxes at 900/500 live in metadata."""
+    regions = render_plan.web_player_fallback_regions()
     desktop = {}
     if measure and "1440" in measure:
         desktop = measure["1440"]["boxes"]
-
-    def box_of(sel, index=0, fallback=(0, 0, 0, 0)):
+    for name, sel, index in (
+        ("header", "header", 0), ("demo_video", "#v", 0), ("model_stage", "#model", 0),
+        ("operation_bar", ".bar", 0), ("timeline_scrub", "#scrub", 0),
+        ("transport_controls", ".controls", 0), ("step_catalog", "aside", 0),
+        ("footer", "footer", 0),
+    ):
         items = desktop.get(sel) or []
-        if len(items) <= index or not items[index].get("box"):
-            return list(fallback)
-        b = items[index]["box"]
-        return [round(b["x"], 2), round(b["y"], 2), round(b["width"], 2), round(b["height"], 2)]
-
-    regions = {
-        "header": {
-            "rect": box_of("header", fallback=(43.2, 0, 1353.6, 82)), "priority": "P2",
-            "overflow": "wrap", "content": "站点标题、课程标题、播放设置、步骤跳转、总进度",
-            "min_size": [320, 44], "font_size": 22.05,
-            "notes": "viewer.css: header{height:82px;gap:24px}; ≤950px 变 60px 并隐藏英文眉题",
-        },
-        "demo_video": {
-            "rect": box_of("#v", fallback=(44.2, 133, 666.8, 375.1)), "priority": "P0",
-            "overflow": "clip", "content": "操作演示视频（共享时间轴驱动）",
-            "min_size": [240, 135],
-            "notes": "viewer.css: .pair{grid-template-columns:1fr 1fr;gap:16px}; video aspect-ratio:16/9",
-        },
-        "model_stage": {
-            "rect": box_of("#model", fallback=(729, 133, 666.8, 375.1)), "priority": "P0",
-            "overflow": "clip", "content": "三维跟练视口（Canvas / Three.js）",
-            "min_size": [240, 135],
-            "notes": "viewer.css: .stage{aspect-ratio:16/9}; ≤950px 两列 stack 为单列",
-        },
-        "operation_bar": {
-            "rect": box_of(".bar", fallback=(43.2, 82, 668.8, 51)), "priority": "P2",
-            "overflow": "wrap", "content": "左：操作演示/时钟；右：自动聚焦/前/后/单独看/线框/复位",
-            "min_size": [220, 36], "font_size": 15,
-            "notes": "viewer.css: .bar{min-height:50px;padding-block:6px}; 按钮 flex-wrap",
-        },
-        "timeline_scrub": {
-            "rect": box_of("#scrub", fallback=(43.2, 526.1, 1353.6, 16)), "priority": "P1",
-            "overflow": "clip", "content": "共享时间轴（拖动/逐帧）", "min_size": [240, 16],
-            "notes": "viewer.css: #scrub{width:100%;margin:17px 0}",
-        },
-        "transport_controls": {
-            "rect": box_of(".controls", fallback=(43.2, 559.1, 1353.6, 42)), "priority": "P1",
-            "overflow": "wrap", "content": "播放控制、速度、当前步骤、按键序列", "min_size": [320, 36],
-            "font_size": 15,
-            "notes": "viewer.css: .controls{display:flex;flex-wrap:wrap}",
-        },
-        "step_catalog": {
-            "rect": box_of("aside", fallback=(43.2, 623.1, 1353.6, 78)), "priority": "P2",
-            "overflow": "wrap", "content": "章节与步骤目录（横向滚动）", "min_size": [320, 60],
-            "notes": "viewer.css: aside{display:flex;overflow:auto;margin:22px 0 12px}",
-        },
-        "footer": {
-            "rect": box_of("footer", fallback=(43.2, 713.1, 1353.6, 26)), "priority": "P3",
-            "overflow": "wrap", "content": "操作提示与免责声明", "min_size": [240, 24], "font_size": 15,
-            "notes": "viewer.css: footer{line-height:2;margin-bottom:18px}",
-        },
-        "played_settings_panel": {
-            "rect": [43.2, 185, 1353.6, 168], "priority": "P2", "overflow": "wrap",
-            "content": "播放设置弹层（显示字号/高对比/隐藏提示/速度），默认 hidden",
-            "min_size": [320, 120], "font_size": 15,
-            "notes": "viewer.css: .settings grid auto-fit minmax(190px,1fr); 测量时不占布局高度",
-        },
-    }
+        if len(items) > index and items[index].get("box"):
+            box = items[index]["box"]
+            regions[name]["rect"] = [round(box["x"], 2), round(box["y"], 2),
+                                     round(box["width"], 2), round(box["height"], 2)]
     return {
         "schema": render_plan.SCHEMA,
         "id": "web-player-responsive",
@@ -259,6 +267,7 @@ def build_specs(web_measure=None):
         "master_video": master_video_spec(),
         "share_compact": share_compact_spec(480),
         "share_vertical": share_vertical_spec(),
+        "share_square": share_square_spec(),
         "web_player": web_player_spec(web_measure),
     }
     for spec in specs.values():
@@ -308,6 +317,7 @@ def share_golden_hashes():
         geo = share.compact_geometry(share.GIF_WIDTH)
         compact = share.compact_frame(stage, step, 15, 3, meta, geo)
         vertical = share.vertical_frame(stage, step, 15, 3, meta)
+        square = share.square_frame(stage.resize((share.SQUARE_W, share.SQUARE_STAGE_H)), step, 15, 3, meta)
 
         # Production-sized fixtures using the longest real step title of each course.
         def production_frames(title, chapters, step_title, index, total):
@@ -321,8 +331,10 @@ def share_golden_hashes():
                       cues=[[0, 0, "缩放"], [10, 1, "沿 X 轴"], [20, 2, "目标比例 1.4"], [30, 3, "确认缩放"]])
             c = share.compact_frame(small, st, 22, total, m, geo)
             v = share.vertical_frame(large, st, 22, total, m)
+            sq = share.square_frame(large.resize((share.SQUARE_W, share.SQUARE_STAGE_H)), st, 22, total, m)
             return {"compact": [c.width, c.height, hashlib.sha256(c.tobytes()).hexdigest()],
-                    "vertical": [v.width, v.height, hashlib.sha256(v.tobytes()).hexdigest()]}
+                    "vertical": [v.width, v.height, hashlib.sha256(v.tobytes()).hexdigest()],
+                    "square": [sq.width, sq.height, hashlib.sha256(sq.tobytes()).hexdigest()]}
 
         courses = {}
         for cid in ("goblet", "tshirt-d", "skirt"):
@@ -343,6 +355,8 @@ def share_golden_hashes():
                             "rgb_sha256": hashlib.sha256(compact.tobytes()).hexdigest()},
                 "vertical": {"size": [vertical.width, vertical.height],
                              "rgb_sha256": hashlib.sha256(vertical.tobytes()).hexdigest()},
+                "square": {"size": [square.width, square.height],
+                           "rgb_sha256": hashlib.sha256(square.tobytes()).hexdigest()},
             },
             "production_course_longest_titles": courses,
         }
@@ -502,6 +516,45 @@ def cmd_measure_web(args):
     print(f"wrote {args.out}")
 
 
+def _measure_diffs(old, new, tolerance=0.01, path=""):
+    diffs = []
+    if isinstance(old, dict) and isinstance(new, dict):
+        for key in sorted(set(old) | set(new)):
+            child = f"{path}/{key}"
+            if key not in old or key not in new:
+                diffs.append((child, old.get(key), new.get(key)))
+            else:
+                diffs.extend(_measure_diffs(old[key], new[key], tolerance, child))
+    elif isinstance(old, list) and isinstance(new, list):
+        if len(old) != len(new):
+            diffs.append((path + "/len", len(old), len(new)))
+        for index, (left, right) in enumerate(zip(old, new)):
+            diffs.extend(_measure_diffs(left, right, tolerance, f"{path}[{index}]"))
+    elif isinstance(old, (int, float)) and not isinstance(old, bool) \
+            and isinstance(new, (int, float)) and not isinstance(new, bool):
+        if abs(float(old) - float(new)) > tolerance:
+            diffs.append((path, old, new))
+    elif old != new:
+        diffs.append((path, old, new))
+    return diffs
+
+
+def compare_web_measure(old, new, tolerance=0.01):
+    """Return every box/style/scroll difference between two measure-web outputs."""
+    return _measure_diffs(old, new, tolerance)
+
+
+def cmd_compare_web(args):
+    old = json.loads(Path(args.old).read_text(encoding="utf8"))
+    new = json.loads(Path(args.new).read_text(encoding="utf8"))
+    diffs = compare_web_measure(old, new, tolerance=args.tolerance)
+    if diffs:
+        for path, left, right in diffs[:40]:
+            print(f"{path}: {left!r} != {right!r}")
+        raise SystemExit(f"{len(diffs)} web measurement difference(s)")
+    print(f"OK: web measurements match within {args.tolerance:g}px")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -527,6 +580,11 @@ def main(argv=None):
     p.add_argument("--wait-ms", type=int, default=900)
     p.add_argument("--timeout", type=int, default=30)
     p.set_defaults(func=cmd_measure_web)
+    p = sub.add_parser("compare-web")
+    p.add_argument("--old", required=True)
+    p.add_argument("--new", required=True)
+    p.add_argument("--tolerance", type=float, default=0.01)
+    p.set_defaults(func=cmd_compare_web)
     args = parser.parse_args(argv)
     return args.func(args)
 

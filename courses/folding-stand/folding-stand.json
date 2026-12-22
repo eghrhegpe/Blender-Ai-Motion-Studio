@@ -1,0 +1,495 @@
+{
+  "title": "折叠支架·轴心实验",
+  "number": "15",
+  "subtitle": "同一块板，换轴心就换了运动",
+  "closing": "折板绕固定轴从平放转到竖直",
+  "summary": "闭合、半开、竖直：每次只转折板，底座和轴线不动。",
+  "view": [
+    38,
+    24
+  ],
+  "hero": [
+    -32,
+    47,
+    22
+  ],
+  "color": [
+    0.3,
+    0.67,
+    0.79
+  ],
+  "colors": {
+    "Base": [
+      0.2,
+      0.27,
+      0.38
+    ],
+    "Hinge": [
+      0.98,
+      0.64,
+      0.2
+    ],
+    "Panel": [
+      0.31,
+      0.76,
+      0.73
+    ]
+  },
+  "material": "satin",
+  "cursor": [
+    0,
+    -0.23,
+    0.06
+  ],
+  "chapters": [
+    {
+      "title": "底座落地",
+      "prep": "从空场景开始，轴心用「中点」。在 N 侧栏的「视图 → 3D 游标」把位置设为 X=0、Y=-0.23、Z=0.06 米；新物体从这里生成。",
+      "result": "底座宽 36 厘米、深 54 厘米，底面贴地。",
+      "expect": {
+        "Base": {
+          "size": [
+            0.36,
+            0.54,
+            0.036
+          ],
+          "center": [
+            0,
+            0,
+            0.018
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "cmd": "ADD",
+          "title": "在游标处添加底座坯",
+          "object": "Base",
+          "hints": [
+            "先在 N 侧栏设 3D 游标，再按 Shift+A",
+            "游标位置 (0, -0.23, 0.06)；展开网格",
+            "选择立方体；新物体从游标生成"
+          ]
+        },
+        {
+          "cmd": "S X 0.18",
+          "title": "底座宽 36 厘米"
+        },
+        {
+          "cmd": "S Y 0.27",
+          "title": "底座深 54 厘米"
+        },
+        {
+          "cmd": "S Z 0.018",
+          "title": "底座厚 3.6 厘米"
+        },
+        {
+          "cmd": "G Y 0.23",
+          "title": "沿 Y 回到场景中线"
+        },
+        {
+          "cmd": "G Z -0.042",
+          "title": "落地：中心距地 1.8 厘米"
+        }
+      ]
+    },
+    {
+      "title": "做一根可见的轴",
+      "prep": "圆柱先移到侧边缩小；把圆柱长方向从 Z 转到 X。",
+      "result": "圆柱中心回到游标，标出真正的旋转轴线；这里不建轴座与紧固件。",
+      "expect": {
+        "Base": {
+          "size": [
+            0.36,
+            0.54,
+            0.036
+          ],
+          "center": [
+            0,
+            0,
+            0.018
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "Hinge": {
+          "size": [
+            0.34,
+            0.016,
+            0.016
+          ],
+          "center": [
+            0,
+            -0.23,
+            0.06
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "cmd": "CYL",
+          "title": "添加铰轴的圆柱坯",
+          "object": "Hinge"
+        },
+        {
+          "cmd": "G X 2",
+          "title": "先移到侧边加工"
+        },
+        {
+          "cmd": "S 0.008",
+          "title": "圆柱半径缩到 8 毫米"
+        },
+        {
+          "cmd": "S Z 21.25",
+          "title": "沿 Z 拉成 34 厘米长"
+        },
+        {
+          "cmd": "R Y 90",
+          "title": "让圆柱长方向平行 X"
+        },
+        {
+          "cmd": "G X -2",
+          "title": "移回游标，标出轴线"
+        },
+        {
+          "cmd": "SMOOTH",
+          "title": "平滑圆柱表面"
+        }
+      ]
+    },
+    {
+      "title": "平放折板",
+      "prep": "保留同一游标位置，折板在中点模式下塑形。近轴边和自由边不要弄反。",
+      "result": "闭合时板面平行底座，折板的一条短边靠近轴，远端沿 +Y。",
+      "expect": {
+        "Base": {
+          "size": [
+            0.36,
+            0.54,
+            0.036
+          ],
+          "center": [
+            0,
+            0,
+            0.018
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "Hinge": {
+          "size": [
+            0.34,
+            0.016,
+            0.016
+          ],
+          "center": [
+            0,
+            -0.23,
+            0.06
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "Panel": {
+          "size": [
+            0.3,
+            0.38,
+            0.02
+          ],
+          "center": [
+            0,
+            0.198,
+            0
+          ],
+          "tol": 0.001,
+          "frame": {
+            "origin": [
+              0,
+              -0.23,
+              0.06
+            ],
+            "axes": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          },
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "cmd": "ADD",
+          "title": "添加折板坯",
+          "object": "Panel"
+        },
+        {
+          "cmd": "G X 2",
+          "title": "先把折板移到侧边"
+        },
+        {
+          "cmd": "S X 0.15",
+          "title": "折板宽 30 厘米"
+        },
+        {
+          "cmd": "S Y 0.19",
+          "title": "沿 Y 做出 38 厘米板长"
+        },
+        {
+          "cmd": "S Z 0.01",
+          "title": "折板厚 2 厘米"
+        },
+        {
+          "cmd": "G Y 0.198",
+          "title": "折板近边贴近轴线"
+        },
+        {
+          "cmd": "G X -2",
+          "title": "把折板装回底座上方"
+        }
+      ]
+    },
+    {
+      "title": "沿轴抬起一半",
+      "prep": "只选中折板。若绕「中点」，折板会在原地倾斜，不能绕铰轴展开。",
+      "result": "折板与底座成 45°，轴与底座保持原位。",
+      "expect": {
+        "Base": {
+          "size": [
+            0.36,
+            0.54,
+            0.036
+          ],
+          "center": [
+            0,
+            0,
+            0.018
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "Hinge": {
+          "size": [
+            0.34,
+            0.016,
+            0.016
+          ],
+          "center": [
+            0,
+            -0.23,
+            0.06
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "Panel": {
+          "size": [
+            0.3,
+            0.38,
+            0.02
+          ],
+          "center": [
+            0,
+            0.198,
+            0
+          ],
+          "tol": 0.001,
+          "frame": {
+            "origin": [
+              0,
+              -0.23,
+              0.06
+            ],
+            "axes": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0.7071067811865476,
+                0.7071067811865476
+              ],
+              [
+                0,
+                -0.7071067811865476,
+                0.7071067811865476
+              ]
+            ]
+          },
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "cmd": "PIVOT CURSOR",
+          "title": "把轴心改为 3D 游标"
+        },
+        {
+          "cmd": "R X 45",
+          "title": "沿全局 X 抬起 45 度"
+        }
+      ]
+    },
+    {
+      "title": "打开至竖直",
+      "prep": "保持游标轴心和全局 X，再转 45°；观察移动的是自由边，不是轴。",
+      "result": "折板竖直。恢复中点模式，以免下一件物体的变换还绕这个轴。",
+      "expect": {
+        "Base": {
+          "size": [
+            0.36,
+            0.54,
+            0.036
+          ],
+          "center": [
+            0,
+            0,
+            0.018
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "Hinge": {
+          "size": [
+            0.34,
+            0.016,
+            0.016
+          ],
+          "center": [
+            0,
+            -0.23,
+            0.06
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "Panel": {
+          "size": [
+            0.3,
+            0.38,
+            0.02
+          ],
+          "center": [
+            0,
+            0.198,
+            0
+          ],
+          "tol": 0.001,
+          "frame": {
+            "origin": [
+              0,
+              -0.23,
+              0.06
+            ],
+            "axes": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                -1,
+                0
+              ]
+            ]
+          },
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "cmd": "R X 45",
+          "title": "沿同一根轴转到竖直"
+        },
+        {
+          "cmd": "PIVOT MEDIAN",
+          "title": "恢复中点轴心"
+        }
+      ]
+    }
+  ]
+}

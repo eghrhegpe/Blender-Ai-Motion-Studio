@@ -883,7 +883,7 @@ class PerfContractTest(unittest.TestCase):
             def no_color_reuse(*args,**kwargs):
                 kwargs['reuse_live']=False
                 return original_render(*args,**kwargs)
-            with patch.object(gpu,"render",no_color_reuse):
+            with patch.object(gpu,"_TERMINAL_FRAME_ENABLED",False),patch.object(gpu,"render",no_color_reuse):
                 with patch.object(cut, "_transition_anchor", cut.shot):
                     expected, old = render_frames()
                 anchor.cache_clear()
@@ -921,7 +921,8 @@ class PerfContractTest(unittest.TestCase):
         cut.viewport = original_viewport.__wrapped__  # bypass lru_cache: the injected regression
         self.gpu.render = uncached_render
         try:
-            measured = pp.scenario_static_shot(cut, self.perf, frames=5)
+            with patch.object(self.gpu,"_TERMINAL_FRAME_ENABLED",False):
+                measured = pp.scenario_static_shot(cut, self.perf, frames=5)
         finally:
             cut.viewport = original_viewport
             self.gpu.render = original_render
@@ -977,6 +978,7 @@ class PerfContractTest(unittest.TestCase):
 
         def reloading_font(size, bold=True):
             typeface.font.cache_clear()  # injected regression: reload typeface every draw
+            typeface._resolved_font.cache_clear()  # theme indirection also caches actual font
             return original_film(size, bold)
 
         cut.font = reloading_font

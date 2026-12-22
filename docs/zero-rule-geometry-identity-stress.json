@@ -1,0 +1,1396 @@
+{
+ "schema": 1,
+ "purpose": "zero-rule round-6 geometric structure identity counterfactual stress",
+ "training": "none",
+ "mode": "shadow",
+ "blocking": false,
+ "base_root": "/tmp/zero_round4",
+ "tested_code_sha256": {
+  "engine/zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
+  "engine/zero_rule_l2.py": "e64e96e698cbb8bc1d3e42baad27e77394d40c9de5e9e3e54c5c6a16a467fe22",
+  "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
+  "scripts/zero_rule_shadow.py": "abcc3792403e769ec06180680cf21b97dd9494b9178cf497fe9a756450131471",
+  "scripts/zero_rule_geometry_identity_stress.py": "f15eb88d983fdde63a8e991b2ca6681289a1df35727b598e8f16e4a61744852d"
+ },
+ "forbidden_token_hits": [],
+ "valid_states": [
+  "pass",
+  "fail",
+  "uncertain",
+  "not_applicable"
+ ],
+ "welded_assembly": {
+  "rows": [
+   {
+    "case": "independent_assembly",
+    "expected_role_preserved": true,
+    "role_preserved": true,
+    "passed": true,
+    "parts": 4,
+    "analyzed_parts": 4,
+    "structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "structural_codes_not_applicable": 0,
+    "states": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "bearing": 0,
+    "supports": [
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "changes": [],
+    "note": "baseline 4 disconnected components"
+   },
+   {
+    "case": "object_merged_not_welded",
+    "expected_role_preserved": true,
+    "role_preserved": true,
+    "passed": true,
+    "parts": 1,
+    "analyzed_parts": 4,
+    "structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "structural_codes_not_applicable": 0,
+    "states": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "bearing": 0,
+    "supports": [
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "changes": [],
+    "note": "one Blender object, still 4 triangle-connected islands (round-5 control)"
+   },
+   {
+    "case": "welded_union_all",
+    "expected_role_preserved": true,
+    "role_preserved": false,
+    "passed": false,
+    "parts": 1,
+    "analyzed_parts": 1,
+    "structural_status": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "part_connection": "not_applicable",
+     "grounding": "not_applicable"
+    },
+    "structural_codes_not_applicable": 4,
+    "states": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "part_connection": "not_applicable",
+     "grounding": "not_applicable"
+    },
+    "bearing": null,
+    "supports": [
+     [
+      0
+     ]
+    ],
+    "changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "note": "voxel boolean union: one connected watertight mesh, same structural shape"
+   },
+   {
+    "case": "welded_bearing_with_left_support",
+    "expected_role_preserved": true,
+    "role_preserved": false,
+    "passed": false,
+    "parts": 2,
+    "analyzed_parts": 2,
+    "structural_status": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "part_connection": "not_applicable",
+     "grounding": "not_applicable"
+    },
+    "structural_codes_not_applicable": 4,
+    "states": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "part_connection": "not_applicable",
+     "grounding": "not_applicable"
+    },
+    "bearing": null,
+    "supports": [
+     [
+      0,
+      1
+     ]
+    ],
+    "changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "note": "partial weld: tabletop + left leg + beam become one component"
+   }
+  ],
+  "role_preserved_rows": 2,
+  "welded_single_component_analyzed_parts": 1,
+  "welded_structural_na_count": 4,
+  "partial_weld_structural_na_count": 4,
+  "welded_structure_identity_recovered": false,
+  "fixture_states": {
+   "base_geometry_health": "pass",
+   "local_thickness": "pass",
+   "local_wall_thickness": "pass",
+   "bearing_surface": "pass",
+   "support_structure": "pass",
+   "grounding": "pass",
+   "part_connection": "pass"
+  },
+  "fixture_triangle_counts": {
+   "independent": 48,
+   "welded_union": 2348
+  }
+ },
+ "topology_representation": {
+  "rows": [
+   {
+    "case": "synthetic_table",
+    "operation": "retriangulate_triangle_centroid_fan",
+    "passed": true,
+    "role_preserved": true,
+    "wall_status": "pass",
+    "base_wall_status": "pass",
+    "triangles_before": 48,
+    "triangles_after": 144,
+    "analyzed_parts_before": 4,
+    "analyzed_parts_after": 4,
+    "elapsed_ms": 16.258,
+    "changes": []
+   },
+   {
+    "case": "synthetic_table",
+    "operation": "subdivide_each_triangle_1_to_4",
+    "passed": true,
+    "role_preserved": true,
+    "wall_status": "pass",
+    "base_wall_status": "pass",
+    "triangles_before": 48,
+    "triangles_after": 192,
+    "analyzed_parts_before": 4,
+    "analyzed_parts_after": 4,
+    "elapsed_ms": 14.248,
+    "changes": []
+   },
+   {
+    "case": "synthetic_table",
+    "operation": "voxel_remesh_parts_res_0.1",
+    "passed": true,
+    "role_preserved": true,
+    "wall_status": "pass",
+    "base_wall_status": "pass",
+    "triangles_before": 48,
+    "triangles_after": 2420,
+    "analyzed_parts_before": 4,
+    "analyzed_parts_after": 4,
+    "elapsed_ms": 67.528,
+    "changes": []
+   },
+   {
+    "case": "chair",
+    "operation": "retriangulate_triangle_centroid_fan",
+    "passed": true,
+    "role_preserved": true,
+    "wall_status": "pass",
+    "base_wall_status": "pass",
+    "triangles_before": 144,
+    "triangles_after": 432,
+    "analyzed_parts_before": 6,
+    "analyzed_parts_after": 6,
+    "elapsed_ms": 23.65,
+    "changes": []
+   },
+   {
+    "case": "chair",
+    "operation": "subdivide_each_triangle_1_to_4",
+    "passed": true,
+    "role_preserved": true,
+    "wall_status": "pass",
+    "base_wall_status": "pass",
+    "triangles_before": 144,
+    "triangles_after": 576,
+    "analyzed_parts_before": 6,
+    "analyzed_parts_after": 6,
+    "elapsed_ms": 22.021,
+    "changes": []
+   },
+   {
+    "case": "desk",
+    "operation": "retriangulate_triangle_centroid_fan",
+    "passed": true,
+    "role_preserved": true,
+    "wall_status": "pass",
+    "base_wall_status": "pass",
+    "triangles_before": 304,
+    "triangles_after": 912,
+    "analyzed_parts_before": 8,
+    "analyzed_parts_after": 8,
+    "elapsed_ms": 131.155,
+    "changes": []
+   },
+   {
+    "case": "desk",
+    "operation": "subdivide_each_triangle_1_to_4",
+    "passed": true,
+    "role_preserved": true,
+    "wall_status": "pass",
+    "base_wall_status": "pass",
+    "triangles_before": 304,
+    "triangles_after": 1216,
+    "analyzed_parts_before": 8,
+    "analyzed_parts_after": 8,
+    "elapsed_ms": 62.385,
+    "changes": []
+   },
+   {
+    "case": "nightstand",
+    "operation": "retriangulate_triangle_centroid_fan",
+    "passed": true,
+    "role_preserved": true,
+    "wall_status": "pass",
+    "base_wall_status": "pass",
+    "triangles_before": 200,
+    "triangles_after": 600,
+    "analyzed_parts_before": 4,
+    "analyzed_parts_after": 4,
+    "elapsed_ms": 276.432,
+    "changes": []
+   },
+   {
+    "case": "nightstand",
+    "operation": "subdivide_each_triangle_1_to_4",
+    "passed": true,
+    "role_preserved": true,
+    "wall_status": "pass",
+    "base_wall_status": "pass",
+    "triangles_before": 200,
+    "triangles_after": 800,
+    "analyzed_parts_before": 4,
+    "analyzed_parts_after": 4,
+    "elapsed_ms": 105.323,
+    "changes": []
+   },
+   {
+    "case": "lamp",
+    "operation": "retriangulate_triangle_centroid_fan",
+    "passed": true,
+    "role_preserved": true,
+    "wall_status": "fail",
+    "base_wall_status": "fail",
+    "triangles_before": 4724,
+    "triangles_after": 14172,
+    "analyzed_parts_before": 4,
+    "analyzed_parts_after": 4,
+    "elapsed_ms": 710.573,
+    "changes": []
+   },
+   {
+    "case": "lamp",
+    "operation": "subdivide_each_triangle_1_to_4",
+    "passed": true,
+    "role_preserved": true,
+    "wall_status": "fail",
+    "base_wall_status": "fail",
+    "triangles_before": 4724,
+    "triangles_after": 18896,
+    "analyzed_parts_before": 4,
+    "analyzed_parts_after": 4,
+    "elapsed_ms": 681.346,
+    "changes": []
+   },
+   {
+    "case": "shelf",
+    "operation": "retriangulate_triangle_centroid_fan",
+    "passed": true,
+    "role_preserved": true,
+    "wall_status": "fail",
+    "base_wall_status": "fail",
+    "triangles_before": 120,
+    "triangles_after": 360,
+    "analyzed_parts_before": 6,
+    "analyzed_parts_after": 6,
+    "elapsed_ms": 41.747,
+    "changes": []
+   },
+   {
+    "case": "shelf",
+    "operation": "subdivide_each_triangle_1_to_4",
+    "passed": true,
+    "role_preserved": true,
+    "wall_status": "fail",
+    "base_wall_status": "fail",
+    "triangles_before": 120,
+    "triangles_after": 480,
+    "analyzed_parts_before": 6,
+    "analyzed_parts_after": 6,
+    "elapsed_ms": 42.006,
+    "changes": []
+   }
+  ],
+  "passed": 13,
+  "total": 13
+ },
+ "posture_and_gravity": {
+  "rows": [
+   {
+    "case": "synthetic_table",
+    "rotation": "rx45",
+    "tilt_relative_to_world_up": true,
+    "co_rotated_up": [
+     0.0,
+     -0.7071067811865475,
+     0.7071067811865476
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": false,
+    "fixed_world_up_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "supports"
+    ],
+    "fixed_world_up_bearing": 3,
+    "base_bearing": 0,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "synthetic_table",
+    "rotation": "ry45",
+    "tilt_relative_to_world_up": true,
+    "co_rotated_up": [
+     0.7071067811865475,
+     0.0,
+     0.7071067811865476
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": false,
+    "fixed_world_up_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_up_bearing": null,
+    "base_bearing": 0,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "part_connection": "not_applicable",
+     "grounding": "not_applicable"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "synthetic_table",
+    "rotation": "rz90",
+    "tilt_relative_to_world_up": false,
+    "co_rotated_up": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": true,
+    "fixed_world_up_changes": [],
+    "fixed_world_up_bearing": 0,
+    "base_bearing": 0,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "chair",
+    "rotation": "rx45",
+    "tilt_relative_to_world_up": true,
+    "co_rotated_up": [
+     0.0,
+     -0.7071067811865475,
+     0.7071067811865476
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": false,
+    "fixed_world_up_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_up_bearing": null,
+    "base_bearing": 0,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "part_connection": "not_applicable",
+     "grounding": "not_applicable"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "chair",
+    "rotation": "ry45",
+    "tilt_relative_to_world_up": true,
+    "co_rotated_up": [
+     0.7071067811865475,
+     0.0,
+     0.7071067811865476
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": false,
+    "fixed_world_up_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_up_bearing": null,
+    "base_bearing": 0,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "part_connection": "not_applicable",
+     "grounding": "not_applicable"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "chair",
+    "rotation": "rz90",
+    "tilt_relative_to_world_up": false,
+    "co_rotated_up": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": true,
+    "fixed_world_up_changes": [],
+    "fixed_world_up_bearing": 0,
+    "base_bearing": 0,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "desk",
+    "rotation": "rx45",
+    "tilt_relative_to_world_up": true,
+    "co_rotated_up": [
+     0.0,
+     -0.7071067811865475,
+     0.7071067811865476
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": false,
+    "fixed_world_up_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_up_bearing": null,
+    "base_bearing": 7,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "part_connection": "not_applicable",
+     "grounding": "not_applicable"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "desk",
+    "rotation": "ry45",
+    "tilt_relative_to_world_up": true,
+    "co_rotated_up": [
+     0.7071067811865475,
+     0.0,
+     0.7071067811865476
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": false,
+    "fixed_world_up_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_up_bearing": null,
+    "base_bearing": 7,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "part_connection": "not_applicable",
+     "grounding": "not_applicable"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "desk",
+    "rotation": "rz90",
+    "tilt_relative_to_world_up": false,
+    "co_rotated_up": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": true,
+    "fixed_world_up_changes": [],
+    "fixed_world_up_bearing": 7,
+    "base_bearing": 7,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "nightstand",
+    "rotation": "rx45",
+    "tilt_relative_to_world_up": true,
+    "co_rotated_up": [
+     0.0,
+     -0.7071067811865475,
+     0.7071067811865476
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": false,
+    "fixed_world_up_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_up_bearing": null,
+    "base_bearing": 3,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "part_connection": "not_applicable",
+     "grounding": "not_applicable"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "nightstand",
+    "rotation": "ry45",
+    "tilt_relative_to_world_up": true,
+    "co_rotated_up": [
+     0.7071067811865475,
+     0.0,
+     0.7071067811865476
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": false,
+    "fixed_world_up_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_up_bearing": null,
+    "base_bearing": 3,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "part_connection": "not_applicable",
+     "grounding": "not_applicable"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "nightstand",
+    "rotation": "rz90",
+    "tilt_relative_to_world_up": false,
+    "co_rotated_up": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": true,
+    "fixed_world_up_changes": [],
+    "fixed_world_up_bearing": 3,
+    "base_bearing": 3,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "lamp",
+    "rotation": "rx45",
+    "tilt_relative_to_world_up": true,
+    "co_rotated_up": [
+     0.0,
+     -0.7071067811865475,
+     0.7071067811865476
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": false,
+    "fixed_world_up_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_up_bearing": null,
+    "base_bearing": 3,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "part_connection": "not_applicable",
+     "grounding": "not_applicable"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "lamp",
+    "rotation": "ry45",
+    "tilt_relative_to_world_up": true,
+    "co_rotated_up": [
+     0.7071067811865475,
+     0.0,
+     0.7071067811865476
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": false,
+    "fixed_world_up_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_up_bearing": null,
+    "base_bearing": 3,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "part_connection": "not_applicable",
+     "grounding": "not_applicable"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "lamp",
+    "rotation": "rz90",
+    "tilt_relative_to_world_up": false,
+    "co_rotated_up": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": true,
+    "fixed_world_up_changes": [],
+    "fixed_world_up_bearing": 3,
+    "base_bearing": 3,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "shelf",
+    "rotation": "rx45",
+    "tilt_relative_to_world_up": true,
+    "co_rotated_up": [
+     0.0,
+     -0.7071067811865475,
+     0.7071067811865476
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": false,
+    "fixed_world_up_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_up_bearing": null,
+    "base_bearing": 4,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "part_connection": "not_applicable",
+     "grounding": "not_applicable"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "shelf",
+    "rotation": "ry45",
+    "tilt_relative_to_world_up": true,
+    "co_rotated_up": [
+     0.7071067811865475,
+     0.0,
+     0.7071067811865476
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": false,
+    "fixed_world_up_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_up_bearing": null,
+    "base_bearing": 4,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "part_connection": "not_applicable",
+     "grounding": "not_applicable"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   },
+   {
+    "case": "shelf",
+    "rotation": "rz90",
+    "tilt_relative_to_world_up": false,
+    "co_rotated_up": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "fixed_world_up_role_preserved": true,
+    "fixed_world_up_changes": [],
+    "fixed_world_up_bearing": 4,
+    "base_bearing": 4,
+    "fixed_world_up_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "base_structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    }
+   }
+  ],
+  "co_rotated_passed": 18,
+  "co_rotated_total": 18,
+  "fixed_world_tilt_preserved": 0,
+  "fixed_world_tilt_total": 12,
+  "fixed_world_tilt_all_not_applicable": 11,
+  "fixed_world_tilt_wrong_bearing": 1,
+  "yaw_fixed_world_passed": 6,
+  "yaw_fixed_world_total": 6,
+  "gravity_frame_note": "共转 up 检验体坐标固有语义；固定世界 up 检验重力相对支撑。当前分析器只有一个坐标系，不能同时分别报告两者。",
+  "hanging_structure": {
+   "states": {
+    "base_geometry_health": "pass",
+    "local_thickness": "pass",
+    "local_wall_thickness": "pass",
+    "bearing_surface": "pass",
+    "support_structure": "not_applicable",
+    "grounding": "not_applicable",
+    "part_connection": "not_applicable",
+    "overhead_attachment": "pass"
+   },
+   "structural_status": {
+    "bearing_surface": "pass",
+    "support_structure": "not_applicable",
+    "part_connection": "not_applicable",
+    "grounding": "not_applicable"
+   },
+   "suspension_recognized_as_supported": false,
+   "limitation": "支撑模型只寻找承载面下方接地支撑，不含上方悬挂受拉构件；无独立下方支撑时显式标记 not_applicable 而不是 fail"
+  },
+  "slanted_supports": {
+   "states": {
+    "base_geometry_health": "pass",
+    "local_thickness": "pass",
+    "local_wall_thickness": "pass",
+    "bearing_surface": "pass",
+    "support_structure": "pass",
+    "grounding": "pass",
+    "part_connection": "pass"
+   },
+   "relations": [
+    "touching",
+    "touching",
+    "touching",
+    "touching"
+   ],
+   "passed": true,
+   "note": "倾斜但精确接触承载面与地面的支撑腿仍可识别"
+  }
+ },
+ "fragments_and_decision": {
+  "rows": [
+   {
+    "case": "duplicate_faces_all_parts",
+    "expected_role_preserved": true,
+    "role_preserved": true,
+    "passed": true,
+    "structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "wall_status": "uncertain",
+    "non_manifold_edges": 72,
+    "note": "重复面保持结构角色，但壁厚拓扑显式降为 uncertain，可信度下降"
+   },
+   {
+    "case": "decorative_cube_on_tabletop",
+    "expected_role_preserved": true,
+    "role_preserved": true,
+    "passed": true,
+    "structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "auxiliary_parts": [],
+    "note": "近处装饰未接地，不进入支撑组"
+   },
+   {
+    "case": "decorative_far_object",
+    "expected_role_preserved": true,
+    "role_preserved": true,
+    "passed": true,
+    "structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "auxiliary_parts": [
+     "part_5"
+    ],
+    "note": "远处装饰进入 auxiliary_parts 隔离，不计入地面/支撑"
+   },
+   {
+    "case": "segmented_bearing_4_tiles_with_beam",
+    "expected_role_preserved": true,
+    "role_preserved": true,
+    "passed": true,
+    "structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "bearing_selected": "part_1",
+    "bearing_group": [
+     "part_1",
+     "part_2",
+     "part_3",
+     "part_4"
+    ],
+    "support_groups": [
+     {
+      "part": "part_5+part_6+part_7",
+      "members": [
+       "part_5",
+       "part_6",
+       "part_7"
+      ],
+      "bottom_z": 0.0,
+      "top_z": 1.0
+     }
+    ],
+    "changes": [],
+    "note": "4 块分段桌面单块小于横梁，但合成承载面总面积更大；主承载面选为 4 块合成组（tile source index 独立重编号，结构角色语义保持）"
+   },
+   {
+    "case": "segmented_bearing_4_tiles_without_beam",
+    "expected_role_preserved": true,
+    "role_preserved": true,
+    "passed": true,
+    "structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "bearing_selected": "part_1",
+    "bearing_group": [
+     "part_1",
+     "part_2",
+     "part_3",
+     "part_4"
+    ],
+    "note": "无更大竞争水平单板时，合成承载面分组可形成"
+   },
+   {
+    "case": "segmented_left_leg_4_touching_segments",
+    "expected_role_preserved": true,
+    "role_preserved": true,
+    "passed": true,
+    "structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "support_groups": [
+     {
+      "part": "part_2+part_3+part_4+part_5+part_6+part_7",
+      "members": [
+       "part_2",
+       "part_3",
+       "part_4",
+       "part_5",
+       "part_6",
+       "part_7"
+      ],
+      "bottom_z": 0.0,
+      "top_z": 1.0
+     }
+    ],
+    "bearing_selected": "part_1",
+    "note": "堆叠接触分段保持同一支撑组；成员数量变化但角色保持"
+   },
+   {
+    "case": "tiny_gap_0.0",
+    "expected_role_preserved": true,
+    "role_preserved": true,
+    "passed": true,
+    "structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "gap_detail": {
+     "delta_m": 0.0,
+     "delta_ratio_to_contact_tol": 0.0,
+     "contact_tolerance": 0.028355,
+     "relation": "touching",
+     "gap_m": 0.0,
+     "gap_ratio": 0.0,
+     "part_connection_status": "pass",
+     "passed": true
+    },
+    "note": "几何容差带；非课程专属阈值"
+   },
+   {
+    "case": "tiny_gap_0.001",
+    "expected_role_preserved": true,
+    "role_preserved": true,
+    "passed": true,
+    "structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "gap_detail": {
+     "delta_m": 0.001,
+     "delta_ratio_to_contact_tol": 0.035,
+     "contact_tolerance": 0.028355,
+     "relation": "touching",
+     "gap_m": 0.001,
+     "gap_ratio": 0.0353,
+     "part_connection_status": "pass",
+     "passed": true
+    },
+    "note": "几何容差带；非课程专属阈值"
+   },
+   {
+    "case": "tiny_gap_0.01",
+    "expected_role_preserved": true,
+    "role_preserved": true,
+    "passed": true,
+    "structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "gap_detail": {
+     "delta_m": 0.01,
+     "delta_ratio_to_contact_tol": 0.353,
+     "contact_tolerance": 0.028355,
+     "relation": "touching",
+     "gap_m": 0.01,
+     "gap_ratio": 0.3527,
+     "part_connection_status": "pass",
+     "passed": true
+    },
+    "note": "几何容差带；非课程专属阈值"
+   },
+   {
+    "case": "tiny_gap_0.02",
+    "expected_role_preserved": true,
+    "role_preserved": true,
+    "passed": true,
+    "structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "gap_detail": {
+     "delta_m": 0.02,
+     "delta_ratio_to_contact_tol": 0.705,
+     "contact_tolerance": 0.028355,
+     "relation": "touching",
+     "gap_m": 0.02,
+     "gap_ratio": 0.7053,
+     "part_connection_status": "pass",
+     "passed": true
+    },
+    "note": "几何容差带；非课程专属阈值"
+   },
+   {
+    "case": "tiny_gap_0.028",
+    "expected_role_preserved": true,
+    "role_preserved": true,
+    "passed": true,
+    "structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "pass",
+     "grounding": "pass"
+    },
+    "gap_detail": {
+     "delta_m": 0.028,
+     "delta_ratio_to_contact_tol": 0.987,
+     "contact_tolerance": 0.028355,
+     "relation": "touching",
+     "gap_m": 0.028,
+     "gap_ratio": 0.9875,
+     "part_connection_status": "pass",
+     "passed": true
+    },
+    "note": "几何容差带；非课程专属阈值"
+   },
+   {
+    "case": "tiny_gap_0.029",
+    "expected_role_preserved": false,
+    "role_preserved": false,
+    "passed": true,
+    "structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "fail",
+     "grounding": "pass"
+    },
+    "gap_detail": {
+     "delta_m": 0.029,
+     "delta_ratio_to_contact_tol": 1.023,
+     "contact_tolerance": 0.028355,
+     "relation": "near_gap",
+     "gap_m": 0.029,
+     "gap_ratio": 1.0228,
+     "part_connection_status": "fail",
+     "passed": true
+    },
+    "note": "几何容差带；非课程专属阈值"
+   },
+   {
+    "case": "tiny_gap_0.03",
+    "expected_role_preserved": false,
+    "role_preserved": false,
+    "passed": true,
+    "structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "fail",
+     "grounding": "pass"
+    },
+    "gap_detail": {
+     "delta_m": 0.03,
+     "delta_ratio_to_contact_tol": 1.058,
+     "contact_tolerance": 0.028355,
+     "relation": "near_gap",
+     "gap_m": 0.03,
+     "gap_ratio": 1.058,
+     "part_connection_status": "fail",
+     "passed": true
+    },
+    "note": "几何容差带；非课程专属阈值"
+   },
+   {
+    "case": "tiny_gap_0.05",
+    "expected_role_preserved": false,
+    "role_preserved": false,
+    "passed": true,
+    "structural_status": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "part_connection": "fail",
+     "grounding": "pass"
+    },
+    "gap_detail": {
+     "delta_m": 0.05,
+     "delta_ratio_to_contact_tol": 1.763,
+     "contact_tolerance": 0.028355,
+     "relation": "near_gap",
+     "gap_m": 0.05,
+     "gap_ratio": 1.7634,
+     "part_connection_status": "fail",
+     "passed": true
+    },
+    "note": "几何容差带；非课程专属阈值"
+   }
+  ],
+  "gap_sweep": [
+   {
+    "delta_m": 0.0,
+    "delta_ratio_to_contact_tol": 0.0,
+    "contact_tolerance": 0.028355,
+    "relation": "touching",
+    "gap_m": 0.0,
+    "gap_ratio": 0.0,
+    "part_connection_status": "pass",
+    "passed": true
+   },
+   {
+    "delta_m": 0.001,
+    "delta_ratio_to_contact_tol": 0.035,
+    "contact_tolerance": 0.028355,
+    "relation": "touching",
+    "gap_m": 0.001,
+    "gap_ratio": 0.0353,
+    "part_connection_status": "pass",
+    "passed": true
+   },
+   {
+    "delta_m": 0.01,
+    "delta_ratio_to_contact_tol": 0.353,
+    "contact_tolerance": 0.028355,
+    "relation": "touching",
+    "gap_m": 0.01,
+    "gap_ratio": 0.3527,
+    "part_connection_status": "pass",
+    "passed": true
+   },
+   {
+    "delta_m": 0.02,
+    "delta_ratio_to_contact_tol": 0.705,
+    "contact_tolerance": 0.028355,
+    "relation": "touching",
+    "gap_m": 0.02,
+    "gap_ratio": 0.7053,
+    "part_connection_status": "pass",
+    "passed": true
+   },
+   {
+    "delta_m": 0.028,
+    "delta_ratio_to_contact_tol": 0.987,
+    "contact_tolerance": 0.028355,
+    "relation": "touching",
+    "gap_m": 0.028,
+    "gap_ratio": 0.9875,
+    "part_connection_status": "pass",
+    "passed": true
+   },
+   {
+    "delta_m": 0.029,
+    "delta_ratio_to_contact_tol": 1.023,
+    "contact_tolerance": 0.028355,
+    "relation": "near_gap",
+    "gap_m": 0.029,
+    "gap_ratio": 1.0228,
+    "part_connection_status": "fail",
+    "passed": true
+   },
+   {
+    "delta_m": 0.03,
+    "delta_ratio_to_contact_tol": 1.058,
+    "contact_tolerance": 0.028355,
+    "relation": "near_gap",
+    "gap_m": 0.03,
+    "gap_ratio": 1.058,
+    "part_connection_status": "fail",
+    "passed": true
+   },
+   {
+    "delta_m": 0.05,
+    "delta_ratio_to_contact_tol": 1.763,
+    "contact_tolerance": 0.028355,
+    "relation": "near_gap",
+    "gap_m": 0.05,
+    "gap_ratio": 1.7634,
+    "part_connection_status": "fail",
+    "passed": true
+   }
+  ],
+  "passed": 14,
+  "total": 14,
+  "duplicate_face_wall_trust_degraded": true,
+  "segmented_bearing_role_preserved": true,
+  "tiny_gap_transition_ok": true,
+  "contact_tolerance": 0.028355,
+  "role_preservation_rate": 1.0
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "blind_top_flare",
+  "group": "blind",
+  "split_note": "第七轮边界盲测：仅使用既有位置/宽度/偏斜/跨度 token 的未测组合，首次运行不调采样或反馈参数",
+  "title": "顶扩喇叭落地灯",
+  "object": "顶扩喇叭落地灯",
+  "number": "17",
+  "subtitle": "上端陡扩与长直底段",
+  "closing": "顶扩陡增 · 边界盲测",
+  "summary": "只声明顶部陡扩的单调外扩意图，首次运行直接使用统一C反馈，检测上端高曲率区能否稳定收敛",
+  "symmetry": "rotational",
+  "shape": {
+    "height": 1.2,
+    "base_z": 0.02,
+    "base_radius": 0.2,
+    "top_radius": 0.42,
+    "wall": 0.02,
+    "segments": 32,
+    "features": [
+      {
+        "type": "flare",
+        "skew": "top"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "goblet_intent",
+  "object": "意图高脚花器",
+  "description": "五个造型意图驱动的 FILL 高脚花器：只描述总体比例、杯脚、细梗、杯腹、杯口，由规划器决定控制环数量/位置、最大半径出现高度、曲率过渡与细分偏差补偿。",
+  "meta": {
+    "title": "高脚花器",
+    "number": "08",
+    "subtitle": "五个造型意图推出控制环与课程",
+    "closing": "青釉细梗 · 五个意图收成杯",
+    "summary": "只声明总体比例、杯脚、细梗、杯腹与杯口五个造型意图，规划器分配控制环并逐轮补偿细分偏差",
+    "color": [0.22, 0.51, 0.58],
+    "material": "glaze",
+    "view": [18, 16],
+    "hero": [-8, 18, 16]
+  },
+  "intent": {
+    "proportion": {"total_height": 1.86, "floor_z": 0.02, "base_radius": 0.55, "max_radius": 0.59, "wall": 0.02, "segments": 32},
+    "foot": {"style": "wide_stable", "height": 0.11, "top_radius": 0.37},
+    "stem": {"style": "waisted", "waist_radius": 0.085, "top_radius": 0.14},
+    "belly": {"style": "full_lower_necked", "neck_radius": 0.503},
+    "rim": {"style": "slight_flare", "radius": 0.52},
+    "layout": {"stem_top_fraction": 0.40, "waist_fraction": 0.45, "belly_peak_fraction": 0.51, "neck_band": 0.08},
+    "sampling": {"chord_tol": 0.012, "min_dz": 0.055, "accept_tol": 0.012, "max_rings": 22},
+    "subsurf": 1,
+    "offset": -1,
+    "probes": {
+      "fill": [
+        {"name": "杯口开放并直达杯底", "from": [0, 0, 2.2], "dir": [0, 0, -1], "tol": 0.01},
+        {"name": "杯底已封闭", "from": [0, 0, -0.3], "dir": [0, 0, 1], "tol": 0.01},
+        {"name": "控制网格单层杯壁", "from": [0, 0, 1.32], "dir": [1, 0, 0], "tol": 0.01}
+      ],
+      "finish": [
+        {"name": "杯口开放且内腔到底", "from": [0, 0, 2.2], "dir": [0, 0, -1], "tol": 0.01},
+        {"name": "杯底封闭并有双层壁", "from": [0, 0, -0.3], "dir": [0, 0, 1], "tol": 0.01},
+        {"name": "杯腹壁厚约 0.02 m（+X）", "from": [0, 0, 1.32], "dir": [1, 0, 0], "tol": 0.01},
+        {"name": "杯腹壁厚约 0.02 m（-X）", "from": [0, 0, 1.32], "dir": [-1, 0, 0], "tol": 0.01}
+      ]
+    }
+  }
+}

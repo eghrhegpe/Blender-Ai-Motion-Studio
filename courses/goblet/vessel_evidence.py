@@ -49,6 +49,7 @@ CONTRACT = {
         "graph_is_path": True,
         "angular_uniform": True,
         "radial_rel_std_max": 0.02,
+        "profile_corridor": {"rel_tol": 0.15},
         "semantic": [
             {"label": "底面", "z": 0.02, "r": 0.55, "tol_z": 0.015, "tol_r": 0.015},
             {"label": "杯脚肩部", "z": 0.13, "r": 0.37, "tol_z": 0.015, "tol_r": 0.015},

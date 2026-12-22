@@ -1,0 +1,678 @@
+{
+ "schema": 1,
+ "purpose": "zero-rule round-9 dual-frame intrinsic-structure vs gravity-support semantics",
+ "training": "none",
+ "mode": "shadow",
+ "blocking": false,
+ "base_root": "/tmp/zero_round4",
+ "tested_code_sha256": {
+  "engine/zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
+  "engine/zero_rule_l2.py": "e64e96e698cbb8bc1d3e42baad27e77394d40c9de5e9e3e54c5c6a16a467fe22",
+  "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
+  "scripts/zero_rule_shadow.py": "abcc3792403e769ec06180680cf21b97dd9494b9178cf497fe9a756450131471",
+  "scripts/zero_rule_dual_frame_stress.py": "5de459d8e933cdfaff5e52f3f7304de9d4430830df9c5fb6c4edeb781411fbd8"
+ },
+ "forbidden_token_hits": [],
+ "thresholds": {
+  "PLATE_ASPECT_MAX": 0.15,
+  "THIN_ASPECT_MIN": 0.02,
+  "HORIZONTAL_PLATE_MAX": 0.15,
+  "THIN_WALL_RATIO_MIN": 0.015,
+  "GROUND_FRAC": 0.02,
+  "CONTACT_FRAC": 0.01,
+  "NEAR_GAP_FACTOR": 5.0
+ },
+ "dual_frame": {
+  "rows": [
+   {
+    "model": "synthetic_table",
+    "rotation": "rx45",
+    "frame_split": true,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": false,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "divergent_codes": [],
+    "divergent_role_keys": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "supports"
+    ],
+    "intrinsic_bearing": "part_1",
+    "gravity_bearing": "part_4",
+    "roles_equal": false,
+    "elapsed_ms": 15.455,
+    "blocking": false
+   },
+   {
+    "model": "synthetic_table",
+    "rotation": "ry45",
+    "frame_split": true,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": false,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "grounding": "not_applicable",
+     "part_connection": "not_applicable"
+    },
+    "divergent_codes": [
+     "bearing_surface",
+     "support_structure",
+     "grounding",
+     "part_connection"
+    ],
+    "divergent_role_keys": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "intrinsic_bearing": "part_1",
+    "gravity_bearing": null,
+    "roles_equal": false,
+    "elapsed_ms": 31.006,
+    "blocking": false
+   },
+   {
+    "model": "synthetic_table",
+    "rotation": "rz90",
+    "frame_split": false,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": true,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "divergent_codes": [],
+    "divergent_role_keys": [],
+    "intrinsic_bearing": "part_1",
+    "gravity_bearing": "part_1",
+    "roles_equal": true,
+    "elapsed_ms": 13.072,
+    "blocking": false
+   },
+   {
+    "model": "chair",
+    "rotation": "rx45",
+    "frame_split": true,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": false,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "grounding": "not_applicable",
+     "part_connection": "not_applicable"
+    },
+    "divergent_codes": [
+     "bearing_surface",
+     "support_structure",
+     "grounding",
+     "part_connection"
+    ],
+    "divergent_role_keys": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "intrinsic_bearing": "part_1",
+    "gravity_bearing": null,
+    "roles_equal": false,
+    "elapsed_ms": 49.222,
+    "blocking": false
+   },
+   {
+    "model": "chair",
+    "rotation": "ry45",
+    "frame_split": true,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": false,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "grounding": "not_applicable",
+     "part_connection": "not_applicable"
+    },
+    "divergent_codes": [
+     "bearing_surface",
+     "support_structure",
+     "grounding",
+     "part_connection"
+    ],
+    "divergent_role_keys": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "intrinsic_bearing": "part_1",
+    "gravity_bearing": null,
+    "roles_equal": false,
+    "elapsed_ms": 50.0,
+    "blocking": false
+   },
+   {
+    "model": "chair",
+    "rotation": "rz90",
+    "frame_split": false,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": true,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "divergent_codes": [],
+    "divergent_role_keys": [],
+    "intrinsic_bearing": "part_1",
+    "gravity_bearing": "part_1",
+    "roles_equal": true,
+    "elapsed_ms": 36.649,
+    "blocking": false
+   },
+   {
+    "model": "desk",
+    "rotation": "rx45",
+    "frame_split": true,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": false,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "grounding": "not_applicable",
+     "part_connection": "not_applicable"
+    },
+    "divergent_codes": [
+     "bearing_surface",
+     "support_structure",
+     "grounding",
+     "part_connection"
+    ],
+    "divergent_role_keys": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "intrinsic_bearing": "part_8",
+    "gravity_bearing": null,
+    "roles_equal": false,
+    "elapsed_ms": 198.806,
+    "blocking": false
+   },
+   {
+    "model": "desk",
+    "rotation": "ry45",
+    "frame_split": true,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": false,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "grounding": "not_applicable",
+     "part_connection": "not_applicable"
+    },
+    "divergent_codes": [
+     "bearing_surface",
+     "support_structure",
+     "grounding",
+     "part_connection"
+    ],
+    "divergent_role_keys": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "intrinsic_bearing": "part_8",
+    "gravity_bearing": null,
+    "roles_equal": false,
+    "elapsed_ms": 214.468,
+    "blocking": false
+   },
+   {
+    "model": "desk",
+    "rotation": "rz90",
+    "frame_split": false,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": true,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "divergent_codes": [],
+    "divergent_role_keys": [],
+    "intrinsic_bearing": "part_8",
+    "gravity_bearing": "part_8",
+    "roles_equal": true,
+    "elapsed_ms": 83.038,
+    "blocking": false
+   },
+   {
+    "model": "nightstand",
+    "rotation": "rx45",
+    "frame_split": true,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": false,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "grounding": "not_applicable",
+     "part_connection": "not_applicable"
+    },
+    "divergent_codes": [
+     "bearing_surface",
+     "support_structure",
+     "grounding",
+     "part_connection"
+    ],
+    "divergent_role_keys": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "intrinsic_bearing": "part_4",
+    "gravity_bearing": null,
+    "roles_equal": false,
+    "elapsed_ms": 99.351,
+    "blocking": false
+   },
+   {
+    "model": "nightstand",
+    "rotation": "ry45",
+    "frame_split": true,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": false,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "grounding": "not_applicable",
+     "part_connection": "not_applicable"
+    },
+    "divergent_codes": [
+     "bearing_surface",
+     "support_structure",
+     "grounding",
+     "part_connection"
+    ],
+    "divergent_role_keys": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "intrinsic_bearing": "part_4",
+    "gravity_bearing": null,
+    "roles_equal": false,
+    "elapsed_ms": 193.603,
+    "blocking": false
+   },
+   {
+    "model": "nightstand",
+    "rotation": "rz90",
+    "frame_split": false,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": true,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "divergent_codes": [],
+    "divergent_role_keys": [],
+    "intrinsic_bearing": "part_4",
+    "gravity_bearing": "part_4",
+    "roles_equal": true,
+    "elapsed_ms": 98.14,
+    "blocking": false
+   },
+   {
+    "model": "lamp",
+    "rotation": "rx45",
+    "frame_split": true,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": false,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "grounding": "not_applicable",
+     "part_connection": "not_applicable"
+    },
+    "divergent_codes": [
+     "bearing_surface",
+     "support_structure",
+     "grounding",
+     "part_connection"
+    ],
+    "divergent_role_keys": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "intrinsic_bearing": "part_4",
+    "gravity_bearing": null,
+    "roles_equal": false,
+    "elapsed_ms": 328.396,
+    "blocking": false
+   },
+   {
+    "model": "lamp",
+    "rotation": "ry45",
+    "frame_split": true,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": false,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "grounding": "not_applicable",
+     "part_connection": "not_applicable"
+    },
+    "divergent_codes": [
+     "bearing_surface",
+     "support_structure",
+     "grounding",
+     "part_connection"
+    ],
+    "divergent_role_keys": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "intrinsic_bearing": "part_4",
+    "gravity_bearing": null,
+    "roles_equal": false,
+    "elapsed_ms": 408.987,
+    "blocking": false
+   },
+   {
+    "model": "lamp",
+    "rotation": "rz90",
+    "frame_split": false,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": true,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "divergent_codes": [],
+    "divergent_role_keys": [],
+    "intrinsic_bearing": "part_4",
+    "gravity_bearing": "part_4",
+    "roles_equal": true,
+    "elapsed_ms": 462.127,
+    "blocking": false
+   },
+   {
+    "model": "shelf",
+    "rotation": "rx45",
+    "frame_split": true,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": false,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "grounding": "not_applicable",
+     "part_connection": "not_applicable"
+    },
+    "divergent_codes": [
+     "bearing_surface",
+     "support_structure",
+     "grounding",
+     "part_connection"
+    ],
+    "divergent_role_keys": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "intrinsic_bearing": "part_5",
+    "gravity_bearing": null,
+    "roles_equal": false,
+    "elapsed_ms": 29.152,
+    "blocking": false
+   },
+   {
+    "model": "shelf",
+    "rotation": "ry45",
+    "frame_split": true,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": false,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "grounding": "not_applicable",
+     "part_connection": "not_applicable"
+    },
+    "divergent_codes": [
+     "bearing_surface",
+     "support_structure",
+     "grounding",
+     "part_connection"
+    ],
+    "divergent_role_keys": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "intrinsic_bearing": "part_5",
+    "gravity_bearing": null,
+    "roles_equal": false,
+    "elapsed_ms": 162.787,
+    "blocking": false
+   },
+   {
+    "model": "shelf",
+    "rotation": "rz90",
+    "frame_split": false,
+    "intrinsic_role_preserved": true,
+    "gravity_role_preserved": true,
+    "intrinsic_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "gravity_structural": {
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    },
+    "divergent_codes": [],
+    "divergent_role_keys": [],
+    "intrinsic_bearing": "part_5",
+    "gravity_bearing": "part_5",
+    "roles_equal": true,
+    "elapsed_ms": 38.137,
+    "blocking": false
+   }
+  ],
+  "per_model": {
+   "synthetic_table": {
+    "intrinsic": 3,
+    "gravity": 1,
+    "total": 3
+   },
+   "chair": {
+    "intrinsic": 3,
+    "gravity": 1,
+    "total": 3
+   },
+   "desk": {
+    "intrinsic": 3,
+    "gravity": 1,
+    "total": 3
+   },
+   "nightstand": {
+    "intrinsic": 3,
+    "gravity": 1,
+    "total": 3
+   },
+   "lamp": {
+    "intrinsic": 3,
+    "gravity": 1,
+    "total": 3
+   },
+   "shelf": {
+    "intrinsic": 3,
+    "gravity": 1,
+    "total": 3
+   }
+  },
+  "intrinsic_preserved": 18,
+  "intrinsic_total": 18,
+  "gravity_preserved": 6,
+  "gravity_total": 18,
+  "split_rows": 12,
+  "tilt_rows": 12,
+  "tilt_intrinsic_preserved": 12,
+  "tilt_gravity_preserved": 0,
+  "tilt_divergent_rows": 12,
+  "tilt_status_divergent_rows": 11,
+  "yaw_rows": 6,
+  "yaw_roles_equal": 6,
+  "timing_ms": {
+   "median": 98.14,
+   "p95": 408.987,
+   "max": 462.127
+  },
+  "no_structure_frame_contract": {
+   "structure_frame_supplied": false,
+   "intrinsic_is_none": true,
+   "structural_roles_equal": null,
+   "blocking": false
+  }
+ }
+}

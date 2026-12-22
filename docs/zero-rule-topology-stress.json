@@ -1,0 +1,509 @@
+{
+ "schema": 1,
+ "purpose": "zero-rule solid topology, non-convex wall thickness and structural-role stress",
+ "training": "none",
+ "base_root": "/tmp/zero_round4",
+ "tested_code_sha256": {
+  "engine/zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
+  "engine/zero_rule_l2.py": "e64e96e698cbb8bc1d3e42baad27e77394d40c9de5e9e3e54c5c6a16a467fe22",
+  "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
+  "scripts/zero_rule_topology_stress.py": "10f049e7f2a38f2c0f8d3648a91b387681b45a0df2a0c6e0528017590696b8bd"
+ },
+ "performance_report": "docs/zero-rule-perf.md",
+ "solid_relations": [
+  {
+   "course": "chair",
+   "case": "touching",
+   "expected_relation": "touching",
+   "got_relation": "touching",
+   "relation_match": true,
+   "connected_expected": true,
+   "connection_ok": true,
+   "ok": true,
+   "gap_m": 0.0,
+   "dz": 0.0,
+   "penetration_depth_m": 0.0,
+   "penetration_tolerance_m": 0.014208,
+   "bearing": "part_1",
+   "uncertainty": [
+    "coplanar/surface-distance contact; does not verify load-bearing area"
+   ]
+  },
+  {
+   "course": "chair",
+   "case": "shallow_penetration",
+   "expected_relation": "shallow_penetration",
+   "got_relation": "shallow_penetration",
+   "relation_match": true,
+   "connected_expected": true,
+   "connection_ok": true,
+   "ok": true,
+   "gap_m": 0.0,
+   "dz": -0.004262,
+   "penetration_depth_m": 0.004262443,
+   "penetration_tolerance_m": 0.014208,
+   "bearing": "part_1",
+   "uncertainty": [
+    "penetration depth is an edge/vertex proxy, not exact boolean solid depth"
+   ]
+  },
+  {
+   "course": "chair",
+   "case": "deep_embedding",
+   "expected_relation": "deep_embedding",
+   "got_relation": "deep_embedding",
+   "relation_match": true,
+   "connected_expected": true,
+   "connection_ok": true,
+   "ok": true,
+   "gap_m": 0.0,
+   "dz": -0.042623,
+   "penetration_depth_m": 0.042623357,
+   "penetration_tolerance_m": 0.014208,
+   "bearing": "part_1",
+   "uncertainty": [
+    "penetration depth is an edge/vertex proxy, not exact boolean solid depth"
+   ]
+  },
+  {
+   "course": "chair",
+   "case": "near_gap",
+   "expected_relation": "near_gap",
+   "got_relation": "near_gap",
+   "relation_match": true,
+   "connected_expected": false,
+   "connection_ok": false,
+   "ok": true,
+   "gap_m": 0.05683,
+   "dz": 0.05683,
+   "penetration_depth_m": 0.0,
+   "penetration_tolerance_m": 0.014208,
+   "bearing": "part_1",
+   "uncertainty": [
+    "geometric gap only; decorative vs accidental intent cannot be inferred"
+   ]
+  },
+  {
+   "course": "chair",
+   "case": "far_gap",
+   "expected_relation": "far_gap",
+   "got_relation": "far_gap",
+   "relation_match": true,
+   "connected_expected": false,
+   "connection_ok": false,
+   "ok": true,
+   "gap_m": 0.22732,
+   "dz": 0.22732,
+   "penetration_depth_m": 0.0,
+   "penetration_tolerance_m": 0.014208,
+   "bearing": "part_1",
+   "uncertainty": [
+    "geometric gap only; decorative vs accidental intent cannot be inferred"
+   ]
+  },
+  {
+   "course": "desk",
+   "case": "touching",
+   "expected_relation": "touching",
+   "got_relation": "touching",
+   "relation_match": true,
+   "connected_expected": true,
+   "connection_ok": true,
+   "ok": true,
+   "gap_m": 0.0,
+   "dz": 0.0,
+   "penetration_depth_m": 0.0,
+   "penetration_tolerance_m": 0.008861,
+   "bearing": "part_8",
+   "uncertainty": [
+    "coplanar/surface-distance contact; does not verify load-bearing area"
+   ]
+  },
+  {
+   "course": "desk",
+   "case": "shallow_penetration",
+   "expected_relation": "shallow_penetration",
+   "got_relation": "shallow_penetration",
+   "relation_match": true,
+   "connected_expected": true,
+   "connection_ok": true,
+   "ok": true,
+   "gap_m": 0.0,
+   "dz": -0.002658,
+   "penetration_depth_m": 0.002658389,
+   "penetration_tolerance_m": 0.008861,
+   "bearing": "part_8",
+   "uncertainty": [
+    "penetration depth is an edge/vertex proxy, not exact boolean solid depth"
+   ]
+  },
+  {
+   "course": "desk",
+   "case": "deep_embedding",
+   "expected_relation": "deep_embedding",
+   "got_relation": "deep_embedding",
+   "relation_match": true,
+   "connected_expected": true,
+   "connection_ok": true,
+   "ok": true,
+   "gap_m": 0.0,
+   "dz": -0.026584,
+   "penetration_depth_m": 0.026583886,
+   "penetration_tolerance_m": 0.008861,
+   "bearing": "part_8",
+   "uncertainty": [
+    "penetration depth is an edge/vertex proxy, not exact boolean solid depth"
+   ]
+  },
+  {
+   "course": "desk",
+   "case": "near_gap",
+   "expected_relation": "near_gap",
+   "got_relation": "near_gap",
+   "relation_match": true,
+   "connected_expected": false,
+   "connection_ok": false,
+   "ok": true,
+   "gap_m": 0.035446,
+   "dz": 0.035446,
+   "penetration_depth_m": 0.0,
+   "penetration_tolerance_m": 0.008861,
+   "bearing": "part_8",
+   "uncertainty": [
+    "geometric gap only; decorative vs accidental intent cannot be inferred"
+   ]
+  },
+  {
+   "course": "desk",
+   "case": "far_gap",
+   "expected_relation": "far_gap",
+   "got_relation": "far_gap",
+   "relation_match": true,
+   "connected_expected": false,
+   "connection_ok": false,
+   "ok": true,
+   "gap_m": 0.141784,
+   "dz": 0.141784,
+   "penetration_depth_m": 0.0,
+   "penetration_tolerance_m": 0.008861,
+   "bearing": "part_8",
+   "uncertainty": [
+    "geometric gap only; decorative vs accidental intent cannot be inferred"
+   ]
+  },
+  {
+   "course": "nightstand",
+   "case": "touching",
+   "expected_relation": "touching",
+   "got_relation": "touching",
+   "relation_match": true,
+   "connected_expected": true,
+   "connection_ok": true,
+   "ok": true,
+   "gap_m": 0.0,
+   "dz": 0.0,
+   "penetration_depth_m": 0.0,
+   "penetration_tolerance_m": 0.003924,
+   "bearing": "part_4",
+   "uncertainty": [
+    "coplanar/surface-distance contact; does not verify load-bearing area"
+   ]
+  },
+  {
+   "course": "nightstand",
+   "case": "shallow_penetration",
+   "expected_relation": "shallow_penetration",
+   "got_relation": "shallow_penetration",
+   "relation_match": true,
+   "connected_expected": true,
+   "connection_ok": true,
+   "ok": true,
+   "gap_m": 0.0,
+   "dz": -0.001177,
+   "penetration_depth_m": 0.001177118,
+   "penetration_tolerance_m": 0.003924,
+   "bearing": "part_4",
+   "uncertainty": [
+    "penetration depth is an edge/vertex proxy, not exact boolean solid depth"
+   ]
+  },
+  {
+   "course": "nightstand",
+   "case": "deep_embedding",
+   "expected_relation": "deep_embedding",
+   "got_relation": "deep_embedding",
+   "relation_match": true,
+   "connected_expected": true,
+   "connection_ok": true,
+   "ok": true,
+   "gap_m": 0.0,
+   "dz": -0.011771,
+   "penetration_depth_m": 0.011771177,
+   "penetration_tolerance_m": 0.003924,
+   "bearing": "part_4",
+   "uncertainty": [
+    "penetration depth is an edge/vertex proxy, not exact boolean solid depth"
+   ]
+  },
+  {
+   "course": "nightstand",
+   "case": "near_gap",
+   "expected_relation": "near_gap",
+   "got_relation": "near_gap",
+   "relation_match": true,
+   "connected_expected": false,
+   "connection_ok": false,
+   "ok": true,
+   "gap_m": 0.015694,
+   "dz": 0.015694,
+   "penetration_depth_m": 0.0,
+   "penetration_tolerance_m": 0.003924,
+   "bearing": "part_4",
+   "uncertainty": [
+    "geometric gap only; decorative vs accidental intent cannot be inferred"
+   ]
+  },
+  {
+   "course": "nightstand",
+   "case": "far_gap",
+   "expected_relation": "far_gap",
+   "got_relation": "far_gap",
+   "relation_match": true,
+   "connected_expected": false,
+   "connection_ok": false,
+   "ok": true,
+   "gap_m": 0.062776,
+   "dz": 0.062776,
+   "penetration_depth_m": 0.0,
+   "penetration_tolerance_m": 0.003924,
+   "bearing": "part_4",
+   "uncertainty": [
+    "geometric gap only; decorative vs accidental intent cannot be inferred"
+   ]
+  },
+  {
+   "course": "synthetic",
+   "case": "through_plate_embedding",
+   "expected_relation": "deep_embedding",
+   "got_relation": "deep_embedding",
+   "relation_match": true,
+   "connected_expected": true,
+   "connection_ok": true,
+   "ok": true,
+   "gap_m": 0.0,
+   "dz": null,
+   "penetration_depth_m": 0.1,
+   "penetration_tolerance_m": 0.014177,
+   "bearing": "part_1",
+   "uncertainty": [
+    "penetration depth is an edge/vertex proxy, not exact boolean solid depth"
+   ]
+  }
+ ],
+ "nonconvex": {
+  "cases": [
+   {
+    "case": "hollow_thin_shell_0.008",
+    "expected_safe": false,
+    "ok": true,
+    "wall_ok": false,
+    "wall_min_ratio": 0.0086,
+    "wall_samples": 12,
+    "obb_ok": false,
+    "obb_min_aspect": null,
+    "wall_flagged": true,
+    "note": "wall proxy flags thin non-convex walls that PCA OBB aspect misses"
+   },
+   {
+    "case": "hollow_thick_shell_0.04",
+    "expected_safe": true,
+    "ok": true,
+    "wall_ok": true,
+    "wall_min_ratio": 0.04298,
+    "wall_samples": 12,
+    "obb_ok": false,
+    "obb_min_aspect": null,
+    "wall_flagged": false,
+    "note": "wall proxy flags thin non-convex walls that PCA OBB aspect misses"
+   },
+   {
+    "case": "open_sheet_unmeasured",
+    "expected_safe": true,
+    "ok": true,
+    "wall_ok": true,
+    "wall_min_ratio": null,
+    "wall_samples": 0,
+    "obb_ok": false,
+    "obb_min_aspect": 0.0,
+    "wall_flagged": false,
+    "note": "wall proxy flags thin non-convex walls that PCA OBB aspect misses"
+   },
+   {
+    "case": "thick_plate_plus_thin_fin_0.008",
+    "expected_safe": false,
+    "ok": true,
+    "wall_ok": false,
+    "wall_min_ratio": 0.01333,
+    "wall_samples": 9,
+    "obb_ok": false,
+    "obb_min_aspect": 0.01333,
+    "wall_flagged": true,
+    "note": "wall proxy flags thin non-convex walls that PCA OBB aspect misses"
+   },
+   {
+    "case": "thick_plate_plus_thick_fin_0.2",
+    "expected_safe": true,
+    "ok": true,
+    "wall_ok": true,
+    "wall_min_ratio": 0.07054,
+    "wall_samples": 9,
+    "obb_ok": true,
+    "obb_min_aspect": 0.1,
+    "wall_flagged": false,
+    "note": "wall proxy flags thin non-convex walls that PCA OBB aspect misses"
+   }
+  ],
+  "real_controls": [
+   {
+    "course": "chair",
+    "wall_ok": true,
+    "min_ratio": 0.07054
+   },
+   {
+    "course": "desk",
+    "wall_ok": true,
+    "min_ratio": 0.02258
+   },
+   {
+    "course": "nightstand",
+    "wall_ok": true,
+    "min_ratio": 0.03525
+   }
+  ],
+  "control_false_positives": 0
+ },
+ "structural_roles": {
+  "base_skeleton_codes": [
+   "base_geometry_health",
+   "local_thickness",
+   "local_wall_thickness",
+   "bearing_surface",
+   "support_structure",
+   "grounding",
+   "part_connection"
+  ],
+  "base_support_groups": [
+   "part_2+part_3+part_4"
+  ],
+  "cases": [
+   {
+    "case": "baseline_legs_plus_beam",
+    "ok": true,
+    "base_signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    },
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    },
+    "support_groups": [
+     "part_2+part_3+part_4"
+    ],
+    "members": null,
+    "relation": "touching"
+   },
+   {
+    "case": "split_leg_into_two_touching_parts",
+    "ok": true,
+    "base_signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    },
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    },
+    "support_groups": [
+     "part_2+part_3+part_4+part_5"
+    ],
+    "members": null,
+    "relation": "touching"
+   },
+   {
+    "case": "split_beam_into_two_touching_parts",
+    "ok": true,
+    "base_signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    },
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    },
+    "support_groups": [
+     "part_2+part_3+part_4+part_5"
+    ],
+    "members": null,
+    "relation": "touching"
+   },
+   {
+    "case": "merge_beam_into_leg_object",
+    "ok": true,
+    "base_signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    },
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    },
+    "support_groups": [
+     "part_2+part_3+part_4"
+    ],
+    "members": null,
+    "relation": "touching"
+   }
+  ]
+ }
+}

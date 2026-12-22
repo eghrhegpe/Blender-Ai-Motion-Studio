@@ -1,0 +1,6302 @@
+{
+  "ok": true,
+  "widths": [
+    390,
+    420,
+    768,
+    1024,
+    1280
+  ],
+  "header_widths": [
+    320,
+    390,
+    600,
+    768,
+    900,
+    1070,
+    1440
+  ],
+  "pages": [
+    "index.html",
+    "courses/index.html",
+    "dev/index.html",
+    "docs/ARCHITECTURE.html",
+    "docs/SITE.html",
+    "docs/RELEASE-CI.html",
+    "CONTRIBUTING.html",
+    "docs/COMMANDS.html",
+    "docs/SOURCES.html",
+    "ACCESSIBILITY.html",
+    "learn/index.html",
+    "projects/index.html",
+    "practice/index.html"
+  ],
+  "header_page": "courses/goblet/index.html",
+  "checks": {
+    "doc_overflow": false,
+    "table_phone_stack": true,
+    "code_phone_wrap": true,
+    "nav_menu_in_viewport": true,
+    "header_inline_aligned": true,
+    "hub_design": true,
+    "script_free": true
+  },
+  "failures": [],
+  "results": [
+    {
+      "width": 390,
+      "path": "index.html",
+      "title": "Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 390,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 16,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 257,
+          "t": 8,
+          "r": 374,
+          "b": 37
+        },
+        "primary": {
+          "l": 16,
+          "t": 39,
+          "r": 374,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 257,
+            "t": 8,
+            "r": 321,
+            "b": 37
+          },
+          {
+            "l": 323,
+            "t": 8,
+            "r": 374,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 17,
+      "broken": [],
+      "h1": [
+        "让每一次建模操作，都成为看得见的进步。"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 4,
+      "outcomeCards": 4,
+      "fallbackHeights": []
+    },
+    {
+      "width": 390,
+      "path": "courses/index.html",
+      "title": "课程库 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 390,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 16,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 257,
+          "t": 8,
+          "r": 374,
+          "b": 37
+        },
+        "primary": {
+          "l": 16,
+          "t": 39,
+          "r": 374,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 257,
+            "t": 8,
+            "r": 321,
+            "b": 37
+          },
+          {
+            "l": 323,
+            "t": 8,
+            "r": 374,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 6,
+      "broken": [],
+      "h1": [
+        "课程库"
+      ],
+      "hubHead": true,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 12,
+      "outcomeCards": 12,
+      "fallbackHeights": [
+        99,
+        99,
+        99,
+        99,
+        99,
+        99
+      ]
+    },
+    {
+      "width": 390,
+      "path": "dev/index.html",
+      "title": "开发者文档 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 390,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 16,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 257,
+          "t": 8,
+          "r": 374,
+          "b": 37
+        },
+        "primary": {
+          "l": 16,
+          "t": 39,
+          "r": 374,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 257,
+            "t": 8,
+            "r": 321,
+            "b": 37
+          },
+          {
+            "l": 323,
+            "t": 8,
+            "r": 374,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "开发者文档"
+      ],
+      "hubHead": true,
+      "docCrumb": "",
+      "docCards": 16,
+      "docGroups": [
+        "开发者文档 4 篇",
+        "参考文档 3 篇",
+        "更多工程档案 9 篇"
+      ],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": [],
+      "dropdowns": [
+        {
+          "label": "开发者",
+          "rect": {
+            "left": 273,
+            "right": 358,
+            "width": 85,
+            "cw": 390
+          }
+        },
+        {
+          "label": "参考",
+          "rect": {
+            "left": 273,
+            "right": 358,
+            "width": 85,
+            "cw": 390
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "path": "docs/ARCHITECTURE.html",
+      "title": "架构边界：从课件源到正式交付 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 390,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 16,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 257,
+          "t": 8,
+          "r": 374,
+          "b": 37
+        },
+        "primary": {
+          "l": 16,
+          "t": 39,
+          "r": 374,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 257,
+            "t": 8,
+            "r": 321,
+            "b": 37
+          },
+          {
+            "l": 323,
+            "t": 8,
+            "r": 374,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 358,
+          "cw": 358
+        },
+        {
+          "sw": 358,
+          "cw": 358
+        },
+        {
+          "sw": 358,
+          "cw": 358
+        },
+        {
+          "sw": 358,
+          "cw": 358
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 4,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "架构边界：从课件源到正式交付"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档docs/ARCHITECTURE.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": true,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 390,
+      "path": "docs/SITE.html",
+      "title": "教学门户静态站：从仓库源声明式派生 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 390,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 16,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 257,
+          "t": 8,
+          "r": 374,
+          "b": 37
+        },
+        "primary": {
+          "l": 16,
+          "t": 39,
+          "r": 374,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 257,
+            "t": 8,
+            "r": 321,
+            "b": 37
+          },
+          {
+            "l": 323,
+            "t": 8,
+            "r": 374,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 358,
+          "cw": 358
+        },
+        {
+          "sw": 358,
+          "cw": 358
+        },
+        {
+          "sw": 358,
+          "cw": 358
+        },
+        {
+          "sw": 358,
+          "cw": 358
+        },
+        {
+          "sw": 358,
+          "cw": 358
+        },
+        {
+          "sw": 358,
+          "cw": 358
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 6,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "教学门户静态站：从仓库源声明式派生"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档docs/SITE.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": true,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 390,
+      "path": "docs/RELEASE-CI.html",
+      "title": "线上构建与发布 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 390,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 16,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 257,
+          "t": 8,
+          "r": 374,
+          "b": 37
+        },
+        "primary": {
+          "l": 16,
+          "t": 39,
+          "r": 374,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 257,
+            "t": 8,
+            "r": 321,
+            "b": 37
+          },
+          {
+            "l": 323,
+            "t": 8,
+            "r": 374,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 358,
+          "cw": 358
+        },
+        {
+          "sw": 358,
+          "cw": 358
+        },
+        {
+          "sw": 358,
+          "cw": 358
+        },
+        {
+          "sw": 358,
+          "cw": 358
+        },
+        {
+          "sw": 358,
+          "cw": 358
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 5,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "线上构建与发布"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档docs/RELEASE-CI.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 390,
+      "path": "CONTRIBUTING.html",
+      "title": "贡献指南 / Contributing · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 390,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 16,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 257,
+          "t": 8,
+          "r": 374,
+          "b": 37
+        },
+        "primary": {
+          "l": 16,
+          "t": 39,
+          "r": 374,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 257,
+            "t": 8,
+            "r": 321,
+            "b": 37
+          },
+          {
+            "l": 323,
+            "t": 8,
+            "r": 374,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 358,
+          "cw": 358
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 1,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "贡献指南 / Contributing"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档.github/CONTRIBUTING.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 390,
+      "path": "docs/COMMANDS.html",
+      "title": "命令参考与课程用法 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 390,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 16,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 257,
+          "t": 8,
+          "r": 374,
+          "b": 37
+        },
+        "primary": {
+          "l": 16,
+          "t": 39,
+          "r": 374,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 257,
+            "t": 8,
+            "r": 321,
+            "b": 37
+          },
+          {
+            "l": 323,
+            "t": 8,
+            "r": 374,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "命令参考与课程用法"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档/参考docs/COMMANDS.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 390,
+      "path": "docs/SOURCES.html",
+      "title": "素材出处与待核对的授权范围 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 390,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 16,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 257,
+          "t": 8,
+          "r": 374,
+          "b": 37
+        },
+        "primary": {
+          "l": 16,
+          "t": 39,
+          "r": 374,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 257,
+            "t": 8,
+            "r": 321,
+            "b": 37
+          },
+          {
+            "l": 323,
+            "t": 8,
+            "r": 374,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 358,
+          "cw": 358
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 1,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "素材出处与待核对的授权范围"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档/参考docs/SOURCES.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 390,
+      "path": "ACCESSIBILITY.html",
+      "title": "无障碍说明 / Accessibility · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 390,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 16,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 257,
+          "t": 8,
+          "r": 374,
+          "b": 37
+        },
+        "primary": {
+          "l": 16,
+          "t": 39,
+          "r": 374,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 257,
+            "t": 8,
+            "r": 321,
+            "b": 37
+          },
+          {
+            "l": 323,
+            "t": 8,
+            "r": 374,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "无障碍说明 / Accessibility"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档/参考.github/ACCESSIBILITY.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 390,
+      "path": "learn/index.html",
+      "title": "知识中心：从第一次建模开始 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 390,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 16,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 257,
+          "t": 8,
+          "r": 374,
+          "b": 37
+        },
+        "primary": {
+          "l": 16,
+          "t": 39,
+          "r": 374,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 257,
+            "t": 8,
+            "r": 321,
+            "b": 37
+          },
+          {
+            "l": 323,
+            "t": 8,
+            "r": 374,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 358,
+          "cw": 358
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 1,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "知识中心：从第一次建模开始"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 390,
+      "path": "projects/index.html",
+      "title": "作品实践 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 390,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 16,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 257,
+          "t": 8,
+          "r": 374,
+          "b": 37
+        },
+        "primary": {
+          "l": 16,
+          "t": 39,
+          "r": 374,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 257,
+            "t": 8,
+            "r": 321,
+            "b": 37
+          },
+          {
+            "l": 323,
+            "t": 8,
+            "r": 374,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "作品实践"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 390,
+      "path": "practice/index.html",
+      "title": "跟练中心 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 390,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 16,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 257,
+          "t": 8,
+          "r": 374,
+          "b": 37
+        },
+        "primary": {
+          "l": 16,
+          "t": 39,
+          "r": 374,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 257,
+            "t": 8,
+            "r": 321,
+            "b": 37
+          },
+          {
+            "l": 323,
+            "t": 8,
+            "r": 374,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 3,
+      "broken": [],
+      "h1": [
+        "跟练中心"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 420,
+      "path": "index.html",
+      "title": "Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 420,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 17,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 286,
+          "t": 8,
+          "r": 403,
+          "b": 37
+        },
+        "primary": {
+          "l": 17,
+          "t": 39,
+          "r": 403,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 286,
+            "t": 8,
+            "r": 350,
+            "b": 37
+          },
+          {
+            "l": 352,
+            "t": 8,
+            "r": 403,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 420,
+      "sw": 420,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 17,
+      "broken": [],
+      "h1": [
+        "让每一次建模操作，都成为看得见的进步。"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 4,
+      "outcomeCards": 4,
+      "fallbackHeights": []
+    },
+    {
+      "width": 420,
+      "path": "courses/index.html",
+      "title": "课程库 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 420,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 17,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 286,
+          "t": 8,
+          "r": 403,
+          "b": 37
+        },
+        "primary": {
+          "l": 17,
+          "t": 39,
+          "r": 403,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 286,
+            "t": 8,
+            "r": 350,
+            "b": 37
+          },
+          {
+            "l": 352,
+            "t": 8,
+            "r": 403,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 420,
+      "sw": 420,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 6,
+      "broken": [],
+      "h1": [
+        "课程库"
+      ],
+      "hubHead": true,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 12,
+      "outcomeCards": 12,
+      "fallbackHeights": [
+        99,
+        99,
+        99,
+        99,
+        99,
+        99
+      ]
+    },
+    {
+      "width": 420,
+      "path": "dev/index.html",
+      "title": "开发者文档 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 420,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 17,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 286,
+          "t": 8,
+          "r": 403,
+          "b": 37
+        },
+        "primary": {
+          "l": 17,
+          "t": 39,
+          "r": 403,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 286,
+            "t": 8,
+            "r": 350,
+            "b": 37
+          },
+          {
+            "l": 352,
+            "t": 8,
+            "r": 403,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 420,
+      "sw": 420,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "开发者文档"
+      ],
+      "hubHead": true,
+      "docCrumb": "",
+      "docCards": 16,
+      "docGroups": [
+        "开发者文档 4 篇",
+        "参考文档 3 篇",
+        "更多工程档案 9 篇"
+      ],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": [],
+      "dropdowns": [
+        {
+          "label": "开发者",
+          "rect": {
+            "left": 303,
+            "right": 386,
+            "width": 84,
+            "cw": 420
+          }
+        },
+        {
+          "label": "参考",
+          "rect": {
+            "left": 303,
+            "right": 386,
+            "width": 84,
+            "cw": 420
+          }
+        }
+      ]
+    },
+    {
+      "width": 420,
+      "path": "docs/ARCHITECTURE.html",
+      "title": "架构边界：从课件源到正式交付 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 420,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 17,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 286,
+          "t": 8,
+          "r": 403,
+          "b": 37
+        },
+        "primary": {
+          "l": 17,
+          "t": 39,
+          "r": 403,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 286,
+            "t": 8,
+            "r": 350,
+            "b": 37
+          },
+          {
+            "l": 352,
+            "t": 8,
+            "r": 403,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 420,
+      "sw": 420,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 386,
+          "cw": 386
+        },
+        {
+          "sw": 386,
+          "cw": 386
+        },
+        {
+          "sw": 386,
+          "cw": 386
+        },
+        {
+          "sw": 386,
+          "cw": 386
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 4,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "架构边界：从课件源到正式交付"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档docs/ARCHITECTURE.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": true,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 420,
+      "path": "docs/SITE.html",
+      "title": "教学门户静态站：从仓库源声明式派生 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 420,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 17,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 286,
+          "t": 8,
+          "r": 403,
+          "b": 37
+        },
+        "primary": {
+          "l": 17,
+          "t": 39,
+          "r": 403,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 286,
+            "t": 8,
+            "r": 350,
+            "b": 37
+          },
+          {
+            "l": 352,
+            "t": 8,
+            "r": 403,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 420,
+      "sw": 420,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 386,
+          "cw": 386
+        },
+        {
+          "sw": 386,
+          "cw": 386
+        },
+        {
+          "sw": 386,
+          "cw": 386
+        },
+        {
+          "sw": 386,
+          "cw": 386
+        },
+        {
+          "sw": 386,
+          "cw": 386
+        },
+        {
+          "sw": 386,
+          "cw": 386
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 6,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "教学门户静态站：从仓库源声明式派生"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档docs/SITE.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": true,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 420,
+      "path": "docs/RELEASE-CI.html",
+      "title": "线上构建与发布 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 420,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 17,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 286,
+          "t": 8,
+          "r": 403,
+          "b": 37
+        },
+        "primary": {
+          "l": 17,
+          "t": 39,
+          "r": 403,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 286,
+            "t": 8,
+            "r": 350,
+            "b": 37
+          },
+          {
+            "l": 352,
+            "t": 8,
+            "r": 403,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 420,
+      "sw": 420,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        },
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 386,
+          "cw": 386
+        },
+        {
+          "sw": 386,
+          "cw": 386
+        },
+        {
+          "sw": 386,
+          "cw": 386
+        },
+        {
+          "sw": 386,
+          "cw": 386
+        },
+        {
+          "sw": 386,
+          "cw": 386
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 5,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "线上构建与发布"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档docs/RELEASE-CI.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 420,
+      "path": "CONTRIBUTING.html",
+      "title": "贡献指南 / Contributing · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 420,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 17,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 286,
+          "t": 8,
+          "r": 403,
+          "b": 37
+        },
+        "primary": {
+          "l": 17,
+          "t": 39,
+          "r": 403,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 286,
+            "t": 8,
+            "r": 350,
+            "b": 37
+          },
+          {
+            "l": 352,
+            "t": 8,
+            "r": 403,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 420,
+      "sw": 420,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 386,
+          "cw": 386
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 1,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "贡献指南 / Contributing"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档.github/CONTRIBUTING.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 420,
+      "path": "docs/COMMANDS.html",
+      "title": "命令参考与课程用法 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 420,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 17,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 286,
+          "t": 8,
+          "r": 403,
+          "b": 37
+        },
+        "primary": {
+          "l": 17,
+          "t": 39,
+          "r": 403,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 286,
+            "t": 8,
+            "r": 350,
+            "b": 37
+          },
+          {
+            "l": 352,
+            "t": 8,
+            "r": 403,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 420,
+      "sw": 420,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "命令参考与课程用法"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档/参考docs/COMMANDS.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 420,
+      "path": "docs/SOURCES.html",
+      "title": "素材出处与待核对的授权范围 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 420,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 17,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 286,
+          "t": 8,
+          "r": 403,
+          "b": 37
+        },
+        "primary": {
+          "l": 17,
+          "t": 39,
+          "r": 403,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 286,
+            "t": 8,
+            "r": 350,
+            "b": 37
+          },
+          {
+            "l": 352,
+            "t": 8,
+            "r": 403,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 420,
+      "sw": 420,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 386,
+          "cw": 386
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 1,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "素材出处与待核对的授权范围"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档/参考docs/SOURCES.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 420,
+      "path": "ACCESSIBILITY.html",
+      "title": "无障碍说明 / Accessibility · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 420,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 17,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 286,
+          "t": 8,
+          "r": 403,
+          "b": 37
+        },
+        "primary": {
+          "l": 17,
+          "t": 39,
+          "r": 403,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 286,
+            "t": 8,
+            "r": 350,
+            "b": 37
+          },
+          {
+            "l": 352,
+            "t": 8,
+            "r": 403,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 420,
+      "sw": 420,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "无障碍说明 / Accessibility"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档/参考.github/ACCESSIBILITY.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 420,
+      "path": "learn/index.html",
+      "title": "知识中心：从第一次建模开始 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 420,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 17,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 286,
+          "t": 8,
+          "r": 403,
+          "b": 37
+        },
+        "primary": {
+          "l": 17,
+          "t": 39,
+          "r": 403,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 286,
+            "t": 8,
+            "r": 350,
+            "b": 37
+          },
+          {
+            "l": 352,
+            "t": 8,
+            "r": 403,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 420,
+      "sw": 420,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 386,
+          "cw": 386
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 1,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "知识中心：从第一次建模开始"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 420,
+      "path": "projects/index.html",
+      "title": "作品实践 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 420,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 17,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 286,
+          "t": 8,
+          "r": 403,
+          "b": 37
+        },
+        "primary": {
+          "l": 17,
+          "t": 39,
+          "r": 403,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 286,
+            "t": 8,
+            "r": 350,
+            "b": 37
+          },
+          {
+            "l": 352,
+            "t": 8,
+            "r": 403,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 420,
+      "sw": 420,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "作品实践"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 420,
+      "path": "practice/index.html",
+      "title": "跟练中心 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 420,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 17,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 286,
+          "t": 8,
+          "r": 403,
+          "b": 37
+        },
+        "primary": {
+          "l": 17,
+          "t": 39,
+          "r": 403,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 286,
+            "t": 8,
+            "r": 350,
+            "b": 37
+          },
+          {
+            "l": 352,
+            "t": 8,
+            "r": 403,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 420,
+      "sw": 420,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 3,
+      "broken": [],
+      "h1": [
+        "跟练中心"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 768,
+      "path": "index.html",
+      "title": "Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 768,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 31,
+          "t": 10,
+          "r": 196,
+          "b": 32
+        },
+        "docs": {
+          "l": 620,
+          "t": 8,
+          "r": 737,
+          "b": 37
+        },
+        "primary": {
+          "l": 31,
+          "t": 39,
+          "r": 737,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 620,
+            "t": 8,
+            "r": 684,
+            "b": 37
+          },
+          {
+            "l": 686,
+            "t": 8,
+            "r": 737,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 768,
+      "sw": 768,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 17,
+      "broken": [],
+      "h1": [
+        "让每一次建模操作，都成为看得见的进步。"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 4,
+      "outcomeCards": 4,
+      "fallbackHeights": []
+    },
+    {
+      "width": 768,
+      "path": "courses/index.html",
+      "title": "课程库 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 768,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 31,
+          "t": 10,
+          "r": 196,
+          "b": 32
+        },
+        "docs": {
+          "l": 620,
+          "t": 8,
+          "r": 737,
+          "b": 37
+        },
+        "primary": {
+          "l": 31,
+          "t": 39,
+          "r": 737,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 620,
+            "t": 8,
+            "r": 684,
+            "b": 37
+          },
+          {
+            "l": 686,
+            "t": 8,
+            "r": 737,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 768,
+      "sw": 768,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 6,
+      "broken": [],
+      "h1": [
+        "课程库"
+      ],
+      "hubHead": true,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 12,
+      "outcomeCards": 12,
+      "fallbackHeights": [
+        193,
+        193,
+        193,
+        193,
+        193,
+        193
+      ]
+    },
+    {
+      "width": 768,
+      "path": "dev/index.html",
+      "title": "开发者文档 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 768,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 31,
+          "t": 10,
+          "r": 196,
+          "b": 32
+        },
+        "docs": {
+          "l": 620,
+          "t": 8,
+          "r": 737,
+          "b": 37
+        },
+        "primary": {
+          "l": 31,
+          "t": 39,
+          "r": 737,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 620,
+            "t": 8,
+            "r": 684,
+            "b": 37
+          },
+          {
+            "l": 686,
+            "t": 8,
+            "r": 737,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 768,
+      "sw": 768,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "开发者文档"
+      ],
+      "hubHead": true,
+      "docCrumb": "",
+      "docCards": 16,
+      "docGroups": [
+        "开发者文档 4 篇",
+        "参考文档 3 篇",
+        "更多工程档案 9 篇"
+      ],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": [],
+      "dropdowns": [
+        {
+          "label": "开发者",
+          "rect": {
+            "left": 651,
+            "right": 707,
+            "width": 56,
+            "cw": 768
+          }
+        },
+        {
+          "label": "参考",
+          "rect": {
+            "left": 651,
+            "right": 707,
+            "width": 56,
+            "cw": 768
+          }
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "path": "docs/ARCHITECTURE.html",
+      "title": "架构边界：从课件源到正式交付 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 768,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 31,
+          "t": 10,
+          "r": 196,
+          "b": 32
+        },
+        "docs": {
+          "l": 620,
+          "t": 8,
+          "r": 737,
+          "b": 37
+        },
+        "primary": {
+          "l": 31,
+          "t": 39,
+          "r": 737,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 620,
+            "t": 8,
+            "r": 684,
+            "b": 37
+          },
+          {
+            "l": 686,
+            "t": 8,
+            "r": 737,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 768,
+      "sw": 768,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 707,
+          "cw": 707
+        },
+        {
+          "sw": 707,
+          "cw": 707
+        },
+        {
+          "sw": 707,
+          "cw": 707
+        },
+        {
+          "sw": 707,
+          "cw": 707
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 4,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "架构边界：从课件源到正式交付"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档docs/ARCHITECTURE.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": true,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 768,
+      "path": "docs/SITE.html",
+      "title": "教学门户静态站：从仓库源声明式派生 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 768,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 31,
+          "t": 10,
+          "r": 196,
+          "b": 32
+        },
+        "docs": {
+          "l": 620,
+          "t": 8,
+          "r": 737,
+          "b": 37
+        },
+        "primary": {
+          "l": 31,
+          "t": 39,
+          "r": 737,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 620,
+            "t": 8,
+            "r": 684,
+            "b": 37
+          },
+          {
+            "l": 686,
+            "t": 8,
+            "r": 737,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 768,
+      "sw": 768,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 707,
+          "cw": 707
+        },
+        {
+          "sw": 707,
+          "cw": 707
+        },
+        {
+          "sw": 707,
+          "cw": 707
+        },
+        {
+          "sw": 707,
+          "cw": 707
+        },
+        {
+          "sw": 707,
+          "cw": 707
+        },
+        {
+          "sw": 707,
+          "cw": 707
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 1,
+      "tableWraps": 6,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "教学门户静态站：从仓库源声明式派生"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档docs/SITE.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": true,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 768,
+      "path": "docs/RELEASE-CI.html",
+      "title": "线上构建与发布 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 768,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 31,
+          "t": 10,
+          "r": 196,
+          "b": 32
+        },
+        "docs": {
+          "l": 620,
+          "t": 8,
+          "r": 737,
+          "b": 37
+        },
+        "primary": {
+          "l": 31,
+          "t": 39,
+          "r": 737,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 620,
+            "t": 8,
+            "r": 684,
+            "b": 37
+          },
+          {
+            "l": 686,
+            "t": 8,
+            "r": 737,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 768,
+      "sw": 768,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 707,
+          "cw": 707
+        },
+        {
+          "sw": 707,
+          "cw": 707
+        },
+        {
+          "sw": 707,
+          "cw": 707
+        },
+        {
+          "sw": 707,
+          "cw": 707
+        },
+        {
+          "sw": 707,
+          "cw": 707
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 2,
+      "tableWraps": 5,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "线上构建与发布"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档docs/RELEASE-CI.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 768,
+      "path": "CONTRIBUTING.html",
+      "title": "贡献指南 / Contributing · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 768,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 31,
+          "t": 10,
+          "r": 196,
+          "b": 32
+        },
+        "docs": {
+          "l": 620,
+          "t": 8,
+          "r": 737,
+          "b": 37
+        },
+        "primary": {
+          "l": 31,
+          "t": 39,
+          "r": 737,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 620,
+            "t": 8,
+            "r": 684,
+            "b": 37
+          },
+          {
+            "l": 686,
+            "t": 8,
+            "r": 737,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 768,
+      "sw": 768,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 707,
+          "cw": 707
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 1,
+      "tableWraps": 1,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "贡献指南 / Contributing"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档.github/CONTRIBUTING.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 768,
+      "path": "docs/COMMANDS.html",
+      "title": "命令参考与课程用法 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 768,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 31,
+          "t": 10,
+          "r": 196,
+          "b": 32
+        },
+        "docs": {
+          "l": 620,
+          "t": 8,
+          "r": 737,
+          "b": 37
+        },
+        "primary": {
+          "l": 31,
+          "t": 39,
+          "r": 737,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 620,
+            "t": 8,
+            "r": 684,
+            "b": 37
+          },
+          {
+            "l": 686,
+            "t": 8,
+            "r": 737,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 768,
+      "sw": 768,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "命令参考与课程用法"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档/参考docs/COMMANDS.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 768,
+      "path": "docs/SOURCES.html",
+      "title": "素材出处与待核对的授权范围 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 768,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 31,
+          "t": 10,
+          "r": 196,
+          "b": 32
+        },
+        "docs": {
+          "l": 620,
+          "t": 8,
+          "r": 737,
+          "b": 37
+        },
+        "primary": {
+          "l": 31,
+          "t": 39,
+          "r": 737,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 620,
+            "t": 8,
+            "r": 684,
+            "b": 37
+          },
+          {
+            "l": 686,
+            "t": 8,
+            "r": 737,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 768,
+      "sw": 768,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 707,
+          "cw": 707
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 1,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "素材出处与待核对的授权范围"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档/参考docs/SOURCES.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 768,
+      "path": "ACCESSIBILITY.html",
+      "title": "无障碍说明 / Accessibility · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 768,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 31,
+          "t": 10,
+          "r": 196,
+          "b": 32
+        },
+        "docs": {
+          "l": 620,
+          "t": 8,
+          "r": 737,
+          "b": 37
+        },
+        "primary": {
+          "l": 31,
+          "t": 39,
+          "r": 737,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 620,
+            "t": 8,
+            "r": 684,
+            "b": 37
+          },
+          {
+            "l": 686,
+            "t": 8,
+            "r": 737,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 768,
+      "sw": 768,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "无障碍说明 / Accessibility"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档/参考.github/ACCESSIBILITY.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 768,
+      "path": "learn/index.html",
+      "title": "知识中心：从第一次建模开始 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 768,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 31,
+          "t": 10,
+          "r": 196,
+          "b": 32
+        },
+        "docs": {
+          "l": 620,
+          "t": 8,
+          "r": 737,
+          "b": 37
+        },
+        "primary": {
+          "l": 31,
+          "t": 39,
+          "r": 737,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 620,
+            "t": 8,
+            "r": 684,
+            "b": 37
+          },
+          {
+            "l": 686,
+            "t": 8,
+            "r": 737,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 768,
+      "sw": 768,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 707,
+          "cw": 707
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 1,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "知识中心：从第一次建模开始"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 768,
+      "path": "projects/index.html",
+      "title": "作品实践 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 768,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 31,
+          "t": 10,
+          "r": 196,
+          "b": 32
+        },
+        "docs": {
+          "l": 620,
+          "t": 8,
+          "r": 737,
+          "b": 37
+        },
+        "primary": {
+          "l": 31,
+          "t": 39,
+          "r": 737,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 620,
+            "t": 8,
+            "r": 684,
+            "b": 37
+          },
+          {
+            "l": 686,
+            "t": 8,
+            "r": 737,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 768,
+      "sw": 768,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "作品实践"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 768,
+      "path": "practice/index.html",
+      "title": "跟练中心 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 768,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 31,
+          "t": 10,
+          "r": 196,
+          "b": 32
+        },
+        "docs": {
+          "l": 620,
+          "t": 8,
+          "r": 737,
+          "b": 37
+        },
+        "primary": {
+          "l": 31,
+          "t": 39,
+          "r": 737,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 620,
+            "t": 8,
+            "r": 684,
+            "b": 37
+          },
+          {
+            "l": 686,
+            "t": 8,
+            "r": 737,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "cw": 768,
+      "sw": 768,
+      "overflow": 0,
+      "headerH": 84,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 3,
+      "broken": [],
+      "h1": [
+        "跟练中心"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1024,
+      "path": "index.html",
+      "title": "Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1024,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 856,
+          "t": 14,
+          "r": 984,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 842,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 856,
+            "t": 14,
+            "r": 927,
+            "b": 46
+          },
+          {
+            "l": 928,
+            "t": 14,
+            "r": 984,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1024,
+      "sw": 1024,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 17,
+      "broken": [],
+      "h1": [
+        "让每一次建模操作，都成为看得见的进步。"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 4,
+      "outcomeCards": 4,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1024,
+      "path": "courses/index.html",
+      "title": "课程库 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1024,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 856,
+          "t": 14,
+          "r": 984,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 842,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 856,
+            "t": 14,
+            "r": 927,
+            "b": 46
+          },
+          {
+            "l": 928,
+            "t": 14,
+            "r": 984,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1024,
+      "sw": 1024,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 6,
+      "broken": [],
+      "h1": [
+        "课程库"
+      ],
+      "hubHead": true,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 12,
+      "outcomeCards": 12,
+      "fallbackHeights": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ]
+    },
+    {
+      "width": 1024,
+      "path": "dev/index.html",
+      "title": "开发者文档 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1024,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 856,
+          "t": 14,
+          "r": 984,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 842,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 856,
+            "t": 14,
+            "r": 927,
+            "b": 46
+          },
+          {
+            "l": 928,
+            "t": 14,
+            "r": 984,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1024,
+      "sw": 1024,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "开发者文档"
+      ],
+      "hubHead": true,
+      "docCrumb": "",
+      "docCards": 16,
+      "docGroups": [
+        "开发者文档 4 篇",
+        "参考文档 3 篇",
+        "更多工程档案 9 篇"
+      ],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": [],
+      "dropdowns": [
+        {
+          "label": "开发者",
+          "rect": {
+            "left": 687,
+            "right": 927,
+            "width": 240,
+            "cw": 1024
+          }
+        },
+        {
+          "label": "参考",
+          "rect": {
+            "left": 744,
+            "right": 984,
+            "width": 240,
+            "cw": 1024
+          }
+        }
+      ]
+    },
+    {
+      "width": 1024,
+      "path": "docs/ARCHITECTURE.html",
+      "title": "架构边界：从课件源到正式交付 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1024,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 856,
+          "t": 14,
+          "r": 984,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 842,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 856,
+            "t": 14,
+            "r": 927,
+            "b": 46
+          },
+          {
+            "l": 928,
+            "t": 14,
+            "r": 984,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1024,
+      "sw": 1024,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 944,
+          "cw": 944
+        },
+        {
+          "sw": 944,
+          "cw": 944
+        },
+        {
+          "sw": 944,
+          "cw": 944
+        },
+        {
+          "sw": 944,
+          "cw": 944
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 4,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "架构边界：从课件源到正式交付"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档docs/ARCHITECTURE.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": true,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1024,
+      "path": "docs/SITE.html",
+      "title": "教学门户静态站：从仓库源声明式派生 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1024,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 856,
+          "t": 14,
+          "r": 984,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 842,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 856,
+            "t": 14,
+            "r": 927,
+            "b": 46
+          },
+          {
+            "l": 928,
+            "t": 14,
+            "r": 984,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1024,
+      "sw": 1024,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 944,
+          "cw": 944
+        },
+        {
+          "sw": 944,
+          "cw": 944
+        },
+        {
+          "sw": 944,
+          "cw": 944
+        },
+        {
+          "sw": 944,
+          "cw": 944
+        },
+        {
+          "sw": 944,
+          "cw": 944
+        },
+        {
+          "sw": 944,
+          "cw": 944
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 1,
+      "tableWraps": 6,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "教学门户静态站：从仓库源声明式派生"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档docs/SITE.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": true,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1024,
+      "path": "docs/RELEASE-CI.html",
+      "title": "线上构建与发布 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1024,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 856,
+          "t": 14,
+          "r": 984,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 842,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 856,
+            "t": 14,
+            "r": 927,
+            "b": 46
+          },
+          {
+            "l": 928,
+            "t": 14,
+            "r": 984,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1024,
+      "sw": 1024,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 944,
+          "cw": 944
+        },
+        {
+          "sw": 944,
+          "cw": 944
+        },
+        {
+          "sw": 944,
+          "cw": 944
+        },
+        {
+          "sw": 944,
+          "cw": 944
+        },
+        {
+          "sw": 944,
+          "cw": 944
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 2,
+      "tableWraps": 5,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "线上构建与发布"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档docs/RELEASE-CI.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1024,
+      "path": "CONTRIBUTING.html",
+      "title": "贡献指南 / Contributing · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1024,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 856,
+          "t": 14,
+          "r": 984,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 842,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 856,
+            "t": 14,
+            "r": 927,
+            "b": 46
+          },
+          {
+            "l": 928,
+            "t": 14,
+            "r": 984,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1024,
+      "sw": 1024,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 944,
+          "cw": 944
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 1,
+      "tableWraps": 1,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "贡献指南 / Contributing"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档.github/CONTRIBUTING.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1024,
+      "path": "docs/COMMANDS.html",
+      "title": "命令参考与课程用法 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1024,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 856,
+          "t": 14,
+          "r": 984,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 842,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 856,
+            "t": 14,
+            "r": 927,
+            "b": 46
+          },
+          {
+            "l": 928,
+            "t": 14,
+            "r": 984,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1024,
+      "sw": 1024,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "命令参考与课程用法"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档/参考docs/COMMANDS.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1024,
+      "path": "docs/SOURCES.html",
+      "title": "素材出处与待核对的授权范围 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1024,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 856,
+          "t": 14,
+          "r": 984,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 842,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 856,
+            "t": 14,
+            "r": 927,
+            "b": 46
+          },
+          {
+            "l": 928,
+            "t": 14,
+            "r": 984,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1024,
+      "sw": 1024,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 944,
+          "cw": 944
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 1,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "素材出处与待核对的授权范围"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档/参考docs/SOURCES.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1024,
+      "path": "ACCESSIBILITY.html",
+      "title": "无障碍说明 / Accessibility · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1024,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 856,
+          "t": 14,
+          "r": 984,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 842,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 856,
+            "t": 14,
+            "r": 927,
+            "b": 46
+          },
+          {
+            "l": 928,
+            "t": 14,
+            "r": 984,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1024,
+      "sw": 1024,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "无障碍说明 / Accessibility"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档/参考.github/ACCESSIBILITY.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1024,
+      "path": "learn/index.html",
+      "title": "知识中心：从第一次建模开始 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1024,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 856,
+          "t": 14,
+          "r": 984,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 842,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 856,
+            "t": 14,
+            "r": 927,
+            "b": 46
+          },
+          {
+            "l": 928,
+            "t": 14,
+            "r": 984,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1024,
+      "sw": 1024,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 944,
+          "cw": 944
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 1,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "知识中心：从第一次建模开始"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1024,
+      "path": "projects/index.html",
+      "title": "作品实践 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1024,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 856,
+          "t": 14,
+          "r": 984,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 842,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 856,
+            "t": 14,
+            "r": 927,
+            "b": 46
+          },
+          {
+            "l": 928,
+            "t": 14,
+            "r": 984,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1024,
+      "sw": 1024,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "作品实践"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1024,
+      "path": "practice/index.html",
+      "title": "跟练中心 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1024,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 856,
+          "t": 14,
+          "r": 984,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 842,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 856,
+            "t": 14,
+            "r": 927,
+            "b": 46
+          },
+          {
+            "l": 928,
+            "t": 14,
+            "r": 984,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1024,
+      "sw": 1024,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 3,
+      "broken": [],
+      "h1": [
+        "跟练中心"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1280,
+      "path": "index.html",
+      "title": "Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1280,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 1112,
+          "t": 14,
+          "r": 1240,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 1098,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 1112,
+            "t": 14,
+            "r": 1183,
+            "b": 46
+          },
+          {
+            "l": 1184,
+            "t": 14,
+            "r": 1240,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 17,
+      "broken": [],
+      "h1": [
+        "让每一次建模操作，都成为看得见的进步。"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 4,
+      "outcomeCards": 4,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1280,
+      "path": "courses/index.html",
+      "title": "课程库 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1280,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 1112,
+          "t": 14,
+          "r": 1240,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 1098,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 1112,
+            "t": 14,
+            "r": 1183,
+            "b": 46
+          },
+          {
+            "l": 1184,
+            "t": 14,
+            "r": 1240,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 6,
+      "broken": [],
+      "h1": [
+        "课程库"
+      ],
+      "hubHead": true,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 12,
+      "outcomeCards": 12,
+      "fallbackHeights": [
+        182,
+        182,
+        182,
+        182,
+        182,
+        182
+      ]
+    },
+    {
+      "width": 1280,
+      "path": "dev/index.html",
+      "title": "开发者文档 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1280,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 1112,
+          "t": 14,
+          "r": 1240,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 1098,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 1112,
+            "t": 14,
+            "r": 1183,
+            "b": 46
+          },
+          {
+            "l": 1184,
+            "t": 14,
+            "r": 1240,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "开发者文档"
+      ],
+      "hubHead": true,
+      "docCrumb": "",
+      "docCards": 16,
+      "docGroups": [
+        "开发者文档 4 篇",
+        "参考文档 3 篇",
+        "更多工程档案 9 篇"
+      ],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": [],
+      "dropdowns": [
+        {
+          "label": "开发者",
+          "rect": {
+            "left": 943,
+            "right": 1183,
+            "width": 240,
+            "cw": 1280
+          }
+        },
+        {
+          "label": "参考",
+          "rect": {
+            "left": 1000,
+            "right": 1240,
+            "width": 240,
+            "cw": 1280
+          }
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "path": "docs/ARCHITECTURE.html",
+      "title": "架构边界：从课件源到正式交付 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1280,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 1112,
+          "t": 14,
+          "r": 1240,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 1098,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 1112,
+            "t": 14,
+            "r": 1183,
+            "b": 46
+          },
+          {
+            "l": 1184,
+            "t": 14,
+            "r": 1240,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 1008,
+          "cw": 1008
+        },
+        {
+          "sw": 1008,
+          "cw": 1008
+        },
+        {
+          "sw": 1008,
+          "cw": 1008
+        },
+        {
+          "sw": 1008,
+          "cw": 1008
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 4,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "架构边界：从课件源到正式交付"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档docs/ARCHITECTURE.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": true,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1280,
+      "path": "docs/SITE.html",
+      "title": "教学门户静态站：从仓库源声明式派生 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1280,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 1112,
+          "t": 14,
+          "r": 1240,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 1098,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 1112,
+            "t": 14,
+            "r": 1183,
+            "b": 46
+          },
+          {
+            "l": 1184,
+            "t": 14,
+            "r": 1240,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 1008,
+          "cw": 1008
+        },
+        {
+          "sw": 1008,
+          "cw": 1008
+        },
+        {
+          "sw": 1008,
+          "cw": 1008
+        },
+        {
+          "sw": 1008,
+          "cw": 1008
+        },
+        {
+          "sw": 1008,
+          "cw": 1008
+        },
+        {
+          "sw": 1008,
+          "cw": 1008
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 1,
+      "tableWraps": 6,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "教学门户静态站：从仓库源声明式派生"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档docs/SITE.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": true,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1280,
+      "path": "docs/RELEASE-CI.html",
+      "title": "线上构建与发布 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1280,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 1112,
+          "t": 14,
+          "r": 1240,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 1098,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 1112,
+            "t": 14,
+            "r": 1183,
+            "b": 46
+          },
+          {
+            "l": 1184,
+            "t": 14,
+            "r": 1240,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 1008,
+          "cw": 1008
+        },
+        {
+          "sw": 1008,
+          "cw": 1008
+        },
+        {
+          "sw": 1008,
+          "cw": 1008
+        },
+        {
+          "sw": 1008,
+          "cw": 1008
+        },
+        {
+          "sw": 1008,
+          "cw": 1008
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 1,
+      "tableWraps": 5,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "线上构建与发布"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档docs/RELEASE-CI.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1280,
+      "path": "CONTRIBUTING.html",
+      "title": "贡献指南 / Contributing · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1280,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 1112,
+          "t": 14,
+          "r": 1240,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 1098,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 1112,
+            "t": 14,
+            "r": 1183,
+            "b": 46
+          },
+          {
+            "l": 1184,
+            "t": 14,
+            "r": 1240,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 1008,
+          "cw": 1008
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 1,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "贡献指南 / Contributing"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档.github/CONTRIBUTING.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1280,
+      "path": "docs/COMMANDS.html",
+      "title": "命令参考与课程用法 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1280,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 1112,
+          "t": 14,
+          "r": 1240,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 1098,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 1112,
+            "t": 14,
+            "r": 1183,
+            "b": 46
+          },
+          {
+            "l": 1184,
+            "t": 14,
+            "r": 1240,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "命令参考与课程用法"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档/参考docs/COMMANDS.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1280,
+      "path": "docs/SOURCES.html",
+      "title": "素材出处与待核对的授权范围 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1280,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 1112,
+          "t": 14,
+          "r": 1240,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 1098,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 1112,
+            "t": 14,
+            "r": 1183,
+            "b": 46
+          },
+          {
+            "l": 1184,
+            "t": 14,
+            "r": 1240,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 1008,
+          "cw": 1008
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 1,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "素材出处与待核对的授权范围"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档/参考docs/SOURCES.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1280,
+      "path": "ACCESSIBILITY.html",
+      "title": "无障碍说明 / Accessibility · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1280,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 1112,
+          "t": 14,
+          "r": 1240,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 1098,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 1112,
+            "t": 14,
+            "r": 1183,
+            "b": 46
+          },
+          {
+            "l": 1184,
+            "t": 14,
+            "r": 1240,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "无障碍说明 / Accessibility"
+      ],
+      "hubHead": false,
+      "docCrumb": "开发者文档/参考.github/ACCESSIBILITY.md",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1280,
+      "path": "learn/index.html",
+      "title": "知识中心：从第一次建模开始 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1280,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 1112,
+          "t": 14,
+          "r": 1240,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 1098,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 1112,
+            "t": 14,
+            "r": 1183,
+            "b": 46
+          },
+          {
+            "l": 1184,
+            "t": 14,
+            "r": 1240,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 1008,
+          "cw": 1008
+        }
+      ],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 1,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "知识中心：从第一次建模开始"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1280,
+      "path": "projects/index.html",
+      "title": "作品实践 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1280,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 1112,
+          "t": 14,
+          "r": 1240,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 1098,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 1112,
+            "t": 14,
+            "r": 1183,
+            "b": 46
+          },
+          {
+            "l": 1184,
+            "t": 14,
+            "r": 1240,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 0,
+      "broken": [],
+      "h1": [
+        "作品实践"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    },
+    {
+      "width": 1280,
+      "path": "practice/index.html",
+      "title": "跟练中心 · Blender AI Motion Studio",
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1280,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 1112,
+          "t": 14,
+          "r": 1240,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 1098,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 1112,
+            "t": 14,
+            "r": 1183,
+            "b": 46
+          },
+          {
+            "l": 1184,
+            "t": 14,
+            "r": 1240,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "cw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "headerH": 61,
+      "overflowEls": [],
+      "tables": [],
+      "tableScroll": [],
+      "tdMissing": 0,
+      "preOver": 0,
+      "tableWraps": 0,
+      "scripts": 0,
+      "imgs": 3,
+      "broken": [],
+      "h1": [
+        "跟练中心"
+      ],
+      "hubHead": false,
+      "docCrumb": "",
+      "docCards": 0,
+      "docGroups": [],
+      "learnDocLink": false,
+      "courseCards": 0,
+      "outcomeCards": 0,
+      "fallbackHeights": []
+    }
+  ],
+  "header_results": [
+    {
+      "width": 320,
+      "path": "courses/goblet/index.html",
+      "overflow": 0,
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 320,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 16,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 187,
+          "t": 8,
+          "r": 304,
+          "b": 37
+        },
+        "primary": {
+          "l": 16,
+          "t": 39,
+          "r": 304,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 187,
+            "t": 8,
+            "r": 251,
+            "b": 37
+          },
+          {
+            "l": 253,
+            "t": 8,
+            "r": 304,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "dropdowns": [
+        {
+          "label": "开发者",
+          "rect": {
+            "left": 203,
+            "right": 288,
+            "width": 85,
+            "cw": 320
+          }
+        },
+        {
+          "label": "参考",
+          "rect": {
+            "left": 203,
+            "right": 288,
+            "width": 85,
+            "cw": 320
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "path": "courses/goblet/index.html",
+      "overflow": 0,
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 390,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 16,
+          "t": 10,
+          "r": 182,
+          "b": 32
+        },
+        "docs": {
+          "l": 257,
+          "t": 8,
+          "r": 374,
+          "b": 37
+        },
+        "primary": {
+          "l": 16,
+          "t": 39,
+          "r": 374,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 257,
+            "t": 8,
+            "r": 321,
+            "b": 37
+          },
+          {
+            "l": 323,
+            "t": 8,
+            "r": 374,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "dropdowns": [
+        {
+          "label": "开发者",
+          "rect": {
+            "left": 273,
+            "right": 358,
+            "width": 85,
+            "cw": 390
+          }
+        },
+        {
+          "label": "参考",
+          "rect": {
+            "left": 273,
+            "right": 358,
+            "width": 85,
+            "cw": 390
+          }
+        }
+      ]
+    },
+    {
+      "width": 600,
+      "path": "courses/goblet/index.html",
+      "overflow": 0,
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 600,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 24,
+          "t": 10,
+          "r": 190,
+          "b": 32
+        },
+        "docs": {
+          "l": 459,
+          "t": 8,
+          "r": 576,
+          "b": 37
+        },
+        "primary": {
+          "l": 24,
+          "t": 39,
+          "r": 576,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 459,
+            "t": 8,
+            "r": 523,
+            "b": 37
+          },
+          {
+            "l": 525,
+            "t": 8,
+            "r": 576,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "dropdowns": [
+        {
+          "label": "开发者",
+          "rect": {
+            "left": 483,
+            "right": 552,
+            "width": 69,
+            "cw": 600
+          }
+        },
+        {
+          "label": "参考",
+          "rect": {
+            "left": 483,
+            "right": 552,
+            "width": 69,
+            "cw": 600
+          }
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "path": "courses/goblet/index.html",
+      "overflow": 0,
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 768,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 31,
+          "t": 10,
+          "r": 196,
+          "b": 32
+        },
+        "docs": {
+          "l": 620,
+          "t": 8,
+          "r": 737,
+          "b": 37
+        },
+        "primary": {
+          "l": 31,
+          "t": 39,
+          "r": 737,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 620,
+            "t": 8,
+            "r": 684,
+            "b": 37
+          },
+          {
+            "l": 686,
+            "t": 8,
+            "r": 737,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "dropdowns": [
+        {
+          "label": "开发者",
+          "rect": {
+            "left": 651,
+            "right": 707,
+            "width": 56,
+            "cw": 768
+          }
+        },
+        {
+          "label": "参考",
+          "rect": {
+            "left": 651,
+            "right": 707,
+            "width": 56,
+            "cw": 768
+          }
+        }
+      ]
+    },
+    {
+      "width": 900,
+      "path": "courses/goblet/index.html",
+      "overflow": 0,
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 900,
+          "b": 84
+        },
+        "height": 84,
+        "brand": {
+          "l": 36,
+          "t": 10,
+          "r": 202,
+          "b": 32
+        },
+        "docs": {
+          "l": 747,
+          "t": 8,
+          "r": 864,
+          "b": 37
+        },
+        "primary": {
+          "l": 36,
+          "t": 39,
+          "r": 864,
+          "b": 74
+        },
+        "menus": [
+          {
+            "l": 747,
+            "t": 8,
+            "r": 811,
+            "b": 37
+          },
+          {
+            "l": 813,
+            "t": 8,
+            "r": 864,
+            "b": 37
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 1.5
+      },
+      "dropdowns": [
+        {
+          "label": "开发者",
+          "rect": {
+            "left": 783,
+            "right": 828,
+            "width": 45,
+            "cw": 900
+          }
+        },
+        {
+          "label": "参考",
+          "rect": {
+            "left": 783,
+            "right": 828,
+            "width": 45,
+            "cw": 900
+          }
+        }
+      ]
+    },
+    {
+      "width": 1070,
+      "path": "courses/goblet/index.html",
+      "overflow": 0,
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1070,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 902,
+          "t": 14,
+          "r": 1030,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 888,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 902,
+            "t": 14,
+            "r": 973,
+            "b": 46
+          },
+          {
+            "l": 974,
+            "t": 14,
+            "r": 1030,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "dropdowns": [
+        {
+          "label": "开发者",
+          "rect": {
+            "left": 733,
+            "right": 973,
+            "width": 240,
+            "cw": 1070
+          }
+        },
+        {
+          "label": "参考",
+          "rect": {
+            "left": 790,
+            "right": 1030,
+            "width": 240,
+            "cw": 1070
+          }
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "path": "courses/goblet/index.html",
+      "overflow": 0,
+      "header": {
+        "rect": {
+          "l": 0,
+          "t": 0,
+          "r": 1440,
+          "b": 61
+        },
+        "height": 61,
+        "brand": {
+          "l": 40,
+          "t": 18,
+          "r": 228,
+          "b": 42
+        },
+        "docs": {
+          "l": 1272,
+          "t": 14,
+          "r": 1400,
+          "b": 46
+        },
+        "primary": {
+          "l": 242,
+          "t": 14,
+          "r": 1258,
+          "b": 47
+        },
+        "menus": [
+          {
+            "l": 1272,
+            "t": 14,
+            "r": 1343,
+            "b": 46
+          },
+          {
+            "l": 1344,
+            "t": 14,
+            "r": 1400,
+            "b": 46
+          }
+        ],
+        "brandDocsOverlap": false,
+        "brandPrimaryOverlap": false,
+        "centerDelta": 0
+      },
+      "dropdowns": [
+        {
+          "label": "开发者",
+          "rect": {
+            "left": 1103,
+            "right": 1343,
+            "width": 240,
+            "cw": 1440
+          }
+        },
+        {
+          "label": "参考",
+          "rect": {
+            "left": 1160,
+            "right": 1400,
+            "width": 240,
+            "cw": 1440
+          }
+        }
+      ]
+    }
+  ]
+}

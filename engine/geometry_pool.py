@@ -73,11 +73,17 @@ def choose_geometry(pieces, frames, ir):
     return "", plain
 
 
-def read_geometry(html):
+def read_stored_geometry(html):
+    """Return geometry exactly as stored: expanded [pieces, frames, timeline] or packed pool 4-tuple."""
     _, marker, suffix = html.partition(POOL_OPEN)
     if not marker:
         return json.JSONDecoder().raw_decode(html.split("const geometry=", 1)[1])[0]
     data, end, _ = suffix.partition(CLOSE)
     if not end:
         raise ValueError("Truncated lesson geometry pool")
-    return decode_pool(json.loads(data))
+    return json.loads(data)
+
+
+def read_geometry(html):
+    payload = read_stored_geometry(html)
+    return decode_pool(payload) if len(payload) == 4 else payload

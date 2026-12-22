@@ -463,6 +463,153 @@
     }
    }
   },
+  "share_square": {
+   "schema": 1,
+   "id": "share-square-1080x1080",
+   "surface": "share_square",
+   "canvas": {
+    "w": 1080,
+    "h": 1080
+   },
+   "theme": "lesson.meta.json theme (default studio)",
+   "source": "engine/render_plan.py square_layout(), engine/share.py square_frame()",
+   "notes": "1:1 独立构图：舞台 1080×880 + 200px 文字区（进度/头部/步骤标题/单行按键/提示/页脚）；不复用竖屏固定坐标。",
+   "regions": {
+    "stage": {
+     "rect": [
+      0,
+      0,
+      1080,
+      880
+     ],
+     "priority": "P0",
+     "overflow": "clip",
+     "content": "主视频 960×782 中心裁切缩放的方形舞台",
+     "min_size": [
+      540,
+      440
+     ],
+     "notes": "render_plan.square_layout; SHARE_SQUARE_CROP=(0,14,960,782) -> 1080×880"
+    },
+    "stage_rule": {
+     "rect": [
+      0,
+      880,
+      1080,
+      2
+     ],
+     "priority": "P3",
+     "overflow": "clip",
+     "content": "舞台与文字区之间的分隔线",
+     "min_size": [
+      100,
+      2
+     ],
+     "notes": "square_frame stage_rule"
+    },
+    "progress_bar": {
+     "rect": [
+      48,
+      886,
+      984,
+      4
+     ],
+     "priority": "P3",
+     "overflow": "clip",
+     "content": "全片进度条",
+     "min_size": [
+      240,
+      4
+     ],
+     "notes": "square_frame progress_track/fill"
+    },
+    "header_row": {
+     "rect": [
+      48,
+      896,
+      984,
+      28
+     ],
+     "priority": "P2",
+     "overflow": "shrink",
+     "content": "课程标题 / 章节名（左）与步骤计数（右）",
+     "min_size": [
+      360,
+      20
+     ],
+     "font_size": 22,
+     "notes": "square_layout header_title 22 / counter 20"
+    },
+    "title_row": {
+     "rect": [
+      48,
+      928,
+      984,
+      40
+     ],
+     "priority": "P1",
+     "overflow": "shrink",
+     "content": "当前步骤标题",
+     "min_size": [
+      360,
+      32
+     ],
+     "font_size": 38,
+     "notes": "square_layout 38px 缩到 24px，单行"
+    },
+    "key_row": {
+     "rect": [
+      48,
+      972,
+      984,
+      56
+     ],
+     "priority": "P1",
+     "overflow": "shrink",
+     "content": "按键胶囊单行（每行最多 usable=984，超出缩字；最小字号仍放不下报布局不可行）",
+     "min_size": [
+      360,
+      56
+     ],
+     "font_size": 32,
+     "notes": "square_layout 32px 缩到 18px；单键宽 max(53.2, 文本宽+28)；间距 16"
+    },
+    "hint_row": {
+     "rect": [
+      48,
+      1028,
+      984,
+      28
+     ],
+     "priority": "P2",
+     "overflow": "shrink",
+     "content": "当前活跃按键提示",
+     "min_size": [
+      320,
+      20
+     ],
+     "font_size": 26,
+     "notes": "square_layout 26px 缩到 16px，加粗；center y=1042"
+    },
+    "footer": {
+     "rect": [
+      48,
+      1058,
+      984,
+      22
+     ],
+     "priority": "P3",
+     "overflow": "clip",
+     "content": "固定页脚说明：材质为效果预览 · 工程保留白模",
+     "min_size": [
+      260,
+      16
+     ],
+     "font_size": 18,
+     "notes": "square_layout footer center y=1068"
+    }
+   }
+  },
   "web_player": {
    "schema": 1,
    "id": "web-player-responsive",
@@ -1271,7 +1418,7 @@
       44
      ],
      "font_size": 22.05,
-     "notes": "viewer.css: header{height:82px;gap:24px}; ≤950px 变 60px 并隐藏英文眉题"
+     "notes": "viewer.css: header{height:var(--layout-header-h);gap:var(--layout-header-gap)}; ≤950px 变 60px 并隐藏英文眉题"
     },
     "demo_video": {
      "rect": [
@@ -1287,7 +1434,7 @@
       240,
       135
      ],
-     "notes": "viewer.css: .pair{grid-template-columns:1fr 1fr;gap:16px}; video aspect-ratio:16/9"
+     "notes": "viewer.css: .pair{grid-template-columns:1fr 1fr;gap:var(--layout-pair-gap)}; video aspect-ratio:var(--layout-stage-aspect)"
     },
     "model_stage": {
      "rect": [
@@ -1303,7 +1450,7 @@
       240,
       135
      ],
-     "notes": "viewer.css: .stage{aspect-ratio:16/9}; ≤950px 两列 stack 为单列"
+     "notes": "viewer.css: .stage{aspect-ratio:var(--layout-stage-aspect)}; ≤950px 两列 stack 为单列"
     },
     "operation_bar": {
      "rect": [
@@ -1320,7 +1467,7 @@
       36
      ],
      "font_size": 15,
-     "notes": "viewer.css: .bar{min-height:50px;padding-block:6px}; 按钮 flex-wrap"
+     "notes": "viewer.css: .bar{min-height:var(--layout-bar-min-h);padding:var(--layout-bar-pad-y) var(--layout-bar-pad-x)}; 按钮 flex-wrap"
     },
     "timeline_scrub": {
      "rect": [
@@ -1336,7 +1483,7 @@
       240,
       16
      ],
-     "notes": "viewer.css: #scrub{width:100%;margin:17px 0}"
+     "notes": "viewer.css: #scrub{width:100%;margin:var(--layout-scrub-margin)}"
     },
     "transport_controls": {
      "rect": [
@@ -1353,7 +1500,7 @@
       36
      ],
      "font_size": 15,
-     "notes": "viewer.css: .controls{display:flex;flex-wrap:wrap}"
+     "notes": "viewer.css: .controls{display:flex;flex-wrap:wrap;gap:var(--layout-controls-gap)}"
     },
     "step_catalog": {
      "rect": [
@@ -1369,7 +1516,7 @@
       320,
       60
      ],
-     "notes": "viewer.css: aside{display:flex;overflow:auto;margin:22px 0 12px}"
+     "notes": "viewer.css: aside{display:flex;gap:var(--layout-aside-gap);overflow:auto;margin:var(--layout-aside-margin)}"
     },
     "footer": {
      "rect": [
@@ -1412,7 +1559,8 @@
   "master_video": "9bd685ea27f9be918bf697dc16a409748e34d15b01d1d702a51b62a6ff82fa9d",
   "share_compact": "22f905ff4fd7c48fcaf88fad8e3c453bd59c54b7f698410842e954ee87c6ef72",
   "share_vertical": "9f37f59bc3b27d7bce99e9b47672ae3770f1af8ad280a163d1b2417daf195649",
-  "web_player": "9e65969ae9a03a4f9f5c3583cd65f6d44046e2ce2c515256712b5d4c43133626"
+  "share_square": "a156da28692fb021cf915613a442a6c0c80d61938eb0aa7a8b8da8f6b8b4644b",
+  "web_player": "f2350398127e500da495ff027bfe1833fe3c2f590a43e7e9d1df8cff2cc5f42b"
  },
  "golden": {
   "master_video": {
@@ -2343,6 +2491,13 @@
       1920
      ],
      "rgb_sha256": "d64dda5104390d48648f70409cb9394600fb93412af5850785cb111a70251dbc"
+    },
+    "square": {
+     "size": [
+      1080,
+      1080
+     ],
+     "rgb_sha256": "24f312738d3830f6a13d78c641227e1d8ad2ffa95535978ca6168e80b6541e06"
     }
    },
    "production_course_longest_titles": {
@@ -2358,6 +2513,11 @@
       1080,
       1920,
       "92aaf19e12f023faea882500d22ebf5944c69b212f45f9c9f010204ce0c4985d"
+     ],
+     "square": [
+      1080,
+      1080,
+      "0d652a3cdd5085ef3589860b5bceb3339534b2dae39df6d5d86a65262536a46f"
      ]
     },
     "tshirt-d": {
@@ -2372,6 +2532,11 @@
       1080,
       1920,
       "4af7487b102476e2f15743e28c1bf05560f5fc1d0bcf3789ca9b9759b48f9723"
+     ],
+     "square": [
+      1080,
+      1080,
+      "bd6d679ddc6b308ab5f60c2ce63bcebe95799bd83771414387d9a5f3d7f16ce6"
      ]
     },
     "skirt": {
@@ -2386,6 +2551,11 @@
       1080,
       1920,
       "d83cfb304e8e9c634ea91998967fed488cdc1dc880e546f8e30e158d4de0adc4"
+     ],
+     "square": [
+      1080,
+      1080,
+      "1abafaa5343f8a1505059e905731ad5b553613f5d97fe2f484036aec19ef6df4"
      ]
     }
    }

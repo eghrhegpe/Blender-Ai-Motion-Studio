@@ -1,0 +1,28 @@
+{
+  "name": "blind_lower_sharp_waist",
+  "group": "blind",
+  "split_note": "第七轮边界盲测：仅使用既有位置/宽度/偏斜/跨度 token 的未测组合，首次运行不调采样或反馈参数",
+  "title": "低位锐腰长瓶",
+  "object": "低位锐腰长瓶",
+  "number": "16",
+  "subtitle": "低位锐利强收腰",
+  "closing": "低位锐腰 · 边界盲测",
+  "summary": "只声明低位锐利强收缩意图，首次运行直接使用统一C反馈，检测极窄腰部能否自动布置控制环",
+  "symmetry": "rotational",
+  "shape": {
+    "height": 1.1,
+    "base_z": 0.02,
+    "base_radius": 0.3,
+    "top_radius": 0.34,
+    "wall": 0.02,
+    "segments": 32,
+    "features": [
+      {
+        "type": "waist",
+        "position": "lower",
+        "width": "sharp",
+        "pinch": 0.82
+      }
+    ]
+  }
+}

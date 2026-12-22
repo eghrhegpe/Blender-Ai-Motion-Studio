@@ -1,0 +1,23 @@
+{
+  "name": "blind_short_bulge",
+  "group": "blind",
+  "split_note": "第六轮盲测：未查看轮廓结果，直接运行统一C全局拟合反馈；不修改全局采样/反馈参数",
+  "title": "短身圆肩罐",
+  "object": "短身圆肩罐",
+  "number": "15",
+  "subtitle": "短高宽比与圆肩鼓腹",
+  "closing": "矮身圆肩 · 固定环拓扑闭环",
+  "summary": "只声明短身宽比与圆肩鼓腹意图，由自适应采样与C全局拟合自行推导环位与半径修正",
+  "symmetry": "rotational",
+  "shape": {
+    "height": 0.55,
+    "base_z": 0.02,
+    "base_radius": 0.26,
+    "top_radius": 0.32,
+    "wall": 0.02,
+    "segments": 32,
+    "features": [
+      {"type": "bulge", "shoulders": 2, "span": "round", "max_radius": 0.54}
+    ]
+  }
+}

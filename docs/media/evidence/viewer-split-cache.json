@@ -1,0 +1,530 @@
+{
+  "split_v3": {
+    "cold_runs": [
+      {
+        "ready_ms": 1401.9,
+        "dom_content_ms": 1263.3,
+        "load_ms": 1274.1,
+        "nav_transfer": 23563,
+        "nav_decoded": 23263,
+        "resources": [
+          {
+            "name": "viewer.css",
+            "initiator": "link",
+            "transfer": 11235,
+            "encoded": 10935,
+            "decoded": 10935,
+            "duration": 18.7
+          },
+          {
+            "name": "cover.jpg",
+            "initiator": "video",
+            "transfer": 143703,
+            "encoded": 143403,
+            "decoded": 143403,
+            "duration": 48.1
+          },
+          {
+            "name": "lesson.data.js",
+            "initiator": "script",
+            "transfer": 7532802,
+            "encoded": 7532502,
+            "decoded": 7532502,
+            "duration": 279.4
+          },
+          {
+            "name": "player.js",
+            "initiator": "script",
+            "transfer": 40429,
+            "encoded": 40129,
+            "decoded": 40129,
+            "duration": 36.4
+          },
+          {
+            "name": "lesson.mp4",
+            "initiator": "video",
+            "transfer": 300,
+            "encoded": 0,
+            "decoded": 0,
+            "duration": 302.5
+          },
+          {
+            "name": "favicon.ico",
+            "initiator": "other",
+            "transfer": 635,
+            "encoded": 335,
+            "decoded": 335,
+            "duration": 10.6
+          }
+        ],
+        "total_transfer": 7752667,
+        "total_decoded": 7750567,
+        "steps": 35
+      },
+      {
+        "ready_ms": 1095.5,
+        "dom_content_ms": 1010.2,
+        "load_ms": 1017.3,
+        "nav_transfer": 23563,
+        "nav_decoded": 23263,
+        "resources": [
+          {
+            "name": "viewer.css",
+            "initiator": "link",
+            "transfer": 11235,
+            "encoded": 10935,
+            "decoded": 10935,
+            "duration": 44.1
+          },
+          {
+            "name": "cover.jpg",
+            "initiator": "video",
+            "transfer": 143703,
+            "encoded": 143403,
+            "decoded": 143403,
+            "duration": 61.9
+          },
+          {
+            "name": "lesson.data.js",
+            "initiator": "script",
+            "transfer": 7532802,
+            "encoded": 7532502,
+            "decoded": 7532502,
+            "duration": 310
+          },
+          {
+            "name": "player.js",
+            "initiator": "script",
+            "transfer": 40429,
+            "encoded": 40129,
+            "decoded": 40129,
+            "duration": 53.3
+          },
+          {
+            "name": "lesson.mp4",
+            "initiator": "video",
+            "transfer": 300,
+            "encoded": 0,
+            "decoded": 0,
+            "duration": 440.6
+          }
+        ],
+        "total_transfer": 7752032,
+        "total_decoded": 7750232,
+        "steps": 35
+      },
+      {
+        "ready_ms": 1201.3,
+        "dom_content_ms": 1116.3,
+        "load_ms": 1129.2,
+        "nav_transfer": 23563,
+        "nav_decoded": 23263,
+        "resources": [
+          {
+            "name": "viewer.css",
+            "initiator": "link",
+            "transfer": 11235,
+            "encoded": 10935,
+            "decoded": 10935,
+            "duration": 30.7
+          },
+          {
+            "name": "cover.jpg",
+            "initiator": "video",
+            "transfer": 143703,
+            "encoded": 143403,
+            "decoded": 143403,
+            "duration": 41.8
+          },
+          {
+            "name": "lesson.data.js",
+            "initiator": "script",
+            "transfer": 7532802,
+            "encoded": 7532502,
+            "decoded": 7532502,
+            "duration": 339
+          },
+          {
+            "name": "player.js",
+            "initiator": "script",
+            "transfer": 40429,
+            "encoded": 40129,
+            "decoded": 40129,
+            "duration": 33
+          },
+          {
+            "name": "lesson.mp4",
+            "initiator": "video",
+            "transfer": 300,
+            "encoded": 0,
+            "decoded": 0,
+            "duration": 415.1
+          }
+        ],
+        "total_transfer": 7752032,
+        "total_decoded": 7750232,
+        "steps": 35
+      }
+    ],
+    "warm_runs": [
+      {
+        "ready_ms": 1152.5,
+        "dom_content_ms": 971.2,
+        "load_ms": 1140.1,
+        "nav_transfer": 300,
+        "nav_decoded": 23263,
+        "resources": [
+          {
+            "name": "viewer.css",
+            "initiator": "link",
+            "transfer": 0,
+            "encoded": 10935,
+            "decoded": 10935,
+            "duration": 0
+          },
+          {
+            "name": "cover.jpg",
+            "initiator": "video",
+            "transfer": 0,
+            "encoded": 143403,
+            "decoded": 143403,
+            "duration": 0
+          },
+          {
+            "name": "lesson.data.js",
+            "initiator": "script",
+            "transfer": 0,
+            "encoded": 7532502,
+            "decoded": 7532502,
+            "duration": 0
+          },
+          {
+            "name": "player.js",
+            "initiator": "script",
+            "transfer": 0,
+            "encoded": 40129,
+            "decoded": 40129,
+            "duration": 0
+          },
+          {
+            "name": "lesson.mp4",
+            "initiator": "video",
+            "transfer": 300,
+            "encoded": 0,
+            "decoded": 0,
+            "duration": 472.1
+          }
+        ],
+        "total_transfer": 600,
+        "total_decoded": 7750232,
+        "steps": 35
+      },
+      {
+        "ready_ms": 422.4,
+        "dom_content_ms": 306.7,
+        "load_ms": 0,
+        "nav_transfer": 300,
+        "nav_decoded": 23263,
+        "resources": [
+          {
+            "name": "viewer.css",
+            "initiator": "link",
+            "transfer": 0,
+            "encoded": 10935,
+            "decoded": 10935,
+            "duration": 0
+          },
+          {
+            "name": "cover.jpg",
+            "initiator": "video",
+            "transfer": 0,
+            "encoded": 143403,
+            "decoded": 143403,
+            "duration": 0
+          },
+          {
+            "name": "lesson.data.js",
+            "initiator": "script",
+            "transfer": 0,
+            "encoded": 7532502,
+            "decoded": 7532502,
+            "duration": 0
+          },
+          {
+            "name": "player.js",
+            "initiator": "script",
+            "transfer": 0,
+            "encoded": 40129,
+            "decoded": 40129,
+            "duration": 0
+          }
+        ],
+        "total_transfer": 300,
+        "total_decoded": 7750232,
+        "steps": 35
+      },
+      {
+        "ready_ms": 452.5,
+        "dom_content_ms": 268.1,
+        "load_ms": 438.5,
+        "nav_transfer": 300,
+        "nav_decoded": 23263,
+        "resources": [
+          {
+            "name": "viewer.css",
+            "initiator": "link",
+            "transfer": 0,
+            "encoded": 10935,
+            "decoded": 10935,
+            "duration": 0
+          },
+          {
+            "name": "cover.jpg",
+            "initiator": "video",
+            "transfer": 0,
+            "encoded": 143403,
+            "decoded": 143403,
+            "duration": 0
+          },
+          {
+            "name": "lesson.data.js",
+            "initiator": "script",
+            "transfer": 0,
+            "encoded": 7532502,
+            "decoded": 7532502,
+            "duration": 0
+          },
+          {
+            "name": "player.js",
+            "initiator": "script",
+            "transfer": 0,
+            "encoded": 40129,
+            "decoded": 40129,
+            "duration": 0
+          },
+          {
+            "name": "lesson.mp4",
+            "initiator": "video",
+            "transfer": 300,
+            "encoded": 0,
+            "decoded": 0,
+            "duration": 330.8
+          }
+        ],
+        "total_transfer": 600,
+        "total_decoded": 7750232,
+        "steps": 35
+      }
+    ],
+    "cold_median": {
+      "ready_ms": 1201.3,
+      "dom_content_ms": 1116.3,
+      "load_ms": 1129.2,
+      "total_transfer": 7752032,
+      "total_decoded": 7750232
+    },
+    "warm_median": {
+      "ready_ms": 452.5,
+      "dom_content_ms": 306.7,
+      "load_ms": 438.5,
+      "total_transfer": 600,
+      "total_decoded": 7750232
+    }
+  },
+  "monolithic_v3_refactor": {
+    "cold_runs": [
+      {
+        "ready_ms": 1633,
+        "dom_content_ms": 1524.2,
+        "load_ms": 1540.4,
+        "nav_transfer": 7600106,
+        "nav_decoded": 7599806,
+        "resources": [
+          {
+            "name": "cover.jpg",
+            "initiator": "video",
+            "transfer": 143703,
+            "encoded": 143403,
+            "decoded": 143403,
+            "duration": 58.1
+          },
+          {
+            "name": "lesson.mp4",
+            "initiator": "video",
+            "transfer": 300,
+            "encoded": 0,
+            "decoded": 0,
+            "duration": 1133.9
+          }
+        ],
+        "total_transfer": 7744109,
+        "total_decoded": 7743209,
+        "steps": 35
+      },
+      {
+        "ready_ms": 1582.1,
+        "dom_content_ms": 1451.9,
+        "load_ms": 1463.8,
+        "nav_transfer": 7600106,
+        "nav_decoded": 7599806,
+        "resources": [
+          {
+            "name": "cover.jpg",
+            "initiator": "video",
+            "transfer": 143703,
+            "encoded": 143403,
+            "decoded": 143403,
+            "duration": 29.7
+          },
+          {
+            "name": "lesson.mp4",
+            "initiator": "video",
+            "transfer": 300,
+            "encoded": 0,
+            "decoded": 0,
+            "duration": 526.4
+          },
+          {
+            "name": "lesson.mp4",
+            "initiator": "video",
+            "transfer": 300,
+            "encoded": 0,
+            "decoded": 0,
+            "duration": 30.9
+          }
+        ],
+        "total_transfer": 7744409,
+        "total_decoded": 7743209,
+        "steps": 35
+      },
+      {
+        "ready_ms": 1415.1,
+        "dom_content_ms": 1313.7,
+        "load_ms": 1325.4,
+        "nav_transfer": 7600106,
+        "nav_decoded": 7599806,
+        "resources": [
+          {
+            "name": "cover.jpg",
+            "initiator": "video",
+            "transfer": 143703,
+            "encoded": 143403,
+            "decoded": 143403,
+            "duration": 24.1
+          },
+          {
+            "name": "lesson.mp4",
+            "initiator": "video",
+            "transfer": 300,
+            "encoded": 0,
+            "decoded": 0,
+            "duration": 517.1
+          }
+        ],
+        "total_transfer": 7744109,
+        "total_decoded": 7743209,
+        "steps": 35
+      }
+    ],
+    "warm_runs": [
+      {
+        "ready_ms": 934,
+        "dom_content_ms": 843.2,
+        "load_ms": 848,
+        "nav_transfer": 7600106,
+        "nav_decoded": 7599806,
+        "resources": [
+          {
+            "name": "cover.jpg",
+            "initiator": "video",
+            "transfer": 0,
+            "encoded": 143403,
+            "decoded": 143403,
+            "duration": 0
+          },
+          {
+            "name": "lesson.mp4",
+            "initiator": "video",
+            "transfer": 300,
+            "encoded": 0,
+            "decoded": 0,
+            "duration": 193.9
+          }
+        ],
+        "total_transfer": 7600406,
+        "total_decoded": 7743209,
+        "steps": 35
+      },
+      {
+        "ready_ms": 874.1,
+        "dom_content_ms": 797.7,
+        "load_ms": 804.6,
+        "nav_transfer": 7600106,
+        "nav_decoded": 7599806,
+        "resources": [
+          {
+            "name": "cover.jpg",
+            "initiator": "video",
+            "transfer": 0,
+            "encoded": 143403,
+            "decoded": 143403,
+            "duration": 0
+          },
+          {
+            "name": "lesson.mp4",
+            "initiator": "video",
+            "transfer": 300,
+            "encoded": 0,
+            "decoded": 0,
+            "duration": 354.4
+          }
+        ],
+        "total_transfer": 7600406,
+        "total_decoded": 7743209,
+        "steps": 35
+      },
+      {
+        "ready_ms": 1035.5,
+        "dom_content_ms": 919.2,
+        "load_ms": 931.2,
+        "nav_transfer": 7600106,
+        "nav_decoded": 7599806,
+        "resources": [
+          {
+            "name": "cover.jpg",
+            "initiator": "video",
+            "transfer": 0,
+            "encoded": 143403,
+            "decoded": 143403,
+            "duration": 0
+          },
+          {
+            "name": "lesson.mp4",
+            "initiator": "video",
+            "transfer": 300,
+            "encoded": 0,
+            "decoded": 0,
+            "duration": 230.5
+          }
+        ],
+        "total_transfer": 7600406,
+        "total_decoded": 7743209,
+        "steps": 35
+      }
+    ],
+    "cold_median": {
+      "ready_ms": 1582.1,
+      "dom_content_ms": 1451.9,
+      "load_ms": 1463.8,
+      "total_transfer": 7744109,
+      "total_decoded": 7743209
+    },
+    "warm_median": {
+      "ready_ms": 934,
+      "dom_content_ms": 843.2,
+      "load_ms": 848,
+      "total_transfer": 7600406,
+      "total_decoded": 7743209
+    }
+  }
+}

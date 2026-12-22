@@ -1,6 +1,6 @@
 # 性能显微镜（Performance Microscope）
 
-[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [课程节奏](COURSE-PACING.md) · [性能日志](PERFORMANCE-LOG.md) · [拓扑原语交接](TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
+[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [课程节奏](COURSE-PACING.md) · [性能日志](PERFORMANCE-LOG.md) · [Overlap 实验](OVERLAP-EXPERIMENT.md) · [拓扑原语交接](TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
 
 > 本页只保留**当前契约、计数器、运行方式与未解决风险**；设计动机、多轮优化史与裙课实测记录已迁到 [性能日志](PERFORMANCE-LOG.md)。
 
@@ -149,7 +149,13 @@ python perf/bench_render_dependency.py path/to/skirt/skirt.json --track read --j
 
 另一路尝试跳过主视图中最终被顶栏遮挡的色彩区域：真实杯课 86/86 固定帧像素一致，98 次 GPU 请求不变，着色像素 67,845,600→63,905,760、颜色读回 203,536,800→191,717,280 B（-5.8%），ABBA 耗时 3.966/4.628→3.963/4.377 s 的波动未证明稳定提速，暂不合入。
 
-编码管线另有显式实验开关 `MOTION_STUDIO_ENCODER_OVERLAP=1`。只将已生成的不可变 RGB bytes 切给一个写线程；GL/Pillow 仍在调用线程，最多一个处理中和一个排队帧（另有当次生成帧），按序写入、失败先停止编码子进程再等待写线程并收回资源。此模式的 worker 写入时间与生产重叠，不能直接相加当作墙钟；`pipe_wait_s` 区分调用侧等待。未改变默认同步路径。
+编码管线默认开启 `MOTION_STUDIO_ENCODER_OVERLAP=1`（设 `=0` 可退回同步写编码器）。只将已生成的不可变 RGB bytes 切给一个写线程；GL/Pillow 仍在调用线程，最多一个处理中和一个排队帧（另有当次生成帧），按序写入、失败先停止编码子进程再等待写线程并收回资源。此模式的 worker 写入时间与生产重叠，不能直接相加当作墙钟；`pipe_wait_s` 区分调用侧等待。默认依据：Goblet/Cup/Skirt 三门完整课程逐帧等价与 6 轮平衡计时全部超过 A/A 噪声，见 [OVERLAP-EXPERIMENT.md](OVERLAP-EXPERIMENT.md)。
+
+**Encoder Overlap 持续观察点**（当前默认保持开启，但以下三点必须带入后续 CI / 发布复核）：
+
+1. **Goblet 噪声余量**：本轮收益 5.435s 对 A/A 极差 2.979s，仅约 1.8×；Runner/FFmpeg 变化时重跑 6 轮平衡顺序，若收益 ≤ A/A 极差或连续两次回退，先设 `MOTION_STUDIO_ENCODER_OVERLAP=0` 并重测。
+2. **CPU 竞争**：后台编码线程使 `frame_s` +2.1–4.1s、`child_cpu_s` +1.5–2.9s；结论不外推到低核数/高争用/自托管 Runner。复核必须同时记录 `wall_s`、`child_cpu_s`、`frame_s`、`pipe_wait_s`，用平衡交叉顺序，收益被 CPU 开销侵蚀时回退。
+3. **FFmpeg 兼容性**：逐帧与容器一致结论仅覆盖 ubuntu-24.04 / FFmpeg 6.1.1-3ubuntu5 / 软件 `libx264` 当前参数；升级 FFmpeg、切硬件编码器或改参数时，必须重跑完整逐帧等价性与 6 轮计时，不能直接继承。
 
 ### 冻结原生杯课整片验证（同机串行）
 
@@ -189,7 +195,7 @@ LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless LP_NUM_THREADS=2 OPENBLAS_NUM_T
 
 | 约束 / 目标 | 可动的杠杆 | 预期与代价 |
 | --- | --- | --- |
-| 画面允许轻微变化 | 降低 4× 十字超采样、16-tap AO、32 blob 阴影，或 overlay 不再 2× 超采样回读（见下方限制 6） | 单帧估 30–50% 收益；必须重拍视觉基线（`test_focus/practice/transfer` 锁定帧）并显式确认 |
+| 画面允许轻微变化 | 降低 4× 十字超采样、16-tap AO、32 blob 阴影，或 overlay 不再 2× 超采样回读（见下方限制 6） | 单帧估 30–50% 收益；必须重拍视觉基线（`test_focus/transfer` 锁定帧）并显式确认 |
 | 画面必须逐字节不变 | 只做重复工作去重：操作栏复用、面角投影去重、网格组件池化、静态层预编译 | 已落地，剩余空间有限；静态 VBO 分离只降浏览器上传，不降成片 |
 | 想靠并行缩短单门构建 | 按帧分段多进程（`LP_NUM_THREADS=1`）+ ffmpeg 拼接；不同课程可并行（各有锁） | 单课分帧并行未实现；共享 VM 易互相抢核，需先独占实测 |
 | 只改了文案/标题 | 走 `frames <id> --frame ...` 草稿入口，不跑 `build` | 首次仍需导出校验，同快照复用为秒级 |
@@ -200,7 +206,7 @@ LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless LP_NUM_THREADS=2 OPENBLAS_NUM_T
 3. **P08 墙钟仍有噪声**：单次子进程导入时间受共享 4 核 CPU 影响；因此 P08 同时输出确定性的 `import_ops`（`film.data`、`history.scan_steps`）与 ops 斜率作为主证据。
 4. **夹具是合成数据**：文案长度、真实课程步数（skirt 76 步 / bow 78 步）比夹具大一个数量级；本轮在真实 cup preview 上验证了 page 与样张一致性，但全课程（尤其 skirt）导入期绝对耗时仍未完整重跑（此前 skirt preview 曾卡在 check 导入超时，属本轮之外）。
 5. **浏览器跟练页已实现静态 VBO 常驻、选区索引解耦与跨快照复用，但缓存仍未按字节限额且离线计划未编译**：静态层按静态物体 key 共享并懒上传常驻 VBO（见[性能日志](PERFORMANCE-LOG.md)），活动几何用顶点 VBO+索引缓冲，选区/反馈只改索引（选区零坐标上传，隔离/线框可 0 上传），杯课总上传字节较第四轮基线 -92.0%、合成大场景 -95.7%，188 张交互截图 0 像素差异；剩余限制：`sceneCache` 仍按 LRU=4 场景数而非字节预算、`sceneBytes` CPU 副本未释放、`pieceBytes` 是保守累计值、基础顶点缓存固定 8 项/8 MB、静态 VBO 仍是非索引展开数据、离线绘制计划预编译与 Indexed 静态层未做。
-6. **视觉保真约束下未动的渲染成本**：主通道 4× 十字超采样 + 16-tap AO + 32 blob 阴影循环（占单帧 `gpu.render` 85 ms 的大头），以及编辑态 overlay 2× 超采样回读（1920×1620 RGBA 回读 28 ms + PIL resize 20 ms，P07 测得 44 ms），改动会改变逐字节/固定帧号基线（`test_focus/practice/transfer` 锁定帧号 23/24/60/61/63/10374/10386），本轮未触碰；若业务允许"画面轻微变化"，这是下一个 30–50% 单帧收益来源，需要显式确认并重拍视觉基线。
+6. **视觉保真约束下未动的渲染成本**：主通道 4× 十字超采样 + 16-tap AO + 32 blob 阴影循环（占单帧 `gpu.render` 85 ms 的大头），以及编辑态 overlay 2× 超采样回读（1920×1620 RGBA 回读 28 ms + PIL resize 20 ms，P07 测得 44 ms），改动会改变逐字节/固定帧号基线（`test_focus/transfer` 锁定帧号 23/24/60/61/63/10374/10386），本轮未触碰；若业务允许"画面轻微变化"，这是下一个 30–50% 单帧收益来源，需要显式确认并重拍视觉基线。
 7. **未改的 hero/并行/share 分支**：`hero()` 165 帧仍逐帧完整渲染 3D 动画（渐变与文字是 2D，但 3D 相机/几何逐帧变化，仅缓存 `data(end)` 数据）；多进程渲染（需 `LP_NUM_THREADS=1` + 分帧段 + ffmpeg 拼接，且共享 VM 上易互相抢核）与 `engine/share.py --share` 并行化未实施；share 可选分支仍是 2–3 分钟量级。
 8. **GPU 顶点缓冲高水位**：网格、材质和选区缓冲都按需增长，不再受固定预留值限制。缓冲在进程内不缩小，极端密网格仍受实际内存与显存限制。
 9. **内存/调试开关边界**：`engine/gpu.py` 上传字节缓存与 `engine/film.py` 几何/拟合 LRU（各上限 6 份）会常驻保留最后若干份 payload/几何（约单帧网格量级）；`engine/page.py` 新增 `MOTION_STUDIO_VERIFY_SHOTS=1` 调试开关（默认关闭），仅用于人工复核每步成片尺寸。
@@ -216,3 +222,21 @@ LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless LP_NUM_THREADS=2 OPENBLAS_NUM_T
 三个真实轨迹均为一次场景绘制后至多一次 overlay；这是观察结果，不是任意调用者约束。更窄的深度专用键在三门课共增加一次上一条候选，不值得生产化。完整的实际执行仍保留场景深度重建与每次 overlay 绘制；仅首个 overlay 的精确匹配可以复用已裁剪、按既有 Pillow 规则缩放的不可变 RGBA 字节及偏移，合成到本次独立 RGB。后一 overlay 不能复用前一层，因为前一层可能写了共享深度。失效、异常、普通未标明内部复用的调用、不同场景、重置均不继承上一图层。保留原始点坐标精度以覆盖亚 Float32 差异导致的裁剪窗口变化。保守限制场景几何 payload 4 MiB、overlay 输入键预算 1 MiB、单条 RGBA 最大 960×810×4 = 3,110,400 B（不含运行时临时缓冲或驱动资源）。非有限或未覆盖输入走正常路径。可用 `MOTION_STUDIO_OVERLAY_CACHE=0` 禁用；与原 RGB 开关独立。
 
 几何认证缓存使用不可写 bytes 支撑的数组视图，避免拥有数据的只读 ndarray 被重新打开写权限而使旧打包误命中；同时检查可变形状/步幅/类型元数据。仅缓存几何或动态放大镜双消费几何需要冻结副本，普通单消费者动态帧走直接打包。
+
+### 封闭终端场景联合复用（显式可选）
+
+默认仍为 `MOTION_STUDIO_TERMINAL_FRAME=0`。软件 EGL 上的真实冻结裙课重型场景实测有收益（整片 258.16→222.09 s，含音/静音 MP4 各自逐字节一致），小型杯课完整无编码对照反而慢；因此没有按课程、面数、GPU 或材质自动开启的规则。可以在本地显式试用，不要把它列为 CI 默认或跨设备加速承诺：
+
+```sh
+MOTION_STUDIO_TERMINAL_FRAME=1 python studio.py build skirt
+```
+
+PowerShell：`$env:MOTION_STUDIO_TERMINAL_FRAME='1'; python studio.py build skirt`，完成后设为 `'0'` 恢复默认。默认仍走 eager；封闭入口 `render_terminal` 只拥有一个完整视口（零/一条叠加），主视口和放大镜各自独立；完全精确命中时直接使用已有 RGB/RGBA，其余回退普通绘制，不持有待执行深度。`gpu.render`/`gpu.overlay` 的多层叠加仍由普通渲染提供共享深度；终端返回、重置或任何不完整的 Overlay 失败后须重新成功 render，禁止使用无有效代的深度。未验证硬件 GPU 或 Windows 性能。
+
+`gpu.render` / `gpu.overlay` 计数是逻辑请求；`gpu.scene_depth_build`、`gpu.material_pass`、`gpu.overlay_raster` 为实际绘制工作；`gpu.terminal_frame_hit` / `gpu.terminal_overlay_hit` 为零 GL 完成及其联合叠加子集。`perf/bench_render_dependency.py --overlays` 的 `terminal_candidates_by_role` 是计划候选。`perf/bench_render_trace.py COURSE.json --json TRACE.json` 按顺序生成完整未编码 RGB 流及检查点哈希，验证六份冻结输入前后不变；输出仅新建，避免覆盖既有证据。验收详情、测试、风险与完整成片复现见 [R21 实验记录](PERFORMANCE-LOG.md)。
+
+### 成本诊断：完整轨迹与独立宿主分段计时
+
+`perf/bench_render_dependency.py --overlays` 可同时输出候选的展开顶点总量与可省量（几何/材质分开），不将命中次数当作性能收益。`perf/bench_render_trace.py COURSE.json --json TRACE.json` 另记录进程 CPU、上下文切换及缺页（支持的平台）与可读的 Linux cgroup 挂载根计数（不保证属于当前进程 cgroup，不能归因到本渲染器）。
+
+专门定位调用成本时使用 `--scopes --window START:STOP`（可重复，半开区间、默认前8帧预热）。插桩保存每个作用域包含/自身时间、成功提交的顶点数与实际读回字节；与 renderer 原计数交叉校验，不额外同步 GL，不改变资源身份和生产代码。该报告**不可与无插桩完整轨迹的墙钟直接对比**，软件 GL worker、调度和 readback 等待不等同独立 GPU 时间。详见 [R22 实验记录](PERFORMANCE-LOG.md)。

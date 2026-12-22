@@ -2,52 +2,56 @@
 
 [项目首页](../README.md) · [知识中心](LEARN.md) · [教学设计](LEARNING-SITE.md) · [架构边界](ARCHITECTURE.md) · [发布与 CI](RELEASE-CI.md) · [素材出处](SOURCES.md)
 
-站点不保存第二份内容。所有页面都由 `site_build.py` 从仓库现有源派生，只读标准库，不联网、不引入 Node 或第三方静态站框架：
+站点不保存第二份内容。本页是静态站生成器与页面契约的唯一属主：页面生成、导航、URL/跳转、以及跟练镜像三态的页面表现与生成契约。Runner、工作流、缓存键、发布清单生产与资产传递/回源以 [RELEASE-CI.md](RELEASE-CI.md) 为准；教学门户的历史设计见 [LEARNING-SITE.md](LEARNING-SITE.md)（设计基线）。所有页面都由 `site_build.py` 从仓库现有源派生，只读标准库，不联网、不引入 Node 或第三方静态站框架：
 
 ```sh
-python scripts/site_build.py                       # 生成 _site/（已在 .gitignore）
-python scripts/site_build.py --check               # 在内存里重新派生并与 _site/ 逐字节比对，过期则返回非零
+mkdir -p release-assets
+python scripts/site_build.py --no-releases --release-assets release-assets --out build/site-preview  # 与 Pages 同参的本地预览（产物归入 build/）
+python scripts/site_build.py                       # 生成 _site/（已在 .gitignore；默认可丢弃临时输出）
+python scripts/site_build.py --check               # 在内存里重新派生并与默认输出逐字节比对，过期则返回非零
 python scripts/site_build.py --out DIR             # 写到别的目录
 python scripts/site_build.py --no-releases         # 忽略本机 releases/（云端 / 公开构建）
-python scripts/site_build.py --release-assets DIR  # 装配已校验的跟练资产（目录布局 DIR/<tag>/<文件>，可由 Pages 产物清单或 Release 镜像提供）
-python scripts/course_artifacts.py stage --manifest artifacts.index.json --assets-dir release-assets --root . --git-fetch
-python scripts/course_artifacts.py verify --manifest artifacts.index.json --assets-dir release-assets
-python scripts/course_artifacts.py record --course goblet --version V2 --folder build/goblet/output/goblet
+python scripts/site_build.py --release-assets DIR  # 装配已校验的跟练资产（目录布局 DIR/<tag>/<文件>）
 python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线上 Goblet 真实浏览器验收（390/420/1280）
 ```
 
-用 `python -m http.server 8000 -d _site` 或直接打开 `_site/index.html` 预览；产物全部用相对链接，整个 `_site/` 可以离线拷贝（在线跟练页需要的 `lesson.mp4` 在 ready 时一并复制进 `practice/<id>/`）。
+`_site/` 与 `build/site-preview/` 都是可重新生成的临时预览，不是公开发布出口；公开门户的唯一出口是 GitHub Pages。默认构建会把本机 `releases/` 归档链接写进页面，仅供本机预览；对外预览/验收统一使用 `--no-releases --release-assets release-assets`，页面不出现任何本机归档链接。`scripts/course_library.py` 生成的 `releases/index.html` 只用于浏览本地历史归档，不是公开课程库。产物全部用相对链接，整个输出目录可以离线拷贝（在线跟练页需要的 `lesson.mp4` 在 ready 时一并复制进 `practice/<id>/`）。
 
-## 六入口与界面预览
+## 收敛后的学习入口与界面预览
+
+主导航只保留三个入口（`index` / `courses` / `projects`）：首页负责发现作品与开始学习，课程库是唯一课程总目录，作品实践承接独立变体任务。学习路线不再是独立整页，而是内嵌在课程库顶部的轻量顺序推荐（旧地址 `/paths/index.html` 保留为跳转壳）；课程详情是每门课的唯一说明与学习决策页；跟练中心只列已发布的 ready 课程，学习者从首页、课程详情或跟练中心进入 `learn/<id>/index.html` 播放器壳；`界面预览` 固定放在页脚（`presentation/index.html`）；`docs/LEARN.md` 仍输出为 `learn/index.html`，但不再占主导航。
 
 | 入口 | 输出 | 唯一事实源 |
 | --- | --- | --- |
 | 首页 | `index.html` | `site.json` 的 `home` 声明 + `courses/catalog.json` + 可见课程源 |
-| 课程库 | `courses/index.html` | `courses/catalog.json` + 各课程 JSON（自动发现） |
-| 学习路线 | `paths/index.html` | `courses/paths.json`（声明了才生成） |
-| 跟练中心 | `practice/index.html`、`practice/<id>/index.html` | `artifacts.index.json`（Pages 直接消费的课程产物）或 `releases.index.json`（schema 2）+ `--release-assets` 镜像目录；同课程按版本号取新，同版本 Pages 产物优先 |
-| 界面预览 | `presentation/index.html` | `site.json` 的 `presentation` 声明 + `engine/themes/*.json`（声明了才生成） |
-| 作品实践 | `projects/index.html` | `courses/projects.json`（声明了才生成） |
+| 课程库（唯一课程总目录） | `courses/index.html` | `courses/catalog.json` + 各课程 JSON（自动发现）；顶部内嵌 `courses/paths.json` 路线推荐，并提供无脚本难度筛选（`data-level` + CSS `:has()`） |
+| 跟练中心（已发布课程快捷入口） | `practice/index.html` | 镜像状态：只列 `ready` 课程并链接到 `learn/<id>/index.html`；不重复未发布课程目录，不放大图或界面预览 |
+| 播放器壳 | `learn/<id>/index.html`（仅 `ready` 课程生成） | `course_library` 路线顺序 + 已校验/派生的 `practice/<id>/index.html`（iframe 嵌入）；只列已发布课程，提供上一门/下一门与课程切换器 |
+| 界面预览 | `presentation/index.html`（页脚入口） | `site.json` 的 `presentation` 声明 + `engine/themes/*.json`（声明了才生成） |
+| 作品实践（独立创作） | `projects/index.html` | `courses/projects.json`（声明了才生成）；每项只保留目标、技术要求、检查清单与先修课程链接 |
 | 知识中心 | `learn/index.html` | `docs/LEARN.md`（走普通文档管线，slug 为 `learn/index`） |
+| 已合并旧入口 | `paths/index.html` | `site.json.redirects` 生成跳转壳 → `courses/index.html` |
 
-开发者与参考文档保留为顶栏分组菜单（`<details>` 纯 HTML，无需脚本）：`dev/index.html` 是开发者文档总览，`README.md` 归到 `dev/README.html`，工程文档仍在 `docs/*.html`。
+开发者与参考文档保留为顶栏分组菜单（`<details>` 纯 HTML，无需脚本，包在 `.nav-docs` 里；当前分组带 `aria-current="true"` 高亮）：桌面端两个菜单去掉外层边框/内边距，与主导航同字号、同一行靠右；宽度 ≤980px 时品牌与两个菜单同一行靠右、主导航独占下一行横向滚动，下拉菜单相对顶栏铺满并留在视口内（320–1440px 均无重叠或溢出）。`dev/index.html` 是开发者文档总览，按顶栏「开发者 / 参考」分组渲染带自动摘要的文档卡片（摘要取 Markdown 第一段正文，其余归「更多工程档案」），`README.md` 归到 `dev/README.html`；`docs/*.html` 等文档页统一包进 `.doc-page` 并带「开发者文档 / 分组 / 源文件」面包屑。Markdown 表格生成时包进 `.table-scroll` 且每个 `<td>` 带 `data-label`，宽度 ≤640px 时表格改为带列名的纵向卡片、代码块换行，避免窄屏页面横向溢出（不再用脚本）。
 
 ## 派生关系
 
 | 输出 | 唯一事实源 | 复用的现有逻辑 |
 | --- | --- | --- |
-| 首页五屏 | `site.json.home` + catalog + 课程源 | 标题/步骤数/分类/封面/发布状态全部派生，不建第二份课程库 |
+| 首页五屏 | `site.json.home` + catalog + 课程源 + `projects.json` | 标题/步骤数/分类/封面/发布状态全部派生；顶栏主按钮直达课程库；首页只做精选与直接开始时不再铺方向卡、能力卡或四步流程 |
 | 文档页 `*.html` | `site.json.docs` 指向的 Markdown | `slug()` 与 `test_docs.py` 的 GitHub 锚点规则一致；链接与 `#锚点` 改写到输出布局 |
-| 课程库 `courses/index.html` | `courses/catalog.json` + `courses/<id>/<id>.json` | `course_library.load_catalog` / `difficulty` / `source_meta`；卡片展示学习难度词义，操作量降为次要工程指标 |
-| 课程详情 `courses/<id>/index.html` | 同名课程 JSON + 清单 + 镜像状态；可选 `courses/<id>/selection.json` 方法选型、`courses/<id>/judgment.json` 专家判断卡；`courses/projects.json` 中指向该课的任务 | 学习目标由章节 `result` 派生；“如何开始”分在线跟练 / 离线包 / 模型与回放三入口；方法选型操作量由 `course_library.selection_stats` 实时统计，坏文件直接报错；“学完之后的独立实践”把该课对应任务的 学习方法（课程副标题派生）→ 实践目标 → 检查条件 反向链回课程页 |
-| 封面 `docs/media/covers/<id>.webp` | 仓库内小图（见 [media/README.md](media/README.md)） | 有封面用封面，无封面渲染带分类与标题的 CSS 占位 |
+| 课程库 `courses/index.html` | `courses/catalog.json` + `courses/<id>/<id>.json` + `courses/paths.json` | `course_library.load_catalog` / `difficulty` / `source_meta`；唯一课程总目录：顶部内嵌轻量路线推荐卡，难度筛选用纯 CSS `:has()` + `data-level`，卡片展示学习难度词义、操作量降为次要工程指标 |
+| 课程详情 `courses/<id>/index.html` | 同名课程 JSON + 清单 + 镜像状态；可选 `courses/<id>/selection.json` 方法选型、`courses/<id>/judgment.json` 专家判断卡；`courses/projects.json` 中指向该课的任务；`paths.json` 的路线邻接 | 默认顺序：标题与学习目标（章节 `result` 派生）→ 课程章节（第一章展开真实步骤与结果，其余章折叠但摘要显示真实 `result`/`prep` 一行）→ 开始学习（在线跟练链接到播放器壳 `learn/<id>/index.html` / 观看成片 / 离线 ZIP / 模型与回放）→ 路线上一门/下一门 → 独立实践（目标→检查条件）→ 检查清单 → 发布包 → 默认折叠的工程验证记录（完整专家判断卡）；方法选型操作量由 `course_library.selection_stats` 实时统计，坏文件直接报错 |
+| 跟练中心 `practice/index.html` | 镜像状态 + 可见课程源 + `site.json.practice.mirror_budget_mb`（当前 850 MB）+ `practice.split_viewer`（当前开启） | 只列 `ready` 且未超出镜像预算的课程（链接到 `learn/<id>/index.html`）；按学习路径顺序优先纳入预算，预算外的已发布课程不复制 viewer 资产进 Pages，生成“仅提供 Release 下载”的降级页；不列未发布或降级课程进入跟练中心 |
+| 播放器壳 `learn/<id>/index.html` | `ready` 镜像 + 可见课程源 + `paths.json` | 无脚本外壳（iframe 指向字节校验后的 `practice/<id>/index.html`）；顶部显示当前学习、上一门/下一门（按路线顺序）与只读已发布课程的切换器；未发布或隐藏课程不进入切换列表；页面标题/描述按课程唯一派生以便通过去重审计 |
+| 封面 | 优先 `docs/media/covers/<id>.*` 仓库小图；否则用已校验 `ready` 镜像的 Release `cover.jpg`（`practice/<id>/cover.jpg`，见 [media/README.md](media/README.md)） | 仓库封面优先；没有时复用 Bundle 已下载的 Release 封面，不为已发版课程往仓库补图；两者都没有才渲染带分类与标题的 CSS 占位 |
 | 发布包列表 · 本机 | 本机 `releases/<课程>-V<版本>/`（可选） | `course_library.release_entry`，与本机课程库同一套判定 |
 | 发布包列表 · 线上 | `releases.index.json`（schema 2） | `releases_index.load_index` 严格校验；链接指向 GitHub Release 资产 |
-| 跟练镜像 | `artifacts.index.json`（Pages 产物出口）或 `releases.index.json` 的 `viewer` + `assets` + `--release-assets DIR`；按版本号取新，同版本 Pages 产物优先 | `play_mirror.inspect_entries` 校验 SHA-256 与大小，给出 `ready` / `video_missing` / `unavailable` 三态 |
-| 路线 / 实践 | `courses/paths.json` / `courses/projects.json` | `load_declared_data` 校验 schema 与引用；引用不存在/隐藏课程直接报错；作品实践页每项任务展示 学习方法（课程副标题派生）与课程步骤链接，课程详情页反向列出对应任务 |
-| 界面预览 | `engine/themes/*.json` 的色板与圆角、`engine/presentation.py` 的主题/控件/高对比注册表、`site.json.presentation` 的标题/说明/实拍图 | 无脚本 HTML + CSS `:has()` 点选主题与播放设置；主题、字号、开关、速度控件与规则现场派生并进入 `site-manifest.json` 输入 |
+| 跟练镜像 | `artifacts.index.json`（Pages 产物出口）或 `releases.index.json` 的 `viewer` + `assets` + `--release-assets DIR`；按版本号取新，同版本 Pages 产物优先 | `play_mirror.inspect_entries` 校验 SHA-256 与大小，给出 `ready` / `video_missing` / `unavailable` 三态；`practice.split_viewer=true` 时再从已校验旧 HTML 派生最新播放器壳（失败则原样回退） |
+| 路线 / 实践 | `courses/paths.json` / `courses/projects.json` | `load_declared_data` 校验 schema 与引用；引用不存在/隐藏课程直接报错；路线只内嵌进课程库顶部，不再单独成页；作品实践每项只保留目标、技术要求、检查清单与先修课程链接，课程详情页反向列出对应任务 |
+| 界面预览 | `engine/themes/*.json` 的色板与圆角、`engine/presentation.py` 的主题/控件/高对比注册表、`site.json.presentation` 的标题/说明/实拍图 | 无脚本 HTML + CSS `:has()` 点选主题与播放设置；页脚「界面预览」进入；主题、字号、开关、速度控件与规则现场派生并进入 `site-manifest.json` 输入 |
 | 链接到的本地资源 | 被 Markdown 引用的仓库文件，按原相对路径拷贝 | — |
-| `site-manifest.json` | 所有输入、输出与 `mirror` 状态的 SHA-256 | 无时间戳，重复构建逐字节一致 |
+| `site-manifest.json` | 所有输入、输出、`mirror` 状态与 `split` 派生结果（fingerprint/source/大小）的 SHA-256 | 无时间戳，重复构建逐字节一致 |
 | `404.html` / `sitemap.xml` / `robots.txt` | 站点首页 / 入口页 / 所有 HTML（不含 404）+ `base_url` | sitemap 覆盖新门户全部页面 |
 
 ## 首页五屏视觉结构
@@ -56,57 +60,77 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 
 | 屏 | 锚点 | 内容 | 事实源 |
 | --- | --- | --- | --- |
-| 01 作品驱动 | `.hero` | 真实成品渲染做主视觉；副标题直接说明与普通教程的区别；主按钮直达跟练中心，下方是从数据实时统计的课程/路线/任务数 | `home.hero_*`、`home.ctas`、可见课程数、`paths.json`、`projects.json`、镜像状态 |
-| 02 课程探索 | `#courses-showcase` | 四张精选课程大卡（真实封面、学习成果、难度、步数、方法选型入口）+ 三张方向卡 | `home.featured`、`home.directions`、`home.direction_covers`、课程源 |
+| 01 作品驱动 | `.hero` | 真实成品渲染做主视觉；副标题直接说明与普通教程的区别；主按钮直达课程库，下方只保留课程数与可在线跟练数 | `home.hero_*`、`home.ctas`、可见课程数、镜像状态 |
+| 02 精选作品 | `#courses-showcase` | 四张精选课程大卡（真实封面、学习成果、难度、步数、方法选型入口）；不再重复方向卡，全部课程统一到课程库按题材与难度筛选 | `home.featured`、课程源 |
 | 03 教学差异 | `#teaching-difference` | 同一模型的真实前后对比：蝴蝶结三帧（08 → 11 → 78 步）+ 百褶裙六阶段过程图；下方三点机制说明 | `home.compare`（真实课程截帧与过程图）、`home.why` |
-| 04 在线跟练 | `#practice` | 跟练页真实界面大图 + 三条能力卡 + 进入跟练中心主按钮（已发布镜像时追加直达课程跟练）+ 四步学习流程 | `home.practice_*`、`home.practice_features`、`home.flow`、镜像状态 |
-| 05 独立创作 | `#projects-showcase` | 四张作品任务卡（课程成品封面、难度、目标、验收示例、对照课程） | `courses/projects.json` + 课程封面 |
+| 04 在线跟练 | `#practice` | 跟练页真实界面大图 + 直接打开《已发布课程》的主按钮（没有 ready 课程时回退到跟练中心）+「查看全部可在线跟练」链接；不再重复三条能力卡与四步流程 | `home.practice_*`、镜像状态 |
+| 05 独立创作 | `#projects-showcase` | 四条紧凑作品任务链接（标题、难度、目标），明细放在作品实践页；不再用四张封面大卡重复课程库视觉 | `courses/projects.json`、课程源 |
 
-移动端（≤640px）顶栏改为单行横向滚动的主导航 + 紧凑分组菜单；对照表改为纵向卡片；蝴蝶结三帧改为左图右文的横向条目。浏览器读数由 `tools/verify_home_reading.py` 检查（390 / 420 / 1280 无横向溢出、图片全部解码、五屏顺序、主按钮到跟练中心 1 次点击）。
+移动端（≤640px）顶栏改为单行横向滚动的主导航（首页 / 课程库 / 作品实践）+ 紧凑分组菜单；对照表改为纵向卡片；蝴蝶结三帧改为左图右文的横向条目。手机端首页的 4 张精选课程改为横向吸附卡片带（每张占 82% 宽、露出下一张卡边、`scroll-snap-type:x mandatory`，封面 eager 加载），课程库顶部的 3 条路线推荐同样改为横向卡片带（84% 宽、`scroll-snap-type:x proximity`），让「精选/轻量推荐」不再把手机页面纵向拉成长目录；桌面端保留原网格。课程库复用与首页一致的 `.hub-head` / `.hub-stats` / 学习成果行，顶部内嵌 `.paths-embed` 轻量路线推荐与纯 CSS 难度筛选，缺封面课程不再用 16:9 大暗块，改为手机端 6.2rem 高的网格纹课程卡。浏览器读数由 `tools/verify_home_reading.py` 检查首页（390 / 420 / 1280 无横向溢出、图片全部解码、五屏顺序、主按钮「开始选课」1 次点击进入课程库、课程库路线内嵌与难度筛选真实生效，并在手机宽度把精选课程带与路线带滑到末项确认其落入视口），`tools/verify_learning_layout.py` 检查课程详情、跟练中心、播放器壳与界面预览的学习顺序与 390 / 1070 布局，`tools/verify_narrow_pages.py` 检查 13 个入口/课程库/知识页与开发者/参考文档页（390 / 420 / 768 / 1024 / 1280 无页面溢出、仅豁免真实横向滚动容器的子元素、页面与容器自身仍须落在视口内；手机端表格不横滚且带列名、代码块换行、顶栏品牌与菜单不重叠且同一行对齐，另对 320 / 390 / 600 / 768 / 900 / 1070 / 1440 做顶栏与下拉菜单扫描，站点保持无脚本）。页面去重与跳转由 `tools/audit_site_dedup.py` 审计，见下节。
 
 ## 跟练镜像三态
 
-`play_mirror.py` 对清单里每门课程取最新带 `viewer` 的条目，逐文件校验 `assets[name].sha256` 与 `size`：
+`play_mirror.py` 对清单里每门课程取最新带 `viewer` 的条目，逐文件校验 `assets[name].sha256` 与 `size`。本页只定义校验后的页面表现与生成契约；资产如何被 stage、缓存、回源与从 Release 拉取，见 [RELEASE-CI.md](RELEASE-CI.md)。
 
 | 状态 | 条件 | 页面行为 |
 | --- | --- | --- |
-| `ready` | `index.html` + `lesson.mp4`（+ 声明了的 `cover.jpg`）全部校验通过 | 字节原样复制到 `practice/<id>/`，完整在线跟练；课程页出现“打开在线跟练” |
-| `video_missing` | HTML 与封面通过，但视频缺失或哈希不符 | 生成降级页：说明视频不可用、同步依赖与 Release 下载链接，不伪装完整播放 |
-| `unavailable` | 没有 `viewer`（旧 schema 1）、HTML 缺失/不符，或未提供资产目录 | 生成降级页：镜像未就绪与重试说明；已发布过的 Release 仍可下载 |
+| `ready` | `index.html` + `lesson.mp4`（+ 声明了的 `cover.jpg`）全部校验通过 | 开启 `practice.split_viewer` 时，从已发布 HTML 提取版本化 `practice/<id>/lesson.data.js` 与最新播放器壳 `practice/<id>/index.html`，共享资源放在 `_viewer/<fingerprint>/`；`lesson.mp4` / `cover.jpg` 原样复制；派生失败则回退为原 monolithic HTML 字节。生成播放器壳 `learn/<id>/index.html`（iframe 指向跟练页），首页、课程页、跟练中心主链接都指向壳页，课程页标注“打开在线跟练” |
+| `video_missing` | HTML 与封面通过，但视频缺失或哈希不符 | 生成降级页 `practice/<id>/index.html`：说明视频不可用、同步依赖与 Release 下载链接；课程页链接到自身降级说明页，不伪装完整播放；不进入跟练中心与播放器壳 |
+| `unavailable` | 没有 `viewer`（旧 schema 1）、HTML 缺失/不符、未提供资产目录，或超出 `practice.mirror_budget_mb` 镜像预算 | 生成降级页 `practice/<id>/index.html`：镜像未就绪/仅 Release 下载说明；已发布过的 Release 仍可下载；不进入跟练中心与播放器壳 |
 
-`site-manifest.json` 的 `mirror` 段记录每门课的 `{version, state, reason}`，便于 Pages 构建后核对。站点生成的页面全部不含 `<script>`；仅 `ready` 镜像的 `practice/<id>/index.html` 是 Release 中 Blender 生成的跟练页原样副本（自带内联脚本），不接受手改。
+`site-manifest.json` 的 `mirror` 段记录每门课的 `{version, state, reason}`；`split` 段记录 `{state, fingerprint, source, data_bytes, steps}` 或回退原因，便于 Pages 构建后核对。站点生成的普通页面全部不含 `<script>`；`ready` 镜像的 `practice/<id>/index.html` 是派生的 split 播放器壳（加载外部 `lesson.data.js` 与 `_viewer/<fingerprint>/{viewer.css,player.js}`），回退时则是 Release 中 Blender 生成的跟练页原样副本，两者都不接受手改。`learn/<id>/index.html` 是无脚本包装页：按 `courses/paths.json` 的课程顺序计算上一门/下一门，只列出 `ready` 课程，并用 iframe 加载同一个 `practice/<id>/index.html`。
 
-## 课程产物清单 `artifacts.index.json`（Pages 直接消费）
+## 跟练资产输入（页面消费侧）
 
-网页构建与课程成片构建在 Pages 部署前汇合：`artifacts.index.json`（schema 1）声明 Pages 要发布的跟练资产，与 `releases.index.json`（GitHub Release 长期归档）是两个彼此独立的出口。
+公开构建 `site_build.py --no-releases --release-assets DIR` 只消费清单声明并已按 SHA-256 校验的 viewer 资产（`index.html` / `lesson.mp4` / `cover.jpg`）；开启 `practice.split_viewer` 时，`index.html` 仅作为旧页数据源，输出改为当前 `viewer_shell` 播放器 + 版本化 `lesson.data.js`：
 
-```json
-{
-  "schema": 1,
-  "artifacts": [{
-    "course": "goblet", "version": "V2",
-    "source": {"kind": "git-branch", "ref": "ci-artifacts", "path": "course-goblet-V2"},
-    "assets": {"index.html": {"sha256": "…", "size": 0}, "lesson.mp4": {"sha256": "…", "size": 0}, "cover.jpg": {"sha256": "…", "size": 0}},
-    "viewer": {"html": "index.html", "video": "lesson.mp4", "poster": "cover.jpg"}
-  }]
-}
-```
+- `artifacts.index.json`（Pages 产物出口）与 `releases.index.json` 的 `viewer` + `assets` 都经 `play_mirror.inspect_entries` 校验；同一课程按版本号取新，同版本 Pages 产物优先。
+- 页面侧不读取未声明或未校验的本地文件；`artifacts.index.json` 的生产、`course_artifacts.py stage/record`、受控传递分支 `ci-artifacts`、缓存键与回源、Release 资产下载全部由 [RELEASE-CI.md](RELEASE-CI.md) 统一说明。
+- 播放器壳与课程数据分离（最新兼容播放器 + 版本化 `lesson.data.js` + 原样媒体；单课 CLI 为 `scripts/split_viewer.py`，生产路径为 `site_build.py` 的 `derive_split_practice()`）见 [VIEWER-SPLIT.md](VIEWER-SPLIT.md)。Pages 工作流以 `fetch-depth: 0` 支持按 `course_sha256` 解析历史课程源；失败时自动回退原 monolithic HTML 并在 manifest 记录。
 
-- `assets` 必须与 `viewer` 文件一一对应，记录 SHA-256 与字节数；`source` 当前支持 `git-branch`（一次性受控传递 / 缓存未命中时的回源通道）。
-- `scripts/course_artifacts.py stage` 先对 `release-assets/<tag>/` 里的缓存文件逐个重算哈希，只有缺失或不符的文件才从 `source` 获取；`--git-fetch` 仅在有缺失时才 `git fetch` 指定分支。抓取结果二次校验后原子写入，坏文件删除。
-- `scripts/course_artifacts.py verify` 只读复核；`--strict` 有非 ready 即退出 1。`site_build.py --release-assets` 读取该清单驱动镜像，不需要 `releases.index.json` 有对应条目，也不会伪造 Release 下载链接。
-- 同一课程存在多条产物时取最新版本；与 `releases.index.json` 同时存在时按版本号取新（Release 发布更高版本后 Pages 自动切换），同版本仍以 Pages 产物为准。
-- `scripts/course_artifacts.py record --course <id> --version <V> --folder <构建产物目录>` 从本地构建目录读取 `index.html` / `lesson.mp4` / 可选 `cover.jpg`，计算 SHA-256 与字节数并确定性写回 `artifacts.index.json`（同课程同版本替换、其它条目保留、排序稳定；缺必需文件/空文件/非法 id 直接报错）。`.github/workflows/course-artifacts.yml`（自托管 runner，手动触发）把它串成在线发布流水线：`studio.py build` → 把三个 viewer 文件推到 `ci-artifacts` 分支的 `course-<id>-<version>/` → `record` 更新清单 → Pages 自动重建；不依赖 GitHub Release。
-- 线上 Goblet 真实浏览器验收由 `tools/verify_goblet_online.py`（Playwright）完成：默认打线上 Pages 的 `practice/goblet/index.html`，在 390 / 420 / 1280 检查无横向溢出、视频 1440×810 / 103.2 s、Range 206、三维 canvas 像素方差、时间线滑块、下一步/上一步/播放/逐帧、移动端控件不出屏，并检查 首页→跟练、跟练中心→跟练、课程页→跟练、课程页→作品任务（学习方法/目标/检查条件）、作品实践→Goblet 任务 五条学习闭环链接；CDN 503 或 seek 卡顿会整视口重试最多 3 次。证据截图见 `docs/media/evidence/goblet-online-{390,420,1280}.webp`。
-- 缓存（`actions/cache` 保存 `release-assets/`）只是加速：键随 `artifacts.index.json` 哈希变化，命中后仍逐文件校验 SHA-256；损坏或过期时自动回到 `source` 恢复（`ci-artifacts` 回源分支已恢复，可冷回源）；源不可达则生成明确降级页而不阻断其余页面部署。注意当前缓存键是整份 `artifacts.index.json` 的哈希，改动清单任意字符都会让全部课程资产同时失效。
+## 页面去重与旧入口跳转
+
+公共页面的 `title`、`h1`、`meta description` 必须唯一，文档页描述由 `_doc_description` 从文档首段正文派生（不再回退到全站 tagline）；旧入口统一登记在 `site.json.redirects`（输出 slug → 目标 slug），构建时生成无脚本跳转壳：`<meta name="robots" content="noindex,follow">`、指向目标页的 `rel="canonical"`、`<meta http-equiv="refresh" content="0; url=...">` 与可见链接，并且不写入 `sitemap.xml`。Markdown 中指向被合并源文件（如 `docs/INDEX.md`）的链接会自动改写到跳转壳，再跳到新页。
+
+当前已合并：`docs/INDEX` → `dev/index`，`paths/index` → `courses/index`（学习路线改为课程库顶部内嵌推荐，不再生成独立页面）。`dev/index.html` 成为站点唯一的文档目录；`docs/INDEX.md` 保留在仓库作状态与职责表，开发者总览底部提供 GitHub 源链接，不再作为独立站点目录页。`tools/audit_site_dedup.py` 汇总页面清单、重复 `title`/`h1`/description、跳转壳与 canonical/sitemap 一致性（canonical 必须精确等于目标页绝对地址，而不只是非空；负样本覆盖指向其它页面的情况），以及正文 token 重合度候选对（只报告接近重复的课程页，不自动删页）；报告在 `docs/media/evidence/page-dedup-{before,report}.json`，`--fail-on-duplicates` 作为回归门禁。
+
+## 信息架构收敛与连续学习
+
+学习者端收敛为一个发现与开始入口（首页）、一个课程事实入口（课程库）、一个课程说明页（课程详情）、一个实际播放器（`learn/<id>/index.html` 壳 + `practice/<id>/index.html`）与一个进阶任务入口（作品实践）：
+
+- **首页**：只保留精选课程、教学差异、直接开始跟练与紧凑作品任务，不再铺方向卡、能力卡或四步流程；主 CTA「开始选课」直接进入课程库。
+- **课程库**：唯一完整课程总目录。顶部内嵌 `courses/paths.json` 的轻量路线顺序推荐（不再生成独立 `paths/index.html`），每张路线卡首屏只显示路线名、难度与课程顺序，长说明默认折叠在「路线说明」`<details>` 中；下方用无脚本 CSS `:has()` 按 `data-level` 筛选难度；卡片同时展示学习难度词义，操作量降为次要工程指标。
+- **课程详情**：按学习决策排序：标题与学习目标（章节 `result` 派生）→ 课程章节（第一章展开真实步骤与结果，其余章折叠但摘要显示真实 `result`/`prep` 一行）→ 开始学习（`ready` 时链接到播放器壳 `learn/<id>/index.html`；镜像受限时链接到自身降级说明页 `practice/<id>/index.html`；另有观看成片 / 离线 ZIP / 模型与回放）→ 路线上一门/下一门（`path-neighbors`）→ 独立实践（目标→检查条件）→ 检查清单 → 发布包 → 默认折叠的工程验证记录（完整专家判断卡）。方法选型操作量由 `course_library.selection_stats` 实时统计，坏文件直接报错。
+- **跟练中心**：只展示可立即打开的 `ready` 课程卡片并链接到播放器壳；没有 ready 课程时说明原因并引导去课程库。未上线课程只在课程库与对应课程详情中说明学习方式，这里不再维护未发布目录、大图、降级列表或界面预览入口。
+- **播放器壳**：无脚本包装页，顶部 `learn-bar` 显示返回课程详情、当前学习版本/步数/章数、按路线顺序的上一门/下一门，以及只列 `ready` 课程的 `<details class="learn-picker">` 切换器；下方 iframe 加载同一份字节校验后的 `practice/<id>/index.html`。
+- **作品实践**：每项任务只保留目标、技术要求、检查清单与先修课程链接，不再重复学习方法与参考成品行。
+
+真实浏览器验收（390 / 1070 Chromium 由 `tools/verify_learning_layout.py`；390 / 1280 全页高度由同一 Playwright 采集，原始数据见 `docs/media/evidence/ia-convergence-report.json`）：
+
+| 指标（真实浏览器，本地同一 `release-assets` 仅 Goblet ready） | 改版前 | 改版后 |
+| --- | --- | --- |
+| 首页总高 390 / 1280 | 7295px / 5481px | 4333px / 4609px（390 较首轮收敛再降 1405px，精选课程横滑带） |
+| 首页 DOM 图片数 | 17 | 10 |
+| 课程库总高 390 / 1280 | 6250px / 3357px | 6579px / 3686px（内嵌路线折叠说明 + 手机端路线横滑带 + 筛选条，少一个独立页面） |
+| 作品实践总高 390 / 1280 | 4964px / 2821px | 3307px / 1903px |
+| 跟练中心总高 390 / 1280 | 6314px / 3418px | 949px / 844px |
+| 跟练中心展示卡片（本地） | 11（含未发布/降级） | 1（仅 ready） |
+| 390 播放器壳总高 / 1070 总高 | 无独立壳页 | 1121px / 1001px |
+| 390 课程详情总高 / 目标 top | 4054px / 651px | 4054px / 651px（新增路线前后导航） |
+| 390 / 1070 跟练中心首个 ready 卡 top | 235px / 227px | 330px / 267px（仍在首屏内） |
+
+证据：`docs/media/evidence/ia-{before,after}-{home,courses,projects,practice}-{390,1280}.webp`、`ia-after-shell-{390,1070}.webp`、`ia-{before,after}-course-390.webp`、`ia-{before,after}-practice-1070.webp`、`ia-layout-{before,after}.json`、`ia-convergence-report.json`、`ia-online-verify.json`；复现见 [media/README.md](media/README.md)。
+
+线上 GitHub Pages 部署首轮收敛提交后用 `python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium` 实测通过（390 / 420 / 1280）：`home → learn` 壳、`course → shell`、`practice → shell` 与 `projects` 链接全部命中；`learn` 壳 iframe 加载真实 viewer，视频 103.2s / 1440×810，步骤 00→01→02→01 正常，页面无横向溢出，Range 206 可用。
 
 ## 声明文件 `site.json`
 
 | 字段 | 作用 |
 | --- | --- |
+| `redirects` | 已合并旧页 → 新页的输出 slug 映射（`"docs/INDEX": "dev/index"`、`"paths/index": "courses/index"`），生成 `noindex` + `canonical` + `meta refresh` 跳转壳且不进 sitemap |
 | `title` / `lang` | 站点名与 `<html lang>` |
-| `home` | 首页五屏：`eyebrow` / `headline` / `subheadline`、`hero_image` + `hero_alt` + `hero_caption`、`ctas`（`label` + `target` 指入口 slug）、`showcase_title` / `showcase_lead`、`featured`（课程 id 顺序）、`directions` 与可选 `direction_covers`（分类 id → 课程 id）、`compare`（`strip.frames[]` 三帧对比：`image` / `step` / `label`；`sheet` 真实过程图：`image` / `title` / `note` / `alt` / `badge` / `course`）、`why`、`practice_title` / `practice_lead` / `practice_image` + `practice_alt` + `practice_caption`、`practice_features`、`projects_title`、`flow` |
-| `nav` | 顶栏分组；带 `"primary": true` 的组平铺，其余组收进 `<details>`；`items` 填文档 slug 或入口 slug（`index`、`courses`、`paths`、`practice`、`presentation`、`projects`、`learn`、`dev`） |
+| `home` | 首页五屏：`eyebrow` / `headline` / `subheadline`、`hero_image` + `hero_alt` + `hero_caption`、`ctas`（`label` + `target` 指入口 slug，默认「开始选课 → courses」「直接在线跟练 → practice」）、`showcase_title` / `showcase_lead`、`featured`（课程 id 顺序）、`compare`（`strip.frames[]` 三帧对比：`image` / `step` / `label`；`sheet` 真实过程图：`image` / `title` / `note` / `alt` / `badge` / `course`）、`why`、`practice_title` / `practice_lead` / `practice_image` + `practice_alt` + `practice_caption`、`projects_title` |
+| `nav` | 顶栏分组；带 `"primary": true` 的组平铺为首页 / 课程库 / 作品实践，其余组收进 `<details>`；`items` 填文档 slug 或入口 slug（`index`、`courses`、`practice`、`presentation`、`projects`、`learn`、`dev`；`paths` 仍可作为旧 slug 解析，但不再单独生成页面） |
 | `docs` | 公开的 Markdown 页面清单（**白名单**）；`slug` 决定输出路径，`nav` 覆盖导航文案 |
 | `courses` / `paths` / `projects` / `practice` / `presentation` / `dev` | 各入口标题、描述与（路线/实践）数据源路径；`presentation` 可带 `image` / `image_alt` / `image_caption` 实拍图 |
 | `exclude` | 仓库相对路径或通配符；命中目标的链接降级为纯文本、资源不拷贝 |
@@ -119,21 +143,20 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 
 ## 改内容时怎么做
 
-- **改首页文案/顺序**：改 `site.json.home`；精选课程顺序、方向数量、步骤数、难度都从课程源重新派生。对比屏图片路径必须留在仓库内且存在（`_validate_home` 校验字段，`register_asset` 复制）；新增图片按 [media/README.md](media/README.md) 压成 ≤40 KB WebP 并登记来源。
+- **改首页文案/顺序**：改 `site.json.home`；精选课程顺序、步骤数、难度都从课程源重新派生。对比屏图片路径必须留在仓库内且存在（`_validate_home` 校验字段，`register_asset` 复制）；新增图片按 [media/README.md](media/README.md) 压成 ≤40 KB WebP 并登记来源。
 - **新增/修改文档**：照常改 Markdown；页内链接、图片与跨页锚点自动改写。`docs/LEARN.md` 是知识中心，工程文档放 `docs/` 并通过 `dev` 入口聚合。
-- **新增课程**：照常加 `courses/<id>/<id>.json` 并在 `courses/catalog.json` 登记分类；如需封面放 `docs/media/covers/<id>.webp`。课程库、首页方向计数、路线/实践引用校验自动生效。
+- **新增课程**：照常加 `courses/<id>/<id>.json` 并在 `courses/catalog.json` 登记分类；如需封面放 `docs/media/covers/<id>.webp`。课程库、首页方向筛选、路线/实践引用校验自动生效。
 - **新增封面/插图**：按 [media/README.md](media/README.md) 压缩成 ≤40 KB 的 WebP 并登记来源；不要直接入库大图。
 - **深链接与无脚本降级**：章节 `#chapter-<n>`、步骤 `#step-<章>-<步>` 保留；导航下拉、章节折叠都用 `<details>`，禁用脚本也能完整阅读。
-- **方法选型与判断卡**：课程目录旁可放 `courses/<id>/selection.json`（`course_library.load_selection` 校验）。课程页在操作量标签后渲染 `.method-callout` 入口（链接到 `#method-selection`），正文在摘要后渲染四方法对照表（判断顺序、非互斥说明、何时选/何时不选/验收锚点）；课程库卡片保留 `.method-entry` 入口与对比句。宽度 ≤640px 时对照表按 `data-label` 改为纵向卡片（无脚本）。步数、数值输入字符、手动选点由 `selection_stats` / `resolved_selection` 从课程 JSON 实时统计，仓库内无对照课程的方法不列实测数字；`courses/<id>/judgment.json`（`load_judgment` 校验）在方法选型之后、章节之前渲染专家判断卡：顶层 `probes` 是共享的声明式几何探头（`scripts/loop_probe.py`：开口环签名 `loops`（可选有向环法线 `normal`、面内主轴扭转 `twist` 与左右开口分别签名）、连通分量 `components`、中线带顶点数 `seam`、收腰比 `waist`、壳厚度 `thickness`），卡片用 `probe` 引用其 id（所有探头至少被一张卡引用），每条失效信号（`failures`）命名一个由 `scripts/judgment_gate.py` 实测的负样本变异（`--survey` 跑无卡章节的候选普查）；`selection.json` / `judgment.json` 都进入 `site-manifest.json` 的 `inputs`。分别由 `tests/test_method_selection.py`、`tests/test_loop_probe.py`（探头数学与反向可信度）与 `tests/test_judgment_cards.py`（来源、变异落点与实测证据对账）门禁。`judgment_gate.py` 对负样本只区分 caught / survived / inconclusive 三态：只有 caught 算检出，实验未完成记为 inconclusive 并使门禁 `ok=false`；Goblet 只用 `courses/goblet/judgment.json` 声明即复用同一套探头（`vessel-openings`），`loop_probe.py` 无课程专用分支；`describe_probe` 会把法线与扭转阈值写到课程页。未实施的检测扩展（`thickness` 分位数、`seam` 拓扑、Goblet 方向语义、6/6 补卡、AI 自动生成卡）已在 `courses/tshirt-d/REPORT.md` 第 13.8 节记录为否决关闭，不再作为待办；重启条件见该表。
+- **方法选型与判断卡**：课程目录旁可放 `courses/<id>/selection.json`（`course_library.load_selection` 校验）。课程页在操作量标签后渲染 `.method-callout` 入口（链接到 `#method-selection`），正文在摘要后渲染四方法对照表（判断顺序、非互斥说明、何时选/何时不选/验收锚点）；课程库卡片保留 `.method-entry` 入口与对比句。宽度 ≤640px 时对照表按 `data-label` 改为纵向卡片（无脚本）。步数、数值输入字符、手动选点由 `selection_stats` / `resolved_selection` 从课程 JSON 实时统计，仓库内无对照课程的方法不列实测数字；`courses/<id>/judgment.json`（`load_judgment` 校验）在课程页末尾的默认折叠 `<details>`（「工程验证记录 · 专家判断卡」）中完整保留专家判断卡：顶层 `probes` 是共享的声明式几何探头（`scripts/loop_probe.py`：开口环签名 `loops`（可选有向环法线 `normal`、面内主轴扭转 `twist` 与左右开口分别签名）、连通分量 `components`、中线带顶点数 `seam`、收腰比 `waist`、壳厚度 `thickness`），卡片用 `probe` 引用其 id（所有探头至少被一张卡引用），每条失效信号（`failures`）命名一个由 `scripts/judgment_gate.py` 实测的负样本变异（`--survey` 跑无卡章节的候选普查）；`selection.json` / `judgment.json` 都进入 `site-manifest.json` 的 `inputs`。分别由 `tests/test_method_selection.py`、`tests/test_loop_probe.py`（探头数学与反向可信度）与 `tests/test_judgment_cards.py`（来源、变异落点与实测证据对账）门禁。`judgment_gate.py` 对负样本只区分 caught / survived / inconclusive 三态：只有 caught 算检出，实验未完成记为 inconclusive 并使门禁 `ok=false`；Goblet 只用 `courses/goblet/judgment.json` 声明即复用同一套探头（`vessel-openings`），`loop_probe.py` 无课程专用分支；`describe_probe` 会把法线与扭转阈值写到课程页。未实施的检测扩展（`thickness` 分位数、`seam` 拓扑、Goblet 方向语义、6/6 补卡、AI 自动生成卡）已在 `courses/tshirt-d/REPORT.md` 第 13.8 节记录为否决关闭，不再作为待办；重启条件见该表。
 - **被取代的课程**：`catalog.json` 里旧版标 `status: "baseline"`（或 `"experiment"`）并写 `superseded_by`，课程库与详情页标注「已由 <课程> 取代」且排在正式课之后；中间实验可加 `"hidden": true`。
-- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点、旧契约、首页五屏/六入口/路线/实践/知识中心/开发者页、首页视觉契约（五屏顺序、真实资产、派生统计、对比配置校验）、界面预览（三主题 Token 单源、控件/标签/高对比色由 `engine/presentation.py` 注册表生成、主题文件校验）、镜像三态（ready / video_missing / unavailable / 哈希不符）、声明数据校验；`python tools/verify_home_reading.py --chromium /usr/local/bin/chromium` 用真实浏览器检查 390 / 420 / 1280 阅读与点击路径；`python tests/test_play_mirror.py` 覆盖 `play_mirror.py`；`python tests/test_docs.py` 核对文档白名单与索引。
+- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点、旧契约、首页五屏/三入口/课程库内嵌路线与难度筛选/作品实践/知识中心/开发者页、首页视觉契约（五屏顺序、真实资产、派生统计、对比配置校验）、界面预览（三主题 Token 单源、控件/标签/高对比色由 `engine/presentation.py` 注册表生成、主题文件校验）、镜像三态（ready / video_missing / unavailable / 哈希不符）、ready-only 跟练中心、播放器壳跨课程导航与切换器只列已发布课程、公开构建不泄漏本机归档链接、声明数据校验；`python tools/verify_home_reading.py --chromium /usr/local/bin/chromium` 用真实浏览器检查首页 390 / 420 / 1280 阅读、主 CTA 落到课程库与难度筛选点击路径；`python tools/verify_narrow_pages.py --chromium /usr/local/bin/chromium` 检查课程库、开发者入口与开发者/参考文档的窄屏布局契约；`python tests/test_play_mirror.py` 覆盖 `play_mirror.py`；`python tests/test_docs.py` 核对文档白名单与索引；`python tools/audit_site_dedup.py --fail-on-duplicates` 检查重复元数据、跳转壳和 sitemap 一致性；`python tools/verify_learning_layout.py` 用真实浏览器检查课程详情学习顺序、章节展开/折叠、工程验证记录折叠、跟练中心只展示 ready 与播放器壳首屏/iframe/跨课程导航（390 / 1070 截图 + JSON）；`python tools/verify_goblet_online.py` 对 GitHub Pages 线上检查首页/课程/壳/跟练/作品实践链接、Range 与三档视口播放。
 
 浏览器 QA 小实验由 `python tools/browser_qa_pilot.py --out build/browser-qa` 驱动，默认检查线上首页、Goblet 课程页和 Goblet 跟练页在 390 / 1070 px 的截图、ARIA snapshot、可访问角色、axe-core、Tab 顺序及语义操作，并把证据写到已忽略的 `build/browser-qa/`。页面带「播报当前步骤」时，它还会核对该说明已进入无障碍树、可只靠按钮名称触发，并把说明与此刻操作送入状态区。它可直接复用现有 Playwright，不引入新的服务或测试平台；`--base-url _site` 可改查本地静态站。axe-core 版本与 SHA-256 固定，扫描结果只是诊断证据，不等同于 WCAG 合规认证。
 
-## 部署与边界
+## 本地预览与发布边界
 
-- `.github/workflows/pages.yml` 推送 `master` 或手动触发时：跑 `test_docs` / `test_repo_layout` / `test_releases_index` / `test_play_mirror` / `test_course_artifacts` / `test_site_build` → `actions/cache` 恢复 `release-assets/` → `course_artifacts.py stage --git-fetch` 校验缓存并回源补齐 → `play_mirror.py --fetch` 兼容拉取 Release 清单中的 viewer 资产 → `site_build.py --no-releases --release-assets release-assets` → 官方 Pages 发布。任一资产缺失/损坏只会让对应课程进入降级页，不会破坏部署。首次启用需在 Settings → Pages 把 Source 设为 GitHub Actions。
-- Actions 缓存现在只用于 `release-assets/` 加速（见上）；Release 归档与 Pages 课程产物各自的权威哈希都在清单里，缓存键本身不作为可信来源。
-- 自托管 runner 的磁盘复用（`checkout clean: false`、`release_check` 一致时跳过构建）是独立工程任务，未合入 `course-release.yml`；现状见 [RELEASE-CI.md](RELEASE-CI.md)。
-- `.github/workflows/ci.yml` 跑不依赖 Blender 的 `python run_tests.py --fast`，作为合入前快速门禁。
-- `releases/` 与生成 HTML 都不入 Git；内容继承仓库的[许可范围](LICENSE-SCOPE.md)。
+- **唯一公开出口是 GitHub Pages**：由 `.github/workflows/pages.yml` 从同一提交、同一清单与已校验资产构建并部署；工作流步骤、Runner、缓存键、发布清单生产、资产传递/回源与发布判据统一以 [RELEASE-CI.md](RELEASE-CI.md) 为准，本页不重复维护。
+- **本地只做预览与校验**：使用上面 `--no-releases --release-assets release-assets --out build/site-preview` 与 Pages 同参；`_site/` 是默认可丢弃临时输出，不作为交付物。
+- **本地目录分工**：`build/` 是构建/测试中间产物，完整保留；`releases/` 是本地历史归档（不可由源码自动重建的资产不能按临时目录清理），人工保留、不自动删除；`scripts/course_library.py` 是本地归档浏览工具，其输出 `releases/index.html` 不属于公开门户。
+- 生成 HTML 与 `releases/` 不入 Git；内容继承仓库的[许可范围](LICENSE-SCOPE.md)。

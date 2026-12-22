@@ -1,0 +1,107 @@
+"""Tests for the read-only incremental course-production planner."""
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import course_production  # noqa: E402
+import release_check  # noqa: E402
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+class CourseProductionPlanTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        write(self.root / "studio.py", "# studio\n")
+        write(self.root / "engine" / "mesh_ops.py", "# engine\n")
+        catalog = {"courses": {"alpha": {}, "beta": {}, "hidden": {"hidden": True}}}
+        write(self.root / "courses" / "catalog.json", json.dumps(catalog))
+        for cid in ("alpha", "beta", "hidden"):
+            write(self.root / f"courses/{cid}/{cid}.json", json.dumps({"title": cid}))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def index_entry(self, course, version):
+        inputs = release_check.current_inputs(self.root, course)
+        tag = f"course-{course}-{version}"
+        return {
+            "course": course, "version": version, "tag": tag,
+            "release_url": f"https://github.com/o/r/releases/tag/{tag}",
+            "receipt": True,
+            "inputs": inputs,
+            "files": {"index.html": f"https://github.com/o/r/releases/download/{tag}/index.html"},
+        }
+
+    def write_index(self, entries):
+        write(self.root / "releases.index.json",
+              json.dumps({"schema": 1, "releases": entries}, ensure_ascii=False))
+
+    def test_matching_release_is_skipped_and_stale_course_gets_next_major(self):
+        self.write_index([self.index_entry("alpha", "V2"), self.index_entry("beta", "V1")])
+        # beta source diverges from its recorded release receipt; alpha stays reusable.
+        write(self.root / "courses" / "beta" / "beta.json", json.dumps({"title": "beta", "edited": True}))
+        result = course_production.plan(
+            self.root,
+            ["courses/alpha/alpha.json", "courses/beta/beta.json",
+             "courses/hidden/hidden.json", "README.md"],
+        )
+        self.assertEqual(result["candidates"], ["alpha", "beta"])  # hidden excluded
+        self.assertEqual(result["matrix"], [{"course": "beta", "version": "V2"}])
+        self.assertEqual([item["course"] for item in result["skipped"]], ["alpha"])
+        self.assertEqual(result["skipped"][0]["release"], "alpha-V2")
+
+    def test_shared_engine_change_rebuilds_all_visible_courses_without_hidden(self):
+        self.write_index([self.index_entry("alpha", "V1"), self.index_entry("beta", "V1")])
+        write(self.root / "engine" / "mesh_ops.py", "# engine changed\n")
+        result = course_production.plan(self.root, ["engine/mesh_ops.py"])
+        self.assertTrue(result["impact"]["shared_production_changed"])
+        self.assertEqual(result["candidates"], ["alpha", "beta"])
+        self.assertEqual(result["matrix"], [
+            {"course": "alpha", "version": "V2"},
+            {"course": "beta", "version": "V2"},
+        ])
+        self.assertEqual(result["skipped"], [])
+
+    def test_readme_only_produces_nothing(self):
+        self.write_index([self.index_entry("alpha", "V1")])
+        result = course_production.plan(self.root, ["README.md", "docs/SITE.md"])
+        self.assertEqual(result["candidates"], [])
+        self.assertEqual(result["matrix"], [])
+        self.assertTrue(result["impact"]["site_changed"])
+
+    def test_next_version_handles_minor_and_unsorted_versions(self):
+        self.assertEqual(course_production.next_version([]), "V1")
+        self.assertEqual(course_production.next_version(["V1", "V10", "V2.1"]), "V11")
+        self.assertEqual(course_production.next_version(["V3.1"]), "V4")
+
+    def test_github_output_emits_compact_matrix(self):
+        import io
+        import os
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+
+        output = self.root / "gh-output.txt"
+        summary = self.root / "gh-summary.md"
+        args = ["--root", str(self.root), "--files", "courses/beta/beta.json",
+                "--github-output", "--github-summary"]
+        with patch.dict(os.environ, {"GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(summary)}), \
+                redirect_stdout(io.StringIO()):
+            rc = course_production.main(args)
+        self.assertEqual(rc, 0)
+        text = output.read_text(encoding="utf-8")
+        self.assertIn('matrix={"include":[{"course":"beta","version":"V1"}]}', text)
+        self.assertIn("count=1", text)
+        self.assertIn("Courses to produce", summary.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

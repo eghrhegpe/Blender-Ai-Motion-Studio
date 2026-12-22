@@ -4,10 +4,12 @@ Builds the static site in memory from the repository sources, opens the generate
 homepage in a real browser (Playwright Chromium) at 390 px, 420 px and 1280 px, and asserts:
   * no page-level horizontal overflow;
   * the compact mobile header stays within a reasonable height;
-  * all five screens exist in reading order (hero -> courses -> difference -> practice -> projects);
+  * all five screens exist in reading order (hero -> featured works -> difference -> practice -> projects);
   * every <img> actually decodes (no broken showcase / cover / practice screenshot);
-  * the hero's primary CTA leads to the practice centre in one click (click-path <= 2 from home
-    to a course practice page when a ready mirror link exists on the practice page);
+  * the hero's primary CTA leads to the single course library in one click, where learning paths
+    and the script-free difficulty filter live;
+  * at phone widths the featured-course and learning-path card strips can be scrolled to their
+    last item and that item lands inside the viewport;
   * the page stays script-free and its total image payload stays small.
 
 Usage:
@@ -50,7 +52,7 @@ PROBE = """
     stripBroken: strip.filter(i => !i.complete || i.naturalWidth === 0).length,
     sheetOk: !!(sheet && sheet.complete && sheet.naturalWidth > 0),
     shotOk: !!(shot && shot.complete && shot.naturalWidth > 0),
-    projects: document.querySelectorAll('.project-card').length,
+    projects: document.querySelectorAll('.home-teasers li').length,
     primaryHref: primary ? primary.getAttribute('href') : null,
     primaryBg: primaryCss ? primaryCss.backgroundColor : null,
     primaryFg: primaryCss ? primaryCss.color : null,
@@ -96,21 +98,34 @@ def main():
                     await new Promise(r => setTimeout(r, 40));
                   }
                   window.scrollTo(0, 0);
-                  await Promise.all([...document.images].map(i => (i.complete && i.naturalWidth) ? 1
-                    : new Promise(r => { i.onload = r; i.onerror = r; })));
+                  await Promise.all([...document.images].map(async i => {
+                    if (!(i.complete && i.naturalWidth)) await new Promise(r => { i.onload = r; i.onerror = r; });
+                    try { await i.decode(); } catch (e) {}
+                  }));
                 }""")
-                page.wait_for_timeout(150)
+                page.wait_for_timeout(250)
                 r = page.evaluate(PROBE)
                 order_ok = [s for s in r["sections"] if s in EXPECTED] == list(EXPECTED)
                 header_ok = r["header"] <= (175 if width <= PHONE_MAX else 115)
                 hero_ok = r["heroImgW"] >= (220 if width <= PHONE_MAX else 360)
+                home_strip = page.evaluate("""() => {
+                  const g = document.querySelector('#courses-showcase .course-grid');
+                  if (!g) return {ok: false, reason: 'missing', scroll: false};
+                  if (getComputedStyle(g).display !== 'flex') return {ok: true, scroll: false, cards: g.children.length};
+                  g.scrollLeft = g.scrollWidth;
+                  const last = g.lastElementChild.getBoundingClientRect();
+                  const ok = last.left < innerWidth && last.right <= innerWidth + 1;
+                  g.scrollLeft = 0;
+                  return {ok, scroll: true, cards: g.children.length, lastRight: Math.round(last.right)};
+                }""")
                 ok = (r["overflow"] <= 1 and header_ok and order_ok and r["broken"] == []
                       and r["stripImgs"] == 3 and r["stripBroken"] == 0 and r["sheetOk"] and r["shotOk"]
-                      and r["projects"] >= 1 and r["primaryHref"] == "practice/index.html"
-                      and r["scripts"] == 0 and hero_ok)
+                      and r["projects"] >= 1 and r["primaryHref"] == "courses/index.html"
+                      and r["scripts"] == 0 and hero_ok and home_strip["ok"])
                 print(f"{width:4d} home      {'PASS' if ok else 'FAIL'} overflow={r['overflow']} header={r['header']} "
                       f"heroImg={r['heroImgW']} sections={'>'.join(r['sections'])} imgs={r['imgs']} "
-                      f"primary={r['primaryHref']} projects={r['projects']}")
+                      f"primary={r['primaryHref']} projects={r['projects']} "
+                      f"strip={'swipe' if home_strip['scroll'] else 'grid'}({home_strip['cards']})")
                 if not ok:
                     failures.append(f"home@{width}")
                     print("     detail:", {k: r[k] for k in ("broken", "stripBroken", "sheetOk", "shotOk", "scripts")})
@@ -118,15 +133,45 @@ def main():
                     args.shots.mkdir(parents=True, exist_ok=True)
                     page.screenshot(path=str(args.shots / f"home-{width}.png"), full_page=True)
 
-                # click-path: hero primary button -> practice centre; ready mirror links are one more click
+                # click-path: hero primary button -> single course library (embedded paths + filters)
                 page.goto((site / "index.html").as_uri())
                 href = page.locator(".hero .cta-row a.btn.primary").get_attribute("href")
                 page.goto((site / href).as_uri())
-                practice_title = page.locator("h1").inner_text()
-                ready_links = page.locator('a[href^="practice/"]').count()
-                ok = practice_title.strip() == "跟练中心"
-                print(f"{width:4d} clicks    {'PASS' if ok else 'FAIL'} home -> {href} ({practice_title.strip()}) "
-                      f"readyLinks={ready_links} (local build has no release-assets; production Pages passes --release-assets)")
+                library_title = page.locator("h1").inner_text()
+                paths_embed = page.locator("#paths.paths-embed").count()
+                level_filter = page.locator(".level-filter input").count()
+                cards = page.locator(".course-card").count()
+                paths_strip = page.evaluate("""() => {
+                  const g = document.querySelector('#paths .path-mini-grid');
+                  if (!g) return {ok: false, scroll: false};
+                  if (getComputedStyle(g).display !== 'flex') return {ok: true, scroll: false, routes: g.children.length};
+                  g.scrollLeft = g.scrollWidth;
+                  const last = g.lastElementChild.getBoundingClientRect();
+                  const ok = last.left < innerWidth && last.right <= innerWidth + 1;
+                  g.scrollLeft = 0;
+                  return {ok, scroll: true, routes: g.children.length, lastRight: Math.round(last.right)};
+                }""")
+                # exercise the script-free CSS difficulty filter on the real page
+                page.locator('label[for="level-beginner"]').click()
+                filtered = page.evaluate("""() => {
+                  const cards = [...document.querySelectorAll('.course-card')];
+                  const visible = cards.filter(c => c.getClientRects().length > 0);
+                  return {levels: [...new Set(visible.map(c => c.dataset.level))],
+                          visible: visible.length,
+                          total: cards.length,
+                          expected: cards.filter(c => c.dataset.level === 'beginner').length};
+                }""")
+                page.locator('label[for="level-all"]').click()
+                restored = page.evaluate("() => [...document.querySelectorAll('.course-card')].filter(c => c.getClientRects().length > 0).length")
+                filter_ok = (filtered["levels"] == ["beginner"]
+                             and filtered["visible"] == filtered["expected"] >= 1
+                             and restored == filtered["total"])
+                ok = (library_title.strip() == "课程库" and paths_embed == 1
+                      and level_filter == 4 and cards >= 1 and filter_ok and paths_strip["ok"])
+                print(f"{width:4d} clicks    {'PASS' if ok else 'FAIL'} home -> {href} ({library_title.strip()}) "
+                      f"pathsEmbed={paths_embed} levelFilters={level_filter} cards={cards} "
+                      f"filter={filtered['visible']}/{filtered['total']} "
+                      f"paths={'swipe' if paths_strip['scroll'] else 'grid'}({paths_strip['routes']})")
                 if not ok:
                     failures.append(f"clicks@{width}")
                 page.close()
@@ -137,8 +182,8 @@ def main():
     if failures:
         print("FAILED:", ", ".join(failures))
         return 1
-    print("home reading OK (local static build): 390/420/1280 five screens, all images decoded, one-click practice entry; "
-          "live viewer acceptance is tools/verify_goblet_online.py")
+    print("home reading OK (local static build): 390/420/1280 five screens, all images decoded, one-click course library entry; "
+          "player shell acceptance is tools/verify_learning_layout.py")
     return 0
 
 

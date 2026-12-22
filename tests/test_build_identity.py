@@ -173,6 +173,28 @@ class ReceiptAndReleaseTest(unittest.TestCase):
         self.assertEqual(diff.returncode, 1)
         self.assertIn("differs", json.loads(diff.stdout)["message"])
 
+    def test_release_workflow_runs_on_hosted_runner_and_dispatches_pages(self):
+        workflow = (ROOT / ".github/workflows/course-release.yml").read_text(encoding="utf-8")
+        self.assertIn("runs-on: ubuntu-24.04", workflow)
+        self.assertIn("actions: write", workflow)
+        self.assertIn("actions/workflows/pages.yml/dispatches", workflow)
+        self.assertIn("gh release create", workflow)
+        self.assertIn("blender-5.2.5-linux-x64", workflow)
+        self.assertIn("actions/cache/restore@v4", workflow)
+        self.assertIn("actions/cache/save@v4", workflow)
+        self.assertIn("course-release-state-v1-${{ steps.identity.outputs.build_id }}", workflow)
+        self.assertIn("fonts-noto-cjk-20220127-v1", workflow)
+        self.assertIn("dpkg-query -W -f='${Status}'", workflow)
+        self.assertIn("installing missing packages:", workflow)
+        self.assertNotIn("import gpu", workflow)  # build itself validates GL; no extra preflight
+        warm = (ROOT / ".github/workflows/warm-course-cache.yml").read_text(encoding="utf-8")
+        self.assertIn("branches: [master]", warm)
+        self.assertIn("blender-5.2.5-linux-x64-${{ runner.os }}-v1", warm)
+        self.assertIn("cache: \"pip\"", warm)
+        self.assertIn("cache: \"pip\"", workflow)
+        self.assertIn("fonts-noto-cjk-20220127-v1", warm)
+        self.assertIn("apt-get download fonts-noto-cjk", warm)
+
     def test_legacy_receipt_without_identity_is_not_idempotent(self):
         result = self.run_cli("compare", "--identity", str(self.identity_path),
                               "--receipt", str(self.output / "build-inputs.json"))

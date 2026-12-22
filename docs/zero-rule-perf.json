@@ -1,0 +1,131 @@
+{
+ "schema": 1,
+ "generated_by": "scripts/zero_rule_perf.py",
+ "tested_code_sha256": {
+  "engine/zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
+  "engine/zero_rule_l2.py": "e64e96e698cbb8bc1d3e42baad27e77394d40c9de5e9e3e54c5c6a16a467fe22",
+  "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
+  "scripts/zero_rule_shadow.py": "abcc3792403e769ec06180680cf21b97dd9494b9178cf497fe9a756450131471",
+  "scripts/zero_rule_perf.py": "d2e2dcbb78fc25c17922376e7bf5aef36bab6ef7235a345db9dd52f2f0de68df"
+ },
+ "protocol": {
+  "models": "3 real Blender-exported control courses (chair, desk, nightstand)",
+  "model_count": 3,
+  "warm_runs_per_model": 30,
+  "total_warm_samples": 90,
+  "cold_definition": "first analyze_parts call after loading parts",
+  "warm_definition": "repeated analyze_parts calls on same loaded parts (no persistent cross-call geometry cache)",
+  "includes": [
+   "PCA oriented extents",
+   "ray wall-thickness probing",
+   "shared L1->L2 BVH build",
+   "exact triangle contact distance",
+   "solid crossing checks"
+  ],
+  "excludes": [
+   "Blender export",
+   "wire.json/mesh.json parsing",
+   "file I/O"
+  ],
+  "base_root": "/tmp/zero_round4"
+ },
+ "aggregate": {
+  "cold_mean_ms": 27.7453,
+  "cold_max_ms": 45.8239,
+  "warm_mean_ms": 27.6662,
+  "warm_p50_ms": 22.7084,
+  "warm_p95_ms": 45.5833,
+  "warm_max_ms": 46.9193,
+  "l1_mean_ms": 6.2393,
+  "l2_mean_ms": 21.427,
+  "l1_share": 0.2255,
+  "l2_share": 0.7745,
+  "avg_contact_stats": {
+   "queries": 6.0,
+   "bvh_builds": 0.0,
+   "candidate_tri_pairs": 130.333,
+   "pruned_nodes": 19.0,
+   "crossing_tri_pairs": 788.0,
+   "penetration_edges_checked": 0.0,
+   "contact_pairs": 2.333,
+   "bvh_cache_parts": 6.0
+  }
+ },
+ "per_model": [
+  {
+   "course": "chair",
+   "parts": 6,
+   "triangles": 144,
+   "cold_ms": 14.6452,
+   "warm_p50_ms": 14.9741,
+   "warm_p95_ms": 17.3187,
+   "warm_mean_ms": 15.4256,
+   "warm_max_ms": 22.7718,
+   "contact_stats": {
+    "queries": 4,
+    "bvh_builds": 0,
+    "candidate_tri_pairs": 210,
+    "raw_tri_pairs": 2112,
+    "visited_node_pairs": 42,
+    "pruned_nodes": 21,
+    "crossing_tri_pairs": 816,
+    "penetration_edges_checked": 0,
+    "point_in_mesh_tests": 0,
+    "containment_candidates": 0,
+    "containment_checks": 0,
+    "contact_pairs": 4,
+    "bvh_cache_parts": 6
+   }
+  },
+  {
+   "course": "desk",
+   "parts": 8,
+   "triangles": 304,
+   "cold_ms": 22.7667,
+   "warm_p50_ms": 22.6364,
+   "warm_p95_ms": 26.1848,
+   "warm_mean_ms": 23.0835,
+   "warm_max_ms": 30.4204,
+   "contact_stats": {
+    "queries": 11,
+    "bvh_builds": 0,
+    "candidate_tri_pairs": 161,
+    "raw_tri_pairs": 2304,
+    "visited_node_pairs": 48,
+    "pruned_nodes": 27,
+    "crossing_tri_pairs": 1098,
+    "penetration_edges_checked": 0,
+    "point_in_mesh_tests": 0,
+    "containment_candidates": 0,
+    "containment_checks": 0,
+    "contact_pairs": 2,
+    "bvh_cache_parts": 8
+   }
+  },
+  {
+   "course": "nightstand",
+   "parts": 4,
+   "triangles": 200,
+   "cold_ms": 45.8239,
+   "warm_p50_ms": 44.3625,
+   "warm_p95_ms": 46.0755,
+   "warm_mean_ms": 44.4896,
+   "warm_max_ms": 46.9193,
+   "contact_stats": {
+    "queries": 3,
+    "bvh_builds": 0,
+    "candidate_tri_pairs": 20,
+    "raw_tri_pairs": 1008,
+    "visited_node_pairs": 13,
+    "pruned_nodes": 9,
+    "crossing_tri_pairs": 450,
+    "penetration_edges_checked": 0,
+    "point_in_mesh_tests": 0,
+    "containment_candidates": 0,
+    "containment_checks": 0,
+    "contact_pairs": 1,
+    "bvh_cache_parts": 4
+   }
+  }
+ ]
+}

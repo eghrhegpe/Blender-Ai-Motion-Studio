@@ -10,6 +10,7 @@ pre-shell topology with SOLIDIFY suppressed.  The analysis itself lives in
 engine.geometry_intent and contains no course-specific logic.
 """
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -61,6 +62,30 @@ def mesh_arrays(ob, disable_solidify=False):
     return verts, faces, self_int
 
 
+def modifier_params(m):
+    """Numeric/enum parameters that determine a modifier's geometry effect."""
+    if m.type == "SUBSURF":
+        return {"levels": int(m.levels), "render_levels": int(m.render_levels)}
+    if m.type == "SOLIDIFY":
+        return {"thickness": round(float(m.thickness), 6),
+                "offset": round(float(m.offset), 6),
+                "use_even_offset": bool(m.use_even_offset),
+                "use_rim": bool(m.use_rim)}
+    if m.type == "BEVEL":
+        return {"width": round(float(m.width), 6),
+                "segments": int(m.segments),
+                "limit_method": str(m.limit_method),
+                "angle_limit_deg": round(math.degrees(float(m.angle_limit)), 3)}
+    if m.type == "MIRROR":
+        return {"use_mirror_merge": bool(m.use_mirror_merge),
+                "merge_threshold": round(float(m.merge_threshold), 6)}
+    if m.type == "SIMPLE_DEFORM":
+        return {"deform_method": str(m.deform_method),
+                "deform_axis": str(m.deform_axis),
+                "angle_deg": round(math.degrees(float(m.angle)), 3)}
+    return {}
+
+
 def probe(model_path):
     bpy.ops.wm.open_mainfile(filepath=str(model_path))
     out = {"schema": 1, "model": str(model_path), "objects": {}}
@@ -68,7 +93,8 @@ def probe(model_path):
         verts, faces, self_int = mesh_arrays(ob)
         struct = gi.analyze_structure(verts, faces)
         entry = {
-            "modifiers": [{"name": m.name, "type": m.type} for m in ob.modifiers],
+            "modifiers": [{"name": m.name, "type": m.type, "params": modifier_params(m)}
+                          for m in ob.modifiers],
             "self_intersections": self_int,
             "structure": struct,
         }

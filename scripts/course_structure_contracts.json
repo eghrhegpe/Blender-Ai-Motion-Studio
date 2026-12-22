@@ -2,6 +2,7 @@
   "lamp": {
     "objects": {
       "底座": {
+        "modifier_params": {"BEVEL": {"width": [0.034, 0.036], "segments": [3, 3], "limit_method": "ANGLE", "angle_limit_deg": [29.5, 30.5]}},
         "topology": {"closed": true, "connected_components": 1, "euler": 2, "genus": 0, "orientation_consistent": true},
         "modifier_types": ["BEVEL"],
         "symmetric": ["x", "y"],
@@ -9,6 +10,7 @@
         "self_intersections": 0
       },
       "立柱": {
+        "modifier_params": {"BEVEL": {"width": [0.007, 0.009], "segments": [2, 2], "limit_method": "ANGLE", "angle_limit_deg": [29.5, 30.5]}},
         "topology": {"closed": true, "connected_components": 1, "euler": 2, "genus": 0, "orientation_consistent": true},
         "modifier_types": ["BEVEL"],
         "symmetric": ["x", "y"],
@@ -16,6 +18,7 @@
         "self_intersections": 0
       },
       "灯罩": {
+        "modifier_params": {"SUBSURF": {"levels": [1, 1], "render_levels": [1, 1]}, "SOLIDIFY": {"thickness": [0.024, 0.026], "offset": [-1.01, -0.99], "use_even_offset": false, "use_rim": true}, "BEVEL": {"width": [0.01, 0.014], "segments": [2, 2], "limit_method": "ANGLE", "angle_limit_deg": [29.5, 30.5]}},
         "topology": {"closed": true, "connected_components": 1, "euler": 2, "genus": 0, "orientation_consistent": true},
         "modifier_types": ["SUBSURF", "SOLIDIFY", "BEVEL"],
         "thin_shell": true,
@@ -31,6 +34,7 @@
         }
       },
       "扩散片": {
+        "modifier_params": {"BEVEL": {"width": [0.011, 0.013], "segments": [3, 3], "limit_method": "ANGLE", "angle_limit_deg": [29.5, 30.5]}},
         "topology": {"closed": true, "connected_components": 1, "euler": 2, "genus": 0, "orientation_consistent": true},
         "modifier_types": ["BEVEL"],
         "symmetric": ["x", "y"],
@@ -42,6 +46,7 @@
   "tshirt-d": {
     "objects": {
       "衣身": {
+        "modifier_params": {"MIRROR": {"use_mirror_merge": true, "merge_threshold": [0.0009, 0.0011]}, "SUBSURF": {"levels": [2, 2], "render_levels": [2, 2]}, "SOLIDIFY": {"thickness": [0.0029, 0.0031], "offset": [-0.001, 0.001], "use_even_offset": false, "use_rim": true}},
         "topology": {"closed": true, "connected_components": 1, "euler": -4, "genus": 3, "orientation_consistent": true},
         "modifier_types": ["MIRROR", "SUBSURF", "SOLIDIFY"],
         "thin_shell": true,
@@ -61,6 +66,7 @@
   "goblet": {
     "objects": {
       "高脚花器": {
+        "modifier_params": {"SUBSURF": {"levels": [1, 1], "render_levels": [1, 1]}, "SOLIDIFY": {"thickness": [0.019, 0.021], "offset": [-1.01, -0.99], "use_even_offset": false, "use_rim": true}},
         "topology": {"closed": true, "connected_components": 1, "euler": 2, "genus": 0, "orientation_consistent": true},
         "modifier_types": ["SUBSURF", "SOLIDIFY"],
         "thin_shell": true,

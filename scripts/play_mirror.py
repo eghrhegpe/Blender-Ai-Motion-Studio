@@ -29,6 +29,7 @@ from urllib.request import Request, urlopen
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
+import mirror_budget  # noqa: E402
 import releases_index  # noqa: E402
 
 ROLE_LABELS = {"html": "跟练页 HTML", "video": "演示视频 lesson.mp4", "poster": "封面 cover.jpg"}
@@ -160,15 +161,23 @@ def download_asset(url, target, timeout=60):
     return target
 
 
-def fetch(index_data, assets_dir, course=None, log=None):
-    """Download missing/mismatched viewer assets from Release URLs into `assets_dir`; re-inspect."""
+def fetch(index_data, assets_dir, course=None, log=None, allowed_courses=None):
+    """Download missing/mismatched viewer assets from Release URLs into `assets_dir`; re-inspect.
+
+    ``allowed_courses`` optionally limits downloads to the selected Pages mirror budget set;
+    courses outside it are skipped with a clear log line (an explicit ``course`` still overrides).
+    """
     say = log or (lambda _msg: None)
     assets_dir = Path(assets_dir)
     viewed = viewer_entries(index_data)
+    allowed = set(allowed_courses) if allowed_courses is not None else None
     for cid in sorted(viewed):
         if course and cid != course:
             continue
         entry = viewed[cid]
+        if allowed is not None and not course and cid not in allowed:
+            say(f"{entry['tag']}: skipped (outside Pages mirror budget)")
+            continue
         assets = entry.get("assets") or {}
         folder = assets_dir / entry["tag"]
         for role in ("html", "video", "poster"):
@@ -202,13 +211,23 @@ def main(argv=None):
     parser.add_argument("--index", type=Path, default=SCRIPT_DIR.parent / releases_index.INDEX)
     parser.add_argument("--assets-dir", type=Path, required=True)
     parser.add_argument("--fetch", action="store_true", help="download missing/mismatched assets first")
-    parser.add_argument("--course", help="limit --fetch to one course id")
+    parser.add_argument("--course", help="limit --fetch to one course id (explicit override ignores budget)")
+    parser.add_argument("--root", type=Path, help="repo root holding site.json (default: index parent)")
     parser.add_argument("--json", action="store_true", help="print machine-readable report")
     parser.add_argument("--strict", action="store_true", help="exit 1 if any viewer is not ready")
     args = parser.parse_args(argv)
     index = releases_index.load_index(args.index)
     if args.fetch:
-        report = fetch(index, args.assets_dir, args.course, log=lambda msg: print(msg, file=sys.stderr))
+        viewed = viewer_entries(index)
+        try:
+            selected, excluded = mirror_budget.select_for_root(viewed, args.root or args.index.resolve().parent)
+        except ValueError as error:
+            parser.error(str(error))
+        for cid in sorted(excluded):
+            print(f"{cid}: outside Pages mirror budget", file=sys.stderr)
+        allowed = set(selected) if excluded else None
+        report = fetch(index, args.assets_dir, args.course, log=lambda msg: print(msg, file=sys.stderr),
+                       allowed_courses=allowed)
     else:
         report = inspect(index, args.assets_dir)
     if args.json:

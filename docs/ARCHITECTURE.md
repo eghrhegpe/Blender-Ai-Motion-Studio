@@ -25,7 +25,7 @@ studio.py build / pack → 带凭据的成品和独立 Blender 回放
 | 建模与校验 | [Blender 导出](../engine/export.py)产生几何、拓扑和建模结果；[几何校验](../engine/check.py)验证声明的预期。教学画面通过不等于 Blender 的原生 GUI 操作已验收。 |
 | 教学时间 | [时间轴](../engine/timeline.py)定义按键与暂停节奏，[Lesson IR](../engine/lesson_ir.py)统一帧采样。视频与[网页轨道](../engine/web_track.py)共用它；自由观察不负责重新求解 Blender 模型。 |
 | 画面 | [指定帧与正式视频](../engine/cut.py)共用取景、合成和转场。GPU 渲染、视口高亮和教学插值只解释「怎么看」，不修改源快照。 |
-| 表现 | [主题系统](../engine/theme.py)是视觉语言的单一事实源：`engine/themes/*.json` 的色板、字体角色、字号比例和圆角由主视频、分享素材与跟练页 CSS 共同消费；主题随 `lesson.meta.json` 传递。默认 `studio` 逐像素不变，观看者的字号/提示/高对比/单步循环属于页面偏好，不进入视频生产。[展示系统契约](../engine/presentation.py)（纯标准库）统一字段名、CSS 变量映射、高对比色板与偏好注册表，真实播放器、静态站预览与测试都从它生成，避免两份控件/主题清单漂移。 |
+| 表现 | [主题系统](../engine/theme.py)是视觉语言的单一事实源：`engine/themes/*.json` 的色板、字体角色、字号比例和圆角由主视频、分享素材与跟练页 CSS 共同消费；主题随 `lesson.meta.json` 传递。默认 `studio` 逐像素不变，观看者的字号/提示/高对比/单步循环属于页面偏好，不进入视频生产。[展示系统契约](../engine/presentation.py)（纯标准库）统一字段名、CSS 变量映射、高对比色板与偏好注册表，真实播放器、静态站预览与测试都从它生成，避免两份控件/主题清单漂移。[跟练页共享壳](../engine/viewer_shell.py)（`viewer_shell.py`）持有离线 monolithic 页与拆分在线播放器共用的 DOM、CSS 与运行时；历史课程数据提取与 schema 校验在 [viewer_split.py](../engine/viewer_split.py)，拆分 CLI 见 `scripts/split_viewer.py`，生产接入（`site_build.py` 派生、失败回退与历史课程源解析）与剩余边界见 [VIEWER-SPLIT.md](VIEWER-SPLIT.md)。 |
 | 交付 | [构建与打包](../studio.py)检查冻结输入和产物凭据。正式离线包包含独立回放；草稿帧不是发布产物，不能代替整课解码和发布验收。 |
 
 同一课程命令使用同一把锁。构建中间产物在 `build/`；对外分发使用 `pack` 的离线 ZIP。不从预览结果补写正式回执，也不把旧快照冒充新版本验证。
@@ -39,6 +39,47 @@ studio.py build / pack → 带凭据的成品和独立 Blender 回放
 | 改节奏、镜头或渲染 | 固定代表帧核对画面、时间轴对照；性能改动跑短探针，标清渲染后端和样本。 | 视频与网页同步、完整解码和打包。不同帧数的总时长不算同口径提速。 |
 | 改主题或播放器样式 | `tests/test_theme.py` 的 `studio` 黄金像素哈希、三主题分享合成测试与 `tests/test_preferences.py`；再用 `frames --theme` 看代表帧。 | 默认主题不改旧成片；换主题后重建并检查 `lesson.meta.json`、分享素材与页面视觉一致。 |
 | 仅改 README 宣传或实测记录 | 核对图片、链接、数字的版本与口径。 | 文档单独提交，不需要重出课件。 |
+
+## 几何能力边界与依赖方向
+
+课程 JSON 已经是建模语言：它用有限命令（`S/G/E/LOOP/CUT/FACE/...`）、选择器和 `expect`/`judgment` 声明表达形状与验收，不夹带任意 Python。当前不需要第二套建模 DSL 或几何能力注册平台；需要守住的是**已形成的通用能力不被课程实验和重复脚本反向绑住**。
+
+| 区 | 归它管 | 禁止 |
+| --- | --- | --- |
+| `courses/<id>/<id>.json` + `judgment.json` | 建模意图、教学步骤、契约与探头声明 | Python、课程专属算法 |
+| `engine/` | 通用建模执行层（`scene.py`/`mesh_ops.py`/`export.py`）与几何内核 | 导入 `courses/`、`scripts/`、`tools/` |
+| `scripts/`、`tools/` | 质量、证据、构建与发布；消费引擎和课程**数据**（JSON/快照） | 导入或动态加载课程目录里的 `.py` |
+| `courses/<id>/variants/`、`courses/<id>/tools/` | 课程变体、负样本、审计与实验入口，可导入 `engine/` | 被引擎或通用生产脚本依赖 |
+
+现有几何内核（约 3,450 行，Blender 无关模块与执行层分列）：
+
+| 模块 | 职责 |
+| --- | --- |
+| `geometry_math.py`（659） | 精确三角面最近点、相交、距离与 BVH |
+| `geometry_structure.py`（382） | 连通分量、边界环、流形/朝向、有向体积 |
+| `geometry_intent.py`（218） | 对称、开口、薄壳与结构契约组合 |
+| `vessel_geometry.py`（898） | 器皿分类、壁厚、空腔体积、控制环 |
+| `vessel_evidence_core.py`（244） | 器皿证据 schema 与契约校验 |
+| `vessel_probe.py`（324） | Blender 器皿探头公共采集与 schema-2 证据组装（课程入口只声明 profile） |
+| `mesh_ops.py`（418） | Blender 网格选择、切割、编辑执行层 |
+| `cage_surface.py`（268） | 控制笼表面精确投影 |
+| `topology_math.py`（43） | NumPy 三角面自相交检测 |
+
+能力进入 `engine/` 的条件：有一个真实会失败的几何场景，配套契约或探头及至少一个负样本；只有课程声明能解决时不写 Python；单课程规划器或实验脚本要等第二门课程真实消费后再抽象。门禁见 `tests/test_dependency_boundary.py`（AST 与路径污点扫描，覆盖普通导入、`importlib`/`runpy`、`subprocess` 与 `sys.path`）与 `tests/test_tool_convergence.py`（重复工具必须保持薄启动器/薄 profile）。
+
+2026-12-22 治理边界：
+
+- `courses/bow/variants/autonomous_repair.py` 是蝴蝶结实验区自有的修复闭环，由研究测试 `tests/test_bow_repair.py` 调用；不再位于 `scripts/`，也不进入 `studio.py build`。
+- `tools/audit_blend.py` 是审计脚本唯一实现，同时输出 `within_2_6mm` 与 `within_1_3mm`；`courses/tshirt-{b,b2,c,d}/tools/audit_blend.py` 全部是兼容入口的薄启动器。
+- `tools/render_evidence.py` 是 T 恤证据板渲染的唯一实现；`courses/tshirt-{b,b2,c}/tools/render_evidence.py` 是兼容入口的薄启动器。
+- `engine/vessel_probe.py` 拥有器皿测量与证据组装；`courses/goblet/vessel_probe.py`（`control_rings=z_levels`、无 `radial_scan`）与 `courses/goblet_cavity/vessel_probe.py`（`control_rings=loops_compat`、含 `radial_scan`）只剩 `PROFILE` 声明。收敛前后两份真实 Blender 实测证据除 `seconds` 计时字段外逐字段一致。
+
+语义约束扩展（2026-12-22）：
+
+- `scripts/course_structure_probe.py` 在结构探针中记录修改器参数（`SUBSURF` 级别、`SOLIDIFY` 厚度/偏移、`BEVEL` 宽度/段数/限角、`MIRROR` 合并阈值、`SIMPLE_DEFORM` 角度）；`engine/geometry_intent.py` 支持结构契约的可选 `modifier_params` 字段，按参数区间或枚举值校验，现有结构契约已为 lamp / tshirt-d / goblet 声明参数区间。
+- `engine/vessel_evidence_core.py` 提供可选的 `loops.profile_corridor`：以已匹配语义环为锚点做保形 PCHIP 插值，要求语义环之间的中间控制环雷达半径落在相对容差内；`courses/goblet/vessel_evidence.py` 启用 `rel_tol=0.15`。
+- 零规则课程（chair / desk / nightstand）影子语义实验：`engine/zero_rule_l1.py` 与 `engine/zero_rule_l2.py` 仅从匿名世界空间部件提取基础健康、局部厚度、承载面、支撑、接触、接地建议，输出 `mode=shadow`、置信度、四态状态（pass/fail/uncertain/not_applicable）与不确定原因，分析前按三角形连通分量拆分多连通对象，不阻断构建；入口 `scripts/zero_rule_shadow.py`，盲测评估 `scripts/zero_rule_experiment.py`，压力实验 `scripts/zero_rule_stress.py`（几何不变性、表示不变性、反事实连续扫描）、`scripts/zero_rule_topology_stress.py`（实体关系、非凸壁厚、结构角色）、`scripts/zero_rule_blind_stress.py`（第四轮完全包含/尺度、开放网格测量边界、装配反事实、跨模型盲测）、`scripts/zero_rule_identity_stress.py`（第五轮连通分量对象组织不变性、角色稳定性、四态适用范围、薄壳测量边界与最坏模型 P95）、`scripts/zero_rule_geometry_identity_stress.py`（第六轮焊接/布尔并集、拓扑表示、空间姿态/重力/悬挂、碎片/装饰/分段部件反事实实验）、`scripts/zero_rule_structure_fix_stress.py`（第七轮精确接触图、复合承载面簇与旋转扫描）、`scripts/zero_rule_unseen_model_audit.py`（第八轮未见模型盲测与接地承载板适用性判定）、`scripts/zero_rule_dual_frame_stress.py`（第九轮体坐标固有结构与重力承载双帧语义，核心入口 `zero_rule_shadow.analyze_frames`）、`scripts/zero_rule_overhead_attachment_stress.py`（第十轮承载面上方接触链关系 `overhead_attachment`，四态补充结构检查）、统一性能基准 `scripts/zero_rule_perf.py`；实体关系模块 `engine/zero_rule_solid.py`。结果见 `docs/zero-rule-experiment.md`、`docs/zero-rule-stress.md`、`docs/zero-rule-topology-stress.md`、`docs/zero-rule-round4-stress.md`、`docs/zero-rule-identity-stress.md`、`docs/zero-rule-geometry-identity-stress.md`、`docs/zero-rule-structure-fix-stress.md`、`docs/zero-rule-unseen-model-audit.md`、`docs/zero-rule-dual-frame-stress.md`、`docs/zero-rule-overhead-attachment-stress.md` 与 `docs/zero-rule-perf.md`。
+- PCHIP 轮廓走廊边界：对非有限坐标/锚点、非法容差和 `min_radius_m` 显式拒绝；合法非单调轮廓与不同控制环密度可通过；仍保持按契约可选启用，不设为所有器皿默认规则。
 
 ## 外部参考：只借鉴边界，不引入依赖
 

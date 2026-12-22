@@ -1,0 +1,622 @@
+{
+  "title": "双轴调节台灯",
+  "number": "16",
+  "subtitle": "同一点的两条轴，先转哪条有区别",
+  "closing": "两次整体转向，再只改灯头前面",
+  "summary": "底座与立柱不动。两条全局轴交于同一点；这是简化灯头练习，不是联动机构。",
+  "view": [
+    30,
+    23
+  ],
+  "hero": [
+    -26,
+    49,
+    24
+  ],
+  "color": [
+    0.29,
+    0.66,
+    0.74
+  ],
+  "colors": {
+    "DeskBase": [
+      0.21,
+      0.27,
+      0.35
+    ],
+    "Stem": [
+      0.53,
+      0.58,
+      0.65
+    ],
+    "LampHead": [
+      0.97,
+      0.69,
+      0.25
+    ]
+  },
+  "material": "satin",
+  "cursor": [
+    0,
+    0,
+    0.33
+  ],
+  "chapters": [
+    {
+      "title": "底座",
+      "prep": "空场景、全局轴、中点。先在 N → 视图 → 3D 游标输入 X=0、Y=0、Z=0.33 米。",
+      "result": "底座底面贴地，之后的两次转向都不会动它。",
+      "expect": {
+        "DeskBase": {
+          "size": [
+            0.3,
+            0.26,
+            0.028
+          ],
+          "center": [
+            0,
+            0,
+            0.014
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "cmd": "ADD",
+          "title": "在游标处添加底座",
+          "object": "DeskBase",
+          "hints": [
+            "先设游标，再打开添加菜单",
+            "游标 X=0、Y=0、Z=0.33 米；展开网格",
+            "选择立方体"
+          ]
+        },
+        {
+          "cmd": "S X 0.15",
+          "title": "底座宽 30 厘米"
+        },
+        {
+          "cmd": "S Y 0.13",
+          "title": "底座深 26 厘米"
+        },
+        {
+          "cmd": "S Z 0.014",
+          "title": "底座厚 2.8 厘米"
+        },
+        {
+          "cmd": "G Z -0.316",
+          "title": "底面贴地"
+        },
+        {
+          "cmd": "APPLY",
+          "title": "应用底座缩放"
+        }
+      ]
+    },
+    {
+      "title": "立柱",
+      "prep": "先移开大坯，细化后再归位。",
+      "result": "立柱从底座顶面向上，灯头转点靠近立柱上端。",
+      "expect": {
+        "DeskBase": {
+          "size": [
+            0.3,
+            0.26,
+            0.028
+          ],
+          "center": [
+            0,
+            0,
+            0.014
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "Stem": {
+          "size": [
+            0.036,
+            0.036,
+            0.296
+          ],
+          "center": [
+            0,
+            0,
+            0.176
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "cmd": "ADD",
+          "title": "添加立柱坯",
+          "object": "Stem"
+        },
+        {
+          "cmd": "G X 2",
+          "title": "把大坯先移到侧边"
+        },
+        {
+          "cmd": "S XY 0.018",
+          "title": "立柱横截面 3.6 厘米"
+        },
+        {
+          "cmd": "S Z 0.148",
+          "title": "立柱高 29.6 厘米"
+        },
+        {
+          "cmd": "G Z -0.154",
+          "title": "让柱脚贴在底座顶面"
+        },
+        {
+          "cmd": "G X -2",
+          "title": "移回底座中央"
+        }
+      ]
+    },
+    {
+      "title": "灯头与支点",
+      "prep": "灯头新建于游标。只移动编辑模式里的顶点，保留物体原点。",
+      "result": "灯头伸向 +Y，原点留在后缘中心附近；两条旋转轴都经过这里。",
+      "expect": {
+        "DeskBase": {
+          "size": [
+            0.3,
+            0.26,
+            0.028
+          ],
+          "center": [
+            0,
+            0,
+            0.014
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "Stem": {
+          "size": [
+            0.036,
+            0.036,
+            0.296
+          ],
+          "center": [
+            0,
+            0,
+            0.176
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "LampHead": {
+          "size": [
+            0.18,
+            0.22,
+            0.05
+          ],
+          "center": [
+            0.0,
+            0.11,
+            0.0
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          },
+          "frame": {
+            "origin": [
+              0,
+              0,
+              0.33
+            ],
+            "axes": [
+              [
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "cmd": "ADD",
+          "title": "添加灯头坯",
+          "object": "LampHead"
+        },
+        {
+          "cmd": "G X 2",
+          "title": "把大坯先移到侧边"
+        },
+        {
+          "cmd": "S X 0.09",
+          "title": "灯头宽 18 厘米"
+        },
+        {
+          "cmd": "S Y 0.11",
+          "title": "灯头长 22 厘米"
+        },
+        {
+          "cmd": "S Z 0.025",
+          "title": "灯头厚 5 厘米"
+        },
+        {
+          "cmd": "G X -2",
+          "title": "移回立柱上端"
+        },
+        {
+          "cmd": "APPLY",
+          "title": "应用灯头缩放"
+        },
+        {
+          "cmd": "TAB",
+          "title": "进入灯头编辑模式"
+        },
+        {
+          "cmd": "ALL",
+          "title": "选灯头全部顶点"
+        },
+        {
+          "cmd": "G Y 0.11",
+          "title": "只推几何，不移动原点"
+        },
+        {
+          "cmd": "EXIT",
+          "title": "回到物体模式"
+        }
+      ]
+    },
+    {
+      "title": "先左右转向",
+      "prep": "仅选灯头，轴心保持中点：此时就是灯头的物体原点。",
+      "result": "绕全局 Z 转 35°，基座不动。",
+      "expect": {
+        "DeskBase": {
+          "size": [
+            0.3,
+            0.26,
+            0.028
+          ],
+          "center": [
+            0,
+            0,
+            0.014
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "Stem": {
+          "size": [
+            0.036,
+            0.036,
+            0.296
+          ],
+          "center": [
+            0,
+            0,
+            0.176
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "LampHead": {
+          "size": [
+            0.18,
+            0.22,
+            0.05
+          ],
+          "center": [
+            0.0,
+            0.11,
+            0.0
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          },
+          "frame": {
+            "origin": [
+              0,
+              0,
+              0.33
+            ],
+            "axes": [
+              [
+                0.8191520442889918,
+                0.573576436351046,
+                0.0
+              ],
+              [
+                -0.573576436351046,
+                0.8191520442889918,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "cmd": "R Z 35",
+          "title": "绕全局 Z 左右转向"
+        }
+      ]
+    },
+    {
+      "title": "再俯仰",
+      "prep": "不要切到局部轴。对已转向的形状继续绕全局 X 旋转；互换顺序会得到另一种朝向。",
+      "result": "两条轴共享同一个支点，但灯头的最后朝向取决于顺序。",
+      "expect": {
+        "DeskBase": {
+          "size": [
+            0.3,
+            0.26,
+            0.028
+          ],
+          "center": [
+            0,
+            0,
+            0.014
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "Stem": {
+          "size": [
+            0.036,
+            0.036,
+            0.296
+          ],
+          "center": [
+            0,
+            0,
+            0.176
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "LampHead": {
+          "size": [
+            0.18,
+            0.22000000000000003,
+            0.05000000000000003
+          ],
+          "center": [
+            0.0,
+            0.11000000000000001,
+            -6.938893903907228e-18
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          },
+          "frame": {
+            "origin": [
+              0,
+              0,
+              0.33
+            ],
+            "axes": [
+              [
+                0.8191520442889918,
+                0.49673176489215404,
+                -0.28678821817552297
+              ],
+              [
+                -0.573576436351046,
+                0.7094064799162225,
+                -0.40957602214449584
+              ],
+              [
+                0.0,
+                0.49999999999999994,
+                0.8660254037844387
+              ]
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "cmd": "R X -30",
+          "title": "绕全局 X 再转 -30 度"
+        }
+      ]
+    },
+    {
+      "title": "只改灯头前面",
+      "prep": "选择灯头局部 +Y 的前端面，不是世界坐标最前的任意面。",
+      "result": "只有前面四个顶点相对固定支点转过 20°；后面四个顶点保持。",
+      "expect": {
+        "DeskBase": {
+          "size": [
+            0.3,
+            0.26,
+            0.028
+          ],
+          "center": [
+            0,
+            0,
+            0.014
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "Stem": {
+          "size": [
+            0.036,
+            0.036,
+            0.296
+          ],
+          "center": [
+            0,
+            0,
+            0.176
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "LampHead": {
+          "size": [
+            0.18935246445620524,
+            0.2206516215084058,
+            0.12778466797737054
+          ],
+          "center": [
+            -0.0046762322281026225,
+            0.1103258107542029,
+            0.03889233398868526
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          },
+          "frame": {
+            "origin": [
+              0,
+              0,
+              0.33
+            ],
+            "axes": [
+              [
+                0.8191520442889918,
+                0.49673176489215404,
+                -0.28678821817552297
+              ],
+              [
+                -0.573576436351046,
+                0.7094064799162225,
+                -0.40957602214449584
+              ],
+              [
+                0.0,
+                0.49999999999999994,
+                0.8660254037844387
+              ]
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "cmd": "TAB",
+          "title": "进入灯头编辑模式",
+          "view": [
+            -141,
+            12
+          ]
+        },
+        {
+          "cmd": "FACE",
+          "title": "只选灯头前端面",
+          "normal": "+Y",
+          "view": [
+            -141,
+            12
+          ]
+        },
+        {
+          "cmd": "PIVOT CURSOR",
+          "title": "用游标作固定支点"
+        },
+        {
+          "cmd": "R X 20",
+          "title": "只转前端面 20 度"
+        },
+        {
+          "cmd": "EXIT",
+          "title": "回到物体模式"
+        },
+        {
+          "cmd": "PIVOT MEDIAN",
+          "title": "恢复中点"
+        }
+      ]
+    }
+  ]
+}

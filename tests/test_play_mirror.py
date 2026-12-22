@@ -120,6 +120,49 @@ class PlayMirrorTest(unittest.TestCase):
             self.assertTrue((assets / entry["tag"] / "index.html").is_file())
             self.assertFalse((assets / entry["tag"] / "lesson.mp4").exists())
 
+    def test_fetch_prefilters_by_site_mirror_budget_before_download(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _fa, alpha_index, entry_a = make_release(root, course="alpha", version="V1")
+            _fb, _beta_index, entry_b = make_release(root, course="beta", version="V1")
+            index = releases_index.upsert(alpha_index, entry_b)
+            index_path = root / "releases.index.json"
+            releases_index.write_index(index_path, index)
+            (root / "courses").mkdir()
+            (root / "courses" / "paths.json").write_text(json.dumps({
+                "paths": [{"title": "p", "courses": ["beta", "alpha"]}],
+            }), encoding="utf-8")
+            # Each viewer totals 34 bytes; 40-byte budget fits only the first path course (beta).
+            (root / "site.json").write_text(json.dumps({
+                "practice": {"mirror_budget_mb": 40 / (1024 * 1024)},
+                "paths": {"source": "courses/paths.json"},
+            }), encoding="utf-8")
+            assets = root / "assets"
+            calls = []
+
+            def fake_download(url, target, timeout=60):
+                calls.append(url)
+                target = Path(target)
+                name = url.rsplit("/", 1)[-1]
+                source = root / "src" / target.parent.name.removeprefix("course-") / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, target)
+                return target
+
+            from contextlib import redirect_stderr, redirect_stdout
+            from io import StringIO
+            out, err = StringIO(), StringIO()
+            with mock.patch.object(play_mirror, "download_asset", side_effect=fake_download):
+                with redirect_stdout(out), redirect_stderr(err):
+                    code = play_mirror.main(["--index", str(index_path), "--assets-dir", str(assets),
+                                             "--root", str(root), "--fetch", "--json"])
+            self.assertEqual(code, 0)
+            self.assertIn("skipped (outside Pages mirror budget)", err.getvalue())
+            self.assertIn("alpha: outside Pages mirror budget", err.getvalue())
+            self.assertEqual(sorted(p.name for p in assets.iterdir()), [entry_b["tag"]])
+            self.assertNotIn(entry_a["tag"], [p.name for p in assets.iterdir()])
+            self.assertTrue(all(entry_b["tag"] in url for url in calls))
+
     def test_cli_reports_json_and_strict_exit_code(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder, index, entry = make_release(tmp)

@@ -6,83 +6,12 @@ let displayed=-1,previousPose
 let currentCueText='尚未开始',narrationTimer=0
 const NO_NARRATION='本课没有单独撰写这一步的空间说明；可结合步骤标题和当前操作阅读。'
 const sentence=text=>/[。！？.!?]$/.test(text)?text:text+'。'
-const drills=ir.steps.flatMap((s,n)=>s.exercise?[n]:[])
 // Last index whose key(item) <= value (same result as findLastIndex, O(log n) instead of O(n)).
 function lastAtMost(items,value,key){
  let lo=0,hi=items.length
  while(lo<hi){const mid=(lo+hi)>>1;if(key(items[mid])<=value)lo=mid+1;else hi=mid}
  return lo-1
 }
-let passed=-1
-if(!drills.length||!gl){
- pace.selectedIndex=1
- pace.options[3].disabled=true
- $('practiceJump').hidden=true
-}
-$('practiceJump').onclick=()=>{
- pace.selectedIndex=3
- go(drills.find(n=>n>i)??drills[0])
-}
-function cancelPractice(){
- passed=-1
- if(!exercise)return
- exercise=null
- $('coach').hidden=true
- show(i,previousPose)
- $('stateLabel').textContent='同步 3D'
-}
-function displayRound(){
- const {round,picked,edges,misses,done}=exercise
- $('coach').hidden=false
- $('phase').textContent='0'+(round+1)+'  /  03　'+['跟随高亮','区域提示','独立选边'][round]
- $('challenge').textContent=list[i].firstChild.textContent
- $('prompt').textContent=['点击右侧所有黄色边线，顺序不限','观察暖色区域，找出同一组轮廓边','没有位置提示，凭记忆选出目标边'][round]
- $('meter').replaceChildren(...edges.map((_,k)=>{
-  const bar=document.createElement('i')
-  if(k<picked.size)bar.className='filled'
-  return bar
- }))
- $('score').textContent='已选 '+picked.size+' / '+edges.length+'　·　本轮误选 '+misses+
-  (done&&round===2?(misses?'　·　可重播再练':'　·　零误选完成'):'')
- $('stateLabel').textContent='选边练习　'+(round+1)+'/3'
- show(i,previousPose)
-}
-function answerEdge(index){
- const task=exercise
- if(task.done)return
- const edge=task.edges[index]
- task.error=index<0
- if(index<0){
-  task.misses++
-  task.message='未命中，请重试或转动视角'
- }
- else if(task.picked.has(edge))task.message='这条已选，继续选择其余边'
- else{
-  task.picked.add(edge)
-  task.message='选对了，继续选择其余边'
-  if(task.picked.size===task.edges.length){
-   task.done=true
-   task.message=task.round===2?'全部选对，继续播放':'全部选对，即将减少提示'
-   setTimeout(()=>{
-    if(exercise!==task)return
-    if(task.round<2){
-     task.round++
-     task.picked.clear()
-     task.misses=0
-     task.done=false
-     task.message=task.round===1?'在提示区域内选边':'独立选出轮廓边'
-     displayRound()
-     return
-    }
-    cancelPractice()
-    passed=i
-    playVideo()
-   },650)
-  }
- }
- displayRound()
-}
-v.addEventListener('play',()=>{if(exercise&&!v.seeking)v.pause()})
 function stepFrame(delta){
  v.pause()
  const base=v.seeking?frameAt(v.currentTime):displayed
@@ -95,7 +24,6 @@ document.addEventListener('keydown',e=>{
  e.preventDefault();stepFrame(e.key==='ArrowRight'?1:-1)
 })
 function present(f){
- if(exercise&&f!==exercise.frame)cancelPractice()
  if(f===displayed)return
  displayed=f
  canvas.dataset.frame=f
@@ -105,8 +33,8 @@ function present(f){
  const step=ir.steps[index],ending=step&&f>=step.start+step.length
  const pose=index<0||ending?null:ir.track[lastAtMost(ir.track,f,p=>p[0])]
  const cue=step?step.cues[lastAtMost(step.cues,f-step.start,c=>c[0])]:undefined
-  const cueText=index<0?'尚未开始':ending?'本步完成':cue?.text||'准备'
-  if(cueText!==currentCueText){currentCueText=cueText;$('currentCue').textContent=cueText}
+ const cueText=index<0?'尚未开始':ending?'本步完成':cue?.text||'准备'
+ if(cueText!==currentCueText){currentCueText=cueText;$('currentCue').textContent=cueText}
  $('stateLabel').textContent=index<0?'成品预览':ending?'建模完成':'同步 3D　·　'+(cue?.[1]||'准备')
  if(pose!==previousPose||!initialized||index!==i){
    show(index,pose)
@@ -125,21 +53,13 @@ function present(f){
    $('keys').textContent=i<0?'':list[i].lastChild.textContent
    jumpMenu.value=i
    list.forEach((el,k)=>el.classList.toggle('active',i===k))
+   if(typeof syncMoves==='function')syncMoves()
    if(i>=0)a.scrollLeft=list[i].offsetLeft-a.clientWidth*.33
  }
- if(passed!==i||f<step?.exercise?.frame)passed=-1
  if(!step||v.paused)return
  if(prefs&&prefs.loop&&i>=0&&!ending&&f>=step.start+step.length-1){
   v.currentTime=(step.start+.25)/fps
   playVideo()
-  return
- }
- if(pace.selectedIndex===3&&step.exercise&&passed!==i&&f>=step.exercise.frame&&!ending){
-  v.pause()
-  exercise={...step.exercise,round:0,misses:0,picked:new Set(),message:'依次点击黄色轮廓边'}
-  v.currentTime=(exercise.frame+.25)/fps
-  if(f!==exercise.frame)present(exercise.frame)
-  displayRound()
   return
  }
  const x=(f-step.start)/step.length
@@ -172,6 +92,7 @@ $('after').onclick=()=>boundary(true)
 const PREFS_KEY=PRESENTATION_SPEC.storageKey
 const UI_SIZES=PRESENTATION_SPEC.uiSizes
 const RATES=PRESENTATION_SPEC.rates
+const PACES=PRESENTATION_SPEC.paces
 const DEFAULT_PREFS=PRESENTATION_SPEC.defaults
 function loadPrefs(){
  try{
@@ -183,12 +104,14 @@ function loadPrefs(){
    keyHud:typeof raw.keyHud==='boolean'?raw.keyHud:DEFAULT_PREFS.keyHud,
    contrast:typeof raw.contrast==='boolean'?raw.contrast:DEFAULT_PREFS.contrast,
    loop:typeof raw.loop==='boolean'?raw.loop:DEFAULT_PREFS.loop,
-   rate:RATES.includes(Number(raw.rate))?Number(raw.rate):DEFAULT_PREFS.rate
+   rate:RATES.includes(Number(raw.rate))?Number(raw.rate):DEFAULT_PREFS.rate,
+   pace:PACES.includes(Number(raw.pace))?Number(raw.pace):DEFAULT_PREFS.pace
   }
  }catch{return {...DEFAULT_PREFS}}
 }
 prefs=loadPrefs()
 function savePrefs(){try{localStorage.setItem(PREFS_KEY,JSON.stringify(prefs))}catch{}}
+pace.onchange=()=>{prefs.pace=Number(pace.value);resetCue();savePrefs()}
 const rateSelect=$('rate'),settingsRate=$('settingsRate')
 function applyPrefs(){
  const root=document.documentElement
@@ -204,6 +127,7 @@ function applyPrefs(){
  v.playbackRate=prefs.rate
  if(rateSelect)rateSelect.value=String(prefs.rate)
  if(settingsRate)settingsRate.value=String(prefs.rate)
+ pace.value=String(prefs.pace)
 }
 function setRate(value){
  const next=Number(value)

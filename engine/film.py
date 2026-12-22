@@ -17,6 +17,23 @@ meshes={k:np.asarray(v) for k,v in meshes.items()}
 mats=[m['color'] for m in L.get('materials',[])]
 view_history=ViewHistory(L['view'],[(st['view'],b) for st,b in zip(S,starts) if st['view']],ease)
 close_steps=[(st['op'],b) for st,b in zip(S,starts) if st['op'] in ('BOUNDARY','LOOP','EXIT')]
+_cursor_pivots=overlay.cursor_pivots
+axis_turn=overlay.axis_turn
+
+@functools.lru_cache(maxsize=16)
+def _median_rotation_radial(i):
+ key,loc,rot,scale,_=snaps[i][-1]
+ prior=meshes[key][:,:3]*scale@matrix(rot).T+loc
+ radial=(prior.min(0)+prior.max(0))/2-loc
+ radial['XYZ'.index(S[i]['args'][0])]=0
+ return radial
+
+def guide_center(i,rows):
+ pivot=_cursor_pivots[i]
+ if pivot is not None and S[i]['op'] in ('R','S'):return pivot
+ if S[i]['op']=='R' and not S[i]['in_edit']:return np.array(snaps[i][-1][1])
+ return (rows[-1][:,:3].min(0)+rows[-1][:,:3].max(0))/2
+
 def matrix(rot):
  x,y,z=rot
  return np.array([[cos(z),-sin(z),0],[sin(z),cos(z),0],[0,0,1]])@np.array([[cos(y),0,sin(y)],[0,1,0],[-sin(y),0,cos(y)]])@np.array([[1,0,0],[0,cos(x),-sin(x)],[0,sin(x),cos(x)]])
@@ -31,6 +48,20 @@ def cage(i):
 def cage_motion(i,key):
  rec=overlay.topo[i]
  return nearest_cage_motion(meshes[key][:,:3],np.array(rec['v']),np.array(rec['origins']))
+
+@functools.lru_cache(maxsize=8)
+def _edit_rotation_surface(i,key):
+ # Never apply cage vertex IDs to an evaluated modifier surface. Also verify
+ # the exported corner order matches the recorded edit topology at the endpoint.
+ if overlay.edit_rotation_plan(i) is None:return None
+ k,loc,rot,scale,name=snaps[i+1][-1]
+ if k!=key:return None
+ rec=overlay.topo[i];ids=np.asarray(rec.get('triangles',[]),int)
+ end=np.asarray(rec['v'],float);v=meshes[key][:,:3]
+ if not len(ids) or len(ids)!=len(v) or ids.min()<0 or ids.max()>=len(end):return None
+ world=v*scale@matrix(rot).T+loc
+ if not np.allclose(world,end[ids],atol=1e-6,rtol=1e-7):return None
+ return ids
 
 NO_MORPH_OPS=('ADD','CYL','TOR','CIRC','CRAD','APPLY','PLANE','FILL','DELETE_FACE','BRIDGE','PIVOT','MODAPPLY')
 _GEO_CACHE=OrderedDict()
@@ -68,10 +99,23 @@ def _evaluate(i,q,u,surface=True):
  for j,(key,loc,rot,scale,name) in enumerate(curr):
   if surface:names.append(name)
   v=meshes[key];pos=v[:,:3].copy() if surface else v[:,:3];n=v[:,3:6] if surface else None
+  turn_mat=None
   if j==len(curr)-1 and op not in NO_MORPH_OPS:
    before=prev[-1];loc,rot,scale=(1-u)*np.array(before[1:4])+u*np.array([loc,rot,scale])
+   # World-axis multiplication is required even for median rotation of
+   # an already-rotated object. Preserve exact native snapshot endpoints.
+   pivot=_cursor_pivots[i]
+   if op=='R' and not S[i]['in_edit'] and 0<u<1:
+    if pivot is None:pivot=np.array(before[1])
+    turn=axis_turn(S[i]['args'][0],radians(float(S[i]['args'][1]))*u)
+    loc=pivot+turn@(np.array(before[1])-pivot)
+    turn_mat=turn@matrix(before[2])
    rec=overlay.topo[i] if i<len(overlay.topo) else None
-   if op in ('I','E','BEVEL','G','S','R','PS','SOFT','TS','PG') and rec and 'origins' in rec and q>=.48 and u<1:
+   arc_ids=_edit_rotation_surface(i,key) if op=='R' and S[i]['in_edit'] and u<1 else None
+   if arc_ids is not None:
+    points=overlay.edit_rotation_points(i,u)[arc_ids]
+    pos=(points-loc)@matrix(rot)/scale
+   elif op in ('I','E','BEVEL','G','S','R','PS','SOFT','TS','PG') and rec and 'origins' in rec and q>=.48 and u<1:
     if len(rec['origins'])==len(rec['v']):
      origins=np.array(rec['origins'])[rec['triangles']]
      local=(origins-loc)@matrix(rot)/scale
@@ -105,7 +149,7 @@ def _evaluate(i,q,u,surface=True):
    if op=='CRAD':
     # F9 改半径：从默认半径 1 m 缩到参数值
     pos=pos*(1+(1/float(S[i]['args'][0])-1)*(1-u))
-  mat=matrix(rot);pts=pos*scale@mat.T+loc
+  mat=matrix(rot) if turn_mat is None else turn_mat;pts=pos*scale@mat.T+loc
   pts_list.append(pts)
   if surface:
    tag=np.full(len(pos),j+1.)
@@ -224,23 +268,17 @@ def frame(t,view=None):
  edit=info is not None
  selected=0 if done or edit else len(a)
  fabric=L.get('material')=='fabric'
- im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints,mats,fabric=fabric,reuse_live=True)
- if edit:overlay.paint(im,info,i,q,origin,vec)
- else:
-  rec=overlay.topo[i]
-  if op=='TAB' and rec:
-   # 编辑模式亮起的瞬间：物体模式下的线框（全部边高亮=已选中）
-   gpu.overlay(im,np.array(rec['v']),np.array(rec['e']),rec['f'],[[],list(range(len(rec['e']))),[]],'EDGE')
-  elif rec and rec.get('mode')=='WIRE' and not (op=='CIRC' and q<.85):
-   gpu.overlay(im,np.array(rec['v']),np.array(rec['e']),rec['f'],[[],list(range(len(rec['e']))) if not done else [],[]],'EDGE')
+ main_overlay=overlay.main_render_args(i,q,info,done)
+ im=gpu.render_terminal(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints,mats,
+                        fabric=fabric,overlay_args=main_overlay)
+ if edit:overlay.paint_inset(im,i,q,origin,vec)
  if magnifier_target:
   target=np.array(magnifier_target)
   off=np.array(vec(*target));scale=6
   perf.inc('film.magnifier')
   crop=(330,270,630,540)
-  detail=gpu.render(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[],None,mats,crop=crop,fabric=fabric,reuse_live=True)
-  mode,pts,edges,faces,sel=info
-  gpu.overlay(detail,pts,edges,faces,sel,mode,crop=crop)
+  detail=gpu.render_terminal(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[],None,mats,
+                             crop=crop,fabric=fabric,overlay_args=overlay.render_args(info))
   d=ImageDraw.Draw(im);x,y=np.array(origin)+off
   d.ellipse((x-17,y-17,x+17,y+17),outline='#ffb54e',width=2)
   d.line((x+17,y,626,383),'#ffb54e',2)
@@ -250,7 +288,7 @@ def frame(t,view=None):
  d=ImageDraw.Draw(im,'RGBA')
  if op in ('G','S','D','R') and len(S[i]['args'])==2 and .18<q<1.8:
   axis_name=S[i]['args'][0]
-  center=(a[-1][:,:3].min(0)+a[-1][:,:3].max(0))/2
+  center=guide_center(i,a)
   def project(pt):return tuple(np.array(origin)+vec(*pt))
   for ch in axis_name:
    k='XYZ'.index(ch);v=np.eye(3)[k]
@@ -259,10 +297,24 @@ def frame(t,view=None):
    d.line(ends,rgb[k],3)
    for pt in ends:d.ellipse((pt[0]-4,pt[1]-4,pt[0]+4,pt[1]+4),rgb[k])
   x,y=project(center);d.ellipse((x-6,y-6,x+6,y+6),orange,'#292323')
-  if op=='R' and axis_name=='X':
+  if op=='R':
    angle=radians(float(S[i]['args'][1]))*ease((q-.47)/1.15)
-   pts=[project(center+.8*np.array([0,-sin(b),cos(b)])) for b in np.linspace(0,angle,48)]
-   if angle:d.line(pts,orange,4)
+   if _cursor_pivots[i] is not None:
+    if not S[i]['in_edit'] and angle:
+     radial=np.array(snaps[i][-1][1])-center
+     pts=[project(center+axis_turn(axis_name,b)@radial) for b in np.linspace(0,angle,48)]
+     d.line(pts,orange,4)
+   elif not S[i]['in_edit'] and angle:
+    radial=_median_rotation_radial(i)
+    if np.linalg.norm(radial)>1e-6:
+     pts=[project(center+axis_turn(axis_name,b)@radial) for b in np.linspace(0,angle,48)]
+     d.line(pts,orange,4)
+    elif axis_name=='X':
+     pts=[project(center+.8*np.array([0,-sin(b),cos(b)])) for b in np.linspace(0,angle,48)]
+     d.line(pts,orange,4)
+   elif axis_name=='X' and angle:
+    pts=[project(center+.8*np.array([0,-sin(b),cos(b)])) for b in np.linspace(0,angle,48)]
+    d.line(pts,orange,4)
  canvas=Image.new('RGB',(1440,810),'#21242a');canvas.paste(im);d=ImageDraw.Draw(canvas)
  def txt(x,y,l,n=20,col=white,anchor='lm',b=True):d.text((x,y),l,font=font(n,b),fill=col,anchor=anchor)
  def rect(x,y,w,l,fill,r=0):d.rounded_rectangle((x,y,x+w,y+l),r,fill)
@@ -280,7 +332,7 @@ def frame(t,view=None):
   rect(26,636,392,140,'#181a1f',10)
   txt(48,672,'布线统计',19,orange)
   txt(48,710,f'{len(rec["v"])} 顶点   {len(rec["e"])} 边   {len(rec["f"])} 面',20,white)
-  txt(48,746,f'四边面 {quads} / {len(rec["f"])}    可直接用于角色绑定',18,muted,b=False)
+  txt(48,746,f'四边面 {quads} / {len(rec["f"])}    原始控制网格',18,muted,b=False)
  rect(0,0,1440,53,'#181a1f');txt(23,26,'Blender',22);txt(148,26,('编辑模式' if edit else '物体模式')+'',17,'#ced3dc',b=False)
  txt(1410,26,'建模基础     /     '+L['title'],18,muted,'rm')
  d.polygon([(226,24),(236,24),(231,30)],muted)

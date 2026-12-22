@@ -140,8 +140,8 @@ class MethodSelectionTest(unittest.TestCase):
         self.assertIn("仓库内无对照课程", page)
         self.assertIn("不列实测数字", page)
         # The lesson chapters still render after the selection section.
-        self.assertIn('<h2>章节', page)
-        self.assertLess(page.index('id="method-selection"'), page.index('<h2>章节'))
+        self.assertIn('<h2>课程章节', page)
+        self.assertLess(page.index('id="method-selection"'), page.index('<h2>课程章节'))
 
     def test_selection_source_is_part_of_the_site_receipt(self):
         manifest = json.loads(self.pages["site-manifest.json"].decode("utf-8"))

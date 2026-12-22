@@ -1,0 +1,4247 @@
+{
+ "course": "tshirt-d",
+ "title": "短袖 T 恤",
+ "steps": 49,
+ "thresholds": {
+  "too_small_ratio": 0.12,
+  "clip_tolerance": 0.02,
+  "semantic_fill": 0.62
+ },
+ "surfaces": {
+  "compact": {
+   "steps": 49,
+   "current": {
+    "mean_visible_ratio": 1.0,
+    "min_visible_ratio": 1.0,
+    "clipped_steps": 0,
+    "too_small_steps": 3,
+    "median_size_ratio": 0.6235,
+    "p10_size_ratio": 0.1273
+   },
+   "selection_only_current": {
+    "steps": 13,
+    "median_size_ratio": 0.1755,
+    "too_small_steps": 3,
+    "clipped_steps": 0
+   },
+   "semantic_shadow": {
+    "applied_to": "flagged_candidates_only",
+    "mean_visible_ratio_for_candidates": 1.0,
+    "clipped_steps_for_candidates": 0,
+    "too_small_steps_for_candidates": 0,
+    "target_fill_ratio": 0.62,
+    "candidate_steps_improved": 3,
+    "candidate_indices": [
+     26,
+     28,
+     30
+    ],
+    "candidate_before_median_size_ratio": 0.0435,
+    "candidate_scale_needed_median": 14.27,
+    "candidate_scale_needed_max": 45.66
+   },
+   "delta": {
+    "visible_ratio_gain_for_candidates": 0.0,
+    "clipped_reduction": 0,
+    "too_small_reduction": 3,
+    "candidate_median_size_ratio_gain": 0.5765
+   }
+  },
+  "vertical": {
+   "steps": 49,
+   "current": {
+    "mean_visible_ratio": 1.0,
+    "min_visible_ratio": 1.0,
+    "clipped_steps": 0,
+    "too_small_steps": 3,
+    "median_size_ratio": 0.6236,
+    "p10_size_ratio": 0.1273
+   },
+   "selection_only_current": {
+    "steps": 13,
+    "median_size_ratio": 0.1756,
+    "too_small_steps": 3,
+    "clipped_steps": 0
+   },
+   "semantic_shadow": {
+    "applied_to": "flagged_candidates_only",
+    "mean_visible_ratio_for_candidates": 1.0,
+    "clipped_steps_for_candidates": 0,
+    "too_small_steps_for_candidates": 0,
+    "target_fill_ratio": 0.62,
+    "candidate_steps_improved": 3,
+    "candidate_indices": [
+     26,
+     28,
+     30
+    ],
+    "candidate_before_median_size_ratio": 0.0435,
+    "candidate_scale_needed_median": 14.26,
+    "candidate_scale_needed_max": 45.92
+   },
+   "delta": {
+    "visible_ratio_gain_for_candidates": 0.0,
+    "clipped_reduction": 0,
+    "too_small_reduction": 3,
+    "candidate_median_size_ratio_gain": 0.5765
+   }
+  },
+  "square": {
+   "steps": 49,
+   "current": {
+    "mean_visible_ratio": 1.0,
+    "min_visible_ratio": 1.0,
+    "clipped_steps": 0,
+    "too_small_steps": 3,
+    "median_size_ratio": 0.6456,
+    "p10_size_ratio": 0.1318
+   },
+   "selection_only_current": {
+    "steps": 13,
+    "median_size_ratio": 0.1818,
+    "too_small_steps": 3,
+    "clipped_steps": 0
+   },
+   "semantic_shadow": {
+    "applied_to": "flagged_candidates_only",
+    "mean_visible_ratio_for_candidates": 1.0,
+    "clipped_steps_for_candidates": 0,
+    "too_small_steps_for_candidates": 0,
+    "target_fill_ratio": 0.62,
+    "candidate_steps_improved": 3,
+    "candidate_indices": [
+     26,
+     28,
+     30
+    ],
+    "candidate_before_median_size_ratio": 0.045,
+    "candidate_scale_needed_median": 13.78,
+    "candidate_scale_needed_max": 44.36
+   },
+   "delta": {
+    "visible_ratio_gain_for_candidates": 0.0,
+    "clipped_reduction": 0,
+    "too_small_reduction": 3,
+    "candidate_median_size_ratio_gain": 0.575
+   }
+  }
+ },
+ "steps_detail": [
+  {
+   "index": 0,
+   "title": "添加平面作控制网格",
+   "op": "PLANE",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 6,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 227.0,
+   "master_fit_center": [
+    0.0,
+    0.0
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 290.9,
+     "bbox_h": 80.2,
+     "size_ratio": 0.7184,
+     "focus_center_stage": [
+      236.0,
+      207.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.863
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 654.6,
+     "bbox_h": 180.4,
+     "size_ratio": 0.7186,
+     "focus_center_stage": [
+      531.0,
+      465.8
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.863
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 654.6,
+     "bbox_h": 180.4,
+     "size_ratio": 0.7439,
+     "focus_center_stage": [
+      531.0,
+      450.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.833
+     }
+    }
+   }
+  },
+  {
+   "index": 1,
+   "title": "进入编辑模式",
+   "op": "TAB",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 6,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 227.0,
+   "master_fit_center": [
+    0.0,
+    0.0
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 290.9,
+     "bbox_h": 80.2,
+     "size_ratio": 0.7184,
+     "focus_center_stage": [
+      236.0,
+      207.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.863
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 654.6,
+     "bbox_h": 180.4,
+     "size_ratio": 0.7186,
+     "focus_center_stage": [
+      531.0,
+      465.8
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.863
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 654.6,
+     "bbox_h": 180.4,
+     "size_ratio": 0.7439,
+     "focus_center_stage": [
+      531.0,
+      450.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.833
+     }
+    }
+   }
+  },
+  {
+   "index": 2,
+   "title": "立起到 XZ 平面",
+   "op": "R",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 6,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 227.0,
+   "master_fit_center": [
+    0.0,
+    0.0
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 213.3,
+     "bbox_h": 239.6,
+     "size_ratio": 0.5916,
+     "focus_center_stage": [
+      236.0,
+      207.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 1.048
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 479.9,
+     "bbox_h": 539.1,
+     "size_ratio": 0.5918,
+     "focus_center_stage": [
+      531.0,
+      465.8
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 1.048
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 479.9,
+     "bbox_h": 539.1,
+     "size_ratio": 0.6126,
+     "focus_center_stage": [
+      531.0,
+      450.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 1.012
+     }
+    }
+   }
+  },
+  {
+   "index": 3,
+   "title": "半圈弧长 π×0.28 米",
+   "op": "S",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 6,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 227.0,
+   "master_fit_center": [
+    0.0,
+    0.0
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 93.8,
+     "bbox_h": 227.6,
+     "size_ratio": 0.562,
+     "focus_center_stage": [
+      236.0,
+      207.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 1.103
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 211.1,
+     "bbox_h": 512.1,
+     "size_ratio": 0.5622,
+     "focus_center_stage": [
+      531.0,
+      465.8
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 1.103
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 211.1,
+     "bbox_h": 512.1,
+     "size_ratio": 0.582,
+     "focus_center_stage": [
+      531.0,
+      450.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 1.065
+     }
+    }
+   }
+  },
+  {
+   "index": 4,
+   "title": "衣长 0.68 米",
+   "op": "S",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 6,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 685.6,
+   "master_fit_center": [
+    0.0,
+    0.0
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 283.3,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6996,
+     "focus_center_stage": [
+      236.0,
+      207.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.886
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 637.5,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6998,
+     "focus_center_stage": [
+      531.0,
+      465.8
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.886
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 637.5,
+     "bbox_h": 568.1,
+     "size_ratio": 0.7245,
+     "focus_center_stage": [
+      531.0,
+      450.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.856
+     }
+    }
+   }
+  },
+  {
+   "index": 5,
+   "title": "把左边缘对齐弯曲轴",
+   "op": "G",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 6,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 685.6,
+   "master_fit_center": [
+    0.413,
+    -0.041
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 283.3,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6996,
+     "focus_center_stage": [
+      165.2,
+      199.9
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.886
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 637.5,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6998,
+     "focus_center_stage": [
+      371.6,
+      449.8
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.886
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 637.5,
+     "bbox_h": 568.1,
+     "size_ratio": 0.7245,
+     "focus_center_stage": [
+      371.6,
+      434.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.856
+     }
+    }
+   }
+  },
+  {
+   "index": 6,
+   "title": "下摆对齐地面",
+   "op": "G",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 6,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 685.6,
+   "master_fit_center": [
+    0.413,
+    0.285
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 283.3,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6996,
+     "focus_center_stage": [
+      236.0,
+      263.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.886
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 637.5,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6998,
+     "focus_center_stage": [
+      531.0,
+      591.8
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.886
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 637.5,
+     "bbox_h": 568.1,
+     "size_ratio": 0.7245,
+     "focus_center_stage": [
+      531.0,
+      576.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.856
+     }
+    }
+   }
+  },
+  {
+   "index": 7,
+   "title": "沿弧长环切 5 刀",
+   "op": "CUT",
+   "focus_label": "操作区域",
+   "teaching_source": "selection",
+   "teaching_point_count": 10,
+   "teaching_selected_points": 10,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 685.6,
+   "master_fit_center": [
+    0.413,
+    0.285
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 188.9,
+     "bbox_h": 243.0,
+     "size_ratio": 0.6001,
+     "focus_center_stage": [
+      236.0,
+      207.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 1.033
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 425.0,
+     "bbox_h": 546.8,
+     "size_ratio": 0.6002,
+     "focus_center_stage": [
+      531.0,
+      465.7
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 1.033
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 425.0,
+     "bbox_h": 546.8,
+     "size_ratio": 0.6214,
+     "focus_center_stage": [
+      531.0,
+      450.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.998
+     }
+    }
+   }
+  },
+  {
+   "index": 8,
+   "title": "纵向环切 4 刀",
+   "op": "CUT",
+   "focus_label": "操作区域",
+   "teaching_source": "selection",
+   "teaching_point_count": 28,
+   "teaching_selected_points": 28,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 685.6,
+   "master_fit_center": [
+    0.413,
+    0.285
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 283.3,
+     "bbox_h": 162.9,
+     "size_ratio": 0.6996,
+     "focus_center_stage": [
+      236.0,
+      207.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.886
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 637.5,
+     "bbox_h": 366.5,
+     "size_ratio": 0.6998,
+     "focus_center_stage": [
+      531.0,
+      465.8
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.886
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 637.5,
+     "bbox_h": 366.5,
+     "size_ratio": 0.7245,
+     "focus_center_stage": [
+      531.0,
+      450.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.856
+     }
+    }
+   }
+  },
+  {
+   "index": 9,
+   "title": "退出编辑模式",
+   "op": "EXIT",
+   "focus_label": "整体观察",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 180,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    32,
+    26
+   ],
+   "master_zoom": 619.243,
+   "master_fit_center": [
+    0.373,
+    0.203
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 231.0,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      236.0,
+      207.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 519.7,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      531.0,
+      465.7
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 519.7,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      531.0,
+      450.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 10,
+   "title": "简易变形：绕 Z 轴弯 180°",
+   "op": "BEND",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 180,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 629.534,
+   "master_fit_center": [
+    0.186,
+    0.398
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 116.9,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      249.1,
+      210.6
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 263.1,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      560.4,
+      473.9
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 263.1,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      560.4,
+      458.1
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 11,
+   "title": "应用弯曲修改器",
+   "op": "MODAPPLY",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 180,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 629.534,
+   "master_fit_center": [
+    0.186,
+    0.398
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 116.9,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      249.1,
+      210.6
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 263.1,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      560.4,
+      473.9
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 263.1,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      560.4,
+      458.1
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 12,
+   "title": "压出 0.16 米椭圆纵深",
+   "op": "S",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 180,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 678.649,
+   "master_fit_center": [
+    0.159,
+    0.364
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 107.8,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      259.2,
+      199.6
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.6,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      583.2,
+      449.2
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.6,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      583.2,
+      433.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 13,
+   "title": "应用缩放，保持壁厚均匀",
+   "op": "APPLY",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 180,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 678.649,
+   "master_fit_center": [
+    0.159,
+    0.364
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 107.8,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.3,
+      210.2
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.6,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      551.9,
+      472.9
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.6,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      551.9,
+      457.2
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 14,
+   "title": "把椭圆对中到身体中心",
+   "op": "G",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 180,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 678.649,
+   "master_fit_center": [
+    0.104,
+    0.323
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 107.8,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      254.6,
+      203.1
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.6,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      572.8,
+      457.1
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.6,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      572.8,
+      441.3
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 15,
+   "title": "回到编辑模式继续塑形",
+   "op": "TAB",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 180,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 678.649,
+   "master_fit_center": [
+    0.104,
+    0.323
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 107.8,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.3,
+      210.2
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.6,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      551.9,
+      472.9
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.6,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      551.9,
+      457.2
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 16,
+   "title": "轴心点切到 3D 游标",
+   "op": "PIVOT",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 180,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 678.649,
+   "master_fit_center": [
+    0.104,
+    0.323
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 107.8,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.3,
+      210.2
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.6,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      551.9,
+      472.9
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.6,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      551.9,
+      457.2
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 17,
+   "title": "选中下摆环线",
+   "op": "LOOP",
+   "focus_label": "目标轮廓",
+   "teaching_source": "selection",
+   "teaching_point_count": 7,
+   "teaching_selected_points": 7,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 678.649,
+   "master_fit_center": [
+    0.104,
+    0.323
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 107.8,
+     "bbox_h": 30.7,
+     "size_ratio": 0.2662,
+     "focus_center_stage": [
+      245.3,
+      321.1
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 2.329
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.6,
+     "bbox_h": 69.1,
+     "size_ratio": 0.2663,
+     "focus_center_stage": [
+      551.9,
+      722.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 2.328
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.6,
+     "bbox_h": 69.1,
+     "size_ratio": 0.2757,
+     "focus_center_stage": [
+      551.9,
+      706.7
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 2.249
+     }
+    }
+   }
+  },
+  {
+   "index": 18,
+   "title": "下摆放宽，避免收紧",
+   "op": "S",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 180,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 679.545,
+   "master_fit_center": [
+    0.104,
+    0.323
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 108.0,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.3,
+      210.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      551.9,
+      473.3
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      551.9,
+      457.5
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 19,
+   "title": "选中腰线环线",
+   "op": "LOOP",
+   "focus_label": "目标轮廓",
+   "teaching_source": "selection",
+   "teaching_point_count": 7,
+   "teaching_selected_points": 7,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 679.545,
+   "master_fit_center": [
+    0.104,
+    0.323
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 108.0,
+     "bbox_h": 30.7,
+     "size_ratio": 0.2666,
+     "focus_center_stage": [
+      245.3,
+      232.6
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 2.325
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.9,
+     "bbox_h": 69.2,
+     "size_ratio": 0.2667,
+     "focus_center_stage": [
+      551.9,
+      523.3
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 2.325
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.9,
+     "bbox_h": 69.2,
+     "size_ratio": 0.2761,
+     "focus_center_stage": [
+      551.9,
+      507.5
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 2.246
+     }
+    }
+   }
+  },
+  {
+   "index": 20,
+   "title": "腰部轻收",
+   "op": "S",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 180,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 679.545,
+   "master_fit_center": [
+    0.104,
+    0.323
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 108.0,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.3,
+      210.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      551.9,
+      473.3
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      551.9,
+      457.5
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 21,
+   "title": "选中肩线环线",
+   "op": "LOOP",
+   "focus_label": "目标轮廓",
+   "teaching_source": "selection",
+   "teaching_point_count": 7,
+   "teaching_selected_points": 7,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 679.545,
+   "master_fit_center": [
+    0.104,
+    0.323
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 108.0,
+     "bbox_h": 30.7,
+     "size_ratio": 0.2666,
+     "focus_center_stage": [
+      245.3,
+      143.7
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 2.325
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.9,
+     "bbox_h": 69.2,
+     "size_ratio": 0.2667,
+     "focus_center_stage": [
+      551.9,
+      323.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 2.325
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.9,
+     "bbox_h": 69.2,
+     "size_ratio": 0.2761,
+     "focus_center_stage": [
+      551.9,
+      307.6
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 2.246
+     }
+    }
+   }
+  },
+  {
+   "index": 22,
+   "title": "肩部略收，柔化斜坡",
+   "op": "S",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 180,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 679.545,
+   "master_fit_center": [
+    0.104,
+    0.323
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 108.0,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.3,
+      210.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      551.9,
+      473.3
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      551.9,
+      457.5
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 23,
+   "title": "抬高肩线，让肩部圆顺下落",
+   "op": "G",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 180,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 679.545,
+   "master_fit_center": [
+    0.104,
+    0.323
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 108.0,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.3,
+      210.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      551.9,
+      473.3
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      551.9,
+      457.5
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 24,
+   "title": "选中领围环线",
+   "op": "LOOP",
+   "focus_label": "目标轮廓",
+   "teaching_source": "selection",
+   "teaching_point_count": 7,
+   "teaching_selected_points": 7,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 679.545,
+   "master_fit_center": [
+    0.104,
+    0.323
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 108.0,
+     "bbox_h": 30.7,
+     "size_ratio": 0.2666,
+     "focus_center_stage": [
+      245.3,
+      99.3
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 2.325
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.9,
+     "bbox_h": 69.2,
+     "size_ratio": 0.2667,
+     "focus_center_stage": [
+      551.9,
+      223.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 2.325
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 242.9,
+     "bbox_h": 69.2,
+     "size_ratio": 0.2761,
+     "focus_center_stage": [
+      551.9,
+      207.7
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 2.246
+     }
+    }
+   }
+  },
+  {
+   "index": 25,
+   "title": "收出领围",
+   "op": "S",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 180,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 704.654,
+   "master_fit_center": [
+    0.104,
+    0.31
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 112.0,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.6,
+      205.8
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 251.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      552.7,
+      463.1
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 251.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      552.7,
+      447.3
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 26,
+   "title": "沿领口挤出简洁领边",
+   "op": "E",
+   "focus_label": "操作区域",
+   "teaching_source": "selection",
+   "teaching_point_count": 7,
+   "teaching_selected_points": 7,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 689.849,
+   "master_fit_center": [
+    0.104,
+    0.318
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 39.5,
+     "bbox_h": 11.2,
+     "size_ratio": 0.0974,
+     "focus_center_stage": [
+      216.4,
+      90.2
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": true,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 6.357
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 88.8,
+     "bbox_h": 25.3,
+     "size_ratio": 0.0975,
+     "focus_center_stage": [
+      486.9,
+      202.9
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": true,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 6.361
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 88.8,
+     "bbox_h": 25.3,
+     "size_ratio": 0.1009,
+     "focus_center_stage": [
+      486.9,
+      187.2
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": true,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 6.144
+     }
+    }
+   }
+  },
+  {
+   "index": 27,
+   "title": "领边前后微收",
+   "op": "S",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 216,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.104,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 109.7,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.4,
+      205.7
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 246.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      552.2,
+      462.8
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 246.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      552.2,
+      447.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 28,
+   "title": "选中前领中央与过渡 4 点",
+   "op": "VERT",
+   "focus_label": "操作区域",
+   "teaching_source": "selection",
+   "teaching_point_count": 4,
+   "teaching_selected_points": 4,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.104,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 17.6,
+     "bbox_h": 6.6,
+     "size_ratio": 0.0435,
+     "focus_center_stage": [
+      202.0,
+      93.7
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": true,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 14.267
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 39.6,
+     "bbox_h": 14.8,
+     "size_ratio": 0.0435,
+     "focus_center_stage": [
+      454.6,
+      210.9
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": true,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 14.263
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 39.6,
+     "bbox_h": 14.8,
+     "size_ratio": 0.045,
+     "focus_center_stage": [
+      454.6,
+      195.2
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": true,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 13.778
+     }
+    }
+   }
+  },
+  {
+   "index": 29,
+   "title": "前领中央下移成圆领",
+   "op": "G",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 216,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.104,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 109.7,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.4,
+      205.7
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 246.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      552.2,
+      462.8
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 246.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      552.2,
+      447.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 30,
+   "title": "选中前领两侧 2 点",
+   "op": "VERT",
+   "focus_label": "操作区域",
+   "teaching_source": "selection",
+   "teaching_point_count": 2,
+   "teaching_selected_points": 2,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.104,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 0.2,
+     "bbox_h": 5.5,
+     "size_ratio": 0.0135,
+     "focus_center_stage": [
+      225.1,
+      93.6
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": true,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 45.655
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 0.5,
+     "bbox_h": 12.3,
+     "size_ratio": 0.0135,
+     "focus_center_stage": [
+      506.4,
+      210.6
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": true,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 45.92
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 0.5,
+     "bbox_h": 12.3,
+     "size_ratio": 0.014,
+     "focus_center_stage": [
+      506.4,
+      194.8
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": true,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 44.358
+     }
+    }
+   }
+  },
+  {
+   "index": 31,
+   "title": "前领两侧平顺过渡",
+   "op": "G",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 216,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.104,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 109.7,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.4,
+      205.7
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 246.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      552.2,
+      462.8
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 246.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      552.2,
+      447.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 32,
+   "title": "轴心点恢复中点",
+   "op": "PIVOT",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 216,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.104,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 109.7,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.4,
+      205.7
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 246.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      552.2,
+      462.8
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 246.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      552.2,
+      447.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 33,
+   "title": "选中肩侧两块面",
+   "op": "FACE",
+   "focus_label": "目标轮廓",
+   "teaching_source": "selection",
+   "teaching_point_count": 6,
+   "teaching_selected_points": 6,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.104,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 24.4,
+     "bbox_h": 71.1,
+     "size_ratio": 0.1755,
+     "focus_center_stage": [
+      283.2,
+      161.2
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 3.532
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 54.9,
+     "bbox_h": 160.0,
+     "size_ratio": 0.1756,
+     "focus_center_stage": [
+      637.2,
+      362.6
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 3.53
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 54.9,
+     "bbox_h": 160.0,
+     "size_ratio": 0.1818,
+     "focus_center_stage": [
+      637.2,
+      346.9
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 3.41
+     }
+    }
+   }
+  },
+  {
+   "index": 34,
+   "title": "从肩侧挤出袖根",
+   "op": "E",
+   "focus_label": "操作区域",
+   "teaching_source": "selection",
+   "teaching_point_count": 6,
+   "teaching_selected_points": 6,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.125,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 24.4,
+     "bbox_h": 71.1,
+     "size_ratio": 0.1755,
+     "focus_center_stage": [
+      283.2,
+      161.9
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 3.532
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 54.9,
+     "bbox_h": 160.0,
+     "size_ratio": 0.1756,
+     "focus_center_stage": [
+      637.2,
+      364.3
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 3.53
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 54.9,
+     "bbox_h": 160.0,
+     "size_ratio": 0.1818,
+     "focus_center_stage": [
+      637.2,
+      348.5
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 3.41
+     }
+    }
+   }
+  },
+  {
+   "index": 35,
+   "title": "袖根略微下垂",
+   "op": "G",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 252,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.125,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 124.3,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.4,
+      206.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 279.8,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      552.2,
+      464.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 279.8,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      552.2,
+      448.7
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 36,
+   "title": "继续挤出袖筒",
+   "op": "E",
+   "focus_label": "操作区域",
+   "teaching_source": "selection",
+   "teaching_point_count": 6,
+   "teaching_selected_points": 6,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.172,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 24.4,
+     "bbox_h": 71.1,
+     "size_ratio": 0.1755,
+     "focus_center_stage": [
+      290.5,
+      167.6
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 3.532
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 54.9,
+     "bbox_h": 160.0,
+     "size_ratio": 0.1756,
+     "focus_center_stage": [
+      653.7,
+      377.1
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 3.53
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 54.9,
+     "bbox_h": 160.0,
+     "size_ratio": 0.1818,
+     "focus_center_stage": [
+      653.7,
+      361.3
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 3.41
+     }
+    }
+   }
+  },
+  {
+   "index": 37,
+   "title": "袖筒向下倾斜",
+   "op": "G",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 288,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.172,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 156.8,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.4,
+      208.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 352.8,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      552.2,
+      468.1
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 352.8,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      552.2,
+      452.3
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 38,
+   "title": "收窄袖筒",
+   "op": "S",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 288,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.172,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 156.8,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.4,
+      208.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 352.8,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      552.2,
+      468.1
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 352.8,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      552.2,
+      452.3
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 39,
+   "title": "压低袖筒高度",
+   "op": "S",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 288,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.172,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 156.8,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.4,
+      208.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 352.8,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      552.2,
+      468.1
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 352.8,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      552.2,
+      452.3
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 40,
+   "title": "挤出袖口边",
+   "op": "E",
+   "focus_label": "操作区域",
+   "teaching_source": "selection",
+   "teaching_point_count": 6,
+   "teaching_selected_points": 6,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.185,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 22.8,
+     "bbox_h": 51.5,
+     "size_ratio": 0.1273,
+     "focus_center_stage": [
+      306.7,
+      184.6
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 4.876
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 51.2,
+     "bbox_h": 116.0,
+     "size_ratio": 0.1273,
+     "focus_center_stage": [
+      690.2,
+      415.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 4.869
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 51.2,
+     "bbox_h": 116.0,
+     "size_ratio": 0.1318,
+     "focus_center_stage": [
+      690.2,
+      399.6
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 4.703
+     }
+    }
+   }
+  },
+  {
+   "index": 41,
+   "title": "袖口顺势下垂",
+   "op": "G",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 324,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.185,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 165.9,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.4,
+      208.5
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 373.2,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      552.2,
+      469.1
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 373.2,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      552.2,
+      453.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 42,
+   "title": "微调袖口",
+   "op": "S",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 324,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.185,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 165.9,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.4,
+      208.5
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 373.2,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      552.2,
+      469.1
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 373.2,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      552.2,
+      453.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 43,
+   "title": "删除端面留袖口",
+   "op": "DEL",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 312,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.693,
+   "master_fit_center": [
+    0.185,
+    0.317
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 165.9,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      245.4,
+      208.5
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 373.2,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      552.2,
+      469.1
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 373.2,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      552.2,
+      453.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 44,
+   "title": "退出编辑模式",
+   "op": "EXIT",
+   "focus_label": "整体观察",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 312,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    32,
+    26
+   ],
+   "master_zoom": 691.755,
+   "master_fit_center": [
+    0.15,
+    0.281
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 162.7,
+     "bbox_h": 252.5,
+     "size_ratio": 0.6235,
+     "focus_center_stage": [
+      250.4,
+      214.1
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 366.1,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6236,
+     "focus_center_stage": [
+      563.4,
+      481.7
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.994
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 366.1,
+     "bbox_h": 568.1,
+     "size_ratio": 0.6456,
+     "focus_center_stage": [
+      563.4,
+      466.0
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.96
+     }
+    }
+   }
+  },
+  {
+   "index": 45,
+   "title": "镜像并焊接中线",
+   "op": "MIRROR",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 624,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 687.989,
+   "master_fit_center": [
+    -0.0,
+    0.319
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 292.9,
+     "bbox_h": 252.5,
+     "size_ratio": 0.7231,
+     "focus_center_stage": [
+      236.0,
+      201.6
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.857
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 658.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.7233,
+     "focus_center_stage": [
+      531.0,
+      453.7
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.857
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 658.9,
+     "bbox_h": 568.1,
+     "size_ratio": 0.7488,
+     "focus_center_stage": [
+      531.0,
+      437.9
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.828
+     }
+    }
+   }
+  },
+  {
+   "index": 46,
+   "title": "加二级细分曲面",
+   "op": "SUB",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 9984,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.707,
+   "master_fit_center": [
+    -0.0,
+    0.32
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 288.3,
+     "bbox_h": 252.5,
+     "size_ratio": 0.7119,
+     "focus_center_stage": [
+      236.0,
+      201.9
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.871
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 648.7,
+     "bbox_h": 568.1,
+     "size_ratio": 0.7121,
+     "focus_center_stage": [
+      531.0,
+      454.2
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.871
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 648.7,
+     "bbox_h": 568.1,
+     "size_ratio": 0.7372,
+     "focus_center_stage": [
+      531.0,
+      438.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.841
+     }
+    }
+   }
+  },
+  {
+   "index": 47,
+   "title": "平滑着色",
+   "op": "SMOOTH",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 9984,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 690.707,
+   "master_fit_center": [
+    -0.0,
+    0.32
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 288.3,
+     "bbox_h": 252.5,
+     "size_ratio": 0.7119,
+     "focus_center_stage": [
+      236.0,
+      201.9
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.871
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 648.7,
+     "bbox_h": 568.1,
+     "size_ratio": 0.7121,
+     "focus_center_stage": [
+      531.0,
+      454.2
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.871
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 648.7,
+     "bbox_h": 568.1,
+     "size_ratio": 0.7372,
+     "focus_center_stage": [
+      531.0,
+      438.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.841
+     }
+    }
+   }
+  },
+  {
+   "index": 48,
+   "title": "3 毫米布料厚度",
+   "op": "SOLIDIFY",
+   "focus_label": "当前物体",
+   "teaching_source": "whole_object",
+   "teaching_point_count": 20832,
+   "teaching_selected_points": 0,
+   "teaching_expanded_to_neighbor_ring": false,
+   "view": [
+    20,
+    16
+   ],
+   "master_zoom": 689.624,
+   "master_fit_center": [
+    -0.0,
+    0.32
+   ],
+   "stages": {
+    "compact": {
+     "visible_ratio": 1.0,
+     "bbox_w": 288.0,
+     "bbox_h": 252.5,
+     "size_ratio": 0.7111,
+     "focus_center_stage": [
+      236.0,
+      201.9
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.872
+     }
+    },
+    "vertical": {
+     "visible_ratio": 1.0,
+     "bbox_w": 648.0,
+     "bbox_h": 568.1,
+     "size_ratio": 0.7113,
+     "focus_center_stage": [
+      531.0,
+      454.2
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.872
+     }
+    },
+    "square": {
+     "visible_ratio": 1.0,
+     "bbox_w": 648.0,
+     "bbox_h": 568.1,
+     "size_ratio": 0.7363,
+     "focus_center_stage": [
+      531.0,
+      438.4
+     ],
+     "center_inside": true,
+     "clipped": false,
+     "too_small": false,
+     "semantic_target": {
+      "fill_ratio": 0.62,
+      "size_ratio": 0.62,
+      "visible_ratio": 1.0,
+      "clipped": false,
+      "too_small": false,
+      "scale_change_needed": 0.842
+     }
+    }
+   }
+  }
+ ]
+}

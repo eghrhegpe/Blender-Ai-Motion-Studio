@@ -1,0 +1,3237 @@
+{
+  "config": {
+    "chord_tol": 0.01,
+    "min_dz": 0.05,
+    "accept_tol": 0.012,
+    "axial_tol": 0.012,
+    "key_height_tol": 0.025,
+    "max_rings": 24,
+    "max_iterations": 8,
+    "relaxation": 0.85,
+    "insert_min_gap": 0.03,
+    "insert_error_factor": 1.4,
+    "insert_min_error": 0.006
+  },
+  "semantic_tokens": {
+    "position": {
+      "lower": 0.36,
+      "middle": 0.5,
+      "upper": 0.64
+    },
+    "width": {
+      "soft": 0.42,
+      "standard": 0.33,
+      "sharp": 0.24
+    },
+    "skew": {
+      "bottom": 0.45,
+      "even": 1.0,
+      "top": 2.4
+    },
+    "span": {
+      "round": 0.5,
+      "wide": 0.28
+    }
+  },
+  "cases": {
+    "hourglass_vase": {
+      "group": "development",
+      "status": "passed",
+      "split_note": "开发组：用于确立通用采样与补偿参数，不针对单一轮廓写形状分支",
+      "shape": {
+        "height": 1.2,
+        "base_z": 0.02,
+        "top_z": 1.22,
+        "base_radius": 0.3,
+        "top_radius": 0.34,
+        "feature_kind": "waist",
+        "feature": {
+          "type": "waist",
+          "position": "middle",
+          "width": "standard",
+          "pinch": 0.62
+        },
+        "key_z": 0.62
+      },
+      "decided": {
+        "ring_count": 14,
+        "ring_z": [
+          0.02,
+          0.07,
+          0.17,
+          0.24,
+          0.32,
+          0.47,
+          0.54,
+          0.62,
+          0.7,
+          0.77,
+          0.92,
+          1.0,
+          1.07,
+          1.22
+        ],
+        "control_radii": [
+          0.2888,
+          0.3191,
+          0.2994,
+          0.3145,
+          0.2963,
+          0.1802,
+          0.1351,
+          0.114,
+          0.1382,
+          0.1849,
+          0.3139,
+          0.3387,
+          0.3367,
+          0.3426
+        ],
+        "max_control_radius": 0.3426,
+        "steps": 37
+      },
+      "iterations": [
+        {
+          "iteration": 1,
+          "ring_count": 13,
+          "ring_z": [
+            0.02,
+            0.17,
+            0.24,
+            0.32,
+            0.47,
+            0.54,
+            0.62,
+            0.7,
+            0.77,
+            0.92,
+            1.0,
+            1.07,
+            1.22
+          ],
+          "control_radii": [
+            0.3,
+            0.305,
+            0.3066,
+            0.2835,
+            0.1811,
+            0.1397,
+            0.1216,
+            0.1421,
+            0.1868,
+            0.3017,
+            0.3318,
+            0.335,
+            0.34
+          ],
+          "radial": {
+            "max_abs_error": 0.0389,
+            "rms_error": 0.0084,
+            "worst_z": 0.07,
+            "worst_error": -0.0389,
+            "error_curve": [
+              {
+                "z": 0.07,
+                "target": 0.3017,
+                "measured": 0.2627,
+                "error": -0.0389
+              },
+              {
+                "z": 0.1,
+                "target": 0.3027,
+                "measured": 0.2931,
+                "error": -0.0095
+              },
+              {
+                "z": 0.13,
+                "target": 0.3037,
+                "measured": 0.2981,
+                "error": -0.0055
+              },
+              {
+                "z": 0.16,
+                "target": 0.3047,
+                "measured": 0.3026,
+                "error": -0.0021
+              },
+              {
+                "z": 0.19,
+                "target": 0.3057,
+                "measured": 0.3031,
+                "error": -0.0026
+              },
+              {
+                "z": 0.22,
+                "target": 0.3067,
+                "measured": 0.3021,
+                "error": -0.0045
+              },
+              {
+                "z": 0.25,
+                "target": 0.3056,
+                "measured": 0.2986,
+                "error": -0.007
+              },
+              {
+                "z": 0.28,
+                "target": 0.2994,
+                "measured": 0.2915,
+                "error": -0.0079
+              },
+              {
+                "z": 0.31,
+                "target": 0.2882,
+                "measured": 0.2784,
+                "error": -0.0098
+              },
+              {
+                "z": 0.34,
+                "target": 0.2727,
+                "measured": 0.2636,
+                "error": -0.009
+              },
+              {
+                "z": 0.37,
+                "target": 0.2538,
+                "measured": 0.2455,
+                "error": -0.0083
+              },
+              {
+                "z": 0.4,
+                "target": 0.2326,
+                "measured": 0.2272,
+                "error": -0.0054
+              },
+              {
+                "z": 0.43,
+                "target": 0.2103,
+                "measured": 0.2076,
+                "error": -0.0027
+              },
+              {
+                "z": 0.46,
+                "target": 0.1882,
+                "measured": 0.1881,
+                "error": -0.0001
+              },
+              {
+                "z": 0.49,
+                "target": 0.1675,
+                "measured": 0.1696,
+                "error": 0.002
+              },
+              {
+                "z": 0.52,
+                "target": 0.1496,
+                "measured": 0.1532,
+                "error": 0.0036
+              },
+              {
+                "z": 0.55,
+                "target": 0.1355,
+                "measured": 0.1402,
+                "error": 0.0047
+              },
+              {
+                "z": 0.58,
+                "target": 0.126,
+                "measured": 0.1312,
+                "error": 0.0051
+              },
+              {
+                "z": 0.61,
+                "target": 0.1218,
+                "measured": 0.1282,
+                "error": 0.0064
+              },
+              {
+                "z": 0.64,
+                "target": 0.1231,
+                "measured": 0.1298,
+                "error": 0.0067
+              },
+              {
+                "z": 0.67,
+                "target": 0.13,
+                "measured": 0.1357,
+                "error": 0.0057
+              },
+              {
+                "z": 0.7,
+                "target": 0.1421,
+                "measured": 0.1461,
+                "error": 0.004
+              },
+              {
+                "z": 0.73,
+                "target": 0.1588,
+                "measured": 0.162,
+                "error": 0.0031
+              },
+              {
+                "z": 0.76,
+                "target": 0.1793,
+                "measured": 0.1814,
+                "error": 0.0021
+              },
+              {
+                "z": 0.79,
+                "target": 0.2025,
+                "measured": 0.2022,
+                "error": -0.0003
+              },
+              {
+                "z": 0.82,
+                "target": 0.227,
+                "measured": 0.2241,
+                "error": -0.0029
+              },
+              {
+                "z": 0.85,
+                "target": 0.2516,
+                "measured": 0.2458,
+                "error": -0.0058
+              },
+              {
+                "z": 0.88,
+                "target": 0.2749,
+                "measured": 0.2664,
+                "error": -0.0085
+              },
+              {
+                "z": 0.91,
+                "target": 0.2956,
+                "measured": 0.2867,
+                "error": -0.0089
+              },
+              {
+                "z": 0.94,
+                "target": 0.3126,
+                "measured": 0.3028,
+                "error": -0.0098
+              },
+              {
+                "z": 0.97,
+                "target": 0.3249,
+                "measured": 0.3163,
+                "error": -0.0086
+              },
+              {
+                "z": 1.0,
+                "target": 0.3318,
+                "measured": 0.3257,
+                "error": -0.0062
+              },
+              {
+                "z": 1.03,
+                "target": 0.3337,
+                "measured": 0.3301,
+                "error": -0.0036
+              },
+              {
+                "z": 1.06,
+                "target": 0.3347,
+                "measured": 0.3322,
+                "error": -0.0024
+              },
+              {
+                "z": 1.09,
+                "target": 0.3357,
+                "measured": 0.3337,
+                "error": -0.002
+              },
+              {
+                "z": 1.12,
+                "target": 0.3367,
+                "measured": 0.3348,
+                "error": -0.0019
+              },
+              {
+                "z": 1.15,
+                "target": 0.3377,
+                "measured": 0.3358,
+                "error": -0.0019
+              },
+              {
+                "z": 1.18,
+                "target": 0.3387,
+                "measured": 0.3368,
+                "error": -0.0018
+              }
+            ]
+          },
+          "axial": {
+            "intent_top_z": 1.22,
+            "measured_z_max": 1.22,
+            "measured_z_min": 0.0029,
+            "rim_height_error": 0.0,
+            "key_height_intent": 0.62,
+            "key_height_measured": 0.61,
+            "key_height_error": -0.01
+          }
+        },
+        {
+          "iteration": 2,
+          "ring_count": 14,
+          "ring_z": [
+            0.02,
+            0.07,
+            0.17,
+            0.24,
+            0.32,
+            0.47,
+            0.54,
+            0.62,
+            0.7,
+            0.77,
+            0.92,
+            1.0,
+            1.07,
+            1.22
+          ],
+          "control_radii": [
+            0.3331,
+            0.3634,
+            0.3069,
+            0.3118,
+            0.2916,
+            0.1805,
+            0.1361,
+            0.1161,
+            0.1387,
+            0.1857,
+            0.3096,
+            0.3371,
+            0.3369,
+            0.3415
+          ],
+          "radial": {
+            "max_abs_error": 0.0391,
+            "rms_error": 0.0098,
+            "worst_z": 0.07,
+            "worst_error": 0.0391,
+            "error_curve": [
+              {
+                "z": 0.07,
+                "target": 0.3017,
+                "measured": 0.3407,
+                "error": 0.0391
+              },
+              {
+                "z": 0.1,
+                "target": 0.3027,
+                "measured": 0.3363,
+                "error": 0.0336
+              },
+              {
+                "z": 0.13,
+                "target": 0.3037,
+                "measured": 0.3258,
+                "error": 0.0221
+              },
+              {
+                "z": 0.16,
+                "target": 0.3047,
+                "measured": 0.3142,
+                "error": 0.0096
+              },
+              {
+                "z": 0.19,
+                "target": 0.3057,
+                "measured": 0.308,
+                "error": 0.0023
+              },
+              {
+                "z": 0.22,
+                "target": 0.3067,
+                "measured": 0.3044,
+                "error": -0.0023
+              },
+              {
+                "z": 0.25,
+                "target": 0.3056,
+                "measured": 0.3013,
+                "error": -0.0044
+              },
+              {
+                "z": 0.28,
+                "target": 0.2994,
+                "measured": 0.2951,
+                "error": -0.0043
+              },
+              {
+                "z": 0.31,
+                "target": 0.2882,
+                "measured": 0.282,
+                "error": -0.0062
+              },
+              {
+                "z": 0.34,
+                "target": 0.2727,
+                "measured": 0.2669,
+                "error": -0.0058
+              },
+              {
+                "z": 0.37,
+                "target": 0.2538,
+                "measured": 0.2478,
+                "error": -0.006
+              },
+              {
+                "z": 0.4,
+                "target": 0.2326,
+                "measured": 0.2283,
+                "error": -0.0043
+              },
+              {
+                "z": 0.43,
+                "target": 0.2103,
+                "measured": 0.2073,
+                "error": -0.0029
+              },
+              {
+                "z": 0.46,
+                "target": 0.1882,
+                "measured": 0.1865,
+                "error": -0.0017
+              },
+              {
+                "z": 0.49,
+                "target": 0.1675,
+                "measured": 0.1667,
+                "error": -0.0009
+              },
+              {
+                "z": 0.52,
+                "target": 0.1496,
+                "measured": 0.1492,
+                "error": -0.0004
+              },
+              {
+                "z": 0.55,
+                "target": 0.1355,
+                "measured": 0.1353,
+                "error": -0.0002
+              },
+              {
+                "z": 0.58,
+                "target": 0.126,
+                "measured": 0.1256,
+                "error": -0.0004
+              },
+              {
+                "z": 0.61,
+                "target": 0.1218,
+                "measured": 0.1224,
+                "error": 0.0006
+              },
+              {
+                "z": 0.64,
+                "target": 0.1231,
+                "measured": 0.1241,
+                "error": 0.001
+              },
+              {
+                "z": 0.67,
+                "target": 0.13,
+                "measured": 0.1305,
+                "error": 0.0005
+              },
+              {
+                "z": 0.7,
+                "target": 0.1421,
+                "measured": 0.1415,
+                "error": -0.0005
+              },
+              {
+                "z": 0.73,
+                "target": 0.1588,
+                "measured": 0.1582,
+                "error": -0.0006
+              },
+              {
+                "z": 0.76,
+                "target": 0.1793,
+                "measured": 0.1788,
+                "error": -0.0006
+              },
+              {
+                "z": 0.79,
+                "target": 0.2025,
+                "measured": 0.2007,
+                "error": -0.0018
+              },
+              {
+                "z": 0.82,
+                "target": 0.227,
+                "measured": 0.224,
+                "error": -0.003
+              },
+              {
+                "z": 0.85,
+                "target": 0.2516,
+                "measured": 0.247,
+                "error": -0.0046
+              },
+              {
+                "z": 0.88,
+                "target": 0.2749,
+                "measured": 0.2687,
+                "error": -0.0062
+              },
+              {
+                "z": 0.91,
+                "target": 0.2956,
+                "measured": 0.29,
+                "error": -0.0056
+              },
+              {
+                "z": 0.94,
+                "target": 0.3126,
+                "measured": 0.3061,
+                "error": -0.0065
+              },
+              {
+                "z": 0.97,
+                "target": 0.3249,
+                "measured": 0.3193,
+                "error": -0.0056
+              },
+              {
+                "z": 1.0,
+                "target": 0.3318,
+                "measured": 0.3277,
+                "error": -0.0042
+              },
+              {
+                "z": 1.03,
+                "target": 0.3337,
+                "measured": 0.3308,
+                "error": -0.0029
+              },
+              {
+                "z": 1.06,
+                "target": 0.3347,
+                "measured": 0.332,
+                "error": -0.0027
+              },
+              {
+                "z": 1.09,
+                "target": 0.3357,
+                "measured": 0.3327,
+                "error": -0.0029
+              },
+              {
+                "z": 1.12,
+                "target": 0.3367,
+                "measured": 0.3335,
+                "error": -0.0032
+              },
+              {
+                "z": 1.15,
+                "target": 0.3377,
+                "measured": 0.3343,
+                "error": -0.0034
+              },
+              {
+                "z": 1.18,
+                "target": 0.3387,
+                "measured": 0.3352,
+                "error": -0.0035
+              }
+            ]
+          },
+          "axial": {
+            "intent_top_z": 1.22,
+            "measured_z_max": 1.22,
+            "measured_z_min": 0.001,
+            "rim_height_error": 0.0,
+            "key_height_intent": 0.62,
+            "key_height_measured": 0.61,
+            "key_height_error": -0.01
+          }
+        },
+        {
+          "iteration": 3,
+          "ring_count": 14,
+          "ring_z": [
+            0.02,
+            0.07,
+            0.17,
+            0.24,
+            0.32,
+            0.47,
+            0.54,
+            0.62,
+            0.7,
+            0.77,
+            0.92,
+            1.0,
+            1.07,
+            1.22
+          ],
+          "control_radii": [
+            0.2998,
+            0.3301,
+            0.3008,
+            0.315,
+            0.2967,
+            0.1818,
+            0.1363,
+            0.1155,
+            0.1391,
+            0.1866,
+            0.3146,
+            0.3407,
+            0.3393,
+            0.3445
+          ],
+          "radial": {
+            "max_abs_error": 0.013,
+            "rms_error": 0.0036,
+            "worst_z": 0.07,
+            "worst_error": 0.013,
+            "error_curve": [
+              {
+                "z": 0.07,
+                "target": 0.3017,
+                "measured": 0.3147,
+                "error": 0.013
+              },
+              {
+                "z": 0.1,
+                "target": 0.3027,
+                "measured": 0.3157,
+                "error": 0.013
+              },
+              {
+                "z": 0.13,
+                "target": 0.3037,
+                "measured": 0.3117,
+                "error": 0.0081
+              },
+              {
+                "z": 0.16,
+                "target": 0.3047,
+                "measured": 0.307,
+                "error": 0.0023
+              },
+              {
+                "z": 0.19,
+                "target": 0.3057,
+                "measured": 0.3062,
+                "error": 0.0005
+              },
+              {
+                "z": 0.22,
+                "target": 0.3067,
+                "measured": 0.3068,
+                "error": 0.0002
+              },
+              {
+                "z": 0.25,
+                "target": 0.3056,
+                "measured": 0.3063,
+                "error": 0.0007
+              },
+              {
+                "z": 0.28,
+                "target": 0.2994,
+                "measured": 0.3015,
+                "error": 0.0022
+              },
+              {
+                "z": 0.31,
+                "target": 0.2882,
+                "measured": 0.2886,
+                "error": 0.0004
+              },
+              {
+                "z": 0.34,
+                "target": 0.2727,
+                "measured": 0.2734,
+                "error": 0.0007
+              },
+              {
+                "z": 0.37,
+                "target": 0.2538,
+                "measured": 0.2536,
+                "error": -0.0002
+              },
+              {
+                "z": 0.4,
+                "target": 0.2326,
+                "measured": 0.2335,
+                "error": 0.0009
+              },
+              {
+                "z": 0.43,
+                "target": 0.2103,
+                "measured": 0.2116,
+                "error": 0.0014
+              },
+              {
+                "z": 0.46,
+                "target": 0.1882,
+                "measured": 0.19,
+                "error": 0.0018
+              },
+              {
+                "z": 0.49,
+                "target": 0.1675,
+                "measured": 0.1694,
+                "error": 0.0018
+              },
+              {
+                "z": 0.52,
+                "target": 0.1496,
+                "measured": 0.1513,
+                "error": 0.0016
+              },
+              {
+                "z": 0.55,
+                "target": 0.1355,
+                "measured": 0.1368,
+                "error": 0.0013
+              },
+              {
+                "z": 0.58,
+                "target": 0.126,
+                "measured": 0.1267,
+                "error": 0.0007
+              },
+              {
+                "z": 0.61,
+                "target": 0.1218,
+                "measured": 0.1233,
+                "error": 0.0015
+              },
+              {
+                "z": 0.64,
+                "target": 0.1231,
+                "measured": 0.1251,
+                "error": 0.002
+              },
+              {
+                "z": 0.67,
+                "target": 0.13,
+                "measured": 0.1317,
+                "error": 0.0018
+              },
+              {
+                "z": 0.7,
+                "target": 0.1421,
+                "measured": 0.1432,
+                "error": 0.0011
+              },
+              {
+                "z": 0.73,
+                "target": 0.1588,
+                "measured": 0.1603,
+                "error": 0.0015
+              },
+              {
+                "z": 0.76,
+                "target": 0.1793,
+                "measured": 0.1814,
+                "error": 0.0021
+              },
+              {
+                "z": 0.79,
+                "target": 0.2025,
+                "measured": 0.2041,
+                "error": 0.0016
+              },
+              {
+                "z": 0.82,
+                "target": 0.227,
+                "measured": 0.2282,
+                "error": 0.0012
+              },
+              {
+                "z": 0.85,
+                "target": 0.2516,
+                "measured": 0.2521,
+                "error": 0.0005
+              },
+              {
+                "z": 0.88,
+                "target": 0.2749,
+                "measured": 0.2745,
+                "error": -0.0004
+              },
+              {
+                "z": 0.91,
+                "target": 0.2956,
+                "measured": 0.2966,
+                "error": 0.001
+              },
+              {
+                "z": 0.94,
+                "target": 0.3126,
+                "measured": 0.3129,
+                "error": 0.0003
+              },
+              {
+                "z": 0.97,
+                "target": 0.3249,
+                "measured": 0.3261,
+                "error": 0.0012
+              },
+              {
+                "z": 1.0,
+                "target": 0.3318,
+                "measured": 0.3341,
+                "error": 0.0023
+              },
+              {
+                "z": 1.03,
+                "target": 0.3337,
+                "measured": 0.3368,
+                "error": 0.0032
+              },
+              {
+                "z": 1.06,
+                "target": 0.3347,
+                "measured": 0.3378,
+                "error": 0.0032
+              },
+              {
+                "z": 1.09,
+                "target": 0.3357,
+                "measured": 0.3384,
+                "error": 0.0027
+              },
+              {
+                "z": 1.12,
+                "target": 0.3367,
+                "measured": 0.3392,
+                "error": 0.0025
+              },
+              {
+                "z": 1.15,
+                "target": 0.3377,
+                "measured": 0.3399,
+                "error": 0.0023
+              },
+              {
+                "z": 1.18,
+                "target": 0.3387,
+                "measured": 0.3409,
+                "error": 0.0022
+              }
+            ]
+          },
+          "axial": {
+            "intent_top_z": 1.22,
+            "measured_z_max": 1.22,
+            "measured_z_min": 0.001,
+            "rim_height_error": 0.0,
+            "key_height_intent": 0.62,
+            "key_height_measured": 0.61,
+            "key_height_error": -0.01
+          }
+        },
+        {
+          "iteration": 4,
+          "ring_count": 14,
+          "ring_z": [
+            0.02,
+            0.07,
+            0.17,
+            0.24,
+            0.32,
+            0.47,
+            0.54,
+            0.62,
+            0.7,
+            0.77,
+            0.92,
+            1.0,
+            1.07,
+            1.22
+          ],
+          "control_radii": [
+            0.2888,
+            0.3191,
+            0.2994,
+            0.3145,
+            0.2963,
+            0.1802,
+            0.1351,
+            0.114,
+            0.1382,
+            0.1849,
+            0.3139,
+            0.3387,
+            0.3367,
+            0.3426
+          ],
+          "radial": {
+            "max_abs_error": 0.0064,
+            "rms_error": 0.0018,
+            "worst_z": 0.1,
+            "worst_error": 0.0064,
+            "error_curve": [
+              {
+                "z": 0.07,
+                "target": 0.3017,
+                "measured": 0.3061,
+                "error": 0.0045
+              },
+              {
+                "z": 0.1,
+                "target": 0.3027,
+                "measured": 0.3091,
+                "error": 0.0064
+              },
+              {
+                "z": 0.13,
+                "target": 0.3037,
+                "measured": 0.3074,
+                "error": 0.0037
+              },
+              {
+                "z": 0.16,
+                "target": 0.3047,
+                "measured": 0.3049,
+                "error": 0.0002
+              },
+              {
+                "z": 0.19,
+                "target": 0.3057,
+                "measured": 0.3055,
+                "error": -0.0001
+              },
+              {
+                "z": 0.22,
+                "target": 0.3067,
+                "measured": 0.307,
+                "error": 0.0003
+              },
+              {
+                "z": 0.25,
+                "target": 0.3056,
+                "measured": 0.3068,
+                "error": 0.0011
+              },
+              {
+                "z": 0.28,
+                "target": 0.2994,
+                "measured": 0.302,
+                "error": 0.0027
+              },
+              {
+                "z": 0.31,
+                "target": 0.2882,
+                "measured": 0.2889,
+                "error": 0.0008
+              },
+              {
+                "z": 0.34,
+                "target": 0.2727,
+                "measured": 0.2736,
+                "error": 0.0009
+              },
+              {
+                "z": 0.37,
+                "target": 0.2538,
+                "measured": 0.2535,
+                "error": -0.0003
+              },
+              {
+                "z": 0.4,
+                "target": 0.2326,
+                "measured": 0.2331,
+                "error": 0.0005
+              },
+              {
+                "z": 0.43,
+                "target": 0.2103,
+                "measured": 0.211,
+                "error": 0.0008
+              },
+              {
+                "z": 0.46,
+                "target": 0.1882,
+                "measured": 0.1891,
+                "error": 0.001
+              },
+              {
+                "z": 0.49,
+                "target": 0.1675,
+                "measured": 0.1685,
+                "error": 0.0009
+              },
+              {
+                "z": 0.52,
+                "target": 0.1496,
+                "measured": 0.1503,
+                "error": 0.0007
+              },
+              {
+                "z": 0.55,
+                "target": 0.1355,
+                "measured": 0.1359,
+                "error": 0.0004
+              },
+              {
+                "z": 0.58,
+                "target": 0.126,
+                "measured": 0.1257,
+                "error": -0.0003
+              },
+              {
+                "z": 0.61,
+                "target": 0.1218,
+                "measured": 0.1223,
+                "error": 0.0005
+              },
+              {
+                "z": 0.64,
+                "target": 0.1231,
+                "measured": 0.1242,
+                "error": 0.0011
+              },
+              {
+                "z": 0.67,
+                "target": 0.13,
+                "measured": 0.131,
+                "error": 0.001
+              },
+              {
+                "z": 0.7,
+                "target": 0.1421,
+                "measured": 0.1425,
+                "error": 0.0004
+              },
+              {
+                "z": 0.73,
+                "target": 0.1588,
+                "measured": 0.1596,
+                "error": 0.0007
+              },
+              {
+                "z": 0.76,
+                "target": 0.1793,
+                "measured": 0.1807,
+                "error": 0.0014
+              },
+              {
+                "z": 0.79,
+                "target": 0.2025,
+                "measured": 0.2035,
+                "error": 0.001
+              },
+              {
+                "z": 0.82,
+                "target": 0.227,
+                "measured": 0.2278,
+                "error": 0.0008
+              },
+              {
+                "z": 0.85,
+                "target": 0.2516,
+                "measured": 0.2519,
+                "error": 0.0003
+              },
+              {
+                "z": 0.88,
+                "target": 0.2749,
+                "measured": 0.2744,
+                "error": -0.0005
+              },
+              {
+                "z": 0.91,
+                "target": 0.2956,
+                "measured": 0.2966,
+                "error": 0.001
+              },
+              {
+                "z": 0.94,
+                "target": 0.3126,
+                "measured": 0.3128,
+                "error": 0.0002
+              },
+              {
+                "z": 0.97,
+                "target": 0.3249,
+                "measured": 0.3258,
+                "error": 0.0009
+              },
+              {
+                "z": 1.0,
+                "target": 0.3318,
+                "measured": 0.3335,
+                "error": 0.0016
+              },
+              {
+                "z": 1.03,
+                "target": 0.3337,
+                "measured": 0.3359,
+                "error": 0.0022
+              },
+              {
+                "z": 1.06,
+                "target": 0.3347,
+                "measured": 0.3367,
+                "error": 0.0021
+              },
+              {
+                "z": 1.09,
+                "target": 0.3357,
+                "measured": 0.3373,
+                "error": 0.0016
+              },
+              {
+                "z": 1.12,
+                "target": 0.3367,
+                "measured": 0.3382,
+                "error": 0.0015
+              },
+              {
+                "z": 1.15,
+                "target": 0.3377,
+                "measured": 0.3391,
+                "error": 0.0014
+              },
+              {
+                "z": 1.18,
+                "target": 0.3387,
+                "measured": 0.3402,
+                "error": 0.0016
+              }
+            ]
+          },
+          "axial": {
+            "intent_top_z": 1.22,
+            "measured_z_max": 1.22,
+            "measured_z_min": 0.001,
+            "rim_height_error": 0.0,
+            "key_height_intent": 0.62,
+            "key_height_measured": 0.61,
+            "key_height_error": -0.01
+          }
+        }
+      ],
+      "final": {
+        "radial": {
+          "max_abs_error": 0.0064,
+          "rms_error": 0.0018,
+          "worst_z": 0.1,
+          "worst_error": 0.0064
+        },
+        "axial": {
+          "intent_top_z": 1.22,
+          "measured_z_max": 1.22,
+          "measured_z_min": 0.001,
+          "rim_height_error": 0.0,
+          "key_height_intent": 0.62,
+          "key_height_measured": 0.61,
+          "key_height_error": -0.01
+        },
+        "geometry_check": "OK",
+        "check_stdout": [
+          "37 steps; 221 pause points; geometry OK"
+        ],
+        "error_curve": [
+          {
+            "z": 0.07,
+            "target": 0.3017,
+            "measured": 0.3061,
+            "error": 0.0045
+          },
+          {
+            "z": 0.1,
+            "target": 0.3027,
+            "measured": 0.3091,
+            "error": 0.0064
+          },
+          {
+            "z": 0.13,
+            "target": 0.3037,
+            "measured": 0.3074,
+            "error": 0.0037
+          },
+          {
+            "z": 0.16,
+            "target": 0.3047,
+            "measured": 0.3049,
+            "error": 0.0002
+          },
+          {
+            "z": 0.19,
+            "target": 0.3057,
+            "measured": 0.3055,
+            "error": -0.0001
+          },
+          {
+            "z": 0.22,
+            "target": 0.3067,
+            "measured": 0.307,
+            "error": 0.0003
+          },
+          {
+            "z": 0.25,
+            "target": 0.3056,
+            "measured": 0.3068,
+            "error": 0.0011
+          },
+          {
+            "z": 0.28,
+            "target": 0.2994,
+            "measured": 0.302,
+            "error": 0.0027
+          },
+          {
+            "z": 0.31,
+            "target": 0.2882,
+            "measured": 0.2889,
+            "error": 0.0008
+          },
+          {
+            "z": 0.34,
+            "target": 0.2727,
+            "measured": 0.2736,
+            "error": 0.0009
+          },
+          {
+            "z": 0.37,
+            "target": 0.2538,
+            "measured": 0.2535,
+            "error": -0.0003
+          },
+          {
+            "z": 0.4,
+            "target": 0.2326,
+            "measured": 0.2331,
+            "error": 0.0005
+          },
+          {
+            "z": 0.43,
+            "target": 0.2103,
+            "measured": 0.211,
+            "error": 0.0008
+          },
+          {
+            "z": 0.46,
+            "target": 0.1882,
+            "measured": 0.1891,
+            "error": 0.001
+          },
+          {
+            "z": 0.49,
+            "target": 0.1675,
+            "measured": 0.1685,
+            "error": 0.0009
+          },
+          {
+            "z": 0.52,
+            "target": 0.1496,
+            "measured": 0.1503,
+            "error": 0.0007
+          },
+          {
+            "z": 0.55,
+            "target": 0.1355,
+            "measured": 0.1359,
+            "error": 0.0004
+          },
+          {
+            "z": 0.58,
+            "target": 0.126,
+            "measured": 0.1257,
+            "error": -0.0003
+          },
+          {
+            "z": 0.61,
+            "target": 0.1218,
+            "measured": 0.1223,
+            "error": 0.0005
+          },
+          {
+            "z": 0.64,
+            "target": 0.1231,
+            "measured": 0.1242,
+            "error": 0.0011
+          },
+          {
+            "z": 0.67,
+            "target": 0.13,
+            "measured": 0.131,
+            "error": 0.001
+          },
+          {
+            "z": 0.7,
+            "target": 0.1421,
+            "measured": 0.1425,
+            "error": 0.0004
+          },
+          {
+            "z": 0.73,
+            "target": 0.1588,
+            "measured": 0.1596,
+            "error": 0.0007
+          },
+          {
+            "z": 0.76,
+            "target": 0.1793,
+            "measured": 0.1807,
+            "error": 0.0014
+          },
+          {
+            "z": 0.79,
+            "target": 0.2025,
+            "measured": 0.2035,
+            "error": 0.001
+          },
+          {
+            "z": 0.82,
+            "target": 0.227,
+            "measured": 0.2278,
+            "error": 0.0008
+          },
+          {
+            "z": 0.85,
+            "target": 0.2516,
+            "measured": 0.2519,
+            "error": 0.0003
+          },
+          {
+            "z": 0.88,
+            "target": 0.2749,
+            "measured": 0.2744,
+            "error": -0.0005
+          },
+          {
+            "z": 0.91,
+            "target": 0.2956,
+            "measured": 0.2966,
+            "error": 0.001
+          },
+          {
+            "z": 0.94,
+            "target": 0.3126,
+            "measured": 0.3128,
+            "error": 0.0002
+          },
+          {
+            "z": 0.97,
+            "target": 0.3249,
+            "measured": 0.3258,
+            "error": 0.0009
+          },
+          {
+            "z": 1.0,
+            "target": 0.3318,
+            "measured": 0.3335,
+            "error": 0.0016
+          },
+          {
+            "z": 1.03,
+            "target": 0.3337,
+            "measured": 0.3359,
+            "error": 0.0022
+          },
+          {
+            "z": 1.06,
+            "target": 0.3347,
+            "measured": 0.3367,
+            "error": 0.0021
+          },
+          {
+            "z": 1.09,
+            "target": 0.3357,
+            "measured": 0.3373,
+            "error": 0.0016
+          },
+          {
+            "z": 1.12,
+            "target": 0.3367,
+            "measured": 0.3382,
+            "error": 0.0015
+          },
+          {
+            "z": 1.15,
+            "target": 0.3377,
+            "measured": 0.3391,
+            "error": 0.0014
+          },
+          {
+            "z": 1.18,
+            "target": 0.3387,
+            "measured": 0.3402,
+            "error": 0.0016
+          }
+        ]
+      },
+      "frozen_contracts": {
+        "fill": {
+          "modifiers": [],
+          "rays": [
+            [
+              1.54
+            ],
+            [
+              0.32
+            ],
+            [
+              0.3412
+            ]
+          ]
+        },
+        "finish": {
+          "size": [
+            0.7236,
+            0.7236,
+            1.219
+          ],
+          "center": [
+            0.0,
+            0.0,
+            0.6105
+          ],
+          "tol": 0.008,
+          "symmetric": [
+            "X",
+            "Y"
+          ],
+          "modifiers": [
+            "SUBSURF",
+            "SOLIDIFY"
+          ],
+          "rays": [
+            [
+              1.539,
+              1.559
+            ],
+            [
+              0.301,
+              0.321
+            ],
+            [
+              0.3391,
+              0.3591
+            ],
+            [
+              0.3391,
+              0.3591
+            ]
+          ]
+        }
+      }
+    },
+    "trumpet_lamp": {
+      "group": "blind",
+      "status": "passed",
+      "split_note": "盲测组：首次运行前未查看轮廓结果，不修改全局采样/补偿参数",
+      "shape": {
+        "height": 0.85,
+        "base_z": 0.02,
+        "top_z": 0.87,
+        "base_radius": 0.14,
+        "top_radius": 0.42,
+        "feature_kind": "flare",
+        "feature": {
+          "type": "flare",
+          "skew": "top"
+        },
+        "key_z": 0.6568
+      },
+      "decided": {
+        "ring_count": 6,
+        "ring_z": [
+          0.02,
+          0.07,
+          0.24,
+          0.45,
+          0.66,
+          0.87
+        ],
+        "control_radii": [
+          0.1308,
+          0.1594,
+          0.1418,
+          0.1937,
+          0.2791,
+          0.4299
+        ],
+        "max_control_radius": 0.4299,
+        "steps": 21
+      },
+      "iterations": [
+        {
+          "iteration": 1,
+          "ring_count": 5,
+          "ring_z": [
+            0.02,
+            0.24,
+            0.45,
+            0.66,
+            0.87
+          ],
+          "control_radii": [
+            0.14,
+            0.1509,
+            0.1946,
+            0.2817,
+            0.42
+          ],
+          "radial": {
+            "max_abs_error": 0.0335,
+            "rms_error": 0.0091,
+            "worst_z": 0.07,
+            "worst_error": -0.0335,
+            "error_curve": [
+              {
+                "z": 0.07,
+                "target": 0.1403,
+                "measured": 0.1068,
+                "error": -0.0335
+              },
+              {
+                "z": 0.1,
+                "target": 0.141,
+                "measured": 0.128,
+                "error": -0.013
+              },
+              {
+                "z": 0.13,
+                "target": 0.1421,
+                "measured": 0.1393,
+                "error": -0.0028
+              },
+              {
+                "z": 0.16,
+                "target": 0.1437,
+                "measured": 0.145,
+                "error": 0.0013
+              },
+              {
+                "z": 0.19,
+                "target": 0.1459,
+                "measured": 0.149,
+                "error": 0.0031
+              },
+              {
+                "z": 0.22,
+                "target": 0.1487,
+                "measured": 0.153,
+                "error": 0.0043
+              },
+              {
+                "z": 0.25,
+                "target": 0.1522,
+                "measured": 0.1574,
+                "error": 0.0052
+              },
+              {
+                "z": 0.28,
+                "target": 0.1563,
+                "measured": 0.1624,
+                "error": 0.0061
+              },
+              {
+                "z": 0.31,
+                "target": 0.1612,
+                "measured": 0.1674,
+                "error": 0.0062
+              },
+              {
+                "z": 0.34,
+                "target": 0.1668,
+                "measured": 0.1725,
+                "error": 0.0056
+              },
+              {
+                "z": 0.37,
+                "target": 0.1733,
+                "measured": 0.1798,
+                "error": 0.0065
+              },
+              {
+                "z": 0.4,
+                "target": 0.1806,
+                "measured": 0.1876,
+                "error": 0.0071
+              },
+              {
+                "z": 0.43,
+                "target": 0.1887,
+                "measured": 0.1954,
+                "error": 0.0068
+              },
+              {
+                "z": 0.46,
+                "target": 0.1977,
+                "measured": 0.2043,
+                "error": 0.0066
+              },
+              {
+                "z": 0.49,
+                "target": 0.2075,
+                "measured": 0.2151,
+                "error": 0.0076
+              },
+              {
+                "z": 0.52,
+                "target": 0.2184,
+                "measured": 0.226,
+                "error": 0.0077
+              },
+              {
+                "z": 0.55,
+                "target": 0.2301,
+                "measured": 0.2369,
+                "error": 0.0068
+              },
+              {
+                "z": 0.58,
+                "target": 0.2428,
+                "measured": 0.2506,
+                "error": 0.0077
+              },
+              {
+                "z": 0.61,
+                "target": 0.2566,
+                "measured": 0.2648,
+                "error": 0.0083
+              },
+              {
+                "z": 0.64,
+                "target": 0.2713,
+                "measured": 0.2791,
+                "error": 0.0078
+              },
+              {
+                "z": 0.67,
+                "target": 0.2871,
+                "measured": 0.2944,
+                "error": 0.0073
+              },
+              {
+                "z": 0.7,
+                "target": 0.3039,
+                "measured": 0.3119,
+                "error": 0.0081
+              },
+              {
+                "z": 0.73,
+                "target": 0.3218,
+                "measured": 0.3295,
+                "error": 0.0077
+              },
+              {
+                "z": 0.76,
+                "target": 0.3408,
+                "measured": 0.347,
+                "error": 0.0062
+              },
+              {
+                "z": 0.79,
+                "target": 0.3609,
+                "measured": 0.366,
+                "error": 0.0052
+              },
+              {
+                "z": 0.82,
+                "target": 0.3821,
+                "measured": 0.3854,
+                "error": 0.0033
+              },
+              {
+                "z": 0.85,
+                "target": 0.4044,
+                "measured": 0.4047,
+                "error": 0.0003
+              }
+            ]
+          },
+          "axial": {
+            "intent_top_z": 0.87,
+            "measured_z_max": 0.87,
+            "measured_z_min": 0.0043,
+            "rim_height_error": 0.0,
+            "key_height_intent": 0.6568,
+            "key_height_measured": 0.6418,
+            "key_height_error": -0.015
+          }
+        },
+        {
+          "iteration": 2,
+          "ring_count": 6,
+          "ring_z": [
+            0.02,
+            0.07,
+            0.24,
+            0.45,
+            0.66,
+            0.87
+          ],
+          "control_radii": [
+            0.1685,
+            0.197,
+            0.1468,
+            0.1889,
+            0.2754,
+            0.4197
+          ],
+          "radial": {
+            "max_abs_error": 0.0416,
+            "rms_error": 0.016,
+            "worst_z": 0.1,
+            "worst_error": 0.0416,
+            "error_curve": [
+              {
+                "z": 0.07,
+                "target": 0.1403,
+                "measured": 0.1812,
+                "error": 0.0409
+              },
+              {
+                "z": 0.1,
+                "target": 0.141,
+                "measured": 0.1826,
+                "error": 0.0416
+              },
+              {
+                "z": 0.13,
+                "target": 0.1421,
+                "measured": 0.1774,
+                "error": 0.0354
+              },
+              {
+                "z": 0.16,
+                "target": 0.1437,
+                "measured": 0.1724,
+                "error": 0.0287
+              },
+              {
+                "z": 0.19,
+                "target": 0.1459,
+                "measured": 0.169,
+                "error": 0.0231
+              },
+              {
+                "z": 0.22,
+                "target": 0.1487,
+                "measured": 0.1656,
+                "error": 0.0169
+              },
+              {
+                "z": 0.25,
+                "target": 0.1522,
+                "measured": 0.1628,
+                "error": 0.0107
+              },
+              {
+                "z": 0.28,
+                "target": 0.1563,
+                "measured": 0.1654,
+                "error": 0.0091
+              },
+              {
+                "z": 0.31,
+                "target": 0.1612,
+                "measured": 0.168,
+                "error": 0.0068
+              },
+              {
+                "z": 0.34,
+                "target": 0.1668,
+                "measured": 0.1706,
+                "error": 0.0037
+              },
+              {
+                "z": 0.37,
+                "target": 0.1733,
+                "measured": 0.177,
+                "error": 0.0037
+              },
+              {
+                "z": 0.4,
+                "target": 0.1806,
+                "measured": 0.1844,
+                "error": 0.0039
+              },
+              {
+                "z": 0.43,
+                "target": 0.1887,
+                "measured": 0.1918,
+                "error": 0.0031
+              },
+              {
+                "z": 0.46,
+                "target": 0.1977,
+                "measured": 0.2004,
+                "error": 0.0027
+              },
+              {
+                "z": 0.49,
+                "target": 0.2075,
+                "measured": 0.2112,
+                "error": 0.0037
+              },
+              {
+                "z": 0.52,
+                "target": 0.2184,
+                "measured": 0.2221,
+                "error": 0.0038
+              },
+              {
+                "z": 0.55,
+                "target": 0.2301,
+                "measured": 0.233,
+                "error": 0.0029
+              },
+              {
+                "z": 0.58,
+                "target": 0.2428,
+                "measured": 0.2469,
+                "error": 0.0041
+              },
+              {
+                "z": 0.61,
+                "target": 0.2566,
+                "measured": 0.2615,
+                "error": 0.0049
+              },
+              {
+                "z": 0.64,
+                "target": 0.2713,
+                "measured": 0.276,
+                "error": 0.0047
+              },
+              {
+                "z": 0.67,
+                "target": 0.2871,
+                "measured": 0.2918,
+                "error": 0.0047
+              },
+              {
+                "z": 0.7,
+                "target": 0.3039,
+                "measured": 0.31,
+                "error": 0.0061
+              },
+              {
+                "z": 0.73,
+                "target": 0.3218,
+                "measured": 0.3283,
+                "error": 0.0065
+              },
+              {
+                "z": 0.76,
+                "target": 0.3408,
+                "measured": 0.3465,
+                "error": 0.0057
+              },
+              {
+                "z": 0.79,
+                "target": 0.3609,
+                "measured": 0.3665,
+                "error": 0.0056
+              },
+              {
+                "z": 0.82,
+                "target": 0.3821,
+                "measured": 0.3868,
+                "error": 0.0047
+              },
+              {
+                "z": 0.85,
+                "target": 0.4044,
+                "measured": 0.4071,
+                "error": 0.0027
+              }
+            ]
+          },
+          "axial": {
+            "intent_top_z": 0.87,
+            "measured_z_max": 0.87,
+            "measured_z_min": 0.001,
+            "rim_height_error": 0.0,
+            "key_height_intent": 0.6568,
+            "key_height_measured": 0.6476,
+            "key_height_error": -0.0092
+          }
+        },
+        {
+          "iteration": 3,
+          "ring_count": 6,
+          "ring_z": [
+            0.02,
+            0.07,
+            0.24,
+            0.45,
+            0.66,
+            0.87
+          ],
+          "control_radii": [
+            0.1337,
+            0.1623,
+            0.1359,
+            0.1865,
+            0.2714,
+            0.4174
+          ],
+          "radial": {
+            "max_abs_error": 0.0147,
+            "rms_error": 0.0084,
+            "worst_z": 0.85,
+            "worst_error": -0.0147,
+            "error_curve": [
+              {
+                "z": 0.07,
+                "target": 0.1403,
+                "measured": 0.1437,
+                "error": 0.0034
+              },
+              {
+                "z": 0.1,
+                "target": 0.141,
+                "measured": 0.1474,
+                "error": 0.0065
+              },
+              {
+                "z": 0.13,
+                "target": 0.1421,
+                "measured": 0.1459,
+                "error": 0.0038
+              },
+              {
+                "z": 0.16,
+                "target": 0.1437,
+                "measured": 0.1445,
+                "error": 0.0008
+              },
+              {
+                "z": 0.19,
+                "target": 0.1459,
+                "measured": 0.1442,
+                "error": -0.0017
+              },
+              {
+                "z": 0.22,
+                "target": 0.1487,
+                "measured": 0.1439,
+                "error": -0.0048
+              },
+              {
+                "z": 0.25,
+                "target": 0.1522,
+                "measured": 0.1441,
+                "error": -0.008
+              },
+              {
+                "z": 0.28,
+                "target": 0.1563,
+                "measured": 0.1484,
+                "error": -0.0079
+              },
+              {
+                "z": 0.31,
+                "target": 0.1612,
+                "measured": 0.1528,
+                "error": -0.0084
+              },
+              {
+                "z": 0.34,
+                "target": 0.1668,
+                "measured": 0.1571,
+                "error": -0.0098
+              },
+              {
+                "z": 0.37,
+                "target": 0.1733,
+                "measured": 0.1643,
+                "error": -0.009
+              },
+              {
+                "z": 0.4,
+                "target": 0.1806,
+                "measured": 0.1723,
+                "error": -0.0083
+              },
+              {
+                "z": 0.43,
+                "target": 0.1887,
+                "measured": 0.1803,
+                "error": -0.0084
+              },
+              {
+                "z": 0.46,
+                "target": 0.1977,
+                "measured": 0.1892,
+                "error": -0.0085
+              },
+              {
+                "z": 0.49,
+                "target": 0.2075,
+                "measured": 0.1998,
+                "error": -0.0077
+              },
+              {
+                "z": 0.52,
+                "target": 0.2184,
+                "measured": 0.2105,
+                "error": -0.0079
+              },
+              {
+                "z": 0.55,
+                "target": 0.2301,
+                "measured": 0.2212,
+                "error": -0.0089
+              },
+              {
+                "z": 0.58,
+                "target": 0.2428,
+                "measured": 0.2346,
+                "error": -0.0083
+              },
+              {
+                "z": 0.61,
+                "target": 0.2566,
+                "measured": 0.2486,
+                "error": -0.008
+              },
+              {
+                "z": 0.64,
+                "target": 0.2713,
+                "measured": 0.2625,
+                "error": -0.0088
+              },
+              {
+                "z": 0.67,
+                "target": 0.2871,
+                "measured": 0.2777,
+                "error": -0.0093
+              },
+              {
+                "z": 0.7,
+                "target": 0.3039,
+                "measured": 0.2954,
+                "error": -0.0085
+              },
+              {
+                "z": 0.73,
+                "target": 0.3218,
+                "measured": 0.3131,
+                "error": -0.0087
+              },
+              {
+                "z": 0.76,
+                "target": 0.3408,
+                "measured": 0.3308,
+                "error": -0.01
+              },
+              {
+                "z": 0.79,
+                "target": 0.3609,
+                "measured": 0.3502,
+                "error": -0.0107
+              },
+              {
+                "z": 0.82,
+                "target": 0.3821,
+                "measured": 0.37,
+                "error": -0.0121
+              },
+              {
+                "z": 0.85,
+                "target": 0.4044,
+                "measured": 0.3898,
+                "error": -0.0147
+              }
+            ]
+          },
+          "axial": {
+            "intent_top_z": 0.87,
+            "measured_z_max": 0.87,
+            "measured_z_min": 0.001,
+            "rim_height_error": 0.0,
+            "key_height_intent": 0.6568,
+            "key_height_measured": 0.6739,
+            "key_height_error": 0.0171
+          }
+        },
+        {
+          "iteration": 4,
+          "ring_count": 6,
+          "ring_z": [
+            0.02,
+            0.07,
+            0.24,
+            0.45,
+            0.66,
+            0.87
+          ],
+          "control_radii": [
+            0.1308,
+            0.1594,
+            0.1418,
+            0.1937,
+            0.2791,
+            0.4299
+          ],
+          "radial": {
+            "max_abs_error": 0.0088,
+            "rms_error": 0.0053,
+            "worst_z": 0.1,
+            "worst_error": 0.0088,
+            "error_curve": [
+              {
+                "z": 0.07,
+                "target": 0.1403,
+                "measured": 0.145,
+                "error": 0.0046
+              },
+              {
+                "z": 0.1,
+                "target": 0.141,
+                "measured": 0.1498,
+                "error": 0.0088
+              },
+              {
+                "z": 0.13,
+                "target": 0.1421,
+                "measured": 0.1495,
+                "error": 0.0074
+              },
+              {
+                "z": 0.16,
+                "target": 0.1437,
+                "measured": 0.1493,
+                "error": 0.0056
+              },
+              {
+                "z": 0.19,
+                "target": 0.1459,
+                "measured": 0.1501,
+                "error": 0.0042
+              },
+              {
+                "z": 0.22,
+                "target": 0.1487,
+                "measured": 0.1509,
+                "error": 0.0022
+              },
+              {
+                "z": 0.25,
+                "target": 0.1522,
+                "measured": 0.1521,
+                "error": -0.0
+              },
+              {
+                "z": 0.28,
+                "target": 0.1563,
+                "measured": 0.1571,
+                "error": 0.0007
+              },
+              {
+                "z": 0.31,
+                "target": 0.1612,
+                "measured": 0.162,
+                "error": 0.0008
+              },
+              {
+                "z": 0.34,
+                "target": 0.1668,
+                "measured": 0.1669,
+                "error": 0.0001
+              },
+              {
+                "z": 0.37,
+                "target": 0.1733,
+                "measured": 0.1746,
+                "error": 0.0013
+              },
+              {
+                "z": 0.4,
+                "target": 0.1806,
+                "measured": 0.183,
+                "error": 0.0024
+              },
+              {
+                "z": 0.43,
+                "target": 0.1887,
+                "measured": 0.1914,
+                "error": 0.0027
+              },
+              {
+                "z": 0.46,
+                "target": 0.1977,
+                "measured": 0.2006,
+                "error": 0.003
+              },
+              {
+                "z": 0.49,
+                "target": 0.2075,
+                "measured": 0.2117,
+                "error": 0.0042
+              },
+              {
+                "z": 0.52,
+                "target": 0.2184,
+                "measured": 0.2228,
+                "error": 0.0044
+              },
+              {
+                "z": 0.55,
+                "target": 0.2301,
+                "measured": 0.2338,
+                "error": 0.0037
+              },
+              {
+                "z": 0.58,
+                "target": 0.2428,
+                "measured": 0.2478,
+                "error": 0.0049
+              },
+              {
+                "z": 0.61,
+                "target": 0.2566,
+                "measured": 0.2623,
+                "error": 0.0058
+              },
+              {
+                "z": 0.64,
+                "target": 0.2713,
+                "measured": 0.2769,
+                "error": 0.0056
+              },
+              {
+                "z": 0.67,
+                "target": 0.2871,
+                "measured": 0.2928,
+                "error": 0.0057
+              },
+              {
+                "z": 0.7,
+                "target": 0.3039,
+                "measured": 0.3114,
+                "error": 0.0075
+              },
+              {
+                "z": 0.73,
+                "target": 0.3218,
+                "measured": 0.33,
+                "error": 0.0082
+              },
+              {
+                "z": 0.76,
+                "target": 0.3408,
+                "measured": 0.3486,
+                "error": 0.0078
+              },
+              {
+                "z": 0.79,
+                "target": 0.3609,
+                "measured": 0.3691,
+                "error": 0.0082
+              },
+              {
+                "z": 0.82,
+                "target": 0.3821,
+                "measured": 0.39,
+                "error": 0.0079
+              },
+              {
+                "z": 0.85,
+                "target": 0.4044,
+                "measured": 0.4109,
+                "error": 0.0064
+              }
+            ]
+          },
+          "axial": {
+            "intent_top_z": 0.87,
+            "measured_z_max": 0.87,
+            "measured_z_min": 0.001,
+            "rim_height_error": 0.0,
+            "key_height_intent": 0.6568,
+            "key_height_measured": 0.6458,
+            "key_height_error": -0.011
+          }
+        }
+      ],
+      "final": {
+        "radial": {
+          "max_abs_error": 0.0088,
+          "rms_error": 0.0053,
+          "worst_z": 0.1,
+          "worst_error": 0.0088
+        },
+        "axial": {
+          "intent_top_z": 0.87,
+          "measured_z_max": 0.87,
+          "measured_z_min": 0.001,
+          "rim_height_error": 0.0,
+          "key_height_intent": 0.6568,
+          "key_height_measured": 0.6458,
+          "key_height_error": -0.011
+        },
+        "geometry_check": "OK",
+        "check_stdout": [
+          "21 steps; 101 pause points; geometry OK"
+        ],
+        "error_curve": [
+          {
+            "z": 0.07,
+            "target": 0.1403,
+            "measured": 0.145,
+            "error": 0.0046
+          },
+          {
+            "z": 0.1,
+            "target": 0.141,
+            "measured": 0.1498,
+            "error": 0.0088
+          },
+          {
+            "z": 0.13,
+            "target": 0.1421,
+            "measured": 0.1495,
+            "error": 0.0074
+          },
+          {
+            "z": 0.16,
+            "target": 0.1437,
+            "measured": 0.1493,
+            "error": 0.0056
+          },
+          {
+            "z": 0.19,
+            "target": 0.1459,
+            "measured": 0.1501,
+            "error": 0.0042
+          },
+          {
+            "z": 0.22,
+            "target": 0.1487,
+            "measured": 0.1509,
+            "error": 0.0022
+          },
+          {
+            "z": 0.25,
+            "target": 0.1522,
+            "measured": 0.1521,
+            "error": -0.0
+          },
+          {
+            "z": 0.28,
+            "target": 0.1563,
+            "measured": 0.1571,
+            "error": 0.0007
+          },
+          {
+            "z": 0.31,
+            "target": 0.1612,
+            "measured": 0.162,
+            "error": 0.0008
+          },
+          {
+            "z": 0.34,
+            "target": 0.1668,
+            "measured": 0.1669,
+            "error": 0.0001
+          },
+          {
+            "z": 0.37,
+            "target": 0.1733,
+            "measured": 0.1746,
+            "error": 0.0013
+          },
+          {
+            "z": 0.4,
+            "target": 0.1806,
+            "measured": 0.183,
+            "error": 0.0024
+          },
+          {
+            "z": 0.43,
+            "target": 0.1887,
+            "measured": 0.1914,
+            "error": 0.0027
+          },
+          {
+            "z": 0.46,
+            "target": 0.1977,
+            "measured": 0.2006,
+            "error": 0.003
+          },
+          {
+            "z": 0.49,
+            "target": 0.2075,
+            "measured": 0.2117,
+            "error": 0.0042
+          },
+          {
+            "z": 0.52,
+            "target": 0.2184,
+            "measured": 0.2228,
+            "error": 0.0044
+          },
+          {
+            "z": 0.55,
+            "target": 0.2301,
+            "measured": 0.2338,
+            "error": 0.0037
+          },
+          {
+            "z": 0.58,
+            "target": 0.2428,
+            "measured": 0.2478,
+            "error": 0.0049
+          },
+          {
+            "z": 0.61,
+            "target": 0.2566,
+            "measured": 0.2623,
+            "error": 0.0058
+          },
+          {
+            "z": 0.64,
+            "target": 0.2713,
+            "measured": 0.2769,
+            "error": 0.0056
+          },
+          {
+            "z": 0.67,
+            "target": 0.2871,
+            "measured": 0.2928,
+            "error": 0.0057
+          },
+          {
+            "z": 0.7,
+            "target": 0.3039,
+            "measured": 0.3114,
+            "error": 0.0075
+          },
+          {
+            "z": 0.73,
+            "target": 0.3218,
+            "measured": 0.33,
+            "error": 0.0082
+          },
+          {
+            "z": 0.76,
+            "target": 0.3408,
+            "measured": 0.3486,
+            "error": 0.0078
+          },
+          {
+            "z": 0.79,
+            "target": 0.3609,
+            "measured": 0.3691,
+            "error": 0.0082
+          },
+          {
+            "z": 0.82,
+            "target": 0.3821,
+            "measured": 0.39,
+            "error": 0.0079
+          },
+          {
+            "z": 0.85,
+            "target": 0.4044,
+            "measured": 0.4109,
+            "error": 0.0064
+          }
+        ]
+      },
+      "frozen_contracts": {
+        "fill": {
+          "modifiers": [],
+          "rays": [
+            [
+              1.19
+            ],
+            [
+              0.32
+            ],
+            [
+              0.3918
+            ]
+          ]
+        },
+        "finish": {
+          "size": [
+            0.8824,
+            0.8824,
+            0.869
+          ],
+          "center": [
+            0.0,
+            0.0,
+            0.4355
+          ],
+          "tol": 0.008,
+          "symmetric": [
+            "X",
+            "Y"
+          ],
+          "modifiers": [
+            "SUBSURF",
+            "SOLIDIFY"
+          ],
+          "rays": [
+            [
+              1.189,
+              1.209
+            ],
+            [
+              0.301,
+              0.321
+            ],
+            [
+              0.39,
+              0.4143
+            ],
+            [
+              0.39,
+              0.4143
+            ]
+          ]
+        }
+      }
+    },
+    "drum_vessel": {
+      "group": "blind",
+      "status": "passed",
+      "split_note": "盲测组：首次运行前未查看轮廓结果，不修改全局采样/补偿参数",
+      "shape": {
+        "height": 0.72,
+        "base_z": 0.02,
+        "top_z": 0.74,
+        "base_radius": 0.36,
+        "top_radius": 0.4,
+        "feature_kind": "bulge",
+        "feature": {
+          "type": "bulge",
+          "shoulders": 2,
+          "span": "wide",
+          "max_radius": 0.62
+        },
+        "key_z": 0.38
+      },
+      "decided": {
+        "ring_count": 11,
+        "ring_z": [
+          0.02,
+          0.07,
+          0.11,
+          0.15,
+          0.2,
+          0.38,
+          0.56,
+          0.6,
+          0.65,
+          0.7,
+          0.73
+        ],
+        "control_radii": [
+          0.3562,
+          0.3962,
+          0.4706,
+          0.5528,
+          0.6311,
+          0.6256,
+          0.6274,
+          0.5782,
+          0.4938,
+          0.4195,
+          0.3969
+        ],
+        "max_control_radius": 0.6311,
+        "steps": 31
+      },
+      "iterations": [
+        {
+          "iteration": 1,
+          "ring_count": 11,
+          "ring_z": [
+            0.02,
+            0.07,
+            0.11,
+            0.15,
+            0.2,
+            0.38,
+            0.56,
+            0.6,
+            0.65,
+            0.7,
+            0.74
+          ],
+          "control_radii": [
+            0.36,
+            0.4,
+            0.4692,
+            0.5449,
+            0.6117,
+            0.62,
+            0.613,
+            0.5709,
+            0.4924,
+            0.4225,
+            0.4
+          ],
+          "radial": {
+            "max_abs_error": 0.0228,
+            "rms_error": 0.0115,
+            "worst_z": 0.19,
+            "worst_error": -0.0228,
+            "error_curve": [
+              {
+                "z": 0.07,
+                "target": 0.4,
+                "measured": 0.4046,
+                "error": 0.0045
+              },
+              {
+                "z": 0.1,
+                "target": 0.4503,
+                "measured": 0.45,
+                "error": -0.0003
+              },
+              {
+                "z": 0.13,
+                "target": 0.5077,
+                "measured": 0.5033,
+                "error": -0.0045
+              },
+              {
+                "z": 0.16,
+                "target": 0.562,
+                "measured": 0.5504,
+                "error": -0.0117
+              },
+              {
+                "z": 0.19,
+                "target": 0.6028,
+                "measured": 0.58,
+                "error": -0.0228
+              },
+              {
+                "z": 0.22,
+                "target": 0.62,
+                "measured": 0.5971,
+                "error": -0.0228
+              },
+              {
+                "z": 0.25,
+                "target": 0.62,
+                "measured": 0.603,
+                "error": -0.017
+              },
+              {
+                "z": 0.28,
+                "target": 0.62,
+                "measured": 0.6083,
+                "error": -0.0117
+              },
+              {
+                "z": 0.31,
+                "target": 0.62,
+                "measured": 0.6111,
+                "error": -0.0089
+              },
+              {
+                "z": 0.34,
+                "target": 0.62,
+                "measured": 0.6122,
+                "error": -0.0078
+              },
+              {
+                "z": 0.37,
+                "target": 0.62,
+                "measured": 0.6134,
+                "error": -0.0066
+              },
+              {
+                "z": 0.4,
+                "target": 0.62,
+                "measured": 0.6133,
+                "error": -0.0067
+              },
+              {
+                "z": 0.43,
+                "target": 0.62,
+                "measured": 0.6126,
+                "error": -0.0074
+              },
+              {
+                "z": 0.46,
+                "target": 0.62,
+                "measured": 0.612,
+                "error": -0.008
+              },
+              {
+                "z": 0.49,
+                "target": 0.62,
+                "measured": 0.6091,
+                "error": -0.0109
+              },
+              {
+                "z": 0.52,
+                "target": 0.62,
+                "measured": 0.6056,
+                "error": -0.0144
+              },
+              {
+                "z": 0.55,
+                "target": 0.6179,
+                "measured": 0.5982,
+                "error": -0.0197
+              },
+              {
+                "z": 0.58,
+                "target": 0.5958,
+                "measured": 0.5841,
+                "error": -0.0116
+              },
+              {
+                "z": 0.61,
+                "target": 0.5565,
+                "measured": 0.5495,
+                "error": -0.007
+              },
+              {
+                "z": 0.64,
+                "target": 0.5087,
+                "measured": 0.5056,
+                "error": -0.0031
+              },
+              {
+                "z": 0.67,
+                "target": 0.4612,
+                "measured": 0.4623,
+                "error": 0.0012
+              },
+              {
+                "z": 0.7,
+                "target": 0.4225,
+                "measured": 0.4261,
+                "error": 0.0036
+              }
+            ]
+          },
+          "axial": {
+            "intent_top_z": 0.74,
+            "measured_z_max": 0.7503,
+            "measured_z_min": 0.001,
+            "rim_height_error": 0.0103,
+            "key_height_intent": 0.38,
+            "key_height_measured": 0.4,
+            "key_height_error": 0.02
+          }
+        },
+        {
+          "iteration": 2,
+          "ring_count": 11,
+          "ring_z": [
+            0.02,
+            0.07,
+            0.11,
+            0.15,
+            0.2,
+            0.38,
+            0.56,
+            0.6,
+            0.65,
+            0.7,
+            0.73
+          ],
+          "control_radii": [
+            0.3562,
+            0.3962,
+            0.4706,
+            0.5528,
+            0.6311,
+            0.6256,
+            0.6274,
+            0.5782,
+            0.4938,
+            0.4195,
+            0.3969
+          ],
+          "radial": {
+            "max_abs_error": 0.0096,
+            "rms_error": 0.0064,
+            "worst_z": 0.31,
+            "worst_error": 0.0096,
+            "error_curve": [
+              {
+                "z": 0.07,
+                "target": 0.4,
+                "measured": 0.4061,
+                "error": 0.006
+              },
+              {
+                "z": 0.1,
+                "target": 0.4503,
+                "measured": 0.4551,
+                "error": 0.0048
+              },
+              {
+                "z": 0.13,
+                "target": 0.5077,
+                "measured": 0.5136,
+                "error": 0.0058
+              },
+              {
+                "z": 0.16,
+                "target": 0.562,
+                "measured": 0.5667,
+                "error": 0.0047
+              },
+              {
+                "z": 0.19,
+                "target": 0.6028,
+                "measured": 0.6003,
+                "error": -0.0025
+              },
+              {
+                "z": 0.22,
+                "target": 0.62,
+                "measured": 0.6189,
+                "error": -0.001
+              },
+              {
+                "z": 0.25,
+                "target": 0.62,
+                "measured": 0.6238,
+                "error": 0.0038
+              },
+              {
+                "z": 0.28,
+                "target": 0.62,
+                "measured": 0.6279,
+                "error": 0.0079
+              },
+              {
+                "z": 0.31,
+                "target": 0.62,
+                "measured": 0.6296,
+                "error": 0.0096
+              },
+              {
+                "z": 0.34,
+                "target": 0.62,
+                "measured": 0.6296,
+                "error": 0.0096
+              },
+              {
+                "z": 0.37,
+                "target": 0.62,
+                "measured": 0.6296,
+                "error": 0.0096
+              },
+              {
+                "z": 0.4,
+                "target": 0.62,
+                "measured": 0.6293,
+                "error": 0.0093
+              },
+              {
+                "z": 0.43,
+                "target": 0.62,
+                "measured": 0.6289,
+                "error": 0.0089
+              },
+              {
+                "z": 0.46,
+                "target": 0.62,
+                "measured": 0.6285,
+                "error": 0.0085
+              },
+              {
+                "z": 0.49,
+                "target": 0.62,
+                "measured": 0.6262,
+                "error": 0.0062
+              },
+              {
+                "z": 0.52,
+                "target": 0.62,
+                "measured": 0.6233,
+                "error": 0.0033
+              },
+              {
+                "z": 0.55,
+                "target": 0.6179,
+                "measured": 0.6159,
+                "error": -0.002
+              },
+              {
+                "z": 0.58,
+                "target": 0.5958,
+                "measured": 0.6007,
+                "error": 0.0049
+              },
+              {
+                "z": 0.61,
+                "target": 0.5565,
+                "measured": 0.562,
+                "error": 0.0056
+              },
+              {
+                "z": 0.64,
+                "target": 0.5087,
+                "measured": 0.5142,
+                "error": 0.0055
+              },
+              {
+                "z": 0.67,
+                "target": 0.4612,
+                "measured": 0.4673,
+                "error": 0.0062
+              },
+              {
+                "z": 0.7,
+                "target": 0.4225,
+                "measured": 0.4269,
+                "error": 0.0044
+              }
+            ]
+          },
+          "axial": {
+            "intent_top_z": 0.74,
+            "measured_z_max": 0.7426,
+            "measured_z_min": 0.001,
+            "rim_height_error": 0.0026,
+            "key_height_intent": 0.38,
+            "key_height_measured": 0.385,
+            "key_height_error": 0.005
+          }
+        }
+      ],
+      "final": {
+        "radial": {
+          "max_abs_error": 0.0096,
+          "rms_error": 0.0064,
+          "worst_z": 0.31,
+          "worst_error": 0.0096
+        },
+        "axial": {
+          "intent_top_z": 0.74,
+          "measured_z_max": 0.7426,
+          "measured_z_min": 0.001,
+          "rim_height_error": 0.0026,
+          "key_height_intent": 0.38,
+          "key_height_measured": 0.385,
+          "key_height_error": 0.005
+        },
+        "geometry_check": "OK",
+        "check_stdout": [
+          "31 steps; 177 pause points; geometry OK"
+        ],
+        "error_curve": [
+          {
+            "z": 0.07,
+            "target": 0.4,
+            "measured": 0.4061,
+            "error": 0.006
+          },
+          {
+            "z": 0.1,
+            "target": 0.4503,
+            "measured": 0.4551,
+            "error": 0.0048
+          },
+          {
+            "z": 0.13,
+            "target": 0.5077,
+            "measured": 0.5136,
+            "error": 0.0058
+          },
+          {
+            "z": 0.16,
+            "target": 0.562,
+            "measured": 0.5667,
+            "error": 0.0047
+          },
+          {
+            "z": 0.19,
+            "target": 0.6028,
+            "measured": 0.6003,
+            "error": -0.0025
+          },
+          {
+            "z": 0.22,
+            "target": 0.62,
+            "measured": 0.6189,
+            "error": -0.001
+          },
+          {
+            "z": 0.25,
+            "target": 0.62,
+            "measured": 0.6238,
+            "error": 0.0038
+          },
+          {
+            "z": 0.28,
+            "target": 0.62,
+            "measured": 0.6279,
+            "error": 0.0079
+          },
+          {
+            "z": 0.31,
+            "target": 0.62,
+            "measured": 0.6296,
+            "error": 0.0096
+          },
+          {
+            "z": 0.34,
+            "target": 0.62,
+            "measured": 0.6296,
+            "error": 0.0096
+          },
+          {
+            "z": 0.37,
+            "target": 0.62,
+            "measured": 0.6296,
+            "error": 0.0096
+          },
+          {
+            "z": 0.4,
+            "target": 0.62,
+            "measured": 0.6293,
+            "error": 0.0093
+          },
+          {
+            "z": 0.43,
+            "target": 0.62,
+            "measured": 0.6289,
+            "error": 0.0089
+          },
+          {
+            "z": 0.46,
+            "target": 0.62,
+            "measured": 0.6285,
+            "error": 0.0085
+          },
+          {
+            "z": 0.49,
+            "target": 0.62,
+            "measured": 0.6262,
+            "error": 0.0062
+          },
+          {
+            "z": 0.52,
+            "target": 0.62,
+            "measured": 0.6233,
+            "error": 0.0033
+          },
+          {
+            "z": 0.55,
+            "target": 0.6179,
+            "measured": 0.6159,
+            "error": -0.002
+          },
+          {
+            "z": 0.58,
+            "target": 0.5958,
+            "measured": 0.6007,
+            "error": 0.0049
+          },
+          {
+            "z": 0.61,
+            "target": 0.5565,
+            "measured": 0.562,
+            "error": 0.0056
+          },
+          {
+            "z": 0.64,
+            "target": 0.5087,
+            "measured": 0.5142,
+            "error": 0.0055
+          },
+          {
+            "z": 0.67,
+            "target": 0.4612,
+            "measured": 0.4673,
+            "error": 0.0062
+          },
+          {
+            "z": 0.7,
+            "target": 0.4225,
+            "measured": 0.4269,
+            "error": 0.0044
+          }
+        ]
+      },
+      "frozen_contracts": {
+        "fill": {
+          "modifiers": [],
+          "rays": [
+            [
+              1.06
+            ],
+            [
+              0.32
+            ],
+            [
+              0.6324
+            ]
+          ]
+        },
+        "finish": {
+          "size": [
+            1.2993,
+            1.2993,
+            0.7416
+          ],
+          "center": [
+            0.0,
+            0.0,
+            0.3718
+          ],
+          "tol": 0.008,
+          "symmetric": [
+            "X",
+            "Y"
+          ],
+          "modifiers": [
+            "SUBSURF",
+            "SOLIDIFY"
+          ],
+          "rays": [
+            [
+              1.059,
+              1.079
+            ],
+            [
+              0.301,
+              0.321
+            ],
+            [
+              0.6296,
+              0.6496
+            ],
+            [
+              0.6296,
+              0.6496
+            ]
+          ]
+        }
+      }
+    },
+    "asymmetric_vase": {
+      "group": "boundary",
+      "status": "rejected",
+      "reason": "non-rotational symmetry 'asymmetric': this planner only supports rotation-symmetric lathe profiles and refuses to approximate an asymmetric target",
+      "object": "带把手非对称花瓶"
+    }
+  },
+  "summary": {
+    "passed": [
+      "drum_vessel",
+      "hourglass_vase",
+      "trumpet_lamp"
+    ],
+    "rejected": [
+      "asymmetric_vase"
+    ]
+  }
+}

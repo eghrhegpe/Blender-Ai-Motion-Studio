@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "purpose": "Frozen blind evaluation set for zero-rule courses (chair, desk, nightstand). Declared before detector implementation; do not tune detector thresholds on these cases.",
+  "frozen_base": "cc276e165571e5208ef171008b1ebee1a11c5999",
+  "courses": {
+    "chair": "courses/chair/chair.json",
+    "desk": "courses/desk/desk.json",
+    "nightstand": "courses/nightstand/nightstand.json"
+  },
+  "controls": [
+    {"id": "chair-control", "course": "chair", "operations": []},
+    {"id": "desk-control", "course": "desk", "operations": []},
+    {"id": "nightstand-control", "course": "nightstand", "operations": []}
+  ],
+  "legal_variants": [
+    {"id": "chair-style-wider-seat", "course": "chair", "operations": [
+      {"op": "scale_part_xy_center", "part": "坐面", "factor": 1.06}
+    ]},
+    {"id": "chair-uniform-0.9", "course": "chair", "operations": [
+      {"op": "scale_all", "factor": 0.9}
+    ]},
+    {"id": "desk-style-wider-top", "course": "desk", "operations": [
+      {"op": "scale_part_xy_center", "part": "桌面", "factor": 1.06}
+    ]},
+    {"id": "desk-uniform-0.9", "course": "desk", "operations": [
+      {"op": "scale_all", "factor": 0.9}
+    ]},
+    {"id": "nightstand-style-wider-top", "course": "nightstand", "operations": [
+      {"op": "scale_part_xy_center", "part": "顶板", "factor": 1.08}
+    ]},
+    {"id": "nightstand-uniform-0.9", "course": "nightstand", "operations": [
+      {"op": "scale_all", "factor": 0.9}
+    ]}
+  ],
+  "blind_defects": [
+    {"id": "chair-thin-seat", "course": "chair", "family": "local_thickness", "operations": [
+      {"op": "scale_part_z_from_bottom", "part": "坐面", "factor": 0.075}
+    ]},
+    {"id": "chair-leg-detached", "course": "chair", "family": "part_connection", "operations": [
+      {"op": "translate_part", "part": "椅腿右后", "delta": [0.4, 0.0, 0.0]}
+    ]},
+    {"id": "desk-thin-top", "course": "desk", "family": "local_thickness", "operations": [
+      {"op": "scale_part_z_from_bottom", "part": "桌面", "factor": 0.15}
+    ]},
+    {"id": "desk-floating-top", "course": "desk", "family": "part_connection", "operations": [
+      {"op": "translate_part", "part": "桌面", "delta": [0.0, 0.0, 0.08]}
+    ]},
+    {"id": "nightstand-thin-top", "course": "nightstand", "family": "local_thickness", "operations": [
+      {"op": "scale_part_z_from_bottom", "part": "顶板", "factor": 0.15}
+    ]},
+    {"id": "nightstand-floating-top", "course": "nightstand", "family": "part_connection", "operations": [
+      {"op": "translate_part", "part": "顶板", "delta": [0.0, 0.0, 0.06]}
+    ]}
+  ]
+}

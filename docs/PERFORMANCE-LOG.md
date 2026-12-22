@@ -413,3 +413,190 @@ build 的渲染阶段占总墙钟 95.5%。进程树 RSS 每 0.3 秒采样，buil
 两份有声成片逐字节相同（SHA256 `435c0f371b74876c234bdad9bd564f4f8b903e207666b99baeb79eccfb5bcd79`），两份静音成片亦逐字节相同（`8e7c0aa4f6c14c1cc5a9d65be391b470765f9b740eabb6359e33bd0f842658d4`）。测试命令见 PERFORMANCE.md；未验证物理 GPU/Windows 等其他后端的墙钟。
 
 补充未编码像素验收：使用现有 `cut.py --movie-frames`，同一冻结花器 29/29 帧、裙课 24/24 帧 RGB SHA256 与旧版一致；合成负控在旧版确实失败。
+
+### R21 封闭场景联合 RGB / Overlay 试验（独立分支，默认关闭）
+
+基于 a6a758ac。A（R20）只省无 Overlay 的场景，整片未达到预期，因此不纳入通用延迟深度状态机。假设从零设计，渲染器应显式拥有一个完整的消费者计划：同一个主视口最多一条叠加；细节视口独立；CPU inset 在合成图之后执行。四个问题：能否完全删除无消费者的 GL 工作？能否用原有精确键证明而不是猜测？通用调用者怎样保持共享深度？删除绘制是否真的能缩短真实完整轨迹？
+
+`render_terminal` 仅接受完整零/一 Overlay 命令；原 RGB 与原始精度 Overlay 图层必须同时精确命中（无叠加时仅需 RGB）。命中直接返回新 RGB 与原 Pillow 直 alpha 合成；未知、不匹配、超过容量或关开关即走普通 eager render + overlay。终端结束不暴露深度；再次通用 Overlay 必须先成功渲染，异常不保留可用键。不改变几何、影像尺寸、帧率、画质或音轨。默认 `MOTION_STUDIO_TERMINAL_FRAME=0`；不接受通用 pending depth recipe，不扩容缓存。
+
+重新以 Blender 4.3.2 导出并核对三课几何，冻结课件、相机轨迹和四个快照文件。全序列无绘制普查（缓存策略与精确键不变，非实际速度）：
+
+| 课程 | 成片帧 | 场景请求 | RGB 无 overlay | RGB + 精确单次 overlay | 终端候选 | RGB 命中但 overlay miss |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 杯 | 1828 | 1146 | 86 | 309 | 395 | 7 |
+| 花器 | 3096 | 1437 | 63 | 207 | 270 | 0 |
+| 裙 | 5717 | 3750 | 400 | 1408 | 1808 | 19 |
+
+三课每个场景至多一个 Overlay 消费者；裙课 1808 个候选同样具有材质绘制。完整杯课同构建、同机 EGL llvmpipe，单进程顺序新进程观测 A/A/B/B（相同候选源，A 关开关，B 开开关，未编码；RGB SHA-256 另计时）。
+
+| | A1 | A2 | B1 | B2 |
+| --- | ---: | ---: | ---: | ---: |
+| 画面生产 s | 66.346 | 71.171 | 75.496 | 74.965 |
+| 轨迹墙钟 s（含原始RGB哈希） | 72.060 | 76.783 | 81.610 | 81.199 |
+| 场景深度构建 | 1146 | 1146 | 751 | 751 |
+| Overlay 实际栅格化 | 687 | 687 | 378 | 378 |
+| 原 RGB/Overlay readback | 744/378 | 744/378 | 744/378 | 744/378 |
+
+全 1828 帧 concatenated RGB SHA256 一致：`ebe8fde839164cb3248358327d5dc4e6d77da9baa51584dfeddaa596e848bce8`。A/A 已有约 7% 生产时间跨度，B 两次均慢于 A 两次（生产中位 68.758→75.231 s，+9.41%）。因此不能结论为优化成功。无编码轨迹也不替代完整成片效果和耗时。三门课的实际 GPU 绘制次数须分别验证，不能把普查计数算实测。
+
+57 项专项测试通过：实际 EGL joint/crop/disabled/故障/新 eager 场景，计划 CUT/WIRE/TAB/inset，性能契约；修复主题字体间接缓存导致的既有故障注入误测；针对旧缓存独立测试，显式关闭新的终端开关以保持隔离，不放宽原断言。全套 Blender 生产、硬件 GPU 与 Windows 未验收。
+
+复现（在 Blender 已导出并由 `check.py` 写好 `.camera-track.npy` 的独立课程目录下，每次新进程串行运行；两份输出路径不能相同）：
+
+```sh
+export MOTION_STUDIO_GL_BACKEND=egl EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LP_NUM_THREADS=2 PYTHONHASHSEED=0 MOTION_STUDIO_COLOR_CACHE=1 MOTION_STUDIO_OVERLAY_CACHE=1
+python /path/to/repo/perf/bench_render_dependency.py cup.json --track read --overlays --json census.json
+MOTION_STUDIO_TERMINAL_FRAME=0 python /path/to/repo/perf/bench_render_trace.py cup.json --json trace-A.json
+MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py cup.json --json trace-B.json
+# 在仓库根目录
+MOTION_STUDIO_TERMINAL_FRAME=1 python -m unittest tests.test_terminal_render tests.test_overlay_plan tests.test_perf_contract tests.test_render_dependency tests.test_perf_verdict
+```
+
+**原 master vs 实验的截图复验**：`cut.py --movie-frames` 按普查各类代表帧前后及固定等距采样，杯 74、花器 66、裙 74（共 214）全部 RGB SHA256 一致。冻结文件汇总校验前后通过，无减少帧率/分辨率/画质。
+
+**完整裙课无编码轨迹同机单次 A/B（与杯课同候选开关）**：全部 5717 帧 1440×810 RGB 按序 SHA256 `5043c73c3c77468398cf0ba6a704f68bf92d3e12b428a044400bc934f9b0d974` 相同，中途每 300 帧哈希也相同；6 份冻结输入完全相同（其中新的 mesh SHA256 `8608359c8de91f87c15b219e269697b3c9c6e87c77674d5e344cfbe266b1c543`，相机 `4f5607f5b4c8017cd21547aa912399a2e3827fda61c6688f0b5252e359988537`）。
+
+| 指标 | A | B |
+| --- | ---: | ---: |
+| 画面生产 s | 240.679 | 190.621 |
+| 轨迹墙钟含原始 RGB 哈希 s | 258.857 | 208.425 |
+| 场景深度构建 | 3750 | 1942 |
+| 材质绘制 | 3747 | 1939 |
+| Overlay 栅格化 | 2959 | 1551 |
+| 终端命中 / 其中联合 Overlay | 0/0 | 1808/1408 |
+| 全屏着色/Overlay 实际读回 | 1923/1551 | 1923/1551 |
+| 峰值 RSS KiB | 689604 | 690152 |
+
+画面生产 −20.80%，轨迹墙钟 −19.48%；单次 A/B 非置信区间，且不含编码。与杯课两次反慢形成明确的工作负载差异；不能全局默认启用。真实有声/静音成片 A/B 及质量验证是下一道门禁。
+
+**完整裙课成片复验**（同六份冻结输入、同一候选源，开关 0/1，各单次串行；同步 FFmpeg，EGL llvmpipe，30 fps、1440×810，统计不含 Blender/网页/pack）：
+
+| 指标 | A 关闭 | B 开启 |
+| --- | ---: | ---: |
+| render.py 完整墙钟 s | 258.161 | 222.093 |
+| 画面生产 s | 226.617 | 192.324 |
+| 写编码器 s | 21.219 | 20.069 |
+| 场景深度构建 / 材质 | 3750/3747 | 1942/1939 |
+| Overlay 栅格化 | 2959 | 1551 |
+
+成片墙钟节省 36.068 s（−13.97%），画面生产 −15.13%。两种成品逐字节比较（`cmp`）均一致：有声 MP4 SHA256 `cdfb6e2103c785e2ca4dd3d0757446e6653b8b32e22a6d7d933c2c860af32e6f`，静音 MP4 SHA256 `05fcef39aa8ff0018a9ecc2b0b174fae7ae26e8da75ef5f07af10deee454b22f`；两端 ffprobe count_frames H.264 5717 帧，含音轨 AAC 8933 帧，静音无音轨。6 份冻结输入结束复核一致。此数据支持重型裙课的显式可选模式，不支持全局默认加速（杯课反例）。单次成片两臂，另有完整未编码 A/B 作交叉证据，仍不替代硬件 GPU / Windows 或更广泛课程验证。
+
+成片复现：创建两个独立目录，各放同一课件与冻结的 `.camera-track.npy`、`output/skirt/{mesh,topology,wire,stacks}.json`。沿用上面环境变量，分别执行 `MOTION_STUDIO_RUN_TRACK=read MOTION_STUDIO_RENDER_STATS=1 MOTION_STUDIO_ENCODER_OVERLAP=0 MOTION_STUDIO_TERMINAL_FRAME=0 python /path/to/repo/engine/render.py skirt.json`（另一目录末项开关为 1）；对两个 `output/skirt/lesson.mp4` 和 `silent.mp4` 分别 `cmp`，用 `ffprobe -v error -count_frames -show_entries stream=codec_name,codec_type,nb_read_frames,width,height,r_frame_rate -of json FILE` 核对流。
+
+**合入前复审与最新布局集成**：网页版独立只读审核确认重型课程显式可选有价值，并提出普通 Overlay 部分写入后失败、eager→reset→overlay 的深度契约缺口。新真实 EGL 反例在旧候选失败（重置后仍能叠加），修正为重置和失败一律关闭深度代、新成功普通渲染才开放。资源身份代理替换 pmat/depth/overlay shader/framebuffer 也不得联合命中。针对 `1fe19ef` RenderPlan Phase B 重新隔离集成，仅替换片头/片尾 GPU 调用，保留全部布局改动；最新原版 vs 集成候选三门课再抽 74/66/74 帧，全 RGB 哈希一致，专项开关 0/1 各 59 项通过，RenderPlan 独立 21 项、fast 核心 292 项、文档及站点审计通过。将独立 RenderPlan golden 与 perf fixture 混在同一 Python 进程时曾出现 compact hash 差异，按原测试入口独立运行即通过，未修改 golden 或放宽断言。上述 258.16→222.09 s 及完整 MP4 证据来自实验基线 a6a758a 的同代码开关对照，非最新布局提交整片再测。后续 a336e02 仅新增课件与发布/文档等变更，对本轮改动文件无重叠；以最终 core gate 重验。暂不默认启用，不自动做课程成本判定。下一步优先用反向 A/B 和阶段级成本采样解释杯/裙差异，拒绝为追逐命中率扩展 LRU。
+
+### R22：成本诊断与反序完整 RGB（不改变生产渲染）
+
+在 18dde3b（包含 R21 master 49533c7）重新冻结三门真实课：Blender 4.3.2 导出、几何检查、已验证相机轨迹，6 文件每课前后 SHA256 一致。仅添加诊断，不改渲染执行、缓存容量、选择策略或画质。四个问题：命中次数能否代表实际负载？主机 CPU 时间是否与墙钟同向？怎样区分已有读回等待与绘制提交？哪些 CPU 优化虽然看起来减少次数却不值得引入缓存？
+
+**确定性工作量**：扩展既有 `bench_render_dependency.py --overlays` 普查，计算几何展开顶点（GL 顶点提交数，不是拓扑顶点或 GPU 时间）；只统计完整零/一次叠加、精确命中、满足原入场上限的候选。
+
+| 冻结课 | 场景构建可省 | 几何展开顶点可省 / 总量 | 材质展开顶点可省 |
+| --- | ---: | ---: | ---: |
+| 杯 | 395/1146 | 500604/2555436（19.59%） | 0 |
+| 花器 | 270/1437 | 396126/6074562（6.52%） | 0 |
+| 裙 | 1808/3750 | 41927712/59367744（70.63%） | 41927712 |
+
+**同源反序完整无编码 B→A**：B 终端模式开启，A 关闭，软件 EGL llvmpipe LLVM19.1.7；LP_NUM_THREADS=2，OMP/OpenBLAS=1，新的云环境，两个独立新进程且无重型并发；时间单位秒。同一新冻结输入 A/B 的原始 1440×810 RGB 全轨迹和每 300 帧 checkpoint 一致；绝对耗时不能跨环境/不同导出直接比较，单次 B→A 不代表统计置信区间。
+
+| 指标 | 杯 A | 杯 B | 裙 A | 裙 B |
+| --- | ---: | ---: | ---: | ---: |
+| 画面生产 | 66.244 | 66.430 | 216.285 | 186.303 |
+| 轨迹墙钟（含 RGB/hash） | 71.727 | 71.879 | 233.041 | 203.078 |
+| 全轨迹进程 CPU（含序列化/hash及软件 GL worker） | 128.043 | 122.421 | 398.854 | 333.751 |
+| 非自愿 context switches | 442 | 755 | 1399 | 1063 |
+| minor faults | 231826 | 452987 | 350516 | 322469 |
+| 场景构建 | 1146 | 751 | 3750 | 1942 |
+| 材质绘制 | 0 | 0 | 3747 | 1939 |
+| Overlay 栅格化 | 687 | 378 | 2959 | 1551 |
+
+杯课墙钟接近相同（生产 +0.28%，进程 CPU −4.39%），R21 顺序 A/A/B/B 的 +9.41% 观测没有稳定复现，不应视为已证明的性能回归原因；调度/内存页计数差异仅为相关，不是因果。裙课生产 −13.86%、进程 CPU −16.32%，反向复测继续确认重型课收益方向。杯 1828 帧 SHA256 `ebe8fde839164cb3248358327d5dc4e6d77da9baa51584dfeddaa596e848bce8`，裙 5717 帧 SHA256 `7ea8375f0ef6ae8e8950195b28ebd61100339ee737c7de9fbeebee6136a977b1`。本轮 **没有重新编码成片**，R21 成片 258.16→222.09 s 仍是此前独立冻结输入的已记录证据。
+
+**独立宿主 scope 诊断（非正式性能计时）**：`bench_render_trace.py --scopes --window START:STOP`，连续窗口 90 帧，8 帧上限前置预热，独立重建 GL/viewport cache，CPU 几何/字体缓存可继续温热；不执行额外 GL 同步，不替换原有 GL 资源身份，嵌套 exclusive 时间和根 scope 可加总。现有 `gpu.*` 实际 clear/draw/read 及字节计数和拦截所得独立计数在每个窗口一致。三个课分别 3 窗，合计 810 对应 RGB 帧相同。以下是每课三个窗口合计**宿主调用 exclusive 墙钟毫秒**：
+
+| scope | 杯 A→B | 花器 A→B | 裙 A→B |
+| --- | ---: | ---: | ---: |
+| 几何提交调用 | 55.0→35.0 | 16.0→13.0 | 108.2→36.7 |
+| 材质提交调用 | 0→0 | 0→0 | 103.1→35.7 |
+| Overlay 栅格提交调用 | 39.8→26.7 | 49.4→55.1 | 59.4→16.4 |
+| 全屏提交调用 | 1839.1→1747.1 | 387.4→411.0 | 955.9→859.8 |
+| RGB 读回调用（含可能等待） | 5497.2→5457.9 | 2036.0→2122.3 | 3016.4→2943.4 |
+| Overlay resize | 798.1→880.3 | 337.6→372.7 | 1209.9→1203.1 |
+| 全窗口有插桩生产 | 10246.3→9924.9 | 4406.1→4657.3 | 8232.7→7382.8 |
+
+窗口用于定位工作、非速度验收，不能把 GL API 调用时间称为硬件 GPU 独立耗时；软件 worker 并发、readback 可能等待 earlier draws，阶段耗时不能外推整个课程，更不能把短花器样本当做完整反慢。真实提交量解释了优化候选的差异，但不足以证明材质是唯一原因，也不足以自动启用。另一路 no-GL HUD 诊断用实际课程 timeline、相同字体、仅替换 `face.getlength` 为 512 项 LRU、保留 Pillow 动态底图合成：杯 2340→60 与裙 6000→115 次真正测宽，1663+5552 个布局和 116+109 张不同底色 HUD 像素一致，单门布局微测均 <0.25s，因此拒绝新生产缓存；不是完整成片 A/B 或单机置信区间。三个子代理分别复核计算、资源/GL 插桩和 UI，未并发计时。
+
+复现：冻结 `COURSE.json`、`.camera-track.npy` 和 `output/COURSE/{mesh,topology,wire,stacks}.json`，在独立目录轮流设置 `MOTION_STUDIO_TERMINAL_FRAME=1/0`，其他 EGL/CPU/缓存环境同 R21，分别运行：
+
+```sh
+python /path/to/repo/perf/bench_render_dependency.py cup.json --track read --overlays --json census.json
+MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py cup.json --json reverse-B.json
+MOTION_STUDIO_TERMINAL_FRAME=0 python /path/to/repo/perf/bench_render_trace.py cup.json --json reverse-A.json
+MOTION_STUDIO_TERMINAL_FRAME=0 python /path/to/repo/perf/bench_render_trace.py cup.json --scopes --window 250:340 --window 820:910 --window 1450:1540 --json scope-A.json
+MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py cup.json --scopes --window 250:340 --window 820:910 --window 1450:1540 --json scope-B.json
+# 花器窗口 400:490 1400:1490 2520:2610；裙课 600:690 2500:2590 4900:4990
+```
+
+每轮 `--json` 写新报告，不覆盖证据；profile JSON 的 `kind` 标明 instrumented_host_scopes。推荐继续保持终端开关默认关闭、重型裙课明确 opt-in。之后只有在真实第三种重型/多材质课程及物理 GPU 的反向对照稳健时才讨论自动候选。未验证 Windows/hardware、生产 release pipeline、新自动规则；不为追逐数字扩大 LRU。
+
+**网页版复审补强（不重跑整课、不动生产代码）**：复审认可应收敛 R21/R22，建议下一阶段仅在消费者能延迟时研究读回等待与跨帧重叠，暂停自动开关/扩大缓存。补齐诊断身份（Git commit/dirty、既有 release identity 的 engine 摘要、诊断脚本摘要、Python/NumPy/Pillow/ModernGL、GL 厂商/版本、实际选中字体文件 SHA256/index、可读 CPU affinity 与挂载根配额）。身份采集在计时之后，避免预热干扰。Linux cgroup 指标明确为挂载根统计，不推断当前进程所属层级。Scope 门禁将未知顶点数与漏拦截显式判错；真实 EGL 单三角材质两 pass + 两条边绘制已验证分别提交 3/3/4 个顶点，联合命中无第二次提交、RGB 相等、资源身份及补丁还原。重新跑杯课实际 10 帧开关差分，身份字段可读且 RGB 一致，实际 mesh 1896 顶点、Overlay 1280 顶点（开启终端时无对应绘制提交）。新增诊断检查不会把此前报告的独立窗口推断为全轨迹，也不把提交时间当独立 GPU 时间。
+
+### R23 同帧读回排队实验收敛（未采用生产改动）
+
+完整复现、实验代码及故障/边界回归保留在 [experiment/readback-pbo-r23 固定提交 ba78b6d](https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/commit/ba78b6d529222d68bab05bee31904a92d44db5a5)。主线仅记录结论，不引入探针、PBO 模式或运行时状态。基于 `bed13d9`，重新 Blender 4.3.2 导出、几何检查，三课 18 份冻结输入摘要前后一致。RGB 未命中后确有单叠加的机会为杯371/744、花器874/1167、裙1532/1923；其他像素消费者必须等待原始成图，不能跨帧直接重排。
+
+独立软件 EGL llvmpipe 同机独立进程串行四路（D=直接读回、I=PBO立即取回、Q=RGB排队后绘制Overlay、P=RGB/RGBA分别排队），每课三段连续90帧、原缓存及R21开关不变，两个直接基线夹住候选；三课 810 对应 RGB 帧、全部生产操作计数及转移字节一致。结果为累计画面生产秒，不含哈希/序列化：
+
+| 课 | D1 | I | Q | P | D2 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 杯 | 9.826 | 10.284 | 9.763 | 9.807 | 9.998 |
+| 花器 | 4.680 | 4.933 | 4.382 | 4.819 | 4.722 |
+| 裙 | 7.631 | 7.845 | 7.681 | 7.988 | 7.888 |
+
+花器额外 Q-D-D-Q 4.553/4.471/4.390/4.270 s（中位 −0.42%，进程 CPU +1.13%）；未稳定复现首轮窗口改善。Q 在杯/裙相对于两个 D 均值仅 −1.50%/−1.01%，杯和裙 RGB `read_into` 提交/Buffer.read 取回累计 3726.5/11.5、2864.4/20.4 ms，软件 GL 的等待大部分已发生在提交调用中。不是独立 GPU 时间或物理 GPU 结论。P 需要两槽 14,774,400 B，未减少实际读回字节/次数。见 [Khronos PBO 文档](https://wikis.khronos.org/opengl/Pixel_Buffer_Object)，PBO 不保证异步收益。
+
+实验分支六项真实 EGL/容量/失败回归通过，三路独立复审后加固实际已分配容量、完整 crop、RGBA 格式、两槽释放和异常原样传播。同一裙三窗270帧再次复验，完整操作字典及RGB同一。实验分支 fast 334 核心、文档与站点通过。**停止当前软件 GL 的 PBO 整课实验，不改生产，不扩大 LRU。** 物理 GPU 或新的不同负载出现时才采用同样测试协议独立复测。无整片 PBO 编码、硬件 GPU 或 Windows 性能结论。上一轮 R21 可选优化保持不变。
+
+### R24：RenderPlan 收口后的分享编码普查与布局预检（不扩张架构）
+
+阶段 D 收口后按质量优先级补齐：`engine/layout_preflight.py` 在渲染前用临时目录子进程编译 `scene/timeline` 同源步骤元数据，逐步骤起点/终点/cue 帧检查 compact/vertical/square 布局；`render_plan` 增加标题/按键/提示硬越界和竖屏页脚碰撞 `LayoutError`；`studio.py build --share` 在 Blender 前调用，`share.py` 在 ffmpeg 前再校验，`errors.py` 报 `E_LAYOUT`。14 门真实课程三版式普查 0 越界（4,662 个状态样本，`tools/layout_survey.py` 10.0s；证据 `docs/media/evidence/layout-survey-14-courses.json`）；竖屏最多 2 行按键（tshirt-d/tshirt-c），`key_bottom=1485`、`hint_bottom=1554`，距页脚顶 1596 余 42px；真实 skirt 76 步/379 样本预检 0.76s。
+
+分享编码成本用 `tools/share_profile.py` 在真实 goblet 第 6 步（100 源帧，compact 40 帧）分离（单次样本墙钟，仅定位非门禁）：compact 解码 0.213s / 合成 0.106s / 管道 0.016s / 编码 0.171s；vertical 0.944 / 0.909 / 0.488 / 1.125；square 0.883 / 0.587 / 0.332 / 0.593。旧管线每格式「逐步+合并」两遍解码/合成，全课重复工作量估算 compact 9.3s、vertical 54.3s、square 43.1s，合计 ~106.8s。改为 `encode_*_with_merged` 单次解码/合成同时喂单步与合并编码器（保留旧单组 API）；真实 goblet 前两步旧→新：gif 2.477→1.798s（−27.4%）、vertical 5.713→3.922s（−31.4%）、square 3.672→2.459s（−33.0%）；GIF/WebP 逐字节一致，MP4 解码流 MD5 一致（`tests/test_share_batch.py` 5s 合成视频回归）。报告 JSON：`docs/media/evidence/share-profile-goblet.json`。
+
+真实课程全量方形验证：`tshirt-d` 49 步/4198 帧复用成片输入 70.22s 完成，帧数/编码/字节/解码全通过；`skirt` 完整构建 429.47s（预检 0.76s、Blender 导出 13.55s、几何 13.41s、主视频渲染 283.54s、页面 10.39s、方形分享 103.95s），76 步/5552 帧 + `full.mp4`（8,807,050 bytes / 185.067s），77 个文件全部 1080×1080 30fps H.264 yuv420p + AAC 48kHz、帧数=meta length、字节=manifest、解码 0 异常（证据 `docs/media/evidence/skirt-square-validation.json`）。
+
+只读构图影子 `tools/composition_shadow.py` 复用主视频正交 fit 近似与 topology 选中语义，量化当前 master-crop 与 62% 语义重构图：goblet 35 步 / tshirt-d 49 步 / skirt 76 步在当前三版式教学点可见率均 1.000、0 裁切；局部选中步骤尺寸中位 0.281/0.175/0.414，过小步分别 4/3/4（<0.12 短边），候选原尺寸中位 0.059/0.043/0.090，全填充需 ×10.65/×14.27/×6.93，说明不能直接全幅猛推，下一步应做有上限重构/放大镜 inset 与像素遮挡验证。skirt 的单顶点选区（4 步）改为 1-ring 邻接顶点邻域度量，修复单点 0×0 包围盒导致的 ×251–564 失真假象。局限：离线正交近似、终态采样、点集、未计 HUD/深度遮挡。证据：`docs/media/evidence/composition-shadow-{goblet,tshirt-d,skirt}.json`。
+
+### R25：Semantic Detail Inset 离线影子实验（不修改生产渲染）
+
+沿 8.4 结论新增只读 `tools/semantic_inset_shadow.py`：补齐 `film.py` LOOK close-pan（`tshirt-d` 存在 158px 位移）后，以 `topology.sel` + 全选中点 1-ring 为教学区域；选中包围盒长边 <97.2px（或 ≤2 点短边 <32.4px）触发；裁剪 `clamp(区域长边×1.25,48,405)` 复用同一主视频像素到 compact/vertical/square 分享帧；面板为舞台短边 30%，5×5 候选位置，硬拒绝 ResolvedPlan HUD/ROI/stage 碰撞，并软避让 53px 顶栏、坐标轴、烘焙操作卡 `op_hud`（按键以 Enter 结尾时）与原片内置圆形/矩形标注。
+
+三门真实课程（goblet 35 / tshirt-d 49 / skirt 76 步，共 160 步、42 个局部选区）触发 11 步：goblet `[12,14,16,18]`（4 add）、tshirt-d `[27,29,31]`（1 add + 2 replace_builtin_detail）、skirt `[67,69,71,73]`（4 replace_builtin_detail）；三画幅 `hard_collisions=0`、`hud=0`、`roi=0`、`out_of_stage=0`，上下文保留/邻接可见均 1.000，chrome/builtin 重叠中位 0；显示放大中位 compact/vertical/square：goblet ×3.28/3.26/3.15，tshirt-d ×1.94/1.93/1.87，skirt ×2.69/2.68/2.59；关键元素像素中位：goblet 23.8→84.4（53.5→188.9/182.7），tshirt-d 17.6→34.2（39.6→76.5/74.0），skirt 36.5→97.6（82.1→218.4/211.2）；画布占比中位 5.8%/3.6%/6.0%。同触发集、同主视频裁剪，面板占舞台短边 0.300–0.301。
+
+关键发现：源片自身对 `VERT/EDGE` 有 184px 圆形放大（约 ×2.875）、对 `LOOP/BOUNDARY/BEVEL/CLEAR` 有矩形放大；tshirt-d 29/31 与 skirt 67/69/71/73 应替换而非叠置；因保留 1-ring 上下文，语义 Inset 显示倍率低于内置圆形标注，生产化前需权衡或按步混合。tshirt-d step27 真实帧领口投影与主视频对齐；旧 `composition_shadow.py` 未含 close-pan，其 tshirt-d 位置类旧证据可能偏 158px（本轮未改）。新增 `tests/test_semantic_inset_shadow.py`（8 项，含操作卡避让）并纳入 fast gate。证据：`docs/media/evidence/semantic-inset-{goblet,tshirt-d,skirt}.json` 与 11 步 ×2 张 WebP；不修改生产渲染/分享路径，GPU/Windows/Release 门禁仍属 P2 未验证。
+
+### R26：第五轮细节表达方式反事实对照（只读）
+
+新增只读 `tools/semantic_inset_counterfactual.py`，在 11 个触发步骤内取 3 类案例生成真实帧并排对照（方形 1080，复用生产 share 帧函数）：
+
+- `goblet #12`（新增细节）：原视频选中跨度 48.4px、边中位 20.8px；add inset（55.7px 源窗→264px，×4.21）后 203.9px / 87.5px，64/64 邻接点全可见；三画幅面板 122/273/264px 均 0 碰撞、操作卡避让 0 重叠。
+- `tshirt-d #29`（替换标注）：原圆形标注（64px 圆窗→207px，×2.88）只显示 2/4 选中点、1-ring 0/4、邻接 2/8、边可见 38%、可见选中跨度 36.4px；replacement（125.7px 源窗→264px，×1.87）显示 4/4、4/4、8/8、边可见 100%、可见选中跨度 74.0px。旧圆标去除用同一步 0.30 帧掩盖圆窗+引线（仅离线示意）。
+- `skirt #73`（连续拓扑）：同面板同位置下，紧裁 48px（×4.89）邻接 3/4、边可见 82%、边像素中位 118.2px；1-ring 81.4px（×2.88）邻接 4/4、边可见 100%、边像素中位 69.7px。
+- 结论：像素增益不是教学效果；旧圆标问题是以单点 `target` 为裁剪中心而非倍率本身。多选点/邻接步骤应使用区域居中的 1-ring replacement；纯挤出新增细节用 add；单顶点连续边界用 1-ring 上下文保持旧圆标同密度并补全邻接。新增 `tests/test_semantic_inset_counterfactual.py`（5 项）并纳入 fast gate；证据：`docs/media/evidence/counterfactual-r5*.webp`、`counterfactual-r5.json` 与 `docs/COUNTERFACTUAL-R5.md`。仍未改生产渲染，四维教学结论待人工观看确认。
+
+### R27：第六轮连续片段 A/B 与零额外 GPU 渲染成本投影
+
+新增只读 `tools/semantic_inset_clip_ab.py`，对 3 个代表步骤生成「24 帧前置 + 完整目标步骤 + 24 帧后置」连续方形 A/B 片（132/129/129 帧，4.30–4.40s；并排 2176×1136、H.264/AAC），复用主视频帧与生产 share 方形帧合成，不新增 GPU 场景渲染。目标步骤内每帧只做选区/1-ring 透明叠加：B 组叠加中位 1.648/2.182/1.749ms（P95 1.819/2.461/1.972ms），复用基础合成中位约 18.7–20.0ms，即叠加约为基础合成 8–11%。按现有触发帧（goblet 4 步/323 帧、tshirt-d 3 步/255 帧、skirt 4 步/324 帧）投影整课新增 CPU 叠加 0.532/0.556/0.567s；相对历史参考墙钟 66.244/70.22/283.54s 为 0.804%/0.792%/0.200%（参考分属不同环境/阶段，`is_hard_gate=false`，低于 5% 仅首轮实验目标，不是生产门禁）。显示倍率与原生细节分离：源窗 55.7/125.7/81.4px 面板 264px 对应主视频像素上采样 4.74×/2.10×/3.24×（另 Skirt A 紧裁 48px 为 5.50×），本轮无原生高分辨率重渲染。证据：`docs/media/evidence/clip-ab-r6.json` 与 3 段 MP4；四维教学评价仍待人工观看。
+
+### R28：第七轮 add_inset 单步生产预览性能（opt-in）
+
+生产预览复用 ffmpeg 舞台流 + 仅目标步骤的 960×810 原始主帧解码流，零额外 GPU 场景渲染。Goblet #12（84 帧）：单步墙钟 inset 2.130s vs plain 1.121s（+1.009s/+90.0%，短编码固定启动开销占比高，非门禁）；逐帧叠加中位 2.094ms/P95 2.729ms，额外主帧解码 4.883ms/帧；按整课 4 个触发步骤/323 帧边际投影新增 2.254s，占 66.244s 参考墙钟 3.403%（<5% 首轮实验目标，参考来自不同环境/阶段，`is_hard_gate=false`）。面板外 84/84 帧与生产 plain 方形帧逐字节一致；对第六轮影子参考平均通道差 0.7671/255、最大 69（ffmpeg 舞台 vs PIL LANCZOS，不宣称逐字节一致）。证据：`docs/media/evidence/inset-prod-preview-goblet-step12-square.json`。
+
+### R29：第八轮 Goblet 全课程 opt-in add_inset 方形分享（同轮对比）
+
+复用已有 `lesson.mp4`，同一进程先后跑 plain 与 opt-in `encode_square_with_merged_inset`（Goblet 35 步/2931 帧/97.7s，4 个 add_inset 步骤共 323 帧）。墙钟 plain 51.031s vs inset 51.691s（+0.660s/+1.294%，<5% 首轮实验目标，`is_hard_gate=false`）；逐帧叠加中位 1.772ms/P95 3.471ms（总 680.8ms），源窗读取中位 0.023ms/总等待 57.5ms（小源窗解码与舞台解码并行，读等待被重叠）；`extra_gpu_scene_renders=0`。一致性：面板外 323/323 帧逐字节一致、面板内 323/323 变化、31/31 未触发步骤 MP4 字节一致、`full.mp4` 6,878,618→7,000,097 bytes。证据：`docs/media/evidence/inset-course-preview-goblet-square.json`。
+
+### R30：第九轮 opt-in 预览包发布（无额外编码路径）
+
+在第八轮工具上增加 `--out-dir` 发布已编码的方形预览包；发布仅是 36 个 MP4 的本地复制 + manifest/说明写入，不改变编码路径。Goblet 同轮复测：plain 50.115s vs inset 50.728s（+0.613s/+1.224%）；叠加中位 1.702ms/P95 3.252ms（总 607.1ms），源窗读取中位 0.022ms/总等待 93.7ms；面板外 323/323 一致、31/31 未触发步骤一致、`full.mp4` 7,000,097 bytes/2931 帧；非空发布目录拒绝覆盖。证据：`docs/media/evidence/inset-course-preview-goblet-square-published.json`。

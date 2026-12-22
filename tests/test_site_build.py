@@ -4,6 +4,7 @@ import hashlib
 import json
 from hashlib import sha256
 import posixpath
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -19,6 +20,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(TESTS))
 import site_build  # noqa: E402
 import releases_index  # noqa: E402
+import viewer_shell  # noqa: E402
+import viewer_split  # noqa: E402
 import test_docs  # noqa: E402
 import presentation  # noqa: E402
 
@@ -128,33 +131,46 @@ class SiteBuildTest(unittest.TestCase):
                 self.assertNotIn("<script", html, f"{rel} should stay script-free")
                 self.assertNotIn('src="http', html, f"{rel} should not load remote assets")
 
-    def test_repo_portal_contracts_six_entries_and_new_pages(self):
+    def test_repo_portal_contracts_converged_entries_and_new_pages(self):
         files = site_build.build(ROOT, use_releases=False)
         index = files["index.html"].decode("utf-8")
-        for marker in ('<section class="hero">', 'class="dirs"', 'class="why"', 'class="course-grid"', 'class="flow"'):
+        for marker in ('<section class="hero">', 'class="why"', 'class="course-grid"',
+                       'class="practice-shot"', 'class="home-teasers"'):
             self.assertIn(marker, index)
+        self.assertNotIn('class="dirs"', index)
+        self.assertNotIn('class="flow"', index)
         nav = index[index.index("<nav"):index.index("</nav>")]
-        for target in ("index.html", "courses/index.html", "paths/index.html", "practice/index.html",
-                       "presentation/index.html", "projects/index.html", "learn/index.html"):
+        for target in ("index.html", "courses/index.html", "projects/index.html"):
             self.assertIn(f'href="{target}"', nav)
+        for retired in ("paths/index.html", "practice/index.html", "presentation/index.html", "learn/index.html"):
+            self.assertNotIn(f'href="{retired}"', nav)
         self.assertIn('href="dev/index.html"', nav)
+        footer = index[index.index("<footer"):]
+        self.assertIn('href="presentation/index.html"', footer)
+        self.assertIn("界面预览", footer)
         for rel in ("paths/index.html", "projects/index.html", "practice/index.html",
                     "presentation/index.html", "learn/index.html", "dev/index.html", "dev/README.html",
                     "docs/media/covers/goblet.webp", "docs/media/practice-view.webp",
                     "docs/media/presentation-settings.webp"):
             self.assertIn(rel, files, rel)
+        redirect = files["paths/index.html"].decode("utf-8")
+        self.assertIn("已合并：课程库", redirect)
+        self.assertIn('content="0; url=../courses/index.html"', redirect)
         manifest = json.loads(files["site-manifest.json"])
         for key in ("courses/paths.json", "courses/projects.json", "docs/LEARN.md", "site.json",
                     "engine/themes/studio.json", "engine/themes/classroom.json", "engine/themes/minimal.json",
                     "docs/media/presentation-settings.webp"):
             self.assertIn(key, manifest["inputs"])
         practice = files["practice/index.html"].decode("utf-8")
-        self.assertIn("尚未发布线上跟练", practice)
-        self.assertIn('src="../docs/media/practice-view.webp"', practice)
-        self.assertIn('href="../presentation/index.html"', practice)
-        self.assertIn("预览外观主题与播放设置", practice)
-        self.assertIn('href="presentation/index.html"', index)
-        self.assertIn("界面预览", index)
+        self.assertNotIn('class="unpublished-courses"', practice)
+        self.assertNotIn('id="unpublished-courses"', practice)
+        self.assertNotIn('src="../docs/media/practice-view.webp"', practice)
+        self.assertNotIn("尚未发布线上跟练", practice)
+        self.assertNotIn("预览外观主题与播放设置", practice)
+        self.assertIn("这里不重复维护未发布课程目录", practice)
+        practice_footer = practice[practice.index("<footer"):]
+        self.assertIn('href="../presentation/index.html"', practice_footer)
+        self.assertIn("界面预览", practice_footer)
 
         preview = files["presentation/index.html"].decode("utf-8")
         studio = json.loads((ROOT / "engine/themes/studio.json").read_text(encoding="utf-8"))
@@ -196,8 +212,11 @@ class SiteBuildTest(unittest.TestCase):
                    'id="practice"', 'id="projects-showcase"')
         positions = [index.index(marker) for marker in markers]
         self.assertEqual(positions, sorted(positions))
-        # first screen: primary CTA leads straight to the practice centre (one click)
-        self.assertIn('class="btn primary" href="practice/index.html">进入跟练中心</a>', index)
+        # first screen: primary CTA leads to the single course catalogue
+        self.assertIn('class="btn primary" href="courses/index.html">开始选课</a>', index)
+        self.assertNotIn('class="dirs"', index)
+        self.assertNotIn('class="flow"', index)
+        self.assertNotIn("按方向浏览", index)
         self.assertIn('<figure class="hero-art"><img src="docs/media/covers/goblet.webp"', index)
         # teaching difference uses real course frames, not placeholders
         for asset in ("docs/media/showcase/bow-step08.webp", "docs/media/showcase/bow-step11.webp",
@@ -212,19 +231,25 @@ class SiteBuildTest(unittest.TestCase):
         self.assertIn('class="practice-shot"', index)
         self.assertEqual(index.count('class="compare-case-head"'), 1)
         self.assertEqual(index.count('class="compare-case compare-split"'), 1)
-        # screen 5: project cards come from courses/projects.json (real tasks + course covers)
+        # screen 5: compact project teaser list from courses/projects.json (no duplicate cover grid)
         projects = json.loads((ROOT / "courses/projects.json").read_text(encoding="utf-8"))["projects"]
-        self.assertGreaterEqual(index.count('class="project-card"'), 1)
+        self.assertGreaterEqual(index.count('<ul class="home-teasers">'), 1)
+        self.assertNotIn('class="project-card"', index)
         for row in projects[:4]:
             self.assertIn(f'href="projects/index.html#project-{row["id"]}"', index)
             self.assertIn(row["title"], index)
-        # screens 2/3/4 proof numbers stay derived from sources, not hand-written
+        # proof numbers are derived but deliberately limited to courses
         courses = files["courses/index.html"].decode("utf-8")
-        self.assertIn(f'<b>{courses.count("class=\"course-card\"")}</b> 门课程', index)
-        paths = json.loads((ROOT / "courses/paths.json").read_text(encoding="utf-8"))["paths"]
-        self.assertIn(f'<b>{len(paths)}</b> 条学习路线', index)
-        self.assertIn(f'<b>{len(projects)}</b> 个作品任务', index)
+        card_count = courses.count('<article class="course-card"')
+        self.assertIn(f'<b>{card_count}</b> 门课程', index)
+        self.assertNotIn("条学习路线", index)
+        self.assertNotIn("个作品任务", index)
         self.assertIn('class="home-kicker"', index)
+        # phone layout: featured courses and route recommendations become swipeable card strips
+        self.assertIn('.home-page .course-grid{display:flex;align-items:flex-start;', index)
+        self.assertIn('.home-page .course-card{flex:0 0 82%;scroll-snap-align:start}', index)
+        featured_html = index[index.index('id="courses-showcase"'):index.index('id="teaching-difference"')]
+        self.assertNotIn('loading="lazy"', featured_html)
         self.assertNotIn("<script", index)
 
     def test_goblet_practice_task_closes_course_method_goal_checklist_loop(self):
@@ -237,25 +262,26 @@ class SiteBuildTest(unittest.TestCase):
         self.assertEqual(projects[0]["id"], "goblet-variant")  # featured on the home screen
 
         projects_html = files["projects/index.html"].decode("utf-8")
-        for marker in ('id="project-goblet-variant"', "<dt>学习方法</dt>",
-                       "开放环线塑出脚、梗与杯身", "看《高脚花器（薄壳版）》如何做 →",
-                       task["goal"], task["checklist"][0]):
+        for marker in ('id="project-goblet-variant"', 'class="task-cols"', "先修：",
+                       "《高脚花器（薄壳版）》",
+                       task["goal"], task["requirements"][0], task["checklist"][0]):
             self.assertIn(marker, projects_html)
-        # every declared task shows a derived method row, not only Goblet
-        self.assertEqual(projects_html.count("<dt>学习方法</dt>"), len(projects))
+        # every declared task keeps concise goal/requirements/checklist and a prerequisite link
+        self.assertEqual(projects_html.count('<article class="task"'), len(projects))
+        self.assertNotIn("<dt>学习方法</dt>", projects_html)
 
         course_html = files["courses/goblet/index.html"].decode("utf-8")
         for marker in ('id="practice-task"', "学完之后的独立实践",
                        'href="../../projects/index.html#project-goblet-variant"',
-                       "学习方法：开放环线塑出脚、梗与杯身",
                        task["goal"], task["checklist"][0]):
             self.assertIn(marker, course_html)
+        self.assertNotIn("学习方法：", course_html)
 
         index = files["index.html"].decode("utf-8")
         self.assertIn('href="projects/index.html#project-goblet-variant"', index)
         self.assertIn(task["title"], index)
 
-    def test_home_compare_and_practice_features_validate_and_render(self):
+    def test_home_compare_validates_and_renders(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_portal_root(tmp)
             manifest = json.loads((root / "site.json").read_text(encoding="utf-8"))
@@ -268,7 +294,9 @@ class SiteBuildTest(unittest.TestCase):
                 "sheet": {"title": "六阶段", "image": "docs/media/covers/chair.webp",
                           "alt": "真实界面", "note": "阶段说明", "course": "chair"},
             }
-            manifest["home"]["practice_features"] = [{"title": "操作演示", "text": "真实界面与步骤"}]
+            # legacy home keys are ignored after the IA collapse and never rendered
+            manifest["home"]["practice_features"] = [{"title": "操作演示", "text": "旧能力卡"}]
+            manifest["home"]["flow"] = [{"title": "旧步骤", "text": "旧学习流程"}]
             (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
             files = site_build.build(root, use_releases=False)
             index = files["index.html"].decode("utf-8")
@@ -277,7 +305,8 @@ class SiteBuildTest(unittest.TestCase):
             self.assertEqual(index.count('class="compare-step"'), 2)
             self.assertIn("六阶段", index)
             self.assertIn('href="courses/chair/index.html">看完整课程 →</a>', index)
-            self.assertIn("操作演示", index)
+            self.assertNotIn("旧能力卡", index)
+            self.assertNotIn("旧学习流程", index)
             self.assertIn('href="projects/index.html#project-chair-variant"', index)
 
             # broken compare frame -> loud failure
@@ -294,12 +323,6 @@ class SiteBuildTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 site_build.build(root, use_releases=False)
 
-            # malformed practice_features -> loud failure
-            bad = json.loads(json.dumps(manifest))
-            bad["home"]["practice_features"] = [{"title": "只有标题"}]
-            (root / "site.json").write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
-            with self.assertRaises(ValueError):
-                site_build.build(root, use_releases=False)
 
     def test_repo_manifest_receipt_hashes_every_output(self):
         files = site_build.build(ROOT, use_releases=False)
@@ -531,6 +554,19 @@ class SiteBuildTest(unittest.TestCase):
         manifest["releases_index"] = "releases.index.json"
         (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
 
+    def test_public_repo_build_does_not_leak_local_archive_links(self):
+        """Public/Pages build must not point at the machine-local releases/ archive."""
+        public = site_build.build(ROOT, use_releases=False)
+        local_href = re.compile(r'href="(?!https?://)[^"]*/releases/')
+        leaked = []
+        for rel, data in public.items():
+            if not rel.endswith(".html"):
+                continue
+            text = data.decode("utf-8")
+            if local_href.search(text) or "本机发布包" in text:
+                leaked.append(rel)
+        self.assertEqual(leaked, [], "public build leaks local archive links")
+
     def online_entry(self, root, course, version, seed="a", receipt=True):
         folder = root / "staging" / f"{course}-{version}"
         folder.mkdir(parents=True, exist_ok=True)
@@ -575,8 +611,7 @@ class SiteBuildTest(unittest.TestCase):
 
             chair = files["courses/chair/index.html"].decode("utf-8")
             self.assertIn('name="description" content="斜背椅摘要"', chair)
-            self.assertIn('aria-label="章节导航"', chair)
-            self.assertIn('<a href="#chapter-1">01 形状</a>', chair)
+            self.assertNotIn('aria-label="章节导航"', chair)
             self.assertIn('<details id="chapter-1" open>', chair)
             self.assertIn('<li id="step-1-1">', chair)
             self.assertIn('href="#step-1-1"', chair)
@@ -728,14 +763,13 @@ class SiteBuildTest(unittest.TestCase):
             "home": {
                 "eyebrow": "测试眉题", "headline": "测试首页标题", "subheadline": "测试副标题",
                 "hero_image": "docs/media/covers/chair.webp", "hero_alt": "椅子封面", "hero_caption": "椅子成品",
-                "ctas": [{"label": "开始学习", "target": "paths"}, {"label": "浏览课程", "target": "courses"}],
-                "featured": ["chair"], "directions": ["furniture"], "direction_covers": {"furniture": "chair"},
+                "ctas": [{"label": "开始选课", "target": "courses"}, {"label": "直接在线跟练", "target": "practice"}],
+                "featured": ["chair"],
                 "why": [{"title": "理由一", "text": "理由说明"}],
-                "flow": [{"title": "看演示", "text": "看一遍"}, {"title": "跟练", "text": "做一遍"}],
                 "practice_image": "docs/media/covers/chair.webp", "practice_caption": "跟练界面说明",
             },
             "nav": [
-                {"title": "学习", "primary": True, "items": ["index", "courses", "paths", "practice", "projects", "learn"]},
+                {"title": "学习", "primary": True, "items": ["index", "courses", "projects"]},
                 {"title": "开发者", "items": ["dev", "docs/GUIDE"]},
             ],
             "docs": [
@@ -747,29 +781,28 @@ class SiteBuildTest(unittest.TestCase):
             "projects": {"title": "作品实践", "source": "courses/projects.json", "description": "实践描述"},
             "practice": {"title": "跟练中心", "description": "跟练描述"},
             "dev": {"title": "开发者总览", "description": "开发说明"},
+            "redirects": {"paths/index": "courses/index"},
         })
         (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
         return root
 
-    def test_portal_home_nav_cards_paths_projects_practice_learn_dev(self):
+    def test_portal_home_nav_paths_embedded_projects_practice_learn_dev(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_portal_root(tmp)
             files = site_build.build(root, use_releases=False)
             index = files["index.html"].decode("utf-8")
 
-            # five home screens rendered from site.json + course/catalog sources
+            # home: hero, featured works, teaching why, one practice shot, compact projects teaser
             self.assertIn('<section class="hero">', index)
             self.assertIn("<h1>测试首页标题</h1>", index)
             self.assertIn("测试副标题", index)
             self.assertIn("测试眉题", index)
-            self.assertIn('href="paths/index.html">开始学习</a>', index)
-            self.assertIn('href="courses/index.html">浏览课程</a>', index)
+            self.assertIn('href="courses/index.html">开始选课</a>', index)
+            self.assertIn('href="practice/index.html">直接在线跟练</a>', index)
             self.assertIn('src="docs/media/covers/chair.webp"', index)
             self.assertEqual(files["docs/media/covers/chair.webp"], b"RIFF0000WEBP")
-            self.assertIn('class="dirs"', index)
-            self.assertIn('href="courses/index.html#cat-furniture"', index)
-            self.assertIn("2 门课程 →", index)
-            self.assertIn("家具", index)
+            self.assertNotIn('class="dirs"', index)
+            self.assertNotIn('class="flow"', index)
             self.assertIn('class="why"', index)
             self.assertIn("理由一", index)
             self.assertIn('class="course-grid"', index)
@@ -777,23 +810,36 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn("斜背椅副标题", index)
             self.assertIn("12 步", index)
             self.assertIn("入门", index)
-            self.assertIn('class="flow"', index)
-            self.assertIn("看演示", index)
             self.assertIn('class="practice-shot"', index)
-            self.assertIn('class="project-card"', index)
+            self.assertIn('class="home-teasers"', index)
             self.assertIn('href="projects/index.html#project-chair-variant"', index)
+            self.assertNotIn('href="paths/index.html"', index)
 
-            # six-entry navigation: six primary links and grouped developer/reference menus
+            # converged primary navigation: home / course library / independent creation
             nav = index[index.index("<nav"):index.index("</nav>")]
-            for target in ("index.html", "courses/index.html", "paths/index.html", "practice/index.html",
-                           "projects/index.html", "learn/index.html"):
+            for target in ("index.html", "courses/index.html", "projects/index.html"):
                 self.assertIn(f'href="{target}"', nav)
+            for retired in ("paths/index.html", "practice/index.html", "learn/index.html"):
+                self.assertNotIn(f'href="{retired}"', nav)
             self.assertIn("<summary>开发者</summary>", nav)
             self.assertIn('href="dev/index.html"', nav)
 
-            # course library cards derive covers/difficulty/load from sources
+            # course library is the single catalogue, with embedded lightweight paths + difficulty filter
             courses = files["courses/index.html"].decode("utf-8")
             self.assertIn("<h1>课程目录</h1>", courses)
+            self.assertIn('class="paths-embed" id="paths"', courses)
+            self.assertIn('.path-mini-grid{display:flex;align-items:flex-start;', courses)
+            self.assertIn('.path-mini{flex:0 0 84%;scroll-snap-align:start}', courses)
+            self.assertIn("家具入门线", courses)
+            self.assertIn('<details class="path-more"><summary>路线说明</summary>', courses)
+            self.assertIn("先做椅子，再做办公桌。", courses)
+            self.assertIn('href="chair/index.html"', courses)
+            self.assertIn('href="desk/index.html"', courses)
+            self.assertIn('id="level-all"', courses)
+            self.assertIn('id="level-beginner"', courses)
+            self.assertIn('id="level-intermediate"', courses)
+            self.assertIn('id="level-advanced"', courses)
+            self.assertIn('data-level="beginner"', courses)
             self.assertIn('id="cat-furniture"', courses)
             self.assertIn('href="#cat-furniture"', courses)
             self.assertIn('class="course-card"', courses)
@@ -802,20 +848,27 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn("认识建模工具", courses)
             self.assertIn("处理复杂结构", courses)
             self.assertIn('class="card-cover fallback"', courses)  # desk has no cover asset yet
+            self.assertNotIn("paths/index.html", courses)
+
+            # old standalone paths URL is a script-free redirect to the course library
+            self.assertIn("paths/index.html", files)
+            paths_redirect = files["paths/index.html"].decode("utf-8")
+            self.assertIn("已合并：课程目录", paths_redirect)
+            self.assertIn('content="0; url=../courses/index.html"', paths_redirect)
 
             # course detail: goals derived from chapter results + three ways to start + checklist
             chair = files["courses/chair/index.html"].decode("utf-8")
-            for marker in ("学习目标", "如何开始", "章节导航", "练习检查清单", "得到一个方块", "尚无发布包"):
+            for marker in ("学习目标", "课程章节", "开始学习", "练习检查清单", "得到一个方块", "尚无发布包"):
                 self.assertIn(marker, chair)
+            self.assertNotIn("如何开始", chair)
+            self.assertNotIn('href="../../paths/index.html"', chair)
 
-            # routes / projects / knowledge hub / developer hub pages
-            paths = files["paths/index.html"].decode("utf-8")
-            self.assertIn("家具入门线", paths)
-            self.assertIn('href="../courses/chair/index.html"', paths)
-            self.assertIn("按顺序跟练。", paths)
+            # compact projects page keeps goal / requirements / checklist / prerequisite link
             projects = files["projects/index.html"].decode("utf-8")
-            for marker in ("改一把椅子", "把椅背改窄。", "保持四腿对称", "椅背宽度正确", "对照课程：斜背椅"):
+            for marker in ("改一把椅子", "把椅背改窄。", "保持四腿对称", "椅背宽度正确",
+                           "先修：", 'href="../courses/chair/index.html"'):
                 self.assertIn(marker, projects)
+            self.assertNotIn("<dt>学习方法</dt>", projects)
             learn = files["learn/index.html"].decode("utf-8")
             self.assertIn("学习中心", learn)
             self.assertIn("怎么开始跟练", learn)
@@ -823,10 +876,17 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn("开发者总览", dev)
             self.assertIn('href="../docs/GUIDE.html"', dev)
             self.assertNotIn('<article class="dev-card"><h3><a href="../learn/index.html">', dev)
+
+            # practice centre lists ready players only, never a second unpublished course catalogue
             practice = files["practice/index.html"].decode("utf-8")
             self.assertIn("跟练中心", practice)
-            self.assertIn("尚未发布线上跟练", practice)
-            self.assertIn('src="../docs/media/covers/chair.webp"', practice)
+            self.assertIn("这里不重复维护未发布课程目录", practice)
+            self.assertNotIn('<details class="unpublished-courses"', practice)
+            self.assertNotIn('id="unpublished-courses"', practice)
+            self.assertNotIn('href="../courses/chair/index.html"', practice)
+            self.assertNotIn('href="../courses/desk/index.html"', practice)
+            self.assertNotIn('class="course-card"', practice)
+            self.assertNotIn("presentation/index.html", practice[practice.index("<main"):practice.index("</main>")])
 
             # every generated page stays script-free and local
             for rel, data in files.items():
@@ -834,11 +894,52 @@ class SiteBuildTest(unittest.TestCase):
                     html = data.decode("utf-8")
                     self.assertNotIn("<script", html, rel)
                     self.assertNotIn('src="http', html, rel)
-            ids, links = parse(index)
-            for href in links:
-                parts = urlsplit(href)
-                if parts.scheme or href.startswith("data:"):
-                    continue
+
+    def test_narrow_docs_tables_and_groups_hub_design_contract(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            (root / "docs/GUIDE.md").write_text(
+                "# 指南\n\n[首页](../README.md) · [说明](LEARN.md)\n\n"
+                "这是指南正文，用来验证开发者文档卡片摘要会自动取自第一段正文。\n\n"
+                "| 列一 | 列二 |\n| --- | --- |\n| 值一 | 很长的值二 |\n",
+                encoding="utf-8")
+            files = site_build.build(root, use_releases=False)
+
+            guide = files["docs/GUIDE.html"].decode("utf-8")
+            self.assertIn('<div class="doc-page">', guide)
+            self.assertIn('<nav class="doc-crumb" aria-label="面包屑">', guide)
+            self.assertIn('<code class="doc-source">docs/GUIDE.md</code>', guide)
+            self.assertIn('<div class="table-scroll" role="region" aria-label="表格" tabindex="0">'
+                          '<table><thead><tr><th>列一</th><th>列二</th></tr></thead>', guide)
+            self.assertIn('<td data-label="列一">值一</td>', guide)
+            self.assertIn('<td data-label="列二">很长的值二</td>', guide)
+            self.assertIn(".table-scroll td::before{content:attr(data-label)", guide)
+            self.assertIn("details.nav-more{position:static", guide)
+            self.assertIn('<div class="nav-docs">', guide)
+            self.assertIn("header.top details.nav-more{position:relative;margin:0;padding:0;border:0", guide)
+            self.assertIn("@media (max-width:980px)", guide)
+
+            dev = files["dev/index.html"].decode("utf-8")
+            self.assertIn('class="hub-head"', dev)
+            self.assertIn('class="doc-grid"', dev)
+            self.assertIn("开发者文档", dev)
+            self.assertIn("这是指南正文", dev)
+            self.assertIn('<summary aria-current="true">开发者</summary>', dev)
+            self.assertEqual(dev.count('class="doc-card"'), 2)  # README + GUIDE, learn hub excluded
+
+            learn = files["learn/index.html"].decode("utf-8")
+            self.assertNotIn('class="doc-crumb"', learn)
+
+            courses = files["courses/index.html"].decode("utf-8")
+            self.assertIn('class="hub-head"', courses)
+            self.assertIn("课程库 · 唯一课程总目录", courses)
+            self.assertIn("独立创作任务", courses)
+            self.assertIn('class="paths-embed" id="paths"', courses)
+            self.assertIn('<details class="path-more"><summary>路线说明</summary>', courses)
+            self.assertIn('id="level-all"', courses)
+            self.assertEqual(courses.count('class="course-card"'), courses.count('class="card-outcome"'))
+            self.assertIn('class="card-cover fallback"', courses)
+            self.assertIn(".course-card .card-cover.fallback{aspect-ratio:auto", courses)
 
     def test_practice_mirror_ready_video_missing_and_unavailable(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -864,7 +965,25 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn("完整在线跟练 · 资产 SHA-256 校验通过", ready["practice/index.html"].decode("utf-8"))
             chair = ready["courses/chair/index.html"].decode("utf-8")
             self.assertIn("打开在线跟练", chair)
-            self.assertIn('href="../../practice/chair/index.html"', chair)
+            self.assertIn('href="../../learn/chair/index.html"', chair)
+            self.assertIn("观看课程成片", chair)
+            practice_ready = ready["practice/index.html"].decode("utf-8")
+            self.assertIn("<h2>可立即跟练 <small>1 门</small></h2>", practice_ready)
+            self.assertIn('href="../learn/chair/index.html"', practice_ready)
+            self.assertNotIn('<details class="unpublished-courses"', practice_ready)
+            self.assertNotIn('id="unpublished-courses"', practice_ready)
+            self.assertNotIn("尚未发布线上跟练", practice_ready)
+            self.assertNotIn("抽屉办公桌", practice_ready)
+            self.assertNotIn('href="../courses/desk/index.html"', practice_ready)
+            self.assertNotIn('class="course-card"', practice_ready)
+            # the verified viewer stays a wrapper shell; only ready courses appear in navigation
+            shell = ready["learn/chair/index.html"].decode("utf-8")
+            self.assertIn('<iframe class="learn-frame" src="../../practice/chair/index.html"', shell)
+            self.assertIn("1 门在线可用", shell)
+            self.assertIn("没有上一门在线课程", shell)
+            self.assertIn("没有下一门在线课程", shell)
+            self.assertNotIn("抽屉办公桌", shell)
+            self.assertNotIn("<script", shell)
 
             # 2) video missing: explicit degraded page instead of a fake complete lesson
             (tag_dir / "lesson.mp4").unlink()
@@ -880,7 +999,12 @@ class SiteBuildTest(unittest.TestCase):
             manifest = json.loads(degraded["site-manifest.json"])
             self.assertEqual(manifest["mirror"]["chair"]["state"], "video_missing")
             self.assertEqual(manifest["mirror"]["chair"]["reason"], "演示视频缺失")
-            self.assertIn("视频缺失 · 降级", degraded["practice/index.html"].decode("utf-8"))
+            # degraded players are explained on the course/practice detail page, never listed as ready
+            practice_degraded = degraded["practice/index.html"].decode("utf-8")
+            self.assertNotIn("视频缺失 · 降级", practice_degraded)
+            self.assertNotIn("可立即跟练 <small>1 门</small>", practice_degraded)
+            self.assertNotIn("learn/chair/index.html", degraded)
+            self.assertIn("还没有完成资产校验的在线跟练页", practice_degraded)
             self.assertIn("在线镜像受限", degraded["courses/chair/index.html"].decode("utf-8"))
 
             # 3) no assets dir / failed download: unavailable state with retry instructions
@@ -893,7 +1017,9 @@ class SiteBuildTest(unittest.TestCase):
             self.assertNotIn("practice/chair/lesson.mp4", missing)
             manifest = json.loads(missing["site-manifest.json"])
             self.assertEqual(manifest["mirror"]["chair"]["state"], "unavailable")
-            self.assertIn("镜像未就绪 · 降级", missing["practice/index.html"].decode("utf-8"))
+            self.assertNotIn("镜像未就绪 · 降级", missing["practice/index.html"].decode("utf-8"))
+            self.assertNotIn("learn/chair/index.html", missing)
+            self.assertIn("镜像未就绪 · 已降级", page)
 
             # 4) hash mismatch is treated as missing, never copied
             (tag_dir / "lesson.mp4").write_bytes(b"corrupted")
@@ -903,6 +1029,137 @@ class SiteBuildTest(unittest.TestCase):
             self.assertEqual(manifest["mirror"]["chair"]["state"], "video_missing")
             self.assertIn("校验失败", manifest["mirror"]["chair"]["reason"])
             self.assertIn("视频缺失 · 已降级", corrupt["practice/chair/index.html"].decode("utf-8"))
+
+    def _split_legacy_html(self, root, cid):
+        source_bytes = (root / "courses" / cid / f"{cid}.json").read_bytes()
+        compiled = viewer_split.compile_course_steps(source_bytes, cid)
+        steps = []
+        timeline_steps = []
+        for index, source in enumerate(compiled["steps"]):
+            keys = str(source["keys"]).replace("Enter", "回车")
+            steps.append({
+                "index": index, "chapter": source["chapter"], "title": source["title"],
+                "keys": keys, "hints": list(source.get("hints") or []),
+                "at": float(index), "d": 0.5,
+            })
+            timeline_steps.append({"start": index * 10, "length": 5})
+        timeline = {"fps": 10, "length": len(steps) * 10, "steps": timeline_steps}
+        data = {
+            "schema": 1, "title": "斜背椅", "chapters": compiled["chapters"],
+            "steps": steps, "stops": [0.1] * len(steps), "total": float(len(steps)),
+            "start_hint": "从空场景和原点游标开始", "geometry": [{}, [], timeline],
+        }
+        geometry_js = "const geometry=" + json.dumps(data["geometry"], separators=(",", ":"), ensure_ascii=False)
+        body = ("<script>" + geometry_js + "\nconst stops=" +
+                json.dumps(data["stops"], separators=(",", ":")) + "\nslider.max=" + str(data["total"]) +
+                "</script>")
+        return viewer_shell.viewer_document(
+            title=data["title"], chapters=data["chapters"], steps=steps,
+            at=[s["at"] for s in steps], lengths=[s["d"] for s in steps],
+            start_hint=data["start_hint"], layout_id="test", layout_fp="0123456789abcdef",
+            body_scripts=body,
+        )
+
+    def test_practice_split_viewer_derives_latest_shell_from_legacy_release_html(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            manifest = json.loads((root / "site.json").read_text(encoding="utf-8"))
+            manifest["practice"]["split_viewer"] = True
+            (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+            entry = self.online_entry(root, "chair", "V1")
+            folder = root / "staging" / "chair-V1"
+            legacy = self._split_legacy_html(root, "chair")
+            (folder / "index.html").write_text(legacy, encoding="utf-8")
+            receipt = json.loads((folder / "build-inputs.json").read_text(encoding="utf-8"))
+            receipt["course_sha256"] = sha256((root / "courses/chair/chair.json").read_bytes()).hexdigest()
+            (folder / "build-inputs.json").write_text(json.dumps(receipt), encoding="utf-8")
+            entry = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")
+            entry["receipt"] = True
+            releases_index.write_index(root / "releases.index.json",
+                                       releases_index.upsert(releases_index.empty_index(), entry))
+            assets = root / "release-assets"
+            tag_dir = assets / entry["tag"]
+            tag_dir.mkdir(parents=True)
+            for name in ("index.html", "lesson.mp4"):
+                (tag_dir / name).write_bytes((folder / name).read_bytes())
+
+            files = site_build.build(root, use_releases=False, release_assets=assets)
+            page = files["practice/chair/index.html"].decode("utf-8")
+            self.assertNotEqual(page.encode("utf-8"), legacy.encode("utf-8"))
+            match = re.search(r'src="(\.\./\.\./_viewer/[0-9a-f]+/player\.js)"', page)
+            self.assertIsNotNone(match, page[:400])
+            self.assertIn(posixpath.normpath(posixpath.join("practice/chair", match.group(1))), files)
+            self.assertIn('<script src="lesson.data.js"></script>', page)
+            self.assertIn('id="movesToggle"', page)
+            self.assertNotIn("const geometry=", page)
+            data_js = files["practice/chair/lesson.data.js"].decode("utf-8")
+            self.assertTrue(data_js.startswith("window.MOTION_LESSON_DATA="))
+            payload = json.loads(data_js[len("window.MOTION_LESSON_DATA="):].rstrip().rstrip(";"))
+            self.assertEqual(payload["title"], "斜背椅")
+            self.assertEqual(len(payload["steps"]), 12)
+            compiled = viewer_split.compile_course_steps(
+                (root / "courses/chair/chair.json").read_bytes(), "chair")
+            self.assertEqual(payload["steps"][0]["hints"], compiled["steps"][0]["hints"])
+            self.assertIn("打开添加菜单", payload["steps"][0]["hints"])
+            self.assertEqual(files["practice/chair/lesson.mp4"], (folder / "lesson.mp4").read_bytes())
+            shared = [rel for rel in files if rel.startswith("_viewer/") and rel.endswith("/viewer.css")]
+            players = [rel for rel in files if rel.startswith("_viewer/") and rel.endswith("/player.js")]
+            self.assertEqual(len(shared), 1)
+            self.assertEqual(len(players), 1)
+            info = json.loads(files["site-manifest.json"])["split"]["chair"]
+            self.assertEqual(info["state"], "split")
+            self.assertIn(info["fingerprint"], page)
+            self.assertEqual(site_build.build(root, use_releases=False, release_assets=assets), files)
+
+            # A non-viewer HTML payload falls back to the untouched published page.
+            (folder / "index.html").write_text("<html><body>legacy fixture</body></html>", encoding="utf-8")
+            (tag_dir / "index.html").write_text("<html><body>legacy fixture</body></html>", encoding="utf-8")
+            entry = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")
+            entry["receipt"] = True
+            releases_index.write_index(root / "releases.index.json",
+                                       releases_index.upsert(releases_index.empty_index(), entry))
+            fallback = site_build.build(root, use_releases=False, release_assets=assets)
+            self.assertEqual(fallback["practice/chair/index.html"], b"<html><body>legacy fixture</body></html>")
+            self.assertNotIn("practice/chair/lesson.data.js", fallback)
+            report = json.loads(fallback["site-manifest.json"])["split"]["chair"]
+            self.assertEqual(report["state"], "fallback")
+            self.assertTrue(report["reason"])
+
+    def test_ready_player_shell_offers_cross_course_navigation_in_path_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            entries = {}
+            assets = root / "release-assets"
+            for course, version, seed in (("chair", "V2", "a"), ("desk", "V1", "b")):
+                entry = self.online_entry(root, course, version, seed)
+                entries[course] = entry
+                source = root / "staging" / f"{course}-{version}"
+                tag_dir = assets / entry["tag"]
+                tag_dir.mkdir(parents=True)
+                for name in ("index.html", "lesson.mp4"):
+                    (tag_dir / name).write_bytes((source / name).read_bytes())
+            index = releases_index.empty_index()
+            for entry in entries.values():
+                index = releases_index.upsert(index, entry)
+            releases_index.write_index(root / "releases.index.json", index)
+            files = site_build.build(root, use_releases=False, release_assets=assets)
+
+            chair = files["learn/chair/index.html"].decode("utf-8")
+            self.assertIn('<iframe class="learn-frame" src="../../practice/chair/index.html"', chair)
+            self.assertIn("2 门在线可用", chair)
+            self.assertIn('href="../desk/index.html">下一门：抽屉办公桌 →</a>', chair)
+            self.assertIn("没有上一门在线课程", chair)
+            self.assertIn("斜背椅 · 当前", chair)
+            self.assertIn('href="../desk/index.html">抽屉办公桌</a>', chair)
+            self.assertNotIn('href="../practice/desk/index.html"', chair)
+            desk = files["learn/desk/index.html"].decode("utf-8")
+            self.assertIn('href="../chair/index.html">← 上一门：斜背椅</a>', desk)
+            self.assertIn("没有下一门在线课程", desk)
+            self.assertIn("2 门在线可用", desk)
+            self.assertIn('href="../../learn/chair/index.html"', files["courses/chair/index.html"].decode("utf-8"))
+            practice = files["practice/index.html"].decode("utf-8")
+            self.assertEqual(practice.count('class="play-card"'), 2)
+            self.assertEqual(practice.count('class="course-card"'), 0)
 
     def write_artifacts_index(self, root, files_by_name, course="chair", version="V1", source=None):
         manifest = json.loads((root / "site.json").read_text(encoding="utf-8"))
@@ -946,8 +1203,10 @@ class SiteBuildTest(unittest.TestCase):
             self.assertEqual(manifest["mirror"]["chair"], {"version": "V1", "state": "ready", "reason": ""})
             self.assertIn("artifacts.index.json", manifest["inputs"])
             self.assertIn("完整在线跟练 · 资产 SHA-256 校验通过", built["practice/index.html"].decode("utf-8"))
+            self.assertIn("learn/chair/index.html", built)
             chair = built["courses/chair/index.html"].decode("utf-8")
             self.assertIn("打开在线跟练", chair)
+            self.assertIn('href="../../learn/chair/index.html"', chair)
             self.assertNotIn("线上发布", chair)  # Release archive is a separate outlet and stays empty
 
             # video missing -> explicit degraded page without broken Release download links
@@ -967,12 +1226,13 @@ class SiteBuildTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 site_build.build(root, use_releases=False)
 
-    def test_home_direction_covers_must_reference_a_visible_course_of_that_category(self):
+    def test_embedded_paths_must_reference_a_visible_course(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_portal_root(tmp)
-            manifest = json.loads((root / "site.json").read_text(encoding="utf-8"))
-            manifest["home"]["direction_covers"] = {"furniture": "ghost"}
-            (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+            paths_file = root / "courses/paths.json"
+            payload = json.loads(paths_file.read_text(encoding="utf-8"))
+            payload["paths"][0]["courses"] = ["chair", "ghost"]
+            paths_file.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
             with self.assertRaises(ValueError):
                 site_build.build(root, use_releases=False)
 
@@ -1065,6 +1325,132 @@ class PresentationPreviewThemeTest(unittest.TestCase):
             self.assertIn("font-size:22px", patched)
 
 
+class LearningFirstCoursePageTest(unittest.TestCase):
+    def test_goblet_page_puts_learning_path_first_and_folds_engineering_evidence(self):
+        files = site_build.build(ROOT, use_releases=False)
+        page = files["courses/goblet/index.html"].decode("utf-8")
+        order = [
+            'id="learning-goals"',
+            'id="course-chapters"',
+            'id="start-learning"',
+            'id="practice-task"',
+            "练习检查清单",
+            'id="releases"',
+            'id="expert-judgment-archive"',
+        ]
+        positions = [page.index(anchor) for anchor in order]
+        self.assertEqual(positions, sorted(positions))
+        self.assertNotIn('<nav class="toc"', page)
+        self.assertNotIn("如何开始", page)
+        self.assertIn("<h2>课程章节 <small>5 章 · 35 步</small></h2>", page)
+        for index in range(1, 6):
+            self.assertEqual(page.count(f'<details id="chapter-{index}"'), 1)
+        self.assertIn('<details id="chapter-1" open>', page)
+        for index in range(2, 6):
+            self.assertNotIn(f'<details id="chapter-{index}" open>', page)
+        # Chapter 1 opens with real steps and its result; collapsed chapters still carry
+        # a one-line real result excerpt from the course source.
+        self.assertIn('id="step-1-1"', page)
+        self.assertIn("添加圆环起底", page)
+        self.assertIn("半径 0.55 m 外翻边，经 0.11 m 高的弧面收到", page)
+        self.assertIn('<span class="chapter-preview">结果：细梗从 z=', page)
+        self.assertIn('半径 0.095 m', page)
+        self.assertEqual(page.count('class="chapter-preview"'), 4)
+        # Full expert evidence is kept, but the archive <details> is closed by default.
+        archive = page.index('<details class="judgment-archive" id="expert-judgment-archive">')
+        tag_end = page.index(">", archive)
+        self.assertNotIn("open", page[archive:tag_end])
+        self.assertIn('id="expert-judgment"', page[archive:])
+        self.assertIn('id="judgment-vessel-mouth-profile"', page[archive:])
+        self.assertIn("goblet-neck-not-pinched", page[archive:])
+        self.assertIn("scripts/judgment_gate.py", page[archive:])
+
+    def test_practice_center_lists_ready_players_only_and_keeps_courses_in_library(self):
+        catalog = json.loads((ROOT / "courses" / "catalog.json").read_text(encoding="utf-8"))["courses"]
+        visible = sorted(cid for cid, entry in catalog.items() if not entry.get("hidden"))
+        files = site_build.build(ROOT, use_releases=False)
+        page = files["practice/index.html"].decode("utf-8")
+        main = page[page.index("<main"):page.index("</main>")]
+        self.assertIn("<h1>跟练中心</h1>", main)
+        self.assertIn("还没有完成资产校验的在线跟练页", main)
+        self.assertNotIn('<details class="unpublished-courses"', main)
+        self.assertNotIn('id="unpublished-courses"', main)
+        self.assertNotIn('class="course-card"', main)
+        self.assertNotIn('class="play-card"', main)
+        self.assertNotIn("<img", main)
+        for cid in visible:
+            self.assertNotIn(f'href="../courses/{cid}/index.html"', main)
+        # every visible course stays discoverable in the single course library
+        courses = files["courses/index.html"].decode("utf-8")
+        for cid in visible:
+            self.assertIn(f'href="{cid}/index.html"', courses)
+        paths = json.loads((ROOT / "courses/paths.json").read_text(encoding="utf-8"))["paths"]
+        for row in paths:
+            self.assertIn(row["title"], courses)
+
+
+class SiteDedupContractTest(unittest.TestCase):
+    def test_retired_docs_page_redirects_and_public_pages_have_unique_metadata(self):
+        files = site_build.build(ROOT, use_releases=False)
+
+        redirect = files["docs/INDEX.html"].decode("utf-8")
+        self.assertIn("<title>已合并：开发者文档 · ", redirect)
+        self.assertIn('<meta name="robots" content="noindex,follow">', redirect)
+        self.assertIn(f'<link rel="canonical" href="https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/dev/index.html">', redirect)
+        self.assertIn('<meta http-equiv="refresh" content="0; url=../dev/index.html">', redirect)
+        self.assertIn('<a href="../dev/index.html">开发者文档</a>', redirect)
+        self.assertNotIn("文档索引与职责边界", redirect)
+
+        sitemap = files["sitemap.xml"].decode("utf-8")
+        self.assertNotIn("docs/INDEX.html", sitemap)
+
+        dev = files["dev/index.html"].decode("utf-8")
+        self.assertIn("文档状态与职责表", dev)
+        self.assertIn("/blob/master/docs/INDEX.md", dev)
+        self.assertNotIn('<h3><a href="../docs/INDEX.html"', dev)
+        self.assertNotIn('href="../docs/INDEX.html"', dev[dev.index("<header"):dev.index("</header>")])
+
+        groups = {}
+        for rel, raw in files.items():
+            if not rel.endswith(".html"):
+                continue
+            text = raw.decode("utf-8")
+            robots = re.search(r'<meta name="robots" content="([^"]*)"', text)
+            if robots and "noindex" in robots.group(1).lower():
+                continue
+            match = re.search(r'<meta name="description" content="([^"]*)">', text)
+            self.assertIsNotNone(match, rel)
+            self.assertTrue(match.group(1).strip(), rel)
+            groups.setdefault(match.group(1), []).append(rel)
+        duplicates = {desc: paths for desc, paths in groups.items() if len(paths) > 1}
+        self.assertEqual(duplicates, {}, "public pages must not share a meta description")
+
+        sys.path.insert(0, str(ROOT / "tools"))
+        import audit_site_dedup
+        report = audit_site_dedup.analyze(files)
+        self.assertTrue(report["summary"]["ok"], report["summary"])
+        self.assertEqual(report["summary"]["duplicate_descriptions"], 0)
+        self.assertEqual(report["summary"]["redirect_pages"], 2)
+        redirect_rows = {row["from"]: row for row in report["redirects"]}
+        for source, target in (("docs/INDEX.html", "dev/index.html"),
+                               ("paths/index.html", "courses/index.html")):
+            row = redirect_rows[source]
+            self.assertTrue(row["ok"], row)
+            self.assertTrue(row["canonical_target"])
+            self.assertEqual(row["to"], target)
+            self.assertIn(target, row["expected_canonical"])
+
+        # Negative sample: refresh target stays correct, but canonical points at another page.
+        wrong = dict(files)
+        wrong["docs/INDEX.html"] = redirect.replace("/dev/index.html\"", "/courses/chair/index.html\"", 1).encode("utf-8")
+        bad_report = audit_site_dedup.analyze(wrong)
+        row = bad_report["redirects"][0]
+        self.assertTrue(row["target_exists"])
+        self.assertFalse(row["canonical_target"])
+        self.assertFalse(row["ok"])
+        self.assertFalse(bad_report["summary"]["ok"])
+
+
 class MirrorEntryMergeTest(unittest.TestCase):
     def test_newer_version_wins_across_outlets_and_artifacts_win_ties(self):
         release = {"chair": {"course": "chair", "version": "V2", "from": "release"}}
@@ -1084,5 +1470,76 @@ class MirrorEntryMergeTest(unittest.TestCase):
         self.assertEqual(merged["chair"]["from"], "artifact")
 
 
+
+
+class CoverSourceContractTest(unittest.TestCase):
+    def test_repo_cover_wins_otherwise_uses_verified_mirror_poster(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            plan = SimpleNamespace(root=root, assets={}, mirror={
+                "nightstand": {"state": "ready", "roles": {"poster": {"status": "ok", "name": "cover.jpg"}}},
+                "shelf": {"state": "ready", "roles": {"poster": {"status": "missing", "name": ""}}},
+            })
+            self.assertEqual(site_build.cover_src(plan, "practice/index.html", "nightstand"),
+                             "nightstand/cover.jpg")
+            self.assertIsNone(site_build.cover_src(plan, "practice/index.html", "shelf"))
+            markup = site_build.cover_html(plan, "practice/index.html", "nightstand", "床头柜", "家具", "nightstand/index.html")
+            self.assertIn('src="nightstand/cover.jpg"', markup)
+            fallback = site_build.cover_html(plan, "practice/index.html", "shelf", "书架", "家具", "shelf/index.html")
+            self.assertIn("card-cover fallback", fallback)
+
+            repo_cover = root / "docs/media/covers/nightstand.webp"
+            repo_cover.parent.mkdir(parents=True)
+            repo_cover.write_bytes(b"RIFF0000WEBP")
+            self.assertEqual(site_build.cover_src(plan, "practice/index.html", "nightstand"),
+                             "../docs/media/covers/nightstand.webp")
+            self.assertIn("docs/media/covers/nightstand.webp", plan.assets)
+
+
+
+class MirrorBudgetContractTest(unittest.TestCase):
+    def _mirror(self, size):
+        return {
+            "state": "ready",
+            "version": "V1",
+            "reason": "",
+            "entry": {
+                "course": "x", "version": "V1", "tag": "course-x-V1",
+                "assets": {
+                    "index.html": {"size": size, "sha256": "a" * 64},
+                    "lesson.mp4": {"size": 0, "sha256": "b" * 64},
+                },
+                "viewer": {"html": "index.html", "video": "lesson.mp4"},
+                "files": {"index.html": "https://example.invalid/index.html",
+                          "lesson.mp4": "https://example.invalid/lesson.mp4"},
+            },
+            "roles": {},
+        }
+
+    def test_budget_keeps_fitting_prefix_and_marks_overflow_as_release_only(self):
+        from types import SimpleNamespace
+        budget_mb = 100 / (1024 * 1024)
+        plan = SimpleNamespace(
+            root=ROOT, paths_conf=None, course_ids=["alpha", "beta", "gamma"],
+            course_out={cid: f"courses/{cid}/index.html" for cid in ("alpha", "beta", "gamma")},
+            practice_conf={"mirror_budget_mb": budget_mb},
+            mirror={"alpha": self._mirror(60), "beta": self._mirror(50), "gamma": self._mirror(30)},
+        )
+        infos = {cid: {"id": cid, "hidden": False, "title": cid, "steps": 1, "chapters": [],
+                       "summary": "", "subtitle": ""} for cid in plan.course_ids}
+        site_build.apply_mirror_budget(plan, infos)
+        self.assertEqual(plan.mirror["alpha"]["state"], "ready")
+        self.assertEqual(plan.mirror["gamma"]["state"], "ready")
+        self.assertEqual(plan.mirror["beta"]["state"], "unavailable")
+        self.assertTrue(plan.mirror["beta"]["mirror_excluded"])
+        self.assertIn("镜像预算", plan.mirror["beta"]["reason"])
+        self.assertIn("离线包与成片仍可从 GitHub Release 下载", plan.mirror["beta"]["reason"])
+
+    def test_invalid_budget_is_rejected(self):
+        from types import SimpleNamespace
+        plan = SimpleNamespace(practice_conf={"mirror_budget_mb": 0})
+        with self.assertRaises(ValueError):
+            site_build.mirror_budget_bytes(plan)
 if __name__ == "__main__":
     unittest.main()

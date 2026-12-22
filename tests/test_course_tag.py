@@ -42,6 +42,7 @@ class ParseTagTest(unittest.TestCase):
         self.assertEqual(course_tag.parse_tag("course-tshirt-d-V2.1"),
                          {"tag": "course-tshirt-d-V2.1", "course": "tshirt-d", "version": "V2.1"})
         self.assertEqual(course_tag.parse_tag("course-goblet-V10")["version"], "V10")
+        self.assertEqual(course_tag.parse_tag("course-goblet_cavity-V1")["course"], "goblet_cavity")
 
     def test_rejects_non_release_tag_forms(self):
         for bad in [

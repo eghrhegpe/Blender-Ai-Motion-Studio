@@ -96,6 +96,40 @@ class RenderFeedTest(unittest.TestCase):
         self.assertTrue(pipe.closed)
         process.wait.assert_called_once_with()
 
+
+
+    def test_frame_hashes_are_recorded_in_stream_order_for_both_paths(self):
+        import hashlib
+
+        frames = [bytes([n]) * 3 for n in range(5)]
+        expected = [hashlib.sha256(raw).hexdigest() for raw in frames]
+        for overlap in (False, True):
+            with self.subTest(overlap=overlap):
+                written = []
+
+                class Sink:
+                    closed = False
+
+                    def write(self, data):
+                        written.append(bytes(data))
+                        return len(data)
+
+                    def close(self):
+                        self.closed = True
+
+                process = Mock()
+                process.stdin = Sink()
+                process.wait.return_value = 0
+                recorded = []
+                stats = {}
+                with patch.object(render_feed.subprocess, "Popen", return_value=process):
+                    render_feed.feed_encoder(
+                        ["fake"], lambda n: memoryview(frames[n]), len(frames), lambda _: None,
+                        stats=stats, overlap=overlap, frame_hashes=recorded)
+                self.assertEqual(recorded, expected)
+                self.assertEqual(b"".join(written), b"".join(frames))
+                self.assertIn("raw_hash_s", stats)
+
     def test_overlapped_producer_failure_stops_child_before_writer_join(self):
         fake = [sys.executable, "-c", "import time; time.sleep(5)"]
         failure = ValueError("failed drawing next frame")
@@ -205,6 +239,12 @@ class RenderFeedTest(unittest.TestCase):
                 render_feed.feed_encoder(["fake"], fail, 1, lambda _: None)
         self.assertIs(error.exception, failure)
         process.wait.assert_called_once_with()
+
+
+    def test_encoder_overlap_is_on_by_default_with_explicit_opt_out(self):
+        self.assertTrue(render_feed.encoder_overlap_enabled({}))
+        self.assertTrue(render_feed.encoder_overlap_enabled({"MOTION_STUDIO_ENCODER_OVERLAP": "1"}))
+        self.assertFalse(render_feed.encoder_overlap_enabled({"MOTION_STUDIO_ENCODER_OVERLAP": "0"}))
 
 
 if __name__ == "__main__":

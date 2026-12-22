@@ -272,6 +272,9 @@ MASTER_WIDTH, MASTER_HEIGHT = 1440, 810
 MASTER_VIEWPORT_WIDTH = 960
 SHARE_GIF_WIDTH = 480
 SHARE_VERT_WIDTH, SHARE_VERT_HEIGHT = 1080, 1920
+SHARE_SQUARE_WIDTH = SHARE_SQUARE_HEIGHT = 1080
+SHARE_SQUARE_STAGE_HEIGHT = 880
+SHARE_SQUARE_CROP = (0, 14, 960, 782)  # x, y, w, h from the 960x810 viewport
 
 MASTER_REGIONS = {
     "model_viewport": {
@@ -418,6 +421,22 @@ class VerticalLayout:
     hint: Optional[TextSlot]
     footer: TextSlot
     key_radius_factor: float = 1.5
+
+
+@dataclass(frozen=True)
+class SquareLayout:
+    plan: ResolvedPlan
+    width: int
+    height: int
+    header_title: TextSlot
+    counter: TextSlot
+    progress_track: Tuple[float, float, float, float]
+    progress_fill: Tuple[float, float, float, float]
+    title: TextSlot
+    keys: Tuple[KeyCapsule, ...]
+    hint: Optional[TextSlot]
+    footer: TextSlot
+    key_radius_factor: float = 0.55
 
 
 @dataclass(frozen=True)
@@ -602,6 +621,10 @@ def compact_layout(step, local, total, width=SHARE_GIF_WIDTH, geo=None,
     avail = w - 2 * pad - counter_width - 12 * k
     title_size = _fit_actual_font(title_text, 22 * k, 8 * k, avail, measure, pixel_size, True, 1)
     title_width = measure(title_text, title_size, True)
+    if title_width > avail + 1e-6:
+        raise LayoutError(
+            f"P1 region 'title_row' does not fit at minimum title size: "
+            f"{title_width:g}px > {avail:g}px; layout infeasible")
 
     cy = stage_h + pad + title_h + gap
     key_size = 18 * k
@@ -625,6 +648,11 @@ def compact_layout(step, local, total, width=SHARE_GIF_WIDTH, geo=None,
         if state == "active":
             active_hint = hint
         x += cw_key
+    usable = w - 2 * pad
+    if x - pad > usable + 0.5:
+        raise LayoutError(
+            f"P1 region 'key_row' does not fit at minimum key size: "
+            f"{x - pad:g}px > {usable:g}px; layout infeasible")
 
     hy = cy + cap_h + gap2 + hint_h / 2
     hint = None
@@ -633,6 +661,10 @@ def compact_layout(step, local, total, width=SHARE_GIF_WIDTH, geo=None,
                                      measure, pixel_size, False, 1)
         hint = TextSlot(active_hint, pad, hy, hint_size, False, "lm",
                         measure(active_hint, hint_size, False))
+        if hint.width > usable + 1e-6:
+            raise LayoutError(
+                f"P2 region 'hint_row' does not fit at minimum hint size: "
+                f"{hint.width:g}px > {usable:g}px; layout infeasible")
 
     regions = {
         "stage": _box_region([0, 0, w, stage_h], "P0", "主视频 960×810 视口裁切缩放的模型舞台",
@@ -685,6 +717,10 @@ def vertical_layout(step, local, total, meta, stage_width=SHARE_VERT_WIDTH,
     title_size = _fit_actual_font(title_text, 68, 40, usable, measure, pixel_size, True, 2)
     title = TextSlot(title_text, left, title_y, title_size, True, "lm",
                      measure(title_text, title_size, True))
+    if title.width > usable + 1e-6:
+        raise LayoutError(
+            f"P1 region 'step_title' does not fit at minimum title size: "
+            f"{title.width:g}px > {usable:g}px; layout infeasible")
     keys_start = stage_bottom + 128
 
     states = key_states(step, local)
@@ -695,6 +731,10 @@ def vertical_layout(step, local, total, meta, stage_width=SHARE_VERT_WIDTH,
     active_hint = None
     for key, state, hint in states:
         cw = max(cap_h * 1.05, measure(key, key_size, True) + 40)
+        if cw > usable + 1e-6:
+            raise LayoutError(
+                f"P1 region 'key_grid' key {key!r} is wider than the usable row: "
+                f"{cw:g}px > {usable:g}px; layout infeasible")
         if x > left and x + cw > left + usable:
             x = left
             key_y += cap_h + row_gap
@@ -709,12 +749,25 @@ def vertical_layout(step, local, total, meta, stage_width=SHARE_VERT_WIDTH,
         hint_size = _fit_actual_font(active_hint, 46, 28, usable, measure, pixel_size, True, 2)
         hint = TextSlot(active_hint, left, y, hint_size, True, "lm",
                         measure(active_hint, hint_size, True))
+        if hint.width > usable + 1e-6:
+            raise LayoutError(
+                f"P2 region 'active_hint' does not fit at minimum hint size: "
+                f"{hint.width:g}px > {usable:g}px; layout infeasible")
     footer = TextSlot("材质为效果预览 · 工程保留白模", left, 1610, 28, False, "lm",
                       measure("材质为效果预览 · 工程保留白模", 28, False))
 
     key_grid_w = usable
     key_grid_h = max(1, max((kb.y + kb.height for kb in keys), default=keys_start) - keys_start)
     hint_h = 46
+    footer_top = 1596
+    key_bottom = max((kb.y + kb.height for kb in keys), default=keys_start)
+    hint_bottom = (hint.y + hint_h / 2) if hint else 0
+    if key_bottom > footer_top + 1e-6:
+        raise LayoutError(
+            f"P1 region 'key_grid' collides with footer: key bottom {key_bottom:g}px > footer top {footer_top}px")
+    if hint_bottom > footer_top + 1e-6:
+        raise LayoutError(
+            f"P2 region 'active_hint' collides with footer: hint bottom {hint_bottom:g}px > footer top {footer_top}px")
     regions = {
         "stage": _box_region([0, stage_top, stage_width, stage_height], "P0",
                              "主视频裁切舞台（1080×911）",
@@ -739,6 +792,109 @@ def vertical_layout(step, local, total, meta, stage_width=SHARE_VERT_WIDTH,
                               notes="Vertical share layout computed by render_plan.vertical_layout")
     return VerticalLayout(
         plan=plan, header_title=header_title, counter=counter,
+        progress_track=progress_track, progress_fill=progress_fill,
+        title=title, keys=tuple(keys), hint=hint, footer=footer,
+    )
+
+
+def square_layout(step, local, total, meta, stage_width=SHARE_SQUARE_WIDTH,
+                  stage_height=SHARE_SQUARE_STAGE_HEIGHT, measure=None, pixel_size=None):
+    """Resolve the 1080x1080 square share layout (independent from compact/vertical)."""
+    _require_measure(measure)
+    pixel_size = pixel_size or (lambda size, bold=True: size)
+    w, h = SHARE_SQUARE_WIDTH, SHARE_SQUARE_HEIGHT
+    left = right = 48
+    usable = w - left - right
+    chapter = meta["chapters"][step["chapter"]]
+    header_text = meta["title"] + "  /  " + chapter
+    counter_text = f"{step['index'] + 1:02d} / {total}"
+    header_title = TextSlot(header_text, left, 910, 22, True, "lm",
+                            measure(header_text, 22, True))
+    counter = TextSlot(counter_text, w - right, 910, 20, False, "rm",
+                       measure(counter_text, 20, False))
+
+    bar_w = usable
+    frac = (step["index"] + (local + 1) / step["length"]) / total
+    fill_w = max(6, round(bar_w * frac))
+    progress_track = (left, 886, bar_w, 4)
+    progress_fill = (left, 886, fill_w, 4)
+
+    title_text = step["title"]
+    title_avail = usable - counter.width - 18
+    title_size = _fit_actual_font(title_text, 38, 24, title_avail,
+                                  measure, pixel_size, True, 1)
+    title = TextSlot(title_text, left, 948, title_size, True, "lm",
+                     measure(title_text, title_size, True))
+    if title.width > title_avail + 1e-6:
+        raise LayoutError(
+            f"P1 region 'title_row' does not fit at minimum title size: "
+            f"{title.width:g}px > {title_avail:g}px; layout infeasible")
+
+    states = key_states(step, local)
+    cap_h, gap = 56, 16
+    key_size = 32
+    while key_size > 18:
+        widths = [max(cap_h * 0.95, measure(key, key_size, True) + 28) for key, _, _ in states]
+        if sum(widths) + gap * max(0, len(states) - 1) <= usable:
+            break
+        key_size -= 1
+    widths = [max(cap_h * 0.95, measure(key, key_size, True) + 28) for key, _, _ in states]
+    needed = sum(widths) + gap * max(0, len(states) - 1)
+    if needed > usable + 1e-6:
+        raise LayoutError(
+            f"P1 region 'key_row' does not fit at minimum key size: "
+            f"{needed:g}px > {usable:g}px; layout infeasible")
+    x = left
+    keys = []
+    active_hint = None
+    for j, ((key, state, hint), cw_key) in enumerate(zip(states, widths)):
+        separator = None
+        if j:
+            separator = TextSlot("›", x + 3, 1000, 26, False, "lm")
+            x += gap
+        keys.append(KeyCapsule(key, state, hint, x, 972, cw_key, cap_h, key_size, separator))
+        if state == "active":
+            active_hint = hint
+        x += cw_key
+
+    hint = None
+    if active_hint:
+        hint_size = _fit_actual_font(active_hint, 26, 16, usable,
+                                     measure, pixel_size, True, 1)
+        hint = TextSlot(active_hint, left, 1042, hint_size, True, "lm",
+                        measure(active_hint, hint_size, True))
+        if hint.width > usable + 1e-6:
+            raise LayoutError(
+                f"P2 region 'hint_row' does not fit at minimum hint size: "
+                f"{hint.width:g}px > {usable:g}px; layout infeasible")
+    footer = TextSlot("材质为效果预览 · 工程保留白模", left, 1068, 18, False, "lm",
+                      measure("材质为效果预览 · 工程保留白模", 18, False))
+
+    regions = {
+        "stage": _box_region([0, 0, stage_width, stage_height], "P0",
+                             "主视频视口中心裁切缩放舞台（960×782 -> 1080×880）",
+                             min_size=[540, 440]),
+        "stage_rule": _box_region([0, stage_height, w, 2], "P3",
+                                  "舞台与文字区之间的分隔线"),
+        "progress_bar": _box_region([left, 886, usable, 4], "P3", "全片进度条"),
+        "header_row": _box_region([left, 896, usable, 28], "P2",
+                                  "课程标题 / 章节名（左）与步骤计数（右）",
+                                  "shrink", font_size=22),
+        "title_row": _box_region([left, 928, usable, 40], "P1", "当前步骤标题",
+                                 "shrink", font_size=title_size),
+        "key_row": _box_region([left, 972, usable, cap_h], "P1",
+                               "按键胶囊单行（活跃/已完成/下一步状态）", "shrink",
+                               font_size=key_size),
+        "hint_row": _box_region([left, 1028, usable, 28], "P2", "当前活跃按键提示",
+                                "shrink", font_size=(hint.font_size if hint else 26)),
+        "footer": _box_region([left, 1058, usable, 22], "P3",
+                              "固定页脚说明：材质为效果预览 · 工程保留白模",
+                              font_size=18),
+    }
+    plan = _plan_from_regions("share-square-1080x1080", "share_square", w, h, regions,
+                              notes="Square share layout computed by render_plan.square_layout")
+    return SquareLayout(
+        plan=plan, width=w, height=h, header_title=header_title, counter=counter,
         progress_track=progress_track, progress_fill=progress_fill,
         title=title, keys=tuple(keys), hint=hint, footer=footer,
     )
@@ -882,4 +1038,175 @@ def op_hud_layout(step, cue, measure, plan=None):
         status=status, status_pos=(tx, y + 57),
         status_font_size=_fit_raw_font(status, 15, 11, limit, measure, False),
         confirm=confirm,
+    )
+
+# ============================================================================
+# Phase C: web player layout contract (CSS variables + static fallback regions).
+# The page keeps its DOM/CSS/JS interaction; page.py injects the CSS variables
+# produced here and viewer.css consumes them via var(--layout-*).
+# ============================================================================
+
+WEB_LAYOUT_FACTS = {
+    "id": "web-player-responsive",
+    "reference_width": 1440,
+    "reference_height": 1000,
+    "max_page_width": 1900,
+    "page_padding_x": "3vw",
+    "base_font_px": 15,
+    "breakpoints": {"stack": 950, "compact": 550},
+    "header_height": 82,
+    "header_compact_height": 60,
+    "header_gap": 24,
+    "header_mobile_gap": 6,
+    "pair_gap": 16,
+    "section_radius": 13,
+    "bar_min_height": 50,
+    "bar_padding_x": 16,
+    "bar_padding_x_compact": 9,
+    "bar_padding_y": 6,
+    "controls_gap": 10,
+    "controls_gap_compact": 5,
+    "button_padding": "10px 14px",
+    "button_padding_compact": "7px",
+    "stage_aspect": "16/9",
+    "scrub_margin": "17px 0",
+    "aside_gap": 9,
+    "aside_margin": "22px 0 12px",
+}
+
+
+def web_layout_facts():
+    """Return a copy of the responsive web layout tokens (pure data)."""
+    facts = dict(WEB_LAYOUT_FACTS)
+    facts["breakpoints"] = dict(WEB_LAYOUT_FACTS["breakpoints"])
+    return facts
+
+
+def web_player_fallback_regions():
+    """Static fallback facts for the web player at the 1440px reference width.
+
+    The collector may overlay real measured boxes; these fallbacks let the
+    contract and tests validate without launching a browser.
+    """
+    return {
+        "header": {
+            "rect": [43.2, 0, 1353.6, 82], "priority": "P2",
+            "overflow": "wrap", "content": "站点标题、课程标题、播放设置、步骤跳转、总进度",
+            "min_size": [320, 44], "font_size": 22.05,
+            "notes": "viewer.css: header{height:var(--layout-header-h);gap:var(--layout-header-gap)}; ≤950px 变 60px 并隐藏英文眉题",
+        },
+        "demo_video": {
+            "rect": [44.2, 133, 666.8, 375.1], "priority": "P0",
+            "overflow": "clip", "content": "操作演示视频（共享时间轴驱动）",
+            "min_size": [240, 135],
+            "notes": "viewer.css: .pair{grid-template-columns:1fr 1fr;gap:var(--layout-pair-gap)}; video aspect-ratio:var(--layout-stage-aspect)",
+        },
+        "model_stage": {
+            "rect": [729, 133, 666.8, 375.1], "priority": "P0",
+            "overflow": "clip", "content": "三维跟练视口（Canvas / Three.js）",
+            "min_size": [240, 135],
+            "notes": "viewer.css: .stage{aspect-ratio:var(--layout-stage-aspect)}; ≤950px 两列 stack 为单列",
+        },
+        "operation_bar": {
+            "rect": [43.2, 82, 668.8, 51], "priority": "P2",
+            "overflow": "wrap", "content": "左：操作演示/时钟；右：自动聚焦/前/后/单独看/线框/复位",
+            "min_size": [220, 36], "font_size": 15,
+            "notes": "viewer.css: .bar{min-height:var(--layout-bar-min-h);padding:var(--layout-bar-pad-y) var(--layout-bar-pad-x)}; 按钮 flex-wrap",
+        },
+        "timeline_scrub": {
+            "rect": [43.2, 526.1, 1353.6, 16], "priority": "P1",
+            "overflow": "clip", "content": "共享时间轴（拖动/逐帧）", "min_size": [240, 16],
+            "notes": "viewer.css: #scrub{width:100%;margin:var(--layout-scrub-margin)}",
+        },
+        "transport_controls": {
+            "rect": [43.2, 559.1, 1353.6, 42], "priority": "P1",
+            "overflow": "wrap", "content": "播放控制、速度、当前步骤、按键序列", "min_size": [320, 36],
+            "font_size": 15,
+            "notes": "viewer.css: .controls{display:flex;flex-wrap:wrap;gap:var(--layout-controls-gap)}",
+        },
+        "step_catalog": {
+            "rect": [43.2, 623.1, 1353.6, 78], "priority": "P2",
+            "overflow": "wrap", "content": "章节与步骤目录（横向滚动）", "min_size": [320, 60],
+            "notes": "viewer.css: aside{display:flex;gap:var(--layout-aside-gap);overflow:auto;margin:var(--layout-aside-margin)}",
+        },
+        "footer": {
+            "rect": [43.2, 713.1, 1353.6, 26], "priority": "P3",
+            "overflow": "wrap", "content": "操作提示与免责声明", "min_size": [240, 24], "font_size": 15,
+            "notes": "viewer.css: footer{line-height:2;margin-bottom:18px}",
+        },
+        "played_settings_panel": {
+            "rect": [43.2, 185, 1353.6, 168], "priority": "P2", "overflow": "wrap",
+            "content": "播放设置弹层（显示字号/高对比/隐藏提示/速度），默认 hidden",
+            "min_size": [320, 120], "font_size": 15,
+            "notes": "viewer.css: .settings grid auto-fit minmax(190px,1fr); 测量时不占布局高度",
+        },
+    }
+
+
+def web_layout_spec():
+    """Static responsive-web LayoutSpec (fallback reference geometry)."""
+    facts = web_layout_facts()
+    return {
+        "schema": SCHEMA,
+        "id": facts["id"],
+        "surface": "web_player",
+        "canvas": {"w": facts["reference_width"], "h": facts["reference_height"]},
+        "theme": "lesson.meta.json theme (CSS variables)",
+        "source": "engine/page.py, engine/viewer.css, engine/presentation.py",
+        "notes": "Web 布局由 CSS grid/flex + 950/550px 媒体查询解析；CSS 变量由 render_plan.web_layout_css() 生成。",
+        "metadata": {
+            "breakpoints": facts["breakpoints"],
+            "tokens": {k: facts[k] for k in (
+                "max_page_width", "page_padding_x", "base_font_px", "header_height",
+                "header_compact_height", "header_gap", "header_mobile_gap", "pair_gap",
+                "section_radius", "bar_min_height", "bar_padding_x", "bar_padding_x_compact",
+                "bar_padding_y", "controls_gap", "controls_gap_compact", "button_padding",
+                "button_padding_compact", "stage_aspect", "scrub_margin", "aside_gap",
+                "aside_margin")},
+        },
+        "regions": web_player_fallback_regions(),
+    }
+
+
+def web_layout_plan():
+    return resolve(web_layout_spec())
+
+
+def web_layout_css(facts=None):
+    """Render the web layout tokens as :root CSS variables + breakpoint overrides."""
+    f = facts or WEB_LAYOUT_FACTS
+    px = lambda value: f"{value:g}px" if isinstance(value, (int, float)) else str(value)
+    bp = f["breakpoints"]
+
+    def rule(items):
+        return "".join(f"{name}:{value};" for name, value in items)
+
+    base = [
+        ("--layout-page-max", px(f["max_page_width"])),
+        ("--layout-page-pad-x", f["page_padding_x"]),
+        ("--layout-header-h", px(f["header_height"])),
+        ("--layout-header-gap", px(f["header_gap"])),
+        ("--layout-pair-gap", px(f["pair_gap"])),
+        ("--layout-section-radius", px(f["section_radius"])),
+        ("--layout-bar-min-h", px(f["bar_min_height"])),
+        ("--layout-bar-pad-x", px(f["bar_padding_x"])),
+        ("--layout-bar-pad-y", px(f["bar_padding_y"])),
+        ("--layout-controls-gap", px(f["controls_gap"])),
+        ("--layout-button-pad", f["button_padding"]),
+        ("--layout-stage-aspect", f["stage_aspect"]),
+        ("--layout-scrub-margin", f["scrub_margin"]),
+        ("--layout-aside-gap", px(f["aside_gap"])),
+        ("--layout-aside-margin", f["aside_margin"]),
+    ]
+    tablet = [
+        ("--layout-header-h", px(f["header_compact_height"])),
+        ("--layout-bar-pad-x", px(f["bar_padding_x_compact"])),
+        ("--layout-controls-gap", px(f["controls_gap_compact"])),
+        ("--layout-button-pad", f["button_padding_compact"]),
+    ]
+    mobile = [("--layout-header-gap", px(f["header_mobile_gap"]))]
+    return (
+        f":root{{{rule(base)}}}"
+        f"@media(max-width:{px(bp['stack'])}){{:root{{{rule(tablet)}}}}}"
+        f"@media(max-width:{px(bp['compact'])}){{:root{{{rule(mobile)}}}}}"
     )

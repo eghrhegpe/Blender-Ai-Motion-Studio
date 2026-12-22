@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "date": "2026-12-22",
+  "http_site": {
+    "goblet-1070": {
+      "title": "高脚花器",
+      "steps": 35,
+      "chapters": 5,
+      "errorHidden": true,
+      "overflowX": false,
+      "shared": [
+        "http://127.0.0.1:40119/_viewer/9ea2eeaa29e8/viewer.css",
+        "http://127.0.0.1:40119/practice/goblet/lesson.data.js",
+        "http://127.0.0.1:40119/_viewer/9ea2eeaa29e8/player.js"
+      ],
+      "dataSchema": 1,
+      "geoLen": 3
+    },
+    "goblet-390": {
+      "title": "高脚花器",
+      "steps": 35,
+      "chapters": 5,
+      "errorHidden": true,
+      "overflowX": false,
+      "shared": [
+        "http://127.0.0.1:40119/_viewer/9ea2eeaa29e8/viewer.css",
+        "http://127.0.0.1:40119/practice/goblet/lesson.data.js",
+        "http://127.0.0.1:40119/_viewer/9ea2eeaa29e8/player.js"
+      ],
+      "dataSchema": 1,
+      "geoLen": 3
+    },
+    "skirt-1070": {
+      "steps": 76,
+      "geoLen": 4,
+      "err": true,
+      "overflowX": false
+    }
+  },
+  "file_split": {
+    "goblet-1070": {
+      "info": {
+        "title": "高脚花器",
+        "steps": 35,
+        "chapters": 5,
+        "progress": "01 / 35",
+        "current": "添加圆环起底",
+        "keys": "Shift+A → 网格 → 圆环",
+        "errorHidden": true,
+        "overflowX": false,
+        "canvas": {
+          "w": 493,
+          "h": 277
+        },
+        "videoDuration": 103.2,
+        "step": "-1",
+        "geoLen": 3
+      },
+      "moves": {
+        "rows": 35,
+        "chapters": 5,
+        "overflowX": false
+      }
+    },
+    "goblet-390": {
+      "info": {
+        "title": "高脚花器",
+        "steps": 35,
+        "chapters": 5,
+        "progress": "01 / 35",
+        "current": "添加圆环起底",
+        "keys": "Shift+A → 网格 → 圆环",
+        "errorHidden": true,
+        "overflowX": false,
+        "canvas": {
+          "w": 365,
+          "h": 205
+        },
+        "videoDuration": 103.2,
+        "step": "-1",
+        "geoLen": 3
+      },
+      "moves": {
+        "rows": 35,
+        "chapters": 5,
+        "overflowX": false
+      }
+    },
+    "skirt-1070": {
+      "info": {
+        "title": "JK 百褶裙",
+        "steps": 76,
+        "chapters": 9,
+        "progress": "00 / 76",
+        "current": "从空场景开始",
+        "keys": "",
+        "errorHidden": true,
+        "overflowX": false,
+        "canvas": {
+          "w": 493,
+          "h": 277
+        },
+        "videoDuration": 190.566667,
+        "step": "-1",
+        "geoLen": 4
+      },
+      "moves": {
+        "rows": 76,
+        "chapters": 9,
+        "overflowX": false
+      }
+    },
+    "skirt-390": {
+      "info": {
+        "title": "JK 百褶裙",
+        "steps": 76,
+        "chapters": 9,
+        "progress": "00 / 76",
+        "current": "从空场景开始",
+        "keys": "",
+        "errorHidden": true,
+        "overflowX": false,
+        "canvas": {
+          "w": 365,
+          "h": 205
+        },
+        "videoDuration": 190.566667,
+        "step": "-1",
+        "geoLen": 4
+      },
+      "moves": {
+        "rows": 76,
+        "chapters": 9,
+        "overflowX": false
+      }
+    }
+  },
+  "error_guard": {
+    "fixture": "packed geometry ref=999",
+    "detail": "课程数据几何池无效。",
+    "header_display": "none",
+    "main_display": "none",
+    "pageerrors": []
+  }
+}

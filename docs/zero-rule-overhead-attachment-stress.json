@@ -1,0 +1,265 @@
+{
+  "schema": 1,
+  "purpose": "zero-rule round-10 overhead-attachment contact-chain relation (supplementary structural code)",
+  "training": false,
+  "mode": "shadow",
+  "blocking": false,
+  "base_root": "/tmp/zero_round4",
+  "blind_root": "/tmp/zero_round8",
+  "tested_code_sha256": {
+    "engine/zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
+    "engine/zero_rule_l2.py": "e64e96e698cbb8bc1d3e42baad27e77394d40c9de5e9e3e54c5c6a16a467fe22",
+    "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
+    "scripts/zero_rule_overhead_attachment_stress.py": "519316850d9501d9cad726fe7e68ac4b430f3b9cf58bb8424018f002f8ff65fa"
+  },
+  "forbidden_token_hits": [],
+  "thresholds_unchanged": {
+    "PLATE_ASPECT_MAX": 0.15,
+    "THIN_ASPECT_MIN": 0.02,
+    "HORIZONTAL_PLATE_MAX": 0.15,
+    "THIN_WALL_RATIO_MIN": 0.015,
+    "GROUND_FRAC": 0.02,
+    "CONTACT_FRAC": 0.01,
+    "NEAR_GAP_FACTOR": 5.0
+  },
+  "summary": {
+    "structured_cases": 7,
+    "structured_expectations_met": 7,
+    "states_observed": [
+      "fail",
+      "not_applicable",
+      "pass",
+      "uncertain"
+    ],
+    "known_structural_fail": 0,
+    "blind_structural_fail": 0,
+    "forbidden_token_hits": 0
+  },
+  "structured_rows": [
+    {
+      "case": "suspended_board_baseline",
+      "overhead_status": "pass",
+      "expected_overhead_status": "pass",
+      "overhead_passed_expectation": true,
+      "existing_structural": {
+        "bearing_surface": "pass",
+        "support_structure": "not_applicable",
+        "part_connection": "not_applicable",
+        "grounding": "not_applicable"
+      },
+      "overhead_members": [
+        "part_2",
+        "part_3",
+        "part_4"
+      ],
+      "unanchored_groups": [],
+      "applicability": "contact_chain_above_bearing",
+      "blocking": false
+    },
+    {
+      "case": "suspended_overhead_near_gap_0.05",
+      "overhead_status": "uncertain",
+      "expected_overhead_status": "uncertain",
+      "overhead_passed_expectation": true,
+      "existing_structural": {
+        "bearing_surface": "pass",
+        "support_structure": "not_applicable",
+        "part_connection": "not_applicable",
+        "grounding": "not_applicable"
+      },
+      "overhead_members": [
+        "part_2",
+        "part_3",
+        "part_4"
+      ],
+      "unanchored_groups": [
+        {
+          "members": [
+            "part_2",
+            "part_3",
+            "part_4"
+          ],
+          "anchored": false,
+          "nearest_member": "part_2",
+          "nearest_bearing": "part_1",
+          "gap_m": 0.05,
+          "method": "triangle_bvh",
+          "relation": "near_gap"
+        }
+      ],
+      "applicability": "contact_chain_above_bearing_gap_within_near_band",
+      "blocking": false
+    },
+    {
+      "case": "suspended_overhead_far_gap_0.30",
+      "overhead_status": "fail",
+      "expected_overhead_status": "fail",
+      "overhead_passed_expectation": true,
+      "existing_structural": {
+        "bearing_surface": "pass",
+        "support_structure": "not_applicable",
+        "part_connection": "not_applicable",
+        "grounding": "not_applicable"
+      },
+      "overhead_members": [
+        "part_2",
+        "part_3",
+        "part_4"
+      ],
+      "unanchored_groups": [
+        {
+          "members": [
+            "part_2",
+            "part_3",
+            "part_4"
+          ],
+          "anchored": false,
+          "nearest_member": "part_2",
+          "nearest_bearing": "part_1",
+          "gap_m": 0.3,
+          "method": "triangle_bvh",
+          "relation": "far_gap"
+        }
+      ],
+      "applicability": "contact_chain_above_bearing_far_gap",
+      "blocking": false
+    },
+    {
+      "case": "grounded_base_with_mounted_stem_head",
+      "overhead_status": "pass",
+      "expected_overhead_status": "pass",
+      "overhead_passed_expectation": true,
+      "existing_structural": {
+        "bearing_surface": "pass",
+        "support_structure": "not_applicable",
+        "part_connection": "not_applicable",
+        "grounding": "not_applicable"
+      },
+      "overhead_members": [
+        "part_2",
+        "part_3"
+      ],
+      "unanchored_groups": [],
+      "applicability": "contact_chain_above_bearing",
+      "blocking": false
+    },
+    {
+      "case": "ordinary_table_no_parts_above_bearing",
+      "overhead_status": "not_applicable",
+      "expected_overhead_status": "not_applicable",
+      "overhead_passed_expectation": true,
+      "existing_structural": {
+        "bearing_surface": "pass",
+        "support_structure": "pass",
+        "part_connection": "pass",
+        "grounding": "pass"
+      },
+      "overhead_members": [],
+      "unanchored_groups": [],
+      "applicability": "no_parts_above_selected_bearing",
+      "blocking": false
+    },
+    {
+      "case": "suspended_board_rigid_rotation_3d",
+      "overhead_status": "pass",
+      "expected_overhead_status": "pass",
+      "overhead_passed_expectation": true,
+      "existing_structural": {
+        "bearing_surface": "pass",
+        "support_structure": "not_applicable",
+        "part_connection": "not_applicable",
+        "grounding": "not_applicable"
+      },
+      "overhead_members": [
+        "part_2",
+        "part_3",
+        "part_4"
+      ],
+      "unanchored_groups": [],
+      "applicability": "contact_chain_above_bearing",
+      "blocking": false
+    },
+    {
+      "case": "suspended_board_uniform_scale_2.5",
+      "overhead_status": "pass",
+      "expected_overhead_status": "pass",
+      "overhead_passed_expectation": true,
+      "existing_structural": {
+        "bearing_surface": "pass",
+        "support_structure": "not_applicable",
+        "part_connection": "not_applicable",
+        "grounding": "not_applicable"
+      },
+      "overhead_members": [
+        "part_2",
+        "part_3",
+        "part_4"
+      ],
+      "unanchored_groups": [],
+      "applicability": "contact_chain_above_bearing",
+      "blocking": false
+    }
+  ],
+  "known_courses": [
+    {
+      "course": "chair",
+      "overhead_status": "not_applicable",
+      "structural_fail": []
+    },
+    {
+      "course": "desk",
+      "overhead_status": "not_applicable",
+      "structural_fail": []
+    },
+    {
+      "course": "nightstand",
+      "overhead_status": "not_applicable",
+      "structural_fail": []
+    },
+    {
+      "course": "cup",
+      "overhead_status": "not_applicable",
+      "structural_fail": []
+    },
+    {
+      "course": "lamp",
+      "overhead_status": "not_applicable",
+      "structural_fail": []
+    },
+    {
+      "course": "shelf",
+      "overhead_status": "not_applicable",
+      "structural_fail": []
+    },
+    {
+      "course": "bow",
+      "overhead_status": "not_applicable",
+      "structural_fail": []
+    },
+    {
+      "course": "goblet",
+      "overhead_status": "not_applicable",
+      "structural_fail": []
+    }
+  ],
+  "blind_courses": [
+    {
+      "course": "cable-tray",
+      "overhead_status": "not_applicable",
+      "overhead_gap": null,
+      "structural_fail": []
+    },
+    {
+      "course": "dual-axis-lamp",
+      "overhead_status": "pass",
+      "overhead_gap": null,
+      "structural_fail": []
+    },
+    {
+      "course": "folding-stand",
+      "overhead_status": "uncertain",
+      "overhead_gap": 0.016,
+      "structural_fail": []
+    }
+  ]
+}

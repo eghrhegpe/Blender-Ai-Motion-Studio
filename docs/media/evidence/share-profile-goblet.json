@@ -1,0 +1,152 @@
+{
+ "kind": "share_profile_components",
+ "course": "goblet",
+ "title": "高脚花器",
+ "step": {
+  "index": 6,
+  "title": "杯脚斜边微收",
+  "frames": 100
+ },
+ "surfaces": {
+  "compact": {
+   "stage": "480x405",
+   "output": "480x537",
+   "decoded_frames": 40,
+   "raw_frame_bytes": 773280,
+   "output_bytes": 105589,
+   "decode": {
+    "seconds": 0.2129,
+    "per_frame_ms": 5.324
+   },
+   "compose": {
+    "seconds": 0.1056,
+    "per_frame_ms": 2.64
+   },
+   "pipe_io": {
+    "seconds": 0.016,
+    "per_frame_ms": 0.4
+   },
+   "encode_total": {
+    "seconds": 0.171,
+    "per_frame_ms": 4.276
+   },
+   "encode_compute_estimate": {
+    "seconds": 0.155,
+    "per_frame_ms": 3.875
+   },
+   "single_output_pipeline": {
+    "seconds": 0.6141,
+    "per_frame_ms": 15.353,
+    "frames": 40
+   },
+   "unexplained_overhead_ms": 3.114,
+   "course_estimate_duplicated_decode_compose_seconds": 9.34,
+   "batch_benchmark": {
+    "step_indices": [
+     6,
+     7
+    ],
+    "step_frames": 177,
+    "old_two_pass_seconds": 2.4766,
+    "new_single_decode_seconds": 1.7979,
+    "wall_reduction_pct": 27.4,
+    "speedup": 1.38
+   }
+  },
+  "vertical": {
+   "stage": "1080x911",
+   "output": "1080x1920",
+   "decoded_frames": 100,
+   "raw_frame_bytes": 6220800,
+   "output_bytes": 101325,
+   "decode": {
+    "seconds": 0.9444,
+    "per_frame_ms": 9.444
+   },
+   "compose": {
+    "seconds": 0.9093,
+    "per_frame_ms": 9.093
+   },
+   "pipe_io": {
+    "seconds": 0.488,
+    "per_frame_ms": 4.88
+   },
+   "encode_total": {
+    "seconds": 1.1249,
+    "per_frame_ms": 11.249
+   },
+   "encode_compute_estimate": {
+    "seconds": 0.6369,
+    "per_frame_ms": 6.369
+   },
+   "single_output_pipeline": {
+    "seconds": 1.5054,
+    "per_frame_ms": 15.054,
+    "frames": 100
+   },
+   "unexplained_overhead_ms": -14.731,
+   "course_estimate_duplicated_decode_compose_seconds": 54.33,
+   "batch_benchmark": {
+    "step_indices": [
+     6,
+     7
+    ],
+    "step_frames": 177,
+    "old_two_pass_seconds": 5.7132,
+    "new_single_decode_seconds": 3.922,
+    "wall_reduction_pct": 31.4,
+    "speedup": 1.46
+   }
+  },
+  "square": {
+   "stage": "1080x880",
+   "output": "1080x1080",
+   "decoded_frames": 100,
+   "raw_frame_bytes": 3499200,
+   "output_bytes": 91637,
+   "decode": {
+    "seconds": 0.8828,
+    "per_frame_ms": 8.828
+   },
+   "compose": {
+    "seconds": 0.587,
+    "per_frame_ms": 5.87
+   },
+   "pipe_io": {
+    "seconds": 0.3319,
+    "per_frame_ms": 3.319
+   },
+   "encode_total": {
+    "seconds": 0.5933,
+    "per_frame_ms": 5.933
+   },
+   "encode_compute_estimate": {
+    "seconds": 0.2614,
+    "per_frame_ms": 2.614
+   },
+   "single_output_pipeline": {
+    "seconds": 1.1322,
+    "per_frame_ms": 11.322,
+    "frames": 100
+   },
+   "unexplained_overhead_ms": -9.309,
+   "course_estimate_duplicated_decode_compose_seconds": 43.08,
+   "batch_benchmark": {
+    "step_indices": [
+     6,
+     7
+    ],
+    "step_frames": 177,
+    "old_two_pass_seconds": 3.6719,
+    "new_single_decode_seconds": 2.4592,
+    "wall_reduction_pct": 33.0,
+    "speedup": 1.49
+   }
+  }
+ },
+ "course_frames": {
+  "compact": 1173,
+  "vertical": 2931,
+  "square": 2931
+ }
+}

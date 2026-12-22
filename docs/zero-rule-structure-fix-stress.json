@@ -1,0 +1,932 @@
+{
+ "schema": 1,
+ "purpose": "zero-rule round-7 rotation-invariant contact graph and composite bearing clusters",
+ "training": "none",
+ "mode": "shadow",
+ "blocking": false,
+ "base_root": "/tmp/zero_round4",
+ "round6_baseline": {
+  "commit": "bbe9ff7",
+  "co_rotated_preserved": 13,
+  "co_rotated_total": 18,
+  "fragments_passed": 13,
+  "fragments_total": 14,
+  "segmented_bearing_with_beam": "fail: selected larger single beam",
+  "fixed_world_tilt_preserved": 0,
+  "fixed_world_tilt_total": 12,
+  "welded_structural_na": 4
+ },
+ "tested_code_sha256": {
+  "engine/zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
+  "engine/zero_rule_l2.py": "e64e96e698cbb8bc1d3e42baad27e77394d40c9de5e9e3e54c5c6a16a467fe22",
+  "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
+  "scripts/zero_rule_shadow.py": "abcc3792403e769ec06180680cf21b97dd9494b9178cf497fe9a756450131471",
+  "scripts/zero_rule_structure_fix_stress.py": "e96a21b67844e8321a0df44629e8e2fda9cf9a9fb89297497f905fa43ffa97f8"
+ },
+ "forbidden_token_hits": [],
+ "valid_states": [
+  "pass",
+  "fail",
+  "uncertain",
+  "not_applicable"
+ ],
+ "config_snapshot": {
+  "l1": {
+   "PLATE_ASPECT_MAX": 0.15,
+   "THIN_ASPECT_MIN": 0.02,
+   "HORIZONTAL_PLATE_MAX": 0.15,
+   "THIN_WALL_RATIO_MIN": 0.015,
+   "COMPOSITE_CONTACT_FRAC": 0.01
+  },
+  "l2": {
+   "GROUND_FRAC": 0.02,
+   "CONTACT_FRAC": 0.01,
+   "NEAR_GAP_FACTOR": 5.0
+  },
+  "mode": "shadow",
+  "blocking": false,
+  "training": "none",
+  "thresholds_unchanged_from_round6": true,
+  "note": "Only contact/graph verification and composite cluster selection changed; no numeric threshold was tuned."
+ },
+ "rotation_sweep": {
+  "rows": [
+   {
+    "model": "synthetic_table",
+    "rotation": "rx30",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 7.974,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 7.762
+   },
+   {
+    "model": "synthetic_table",
+    "rotation": "rx45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 6.704,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 7.708
+   },
+   {
+    "model": "synthetic_table",
+    "rotation": "rx60",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 7.154,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 7.718
+   },
+   {
+    "model": "synthetic_table",
+    "rotation": "ry30",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 28.884,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 2.319
+   },
+   {
+    "model": "synthetic_table",
+    "rotation": "ry45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 28.997,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 2.1
+   },
+   {
+    "model": "synthetic_table",
+    "rotation": "ry60",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 29.267,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 2.336
+   },
+   {
+    "model": "synthetic_table",
+    "rotation": "rz45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 5.519,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 5.818
+   },
+   {
+    "model": "synthetic_table",
+    "rotation": "rz90",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 7.008,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 6.802
+   },
+   {
+    "model": "synthetic_table",
+    "rotation": "rz135",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 7.622,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 7.378
+   },
+   {
+    "model": "chair",
+    "rotation": "rx30",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 20.386,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 5.629
+   },
+   {
+    "model": "chair",
+    "rotation": "rx45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 44.89,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 5.83
+   },
+   {
+    "model": "chair",
+    "rotation": "rx60",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 19.366,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 6.251
+   },
+   {
+    "model": "chair",
+    "rotation": "ry30",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 33.35,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 5.992
+   },
+   {
+    "model": "chair",
+    "rotation": "ry45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 42.574,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 5.9
+   },
+   {
+    "model": "chair",
+    "rotation": "ry60",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 41.635,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 6.098
+   },
+   {
+    "model": "chair",
+    "rotation": "rz45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 27.39,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 26.618
+   },
+   {
+    "model": "chair",
+    "rotation": "rz90",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 18.75,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 18.728
+   },
+   {
+    "model": "chair",
+    "rotation": "rz135",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 21.528,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 22.466
+   },
+   {
+    "model": "desk",
+    "rotation": "rx30",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 144.838,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 66.072
+   },
+   {
+    "model": "desk",
+    "rotation": "rx45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 189.49,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 10.281
+   },
+   {
+    "model": "desk",
+    "rotation": "rx60",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 114.91,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 9.889
+   },
+   {
+    "model": "desk",
+    "rotation": "ry30",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 132.427,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 9.633
+   },
+   {
+    "model": "desk",
+    "rotation": "ry45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 203.295,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 9.676
+   },
+   {
+    "model": "desk",
+    "rotation": "ry60",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 239.1,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 10.307
+   },
+   {
+    "model": "desk",
+    "rotation": "rz45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 30.933,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 30.377
+   },
+   {
+    "model": "desk",
+    "rotation": "rz90",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 37.629,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 37.313
+   },
+   {
+    "model": "desk",
+    "rotation": "rz135",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 48.613,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 48.502
+   },
+   {
+    "model": "nightstand",
+    "rotation": "rx30",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 112.198,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 6.846
+   },
+   {
+    "model": "nightstand",
+    "rotation": "rx45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 93.545,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 6.509
+   },
+   {
+    "model": "nightstand",
+    "rotation": "rx60",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 137.246,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 7.033
+   },
+   {
+    "model": "nightstand",
+    "rotation": "ry30",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 180.715,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 7.424
+   },
+   {
+    "model": "nightstand",
+    "rotation": "ry45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 213.37,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 7.986
+   },
+   {
+    "model": "nightstand",
+    "rotation": "ry60",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 148.419,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 6.843
+   },
+   {
+    "model": "nightstand",
+    "rotation": "rz45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 19.779,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 19.104
+   },
+   {
+    "model": "nightstand",
+    "rotation": "rz90",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 59.332,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 51.051
+   },
+   {
+    "model": "nightstand",
+    "rotation": "rz135",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 22.678,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 22.845
+   },
+   {
+    "model": "lamp",
+    "rotation": "rx30",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 235.902,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 97.109
+   },
+   {
+    "model": "lamp",
+    "rotation": "rx45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 252.307,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 90.322
+   },
+   {
+    "model": "lamp",
+    "rotation": "rx60",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 306.203,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 100.476
+   },
+   {
+    "model": "lamp",
+    "rotation": "ry30",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 370.686,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 91.32
+   },
+   {
+    "model": "lamp",
+    "rotation": "ry45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 333.105,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 101.738
+   },
+   {
+    "model": "lamp",
+    "rotation": "ry60",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 332.544,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 103.158
+   },
+   {
+    "model": "lamp",
+    "rotation": "rz45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 192.638,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 179.579
+   },
+   {
+    "model": "lamp",
+    "rotation": "rz90",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 240.584,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 225.049
+   },
+   {
+    "model": "lamp",
+    "rotation": "rz135",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 174.674,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 184.546
+   },
+   {
+    "model": "shelf",
+    "rotation": "rx30",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 22.432,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 5.242
+   },
+   {
+    "model": "shelf",
+    "rotation": "rx45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 23.268,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 5.005
+   },
+   {
+    "model": "shelf",
+    "rotation": "rx60",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 24.093,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 5.828
+   },
+   {
+    "model": "shelf",
+    "rotation": "ry30",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 14.829,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 5.284
+   },
+   {
+    "model": "shelf",
+    "rotation": "ry45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 158.969,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 5.349
+   },
+   {
+    "model": "shelf",
+    "rotation": "ry60",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 16.278,
+    "fixed_world_role_preserved": false,
+    "fixed_world_changes": [
+     "bearing",
+     "bearing_group",
+     "relations",
+     "states",
+     "supports"
+    ],
+    "fixed_world_elapsed_ms": 6.054
+   },
+   {
+    "model": "shelf",
+    "rotation": "rz45",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 27.085,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 27.612
+   },
+   {
+    "model": "shelf",
+    "rotation": "rz90",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 19.745,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 19.435
+   },
+   {
+    "model": "shelf",
+    "rotation": "rz135",
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
+    "co_rotated_elapsed_ms": 28.219,
+    "fixed_world_role_preserved": true,
+    "fixed_world_changes": [],
+    "fixed_world_elapsed_ms": 28.867
+   }
+  ],
+  "co_rotated_preserved": 54,
+  "co_rotated_total": 54,
+  "per_model": {
+   "synthetic_table": {
+    "passed": 9,
+    "total": 9
+   },
+   "chair": {
+    "passed": 9,
+    "total": 9
+   },
+   "desk": {
+    "passed": 9,
+    "total": 9
+   },
+   "nightstand": {
+    "passed": 9,
+    "total": 9
+   },
+   "lamp": {
+    "passed": 9,
+    "total": 9
+   },
+   "shelf": {
+    "passed": 9,
+    "total": 9
+   }
+  },
+  "fixed_world_preserved": 18,
+  "fixed_world_total": 54,
+  "timing_ms": {
+   "co_rotated": {
+    "median": 41.635,
+    "p95": 306.203,
+    "max": 370.686
+   },
+   "fixed_world": {
+    "median": 9.633,
+    "p95": 103.158,
+    "max": 225.049
+   }
+  }
+ },
+ "composite_bearing": {
+  "passed": true,
+  "selected": "part_1",
+  "bearing_group": [
+   "part_1",
+   "part_2",
+   "part_3",
+   "part_4"
+  ],
+  "support_groups": [
+   {
+    "part": "part_5+part_6+part_7",
+    "members": [
+     "part_5",
+     "part_6",
+     "part_7"
+    ],
+    "bottom_z": 0.0,
+    "top_z": 1.0
+   }
+  ],
+  "clusters": [
+   {
+    "members": [
+     "part_1",
+     "part_2",
+     "part_3",
+     "part_4"
+    ],
+    "selected": "part_1",
+    "total_horizontal_area": 8.0,
+    "top_z": 1.2,
+    "part_count": 4
+   },
+   {
+    "members": [
+     "part_7"
+    ],
+    "selected": "part_7",
+    "total_horizontal_area": 3.25,
+    "top_z": 0.5,
+    "part_count": 1
+   }
+  ],
+  "tile_cluster_total_area": 8.0,
+  "beam_cluster_total_area": 3.25,
+  "individual_tile_areas": [
+   2.0,
+   2.0,
+   2.0,
+   2.0
+  ],
+  "beam_single_area": 3.25,
+  "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+  "structural_status": {
+   "bearing_surface": "pass",
+   "support_structure": "pass",
+   "part_connection": "pass",
+   "grounding": "pass"
+  }
+ },
+ "exact_contact_ablation": {
+  "passed": true,
+  "aabb_gap_m": 0.0,
+  "exact_surface_gap_m": 0.141421,
+  "contact_tolerance_m": 0.028355,
+  "support_members": [
+   "part_2"
+  ],
+  "floating_diamond_joined_support": false,
+  "body": "diamond AABB touches grounded leg AABB; true surfaces are apart beyond contact_tol"
+ },
+ "summary": {
+  "round6_rerun": {
+   "co_rotated_preserved": 18,
+   "co_rotated_total": 18,
+   "fragments_passed": 14,
+   "fragments_total": 14,
+   "welded_recovered": false
+  }
+ }
+}

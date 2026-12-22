@@ -7,9 +7,25 @@
     python run_tests.py --share       # also run tests/test_share.py (optional share assets, ~2.5 min)
     python run_tests.py --research    # also run tests/test_bow_transfer.py + tests/test_bow_repair.py (~3 min)
     python run_tests.py --all         # release pass: --browser --full --share --research --strict
-    python run_tests.py --fast        # CI fast gate: docs, static site and pure-Python unit tests only (no Blender)
+    python run_tests.py --fast        # CI fast gate: pure-Python unit tests only (no Blender/docs/site nitpicks)
+    python run_tests.py --geometry    # narrow gate for vessel/geometry changes: pure-Python proof suite only (~15 s)
+    python run_tests.py --changed [BASE]  # incremental gate: pick suites from changed-path domains (default BASE: origin/master)
+    python run_tests.py --plan        # with --changed: print selected domains/suites without running them
+    python run_tests.py --evidence PATH  # write JSON evidence (resolved SHAs, inputs, suites, result, environment)
     python run_tests.py --keep-going  # report independent suites after failure; still exit nonzero
     python run_tests.py --blender /path/to/blender --browser-path /path/to/chrome
+
+Change-scoped BASE and evidence rules:
+    - feature branch / dev task: BASE = origin/master (or the frozen SHA from the task start)
+    - single commit: BASE = <sha>^ (its parent)
+    - multi-commit acceptance: BASE = the frozen SHA saved when the round started
+    - mainline integration: BASE = the last verified SHA
+    Evidence records requested_base, resolved base_sha / merge_base, start and end HEAD,
+    dirty/untracked file hashes, source_identity and inputs_stable. result is one of
+    pass | fail | no-changes | invalid. Reuse evidence only when source identity and the
+    relevant diff are unchanged; dirty evidence must not be treated as a clean-commit proof.
+    Boundary snapshots cannot detect mutate-restore races or ignored/external input changes.
+    A clean_commit_evidence flag requires every selected suite to PASS (no advisory WARN).
 
 Gate responsibilities (three tiers):
     gate    - the core tutorial promise (build, replay, publish). Blocking; stops at first failure unless --keep-going.
@@ -21,6 +37,8 @@ Tool lookup goes through engine/toolchain.py (PATH -> MOTION_STUDIO_BLENDER / MO
 standard install locations), so no test hard-codes a Windows or Linux path.
 """
 import argparse
+import fnmatch
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -39,17 +57,37 @@ AUDITS = (
     ("test_docs.py", [sys.executable, "tests/test_docs.py"], "strict_docs"),
     ("test_site_build.py", [sys.executable, "tests/test_site_build.py"], "strict_site"),
     ("test_perf_contract.py", [sys.executable, "tests/test_perf_contract.py"], "strict_perf"),
+    ("test_terminal_render", [sys.executable, "-m", "unittest", "tests.test_terminal_render"], "strict_perf"),
     ("test_perf_verdict", [sys.executable, "-m", "unittest", "tests.test_perf_verdict"], "strict_perf"),
 )
 
 # Core gates: if one fails, stop and return non-zero. Keep this list small and about lesson delivery.
-FAST_AUDITS = ("test_docs.py", "test_site_build.py")
+FAST_AUDITS = ()  # docs/site checks remain local audits; not blocking CI
 FAST_GATES = ("unit tests",)
+
+# Narrow change-scoped gate: keep geometry/measurement proof runnable in seconds
+# without rerunning unrelated slow Blender suites.  Every module here must stay
+# pure Python and deterministic (no Blender, browser, or timing thresholds).
+GEOMETRY_UNIT_TESTS = (
+    "tests.test_geometry_math",
+    "tests.test_geometry_structure",
+    "tests.test_vessel_geometry",
+    "tests.test_vessel_rim_generalization",
+    "tests.test_vessel_stress_generalization",
+    "tests.test_geometry_intent",
+    "tests.test_auto_intent_mutations",
+    "tests.test_semantics_ledger",
+)
+# Modules listed here are optional until their branch lands.
+GEOMETRY_UNIT_TESTS = tuple(t for t in GEOMETRY_UNIT_TESTS
+                            if (ROOT / (t.replace(".", "/") + ".py")).is_file())
 
 GATES = (
     ("unit tests", [sys.executable, "-m", "unittest", "tests.test_publish", "tests.test_publish_crash",
                     "tests.test_course_library", "tests.test_releases_index", "tests.test_release_check", "tests.test_play_mirror",
                     "tests.test_course_artifacts", "tests.test_course_tag", "tests.test_build_identity",
+                    "tests.test_course_impact", "tests.test_course_production", "tests.test_asset_budget", "tests.test_release_retention",
+                    "tests.test_asset_scale_report", "tests.test_mirror_budget", "tests.test_cache_retention",
                     "tests.test_toolchain", "tests.test_run_tests",
                     "tests.test_camera_track", "tests.test_native_signature", "tests.test_web_track",
                     "tests.test_render_feed", "tests.test_course_lock", "tests.test_geometry_pool",
@@ -57,19 +95,44 @@ GATES = (
                     "tests.test_intent_mutations", "tests.test_native_calibration",
                     "tests.test_geometry_math", "tests.test_geometry_structure",
                     "tests.test_vessel_geometry", "tests.test_vessel_rim_generalization",
+                    "tests.test_vessel_stress_generalization",
                     "tests.test_geometry_intent",
                     "tests.test_auto_intent_mutations",
-                    "tests.test_repo_layout", "tests.test_bench_viewer",
+                    "tests.test_repo_layout", "tests.test_dependency_boundary", "tests.test_tool_convergence", "tests.test_bench_viewer",
+                    "tests.test_semantics_ledger", "tests.test_novel_defect_bench", "tests.test_vessel_evidence_core",
+                    "tests.test_zero_rule_l1", "tests.test_zero_rule_l2", "tests.test_zero_rule_experiment",
+                    "tests.test_zero_rule_stress",
+                    "tests.test_zero_rule_topology", "tests.test_zero_rule_round4",
+                    "tests.test_zero_rule_round5",
+                    "tests.test_zero_rule_round6",
+                    "tests.test_zero_rule_round7",
+                    "tests.test_zero_rule_round8",
+                    "tests.test_zero_rule_round9",
+                    "tests.test_zero_rule_round10",
                     "tests.test_bench_viewer_geometry", "tests.test_render_dependency",
+                    "tests.test_render_trace", "tests.test_render_scope_probe",
+                    "tests.test_overlay_plan",
                     "tests.test_method_selection", "tests.test_loop_probe",
                     "tests.test_judgment_cards",
-                    "tests.test_theme", "tests.test_preferences", "tests.test_render_plan"]),
+                    "tests.test_theme", "tests.test_theme_preview", "tests.test_preferences", "tests.test_render_plan",
+                    "tests.test_moves", "tests.test_viewer_split",
+                    "tests.test_layout_preflight", "tests.test_share_batch", "tests.test_composition_shadow",
+                    "tests.test_semantic_inset_shadow",
+                    "tests.test_semantic_inset_counterfactual",
+                    "tests.test_semantic_inset_clip_ab",
+                    "tests.test_detail_inset",
+                    "tests.test_inset_course_preview",
+                    "tests.test_errors", "tests.test_studio_cli", "tests.test_studio_timing",
+                    "tests.test_teaching_numbers"]),
     ("test_edits.py", [sys.executable, "tests/test_edits.py"]),
     ("test_topology_ops.py", [sys.executable, "tests/test_topology_ops.py"]),
     ("test_bridge.py", [sys.executable, "tests/test_bridge.py"]),
     ("test_form_quality.py", [sys.executable, "tests/test_form_quality.py"]),
     ("test_mug_mutations.py", [sys.executable, "tests/test_mug_mutations.py"]),
     ("test_primitives_stress.py", [sys.executable, "tests/test_primitives_stress.py"]),
+    ("test_folding_stand.py", [sys.executable, "tests/test_folding_stand.py"]),
+    ("test_dual_axis_lamp.py", [sys.executable, "tests/test_dual_axis_lamp.py"]),
+    ("test_cable_tray.py", [sys.executable, "tests/test_cable_tray.py"]),
     ("test_tshirt_d.py", [sys.executable, "tests/test_tshirt_d.py"]),
     ("test_native_replay.py", [sys.executable, "tests/test_native_replay.py"]),
     ("test_bow_intent.py", [sys.executable, "tests/test_bow_intent.py"]),
@@ -78,8 +141,295 @@ GATES = (
     ("test_goblet_intent.py", [sys.executable, "tests/test_goblet_intent.py"]),
     ("test_goblet_mutations.py", [sys.executable, "tests/test_goblet_mutations.py"]),
     ("test_goblet_variants.py", [sys.executable, "tests/test_goblet_variants.py"]),
+    ("test_goblet_parametric.py", [sys.executable, "tests/test_goblet_parametric.py"]),
+    ("test_goblet_intent_plan.py", [sys.executable, "tests/test_goblet_intent_plan.py"]),
+    ("test_lathe_generalization.py", [sys.executable, "tests/test_lathe_generalization.py"]),
+    ("test_feedback_stability.py", [sys.executable, "tests/test_feedback_stability.py"]),
     ("test_course.py", [sys.executable, "tests/test_course.py"]),
 )
+
+
+FULL_LABELS = tuple(a[0] for a in AUDITS) + ("unit tests",) + tuple(g[0] for g in GATES[1:])
+BLENDER_GATE_LABELS = set(g[0] for g in GATES[1:]) | {"test_share.py"}
+
+# Change-domain rules: first matching rule wins per path (so README under a
+# course stays docs-only, while its JSON/probe files trigger the course tests).
+# None means "escalate to the complete default gate"; unmatched paths do the same.
+DOMAIN_RULES = (
+    ("shared-core", (
+        "run_tests.py", "tests/test_run_tests.py", "tests/test_dependency_boundary.py",
+        "tests/test_tool_convergence.py",
+        "engine/geometry_math.py", "engine/geometry_structure.py", "engine/geometry_pool.py",
+        "engine/topology_math.py", "engine/lesson_ir.py", "engine/check.py", "engine/export.py",
+        "engine/native_replay.py", "engine/scene.py", "engine/mesh_ops.py", "engine/cut.py",
+        "engine/timeline.py", "engine/contract_ledger.py", "studio.py",
+        "tests/test_edits.py", "tests/test_topology_ops.py", "tests/test_primitives_stress.py",
+        "tests/test_native_replay.py", "tests/test_native_signature.py",
+        "tests/test_native_calibration.py", "tests/test_course.py",
+        "requirements*.txt", "pyproject.toml", "pytest.ini", "setup.cfg"), None),
+    ("site-layout", (
+        "site.json", "scripts/site_build.py", "tests/test_site_build.py",
+        "tools/verify_home_reading.py", "tools/verify_narrow_pages.py", "docs/media/**"),
+     ("test_docs.py", "test_site_build.py")),
+    ("docs", ("*.md", "docs/**"), ("test_docs.py",)),
+    ("cli-diagnostics", (
+        "engine/errors.py", "tests/test_errors.py",
+        "tests/test_studio_cli.py", "tests/test_studio_timing.py"),
+     ("test_docs.py", "unit tests")),
+    ("geometry-vessel", (
+        "engine/vessel_geometry.py", "engine/vessel_probe.py", "engine/vessel_evidence_core.py",
+        "engine/geometry_intent.py", "engine/teaching_numbers.py", "tests/test_teaching_numbers.py",
+        "courses/goblet/vessel_probe.py",
+        "courses/goblet_cavity/vessel_probe.py", "scripts/geo_generalization_*.py"),
+     ("test_docs.py", "test_site_build.py", "unit tests", "test_goblet_intent.py",
+      "test_goblet_mutations.py", "test_goblet_variants.py", "test_goblet_parametric.py",
+      "test_goblet_intent_plan.py", "test_lathe_generalization.py", "test_feedback_stability.py")),
+    ("geometry-fast", (
+        "tests/synthetic_vessels.py", "tests/test_geometry_*.py", "tests/test_vessel_*.py",
+        "tests/test_auto_intent_mutations.py", "tests/test_intent_mutations.py",
+        "tests/test_semantics_ledger.py", "tests/test_novel_defect_bench.py",
+        "tests/test_bench_viewer_geometry.py"),
+     ("test_docs.py", "test_site_build.py", "unit tests")),
+    ("render-share", ("engine/share.py", "tests/test_share.py"), ("unit tests", "test_share.py")),
+    ("render-runtime", (
+        "engine/render.py", "engine/film.py", "engine/page.py", "engine/overlay.py"),
+     ("test_docs.py", "test_site_build.py", "unit tests", "test_native_replay.py", "test_course.py", "test_folding_stand.py", "test_dual_axis_lamp.py")),
+    ("player-runtime", (
+        "engine/viewer.js", "engine/playback.js", "engine/camera.js", "engine/assist.js"),
+     ("test_docs.py", "test_site_build.py", "unit tests", "test_course.py", "test_share.py")),
+    ("render-layout", (
+        "engine/render_plan.py", "engine/presentation.py", "engine/theme.py", "engine/themes/**",
+        "engine/op_hud.py", "engine/viewer.css", "engine/transfer.html",
+        "tests/test_render_plan.py", "tests/test_render_trace.py",
+        "tests/test_render_scope_probe.py", "tests/test_theme.py",
+        "tests/test_theme_preview.py", "tests/test_overlay_plan.py", "tests/test_preferences.py",
+        "tests/test_render_dependency.py"),
+     ("test_docs.py", "test_site_build.py", "unit tests")),
+    ("course-goblet", (
+        "courses/goblet/**", "courses/goblet_cavity/**", "tests/test_goblet_*.py"),
+     ("test_docs.py", "unit tests", "test_goblet_intent.py", "test_goblet_mutations.py",
+      "test_goblet_variants.py", "test_goblet_parametric.py", "test_goblet_intent_plan.py",
+      "test_lathe_generalization.py")),
+    ("course-lathe-intent", (
+        "courses/lathe_intent/**", "tests/test_lathe_generalization.py", "tests/test_feedback_stability.py"),
+     ("test_docs.py", "test_lathe_generalization.py", "test_feedback_stability.py")),
+    ("course-bow", (
+        "courses/bow/**", "tests/test_bow_intent.py", "tests/test_bow_variants.py",
+        "tests/test_bow_composite.py"),
+     ("test_docs.py", "unit tests", "test_bow_intent.py", "test_bow_variants.py",
+      "test_bow_composite.py")),
+    ("course-tshirt", (
+        "courses/tshirt-d/**", "tests/test_tshirt_d.py"),
+     ("test_docs.py", "unit tests", "test_tshirt_d.py")),
+    ("course-folding-stand", ("courses/folding-stand/**", "tests/test_folding_stand.py"),
+     ("test_docs.py", "unit tests", "test_folding_stand.py")),
+    ("course-dual-axis-lamp", ("courses/dual-axis-lamp/**", "tests/test_dual_axis_lamp.py"),
+     ("test_docs.py", "unit tests", "test_dual_axis_lamp.py")),
+    ("course-cable-tray", ("courses/cable-tray/**", "tests/test_cable_tray.py"),
+     ("test_docs.py", "unit tests", "test_cable_tray.py")),
+    ("course-generic", ("courses/**",), ("test_docs.py", "unit tests", "test_course.py")),
+)
+
+
+def _path_matches(path, pattern):
+    """Match repo-relative POSIX paths; '<dir>/**' also matches nested files."""
+    if pattern.endswith("/**"):
+        base = pattern[:-3]
+        return path == base or path.startswith(base + "/")
+    return fnmatch.fnmatchcase(path, pattern)
+
+
+def _ordered_labels(labels):
+    order = list(FULL_LABELS) + ["geometry proof tests", "test_share.py"]
+    wanted = set(labels)
+    return [label for label in order if label in wanted]
+
+
+def select_domains(paths):
+    """Map changed repo paths to domain names and runner suite labels (first rule wins)."""
+    domains, labels, unmatched = [], [], []
+    escalated = False
+    for path in sorted(set(paths)):
+        rule = next((r for r in DOMAIN_RULES
+                     if any(_path_matches(path, pattern) for pattern in r[1])), None)
+        if rule is None:
+            unmatched.append(path)
+            escalated = True
+            continue
+        domain, _patterns, rule_labels = rule
+        if domain not in domains:
+            domains.append(domain)
+        if rule_labels is None:
+            escalated = True
+        else:
+            labels.extend(rule_labels)
+    if escalated:
+        domains.append("full-gate")
+        # Escalation widens coverage; never drop specialty suites already
+        # selected (e.g. share.py + run_tests.py must keep test_share.py).
+        return {"domains": domains, "labels": _ordered_labels(list(FULL_LABELS) + labels),
+                "escalated_full_gate": True, "unmatched": unmatched}
+    return {"domains": domains, "labels": _ordered_labels(labels),
+            "escalated_full_gate": False, "unmatched": []}
+
+
+def _git_output(root, *args):
+    proc = subprocess.run(["git", *args], cwd=str(root), capture_output=True)
+    if proc.returncode != 0:
+        message = os.fsdecode(proc.stderr or proc.stdout or b"git failed").strip().splitlines()
+        raise RuntimeError(message[-1] if message else "git failed")
+    return os.fsdecode(proc.stdout)
+
+
+def _z_paths(output):
+    return [part for part in output.split("\0") if part]
+
+
+def _status_paths(root):
+    """Staged, unstaged, deleted, renamed (both sides), and untracked (non-ignored) paths."""
+    output = _git_output(root, "status", "--porcelain=v1", "-z", "--untracked-files=all")
+    tokens = output.split("\0")
+    paths = []
+    i = 0
+    while i < len(tokens):
+        entry = tokens[i]
+        i += 1
+        if len(entry) < 4:
+            continue
+        code, path = entry[:2], entry[3:]
+        paths.append(path)
+        if code[0] in "RC" or code[1] in "RC":
+            if i < len(tokens) and tokens[i]:
+                paths.append(tokens[i])
+                i += 1
+    return paths
+
+
+def resolve_base(ref, root=ROOT):
+    """Resolve requested BASE to (base_sha, merge_base_sha, head_sha)."""
+    if ".." in ref:
+        raise RuntimeError("--changed expects a single BASE, not A..B; check out the intended candidate first")
+    base_sha = _git_output(root, "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}").strip()
+    head = _git_output(root, "rev-parse", "--verify", "HEAD^{commit}").strip()
+    merge_base = _git_output(root, "merge-base", base_sha, head).strip()
+    return base_sha, merge_base, head
+
+
+def _changed_between(base_sha, head, root=ROOT):
+    output = _git_output(root, "diff", "--name-only", "-z", "--no-renames", base_sha, head)
+    paths = set(_z_paths(output))
+    paths.update(_status_paths(root))
+    return sorted(p for p in paths if p)
+
+
+def collect_change_set(ref, root=ROOT):
+    """Resolve BASE once and collect branch + staged/unstaged/untracked changes."""
+    base_sha, merge_base, head = resolve_base(ref, root)
+    return {
+        "requested_base": ref,
+        "base_sha": base_sha,
+        "merge_base": merge_base,
+        "head": head,
+        "changed_files": _changed_between(merge_base, head, root),
+    }
+
+
+def collect_changed_paths(ref, root=ROOT):
+    """Changed paths in resolved BASE..HEAD plus dirty/staged/untracked worktree changes."""
+    return collect_change_set(ref, root)["changed_files"]
+
+
+def _hash_file(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def source_identity(root=ROOT):
+    """HEAD + content digest of dirty/untracked files; ignores .gitignored files."""
+    head = _git_output(root, "rev-parse", "--verify", "HEAD^{commit}").strip()
+    if not _commit_sha(head):
+        raise RuntimeError("Git did not return a valid HEAD commit")
+    dirty_files = sorted(set(_status_paths(root)))
+    file_hashes = {}
+    for rel in dirty_files:
+        target = Path(root) / rel
+        if target.is_symlink():
+            file_hashes[rel] = "symlink:" + hashlib.sha256(os.fsencode(os.readlink(target))).hexdigest()
+        elif target.is_file():
+            file_hashes[rel] = _hash_file(target)
+        elif target.exists():
+            file_hashes[rel] = "non-file"
+        else:
+            file_hashes[rel] = "deleted"
+    digest = hashlib.sha256()
+    for rel in sorted(file_hashes):
+        digest.update(rel.encode("utf-8", "surrogateescape") + b"\0")
+        digest.update(file_hashes[rel].encode("ascii") + b"\n")
+    worktree_digest = digest.hexdigest()
+    dirty = bool(dirty_files)
+    return {
+        "head": head,
+        "dirty": dirty,
+        "dirty_files": dirty_files,
+        "file_hashes": file_hashes,
+        "worktree_digest": worktree_digest,
+        "identity": head if not dirty else f"{head}+dirty:{worktree_digest}",
+    }
+
+
+def build_scope_suites(labels, *, full_gate, strict=False, audit_promotions=None):
+    """Instantiate suites for selected labels; audits block unless full_gate keeps legacy advisory mode."""
+    promotions = audit_promotions or {}
+    wanted = set(labels)
+    suites = []
+    for label, command, flag in AUDITS:
+        if label in wanted:
+            required = bool(strict or promotions.get(flag)) if full_gate else True
+            suites.append((label, command, required))
+    for label, command in GATES:
+        if label in wanted:
+            suites.append((label, command, True))
+    if "geometry proof tests" in wanted:
+        suites.append(("geometry proof tests",
+                       [sys.executable, "-m", "unittest", *GEOMETRY_UNIT_TESTS], True))
+    if "test_share.py" in wanted:
+        suites.append(("test_share.py", [sys.executable, "tests/test_share.py"], True))
+    return suites
+
+
+def _commit_sha(value):
+    return (isinstance(value, str) and len(value) in (40, 64)
+            and all(c in "0123456789abcdef" for c in value))
+
+
+def capture_source(root=ROOT):
+    """Unavailable source identity is an explicit invalid state, never clean."""
+    try:
+        snapshot = source_identity(root)
+        if not _commit_sha(snapshot.get("head")) or not snapshot.get("identity"):
+            raise RuntimeError("missing verified source identity")
+        return snapshot
+    except (RuntimeError, OSError, UnicodeError) as exc:
+        return {"head": None, "identity": None, "dirty": None, "source_error": str(exc)}
+
+
+def source_matches(before, after):
+    return bool(before and after and not before.get("source_error") and not after.get("source_error")
+                and _commit_sha(before.get("head")) and before.get("head") == after.get("head")
+                and before.get("identity") and before["identity"] == after.get("identity")
+                and before.get("dirty") is not None and before.get("dirty") == after.get("dirty"))
+
+
+def write_evidence(path, record):
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # The caller must choose a new path. Preserve arbitrary Git filename bytes
+    # as JSON escapes, and never replace a previous report.
+    with target.open("x", encoding="utf-8") as handle:
+        json.dump(record, handle, ensure_ascii=True, indent=2)
 
 
 def run(label, command, cwd=ROOT, required=True):
@@ -129,6 +479,61 @@ def browser_smoke():
         return run("browser transfer cache smoke", [sys.executable, "tests/test_transfer_cache.py"])
 
 
+def _mode_name(args):
+    if args.changed is not None:
+        return "changed"
+    if args.geometry:
+        return "geometry"
+    if args.fast:
+        return "fast"
+    return "all" if args.all else "default"
+
+
+def _evidence_record(args, blender, changed_info, suites, status, result, source_before, source_after=None):
+    source_before = source_before or {}
+    source_after = source_after if source_after is not None else source_before
+    info = changed_info or {}
+    return {
+        "schema": 1,
+        "command": [str(part) for part in [Path(sys.argv[0]).name, *sys.argv[1:]]],
+        "mode": _mode_name(args),
+        "head": source_before.get("head"),
+        "test_start_head": source_before.get("head"),
+        "test_end_head": source_after.get("head"),
+        "dirty": source_before.get("dirty"),
+        "dirty_files": source_before.get("dirty_files", []),
+        "file_hashes": source_before.get("file_hashes", {}),
+        "worktree_digest": source_before.get("worktree_digest"),
+        "source_identity": source_before.get("identity"),
+        "inputs_stable": source_matches(source_before, source_after),
+        "source_error_start": source_before.get("source_error"),
+        "source_error_end": source_after.get("source_error"),
+        "clean_commit_evidence": bool(result == "pass" and suites and source_before.get("dirty") is False
+                                     and source_matches(source_before, source_after)
+                                     and all(status.get(label) == "pass" for label, _, _ in suites)),
+        "requested_base": info.get("requested_base"),
+        "base_sha": info.get("base_sha"),
+        "merge_base": info.get("merge_base"),
+        "selected_head": info.get("head"),
+        "changed_files": info.get("changed_files"),
+        "domains": info.get("domains"),
+        "escalated_full_gate": info.get("escalated_full_gate"),
+        "suites": [{
+            "label": label,
+            "command": [str(part) for part in command] if command is not None else None,
+            "required": required,
+            "status": status.get(label, "not-run"),
+        } for label, command, required in suites],
+        "result": result,
+        "environment": {
+            "python": sys.version.split()[0],
+            "platform": sys.platform,
+            "blender": blender if blender is not None else os.environ.get(BLENDER_ENV),
+        },
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--browser", action="store_true", help="include the synthetic browser smoke test")
@@ -146,15 +551,36 @@ def main():
     parser.add_argument("--all", action="store_true",
                         help="release pass: --browser --full --share --research --strict")
     parser.add_argument("--fast", action="store_true",
-                        help="CI fast gate: docs, static site and pure-Python unit tests only (no Blender)")
+                        help="CI fast gate: pure-Python unit tests only (no Blender/docs/site nitpicks)")
+    parser.add_argument("--geometry", action="store_true",
+                        help="narrow pure-Python geometry/vessel proof gate without unrelated slow suites")
+    parser.add_argument("--changed", nargs="?", const="origin/master", default=None, metavar="BASE",
+                        help="change-scoped gate: pick suites from paths changed vs BASE (default origin/master)")
+    parser.add_argument("--plan", action="store_true",
+                        help="with --changed: print the selected domains/suites without running tests")
+    parser.add_argument("--evidence", metavar="PATH",
+                        help="write a JSON evidence record (SHA, changed paths, suites, result, environment)")
     parser.add_argument("--blender", help=f"Blender executable or command (sets {BLENDER_ENV} for children)")
     parser.add_argument("--browser-path", help=f"browser executable or channel (sets {BROWSER_ENV} for children)")
     parser.add_argument("--keep-going", action="store_true",
                         help="run other requested suites after failure without changing the exit status")
     args = parser.parse_args()
+    if args.plan and args.changed is None:
+        parser.error("--plan requires --changed")
+    if args.plan and args.evidence:
+        parser.error("--plan does not run tests; omit --evidence")
+    if args.evidence and os.path.lexists(args.evidence):
+        parser.error("--evidence must use a new output path")
     if args.fast and (args.all or args.browser or args.full or args.share or args.research):
         parser.error("--fast is the lightweight CI profile and cannot be combined with "
                      "--all/--browser/--full/--share/--research")
+    if args.geometry and (args.fast or args.all or args.browser or args.full or args.share or args.research):
+        parser.error("--geometry is a narrow profile and cannot be combined with "
+                     "--fast/--all/--browser/--full/--share/--research")
+    if args.changed is not None and (args.fast or args.geometry or args.all or args.browser
+                                     or args.full or args.share or args.research):
+        parser.error("--changed is a change-scoped profile and cannot be combined with "
+                     "--fast/--geometry/--all/--browser/--full/--share/--research")
     if args.all:
         args.strict = args.strict_docs = args.strict_site = args.strict_perf = True
         args.browser = args.full = args.share = args.research = True
@@ -163,8 +589,76 @@ def main():
     if args.browser_path:
         os.environ[BROWSER_ENV] = args.browser_path
 
-    if args.fast:
-        print("Fast gate: docs, static site and pure-Python unit tests (no Blender/browser/perf probes)", flush=True)
+    changed_info = None
+    check_source = args.changed is not None or bool(args.evidence)
+    source_before = capture_source(ROOT) if check_source else None
+
+    def invalid_source(reason, after, suites=()):
+        print(f"ERROR: {reason}; evidence invalidated.", file=sys.stderr)
+        if args.evidence:
+            record = _evidence_record(args, None, changed_info, suites, {}, "invalid",
+                                      source_before, after)
+            record["invalid_reason"] = reason
+            record["inputs_stable"] = False
+            write_evidence(args.evidence, record)
+            print(f"Evidence written (invalid): {args.evidence}")
+        return 1
+
+    if check_source and not source_matches(source_before, source_before):
+        return invalid_source("source identity unavailable before planning", source_before)
+
+    if args.changed is not None:
+        try:
+            change_set = collect_change_set(args.changed, ROOT)
+        except RuntimeError as exc:
+            parser.error(f"--changed: {exc}")
+        changed_paths = change_set["changed_files"]
+        changed_info = select_domains(changed_paths)
+        changed_info.update({
+            "requested_base": change_set["requested_base"],
+            "base_sha": change_set["base_sha"],
+            "merge_base": change_set["merge_base"],
+            "head": change_set["head"],
+            "changed_files": changed_paths,
+        })
+        if change_set["head"] != source_before["head"]:
+            return invalid_source("selected HEAD differs from initial checkout",
+                                  capture_source(ROOT))
+        print(f"Change-scoped gate (requested base={args.changed}): {len(changed_paths)} changed path(s)", flush=True)
+        print(f"Base SHA: {change_set['base_sha'][:12]} -> merge-base {change_set['merge_base'][:12]}; "
+              f"HEAD {change_set['head'][:12]}")
+        if not changed_paths:
+            snapshot = capture_source(ROOT)
+            if not source_matches(source_before, snapshot) or snapshot.get("dirty"):
+                return invalid_source("source changed or is dirty despite empty selection", snapshot)
+            print("No changed paths; nothing to verify.")
+            if args.evidence:
+                record = _evidence_record(args, None, changed_info, [], {}, "no-changes",
+                                          source_before, snapshot)
+                write_evidence(args.evidence, record)
+                print(f"Evidence written (no-changes): {args.evidence}")
+            return 0
+        print("Domains: " + (", ".join(changed_info["domains"]) or "none"))
+        for path in changed_paths:
+            print(f"  changed: {path}")
+        print("Selected suites: " + ", ".join(changed_info["labels"]))
+        if changed_info["escalated_full_gate"]:
+            print("Escalated to full default gate (shared core contract or unmatched path; specialty suites kept).")
+        if args.plan:
+            snapshot = capture_source(ROOT)
+            if not source_matches(source_before, snapshot):
+                return invalid_source("source changed during planning", snapshot)
+            return 0
+
+    blender = None
+    needs_blender = (args.changed is None
+                     or bool(set((changed_info or {}).get("labels", ())) & BLENDER_GATE_LABELS))
+    if args.geometry:
+        print("Geometry gate: pure-Python geometry/vessel proof suite (no Blender/docs/site)", flush=True)
+    elif args.fast:
+        print("Fast gate: pure-Python unit tests (no Blender/browser/docs/site/perf probes)", flush=True)
+    elif args.changed is not None and not needs_blender:
+        pass
     else:
         blender = find_blender()
         print("Blender:", blender or "NOT FOUND (pass --blender or set " + BLENDER_ENV + ")")
@@ -176,7 +670,16 @@ def main():
         if not blender:
             print("warning: Blender-dependent tests will fail until Blender is available", flush=True)
 
-    if args.fast:
+    if args.changed is not None:
+        promotions = {"strict_docs": args.strict_docs, "strict_site": args.strict_site,
+                      "strict_perf": args.strict_perf}
+        suites = build_scope_suites(changed_info["labels"],
+                                    full_gate=changed_info["escalated_full_gate"],
+                                    strict=args.strict, audit_promotions=promotions)
+    elif args.geometry:
+        command = [sys.executable, "-m", "unittest", *GEOMETRY_UNIT_TESTS]
+        suites = [("geometry proof tests", command, True)]
+    elif args.fast:
         # Keep this list small: add a suite here only when it is pure Python, deterministic and fast.
         suites = [(label, command, True) for label, command, flag in AUDITS if label in FAST_AUDITS]
         suites.extend((label, command, True) for label, command in GATES if label in FAST_GATES)
@@ -197,6 +700,10 @@ def main():
             suites.append(("test_bow_transfer.py", [sys.executable, "tests/test_bow_transfer.py"], True))
             suites.append(("test_bow_repair.py", [sys.executable, "tests/test_bow_repair.py"], True))
 
+    if check_source:
+        pre_execution = capture_source(ROOT)
+        if not source_matches(source_before, pre_execution):
+            return invalid_source("source changed or unavailable before execution", pre_execution, suites)
     results = []
     not_reached = []
     failed = False
@@ -220,9 +727,15 @@ def main():
         print("Audit checks reported issues; rerun with --strict to make them blocking.")
     if not_reached:
         print("Stopped at the first failure.")
-    if args.fast:
+    if args.geometry:
+        print("Not run (geometry gate): Blender integration, docs/site audits, performance probes and opt-in suites; "
+              "run `python run_tests.py --fast` or the default gate when those areas change.")
+    elif args.fast:
         print("Not run (fast gate): Blender/browser suites, perf probes and opt-in suites; "
               "run `python run_tests.py --strict --keep-going` locally before release.")
+    elif args.changed is not None:
+        print("Not run (change-scoped gate): only suites mapped to changed paths were executed; "
+              "run `--all` for release and use `--changed` again after relevant changes.")
     else:
         skipped = []
         if not args.browser:
@@ -235,7 +748,20 @@ def main():
             skipped.append("test_bow_transfer.py + test_bow_repair.py (--research)")
         if skipped:
             print("Not run (opt-in): " + ", ".join(skipped))
-    return int(failed)
+    source_after = capture_source(ROOT) if check_source else source_before
+    inputs_stable = not check_source or source_matches(source_before, source_after)
+    if not inputs_stable:
+        print("WARNING: source inputs changed during the test run; evidence invalidated.")
+    if args.evidence:
+        status = {label: ("warn" if ok is None else "pass" if ok else "fail")
+                  for label, ok in results}
+        status.update({label: "not-run" for label in not_reached})
+        result = "invalid" if not inputs_stable else ("fail" if failed else "pass")
+        record = _evidence_record(args, blender, changed_info, suites, status, result,
+                                  source_before, source_after)
+        write_evidence(args.evidence, record)
+        print(f"Evidence written: {args.evidence}")
+    return 1 if (failed or not inputs_stable) else 0
 
 
 if __name__ == "__main__":

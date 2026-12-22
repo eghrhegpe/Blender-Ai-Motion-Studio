@@ -1,0 +1,101 @@
+# 跟练播放器与课程资产解耦
+
+[站点契约](SITE.md) · [架构边界](ARCHITECTURE.md) · [发布与 CI](RELEASE-CI.md) · [文档索引](INDEX.md)
+
+> 状态：已接入 `site_build.py` 与 Pages（2026-12-22）。11 门已发布课程全部由最新播放器壳 + 已发布版本课程数据 + 原样媒体派生；仍需 Blender / ffmpeg 的只有课程重新生产本身。离线 Release 的 monolithic `index.html` 保持可独立运行。
+
+目标是把在线跟练页拆成可独立升级的三层，让“改一个按键文案或 CSS 边距”不再经过 Blender 与视频编码器：
+
+| 层 | 内容 | 更新成本 |
+| --- | --- | --- |
+| 最新兼容播放器 | 共享 HTML 壳、CSS、播放器 JS、出招表、偏好设置 | 改源码后重新生成 `_viewer/<fingerprint>/`，不需要 Blender / ffmpeg |
+| 版本化课程数据 | `lesson.data.js`（`window.MOTION_LESSON_DATA`，schema=1） | 与已发布视频同步派生，包含控件表 `keys/hints` 与几何快照 |
+| 不可变课程媒体 | `lesson.mp4`、`cover.jpg` | 字节原样复制并校验 SHA-256，不重编码 |
+
+离线 Release 保持原样：`engine/page.py` 仍生成自包含 `index.html`，其 DOM 与运行时复用 `viewer_shell`，避免离线与在线两套播放器漂移。
+
+## 产物协议（schema=1）
+
+```text
+window.MOTION_LESSON_DATA = {
+  schema: 1,
+  title, chapters[],
+  steps: [{index, chapter, title, keys, hints, at, d}],
+  stops[], total, start_hint,
+  geometry: [pieces, frames, ir]             // 展开形式
+           | [refs, frames, ir, pool]        // 旧页 geometry pool 的压缩形式（保留）
+}
+```
+
+- `geometry[2]` 始终是时间轴 `ir`，两种形式都可被步骤数/起止时间校验直接检查。
+- 旧页若使用 `lesson-geometry-pool`（`engine/geometry_pool.py`），拆分器读取原始池数据而不是先解码再完整写出；浏览器启动时用同一个 `restoreGeometry()` 还原。这样 `skirt` / `bow` / `cup` 的共享网格组件不会在拆分时膨胀。
+- 浏览器启动前检查 schema、标题、章节、步骤、stops、总时长、geometry（3 或 4 元组）以及 `ir.steps.length === steps.length`；不兼容或池引用无效时隐藏 `header/main`，显示明确的错误面板（“播放器与课程数据不兼容”或“课程数据几何池无效。”）。
+- 旧 schema=1 的展开几何数据仍被新播放器接受；`schema=2` 等未知版本明确报错。
+
+## 实现文件
+
+| 文件 | 职责 |
+| --- | --- |
+| `engine/viewer_shell.py` | 共享播放器壳：主题/布局/偏好 CSS、HTML 结构、`player_runtime_js()`、带 schema/池校验的 `split_player_js()`、`lesson_data_js()` |
+| `engine/viewer_split.py` | 从旧 monolithic HTML 提取 geometry/stops/步骤/章节；调用纯 Python `scene.py` 编译历史课程源的 `keys/hints`（不启动 Blender）；`validate_lesson_data()`；`player_assets()` 与 `derive_split()` |
+| `engine/geometry_pool.py` | geometry pool 编码/解码；`read_stored_geometry()` 保留原始存储形式，供拆分器复用压缩池 |
+| `scripts/split_viewer.py` | 单课程 CLI：按 `course_sha256` 定位历史课程源（先查当前文件，再 `git log --all`），输出 Pages 风格目录与 `manifest.json` |
+| `scripts/site_build.py` | 生产接入：`practice.split_viewer=true` 时对每个 `ready` 镜像派生 split 页面；任何一步失败自动回退复制原 monolithic HTML，并在 `site-manifest.json` 的 `split` 段记录原因 |
+| `.github/workflows/pages.yml` | `actions/checkout` 使用 `fetch-depth: 0`，以支持按历史 `course_sha256` 查找 Goblet V3 等旧版课程源 |
+
+### Pages 构建流程
+
+1. `play_mirror.py --fetch` 按预算校验/拉取已发布 viewer 资产（monolithic HTML、视频、封面）。
+2. `site_build.py` 对每个 `ready` 课程：
+   - 读取已发布 `index.html`，从当前课程 JSON 或 git 历史中找到与本版本 `inputs.course_sha256` 完全一致的课程源；
+   - 用 `scene.py` 编译控件表并在 Python 内交叉校验每一步标题/按键/章节与旧 HTML 一致；
+   - 输出 `practice/<id>/index.html`（最新播放器壳）、`practice/<id>/lesson.data.js`（版本化数据）、共享 `_viewer/<fingerprint>/{viewer.css,player.js}`（整个站点只存一份）；
+   - `lesson.mp4` / `cover.jpg` 原样复制，保持 SHA-256 不变。
+3. `site-manifest.json` 额外记录 `split.<id> = {state, fingerprint, source, data_bytes, steps}`；若某门课提取失败，则 `state=fallback` 并继续复制原 monolithic 页面，保证构建仍可用。
+
+## 验收结果（2026-12-22）
+
+### 全量站点与构建
+
+- 本机全量 11 门构建：`python3 scripts/site_build.py --no-releases --release-assets release-assets --out _site`；**60 pages / 150 files / 178,492,773 B（170.22 MiB）**，耗时约 **11.06s**，`blender=0`、`ffmpeg=0`。
+- 11/11 全部 `split`，同一播放器指纹 `9ea2eeaa29e8`（CSS 10,935 B + JS 40,833 B = 51,768 B 全站共享）；单一 `_site/_viewer/9ea2eeaa29e8/`。
+- 课程源定位：10 门直接命中当前 `courses/<id>/<id>.json`；Goblet V3 命中历史 blob `git:5f73f4a041b5:courses/goblet/goblet.json`。
+- 重复构建 `--check` 通过：`site is up to date (150 files)`。
+
+### 体积对比（11 门 HTML 负载）
+
+| 指标 | 旧 monolithic | 新 split（page + data + 共享一次） |
+| --- | --- | --- |
+| 11 门 viewer HTML 总量 | 40,249,311 B | 40,022,531 B + 共享 51,768 B = **40,074,299 B** |
+| 净变化 | — | **−175,012 B**（不再因拆分而膨胀） |
+| Skirt V1 | 16,921,923 B | 42,997 + 16,873,341 = **16,916,338 B** |
+| Bow V1 | 3,033,147 B | 42,165 + 2,982,367 = **3,024,532 B** |
+| Cup V1 | 2,080,158 B | 15,756 + 2,029,312 = **2,045,068 B** |
+| Goblet V3 | 7,582,159 B | 23,263 + 7,532,502 = **7,555,765 B** |
+
+几何池修复前（上一轮原型）skirt/bow/cup 分别膨胀 +15.7 MB / +1.1 MB / +0.23 MB，全站净增 +16.2 MiB；本轮保留池后消除该回退。`docs/media/evidence/viewer-split-site-build.json` 有逐课程明细。
+
+### 真实浏览器（Chromium / Playwright）
+
+- 通过本地支持 `Range` 的 HTTP 服务打开构建产物 `practice/goblet/index.html`（390 / 1070px）：35 步 / 5 章；共享 CSS/JS 来自 `/_viewer/9ea2eeaa29e8/`；出招表 35 行且显示“回车”、不出现“Enter”；暂停时用共享时间轴跳到第 10 步仍暂停，进度 `10 / 35`、标题“挤出到细梗底部”、三维 `canvas.dataset.step=9` 同步；无横向溢出、无页面报错。
+- `practice/skirt/index.html`（1070px）：76 步 / 9 章，`geometry.length=4`（保留池）成功在浏览器还原并渲染三维裙体，无横向溢出、无报错。
+- `learn/goblet/index.html`（390px）：iframe 正常加载 `practice/goblet/index.html` 的 split 页面，外层壳无脚本、无报错。
+- 错误保护：把 packed geometry 的引用改成越界值 `999`，浏览器显示“课程数据几何池无效。”，`header/main` 隐藏，无页面报错。
+- 原始离线 Goblet V3 `index.html` 仍可独立 `file://` 打开（上一轮已验证，本轮未改动 `page.py` 的离线产物契约）。
+- 单元/合约测试：`python3 tests/test_viewer_split.py`（6 项）、`python3 tests/test_site_build.py`（含 split 派生 + fallback + 确定性）、`python3 tests/test_dependency_boundary.py` 全部通过；新测试覆盖池保留、越界池引用拒绝、站点派生输出路径与共享资源可解析、回退原页。
+
+### 证据
+
+- `docs/media/evidence/viewer-split-site-build.json`：全量站点、11 门课程与共享资源尺寸、构建耗时。
+- `docs/media/evidence/viewer-split-site-report.json`：HTTP 站点与 `file://` split 的 Chromium 读数、越界池错误保护。
+- `docs/media/evidence/viewer-split-manifest.json`：当前 Goblet V3 split CLI 产物与哈希（指纹 `9ea2eeaa29e8`）。
+- `docs/media/evidence/viewer-split-site-1070-step10.webp`、`viewer-split-site-390-moves.webp`、`viewer-split-site-skirt-1070.webp`、`viewer-split-site-learn-390.webp`、`viewer-split-bad-pool.webp`：本轮真实截图。
+- 上一轮的缓存实验（`viewer-split-cache.json`）仍作为拆分原理对照：页面壳从 7.58 MB 降到 ~23 KB，暖缓存只需重新获取少量资源；本轮数据包变小且接入生产后，单课首次总字节与旧页接近。
+
+## 剩余风险与后续
+
+1. **缓存版本对齐**：`lesson.data.js` 与 `lesson.mp4` 仍是固定 URL（Pages 默认约 600s 缓存窗口）；发布新版本时旧 HTML 与新媒体可能短暂错配。`_viewer/<fingerprint>/` 目前只保留当前指纹，若要支持跨发布缓存复用，部署时需保留旧 fingerprint 目录或改为不可变数据 URL。
+2. **历史源依赖**：Pages 为了找 Goblet V3 的历史课程 JSON 改为 `fetch-depth: 0`；若历史 blob 找不到，构建会回退原 monolithic HTML 并在 manifest 标出 `fallback`。后续可让发布回执自带 `source_commit` 或 sidecar，以避免全历史克隆。
+3. **无效/过期资产**：`artifacts.index.json` 仍保留 Goblet V2 条目（V3 已从 `releases.index.json` 胜出），Pages 每次仍 stage/verify 这份约 18 MB 的旧产物，属于清理项。
+4. **已有界面问题未变**：390px 播放器顶部标题/按钮挤压仍留待单独一轮；`lesson.data.js` 的 16.9 MB 主要仍是几何数据，继续压缩需单独评估数据格式而不是继续拆 HTML。
+5. **不新增课程 JSON 字段、不改几何引擎**：本路径完全复用现有课程源、`scene.py` 控件表与 `presentation.py` 结构，没有引入教学 DSL 或课程专用 Python。

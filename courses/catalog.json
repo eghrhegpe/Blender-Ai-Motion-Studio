@@ -80,6 +80,21 @@
       "category": "apparel",
       "display": "短袖 T 恤 D（正式版）",
       "status": "formal"
+    },
+    "folding-stand": {
+      "category": "furniture",
+      "status": "experiment",
+      "hidden": true
+    },
+    "dual-axis-lamp": {
+      "category": "furniture",
+      "status": "experiment",
+      "hidden": true
+    },
+    "cable-tray": {
+      "category": "furniture",
+      "status": "experiment",
+      "hidden": true
     }
   }
 }

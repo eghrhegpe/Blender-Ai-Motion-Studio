@@ -50,7 +50,7 @@ def hero(t,ending=False):
  zoom=min(np.array([710,605])/(hi-lo))*(.95+.05*u)
  origin=np.array([520,405])-zoom*(lo+hi)*[.5,-.5]
  style=2 if L.get('material')=='glaze' else 3
- im=gpu.render(final,right,up,eye,origin,zoom,L['color'],style,0,1,_final_blobs,_final_tints,_final_mats,fabric=L.get('material')=='fabric',reuse_live=True)
+ im=gpu.render_terminal(final,right,up,eye,origin,zoom,L['color'],style,0,1,_final_blobs,_final_tints,_final_mats,fabric=L.get('material')=='fabric')
  layout=render_plan.hero_layout(title=L['title'],number=L.get('number','01'),
    subtitle=L.get('subtitle'),closing=L.get('closing'),summary=L.get('summary'),
    step_count=len(S),title_offset=round(14*(1-ease(t/.58))),ending=ending,plan=PLAN)

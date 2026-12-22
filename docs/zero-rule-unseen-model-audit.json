@@ -1,0 +1,370 @@
+{
+ "schema": 1,
+ "purpose": "zero-rule round-8 unseen-model blind audit and structural applicability guard",
+ "training": "none",
+ "mode": "shadow",
+ "blocking": false,
+ "base_root": "/tmp/zero_round8",
+ "known_root": "/tmp/zero_round4",
+ "round7_baseline": {
+  "commit": "2437072",
+  "structural_failures_per_model": {
+   "support_structure": "fail",
+   "grounding": "fail",
+   "part_connection": "fail"
+  },
+  "structural_failures_total": 9,
+  "cable_tray_wall_thickness": "fail (kept; numeric thin-shell measurement, not suppressed)",
+  "note": "The selected horizontal plate was the lowest scene component and no separate grounded support existed below it."
+ },
+ "tested_code_sha256": {
+  "engine/zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
+  "engine/zero_rule_l2.py": "e64e96e698cbb8bc1d3e42baad27e77394d40c9de5e9e3e54c5c6a16a467fe22",
+  "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
+  "scripts/zero_rule_shadow.py": "abcc3792403e769ec06180680cf21b97dd9494b9178cf497fe9a756450131471",
+  "scripts/zero_rule_unseen_model_audit.py": "018410541596c5e3280f2acfc16cf1edb9f3ed365a700751287422ead0d87c3d"
+ },
+ "forbidden_token_hits": [],
+ "thresholds": {
+  "l1": {
+   "PLATE_ASPECT_MAX": 0.15,
+   "THIN_ASPECT_MIN": 0.02,
+   "HORIZONTAL_PLATE_MAX": 0.15,
+   "THIN_WALL_RATIO_MIN": 0.015,
+   "COMPOSITE_CONTACT_FRAC": 0.01
+  },
+  "l2": {
+   "GROUND_FRAC": 0.02,
+   "CONTACT_FRAC": 0.01,
+   "NEAR_GAP_FACTOR": 5.0
+  }
+ },
+ "blind": {
+  "cable-tray": {
+   "parts": 1,
+   "components": 1,
+   "elapsed_ms": 1.769,
+   "states": {
+    "base_geometry_health": "pass",
+    "local_thickness": "pass",
+    "local_wall_thickness": "fail",
+    "bearing_surface": "pass",
+    "support_structure": "not_applicable",
+    "grounding": "not_applicable",
+    "part_connection": "not_applicable"
+   },
+   "structural_status": {
+    "bearing_surface": "pass",
+    "support_structure": "not_applicable",
+    "part_connection": "not_applicable",
+    "grounding": "not_applicable"
+   },
+   "structural_fail_codes": [],
+   "structural_not_applicable_codes": [
+    "support_structure",
+    "part_connection",
+    "grounding"
+   ],
+   "structural_pass_codes": [
+    "bearing_surface"
+   ],
+   "applicability": "bearing_is_ground_contact_without_separate_supports",
+   "selected_bearing": "part_1",
+   "bearing_group": [
+    "part_1"
+   ],
+   "supports": [],
+   "gaps": [],
+   "wall_measurement_status": "measured",
+   "wall_min_ratio": 0.00587,
+   "wall_coverage": {
+    "total": 1,
+    "reliable": 1,
+    "measured": 1,
+    "unmeasured": 0,
+    "low_confidence": 0,
+    "reliable_rate": 1.0
+   },
+   "wall_status": "fail",
+   "support_uncertainty": [
+    "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
+    "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
+    "roles describe geometric relations only; design intent is not inferred",
+    "selected horizontal plate is itself at the scene ground level and no separate grounded support member exists below it; below-bearing support check is not applicable (plate may be a base, a suspended member, or a single-piece shape)"
+   ],
+   "non_structural_fail_codes": [
+    "local_wall_thickness"
+   ]
+  },
+  "dual-axis-lamp": {
+   "parts": 3,
+   "components": 3,
+   "elapsed_ms": 4.213,
+   "states": {
+    "base_geometry_health": "pass",
+    "local_thickness": "pass",
+    "local_wall_thickness": "pass",
+    "bearing_surface": "pass",
+    "support_structure": "not_applicable",
+    "grounding": "not_applicable",
+    "part_connection": "not_applicable"
+   },
+   "structural_status": {
+    "bearing_surface": "pass",
+    "support_structure": "not_applicable",
+    "part_connection": "not_applicable",
+    "grounding": "not_applicable"
+   },
+   "structural_fail_codes": [],
+   "structural_not_applicable_codes": [
+    "support_structure",
+    "part_connection",
+    "grounding"
+   ],
+   "structural_pass_codes": [
+    "bearing_surface"
+   ],
+   "applicability": "bearing_is_ground_contact_without_separate_supports",
+   "selected_bearing": "part_1",
+   "bearing_group": [
+    "part_1"
+   ],
+   "supports": [],
+   "gaps": [],
+   "wall_measurement_status": "measured",
+   "wall_min_ratio": 0.07036,
+   "wall_coverage": {
+    "total": 3,
+    "reliable": 3,
+    "measured": 3,
+    "unmeasured": 0,
+    "low_confidence": 0,
+    "reliable_rate": 1.0
+   },
+   "wall_status": "pass",
+   "support_uncertainty": [
+    "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
+    "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
+    "roles describe geometric relations only; design intent is not inferred",
+    "selected horizontal plate is itself at the scene ground level and no separate grounded support member exists below it; below-bearing support check is not applicable (plate may be a base, a suspended member, or a single-piece shape)"
+   ],
+   "non_structural_fail_codes": []
+  },
+  "folding-stand": {
+   "parts": 3,
+   "components": 3,
+   "elapsed_ms": 18.123,
+   "states": {
+    "base_geometry_health": "pass",
+    "local_thickness": "pass",
+    "local_wall_thickness": "pass",
+    "bearing_surface": "pass",
+    "support_structure": "not_applicable",
+    "grounding": "not_applicable",
+    "part_connection": "not_applicable"
+   },
+   "structural_status": {
+    "bearing_surface": "pass",
+    "support_structure": "not_applicable",
+    "part_connection": "not_applicable",
+    "grounding": "not_applicable"
+   },
+   "structural_fail_codes": [],
+   "structural_not_applicable_codes": [
+    "support_structure",
+    "part_connection",
+    "grounding"
+   ],
+   "structural_pass_codes": [
+    "bearing_surface"
+   ],
+   "applicability": "bearing_is_ground_contact_without_separate_supports",
+   "selected_bearing": "part_1",
+   "bearing_group": [
+    "part_1"
+   ],
+   "supports": [],
+   "gaps": [],
+   "wall_measurement_status": "measured",
+   "wall_min_ratio": 0.04127,
+   "wall_coverage": {
+    "total": 3,
+    "reliable": 3,
+    "measured": 3,
+    "unmeasured": 0,
+    "low_confidence": 0,
+    "reliable_rate": 1.0
+   },
+   "wall_status": "pass",
+   "support_uncertainty": [
+    "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
+    "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
+    "roles describe geometric relations only; design intent is not inferred",
+    "selected horizontal plate is itself at the scene ground level and no separate grounded support member exists below it; below-bearing support check is not applicable (plate may be a base, a suspended member, or a single-piece shape)"
+   ],
+   "non_structural_fail_codes": []
+  }
+ },
+ "known_regression": {
+  "rows": {
+   "chair": {
+    "structural_fail_codes": [],
+    "structural_not_applicable_codes": [],
+    "structural_pass_codes": [
+     "bearing_surface",
+     "support_structure",
+     "part_connection",
+     "grounding"
+    ],
+    "states": {
+     "base_geometry_health": "pass",
+     "local_thickness": "pass",
+     "local_wall_thickness": "pass",
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    }
+   },
+   "desk": {
+    "structural_fail_codes": [],
+    "structural_not_applicable_codes": [],
+    "structural_pass_codes": [
+     "bearing_surface",
+     "support_structure",
+     "part_connection",
+     "grounding"
+    ],
+    "states": {
+     "base_geometry_health": "pass",
+     "local_thickness": "pass",
+     "local_wall_thickness": "pass",
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    }
+   },
+   "nightstand": {
+    "structural_fail_codes": [],
+    "structural_not_applicable_codes": [],
+    "structural_pass_codes": [
+     "bearing_surface",
+     "support_structure",
+     "part_connection",
+     "grounding"
+    ],
+    "states": {
+     "base_geometry_health": "pass",
+     "local_thickness": "pass",
+     "local_wall_thickness": "pass",
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    }
+   },
+   "cup": {
+    "structural_fail_codes": [],
+    "structural_not_applicable_codes": [
+     "bearing_surface",
+     "support_structure",
+     "part_connection",
+     "grounding"
+    ],
+    "structural_pass_codes": [],
+    "states": {
+     "base_geometry_health": "pass",
+     "local_thickness": "not_applicable",
+     "local_wall_thickness": "pass",
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "grounding": "not_applicable",
+     "part_connection": "not_applicable"
+    }
+   },
+   "lamp": {
+    "structural_fail_codes": [],
+    "structural_not_applicable_codes": [],
+    "structural_pass_codes": [
+     "bearing_surface",
+     "support_structure",
+     "part_connection",
+     "grounding"
+    ],
+    "states": {
+     "base_geometry_health": "pass",
+     "local_thickness": "pass",
+     "local_wall_thickness": "fail",
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    }
+   },
+   "shelf": {
+    "structural_fail_codes": [],
+    "structural_not_applicable_codes": [],
+    "structural_pass_codes": [
+     "bearing_surface",
+     "support_structure",
+     "part_connection",
+     "grounding"
+    ],
+    "states": {
+     "base_geometry_health": "pass",
+     "local_thickness": "fail",
+     "local_wall_thickness": "fail",
+     "bearing_surface": "pass",
+     "support_structure": "pass",
+     "grounding": "pass",
+     "part_connection": "pass"
+    }
+   },
+   "bow": {
+    "structural_fail_codes": [],
+    "structural_not_applicable_codes": [
+     "bearing_surface",
+     "support_structure",
+     "part_connection",
+     "grounding"
+    ],
+    "structural_pass_codes": [],
+    "states": {
+     "base_geometry_health": "pass",
+     "local_thickness": "pass",
+     "local_wall_thickness": "pass",
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "grounding": "not_applicable",
+     "part_connection": "not_applicable"
+    }
+   },
+   "goblet": {
+    "structural_fail_codes": [],
+    "structural_not_applicable_codes": [
+     "bearing_surface",
+     "support_structure",
+     "part_connection",
+     "grounding"
+    ],
+    "structural_pass_codes": [],
+    "states": {
+     "base_geometry_health": "pass",
+     "local_thickness": "not_applicable",
+     "local_wall_thickness": "fail",
+     "bearing_surface": "not_applicable",
+     "support_structure": "not_applicable",
+     "grounding": "not_applicable",
+     "part_connection": "not_applicable"
+    }
+   }
+  },
+  "structural_fail_total": 0,
+  "models_with_structural_failures": []
+ },
+ "summary": {
+  "blind_structural_fail_total": 0,
+  "blind_structural_na_total": 9
+ }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "asymmetric_vase",
+  "group": "boundary",
+  "split_note": "边界识别组：只检验是否明确拒绝，不要求生成",
+  "title": "带把手非对称花瓶",
+  "object": "带把手非对称花瓶",
+  "number": "13",
+  "subtitle": "非旋转对称形状的边界识别",
+  "closing": "边界识别 · 拒绝强行车削",
+  "summary": "带侧向把手与偏心嘴部的非对称花瓶，用于验证系统能否识别能力边界",
+  "symmetry": "asymmetric",
+  "shape": {
+    "height": 1.10,
+    "base_z": 0.02,
+    "base_radius": 0.30,
+    "top_radius": 0.32,
+    "wall": 0.02,
+    "segments": 32,
+    "features": [
+      {"type": "waist", "position": "middle", "width": "standard", "pinch": 0.4},
+      {"type": "handle", "offset": [1, 0, 0]}
+    ]
+  }
+}

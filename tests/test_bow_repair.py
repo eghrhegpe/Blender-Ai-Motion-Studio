@@ -30,7 +30,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "courses/bow/variants"))
 sys.path.insert(0, str(ROOT / "engine"))
 import autonomous_repair as ar  # noqa: E402
 from toolchain import blender_command  # noqa: E402

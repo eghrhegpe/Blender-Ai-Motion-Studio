@@ -1,0 +1,210 @@
+{
+ "kind": "semantic_inset_course_preview_r8",
+ "scope": "opt-in full-course square share encode with add_inset on selected steps; default build_share untouched; zero extra GPU scene renders",
+ "course": "goblet",
+ "steps_total": 35,
+ "frames_total": 2931,
+ "duration_s": 97.7,
+ "triggered_steps": [
+  12,
+  14,
+  16,
+  18
+ ],
+ "triggered_frames": 323,
+ "plans": [
+  {
+   "action": "add_inset",
+   "surface": "square",
+   "step": 12,
+   "title": "挤出梗身下段",
+   "placement": {
+    "x": 603.0,
+    "y": 61.9,
+    "size": 264
+   },
+   "crop_master": [
+    444.13,
+    345.76,
+    55.74
+   ],
+   "display_magnification": 4.21
+  },
+  {
+   "action": "add_inset",
+   "surface": "square",
+   "step": 14,
+   "title": "挤出梗身上段",
+   "placement": {
+    "x": 603.0,
+    "y": 61.9,
+    "size": 264
+   },
+   "crop_master": [
+    428.54,
+    313.49,
+    86.92
+   ],
+   "display_magnification": 2.7
+  },
+  {
+   "action": "add_inset",
+   "surface": "square",
+   "step": 16,
+   "title": "挤出梗顶过渡圈",
+   "placement": {
+    "x": 603.0,
+    "y": 61.9,
+    "size": 264
+   },
+   "crop_master": [
+    439.42,
+    295.85,
+    65.16
+   ],
+   "display_magnification": 3.602
+  },
+  {
+   "action": "add_inset",
+   "surface": "square",
+   "step": 18,
+   "title": "挤出杯腹下沿",
+   "placement": {
+    "x": 603.0,
+    "y": 61.9,
+    "size": 264
+   },
+   "crop_master": [
+    420.16,
+    268.64,
+    103.68
+   ],
+   "display_magnification": 2.263
+  }
+ ],
+ "validation": {
+  "passed": true,
+  "layout_preflight_ms": 218.29,
+  "inset_validate_ms": 305.13,
+  "layout_preflight": "square: passed",
+  "inset_validate": "add_inset square plans: passed (real ResolvedPlan HUD regions for every local frame + baked op_hud rect per selected step)",
+  "replacement_rejected": "replacement_1ring / replace_builtin_detail refused before ffmpeg"
+ },
+ "equivalence": {
+  "frames": 323,
+  "outside_panel_identical_frames": 323,
+  "outside_panel_all_match": true,
+  "panel_changed_frames": 323,
+  "per_step": {
+   "12": {
+    "frames": 84,
+    "outside": 84,
+    "changed": 84
+   },
+   "14": {
+    "frames": 84,
+    "outside": 84,
+    "changed": 84
+   },
+   "16": {
+    "frames": 77,
+    "outside": 77,
+    "changed": 77
+   },
+   "18": {
+    "frames": 78,
+    "outside": 78,
+    "changed": 78
+   }
+  },
+  "note": "outside panel compared against the plain square_frame built from the same stage frame; panel region compared for actual change"
+ },
+ "outputs": {
+  "full_plain_probe": {
+   "width": 1080,
+   "height": 1080,
+   "codec": "h264",
+   "pix_fmt": "yuv420p",
+   "fps": 30.0,
+   "frames": 2931,
+   "duration": 97.7,
+   "audio_codec": "aac"
+  },
+  "full_inset_probe": {
+   "width": 1080,
+   "height": 1080,
+   "codec": "h264",
+   "pix_fmt": "yuv420p",
+   "fps": 30.0,
+   "frames": 2931,
+   "duration": 97.7,
+   "audio_codec": "aac"
+  },
+  "full_plain_bytes": 6878618,
+  "full_inset_bytes": 7000097,
+  "full_bytes_differ": true,
+  "untouched_steps": 31,
+  "untouched_bytes_identical": 31,
+  "untouched_all_bytes_identical": true,
+  "triggered_files": [
+   {
+    "step": 12,
+    "bytes_differ": true,
+    "plain_bytes": 229754,
+    "inset_bytes": 267952
+   },
+   {
+    "step": 14,
+    "bytes_differ": true,
+    "plain_bytes": 252248,
+    "inset_bytes": 268367
+   },
+   {
+    "step": 16,
+    "bytes_differ": true,
+    "plain_bytes": 195010,
+    "inset_bytes": 215505
+   },
+   {
+    "step": 18,
+    "bytes_differ": true,
+    "plain_bytes": 236538,
+    "inset_bytes": 249863
+   }
+  ],
+  "triggered_files_all_differ": true
+ },
+ "performance": {
+  "plain_square_wall_s": 51.031,
+  "inset_wall_s": 51.691,
+  "inset_wall_with_verification_s": 52.836,
+  "verification_callback_s": 1.145,
+  "wall_delta_s": 0.66,
+  "wall_delta_percent": 1.294,
+  "within_experiment_target_5pct": true,
+  "is_hard_gate": false,
+  "target_frames": 323,
+  "frame_overlay_ms": {
+   "samples": 323,
+   "median_ms": 1.772,
+   "p95_ms": 3.471,
+   "total_ms": 680.8
+  },
+  "master_read_ms": {
+   "samples": 323,
+   "median_ms": 0.023,
+   "p95_ms": 0.034,
+   "total_ms": 57.5
+  },
+  "extra_gpu_scene_renders": 0,
+  "note": "same-run plain vs opt-in full-course square share encode; verification callback time subtracted from inset wall; 5% is an experiment target, not a production gate"
+ },
+ "guardrails": {
+  "default_production_path_changed": false,
+  "only_add_inset_admitted": true,
+  "replacement_1ring_deferred": true,
+  "gpu_scene_rerender": false,
+  "display_vs_native": "reuses 960x810 master crop pixels; no native high-resolution re-render",
+  "human_teaching_review": "pending; round-6 clips remain the review instrument; this preview does not claim a learning score"
+ }
+}

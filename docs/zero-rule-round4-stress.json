@@ -1,0 +1,2021 @@
+{
+ "schema": 1,
+ "purpose": "zero-rule round-4 blind-spot and counterfactual stress",
+ "training": "none",
+ "mode": "shadow",
+ "base_root": "/tmp/zero_round4",
+ "tested_code_sha256": {
+  "engine/zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
+  "engine/zero_rule_l2.py": "e64e96e698cbb8bc1d3e42baad27e77394d40c9de5e9e3e54c5c6a16a467fe22",
+  "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
+  "scripts/zero_rule_shadow.py": "abcc3792403e769ec06180680cf21b97dd9494b9178cf497fe9a756450131471",
+  "scripts/zero_rule_blind_stress.py": "c5adf8df08f83c4af26c9b37558241a02bb6d45f58f6af07f4f438f8850198d3"
+ },
+ "forbidden_token_hits": [],
+ "containment_and_scale": {
+  "rows": [
+   {
+    "case": "full_containment_centered",
+    "scale": 0.001,
+    "expected_relation": "contained",
+    "got_relation": "contained",
+    "connected": true,
+    "valid_contact": false,
+    "gap_m": 0.0008,
+    "penetration_depth_m": 0.0008,
+    "penetration_ratio": 46.188,
+    "containment": {
+     "contained": true,
+     "direction": "b_inside_a",
+     "a_inside_b": false,
+     "b_inside_a": true,
+     "inside_fraction": 1.0
+    },
+    "uncertainty": [
+     "full containment inferred from vertex point-in-mesh parity; depends on closed outer mesh",
+     "contained bodies share no surface contact; design intent is not inferred"
+    ],
+    "passed": true
+   },
+   {
+    "case": "full_containment_centered",
+    "scale": 1.0,
+    "expected_relation": "contained",
+    "got_relation": "contained",
+    "connected": true,
+    "valid_contact": false,
+    "gap_m": 0.8,
+    "penetration_depth_m": 0.8,
+    "penetration_ratio": 46.188,
+    "containment": {
+     "contained": true,
+     "direction": "b_inside_a",
+     "a_inside_b": false,
+     "b_inside_a": true,
+     "inside_fraction": 1.0
+    },
+    "uncertainty": [
+     "full containment inferred from vertex point-in-mesh parity; depends on closed outer mesh",
+     "contained bodies share no surface contact; design intent is not inferred"
+    ],
+    "passed": true
+   },
+   {
+    "case": "full_containment_centered",
+    "scale": 1000.0,
+    "expected_relation": "contained",
+    "got_relation": "contained",
+    "connected": true,
+    "valid_contact": false,
+    "gap_m": 800.0,
+    "penetration_depth_m": 800.0,
+    "penetration_ratio": 46.188,
+    "containment": {
+     "contained": true,
+     "direction": "b_inside_a",
+     "a_inside_b": false,
+     "b_inside_a": true,
+     "inside_fraction": 1.0
+    },
+    "uncertainty": [
+     "full containment inferred from vertex point-in-mesh parity; depends on closed outer mesh",
+     "contained bodies share no surface contact; design intent is not inferred"
+    ],
+    "passed": true
+   },
+   {
+    "case": "full_containment_centered_scale_spread",
+    "scale": "0.001..1000",
+    "expected_relation": "ratio_spread<=0.02",
+    "got_relation": 0.0,
+    "passed": true
+   },
+   {
+    "case": "full_containment_corner",
+    "scale": 0.001,
+    "expected_relation": "contained",
+    "got_relation": "contained",
+    "connected": true,
+    "valid_contact": false,
+    "gap_m": 0.0001,
+    "penetration_depth_m": 0.0004,
+    "penetration_ratio": 23.094,
+    "containment": {
+     "contained": true,
+     "direction": "b_inside_a",
+     "a_inside_b": false,
+     "b_inside_a": true,
+     "inside_fraction": 1.0
+    },
+    "uncertainty": [
+     "full containment inferred from vertex point-in-mesh parity; depends on closed outer mesh",
+     "contained bodies share no surface contact; design intent is not inferred"
+    ],
+    "passed": true
+   },
+   {
+    "case": "full_containment_corner",
+    "scale": 1.0,
+    "expected_relation": "contained",
+    "got_relation": "contained",
+    "connected": true,
+    "valid_contact": false,
+    "gap_m": 0.1,
+    "penetration_depth_m": 0.4,
+    "penetration_ratio": 23.094,
+    "containment": {
+     "contained": true,
+     "direction": "b_inside_a",
+     "a_inside_b": false,
+     "b_inside_a": true,
+     "inside_fraction": 1.0
+    },
+    "uncertainty": [
+     "full containment inferred from vertex point-in-mesh parity; depends on closed outer mesh",
+     "contained bodies share no surface contact; design intent is not inferred"
+    ],
+    "passed": true
+   },
+   {
+    "case": "full_containment_corner",
+    "scale": 1000.0,
+    "expected_relation": "contained",
+    "got_relation": "contained",
+    "connected": true,
+    "valid_contact": false,
+    "gap_m": 100.0,
+    "penetration_depth_m": 400.0,
+    "penetration_ratio": 23.094,
+    "containment": {
+     "contained": true,
+     "direction": "b_inside_a",
+     "a_inside_b": false,
+     "b_inside_a": true,
+     "inside_fraction": 1.0
+    },
+    "uncertainty": [
+     "full containment inferred from vertex point-in-mesh parity; depends on closed outer mesh",
+     "contained bodies share no surface contact; design intent is not inferred"
+    ],
+    "passed": true
+   },
+   {
+    "case": "full_containment_corner_scale_spread",
+    "scale": "0.001..1000",
+    "expected_relation": "ratio_spread<=0.02",
+    "got_relation": 0.0,
+    "passed": true
+   },
+   {
+    "case": "shallow_mostly_outside_peg",
+    "scale": 0.001,
+    "expected_relation": "shallow_penetration",
+    "got_relation": "shallow_penetration",
+    "connected": true,
+    "valid_contact": true,
+    "gap_m": 0.0,
+    "penetration_depth_m": 5.196e-06,
+    "penetration_ratio": 0.3665,
+    "containment": {
+     "contained": false,
+     "direction": null,
+     "a_inside_b": false,
+     "b_inside_a": false,
+     "inside_fraction": 0.0
+    },
+    "uncertainty": [
+     "penetration depth is an edge/vertex proxy, not exact boolean solid depth"
+    ],
+    "passed": true
+   },
+   {
+    "case": "shallow_mostly_outside_peg",
+    "scale": 1.0,
+    "expected_relation": "shallow_penetration",
+    "got_relation": "shallow_penetration",
+    "connected": true,
+    "valid_contact": true,
+    "gap_m": 0.0,
+    "penetration_depth_m": 0.005196152,
+    "penetration_ratio": 0.3665,
+    "containment": {
+     "contained": false,
+     "direction": null,
+     "a_inside_b": false,
+     "b_inside_a": false,
+     "inside_fraction": 0.0
+    },
+    "uncertainty": [
+     "penetration depth is an edge/vertex proxy, not exact boolean solid depth"
+    ],
+    "passed": true
+   },
+   {
+    "case": "shallow_mostly_outside_peg",
+    "scale": 1000.0,
+    "expected_relation": "shallow_penetration",
+    "got_relation": "shallow_penetration",
+    "connected": true,
+    "valid_contact": true,
+    "gap_m": 0.0,
+    "penetration_depth_m": 5.196152423,
+    "penetration_ratio": 0.3665,
+    "containment": {
+     "contained": false,
+     "direction": null,
+     "a_inside_b": false,
+     "b_inside_a": false,
+     "inside_fraction": 0.0
+    },
+    "uncertainty": [
+     "penetration depth is an edge/vertex proxy, not exact boolean solid depth"
+    ],
+    "passed": true
+   },
+   {
+    "case": "shallow_depth_ratio_scale_spread",
+    "scale": "0.001..1000",
+    "expected_relation": "ratio_spread<=0.02",
+    "got_relation": 0.0,
+    "passed": true
+   },
+   {
+    "case": "deep_mostly_outside_peg",
+    "scale": 0.001,
+    "expected_relation": "deep_embedding",
+    "got_relation": "deep_embedding",
+    "connected": true,
+    "valid_contact": false,
+    "gap_m": 0.0,
+    "penetration_depth_m": 5.1962e-05,
+    "penetration_ratio": 3.6651,
+    "containment": {
+     "contained": false,
+     "direction": null,
+     "a_inside_b": false,
+     "b_inside_a": false,
+     "inside_fraction": 0.0
+    },
+    "uncertainty": [
+     "penetration depth is an edge/vertex proxy, not exact boolean solid depth"
+    ],
+    "passed": true
+   },
+   {
+    "case": "deep_mostly_outside_peg",
+    "scale": 1.0,
+    "expected_relation": "deep_embedding",
+    "got_relation": "deep_embedding",
+    "connected": true,
+    "valid_contact": false,
+    "gap_m": 0.0,
+    "penetration_depth_m": 0.051961524,
+    "penetration_ratio": 3.6651,
+    "containment": {
+     "contained": false,
+     "direction": null,
+     "a_inside_b": false,
+     "b_inside_a": false,
+     "inside_fraction": 0.0
+    },
+    "uncertainty": [
+     "penetration depth is an edge/vertex proxy, not exact boolean solid depth"
+    ],
+    "passed": true
+   },
+   {
+    "case": "deep_mostly_outside_peg",
+    "scale": 1000.0,
+    "expected_relation": "deep_embedding",
+    "got_relation": "deep_embedding",
+    "connected": true,
+    "valid_contact": false,
+    "gap_m": 0.0,
+    "penetration_depth_m": 51.961524227,
+    "penetration_ratio": 3.6651,
+    "containment": {
+     "contained": false,
+     "direction": null,
+     "a_inside_b": false,
+     "b_inside_a": false,
+     "inside_fraction": 0.0
+    },
+    "uncertainty": [
+     "penetration depth is an edge/vertex proxy, not exact boolean solid depth"
+    ],
+    "passed": true
+   },
+   {
+    "case": "deep_depth_ratio_scale_spread",
+    "scale": "0.001..1000",
+    "expected_relation": "ratio_spread<=0.02",
+    "got_relation": 0.0,
+    "passed": true
+   }
+  ],
+  "passed": 16,
+  "total": 16
+ },
+ "open_and_nonmanifold": {
+  "cases": [
+   {
+    "case": "open_single_sheet",
+    "passed": true,
+    "wall_ok": true,
+    "wall_status": "unmeasured",
+    "coverage": {
+     "total": 1,
+     "reliable": 0,
+     "measured": 0,
+     "unmeasured": 1,
+     "low_confidence": 0,
+     "reliable_rate": 0.0
+    },
+    "min_ratio": null,
+    "boundary_edges": 4,
+    "non_manifold_edges": 0,
+    "unmeasured_parts": [
+     "part_1"
+    ],
+    "low_confidence_parts": [],
+    "uncertainty": [
+     "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+     "unmeasured parts are not treated as normal: part_1"
+    ],
+    "explicit_boundary": true
+   },
+   {
+    "case": "closed_thin_shell_0.008",
+    "passed": true,
+    "wall_ok": false,
+    "wall_status": "measured",
+    "coverage": {
+     "total": 1,
+     "reliable": 1,
+     "measured": 1,
+     "unmeasured": 0,
+     "low_confidence": 0,
+     "reliable_rate": 1.0
+    },
+    "min_ratio": 0.0086,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "unmeasured_parts": [],
+    "low_confidence_parts": [],
+    "uncertainty": [
+     "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
+    ],
+    "explicit_boundary": true
+   },
+   {
+    "case": "closed_thick_shell_0.04",
+    "passed": true,
+    "wall_ok": true,
+    "wall_status": "measured",
+    "coverage": {
+     "total": 1,
+     "reliable": 1,
+     "measured": 1,
+     "unmeasured": 0,
+     "low_confidence": 0,
+     "reliable_rate": 1.0
+    },
+    "min_ratio": 0.04298,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "unmeasured_parts": [],
+    "low_confidence_parts": [],
+    "uncertainty": [
+     "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
+    ],
+    "explicit_boundary": true
+   },
+   {
+    "case": "nonmanifold_shared_edge",
+    "passed": true,
+    "wall_ok": true,
+    "wall_status": "unmeasured",
+    "coverage": {
+     "total": 1,
+     "reliable": 0,
+     "measured": 0,
+     "unmeasured": 1,
+     "low_confidence": 0,
+     "reliable_rate": 0.0
+    },
+    "min_ratio": null,
+    "boundary_edges": 6,
+    "non_manifold_edges": 1,
+    "unmeasured_parts": [
+     "part_1"
+    ],
+    "low_confidence_parts": [],
+    "uncertainty": [
+     "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+     "unmeasured parts are not treated as normal: part_1"
+    ],
+    "explicit_boundary": true
+   },
+   {
+    "case": "cube_missing_face",
+    "passed": true,
+    "wall_ok": true,
+    "wall_status": "partial",
+    "coverage": {
+     "total": 1,
+     "reliable": 0,
+     "measured": 1,
+     "unmeasured": 0,
+     "low_confidence": 1,
+     "reliable_rate": 0.0
+    },
+    "min_ratio": 0.57735,
+    "boundary_edges": 4,
+    "non_manifold_edges": 0,
+    "unmeasured_parts": [],
+    "low_confidence_parts": [
+     "part_1"
+    ],
+    "uncertainty": [
+     "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+     "low-confidence parts have open or non-manifold topology: part_1"
+    ],
+    "explicit_boundary": true
+   },
+   {
+    "case": "variable_wall_thin_side_0.008",
+    "passed": true,
+    "wall_ok": false,
+    "wall_status": "measured",
+    "coverage": {
+     "total": 1,
+     "reliable": 1,
+     "measured": 1,
+     "unmeasured": 0,
+     "low_confidence": 0,
+     "reliable_rate": 1.0
+    },
+    "min_ratio": 0.00912,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "unmeasured_parts": [],
+    "low_confidence_parts": [],
+    "uncertainty": [
+     "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
+    ],
+    "explicit_boundary": true
+   }
+  ],
+  "passed": 6,
+  "total": 6,
+  "unmeasured_explicit_rate": 1.0
+ },
+ "assembly_counterfactuals": {
+  "base_signature": {
+   "base_geometry_health": true,
+   "local_thickness": true,
+   "local_wall_thickness": true,
+   "bearing_surface": true,
+   "support_structure": true,
+   "grounding": true,
+   "part_connection": true
+  },
+  "passed": 12,
+  "total": 12,
+  "known_role_limits": [],
+  "rows": [
+   {
+    "case": "baseline",
+    "expected_pass": true,
+    "limitation": false,
+    "passed": true,
+    "signature_equal": true,
+    "bearing_role_preserved": true,
+    "base_bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "auxiliary_parts": [],
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "case": "rename_parts",
+    "expected_pass": true,
+    "limitation": false,
+    "passed": true,
+    "signature_equal": true,
+    "bearing_role_preserved": true,
+    "base_bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "auxiliary_parts": [],
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "case": "reverse_order",
+    "expected_pass": true,
+    "limitation": false,
+    "passed": true,
+    "signature_equal": true,
+    "bearing_role_preserved": true,
+    "base_bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "auxiliary_parts": [],
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "case": "permuted_order",
+    "expected_pass": true,
+    "limitation": false,
+    "passed": true,
+    "signature_equal": true,
+    "bearing_role_preserved": true,
+    "base_bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "auxiliary_parts": [],
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "case": "split_leg_into_two",
+    "expected_pass": true,
+    "limitation": false,
+    "passed": true,
+    "signature_equal": true,
+    "bearing_role_preserved": true,
+    "base_bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "auxiliary_parts": [],
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "case": "split_beam_into_two",
+    "expected_pass": true,
+    "limitation": false,
+    "passed": true,
+    "signature_equal": true,
+    "bearing_role_preserved": true,
+    "base_bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "auxiliary_parts": [],
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "case": "merge_beam_into_leg",
+    "expected_pass": true,
+    "limitation": false,
+    "passed": true,
+    "signature_equal": true,
+    "bearing_role_preserved": true,
+    "base_bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "auxiliary_parts": [],
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "case": "hide_internal_beam",
+    "expected_pass": true,
+    "limitation": false,
+    "passed": true,
+    "signature_equal": true,
+    "bearing_role_preserved": true,
+    "base_bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "auxiliary_parts": [],
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "case": "add_far_below_auxiliary",
+    "expected_pass": true,
+    "limitation": false,
+    "passed": true,
+    "signature_equal": true,
+    "bearing_role_preserved": true,
+    "base_bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "auxiliary_parts": [
+     "part_5"
+    ],
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "case": "add_far_side_auxiliary",
+    "expected_pass": true,
+    "limitation": false,
+    "passed": true,
+    "signature_equal": true,
+    "bearing_role_preserved": true,
+    "base_bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "auxiliary_parts": [
+     "part_5"
+    ],
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "case": "merge_bearing_with_leg",
+    "expected_pass": true,
+    "limitation": false,
+    "passed": true,
+    "signature_equal": true,
+    "bearing_role_preserved": true,
+    "base_bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "auxiliary_parts": [],
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "case": "merge_all_into_one_object",
+    "expected_pass": true,
+    "limitation": false,
+    "passed": true,
+    "signature_equal": true,
+    "bearing_role_preserved": true,
+    "base_bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
+    "auxiliary_parts": [],
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   }
+  ]
+ },
+ "cross_model_benchmark": {
+  "timing_protocol": {
+   "scope": "analyze_parts only; no Blender export or file I/O",
+   "cold": "first call after loading parts",
+   "warm_runs_per_model": 5,
+   "models": 8
+  },
+  "per_model": [
+   {
+    "course": "chair",
+    "group": "base",
+    "parts": 6,
+    "triangles": 144,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    },
+    "failed_codes": [],
+    "structural_failed_codes": [],
+    "structural_applicable": true,
+    "cold_ms": 14.9127,
+    "warm_mean_ms": 14.1724,
+    "warm_p95_ms": 14.3743,
+    "warm_max_ms": 14.3827,
+    "warm_runs": 5,
+    "wall_measurement_status": "measured",
+    "wall_reliable_rate": 1.0,
+    "uncertainty_statement_coverage": 1.0,
+    "contact_relations": [
+     "touching"
+    ],
+    "deep_embedding_supports": []
+   },
+   {
+    "course": "desk",
+    "group": "base",
+    "parts": 8,
+    "triangles": 304,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    },
+    "failed_codes": [],
+    "structural_failed_codes": [],
+    "structural_applicable": true,
+    "cold_ms": 29.2693,
+    "warm_mean_ms": 34.2087,
+    "warm_p95_ms": 39.2853,
+    "warm_max_ms": 39.5212,
+    "warm_runs": 5,
+    "wall_measurement_status": "measured",
+    "wall_reliable_rate": 1.0,
+    "uncertainty_statement_coverage": 1.0,
+    "contact_relations": [
+     "touching"
+    ],
+    "deep_embedding_supports": []
+   },
+   {
+    "course": "nightstand",
+    "group": "base",
+    "parts": 4,
+    "triangles": 200,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    },
+    "failed_codes": [],
+    "structural_failed_codes": [],
+    "structural_applicable": true,
+    "cold_ms": 40.7974,
+    "warm_mean_ms": 42.6959,
+    "warm_p95_ms": 43.5302,
+    "warm_max_ms": 43.6533,
+    "warm_runs": 5,
+    "wall_measurement_status": "measured",
+    "wall_reliable_rate": 1.0,
+    "uncertainty_statement_coverage": 1.0,
+    "contact_relations": [
+     "touching"
+    ],
+    "deep_embedding_supports": []
+   },
+   {
+    "course": "cup",
+    "group": "new_real_model",
+    "parts": 2,
+    "triangles": 1660,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": true,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    },
+    "failed_codes": [],
+    "structural_failed_codes": [],
+    "structural_applicable": false,
+    "cold_ms": 34.644,
+    "warm_mean_ms": 29.3645,
+    "warm_p95_ms": 34.9874,
+    "warm_max_ms": 36.4733,
+    "warm_runs": 5,
+    "wall_measurement_status": "measured",
+    "wall_reliable_rate": 1.0,
+    "uncertainty_statement_coverage": 1.0,
+    "contact_relations": [],
+    "deep_embedding_supports": []
+   },
+   {
+    "course": "lamp",
+    "group": "new_real_model",
+    "parts": 4,
+    "triangles": 4724,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": false,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    },
+    "failed_codes": [
+     "local_wall_thickness"
+    ],
+    "structural_failed_codes": [],
+    "structural_applicable": true,
+    "cold_ms": 244.6851,
+    "warm_mean_ms": 223.0771,
+    "warm_p95_ms": 237.014,
+    "warm_max_ms": 238.8155,
+    "warm_runs": 5,
+    "wall_measurement_status": "measured",
+    "wall_reliable_rate": 1.0,
+    "uncertainty_statement_coverage": 1.0,
+    "contact_relations": [
+     "deep_embedding"
+    ],
+    "deep_embedding_supports": [
+     "part_1+part_2"
+    ]
+   },
+   {
+    "course": "shelf",
+    "group": "new_real_model",
+    "parts": 6,
+    "triangles": 120,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": false,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    },
+    "failed_codes": [
+     "local_thickness",
+     "local_wall_thickness"
+    ],
+    "structural_failed_codes": [],
+    "structural_applicable": true,
+    "cold_ms": 11.7989,
+    "warm_mean_ms": 12.7789,
+    "warm_p95_ms": 13.861,
+    "warm_max_ms": 13.9403,
+    "warm_runs": 5,
+    "wall_measurement_status": "measured",
+    "wall_reliable_rate": 1.0,
+    "uncertainty_statement_coverage": 1.0,
+    "contact_relations": [
+     "shallow_penetration"
+    ],
+    "deep_embedding_supports": []
+   },
+   {
+    "course": "bow",
+    "group": "new_real_model",
+    "parts": 3,
+    "triangles": 3692,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    },
+    "failed_codes": [],
+    "structural_failed_codes": [],
+    "structural_applicable": false,
+    "cold_ms": 61.8871,
+    "warm_mean_ms": 70.2395,
+    "warm_p95_ms": 75.5492,
+    "warm_max_ms": 75.8067,
+    "warm_runs": 5,
+    "wall_measurement_status": "measured",
+    "wall_reliable_rate": 1.0,
+    "uncertainty_statement_coverage": 1.0,
+    "contact_relations": [],
+    "deep_embedding_supports": []
+   },
+   {
+    "course": "goblet",
+    "group": "new_real_model",
+    "parts": 1,
+    "triangles": 6400,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": false,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    },
+    "failed_codes": [
+     "local_wall_thickness"
+    ],
+    "structural_failed_codes": [],
+    "structural_applicable": false,
+    "cold_ms": 117.4589,
+    "warm_mean_ms": 111.5265,
+    "warm_p95_ms": 129.5362,
+    "warm_max_ms": 134.1242,
+    "warm_runs": 5,
+    "wall_measurement_status": "measured",
+    "wall_reliable_rate": 1.0,
+    "uncertainty_statement_coverage": 1.0,
+    "contact_relations": [],
+    "deep_embedding_supports": []
+   }
+  ],
+  "summary": {
+   "new_model_count": 5,
+   "new_structural_applicable_count": 2,
+   "new_models_with_any_failed_code": 3,
+   "new_models_failed_code_total": 4,
+   "new_structural_models_all_structural_ok": 2,
+   "base_structural_models_all_structural_ok": 3,
+   "blind_defects_caught": 15,
+   "blind_defects_total": 15,
+   "representation_passed": 40,
+   "representation_total": 40,
+   "uncertainty_statement_coverage_min": 1.0
+  },
+  "blind_defects": [
+   {
+    "course": "chair",
+    "mutation": "detach_bearing",
+    "kind": "part_connection_fail",
+    "caught": true,
+    "failed_codes": [
+     "part_connection"
+    ],
+    "method": "injected_geometry_mutation"
+   },
+   {
+    "course": "chair",
+    "mutation": "thin_bearing_0.005",
+    "kind": "thickness_fail",
+    "caught": true,
+    "failed_codes": [
+     "local_thickness",
+     "local_wall_thickness",
+     "overhead_attachment"
+    ],
+    "method": "injected_geometry_mutation"
+   },
+   {
+    "course": "chair",
+    "mutation": "penetrating_probe_part",
+    "kind": "deep_embedding_probe",
+    "caught": true,
+    "failed_codes": [],
+    "method": "injected_geometry_mutation"
+   },
+   {
+    "course": "desk",
+    "mutation": "detach_bearing",
+    "kind": "part_connection_fail",
+    "caught": true,
+    "failed_codes": [
+     "part_connection"
+    ],
+    "method": "injected_geometry_mutation"
+   },
+   {
+    "course": "desk",
+    "mutation": "thin_bearing_0.005",
+    "kind": "thickness_fail",
+    "caught": true,
+    "failed_codes": [
+     "local_thickness",
+     "local_wall_thickness"
+    ],
+    "method": "injected_geometry_mutation"
+   },
+   {
+    "course": "desk",
+    "mutation": "penetrating_probe_part",
+    "kind": "deep_embedding_probe",
+    "caught": true,
+    "failed_codes": [],
+    "method": "injected_geometry_mutation"
+   },
+   {
+    "course": "nightstand",
+    "mutation": "detach_bearing",
+    "kind": "part_connection_fail",
+    "caught": true,
+    "failed_codes": [
+     "part_connection"
+    ],
+    "method": "injected_geometry_mutation"
+   },
+   {
+    "course": "nightstand",
+    "mutation": "thin_bearing_0.005",
+    "kind": "thickness_fail",
+    "caught": true,
+    "failed_codes": [
+     "local_thickness",
+     "local_wall_thickness"
+    ],
+    "method": "injected_geometry_mutation"
+   },
+   {
+    "course": "nightstand",
+    "mutation": "penetrating_probe_part",
+    "kind": "deep_embedding_probe",
+    "caught": true,
+    "failed_codes": [],
+    "method": "injected_geometry_mutation"
+   },
+   {
+    "course": "lamp",
+    "mutation": "detach_bearing",
+    "kind": "part_connection_fail",
+    "caught": true,
+    "failed_codes": [
+     "local_wall_thickness",
+     "part_connection"
+    ],
+    "method": "injected_geometry_mutation"
+   },
+   {
+    "course": "lamp",
+    "mutation": "thin_bearing_0.005",
+    "kind": "thickness_fail",
+    "caught": true,
+    "failed_codes": [
+     "local_thickness",
+     "local_wall_thickness"
+    ],
+    "method": "injected_geometry_mutation"
+   },
+   {
+    "course": "lamp",
+    "mutation": "penetrating_probe_part",
+    "kind": "deep_embedding_probe",
+    "caught": true,
+    "failed_codes": [
+     "local_wall_thickness"
+    ],
+    "method": "injected_geometry_mutation"
+   },
+   {
+    "course": "shelf",
+    "mutation": "detach_bearing",
+    "kind": "part_connection_fail",
+    "caught": true,
+    "failed_codes": [
+     "local_thickness",
+     "local_wall_thickness",
+     "part_connection"
+    ],
+    "method": "injected_geometry_mutation"
+   },
+   {
+    "course": "shelf",
+    "mutation": "thin_bearing_0.005",
+    "kind": "thickness_fail",
+    "caught": true,
+    "failed_codes": [
+     "local_thickness",
+     "local_wall_thickness"
+    ],
+    "method": "injected_geometry_mutation"
+   },
+   {
+    "course": "shelf",
+    "mutation": "penetrating_probe_part",
+    "kind": "deep_embedding_probe",
+    "caught": true,
+    "failed_codes": [
+     "local_thickness",
+     "local_wall_thickness"
+    ],
+    "method": "injected_geometry_mutation"
+   }
+  ],
+  "representation_variants": [
+   {
+    "course": "chair",
+    "variant": "rename",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "chair",
+    "variant": "reorder",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "chair",
+    "variant": "scale_0.001",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "chair",
+    "variant": "scale_100",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "chair",
+    "variant": "rotate_translate",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "desk",
+    "variant": "rename",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "desk",
+    "variant": "reorder",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "desk",
+    "variant": "scale_0.001",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "desk",
+    "variant": "scale_100",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "desk",
+    "variant": "rotate_translate",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "nightstand",
+    "variant": "rename",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "nightstand",
+    "variant": "reorder",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "nightstand",
+    "variant": "scale_0.001",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "nightstand",
+    "variant": "scale_100",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "nightstand",
+    "variant": "rotate_translate",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "cup",
+    "variant": "rename",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": true,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    }
+   },
+   {
+    "course": "cup",
+    "variant": "reorder",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": true,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    }
+   },
+   {
+    "course": "cup",
+    "variant": "scale_0.001",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": true,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    }
+   },
+   {
+    "course": "cup",
+    "variant": "scale_100",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": true,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    }
+   },
+   {
+    "course": "cup",
+    "variant": "rotate_translate",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": true,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    }
+   },
+   {
+    "course": "lamp",
+    "variant": "rename",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": false,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "lamp",
+    "variant": "reorder",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": false,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "lamp",
+    "variant": "scale_0.001",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": false,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "lamp",
+    "variant": "scale_100",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": false,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "lamp",
+    "variant": "rotate_translate",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": false,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "shelf",
+    "variant": "rename",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": false,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "shelf",
+    "variant": "reorder",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": false,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "shelf",
+    "variant": "scale_0.001",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": false,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "shelf",
+    "variant": "scale_100",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": false,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "shelf",
+    "variant": "rotate_translate",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": false,
+     "bearing_surface": true,
+     "support_structure": true,
+     "grounding": true,
+     "part_connection": true
+    }
+   },
+   {
+    "course": "bow",
+    "variant": "rename",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    }
+   },
+   {
+    "course": "bow",
+    "variant": "reorder",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    }
+   },
+   {
+    "course": "bow",
+    "variant": "scale_0.001",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    }
+   },
+   {
+    "course": "bow",
+    "variant": "scale_100",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    }
+   },
+   {
+    "course": "bow",
+    "variant": "rotate_translate",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": true,
+     "local_wall_thickness": true,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    }
+   },
+   {
+    "course": "goblet",
+    "variant": "rename",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": false,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    }
+   },
+   {
+    "course": "goblet",
+    "variant": "reorder",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": false,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    }
+   },
+   {
+    "course": "goblet",
+    "variant": "scale_0.001",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": false,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    }
+   },
+   {
+    "course": "goblet",
+    "variant": "scale_100",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": false,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    }
+   },
+   {
+    "course": "goblet",
+    "variant": "rotate_translate",
+    "passed": true,
+    "signature_equal": true,
+    "signature": {
+     "base_geometry_health": true,
+     "local_thickness": false,
+     "local_wall_thickness": false,
+     "bearing_surface": false,
+     "support_structure": false,
+     "grounding": true,
+     "part_connection": false
+    }
+   }
+  ]
+ }
+}
