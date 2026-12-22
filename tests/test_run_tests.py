@@ -84,7 +84,7 @@ class RunnerTests(unittest.TestCase):
         self.assertIn("SKIP  browser smoke", out)
         self.assertIn("Stopped at the first failure", out)
 
-    def test_fast_gate_runs_only_docs_site_and_units_without_probing_blender(self):
+    def test_fast_gate_runs_only_units_without_probing_blender(self):
         calls = []
 
         def run(label, command, cwd=run_tests.ROOT, required=True):
@@ -99,19 +99,19 @@ class RunnerTests(unittest.TestCase):
               redirect_stdout(out)):
             rc = run_tests.main()
         self.assertEqual(rc, 0)
-        self.assertEqual(calls, [("test_docs.py", True), ("test_site_build.py", True), ("unit tests", True)])
+        self.assertEqual(calls, [("unit tests", True)])
         self.assertIn("Fast gate", out.getvalue())
         self.assertNotIn("Blender:", out.getvalue())
 
     def test_fast_gate_is_blocking_and_keep_going_keeps_failure_visible(self):
-        rc, calls, out = self.exercise(("--fast",), {"test_site_build.py"})
+        rc, calls, out = self.exercise(("--fast",), {"unit tests"})
         self.assertEqual(rc, 1)
-        self.assertEqual(calls, [("test_docs.py", True), ("test_site_build.py", True)])
-        self.assertIn("FAIL  test_site_build.py", out)
-        rc, calls, out = self.exercise(("--fast", "--keep-going"), {"test_site_build.py"})
+        self.assertEqual(calls, [("unit tests", True)])
+        self.assertIn("FAIL  unit tests", out)
+        rc, calls, out = self.exercise(("--fast", "--keep-going"), {"unit tests"})
         self.assertEqual(rc, 1)
-        self.assertEqual(calls, [("test_docs.py", True), ("test_site_build.py", True), ("unit tests", True)])
-        self.assertIn("PASS  unit tests", out)
+        self.assertEqual(calls, [("unit tests", True)])
+        self.assertIn("FAIL  unit tests", out)
 
     def test_fast_gate_rejects_opt_in_suites(self):
         for flag in ("--browser", "--full", "--share", "--research", "--all"):

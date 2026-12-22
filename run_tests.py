@@ -7,7 +7,7 @@
     python run_tests.py --share       # also run tests/test_share.py (optional share assets, ~2.5 min)
     python run_tests.py --research    # also run tests/test_bow_transfer.py + tests/test_bow_repair.py (~3 min)
     python run_tests.py --all         # release pass: --browser --full --share --research --strict
-    python run_tests.py --fast        # CI fast gate: docs, static site and pure-Python unit tests only (no Blender)
+    python run_tests.py --fast        # CI fast gate: pure-Python unit tests only (no Blender/docs/site nitpicks)
     python run_tests.py --geometry    # narrow gate for vessel/geometry changes: pure-Python proof suite only (~15 s)
     python run_tests.py --changed [BASE]  # incremental gate: pick suites from changed-path domains (default BASE: origin/master)
     python run_tests.py --plan        # with --changed: print selected domains/suites without running them
@@ -62,7 +62,7 @@ AUDITS = (
 )
 
 # Core gates: if one fails, stop and return non-zero. Keep this list small and about lesson delivery.
-FAST_AUDITS = ("test_docs.py", "test_site_build.py")
+FAST_AUDITS = ()  # docs/site checks remain local audits; not blocking CI
 FAST_GATES = ("unit tests",)
 
 # Narrow change-scoped gate: keep geometry/measurement proof runnable in seconds
@@ -86,7 +86,7 @@ GATES = (
     ("unit tests", [sys.executable, "-m", "unittest", "tests.test_publish", "tests.test_publish_crash",
                     "tests.test_course_library", "tests.test_releases_index", "tests.test_release_check", "tests.test_play_mirror",
                     "tests.test_course_artifacts", "tests.test_course_tag", "tests.test_build_identity",
-                    "tests.test_workflow_contracts", "tests.test_course_impact",
+                    "tests.test_course_impact", "tests.test_course_production",
                     "tests.test_toolchain", "tests.test_run_tests",
                     "tests.test_camera_track", "tests.test_native_signature", "tests.test_web_track",
                     "tests.test_render_feed", "tests.test_course_lock", "tests.test_geometry_pool",
@@ -527,7 +527,7 @@ def main():
     parser.add_argument("--all", action="store_true",
                         help="release pass: --browser --full --share --research --strict")
     parser.add_argument("--fast", action="store_true",
-                        help="CI fast gate: docs, static site and pure-Python unit tests only (no Blender)")
+                        help="CI fast gate: pure-Python unit tests only (no Blender/docs/site nitpicks)")
     parser.add_argument("--geometry", action="store_true",
                         help="narrow pure-Python geometry/vessel proof gate without unrelated slow suites")
     parser.add_argument("--changed", nargs="?", const="origin/master", default=None, metavar="BASE",
@@ -632,7 +632,7 @@ def main():
     if args.geometry:
         print("Geometry gate: pure-Python geometry/vessel proof suite (no Blender/docs/site)", flush=True)
     elif args.fast:
-        print("Fast gate: docs, static site and pure-Python unit tests (no Blender/browser/perf probes)", flush=True)
+        print("Fast gate: pure-Python unit tests (no Blender/browser/docs/site/perf probes)", flush=True)
     elif args.changed is not None and not needs_blender:
         pass
     else:

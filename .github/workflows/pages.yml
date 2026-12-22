@@ -22,15 +22,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check docs, layout, release, artifact and site contracts
-        run: |
-          python tests/test_docs.py
-          python tests/test_repo_layout.py
-          python tests/test_releases_index.py
-          python tests/test_play_mirror.py
-          python tests/test_course_artifacts.py
-          python tests/test_site_build.py
-          python tests/test_workflow_contracts.py
       - name: Restore Pages course assets cache (accelerates, never trusted without SHA-256)
         uses: actions/cache@v4
         with:

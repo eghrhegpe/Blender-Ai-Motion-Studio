@@ -174,7 +174,7 @@ python scripts/release_check.py --strict        # 有任何课程没有可复用
 3. **不追移动的上游。** 需要发布时，在发版那一刻用 workflow_dispatch 构建固定提交；`studio.py pack` 会拒绝过期回执，避免把旧产物贴上新版本号。上游之后继续前进属于下一版（新版本号）的事。
 4. **发版与合成分离。** 版本化目录 `releases/<id>-V<n>/` 与 Release tag `course-<id>-V<n>` 都不可覆盖；输入变了就发新版本，不改写旧版本。
 5. **并发串行化。** 同一课程的工作流用 `concurrency: course-release-<course>` 排队；`releases.index.json` 的提交用“reset 到 origin/master + 重新生成 + 推送重试”，并发注册不会产生合并冲突。同一课程本机构建另有 `build/<id>/.lock` 文件锁。
-6. **门禁分级。** `.github/workflows/ci.yml` 在 PR 和推送 `master` 时自动跑 `python run_tests.py --fast`：文档、静态站契约与纯 Python 单元测试（含布局、发布清单、只读检查），约 20–30 秒、不需要 Blender/浏览器/性能探针；新增纯 Python 检查放进 `run_tests.py` 的 `unit tests` 即可继承，不另写一份列表。重的 Blender/浏览器套件保留在本地完整回归与发版节点；Pages 工作流仍保留自己的秒级结构检查后再部署。
+6. **门禁分级。** `.github/workflows/ci.yml` 在 PR 和推送 `master` 时自动跑 `python run_tests.py --fast`：只运行纯 Python 单元测试，不需要 Blender/浏览器/性能探针；文档/静态站细节审计保留为本地工具，Pages 工作流只负责构建与部署，不再重复运行测试。新增纯 Python 核心检查放进 `run_tests.py` 的 `unit tests` 即可继承，不另写一份列表。
 
 ## 托管 runner 构建环境
 
@@ -188,6 +188,20 @@ python scripts/release_check.py --strict        # 有任何课程没有可复用
    - **工具链缓存存放在默认分支作用域**：GitHub Actions 的缓存按 ref 隔离，Tag 工作流只能读取“当前 Tag + 默认分支（master）”的缓存，不能读取其他 Tag 的缓存。因此由 `.github/workflows/warm-course-cache.yml` 在 master 上预热（`workflow_dispatch` 可手动触发），Tag 发布作业直接恢复。
    - `actions/setup-python` 按 `pyproject.toml` 缓存 pip wheels；`actions/cache` 按 Blender 版本缓存已解压的 `~/.cache/blender-5.2.5-linux-x64`（key `blender-5.2.5-linux-x64-Linux-v1`），后续作业跳过 Blender 下载与解压；缓存缺失或损坏时自动回退下载并校验 SHA-256。
    - **托管 runner 不跨运行保留本地磁盘**：`checkout clean: false` 只影响当前作业工作区里可能残留的文件，不构成跨运行复用。真正的构建/打包断点恢复来自 BuildID 与 Actions Cache：计算 BuildID 后，用 `actions/cache/restore` 恢复 `build/<course>` 与 `releases/<course>-<version>`（key `course-release-state-v1-<BuildID>`）；通过 `build_identity.py verify` 后立即用 `actions/cache/save` 保存。若后续上传或登记失败，重跑同 Tag 时 BuildID 相同，可直接命中已验证产物跳过 Blender 构建/打包；不同 Tag 不复用旧构建。
+
+## 课程生产自动化（增量计划器，默认干跑）
+
+`scripts/course_production.py` 把“哪些课真的需要重新生产”做成只读计划：
+
+```sh
+python3 scripts/course_production.py --root . --base HEAD~1 --head HEAD
+python3 scripts/course_production.py --files courses/goblet/goblet.json README.md --json
+```
+
+1. 先用 `scripts/course_impact.py` 按路径依赖判断候选课程：课程源只影响该课程，`studio.py` / `engine/**` 影响全部课程，文档/站点输入不触发 Blender。
+2. 再用 `scripts/release_check.py` 把当前树与 `releases.index.json` 里该课程最新发布回执逐个比对；输入一致的课程直接跳过，只有真正不一致或缺发布的课程才进入矩阵并取下一个主版本（`V3` → `V4`）。
+3. `.github/workflows/course-production.yml`（手动 `workflow_dispatch`，默认 `execute=false` 干跑）：计划写入 Job Summary；`execute=true` 时按矩阵（`max-parallel: 2`）为每门课创建 annotated tag 并 dispatch 既有 `course-release.yml`。工作流暂不接 `push` 触发器，避免共享引擎改动在并发实验期自动触发整批 Blender 构建。
+4. 可行性边界：`engine/**` 任一文件变化都会使所有课程的 `engine` 哈希失配，因此“共享引擎改动”会合理地计划全部可见课程；缓存已有按课程 BuildID 的断点恢复（`course-release-state-v1-<BuildID>`），但 Pages 资产缓存仍只按 `artifacts.index.json` 整体哈希，阶段耗时/P95 与按课程资产分键尚未实现。
 
 ## 权限、失败与边界
 

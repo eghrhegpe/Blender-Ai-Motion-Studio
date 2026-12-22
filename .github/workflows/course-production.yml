@@ -1,0 +1,99 @@
+name: Course production
+
+# Incremental, opt-in course production planner:
+#   workflow_dispatch (execute=false, default): dry-run plan only; writes Job Summary.
+#   workflow_dispatch (execute=true): for each planned course, create the annotated tag at HEAD
+#   and dispatch the existing course-release.yml workflow_dispatch on that tag.
+# The workflow is deliberately not push-triggered yet: run a dry-run first and review the plan.
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Base commit/ref for change analysis (default: HEAD~1)"
+        required: false
+        default: ""
+      execute:
+        description: "Actually create tags and dispatch course-release (false = dry run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: course-production
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan incremental production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build course-production plan
+        id: plan
+        env:
+          INPUT_BASE: ${{ inputs.base }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="${INPUT_BASE:-HEAD~1}"
+          if [ -z "$BASE" ] || ! git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null; then
+            BASE="HEAD~1"
+          fi
+          python3 scripts/course_production.py --root . --base "$BASE" --head HEAD \
+            --github-summary --github-output
+
+  produce:
+    name: Produce ${{ matrix.course }} ${{ matrix.version }}
+    needs: plan
+    if: ${{ inputs.execute == true && needs.plan.outputs.count != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency:
+      group: course-production-${{ matrix.course }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create annotated tag and dispatch course release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COURSE: ${{ matrix.course }}
+          VERSION: ${{ matrix.version }}
+        run: |
+          set -euo pipefail
+          TAG="course-$COURSE-$VERSION"
+          if git ls-remote --tags origin "refs/tags/$TAG" | grep -q .; then
+            echo "tag $TAG already exists; refusing duplicate automatic release" >&2
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Automatic course production $TAG"
+          git push origin "refs/tags/$TAG"
+          gh workflow run course-release.yml --ref "$TAG" \
+            -f course="$COURSE" -f version="$VERSION" -f share=none
+          {
+            echo "### Dispatched $TAG"
+            echo ""
+            echo "- Tag pushed at \`$(git rev-parse HEAD)\`"
+            echo "- course-release.yml dispatched on tag \`$TAG\`"
+          } >> "$GITHUB_STEP_SUMMARY"
