@@ -733,6 +733,38 @@ class RunnerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicate domain 'early'"):
                 registry.load_registry(root=root, fragment_dir=frags)
 
+    def test_domain_registry_rejects_duplicate_patterns_and_shadowed_exact_paths(self):
+        from tests.runner import registry
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            frags = root / "tests" / "runner" / "fragments"
+            frags.mkdir(parents=True)
+            (frags / "10_wide.py").write_text(
+                "DOMAIN_RULES = ((10, 'wide', ('engine/*.py',), None),)\n", encoding="utf-8")
+            (frags / "20_narrow.py").write_text(
+                "DOMAIN_RULES = ((20, 'narrow', ('engine/viewer.py',), ('unit tests',)),)\n",
+                encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, r"shadowed by 'engine/\*\.py'"):
+                registry.load_registry(root=root, fragment_dir=frags)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            frags = root / "tests" / "runner" / "fragments"
+            frags.mkdir(parents=True)
+            (frags / "10_first.py").write_text(
+                "DOMAIN_RULES = ((10, 'first', ('engine/shared.py',), None),)\n", encoding="utf-8")
+            (frags / "20_second.py").write_text(
+                "DOMAIN_RULES = ((20, 'second', ('engine/shared.py',), None),)\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate path pattern 'engine/shared.py'"):
+                registry.load_registry(root=root, fragment_dir=frags)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            frags = root / "tests" / "runner" / "fragments"
+            frags.mkdir(parents=True)
+            (frags / "10_bad.py").write_text(
+                "DOMAIN_RULES = ((10, 'bad', ('bad/**',), 'unit tests'),)\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "not a string"):
+                registry.load_registry(root=root, fragment_dir=frags)
+
     def test_real_runner_domain_rules_are_split_auto_discovered_and_escalate(self):
         fragments = run_tests.registry_fragments()
         self.assertGreaterEqual(len(fragments), 3)
