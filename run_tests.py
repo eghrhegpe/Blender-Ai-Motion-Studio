@@ -258,8 +258,8 @@ DOMAIN_RULES = (
         "tests/test_native_calibration.py", "tests/test_course.py",
         "requirements*.txt", "pyproject.toml", "pytest.ini", "setup.cfg"), None),
     ("site-layout", (
-        "site.json", "scripts/site_build.py", "scripts/site_markdown.py", "tests/test_site_build.py",
-        "courses/catalog.json", "courses/*/catalog-entry.json",
+        "site.json", "scripts/site_build.py", "scripts/site_markdown.py", "scripts/course_projects.py", "tests/test_site_build.py",
+        "courses/catalog.json", "courses/*/catalog-entry.json", "courses/projects.json", "courses/*/projects.json",
         "tools/verify_home_reading.py", "tools/verify_narrow_pages.py", "docs/media/**"),
      ("test_docs.py", "test_site_build.py")),
     ("docs", ("*.md", "docs/**"), ("test_docs.py",)),

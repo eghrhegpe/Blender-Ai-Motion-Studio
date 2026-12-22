@@ -34,6 +34,7 @@ ENGINE_DIR = ROOT / "engine"
 for module_dir in (SCRIPT_DIR, ENGINE_DIR):
     if str(module_dir) not in sys.path:
         sys.path.insert(0, str(module_dir))
+import course_projects  # noqa: E402
 import course_library as library  # noqa: E402  (lives beside this script)
 import mirror_budget  # noqa: E402
 import releases_index  # noqa: E402  (validates releases.index.json)
@@ -177,6 +178,10 @@ class Plan:
             raise ValueError("site.json: home page occupies index.html; give the docs entry another slug (e.g. dev/README)")
         self.paths_conf = manifest.get("paths")
         self.projects_conf = manifest.get("projects")
+        self.projects_data, self.project_fragments = ({}, ())
+        if self.projects_conf:
+            self.projects_data, self.project_fragments = course_projects.assemble(
+                self.root, load_declared_data(self.root, self.projects_conf["source"], "projects"))
         self.practice_conf = manifest.get("practice")
         self.split_viewer = bool((self.practice_conf or {}).get("split_viewer"))
         self.presentation_conf = manifest.get("presentation")
@@ -994,7 +999,7 @@ def _home_projects(plan, infos):
     conf = plan.projects_conf
     if not conf or not plan.projects_out:
         return []
-    data = load_declared_data(plan.root, conf["source"], "projects")
+    data = plan.projects_data
     rows = data.get("projects")
     if not isinstance(rows, list):
         raise ValueError("projects: projects must be a list")
@@ -1574,7 +1579,7 @@ def _attach_course_projects(plan, infos):
     conf = plan.projects_conf
     if not conf or not plan.projects_out:
         return
-    data = load_declared_data(plan.root, conf["source"], "projects")
+    data = plan.projects_data
     rows = data.get("projects")
     if not isinstance(rows, list):
         return
@@ -1779,7 +1784,7 @@ def render_projects(plan, infos, categories, assignments):
     out = plan.projects_out
     conf = plan.projects_conf
     title = plan.page_titles["projects"]
-    data = load_declared_data(plan.root, conf["source"], "projects")
+    data = plan.projects_data
     rows = data.get("projects")
     if not isinstance(rows, list) or not rows:
         raise ValueError("projects: projects must be a non-empty list")
@@ -2821,6 +2826,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
     inputs = {"site.json": sha256((root / "site.json").read_bytes()).hexdigest()}
     for source, _, _ in plan.docs:
         inputs[source] = sha256((root / source).read_bytes()).hexdigest()
+    for path in plan.project_fragments:
+        inputs[path] = sha256((root / path).read_bytes()).hexdigest()
     for source in (plan.paths_conf.get("source") if plan.paths_conf else None,
                    plan.projects_conf.get("source") if plan.projects_conf else None):
         if source:

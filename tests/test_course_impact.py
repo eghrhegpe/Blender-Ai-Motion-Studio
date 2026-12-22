@@ -35,6 +35,12 @@ class ImpactTest(unittest.TestCase):
         self.assertIn("Fast CI does not execute Blender gates", course_impact.render_summary(report))
 
 
+    def test_course_projects_changes_do_not_rebuild_course_video(self):
+        for path in ("courses/goblet/projects.json", "scripts/course_projects.py"):
+            report = course_impact.classify(ROOT, [path])
+            self.assertTrue(report["site_changed"])
+            self.assertEqual(report["production_courses"], [])
+
     def test_markdown_renderer_only_affects_site(self):
         report = course_impact.classify(ROOT, ["scripts/site_markdown.py"])
         self.assertTrue(report["site_changed"])

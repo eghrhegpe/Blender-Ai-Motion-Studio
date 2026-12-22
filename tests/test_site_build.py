@@ -94,6 +94,42 @@ def parse(html):
 
 
 class SiteBuildTest(unittest.TestCase):
+    def test_course_project_discovery_validates_ownership_and_stable_ties(self):
+        from site_build import course_projects
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / "courses"
+            for cid in ("alpha", "beta"):
+                folder=base / cid
+                folder.mkdir(parents=True)
+                (folder / (cid + ".json")).write_text("{}")
+            central = {"schema": 1, "projects": [], "discover_course_projects": True}
+            alpha = base / "alpha/projects.json"
+            beta = base / "beta/projects.json"
+            def write(path, row):
+                path.write_text(json.dumps({"schema": 1, "projects": [row]}))
+            a = {"id": "task-z", "course": "alpha", "order": 10}
+            b = {"id": "task-a", "course": "beta", "order": 10}
+            write(alpha, a)
+            write(beta, b)
+            data, inputs = course_projects.assemble(root, central)
+            self.assertEqual([row["id"] for row in data["projects"]], ["task-a", "task-z"])
+            self.assertEqual(inputs, ("courses/alpha/projects.json", "courses/beta/projects.json"))
+            self.assertTrue(all("order" not in row for row in data["projects"]))
+            legacy = {"schema": 1, "projects": [a]}
+            self.assertEqual(course_projects.assemble(root, legacy), (legacy, ()))
+            with self.assertRaises(ValueError):
+                course_projects.assemble(root, central | {"projects": [a]})
+            for broken in (b | {"id":"task-z"},b | {"course":"alpha"},b | {"order":True}):
+                write(beta, broken)
+                with self.assertRaises(ValueError):
+                    course_projects.assemble(root, central)
+            write(beta,b)
+            (base/"catalog.json").write_text(json.dumps({"schema":1,"courses":{"beta":{"hidden":True}}}))
+            with self.assertRaises(ValueError):
+                course_projects.assemble(root,central)
+
+
     # -- repository-level contracts ---------------------------------------
     def test_repo_site_is_deterministic_and_every_internal_link_resolves(self):
         first = site_build.build(ROOT, use_releases=False)
@@ -163,6 +199,8 @@ class SiteBuildTest(unittest.TestCase):
                     "engine/themes/studio.json", "engine/themes/classroom.json", "engine/themes/minimal.json",
                     "docs/media/presentation-settings.webp"):
             self.assertIn(key, manifest["inputs"])
+        self.assertEqual({key for key in manifest["inputs"] if key.endswith("/projects.json") and key != "courses/projects.json"},
+                         {p.relative_to(ROOT).as_posix() for p in (ROOT/"courses").glob("*/projects.json")})
         practice = files["practice/index.html"].decode("utf-8")
         self.assertNotIn('class="unpublished-courses"', practice)
         self.assertNotIn('id="unpublished-courses"', practice)
@@ -234,7 +272,7 @@ class SiteBuildTest(unittest.TestCase):
         self.assertEqual(index.count('class="compare-case-head"'), 1)
         self.assertEqual(index.count('class="compare-case compare-split"'), 1)
         # screen 5: compact project teaser list from courses/projects.json (no duplicate cover grid)
-        projects = json.loads((ROOT / "courses/projects.json").read_text(encoding="utf-8"))["projects"]
+        projects = site_build.course_projects.assemble(ROOT, site_build.load_declared_data(ROOT, "courses/projects.json", "projects"))[0]["projects"]
         self.assertGreaterEqual(index.count('<ul class="home-teasers">'), 1)
         self.assertNotIn('class="project-card"', index)
         for row in projects[:4]:
@@ -256,7 +294,7 @@ class SiteBuildTest(unittest.TestCase):
 
     def test_goblet_practice_task_closes_course_method_goal_checklist_loop(self):
         files = site_build.build(ROOT, use_releases=False)
-        projects = json.loads((ROOT / "courses/projects.json").read_text(encoding="utf-8"))["projects"]
+        projects = site_build.course_projects.assemble(ROOT, site_build.load_declared_data(ROOT, "courses/projects.json", "projects"))[0]["projects"]
         goblet = [row for row in projects if row["id"] == "goblet-variant"]
         self.assertEqual(len(goblet), 1)
         task = goblet[0]

@@ -1,6 +1,6 @@
 # 知识中心：从第一次建模开始
 
-[项目首页](../README.md) · [课程库](../courses/) · [学习路线数据](../courses/paths.json) · [作品实践](../courses/projects.json) · [文档索引](INDEX.md)
+[项目首页](../README.md) · [课程库](../courses/) · [学习路线数据](../courses/paths.json) · [作品实践配置](../courses/projects.json) · [文档索引](INDEX.md)
 
 这里是写给学习者的入门资料：怎么选课、怎么看跟练页、常用建模术语是什么意思，以及怎么检查自己的作品。工程与开发文档在页脚“开发者文档”里，第一次学 Blender 不需要先读它们。
 
