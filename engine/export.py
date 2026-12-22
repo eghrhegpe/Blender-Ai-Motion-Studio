@@ -1,6 +1,6 @@
 import sys,bpy,math,json,bmesh
 from pathlib import Path
-from mathutils import Matrix
+from mathutils import Color, Matrix
 sys.path.insert(0,str(Path(__file__).parent))
 from scene import *
 from mesh_ops import edit
@@ -26,9 +26,13 @@ def snap(churn=()):
   ev.to_mesh_clear()
   a.append([key,list(ob.location),list(ob.rotation_euler),list(ob.scale),ob.name])
  snaps.append(a)
+# Course palette is authored as display/sRGB (the same values used by the
+# lesson renderer and hex picker); Blender material inputs use scene-linear RGB.
+def palette_rgba(m):
+ return tuple(Color(m['color']).from_srgb_to_scene_linear())+(1.0,)
 palette=[]
 for m in L.get('materials',[]):
- mat=bpy.data.materials.new(m['name']);mat.diffuse_color=tuple(m['color'])+(1,);palette.append(mat)
+ mat=bpy.data.materials.new(m['name']);mat.diffuse_color=palette_rgba(m);palette.append(mat)
 def add_slots(ob,n):
  while len(ob.data.materials)<=n:
   k=len(ob.data.materials)
@@ -140,10 +144,10 @@ for i,st in enumerate(S):
   k=int(args[0]);add_slots(obs[-1],k)
   if op=='MATCOLOR':
    mat=obs[-1].data.materials[k]
-   mat.diffuse_color=tuple(materials[k]['color'])+(1,)
+   rgba=palette_rgba(materials[k]);mat.diffuse_color=rgba
    mat.use_nodes=True
    bsdf=mat.node_tree.nodes.get('Principled BSDF')
-   if bsdf:bsdf.inputs['Base Color'].default_value=tuple(materials[k]['color'])+(1,)
+   if bsdf:bsdf.inputs['Base Color'].default_value=rgba
   if in_edit:topology[i]=edit(obs[-1],st,topology[i-1])
  elif op=='MAT' and not in_edit:
   slot=int(args[0]);add_slots(obs[-1],slot)

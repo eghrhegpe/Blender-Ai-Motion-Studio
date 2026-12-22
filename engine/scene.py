@@ -100,7 +100,7 @@ def compile_step(row,r):
   raise ValueError('normal_tol requires FACE and a number in (0,1]')
  if row.get('boundary') and op!='LOOP':
   raise ValueError('boundary is only valid on LOOP')
- if op in (*primitives,*(k for k in presets if k not in ('CUT','RAD'))) and args:raise ValueError('invalid command or arguments: '+cmd)
+ if op in (*primitives,*(k for k in presets if k not in ('CUT','RAD','CHECKER'))) and args:raise ValueError('invalid command or arguments: '+cmd)
  if op=='CUT':
   explicit=bool(args)
   n=args[0] if args else str(row.get('cuts',1))
@@ -123,6 +123,11 @@ def compile_step(row,r):
   args=[radius]
   keys=['F9','次半径',radius,'Enter']
   hints=hints or ['调整上一步操作','点选次半径数值框','输入 '+radius+' 米','确认']
+ elif op=='CHECKER' and args:
+  if len(args)!=1 or not args[0].isdigit() or not 2<=int(args[0])<=32:raise ValueError('invalid command or arguments: '+cmd)
+  stride=int(args[0]);args=[str(stride)]
+  keys=['F3','间隔式弃选','Enter','F9',f'选1 弃{stride-1} 偏{stride-1}']
+  hints=hints or ['整圈选中，对齐活动点','输入 间隔式弃选','确认操作','调整上一步操作','核对等角选区与起点']
  elif op in presets:
   keys=presets[op][0].split()
   hints=hints or presets[op][1]

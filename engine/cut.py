@@ -189,6 +189,14 @@ def shot(t):
    tx(322,264,'间隔式弃选',21,paper)
    tx(730,264,'Checker Deselect',16,dim,'rm')
    tx(318,306,'中文版也可能显示为「间隔弃选」',15,dim)
+ if op=='CHECKER' and st['args'] and active>=3:
+  stride=int(st['args'][0])
+  box(550,150,400,202,'#1b1d21',9)
+  tx(568,176,'调整上一步操作 · 间隔式弃选',17,paper)
+  for j,(label,value) in enumerate([('选中数量','1'),('弃选数量',str(stride-1)),('偏移',str(stride-1))]):
+   y=192+48*j
+   box(558,y,384,40,'#37699d' if active==4 else '#373a41',5)
+   tx(572,y+20,label,19,paper);tx(922,y+20,value,20,paper,'rm')
  draw_op_hud(im,i,f,cue,st)
  pointer(im,i,f)
  return im

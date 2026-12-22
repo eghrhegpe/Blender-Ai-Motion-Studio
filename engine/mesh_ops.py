@@ -201,7 +201,21 @@ def edit(ob,step,previous):
         if len(selected)<2:raise ValueError('Select vertices before CHECKER')
         c=sum((v.co for v in selected),Vector())/len(selected)
         selected.sort(key=lambda v:math.atan2(v.co.y-c.y,v.co.x-c.x))
-        keep=set(selected[::2])
+        stride=int(args[0]) if args else 2
+        if args:
+            # Explicit spacing only on a complete connected closed ring; never
+            # infer a topology pattern from disconnected selections.
+            chosen=set(selected)
+            neighbors={v:{e.other_vert(v) for e in v.link_edges if e.other_vert(v) in chosen} for v in selected}
+            if len(selected)%stride or any(len(n)!=2 for n in neighbors.values()):
+                raise ValueError('CHECKER stride needs a closed ring with a divisible vertex count')
+            seen=set();todo=[selected[0]]
+            while todo:
+                v=todo.pop()
+                if v in seen:continue
+                seen.add(v);todo.extend(neighbors[v]-seen)
+            if seen!=chosen:raise ValueError('CHECKER stride needs one connected ring')
+        keep=set(selected[::stride])
         for v in selected:v.select_set(v in keep)
         bm.select_flush_mode()
         focus=world@c

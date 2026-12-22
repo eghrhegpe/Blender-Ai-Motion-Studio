@@ -1128,7 +1128,7 @@
     {
       "id": "skirt",
       "title": "JK 百褶裙",
-      "steps": 80,
+      "steps": 83,
       "chapters": 9,
       "declared": {
         "selection": [
@@ -1395,7 +1395,7 @@
     {
       "id": "umbrella",
       "title": "雨伞",
-      "steps": 61,
+      "steps": 60,
       "chapters": 5,
       "declared": {
         "envelope": [

@@ -21,7 +21,10 @@ os.makedirs(out_dir, exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=model_path)
 
 scene = bpy.context.scene
-scene.render.engine = 'BLENDER_EEVEE'
+try:
+    scene.render.engine = 'BLENDER_EEVEE'
+except TypeError:  # Blender 4.x Eevee Next
+    scene.render.engine = 'BLENDER_EEVEE_NEXT'
 scene.render.resolution_x = 900
 scene.render.resolution_y = 900
 scene.render.resolution_percentage = 100
