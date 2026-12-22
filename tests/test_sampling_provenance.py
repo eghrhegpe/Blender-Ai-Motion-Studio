@@ -117,6 +117,34 @@ class SamplingProvenanceTests(unittest.TestCase):
                     repo_root=root, entry_files=("loader.py",),
                     dynamic_registry=stale_registry, runtime_modules=None)
 
+    def test_importlib_import_module_call_site_is_rejected(self):
+        for source in (
+            "import importlib\nMOD = importlib.import_module('dyn')\n",
+            "from importlib import import_module\nMOD = import_module('dyn')\n",
+            "MOD = __import__('dyn')\n",
+        ):
+            with self.subTest(source=source), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "loader.py").write_text(source, encoding="utf-8")
+                with self.assertRaisesRegex(sp.ProvenanceError, "unregistered dynamic loader"):
+                    sp.build_dependency_closure(
+                        repo_root=root, entry_files=("loader.py",),
+                        dynamic_registry=(), runtime_modules=None)
+
+    def test_registered_import_module_target_must_match_registry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "dyn.py").write_text("VALUE = 1\n", encoding="utf-8")
+            (root / "other.py").write_text("VALUE = 2\n", encoding="utf-8")
+            (root / "loader.py").write_text(
+                "import importlib\nMOD = importlib.import_module('other')\n",
+                encoding="utf-8")
+            registry = ({"path": "dyn.py", "loader": "loader.py", "attribute": "MOD"},)
+            with self.assertRaisesRegex(sp.ProvenanceError, "dynamic registry mismatch"):
+                sp.build_dependency_closure(
+                    repo_root=root, entry_files=("loader.py",),
+                    dynamic_registry=registry, runtime_modules=None)
+
     def test_runtime_unregistered_module_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

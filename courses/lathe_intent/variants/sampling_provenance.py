@@ -93,22 +93,33 @@ def _has_call(tree, name):
                for node in ast.walk(tree))
 
 
+DYNAMIC_CALL_NAMES = ("spec_from_file_location", "__import__", "import_module")
+
+
 def _literal_basename(node):
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        if node.value.endswith(".py"):
-            return Path(node.value).name
+        value = node.value.strip()
+        if value.endswith(".py"):
+            return Path(value).name
+        if value and all(part.isidentifier() for part in value.split(".")):
+            return value.split(".")[-1] + ".py"
         return None
     if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
         return _literal_basename(node.right)
     return None
 
 
+def _has_dynamic_call(tree):
+    return any(isinstance(node, ast.Call) and _call_name(node) in DYNAMIC_CALL_NAMES
+               for node in ast.walk(tree))
+
+
 def _dynamic_literal_hints(tree):
-    """Basenames passed to ``_load(...)`` / ``spec_from_file_location(...)``."""
+    """Basenames passed to dynamic loaders (``spec_from_file_location`` / importlib helpers)."""
     hints = set()
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or _call_name(node) not in (
-                "_load", "spec_from_file_location"):
+                "_load",) + DYNAMIC_CALL_NAMES:
             continue
         for arg in reversed(node.args):
             base = _literal_basename(arg)
@@ -305,7 +316,7 @@ def build_dependency_closure(repo_root=ROOT, entry_files=None, dynamic_registry=
 
     registered_loaders = {entry["loader"] for entry in normalized_registry}
     dynamic_call_files = sorted(rel for rel, tree in trees.items()
-                                if _has_call(tree, "spec_from_file_location"))
+                                if _has_dynamic_call(tree))
     unregistered_dynamic = [rel for rel in dynamic_call_files
                             if rel not in registered_loaders]
     if unregistered_dynamic:
