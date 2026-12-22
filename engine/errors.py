@@ -261,6 +261,12 @@ def classify_failure(stage, cause, output=""):
     if _looks_like(text, "blender") and _looks_like(
             text, "filenotfounderror", "no such file or directory", "not found", "could not be started"):
         return "E_TOOL", tool_hint("blender")
+    if stage == "layout-preflight" or "layouterror" in cause_text:
+        return "E_LAYOUT", (
+            "Course text, key caps or hints cannot fit the target share layout. Run "
+            "python engine/layout_preflight.py courses/<id>/<id>.json --only all to list the "
+            "first failing step, then shorten the title/hint or adjust theme typography."
+        )
     if stage in ("geometry-check", "draft-geometry-check"):
         return "E_COURSE", (
             "Fix the reported step/chapter or geometry contract in the course JSON, "

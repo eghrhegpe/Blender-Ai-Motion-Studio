@@ -15,6 +15,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 import theme
 import render_plan
+from layout_preflight import preflight as layout_preflight
 
 GIF_WIDTH = 480
 GIF_FPS = 12
@@ -202,79 +203,181 @@ def _finish(proc):
         raise RuntimeError('ffmpeg encode failed: ' + ' '.join(proc.args))
 
 
-def encode_gif(video, plan, width, geo, total, meta, gif_path, webp_path):
-    """Encode one animated GIF + WebP from `plan`, a list of (step, t0, duration) segments.
+def _abort(procs):
+    """Best-effort cleanup when a decode/compose error interrupts an encoder."""
+    for proc in procs:
+        if proc is None or proc.poll() is not None:
+            continue
+        try:
+            if proc.stdin:
+                proc.stdin.close()
+        except OSError:
+            pass
+        try:
+            proc.kill()
+            proc.wait(timeout=5)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
 
-    A single step gives the per-step strip; the whole course in order gives the merged full-lesson GIF.
-    """
-    h = geo['height']
-    raw = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{width}x{h}',
+
+def _start_gif_pair(gif_path, webp_path, width, height):
+    raw = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{width}x{height}',
            '-r', str(GIF_FPS), '-i', '-']
     gif = _encoder(raw + ['-filter_complex',
                           'split[a][b];[a]palettegen=stats_mode=diff[p];'
                           '[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle',
                           '-loop', '0', str(gif_path)])
     webp = _encoder(raw + ['-c:v', 'libwebp_anim', '-lossless', '0', '-q:v', str(WEBP_QUALITY), '-loop', '0', str(webp_path)])
-    frames = 0
-    for step, t0, duration in plan:
-        for j, data in enumerate(_stage_frames(video, t0, duration, GIF_FPS, width, geo['stage_h'])):
-            local = min(step['length'] - 1, round(j * meta['fps'] / GIF_FPS))
-            stage = Image.frombytes('RGB', (width, geo['stage_h']), data)
-            buf = compact_frame(stage, step, local, total, meta, geo).tobytes()
-            gif.stdin.write(buf)
-            webp.stdin.write(buf)
-            frames += 1
-    _finish(gif)
-    _finish(webp)
-    return frames
+    return gif, webp
 
 
-def encode_vertical(video, plan, path, total, meta):
-    """Encode a 1080x1920 H.264+AAC clip from `plan`, a list of (step, t0, duration) segments.
-
-    The audio slice is taken from the same span of the master video, so one step gives a short clip
-    and the whole course gives the merged full-lesson vertical video.
-    """
-    span0 = plan[0][1]
-    span = sum(duration for _, _, duration in plan)
-    encoder = _encoder([
-        'ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{VERT_W}x{VERT_H}',
-        '-r', str(meta['fps']), '-i', '-', '-ss', f'{span0:.6f}', '-t', f'{span:.6f}', '-i', str(video),
+def _start_mp4(path, video, span0, span, fps, width, height):
+    return _encoder([
+        'ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{width}x{height}',
+        '-r', str(fps), '-i', '-', '-ss', f'{span0:.6f}', '-t', f'{span:.6f}', '-i', str(video),
         '-map', '0:v:0', '-map', '1:a:0?', '-t', f'{span:.6f}',
         '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p',
         '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', str(path)])
+
+
+def encode_gif(video, plan, width, geo, total, meta, gif_path, webp_path):
+    """Encode one animated GIF + WebP from `plan`, a list of (step, t0, duration) segments.
+
+    A single step gives the per-step strip; the whole course in order gives the merged full-lesson GIF.
+    """
+    gif, webp = _start_gif_pair(gif_path, webp_path, width, geo['height'])
     frames = 0
-    # 960x810 viewport scaled 1.125x -> 1080x911 stage (same aspect as the master lesson frame)
-    for step, t0, duration in plan:
-        for j, data in enumerate(_stage_frames(video, t0, duration, meta['fps'], VERT_W, round(810 * VERT_W / 960))):
-            local = min(step['length'] - 1, j)
-            stage = Image.frombytes('RGB', (VERT_W, round(810 * VERT_W / 960)), data)
-            encoder.stdin.write(vertical_frame(stage, step, local, total, meta).tobytes())
-            frames += 1
-    _finish(encoder)
+    try:
+        for step, t0, duration in plan:
+            for j, data in enumerate(_stage_frames(video, t0, duration, GIF_FPS, width, geo['stage_h'])):
+                local = min(step['length'] - 1, round(j * meta['fps'] / GIF_FPS))
+                stage = Image.frombytes('RGB', (width, geo['stage_h']), data)
+                buf = compact_frame(stage, step, local, total, meta, geo).tobytes()
+                gif.stdin.write(buf)
+                webp.stdin.write(buf)
+                frames += 1
+        _finish(gif)
+        _finish(webp)
+    except BaseException:
+        _abort((gif, webp))
+        raise
     return frames
+
+
+def encode_gif_with_merged(video, plans, width, geo, total, meta, step_paths, merged_paths):
+    """Decode/compose every frame once while feeding both the per-step and merged GIF/WebP encoders.
+
+    Returns (per_step_frame_counts, merged_frame_count). Encoding work is unchanged (two output
+    streams per frame), but source decode and layout composition happen once instead of twice.
+    """
+    full_gif, full_webp = _start_gif_pair(merged_paths[0], merged_paths[1], width, geo['height'])
+    full_frames = 0
+    per_step = []
+    try:
+        for (step, t0, duration), (gif_path, webp_path) in zip(plans, step_paths):
+            gif, webp = _start_gif_pair(gif_path, webp_path, width, geo['height'])
+            count = 0
+            try:
+                for j, data in enumerate(_stage_frames(video, t0, duration, GIF_FPS, width, geo['stage_h'])):
+                    local = min(step['length'] - 1, round(j * meta['fps'] / GIF_FPS))
+                    stage = Image.frombytes('RGB', (width, geo['stage_h']), data)
+                    buf = compact_frame(stage, step, local, total, meta, geo).tobytes()
+                    gif.stdin.write(buf)
+                    webp.stdin.write(buf)
+                    full_gif.stdin.write(buf)
+                    full_webp.stdin.write(buf)
+                    count += 1
+                    full_frames += 1
+                _finish(gif)
+                _finish(webp)
+            except BaseException:
+                _abort((gif, webp))
+                raise
+            per_step.append(count)
+        _finish(full_gif)
+        _finish(full_webp)
+    except BaseException:
+        _abort((full_gif, full_webp))
+        raise
+    return per_step, full_frames
+
+
+def _encode_mp4_groups(video, groups, total, meta, group_paths, merged_path, merged_plan,
+                       width, height, stage_h, crop, frame_fn):
+    """Decode/scale/crop each group once, feed its own encoder and optionally a merged encoder.
+
+    `groups` is a list of segment lists; each group produces one output file (`group_paths[g]`).
+    `merged_path` receives every frame of every group in order, with audio sliced from
+    `merged_plan`. Returns (per_group_frame_counts, merged_frame_count).
+    """
+    fps = meta['fps']
+    full = None
+    if merged_path is not None and merged_plan:
+        full = _start_mp4(merged_path, video, merged_plan[0][1],
+                          sum(duration for _, _, duration in merged_plan), fps, width, height)
+    merged_frames = 0
+    group_counts = []
+    try:
+        for group, path in zip(groups, group_paths):
+            span0 = group[0][1]
+            span = sum(duration for _, _, duration in group)
+            encoder = _start_mp4(path, video, span0, span, fps, width, height)
+            count = 0
+            try:
+                for step, t0, duration in group:
+                    for j, data in enumerate(_stage_frames(video, t0, duration, fps, width, stage_h, crop=crop)):
+                        local = min(step['length'] - 1, j)
+                        stage = Image.frombytes('RGB', (width, stage_h), data)
+                        buf = frame_fn(stage, step, local, total, meta).tobytes()
+                        encoder.stdin.write(buf)
+                        if full is not None:
+                            full.stdin.write(buf)
+                            merged_frames += 1
+                        count += 1
+                _finish(encoder)
+            except BaseException:
+                _abort((encoder,))
+                raise
+            group_counts.append(count)
+        if full is not None:
+            _finish(full)
+    except BaseException:
+        _abort((full,))
+        raise
+    return group_counts, merged_frames
+
+
+_VERT_STAGE_H = round(810 * VERT_W / 960)
+
+
+def encode_vertical(video, plan, path, total, meta):
+    """Encode a 1080x1920 H.264+AAC clip from `plan` (one step or the whole course)."""
+    counts, _ = _encode_mp4_groups(video, [plan], total, meta, [path], None, None,
+                                   VERT_W, VERT_H, _VERT_STAGE_H, (0, 0, 960, 810), vertical_frame)
+    return sum(counts)
+
+
+def encode_vertical_with_merged(video, plans, total, meta, step_paths, merged_path):
+    """Per-step vertical clips + merged full lesson from one decode/compose pass."""
+    return _encode_mp4_groups(video, [[seg] for seg in plans], total, meta, step_paths,
+                              merged_path, plans, VERT_W, VERT_H, _VERT_STAGE_H,
+                              (0, 0, 960, 810), vertical_frame)
 
 
 def encode_square(video, plan, path, total, meta):
     """Encode a 1080x1080 H.264+AAC clip from `plan` (same segment contract as vertical)."""
-    span0 = plan[0][1]
-    span = sum(duration for _, _, duration in plan)
-    encoder = _encoder([
-        'ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{SQUARE_W}x{SQUARE_H}',
-        '-r', str(meta['fps']), '-i', '-', '-ss', f'{span0:.6f}', '-t', f'{span:.6f}', '-i', str(video),
-        '-map', '0:v:0', '-map', '1:a:0?', '-t', f'{span:.6f}',
-        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p',
-        '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', str(path)])
-    frames = 0
-    for step, t0, duration in plan:
-        for j, data in enumerate(_stage_frames(video, t0, duration, meta['fps'], SQUARE_W, SQUARE_STAGE_H,
-                                               crop=render_plan.SHARE_SQUARE_CROP)):
-            local = min(step['length'] - 1, j)
-            stage = Image.frombytes('RGB', (SQUARE_W, SQUARE_STAGE_H), data)
-            encoder.stdin.write(square_frame(stage, step, local, total, meta).tobytes())
-            frames += 1
-    _finish(encoder)
-    return frames
+    counts, _ = _encode_mp4_groups(video, [plan], total, meta, [path], None, None,
+                                   width=SQUARE_W, height=SQUARE_H, stage_h=SQUARE_STAGE_H,
+                                   crop=render_plan.SHARE_SQUARE_CROP, frame_fn=square_frame)
+    return sum(counts)
+
+
+def encode_square_with_merged(video, plans, total, meta, step_paths, merged_path):
+    """Per-step square clips + merged full lesson from one decode/compose pass."""
+    return _encode_mp4_groups(video, [[seg] for seg in plans], total, meta, step_paths,
+                              merged_path, plans, width=SQUARE_W, height=SQUARE_H,
+                              stage_h=SQUARE_STAGE_H, crop=render_plan.SHARE_SQUARE_CROP,
+                              frame_fn=square_frame)
 
 
 USAGE = """分享格式说明（由 python studio.py build <课程> --share 生成）
@@ -304,6 +407,8 @@ def build_share(source, only='all'):
     video = out / 'lesson.mp4'
     if not video.exists():
         raise FileNotFoundError(video)
+    # Catch every layout overflow/collision before starting any ffmpeg encoder.
+    layout_preflight(meta, only, theme_doc=THEME, measure=_measure, pixel_size=_pixel_size)
     share = out / 'share'
     share.mkdir(exist_ok=True)
     steps = meta['steps']
@@ -317,19 +422,20 @@ def build_share(source, only='all'):
     whole = (sum(st['length'] for st in steps) / fps) if steps else 0.0
 
     if only in ('all', 'gif'):
-        for st, t0, duration in plans:
-            name = f"step-{st['index'] + 1:02d}"
-            gif_path, webp_path = share / f'{name}.gif', share / f'{name}.webp'
-            frames = encode_gif(video, [(st, t0, duration)], GIF_WIDTH, geo, total, meta, gif_path, webp_path)
-            report['steps'].append(dict(index=st['index'], title=st['title'], gif=gif_path.name, webp=webp_path.name,
-                                        gif_bytes=gif_path.stat().st_size, webp_bytes=webp_path.stat().st_size,
+        paths = [(share / f"step-{st['index'] + 1:02d}.gif", share / f"step-{st['index'] + 1:02d}.webp")
+                 for st in steps]
+        gif_path, webp_path = share / 'full.gif', share / 'full.webp'
+        counts, merged_frames = encode_gif_with_merged(
+            video, plans, GIF_WIDTH, geo, total, meta, paths, (gif_path, webp_path)) if steps else ([], 0)
+        for (st, t0, duration), (step_gif, step_webp), frames in zip(plans, paths, counts):
+            report['steps'].append(dict(index=st['index'], title=st['title'],
+                                        gif=step_gif.name, webp=step_webp.name,
+                                        gif_bytes=step_gif.stat().st_size, webp_bytes=step_webp.stat().st_size,
                                         frames=frames, duration=round(duration, 3)))
         if steps:
-            gif_path, webp_path = share / 'full.gif', share / 'full.webp'
-            frames = encode_gif(video, plans, GIF_WIDTH, geo, total, meta, gif_path, webp_path)
             report['merged'].update(gif=gif_path.name, gif_bytes=gif_path.stat().st_size,
                                     webp=webp_path.name, webp_bytes=webp_path.stat().st_size,
-                                    frames=frames, duration=round(whole, 3))
+                                    frames=merged_frames, duration=round(whole, 3))
     else:
         for st in steps:
             report['steps'].append(dict(index=st['index'], title=st['title']))
@@ -337,32 +443,32 @@ def build_share(source, only='all'):
     if only in ('all', 'vertical'):
         folder = share / 'vertical'
         folder.mkdir(exist_ok=True)
-        for entry, (st, t0, duration) in zip(report['steps'], plans):
-            path = folder / f"step-{st['index'] + 1:02d}.mp4"
-            frames = encode_vertical(video, [(st, t0, duration)], path, total, meta)
+        paths = [folder / f"step-{st['index'] + 1:02d}.mp4" for st in steps]
+        full_path = folder / 'full.mp4'
+        counts, merged_frames = encode_vertical_with_merged(
+            video, plans, total, meta, paths, full_path) if steps else ([], 0)
+        for entry, path, frames in zip(report['steps'], paths, counts):
             entry['vertical'] = f'vertical/{path.name}'
             entry['vertical_bytes'] = path.stat().st_size
             entry['vertical_frames'] = frames
         if steps:
-            path = folder / 'full.mp4'
-            frames = encode_vertical(video, plans, path, total, meta)
-            report['merged'].update(vertical=f'vertical/{path.name}', vertical_bytes=path.stat().st_size,
-                                    vertical_frames=frames)
+            report['merged'].update(vertical=f'vertical/{full_path.name}', vertical_bytes=full_path.stat().st_size,
+                                    vertical_frames=merged_frames)
 
     if only in ('all', 'square'):
         folder = share / 'square'
         folder.mkdir(exist_ok=True)
-        for entry, (st, t0, duration) in zip(report['steps'], plans):
-            path = folder / f"step-{st['index'] + 1:02d}.mp4"
-            frames = encode_square(video, [(st, t0, duration)], path, total, meta)
+        paths = [folder / f"step-{st['index'] + 1:02d}.mp4" for st in steps]
+        full_path = folder / 'full.mp4'
+        counts, merged_frames = encode_square_with_merged(
+            video, plans, total, meta, paths, full_path) if steps else ([], 0)
+        for entry, path, frames in zip(report['steps'], paths, counts):
             entry['square'] = f'square/{path.name}'
             entry['square_bytes'] = path.stat().st_size
             entry['square_frames'] = frames
         if steps:
-            path = folder / 'full.mp4'
-            frames = encode_square(video, plans, path, total, meta)
-            report['merged'].update(square=f'square/{path.name}', square_bytes=path.stat().st_size,
-                                    square_frames=frames)
+            report['merged'].update(square=f'square/{full_path.name}', square_bytes=full_path.stat().st_size,
+                                    square_frames=merged_frames)
 
     (share / 'manifest.json').write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding='utf8')
     (share / '使用说明.txt').write_text(USAGE, encoding='utf-8-sig')

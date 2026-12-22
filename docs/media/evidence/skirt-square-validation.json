@@ -1,0 +1,34 @@
+{
+ "kind": "square_full_course_validation",
+ "course": "skirt",
+ "steps": 76,
+ "state_samples_preflight": 379,
+ "build_wall_seconds": 429.47,
+ "share_seconds": 103.95,
+ "preflight_seconds": 0.76,
+ "step_frames_total": 5552,
+ "merged_frames": 5552,
+ "merged_bytes": 8807050,
+ "merged_duration": 185.067,
+ "ffprobe_seconds": 8.26,
+ "all_1080x1080_30fps_h264_aac": true,
+ "errors": [],
+ "decode_smoke": {
+  "first_step": {
+   "exit": 0,
+   "stderr": "",
+   "decode_seconds": 0.16
+  },
+  "last_step": {
+   "exit": 0,
+   "stderr": "",
+   "decode_seconds": 0.11
+  },
+  "merged": {
+   "exit": 0,
+   "stderr": "",
+   "decode_seconds": 3.29
+  }
+ },
+ "sha256_manifest": "b2d0b858e65e7d990c0f28f031cfe58f2fc3d533944ad3db7a936a0b34e8d827"
+}
