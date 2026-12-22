@@ -1,8 +1,9 @@
 name: Warm course build cache
 
 # Tag-triggered release runs can only restore caches from their own tag and the default branch.
-# Warm the shared Blender and pip caches on master so every new course-<course>-V<version> tag
-# starts with the toolchain already cached instead of downloading Blender again.
+# Warm the shared Blender, Noto CJK font and pip caches on master so every new
+# course-<course>-V<version> tag starts with the toolchain already cached instead of
+# downloading Blender or installing fonts again.
 
 on:
   push:
@@ -17,7 +18,7 @@ permissions:
 
 jobs:
   warm:
-    name: Warm Blender 5.2.5 and pip caches
+    name: Warm Blender 5.2.5, Noto CJK and pip caches
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -40,6 +41,32 @@ jobs:
           set -euo pipefail
           python3 -m pip install --disable-pip-version-check --target "$RUNNER_TEMP/pydeps" \
             "Pillow==13.0.0" "moderngl==5.13.0" "numpy==2.5.4"
+
+      - name: Cache Noto CJK fonts (Ubuntu 24.04 package payload)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/motion-studio-fonts
+          key: fonts-noto-cjk-20220127-v1
+
+      - name: Populate Noto CJK font cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          FONT_DIR="$HOME/.cache/motion-studio-fonts"
+          if [ -f "$FONT_DIR/NotoSansCJK-Regular.ttc" ] && [ -f "$FONT_DIR/NotoSansCJK-Bold.ttc" ]; then
+            echo "font cache already warm"
+          else
+            sudo apt-get update -qq
+            mkdir -p "$FONT_DIR" "$RUNNER_TEMP/font-deb"
+            cd "$RUNNER_TEMP/font-deb"
+            apt-get download fonts-noto-cjk
+            mkdir -p extracted
+            dpkg-deb -x ./*.deb extracted
+            cp extracted/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc "$FONT_DIR/"
+            cp extracted/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc "$FONT_DIR/"
+          fi
+          ls -lh "$FONT_DIR"/NotoSansCJK-{Regular,Bold}.ttc
+          sha256sum "$FONT_DIR"/NotoSansCJK-{Regular,Bold}.ttc
 
       - name: Cache Blender 5.2.5 Linux x64
         uses: actions/cache@v4
