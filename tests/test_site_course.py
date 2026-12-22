@@ -345,6 +345,18 @@ class CourseCopyAuditTest(unittest.TestCase):
         # Engineering/meta copy is trimmed out of the learner introduction.
         for jargon in ("88rem", "68rem", "不再重复一遍", "不再绕到底部", "build/site-preview"):
             self.assertNotIn(jargon, learn)
+        # Knowledge center sections are split into script-free CSS tabs.
+        self.assertEqual(learn.count('class="learn-tab-panel"'), 5)
+        self.assertEqual(learn.count('<label for="learn-tab-'), 5)
+        self.assertIn('<input type="radio" name="learn-tab" id="learn-tab-1" checked', learn)
+        self.assertIn('class="learn-tabs-nav"', learn)
+        for title in ("怎么开始", "怎么看跟练页", "常用建模术语", "怎么检查自己的作品", "常见问题"):
+            self.assertIn(f'>{title}</label>', learn)
+            self.assertIn(f'aria-label="{title}"', learn)
+        css = files["site.css"].decode("utf-8")
+        self.assertIn(".learn-tabs>input:nth-of-type(1):checked~.learn-tab-panel:nth-of-type(1)", css)
+        self.assertIn("{display:block}", css)
+        self.assertNotIn("<script", learn)
 
 
 if __name__ == "__main__":

@@ -527,3 +527,23 @@ details.release-old[open]>summary::before{content:"▾"}
 }
 
 """.strip()
+
+def _learn_tab_css(limit=8):
+    active, shown, focus = [], [], []
+    for i in range(1, limit + 1):
+        active.append(f".learn-tabs>input:nth-of-type({i}):checked~.learn-tabs-nav>label:nth-child({i})")
+        shown.append(f".learn-tabs>input:nth-of-type({i}):checked~.learn-tab-panel:nth-of-type({i})")
+        focus.append(f".learn-tabs>input:nth-of-type({i}):focus-visible~.learn-tabs-nav>label:nth-child({i})")
+    return ("\n.learn-tabs{display:block;margin:1.1rem 0 0}\n"
+            ".learn-tabs>input{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}\n"
+            ".learn-tabs-nav{display:flex;flex-wrap:wrap;gap:.35rem;padding:.3rem;border:1px solid var(--line2);border-radius:.75rem;background:var(--surface2);margin:0 0 1rem}\n"
+            ".learn-tabs-nav label{cursor:pointer;padding:.4rem .72rem;border-radius:.55rem;border:1px solid transparent;font-size:.9rem;font-weight:600;color:var(--soft);line-height:1.35;user-select:none}\n"
+            ".learn-tabs-nav label:hover{color:var(--fg);background:var(--surface)}\n"
+            + ",".join(active) + "{color:var(--fg);background:var(--surface);border-color:var(--line2);box-shadow:inset 0 -2px 0 var(--accent)}\n"
+            + ".learn-tab-panel{display:none;scroll-margin-top:1rem}\n"
+            + ",".join(shown) + "{display:block}\n"
+            + ",".join(focus) + "{outline:2px solid var(--accent);outline-offset:2px}\n"
+            "@media (max-width:640px){.learn-tabs-nav{gap:.28rem;padding:.25rem}.learn-tabs-nav label{font-size:.83rem;padding:.34rem .55rem}}\n")
+
+
+STYLE = STYLE.rstrip() + _learn_tab_css()

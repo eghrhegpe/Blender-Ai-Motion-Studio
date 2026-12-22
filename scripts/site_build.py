@@ -1106,6 +1106,35 @@ def merge_mirror_entries(release_entries, artifact_entries):
     return merged
 
 
+LEARN_TAB_LIMIT = 8
+
+
+def render_learn_tabs(body):
+    """Split the learner knowledge-center body into CSS-only tabs (one per h2).
+
+    Generated pages stay script-free, so tabs are radio inputs + labels paired
+    with sibling selectors in site.css. The heading id moves onto the panel so
+    existing ``#怎么...`` anchors still land on the right section.
+    """
+    matches = list(re.finditer(r"<h2[^>]*>(.*?)</h2>", body, flags=re.S))
+    if not (2 <= len(matches) <= LEARN_TAB_LIMIT):
+        return body
+    intro = body[:matches[0].start()]
+    inputs, labels, panels = [], [], []
+    for index, match in enumerate(matches, 1):
+        title = re.sub(r"<[^>]+>", "", match.group(1)).strip()
+        end = matches[index].start() if index < len(matches) else len(body)
+        content = body[match.end():end]
+        id_match = re.search(r'id="([^"]+)"', match.group(0))
+        anchor = id_match.group(1) if id_match else f"learn-tab-section-{index}"
+        checked = " checked" if index == 1 else ""
+        inputs.append(f'<input type="radio" name="learn-tab" id="learn-tab-{index}"{checked} aria-label="{escape(title, quote=True)}">')
+        labels.append(f'<label for="learn-tab-{index}">{escape(title)}</label>')
+        panels.append(f'<section class="learn-tab-panel" id="{escape(anchor, quote=True)}" aria-label="{escape(title, quote=True)}">{content}</section>')
+    return (f'{intro}<div class="learn-tabs">{"".join(inputs)}'
+            f'<div class="learn-tabs-nav">{"".join(labels)}</div>{"".join(panels)}</div>')
+
+
 def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
     """Pure derivation: repository sources -> {output relative path: bytes}."""
     root = Path(root).resolve()
@@ -1152,6 +1181,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
         source_text = path.read_text(encoding="utf-8")
         md = Markdown(plan.resolver(source, out))
         body = md.render(source_text)
+        if source == "docs/LEARN.md":
+            body = render_learn_tabs(body)
         title = plan.titles[out]
         description = None if out in (plan.home_out, "index.html") else _doc_description(plan, source, entry, title, source_text)
         group = _doc_group_title(plan, out)
