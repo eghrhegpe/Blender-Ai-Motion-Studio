@@ -61,25 +61,35 @@ detail_inset.DetailInsetError: missing inset provenance in shadow report; regene
 
 同一共享云主机上跨多次构建观察到 `wall_delta_percent` 在 `-4.1%`～`+12.1%` 之间波动（最新一次为 Goblet `-1.022%`、T-shirt-d `+0.277%`）；而同轮逐帧叠加总耗时稳定（Goblet 约 0.61s，T-shirt-d 约 0.17s），读取等待也仅在毫秒级。说明共享云主机上的整课墙钟差主要被并行编码负载噪声淹没（约 ±2–3s 波动），不能把单次 5% 当作已证明的稳定门禁；生产性能以目标机器/隔离环境复测为准。
 
-## 4. 已验证 / 未验证边界
+## 4. 交接状态（已完成 / 已验证 / 尚未验证）
 
-已验证：
+> 交接口径：只有“尚未验证”才进入下一轮待办；“已完成”已合入主线并有代码与证据，不得重复列为待修。
+
+### 4.1 已完成（已合入主线，不在待办）
+
+- Inset provenance v2：绑定课程构建产物、`build-inputs.json`、运行时 engine 闭包、规划器完整静态源码闭包与 `studio.py`，两个预览入口在任何 ffmpeg 之前统一 fail-closed；旧报告与任意身份不一致均拒绝。
+- 规划器完整静态依赖闭包：覆盖 `tools/semantic_inset_shadow.py`、`tools/composition_shadow.py` 及 engine 依赖；支持包限定导入发现；`static_import_violations()` 对动态/相对导入显式拒绝，并有反事实测试。
+- 生产采样端点契约：`courses/lathe_intent/variants/lathe_intent.py::dense_samples()` 已闭合显式终点 `top - 0.015`（保留 `np.arange` + 追加，未替换为 `linspace`）；见 `courses/lathe_intent/README.md` 第 8 节。九形状真实 Blender 几何检查 9/9；0.01 m 与 0.005 m 覆盖验收 9/9；0.001 m 压力层 8/9（唯一失败 `blind_lower_sharp_waist` P95 0.0061 > 0.006，保留为压力预警）。该 P0 已完成，不再列为未解决风险。
+
+### 4.2 已验证（本轮有执行证据）
 
 - 文件级失效：meta / ir / mesh / topology / lesson.mp4 任一变化都会使旧报告被拒绝（单元测试）。
 - 回执级失效：`build-inputs.json` 的 `lesson.mp4` 与实际文件不一致、缺少回执、缺少 provenance、格式错误、同标题不同构建均被拒绝。
 - 运行时身份：当前运行时依赖闭包（10 个 engine 模块）、规划器静态源码闭包（`tools/semantic_inset_shadow.py` + `tools/composition_shadow.py` + 引擎依赖）或 `studio.py` 与报告不一致会被拒绝；无关的 engine 研究模块变化不触发重建。
 - 真实双课程链路：合并后 HEAD `22ef076`（其后 `1e01fa2` 仅 CI workflow 变更）上 Goblet 重新构建并刷新影子报告与完整方形预览编码；T-shirt-d 在 `1771bce` 构建，合并后课程源与 engine 闭包未变，重算三处身份仍一致。重算 `build_provenance()` 与影子报告 `provenance`、预览报告 `provenance` 逐字段相等（`engine_sha256` 前缀 `a48db6c6144d`、`planner_sha256` 前缀 `78053bbee609`、`pipeline_sha256` 前缀 `5957539d1c58`；Goblet `course_sha256` 前缀 `f4dd1ac12f63`、T-shirt-d 前缀 `1b931002f037`）。
+- 自动化门禁：`tests.test_inset_provenance` 20 项、`tests.test_semantic_inset_shadow` 8 项通过；fast gate 702 项通过（在 `1e01fa2` 上执行；之后仅 CI 文件变更，受影响生产配置测试 7 项补跑通过）。
 - 失败路径：所有失效测试通过 mock 断言 `subprocess.Popen`、布局预检和编码函数均未调用。
 - 默认生产路径：`studio.py build --share` / `share.build_share` 未修改；Inset 仍为 opt-in。
 
-尚未验证 / 风险：
+### 4.3 尚未验证 / 仍需后续处理
 
 - 人工教学评价仍为 `pending_human_review`；不宣称学习效果提升。
+- 远端 Actions 本轮未独立核验，不记为已通过。
 - 面板复用 960×810 主视频像素，仅显示放大，没有原生高分辨率细节。
 - 共享云主机整课墙钟差观察范围 -4.1%～+12.1%，而逐帧叠加总耗时稳定（Goblet 约 0.61s、T-shirt-d 约 0.18s）；5% 不是硬门禁，需在目标机器/隔离环境复测墙钟。
-- `replacement_1ring` / `replace_builtin_detail` 仍等待 `film.py` / `overlay.py` 绘制阶段条件化，不在本轮范围。
-- provenance 的运行时身份绑定到预览/编码入口的 AST 探测依赖闭包（当前 10 个模块）、规划器 `tools/semantic_inset_shadow.py` 的双命名空间 import 闭包（含 `tools/composition_shadow.py` 与 engine 闭包）与 `studio.py`；新增运行时入口需要把入口名加入 `RUNTIME_ENGINE_ROOTS`。`static_import_violations()` 守卫覆盖 planner 与 runtime 两个闭包，禁止 `__import__` / `importlib.import_module` / 相对导入，并有反事实测试与 `import tools.helper` / `from tools.helper import X` 包限定导入发现测试；如未来引入动态导入，必须先升级身份机制。`build-inputs.json` 仍记录完整 71 个 engine 文件供 `studio.py` 构建回执使用。
-- `build-inputs.json` 的完整生成契约仍依赖 `studio.py`；本轮只读复用，不改变回执格式。
+- `replacement_1ring` / `replace_builtin_detail` 仍等待 `film.py` / `overlay.py` 绘制阶段条件化；A′ 生产优化暂缓。
+- 1 mm 覆盖证书可信度（特征宽度、峰值位置容差、采样间距关系）仍需独立研究；多尺度共识仍有拒绝与歧义问题。
+- provenance 的 AST 静态闭包不能自动覆盖动态加载；当前策略是守卫测试拒绝，未来如确需动态加载必须显式登记并升级身份机制。`build-inputs.json` 的完整生成契约仍依赖 `studio.py`，本轮只读复用。
 
 ## 5. 复现
 
