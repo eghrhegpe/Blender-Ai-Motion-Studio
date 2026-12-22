@@ -1174,6 +1174,16 @@ class LearningFirstCoursePageTest(unittest.TestCase):
         self.assertIn("scripts/judgment_gate.py", page[archive:])
 
     def test_practice_center_collapses_unpublished_courses_without_losing_links(self):
+        catalog = json.loads((ROOT / "courses" / "catalog.json").read_text(encoding="utf-8"))["courses"]
+        visible = sorted(cid for cid, entry in catalog.items() if not entry.get("hidden"))
+        published = set()
+        for name in ("releases.index.json", "artifacts.index.json"):
+            data = json.loads((ROOT / name).read_text(encoding="utf-8"))
+            rows = data.get("releases") or data.get("artifacts") or []
+            published.update(row["course"] for row in rows if row.get("viewer"))
+        expected = [cid for cid in visible if cid not in published]
+        if not expected:
+            self.skipTest("all visible courses currently publish online practice")
         files = site_build.build(ROOT, use_releases=False)
         page = files["practice/index.html"].decode("utf-8")
         self.assertIn('<details class="unpublished-courses" id="unpublished-courses">', page)
@@ -1182,9 +1192,9 @@ class LearningFirstCoursePageTest(unittest.TestCase):
         match = re.search(r"<summary>其他课程 <small>(\d+) 门尚未发布线上跟练</small></summary>", block)
         self.assertIsNotNone(match)
         count = int(match.group(1))
+        self.assertEqual(count, len(expected))
         self.assertEqual(block.count('<li><a href="../courses/'), count)
-        self.assertGreaterEqual(count, 8)
-        for cid in ("bow", "chair", "cup", "desk", "goblet_cavity", "nightstand", "shelf", "skirt", "tshirt-b", "tshirt-d"):
+        for cid in expected:
             self.assertIn(f'href="../courses/{cid}/index.html"', block)
         self.assertNotIn('class="course-card"', block)
         self.assertNotIn("<img", block)
