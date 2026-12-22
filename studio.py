@@ -1,5 +1,5 @@
 from pathlib import Path
-import argparse, contextlib, hashlib, json, os, shutil, subprocess, sys, tempfile, time, zipfile, zlib
+import argparse, contextlib, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, zipfile, zlib
 
 root = Path(__file__).resolve().parent
 sys.path.insert(0, str(root/"engine"))
@@ -8,7 +8,7 @@ from course_lock import LockHeld, course_lock
 from errors import (EXIT_RUNTIME, EXIT_USAGE, StudioError, classify_failure,
                     extract_cause, extract_warnings, tool_hint)
 cli = argparse.ArgumentParser()
-cli.add_argument("action", choices=["preview","frames","build","pack"])
+cli.add_argument("action", choices=["preview","frames","build","pack","new"])
 cli.add_argument("course", metavar="COURSE")
 cli.add_argument("--version", help="pack only: release version such as V11 or V11.1")
 cli.add_argument("--frame", nargs="+", type=int, help="frames only: zero-based movie frame numbers")
@@ -40,6 +40,64 @@ def abort(error):
 if args.course in (".", "..") or Path(args.course).name != args.course:
     usage_error(f"argument course: invalid choice: {args.course!r}",
                 hint="Use a folder name from courses/<id>/<id>.json.")
+
+COURSE_ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
+
+
+def new_course(cid):
+    """Scaffold courses/<id>/<id>.json + catalog-entry.json; never overwrite."""
+    if not COURSE_ID.fullmatch(cid):
+        usage_error(f"argument course: invalid new course id: {cid!r}",
+                    hint="Use lowercase letters, digits and hyphens (for example: bookshelf).")
+    folder = root/"courses"/cid
+    if folder.exists():
+        usage_error(f"course already exists: courses/{cid}/",
+                    hint="Pick a new id; new never overwrites existing files.")
+    skeleton = {
+        "title": cid,
+        "view": [24, 20],
+        "hero": [-32, 22, 18],
+        "color": [0.86, 0.7, 0.5],
+        "material": "satin",
+        "chapters": [{
+            "title": "起形",
+            "prep": "空场景，3D 游标在原点，使用米。立方体默认边长 2 米。",
+            "result": "2×2×1 米的方块落地，中心在 (0, 0, 0.5)。",
+            "expect": {"主体": {"size": [2, 2, 1], "center": [0, 0, 0.5]}},
+            "steps": [
+                {"cmd": "ADD", "title": "添加方块坯", "object": "主体"},
+                {"cmd": "S Z 0.5", "title": "压薄到 1 米高"},
+                {"cmd": "G Z 0.5", "title": "让底面落地"},
+            ],
+        }],
+    }
+    source = folder/(cid+".json")
+    entry = folder/"catalog-entry.json"
+    try:
+        folder.mkdir(parents=True, exist_ok=False)
+        source.write_text(json.dumps(skeleton, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+        entry.write_text(json.dumps({"category": "furniture", "status": "experiment", "hidden": True},
+                                    ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    except OSError as exc:
+        usage_error(f"cannot create courses/{cid}/: {exc}",
+                    hint="Check permissions and remove any half-created folder before retrying.")
+    print(f"created {source.relative_to(root).as_posix()}")
+    print(f"created {entry.relative_to(root).as_posix()}")
+    print("next: edit the JSON (title, chapters, steps); category/status/hidden live in catalog-entry.json "
+          "(default furniture / experiment / hidden)")
+    print(f"  python studio.py preview {cid}   # frames -> build/{cid}/preview/, open one per chapter")
+    print("  docs: docs/FIRST-PASS.md + docs/COMMAND-QUICKREF.md + one existing courses/<id>/<id>.json")
+
+
+if args.action == "new":
+    for flag, value in (("--version", args.version), ("--frame", args.frame), ("--dest", args.dest),
+                        ("--blender", args.blender), ("--share", args.share), ("--theme", args.theme)):
+        if value is not None:
+            usage_error(f"{flag} does not apply to new",
+                        hint="Run: python studio.py new <id> (no other options).")
+    new_course(args.course)
+    raise SystemExit(0)
+
 source=root/"courses"/args.course/(args.course+".json")
 if not source.is_file():
     choices=sorted(p.stem for p in (root/"courses").glob("*/*.json") if p.parent.name==p.stem)

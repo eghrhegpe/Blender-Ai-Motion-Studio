@@ -1,8 +1,19 @@
 # 一轮通过的写课要点
 
-[项目首页](../README.md) · [命令参考](COMMANDS.md) · [通用建模提示词](MODELING.md) · [报错与诊断](ERRORS.md) · [文档索引](INDEX.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
+[项目首页](../README.md) · [命令速查表](COMMAND-QUICKREF.md) · [命令参考](COMMANDS.md) · [通用建模提示词](MODELING.md) · [报错与诊断](ERRORS.md) · [文档索引](INDEX.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
 
-本页只记**一轮写课（从空目录到 `preview` + 原生重放通过）最容易卡住的硬口径**。来源：2026-12-22 写 `courses/shelf`（三层开放书架）实跑中反复确认的点；命令细节仍以 [COMMANDS.md](COMMANDS.md) 为准。
+本页是**写课契约**：从空目录到 `preview` + 原生重放通过，先读这三份就够——本页、[命令速查表](COMMAND-QUICKREF.md)（全部引擎动词的一页表，由 `engine/command_catalog.py` 生成）、一门最接近的 `courses/<id>/<id>.json`。不用先通读 README、`engine/scene.py` 或 COMMANDS.md，卡住再按链接查；字段全表与历史案例见 [COMMANDS.md](COMMANDS.md)。硬口径来自写 `courses/shelf` 的实跑。
+
+## 30 秒起步
+
+```sh
+python studio.py new <id>        # 生成 courses/<id>/<id>.json 骨架 + catalog-entry.json（默认 furniture / experiment / hidden）
+# 改 JSON：标题、章节、步骤。约 300 行 / 7 KB 的课程源就够一门新课
+python studio.py preview <id>    # 产物在 build/<id>/preview/；每章至少打开一张 frame-NN.png 查遮挡
+python run_tests.py --changed origin/master --plan
+```
+
+新课程只有两个必填文件：`courses/<id>/<id>.json` 和 `catalog-entry.json`（category、status、hidden 显式写）。其余都是可选的：课内文档写本课 `DOCS.md`（三列表至少一行，见[课内文档入口](../courses/README.md)），默认 Blender 回归门禁写本课 `course-gate.json`，变体实验放 `courses/<id>/variants/`。全仓 `catalog.json`、`run_tests.py`、`docs/index.d/` 都已自动发现，不用改；课内新 `.md` 在本课 `DOCS.md` 挂链，仓库级文档在 [docs/index.d/](index.d/courses.md) 对应分区页挂链，`tests/test_docs.py` 自动发现并做门禁。只有现有动词拼不出造型时才改 `engine/`，并在同一提交补 [engine/command_catalog.py](../engine/command_catalog.py)（漏登记会被测试拦住）。
 
 ## 几何口径速查
 
@@ -30,13 +41,13 @@
 | --- | --- |
 | 工作目录 | `build/<course>/preview`。`--dest`、`--version` 只适用于 `pack`；传给 `preview`/`build`/`frames` 会直接报错，不再静默忽略 |
 | preview 帧 | `frame-NN.png`：`NN=0` 片头；`NN=k` 是第 k 步结束前 0.6 s 的定格；`NN=步数+1` 片尾。N 步共 N+2 张（31 步 → `frame-00..32` 共 33 张） |
-| 依赖 | 先 `python -m pip install --group runtime`（Pillow、moderngl、numpy）；`preview`/`frames`/`build` 启动前会预检并直接报安装命令，`engine/check.py` 缺 numpy 也会给同样提示 |
+| 依赖 | 先 `python -m pip install --group runtime`（Pillow、moderngl、numpy）；`preview`/`frames`/`build` 启动前会预检并直接报安装命令，`engine/check.py` 缺 numpy 也会给同样提示；`studio.py new` 不需要运行时依赖 |
 | 失败排错 | `studio.py` 失败时只打印一段 `[studio] ERROR [错误码]` 摘要（含失败阶段、根因、`HINT:` 和完整日志 `LOG:`），完整 traceback 在 `studio-error.log`；按 [ERRORS.md](ERRORS.md) 判错误码再改课程或环境 |
 | 几何产物 | `mesh.json` = `[meshes, snaps]`：`snaps` 第 0 项为空场景、之后每步一项（共步数+1）；`wire.json` 按网格键存顶点/边/三角面；`stacks.json` 第 0 项为空、之后每步一项；完整结构见 [COMMANDS.md](COMMANDS.md) |
 | `topology.json` | 只记编辑模式选区；纯物体模式课程整份是 `null`，别拿它验最终几何 |
 | 最终几何验证 | 原生重放后用 Blender 重开 `model.blend` 实测包围盒：脚本把结果写 JSON 文件再读，装了插件的 Blender 会刷屏 stdout |
 | 原生重放 | `--out` 脚本与 `--output` 目录都必须不存在（先删）；Blender 两次调用都带 `--python-exit-code 1` |
-| 新课程登记 | 本课 `catalog-entry.json` 显式写 category、status、hidden；课内新 `.md` 在本课 `DOCS.md` 挂链（[课内文档入口](../courses/README.md)），仓库级或公开文档在 [docs/index.d/](index.d/courses.md) 对应分区页挂链，`tests/test_docs.py` 自动发现并做门禁 |
+| 只改命令文档 | 改 `engine/command_catalog.py` 后运行 `python scripts/command_quickref.py --write` 刷新速查表；`tests/test_command_quickref.py` 要求目录与 `engine/scene.py`、课程用词、生成文件三者一致 |
 
 ## 并行写课不抢共享登记表
 

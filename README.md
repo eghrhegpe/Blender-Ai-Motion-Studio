@@ -24,14 +24,14 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 | 角色 | 先看 |
 | --- | --- |
 | 学课程、跟练 | [知识中心](docs/LEARN.md) · [逐帧跟练](#逐帧跟练) · [查看与存放课程](#查看与存放课程) · [START.txt](docs/START.txt) |
-| 写或改课程 | [写一节课](#写一节课) · [命令参考](docs/COMMANDS.md) · [建模提示词](docs/MODELING.md) · [报错与诊断](docs/ERRORS.md) · [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md) |
+| 写或改课程 | [写一节课](#写一节课) · [写课要点](docs/FIRST-PASS.md) · [命令速查表](docs/COMMAND-QUICKREF.md) · [命令参考](docs/COMMANDS.md) · [建模提示词](docs/MODELING.md) · [报错与诊断](docs/ERRORS.md) · [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md) |
 | 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [RenderPlan 布局契约与阶段 A/B/C/D 进展](docs/RENDER-PLAN.md) · [性能显微镜（性能哨兵）与复现](docs/PERFORMANCE.md) · [报错与诊断](docs/ERRORS.md) · [回归测试](#回归测试) · [贡献指南](.github/CONTRIBUTING.md) |
 | 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](docs/CLOUD_DEV.md) · [素材出处](docs/SOURCES.md) · [静态站](docs/SITE.md) · [线上构建与发布](docs/RELEASE-CI.md) · [许可范围](docs/LICENSE-SCOPE.md) · [教学门户设计基线](docs/LEARNING-SITE.md) |
 | 找任何文档 | [文档索引与职责边界](docs/INDEX.md)：每份文档的职责、状态与事实源；写文档或搬文件前先查这里 |
 
 给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数以 [命令参考](docs/COMMANDS.md) 为准；查看器操作、引擎边界与发布约定仍以 README 与 [架构边界](docs/ARCHITECTURE.md) 为准。
 
-**仓库布局：**根目录只保留入口脚本和仓库级声明：`studio.py`（预览、构建、打包）、`run_tests.py`（回归测试总入口）、`README.md`、`LICENSE`，以及三份声明清单 `site.json`（静态站）、`artifacts.index.json`（Pages 直接消费的课程跟练产物）与 `releases.index.json`（GitHub Release 长期归档）。其余文件按职责收拢：`.github/` 放贡献指南、安全策略、行为准则等 GitHub 社区文件与 Pages / 发版工作流，`tests/` 放测试与夹具，`scripts/` 放课程库、静态站生成器与发布清单工具，`perf/` 放性能探针、基准脚本与契约，`engine/` 放执行与渲染引擎，`courses/` 放课程源，`docs/` 放建模、架构、许可范围、交接文档与文档索引（`docs/INDEX.md`）。根目录白名单由 `tests/test_repo_layout.py` 阻塞门禁守住；新增顶层条目需同步更新白名单与本段说明。
+**仓库布局：**根目录只保留入口脚本和仓库级声明：`studio.py`（预览、构建、打包、`new` 新建课程骨架）、`run_tests.py`（回归测试总入口）、`README.md`、`LICENSE`，以及三份声明清单 `site.json`（静态站）、`artifacts.index.json`（Pages 直接消费的课程跟练产物）与 `releases.index.json`（GitHub Release 长期归档）。其余文件按职责收拢：`.github/` 放贡献指南、安全策略、行为准则等 GitHub 社区文件与 Pages / 发版工作流，`tests/` 放测试与夹具，`scripts/` 放课程库、静态站生成器与发布清单工具，`perf/` 放性能探针、基准脚本与契约，`engine/` 放执行与渲染引擎，`courses/` 放课程源，`docs/` 放建模、架构、许可范围、交接文档与文档索引（`docs/INDEX.md`）。根目录白名单由 `tests/test_repo_layout.py` 阻塞门禁守住；新增顶层条目需同步更新白名单与本段说明。
 
 **许可：**项目自有源码按 [MIT](LICENSE) 授权；课程、独立文档、图片、视频等不在本次授权内，见[许可范围](docs/LICENSE-SCOPE.md)。
 
@@ -82,7 +82,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 ### 写一节课
 
-建立 courses/block/block.json，目录名和文件名相同，使用英文字母、数字和短横线。保存为 UTF-8。新课程只在 `courses/block/catalog-entry.json` 写入分类，例如 `{"category":"furniture","status":"experiment","hidden":true}`；`courses/catalog.json` 仅维护类别定义。先验证再明确决定正式显示状态。写课前先看[一轮通过的写课要点](docs/FIRST-PASS.md)：原语默认尺寸（`ADD` 2 m 立方体、`CYL` 半径 1/深 2、`TOR` 主 1/次 0.25、`PLANE` 2×2 m）与 `near` 统一归一化口径见[命令参考](docs/COMMANDS.md)；`preview` 固定输出到 `build/<id>/preview/`，每章至少打开一张帧检查遮挡。下面是可直接运行的完整脚本。
+运行 `python studio.py new block` 可生成 `courses/block/block.json` 骨架和 3 行的 `courses/block/catalog-entry.json`（默认 `furniture` / `experiment` / `hidden`；拒绝覆盖已有目录）。也可以手写：建立 courses/block/block.json，目录名和文件名相同，使用小写英文字母、数字和短横线。保存为 UTF-8。`courses/catalog.json` 仅维护类别定义；先验证再明确决定正式显示状态。写课前只需读三份：[一轮通过的写课要点](docs/FIRST-PASS.md)、[命令速查表](docs/COMMAND-QUICKREF.md)（全部引擎动词的一页表）和一门最接近的课程源；原语默认尺寸（`ADD` 2 m 立方体、`CYL` 半径 1/深 2、`TOR` 主 1/次 0.25、`PLANE` 2×2 m）与 `near` 统一归一化口径见[命令参考](docs/COMMANDS.md)；`preview` 固定输出到 `build/<id>/preview/`，每章至少打开一张帧检查遮挡。下面是可直接运行的完整脚本。
 
 ~~~json
 {

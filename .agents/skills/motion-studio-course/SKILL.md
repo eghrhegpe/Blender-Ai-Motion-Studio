@@ -9,7 +9,7 @@ description: 在 Blender AI Motion Studio 中编写或修订 JSON 课程、验�
 
 ## 编写或修订课程
 
-- 从最接近的 `courses/<id>/<id>.json` 和 [命令参考](../../../README.md#命令和显示)开始；先读[一轮通过的写课要点](../../../docs/FIRST-PASS.md)（原语默认尺寸、`near` 归一化、preview 产物路径、验证入口）。现有操作能实现时，不新增 DSL 指令或复制建模引擎。新课类别与可见性写本课 catalog-entry.json，课内报告写本课 DOCS.md；需要默认 Blender 集成门禁时按 FIRST-PASS 的 course-gate.json 声明，避免每次修改共享索引和运行器。需核对画面表达或 Blender 操作等价性时读 [MODELING.md](../../../docs/MODELING.md)。
+- 新课先读[一轮通过的写课要点](../../../docs/FIRST-PASS.md)和[命令速查表](../../../docs/COMMAND-QUICKREF.md)（全部引擎动词的一页表：写法、默认、模式、要点、步骤 expect），再对照一门最接近的 `courses/<id>/<id>.json`；不用先通读 README、`engine/scene.py` 或 COMMANDS.md，卡住再查。新课运行 `python studio.py new <id>` 生成课程骨架与 catalog-entry.json（默认 furniture / experiment / hidden），只改 `courses/<id>/<id>.json` 即可；拒绝覆盖已有目录。现有操作能实现时，不新增 DSL 指令或复制建模引擎；只有必须新增动词时才改 `engine/scene.py` 并同步补 `engine/command_catalog.py`，再运行 `python scripts/command_quickref.py --write`。课内报告写本课 DOCS.md；需要默认 Blender 集成门禁时按 FIRST-PASS 的 course-gate.json 声明，避免每次修改共享索引和运行器。需核对画面表达或 Blender 操作等价性时读 [MODELING.md](../../../docs/MODELING.md)。
 - 编辑模式的选择依赖当前模式、活动元素、物体局部坐标和前序拓扑。改动这些条件时，检查实际选区与动作前后的模型；不要用标题、渲染画面或相同选中数量代替几何验证。核对课程已有的 `expect` 断言。
 - 在隔离工作区先跑 `python studio.py preview <id> --blender <exe>`（产物固定在 `build/<id>/preview/`；`--dest`/`--version` 仅 `pack` 可用）。预览后每章至少打开一张 `frame-NN.png` 查遮挡：新 `ADD` 的 2 m 坯体常盖住已有模型，先 `G` 移到旁边加工再移回。失败先读 stderr 的 `[studio] ERROR [错误码]` 摘要与 `HINT:`/`LOG:`，按[报错与诊断](../../../docs/ERRORS.md)定位具体步骤、恢复条件或缺失依赖（完整 traceback 在 `studio-error.log`）；不要靠跳过断言宣称成功。
 

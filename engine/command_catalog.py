@@ -1,0 +1,186 @@
+"""Single source of truth for the course DSL command quick reference.
+
+A course is a JSON list of modelling steps (``courses/<id>/<id>.json``).  This
+module describes every verb the course compiler understands: syntax, defaults,
+operating mode, pitfalls and the step-level ``expect`` fields.  It never runs
+Blender and never imports from ``courses/``, ``scripts/`` or ``tools/``.
+
+Consumers:
+* ``scripts/command_quickref.py --write`` renders ``docs/COMMAND-QUICKREF.md``.
+* ``tests/test_command_quickref.py`` checks that this catalog covers exactly the
+  verbs ``engine/scene.py`` accepts and that the recorded markdown matches the
+  generator.
+
+When you teach ``engine/scene.py`` a new verb, add its entry here in the same
+change; the drift test fails closed otherwise.
+"""
+
+MODE_OBJECT = "物体"
+MODE_EDIT = "编辑"
+MODE_BOTH = "两用"
+
+# Ordered groups used by the rendered quick reference.
+GROUPS = ("原语", "变换", "选择与模式", "编辑", "修改器", "材质、对象与视图")
+
+
+def _cmd(name, group, mode, syntax, defaults, note, expect=""):
+    return {"name": name, "group": group, "mode": mode, "syntax": syntax,
+            "defaults": defaults, "note": note, "expect": expect}
+
+
+CATALOG = (
+    # ---------------------------------------------------------------- 原语
+    _cmd("ADD", "原语", MODE_OBJECT, "ADD", "立方体边长 2 m，中心在原点",
+         "object 字段命名物体；新 ADD 的 2 m 坯体会盖住已有模型，先 G 移到旁边加工再移回"),
+    _cmd("CYL", "原语", MODE_OBJECT, "CYL", "半径 1、深 2、32 边，中心在原点",
+         "步骤字段 vertices 可改边数（非默认边数不自动演示 F9）"),
+    _cmd("TOR", "原语", MODE_OBJECT, "TOR", "主半径 1、次半径 0.25，中心在原点",
+         "紧后可接 RAD 调整次半径"),
+    _cmd("CIRC", "原语", MODE_OBJECT, "CIRC", "半径 1、32 顶点的无面线框圆环",
+         "紧后可接 CRAD；用于线框起形（百褶裙）"),
+    _cmd("PLANE", "原语", MODE_OBJECT, "PLANE", "2×2 m 平面，中心在原点",
+         "不能作首步；首步必须是 ADD、CYL、TOR 或 CIRC"),
+    _cmd("RAD", "原语", MODE_OBJECT, "RAD", "次半径 0.2 m",
+         "必须紧跟 TOR（F9 上一步面板）"),
+    _cmd("CRAD", "原语", MODE_OBJECT, "CRAD <半径米>", "无（必填，> 0）",
+         "必须紧跟 CIRC（F9 上一步面板）"),
+
+    # ---------------------------------------------------------------- 变换
+    _cmd("G", "变换", MODE_BOTH, "G <轴> <米>", "轴 X/Y/Z",
+         "负值反向；编辑模式只移动当前选区；落地用 G Z 高度/2"),
+    _cmd("S", "变换", MODE_BOTH, "S <倍率>  或  S <轴|XY|XZ|YZ> <倍率>", "倍率 > 0",
+         "物体模式等比/沿轴缩放（轴心为物体原点）；编辑模式缩放选中顶点/环；倒角前先 APPLY"),
+    _cmd("R", "变换", MODE_BOTH, "R <轴> <度>", "轴 X/Y/Z",
+         "正负号按右手定则；非原点轴心用顶层 cursor + PIVOT CURSOR"),
+    _cmd("D", "变换", MODE_OBJECT, "D <轴> <米>", "默认复制并移动（Shift+D）",
+         "步骤字段 linked:true 走 Alt+D 关联复制（共用 mesh 数据）；linked 只允许布尔值且只能写在 D 上"),
+    _cmd("I", "变换", MODE_EDIT, "I <宽度米>", "无（必填）",
+         "内插面：先选中目标面"),
+    _cmd("E", "变换", MODE_EDIT, "E <轴> <米>", "无（必填），米值可负",
+         "挤出选中面/边；负值向内"),
+    _cmd("SOFT", "变换", MODE_EDIT, "SOFT S <轴> <倍率> <半径米>", "无（必填，倍率与半径 > 0）",
+         "比例编辑缩放（SMOOTH 衰减）；示例见 bow 撑回两端"),
+    _cmd("PG", "变换", MODE_EDIT, "PG <轴> <米> <半径米>", "无（必填，位移非零、半径 > 0）",
+         "比例编辑移动；需要先选中顶点"),
+    _cmd("PS", "变换", MODE_EDIT, "PS <倍率> <半径米>", "无（必填，> 0）",
+         "比例编辑等比缩放（保留比例编辑开关）"),
+    _cmd("PIVOT", "变换", MODE_BOTH, "PIVOT CURSOR|MEDIAN", "默认 MEDIAN（中点）",
+         "切换轴心点；CURSOR 以顶层 cursor（默认原点）为轴心，影响旋转与缩放"),
+    _cmd("BEND", "变换", MODE_OBJECT, "BEND <轴> <角度>", "轴 X/Y/Z，角度 -360..360 且非零",
+         "追加简易变形（SIMPLE_DEFORM / BEND）修改器；可连续叠放"),
+
+    # ---------------------------------------------------------- 选择与模式
+    _cmd("TAB", "选择与模式", MODE_OBJECT, "TAB", "—",
+         "进入编辑模式；编辑命令必须夹在 TAB 与 EXIT 之间"),
+    _cmd("EXIT", "选择与模式", MODE_EDIT, "EXIT", "—",
+         "退出编辑回到物体模式；课程结束时不能仍在编辑模式"),
+    _cmd("PRE", "选择与模式", MODE_EDIT, "PRE", "—",
+         "切到边选择并取消全选"),
+    _cmd("VMODE", "选择与模式", MODE_EDIT, "VMODE", "—",
+         "切到顶点选择模式"),
+    _cmd("ALL", "选择与模式", MODE_EDIT, "ALL", "—",
+         "全选当前模式下的元素"),
+    _cmd("DESEL", "选择与模式", MODE_EDIT, "DESEL", "—",
+         "仅取消全选并保持当前模式"),
+    _cmd("CLEAR", "选择与模式", MODE_EDIT, "CLEAR", "—",
+         "取消选择，检查布线"),
+    _cmd("CHECKER", "选择与模式", MODE_EDIT, "CHECKER", "—",
+         "F3 间隔式弃选：按极角排序隔一个留一个（百褶裙用）"),
+    _cmd("VERT", "选择与模式", MODE_EDIT, "VERT（步骤字段 near）", "near 为局部包围盒归一化 [-1,1]",
+         "选最近顶点；axis 限定朝向；near 可写多目标数组做 Shift 加选", "verts"),
+    _cmd("EDGE", "选择与模式", MODE_EDIT, "EDGE（步骤字段 near）", "near 为局部包围盒归一化 [-1,1]",
+         "选中点最近的边；axis 限定平行方向；near 可写多目标数组", "edges"),
+    _cmd("FACE", "选择与模式", MODE_EDIT, "FACE（字段 near / normal / normal_tol）", "normal_tol 0.999",
+         "按局部有向法线 ±X/±Y/±Z 筛面；near 用于绕开遮挡点选目标面；normal_tol∈(0,1] 可选曲面侧片"),
+    _cmd("BOUNDARY", "选择与模式", MODE_EDIT, "BOUNDARY（步骤字段 near，可选 axis）", "near 为局部包围盒归一化 [-1,1]",
+         "从单个选中面切到边选择并选它的边界环；near 指放大位置"),
+    _cmd("LOOP", "选择与模式", MODE_EDIT, "LOOP（步骤字段 near，可选 axis）", "near 为局部包围盒归一化 [-1,1]",
+         "从边沿四价顶点追踪相邻边环，遇极点停止；步骤 expect.edges", "edges"),
+    _cmd("RING", "选择与模式", MODE_EDIT, "RING", "—",
+         "Ctrl+Alt+左键沿纵向选 Edge Ring；步骤 expect.edges", "edges"),
+    _cmd("FLOOP", "选择与模式", MODE_EDIT, "FLOOP", "—",
+         "Alt+左键选整圈面环；步骤 expect.faces", "faces"),
+    _cmd("FADD", "选择与模式", MODE_EDIT, "FADD", "—",
+         "Shift+Alt+左键追加相邻面环；步骤 expect.faces", "faces"),
+
+    # ---------------------------------------------------------------- 编辑
+    _cmd("CUT", "编辑", MODE_EDIT, "CUT [n]  或 步骤字段 cuts: 1..5", "默认 1 刀居中；CUT n 可 1..6",
+         "需 axis + near（种子边，归一化）；一次切多圈；半径/高度按世界坐标", "edges, radius, height"),
+    _cmd("BEVEL", "编辑", MODE_EDIT, "BEVEL <宽米> <段数>", "0.06 米 / 3 段",
+         "要求单位缩放（先 APPLY）且选中边；宽度小于相邻面间距一半；段 1..12"),
+    _cmd("FILL", "编辑", MODE_EDIT, "FILL", "—",
+         "把选中的单条闭合边界环填成一个 n-gon；顶点与边数不变、面数 +1"),
+    _cmd("DELETE_FACE", "编辑", MODE_EDIT, "DELETE_FACE", "—",
+         "只删选中面、保留边环；随后切到边选择并选中留下的边界环；公共边一并清理"),
+    _cmd("DEL", "编辑", MODE_EDIT, "DEL", "—",
+         "删除当前选中面，留下开放口（袖口）"),
+    _cmd("BRIDGE", "编辑", MODE_EDIT, "BRIDGE", "—",
+         "桥接恰好两组等边数闭合边界环；新增面数 = 环长；绕序冲突先翻转，仍冲突报错"),
+    _cmd("DUPE", "编辑", MODE_EDIT, "DUPE", "—",
+         "原地复制：Shift+D 后右键取消移动，保留副本"),
+    _cmd("SEP", "编辑", MODE_EDIT, "SEP", "—",
+         "P → 分离 → 选中项：把选中边拆成新物体，当前物体继续编辑"),
+    _cmd("SPLIT", "编辑", MODE_EDIT, "SPLIT", "—",
+         "把选中的整圈面带分离成新物体（object 命名，默认 裙头）并退出编辑"),
+    _cmd("ECREASE", "编辑", MODE_EDIT, "ECREASE [权重 0..1]", "1",
+         "Shift+E 给选中边写 crease_edge 折痕"),
+    _cmd("VCREASE", "编辑", MODE_EDIT, "VCREASE [权重 0..1]", "1",
+         "F3 顶点折痕：给选中点写 crease_vert"),
+    _cmd("CREASE", "编辑", MODE_EDIT, "CREASE <权重 0..1>", "无（必填）",
+         "边折痕权重（Shift+E），与 ECREASE 同义但必须带参数"),
+    _cmd("TS", "编辑", MODE_EDIT, "TS <系数 0..1>", "无（必填）",
+         "Shift+Alt+S To Sphere 球形化"),
+
+    # -------------------------------------------------------------- 修改器
+    _cmd("SUB", "修改器", MODE_OBJECT, "SUB [1|2|3]", "2",
+         "细分曲面修改器（Ctrl+1/2/3）；物体模式"),
+    _cmd("SMOOTH", "修改器", MODE_OBJECT, "SMOOTH", "—",
+         "右键 → 平滑着色（全部面）；物体模式"),
+    _cmd("MIRROR", "修改器", MODE_OBJECT, "MIRROR [X|Y|Z|XY|XZ|YZ|XYZ] [合并阈值]", "默认只开 X、不合并",
+         "MIRROR 0.001 开 X 轴合并；写轴集时用物体局部轴，后接正数阈值"),
+    _cmd("ARRAY", "修改器", MODE_OBJECT, "ARRAY <X|Y|Z> <数量 2..128> <恒定偏移米>", "无（必填）",
+         "原生阵列修改器：固定数量含源件、有符号非零偏移、关相对/物体偏移与合并；APPLY 缩放后才等于世界距离"),
+    _cmd("ROUND", "修改器", MODE_OBJECT, "ROUND <宽米> <段数>", "0.08 米 / 4 段",
+         "倒角修改器，30° 限角；段 1..8"),
+    _cmd("SOLIDIFY", "修改器", MODE_OBJECT, "SOLIDIFY [厚度米]", "0.025",
+         "实体化修改器：厚度 > 0、偏移 0、封边"),
+    _cmd("SOLID", "修改器", MODE_OBJECT, "SOLID <厚度米> [偏移]", "偏移默认 -1",
+         "实体化修改器（旧写法）；厚度 > 0"),
+    _cmd("BEVMOD", "修改器", MODE_OBJECT, "BEVMOD <宽米> <段数> <角度>", "无（必填）",
+         "倒角修改器；段 1..12、角度 (0,90]"),
+    _cmd("SUBLEVEL", "修改器", MODE_OBJECT, "SUBLEVEL <1|2|3>", "无（必填）",
+         "改已有细分曲面修改器的视图层级；物体模式"),
+    _cmd("MODUP", "修改器", MODE_OBJECT, "MODUP", "—",
+         "把最后一个修改器上移一位（例如细分挪到实体化之前）"),
+    _cmd("MODAPPLY", "修改器", MODE_OBJECT, "MODAPPLY", "—",
+         "应用当前物体的全部修改器；没有修改器直接报错"),
+    _cmd("APPLY", "修改器", MODE_OBJECT, "APPLY", "—",
+         "Ctrl+A → 缩放：应用缩放；倒角等修改器前常需要"),
+
+    # ------------------------------------------------------ 材质、对象与视图
+    _cmd("MAT", "材质、对象与视图", MODE_BOTH, "MAT <槽号>", "槽号从 0 起，< 顶层 materials 数（最多 8）",
+         "给当前选中对象/面指定材质槽"),
+    _cmd("LINKMAT", "材质、对象与视图", MODE_OBJECT, "LINKMAT [槽号]", "默认 1",
+         "Ctrl+L 关联材质：把当前对象全部分配到指定材质槽"),
+    _cmd("PICK", "材质、对象与视图", MODE_OBJECT, "PICK <物体名>", "无（必填）",
+         "物体模式切换活动物体；后续步骤作用于它"),
+    _cmd("WIRE", "材质、对象与视图", MODE_OBJECT, "WIRE", "—",
+         "Shift+Alt+Z 叠加线框检查"),
+    _cmd("TOP", "材质、对象与视图", MODE_BOTH, "TOP", "—",
+         "小键盘 . + 7：聚焦并切顶视图（只切视角）"),
+    _cmd("FRONT", "材质、对象与视图", MODE_BOTH, "FRONT", "—",
+         "小键盘 1：切正视图检查轮廓（只切视角）"),
+)
+
+BY_NAME = {row["name"]: row for row in CATALOG}
+
+
+def names():
+    """Return catalog command names in catalog order."""
+    return tuple(row["name"] for row in CATALOG)
+
+
+def grouped():
+    """Yield (group, rows) in GROUPS order."""
+    for group in GROUPS:
+        yield group, tuple(row for row in CATALOG if row["group"] == group)
