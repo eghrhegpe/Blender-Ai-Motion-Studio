@@ -453,3 +453,21 @@ python3 tests/test_feedback_stability.py
 - **验证**：纯测试新增自动发现（临时目录合成 intent/证据）、采样端点 opt-in、指标/预算口径与"驱动不得再硬编码形状表"
   断言；真实 Blender 冒烟复跑 audit、quantized、official_validate 三个驱动，其中 drum A′ 官方验收保持
   `geometry OK / 0.0042 / 0.0011 / 0.0020`，与第十二轮证据一致。生产控制器、阈值、Broyden 裁剪、规划器、九形状契约均未改动。
+
+## 7. 下一轮 P0：采样端点独立审计（生产契约未改）
+
+`variants/expressiveness_endpoint_audit.py`（纯 Python，不调用 Blender）先独立核验采样定义域，不改生产规划器或阈值：
+
+- **受影响入口盘点**：器皿/反馈/可表达性代码中共发现 5 处 `np.arange` 采样。生产 `lathe_intent.ShapeSpec.dense_samples()`
+  仍为 `[base_z+0.05, top-0.015)` 步长 0.03 m，**当前改动未触碰**；`expressiveness_shared.sample_zs` 默认仍不含终点，
+  `include_end=True` 仅作为审计 opt-in；`feedback_stability.py` 与 `feedback_trust.py` 属研究/诊断路径。
+- **盲区量化**：三形状在 0.02 / 0.01 / 0.005 / 0.001 m 四档步长下，旧开区间网格均遗漏终点 `top-0.02`：
+  lower_sharp/wide_bulge/drum 的未覆盖尾部宽度依次为 0.01/0.01/0.01 m（0.02 m 档）、0.01/0.01/0.01 m（0.01 m 档）、
+  0.005/0.005/0.005 m（0.005 m 档）、0.001/0.001/0.001 m（0.001 m 档）；闭合端点各补 1 个采样点，覆盖尾部降为 0。
+- **边界反事实**（缺陷幅值 0.004 m，与差值预算同量级）：
+  - 顶部边界缺陷：开区间采样最大误差 **0.0**，补终点后 **0.004 m**；
+  - 底部边界缺陷（对照）：开/闭区间均测得 **0.004 m**，说明 `np.arange` 下限本来已包含，问题只在终点侧；
+  - 窄腰落在未采样尾部且触及终点：开区间 **0.0**，补终点后 **0.002 m**；
+  - 尾部内部的亚步长局部极值：开/闭区间均为 **0.0**——只补终点仍不能保证发现步长内部的局部极值，验收契约还需声明采样分辨率与特征尺度，不能把“补端点”当成万能修复。
+- **证据与回归**：`variants/expressiveness_endpoint_audit_evidence.json`；纯测试 `tests/test_sampling_endpoint_audit.py`（6 项，
+  含生产入口映射、默认开区间兼容性、三形状四档步长与四类反事实）。待确认生产九形状在端点修复后的既有验收结果，再决定是否升级生产验收入口契约。
