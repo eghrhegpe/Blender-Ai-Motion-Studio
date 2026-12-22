@@ -44,10 +44,8 @@ def resolve_selection(plan, root, cid, displays, metas):
 def render_selection_callout(info):
     """Prominent link near the top of the course page, pointing at #method-selection."""
     selection = info["selection"]
-    sentence = library.contrast_sentence(info.get("contrast"))
-    note = f'<br><span class="small">{escape(sentence)}</span>' if sentence else ""
-    return (f'<p class="method-callout"><a href="#method-selection">{escape(selection["entry"])} →</a>'
-            f'{note}</p>')
+    # The numeric contrast is shown once in the #method-selection table, not repeated in the intro.
+    return (f'<p class="method-callout"><a href="#method-selection">{escape(selection["entry"])} →</a></p>')
 
 
 def render_selection(plan, info, selection):

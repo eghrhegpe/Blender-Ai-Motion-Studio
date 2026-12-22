@@ -219,10 +219,10 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
     entry = ""
     selection = info.get("selection")
     if selection:
-        sentence = library.contrast_sentence(info.get("contrast"))
+        # Keep card entries to a single action link; the measured comparison lives in
+        # the #method-selection table on the course page, not in card/callout intros.
         entry = (f'<p class="method-entry"><a href="{escape(href, quote=True)}#method-selection">'
-                 f'{escape(selection["entry"])} →</a>'
-                 + (f'<br><span class="small">{escape(sentence)}</span>' if sentence else "") + "</p>")
+                 f'{escape(selection["entry"])} →</a></p>')
     outcome_html = (f'<p class="card-outcome"><span>学完能</span>{escape(_meaning)}</p>' if outcome else "")
     body = (f'<div class="card-body">{titles}<p class="card-lede">{escape(lede)}</p>{outcome_html}'
             f'<ul class="chips">{"".join(f"<li>{escape(chip)}</li>" for chip in chips)}</ul>{entry}'

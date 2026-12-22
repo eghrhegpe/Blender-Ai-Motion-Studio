@@ -155,9 +155,10 @@ class MethodSelectionTest(unittest.TestCase):
         self.assertIn(self.selection["entry"], index)
         contrast = library.contrast_sentence(library.selection_contrast(
             library.resolved_selection(COURSES, "tshirt-d", *library.load_catalog(COURSES)[2:])))
-        self.assertIn(contrast, index)
-        self.assertIn("整体弯曲 49 步 · 手动选点 2 步 6 点", index)
-        self.assertIn("逐列搬点 64 步 · 手动选点 9 步 44 点", index)
+        # Card entry is a single link; the measured sentence is not repeated in the catalogue intro.
+        self.assertNotIn(contrast, index)
+        self.assertNotIn("整体弯曲 49 步 · 手动选点 2 步 6 点", index)
+        self.assertNotIn("逐列搬点 64 步 · 手动选点 9 步 44 点", index)
         # The linked anchor really exists on the target page.
         self.assertIn('id="method-selection"', self.page)
 
@@ -168,7 +169,9 @@ class MethodSelectionTest(unittest.TestCase):
         self.assertLess(callout, section)  # entry sits above the summary, section further down
         self.assertIn('href="#method-selection"', page[callout:section])
         self.assertIn(self.selection["entry"], page[callout:section])
-        self.assertIn("整体弯曲 49 步 · 手动选点 2 步 6 点", page[callout:section])
+        # The top callout stays a plain link; numbers belong to the comparison table only.
+        self.assertNotIn("整体弯曲 49 步 · 手动选点 2 步 6 点", page[callout:section])
+        self.assertNotIn("手动选点 2 步 6 点", page[callout:section])
         self.assertIn('class="method-selection" aria-labelledby="method-selection-title"', page)
         self.assertIn('<a class="anchor" href="#method-selection" aria-label="链接到方法选型">#</a>', page)
         self.assertIn(self.selection["combine"], page)
