@@ -24,6 +24,8 @@ Change-scoped BASE and evidence rules:
     dirty/untracked file hashes, source_identity and inputs_stable. result is one of
     pass | fail | no-changes | invalid. Reuse evidence only when source identity and the
     relevant diff are unchanged; dirty evidence must not be treated as a clean-commit proof.
+    Boundary snapshots cannot detect mutate-restore races or ignored/external input changes.
+    A clean_commit_evidence flag requires every selected suite to PASS (no advisory WARN).
 
 Gate responsibilities (three tiers):
     gate    - the core tutorial promise (build, replay, publish). Blocking; stops at first failure unless --keep-going.
@@ -233,11 +235,11 @@ def select_domains(paths):
 
 
 def _git_output(root, *args):
-    proc = subprocess.run(["git", *args], cwd=str(root), capture_output=True, text=True)
+    proc = subprocess.run(["git", *args], cwd=str(root), capture_output=True)
     if proc.returncode != 0:
-        message = (proc.stderr or proc.stdout or "git failed").strip().splitlines()
+        message = os.fsdecode(proc.stderr or proc.stdout or b"git failed").strip().splitlines()
         raise RuntimeError(message[-1] if message else "git failed")
-    return proc.stdout
+    return os.fsdecode(proc.stdout)
 
 
 def _z_paths(output):
@@ -266,7 +268,9 @@ def _status_paths(root):
 
 def resolve_base(ref, root=ROOT):
     """Resolve requested BASE to (base_sha, merge_base_sha, head_sha)."""
-    base_sha = _git_output(root, "rev-parse", "--verify", f"{ref}^{{commit}}").strip()
+    if ".." in ref:
+        raise RuntimeError("--changed expects a single BASE, not A..B; check out the intended candidate first")
+    base_sha = _git_output(root, "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}").strip()
     head = _git_output(root, "rev-parse", "--verify", "HEAD^{commit}").strip()
     merge_base = _git_output(root, "merge-base", base_sha, head).strip()
     return base_sha, merge_base, head
@@ -306,15 +310,16 @@ def _hash_file(path):
 
 def source_identity(root=ROOT):
     """HEAD + content digest of dirty/untracked files; ignores .gitignored files."""
-    head = _git_value(root, "rev-parse", "HEAD")
-    try:
-        dirty_files = sorted(set(_status_paths(root)))
-    except Exception:
-        dirty_files = []
+    head = _git_output(root, "rev-parse", "--verify", "HEAD^{commit}").strip()
+    if not _commit_sha(head):
+        raise RuntimeError("Git did not return a valid HEAD commit")
+    dirty_files = sorted(set(_status_paths(root)))
     file_hashes = {}
     for rel in dirty_files:
         target = Path(root) / rel
-        if target.is_file():
+        if target.is_symlink():
+            file_hashes[rel] = "symlink:" + hashlib.sha256(os.fsencode(os.readlink(target))).hexdigest()
+        elif target.is_file():
             file_hashes[rel] = _hash_file(target)
         elif target.exists():
             file_hashes[rel] = "non-file"
@@ -356,17 +361,36 @@ def build_scope_suites(labels, *, full_gate, strict=False, audit_promotions=None
     return suites
 
 
-def _git_value(root, *args):
+def _commit_sha(value):
+    return (isinstance(value, str) and len(value) in (40, 64)
+            and all(c in "0123456789abcdef" for c in value))
+
+
+def capture_source(root=ROOT):
+    """Unavailable source identity is an explicit invalid state, never clean."""
     try:
-        return _git_output(root, *args).strip()
-    except Exception:
-        return None
+        snapshot = source_identity(root)
+        if not _commit_sha(snapshot.get("head")) or not snapshot.get("identity"):
+            raise RuntimeError("missing verified source identity")
+        return snapshot
+    except (RuntimeError, OSError, UnicodeError) as exc:
+        return {"head": None, "identity": None, "dirty": None, "source_error": str(exc)}
+
+
+def source_matches(before, after):
+    return bool(before and after and not before.get("source_error") and not after.get("source_error")
+                and _commit_sha(before.get("head")) and before.get("head") == after.get("head")
+                and before.get("identity") and before["identity"] == after.get("identity")
+                and before.get("dirty") is not None and before.get("dirty") == after.get("dirty"))
 
 
 def write_evidence(path, record):
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    # The caller must choose a new path. Preserve arbitrary Git filename bytes
+    # as JSON escapes, and never replace a previous report.
+    with target.open("x", encoding="utf-8") as handle:
+        json.dump(record, handle, ensure_ascii=True, indent=2)
 
 
 def run(label, command, cwd=ROOT, required=True):
@@ -435,17 +459,21 @@ def _evidence_record(args, blender, changed_info, suites, status, result, source
         "head": source_before.get("head"),
         "test_start_head": source_before.get("head"),
         "test_end_head": source_after.get("head"),
-        "dirty": bool(source_before.get("dirty")),
+        "dirty": source_before.get("dirty"),
         "dirty_files": source_before.get("dirty_files", []),
         "file_hashes": source_before.get("file_hashes", {}),
         "worktree_digest": source_before.get("worktree_digest"),
         "source_identity": source_before.get("identity"),
-        "inputs_stable": source_before.get("identity") == source_after.get("identity"),
-        "clean_commit_evidence": bool(result == "pass" and not source_before.get("dirty")
-                                     and source_before.get("identity") == source_after.get("identity")),
+        "inputs_stable": source_matches(source_before, source_after),
+        "source_error_start": source_before.get("source_error"),
+        "source_error_end": source_after.get("source_error"),
+        "clean_commit_evidence": bool(result == "pass" and suites and source_before.get("dirty") is False
+                                     and source_matches(source_before, source_after)
+                                     and all(status.get(label) == "pass" for label, _, _ in suites)),
         "requested_base": info.get("requested_base"),
         "base_sha": info.get("base_sha"),
         "merge_base": info.get("merge_base"),
+        "selected_head": info.get("head"),
         "changed_files": info.get("changed_files"),
         "domains": info.get("domains"),
         "escalated_full_gate": info.get("escalated_full_gate"),
@@ -498,6 +526,10 @@ def main():
     args = parser.parse_args()
     if args.plan and args.changed is None:
         parser.error("--plan requires --changed")
+    if args.plan and args.evidence:
+        parser.error("--plan does not run tests; omit --evidence")
+    if args.evidence and os.path.lexists(args.evidence):
+        parser.error("--evidence must use a new output path")
     if args.fast and (args.all or args.browser or args.full or args.share or args.research):
         parser.error("--fast is the lightweight CI profile and cannot be combined with "
                      "--all/--browser/--full/--share/--research")
@@ -517,6 +549,23 @@ def main():
         os.environ[BROWSER_ENV] = args.browser_path
 
     changed_info = None
+    check_source = args.changed is not None or bool(args.evidence)
+    source_before = capture_source(ROOT) if check_source else None
+
+    def invalid_source(reason, after, suites=()):
+        print(f"ERROR: {reason}; evidence invalidated.", file=sys.stderr)
+        if args.evidence:
+            record = _evidence_record(args, None, changed_info, suites, {}, "invalid",
+                                      source_before, after)
+            record["invalid_reason"] = reason
+            record["inputs_stable"] = False
+            write_evidence(args.evidence, record)
+            print(f"Evidence written (invalid): {args.evidence}")
+        return 1
+
+    if check_source and not source_matches(source_before, source_before):
+        return invalid_source("source identity unavailable before planning", source_before)
+
     if args.changed is not None:
         try:
             change_set = collect_change_set(args.changed, ROOT)
@@ -531,14 +580,20 @@ def main():
             "head": change_set["head"],
             "changed_files": changed_paths,
         })
+        if change_set["head"] != source_before["head"]:
+            return invalid_source("selected HEAD differs from initial checkout",
+                                  capture_source(ROOT))
         print(f"Change-scoped gate (requested base={args.changed}): {len(changed_paths)} changed path(s)", flush=True)
         print(f"Base SHA: {change_set['base_sha'][:12]} -> merge-base {change_set['merge_base'][:12]}; "
               f"HEAD {change_set['head'][:12]}")
         if not changed_paths:
+            snapshot = capture_source(ROOT)
+            if not source_matches(source_before, snapshot) or snapshot.get("dirty"):
+                return invalid_source("source changed or is dirty despite empty selection", snapshot)
             print("No changed paths; nothing to verify.")
             if args.evidence:
-                snapshot = source_identity(ROOT)
-                record = _evidence_record(args, None, changed_info, [], {}, "no-changes", snapshot)
+                record = _evidence_record(args, None, changed_info, [], {}, "no-changes",
+                                          source_before, snapshot)
                 write_evidence(args.evidence, record)
                 print(f"Evidence written (no-changes): {args.evidence}")
             return 0
@@ -549,6 +604,9 @@ def main():
         if changed_info["escalated_full_gate"]:
             print("Escalated to full default gate (shared core contract or unmatched path; specialty suites kept).")
         if args.plan:
+            snapshot = capture_source(ROOT)
+            if not source_matches(source_before, snapshot):
+                return invalid_source("source changed during planning", snapshot)
             return 0
 
     blender = None
@@ -601,7 +659,10 @@ def main():
             suites.append(("test_bow_transfer.py", [sys.executable, "tests/test_bow_transfer.py"], True))
             suites.append(("test_bow_repair.py", [sys.executable, "tests/test_bow_repair.py"], True))
 
-    source_before = source_identity(ROOT) if args.evidence else None
+    if check_source:
+        pre_execution = capture_source(ROOT)
+        if not source_matches(source_before, pre_execution):
+            return invalid_source("source changed or unavailable before execution", pre_execution, suites)
     results = []
     not_reached = []
     failed = False
@@ -646,16 +707,15 @@ def main():
             skipped.append("test_bow_transfer.py + test_bow_repair.py (--research)")
         if skipped:
             print("Not run (opt-in): " + ", ".join(skipped))
-    source_after = source_identity(ROOT) if args.evidence else source_before
-    inputs_stable = bool(source_before is None
-                         or source_before.get("identity") == source_after.get("identity"))
+    source_after = capture_source(ROOT) if check_source else source_before
+    inputs_stable = not check_source or source_matches(source_before, source_after)
     if not inputs_stable:
         print("WARNING: source inputs changed during the test run; evidence invalidated.")
     if args.evidence:
         status = {label: ("warn" if ok is None else "pass" if ok else "fail")
                   for label, ok in results}
         status.update({label: "not-run" for label in not_reached})
-        result = "fail" if failed else ("invalid" if not inputs_stable else "pass")
+        result = "invalid" if not inputs_stable else ("fail" if failed else "pass")
         record = _evidence_record(args, blender, changed_info, suites, status, result,
                                   source_before, source_after)
         write_evidence(args.evidence, record)

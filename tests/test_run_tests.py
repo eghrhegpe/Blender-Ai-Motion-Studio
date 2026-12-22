@@ -198,7 +198,8 @@ class RunnerTests(unittest.TestCase):
 
     def test_changed_gate_plan_and_execution_with_evidence(self):
         with patch.object(run_tests, "collect_change_set",
-                          return_value=self._change_set(["README.md"])):
+                          return_value=self._change_set(["README.md"])), \
+                patch.object(run_tests, "source_identity", return_value=self._snapshot()):
             rc, calls, out = self.exercise(("--changed", "base", "--plan"))
         self.assertEqual(rc, 0)
         self.assertEqual(calls, [])
@@ -244,7 +245,7 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(json.loads(evidence.read_text(encoding="utf-8"))["result"], "pass")
 
     def test_changed_gate_no_changes_writes_no_changes_evidence(self):
-        snapshot = self._snapshot(dirty=True, identity="dirty-1")
+        snapshot = self._snapshot(identity="clean-1")
         with tempfile.TemporaryDirectory() as tmp:
             evidence = Path(tmp) / "none.json"
             with patch.object(run_tests, "collect_change_set", return_value=self._change_set([])), \
@@ -257,8 +258,8 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(record["result"], "no-changes")
             self.assertEqual(record["changed_files"], [])
             self.assertEqual(record["suites"], [])
-            self.assertTrue(record["dirty"])
-            self.assertEqual(record["source_identity"], "dirty-1")
+            self.assertFalse(record["dirty"])
+            self.assertEqual(record["source_identity"], "clean-1")
             self.assertFalse(record["clean_commit_evidence"])
 
     def test_changed_gate_invalidates_evidence_when_inputs_change_mid_run(self):
@@ -268,7 +269,7 @@ class RunnerTests(unittest.TestCase):
             evidence = Path(tmp) / "changed.json"
             with patch.object(run_tests, "collect_change_set",
                               return_value=self._change_set(["README.md"], head="1" * 40)), \
-                    patch.object(run_tests, "source_identity", side_effect=[before, after]):
+                    patch.object(run_tests, "source_identity", side_effect=[before, before, after]):
                 rc, calls, out = self.exercise(("--changed", "base", "--evidence", str(evidence)))
             self.assertEqual(rc, 1)
             self.assertEqual(calls, [("test_docs.py", True)])
@@ -321,6 +322,166 @@ class RunnerTests(unittest.TestCase):
             second = run_tests.source_identity(root)
             self.assertNotEqual(first["worktree_digest"], second["worktree_digest"])
             self.assertNotEqual(first["identity"], second["identity"])
+
+    def test_source_identity_fails_closed_when_git_status_or_head_unavailable(self):
+        with patch.object(run_tests, "_status_paths", side_effect=RuntimeError("status unavailable")):
+            with self.assertRaises(RuntimeError):
+                run_tests.source_identity(ROOT)
+        with patch.object(run_tests, "_git_output", side_effect=RuntimeError("HEAD unavailable")):
+            with self.assertRaises(RuntimeError):
+                run_tests.source_identity(ROOT)
+
+    def test_changed_plan_cannot_credit_different_checkout(self):
+        other = self._snapshot(head="b" * 40, identity="b")
+        for paths in (["README.md"], []):
+            with self.subTest(paths=paths), tempfile.TemporaryDirectory() as tmp:
+                evidence = Path(tmp) / "wrong-head.json"
+                with patch.object(run_tests, "collect_change_set", return_value=self._change_set(paths)), \
+                        patch.object(run_tests, "source_identity", return_value=other):
+                    rc, calls, _ = self.exercise(("--changed", "base", "--evidence", str(evidence)))
+                self.assertEqual(rc, 1)
+                self.assertEqual(calls, [])
+                record = json.loads(evidence.read_text(encoding="utf-8"))
+                self.assertEqual(record["result"], "invalid")
+                self.assertEqual(record["selected_head"], "a" * 40)
+                self.assertFalse(record["inputs_stable"])
+                self.assertFalse(record["clean_commit_evidence"])
+
+    def test_changed_gate_detects_mutation_between_planning_and_execution(self):
+        before = self._snapshot(identity="before")
+        after = self._snapshot(identity="after", dirty=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = Path(tmp) / "invalid.json"
+            with patch.object(run_tests, "collect_change_set",
+                              return_value=self._change_set(["README.md"])), \
+                    patch.object(run_tests, "source_identity", side_effect=[before, after]):
+                rc, calls, _ = self.exercise(("--changed", "base", "--evidence", str(evidence)))
+            self.assertEqual(rc, 1)
+            self.assertEqual(calls, [])
+            self.assertFalse(json.loads(evidence.read_text())["clean_commit_evidence"])
+
+    def test_git_failure_never_yields_clean_commit_evidence(self):
+        snapshot = self._snapshot()
+        for failure_at in ("start", "end"):
+            with self.subTest(failure_at=failure_at), tempfile.TemporaryDirectory() as tmp:
+                evidence = Path(tmp) / "invalid.json"
+                states = [RuntimeError("git unavailable")] if failure_at == "start" else [snapshot, snapshot, RuntimeError("git unavailable")]
+                with patch.object(run_tests, "collect_change_set", return_value=self._change_set(["README.md"])), \
+                        patch.object(run_tests, "source_identity", side_effect=states):
+                    rc, calls, _ = self.exercise(("--changed", "base", "--evidence", str(evidence)))
+                self.assertEqual(rc, 1)
+                record = json.loads(evidence.read_text())
+                self.assertEqual(record["result"], "invalid")
+                self.assertFalse(record["clean_commit_evidence"])
+
+    @unittest.skipIf(sys.platform == "win32", "Windows disallows these file names")
+    def test_git_paths_preserve_embedded_cr_lf_and_non_utf8(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._git(root, "init", "-q")
+            self._git(root, "config", "user.email", "test@example.com")
+            self._git(root, "config", "user.name", "Test")
+            (root / "a.md").write_text("base")
+            self._git(root, "add", ".")
+            self._git(root, "commit", "-qm", "base")
+            base = self._git(root, "rev-parse", "HEAD")
+            names = ["carriage\rreturn.md", "line\nfeed.md", os.fsdecode(b"invalid-\xff")]
+            for name in names:
+                (root / name).write_text("content")
+            self.assertEqual(set(run_tests.collect_changed_paths(base, root)), set(names))
+            self.assertEqual(set(run_tests.source_identity(root)["dirty_files"]), set(names))
+
+    def test_evidence_file_cannot_overwrite_previous_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = Path(tmp) / "proof.json"
+            run_tests.write_evidence(evidence, {"result": "pass"})
+            with self.assertRaises(FileExistsError):
+                run_tests.write_evidence(evidence, {"result": "fail"})
+            self.assertEqual(json.loads(evidence.read_text()), {"result": "pass"})
+
+    def test_empty_selection_dirty_or_changed_is_invalid(self):
+        before = self._snapshot()
+        dirty = self._snapshot(identity="dirty", dirty=True)
+        for snapshots in ([dirty, dirty], [before, dirty]):
+            with self.subTest(snapshots=snapshots), tempfile.TemporaryDirectory() as tmp:
+                evidence = Path(tmp) / "empty.json"
+                with patch.object(run_tests, "collect_change_set", return_value=self._change_set([])), \
+                        patch.object(run_tests, "source_identity", side_effect=snapshots):
+                    rc, calls, _ = self.exercise(("--changed", "base", "--evidence", str(evidence)))
+                self.assertEqual(rc, 1)
+                self.assertEqual(calls, [])
+                self.assertEqual(json.loads(evidence.read_text())["result"], "invalid")
+
+    def test_plan_evidence_and_range_are_rejected(self):
+        with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
+            self.exercise(("--changed", "base", "--plan", "--evidence", "unused.json"))
+        with self.assertRaisesRegex(RuntimeError, "single BASE"):
+            run_tests.resolve_base("HEAD^..HEAD")
+
+    def test_advisory_warning_is_not_all_green_evidence(self):
+        snapshot = self._snapshot()
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = Path(tmp) / "warning.json"
+            with patch.object(run_tests, "collect_change_set", return_value=self._change_set(["run_tests.py"])), \
+                    patch.object(run_tests, "source_identity", return_value=snapshot):
+                rc, _, _ = self.exercise(("--changed", "base", "--evidence", str(evidence)), {"test_docs.py"})
+            record = json.loads(evidence.read_text())
+            self.assertEqual(rc, 0)
+            self.assertEqual(record["result"], "pass")
+            self.assertFalse(record["clean_commit_evidence"])
+            self.assertEqual(record["suites"][0]["status"], "warn")
+
+    def test_real_git_renamed_shared_core_still_escalates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._git(root, "init", "-q")
+            self._git(root, "config", "user.email", "test@example.com")
+            self._git(root, "config", "user.name", "Test")
+            (root / "engine").mkdir()
+            (root / "docs").mkdir()
+            (root / "engine/geometry_math.py").write_text("x = 1")
+            self._git(root, "add", ".")
+            self._git(root, "commit", "-qm", "base")
+            base = self._git(root, "rev-parse", "HEAD")
+            self._git(root, "mv", "engine/geometry_math.py", "docs/geometry.md")
+            self._git(root, "commit", "-qm", "rename")
+            paths = run_tests.collect_changed_paths(base, root)
+            self.assertEqual(set(paths), {"engine/geometry_math.py", "docs/geometry.md"})
+            self.assertTrue(run_tests.select_domains(paths)["escalated_full_gate"])
+
+    def test_real_git_checkout_changed_during_mock_suite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            root.mkdir()
+            self._git(root, "init", "-q")
+            self._git(root, "config", "user.email", "test@example.com")
+            self._git(root, "config", "user.name", "Test")
+            (root / "README.md").write_text("base")
+            self._git(root, "add", ".")
+            self._git(root, "commit", "-qm", "base")
+            base = self._git(root, "rev-parse", "HEAD")
+            (root / "README.md").write_text("candidate")
+            self._git(root, "commit", "-qam", "candidate")
+            candidate = self._git(root, "rev-parse", "HEAD")
+            proof = Path(tmp) / "proof.json"
+
+            def run_suite(*args, **kwargs):
+                (root / "README.md").write_text("different checkout")
+                self._git(root, "commit", "-qam", "changed during suite")
+                return True
+
+            with patch.object(run_tests, "ROOT", root), \
+                    patch.object(run_tests, "run", side_effect=run_suite), \
+                    patch.object(sys, "argv", ["run_tests.py", "--changed", base, "--evidence", str(proof)]), \
+                    redirect_stdout(StringIO()):
+                rc = run_tests.main()
+            record = json.loads(proof.read_text())
+            self.assertEqual(rc, 1)
+            self.assertEqual(record["test_start_head"], candidate)
+            self.assertNotEqual(record["test_end_head"], candidate)
+            self.assertEqual(record["result"], "invalid")
+            self.assertFalse(record["clean_commit_evidence"])
 
     def test_changed_gate_rejects_explicit_profiles(self):
         for flag in ("--fast", "--geometry", "--browser", "--all"):

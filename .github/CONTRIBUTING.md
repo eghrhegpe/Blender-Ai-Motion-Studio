@@ -70,12 +70,13 @@ CI 在 `pull_request` 和推送到 `master` 时跑轻量快速门禁 `python run
 BASE=已验证的实际基线SHA
 CANDIDATE=$(git rev-parse HEAD)
 git status --short                    # 必须无输出（含未跟踪文件）
+git merge-base --is-ancestor "$BASE" "$CANDIDATE" # 非祖先则另行核对实际比较范围
 git diff --name-status --no-renames "$BASE" "$CANDIDATE"
-python run_tests.py --changed "$BASE..$CANDIDATE" --plan
-python run_tests.py --changed "$BASE..$CANDIDATE" --keep-going --evidence "/tmp/motion-test-$CANDIDATE-$(date +%s).json"
+python run_tests.py --changed "$BASE" --plan
+python run_tests.py --changed "$BASE" --strict --keep-going --evidence "/tmp/motion-test-$CANDIDATE-$(date +%s).json"
 ```
 
-`--plan` 仅列计划，不执行；零路径/零测试不是验收。选测不能与 fast/geometry/all 等 profile 混用。路径域不是传递依赖证明：未跟踪文件不会进入当前选测，重命名可能只显示新路径，必须人工检查旧/新路径；站点消费的 Markdown、Blender/浏览器/性能实际消费、共享依赖与工作流变化按上表补测。不要用另一候选的比较范围替当前 checkout 盖章；证据文件每次用新路径，必要时加 `--strict` 让审计失败阻断。
+`--plan` 仅列计划，不执行；零路径/零测试不是验收。选测不能与 fast/geometry/all 等 profile 混用。路径域不是传递依赖证明：已纳入未跟踪文件及重命名的旧/新路径，但仍须检查所有实际输入；站点消费的 Markdown、Blender/浏览器/性能实际消费、共享依赖与工作流变化按上表补测。不要用另一候选的比较范围替当前 checkout 盖章；`--changed` 接收单个基线引用，候选由当前 HEAD 决定。证据文件须用新路径（建议在工作树外），`--strict` 让审计失败阻断。前后身份核验失败不能出具干净通过证据；边界快照无法察觉中途改后还原、被忽略的文件或外部环境变化，仍需隔离和记录实际输入。
 
 **证据与合入：**
 
