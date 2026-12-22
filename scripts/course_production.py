@@ -20,6 +20,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import asset_budget  # noqa: E402
 import course_impact  # noqa: E402
 import release_check  # noqa: E402
 import releases_index  # noqa: E402
@@ -85,11 +86,34 @@ def plan(root, changed, index_path=None):
         versions = existing_versions(root, course, index_path=index_path)
         version = next_version(versions)
         matrix.append({"course": course, "version": version})
+    budget = asset_budget.measure(root, index_path=index_path)
+    by_course = {row["course"]: row for row in budget["courses"]}
+    release_count = max(budget["release_count"], 1)
+    avg_viewer = budget["viewer_total_bytes"] / release_count
+    avg_release = budget["release_total_bytes"] / release_count
+    planned_courses = [item["course"] for item in matrix]
+    # A new version replaces the course's entry in releases.index.json (mirror stays one per course),
+    # while GitHub Releases keep old versions, so Release storage grows by a full course package.
+    planned_release_growth = sum(
+        by_course[cid]["release_bytes"] if cid in by_course else avg_release
+        for cid in planned_courses
+    )
+    planned_pages_growth = sum(0 if cid in by_course else avg_viewer for cid in planned_courses)
+    pages_after = budget["pages_estimate_bytes"] + planned_pages_growth
+    budget["plan"] = {
+        "planned_courses": len(planned_courses),
+        "planned_release_growth_bytes": round(planned_release_growth),
+        "planned_pages_growth_bytes": round(planned_pages_growth),
+        "estimated_pages_after_bytes": round(pages_after),
+        "pages_over_warn_after": pages_after >= budget["warn_pages_bytes"],
+        "pages_over_limit_after": pages_after >= budget["max_pages_bytes"],
+    }
     return {
         "impact": impact,
         "candidates": candidates,
         "matrix": matrix,
         "skipped": skipped,
+        "budget": budget,
     }
 
 
@@ -102,8 +126,23 @@ def render_summary(result):
         f"- Shared production input changed: {'yes' if impact['shared_production_changed'] else 'no'}",
         f"- Visible courses affected: {', '.join(result['candidates']) or '无'}",
         f"- Site rebuild needed: {'yes' if impact['site_changed'] else 'no'}",
-        "",
     ]
+    budget = result.get("budget")
+    if budget:
+        plan_budget = budget["plan"]
+        lines += [
+            f"- Asset budget: Pages mirror ~{budget['viewer_total_bytes'] / (1024 * 1024):.1f} MB now, "
+            f"~{plan_budget['estimated_pages_after_bytes'] / (1024 * 1024):.1f} MB after plan "
+            f"(warn {budget['warn_pages_bytes'] / (1024 * 1024):.0f} MB / limit {budget['max_pages_bytes'] / (1024 * 1024):.0f} MB); "
+            f"Release archive {budget['release_total_bytes'] / (1024 * 1024):.1f} MB, "
+            f"planned growth ~{plan_budget['planned_release_growth_bytes'] / (1024 * 1024):.1f} MB",
+        ]
+        if plan_budget["pages_over_limit_after"]:
+            lines.append("- **资产超限警告**：本计划可能使 Pages 超过容量预算，建议只发布到 GitHub Release，不加入 Pages 镜像。")
+        elif plan_budget["pages_over_warn_after"]:
+            lines.append("- **资产预警**：本计划将使 Pages 接近/超过预警线，发布前请确认是否只保留精选镜像。")
+    else:
+        lines.append("")
     if result["matrix"]:
         lines.append("### Courses to produce")
         lines.append("")

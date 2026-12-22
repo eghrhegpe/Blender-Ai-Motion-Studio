@@ -1,0 +1,93 @@
+"""Tests for the read-only asset budget report."""
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import asset_budget  # noqa: E402
+
+
+def write(path, content):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+
+
+def release_entry(course, version, sizes):
+    tag = f"course-{course}-{version}"
+    return {
+        "course": course, "version": version, "tag": tag,
+        "release_url": f"https://github.com/o/r/releases/tag/{tag}",
+        "receipt": True,
+        "inputs": {
+            "course_sha256": "a" * 64,
+            "pipeline_sha256": "b" * 64,
+            "engine": {"x.py": "c" * 64},
+        },
+        "files": {name: f"https://github.com/o/r/releases/download/{tag}/{name}" for name in sizes},
+        "assets": {name: {"sha256": "d" * 64, "size": size} for name, size in sizes.items()},
+        "viewer": {"html": "index.html", "video": "lesson.mp4", "poster": "cover.jpg"},
+    }
+
+
+class AssetBudgetTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        write(self.root / "docs/media/cover.webp", "x" * 100)
+        index = {"schema": 2, "releases": [
+            release_entry("alpha", "V1", {"index.html": 100, "lesson.mp4": 1000, "cover.jpg": 50}),
+            release_entry("beta", "V2", {"index.html": 200, "lesson.mp4": 500, "cover.jpg": 30}),
+        ]}
+        write(self.root / "releases.index.json", json.dumps(index))
+        write(self.root / "docs/media/asset.webp", "x" * 10)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_measure_sums_release_viewer_and_orders_largest_first(self):
+        report = asset_budget.measure(self.root)
+        self.assertEqual(report["release_count"], 2)
+        self.assertEqual(report["viewer_total_bytes"], 1880)
+        self.assertEqual(report["release_total_bytes"], 1880)
+        self.assertEqual([row["course"] for row in report["courses"]], ["alpha", "beta"])
+        self.assertEqual(report["courses"][0]["html_bytes"], 100)
+        self.assertEqual(report["courses"][0]["video_bytes"], 1000)
+        self.assertEqual(report["pages_estimate_bytes"], 1880 + 100 + 10)
+
+    def test_actual_site_dir_overrides_estimation(self):
+        write(self.root / "_site/index.html", "x" * 42)
+        report = asset_budget.measure(self.root)
+        self.assertEqual(report["site_dir_bytes"], 42)
+        self.assertEqual(report["pages_estimate_bytes"], 42)
+
+    def test_thresholds_and_strict_exit(self):
+        run = asset_budget.measure(self.root, warn_pages_mb=0.0001, max_pages_mb=0.0002)
+        self.assertTrue(run["pages_over_warn"])
+        self.assertTrue(run["pages_over_limit"])
+        with redirect_stdout(io.StringIO()):
+            rc = asset_budget.main(["--root", str(self.root), "--max-pages-mb", "0.0001", "--strict"])
+        self.assertEqual(rc, 1)
+        with redirect_stdout(io.StringIO()):
+            rc = asset_budget.main(["--root", str(self.root), "--max-pages-mb", "10"])
+        self.assertEqual(rc, 0)
+        self.assertIn("资产超限警告", asset_budget.render_summary(
+            asset_budget.measure(self.root, max_pages_mb=0.0001)))
+
+    def test_github_summary_written(self):
+        summary = self.root / "summary.md"
+        with patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}), redirect_stdout(io.StringIO()):
+            asset_budget.main(["--root", str(self.root), "--github-summary", "--json"])
+        text = summary.read_text(encoding="utf-8")
+        self.assertIn("## Asset budget", text)
+        self.assertIn("Largest mirrored courses", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

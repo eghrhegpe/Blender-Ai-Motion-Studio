@@ -129,7 +129,7 @@ Tag 校验规则（`scripts/course_tag.py`，只读、不创建或移动 Tag）�
 - **受控传递分支与回源**：`goblet-V2` 的三个 viewer 文件（约 19 MB）通过临时分支 `ci-artifacts` 的 `course-goblet-V2/` 传递（不合并进 master）。2026-12-22 曾删除该分支验证纯缓存部署（Pages #36 成功；临时改清单使缓存键失配后 #37 如实降级：降级页 + `lesson.mp4` 404 + 跟练中心显示“镜像未就绪 · 降级”；撤销后 #38 命中暖缓存恢复）。由于 `artifacts.index.json` 的 `source` 仍指向 `ci-artifacts`，随后**恢复了该分支**（`e199a85`，含 `course-goblet-V2/{index.html,lesson.mp4,cover.jpg}`），作为冷缓存回源通道；未来 `course-artifacts.yml` 继续在该分支追加 `course-<id>-<version>/`，不要再删除它，除非同时移除清单里的 `source` 并有新的正式产物生产者。
 - 冷缓存现在可从 `ci-artifacts` 分支回源：`course_artifacts.py stage --git-fetch` 拉取分支并二次校验 SHA-256 后重新写入缓存。若分支缺失且缓存不可用，行为仍是上面的明确降级。`artifacts.index.json` 的任何改动都会改变缓存键，导致所有课程资产重新走 stage（有回源分支时可恢复）；后续应改为按课程/构建身份分键。
 - 在线产物专用流水线：`course-artifacts.yml`（workflow_dispatch，`runs-on: [self-hosted, linux]`）→ `studio.py build <course>` → 校验 `build/<course>/output/<course>/{index.html,lesson.mp4,cover.jpg}` → 推送到 `ci-artifacts` 分支的 `course-<course>-<version>/`（追加提交，保留旧版本路径）→ `python scripts/course_artifacts.py record ...` 更新 `artifacts.index.json`（reset + 重新 record + 重试推送）→ Pages 自动重建。它不调用 `gh release create`、不写 `releases.index.json`，用于“只需在线跟练、不必等 Release”的课程。
-- **Pages 缓存键只包含 `artifacts.index.json`**：`pages-course-assets-v1-${{ hashFiles('artifacts.index.json') }}`。`releases.index.json` 中的 Release 资产由上述 `play_mirror.py --fetch` 单独下载并逐个校验 SHA-256，不进入该缓存键。缓存仅加速，命中仍逐文件重算 SHA-256；丢失时回到 `source` 或 Release 下载，源不可达则页面明确降级（页面契约见 [SITE.md](SITE.md)）。
+- **Pages 资产使用滚动缓存（v2）**：key 为 `pages-course-assets-v2-${{ hashFiles('artifacts.index.json', 'releases.index.json') }}`，并以 `restore-keys: pages-course-assets-v2-` 回退到最近的缓存；清单变化时先恢复上一版目录，再由 `course_artifacts.py stage` / `play_mirror.py --fetch` 只补缺失或 SHA-256 不符的文件，最后保存新 key。缓存只加速、不可信：命中仍逐文件重算 SHA-256，源不可达时页面明确降级（页面契约见 [SITE.md](SITE.md)）。Pages 构建结束后由 `scripts/asset_budget.py` 把 Release 资产总量、Pages 镜像总量、站点大小与 600 MB 预警 / 850 MB 上限写入 Job Summary（只报告，不阻塞部署）。
 - Pages 容量预算：GitHub Pages 建议站点 ≤1 GB（推荐单文件 <100 MB、仓库/发布包尽量小）；当前 goblet V3 三个 viewer 文件约 19 MB。未来按课程重要性与站点体积预算决定纳入哪些课程，超出预算时显式降级而不是悄悄丢文件。
 
 ### 跟练资产校验、镜像输入与降级
@@ -201,7 +201,7 @@ python3 scripts/course_production.py --files courses/goblet/goblet.json README.m
 1. 先用 `scripts/course_impact.py` 按路径依赖判断候选课程：课程源只影响该课程，`studio.py` / `engine/**` 影响全部课程，文档/站点输入不触发 Blender。
 2. 再用 `scripts/release_check.py` 把当前树与 `releases.index.json` 里该课程最新发布回执逐个比对；输入一致的课程直接跳过，只有真正不一致或缺发布的课程才进入矩阵并取下一个主版本（`V3` → `V4`）。
 3. `.github/workflows/course-production.yml`（手动 `workflow_dispatch`，默认 `execute=false` 干跑）：计划写入 Job Summary；`execute=true` 时按矩阵（`max-parallel: 2`）为每门课创建 annotated tag 并 dispatch 既有 `course-release.yml`。工作流暂不接 `push` 触发器，避免共享引擎改动在并发实验期自动触发整批 Blender 构建。
-4. 可行性边界：`engine/**` 任一文件变化都会使所有课程的 `engine` 哈希失配，因此“共享引擎改动”会合理地计划全部可见课程；缓存已有按课程 BuildID 的断点恢复（`course-release-state-v1-<BuildID>`），但 Pages 资产缓存仍只按 `artifacts.index.json` 整体哈希，阶段耗时/P95 与按课程资产分键尚未实现。
+4. 可行性边界：`engine/**` 任一文件变化都会使所有课程的 `engine` 哈希失配，因此“共享引擎改动”会合理地计划全部可见课程；缓存已有按课程 BuildID 的断点恢复（`course-release-state-v1-<BuildID>`），Pages 资产已改为双清单 key + 滚动恢复缓存，但阶段耗时/P95 与真正的按课程分片缓存尚未实现。计划摘要与 Pages 构建都会调用 `scripts/asset_budget.py` 报告 Pages 镜像/Release 总量和本次预估增长；超过 600 MB 预警、850 MB 警告（`--strict` 可退出 1），不引入硬性全局阻断。
 
 ## 权限、失败与边界
 
