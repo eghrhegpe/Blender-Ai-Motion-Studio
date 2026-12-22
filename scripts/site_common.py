@@ -75,7 +75,7 @@ def _footer_html(plan, out, note):
             f'{extra}</footer>')
 
 
-def render_shell(plan, out, title, body, source=None, description=None, noindex=False, main_class="wide", head_extra=""):
+def render_shell(plan, out, title, body, source=None, description=None, noindex=False, main_class="wide", head_extra="", bare=False):
     manifest = plan.manifest
     site_title = manifest["title"]
     lang = manifest.get("lang", "zh-CN")
@@ -112,6 +112,10 @@ def render_shell(plan, out, title, body, source=None, description=None, noindex=
     head_html = "\n".join(head)
     extra = f"\n{head_extra}" if head_extra else ""
     main_attr = f' class="{escape(main_class, quote=True)}"' if main_class else ""
+    chrome = "" if bare else (
+        f'<header class="top"><a class="brand" href="{root_rel}index.html">{escape(site_title)}</a>'
+        f'{nav_html(plan, out)}</header>\n')
+    footer = "" if bare else (_footer_html(plan, out, note) + "\n")
     return f"""<!doctype html>
 {MARKER}
 <html lang="{escape(lang, quote=True)}">
@@ -123,12 +127,10 @@ def render_shell(plan, out, title, body, source=None, description=None, noindex=
 <link rel="stylesheet" href="{root_rel}{SITE_CSS}">{extra}
 </head>
 <body>
-<header class="top"><a class="brand" href="{root_rel}index.html">{escape(site_title)}</a>{nav_html(plan, out)}</header>
-<main{main_attr}>
+{chrome}<main{main_attr}>
 {body}
 </main>
-{_footer_html(plan, out, note)}
-</body>
+{footer}</body>
 </html>
 """
 

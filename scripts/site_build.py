@@ -774,7 +774,7 @@ def render_learn_shell(plan, infos, cid):
         f'离线包与工程文件在 <a href="{escape(course_href, quote=True)}#releases">课程详情 · 课程文件</a> 中。</p>')
     return render_shell(plan, out, f"在线跟练：{title}", body, source=None,
                         description=f"{title} 在线跟练：{version_text}；播放器上方可切换已发布课程。",
-                        main_class="wide learn-page")
+                        main_class="wide learn-page", bare=True)
 
 
 def derive_split_practice(root, cid, mirror):
@@ -818,9 +818,15 @@ def render_practice_degraded(plan, info, mirror):
         explain = "镜像构建未能取得并通过校验的跟练页资产；这不会影响离线发布包的下载。"
         badge = "镜像未就绪 · 已降级"
         tone = "bad"
-    links = " ".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>' for label, url in _release_files_links(entry))
-    if links:
-        download = f'<p>版本 {escape(mirror["version"])} 仍可下载发布资产：</p><p>{links}</p>'
+    all_links = _release_files_links(entry)
+    primary = [(label, url) for label, url in all_links if label in ("离线 ZIP", "观看成片")]
+    if not primary and all_links:
+        primary = all_links[:2]
+    if primary:
+        links = " ".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>' for label, url in primary)
+        course_files = rel_url(out, plan.course_out[cid]) + "#releases"
+        download = (f'<p>版本 {escape(mirror["version"])} 常用下载：{links}；'
+                    f'其余文件与校验清单见 <a href="{escape(course_files, quote=True)}">课程详情「课程文件与发布包」</a>。</p>')
     else:
         download = ('<p>该版本尚未归档为离线下载包；在线镜像恢复前，可在课程页查看章节说明或稍后重试。</p>')
     retry = ("可以下载离线包在本地打开跟练；如需恢复在线跟练，请由维护者调整 site.json 的 "
