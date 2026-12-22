@@ -214,6 +214,11 @@ python3 -m unittest tests.test_share_batch -v        # 合成视频批处理等�
 python3 tools/composition_shadow.py --course-dir build/goblet/output/goblet --json /tmp/shadow-goblet.json
 python3 -m unittest tests.test_composition_shadow -v
 
+# Semantic Detail Inset 离线影子（只读，真实帧对照；不改生产渲染/分享）
+python3 tools/semantic_inset_shadow.py --course-dir build/goblet/output/goblet \
+  --json /tmp/inset-goblet.json --images-dir /tmp/inset-preview --preview-all
+python3 -m unittest tests.test_semantic_inset_shadow -v
+
 # 方形分享端到端（三步合成课 + pack，约 3 分钟）
 python3 tests/test_share.py
 python3 studio.py build goblet --share square
@@ -243,6 +248,7 @@ python3 tools/layout_audit.py collect \
 - **阶段 B（已完成）**：`master_shell_plan` / `hero_layout` / `lesson_panel_layout` / `op_hud_layout` / `compact_layout` / `vertical_layout` 接入 `cut.py`、`op_hud.py`、`share.py`；共享按键内容派生；分享三主题 12 张夹具与主视频三门课程 16 帧像素逐字节一致。
 - **阶段 C（已完成）**：`render_plan.web_layout_*` 提供响应式网页布局令牌与 CSS 变量；`page.py` 注入 `<style id="layout-plan">` 与布局指纹；`viewer.css` 消费 `--layout-*`；播放器 JS / Three.js 交互未改；三档视口盒模型与改造前 0 差异。
 - **阶段 D（已完成）**：新增独立 1:1 方形分享构图（`share_square`，1080×1080 / 舞台 1080×880 / 200px 文字带）、`square_frame` / `encode_square` / `--share square` 管线和 `layout_audit.share_square_spec` 基线；真实 goblet 35 步方形构建、`test_share` 编解码与 `--only` 隔离通过；新增 `tools/theme_preview.py` 离线预览自定义主题（三端真实分享帧 + 对照图 + 无脚本 HTML）。
+- **阶段 D 之后（生产质量补齐，已完成）**：布局失败前置检测与竖屏碰撞硬校验（8.1）、分享编码单次解码双路输出与等价性证据（8.2）、真实课程方形全量验证（8.3）、构图影子实验（8.4）、Semantic Detail Inset 离线影子实验（8.5）；不开启阶段 E 架构扩张。
 - **仍未统一（阶段 D 遗留风险，按「架构收口」处理）**：Web 的真实响应式仍由浏览器 CSS 媒体查询执行，`ResolvedPlan` 对网页是「令牌 + 断点 + 静态 fallback 区域」契约而非运行时布局引擎；`cut.py` 的 5 个操作弹窗仍是分支内硬编码矩形（仅在真实造成不一致时再迁移）；方形按键行在最小字号仍放不下时直接报 `LayoutError` 而非自动换行/隐藏低优先级内容。阶段 D 指出的「缩字无硬下限 / 竖屏挤压页脚无检测」已由 8.1 的布局预检与硬失败校验关闭；分享双路重复解码由 8.2 关闭。主视频区域级/语义布局差异的自动黄金检查尚未接入 CI；`share.py`（含方形）仍有意裁剪主视频舞台而非独立三维渲染；`theme_preview.py` 使用示意舞台与分享渲染器，不验证完整课程构建后的 Three.js 网页播放器或 16:9 主视频，需用 `studio.py preview/build --theme <JSON>` 做最终验收。
 
 ## 8. 阶段 D 之后：生产质量补齐（不开启阶段 E 架构扩张）
@@ -295,3 +301,45 @@ python3 tools/layout_audit.py collect \
 - **单顶点目标口径**：`skirt` 有 4 步是「点选单个顶点」（`topology.sel[0]` 仅 1 个 index），单点包围盒为 0×0、无法计算尺寸，首版影子报告因此出现了 ×251–564 的失真假象。现已把单顶点选区的度量扩展为 **1-ring 邻接顶点邻域**（用 `topology.e` 求邻居；记录 `teaching_selected_points` 与 `teaching_expanded_to_neighbor_ring`，`teaching_point_count` 为邻域点数），并加入合成测试；多顶点选区保持原样。
 - **发现**：(1) 按该投影近似，当前主视频 fit（790×505 安全框）加方形只裁上下 14px，教学区域点**零裁切**，这三门课的当前风险不是「被裁掉」而是「局部目标太小」；(2) `goblet`/`tshirt-d`/`skirt` 全步尺寸中位分别 0.31/0.62/0.62，整物体步骤足够大，但 4/3/4 个局部操作步骤选中区域仅占阶段短边 4–9%，确实过小；(3) 无上限语义重构图需要 7–14× 缩放，会丢失整物体上下文，因此不应直接替换生产管线；下一步影子方向应是**有上限的轻量重构（如 ≤2–3× 或局部放大镜/inset）+ 像素级遮挡检查**，而不是全幅猛推。
 - **局限（未验证）**：正交投影为离线近似（未读实际逐帧 GPU 相机轨迹），按步骤终态采样、未计 HUD/指针遮挡与深度遮挡，点集而非像素分割，也未证明跨画幅复用同一几何/GPU 资源；因此仅作为候选筛选与量化基线，不能替代真实抽帧审阅。
+
+### 8.5 Semantic Detail Inset 离线影子实验（P1，不改生产渲染）
+
+针对 8.4 的结论「局部目标太小、但全幅猛推会丢上下文」，新增只读工具 `tools/semantic_inset_shadow.py`：复用 `composition_shadow` 的正交基/主舞台 fit，补齐 `engine/film.py layout()` 的 LOOK close-pan（`BOUNDARY`/`LOOP`/`EXIT`，含 `EXIT` 提前 0.45s 开始消退），按 `focus.label` 取 `topology.sel[0]`，并把**所有选中点**扩展 1-ring 邻接顶点作为教学区域。
+
+- **触发规则**：选中点投影包围盒长边 `< 0.12 × 810 = 97.2px`，或选中点数 `≤2` 且短边 `< 0.04 × 810 = 32.4px`；整物体步骤不触发。源裁剪以「选中 ∪ 1-ring」包围盒居中，边长 `clamp(区域长边 × 1.25, 48, 405)`，保证邻接结构完整进入放大镜。
+- **三画幅放置**：面板默认 `0.30 × min(stage_w, stage_h)`（compact 122px / vertical 273px / square 264px，回退 0.30→0.16），在每画幅 stage 内 5×5 候选位置搜索；与 `ResolvedPlan` 非 stage 区域（pad 2px）、教学 ROI（pad 6px）、stage 边界发生任何硬碰撞即拒绝该候选。顶栏 53px、右上坐标轴、原片内置标注（`VERT`/`EDGE` 的 184px 圆形放大；`LOOP`/`BOUNDARY`/`BEVEL`/`CLEAR` 的矩形放大镜）作为软避让，记录 `frame_chrome_overlap_ratio` 与 `builtin_detail_overlap_ratio`。
+- **内置标注决策**：原片已有细节标注的触发步骤记为 `replace_builtin_detail`（影子预览保留原标注仅作对照，生产集成建议是替换而非叠两个放大镜）；源片没有细节标注的步骤记为 `add_inset`。本实验**未改动**任何生产渲染、布局、分享编码路径。
+- **指标口径**：`display_magnification = panel / (crop × 输出舞台/主舞台缩放)` 是相对该输出主画面的真实放大倍数，`key_element_gain` 与之相等；另有 `selected/region_major_px_main/inset`、`teaching_roi_visible_ratio`、`context_retention_ratio`（未被面板覆盖的全物体投影点比例）、`occlusion_ratio`、`adjacency_visible_ratio`、`selected_visible_ratio`、`inset_area_canvas_ratio`、`hard_collision` 与跨画幅一致性。
+
+三门真实课程（只读既有成片与 IR/topology/meta；预览按精确帧号从 `lesson.mp4` 抽 960×810 主舞台，再用生产 `share.*_frame` 合成并叠主视频局部像素）结果：
+
+| 课程（步数） | 局部选区步 | 触发步 / 触发 step | 动作拆分 | 版式 | 触发数 | 硬碰撞 | 显示放大中位 | 关键元素 px 中位（主→镜） | 画布占比中位 | 上下文保留 / 邻接可见 |
+| --- | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| goblet (35) | 13 | 4 / 12,14,16,18 | 4 add | compact | 4 | 0 | ×3.28 | 23.8→84.4 | 5.8% | 1.000 / 1.00 |
+| | | | | vertical | 4 | 0 | ×3.26 | 53.5→188.9 | 3.6% | 1.000 / 1.00 |
+| | | | | square | 4 | 0 | ×3.15 | 53.5→182.7 | 6.0% | 1.000 / 1.00 |
+| tshirt-d (49) | 13 | 3 / 27,29,31 | 1 add + 2 replace | compact | 3 | 0 | ×1.94 | 17.6→34.2 | 5.8% | 1.000 / 1.00 |
+| | | | | vertical | 3 | 0 | ×1.93 | 39.6→76.5 | 3.6% | 1.000 / 1.00 |
+| | | | | square | 3 | 0 | ×1.87 | 39.6→74.0 | 6.0% | 1.000 / 1.00 |
+| skirt (76) | 16 | 4 / 67,69,71,73 | 4 replace | compact | 4 | 0 | ×2.69 | 36.5→97.6 | 5.8% | 1.000 / 1.00 |
+| | | | | vertical | 4 | 0 | ×2.68 | 82.1→218.4 | 3.6% | 1.000 / 1.00 |
+| | | | | square | 4 | 0 | ×2.59 | 82.1→211.2 | 6.0% | 1.000 / 1.00 |
+
+- **规模与选择性**：三门课共 160 步，其中 42 步为局部选区；触发 11 步（局部步的 26%），其余 31 个局部步骤的选中目标已足够大，不增加视觉负担。
+- **碰撞与一致性**：三课程 × 三画幅全部 `hard_collisions=0`、`hud=0`、`roi=0`、`out_of_stage=0`，`frame_chrome_overlap` 与 `builtin_detail_overlap` 中位均为 0；触发集合与主视频裁剪在 compact/vertical/square 完全一致（`same_trigger_set=true`、`same_master_crop=true`），面板占舞台短边比例 0.300–0.301（极差 0.001），`differing_placements` 为 goblet 1、tshirt-d 0、skirt 0。
+- **发现**：(1) `goblet` 4 步挤出与 `tshirt-d` 第 27 步领口挤出没有内置细节标注，是本方案最直接的新增价值（`add_inset` ×5，关键元素放大 1.87–3.28×）；(2) `tshirt-d` 29/31 与 `skirt` 67/69/71/73 原片已有 `overlay.paint_inset` 圆形放大（约 ×2.875），应优先研究 `replace_builtin_detail` 替换而非叠加；(3) 由于本方案强制纳入 1-ring 上下文，显示倍率（1.87–2.69×）低于内置圆形放大（约 ×2.875），但邻接可见率 1.00；在生产化前需权衡「放大倍数 vs 邻接上下文」，或按步骤选择/混合；`tshirt-d` 第 29/31 步选中仅 2 点、1-ring 展开后区域较大，是倍率最低的边界案例。
+- **精确对齐**：新增 `close_factor()` 复现 `film.py` 的 LOOK close-pan；`tshirt-d` 第 27 步投影领口与主视频真实帧橙色领边精确对齐（旧 `composition_shadow.py` 未含该 158px 偏移，其 tshirt-d 旧证据的位置类指标可能受此影响，本轮未改动/重跑旧工具）。
+- **可复现**：
+  ```bash
+  python3 tools/semantic_inset_shadow.py --course-dir build/goblet/output/goblet \
+    --json docs/media/evidence/semantic-inset-goblet.json --images-dir docs/media/evidence --preview-all
+  python3 tools/semantic_inset_shadow.py --course-dir build/skirt/output/skirt \
+    --json docs/media/evidence/semantic-inset-skirt.json --images-dir docs/media/evidence --preview-all
+  python3 tools/semantic_inset_shadow.py \
+    --course-dir /home/user/motion-studio-tshirt-d/build/tshirt-d/output/tshirt-d \
+    --json docs/media/evidence/semantic-inset-tshirt-d.json --images-dir docs/media/evidence --preview-all
+  python3 -m unittest tests.test_semantic_inset_shadow -v
+  ```
+  证据：逐步骤 JSON [`media/evidence/semantic-inset-goblet.json`](media/evidence/semantic-inset-goblet.json)、[`semantic-inset-tshirt-d.json`](media/evidence/semantic-inset-tshirt-d.json)、[`semantic-inset-skirt.json`](media/evidence/semantic-inset-skirt.json)；每个触发步骤生成 `*-stepNN-square.webp`（原始 vs 叠加并排）与 `*-stepNN.webp`（三画幅原始/叠加联系表），例如 [`goblet step12`](media/evidence/semantic-inset-goblet-step12-square.webp)、[`tshirt-d step27`](media/evidence/semantic-inset-tshirt-d-step27-square.webp)、[`tshirt-d step29`](media/evidence/semantic-inset-tshirt-d-step29-square.webp)、[`skirt step67`](media/evidence/semantic-inset-skirt-step67-square.webp)。
+- **局限（未验证）**：离线正交投影、按步骤终态采样，仍是顶点/点集近似而非像素分割；未计真实 GPU 逐帧相机轨迹、深度遮挡、指针轨迹与面板半透明/圆角；内置标注区域按固定矩形近似；预览在方/竖/紧凑画幅中保留原片内置标注仅作对照，并非成片。GPU、Windows 与完整 Release 门禁仍未在本轮验证（P2）。
+

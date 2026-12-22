@@ -108,6 +108,7 @@ GATES = (
                     "tests.test_judgment_cards",
                     "tests.test_theme", "tests.test_theme_preview", "tests.test_preferences", "tests.test_render_plan",
                     "tests.test_layout_preflight", "tests.test_share_batch", "tests.test_composition_shadow",
+                    "tests.test_semantic_inset_shadow",
                     "tests.test_errors", "tests.test_studio_cli", "tests.test_studio_timing",
                     "tests.test_teaching_numbers"]),
     ("test_edits.py", [sys.executable, "tests/test_edits.py"]),

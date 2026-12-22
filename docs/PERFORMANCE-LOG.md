@@ -567,3 +567,11 @@ MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py c
 真实课程全量方形验证：`tshirt-d` 49 步/4198 帧复用成片输入 70.22s 完成，帧数/编码/字节/解码全通过；`skirt` 完整构建 429.47s（预检 0.76s、Blender 导出 13.55s、几何 13.41s、主视频渲染 283.54s、页面 10.39s、方形分享 103.95s），76 步/5552 帧 + `full.mp4`（8,807,050 bytes / 185.067s），77 个文件全部 1080×1080 30fps H.264 yuv420p + AAC 48kHz、帧数=meta length、字节=manifest、解码 0 异常（证据 `docs/media/evidence/skirt-square-validation.json`）。
 
 只读构图影子 `tools/composition_shadow.py` 复用主视频正交 fit 近似与 topology 选中语义，量化当前 master-crop 与 62% 语义重构图：goblet 35 步 / tshirt-d 49 步 / skirt 76 步在当前三版式教学点可见率均 1.000、0 裁切；局部选中步骤尺寸中位 0.281/0.175/0.414，过小步分别 4/3/4（<0.12 短边），候选原尺寸中位 0.059/0.043/0.090，全填充需 ×10.65/×14.27/×6.93，说明不能直接全幅猛推，下一步应做有上限重构/放大镜 inset 与像素遮挡验证。skirt 的单顶点选区（4 步）改为 1-ring 邻接顶点邻域度量，修复单点 0×0 包围盒导致的 ×251–564 失真假象。局限：离线正交近似、终态采样、点集、未计 HUD/深度遮挡。证据：`docs/media/evidence/composition-shadow-{goblet,tshirt-d,skirt}.json`。
+
+### R25：Semantic Detail Inset 离线影子实验（不修改生产渲染）
+
+沿 8.4 结论新增只读 `tools/semantic_inset_shadow.py`：补齐 `film.py` LOOK close-pan（`tshirt-d` 存在 158px 位移）后，以 `topology.sel` + 全选中点 1-ring 为教学区域；选中包围盒长边 <97.2px（或 ≤2 点短边 <32.4px）触发；裁剪 `clamp(区域长边×1.25,48,405)` 复用同一主视频像素到 compact/vertical/square 分享帧；面板为舞台短边 30%，5×5 候选位置，硬拒绝 ResolvedPlan HUD/ROI/stage 碰撞，并软避让 53px 顶栏、坐标轴与原片内置圆形/矩形标注。
+
+三门真实课程（goblet 35 / tshirt-d 49 / skirt 76 步，共 160 步、42 个局部选区）触发 11 步：goblet `[12,14,16,18]`（4 add）、tshirt-d `[27,29,31]`（1 add + 2 replace_builtin_detail）、skirt `[67,69,71,73]`（4 replace_builtin_detail）；三画幅 `hard_collisions=0`、`hud=0`、`roi=0`、`out_of_stage=0`，上下文保留/邻接可见均 1.000，chrome/builtin 重叠中位 0；显示放大中位 compact/vertical/square：goblet ×3.28/3.26/3.15，tshirt-d ×1.94/1.93/1.87，skirt ×2.69/2.68/2.59；关键元素像素中位：goblet 23.8→84.4（53.5→188.9/182.7），tshirt-d 17.6→34.2（39.6→76.5/74.0），skirt 36.5→97.6（82.1→218.4/211.2）；画布占比中位 5.8%/3.6%/6.0%。同触发集、同主视频裁剪，面板占舞台短边 0.300–0.301。
+
+关键发现：源片自身对 `VERT/EDGE` 有 184px 圆形放大（约 ×2.875）、对 `LOOP/BOUNDARY/BEVEL/CLEAR` 有矩形放大；tshirt-d 29/31 与 skirt 67/69/71/73 应替换而非叠置；因保留 1-ring 上下文，语义 Inset 显示倍率低于内置圆形标注，生产化前需权衡或按步混合。tshirt-d step27 真实帧领口投影与主视频对齐；旧 `composition_shadow.py` 未含 close-pan，其 tshirt-d 位置类旧证据可能偏 158px（本轮未改）。新增 `tests/test_semantic_inset_shadow.py`（7 项）并纳入 fast gate。证据：`docs/media/evidence/semantic-inset-{goblet,tshirt-d,skirt}.json` 与 11 步 ×2 张 WebP；不修改生产渲染/分享路径，GPU/Windows/Release 门禁仍属 P2 未验证。
