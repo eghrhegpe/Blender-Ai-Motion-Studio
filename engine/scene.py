@@ -41,7 +41,7 @@ presets={
  'TOP':('小键盘. 小键盘7',['聚焦圆环','切到顶视图']),
  'FRONT':('小键盘1',['切到正视图检查轮廓']),
  'CHECKER':('F3 间隔式弃选 Enter',['打开搜索框','输入 间隔式弃选','确认：隔一个选一个']),
-'RAD':('F9 次半径 0.2 Enter',['调整上一步操作','点选数值框','输入 0.2 米','确认']),
+'RAD':('F9 次半径 0.2 Enter',['调整上一步操作','点选次半径数值框','输入 0.2 米','确认']),
  'RING':('Ctrl+Alt+左键',['按住 Ctrl+Alt 单击纵向边，并排边整圈亮起']),
  'FLOOP':('Alt+左键',['按住 Alt 单击目标排的面，选中整圈']),
  'FADD':('Shift+Alt+左键',['按住 Shift+Alt 单击另一排，加选整圈']),
@@ -150,9 +150,9 @@ def compile_step(row,r):
       or not math.isfinite(float(merge[0])) or float(merge[0])<=0)):raise ValueError('invalid command or arguments: '+cmd)
   keys=['扳手','添加修改器','镜像']
   if explicit:
-   detail='勾选 '+' / '.join(axes)+' 轴；'+('合并 '+merge[0]+' 米' if merge else '关闭合并')
+   detail='勾选 '+' / '.join(axes)+' 轴；'+('合并 '+merge[0]+' 米' if merge else '关闭合并（默认开）')
   else:
-   detail='选镜像，只开 X 轴'+('并开启合并' if merge else '')
+   detail='选镜像，只开 X 轴；'+('开启合并 '+merge[0]+' 米' if merge else '关闭合并（默认开）')
   hints=hints or ['打开修改器面板','点击「添加修改器」',detail]
   args=[axes,*merge]
  elif op=='ARRAY':
@@ -171,7 +171,7 @@ def compile_step(row,r):
   if len(args)>1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',t) or float(t)<=0:raise ValueError('invalid command or arguments: '+cmd)
   args=[t]
   keys=['扳手','添加修改器','实体化']
-  hints=hints or ['打开修改器面板','点击「添加修改器」','选实体化，厚度 '+t+' 米']
+  hints=hints or ['打开修改器面板','点击「添加修改器」','选实体化，厚度 '+t+' 米，偏移 0，勾选封边']
  elif op=='ROUND':
   w,n=args or ['0.08','4']
   if not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',w) or float(w)<=0 or not 1<=int(n)<=8:raise ValueError('invalid command or arguments: '+cmd)
@@ -270,11 +270,11 @@ def compile_step(row,r):
    if not 1<=len(args)<=2 or not all(re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',a) for a in args) or float(args[0])<=0:raise ValueError('invalid command or arguments: '+cmd)
    args=[args[0],args[1] if len(args)>1 else '-1']
    keys=['添加修改器','生成','实体化']
-   hints=hints or ['打开修改器菜单','展开「生成」','添加实体化']
+   hints=hints or ['打开修改器菜单','展开「生成」','实体化：厚度 '+args[0]+' 米，偏移 '+args[1]+'，勾选封边']
   elif op=='BEVMOD':
    if len(args)!=3 or any(not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',a) for a in args) or float(args[0])<=0 or not 1<=int(args[1])<=12 or not 0<float(args[2])<=90:raise ValueError('invalid command or arguments: '+cmd)
    keys=['添加修改器','生成','倒角']
-   hints=hints or ['打开修改器菜单','展开「生成」','添加倒角修改器']
+   hints=hints or ['打开修改器菜单','展开「生成」','倒角：宽度 '+args[0]+' 米，段数 '+args[1]+'，角度 '+args[2]+'°']
   elif op=='SUBLEVEL':
    if len(args)!=1 or args[0] not in ('1','2','3'):raise ValueError('invalid command or arguments: '+cmd)
    keys=['视图层级',args[0]]
