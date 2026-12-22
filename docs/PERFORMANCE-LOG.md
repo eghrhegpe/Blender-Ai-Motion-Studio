@@ -452,3 +452,34 @@ MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py c
 # 在仓库根目录
 MOTION_STUDIO_TERMINAL_FRAME=1 python -m unittest tests.test_terminal_render tests.test_overlay_plan tests.test_perf_contract tests.test_render_dependency tests.test_perf_verdict
 ```
+
+**原 master vs 实验的截图复验**：`cut.py --movie-frames` 按普查各类代表帧前后及固定等距采样，杯 74、花器 66、裙 74（共 214）全部 RGB SHA256 一致。冻结文件汇总校验前后通过，无减少帧率/分辨率/画质。
+
+**完整裙课无编码轨迹同机单次 A/B（与杯课同候选开关）**：全部 5717 帧 1440×810 RGB 按序 SHA256 `5043c73c3c77468398cf0ba6a704f68bf92d3e12b428a044400bc934f9b0d974` 相同，中途每 300 帧哈希也相同；6 份冻结输入完全相同（其中新的 mesh SHA256 `8608359c8de91f87c15b219e269697b3c9c6e87c77674d5e344cfbe266b1c543`，相机 `4f5607f5b4c8017cd21547aa912399a2e3827fda61c6688f0b5252e359988537`）。
+
+| 指标 | A | B |
+| --- | ---: | ---: |
+| 画面生产 s | 240.679 | 190.621 |
+| 轨迹墙钟含原始 RGB 哈希 s | 258.857 | 208.425 |
+| 场景深度构建 | 3750 | 1942 |
+| 材质绘制 | 3747 | 1939 |
+| Overlay 栅格化 | 2959 | 1551 |
+| 终端命中 / 其中联合 Overlay | 0/0 | 1808/1408 |
+| 全屏着色/Overlay 实际读回 | 1923/1551 | 1923/1551 |
+| 峰值 RSS KiB | 689604 | 690152 |
+
+画面生产 −20.80%，轨迹墙钟 −19.48%；单次 A/B 非置信区间，且不含编码。与杯课两次反慢形成明确的工作负载差异；不能全局默认启用。真实有声/静音成片 A/B 及质量验证是下一道门禁。
+
+**完整裙课成片复验**（同六份冻结输入、同一候选源，开关 0/1，各单次串行；同步 FFmpeg，EGL llvmpipe，30 fps、1440×810，统计不含 Blender/网页/pack）：
+
+| 指标 | A 关闭 | B 开启 |
+| --- | ---: | ---: |
+| render.py 完整墙钟 s | 258.161 | 222.093 |
+| 画面生产 s | 226.617 | 192.324 |
+| 写编码器 s | 21.219 | 20.069 |
+| 场景深度构建 / 材质 | 3750/3747 | 1942/1939 |
+| Overlay 栅格化 | 2959 | 1551 |
+
+成片墙钟节省 36.068 s（−13.97%），画面生产 −15.13%。两种成品逐字节比较（`cmp`）均一致：有声 MP4 SHA256 `cdfb6e2103c785e2ca4dd3d0757446e6653b8b32e22a6d7d933c2c860af32e6f`，静音 MP4 SHA256 `05fcef39aa8ff0018a9ecc2b0b174fae7ae26e8da75ef5f07af10deee454b22f`；两端 ffprobe count_frames H.264 5717 帧，含音轨 AAC 8933 帧，静音无音轨。6 份冻结输入结束复核一致。此数据支持重型裙课的显式可选模式，不支持全局默认加速（杯课反例）。单次成片两臂，另有完整未编码 A/B 作交叉证据，仍不替代硬件 GPU / Windows 或更广泛课程验证。
+
+成片复现：创建两个独立目录，各放同一课件与冻结的 `.camera-track.npy`、`output/skirt/{mesh,topology,wire,stacks}.json`。沿用上面环境变量，分别执行 `MOTION_STUDIO_RUN_TRACK=read MOTION_STUDIO_RENDER_STATS=1 MOTION_STUDIO_ENCODER_OVERLAP=0 MOTION_STUDIO_TERMINAL_FRAME=0 python /path/to/repo/engine/render.py skirt.json`（另一目录末项开关为 1）；对两个 `output/skirt/lesson.mp4` 和 `silent.mp4` 分别 `cmp`，用 `ffprobe -v error -count_frames -show_entries stream=codec_name,codec_type,nb_read_frames,width,height,r_frame_rate -of json FILE` 核对流。
