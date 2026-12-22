@@ -520,9 +520,10 @@ details.release-old[open]>summary::before{content:"▾"}
   .task-index ol{gap:.25rem .8rem}
 }
 
+.play-card .card-cover img{object-fit:contain}
 @media (min-width:1200px){
   .play-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-  .play-card{grid-template-columns:11rem minmax(0,1fr)}
+  .play-card{grid-template-columns:13rem minmax(0,1fr)}
 }
 
 """.strip()
