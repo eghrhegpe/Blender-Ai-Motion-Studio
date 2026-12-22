@@ -2,22 +2,37 @@
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
+import hashlib
 import subprocess
 import time
 
 
-def feed_frames(make_frame, count, pipe, progress, *, interval=300, stats=None):
+def _hash_frame(raw, hashes, stats):
+    if hashes is None:
+        return
+    started = time.perf_counter() if stats is not None else 0.0
+    hashes.append(hashlib.sha256(raw).hexdigest())
+    if stats is not None:
+        stats["raw_hash_s"] += time.perf_counter() - started
+
+
+def feed_frames(make_frame, count, pipe, progress, *, interval=300, stats=None, frame_hashes=None):
     if stats is not None:
         stats.update(frame_s=0.0, rgb_bytes_s=0.0, pipe_write_s=0.0)
+        if frame_hashes is not None:
+            stats["raw_hash_s"] = 0.0
     for n in range(count):
         if stats is None:
-            pipe.write(make_frame(n).tobytes())
+            raw = make_frame(n).tobytes()
+            _hash_frame(raw, frame_hashes, None)
+            pipe.write(raw)
         else:
             t0 = time.perf_counter()
             frame = make_frame(n)
             t1 = time.perf_counter()
             raw = frame.tobytes()
             t2 = time.perf_counter()
+            _hash_frame(raw, frame_hashes, stats)
             pipe.write(raw)
             t3 = time.perf_counter()
             stats["frame_s"] += t1 - t0
@@ -28,12 +43,15 @@ def feed_frames(make_frame, count, pipe, progress, *, interval=300, stats=None):
             progress(done)
 
 
-def _feed_overlapped(make_frame, count, pipe, progress, writer, stats, interval=300):
+def _feed_overlapped(make_frame, count, pipe, progress, writer, stats, interval=300,
+                     frame_hashes=None):
     """Overlap one pipe writer and a one-frame queue with the caller's renderer."""
     pending = deque()
     if stats is not None:
         stats.update(frame_s=0., rgb_bytes_s=0., pipe_write_s=0.,
                      pipe_wait_s=0., pipe_pending_peak=0)
+        if frame_hashes is not None:
+            stats["raw_hash_s"] = 0.0
 
     def send(raw):
         started = time.perf_counter() if stats is not None else 0.
@@ -61,6 +79,7 @@ def _feed_overlapped(make_frame, count, pipe, progress, writer, stats, interval=
         if stats is not None:
             stats["frame_s"] += t1 - t0
             stats["rgb_bytes_s"] += time.perf_counter() - t1
+        _hash_frame(raw, frame_hashes, stats)
         if len(pending) == 2:
             finish()
         pending.append((n + 1, writer.submit(send, raw)))
@@ -70,16 +89,19 @@ def _feed_overlapped(make_frame, count, pipe, progress, writer, stats, interval=
         finish()
 
 
-def feed_encoder(command, make_frame, count, progress, *, stats=None, overlap=False):
+def feed_encoder(command, make_frame, count, progress, *, stats=None, overlap=False,
+                 frame_hashes=None):
     """Feed, close and reap one encoder before its output can be consumed."""
     process = subprocess.Popen(command, stdin=subprocess.PIPE)
     writer = None
     try:
         if overlap:
             writer = ThreadPoolExecutor(max_workers=1, thread_name_prefix="motion-encoder")
-            _feed_overlapped(make_frame, count, process.stdin, progress, writer, stats)
+            _feed_overlapped(make_frame, count, process.stdin, progress, writer, stats,
+                             frame_hashes=frame_hashes)
         else:
-            feed_frames(make_frame, count, process.stdin, progress, stats=stats)
+            feed_frames(make_frame, count, process.stdin, progress, stats=stats,
+                        frame_hashes=frame_hashes)
         if stats is not None:
             started = time.perf_counter()
         process.stdin.close()
