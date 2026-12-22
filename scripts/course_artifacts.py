@@ -19,6 +19,7 @@ Commands (stdlib only):
     python scripts/course_artifacts.py stage --manifest artifacts.index.json --assets-dir release-assets --root . --git-fetch
 """
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -268,6 +269,62 @@ def stage(root, manifest, assets_dir, fetch_refs=False, course=None, log=None):
     return report
 
 
+VIEWER_FILES = (("html", "index.html", True), ("video", "lesson.mp4", True), ("poster", "cover.jpg", False))
+
+
+def _file_meta(path):
+    data = Path(path).read_bytes()
+    return {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+
+
+def record(manifest, course, version, folder, source_ref, source_path=None):
+    """Return a manifest with one viewer artifact entry recorded from a local build folder.
+
+    `manifest=None` starts a fresh schema-1 index. Existing entries for the same
+    (course, version) are replaced; other entries are kept untouched. The result is validated
+    with `validate_manifest` before it can be written, so a bad build folder fails loudly.
+    """
+    folder = Path(folder)
+    if not releases_index.COURSE.fullmatch(course or ""):
+        raise ValueError(f"record: invalid course id {course!r}")
+    if not releases_index.VERSION.fullmatch(version or ""):
+        raise ValueError(f"record: invalid version {version!r}")
+    viewer = {}
+    assets = {}
+    for role, name, required in VIEWER_FILES:
+        path = folder / name
+        if not path.is_file():
+            if required:
+                raise ValueError(f"record: missing viewer file {path}")
+            continue
+        if path.stat().st_size <= 0:
+            raise ValueError(f"record: empty viewer file {path}")
+        viewer[role] = name
+        assets[name] = _file_meta(path)
+    entry = {
+        "course": course,
+        "version": version,
+        "source": {"kind": "git-branch", "ref": source_ref, "path": source_path or f"course-{course}-{version}"},
+        "assets": assets,
+        "viewer": viewer,
+    }
+    data = manifest if manifest else {"schema": SCHEMA, "artifacts": []}
+    if not isinstance(data, dict) or data.get("schema") != SCHEMA or not isinstance(data.get("artifacts"), list):
+        raise ValueError("record: manifest must be a schema-1 artifacts object")
+    kept = [item for item in data["artifacts"] if (item.get("course"), item.get("version")) != (course, version)]
+    kept.append(entry)
+    kept.sort(key=lambda item: (item["course"], releases_index.version_key(item["version"])))
+    result = {"schema": SCHEMA, "artifacts": kept}
+    return validate_manifest(result, "artifacts.index.json")
+
+
+def write_manifest(path, manifest):
+    """Write a validated manifest deterministically (sorted entries, 2-space indent, newline)."""
+    validate_manifest(manifest, str(path))
+    text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+    Path(path).write_text(text, encoding="utf-8")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Stage and verify Pages course artifacts")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -282,7 +339,26 @@ def main(argv=None):
         if name == "stage":
             sub.add_argument("--git-fetch", action="store_true",
                              help="fetch missing git-branch sources from origin before reading")
+    rec = commands.add_parser("record", help="record one local build folder in artifacts.index.json")
+    rec.add_argument("--manifest", type=Path, default=SCRIPT_DIR.parent / INDEX)
+    rec.add_argument("--course", required=True)
+    rec.add_argument("--version", required=True)
+    rec.add_argument("--folder", type=Path, required=True)
+    rec.add_argument("--source-ref", default="ci-artifacts")
+    rec.add_argument("--source-path")
     args = parser.parse_args(argv)
+    if args.command == "record":
+        try:
+            base = load_manifest(args.manifest) if args.manifest.is_file() else None
+            manifest = record(base, args.course, args.version, args.folder, args.source_ref, args.source_path)
+            write_manifest(args.manifest, manifest)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        entry = next(item for item in manifest["artifacts"]
+                     if (item["course"], item["version"]) == (args.course, args.version))
+        print(f"recorded {args.course} {args.version}: "
+              + ", ".join(f"{name} {meta['size']} B {meta['sha256'][:12]}" for name, meta in entry["assets"].items()))
+        return 0
     try:
         manifest = load_manifest(args.manifest)
     except ValueError as error:
