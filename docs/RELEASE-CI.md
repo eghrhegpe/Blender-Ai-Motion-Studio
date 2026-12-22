@@ -11,6 +11,33 @@
 
 Pages 工作流本身不跑 Blender：托管 runner 没有 Blender 与 OpenGL 渲染栈，成片构建很重。成片由自托管 runner 产出并挂到 GitHub Release，静态站再从提交进仓库的 `releases.index.json` 读出下载链接展示到课程页，并在构建时从 Release 拉取通过 SHA-256 校验的跟练资产镜像到 Pages（失败则显式降级）。
 
+## Tag 驱动的正式课程发布（Commit-driven Course Release）
+
+正式发布继续复用现有 `course-release.yml`，不新建第二套构建流水线。已确认的设计方向：
+
+| 决策 | 采用方案 |
+| --- | --- |
+| 什么信号触发正式构建 | 推送课程 Release Tag：`course-<course>-V<version>`（如 `course-goblet-V3`、`course-tshirt-d-V2.1`）；`workflow_dispatch` 仅保留作调试与补救入口 |
+| 自动构建哪些课程 | 所有被显式打 Tag 的课程；首轮实验只对 Goblet 打 Tag，验证后再扩展 Bow 与 T-shirt D |
+| 正式构建成功后更新哪些出口 | Pages 在线跟练与 GitHub Release 归档同时更新；两条出口独立，Release 失败不撤下已由 Pages 资产清单发布的在线课程 |
+| 是否需要人工批准 | 由受保护 Tag 的创建权限控制发布意图，Tag 推送后自动执行，不额外加 Environment 人工审批 |
+
+Tag 只是**发布意图**：它指向的提交 SHA 才是源码身份；`BuildID`（课程源 + 引擎 + Blender/FFmpeg 版本 + 字体 + 主题 + 配置）是产物身份；`course-<course>-V<version>` 是正式版本号。
+
+Tag 校验规则（`scripts/course_tag.py`，只读、不创建或移动 Tag）：
+
+- 严格匹配 `^course-(?P<course>[a-z0-9][a-z0-9-]*)-(?P<version>V[0-9]+(?:\.[0-9]+)*)$`；拒绝 `course-goblet-latest`、`course-goblet-V3-test`、`course--V1` 等。
+- Tag 指向的提交必须包含 `courses/<course>/<course>.json`，且位于 `origin/master` 历史中；默认要求 annotated Tag（`git tag -a`）。
+- 现有 Release 同名不可覆盖；源提交与 BuildID 完全一致时按幂等成功处理，不一致则拒绝并要求提升版本号。
+- 同一课程用 `concurrency: course-release-<course>` 串行；`releases.index.json` 继续用 reset + 重新登记 + 推送重试。
+- 发布状态机：`DETECTED → VALIDATED → BUILDING → VERIFIED → PUBLISHED → REGISTERED`，失败记录阶段；上传失败重试上传不重跑 Blender，登记失败只重试登记。
+
+实施分三个阶段推进：
+
+1. **Phase 1（已完成）**：`scripts/course_tag.py` 解析与校验 Tag，`tests/test_course_tag.py` 覆盖合法/非法格式、课程源缺失、非 master 提交与 annotated Tag 要求；已纳入 `run_tests.py --fast`。
+2. **Phase 2（待做）**：把 `push.tags: ["course-*-V*"]` 接入 `course-release.yml`，用 Tag 解析结果驱动现有 build → pack → Release → 清单；补充 `BuildID` 与构建环境回执（源 SHA、Blender/FFmpeg 版本、字体哈希）。在自托管 runner 注册并验证前，不推送真实课程 Tag。
+3. **Phase 3（待做）**：幂等恢复、并发与失败注入验证（重复触发不重复生产、不覆盖正式资产、上传/登记失败可恢复）。
+
 ## 一条发布链路
 
 1. 在 GitHub Actions 页面选 **Course release (self-hosted)** → Run workflow，填 `course`（如 `goblet`）、`version`（新版本号，如 `V1` 或 `V2.1`，不能与已有版本重复）、`share`（`none` / `all` / `gif` / `vertical`）。
