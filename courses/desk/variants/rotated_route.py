@@ -78,6 +78,9 @@ def rotated_route(spec=None, *, exact=False):
     drawer["steps"] = steps + handle + [_s("EXIT", "确认开口与拉手")]
     name = spec.drawers()[0][0]
     drawer["expect"][name]["center"] = [spec.cabinet_x, front_y-spec.drawer_handle_depth/2, spec.cabinet_h/2]
+    # These axis-aligned shell rays no longer match once the drawer is rotated;
+    # the native oracle checks the rotated wall thickness instead.
+    drawer["expect"][name].pop("rays", None)
     assembly["prep"] = "已在柜口正前方，调整高度后沿Y轴推入，再关联复制两只抽屉。"
     assembly["steps"] = [
         _s(f"G Z {_fmt(spec.drawer_z-spec.cabinet_h/2)}", "调整到底层高度"),

@@ -29,6 +29,7 @@
 - 抽屉命名按层数生成，不再强制等于 3；办公桌仍输出 `下层/中层/上层抽屉`，床头柜输出 `下层/上层抽屉`。
 - 后桌腿与后挡板 Y 坐标由 `桌深/2 - 边距` 推导，默认边距 8 cm，得到 30 cm。
 - 柜体射线起点与命中距离由柜深和板厚计算，不再写死 `[0.81, 0.84]`。
+- 抽屉底板与两侧壁也生成随 `drawer_wall`、`drawer_w`、`drawer_h` 变化的射线断言；此前直建版只校验外盒尺寸，无法像原版那样拒绝错误的内插/挤出。旋转复用变体因对象已旋转，会移除这组轴对齐射线并由原生厚度 oracle 校验。
 - 标题、结果说明中的厘米数和层数全部从参数生成。
 - `FurnitureSpec.validate()` 在生成前拒绝：柜体超出顶面、抽屉宽/深/高非正、拉手内插过大、倒角过大、抽屉完全拉脱、挡板/腿部尺寸不合法等情况。
 
@@ -64,6 +65,15 @@ python engine/check.py /tmp/desk-direct/desk.json
 # 改动柜宽，观察抽屉派生
 python courses/desk/variants/direct_route.py --cabinet-width 0.50 /tmp/desk-wide/desk.json
 ```
+
+## 正式替换演练（临时 worktree，未落地）
+
+在临时 worktree 把 `courses/desk/desk.json` 换成 57 步直建版，旧 64 步版保存为 `variants/legacy_64/desk.json` 作为 A/B 基准，结果：
+
+- `studio.py check desk` 通过；`test_desk_layout.py` 的 5 类几何负控（含更新后的章节索引）全部被声明契约拒绝；`test_desk_direct.py`、`test_desk_linked.py`、`test_desk_rotated.py` 通过。
+- `test_semantics_ledger.py` 与 `test_command_quickref.py` 会因派生文档漂移失败；执行 `python tools/semantics_ledger.py --write` 和 `python scripts/command_quickref.py --write` 后通过。
+- 替换后 `linked_route.py` 不再需要从旧课派生关联复制（直建版本身已共享网格），测试改为对 `legacy_64` 做历史 A/B。
+- **未直接落地到 master**：`releases.index.json` 中的 `course-desk-V2` 仍绑定旧 `course_sha256`，线上跟练视频/离线包也是 64 步版本；要让 Pages 和下载产物一致，必须以新版本 Tag（如 `course-desk-V3`）走 `course-release.yml` 重新构建并登记，不能只替换源 JSON。
 
 ## 尚未验证
 
