@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   bench:
-    name: Benchmark cached hosted course build
+    name: Benchmark render switches on cached hosted runner
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
@@ -39,8 +39,7 @@ jobs:
           path: ~/.cache/blender-5.2.5-linux-x64
           key: blender-5.2.5-linux-x64-${{ runner.os }}-v1
 
-      - name: Install hosted course build toolchain (timed)
-        id: install
+      - name: Install toolchain (timed)
         shell: bash
         run: |
           set -euo pipefail
@@ -53,23 +52,17 @@ jobs:
               MISSING+=("$pkg")
             fi
           done
-          echo "preinstalled_missing=${MISSING[*]:-none}"
-          PRE_FFMPEG=$(command -v ffmpeg || true)
-          PRE_XVFB=$(command -v xvfb-run || true)
-          PRE_FONTS=$(fc-list 2>/dev/null | grep -ci 'Noto Sans CJK SC' || true)
+          export MISSING_JOINED="${MISSING[*]:-}"
           if [ "${#MISSING[@]}" -gt 0 ]; then
             sudo apt-get update -qq
             T_UPDATE=$(ns)
             sudo apt-get install -y --no-install-recommends -qq "${MISSING[@]}"
             T_APT=$(ns)
           else
-            T_UPDATE=$(ns)
-            T_APT=$(ns)
+            T_UPDATE=$(ns); T_APT=$(ns)
           fi
           BLENDER_DIR="$HOME/.cache/blender-${BLENDER_VERSION}-linux-x64"
-          BLENDER_SOURCE=cache
           if [ ! -x "$BLENDER_DIR/blender" ]; then
-            BLENDER_SOURCE=download
             TARBALL="$RUNNER_TEMP/blender.tar.xz"
             curl -fsSL --retry 3 --retry-delay 5 -o "$TARBALL" "$BLENDER_URL"
             echo "$BLENDER_SHA256  $TARBALL" | sha256sum -c -
@@ -81,86 +74,65 @@ jobs:
           python3 -m pip install --disable-pip-version-check -q \
             "Pillow==13.0.0" "moderngl==5.13.0" "numpy==2.5.4"
           T_PIP=$(ns)
-          xvfb-run -a -s "-screen 0 1440x900x24" python3 - <<'PY'
-          import sys
-          sys.path.insert(0, "engine")
-          import gpu
-          print("GL:", gpu.ctx.info.get("GL_RENDERER"), gpu.ctx.info.get("GL_VERSION"))
-          PY
-          T_GL=$(ns)
-          export T0 T_UPDATE T_APT T_BLENDER T_PIP T_GL BLENDER_SOURCE PRE_FFMPEG PRE_XVFB PRE_FONTS
-          export MISSING_JOINED="${MISSING[*]:-}"
+          export T0 T_UPDATE T_APT T_BLENDER T_PIP
           python3 - <<'PY'
           import json, os
-          names = ["T0", "T_UPDATE", "T_APT", "T_BLENDER", "T_PIP", "T_GL"]
+          names = ["T0", "T_UPDATE", "T_APT", "T_BLENDER", "T_PIP"]
           t = {name: int(os.environ[name]) for name in names}
           out = {
               "runner": os.environ.get("RUNNER_NAME"),
-              "blender_source": os.environ.get("BLENDER_SOURCE"),
               "blender_cache_hit": "${{ steps.blender_cache.outputs.cache-hit }}",
               "missing_packages": os.environ.get("MISSING_JOINED", "").split(),
-              "pre_ffmpeg": os.environ.get("PRE_FFMPEG"),
-              "pre_xvfb": os.environ.get("PRE_XVFB"),
-              "pre_cjk_fonts": int(os.environ.get("PRE_FONTS") or 0),
               "apt_update_seconds": round((t["T_UPDATE"] - t["T0"]) / 1e9, 2),
               "apt_install_seconds": round((t["T_APT"] - t["T_UPDATE"]) / 1e9, 2),
-              "apt_seconds": round((t["T_APT"] - t["T0"]) / 1e9, 2),
               "blender_seconds": round((t["T_BLENDER"] - t["T_APT"]) / 1e9, 2),
               "pip_seconds": round((t["T_PIP"] - t["T_BLENDER"]) / 1e9, 2),
-              "gl_seconds": round((t["T_GL"] - t["T_PIP"]) / 1e9, 2),
           }
           json.dump(out, open(os.environ["RUNNER_TEMP"] + "/bench-env.json", "w"), indent=2)
           print(json.dumps(out, indent=2))
           PY
 
-      - name: Build, pack, verify (timed)
-        id: build
+      - name: Benchmark render switches (baseline, overlap, terminal, lp2)
         shell: bash
         run: |
           set -euo pipefail
-          ns() { date +%s%N; }
-          SOURCE_COMMIT=$(git rev-parse HEAD)
-          T0=$(ns)
-          python3 scripts/build_identity.py compute "$COURSE" --source-commit "$SOURCE_COMMIT" --out build/release-identity.json >/dev/null
-          T_COMPUTE=$(ns)
-          T1=$(ns)
-          MOTION_STUDIO_RENDER_STATS=1 MOTION_STUDIO_ENCODER_OVERLAP=1 xvfb-run -a -s "-screen 0 1440x900x24" \
-            python3 studio.py build "$COURSE" > "$RUNNER_TEMP/build.out" 2> "$RUNNER_TEMP/build.err"
-          T_BUILD=$(ns)
-          python3 scripts/build_identity.py stamp "$COURSE" --identity build/release-identity.json
-          T_STAMP=$(ns)
-          python3 studio.py pack "$COURSE" --version V3 --dest "$PWD/releases" > "$RUNNER_TEMP/pack.out" 2> "$RUNNER_TEMP/pack.err"
-          T_PACK=$(ns)
-          python3 scripts/build_identity.py verify "$COURSE" --version V3 --identity build/release-identity.json >/dev/null
-          ffprobe -v error -show_entries format=duration -of default=nw=1 "releases/$COURSE-V3/lesson.mp4" >/dev/null
-          T_VERIFY=$(ns)
-          sha256sum build/$COURSE/output/$COURSE/lesson.mp4 build/$COURSE/output/$COURSE/index.html build/$COURSE/silent.mp4 > "$RUNNER_TEMP/bench-sha.txt"
-          export T0 T_COMPUTE T1 T_BUILD T_STAMP T_PACK T_VERIFY
+          run_variant() {
+            local name="$1"; shift
+            local dir="$RUNNER_TEMP/variant-$name"
+            mkdir -p "$dir"
+            local t0=$(date +%s%N)
+            env MOTION_STUDIO_RENDER_STATS=1 MOTION_STUDIO_ENCODER_OVERLAP=0 MOTION_STUDIO_TERMINAL_FRAME=0 "$@" \
+              xvfb-run -a -s "-screen 0 1440x900x24" \
+              python3 studio.py build "$COURSE" > "$dir/out.log" 2> "$dir/err.log"
+            local t1=$(date +%s%N)
+            sha256sum "build/$COURSE/output/$COURSE/lesson.mp4" "build/$COURSE/output/$COURSE/index.html" "build/$COURSE/silent.mp4" > "$dir/sha.txt"
+            echo "$(( (t1 - t0) / 1000000 ))" > "$dir/wall_ms.txt"
+            echo "variant $name done in $(( (t1 - t0) / 1000000 )) ms"
+          }
+          run_variant baseline
+          run_variant overlap MOTION_STUDIO_ENCODER_OVERLAP=1
+          run_variant terminal MOTION_STUDIO_TERMINAL_FRAME=1
+          run_variant lp2 LP_NUM_THREADS=2
           python3 - <<'PY'
           import json, os, re
-          t = {k: int(os.environ[k]) for k in ("T0", "T_COMPUTE", "T1", "T_BUILD", "T_STAMP", "T_PACK", "T_VERIFY")}
-          err = open(os.environ["RUNNER_TEMP"] + "/build.err", encoding="utf-8", errors="replace").read()
-          out_text = open(os.environ["RUNNER_TEMP"] + "/build.out", encoding="utf-8", errors="replace").read()
-          both = err + "\n" + out_text
-          stages = re.findall(r"^\[studio\] ([^:]+): (?:done|failed) in ([0-9.]+)s$", both, re.M)
-          render_lines = [line for line in both.splitlines() if line.startswith("[render-stats] ")]
-          render_stats = None
-          if render_lines:
-              render_stats = json.loads(render_lines[-1][len("[render-stats] "):])
-          out = {
-              "compute_seconds": round((t["T_COMPUTE"] - t["T0"]) / 1e9, 2),
-              "build_seconds": round((t["T_BUILD"] - t["T1"]) / 1e9, 2),
-              "stamp_seconds": round((t["T_STAMP"] - t["T_BUILD"]) / 1e9, 2),
-              "pack_seconds": round((t["T_PACK"] - t["T_STAMP"]) / 1e9, 2),
-              "verify_seconds": round((t["T_VERIFY"] - t["T_PACK"]) / 1e9, 2),
-              "studio_stages": {name: float(seconds) for name, seconds in stages},
-              "render_stats": render_stats,
-              "build_err_first_lines": err.splitlines()[:20],
-              "build_out_first_lines": out_text.splitlines()[:10],
-              "sha256": open(os.environ["RUNNER_TEMP"] + "/bench-sha.txt").read().strip().splitlines(),
-          }
-          json.dump(out, open(os.environ["RUNNER_TEMP"] + "/bench-build.json", "w"), indent=2)
-          print(json.dumps(out, indent=2)[:5000])
+          base = os.environ["RUNNER_TEMP"]
+          variants = {}
+          for name in ("baseline", "overlap", "terminal", "lp2"):
+              d = f"{base}/variant-{name}"
+              both = open(f"{d}/out.log", encoding="utf-8", errors="replace").read() + "\n" + open(f"{d}/err.log", encoding="utf-8", errors="replace").read()
+              stages = {n: float(s) for n, s in re.findall(r"^\[studio\] ([^:]+): (?:done|failed) in ([0-9.]+)s$", both, re.M)}
+              render_lines = [line for line in both.splitlines() if line.startswith("[render-stats] ")]
+              stats = json.loads(render_lines[-1][len("[render-stats] "):]) if render_lines else None
+              sha_lines = open(f"{d}/sha.txt").read().strip().splitlines()
+              sha = {line.split()[1].split("/")[-1]: line.split()[0] for line in sha_lines}
+              variants[name] = {
+                  "wall_ms": int(open(f"{d}/wall_ms.txt").read().strip()),
+                  "stages": stages,
+                  "render_stats": stats,
+                  "sha256": sha,
+              }
+          json.dump(variants, open(f"{base}/bench-variants.json", "w"), indent=2)
+          print(json.dumps({k: {"wall_ms": v["wall_ms"], "stages": v["stages"], "sha": v["sha256"]} for k, v in variants.items()}, indent=2))
           PY
 
       - name: Publish benchmark result to temp branch
@@ -170,17 +142,13 @@ jobs:
           python3 - <<'PY'
           import json, os, subprocess
           env = json.load(open(os.environ["RUNNER_TEMP"] + "/bench-env.json"))
-          build = json.load(open(os.environ["RUNNER_TEMP"] + "/bench-build.json"))
+          variants = json.load(open(os.environ["RUNNER_TEMP"] + "/bench-variants.json"))
           result = {
               "schema": 1,
               "run_id": os.environ.get("GITHUB_RUN_ID"),
               "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
               "env": env,
-              "build": build,
-              "total_measured_seconds": round(
-                  env["apt_seconds"] + env["blender_seconds"] + env["pip_seconds"] + env["gl_seconds"]
-                  + build["compute_seconds"] + build["build_seconds"] + build["stamp_seconds"]
-                  + build["pack_seconds"] + build["verify_seconds"], 2),
+              "variants": variants,
           }
           json.dump(result, open("bench-result.json", "w"), indent=2)
           PY
