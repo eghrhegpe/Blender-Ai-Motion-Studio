@@ -28,7 +28,7 @@
 ## 关键实现
 
 - [engine/contract_ledger.py](../../engine/contract_ledger.py)：`engine/check.py` 是遇到首个错误就抛出的 fail-fast 检查；账本从真实导出的 `wire.json` / `mesh.json` / `stacks.json` 独立复算每章每个对象的所有契约（支持 `frame`、`waist.at`、`rays`、`notch`、`symmetric`、`modifiers`、`topology`），输出 38 条 pass/fail 与实测值，供修复代理读取和回归比对。
-- [scripts/autonomous_repair.py](../../scripts/autonomous_repair.py)：有界修复闭环 `repair_lesson` / `plan_and_repair`。每次候选都必须重新经过真实 Blender 导出、`engine/check.py` 与全量账本；接受条件是 checker 通过且 38/38 契约全过。候选修改与当前课程相同则记为 no-change 不再空跑；策略用尽或达到 `max_rounds` 立即停止并返回 `unresolved`。
+- [courses/bow/variants/autonomous_repair.py](variants/autonomous_repair.py)：蝴蝶结实验区自有的有界修复闭环 `repair_lesson` / `plan_and_repair`。每次候选都必须重新经过真实 Blender 导出、`engine/check.py` 与全量账本；接受条件是 checker 通过且 38/38 契约全过。候选修改与当前课程相同则记为 no-change 不再空跑；策略用尽或达到 `max_rounds` 立即停止并返回 `unresolved`。
 - [courses/bow/variants/plan_composite.py](variants/plan_composite.py)：把原有规划器拆出 `ring_chapter` / `ribbon_chapter` / `placement_chapter` 三个块级构建函数，供修复代理按诊断定位后重推对应块；`plan()` 输出与原 149 步逐字节一致。代理不调用整课 `plan()`，也不读取 `bow_composite.json` 金标准。
 - [tests/test_bow_repair.py](../../tests/test_bow_repair.py)：真实 Blender 端到端实验，注入 6 类语义错误、2 类无解目标与 1 个纯 Python 有界护栏测试。
 

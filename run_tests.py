@@ -60,7 +60,7 @@ GATES = (
                     "tests.test_vessel_geometry", "tests.test_vessel_rim_generalization",
                     "tests.test_geometry_intent",
                     "tests.test_auto_intent_mutations",
-                    "tests.test_repo_layout", "tests.test_bench_viewer",
+                    "tests.test_repo_layout", "tests.test_dependency_boundary", "tests.test_bench_viewer",
                     "tests.test_bench_viewer_geometry", "tests.test_render_dependency",
                     "tests.test_render_trace", "tests.test_render_scope_probe",
                     "tests.test_overlay_plan",
