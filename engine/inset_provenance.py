@@ -70,23 +70,46 @@ def engine_hashes(folder):
     return result
 
 
-def _imported_engine_modules(path, available):
-    """Static import names (flat engine modules) referenced by one Python file."""
+def _import_targets(path, namespaces, current_namespace=None):
+    """Resolve static import targets into (namespace, module) pairs across tools/ + engine/."""
     tree = ast.parse(Path(path).read_text(encoding="utf8"))
     found = set()
+
+    def resolve_bare(name):
+        if current_namespace and name in namespaces.get(current_namespace, {}):
+            found.add((current_namespace, name))
+            return
+        for namespace in ("engine", "tools"):
+            if name in namespaces.get(namespace, {}):
+                found.add((namespace, name))
+                return
+
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            names = [alias.name.split(".")[0] for alias in node.names]
-        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
-            names = [node.module.split(".")[0]]
-        else:
-            continue
-        found.update(name for name in names if name in available)
+            for alias in node.names:
+                parts = alias.name.split(".")
+                if len(parts) >= 2 and parts[1] in namespaces.get(parts[0], {}):
+                    found.add((parts[0], parts[1]))
+                elif len(parts) == 1:
+                    resolve_bare(parts[0])
+        elif isinstance(node, ast.ImportFrom):
+            if node.level or not node.module:
+                continue  # relative imports are rejected by static_import_violations
+            parts = node.module.split(".")
+            if len(parts) >= 2 and parts[1] in namespaces.get(parts[0], {}):
+                found.add((parts[0], parts[1]))
+            elif len(parts) == 1 and parts[0] in namespaces:
+                for alias in node.names:
+                    if alias.name != "*" and alias.name in namespaces[parts[0]]:
+                        found.add((parts[0], alias.name))
+            elif len(parts) == 1:
+                resolve_bare(parts[0])
     return found
 
 
 def _engine_import_closure(folder, roots):
     modules = {path.stem: path for path in Path(folder).glob("*.py")}
+    namespaces = {"engine": modules}
     seen = set()
     pending = [name for name in roots if name in modules]
     while pending:
@@ -94,8 +117,8 @@ def _engine_import_closure(folder, roots):
         if name in seen:
             continue
         seen.add(name)
-        for dep in _imported_engine_modules(modules[name], modules):
-            if dep not in seen:
+        for namespace, dep in _import_targets(modules[name], namespaces, current_namespace="engine"):
+            if namespace == "engine" and dep not in seen:
                 pending.append(dep)
     return frozenset(seen)
 
@@ -116,26 +139,48 @@ def planner_source_files(repo_root=ROOT):
         "engine": {path.stem: path for path in (root / "engine").glob("*.py")},
     }
     seen = {PLANNER_ENTRY}
-    pending = [("tools", path) for path in _imported_engine_modules(entry, namespaces["tools"])]
-    pending += [("engine", name) for name in _imported_engine_modules(entry, namespaces["engine"])]
+    pending = list(_import_targets(entry, namespaces, current_namespace="tools"))
     while pending:
         namespace, name = pending.pop()
-        if name == "inset_provenance":
+        if namespace == "engine" and name == "inset_provenance":
             continue  # validator code, not plan-generation logic
         rel = "%s/%s.py" % (namespace, name)
         if rel in seen:
             continue
-        path = namespaces[namespace].get(name)
+        path = namespaces.get(namespace, {}).get(name)
         if path is None:
             continue
         seen.add(rel)
-        for target in ("tools", "engine"):
-            if target == namespace:
-                deps = _imported_engine_modules(path, {k: v for k, v in namespaces[target].items() if k != name})
-                pending.extend((target, dep) for dep in deps)
-            else:
-                pending.extend((target, dep) for dep in _imported_engine_modules(path, namespaces[target]))
+        for target in _import_targets(path, namespaces, current_namespace=namespace):
+            if target not in ((namespace, name),):
+                pending.append(target)
     return {rel: sha256_file(root / rel) for rel in sorted(seen)}
+
+
+def _unsafe_import_issues(path, rel):
+    issues = []
+    tree = ast.parse(Path(path).read_text(encoding="utf8"))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.level:
+            issues.append("%s:%s: relative import is not covered by static closure" % (rel, node.lineno))
+        elif isinstance(node, ast.Call):
+            func = node.func
+            dynamic = ((isinstance(func, ast.Name) and func.id in ("__import__", "import_module"))
+                       or (isinstance(func, ast.Attribute) and func.attr == "import_module"))
+            if dynamic:
+                issues.append("%s:%s: dynamic import is not covered by static closure" % (rel, node.lineno))
+    return issues
+
+
+def static_import_violations(repo_root=ROOT):
+    """Guard the AST closure: reject dynamic or relative imports in planner/runtime files."""
+    root = Path(repo_root)
+    rels = set(planner_source_files(root))
+    rels.update("engine/%s.py" % name for name in runtime_engine_modules(root))
+    issues = []
+    for rel in sorted(rels):
+        issues.extend(_unsafe_import_issues(root / rel, rel))
+    return issues
 
 
 def _planner_sha256(repo_root):

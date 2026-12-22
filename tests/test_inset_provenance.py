@@ -252,19 +252,43 @@ class InsetProvenanceTests(unittest.TestCase):
                 ip.validate_runtime_identity(report["provenance"], fake_root)
 
     def test_static_closure_has_no_dynamic_or_relative_imports(self):
-        import ast
-        files = [Path("tools/semantic_inset_shadow.py")] + [
-            Path("engine") / (name + ".py") for name in ip.runtime_engine_modules(ROOT)]
-        for rel in files:
-            tree = ast.parse((ROOT / rel).read_text(encoding="utf8"))
-            for node in ast.walk(tree):
-                if isinstance(node, ast.ImportFrom) and node.level:
-                    self.fail(f"relative import in {rel}:{node.lineno}")
-                if isinstance(node, ast.Call):
-                    func = node.func
-                    dynamic = ((isinstance(func, ast.Name) and func.id == "__import__")
-                               or (isinstance(func, ast.Attribute) and func.attr == "import_module"))
-                    self.assertFalse(dynamic, f"dynamic import in {rel}:{node.lineno}")
+        planner = ip.planner_source_files(ROOT)
+        self.assertIn("tools/composition_shadow.py", planner)
+        for name in ("detail_inset", "render_plan", "share"):
+            self.assertIn(f"engine/{name}.py", planner)
+        self.assertEqual(ip.static_import_violations(ROOT), [])
+
+    def _closure_fixture(self, planner_source, helper_source=None):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name) / "repo"
+        (root / "engine").mkdir(parents=True)
+        (root / "tools").mkdir()
+        (root / "tools" / "semantic_inset_shadow.py").write_text(planner_source, encoding="utf8")
+        if helper_source is not None:
+            (root / "tools" / "helper.py").write_text(helper_source, encoding="utf8")
+        return root
+
+    def test_guard_rejects_dynamic_import_in_planner_tool_dependency(self):
+        root = self._closure_fixture(
+            "import helper\n", "import importlib\nimportlib.import_module('json')\n")
+        self.assertIn("tools/helper.py", ip.planner_source_files(root))
+        issues = ip.static_import_violations(root)
+        self.assertTrue(any("tools/helper.py" in issue and "dynamic" in issue for issue in issues), issues)
+
+    def test_guard_rejects_relative_import_in_planner_tool_dependency(self):
+        root = self._closure_fixture("import helper\n", "from . import other\n")
+        self.assertIn("tools/helper.py", ip.planner_source_files(root))
+        issues = ip.static_import_violations(root)
+        self.assertTrue(any("tools/helper.py" in issue and "relative" in issue for issue in issues), issues)
+
+    def test_package_qualified_imports_are_discovered_in_planner_closure(self):
+        root = self._closure_fixture("import tools.helper\n", "VALUE = 1\n")
+        files = ip.planner_source_files(root)
+        self.assertIn("tools/semantic_inset_shadow.py", files)
+        self.assertIn("tools/helper.py", files)
+        root2 = self._closure_fixture("from tools.helper import VALUE\n", "VALUE = 1\n")
+        self.assertIn("tools/helper.py", ip.planner_source_files(root2))
 
     def test_course_preview_rejects_stale_report_before_ffmpeg(self):
         with tempfile.TemporaryDirectory() as tmp:
