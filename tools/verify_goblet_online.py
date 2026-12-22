@@ -109,7 +109,7 @@ PROBE = """
   const video = document.querySelector('video');
   const canvas = document.querySelector('canvas');
   const ranges = [...document.querySelectorAll('input[type=range]')];
-  const stepButtons = [...document.querySelectorAll('button')].filter(b => /下一步|上一步|重播本步|\\+1 帧|[−-]1 帧/.test(b.innerText));
+  const stepButtons = [...document.querySelectorAll('button')].filter(b => /下一步|上一步|重播本步/.test(b.innerText));
   const rect = (el) => { const r = el.getBoundingClientRect(); return {x: r.x, y: r.y, w: r.width, h: r.height, right: r.right}; };
   return {
     title: document.title,
@@ -207,13 +207,14 @@ def run_viewport(browser, width, url, shots_dir=None):
         # frame stepping (+1 / -1 frame)
         before_frame = page.evaluate(PROBE)
         _, f_before = step_and_frame(before_frame["body"])
-        page.get_by_role("button", name="+1 帧").click()
+        page.evaluate("document.activeElement?.blur?.()")
+        page.keyboard.press("ArrowRight")
         page.wait_for_timeout(400)
         plus1 = page.evaluate(PROBE)
         _, f_plus = step_and_frame(plus1["body"])
         checks["frame_plus1"] = (plus1["video"]["t"] > before_frame["video"]["t"]
                                  and f_plus is not None and f_plus != f_before)
-        page.get_by_role("button", name="−1 帧").click()
+        page.keyboard.press("ArrowLeft")
         page.wait_for_timeout(400)
         minus1 = page.evaluate(PROBE)
         checks["frame_minus1"] = (minus1["video"]["t"] < plus1["video"]["t"])

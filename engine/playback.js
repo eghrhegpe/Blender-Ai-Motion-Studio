@@ -17,8 +17,6 @@ function stepFrame(delta){
  const base=v.seeking?frameAt(v.currentTime):displayed
  v.currentTime=(clampFrame(base+delta)+.25)/fps
 }
-$('backFrame').onclick=()=>stepFrame(-1)
-$('forwardFrame').onclick=()=>stepFrame(1)
 document.addEventListener('keydown',e=>{
  if(!['ArrowLeft','ArrowRight'].includes(e.key)||!courseShortcut(e))return
  e.preventDefault();stepFrame(e.key==='ArrowRight'?1:-1)

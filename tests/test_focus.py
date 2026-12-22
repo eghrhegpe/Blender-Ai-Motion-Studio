@@ -103,10 +103,11 @@ with sync_playwright() as pw:
     page.mouse.up()
     rotated = picture()
     assert rotated != initial
-    page.click('#forwardFrame')
+    page.evaluate("document.activeElement?.blur?.()")
+    page.keyboard.press('ArrowRight')
     page.wait_for_function('!v.seeking && displayed===10576')
     assert picture() != rotated
-    page.click('#backFrame')
+    page.keyboard.press('ArrowLeft')
     page.wait_for_function('!v.seeking && displayed===10575')
     assert picture() == rotated
     view_control('#home')

@@ -56,11 +56,9 @@ def playback(browser, html, count, cues):
     assert page.evaluate("geometry[1].length") == count
     page.click("#after")
     page.wait_for_function("!v.seeking && displayed===ir.steps[0].start+ir.steps[0].length-1")
-    page.click("#backFrame")
-    page.wait_for_function("!v.seeking && displayed===ir.steps[0].start+ir.steps[0].length-2")
-    # Buttons keep focus after a mouse click (Chromium on Windows/Linux); release it so the
-    # global frame-step shortcut owns ArrowRight, as it does for a user who clicks the canvas.
     page.evaluate("document.activeElement?.blur?.()")
+    page.keyboard.press("ArrowLeft")
+    page.wait_for_function("!v.seeking && displayed===ir.steps[0].start+ir.steps[0].length-2")
     page.keyboard.press("ArrowRight")
     page.wait_for_function("!v.seeking && displayed===ir.steps[0].start+ir.steps[0].length-1")
     page.click("#before")

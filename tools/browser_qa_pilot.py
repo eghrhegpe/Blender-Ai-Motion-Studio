@@ -499,9 +499,8 @@ def interaction_results(page: Page, page_name: str, initial_tree: str) -> list[d
 
     def frame_step() -> dict:
         before = snapshot(page)
-        control = page.get_by_role("button", name="+1 帧", exact=True)
-        control.focus()
-        page.keyboard.press("Space")
+        page.evaluate("document.activeElement?.blur?.()")
+        page.keyboard.press("ArrowRight")
         after = wait_snapshot(
             page, lambda value: frame_from_snapshot(value) not in {None, frame_from_snapshot(before)}
         )
@@ -511,7 +510,7 @@ def interaction_results(page: Page, page_name: str, initial_tree: str) -> list[d
             "focusAfter": page.evaluate("document.activeElement?.id || document.activeElement?.tagName"),
         }
 
-    record("practice-frame-step", "button:+1 帧", "Space", frame_step)
+    record("practice-frame-step", "keyboard:ArrowRight", "ArrowRight", frame_step)
 
     def wire_toggle() -> dict:
         control = page.get_by_role("button", name="线框", exact=True)

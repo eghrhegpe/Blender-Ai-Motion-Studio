@@ -37,7 +37,7 @@ class ViewerToolbarTests(unittest.TestCase):
 
     def test_pace_and_rate_live_in_settings_not_transport_row(self):
         doc = _sample_document()
-        controls = re.search(r'<div class="controls">(.*?)</div>', doc, re.S).group(1)
+        controls = doc[doc.index('<div class="controls">'):doc.index('<aside>')]
         self.assertNotIn('id="pace"', controls)
         self.assertNotIn('id="rate"', controls)
         self.assertNotIn('aria-label="播放节奏"', controls)
@@ -45,13 +45,28 @@ class ViewerToolbarTests(unittest.TestCase):
         self.assertIn('id="pace"', settings)
         self.assertIn('id="rate"', settings)
         self.assertIn('aria-label="播放节奏"', settings)
+        self.assertIn('class="settings-grid"', settings)
+        self.assertIn('class="settings-checks"', settings)
+        # Settings are a header-anchored popover rather than an inline block that shifts the page.
+        self.assertLess(doc.index('id="playerSettings"'), doc.index('</header>'))
+        self.assertIn('position:absolute', (ENGINE / "viewer.css").read_text(encoding="utf8"))
+
+    def test_frame_step_buttons_are_removed_while_keyboard_stepping_stays(self):
+        doc = _sample_document()
+        self.assertNotIn('id="backFrame"', doc)
+        self.assertNotIn('id="forwardFrame"', doc)
+        self.assertNotIn("−1 帧", doc)
+        self.assertNotIn("+1 帧", doc)
+        playback = (ENGINE / "playback.js").read_text(encoding="utf8")
+        self.assertIn("ArrowLeft", playback)
+        self.assertIn("stepFrame(e.key==='ArrowRight'?1:-1)", playback)
 
     def test_secondary_controls_are_still_keyboard_and_mouse_reachable(self):
         css = (ENGINE / "viewer.css").read_text(encoding="utf8")
         for token in (".view-menu", ".view-menu-panel", ".step-readout"):
             self.assertIn(token, css, token)
         shelf = (ENGINE / "playback.js").read_text(encoding="utf8")
-        for ident in ("focusMode", "before", "after", "isolate", "wire", "home", "backFrame", "forwardFrame"):
+        for ident in ("focusMode", "before", "after", "isolate", "wire", "home", "stepFrame"):
             self.assertIn(ident, (ENGINE / "viewer.js").read_text(encoding="utf8") + shelf, ident)
 
 
