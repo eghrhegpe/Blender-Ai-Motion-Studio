@@ -3,6 +3,8 @@ import json
 import numpy as np
 from topology_math import self_intersections as _self_intersections
 from topology_math import orientation_conflicts as _orientation_conflicts
+from form_quality import slice_roundness as _slice_roundness
+from form_quality import max_dihedral as _max_dihedral
 from film import data, duration, starts, snaps, meshes, matrix
 from timeline import FPS, S, events, starts12, stops, state, counts
 from pointer import position, target
@@ -162,6 +164,19 @@ def check_chapter(c,index):
                 got=topologies[name][key]
                 if got!=want:
                     raise ValueError(f'Chapter {c+1} {name} topology.{key} {got} != expected {want}')
+        if 'form' in spec:
+            v,t=evaluated_meshes(snaps[index+1])[name]
+            if fr:v=apply_frame(v,fr)
+            for j,item in enumerate(spec['form'].get('roundness',[])):
+                label=item.get('name') or f'#{j+1}'
+                got=_slice_roundness(v,t,item['axis'],item['at'])
+                if got['roundness']>item['max']:
+                    raise ValueError(f'Chapter {c+1} {name} form.roundness {label} {got["roundness"]:.5f} > {item["max"]} (axis {item["axis"]}={item["at"]:g}, radius {got["radius"]:.4f}, points {got["points"]})')
+            for j,item in enumerate(spec['form'].get('smooth',[])):
+                label=item.get('name') or f'#{j+1}'
+                got,count=_max_dihedral(v,t,item['box'])
+                if got>item['max_dihedral']:
+                    raise ValueError(f'Chapter {c+1} {name} form.smooth {label} max dihedral {got:.2f}° > {item["max_dihedral"]}° (edges {count}, box {item["box"]})')
         if 'notch' in spec:
             q=spec['notch'];a='XYZ'.index(q['across']);b='XYZ'.index(q['along']);tolq=q.get('tol',0.02)
             depths=[]
@@ -326,7 +341,7 @@ for i, row in enumerate(events):
             assert len(rec['v'])==len(topo[i-1]['v']) and len(rec['e'])==len(topo[i-1]['e'])
         if op=='DELETE_FACE':
             assert len(rec['f'])<len(topo[i-1]['f'])
-            assert len(rec['v'])==len(topo[i-1]['v']) and len(rec['e'])==len(topo[i-1]['e'])
+            assert len(rec['v'])==len(topo[i-1]['v']) and len(rec['e'])<=len(topo[i-1]['e'])
             assert rec['mode']=='EDGE' and len(rec['sel'][1])>0
         if op=='BRIDGE':
             count=len(rec['sel'][2])

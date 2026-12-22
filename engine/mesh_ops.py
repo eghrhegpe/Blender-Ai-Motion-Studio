@@ -360,6 +360,13 @@ def edit(ob,step,previous):
         focus=world@(sum((center(f) for f in faces),Vector())/len(faces))
         ring=set(e for f in faces for e in f.edges)
         bmesh.ops.delete(bm,geom=faces,context='FACES_ONLY')
+        # 多面选区：相邻面之间的公共边删除后不再属于任何面，会成为悬空边，必须一并清掉
+        for e in list(ring):
+            if not e.is_valid:
+                ring.discard(e)
+            elif not e.link_faces:
+                ring.discard(e)
+                bm.edges.remove(e)
         for e in bm.edges:e.select_set(e in ring)
         bm.select_flush_mode();bmesh.update_edit_mesh(ob.data)
         mesh.select_mode(type='EDGE')

@@ -270,7 +270,7 @@ for c,ch in enumerate(R):
   if not isinstance(exp,dict) or not exp:raise ValueError('must map object names to checks')
   for name,spec in exp.items():
    if not isinstance(name,str) or not name or not isinstance(spec,dict) or not spec:raise ValueError('each object needs a non-empty check')
-   unknown=set(spec)-{'size','center','tol','about','symmetric','waist','notch','topology','modifiers','rays','frame'}
+   unknown=set(spec)-{'size','center','tol','about','symmetric','waist','notch','topology','modifiers','rays','form','frame'}
    if unknown:raise ValueError('unsupported field '+', '.join(sorted(unknown)))
    if 'frame' in spec:
     fr=spec['frame']
@@ -308,6 +308,25 @@ for c,ch in enumerate(R):
      if not vector3(ray['from']) or not vector3(ray['dir']) or sum(x*x for x in ray['dir'])<=0:raise ValueError('ray from/dir must be three numbers and dir non-zero')
      if not isinstance(ray['hits'],list) or any(not number(d) or d<0 for d in ray['hits']):raise ValueError('ray hits must list non-negative distances')
      if 'tol' in ray and (not number(ray['tol']) or ray['tol']<=0):raise ValueError('ray tol must be positive')
+   if 'form' in spec:
+    form=spec['form']
+    if not isinstance(form,dict) or not form or set(form)-{'roundness','smooth'}:raise ValueError('form must contain roundness and/or smooth')
+    if 'roundness' in form:
+     items=form['roundness']
+     if not isinstance(items,list) or not items:raise ValueError('form.roundness must be a non-empty list')
+     for item in items:
+      if not isinstance(item,dict) or not {'axis','at','max'}<=set(item) or set(item)-{'axis','at','max','name'}:raise ValueError('form.roundness needs axis, at, max and optional name')
+      if not axis(item['axis']) or not number(item['at']) or not number(item['max']) or item['max']<=0:raise ValueError('form.roundness needs axis X/Y/Z, at number, positive max')
+      if 'name' in item and (not isinstance(item['name'],str) or not item['name']):raise ValueError('form.roundness name must be non-empty text')
+    if 'smooth' in form:
+     items=form['smooth']
+     if not isinstance(items,list) or not items:raise ValueError('form.smooth must be a non-empty list')
+     for item in items:
+      if not isinstance(item,dict) or not {'box','max_dihedral'}<=set(item) or set(item)-{'box','max_dihedral','name'}:raise ValueError('form.smooth needs box, max_dihedral and optional name')
+      box=item['box']
+      if not isinstance(box,list) or len(box)!=6 or any(not number(v) for v in box) or any(box[i]>=box[i+3] for i in range(3)):raise ValueError('form.smooth box must be [xmin,ymin,zmin,xmax,ymax,zmax] with min < max')
+      if not number(item['max_dihedral']) or not 0<item['max_dihedral']<=180:raise ValueError('form.smooth max_dihedral must be in (0, 180]')
+      if 'name' in item and (not isinstance(item['name'],str) or not item['name']):raise ValueError('form.smooth name must be non-empty text')
    for key in ('waist','notch'):
     if key in spec:
      sub=spec[key]
