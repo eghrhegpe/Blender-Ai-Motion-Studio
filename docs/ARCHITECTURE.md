@@ -51,19 +51,19 @@ studio.py build / pack → 带凭据的成品和独立 Blender 回放
 | `scripts/`、`tools/` | 质量、证据、构建与发布；消费引擎和课程**数据**（JSON/快照） | 导入或动态加载课程目录里的 `.py` |
 | `courses/<id>/variants/`、`courses/<id>/tools/` | 课程变体、负样本、审计与实验入口，可导入 `engine/` | 被引擎或通用生产脚本依赖 |
 
-现有几何内核（约 3,450 行，Blender 无关模块与执行层分列）：
+现有几何内核（约 4,080 行，Blender 无关模块与执行层分列；行数于 2026-12-22 实测）：
 
 | 模块 | 职责 |
 | --- | --- |
-| `geometry_math.py`（659） | 精确三角面最近点、相交、距离与 BVH |
+| `geometry_math.py`（695） | 精确三角面最近点、相交、距离与 BVH |
 | `geometry_structure.py`（382） | 连通分量、边界环、流形/朝向、有向体积 |
-| `geometry_intent.py`（218） | 对称、开口、薄壳与结构契约组合 |
-| `vessel_geometry.py`（898） | 器皿分类、壁厚、空腔体积、控制环 |
-| `vessel_evidence_core.py`（244） | 器皿证据 schema 与契约校验 |
+| `geometry_intent.py`（238） | 对称、开口、薄壳与结构契约组合 |
+| `vessel_geometry.py`（1180） | 器皿分类、壁厚、空腔体积、控制环 |
+| `vessel_evidence_core.py`（345） | 器皿证据 schema 与契约校验 |
 | `vessel_probe.py`（324） | Blender 器皿探头公共采集与 schema-2 证据组装（课程入口只声明 profile） |
-| `mesh_ops.py`（418） | Blender 网格选择、切割、编辑执行层 |
+| `mesh_ops.py`（582） | Blender 网格选择、切割、编辑执行层 |
 | `cage_surface.py`（268） | 控制笼表面精确投影 |
-| `topology_math.py`（43） | NumPy 三角面自相交检测 |
+| `topology_math.py`（65） | NumPy 三角面自相交检测 |
 
 能力进入 `engine/` 的条件：有一个真实会失败的几何场景，配套契约或探头及至少一个负样本；只有课程声明能解决时不写 Python；单课程规划器或实验脚本要等第二门课程真实消费后再抽象。门禁见 `tests/test_dependency_boundary.py`（AST 与路径污点扫描，覆盖普通导入、`importlib`/`runpy`、`subprocess` 与 `sys.path`）与 `tests/test_tool_convergence.py`（重复工具必须保持薄启动器/薄 profile）。
 
@@ -81,6 +81,7 @@ studio.py build / pack → 带凭据的成品和独立 Blender 回放
 - `scripts/course_structure_probe.py` 在结构探针中记录修改器参数（`SUBSURF` 级别、`SOLIDIFY` 厚度/偏移、`BEVEL` 宽度/段数/限角、`MIRROR` 合并阈值、`SIMPLE_DEFORM` 角度）；`engine/geometry_intent.py` 支持结构契约的可选 `modifier_params` 字段，按参数区间或枚举值校验，现有结构契约已为 lamp / tshirt-d / goblet 声明参数区间。
 - `engine/vessel_evidence_core.py` 提供可选的 `loops.profile_corridor`：以已匹配语义环为锚点做保形 PCHIP 插值，要求语义环之间的中间控制环雷达半径落在相对容差内；`courses/goblet/vessel_evidence.py` 启用 `rel_tol=0.15`。
 - 零规则课程（chair / desk / nightstand）影子语义实验：`engine/zero_rule_l1.py` 与 `engine/zero_rule_l2.py` 仅从匿名世界空间部件提取基础健康、局部厚度、承载面、支撑、接触、接地建议，输出 `mode=shadow`、置信度、四态状态（pass/fail/uncertain/not_applicable）与不确定原因，分析前按三角形连通分量拆分多连通对象，不阻断构建；入口 `scripts/zero_rule_shadow.py`，盲测评估 `scripts/zero_rule_experiment.py`，压力实验 `scripts/zero_rule_stress.py`（几何不变性、表示不变性、反事实连续扫描）、`scripts/zero_rule_topology_stress.py`（实体关系、非凸壁厚、结构角色）、`scripts/zero_rule_blind_stress.py`（第四轮完全包含/尺度、开放网格测量边界、装配反事实、跨模型盲测）、`scripts/zero_rule_identity_stress.py`（第五轮连通分量对象组织不变性、角色稳定性、四态适用范围、薄壳测量边界与最坏模型 P95）、`scripts/zero_rule_geometry_identity_stress.py`（第六轮焊接/布尔并集、拓扑表示、空间姿态/重力/悬挂、碎片/装饰/分段部件反事实实验）、`scripts/zero_rule_structure_fix_stress.py`（第七轮精确接触图、复合承载面簇与旋转扫描）、`scripts/zero_rule_unseen_model_audit.py`（第八轮未见模型盲测与接地承载板适用性判定）、`scripts/zero_rule_dual_frame_stress.py`（第九轮体坐标固有结构与重力承载双帧语义，核心入口 `zero_rule_shadow.analyze_frames`）、`scripts/zero_rule_overhead_attachment_stress.py`（第十轮承载面上方接触链关系 `overhead_attachment`，四态补充结构检查）、独立研究原型 `engine/zero_rule_internal_structure.py` + `scripts/zero_rule_internal_structure_probe.py`（第十一轮单网格内部结构身份，**未接入正式判定**，仅由探针和单测导入）、独立几何表示原型 `engine/zero_rule_geometry_evidence.py`（支持 opt-in `grid_phase` 与 `grid_supersample` 采样诊断，默认不变）+ `scripts/zero_rule_geometry_representation_study.py`（第十二轮身体坐标系/表面采样/曲面多证据账本，**未接入正式判定**）、独立稳定性原型 `engine/zero_rule_structure_stability.py`（跨分辨率 S 评分）+ `engine/zero_rule_structure_geometry.py`（共享三角面/边界）+ `engine/zero_rule_structure_components.py`（区域→组件聚合）+ `engine/zero_rule_surface_evidence.py`（曲面承载几何证据）+ `scripts/zero_rule_structure_stability_study.py`（第十三轮研究脚本，**未接入正式判定**）、独立表示不变性原型 `engine/zero_rule_representation_invariance.py`（规范平面坐标架/扰动分析）+ `scripts/zero_rule_representation_invariance_study.py`（第十四轮研究脚本，**未接入正式判定**）、独立多尺度共识原型 `engine/zero_rule_multiscale_consensus.py`（组件级跨尺度共识，保留冲突/缺失尺度/withheld；缺失尺度与重复尺度显式拒绝，匹配用质心+尺寸+见证点全局一对一；支持 legacy `proximity` 与证据化 `evidence` split/merge 政策）+ `engine/zero_rule_mesh_expressions.py`（确定性共形 red-green 网格表达扰动与 T-junction/Hausdorff 诊断）+ `scripts/zero_rule_multiscale_invariance_study.py`（第十五轮研究脚本，**未接入正式判定**）+ `scripts/zero_rule_trustworthiness_study.py`（第十六轮共识契约/右手坐标架/共形扰动/匹配反事实/高分辨率相位可信度研究，**未接入正式判定**）+ `scripts/zero_rule_consensus_adjudication_study.py`（第十七轮证据化 split/merge 裁决、受控合成真值、真实模型影响与相位共识检验，**未接入正式判定**）+ `scripts/zero_rule_phase_stratified_study.py`（第十八轮相位分层共识、受控相位翻转/消失场景与 grid-supersample 混合实验，**未接入正式判定**）+ `scripts/zero_rule_phase_failure_anatomy_study.py`（第十九轮相位失效解剖与 opt-in `role_margin` 近阈值不确定性审计，**未接入正式判定**）+ `engine/zero_rule_phase_partition.py`（独立相位区域切分重叠图解剖模块）+ `scripts/zero_rule_phase_partition_study.py`（第二十轮区域切分失稳解剖与全局 interval-tolerance 探针，**未接入正式判定**）+ `scripts/zero_rule_robust_extent_study.py`（第二十一轮 opt-in `extent_trim` 稳健区域几何描述子对照实验，**未接入正式判定**）；共享研究夹具与导出自动探测位于 `scripts/zero_rule_geometry_fixtures.py`、`scripts/zero_rule_study_models.py`（仅研究脚本/测试使用）、统一性能基准 `scripts/zero_rule_perf.py`；实体关系模块 `engine/zero_rule_solid.py`。结果见 `docs/zero-rule-experiment.md`、`docs/zero-rule-stress.md`、`docs/zero-rule-topology-stress.md`、`docs/zero-rule-round4-stress.md`、`docs/zero-rule-identity-stress.md`、`docs/zero-rule-geometry-identity-stress.md`、`docs/zero-rule-structure-fix-stress.md`、`docs/zero-rule-unseen-model-audit.md`、`docs/zero-rule-dual-frame-stress.md`、`docs/zero-rule-overhead-attachment-stress.md`、`docs/zero-rule-internal-structure-probe.md`、`docs/zero-rule-geometry-representation-study.md`、`docs/zero-rule-structure-stability-study.md`、`docs/zero-rule-representation-invariance-study.md`、`docs/zero-rule-multiscale-invariance-study.md`、`docs/zero-rule-trustworthiness-study.md`、`docs/zero-rule-consensus-adjudication-study.md`、`docs/zero-rule-phase-stratified-study.md`、`docs/zero-rule-phase-failure-anatomy-study.md`、`docs/zero-rule-phase-partition-study.md`、`docs/zero-rule-robust-extent-study.md` 与 `docs/zero-rule-perf.md`。
+- 引擎分层审计（2026-12-22）：`tools/engine_layers_audit.py` 从 `studio.py` 及其子进程阶段脚本（`export.py`、`layout_preflight.py` 与 `call(...)` 字面量）计算静态导入闭包，把 `engine/` 分为 runtime（41 模块 / 9,517 行，51.0%；`studio.py build/preview/pack` 会走到）、tooling（21 / 7,967，仅被 `scripts/`/`tools/` 引用）与 test_only（5 / 1,174）；`zero_rule_*` 研究原型 13 模块 / 4,217 行（22.6%）单独列出。`tests/test_engine_layering.py` 守住两条门禁：runtime 闭包不得导入 `zero_rule_*`；`studio.py` 引用的每个阶段脚本必须存在且落在 runtime 闭包里。复现：`python3 tools/engine_layers_audit.py --check`。注意“不在 runtime 闭包”不等于“研究代码”：几何内核（`geometry_*`/`vessel_*`）由 `scripts/`/`tools/` 的质量门禁消费，属 tooling 层。
 - PCHIP 轮廓走廊边界：对非有限坐标/锚点、非法容差和 `min_radius_m` 显式拒绝；合法非单调轮廓与不同控制环密度可通过；仍保持按契约可选启用，不设为所有器皿默认规则。
 
 ## 外部参考：只借鉴边界，不引入依赖
