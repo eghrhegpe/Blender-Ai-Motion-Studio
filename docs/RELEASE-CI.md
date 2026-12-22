@@ -132,6 +132,7 @@ Tag 校验规则（`scripts/course_tag.py`，只读、不创建或移动 Tag）�
 - **Pages 资产使用滚动缓存（v2）**：key 为 `pages-course-assets-v2-${{ hashFiles('artifacts.index.json', 'releases.index.json') }}`，并以 `restore-keys: pages-course-assets-v2-` 回退到最近的缓存；清单变化时先恢复上一版目录，再由 `course_artifacts.py stage` / `play_mirror.py --fetch` 只补缺失或 SHA-256 不符的文件，最后保存新 key。缓存只加速、不可信：命中仍逐文件重算 SHA-256，源不可达时页面明确降级（页面契约见 [SITE.md](SITE.md)）。Pages 构建结束后由 `scripts/asset_budget.py` 把 Release 资产总量、Pages 镜像总量、站点大小写入 Job Summary，并以 `--warn-pages-mb 850 --max-pages-mb 950 --strict` 作为部署前硬护栏：超过 950 MB 直接失败并阻止 Pages 部署（低于 GitHub Pages 约 1 GB 的硬上限，给打包留出余量）。`site.json.practice.mirror_budget_mb`（当前 850 MB）由 `scripts/mirror_budget.py` 统一驱动：`play_mirror.py --fetch` 在下载前就按学习路径顺序筛选预算内课程，预算外课程不进入 `release-assets`；`site_build.py` 渲染前用同一选择再裁剪在线镜像，预算外的已发布课程不复制 viewer 资产进 Pages，只保留 Release 下载入口与降级页。
 - Pages 容量预算：GitHub Pages 建议站点 ≤1 GB（推荐单文件 <100 MB、仓库/发布包尽量小）；当前 goblet V3 三个 viewer 文件约 19 MB。未来按课程重要性与站点体积预算决定纳入哪些课程，超出预算时显式降级而不是悄悄丢文件。
 - **旧 Release 保留策略**：`scripts/release_retention.py` 从 GitHub Releases API 元数据计算每门课保留最新 `--keep`（默认 2）个版本；`releases.index.json` 当前引用的 tag 始终受保护，草稿/预发布/非课程 tag 永不进入删除候选。`release-retention.yml` 为手动工作流，默认 `apply=false` 仅输出 Job Summary 与剪枝字节数；管理员确认后显式 `apply=true` 才执行 `gh release delete <tag> --yes`（不加 `--cleanup-tag`，Git tag 保留用于审计与版本规划）。`--apply` 需要 `GH_TOKEN`/`GITHUB_TOKEN`。
+- **增长测试分析**：`tests/test_asset_scale_report.py`、`tests/test_mirror_budget.py`、`tests/test_release_retention.py` 覆盖镜像预算边界、隐藏课程、精确预算、贪心跳过超大课程、保留版本语义顺序、索引 tag 保护、部分删除失败与 60 门×5 版本的大规模幂等性；`scripts/asset_scale_report.py` 输出可复现的容量投影（Markdown / JSON / Job Summary）。
 
 ### 跟练资产校验、镜像输入与降级
 
@@ -202,7 +203,7 @@ python3 scripts/course_production.py --files courses/goblet/goblet.json README.m
 1. 先用 `scripts/course_impact.py` 按路径依赖判断候选课程：课程源只影响该课程，`studio.py` / `engine/**` 影响全部课程，文档/站点输入不触发 Blender。
 2. 再用 `scripts/release_check.py` 把当前树与 `releases.index.json` 里该课程最新发布回执逐个比对；输入一致的课程直接跳过，只有真正不一致或缺发布的课程才进入矩阵并取下一个主版本（`V3` → `V4`）。
 3. `.github/workflows/course-production.yml`（手动 `workflow_dispatch`，默认 `execute=false` 干跑）：计划写入 Job Summary；`execute=true` 时按矩阵（`max-parallel: 2`）为每门课创建 annotated tag 并 dispatch 既有 `course-release.yml`。工作流暂不接 `push` 触发器，避免共享引擎改动在并发实验期自动触发整批 Blender 构建。
-4. 可行性边界：`engine/**` 任一文件变化都会使所有课程的 `engine` 哈希失配，因此“共享引擎改动”会合理地计划全部可见课程；缓存已有按课程 BuildID 的断点恢复（`course-release-state-v1-<BuildID>`），Pages 资产已改为双清单 key + 滚动恢复缓存，但阶段耗时/P95 与真正的按课程分片缓存尚未实现。计划摘要与 Pages 构建都会调用 `scripts/asset_budget.py` 报告 Pages 镜像/Release 总量和本次预估增长；超过 600 MB 预警、850 MB 警告（`--strict` 可退出 1），不引入硬性全局阻断。
+4. 可行性边界：`engine/**` 任一文件变化都会使所有课程的 `engine` 哈希失配，因此“共享引擎改动”会合理地计划全部可见课程；缓存已有按课程 BuildID 的断点恢复（`course-release-state-v1-<BuildID>`），Pages 资产已改为双清单 key + 滚动恢复缓存，但阶段耗时/P95 与真正的按课程分片缓存尚未实现。计划摘要与 Pages 构建都会调用 `scripts/asset_budget.py` 报告 Pages 镜像/Release 总量和本次预估增长（600 MB 预警 / 850 MB 警告）；Pages 部署额外使用 `--strict --max-pages-mb 950` 作为硬护栏，超过 950 MB 会阻止上传。规模增长分析可运行 `python scripts/asset_scale_report.py --root .`：基于当前实测 Release/viewer 均值、镜像预算与 `keep` 保留策略，确定性投影 12/24/48/60/96/120 门课程下的 Pages 入选数量、仅 Release 课程数与 Release 归档体积。
 
 ## 权限、失败与边界
 

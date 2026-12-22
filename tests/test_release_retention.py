@@ -110,6 +110,61 @@ class ReleaseRetentionTest(unittest.TestCase):
         self.assertEqual(calls, [["gh", "release", "delete", "course-bow-V1", "--yes"]])
         self.assertNotIn("--cleanup-tag", calls[0])
 
+    def test_semver_ordering_keeps_v2_1_and_v10_over_v1_v2(self):
+        rows = release_retention.normalize_releases([
+            api_release("course-bow-V1", 1), api_release("course-bow-V2", 2),
+            api_release("course-bow-V2.1", 3), api_release("course-bow-V10", 4),
+        ])
+        result = release_retention.plan(rows, keep=2)
+        kept = {row["tag"] for row in result["keep"]}
+        pruned = {row["tag"] for row in result["prune"]}
+        self.assertEqual(kept, {"course-bow-V2.1", "course-bow-V10"})
+        self.assertEqual(pruned, {"course-bow-V1", "course-bow-V2"})
+
+    def test_apply_reports_partial_failure_and_continues(self):
+        rows = release_retention.normalize_releases([
+            api_release("course-alpha-V1", 10), api_release("course-alpha-V2", 20),
+            api_release("course-beta-V1", 30), api_release("course-beta-V2", 40),
+        ])
+        result = release_retention.plan(rows, keep=1)
+        calls = []
+
+        class Completed:
+            def __init__(self, returncode, stderr=""):
+                self.returncode = returncode
+                self.stderr = stderr
+
+        def runner(argv, **kwargs):
+            calls.append(argv)
+            tag = argv[3]
+            return Completed(1, "boom " + tag) if tag == "course-alpha-V1" else Completed(0)
+
+        applied = release_retention.apply_plan(result, runner=runner)
+        self.assertEqual(applied["deleted"], [{"tag": "course-beta-V1", "assets_bytes": 30}])
+        self.assertEqual(len(applied["failed"]), 1)
+        self.assertEqual(applied["failed"][0]["tag"], "course-alpha-V1")
+        self.assertIn("boom course-alpha-V1", applied["failed"][0]["error"])
+        self.assertEqual(len(calls), 2)
+
+    def test_large_history_retention_is_bounded_and_idempotent(self):
+        rows = []
+        for index in range(60):
+            course = f"course{index:02d}"
+            for version in ("V1", "V2", "V3", "V4", "V5"):
+                rows.append(api_release(f"course-{course}-{version}", 100 + index))
+        normalized = release_retention.normalize_releases(rows)
+        protected = {f"course-course{i:02d}-V5" for i in range(60)}
+        first = release_retention.plan(normalized, keep=2, protected_tags=protected)
+        self.assertEqual(len(first["keep"]), 120)
+        self.assertEqual(len(first["prune"]), 180)
+        self.assertEqual(first["prune_bytes"], sum(100 + i for i in range(60)) * 3)
+        # After applying deletions, removing pruned rows leaves zero further work.
+        remaining_tags = {row["tag"] for row in first["keep"]}
+        remaining = [row for row in normalized if row["tag"] in remaining_tags]
+        second = release_retention.plan(remaining, keep=2, protected_tags=protected)
+        self.assertEqual(second["prune"], [])
+        self.assertEqual(second["prune_bytes"], 0)
+
     def test_cli_dry_run_writes_summary_and_does_not_call_gh(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
