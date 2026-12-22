@@ -55,6 +55,7 @@
 | [zero-rule-unseen-model-audit.md](zero-rule-unseen-model-audit.md) | 当前事实源 | 零规则第八轮未见模型盲测：cable-tray / dual-axis-lamp / folding-stand 的结构检查适用边界，9 个结构性 fail 改为 not_applicable |
 | [zero-rule-dual-frame-stress.md](zero-rule-dual-frame-stress.md) | 当前事实源 | 零规则第九轮双帧语义：体坐标固有结构 vs 重力承载分别报告，18 例固有保持、12 倾斜例两帧角色全部不同 |
 | [zero-rule-overhead-attachment-stress.md](zero-rule-overhead-attachment-stress.md) | 当前事实源 | 零规则第十轮上方附着链关系：`overhead_attachment` 补充结构检查覆盖四态，不改写原四个下方支撑结构结论 |
+| [zero-rule-internal-structure-probe.md](zero-rule-internal-structure-probe.md) | 当前事实源 | 零规则第十一轮独立研究原型：单一焊接/并集网格内的体素区间分区、结构角色、接触关系与三角面见证；未接入正式判定 |
 | [courses/tshirt-d/REPORT.md](../courses/tshirt-d/REPORT.md) | 当前事实源 | T 恤正式版 D：49 步方案、拓扑验收、构建/打包/浏览器/原生重放结果 |
 | [courses/tshirt-b/REPORT.md](../courses/tshirt-b/REPORT.md) | 历史快照 | T 恤 A/B 方案对照、静态审核核验与连续拓扑证据 |
 | [courses/tshirt-b2/REPORT.md](../courses/tshirt-b2/REPORT.md) | 历史快照 | T 恤方案 B2 造型优化（前低后高领、垂袖、`fabric` 材质） |

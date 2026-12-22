@@ -1,0 +1,3842 @@
+{
+  "schema": 1,
+  "purpose": "round-11 standalone internal structure identity research probe (not integrated into production detector)",
+  "training": false,
+  "mode": "shadow",
+  "blocking": false,
+  "production_integration": false,
+  "production_untouched": {
+    "shadow_imports_probe": false,
+    "l2_imports_probe": false
+  },
+  "method": {
+    "voxel_resolution_structured": 20,
+    "voxel_resolution_real_models": 16,
+    "geometry_only": true,
+    "uses_names_materials_course_ids": false,
+    "uses_training_data": false,
+    "witness_triangle_indices": true
+  },
+  "tested_code_sha256": {
+    "engine/zero_rule_internal_structure.py": "cf4f2faca9c014d435728933049b4353f4698d54c474c674703576e9a6e7d7c3",
+    "scripts/zero_rule_internal_structure_probe.py": "816cb65013dbed58d96a94cc2ac8da3db758519f7a192a4e9a387c781ace5903"
+  },
+  "forbidden_token_hits": [],
+  "summary": {
+    "structured_cases": 6,
+    "structured_passed": 6,
+    "counterfactual_cases": 6,
+    "counterfactual_passed": 6,
+    "all_structured_regions_witnessed": true,
+    "known": {
+      "models": 8,
+      "models_with_primary_bearing": 6,
+      "models_with_relations": 7,
+      "models_no_interior_sampled": 0,
+      "total_regions": 92,
+      "witnessed_regions": 92,
+      "median_elapsed_ms": 305.15
+    },
+    "blind": {
+      "models": 3,
+      "models_with_primary_bearing": 2,
+      "models_with_relations": 1,
+      "models_no_interior_sampled": 1,
+      "total_regions": 4,
+      "witnessed_regions": 4,
+      "median_elapsed_ms": 14.77
+    }
+  },
+  "structured_rows": [
+    {
+      "case": "table_separate_parts_as_union",
+      "expected_roles": {
+        "bearing_surface": 1,
+        "connector_brace": 1,
+        "support_column": 2
+      },
+      "expected_signature": null,
+      "passed": true,
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.1,
+        "dims": [
+          20,
+          20,
+          12
+        ],
+        "occupied_cells": 894,
+        "resolution": 20
+      },
+      "primary_bearing_region": 0,
+      "signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "connector_brace": 1,
+          "support_column": 2
+        },
+        "relations": {
+          "bearing_surface | support_column | supports": 2,
+          "connector_brace | support_column | braces": 2
+        }
+      },
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.0,
+            2.0,
+            0.2
+          ],
+          "bbox_fill_ratio": 0.98,
+          "cell_count": 784,
+          "centroid": [
+            0.0,
+            0.016327,
+            1.1
+          ],
+          "neighbors": [
+            1,
+            2
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 1,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 48,
+          "centroid": [
+            -0.8,
+            -0.8,
+            0.6
+          ],
+          "neighbors": [
+            0,
+            3
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 2,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 48,
+          "centroid": [
+            0.8,
+            -0.8,
+            0.6
+          ],
+          "neighbors": [
+            0,
+            3
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 3,
+          "role": "connector_brace",
+          "size": [
+            1.4,
+            0.1,
+            0.1
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 14,
+          "centroid": [
+            0.0,
+            -0.85,
+            0.45
+          ],
+          "neighbors": [
+            1,
+            2
+          ],
+          "witness_triangles": 4
+        }
+      ],
+      "relations": [
+        {
+          "a": 0,
+          "b": 1,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 16,
+          "relation": "supports"
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 16,
+          "relation": "supports"
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "a_role": "support_column",
+          "b_role": "connector_brace",
+          "shared_voxel_faces": 1,
+          "relation": "braces"
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "a_role": "support_column",
+          "b_role": "connector_brace",
+          "shared_voxel_faces": 1,
+          "relation": "braces"
+        }
+      ],
+      "witnesses": {
+        "0": [
+          {
+            "triangle_index": 2,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 3,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 4,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 5,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 6,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 7,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 8,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 9,
+            "part_index": 0
+          }
+        ],
+        "1": [
+          {
+            "triangle_index": 12,
+            "part_index": 1
+          },
+          {
+            "triangle_index": 13,
+            "part_index": 1
+          },
+          {
+            "triangle_index": 14,
+            "part_index": 1
+          },
+          {
+            "triangle_index": 15,
+            "part_index": 1
+          },
+          {
+            "triangle_index": 18,
+            "part_index": 1
+          },
+          {
+            "triangle_index": 19,
+            "part_index": 1
+          },
+          {
+            "triangle_index": 20,
+            "part_index": 1
+          },
+          {
+            "triangle_index": 21,
+            "part_index": 1
+          }
+        ],
+        "2": [
+          {
+            "triangle_index": 24,
+            "part_index": 2
+          },
+          {
+            "triangle_index": 25,
+            "part_index": 2
+          },
+          {
+            "triangle_index": 26,
+            "part_index": 2
+          },
+          {
+            "triangle_index": 27,
+            "part_index": 2
+          },
+          {
+            "triangle_index": 30,
+            "part_index": 2
+          },
+          {
+            "triangle_index": 31,
+            "part_index": 2
+          },
+          {
+            "triangle_index": 32,
+            "part_index": 2
+          },
+          {
+            "triangle_index": 33,
+            "part_index": 2
+          }
+        ],
+        "3": [
+          {
+            "triangle_index": 38,
+            "part_index": 3
+          },
+          {
+            "triangle_index": 39,
+            "part_index": 3
+          },
+          {
+            "triangle_index": 44,
+            "part_index": 3
+          },
+          {
+            "triangle_index": 45,
+            "part_index": 3
+          }
+        ]
+      },
+      "all_regions_witnessed": true,
+      "elapsed_ms": 53.42,
+      "roles_ok": true,
+      "signature_ok": true
+    },
+    {
+      "case": "table_welded_single_mesh",
+      "expected_roles": {
+        "bearing_surface": 1,
+        "connector_brace": 1,
+        "support_column": 2
+      },
+      "expected_signature": null,
+      "passed": true,
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.1,
+        "dims": [
+          20,
+          20,
+          12
+        ],
+        "occupied_cells": 894,
+        "resolution": 20
+      },
+      "primary_bearing_region": 0,
+      "signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "connector_brace": 1,
+          "support_column": 2
+        },
+        "relations": {
+          "bearing_surface | support_column | supports": 2,
+          "connector_brace | support_column | braces": 2
+        }
+      },
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.0,
+            2.0,
+            0.2
+          ],
+          "bbox_fill_ratio": 0.98,
+          "cell_count": 784,
+          "centroid": [
+            0.0,
+            0.016327,
+            1.1
+          ],
+          "neighbors": [
+            1,
+            2
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 1,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 48,
+          "centroid": [
+            -0.8,
+            -0.8,
+            0.6
+          ],
+          "neighbors": [
+            0,
+            3
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 2,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 48,
+          "centroid": [
+            0.8,
+            -0.8,
+            0.6
+          ],
+          "neighbors": [
+            0,
+            3
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 3,
+          "role": "connector_brace",
+          "size": [
+            1.4,
+            0.1,
+            0.1
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 14,
+          "centroid": [
+            0.0,
+            -0.85,
+            0.45
+          ],
+          "neighbors": [
+            1,
+            2
+          ],
+          "witness_triangles": 8
+        }
+      ],
+      "relations": [
+        {
+          "a": 0,
+          "b": 1,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 16,
+          "relation": "supports"
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 16,
+          "relation": "supports"
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "a_role": "support_column",
+          "b_role": "connector_brace",
+          "shared_voxel_faces": 1,
+          "relation": "braces"
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "a_role": "support_column",
+          "b_role": "connector_brace",
+          "shared_voxel_faces": 1,
+          "relation": "braces"
+        }
+      ],
+      "witnesses": {
+        "0": [
+          {
+            "triangle_index": 0,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 2,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 3,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 8,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 9,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 10,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 11,
+            "part_index": 0
+          }
+        ],
+        "1": [
+          {
+            "triangle_index": 238,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 239,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 318,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 319,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 402,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 403,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 404,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 405,
+            "part_index": 0
+          }
+        ],
+        "2": [
+          {
+            "triangle_index": 34,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 35,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 62,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 63,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 126,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 127,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 156,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 157,
+            "part_index": 0
+          }
+        ],
+        "3": [
+          {
+            "triangle_index": 170,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 171,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 174,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 175,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 292,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 293,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 296,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 297,
+            "part_index": 0
+          }
+        ]
+      },
+      "all_regions_witnessed": true,
+      "elapsed_ms": 2759.3,
+      "roles_ok": true,
+      "signature_ok": true
+    },
+    {
+      "case": "bracket_welded_base_column_gusset",
+      "expected_roles": {
+        "bearing_surface": 1,
+        "mounted_column": 1,
+        "reinforcement": 1
+      },
+      "expected_signature": null,
+      "passed": true,
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.12,
+        "dims": [
+          20,
+          17,
+          13
+        ],
+        "occupied_cells": 710,
+        "resolution": 20
+      },
+      "primary_bearing_region": 0,
+      "signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "mounted_column": 1,
+          "reinforcement": 1
+        },
+        "relations": {
+          "bearing_surface | mounted_column | mounted_on": 1,
+          "bearing_surface | reinforcement | reinforces": 1,
+          "mounted_column | reinforcement | reinforces": 1
+        }
+      },
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.04,
+            2.04,
+            0.24
+          ],
+          "bbox_fill_ratio": 0.9446,
+          "cell_count": 546,
+          "centroid": [
+            0.004615,
+            0.02,
+            0.12
+          ],
+          "neighbors": [
+            1,
+            2
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 1,
+          "role": "mounted_column",
+          "size": [
+            0.36,
+            0.36,
+            1.44
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 108,
+          "centroid": [
+            0.02,
+            0.02,
+            0.72
+          ],
+          "neighbors": [
+            0,
+            2
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 2,
+          "role": "reinforcement",
+          "size": [
+            1.2,
+            0.12,
+            0.84
+          ],
+          "bbox_fill_ratio": 0.8,
+          "cell_count": 56,
+          "centroid": [
+            0.705714,
+            0.02,
+            0.407143
+          ],
+          "neighbors": [
+            0,
+            1
+          ],
+          "witness_triangles": 8
+        }
+      ],
+      "relations": [
+        {
+          "a": 0,
+          "b": 1,
+          "a_role": "bearing_surface",
+          "b_role": "mounted_column",
+          "shared_voxel_faces": 22,
+          "relation": "mounted_on"
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "a_role": "bearing_surface",
+          "b_role": "reinforcement",
+          "shared_voxel_faces": 28,
+          "relation": "reinforces"
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "a_role": "mounted_column",
+          "b_role": "reinforcement",
+          "shared_voxel_faces": 7,
+          "relation": "reinforces"
+        }
+      ],
+      "witnesses": {
+        "0": [
+          {
+            "triangle_index": 0,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 2,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 3,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 4,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 5,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 6,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 7,
+            "part_index": 0
+          }
+        ],
+        "1": [
+          {
+            "triangle_index": 54,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 55,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 95,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 102,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 103,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 136,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 137,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 197,
+            "part_index": 0
+          }
+        ],
+        "2": [
+          {
+            "triangle_index": 80,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 86,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 215,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 254,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 255,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 262,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 310,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 311,
+            "part_index": 0
+          }
+        ]
+      },
+      "all_regions_witnessed": true,
+      "elapsed_ms": 2771.41,
+      "roles_ok": true,
+      "signature_ok": true
+    },
+    {
+      "case": "lamp_welded_base_stem_head",
+      "expected_roles": {
+        "bearing_surface": 1,
+        "mounted_column": 1,
+        "mounted_mass": 1
+      },
+      "expected_signature": null,
+      "passed": true,
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.06,
+        "dims": [
+          20,
+          20,
+          20
+        ],
+        "occupied_cells": 1428,
+        "resolution": 20
+      },
+      "primary_bearing_region": 0,
+      "signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "mounted_column": 1,
+          "mounted_mass": 1
+        },
+        "relations": {
+          "bearing_surface | mounted_column | mounted_on": 1,
+          "mounted_column | mounted_mass | mounted_on": 1
+        }
+      },
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            1.2,
+            1.2,
+            0.12
+          ],
+          "bbox_fill_ratio": 0.96,
+          "cell_count": 768,
+          "centroid": [
+            0.0,
+            0.0,
+            0.06
+          ],
+          "neighbors": [
+            2
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 1,
+          "role": "mounted_mass",
+          "size": [
+            0.84,
+            0.36,
+            0.3
+          ],
+          "bbox_fill_ratio": 0.8095,
+          "cell_count": 340,
+          "centroid": [
+            0.0,
+            0.0,
+            1.05
+          ],
+          "neighbors": [
+            2
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 2,
+          "role": "mounted_column",
+          "size": [
+            0.24,
+            0.24,
+            1.2
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 320,
+          "centroid": [
+            0.0,
+            0.0,
+            0.6
+          ],
+          "neighbors": [
+            0,
+            1
+          ],
+          "witness_triangles": 8
+        }
+      ],
+      "relations": [
+        {
+          "a": 0,
+          "b": 2,
+          "a_role": "bearing_surface",
+          "b_role": "mounted_column",
+          "shared_voxel_faces": 32,
+          "relation": "mounted_on"
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "a_role": "mounted_mass",
+          "b_role": "mounted_column",
+          "shared_voxel_faces": 80,
+          "relation": "mounted_on"
+        }
+      ],
+      "witnesses": {
+        "0": [
+          {
+            "triangle_index": 0,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 2,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 3,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 4,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 5,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 6,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 7,
+            "part_index": 0
+          }
+        ],
+        "1": [
+          {
+            "triangle_index": 24,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 25,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 28,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 29,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 78,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 79,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 98,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 99,
+            "part_index": 0
+          }
+        ],
+        "2": [
+          {
+            "triangle_index": 20,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 21,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 22,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 23,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 42,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 43,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 44,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 45,
+            "part_index": 0
+          }
+        ]
+      },
+      "all_regions_witnessed": true,
+      "elapsed_ms": 1404.48,
+      "roles_ok": true,
+      "signature_ok": true
+    },
+    {
+      "case": "table_welded_plus_decorative_cube",
+      "expected_roles": {
+        "auxiliary_attachment": 1,
+        "bearing_surface": 1,
+        "connector_brace": 1,
+        "support_column": 2
+      },
+      "expected_signature": null,
+      "passed": true,
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.1,
+        "dims": [
+          20,
+          20,
+          15
+        ],
+        "occupied_cells": 921,
+        "resolution": 20
+      },
+      "primary_bearing_region": 0,
+      "signature": {
+        "roles": {
+          "auxiliary_attachment": 1,
+          "bearing_surface": 1,
+          "connector_brace": 1,
+          "support_column": 2
+        },
+        "relations": {
+          "auxiliary_attachment | bearing_surface | auxiliary_contact": 1,
+          "bearing_surface | support_column | supports": 2,
+          "connector_brace | support_column | braces": 2
+        }
+      },
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.0,
+            2.0,
+            0.2
+          ],
+          "bbox_fill_ratio": 0.9575,
+          "cell_count": 766,
+          "centroid": [
+            0.001175,
+            0.017885,
+            1.1
+          ],
+          "neighbors": [
+            1,
+            2,
+            3
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 1,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 48,
+          "centroid": [
+            -0.8,
+            -0.8,
+            0.6
+          ],
+          "neighbors": [
+            0,
+            4
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 2,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 48,
+          "centroid": [
+            0.8,
+            -0.8,
+            0.6
+          ],
+          "neighbors": [
+            0,
+            4
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 3,
+          "role": "auxiliary_attachment",
+          "size": [
+            0.3,
+            0.3,
+            0.5
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 45,
+          "centroid": [
+            -0.05,
+            -0.05,
+            1.25
+          ],
+          "neighbors": [
+            0
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 4,
+          "role": "connector_brace",
+          "size": [
+            1.4,
+            0.1,
+            0.1
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 14,
+          "centroid": [
+            0.0,
+            -0.85,
+            0.45
+          ],
+          "neighbors": [
+            1,
+            2
+          ],
+          "witness_triangles": 8
+        }
+      ],
+      "relations": [
+        {
+          "a": 0,
+          "b": 1,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 16,
+          "relation": "supports"
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 16,
+          "relation": "supports"
+        },
+        {
+          "a": 0,
+          "b": 3,
+          "a_role": "bearing_surface",
+          "b_role": "auxiliary_attachment",
+          "shared_voxel_faces": 24,
+          "relation": "auxiliary_contact"
+        },
+        {
+          "a": 1,
+          "b": 4,
+          "a_role": "support_column",
+          "b_role": "connector_brace",
+          "shared_voxel_faces": 1,
+          "relation": "braces"
+        },
+        {
+          "a": 2,
+          "b": 4,
+          "a_role": "support_column",
+          "b_role": "connector_brace",
+          "shared_voxel_faces": 1,
+          "relation": "braces"
+        }
+      ],
+      "witnesses": {
+        "0": [
+          {
+            "triangle_index": 0,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 2,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 3,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 8,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 9,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 10,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 11,
+            "part_index": 0
+          }
+        ],
+        "1": [
+          {
+            "triangle_index": 242,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 243,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 320,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 321,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 408,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 409,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 410,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 411,
+            "part_index": 0
+          }
+        ],
+        "2": [
+          {
+            "triangle_index": 34,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 35,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 62,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 63,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 126,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 127,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 158,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 159,
+            "part_index": 0
+          }
+        ],
+        "3": [
+          {
+            "triangle_index": 130,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 131,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 374,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 375,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 376,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 377,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 518,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 519,
+            "part_index": 0
+          }
+        ],
+        "4": [
+          {
+            "triangle_index": 172,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 173,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 176,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 177,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 294,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 295,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 298,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 299,
+            "part_index": 0
+          }
+        ]
+      },
+      "all_regions_witnessed": true,
+      "elapsed_ms": 3421.99,
+      "roles_ok": true,
+      "signature_ok": true
+    },
+    {
+      "case": "single_solid_slab_no_supports",
+      "expected_roles": {
+        "bearing_surface": 1
+      },
+      "expected_signature": null,
+      "passed": true,
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.1,
+        "dims": [
+          20,
+          20,
+          2
+        ],
+        "occupied_cells": 800,
+        "resolution": 20
+      },
+      "primary_bearing_region": 0,
+      "signature": {
+        "roles": {
+          "bearing_surface": 1
+        },
+        "relations": {}
+      },
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.0,
+            2.0,
+            0.2
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 800,
+          "centroid": [
+            0.0,
+            0.0,
+            0.1
+          ],
+          "neighbors": [],
+          "witness_triangles": 8
+        }
+      ],
+      "relations": [],
+      "witnesses": {
+        "0": [
+          {
+            "triangle_index": 0,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 2,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 3,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 4,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 5,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 6,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 7,
+            "part_index": 0
+          }
+        ]
+      },
+      "all_regions_witnessed": true,
+      "elapsed_ms": 346.45,
+      "roles_ok": true,
+      "signature_ok": true
+    }
+  ],
+  "counterfactual_rows": [
+    {
+      "case": "table_yaw90",
+      "expected_roles": {
+        "bearing_surface": 1,
+        "connector_brace": 1,
+        "support_column": 2
+      },
+      "expected_signature": null,
+      "passed": true,
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.1,
+        "dims": [
+          20,
+          20,
+          12
+        ],
+        "occupied_cells": 894,
+        "resolution": 20
+      },
+      "primary_bearing_region": 0,
+      "signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "connector_brace": 1,
+          "support_column": 2
+        },
+        "relations": {
+          "bearing_surface | support_column | supports": 2,
+          "connector_brace | support_column | braces": 2
+        }
+      },
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.0,
+            2.0,
+            0.2
+          ],
+          "bbox_fill_ratio": 0.98,
+          "cell_count": 784,
+          "centroid": [
+            -0.016327,
+            0.0,
+            1.1
+          ],
+          "neighbors": [
+            1,
+            2
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 1,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 48,
+          "centroid": [
+            0.8,
+            -0.8,
+            0.6
+          ],
+          "neighbors": [
+            0,
+            3
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 2,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 48,
+          "centroid": [
+            0.8,
+            0.8,
+            0.6
+          ],
+          "neighbors": [
+            0,
+            3
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 3,
+          "role": "connector_brace",
+          "size": [
+            0.1,
+            1.4,
+            0.1
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 14,
+          "centroid": [
+            0.85,
+            0.0,
+            0.45
+          ],
+          "neighbors": [
+            1,
+            2
+          ],
+          "witness_triangles": 8
+        }
+      ],
+      "relations": [
+        {
+          "a": 0,
+          "b": 1,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 16,
+          "relation": "supports"
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 16,
+          "relation": "supports"
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "a_role": "support_column",
+          "b_role": "connector_brace",
+          "shared_voxel_faces": 1,
+          "relation": "braces"
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "a_role": "support_column",
+          "b_role": "connector_brace",
+          "shared_voxel_faces": 1,
+          "relation": "braces"
+        }
+      ],
+      "witnesses": {
+        "0": [
+          {
+            "triangle_index": 0,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 2,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 3,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 8,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 9,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 10,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 11,
+            "part_index": 0
+          }
+        ],
+        "1": [
+          {
+            "triangle_index": 380,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 381,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 402,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 403,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 410,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 411,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 482,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 483,
+            "part_index": 0
+          }
+        ],
+        "2": [
+          {
+            "triangle_index": 62,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 63,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 64,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 65,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 156,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 157,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 158,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 159,
+            "part_index": 0
+          }
+        ],
+        "3": [
+          {
+            "triangle_index": 172,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 173,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 174,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 175,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 294,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 295,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 296,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 297,
+            "part_index": 0
+          }
+        ]
+      },
+      "all_regions_witnessed": true,
+      "elapsed_ms": 2272.42,
+      "roles_ok": true,
+      "signature_ok": true
+    },
+    {
+      "case": "table_uniform_scale_2.5",
+      "expected_roles": {
+        "bearing_surface": 1,
+        "connector_brace": 1,
+        "support_column": 2
+      },
+      "expected_signature": null,
+      "passed": true,
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.25,
+        "dims": [
+          20,
+          20,
+          12
+        ],
+        "occupied_cells": 894,
+        "resolution": 20
+      },
+      "primary_bearing_region": 0,
+      "signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "connector_brace": 1,
+          "support_column": 2
+        },
+        "relations": {
+          "bearing_surface | support_column | supports": 2,
+          "connector_brace | support_column | braces": 2
+        }
+      },
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            5.0,
+            5.0,
+            0.5
+          ],
+          "bbox_fill_ratio": 0.98,
+          "cell_count": 784,
+          "centroid": [
+            0.0,
+            0.040816,
+            2.75
+          ],
+          "neighbors": [
+            1,
+            2
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 1,
+          "role": "support_column",
+          "size": [
+            0.5,
+            0.5,
+            3.0
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 48,
+          "centroid": [
+            -2.0,
+            -2.0,
+            1.5
+          ],
+          "neighbors": [
+            0,
+            3
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 2,
+          "role": "support_column",
+          "size": [
+            0.5,
+            0.5,
+            3.0
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 48,
+          "centroid": [
+            2.0,
+            -2.0,
+            1.5
+          ],
+          "neighbors": [
+            0,
+            3
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 3,
+          "role": "connector_brace",
+          "size": [
+            3.5,
+            0.25,
+            0.25
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 14,
+          "centroid": [
+            0.0,
+            -2.125,
+            1.125
+          ],
+          "neighbors": [
+            1,
+            2
+          ],
+          "witness_triangles": 8
+        }
+      ],
+      "relations": [
+        {
+          "a": 0,
+          "b": 1,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 16,
+          "relation": "supports"
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 16,
+          "relation": "supports"
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "a_role": "support_column",
+          "b_role": "connector_brace",
+          "shared_voxel_faces": 1,
+          "relation": "braces"
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "a_role": "support_column",
+          "b_role": "connector_brace",
+          "shared_voxel_faces": 1,
+          "relation": "braces"
+        }
+      ],
+      "witnesses": {
+        "0": [
+          {
+            "triangle_index": 0,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 2,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 3,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 8,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 9,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 10,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 11,
+            "part_index": 0
+          }
+        ],
+        "1": [
+          {
+            "triangle_index": 238,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 239,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 318,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 319,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 402,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 403,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 404,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 405,
+            "part_index": 0
+          }
+        ],
+        "2": [
+          {
+            "triangle_index": 34,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 35,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 62,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 63,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 126,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 127,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 156,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 157,
+            "part_index": 0
+          }
+        ],
+        "3": [
+          {
+            "triangle_index": 170,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 171,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 174,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 175,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 292,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 293,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 296,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 297,
+            "part_index": 0
+          }
+        ]
+      },
+      "all_regions_witnessed": true,
+      "elapsed_ms": 6967.6,
+      "roles_ok": true,
+      "signature_ok": true
+    },
+    {
+      "case": "table_retriangulated",
+      "expected_roles": {
+        "bearing_surface": 1,
+        "connector_brace": 1,
+        "support_column": 2
+      },
+      "expected_signature": null,
+      "passed": true,
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.1,
+        "dims": [
+          20,
+          20,
+          12
+        ],
+        "occupied_cells": 894,
+        "resolution": 20
+      },
+      "primary_bearing_region": 0,
+      "signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "connector_brace": 1,
+          "support_column": 2
+        },
+        "relations": {
+          "bearing_surface | support_column | supports": 2,
+          "connector_brace | support_column | braces": 2
+        }
+      },
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.0,
+            2.0,
+            0.2
+          ],
+          "bbox_fill_ratio": 0.98,
+          "cell_count": 784,
+          "centroid": [
+            0.0,
+            0.016327,
+            1.1
+          ],
+          "neighbors": [
+            1,
+            2
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 1,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 48,
+          "centroid": [
+            -0.8,
+            -0.8,
+            0.6
+          ],
+          "neighbors": [
+            0,
+            3
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 2,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 48,
+          "centroid": [
+            0.8,
+            -0.8,
+            0.6
+          ],
+          "neighbors": [
+            0,
+            3
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 3,
+          "role": "connector_brace",
+          "size": [
+            1.4,
+            0.1,
+            0.1
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 14,
+          "centroid": [
+            0.0,
+            -0.85,
+            0.45
+          ],
+          "neighbors": [
+            1,
+            2
+          ],
+          "witness_triangles": 8
+        }
+      ],
+      "relations": [
+        {
+          "a": 0,
+          "b": 1,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 16,
+          "relation": "supports"
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 16,
+          "relation": "supports"
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "a_role": "support_column",
+          "b_role": "connector_brace",
+          "shared_voxel_faces": 1,
+          "relation": "braces"
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "a_role": "support_column",
+          "b_role": "connector_brace",
+          "shared_voxel_faces": 1,
+          "relation": "braces"
+        }
+      ],
+      "witnesses": {
+        "0": [
+          {
+            "triangle_index": 0,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 2,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 3,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 4,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 5,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 6,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 7,
+            "part_index": 0
+          }
+        ],
+        "1": [
+          {
+            "triangle_index": 714,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 715,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 716,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 717,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 718,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 719,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 954,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 955,
+            "part_index": 0
+          }
+        ],
+        "2": [
+          {
+            "triangle_index": 102,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 103,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 104,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 105,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 106,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 107,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 186,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 187,
+            "part_index": 0
+          }
+        ],
+        "3": [
+          {
+            "triangle_index": 510,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 511,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 512,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 513,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 514,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 515,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 522,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 523,
+            "part_index": 0
+          }
+        ]
+      },
+      "all_regions_witnessed": true,
+      "elapsed_ms": 5707.52,
+      "roles_ok": true,
+      "signature_ok": true
+    },
+    {
+      "case": "table_subdivided_1to4",
+      "expected_roles": {
+        "bearing_surface": 1,
+        "connector_brace": 1,
+        "support_column": 2
+      },
+      "expected_signature": null,
+      "passed": true,
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.1,
+        "dims": [
+          20,
+          20,
+          12
+        ],
+        "occupied_cells": 894,
+        "resolution": 20
+      },
+      "primary_bearing_region": 0,
+      "signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "connector_brace": 1,
+          "support_column": 2
+        },
+        "relations": {
+          "bearing_surface | support_column | supports": 2,
+          "connector_brace | support_column | braces": 2
+        }
+      },
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.0,
+            2.0,
+            0.2
+          ],
+          "bbox_fill_ratio": 0.98,
+          "cell_count": 784,
+          "centroid": [
+            0.0,
+            0.016327,
+            1.1
+          ],
+          "neighbors": [
+            1,
+            2
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 1,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 48,
+          "centroid": [
+            -0.8,
+            -0.8,
+            0.6
+          ],
+          "neighbors": [
+            0,
+            3
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 2,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 48,
+          "centroid": [
+            0.8,
+            -0.8,
+            0.6
+          ],
+          "neighbors": [
+            0,
+            3
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 3,
+          "role": "connector_brace",
+          "size": [
+            1.4,
+            0.1,
+            0.1
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 14,
+          "centroid": [
+            0.0,
+            -0.85,
+            0.45
+          ],
+          "neighbors": [
+            1,
+            2
+          ],
+          "witness_triangles": 8
+        }
+      ],
+      "relations": [
+        {
+          "a": 0,
+          "b": 1,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 16,
+          "relation": "supports"
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 16,
+          "relation": "supports"
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "a_role": "support_column",
+          "b_role": "connector_brace",
+          "shared_voxel_faces": 1,
+          "relation": "braces"
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "a_role": "support_column",
+          "b_role": "connector_brace",
+          "shared_voxel_faces": 1,
+          "relation": "braces"
+        }
+      ],
+      "witnesses": {
+        "0": [
+          {
+            "triangle_index": 0,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 2,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 3,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 4,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 5,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 6,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 7,
+            "part_index": 0
+          }
+        ],
+        "1": [
+          {
+            "triangle_index": 952,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 953,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 954,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 955,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 956,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 957,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 958,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 959,
+            "part_index": 0
+          }
+        ],
+        "2": [
+          {
+            "triangle_index": 136,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 137,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 138,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 139,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 140,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 141,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 142,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 143,
+            "part_index": 0
+          }
+        ],
+        "3": [
+          {
+            "triangle_index": 680,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 681,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 682,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 683,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 684,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 685,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 686,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 687,
+            "part_index": 0
+          }
+        ]
+      },
+      "all_regions_witnessed": true,
+      "elapsed_ms": 8116.92,
+      "roles_ok": true,
+      "signature_ok": true
+    },
+    {
+      "case": "table_delete_brace",
+      "expected_roles": {
+        "bearing_surface": 1,
+        "support_column": 2
+      },
+      "expected_signature": "no_connector_brace_after_deletion",
+      "passed": true,
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.1,
+        "dims": [
+          20,
+          20,
+          12
+        ],
+        "occupied_cells": 880,
+        "resolution": 20
+      },
+      "primary_bearing_region": 0,
+      "signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "support_column": 2
+        },
+        "relations": {
+          "bearing_surface | support_column | supports": 2
+        }
+      },
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.0,
+            2.0,
+            0.2
+          ],
+          "bbox_fill_ratio": 0.98,
+          "cell_count": 784,
+          "centroid": [
+            0.0,
+            0.016327,
+            1.1
+          ],
+          "neighbors": [
+            1,
+            2
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 1,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 48,
+          "centroid": [
+            -0.8,
+            -0.8,
+            0.6
+          ],
+          "neighbors": [
+            0
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 2,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 48,
+          "centroid": [
+            0.8,
+            -0.8,
+            0.6
+          ],
+          "neighbors": [
+            0
+          ],
+          "witness_triangles": 8
+        }
+      ],
+      "relations": [
+        {
+          "a": 0,
+          "b": 1,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 16,
+          "relation": "supports"
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 16,
+          "relation": "supports"
+        }
+      ],
+      "witnesses": {
+        "0": [
+          {
+            "triangle_index": 0,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 2,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 3,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 8,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 9,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 10,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 11,
+            "part_index": 0
+          }
+        ],
+        "1": [
+          {
+            "triangle_index": 230,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 231,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 302,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 303,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 388,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 389,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 390,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 391,
+            "part_index": 0
+          }
+        ],
+        "2": [
+          {
+            "triangle_index": 34,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 35,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 62,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 63,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 126,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 127,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 156,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 157,
+            "part_index": 0
+          }
+        ]
+      },
+      "all_regions_witnessed": true,
+      "elapsed_ms": 2388.69,
+      "roles_ok": true,
+      "signature_ok": true
+    },
+    {
+      "case": "table_yaw30_axis_aligned_limit",
+      "expected_roles": "signature_may_change",
+      "expected_signature": null,
+      "passed": true,
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.136603,
+        "dims": [
+          20,
+          20,
+          9
+        ],
+        "occupied_cells": 467,
+        "resolution": 20
+      },
+      "primary_bearing_region": 0,
+      "signature": {
+        "roles": {
+          "auxiliary": 2,
+          "bearing_surface": 1,
+          "body": 5,
+          "support_column": 2
+        },
+        "relations": {
+          "auxiliary | support_column | auxiliary_contact": 2,
+          "bearing_surface | support_column | supports": 2
+        }
+      },
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.595448,
+            2.595448,
+            0.273205
+          ],
+          "bbox_fill_ratio": 0.5817,
+          "cell_count": 420,
+          "centroid": [
+            -0.011709,
+            0.021466,
+            1.09282
+          ],
+          "neighbors": [
+            1,
+            2
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 1,
+          "role": "support_column",
+          "size": [
+            0.136603,
+            0.273205,
+            1.229423
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 18,
+          "centroid": [
+            -0.341506,
+            -1.09282,
+            0.614711
+          ],
+          "neighbors": [
+            0,
+            5
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 2,
+          "role": "support_column",
+          "size": [
+            0.273205,
+            0.136603,
+            1.229423
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 18,
+          "centroid": [
+            1.09282,
+            -0.341506,
+            0.614711
+          ],
+          "neighbors": [
+            0,
+            6
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 3,
+          "role": "body",
+          "size": [
+            0.273205,
+            0.136603,
+            0.136603
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 2,
+          "centroid": [
+            0.136603,
+            -0.887917,
+            0.478109
+          ],
+          "neighbors": [],
+          "witness_triangles": 8
+        },
+        {
+          "id": 4,
+          "role": "body",
+          "size": [
+            0.273205,
+            0.136603,
+            0.136603
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 2,
+          "centroid": [
+            0.409808,
+            -0.751314,
+            0.478109
+          ],
+          "neighbors": [],
+          "witness_triangles": 8
+        },
+        {
+          "id": 5,
+          "role": "auxiliary",
+          "size": [
+            0.136603,
+            0.136603,
+            0.273205
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 2,
+          "centroid": [
+            -0.341506,
+            -1.297724,
+            1.09282
+          ],
+          "neighbors": [
+            1
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 6,
+          "role": "auxiliary",
+          "size": [
+            0.136603,
+            0.136603,
+            0.273205
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 2,
+          "centroid": [
+            1.297724,
+            -0.341506,
+            1.09282
+          ],
+          "neighbors": [
+            2
+          ],
+          "witness_triangles": 8
+        },
+        {
+          "id": 7,
+          "role": "body",
+          "size": [
+            0.136603,
+            0.136603,
+            0.136603
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 1,
+          "centroid": [
+            -0.068301,
+            -1.024519,
+            0.478109
+          ],
+          "neighbors": [],
+          "witness_triangles": 7
+        },
+        {
+          "id": 8,
+          "role": "body",
+          "size": [
+            0.136603,
+            0.136603,
+            0.136603
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 1,
+          "centroid": [
+            0.614711,
+            -0.614711,
+            0.478109
+          ],
+          "neighbors": [],
+          "witness_triangles": 7
+        },
+        {
+          "id": 9,
+          "role": "body",
+          "size": [
+            0.136603,
+            0.136603,
+            0.136603
+          ],
+          "bbox_fill_ratio": 1.0,
+          "cell_count": 1,
+          "centroid": [
+            0.887917,
+            -0.478109,
+            0.478109
+          ],
+          "neighbors": [],
+          "witness_triangles": 7
+        }
+      ],
+      "relations": [
+        {
+          "a": 0,
+          "b": 1,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 10,
+          "relation": "supports"
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "a_role": "bearing_surface",
+          "b_role": "support_column",
+          "shared_voxel_faces": 10,
+          "relation": "supports"
+        },
+        {
+          "a": 1,
+          "b": 5,
+          "a_role": "support_column",
+          "b_role": "auxiliary",
+          "shared_voxel_faces": 2,
+          "relation": "auxiliary_contact"
+        },
+        {
+          "a": 2,
+          "b": 6,
+          "a_role": "support_column",
+          "b_role": "auxiliary",
+          "shared_voxel_faces": 2,
+          "relation": "auxiliary_contact"
+        }
+      ],
+      "witnesses": {
+        "0": [
+          {
+            "triangle_index": 0,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 2,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 3,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 4,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 5,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 6,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 7,
+            "part_index": 0
+          }
+        ],
+        "1": [
+          {
+            "triangle_index": 88,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 236,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 238,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 239,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 316,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 318,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 319,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 378,
+            "part_index": 0
+          }
+        ],
+        "2": [
+          {
+            "triangle_index": 32,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 33,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 63,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 64,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 65,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 124,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 125,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 133,
+            "part_index": 0
+          }
+        ],
+        "3": [
+          {
+            "triangle_index": 954,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 955,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 956,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 958,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 959,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1151,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1155,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 2260,
+            "part_index": 0
+          }
+        ],
+        "4": [
+          {
+            "triangle_index": 172,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 173,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 174,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 175,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 292,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 293,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 294,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 295,
+            "part_index": 0
+          }
+        ],
+        "5": [
+          {
+            "triangle_index": 738,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 739,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 740,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 741,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 742,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 743,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 796,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 940,
+            "part_index": 0
+          }
+        ],
+        "6": [
+          {
+            "triangle_index": 70,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 71,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 72,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 73,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 74,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 75,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 132,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 329,
+            "part_index": 0
+          }
+        ],
+        "7": [
+          {
+            "triangle_index": 826,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1296,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1297,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1298,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1299,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1300,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1301,
+            "part_index": 0
+          }
+        ],
+        "8": [
+          {
+            "triangle_index": 604,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1324,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1325,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1326,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1327,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1328,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1329,
+            "part_index": 0
+          }
+        ],
+        "9": [
+          {
+            "triangle_index": 886,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 888,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1590,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1592,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1593,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1594,
+            "part_index": 0
+          },
+          {
+            "triangle_index": 1595,
+            "part_index": 0
+          }
+        ]
+      },
+      "all_regions_witnessed": true,
+      "elapsed_ms": 2594.87,
+      "roles_ok": false,
+      "signature_ok": false,
+      "note": "30-degree yaw breaks axis-aligned voxel columns; boundary recorded, not treated as success"
+    }
+  ],
+  "known_models": [
+    {
+      "group": "known",
+      "course": "chair",
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.158919,
+        "dims": [
+          13,
+          15,
+          16
+        ],
+        "occupied_cells": 447,
+        "resolution": 16
+      },
+      "primary_bearing": 0,
+      "has_primary_bearing": true,
+      "region_count": 8,
+      "role_counts": {
+        "auxiliary": 1,
+        "auxiliary_attachment": 1,
+        "auxiliary_plate": 1,
+        "bearing_surface": 1,
+        "support_column": 4
+      },
+      "relation_count": 11,
+      "relation_types": {
+        "auxiliary_contact": 5,
+        "contact": 2,
+        "supports": 4
+      },
+      "witnessed_regions": 8,
+      "all_regions_witnessed": true,
+      "elapsed_ms": 91.38
+    },
+    {
+      "group": "known",
+      "course": "desk",
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.1,
+        "dims": [
+          16,
+          11,
+          8
+        ],
+        "occupied_cells": 264,
+        "resolution": 16
+      },
+      "primary_bearing": 0,
+      "has_primary_bearing": true,
+      "region_count": 7,
+      "role_counts": {
+        "bearing_surface": 1,
+        "body": 4,
+        "connector_brace": 2
+      },
+      "relation_count": 7,
+      "relation_types": {
+        "contact": 7
+      },
+      "witnessed_regions": 7,
+      "all_regions_witnessed": true,
+      "elapsed_ms": 64.59
+    },
+    {
+      "group": "known",
+      "course": "nightstand",
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.037813,
+        "dims": [
+          13,
+          16,
+          15
+        ],
+        "occupied_cells": 586,
+        "resolution": 16
+      },
+      "primary_bearing": 0,
+      "has_primary_bearing": true,
+      "region_count": 6,
+      "role_counts": {
+        "auxiliary": 1,
+        "bearing_surface": 1,
+        "body": 2,
+        "connector_brace": 2
+      },
+      "relation_count": 4,
+      "relation_types": {
+        "contact": 4
+      },
+      "witnessed_regions": 6,
+      "all_regions_witnessed": true,
+      "elapsed_ms": 319.09
+    },
+    {
+      "group": "known",
+      "course": "cup",
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.19625,
+        "dims": [
+          16,
+          11,
+          11
+        ],
+        "occupied_cells": 256,
+        "resolution": 16
+      },
+      "primary_bearing": 0,
+      "has_primary_bearing": true,
+      "region_count": 13,
+      "role_counts": {
+        "auxiliary": 1,
+        "bearing_surface": 1,
+        "mounted_column": 10,
+        "mounted_mass": 1
+      },
+      "relation_count": 11,
+      "relation_types": {
+        "mounted_on": 11
+      },
+      "witnessed_regions": 13,
+      "all_regions_witnessed": true,
+      "elapsed_ms": 305.15
+    },
+    {
+      "group": "known",
+      "course": "lamp",
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.132451,
+        "dims": [
+          14,
+          14,
+          16
+        ],
+        "occupied_cells": 132,
+        "resolution": 16
+      },
+      "primary_bearing": 0,
+      "has_primary_bearing": true,
+      "region_count": 25,
+      "role_counts": {
+        "auxiliary": 23,
+        "bearing_surface": 1,
+        "mounted_column": 1
+      },
+      "relation_count": 1,
+      "relation_types": {
+        "mounted_on": 1
+      },
+      "witnessed_regions": 25,
+      "all_regions_witnessed": true,
+      "elapsed_ms": 474.85
+    },
+    {
+      "group": "known",
+      "course": "shelf",
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.075,
+        "dims": [
+          11,
+          4,
+          16
+        ],
+        "occupied_cells": 144,
+        "resolution": 16
+      },
+      "primary_bearing": 2,
+      "has_primary_bearing": true,
+      "region_count": 3,
+      "role_counts": {
+        "bearing_surface": 1,
+        "connector_brace": 1,
+        "support_column": 1
+      },
+      "relation_count": 2,
+      "relation_types": {
+        "braces": 1,
+        "supports": 1
+      },
+      "witnessed_regions": 3,
+      "all_regions_witnessed": true,
+      "elapsed_ms": 15.37
+    },
+    {
+      "group": "known",
+      "course": "bow",
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.185938,
+        "dims": [
+          16,
+          3,
+          11
+        ],
+        "occupied_cells": 114,
+        "resolution": 16
+      },
+      "primary_bearing": null,
+      "has_primary_bearing": false,
+      "region_count": 3,
+      "role_counts": {
+        "auxiliary": 1,
+        "body": 2
+      },
+      "relation_count": 2,
+      "relation_types": {
+        "auxiliary_contact": 2
+      },
+      "witnessed_regions": 3,
+      "all_regions_witnessed": true,
+      "elapsed_ms": 162.52
+    },
+    {
+      "group": "known",
+      "course": "goblet",
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.116189,
+        "dims": [
+          11,
+          11,
+          16
+        ],
+        "occupied_cells": 63,
+        "resolution": 16
+      },
+      "primary_bearing": null,
+      "has_primary_bearing": false,
+      "region_count": 27,
+      "role_counts": {
+        "auxiliary": 7,
+        "body": 20
+      },
+      "relation_count": 0,
+      "relation_types": {},
+      "witnessed_regions": 27,
+      "all_regions_witnessed": true,
+      "elapsed_ms": 1182.72
+    }
+  ],
+  "blind_models": [
+    {
+      "group": "blind",
+      "course": "cable-tray",
+      "applicability": "no_watertight_interior_sampled",
+      "grid": null,
+      "primary_bearing": null,
+      "has_primary_bearing": false,
+      "region_count": 0,
+      "role_counts": {},
+      "relation_count": 0,
+      "relation_types": {},
+      "witnessed_regions": 0,
+      "all_regions_witnessed": false,
+      "elapsed_ms": 1.67
+    },
+    {
+      "group": "blind",
+      "course": "dual-axis-lamp",
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.023591,
+        "dims": [
+          15,
+          16,
+          16
+        ],
+        "occupied_cells": 317,
+        "resolution": 16
+      },
+      "primary_bearing": 1,
+      "has_primary_bearing": true,
+      "region_count": 3,
+      "role_counts": {
+        "bearing_surface": 1,
+        "mounted_column": 1,
+        "mounted_mass": 1
+      },
+      "relation_count": 2,
+      "relation_types": {
+        "mounted_on": 2
+      },
+      "witnessed_regions": 3,
+      "all_regions_witnessed": true,
+      "elapsed_ms": 50.72
+    },
+    {
+      "group": "blind",
+      "course": "folding-stand",
+      "applicability": "single_or_merged_closed_mesh_interior",
+      "grid": {
+        "step": 0.03375,
+        "dims": [
+          11,
+          16,
+          14
+        ],
+        "occupied_cells": 176,
+        "resolution": 16
+      },
+      "primary_bearing": 0,
+      "has_primary_bearing": true,
+      "region_count": 1,
+      "role_counts": {
+        "bearing_surface": 1
+      },
+      "relation_count": 0,
+      "relation_types": {},
+      "witnessed_regions": 1,
+      "all_regions_witnessed": true,
+      "elapsed_ms": 14.77
+    }
+  ]
+}
