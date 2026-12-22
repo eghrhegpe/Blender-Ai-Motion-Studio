@@ -21,19 +21,19 @@
 
 | 模型 | 操作 | 结果 | 三角面变化 | 分析分量 | 耗时 ms | 壁厚状态（同基线） | 变化键 |
 |---|---|:--:|---|---:|---:|---|---|
-| synthetic_table | retriangulate_triangle_centroid_fan | PASS | 48→144 | 4→4 | 14.866 | pass | - |
-| synthetic_table | subdivide_each_triangle_1_to_4 | PASS | 48→192 | 4→4 | 12.977 | pass | - |
-| synthetic_table | voxel_remesh_parts_res_0.1 | PASS | 48→2420 | 4→4 | 58.577 | pass | - |
-| chair | retriangulate_triangle_centroid_fan | PASS | 144→432 | 6→6 | 20.369 | pass | - |
-| chair | subdivide_each_triangle_1_to_4 | PASS | 144→576 | 6→6 | 19.067 | pass | - |
-| desk | retriangulate_triangle_centroid_fan | PASS | 304→912 | 8→8 | 114.567 | pass | - |
-| desk | subdivide_each_triangle_1_to_4 | PASS | 304→1216 | 8→8 | 77.177 | pass | - |
-| nightstand | retriangulate_triangle_centroid_fan | PASS | 200→600 | 4→4 | 231.594 | pass | - |
-| nightstand | subdivide_each_triangle_1_to_4 | PASS | 200→800 | 4→4 | 96.086 | pass | - |
-| lamp | retriangulate_triangle_centroid_fan | PASS | 4724→14172 | 4→4 | 623.618 | fail | - |
-| lamp | subdivide_each_triangle_1_to_4 | PASS | 4724→18896 | 4→4 | 566.13 | fail | - |
-| shelf | retriangulate_triangle_centroid_fan | PASS | 120→360 | 6→6 | 37.377 | fail | - |
-| shelf | subdivide_each_triangle_1_to_4 | PASS | 120→480 | 6→6 | 38.852 | fail | - |
+| synthetic_table | retriangulate_triangle_centroid_fan | PASS | 48→144 | 4→4 | 13.844 | pass | - |
+| synthetic_table | subdivide_each_triangle_1_to_4 | PASS | 48→192 | 4→4 | 12.898 | pass | - |
+| synthetic_table | voxel_remesh_parts_res_0.1 | PASS | 48→2420 | 4→4 | 82.094 | pass | - |
+| chair | retriangulate_triangle_centroid_fan | PASS | 144→432 | 6→6 | 19.961 | pass | - |
+| chair | subdivide_each_triangle_1_to_4 | PASS | 144→576 | 6→6 | 21.201 | pass | - |
+| desk | retriangulate_triangle_centroid_fan | PASS | 304→912 | 8→8 | 106.724 | pass | - |
+| desk | subdivide_each_triangle_1_to_4 | PASS | 304→1216 | 8→8 | 59.616 | pass | - |
+| nightstand | retriangulate_triangle_centroid_fan | PASS | 200→600 | 4→4 | 232.105 | pass | - |
+| nightstand | subdivide_each_triangle_1_to_4 | PASS | 200→800 | 4→4 | 89.861 | pass | - |
+| lamp | retriangulate_triangle_centroid_fan | PASS | 4724→14172 | 4→4 | 749.976 | fail | - |
+| lamp | subdivide_each_triangle_1_to_4 | PASS | 4724→18896 | 4→4 | 548.849 | fail | - |
+| shelf | retriangulate_triangle_centroid_fan | PASS | 120→360 | 6→6 | 35.314 | fail | - |
+| shelf | subdivide_each_triangle_1_to_4 | PASS | 120→480 | 6→6 | 58.318 | fail | - |
 
 结论：只要连通分量与对象边界仍在，三角化/细分等拓扑表示变化不改变角色结论；体素重网格如果各自保持部件边界也稳定。表中耗时仅为单次参照（lamp 三角面增至 3–4 倍时约 0.6s），本轮不做性能优化或门禁。与第 1 组对照，真正的瓶颈是连通分量与结构部件的错位，而不是三角面拓扑本身。
 
@@ -64,7 +64,7 @@
 
 重力与固有结构必须分开看：共转 up 检验体坐标固有语义；固定世界 up 检验重力相对支撑。当前分析器只有一个坐标系，不能同时分别报告两者。固定世界 up 下倾斜桌子的“承载能力下降”本身可能是诚实的重力评价，但 synthetic_table 的 rx45 把桌面错认成横梁（bearing=3），其余多数变成全结构不适用，说明当前缺少与重力无关的固有结构关系层。
 
-- 悬挂结构：结构状态 `{'bearing_surface': 'pass', 'support_structure': 'fail', 'part_connection': 'fail', 'grounding': 'fail'}`；识别为受支撑=False；边界：支撑模型只寻找承载面下方接地支撑，不含上方悬挂受拉构件。
+- 悬挂结构：结构状态 `{'bearing_surface': 'pass', 'support_structure': 'not_applicable', 'part_connection': 'not_applicable', 'grounding': 'not_applicable'}`；识别为受支撑=False；边界：支撑模型只寻找承载面下方接地支撑，不含上方悬挂受拉构件；无独立下方支撑时显式标记 not_applicable 而不是 fail。
 - 倾斜支撑：状态 `{'base_geometry_health': 'pass', 'local_thickness': 'pass', 'local_wall_thickness': 'pass', 'bearing_surface': 'pass', 'support_structure': 'pass', 'grounding': 'pass', 'part_connection': 'pass'}`；接触关系 `['touching', 'touching', 'touching', 'touching']`；通过=True。倾斜但真正接触板/地面的腿仍可由精确三角面接触识别。
 
 ## 4. 真实结构与网格碎片 / 装饰 / 分段部件

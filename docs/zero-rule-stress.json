@@ -1,7 +1,7 @@
 {
  "tested_code_sha256": {
   "engine/zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
-  "engine/zero_rule_l2.py": "f012db163c0f107f7c80da65f26789a434a4f3ac21ee449485a86d0462467b4a",
+  "engine/zero_rule_l2.py": "3abc9c4af8718b39f4e7360fe53699f7fb3116245999e331703be9717821fe04",
   "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
   "scripts/zero_rule_shadow.py": "990388dc88efabf8398f1e82868d58bfb11f6736ba0aacce2cc06bb12be3b84b",
   "scripts/zero_rule_stress.py": "7f72a6801a0d4e8d1d90d8ffccf7a7170539c252f1cb6f24bd6f83974c5456b5",
@@ -56,7 +56,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 18.4589,
+    "elapsed_ms": 19.4168,
     "course": "chair"
    },
    {
@@ -91,7 +91,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 12.596,
+    "elapsed_ms": 13.0863,
     "course": "chair"
    },
    {
@@ -126,7 +126,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 12.9935,
+    "elapsed_ms": 13.0621,
     "course": "chair"
    },
    {
@@ -161,7 +161,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 12.7786,
+    "elapsed_ms": 13.5265,
     "course": "chair"
    },
    {
@@ -196,7 +196,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 18.3441,
+    "elapsed_ms": 12.9782,
     "course": "chair"
    },
    {
@@ -231,7 +231,7 @@
      -0.484953,
      0.873628
     ],
-    "elapsed_ms": 31.1397,
+    "elapsed_ms": 34.2349,
     "course": "chair"
    },
    {
@@ -266,7 +266,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 30.7532,
+    "elapsed_ms": 30.47,
     "course": "desk"
    },
    {
@@ -301,7 +301,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 19.3579,
+    "elapsed_ms": 19.6389,
     "course": "desk"
    },
    {
@@ -336,7 +336,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 19.8488,
+    "elapsed_ms": 19.6681,
     "course": "desk"
    },
    {
@@ -371,7 +371,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 19.3303,
+    "elapsed_ms": 20.3292,
     "course": "desk"
    },
    {
@@ -406,7 +406,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 20.0137,
+    "elapsed_ms": 19.5848,
     "course": "desk"
    },
    {
@@ -441,7 +441,7 @@
      -0.484953,
      0.873628
     ],
-    "elapsed_ms": 221.673,
+    "elapsed_ms": 224.4278,
     "course": "desk"
    },
    {
@@ -476,7 +476,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 12.1272,
+    "elapsed_ms": 12.9616,
     "course": "nightstand"
    },
    {
@@ -511,7 +511,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 39.3098,
+    "elapsed_ms": 36.5984,
     "course": "nightstand"
    },
    {
@@ -546,7 +546,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 37.1169,
+    "elapsed_ms": 36.4049,
     "course": "nightstand"
    },
    {
@@ -581,7 +581,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 37.6239,
+    "elapsed_ms": 37.2904,
     "course": "nightstand"
    },
    {
@@ -616,7 +616,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 36.9567,
+    "elapsed_ms": 36.8896,
     "course": "nightstand"
    },
    {
@@ -651,7 +651,7 @@
      -0.484953,
      0.873628
     ],
-    "elapsed_ms": 159.4358,
+    "elapsed_ms": 153.2463,
     "course": "nightstand"
    }
   ]

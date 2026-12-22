@@ -247,8 +247,28 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
     support_rows = [{"part": g["part"], "members": g["members"],
                      "bottom_z": g["bottom_z"], "top_z": g["top_z"]}
                     for g in support_groups]
+    # A horizontal plate can itself be the scene's lowest component (a lamp
+    # base, a single-piece tray, or a base with parts mounted above it).  The
+    # below-bearing support check then has no separate grounded support to
+    # inspect; report not_applicable instead of manufacturing a failure.
+    self_grounded_no_support = bool(
+        bearing is not None and not support_groups
+        and abs(bearing["height_lo"] - ground_height) <= ground_tol)
+    structural_na = bool(bearing is None or self_grounded_no_support)
+    structural_applicability = (
+        "no_horizontal_bearing" if bearing is None
+        else ("bearing_is_ground_contact_without_separate_supports"
+              if self_grounded_no_support else "applicable"))
+    support_unc_extra = []
+    if bearing is None:
+        support_unc_extra.append("no horizontal bearing candidate; structural support roles are not applicable")
+    elif self_grounded_no_support:
+        support_unc_extra.append(
+            "selected horizontal plate is itself at the scene ground level and no separate grounded "
+            "support member exists below it; below-bearing support check is not applicable "
+            "(plate may be a base, a suspended member, or a single-piece shape)")
 
-    structural_status = "not_applicable" if bearing is None else (
+    structural_status = "not_applicable" if structural_na else (
         "pass" if (support_groups and bearing is not None) else "fail")
     suggestions.append(_suggestion(
         "support_structure",
@@ -257,30 +277,36 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
         ["ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
          "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
          "roles describe geometric relations only; design intent is not inferred"]
-        + (["no horizontal bearing candidate; structural support roles are not applicable"] if bearing is None else []),
+        + support_unc_extra,
         {"bearing": bearing_label, "bearing_group": sorted(bearing_labels),
          "ground_z": round(ground_height, 6),
          "ground_tolerance": round(ground_tol, 6), "supports": support_rows,
          "auxiliary_parts": sorted(auxiliary_parts),
-         "applicability": "applicable" if bearing is not None else "no_horizontal_bearing"},
+         "applicability": structural_applicability},
         ",".join(g["part"] for g in support_groups),
         status=structural_status,
     ))
 
     grounding_ok = bool(support_groups) and all(
         abs(row["bottom_z"] - ground_height) <= ground_tol for row in support_rows)
-    grounding_status = "not_applicable" if bearing is None else ("pass" if grounding_ok else "fail")
+    grounding_status = "not_applicable" if structural_na else ("pass" if grounding_ok else "fail")
+    grounding_unc_extra = []
+    if bearing is None:
+        grounding_unc_extra.append("no horizontal bearing candidate; grounding role check is not applicable")
+    elif self_grounded_no_support:
+        grounding_unc_extra.append("no separate grounded support member; grounding role check is not applicable")
     suggestions.append(_suggestion(
         "grounding", grounding_ok,
         0.86 if support_groups else 0.35,
         ["checks primary support assembly bottom heights only; does not inspect local foot faces",
          "distant auxiliary parts are excluded from ground reference and listed in evidence"]
-        + (["no horizontal bearing candidate; grounding role check is not applicable"] if bearing is None else []),
+        + grounding_unc_extra,
         {"ground_z": round(ground_height, 6), "tolerance": round(ground_tol, 6),
          "excluded_distant_parts": sorted(auxiliary_parts),
          "max_bottom_deviation": round(max((abs(r["bottom_z"] - ground_height) for r in support_rows),
                                            default=0.0), 6),
-         "supports": [r["part"] for r in support_rows]},
+         "supports": [r["part"] for r in support_rows],
+         "applicability": structural_applicability},
         ",".join(r["part"] for r in support_rows if abs(r["bottom_z"] - ground_height) > ground_tol),
         status=grounding_status,
     ))
@@ -417,9 +443,11 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
         unc.append("deep embedding detected; not automatically a defect without design intent")
     if contained_concerns:
         unc.append("full solid containment detected; no surface contact is shared and intent is not inferred")
-    connection_status = "not_applicable" if bearing is None else ("pass" if connection_ok else "fail")
+    connection_status = "not_applicable" if structural_na else ("pass" if connection_ok else "fail")
     if bearing is None:
         unc.append("no horizontal bearing candidate; support-to-bearing connection check is not applicable")
+    elif self_grounded_no_support:
+        unc.append("no separate support member to check against the bearing; connection check is not applicable")
     suggestions.append(_suggestion(
         "part_connection", connection_ok,
         0.84 if bearing_group and support_groups else 0.3,
@@ -432,7 +460,8 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
          "contained_supports": contained_concerns,
          "shallow_penetration_supports": shallow_contacts,
          "near_gap_threshold": round(NEAR_GAP_FACTOR * contact_tol, 6),
-         "max_gap_ratio": round(max((g["gap_ratio"] for g in gaps), default=0.0), 4)},
+         "max_gap_ratio": round(max((g["gap_ratio"] for g in gaps), default=0.0), 4),
+         "applicability": structural_applicability},
         ",".join(disconnected),
         status=connection_status,
     ))

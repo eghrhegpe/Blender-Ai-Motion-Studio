@@ -54,8 +54,10 @@ class ZeroRuleRound6Tests(unittest.TestCase):
     def test_hanging_and_slanted_supports(self):
         hang = zsh.analyze_parts(r6.suspended_board_parts())
         by = r6._by_code(hang)
-        self.assertEqual(by["support_structure"]["status"], "fail")
+        self.assertEqual(by["support_structure"]["status"], "not_applicable")
         self.assertFalse(all(by[c]["status"] == "pass" for c in r6.STRUCTURAL_CODES))
+        self.assertEqual(by["support_structure"]["evidence"]["applicability"],
+                         "bearing_is_ground_contact_without_separate_supports")
         slant = zsh.analyze_parts(r6.slanted_table_parts())
         sby = r6._by_code(slant)
         self.assertTrue(all(sby[c]["status"] == "pass" for c in r6.STRUCTURAL_CODES))

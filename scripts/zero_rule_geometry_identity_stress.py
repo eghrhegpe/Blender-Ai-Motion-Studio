@@ -358,7 +358,7 @@ def posture_experiment(base_root):
             "structural_status": {c: hang_states.get(c) for c in STRUCTURAL_CODES},
             "suspension_recognized_as_supported": all(
                 hang_states.get(c) == "pass" for c in STRUCTURAL_CODES),
-            "limitation": "支撑模型只寻找承载面下方接地支撑，不含上方悬挂受拉构件",
+            "limitation": "支撑模型只寻找承载面下方接地支撑，不含上方悬挂受拉构件；无独立下方支撑时显式标记 not_applicable 而不是 fail",
         },
         "slanted_supports": {
             "states": _states(slant_res),
