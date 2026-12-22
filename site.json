@@ -10,20 +10,24 @@
   "base_url": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio",
   "repository": "eghrhegpe/Blender-Ai-Motion-Studio",
   "home": {
-    "eyebrow": "Blender AI Motion Studio · 3D 建模教学",
+    "eyebrow": "Blender AI Motion Studio · 真实建模过程教学",
     "headline": "让每一次建模操作，都成为看得见的进步。",
-    "subheadline": "从 Blender 基础操作到完整 3D 作品。通过真实建模过程、逐步跟练与几何验证，理解模型是怎么做出来的。",
+    "subheadline": "不是只看成品或背快捷键：每一步都来自 Blender 的真实执行——能回看几何变化、在线跟练、用检查清单验证结构。",
     "hero_image": "docs/media/covers/goblet.webp",
     "hero_alt": "高脚花器课程真实渲染成品",
     "hero_caption": "真实课程成品 · 高脚花器（薄壳版）· 35 步",
     "ctas": [
       {
-        "label": "开始学习",
-        "target": "paths"
+        "label": "进入跟练中心",
+        "target": "practice"
       },
       {
         "label": "浏览课程",
         "target": "courses"
+      },
+      {
+        "label": "学习路线",
+        "target": "paths"
       },
       {
         "label": "界面预览",
@@ -79,7 +83,60 @@
       "furniture": "lamp",
       "vessel": "cup",
       "apparel": "tshirt-d"
-    }
+    },
+    "showcase_title": "从真实作品出发选课",
+    "showcase_lead": "每张卡片都是一件真实渲染的成品：难度、步数与学习成果从课程源实时派生，方法是选出来的，不是背出来的。",
+    "compare": {
+      "title": "不是背快捷键，是看懂几何怎么变",
+      "lead": "同一件作品从初始形态到最终几何，每一步都来自 Blender 的真实执行；下面都是课程里的真实画面，不是设计稿。",
+      "strip": {
+        "title": "蝴蝶结：从长方体到最终几何",
+        "note": "真实课程画面截帧 · 第 8 → 11 → 78 步",
+        "frames": [
+          {
+            "image": "docs/media/showcase/bow-step08.webp",
+            "step": "08 / 78",
+            "label": "起形：压出长方体"
+          },
+          {
+            "image": "docs/media/showcase/bow-step11.webp",
+            "step": "11 / 78",
+            "label": "塑形：收腰 + 二级细分"
+          },
+          {
+            "image": "docs/media/covers/bow.webp",
+            "step": "78 / 78",
+            "label": "最终几何：蝴蝶结"
+          }
+        ]
+      },
+      "sheet": {
+        "badge": "真实操作画面 · 6 个阶段",
+        "title": "JK 百褶裙：6 步看懂褶是怎么长出来的",
+        "image": "docs/media/showcase/skirt-process.webp",
+        "alt": "JK 百褶裙六个真实操作阶段的界面截帧",
+        "note": "间隔式弃选 → 选中的 16 点内收 → 沿 Z 向下挤出 → 放大下摆 → 正视图检查 → 阶段结果 · 16 褶 A 字裙",
+        "course": "skirt"
+      }
+    },
+    "practice_title": "打开页面，直接跟练",
+    "practice_lead": "左侧操作演示，右侧同步三维模型，下方时间线与逐步操作：看清这一步到底改了什么。",
+    "practice_alt": "T 恤 D 跟练页真实界面：操作演示、同步 3D 与步骤时间线",
+    "practice_features": [
+      {
+        "title": "左侧操作演示",
+        "text": "按键与鼠标动作逐帧回看，跟着按就能做。"
+      },
+      {
+        "title": "右侧同步 3D",
+        "text": "真实几何，可旋转、切线框、对照操作前后。"
+      },
+      {
+        "title": "底部时间线",
+        "text": "逐步跳转，随时停在任意一步反复看。"
+      }
+    ],
+    "projects_title": "学完之后，独立完成一件作品"
   },
   "nav": [
     {

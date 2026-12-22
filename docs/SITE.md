@@ -49,6 +49,20 @@ python scripts/course_artifacts.py verify --manifest artifacts.index.json --asse
 | `site-manifest.json` | 所有输入、输出与 `mirror` 状态的 SHA-256 | 无时间戳，重复构建逐字节一致 |
 | `404.html` / `sitemap.xml` / `robots.txt` | 站点首页 / 入口页 / 所有 HTML（不含 404）+ `base_url` | sitemap 覆盖新门户全部页面 |
 
+## 首页五屏视觉结构
+
+首页（`index.html`）由 `render_home` 从 `site.json.home` + catalog + 课程源 + `courses/projects.json` 派生，无脚本、无外部依赖、只引用仓库内小图：
+
+| 屏 | 锚点 | 内容 | 事实源 |
+| --- | --- | --- | --- |
+| 01 作品驱动 | `.hero` | 真实成品渲染做主视觉；副标题直接说明与普通教程的区别；主按钮直达跟练中心，下方是从数据实时统计的课程/路线/任务数 | `home.hero_*`、`home.ctas`、可见课程数、`paths.json`、`projects.json`、镜像状态 |
+| 02 课程探索 | `#courses-showcase` | 四张精选课程大卡（真实封面、学习成果、难度、步数、方法选型入口）+ 三张方向卡 | `home.featured`、`home.directions`、`home.direction_covers`、课程源 |
+| 03 教学差异 | `#teaching-difference` | 同一模型的真实前后对比：蝴蝶结三帧（08 → 11 → 78 步）+ 百褶裙六阶段过程图；下方三点机制说明 | `home.compare`（真实课程截帧与过程图）、`home.why` |
+| 04 在线跟练 | `#practice` | 跟练页真实界面大图 + 三条能力卡 + 进入跟练中心主按钮（已发布镜像时追加直达课程跟练）+ 四步学习流程 | `home.practice_*`、`home.practice_features`、`home.flow`、镜像状态 |
+| 05 独立创作 | `#projects-showcase` | 四张作品任务卡（课程成品封面、难度、目标、验收示例、对照课程） | `courses/projects.json` + 课程封面 |
+
+移动端（≤640px）顶栏改为单行横向滚动的主导航 + 紧凑分组菜单；对照表改为纵向卡片；蝴蝶结三帧改为左图右文的横向条目。浏览器读数由 `tools/verify_home_reading.py` 检查（390 / 420 / 1280 无横向溢出、图片全部解码、五屏顺序、主按钮到跟练中心 1 次点击）。
+
 ## 跟练镜像三态
 
 `play_mirror.py` 对清单里每门课程取最新带 `viewer` 的条目，逐文件校验 `assets[name].sha256` 与 `size`：
@@ -88,7 +102,7 @@ python scripts/course_artifacts.py verify --manifest artifacts.index.json --asse
 | 字段 | 作用 |
 | --- | --- |
 | `title` / `lang` | 站点名与 `<html lang>` |
-| `home` | 首页五屏：`eyebrow` / `headline` / `subheadline`、`hero_image` + `hero_alt` + `hero_caption`、`ctas`（`label` + `target` 指入口 slug）、`featured`（课程 id 顺序）、`directions` 与可选 `direction_covers`（分类 id → 课程 id）、`why`、`flow`、`practice_image` + `practice_caption` |
+| `home` | 首页五屏：`eyebrow` / `headline` / `subheadline`、`hero_image` + `hero_alt` + `hero_caption`、`ctas`（`label` + `target` 指入口 slug）、`showcase_title` / `showcase_lead`、`featured`（课程 id 顺序）、`directions` 与可选 `direction_covers`（分类 id → 课程 id）、`compare`（`strip.frames[]` 三帧对比：`image` / `step` / `label`；`sheet` 真实过程图：`image` / `title` / `note` / `alt` / `badge` / `course`）、`why`、`practice_title` / `practice_lead` / `practice_image` + `practice_alt` + `practice_caption`、`practice_features`、`projects_title`、`flow` |
 | `nav` | 顶栏分组；带 `"primary": true` 的组平铺，其余组收进 `<details>`；`items` 填文档 slug 或入口 slug（`index`、`courses`、`paths`、`practice`、`presentation`、`projects`、`learn`、`dev`） |
 | `docs` | 公开的 Markdown 页面清单（**白名单**）；`slug` 决定输出路径，`nav` 覆盖导航文案 |
 | `courses` / `paths` / `projects` / `practice` / `presentation` / `dev` | 各入口标题、描述与（路线/实践）数据源路径；`presentation` 可带 `image` / `image_alt` / `image_caption` 实拍图 |
@@ -102,14 +116,14 @@ python scripts/course_artifacts.py verify --manifest artifacts.index.json --asse
 
 ## 改内容时怎么做
 
-- **改首页文案/顺序**：改 `site.json.home`；精选课程顺序、方向数量、步骤数、难度都从课程源重新派生。
+- **改首页文案/顺序**：改 `site.json.home`；精选课程顺序、方向数量、步骤数、难度都从课程源重新派生。对比屏图片路径必须留在仓库内且存在（`_validate_home` 校验字段，`register_asset` 复制）；新增图片按 [media/README.md](media/README.md) 压成 ≤40 KB WebP 并登记来源。
 - **新增/修改文档**：照常改 Markdown；页内链接、图片与跨页锚点自动改写。`docs/LEARN.md` 是知识中心，工程文档放 `docs/` 并通过 `dev` 入口聚合。
 - **新增课程**：照常加 `courses/<id>/<id>.json` 并在 `courses/catalog.json` 登记分类；如需封面放 `docs/media/covers/<id>.webp`。课程库、首页方向计数、路线/实践引用校验自动生效。
 - **新增封面/插图**：按 [media/README.md](media/README.md) 压缩成 ≤40 KB 的 WebP 并登记来源；不要直接入库大图。
 - **深链接与无脚本降级**：章节 `#chapter-<n>`、步骤 `#step-<章>-<步>` 保留；导航下拉、章节折叠都用 `<details>`，禁用脚本也能完整阅读。
 - **方法选型与判断卡**：课程目录旁可放 `courses/<id>/selection.json`（`course_library.load_selection` 校验）。课程页在操作量标签后渲染 `.method-callout` 入口（链接到 `#method-selection`），正文在摘要后渲染四方法对照表（判断顺序、非互斥说明、何时选/何时不选/验收锚点）；课程库卡片保留 `.method-entry` 入口与对比句。宽度 ≤640px 时对照表按 `data-label` 改为纵向卡片（无脚本）。步数、数值输入字符、手动选点由 `selection_stats` / `resolved_selection` 从课程 JSON 实时统计，仓库内无对照课程的方法不列实测数字；`courses/<id>/judgment.json`（`load_judgment` 校验）在方法选型之后、章节之前渲染专家判断卡，`selection.json` / `judgment.json` 都进入 `site-manifest.json` 的 `inputs`。分别由 `tests/test_method_selection.py`、`tests/test_judgment_cards.py` 门禁。
 - **被取代的课程**：`catalog.json` 里旧版标 `status: "baseline"`（或 `"experiment"`）并写 `superseded_by`，课程库与详情页标注「已由 <课程> 取代」且排在正式课之后；中间实验可加 `"hidden": true`。
-- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点、旧契约、首页五屏/六入口/路线/实践/知识中心/开发者页、界面预览（三主题 Token 单源、控件与主题文件校验）、镜像三态（ready / video_missing / unavailable / 哈希不符）、声明数据校验；`python tests/test_play_mirror.py` 覆盖 `play_mirror.py`；`python tests/test_docs.py` 核对文档白名单与索引。
+- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点、旧契约、首页五屏/六入口/路线/实践/知识中心/开发者页、首页视觉契约（五屏顺序、真实资产、派生统计、对比配置校验）、界面预览（三主题 Token 单源、控件与主题文件校验）、镜像三态（ready / video_missing / unavailable / 哈希不符）、声明数据校验；`python tools/verify_home_reading.py --chromium /usr/local/bin/chromium` 用真实浏览器检查 390 / 420 / 1280 阅读与点击路径；`python tests/test_play_mirror.py` 覆盖 `play_mirror.py`；`python tests/test_docs.py` 核对文档白名单与索引。
 
 ## 部署与边界
 

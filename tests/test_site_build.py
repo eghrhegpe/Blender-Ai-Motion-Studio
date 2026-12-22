@@ -169,6 +169,91 @@ class SiteBuildTest(unittest.TestCase):
         self.assertIn("--p-radius:" + str(classroom["shape"]["radius"]) + "px", preview)
         self.assertNotIn("<script", preview)
 
+    def test_repo_home_five_screens_use_real_assets_and_derived_numbers(self):
+        files = site_build.build(ROOT, use_releases=False)
+        index = files["index.html"].decode("utf-8")
+        # five visual screens in reading order
+        markers = ('<section class="hero">', 'id="courses-showcase"', 'id="teaching-difference"',
+                   'id="practice"', 'id="projects-showcase"')
+        positions = [index.index(marker) for marker in markers]
+        self.assertEqual(positions, sorted(positions))
+        # first screen: primary CTA leads straight to the practice centre (one click)
+        self.assertIn('class="btn primary" href="practice/index.html">进入跟练中心</a>', index)
+        self.assertIn('<figure class="hero-art"><img src="docs/media/covers/goblet.webp"', index)
+        # teaching difference uses real course frames, not placeholders
+        for asset in ("docs/media/showcase/bow-step08.webp", "docs/media/showcase/bow-step11.webp",
+                      "docs/media/showcase/skirt-process.webp", "docs/media/covers/bow.webp",
+                      "docs/media/practice-view.webp"):
+            self.assertIn(asset, files)
+            self.assertEqual(files[asset][:4], b"RIFF", asset)  # WebP
+            self.assertLessEqual(len(files[asset]), 40 * 1024, f"{asset} should stay small for Pages")
+            self.assertIn(asset, index, asset)
+        self.assertEqual(index.count('class="compare-step"'), 3)
+        self.assertIn('src="docs/media/practice-view.webp"', index)
+        self.assertIn('class="practice-shot"', index)
+        self.assertEqual(index.count('class="compare-case-head"'), 1)
+        self.assertEqual(index.count('class="compare-case compare-split"'), 1)
+        # screen 5: project cards come from courses/projects.json (real tasks + course covers)
+        projects = json.loads((ROOT / "courses/projects.json").read_text(encoding="utf-8"))["projects"]
+        self.assertGreaterEqual(index.count('class="project-card"'), 1)
+        for row in projects[:4]:
+            self.assertIn(f'href="projects/index.html#project-{row["id"]}"', index)
+            self.assertIn(row["title"], index)
+        # screens 2/3/4 proof numbers stay derived from sources, not hand-written
+        courses = files["courses/index.html"].decode("utf-8")
+        self.assertIn(f'<b>{courses.count("class=\"course-card\"")}</b> 门课程', index)
+        paths = json.loads((ROOT / "courses/paths.json").read_text(encoding="utf-8"))["paths"]
+        self.assertIn(f'<b>{len(paths)}</b> 条学习路线', index)
+        self.assertIn(f'<b>{len(projects)}</b> 个作品任务', index)
+        self.assertIn('class="home-kicker"', index)
+        self.assertNotIn("<script", index)
+
+    def test_home_compare_and_practice_features_validate_and_render(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            manifest = json.loads((root / "site.json").read_text(encoding="utf-8"))
+            manifest["home"]["compare"] = {
+                "title": "看懂几何怎么变", "lead": "真实画面",
+                "strip": {"title": "同一模型", "note": "课程截帧", "frames": [
+                    {"image": "docs/media/covers/chair.webp", "step": "01 / 12", "label": "起形"},
+                    {"image": "docs/media/covers/chair.webp", "step": "12 / 12", "label": "完成"},
+                ]},
+                "sheet": {"title": "六阶段", "image": "docs/media/covers/chair.webp",
+                          "alt": "真实界面", "note": "阶段说明", "course": "chair"},
+            }
+            manifest["home"]["practice_features"] = [{"title": "操作演示", "text": "真实界面与步骤"}]
+            (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+            files = site_build.build(root, use_releases=False)
+            index = files["index.html"].decode("utf-8")
+            self.assertIn("看懂几何怎么变", index)
+            self.assertIn('class="compare-strip"', index)
+            self.assertEqual(index.count('class="compare-step"'), 2)
+            self.assertIn("六阶段", index)
+            self.assertIn('href="courses/chair/index.html">看完整课程 →</a>', index)
+            self.assertIn("操作演示", index)
+            self.assertIn('href="projects/index.html#project-chair-variant"', index)
+
+            # broken compare frame -> loud failure
+            bad = json.loads(json.dumps(manifest))
+            bad["home"]["compare"]["strip"]["frames"] = [{"label": "缺图"}]
+            (root / "site.json").write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                site_build.build(root, use_releases=False)
+
+            # unknown sheet course -> loud failure
+            bad = json.loads(json.dumps(manifest))
+            bad["home"]["compare"]["sheet"]["course"] = "ghost"
+            (root / "site.json").write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                site_build.build(root, use_releases=False)
+
+            # malformed practice_features -> loud failure
+            bad = json.loads(json.dumps(manifest))
+            bad["home"]["practice_features"] = [{"title": "只有标题"}]
+            (root / "site.json").write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                site_build.build(root, use_releases=False)
+
     def test_repo_manifest_receipt_hashes_every_output(self):
         files = site_build.build(ROOT, use_releases=False)
         manifest = json.loads(files["site-manifest.json"])
@@ -647,6 +732,9 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn("入门", index)
             self.assertIn('class="flow"', index)
             self.assertIn("看演示", index)
+            self.assertIn('class="practice-shot"', index)
+            self.assertIn('class="project-card"', index)
+            self.assertIn('href="projects/index.html#project-chair-variant"', index)
 
             # six-entry navigation: six primary links and grouped developer/reference menus
             nav = index[index.index("<nav"):index.index("</nav>")]

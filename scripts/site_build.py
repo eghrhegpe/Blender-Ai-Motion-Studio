@@ -751,6 +751,113 @@ header.top,footer,.pager,.toc,a.anchor{display:none!important}
 main{max-width:none;padding:0}a{text-decoration:underline}
 details{border:0;padding:0;margin:.5rem 0;break-inside:avoid}
 h2,h3{break-after:avoid}pre{white-space:pre-wrap}}
+/* ---- Home page: five visual screens (real assets, no scripts) ---- */
+@media (prefers-color-scheme:light){.btn.primary{color:#ffffff}}
+.home-page{padding-top:0}
+.home-page .hero{grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr);gap:clamp(1.4rem,4vw,3rem);padding:clamp(1.4rem,3.4vw,2.8rem) 0 clamp(1.4rem,3vw,2.4rem);align-items:center}
+.home-page .hero h1{font-size:clamp(2rem,4.5vw,3.05rem);line-height:1.14;letter-spacing:-.015em;margin:.25rem 0 .85rem}
+.home-page .hero .lede{font-size:clamp(1rem,1.5vw,1.1rem);max-width:36em}
+.home-page .hero-art img{width:100%;display:block;border-radius:1.1rem;border:1px solid var(--line2);box-shadow:0 26px 64px rgba(0,0,0,.42)}
+.home-page .hero-art figcaption{font-size:.8rem;color:var(--muted);margin-top:.5rem}
+.hero-stats{list-style:none;display:flex;flex-wrap:wrap;gap:.45rem;margin:1.05rem 0 0;padding:0}
+.hero-stats li{font-size:.8rem;color:var(--muted);border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:.2rem .7rem}
+.hero-stats b{color:var(--fg);font-weight:700;margin-right:.18rem}
+.home-section{margin-top:clamp(2.6rem,6vw,4.2rem)}
+.home-kicker{display:inline-flex;align-items:center;gap:.5rem;font-size:.74rem;letter-spacing:.15em;text-transform:uppercase;color:var(--link);margin:0 0 .4rem;font-weight:600}
+.home-kicker span{display:inline-grid;place-items:center;width:1.65rem;height:1.65rem;border-radius:.5rem;background:var(--th);border:1px solid var(--line2);font-size:.72rem;letter-spacing:0;color:var(--accent);font-weight:700}
+.home-page .sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.4rem 1.2rem}
+.home-page .sec-head h2{border:0;padding:0;margin:0 0 .25rem;font-size:clamp(1.35rem,2.6vw,1.85rem);line-height:1.25}
+.home-page .sec-lead{color:var(--soft);max-width:48rem;margin:.15rem 0 .2rem;font-size:.98rem}
+.home-page .home-subhead{margin:1.7rem 0 .6rem;font-size:1.02rem;color:var(--soft);letter-spacing:.01em}
+.home-page .course-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.15rem;margin-top:1.1rem}
+.home-page .course-card{border-radius:1rem;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.home-page .course-card:hover{transform:translateY(-2px);border-color:var(--link);box-shadow:0 18px 44px rgba(0,0,0,.3)}
+.home-page .course-card .card-cover{aspect-ratio:16/9}
+.home-page .course-card .card-body{padding:1rem 1.1rem 1.15rem;gap:.4rem}
+.home-page .course-card .card-body h3{font-size:1.22rem}
+.home-page .course-card .card-lede{font-size:.92rem}
+.card-outcome{display:flex;flex-wrap:wrap;align-items:baseline;gap:.45rem;margin:.1rem 0 0;padding:.4rem .65rem;border-radius:.55rem;background:var(--surface2);border:1px solid var(--line);color:var(--fg);font-size:.86rem;font-weight:600}
+.card-outcome span{font-size:.72rem;letter-spacing:.08em;color:var(--link);font-weight:600}
+.home-page .card-body .chips{margin:.2rem 0 .1rem}
+.home-page .dirs{margin-top:.2rem}
+.home-page .dir{transition:transform .16s ease,border-color .16s ease}
+.home-page .dir:hover{transform:translateY(-2px)}
+.home-page .dir img{aspect-ratio:16/9}
+.home-page .dir-body{padding:.8rem .95rem .95rem}
+.compare-case{border:1px solid var(--line);border-radius:1rem;background:var(--surface2);padding:1rem 1.05rem 1.05rem;margin:1rem 0;display:grid;gap:.9rem}
+.compare-case-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1rem}
+.compare-case h3{margin:0;font-size:1.08rem}
+.compare-note{margin:0;color:var(--muted);font-size:.84rem}
+.compare-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;list-style:none;margin:0;padding:0}
+.compare-strip li{margin:0}
+.compare-strip figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:.75rem;overflow:hidden;display:flex;flex-direction:column;height:100%}
+.compare-strip img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:0;display:block}
+.compare-strip figcaption{padding:.55rem .7rem .65rem;display:flex;flex-direction:column;gap:.12rem;font-size:.86rem}
+.compare-step{font-size:.72rem;letter-spacing:.08em;color:var(--accent);font-weight:600}
+.compare-label{color:var(--fg);font-weight:600;line-height:1.4}
+.compare-split{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:1.1rem}
+.compare-sheet{margin:0}
+.compare-sheet img{width:100%;display:block;border-radius:.75rem;border:1px solid var(--line)}
+.compare-sheet-copy{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem}
+.compare-sheet-copy h3{margin:0;font-size:1.08rem;line-height:1.4}
+.compare-sheet-copy p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.6}
+.practice-shot{margin:1.1rem 0 0;border:1px solid var(--line2);border-radius:1rem;overflow:hidden;background:var(--panel);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.practice-shot img{width:100%;display:block;border-radius:0}
+.practice-shot figcaption{padding:.6rem .9rem;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+.practice-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1rem 0 .2rem}
+.practice-features div{border:1px solid var(--line);border-radius:.8rem;background:var(--surface2);padding:.75rem .9rem}
+.practice-features h3{margin:0 0 .15rem;font-size:.96rem;color:var(--link)}
+.practice-features p{margin:0;color:var(--muted);font-size:.84rem}
+.home-page .flow{margin-top:.3rem}
+.home-page .flow li{background:var(--surface)}
+.project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.1rem 0 0}
+.project-card{border:1px solid var(--line2);border-radius:1rem;background:var(--surface);overflow:hidden;display:grid;grid-template-columns:9.5rem minmax(0,1fr);color:var(--fg);transition:transform .16s ease,border-color .16s ease}
+.project-card:hover{text-decoration:none;border-color:var(--link);transform:translateY(-2px)}
+.project-card>img{width:100%;height:100%;object-fit:cover;border-radius:0;display:block;min-height:100%}
+.pc-cover.fallback{display:grid;place-items:center;padding:.8rem;background:radial-gradient(120% 120% at 15% 10%,#1c3a44 0%,#101a21 60%);color:#eef4f5;font-weight:600;font-size:.9rem;text-align:center}
+.pc-body{padding:.85rem .95rem 1rem;display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.pc-body h3{margin:0;font-size:1.02rem;line-height:1.4}
+.pc-goal{margin:0;color:var(--soft);font-size:.86rem;line-height:1.55}
+.pc-check{margin:0;color:var(--muted);font-size:.8rem;line-height:1.5}
+.pc-check span{display:inline-block;margin-right:.35rem;color:var(--link);font-weight:600}
+.project-card .card-meta{margin-top:auto;padding-top:.35rem}
+@media (max-width:900px){
+  .home-page .hero{grid-template-columns:minmax(0,1fr)}
+  .home-page .course-grid,.project-grid{grid-template-columns:minmax(0,1fr)}
+  .compare-split{grid-template-columns:minmax(0,1fr)}
+  .practice-features{grid-template-columns:minmax(0,1fr)}
+  .home-page .why{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  header.top{gap:.45rem .7rem;padding:.6rem .95rem}
+  .brand{flex:0 0 100%;font-size:.86rem;letter-spacing:.06em}
+  header.top nav{flex:1 1 100%;min-width:0;gap:.4rem .5rem}
+  .nav-primary{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;gap:.1rem;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav-primary::-webkit-scrollbar{display:none}
+  .nav-primary a{white-space:nowrap;padding:.3rem .55rem;font-size:.86rem}
+  details.nav-more{margin-left:0}
+  details.nav-more>summary{padding:.24rem .55rem;font-size:.8rem}
+  .home-page .hero{padding-top:.5rem;gap:1.1rem}
+  .home-page .hero h1{font-size:clamp(1.72rem,8vw,2.1rem)}
+  .home-page .hero .cta-row .btn{flex:1 1 auto;text-align:center}
+  .home-page .course-grid{gap:1rem}
+  .home-page .dir{display:grid;grid-template-columns:6.2rem minmax(0,1fr);align-items:center}
+  .home-page .dir img{height:100%;min-height:4.8rem;aspect-ratio:auto;border-bottom:0;border-right:1px solid var(--line)}
+  .home-page .dir-body{padding:.6rem .8rem}
+  .home-page .dir p{display:none}
+  .home-page .dir .count{margin-top:.25rem}
+  .home-page .why{grid-template-columns:minmax(0,1fr)}
+  .compare-strip{grid-template-columns:minmax(0,1fr)}
+  .compare-strip figure{flex-direction:row;align-items:stretch}
+  .compare-strip img{width:7.4rem;flex:none;aspect-ratio:16/10;height:auto}
+  .compare-strip figcaption{justify-content:center;padding:.45rem .6rem}
+  .project-card{grid-template-columns:6.4rem minmax(0,1fr)}
+  .project-card .pc-goal{font-size:.83rem}
+  .practice-shot{border-radius:.8rem}
+  .home-page .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-page .cta-row .btn{flex:1 1 auto;text-align:center}
+}
+
 """.strip()
 
 
@@ -932,7 +1039,7 @@ def cover_html(plan, out, cid, title, category_title, href):
             f'<span>{escape(category_title)}</span><strong>{escape(title)}</strong></a>')
 
 
-def course_card(plan, out, info, categories, assignments, category_title=None, compact=False):
+def course_card(plan, out, info, categories, assignments, category_title=None, compact=False, outcome=False):
     cid = info["id"]
     href = rel_url(out, plan.course_out[cid])
     names = {cid_: title_ for cid_, title_, _ in categories}
@@ -960,7 +1067,8 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
         entry = (f'<p class="method-entry"><a href="{escape(href, quote=True)}#method-selection">'
                  f'{escape(selection["entry"])} →</a>'
                  + (f'<br><span class="small">{escape(sentence)}</span>' if sentence else "") + "</p>")
-    body = (f'<div class="card-body">{titles}<p class="card-lede">{escape(lede)}</p>'
+    outcome_html = (f'<p class="card-outcome"><span>学完能</span>{escape(_meaning)}</p>' if outcome else "")
+    body = (f'<div class="card-body">{titles}<p class="card-lede">{escape(lede)}</p>{outcome_html}'
             f'<ul class="chips">{"".join(f"<li>{escape(chip)}</li>" for chip in chips)}</ul>{entry}'
             f'<p class="card-meta">操作量 {info["load"]} · {escape(category)}</p>'
             f'<p class="card-actions"><a href="{escape(href, quote=True)}">查看课程 →</a></p></div>')
@@ -976,6 +1084,47 @@ def release_download_urls(row):
 # ---------------------------------------------------------------------------
 # Derived pages: home, course library, course detail
 # ---------------------------------------------------------------------------
+def _home_projects(plan, infos):
+    """Validated project rows for the home 'independent creation' screen."""
+    conf = plan.projects_conf
+    if not conf or not plan.projects_out:
+        return []
+    data = load_declared_data(plan.root, conf["source"], "projects")
+    rows = data.get("projects")
+    if not isinstance(rows, list):
+        raise ValueError("projects: projects must be a list")
+    out = []
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("projects: every project must be an object")
+        pid = row.get("id")
+        if not isinstance(pid, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", pid):
+            raise ValueError(f"projects: invalid project id {pid!r}")
+        for key in ("title", "goal", "start"):
+            if not _is_text(row.get(key)):
+                raise ValueError(f"projects: {pid} needs a non-empty {key}")
+        cid = row.get("course")
+        info = infos.get(cid) if isinstance(cid, str) else None
+        if info is None or info["hidden"]:
+            raise ValueError(f"projects: {pid} references unknown or hidden course {cid!r}")
+        checklist = row.get("checklist")
+        if not isinstance(checklist, list) or not checklist or not all(isinstance(x, str) for x in checklist):
+            raise ValueError(f"projects: {pid} needs a non-empty checklist list")
+        out.append({
+            "id": pid,
+            "title": row["title"].strip(),
+            "goal": row["goal"].strip(),
+            "level": row["level"].strip() if isinstance(row.get("level"), str) else "",
+            "check": checklist[0].strip(),
+            "info": info,
+        })
+    return out
+
+
+def _home_kicker(number, text):
+    return f'<p class="home-kicker"><span>{escape(number)}</span>{escape(text)}</p>'
+
+
 def render_home(plan, infos, categories, assignments):
     out = plan.home_out
     home = plan.home
@@ -985,6 +1134,17 @@ def render_home(plan, infos, categories, assignments):
     def nav_href(target):
         target_out, _label = plan.nav_target(target)
         return rel_url(out, target_out)
+
+    # Derived proof numbers (never hand-written): visible courses, paths, projects, ready mirrors
+    visible_courses = sum(1 for info in infos.values() if not info["hidden"])
+    paths_count = 0
+    if plan.paths_conf:
+        paths_data = load_declared_data(plan.root, plan.paths_conf["source"], "paths")
+        rows = paths_data.get("paths")
+        paths_count = len(rows) if isinstance(rows, list) else 0
+    projects = _home_projects(plan, infos)
+    ready_courses = [(cid, plan.mirror[cid]) for cid in sorted(plan.mirror)
+                     if plan.mirror[cid].get("state") == "ready" and cid in infos and not infos[cid]["hidden"]]
 
     hero_art = ""
     if home.get("hero_image"):
@@ -996,11 +1156,33 @@ def render_home(plan, infos, categories, assignments):
     ctas = "".join(
         f'<a class="btn {"primary" if index == 0 else ""}" href="{escape(nav_href(cta["target"]), quote=True)}">'
         f'{escape(cta["label"])}</a>' for index, cta in enumerate(home.get("ctas", [])))
-    parts = [f'<section class="hero"><div><p class="eyebrow">{escape(home.get("eyebrow") or plan.manifest["title"])}</p>'
+    stats = [f'<li><b>{visible_courses}</b> 门课程</li>']
+    if paths_count:
+        stats.append(f'<li><b>{paths_count}</b> 条学习路线</li>')
+    if projects:
+        stats.append(f'<li><b>{len(projects)}</b> 个作品任务</li>')
+    if ready_courses:
+        stats.append(f'<li><b>{len(ready_courses)}</b> 门可在线跟练</li>')
+    parts = [f'<section class="hero"><div class="hero-copy"><p class="eyebrow">{escape(home.get("eyebrow") or plan.manifest["title"])}</p>'
              f'<h1>{escape(home["headline"])}</h1><p class="lede">{escape(home["subheadline"])}</p>'
-             f'<div class="cta-row">{ctas}</div></div>{hero_art}</section>']
+             f'<div class="cta-row">{ctas}</div><ul class="hero-stats">{"".join(stats)}</ul></div>{hero_art}</section>']
 
-    # 2) Course directions, derived from catalog + visible courses
+    # 2) Course exploration: real works first, then directions
+    featured_ids = home.get("featured") or []
+    featured_cards = []
+    for cid in featured_ids:
+        info = infos.get(cid)
+        if info is None or info["hidden"]:
+            raise ValueError(f"site.json: home.featured names unknown or hidden course {cid!r}")
+        featured_cards.append(course_card(plan, out, info, categories, assignments, outcome=True))
+    explore_head = (f'<div class="sec-head home-head"><div>{_home_kicker("02", "课程探索")}'
+                    f'<h2>{escape(home.get("showcase_title") or "从真实作品出发选课")}</h2>'
+                    f'<p class="sec-lead">{escape(home.get("showcase_lead") or "每张卡片都是一件真实渲染的成品；难度、步数与学习成果从课程源实时派生。")}</p></div>'
+                    f'<a class="small" href="{escape(rel_url(out, plan.course_index_out), quote=True)}">浏览课程库 →</a></div>')
+    explore_html = [f'<section class="home-section" id="courses-showcase">{explore_head}']
+    if featured_cards:
+        explore_html.append(f'<div class="course-grid">{"".join(featured_cards)}</div>')
+
     dirs = home.get("directions") or [cid for cid, _, _ in categories]
     dir_cards = []
     for cid in dirs:
@@ -1022,39 +1204,118 @@ def render_home(plan, infos, categories, assignments):
             f'<a class="dir" href="{escape(href, quote=True)}">{image}<div class="dir-body">'
             f'<h3>{escape(cat_names[cid])}</h3><p>{escape(cat_desc.get(cid) or "")}</p>'
             f'<div class="count">{len(visible)} 门课程 →</div></div></a>')
-    parts.append('<section><div class="sec-head"><h2>课程方向</h2>'
-                 f'<a class="small" href="{escape(rel_url(out, plan.course_index_out), quote=True)}">查看全部课程 →</a></div>'
-                 f'<div class="dirs">{"".join(dir_cards)}</div></section>')
+    explore_html.append(f'<h3 class="home-subhead">按方向浏览</h3><div class="dirs">{"".join(dir_cards)}</div></section>')
+    parts.append("".join(explore_html))
 
-    # 3) Why these lessons are different (claims taken from real mechanisms in site.json)
+    # 3) Teaching difference: real step frames from one model, then the mechanism claims
+    compare = home.get("compare") or {}
     why = home.get("why") or []
-    if why:
+    if compare or why:
+        cmp_parts = ['<section class="home-section" id="teaching-difference">']
+        if compare:
+            cmp_parts.append(
+                f'<div class="sec-head home-head"><div>{_home_kicker("03", "教学差异")}'
+                f'<h2>{escape(compare.get("title") or "不是背快捷键，是看懂几何怎么变")}</h2>'
+                f'<p class="sec-lead">{escape(compare.get("lead") or "")}</p></div></div>')
+        strip = compare.get("strip")
+        if strip:
+            frames = strip.get("frames") or []
+            figs = []
+            for frame in frames:
+                src = register_asset(plan, out, normalize(frame["image"]))
+                step = f'<span class="compare-step">{escape(frame["step"])}</span>' if frame.get("step") else ""
+                figs.append(
+                    f'<li><figure><img src="{escape(src, quote=True)}" alt="{escape(frame["label"], quote=True)}" loading="lazy">'
+                    f'<figcaption>{step}<span class="compare-label">{escape(frame["label"])}</span></figcaption></figure></li>')
+            note = f'<p class="compare-note">{escape(strip["note"])}</p>' if strip.get("note") else ""
+            cmp_parts.append(
+                f'<div class="compare-case"><div class="compare-case-head"><h3>{escape(strip.get("title") or "同一个模型，从初始形态到最终几何")}</h3>{note}</div>'
+                f'<ol class="compare-strip">{"".join(figs)}</ol></div>')
+        sheet = compare.get("sheet")
+        if sheet:
+            src = register_asset(plan, out, normalize(sheet["image"]))
+            note = f'<p>{escape(sheet["note"])}</p>' if sheet.get("note") else ""
+            link = ""
+            cid = sheet.get("course")
+            if cid:
+                info = infos.get(cid)
+                if info is None or info["hidden"]:
+                    raise ValueError(f"site.json: home.compare.sheet.course is unknown or hidden: {cid!r}")
+                link = (f'<a class="small" href="{escape(rel_url(out, plan.course_out[cid]), quote=True)}">'
+                        f'看完整课程 →</a>')
+            cmp_parts.append(
+                f'<div class="compare-case compare-split"><figure class="compare-sheet">'
+                f'<img src="{escape(src, quote=True)}" alt="{escape(sheet.get("alt") or sheet.get("title") or "", quote=True)}" loading="lazy"></figure>'
+                f'<div class="compare-sheet-copy"><span class="badge">{escape(sheet.get("badge") or "真实操作画面")}</span>'
+                f'<h3>{escape(sheet.get("title") or "")}</h3>{note}{link}</div></div>')
+        if why:
+            cards = "".join(f'<div><h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p></div>' for item in why)
+            cmp_parts.append(f'<h3 class="home-subhead">为什么这里的课程不同</h3><div class="why">{cards}</div>')
+        cmp_parts.append('</section>')
+        parts.append("".join(cmp_parts))
+    elif why:
         cards = "".join(f'<div><h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p></div>' for item in why)
-        parts.append(f'<section><h2>为什么这里的课程不同</h2><div class="why">{cards}</div></section>')
+        parts.append(f'<section class="home-section"><h2>为什么这里的课程不同</h2><div class="why">{cards}</div></section>')
 
-    # 4) Featured courses: order from site.json, all metadata derived from course sources
-    featured_ids = home.get("featured") or []
-    if featured_ids:
-        featured_cards = []
-        for cid in featured_ids:
-            info = infos.get(cid)
-            if info is None or info["hidden"]:
-                raise ValueError(f"site.json: home.featured names unknown or hidden course {cid!r}")
-            featured_cards.append(course_card(plan, out, info, categories, assignments))
-        parts.append('<section><div class="sec-head"><h2>精选课程</h2>'
-                     f'<a class="small" href="{escape(rel_url(out, plan.course_index_out), quote=True)}">浏览课程库 →</a></div>'
-                     f'<div class="course-grid">{"".join(featured_cards)}</div></section>')
-
-    # 5) Learning flow
+    # 4) Practice centre is the core product entry: real screenshot + flow + one-click CTA
     flow = home.get("flow") or list(FLOW_DEFAULT)
-    steps = "".join(f'<li><strong>{escape(step["title"])}</strong><span>{escape(step["text"])}</span></li>' for step in flow)
-    cta = ""
+    practice_parts = ['<section class="home-section" id="practice">']
+    practice_parts.append(
+        f'<div class="sec-head home-head"><div>{_home_kicker("04", "在线跟练")}'
+        f'<h2>{escape(home.get("practice_title") or "打开页面，直接跟练")}</h2>'
+        f'<p class="sec-lead">{escape(home.get("practice_lead") or "左侧操作演示，右侧同步三维模型，下方时间线与逐步操作：看清这一步到底改了什么。")}</p></div></div>')
+    if home.get("practice_image"):
+        src = register_asset(plan, out, normalize(home["practice_image"]))
+        caption = home.get("practice_caption")
+        cap = f"<figcaption>{escape(caption)}</figcaption>" if caption else ""
+        practice_parts.append(
+            f'<figure class="practice-shot"><img src="{escape(src, quote=True)}" '
+            f'alt="{escape(home.get("practice_alt") or "跟练页真实界面", quote=True)}" loading="lazy">{cap}</figure>')
+    features = home.get("practice_features") or []
+    if features:
+        cards = "".join(f'<div><h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p></div>' for item in features)
+        practice_parts.append(f'<div class="practice-features">{cards}</div>')
+    practice_ctas = []
     if plan.practice_out:
-        cta = (f'<p><a class="btn small" href="{escape(rel_url(out, plan.practice_out), quote=True)}">'
-               f'进入跟练中心 →</a></p>')
-    parts.append(f'<section><h2>学习流程</h2><ol class="flow">{steps}</ol>{cta}</section>')
+        practice_ctas.append(f'<a class="btn primary" href="{escape(rel_url(out, plan.practice_out), quote=True)}">进入跟练中心 →</a>')
+    for cid, _mirror in ready_courses[:2]:
+        practice_ctas.append(f'<a class="btn small" href="{escape(rel_url(out, f"practice/{cid}/index.html"), quote=True)}">'
+                             f'打开《{escape(infos[cid]["title"])}》在线跟练 →</a>')
+    if practice_ctas:
+        practice_parts.append(f'<div class="cta-row">{"".join(practice_ctas)}</div>')
+    steps = "".join(f'<li><strong>{escape(step["title"])}</strong><span>{escape(step["text"])}</span></li>' for step in flow)
+    practice_parts.append(f'<h3 class="home-subhead">学习流程</h3><ol class="flow">{steps}</ol></section>')
+    parts.append("".join(practice_parts))
 
-    return render_shell(plan, out, plan.manifest["title"], "\n".join(parts), main_class="wide")
+    # 5) Independent creation: real project tasks derived from courses/projects.json
+    if projects and plan.projects_out:
+        project_cards = []
+        for project in projects[:4]:
+            info = project["info"]
+            href = rel_url(out, plan.projects_out) + f"#project-{project['id']}"
+            cover = cover_repo_path(plan, info["id"])
+            if cover:
+                art = (f'<img src="{escape(register_asset(plan, out, cover), quote=True)}" alt="" loading="lazy">')
+            else:
+                art = f'<div class="pc-cover fallback"><span>{escape(info["title"])}</span></div>'
+            level = f'<span class="badge warn">{escape(project["level"])}</span>' if project["level"] else ""
+            check = f'<p class="pc-check"><span>验收示例</span>{escape(project["check"])}</p>' if project["check"] else ""
+            project_cards.append(
+                f'<a class="project-card" href="{escape(href, quote=True)}">{art}'
+                f'<div class="pc-body">{level}<h3>{escape(project["title"])}</h3>'
+                f'<p class="pc-goal">{escape(project["goal"])}</p>{check}'
+                f'<p class="card-meta">对照课程 · {escape(info["title"])}</p></div></a>')
+        lead = (plan.projects_conf.get("description") or "把课程里学会的结构迁移到变体任务，按检查清单独立完成一件作品。")
+        parts.append(
+            f'<section class="home-section" id="projects-showcase">'
+            f'<div class="sec-head home-head"><div>{_home_kicker("05", "独立创作")}'
+            f'<h2>{escape(home.get("projects_title") or "学完之后，独立完成一件作品")}</h2>'
+            f'<p class="sec-lead">{escape(lead)}</p></div>'
+            f'<a class="small" href="{escape(rel_url(out, plan.projects_out), quote=True)}">查看全部作品任务 →</a></div>'
+            f'<div class="project-grid">{"".join(project_cards)}</div></section>')
+
+    return render_shell(plan, out, plan.manifest["title"], "\n".join(parts),
+                        main_class="wide home-page")
 
 
 def render_courses_index(plan, infos, categories, assignments):
@@ -1980,6 +2241,10 @@ def _validate_home(home):
     for key in ("headline", "subheadline"):
         if not _is_text(home.get(key)):
             raise ValueError(f"site.json: home.{key} must be a non-empty string")
+    for key in ("showcase_title", "showcase_lead", "practice_title", "practice_lead",
+                "practice_alt", "projects_title"):
+        if key in home and not _is_text(home[key]):
+            raise ValueError(f"site.json: home.{key} must be a non-empty string")
     ctas = home.get("ctas")
     if not isinstance(ctas, list) or not ctas:
         raise ValueError("site.json: home.ctas must be a non-empty list")
@@ -1991,7 +2256,7 @@ def _validate_home(home):
             values = home[key]
             if not isinstance(values, list) or not all(isinstance(v, str) and v.strip() for v in values):
                 raise ValueError(f"site.json: home.{key} must be a list of strings")
-    for key in ("why", "flow"):
+    for key in ("why", "flow", "practice_features"):
         if key in home:
             items = home[key]
             if not isinstance(items, list):
@@ -2000,12 +2265,49 @@ def _validate_home(home):
                 if not isinstance(item, dict) or not _is_text(item.get("title")) or not _is_text(item.get("text")):
                     raise ValueError(f"site.json: every home.{key} entry needs title and text")
     for key in ("hero_image", "practice_image"):
-        if key in home and not _is_text(home[key]):
-            raise ValueError(f"site.json: home.{key} must be a non-empty repo path")
         if key in home:
+            if not _is_text(home[key]):
+                raise ValueError(f"site.json: home.{key} must be a non-empty repo path")
             clean = normalize(home[key].strip())
             if clean.startswith("../") or clean.startswith("/"):
                 raise ValueError(f"site.json: home.{key} escapes the repository: {home[key]}")
+    compare = home.get("compare")
+    if compare is not None:
+        if not isinstance(compare, dict):
+            raise ValueError("site.json: home.compare must be an object")
+        for key in ("title", "lead"):
+            if key in compare and not _is_text(compare[key]):
+                raise ValueError(f"site.json: home.compare.{key} must be a non-empty string")
+        strip = compare.get("strip")
+        sheet = compare.get("sheet")
+        if strip is None and sheet is None:
+            raise ValueError("site.json: home.compare needs strip or sheet")
+        if strip is not None:
+            if not isinstance(strip, dict):
+                raise ValueError("site.json: home.compare.strip must be an object")
+            for key in ("title", "note"):
+                if key in strip and not _is_text(strip[key]):
+                    raise ValueError(f"site.json: home.compare.strip.{key} must be a non-empty string")
+            frames = strip.get("frames")
+            if not isinstance(frames, list) or not frames:
+                raise ValueError("site.json: home.compare.strip.frames must be a non-empty list")
+            for frame in frames:
+                if not isinstance(frame, dict) or not _is_text(frame.get("image")) or not _is_text(frame.get("label")):
+                    raise ValueError("site.json: every home.compare.strip frame needs image and label")
+                if "step" in frame and not _is_text(frame["step"]):
+                    raise ValueError("site.json: home.compare.strip frame step must be a non-empty string")
+                clean = normalize(frame["image"].strip())
+                if clean.startswith("../") or clean.startswith("/"):
+                    raise ValueError(f"site.json: home.compare.strip image escapes the repository: {frame['image']}")
+        if sheet is not None:
+            if not isinstance(sheet, dict) or not _is_text(sheet.get("image")) or not _is_text(sheet.get("title")):
+                raise ValueError("site.json: home.compare.sheet needs image and title")
+            clean = normalize(sheet["image"].strip())
+            if clean.startswith("../") or clean.startswith("/"):
+                raise ValueError(f"site.json: home.compare.sheet image escapes the repository: {sheet['image']}")
+            for key in ("note", "alt", "badge", "course"):
+                if key in sheet and not _is_text(sheet[key]):
+                    raise ValueError(f"site.json: home.compare.sheet.{key} must be a non-empty string")
 
 
 def load_manifest(root):
