@@ -569,6 +569,7 @@ def _learn_lab_css():
     return """
 /* ---- Knowledge center: interactive basic-key lab ---- */
 .basic-lab-frame{width:100%;height:360px;border:1px solid var(--line2);border-radius:.8rem;background:var(--surface);display:block;margin:.75rem 0 .35rem}
+.basic-lab-frame:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .basic-lab-fallback{margin:0 0 .5rem}
 @media (max-width:640px){
   .basic-lab-frame{height:570px}
