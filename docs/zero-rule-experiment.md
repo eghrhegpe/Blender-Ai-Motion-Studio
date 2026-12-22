@@ -21,12 +21,12 @@
 
 | 缺陷 | 课程 | 期望关系 | 结论 | 触发建议 | 耗时 ms |
 | --- | --- | --- | --- | --- | ---: |
-| `chair-thin-seat` | chair | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 14.8123 |
-| `chair-leg-detached` | chair | `part_connection` | 拦截 | `part_connection` | 13.0458 |
-| `desk-thin-top` | desk | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 12.0216 |
-| `desk-floating-top` | desk | `part_connection` | 拦截 | `part_connection` | 11.9275 |
-| `nightstand-thin-top` | nightstand | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 5.8138 |
-| `nightstand-floating-top` | nightstand | `part_connection` | 拦截 | `part_connection` | 6.5056 |
+| `chair-thin-seat` | chair | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 14.78 |
+| `chair-leg-detached` | chair | `part_connection` | 拦截 | `part_connection` | 13.3289 |
+| `desk-thin-top` | desk | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 15.475 |
+| `desk-floating-top` | desk | `part_connection` | 拦截 | `part_connection` | 12.3262 |
+| `nightstand-thin-top` | nightstand | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 6.1406 |
+| `nightstand-floating-top` | nightstand | `part_connection` | 拦截 | `part_connection` | 6.7225 |
 
 ## 合法变体与控制组
 
@@ -52,12 +52,12 @@
 
 ## 自动语义置信度与不确定原因（示例）
 
-- `base_geometry_health`：mode=`shadow`，blocking=`False`，confidence=0.95，uncertainty=finite/degenerate checks only; does not prove manifoldness
+- `base_geometry_health`：mode=`shadow`，blocking=`False`，confidence=0.95，uncertainty=finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed
 - `local_thickness`：mode=`shadow`，blocking=`False`，confidence=0.78，uncertainty=PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate
-- `local_wall_thickness`：mode=`shadow`，blocking=`False`，confidence=0.72，uncertainty=ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional；open sheets without opposite hits are left unmeasured
+- `local_wall_thickness`：mode=`shadow`，blocking=`False`，confidence=0.72，uncertainty=ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional
 - `bearing_surface`：mode=`shadow`，blocking=`False`，confidence=0.88，uncertainty=horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking
-- `support_structure`：mode=`shadow`，blocking=`False`，confidence=0.84，uncertainty=ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed
-- `grounding`：mode=`shadow`，blocking=`False`，confidence=0.86，uncertainty=checks support assembly bottom heights only; does not inspect local foot faces
+- `support_structure`：mode=`shadow`，blocking=`False`，confidence=0.84，uncertainty=ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed；parts beyond 2x bearing extent are reported as auxiliary, not treated as supports
+- `grounding`：mode=`shadow`，blocking=`False`，confidence=0.86，uncertainty=checks primary support assembly bottom heights only; does not inspect local foot faces；distant auxiliary parts are excluded from ground reference and listed in evidence
 - `part_connection`：mode=`shadow`，blocking=`False`，confidence=0.84，uncertainty=exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy；far gaps may be intentional decorative clearance; intent is not inferred
 
 ## PCHIP 轮廓走廊边界验证

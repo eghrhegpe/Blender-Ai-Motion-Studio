@@ -69,12 +69,29 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
             _suggestion("part_connection", False, 0.1, ["no valid parts"], empty),
             _suggestion("grounding", False, 0.1, ["no valid parts"], empty),
         ], "support_parts": [], "bearing_label": None, "stats": {}}
-    ground_height = min(m["height_lo"] for m in good)
-    top_height = max(m["height_hi"] for m in good)
+    # Primary assembly scope: when a horizontal bearing exists, unrelated
+    # auxiliary meshes far outside 2x the bearing's own extent must not become
+    # the only grounded support or redefine scene ground.  Distant parts are
+    # reported explicitly instead of silently discarded.
+    auxiliary_parts = []
+    if bearing is not None:
+        bearing_extent = max(bearing.get("max_span", 0.0),
+                             bearing.get("horizontal_span", 0.0))
+        scope_radius = max(2.0 * bearing_extent, 1e-9)
+        scope_parts = []
+        for m in good:
+            if m["label"] == bearing["label"] or _fallback_box_gap(m, bearing) <= scope_radius:
+                scope_parts.append(m)
+            else:
+                auxiliary_parts.append(m["label"])
+    else:
+        scope_parts = list(good)
+    ground_height = min(m["height_lo"] for m in scope_parts)
+    top_height = max(m["height_hi"] for m in scope_parts)
     scene_height = max(top_height - ground_height, 1e-9)
-    scene_span = max(m.get("max_span", 0.0) for m in good)
-    ground_tol = max(1e-5, GROUND_FRAC * scene_height)
-    contact_tol = max(1e-4, CONTACT_FRAC * scene_span)
+    scene_span = max(m.get("max_span", 0.0) for m in scope_parts)
+    ground_tol = max(1e-9, GROUND_FRAC * scene_height)
+    contact_tol = max(1e-9, CONTACT_FRAC * scene_span)
 
     metrics_by_label = {m["label"]: m for m in good}
     parts_by_label = {}
@@ -166,7 +183,7 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
                     changed = True
     bearing_labels = {m["label"] for m in bearing_group}
 
-    non_bearing = [m for m in good if m["label"] not in bearing_labels]
+    non_bearing = [m for m in scope_parts if m["label"] not in bearing_labels]
     if parts is not None:
         # Support assemblies: touching non-bearing parts anchored to the ground
         # are treated as one support chain (handles split legs/braces/beams).
@@ -206,11 +223,13 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
     suggestions.append(_suggestion(
         "support_structure",
         bool(support_groups) and bearing is not None,
-        0.84 if support_groups and bearing is not None else 0.35,
-        ["ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"],
+        0.78 if auxiliary_parts else (0.84 if support_groups and bearing is not None else 0.35),
+        ["ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+         "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"],
         {"bearing": bearing_label, "bearing_group": sorted(bearing_labels),
          "ground_z": round(ground_height, 6),
-         "ground_tolerance": round(ground_tol, 6), "supports": support_rows},
+         "ground_tolerance": round(ground_tol, 6), "supports": support_rows,
+         "auxiliary_parts": sorted(auxiliary_parts)},
         ",".join(g["part"] for g in support_groups),
     ))
 
@@ -219,15 +238,18 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
     suggestions.append(_suggestion(
         "grounding", grounding_ok,
         0.86 if support_groups else 0.35,
-        ["checks support assembly bottom heights only; does not inspect local foot faces"],
+        ["checks primary support assembly bottom heights only; does not inspect local foot faces",
+         "distant auxiliary parts are excluded from ground reference and listed in evidence"],
         {"ground_z": round(ground_height, 6), "tolerance": round(ground_tol, 6),
+         "excluded_distant_parts": sorted(auxiliary_parts),
          "max_bottom_deviation": round(max((abs(r["bottom_z"] - ground_height) for r in support_rows),
                                            default=0.0), 6),
          "supports": [r["part"] for r in support_rows]},
         ",".join(r["part"] for r in support_rows if abs(r["bottom_z"] - ground_height) > ground_tol),
     ))
 
-    gaps, disconnected, deep_concerns, shallow_contacts = [], [], [], []
+    gaps, disconnected, deep_concerns, shallow_contacts, contained_concerns = [], [], [], [], []
+    member_relations = []
     if bearing_group:
         for row in support_groups:
             # Candidate broad phase: sorted AABB gaps first; search exact only
@@ -275,9 +297,12 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
                     rel_name = "far_gap"
                 relation = {"relation": rel_name, "gap_m": round(gap, 6),
                             "penetration_depth_m": 0.0, "penetration_ratio": 0.0,
-                            "penetration_tolerance_m": round(max(1e-4, 0.005 * scene_span), 6),
+                            "penetration_tolerance_m": round(zsolid.penetration_tolerance(scene_span), 6),
                             "crossing": False, "crossing_pairs_tested": 0,
                             "inside_vertices_a": 0, "inside_vertices_b": 0,
+                            "containment": {"contained": False, "direction": None,
+                                            "a_inside_b": False, "b_inside_a": False,
+                                            "inside_fraction": 0.0},
                             "connected": gap <= contact_tol,
                             "valid_contact": gap <= contact_tol,
                             "uncertainty": ["AABB/surface distance only (parts not supplied)"
@@ -297,13 +322,61 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
                 disconnected.append(row["part"])
             elif relation["relation"] == "deep_embedding":
                 deep_concerns.append(row["part"])
+            elif relation["relation"] == "contained":
+                contained_concerns.append(row["part"])
             elif relation["relation"] == "shallow_penetration":
                 shallow_contacts.append(row["part"])
+
+            # A support group may expose several grounded members to the same
+            # bearing (e.g. hidden/internal support embedded while a visible
+            # leg touches normally).  Inspect every member whose AABB reaches
+            # contact tolerance so one nearest member cannot hide others.
+            if parts is not None and len(row["members"]) > 1:
+                for om in row["members"]:
+                    if om == member or om not in metrics_by_label:
+                        continue
+                    cands2 = [(_fallback_box_gap(metrics_by_label[om], b), b["label"])
+                              for b in bearing_group]
+                    bg2, bn2 = min(cands2)
+                    if bg2 > contact_tol or om not in parts_by_label or bn2 not in parts_by_label:
+                        continue
+                    # Skip members whose AABB merely encloses the bearing bbox
+                    # (e.g. a large shell around a diffuser): exact pair search
+                    # there is both expensive and non-diagnostic for penetration.
+                    mo = metrics_by_label[om]
+                    mb = metrics_by_label[bn2]
+                    if all(mo["lo"][k] <= mb["lo"][k] and mo["hi"][k] >= mb["hi"][k]
+                           for k in range(3)):
+                        continue
+                    g2, meth2, exact2 = gap_between(om, bn2, upper_bound=contact_tol)
+                    if not exact2 or g2 > contact_tol:
+                        continue
+                    ba2, bb2 = get_bvh(om), get_bvh(bn2)
+                    if ba2 is None or bb2 is None:
+                        continue
+                    rel2 = zsolid.classify_solid_relation(
+                        parts_by_label[om], ba2, parts_by_label[bn2], bb2,
+                        g2, contact_tol, scene_span, near_gap_factor=NEAR_GAP_FACTOR)
+                    stats["crossing_tri_pairs"] += rel2.get("crossing_pairs_tested", 0)
+                    stats["penetration_edges_checked"] += rel2.get("edges_checked", 0)
+                    member_relations.append({
+                        "support": row["part"], "member": om, "bearing": bn2,
+                        "gap_m": round(g2, 6), "method": meth2,
+                        "relation": rel2["relation"],
+                        "penetration_depth_m": rel2.get("penetration_depth_m"),
+                        "penetration_ratio": rel2.get("penetration_ratio"),
+                    })
+                    if rel2["relation"] == "deep_embedding" and row["part"] not in deep_concerns:
+                        deep_concerns.append(row["part"])
+                    elif rel2["relation"] == "contained" and row["part"] not in contained_concerns:
+                        contained_concerns.append(row["part"])
     connection_ok = bool(bearing_group and support_groups and not disconnected)
     unc = ["exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
            "far gaps may be intentional decorative clearance; intent is not inferred"]
     if deep_concerns:
         unc.append("deep embedding detected; not automatically a defect without design intent")
+    if contained_concerns:
+        unc.append("full solid containment detected; no surface contact is shared and intent is not inferred")
     suggestions.append(_suggestion(
         "part_connection", connection_ok,
         0.84 if bearing_group and support_groups else 0.3,
@@ -311,7 +384,9 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
         {"bearing": bearing_label, "bearing_group": sorted(bearing_labels),
          "contact_tolerance": round(contact_tol, 6),
          "gaps": gaps, "disconnected_supports": disconnected,
+         "contact_member_relations": member_relations,
          "deep_embedding_supports": deep_concerns,
+         "contained_supports": contained_concerns,
          "shallow_penetration_supports": shallow_contacts,
          "near_gap_threshold": round(NEAR_GAP_FACTOR * contact_tol, 6),
          "max_gap_ratio": round(max((g["gap_ratio"] for g in gaps), default=0.0), 4)},

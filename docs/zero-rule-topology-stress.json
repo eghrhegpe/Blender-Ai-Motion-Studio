@@ -2,12 +2,12 @@
  "schema": 1,
  "purpose": "zero-rule solid topology, non-convex wall thickness and structural-role stress",
  "training": "none",
- "base_root": "/tmp/zero_base",
+ "base_root": "/tmp/zero_round4",
  "tested_code_sha256": {
-  "engine/zero_rule_l1.py": "ea544151f2d000235cbb76093a3df529337ff5cc4e9119bb9d93abc984af3753",
-  "engine/zero_rule_l2.py": "96a693c4b2ba95982b63c5567ce7ced1af91d06d94b427644ba1e256a6a18826",
-  "engine/zero_rule_solid.py": "fcdc04ab1c9e611f20f501412df83fb5a6ba99d41c54ca76cc33908e9e13e093",
-  "scripts/zero_rule_topology_stress.py": "f8123ec3e8e0d30e74e1fe85629cf17fee4d596f7b388602a7eaafa3f75b575e"
+  "engine/zero_rule_l1.py": "b21b2433d84f62f0069bc0e658100748915ad22a5cff1676d7e381f3957f6b1f",
+  "engine/zero_rule_l2.py": "43e2c3dbd241b4a55bacb09eba900452185acca96a7cd9d6773b319f68fa3140",
+  "engine/zero_rule_solid.py": "2a5f0a23771b24126aef71a59b3ce4d41ee08d647a4d6204fd403a8cbb85fbd4",
+  "scripts/zero_rule_topology_stress.py": "10f049e7f2a38f2c0f8d3648a91b387681b45a0df2a0c6e0528017590696b8bd"
  },
  "performance_report": "docs/zero-rule-perf.md",
  "solid_relations": [
@@ -40,7 +40,7 @@
    "ok": true,
    "gap_m": 0.0,
    "dz": -0.004262,
-   "penetration_depth_m": 0.004262,
+   "penetration_depth_m": 0.004262443,
    "penetration_tolerance_m": 0.014208,
    "bearing": "part_1",
    "uncertainty": [
@@ -58,7 +58,7 @@
    "ok": true,
    "gap_m": 0.0,
    "dz": -0.042623,
-   "penetration_depth_m": 0.042623,
+   "penetration_depth_m": 0.042623357,
    "penetration_tolerance_m": 0.014208,
    "bearing": "part_1",
    "uncertainty": [
@@ -130,7 +130,7 @@
    "ok": true,
    "gap_m": 0.0,
    "dz": -0.002658,
-   "penetration_depth_m": 0.002658,
+   "penetration_depth_m": 0.002658389,
    "penetration_tolerance_m": 0.008861,
    "bearing": "part_8",
    "uncertainty": [
@@ -148,7 +148,7 @@
    "ok": true,
    "gap_m": 0.0,
    "dz": -0.026584,
-   "penetration_depth_m": 0.026584,
+   "penetration_depth_m": 0.026583886,
    "penetration_tolerance_m": 0.008861,
    "bearing": "part_8",
    "uncertainty": [
@@ -220,7 +220,7 @@
    "ok": true,
    "gap_m": 0.0,
    "dz": -0.001177,
-   "penetration_depth_m": 0.001177,
+   "penetration_depth_m": 0.001177118,
    "penetration_tolerance_m": 0.003924,
    "bearing": "part_4",
    "uncertainty": [
@@ -238,7 +238,7 @@
    "ok": true,
    "gap_m": 0.0,
    "dz": -0.011771,
-   "penetration_depth_m": 0.011771,
+   "penetration_depth_m": 0.011771177,
    "penetration_tolerance_m": 0.003924,
    "bearing": "part_4",
    "uncertainty": [

@@ -88,6 +88,23 @@ def _suggestion(code, ok, confidence, uncertainty, evidence, parts=""):
     }
 
 
+
+def _edge_topology(tri_idx):
+    """Boundary/non-manifold edge counts from indexed triangles."""
+    counts = {}
+    for a, b, c in tri_idx:
+        for u, v in ((a, b), (b, c), (c, a)):
+            e = (u, v) if u < v else (v, u)
+            counts[e] = counts.get(e, 0) + 1
+    boundary = sum(1 for n in counts.values() if n == 1)
+    nonmanifold = sum(1 for n in counts.values() if n > 2)
+    return {
+        "boundary_edges": boundary,
+        "non_manifold_edges": nonmanifold,
+        "closed": boundary == 0 and nonmanifold == 0,
+        "edges": len(counts),
+    }
+
 def _wall_thickness_stats(part, max_span, bvh_cache=None, label=None):
     """Deterministic ray wall-thickness proxy, evaluated per connected island.
 
@@ -101,8 +118,11 @@ def _wall_thickness_stats(part, max_span, bvh_cache=None, label=None):
     for tri in part.get("triangles") or []:
         if len(tri) == 3 and all(isinstance(i, int) and 0 <= i < len(verts) for i in tri):
             tri_idx.append((tri[0], tri[1], tri[2]))
+    topo = _edge_topology(tri_idx)
     if len(tri_idx) < 4:
-        return None
+        return {"measured": False, "status": "unmeasured", "reliable": False,
+                "reason": "too_few_triangles", "components": 0, "samples": 0,
+                **topo}
     # connected components by shared vertex indices
     parent = {}
     def find(x):
@@ -129,7 +149,7 @@ def _wall_thickness_stats(part, max_span, bvh_cache=None, label=None):
     all_vals = []
     best_ratio = None
     best_comp_p10 = None
-    eps = max(1e-5, 1e-5 * max(1.0, max_span or 1.0))
+    eps = max(1e-10, 1e-5 * max(max_span or 0.0, 1e-9))
     for comp_tris in comps.values():
         pts = [tuple(float(x) for x in verts[i]) for tri in comp_tris for i in tri]
         lo = [min(p[k] for p in pts) for k in range(3)]
@@ -189,20 +209,29 @@ def _wall_thickness_stats(part, max_span, bvh_cache=None, label=None):
             continue
         vals.sort()
         p10 = vals[min(len(vals)-1, int(0.1*len(vals)))]
-        ratio = p10 / comp_diag
+        ratio = vals[0] / comp_diag
         all_vals.extend(vals)
         if best_ratio is None or ratio < best_ratio:
             best_ratio = ratio
             best_comp_p10 = p10
     if not all_vals or best_ratio is None:
-        return None
+        return {"measured": False, "status": "unmeasured", "reliable": False,
+                "reason": "open_no_opposite_hit" if topo["boundary_edges"] else "no_closed_opposite_ray",
+                "components": ncomp, "samples": 0, **topo}
     all_vals.sort()
+    reliable = topo["closed"]
     return {
+        "measured": True,
+        "status": "measured" if reliable else "low_confidence",
+        "reliable": reliable,
+        "reason": None if reliable else ("non_manifold_edges" if topo["non_manifold_edges"]
+                                        else "open_boundary"),
         "samples": len(all_vals), "components": ncomp,
         "min_m": round(all_vals[0], 6),
         "p10_m": round(best_comp_p10, 6),
         "median_m": round(all_vals[len(all_vals)//2], 6),
         "ratio": round(best_ratio, 6),
+        **topo,
     }
 
 
@@ -217,6 +246,7 @@ def part_metrics(part, index, up=(0.0, 0.0, 1.0), bvh_cache=None):
             "aspect": None, "volume": None, "surface_area": None, "horizontal_plate": False,
             "height_lo": None, "height_hi": None, "up_extent": None,
             "horizontal_span": None, "horizontal_area": None, "max_span": None,
+            "mesh_topology": None,
         }
     vv = [(float(v[0]), float(v[1]), float(v[2])) for v in verts]
     lo = [min(v[k] for v in vv) for k in range(3)]
@@ -237,6 +267,7 @@ def part_metrics(part, index, up=(0.0, 0.0, 1.0), bvh_cache=None):
     horizontal_span = 2.0 * max(math.dist(p, pmean) for p in proj)
 
     tris = part.get("triangles") or []
+    valid_tri_idx = []
     volume = None
     surface_area = None
     if tris:
@@ -246,6 +277,7 @@ def part_metrics(part, index, up=(0.0, 0.0, 1.0), bvh_cache=None):
             if len(tri) != 3 or any(not isinstance(i, int) or i < 0 or i >= len(vv) for i in tri):
                 volume = surface_area = None
                 break
+            valid_tri_idx.append((tri[0], tri[1], tri[2]))
             a, b, c = (vv[i] for i in tri)
             ab = (b[0] - a[0], b[1] - a[1], b[2] - a[2])
             ac = (c[0] - a[0], c[1] - a[1], c[2] - a[2])
@@ -269,7 +301,9 @@ def part_metrics(part, index, up=(0.0, 0.0, 1.0), bvh_cache=None):
                   and up_extent <= HORIZONTAL_PLATE_MAX * horizontal_span
                   and up_extent < 0.5 * horizontal_span)
     wall = _wall_thickness_stats(part, max_span, bvh_cache=bvh_cache, label=f"part_{index + 1}")
-    wall_ratio = wall["ratio"] if wall else None
+    wall_ratio = wall["ratio"] if wall and wall.get("measured") else None
+    topology = _edge_topology(valid_tri_idx) if valid_tri_idx else {
+        "boundary_edges": 0, "non_manifold_edges": 0, "closed": False, "edges": 0}
     return {
         "label": label, "vertices": len(vv), "finite": True,
         "lo": [round(x, 6) for x in lo], "hi": [round(x, 6) for x in hi],
@@ -278,6 +312,7 @@ def part_metrics(part, index, up=(0.0, 0.0, 1.0), bvh_cache=None):
         "mean_thickness": mean_thickness, "oriented_extents": [round(x, 6) for x in obox],
         "horizontal_plate": horizontal,
         "wall_thickness": wall, "wall_thickness_ratio": wall_ratio,
+        "mesh_topology": topology,
         "height_lo": round(height_lo, 6), "height_hi": round(height_hi, 6),
         "up_extent": round(up_extent, 6), "horizontal_span": round(horizontal_span, 6),
         "horizontal_area": horizontal_span * horizontal_span, "max_span": max_span,
@@ -292,10 +327,17 @@ def analyze_l1(parts, up=(0.0, 0.0, 1.0), bvh_cache=None):
     bad = [m["label"] for m in metrics
            if not m["finite"] or m["max_dim"] is None or m["max_dim"] <= 0
            or (m["volume"] is not None and m["volume"] <= 1e-12)]
+    open_parts = [m["label"] for m in metrics if m.get("mesh_topology")
+                  and m["mesh_topology"]["boundary_edges"] > 0]
+    nonmanifold_parts = [m["label"] for m in metrics if m.get("mesh_topology")
+                         and m["mesh_topology"]["non_manifold_edges"] > 0]
     suggestions.append(_suggestion(
         "base_geometry_health", not bad,
-        0.95, ["finite/degenerate checks only; does not prove manifoldness"],
-        {"parts": len(metrics), "bad_parts": bad, "up": list(up)},
+        0.95, ["finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed"],
+        {"parts": len(metrics), "bad_parts": bad, "up": list(up),
+         "open_boundary_parts": open_parts, "non_manifold_parts": nonmanifold_parts,
+         "topology": [{"part": m["label"], "mesh_topology": m.get("mesh_topology")}
+                      for m in metrics if m.get("mesh_topology")]},
         ",".join(bad),
     ))
 
@@ -325,24 +367,53 @@ def analyze_l1(parts, up=(0.0, 0.0, 1.0), bvh_cache=None):
     wall_thin = [m for m in metrics if m["finite"] and m.get("wall_thickness_ratio") is not None
                  and m["wall_thickness_ratio"] < THIN_WALL_RATIO_MIN]
     measured_wall = [m for m in metrics if m["finite"] and m.get("wall_thickness_ratio") is not None]
+    reliable_wall = [m for m in measured_wall if m["wall_thickness"].get("reliable")]
+    low_conf_wall = [m for m in measured_wall if not m["wall_thickness"].get("reliable")]
+    unmeasured_wall = [m for m in metrics if m.get("finite")
+                       and not (m.get("wall_thickness") or {}).get("measured")]
     wall_ratios = [(m, m["wall_thickness_ratio"]) for m in measured_wall]
     min_wall = min(wall_ratios, key=lambda x: x[1]) if wall_ratios else None
     wall_margin = None if min_wall is None else round(min_wall[1] / THIN_WALL_RATIO_MIN, 5)
     wall_risk = None if wall_margin is None else round(max(0.0, 1.0 - wall_margin), 5)
+    total_parts = len([m for m in metrics if m["finite"]])
+    reliable_count = len(reliable_wall)
+    coverage_rate = round(reliable_count / total_parts, 4) if total_parts else 0.0
+    if not measured_wall:
+        wall_status, wall_conf = "unmeasured", 0.25
+    elif reliable_count == total_parts:
+        wall_status, wall_conf = "measured", 0.72
+    else:
+        wall_status, wall_conf = "partial", 0.5
+    wall_unc = ["ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"]
+    if unmeasured_wall:
+        wall_unc.append("unmeasured parts are not treated as normal: "
+                        + ",".join(m["label"] for m in unmeasured_wall))
+    if low_conf_wall:
+        wall_unc.append("low-confidence parts have open or non-manifold topology: "
+                        + ",".join(m["label"] for m in low_conf_wall))
     suggestions.append(_suggestion(
         "local_wall_thickness", not wall_thin,
-        0.72 if measured_wall else 0.3,
-        ["ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
-         "open sheets without opposite hits are left unmeasured"],
+        wall_conf, wall_unc,
         {
             "thin_parts": [m["label"] for m in wall_thin],
             "min_ratio": None if min_wall is None else round(min_wall[1], 5),
             "min_part": None if min_wall is None else min_wall[0]["label"],
             "threshold": THIN_WALL_RATIO_MIN, "margin_ratio": wall_margin,
             "risk_score": wall_risk,
+            "measurement_status": wall_status,
+            "measurement_coverage": {
+                "total": total_parts, "reliable": reliable_count,
+                "measured": len(measured_wall), "unmeasured": len(unmeasured_wall),
+                "low_confidence": len(low_conf_wall), "reliable_rate": coverage_rate,
+            },
+            "unmeasured_parts": [m["label"] for m in unmeasured_wall],
+            "low_confidence_parts": [m["label"] for m in low_conf_wall],
             "parts": [{"part": m["label"], "wall_ratio": round(m["wall_thickness_ratio"], 5),
                        "wall_p10_m": m["wall_thickness"]["p10_m"],
-                       "samples": m["wall_thickness"]["samples"]}
+                       "samples": m["wall_thickness"]["samples"],
+                       "status": m["wall_thickness"].get("status"),
+                       "reliable": m["wall_thickness"].get("reliable"),
+                       "reason": m["wall_thickness"].get("reason")}
                       for m in measured_wall],
         },
         ",".join(m["label"] for m in wall_thin),

@@ -168,7 +168,7 @@
           "ok": true,
           "confidence": 0.95,
           "uncertainty": [
-            "finite/degenerate checks only; does not prove manifoldness"
+            "finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed"
           ],
           "evidence": {
             "parts": 6,
@@ -177,6 +177,64 @@
               0.0,
               0.0,
               1.0
+            ],
+            "open_boundary_parts": [],
+            "non_manifold_parts": [],
+            "topology": [
+              {
+                "part": "part_1",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 66
+                }
+              },
+              {
+                "part": "part_2",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_3",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_4",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_5",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_6",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 78
+                }
+              }
             ]
           },
           "parts": ""
@@ -227,8 +285,7 @@
           "ok": true,
           "confidence": 0.72,
           "uncertainty": [
-            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
-            "open sheets without opposite hits are left unmeasured"
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
           ],
           "evidence": {
             "thin_parts": [],
@@ -237,42 +294,71 @@
             "threshold": 0.015,
             "margin_ratio": 4.70233,
             "risk_score": 0.0,
+            "measurement_status": "measured",
+            "measurement_coverage": {
+              "total": 6,
+              "reliable": 6,
+              "measured": 6,
+              "unmeasured": 0,
+              "low_confidence": 0,
+              "reliable_rate": 1.0
+            },
+            "unmeasured_parts": [],
+            "low_confidence_parts": [],
             "parts": [
               {
                 "part": "part_1",
                 "wall_ratio": 0.07054,
                 "wall_p10_m": 0.2,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_2",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.2,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_3",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.2,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_4",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.2,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_5",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.2,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_6",
                 "wall_ratio": 0.08541,
                 "wall_p10_m": 0.2,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               }
             ]
           },
@@ -308,7 +394,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"
           ],
           "evidence": {
             "bearing": "part_1",
@@ -350,7 +437,8 @@
                 "bottom_z": -0.0,
                 "top_z": 1.0
               }
-            ]
+            ],
+            "auxiliary_parts": []
           },
           "parts": "part_2,part_3,part_4,part_5"
         },
@@ -361,11 +449,13 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support assembly bottom heights only; does not inspect local foot faces"
+            "checks primary support assembly bottom heights only; does not inspect local foot faces",
+            "distant auxiliary parts are excluded from ground reference and listed in evidence"
           ],
           "evidence": {
             "ground_z": -0.0,
             "tolerance": 0.050854,
+            "excluded_distant_parts": [],
             "max_bottom_deviation": 0.0,
             "supports": [
               "part_2",
@@ -417,6 +507,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -448,6 +545,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -479,6 +583,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -510,6 +621,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -519,7 +637,9 @@
               }
             ],
             "disconnected_supports": [],
+            "contact_member_relations": [],
             "deep_embedding_supports": [],
+            "contained_supports": [],
             "shallow_penetration_supports": [],
             "near_gap_threshold": 0.142077,
             "max_gap_ratio": 0.0
@@ -527,7 +647,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 12.5926,
+      "elapsed_ms": 12.9359,
       "false_positive": false
     },
     {
@@ -552,7 +672,7 @@
           "ok": true,
           "confidence": 0.95,
           "uncertainty": [
-            "finite/degenerate checks only; does not prove manifoldness"
+            "finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed"
           ],
           "evidence": {
             "parts": 8,
@@ -561,6 +681,82 @@
               0.0,
               0.0,
               1.0
+            ],
+            "open_boundary_parts": [],
+            "non_manifold_parts": [],
+            "topology": [
+              {
+                "part": "part_1",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 42
+                }
+              },
+              {
+                "part": "part_2",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_3",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_4",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_5",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_6",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_7",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_8",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 54
+                }
+              }
             ]
           },
           "parts": ""
@@ -629,8 +825,7 @@
           "ok": true,
           "confidence": 0.72,
           "uncertainty": [
-            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
-            "open sheets without opposite hits are left unmeasured"
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
           ],
           "evidence": {
             "thin_parts": [],
@@ -639,54 +834,89 @@
             "threshold": 0.015,
             "margin_ratio": 1.50507,
             "risk_score": 0.0,
+            "measurement_status": "measured",
+            "measurement_coverage": {
+              "total": 8,
+              "reliable": 8,
+              "measured": 8,
+              "unmeasured": 0,
+              "low_confidence": 0,
+              "reliable_rate": 1.0
+            },
+            "unmeasured_parts": [],
+            "low_confidence_parts": [],
             "parts": [
               {
                 "part": "part_1",
                 "wall_ratio": 0.02768,
                 "wall_p10_m": 0.03,
-                "samples": 11
+                "samples": 11,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_2",
                 "wall_ratio": 0.02604,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_3",
                 "wall_ratio": 0.02604,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_4",
                 "wall_ratio": 0.02604,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_5",
                 "wall_ratio": 0.08276,
                 "wall_p10_m": 0.06,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_6",
                 "wall_ratio": 0.08276,
                 "wall_p10_m": 0.06,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_7",
                 "wall_ratio": 0.02899,
                 "wall_p10_m": 0.03,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_8",
                 "wall_ratio": 0.02258,
                 "wall_p10_m": 0.04,
-                "samples": 10
+                "samples": 10,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               }
             ]
           },
@@ -722,7 +952,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"
           ],
           "evidence": {
             "bearing": "part_8",
@@ -753,7 +984,8 @@
                 "bottom_z": 0.0,
                 "top_z": 0.72
               }
-            ]
+            ],
+            "auxiliary_parts": []
           },
           "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         },
@@ -764,11 +996,13 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support assembly bottom heights only; does not inspect local foot faces"
+            "checks primary support assembly bottom heights only; does not inspect local foot faces",
+            "distant auxiliary parts are excluded from ground reference and listed in evidence"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.0152,
+            "excluded_distant_parts": [],
             "max_bottom_deviation": 0.0,
             "supports": [
               "part_1+part_2+part_3+part_4+part_6+part_7",
@@ -823,6 +1057,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -845,7 +1086,7 @@
                 "relation": "touching",
                 "relation_detail": {
                   "relation": "touching",
-                  "gap_m": 0.0,
+                  "gap_m": 3.58e-07,
                   "penetration_depth_m": 0.0,
                   "penetration_ratio": 0.0,
                   "penetration_tolerance_m": 0.008861,
@@ -854,6 +1095,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -863,7 +1111,30 @@
               }
             ],
             "disconnected_supports": [],
+            "contact_member_relations": [
+              {
+                "support": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "member": "part_6",
+                "bearing": "part_8",
+                "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "relation": "touching",
+                "penetration_depth_m": 0.0,
+                "penetration_ratio": 0.0
+              },
+              {
+                "support": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "member": "part_7",
+                "bearing": "part_8",
+                "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "relation": "touching",
+                "penetration_depth_m": 0.0,
+                "penetration_ratio": 0.0
+              }
+            ],
             "deep_embedding_supports": [],
+            "contained_supports": [],
             "shallow_penetration_supports": [],
             "near_gap_threshold": 0.088613,
             "max_gap_ratio": 0.0
@@ -871,7 +1142,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 11.0879,
+      "elapsed_ms": 14.5043,
       "false_positive": false
     },
     {
@@ -895,7 +1166,7 @@
           "ok": true,
           "confidence": 0.95,
           "uncertainty": [
-            "finite/degenerate checks only; does not prove manifoldness"
+            "finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed"
           ],
           "evidence": {
             "parts": 4,
@@ -904,6 +1175,46 @@
               0.0,
               0.0,
               1.0
+            ],
+            "open_boundary_parts": [],
+            "non_manifold_parts": [],
+            "topology": [
+              {
+                "part": "part_1",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 42
+                }
+              },
+              {
+                "part": "part_2",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_3",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_4",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 54
+                }
+              }
             ]
           },
           "parts": ""
@@ -945,8 +1256,7 @@
           "ok": true,
           "confidence": 0.72,
           "uncertainty": [
-            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
-            "open sheets without opposite hits are left unmeasured"
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
           ],
           "evidence": {
             "thin_parts": [],
@@ -955,30 +1265,53 @@
             "threshold": 0.015,
             "margin_ratio": 2.34993,
             "risk_score": 0.0,
+            "measurement_status": "measured",
+            "measurement_coverage": {
+              "total": 4,
+              "reliable": 4,
+              "measured": 4,
+              "unmeasured": 0,
+              "low_confidence": 0,
+              "reliable_rate": 1.0
+            },
+            "unmeasured_parts": [],
+            "low_confidence_parts": [],
             "parts": [
               {
                 "part": "part_1",
                 "wall_ratio": 0.03861,
                 "wall_p10_m": 0.03,
-                "samples": 11
+                "samples": 11,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_2",
                 "wall_ratio": 0.03525,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_3",
                 "wall_ratio": 0.03525,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_4",
                 "wall_ratio": 0.06131,
                 "wall_p10_m": 0.04,
-                "samples": 10
+                "samples": 10,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               }
             ]
           },
@@ -1014,7 +1347,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"
           ],
           "evidence": {
             "bearing": "part_4",
@@ -1034,7 +1368,8 @@
                 "bottom_z": 0.0,
                 "top_z": 0.5
               }
-            ]
+            ],
+            "auxiliary_parts": []
           },
           "parts": "part_1+part_2+part_3"
         },
@@ -1045,11 +1380,13 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support assembly bottom heights only; does not inspect local foot faces"
+            "checks primary support assembly bottom heights only; does not inspect local foot faces",
+            "distant auxiliary parts are excluded from ground reference and listed in evidence"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.0108,
+            "excluded_distant_parts": [],
             "max_bottom_deviation": 0.0,
             "supports": [
               "part_1+part_2+part_3"
@@ -1100,6 +1437,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -1109,7 +1453,9 @@
               }
             ],
             "disconnected_supports": [],
+            "contact_member_relations": [],
             "deep_embedding_supports": [],
+            "contained_supports": [],
             "shallow_penetration_supports": [],
             "near_gap_threshold": 0.039237,
             "max_gap_ratio": 0.0
@@ -1117,7 +1463,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 5.5834,
+      "elapsed_ms": 5.89,
       "false_positive": false
     }
   ],
@@ -1152,7 +1498,7 @@
           "ok": true,
           "confidence": 0.95,
           "uncertainty": [
-            "finite/degenerate checks only; does not prove manifoldness"
+            "finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed"
           ],
           "evidence": {
             "parts": 6,
@@ -1161,6 +1507,64 @@
               0.0,
               0.0,
               1.0
+            ],
+            "open_boundary_parts": [],
+            "non_manifold_parts": [],
+            "topology": [
+              {
+                "part": "part_1",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 66
+                }
+              },
+              {
+                "part": "part_2",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_3",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_4",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_5",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_6",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 78
+                }
+              }
             ]
           },
           "parts": ""
@@ -1211,8 +1615,7 @@
           "ok": true,
           "confidence": 0.72,
           "uncertainty": [
-            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
-            "open sheets without opposite hits are left unmeasured"
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
           ],
           "evidence": {
             "thin_parts": [],
@@ -1221,42 +1624,71 @@
             "threshold": 0.015,
             "margin_ratio": 4.43733,
             "risk_score": 0.0,
+            "measurement_status": "measured",
+            "measurement_coverage": {
+              "total": 6,
+              "reliable": 6,
+              "measured": 6,
+              "unmeasured": 0,
+              "low_confidence": 0,
+              "reliable_rate": 1.0
+            },
+            "unmeasured_parts": [],
+            "low_confidence_parts": [],
             "parts": [
               {
                 "part": "part_1",
                 "wall_ratio": 0.06656,
                 "wall_p10_m": 0.2,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_2",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.2,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_3",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.2,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_4",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.2,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_5",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.2,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_6",
                 "wall_ratio": 0.08541,
                 "wall_p10_m": 0.2,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               }
             ]
           },
@@ -1292,7 +1724,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"
           ],
           "evidence": {
             "bearing": "part_1",
@@ -1334,7 +1767,8 @@
                 "bottom_z": -0.0,
                 "top_z": 1.0
               }
-            ]
+            ],
+            "auxiliary_parts": []
           },
           "parts": "part_2,part_3,part_4,part_5"
         },
@@ -1345,11 +1779,13 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support assembly bottom heights only; does not inspect local foot faces"
+            "checks primary support assembly bottom heights only; does not inspect local foot faces",
+            "distant auxiliary parts are excluded from ground reference and listed in evidence"
           ],
           "evidence": {
             "ground_z": -0.0,
             "tolerance": 0.050854,
+            "excluded_distant_parts": [],
             "max_bottom_deviation": 0.0,
             "supports": [
               "part_2",
@@ -1401,6 +1837,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -1432,6 +1875,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -1463,6 +1913,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -1494,6 +1951,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -1503,7 +1967,9 @@
               }
             ],
             "disconnected_supports": [],
+            "contact_member_relations": [],
             "deep_embedding_supports": [],
+            "contained_supports": [],
             "shallow_penetration_supports": [],
             "near_gap_threshold": 0.150526,
             "max_gap_ratio": 0.0
@@ -1511,7 +1977,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 12.1926,
+      "elapsed_ms": 12.7189,
       "false_positive": false
     },
     {
@@ -1543,7 +2009,7 @@
           "ok": true,
           "confidence": 0.95,
           "uncertainty": [
-            "finite/degenerate checks only; does not prove manifoldness"
+            "finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed"
           ],
           "evidence": {
             "parts": 6,
@@ -1552,6 +2018,64 @@
               0.0,
               0.0,
               1.0
+            ],
+            "open_boundary_parts": [],
+            "non_manifold_parts": [],
+            "topology": [
+              {
+                "part": "part_1",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 66
+                }
+              },
+              {
+                "part": "part_2",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_3",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_4",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_5",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_6",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 78
+                }
+              }
             ]
           },
           "parts": ""
@@ -1602,8 +2126,7 @@
           "ok": true,
           "confidence": 0.72,
           "uncertainty": [
-            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
-            "open sheets without opposite hits are left unmeasured"
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
           ],
           "evidence": {
             "thin_parts": [],
@@ -1612,42 +2135,71 @@
             "threshold": 0.015,
             "margin_ratio": 4.70233,
             "risk_score": 0.0,
+            "measurement_status": "measured",
+            "measurement_coverage": {
+              "total": 6,
+              "reliable": 6,
+              "measured": 6,
+              "unmeasured": 0,
+              "low_confidence": 0,
+              "reliable_rate": 1.0
+            },
+            "unmeasured_parts": [],
+            "low_confidence_parts": [],
             "parts": [
               {
                 "part": "part_1",
                 "wall_ratio": 0.07054,
                 "wall_p10_m": 0.18,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_2",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.18,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_3",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.18,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_4",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.18,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_5",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.18,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_6",
                 "wall_ratio": 0.08541,
                 "wall_p10_m": 0.18,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               }
             ]
           },
@@ -1683,7 +2235,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"
           ],
           "evidence": {
             "bearing": "part_1",
@@ -1725,7 +2278,8 @@
                 "bottom_z": -0.0,
                 "top_z": 0.9
               }
-            ]
+            ],
+            "auxiliary_parts": []
           },
           "parts": "part_2,part_3,part_4,part_5"
         },
@@ -1736,11 +2290,13 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support assembly bottom heights only; does not inspect local foot faces"
+            "checks primary support assembly bottom heights only; does not inspect local foot faces",
+            "distant auxiliary parts are excluded from ground reference and listed in evidence"
           ],
           "evidence": {
             "ground_z": -0.0,
             "tolerance": 0.045769,
+            "excluded_distant_parts": [],
             "max_bottom_deviation": 0.0,
             "supports": [
               "part_2",
@@ -1792,6 +2348,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -1823,6 +2386,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -1854,6 +2424,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -1885,6 +2462,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -1894,7 +2478,9 @@
               }
             ],
             "disconnected_supports": [],
+            "contact_member_relations": [],
             "deep_embedding_supports": [],
+            "contained_supports": [],
             "shallow_penetration_supports": [],
             "near_gap_threshold": 0.12787,
             "max_gap_ratio": 0.0
@@ -1902,7 +2488,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 12.2567,
+      "elapsed_ms": 12.3056,
       "false_positive": false
     },
     {
@@ -1933,7 +2519,7 @@
           "ok": true,
           "confidence": 0.95,
           "uncertainty": [
-            "finite/degenerate checks only; does not prove manifoldness"
+            "finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed"
           ],
           "evidence": {
             "parts": 8,
@@ -1942,6 +2528,82 @@
               0.0,
               0.0,
               1.0
+            ],
+            "open_boundary_parts": [],
+            "non_manifold_parts": [],
+            "topology": [
+              {
+                "part": "part_1",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 42
+                }
+              },
+              {
+                "part": "part_2",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_3",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_4",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_5",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_6",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_7",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_8",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 54
+                }
+              }
             ]
           },
           "parts": ""
@@ -2010,8 +2672,7 @@
           "ok": true,
           "confidence": 0.72,
           "uncertainty": [
-            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
-            "open sheets without opposite hits are left unmeasured"
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
           ],
           "evidence": {
             "thin_parts": [],
@@ -2020,54 +2681,89 @@
             "threshold": 0.015,
             "margin_ratio": 1.41993,
             "risk_score": 0.0,
+            "measurement_status": "measured",
+            "measurement_coverage": {
+              "total": 8,
+              "reliable": 8,
+              "measured": 8,
+              "unmeasured": 0,
+              "low_confidence": 0,
+              "reliable_rate": 1.0
+            },
+            "unmeasured_parts": [],
+            "low_confidence_parts": [],
             "parts": [
               {
                 "part": "part_1",
                 "wall_ratio": 0.02768,
                 "wall_p10_m": 0.03,
-                "samples": 11
+                "samples": 11,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_2",
                 "wall_ratio": 0.02604,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_3",
                 "wall_ratio": 0.02604,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_4",
                 "wall_ratio": 0.02604,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_5",
                 "wall_ratio": 0.08276,
                 "wall_p10_m": 0.06,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_6",
                 "wall_ratio": 0.08276,
                 "wall_p10_m": 0.06,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_7",
                 "wall_ratio": 0.02899,
                 "wall_p10_m": 0.03,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_8",
                 "wall_ratio": 0.0213,
                 "wall_p10_m": 0.04,
-                "samples": 10
+                "samples": 10,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               }
             ]
           },
@@ -2103,7 +2799,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"
           ],
           "evidence": {
             "bearing": "part_8",
@@ -2134,7 +2831,8 @@
                 "bottom_z": 0.0,
                 "top_z": 0.72
               }
-            ]
+            ],
+            "auxiliary_parts": []
           },
           "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         },
@@ -2145,11 +2843,13 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support assembly bottom heights only; does not inspect local foot faces"
+            "checks primary support assembly bottom heights only; does not inspect local foot faces",
+            "distant auxiliary parts are excluded from ground reference and listed in evidence"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.0152,
+            "excluded_distant_parts": [],
             "max_bottom_deviation": 0.0,
             "supports": [
               "part_1+part_2+part_3+part_4+part_6+part_7",
@@ -2204,6 +2904,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -2226,7 +2933,7 @@
                 "relation": "touching",
                 "relation_detail": {
                   "relation": "touching",
-                  "gap_m": 0.0,
+                  "gap_m": 3.58e-07,
                   "penetration_depth_m": 0.0,
                   "penetration_ratio": 0.0,
                   "penetration_tolerance_m": 0.009392,
@@ -2235,6 +2942,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -2244,7 +2958,30 @@
               }
             ],
             "disconnected_supports": [],
+            "contact_member_relations": [
+              {
+                "support": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "member": "part_6",
+                "bearing": "part_8",
+                "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "relation": "touching",
+                "penetration_depth_m": 0.0,
+                "penetration_ratio": 0.0
+              },
+              {
+                "support": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "member": "part_7",
+                "bearing": "part_8",
+                "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "relation": "touching",
+                "penetration_depth_m": 0.0,
+                "penetration_ratio": 0.0
+              }
+            ],
             "deep_embedding_supports": [],
+            "contained_supports": [],
             "shallow_penetration_supports": [],
             "near_gap_threshold": 0.093924,
             "max_gap_ratio": 0.0
@@ -2252,7 +2989,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 11.1978,
+      "elapsed_ms": 14.3891,
       "false_positive": false
     },
     {
@@ -2282,7 +3019,7 @@
           "ok": true,
           "confidence": 0.95,
           "uncertainty": [
-            "finite/degenerate checks only; does not prove manifoldness"
+            "finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed"
           ],
           "evidence": {
             "parts": 8,
@@ -2291,6 +3028,82 @@
               0.0,
               0.0,
               1.0
+            ],
+            "open_boundary_parts": [],
+            "non_manifold_parts": [],
+            "topology": [
+              {
+                "part": "part_1",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 42
+                }
+              },
+              {
+                "part": "part_2",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_3",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_4",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_5",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_6",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_7",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_8",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 54
+                }
+              }
             ]
           },
           "parts": ""
@@ -2359,8 +3172,7 @@
           "ok": true,
           "confidence": 0.72,
           "uncertainty": [
-            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
-            "open sheets without opposite hits are left unmeasured"
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
           ],
           "evidence": {
             "thin_parts": [],
@@ -2369,54 +3181,89 @@
             "threshold": 0.015,
             "margin_ratio": 1.50507,
             "risk_score": 0.0,
+            "measurement_status": "measured",
+            "measurement_coverage": {
+              "total": 8,
+              "reliable": 8,
+              "measured": 8,
+              "unmeasured": 0,
+              "low_confidence": 0,
+              "reliable_rate": 1.0
+            },
+            "unmeasured_parts": [],
+            "low_confidence_parts": [],
             "parts": [
               {
                 "part": "part_1",
                 "wall_ratio": 0.02768,
                 "wall_p10_m": 0.027,
-                "samples": 11
+                "samples": 11,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_2",
                 "wall_ratio": 0.02604,
                 "wall_p10_m": 0.018,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_3",
                 "wall_ratio": 0.02604,
                 "wall_p10_m": 0.018,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_4",
                 "wall_ratio": 0.02604,
                 "wall_p10_m": 0.018,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_5",
                 "wall_ratio": 0.08276,
                 "wall_p10_m": 0.054,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_6",
                 "wall_ratio": 0.08276,
                 "wall_p10_m": 0.054,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_7",
                 "wall_ratio": 0.02899,
                 "wall_p10_m": 0.027,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_8",
                 "wall_ratio": 0.02258,
                 "wall_p10_m": 0.036,
-                "samples": 10
+                "samples": 10,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               }
             ]
           },
@@ -2452,7 +3299,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"
           ],
           "evidence": {
             "bearing": "part_8",
@@ -2483,7 +3331,8 @@
                 "bottom_z": 0.0,
                 "top_z": 0.648
               }
-            ]
+            ],
+            "auxiliary_parts": []
           },
           "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         },
@@ -2494,11 +3343,13 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support assembly bottom heights only; does not inspect local foot faces"
+            "checks primary support assembly bottom heights only; does not inspect local foot faces",
+            "distant auxiliary parts are excluded from ground reference and listed in evidence"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.01368,
+            "excluded_distant_parts": [],
             "max_bottom_deviation": 0.0,
             "supports": [
               "part_1+part_2+part_3+part_4+part_6+part_7",
@@ -2553,6 +3404,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -2575,7 +3433,7 @@
                 "relation": "touching",
                 "relation_detail": {
                   "relation": "touching",
-                  "gap_m": 0.0,
+                  "gap_m": 3.22e-07,
                   "penetration_depth_m": 0.0,
                   "penetration_ratio": 0.0,
                   "penetration_tolerance_m": 0.007975,
@@ -2584,6 +3442,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -2593,7 +3458,30 @@
               }
             ],
             "disconnected_supports": [],
+            "contact_member_relations": [
+              {
+                "support": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "member": "part_6",
+                "bearing": "part_8",
+                "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "relation": "touching",
+                "penetration_depth_m": 0.0,
+                "penetration_ratio": 0.0
+              },
+              {
+                "support": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "member": "part_7",
+                "bearing": "part_8",
+                "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "relation": "touching",
+                "penetration_depth_m": 0.0,
+                "penetration_ratio": 0.0
+              }
+            ],
             "deep_embedding_supports": [],
+            "contained_supports": [],
             "shallow_penetration_supports": [],
             "near_gap_threshold": 0.079752,
             "max_gap_ratio": 0.0
@@ -2601,7 +3489,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 11.1304,
+      "elapsed_ms": 17.9218,
       "false_positive": false
     },
     {
@@ -2631,7 +3519,7 @@
           "ok": true,
           "confidence": 0.95,
           "uncertainty": [
-            "finite/degenerate checks only; does not prove manifoldness"
+            "finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed"
           ],
           "evidence": {
             "parts": 4,
@@ -2640,6 +3528,46 @@
               0.0,
               0.0,
               1.0
+            ],
+            "open_boundary_parts": [],
+            "non_manifold_parts": [],
+            "topology": [
+              {
+                "part": "part_1",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 42
+                }
+              },
+              {
+                "part": "part_2",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_3",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_4",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 54
+                }
+              }
             ]
           },
           "parts": ""
@@ -2681,8 +3609,7 @@
           "ok": true,
           "confidence": 0.72,
           "uncertainty": [
-            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
-            "open sheets without opposite hits are left unmeasured"
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
           ],
           "evidence": {
             "thin_parts": [],
@@ -2691,30 +3618,53 @@
             "threshold": 0.015,
             "margin_ratio": 2.34993,
             "risk_score": 0.0,
+            "measurement_status": "measured",
+            "measurement_coverage": {
+              "total": 4,
+              "reliable": 4,
+              "measured": 4,
+              "unmeasured": 0,
+              "low_confidence": 0,
+              "reliable_rate": 1.0
+            },
+            "unmeasured_parts": [],
+            "low_confidence_parts": [],
             "parts": [
               {
                 "part": "part_1",
                 "wall_ratio": 0.03861,
                 "wall_p10_m": 0.03,
-                "samples": 11
+                "samples": 11,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_2",
                 "wall_ratio": 0.03525,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_3",
                 "wall_ratio": 0.03525,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_4",
                 "wall_ratio": 0.05679,
                 "wall_p10_m": 0.04,
-                "samples": 10
+                "samples": 10,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               }
             ]
           },
@@ -2750,7 +3700,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"
           ],
           "evidence": {
             "bearing": "part_4",
@@ -2770,7 +3721,8 @@
                 "bottom_z": 0.0,
                 "top_z": 0.5
               }
-            ]
+            ],
+            "auxiliary_parts": []
           },
           "parts": "part_1+part_2+part_3"
         },
@@ -2781,11 +3733,13 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support assembly bottom heights only; does not inspect local foot faces"
+            "checks primary support assembly bottom heights only; does not inspect local foot faces",
+            "distant auxiliary parts are excluded from ground reference and listed in evidence"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.0108,
+            "excluded_distant_parts": [],
             "max_bottom_deviation": 0.0,
             "supports": [
               "part_1+part_2+part_3"
@@ -2836,6 +3790,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -2845,7 +3806,9 @@
               }
             ],
             "disconnected_supports": [],
+            "contact_member_relations": [],
             "deep_embedding_supports": [],
+            "contained_supports": [],
             "shallow_penetration_supports": [],
             "near_gap_threshold": 0.039237,
             "max_gap_ratio": 0.0
@@ -2853,7 +3816,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 5.8122,
+      "elapsed_ms": 6.002,
       "false_positive": false
     },
     {
@@ -2882,7 +3845,7 @@
           "ok": true,
           "confidence": 0.95,
           "uncertainty": [
-            "finite/degenerate checks only; does not prove manifoldness"
+            "finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed"
           ],
           "evidence": {
             "parts": 4,
@@ -2891,6 +3854,46 @@
               0.0,
               0.0,
               1.0
+            ],
+            "open_boundary_parts": [],
+            "non_manifold_parts": [],
+            "topology": [
+              {
+                "part": "part_1",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 42
+                }
+              },
+              {
+                "part": "part_2",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_3",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_4",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 54
+                }
+              }
             ]
           },
           "parts": ""
@@ -2932,8 +3935,7 @@
           "ok": true,
           "confidence": 0.72,
           "uncertainty": [
-            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
-            "open sheets without opposite hits are left unmeasured"
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
           ],
           "evidence": {
             "thin_parts": [],
@@ -2942,30 +3944,53 @@
             "threshold": 0.015,
             "margin_ratio": 2.34993,
             "risk_score": 0.0,
+            "measurement_status": "measured",
+            "measurement_coverage": {
+              "total": 4,
+              "reliable": 4,
+              "measured": 4,
+              "unmeasured": 0,
+              "low_confidence": 0,
+              "reliable_rate": 1.0
+            },
+            "unmeasured_parts": [],
+            "low_confidence_parts": [],
             "parts": [
               {
                 "part": "part_1",
                 "wall_ratio": 0.03861,
                 "wall_p10_m": 0.027,
-                "samples": 11
+                "samples": 11,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_2",
                 "wall_ratio": 0.03525,
                 "wall_p10_m": 0.018,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_3",
                 "wall_ratio": 0.03525,
                 "wall_p10_m": 0.018,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_4",
                 "wall_ratio": 0.06131,
                 "wall_p10_m": 0.036,
-                "samples": 10
+                "samples": 10,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               }
             ]
           },
@@ -3001,7 +4026,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"
           ],
           "evidence": {
             "bearing": "part_4",
@@ -3021,7 +4047,8 @@
                 "bottom_z": 0.0,
                 "top_z": 0.45
               }
-            ]
+            ],
+            "auxiliary_parts": []
           },
           "parts": "part_1+part_2+part_3"
         },
@@ -3032,11 +4059,13 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support assembly bottom heights only; does not inspect local foot faces"
+            "checks primary support assembly bottom heights only; does not inspect local foot faces",
+            "distant auxiliary parts are excluded from ground reference and listed in evidence"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.00972,
+            "excluded_distant_parts": [],
             "max_bottom_deviation": 0.0,
             "supports": [
               "part_1+part_2+part_3"
@@ -3087,6 +4116,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -3096,7 +4132,9 @@
               }
             ],
             "disconnected_supports": [],
+            "contact_member_relations": [],
             "deep_embedding_supports": [],
+            "contained_supports": [],
             "shallow_penetration_supports": [],
             "near_gap_threshold": 0.035314,
             "max_gap_ratio": 0.0
@@ -3104,7 +4142,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 5.6211,
+      "elapsed_ms": 5.7746,
       "false_positive": false
     }
   ],
@@ -3148,7 +4186,7 @@
           "ok": true,
           "confidence": 0.95,
           "uncertainty": [
-            "finite/degenerate checks only; does not prove manifoldness"
+            "finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed"
           ],
           "evidence": {
             "parts": 6,
@@ -3157,6 +4195,64 @@
               0.0,
               0.0,
               1.0
+            ],
+            "open_boundary_parts": [],
+            "non_manifold_parts": [],
+            "topology": [
+              {
+                "part": "part_1",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 66
+                }
+              },
+              {
+                "part": "part_2",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_3",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_4",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_5",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_6",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 78
+                }
+              }
             ]
           },
           "parts": ""
@@ -3209,54 +4305,82 @@
           "ok": false,
           "confidence": 0.72,
           "uncertainty": [
-            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
-            "open sheets without opposite hits are left unmeasured"
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
           ],
           "evidence": {
             "thin_parts": [
               "part_1"
             ],
-            "min_ratio": 0.00459,
+            "min_ratio": 0.00436,
             "min_part": "part_1",
             "threshold": 0.015,
-            "margin_ratio": 0.30593,
-            "risk_score": 0.69407,
+            "margin_ratio": 0.29067,
+            "risk_score": 0.70933,
+            "measurement_status": "measured",
+            "measurement_coverage": {
+              "total": 6,
+              "reliable": 6,
+              "measured": 6,
+              "unmeasured": 0,
+              "low_confidence": 0,
+              "reliable_rate": 1.0
+            },
+            "unmeasured_parts": [],
+            "low_confidence_parts": [],
             "parts": [
               {
                 "part": "part_1",
-                "wall_ratio": 0.00459,
+                "wall_ratio": 0.00436,
                 "wall_p10_m": 0.01298,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_2",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.2,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_3",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.2,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_4",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.2,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_5",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.2,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_6",
                 "wall_ratio": 0.08541,
                 "wall_p10_m": 0.2,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               }
             ]
           },
@@ -3292,7 +4416,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"
           ],
           "evidence": {
             "bearing": "part_1",
@@ -3334,7 +4459,8 @@
                 "bottom_z": -0.0,
                 "top_z": 1.0
               }
-            ]
+            ],
+            "auxiliary_parts": []
           },
           "parts": "part_2,part_3,part_4,part_5"
         },
@@ -3345,11 +4471,13 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support assembly bottom heights only; does not inspect local foot faces"
+            "checks primary support assembly bottom heights only; does not inspect local foot faces",
+            "distant auxiliary parts are excluded from ground reference and listed in evidence"
           ],
           "evidence": {
             "ground_z": -0.0,
             "tolerance": 0.050854,
+            "excluded_distant_parts": [],
             "max_bottom_deviation": 0.0,
             "supports": [
               "part_2",
@@ -3401,6 +4529,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -3432,6 +4567,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -3463,6 +4605,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -3494,6 +4643,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -3503,7 +4659,9 @@
               }
             ],
             "disconnected_supports": [],
+            "contact_member_relations": [],
             "deep_embedding_supports": [],
+            "contained_supports": [],
             "shallow_penetration_supports": [],
             "near_gap_threshold": 0.141425,
             "max_gap_ratio": 0.0
@@ -3511,7 +4669,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 14.8123,
+      "elapsed_ms": 14.78,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -3554,7 +4712,7 @@
           "ok": true,
           "confidence": 0.95,
           "uncertainty": [
-            "finite/degenerate checks only; does not prove manifoldness"
+            "finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed"
           ],
           "evidence": {
             "parts": 6,
@@ -3563,6 +4721,64 @@
               0.0,
               0.0,
               1.0
+            ],
+            "open_boundary_parts": [],
+            "non_manifold_parts": [],
+            "topology": [
+              {
+                "part": "part_1",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 66
+                }
+              },
+              {
+                "part": "part_2",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_3",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_4",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_5",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_6",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 78
+                }
+              }
             ]
           },
           "parts": ""
@@ -3613,8 +4829,7 @@
           "ok": true,
           "confidence": 0.72,
           "uncertainty": [
-            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
-            "open sheets without opposite hits are left unmeasured"
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
           ],
           "evidence": {
             "thin_parts": [],
@@ -3623,42 +4838,71 @@
             "threshold": 0.015,
             "margin_ratio": 4.70233,
             "risk_score": 0.0,
+            "measurement_status": "measured",
+            "measurement_coverage": {
+              "total": 6,
+              "reliable": 6,
+              "measured": 6,
+              "unmeasured": 0,
+              "low_confidence": 0,
+              "reliable_rate": 1.0
+            },
+            "unmeasured_parts": [],
+            "low_confidence_parts": [],
             "parts": [
               {
                 "part": "part_1",
                 "wall_ratio": 0.07054,
                 "wall_p10_m": 0.2,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_2",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.2,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_3",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.2,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_4",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.2,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_5",
                 "wall_ratio": 0.19245,
                 "wall_p10_m": 0.2,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_6",
                 "wall_ratio": 0.08541,
                 "wall_p10_m": 0.2,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               }
             ]
           },
@@ -3694,7 +4938,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"
           ],
           "evidence": {
             "bearing": "part_1",
@@ -3736,7 +4981,8 @@
                 "bottom_z": -0.0,
                 "top_z": 1.0
               }
-            ]
+            ],
+            "auxiliary_parts": []
           },
           "parts": "part_2,part_3,part_4,part_5"
         },
@@ -3747,11 +4993,13 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support assembly bottom heights only; does not inspect local foot faces"
+            "checks primary support assembly bottom heights only; does not inspect local foot faces",
+            "distant auxiliary parts are excluded from ground reference and listed in evidence"
           ],
           "evidence": {
             "ground_z": -0.0,
             "tolerance": 0.050854,
+            "excluded_distant_parts": [],
             "max_bottom_deviation": 0.0,
             "supports": [
               "part_2",
@@ -3794,7 +5042,7 @@
                 "relation": "near_gap",
                 "relation_detail": {
                   "relation": "near_gap",
-                  "gap_m": 0.1,
+                  "gap_m": 0.099999988,
                   "penetration_depth_m": 0.0,
                   "penetration_ratio": 0.0,
                   "penetration_tolerance_m": 0.014208,
@@ -3803,6 +5051,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": false,
                   "valid_contact": false,
                   "uncertainty": [
@@ -3834,6 +5089,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -3865,6 +5127,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -3896,6 +5165,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -3907,7 +5183,9 @@
             "disconnected_supports": [
               "part_2"
             ],
+            "contact_member_relations": [],
             "deep_embedding_supports": [],
+            "contained_supports": [],
             "shallow_penetration_supports": [],
             "near_gap_threshold": 0.142077,
             "max_gap_ratio": 3.5192
@@ -3915,7 +5193,7 @@
           "parts": "part_2"
         }
       ],
-      "elapsed_ms": 13.0458,
+      "elapsed_ms": 13.3289,
       "expected_family": "part_connection",
       "caught": true
     },
@@ -3956,7 +5234,7 @@
           "ok": true,
           "confidence": 0.95,
           "uncertainty": [
-            "finite/degenerate checks only; does not prove manifoldness"
+            "finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed"
           ],
           "evidence": {
             "parts": 8,
@@ -3965,6 +5243,82 @@
               0.0,
               0.0,
               1.0
+            ],
+            "open_boundary_parts": [],
+            "non_manifold_parts": [],
+            "topology": [
+              {
+                "part": "part_1",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 42
+                }
+              },
+              {
+                "part": "part_2",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_3",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_4",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_5",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_6",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_7",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_8",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 54
+                }
+              }
             ]
           },
           "parts": ""
@@ -4035,8 +5389,7 @@
           "ok": false,
           "confidence": 0.72,
           "uncertainty": [
-            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
-            "open sheets without opposite hits are left unmeasured"
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
           ],
           "evidence": {
             "thin_parts": [
@@ -4047,54 +5400,89 @@
             "threshold": 0.015,
             "margin_ratio": 0.21567,
             "risk_score": 0.78433,
+            "measurement_status": "measured",
+            "measurement_coverage": {
+              "total": 8,
+              "reliable": 8,
+              "measured": 8,
+              "unmeasured": 0,
+              "low_confidence": 0,
+              "reliable_rate": 1.0
+            },
+            "unmeasured_parts": [],
+            "low_confidence_parts": [],
             "parts": [
               {
                 "part": "part_1",
                 "wall_ratio": 0.02768,
                 "wall_p10_m": 0.03,
-                "samples": 11
+                "samples": 11,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_2",
                 "wall_ratio": 0.02604,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_3",
                 "wall_ratio": 0.02604,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_4",
                 "wall_ratio": 0.02604,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_5",
                 "wall_ratio": 0.08276,
                 "wall_p10_m": 0.06,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_6",
                 "wall_ratio": 0.08276,
                 "wall_p10_m": 0.06,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_7",
                 "wall_ratio": 0.02899,
                 "wall_p10_m": 0.03,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_8",
                 "wall_ratio": 0.00324,
                 "wall_p10_m": 0.00573,
-                "samples": 10
+                "samples": 10,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               }
             ]
           },
@@ -4130,7 +5518,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"
           ],
           "evidence": {
             "bearing": "part_8",
@@ -4161,7 +5550,8 @@
                 "bottom_z": 0.0,
                 "top_z": 0.72
               }
-            ]
+            ],
+            "auxiliary_parts": []
           },
           "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         },
@@ -4172,11 +5562,13 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support assembly bottom heights only; does not inspect local foot faces"
+            "checks primary support assembly bottom heights only; does not inspect local foot faces",
+            "distant auxiliary parts are excluded from ground reference and listed in evidence"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.01452,
+            "excluded_distant_parts": [],
             "max_bottom_deviation": 0.0,
             "supports": [
               "part_1+part_2+part_3+part_4+part_6+part_7",
@@ -4231,6 +5623,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -4253,7 +5652,7 @@
                 "relation": "touching",
                 "relation_detail": {
                   "relation": "touching",
-                  "gap_m": 0.0,
+                  "gap_m": 3.58e-07,
                   "penetration_depth_m": 0.0,
                   "penetration_ratio": 0.0,
                   "penetration_tolerance_m": 0.008857,
@@ -4262,6 +5661,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -4271,7 +5677,30 @@
               }
             ],
             "disconnected_supports": [],
+            "contact_member_relations": [
+              {
+                "support": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "member": "part_6",
+                "bearing": "part_8",
+                "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "relation": "touching",
+                "penetration_depth_m": 0.0,
+                "penetration_ratio": 0.0
+              },
+              {
+                "support": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "member": "part_7",
+                "bearing": "part_8",
+                "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "relation": "touching",
+                "penetration_depth_m": 0.0,
+                "penetration_ratio": 0.0
+              }
+            ],
             "deep_embedding_supports": [],
+            "contained_supports": [],
             "shallow_penetration_supports": [],
             "near_gap_threshold": 0.088567,
             "max_gap_ratio": 0.0
@@ -4279,7 +5708,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 12.0216,
+      "elapsed_ms": 15.475,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -4321,7 +5750,7 @@
           "ok": true,
           "confidence": 0.95,
           "uncertainty": [
-            "finite/degenerate checks only; does not prove manifoldness"
+            "finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed"
           ],
           "evidence": {
             "parts": 8,
@@ -4330,6 +5759,82 @@
               0.0,
               0.0,
               1.0
+            ],
+            "open_boundary_parts": [],
+            "non_manifold_parts": [],
+            "topology": [
+              {
+                "part": "part_1",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 42
+                }
+              },
+              {
+                "part": "part_2",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_3",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_4",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_5",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_6",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_7",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 18
+                }
+              },
+              {
+                "part": "part_8",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 54
+                }
+              }
             ]
           },
           "parts": ""
@@ -4398,8 +5903,7 @@
           "ok": true,
           "confidence": 0.72,
           "uncertainty": [
-            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
-            "open sheets without opposite hits are left unmeasured"
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
           ],
           "evidence": {
             "thin_parts": [],
@@ -4408,54 +5912,89 @@
             "threshold": 0.015,
             "margin_ratio": 1.50507,
             "risk_score": 0.0,
+            "measurement_status": "measured",
+            "measurement_coverage": {
+              "total": 8,
+              "reliable": 8,
+              "measured": 8,
+              "unmeasured": 0,
+              "low_confidence": 0,
+              "reliable_rate": 1.0
+            },
+            "unmeasured_parts": [],
+            "low_confidence_parts": [],
             "parts": [
               {
                 "part": "part_1",
                 "wall_ratio": 0.02768,
                 "wall_p10_m": 0.03,
-                "samples": 11
+                "samples": 11,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_2",
                 "wall_ratio": 0.02604,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_3",
                 "wall_ratio": 0.02604,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_4",
                 "wall_ratio": 0.02604,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_5",
                 "wall_ratio": 0.08276,
                 "wall_p10_m": 0.06,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_6",
                 "wall_ratio": 0.08276,
                 "wall_p10_m": 0.06,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_7",
                 "wall_ratio": 0.02899,
                 "wall_p10_m": 0.03,
-                "samples": 9
+                "samples": 9,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_8",
                 "wall_ratio": 0.02258,
                 "wall_p10_m": 0.04,
-                "samples": 10
+                "samples": 10,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               }
             ]
           },
@@ -4491,7 +6030,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"
           ],
           "evidence": {
             "bearing": "part_8",
@@ -4522,7 +6062,8 @@
                 "bottom_z": 0.0,
                 "top_z": 0.72
               }
-            ]
+            ],
+            "auxiliary_parts": []
           },
           "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         },
@@ -4533,11 +6074,13 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support assembly bottom heights only; does not inspect local foot faces"
+            "checks primary support assembly bottom heights only; does not inspect local foot faces",
+            "distant auxiliary parts are excluded from ground reference and listed in evidence"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.0168,
+            "excluded_distant_parts": [],
             "max_bottom_deviation": 0.0,
             "supports": [
               "part_1+part_2+part_3+part_4+part_6+part_7",
@@ -4592,6 +6135,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": false,
                   "valid_contact": false,
                   "uncertainty": [
@@ -4614,7 +6164,7 @@
                 "relation": "near_gap",
                 "relation_detail": {
                   "relation": "near_gap",
-                  "gap_m": 0.08,
+                  "gap_m": 0.080000358,
                   "penetration_depth_m": 0.0,
                   "penetration_ratio": 0.0,
                   "penetration_tolerance_m": 0.008861,
@@ -4623,6 +6173,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": false,
                   "valid_contact": false,
                   "uncertainty": [
@@ -4635,7 +6192,9 @@
               "part_1+part_2+part_3+part_4+part_6+part_7",
               "part_5"
             ],
+            "contact_member_relations": [],
             "deep_embedding_supports": [],
+            "contained_supports": [],
             "shallow_penetration_supports": [],
             "near_gap_threshold": 0.088613,
             "max_gap_ratio": 4.514
@@ -4643,7 +6202,7 @@
           "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         }
       ],
-      "elapsed_ms": 11.9275,
+      "elapsed_ms": 12.3262,
       "expected_family": "part_connection",
       "caught": true
     },
@@ -4683,7 +6242,7 @@
           "ok": true,
           "confidence": 0.95,
           "uncertainty": [
-            "finite/degenerate checks only; does not prove manifoldness"
+            "finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed"
           ],
           "evidence": {
             "parts": 4,
@@ -4692,6 +6251,46 @@
               0.0,
               0.0,
               1.0
+            ],
+            "open_boundary_parts": [],
+            "non_manifold_parts": [],
+            "topology": [
+              {
+                "part": "part_1",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 42
+                }
+              },
+              {
+                "part": "part_2",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_3",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_4",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 54
+                }
+              }
             ]
           },
           "parts": ""
@@ -4735,8 +6334,7 @@
           "ok": false,
           "confidence": 0.72,
           "uncertainty": [
-            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
-            "open sheets without opposite hits are left unmeasured"
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
           ],
           "evidence": {
             "thin_parts": [
@@ -4747,30 +6345,53 @@
             "threshold": 0.015,
             "margin_ratio": 0.58667,
             "risk_score": 0.41333,
+            "measurement_status": "measured",
+            "measurement_coverage": {
+              "total": 4,
+              "reliable": 4,
+              "measured": 4,
+              "unmeasured": 0,
+              "low_confidence": 0,
+              "reliable_rate": 1.0
+            },
+            "unmeasured_parts": [],
+            "low_confidence_parts": [],
             "parts": [
               {
                 "part": "part_1",
                 "wall_ratio": 0.03861,
                 "wall_p10_m": 0.03,
-                "samples": 11
+                "samples": 11,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_2",
                 "wall_ratio": 0.03525,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_3",
                 "wall_ratio": 0.03525,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_4",
                 "wall_ratio": 0.0088,
                 "wall_p10_m": 0.00573,
-                "samples": 10
+                "samples": 10,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               }
             ]
           },
@@ -4806,7 +6427,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"
           ],
           "evidence": {
             "bearing": "part_4",
@@ -4826,7 +6448,8 @@
                 "bottom_z": 0.0,
                 "top_z": 0.5
               }
-            ]
+            ],
+            "auxiliary_parts": []
           },
           "parts": "part_1+part_2+part_3"
         },
@@ -4837,11 +6460,13 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support assembly bottom heights only; does not inspect local foot faces"
+            "checks primary support assembly bottom heights only; does not inspect local foot faces",
+            "distant auxiliary parts are excluded from ground reference and listed in evidence"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.01012,
+            "excluded_distant_parts": [],
             "max_bottom_deviation": 0.0,
             "supports": [
               "part_1+part_2+part_3"
@@ -4892,6 +6517,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": true,
                   "valid_contact": true,
                   "uncertainty": [
@@ -4901,7 +6533,9 @@
               }
             ],
             "disconnected_supports": [],
+            "contact_member_relations": [],
             "deep_embedding_supports": [],
+            "contained_supports": [],
             "shallow_penetration_supports": [],
             "near_gap_threshold": 0.039237,
             "max_gap_ratio": 0.0
@@ -4909,7 +6543,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 5.8138,
+      "elapsed_ms": 6.1406,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -4949,7 +6583,7 @@
           "ok": true,
           "confidence": 0.95,
           "uncertainty": [
-            "finite/degenerate checks only; does not prove manifoldness"
+            "finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed"
           ],
           "evidence": {
             "parts": 4,
@@ -4958,6 +6592,46 @@
               0.0,
               0.0,
               1.0
+            ],
+            "open_boundary_parts": [],
+            "non_manifold_parts": [],
+            "topology": [
+              {
+                "part": "part_1",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 42
+                }
+              },
+              {
+                "part": "part_2",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_3",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 102
+                }
+              },
+              {
+                "part": "part_4",
+                "mesh_topology": {
+                  "boundary_edges": 0,
+                  "non_manifold_edges": 0,
+                  "closed": true,
+                  "edges": 54
+                }
+              }
             ]
           },
           "parts": ""
@@ -4999,8 +6673,7 @@
           "ok": true,
           "confidence": 0.72,
           "uncertainty": [
-            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
-            "open sheets without opposite hits are left unmeasured"
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional"
           ],
           "evidence": {
             "thin_parts": [],
@@ -5009,30 +6682,53 @@
             "threshold": 0.015,
             "margin_ratio": 2.34993,
             "risk_score": 0.0,
+            "measurement_status": "measured",
+            "measurement_coverage": {
+              "total": 4,
+              "reliable": 4,
+              "measured": 4,
+              "unmeasured": 0,
+              "low_confidence": 0,
+              "reliable_rate": 1.0
+            },
+            "unmeasured_parts": [],
+            "low_confidence_parts": [],
             "parts": [
               {
                 "part": "part_1",
                 "wall_ratio": 0.03861,
                 "wall_p10_m": 0.03,
-                "samples": 11
+                "samples": 11,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_2",
                 "wall_ratio": 0.03525,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_3",
                 "wall_ratio": 0.03525,
                 "wall_p10_m": 0.02,
-                "samples": 12
+                "samples": 12,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               },
               {
                 "part": "part_4",
                 "wall_ratio": 0.06131,
                 "wall_p10_m": 0.04,
-                "samples": 10
+                "samples": 10,
+                "status": "measured",
+                "reliable": true,
+                "reason": null
               }
             ]
           },
@@ -5068,7 +6764,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"
           ],
           "evidence": {
             "bearing": "part_4",
@@ -5088,7 +6785,8 @@
                 "bottom_z": 0.0,
                 "top_z": 0.5
               }
-            ]
+            ],
+            "auxiliary_parts": []
           },
           "parts": "part_1+part_2+part_3"
         },
@@ -5099,11 +6797,13 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support assembly bottom heights only; does not inspect local foot faces"
+            "checks primary support assembly bottom heights only; does not inspect local foot faces",
+            "distant auxiliary parts are excluded from ground reference and listed in evidence"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.012,
+            "excluded_distant_parts": [],
             "max_bottom_deviation": 0.0,
             "supports": [
               "part_1+part_2+part_3"
@@ -5154,6 +6854,13 @@
                   "inside_vertices_a": 0,
                   "inside_vertices_b": 0,
                   "edges_checked": 0,
+                  "containment": {
+                    "contained": false,
+                    "direction": null,
+                    "a_inside_b": false,
+                    "b_inside_a": false,
+                    "inside_fraction": 0.0
+                  },
                   "connected": false,
                   "valid_contact": false,
                   "uncertainty": [
@@ -5165,7 +6872,9 @@
             "disconnected_supports": [
               "part_1+part_2+part_3"
             ],
+            "contact_member_relations": [],
             "deep_embedding_supports": [],
+            "contained_supports": [],
             "shallow_penetration_supports": [],
             "near_gap_threshold": 0.039237,
             "max_gap_ratio": 7.6458
@@ -5173,7 +6882,7 @@
           "parts": "part_1+part_2+part_3"
         }
       ],
-      "elapsed_ms": 6.5056,
+      "elapsed_ms": 6.7225,
       "expected_family": "part_connection",
       "caught": true
     }

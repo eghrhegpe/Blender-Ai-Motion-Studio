@@ -1,18 +1,18 @@
 {
  "tested_code_sha256": {
-  "engine/zero_rule_l1.py": "ea544151f2d000235cbb76093a3df529337ff5cc4e9119bb9d93abc984af3753",
-  "engine/zero_rule_l2.py": "96a693c4b2ba95982b63c5567ce7ced1af91d06d94b427644ba1e256a6a18826",
-  "engine/zero_rule_solid.py": "fcdc04ab1c9e611f20f501412df83fb5a6ba99d41c54ca76cc33908e9e13e093",
+  "engine/zero_rule_l1.py": "b21b2433d84f62f0069bc0e658100748915ad22a5cff1676d7e381f3957f6b1f",
+  "engine/zero_rule_l2.py": "43e2c3dbd241b4a55bacb09eba900452185acca96a7cd9d6773b319f68fa3140",
+  "engine/zero_rule_solid.py": "2a5f0a23771b24126aef71a59b3ce4d41ee08d647a4d6204fd403a8cbb85fbd4",
   "scripts/zero_rule_shadow.py": "82e000d26f55c62e99222f5433c94e63532765bd281583b167d5f8ae510eb5df",
   "scripts/zero_rule_stress.py": "7f72a6801a0d4e8d1d90d8ffccf7a7170539c252f1cb6f24bd6f83974c5456b5",
   "scripts/zero_rule_experiment.py": "76eb7a4316f696734ea3421569abdd87e1ea0e68abb2b22dfd6721d98f8249f4",
   "scripts/zero_rule_manifest.json": "ee8796a980d4be3a2dbae383d8f60322260a7c4c4c054f6f251202adf3f4aa66",
-  "scripts/zero_rule_topology_stress.py": "3b72c3f92a4224b6ffe22ed866815bcbf678ba63e079c9994a50dcd61472b081",
+  "scripts/zero_rule_topology_stress.py": "10f049e7f2a38f2c0f8d3648a91b387681b45a0df2a0c6e0528017590696b8bd",
   "scripts/zero_rule_perf.py": "d2e2dcbb78fc25c17922376e7bf5aef36bab6ef7235a345db9dd52f2f0de68df"
  },
  "schema": 1,
  "purpose": "stress: geometry invariance, representation invariance, counterfactual continuity (zero training)",
- "base_root": "/tmp/zero_base",
+ "base_root": "/tmp/zero_round4",
  "up_policy": "world up defaults to +Z; rigid 3D rotation case supplies the rotated up vector",
  "training": "none (deterministic geometric algorithms only)",
  "performance_report": "docs/zero-rule-perf.md",
@@ -56,7 +56,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 18.352,
+    "elapsed_ms": 18.7227,
     "course": "chair"
    },
    {
@@ -91,7 +91,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 12.2775,
+    "elapsed_ms": 12.6867,
     "course": "chair"
    },
    {
@@ -126,7 +126,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 12.619,
+    "elapsed_ms": 12.5262,
     "course": "chair"
    },
    {
@@ -161,7 +161,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 12.3908,
+    "elapsed_ms": 12.44,
     "course": "chair"
    },
    {
@@ -196,7 +196,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 12.2111,
+    "elapsed_ms": 12.6121,
     "course": "chair"
    },
    {
@@ -231,7 +231,7 @@
      -0.484953,
      0.873628
     ],
-    "elapsed_ms": 22.3536,
+    "elapsed_ms": 39.1619,
     "course": "chair"
    },
    {
@@ -266,7 +266,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 14.256,
+    "elapsed_ms": 20.8164,
     "course": "desk"
    },
    {
@@ -301,7 +301,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 11.2744,
+    "elapsed_ms": 14.4228,
     "course": "desk"
    },
    {
@@ -336,7 +336,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 11.5905,
+    "elapsed_ms": 14.5757,
     "course": "desk"
    },
    {
@@ -371,7 +371,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 11.3716,
+    "elapsed_ms": 14.8839,
     "course": "desk"
    },
    {
@@ -406,7 +406,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 11.6132,
+    "elapsed_ms": 14.26,
     "course": "desk"
    },
    {
@@ -441,7 +441,7 @@
      -0.484953,
      0.873628
     ],
-    "elapsed_ms": 12.0586,
+    "elapsed_ms": 181.0836,
     "course": "desk"
    },
    {
@@ -476,7 +476,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 8.8521,
+    "elapsed_ms": 9.1978,
     "course": "nightstand"
    },
    {
@@ -511,7 +511,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 5.8209,
+    "elapsed_ms": 6.3911,
     "course": "nightstand"
    },
    {
@@ -546,7 +546,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 5.6971,
+    "elapsed_ms": 6.0687,
     "course": "nightstand"
    },
    {
@@ -581,7 +581,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 5.4394,
+    "elapsed_ms": 5.8978,
     "course": "nightstand"
    },
    {
@@ -616,7 +616,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 5.7968,
+    "elapsed_ms": 5.8773,
     "course": "nightstand"
    },
    {
@@ -651,7 +651,7 @@
      -0.484953,
      0.873628
     ],
-    "elapsed_ms": 9.2544,
+    "elapsed_ms": 71.3178,
     "course": "nightstand"
    }
   ]

@@ -7,18 +7,18 @@
 | 课程 | 用例 | 期望关系 | 实际关系 | 连接判定 | gap m | 穿透深度 m | 结果 |
 |---|---|---|---|---|---|---|---|
 | chair | touching | touching | touching | True | 0.0 | 0.0 | PASS |
-| chair | shallow_penetration | shallow_penetration | shallow_penetration | True | 0.0 | 0.004262 | PASS |
-| chair | deep_embedding | deep_embedding | deep_embedding | True | 0.0 | 0.042623 | PASS |
+| chair | shallow_penetration | shallow_penetration | shallow_penetration | True | 0.0 | 0.004262443 | PASS |
+| chair | deep_embedding | deep_embedding | deep_embedding | True | 0.0 | 0.042623357 | PASS |
 | chair | near_gap | near_gap | near_gap | False | 0.05683 | 0.0 | PASS |
 | chair | far_gap | far_gap | far_gap | False | 0.22732 | 0.0 | PASS |
 | desk | touching | touching | touching | True | 0.0 | 0.0 | PASS |
-| desk | shallow_penetration | shallow_penetration | shallow_penetration | True | 0.0 | 0.002658 | PASS |
-| desk | deep_embedding | deep_embedding | deep_embedding | True | 0.0 | 0.026584 | PASS |
+| desk | shallow_penetration | shallow_penetration | shallow_penetration | True | 0.0 | 0.002658389 | PASS |
+| desk | deep_embedding | deep_embedding | deep_embedding | True | 0.0 | 0.026583886 | PASS |
 | desk | near_gap | near_gap | near_gap | False | 0.035446 | 0.0 | PASS |
 | desk | far_gap | far_gap | far_gap | False | 0.141784 | 0.0 | PASS |
 | nightstand | touching | touching | touching | True | 0.0 | 0.0 | PASS |
-| nightstand | shallow_penetration | shallow_penetration | shallow_penetration | True | 0.0 | 0.001177 | PASS |
-| nightstand | deep_embedding | deep_embedding | deep_embedding | True | 0.0 | 0.011771 | PASS |
+| nightstand | shallow_penetration | shallow_penetration | shallow_penetration | True | 0.0 | 0.001177118 | PASS |
+| nightstand | deep_embedding | deep_embedding | deep_embedding | True | 0.0 | 0.011771177 | PASS |
 | nightstand | near_gap | near_gap | near_gap | False | 0.015694 | 0.0 | PASS |
 | nightstand | far_gap | far_gap | far_gap | False | 0.062776 | 0.0 | PASS |
 | synthetic | through_plate_embedding | deep_embedding | deep_embedding | True | 0.0 | 0.1 | PASS |

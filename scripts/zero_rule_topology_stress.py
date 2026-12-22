@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from zero_rule_shadow import analyze_parts, load_output_parts  # noqa: E402
 from zero_rule_experiment import export_course  # noqa: E402
 from zero_rule_stress import _box_part, subdivide, retriangulate  # noqa: E402
+from engine import zero_rule_solid as zsolid  # noqa: E402
 from toolchain import find_blender  # noqa: E402
 
 COURSES = ("chair", "desk", "nightstand")
@@ -90,7 +91,7 @@ def solid_relation_experiments(base_parts):
         tol = tol.get("value", tol) if isinstance(tol, dict) else tol
         l1 = next(s for s in base["suggestions"] if s["code"] == "bearing_surface")
         base_scale = max(m.get("max_span", 0) for m in base["metrics"])
-        pen_tol = max(1e-4, 0.005 * base_scale)
+        pen_tol = zsolid.penetration_tolerance(base_scale)
         cases = [
             ("touching", 0.0, "touching", True),
             ("shallow_penetration", -0.3 * pen_tol, "shallow_penetration", True),

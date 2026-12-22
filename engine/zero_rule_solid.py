@@ -13,6 +13,16 @@ RAY_DIR = (0.3729, 0.6151, 0.6947)
 DEFAULT_EPS = 1e-9
 
 
+def geom_eps_for(scene_span):
+    """Scale-relative geometric epsilon (never an absolute millimetre floor)."""
+    return max(1e-10, 1e-5 * max(float(scene_span or 0.0), 0.0))
+
+
+def penetration_tolerance(scene_span):
+    """Scale-relative shallow/deep threshold used by every caller."""
+    return max(1e-9, 0.005 * max(float(scene_span or 0.0), 0.0))
+
+
 def part_tris(part):
     verts = part.get("vertices") or []
     out = []
@@ -89,6 +99,11 @@ def any_proper_crossing(bvh_a, bvh_b, eps=1e-9):
 
 def point_inside(point, bvh, eps=1e-8):
     """Return 1 inside, 0 on boundary, -1 outside (ray parity + boundary check)."""
+    if not bvh.tris:
+        return -1
+    root = bvh.root
+    if any(point[k] < root.lo[k] - eps or point[k] > root.hi[k] + eps for k in range(3)):
+        return -1
     nearest = bvh.nearest_point(point)
     if nearest is None:
         return -1
@@ -167,64 +182,143 @@ def _edge_inside_samples(p, q, other_bvh, p_inside, q_inside, per_interval=3):
     return samples
 
 
+def _edge_bbox_overlaps(p, q, bvh, eps):
+    root = bvh.root
+    for k in range(3):
+        lo = p[k] if p[k] < q[k] else q[k]
+        hi = q[k] if p[k] < q[k] else p[k]
+        if hi < root.lo[k] - eps or lo > root.hi[k] + eps:
+            return False
+    return True
+
+
 def penetration_info(part_a, bvh_a, part_b, bvh_b, eps=1e-9, max_edges=600):
-    """Inside-vertex depth plus edge-inside interval depth for crossing parts."""
+    """Inside-vertex depth plus edge-inside interval depth for crossing parts.
+
+    Point-in-mesh status is cached per vertex and edges whose bbox is outside
+    the other mesh are skipped, so large real meshes stay deterministic and
+    bounded without weakening the internal depth proxy.
+    """
     va = part_a.get("vertices") or []
     vb = part_b.get("vertices") or []
     inside_a, inside_b = [], []
     depth = 0.0
-    for v in va:
-        if point_inside(tuple(v), bvh_b, eps) == 1:
-            inside_a.append(v)
-            n = bvh_b.nearest_point(tuple(v))
-            if n:
-                depth = max(depth, n[0])
-    for v in vb:
-        if point_inside(tuple(v), bvh_a, eps) == 1:
-            inside_b.append(v)
-            n = bvh_a.nearest_point(tuple(v))
-            if n:
-                depth = max(depth, n[0])
-    # edge crossing interval depth (handles thin plates pierced by a solid)
-    edges_a = []
-    seen = set()
-    for tri in part_a.get("triangles") or []:
-        for i in range(3):
-            e = tuple(sorted((tri[i], tri[(i + 1) % 3])))
-            if e not in seen:
-                seen.add(e); edges_a.append(e)
-    edges_b = []
-    seen_b = set()
-    for tri in part_b.get("triangles") or []:
-        for i in range(3):
-            e = tuple(sorted((tri[i], tri[(i + 1) % 3])))
-            if e not in seen_b:
-                seen_b.add(e); edges_b.append(e)
+
+    def inside_flags(verts, other_bvh):
+        cache = []
+        for v in verts:
+            pt = tuple(v)
+            flag = point_inside(pt, other_bvh, eps)
+            cache.append(flag)
+            if flag == 1:
+                n = other_bvh.nearest_point(pt)
+                if n:
+                    nonlocal depth
+                    if n[0] > depth:
+                        depth = n[0]
+        return cache
+
+    flags_a = inside_flags(va, bvh_b)
+    flags_b = inside_flags(vb, bvh_a)
+    inside_a = [v for v, f in zip(va, flags_a) if f == 1]
+    inside_b = [v for v, f in zip(vb, flags_b) if f == 1]
+
+    def unique_edges(part):
+        edges, seen = [], set()
+        for tri in part.get("triangles") or []:
+            for i in range(3):
+                e = tuple(sorted((tri[i], tri[(i + 1) % 3])))
+                if e not in seen:
+                    seen.add(e); edges.append(e)
+        return edges
+
     edges_checked = 0
-    for edge_list, pts, other_bvh in ((edges_a, va, bvh_b), (edges_b, vb, bvh_a)):
-        for i, j in edge_list[:max_edges]:
-            edges_checked += 1
+    for pts, flags, edges, other_bvh in (
+            (va, flags_a, unique_edges(part_a), bvh_b),
+            (vb, flags_b, unique_edges(part_b), bvh_a)):
+        for i, j in edges:
+            if edges_checked >= max_edges:
+                break
             p, q = tuple(pts[i]), tuple(pts[j])
-            pi = point_inside(p, other_bvh, eps)
-            qi = point_inside(q, other_bvh, eps)
-            for sample in _edge_inside_samples(p, q, other_bvh, pi == 1, qi == 1):
+            if not _edge_bbox_overlaps(p, q, other_bvh, eps):
+                continue
+            edges_checked += 1
+            for sample in _edge_inside_samples(p, q, other_bvh,
+                                               flags[i] == 1, flags[j] == 1):
                 n = other_bvh.nearest_point(sample)
                 if n and n[0] > depth:
                     depth = n[0]
-            if edges_checked >= max_edges:
-                break
         if edges_checked >= max_edges:
             break
     return {
         "inside_vertices_a": len(inside_a), "inside_vertices_b": len(inside_b),
         "inside_vertex_total": len(va) + len(vb),
-        "penetration_depth_m": round(depth, 6), "edges_checked": edges_checked,
+        "penetration_depth_m": depth, "edges_checked": edges_checked,
     }
 
 
+def _bbox_inside(inner, outer, eps):
+    return all(inner.lo[k] >= outer.lo[k] - eps and inner.hi[k] <= outer.hi[k] + eps
+               for k in range(3))
+
+
+def containment_info(part_a, bvh_a, part_b, bvh_b, eps=1e-9):
+    """Detect full solid containment using root-AABB prefilter + vertex parity.
+
+    Checks only directions whose inner bbox is nested in the outer bbox.  A
+    body is reported contained when every vertex is strictly inside the other
+    mesh and the surfaces do not cross.  Open outer meshes remain uncertain
+    and are flagged by the caller.
+    """
+    def check(inner_part, outer_bvh):
+        verts = inner_part.get("vertices") or []
+        if not verts:
+            return {"contained": False, "inside": 0, "total": 0,
+                    "fraction": 0.0, "depth_m": 0.0}
+        inside = 0
+        depth = 0.0
+        for v in verts:
+            pt = tuple(v)
+            if point_inside(pt, outer_bvh, eps) == 1:
+                inside += 1
+                n = outer_bvh.nearest_point(pt)
+                if n and n[0] > depth:
+                    depth = n[0]
+        return {"contained": inside == len(verts), "inside": inside,
+                "total": len(verts), "fraction": round(inside / len(verts), 4),
+                "depth_m": depth}
+
+    a_in_b = check(part_a, bvh_b) if _bbox_inside(bvh_a.root, bvh_b.root, eps) else None
+    b_in_a = check(part_b, bvh_a) if _bbox_inside(bvh_b.root, bvh_a.root, eps) else None
+    if a_in_b and a_in_b["contained"] or b_in_a and b_in_a["contained"]:
+        if a_in_b and a_in_b["contained"] and b_in_a and b_in_a["contained"]:
+            direction = "coincident_nested"
+        elif a_in_b and a_in_b["contained"]:
+            direction = "a_inside_b"
+        else:
+            direction = "b_inside_a"
+        info = (a_in_b if direction in ("a_inside_b", "coincident_nested")
+                else b_in_a)
+        return {"contained": True, "direction": direction,
+                "a_inside_b": bool(a_in_b and a_in_b["contained"]),
+                "b_inside_a": bool(b_in_a and b_in_a["contained"]),
+                "inside_fraction": info["fraction"], "depth_m": info["depth_m"],
+                "inside_vertices_a": (a_in_b or {}).get("inside", 0),
+                "inside_vertices_b": (b_in_a or {}).get("inside", 0)}
+    return {"contained": False, "direction": None, "a_inside_b": False,
+            "b_inside_a": False, "inside_fraction": 0.0, "depth_m": 0.0,
+            "inside_vertices_a": (a_in_b or {}).get("inside", 0),
+            "inside_vertices_b": (b_in_a or {}).get("inside", 0)}
+
 def classify_solid_relation(part_a, bvh_a, part_b, bvh_b, gap_m, contact_tol,
                             scene_span, near_gap_factor=5.0):
-    """Classify one solid/part pair; callers must supply BVHs built once."""
+    """Classify one solid/part pair; callers must supply BVHs built once.
+
+    Relations: touching, shallow_penetration, deep_embedding, contained,
+    near_gap, far_gap.  Containment is checked even when surface distance is
+    large, because a fully enclosed body has no crossing surface and a
+    positive surface gap.  All thresholds scale with scene_span.
+    """
     gap = max(0.0, float(gap_m))
     crossing = False
     crossing_tested = 0
@@ -232,32 +326,59 @@ def classify_solid_relation(part_a, bvh_a, part_b, bvh_b, gap_m, contact_tol,
     inside = {"inside_vertices_a": 0, "inside_vertices_b": 0,
               "inside_vertex_total": len(part_a.get("vertices") or []) + len(part_b.get("vertices") or []),
               "edges_checked": 0}
-    geom_eps = max(1e-6, 1e-5 * max(1.0, scene_span))
-    if gap > contact_tol:
+    containment = {"contained": False, "direction": None, "a_inside_b": False,
+                   "b_inside_a": False, "inside_fraction": 0.0, "depth_m": 0.0}
+    geom_eps = geom_eps_for(scene_span)
+    pen_tol = penetration_tolerance(scene_span)
+    nested = (_bbox_inside(bvh_a.root, bvh_b.root, geom_eps)
+              or _bbox_inside(bvh_b.root, bvh_a.root, geom_eps))
+
+    if gap > contact_tol and not nested:
         relation = "near_gap" if gap <= near_gap_factor * contact_tol else "far_gap"
         uncertainty = ["geometric gap only; decorative vs accidental intent cannot be inferred"]
     else:
         crossing, crossing_tested = any_proper_crossing(bvh_a, bvh_b, eps=geom_eps)
         if not crossing:
-            relation = "touching"
-            uncertainty = ["coplanar/surface-distance contact; does not verify load-bearing area"]
+            if gap > contact_tol and nested:
+                containment = containment_info(part_a, bvh_a, part_b, bvh_b, eps=geom_eps)
+                if containment["contained"]:
+                    relation = "contained"
+                    depth = containment["depth_m"]
+                    inside["inside_vertices_a"] = containment.get("inside_vertices_a", 0)
+                    inside["inside_vertices_b"] = containment.get("inside_vertices_b", 0)
+                    uncertainty = [
+                        "full containment inferred from vertex point-in-mesh parity; depends on closed outer mesh",
+                        "contained bodies share no surface contact; design intent is not inferred",
+                    ]
+                else:
+                    relation = "near_gap" if gap <= near_gap_factor * contact_tol else "far_gap"
+                    uncertainty = ["geometric gap only; decorative vs accidental intent cannot be inferred"]
+            else:
+                relation = "touching"
+                uncertainty = ["coplanar/surface-distance contact; does not verify load-bearing area"]
         else:
             inside = penetration_info(part_a, bvh_a, part_b, bvh_b, eps=geom_eps)
             depth = inside["penetration_depth_m"]
-            pen_tol = max(1e-4, 0.005 * scene_span)
             relation = "shallow_penetration" if depth <= pen_tol else "deep_embedding"
             uncertainty = ["penetration depth is an edge/vertex proxy, not exact boolean solid depth"]
-    pen_tol = max(1e-4, 0.005 * scene_span)
-    return {
-        "relation": relation, "gap_m": round(gap, 6),
-        "penetration_depth_m": round(depth, 6),
+    out = {
+        "relation": relation, "gap_m": round(gap, 9),
+        "penetration_depth_m": round(depth, 9),
         "penetration_ratio": round(depth / pen_tol, 4) if pen_tol else None,
         "penetration_tolerance_m": round(pen_tol, 6),
         "crossing": bool(crossing), "crossing_pairs_tested": crossing_tested,
         "inside_vertices_a": inside.get("inside_vertices_a", 0),
         "inside_vertices_b": inside.get("inside_vertices_b", 0),
         "edges_checked": inside.get("edges_checked", 0),
-        "connected": relation in ("touching", "shallow_penetration", "deep_embedding"),
+        "containment": {
+            "contained": bool(containment.get("contained")),
+            "direction": containment.get("direction"),
+            "a_inside_b": bool(containment.get("a_inside_b")),
+            "b_inside_a": bool(containment.get("b_inside_a")),
+            "inside_fraction": containment.get("inside_fraction", 0.0),
+        },
+        "connected": relation in ("touching", "shallow_penetration", "deep_embedding", "contained"),
         "valid_contact": relation in ("touching", "shallow_penetration"),
         "uncertainty": uncertainty,
     }
+    return out
