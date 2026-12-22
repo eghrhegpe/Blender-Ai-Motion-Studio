@@ -152,6 +152,7 @@ GATES = (
     ("test_lathe_generalization.py", [sys.executable, "tests/test_lathe_generalization.py"]),
     ("test_feedback_stability.py", [sys.executable, "tests/test_feedback_stability.py"]),
     ("test_feedback_trust.py", [sys.executable, "tests/test_feedback_trust.py"]),
+    ("test_expressiveness_audit.py", [sys.executable, "tests/test_expressiveness_audit.py"]),
     ("test_course.py", [sys.executable, "tests/test_course.py"]),
 )
 
@@ -191,7 +192,7 @@ DOMAIN_RULES = (
      ("test_docs.py", "test_site_build.py", "unit tests", "test_goblet_intent.py",
       "test_goblet_mutations.py", "test_goblet_variants.py", "test_goblet_parametric.py",
       "test_goblet_intent_plan.py", "test_lathe_generalization.py", "test_feedback_stability.py",
-      "test_feedback_trust.py")),
+      "test_feedback_trust.py", "test_expressiveness_audit.py")),
     ("geometry-fast", (
         "tests/synthetic_vessels.py", "tests/test_geometry_*.py", "tests/test_vessel_*.py",
         "tests/test_auto_intent_mutations.py", "tests/test_intent_mutations.py",
@@ -220,8 +221,9 @@ DOMAIN_RULES = (
       "test_lathe_generalization.py")),
     ("course-lathe-intent", (
         "courses/lathe_intent/**", "tests/test_lathe_generalization.py", "tests/test_feedback_stability.py",
-        "tests/test_feedback_trust.py"),
-     ("test_docs.py", "test_lathe_generalization.py", "test_feedback_stability.py", "test_feedback_trust.py")),
+        "tests/test_feedback_trust.py", "tests/test_expressiveness_audit.py"),
+     ("test_docs.py", "test_lathe_generalization.py", "test_feedback_stability.py", "test_feedback_trust.py",
+      "test_expressiveness_audit.py")),
     ("course-bow", (
         "courses/bow/**", "tests/test_bow_intent.py", "tests/test_bow_variants.py",
         "tests/test_bow_composite.py"),
