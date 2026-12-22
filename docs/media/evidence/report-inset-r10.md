@@ -42,16 +42,16 @@ detail_inset.DetailInsetError: missing inset provenance in shadow report; regene
 
 ### 3.2 Goblet（新构建，带 provenance）
 
-- 新构建回执（HEAD `1771bce`，master 基线 `04d0f85` + 闭包守卫）：`lesson.mp4` 11200357 bytes；`engine` 71 个文件；`course_sha256` 前缀 `dde213a1668d`、运行时 `engine_sha256` 前缀 `a48db6c6144d`、`planner_sha256` 前缀 `78053bbee609`、`pipeline_sha256` 前缀 `5957539d1c58`；开启 `provenance` 的阴影报告触发步骤仍为 `#12 / #14 / #16 / #18`，动作全部 `add_inset`。影子报告、构建回执与预览报告三处身份重算完全一致。
+- 新构建回执（合并后最新 HEAD `22ef076`，含闭包守卫与远端课程旁白修正）：`lesson.mp4` 11201952 bytes；`engine` 71 个文件；`course_sha256` 前缀 `f4dd1ac12f63`、运行时 `engine_sha256` 前缀 `a48db6c6144d`、`planner_sha256` 前缀 `78053bbee609`、`pipeline_sha256` 前缀 `5957539d1c58`；开启 `provenance` 的阴影报告触发步骤仍为 `#12 / #14 / #16 / #18`，动作全部 `add_inset`。影子报告、构建回执与预览报告三处身份重算完全一致。
 - 全课程预览：35 步 / 2931 帧 / 97.7s；触发 4 步 323 帧。
 - 面板外一致：323/323；面板内变化：323/323；未触发步骤：31/31 分步 MP4 与 plain 字节一致；触发步骤文件全部不同。
 - 合并视频：1080×1080、30fps、H.264/yuv420p + AAC，2931 帧。
-- 同轮墙钟（最新构建重建，共享云主机）：plain 47.997s → inset 49.138s（+1.142s / +2.379%）；逐帧叠加总计 608.4ms（中位 1.677ms，P95 3.337ms）；源窗读取总计 80.0ms；额外 GPU 场景渲染 0。正墙钟差来自同机并发负载波动，不进入 5% 硬门禁。
+- 同轮墙钟（最新构建重建，共享云主机）：plain 50.034s → inset 49.523s（-0.511s / -1.022%）；逐帧叠加总计 595.4ms（中位 1.671ms，P95 2.869ms）；源窗读取总计 53.3ms；额外 GPU 场景渲染 0。负墙钟差来自同机并发负载波动，不进入 5% 硬门禁。
 - 证据：`docs/media/evidence/inset-course-preview-goblet-square-provenance.json`。
 
 ### 3.3 T-shirt-d #27（第二门真实课程）
 
-- 新构建（同一 HEAD `1771bce`）：`course_sha256` 前缀 `1b931002f037`，运行时 `engine_sha256` 前缀 `a48db6c6144d`、`planner_sha256` 前缀 `78053bbee609`、`pipeline_sha256` 前缀 `5957539d1c58`；49 步 / 240 暂停点；方形完整输出 4198 帧 / 139.933s / 1080×1080 / 30fps / H.264/yuv420p + AAC。影子报告、构建回执与预览报告三处身份重算完全一致。
+- 新构建（`1771bce` 构建；合并后 `22ef076` 的 T-shirt-d 课程源与 engine 闭包未变，重算身份仍与三份证据一致）：`course_sha256` 前缀 `1b931002f037`，运行时 `engine_sha256` 前缀 `a48db6c6144d`、`planner_sha256` 前缀 `78053bbee609`、`pipeline_sha256` 前缀 `5957539d1c58`；49 步 / 240 暂停点；方形完整输出 4198 帧 / 139.933s / 1080×1080 / 30fps / H.264/yuv420p + AAC。影子报告、构建回执与预览报告三处身份重算完全一致。
 - 影子报告触发 `#27 / #29 / #31`：`#27` 为 `add_inset`（沿领口挤出简洁领边，93 帧，源窗 `[218.69, 128.71, 98.65]`，倍率 `×2.379`，placement `(603.0, 61.9, 264)`）；`#29/#31` 仍为 `replace_builtin_detail` 并拒绝准入。
 - 全课程预览只选 `#27`：面板外 93/93 帧一致；面板内 93/93 帧变化；未触发步骤 48/48 分步 MP4 与 plain 字节一致；触发步骤文件不同；完整视频探针帧数/音频/编码通过。
 - 同轮墙钟（最新构建重建，共享云主机）：plain 65.304s → inset 65.485s（+0.181s / +0.277%）；逐帧叠加总计 166.0ms（中位 1.670ms，P95 2.732ms）；源窗读取总计 2.1ms；额外 GPU 场景渲染 0。逐帧叠加成本仍是稳定可复现的增量。
@@ -59,7 +59,7 @@ detail_inset.DetailInsetError: missing inset provenance in shadow report; regene
 
 ### 3.4 墙钟测量结论
 
-同一共享云主机上跨多次构建观察到 `wall_delta_percent` 在 `-4.1%`～`+12.1%` 之间波动（最新一次为 Goblet `+2.379%`、T-shirt-d `+0.277%`）；而同轮逐帧叠加总耗时稳定（Goblet 约 0.61s，T-shirt-d 约 0.17s），读取等待也仅在毫秒级。说明共享云主机上的整课墙钟差主要被并行编码负载噪声淹没（约 ±2–3s 波动），不能把单次 5% 当作已证明的稳定门禁；生产性能以目标机器/隔离环境复测为准。
+同一共享云主机上跨多次构建观察到 `wall_delta_percent` 在 `-4.1%`～`+12.1%` 之间波动（最新一次为 Goblet `-1.022%`、T-shirt-d `+0.277%`）；而同轮逐帧叠加总耗时稳定（Goblet 约 0.61s，T-shirt-d 约 0.17s），读取等待也仅在毫秒级。说明共享云主机上的整课墙钟差主要被并行编码负载噪声淹没（约 ±2–3s 波动），不能把单次 5% 当作已证明的稳定门禁；生产性能以目标机器/隔离环境复测为准。
 
 ## 4. 已验证 / 未验证边界
 
@@ -68,7 +68,7 @@ detail_inset.DetailInsetError: missing inset provenance in shadow report; regene
 - 文件级失效：meta / ir / mesh / topology / lesson.mp4 任一变化都会使旧报告被拒绝（单元测试）。
 - 回执级失效：`build-inputs.json` 的 `lesson.mp4` 与实际文件不一致、缺少回执、缺少 provenance、格式错误、同标题不同构建均被拒绝。
 - 运行时身份：当前运行时依赖闭包（10 个 engine 模块）、规划器静态源码闭包（`tools/semantic_inset_shadow.py` + `tools/composition_shadow.py` + 引擎依赖）或 `studio.py` 与报告不一致会被拒绝；无关的 engine 研究模块变化不触发重建。
-- 真实双课程链路：Goblet 与 T-shirt-d 在最新 HEAD `1771bce`（master 基线 `04d0f85` + 闭包守卫）上重新构建、生成带 provenance 的影子报告并走完完整方形预览编码；重算 `build_provenance()` 与影子报告 `provenance`、预览报告 `provenance` 三处逐字段一致（`engine_sha256` 前缀 `a48db6c6144d`、`planner_sha256` 前缀 `78053bbee609`、`pipeline_sha256` 前缀 `5957539d1c58`）。
+- 真实双课程链路：合并后最新 HEAD `22ef076` 上 Goblet 重新构建并刷新影子报告与完整方形预览编码；T-shirt-d 在 `1771bce` 构建，合并后课程源与 engine 闭包未变，重算三处身份仍一致。重算 `build_provenance()` 与影子报告 `provenance`、预览报告 `provenance` 逐字段相等（`engine_sha256` 前缀 `a48db6c6144d`、`planner_sha256` 前缀 `78053bbee609`、`pipeline_sha256` 前缀 `5957539d1c58`；Goblet `course_sha256` 前缀 `f4dd1ac12f63`、T-shirt-d 前缀 `1b931002f037`）。
 - 失败路径：所有失效测试通过 mock 断言 `subprocess.Popen`、布局预检和编码函数均未调用。
 - 默认生产路径：`studio.py build --share` / `share.build_share` 未修改；Inset 仍为 opt-in。
 
