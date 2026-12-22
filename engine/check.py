@@ -49,6 +49,12 @@ def ray_hits(verts,tris,origin,direction):
         if not out or abs(float(x)-out[-1])>1e-5:out.append(float(x))
     return out
 
+def apply_frame(points,frame):
+    """Project world-space points into a declared orthonormal frame (origin + three row axes)."""
+    origin=np.array(frame['origin'],float)
+    axes=np.array(frame['axes'],float)
+    return (points-origin)@axes.T
+
 def mirror_error(points,axis,about=0.):
     """Largest distance from a point mirrored about axis=about to the nearest original point."""
     q=points.copy();q[:,axis]=2*about-q[:,axis]
@@ -127,7 +133,9 @@ def check_chapter(c,index):
     topologies=topology_stats(snaps[index+1],fields) if fields else {}
     for name,spec in exp.items():
         if name not in objects:raise ValueError(f'Chapter {c+1} expect: missing object {name}')
-        w=objects[name];lo=w.min(0);hi=w.max(0);size=hi-lo;center=(lo+hi)/2
+        fr=spec.get('frame')
+        w=apply_frame(objects[name],fr) if fr else objects[name]
+        lo=w.min(0);hi=w.max(0);size=hi-lo;center=(lo+hi)/2
         tol=spec.get('tol',0.01)
         if 'size' in spec and np.any(np.abs(size-np.array(spec['size'],float))>tol):
             raise ValueError(f'Chapter {c+1} {name} size {np.round(size,4).tolist()} != expected {spec["size"]} (tol {tol})')
@@ -141,7 +149,8 @@ def check_chapter(c,index):
                     raise ValueError(f'Chapter {c+1} {name} not symmetric about {ax}={about[i]:g}: max mirror error {err:.4f} m')
         if 'waist' in spec:
             q=spec['waist'];a='XYZ'.index(q['across']);b='XYZ'.index(q['along'])
-            band=np.abs(w[:,a]-center[a])<=0.01*size[a]
+            at=float(q['at']) if 'at' in q else float(center[a])
+            band=np.abs(w[:,a]-at)<=0.01*size[a]
             if not band.any():raise ValueError(f'Chapter {c+1} {name} waist: no vertices in central slice')
             ratio=float((w[band,b].max()-w[band,b].min())/size[b]);tolq=q.get('tol',0.02)
             if abs(ratio-q['ratio'])>tolq:
@@ -183,6 +192,7 @@ def check_chapter(c,index):
                 raise ValueError(f'Chapter {c+1} {name} modifiers {stack} != expected {spec["modifiers"]}')
         if 'rays' in spec:
             v,t=evaluated_meshes(snaps[index+1])[name]
+            if fr:v=apply_frame(v,fr)
             for j,ray in enumerate(spec['rays']):
                 label=ray.get('name') or f'#{j+1}'
                 tol=ray.get('tol',tol)
@@ -213,7 +223,9 @@ def check_visibility(index,frame):
     depth=(np.roll(areas[inside],-1,axis=1)*z[inside]).sum(axis=1)/det[inside]
     tol=0.005 if S[index]['op'] in ('RING','FLOOP','FADD') else 1e-4
     limit=np.where(tri_tag[inside]==owner,0.05,tol)
-    if np.any(depth>limit):raise ValueError(f'Hidden target in step {index+1}: change near or view')
+    if np.any(depth>limit):
+        bad=np.nonzero(depth>limit)[0]
+        raise ValueError(f'Hidden target in step {index+1}: change near or view (target={np.round(point,3).tolist()}, blockers={[(int(tri_tag[inside][k]),round(float(depth[k]),3)) for k in bad[:4]]}, owner={int(owner)})')
 
 def check_selection_span(index, before, after, ratios):
     """Check an independently declared world-axis span ratio of the same edited selection."""
