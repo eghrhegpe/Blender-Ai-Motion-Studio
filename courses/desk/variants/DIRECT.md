@@ -73,13 +73,13 @@ python courses/desk/variants/direct_route.py --cabinet-width 0.50 /tmp/desk-wide
 - `studio.py check desk` 通过；`test_desk_layout.py` 的 5 类几何负控（含更新后的章节索引）全部被声明契约拒绝；`test_desk_direct.py`、`test_desk_linked.py`、`test_desk_rotated.py` 通过。
 - 派生文档由 `python tools/semantics_ledger.py --write` 和 `python scripts/command_quickref.py --write` 重新生成，相关文档测试通过。
 - `linked_route.py` 已改为指向 `legacy_64`，保留历史 A/B；正式直建课本身已使用两组 `Alt+D` 关联复制。
-- 发布必须走新版本 Tag `course-desk-V3`：`course-desk-V2` 的 `course_sha256`、视频与离线包仍对应 64 步旧课；`course-release.yml` 会重新构建并登记 `releases.index.json`，Pages 随后切到 V3。
+- 已发布 `course-desk-V3`：`course-release.yml` 在 GitHub 托管 runner 上重新构建并登记 `releases.index.json`（回执 `course_sha256` 与本地一致），Pages 随后切到 V3。课程页与在线跟练均为 **57 步 / 6 章**，`site-manifest.json` 的 `mirror.desk` 为 `ready / V3`、`published.desk` 为 `current / 57 步`；V2 保留为历史版本。
 
-## 尚未验证
+## 已核验与尚未验证
 
-- 手动 GUI 跟练的真实鼠标/按键耗时与 `Shift+R` 重复上次操作；后台 Blender 的 `screen.repeat_last` 因无窗口上下文无法 poll，当前 DSL 也没有 repeat-last 命令，未将其写入课程。
+- 已核验：正式课程 `courses/desk/desk.json`、`course-desk-V3` Release 回执、Pages 课程页与在线跟练数据一致；`tests/test_desk_layout.py` 的 5 类几何负控、`test_desk_direct.py` 的 8 物体 `2e-5 m` 几何对照与共享网格/重放、`test_desk_linked.py` 的历史 A/B、`test_desk_rotated.py` 的旋转对照均通过；`run_tests.py --fast` 807 项通过。
+- 未验证：手动 GUI 跟练的真实鼠标/按键耗时与 `Shift+R` 重复上次操作；后台 Blender 的 `screen.repeat_last` 因无窗口上下文无法 poll，当前 DSL 也没有 repeat-last 命令，未将其写入课程。
 - 实验 C 已覆盖办公桌与床头柜（2/3 抽及改柜高），但尚未接入书架或其他家具类型。
-- 教学效果仍需人工评价；本路线只证明几何、共享网格、独立位置和原生回放等价。
-- 正式 57 步课的 V3 视频、离线包与 Pages 在线页面需以发布流水线实际产物为准。
+- 教学效果仍需人工评价；本路线只证明几何、共享网格、独立位置、原生回放与发布链一致性。
 
 柜壳复用及为何保留直建为推荐路线见 [旋转复用与实体化顺序实验](ROTATED-REUSE.md)。
