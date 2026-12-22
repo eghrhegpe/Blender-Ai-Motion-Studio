@@ -194,6 +194,72 @@ class CourseArtifactsTest(unittest.TestCase):
                                               "--assets-dir", str(assets), "--strict"])
             self.assertEqual(code, 1)
 
+    def test_record_updates_manifest_from_build_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "out"
+            write_files(folder)
+            (folder / "extra.txt").write_text("ignored", encoding="utf-8")
+            first = course_artifacts.record(None, "goblet", "V2", folder, "ci-artifacts")
+            self.assertEqual(first["schema"], 1)
+            entry = first["artifacts"][0]
+            self.assertEqual(entry["source"], {"kind": "git-branch", "ref": "ci-artifacts", "path": "course-goblet-V2"})
+            self.assertEqual(entry["viewer"], {"html": "index.html", "video": "lesson.mp4", "poster": "cover.jpg"})
+            self.assertEqual(set(entry["assets"]), set(FILES))
+            self.assertEqual(entry["assets"], assets_meta(folder))
+
+            # recording another course preserves goblet; re-recording replaces in place and sorts
+            second_folder = Path(tmp) / "bow"
+            write_files(second_folder)
+            (second_folder / "cover.jpg").unlink()  # poster is optional
+            second = course_artifacts.record(first, "bow", "V1", second_folder, "ci-artifacts")
+            self.assertEqual([(item["course"], item["version"]) for item in second["artifacts"]],
+                             [("bow", "V1"), ("goblet", "V2")])
+            self.assertEqual(second["artifacts"][0]["viewer"], {"html": "index.html", "video": "lesson.mp4"})
+            third = course_artifacts.record(second, "goblet", "V2", second_folder, "ci-artifacts")
+            self.assertEqual(len(third["artifacts"]), 2)
+            expected = {name: meta for name, meta in assets_meta(folder).items() if name != "cover.jpg"}
+            self.assertEqual(course_artifacts.artifact_entries(third)["goblet"]["assets"], expected)
+
+            # missing required viewer file, empty file, and bad identifiers fail loudly
+            (second_folder / "lesson.mp4").unlink()
+            with self.assertRaises(ValueError):
+                course_artifacts.record(first, "bow", "V1", second_folder, "ci-artifacts")
+            (second_folder / "index.html").write_bytes(b"")
+            with self.assertRaises(ValueError):
+                course_artifacts.record(first, "bow", "V1", second_folder, "ci-artifacts")
+            with self.assertRaises(ValueError):
+                course_artifacts.record(first, "Goblet!", "V1", folder, "ci-artifacts")
+            with self.assertRaises(ValueError):
+                course_artifacts.record(first, "goblet", "2.0", folder, "ci-artifacts")
+
+    def test_cli_record_roundtrip_and_workflow_has_no_release_dependency(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "out"
+            write_files(folder)
+            manifest_path = Path(tmp) / "artifacts.index.json"
+            with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+                code = course_artifacts.main(["record", "--manifest", str(manifest_path), "--course", "goblet",
+                                              "--version", "V2", "--folder", str(folder)])
+            self.assertEqual(code, 0)
+            payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+            self.assertEqual(payload, course_artifacts.record(None, "goblet", "V2", folder, "ci-artifacts"))
+            self.assertTrue(manifest_path.read_text(encoding="utf-8").endswith("\n"))
+            # re-running with identical bytes leaves the file identical (idempotent)
+            before = manifest_path.read_text(encoding="utf-8")
+            with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+                self.assertEqual(course_artifacts.main(["record", "--manifest", str(manifest_path), "--course", "goblet",
+                                                        "--version", "V2", "--folder", str(folder)]), 0)
+            self.assertEqual(manifest_path.read_text(encoding="utf-8"), before)
+
+        workflow = (ROOT / ".github" / "workflows" / "course-artifacts.yml").read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("studio.py build", workflow)
+        self.assertIn("scripts/course_artifacts.py record", workflow)
+        self.assertIn("HEAD:ci-artifacts", workflow)
+        self.assertIn("HEAD:master", workflow)
+        self.assertNotIn("gh release create", workflow)
+        self.assertNotIn("releases.index.json", workflow)
+
 
 if __name__ == "__main__":
     unittest.main()

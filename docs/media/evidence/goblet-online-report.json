@@ -1,0 +1,169 @@
+{
+  "url": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/practice/goblet/index.html",
+  "links": {
+    "home_links_goblet": true,
+    "course_links_viewer": true,
+    "practice_links_viewer": true,
+    "lesson_range_206": true
+  },
+  "viewports": {
+    "390": {
+      "load_ms": 7843,
+      "load_attempts": 1,
+      "step_initial": "00",
+      "step_after_next": "01",
+      "step_after_second": "02",
+      "step_after_prev": "01",
+      "video": {
+        "ready": 4,
+        "paused": true,
+        "t": 0,
+        "dur": 103.2,
+        "w": 1440,
+        "h": 810,
+        "err": null
+      },
+      "canvas": {
+        "w": 364.625,
+        "h": 205.09375,
+        "x": 12.6875,
+        "y": 413.09375,
+        "right": 377.3125
+      },
+      "canvas_variance": 38.49,
+      "controls": 47,
+      "ranges": [
+        {
+          "max": "103.2",
+          "value": "0",
+          "min": "0"
+        }
+      ],
+      "checks": {
+        "http_200": true,
+        "title": true,
+        "steps_35": true,
+        "video_meta": true,
+        "timeline_range": true,
+        "canvas_size": true,
+        "overflow": true,
+        "controls_in_viewport": true,
+        "canvas_painted": true,
+        "next_step": true,
+        "next_step_2": true,
+        "prev_step": true,
+        "play_advances": true,
+        "frame_plus1": true,
+        "frame_minus1": true,
+        "load_under_15s": true
+      },
+      "viewport_attempts": 1
+    },
+    "420": {
+      "load_ms": 4041,
+      "load_attempts": 1,
+      "step_initial": "00",
+      "step_after_next": "01",
+      "step_after_second": "02",
+      "step_after_prev": "01",
+      "video": {
+        "ready": 4,
+        "paused": true,
+        "t": 0,
+        "dur": 103.2,
+        "w": 1440,
+        "h": 810,
+        "err": null
+      },
+      "canvas": {
+        "w": 392.8125,
+        "h": 220.953125,
+        "x": 13.59375,
+        "y": 428.953125,
+        "right": 406.40625
+      },
+      "canvas_variance": 38.76,
+      "controls": 47,
+      "ranges": [
+        {
+          "max": "103.2",
+          "value": "0",
+          "min": "0"
+        }
+      ],
+      "checks": {
+        "http_200": true,
+        "title": true,
+        "steps_35": true,
+        "video_meta": true,
+        "timeline_range": true,
+        "canvas_size": true,
+        "overflow": true,
+        "controls_in_viewport": true,
+        "canvas_painted": true,
+        "next_step": true,
+        "next_step_2": true,
+        "prev_step": true,
+        "play_advances": true,
+        "frame_plus1": true,
+        "frame_minus1": true,
+        "load_under_15s": true
+      },
+      "viewport_attempts": 1
+    },
+    "1280": {
+      "load_ms": 3143,
+      "load_attempts": 2,
+      "step_initial": "00",
+      "step_after_next": "01",
+      "step_after_second": "02",
+      "step_after_prev": "01",
+      "video": {
+        "ready": 4,
+        "paused": true,
+        "t": 0,
+        "dur": 103.2,
+        "w": 1440,
+        "h": 810,
+        "err": null
+      },
+      "canvas": {
+        "w": 591.609375,
+        "h": 332.765625,
+        "x": 649,
+        "y": 133,
+        "right": 1240.609375
+      },
+      "canvas_variance": 38.41,
+      "controls": 47,
+      "ranges": [
+        {
+          "max": "103.2",
+          "value": "0",
+          "min": "0"
+        }
+      ],
+      "checks": {
+        "http_200": true,
+        "title": true,
+        "steps_35": true,
+        "video_meta": true,
+        "timeline_range": true,
+        "canvas_size": true,
+        "overflow": true,
+        "canvas_painted": true,
+        "next_step": true,
+        "next_step_2": true,
+        "prev_step": true,
+        "play_advances": true,
+        "frame_plus1": true,
+        "frame_minus1": true,
+        "load_under_15s": true
+      },
+      "viewport_attempts": 1
+    }
+  },
+  "failures": [],
+  "content_range": "bytes 0-1023/11201759",
+  "ok": true
+}

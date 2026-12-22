@@ -1528,6 +1528,39 @@ def render_judgment(info, judgment):
             f'现有几何契约拦不住的由边界环探头拦截，<code>tests/test_judgment_cards.py</code> 在单元门禁里对账。</p></section>')
 
 
+def _attach_course_projects(plan, infos):
+    """Map courses/projects.json tasks onto course infos so course pages can link back to them.
+
+    Validation of malformed rows stays in render_projects (which fails loudly); here we only
+    attach well-formed rows whose course exists and is visible.
+    """
+    conf = plan.projects_conf
+    if not conf or not plan.projects_out:
+        return
+    data = load_declared_data(plan.root, conf["source"], "projects")
+    rows = data.get("projects")
+    if not isinstance(rows, list):
+        return
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        cid = row.get("course")
+        info = infos.get(cid) if isinstance(cid, str) else None
+        if info is None or info["hidden"]:
+            continue
+        if not all(isinstance(row.get(key), str) and row[key].strip()
+                   for key in ("id", "title", "goal")):
+            continue
+        checklist = row.get("checklist")
+        if not isinstance(checklist, list) or not checklist:
+            continue
+        info.setdefault("projects", []).append({
+            "id": row["id"], "title": row["title"], "goal": row["goal"],
+            "level": row.get("level") if isinstance(row.get("level"), str) else "",
+            "checklist": [item for item in checklist if isinstance(item, str) and item.strip()],
+        })
+
+
 def render_course_page(plan, info, categories, assignments):
     cid, out = info["id"], plan.course_out[info["id"]]
     title = info["title"]
@@ -1630,6 +1663,24 @@ def render_course_page(plan, info, categories, assignments):
         release_html.append(f'<p class="small">尚无发布包。本地构建：<code>python studio.py build {escape(cid)}</code>，'
                             f'再 <code>python studio.py pack {escape(cid)} --version V1</code>。</p>')
     parts.append('<h2 id="releases">发布包</h2>' + "".join(release_html))
+    related = info.get("projects") or []
+    if related:
+        project_index = rel_url(out, plan.projects_out)
+        method = info["subtitle"] or info["summary"] or "按课程步骤完成基础形体"
+        cards = []
+        for project in related:
+            level = f'<span class="badge warn">{escape(project["level"])}</span> ' if project["level"] else ""
+            checks = "；".join(escape(item) for item in project["checklist"])
+            cards.append(
+                f'<article class="release" id="practice-task-{escape(project["id"], quote=True)}">'
+                f'<strong><a href="{escape(project_index, quote=True)}#project-{escape(project["id"], quote=True)}">'
+                f'{escape(project["title"])} →</a></strong> {level}'
+                f'<small>学习方法：{escape(method)}</small>'
+                f'<div><p><span class="small">实践目标：</span>{escape(project["goal"])}</p>'
+                f'<p class="small">检查条件：{checks}</p></div></article>')
+        parts.append('<section id="practice-task"><h2>学完之后的独立实践</h2>'
+                     '<p class="small">离开逐步提示，把课程里的方法迁移到自己的变体任务；'
+                     '完成后按检查条件逐项自查。</p>' + "".join(cards) + '</section>')
     parts.append('<section><h2>练习检查清单</h2>'
                  '<p class="small">浏览器回放的是 Blender 生成的课程证据，不读取你本机 Blender 的操作，也不做实时评分；'
                  '下面是跟练时自查用的静态清单。</p><ul>'
@@ -1752,6 +1803,8 @@ def render_projects(plan, infos, categories, assignments):
         blocks.append(
             f'<article class="task" id="project-{escape(pid, quote=True)}"><h2>{escape(row["title"])}</h2>'
             f'<p>{level}</p><p>{escape(row["goal"])}</p><dl>'
+            f'<dt>学习方法</dt><dd>{escape(info["subtitle"] or info["summary"] or "按课程步骤完成基础形体")} '
+            f'<a href="{escape(href, quote=True)}">看《{escape(info["title"])}》如何做 →</a></dd>'
             f'<dt>起始素材</dt><dd>{escape(row["start"])}</dd>'
             f'<dt>技术要求</dt><dd><ul>{req_items}</ul></dd>'
             f'<dt>检查清单</dt><dd><ul>{check_items}</ul></dd>'
@@ -2389,6 +2442,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
     categories, assignments, displays, metas = category_info(root)
     infos = {cid: course_info(root, cid, displays.get(cid), metas.get(cid)) for cid in plan.course_ids}
     plan.hidden = {cid for cid, info in infos.items() if info["hidden"]}
+    _attach_course_projects(plan, infos)
     for source, out, entry in plan.docs:
         plan.titles[out] = plan.doc_title(source, out, entry)
     mirror_entries = play_mirror.mirror_entries(plan.online_index) if plan.online_index else {}

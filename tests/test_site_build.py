@@ -208,6 +208,34 @@ class SiteBuildTest(unittest.TestCase):
         self.assertIn('class="home-kicker"', index)
         self.assertNotIn("<script", index)
 
+    def test_goblet_practice_task_closes_course_method_goal_checklist_loop(self):
+        files = site_build.build(ROOT, use_releases=False)
+        projects = json.loads((ROOT / "courses/projects.json").read_text(encoding="utf-8"))["projects"]
+        goblet = [row for row in projects if row["id"] == "goblet-variant"]
+        self.assertEqual(len(goblet), 1)
+        task = goblet[0]
+        self.assertEqual(task["course"], "goblet")
+        self.assertEqual(projects[0]["id"], "goblet-variant")  # featured on the home screen
+
+        projects_html = files["projects/index.html"].decode("utf-8")
+        for marker in ('id="project-goblet-variant"', "<dt>学习方法</dt>",
+                       "开放环线塑出脚、梗与杯身", "看《高脚花器（薄壳版）》如何做 →",
+                       task["goal"], task["checklist"][0]):
+            self.assertIn(marker, projects_html)
+        # every declared task shows a derived method row, not only Goblet
+        self.assertEqual(projects_html.count("<dt>学习方法</dt>"), len(projects))
+
+        course_html = files["courses/goblet/index.html"].decode("utf-8")
+        for marker in ('id="practice-task"', "学完之后的独立实践",
+                       'href="../../projects/index.html#project-goblet-variant"',
+                       "学习方法：开放环线塑出脚、梗与杯身",
+                       task["goal"], task["checklist"][0]):
+            self.assertIn(marker, course_html)
+
+        index = files["index.html"].decode("utf-8")
+        self.assertIn('href="projects/index.html#project-goblet-variant"', index)
+        self.assertIn(task["title"], index)
+
     def test_home_compare_and_practice_features_validate_and_render(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_portal_root(tmp)

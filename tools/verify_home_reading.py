@@ -126,7 +126,7 @@ def main():
                 ready_links = page.locator('a[href^="practice/"]').count()
                 ok = practice_title.strip() == "跟练中心"
                 print(f"{width:4d} clicks    {'PASS' if ok else 'FAIL'} home -> {href} ({practice_title.strip()}) "
-                      f"readyLinks={ready_links} (home->practice=1 click, +1 to viewer when published)")
+                      f"readyLinks={ready_links} (local build has no release-assets; production Pages passes --release-assets)")
                 if not ok:
                     failures.append(f"clicks@{width}")
                 page.close()
@@ -137,7 +137,8 @@ def main():
     if failures:
         print("FAILED:", ", ".join(failures))
         return 1
-    print("home reading OK: 390/420/1280 five screens, all images decoded, one-click practice entry")
+    print("home reading OK (local static build): 390/420/1280 five screens, all images decoded, one-click practice entry; "
+          "live viewer acceptance is tools/verify_goblet_online.py")
     return 0
 
 

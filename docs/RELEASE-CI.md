@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | 静态站（GitHub 托管 runner） | `.github/workflows/pages.yml` + `site.json` + `scripts/site_build.py` | 每次推 master 从仓库源派生 `_site/` 并部署 Pages，秒级、只读标准库 |
 | 课程成片（自托管 runner） | `.github/workflows/course-release.yml` + `scripts/releases_index.py` + `releases.index.json` | 手动选课程与版本，在已装 Blender/FFmpeg/字体的云主机上 build → pack → 发 GitHub Release → 回写发布清单 |
+| 课程在线产物（自托管 runner，不依赖 Release） | `.github/workflows/course-artifacts.yml` + `scripts/course_artifacts.py` + `artifacts.index.json` | 手动选课程与版本，只做 `studio.py build` → 把 `index.html/lesson.mp4/cover.jpg` 推到 `ci-artifacts` 分支 → `record` 更新清单 → Pages 自动重建；不创建 GitHub Release |
 
 Pages 工作流本身不跑 Blender：托管 runner 没有 Blender 与 OpenGL 渲染栈，成片构建很重。成片由自托管 runner 产出并挂到 GitHub Release，静态站再从提交进仓库的 `releases.index.json` 读出下载链接展示到课程页，并在构建时从 Release 拉取通过 SHA-256 校验的跟练资产镜像到 Pages（失败则显式降级）。
 
@@ -77,7 +78,9 @@ Pages 工作流本身不跑 Blender：托管 runner 没有 Blender 与 OpenGL �
 
 - `artifacts.index.json`（schema 1）由 `scripts/course_artifacts.py` 校验；条目记录 `source` 与每个 viewer 文件的 `sha256`/`size`，不要求存在同名 Release。
 - `pages.yml`：恢复 `release-assets/` 缓存 → `course_artifacts.py stage --git-fetch`（缓存逐个重算 SHA-256，缺失/不符才回源）→ `verify` → `site_build.py --release-assets` 把 ready 资产原样复制进 `_site/practice/<course>/` 并随 Pages Artifact 一次部署。
-- 首次迁移的**受控传递**：当前最小实验把 `goblet-V2` 的三个 viewer 文件（约 19 MB）一次性推送到临时分支 `ci-artifacts`，`artifacts.index.json` 的 `source` 指向它；该分支只作传递/回源通道，不合并进 master。首次 Pages 构建成功后 `actions/cache` 会保存 `release-assets/`，之后命中缓存且校验通过时不再 `git fetch`。后续由 CI 构建（或自托管构建 + 缓存）接管后，可移除 `source` 并删除该分支。
+- **受控传递分支与回源**：`goblet-V2` 的三个 viewer 文件（约 19 MB）通过临时分支 `ci-artifacts` 的 `course-goblet-V2/` 传递（不合并进 master）。2026-12-22 曾删除该分支验证纯缓存部署（Pages #36 成功；临时改清单使缓存键失配后 #37 如实降级：降级页 + `lesson.mp4` 404 + 跟练中心显示“镜像未就绪 · 降级”；撤销后 #38 命中暖缓存恢复）。由于 `artifacts.index.json` 的 `source` 仍指向 `ci-artifacts`，随后**恢复了该分支**（`e199a85`，含 `course-goblet-V2/{index.html,lesson.mp4,cover.jpg}`），作为冷缓存回源通道；未来 `course-artifacts.yml` 继续在该分支追加 `course-<id>-<version>/`，不要再删除它，除非同时移除清单里的 `source` 并有新的正式产物生产者。
+- 冷缓存现在可从 `ci-artifacts` 分支回源：`course_artifacts.py stage --git-fetch` 拉取分支并二次校验 SHA-256 后重新写入缓存。若分支缺失且缓存不可用，行为仍是上面的明确降级。`artifacts.index.json` 的任何改动都会改变缓存键 `hash(artifacts.index.json)`，导致所有课程资产重新走 stage（有回源分支时可恢复）；后续应改为按课程/构建身份分键。
+- 在线产物专用流水线：`course-artifacts.yml`（workflow_dispatch，self-hosted）→ `studio.py build <course>` → 校验 `build/<course>/output/<course>/{index.html,lesson.mp4,cover.jpg}` → 推送到 `ci-artifacts` 分支的 `course-<course>-<version>/`（追加提交，保留旧版本路径）→ `python scripts/course_artifacts.py record ...` 更新 `artifacts.index.json`（reset + 重新 record + 重试推送）→ Pages 自动重建。它不调用 `gh release create`、不写 `releases.index.json`，用于“只需在线跟练、不必等 Release”的课程。
 - 缓存键为 `pages-course-assets-v1-${{ hashFiles('artifacts.index.json') }}`；缓存仅加速，命中仍逐文件校验 SHA-256；丢失时回到 `source`，`source` 也不可达则页面明确降级。
 - Pages 容量预算：GitHub Pages 建议站点 ≤1 GB（推荐单文件 <100 MB、仓库/发布包尽量小）；当前 goblet-V2 三个 viewer 文件共约 19 MB。未来按课程重要性与站点体积预算决定纳入哪些课程，超出预算时显式降级而不是悄悄丢文件。
 
