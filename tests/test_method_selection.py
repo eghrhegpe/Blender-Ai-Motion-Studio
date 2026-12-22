@@ -175,6 +175,15 @@ class MethodSelectionTest(unittest.TestCase):
         self.assertIn('class="method-selection" aria-labelledby="method-selection-title"', page)
         self.assertIn('<a class="anchor" href="#method-selection" aria-label="链接到方法选型">#</a>', page)
         self.assertIn(self.selection["combine"], page)
+        # Selection guide and non-measured methods fold by default so the learning path stays in view.
+        self.assertIn('<details class="method-guide">', page)
+        self.assertNotIn('<details class="method-guide" open>', page)
+        self.assertIn('<details class="method-extra">', page)
+        self.assertNotIn('<details class="method-extra" open>', page)
+        self.assertLess(page.index('id="method-bend"'), page.index('class="method-extra"'))
+        self.assertLess(page.index('id="method-column"'), page.index('class="method-extra"'))
+        self.assertLess(page.index('class="method-extra"'), page.index('id="method-curve"'))
+        self.assertIn("method-selection h2 .anchor{display:none}", self.pages["site.css"].decode("utf-8"))
         # Mobile card layout: every data cell carries its column label and the narrow-screen CSS exists.
         for label in ("仓库对照", "实测操作量（课程源实时统计）", "何时选它", "何时不选（失效信号）"):
             self.assertIn(f'data-label="{label}"', page)
