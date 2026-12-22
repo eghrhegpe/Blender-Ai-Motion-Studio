@@ -1,0 +1,23 @@
+{
+  "name": "trumpet_lamp",
+  "group": "blind",
+  "split_note": "盲测组：首次运行前未查看轮廓结果，不修改全局采样/补偿参数",
+  "title": "喇叭形灯罩",
+  "object": "喇叭形灯罩",
+  "number": "11",
+  "subtitle": "单调外扩与非对称曲率分布",
+  "closing": "一曲外扩 · 无杯腹杯口语义",
+  "summary": "只声明喇叭形单调外扩与上部更陡的曲率倾向，由规划器自行决定环位",
+  "symmetry": "rotational",
+  "shape": {
+    "height": 0.85,
+    "base_z": 0.02,
+    "base_radius": 0.14,
+    "top_radius": 0.42,
+    "wall": 0.02,
+    "segments": 32,
+    "features": [
+      {"type": "flare", "skew": "top"}
+    ]
+  }
+}

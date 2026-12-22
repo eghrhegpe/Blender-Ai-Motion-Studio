@@ -1,0 +1,23 @@
+{
+  "name": "hourglass_vase",
+  "group": "development",
+  "split_note": "开发组：用于确立通用采样与补偿参数，不针对单一轮廓写形状分支",
+  "title": "沙漏花瓶",
+  "object": "沙漏花瓶",
+  "number": "10",
+  "subtitle": "语义腰部意图推导收腰布局",
+  "closing": "语义收腰 · 真实成品反哺轮廓",
+  "summary": "只声明比例与语义腰部意图，规划器自适应布置控制环并用真实成品反馈补偿",
+  "symmetry": "rotational",
+  "shape": {
+    "height": 1.20,
+    "base_z": 0.02,
+    "base_radius": 0.30,
+    "top_radius": 0.34,
+    "wall": 0.02,
+    "segments": 32,
+    "features": [
+      {"type": "waist", "position": "middle", "width": "standard", "pinch": 0.62}
+    ]
+  }
+}

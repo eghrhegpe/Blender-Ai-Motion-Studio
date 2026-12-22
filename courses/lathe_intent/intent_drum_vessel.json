@@ -1,0 +1,23 @@
+{
+  "name": "drum_vessel",
+  "group": "blind",
+  "split_note": "盲测组：首次运行前未查看轮廓结果，不修改全局采样/补偿参数",
+  "title": "鼓形器皿",
+  "object": "鼓形器皿",
+  "number": "12",
+  "subtitle": "短身大腹与上下双肩结构",
+  "closing": "短身大腹 · 双肩自适应布局",
+  "summary": "只声明短高宽比与双肩鼓腹特征，由规划器自行决定肩部环位",
+  "symmetry": "rotational",
+  "shape": {
+    "height": 0.72,
+    "base_z": 0.02,
+    "base_radius": 0.36,
+    "top_radius": 0.40,
+    "wall": 0.02,
+    "segments": 32,
+    "features": [
+      {"type": "bulge", "shoulders": 2, "span": "wide", "max_radius": 0.62}
+    ]
+  }
+}

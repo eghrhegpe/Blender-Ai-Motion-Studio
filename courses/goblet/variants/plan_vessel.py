@@ -211,7 +211,11 @@ def plan(target, contracts, check_teaching=True):
             if ring_r is None:
                 raise ValueError("fill chapter needs a preceding profile chapter")
             half = math.pi / segments
-            near = [round(math.cos(half), 4), round(math.sin(half), 4), -1]
+            # Normalised click hint is relative to the whole control-mesh bounding box
+            # ([-max_r, max_r]); target the bottom-ring edge midpoint, not max_r.
+            base_r = realized_radii[0]
+            near = [round(base_r * math.cos(half) / max_r, 4),
+                    round(base_r * math.sin(half) / max_r, 4), -1]
             loop = {
                 "cmd": "LOOP", "title": titles.get("loop", "选中最底部边界环"),
                 "boundary": True, "near": near,
