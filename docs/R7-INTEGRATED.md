@@ -92,7 +92,7 @@ B 路编码实验结论是**不替换现有传输**，因此没有带来字节�
 ## 四、测试与证据
 
 - `python3 -m unittest tests.test_course_inputs tests.test_doc_contract tests.test_lesson_chunks tests.test_practice_lab tests.test_geometry_codec tests.test_geometry_pool`（通过；最终结果见提交说明）
-- `python3 scripts/site_build.py --check`、`python3 scripts/doc_contract.py --check`、`python3 run_tests.py --fast`（860 tests OK）
+- `python3 scripts/site_build.py --check`、`python3 scripts/doc_contract.py --check`、`python3 run_tests.py --fast`（865 tests OK）
 - 证据 JSON：`docs/media/evidence/r7-integration.json`、`r7-codec-bench.json`、`r7-progressive.json`、`r7-ui-c.json`
 - 截图：`docs/media/evidence/r7-integrated-{chair,goblet}-{desktop,mobile}.png`、
   `r7-trial-{chair,goblet}-{desktop,mobile}-{before,during,reset}.png`
