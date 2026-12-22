@@ -56,6 +56,7 @@
 | [PERFORMANCE.md](PERFORMANCE.md) | 当前手册 | 性能显微镜当前契约、计数器、L0/L1 运行方式与未解决风险 |
 | [PERFORMANCE-LOG.md](PERFORMANCE-LOG.md) | 历史快照（2026-12-22） | 性能优化动机、多轮实测记录与真实裙课案例；新实测按日期追加到末尾 |
 | [GEO_HARDENING.md](GEO_HARDENING.md) | 变更交接快照 | 几何证据系统通用化 A/B/C 三路：共享 L1/L2 测量引擎、跨课程自动变异、阈值无关口沿分类与体积采样实验 |
+| [GEO_GENERALIZATION.md](GEO_GENERALIZATION.md) | 变更交接快照 | 几何证据系统 R2 泛化压力测试：非对称器型候选轴/把手隔离、极端内腔多级视点、复合几何与性能实测 |
 | [TOPOLOGY_OPS_HANDOFF.md](TOPOLOGY_OPS_HANDOFF.md) | 变更交接快照 | `FILL` / `DELETE_FACE`、cage 分格与验收收口的变更记录和当轮验证 |
 | [CLOUD_DEV.md](CLOUD_DEV.md) | 云主机交接快照 | 固定路径、SSH 密钥、已装工具、常用命令、环境变量与迁移记录 |
 | [SITE.md](SITE.md) | 当前手册 | 静态站生成、文档白名单、导航与发布流程 |

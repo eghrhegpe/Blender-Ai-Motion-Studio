@@ -56,6 +56,7 @@ GATES = (
                     "tests.test_intent_mutations", "tests.test_native_calibration",
                     "tests.test_geometry_math", "tests.test_geometry_structure",
                     "tests.test_vessel_geometry", "tests.test_vessel_rim_generalization",
+                    "tests.test_vessel_stress_generalization",
                     "tests.test_geometry_intent",
                     "tests.test_auto_intent_mutations",
                     "tests.test_repo_layout", "tests.test_bench_viewer",
