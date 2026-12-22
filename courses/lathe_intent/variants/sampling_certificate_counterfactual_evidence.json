@@ -1,7 +1,7 @@
 {
   "meta": {
     "schema": 1,
-    "scope": "independent certificate-strength counterfactual; production thresholds/evidence unchanged",
+    "scope": "independent certificate-strength counterfactual; legacy coarse rule vs candidate declared-scale rules",
     "thresholds_changed": false,
     "minimum_declared_feature_half_width_m_current": 0.001,
     "current_max_gap_m": 0.02,

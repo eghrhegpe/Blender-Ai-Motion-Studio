@@ -2,16 +2,20 @@
 
 Since schema 2 the production ``lathe_intent.ShapeSpec.dense_samples`` endpoint
 contract is closed (legacy open grid kept only as a historical comparison).
-The study:
+Since schema 3 ``feature_coverage_verified`` requires the strict declared-scale
+rule (peak-neighborhood bracket and peak-location delta <= declared half width
+1 mm) on a validator that locally densifies around observed residual peaks;
+the earlier coarse 20 mm rule is retained separately as
+``coarse_feature_coverage_verified``.  The study:
 
 * reconstructs the nine converged control-C shapes directly from committed
   evidence JSONs (auto-discovered ``ring_z_final`` / ``control_radii_final``),
   replays each through the unmodified production planner, exports with real
   Blender, runs ``engine/check.py`` and re-measures the evaluated mesh.
 * compares the historical open grid, production closed grid, independent
-  0.01/0.005/0.001 closed grids, and three sub-step strategies (uniform
+  0.01/0.005/0.001 closed grids, and four sub-step strategies (uniform
   densification, local adaptive chord refinement, curvature/residual driven
-  refinement).
+  refinement, and curvature/residual + peak-neighborhood scale refinement).
 * emits geometry-gated acceptance fields (``sampled_pass``, ``refined_pass``,
   ``feature_coverage_verified``) plus raw ``measurement`` flags, and a scoped
   coverage certificate (symmetric peak value + reference peak location/bracket).
@@ -66,7 +70,7 @@ TOP_MARGIN_ACCEPTANCE = 0.02
 BOTTOM_MARGIN = 0.05
 PRODUCTION_STEP = 0.03
 DENSE_STEPS = (("0.005", 0.005), ("0.001", 0.001))
-STUDY_SCHEMA = 2
+STUDY_SCHEMA = 3
 MAX_GAP_M = 0.02
 PEAK_CONSISTENCY_MARGIN_M = 0.0005
 PEAK_LOCATION_TOL_M = 0.02
@@ -75,10 +79,16 @@ REFERENCE_STEP_M = 0.001
 # anchors are only claimed for declared features at least this half-width.
 # Narrower features require a finer declared reference or extra anchors.
 MIN_DECLARED_FEATURE_HALF_WIDTH_M = 0.001
+# Local peak-neighborhood resolution: 1/4 of the declared half-width (0.25 mm).
+# Worst-phase midpoint offset is 0.125 mm, keeping a 1 mm half-width cosine bump
+# within the 0.5 mm peak-value margin at the study's 0.01 m amplitude scale.
+PEAK_REFINE_STEP_M = MIN_DECLARED_FEATURE_HALF_WIDTH_M / 4.0
 COVERAGE_SCOPE = (
-    "provisional target: declared features with half-width >= 0.001 m and "
-    "independent 0.001 m closed reference; current 20 mm peak tolerances do "
-    "not by themselves establish 1 mm coverage (see "
+    "declared target features with half-width >= 0.001 m under independent "
+    "0.001 m closed reference; feature_coverage_verified requires endpoints, "
+    "target key anchor, max gap <= 0.02 m, symmetric peak-value consistency "
+    "<= 0.0005 m, and local peak-neighborhood bracket + peak-location delta "
+    "<= 0.001 m (half-width combined rule from "
     "sampling_certificate_counterfactual_evidence.json); not a mathematical "
     "guarantee over arbitrary narrower or undeclared defects"
 )
@@ -315,6 +325,48 @@ def _residual_refine(probe, surface, zs, err_tol=0.0005, min_step=0.001,
     return sorted(kept), evaluations
 
 
+def _peak_neighborhood_refine(probe, start, stop, zs, sample_step_m=PEAK_REFINE_STEP_M,
+                              radius_m=0.002, relative_threshold=0.5):
+    """Densify on the declared half-width lattice around observed residual peaks.
+
+    Uses only the sampled error curve (never the independent reference), so the
+    certificate remains an independent audit of this deterministic strategy.
+    """
+    zs = sorted(set(round(float(z), 6) for z in zs))
+    errors = {z: probe.error(z) for z in zs}
+    magnitudes = [abs(errors[z]) if errors[z] is not None else 0.0 for z in zs]
+    peak_value = max(magnitudes) if magnitudes else 0.0
+    peaks = []
+    if peak_value > 0.0:
+        threshold = relative_threshold * peak_value
+        for i, z in enumerate(zs):
+            if magnitudes[i] < threshold:
+                continue
+            left = magnitudes[i - 1] if i > 0 else float("-inf")
+            right = magnitudes[i + 1] if i + 1 < len(zs) else float("-inf")
+            if magnitudes[i] > left and magnitudes[i] >= right:
+                peaks.append(z)
+    added = set()
+    for peak in peaks:
+        lo = math.floor((peak - radius_m) / sample_step_m) * sample_step_m
+        hi = math.ceil((peak + radius_m) / sample_step_m) * sample_step_m
+        steps = int(round((hi - lo) / sample_step_m))
+        for index in range(steps + 1):
+            point = round(lo + index * sample_step_m, 6)
+            if start - 1e-9 <= point <= stop + 1e-9 and point not in errors:
+                added.add(point)
+    refined = sorted(set(zs) | added)
+    meta = {
+        "sample_step_m": sample_step_m,
+        "radius_m": radius_m,
+        "relative_threshold": relative_threshold,
+        "peak_count": len(peaks),
+        "peak_z": [round(z, 6) for z in peaks],
+        "added_points": len(added),
+    }
+    return refined, len(added), meta
+
+
 def _peak_bracket(zs, z):
     """Width of the sampled interval bracketing ``z``; 0 when a sample hits it."""
     if not zs or z is None:
@@ -367,15 +419,28 @@ def coverage_certificate(surface, zs, metrics, ref_metrics, margin=PEAK_CONSISTE
     max_gap = round(max(gaps), 6) if gaps else 0.0
     max_gap_ok = max_gap <= max_gap_limit + 1e-6
     declared_full_width = 2.0 * MIN_DECLARED_FEATURE_HALF_WIDTH_M
-    declared_scale_gap_ok = bool(
+    declared_gap_half_ok = bool(
+        reference_peak_in_domain and reference_bracket is not None
+        and reference_bracket <= MIN_DECLARED_FEATURE_HALF_WIDTH_M + 1e-6)
+    declared_gap_full_ok = bool(
         reference_peak_in_domain and reference_bracket is not None
         and reference_bracket <= declared_full_width + 1e-6)
-    declared_scale_location_ok = bool(
+    declared_location_half_ok = bool(
+        peak_location_delta is not None
+        and peak_location_delta <= MIN_DECLARED_FEATURE_HALF_WIDTH_M + 1e-9)
+    declared_location_full_ok = bool(
         peak_location_delta is not None
         and peak_location_delta <= declared_full_width + 1e-9)
+    # Strict canonical rule: half-width combined, zero false positives in the
+    # independent counterfactual matrix (coarse 20 mm and full-width rules are
+    # preserved only as diagnostics / historical baselines).
+    declared_scale_gap_ok = declared_gap_half_ok
+    declared_scale_location_ok = declared_location_half_ok
+    coarse_feature_coverage_verified = bool(
+        endpoint_ok and key_present and peak_consistent and max_gap_ok)
     declared_scale_verified = bool(
         endpoint_ok and key_present and max_gap_ok and peak_value_consistent
-        and declared_scale_gap_ok and declared_scale_location_ok)
+        and declared_gap_half_ok and declared_location_half_ok)
     return {
         "endpoints_covered": bool(endpoint_ok),
         "target_key_anchored": bool(key_present),
@@ -399,11 +464,15 @@ def coverage_certificate(surface, zs, metrics, ref_metrics, margin=PEAK_CONSISTE
         "declared_scale_full_width_m": declared_full_width,
         "declared_scale_gap_ok": declared_scale_gap_ok,
         "declared_scale_location_ok": declared_scale_location_ok,
+        "declared_scale_gap_le_half_width": declared_gap_half_ok,
+        "declared_scale_gap_le_full_width": declared_gap_full_ok,
+        "declared_scale_location_le_half_width": declared_location_half_ok,
+        "declared_scale_location_le_full_width": declared_location_full_ok,
         "declared_scale_verified": declared_scale_verified,
         "reference_step_m": REFERENCE_STEP_M,
         "coverage_scope": COVERAGE_SCOPE,
-        "feature_coverage_verified": bool(
-            endpoint_ok and key_present and peak_consistent and max_gap_ok),
+        "coarse_feature_coverage_verified": coarse_feature_coverage_verified,
+        "feature_coverage_verified": declared_scale_verified,
     }
 
 
@@ -443,6 +512,17 @@ def substep_strategies(surface, probe, start, stop, ref_zs, ref_errors):
         "evaluations": evals_curv,
         "seed_count": len(seed_z),
         "certificate": coverage_certificate(surface, zs_curv, metrics_curv, ref_metrics),
+    }
+    zs_refined, added_refined, refine_meta = _peak_neighborhood_refine(
+        probe, start, stop, zs_curv)
+    metrics_refined = radial_metrics_from_errors(zs_refined, probe.sample_errors(zs_refined))
+    out["curvature_residual_scale_refined"] = {
+        **metrics_refined,
+        "evaluations": evals_curv + added_refined,
+        "seed_count": len(seed_z),
+        "peak_refinement": refine_meta,
+        "certificate": coverage_certificate(
+            surface, zs_refined, metrics_refined, ref_metrics),
     }
     return out, ref_metrics
 
@@ -533,6 +613,21 @@ def synthetic_extremum_study(surface=None, widths=(0.004, 0.002, 0.001, 0.0006, 
                 radial_metrics_from_errors(zs_curv, probe.sample_errors(zs_curv)),
                 radial_metrics_from_errors(ref_zs, ref_errors)),
         }
+        zs_refined, added_refined, refine_meta = _peak_neighborhood_refine(
+            probe, start, stop, zs_curv)
+        refined_errors = probe.sample_errors(zs_refined)
+        refined_metrics = radial_metrics_from_errors(zs_refined, refined_errors)
+        refined_max = max(abs(e) for e in refined_errors)
+        row["strategies"]["curvature_residual_scale_refined"] = {
+            "count": len(zs_refined), "evaluations": ev_curv + added_refined,
+            "seed_count": len(seeds), "peak_refinement": refine_meta,
+            "sampled_max_m": round(refined_max, 6),
+            "detected": refined_max >= detection_threshold,
+            "captured_fraction": round(refined_max / max(ref_max, 1e-12), 4),
+            "certificate": coverage_certificate(
+                surface, zs_refined, refined_metrics,
+                radial_metrics_from_errors(ref_zs, ref_errors)),
+        }
         rows.append(row)
     return {
         "meta": {
@@ -582,12 +677,18 @@ def sampling_config_payload():
         "peak_consistency_margin_m": PEAK_CONSISTENCY_MARGIN_M,
         "peak_location_tolerance_m": PEAK_LOCATION_TOL_M,
         "min_declared_feature_half_width_m": MIN_DECLARED_FEATURE_HALF_WIDTH_M,
+        "declared_scale_rule": "half_width_combined (gap <= half width, location <= half width)",
         "local_adaptive": {"base_step": 0.02, "geom_tol": 0.0005,
                            "min_step": 0.0003, "max_points": 6000},
         "curvature_seed": {"curv_tol": 0.00025, "base_step": 0.02, "min_step": 0.001},
         "residual_refine": {"err_tol": 0.0005, "min_step": 0.001,
                             "high_error_trigger": 0.004, "high_error_gap": 0.005,
                             "max_points": 6000},
+        "peak_neighborhood_refine": {
+            "sample_step_m": PEAK_REFINE_STEP_M,
+            "radius_m": 0.002,
+            "relative_threshold": 0.5,
+        },
         "budget": BUDGET,
         "rim_key_budget": RIM_KEY_BUDGET,
     }
@@ -698,7 +799,9 @@ def compute_status(contracts, substep, geometry_check=None):
         "refined_budget_pass": bool(
             contracts["acceptance_closed_0.01"]["budget"]["hard_all_met"]),
         "feature_certificate_pass": bool(
-            substep["curvature_residual"]["certificate"]["feature_coverage_verified"]),
+            substep["curvature_residual_scale_refined"]["certificate"]["feature_coverage_verified"]),
+        "coarse_feature_certificate_pass": bool(
+            substep["curvature_residual"]["certificate"]["coarse_feature_coverage_verified"]),
         "pressure_0.005_budget_pass": bool(
             contracts["acceptance_closed_0.005"]["budget"]["hard_all_met"]),
         "pressure_0.001_budget_pass": bool(
@@ -821,7 +924,8 @@ def main(argv=None):
         "acceptance_top_margin_m": TOP_MARGIN_ACCEPTANCE,
         "bottom_margin_m": BOTTOM_MARGIN,
         "budget": BUDGET, "rim_key_budget": RIM_KEY_BUDGET,
-        "status_vocabulary": "sampled_pass / refined_pass / feature_coverage_verified (all gated by geometry_verified)",
+        "status_vocabulary": ("sampled_pass / refined_pass / feature_coverage_verified "
+                              "(strict declared-scale half-width rule; all gated by geometry_verified)"),
         "min_declared_feature_half_width_m": MIN_DECLARED_FEATURE_HALF_WIDTH_M,
         "coverage_scope": COVERAGE_SCOPE,
         "provenance": provenance,

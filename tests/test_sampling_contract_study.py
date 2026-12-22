@@ -74,7 +74,8 @@ class SamplingContractStudyTests(unittest.TestCase):
         sampled = {"radial_max": 0.0064, "worst_z": 0.55}
         full = sorted(set(list(sample_zs(surface, 0.01, True)) + [round(surface.key_z, 4)]))
         good = self.s.coverage_certificate(surface, full, sampled, ref)
-        self.assertTrue(good["feature_coverage_verified"])
+        self.assertTrue(good["coarse_feature_coverage_verified"])
+        self.assertFalse(good["feature_coverage_verified"])
         self.assertEqual(good["reference_worst_z"], 0.556)
         self.assertEqual(good["sampled_worst_z"], 0.55)
         self.assertAlmostEqual(good["reference_peak_bracket_m"], 0.01, places=6)
@@ -82,10 +83,21 @@ class SamplingContractStudyTests(unittest.TestCase):
         self.assertAlmostEqual(good["peak_value_delta_m"], 0.0001, places=4)
         self.assertEqual(good["declared_min_feature_half_width_m"], 0.001)
         self.assertIn("not a mathematical guarantee", good["coverage_scope"])
-        # 10 mm spacing passes the coarse 20 mm rule but not the declared 1 mm scale.
-        self.assertTrue(good["feature_coverage_verified"])
+        # 10 mm spacing passes the coarse 20 mm rule but not the strict half-width rule.
+        self.assertTrue(good["coarse_feature_coverage_verified"])
         self.assertFalse(good["declared_scale_gap_ok"])
+        self.assertFalse(good["declared_scale_location_ok"])
         self.assertFalse(good["declared_scale_verified"])
+        dense_peak = sorted(set(full + [round(0.556 + k * 0.001, 6) for k in range(-2, 3)]))
+        strict = self.s.coverage_certificate(
+            surface, dense_peak, {"radial_max": 0.0064, "worst_z": 0.556}, ref)
+        self.assertEqual(strict["reference_peak_bracket_m"], 0.0)
+        self.assertEqual(strict["peak_location_delta_m"], 0.0)
+        self.assertTrue(strict["declared_scale_gap_ok"])
+        self.assertTrue(strict["declared_scale_location_ok"])
+        self.assertTrue(strict["declared_scale_verified"])
+        self.assertTrue(strict["feature_coverage_verified"])
+        self.assertTrue(strict["coarse_feature_coverage_verified"])
         missing_key = [z for z in full if abs(z - surface.key_z) > 0.0005]
         bad_key = self.s.coverage_certificate(surface, missing_key, sampled, ref)
         self.assertFalse(bad_key["target_key_anchored"])
@@ -126,8 +138,11 @@ class SamplingContractStudyTests(unittest.TestCase):
         contracts = {label: {"budget": {"hard_all_met": True}} for label in (
             "production_closed_0.03", "acceptance_closed_0.01",
             "acceptance_closed_0.005", "acceptance_closed_0.001")}
-        substep = {"curvature_residual": {
-            "certificate": {"feature_coverage_verified": True}}}
+        substep = {
+            "curvature_residual": {
+                "certificate": {"coarse_feature_coverage_verified": True}},
+            "curvature_residual_scale_refined": {
+                "certificate": {"feature_coverage_verified": True}}}
         ok = self.s.compute_status(contracts, substep, "OK")
         self.assertTrue(ok["geometry_verified"])
         for key in ("sampled_pass", "refined_pass", "feature_coverage_verified",
@@ -146,10 +161,33 @@ class SamplingContractStudyTests(unittest.TestCase):
         self.assertFalse(missing["sampled_pass"])
         self.assertTrue(missing["measurement"]["production_budget_pass"])
 
+    def test_peak_neighborhood_refine_uses_sampled_peak_only(self):
+        class _Probe:
+            def error(self, z):
+                return 0.01 - (z - 0.049) ** 2
+
+        zs = [0.0, 0.02, 0.04, 0.049, 0.06, 0.08, 0.1]
+        refined, added, meta = self.s._peak_neighborhood_refine(
+            _Probe(), 0.0, 0.1, zs, sample_step_m=0.001, radius_m=0.002,
+            relative_threshold=0.5)
+        self.assertGreater(added, 0)
+        self.assertEqual(meta["peak_count"], 1)
+        self.assertEqual(meta["peak_z"], [0.049])
+        self.assertEqual(meta["sample_step_m"], 0.001)
+        self.assertTrue(set(zs) <= set(refined))
+        for z in (0.047, 0.048, 0.049, 0.050, 0.051):
+            self.assertIn(z, refined)
+        gaps = [b - a for a, b in zip(refined[:-1], refined[1:])]
+        local = [b - a for a, b in zip(refined[:-1], refined[1:])
+                 if 0.047 - 1e-6 <= a and b <= 0.051 + 1e-6]
+        self.assertTrue(local)
+        self.assertLessEqual(max(gaps), 0.02 + 1e-9)
+        self.assertLessEqual(max(local), 0.001 + 1e-9)
+
     def test_provenance_identity_invalidates_stale_resume(self):
         prov = self.s.compute_provenance(
             self.cases, "/nonexistent/blender", blender_version_str="Blender test 9.9")
-        self.assertEqual(prov["study_schema"], 2)
+        self.assertEqual(prov["study_schema"], 3)
         for key in ("source_hashes", "planner_hash", "measurement_hash",
                     "blender_version", "sampling_config_hash"):
             self.assertIn(key, prov)
@@ -208,9 +246,9 @@ class SamplingContractStudyTests(unittest.TestCase):
         path = VARIANTS / "sampling_contract_study_evidence.json"
         doc = json.loads(path.read_text(encoding="utf-8"))
         meta = doc["meta"]
-        self.assertEqual(meta["study_schema"], 2)
+        self.assertEqual(meta["study_schema"], 3)
         provenance = meta["provenance"]
-        self.assertEqual(provenance["study_schema"], 2)
+        self.assertEqual(provenance["study_schema"], 3)
         self.assertEqual(len(provenance["planner_hash"]), 64)
         self.assertEqual(len(provenance["measurement_hash"]), 64)
         self.assertEqual(len(provenance["sampling_config_hash"]), 64)
@@ -239,15 +277,24 @@ class SamplingContractStudyTests(unittest.TestCase):
             self.assertTrue(record["contracts"]["production_contains_stop"], name)
             self.assertTrue(
                 record["contracts"]["production_closed_0.03"]["sampling"]["covers_stop"], name)
-            cert = record["substep"]["curvature_residual"]["certificate"]
-            self.assertIsNotNone(cert["reference_worst_z"], name)
-            self.assertIsNotNone(cert["sampled_worst_z"], name)
+            legacy = record["substep"]["curvature_residual"]["certificate"]
+            self.assertIsNotNone(legacy["reference_worst_z"], name)
+            self.assertIsNotNone(legacy["sampled_worst_z"], name)
+            self.assertIsNotNone(legacy["reference_peak_bracket_m"], name)
+            self.assertIsNotNone(legacy["peak_location_delta_m"], name)
+            self.assertIsNotNone(legacy["peak_value_delta_m"], name)
+            self.assertEqual(legacy["declared_min_feature_half_width_m"], 0.001, name)
+            self.assertTrue(legacy["coarse_feature_coverage_verified"], name)
+            cert = record["substep"]["curvature_residual_scale_refined"]["certificate"]
             self.assertIsNotNone(cert["reference_peak_bracket_m"], name)
             self.assertIsNotNone(cert["peak_location_delta_m"], name)
-            self.assertIsNotNone(cert["peak_value_delta_m"], name)
-            self.assertEqual(cert["declared_min_feature_half_width_m"], 0.001, name)
-            self.assertIn("declared_scale_verified", cert, name)
-        # Current coarse certificate is 9/9, but 1 mm full-width scale alignment is only 3/9.
+            self.assertTrue(cert["declared_scale_gap_ok"], name)
+            self.assertTrue(cert["declared_scale_location_ok"], name)
+            self.assertTrue(cert["declared_scale_verified"], name)
+            self.assertTrue(cert["feature_coverage_verified"], name)
+            self.assertTrue(cert["coarse_feature_coverage_verified"], name)
+            self.assertGreater(record["substep"]["curvature_residual_scale_refined"]["peak_refinement"]["added_points"], 0, name)
+        # Legacy curvature/residual grid was coarse-certified 9/9 but strict half-width only 3/9.
         aligned = sorted(n for n, r in shapes.items()
                          if r["substep"]["curvature_residual"]["certificate"]["declared_scale_verified"])
         self.assertEqual(aligned, ["blind_bottom_flare", "blind_upper_waist", "trumpet_lamp"])

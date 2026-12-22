@@ -96,7 +96,8 @@ def candidate_variants(cert, half_width):
     loc_full = location is not None and location <= full_width + eps
     loc_half = location is not None and location <= half_width + eps
     return {
-        "current": bool(cert["feature_coverage_verified"]),
+        "current": bool(cert.get("coarse_feature_coverage_verified",
+                                  cert["feature_coverage_verified"])),
         "local_gap_le_full_width": bool(common and gap_full),
         "local_gap_le_half_width": bool(common and gap_half),
         "location_le_full_width": bool(common and loc_full),
@@ -226,7 +227,8 @@ def real_nine_assessment():
             cert = record["substep"]["curvature_residual"]["certificate"]
             bracket = cert.get("reference_peak_bracket_m")
             location = cert.get("peak_location_delta_m")
-            base = bool(cert.get("feature_coverage_verified"))
+            base = bool(cert.get("coarse_feature_coverage_verified",
+                                 cert.get("feature_coverage_verified")))
             gap_full = bool(base and bracket is not None and bracket <= 2.0 * scale + 1e-9)
             gap_half = bool(base and bracket is not None and bracket <= scale + 1e-9)
             loc_full = bool(base and location is not None and location <= 2.0 * scale + 1e-9)
@@ -278,7 +280,8 @@ def build_report():
     return {
         "meta": {
             "schema": 1,
-            "scope": "independent certificate-strength counterfactual; production thresholds/evidence unchanged",
+            "scope": ("independent certificate-strength counterfactual; "
+                      "legacy coarse rule vs candidate declared-scale rules"),
             "thresholds_changed": False,
             "minimum_declared_feature_half_width_m_current": study.MIN_DECLARED_FEATURE_HALF_WIDTH_M,
             "current_max_gap_m": study.MAX_GAP_M,
