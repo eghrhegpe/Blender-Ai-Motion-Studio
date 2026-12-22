@@ -224,7 +224,11 @@ class PresentationPreviewThemeTest(unittest.TestCase):
                 site_build._load_presentation_themes(tmp)
 
     def test_preview_markup_and_css_are_generated_from_the_shared_registry(self):
-        source = SCRIPT.read_text(encoding="utf-8")
+        import site_presentation
+        self.assertIs(site_build.render_presentation_preview, site_presentation.render_presentation_preview)
+        self.assertIs(site_build._load_presentation_themes, site_presentation._load_presentation_themes)
+        self.assertIs(site_build.PRESENTATION_CSS, site_presentation.PRESENTATION_CSS)
+        source = SCRIPT.with_name("site_presentation.py").read_text(encoding="utf-8")
         self.assertIn("import presentation", source)
         self.assertIn("presentation.THEME_IDS", source)
         self.assertIn("presentation.UI_SIZES", source)
@@ -235,7 +239,7 @@ class PresentationPreviewThemeTest(unittest.TestCase):
         for stale in ("PRESENTATION_THEMES", "PRESENTATION_THEME_ROLES", "PRESENTATION_COLOR_KEYS",
                       "PRESENTATION_CSS_TOKENS"):
             self.assertNotIn(stale, source)
-        preview_source = source[source.index("def _pres_toggle_id"):source.index("def render_404")]
+        preview_source = source
         for value in presentation.HIGH_CONTRAST_COLORS.values():
             self.assertNotIn(value, preview_source, value)
 
