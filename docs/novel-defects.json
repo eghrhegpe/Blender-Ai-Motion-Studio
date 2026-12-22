@@ -1,0 +1,663 @@
+{
+  "schema": 1,
+  "generated_by": "scripts/novel_defect_bench.py",
+  "layers": [
+    "contract",
+    "structure",
+    "judgment",
+    "vessel"
+  ],
+  "defects": [
+    {
+      "id": "goblet-stem-ring-kink",
+      "course": "goblet",
+      "family": "profile-kink",
+      "description": "杯梗上段非语义环半径收紧约 18%，下一章首环等比补偿：杯口/最大腹径/高度/语义环位置保持不变",
+      "edits": [
+        {
+          "chapter": 2,
+          "from": "S XY 1.217",
+          "to": "S XY 1.0"
+        },
+        {
+          "chapter": 3,
+          "from": "S XY 2.857",
+          "to": "S XY 3.476969"
+        }
+      ],
+      "valid": true,
+      "export_ok": true,
+      "layers": {
+        "contract": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "kind": "",
+          "seconds": 2.68
+        },
+        "structure": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "seconds": 4.76
+        },
+        "judgment": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "probes": [
+            {
+              "id": "vessel-openings",
+              "ok": true,
+              "message": "杯口: 1x32-edge OK (1.043x1.043x0.000); waist ratio 0.1548 (expected 0.1548 +/- 0.02)"
+            }
+          ],
+          "seconds": 0.17
+        },
+        "vessel": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "seconds": 18.69
+        }
+      },
+      "caught_by": [],
+      "survived": true,
+      "elapsed_s": 6.37
+    },
+    {
+      "id": "goblet-subdiv-level",
+      "course": "goblet",
+      "family": "modifier-param",
+      "description": "细化级别漂移：SUB 1 → SUB 2（修改器栈类型不变）",
+      "edits": [
+        {
+          "chapter": 5,
+          "from": "SUB 1",
+          "to": "SUB 2"
+        }
+      ],
+      "valid": true,
+      "export_ok": true,
+      "layers": {
+        "contract": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "kind": "",
+          "seconds": 18.1
+        },
+        "structure": {
+          "ran": true,
+          "caught": true,
+          "detail": "高脚花器: pre_solidify pre_solidify.boundary_loop_edges=[128], expected [64]",
+          "seconds": 8.16
+        },
+        "judgment": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "probes": [
+            {
+              "id": "vessel-openings",
+              "ok": true,
+              "message": "杯口: 1x32-edge OK (1.043x1.043x0.000); waist ratio 0.1548 (expected 0.1548 +/- 0.02)"
+            }
+          ],
+          "seconds": 0.46
+        },
+        "vessel": {
+          "ran": true,
+          "caught": true,
+          "detail": "vessel_evidence.py: error: goblet_fill: foot unexpectedly flat at 2 mm: r=0.1",
+          "seconds": 72.37
+        }
+      },
+      "caught_by": [
+        "structure",
+        "vessel"
+      ],
+      "survived": false,
+      "elapsed_s": 22.69
+    },
+    {
+      "id": "goblet-solidify-offset-flip",
+      "course": "goblet",
+      "family": "shell-offset",
+      "description": "实体化偏移反向：SOLID 0.02 -1 → SOLID 0.02 1（壁厚不变，壁向外长）",
+      "edits": [
+        {
+          "chapter": 5,
+          "from": "SOLID 0.02 -1",
+          "to": "SOLID 0.02 1"
+        }
+      ],
+      "valid": true,
+      "export_ok": true,
+      "layers": {
+        "contract": {
+          "ran": true,
+          "caught": true,
+          "detail": "ValueError: Chapter 5 高脚花器 size [1.1387, 1.1387, 1.8423] != expected [1.1782, 1.1782, 1.859] (tol 0.008)",
+          "kind": "size",
+          "seconds": 2.48
+        },
+        "structure": {
+          "ran": true,
+          "caught": true,
+          "detail": "高脚花器: bbox size[0]=1.13868, expected 1.17..1.19",
+          "seconds": 5.38
+        },
+        "judgment": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "probes": [
+            {
+              "id": "vessel-openings",
+              "ok": true,
+              "message": "杯口: 1x32-edge OK (1.043x1.043x0.000); waist ratio 0.1548 (expected 0.1548 +/- 0.02)"
+            }
+          ],
+          "seconds": 0.23
+        },
+        "vessel": {
+          "ran": true,
+          "caught": true,
+          "detail": "vessel_evidence.py: error: goblet_fill: bottom-center underside: got 0.02098, expected -0.005..0.005",
+          "seconds": 17.39
+        }
+      },
+      "caught_by": [
+        "contract",
+        "structure",
+        "vessel"
+      ],
+      "survived": false,
+      "elapsed_s": 7.58
+    },
+    {
+      "id": "lamp-base-bevel-width",
+      "course": "lamp",
+      "family": "modifier-param",
+      "description": "底座倒角参数漂移：ROUND 0.035 3 → ROUND 0.006 1（倒角宽度与段数同时变）",
+      "edits": [
+        {
+          "chapter": 1,
+          "from": "ROUND 0.035 3",
+          "to": "ROUND 0.006 1"
+        }
+      ],
+      "valid": true,
+      "export_ok": true,
+      "layers": {
+        "contract": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "kind": "",
+          "seconds": 2.86
+        },
+        "structure": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "seconds": 4.82
+        }
+      },
+      "caught_by": [],
+      "survived": true,
+      "elapsed_s": 7.61
+    },
+    {
+      "id": "lamp-shade-bevel-width",
+      "course": "lamp",
+      "family": "modifier-param",
+      "description": "灯罩倒角宽度漂移：BEVMOD 0.012 2 30 → BEVMOD 0.04 2 30",
+      "edits": [
+        {
+          "chapter": 3,
+          "from": "BEVMOD 0.012 2 30",
+          "to": "BEVMOD 0.04 2 30"
+        }
+      ],
+      "valid": true,
+      "export_ok": true,
+      "layers": {
+        "contract": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "kind": "",
+          "seconds": 2.56
+        },
+        "structure": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "seconds": 4.33
+        }
+      },
+      "caught_by": [],
+      "survived": true,
+      "elapsed_s": 6.07
+    },
+    {
+      "id": "lamp-shade-subdiv-level",
+      "course": "lamp",
+      "family": "modifier-param",
+      "description": "灯罩细分级别漂移：SUB 1 → SUB 2",
+      "edits": [
+        {
+          "chapter": 3,
+          "from": "SUB 1",
+          "to": "SUB 2"
+        }
+      ],
+      "valid": true,
+      "export_ok": true,
+      "layers": {
+        "contract": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "kind": "",
+          "seconds": 6.56
+        },
+        "structure": {
+          "ran": true,
+          "caught": true,
+          "detail": "灯罩: pre_solidify pre_solidify.boundary_loop_edges=[128], expected [64]",
+          "seconds": 6.17
+        }
+      },
+      "caught_by": [
+        "structure"
+      ],
+      "survived": false,
+      "elapsed_s": 10.73
+    },
+    {
+      "id": "tshirt-subdiv-level",
+      "course": "tshirt-d",
+      "family": "modifier-param",
+      "description": "衣身细分级别漂移：SUB 2 → SUB 1",
+      "edits": [
+        {
+          "chapter": 5,
+          "from": "SUB 2",
+          "to": "SUB 1"
+        }
+      ],
+      "valid": true,
+      "export_ok": true,
+      "layers": {
+        "contract": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "kind": "",
+          "seconds": 1.52
+        },
+        "structure": {
+          "ran": true,
+          "caught": true,
+          "detail": "衣身: pre_solidify pre_solidify.boundary_loop_edges=[12, 12, 24, 24], expected [24, 24, 48, 48]",
+          "seconds": 4.77
+        },
+        "judgment": {
+          "ran": true,
+          "caught": true,
+          "detail": "openings-after-weld: vertices in |X|<=0.004 band: 26 (expected 45..55); 下摆: expected 1 loop(s) of 48 edges matching {'X': 0.5243, 'Y': 0.2994, 'Z': 0.0} +/- 0.02, found 0 (same-edge loops: []); 领口: expected 1 loop(s) of 48 edges matching {'X': 0.1926, 'Y': 0.1034, 'Z': 0.065} +/- 0.015, found 0 (sam",
+          "probes": [
+            {
+              "id": "openings-after-weld",
+              "ok": false,
+              "message": "vertices in |X|<=0.004 band: 26 (expected 45..55); 下摆: expected 1 loop(s) of 48 edges matching {'X': 0.5243, 'Y': 0.2994, 'Z': 0.0} +/- 0.02, found 0 (same-edge loops: []); 领口: expected 1 loop(s) of 48 edges matching {'X': 0.1926, 'Y': 0.1034, 'Z': 0.065} +/- 0.015, found 0 (same-edge loops: []); 右袖口: expected 1 loop(s) of 24 edges matching {'X': 0.029, 'Y': 0.1182, 'Z': 0.1149} +/- 0.015, found 0 (same-edge loops: [(24, '0.193x0.103x0.065'), (24, '0.524x0.299x0.000')]); 左袖口: expected 1 loop(s) of 24 edges matching {'X': 0.029, 'Y': 0.1182, 'Z': 0.1149} +/- 0.015, found 0 (same-edge loops: [(24, '0.193x0.103x0.065'), (24, '0.524x0.299x0.000')]); unexplained boundary loops: [12, 12, 24, 24]"
+            },
+            {
+              "id": "shell-thickness",
+              "ok": true,
+              "message": "median thickness 0.0030 m (expected 0.003 +/- 0.0008, samples 450)"
+            }
+          ],
+          "seconds": 0.04
+        }
+      },
+      "caught_by": [
+        "structure",
+        "judgment"
+      ],
+      "survived": false,
+      "elapsed_s": 4.8
+    },
+    {
+      "id": "tshirt-sleeve-droop-drift",
+      "course": "tshirt-d",
+      "family": "step-param-drift",
+      "description": "袖身垂坠位移漂移：G Z -0.045 → G Z -0.030（15 mm，接近章节容差）",
+      "edits": [
+        {
+          "chapter": 4,
+          "from": "G Z -0.045",
+          "to": "G Z -0.030"
+        }
+      ],
+      "valid": true,
+      "export_ok": true,
+      "layers": {
+        "contract": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "kind": "",
+          "seconds": 1.77
+        },
+        "structure": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "seconds": 4.7
+        },
+        "judgment": {
+          "ran": true,
+          "caught": true,
+          "detail": "openings-after-weld: 下摆: 1x48-edge OK (0.524x0.299x0.000); 领口: 1x48-edge OK (0.193x0.103x0.065); 右袖口: expected 1 loop(s) of 24 edges matching {'X': 0.029, 'Y': 0.1182, 'Z': 0.1149} +/- 0.015, found 0 (same-edge loops: [(24, '0.029x0.118x0.115'), (24, '0.029x0.118x0.115')]); 左袖口: expected 1 loop(s) o",
+          "probes": [
+            {
+              "id": "openings-after-weld",
+              "ok": false,
+              "message": "下摆: 1x48-edge OK (0.524x0.299x0.000); 领口: 1x48-edge OK (0.193x0.103x0.065); 右袖口: expected 1 loop(s) of 24 edges matching {'X': 0.029, 'Y': 0.1182, 'Z': 0.1149} +/- 0.015, found 0 (same-edge loops: [(24, '0.029x0.118x0.115'), (24, '0.029x0.118x0.115')]); 左袖口: expected 1 loop(s) of 24 edges matching {'X': 0.029, 'Y': 0.1182, 'Z': 0.1149} +/- 0.015, found 0 (same-edge loops: [(24, '0.029x0.118x0.115'), (24, '0.029x0.118x0.115')]); unexplained boundary loops: [24, 24]"
+            },
+            {
+              "id": "shell-thickness",
+              "ok": true,
+              "message": "median thickness 0.0030 m (expected 0.003 +/- 0.0008, samples 1734)"
+            }
+          ],
+          "seconds": 0.14
+        }
+      },
+      "caught_by": [
+        "judgment"
+      ],
+      "survived": false,
+      "elapsed_s": 5.18
+    },
+    {
+      "id": "tshirt-thickness-drift",
+      "course": "tshirt-d",
+      "family": "shell-param-drift",
+      "description": "布料壁厚漂移：SOLIDIFY 0.003 → SOLIDIFY 0.0028（−0.2 mm）",
+      "edits": [
+        {
+          "chapter": 6,
+          "from": "SOLIDIFY 0.003",
+          "to": "SOLIDIFY 0.0028"
+        }
+      ],
+      "valid": true,
+      "export_ok": true,
+      "layers": {
+        "contract": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "kind": "",
+          "seconds": 1.78
+        },
+        "structure": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "seconds": 5.94
+        },
+        "judgment": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "probes": [
+            {
+              "id": "openings-after-weld",
+              "ok": true,
+              "message": "connected components 1 (expected 1); vertices in |X|<=0.004 band: 50 (expected 45..55); 下摆: 1x48-edge OK (0.524x0.299x0.000); 领口: 1x48-edge OK (0.193x0.103x0.065); 右袖口: 1x24-edge OK (0.029x0.118x0.115; normal (-0.996,+0.000,-0.094); twist -90.0 deg); 左袖口: 1x24-edge OK (0.029x0.118x0.115; normal (+0.996,+0.000,-0.094); twist 90.0 deg); waist ratio 0.9681 (expected 0.9681 +/- 0.015)"
+            },
+            {
+              "id": "shell-thickness",
+              "ok": true,
+              "message": "median thickness 0.0028 m (expected 0.003 +/- 0.0008, samples 1734)"
+            }
+          ],
+          "seconds": 0.13
+        }
+      },
+      "caught_by": [],
+      "survived": true,
+      "elapsed_s": 5.12
+    },
+    {
+      "id": "chair-seat-thickness",
+      "course": "chair",
+      "family": "dimension-unconstrained",
+      "description": "无任何章节 expect 的课程：坐面厚度 S Z 0.1 → S Z 0.04",
+      "edits": [
+        {
+          "chapter": 1,
+          "from": "S Z 0.1",
+          "to": "S Z 0.04"
+        }
+      ],
+      "valid": true,
+      "export_ok": true,
+      "layers": {
+        "contract": {
+          "ran": true,
+          "caught": false,
+          "detail": "",
+          "kind": "",
+          "seconds": 1.34
+        }
+      },
+      "caught_by": [],
+      "survived": true,
+      "elapsed_s": 4.45
+    }
+  ],
+  "controls": {
+    "chair": {
+      "accepted": true,
+      "export_ok": true,
+      "layers": {
+        "contract": {
+          "ran": true,
+          "caught": false,
+          "detail": ""
+        }
+      }
+    },
+    "goblet": {
+      "accepted": true,
+      "export_ok": true,
+      "layers": {
+        "contract": {
+          "ran": true,
+          "caught": false,
+          "detail": ""
+        },
+        "structure": {
+          "ran": true,
+          "caught": false,
+          "detail": ""
+        },
+        "judgment": {
+          "ran": true,
+          "caught": false,
+          "detail": ""
+        },
+        "vessel": {
+          "ran": true,
+          "caught": false,
+          "detail": ""
+        }
+      }
+    },
+    "lamp": {
+      "accepted": true,
+      "export_ok": true,
+      "layers": {
+        "contract": {
+          "ran": true,
+          "caught": false,
+          "detail": ""
+        },
+        "structure": {
+          "ran": true,
+          "caught": false,
+          "detail": ""
+        }
+      }
+    },
+    "tshirt-d": {
+      "accepted": true,
+      "export_ok": true,
+      "layers": {
+        "contract": {
+          "ran": true,
+          "caught": false,
+          "detail": ""
+        },
+        "structure": {
+          "ran": true,
+          "caught": false,
+          "detail": ""
+        },
+        "judgment": {
+          "ran": true,
+          "caught": false,
+          "detail": ""
+        }
+      }
+    }
+  },
+  "summary": {
+    "total": 10,
+    "valid": 10,
+    "invalid": 0,
+    "caught": 5,
+    "survived": [
+      "goblet-stem-ring-kink",
+      "lamp-base-bevel-width",
+      "lamp-shade-bevel-width",
+      "tshirt-thickness-drift",
+      "chair-seat-thickness"
+    ],
+    "caught_by": {
+      "goblet-stem-ring-kink": [],
+      "goblet-subdiv-level": [
+        "structure",
+        "vessel"
+      ],
+      "goblet-solidify-offset-flip": [
+        "contract",
+        "structure",
+        "vessel"
+      ],
+      "lamp-base-bevel-width": [],
+      "lamp-shade-bevel-width": [],
+      "lamp-shade-subdiv-level": [
+        "structure"
+      ],
+      "tshirt-subdiv-level": [
+        "structure",
+        "judgment"
+      ],
+      "tshirt-sleeve-droop-drift": [
+        "judgment"
+      ],
+      "tshirt-thickness-drift": [],
+      "chair-seat-thickness": []
+    },
+    "families": {
+      "profile-kink": {
+        "total": 1,
+        "caught": 0,
+        "survived": [
+          "goblet-stem-ring-kink"
+        ]
+      },
+      "modifier-param": {
+        "total": 5,
+        "caught": 3,
+        "survived": [
+          "lamp-base-bevel-width",
+          "lamp-shade-bevel-width"
+        ]
+      },
+      "shell-offset": {
+        "total": 1,
+        "caught": 1,
+        "survived": []
+      },
+      "step-param-drift": {
+        "total": 1,
+        "caught": 1,
+        "survived": []
+      },
+      "shell-param-drift": {
+        "total": 1,
+        "caught": 0,
+        "survived": [
+          "tshirt-thickness-drift"
+        ]
+      },
+      "dimension-unconstrained": {
+        "total": 1,
+        "caught": 0,
+        "survived": [
+          "chair-seat-thickness"
+        ]
+      }
+    },
+    "by_layer": {
+      "contract": {
+        "ran": 10,
+        "caught": 1,
+        "ids": [
+          "goblet-solidify-offset-flip"
+        ]
+      },
+      "structure": {
+        "ran": 9,
+        "caught": 4,
+        "ids": [
+          "goblet-subdiv-level",
+          "goblet-solidify-offset-flip",
+          "lamp-shade-subdiv-level",
+          "tshirt-subdiv-level"
+        ]
+      },
+      "judgment": {
+        "ran": 6,
+        "caught": 2,
+        "ids": [
+          "tshirt-subdiv-level",
+          "tshirt-sleeve-droop-drift"
+        ]
+      },
+      "vessel": {
+        "ran": 3,
+        "caught": 2,
+        "ids": [
+          "goblet-subdiv-level",
+          "goblet-solidify-offset-flip"
+        ]
+      }
+    },
+    "control_accepted": {
+      "chair": true,
+      "goblet": true,
+      "lamp": true,
+      "tshirt-d": true
+    }
+  }
+}

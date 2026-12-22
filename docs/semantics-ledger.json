@@ -1,0 +1,1003 @@
+{
+  "schema": 1,
+  "generated_by": "tools/semantics_ledger.py",
+  "sources": {
+    "lesson": "章节 expect",
+    "step": "步骤 expect",
+    "judgment": "判断卡探针",
+    "structure": "结构契约",
+    "vessel": "器皿契约"
+  },
+  "semantics": [
+    {
+      "id": "envelope",
+      "label": "尺寸包络",
+      "description": "物体/整体包围盒尺寸与上限",
+      "courses": [
+        "bow",
+        "goblet",
+        "goblet_cavity",
+        "lamp",
+        "shelf",
+        "tshirt-b",
+        "tshirt-b2",
+        "tshirt-c",
+        "tshirt-d"
+      ]
+    },
+    {
+      "id": "placement",
+      "label": "中心定位",
+      "description": "包围盒中心与平移位置",
+      "courses": [
+        "bow",
+        "goblet",
+        "goblet_cavity",
+        "lamp",
+        "shelf",
+        "tshirt-b",
+        "tshirt-b2",
+        "tshirt-c",
+        "tshirt-d"
+      ]
+    },
+    {
+      "id": "symmetry",
+      "label": "镜像对称",
+      "description": "指定轴的镜像最近点误差",
+      "courses": [
+        "bow",
+        "goblet",
+        "goblet_cavity",
+        "lamp",
+        "tshirt-b",
+        "tshirt-b2",
+        "tshirt-c",
+        "tshirt-d"
+      ]
+    },
+    {
+      "id": "profile",
+      "label": "轮廓比例",
+      "description": "腰比、缺口深度、细梗收腰等轮廓比例",
+      "courses": [
+        "bow",
+        "goblet",
+        "goblet_cavity",
+        "tshirt-d"
+      ]
+    },
+    {
+      "id": "modifier_stack",
+      "label": "修改器栈",
+      "description": "按顺序的修改器类型列表",
+      "courses": [
+        "goblet",
+        "lamp",
+        "tshirt-d"
+      ]
+    },
+    {
+      "id": "ray_section",
+      "label": "射线截面",
+      "description": "沿指定射线的命中距离列表（净空/壁厚/开口）",
+      "courses": [
+        "goblet",
+        "goblet_cavity",
+        "lamp"
+      ]
+    },
+    {
+      "id": "topology",
+      "label": "闭合与流形拓扑",
+      "description": "连通分量、边界环数、Euler、非流形边、亏格/闭合",
+      "courses": [
+        "goblet",
+        "goblet_cavity",
+        "lamp",
+        "shelf",
+        "tshirt-b",
+        "tshirt-b2",
+        "tshirt-c",
+        "tshirt-d"
+      ]
+    },
+    {
+      "id": "self_intersection",
+      "label": "自相交",
+      "description": "非相邻三角面相交对数",
+      "courses": [
+        "goblet",
+        "goblet_cavity",
+        "lamp",
+        "tshirt-b",
+        "tshirt-d"
+      ]
+    },
+    {
+      "id": "opening_loop",
+      "label": "开口环签名",
+      "description": "边界环边数、跨度、中心、朝向法线与面内扭转",
+      "courses": [
+        "goblet",
+        "lamp",
+        "tshirt-d"
+      ]
+    },
+    {
+      "id": "seam",
+      "label": "焊缝密度",
+      "description": "镜像中线薄带内的顶点密度",
+      "courses": [
+        "tshirt-d"
+      ]
+    },
+    {
+      "id": "shell",
+      "label": "薄壳壁厚",
+      "description": "实体化厚度、壳中位厚度、真实最小壁厚与径向壁厚",
+      "courses": [
+        "goblet",
+        "goblet_cavity",
+        "lamp",
+        "tshirt-d"
+      ]
+    },
+    {
+      "id": "cavity",
+      "label": "空腔容积",
+      "description": "内底位置、封盖后闭环、容积与独立积分交叉校验",
+      "courses": [
+        "goblet",
+        "goblet_cavity"
+      ]
+    },
+    {
+      "id": "control_cage",
+      "label": "控制笼与语义环",
+      "description": "修改器前控制环的数量、闭合性、路径邻接与语义环位置",
+      "courses": [
+        "goblet",
+        "goblet_cavity"
+      ]
+    },
+    {
+      "id": "contact",
+      "label": "落地接触",
+      "description": "杯脚接触带、落地平坦半径与高度下沉",
+      "courses": [
+        "goblet",
+        "goblet_cavity"
+      ]
+    },
+    {
+      "id": "selection",
+      "label": "步骤选择意图",
+      "description": "步骤完成时选中的边/点/面数量、环半径/高度与选区跨度比",
+      "courses": [
+        "bow",
+        "cup",
+        "goblet",
+        "goblet_cavity",
+        "skirt",
+        "tshirt-b",
+        "tshirt-b2",
+        "tshirt-c",
+        "tshirt-d"
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "id": "bow",
+      "title": "蝴蝶结",
+      "steps": 78,
+      "chapters": 5,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "symmetry": [
+          "lesson"
+        ],
+        "profile": [
+          "lesson"
+        ],
+        "selection": [
+          "step"
+        ]
+      },
+      "missing": [
+        "modifier_stack",
+        "ray_section",
+        "topology",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "placement",
+          "profile",
+          "symmetry"
+        ],
+        "step": [
+          "selection"
+        ],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "chair",
+      "title": "斜背椅",
+      "steps": 37,
+      "chapters": 8,
+      "declared": {},
+      "missing": [
+        "envelope",
+        "placement",
+        "symmetry",
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "topology",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [],
+        "step": [],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "cup",
+      "title": "陶瓷杯",
+      "steps": 21,
+      "chapters": 6,
+      "declared": {
+        "selection": [
+          "step"
+        ]
+      },
+      "missing": [
+        "envelope",
+        "placement",
+        "symmetry",
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "topology",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact"
+      ],
+      "layers": {
+        "lesson": [],
+        "step": [
+          "selection"
+        ],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "desk",
+      "title": "抽屉办公桌",
+      "steps": 64,
+      "chapters": 9,
+      "declared": {},
+      "missing": [
+        "envelope",
+        "placement",
+        "symmetry",
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "topology",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [],
+        "step": [],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "goblet",
+      "title": "高脚花器",
+      "steps": 35,
+      "chapters": 5,
+      "declared": {
+        "envelope": [
+          "lesson",
+          "structure",
+          "vessel"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "symmetry": [
+          "lesson",
+          "structure"
+        ],
+        "profile": [
+          "judgment",
+          "vessel"
+        ],
+        "modifier_stack": [
+          "lesson",
+          "structure"
+        ],
+        "ray_section": [
+          "lesson",
+          "vessel"
+        ],
+        "topology": [
+          "structure",
+          "vessel"
+        ],
+        "self_intersection": [
+          "structure",
+          "vessel"
+        ],
+        "opening_loop": [
+          "judgment",
+          "structure"
+        ],
+        "shell": [
+          "structure",
+          "vessel"
+        ],
+        "cavity": [
+          "vessel"
+        ],
+        "control_cage": [
+          "vessel"
+        ],
+        "contact": [
+          "vessel"
+        ],
+        "selection": [
+          "step"
+        ]
+      },
+      "missing": [
+        "seam"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "modifier_stack",
+          "placement",
+          "ray_section",
+          "symmetry"
+        ],
+        "step": [
+          "selection"
+        ],
+        "judgment": [
+          "opening_loop",
+          "profile"
+        ],
+        "structure": [
+          "envelope",
+          "modifier_stack",
+          "opening_loop",
+          "self_intersection",
+          "shell",
+          "symmetry",
+          "topology"
+        ],
+        "vessel": [
+          "cavity",
+          "contact",
+          "control_cage",
+          "envelope",
+          "profile",
+          "ray_section",
+          "self_intersection",
+          "shell",
+          "topology"
+        ]
+      }
+    },
+    {
+      "id": "goblet_cavity",
+      "title": "高脚花器",
+      "steps": 44,
+      "chapters": 5,
+      "declared": {
+        "envelope": [
+          "lesson",
+          "vessel"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "symmetry": [
+          "lesson"
+        ],
+        "profile": [
+          "vessel"
+        ],
+        "ray_section": [
+          "vessel"
+        ],
+        "topology": [
+          "vessel"
+        ],
+        "self_intersection": [
+          "vessel"
+        ],
+        "shell": [
+          "vessel"
+        ],
+        "cavity": [
+          "vessel"
+        ],
+        "control_cage": [
+          "vessel"
+        ],
+        "contact": [
+          "vessel"
+        ],
+        "selection": [
+          "step"
+        ]
+      },
+      "missing": [
+        "modifier_stack",
+        "opening_loop",
+        "seam"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "placement",
+          "symmetry"
+        ],
+        "step": [
+          "selection"
+        ],
+        "judgment": [],
+        "structure": [],
+        "vessel": [
+          "cavity",
+          "contact",
+          "control_cage",
+          "envelope",
+          "profile",
+          "ray_section",
+          "self_intersection",
+          "shell",
+          "topology"
+        ]
+      }
+    },
+    {
+      "id": "lamp",
+      "title": "蘑菇台灯",
+      "steps": 44,
+      "chapters": 4,
+      "declared": {
+        "envelope": [
+          "lesson",
+          "structure"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "symmetry": [
+          "lesson",
+          "structure"
+        ],
+        "modifier_stack": [
+          "lesson",
+          "structure"
+        ],
+        "ray_section": [
+          "lesson"
+        ],
+        "topology": [
+          "structure"
+        ],
+        "self_intersection": [
+          "structure"
+        ],
+        "opening_loop": [
+          "structure"
+        ],
+        "shell": [
+          "structure"
+        ]
+      },
+      "missing": [
+        "profile",
+        "seam",
+        "cavity",
+        "control_cage",
+        "contact",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "modifier_stack",
+          "placement",
+          "ray_section",
+          "symmetry"
+        ],
+        "step": [],
+        "judgment": [],
+        "structure": [
+          "envelope",
+          "modifier_stack",
+          "opening_loop",
+          "self_intersection",
+          "shell",
+          "symmetry",
+          "topology"
+        ],
+        "vessel": []
+      }
+    },
+    {
+      "id": "nightstand",
+      "title": "双抽床头柜",
+      "steps": 48,
+      "chapters": 7,
+      "declared": {},
+      "missing": [
+        "envelope",
+        "placement",
+        "symmetry",
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "topology",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [],
+        "step": [],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "shelf",
+      "title": "三层开放书架",
+      "steps": 31,
+      "chapters": 6,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ]
+      },
+      "missing": [
+        "symmetry",
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "placement",
+          "topology"
+        ],
+        "step": [],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "skirt",
+      "title": "JK 百褶裙",
+      "steps": 76,
+      "chapters": 9,
+      "declared": {
+        "selection": [
+          "step"
+        ]
+      },
+      "missing": [
+        "envelope",
+        "placement",
+        "symmetry",
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "topology",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact"
+      ],
+      "layers": {
+        "lesson": [],
+        "step": [
+          "selection"
+        ],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "tshirt-b",
+      "title": "短袖 T 恤",
+      "steps": 64,
+      "chapters": 7,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "symmetry": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ],
+        "self_intersection": [
+          "lesson"
+        ],
+        "selection": [
+          "step"
+        ]
+      },
+      "missing": [
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "placement",
+          "self_intersection",
+          "symmetry",
+          "topology"
+        ],
+        "step": [
+          "selection"
+        ],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "tshirt-b2",
+      "title": "短袖 T 恤",
+      "steps": 64,
+      "chapters": 6,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "symmetry": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ],
+        "selection": [
+          "step"
+        ]
+      },
+      "missing": [
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "placement",
+          "symmetry",
+          "topology"
+        ],
+        "step": [
+          "selection"
+        ],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "tshirt-c",
+      "title": "短袖 T 恤",
+      "steps": 42,
+      "chapters": 6,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "symmetry": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ],
+        "selection": [
+          "step"
+        ]
+      },
+      "missing": [
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "placement",
+          "symmetry",
+          "topology"
+        ],
+        "step": [
+          "selection"
+        ],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "tshirt-d",
+      "title": "短袖 T 恤",
+      "steps": 49,
+      "chapters": 6,
+      "declared": {
+        "envelope": [
+          "lesson",
+          "structure"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "symmetry": [
+          "lesson",
+          "structure"
+        ],
+        "profile": [
+          "judgment"
+        ],
+        "modifier_stack": [
+          "structure"
+        ],
+        "topology": [
+          "judgment",
+          "lesson",
+          "structure"
+        ],
+        "self_intersection": [
+          "structure"
+        ],
+        "opening_loop": [
+          "judgment",
+          "structure"
+        ],
+        "seam": [
+          "judgment"
+        ],
+        "shell": [
+          "judgment",
+          "structure"
+        ],
+        "selection": [
+          "step"
+        ]
+      },
+      "missing": [
+        "ray_section",
+        "cavity",
+        "control_cage",
+        "contact"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "placement",
+          "symmetry",
+          "topology"
+        ],
+        "step": [
+          "selection"
+        ],
+        "judgment": [
+          "opening_loop",
+          "profile",
+          "seam",
+          "shell",
+          "topology"
+        ],
+        "structure": [
+          "envelope",
+          "modifier_stack",
+          "opening_loop",
+          "self_intersection",
+          "shell",
+          "symmetry",
+          "topology"
+        ],
+        "vessel": []
+      }
+    }
+  ],
+  "summary": {
+    "courses": 14,
+    "semantics": 15,
+    "shared_semantics": [
+      "envelope",
+      "placement",
+      "symmetry",
+      "profile",
+      "modifier_stack",
+      "ray_section",
+      "topology",
+      "self_intersection",
+      "opening_loop",
+      "shell",
+      "cavity",
+      "control_cage",
+      "contact",
+      "selection"
+    ],
+    "single_course_semantics": {
+      "seam": [
+        "tshirt-d"
+      ]
+    },
+    "uncovered_semantics": [],
+    "courses_without_lesson_expect": [
+      "chair",
+      "cup",
+      "desk",
+      "nightstand",
+      "skirt"
+    ],
+    "courses_without_topology_rule": [
+      "bow",
+      "chair",
+      "cup",
+      "desk",
+      "nightstand",
+      "skirt"
+    ],
+    "layer_courses": {
+      "lesson": [
+        "bow",
+        "goblet",
+        "goblet_cavity",
+        "lamp",
+        "shelf",
+        "tshirt-b",
+        "tshirt-b2",
+        "tshirt-c",
+        "tshirt-d"
+      ],
+      "step": [
+        "bow",
+        "cup",
+        "goblet",
+        "goblet_cavity",
+        "skirt",
+        "tshirt-b",
+        "tshirt-b2",
+        "tshirt-c",
+        "tshirt-d"
+      ],
+      "judgment": [
+        "goblet",
+        "tshirt-d"
+      ],
+      "structure": [
+        "goblet",
+        "lamp",
+        "tshirt-d"
+      ],
+      "vessel": [
+        "goblet",
+        "goblet_cavity"
+      ]
+    },
+    "layer_coverage": {
+      "lesson": 9,
+      "step": 9,
+      "judgment": 2,
+      "structure": 3,
+      "vessel": 2
+    }
+  }
+}

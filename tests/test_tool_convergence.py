@@ -13,8 +13,12 @@ The checks are static so they run in the Blender-free fast gate.
 """
 import ast
 import re
+import runpy
+import sys
+import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -86,6 +90,62 @@ class ToolConvergenceTest(unittest.TestCase):
             self.assertIn("from engine.vessel_probe import", source)
             self.assertNotIn("BVHTree", source)
             self.assertNotIn("classify_vessel", source)
+
+    # ---------------------------------------------------------- runtime contracts
+    # Static thinness above is not enough: a launcher can exist yet break at
+    # runtime if its resolved _TOOL path is wrong or it drops argv / profile.
+    # These checks execute the real launcher source in-process.
+
+    def test_launchers_resolve_and_run_shared_tool_at_runtime(self):
+        entries = sorted((ROOT / "courses").glob("tshirt-*/tools/audit_blend.py"))
+        entries += sorted((ROOT / "courses").glob("tshirt-*/tools/render_evidence.py"))
+        self.assertEqual(len(entries), 7)
+        for path in entries:
+            shared_name = _launcher_target(path)[0]
+            shared = (ROOT / "tools" / shared_name).resolve()
+            self.assertTrue(shared.is_file(), f"{path}: shared target {shared} missing")
+            calls = []
+
+            def fake_run_path(target, run_name=None):
+                calls.append((target, run_name, list(sys.argv)))
+
+            argv = ["blender", "--background", "--", "model.blend", "out.json", "tag"]
+            with mock.patch.dict(sys.modules, {"runpy": runpy}), \
+                    mock.patch.object(runpy, "run_path", fake_run_path), \
+                    mock.patch.object(sys, "argv", argv):
+                exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"),
+                     {"__name__": "__main__", "__file__": str(path)})
+            self.assertEqual(calls, [(str(shared), "__main__", argv)], str(path))
+
+    def test_vessel_entries_forward_profile_to_shared_main(self):
+        expected = {
+            "goblet": {"object": "高脚花器", "control_rings": "z_levels", "radial_scan": False},
+            "goblet_cavity": {"object": "高脚花器", "control_rings": "loops_compat", "radial_scan": True},
+        }
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        for course, profile in expected.items():
+            path = ROOT / "courses" / course / "vessel_probe.py"
+            calls = []
+            fake = types.ModuleType("engine.vessel_probe")
+
+            def make(name, value):
+                def fn(*args, **kwargs):
+                    calls.append((name, args, kwargs))
+                    return value
+                return fn
+
+            fake.evaluated_object = make("evaluated_object", (None, None))
+            fake.build_evidence = make("build_evidence", {})
+            fake.control_loops = make("control_loops", [])
+            fake.main = make("main", None)
+            with mock.patch.dict(sys.modules, {"engine.vessel_probe": fake}):
+                runpy.run_path(str(path), run_name="__main__")
+            mains = [c for c in calls if c[0] == "main"]
+            self.assertEqual(len(mains), 1, f"{path} did not call shared main(PROFILE)")
+            self.assertEqual(mains[0][1], (profile,), str(path))
+            self.assertEqual(mains[0][2], {}, str(path))
+            self.assertEqual(_assigned(path, "PROFILE"), profile, str(path))
 
     def test_shared_vessel_harness_has_no_course_profile(self):
         path = ROOT / "engine/vessel_probe.py"
