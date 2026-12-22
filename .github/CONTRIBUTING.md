@@ -44,7 +44,7 @@ CI 在 `pull_request` 和推送到 `master` 时跑轻量快速门禁 `python run
 
 默认回归会先跑审计项（`tests/test_docs.py`、`tests/test_perf_contract.py`、`tests.test_perf_verdict`，默认只警告不阻断），再跑核心离线门禁（单元测试、编辑、原生重放、蝴蝶结意图、课程构建，任一失败即停），最后提示未启用的按需套件。各脚本覆盖什么见 README 的[回归测试](../README.md#回归测试)。按你改的地方再补：
 
-- 只改文档或文档链接：跑 `python tests/test_docs.py`（约 0.5 s；在 `run_tests.py` 里默认是审计项，加 `--strict-docs` 或 `--strict` 才当硬门禁），会查相对链接、图片、页内锚点和 README 入口。
+- 只改文档或文档链接：跑 `python tests/test_docs.py`（约 1.3 s；在 `run_tests.py` 里默认是审计项，加 `--strict-docs` 或 `--strict` 才当硬门禁），会查相对链接、图片、页内锚点、README 入口、入链/孤立文档、历史文档状态标记、`site.json` 公开文档索引与命令参考覆盖；重复内容与超长文档只打印报告。
 - 改了跟练页或浏览器交互：`python run_tests.py --browser`，或单独跑 `tests/test_viewer_keyboard.py`、`tests/test_focus.py`、`tests/test_practice.py`、`tests/test_transfer.py`。
 - 改了课程、导出或几何行为：跑对应测试，必要时 `python run_tests.py --full`（会完整构建 cup/chair/desk/bow，慢一点）。课程步骤或暂停点变了，记得同步核对 `tests/test_lessons.py` 里的预期步数、暂停点和对象数。
 - 改了渲染或 `gpu.py`、`film.py`、`cut.py` 这些热路径：跑 `python tests/test_perf_contract.py` 和 `python perf/perf_probe.py`；想让性能审计在整轮套件里拦住，加 `--strict-perf` 或 `--strict`。

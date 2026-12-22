@@ -50,7 +50,7 @@ python scripts/site_build.py --no-releases   # 忽略本机 releases/（云端 /
 - **新增课程**：照常加 `courses/<id>/<id>.json` 并在 `courses/catalog.json` 登记分类；课程目录与课程页自动出现。
 - **被取代的课程**：`catalog.json` 里旧版标 `status: "baseline"`（或 `"experiment"`）并写 `superseded_by`，课程目录和课程页会标注「已由 <课程> 取代」且排在正式课之后；中间实验可加 `"hidden": true`，不生成课程页、不进课程目录（课程源保留在仓库，链接会退化为纯文本或原始文件）。
 - **不想公开某页**：从 `docs` 移除并把路径加入 `exclude`，链接会变成纯文本，文件也不会进 `_site/`。
-- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点可解析、课程页派生、排除规则、发布包相对链接、元信息/上下篇/章节锚点/404/sitemap、`--check`、拒绝覆盖非站点目录。`run_tests.py` 默认把它当审计项（`WARN`），`--strict` 或 `--strict-site` 升级为门禁。
+- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点可解析、课程页派生、排除规则、发布包相对链接、元信息/上下篇/章节锚点/404/sitemap、`--check`、拒绝覆盖非站点目录。`python tests/test_docs.py` 另外核对 `site.json` 的 `docs` 清单里每个源文件真实存在，且公开的 Markdown 都能在 [docs/INDEX.md](INDEX.md) 找到索引。`run_tests.py` 默认把两者当审计项（`WARN`），`--strict` 或 `--strict-site` / `--strict-docs` 升级为门禁。
 
 ## 部署与边界
 

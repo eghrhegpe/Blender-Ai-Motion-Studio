@@ -1,11 +1,17 @@
-"""Docs area checks: relative links, anchors, README back-links, index coverage and documented script entry points.
+"""Docs area checks: links, anchors, index coverage, status markers, site manifest, script paths and command coverage.
 
 Pure standard library and no Blender/GL/browser, so `run_tests.py` can run it first in ~0.5 s.
 `run_tests.py` treats failures as an advisory audit unless `--strict-docs` or `--strict` is passed.
+Duplicate content and oversized documents are reported on stderr only; they never fail the gate.
 """
 import functools
+import hashlib
+import json
+import os
 import re
+import sys
 import unittest
+from collections import defaultdict
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -14,6 +20,10 @@ SKIP_DIRS = {".git", "build", "releases", "archive", "_site", "__pycache__", ".p
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\n]+)\)")
 HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$")
 SCRIPT = re.compile(r"(?:^|[\s`])python3?\s+([A-Za-z0-9_<][A-Za-z0-9_./<>-]*\.py)")
+INDEX_ROW = re.compile(r"^\|\s*\[[^\]]*\]\(([^)]+)\)\s*\|\s*([^|]+?)\s*\|")
+HISTORY_WORDS = ("历史", "快照", "基线")
+STATUS_WORDS = ("当前", "历史", "快照", "基线", "研究资料", "实验记录", "原始证据")
+ORPHAN_ALLOW = frozenset()  # repo-relative paths explicitly allowed to have no inbound link
 DOCS = ("ARCHITECTURE.md", "CLOUD_DEV.md", "COMMANDS.md", "COURSE-PACING.md", "INDEX.md",
         "PERFORMANCE.md", "RELEASE-CI.md", "SOURCES.md", "SITE.md")
 ENTRIES = (".github/CONTRIBUTING.md", ".github/CODE_OF_CONDUCT.md", ".github/SECURITY.md",
@@ -21,14 +31,20 @@ ENTRIES = (".github/CONTRIBUTING.md", ".github/CODE_OF_CONDUCT.md", ".github/SEC
            "LICENSE", "docs/LICENSE-SCOPE.md", ".agents/skills/motion-studio-course/SKILL.md")
 
 
+def tracked_text_files(suffix):
+    """Walk the checkout while pruning build/releases/_site so reports stay fast."""
+    found = []
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = sorted(name for name in dirnames if name not in SKIP_DIRS)
+        for name in sorted(filenames):
+            if name.endswith(suffix):
+                found.append(Path(dirpath) / name)
+    return found
+
+
 @functools.lru_cache(maxsize=None)
 def markdown_files():
-    files = []
-    for path in sorted(ROOT.rglob("*.md")):
-        if SKIP_DIRS & set(path.relative_to(ROOT).parts):
-            continue
-        files.append(path)
-    return tuple(files)
+    return tuple(tracked_text_files(".md"))
 
 
 def strip_fences(text):
@@ -73,6 +89,77 @@ def where(path):
     return path.relative_to(ROOT).as_posix()
 
 
+@functools.lru_cache(maxsize=None)
+def index_rows():
+    """(resolved target path, status text) for every linked row in docs/INDEX.md."""
+    index = ROOT / "docs" / "INDEX.md"
+    rows = []
+    for line in index.read_text(encoding="utf8").splitlines():
+        match = INDEX_ROW.match(line)
+        if not match:
+            continue
+        target = match.group(1).strip()
+        if not target or re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", target):
+            continue
+        rows.append(((index.parent / target.split("#")[0]).resolve(), match.group(2).strip()))
+    return tuple(rows)
+
+
+def status_of(doc):
+    for target, status in index_rows():
+        if target == doc.resolve():
+            return status
+    return ""
+
+
+def is_history(doc):
+    return any(word in status_of(doc) for word in HISTORY_WORDS)
+
+
+@functools.lru_cache(maxsize=None)
+def missing_scripts():
+    """(current_doc_missing, historical_doc_missing) repository script paths cited as `python ...py`."""
+    current, historical = [], []
+    for doc in markdown_files():
+        bucket = historical if is_history(doc) else current
+        for match in SCRIPT.finditer(doc.read_text(encoding="utf8")):
+            # Include fenced commands: stale paths inside code blocks are still copied by readers.
+            name = match.group(1)
+            if ("<" in name or name.endswith("replay.py") or name == "replay.py"
+                    or name.startswith(("build/", "releases/", "tmp/", "/", "path/"))):
+                continue  # placeholders, temp paths and generated replay scripts are not repository files
+            if not (ROOT / name).exists():
+                bucket.append(f"{where(doc)} -> {name}")
+    return tuple(current), tuple(historical)
+
+
+@functools.lru_cache(maxsize=None)
+def course_commands():
+    """Top-level command tokens used by every course source (the reference must cover them)."""
+    ops = set()
+    for path in sorted((ROOT / "courses").glob("*/*.json")):
+        if path.parent.name != path.stem:
+            continue
+        try:
+            lesson = json.loads(path.read_text(encoding="utf8"))
+        except (OSError, UnicodeError, ValueError):
+            continue
+        chapters = lesson.get("chapters") if isinstance(lesson, dict) else None
+        if not isinstance(chapters, list):
+            continue
+        for chapter in chapters:
+            steps = chapter.get("steps") if isinstance(chapter, dict) else None
+            for step in steps if isinstance(steps, list) else []:
+                cmd = step.get("cmd") if isinstance(step, dict) else None
+                if isinstance(cmd, str) and cmd.split():
+                    ops.add(cmd.split()[0])
+    return frozenset(ops)
+
+
+def report_files():
+    return tracked_text_files(".md") + tracked_text_files(".txt")
+
+
 class DocsAreaTest(unittest.TestCase):
     def test_slug_matches_github_anchors(self):
         self.assertEqual(slug("V21 分享素材体积"), "v21-分享素材体积")
@@ -114,17 +201,8 @@ class DocsAreaTest(unittest.TestCase):
             self.assertIn(f"]({rel})", readme, f"README.md does not link to {rel}")
 
     def test_documented_scripts_exist(self):
-        missing = []
-        for doc in markdown_files():
-            # Include fenced commands: stale paths inside code blocks are still copied by readers.
-            for match in SCRIPT.finditer(doc.read_text(encoding="utf8")):
-                name = match.group(1)
-                if ("<" in name or name.endswith("replay.py") or name == "replay.py"
-                        or name.startswith(("build/", "releases/", "tmp/", "/", "path/"))):
-                    continue  # placeholders, temp paths and generated replay scripts are not repository files
-                if not (ROOT / name).exists():
-                    missing.append(f"{where(doc)} -> {name}")
-        self.assertEqual(missing, [])
+        missing, _historical = missing_scripts()
+        self.assertEqual(list(missing), [])
 
     def test_docs_index_covers_all_documents(self):
         index = ROOT / "docs" / "INDEX.md"
@@ -143,6 +221,85 @@ class DocsAreaTest(unittest.TestCase):
             if extra.resolve() not in linked:
                 missing.append(where(extra))
         self.assertEqual(sorted(missing), [], "docs/INDEX.md should link every tracked document")
+
+    def test_index_rows_declare_known_status(self):
+        bad = [f"{where(target)}: {status}" for target, status in index_rows()
+               if not any(word in status for word in STATUS_WORDS)]
+        self.assertEqual(bad, [], "docs/INDEX.md status cells must use a known lifecycle label")
+
+    def test_history_documents_declare_status_near_top(self):
+        bad = []
+        for target, status in index_rows():
+            if not any(word in status for word in HISTORY_WORDS):
+                continue
+            if not target.is_file() or target.suffix.lower() not in (".md", ".txt"):
+                continue
+            head = "\n".join(target.read_text(encoding="utf8").splitlines()[:15])
+            quotes = [line for line in head.splitlines() if line.lstrip().startswith(">")]
+            if not any(word in "\n".join(quotes) for word in HISTORY_WORDS):
+                bad.append(f"{where(target)} ({status}) needs a history/snapshot status blockquote near the top")
+        self.assertEqual(bad, [])
+
+    def test_site_manifest_documents_exist_and_are_indexed(self):
+        manifest_path = ROOT / "site.json"
+        if not manifest_path.exists():
+            self.skipTest("no site.json in this checkout")
+        manifest = json.loads(manifest_path.read_text(encoding="utf8"))
+        index = ROOT / "docs" / "INDEX.md"
+        linked = {((index.parent / path).resolve()) for path, _ in links(index.read_text(encoding="utf8")) if path}
+        missing, unindexed = [], []
+        for entry in manifest.get("docs", []):
+            source = entry.get("source") if isinstance(entry, dict) else None
+            if not isinstance(source, str) or not source.strip():
+                missing.append(f"invalid site.json docs entry: {entry!r}")
+                continue
+            target = (ROOT / source).resolve()
+            if not target.exists():
+                missing.append(source)
+            elif (target.suffix.lower() == ".md" and target != index.resolve()
+                  and target not in linked):
+                unindexed.append(source)
+        self.assertEqual(missing, [], "site.json references missing public documents")
+        self.assertEqual(unindexed, [], "public documents must be linked from docs/INDEX.md")
+
+    def test_every_document_has_inbound_link(self):
+        docs = list(markdown_files())
+        inbound = {doc.resolve(): set() for doc in docs}
+        for doc in docs:
+            for path, _ in links(doc.read_text(encoding="utf8")):
+                if not path:
+                    continue
+                target = (doc.parent / path).resolve()
+                if target in inbound and target != doc.resolve():
+                    inbound[target].add(doc)
+        orphans = sorted(where(doc) for doc, sources in inbound.items()
+                         if not sources and where(doc) not in ORPHAN_ALLOW)
+        self.assertEqual(orphans, [], "documents with no inbound link; add an entry in docs/INDEX.md or ORPHAN_ALLOW")
+
+    def test_commands_reference_covers_course_commands(self):
+        reference = (ROOT / "docs" / "COMMANDS.md").read_text(encoding="utf8")
+        missing = []
+        for op in sorted(course_commands()):
+            pattern = r"(?<![A-Za-z0-9_])" + re.escape(op) + r"(?![A-Za-z0-9_])"
+            if not re.search(pattern, reference):
+                missing.append(op)
+        self.assertEqual(missing, [], "docs/COMMANDS.md must mention every command used by a course source")
+
+    def test_report_duplicate_content_and_oversized_docs(self):
+        """Report-only signals (never fail): duplicate text files and large documents."""
+        groups = defaultdict(list)
+        for path in report_files():
+            groups[hashlib.sha256(path.read_bytes()).hexdigest()].append(path)
+        duplicates = sorted(" == ".join(where(p) for p in sorted(paths)) for paths in groups.values() if len(paths) > 1)
+        oversized = sorted(f"{where(p)} ({len(p.read_text(encoding='utf8').splitlines())} 行)"
+                           for p in markdown_files()
+                           if len(p.read_text(encoding="utf8").splitlines()) > 250)
+        _current, historical = missing_scripts()
+        lines = ["", "[docs-report] 重复内容组: " + ("; ".join(duplicates) or "无"),
+                 "[docs-report] 超过 250 行的文档: " + (", ".join(oversized) or "无"),
+                 f"[docs-report] 历史文档里未命中的脚本路径: {len(historical)} 处" +
+                 ("（仅提示，不作为门禁）" if historical else "")]
+        sys.stderr.write("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":
