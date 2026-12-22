@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "course": "tshirt-d",
+  "judgment": "courses/tshirt-d/judgment.json",
+  "cards": [
+    {
+      "id": "shoulder-sleeve",
+      "chapter": 4,
+      "chapter_title": "肩侧挤出自然垂袖"
+    },
+    {
+      "id": "mirror-weld",
+      "chapter": 5,
+      "chapter_title": "镜像焊接与细分"
+    }
+  ],
+  "control": {
+    "accepted": true,
+    "probes": [
+      {
+        "ok": true,
+        "snapshot": 44,
+        "loops": [
+          {
+            "edges": 6,
+            "verts": 6,
+            "span": {
+              "X": 0.04720991849899292,
+              "Y": 0.12585093826055527,
+              "Z": 0.11491203308105469
+            }
+          },
+          {
+            "edges": 24,
+            "verts": 24,
+            "span": {
+              "X": 0.27438565556153804,
+              "Y": 0.31974324584007263,
+              "Z": 0.6960000693798065
+            }
+          }
+        ],
+        "matched": 1,
+        "observed_span": 0.1259,
+        "message": "6-edge loop Y span 0.1259 m within 0.126 +/- 0.01",
+        "card": "shoulder-sleeve"
+      }
+    ],
+    "elapsed_s": 6.080124616622925,
+    "output_tail": "49 steps; 240 pause points; geometry OK\n"
+  },
+  "mutants": [
+    {
+      "mutant": "tshirt-cuff-closed",
+      "card": "shoulder-sleeve",
+      "description": "删除第 4 章最后的 DEL：袖口端面没删，袖口被封死",
+      "export_failed": false,
+      "contract_rejected": true,
+      "probe_failed": true,
+      "caught_by": "contract",
+      "reason": "ValueError: Chapter 4 衣身 topology.boundaries 1 != expected 2",
+      "probe_message": "expected exactly one 6-edge boundary loop, found 0 (loop edge counts [24])",
+      "elapsed_s": 5.138579607009888
+    },
+    {
+      "mutant": "tshirt-half-sleeve",
+      "card": "shoulder-sleeve",
+      "description": "第 4 章肩侧 FACE 只保留一个 near 目标：漏选一块面，袖筒只有半幅",
+      "export_failed": false,
+      "contract_rejected": false,
+      "probe_failed": true,
+      "caught_by": "probe",
+      "reason": "",
+      "probe_message": "expected exactly one 6-edge boundary loop, found 0 (loop edge counts [4, 24])",
+      "elapsed_s": 4.979959726333618
+    },
+    {
+      "mutant": "tshirt-mirror-unwelded",
+      "card": "mirror-weld",
+      "description": "第 5 章 MIRROR 0.001 改为 MIRROR：镜像不合并，中线不焊",
+      "export_failed": false,
+      "contract_rejected": true,
+      "probe_failed": false,
+      "caught_by": "contract",
+      "reason": "ValueError: Chapter 5 衣身 size [0.881, 0.316, 0.696] != expected [0.882, 0.296, 0.694] (tol 0.02)",
+      "probe_message": "",
+      "elapsed_s": 5.00265908241272
+    }
+  ],
+  "summary": {
+    "chapters": 6,
+    "cards": 2,
+    "covered_chapters": 2,
+    "chapter_coverage": 0.3333,
+    "declared_mutants": 3,
+    "valid_mutants": 3,
+    "caught": 3,
+    "caught_by_contract": 2,
+    "caught_by_probe": 1,
+    "survived": [],
+    "export_failed": [],
+    "detection_rate": 1.0,
+    "undeclared_mutants": [],
+    "missing_mutants": [],
+    "ok": true
+  },
+  "ok": true,
+  "elapsed_s": 21.8
+}

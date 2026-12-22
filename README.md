@@ -112,7 +112,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 | 课程 | 状态 | 入口 | 说明 |
 | --- | --- | --- | --- |
-| `tshirt-d` | 当前正式版 | `python studio.py build tshirt-d` · [报告](courses/tshirt-d/REPORT.md) | C 方法 + B2 造型，49 步 / 240 暂停点；闭合单壳、2.87 mm 壁厚。历史方案：[B](courses/tshirt-b/REPORT.md) · [B2](courses/tshirt-b2/REPORT.md) · [C](courses/tshirt-c/REPORT.md)。方法选型（何时整体弯曲、何时不选）：`courses/tshirt-d/selection.json`，静态站课程页渲染，`tests/test_method_selection.py` 对账。 |
+| `tshirt-d` | 当前正式版 | `python studio.py build tshirt-d` · [报告](courses/tshirt-d/REPORT.md) | C 方法 + B2 造型，49 步 / 240 暂停点；闭合单壳、2.87 mm 壁厚。历史方案：[B](courses/tshirt-b/REPORT.md) · [B2](courses/tshirt-b2/REPORT.md) · [C](courses/tshirt-c/REPORT.md)。方法选型（何时整体弯曲、何时不选）：`courses/tshirt-d/selection.json`，静态站课程页渲染，`tests/test_method_selection.py` 对账。专家判断卡（先判断→信号→决策→诊断，3 条负样本变异）：`courses/tshirt-d/judgment.json`，`python3 scripts/judgment_gate.py --course tshirt-d` 实测，`tests/test_judgment_cards.py` 对账。 |
 | `goblet` | 当前正式版 | `python studio.py preview goblet` · [说明](courses/goblet/README.md) | 35 步 FILL 薄壳花器；历史 cavity 基线见 [goblet_cavity](courses/goblet_cavity/README.md)。 |
 | `lamp` | 当前正式版 | `python studio.py preview lamp` | 44 步蘑菇台灯 V3，`DELETE_FACE` 开口薄壳；见[拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md)。 |
 | `skirt` 等基础课 | 课程与命令案例 | `python studio.py build skirt` | 76 步百褶裙；命令对照与其它基础原语见[命令参考](docs/COMMANDS.md)。 |

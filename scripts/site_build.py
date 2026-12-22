@@ -774,6 +774,53 @@ def render_selection(plan, info, selection):
             f'没有对照课程，因此不列实测数字。</p></section>')
 
 
+def render_judgment(info, judgment):
+    """Render the expert-layer judgment cards (gate -> signal -> decision -> failure)."""
+    cards = []
+    for card in judgment["cards"]:
+        cid = escape(card["id"])
+        gate = "".join(f"<li>{escape(x)}</li>" for x in card["gate"])
+        signal = "".join(f"<li>{escape(x)}</li>" for x in card["signal"])
+        decisions = "".join(
+            f'<tr><td>{escape(row["if"])}</td><td>{escape(row["then"])}</td><td>{escape(row["why"])}</td></tr>'
+            for row in card["decisions"])
+        alternatives = "".join(
+            f'<li>{escape(row["alternative"])} — 否决：{escape(row["rejected"])}</li>'
+            for row in card["alternatives"])
+        failures = "".join(
+            f'<tr><td><code>{escape(row["mutant"])}</code><br>{escape(row["symptom"])}</td>'
+            f'<td>{escape(row["diagnose"])}</td><td>{escape(row["repair"])}</td></tr>'
+            for row in card["failures"])
+        probe = ""
+        if card.get("probe"):
+            loop = card["probe"]["boundary_loop"]
+            probe = (f'<p class="small">探头：第 {card["probe"]["after_chapter"]} 章结束后，'
+                     f'<code>{escape(card["probe"]["object"])}</code> 的边界环须有 {loop["edges"]} 条边、'
+                     f'{escape(loop["span_axis"])} 向跨度 {loop["span"]} ± {loop["tol"]} 米'
+                     f'（由 <code>scripts/judgment_gate.py</code> 在真实 Blender 导出上实测）。</p>')
+        transfer = "".join(f"<li>{escape(x)}</li>" for x in card["transfer"])
+        cards.append(
+            f'<article id="judgment-{cid}">'
+            f'<h3>第 {card["chapter"]} 章 · {escape(card["chapter_title"])}</h3>'
+            f'<h4>动手前先判断</h4><ul>{gate}</ul>'
+            f'<h4>看什么信号</h4><ul>{signal}</ul>'
+            f'<table><thead><tr><th>如果</th><th>就</th><th>为什么</th></tr></thead>'
+            f'<tbody>{decisions}</tbody></table>'
+            f'<p class="small">被否决的替代做法：</p><ul>{alternatives}</ul>'
+            f'<table><thead><tr><th>失效信号（负样本）</th><th>诊断</th><th>修复</th></tr></thead>'
+            f'<tbody>{failures}</tbody></table>'
+            f'{probe}'
+            f'<p class="small">可迁移：</p><ul>{transfer}</ul>'
+            f'</article>')
+    return (f'<section aria-labelledby="expert-judgment">'
+            f'<h2 id="expert-judgment">专家判断卡 <small>{escape(judgment["title"])}</small></h2>'
+            f'<p class="lede">{escape(judgment["lead"])}</p>'
+            f'{"".join(cards)}'
+            f'<p class="small">口径：判断卡来源为同目录 <code>judgment.json</code>（<code>course_library.load_judgment</code> 校验，'
+            f'坏文件直接报错）；每条失效信号对应的负样本变异由 <code>scripts/judgment_gate.py</code> 逐个导出并验收，'
+            f'现有几何契约拦不住的由边界环探头拦截，<code>tests/test_judgment_cards.py</code> 在单元门禁里对账。</p></section>')
+
+
 def render_course_page(plan, info, categories, assignments):
     cid, out = info["id"], plan.course_out[info["id"]]
     title = info["title"]
@@ -799,6 +846,8 @@ def render_course_page(plan, info, categories, assignments):
         parts.append('<p class="small">课程源无法解析，只列出占位页面。</p>')
     if info.get("selection"):
         parts.append(render_selection(plan, info, info["selection"]))
+    if info.get("judgment"):
+        parts.append(render_judgment(info, info["judgment"]))
 
     if info["chapters"]:
         chapter_html, toc_rows = [], []
@@ -970,6 +1019,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True):
         selection = library.load_selection(root / "courses", cid)
         if selection is not None:
             infos[cid]["selection"] = resolve_selection(plan, root, cid, selection, displays, infos)
+        judgment = library.load_judgment(root / "courses", cid)
+        if judgment is not None:
+            infos[cid]["judgment"] = judgment
         pages[plan.course_out[cid]] = render_course_page(plan, infos[cid], categories, assignments)
     pages[plan.course_index_out] = render_courses_index(plan, infos, categories, assignments)
     pages["404.html"] = render_404(plan)
@@ -1003,6 +1055,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True):
         selection_file = f"courses/{cid}/{library.SELECTION_FILE}"
         if (root / selection_file).is_file():
             inputs[selection_file] = sha256((root / selection_file).read_bytes()).hexdigest()
+        judgment_file = f"courses/{cid}/{library.JUDGMENT_FILE}"
+        if (root / judgment_file).is_file():
+            inputs[judgment_file] = sha256((root / judgment_file).read_bytes()).hexdigest()
     online_path = manifest.get("releases_index")
     if online_path and (root / normalize(online_path.strip())).is_file():
         key = normalize(online_path.strip())

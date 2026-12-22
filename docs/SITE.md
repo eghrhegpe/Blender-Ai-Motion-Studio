@@ -19,7 +19,7 @@ python scripts/site_build.py --no-releases   # 忽略本机 releases/（云端 /
 | --- | --- | --- |
 | 文档页 `*.html` | `site.json` 的 `docs` 列表指向的 Markdown | `slug()` 与 `test_docs.py` 的 GitHub 锚点规则一致；链接与 `#锚点` 改写到输出布局 |
 | 课程目录 `courses/index.html` | `courses/catalog.json` + `courses/<id>/<id>.json` | `course_library.load_catalog` / `difficulty` / `source_meta` |
-| 课程页 `courses/<id>/index.html` | 同名课程 JSON 的 title/subtitle/summary/chapters/steps；可选 `courses/<id>/selection.json` 方法选型 | `course_library.release_entry` / `release_folders`；方法选型的操作量由 `course_library.selection_stats` 从对应课程 JSON 实时统计，`load_selection` 校验坏文件直接报错 |
+| 课程页 `courses/<id>/index.html` | 同名课程 JSON 的 title/subtitle/summary/chapters/steps；可选 `courses/<id>/selection.json` 方法选型、`courses/<id>/judgment.json` 专家判断卡 | `course_library.release_entry` / `release_folders`；方法选型的操作量由 `course_library.selection_stats` 从对应课程 JSON 实时统计，`load_selection` 校验坏文件直接报错 |
 | 发布包列表 · 本机 | 本机 `releases/<课程>-V<版本>/`（可选） | `course_library.release_entry`，与本机课程库同一套“文件是否齐全 / 是否附回执”判定 |
 | 发布包列表 · 线上 | 仓库根的 `releases.index.json`（由发版工作流回写，`site.json` 用 `releases_index` 声明） | `releases_index.load_index` 校验清单；链接直接指向 GitHub Release 资产 |
 | 链接到的本地资源 | 被 Markdown 引用的仓库文件，按原相对路径拷贝 | — |
@@ -50,6 +50,7 @@ python scripts/site_build.py --no-releases   # 忽略本机 releases/（云端 /
 - **新增课程**：照常加 `courses/<id>/<id>.json` 并在 `courses/catalog.json` 登记分类；课程目录与课程页自动出现。
 - **被取代的课程**：`catalog.json` 里旧版标 `status: "baseline"`（或 `"experiment"`）并写 `superseded_by`，课程目录和课程页会标注「已由 <课程> 取代」且排在正式课之后；中间实验可加 `"hidden": true`，不生成课程页、不进课程目录（课程源保留在仓库，链接会退化为纯文本或原始文件）。
 - **方法选型**：课程目录旁可放 `courses/<id>/selection.json`（`course_library.load_selection` 校验，坏文件直接报错）。课程页在摘要后渲染「方法选型」：判断顺序（`decisions`）与四方法对照表（`methods` 的何时选 / 何时不选 / 验收锚点）。步数、数值输入字符、手动选点由 `course_library.selection_stats` 从对应课程 JSON 实时统计，不在 `selection.json` 里手抄；仓库内没有对照课程的方法（曲线、布料模拟）不列实测数字。`tests/test_method_selection.py` 在单元门禁里校验来源结构、课程命令锚点、证据指标一致性与页面渲染结果。
+- **专家判断卡**：课程目录旁可放 `courses/<id>/judgment.json`（`course_library.load_judgment` 校验，坏文件直接报错）。课程页在「方法选型」之后、章节之前渲染「专家判断卡」：每张卡对应一个章节，含动手前判断（`gate`）、观察信号（`signal`）、决策与理由（`decisions`）、被否决的替代做法（`alternatives`）、失效信号与诊断修复（`failures`，每条命名一个负样本变异）、可选边界环探头（`probe`）与可迁移场景（`transfer`）。负样本由 `scripts/judgment_gate.py` 在真实 Blender 导出上逐个验证，`judgment.json` 进入 `site-manifest.json` 的 `inputs`，`tests/test_judgment_cards.py` 对账判断卡来源、变异落点、探头数学与已记录实测结果。
 - **不想公开某页**：从 `docs` 移除并把路径加入 `exclude`，链接会变成纯文本，文件也不会进 `_site/`。
 - **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点可解析、课程页派生、排除规则、发布包相对链接、元信息/上下篇/章节锚点/404/sitemap、`--check`、拒绝覆盖非站点目录。`python tests/test_docs.py` 另外核对 `site.json` 的 `docs` 清单里每个源文件真实存在，且公开的 Markdown 都能在 [docs/INDEX.md](INDEX.md) 找到索引。`run_tests.py` 默认把两者当审计项（`WARN`），`--strict` 或 `--strict-site` / `--strict-docs` 升级为门禁。
 

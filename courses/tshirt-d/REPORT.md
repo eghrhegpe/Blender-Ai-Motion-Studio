@@ -212,3 +212,36 @@ rm -rf /tmp/tshirt-d-replay && /home/user/blender-5.2.5-linux-x64/blender -b -t 
 4. **C 路审计快照范围**：审计基于 `e2c13db` 的 7 门主课程，未覆盖随后合入的 `lamp`、`goblet_fill`、`goblet/variants` 及 T 恤课程；增量补契约时可复用同一工具重跑。
 5. **装配契约缺失**：6/7 门旧课程存在跨物体设计性穿插，当前 `topology` 只校验单物体；建议后续单独设计允许重叠白名单/间隙契约，而不是把装配关系硬塞进单物体字段。
 6. **离线包与发布**：`releases/tshirt-d-V4/` 为本地离线构建产物（未入 Git）；对外分发与发布仍需单独授权，`--share`、`--full` 等 opt-in 测试未包含在默认套件中。
+
+## 13. 专家判断卡与负样本门禁（专家层）
+
+课程步骤覆盖操作层、`selection.json` 覆盖方法选型（理解/设计层）；本节补专家层：**动手前先判断什么、看什么信号才继续、失败时怎么诊断与修复**。
+
+- **结构化来源**：[`judgment.json`](judgment.json)（与课程 JSON 同目录的 sidecar，不改课程源、成片与离线包回执）。2 张卡覆盖 6 章中的 2 章（33.3%）。
+  - `shoulder-sleeve`（第 4 章 肩侧挤出自然垂袖）：先判断肩侧两块相邻面、法线朝 +X、衣身无裂缝 → 看边界环 1→2、袖口 6 边 / Y 向 0.126 米、非流形 0 → 分 3 段挤出并删袖口端面；失效：`tshirt-cuff-closed`、`tshirt-half-sleeve`。
+  - `mirror-weld`（第 5 章 镜像焊接与细分）：先判断中线顶点成对重合 → 看连通分量 1、4 条开口（48/48/24/24 边）、Euler -2、关于 X 对称、外形 0.882×0.296×0.694 → `MIRROR 0.001` + `SUB 2` + `SMOOTH`；失效：`tshirt-mirror-unwelded`。
+- **负样本怎么跑**：`python3 scripts/judgment_gate.py --course tshirt-d --blender <blender> --json courses/tshirt-d/evidence/judgment_gate.json`。脚本复用 `scripts/intent_mutations.py` 的导出 + 检查通道，对课程源做 3 个语义变异：
+
+| 变异 | 改了什么 | 由谁拦住 | 实测输出 |
+| --- | --- | --- | --- |
+| `tshirt-cuff-closed` | 删第 4 章 `DEL` | 现有几何契约 | `Chapter 4 衣身 topology.boundaries 1 != expected 2` |
+| `tshirt-half-sleeve` | 第 4 章肩侧 `FACE` 只留 1 个 `near` 目标（漏选一块面） | **新增边界环探头** | 6 边环找到 0 个（边界环边数 [4, 24]） |
+| `tshirt-mirror-unwelded` | 第 5 章 `MIRROR 0.001` → `MIRROR`（不合并） | 现有几何契约 | `Chapter 5 衣身 size [0.881, 0.316, 0.696] != expected [0.882, 0.296, 0.694] (tol 0.02)` |
+
+- **关键发现（契约盲区）**：补探头前，`tshirt-half-sleeve` 通过全部 6 章 `expect`。只选一块面挤出时，包围盒不变、边界数仍是 2、Euler 仍是 0、镜像后仍对称——现有尺寸/拓扑字段没有一个能发现“袖筒只有半幅”。`judgment.json` 的 `probe` 让 `judgment_gate.py` 在第 4 章快照（第 44 步之后）上量边界环：健康袖口 6 边 / Y 向 0.1259 米，半幅袖只有 4 边 / 0.0629 米。这正是“专家一眼能看出、现有契约抓不到”的缺口，说明专家层需要独立探头而不只是 `expect`。
+- **实测结果**（`courses/tshirt-d/evidence/judgment_gate.json`）：对照课通过且探头 1/1；3 个负样本全部拦住（契约 2 + 探头 1），检出率 100%，无存活变异、无导出失败；判断层覆盖率 2/6 = 33.3%。
+- **门禁**：`tests/test_judgment_cards.py`（已加入 `run_tests.py` 单元门禁与 CI fast gate）校验判断卡结构 fail-closed、卡片锚定到真实章节标题、变异注册表与卡内失效一一对应且只改目标步骤、边界环探头数学（合成网格 + 旋转平移快照）、已记录实测结果与判断卡/探头阈值不漂移、课程页在方法选型与章节之间渲染判断卡、`judgment.json` 进站点构建回执、坏文件让站点构建报错。
+- **复现命令**：
+
+```bash
+python3 scripts/judgment_gate.py --course tshirt-d --blender /path/to/blender \
+  --json courses/tshirt-d/evidence/judgment_gate.json
+python3 -m unittest tests.test_judgment_cards -v
+python3 run_tests.py --fast
+```
+
+- **边界面**：未改 `tshirt-d.json`、`engine/check.py`、成片视频、跟练页与离线包；探头只读导出快照（`wire.json`/`mesh.json`），不进入既有构建与打包链路。视频（操作层）、DeepSeek（理解层）与专家 AI（构思层）目前只约定到“判断卡”这一层数据，尚未有消费端代码。
+- **遗留与风险**：
+  1. 判断卡只覆盖 2/6 章，其余 4 章仍是 0；剩余章节的负样本与探头待逐章补。
+  2. 判断卡正文仍是人工撰写与审校（数字来自真实课程步骤与本次实测），尚无“专家 AI 写卡 → 负样本门禁判卷”的自动生成链路。
+  3. 探头目前只有一种（章节快照上的边界环边数 + 单轴跨度）；法线朝向、选区连续性与“左右对称”的独立探头尚未纳入。`tshirt-mirror-unwelded` 由尺寸层先拦截，尚未验证它是否同时触发对称/拓扑层。
