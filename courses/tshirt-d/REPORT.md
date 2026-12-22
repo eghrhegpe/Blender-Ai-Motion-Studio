@@ -189,6 +189,15 @@ rm -rf /tmp/tshirt-d-replay && /home/user/blender-5.2.5-linux-x64/blender -b -t 
 - **门禁**：`tests/test_method_selection.py`（已加入 `run_tests.py` 单元门禁与 CI fast gate）校验：来源结构完整、推荐方法指向本课、每条“仓库对照课程”的论断锚定到真实命令（D 有 `BEND Z 180` + `PIVOT CURSOR`、第 2 章无 `VERT`；B 无 `BEND` 且 `VERT` 显著更多；C 同属弯曲方法）、B2/C/D 的 `evidence/metrics.json` 与课程源重算一致（B 的历史 57 步基线 `1d5b7b2` 不在比对范围）、课程页实际渲染出这些数字与可见课程链接、坏文件 fail closed。
 - **边界面**：本次只改教学来源、静态站课程页与测试，未改动 `tshirt-d.json`、成片视频、跟练页与 V4 离线包回执；视频内不出现该段文字。
 
+### 10.1 入口与手机端阅读（2026-12-22 第二轮）
+
+- **课程目录入口**：`courses/index.html` 的「短袖 T 恤 D（正式版）」卡片新增 `.method-entry` 入口，链接到 `tshirt-d/index.html#method-selection`，并展示由课程源实时统计的对比句「整体弯曲 49 步 · 手动选点 2 步 6 点；逐列搬点 64 步 · 手动选点 9 步 44 点」。学习者入口不再看不到这轮改动。
+- **详情页醒目入口**：课程页在操作量标签与摘要之间渲染 `.method-callout`（`方法选型：整体弯曲 vs 逐列搬点 →` + 同一对比句），锚点为稳定的 `#method-selection`，其他课程或文档可直接链接。
+- **非互斥说明**：`selection.json` 新增 `combine`，在判断顺序下方说明四种方法是解决不同问题的工具、可组合使用，不是「低级 → 高级」的等级。
+- **手机端读数**：改进前 390 px 下五列被压到 54–81 px/列、表高 2179 px（逐字换行）；改进后 ≤640 px 时对照表按 `data-label` 改为 4 张纵向堆叠卡片，页面与表格横向溢出均为 0（`selection-390.png`、`selection-420.png`；桌面 1280 px 仍为表格 `selection-1280.png`；目录卡片入口 `courses-index-card-390.png`）。
+- **复现检查**：`python courses/tshirt-d/tools/verify_selection_reading.py --chromium /usr/local/bin/chromium --shots <dir>`，三档全部 PASS：`390/420 tshirt-d row=block overflow=0`、`1280 tshirt-d row=table-row overflow=0`、三档 `index cardHref=tshirt-d/index.html#method-selection`。
+- **未改动**：`tshirt-d.json`、成片、跟练页与 V4 离线包回执保持不变；视频与跟练页仍未写入方法论文本。
+
 ## 11. 提交记录
 
 - `77ee16a`：合并最新 `origin/master`（4a2448b）并解决 README/engine 冲突，保留 `DEL`+`FILL`+`DELETE_FACE`、`topology`+`modifiers`/`rays`、fabric/原语能力。

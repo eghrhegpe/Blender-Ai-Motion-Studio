@@ -217,6 +217,8 @@ def load_selection(courses_dir, cid):
         raise ValueError("selection.json: schema must be 1 and course must match its folder")
     if not _selection_text(data.get("title")) or not _selection_text(data.get("lead")):
         raise ValueError("selection.json: title and lead are required")
+    if not _selection_text(data.get("entry")) or not _selection_text(data.get("combine")):
+        raise ValueError("selection.json: entry (index label) and combine (non-exclusive note) are required")
     methods = data.get("methods")
     if not isinstance(methods, list) or not methods:
         raise ValueError("selection.json: methods must be a non-empty list")
@@ -344,6 +346,61 @@ def load_judgment(courses_dir, cid):
                 if isinstance(value, bool) or not isinstance(value, (int, float)) or not value > 0:
                     raise ValueError(f"judgment.json: {where} boundary_loop.{key} must be positive")
     return data
+
+
+def resolved_selection(courses_dir, cid, displays=None, metas=None):
+    """Selection source plus stats / display names derived from the course files.
+
+    Every number is recomputed here from the referenced course JSON
+    (``selection_stats``); the selection source itself never carries counts, so it
+    cannot drift from the lesson files. Returns None when the course has no
+    selection.json. Raises if a referenced course source is missing or malformed.
+    """
+    selection = load_selection(courses_dir, cid)
+    if selection is None:
+        return None
+    displays = displays or {}
+    metas = metas or {}
+    courses_dir = Path(courses_dir)
+    resolved = dict(selection)
+    rows = []
+    for method in selection["methods"]:
+        row = dict(method)
+        target = method.get("course")
+        if target:
+            path = courses_dir / target / f"{target}.json"
+            lesson = json.loads(path.read_text(encoding="utf-8"))
+            row["stats"] = selection_stats(lesson)
+            title = lesson.get("title")
+            row["display"] = displays.get(target) or (title.strip() if isinstance(title, str) and title.strip() else target)
+            row["visible"] = not metas.get(target, {}).get("hidden", False)
+        rows.append(row)
+    resolved["methods"] = rows
+    return resolved
+
+
+def selection_contrast(resolved):
+    """Recommended method vs the first repository-backed alternative (for entry cards)."""
+    methods = resolved.get("methods") if isinstance(resolved, dict) else None
+    if not isinstance(methods, list):
+        return None
+    recommended = next((m for m in methods if m.get("recommended") is True), None)
+    alternative = next((m for m in methods
+                        if m.get("course") and m.get("recommended") is not True and isinstance(m.get("stats"), dict)), None)
+    if recommended is None or alternative is None or not isinstance(recommended.get("stats"), dict):
+        return None
+    return {"recommended": recommended, "alternative": alternative}
+
+
+def contrast_sentence(contrast):
+    """Plain-text 'A 49 步 · 手动选点 2 步 6 点；B 64 步 · 手动选点 9 步 44 点' phrase."""
+    if not contrast:
+        return ""
+    bits = []
+    for method in (contrast["recommended"], contrast["alternative"]):
+        stats = method["stats"]
+        bits.append(f'{method["name"]} {stats["steps"]} 步 · 手动选点 {stats["vert_steps"]} 步 {stats["vert_targets"]} 点')
+    return "；".join(bits)
 
 
 def release_folders(dest):
