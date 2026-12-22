@@ -80,6 +80,22 @@ class CertificateCounterfactualTests(unittest.TestCase):
         self.assertEqual(at_25["gap_full_width"], 9)
         self.assertEqual(at_25["full_width_combined"], 9)
 
+    def test_strict_validator_never_certifies_a_missed_primary_peak(self):
+        assessment = self.report["validator_adversarial_assessment"]
+        summary = assessment["summary"]
+        self.assertEqual(summary["case_count"], 24)
+        self.assertEqual(summary["false_positives"], 0)
+        self.assertEqual(
+            summary["certified_and_primary_detected"], summary["certified"])
+        self.assertGreater(summary["certified"], 0)
+        self.assertGreater(summary["fail_closed_hidden_peak"], 0)
+        self.assertGreaterEqual(summary["min_primary_fraction_when_certified"], 0.5)
+        by_case = {(r["half_width_m"], r["separation_m"]): r for r in assessment["cases"]}
+        target = by_case[(0.001, 0.002)]
+        self.assertFalse(target["certified"])
+        self.assertEqual(target["primary_detection_fraction"], 0.0)
+        self.assertTrue(target["fail_closed_hidden_peak"])
+
     def test_published_counterfactual_evidence_matches_live_summary(self):
         path = VARIANTS / "sampling_certificate_counterfactual_evidence.json"
         self.assertTrue(path.is_file())
@@ -91,6 +107,9 @@ class CertificateCounterfactualTests(unittest.TestCase):
         self.assertEqual(
             doc["real_nine_assessment"]["by_candidate_declared_half_width_m"],
             self.report["real_nine_assessment"]["by_candidate_declared_half_width_m"])
+        self.assertEqual(
+            doc["validator_adversarial_assessment"]["summary"],
+            self.report["validator_adversarial_assessment"]["summary"])
 
 
 if __name__ == "__main__":
