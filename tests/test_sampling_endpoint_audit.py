@@ -83,13 +83,19 @@ class SamplingEndpointAuditTests(unittest.TestCase):
                 self.assertFalse(step_rep["open"]["covers_domain_stop"])
                 self.assertTrue(step_rep["closed"]["covers_domain_stop"])
 
-    def test_production_entrypoints_are_mapped_and_left_unchanged(self):
+    def test_production_entrypoint_is_mapped_and_endpoint_is_closed(self):
         sites = self.audit.scan_sampling_sites(ROOT)
         production = [s for s in sites if s["role"] == "production_lathe_intent_acceptance"]
         self.assertEqual(len(production), 1)
         self.assertIn("self.top - 0.015", production[0]["source"])
+        self.assertIn("np.arange", production[0]["source"])
+        self.assertNotIn("linspace", production[0]["source"])
         self.assertIn("courses/lathe_intent/variants/lathe_intent.py", production[0]["path"])
         self.assertFalse(any(s["path"].endswith("expressiveness_endpoint_audit.py") for s in sites))
+        for name, surface in self.shapes:
+            with self.subTest(shape=name):
+                self.assertAlmostEqual(
+                    surface.dense_samples()[-1], surface.top - 0.015, places=4)
 
     def test_shared_sampling_default_stays_end_exclusive_for_reproducibility(self):
         surface = self.shapes[0][1]

@@ -470,18 +470,23 @@ python3 tests/test_feedback_stability.py
   - 窄腰落在未采样尾部且触及终点：开区间 **0.0**，补终点后 **0.002 m**；
   - 尾部内部的亚步长局部极值：开/闭区间均为 **0.0**——只补终点仍不能保证发现步长内部的局部极值，验收契约还需声明采样分辨率与特征尺度，不能把“补端点”当成万能修复。
 - **证据与回归**：`variants/expressiveness_endpoint_audit_evidence.json`；纯测试 `tests/test_sampling_endpoint_audit.py`（6 项，
-  含生产入口映射、默认开区间兼容性、三形状四档步长与四类反事实）。待确认生产九形状在端点修复后的既有验收结果，再决定是否升级生产验收入口契约。
+  含生产入口映射、默认开区间兼容性、三形状四档步长与四类反事实）。端点闭合后的九形状复验见第 8 节。
 
-## 8. 下一轮 P0：生产采样契约原型与九形状真实 Blender 回归
+## 8. P0 生产采样端点契约、覆盖证书与九形状真实 Blender 回归（schema 2）
 
-`variants/sampling_contract_study.py` 在不修改 `lathe_intent.ShapeSpec.dense_samples()`、规划器和预算阈值的前提下：
+生产 `lathe_intent.ShapeSpec.dense_samples()` 现在只额外闭合显式终点 `top - 0.015`：仍使用 `np.arange` 加一次显式追加，**没有替换成 `linspace`**，规划器、控制参数和预算阈值均未改动。历史开区间仅保留为研究对照 `historical_open_0.03`。
 
-- 从现有 `*evidence*.json` 自动发现九个收敛控制 C 基线（`ring_z_final` / `control_radii_final`），用未改动的生产规划器重新生成课程，经真实 Blender 导出两次（首轮冻结契约、次轮最终导出）并运行 `engine/check.py`。九形状全部 **geometry OK 9/9**，且旧开区间采样与端点修复原型逐点一致（仅后者追加 `top-0.015`）。
-- 复现：`python3 courses/lathe_intent/variants/sampling_contract_study.py --out /tmp/sampling_contract_study.json --workdir /tmp/p0_sampling_contract`（按形状写入进度，可断点续跑；`--shapes` 可只跑子集，`--substep-only` 纯 Python 实验）。
+`variants/sampling_contract_study.py` 从现有 `*evidence*.json` 自动发现九个收敛控制 C 基线（`ring_z_final` / `control_radii_final`），用生产规划器重新生成课程，经真实 Blender 导出两次（首轮冻结契约、次轮最终导出）并运行 `engine/check.py`。九形状全部 **geometry OK 9/9**。
 
-### 8.1 三种验收状态与生产端点原型
+- 复现：`python3 courses/lathe_intent/variants/sampling_contract_study.py --out /tmp/sampling_contract_study.json --workdir /tmp/p0_sampling_contract`；`--no-resume` 强制全量，`--shapes` 只跑子集，`--substep-only` 纯 Python 实验。
+- **研究 provenance（schema 2）**：证据记录 `study_schema`、`source_hashes`（研究脚本、生产采样/规划/测量实现、依赖引擎模块、目标 intent JSON、所选控制 C 基线 JSON）、`planner_hash`、`measurement_hash`、`blender_version`、`sampling_config_hash`、最小声明特征尺度与覆盖范围。只有整份 provenance 完全匹配才允许断点续跑，否则丢弃缓存并重新导出测量。
+- **覆盖证书**：峰值一致性改为对称判断 `|sampled_max - reference_max| <= 0.0005 m`，同时记录 `reference_worst_z`、`sampled_worst_z`、`reference_peak_bracket_m`（按独立参考峰值位置计算）、`peak_location_delta_m`、`peak_value_delta_m`、`peak_overestimate_m`；参考峰值位置缺失或落在定义域外时 fail-closed。新增“采样异常高估参考值”反事实测试。
+- **几何硬条件**：`compute_status()` 先记 `geometry_verified`，所有 `sampled_pass` / `refined_pass` / `feature_coverage_verified` / `pressure_*_pass` 都必须同时满足几何通过；原始预算/证书结果保留在 `status.measurement` 中，避免把几何失败误报成采样预算失败。
+- **声明边界**：`feature_coverage_verified` 只对已声明的目标特征、独立 0.001 m 闭区间参考和最大间隔 ≤ 0.02 m 生效；当前最小可声明特征半宽为 **0.001 m**（按 0.001 m 参考网格保守声明，更窄特征需要更密参考或额外锚点）。它不是“连续曲面不存在任意更窄缺陷”的数学证明。
 
-| 形状 | 原生产采样 0.03 开区间 max | 端点原型 0.03 闭区间 max/RMS/P95 | 独立 0.01 闭区间 max/RMS/P95 | 0.005 闭区间 | 0.001 闭区间 |
+### 8.1 三种验收状态与九形状结果
+
+| 形状 | 历史开区间 0.03 max | 生产闭区间 0.03 max/RMS/P95 | 独立 0.01 闭区间 max/RMS/P95 | 0.005 闭区间 | 0.001 闭区间 |
 | --- | ---: | --- | --- | ---: | ---: |
 | 低位锐腰长瓶 | 0.0067 | 0.0067 / 0.0027 / 0.0048 | 0.0072 / 0.0029 / 0.0059 | 0.0072 | **0.0072 / P95 0.0061 失败** |
 | 顶扩落地灯 | 0.0060 | 0.0060 / 0.0041 / 0.0058 | 0.0060 / 0.0042 / 0.0058 | 0.0060 | 0.0060 |
@@ -491,10 +496,10 @@ python3 tests/test_feedback_stability.py
 
 （全部九形状完整表在 `variants/sampling_contract_study_evidence.json`。）
 
-- `sampled_pass`（端点原型 0.03 闭区间）：**9/9**
+- `geometry_verified` / `sampled_pass`（生产 0.03 闭区间）：**9/9**
 - `refined_pass`（独立 0.01 闭区间）：**9/9**
-- `feature_coverage_verified`（曲率/残差自适应 + 端点与关键高度锚点 + 对 0.001 闭区间峰值一致 <= 0.0005 m）：**9/9**
-- 压力层：0.005 闭区间 **9/9**；0.001 闭区间 **8/9**，唯一失败是 `blind_lower_sharp_waist` 的 **P95 0.0061 > 0.006**（最大 0.0072 仍过、RMS 0.0029 过）。这证明端点闭合与加密采样确实可能暴露旧 0.01 快照未显示的预算问题。
+- `feature_coverage_verified`（曲率/残差自适应 + 端点与关键高度锚点 + 对称峰值值与参考峰值位置/区间检查）：**9/9**
+- 压力层：0.005 闭区间 **9/9**；0.001 闭区间 **8/9**，唯一失败是 `blind_lower_sharp_waist` 的 **P95 0.0061 > 0.006**（最大 0.0072 仍过、RMS 0.0029 过）。该结果保留在证据中，定义为**压力预警**而非普通发布门禁，不应靠改优化器掩盖。
 
 ### 8.2 亚步长局部极值：策略对照
 
@@ -508,8 +513,8 @@ python3 tests/test_feedback_stability.py
 | 鼓形器皿 | 34 点 / max 0.0064 / 未认证（漏峰 0.0001） | 651 点 / 0.0065 / 认证 | 47 点 / 0.0055 / 漏峰 0.0010 | 71 点 / 0.0065 / 认证 |
 
 - 九形状合计固定 0.001 闭区间 8149 点；曲率/残差驱动合计 884 点（约 **9.2× 更少**，实际探测 1754 次），峰值均与参考一致。局部自适应仅按实测半径弦差细分，点数少但缺少目标关键高度锚点，且在鼓形上漏掉 0.0010 m 峰值，不能单独作为放行依据。
-- 合成亚步长余弦凸起实验（幅值 0.01 m，中心落在 0.001 网格两点中点）：
-  - 宽度 4 / 2 / 1 mm：固定 0.001 均捕获，但固定 0.02 对 4 mm 凸起仍为 0；曲率/残差用约 52 点捕获；
-  - 宽度 0.6 mm：固定 0.02/0.01/0.005/0.001 与局部自适应全部失败（固定 0.001 最大仅 0.00067 m）；曲率/残差驱动因目标曲率加密恰好布到附近，捕获 0.0068 m；
-  - 宽度 0.4 mm：所有策略均未达到 50% 检出阈值。
-- 结论：没有有限黑盒网格能保证发现任意窄的未声明局部缺陷。可靠验收应采用“端点闭合 + 目标关键特征/曲率锚点 + 残差/弦差局部细分 + 对独立更密参考或声明最小特征宽度的覆盖证据”，并把 `sampled_pass`、`refined_pass`、`feature_coverage_verified` 分开报告；当前生产验收契约仍未切换，等待确认。
+- 合成亚步长余弦凸起实验（幅值 0.01 m，中心落在 0.001 m 网格两点中点；下面为**半宽**）：
+  - 半宽 4 / 2 / 1 mm：固定 0.001 均捕获，但固定 0.02 对 4 mm 半宽凸起仍为 0；曲率/残差用约 52 点捕获；
+  - 半宽 0.6 mm：固定 0.02/0.01/0.005/0.001 与局部自适应全部失败（固定 0.001 最大仅 0.00067 m）；曲率/残差驱动因目标曲率加密恰好布到附近，捕获 0.0068 m，但不构成通用保证；
+  - 半宽 0.4 mm：所有策略均未达到 50% 检出阈值。
+- 结论：没有有限黑盒网格能保证发现任意窄的未声明局部缺陷。可靠验收采用“端点闭合 + 目标关键特征/曲率锚点 + 残差/弦差局部细分 + 独立更密参考 + 明确最小可声明特征半宽（当前 0.001 m）”，并把 `sampled_pass`、`refined_pass`、`feature_coverage_verified` 分开报告；生产端点契约已切换，A′ 生产优化仍暂缓。
