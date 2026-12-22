@@ -34,7 +34,7 @@ python -m pip install --group dev       # 额外装 Playwright，跑浏览器回
 
 ## 测试
 
-最省心的默认回归：
+默认完整核心回归由集成节点在固定候选提交上执行（不要求每个并行任务重复运行）：
 
 ```bash
 python run_tests.py
@@ -49,6 +49,42 @@ CI 在 `pull_request` 和推送到 `master` 时跑轻量快速门禁 `python run
 - 改了课程、导出或几何行为：跑对应测试，必要时 `python run_tests.py --full`（会完整构建 cup/chair/desk/bow，慢一点）。课程步骤或暂停点变了，记得同步核对 `tests/test_lessons.py` 里的预期步数、暂停点和对象数。
 - 改了渲染或 `gpu.py`、`film.py`、`cut.py` 这些热路径：跑 `python tests/test_perf_contract.py` 和 `python perf/perf_probe.py`；想让性能审计在整轮套件里拦住，加 `--strict-perf` 或 `--strict`。
 - 改了分享素材或迁移实验：`python run_tests.py --share` / `--research`（都属按需套件，默认不跑）；发布前自检用 `--all`。
+
+### 并行开发：按影响范围验证与收口（试行）
+
+开发期间先用最小相关测试做 TDD，提交前按实际改动及传递依赖选测；不因主线前进就重跑完整回归。测试范围可以缩小，已有断言和发布标准不能放宽。
+
+| 改动 | 开发 / 提交前验证 |
+| --- | --- |
+| 纯文档 | `python tests/test_docs.py`；影响公开页面、导航、链接或派生内容时再跑 `python tests/test_site_build.py` |
+| 静态站 / 页面生成 | docs、site 测试；涉及布局或交互时补真实浏览器对应场景 |
+| 纯几何算法 | 开发用 `python run_tests.py --geometry`，提交前 `python run_tests.py --fast`（已包含几何测试，不必重复跑两遍） |
+| 几何输出契约、Blender 命令、课程步骤或导出/回放 | fast + 对应真实 Blender 套件、目标课程 preview/原生回放（如 `python tests/test_native_replay.py`）；不能用纯 Python 夹具代替 |
+| 渲染、主题、播放器、编码或打包 | fast + 对应视觉/像素、性能契约、浏览器或实际编码/打包测试；按受影响的链路补齐 |
+| 共享契约、测试运行器、依赖、工作流或影响不明 | 由集成节点保守扩大验证，必要时默认完整核心门禁 |
+| 正式发布 | 对固定源运行 `python run_tests.py --all`，再验收实际目标课程、离线包、回放与分发产物；--all 不是全课程、跨平台或线上部署证明 |
+
+复用现有 `--changed`（按路径域建议套件）与 `--evidence`，不另设运行器。在**已提交、干净的候选 worktree**中执行（将 BASE 换成实际已验基线 SHA，不用推送后已指向候选的 origin/master）：
+
+```sh
+BASE=已验证的实际基线SHA
+CANDIDATE=$(git rev-parse HEAD)
+git status --short                    # 必须无输出（含未跟踪文件）
+git diff --name-status --no-renames "$BASE" "$CANDIDATE"
+python run_tests.py --changed "$BASE..$CANDIDATE" --plan
+python run_tests.py --changed "$BASE..$CANDIDATE" --keep-going --evidence "/tmp/motion-test-$CANDIDATE-$(date +%s).json"
+```
+
+`--plan` 仅列计划，不执行；零路径/零测试不是验收。选测不能与 fast/geometry/all 等 profile 混用。路径域不是传递依赖证明：未跟踪文件不会进入当前选测，重命名可能只显示新路径，必须人工检查旧/新路径；站点消费的 Markdown、Blender/浏览器/性能实际消费、共享依赖与工作流变化按上表补测。不要用另一候选的比较范围替当前 checkout 盖章；证据文件每次用新路径，必要时加 `--strict` 让审计失败阻断。
+
+**证据与合入：**
+
+1. 各任务在独立 worktree/分支上冻结候选提交，记录被测 SHA、测试命令和结果、环境（依赖/Blender/GL/字体等适用项）、夹具/输入与产物摘要或日志。记录未运行的测试；未提交的改动不能冒充已测试 SHA。
+2. 合入前 fetch 并在隔离分支整合；对比原被测候选与整合后的候选树（`git diff --name-status <tested-sha> <candidate-sha>`），不仅检查新进主线的提交标题或本任务文件。代码、传递依赖、测试/夹具、配置、工具版本及实际输入均未改变时，已有**该范围**证据可复用；相关变化只重测受影响范围。不确定、冲突或共享契约变化则扩大验证。复用不等于新 SHA 全量通过，也不能替代正式构建身份、回执或已发布产物的验收。
+3. 独立任务最多两次正常合入尝试（建议 15 分钟内），遇到持续相关变更时保留已验证的候选分支或普通 PR，由单一集成者约定短暂收口窗口；不要无限追赶 HEAD、强推或跳过失败门禁。完整核心回归由集成者对固定合成候选负责；合入后核对实际主线 SHA 和远端 CI。正式发布仍走完整门禁，不将开发期间的局部/草稿证据冒充发布证据。
+4. 报告分别列实际跑通、经差异核对复用、未跑/失败的测试和 CI 状态；`--fast` 或 Pages 成功不代表 Blender/视频/离线包通过，取消的 CI 不是通过也不是测试失败。性能/截图实验只有在实际输入和依赖相同才复用。
+
+先试行三个开发周期，记录重复验证发生次数与耗时；如仍频繁阻塞，再考虑固定 SHA 的独立重门禁或更细的自动选测。不新增测试调度平台，不把长套件接入会被下一次推送取消的快速 CI。
 
 ### 性能改动的小规矩
 
@@ -103,7 +139,7 @@ python -m pip install --group dev       # plus Playwright for browser tests
 
 **Working style.** Branch off latest `master`; when several people or agents touch `engine/`, use `git worktree` (see README “并发”). Keep PRs small and focused; don't reformat unrelated files or change existing line endings (`engine/page.py` uses CRLF). Don't commit `build/`, `releases/`, `archive/`, generated media or `__pycache__/`. Say what changed and why in commits; don't present guesses as verified facts.
 
-**Tests.** Start with `python run_tests.py`: core offline gates are blocking, while audits (docs links, performance contracts) only warn unless you pass `--strict` (or `--strict-docs` / `--strict-perf`). Opt-in suites: `--browser` for viewer/keyboard changes, `--full` for full course builds, `--share` for share assets, `--research` for the bow transfer benchmark; `--all` enables everything with strict audits for releases. For render hot paths (`gpu.py`, `film.py`, `cut.py`), run `python tests/test_perf_contract.py` and `python perf/perf_probe.py`. Measure first, never fake performance wins by cutting frames, quality or teaching content, and don't raise contract ceilings without explaining why in the same PR. Intentional visual changes should update locked baselines in the same PR; refactors should keep pixels identical.
+**Tests.** Use focused tests first and the scope-based workflow above; `python run_tests.py --fast` includes the geometry proof tests, and the integration owner runs the default full core gate on a pinned candidate. Record actual test SHA, inputs, environment and results. Reuse scoped evidence only when its dependency closure is unchanged; retry integration at most twice, then hand off a verified branch/PR without force-pushing. Fast CI and Pages are not native Blender or release-artifact verification. `python run_tests.py`: core offline gates are blocking, while audits (docs links, performance contracts) only warn unless you pass `--strict` (or `--strict-docs` / `--strict-perf`). Opt-in suites: `--browser` for viewer/keyboard changes, `--full` for full course builds, `--share` for share assets, `--research` for the bow transfer benchmark; `--all` enables everything with strict audits for releases. For render hot paths (`gpu.py`, `film.py`, `cut.py`), run `python tests/test_perf_contract.py` and `python perf/perf_probe.py`. Measure first, never fake performance wins by cutting frames, quality or teaching content, and don't raise contract ceilings without explaining why in the same PR. Intentional visual changes should update locked baselines in the same PR; refactors should keep pixels identical.
 
 **Courses.** Put lessons in `courses/<id>/<id>.json`, check frames with `python studio.py preview <id>` or `frames`, verify geometry with step/chapter `expect` assertions, and use `build`/`pack` when you need a full release. Read the course skill before writing or revising one.
 
