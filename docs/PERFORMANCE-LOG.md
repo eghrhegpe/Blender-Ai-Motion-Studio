@@ -539,3 +539,5 @@ MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py c
 ```
 
 每轮 `--json` 写新报告，不覆盖证据；profile JSON 的 `kind` 标明 instrumented_host_scopes。推荐继续保持终端开关默认关闭、重型裙课明确 opt-in。之后只有在真实第三种重型/多材质课程及物理 GPU 的反向对照稳健时才讨论自动候选。未验证 Windows/hardware、生产 release pipeline、新自动规则；不为追逐数字扩大 LRU。
+
+**网页版复审补强（不重跑整课、不动生产代码）**：复审认可应收敛 R21/R22，建议下一阶段仅在消费者能延迟时研究读回等待与跨帧重叠，暂停自动开关/扩大缓存。补齐诊断身份（Git commit/dirty、既有 release identity 的 engine 摘要、诊断脚本摘要、Python/NumPy/Pillow/ModernGL、GL 厂商/版本、实际选中字体文件 SHA256/index、可读 CPU affinity 与挂载根配额）。身份采集在计时之后，避免预热干扰。Linux cgroup 指标明确为挂载根统计，不推断当前进程所属层级。Scope 门禁将未知顶点数与漏拦截显式判错；真实 EGL 单三角材质两 pass + 两条边绘制已验证分别提交 3/3/4 个顶点，联合命中无第二次提交、RGB 相等、资源身份及补丁还原。重新跑杯课实际 10 帧开关差分，身份字段可读且 RGB 一致，实际 mesh 1896 顶点、Overlay 1280 顶点（开启终端时无对应绘制提交）。新增诊断检查不会把此前报告的独立窗口推断为全轨迹，也不把提交时间当独立 GPU 时间。

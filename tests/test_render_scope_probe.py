@@ -36,4 +36,15 @@ class ScopeRecorderTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'scene_clear'):
             validate_scope_record(scopes,{'gpu.scene_depth_build':2},{})
 
+    def test_unknown_or_missing_vertex_count_cannot_pass(self):
+        metric={'calls':1,'errors':0,'wall_inclusive_ns':4,'cpu_inclusive_ns':4,
+                'wall_exclusive_ns':4,'cpu_exclusive_ns':4}
+        scopes={'movie_frame':dict(metric,wall_inclusive_ns=8,cpu_inclusive_ns=8),
+                'gl.mesh.submit':metric}
+        good={'gl.mesh.submit.known_vertices_calls':1,'gl.mesh.submit.vertices':3}
+        validate_scope_record(scopes,{},good)
+        for bad in ({}, {'gl.mesh.submit.unknown_vertices':1}):
+            with self.assertRaisesRegex(RuntimeError,'vertices'):
+                validate_scope_record(scopes,{},bad)
+
 if __name__=='__main__':unittest.main()

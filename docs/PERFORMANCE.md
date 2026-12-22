@@ -231,6 +231,6 @@ PowerShell：`$env:MOTION_STUDIO_TERMINAL_FRAME='1'; python studio.py build skir
 
 ### 成本诊断：完整轨迹与独立宿主分段计时
 
-`perf/bench_render_dependency.py --overlays` 可同时输出候选的展开顶点总量与可省量（几何/材质分开），不将命中次数当作性能收益。`perf/bench_render_trace.py COURSE.json --json TRACE.json` 另记录进程 CPU、上下文切换及缺页（支持的平台）与可读的 Linux 共享 cgroup 计数（含其他进程，不能归因到本渲染器）。
+`perf/bench_render_dependency.py --overlays` 可同时输出候选的展开顶点总量与可省量（几何/材质分开），不将命中次数当作性能收益。`perf/bench_render_trace.py COURSE.json --json TRACE.json` 另记录进程 CPU、上下文切换及缺页（支持的平台）与可读的 Linux cgroup 挂载根计数（不保证属于当前进程 cgroup，不能归因到本渲染器）。
 
 专门定位调用成本时使用 `--scopes --window START:STOP`（可重复，半开区间、默认前8帧预热）。插桩保存每个作用域包含/自身时间、成功提交的顶点数与实际读回字节；与 renderer 原计数交叉校验，不额外同步 GL，不改变资源身份和生产代码。该报告**不可与无插桩完整轨迹的墙钟直接对比**，软件 GL worker、调度和 readback 等待不等同独立 GPU 时间。详见 [R22 实验记录](PERFORMANCE-LOG.md)。

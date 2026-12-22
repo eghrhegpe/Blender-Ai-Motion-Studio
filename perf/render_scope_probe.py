@@ -80,7 +80,9 @@ def instrument_render(cut,recorder):
             return label_for(self,(('mesh','gl.mesh.submit'),('matmesh','gl.material.submit'),('lines','gl.overlay_draw.submit'),('vao','gl.fullscreen.submit')))
         def vertex_work(tag,self,*a,**kw):
             vertices=kw.get('vertices',a[1] if len(a)>1 else -1)
-            if isinstance(vertices,int) and vertices>=0:recorder.work[tag+'.vertices']+=vertices
+            if isinstance(vertices,int) and vertices>=0:
+                recorder.work[tag+'.vertices']+=vertices
+                recorder.work[tag+'.known_vertices_calls']+=1
             else:recorder.work[tag+'.unknown_vertices']+=1
         def read(self,*a,**kw):
             return label_for(self,(('out','gl.rgb.read_wait'),('linesbuf','gl.rgba.read_wait'),('overlay_tex','gl.rgba.read_wait')))
@@ -117,6 +119,11 @@ def validate_scope_record(scopes,operations,work):
         record=scopes.get(scope,{})
         observed=record.get('calls',0)-record.get('errors',0)
         if observed!=operations.get(counter,0):raise RuntimeError(f'Scope {scope} did not match {counter}')
+    for scope in ('gl.mesh.submit','gl.material.submit','gl.overlay_draw.submit','gl.fullscreen.submit'):
+        record=scopes.get(scope,{})
+        calls=record.get('calls',0)-record.get('errors',0)
+        if work.get(scope+'.unknown_vertices',0) or work.get(scope+'.known_vertices_calls',0)!=calls:
+            raise RuntimeError(f'Scope {scope} vertices missing or unknown')
     for metric,counter in (('gl.rgb.read_wait.bytes','gpu.readback_bytes'),
                            ('gl.rgba.read_wait.bytes','gpu.overlay_readback_bytes')):
         if work.get(metric,0)!=operations.get(counter,0):raise RuntimeError(f'Scope {metric} did not match {counter}')

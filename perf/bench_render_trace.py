@@ -12,6 +12,8 @@ import os
 from pathlib import Path
 import sys
 import time
+import subprocess
+from importlib import metadata
 
 
 ENV_KEYS=('MOTION_STUDIO_GL_BACKEND','EGL_PLATFORM','LIBGL_ALWAYS_SOFTWARE','OPENBLAS_NUM_THREADS',
@@ -37,13 +39,49 @@ def host_stats():
     try:
         values=dict(line.split() for line in Path('/sys/fs/cgroup/cpu.stat').read_text().splitlines())
         for name in ('usage_usec','nr_throttled','throttled_usec'):
-            if name in values:stats['cgroup_'+name]=int(values[name])
+            if name in values:stats['cgroup_mount_root_'+name]=int(values[name])
     except (OSError,ValueError):pass
     return stats
 
 
 def stats_delta(before,after):
     return {k:after[k]-v for k,v in before.items() if k in after}
+
+
+def trace_identity(root,cut):
+    """Record source/dependency/actual selected font identity after timing."""
+    identity={'python':sys.version.split()[0]}
+    for package in ('numpy','Pillow','moderngl'):
+        try:identity[package]=metadata.version(package)
+        except metadata.PackageNotFoundError:identity[package]=None
+    def git(*args):
+        try:
+            return subprocess.run(['git','-C',str(root),*args],check=True,timeout=5,
+                                  stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True).stdout.strip()
+        except (OSError,subprocess.SubprocessError):return None
+    identity['git_commit']=git('rev-parse','HEAD')
+    status=git('status','--porcelain')
+    identity['git_dirty']=bool(status) if status is not None else None
+    identity['gl']={key:cut.gpu.ctx.info.get(key) for key in ('GL_RENDERER','GL_VERSION','GL_VENDOR')}
+    if hasattr(os,'sched_getaffinity'):
+        try:identity['cpu_affinity']=sorted(os.sched_getaffinity(0))
+        except OSError:pass
+    try:identity['cgroup_mount_root_cpu_max']=Path('/sys/fs/cgroup/cpu.max').read_text().strip()
+    except OSError:pass
+    # Reuse the release identity's canonical digest primitives but do not call
+    # its build workflow; this trace has already frozen the exact six inputs.
+    sys.path.insert(0,str(root/'scripts'))
+    from build_identity import digest,canonical,engine_hashes
+    identity['engine_sha256']=hashlib.sha256(canonical(engine_hashes(root/'engine'))).hexdigest()
+    identity['diagnostic_sha256']={name:digest(root/'perf'/name) for name in ('bench_render_trace.py','render_scope_probe.py','bench_render_dependency.py')}
+    fonts={}
+    for bold,name in ((False,'body'),(True,'bold')):
+        face=cut.font(20,bold)
+        path=getattr(face,'path',None)
+        fonts[name]={'sha256':digest(Path(os.fsdecode(path))) if path and Path(os.fsdecode(path)).is_file() else None,
+                     'index':getattr(face,'index',None),'face':face.getname()}
+    identity['font_faces']=fonts
+    return identity
 
 
 def main():
@@ -82,7 +120,7 @@ def main():
             json.dump(dict(kind='instrumented_host_scopes',full_frame_count=count,windows=records,
                            renderer=cut.gpu.ctx.info.get('GL_RENDERER'),input_sha256=before,
                            terminal_flag=os.environ.get('MOTION_STUDIO_TERMINAL_FRAME','0'),
-                           environment=trace_environment()),stream,indent=2,sort_keys=True)
+                           environment=trace_environment(),identity=trace_identity(root,cut)),stream,indent=2,sort_keys=True)
             stream.write('\n')
         return
     cut.perf.reset()
@@ -121,6 +159,7 @@ def main():
         result['maxrss_native_units']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         result['maxrss_platform']=sys.platform
     except ImportError:pass
+    result['identity']=trace_identity(root,cut)
     with report.open('x',encoding='utf-8') as stream:
         stream.write(json.dumps(result,indent=2,sort_keys=True)+'\n')
 

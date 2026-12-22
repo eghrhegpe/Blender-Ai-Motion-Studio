@@ -99,6 +99,26 @@ class TerminalRenderTest(unittest.TestCase):
                     self.assertEqual(perf.get('gpu.terminal_frame_hit'),0,resource)
                     self.assertEqual(perf.get('gpu.scene_depth_build'),1,resource)
 
+    def test_scope_vertices_match_known_triangle_and_overlay(self):
+        from types import SimpleNamespace
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'perf'))
+        from render_scope_probe import ScopeRecorder, instrument_render, validate_scope_record
+        import render_plan
+        r=ScopeRecorder()
+        ids=tuple(id(getattr(gpu,k)) for k in ('mesh','matmesh','lines','vao','out','linesbuf'))
+        with patch.object(gpu,'_TERMINAL_FRAME_ENABLED',True):
+            with instrument_render(SimpleNamespace(gpu=gpu,render_plan=render_plan),r):
+                with r.scope('movie_frame'):
+                    first=self.terminal(self.layer).tobytes()
+                    second=self.terminal(self.layer).tobytes()
+        self.assertEqual(first,second)
+        self.assertEqual(ids,tuple(id(getattr(gpu,k)) for k in ('mesh','matmesh','lines','vao','out','linesbuf')))
+        validate_scope_record(r.summary(),perf.snapshot(),r.work)
+        # Exactly one real triangle in each pass, one 2-vertex base and one 2-vertex selected edge.
+        for label,vertices in (('gl.mesh.submit',3),('gl.material.submit',3),('gl.overlay_draw.submit',4),('gl.fullscreen.submit',3)):
+            self.assertEqual(r.work[label+'.vertices'],vertices,label)
+        self.assertEqual(perf.get('gpu.terminal_frame_hit'),1)
+
     def test_none_overlay_and_failure_invalidate(self):
         expected=self.generic().tobytes()
         with patch.object(gpu,'_TERMINAL_FRAME_ENABLED',True):
