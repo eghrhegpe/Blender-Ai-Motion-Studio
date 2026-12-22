@@ -44,15 +44,13 @@ html="""<!doctype html><html lang="zh-CN" data-layout-plan="""+web_plan.id+""" d
 <header><b>MOTION STUDIO　 /　 BLENDER</b><h1>"""+escape(L['title'])+"""</h1><button id="settingsToggle" class="settings-toggle" aria-expanded="false" aria-controls="playerSettings">播放设置</button><select id="jump" aria-label="跳转步骤"></select><span id="progress"></span></header>
 <main><div class="pair">
 <section><div class="bar"><strong>操作演示</strong><span id="clock"></span></div>
-<div class="demo"><video id="v" controls playsinline preload="metadata" poster="cover.jpg" src="lesson.mp4"></video><div id="coach" hidden>
-<small id="phase"></small><h2 id="challenge"></h2><div id="prompt"></div>
-<div id="meter"></div><span id="score"></span></div></div></section>
+<div class="demo"><video id="v" controls playsinline preload="metadata" poster="cover.jpg" src="lesson.mp4"></video></div></section>
 <section><div class="bar"><strong id="stateLabel">成品预览</strong>
 <button id="focusMode" aria-pressed="true">自动聚焦</button><button id="before">操作前</button><button id="after">操作后</button><button id="isolate" aria-pressed="false">单独看</button><button id="wire" aria-pressed="false">线框</button><button id="home">复位</button></div>
 <div class="stage"><canvas id="model" aria-label="三维模型，拖动旋转，滚轮缩放"></canvas>
 <span id="object"></span><span id="help" role="status">拖动旋转 · 滚轮缩放 · 双击复位</span></div></section></div>
 <input type="range" id="scrub" min="0" step=".001" value="0" aria-label="共享时间轴">
-<div class="controls"><button id="backFrame" title="上一帧（←）">−1 帧</button><button id="forwardFrame" title="下一帧（→）">+1 帧</button><button id="prev">上一步</button><button id="replay">重播本步</button><button id="nextstep">下一步</button><select id="pace" aria-label="暂停方式"><option>连续播放</option><option>每步暂停</option><option>逐键暂停</option><option selected>选边练习</option></select><button id="practiceJump">下一处练习</button><select id="rate" aria-label="速度">"""+presentation.rate_options_html()+"""</select>
+<div class="controls"><button id="backFrame" title="上一帧（←）">−1 帧</button><button id="forwardFrame" title="下一帧（→）">+1 帧</button><button id="prev">上一步</button><button id="replay">重播本步</button><button id="nextstep">下一步</button><select id="pace" aria-label="播放节奏">"""+presentation.pace_options_html()+"""</select><select id="rate" aria-label="速度">"""+presentation.rate_options_html()+"""</select>
 <strong id="current"></strong><code id="keys"></code></div>
 <div id="playerSettings" class="settings" role="dialog" aria-label="播放器设置" hidden>
  <div class="settings-head"><strong>播放设置</strong><button type="button" id="settingsClose" aria-label="关闭设置">关闭</button></div>
@@ -75,7 +73,6 @@ const pace=document.querySelector('#pace')
 let i=-1,locked=-1,cursor=0
 function resetCue(){cursor=stops.findIndex(x=>x>v.currentTime+.04);if(cursor<0)cursor=stops.length}
 v.addEventListener('seeked',resetCue)
-pace.onchange=()=>{cancelPractice();resetCue();pace.blur()}
 function courseShortcut(e){
  return !e.defaultPrevented&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&
   !document.querySelector('#exam[open]')&&
@@ -85,7 +82,7 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Space'&&courseShortcut(e)){e.preventDefault();if(!e.repeat)v.paused?v.play():v.pause()}
 })
 function playVideo(){v.play().catch(e=>{if(e.name!=='AbortError')throw e})}
-function go(j){cancelPractice();locked=-1;v.currentTime=+list[j].dataset.at+.001;playVideo()}
+function go(j){locked=-1;v.currentTime=+list[j].dataset.at+.001;playVideo()}
 list.forEach((el,j)=>el.onclick=()=>go(j))
 replay.onclick=()=>go(Math.max(0,i))
 nextstep.onclick=()=>i+1<list.length?go(i+1):v.play()
@@ -108,7 +105,7 @@ html+='</html>'
 if len(sys.argv)==4 and sys.argv[2]=="--transfer":
  from transfer import render
  test=render(out,Path(sys.argv[3]))
- html=html.replace('<button id="practiceJump">','<button id="transfer">迁移测试</button><button id="practiceJump">')
+ html=html.replace('<select id="rate"','<button id="transfer">迁移测试</button><select id="rate"')
  html+=f"""<dialog id="exam" style="background:#0c1419;width:96vw;height:94vh;border:1px solid #37515b;border-radius:16px;padding:0">
  <button id="returnCourse" style="position:absolute;right:12px;top:10px">返回课程</button>
  <iframe title="独立选边" style="width:100%;height:100%;border:0" srcdoc="{escape(test)}"></iframe></dialog>

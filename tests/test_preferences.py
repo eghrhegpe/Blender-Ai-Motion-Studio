@@ -87,6 +87,9 @@ class PlayerPreferencesTests(unittest.TestCase):
         self.assertIn("localStorage.getItem(PREFS_KEY)", self.js)
         self.assertIn("localStorage.setItem(PREFS_KEY", self.js)
         self.assertIn("prefs.loop", self.js)
+        self.assertIn("prefs.pace", self.js)
+        self.assertIn("PACES.includes(Number(raw.pace))", self.js)
+        self.assertIn("pace.value=String(prefs.pace)", self.js)
         self.assertIn("applyPrefs()", self.js)
         # Settings never touch course data, and shortcuts remain governed by existing handlers.
         self.assertNotIn("fetch(", self.js)
@@ -112,12 +115,35 @@ class PlayerPreferencesTests(unittest.TestCase):
         self.assertEqual(config["rates"], [item["value"] for item in presentation.RATES])
         self.assertEqual(config["defaults"]["uiSize"], presentation.DEFAULT_UI_SIZE)
         self.assertEqual(config["defaults"]["rate"], presentation.DEFAULT_RATE)
+        self.assertEqual(config["defaults"]["pace"], presentation.DEFAULT_PACE)
+        self.assertEqual(config["paces"], [0, 1, 2])
         for toggle in presentation.PREF_TOGGLES:
             self.assertEqual(config["defaults"][toggle["key"]], toggle["default"])
         # Every persisted key is handled by playback.js.
         for key in config["defaults"]:
             self.assertIn(key, self.js, key)
         self.assertIn('const PRESENTATION_SPEC="""+json.dumps(presentation.preferences_config()', self.page)
+
+    def test_playback_pacing_defaults_to_continuous_and_has_no_edge_drill_controls(self):
+        modes = ("连续播放", "每步暂停", "逐键暂停")
+        self.assertEqual(presentation.PACE_MODES, modes)
+        self.assertEqual(presentation.DEFAULT_PACE, 0)
+        options = ("<option value=\"0\" selected>连续播放</option>"
+                   "<option value=\"1\">每步暂停</option>"
+                   "<option value=\"2\">逐键暂停</option>")
+        self.assertEqual(presentation.pace_options_html(), options)
+        # The main viewer no longer offers edge-click drills or a per-step fallback.
+        self.assertIn("presentation.pace_options_html()", self.page)
+        self.assertIn('aria-label="播放节奏"', self.page)
+        for removed in ("选边练习", "practiceJump", 'id="coach"', "<option selected>选边练习</option>"):
+            self.assertNotIn(removed, self.page, removed)
+        for removed in ("practiceJump", "drills", "cancelPractice", "displayRound", "answerEdge",
+                        "pace.selectedIndex=1", "pace.selectedIndex===3"):
+            self.assertNotIn(removed, self.js, removed)
+        # Default and persisted index always fall back to continuous (index 0).
+        self.assertIn("pace:PACES.includes(Number(raw.pace))?Number(raw.pace):DEFAULT_PREFS.pace", self.js)
+        self.assertIn("pace.onchange=()=>{prefs.pace=Number(pace.value);resetCue();savePrefs();pace.blur()}", self.js)
+        self.assertNotIn("selectedIndex=1", self.js)
 
     def test_javascript_syntax_checks_cleanly(self):
         if not shutil.which("node"):

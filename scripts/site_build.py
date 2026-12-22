@@ -2617,7 +2617,7 @@ def render_presentation_preview(plan):
         </div>
       </div>
       <div class="pres-progressline" aria-hidden="true"><i></i></div>
-      <div class="pres-bar"><span class="pres-chip">−1 帧</span><span class="pres-chip">+1 帧</span><span class="pres-chip">上一步</span><span class="pres-chip">重播本步</span><span class="pres-chip primary">下一步</span><span class="pres-chip">每步暂停 ▾</span><span class="pres-chip">速度 {rate_spans}</span><span class="grow">拉长方块 · S → X → 1.4 → 回车</span><span class="pres-loop">单步循环：<span class="pres-loop-on">开</span><span class="pres-loop-off">关</span></span></div>
+      <div class="pres-bar"><span class="pres-chip">−1 帧</span><span class="pres-chip">+1 帧</span><span class="pres-chip">上一步</span><span class="pres-chip">重播本步</span><span class="pres-chip primary">下一步</span><span class="pres-chip">连续播放 ▾</span><span class="pres-chip">速度 {rate_spans}</span><span class="grow">拉长方块 · S → X → 1.4 → 回车</span><span class="pres-loop">单步循环：<span class="pres-loop-on">开</span><span class="pres-loop-off">关</span></span></div>
       <div class="pres-steps"><span class="pres-step"><b>01 添加方块</b><span>Shift+A → 网格 → 立方体</span></span><span class="pres-step"><b>02 压薄方块</b><span>S → Z → 0.3 → 回车</span></span><span class="pres-step active"><b>03 拉长方块</b><span>S → X → 1.4 → 回车</span></span></div>
       <p class="pres-foot">空格播放或暂停 · 左右方向键逐帧查看 · 黄色提示目标边，橙色为当前选区 · 此页为界面示意预览，不是视频截图</p>
     </div>

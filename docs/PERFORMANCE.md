@@ -195,7 +195,7 @@ LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless LP_NUM_THREADS=2 OPENBLAS_NUM_T
 
 | 约束 / 目标 | 可动的杠杆 | 预期与代价 |
 | --- | --- | --- |
-| 画面允许轻微变化 | 降低 4× 十字超采样、16-tap AO、32 blob 阴影，或 overlay 不再 2× 超采样回读（见下方限制 6） | 单帧估 30–50% 收益；必须重拍视觉基线（`test_focus/practice/transfer` 锁定帧）并显式确认 |
+| 画面允许轻微变化 | 降低 4× 十字超采样、16-tap AO、32 blob 阴影，或 overlay 不再 2× 超采样回读（见下方限制 6） | 单帧估 30–50% 收益；必须重拍视觉基线（`test_focus/transfer` 锁定帧）并显式确认 |
 | 画面必须逐字节不变 | 只做重复工作去重：操作栏复用、面角投影去重、网格组件池化、静态层预编译 | 已落地，剩余空间有限；静态 VBO 分离只降浏览器上传，不降成片 |
 | 想靠并行缩短单门构建 | 按帧分段多进程（`LP_NUM_THREADS=1`）+ ffmpeg 拼接；不同课程可并行（各有锁） | 单课分帧并行未实现；共享 VM 易互相抢核，需先独占实测 |
 | 只改了文案/标题 | 走 `frames <id> --frame ...` 草稿入口，不跑 `build` | 首次仍需导出校验，同快照复用为秒级 |
@@ -206,7 +206,7 @@ LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless LP_NUM_THREADS=2 OPENBLAS_NUM_T
 3. **P08 墙钟仍有噪声**：单次子进程导入时间受共享 4 核 CPU 影响；因此 P08 同时输出确定性的 `import_ops`（`film.data`、`history.scan_steps`）与 ops 斜率作为主证据。
 4. **夹具是合成数据**：文案长度、真实课程步数（skirt 76 步 / bow 78 步）比夹具大一个数量级；本轮在真实 cup preview 上验证了 page 与样张一致性，但全课程（尤其 skirt）导入期绝对耗时仍未完整重跑（此前 skirt preview 曾卡在 check 导入超时，属本轮之外）。
 5. **浏览器跟练页已实现静态 VBO 常驻、选区索引解耦与跨快照复用，但缓存仍未按字节限额且离线计划未编译**：静态层按静态物体 key 共享并懒上传常驻 VBO（见[性能日志](PERFORMANCE-LOG.md)），活动几何用顶点 VBO+索引缓冲，选区/反馈只改索引（选区零坐标上传，隔离/线框可 0 上传），杯课总上传字节较第四轮基线 -92.0%、合成大场景 -95.7%，188 张交互截图 0 像素差异；剩余限制：`sceneCache` 仍按 LRU=4 场景数而非字节预算、`sceneBytes` CPU 副本未释放、`pieceBytes` 是保守累计值、基础顶点缓存固定 8 项/8 MB、静态 VBO 仍是非索引展开数据、离线绘制计划预编译与 Indexed 静态层未做。
-6. **视觉保真约束下未动的渲染成本**：主通道 4× 十字超采样 + 16-tap AO + 32 blob 阴影循环（占单帧 `gpu.render` 85 ms 的大头），以及编辑态 overlay 2× 超采样回读（1920×1620 RGBA 回读 28 ms + PIL resize 20 ms，P07 测得 44 ms），改动会改变逐字节/固定帧号基线（`test_focus/practice/transfer` 锁定帧号 23/24/60/61/63/10374/10386），本轮未触碰；若业务允许"画面轻微变化"，这是下一个 30–50% 单帧收益来源，需要显式确认并重拍视觉基线。
+6. **视觉保真约束下未动的渲染成本**：主通道 4× 十字超采样 + 16-tap AO + 32 blob 阴影循环（占单帧 `gpu.render` 85 ms 的大头），以及编辑态 overlay 2× 超采样回读（1920×1620 RGBA 回读 28 ms + PIL resize 20 ms，P07 测得 44 ms），改动会改变逐字节/固定帧号基线（`test_focus/transfer` 锁定帧号 23/24/60/61/63/10374/10386），本轮未触碰；若业务允许"画面轻微变化"，这是下一个 30–50% 单帧收益来源，需要显式确认并重拍视觉基线。
 7. **未改的 hero/并行/share 分支**：`hero()` 165 帧仍逐帧完整渲染 3D 动画（渐变与文字是 2D，但 3D 相机/几何逐帧变化，仅缓存 `data(end)` 数据）；多进程渲染（需 `LP_NUM_THREADS=1` + 分帧段 + ffmpeg 拼接，且共享 VM 上易互相抢核）与 `engine/share.py --share` 并行化未实施；share 可选分支仍是 2–3 分钟量级。
 8. **GPU 顶点缓冲高水位**：网格、材质和选区缓冲都按需增长，不再受固定预留值限制。缓冲在进程内不缩小，极端密网格仍受实际内存与显存限制。
 9. **内存/调试开关边界**：`engine/gpu.py` 上传字节缓存与 `engine/film.py` 几何/拟合 LRU（各上限 6 份）会常驻保留最后若干份 payload/几何（约单帧网格量级）；`engine/page.py` 新增 `MOTION_STUDIO_VERIFY_SHOTS=1` 调试开关（默认关闭），仅用于人工复核每步成片尺寸。

@@ -85,6 +85,9 @@ RATES = (
     {"value": 1.25, "label": "1.25 ×"},
 )
 DEFAULT_RATE = 1
+# Playback rhythm. Continuous is the default; manual pause modes are opt-in only.
+PACE_MODES = ("连续播放", "每步暂停", "逐键暂停")
+DEFAULT_PACE = 0
 
 
 def color_css_vars(colors, prefix="--"):
@@ -102,10 +105,12 @@ def preferences_config():
     for toggle in PREF_TOGGLES:
         defaults[toggle["key"]] = toggle["default"]
     defaults["rate"] = DEFAULT_RATE
+    defaults["pace"] = DEFAULT_PACE
     return {
         "storageKey": PREF_STORAGE_KEY,
         "uiSizes": [item["id"] for item in UI_SIZES],
         "rates": [item["value"] for item in RATES],
+        "paces": list(range(len(PACE_MODES))),
         "defaults": defaults,
     }
 
@@ -120,6 +125,15 @@ def preferences_css():
 
 def rate_label(value):
     return next((item["label"] for item in RATES if item["value"] == value), f"{value:g} ×")
+
+
+def pace_options_html():
+    """Playback rhythm options; the first (continuous) option is the HTML default."""
+    out = []
+    for index, label in enumerate(PACE_MODES):
+        selected = " selected" if index == DEFAULT_PACE else ""
+        out.append(f'<option value="{index}"{selected}>{escape(label)}</option>')
+    return "".join(out)
 
 
 def rate_options_html():
