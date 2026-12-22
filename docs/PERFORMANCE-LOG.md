@@ -546,7 +546,7 @@ MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py c
 
 完整复现、实验代码及故障/边界回归保留在 [experiment/readback-pbo-r23 固定提交 ba78b6d](https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/commit/ba78b6d529222d68bab05bee31904a92d44db5a5)。主线仅记录结论，不引入探针、PBO 模式或运行时状态。基于 `bed13d9`，重新 Blender 4.3.2 导出、几何检查，三课 18 份冻结输入摘要前后一致。RGB 未命中后确有单叠加的机会为杯371/744、花器874/1167、裙1532/1923；其他像素消费者必须等待原始成图，不能跨帧直接重排。
 
-独立软件 EGL llvmpipe 同机单进程串行四路（D=直接读回、I=PBO立即取回、Q=RGB排队后绘制Overlay、P=RGB/RGBA分别排队），每课三段连续90帧、原缓存及R21开关不变，两个直接基线夹住候选；三课 810 对应 RGB 帧、全部生产操作计数及转移字节一致。结果为累计画面生产秒，不含哈希/序列化：
+独立软件 EGL llvmpipe 同机独立进程串行四路（D=直接读回、I=PBO立即取回、Q=RGB排队后绘制Overlay、P=RGB/RGBA分别排队），每课三段连续90帧、原缓存及R21开关不变，两个直接基线夹住候选；三课 810 对应 RGB 帧、全部生产操作计数及转移字节一致。结果为累计画面生产秒，不含哈希/序列化：
 
 | 课 | D1 | I | Q | P | D2 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
