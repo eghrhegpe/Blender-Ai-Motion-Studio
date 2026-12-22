@@ -15,6 +15,11 @@
       "id": "apparel",
       "title": "服饰织物",
       "description": "长方形或圆环起形，练比例编辑、折痕、镜像与材质"
+    },
+    {
+      "id": "daily",
+      "title": "日用品",
+      "description": "圆环与薄壳起形，练隔点选择、折痕与对称"
     }
   ]
 }
