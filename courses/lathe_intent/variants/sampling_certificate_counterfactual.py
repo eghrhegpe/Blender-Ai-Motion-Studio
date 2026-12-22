@@ -276,6 +276,102 @@ def real_nine_assessment():
     }
 
 
+def validator_adversarial_assessment():
+    """Run the strict scale-refined validator itself on the two-peak matrix.
+
+    Unlike `two_peak_experiment` (which constructs arbitrary candidate grids),
+    this executes the actual deterministic strategy: target-curvature seed grid,
+    residual bisection, then observed-peak-neighborhood refinement.  The
+    certificate must reject any case where the primary peak is missed.
+    """
+    surface = li.ShapeSpec(read_json(discover_intents()["drum_vessel"]))
+    start = surface.base_z + study.BOTTOM_MARGIN
+    stop = surface.top - study.TOP_MARGIN_ACCEPTANCE
+    secondary_z = round(start + 0.20, 6)
+    reference_zs = sample_zs(surface, study.REFERENCE_STEP_M, include_end=True)
+    rows = []
+
+    for half_width in HALF_WIDTHS_M:
+        for separation in SEPARATIONS_M:
+            primary_z = round(secondary_z - separation, 6)
+
+            class _TwoPeakProbe:
+                def error(self, z):
+                    return two_peak_profile(z, primary_z, secondary_z, half_width)
+
+                def radius(self, z):
+                    return float(surface.r(z)) + self.error(z)
+
+                def sample_errors(self, zs):
+                    return [self.error(z) for z in zs]
+
+            probe = _TwoPeakProbe()
+            seed_zs = study._curvature_seed_grid(surface, start, stop)
+            residual_zs, residual_evals = study._residual_refine(probe, surface, seed_zs)
+            refined_zs, added, refine_meta = study._peak_neighborhood_refine(
+                probe, start, stop, residual_zs)
+            errors = probe.sample_errors(refined_zs)
+            metrics = study.radial_metrics_from_errors(refined_zs, errors)
+            ref_errors = probe.sample_errors(reference_zs)
+            ref_metrics = study.radial_metrics_from_errors(reference_zs, ref_errors)
+            cert = study.coverage_certificate(surface, refined_zs, metrics, ref_metrics)
+            primary_fraction = max(
+                (bump(z, primary_z, half_width) for z in refined_zs), default=0.0) / AMPLITUDE_M
+            certified = bool(cert["feature_coverage_verified"])
+            hidden = primary_fraction < DETECTION_THRESHOLD
+            rows.append({
+                "half_width_m": half_width,
+                "separation_m": separation,
+                "primary_z": round(primary_z, 4),
+                "secondary_z": round(secondary_z, 4),
+                "seed_count": len(seed_zs),
+                "sample_count": len(refined_zs),
+                "evaluations": residual_evals + added,
+                "added_peak_points": refine_meta["added_points"],
+                "primary_detection_fraction": round(primary_fraction, 6),
+                "reference_peak_bracket_m": cert["reference_peak_bracket_m"],
+                "peak_location_delta_m": cert["peak_location_delta_m"],
+                "peak_value_delta_m": cert["peak_value_delta_m"],
+                "certified": certified,
+                "declared_scale_gap_ok": cert["declared_scale_gap_ok"],
+                "declared_scale_location_ok": cert["declared_scale_location_ok"],
+                "false_positive": bool(certified and hidden),
+                "fail_closed_hidden_peak": bool(not certified and hidden),
+            })
+    certified_rows = [row for row in rows if row["certified"]]
+    summary = {
+        "case_count": len(rows),
+        "certified": len(certified_rows),
+        "certified_and_primary_detected": sum(
+            1 for row in certified_rows
+            if row["primary_detection_fraction"] >= DETECTION_THRESHOLD),
+        "false_positives": sum(1 for row in rows if row["false_positive"]),
+        "fail_closed_hidden_peak": sum(
+            1 for row in rows if row["fail_closed_hidden_peak"]),
+        "min_primary_fraction_when_certified": (
+            min(row["primary_detection_fraction"] for row in certified_rows)
+            if certified_rows else None),
+        "by_half_width": {
+            str(w): {
+                "cases": sum(1 for row in rows if row["half_width_m"] == w),
+                "certified": sum(
+                    1 for row in rows if row["half_width_m"] == w and row["certified"]),
+                "false_positives": sum(
+                    1 for row in rows if row["half_width_m"] == w and row["false_positive"]),
+                "fail_closed_hidden_peak": sum(
+                    1 for row in rows
+                    if row["half_width_m"] == w and row["fail_closed_hidden_peak"]),
+            } for w in HALF_WIDTHS_M
+        },
+    }
+    return {"meta": {
+        "surface": "drum_vessel intent",
+        "reference_step_m": study.REFERENCE_STEP_M,
+        "peak_refine_step_m": study.PEAK_REFINE_STEP_M,
+        "note": "actual strict validator strategy; no reference peak used by strategy",
+    }, "summary": summary, "cases": rows}
+
+
 def build_report():
     return {
         "meta": {
@@ -291,6 +387,7 @@ def build_report():
         "two_peak_counterfactual": two_peak_experiment(),
         "worst_phase_gap_sweep": gap_sweep(),
         "real_nine_assessment": real_nine_assessment(),
+        "validator_adversarial_assessment": validator_adversarial_assessment(),
     }
 
 
@@ -305,6 +402,11 @@ def main(argv=None):
     for name, item in summary.items():
         print(f"[certificate] {name}: accepted={item['certified_or_accepted']} "
               f"false_positive={item['false_positives']}")
+    adversarial = report["validator_adversarial_assessment"]["summary"]
+    print("[certificate] validator adversarial: "
+          f"certified={adversarial['certified']}/{adversarial['case_count']} "
+          f"false_positive={adversarial['false_positives']} "
+          f"fail_closed_hidden={adversarial['fail_closed_hidden_peak']}")
     assessment = report["real_nine_assessment"]
     if assessment.get("available"):
         print("[certificate] real nine max bracket="

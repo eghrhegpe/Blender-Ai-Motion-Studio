@@ -559,3 +559,4 @@ python3 tests/test_feedback_stability.py
 
 - 新策略比固定 0.001 m 参考少约 **4.5×** 样本点、约 **3×** 探测次数，同时九形状真实 Blender geometry 仍为 9/9；`sampled_pass 9/9`、`refined_pass 9/9`、`pressure_0.005 9/9`、`pressure_0.001 8/9` 均保持不变。
 - 合成亚步长实验中，新策略对 4/2/1/0.6/0.4 mm 半宽凸起均捕获满幅峰值（因为峰值邻域种子附近被局部加密到 0.25 mm）；这仍不构成任意位置/任意窄缺陷的数学保证，证书边界以 `COVERAGE_SCOPE` 为准。
+- 双峰对抗复核直接执行新验证器（目标曲率种子 → 残差二分 → 观测峰值邻域加密；24 个半宽/峰间距组合）：12 个通过严格证书的 case **全部**主峰检出 100%，**0 假阳性**；12 个隐藏主峰 case 被严格证书 **fail-closed**（例如 1 mm 半宽、2 mm 峰间距时主峰检出 0，证书拒绝发证）。完整结果在 `variants/sampling_certificate_counterfactual_evidence.json` 的 `validator_adversarial_assessment`。
