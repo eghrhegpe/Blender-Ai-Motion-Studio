@@ -11,6 +11,7 @@ import math
 import sys
 from pathlib import Path
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 EPS = 1e-6
 
@@ -45,17 +46,24 @@ def open_shell(dims, opening, thickness, name, even=True):
     bpy.context.view_layer.update()
     return ob
 
-def derive_drawer(cabinet, name):
+def derive_rotated_shell(cabinet, name, scale, thickness):
+    """Independent native shell copy; rotate before resizing in world axes."""
+
     select(cabinet)
     bpy.ops.object.duplicate(linked=False)
     drawer = bpy.context.object
     drawer.name = name
-    bpy.ops.transform.rotate(value=-math.pi/2,orient_axis="X",orient_type="GLOBAL")
-    bpy.ops.transform.resize(value=(.36/.44,.34/.50,.21/.40),orient_type="GLOBAL")
+    bpy.ops.transform.rotate(value=-math.pi/2,orient_axis="X",orient_type="GLOBAL",
+                             constraint_axis=(True,False,False))
+    bpy.ops.transform.resize(value=scale,orient_type="GLOBAL")
     bpy.ops.object.transform_apply(location=False,rotation=True,scale=True)
-    drawer.modifiers[0].thickness = .02
+    drawer.modifiers[0].thickness = thickness
     bpy.context.view_layer.update()
     return drawer
+
+def derive_drawer(cabinet, name):
+    return derive_rotated_shell(cabinet, name, (.36/.44,.34/.50,.21/.40), .02)
+
 
 def evaluate(ob):
     bpy.context.view_layer.update()
@@ -78,6 +86,27 @@ def evaluate(ob):
         b.free()
         ev.to_mesh_clear()
 
+def opening_depth(ob, direction):
+    """First surface from the intended opening, measured inward from outer plane."""
+    ev=ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me=ev.to_mesh()
+    b=bmesh.new()
+    try:
+        b.from_mesh(me)
+        b.transform(ob.matrix_world)
+        axis=Vector(direction)
+        plane=max(v.co.dot(axis) for v in b.verts)
+        center=Vector([(min(v.co[i] for v in b.verts)+max(v.co[i] for v in b.verts))/2
+                       for i in range(3)])
+        origin=center+axis*(plane+.01-center.dot(axis))
+        hit=BVHTree.FromBMesh(b).ray_cast(origin,-axis,2.)[0]
+        assert hit is not None, "missing inner floor/back"
+        return plane-hit.dot(axis)
+    finally:
+        b.free()
+        ev.to_mesh_clear()
+
+
 def close_vec(actual,expected):
     return len(actual)==len(expected) and all(abs(a-b)<=EPS for a,b in zip(actual,expected))
 
@@ -99,7 +128,7 @@ def main():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
     cabinet_axes=[[-.22,-.19,.19,.22],[-.2,.17,.2],[-.25,-.22,.22,.25]]
-    drawer_axes=[[-.18,-.16,.16,.18],[-.17,-.15,.15,.17],[-.105,.085,.105]]
+    drawer_axes=[[-.18,-.16,.16,.18],[-.17,-.15,.15,.17],[-.105,-.085,.105]]
     expected_cabinet_volume=.44*.40*.50-.38*.37*.44
     expected_drawer_volume=.36*.34*.21-.32*.30*.19
     sources=[]
@@ -109,13 +138,27 @@ def main():
         baseline=evaluate(c)
         d=derive_drawer(c,"drawer_"+label)
         cabinet=evaluate(c);drawer=evaluate(d)
-        assert baseline==cabinet, "drawer changes must not alter source cabinet"
+        cabinet_depth=opening_depth(c,(0,-1,0))
+        drawer_depth=opening_depth(d,(0,0,1))
+        assert cabinet_depth>.2 and drawer_depth>.1, "opening points the wrong way"
+        cabinet["opening_depth_m"]=cabinet_depth
+        drawer["opening_depth_m"]=drawer_depth
+        assert baseline=={k:v for k,v in cabinet.items() if k!="opening_depth_m"}, "drawer changes must not alter source cabinet"
         assert c.data!=d.data and len(c.data.polygons)==len(d.data.polygons)==5
         assert math.isclose(c.modifiers[0].thickness,.03,abs_tol=EPS)
         assert math.isclose(d.modifiers[0].thickness,.02,abs_tol=EPS)
         if even:
             exact_shell(cabinet,[.44,.40,.50],cabinet_axes,expected_cabinet_volume)
             exact_shell(drawer,[.36,.34,.21],drawer_axes,expected_drawer_volume)
+            assert abs(cabinet_depth-.37)<EPS
+            assert abs(drawer_depth-.19)<EPS
+            bad=d.copy()
+            bpy.context.collection.objects.link(bad)
+            bad.rotation_euler.y=math.pi
+            bpy.context.view_layer.update()
+            assert close_vec(evaluate(bad)["dims"],drawer["dims"])
+            assert opening_depth(bad,(0,0,1))<EPS, "upside-down shell was accepted"
+            bpy.data.objects.remove(bad,do_unlink=True)
         else:
             # Negative control: stock defaults are NOT constant-thickness.
             assert close_vec(cabinet["dims"],[.44,.40,.50])

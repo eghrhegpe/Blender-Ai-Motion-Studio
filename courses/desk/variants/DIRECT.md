@@ -56,3 +56,4 @@ python courses/desk/variants/direct_route.py --cabinet-width 0.50 /tmp/desk-wide
 - 实验 C 只验证了办公桌宽度参数派生；尚未把生成器扩展到床头柜/书架等不同抽屉数量的命名与装配合同。
 - 教学效果仍需人工评价；本变体只证明几何、共享网格、独立位置和原生回放等价。
 - 正式 `desk.json` 及其发布产物未改动；是否替换正式课程需要结合教学评价另行决定。
+柜壳复用及为何保留直建为推荐路线见 [旋转复用与实体化顺序实验](ROTATED-REUSE.md)。
