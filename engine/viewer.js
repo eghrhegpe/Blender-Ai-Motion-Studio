@@ -7,7 +7,9 @@ function show(n,pose){
  viewport.load(n,pose)
 }
 const viewport=gl&&(()=>{
- const [pieces,frames]=geometry, program=gl.createProgram()
+ const [pieces,frames]=geometry
+ let program,uniforms,dynamicIndexBuffer,ready=false
+ const bound={buffer:null,index:null}
  function shader(type,source){
   const s=gl.createShader(type)
   gl.shaderSource(s,'#version 300 es\n'+source)
@@ -15,7 +17,9 @@ const viewport=gl&&(()=>{
   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
   gl.attachShader(program,s)
  }
- shader(gl.VERTEX_SHADER,`
+ function initGpu(){
+  program=gl.createProgram()
+  shader(gl.VERTEX_SHADER,`
  layout(location=0) in vec3 pos;
  uniform vec3 center,r,u,eye,scale;
  uniform vec2 pan;
@@ -26,7 +30,7 @@ const viewport=gl&&(()=>{
    gl_Position=vec4(q.xy+pan,q.z,1.);
    gl_PointSize=6.;
  }`)
- shader(gl.FRAGMENT_SHADER,`
+  shader(gl.FRAGMENT_SHADER,`
  precision highp float;
  in vec3 point;
  uniform vec3 tint,eye;
@@ -41,12 +45,17 @@ const viewport=gl&&(()=>{
   }
   color=vec4(light*tint,opacity);
  }`)
- gl.linkProgram(program)
- if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
- gl.useProgram(program)
- const uniforms={}
+  gl.linkProgram(program)
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+  gl.useProgram(program)
+  uniforms={}
+  dynamicIndexBuffer=gl.createBuffer()
+  gl.enableVertexAttribArray(0)
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.polygonOffset(1,1)
+  ready=true
+ }
+ function canDraw(){return ready&&!gl.isContextLost()}
  const loc=k=>Object.hasOwn(uniforms,k)?uniforms[k]:uniforms[k]=gl.getUniformLocation(program,k)
- const dynamicIndexBuffer=gl.createBuffer(), bound={buffer:null,index:null}
  function useBuffer(buffer){
   if(buffer===bound.buffer)return
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
@@ -58,8 +67,6 @@ const viewport=gl&&(()=>{
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffer)
   bound.index=buffer
  }
- gl.enableVertexAttribArray(0)
- gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.polygonOffset(1,1)
  let az,el,zoom,pan,frame,center,radius,batches=[],staticPart=null,plan=[],wire=false,solo=false
  const stats={loads:0,cacheHits:0,builds:0,sceneBuilds:0,sceneHits:0,uploads:0,uploadBytes:0,
   uploadBytesMax:0,staticUploads:0,staticUploadBytes:0,dynamicUploads:0,dynamicUploadBytes:0,
@@ -89,9 +96,18 @@ const viewport=gl&&(()=>{
    stats.pieceBoundsBuilds++
    const lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
    for(const p of base)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
-   pos={lo,hi,tris:new WeakMap(),edges:new WeakMap()}
+   pos={lo,hi}
    positionCache.set(base,pos)
   }
+  const g={base,edges,tris,pos,lo:pos.lo,hi:pos.hi}
+  pieceCache.set(row,g);return g
+ }
+ function flatPieceData(key){
+  const g=pieceData(key)
+  if(g.triFlat)return g
+  const {base,edges,tris,pos}=g
+  pos.tris??=new WeakMap()
+  pos.edges??=new WeakMap()
   let triFlat=pos.tris.get(tris)
   if(!triFlat){
    stats.pieceTriBuilds++
@@ -122,15 +138,14 @@ const viewport=gl&&(()=>{
    notePeak()
    pos.edges.set(edges,edgeFlat)
   }
-  const g={base,edges,tris,triFlat,edgeFlat,lo:pos.lo,hi:pos.hi}
-  pieceCache.set(row,g);return g
+  g.triFlat=triFlat;g.edgeFlat=edgeFlat;return g
  }
  function sceneData(key,objects){
   if(!objects.length)return {tri:new Float32Array(0),edge:new Float32Array(0),hasBounds:false,lo:null,hi:null}
   const cached=sceneCache.get(key)
   if(cached){sceneCache.delete(key);sceneCache.set(key,cached);stats.sceneHits++;return cached}
   stats.sceneBuilds++
-  const gs=objects.map(([k])=>pieceData(k))
+  const gs=objects.map(([k])=>flatPieceData(k))
   let triLen=0,edgeLen=0,lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
   for(const g of gs){
    triLen+=g.triFlat.length;edgeLen+=g.edgeFlat.length
@@ -238,14 +253,25 @@ const viewport=gl&&(()=>{
  let surface,targets3d=[],result,assistView
  let wide=0,baseDepth=1,buffered=null
  canvas.addEventListener('webglcontextlost',event=>{
-  if(event?.preventDefault)event.preventDefault()
+  event.preventDefault()
+  ready=false;press=null
+  program=null;uniforms={};dynamicIndexBuffer=null
   buffered=null;bound.buffer=null;bound.index=null
+  staticPart=null;batches=[];plan=[]
   for(const scene of sceneCache.values()){scene.buffer=null;scene.gpuBytes=0}
   for(const entry of baseCache)entry.buffer=null
-  baseCache.length=0;overrideBuffer=null;overrideVerts=null;lastIndex=null
+  baseCache.length=0;overrideBuffer=null;overrideVerts=null;lastIndex=null;lastIndexType=0
   stats.staticGpuBytes=0;stats.vertexCacheBytes=0
+  assist.clear()
+  btn('help').textContent='3D 视图暂不可用，等待恢复'
+ })
+ canvas.addEventListener('webglcontextrestored',()=>{
+  initGpu()
+  if(frame)load(...frame)
+  else reset()
  })
  function travel(f,force=false){
+  if(!canDraw()||!frame)return
   const [n,pose]=frame
   if(!auto||!pose||!center)return
   const next=cameraAt(steps,n,f,reduced.matches)
@@ -279,6 +305,7 @@ const viewport=gl&&(()=>{
  function load(n,pose){
   stats.loads++
   frame=[n,pose]
+  if(!canDraw())return
   targets3d=[];result=null
   assistView=null
   assist.clear()
@@ -410,7 +437,7 @@ const viewport=gl&&(()=>{
  }
  const colors=[[.76,.83,.87],[.48,.93,.85],[1,.65,.27],[.08,.16,.19],[1,.54,.13],[1,.74,.32],[.68,.81,.89],[.67,.85,.94],[1,.92,.28],[.08,.97,.72]]
  function draw(){
-  if(!center)return
+  if(!canDraw()||!center)return
   const w=canvas.width,h=canvas.height,s=Math.sin(az),c=Math.cos(az),g=Math.cos(el),t=Math.sin(el)
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
   gl.uniform3fv(loc('center'),center);gl.uniform2fv(loc('pan'),pan)
@@ -478,18 +505,20 @@ const viewport=gl&&(()=>{
   canvas.width=canvas.clientWidth*d;canvas.height=canvas.clientHeight*d;draw()
  }).observe(canvas)
  canvas.oncontextmenu=e=>e.preventDefault()
- canvas.onpointerleave=()=>assist.leave()
+ canvas.onpointerleave=()=>{if(canDraw())assist.leave()}
  let press
  canvas.onpointercancel=()=>{press=null}
  canvas.onpointerup=e=>{
   const click=press&&press.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)<5
   press=null
-  if(click&&exercise)answerEdge(assist.pick(e.offsetX,e.offsetY))
+  if(canDraw()&&click&&exercise)answerEdge(assist.pick(e.offsetX,e.offsetY))
  }
  canvas.onpointerdown=e=>{
+  if(!canDraw())return
   press=exercise&&e.button===0&&!e.shiftKey?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
   assist.leave();canvas.setPointerCapture(e.pointerId)}
  canvas.onpointermove=e=>{
+  if(!canDraw())return
   if(!canvas.hasPointerCapture(e.pointerId)){
    if(e.pointerType==='mouse'&&!e.buttons)assist.hover(e.offsetX,e.offsetY)
    return
@@ -510,6 +539,7 @@ const viewport=gl&&(()=>{
   this.setAttribute('aria-pressed',auto=!auto)
   zoom=1;pan=[0,0];load(...frame)
  }
+ initGpu()
  reset()
  return {load,travel,reset,replacePiece,stats}
 })()

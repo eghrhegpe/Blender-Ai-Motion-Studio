@@ -608,6 +608,102 @@ def test_shared_piece_components(page):
     assert changed_tri == [1,0,0,1,1,0,0,1,0] + first[9:]
     assert shifted == [x+5 if i%3 == 0 else x for i,x in enumerate(first)]
 
+def test_active_and_bounds_only_never_expand_mesh(page):
+    """Only the static scene path consumes expanded triangle and edge positions."""
+    result = page.evaluate("""() => {
+      const focus = document.querySelector('#focusMode')
+      if (focus.getAttribute('aria-pressed') === 'true') focus.click()
+      exercise = null
+      const k1='__bounds_only__', k2='__indexed_only__'
+      const edge = [[0,1],[1,2],[2,0]], tri = [[0,1,2,0]]
+      viewport.replacePiece(k1, [[[0,0,0],[1,0,0],[0,1,0]],edge,tri])
+      viewport.replacePiece(k2, [[[2,0,0],[3,0,0],[2,1,0]],edge,tri])
+      const frames=geometry[1], original=frames.length
+      frames.push([[k1,'a']],[[k2,'b']])
+      const stats=() => {
+        const s=viewport.stats
+        return [s.pieceBoundsBuilds,s.pieceTriBuilds,s.pieceEdgeBuilds,s.pieceFlatBytes]
+      }
+      const before=stats(), delta=()=>stats().map((n,j)=>n-before[j])
+      try {
+        show(original+1, [0,original+1,original+2,null,null])
+        const active=delta()
+        show(original+1,null)
+        return [active,delta()]
+      } finally { frames.splice(original) }
+    }""")
+    assert result == [[2,0,0,0],[2,1,1,108]], result
+
+
+def test_webgl_context_restores_last_requested_pose(page):
+    """Force a real GL context reset, seek during loss, then compare the restored pixels."""
+    page.emulate_media(reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.evaluate("""() => {
+      v.pause()
+      for (const id of ['wire','isolate']) {
+        const control=document.querySelector('#'+id)
+        if (control.getAttribute('aria-pressed') !== 'true') control.click()
+      }
+      const visible=ir.track.filter(p=>p[2]>0 &&
+        p[0] < ir.steps[p[1]].start+ir.steps[p[1]].length)
+      window.__restoreFrames=[visible[0][0],visible.at(-1)[0]]
+      window.__testContext=gl.getExtension('WEBGL_lose_context')
+    }""")
+    assert page.evaluate("Boolean(window.__testContext)"), "WEBGL_lose_context extension is unavailable"
+    assert page.evaluate("__restoreFrames[0] !== __restoreFrames[1]"), "fixture needs two poses"
+    page.evaluate("present(__restoreFrames[1])")
+    page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+    expected = page.locator("#model").screenshot()
+    page.evaluate("present(__restoreFrames[0])")
+    page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+    assert page.locator("#model").screenshot() != expected, "different poses must visibly differ"
+    page.evaluate("""() => {
+      canvas.addEventListener('webglcontextlost', () => window.__testLost=true, {once:true})
+      canvas.addEventListener('webglcontextrestored', () => window.__testRestored=true, {once:true})
+      window.__testContext.loseContext()
+    }""")
+    page.wait_for_function("window.__testLost && gl.isContextLost()")
+    assert "等待恢复" in page.locator("#help").inner_text()
+    assert page.evaluate("viewport.stats.vertexCacheBytes === 0 && viewport.stats.staticGpuBytes === 0")
+    lost_uploads = page.evaluate("viewport.stats.uploads")
+    page.evaluate("present(__restoreFrames[1])")
+    assert page.evaluate("viewport.stats.uploads") == lost_uploads, "must not upload to a lost context"
+    page.evaluate("window.__testContext.restoreContext()")
+    page.wait_for_function("window.__testRestored && !gl.isContextLost()")
+    page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+    assert page.evaluate("viewport.stats.uploads") > lost_uploads, "restore must re-upload buffers"
+    assert page.evaluate("gl.getError() === gl.NO_ERROR")
+    assert page.evaluate("displayed === __restoreFrames[1]")
+    assert "等待恢复" not in page.locator("#help").inner_text()
+    assert page.locator("#model").screenshot() == expected
+    for control in ("wire", "isolate"):
+        assert page.locator("#"+control).get_attribute("aria-pressed") == "true"
+
+    # A restore in the actual empty scene should not upload geometry yet.
+    page.evaluate("""() => {
+      const empty=ir.track.find(p=>p[2]===0)
+      if(!empty)throw Error("fixture needs an empty pose")
+      present(empty[0])
+      window.__testLost=window.__testRestored=false
+      canvas.addEventListener('webglcontextlost', () => window.__testLost=true, {once:true})
+      canvas.addEventListener('webglcontextrestored', () => window.__testRestored=true, {once:true})
+      window.__testContext=gl.getExtension('WEBGL_lose_context')
+      window.__testContext.loseContext()
+    }""")
+    page.wait_for_function("window.__testLost && gl.isContextLost()")
+    empty_uploads = page.evaluate("viewport.stats.uploads")
+    page.evaluate("window.__testContext.restoreContext()")
+    page.wait_for_function("window.__testRestored && !gl.isContextLost()")
+    assert page.evaluate("viewport.stats.uploads") == empty_uploads
+    assert page.locator("#object").inner_text() == "空场景"
+    page.evaluate("present(__restoreFrames[1])")
+    page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+    assert page.locator("#model").screenshot() == expected
+    assert not errors, errors
+
+
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
@@ -632,5 +728,11 @@ if __name__ == "__main__":
         test_dense_blind_pick(page)
         test_dense_blind_projection_reuse(page)
         test_shared_piece_components(page)
+        page.goto(args.html.resolve().as_uri())
+        page.wait_for_function("initialized && gl")
+        test_active_and_bounds_only_never_expand_mesh(page)
+        page.goto(args.html.resolve().as_uri())
+        page.wait_for_function("initialized && gl")
+        test_webgl_context_restores_last_requested_pose(page)
         browser.close()
     print("Keyboard ownership and resident WebGL pose OK")
