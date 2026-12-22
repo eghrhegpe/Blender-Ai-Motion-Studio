@@ -68,6 +68,7 @@ def release_row(folder, version):
 
 CATALOG = "catalog.json"
 SELECTION_FILE = "selection.json"
+JUDGMENT_FILE = "judgment.json"
 UNCATEGORIZED = ("uncategorized", "未分类", "")
 
 
@@ -216,6 +217,8 @@ def load_selection(courses_dir, cid):
         raise ValueError("selection.json: schema must be 1 and course must match its folder")
     if not _selection_text(data.get("title")) or not _selection_text(data.get("lead")):
         raise ValueError("selection.json: title and lead are required")
+    if not _selection_text(data.get("entry")) or not _selection_text(data.get("combine")):
+        raise ValueError("selection.json: entry (index label) and combine (non-exclusive note) are required")
     methods = data.get("methods")
     if not isinstance(methods, list) or not methods:
         raise ValueError("selection.json: methods must be a non-empty list")
@@ -245,6 +248,159 @@ def load_selection(courses_dir, cid):
                 or row.get("method") not in ids:
             raise ValueError("selection.json: each decision needs question, then and a known method id")
     return data
+
+
+def judgment_coverage(lesson, judgment):
+    """How many lesson chapters carry a judgment card (the expert-layer coverage number)."""
+    chapters = lesson.get("chapters") if isinstance(lesson, dict) else None
+    chapters = chapters if isinstance(chapters, list) else []
+    if not isinstance(judgment, dict):
+        return {"chapters": len(chapters), "cards": 0, "covered": 0, "coverage": 0.0,
+                "mutants": 0}
+    total = len(chapters)
+    covered = {card["chapter"] for card in judgment["cards"] if 1 <= card["chapter"] <= total}
+    mutants = {failure["mutant"] for card in judgment["cards"] for failure in card["failures"]}
+    return {"chapters": total, "cards": len(judgment["cards"]), "covered": len(covered),
+            "coverage": round(len(covered) / total, 4) if total else 0.0, "mutants": len(mutants)}
+
+
+def load_judgment(courses_dir, cid):
+    """Read and shape-check ``courses/<cid>/judgment.json``; None when the file is absent.
+
+    Judgment cards are the expert layer beside the lesson source: for a chapter they
+    record the precondition gate, the observable signals, the decision (plus rejected
+    alternatives) and the failure -> diagnosis -> repair rows. Each failure names a
+    negative mutant that ``scripts/judgment_gate.py`` must catch. Optional: a course
+    without the file stays unchanged; a malformed file raises ValueError.
+    """
+    path = Path(courses_dir) / cid / JUDGMENT_FILE
+    if not path.is_file():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("schema") != 1 or data.get("course") != cid:
+        raise ValueError("judgment.json: schema must be 1 and course must match its folder")
+    if not _selection_text(data.get("title")) or not _selection_text(data.get("lead")):
+        raise ValueError("judgment.json: title and lead are required")
+
+    def text_list(value, where):
+        if not (isinstance(value, list) and value and all(_selection_text(x) for x in value)):
+            raise ValueError(f"judgment.json: {where} must be a non-empty list of text items")
+
+    cards = data.get("cards")
+    if not isinstance(cards, list) or not cards:
+        raise ValueError("judgment.json: cards must be a non-empty list")
+    ids, chapters = set(), set()
+    for card in cards:
+        if not isinstance(card, dict) or not all(_selection_text(card.get(k)) for k in ("id", "chapter_title")):
+            raise ValueError("judgment.json: each card needs id and chapter_title")
+        where = f"card {card['id']}"
+        if card["id"] in ids:
+            raise ValueError("judgment.json: duplicate card id")
+        ids.add(card["id"])
+        chapter = card.get("chapter")
+        if isinstance(chapter, bool) or not isinstance(chapter, int) or chapter < 1:
+            raise ValueError(f"judgment.json: {where} chapter must be a positive integer")
+        if chapter in chapters:
+            raise ValueError(f"judgment.json: chapter {chapter} has more than one card")
+        chapters.add(chapter)
+        for field in ("gate", "signal", "transfer"):
+            text_list(card.get(field), f"{where} {field}")
+        decisions = card.get("decisions")
+        if not isinstance(decisions, list) or not decisions:
+            raise ValueError(f"judgment.json: {where} needs non-empty decisions")
+        for row in decisions:
+            if not isinstance(row, dict) or not all(_selection_text(row.get(k)) for k in ("if", "then", "why")):
+                raise ValueError(f"judgment.json: {where} each decision needs if, then and why")
+        alternatives = card.get("alternatives")
+        if not isinstance(alternatives, list) or not alternatives:
+            raise ValueError(f"judgment.json: {where} needs non-empty alternatives")
+        for row in alternatives:
+            if not isinstance(row, dict) or not all(_selection_text(row.get(k)) for k in ("alternative", "rejected")):
+                raise ValueError(f"judgment.json: {where} each alternative needs alternative and rejected")
+        failures = card.get("failures")
+        if not isinstance(failures, list) or not failures:
+            raise ValueError(f"judgment.json: {where} needs non-empty failures")
+        seen_mutants = set()
+        for row in failures:
+            if not isinstance(row, dict) or not all(_selection_text(row.get(k)) for k in ("mutant", "symptom", "diagnose", "repair")):
+                raise ValueError(f"judgment.json: {where} each failure needs mutant, symptom, diagnose and repair")
+            if row["mutant"] in seen_mutants:
+                raise ValueError(f"judgment.json: {where} duplicate mutant {row['mutant']}")
+            seen_mutants.add(row["mutant"])
+        probe = card.get("probe")
+        if probe is not None:
+            if not isinstance(probe, dict) or set(probe) != {"after_chapter", "object", "boundary_loop"}:
+                raise ValueError(f"judgment.json: {where} probe needs after_chapter, object and boundary_loop")
+            after = probe["after_chapter"]
+            if isinstance(after, bool) or not isinstance(after, int) or after < 1 or not _selection_text(probe["object"]):
+                raise ValueError(f"judgment.json: {where} probe after_chapter must be >= 1 and object text")
+            loop = probe["boundary_loop"]
+            if not isinstance(loop, dict) or set(loop) != {"edges", "span_axis", "span", "tol"}:
+                raise ValueError(f"judgment.json: {where} boundary_loop needs edges, span_axis, span and tol")
+            if isinstance(loop["edges"], bool) or not isinstance(loop["edges"], int) or loop["edges"] < 3:
+                raise ValueError(f"judgment.json: {where} boundary_loop.edges must be an integer >= 3")
+            if loop["span_axis"] not in ("X", "Y", "Z"):
+                raise ValueError(f"judgment.json: {where} boundary_loop.span_axis must be X, Y or Z")
+            for key in ("span", "tol"):
+                value = loop[key]
+                if isinstance(value, bool) or not isinstance(value, (int, float)) or not value > 0:
+                    raise ValueError(f"judgment.json: {where} boundary_loop.{key} must be positive")
+    return data
+
+
+def resolved_selection(courses_dir, cid, displays=None, metas=None):
+    """Selection source plus stats / display names derived from the course files.
+
+    Every number is recomputed here from the referenced course JSON
+    (``selection_stats``); the selection source itself never carries counts, so it
+    cannot drift from the lesson files. Returns None when the course has no
+    selection.json. Raises if a referenced course source is missing or malformed.
+    """
+    selection = load_selection(courses_dir, cid)
+    if selection is None:
+        return None
+    displays = displays or {}
+    metas = metas or {}
+    courses_dir = Path(courses_dir)
+    resolved = dict(selection)
+    rows = []
+    for method in selection["methods"]:
+        row = dict(method)
+        target = method.get("course")
+        if target:
+            path = courses_dir / target / f"{target}.json"
+            lesson = json.loads(path.read_text(encoding="utf-8"))
+            row["stats"] = selection_stats(lesson)
+            title = lesson.get("title")
+            row["display"] = displays.get(target) or (title.strip() if isinstance(title, str) and title.strip() else target)
+            row["visible"] = not metas.get(target, {}).get("hidden", False)
+        rows.append(row)
+    resolved["methods"] = rows
+    return resolved
+
+
+def selection_contrast(resolved):
+    """Recommended method vs the first repository-backed alternative (for entry cards)."""
+    methods = resolved.get("methods") if isinstance(resolved, dict) else None
+    if not isinstance(methods, list):
+        return None
+    recommended = next((m for m in methods if m.get("recommended") is True), None)
+    alternative = next((m for m in methods
+                        if m.get("course") and m.get("recommended") is not True and isinstance(m.get("stats"), dict)), None)
+    if recommended is None or alternative is None or not isinstance(recommended.get("stats"), dict):
+        return None
+    return {"recommended": recommended, "alternative": alternative}
+
+
+def contrast_sentence(contrast):
+    """Plain-text 'A 49 步 · 手动选点 2 步 6 点；B 64 步 · 手动选点 9 步 44 点' phrase."""
+    if not contrast:
+        return ""
+    bits = []
+    for method in (contrast["recommended"], contrast["alternative"]):
+        stats = method["stats"]
+        bits.append(f'{method["name"]} {stats["steps"]} 步 · 手动选点 {stats["vert_steps"]} 步 {stats["vert_targets"]} 点')
+    return "；".join(bits)
 
 
 def release_folders(dest):

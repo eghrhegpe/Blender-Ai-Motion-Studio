@@ -533,6 +533,13 @@ details summary{cursor:pointer;font-weight:600}details ol{margin:.5rem 0 .2rem}
 .pager a{font-weight:600}
 a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.anchor:focus-visible{color:var(--link);text-decoration:underline}
 :target{scroll-margin-top:1rem}
+.method-callout{border:1px solid var(--link);border-radius:.6rem;background:var(--th);padding:.55rem .85rem;margin:.8rem 0}
+.method-callout a{font-weight:700}
+.method-entry{border-left:3px solid var(--link);border-radius:0 .4rem .4rem 0;background:var(--surface2);padding:.35rem .7rem;margin-top:.2rem}
+.method-entry a{font-weight:700}
+.method-combine{border-left:3px solid var(--lead);background:var(--surface2);color:var(--soft);padding:.3rem .8rem;border-radius:0 .4rem .4rem 0}
+.method-selection table th[scope=row]{min-width:8.5rem}
+@media(max-width:640px){.method-selection table,.method-selection thead,.method-selection tbody,.method-selection tr,.method-selection th,.method-selection td{display:block;width:auto}.method-selection table{overflow:visible;font-size:.95rem}.method-selection thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.method-selection tbody tr{border:1px solid var(--line2);border-radius:.7rem;background:var(--surface);margin:.8rem 0;padding:.5rem .8rem}.method-selection tbody th{background:none;border:0;border-bottom:1px solid var(--line);padding:.15rem 0 .45rem;font-size:1.05rem}.method-selection tbody td{border:0;padding:.3rem 0}.method-selection tbody td::before{content:attr(data-label);display:block;font-size:.78rem;color:var(--muted);font-weight:600;letter-spacing:.03em}.method-selection tbody td:empty{display:none}}
 @media print{:root{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--surface:#ffffff;--surface2:#ffffff;--code:#f2f2f2;--pre:#f7f7f7;--th:#f2f2f2;--line:#bbbbbb;--line2:#bbbbbb;--fg:#000000;--soft:#222222;--muted:#444444;--faint:#444444;--link:#000000;--lead:#999999}
 header.top,footer,.pager,.toc,a.anchor{display:none!important}
 main{max-width:none;padding:0}a{text-decoration:underline}
@@ -704,9 +711,16 @@ def render_courses_index(plan, infos, categories, assignments):
             if online:
                 chips.append(f'线上 {len(online)} 个版本')
             lede = info["subtitle"] or info["summary"] or info["id"]
+            entry = ""
+            selection = info.get("selection")
+            if selection:
+                sentence = library.contrast_sentence(info.get("contrast"))
+                entry = (f'<p class="method-entry"><a href="{escape(href, quote=True)}#method-selection">'
+                         f'{escape(selection["entry"])} →</a>'
+                         + (f'<br><span class="small">{escape(sentence)}</span>' if sentence else "") + "</p>")
             cards.append(f'<article class="card"><h3><a href="{escape(href, quote=True)}">{escape(info["title"])}</a></h3>'
                          f'<p>{escape(lede)}</p><ul class="chips">'
-                         f'{"".join(f"<li>{escape(chip)}</li>" for chip in chips)}</ul></article>')
+                         f'{"".join(f"<li>{escape(chip)}</li>" for chip in chips)}</ul>{entry}</article>')
         intro = f'<p class="small">{escape(description)}</p>' if description else ""
         sections.append(f'<section class="group"><h2>{escape(title)} <small>{len(items)} 门</small></h2>{intro}'
                         f'<div class="cards">{"".join(cards)}</div></section>')
@@ -715,28 +729,35 @@ def render_courses_index(plan, infos, categories, assignments):
     return render_shell(plan, out, "课程目录", body, source="courses/catalog.json")
 
 
-def resolve_selection(plan, root, cid, selection, displays, infos):
-    """Attach derived stats, display names and page links to a selection source.
+def resolve_selection(plan, root, cid, displays, metas):
+    """Attach the shared derived payload (course_library.resolved_selection) plus page links.
 
-    Every number shown to the learner is recomputed here from the referenced course
-    JSON (``course_library.selection_stats``); the selection source itself never
-    carries counts, so it cannot drift from the lesson files.
+    Every number shown to the learner is recomputed from the referenced course JSON
+    (``course_library.selection_stats``); the selection source itself never carries
+    counts, so it cannot drift from the lesson files.
     """
-    resolved = dict(selection)
-    rows = []
-    for method in selection["methods"]:
-        row = dict(method)
+    resolved = library.resolved_selection(root / "courses", cid, displays, metas)
+    if resolved is None:
+        return None
+    out = plan.course_out[cid]
+    for method in resolved["methods"]:
         target = method.get("course")
         if target:
-            lesson = json.loads((root / "courses" / target / f"{target}.json").read_text(encoding="utf-8"))
-            row["stats"] = library.selection_stats(lesson)
-            info = infos.get(target)
-            row["display"] = displays.get(target) or (info["title"] if info else target)
-            visible = info is not None and not info["hidden"] and target in plan.course_out and target != cid
-            row["href"] = rel_url(plan.course_out[cid], plan.course_out[target]) if visible else None
-        rows.append(row)
-    resolved["methods"] = rows
+            visible = method["visible"] and target in plan.course_out and target != cid
+            method["href"] = rel_url(out, plan.course_out[target]) if visible else None
+    contrast = library.selection_contrast(resolved)
+    if contrast is not None:
+        resolved["contrast"] = contrast
     return resolved
+
+
+def render_selection_callout(info):
+    """Prominent link near the top of the course page, pointing at #method-selection."""
+    selection = info["selection"]
+    sentence = library.contrast_sentence(info.get("contrast"))
+    note = f'<br><span class="small">{escape(sentence)}</span>' if sentence else ""
+    return (f'<p class="method-callout"><a href="#method-selection">{escape(selection["entry"])} →</a>'
+            f'{note}</p>')
 
 
 def render_selection(plan, info, selection):
@@ -752,26 +773,76 @@ def render_selection(plan, info, selection):
             if method.get("href"):
                 label = f'<a href="{escape(method["href"], quote=True)}">{label}</a>'
             stats = method["stats"]
-            cells.append(f'<td>{label}<br><span class="small"><code>{escape(target)}</code></span></td>')
-            cells.append(f'<td>{stats["steps"]} 步<br>数值输入 {stats["numeric_chars"]} 字符'
+            cells.append(f'<td data-label="仓库对照">{label}<br><span class="small"><code>{escape(target)}</code></span></td>')
+            cells.append(f'<td data-label="实测操作量（课程源实时统计）">{stats["steps"]} 步<br>数值输入 {stats["numeric_chars"]} 字符'
                          f'<br>手动选点 {stats["vert_steps"]} 步 / {stats["vert_targets"]} 点</td>')
         else:
-            cells.append('<td>仓库内无对照课程</td><td class="small">不列实测数字</td>')
-        cells.append("<td>" + "；".join(escape(item) for item in method["when"]) + "</td>")
-        cells.append("<td>" + "；".join(escape(item) for item in method["avoid"]) + "</td>")
+            cells.append('<td data-label="仓库对照">仓库内无对照课程</td>'
+                         '<td data-label="实测操作量（课程源实时统计）">不列实测数字</td>')
+        cells.append('<td data-label="何时选它">' + "；".join(escape(item) for item in method["when"]) + "</td>")
+        cells.append('<td data-label="何时不选（失效信号）">' + "；".join(escape(item) for item in method["avoid"]) + "</td>")
         rows.append("<tr>" + "".join(cells) + "</tr>")
     decisions = "".join(f'<li>{escape(row["question"])} <strong>→ {escape(row["then"])}</strong></li>'
                         for row in selection["decisions"])
-    return (f'<section aria-labelledby="method-selection">'
-            f'<h2 id="method-selection">方法选型 <small>{escape(selection["title"])}</small></h2>'
+    return (f'<section id="method-selection" class="method-selection" aria-labelledby="method-selection-title">'
+            f'<h2 id="method-selection-title">方法选型 <small>{escape(selection["title"])}</small>'
+            f'<a class="anchor" href="#method-selection" aria-label="链接到方法选型">#</a></h2>'
             f'<p class="lede">{escape(selection["lead"])}</p>'
             f'<ol class="decisions">{decisions}</ol>'
+            f'<p class="method-combine">{escape(selection["combine"])}</p>'
             f'<table><thead><tr><th>方法</th><th>仓库对照</th><th>实测操作量（课程源实时统计）</th>'
             f'<th>何时选它</th><th>何时不选（失效信号）</th></tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table>'
             f'<p class="small">口径：步数、数值输入字符（命令里的数字字符数）与手动选点'
             f'（VERT 步数 / 顶点目标数）由对应课程 JSON 实时统计；曲线建模与布料模拟在仓库内'
             f'没有对照课程，因此不列实测数字。</p></section>')
+
+
+def render_judgment(info, judgment):
+    """Render the expert-layer judgment cards (gate -> signal -> decision -> failure)."""
+    cards = []
+    for card in judgment["cards"]:
+        cid = escape(card["id"])
+        gate = "".join(f"<li>{escape(x)}</li>" for x in card["gate"])
+        signal = "".join(f"<li>{escape(x)}</li>" for x in card["signal"])
+        decisions = "".join(
+            f'<tr><td>{escape(row["if"])}</td><td>{escape(row["then"])}</td><td>{escape(row["why"])}</td></tr>'
+            for row in card["decisions"])
+        alternatives = "".join(
+            f'<li>{escape(row["alternative"])} — 否决：{escape(row["rejected"])}</li>'
+            for row in card["alternatives"])
+        failures = "".join(
+            f'<tr><td><code>{escape(row["mutant"])}</code><br>{escape(row["symptom"])}</td>'
+            f'<td>{escape(row["diagnose"])}</td><td>{escape(row["repair"])}</td></tr>'
+            for row in card["failures"])
+        probe = ""
+        if card.get("probe"):
+            loop = card["probe"]["boundary_loop"]
+            probe = (f'<p class="small">探头：第 {card["probe"]["after_chapter"]} 章结束后，'
+                     f'<code>{escape(card["probe"]["object"])}</code> 的边界环须有 {loop["edges"]} 条边、'
+                     f'{escape(loop["span_axis"])} 向跨度 {loop["span"]} ± {loop["tol"]} 米'
+                     f'（由 <code>scripts/judgment_gate.py</code> 在真实 Blender 导出上实测）。</p>')
+        transfer = "".join(f"<li>{escape(x)}</li>" for x in card["transfer"])
+        cards.append(
+            f'<article id="judgment-{cid}">'
+            f'<h3>第 {card["chapter"]} 章 · {escape(card["chapter_title"])}</h3>'
+            f'<h4>动手前先判断</h4><ul>{gate}</ul>'
+            f'<h4>看什么信号</h4><ul>{signal}</ul>'
+            f'<table><thead><tr><th>如果</th><th>就</th><th>为什么</th></tr></thead>'
+            f'<tbody>{decisions}</tbody></table>'
+            f'<p class="small">被否决的替代做法：</p><ul>{alternatives}</ul>'
+            f'<table><thead><tr><th>失效信号（负样本）</th><th>诊断</th><th>修复</th></tr></thead>'
+            f'<tbody>{failures}</tbody></table>'
+            f'{probe}'
+            f'<p class="small">可迁移：</p><ul>{transfer}</ul>'
+            f'</article>')
+    return (f'<section aria-labelledby="expert-judgment">'
+            f'<h2 id="expert-judgment">专家判断卡 <small>{escape(judgment["title"])}</small></h2>'
+            f'<p class="lede">{escape(judgment["lead"])}</p>'
+            f'{"".join(cards)}'
+            f'<p class="small">口径：判断卡来源为同目录 <code>judgment.json</code>（<code>course_library.load_judgment</code> 校验，'
+            f'坏文件直接报错）；每条失效信号对应的负样本变异由 <code>scripts/judgment_gate.py</code> 逐个导出并验收，'
+            f'现有几何契约拦不住的由边界环探头拦截，<code>tests/test_judgment_cards.py</code> 在单元门禁里对账。</p></section>')
 
 
 def render_course_page(plan, info, categories, assignments):
@@ -793,12 +864,16 @@ def render_course_page(plan, info, categories, assignments):
     if info["number"]:
         chips.append(f'No. {info["number"]}')
     parts.append('<ul class="chips">' + "".join(f"<li>{escape(c)}</li>" for c in chips) + "</ul>")
+    if info.get("selection"):
+        parts.append(render_selection_callout(info))
     if info["summary"]:
         parts.append(f"<p>{escape(info['summary'])}</p>")
     if info["broken"]:
         parts.append('<p class="small">课程源无法解析，只列出占位页面。</p>')
     if info.get("selection"):
         parts.append(render_selection(plan, info, info["selection"]))
+    if info.get("judgment"):
+        parts.append(render_judgment(info, info["judgment"]))
 
     if info["chapters"]:
         chapter_html, toc_rows = [], []
@@ -967,9 +1042,13 @@ def build(root=ROOT, releases_dir=None, use_releases=True):
     for cid in plan.course_ids:
         if infos[cid]["hidden"]:
             continue
-        selection = library.load_selection(root / "courses", cid)
+        selection = resolve_selection(plan, root, cid, displays, metas)
         if selection is not None:
-            infos[cid]["selection"] = resolve_selection(plan, root, cid, selection, displays, infos)
+            infos[cid]["selection"] = selection
+            infos[cid]["contrast"] = selection.get("contrast")
+        judgment = library.load_judgment(root / "courses", cid)
+        if judgment is not None:
+            infos[cid]["judgment"] = judgment
         pages[plan.course_out[cid]] = render_course_page(plan, infos[cid], categories, assignments)
     pages[plan.course_index_out] = render_courses_index(plan, infos, categories, assignments)
     pages["404.html"] = render_404(plan)
@@ -1003,6 +1082,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True):
         selection_file = f"courses/{cid}/{library.SELECTION_FILE}"
         if (root / selection_file).is_file():
             inputs[selection_file] = sha256((root / selection_file).read_bytes()).hexdigest()
+        judgment_file = f"courses/{cid}/{library.JUDGMENT_FILE}"
+        if (root / judgment_file).is_file():
+            inputs[judgment_file] = sha256((root / judgment_file).read_bytes()).hexdigest()
     online_path = manifest.get("releases_index")
     if online_path and (root / normalize(online_path.strip())).is_file():
         key = normalize(online_path.strip())

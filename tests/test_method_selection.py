@@ -147,6 +147,36 @@ class MethodSelectionTest(unittest.TestCase):
         manifest = json.loads(self.pages["site-manifest.json"].decode("utf-8"))
         self.assertIn("courses/tshirt-d/selection.json", manifest["inputs"])
 
+    def test_courses_index_exposes_method_selection_entry(self):
+        index = self.pages["courses/index.html"].decode("utf-8")
+        self.assertEqual(index.count('class="method-entry"'), 1)  # only courses with selection.json
+        self.assertIn('href="tshirt-d/index.html#method-selection"', index)
+        self.assertIn(self.selection["entry"], index)
+        contrast = library.contrast_sentence(library.selection_contrast(
+            library.resolved_selection(COURSES, "tshirt-d", *library.load_catalog(COURSES)[2:])))
+        self.assertIn(contrast, index)
+        self.assertIn("整体弯曲 49 步 · 手动选点 2 步 6 点", index)
+        self.assertIn("逐列搬点 64 步 · 手动选点 9 步 44 点", index)
+        # The linked anchor really exists on the target page.
+        self.assertIn('id="method-selection"', self.page)
+
+    def test_course_page_has_prominent_entry_anchor_and_mobile_cards(self):
+        page = self.page
+        callout = page.index('class="method-callout"')
+        section = page.index('id="method-selection"')
+        self.assertLess(callout, section)  # entry sits above the summary, section further down
+        self.assertIn('href="#method-selection"', page[callout:section])
+        self.assertIn(self.selection["entry"], page[callout:section])
+        self.assertIn("整体弯曲 49 步 · 手动选点 2 步 6 点", page[callout:section])
+        self.assertIn('class="method-selection" aria-labelledby="method-selection-title"', page)
+        self.assertIn('<a class="anchor" href="#method-selection" aria-label="链接到方法选型">#</a>', page)
+        self.assertIn(self.selection["combine"], page)
+        # Mobile card layout: every data cell carries its column label and the narrow-screen CSS exists.
+        for label in ("仓库对照", "实测操作量（课程源实时统计）", "何时选它", "何时不选（失效信号）"):
+            self.assertIn(f'data-label="{label}"', page)
+        self.assertIn("@media(max-width:640px){.method-selection table", page)
+        self.assertIn(".method-selection tbody td::before{content:attr(data-label)", page)
+
     def test_invalid_selection_source_fails_closed(self):
         import tempfile
         with tempfile.TemporaryDirectory(prefix="selection-") as tmp:
@@ -163,6 +193,11 @@ class MethodSelectionTest(unittest.TestCase):
             path.write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
             with self.assertRaises(ValueError):
                 library.load_selection(root / "courses", "tshirt-d")
+            for field in ("entry", "combine"):
+                bad = {k: v for k, v in self.selection.items() if k != field}
+                path.write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    library.load_selection(root / "courses", "tshirt-d")
             # A course without the sidecar stays unchanged.
             self.assertIsNone(library.load_selection(root / "courses", "tshirt-b"))
 

@@ -60,7 +60,7 @@ GATES = (
                     "tests.test_auto_intent_mutations",
                     "tests.test_repo_layout", "tests.test_bench_viewer",
                     "tests.test_bench_viewer_geometry", "tests.test_render_dependency",
-                    "tests.test_method_selection"]),
+                    "tests.test_method_selection", "tests.test_judgment_cards"]),
     ("test_edits.py", [sys.executable, "tests/test_edits.py"]),
     ("test_topology_ops.py", [sys.executable, "tests/test_topology_ops.py"]),
     ("test_primitives_stress.py", [sys.executable, "tests/test_primitives_stress.py"]),
