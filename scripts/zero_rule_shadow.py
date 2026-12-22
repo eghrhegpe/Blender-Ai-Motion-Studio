@@ -6,6 +6,8 @@
 Reads wire.json + mesh.json (world-space evaluated meshes), strips object
 names before analysis, and prints L1/L2 suggestions with evidence, confidence
 and uncertainty.  Always non-blocking: ``mode=shadow``, ``blocking=false``.
+With ``--structure-up X Y Z`` the output is a dual-frame report: gravity-frame
+load support and intrinsic body-frame structural roles are reported separately.
 """
 import argparse
 import json
@@ -153,8 +155,105 @@ def analyze_parts(parts, up=(0.0, 0.0, 1.0)):
     }
 
 
+FRAME_STRUCTURAL_CODES = ("bearing_surface", "support_structure",
+                          "grounding", "part_connection")
+
+
 def analyze_output_dir(output_dir, up=(0.0, 0.0, 1.0)):
+    """Single-frame analysis (gravity/world-up semantics) for one export dir."""
     return analyze_parts(load_output_parts(output_dir), up=up)
+
+
+def _unit_vector(values):
+    vec = [float(x) for x in values]
+    if len(vec) != 3 or not all(math.isfinite(x) for x in vec):
+        raise ValueError(f"up direction must be three finite numbers, got {values!r}")
+    length = math.sqrt(sum(x * x for x in vec))
+    if length <= 1e-12:
+        raise ValueError("up direction must be non-zero")
+    return [x / length for x in vec]
+
+
+def _structural_states(result):
+    return {s["code"]: s["status"] for s in result["suggestions"]
+            if s["code"] in FRAME_STRUCTURAL_CODES}
+
+
+def _structural_role_summary(result):
+    """Label-based structural role summary for frame comparison."""
+    by = {s["code"]: s for s in result["suggestions"]}
+    ss = by["support_structure"]["evidence"]
+    conn = by["part_connection"]["evidence"]
+    return {
+        "states": _structural_states(result),
+        "bearing": by["bearing_surface"]["evidence"].get("selected"),
+        "bearing_group": sorted(ss.get("bearing_group", [])),
+        "supports": sorted(tuple(sorted(row.get("members") or [row.get("part")]))
+                           for row in ss.get("supports", [])),
+        "auxiliary": sorted(ss.get("auxiliary_parts", [])),
+        "relations": sorted((g.get("relation"), round(float(g.get("gap_ratio", 0.0)), 2))
+                            for g in conn.get("gaps", [])),
+    }
+
+
+def analyze_frames(parts, gravity_up=(0.0, 0.0, 1.0), structure_up=None):
+    """Evaluate gravity-relative load support and intrinsic structure separately.
+
+    ``gravity_up`` is the physical gravity/up direction used for load-bearing
+    and grounding checks.  ``structure_up`` is an optional body/structure up
+    direction used to evaluate intrinsic geometric roles without conflating
+    them with world gravity.  When ``structure_up`` is omitted, the intrinsic
+    structure frame is not guessed: ``frames.intrinsic`` is None and the result
+    explicitly marks that the split was not evaluated.
+    """
+    g_up = _unit_vector(gravity_up)
+    s_up = None if structure_up is None else _unit_vector(structure_up)
+    gravity = analyze_parts(parts, up=tuple(g_up))
+    intrinsic = analyze_parts(parts, up=tuple(s_up)) if s_up is not None else None
+    split = bool(s_up is not None and max(abs(a - b) for a, b in zip(g_up, s_up)) > 1e-6)
+    g_states = _structural_states(gravity)
+    i_states = _structural_states(intrinsic) if intrinsic is not None else None
+    g_roles = _structural_role_summary(gravity)
+    i_roles = _structural_role_summary(intrinsic) if intrinsic is not None else None
+    divergent = ([] if i_states is None else
+                 [c for c in FRAME_STRUCTURAL_CODES if i_states.get(c) != g_states.get(c)])
+    divergent_role_keys = ([] if i_roles is None else
+                           [k for k in sorted(set(i_roles) | set(g_roles))
+                            if i_roles.get(k) != g_roles.get(k)])
+    comparison = {
+        "gravity_structural": g_states,
+        "intrinsic_structural": i_states,
+        "gravity_roles": g_roles,
+        "intrinsic_roles": i_roles,
+        "structure_frame_supplied": s_up is not None,
+        "frame_split": split,
+        "divergent_codes": divergent,
+        "divergent_role_keys": divergent_role_keys,
+        "structural_roles_equal": None if i_roles is None else (i_roles == g_roles),
+    }
+    return {
+        "schema": 1, "mode": "shadow", "blocking": False,
+        "frames": {
+            "gravity_up": g_up,
+            "structure_up": s_up,
+            "structure_frame_supplied": s_up is not None,
+            "frame_split": split,
+            "semantics": (
+                "gravity frame evaluates support/grounding along gravity; "
+                "structure frame evaluates intrinsic geometric roles along a "
+                "supplied structure up; the two verdicts are reported separately "
+                "and neither is inferred from the other"
+            ),
+            "gravity": gravity,
+            "intrinsic": intrinsic,
+            "comparison": comparison,
+        },
+    }
+
+
+def analyze_output_dir_frames(output_dir, gravity_up=(0.0, 0.0, 1.0), structure_up=None):
+    return analyze_frames(load_output_parts(output_dir),
+                          gravity_up=gravity_up, structure_up=structure_up)
 
 
 def main():
@@ -162,9 +261,17 @@ def main():
     ap.add_argument("--output-dir", action="append", required=True)
     ap.add_argument("--json", help="optional output path for the full result")
     ap.add_argument("--up", nargs=3, type=float, default=(0.0, 0.0, 1.0),
-                    help="world up/gravity direction (default 0 0 1)")
+                    help="world gravity/up direction (default 0 0 1)")
+    ap.add_argument("--structure-up", nargs=3, type=float, default=None,
+                    help="optional body/structure up direction; when supplied, "
+                         "gravity and intrinsic structure are evaluated and reported separately")
     args = ap.parse_args()
-    results = [analyze_output_dir(d, tuple(args.up)) for d in args.output_dir]
+    if args.structure_up is not None:
+        results = [analyze_output_dir_frames(d, gravity_up=tuple(args.up),
+                                             structure_up=tuple(args.structure_up))
+                   for d in args.output_dir]
+    else:
+        results = [analyze_output_dir(d, tuple(args.up)) for d in args.output_dir]
     payload = results[0] if len(results) == 1 else results
     text = json.dumps(payload, ensure_ascii=False, indent=1)
     if args.json:

@@ -9,7 +9,7 @@
   "engine/zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
   "engine/zero_rule_l2.py": "3abc9c4af8718b39f4e7360fe53699f7fb3116245999e331703be9717821fe04",
   "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
-  "scripts/zero_rule_shadow.py": "990388dc88efabf8398f1e82868d58bfb11f6736ba0aacce2cc06bb12be3b84b",
+  "scripts/zero_rule_shadow.py": "abcc3792403e769ec06180680cf21b97dd9494b9178cf497fe9a756450131471",
   "scripts/zero_rule_geometry_identity_stress.py": "f15eb88d983fdde63a8e991b2ca6681289a1df35727b598e8f16e4a61744852d"
  },
  "forbidden_token_hits": [],
@@ -187,7 +187,7 @@
     "triangles_after": 144,
     "analyzed_parts_before": 4,
     "analyzed_parts_after": 4,
-    "elapsed_ms": 13.844,
+    "elapsed_ms": 16.437,
     "changes": []
    },
    {
@@ -201,7 +201,7 @@
     "triangles_after": 192,
     "analyzed_parts_before": 4,
     "analyzed_parts_after": 4,
-    "elapsed_ms": 12.898,
+    "elapsed_ms": 15.8,
     "changes": []
    },
    {
@@ -215,7 +215,7 @@
     "triangles_after": 2420,
     "analyzed_parts_before": 4,
     "analyzed_parts_after": 4,
-    "elapsed_ms": 82.094,
+    "elapsed_ms": 69.489,
     "changes": []
    },
    {
@@ -229,7 +229,7 @@
     "triangles_after": 432,
     "analyzed_parts_before": 6,
     "analyzed_parts_after": 6,
-    "elapsed_ms": 19.961,
+    "elapsed_ms": 23.277,
     "changes": []
    },
    {
@@ -243,7 +243,7 @@
     "triangles_after": 576,
     "analyzed_parts_before": 6,
     "analyzed_parts_after": 6,
-    "elapsed_ms": 21.201,
+    "elapsed_ms": 23.025,
     "changes": []
    },
    {
@@ -257,7 +257,7 @@
     "triangles_after": 912,
     "analyzed_parts_before": 8,
     "analyzed_parts_after": 8,
-    "elapsed_ms": 106.724,
+    "elapsed_ms": 133.459,
     "changes": []
    },
    {
@@ -271,7 +271,7 @@
     "triangles_after": 1216,
     "analyzed_parts_before": 8,
     "analyzed_parts_after": 8,
-    "elapsed_ms": 59.616,
+    "elapsed_ms": 67.464,
     "changes": []
    },
    {
@@ -285,7 +285,7 @@
     "triangles_after": 600,
     "analyzed_parts_before": 4,
     "analyzed_parts_after": 4,
-    "elapsed_ms": 232.105,
+    "elapsed_ms": 290.873,
     "changes": []
    },
    {
@@ -299,7 +299,7 @@
     "triangles_after": 800,
     "analyzed_parts_before": 4,
     "analyzed_parts_after": 4,
-    "elapsed_ms": 89.861,
+    "elapsed_ms": 105.44,
     "changes": []
    },
    {
@@ -313,7 +313,7 @@
     "triangles_after": 14172,
     "analyzed_parts_before": 4,
     "analyzed_parts_after": 4,
-    "elapsed_ms": 749.976,
+    "elapsed_ms": 734.264,
     "changes": []
    },
    {
@@ -327,7 +327,7 @@
     "triangles_after": 18896,
     "analyzed_parts_before": 4,
     "analyzed_parts_after": 4,
-    "elapsed_ms": 548.849,
+    "elapsed_ms": 692.682,
     "changes": []
    },
    {
@@ -341,7 +341,7 @@
     "triangles_after": 360,
     "analyzed_parts_before": 6,
     "analyzed_parts_after": 6,
-    "elapsed_ms": 35.314,
+    "elapsed_ms": 41.33,
     "changes": []
    },
    {
@@ -355,7 +355,7 @@
     "triangles_after": 480,
     "analyzed_parts_before": 6,
     "analyzed_parts_after": 6,
-    "elapsed_ms": 58.318,
+    "elapsed_ms": 46.152,
     "changes": []
    }
   ],

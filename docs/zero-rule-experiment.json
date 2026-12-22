@@ -684,7 +684,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 13.202,
+      "elapsed_ms": 15.745,
       "false_positive": false
     },
     {
@@ -1210,7 +1210,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 19.7849,
+      "elapsed_ms": 23.9618,
       "false_positive": false
     },
     {
@@ -1559,7 +1559,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 36.6663,
+      "elapsed_ms": 42.1626,
       "false_positive": false
     }
   ],
@@ -2110,7 +2110,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 12.8367,
+      "elapsed_ms": 14.8428,
       "false_positive": false
     },
     {
@@ -2658,7 +2658,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 12.8367,
+      "elapsed_ms": 14.7371,
       "false_positive": false
     },
     {
@@ -3190,7 +3190,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 19.4047,
+      "elapsed_ms": 22.7465,
       "false_positive": false
     },
     {
@@ -3721,7 +3721,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 19.4354,
+      "elapsed_ms": 22.4068,
       "false_positive": false
     },
     {
@@ -4076,7 +4076,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 37.0705,
+      "elapsed_ms": 42.6701,
       "false_positive": false
     },
     {
@@ -4430,7 +4430,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 37.0526,
+      "elapsed_ms": 44.9348,
       "false_positive": false
     }
   ],
@@ -4994,7 +4994,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 15.6329,
+      "elapsed_ms": 17.5864,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -5555,7 +5555,7 @@
           "parts": "part_2"
         }
       ],
-      "elapsed_ms": 13.4325,
+      "elapsed_ms": 15.3009,
       "expected_family": "part_connection",
       "caught": true
     },
@@ -6101,7 +6101,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 20.2433,
+      "elapsed_ms": 22.8918,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -6626,7 +6626,7 @@
           "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         }
       ],
-      "elapsed_ms": 17.537,
+      "elapsed_ms": 20.59,
       "expected_family": "part_connection",
       "caught": true
     },
@@ -6995,7 +6995,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 36.7009,
+      "elapsed_ms": 43.8051,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -7362,7 +7362,7 @@
           "parts": "part_1+part_2+part_3"
         }
       ],
-      "elapsed_ms": 37.4702,
+      "elapsed_ms": 43.4363,
       "expected_family": "part_connection",
       "caught": true
     }

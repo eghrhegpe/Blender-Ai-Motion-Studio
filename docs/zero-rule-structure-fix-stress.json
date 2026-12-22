@@ -20,7 +20,7 @@
   "engine/zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
   "engine/zero_rule_l2.py": "3abc9c4af8718b39f4e7360fe53699f7fb3116245999e331703be9717821fe04",
   "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
-  "scripts/zero_rule_shadow.py": "990388dc88efabf8398f1e82868d58bfb11f6736ba0aacce2cc06bb12be3b84b",
+  "scripts/zero_rule_shadow.py": "abcc3792403e769ec06180680cf21b97dd9494b9178cf497fe9a756450131471",
   "scripts/zero_rule_structure_fix_stress.py": "e96a21b67844e8321a0df44629e8e2fda9cf9a9fb89297497f905fa43ffa97f8"
  },
  "forbidden_token_hits": [],
@@ -56,7 +56,7 @@
     "rotation": "rx30",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 6.326,
+    "co_rotated_elapsed_ms": 7.865,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -64,14 +64,14 @@
      "relations",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 6.631
+    "fixed_world_elapsed_ms": 7.733
    },
    {
     "model": "synthetic_table",
     "rotation": "rx45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 5.989,
+    "co_rotated_elapsed_ms": 6.789,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -79,14 +79,14 @@
      "relations",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 6.522
+    "fixed_world_elapsed_ms": 7.522
    },
    {
     "model": "synthetic_table",
     "rotation": "rx60",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 6.037,
+    "co_rotated_elapsed_ms": 7.12,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -94,14 +94,14 @@
      "relations",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 6.848
+    "fixed_world_elapsed_ms": 7.883
    },
    {
     "model": "synthetic_table",
     "rotation": "ry30",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 25.28,
+    "co_rotated_elapsed_ms": 28.559,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -110,14 +110,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 1.676
+    "fixed_world_elapsed_ms": 2.043
    },
    {
     "model": "synthetic_table",
     "rotation": "ry45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 25.42,
+    "co_rotated_elapsed_ms": 29.41,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -126,14 +126,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 1.708
+    "fixed_world_elapsed_ms": 2.011
    },
    {
     "model": "synthetic_table",
     "rotation": "ry60",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 25.498,
+    "co_rotated_elapsed_ms": 28.882,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -142,44 +142,44 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 1.759
+    "fixed_world_elapsed_ms": 2.13
    },
    {
     "model": "synthetic_table",
     "rotation": "rz45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 4.553,
+    "co_rotated_elapsed_ms": 5.416,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 4.793
+    "fixed_world_elapsed_ms": 5.447
    },
    {
     "model": "synthetic_table",
     "rotation": "rz90",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 5.684,
+    "co_rotated_elapsed_ms": 6.573,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 5.568
+    "fixed_world_elapsed_ms": 6.421
    },
    {
     "model": "synthetic_table",
     "rotation": "rz135",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 6.087,
+    "co_rotated_elapsed_ms": 6.936,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 5.95
+    "fixed_world_elapsed_ms": 6.873
    },
    {
     "model": "chair",
     "rotation": "rx30",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 21.711,
+    "co_rotated_elapsed_ms": 18.611,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -188,14 +188,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 4.764
+    "fixed_world_elapsed_ms": 5.504
    },
    {
     "model": "chair",
     "rotation": "rx45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 37.436,
+    "co_rotated_elapsed_ms": 42.64,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -204,14 +204,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 4.854
+    "fixed_world_elapsed_ms": 5.737
    },
    {
     "model": "chair",
     "rotation": "rx60",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 16.722,
+    "co_rotated_elapsed_ms": 19.617,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -220,14 +220,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 4.859
+    "fixed_world_elapsed_ms": 6.218
    },
    {
     "model": "chair",
     "rotation": "ry30",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 31.7,
+    "co_rotated_elapsed_ms": 33.626,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -236,14 +236,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 4.827
+    "fixed_world_elapsed_ms": 6.026
    },
    {
     "model": "chair",
     "rotation": "ry45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 36.862,
+    "co_rotated_elapsed_ms": 42.467,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -252,14 +252,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 4.927
+    "fixed_world_elapsed_ms": 6.037
    },
    {
     "model": "chair",
     "rotation": "ry60",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 40.743,
+    "co_rotated_elapsed_ms": 40.379,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -268,44 +268,44 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 4.971
+    "fixed_world_elapsed_ms": 5.984
    },
    {
     "model": "chair",
     "rotation": "rz45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 21.9,
+    "co_rotated_elapsed_ms": 25.979,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 22.739
+    "fixed_world_elapsed_ms": 26.468
    },
    {
     "model": "chair",
     "rotation": "rz90",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 15.397,
+    "co_rotated_elapsed_ms": 18.859,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 15.482
+    "fixed_world_elapsed_ms": 18.843
    },
    {
     "model": "chair",
     "rotation": "rz135",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 18.007,
+    "co_rotated_elapsed_ms": 21.787,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 23.237
+    "fixed_world_elapsed_ms": 21.614
    },
    {
     "model": "desk",
     "rotation": "rx30",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 116.11,
+    "co_rotated_elapsed_ms": 139.116,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -314,14 +314,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 18.438
+    "fixed_world_elapsed_ms": 21.344
    },
    {
     "model": "desk",
     "rotation": "rx45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 154.121,
+    "co_rotated_elapsed_ms": 179.975,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -330,14 +330,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 8.935
+    "fixed_world_elapsed_ms": 10.829
    },
    {
     "model": "desk",
     "rotation": "rx60",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 102.402,
+    "co_rotated_elapsed_ms": 121.305,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -346,14 +346,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 8.727
+    "fixed_world_elapsed_ms": 11.377
    },
    {
     "model": "desk",
     "rotation": "ry30",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 123.306,
+    "co_rotated_elapsed_ms": 139.243,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -362,14 +362,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 8.421
+    "fixed_world_elapsed_ms": 10.35
    },
    {
     "model": "desk",
     "rotation": "ry45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 172.592,
+    "co_rotated_elapsed_ms": 201.26,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -378,14 +378,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 8.233
+    "fixed_world_elapsed_ms": 10.188
    },
    {
     "model": "desk",
     "rotation": "ry60",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 203.498,
+    "co_rotated_elapsed_ms": 234.482,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -394,44 +394,44 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 8.515
+    "fixed_world_elapsed_ms": 9.885
    },
    {
     "model": "desk",
     "rotation": "rz45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 29.412,
+    "co_rotated_elapsed_ms": 30.044,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 26.033
+    "fixed_world_elapsed_ms": 30.964
    },
    {
     "model": "desk",
     "rotation": "rz90",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 32.34,
+    "co_rotated_elapsed_ms": 45.067,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 32.045
+    "fixed_world_elapsed_ms": 36.825
    },
    {
     "model": "desk",
     "rotation": "rz135",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 40.467,
+    "co_rotated_elapsed_ms": 45.621,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 41.389
+    "fixed_world_elapsed_ms": 45.398
    },
    {
     "model": "nightstand",
     "rotation": "rx30",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 98.61,
+    "co_rotated_elapsed_ms": 114.593,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -440,14 +440,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 5.835
+    "fixed_world_elapsed_ms": 6.998
    },
    {
     "model": "nightstand",
     "rotation": "rx45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 81.633,
+    "co_rotated_elapsed_ms": 93.642,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -456,14 +456,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 5.465
+    "fixed_world_elapsed_ms": 6.427
    },
    {
     "model": "nightstand",
     "rotation": "rx60",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 120.713,
+    "co_rotated_elapsed_ms": 129.906,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -472,14 +472,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 5.895
+    "fixed_world_elapsed_ms": 6.667
    },
    {
     "model": "nightstand",
     "rotation": "ry30",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 145.641,
+    "co_rotated_elapsed_ms": 162.98,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -488,14 +488,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 5.92
+    "fixed_world_elapsed_ms": 6.752
    },
    {
     "model": "nightstand",
     "rotation": "ry45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 175.742,
+    "co_rotated_elapsed_ms": 200.014,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -504,14 +504,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 5.983
+    "fixed_world_elapsed_ms": 7.482
    },
    {
     "model": "nightstand",
     "rotation": "ry60",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 127.1,
+    "co_rotated_elapsed_ms": 148.575,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -520,44 +520,44 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 5.874
+    "fixed_world_elapsed_ms": 7.649
    },
    {
     "model": "nightstand",
     "rotation": "rz45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 22.667,
+    "co_rotated_elapsed_ms": 19.245,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 16.602
+    "fixed_world_elapsed_ms": 19.416
    },
    {
     "model": "nightstand",
     "rotation": "rz90",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 52.509,
+    "co_rotated_elapsed_ms": 58.025,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 43.574
+    "fixed_world_elapsed_ms": 51.101
    },
    {
     "model": "nightstand",
     "rotation": "rz135",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 18.99,
+    "co_rotated_elapsed_ms": 22.448,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 19.037
+    "fixed_world_elapsed_ms": 23.421
    },
    {
     "model": "lamp",
     "rotation": "rx30",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 189.291,
+    "co_rotated_elapsed_ms": 223.847,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -566,14 +566,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 79.845
+    "fixed_world_elapsed_ms": 98.639
    },
    {
     "model": "lamp",
     "rotation": "rx45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 202.45,
+    "co_rotated_elapsed_ms": 237.794,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -582,14 +582,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 72.413
+    "fixed_world_elapsed_ms": 85.704
    },
    {
     "model": "lamp",
     "rotation": "rx60",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 248.497,
+    "co_rotated_elapsed_ms": 293.023,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -598,14 +598,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 77.892
+    "fixed_world_elapsed_ms": 87.555
    },
    {
     "model": "lamp",
     "rotation": "ry30",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 279.034,
+    "co_rotated_elapsed_ms": 326.267,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -614,14 +614,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 77.868
+    "fixed_world_elapsed_ms": 88.489
    },
    {
     "model": "lamp",
     "rotation": "ry45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 265.416,
+    "co_rotated_elapsed_ms": 318.286,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -630,14 +630,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 90.214
+    "fixed_world_elapsed_ms": 104.48
    },
    {
     "model": "lamp",
     "rotation": "ry60",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 283.949,
+    "co_rotated_elapsed_ms": 326.919,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -646,44 +646,44 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 72.369
+    "fixed_world_elapsed_ms": 85.846
    },
    {
     "model": "lamp",
     "rotation": "rz45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 159.25,
+    "co_rotated_elapsed_ms": 174.418,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 140.485
+    "fixed_world_elapsed_ms": 158.749
    },
    {
     "model": "lamp",
     "rotation": "rz90",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 219.282,
+    "co_rotated_elapsed_ms": 233.616,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 242.222
+    "fixed_world_elapsed_ms": 231.52
    },
    {
     "model": "lamp",
     "rotation": "rz135",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 150.026,
+    "co_rotated_elapsed_ms": 182.664,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 171.039
+    "fixed_world_elapsed_ms": 176.498
    },
    {
     "model": "shelf",
     "rotation": "rx30",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 22.793,
+    "co_rotated_elapsed_ms": 23.609,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -692,14 +692,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 5.325
+    "fixed_world_elapsed_ms": 5.416
    },
    {
     "model": "shelf",
     "rotation": "rx45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 23.132,
+    "co_rotated_elapsed_ms": 23.963,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -708,14 +708,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 5.082
+    "fixed_world_elapsed_ms": 5.102
    },
    {
     "model": "shelf",
     "rotation": "rx60",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 21.804,
+    "co_rotated_elapsed_ms": 23.348,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -724,14 +724,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 4.885
+    "fixed_world_elapsed_ms": 5.291
    },
    {
     "model": "shelf",
     "rotation": "ry30",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 13.434,
+    "co_rotated_elapsed_ms": 16.802,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -740,14 +740,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 5.034
+    "fixed_world_elapsed_ms": 5.726
    },
    {
     "model": "shelf",
     "rotation": "ry45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 182.028,
+    "co_rotated_elapsed_ms": 162.749,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -756,14 +756,14 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 4.609
+    "fixed_world_elapsed_ms": 5.857
    },
    {
     "model": "shelf",
     "rotation": "ry60",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 12.951,
+    "co_rotated_elapsed_ms": 17.069,
     "fixed_world_role_preserved": false,
     "fixed_world_changes": [
      "bearing",
@@ -772,37 +772,37 @@
      "states",
      "supports"
     ],
-    "fixed_world_elapsed_ms": 4.405
+    "fixed_world_elapsed_ms": 5.289
    },
    {
     "model": "shelf",
     "rotation": "rz45",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 22.461,
+    "co_rotated_elapsed_ms": 27.504,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 22.746
+    "fixed_world_elapsed_ms": 27.632
    },
    {
     "model": "shelf",
     "rotation": "rz90",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 16.112,
+    "co_rotated_elapsed_ms": 19.428,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 16.206
+    "fixed_world_elapsed_ms": 19.108
    },
    {
     "model": "shelf",
     "rotation": "rz135",
     "co_rotated_role_preserved": true,
     "co_rotated_changes": [],
-    "co_rotated_elapsed_ms": 24.554,
+    "co_rotated_elapsed_ms": 27.733,
     "fixed_world_role_preserved": true,
     "fixed_world_changes": [],
-    "fixed_world_elapsed_ms": 23.804
+    "fixed_world_elapsed_ms": 27.236
    }
   ],
   "co_rotated_preserved": 54,
@@ -837,14 +837,14 @@
   "fixed_world_total": 54,
   "timing_ms": {
    "co_rotated": {
-    "median": 36.862,
-    "p95": 248.497,
-    "max": 283.949
+    "median": 42.467,
+    "p95": 293.023,
+    "max": 326.919
    },
    "fixed_world": {
-    "median": 8.233,
-    "p95": 90.214,
-    "max": 242.222
+    "median": 9.885,
+    "p95": 104.48,
+    "max": 231.52
    }
   }
  },
