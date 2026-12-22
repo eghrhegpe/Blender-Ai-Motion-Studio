@@ -18,6 +18,8 @@ CANDIDATE = {"PIVOT", "BEND", "MODAPPLY", "DEL"}
 def audit(root):
     courses = []
     for path in sorted((root / "courses").glob("*/*.json")):
+        if path.parent.name != path.stem:  # sidecars such as selection.json are not lesson sources
+            continue
         data = json.loads(path.read_text(encoding="utf-8"))
         chapters = data.get("chapters", [])
         steps = [s for c in chapters for s in c["steps"]]

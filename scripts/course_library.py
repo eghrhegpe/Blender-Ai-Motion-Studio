@@ -67,6 +67,7 @@ def release_row(folder, version):
 
 
 CATALOG = "catalog.json"
+SELECTION_FILE = "selection.json"
 UNCATEGORIZED = ("uncategorized", "未分类", "")
 
 
@@ -171,6 +172,79 @@ def source_meta(path):
                     if isinstance(chapter, dict) and isinstance(chapter.get("steps"), list))
     load = steps + numeric_input_chars(lesson)
     return title, steps, load
+
+
+def selection_stats(lesson):
+    """Practice-load numbers derived from one lesson source (never hand-copied).
+
+    steps / numeric chars share the same definitions as source_meta;
+    manual picks are VERT steps and their expected vertex-target counts.
+    """
+    steps = []
+    chapters = lesson.get("chapters") if isinstance(lesson, dict) else None
+    for chapter in chapters if isinstance(chapters, list) else ():
+        if isinstance(chapter, dict) and isinstance(chapter.get("steps"), list):
+            steps += [step for step in chapter["steps"] if isinstance(step, dict)]
+    vert = [step for step in steps if str(step.get("cmd", "")).split()[:1] == ["VERT"]]
+    targets = 0
+    for step in vert:
+        expect = step.get("expect")
+        if isinstance(expect, dict) and isinstance(expect.get("verts"), int) and not isinstance(expect["verts"], bool):
+            targets += expect["verts"]
+    numeric = numeric_input_chars(lesson)
+    return {"steps": len(steps), "numeric_chars": numeric, "load": len(steps) + numeric,
+            "vert_steps": len(vert), "vert_targets": targets}
+
+
+def _selection_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def load_selection(courses_dir, cid):
+    """Read and shape-check ``courses/<cid>/selection.json``; None when the file is absent.
+
+    Optional method-selection teaching lives beside the lesson source so the lesson
+    JSON (and the built video / offline receipts derived from it) stay untouched.
+    Raises ValueError on a malformed file: a broken teaching source must not vanish
+    silently from the learner-facing page.
+    """
+    path = Path(courses_dir) / cid / SELECTION_FILE
+    if not path.is_file():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("schema") != 1 or data.get("course") != cid:
+        raise ValueError("selection.json: schema must be 1 and course must match its folder")
+    if not _selection_text(data.get("title")) or not _selection_text(data.get("lead")):
+        raise ValueError("selection.json: title and lead are required")
+    methods = data.get("methods")
+    if not isinstance(methods, list) or not methods:
+        raise ValueError("selection.json: methods must be a non-empty list")
+    ids = []
+    for method in methods:
+        if not isinstance(method, dict) or not all(_selection_text(method.get(k)) for k in ("id", "name", "verdict", "check")):
+            raise ValueError("selection.json: each method needs id, name, verdict and check")
+        for field in ("when", "avoid"):
+            items = method.get(field)
+            if not (isinstance(items, list) and items and all(_selection_text(x) for x in items)):
+                raise ValueError(f"selection.json: method {method['id']} needs non-empty {field} items")
+        if "course" in method and method["course"] is not None and not _selection_text(method["course"]):
+            raise ValueError(f"selection.json: method {method['id']} course must be null or a course id")
+        if "recommended" in method and not isinstance(method["recommended"], bool):
+            raise ValueError(f"selection.json: method {method['id']} recommended must be a boolean")
+        ids.append(method["id"])
+    if len(set(ids)) != len(ids):
+        raise ValueError("selection.json: duplicate method id")
+    recommended = [method for method in methods if method.get("recommended") is True]
+    if len(recommended) != 1 or recommended[0].get("course") != cid:
+        raise ValueError("selection.json: exactly one recommended method must point at this course")
+    decisions = data.get("decisions")
+    if not isinstance(decisions, list) or not decisions:
+        raise ValueError("selection.json: decisions must be a non-empty list")
+    for row in decisions:
+        if not isinstance(row, dict) or not _selection_text(row.get("question")) or not _selection_text(row.get("then")) \
+                or row.get("method") not in ids:
+            raise ValueError("selection.json: each decision needs question, then and a known method id")
+    return data
 
 
 def release_folders(dest):

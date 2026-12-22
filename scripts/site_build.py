@@ -715,6 +715,65 @@ def render_courses_index(plan, infos, categories, assignments):
     return render_shell(plan, out, "课程目录", body, source="courses/catalog.json")
 
 
+def resolve_selection(plan, root, cid, selection, displays, infos):
+    """Attach derived stats, display names and page links to a selection source.
+
+    Every number shown to the learner is recomputed here from the referenced course
+    JSON (``course_library.selection_stats``); the selection source itself never
+    carries counts, so it cannot drift from the lesson files.
+    """
+    resolved = dict(selection)
+    rows = []
+    for method in selection["methods"]:
+        row = dict(method)
+        target = method.get("course")
+        if target:
+            lesson = json.loads((root / "courses" / target / f"{target}.json").read_text(encoding="utf-8"))
+            row["stats"] = library.selection_stats(lesson)
+            info = infos.get(target)
+            row["display"] = displays.get(target) or (info["title"] if info else target)
+            visible = info is not None and not info["hidden"] and target in plan.course_out and target != cid
+            row["href"] = rel_url(plan.course_out[cid], plan.course_out[target]) if visible else None
+        rows.append(row)
+    resolved["methods"] = rows
+    return resolved
+
+
+def render_selection(plan, info, selection):
+    rows = []
+    for method in selection["methods"]:
+        mid = escape(method["id"])
+        cells = [f'<th scope="row" id="method-{mid}">{escape(method["name"])}'
+                 f'<br><span class="small">{escape(method["verdict"])}</span>'
+                 f'<br><span class="small">验收：{escape(method["check"])}</span></th>']
+        target = method.get("course")
+        if target:
+            label = escape(method["display"])
+            if method.get("href"):
+                label = f'<a href="{escape(method["href"], quote=True)}">{label}</a>'
+            stats = method["stats"]
+            cells.append(f'<td>{label}<br><span class="small"><code>{escape(target)}</code></span></td>')
+            cells.append(f'<td>{stats["steps"]} 步<br>数值输入 {stats["numeric_chars"]} 字符'
+                         f'<br>手动选点 {stats["vert_steps"]} 步 / {stats["vert_targets"]} 点</td>')
+        else:
+            cells.append('<td>仓库内无对照课程</td><td class="small">不列实测数字</td>')
+        cells.append("<td>" + "；".join(escape(item) for item in method["when"]) + "</td>")
+        cells.append("<td>" + "；".join(escape(item) for item in method["avoid"]) + "</td>")
+        rows.append("<tr>" + "".join(cells) + "</tr>")
+    decisions = "".join(f'<li>{escape(row["question"])} <strong>→ {escape(row["then"])}</strong></li>'
+                        for row in selection["decisions"])
+    return (f'<section aria-labelledby="method-selection">'
+            f'<h2 id="method-selection">方法选型 <small>{escape(selection["title"])}</small></h2>'
+            f'<p class="lede">{escape(selection["lead"])}</p>'
+            f'<ol class="decisions">{decisions}</ol>'
+            f'<table><thead><tr><th>方法</th><th>仓库对照</th><th>实测操作量（课程源实时统计）</th>'
+            f'<th>何时选它</th><th>何时不选（失效信号）</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table>'
+            f'<p class="small">口径：步数、数值输入字符（命令里的数字字符数）与手动选点'
+            f'（VERT 步数 / 顶点目标数）由对应课程 JSON 实时统计；曲线建模与布料模拟在仓库内'
+            f'没有对照课程，因此不列实测数字。</p></section>')
+
+
 def render_course_page(plan, info, categories, assignments):
     cid, out = info["id"], plan.course_out[info["id"]]
     title = info["title"]
@@ -738,6 +797,8 @@ def render_course_page(plan, info, categories, assignments):
         parts.append(f"<p>{escape(info['summary'])}</p>")
     if info["broken"]:
         parts.append('<p class="small">课程源无法解析，只列出占位页面。</p>')
+    if info.get("selection"):
+        parts.append(render_selection(plan, info, info["selection"]))
 
     if info["chapters"]:
         chapter_html, toc_rows = [], []
@@ -906,6 +967,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True):
     for cid in plan.course_ids:
         if infos[cid]["hidden"]:
             continue
+        selection = library.load_selection(root / "courses", cid)
+        if selection is not None:
+            infos[cid]["selection"] = resolve_selection(plan, root, cid, selection, displays, infos)
         pages[plan.course_out[cid]] = render_course_page(plan, infos[cid], categories, assignments)
     pages[plan.course_index_out] = render_courses_index(plan, infos, categories, assignments)
     pages["404.html"] = render_404(plan)
@@ -936,6 +1000,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True):
         course_file = f"courses/{cid}/{cid}.json"
         if (root / course_file).is_file():
             inputs[course_file] = sha256((root / course_file).read_bytes()).hexdigest()
+        selection_file = f"courses/{cid}/{library.SELECTION_FILE}"
+        if (root / selection_file).is_file():
+            inputs[selection_file] = sha256((root / selection_file).read_bytes()).hexdigest()
     online_path = manifest.get("releases_index")
     if online_path and (root / normalize(online_path.strip())).is_file():
         key = normalize(online_path.strip())
