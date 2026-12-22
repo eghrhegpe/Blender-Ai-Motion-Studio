@@ -88,6 +88,7 @@ GATES = (
                     "tests.test_course_artifacts", "tests.test_course_tag", "tests.test_build_identity",
                     "tests.test_course_impact", "tests.test_course_production", "tests.test_asset_budget", "tests.test_release_retention",
                     "tests.test_asset_scale_report", "tests.test_mirror_budget", "tests.test_cache_retention",
+                    "tests.test_pages_imports",
                     "tests.test_toolchain", "tests.test_run_tests",
                     "tests.test_camera_track", "tests.test_native_signature", "tests.test_web_track",
                     "tests.test_render_feed", "tests.test_course_lock", "tests.test_geometry_pool",
