@@ -333,3 +333,44 @@ python3 tests/test_feedback_stability.py
 `restored_iteration` 标明回滚轮次。A 作为对照基线保持不回滚。
 复验：B 沙漏回滚到第 4 轮，最终 0.0072/0.0041/0.0068（最后试评 0.0078/0.0053/0.0075）；C 探针回滚到第 2 轮，最终 0.0064/0.0030/0.0047（最后试评 0.0130/0.0070/0.0091）。
 两者仍不满足硬约束，但交付状态不再因停止判定而劣化。
+
+
+---
+
+# 第十一轮：模型可信度诊断层原型（不接管控制 C 主基线）
+
+目标：在冻结阈值、Broyden 裁剪 `[0,1.2]`、生产规划器与 `engine/`、语义词表、segments 和九形状验收契约的前提下，验证
+“优化器能否判断自己预测的几何响应是否仍然可信”。新增 `variants/feedback_trust.py`，控制 C 与 9 个形状证据保持原样。
+
+## 1. 报告口径调整
+
+- 九个可解形状：初始即合格 1/9（仅 `blind_top_flare`，初始采样已满足预算、反馈移动为 0）；初始不合格 8 个中控制 C 修复后通过 8/8；修复后独立 Blender 验收 9/9。
+- 边界专项 0.01 m 独立验收审计 4 个形状（lower_sharp_waist、top_flare、wide_bulge、short_bulge），4/4 通过；其中 lower_sharp_waist P95 余量仅 1.7%，wide_bulge 0.02 m 采样漏掉 0.0004 m 局部峰值（0.01 m 最大 0.0070）。
+- 采样分层：0.02 m 运行时反馈；0.01 m 常规独立验收；0.005 m 边界压力审计。所有验收记录 `sample_count`、`z` 覆盖范围与 `numpy.percentile(linear)` P95 口径。
+
+## 2. 诊断层与三组实验
+
+`TrustDiagnostics` 每轮比较 `J @ Δr` 预测变化与实际 Blender 变化，按残差目标 `φ=mean(e²)` 计算 trust-region ratio `rho`，并记录 corr、拟合增益、符号反转比例、max/RMS/P95 预测与实际变化；按最近控制环划分局部区域，维护
+`trusted → degraded → untrusted → recovering → trusted` 状态机。
+
+| 组 | 对象 | 对照 C（轮数/停止/独立 0.01） | 可信度门控原型（轮数/停止/独立 0.01） | 结论 |
+| --- | --- | --- | --- | --- |
+| A | blind_wide_bulge | 4 / converged / max 0.0070、P95 0.0053 | 4 / converged / max 0.0072、P95 0.0052，geometry OK | 无回归；第 2 轮 degraded、第 3–4 轮 untrusted，2 次受门控更新 |
+| B | blind_lower_sharp_waist | 2 / converged / max 0.0072、P95 0.0059 | 2 / converged / max 0.0072、P95 0.0059，geometry OK | 无回归；薄余量下仍 2 轮通过 |
+| C | drum_vessel 不可达探针 | 6 / oscillation_detected / 最佳 max 0.0064 | **3 / model_untrusted** / 回滚最佳第 2 轮 max 0.0064 | 无效轮数 6→3；最佳状态不变，仍不可达 |
+
+## 3. 反事实与边界
+
+纯合成测试（`tests/test_feedback_trust.py`）验证：
+- 局部响应方向反转：受影响的单个环区域第 1 步 `degraded`（gate=0.5）、第 2 步 `untrusted`（gate=0），其余区域保持 `trusted`（gate=1）；
+- 局部隔离：`apply_trust_gate` 只缩放失效区域提议半径，可信区域严格保持原提议增量；
+- 恢复：连续两次独立观测恢复正常后，区域按 `untrusted → recovering → trusted` 恢复；
+- 采样不足单独标为 `sampling_insufficient`，不下冻结更新、不混同为模型失真；
+- 连续失真且无新最佳仅标记为 `possible_reachability_boundary`，不声称数学不可达证明。
+
+## 4. 判断与冻结项
+
+可信度层已能比振荡计数更早识别探针失真（第 2 轮 degraded、第 3 轮 untrusted 并停止），同时保持 A/B 可达形状收敛。
+但原型门控在全信度为 `model_untrusted` 时的全局停止守卫仍按“任一区域 untrusted + 无新最佳”处理，尚未按局部失效比例做精调；
+且 B 组在收敛后的最后一步也被标为 degraded，说明诊断阈值还需要更多边界样本校准。
+本轮未修改控制 C、原始阈值、Broyden 裁剪、生产规划器/`engine/`、语义词表、复合特征、segments 或九形状契约。
