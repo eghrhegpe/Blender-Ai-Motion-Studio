@@ -69,11 +69,11 @@ def validate_tag(tag, root=".", commit=None, master_ref="origin/master",
     """Validate tag syntax, target commit, master ancestry and course source presence."""
     info = parse_tag(tag)
     root = Path(root)
-    commit = commit or _resolve_tag_commit(root, tag)
+    requested_commit = commit or _resolve_tag_commit(root, tag)
     try:
-        source_commit = _git_text(root, "rev-parse", "--verify", f"{commit}^{{commit}}")
+        source_commit = _git_text(root, "rev-parse", "--verify", f"{requested_commit}^{{commit}}")
     except ValueError as error:
-        raise ValueError(f"cannot resolve commit {commit!r}: {error}") from error
+        raise ValueError(f"cannot resolve commit {requested_commit!r}: {error}") from error
 
     info["source_commit"] = source_commit
     info["course_source"] = f"courses/{info['course']}/{info['course']}.json"
@@ -81,6 +81,13 @@ def validate_tag(tag, root=".", commit=None, master_ref="origin/master",
     proc = _git(root, "cat-file", "-t", f"refs/tags/{tag}")
     if proc.returncode == 0:
         info["tag_type"] = proc.stdout.decode("utf-8", "replace").strip()
+        if commit:
+            tag_commit = _resolve_tag_commit(root, tag)
+            if tag_commit != source_commit:
+                raise ValueError(
+                    f"tag {tag!r} points at {tag_commit}, which does not match "
+                    f"requested source commit {source_commit}"
+                )
 
     if require_annotated and info["tag_type"] != "tag":
         raise ValueError(

@@ -81,6 +81,29 @@ class ValidateTagTest(unittest.TestCase):
             self.assertEqual(info["tag_type"], "tag")
             self.assertEqual(info["course_source"], "courses/goblet/goblet.json")
 
+    def test_explicit_commit_requires_existing_tag_to_point_to_same_commit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            first = make_repo(root)
+            for annotated in (True, False):
+                tag = f"course-goblet-V{1 if annotated else 2}"
+                args = ("-a", tag, "-m", "Release") if annotated else (tag,)
+                git(root, "tag", *args)
+
+            git(root, "commit", "--allow-empty", "-m", "New master commit")
+            head = git(root, "rev-parse", "HEAD")
+            for tag in ("course-goblet-V1", "course-goblet-V2"):
+                with self.subTest(tag=tag):
+                    info = course_tag.validate_tag(tag, root, master_ref="master", commit=first)
+                    self.assertEqual(info["source_commit"], first)
+                    with self.assertRaisesRegex(ValueError, "does not match requested source commit"):
+                        course_tag.validate_tag(tag, root, master_ref="master", commit=head)
+
+            absent = course_tag.validate_tag("course-goblet-V3", root, master_ref="master",
+                                             commit=head)
+            self.assertEqual(absent["source_commit"], head)
+            self.assertIsNone(absent["tag_type"])
+
     def test_rejects_missing_course_source_and_non_master_commit(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "repo"
