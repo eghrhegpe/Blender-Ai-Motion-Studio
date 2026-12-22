@@ -40,7 +40,19 @@ jobs:
           mkdir -p release-assets
           python scripts/play_mirror.py --index releases.index.json --assets-dir release-assets --fetch
       - name: Build static site
-        run: python scripts/site_build.py --no-releases --release-assets release-assets
+        shell: bash
+        run: |
+          set -o pipefail
+          LOG="$RUNNER_TEMP/site-build.log"
+          if ! python scripts/site_build.py --no-releases --release-assets release-assets 2>&1 | tee "$LOG"; then
+            {
+              echo "### Pages site build failed"
+              echo '```'
+              tail -n 80 "$LOG"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
       - name: Report and enforce asset budget (warn 850 MB / fail 950 MB)
         if: always()
         run: python scripts/asset_budget.py --root . --release-assets release-assets --site _site --github-summary --warn-pages-mb 850 --max-pages-mb 950 --strict
