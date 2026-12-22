@@ -6,6 +6,23 @@ import unittest
 from engine import geometry_math as gm
 
 
+class TopologyScaleCases(unittest.TestCase):
+    def test_world_length_sat_tolerance(self):
+        import numpy as np
+        from engine.topology_math import self_intersections
+        pts=np.array([[0,0,0],[1,0,0],[0,1,0],[.6,.6,0],[1,.6,0],[.6,1,0]],float)
+        tri=np.array([[0,1,2],[3,4,5]])
+        overlapping=pts.copy();overlapping[3:]-=[.3,.3,0]
+        transverse=np.array([[0,0,0],[1,0,0],[0,1,0],
+                             [.25,.25,-1],[.25,.25,1],[.5,.25,0]],float)
+        # The false pair has overlapping AABBs but is separated diagonally.
+        for scale in (.0001,.001,.01,1,10):
+            for translate in (np.zeros(3),np.array([.7,-1.3,.4])):
+                for source,want in ((pts,0),(overlapping,1),(transverse,1)):
+                    with self.subTest(scale=scale,translate=translate,want=want):
+                        self.assertEqual(self_intersections(source*scale+translate,tri),want)
+
+
 class TriangleDistanceCases(unittest.TestCase):
     def test_vertex_face_and_edge_edge(self):
         tri = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]

@@ -30,13 +30,23 @@ def self_intersections(points,tri):
     A,B=p[i],p[j]
     eA=np.stack([A[:,1]-A[:,0],A[:,2]-A[:,1],A[:,0]-A[:,2]],1)
     eB=np.stack([B[:,1]-B[:,0],B[:,2]-B[:,1],B[:,0]-B[:,2]],1)
+    # SAT projections must use unit directions: comparing unnormalized dot
+    # products to a metre tolerance makes tiny meshes falsely intersect.
+    # Normalize edges before crosses so valid-axis selection is scale independent.
+    def unit(v):
+        length=np.linalg.norm(v,axis=-1,keepdims=True)
+        return np.divide(v,length,out=np.zeros_like(v),where=length>0)
+    eA,eB=unit(eA),unit(eB)
     nA=np.cross(eA[:,0],-eA[:,2]);nB=np.cross(eB[:,0],-eB[:,2])
     axes=[nA,nB]
     for x in range(3):
         for y in range(3):axes.append(np.cross(eA[:,x],eB[:,y]))
     for x in range(3):
         axes.append(np.cross(eA[:,x],nA));axes.append(np.cross(eB[:,x],nB))
-    axes=np.stack(axes,1);valid=np.linalg.norm(axes,axis=2)>1e-12
+    axes=np.stack(axes,1);length=np.linalg.norm(axes,axis=2);valid=length>1e-12
+    axes=np.divide(axes,length[:,:,None],out=np.zeros_like(axes),where=valid[:,:,None])
+    # Project relative to one triangle to avoid cancellation after translation.
+    origin=A[:,0:1].copy();A=A-origin;B=B-origin
     pa=np.einsum('npc,nkc->nkp',A,axes);pb=np.einsum('npc,nkc->nkp',B,axes)
     sep=((pa.max(2)<pb.min(2)-1e-9)|(pb.max(2)<pa.min(2)-1e-9))&valid
     return int(np.count_nonzero(~sep.any(1)))

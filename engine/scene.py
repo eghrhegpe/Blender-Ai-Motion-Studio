@@ -297,7 +297,7 @@ for c,ch in enumerate(R):
      if abs(sum(x*x for x in axes[i])-1)>1e-3:raise ValueError('frame.axes must be unit vectors')
      for j in range(i+1,3):
       if abs(sum(a*b for a,b in zip(axes[i],axes[j])))>1e-3:raise ValueError('frame.axes must be orthogonal')
-   if 'size' in spec and (not vector3(spec['size']) or any(x<=0 for x in spec['size'])):raise ValueError('size must be three positive numbers')
+   if 'size' in spec and (not vector3(spec['size']) or any(x<0 for x in spec['size']) or not any(x>0 for x in spec['size'])):raise ValueError('size must be three non-negative numbers with at least one positive extent')
    if 'center' in spec and not vector3(spec['center']):raise ValueError('center must be three numbers')
    if 'about' in spec and not vector3(spec['about']):raise ValueError('about must be three numbers')
    if 'tol' in spec and (not number(spec['tol']) or spec['tol']<=0):raise ValueError('tol must be a positive number')

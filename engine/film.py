@@ -332,7 +332,7 @@ def frame(t,view=None):
   rect(26,636,392,140,'#181a1f',10)
   txt(48,672,'布线统计',19,orange)
   txt(48,710,f'{len(rec["v"])} 顶点   {len(rec["e"])} 边   {len(rec["f"])} 面',20,white)
-  txt(48,746,f'四边面 {quads} / {len(rec["f"])}    可直接用于角色绑定',18,muted,b=False)
+  txt(48,746,f'四边面 {quads} / {len(rec["f"])}    原始控制网格',18,muted,b=False)
  rect(0,0,1440,53,'#181a1f');txt(23,26,'Blender',22);txt(148,26,('编辑模式' if edit else '物体模式')+'',17,'#ced3dc',b=False)
  txt(1410,26,'建模基础     /     '+L['title'],18,muted,'rm')
  d.polygon([(226,24),(236,24),(231,30)],muted)

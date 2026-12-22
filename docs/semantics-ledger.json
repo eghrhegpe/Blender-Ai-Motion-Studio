@@ -15,6 +15,7 @@
       "description": "物体/整体包围盒尺寸与上限",
       "courses": [
         "bow",
+        "cable-tray",
         "dual-axis-lamp",
         "folding-stand",
         "goblet",
@@ -33,6 +34,7 @@
       "description": "包围盒中心与平移位置",
       "courses": [
         "bow",
+        "cable-tray",
         "dual-axis-lamp",
         "folding-stand",
         "goblet",
@@ -76,6 +78,7 @@
       "label": "修改器栈",
       "description": "按顺序的修改器类型列表",
       "courses": [
+        "cable-tray",
         "goblet",
         "lamp",
         "tshirt-d"
@@ -86,6 +89,7 @@
       "label": "射线截面",
       "description": "沿指定射线的命中距离列表（净空/壁厚/开口）",
       "courses": [
+        "cable-tray",
         "goblet",
         "goblet_cavity",
         "lamp"
@@ -96,6 +100,7 @@
       "label": "闭合与流形拓扑",
       "description": "连通分量、边界环数、Euler、非流形边、亏格/闭合",
       "courses": [
+        "cable-tray",
         "dual-axis-lamp",
         "folding-stand",
         "goblet",
@@ -113,6 +118,7 @@
       "label": "自相交",
       "description": "非相邻三角面相交对数",
       "courses": [
+        "cable-tray",
         "goblet",
         "goblet_cavity",
         "lamp",
@@ -182,6 +188,7 @@
       "description": "步骤完成时选中的边/点/面数量、环半径/高度与选区跨度比",
       "courses": [
         "bow",
+        "cable-tray",
         "cup",
         "goblet",
         "goblet_cavity",
@@ -234,6 +241,61 @@
           "placement",
           "profile",
           "symmetry"
+        ],
+        "step": [
+          "selection"
+        ],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "cable-tray",
+      "title": "开口薄壳理线槽",
+      "steps": 15,
+      "chapters": 4,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "modifier_stack": [
+          "lesson"
+        ],
+        "ray_section": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ],
+        "self_intersection": [
+          "lesson"
+        ],
+        "selection": [
+          "step"
+        ]
+      },
+      "missing": [
+        "symmetry",
+        "profile",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "modifier_stack",
+          "placement",
+          "ray_section",
+          "self_intersection",
+          "topology"
         ],
         "step": [
           "selection"
@@ -1006,7 +1068,7 @@
     }
   ],
   "summary": {
-    "courses": 16,
+    "courses": 17,
     "semantics": 15,
     "shared_semantics": [
       "envelope",
@@ -1048,6 +1110,7 @@
     "layer_courses": {
       "lesson": [
         "bow",
+        "cable-tray",
         "dual-axis-lamp",
         "folding-stand",
         "goblet",
@@ -1061,6 +1124,7 @@
       ],
       "step": [
         "bow",
+        "cable-tray",
         "cup",
         "goblet",
         "goblet_cavity",
@@ -1085,8 +1149,8 @@
       ]
     },
     "layer_coverage": {
-      "lesson": 11,
-      "step": 9,
+      "lesson": 12,
+      "step": 10,
       "judgment": 2,
       "structure": 3,
       "vessel": 2

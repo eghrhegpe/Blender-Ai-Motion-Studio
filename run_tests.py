@@ -120,6 +120,7 @@ GATES = (
     ("test_primitives_stress.py", [sys.executable, "tests/test_primitives_stress.py"]),
     ("test_folding_stand.py", [sys.executable, "tests/test_folding_stand.py"]),
     ("test_dual_axis_lamp.py", [sys.executable, "tests/test_dual_axis_lamp.py"]),
+    ("test_cable_tray.py", [sys.executable, "tests/test_cable_tray.py"]),
     ("test_tshirt_d.py", [sys.executable, "tests/test_tshirt_d.py"]),
     ("test_native_replay.py", [sys.executable, "tests/test_native_replay.py"]),
     ("test_bow_intent.py", [sys.executable, "tests/test_bow_intent.py"]),
@@ -211,6 +212,8 @@ DOMAIN_RULES = (
      ("test_docs.py", "unit tests", "test_folding_stand.py")),
     ("course-dual-axis-lamp", ("courses/dual-axis-lamp/**", "tests/test_dual_axis_lamp.py"),
      ("test_docs.py", "unit tests", "test_dual_axis_lamp.py")),
+    ("course-cable-tray", ("courses/cable-tray/**", "tests/test_cable_tray.py"),
+     ("test_docs.py", "unit tests", "test_cable_tray.py")),
     ("course-generic", ("courses/**",), ("test_docs.py", "unit tests", "test_course.py")),
 )
 

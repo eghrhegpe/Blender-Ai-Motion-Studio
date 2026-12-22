@@ -87,6 +87,11 @@
       "category": "furniture",
       "status": "experiment",
       "hidden": true
+    },
+    "cable-tray": {
+      "category": "furniture",
+      "status": "experiment",
+      "hidden": true
     }
   }
 }
