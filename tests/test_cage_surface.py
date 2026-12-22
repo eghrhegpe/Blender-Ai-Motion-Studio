@@ -238,7 +238,7 @@ class CageSurfaceTest(unittest.TestCase):
 
     def test_film_wires_spatial_cage(self):
         from pathlib import Path
-        source = (Path(__file__).resolve().parent / "engine" / "film.py").read_text()
+        source = (Path(__file__).resolve().parent.parent / "engine" / "film.py").read_text()
         self.assertIn("from cage_surface import closest_cage_surface", source)
         self.assertIn("return closest_cage_surface(A,N,P)", source)
 
