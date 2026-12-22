@@ -1,0 +1,33 @@
+name: Cancel stale course release runs
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - ".github/workflows/cancel-stale-course-release.yml"
+
+permissions:
+  actions: write
+
+jobs:
+  cancel:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      KEEP_SHA: "27a9e52f76e1efeaf0ef0f7e6bf0ce203024dd35"
+    steps:
+      - name: Cancel queued course-release runs other than the hosted V3 run
+        run: |
+          set -euo pipefail
+          for status in queued pending; do
+            gh api "repos/$REPO/actions/workflows/course-release.yml/runs?status=$status&per_page=100" \
+              --jq '.workflow_runs[] | [.id, .head_sha] | @tsv'
+          done | sort -u | while IFS=$'\t' read -r id sha; do
+            if [ "$sha" = "$KEEP_SHA" ]; then
+              echo "keep run $id ($sha)"
+              continue
+            fi
+            echo "cancel stale run $id ($sha)"
+            gh api -X POST "repos/$REPO/actions/runs/$id/cancel"
+          done
