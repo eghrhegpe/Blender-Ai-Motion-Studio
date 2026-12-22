@@ -14,8 +14,13 @@ for o in objs:
     bm.free()
     print(o.name,tuple(round(x,5) for x in o.dimensions),tuple(round(x,5) for x in o.location))
 up,low,body,top=[bpy.data.objects[n] for n in ('上层抽屉','下层抽屉','柜体','顶板')]
-assert abs(top.location.z+top.dimensions.z/2-.54)<1e-5
-assert abs(up.location.z-low.location.z-low.dimensions.z-.01)<1e-5
+def zspan(o):
+    z=[(o.matrix_world @ v.co).z for v in o.data.vertices]
+    return min(z), max(z)
+# An object may retain its native rotation after shell reuse. Local dimensions
+# and object origin are not a world-space height/clearance measurement.
+assert abs(zspan(top)[1]-.54)<1e-5
+assert abs(zspan(up)[0]-zspan(low)[1]-.01)<1e-5
 assert abs(low.location.y-up.location.y-.14)<1e-5
 assert not tree(body).overlap(tree(low))
 others=[tree(o) for o in (body,low,top)]
