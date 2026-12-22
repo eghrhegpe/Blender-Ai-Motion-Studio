@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "phase": "A",
- "purpose": "三端布局事实普查 + 黄金帧基线；只读描述当前输出，不驱动渲染。",
+ "purpose": "三端布局事实普查 + 黄金帧基线；阶段 A 只读描述，阶段 B 起主视频/分享由 RenderPlan 布局函数驱动。",
  "surfaces": {
   "master_video": {
    "schema": 1,
@@ -68,7 +68,7 @@
     "hero_title": {
      "rect": [
       76,
-      209,
+      254,
       540,
       120
      ],
@@ -90,14 +90,14 @@
       62
      ],
      "priority": "P1",
-     "overflow": "shrink",
+     "overflow": "clip",
      "content": "当前步骤标题",
      "min_size": [
       280,
       48
      ],
      "font_size": 39,
-     "notes": "cut.py:72 tx(1000,201,st['title'],39)"
+     "notes": "cut.py:72 tx(1000,201,st['title'],39)；固定 39px，无缩放/换行"
     },
     "key_rows": {
      "rect": [
@@ -396,9 +396,9 @@
     "step_title": {
      "rect": [
       64,
-      1178,
+      1175,
       866,
-      72
+      68
      ],
      "priority": "P1",
      "overflow": "shrink",
@@ -408,14 +408,14 @@
       48
      ],
      "font_size": 68,
-     "notes": "share.py:161-165 y=stage_bottom+62=1209；字号 68 缩到 40；单行"
+     "notes": "render_plan.vertical_layout title_y=stage_bottom+62=1209；字号 68 缩到 40；单行"
     },
     "key_grid": {
      "rect": [
       64,
       1275,
       866,
-      250
+      96
      ],
      "priority": "P1",
      "overflow": "wrap",
@@ -425,14 +425,14 @@
       96
      ],
      "font_size": 44,
-     "notes": "share.py:168-182；单键宽 max(100.8, textwidth+40)；未限制最大行数，行数多时会逼近页脚"
+     "notes": "单行参考几何；单键宽 max(100.8, textwidth+40)；多行时高度与 active_hint y 动态下移，未限制最大行数"
     },
     "active_hint": {
      "rect": [
       64,
-      1545,
+      1390,
       866,
-      56
+      46
      ],
      "priority": "P2",
      "overflow": "shrink",
@@ -442,7 +442,7 @@
       36
      ],
      "font_size": 46,
-     "notes": "share.py:183-188 y=keys_end+42；字号 46 缩到 28；位置随按键行数动态下移"
+     "notes": "单行参考位置 y=keys_end+42=1413；字号 46 缩到 28；位置随按键行数动态下移"
     },
     "footer": {
      "rect": [
@@ -1409,9 +1409,9 @@
   }
  },
  "resolved_fingerprints": {
-  "master_video": "e73180c4e04067a41bd37ee7a362c28afd80823934222a9e256be1d1a2a97264",
+  "master_video": "9bd685ea27f9be918bf697dc16a409748e34d15b01d1d702a51b62a6ff82fa9d",
   "share_compact": "22f905ff4fd7c48fcaf88fad8e3c453bd59c54b7f698410842e954ee87c6ef72",
-  "share_vertical": "1d1875319fcc4704d5d0c348c52f7a4f3853d7a0a911fb88748c0fa2c7110ab3",
+  "share_vertical": "9f37f59bc3b27d7bce99e9b47672ae3770f1af8ad280a163d1b2417daf195649",
   "web_player": "9e65969ae9a03a4f9f5c3583cd65f6d44046e2ce2c515256712b5d4c43133626"
  },
  "golden": {

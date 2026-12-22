@@ -27,110 +27,16 @@ NOTO_REGULAR = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
 NOTO_BOLD = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 DEFAULT_BASE = ROOT / "tests" / "render_plan_phase_a_baseline.json"
 
-MASTER_REGIONS = {
-    "model_viewport": {
-        "rect": [0, 0, 960, 810], "priority": "P0", "overflow": "clip",
-        "content": "三维模型舞台（片头 hero 与步骤视角共用 960×810 视口）",
-        "min_size": [480, 405],
-        "notes": "cut.py:50 canvas.paste(im,(480,0)); cut.py:61 viewport(); hero/步骤复用",
-    },
-    "lesson_panel": {
-        "rect": [960, 0, 480, 810], "priority": "P0", "overflow": "clip",
-        "content": "右侧教学面板整体（底色、标题、进度、步骤标题、按键行、提示）",
-        "min_size": [320, 540], "font_size": 39,
-        "notes": "cut.py:66 box(960,0,480,810,panel)",
-    },
-    "op_hud": {
-        "rect": [22, 64, 268, 88], "priority": "P1", "overflow": "shrink",
-        "content": "视口内操作卡（当前键、操作标题、状态提示）", "min_size": [220, 64],
-        "font_size": 30,
-        "notes": "op_hud.py:35 x,y,w,h=22,64,268,88；_fit 最小 11px",
-    },
-    "hero_title": {
-        "rect": [76, 209, 540, 120], "priority": "P1", "overflow": "shrink",
-        "content": "片头课程主标题", "min_size": [320, 64], "font_size": 115,
-        "notes": "cut.py:55 tx(76,314+y,title,min(115,540//len(title)))",
-    },
-    "step_title": {
-        "rect": [1000, 170, 400, 62], "priority": "P1", "overflow": "shrink",
-        "content": "当前步骤标题", "min_size": [280, 48], "font_size": 39,
-        "notes": "cut.py:72 tx(1000,201,st['title'],39)",
-    },
-    "key_rows": {
-        "rect": [1001, 287, 371, 400], "priority": "P1", "overflow": "shrink",
-        "content": "按键行与右侧提示（行距 108，最多按实际按键数扩展）",
-        "min_size": [300, 76], "font_size": 34,
-        "notes": "cut.py:75-89 y=322+j*108；按键块 151×76，键字号≤34，标签字号≤23；未限制最大行数",
-    },
-    "panel_header": {
-        "rect": [1002, 67, 394, 36], "priority": "P2", "overflow": "shrink",
-        "content": "课程/章节名（左）与进度 01/35（右）", "min_size": [260, 24], "font_size": 19,
-        "notes": "cut.py:68-69 y=85 字号19；右侧右对齐 x=1396",
-    },
-    "progress_rule": {
-        "rect": [1002, 119, 394, 3], "priority": "P3", "overflow": "clip",
-        "content": "进度条底轨与进度填充", "min_size": [100, 3],
-        "notes": "cut.py:70-71 box(1002,119,394,3); 进度填充 394×(i+f/FPS/lengths[i])/len(S)",
-    },
-    "hero_subtitle": {
-        "rect": [82, 411, 600, 48], "priority": "P2", "overflow": "shrink",
-        "content": "片头副标题 / 片尾结束语", "min_size": [280, 36], "font_size": 38,
-        "notes": "cut.py:56 y=435+y 字号38",
-    },
-    "hero_hint": {
-        "rect": [84, 502, 600, 34], "priority": "P3", "overflow": "shrink",
-        "content": "片头操作引导 / 片尾总结", "min_size": [200, 24], "font_size": 22,
-        "notes": "cut.py:57 y=519 字号22",
-    },
-    "hero_meta": {
-        "rect": [82, 156, 560, 34], "priority": "P3", "overflow": "shrink",
-        "content": "片头眉题（BLENDER / 建模练习 / 编号）", "min_size": [200, 24], "font_size": 22,
-        "notes": "cut.py:54 y=173 字号22",
-    },
-    "hero_footer": {
-        "rect": [84, 677, 600, 34], "priority": "P3", "overflow": "shrink",
-        "content": "步数说明 / 材质说明", "min_size": [200, 24], "font_size": 19,
-        "notes": "cut.py:58 y=694 字号19",
-    },
-    "hero_mark": {
-        "rect": [82, 124, 42, 5], "priority": "P3", "overflow": "clip",
-        "content": "片头主色短横线装饰", "min_size": [24, 3],
-        "notes": "cut.py:53 box(82,124,42,5,aqua)",
-    },
-    "operator_overlay": {
-        "rect": [30, 150, 500, 587], "priority": "P1", "overflow": "clip",
-        "content": "操作弹窗（添加菜单/应用/圆环参数/搜索 Checker）",
-        "min_size": [220, 96],
-        "notes": "cut.py:119-161 五个分支各自硬编码矩形，无统一容器或优先级表",
-    },
-}
-
-
 def master_video_spec():
-    return {
-        "schema": render_plan.SCHEMA,
-        "id": "master-video-1440x810",
-        "surface": "master_video",
-        "canvas": {"w": 1440, "h": 810},
-        "theme": "lesson.meta.json theme (default studio)",
-        "source": "engine/cut.py, engine/op_hud.py",
-        "notes": "16:9 主视频；片头/片尾与步骤画面共用同一画布。字体随主题 token 与安全字体回落变化。",
-        "regions": MASTER_REGIONS,
-    }
-
-
-def _compact_metrics(k=1.0):
-    return dict(
-        k=k, pad=round(12 * k), title_h=round(34 * k), gap=round(8 * k),
-        cap_h=round(42 * k), gap2=round(6 * k), hint_h=round(22 * k), bottom=round(8 * k),
-    )
+    """Master-video layout facts; single source is engine/render_plan.py."""
+    return render_plan.master_video_spec()
 
 
 def share_compact_spec(width=480):
-    m = _compact_metrics(width / 480)
-    stage_h = round(width * 810 / 960)
-    y = stage_h
-    title_y = y + m["pad"]
+    geo = render_plan.compact_geometry(width)
+    m = {key: geo[key] for key in ("k", "pad", "title_h", "gap", "cap_h", "gap2", "hint_h", "bottom")}
+    stage_h = geo["stage_h"]
+    title_y = stage_h + m["pad"]
     keys_y = title_y + m["title_h"] + m["gap"]
     hint_y = keys_y + m["cap_h"] + m["gap2"]
     regions = {
@@ -169,7 +75,7 @@ def share_compact_spec(width=480):
         "schema": render_plan.SCHEMA,
         "id": "share-compact-480",
         "surface": "share_compact",
-        "canvas": {"w": width, "h": stage_h + 132},
+        "canvas": {"w": width, "h": geo["height"]},
         "theme": "lesson.meta.json theme (default studio)",
         "source": "engine/share.py compact_frame()/compact_geometry()",
         "notes": "GIF/WebP 紧凑卡：舞台在上，标题/按键/提示三段竖排在 132px 条带内。",
@@ -200,20 +106,20 @@ def share_vertical_spec():
             "notes": "share.py:154-157 rounded_rectangle(...,6, fill=...)",
         },
         "step_title": {
-            "rect": [64, 1178, 866, 72], "priority": "P1", "overflow": "shrink",
+            "rect": [64, 1175, 866, 68], "priority": "P1", "overflow": "shrink",
             "content": "当前步骤标题", "min_size": [320, 48], "font_size": 68,
-            "notes": "share.py:161-165 y=stage_bottom+62=1209；字号 68 缩到 40；单行",
+            "notes": "render_plan.vertical_layout title_y=stage_bottom+62=1209；字号 68 缩到 40；单行",
         },
         "key_grid": {
-            "rect": [64, 1275, 866, 250], "priority": "P1", "overflow": "wrap",
+            "rect": [64, 1275, 866, 96], "priority": "P1", "overflow": "wrap",
             "content": "按键胶囊网格（每行最多 usable=866，超出换行，行高96间距18）",
             "min_size": [360, 96], "font_size": 44,
-            "notes": "share.py:168-182；单键宽 max(100.8, textwidth+40)；未限制最大行数，行数多时会逼近页脚",
+            "notes": "单行参考几何；单键宽 max(100.8, textwidth+40)；多行时高度与 active_hint y 动态下移，未限制最大行数",
         },
         "active_hint": {
-            "rect": [64, 1545, 866, 56], "priority": "P2", "overflow": "shrink",
+            "rect": [64, 1390, 866, 46], "priority": "P2", "overflow": "shrink",
             "content": "当前活跃按键提示", "min_size": [320, 36], "font_size": 46,
-            "notes": "share.py:183-188 y=keys_end+42；字号 46 缩到 28；位置随按键行数动态下移",
+            "notes": "单行参考位置 y=keys_end+42=1413；字号 46 缩到 28；位置随按键行数动态下移",
         },
         "footer": {
             "rect": [64, 1596, 866, 28], "priority": "P3", "overflow": "clip",

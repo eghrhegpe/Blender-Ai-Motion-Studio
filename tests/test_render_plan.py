@@ -1,4 +1,4 @@
-"""Phase A RenderPlan contract tests and layout/golden baseline guards."""
+"""RenderPlan contract tests: Phase A facts/golden baseline + Phase B adapters."""
 from dataclasses import FrozenInstanceError
 import ast
 import hashlib
@@ -8,6 +8,7 @@ import sys
 import unittest
 from pathlib import Path
 from unittest import mock
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
@@ -110,6 +111,14 @@ class SchemaContractTests(unittest.TestCase):
         self.assertTrue(imports <= {"__future__", "dataclasses", "typing", "hashlib", "json"}, imports)
 
 
+def _phase_b_step():
+    return dict(index=0, chapter=0, title="拉长方块并压薄", op="S",
+                keys="S → X → 1.4 → Enter",
+                hints=["缩放", "沿 X 轴", "目标比例 1.4", "确认缩放"],
+                start=0, length=60,
+                cues=[[0, 0, "缩放"], [10, 1, "沿 X 轴"], [20, 2, "1.4"], [30, 3, "Enter"]])
+
+
 class PhaseABaselineTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -127,43 +136,87 @@ class PhaseABaselineTests(unittest.TestCase):
         current = layout_audit.build_specs(specs["web_player"]["metadata"]["responsive"])
         self.assertEqual(current, specs)
 
-    def test_extracted_master_facts_match_current_renderer_source(self):
+    def test_master_renderer_consumes_shared_plan_not_hardcoded_layout(self):
         cut = (ROOT / "engine" / "cut.py").read_text(encoding="utf8")
         hud = (ROOT / "engine" / "op_hud.py").read_text(encoding="utf8")
         for fragment in (
-            "Image.new('RGB',(1440,810),ink)",
+            "PLAN=render_plan.master_shell_plan()",
+            "render_plan.hero_layout(",
+            "render_plan.lesson_panel_layout(",
+            "PLAN.region('lesson_panel').rect",
+            "PLAN.region('progress_rule').rect",
+            "draw_op_hud(im,i,f,cue,st)",
+        ):
+            self.assertIn(fragment, cut)
+        for legacy in (
             "canvas.paste(im,(480,0))",
             "box(960,0,480,810,panel)",
             "tx(1000,201,st['title'],39)",
             "y=322+j*108",
-            "box(1001,y-35,151,76,",
-            "tx(1077,y+offset,key, min(34,",
-            "tx(1174,y,label,min(23,",
-            "box(1002,119,394,3,rule)",
         ):
-            self.assertIn(fragment, cut)
-        self.assertIn("x, y, w, h = 22, 64, 268, 88", hud)
-        self.assertIn("while size > 11 and font(size, bold).getlength(text) > limit", hud)
+            self.assertNotIn(legacy, cut)
+        self.assertIn("render_plan.op_hud_layout(step, cue, _measure, plan=PLAN)", hud)
+        self.assertNotIn("x, y, w, h = 22, 64, 268, 88", hud)
+        self.assertNotIn("def _fit(", hud)
+        self.assertFalse(hasattr(layout_audit, "MASTER_REGIONS"))
+        self.assertEqual(layout_audit.master_video_spec(), render_plan.master_video_spec())
 
-    def test_extracted_share_facts_match_current_renderer_source(self):
+    def test_master_runtime_plan_matches_baseline_fingerprint(self):
+        plan = render_plan.master_shell_plan()
+        self.assertEqual(plan.fingerprint, self.baseline["resolved_fingerprints"]["master_video"])
+        self.assertEqual(plan.region("hero_title").rect, (76.0, 254.0, 540.0, 120.0))
+        self.assertEqual(plan.region("step_title").overflow, "clip")
+        self.assertEqual(plan.region("model_viewport").rect, (0.0, 0.0, 960.0, 810.0))
+
+    def test_share_renderer_consumes_shared_plan_and_geometry(self):
         share = (ROOT / "engine" / "share.py").read_text(encoding="utf8")
         for fragment in (
-            "GIF_WIDTH = 480", "VERT_W, VERT_H = 1080, 1920",
-            "left, right = 64, 150", "stage_top = 236", "kf = font(44)",
-            "cap_h, gap, row_gap = 96, 18, 18", "d.text((left, 1610),",
+            "render_plan.compact_layout(",
+            "render_plan.vertical_layout(",
+            "return render_plan.compact_geometry(width)",
+            "render_plan.SHARE_VERT_WIDTH, render_plan.SHARE_VERT_HEIGHT",
         ):
             self.assertIn(fragment, share)
-        sys.path.insert(0, str(ROOT / "engine"))
-        import share as share_mod
-        geo = share_mod.compact_geometry(480)
-        self.assertEqual(geo, dict(k=1.0, stage_h=405, strip_h=132, height=537, pad=12,
-                                   title_h=34, gap=8, cap_h=42, gap2=6, hint_h=22, bottom=8))
-        spec = self.baseline["surfaces"]["share_compact"]
-        self.assertEqual(spec["canvas"], {"w": 480, "h": 537})
-        self.assertEqual(spec["regions"]["stage"]["rect"], [0, 0, 480, 405])
-        self.assertEqual(spec["regions"]["title_row"]["rect"], [12, 417, 456, 34])
-        self.assertEqual(spec["regions"]["key_row"]["rect"], [12, 459, 456, 42])
-        self.assertEqual(spec["regions"]["hint_row"]["rect"], [12, 507, 456, 22])
+        for legacy in (
+            "stage_top = 236",
+            "left, right = 64, 150",
+            "cap_h, gap, row_gap = 96, 18, 18",
+            "d.text((left, 1610),",
+            "while tf.size > 8 * k",
+        ):
+            self.assertNotIn(legacy, share)
+        rp = (ROOT / "engine" / "render_plan.py").read_text(encoding="utf8")
+        for fragment in ("GIF_WIDTH = 480", "VERT_W, VERT_H = 1080, 1920"):
+            self.assertIn(fragment, share)
+        for fragment in (
+            "left, right = 64, 150", "stage_top = 236", "key_size = 44",
+            "cap_h, gap, row_gap = 96, 18, 18", "footer = TextSlot(",
+        ):
+            self.assertIn(fragment, rp)
+
+    def test_share_runtime_plans_validate_and_match_baseline_shell_rects(self):
+        step = _phase_b_step()
+        meta = dict(title="方块", chapters=["形状", "细节"], fps=30)
+        measure = lambda text, size, bold=True: len(str(text)) * size * 0.55
+        compact = render_plan.compact_layout(step, 22, 35, 480,
+                                             measure=measure, meta=meta)
+        vertical = render_plan.vertical_layout(step, 22, 35, meta, measure=measure)
+        for layout, name in ((compact, "share_compact"), (vertical, "share_vertical")):
+            spec = self.baseline["surfaces"][name]
+            self.assertEqual((layout.plan.width, layout.plan.height),
+                             (spec["canvas"]["w"], spec["canvas"]["h"]))
+            for region_name, region in spec["regions"].items():
+                resolved = layout.plan.region(region_name)
+                self.assertEqual([resolved.x, resolved.y, resolved.width, resolved.height],
+                                 region["rect"], (name, region_name))
+        self.assertEqual(compact.counter.text, "01 / 35")
+        self.assertEqual(len(compact.keys), 4)
+        self.assertEqual(compact.hint.text, "目标比例 1.4")
+        self.assertTrue(compact.hint.text)
+        self.assertEqual(vertical.footer.text, "材质为效果预览 · 工程保留白模")
+        self.assertEqual(vertical.footer.y, 1610)
+        self.assertTrue(vertical.hint.bold)
+        self.assertEqual(vertical.hint.text, "目标比例 1.4")
 
     def test_extracted_web_facts_match_css_and_measured_breakpoints(self):
         css = (ROOT / "engine" / "viewer.css").read_text(encoding="utf8")
@@ -231,6 +284,150 @@ class ShareGoldenBaselineTests(unittest.TestCase):
                          "62e4c6266b65219bb2f309eedcdf755894d367367d87bf15678ccfe0f551884c")
         self.assertEqual(recorded["legacy_samples"]["vertical"]["rgb_sha256"],
                          "d64dda5104390d48648f70409cb9394600fb93412af5850785cb111a70251dbc")
+
+
+class PhaseBLayoutFunctionTests(unittest.TestCase):
+    @staticmethod
+    def _measure(text, size, bold=True):
+        return len(str(text)) * size * 0.6
+
+    def test_shared_content_helpers(self):
+        self.assertEqual(render_plan.label_of("Enter"), "回车")
+        self.assertEqual(render_plan.label_of("单击顶点"), "单击顶点")
+        self.assertEqual(render_plan.label_of(SimpleNamespace(text="Enter")), "回车")
+        bevel = dict(keys="B → 20 → Enter", op="BEVEL", hints=["倒角", "段数", "确认"],
+                     cues=[[0, 0, "倒角"]], start=0, length=60)
+        self.assertEqual(render_plan.display_keys(bevel), ["B", "滚轮至 2 段", "回车"])
+        self.assertEqual(render_plan.key_states(bevel, 0)[0], ("B", "active", "倒角"))
+        step = _phase_b_step()
+        states = render_plan.key_states(step, 22)
+        self.assertEqual([s[1] for s in states], ["past", "past", "active", "next"])
+        self.assertEqual(states[2][0], "1.4")
+        conflict = dict(step, cues=[[0, 2, "2.0"]])
+        self.assertEqual(render_plan.key_states(conflict, 22)[2], ("2.0", "active", "目标 1.4"))
+
+    def test_compact_layout_fits_title_key_row_and_hint(self):
+        step = _phase_b_step()
+        layout = render_plan.compact_layout(step, 22, 35, 480, measure=self._measure)
+        self.assertEqual(layout.plan.surface, "share_compact")
+        self.assertEqual(layout.title.text, step["title"])
+        self.assertLessEqual(layout.title.font_size, 22.0)
+        self.assertEqual(layout.counter.anchor, "rm")
+        self.assertTrue(all(kb.font_size <= 18 for kb in layout.keys))
+        xs = [kb.x for kb in layout.keys]
+        self.assertEqual(xs, sorted(xs))
+        self.assertTrue(layout.keys[2].state == "active")
+        self.assertEqual(layout.hint.text, "目标比例 1.4")
+        self.assertLessEqual(layout.hint.font_size, 16.0)
+        # A very long title shrinks to the 8*k floor and the row still fits its region.
+        long_step = dict(step, title="非常长的课程步骤标题" * 8)
+        shrunk = render_plan.compact_layout(long_step, 22, 35, 480, measure=self._measure)
+        self.assertGreaterEqual(shrunk.title.font_size, 8.0)
+        self.assertLess(shrunk.title.font_size, layout.title.font_size)
+        for name in ("stage", "stage_rule", "title_row", "key_row", "hint_row"):
+            self.assertGreater(layout.plan.region(name).width, 0)
+
+    def test_vertical_layout_wraps_keys_and_keeps_footer_fixed(self):
+        keys = ["A"] * 10 + ["Enter"]
+        step = dict(index=4, chapter=1, title="很长的竖屏步骤标题" * 4, op="S",
+                    keys=" → ".join(keys), hints=[f"提示 {i}" for i in range(len(keys))],
+                    start=0, length=60,
+                    cues=[[0, 0, "提示 0"], [10, 2, "提示 2"]])
+        meta = dict(title="测试课程", chapters=["形状", "细节"], fps=30)
+        layout = render_plan.vertical_layout(step, 20, 35, meta, measure=self._measure)
+        self.assertEqual(layout.progress_track, (64, 200, 866, 6))
+        self.assertGreaterEqual(layout.title.font_size, 40)
+        ys = [kb.y for kb in layout.keys]
+        self.assertGreater(max(ys), min(ys), "keys should wrap onto multiple rows")
+        self.assertGreater(layout.plan.region("key_grid").height, 96)
+        self.assertGreater(layout.hint.y, 1413)
+        self.assertEqual(layout.footer.y, 1610)
+        self.assertEqual(layout.header_title.text, "测试课程  /  细节")
+        self.assertEqual(layout.counter.text, "05 / 35")
+        self.assertLessEqual(layout.hint.font_size, 46)
+        self.assertGreaterEqual(layout.hint.font_size, 28)
+
+    def test_hero_layout_slots_and_explicit_empty_strings(self):
+        plan = render_plan.master_shell_plan()
+        layout = render_plan.hero_layout(title="方块", number="07", step_count=35, plan=plan)
+        self.assertEqual(layout.mark_rect, (82.0, 124.0, 42.0, 5.0))
+        self.assertEqual(layout.model_origin, (480.0, 0.0))
+        self.assertEqual(layout.gradient_rect, (480.0, 0.0, 360.0, 810.0))
+        self.assertEqual(layout.meta.text, "BLENDER    /    建模练习     07")
+        self.assertEqual((layout.title.x, layout.title.y), (76.0, 314.0))
+        self.assertEqual(layout.title.font_size, 115)
+        self.assertEqual(layout.subtitle.text, "从基础几何体开始")
+        self.assertEqual(layout.footer.text, "35 步     ·     从空场景开始")
+        long_title = render_plan.hero_layout(title="一" * 20, step_count=8)
+        self.assertEqual(long_title.title.font_size, 540 // 20)
+        shifted = render_plan.hero_layout(title="方块", step_count=8, title_offset=14)
+        self.assertEqual((shifted.title.y, shifted.subtitle.y), (328.0, 449.0))
+        empty = render_plan.hero_layout(title="方块", subtitle="", closing="", summary="",
+                                        step_count=8, ending=False)
+        self.assertEqual(empty.subtitle.text, "")
+        self.assertEqual(empty.hint.text, "跟着亮起的按键操作")
+        ending = render_plan.hero_layout(title="方块", closing="", summary="",
+                                         step_count=8, ending=True)
+        self.assertEqual(ending.subtitle.text, "")
+        self.assertEqual(ending.hint.text, "")
+        self.assertEqual(ending.footer.text, "材质为效果预览，工程保留白模")
+
+    def test_lesson_panel_layout_rows_bevel_and_active_value(self):
+        step = dict(index=2, chapter=1, title="倒角边缘", op="BEVEL",
+                    keys="B → 20 → Enter", hints=["倒角", "段数", "确认"])
+        layout = render_plan.lesson_panel_layout(
+            lesson_title="高脚花器", chapter_title="细节", step=step, index=2, total=35,
+            active=0, value="", progress=123, measure=self._measure)
+        self.assertEqual(layout.panel_rect, (960.0, 0.0, 480.0, 810.0))
+        self.assertEqual(layout.header_left.text, "高脚花器    /    细节")
+        self.assertEqual(layout.header_right.text, "03  /  35")
+        self.assertEqual(layout.progress_fill_rect, (1002.0, 119.0, 123, 3.0))
+        self.assertEqual(layout.step_title.font_size, 39.0)
+        self.assertEqual(len(layout.rows), 3)
+        self.assertEqual(layout.rows[1].key, "滚轮至 2 段")
+        self.assertTrue(layout.rows[0].active)
+        self.assertFalse(layout.rows[1].active or layout.rows[1].past)
+        self.assertFalse(layout.rows[2].active)
+        self.assertEqual(layout.rows[0].check_points, ((978, 322), (984, 328), (994, 316)))
+        for row in layout.rows:
+            self.assertLessEqual(row.key_font_size, 34)
+            self.assertLessEqual(row.label_font_size, 23)
+
+        step2 = _phase_b_step()
+        value_layout = render_plan.lesson_panel_layout(
+            lesson_title="方块", chapter_title="形状", step=step2, index=0, total=35,
+            active=2, value="2.0", measure=self._measure)
+        row = value_layout.rows[2]
+        self.assertEqual(row.key, "2.0")
+        self.assertEqual(row.label, "目标  1.4")
+        self.assertIsNotNone(row.underline_rect)
+        self.assertEqual(row.underline_rect[0] + row.underline_rect[2],
+                         row.key_center[0] + self._measure("2.0", 34) / 2)
+
+    def test_op_hud_layout_states_and_shrink(self):
+        step = _phase_b_step()
+        confirm = render_plan.op_hud_layout(
+            step, SimpleNamespace(row=3, text="Enter", frame=30), self._measure)
+        self.assertTrue(confirm.confirm)
+        self.assertEqual(confirm.rect, (22.0, 64.0, 268.0, 88.0))
+        self.assertEqual(confirm.key_rect, (35.0, 79.0, 76.0, 58.0))
+        self.assertEqual(confirm.key_label, "回车")
+        self.assertEqual(confirm.title, "缩放")
+        self.assertEqual(confirm.status, "确认缩放")
+        live = render_plan.op_hud_layout(
+            step, SimpleNamespace(row=2, text="1.4", frame=20), self._measure)
+        self.assertFalse(live.confirm)
+        self.assertEqual(live.key_label, "1.4")
+        self.assertEqual(live.status, "目标比例 1.4")
+        self.assertEqual(live.key_font_size, 21)
+        long_hud = render_plan.op_hud_layout(
+            dict(step, hints=["一个非常非常长的操作标题" * 3, "轴", "比例", "确认"]),
+            SimpleNamespace(row=2, text="1.4", frame=20), self._measure)
+        self.assertLess(long_hud.title_font_size, 17)
+        self.assertGreaterEqual(long_hud.title_font_size, 11)
+        self.assertIsNone(render_plan.op_hud_layout(
+            dict(step, keys="G → X"), SimpleNamespace(row=0, text="G", frame=0), self._measure))
+        self.assertIsNone(render_plan.op_hud_layout(step, None, self._measure))
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ import argparse, json, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 import theme
+import render_plan
 
 GIF_WIDTH = 480
 GIF_FPS = 12
@@ -42,44 +43,28 @@ def font(size, bold=True):
 
 
 def display_keys(step):
-    """Key row exactly as cut.shot renders it in the movie."""
-    keys = (step['keys'].replace('Enter', '回车').replace('单击顶点', '左键')
-            .replace('单击边', '左键').replace('单击面', '左键').split(' → '))
-    if step['op'] == 'BEVEL' and len(keys) > 1:
-        keys[1] = '滚轮至 ' + keys[1][:-1] + ' 段'
-    return keys
+    """Key row exactly as cut.shot renders it in the movie (shared Content helper)."""
+    return render_plan.display_keys(step)
 
 
 def key_states(step, local):
     """[(cap text, 'active'|'past'|'next', hint)] for the frame `local` inside the step."""
-    keys = display_keys(step)
-    raw = step['keys'].split(' → ')
-    row, text = -1, ''
-    for frame, cue_row, cue_text in step['cues']:
-        if frame > local:
-            break
-        row, text = cue_row, cue_text
-    states = []
-    for j, (key, hint) in enumerate(zip(keys, step['hints'])):
-        state = 'active' if j == row else 'past' if j < row else 'next'
-        if j == row and step['keys'].endswith('Enter') and j == len(keys) - 2:
-            key = text
-            if text != raw[j]:
-                hint = '目标 ' + raw[j]
-        states.append((key, state, hint))
-    return states
+    return render_plan.key_states(step, local)
 
 
 # ---------------------------------------------------------------- compact (forum GIF / WebP)
 
 def compact_geometry(width=GIF_WIDTH):
-    k = width / 480
-    stage_h = round(width * 810 / 960)
-    pad = round(12 * k); title_h = round(34 * k); gap = round(8 * k)
-    cap_h = round(42 * k); gap2 = round(6 * k); hint_h = round(22 * k); bottom = round(8 * k)
-    strip_h = pad + title_h + gap + cap_h + gap2 + hint_h + bottom
-    return dict(k=k, stage_h=stage_h, strip_h=strip_h, height=stage_h + strip_h, pad=pad,
-                title_h=title_h, gap=gap, cap_h=cap_h, gap2=gap2, hint_h=hint_h, bottom=bottom)
+    """Geometry for the compact strip; canonical formula lives in render_plan."""
+    return render_plan.compact_geometry(width)
+
+
+def _measure(text, size, bold=True):
+    return font(size, bold).getlength(text)
+
+
+def _pixel_size(size, bold=True):
+    return font(size, bold).size
 
 
 def _cap_width(draw, key, f, cap_h, k):
@@ -87,110 +72,66 @@ def _cap_width(draw, key, f, cap_h, k):
 
 
 def compact_frame(stage, step, local, total, meta, geo):
-    w = stage.width
-    k = geo['k']
-    img = Image.new('RGB', (w, geo['height']), PANEL)
+    layout = render_plan.compact_layout(
+        step, local, total, width=stage.width, geo=geo,
+        measure=_measure, pixel_size=_pixel_size)
+    img = Image.new('RGB', (layout.width, layout.height), PANEL)
     img.paste(stage, (0, 0))
     d = ImageDraw.Draw(img)
-    y0 = geo['stage_h']
-    d.rectangle((0, y0, w, y0 + max(1, round(2 * k))), fill=RULE)
-    pad = geo['pad']
-    ty = y0 + pad + geo['title_h'] / 2
-    counter = f"{step['index'] + 1:02d} / {total}"
-    cf = font(16 * k, False)
-    cw = d.textlength(counter, font=cf)
-    avail = w - 2 * pad - cw - 12 * k
-    tf = font(22 * k)
-    while tf.size > 8 * k and d.textlength(step['title'], font=tf) > avail:
-        tf = font(tf.size - 1)
-    d.text((pad, ty), step['title'], font=tf, fill=PAPER, anchor='lm')
-    d.text((w - pad, ty), counter, font=cf, fill=DIM, anchor='rm')
-
-    states = key_states(step, local)
-    cy = y0 + pad + geo['title_h'] + geo['gap']
-    cap_h = geo['cap_h']
-    size = 18 * k
-    while size > 11 * k:
-        f = font(size)
-        widths = [_cap_width(d, key, f, cap_h, k) for key, _, _ in states]
-        if sum(widths) + 12 * k * max(0, len(states) - 1) <= w - 2 * pad:
-            break
-        size -= 1
-    kf = font(size)
-    sep = font(16 * k, False)
-    x = pad
-    active_hint = None
-    for j, (key, state, hint) in enumerate(states):
-        if j:
-            d.text((x + 2 * k, cy + cap_h / 2), '›', font=sep, fill=DIM, anchor='lm')
-            x += 11 * k
-        cw_key = _cap_width(d, key, kf, cap_h, k)
-        fill, fg = (AMBER, INK) if state == 'active' else (CAP_DONE, AQUA) if state == 'past' else (CAP_NEXT, DIM)
-        d.rounded_rectangle((x, cy, x + cw_key, cy + cap_h), radius=round(KEY_RADIUS * 2 / 3 * k), fill=fill)
-        d.text((x + cw_key / 2, cy + cap_h / 2), key, font=kf, fill=fg, anchor='mm')
-        if state == 'active':
-            active_hint = hint
-        x += cw_key
-
-    hy = cy + cap_h + geo['gap2'] + geo['hint_h'] / 2
-    if active_hint:
-        hf = font(16 * k, False)
-        while hf.size > 10 * k and d.textlength(active_hint, font=hf) > w - 2 * pad:
-            hf = font(hf.size - 1)
-        d.text((pad, hy), active_hint, font=hf, fill=AQUA, anchor='lm')
+    rx, ry, rw, rh = layout.plan.region("stage_rule").rect
+    d.rectangle((rx, ry, rx + rw, ry + rh), fill=RULE)
+    t = layout.title
+    d.text((t.x, t.y), t.text, font=font(t.font_size), fill=PAPER, anchor=t.anchor)
+    c = layout.counter
+    d.text((c.x, c.y), c.text, font=font(c.font_size, c.bold), fill=DIM, anchor=c.anchor)
+    for kb in layout.keys:
+        if kb.separator:
+            sp = kb.separator
+            d.text((sp.x, sp.y), sp.text, font=font(sp.font_size, sp.bold), fill=DIM, anchor=sp.anchor)
+        fill, fg = (AMBER, INK) if kb.state == 'active' else (CAP_DONE, AQUA) if kb.state == 'past' else (CAP_NEXT, DIM)
+        d.rounded_rectangle((kb.x, kb.y, kb.x + kb.width, kb.y + kb.height),
+                            radius=round(KEY_RADIUS * layout.key_radius_factor), fill=fill)
+        d.text((kb.x + kb.width / 2, kb.y + kb.height / 2), kb.key,
+               font=font(kb.font_size), fill=fg, anchor='mm')
+    hint = layout.hint
+    if hint:
+        d.text((hint.x, hint.y), hint.text, font=font(hint.font_size, hint.bold),
+               fill=AQUA, anchor=hint.anchor)
     return img
 
-
-# ---------------------------------------------------------------- vertical 1080x1920
 
 def vertical_frame(stage, step, local, total, meta):
-    img = Image.new('RGB', (VERT_W, VERT_H), INK)
+    layout = render_plan.vertical_layout(
+        step, local, total, meta, stage_width=stage.width, stage_height=stage.height,
+        measure=_measure, pixel_size=_pixel_size)
+    img = Image.new('RGB', (render_plan.SHARE_VERT_WIDTH, render_plan.SHARE_VERT_HEIGHT), INK)
     d = ImageDraw.Draw(img)
-    left, right = 64, 150
-    usable = VERT_W - left - right
-    chapter = meta['chapters'][step['chapter']]
-    d.text((left, 165), meta['title'] + '  /  ' + chapter, font=font(32), fill=AQUA, anchor='lm')
-    d.text((VERT_W - right, 165), f"{step['index'] + 1:02d} / {total}", font=font(30, False), fill=DIM, anchor='rm')
-    bar_w = usable
-    d.rounded_rectangle((left, 200, left + bar_w, 206), 3, fill=RULE)
-    frac = (step['index'] + (local + 1) / step['length']) / total
-    d.rounded_rectangle((left, 200, left + max(6, round(bar_w * frac)), 206), 3, fill=AQUA)
-
-    stage_top = 236
-    img.paste(stage, (0, stage_top))
-    y = stage_top + stage.height
-    tf = font(68)
-    while tf.size > 40 and d.textlength(step['title'], font=tf) > usable:
-        tf = font(tf.size - 2)
-    d.text((left, y + 62), step['title'], font=tf, fill=PAPER, anchor='lm')
-    y += 128
-
-    states = key_states(step, local)
-    kf = font(44)
-    cap_h, gap, row_gap = 96, 18, 18
-    x, active_hint = left, None
-    for key, state, hint in states:
-        cw = max(cap_h * 1.05, d.textlength(key, font=kf) + 40)
-        if x > left and x + cw > left + usable:
-            x = left
-            y += cap_h + row_gap
-        fill, fg = (AMBER, INK) if state == 'active' else (CAP_DONE, AQUA) if state == 'past' else (CAP_NEXT, DIM)
-        d.rounded_rectangle((x, y, x + cw, y + cap_h), radius=round(KEY_RADIUS * 1.5), fill=fill)
-        d.text((x + cw / 2, y + cap_h / 2), key, font=kf, fill=fg, anchor='mm')
-        if state == 'active':
-            active_hint = hint
-        x += cw + gap
-    y += cap_h + 42
-    if active_hint:
-        hf = font(46)
-        while hf.size > 28 and d.textlength(active_hint, font=hf) > usable:
-            hf = font(hf.size - 2)
-        d.text((left, y), active_hint, font=hf, fill=AQUA, anchor='lm')
-    d.text((left, 1610), '材质为效果预览 · 工程保留白模', font=font(28, False), fill=DIM, anchor='lm')
+    h = layout.header_title
+    d.text((h.x, h.y), h.text, font=font(h.font_size, h.bold), fill=AQUA, anchor=h.anchor)
+    c = layout.counter
+    d.text((c.x, c.y), c.text, font=font(c.font_size, c.bold), fill=DIM, anchor=c.anchor)
+    tx, ty, tw, th = layout.progress_track
+    d.rounded_rectangle((tx, ty, tx + tw, ty + th), 3, fill=RULE)
+    fx, fy, fw, fh = layout.progress_fill
+    d.rounded_rectangle((fx, fy, fx + fw, fy + fh), 3, fill=AQUA)
+    sx, sy, _, _ = layout.plan.region("stage").rect
+    img.paste(stage, (int(sx), int(sy)))
+    t = layout.title
+    d.text((t.x, t.y), t.text, font=font(t.font_size, t.bold), fill=PAPER, anchor=t.anchor)
+    for kb in layout.keys:
+        fill, fg = (AMBER, INK) if kb.state == 'active' else (CAP_DONE, AQUA) if kb.state == 'past' else (CAP_NEXT, DIM)
+        d.rounded_rectangle((kb.x, kb.y, kb.x + kb.width, kb.y + kb.height),
+                            radius=round(KEY_RADIUS * layout.key_radius_factor), fill=fill)
+        d.text((kb.x + kb.width / 2, kb.y + kb.height / 2), kb.key,
+               font=font(kb.font_size), fill=fg, anchor='mm')
+    hint = layout.hint
+    if hint:
+        d.text((hint.x, hint.y), hint.text, font=font(hint.font_size, hint.bold),
+               fill=AQUA, anchor=hint.anchor)
+    f = layout.footer
+    d.text((f.x, f.y), f.text, font=font(f.font_size, f.bold), fill=DIM, anchor=f.anchor)
     return img
 
-
-# ---------------------------------------------------------------- ffmpeg plumbing
 
 def _stage_frames(video, t0, duration, fps, w, h):
     vf = f'fps={fps},crop=960:810:0:0,scale={w}:{h}:flags=lanczos'
