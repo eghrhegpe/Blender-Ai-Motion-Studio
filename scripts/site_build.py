@@ -90,6 +90,8 @@ from site_markdown import (  # noqa: E402
 
 from site_presentation import (  # noqa: E402  (theme preview compatibility exports)
     PRESENTATION_CSS,
+    PRESENTATION_CSS_FILE,
+    presentation_css,
     _load_presentation_themes,
     _pres_rate_id,
     _pres_rate_suffix,
@@ -1221,6 +1223,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
             pages[f"learn/{cid}/index.html"] = render_learn_shell(plan, infos, cid)
     if plan.presentation_out:
         pages[plan.presentation_out] = render_presentation_preview(plan)
+        files[posixpath.join(posixpath.dirname(plan.presentation_out), PRESENTATION_CSS_FILE)] = (
+            presentation_css(plan).encode("utf-8"))
     if plan.dev_out:
         pages[plan.dev_out] = render_dev_index(plan)
     for from_out, to_out in sorted(plan.redirects.items()):

@@ -1,6 +1,7 @@
 """Script-free site preview of the shared theme and player preference registry."""
 from html import escape
 import json
+import posixpath
 from pathlib import Path
 import re
 
@@ -174,6 +175,26 @@ def _presentation_preference_css():
     return "\n".join(rules)
 
 
+PRESENTATION_CSS_FILE = "presentation.css"
+
+
+def _token_rules(themes):
+    default_theme = presentation.DEFAULT_THEME
+    rules = [".pres-workspace{" + _presentation_theme_rule(themes[default_theme]) + "}"]
+    for theme_id in presentation.THEME_IDS:
+        if theme_id == default_theme:
+            continue
+        rules.append(f".pres-demo:has(#pres-theme-{theme_id}:checked) .pres-workspace{{"
+                     + _presentation_theme_rule(themes[theme_id]) + "}")
+    return rules
+
+
+def presentation_css(plan):
+    """Single external stylesheet for the script-free presentation preview page."""
+    themes = _load_presentation_themes(plan.root)
+    return "\n".join([*_token_rules(themes), _presentation_preference_css(), PRESENTATION_CSS]) + "\n"
+
+
 def render_presentation_preview(plan):
     """Script-free online preview of the Presentation System themes and player preferences."""
     out = plan.presentation_out
@@ -181,13 +202,6 @@ def render_presentation_preview(plan):
     title = plan.page_titles["presentation"]
     themes = _load_presentation_themes(plan.root)
     default_theme = presentation.DEFAULT_THEME
-
-    token_css = [".pres-workspace{" + _presentation_theme_rule(themes[default_theme]) + "}"]
-    for theme_id in presentation.THEME_IDS:
-        if theme_id == default_theme:
-            continue
-        token_css.append(f".pres-demo:has(#pres-theme-{theme_id}:checked) .pres-workspace{{"
-                         + _presentation_theme_rule(themes[theme_id]) + "}")
 
     pills = []
     notes = []
@@ -234,12 +248,7 @@ def render_presentation_preview(plan):
                 f'alt="{escape(conf.get("image_alt") or "跟练页播放设置实拍", quote=True)}" loading="lazy">'
                 f'<figcaption>{escape(caption)}</figcaption></figure>')
 
-    body = f'''<style>
-{''.join(token_css)}
-{_presentation_preference_css()}
-{PRESENTATION_CSS}
-</style>
-<p class="eyebrow">Motion Studio Presentation System · V1 在线预览</p>
+    body = f'''<p class="eyebrow">Motion Studio Presentation System · V1 在线预览</p>
 <h1>{escape(title)}</h1>
 <p class="lede">同一份课程内容，换一个导出主题就换一种视觉语言；在浏览器里还能按自己的习惯调整字号、提示、对比度、单步循环和速度。下面是无脚本的交互预览，点选即可查看效果。</p>
 {shot}
@@ -308,4 +317,7 @@ def render_presentation_preview(plan):
   <article class="card"><h3>本地构建（开发者预览）</h3><p>独立的开发者预览流程：在仓库根目录运行 <code>python studio.py build block --theme classroom</code>，打开 <code>build/block/output/block/index.html</code>，点右上角「播放设置」。</p></article>
   <article class="card"><h3>换主题重新导出</h3><p><code>--theme studio|classroom|minimal</code> 或自定义主题 JSON；主视频、GIF/WebP/竖屏和页面 CSS 共用同一份主题 Token。</p><p><a href="../dev/README.html">主题与字体说明 →</a></p></article>
 </div>'''
-    return render_shell(plan, out, title, body, description=conf.get("description"), main_class="wide")
+    css_href = posixpath.relpath(posixpath.join(posixpath.dirname(out), PRESENTATION_CSS_FILE),
+                                 posixpath.dirname(out) or ".")
+    return render_shell(plan, out, title, body, description=conf.get("description"), main_class="wide",
+                        head_extra=f'<link rel="stylesheet" href="{css_href}">')

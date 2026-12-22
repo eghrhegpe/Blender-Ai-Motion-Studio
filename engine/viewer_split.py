@@ -235,7 +235,7 @@ def split_document(data, player_base="."):
         at=[step["at"] for step in data["steps"]],
         lengths=[step["d"] for step in data["steps"]],
         start_hint=data["start_hint"], layout_id=plan.id, layout_fp=plan.fingerprint[:16],
-        head=head, body_scripts=scripts, error_panel=True, hydrate=True,
+        head=head, body_scripts=scripts, hydrate=True,
     )
 
 

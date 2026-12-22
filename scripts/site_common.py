@@ -75,7 +75,7 @@ def _footer_html(plan, out, note):
             f'{extra}</footer>')
 
 
-def render_shell(plan, out, title, body, source=None, description=None, noindex=False, main_class="wide"):
+def render_shell(plan, out, title, body, source=None, description=None, noindex=False, main_class="wide", head_extra=""):
     manifest = plan.manifest
     site_title = manifest["title"]
     lang = manifest.get("lang", "zh-CN")
@@ -110,6 +110,7 @@ def render_shell(plan, out, title, body, source=None, description=None, noindex=
         note += (f' · <a href="https://github.com/{owner}/blob/master/{path}">查看源码</a>'
                  f' · <a href="https://github.com/{owner}/edit/master/{path}">在 GitHub 编辑</a>')
     head_html = "\n".join(head)
+    extra = f"\n{head_extra}" if head_extra else ""
     main_attr = f' class="{escape(main_class, quote=True)}"' if main_class else ""
     return f"""<!doctype html>
 {MARKER}
@@ -119,7 +120,7 @@ def render_shell(plan, out, title, body, source=None, description=None, noindex=
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(doc_title)}</title>
 {head_html}
-<link rel="stylesheet" href="{root_rel}{SITE_CSS}">
+<link rel="stylesheet" href="{root_rel}{SITE_CSS}">{extra}
 </head>
 <body>
 <header class="top"><a class="brand" href="{root_rel}index.html">{escape(site_title)}</a>{nav_html(plan, out)}</header>

@@ -119,12 +119,15 @@ class SiteManifestContractTest(SiteBuildCase):
             self.assertIn(marker, preview)
         self.assertNotIn("课程成片发布到 GitHub Release 并登记", preview)
         self.assertNotIn("当前清单为空", preview)
-        self.assertIn("--p-bg:" + studio["colors"]["background"], preview)
-        self.assertIn("--p-bg:" + classroom["colors"]["background"], preview)
-        self.assertIn("--p-bg:" + minimal["colors"]["background"], preview)
-        self.assertIn("--p-radius:" + str(classroom["shape"]["radius"]) + "px", preview)
+        preview_css = files["presentation/presentation.css"].decode("utf-8")
+        self.assertIn('<link rel="stylesheet" href="presentation.css">', preview)
+        self.assertNotIn("<style", preview)
+        self.assertIn("--p-bg:" + studio["colors"]["background"], preview_css)
+        self.assertIn("--p-bg:" + classroom["colors"]["background"], preview_css)
+        self.assertIn("--p-bg:" + minimal["colors"]["background"], preview_css)
+        self.assertIn("--p-radius:" + str(classroom["shape"]["radius"]) + "px", preview_css)
         for name, value in presentation.high_contrast_css_vars("--p-").items():
-            self.assertIn(f"{name}:{value}", preview)
+            self.assertIn(f"{name}:{value}", preview_css)
         self.assertNotIn("<script", preview)
 
 

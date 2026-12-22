@@ -50,4 +50,18 @@ function hydrateLessonUi(data){
   if(kicker)kicker.textContent='按键速查 · '+chapters.length+' 章 · '+steps.length+' 步'
  }
 }
+function hydrateViewerChrome(data){
+ const header=document.querySelector('header'),main=document.querySelector('main')
+ if(!header||!main||header.children.length||main.children.length)return
+ const tpl=document.createElement('template')
+ tpl.innerHTML=VIEWER_CHROME
+ const nextHeader=tpl.content.querySelector('header'),nextMain=tpl.content.querySelector('main')
+ if(nextHeader)header.replaceWith(nextHeader)
+ if(nextMain)main.replaceWith(nextMain)
+ const heading=document.getElementById('lessonTitle')
+ if(heading)heading.textContent=String(data.title??'')
+ const hint=document.getElementById('startHint')
+ if(hint)hint.textContent=typeof data.start_hint==='string'&&data.start_hint.trim()?data.start_hint:'从空场景和原点游标开始'
+}
+hydrateViewerChrome(data)
 hydrateLessonUi(data)

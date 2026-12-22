@@ -47,40 +47,20 @@ def _chapter_title(chapters, index):
     return item.get("title", "") if isinstance(item, dict) else str(item)
 
 
-def viewer_document(*, title, chapters, steps, at, lengths, start_hint, layout_id,
-                    layout_fp, head="", body_scripts="", error_panel=False, hydrate=False):
-    """Assemble the shared viewer markup around a course-specific payload/scripts.
-
-    With ``hydrate=True`` the step navigation (aside timeline + moves dialog rows) is left
-    empty; the split player renders it from ``window.MOTION_LESSON_DATA`` at boot so step
-    text is stored once, in the data file.  Offline/standalone pages keep static rows.
-    """
-    rows = []
-    if not hydrate:
-        for i, step in enumerate(steps):
-            if i == 0 or step["chapter"] != steps[i - 1]["chapter"]:
-                chapter = step["chapter"]
-                rows.append(f"<h2>0{chapter + 1}　{escape(_chapter_title(chapters, chapter))}</h2>")
-            rows.append(
-                f'<button data-at="{at[i]}" data-d="{lengths[i]}"><span>{escape(step["title"])}</span>'
-                f'<small>{escape(str(step["keys"]).replace("Enter", "回车"))}</small></button>'
-            )
-    moves_html = (presentation.moves_dialog_html([], [], dynamic=True) if hydrate
-                  else presentation.moves_dialog_html(steps, chapters))
-    error = ""
-    if error_panel:
-        error = (
-            '<div id="viewerError" class="viewer-error" role="alert" hidden>'
-            '<div class="viewer-error-card"><h2>播放器与课程数据不兼容</h2>'
-            '<p class="viewer-error-detail"></p>'
-            '<p>请刷新页面，或下载离线课程包后打开 <code>index.html</code>。</p></div></div>'
-        )
+def viewer_error_html():
+    """Incompatible-data fallback panel; static on offline pages and injected by split players."""
     return (
-        '<!doctype html><html lang="zh-CN" data-layout-plan="' + layout_id +
-        '" data-layout-fingerprint="' + layout_fp + '"><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
-        escape(title) + ' · Blender 跟练</title>\n' + head + '\n'
-        '<header><b>MOTION STUDIO　 /　 BLENDER</b><h1>' + escape(title) +
+        '<div id="viewerError" class="viewer-error" role="alert" hidden>'
+        '<div class="viewer-error-card"><h2>播放器与课程数据不兼容</h2>'
+        '<p class="viewer-error-detail"></p>'
+        '<p>请刷新页面，或下载离线课程包后打开 <code>index.html</code>。</p></div></div>'
+    )
+
+
+def viewer_chrome_html(*, title="", start_hint="", rows="", moves_html=""):
+    """Viewer header/main chrome shared by offline pages and the split-viewer JS template."""
+    return (
+        '<header><b>MOTION STUDIO　 /　 BLENDER</b><h1 id="lessonTitle">' + escape(title) +
         '</h1><button id="settingsToggle" class="settings-toggle" aria-expanded="false" aria-controls="playerSettings">播放设置</button>'
         '<select id="jump" aria-label="跳转步骤"></select><span id="progress"></span>'
         '<span id="stepStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>\n'
@@ -114,12 +94,45 @@ def viewer_document(*, title, chapters, steps, at, lengths, start_hint, layout_i
         '<button id="prev">上一步</button><button id="replay">重播本步</button><button id="nextstep">下一步</button></div>'
         '<button id="movesToggle" type="button" aria-haspopup="dialog" aria-controls="movesDialog">出招表</button></div>\n'
         '</div>\n' + moves_html + '\n'
-        '<aside>' + "".join(rows) + '</aside>\n'
-        '<footer>空格播放或暂停　·　' + escape(start_hint) +
-        '　·　左右方向键逐帧查看，黄色提示目标边，橙色为当前选区　·　视频为操作模拟，片尾材质仅供预览</footer></main>\n'
-        + error + '\n' + body_scripts + '</html>'
+        '<aside>' + rows + '</aside>\n'
+        '<footer>空格播放或暂停　·　<span id="startHint">' + escape(start_hint) +
+        '</span>　·　左右方向键逐帧查看，黄色提示目标边，橙色为当前选区　·　视频为操作模拟，片尾材质仅供预览</footer></main>\n'
     )
 
+
+def viewer_document(*, title, chapters, steps, at, lengths, start_hint, layout_id,
+                    layout_fp, head="", body_scripts="", error_panel=False, hydrate=False):
+    """Assemble the shared viewer markup around a course-specific payload/scripts.
+
+    With ``hydrate=True`` the document is an empty shell: header/main chrome and step
+    navigation are rendered at boot from the shared player bundle plus
+    ``window.MOTION_LESSON_DATA``.  Offline/standalone pages keep static markup.
+    """
+    if hydrate:
+        chrome = '<header></header><main></main>\n'
+    else:
+        rows = []
+        for i, step in enumerate(steps):
+            if i == 0 or step["chapter"] != steps[i - 1]["chapter"]:
+                chapter = step["chapter"]
+                rows.append(f"<h2>0{chapter + 1}　{escape(_chapter_title(chapters, chapter))}</h2>")
+            rows.append(
+                f'<button data-at="{at[i]}" data-d="{lengths[i]}"><span>{escape(step["title"])}</span>'
+                f'<small>{escape(str(step["keys"]).replace("Enter", "回车"))}</small></button>'
+            )
+        chrome = viewer_chrome_html(
+            title=title, start_hint=start_hint, rows="".join(rows),
+            moves_html=presentation.moves_dialog_html(steps, chapters))
+    error = ""
+    if error_panel:
+        error = viewer_error_html()
+    return (
+        '<!doctype html><html lang="zh-CN" data-layout-plan="' + layout_id +
+        '" data-layout-fingerprint="' + layout_fp + '"><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
+        escape(title) + ' · Blender 跟练</title>\n' + head + '\n' +
+        chrome + error + '\n' + body_scripts + '</html>'
+    )
 
 def player_runtime_js(*, setup_js, stops_js, total_js):
     """The single player boot/runtime source shared by monolithic and split viewers."""
@@ -166,14 +179,17 @@ def player_runtime_js(*, setup_js, stops_js, total_js):
 
 def split_player_js():
     """Player bundle that boots from ``window.MOTION_LESSON_DATA`` with a schema guard."""
-    setup = (r'''const data=window.MOTION_LESSON_DATA
+    chrome = viewer_chrome_html(moves_html=presentation.moves_dialog_html([], [], dynamic=True))
+    chrome_js = json.dumps(chrome, ensure_ascii=False).replace("</", "<\\/")
+    error_js = json.dumps(viewer_error_html(), ensure_ascii=False).replace("</", "<\\/")
+    setup = ("const VIEWER_ERROR=" + error_js + ";\n" +
+             r'''const data=window.MOTION_LESSON_DATA
 function viewerFail(message){
- const box=document.getElementById('viewerError')
- if(box){
-  const slot=box.querySelector('.viewer-error-detail')
-  if(slot)slot.textContent=message
-  box.hidden=false
- }
+ let box=document.getElementById('viewerError')
+ if(!box){document.body.insertAdjacentHTML('beforeend',VIEWER_ERROR);box=document.getElementById('viewerError')}
+ const slot=box.querySelector('.viewer-error-detail')
+ if(slot)slot.textContent=message
+ box.hidden=false
  for(const el of document.querySelectorAll('header,main'))el.hidden=true
 }
 function lessonProblem(d){
@@ -194,7 +210,8 @@ const problem=lessonProblem(data)
 if(problem){viewerFail(problem);return}
 let geometry
 try{geometry=data.geometry.length===4?restoreGeometry(data.geometry):data.geometry}
-catch(error){viewerFail('课程数据几何池无效。');return}''' + geometry_pool.HYDRATE_JS + _read("hydrate.js"))
+catch(error){viewerFail('课程数据几何池无效。');return}''' + geometry_pool.HYDRATE_JS +
+             "\nconst VIEWER_CHROME=" + chrome_js + ";\n" + _read("hydrate.js"))
     return "(function(){\n" + player_runtime_js(
         setup_js=setup, stops_js="data.stops", total_js="data.total") + "\n})();\n"
 

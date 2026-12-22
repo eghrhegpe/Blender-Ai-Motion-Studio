@@ -143,10 +143,13 @@ class SiteVisualContractTest(SiteBuildCase):
                     continue
                 html = raw.decode("utf-8")
                 self.assertNotIn("<style>", html, rel)
-                link = re.search(r'<link rel="stylesheet" href="([^"]+)">', html)
-                self.assertIsNotNone(link, rel)
-                self.assertEqual(posixpath.normpath(posixpath.join(posixpath.dirname(rel), link.group(1))),
-                                 "site.css", rel)
+                links = re.findall(r'<link rel="stylesheet" href="([^"]+)">', html)
+                self.assertTrue(links, rel)
+                resolved = [posixpath.normpath(posixpath.join(posixpath.dirname(rel), href))
+                            for href in links]
+                self.assertEqual(resolved[0], "site.css", rel)
+                for target in resolved[1:]:
+                    self.assertIn(target, files, rel)
             self.assertNotIn("<script", chair)
 
             # fixture without base_url / repository: no absolute extras, 404 still links home relatively
@@ -280,6 +283,13 @@ class PresentationPreviewThemeTest(unittest.TestCase):
 class SiteDedupContractTest(unittest.TestCase):
     def test_retired_docs_page_redirects_and_public_pages_have_unique_metadata(self):
         files = site_build.build(ROOT, use_releases=False)
+        pres = files["presentation/index.html"].decode("utf-8")
+        self.assertNotIn("<style", pres)
+        self.assertIn('<link rel="stylesheet" href="../site.css">', pres)
+        self.assertIn('<link rel="stylesheet" href="presentation.css">', pres)
+        pres_css = files["presentation/presentation.css"].decode("utf-8")
+        self.assertIn(".pres-workspace{", pres_css)
+        self.assertIn(".pres-demo{", pres_css)
 
         redirect = files["docs/INDEX.html"].decode("utf-8")
         self.assertIn("<title>已合并：开发者文档 · ", redirect)

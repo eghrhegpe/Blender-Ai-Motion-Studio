@@ -1,0 +1,197 @@
+{
+  "page": "practice/goblet/index.html",
+  "target": {
+    "path": "practice/goblet/index.html",
+    "bytes": 460,
+    "chars": 447,
+    "lines": 6,
+    "nonempty_lines": 5,
+    "sha256": "59bfa147cca80e387efd39a02dac3703ff72957932dc40cde8c89b335027ab60",
+    "style_sha256": "",
+    "sections": {
+      "head_nostyle": {
+        "chars": 0,
+        "share": 0.0
+      },
+      "style": {
+        "chars": 0,
+        "share": 0.0
+      },
+      "header": {
+        "chars": 17,
+        "share": 0.03803131991051454
+      },
+      "main": {
+        "chars": 13,
+        "share": 0.029082774049217
+      },
+      "footer": {
+        "chars": 0,
+        "share": 0.0
+      }
+    },
+    "section_self_coverage_K24": {
+      "header": 0.0,
+      "main": 0.0
+    }
+  },
+  "self": {
+    "line_duplication": {
+      "nonempty_lines": 5,
+      "distinct_lines": 5,
+      "lines_with_extra_copies": 0,
+      "extra_line_copies": 0,
+      "extra_line_share": 0.0,
+      "examples": []
+    },
+    "ngram_self_coverage": {
+      "16": 0.1297539149888143,
+      "24": 0.1297539149888143,
+      "32": 0.0,
+      "48": 0.0,
+      "64": 0.0,
+      "96": 0.0,
+      "128": 0.0
+    },
+    "longest_repeated_substring": {
+      "chars": 29,
+      "sample": "=\"../../_viewer/a495cdad5f63/"
+    }
+  },
+  "cross_page": {
+    "k": 24,
+    "coverage": {
+      "16": 0.3221476510067114,
+      "24": 0.232662192393736,
+      "32": 0.232662192393736,
+      "48": 0.14988814317673377
+    },
+    "unique_chars": 343,
+    "unique_share": 0.767337807606264,
+    "unique_runs": [
+      {
+        "offset": 0,
+        "chars": 140,
+        "text": "<!doctype html><html lang=\"zh-CN\" data-layout-plan=\"web-player-responsive\" data-layout-fingerprint=\"f65100260c29fa64\"><meta charset=\"utf-8\">"
+      },
+      {
+        "offset": 207,
+        "chars": 31,
+        "text": "<title>高脚花器 · Blender 跟练</title"
+      },
+      {
+        "offset": 275,
+        "chars": 172,
+        "text": "_viewer/a495cdad5f63/viewer.css\">\n<header></header><main></main>\n\n<script src=\"lesson.data.js\"></script>\n<script src=\"../../_viewer/a495cdad5f63/player.js\"></script></html>"
+      }
+    ],
+    "section_coverage": {
+      "head_nostyle": 1.0,
+      "style": 1.0,
+      "header": 0.0,
+      "main": 0.0,
+      "footer": 1.0
+    },
+    "top_matches": [
+      {
+        "page": "courses/bow/index.html",
+        "coverage": 0.13679245283018868
+      },
+      {
+        "page": "courses/chair/index.html",
+        "coverage": 0.13679245283018868
+      },
+      {
+        "page": "courses/cup/index.html",
+        "coverage": 0.13679245283018868
+      },
+      {
+        "page": "courses/desk/index.html",
+        "coverage": 0.13679245283018868
+      },
+      {
+        "page": "courses/goblet/index.html",
+        "coverage": 0.13679245283018868
+      },
+      {
+        "page": "courses/goblet_cavity/index.html",
+        "coverage": 0.13679245283018868
+      }
+    ]
+  },
+  "inline_style": {
+    "pages": 51,
+    "pages_with_inline_style": 0,
+    "distinct_inline_styles": 0,
+    "largest_style_chars": 0,
+    "largest_style_pages": 0,
+    "largest_style_gzip_bytes": 0,
+    "html_bytes": 905278,
+    "inline_style_bytes": 0,
+    "inline_style_share": 0.0,
+    "html_gzip_bytes": 324219,
+    "externalized_gzip_bytes": 324219,
+    "externalized_gzip_saving_bytes": 0,
+    "externalized_gzip_saving_share": 0.0
+  },
+  "closure": {
+    "files": [
+      {
+        "path": "_viewer/a495cdad5f63/player.js",
+        "bytes": 59583,
+        "role": "code",
+        "direct_ref_pages": 1
+      },
+      {
+        "path": "_viewer/a495cdad5f63/viewer.css",
+        "bytes": 15348,
+        "role": "code",
+        "direct_ref_pages": 1
+      },
+      {
+        "path": "practice/goblet/index.html",
+        "bytes": 460,
+        "role": "target",
+        "direct_ref_pages": 1
+      },
+      {
+        "path": "practice/goblet/lesson.data.js",
+        "bytes": 7532502,
+        "role": "code",
+        "direct_ref_pages": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "practice/goblet/index.html",
+        "to": "practice/goblet/lesson.data.js",
+        "kind": "script"
+      },
+      {
+        "from": "practice/goblet/index.html",
+        "to": "_viewer/a495cdad5f63/player.js",
+        "kind": "script"
+      },
+      {
+        "from": "practice/goblet/index.html",
+        "to": "_viewer/a495cdad5f63/viewer.css",
+        "kind": "stylesheet"
+      }
+    ],
+    "missing": [],
+    "target_bytes": 460,
+    "code_bytes": 7607893,
+    "referenced_code_bytes": 7607433,
+    "referenced_code_share": 0.9999395364787597,
+    "closure_to_target_ratio": 16538.897826086955,
+    "media_bytes": 0,
+    "shared_assets": []
+  },
+  "semantic": null,
+  "site_wide": {
+    "pages": 51,
+    "html_chars": 649530,
+    "cross_page_duplicated_chars": 287191,
+    "cross_page_duplicated_share": 0.44215201761273537
+  }
+}

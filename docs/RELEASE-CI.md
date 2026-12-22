@@ -210,4 +210,4 @@ python3 scripts/course_production.py --files courses/goblet/goblet.json README.m
 - 如果 master 开了分支保护、禁止 `github-actions[bot]` 直接推送，清单提交会被拒；处理方式是在保护规则里放行该机器人，或把“注册清单”一步改为开 PR。
 - 资产已经上传但清单推送 5 次仍失败：重跑工作流会因 Release 已存在而报错；此时在本地 `python scripts/releases_index.py add` 提交清单即可（或删掉该 Release 重跑）。
 - GitHub Release 单文件上限 2GB；`releases/` 整目录不进 Git。分享素材的 `share/` 子目录内容打进离线 ZIP，不单独挂为 Release 顶层资产。
-- 站点生成的普通页面保持无脚本、不加载第三方外部资源：公共样式统一引用同源 `site.css`（所有页面共享一份 `<link rel="stylesheet">`，不再逐页内联），下载链接只是普通 `<a href>` 指向 GitHub 的 Release 资产；例外是 `ready` 镜像的跟练页：默认由 `viewer_shell` 派生 split 页面（外部 `lesson.data.js` + 共享 `_viewer/<fingerprint>/{viewer.css,player.js}`，媒体仍原样复用 Release），提取失败时回退为 Release 中 Blender 生成的跟练页字节副本。
+- 站点生成的普通页面保持无脚本、不加载第三方外部资源：公共样式统一引用同源 `site.css`（所有页面共享一份 `<link rel="stylesheet">`，不再逐页内联；界面预览额外引用同源 `presentation.css`，HTML 内同样无内联样式），下载链接只是普通 `<a href>` 指向 GitHub 的 Release 资产；例外是 `ready` 镜像的跟练页：默认由 `viewer_shell` 派生 split 页面（外部 `lesson.data.js` + 共享 `_viewer/<fingerprint>/{viewer.css,player.js}`，媒体仍原样复用 Release），提取失败时回退为 Release 中 Blender 生成的跟练页字节副本。
