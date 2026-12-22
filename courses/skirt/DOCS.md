@@ -4,3 +4,4 @@
 | --- | --- | --- |
 | [角色尺寸适配实验](variants/FIT-EXPERIMENT.md) | 实验记录 | 腰口联动、尺寸与厚度负控、静态裙对合成腰臀/腿代理的压力测试 |
 | [跨步形变对照](variants/STRIDE-EXPERIMENT.md) | 实验记录 | 原生三骨、两种局部键、混合端点和无碰撞扭曲反例；不是角色绑定验收 |
+| [独立裙骨与布料参照](variants/DRAPE-EXPERIMENT.md) | 实验记录 | 独立裙骨、限应变投影和原生 Cloth 的姿态/历史状态对照 |
