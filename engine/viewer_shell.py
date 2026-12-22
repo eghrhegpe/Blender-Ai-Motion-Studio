@@ -153,7 +153,8 @@ def viewer_document(*, title, chapters, steps, at, lengths, start_hint, layout_i
         chrome + error + '\n' + body_scripts + '</html>'
     )
 
-def player_runtime_js(*, setup_js, stops_js, total_js, steps_js="[]", chapters_js="[]"):
+def player_runtime_js(*, setup_js, stops_js, total_js, steps_js="[]", chapters_js="[]",
+                      expect_js="({schema:1,supportedTypes:[],chapters:[]})"):
     """The single player boot/runtime source shared by monolithic and split viewers."""
     return (
         "let exercise=null\n" + setup_js + "\n" +
@@ -161,6 +162,7 @@ def player_runtime_js(*, setup_js, stops_js, total_js, steps_js="[]", chapters_j
         "const list=[...document.querySelectorAll('aside button')],a=document.querySelector('aside'),v=document.querySelector('video')\n"
         "const STEP_META=" + steps_js + "\n"
         "const CHAPTERS=" + chapters_js + "\n"
+        "const EXPECT_CONTRACT=" + expect_js + "\n"
         "const stops=" + stops_js + "\n"
         "const pace=document.querySelector('#pace')\n"
         "let i=-1,locked=-1,cursor=0\n"
@@ -234,7 +236,7 @@ catch(error){viewerFail('课程数据几何池无效。');return}''' + geometry_
              "\nconst VIEWER_CHROME=" + chrome_js + ";\n" + _read("hydrate.js"))
     return "(function(){\n" + player_runtime_js(
         setup_js=setup, stops_js="data.stops", total_js="data.total", steps_js="data.steps",
-        chapters_js="(data.chapters||[])") + "\n})();\n"
+        chapters_js="(data.chapters||[])", expect_js="(data.contract||{schema:1,supportedTypes:[],chapters:[]})") + "\n})();\n"
 
 
 def lesson_data_js(data):

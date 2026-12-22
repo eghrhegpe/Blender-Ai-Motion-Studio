@@ -74,15 +74,26 @@ function wbDeltaText(value,digits=3){
  const text=wbNum(Math.abs(value),digits)
  return (value>0?'+':value<0?'−':'')+text
 }
-function wbFrame(step,end){
+// Track rows may carry per-frame vertex overrides for the active object (older builds
+// keep one snapshot per step and animate the last object in between). Read the same
+// pose the 3D viewport renders instead of assuming every step has its own snapshot.
+function wbPose(step,end){
  const s=ir.steps[step]
- if(!s)return 0
+ if(!s)return {frame:0,override:null,key:''}
  const frame=Math.max(0,Math.min(ir.length-1,end?s.start+s.length-1:s.start))
  const row=ir.track[lastAtMost(ir.track,frame,p=>p[0])]
- return row&&row[2]?row[2]:0
+ const frameIndex=row&&row[2]?row[2]:0
+ const snap=frameIndex?(geometry[1][frameIndex-1]||[]):[]
+ return {frame:frameIndex,override:row&&row[3]?row[3]:null,
+  key:snap.length?snap.at(-1)[0]:'',name:snap.length?snap.at(-1)[1]:'',
+  selections:row&&row[4]?row[4]:0}
 }
-function wbStats(frameIndex){
+function wbFrame(step,end){return wbPose(step,end).frame}
+function wbStats(pose){
  const empty={verts:0,tris:0,edges:0,lo:[0,0,0],hi:[0,0,0],size:[0,0,0],center:[0,0,0],objects:[]}
+ const frameIndex=typeof pose==='number'?pose:(pose?.frame||0)
+ const override=typeof pose==='number'?null:pose?.override
+ const overrideKey=typeof pose==='number'?'':pose?.key
  if(!frameIndex)return empty
  const snap=geometry[1][frameIndex-1]||[]
  if(!snap.length)return empty
@@ -91,7 +102,7 @@ function wbStats(frameIndex){
  for(const [key,name] of snap){
   const row=geometry[0][key]
   if(!row)continue
-  const base=row[0],es=row[1],ts=row[2]
+  const base=override&&key===overrideKey?override:row[0],es=row[1],ts=row[2]
   verts+=base.length;edges+=es.length;tris+=ts.length
   if(name&&!objects.includes(name))objects.push(name)
   for(const p of base)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
@@ -101,8 +112,20 @@ function wbStats(frameIndex){
 }
 function wbFacts(step){
  if(wbFactCache.has(step))return wbFactCache.get(step)
- const before=wbStats(wbFrame(step,false)),after=wbStats(wbFrame(step,true))
+ const bp=wbPose(step,false),ap=wbPose(step,true)
+ const before=wbStats(bp),after=wbStats(ap)
  const dv=after.verts-before.verts,df=after.tris-before.tris,de=after.edges-before.edges
+ let localMax=0
+ if(bp.name&&bp.name===ap.name){
+  const bv=wbObjectVerts(bp,bp.key),av=wbObjectVerts(ap,ap.key)
+  if(bv&&av&&bv.length===av.length){
+   for(let i=0;i<bv.length;i++){
+    const dx=av[i][0]-bv[i][0],dy=av[i][1]-bv[i][1],dz=av[i][2]-bv[i][2]
+    const d=Math.sqrt(dx*dx+dy*dy+dz*dz)
+    if(d>localMax)localMax=d
+   }
+  }
+ }
  const chips=[],parts=[]
  if(!before.verts&&after.verts){
   parts.push('从空场景生成几何体')
@@ -127,6 +150,10 @@ function wbFacts(step){
   if(Math.abs(dcz)>.001&&Math.abs(dz)<=.001){
    chips.push({text:'整体'+(dcz>0?'上移 ':'下移 ')+wbNum(Math.abs(dcz))+' m',add:false})
    parts.push('模型整体'+(dcz>0?'上移 ':'下移 ')+wbNum(Math.abs(dcz))+' m')
+  }
+  if(localMax>.001&&!dv&&!df&&!de&&Math.abs(dz)<=.001&&Math.abs(dx)<=.001&&Math.abs(dy)<=.001&&Math.abs(dcz)<=.001){
+   chips.push({text:'局部形状变化 · 最大位移 '+wbNum(localMax)+' m',add:true})
+   parts.push('顶点数不变，但局部形状发生变化（最大位移 '+wbNum(localMax)+' m）')
   }
  }
  if(before.objects.join('|')!==after.objects.join('|')&&after.objects.length)
@@ -227,10 +254,180 @@ function wbBuildPhaseRail(){
   phaseItems.push({button,chapter:ch})
  }
 }
+function wbObjectVerts(pose,key){
+ const frameIndex=typeof pose==='number'?pose:(pose?.frame||0)
+ if(!frameIndex)return null
+ const row=geometry[0][key]
+ if(!row)return null
+ if(typeof pose!=='number'&&pose?.override&&pose.key===key)return pose.override
+ return row[0]
+}
+function wbNamedVerts(pose,name){
+ const frameIndex=typeof pose==='number'?pose:(pose?.frame||0)
+ if(!frameIndex)return null
+ const snap=geometry[1][frameIndex-1]||[]
+ const hit=snap.filter(([,n])=>n===name).at(-1)
+ return hit?wbObjectVerts(pose,hit[0]):null
+}
+function wbContractFor(step){
+ const contract=typeof EXPECT_CONTRACT!=='undefined'?EXPECT_CONTRACT:null
+ if(!contract||!Array.isArray(contract.chapters))return null
+ const info=wbInfo(step)
+ return contract.chapters.find(c=>c.chapter===info.chapterIndex)||null
+}
+function wbBounds(verts){
+ const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity]
+ for(const p of verts)for(let k=0;k<3;k++){if(p[k]<lo[k])lo[k]=p[k];if(p[k]>hi[k])hi[k]=p[k]}
+ return {lo,hi,size:hi.map((v,k)=>v-lo[k]),center:lo.map((v,k)=>(v+hi[k])/2)}
+}
+function wbMirrorError(verts,axis,about){
+ const n=verts.length,stride=n>700?Math.ceil(n/700):1
+ let worst=0
+ for(let i=0;i<n;i+=stride){
+  const p=verts[i],qx=axis===0?2*about-p[0]:p[0],qy=axis===1?2*about-p[1]:p[1],qz=axis===2?2*about-p[2]:p[2]
+  let best=Infinity
+  for(let j=0;j<n;j++){
+   const q=verts[j],dx=qx-q[0],dy=qy-q[1],dz=qz-q[2],d=dx*dx+dy*dy+dz*dz
+   if(d<best)best=d
+  }
+  if(best>worst)worst=best
+ }
+ return Math.sqrt(worst)
+}
+function wbCheckContract(contract,pose){
+ const results=[]
+ for(const target of contract.targets||[]){
+  const verts=wbNamedVerts(pose,target.object)
+  for(const check of target.checks||[]){
+   if(check.support!=='browser'){
+    results.push({state:'build',text:check.label+'：需 Blender 端校验（前端未复刻）'})
+    continue
+   }
+   if(!verts||!verts.length){
+    results.push({state:'bad',text:check.label+'：未找到对象 “'+target.object+'”'})
+    continue
+   }
+   if(check.type==='size'||check.type==='center'){
+    const b=wbBounds(verts),got=check.type==='size'?b.size:b.center
+    const want=check.expected,tol=check.tol??0.01
+    const ok=got.every((v,k)=>Math.abs(v-want[k])<=tol+1e-6)
+    const label=check.type==='size'?'尺寸':'中心'
+    const unit=check.type==='size'?' m':' m'
+    const fmt=arr=>arr.map(v=>wbNum(v)).join(' × ')
+    results.push({state:ok?'ok':'bad',
+     text:ok?(label+' ✓ '+fmt(got)+unit):(label+' ✗ 当前 '+fmt(got)+unit+'，目标 '+fmt(want)+unit+'（容差 '+wbNum(tol,tol<.001?5:3)+'）')})
+   }else if(check.type==='symmetric'){
+    let worst=0
+    for(const axis of check.axes||[]){
+     const k='XYZ'.indexOf(String(axis).toUpperCase())
+     if(k<0)continue
+     worst=Math.max(worst,wbMirrorError(verts,k,(check.about||[0,0,0])[k]||0))
+    }
+    const tol=check.tol??0.005,ok=worst<=tol+1e-6
+    results.push({state:ok?'ok':'bad',
+     text:ok?(check.label+' ✓ '+(check.axes||[]).join('/')+' 轴最大偏差 '+wbNum(worst,4)+' m'):
+      (check.label+' ✗ '+(check.axes||[]).join('/')+' 轴最大镜像偏差 '+wbNum(worst,4)+' m（上限 '+wbNum(tol)+' m）')})
+   }else{
+    results.push({state:'build',text:check.label+'：需 Blender 端校验（前端未复刻）'})
+   }
+  }
+ }
+ return results
+}
+function wbClearContract(){
+ const list=wb$('wbContractList'),state=wb$('wbContractState'),note=wb$('wbContractNote')
+ if(list)list.replaceChildren()
+ if(state)state.textContent='验收当前 3D 造型'
+ if(note)note.textContent='按本章 expect 目标检查当前造型；前端未复刻的检查会标注“需 Blender 端校验”。'
+}
+let wbLabPose=null
+function wbCurrentPose(){
+ if(wbLabPose)return wbLabPose
+ return practice?wbPose(practice.step,practice.finished):null
+}
+function wbRestoreStandardPose(step){
+ const pose=wbPose(step,true)
+ if(typeof show==='function')show(step+1,[0,step,pose.frame,pose.override,pose.selections||0])
+}
+function wbSetupLab(){
+ const el=wb$('wbLab')
+ if(!el)return false
+ if(!practice||!practice.finished){el.hidden=true;return false}
+ if(practice.lab){el.hidden=false;return true}
+ const info=wbInfo(practice.step)
+ if(!['S','G'].includes(info.op)){el.hidden=true;return false}
+ const before=wbPose(practice.step,false),after=wbPose(practice.step,true)
+ if(!before.key||!before.name||before.name!==after.name){el.hidden=true;return false}
+ const bv=wbObjectVerts(before,before.key),av=wbObjectVerts(after,after.key)
+ if(!bv||!av||bv.length!==av.length){el.hidden=true;return false}
+ let moved=0
+ for(let i=0;i<bv.length;i++)for(let k=0;k<3;k++)moved=Math.max(moved,Math.abs(av[i][k]-bv[i][k]))
+ if(moved<1e-5){el.hidden=true;return false}
+ practice.lab={before,after,bv,av,t:1}
+ el.hidden=false
+ const range=wb$('wbLabRange');if(range)range.value='1'
+ const value=wb$('wbLabValue');if(value)value.textContent='标准值 100%'
+ return true
+}
+function wbApplyLab(value){
+ if(!practice||!practice.lab)return
+ const t=Math.max(.5,Math.min(1.5,Number(value)||1))
+ practice.lab.t=t
+ const range=wb$('wbLabRange');if(range&&Number(range.value)!==t)range.value=String(t)
+ const valueEl=wb$('wbLabValue')
+ if(valueEl)valueEl.textContent=Math.abs(t-1)<1e-6?'标准值 100%':'参数 ×'+t.toFixed(2)
+ wbClearContract()
+ const after=practice.lab.after
+ if(Math.abs(t-1)<1e-6){
+  wbLabPose=null
+  wbRestoreStandardPose(practice.step)
+  return
+ }
+ const {bv,av}=practice.lab
+ const verts=bv.map((p,i)=>p.map((x,k)=>x+(av[i][k]-x)*t))
+ wbLabPose={frame:after.frame,override:verts,key:after.key}
+ if(typeof show==='function')show(practice.step+1,[0,practice.step,after.frame,verts,after.selections||0])
+}
+function wbVerifyCurrent(){
+ if(!practice)return
+ const list=wb$('wbContractList'),state=wb$('wbContractState'),note=wb$('wbContractNote')
+ const contract=wbContractFor(practice.step)
+ if(!contract||!contract.targets||!contract.targets.length){
+  if(state)state.textContent='暂无验收项'
+  if(note)note.textContent='本章没有声明 expect 目标；可在「完成后应该看到」对照本步几何变化。'
+  if(list)list.replaceChildren()
+  return
+ }
+ const results=wbCheckContract(contract,wbCurrentPose())
+ const failed=results.filter(r=>r.state==='bad').length,passed=results.filter(r=>r.state==='ok').length,delegated=results.filter(r=>r.state==='build').length
+ if(list){
+  list.replaceChildren()
+  for(const item of results.filter(r=>r.state!=='build')){
+   const li=document.createElement('li');li.className=item.state;li.textContent=item.text;list.appendChild(li)
+  }
+  const buildItems=results.filter(r=>r.state==='build')
+  if(buildItems.length){
+   const li=document.createElement('li');li.className='build'
+   if(buildItems.length===1)li.textContent=buildItems[0].text
+   else{
+    const names=buildItems.slice(0,3).map(x=>x.text.split('：')[0]).join('、')
+    li.textContent='另有 '+buildItems.length+' 项需 Blender 端校验：'+names+(buildItems.length>3?' 等':'')
+   }
+   list.appendChild(li)
+  }
+ }
+ const parts=[passed+' 项通过']
+ if(failed)parts.push(failed+' 项未达标')
+ if(delegated)parts.push(delegated+' 项需 Blender 端校验')
+ if(state)state.textContent=parts.join(' · ')
+ if(note)note.textContent=failed?'当前 3D 造型与第 '+(contract.chapter+1)+' 章 “'+contract.title+'” 的目标仍有偏差。':
+  '当前 3D 造型通过前端可验的章节目标'+(delegated?'；其余 '+delegated+' 项由 Blender 构建端校验。':'。')
+}
 function wbApplyGhost(){
  if(!viewport)return
  const show=!!(practice&&wb$('wbGhostToggle')?.checked)
- viewport.setGhost(show?wbFrame(practice.step,false):null)
+ const pose=show&&practice?wbPose(practice.step,false):null
+ viewport.setGhost(pose?{frame:pose.frame,verts:pose.override,key:pose.key}:null)
 }
 function wbRenderRail(tokens,pos,finished){
  const rail=wb$('practiceRail')
@@ -291,11 +488,14 @@ function renderPractice(){
   feedback.textContent=practice.wrong||(practice.justOk?'正确 ✓':'')
  }
  wbEl.classList.toggle('done',!!finished)
+ wbSetupLab()
  wbSyncPhase()
 }
 function wbResetForStep(step){
  const tokens=wbTokens(step)
- practice={step,tokens,pos:0,char:0,hint:false,wrong:'',justOk:false,finished:false}
+ wbLabPose=null
+ practice={step,tokens,pos:0,char:0,hint:false,wrong:'',justOk:false,finished:false,lab:null}
+ wbClearContract()
 }
 function wbSeekStepStart(step){
  const s=ir.steps[step]
@@ -328,7 +528,7 @@ function applyPracticeModeUi(mode){
 }
 function exitPractice(){
  applyPracticeModeUi('watch')
- practice=null
+ practice=null;wbLabPose=null
  if(wbEl)wbEl.hidden=true
  if(viewport)viewport.setGhost(null)
  wbSyncPhase()
@@ -336,6 +536,7 @@ function exitPractice(){
 function finishPractice(){
  if(!practice)return
  practice.finished=true;practice.wrong='';practice.justOk=true
+ practice.lab=null;wbLabPose=null
  const s=ir.steps[practice.step]
  v.pause()
  const f=Math.max(0,Math.min(ir.length-1,s.start+s.length-1))
@@ -414,6 +615,10 @@ function initPracticeWorkbench(){
  bind('practiceHint',()=>{if(!practice||practice.finished)return;practice.hint=!practice.hint;practice.wrong='';practice.justOk=false;renderPractice()})
  bind('practiceReset',()=>{if(practice)activatePracticeStep(practice.step)})
  bind('practiceManual',()=>advancePractice())
+ bind('wbVerifyChapter',()=>wbVerifyCurrent())
+ bind('wbLabReset',()=>wbApplyLab(1))
+ const labRange=wb$('wbLabRange')
+ if(labRange)labRange.oninput=()=>wbApplyLab(labRange.value)
  bind('practiceWatch',()=>{
   if(!practice)return
   const step=practice.step

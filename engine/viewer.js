@@ -91,7 +91,7 @@ const viewport=gl&&(()=>{
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffer)
   bound.index=buffer
  }
- let az,el,zoom,pan,frame,center,radius,batches=[],staticPart=null,plan=[],grid=null,gridBuffer=null,ghost=null,ghostBuffer=null,ghostFrame=null,wire=false,solo=false
+ let az,el,zoom,pan,frame,center,radius,batches=[],staticPart=null,plan=[],grid=null,gridBuffer=null,ghost=null,ghostBuffer=null,ghostFrame=null,ghostOverride=null,ghostActive=null,wire=false,solo=false
  const stats={loads:0,cacheHits:0,builds:0,sceneBuilds:0,sceneHits:0,uploads:0,uploadBytes:0,
   uploadBytesMax:0,staticUploads:0,staticUploadBytes:0,dynamicUploads:0,dynamicUploadBytes:0,
   vertexUploads:0,vertexUploadBytes:0,indexUploads:0,indexUploadBytes:0,
@@ -368,15 +368,17 @@ const viewport=gl&&(()=>{
   stats.sceneBytes=0;stats.staticGpuBytes=0
   buffered=null
  }
- function setGhost(frameIndex){
-  frameIndex=Number(frameIndex)||0
-  if(frameIndex===ghostFrame)return
-  ghostFrame=frameIndex
+ function setGhost(spec){
+  const object=spec&&typeof spec==='object'
+  const frameIndex=object?Number(spec.frame)||0:Number(spec)||0
+  const override=object&&spec.verts?spec.verts:null,activeKey=object?spec.key||'':null
+  if(frameIndex===ghostFrame&&(override||null)===ghostOverride&&activeKey===ghostActive)return
+  ghostFrame=frameIndex;ghostOverride=override||null;ghostActive=activeKey
   if(!canDraw())return
   if(!frameIndex){ghost=null;draw();return}
   const snap=frames[frameIndex-1]||[],data=[]
   for(const [key] of snap){
-   const g=pieceData(key),base=g.base
+   const g=pieceData(key),base=override&&key===activeKey?override:g.base
    for(const [a,b] of g.edges){
     const pa=base[a],pb=base[b]
     data.push(pa[0],pa[1],pa[2],pb[0],pb[1],pb[2])
