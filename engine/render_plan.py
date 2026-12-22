@@ -786,16 +786,26 @@ def lesson_panel_layout(*, lesson_title, chapter_title, step, index, total, acti
     header_rect = plan.region("panel_header").rect
     rule = plan.region("progress_rule").rect
     title_rect = plan.region("step_title").rect
-    header_left = TextSlot(f"{lesson_title}    /    {chapter_title}",
-                           header_rect[0], header_rect[1] + header_rect[3] / 2, 19, True, "lm")
-    header_right = TextSlot(f"{index + 1:02d}  /  {total}",
+    counter_text = f"{index + 1:02d}  /  {total}"
+    header_text = f"{lesson_title}    /    {chapter_title}"
+    # 章节页眉与步骤标题都只有一行：超宽时逐像素缩小字号，避免在面板右缘被裁掉（页眉还不能压住右侧计数）
+    header_size = _fit_actual_font(header_text, 19, 13,
+                                   header_rect[2] - measure(counter_text, 19, True) - 12,
+                                   measure, lambda size, bold=True: size, True, 1)
+    header_left = TextSlot(header_text,
+                           header_rect[0], header_rect[1] + header_rect[3] / 2, header_size, True, "lm",
+                           measure(header_text, header_size, True))
+    header_right = TextSlot(counter_text,
                             header_rect[0] + header_rect[2],
                             header_rect[1] + header_rect[3] / 2, 19, True, "rm")
     progress_fill = None
     if progress is not None:
         progress_fill = (rule[0], rule[1], progress, rule[3])
+    title_size = _fit_actual_font(step["title"], 39, 22, title_rect[2],
+                                  measure, lambda size, bold=True: size, True, 1)
     step_title = TextSlot(step["title"], title_rect[0],
-                          title_rect[1] + title_rect[3] / 2, 39, True, "lm")
+                          title_rect[1] + title_rect[3] / 2, title_size, True, "lm",
+                          measure(step["title"], title_size, True))
 
     keys = (step["keys"].replace("Enter", "回车").replace("单击顶点", "左键")
             .replace("单击边", "左键").replace("单击面", "左键").split(" → "))

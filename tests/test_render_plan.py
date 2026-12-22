@@ -404,6 +404,33 @@ class PhaseBLayoutFunctionTests(unittest.TestCase):
         self.assertEqual(row.underline_rect[0] + row.underline_rect[2],
                          row.key_center[0] + self._measure("2.0", 34) / 2)
 
+    def test_lesson_panel_layout_shrinks_long_title_and_header(self):
+        long_title = "收杯底到 0.86：底部收、杯口放，杯身才有腰势"
+        step = dict(index=0, chapter=0, title=long_title, op="G", keys="G → Z → Enter",
+                    hints=["移动", "沿 Z 轴", "确认"])
+        layout = render_plan.lesson_panel_layout(
+            lesson_title="一体式马克杯", chapter_title="起形：三十二边杯身与七层圆润轮廓",
+            step=step, index=0, total=55, active=0, measure=self._measure)
+        # 标题被缩到不超过 step_title 区域宽度（400px），且不低于 22px 下限
+        self.assertLess(layout.step_title.font_size, 39.0)
+        self.assertGreaterEqual(layout.step_title.font_size, 22.0)
+        self.assertLessEqual(self._measure(long_title, layout.step_title.font_size), 400.0)
+        # 页眉不能压到右侧计数
+        header = layout.header_left
+        counter_w = self._measure(layout.header_right.text, 19)
+        self.assertLess(header.font_size, 19.0)
+        self.assertGreaterEqual(header.font_size, 13.0)
+        self.assertLessEqual(header.width if header.width is not None else
+                             self._measure(header.text, header.font_size),
+                             394 - counter_w - 12)
+        # 常规长度不受影响
+        short = dict(step, title="添加二级细分曲面")
+        normal = render_plan.lesson_panel_layout(
+            lesson_title="一体式马克杯", chapter_title="验收", step=short, index=0, total=55,
+            active=0, measure=self._measure)
+        self.assertEqual(normal.step_title.font_size, 39.0)
+        self.assertEqual(normal.header_left.font_size, 19.0)
+
     def test_op_hud_layout_states_and_shrink(self):
         step = _phase_b_step()
         confirm = render_plan.op_hud_layout(
