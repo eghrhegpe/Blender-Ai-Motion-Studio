@@ -1,0 +1,874 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-22T21:34:28+0800",
+  "environment": {
+    "python": "3.12.11",
+    "node": "v22.24.0",
+    "baseline_dir": "/home/user/Doubao/chats/38461596872740610/r7-baseline"
+  },
+  "lessons": {
+    "goblet": {
+      "frame_count": 557,
+      "selection_count": 622,
+      "step_count": 35,
+      "frame_stats": {
+        "total_snapshot_frames": 557,
+        "frames_in_transform_segments": 388,
+        "frames_in_topology_or_modifier_segments": 169
+      },
+      "overhead": {
+        "raw_bytes": 779577,
+        "gzip_bytes": 159936,
+        "brotli_bytes": 87065,
+        "note": "base geometry g0/g1/g3 + steps + selection pool"
+      },
+      "replay_boundary": {
+        "replayable_transform": [
+          {
+            "op": "S",
+            "args": [
+              "0.55"
+            ],
+            "start": 181,
+            "end": 257
+          },
+          {
+            "op": "G",
+            "args": [
+              "Z",
+              "0.02"
+            ],
+            "start": 348,
+            "end": 425
+          },
+          {
+            "op": "S",
+            "args": [
+              "XY",
+              "0.945"
+            ],
+            "start": 528,
+            "end": 628
+          },
+          {
+            "op": "S",
+            "args": [
+              "XY",
+              "0.712"
+            ],
+            "start": 705,
+            "end": 805
+          },
+          {
+            "op": "S",
+            "args": [
+              "XY",
+              "0.257"
+            ],
+            "start": 889,
+            "end": 989
+          },
+          {
+            "op": "S",
+            "args": [
+              "XY",
+              "0.895"
+            ],
+            "start": 1073,
+            "end": 1173
+          },
+          {
+            "op": "S",
+            "args": [
+              "XY",
+              "1.353"
+            ],
+            "start": 1257,
+            "end": 1364
+          },
+          {
+            "op": "S",
+            "args": [
+              "XY",
+              "1.217"
+            ],
+            "start": 1441,
+            "end": 1548
+          },
+          {
+            "op": "S",
+            "args": [
+              "XY",
+              "2.857"
+            ],
+            "start": 1626,
+            "end": 1733
+          },
+          {
+            "op": "S",
+            "args": [
+              "XY",
+              "1.30"
+            ],
+            "start": 1817,
+            "end": 1902
+          },
+          {
+            "op": "S",
+            "args": [
+              "XY",
+              "1.132"
+            ],
+            "start": 1980,
+            "end": 2087
+          },
+          {
+            "op": "S",
+            "args": [
+              "XY",
+              "0.951"
+            ],
+            "start": 2165,
+            "end": 2265
+          },
+          {
+            "op": "S",
+            "args": [
+              "XY",
+              "0.898"
+            ],
+            "start": 2343,
+            "end": 2443
+          },
+          {
+            "op": "S",
+            "args": [
+              "XY",
+              "1.036"
+            ],
+            "start": 2520,
+            "end": 2620
+          }
+        ],
+        "context_only": [
+          {
+            "op": "CIRC",
+            "args": [],
+            "start": 60,
+            "end": 181
+          },
+          {
+            "op": "TAB",
+            "args": [],
+            "start": 425,
+            "end": 451
+          },
+          {
+            "op": "EXIT",
+            "args": [],
+            "start": 2730,
+            "end": 2756
+          }
+        ],
+        "topology_edit": [
+          {
+            "op": "E",
+            "args": [
+              "Z",
+              "0.05"
+            ],
+            "start": 451,
+            "end": 528
+          },
+          {
+            "op": "E",
+            "args": [
+              "Z",
+              "0.06"
+            ],
+            "start": 628,
+            "end": 705
+          },
+          {
+            "op": "E",
+            "args": [
+              "Z",
+              "0.13"
+            ],
+            "start": 805,
+            "end": 889
+          },
+          {
+            "op": "E",
+            "args": [
+              "Z",
+              "0.15"
+            ],
+            "start": 989,
+            "end": 1073
+          },
+          {
+            "op": "E",
+            "args": [
+              "Z",
+              "0.27"
+            ],
+            "start": 1173,
+            "end": 1257
+          },
+          {
+            "op": "E",
+            "args": [
+              "Z",
+              "0.08"
+            ],
+            "start": 1364,
+            "end": 1441
+          },
+          {
+            "op": "E",
+            "args": [
+              "Z",
+              "0.30"
+            ],
+            "start": 1548,
+            "end": 1626
+          },
+          {
+            "op": "E",
+            "args": [
+              "Z",
+              "0.12"
+            ],
+            "start": 1733,
+            "end": 1817
+          },
+          {
+            "op": "E",
+            "args": [
+              "Z",
+              "0.10"
+            ],
+            "start": 1902,
+            "end": 1980
+          },
+          {
+            "op": "E",
+            "args": [
+              "Z",
+              "0.20"
+            ],
+            "start": 2087,
+            "end": 2165
+          },
+          {
+            "op": "E",
+            "args": [
+              "Z",
+              "0.30"
+            ],
+            "start": 2265,
+            "end": 2343
+          },
+          {
+            "op": "E",
+            "args": [
+              "Z",
+              "0.08"
+            ],
+            "start": 2443,
+            "end": 2520
+          },
+          {
+            "op": "LOOP",
+            "args": [],
+            "start": 2620,
+            "end": 2690
+          },
+          {
+            "op": "FILL",
+            "args": [],
+            "start": 2690,
+            "end": 2730
+          },
+          {
+            "op": "SUB",
+            "args": [
+              "1"
+            ],
+            "start": 2756,
+            "end": 2796
+          }
+        ],
+        "modifier": [
+          {
+            "op": "SOLID",
+            "args": [
+              "0.02",
+              "-1"
+            ],
+            "start": 2796,
+            "end": 2910
+          },
+          {
+            "op": "SMOOTH",
+            "args": [],
+            "start": 2910,
+            "end": 3096
+          }
+        ],
+        "unknown": [
+          {
+            "op": "APPLY",
+            "args": [],
+            "start": 257,
+            "end": 348
+          }
+        ]
+      },
+      "baseline": {
+        "codec": "baseline_lesson_data_js",
+        "raw_bytes": 3699961,
+        "gzip_bytes": 691456,
+        "brotli_bytes": 467925,
+        "note": "shipped lesson.data.js as served to the preview"
+      },
+      "codecs": [
+        {
+          "codec": "raw_json",
+          "raw_bytes": 6079156,
+          "gzip_bytes": 511507,
+          "brotli_bytes": 331038,
+          "py_decode_ms": 0.032,
+          "py_peak_mem_kb": 0.0,
+          "node_parse_decode_ms": 134.331,
+          "node_peak_heap_kb": 28852,
+          "strict_equal": true,
+          "max_abs_diff": 0.0,
+          "meta": {
+            "note": "baseline inline serialization, no interning"
+          },
+          "total_raw_bytes": 6858733,
+          "total_gzip_bytes": 671443,
+          "total_brotli_bytes": 418103
+        },
+        {
+          "codec": "pool_json",
+          "raw_bytes": 3360010,
+          "gzip_bytes": 516710,
+          "brotli_bytes": 371486,
+          "py_decode_ms": 1196.265,
+          "py_peak_mem_kb": 25943.1,
+          "node_parse_decode_ms": 108.193,
+          "node_peak_heap_kb": 22142,
+          "strict_equal": true,
+          "max_abs_diff": 0.0,
+          "meta": {
+            "note": "interned coordinate pool, plain index rows"
+          },
+          "total_raw_bytes": 4139587,
+          "total_gzip_bytes": 676646,
+          "total_brotli_bytes": 458551
+        },
+        {
+          "codec": "pool_json_delta",
+          "raw_bytes": 2912987,
+          "gzip_bytes": 560786,
+          "brotli_bytes": 396969,
+          "py_decode_ms": 714.215,
+          "py_peak_mem_kb": 25943.7,
+          "node_parse_decode_ms": 94.614,
+          "node_peak_heap_kb": 20775,
+          "strict_equal": true,
+          "max_abs_diff": 0.0,
+          "meta": {
+            "note": "current geometry_pool compacting scheme"
+          },
+          "total_raw_bytes": 3692564,
+          "total_gzip_bytes": 720722,
+          "total_brotli_bytes": 484034
+        },
+        {
+          "codec": "f64_bin",
+          "raw_bytes": 2707790,
+          "gzip_bytes": 565337,
+          "brotli_bytes": 501963,
+          "py_decode_ms": 2208.369,
+          "py_peak_mem_kb": 33990.8,
+          "node_parse_decode_ms": 324.596,
+          "node_peak_heap_kb": 35785,
+          "strict_equal": true,
+          "max_abs_diff": 0.0,
+          "meta": {
+            "note": "packed f64 pool + varint index rows, base64"
+          },
+          "total_raw_bytes": 3487367,
+          "total_gzip_bytes": 725273,
+          "total_brotli_bytes": 589028
+        },
+        {
+          "codec": "f32_bin",
+          "raw_bytes": 1495790,
+          "gzip_bytes": 382133,
+          "brotli_bytes": 358039,
+          "py_decode_ms": 1862.129,
+          "py_peak_mem_kb": 33100.9,
+          "node_parse_decode_ms": 147.724,
+          "node_peak_heap_kb": 33287,
+          "strict_equal": false,
+          "max_abs_diff": 5.95764160227219e-08,
+          "meta": {
+            "note": "packed f32 pool + varint index rows, base64"
+          },
+          "total_raw_bytes": 2275367,
+          "total_gzip_bytes": 542069,
+          "total_brotli_bytes": 445104
+        },
+        {
+          "codec": "fixed_point",
+          "raw_bytes": 2739231,
+          "gzip_bytes": 468972,
+          "brotli_bytes": 331510,
+          "py_decode_ms": 663.484,
+          "py_peak_mem_kb": 31235.8,
+          "node_parse_decode_ms": 90.915,
+          "node_peak_heap_kb": 20141,
+          "strict_equal": false,
+          "max_abs_diff": 5.00000000069889e-07,
+          "meta": {
+            "note": "lossy diagnostic: 1e-6 m fixed point"
+          },
+          "total_raw_bytes": 3518808,
+          "total_gzip_bytes": 628908,
+          "total_brotli_bytes": 418575
+        }
+      ]
+    },
+    "chair": {
+      "frame_count": 211,
+      "selection_count": 279,
+      "step_count": 38,
+      "frame_stats": {
+        "total_snapshot_frames": 211,
+        "frames_in_transform_segments": 142,
+        "frames_in_topology_or_modifier_segments": 69
+      },
+      "overhead": {
+        "raw_bytes": 25057,
+        "gzip_bytes": 4593,
+        "brotli_bytes": 4132,
+        "note": "base geometry g0/g1/g3 + steps + selection pool"
+      },
+      "replay_boundary": {
+        "replayable_transform": [
+          {
+            "op": "S",
+            "args": [
+              "Z",
+              "0.1"
+            ],
+            "start": 181,
+            "end": 249
+          },
+          {
+            "op": "G",
+            "args": [
+              "Z",
+              "1.1"
+            ],
+            "start": 249,
+            "end": 324
+          },
+          {
+            "op": "S",
+            "args": [
+              "0.1"
+            ],
+            "start": 1115,
+            "end": 1175
+          },
+          {
+            "op": "S",
+            "args": [
+              "Z",
+              "5"
+            ],
+            "start": 1175,
+            "end": 1225
+          },
+          {
+            "op": "G",
+            "args": [
+              "Z",
+              "0.5"
+            ],
+            "start": 1225,
+            "end": 1293
+          },
+          {
+            "op": "G",
+            "args": [
+              "X",
+              "0.8"
+            ],
+            "start": 1293,
+            "end": 1361
+          },
+          {
+            "op": "G",
+            "args": [
+              "Y",
+              "0.8"
+            ],
+            "start": 1498,
+            "end": 1566
+          },
+          {
+            "op": "S",
+            "args": [
+              "X",
+              "0.9"
+            ],
+            "start": 1771,
+            "end": 1839
+          },
+          {
+            "op": "S",
+            "args": [
+              "Y",
+              "0.1"
+            ],
+            "start": 1839,
+            "end": 1907
+          },
+          {
+            "op": "S",
+            "args": [
+              "Z",
+              "0.7"
+            ],
+            "start": 1907,
+            "end": 1975
+          },
+          {
+            "op": "G",
+            "args": [
+              "Z",
+              "1.85"
+            ],
+            "start": 1975,
+            "end": 2066
+          },
+          {
+            "op": "G",
+            "args": [
+              "Y",
+              "0.95"
+            ],
+            "start": 2066,
+            "end": 2150
+          }
+        ],
+        "context_only": [
+          {
+            "op": "ADD",
+            "args": [],
+            "start": 60,
+            "end": 181
+          },
+          {
+            "op": "TAB",
+            "args": [],
+            "start": 415,
+            "end": 441
+          },
+          {
+            "op": "PRE",
+            "args": [],
+            "start": 441,
+            "end": 497
+          },
+          {
+            "op": "FACE",
+            "args": [],
+            "start": 645,
+            "end": 736
+          },
+          {
+            "op": "BOUNDARY",
+            "args": [],
+            "start": 736,
+            "end": 776
+          },
+          {
+            "op": "CLEAR",
+            "args": [],
+            "start": 916,
+            "end": 942
+          },
+          {
+            "op": "EXIT",
+            "args": [],
+            "start": 942,
+            "end": 968
+          },
+          {
+            "op": "ADD",
+            "args": [],
+            "start": 968,
+            "end": 1089
+          },
+          {
+            "op": "TAB",
+            "args": [],
+            "start": 1089,
+            "end": 1115
+          },
+          {
+            "op": "EXIT",
+            "args": [],
+            "start": 1361,
+            "end": 1387
+          },
+          {
+            "op": "ADD",
+            "args": [],
+            "start": 1650,
+            "end": 1771
+          },
+          {
+            "op": "TAB",
+            "args": [],
+            "start": 2241,
+            "end": 2267
+          },
+          {
+            "op": "PRE",
+            "args": [],
+            "start": 2267,
+            "end": 2323
+          },
+          {
+            "op": "FACE",
+            "args": [],
+            "start": 2471,
+            "end": 2562
+          },
+          {
+            "op": "BOUNDARY",
+            "args": [],
+            "start": 2562,
+            "end": 2602
+          },
+          {
+            "op": "CLEAR",
+            "args": [],
+            "start": 2742,
+            "end": 2768
+          },
+          {
+            "op": "EXIT",
+            "args": [],
+            "start": 2768,
+            "end": 2794
+          }
+        ],
+        "topology_edit": [
+          {
+            "op": "CUT",
+            "args": [
+              "1"
+            ],
+            "start": 497,
+            "end": 645
+          },
+          {
+            "op": "BEVEL",
+            "args": [
+              "0.05",
+              "3"
+            ],
+            "start": 776,
+            "end": 916
+          },
+          {
+            "op": "MIRROR",
+            "args": [
+              "X"
+            ],
+            "start": 1387,
+            "end": 1498
+          },
+          {
+            "op": "D",
+            "args": [
+              "Y",
+              "-1.6"
+            ],
+            "start": 1566,
+            "end": 1650
+          },
+          {
+            "op": "CUT",
+            "args": [
+              "1"
+            ],
+            "start": 2323,
+            "end": 2471
+          },
+          {
+            "op": "BEVEL",
+            "args": [
+              "0.04",
+              "4"
+            ],
+            "start": 2602,
+            "end": 2742
+          }
+        ],
+        "modifier": [
+          {
+            "op": "R",
+            "args": [
+              "X",
+              "-15"
+            ],
+            "start": 2794,
+            "end": 2974
+          }
+        ],
+        "unknown": [
+          {
+            "op": "APPLY",
+            "args": [],
+            "start": 324,
+            "end": 415
+          },
+          {
+            "op": "APPLY",
+            "args": [],
+            "start": 2150,
+            "end": 2241
+          }
+        ]
+      },
+      "baseline": {
+        "codec": "baseline_lesson_data_js",
+        "raw_bytes": 106908,
+        "gzip_bytes": 18040,
+        "brotli_bytes": 15174,
+        "note": "shipped lesson.data.js as served to the preview"
+      },
+      "codecs": [
+        {
+          "codec": "raw_json",
+          "raw_bytes": 69475,
+          "gzip_bytes": 10090,
+          "brotli_bytes": 8322,
+          "py_decode_ms": 0.006,
+          "py_peak_mem_kb": 0.0,
+          "node_parse_decode_ms": 1.535,
+          "node_peak_heap_kb": 4566,
+          "strict_equal": true,
+          "max_abs_diff": 0.0,
+          "meta": {
+            "note": "baseline inline serialization, no interning"
+          },
+          "total_raw_bytes": 94532,
+          "total_gzip_bytes": 14683,
+          "total_brotli_bytes": 12454
+        },
+        {
+          "codec": "pool_json",
+          "raw_bytes": 72253,
+          "gzip_bytes": 16319,
+          "brotli_bytes": 11264,
+          "py_decode_ms": 14.345,
+          "py_peak_mem_kb": 497.1,
+          "node_parse_decode_ms": 6.329,
+          "node_peak_heap_kb": 4338,
+          "strict_equal": true,
+          "max_abs_diff": 0.0,
+          "meta": {
+            "note": "interned coordinate pool, plain index rows"
+          },
+          "total_raw_bytes": 97310,
+          "total_gzip_bytes": 20912,
+          "total_brotli_bytes": 15396
+        },
+        {
+          "codec": "pool_json_delta",
+          "raw_bytes": 72252,
+          "gzip_bytes": 16318,
+          "brotli_bytes": 11267,
+          "py_decode_ms": 18.029,
+          "py_peak_mem_kb": 497.2,
+          "node_parse_decode_ms": 6.374,
+          "node_peak_heap_kb": 4338,
+          "strict_equal": true,
+          "max_abs_diff": 0.0,
+          "meta": {
+            "note": "current geometry_pool compacting scheme"
+          },
+          "total_raw_bytes": 97309,
+          "total_gzip_bytes": 20911,
+          "total_brotli_bytes": 15399
+        },
+        {
+          "codec": "f64_bin",
+          "raw_bytes": 86952,
+          "gzip_bytes": 16220,
+          "brotli_bytes": 13170,
+          "py_decode_ms": 42.572,
+          "py_peak_mem_kb": 761.0,
+          "node_parse_decode_ms": 19.351,
+          "node_peak_heap_kb": 4802,
+          "strict_equal": true,
+          "max_abs_diff": 0.0,
+          "meta": {
+            "note": "packed f64 pool + varint index rows, base64"
+          },
+          "total_raw_bytes": 112009,
+          "total_gzip_bytes": 20813,
+          "total_brotli_bytes": 17302
+        },
+        {
+          "codec": "f32_bin",
+          "raw_bytes": 46120,
+          "gzip_bytes": 10661,
+          "brotli_bytes": 8200,
+          "py_decode_ms": 43.208,
+          "py_peak_mem_kb": 728.8,
+          "node_parse_decode_ms": 24.801,
+          "node_peak_heap_kb": 4647,
+          "strict_equal": false,
+          "max_abs_diff": 1.1737976057801802e-07,
+          "meta": {
+            "note": "packed f32 pool + varint index rows, base64"
+          },
+          "total_raw_bytes": 71177,
+          "total_gzip_bytes": 15254,
+          "total_brotli_bytes": 12332
+        },
+        {
+          "codec": "fixed_point",
+          "raw_bytes": 70323,
+          "gzip_bytes": 15415,
+          "brotli_bytes": 10567,
+          "py_decode_ms": 12.467,
+          "py_peak_mem_kb": 672.9,
+          "node_parse_decode_ms": 9.625,
+          "node_peak_heap_kb": 4587,
+          "strict_equal": false,
+          "max_abs_diff": 5.00000000069889e-07,
+          "meta": {
+            "note": "lossy diagnostic: 1e-6 m fixed point"
+          },
+          "total_raw_bytes": 95380,
+          "total_gzip_bytes": 20008,
+          "total_brotli_bytes": 14699
+        }
+      ]
+    }
+  }
+}
