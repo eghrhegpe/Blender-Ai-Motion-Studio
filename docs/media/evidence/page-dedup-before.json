@@ -1,0 +1,481 @@
+{
+  "schema": 1,
+  "tool": "tools/audit_site_dedup.py",
+  "thresholds": {
+    "near_containment": 0.65,
+    "near_jaccard": 0.35,
+    "min_tokens": 40
+  },
+  "summary": {
+    "pages": 39,
+    "indexable_pages": 38,
+    "redirect_pages": 0,
+    "noindex_pages": 1,
+    "duplicate_titles": 0,
+    "duplicate_h1s": 0,
+    "duplicate_descriptions": 1,
+    "near_duplicate_pairs": 9,
+    "redirects_ok": true,
+    "sitemap_ok": true,
+    "ok": false
+  },
+  "duplicates": {
+    "title": {},
+    "h1": {},
+    "description": {
+      "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。": [
+        "ACCESSIBILITY.html",
+        "CODE_OF_CONDUCT.html",
+        "CONTRIBUTING.html",
+        "MODELING.html",
+        "SECURITY.html",
+        "courses/index.html",
+        "dev/README.html",
+        "dev/index.html",
+        "docs/ARCHITECTURE.html",
+        "docs/CLOUD_DEV.html",
+        "docs/COMMANDS.html",
+        "docs/COURSE-PACING.html",
+        "docs/INDEX.html",
+        "docs/PERFORMANCE-LOG.html",
+        "docs/PERFORMANCE.html",
+        "docs/RELEASE-CI.html",
+        "docs/SITE.html",
+        "docs/SOURCES.html",
+        "docs/TOPOLOGY_OPS_HANDOFF.html",
+        "index.html",
+        "learn/index.html",
+        "practice/goblet/index.html"
+      ]
+    }
+  },
+  "redirects": [],
+  "sitemap_problems": [],
+  "near_duplicates": [
+    {
+      "a": "courses/desk/index.html",
+      "b": "courses/nightstand/index.html",
+      "containment": 0.809,
+      "jaccard": 0.661,
+      "tokens_a": 291,
+      "tokens_b": 282
+    },
+    {
+      "a": "courses/chair/index.html",
+      "b": "courses/shelf/index.html",
+      "containment": 0.667,
+      "jaccard": 0.472,
+      "tokens_a": 216,
+      "tokens_b": 233
+    },
+    {
+      "a": "courses/chair/index.html",
+      "b": "courses/cup/index.html",
+      "containment": 0.704,
+      "jaccard": 0.454,
+      "tokens_a": 216,
+      "tokens_b": 271
+    },
+    {
+      "a": "courses/nightstand/index.html",
+      "b": "courses/shelf/index.html",
+      "containment": 0.682,
+      "jaccard": 0.447,
+      "tokens_a": 282,
+      "tokens_b": 233
+    },
+    {
+      "a": "courses/desk/index.html",
+      "b": "courses/shelf/index.html",
+      "containment": 0.682,
+      "jaccard": 0.436,
+      "tokens_a": 291,
+      "tokens_b": 233
+    },
+    {
+      "a": "courses/chair/index.html",
+      "b": "courses/desk/index.html",
+      "containment": 0.708,
+      "jaccard": 0.432,
+      "tokens_a": 216,
+      "tokens_b": 291
+    },
+    {
+      "a": "courses/cup/index.html",
+      "b": "courses/goblet_cavity/index.html",
+      "containment": 0.656,
+      "jaccard": 0.409,
+      "tokens_a": 271,
+      "tokens_b": 215
+    },
+    {
+      "a": "courses/goblet_cavity/index.html",
+      "b": "courses/tshirt-b/index.html",
+      "containment": 0.656,
+      "jaccard": 0.409,
+      "tokens_a": 215,
+      "tokens_b": 271
+    },
+    {
+      "a": "courses/chair/index.html",
+      "b": "courses/nightstand/index.html",
+      "containment": 0.667,
+      "jaccard": 0.407,
+      "tokens_a": 216,
+      "tokens_b": 282
+    }
+  ],
+  "pages": [
+    {
+      "path": "404.html",
+      "title": "页面不存在 · Blender AI Motion Studio",
+      "h1": "404 · 页面不存在",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "",
+      "redirect": false,
+      "noindex": true
+    },
+    {
+      "path": "ACCESSIBILITY.html",
+      "title": "无障碍说明 / Accessibility · Blender AI Motion Studio",
+      "h1": "无障碍说明 / Accessibility",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/ACCESSIBILITY.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "CODE_OF_CONDUCT.html",
+      "title": "行为准则 / Code of Conduct · Blender AI Motion Studio",
+      "h1": "行为准则 / Code of Conduct",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/CODE_OF_CONDUCT.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "CONTRIBUTING.html",
+      "title": "贡献指南 / Contributing · Blender AI Motion Studio",
+      "h1": "贡献指南 / Contributing",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/CONTRIBUTING.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "MODELING.html",
+      "title": "通用建模提示词 · Blender AI Motion Studio",
+      "h1": "通用建模提示词",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/MODELING.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "SECURITY.html",
+      "title": "安全策略 / Security · Blender AI Motion Studio",
+      "h1": "安全策略 / Security",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/SECURITY.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "courses/bow/index.html",
+      "title": "蝴蝶结 · Blender AI Motion Studio",
+      "h1": "蝴蝶结",
+      "description": "支撑线收紧边缘，褶皱靠比例编辑，飘带靠镜像和折痕",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/bow/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "courses/chair/index.html",
+      "title": "斜背椅 · Blender AI Motion Studio",
+      "h1": "斜背椅",
+      "description": "坐面三段倒角，靠背四段倒角",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/chair/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "courses/cup/index.html",
+      "title": "陶瓷杯 · Blender AI Motion Studio",
+      "h1": "陶瓷杯",
+      "description": "杯身与杯把为两个独立物体",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/cup/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "courses/desk/index.html",
+      "title": "抽屉办公桌 · Blender AI Motion Studio",
+      "h1": "抽屉办公桌",
+      "description": "选中任一抽屉，按 G、Y 即可推拉",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/desk/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "courses/goblet/index.html",
+      "title": "高脚花器（薄壳版） · Blender AI Motion Studio",
+      "h1": "高脚花器（薄壳版）",
+      "description": "从一片开放圆环起形，逐圈挤出剖面，最后 F 填面封住杯底",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/goblet/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "courses/goblet_cavity/index.html",
+      "title": "高脚花器（挖腔对照版） · Blender AI Motion Studio",
+      "h1": "高脚花器（挖腔对照版）",
+      "description": "梗拉长变高脚杯，梗短腹宽变高脚果盘",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/goblet_cavity/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "courses/index.html",
+      "title": "课程库 · Blender AI Motion Studio",
+      "h1": "课程库",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "courses/lamp/index.html",
+      "title": "蘑菇台灯 · Blender AI Motion Studio",
+      "h1": "蘑菇台灯",
+      "description": "开口薄壳灯罩：仅删底面留出开口，细分、实体化、倒角三层修改器各司其职",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/lamp/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "courses/nightstand/index.html",
+      "title": "双抽床头柜 · Blender AI Motion Studio",
+      "h1": "双抽床头柜",
+      "description": "选中上层抽屉，按 G Y 0.14 收回",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/nightstand/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "courses/shelf/index.html",
+      "title": "三层开放书架 · Blender AI Motion Studio",
+      "h1": "三层开放书架",
+      "description": "侧板、层板与背板为六个独立物体",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/shelf/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "courses/skirt/index.html",
+      "title": "JK 百褶裙 · Blender AI Motion Studio",
+      "h1": "JK 百褶裙",
+      "description": "裙身 256 个四边面 + 细分/实体化修改器，可直接用于角色绑定",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/skirt/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "courses/tshirt-b/index.html",
+      "title": "短袖 T 恤 B（逐列搬点） · Blender AI Motion Studio",
+      "h1": "短袖 T 恤 B（逐列搬点）",
+      "description": "半身平面网格弯成衣身，肩侧直接挤出袖子，前领下挖、后领保持高位，镜像焊接中线，细分后实体化出 2 毫米布料厚度——领口、双袖口和下摆四处开口全部保留",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/tshirt-b/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "courses/tshirt-d/index.html",
+      "title": "短袖 T 恤 D（正式版） · Blender AI Motion Studio",
+      "h1": "短袖 T 恤 D（正式版）",
+      "description": "平面沿弧长网格整体弯曲成半椭圆，3D 游标轴心收出宽松衣身与前低后高圆领，肩侧挤出自然垂袖；镜像焊接、二级细分与 3 毫米实体化保留四处开口，并继承 fabric 织物材质与拓扑契约",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/courses/tshirt-d/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "dev/README.html",
+      "title": "Blender AI Motion Studio · Blender AI Motion Studio",
+      "h1": "Blender AI Motion Studio",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/dev/README.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "dev/index.html",
+      "title": "开发者文档 · Blender AI Motion Studio",
+      "h1": "开发者文档",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/dev/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "docs/ARCHITECTURE.html",
+      "title": "架构边界：从课件源到正式交付 · Blender AI Motion Studio",
+      "h1": "架构边界：从课件源到正式交付",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/docs/ARCHITECTURE.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "docs/CLOUD_DEV.html",
+      "title": "云端开发环境（Linux 云主机）交接 · Blender AI Motion Studio",
+      "h1": "云端开发环境（Linux 云主机）交接",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/docs/CLOUD_DEV.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "docs/COMMANDS.html",
+      "title": "命令参考与课程用法 · Blender AI Motion Studio",
+      "h1": "命令参考与课程用法",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/docs/COMMANDS.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "docs/COURSE-PACING.html",
+      "title": "课程节奏与成片记录 · Blender AI Motion Studio",
+      "h1": "课程节奏与成片记录",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/docs/COURSE-PACING.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "docs/INDEX.html",
+      "title": "文档索引与职责边界 · Blender AI Motion Studio",
+      "h1": "文档索引与职责边界",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/docs/INDEX.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "docs/PERFORMANCE-LOG.html",
+      "title": "性能显微镜实测日志 · Blender AI Motion Studio",
+      "h1": "性能显微镜实测日志",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/docs/PERFORMANCE-LOG.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "docs/PERFORMANCE.html",
+      "title": "性能显微镜（Performance Microscope） · Blender AI Motion Studio",
+      "h1": "性能显微镜（Performance Microscope）",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/docs/PERFORMANCE.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "docs/RELEASE-CI.html",
+      "title": "线上构建与发布 · Blender AI Motion Studio",
+      "h1": "线上构建与发布",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/docs/RELEASE-CI.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "docs/SITE.html",
+      "title": "教学门户静态站：从仓库源声明式派生 · Blender AI Motion Studio",
+      "h1": "教学门户静态站：从仓库源声明式派生",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/docs/SITE.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "docs/SOURCES.html",
+      "title": "素材出处与待核对的授权范围 · Blender AI Motion Studio",
+      "h1": "素材出处与待核对的授权范围",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/docs/SOURCES.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "docs/TOPOLOGY_OPS_HANDOFF.html",
+      "title": "拓扑原语交接：FILL / DELETEFACE、cage 分格与验收收口 · Blender AI Motion Studio",
+      "h1": "拓扑原语交接：FILL / DELETE_FACE、cage 分格与验收收口",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/docs/TOPOLOGY_OPS_HANDOFF.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "index.html",
+      "title": "Blender AI Motion Studio",
+      "h1": "让每一次建模操作，都成为看得见的进步。",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "learn/index.html",
+      "title": "知识中心：从第一次建模开始 · Blender AI Motion Studio",
+      "h1": "知识中心：从第一次建模开始",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/learn/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "paths/index.html",
+      "title": "学习路线 · Blender AI Motion Studio",
+      "h1": "学习路线",
+      "description": "器皿、家具、服饰三条学习路线，按顺序完成现有正式课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/paths/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "practice/goblet/index.html",
+      "title": "高脚花器（薄壳版） · 在线跟练未就绪 · Blender AI Motion Studio",
+      "h1": "高脚花器（薄壳版） · 在线跟练未就绪",
+      "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/practice/goblet/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "practice/index.html",
+      "title": "跟练中心 · Blender AI Motion Studio",
+      "h1": "跟练中心",
+      "description": "直接在线运行 Blender 生成的跟练页：真实几何变化、自由观察、线框与时间线逐帧。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/practice/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "presentation/index.html",
+      "title": "界面预览 · Blender AI Motion Studio",
+      "h1": "界面预览",
+      "description": "在线预览 Studio、Classroom、Minimal 三套导出主题与播放器字号、提示、高对比、单步循环、速度设置。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/presentation/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "projects/index.html",
+      "title": "作品实践 · Blender AI Motion Studio",
+      "h1": "作品实践",
+      "description": "把课程里学会的结构迁移到变体任务，用检查清单验证成果。",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/projects/index.html",
+      "redirect": false,
+      "noindex": false
+    }
+  ]
+}

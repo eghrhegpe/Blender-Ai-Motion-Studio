@@ -4,6 +4,7 @@ import hashlib
 import json
 from hashlib import sha256
 import posixpath
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -1105,6 +1106,51 @@ class PresentationPreviewThemeTest(unittest.TestCase):
             patched = site_build._presentation_preference_css()
             self.assertIn("pres-size-xl", patched)
             self.assertIn("font-size:22px", patched)
+
+
+class SiteDedupContractTest(unittest.TestCase):
+    def test_retired_docs_page_redirects_and_public_pages_have_unique_metadata(self):
+        files = site_build.build(ROOT, use_releases=False)
+
+        redirect = files["docs/INDEX.html"].decode("utf-8")
+        self.assertIn("<title>已合并：开发者文档 · ", redirect)
+        self.assertIn('<meta name="robots" content="noindex,follow">', redirect)
+        self.assertIn(f'<link rel="canonical" href="https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/dev/index.html">', redirect)
+        self.assertIn('<meta http-equiv="refresh" content="0; url=../dev/index.html">', redirect)
+        self.assertIn('<a href="../dev/index.html">开发者文档</a>', redirect)
+        self.assertNotIn("文档索引与职责边界", redirect)
+
+        sitemap = files["sitemap.xml"].decode("utf-8")
+        self.assertNotIn("docs/INDEX.html", sitemap)
+
+        dev = files["dev/index.html"].decode("utf-8")
+        self.assertIn("文档状态与职责表", dev)
+        self.assertIn("/blob/master/docs/INDEX.md", dev)
+        self.assertNotIn('<h3><a href="../docs/INDEX.html"', dev)
+        self.assertNotIn('href="../docs/INDEX.html"', dev[dev.index("<header"):dev.index("</header>")])
+
+        groups = {}
+        for rel, raw in files.items():
+            if not rel.endswith(".html"):
+                continue
+            text = raw.decode("utf-8")
+            robots = re.search(r'<meta name="robots" content="([^"]*)"', text)
+            if robots and "noindex" in robots.group(1).lower():
+                continue
+            match = re.search(r'<meta name="description" content="([^"]*)">', text)
+            self.assertIsNotNone(match, rel)
+            self.assertTrue(match.group(1).strip(), rel)
+            groups.setdefault(match.group(1), []).append(rel)
+        duplicates = {desc: paths for desc, paths in groups.items() if len(paths) > 1}
+        self.assertEqual(duplicates, {}, "public pages must not share a meta description")
+
+        sys.path.insert(0, str(ROOT / "tools"))
+        import audit_site_dedup
+        report = audit_site_dedup.analyze(files)
+        self.assertTrue(report["summary"]["ok"], report["summary"])
+        self.assertEqual(report["summary"]["duplicate_descriptions"], 0)
+        self.assertEqual(report["summary"]["redirect_pages"], 1)
+        self.assertTrue(report["redirects"][0]["ok"])
 
 
 class MirrorEntryMergeTest(unittest.TestCase):

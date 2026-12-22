@@ -493,6 +493,20 @@ class Plan:
             self.doc_pages[source] = out
             self.docs.append((source, out, entry))
 
+        self.redirects = {}       # retired output path -> canonical output path
+        for key, value in (manifest.get("redirects") or {}).items():
+            from_out = normalize(key.strip())
+            to_out = normalize(value.strip())
+            if not from_out.endswith(".html"):
+                from_out += ".html"
+            if not to_out.endswith(".html"):
+                to_out += ".html"
+            if from_out in self.doc_pages.values():
+                raise ValueError(f"site.json: redirect source is also a published doc: {key}")
+            if from_out in self.redirects:
+                raise ValueError(f"site.json: duplicate redirect source: {key}")
+            self.redirects[from_out] = to_out
+
         self.home = manifest.get("home")
         self.home_out = "index.html" if self.home else None
         if self.home and "index.html" in self.doc_pages.values():
@@ -523,6 +537,14 @@ class Plan:
                 self.course_ids.append(cid)
                 self.course_out[cid] = f"{self.course_slug}/{cid}/index.html"
         self.course_ids.sort()
+        known_outputs = (set(self.doc_pages.values()) | set(self.course_out.values()) | {self.course_index_out}
+                         | {out for out in (self.home_out, self.paths_out, self.projects_out, self.practice_out,
+                                            self.presentation_out, self.dev_out) if out})
+        for from_out, to_out in self.redirects.items():
+            if from_out in known_outputs:
+                raise ValueError(f"site.json: redirect source collides with a page: {from_out}")
+            if to_out not in known_outputs:
+                raise ValueError(f"site.json: redirect target is not a page: {to_out}")
         # Online releases come from the committed manifest; group_online_releases guarantees every
         # referenced course has a source JSON, so no extra course page is needed here.
         self.online_index = load_online_index(self.root, manifest.get("releases_index"))
@@ -576,6 +598,8 @@ class Plan:
         repo_path = repo_path.rstrip("/")
         if repo_path in self.doc_pages:
             return self.doc_pages[repo_path]
+        if repo_path.endswith(".md") and repo_path[:-3] + ".html" in self.redirects:
+            return repo_path[:-3] + ".html"
         if repo_path == self.course_slug:
             return self.course_index_out
         prefix = self.course_slug + "/"
@@ -1515,7 +1539,8 @@ def render_courses_index(plan, infos, categories, assignments):
             f'<ul class="cat-nav">{"".join(nav)}</ul>'
             + ("".join(sections) or "<p>没有找到课程源。</p>"))
     return render_shell(plan, out, title, body, source="courses/catalog.json", main_class="wide",
-                        description=plan.manifest.get("description"))
+                        description=f"{title}：从真实渲染成品出发选课，共 {total} 门正式课程，"
+                                    "按题材分组展示难度、步数、章节与学完能做到什么。")
 
 
 def _course_entries_html(plan, out, cid, info, releases, online):
@@ -2142,7 +2167,8 @@ def render_practice_degraded(plan, info, mirror):
             f'{download}'
             f'<p class="small">{escape(retry)}</p>'
             f'<p><a href="{escape(rel_url(out, plan.course_out[cid]), quote=True)}">← 返回课程详情</a></p>')
-    return render_shell(plan, out, title, body, main_class="wide")
+    return render_shell(plan, out, title, body, main_class="wide",
+                        description=f"{title}：{lead} {mirror['reason'] or ''}".strip())
 
 
 def _doc_group_title(plan, out):
@@ -2166,6 +2192,18 @@ def _doc_group_title(plan, out):
     if out in primary_targets or out == plan.home_out:
         return None
     return "工程档案"
+
+
+def _doc_description(plan, source, entry, title, text):
+    """Per-document meta description so public docs do not all share the site tagline."""
+    if entry.get("description"):
+        return entry["description"].strip()
+    lead = markdown_lead(text, limit=116)
+    if lead:
+        sep = "" if lead.startswith(title) else "："
+        return f"{title}{sep}{lead}"
+    fallback = plan.manifest.get("description") or plan.manifest.get("tagline") or ""
+    return f"{title} — {fallback}" if fallback else title
 
 
 def render_dev_index(plan):
@@ -2236,6 +2274,10 @@ def render_dev_index(plan):
         repo_html = (f'<p class="doc-foot">源代码与问题反馈：<a href="{escape(repo_url, quote=True)}">{escape(repo)}</a>'
                      f' · <a href="{escape(repo_url + "/issues", quote=True)}">Issues</a>'
                      f' · 所有工程文档均可在仓库中直接编辑。</p>')
+        if (plan.root / "docs/INDEX.md").is_file():
+            repo_html += (f'<p class="doc-foot">文档状态与职责表：'
+                          f'<a href="{escape(repo_url + "/blob/master/docs/INDEX.md", quote=True)}">docs/INDEX.md</a>'
+                          f'（仓库源；站点目录已统一到本页，旧入口跳转到这里）。</p>')
     stats = [f'<li><b>{len(records)}</b> 篇文档</li>', f'<li><b>{len(groups)}</b> 个分组</li>',
              '<li>仓库 Markdown 自动派生</li>']
     body = (f'<header class="hub-head"><p class="eyebrow">开发者 · 工程文档</p>'
@@ -2244,7 +2286,8 @@ def render_dev_index(plan):
             f'<div class="hub-actions">{"".join(actions)}</div>'
             f'<ul class="hub-stats">{"".join(stats)}</ul></header>'
             + "".join(group_blocks) + repo_html)
-    return render_shell(plan, out, title, body, main_class="wide")
+    return render_shell(plan, out, title, body, main_class="wide",
+                        description=conf.get("description") or f"{title}：按开发者与参考分组浏览全部工程文档。")
 
 def doc_pager(plan, index, out):
     """Previous / next links across the docs order declared in site.json."""
@@ -2565,6 +2608,44 @@ def render_presentation_preview(plan):
     return render_shell(plan, out, title, body, description=conf.get("description"), main_class="wide")
 
 
+def render_redirect(plan, out, target_out):
+    """Static, script-free redirect shell for a retired page (GitHub Pages has no 301s)."""
+    manifest = plan.manifest
+    site_title = manifest["title"]
+    target_title = plan.titles.get(target_out)
+    if not target_title:
+        for key in ("index", "courses", "paths", "projects", "practice", "presentation", "dev"):
+            if getattr(plan, f"{key}_out", None) == target_out or (
+                    key == "courses" and plan.course_index_out == target_out):
+                target_title = plan.page_titles.get(key)
+                break
+    target_title = target_title or target_out
+    href = rel_url(out, target_out)
+    canonical = f"{plan.base_url}/{target_out}" if plan.base_url else href
+    lang = manifest.get("lang", "zh-CN")
+    return f"""<!doctype html>
+{MARKER}
+<html lang="{escape(lang, quote=True)}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>已合并：{escape(target_title)} · {escape(site_title)}</title>
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="{escape(canonical, quote=True)}">
+<meta http-equiv="refresh" content="0; url={escape(href, quote=True)}">
+<style>{STYLE}</style>
+</head>
+<body>
+<main class="wide">
+<h1>页面已合并</h1>
+<p>这个地址的内容已经并入 <a href="{escape(href, quote=True)}">{escape(target_title)}</a>。</p>
+<p class="small">正在自动跳转；如果没有跳转，请点击上面的链接。</p>
+</main>
+</body>
+</html>
+"""
+
+
 def render_404(plan):
     base = plan.base_url
     home = f"{base}/" if base else "index.html"
@@ -2732,6 +2813,18 @@ def load_manifest(root):
                 if clean.startswith("../") or clean.startswith("/"):
                     raise ValueError(f"site.json: presentation.image escapes the repository: {section['image']}")
                 section["image"] = clean
+    redirects = data.get("redirects", {})
+    if not isinstance(redirects, dict):
+        raise ValueError("site.json: redirects must be an object")
+    for key, value in redirects.items():
+        if not _is_text(key) or not _is_text(value):
+            raise ValueError("site.json: redirects keys and targets must be non-empty strings")
+        for raw in (key, value):
+            clean = normalize(raw.strip())
+            if clean.startswith("../") or clean.startswith("/"):
+                raise ValueError(f"site.json: redirect path escapes output: {raw}")
+            if clean.endswith("/"):
+                raise ValueError(f"site.json: redirects use a page slug without trailing slash: {raw}")
     return data
 
 
@@ -2788,9 +2881,11 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
         path = root / source
         if not path.is_file():
             raise ValueError(f"site.json: doc source not found: {source}")
+        source_text = path.read_text(encoding="utf-8")
         md = Markdown(plan.resolver(source, out))
-        body = md.render(path.read_text(encoding="utf-8"))
+        body = md.render(source_text)
         title = plan.titles[out]
+        description = None if out in (plan.home_out, "index.html") else _doc_description(plan, source, entry, title, source_text)
         group = _doc_group_title(plan, out)
         crumb = ""
         if group and plan.dev_out and out != plan.dev_out:
@@ -2801,7 +2896,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
                      f'{group_span}<code class="doc-source">{escape(source)}</code></nav>')
         pager = "" if out == plan.home_out else doc_pager(plan, index, out)
         body = f'<div class="doc-page">{crumb}{body}{pager}</div>'
-        pages[out] = render_shell(plan, out, title, body, source=source)
+        pages[out] = render_shell(plan, out, title, body, source=source, description=description)
 
     # 2) Course pages + index (after docs so titles are known for nav)
     plan.titles[plan.course_index_out] = plan.page_titles["courses"]
@@ -2842,6 +2937,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
         pages[plan.presentation_out] = render_presentation_preview(plan)
     if plan.dev_out:
         pages[plan.dev_out] = render_dev_index(plan)
+    for from_out, to_out in sorted(plan.redirects.items()):
+        pages[from_out] = render_redirect(plan, from_out, to_out)
     pages["404.html"] = render_404(plan)
 
     for out, html in pages.items():
@@ -2856,7 +2953,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
             raise ValueError(f"output path collision: {repo_path}")
         files[repo_path] = path.read_bytes()
     if plan.base_url:
-        html_pages = sorted(rel for rel in files if rel.endswith(".html") and rel != "404.html")
+        html_pages = sorted(rel for rel in files if rel.endswith(".html")
+                            and rel != "404.html" and rel not in plan.redirects)
         files["sitemap.xml"] = render_sitemap(plan.base_url, html_pages).encode("utf-8")
         files["robots.txt"] = render_robots(plan.base_url).encode("utf-8")
 

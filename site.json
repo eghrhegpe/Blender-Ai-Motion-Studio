@@ -165,7 +165,6 @@
     {
       "title": "参考",
       "items": [
-        "docs/INDEX",
         "docs/COMMANDS",
         "docs/SOURCES",
         "ACCESSIBILITY"
@@ -182,9 +181,6 @@
       "source": "docs/LEARN.md",
       "slug": "learn/index",
       "nav": "知识中心"
-    },
-    {
-      "source": "docs/INDEX.md"
     },
     {
       "source": "docs/ARCHITECTURE.md"
@@ -265,6 +261,9 @@
   "dev": {
     "title": "开发者文档",
     "description": "面向开发者和贡献者的工程文档：架构边界、站点派生、发布管线、命令参考与贡献指南。"
+  },
+  "redirects": {
+    "docs/INDEX": "dev/index"
   },
   "exclude": []
 }
