@@ -73,7 +73,7 @@ def trace_identity(root,cut):
     sys.path.insert(0,str(root/'scripts'))
     from build_identity import digest,canonical,engine_hashes
     identity['engine_sha256']=hashlib.sha256(canonical(engine_hashes(root/'engine'))).hexdigest()
-    identity['diagnostic_sha256']={name:digest(root/'perf'/name) for name in ('bench_render_trace.py','render_scope_probe.py','bench_render_dependency.py')}
+    identity['diagnostic_sha256']={name:digest(root/'perf'/name) for name in ('bench_render_trace.py','render_scope_probe.py','bench_render_dependency.py','readback_probe.py')}
     fonts={}
     for bold,name in ((False,'body'),(True,'bold')):
         face=cut.font(20,bold)
@@ -89,9 +89,11 @@ def main():
     ap.add_argument('course',type=Path)
     ap.add_argument('--json',type=Path,required=True)
     ap.add_argument('--scopes',action='store_true',help='Separate host-only scope diagnostic (not a production wall comparison)')
-    ap.add_argument('--window',action='append',default=[],metavar='START:STOP',help='Consecutive half-open frame window; repeat with --scopes')
+    ap.add_argument('--readback-probe',choices=('direct','immediate','queued','paired'),help='Independent same-frame RGB transfer experiment, not production')
+    ap.add_argument('--window',action='append',default=[],metavar='START:STOP',help='Consecutive half-open frame window; repeat with a diagnostic mode')
     args=ap.parse_args()
-    if args.window and not args.scopes:ap.error('--window requires --scopes')
+    if args.scopes and args.readback_probe:ap.error('scope and readback experiments must run separately')
+    if args.window and not (args.scopes or args.readback_probe):ap.error('--window requires a diagnostic mode')
     try:windows=[tuple(map(int,w.split(':'))) for w in args.window]
     except ValueError:ap.error('invalid window; expected START:STOP')
     if any(len(w)!=2 or not 0<=w[0]<w[1] for w in windows):ap.error('invalid window; expected 0<=START<STOP')
@@ -112,6 +114,17 @@ def main():
     sys.argv=[str(root/'engine'/'render.py'),str(source)]
     import cut
     count=round(cut.total*cut.FPS)
+    if args.readback_probe:
+        from readback_probe import run_windows
+        records=run_windows(cut,windows,args.readback_probe)
+        if before!=input_hashes():raise RuntimeError('Frozen inputs changed during readback experiment')
+        with report.open('x',encoding='utf-8') as stream:
+            json.dump(dict(kind='experimental_same_terminal_readback',mode=args.readback_probe,full_frame_count=count,
+                           windows=records,renderer=cut.gpu.ctx.info.get('GL_RENDERER'),input_sha256=before,
+                           terminal_flag=os.environ.get('MOTION_STUDIO_TERMINAL_FRAME','0'),
+                           environment=trace_environment(),identity=trace_identity(root,cut)),stream,indent=2,sort_keys=True)
+            stream.write('\n')
+        return
     if args.scopes:
         from render_scope_probe import run_scope_windows
         records=run_scope_windows(cut,windows)

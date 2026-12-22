@@ -541,3 +541,61 @@ MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py c
 每轮 `--json` 写新报告，不覆盖证据；profile JSON 的 `kind` 标明 instrumented_host_scopes。推荐继续保持终端开关默认关闭、重型裙课明确 opt-in。之后只有在真实第三种重型/多材质课程及物理 GPU 的反向对照稳健时才讨论自动候选。未验证 Windows/hardware、生产 release pipeline、新自动规则；不为追逐数字扩大 LRU。
 
 **网页版复审补强（不重跑整课、不动生产代码）**：复审认可应收敛 R21/R22，建议下一阶段仅在消费者能延迟时研究读回等待与跨帧重叠，暂停自动开关/扩大缓存。补齐诊断身份（Git commit/dirty、既有 release identity 的 engine 摘要、诊断脚本摘要、Python/NumPy/Pillow/ModernGL、GL 厂商/版本、实际选中字体文件 SHA256/index、可读 CPU affinity 与挂载根配额）。身份采集在计时之后，避免预热干扰。Linux cgroup 指标明确为挂载根统计，不推断当前进程所属层级。Scope 门禁将未知顶点数与漏拦截显式判错；真实 EGL 单三角材质两 pass + 两条边绘制已验证分别提交 3/3/4 个顶点，联合命中无第二次提交、RGB 相等、资源身份及补丁还原。重新跑杯课实际 10 帧开关差分，身份字段可读且 RGB 一致，实际 mesh 1896 顶点、Overlay 1280 顶点（开启终端时无对应绘制提交）。新增诊断检查不会把此前报告的独立窗口推断为全轨迹，也不把提交时间当独立 GPU 时间。
+
+### R23：同帧 RGB/RGBA 排队读回（实验，不改变生产渲染）
+
+基于 `bed13d9`。R22 已证明应收敛场景缓存；本轮先问四个问题：RGB 何时被实际消费？能否只移动同一终端内部的等待而不移动共享深度？PBO 是否真正使软件驱动的读回异步？额外资源与维护成本是否换来可复验的整课收益？
+
+源码核查：`gpu.render_terminal` 的 RGB 必须完整合成后才 return 给 `film.frame`；EDGE/VERT Pillow inset、标注、放大镜裁剪粘贴与 cut 阶段都立即消费像素。通用 render/overlay 允许多次共享深度，下一帧不能抢跑。只有**同一个封闭场景的 RGB 未命中、存在后续 Overlay raster**才有天然工作区间，不需跨帧任务、跨线程 GL、重排相机/几何/深度或伪造闲置等待。参考 [Khronos PBO 文档](https://wikis.khronos.org/opengl/Pixel_Buffer_Object) 与 [ModernGL 5.13.0 实现](https://github.com/moderngl/moderngl/blob/5.13.0/src/moderngl.cpp)：PBO read_into 后由 Buffer.read 阻塞取回；立即 map 是负对照，不是保证加速。未插入额外 gl.finish/fence，也不把 API 排队时间称为硬件 GPU 时间。
+
+重新 Blender 4.3.2 导出并检查三课，相机轨迹与六份冻结输入每课前后 SHA256 一致。沿用当前精确入场普查（无绘制，默认颜色/Overlay 缓存策略），读回可与同帧叠加重叠的上限如下：
+
+| 冻结课 | RGB miss 总数 | miss 后仅一次叠加 | 其中主视口/裁剪放大镜 | 无叠加 |
+| --- | ---: | ---: | ---: | ---: |
+| 杯 | 744 | 371 | 228/143 | 373 |
+| 花器 | 1167 | 874 | 810/64 | 293 |
+| 裙 | 1923 | 1532 | 1020/512 | 391 |
+
+每课片头/尾 161 次 RGB miss 均无叠加，不为它们支付额外 PBO 成本。三课无一个场景后有两个 Overlay。此计数不代表已经实现 GPU 并行；读回的直接字节量不会因 PBO 降低。
+
+独立诊断 `readback_probe.py`：direct（原始读回）、immediate（PBO 立即取回）、queued（只排队 RGB，在旧 Overlay 读回/缩放后最终 paste 时还原）、paired（RGB 与 RGBA 两个私有槽，同一 Overlay raster 后排队 RGBA、还原 RGB，再取 RGBA；原有 Pillow 透明度/缩放/裁剪粘贴不变）。只在实验进程内替换调用边界，不修改生产 `engine` 文件；元数据占位对象没有假像素、票据不跨终端，临时原始缓存键在 Overlay 前撤除、成功后仅发布真实 bytes，失败回收缓冲与关闭深度代。普通无叠加调用及原缓存命中直接走原路径。每个进程固定 RGB 槽上限 2,332,800 B 和可选 RGBA 12,441,600 B，真实同时待取记录最多两槽，不是两个未完成帧；没有更大 LRU 或跨帧调度。
+
+真实 EGL 单三角材质、FACE 半透明、同尺寸移位及奇数宽度裁剪、首层原缓存、RGB/Overlay 命中，direct/I/Q/P RGB 字节及原生产计数一致；模拟 Overlay raster 后失败、RGB 缓冲取回失败均销毁两槽、关闭深度并验证下一次普通/终端恢复。
+
+**实际短窗口比较**：同冻结输入、EGL llvmpipe LLVM19.1.7、ModernGL 5.13.0，LP_NUM_THREADS=2、OMP/OpenBLAS=1，原颜色/Overlay cache 和 R21 opt-in 均开启；每个独立进程以相同 8 帧上限 preroll、三段连续 90 帧，串行 D1→I→Q→P→D2。所有对应的 810 帧在四种模式和第二次 D 对照中 RGB SHA256 及整个生产计数对象均相同。下表为每课 270 帧 `movie_frame` 累计墙钟秒（不含哈希、序列化；非整课成片/无独立统计置信）：
+
+| 课 | D1 | I | Q | P | D2 | Q/P 实际 RGB 读回数 | P RGBA 读回数 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 杯 | 9.826 | 10.284 | 9.763 | 9.807 | 9.998 | 98 | 98 |
+| 花器 | 4.680 | 4.933 | 4.382 | 4.819 | 4.722 | 73 | 73 |
+| 裙 | 7.631 | 7.845 | 7.681 | 7.988 | 7.888 | 72 | 72 |
+
+| 课 | Q RGB read_into 提交/Buffer.read 取回累计 ms | P RGB 提交/取回累计 ms | P RGBA 提交/取回累计 ms |
+| --- | ---: | ---: | ---: |
+| 杯 | 3726.5/11.5 | 4004.5/12.0 | 199.3/39.6 |
+| 花器 | 1919.8/13.0 | 2109.7/14.6 | 127.6/9.8 |
+| 裙 | 2864.4/20.4 | 3019.9/15.6 | 133.7/84.5 |
+
+核心发现：当前软件 GL 主机调用的主要等待仍在 `read_into` **提交**时发生，而不是 `Buffer.read` 取回时；提交和取回的 API 墙钟不能独立归因到具体 shader/pass 或 GPU。相比直接模式，大多数短窗口差值落在重复基线变化范围或更慢；P 最大驻留 14,774,400 B，未减少有效 RGB/RGBA 字节数。花器 Q 的一轮窗口改善需反序复核，禁止外推整课收益。
+
+**反序花器复测（Q→D→D→Q）**：同机同输入同三窗，Q2=4.55348 s、D3=4.47063 s、D4=4.38956 s、Q3=4.26986 s。Q 中位 4.41167 vs direct 4.43009 s（−0.42%），Q 两次跨度 0.284 s 大于中位差 0.018 s；Q 进程 CPU 均值 7.6961 vs D 7.6099 s（+1.13%）。每窗 RGB/全生产计数再次一致。首轮花器约6%的样本收益并不稳定；杯与裙 Q 相比两轮 direct 均值仅 −1.50%/−1.01%，未支持继续耗费整课编码时间。P 额外 RGBA 槽没有可靠收益，裙反慢。
+
+三路子代理分别核对真实依赖、独立六帧 EGL（全图/奇数裁剪、配色材质实际一致）、冻结及计时证据。复审加固：读回视口完整包含于附件，已分配 `Buffer.size` 必须足够（不能只看当前 framebuffer 大小，ModernGL Buffer 分支可能不检查容量），RGBA texture 为四分量 f1；即使第一槽释放失败，也尝试释放第二槽、清除引用和保留原始渲染错误。独立 EGL/故障与尺寸测试用于防止负尺寸、越界、旧小 PBO、两槽释放、异常重入和过早发布。第一次仅重采单窗时 RGB/GL 计数一致，但少了前窗字体预热导致 `font.load` 多1；因此最终以相同三窗顺序复验（相同预热生命周期），不放宽断言。
+
+结论：**不把 PBO 实验代码合入 master 或作为默认/可选生产模式，不跑完整视频 PBO 大样本**。在 llvmpipe 主机未证明可稳定重叠，API 提交等待占绝大部分；额外资源与失败状态复杂度不值得。现有 R21 重型终端精确复用保持不变。未来只有硬件 GPU 环境用同样 exact A/B 与实际完整成片证明收益，再考虑实现正规的 submit/collect 拆分。跨帧则还必须拥有显式消费者及资源代，不直接复用本诊断补丁到生产。未验证 Windows / 物理 GPU / 异步 fence / PBO 整片编码，实验不降低帧数或画质。
+
+复现（实验分支，三课先 Blender 导出和 check 写 `.camera-track.npy` 同 R21/R22，以下为杯课示例；花器窗400:490 1400:1490 2520:2610，裙窗600:690 2500:2590 4900:4990）：
+
+```sh
+export MOTION_STUDIO_GL_BACKEND=egl EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LP_NUM_THREADS=2 PYTHONHASHSEED=0 MOTION_STUDIO_COLOR_CACHE=1 MOTION_STUDIO_OVERLAY_CACHE=1 MOTION_STUDIO_TERMINAL_FRAME=1
+python /path/to/experiment/perf/bench_render_dependency.py cup.json --track read --overlays --json census.json
+for mode in direct immediate queued paired; do
+  python /path/to/experiment/perf/bench_render_trace.py cup.json --readback-probe "$mode" --window 250:340 --window 820:910 --window 1450:1540 --json "probe-$mode.json"
+done
+# 在实验分支根目录运行 EGL/失败/容量回归
+python -m unittest tests.test_readback_probe
+```
+
+每次用新报告路径；反序 D/Q 重复，核对每窗 `rgb_sha256`、`operations`、6 份输入摘要和 `identity`。PBO `submitted/collected` 必须相同，`overlay_before_collect` 匹配 queued/paired 实际 RGB 请求数；paired `rgba_submitted/collected` 必须相同。不要将窗口 timing 和 R22 scope 插桩或不同后端直接比较。
+
+最终加固版六项实际 EGL/故障/范围测试通过，同一裙课三窗共 270 帧重新复验，RGB 和包括字体计数在内的完整生产操作字典都与最初 P 结果一致。
