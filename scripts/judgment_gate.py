@@ -58,6 +58,14 @@ LESSONS = {cid: ROOT / "courses" / cid / f"{cid}.json" for cid in COURSES}
 
 # ---------------------------------------------------------------- mutations
 
+def _insert_after(chapter, after_cmd, new_step):
+    steps = chapter["steps"]
+    hit = [i for i, s in enumerate(steps) if s.get("cmd") == after_cmd]
+    if len(hit) != 1:
+        raise ValueError(f"expected one step {after_cmd!r}, found {len(hit)}")
+    steps.insert(hit[0] + 1, new_step)
+
+
 def _half_sleeve(lesson):
     step = lesson["chapters"][3]["steps"][0]
     near = step.get("near")
@@ -74,6 +82,15 @@ def _tshirt_mutants():
 
     def no_sleeve_taper(lesson):
         im._remove_step(lesson["chapters"][3], "S Z 0.70")
+
+    def cuff_twist(lesson):
+        _insert_after(lesson["chapters"][3], "S YZ 0.96", {"cmd": "R X 90", "title": "x"})
+
+    def cuff_inverted(lesson):
+        _insert_after(lesson["chapters"][3], "S YZ 0.96", {"cmd": "R Y 180", "title": "x"})
+
+    def cuff_tilt(lesson):
+        _insert_after(lesson["chapters"][3], "S YZ 0.96", {"cmd": "R Y 8", "title": "x"})
 
     def wide_collar(lesson):
         im._replace_cmd(lesson["chapters"][2], "S XY 0.36", "S XY 0.45")
@@ -119,6 +136,12 @@ def _tshirt_mutants():
          "description": "第 4 章肩侧 FACE 只保留一个 near 目标：漏选一块面，袖筒只有半幅"},
         {"id": "tshirt-no-sleeve-taper", "course": "tshirt-d", "mutate": no_sleeve_taper,
          "description": "删除第 4 章 S Z 0.70：袖筒不收窄，成直筒宽管"},
+        {"id": "tshirt-cuff-twist", "course": "tshirt-d", "mutate": cuff_twist,
+         "description": "第 4 章 S YZ 0.96 后插入 R X 90：袖口绕袖筒轴扭转 90°，边数/跨度/旧契约全过，仅面内主轴变化"},
+        {"id": "tshirt-cuff-inverted", "course": "tshirt-d", "mutate": cuff_inverted,
+         "description": "第 4 章 S YZ 0.96 后插入 R Y 180：袖口端面翻转 180°，有向环法线反号，边数/跨度/旧契约全过"},
+        {"id": "tshirt-cuff-tilt", "course": "tshirt-d", "mutate": cuff_tilt,
+         "description": "第 4 章 S YZ 0.96 后插入 R Y 8：袖口平面倾斜 8°，有向环法线 Z 分量由 -0.095 变 +0.045，旧契约与跨度仍过"},
         {"id": "tshirt-mirror-unwelded", "course": "tshirt-d", "mutate": mirror_unwelded,
          "description": "第 5 章 MIRROR 0.001 改为 MIRROR：镜像不合并，中线不焊"},
         {"id": "tshirt-mirror-missing", "course": "tshirt-d", "mutate": mirror_missing,

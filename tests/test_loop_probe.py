@@ -84,6 +84,38 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual((round(loops[1]["span"]["X"], 6), round(loops[1]["span"]["Y"], 6)), (3.0, 6.0))
         self.assertAlmostEqual(loops[0]["center"]["Z"], 5.0)
 
+    def test_boundary_loops_report_oriented_normals(self):
+        points, tris = ring_mesh(4)
+        hole, rim = lp.boundary_loops(points, tris)
+        self.assertAlmostEqual(hole["normal"]["Z"], -1.0, places=6)
+        self.assertAlmostEqual(rim["normal"]["Z"], 1.0, places=6)
+        self.assertEqual(len(hole["ring"]), 4)
+        # Reversing every triangle flips the winding -> every oriented normal flips.
+        flipped = [[t[0], t[2], t[1], t[3]] for t in tris]
+        hole2, rim2 = lp.boundary_loops(points, flipped)
+        self.assertAlmostEqual(hole2["normal"]["Z"], 1.0, places=6)
+        self.assertAlmostEqual(rim2["normal"]["Z"], -1.0, places=6)
+
+    def test_loop_twist_measures_in_plane_principal_axis(self):
+        points, tris = ring_mesh(4)
+        stretched = [[p[0], p[1] * 2.0, 0.0] for p in points]   # elongated along Y
+        hole, _rim = lp.boundary_loops(stretched, tris)
+        self.assertAlmostEqual(lp.loop_twist(hole, "Y"), 0.0, places=3)
+        c, s = math.cos(math.radians(30)), math.sin(math.radians(30))
+        rotated = [[p[0] * c - p[1] * s, p[0] * s + p[1] * c, 0.0] for p in stretched]
+        hole2, _rim = lp.boundary_loops(rotated, tris)
+        self.assertAlmostEqual(abs(lp.loop_twist(hole2, "Y")), 30.0, places=3)
+        self.assertAlmostEqual(lp._angle_diff(lp.loop_twist(hole2, "Y"), -30.0), 0.0, places=3)
+        self.assertAlmostEqual(lp._angle_diff(lp.loop_twist(hole2, "Y"), 150.0), 0.0, places=3)
+        # Isotropic square has no defined principal axis; reference parallel to normal is rejected.
+        square, _ = lp.boundary_loops(points, tris)
+        with self.assertRaises(ValueError):
+            lp.loop_twist(square, "Y")
+        with self.assertRaises(ValueError):
+            lp.loop_twist(hole, "Z")
+        with self.assertRaises(ValueError):
+            lp.loop_twist(hole, "W")
+
     def test_boundary_loops_reject_pinched_boundary(self):
         with self.assertRaises(ValueError):
             lp.boundary_loops([[0, 0, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0]],
@@ -188,6 +220,59 @@ class EvaluatorTests(unittest.TestCase):
         result = lp.evaluate_probe(wire, snaps, lesson, probe)
         self.assertFalse(result["ok"])
         self.assertIn("unexplained boundary loops: [12]", result["message"])
+
+    def test_loops_probe_checks_oriented_normal(self):
+        wire, snaps, lesson = self.inputs()
+        probe = self.base_probe()
+        probe["loops"][0]["normal"] = {"X": 0.0, "Y": 0.0, "Z": -1.0, "tol": 0.01}
+        probe["loops"][1]["normal"] = {"Z": 1.0, "tol": 0.01}
+        result = lp.evaluate_probe(wire, snaps, lesson, probe)
+        self.assertTrue(result["ok"], result["message"])
+        self.assertIn("normal (+0.000,+0.000,-1.000)", result["message"])
+        # Same edges, span, center: only the winding / facing is reversed.
+        for mutate in (
+            lambda p: p["loops"][0]["normal"].update(Z=1.0),
+            lambda p: p["loops"][1]["normal"].update(Z=-1.0),
+            lambda p: p["loops"][0]["normal"].update(tol=-0.1),
+            lambda p: p["loops"][0]["normal"].update(Z=float("nan")),
+        ):
+            bad = copy.deepcopy(probe)
+            mutate(bad)
+            result = lp.evaluate_probe(wire, snaps, lesson, bad)
+            self.assertFalse(result["ok"], bad)
+            self.assertIn("normal", result["message"])
+            self.assertIn("rejected", result["message"])
+
+    def test_loops_probe_checks_in_plane_twist(self):
+        points, tris = ring_mesh(4)
+        stretched = [[p[0], p[1] * 2.0, 0.0] for p in points]
+        wire = {"k": [stretched, [], tris]}
+        lesson = {"chapters": [{"steps": [{}]}, {"steps": [{}, {}]}]}
+        snaps = [[], [], [], [entry("k")]]
+        sig_hole = {"name": "内孔", "edges": 4, "count": 1, "span": {"X": 1.0, "Y": 2.0, "Z": 0.0},
+                    "tol": 0.01, "twist": {"ref": "Y", "deg": 0.0, "tol": 5.0}}
+        sig_rim = {"name": "外沿", "edges": 12, "count": 1, "span": {"X": 3.0, "Y": 6.0, "Z": 0.0}, "tol": 0.01}
+        probe = {"after_chapter": 2, "object": "衣身", "loops": [sig_hole, sig_rim]}
+        result = lp.evaluate_probe(wire, snaps, lesson, probe)
+        self.assertTrue(result["ok"], result["message"])
+        self.assertIn("twist 0.0 deg", result["message"])
+        # Same mesh, same span: a 90-degree twisted expectation is rejected.
+        twisted = copy.deepcopy(probe)
+        twisted["loops"][0]["twist"]["deg"] = 90.0
+        result = lp.evaluate_probe(wire, snaps, lesson, twisted)
+        self.assertFalse(result["ok"])
+        self.assertIn("in-plane twist 0.0 deg (expected 90.0", result["message"])
+        self.assertIn("rejected", result["message"])
+        # Modulo 180: -90 and +90 are the same principal axis; 180 is not accepted as a tolerance hole.
+        same = copy.deepcopy(probe)
+        same["loops"][0]["twist"]["deg"] = -90.0
+        self.assertFalse(lp.evaluate_probe(wire, snaps, lesson, same)["ok"])
+        # Reference parallel to the normal fails closed inside the loops check.
+        bad_ref = copy.deepcopy(probe)
+        bad_ref["loops"][0]["twist"]["ref"] = "Z"
+        result = lp.evaluate_probe(wire, snaps, lesson, bad_ref)
+        self.assertFalse(result["ok"])
+        self.assertIn("twist unavailable", result["message"])
 
     def test_loops_probe_cannot_claim_one_loop_twice(self):
         wire, snaps, lesson = self.inputs()
@@ -315,6 +400,12 @@ class ProbeTrustTests(unittest.TestCase):
             lambda p: p["loops"][0]["span"].update(X=float("nan")),
             lambda p: p["loops"][0]["span"].update(X=float("inf")),
             lambda p: p["loops"][0].update(tol=float("nan")),
+            lambda p: p["loops"][0].update(normal={"Z": -1.0, "tol": -0.1}),      # negative normal tolerance
+            lambda p: p["loops"][0].update(normal={"Z": -1.0, "tol": float("inf")}),
+            lambda p: p["loops"][0].update(normal={"Z": float("nan"), "tol": 0.1}),
+            lambda p: p["loops"][0].update(twist={"ref": "Z", "deg": 0.0, "tol": 5.0}),  # ref parallel to normal
+            lambda p: p["loops"][0].update(twist={"ref": "Y", "deg": float("nan"), "tol": 5.0}),
+            lambda p: p["loops"][0].update(twist={"ref": "Y", "deg": 0.0, "tol": float("inf")}),
         ):
             probe = self.good_probe()
             mutate(probe)

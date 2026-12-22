@@ -49,3 +49,15 @@ python docs/media/render_bow_preview.py build/bow-teaser/bow.json docs/media/bow
 ## RenderPlan 阶段 A 布局基线截图
 
 `evidence/layout-goblet-{1440,900,500}.webp` 是真实线上高脚花器跟练页在 Chromium 1440/900/500px 视口下的整页截图（由 `python3 tools/layout_audit.py measure-web --url https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/practice/goblet/index.html --out /tmp/web-measure.json --shots /tmp/layout-web` 生成，再压缩到 ≤920px 宽），用于阶段 A 三端布局事实普查与响应式断点核对，不被站点页面引用。
+
+## Goblet 在线跟练验收截图
+
+`docs/media/evidence/goblet-online-{390,420,1280}.webp` 是线上 Pages 的 `practice/goblet/index.html` 在真实 Chromium 中完成交互验收后的整页截图（依次点过下一步/上一步、播放、±1 帧），只作验收证据，不被站点页面引用：
+
+| 宽度 | 证据文件 | 实测读数 |
+| --- | --- | --- |
+| 390px | `goblet-online-390.webp` | 无横向溢出，canvas 365×205，视频 1440×810 / 103.2s |
+| 420px | `goblet-online-420.webp` | 无横向溢出，canvas 393×221，视频 1440×810 / 103.2s |
+| 1280px | `goblet-online-1280.webp` | 两栏跟练界面，canvas 592×333，视频 1440×810 / 103.2s |
+
+复现：`python tools/verify_goblet_online.py --shots DIR --json-out report.json --chromium /usr/local/bin/chromium`。完整读数另存 `docs/media/evidence/goblet-online-report.json`。

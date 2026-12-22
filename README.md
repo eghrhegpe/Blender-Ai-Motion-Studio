@@ -25,7 +25,7 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 | --- | --- |
 | 学课程、跟练 | [知识中心](docs/LEARN.md) · [逐帧跟练](#逐帧跟练) · [查看与存放课程](#查看与存放课程) · [START.txt](docs/START.txt) |
 | 写或改课程 | [写一节课](#写一节课) · [命令参考](docs/COMMANDS.md) · [建模提示词](docs/MODELING.md) · [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md) |
-| 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [RenderPlan 布局契约与阶段 A 基线](docs/RENDER-PLAN.md) · [性能显微镜（性能哨兵）与复现](docs/PERFORMANCE.md) · [回归测试](#回归测试) · [贡献指南](.github/CONTRIBUTING.md) |
+| 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [RenderPlan 布局契约与阶段 A/B 进展](docs/RENDER-PLAN.md) · [性能显微镜（性能哨兵）与复现](docs/PERFORMANCE.md) · [回归测试](#回归测试) · [贡献指南](.github/CONTRIBUTING.md) |
 | 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](docs/CLOUD_DEV.md) · [素材出处](docs/SOURCES.md) · [静态站](docs/SITE.md) · [线上构建与发布](docs/RELEASE-CI.md) · [许可范围](docs/LICENSE-SCOPE.md) · [教学门户设计](docs/LEARNING-SITE.md) |
 | 找任何文档 | [文档索引与职责边界](docs/INDEX.md)：每份文档的职责、状态与事实源；写文档或搬文件前先查这里 |
 
@@ -76,7 +76,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 在 Blender 里打开 `bow-replay-out/model.blend`。生成的 `bow-replay.py` 可单独带走。想看完整跟练页，按下面的构建要求准备环境后，运行 `python studio.py build bow`，再打开 `build/bow/output/bow/index.html`。
 
-想看不只一种蝴蝶结：同一套 5 章骨架在更宽更扁、束带离原点、左右飘带不对称（含深浅两种燕尾）、加密支撑环四种结构下怎么改，规则、实测值与可执行变体见 [蝴蝶结结构变体](courses/bow/VARIATIONS.md)；`python tests/test_bow_variants.py` 会导出四份变体、跑几何契约与原生回放，并确认 5 个语义反例被拒绝。 想看不给操作步骤、只给复合目标（绕非原点游标旋转 22° 并偏移、左右翼跨/高/支撑环数量不同、不对称飘带与局部增厚环）由规划器推导 149 步并通过验收，见 [复合目标实验](courses/bow/COMPOSITE.md)，`python tests/test_bow_composite.py` 会跑导出、旋转坐标系契约、原生回放与 8 个语义反例。
+想看不只一种蝴蝶结：同一套 5 章骨架在更宽更扁、束带离原点、左右飘带不对称（含深浅两种燕尾）、加密支撑环四种结构下怎么改，规则、实测值与可执行变体见 [蝴蝶结结构变体](courses/bow/VARIATIONS.md)；`python tests/test_bow_variants.py` 会导出四份变体、跑几何契约与原生回放，并确认 5 个语义反例被拒绝。 想看不给操作步骤、只给复合目标（绕非原点游标旋转 22° 并偏移、左右翼跨/高/支撑环数量不同、不对称飘带与局部增厚环）由规划器推导 149 步并通过验收，见 [复合目标实验](courses/bow/COMPOSITE.md)，`python tests/test_bow_composite.py` 会跑导出、旋转坐标系契约、原生回放与 8 个语义反例。 想看“做错了能否自己找出原因、改策略并证明改好”，见 [自主修复闭环](courses/bow/REPAIR.md)：注入 6 类语义错误，由真实诊断账本驱动策略修改、Blender 重跑与 38 项契约回归；`python tests/test_bow_repair.py` 输出修复成功率、回归通过率、无关改动、新缺陷、平均轮数与无解停止六项指标。
 
 ## 二、写课程
 
@@ -114,7 +114,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 | 课程 | 状态 | 入口 | 说明 |
 | --- | --- | --- | --- |
-| `tshirt-d` | 当前正式版 | `python studio.py build tshirt-d` · [报告](courses/tshirt-d/REPORT.md) | C 方法 + B2 造型，49 步 / 240 暂停点；闭合单壳、2.87 mm 壁厚。历史方案：[B](courses/tshirt-b/REPORT.md) · [B2](courses/tshirt-b2/REPORT.md) · [C](courses/tshirt-c/REPORT.md)。方法选型（何时整体弯曲、何时不选）：`courses/tshirt-d/selection.json` → 课程目录卡片入口 + 课程页顶部入口 + `#method-selection` 锚点；≤640px 自动改为纵向卡片；`tests/test_method_selection.py` 与 `courses/tshirt-d/tools/verify_selection_reading.py` 对账。专家判断卡（先判断→信号→决策→诊断，4 张卡覆盖第 3–6 章、12 条负样本 + 4 条组合变异）：`courses/tshirt-d/judgment.json`，共享声明式几何探头 `scripts/loop_probe.py`（`loops`/`components`/`seam`/`waist`/`thickness`，判定严格区分 caught/survived/inconclusive），`python3 scripts/judgment_gate.py --course tshirt-d` 实测（`--survey` 跑无卡章节普查：7/7 有效实验被拦、1 个 inconclusive、0 存活），`tests/test_loop_probe.py` 与 `tests/test_judgment_cards.py` 对账。 |
+| `tshirt-d` | 当前正式版 | `python studio.py build tshirt-d` · [报告](courses/tshirt-d/REPORT.md) | C 方法 + B2 造型，49 步 / 240 暂停点；闭合单壳、2.87 mm 壁厚。历史方案：[B](courses/tshirt-b/REPORT.md) · [B2](courses/tshirt-b2/REPORT.md) · [C](courses/tshirt-c/REPORT.md)。方法选型（何时整体弯曲、何时不选）：`courses/tshirt-d/selection.json` → 课程目录卡片入口 + 课程页顶部入口 + `#method-selection` 锚点；≤640px 自动改为纵向卡片；`tests/test_method_selection.py` 与 `courses/tshirt-d/tools/verify_selection_reading.py` 对账。专家判断卡（先判断→信号→决策→诊断，4 张卡覆盖第 3–6 章、15 条负样本 + 4 条组合变异）：`courses/tshirt-d/judgment.json`，共享声明式几何探头 `scripts/loop_probe.py`（`loops` 含左右袖口分离、有向环法线与面内主轴扭转，另有 `components`/`seam`/`waist`/`thickness`；判定严格区分 caught/survived/inconclusive），`python3 scripts/judgment_gate.py --course tshirt-d` 实测（`--survey` 跑无卡章节普查：7/7 有效实验被拦、1 个 inconclusive、0 存活），`tests/test_loop_probe.py` 与 `tests/test_judgment_cards.py` 对账。 |
 | `goblet` | 当前正式版 | `python studio.py preview goblet` · [说明](courses/goblet/README.md) | 35 步 FILL 薄壳花器；历史 cavity 基线见 [goblet_cavity](courses/goblet_cavity/README.md)。专家判断卡复用同一套通用探头（只声明 `courses/goblet/judgment.json`，不改 `loop_probe.py`）：`python3 scripts/judgment_gate.py --course goblet` 实测，2 个真实盲区均由通用 `loops` 探头拦住。 |
 | `lamp` | 当前正式版 | `python studio.py preview lamp` | 44 步蘑菇台灯 V3，`DELETE_FACE` 开口薄壳；见[拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md)。 |
 | `skirt` 等基础课 | 课程与命令案例 | `python studio.py build skirt` | 76 步百褶裙；命令对照与其它基础原语见[命令参考](docs/COMMANDS.md)。 |
@@ -237,7 +237,7 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 
 ### 回归测试
 
-- 跨平台一键入口：`python run_tests.py` 分三层。**核心门禁**默认跑且失败即停：单元测试（发布、课程库、工具链发现、根目录布局）、`tests/test_edits.py`、`tests/test_native_replay.py`、`tests/test_bow_intent.py`、`tests/test_bow_variants.py`、`tests/test_bow_composite.py`、`tests/test_goblet_intent.py`、`tests/test_goblet_mutations.py`、`tests/test_goblet_variants.py`、`tests/test_course.py`。**审计项**默认也跑，但失败只打印 `WARN`、不挡后面的测试：`tests/test_docs.py`、`tests/test_site_build.py`、`tests/test_perf_contract.py`、`tests.test_perf_verdict`；加 `--strict`（或各自的 `--strict-docs` / `--strict-site` / `--strict-perf`）才升级为门禁。**按需套件**只在给开关时运行：`--browser`（两步合成课的浏览器键盘与回放冒烟）、`--full`（`tests/test_lessons.py`：cup、chair、desk、bow 四门课的完整构建）、`--share`（分享素材，约 2.5 分钟）、`--research`（蝴蝶结迁移研究基准）；`--all` 等于发布前全开并升级审计项。可用 `--blender`、`--browser-path` 指定程序路径。
+- 跨平台一键入口：`python run_tests.py` 分三层。**核心门禁**默认跑且失败即停：单元测试（发布、课程库、工具链发现、根目录布局）、`tests/test_edits.py`、`tests/test_native_replay.py`、`tests/test_bow_intent.py`、`tests/test_bow_variants.py`、`tests/test_bow_composite.py`、`tests/test_goblet_intent.py`、`tests/test_goblet_mutations.py`、`tests/test_goblet_variants.py`、`tests/test_course.py`。**审计项**默认也跑，但失败只打印 `WARN`、不挡后面的测试：`tests/test_docs.py`、`tests/test_site_build.py`、`tests/test_perf_contract.py`、`tests.test_perf_verdict`；加 `--strict`（或各自的 `--strict-docs` / `--strict-site` / `--strict-perf`）才升级为门禁。**按需套件**只在给开关时运行：`--browser`（两步合成课的浏览器键盘与回放冒烟）、`--full`（`tests/test_lessons.py`：cup、chair、desk、bow 四门课的完整构建）、`--share`（分享素材，约 2.5 分钟）、`--research`（蝴蝶结迁移研究基准 + 自主修复闭环，约 3 分钟）；`--all` 等于发布前全开并升级审计项。可用 `--blender`、`--browser-path` 指定程序路径。
 - **CI 快速门禁**：`.github/workflows/ci.yml` 在 `pull_request` 与推送到 `master` 时运行 `python run_tests.py --fast`（约 20–30 秒，不依赖 Blender、浏览器或性能探针）：文档契约、静态站契约与纯 Python 单元测试（含布局、发布清单、只读检查）。重的 Blender/浏览器套件仍留给本地与发版节点；以后新增纯 Python 检查直接放进 `run_tests.py` 的 `unit tests` 就会自动进入 CI，不需要改工作流。
 - `python tests/test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。`python tests/test_toolchain.py` 覆盖 Blender、浏览器、字体与 GL 后端的跨平台发现规则。
 - `python tests/test_docs.py` 是文档区检查（约 1.3 s，不需要 Blender 或浏览器）：检查全部 Markdown 的相对链接与图片、页内锚点、`docs/` 是否链回 README、README 角色入口是否覆盖所有文档、每份文档至少有一条入链、文档中提到的脚本入口是否存在、`docs/INDEX.md` 的状态标签与历史文档顶部状态 blockquote、`site.json` 公开文档存在且被索引，以及 `docs/COMMANDS.md` 是否覆盖全部课程源用到的命令。重复内容文件组、超过 250 行的文档和历史文档里的旧脚本路径只在 stderr 报告，不作为失败条件。`run_tests.py` 默认把它当审计项（失败只打印 `WARN`，不阻塞后面的引擎与课程套件）；加 `--strict-docs` 或 `--strict` 才作为硬门禁。

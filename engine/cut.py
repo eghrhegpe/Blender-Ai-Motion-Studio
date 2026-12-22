@@ -3,6 +3,7 @@ from lesson_ir import sample
 from film import *
 import perf
 import theme
+import render_plan
 THEME=theme.active(course=L.get('theme'))
 C=THEME['colors']
 ink=C['background'];panel=C['panel'];aqua=C['primary'];dim=C['secondary'];paper=C['text'];amber=C['accent']
@@ -12,6 +13,9 @@ from timeline import *
 from pointer import pointer, viewtime
 from op_hud import draw as draw_op_hud
 labels=[step['hints'] for step in S]
+PLAN=render_plan.master_shell_plan()
+def _measure(text,size,bold=True):
+ return _text_width(font(size,bold),text)
 _CUSTOM_FONT=any(os.environ.get('MOTION_STUDIO_FONT'+suffix) for suffix in ('','_BOLD','_INDEX'))
 def draw(im,x0=0):
  d=ImageDraw.Draw(im)
@@ -47,15 +51,18 @@ def hero(t,ending=False):
  origin=np.array([520,405])-zoom*(lo+hi)*[.5,-.5]
  style=2 if L.get('material')=='glaze' else 3
  im=gpu.render(final,right,up,eye,origin,zoom,L['color'],style,0,1,_final_blobs,_final_tints,_final_mats,fabric=L.get('material')=='fabric',reuse_live=True)
- canvas=Image.new('RGB',(1440,810),ink);canvas.paste(im,(480,0))
- canvas.paste(ink,(480,0,840,810),_hero_gradient())
- d,tx,box=draw(canvas);y=round(14*(1-ease(t/.58)))
- box(82,124,42,5,aqua)
- tx(82,173,'BLENDER    /    建模练习     '+L.get('number','01'),22,aqua)
- tx(76,314+y,L['title'],min(115,540//len(L['title'])))
- tx(82,435+y,L.get('subtitle','从基础几何体开始') if not ending else L.get('closing','建模完成'),38)
- tx(84,519,'跟着亮起的按键操作' if not ending else L.get('summary','按 Tab 查看模型网格'),22,dim,b=False)
- tx(84,694,f'{len(S)} 步     ·     从空场景开始' if not ending else '材质为效果预览，工程保留白模',19,dim,b=False)
+ layout=render_plan.hero_layout(title=L['title'],number=L.get('number','01'),
+   subtitle=L.get('subtitle'),closing=L.get('closing'),summary=L.get('summary'),
+   step_count=len(S),title_offset=round(14*(1-ease(t/.58))),ending=ending,plan=PLAN)
+ canvas=Image.new('RGB',(int(layout.plan.width),int(layout.plan.height)),ink)
+ canvas.paste(im,(int(layout.model_origin[0]),int(layout.model_origin[1])))
+ gx,gy,gw,gh=layout.gradient_rect
+ canvas.paste(ink,(int(gx),int(gy),int(gx+gw),int(gy+gh)),_hero_gradient())
+ d,tx,box=draw(canvas)
+ mr=layout.mark_rect;box(mr[0],mr[1],mr[2],mr[3],aqua)
+ for slot,col in ((layout.meta,aqua),(layout.title,paper),(layout.subtitle,paper),
+                  (layout.hint,dim),(layout.footer,dim)):
+  tx(slot.x,slot.y,slot.text,slot.font_size,col,slot.anchor,slot.bold)
  return canvas
 @functools.lru_cache(maxsize=2)
 def viewport(t,view):
@@ -63,31 +70,29 @@ def viewport(t,view):
 
 def _draw_lesson_panel(im,i,active,dy,value,x0,progress=None):
  d,tx,box=draw(im,x0)
- box(960,0,480,810,panel)
- st=S[i];op=st['op'];r=st['chapter']
- tx(1002,85,L['title']+'    /    '+R[r]['title'],19,aqua)
- tx(1396,85,f'{i+1:02}  /  {len(S)}',19,dim,'rm')
- box(1002,119,394,3,rule)
- if progress is not None:box(1002,119,progress,3,aqua)
- tx(1000,201,st['title'],39)
- keys=st['keys'].replace('Enter','回车').replace('单击顶点','左键').replace('单击边','左键').replace('单击面','左键').split(' → ')
- for j,(key,label) in enumerate(zip(keys,labels[i])):
-  y=322+j*108
-  if op=='BEVEL' and j==1:key='滚轮至 '+key[:-1]+' 段'
-  lit=j==active;past=j<active
-  offset=dy if lit else 0
-  if lit and st['keys'].endswith('Enter') and j==len(keys)-2:
-   key=value
-   if key!=st['keys'].split(' → ')[j]:
-    label='目标  '+st['keys'].split(' → ')[j]
-  box(1001,y-35,151,76,cap_press if lit else cap_done,KEY_RADIUS)
-  box(1001,y-36+offset,151,71,amber if lit else cap_idle,KEY_RADIUS)
-  tx(1077,y+offset,key, min(34,int(131*30/_text_width(font(30),key))),on_accent if lit else aqua if past else dim,'mm')
-  if lit and st['keys'].endswith('Enter') and j==len(keys)-2:
-   right=1077+_text_width(font(34),key)/2
-   box(right-_text_width(font(34),key[-1]),y+23+offset,_text_width(font(34),key[-1]),3,cap_underline,1)
-  tx(1174,y,label,min(23,int(231*23/_text_width(font(23),label))),paper if lit else dim,b=lit)
-  if past:d.line([(978-x0,y),(984-x0,y+6),(994-x0,y-6)],aqua,3)
+ st=S[i];r=st['chapter']
+ layout=render_plan.lesson_panel_layout(lesson_title=L['title'],chapter_title=R[r]['title'],
+   step=st,index=i,total=len(S),active=active,value=value,progress=progress,measure=_measure,plan=PLAN)
+ pr=layout.panel_rect;box(pr[0],pr[1],pr[2],pr[3],panel)
+ hl=layout.header_left;tx(hl.x,hl.y,hl.text,hl.font_size,aqua,hl.anchor,hl.bold)
+ hr=layout.header_right;tx(hr.x,hr.y,hr.text,hr.font_size,dim,hr.anchor,hr.bold)
+ rr=layout.rule_rect;box(rr[0],rr[1],rr[2],rr[3],rule)
+ if layout.progress_fill_rect is not None:
+  pf=layout.progress_fill_rect;box(pf[0],pf[1],pf[2],pf[3],aqua)
+ stitle=layout.step_title
+ tx(stitle.x,stitle.y,stitle.text,stitle.font_size,paper,stitle.anchor,stitle.bold)
+ for row in layout.rows:
+  offset=dy if row.active else 0
+  b=row.block_rect;box(b[0],b[1],b[2],b[3],cap_press if row.active else cap_done,KEY_RADIUS)
+  c=row.cap_rect;box(c[0],c[1]+offset,c[2],c[3],amber if row.active else cap_idle,KEY_RADIUS)
+  tx(row.key_center[0],row.key_center[1]+offset,row.key,row.key_font_size,
+     on_accent if row.active else aqua if row.past else dim,'mm')
+  if row.underline_rect is not None:
+   u=row.underline_rect;box(u[0],u[1]+offset,u[2],u[3],cap_underline,1)
+  tx(row.label_pos[0],row.label_pos[1],row.label,row.label_font_size,
+     paper if row.active else dim,'lm',row.active)
+  if row.past:
+   d.line([(p[0]-x0,p[1]) for p in row.check_points],aqua,3)
 
 @functools.lru_cache(maxsize=2)
 def _lesson_panel(i,active,dy,value):
@@ -113,9 +118,12 @@ def shot(t):
   # An arbitrary font may paint past the pane edge; keep its original canvas.
   _draw_lesson_panel(im,i,active,dy,value,0,progress)
  else:
-  im.paste(_lesson_panel(i,active,dy,value),(960,0))
+  px,py,_,_=PLAN.region('lesson_panel').rect
+  im.paste(_lesson_panel(i,active,dy,value),(int(px),int(py)))
  d,tx,box=draw(im)
- if not _CUSTOM_FONT:box(1002,119,progress,3,aqua)
+ if not _CUSTOM_FONT:
+  rr=PLAN.region('progress_rule').rect
+  box(rr[0],rr[1],progress,rr[3],aqua)
  if op in primitives and active in (0,1):
   x=110 if op=='TOR' else 279
   box(x,265,193,114,'#1b1d21',9)

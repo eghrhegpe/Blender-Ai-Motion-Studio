@@ -5,7 +5,7 @@
     python run_tests.py --browser     # also build a tiny synthetic course and exercise it in a real browser
     python run_tests.py --full        # also run tests/test_lessons.py: full builds of cup/chair/desk/bow (slow)
     python run_tests.py --share       # also run tests/test_share.py (optional share assets, ~2.5 min)
-    python run_tests.py --research    # also run tests/test_bow_transfer.py (research benchmark, ~7 s)
+    python run_tests.py --research    # also run tests/test_bow_transfer.py + tests/test_bow_repair.py (~3 min)
     python run_tests.py --all         # release pass: --browser --full --share --research --strict
     python run_tests.py --fast        # CI fast gate: docs, static site and pure-Python unit tests only (no Blender)
     python run_tests.py --keep-going  # report independent suites after failure; still exit nonzero
@@ -131,7 +131,7 @@ def main():
     parser.add_argument("--full", action="store_true", help="include the slow full-lesson suite (tests/test_lessons.py)")
     parser.add_argument("--share", action="store_true", help="include tests/test_share.py (optional share assets, ~2.5 min)")
     parser.add_argument("--research", action="store_true",
-                        help="include tests/test_bow_transfer.py (research benchmark, ~7 s)")
+                        help="include tests/test_bow_transfer.py and tests/test_bow_repair.py (research suites, ~3 min)")
     parser.add_argument("--strict", action="store_true", help="treat all audit checks as blocking gates")
     parser.add_argument("--strict-docs", action="store_true",
                         help="treat tests/test_docs.py as blocking (implied by --strict)")
@@ -191,6 +191,7 @@ def main():
             suites.append(("test_share.py", [sys.executable, "tests/test_share.py"], True))
         if args.research:
             suites.append(("test_bow_transfer.py", [sys.executable, "tests/test_bow_transfer.py"], True))
+            suites.append(("test_bow_repair.py", [sys.executable, "tests/test_bow_repair.py"], True))
 
     results = []
     not_reached = []
@@ -227,7 +228,7 @@ def main():
         if not args.share:
             skipped.append("test_share.py (--share)")
         if not args.research:
-            skipped.append("test_bow_transfer.py (--research)")
+            skipped.append("test_bow_transfer.py + test_bow_repair.py (--research)")
         if skipped:
             print("Not run (opt-in): " + ", ".join(skipped))
     return int(failed)
