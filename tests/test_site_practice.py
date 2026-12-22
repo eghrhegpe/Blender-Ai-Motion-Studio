@@ -91,7 +91,7 @@ class SitePracticeContractTest(SiteBuildCase):
             page = missing["practice/chair/index.html"].decode("utf-8")
             self.assertIn("在线跟练未就绪", page)
             self.assertIn("镜像未就绪 · 已降级", page)
-            self.assertIn("下一次 Pages 构建会重新拉取或构建课程资产并校验 SHA-256", page)
+            self.assertIn("下一次 Pages 构建会重新拉取已登记的课程资产并校验 SHA-256", page)
             self.assertIn("未提供跟练资产目录", page)
             self.assertNotIn("practice/chair/lesson.mp4", missing)
             manifest = json.loads(missing["site-manifest.json"])
@@ -176,6 +176,113 @@ class SitePracticeContractTest(SiteBuildCase):
             self.assertTrue(report["reason"])
 
 
+    def test_published_counts_do_not_follow_newer_course_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            cfg = json.loads((root / "site.json").read_text())
+            cfg["practice"]["split_viewer"] = True
+            (root / "site.json").write_text(json.dumps(cfg), encoding="utf-8")
+            entry = self.online_entry(root, "chair", "V1")
+            folder = root / "staging/chair-V1"
+            legacy = self._split_legacy_html(root, "chair")
+            (folder / "index.html").write_text(legacy, encoding="utf-8")
+            source = root / "courses/chair/chair.json"
+            receipt = json.loads((folder / "build-inputs.json").read_text())
+            receipt["course_sha256"] = sha256(source.read_bytes()).hexdigest()
+            (folder / "build-inputs.json").write_text(json.dumps(receipt))
+            entry = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")
+            releases_index.write_index(root / "releases.index.json",
+                releases_index.upsert(releases_index.empty_index(), entry))
+            assets = root / "release-assets" / entry["tag"]
+            assets.mkdir(parents=True)
+            for name in ("index.html", "lesson.mp4"):
+                (assets / name).write_bytes((folder / name).read_bytes())
+            # Preserve an actual historical source before changing HEAD, as Pages does.
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            for key, value in (("user.name", "Test"), ("user.email", "test@example.com")):
+                subprocess.run(["git", "-C", str(root), "config", key, value], check=True)
+            subprocess.run(["git", "-C", str(root), "add", "courses/chair/chair.json"], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "old course"], check=True)
+            data = json.loads(source.read_text())
+            data["chapters"].append({"title": "新版", "steps": [{"cmd": "S Z 0.5", "title": "新步骤"}]})
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            files = site_build.build(root, use_releases=False, release_assets=assets.parent)
+            for page in ("learn/chair/index.html", "practice/index.html"):
+                html = files[page].decode()
+                self.assertIn("V1 · 12 步 · 1 章", html)
+                self.assertNotIn("V1 · 13 步 · 2 章", html)
+                self.assertIn("源码已更新", html)
+            self.assertIn("源码已更新", files["courses/chair/index.html"].decode())
+            self.assertEqual(files["practice/chair/lesson.mp4"], (folder / "lesson.mp4").read_bytes())
+            self.assertEqual(json.loads(files["site-manifest.json"])["published"]["chair"]["steps"], 12)
+            # Unparseable, although byte-verified legacy HTML must not borrow HEAD counts.
+            (folder / "index.html").write_text("<html>opaque</html>")
+            (assets / "index.html").write_bytes((folder / "index.html").read_bytes())
+            entry = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")
+            releases_index.write_index(root / "releases.index.json",
+                releases_index.upsert(releases_index.empty_index(), entry))
+            files = site_build.build(root, use_releases=False, release_assets=assets.parent)
+            for page in ("learn/chair/index.html", "practice/index.html"):
+                html = files[page].decode()
+                self.assertNotIn("V1 · 13 步 · 2 章", html)
+                self.assertIn("步骤未核实", html)
+
+
+    def test_pages_artifact_source_identity_is_not_a_version_alias(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            cfg = json.loads((root / "site.json").read_text())
+            cfg["practice"]["split_viewer"] = True
+            (root / "site.json").write_text(json.dumps(cfg))
+            source = root / "courses/chair/chair.json"
+            expected = sha256(source.read_bytes()).hexdigest()
+            entry = self.online_entry(root, "chair", "V1")
+            folder = root / "staging/chair-V1"
+            legacy = self._split_legacy_html(root, "chair").encode()
+            (folder / "index.html").write_bytes(legacy)
+            receipt = json.loads((folder / "build-inputs.json").read_text())
+            receipt["course_sha256"] = expected
+            (folder / "build-inputs.json").write_text(json.dumps(receipt))
+            entry = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")
+            releases_index.write_index(root / "releases.index.json",
+                releases_index.upsert(releases_index.empty_index(), entry))
+            assets = root / "release-assets" / entry["tag"]
+            assets.mkdir(parents=True)
+            for name in ("index.html", "lesson.mp4"):
+                (assets / name).write_bytes((folder / name).read_bytes())
+            # Same version with a different video: no historical receipt borrowing.
+            viewer = {"index.html": legacy, "lesson.mp4": b"other video", "cover.jpg": b"poster"}
+            payload = self.write_artifacts_index(root, viewer)
+            for name, content in viewer.items():
+                (assets / name).write_bytes(content)
+            files = site_build.build(root, use_releases=False, release_assets=assets.parent)
+            self.assertEqual(files["practice/chair/index.html"], legacy)
+            self.assertNotIn("practice/chair/lesson.data.js", files)
+            self.assertIn("V1 · 12 步 · 1 章", files["learn/chair/index.html"].decode())
+            self.assertIn("源码身份未核实", files["learn/chair/index.html"].decode())
+            self.assertIn("兼容回退", files["learn/chair/index.html"].decode())
+            # The inverse mismatch also fails. Identical bytes can safely inherit
+            # the archive evidence; same-version identity by itself cannot.
+            selected = {"source": payload["artifacts"][0]["source"],
+                        "viewer": payload["artifacts"][0]["viewer"],
+                        "assets": dict(payload["artifacts"][0]["assets"])}
+            selected["assets"]["lesson.mp4"] = entry["assets"]["lesson.mp4"]
+            selected["assets"]["index.html"] = {"sha256": "0"*64, "size": 1}
+            self.assertIsNone(site_build.split_viewer.selected_course_sha("chair", "V1", root=root, entry=selected))
+            selected["assets"]["index.html"] = entry["assets"]["index.html"]
+            self.assertEqual(site_build.split_viewer.selected_course_sha("chair", "V1", root=root, entry=selected), expected)
+            # An independent online-only receipt enables the latest player without a Release.
+            payload["artifacts"][0]["course_sha256"] = expected
+            (root / "artifacts.index.json").write_text(json.dumps(payload))
+            (root / "releases.index.json").unlink()
+            files = site_build.build(root, use_releases=False, release_assets=assets.parent)
+            self.assertIn("practice/chair/lesson.data.js", files)
+            self.assertEqual(files["practice/chair/lesson.mp4"], viewer["lesson.mp4"])
+            published = json.loads(files["site-manifest.json"])["published"]["chair"]
+            self.assertEqual(published["source_state"], "current")
+            self.assertEqual(published["player_state"], "split")
+
+
     def test_ready_player_shell_offers_cross_course_navigation_in_path_order(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_portal_root(tmp)
@@ -247,7 +354,7 @@ class SitePracticeContractTest(SiteBuildCase):
             degraded = site_build.build(root, use_releases=False, release_assets=root / "release-assets")
             page = degraded["practice/chair/index.html"].decode("utf-8")
             self.assertIn("视频不可用", page)
-            self.assertIn("下一次 Pages 构建会重新拉取或构建课程资产并校验 SHA-256", page)
+            self.assertIn("下一次 Pages 构建会重新拉取已登记的课程资产并校验 SHA-256", page)
             self.assertIn("该版本尚未归档为离线下载包", page)
             self.assertNotIn("仍可下载发布资产", page)
             self.assertEqual(json.loads(degraded["site-manifest.json"])["mirror"]["chair"]["state"], "video_missing")

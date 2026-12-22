@@ -101,6 +101,7 @@ from site_presentation import (  # noqa: E402  (theme preview compatibility expo
 import play_mirror  # noqa: E402  (lives beside this script; verifies Release viewer assets)
 import course_artifacts  # noqa: E402  (Pages-consumed course artifacts, independent from Releases)
 import split_viewer  # noqa: E402  (historical course source lookup for split viewer data)
+import site_course_actions  # noqa: E402
 import viewer_split  # noqa: E402  (latest player shell over versioned published lesson data)
 
 
@@ -684,12 +685,15 @@ def render_practice_index(plan, infos, categories, assignments):
         link_html = " ".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>' for label, url in chosen)
         player_href = rel_url(out, f"learn/{cid}/index.html")
         course_href = rel_url(out, plan.course_out[cid])
+        notice = site_course_actions.source_notice(mirror)
+        summary = notice or info["subtitle"] or info["summary"] or ""
+        version_text = site_course_actions.published_version_text(mirror)
         ready.append(
             f'<article class="play-card">{cover_html(plan, out, cid, info["title"], category, player_href)}'
             f'<div class="play-body"><span class="badge ok">完整在线跟练 · 资产 SHA-256 校验通过</span>'
             f'<h3><a href="{escape(player_href, quote=True)}">{escape(info["title"])}</a></h3>'
-            f'<p>{escape(info["subtitle"] or info["summary"] or "")}</p>'
-            f'<p class="small">版本 {escape(mirror["version"])} · {info["steps"]} 步 · {len(info["chapters"])} 章 · '
+            f'<p>{escape(summary)}</p>'
+            f'<p class="small">版本 {escape(version_text)} · '
             f'{escape(category)}</p>'
             f'<p class="links"><a href="{escape(player_href, quote=True)}">进入在线跟练 →</a>'
             f'<a href="{escape(course_href, quote=True)}">课程详情</a>{link_html}</p></div></article>')
@@ -746,25 +750,28 @@ def render_learn_shell(plan, infos, cid):
         else:
             rhref = rel_url(out, f"learn/{rid}/index.html")
             options.append(f'<li><a href="{escape(rhref, quote=True)}">{escape(rinfo["title"])}</a></li>')
+    version_text = site_course_actions.published_version_text(mirror)
+    notice = site_course_actions.source_notice(mirror)
+    player_notice = "兼容回退：沿用已发布播放器。" if mirror.get("player_state") == "fallback" else ""
+    note_html = f'<p class="small">{escape(notice + player_notice)}</p>' if notice or player_notice else ""
     bar = (
         f'<nav class="learn-bar" aria-label="在线跟练课程切换">'
         f'<a class="btn small" href="{escape(course_href, quote=True)}">← 课程详情</a>'
         f'<div class="learn-current"><span class="small">当前学习</span><strong>{escape(title)}</strong>'
-        f'<span class="small">{escape(mirror["version"])} · {info["steps"]} 步 · {len(info["chapters"])} 章</span></div>'
+        f'<span class="small">{escape(version_text)}</span></div>'
         f'<div class="learn-prevnext">{"".join(prevnext)}</div>'
         f'<details class="learn-picker"><summary>切换课程 <small>{len(ready)} 门在线可用</small></summary>'
         f'<ul class="learn-picker-list">{"".join(options)}</ul></details></nav>')
     body = (
         f'<h1 class="learn-title">在线跟练 · {escape(title)}</h1>'
-        f'{bar}'
+        f'{bar}{note_html}'
         f'<iframe class="learn-frame" src="{escape(player_src, quote=True)}" '
         f'title="《{escape(title, quote=True)}》在线跟练" loading="eager" allow="autoplay; fullscreen" '
         f'allowfullscreen></iframe>'
         '<p class="small learn-hint">播放器内可查看真实几何变化、线框与时间线；这里只列出已通过资产校验的已发布课程。'
         f'离线包与工程文件在 <a href="{escape(course_href, quote=True)}#releases">课程详情 · 课程文件</a> 中。</p>')
     return render_shell(plan, out, f"在线跟练：{title}", body, source=None,
-                        description=f"{title} 在线跟练：当前版本 {mirror['version']}，"
-                                    f"{info['steps']} 步 {len(info['chapters'])} 章；播放器上方可切换已发布课程。",
+                        description=f"{title} 在线跟练：{version_text}；播放器上方可切换已发布课程。",
                         main_class="wide learn-page")
 
 
@@ -780,7 +787,7 @@ def derive_split_practice(root, cid, mirror):
         raise ValueError("published viewer HTML is unavailable")
     html_text = Path(html_item["path"]).read_text(encoding="utf8")
     source_bytes, source_ref = split_viewer.resolve_course_source(
-        cid, mirror.get("version"), None, root=root)
+        cid, mirror.get("version"), None, root=root, entry=mirror["entry"])
     derived = viewer_split.derive_split(cid, html_text, source_bytes, viewer_base="../../_viewer")
     return derived, source_ref
 
@@ -816,7 +823,7 @@ def render_practice_degraded(plan, info, mirror):
         download = ('<p>该版本尚未归档为离线下载包；在线镜像恢复前，可在课程页查看章节说明或稍后重试。</p>')
     retry = ("可以下载离线包在本地打开跟练；如需恢复在线跟练，请由维护者调整 site.json 的 "
              "practice.mirror_budget_mb 或移除其他课程后重新部署。") if excluded else (
-            "可以先用离线包在本地打开跟练；下一次 Pages 构建会重新拉取或构建课程资产并校验 SHA-256。"
+            "可以先用离线包在本地打开跟练；下一次 Pages 构建会重新拉取已登记的课程资产并校验 SHA-256。"
             "若持续失败，请对照 artifacts.index.json 里记录的 SHA-256 检查课程产物是否完整。")
     body = (f'<p class="small"><a href="{escape(rel_url(out, "index.html"), quote=True)}">首页</a> / '
             f'<a href="{escape(rel_url(out, plan.practice_out), quote=True)}">跟练中心</a> / {escape(info["title"])}</p>'
@@ -1095,6 +1102,14 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
     )
     plan.mirror = play_mirror.inspect_entries(mirror_entries, release_assets) if mirror_entries else {}
     apply_mirror_budget(plan, infos)
+    for cid, mirror in plan.mirror.items():
+        if mirror["state"] == "ready":
+            expected = split_viewer.selected_course_sha(cid, mirror["version"], root=root,
+                                                        entry=mirror["entry"])
+            source = root / "courses" / cid / f"{cid}.json"
+            current = sha256(source.read_bytes()).hexdigest() if source.is_file() else None
+            mirror["source_state"] = ("unknown" if not expected or not current
+                                      else "current" if expected == current else "stale")
 
     files, pages = {}, {}
 
@@ -1142,7 +1157,6 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
         pages[plan.projects_out] = render_projects(plan, infos, categories, assignments)
     split_reports = {}
     if plan.practice_out:
-        pages[plan.practice_out] = render_practice_index(plan, infos, categories, assignments)
         for cid, mirror in sorted(plan.mirror.items()):
             info = infos.get(cid)
             if info is None or info["hidden"] or cid not in plan.course_out:
@@ -1155,7 +1169,11 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
                     except Exception as error:  # best-effort: keep the published viewer functional
                         reason = f"{type(error).__name__}: {error}".replace(str(root) + "/", "")
                         split_reports[cid] = {"state": "fallback", "reason": reason[:300]}
+                        mirror["player_state"] = "fallback"
                     else:
+                        mirror["published"] = {"steps": len(derived["data"]["steps"]),
+                                               "chapters": len(derived["data"]["chapters"])}
+                        mirror["player_state"] = "split"
                         data_js = derived["data_js"].encode("utf-8")
                         pages[f"practice/{cid}/index.html"] = derived["page"]
                         files[f"practice/{cid}/lesson.data.js"] = data_js
@@ -1179,12 +1197,25 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
                         }
                         split_done = True
                 if not split_done:
+                    mirror.setdefault("player_state", "legacy")
+                    # A verified legacy HTML can still tell us its own counts,
+                    # even if enrichment from historical source failed. Never
+                    # substitute current-source counts when it cannot be parsed.
+                    try:
+                        html_path = Path(mirror["roles"]["html"]["path"])
+                        data = viewer_split.extract_legacy_data(html_path.read_text(encoding="utf-8"))
+                        mirror["published"] = {"steps": len(data["steps"]),
+                                               "chapters": len(data["chapters"])}
+                        del data
+                    except Exception:  # a summary failure must not hide verified playable bytes
+                        pass
                     for role, item in mirror["roles"].items():
                         if item["status"] != "ok":
                             continue
                         files[f"practice/{cid}/{item['name']}"] = Path(item["path"]).read_bytes()
             else:
                 pages[f"practice/{cid}/index.html"] = render_practice_degraded(plan, info, mirror)
+        pages[plan.practice_out] = render_practice_index(plan, infos, categories, assignments)
         for cid in ordered_ready_courses(plan, infos):
             pages[f"learn/{cid}/index.html"] = render_learn_shell(plan, infos, cid)
     if plan.presentation_out:
@@ -1270,6 +1301,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
         "inputs": dict(sorted(inputs.items())),
         "mirror": {cid: {"version": info["version"], "state": info["state"], "reason": info["reason"]}
                    for cid, info in sorted(plan.mirror.items())},
+        "published": {cid: {"version": mirror["version"], "source_state": mirror.get("source_state"),
+                             "player_state": mirror.get("player_state"), **(mirror.get("published") or {})}
+                      for cid, mirror in sorted(plan.mirror.items()) if mirror["state"] == "ready"},
         **({"split": dict(sorted(split_reports.items()))} if plan.split_viewer else {}),
         "outputs": {path: sha256(data).hexdigest() for path, data in sorted(files.items())},
     }
@@ -1355,6 +1389,11 @@ def main(argv=None):
     write_site(out, files)
     pages = sum(1 for rel in files if rel.endswith(".html"))
     print(f"{out}: {pages} pages, {len(files)} files")
+    published = json.loads(files[MANIFEST]).get("published", {})
+    for cid, row in published.items():
+        if row.get("source_state") != "current" or row.get("player_state") == "fallback":
+            print(f"[pages] {cid} {row['version']}: source={row.get('source_state')}; "
+                  f"player={row.get('player_state')} (published viewer, not a newly built course)")
     return 0
 
 if __name__ == "__main__":

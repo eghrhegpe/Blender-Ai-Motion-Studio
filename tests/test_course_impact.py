@@ -68,6 +68,14 @@ class ImpactTest(unittest.TestCase):
         self.assertFalse(report["site_changed"])
         self.assertFalse(report["fast_only"])
 
+    def test_split_player_inputs_are_also_live_site_inputs(self):
+        for path in ("engine/viewer_shell.py", "engine/viewer_split.py",
+                     "engine/viewer.css", "engine/viewer.js", "engine/playback.js",
+                     "scripts/split_viewer.py", "scripts/course_artifacts.py"):
+            with self.subTest(path=path):
+                self.assertTrue(course_impact.classify(ROOT, [path])["site_changed"])
+
+
     def test_site_only_manifest_change_does_not_rebuild_courses(self):
         # engine/** is part of build_identity's engine_sha256, so theme file changes do
         # affect production identity; pure site manifests do not.

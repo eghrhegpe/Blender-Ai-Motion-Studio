@@ -233,6 +233,33 @@ class CourseArtifactsTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 course_artifacts.record(first, "goblet", "2.0", folder, "ci-artifacts")
 
+    def test_record_proves_source_identity_only_from_matching_build_receipt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "src"
+            write_files(folder)
+            legacy = course_artifacts.record(None, "goblet", "V2", folder, "ci-artifacts")
+            self.assertNotIn("course_sha256", legacy["artifacts"][0])
+            self.assertNotIn("inputs", course_artifacts.artifact_entries(legacy)["goblet"])
+            receipt = {"schema": 1, "course_sha256": "a"*64,
+                       "artifacts": {name: meta["sha256"] for name, meta in assets_meta(folder).items()}}
+            path = folder / "build-inputs.json"
+            path.write_text(json.dumps(receipt))
+            current = course_artifacts.record(None, "goblet", "V2", folder, "ci-artifacts")
+            self.assertEqual(current["artifacts"][0]["course_sha256"], "a"*64)
+            self.assertEqual(course_artifacts.artifact_entries(current)["goblet"]["inputs"]["course_sha256"], "a"*64)
+            for name in ("index.html", "lesson.mp4", "cover.jpg"):
+                bad = copy.deepcopy(receipt)
+                bad["artifacts"][name] = "b"*64
+                path.write_text(json.dumps(bad))
+                with self.assertRaisesRegex(ValueError, "viewer assets disagree"):
+                    course_artifacts.record(None, "goblet", "V2", folder, "ci-artifacts")
+            for invalid in ("not-json", json.dumps({**receipt, "schema": True}),
+                            json.dumps({**receipt, "course_sha256": "bad"})):
+                path.write_text(invalid)
+                with self.assertRaises(ValueError):
+                    course_artifacts.record(None, "goblet", "V2", folder, "ci-artifacts")
+
+
     def test_cli_record_roundtrip_and_workflow_has_no_release_dependency(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "out"

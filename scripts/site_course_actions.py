@@ -53,3 +53,23 @@ def discover_ready_courses(manifest):
             continue
         ready.append(cid)
     return sorted(ready)
+
+
+def published_version_text(mirror):
+    """Counts come only from the player that is actually served."""
+    info = mirror.get("published") or {}
+    version = mirror["version"]
+    if info.get("steps") is not None and info.get("chapters") is not None:
+        return f"{version} · {info['steps']} 步 · {info['chapters']} 章"
+    return f"{version} · 步骤未核实"
+
+
+def source_notice(mirror):
+    if not mirror or mirror.get("state") != "ready":
+        return ""
+    state = mirror.get("source_state")
+    if state == "stale":
+        return f"源码已更新，在线跟练仍为 {mirror['version']}；以已发布版本为准。"
+    if state == "unknown":
+        return f"在线跟练 {mirror['version']} 的源码身份未核实；以实际播放器为准。"
+    return ""

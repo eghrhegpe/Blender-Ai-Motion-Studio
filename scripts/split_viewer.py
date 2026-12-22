@@ -37,7 +37,10 @@ def version_key(value):
 
 
 def release_entry(course, version, root=ROOT):
-    data = json.loads((Path(root) / "releases.index.json").read_text(encoding="utf8"))
+    path = Path(root) / "releases.index.json"
+    if not path.is_file():
+        return None
+    data = json.loads(path.read_text(encoding="utf8"))
     candidates = [item for item in data["releases"] if item["course"] == course]
     if version:
         candidates = [item for item in candidates if item["version"] == version]
@@ -46,17 +49,37 @@ def release_entry(course, version, root=ROOT):
     return max(candidates, key=lambda item: version_key(item["version"]))
 
 
-def resolve_course_source(course, version, explicit, root=ROOT):
+def selected_course_sha(course, version, root=ROOT, entry=None):
+    """Source identity belonging to the selected bytes, never just their version label."""
+    if entry is None:
+        entry = release_entry(course, version, root=root)
+    if not entry:
+        return None
+    expected = (entry.get("inputs") or {}).get("course_sha256")
+    if expected:
+        return expected
+    if not entry.get("source"):
+        return None
+    # A historical online-only entry may lack source provenance. Borrow a Release
+    # receipt only when BOTH selected viewer files match that release exactly.
+    archived = release_entry(course, version, root=root)
+    if archived:
+        def asset(row, role):
+            return (row.get("assets") or {}).get((row.get("viewer") or {}).get(role))
+        if all(asset(entry, role) and asset(entry, role) == asset(archived, role)
+               for role in ("html", "video")):
+            return (archived.get("inputs") or {}).get("course_sha256")
+    return None
+
+
+def resolve_course_source(course, version, explicit, root=ROOT, entry=None):
     root = Path(root).resolve()
     if explicit:
         path = Path(explicit)
         return path.read_bytes(), f"file:{path}"
-    entry = release_entry(course, version, root=root)
-    if entry is None:
-        raise ValueError(f"no release entry for {course} {version or '(latest)'} in releases.index.json")
-    expected = (entry.get("inputs") or {}).get("course_sha256")
+    expected = selected_course_sha(course, version, root=root, entry=entry)
     if not expected:
-        raise ValueError(f"release {course} {entry['version']} has no recorded course_sha256")
+        raise ValueError(f"selected viewer {course} {version or '(latest)'} has no proven course_sha256")
     relative = f"courses/{course}/{course}.json"
     current = root / relative
     if current.is_file():
@@ -79,7 +102,7 @@ def resolve_course_source(course, version, explicit, root=ROOT):
         if sha256_bytes(blob) == expected:
             return blob, f"git:{revision[:12]}:{relative}"
     raise ValueError(
-        f"historical course source matching {course} {entry['version']} sha256 was not found; "
+        f"historical course source matching {course} {version or '(latest)'} sha256 was not found; "
         "pass --course-json explicitly")
 
 

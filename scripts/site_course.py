@@ -203,6 +203,9 @@ def render_course_page(plan, info, categories, assignments, infos=None):
     if info["number"]:
         chips.append(f'No. {info["number"]}')
     header.append('<ul class="chips">' + "".join(f"<li>{escape(c)}</li>" for c in chips) + "</ul>")
+    notice = site_course_actions.source_notice(plan.mirror.get(cid))
+    if notice:
+        header.append(f'<p class="small"><strong>以下章节为当前源码。</strong> {escape(notice)}</p>')
     if info.get("selection"):
         header.append(render_selection_callout(info))
     if info["summary"]:

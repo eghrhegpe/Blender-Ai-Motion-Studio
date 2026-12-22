@@ -82,6 +82,9 @@ def validate_manifest(data, origin=INDEX):
             _fail(origin, f"duplicate artifact {course} {version}")
         seen.add((course, version))
         _validate_source(entry.get("source"), origin, index)
+        if "course_sha256" in entry and (not isinstance(entry["course_sha256"], str)
+                or not releases_index.HEX64.fullmatch(entry["course_sha256"])):
+            _fail(origin, f"{where}.course_sha256 must be a sha256 hex digest")
         viewer = entry.get("viewer")
         if not isinstance(viewer, dict):
             _fail(origin, f"{where}.viewer must be an object")
@@ -144,6 +147,8 @@ def artifact_entries(manifest):
             "viewer": entry["viewer"],
             "source": entry["source"],
             "entry": entry,
+            **({"inputs": {"course_sha256": entry["course_sha256"]}}
+               if "course_sha256" in entry else {}),
         }
     return result
 
@@ -308,6 +313,18 @@ def record(manifest, course, version, folder, source_ref, source_path=None):
         "assets": assets,
         "viewer": viewer,
     }
+    # Build receipts hash the frozen course and actual output files. Do not
+    # record a live worktree source SHA after the build or trust a stale receipt.
+    receipt_path = folder / "build-inputs.json"
+    if receipt_path.exists():
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        if not isinstance(receipt, dict) or type(receipt.get("schema")) is not int or receipt["schema"] != 1:
+            raise ValueError("record: invalid build receipt schema")
+        hashes = receipt.get("artifacts")
+        if not isinstance(hashes, dict) or any(hashes.get(name) != meta["sha256"]
+                                               for name, meta in assets.items()):
+            raise ValueError("record: viewer assets disagree with build receipt")
+        entry["course_sha256"] = receipt.get("course_sha256")
     data = manifest if manifest else {"schema": SCHEMA, "artifacts": []}
     if not isinstance(data, dict) or data.get("schema") != SCHEMA or not isinstance(data.get("artifacts"), list):
         raise ValueError("record: manifest must be a schema-1 artifacts object")
