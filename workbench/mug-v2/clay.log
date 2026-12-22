@@ -1,0 +1,20 @@
+00:00.500  blend            | Read blend: "D:\GameDev\projects\motion-studio\build\mug\preview\output\mug\model.blend"
+D:\GameDev\projects\motion-studio\workbench\mug-v2\clay.py:25: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world.use_nodes = True
+D:\GameDev\projects\motion-studio\workbench\mug-v2\clay.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  clay.use_nodes = True
+D:\GameDev\projects\motion-studio\workbench\mug-v2\clay.py:47: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  fm.use_nodes = True
+00:01.531  render           | Saved: 'D:\GameDev\projects\motion-studio\workbench\mug-v2\clay-v4\side_ortho.png'
+RENDERED D:\GameDev\projects\motion-studio\workbench\mug-v2\clay-v4\side_ortho.png
+00:01.969  render           | Saved: 'D:\GameDev\projects\motion-studio\workbench\mug-v2\clay-v4\front_ortho.png'
+RENDERED D:\GameDev\projects\motion-studio\workbench\mug-v2\clay-v4\front_ortho.png
+00:02.453  render           | Saved: 'D:\GameDev\projects\motion-studio\workbench\mug-v2\clay-v4\threequarter.png'
+RENDERED D:\GameDev\projects\motion-studio\workbench\mug-v2\clay-v4\threequarter.png
+00:02.922  render           | Saved: 'D:\GameDev\projects\motion-studio\workbench\mug-v2\clay-v4\back_threequarter.png'
+RENDERED D:\GameDev\projects\motion-studio\workbench\mug-v2\clay-v4\back_threequarter.png
+00:03.438  render           | Saved: 'D:\GameDev\projects\motion-studio\workbench\mug-v2\clay-v4\top.png'
+RENDERED D:\GameDev\projects\motion-studio\workbench\mug-v2\clay-v4\top.png
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:37:16)
+
+Blender quit

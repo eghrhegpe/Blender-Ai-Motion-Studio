@@ -1,0 +1,21 @@
+00:00.516  blend            | Read blend: "D:\GameDev\projects\motion-studio\workbench\mug-v2\old\output\mugold\model.blend"
+D:\GameDev\projects\motion-studio\scripts\form_shots.py:37: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world.use_nodes = True
+D:\GameDev\projects\motion-studio\scripts\form_shots.py:43: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  clay.use_nodes = True
+D:\GameDev\projects\motion-studio\scripts\form_shots.py:57: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  fm.use_nodes = True
+FORM bounds [-0.9013, -0.9013, 0.0222] [1.493, 0.9013, 1.9573]
+00:01.500  render           | Saved: 'D:\GameDev\projects\motion-studio\workbench\mug-v2\form-old\side_ortho.png'
+FORM rendered D:\GameDev\projects\motion-studio\workbench\mug-v2\form-old\side_ortho.png
+00:01.828  render           | Saved: 'D:\GameDev\projects\motion-studio\workbench\mug-v2\form-old\front_ortho.png'
+FORM rendered D:\GameDev\projects\motion-studio\workbench\mug-v2\form-old\front_ortho.png
+00:02.250  render           | Saved: 'D:\GameDev\projects\motion-studio\workbench\mug-v2\form-old\threequarter.png'
+FORM rendered D:\GameDev\projects\motion-studio\workbench\mug-v2\form-old\threequarter.png
+00:02.641  render           | Saved: 'D:\GameDev\projects\motion-studio\workbench\mug-v2\form-old\back_threequarter.png'
+FORM rendered D:\GameDev\projects\motion-studio\workbench\mug-v2\form-old\back_threequarter.png
+00:03.078  render           | Saved: 'D:\GameDev\projects\motion-studio\workbench\mug-v2\form-old\top.png'
+FORM rendered D:\GameDev\projects\motion-studio\workbench\mug-v2\form-old\top.png
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:37:16)
+
+Blender quit
