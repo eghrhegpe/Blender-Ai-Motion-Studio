@@ -1,5 +1,6 @@
 {
   "category": "apparel",
   "display": "短袖 T 恤 D（正式版）",
-  "status": "formal"
+  "status": "formal",
+  "hidden": false
 }

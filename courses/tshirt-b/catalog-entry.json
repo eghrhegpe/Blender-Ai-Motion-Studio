@@ -2,5 +2,6 @@
   "category": "apparel",
   "display": "短袖 T 恤 B（逐列搬点）",
   "status": "baseline",
-  "superseded_by": "tshirt-d"
+  "superseded_by": "tshirt-d",
+  "hidden": false
 }

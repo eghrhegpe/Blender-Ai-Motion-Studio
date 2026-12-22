@@ -72,7 +72,8 @@ def read(courses):
         if not ID.fullmatch(cid) or entry.is_symlink() or entry.parent.is_symlink():
             raise ValueError(f"{entry}: invalid sidecar path")
         row = _strict_json(entry)
-        if not isinstance(row, dict) or set(row)-{"category", "display", "status", "hidden", "superseded_by"}:
+        if (not isinstance(row, dict) or not {"category", "status", "hidden"} <= set(row)
+                or set(row)-{"category", "display", "status", "hidden", "superseded_by"}):
             raise ValueError(f"{entry}: invalid sidecar fields")
         if (not isinstance(row.get("category"), str) or row["category"] not in valid
                 or row.get("status", "formal") not in ("formal", "baseline", "experiment")

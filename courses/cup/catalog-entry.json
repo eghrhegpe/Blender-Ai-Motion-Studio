@@ -1,3 +1,5 @@
 {
-  "category": "vessel"
+  "category": "vessel",
+  "status": "formal",
+  "hidden": false
 }

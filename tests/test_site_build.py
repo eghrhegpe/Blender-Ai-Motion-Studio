@@ -335,8 +335,8 @@ class SiteBuildTest(unittest.TestCase):
         self.assertIn("site.json", manifest["inputs"])
         self.assertIn("README.md", manifest["inputs"])
         self.assertIn("courses/catalog.json", manifest["inputs"])
-        self.assertIn("courses/goblet/catalog-entry.json", manifest["inputs"])
-        self.assertIn("courses/cable-tray/catalog-entry.json", manifest["inputs"])
+        self.assertEqual({p for p in manifest["inputs"] if p.endswith("/catalog-entry.json")},
+                         {p.relative_to(ROOT).as_posix() for p in (ROOT / "courses").glob("*/catalog-entry.json")})
 
     def test_slug_matches_github_anchor_rules_used_by_docs(self):
         samples = ["V21 分享素材体积", "明确五条禁区：", "一、看课与跟练", "`geometry OK`", "1. 仓库固定位置"]

@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import json
 from pathlib import Path
 import re
+import subprocess
 
 MANIFEST = "course-gate.json"
 _COURSE = re.compile(r"[a-z0-9][a-z0-9_-]*")
@@ -84,3 +85,29 @@ def discover_course_gates(root, existing_labels=(), existing_domains=()):
             domains.add(domain)
             result.append(CourseGate(label, script, domain, order, tuple(patterns), tuple(dependencies)))
     return tuple(sorted(result, key=lambda gate: (gate.order, gate.domain)))
+
+def is_manifest_path(path):
+    parts = path.split("/")
+    return len(parts) == 3 and parts[0] == "courses" and parts[2] == MANIFEST
+
+
+def retired_course_gates(root, base, changed_paths, current_gates):
+    """Find previously declared labels lost from the candidate; no checkout/import."""
+    before = set()
+    for path in sorted(set(changed_paths)):
+        if not is_manifest_path(path):
+            continue
+        listing = subprocess.run(["git", "ls-tree", "-z", base, "--", path], cwd=root,
+                                 capture_output=True, check=True)
+        if not listing.stdout:
+            continue  # new manifest
+        old = subprocess.run(["git", "show", f"{base}:{path}"], cwd=root,
+                             capture_output=True, check=True)
+        data = json.loads(old.stdout.decode("utf-8"), object_pairs_hook=_unique_object)
+        if not isinstance(data, dict) or not isinstance(data.get("gates"), list):
+            raise ValueError(f"{base}:{path}: cannot read prior gate inventory")
+        for row in data["gates"]:
+            if not isinstance(row, dict) or not isinstance(row.get("test"), str) or not _TEST.fullmatch(row["test"]):
+                raise ValueError(f"{base}:{path}: invalid prior gate label")
+            before.add(row["test"])
+    return sorted(before-{gate.label for gate in current_gates})

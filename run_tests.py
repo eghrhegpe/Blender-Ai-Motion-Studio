@@ -51,7 +51,7 @@ import time
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "engine"))
 from toolchain import BLENDER_ENV, BROWSER_ENV, find_blender, browser_launch_options
-from scripts.course_gates import MANIFEST, discover_course_gates
+from scripts.course_gates import MANIFEST, discover_course_gates, retired_course_gates
 
 # Audits never stop the run unless promoted; the third field names the argparse flag that promotes them.
 AUDITS = (
@@ -550,6 +550,7 @@ def _evidence_record(args, blender, changed_info, suites, status, result, source
         "selected_head": info.get("head"),
         "changed_files": info.get("changed_files"),
         "domains": info.get("domains"),
+        "retired_course_gates": info.get("retired_course_gates", []),
         "escalated_full_gate": info.get("escalated_full_gate"),
         "suites": [{
             "label": label,
@@ -652,13 +653,21 @@ def main():
             parser.error(f"--changed: {exc}")
         changed_paths = change_set["changed_files"]
         changed_info = select_domains(changed_paths, course_gates)
+        try:
+            retired = retired_course_gates(ROOT, change_set["merge_base"], changed_paths, course_gates)
+        except (ValueError, subprocess.SubprocessError) as exc:
+            return invalid_source(f"cannot compare course gate registry: {exc}", capture_source(ROOT))
         changed_info.update({
             "requested_base": change_set["requested_base"],
             "base_sha": change_set["base_sha"],
             "merge_base": change_set["merge_base"],
             "head": change_set["head"],
             "changed_files": changed_paths,
+            "retired_course_gates": retired,
         })
+        if retired:
+            return invalid_source("course gates removed: " + ", ".join(retired) +
+                                  "; review intentional retirement separately", capture_source(ROOT))
         if change_set["head"] != source_before["head"]:
             return invalid_source("selected HEAD differs from initial checkout",
                                   capture_source(ROOT))

@@ -255,6 +255,44 @@ class RunnerTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     discover_course_gates(root)
 
+    def test_deleted_course_gate_is_reported_before_any_execution(self):
+        from scripts.course_gates import discover_course_gates, retired_course_gates
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._git(root, "init")
+            self._git(root, "config", "user.name", "Gate fixture")
+            self._git(root, "config", "user.email", "fixture@example.invalid")
+            folder = root / "courses/fixture"
+            folder.mkdir(parents=True)
+            (folder / "fixture.json").write_text("{}")
+            (root / "tests").mkdir()
+            rows = []
+            for name in ("alpha", "beta"):
+                test = f"test_{name}.py"
+                (root / "tests" / test).write_text("raise RuntimeError('must not run')")
+                rows.append(dict(test=test, domain=f"course-{name}", order=10,
+                                 scope="course", depends_on=[]))
+            manifest = folder / "course-gate.json"
+            manifest.write_text(json.dumps({"gates": rows}))
+            self._git(root, "add", ".")
+            self._git(root, "commit", "-m", "both gates")
+            base = self._git(root, "rev-parse", "HEAD")
+            path = manifest.relative_to(root).as_posix()
+            self.assertEqual(retired_course_gates(root, base, [path], discover_course_gates(root)), [])
+            for removed in (["test_beta.py"], ["test_alpha.py", "test_beta.py"]):
+                if len(removed) == 1:
+                    manifest.write_text(json.dumps({"gates": rows[:1]}))
+                else:
+                    manifest.unlink()
+                self.assertEqual(retired_course_gates(root, base, [path], discover_course_gates(root)), removed)
+                err = StringIO()
+                with patch.object(run_tests, "ROOT", root), redirect_stderr(err):
+                    rc, calls, _ = self.exercise(("--changed", base, "--plan"))
+                self.assertEqual(rc, 1)
+                self.assertEqual(calls, [])
+                for label in removed:
+                    self.assertIn(label, err.getvalue())
+
     def test_registered_variant_tracks_its_source_recipe(self):
         for course, label in (("chair", "test_chair_mirror.py"), ("shelf", "test_shelf_array.py")):
             scoped = run_tests.select_domains([f"courses/{course}/{course}.json"])

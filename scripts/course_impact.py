@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 import course_catalog
+from course_gates import is_manifest_path, discover_course_gates, retired_course_gates
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -96,7 +97,8 @@ def classify(root, changed):
     hidden_production = [cid for cid in production if cid in hidden]
     site_files = [path for path in changed if is_site_input(path)]
     site_changed = bool(site_files)
-    fast_only = not production and not site_changed
+    gate_files = [path for path in changed if is_manifest_path(path)]
+    fast_only = not production and not site_changed and not gate_files
     return {
         "changed": changed,
         "shared_production_changed": shared_changed,
@@ -106,12 +108,13 @@ def classify(root, changed):
         "site_changed": site_changed,
         "site_files": site_files,
         "fast_only": fast_only,
+        "course_gate_files": gate_files,
     }
 
 
 def changed_between(root, base, head):
     proc = subprocess.run(
-        ["git", "-C", str(root), "diff", "--name-only", base, head],
+        ["git", "-C", str(root), "diff", "--name-only", "--no-renames", base, head],
         capture_output=True, text=True, timeout=60,
     )
     if proc.returncode != 0:
@@ -137,6 +140,12 @@ def render_summary(report):
         f"- Fast gate only: {'yes' if report['fast_only'] else 'no'}",
         "",
     ]
+    if report.get("course_gate_files"):
+        lines += ["- Declared Blender gate changes: " + fmt(report["course_gate_files"]),
+                  "- Fast CI does not execute Blender gates; run `python run_tests.py --changed BASE` locally before integration.", ""]
+    if report.get("retired_course_gates"):
+        lines += ["- WARNING: prior course gates removed: " + fmt(report["retired_course_gates"])
+                  + ". Review intentional retirement; the current full suite cannot recover them.", ""]
     if report["visible_production_courses"]:
         lines += [
             "Suggested next step: run course production for the visible courses above "
@@ -145,6 +154,8 @@ def render_summary(report):
         ]
     elif report["site_changed"]:
         lines += ["Suggested next step: rebuild/deploy the site only; no Blender build.", ""]
+    elif report.get("course_gate_files"):
+        lines += ["Suggested next step: targeted Blender gate review; no course production or site rebuild.", ""]
     else:
         lines += ["Suggested next step: fast gate only; no Blender build and no site rebuild.", ""]
     return "\n".join(lines)
@@ -167,6 +178,10 @@ def main(argv=None):
     else:
         parser.error("pass --files or --base")
     report = classify(args.root, changed)
+    if args.base and report["course_gate_files"]:
+        report["retired_course_gates"] = retired_course_gates(
+            args.root, args.base, changed, discover_course_gates(args.root))
+
     if args.github_summary:
         summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
         if not summary_path:

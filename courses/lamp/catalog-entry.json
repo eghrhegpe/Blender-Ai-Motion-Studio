@@ -1,3 +1,5 @@
 {
-  "category": "furniture"
+  "category": "furniture",
+  "status": "formal",
+  "hidden": false
 }

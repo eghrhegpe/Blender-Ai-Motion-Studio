@@ -2,5 +2,6 @@
   "category": "vessel",
   "display": "高脚花器（挖腔对照版）",
   "status": "baseline",
-  "superseded_by": "goblet"
+  "superseded_by": "goblet",
+  "hidden": false
 }

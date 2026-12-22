@@ -1,3 +1,5 @@
 {
-  "category": "apparel"
+  "category": "apparel",
+  "status": "formal",
+  "hidden": false
 }

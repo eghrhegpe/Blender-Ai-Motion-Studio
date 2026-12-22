@@ -1,5 +1,6 @@
 {
   "category": "vessel",
   "display": "高脚花器（薄壳版）",
-  "status": "formal"
+  "status": "formal",
+  "hidden": false
 }

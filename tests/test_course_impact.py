@@ -29,7 +29,10 @@ class ImpactTest(unittest.TestCase):
         report = course_impact.classify(ROOT, ["courses/chair/course-gate.json"])
         self.assertFalse(report["site_changed"])
         self.assertEqual(report["production_courses"], [])
-        self.assertTrue(report["fast_only"])
+        self.assertFalse(report["fast_only"])
+        self.assertEqual(report["course_gate_files"], ["courses/chair/course-gate.json"])
+        self.assertIn("Fast CI does not execute Blender gates", course_impact.render_summary(report))
+
 
     def test_catalog_sidecar_changes_site_not_blender_production(self):
         report = course_impact.classify(ROOT, ["courses/goblet/catalog-entry.json"])

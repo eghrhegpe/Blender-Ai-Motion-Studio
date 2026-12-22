@@ -193,17 +193,19 @@ class CourseLibraryTest(unittest.TestCase):
             central.write_text(json.dumps({"schema": 2, "categories": categories}))
             normal = courses / "normal/catalog-entry.json"
             secret = courses / "secret/catalog-entry.json"
-            normal.write_text('{"category":"vessel"}')
+            normal.write_text('{"category":"vessel","status":"formal","hidden":false}')
             valid = '{"category":"vessel","hidden":true,"status":"experiment"}'
             secret.write_text(valid)
             self.assertTrue(load_catalog(courses)[3]["secret"]["hidden"])
             self.assertEqual(hidden_courses(base), {"secret"})
             self.assertEqual(set(read(courses)["courses"]), {"normal", "secret"})
-            for value in ('{"category":"vessel","hidden":"false"}',
-                          '{"category":"vessel","hidden":true,"hidden":false}',
-                          '{"category":"vessel","oops":true}',
-                          '{"category":"missing"}',
-                          '{"category":"vessel","superseded_by":"nonexistent"}'):
+            for value in ('{"category":"vessel","status":"experiment"}',
+                          '{"category":"vessel","hidden":true}',
+                          '{"category":"vessel","status":"experiment","hidden":"false"}',
+                          '{"category":"vessel","status":"experiment","hidden":true,"hidden":false}',
+                          '{"category":"vessel","status":"experiment","hidden":true,"oops":true}',
+                          '{"category":"missing","status":"experiment","hidden":true}',
+                          '{"category":"vessel","status":"experiment","hidden":true,"superseded_by":"nonexistent"}'):
                 secret.write_text(value)
                 for consumer in (lambda: load_catalog(courses),
                                  lambda: hidden_courses(base), lambda: load_policy(base)):
