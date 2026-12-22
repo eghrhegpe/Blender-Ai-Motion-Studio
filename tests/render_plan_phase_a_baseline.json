@@ -1,0 +1,2394 @@
+{
+ "schema": 1,
+ "phase": "A",
+ "purpose": "三端布局事实普查 + 黄金帧基线；只读描述当前输出，不驱动渲染。",
+ "surfaces": {
+  "master_video": {
+   "schema": 1,
+   "id": "master-video-1440x810",
+   "surface": "master_video",
+   "canvas": {
+    "w": 1440,
+    "h": 810
+   },
+   "theme": "lesson.meta.json theme (default studio)",
+   "source": "engine/cut.py, engine/op_hud.py",
+   "notes": "16:9 主视频；片头/片尾与步骤画面共用同一画布。字体随主题 token 与安全字体回落变化。",
+   "regions": {
+    "model_viewport": {
+     "rect": [
+      0,
+      0,
+      960,
+      810
+     ],
+     "priority": "P0",
+     "overflow": "clip",
+     "content": "三维模型舞台（片头 hero 与步骤视角共用 960×810 视口）",
+     "min_size": [
+      480,
+      405
+     ],
+     "notes": "cut.py:50 canvas.paste(im,(480,0)); cut.py:61 viewport(); hero/步骤复用"
+    },
+    "lesson_panel": {
+     "rect": [
+      960,
+      0,
+      480,
+      810
+     ],
+     "priority": "P0",
+     "overflow": "clip",
+     "content": "右侧教学面板整体（底色、标题、进度、步骤标题、按键行、提示）",
+     "min_size": [
+      320,
+      540
+     ],
+     "font_size": 39,
+     "notes": "cut.py:66 box(960,0,480,810,panel)"
+    },
+    "op_hud": {
+     "rect": [
+      22,
+      64,
+      268,
+      88
+     ],
+     "priority": "P1",
+     "overflow": "shrink",
+     "content": "视口内操作卡（当前键、操作标题、状态提示）",
+     "min_size": [
+      220,
+      64
+     ],
+     "font_size": 30,
+     "notes": "op_hud.py:35 x,y,w,h=22,64,268,88；_fit 最小 11px"
+    },
+    "hero_title": {
+     "rect": [
+      76,
+      209,
+      540,
+      120
+     ],
+     "priority": "P1",
+     "overflow": "shrink",
+     "content": "片头课程主标题",
+     "min_size": [
+      320,
+      64
+     ],
+     "font_size": 115,
+     "notes": "cut.py:55 tx(76,314+y,title,min(115,540//len(title)))"
+    },
+    "step_title": {
+     "rect": [
+      1000,
+      170,
+      400,
+      62
+     ],
+     "priority": "P1",
+     "overflow": "shrink",
+     "content": "当前步骤标题",
+     "min_size": [
+      280,
+      48
+     ],
+     "font_size": 39,
+     "notes": "cut.py:72 tx(1000,201,st['title'],39)"
+    },
+    "key_rows": {
+     "rect": [
+      1001,
+      287,
+      371,
+      400
+     ],
+     "priority": "P1",
+     "overflow": "shrink",
+     "content": "按键行与右侧提示（行距 108，最多按实际按键数扩展）",
+     "min_size": [
+      300,
+      76
+     ],
+     "font_size": 34,
+     "notes": "cut.py:75-89 y=322+j*108；按键块 151×76，键字号≤34，标签字号≤23；未限制最大行数"
+    },
+    "panel_header": {
+     "rect": [
+      1002,
+      67,
+      394,
+      36
+     ],
+     "priority": "P2",
+     "overflow": "shrink",
+     "content": "课程/章节名（左）与进度 01/35（右）",
+     "min_size": [
+      260,
+      24
+     ],
+     "font_size": 19,
+     "notes": "cut.py:68-69 y=85 字号19；右侧右对齐 x=1396"
+    },
+    "progress_rule": {
+     "rect": [
+      1002,
+      119,
+      394,
+      3
+     ],
+     "priority": "P3",
+     "overflow": "clip",
+     "content": "进度条底轨与进度填充",
+     "min_size": [
+      100,
+      3
+     ],
+     "notes": "cut.py:70-71 box(1002,119,394,3); 进度填充 394×(i+f/FPS/lengths[i])/len(S)"
+    },
+    "hero_subtitle": {
+     "rect": [
+      82,
+      411,
+      600,
+      48
+     ],
+     "priority": "P2",
+     "overflow": "shrink",
+     "content": "片头副标题 / 片尾结束语",
+     "min_size": [
+      280,
+      36
+     ],
+     "font_size": 38,
+     "notes": "cut.py:56 y=435+y 字号38"
+    },
+    "hero_hint": {
+     "rect": [
+      84,
+      502,
+      600,
+      34
+     ],
+     "priority": "P3",
+     "overflow": "shrink",
+     "content": "片头操作引导 / 片尾总结",
+     "min_size": [
+      200,
+      24
+     ],
+     "font_size": 22,
+     "notes": "cut.py:57 y=519 字号22"
+    },
+    "hero_meta": {
+     "rect": [
+      82,
+      156,
+      560,
+      34
+     ],
+     "priority": "P3",
+     "overflow": "shrink",
+     "content": "片头眉题（BLENDER / 建模练习 / 编号）",
+     "min_size": [
+      200,
+      24
+     ],
+     "font_size": 22,
+     "notes": "cut.py:54 y=173 字号22"
+    },
+    "hero_footer": {
+     "rect": [
+      84,
+      677,
+      600,
+      34
+     ],
+     "priority": "P3",
+     "overflow": "shrink",
+     "content": "步数说明 / 材质说明",
+     "min_size": [
+      200,
+      24
+     ],
+     "font_size": 19,
+     "notes": "cut.py:58 y=694 字号19"
+    },
+    "hero_mark": {
+     "rect": [
+      82,
+      124,
+      42,
+      5
+     ],
+     "priority": "P3",
+     "overflow": "clip",
+     "content": "片头主色短横线装饰",
+     "min_size": [
+      24,
+      3
+     ],
+     "notes": "cut.py:53 box(82,124,42,5,aqua)"
+    },
+    "operator_overlay": {
+     "rect": [
+      30,
+      150,
+      500,
+      587
+     ],
+     "priority": "P1",
+     "overflow": "clip",
+     "content": "操作弹窗（添加菜单/应用/圆环参数/搜索 Checker）",
+     "min_size": [
+      220,
+      96
+     ],
+     "notes": "cut.py:119-161 五个分支各自硬编码矩形，无统一容器或优先级表"
+    }
+   }
+  },
+  "share_compact": {
+   "schema": 1,
+   "id": "share-compact-480",
+   "surface": "share_compact",
+   "canvas": {
+    "w": 480,
+    "h": 537
+   },
+   "theme": "lesson.meta.json theme (default studio)",
+   "source": "engine/share.py compact_frame()/compact_geometry()",
+   "notes": "GIF/WebP 紧凑卡：舞台在上，标题/按键/提示三段竖排在 132px 条带内。",
+   "regions": {
+    "stage": {
+     "rect": [
+      0,
+      0,
+      480,
+      405
+     ],
+     "priority": "P0",
+     "overflow": "clip",
+     "content": "主视频 960×810 视口裁切缩放的模型舞台",
+     "min_size": [
+      240,
+      202
+     ],
+     "notes": "share.py:193 _stage_frames ffmpeg crop=960:810:0:0；有意复用主视频舞台"
+    },
+    "title_row": {
+     "rect": [
+      12,
+      417,
+      456,
+      34
+     ],
+     "priority": "P1",
+     "overflow": "shrink",
+     "content": "课程标题（左）+ 步骤计数 xx / N（右）",
+     "min_size": [
+      240,
+      20
+     ],
+     "font_size": 22.0,
+     "notes": "share.py:98-107；标题字号 22k 循环缩到 8k；计数 16k 固定"
+    },
+    "key_row": {
+     "rect": [
+      12,
+      459,
+      456,
+      42
+     ],
+     "priority": "P1",
+     "overflow": "shrink",
+     "content": "按键胶囊行（活跃/已完成/下一步状态）",
+     "min_size": [
+      240,
+      29
+     ],
+     "font_size": 18.0,
+     "notes": "share.py:109-133；字号 18k 缩到 11k；总宽≤width-2pad；圆角 KEY_RADIUS*2/3*k"
+    },
+    "hint_row": {
+     "rect": [
+      12,
+      507,
+      456,
+      22
+     ],
+     "priority": "P2",
+     "overflow": "shrink",
+     "content": "当前活跃按键对应的操作提示（AQUA）",
+     "min_size": [
+      192,
+      12
+     ],
+     "font_size": 16.0,
+     "notes": "share.py:135-140；字号 16k 缩到 10k；活跃提示缺失时为空白"
+    }
+   }
+  },
+  "share_vertical": {
+   "schema": 1,
+   "id": "share-vertical-1080x1920",
+   "surface": "share_vertical",
+   "canvas": {
+    "w": 1080,
+    "h": 1920
+   },
+   "theme": "lesson.meta.json theme (default studio)",
+   "source": "engine/share.py vertical_frame()",
+   "notes": "9:16 竖屏：舞台 + 步骤标题 + 可换行按键 + 提示 + 固定页脚。",
+   "regions": {
+    "stage": {
+     "rect": [
+      0,
+      236,
+      1080,
+      911
+     ],
+     "priority": "P0",
+     "overflow": "clip",
+     "content": "主视频裁切舞台（1080×911）",
+     "min_size": [
+      540,
+      456
+     ],
+     "notes": "share.py:159-160 stage_top=236；960:810 裁切后缩放到 1080 宽"
+    },
+    "header_title": {
+     "rect": [
+      64,
+      139,
+      866,
+      52
+     ],
+     "priority": "P2",
+     "overflow": "shrink",
+     "content": "课程标题 / 章节名（左）与步骤计数（右）",
+     "min_size": [
+      360,
+      36
+     ],
+     "font_size": 32,
+     "notes": "share.py:152-153 y=165；标题32、计数30，无溢出缩放"
+    },
+    "progress_bar": {
+     "rect": [
+      64,
+      200,
+      866,
+      6
+     ],
+     "priority": "P3",
+     "overflow": "clip",
+     "content": "全片进度条",
+     "min_size": [
+      240,
+      6
+     ],
+     "notes": "share.py:154-157 rounded_rectangle(...,6, fill=...)"
+    },
+    "step_title": {
+     "rect": [
+      64,
+      1178,
+      866,
+      72
+     ],
+     "priority": "P1",
+     "overflow": "shrink",
+     "content": "当前步骤标题",
+     "min_size": [
+      320,
+      48
+     ],
+     "font_size": 68,
+     "notes": "share.py:161-165 y=stage_bottom+62=1209；字号 68 缩到 40；单行"
+    },
+    "key_grid": {
+     "rect": [
+      64,
+      1275,
+      866,
+      250
+     ],
+     "priority": "P1",
+     "overflow": "wrap",
+     "content": "按键胶囊网格（每行最多 usable=866，超出换行，行高96间距18）",
+     "min_size": [
+      360,
+      96
+     ],
+     "font_size": 44,
+     "notes": "share.py:168-182；单键宽 max(100.8, textwidth+40)；未限制最大行数，行数多时会逼近页脚"
+    },
+    "active_hint": {
+     "rect": [
+      64,
+      1545,
+      866,
+      56
+     ],
+     "priority": "P2",
+     "overflow": "shrink",
+     "content": "当前活跃按键提示",
+     "min_size": [
+      320,
+      36
+     ],
+     "font_size": 46,
+     "notes": "share.py:183-188 y=keys_end+42；字号 46 缩到 28；位置随按键行数动态下移"
+    },
+    "footer": {
+     "rect": [
+      64,
+      1596,
+      866,
+      28
+     ],
+     "priority": "P3",
+     "overflow": "clip",
+     "content": "固定页脚说明：材质为效果预览 · 工程保留白模",
+     "min_size": [
+      260,
+      24
+     ],
+     "font_size": 28,
+     "notes": "share.py:189 d.text((left,1610), ...)；与动态提示区无碰撞检测"
+    }
+   }
+  },
+  "web_player": {
+   "schema": 1,
+   "id": "web-player-responsive",
+   "surface": "web_player",
+   "canvas": {
+    "w": 1440,
+    "h": 1000
+   },
+   "theme": "lesson.meta.json theme (CSS variables)",
+   "source": "engine/page.py, engine/viewer.css, engine/presentation.py",
+   "notes": "Web 布局由 CSS grid/flex + 950/550px 媒体查询解析；此处记录 1440 基准盒，900/500 实测见 metadata.responsive。",
+   "metadata": {
+    "responsive": {
+     "1440": {
+      "scroll": {
+       "w": 1440,
+       "h": 1000
+      },
+      "boxes": {
+       "header": [
+        {
+         "box": {
+          "x": 43.19,
+          "y": 0,
+          "width": 1353.62,
+          "height": 82
+         },
+         "style": {
+          "display": "flex",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "main": [
+        {
+         "box": {
+          "x": 43.19,
+          "y": 82,
+          "width": 1353.62,
+          "height": 657.08
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".pair": [
+        {
+         "box": {
+          "x": 43.19,
+          "y": 82,
+          "width": 1353.62,
+          "height": 427.08
+         },
+         "style": {
+          "display": "grid",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".pair section": [
+        {
+         "box": {
+          "x": 43.19,
+          "y": 82,
+          "width": 668.81,
+          "height": 427.08
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        },
+        {
+         "box": {
+          "x": 728,
+          "y": 82,
+          "width": 668.81,
+          "height": 427.08
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".bar": [
+        {
+         "box": {
+          "x": 44.19,
+          "y": 83,
+          "width": 666.81,
+          "height": 50
+         },
+         "style": {
+          "display": "flex",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        },
+        {
+         "box": {
+          "x": 729,
+          "y": 83,
+          "width": 666.81,
+          "height": 50
+         },
+         "style": {
+          "display": "flex",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".demo": [
+        {
+         "box": {
+          "x": 44.19,
+          "y": 133,
+          "width": 666.81,
+          "height": 375.08
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "#v": [
+        {
+         "box": {
+          "x": 44.19,
+          "y": 133,
+          "width": 666.81,
+          "height": 375.08
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".stage": [
+        {
+         "box": {
+          "x": 729,
+          "y": 133,
+          "width": 666.81,
+          "height": 375.08
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "#model": [
+        {
+         "box": {
+          "x": 729,
+          "y": 133,
+          "width": 666.81,
+          "height": 375.08
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "#scrub": [
+        {
+         "box": {
+          "x": 43.19,
+          "y": 526.08,
+          "width": 1353.62,
+          "height": 16
+         },
+         "style": {
+          "display": "inline-block",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".controls": [
+        {
+         "box": {
+          "x": 43.19,
+          "y": 559.08,
+          "width": 1353.62,
+          "height": 42
+         },
+         "style": {
+          "display": "flex",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "aside": [
+        {
+         "box": {
+          "x": 43.19,
+          "y": 623.08,
+          "width": 1353.62,
+          "height": 78
+         },
+         "style": {
+          "display": "flex",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "footer": [
+        {
+         "box": {
+          "x": 43.19,
+          "y": 713.08,
+          "width": 1353.62,
+          "height": 26
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "13px",
+          "lineHeight": "26px"
+         }
+        }
+       ],
+       "#jump": [
+        {
+         "box": {
+          "x": 1057.45,
+          "y": 21,
+          "width": 229,
+          "height": 40
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "14px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "#progress": [
+        {
+         "box": {
+          "x": 1310.45,
+          "y": 30.5,
+          "width": 86.36,
+          "height": 21
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "18px",
+          "lineHeight": "normal"
+         }
+        }
+       ]
+      }
+     },
+     "900": {
+      "scroll": {
+       "w": 900,
+       "h": 1392
+      },
+      "boxes": {
+       "header": [
+        {
+         "box": {
+          "x": 27,
+          "y": 0,
+          "width": 846,
+          "height": 60
+         },
+         "style": {
+          "display": "flex",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "main": [
+        {
+         "box": {
+          "x": 27,
+          "y": 60,
+          "width": 846,
+          "height": 1313.5
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".pair": [
+        {
+         "box": {
+          "x": 27,
+          "y": 60,
+          "width": 846,
+          "height": 1069.5
+         },
+         "style": {
+          "display": "grid",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".pair section": [
+        {
+         "box": {
+          "x": 27,
+          "y": 60,
+          "width": 846,
+          "height": 526.75
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        },
+        {
+         "box": {
+          "x": 27,
+          "y": 602.75,
+          "width": 846,
+          "height": 526.75
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".bar": [
+        {
+         "box": {
+          "x": 28,
+          "y": 61,
+          "width": 844,
+          "height": 50
+         },
+         "style": {
+          "display": "flex",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        },
+        {
+         "box": {
+          "x": 28,
+          "y": 603.75,
+          "width": 844,
+          "height": 50
+         },
+         "style": {
+          "display": "flex",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".demo": [
+        {
+         "box": {
+          "x": 28,
+          "y": 111,
+          "width": 844,
+          "height": 474.75
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "#v": [
+        {
+         "box": {
+          "x": 28,
+          "y": 111,
+          "width": 844,
+          "height": 474.75
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".stage": [
+        {
+         "box": {
+          "x": 28,
+          "y": 653.75,
+          "width": 844,
+          "height": 474.75
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "#model": [
+        {
+         "box": {
+          "x": 28,
+          "y": 653.75,
+          "width": 844,
+          "height": 474.75
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "#scrub": [
+        {
+         "box": {
+          "x": 27,
+          "y": 1146.5,
+          "width": 846,
+          "height": 16
+         },
+         "style": {
+          "display": "inline-block",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".controls": [
+        {
+         "box": {
+          "x": 27,
+          "y": 1179.5,
+          "width": 846,
+          "height": 36
+         },
+         "style": {
+          "display": "flex",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "aside": [
+        {
+         "box": {
+          "x": 27,
+          "y": 1237.5,
+          "width": 846,
+          "height": 72
+         },
+         "style": {
+          "display": "flex",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "footer": [
+        {
+         "box": {
+          "x": 27,
+          "y": 1321.5,
+          "width": 846,
+          "height": 52
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "13px",
+          "lineHeight": "26px"
+         }
+        }
+       ],
+       "#jump": [
+        {
+         "box": {
+          "x": 547.64,
+          "y": 13,
+          "width": 215,
+          "height": 34
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "14px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "#progress": [
+        {
+         "box": {
+          "x": 786.64,
+          "y": 19.5,
+          "width": 86.36,
+          "height": 21
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "18px",
+          "lineHeight": "normal"
+         }
+        }
+       ]
+      }
+     },
+     "500": {
+      "scroll": {
+       "w": 500,
+       "h": 1008
+      },
+      "boxes": {
+       "header": [
+        {
+         "box": {
+          "x": 15,
+          "y": 0,
+          "width": 470,
+          "height": 60
+         },
+         "style": {
+          "display": "flex",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "main": [
+        {
+         "box": {
+          "x": 15,
+          "y": 60,
+          "width": 470,
+          "height": 929.5
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".pair": [
+        {
+         "box": {
+          "x": 15,
+          "y": 60,
+          "width": 470,
+          "height": 646.5
+         },
+         "style": {
+          "display": "grid",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".pair section": [
+        {
+         "box": {
+          "x": 15,
+          "y": 60,
+          "width": 470,
+          "height": 315.25
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        },
+        {
+         "box": {
+          "x": 15,
+          "y": 391.25,
+          "width": 470,
+          "height": 315.25
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".bar": [
+        {
+         "box": {
+          "x": 16,
+          "y": 61,
+          "width": 468,
+          "height": 50
+         },
+         "style": {
+          "display": "flex",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        },
+        {
+         "box": {
+          "x": 16,
+          "y": 392.25,
+          "width": 468,
+          "height": 50
+         },
+         "style": {
+          "display": "flex",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".demo": [
+        {
+         "box": {
+          "x": 16,
+          "y": 111,
+          "width": 468,
+          "height": 263.25
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "#v": [
+        {
+         "box": {
+          "x": 16,
+          "y": 111,
+          "width": 468,
+          "height": 263.25
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".stage": [
+        {
+         "box": {
+          "x": 16,
+          "y": 442.25,
+          "width": 468,
+          "height": 263.25
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "#model": [
+        {
+         "box": {
+          "x": 16,
+          "y": 442.25,
+          "width": 468,
+          "height": 263.25
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "#scrub": [
+        {
+         "box": {
+          "x": 15,
+          "y": 723.5,
+          "width": 470,
+          "height": 16
+         },
+         "style": {
+          "display": "inline-block",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       ".controls": [
+        {
+         "box": {
+          "x": 15,
+          "y": 756.5,
+          "width": 470,
+          "height": 75
+         },
+         "style": {
+          "display": "flex",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "aside": [
+        {
+         "box": {
+          "x": 15,
+          "y": 853.5,
+          "width": 470,
+          "height": 72
+         },
+         "style": {
+          "display": "flex",
+          "fontSize": "15px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "footer": [
+        {
+         "box": {
+          "x": 15,
+          "y": 937.5,
+          "width": 470,
+          "height": 52
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "13px",
+          "lineHeight": "26px"
+         }
+        }
+       ],
+       "#jump": [
+        {
+         "box": {
+          "x": 224.7,
+          "y": 14,
+          "width": 189,
+          "height": 32
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "12px",
+          "lineHeight": "normal"
+         }
+        }
+       ],
+       "#progress": [
+        {
+         "box": {
+          "x": 419.7,
+          "y": 22.5,
+          "width": 65.3,
+          "height": 15
+         },
+         "style": {
+          "display": "block",
+          "fontSize": "13px",
+          "lineHeight": "normal"
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "regions": {
+    "header": {
+     "rect": [
+      43.19,
+      0,
+      1353.62,
+      82
+     ],
+     "priority": "P2",
+     "overflow": "wrap",
+     "content": "站点标题、课程标题、播放设置、步骤跳转、总进度",
+     "min_size": [
+      320,
+      44
+     ],
+     "font_size": 22.05,
+     "notes": "viewer.css: header{height:82px;gap:24px}; ≤950px 变 60px 并隐藏英文眉题"
+    },
+    "demo_video": {
+     "rect": [
+      44.19,
+      133,
+      666.81,
+      375.08
+     ],
+     "priority": "P0",
+     "overflow": "clip",
+     "content": "操作演示视频（共享时间轴驱动）",
+     "min_size": [
+      240,
+      135
+     ],
+     "notes": "viewer.css: .pair{grid-template-columns:1fr 1fr;gap:16px}; video aspect-ratio:16/9"
+    },
+    "model_stage": {
+     "rect": [
+      729,
+      133,
+      666.81,
+      375.08
+     ],
+     "priority": "P0",
+     "overflow": "clip",
+     "content": "三维跟练视口（Canvas / Three.js）",
+     "min_size": [
+      240,
+      135
+     ],
+     "notes": "viewer.css: .stage{aspect-ratio:16/9}; ≤950px 两列 stack 为单列"
+    },
+    "operation_bar": {
+     "rect": [
+      44.19,
+      83,
+      666.81,
+      50
+     ],
+     "priority": "P2",
+     "overflow": "wrap",
+     "content": "左：操作演示/时钟；右：自动聚焦/前/后/单独看/线框/复位",
+     "min_size": [
+      220,
+      36
+     ],
+     "font_size": 15,
+     "notes": "viewer.css: .bar{min-height:50px;padding-block:6px}; 按钮 flex-wrap"
+    },
+    "timeline_scrub": {
+     "rect": [
+      43.19,
+      526.08,
+      1353.62,
+      16
+     ],
+     "priority": "P1",
+     "overflow": "clip",
+     "content": "共享时间轴（拖动/逐帧）",
+     "min_size": [
+      240,
+      16
+     ],
+     "notes": "viewer.css: #scrub{width:100%;margin:17px 0}"
+    },
+    "transport_controls": {
+     "rect": [
+      43.19,
+      559.08,
+      1353.62,
+      42
+     ],
+     "priority": "P1",
+     "overflow": "wrap",
+     "content": "播放控制、速度、当前步骤、按键序列",
+     "min_size": [
+      320,
+      36
+     ],
+     "font_size": 15,
+     "notes": "viewer.css: .controls{display:flex;flex-wrap:wrap}"
+    },
+    "step_catalog": {
+     "rect": [
+      43.19,
+      623.08,
+      1353.62,
+      78
+     ],
+     "priority": "P2",
+     "overflow": "wrap",
+     "content": "章节与步骤目录（横向滚动）",
+     "min_size": [
+      320,
+      60
+     ],
+     "notes": "viewer.css: aside{display:flex;overflow:auto;margin:22px 0 12px}"
+    },
+    "footer": {
+     "rect": [
+      43.19,
+      713.08,
+      1353.62,
+      26
+     ],
+     "priority": "P3",
+     "overflow": "wrap",
+     "content": "操作提示与免责声明",
+     "min_size": [
+      240,
+      24
+     ],
+     "font_size": 15,
+     "notes": "viewer.css: footer{line-height:2;margin-bottom:18px}"
+    },
+    "played_settings_panel": {
+     "rect": [
+      43.2,
+      185,
+      1353.6,
+      168
+     ],
+     "priority": "P2",
+     "overflow": "wrap",
+     "content": "播放设置弹层（显示字号/高对比/隐藏提示/速度），默认 hidden",
+     "min_size": [
+      320,
+      120
+     ],
+     "font_size": 15,
+     "notes": "viewer.css: .settings grid auto-fit minmax(190px,1fr); 测量时不占布局高度"
+    }
+   }
+  }
+ },
+ "resolved_fingerprints": {
+  "master_video": "e73180c4e04067a41bd37ee7a362c28afd80823934222a9e256be1d1a2a97264",
+  "share_compact": "22f905ff4fd7c48fcaf88fad8e3c453bd59c54b7f698410842e954ee87c6ef72",
+  "share_vertical": "1d1875319fcc4704d5d0c348c52f7a4f3853d7a0a911fb88748c0fa2c7110ab3",
+  "web_player": "9e65969ae9a03a4f9f5c3583cd65f6d44046e2ce2c515256712b5d4c43133626"
+ },
+ "golden": {
+  "master_video": {
+   "environment": {
+    "fps": 30,
+    "renderer": "llvmpipe (LLVM 15.0.7, 256 bits)",
+    "output_size": [
+     1440,
+     810
+    ]
+   },
+   "courses": {
+    "goblet": {
+     "steps": 35,
+     "duration_s": 103.2,
+     "frames": [
+      {
+       "frame": 0,
+       "time_s": 0.0,
+       "rgb_sha256": "00f0bb8bcc2d089a3762b0087a719f1eee69b940816349517dc33b29d4930210",
+       "role": "intro"
+      },
+      {
+       "frame": 84,
+       "time_s": 2.8,
+       "rgb_sha256": "b40b78b4b247fd0ba5e750d6093ad15ee974bd3686355ff4396a4e4c108c5c79",
+       "role": "first_step",
+       "step_index": 0,
+       "step_title": "添加圆环起底"
+      },
+      {
+       "frame": 2820,
+       "time_s": 94.0,
+       "rgb_sha256": "b37e3c29dbf97b603e0a26f2861b2a3bf6ec6eb49e29d9ecbcc110b0d941e8e4",
+       "role": "longest_title_step",
+       "step_index": 33,
+       "step_title": "实体化 0.02 m 生成内壁"
+      },
+      {
+       "frame": 2934,
+       "time_s": 97.8,
+       "rgb_sha256": "3cefdb03b497fcf6085ea98c0df27ab9ae269e450339b26290ecc8e15468e653",
+       "role": "last_step",
+       "step_index": 34,
+       "step_title": "花器平滑着色"
+      }
+     ]
+    },
+    "tshirt-d": {
+     "steps": 49,
+     "duration_s": 145.433,
+     "frames": [
+      {
+       "frame": 0,
+       "time_s": 0.0,
+       "rgb_sha256": "a6f3c3e58ab73340e05f73894b72d3b9c51e5ff20aa9c77c164a826fdc04ea54",
+       "role": "intro"
+      },
+      {
+       "frame": 84,
+       "time_s": 2.8,
+       "rgb_sha256": "572d80e05c6aa00d95ebdf2ba3aca3fd7fc57dd170f034de564210de2c78a363",
+       "role": "first_step",
+       "step_index": 0,
+       "step_title": "添加平面作控制网格"
+      },
+      {
+       "frame": 1019,
+       "time_s": 33.967,
+       "rgb_sha256": "133bd857525a426594a5869137b47d16c7e3e9e1512229cdf49a6693bed4db1f",
+       "role": "longest_title_step",
+       "step_index": 10,
+       "step_title": "简易变形：绕 Z 轴弯 180°"
+      },
+      {
+       "frame": 4171,
+       "time_s": 139.033,
+       "rgb_sha256": "1bdd9e3a035f53dacd2011dedb0822e65a99ba8efa122403359565210718d84e",
+       "role": "last_step",
+       "step_index": 48,
+       "step_title": "3 毫米布料厚度"
+      }
+     ]
+    },
+    "skirt": {
+     "steps": 76,
+     "duration_s": 190.567,
+     "frames": [
+      {
+       "frame": 0,
+       "time_s": 0.0,
+       "rgb_sha256": "0ac232378dcb0d14b0561f9de19858c4f55bdffc4b9175695c400d325d0a0887",
+       "role": "intro"
+      },
+      {
+       "frame": 84,
+       "time_s": 2.8,
+       "rgb_sha256": "bd147b050f5a5398c3cb4069b7b0d0d4f085a5b728095ba75e33ec1ce5d0c129",
+       "role": "first_step",
+       "step_index": 0,
+       "step_title": "添加圆环"
+      },
+      {
+       "frame": 2808,
+       "time_s": 93.6,
+       "rgb_sha256": "aa449a03f4c769256cfd2c4e5a789cd7dc595fe578a99531a986d18e9dfc0af7",
+       "role": "longest_title_step",
+       "step_index": 37,
+       "step_title": "选中裙身 Skirt_Main"
+      },
+      {
+       "frame": 5610,
+       "time_s": 187.0,
+       "rgb_sha256": "ee282f79fff7ac6ba5df12e0278ebe17b17dea3c32ed8c85cc99eacd8b0b07c2",
+       "role": "last_step",
+       "step_index": 75,
+       "step_title": "查看最终自然裙摆"
+      }
+     ]
+    }
+   }
+  },
+  "web_player": {
+   "source": "真实线上高脚花器跟练页（Playwright Chromium 1440/900/500 视口）",
+   "responsive": {
+    "1440": {
+     "scroll": {
+      "w": 1440,
+      "h": 1000
+     },
+     "boxes": {
+      "header": [
+       {
+        "box": {
+         "x": 43.19,
+         "y": 0,
+         "width": 1353.62,
+         "height": 82
+        },
+        "style": {
+         "display": "flex",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "main": [
+       {
+        "box": {
+         "x": 43.19,
+         "y": 82,
+         "width": 1353.62,
+         "height": 657.08
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".pair": [
+       {
+        "box": {
+         "x": 43.19,
+         "y": 82,
+         "width": 1353.62,
+         "height": 427.08
+        },
+        "style": {
+         "display": "grid",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".pair section": [
+       {
+        "box": {
+         "x": 43.19,
+         "y": 82,
+         "width": 668.81,
+         "height": 427.08
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       },
+       {
+        "box": {
+         "x": 728,
+         "y": 82,
+         "width": 668.81,
+         "height": 427.08
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".bar": [
+       {
+        "box": {
+         "x": 44.19,
+         "y": 83,
+         "width": 666.81,
+         "height": 50
+        },
+        "style": {
+         "display": "flex",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       },
+       {
+        "box": {
+         "x": 729,
+         "y": 83,
+         "width": 666.81,
+         "height": 50
+        },
+        "style": {
+         "display": "flex",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".demo": [
+       {
+        "box": {
+         "x": 44.19,
+         "y": 133,
+         "width": 666.81,
+         "height": 375.08
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "#v": [
+       {
+        "box": {
+         "x": 44.19,
+         "y": 133,
+         "width": 666.81,
+         "height": 375.08
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".stage": [
+       {
+        "box": {
+         "x": 729,
+         "y": 133,
+         "width": 666.81,
+         "height": 375.08
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "#model": [
+       {
+        "box": {
+         "x": 729,
+         "y": 133,
+         "width": 666.81,
+         "height": 375.08
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "#scrub": [
+       {
+        "box": {
+         "x": 43.19,
+         "y": 526.08,
+         "width": 1353.62,
+         "height": 16
+        },
+        "style": {
+         "display": "inline-block",
+         "fontSize": "13.3333px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".controls": [
+       {
+        "box": {
+         "x": 43.19,
+         "y": 559.08,
+         "width": 1353.62,
+         "height": 42
+        },
+        "style": {
+         "display": "flex",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "aside": [
+       {
+        "box": {
+         "x": 43.19,
+         "y": 623.08,
+         "width": 1353.62,
+         "height": 78
+        },
+        "style": {
+         "display": "flex",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "footer": [
+       {
+        "box": {
+         "x": 43.19,
+         "y": 713.08,
+         "width": 1353.62,
+         "height": 26
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "13px",
+         "lineHeight": "26px"
+        }
+       }
+      ],
+      "#jump": [
+       {
+        "box": {
+         "x": 1057.45,
+         "y": 21,
+         "width": 229,
+         "height": 40
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "14px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "#progress": [
+       {
+        "box": {
+         "x": 1310.45,
+         "y": 30.5,
+         "width": 86.36,
+         "height": 21
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "18px",
+         "lineHeight": "normal"
+        }
+       }
+      ]
+     }
+    },
+    "900": {
+     "scroll": {
+      "w": 900,
+      "h": 1392
+     },
+     "boxes": {
+      "header": [
+       {
+        "box": {
+         "x": 27,
+         "y": 0,
+         "width": 846,
+         "height": 60
+        },
+        "style": {
+         "display": "flex",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "main": [
+       {
+        "box": {
+         "x": 27,
+         "y": 60,
+         "width": 846,
+         "height": 1313.5
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".pair": [
+       {
+        "box": {
+         "x": 27,
+         "y": 60,
+         "width": 846,
+         "height": 1069.5
+        },
+        "style": {
+         "display": "grid",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".pair section": [
+       {
+        "box": {
+         "x": 27,
+         "y": 60,
+         "width": 846,
+         "height": 526.75
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       },
+       {
+        "box": {
+         "x": 27,
+         "y": 602.75,
+         "width": 846,
+         "height": 526.75
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".bar": [
+       {
+        "box": {
+         "x": 28,
+         "y": 61,
+         "width": 844,
+         "height": 50
+        },
+        "style": {
+         "display": "flex",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       },
+       {
+        "box": {
+         "x": 28,
+         "y": 603.75,
+         "width": 844,
+         "height": 50
+        },
+        "style": {
+         "display": "flex",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".demo": [
+       {
+        "box": {
+         "x": 28,
+         "y": 111,
+         "width": 844,
+         "height": 474.75
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "#v": [
+       {
+        "box": {
+         "x": 28,
+         "y": 111,
+         "width": 844,
+         "height": 474.75
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".stage": [
+       {
+        "box": {
+         "x": 28,
+         "y": 653.75,
+         "width": 844,
+         "height": 474.75
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "#model": [
+       {
+        "box": {
+         "x": 28,
+         "y": 653.75,
+         "width": 844,
+         "height": 474.75
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "#scrub": [
+       {
+        "box": {
+         "x": 27,
+         "y": 1146.5,
+         "width": 846,
+         "height": 16
+        },
+        "style": {
+         "display": "inline-block",
+         "fontSize": "13.3333px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".controls": [
+       {
+        "box": {
+         "x": 27,
+         "y": 1179.5,
+         "width": 846,
+         "height": 36
+        },
+        "style": {
+         "display": "flex",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "aside": [
+       {
+        "box": {
+         "x": 27,
+         "y": 1237.5,
+         "width": 846,
+         "height": 72
+        },
+        "style": {
+         "display": "flex",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "footer": [
+       {
+        "box": {
+         "x": 27,
+         "y": 1321.5,
+         "width": 846,
+         "height": 52
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "13px",
+         "lineHeight": "26px"
+        }
+       }
+      ],
+      "#jump": [
+       {
+        "box": {
+         "x": 547.64,
+         "y": 13,
+         "width": 215,
+         "height": 34
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "14px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "#progress": [
+       {
+        "box": {
+         "x": 786.64,
+         "y": 19.5,
+         "width": 86.36,
+         "height": 21
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "18px",
+         "lineHeight": "normal"
+        }
+       }
+      ]
+     }
+    },
+    "500": {
+     "scroll": {
+      "w": 500,
+      "h": 1008
+     },
+     "boxes": {
+      "header": [
+       {
+        "box": {
+         "x": 15,
+         "y": 0,
+         "width": 470,
+         "height": 60
+        },
+        "style": {
+         "display": "flex",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "main": [
+       {
+        "box": {
+         "x": 15,
+         "y": 60,
+         "width": 470,
+         "height": 929.5
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".pair": [
+       {
+        "box": {
+         "x": 15,
+         "y": 60,
+         "width": 470,
+         "height": 646.5
+        },
+        "style": {
+         "display": "grid",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".pair section": [
+       {
+        "box": {
+         "x": 15,
+         "y": 60,
+         "width": 470,
+         "height": 315.25
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       },
+       {
+        "box": {
+         "x": 15,
+         "y": 391.25,
+         "width": 470,
+         "height": 315.25
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".bar": [
+       {
+        "box": {
+         "x": 16,
+         "y": 61,
+         "width": 468,
+         "height": 50
+        },
+        "style": {
+         "display": "flex",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       },
+       {
+        "box": {
+         "x": 16,
+         "y": 392.25,
+         "width": 468,
+         "height": 50
+        },
+        "style": {
+         "display": "flex",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".demo": [
+       {
+        "box": {
+         "x": 16,
+         "y": 111,
+         "width": 468,
+         "height": 263.25
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "#v": [
+       {
+        "box": {
+         "x": 16,
+         "y": 111,
+         "width": 468,
+         "height": 263.25
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".stage": [
+       {
+        "box": {
+         "x": 16,
+         "y": 442.25,
+         "width": 468,
+         "height": 263.25
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "#model": [
+       {
+        "box": {
+         "x": 16,
+         "y": 442.25,
+         "width": 468,
+         "height": 263.25
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "#scrub": [
+       {
+        "box": {
+         "x": 15,
+         "y": 723.5,
+         "width": 470,
+         "height": 16
+        },
+        "style": {
+         "display": "inline-block",
+         "fontSize": "13.3333px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      ".controls": [
+       {
+        "box": {
+         "x": 15,
+         "y": 756.5,
+         "width": 470,
+         "height": 75
+        },
+        "style": {
+         "display": "flex",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "aside": [
+       {
+        "box": {
+         "x": 15,
+         "y": 853.5,
+         "width": 470,
+         "height": 72
+        },
+        "style": {
+         "display": "flex",
+         "fontSize": "15px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "footer": [
+       {
+        "box": {
+         "x": 15,
+         "y": 937.5,
+         "width": 470,
+         "height": 52
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "13px",
+         "lineHeight": "26px"
+        }
+       }
+      ],
+      "#jump": [
+       {
+        "box": {
+         "x": 224.7,
+         "y": 14,
+         "width": 189,
+         "height": 32
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "12px",
+         "lineHeight": "normal"
+        }
+       }
+      ],
+      "#progress": [
+       {
+        "box": {
+         "x": 419.7,
+         "y": 22.5,
+         "width": 65.3,
+         "height": 15
+        },
+        "style": {
+         "display": "block",
+         "fontSize": "13px",
+         "lineHeight": "normal"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "screenshots": [
+    "docs/media/evidence/layout-goblet-1440.webp",
+    "docs/media/evidence/layout-goblet-900.webp",
+    "docs/media/evidence/layout-goblet-500.webp"
+   ]
+  },
+  "share": {
+   "fixture": "960x810 synthetic gradient stage / studio theme / pinned Noto Sans CJK",
+   "font": {
+    "regular": "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "bold": "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    "index": 0
+   },
+   "legacy_samples": {
+    "compact": {
+     "size": [
+      960,
+      537
+     ],
+     "rgb_sha256": "62e4c6266b65219bb2f309eedcdf755894d367367d87bf15678ccfe0f551884c"
+    },
+    "vertical": {
+     "size": [
+      1080,
+      1920
+     ],
+     "rgb_sha256": "d64dda5104390d48648f70409cb9394600fb93412af5850785cb111a70251dbc"
+    }
+   },
+   "production_course_longest_titles": {
+    "goblet": {
+     "step_index": 33,
+     "step_title": "实体化 0.02 m 生成内壁",
+     "compact": [
+      480,
+      537,
+      "2e764e5ff41e89f6a464edf8c72a8b13b54151240259e35589de77c68922d5e0"
+     ],
+     "vertical": [
+      1080,
+      1920,
+      "92aaf19e12f023faea882500d22ebf5944c69b212f45f9c9f010204ce0c4985d"
+     ]
+    },
+    "tshirt-d": {
+     "step_index": 10,
+     "step_title": "简易变形：绕 Z 轴弯 180°",
+     "compact": [
+      480,
+      537,
+      "b0ec1a4faa572546add1a6766056d4fa6018dd03ffd8e137d924d1f08b470e48"
+     ],
+     "vertical": [
+      1080,
+      1920,
+      "4af7487b102476e2f15743e28c1bf05560f5fc1d0bcf3789ca9b9759b48f9723"
+     ]
+    },
+    "skirt": {
+     "step_index": 37,
+     "step_title": "选中裙身 Skirt_Main",
+     "compact": [
+      480,
+      537,
+      "016b5125c4000e07b6dca3bec7cdb4f4ad30858dc093b2470adaa55e68ae78e8"
+     ],
+     "vertical": [
+      1080,
+      1920,
+      "d83cfb304e8e9c634ea91998967fed488cdc1dc880e546f8e30e158d4de0adc4"
+     ]
+    }
+   }
+  }
+ }
+}

@@ -45,3 +45,7 @@ python docs/media/render_bow_preview.py build/bow-teaser/bow.json docs/media/bow
 | 1280px | `home-before-1280.webp`（无对比屏、无跟练屏） | `home-after-1280.webp`（五屏齐全） |
 
 复现：`python tools/verify_home_reading.py --shots DIR --chromium /usr/local/bin/chromium`。
+
+## RenderPlan 阶段 A 布局基线截图
+
+`evidence/layout-goblet-{1440,900,500}.webp` 是真实线上高脚花器跟练页在 Chromium 1440/900/500px 视口下的整页截图（由 `python3 tools/layout_audit.py measure-web --url https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/practice/goblet/index.html --out /tmp/web-measure.json --shots /tmp/layout-web` 生成，再压缩到 ≤920px 宽），用于阶段 A 三端布局事实普查与响应式断点核对，不被站点页面引用。
