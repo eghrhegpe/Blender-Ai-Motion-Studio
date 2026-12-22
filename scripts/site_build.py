@@ -35,6 +35,7 @@ for module_dir in (SCRIPT_DIR, ENGINE_DIR):
     if str(module_dir) not in sys.path:
         sys.path.insert(0, str(module_dir))
 import course_library as library  # noqa: E402  (lives beside this script)
+import mirror_budget  # noqa: E402
 import releases_index  # noqa: E402  (validates releases.index.json)
 import presentation  # noqa: E402  (pure-stdlib Presentation System registry)
 
@@ -1395,42 +1396,39 @@ def mirror_budget_bytes(plan):
     return int(value * 1024 * 1024)
 
 
-def _mirror_viewer_bytes(mirror):
-    entry = mirror.get("entry") or {}
-    assets = entry.get("assets") if isinstance(entry.get("assets"), dict) else {}
-    viewer = entry.get("viewer") if isinstance(entry.get("viewer"), dict) else {}
-    total = 0
-    for name in viewer.values():
-        if isinstance(name, str):
-            total += int((assets.get(name) or {}).get("size", 0) or 0)
-    return total
-
-
 def apply_mirror_budget(plan, infos):
     """Keep only ready practices that fit the configured Pages mirror budget.
 
-    Selection follows learn-path order first, then remaining ready courses by id.  Courses that
-    do not fit stay downloadable from GitHub Releases but get a clear degraded page instead of
-    being copied into the Pages artifact.  Mutates plan.mirror in place.
+    Uses the same shared selection as play_mirror.py (learn-path order first, then course id),
+    so budget-excluded courses are neither fetched nor copied into the Pages artifact.  They stay
+    downloadable from GitHub Releases and get a clear degraded page.  Mutates plan.mirror in place.
     """
     budget = mirror_budget_bytes(plan)
     if budget is None:
         return
-    used = 0
-    for cid in list(ordered_ready_courses(plan, infos)):
-        mirror = plan.mirror[cid]
-        size = _mirror_viewer_bytes(mirror)
-        if used + size <= budget:
-            used += size
+    entries = {
+        cid: mirror.get("entry") or {}
+        for cid, mirror in plan.mirror.items()
+        if mirror.get("state") == "ready" and not (infos.get(cid) or {}).get("hidden")
+    }
+    if not entries:
+        return
+    path_order = []
+    for row in load_paths_data(plan, infos):
+        path_order.extend(row["courses"])
+    selected, _excluded = mirror_budget.select(entries, budget, order_prefix=path_order)
+    selected = set(selected)
+    for cid in entries:
+        if cid in selected:
             continue
-        excluded = dict(mirror)
-        excluded["state"] = "unavailable"
-        excluded["mirror_excluded"] = True
-        excluded["reason"] = (
+        mirror = dict(plan.mirror[cid])
+        mirror["state"] = "unavailable"
+        mirror["mirror_excluded"] = True
+        mirror["reason"] = (
             f"未纳入 Pages 在线镜像：已超出 {budget / (1024 * 1024):g} MB 镜像预算"
             "（离线包与成片仍可从 GitHub Release 下载）"
         )
-        plan.mirror[cid] = excluded
+        plan.mirror[cid] = mirror
 
 
 def path_neighbors(plan, infos, cid):
