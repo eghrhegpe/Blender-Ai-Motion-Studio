@@ -26,7 +26,7 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 | 学课程、跟练 | [知识中心](docs/LEARN.md) · [逐帧跟练](#逐帧跟练) · [查看与存放课程](#查看与存放课程) · [START.txt](docs/START.txt) |
 | 写或改课程 | [写一节课](#写一节课) · [命令参考](docs/COMMANDS.md) · [建模提示词](docs/MODELING.md) · [报错与诊断](docs/ERRORS.md) · [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md) |
 | 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [RenderPlan 布局契约与阶段 A/B/C/D 进展](docs/RENDER-PLAN.md) · [性能显微镜（性能哨兵）与复现](docs/PERFORMANCE.md) · [报错与诊断](docs/ERRORS.md) · [回归测试](#回归测试) · [贡献指南](.github/CONTRIBUTING.md) |
-| 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](docs/CLOUD_DEV.md) · [素材出处](docs/SOURCES.md) · [静态站](docs/SITE.md) · [线上构建与发布](docs/RELEASE-CI.md) · [许可范围](docs/LICENSE-SCOPE.md) · [教学门户设计](docs/LEARNING-SITE.md) |
+| 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](docs/CLOUD_DEV.md) · [素材出处](docs/SOURCES.md) · [静态站](docs/SITE.md) · [线上构建与发布](docs/RELEASE-CI.md) · [许可范围](docs/LICENSE-SCOPE.md) · [教学门户设计基线](docs/LEARNING-SITE.md) |
 | 找任何文档 | [文档索引与职责边界](docs/INDEX.md)：每份文档的职责、状态与事实源；写文档或搬文件前先查这里 |
 
 给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数以 [命令参考](docs/COMMANDS.md) 为准；查看器操作、引擎边界与发布约定仍以 README 与 [架构边界](docs/ARCHITECTURE.md) 为准。
@@ -39,7 +39,7 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 
 ### 查看与存放课程
 
-运行 `python scripts/course_library.py`，然后双击 `releases/index.html`。课程库按题材分组、组内按操作量从少到多排列（操作量 = 步数 + 数值输入字符数：≤100 入门、≤200 进阶、>200 挑战），每个课程再按数字版本列出跟练页、离线 ZIP、可编辑模型和独立回放。题材只记在 `courses/catalog.json`，不挪动课程目录、也不改课程 JSON，已有构建回执不会失效；同名课程可用 `catalog.json` 里的 `display` 字段给学员侧显示名加后缀（如「高脚花器（薄壳版）」），源文件标题保持不变；`status` 标 `formal` / `baseline` / `experiment`，非正式课在课程库里标注「对照基线 / 实验版 · 已由 <课程> 取代」并排在正式课之后，`hidden: true` 的中间实验不进入课程库和站点课程目录（课程源仍保留，可单独 `preview` / `build`）；没登记的课程归到「未分类」。用过 `studio.py pack --dest` 的话，生成索引时也传同一个 `--dest`。增删版本后重新运行；索引和版本子目录一起移动时仍可离线访问。
+想看本机历史归档时，运行 `python scripts/course_library.py`，然后双击 `releases/index.html`。这是**本地归档浏览工具**，不是公开课程库；公开教学门户由 GitHub Pages 发布（见「静态站」与 [docs/RELEASE-CI.md](docs/RELEASE-CI.md)）。本地课程库按题材分组、组内按操作量从少到多排列（操作量 = 步数 + 数值输入字符数：≤100 入门、≤200 进阶、>200 挑战），每个课程再按数字版本列出跟练页、离线 ZIP、可编辑模型和独立回放。题材只记在 `courses/catalog.json`，不挪动课程目录、也不改课程 JSON，已有构建回执不会失效；同名课程可用 `catalog.json` 里的 `display` 字段给学员侧显示名加后缀（如「高脚花器（薄壳版）」），源文件标题保持不变；`status` 标 `formal` / `baseline` / `experiment`，非正式课在课程库里标注「对照基线 / 实验版 · 已由 <课程> 取代」并排在正式课之后，`hidden: true` 的中间实验不进入课程库和站点课程目录（课程源仍保留，可单独 `preview` / `build`）；没登记的课程归到「未分类」。用过 `studio.py pack --dest` 的话，生成索引时也传同一个 `--dest`。增删版本后重新运行；索引和版本子目录一起移动时仍可离线访问。
 
 - `courses/` 是可复现的课程源，随 Git 保存；`courses/catalog.json` 只供课程库分组，不参与构建和回执校验。
 - `build/` 是工作区，日常跟练和分发不要依赖它。
@@ -228,11 +228,12 @@ share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta
 
 ### 静态站
 
-    python scripts/site_build.py                 # 从仓库源派生 _site/（不入 Git）
-    python scripts/site_build.py --check         # 与现有 _site/ 逐字节比对，过期返回非零
-    python scripts/site_build.py --no-releases   # 公开 / 云端构建：忽略本机 releases/
+    mkdir -p release-assets
+    python scripts/site_build.py --no-releases --release-assets release-assets --out build/site-preview  # 与 Pages 同参的本地预览
+    python scripts/site_build.py                 # 默认生成 _site/（临时输出，不入 Git）
+    python scripts/site_build.py --check         # 与现有默认输出逐字节比对，过期返回非零
 
-站点不保存第二份内容：文档页来自 `site.json` 列出的 Markdown，课程目录与课程页来自 `courses/` 课程源，被引用的图片等文件按原相对路径拷贝；产物全部是相对链接、无脚本、无外部资源，可离线打开。页面带描述与 Open Graph 元信息、文档上一篇/下一篇、课程章节与逐步深链接（`#chapter-1` / `#step-1-2`）、浅色/深色自适应与打印样式，并生成 `404.html`、`sitemap.xml`、`robots.txt`。输出目录带 `site-manifest.json` 回执（输入输出 SHA-256，无时间戳），重复构建逐字节一致。`python tests/test_site_build.py` 校验确定性、内部链接与锚点、课程页派生、排除规则与 `--check`；`run_tests.py` 默认把它当审计项，`--strict-site` 或 `--strict` 升级为门禁。声明字段、排除规则与 Pages 部署见 [docs/SITE.md](docs/SITE.md)。
+站点不保存第二份内容：文档页来自 `site.json` 列出的 Markdown，课程目录与课程页来自 `courses/` 课程源，被引用的图片等文件按原相对路径拷贝；产物全部是相对链接、无脚本、无外部资源，可离线打开。页面带描述与 Open Graph 元信息、文档上一篇/下一篇、课程章节与逐步深链接（`#chapter-1` / `#step-1-2`）、浅色/深色自适应与打印样式，并生成 `404.html`、`sitemap.xml`、`robots.txt`。输出目录带 `site-manifest.json` 回执（输入输出 SHA-256，无时间戳），重复构建逐字节一致。`python tests/test_site_build.py` 校验确定性、内部链接与锚点、课程页派生、排除规则与 `--check`；`run_tests.py` 默认把它当审计项，`--strict-site` 或 `--strict` 升级为门禁。**GitHub Pages 是唯一公开门户出口**；`_site/`、`build/site-preview/` 只是可重新生成的临时预览，`build/` 是构建/测试中间产物，`releases/` 是本地历史归档（保留、不自动删除）。本地默认构建带本机 `releases/` 链接仅供本机预览，对外预览/验收统一用 `--no-releases --release-assets`。页面生成与镜像三态契约见 [docs/SITE.md](docs/SITE.md)，工作流、Runner、缓存键与发布清单见 [docs/RELEASE-CI.md](docs/RELEASE-CI.md)。
 
 ### 开发与备份
 
@@ -241,7 +242,7 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 ### 回归测试
 
 - 跨平台一键入口：`python run_tests.py` 分三层。**核心门禁**默认跑且失败即停：单元测试（发布、课程库、工具链发现、根目录布局）、`tests/test_edits.py`、`tests/test_native_replay.py`、`tests/test_bow_intent.py`、`tests/test_bow_variants.py`、`tests/test_bow_composite.py`、`tests/test_goblet_intent.py`、`tests/test_goblet_mutations.py`、`tests/test_goblet_variants.py`、`tests/test_course.py`。**审计项**默认也跑，但失败只打印 `WARN`、不挡后面的测试：`tests/test_docs.py`、`tests/test_site_build.py`、`tests/test_perf_contract.py`、`tests.test_perf_verdict`；加 `--strict`（或各自的 `--strict-docs` / `--strict-site` / `--strict-perf`）才升级为门禁。**按需套件**只在给开关时运行：`--browser`（两步合成课的浏览器键盘与回放冒烟）、`--full`（`tests/test_lessons.py`：cup、chair、desk、bow 四门课的完整构建）、`--share`（分享素材，约 2.5 分钟）、`--research`（蝴蝶结迁移研究基准 + 自主修复闭环，约 3 分钟）；`--all` 等于发布前全开并升级审计项。可用 `--blender`、`--browser-path` 指定程序路径。
-- **CI 快速门禁**：`.github/workflows/ci.yml` 在 `pull_request` 与推送到 `master` 时运行 `python run_tests.py --fast`（约 20–30 秒，不依赖 Blender、浏览器或性能探针）：文档契约、静态站契约与纯 Python 单元测试（含布局、发布清单、只读检查）。重的 Blender/浏览器套件仍留给本地与发版节点；以后新增纯 Python 检查直接放进 `run_tests.py` 的 `unit tests` 就会自动进入 CI，不需要改工作流。
+- **CI 快速门禁**：`.github/workflows/ci.yml` 在 `pull_request` 与推送到 `master` 时运行 `python run_tests.py --fast`（约 20–30 秒，不依赖 Blender、浏览器或性能探针）：文档契约、静态站契约与纯 Python 单元测试（含布局、发布清单、只读检查）。重的 Blender/浏览器套件仍留给本地与发版节点；以后新增纯 Python 检查直接放进 `run_tests.py` 的 `unit tests` 就会自动进入 CI，不需要改工作流。`tests/test_workflow_contracts.py` 直接读取 `.github/workflows/*.yml`，校验 Runner、Pages 缓存键、清单与构建参数，不维护第二份配置。
 - `python tests/test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。`python tests/test_toolchain.py` 覆盖 Blender、浏览器、字体与 GL 后端的跨平台发现规则。
 - `python tests/test_docs.py` 是文档区检查（约 1.3 s，不需要 Blender 或浏览器）：检查全部 Markdown 的相对链接与图片、页内锚点、`docs/` 是否链回 README、README 角色入口是否覆盖所有文档、每份文档至少有一条入链、文档中提到的脚本入口是否存在、`docs/INDEX.md` 的状态标签与历史文档顶部状态 blockquote、`site.json` 公开文档存在且被索引，以及 `docs/COMMANDS.md` 是否覆盖全部课程源用到的命令。重复内容文件组、超过 250 行的文档和历史文档里的旧脚本路径只在 stderr 报告，不作为失败条件。`run_tests.py` 默认把它当审计项（失败只打印 `WARN`，不阻塞后面的引擎与课程套件）；加 `--strict-docs` 或 `--strict` 才作为硬门禁。
 - `python tests/test_perf_contract.py` 是性能哨兵：在合成夹具上校验 `perf/contracts.json` 里的 L0 操作次数契约（上传、全屏绘制、字体加载、历史扫描、快照解析），并主动注入五类性能缺陷验证哨兵确实会失败。`run_tests.py` 默认把它当审计项（失败只警告；`--strict-perf` 或 `--strict` 才当门禁）。`python perf/perf_probe.py` 运行 L0 + 八个带硬时间预算的 L1 探针，详见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。

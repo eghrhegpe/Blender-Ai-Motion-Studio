@@ -532,6 +532,19 @@ class SiteBuildTest(unittest.TestCase):
         manifest["releases_index"] = "releases.index.json"
         (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
 
+    def test_public_repo_build_does_not_leak_local_archive_links(self):
+        """Public/Pages build must not point at the machine-local releases/ archive."""
+        public = site_build.build(ROOT, use_releases=False)
+        local_href = re.compile(r'href="(?!https?://)[^"]*/releases/')
+        leaked = []
+        for rel, data in public.items():
+            if not rel.endswith(".html"):
+                continue
+            text = data.decode("utf-8")
+            if local_href.search(text) or "本机发布包" in text:
+                leaked.append(rel)
+        self.assertEqual(leaked, [], "public build leaks local archive links")
+
     def online_entry(self, root, course, version, seed="a", receipt=True):
         folder = root / "staging" / f"{course}-{version}"
         folder.mkdir(parents=True, exist_ok=True)

@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [静态站](SITE.md) · [云主机交接](CLOUD_DEV.md) · [构建与打包课程](../README.md#构建与打包课程) · [课程节奏](COURSE-PACING.md)
 
-仓库里只有可复现的课程源码；`releases/` 下的成片、离线 ZIP 与回执不入 Git。线上自动构建由两块拼成：
+仓库里只有可复现的课程源码；`releases/` 下的成片、离线 ZIP 与回执不入 Git。本页是 Runner、工作流、缓存键、发布清单生产、资产传递/回源、BuildID/断点恢复与发布判据的唯一详细说明属主；镜像三态的页面表现与生成契约见 [SITE.md](SITE.md)，教学门户的设计基线见 [LEARNING-SITE.md](LEARNING-SITE.md)。线上自动构建由三块拼成：
 
 | 层 | 位置 | 做什么 |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ Tag 校验规则（`scripts/course_tag.py`，只读、不创建或移动 Tag）�
 实施分三个阶段推进：
 
 1. **Phase 1（已完成）**：`scripts/course_tag.py` 解析与校验 Tag，`tests/test_course_tag.py` 覆盖合法/非法格式、课程源缺失、非 master 提交与 annotated Tag 要求；已纳入 `run_tests.py --fast`。
-2. **Phase 2（代码已接入，托管 runner 实跑验收中）**：`course-release.yml` 增加 `push.tags: ["course-*-V*"]`，由 `prepare` 作业校验 Tag 并解析课程/版本/源提交，`release` 作业按课程串行（`course-release-<course>`）；接入 `scripts/build_identity.py` 生成并写入 `build-inputs.json` 的 `build_identity`（源提交、课程源哈希、引擎文件哈希、`studio.py` 哈希、Blender/FFmpeg 版本、字体哈希、主题指纹、`share` 配置与 `build_id`）。`checkout` 使用 `clean: false` 以兼容可能存在的本地缓存；已有同名 Release 时下载其 `build-inputs.json` 对比 BuildID 与源提交，一致则跳过构建直接补登记，不一致则拒绝覆盖；本地 pack 经 `SHA256SUMS.txt` 与身份复核后可断点跳过构建/打包。GitHub 托管 runner 默认从干净工作区开始，因此实际通常执行完整构建与打包。Pages 合并 `releases.index.json` 与 `artifacts.index.json` 时按版本号取新（同版本仍以 Pages 产物为准），因此 Release 登记 V3 后在线跟练自动切到 V3。
+2. **Phase 2（代码已接入；Goblet V3 已按此流程发布并登记）**：`course-release.yml` 增加 `push.tags: ["course-*-V*"]`，由 `prepare` 作业校验 Tag 并解析课程/版本/源提交，`release` 作业按课程串行（`course-release-<course>`）；接入 `scripts/build_identity.py` 生成并写入 `build-inputs.json` 的 `build_identity`（源提交、课程源哈希、引擎文件哈希、`studio.py` 哈希、Blender/FFmpeg 版本、字体哈希、主题指纹、`share` 配置与 `build_id`）。`checkout` 使用 `clean: false` 只用于兼容作业工作区内可能残留的文件；**托管 runner 每次作业仍是干净机器，`clean: false` 不等于跨运行磁盘复用**。跨运行的构建/打包断点恢复由 BuildID 与 Actions Cache 实现（见下文「托管 runner 构建环境」）。已有同名 Release 时下载其 `build-inputs.json` 对比 BuildID 与源提交，一致则跳过构建直接补登记，不一致则拒绝覆盖；本地 pack 经 `SHA256SUMS.txt` 与身份复核后可断点跳过构建/打包。Pages 合并 `releases.index.json` 与 `artifacts.index.json` 时按版本号取新（同版本仍以 Pages 产物为准），因此 Release 登记 V3 后在线跟练自动切到 V3。
 3. **Phase 3（待做）**：完成真实 runner 上的失败注入与恢复演练（上传失败、登记失败、重复触发、并发版本），并补齐 Tag 权限规则（Rulesets 限制 `course-*` 创建）与发布运行记录。
 
 ## 托管 Runner 构建耗时基准与已落地优化（2026-12-22）
@@ -123,21 +123,20 @@ Tag 校验规则（`scripts/course_tag.py`，只读、不创建或移动 Tag）�
 ```
 
 - `artifacts.index.json`（schema 1）由 `scripts/course_artifacts.py` 校验；条目记录 `source` 与每个 viewer 文件的 `sha256`/`size`，不要求存在同名 Release。
-- `pages.yml`：恢复 `release-assets/` 缓存 → `course_artifacts.py stage --git-fetch`（缓存逐个重算 SHA-256，缺失/不符才回源）→ `verify` → `site_build.py --release-assets` 把 ready 资产原样复制进 `_site/practice/<course>/` 并随 Pages Artifact 一次部署。
+- `pages.yml`：恢复 `release-assets/` 缓存 → `course_artifacts.py stage --git-fetch`（缓存逐个重算 SHA-256，缺失/不符才回源）→ `verify` → `play_mirror.py --index releases.index.json --assets-dir release-assets --fetch` 单独拉取 Release 清单里的 viewer 资产 → `site_build.py --no-releases --release-assets release-assets` 构建并随 Pages Artifact 一次部署。页面如何呈现三态与降级由 [SITE.md](SITE.md) 定义。
+- `scripts/course_artifacts.py record --course <id> --version <V> --folder <构建产物目录>` 从本地构建目录读取 `index.html` / `lesson.mp4` / 可选 `cover.jpg`，计算 SHA-256 与字节数并确定性写回 `artifacts.index.json`（同课程同版本替换、其它条目保留、排序稳定；缺必需文件/空文件/非法 id 直接报错）。
 - **受控传递分支与回源**：`goblet-V2` 的三个 viewer 文件（约 19 MB）通过临时分支 `ci-artifacts` 的 `course-goblet-V2/` 传递（不合并进 master）。2026-12-22 曾删除该分支验证纯缓存部署（Pages #36 成功；临时改清单使缓存键失配后 #37 如实降级：降级页 + `lesson.mp4` 404 + 跟练中心显示“镜像未就绪 · 降级”；撤销后 #38 命中暖缓存恢复）。由于 `artifacts.index.json` 的 `source` 仍指向 `ci-artifacts`，随后**恢复了该分支**（`e199a85`，含 `course-goblet-V2/{index.html,lesson.mp4,cover.jpg}`），作为冷缓存回源通道；未来 `course-artifacts.yml` 继续在该分支追加 `course-<id>-<version>/`，不要再删除它，除非同时移除清单里的 `source` 并有新的正式产物生产者。
-- 冷缓存现在可从 `ci-artifacts` 分支回源：`course_artifacts.py stage --git-fetch` 拉取分支并二次校验 SHA-256 后重新写入缓存。若分支缺失且缓存不可用，行为仍是上面的明确降级。`artifacts.index.json` 的任何改动都会改变缓存键 `hash(artifacts.index.json)`，导致所有课程资产重新走 stage（有回源分支时可恢复）；后续应改为按课程/构建身份分键。
-- 在线产物专用流水线：`course-artifacts.yml`（workflow_dispatch，self-hosted）→ `studio.py build <course>` → 校验 `build/<course>/output/<course>/{index.html,lesson.mp4,cover.jpg}` → 推送到 `ci-artifacts` 分支的 `course-<course>-<version>/`（追加提交，保留旧版本路径）→ `python scripts/course_artifacts.py record ...` 更新 `artifacts.index.json`（reset + 重新 record + 重试推送）→ Pages 自动重建。它不调用 `gh release create`、不写 `releases.index.json`，用于“只需在线跟练、不必等 Release”的课程。
-- 缓存键为 `pages-course-assets-v1-${{ hashFiles('artifacts.index.json') }}`；缓存仅加速，命中仍逐文件校验 SHA-256；丢失时回到 `source`，`source` 也不可达则页面明确降级。
-- Pages 容量预算：GitHub Pages 建议站点 ≤1 GB（推荐单文件 <100 MB、仓库/发布包尽量小）；当前 goblet-V2 三个 viewer 文件共约 19 MB。未来按课程重要性与站点体积预算决定纳入哪些课程，超出预算时显式降级而不是悄悄丢文件。
+- 冷缓存现在可从 `ci-artifacts` 分支回源：`course_artifacts.py stage --git-fetch` 拉取分支并二次校验 SHA-256 后重新写入缓存。若分支缺失且缓存不可用，行为仍是上面的明确降级。`artifacts.index.json` 的任何改动都会改变缓存键，导致所有课程资产重新走 stage（有回源分支时可恢复）；后续应改为按课程/构建身份分键。
+- 在线产物专用流水线：`course-artifacts.yml`（workflow_dispatch，`runs-on: [self-hosted, linux]`）→ `studio.py build <course>` → 校验 `build/<course>/output/<course>/{index.html,lesson.mp4,cover.jpg}` → 推送到 `ci-artifacts` 分支的 `course-<course>-<version>/`（追加提交，保留旧版本路径）→ `python scripts/course_artifacts.py record ...` 更新 `artifacts.index.json`（reset + 重新 record + 重试推送）→ Pages 自动重建。它不调用 `gh release create`、不写 `releases.index.json`，用于“只需在线跟练、不必等 Release”的课程。
+- **Pages 缓存键只包含 `artifacts.index.json`**：`pages-course-assets-v1-${{ hashFiles('artifacts.index.json') }}`。`releases.index.json` 中的 Release 资产由上述 `play_mirror.py --fetch` 单独下载并逐个校验 SHA-256，不进入该缓存键。缓存仅加速，命中仍逐文件重算 SHA-256；丢失时回到 `source` 或 Release 下载，源不可达则页面明确降级（页面契约见 [SITE.md](SITE.md)）。
+- Pages 容量预算：GitHub Pages 建议站点 ≤1 GB（推荐单文件 <100 MB、仓库/发布包尽量小）；当前 goblet V3 三个 viewer 文件约 19 MB。未来按课程重要性与站点体积预算决定纳入哪些课程，超出预算时显式降级而不是悄悄丢文件。
 
-### 跟练镜像与降级
+### 跟练资产校验、镜像输入与降级
 
-Release 是权威资产源，Git 与 Pages 都不保存第二份课程成片；镜像只是构建期派生物：
+Release 是权威资产源，Git 与 Pages 都不保存第二份课程成片；镜像只是构建期派生物。页面三态的表现与生成契约见 [SITE.md](SITE.md)，本页只记录资产校验、下载与缓存：
 
 - `python scripts/play_mirror.py --index releases.index.json --assets-dir release-assets` 只读校验，输出每门课 `ready` / `video_missing` / `unavailable`（`--json` 机器可读，`--strict` 有非 ready 即退出 1）。
 - 加 `--fetch [--course <id>]` 时只下载缺失或校验不符的文件到 `release-assets/<tag>/<name>`（原子写、下载后二次校验、失败删除），命中已有文件时直接复用。
-- `site_build.py --release-assets release-assets`：`ready` → 原样复制 `index.html`、`lesson.mp4`、`cover.jpg` 到 `_site/practice/<id>/`；`video_missing`（缺视频或哈希不符）→ 生成“视频不可用”降级页，解释视频参与时间线与三维同步、给出 Release 下载与重试说明；`unavailable`（无 viewer / HTML 不符 / 未拉取）→ 生成“在线跟练未就绪”降级页。任何降级都不阻断部署，也不伪装完整跟练。
-- **缓存**：`pages.yml` 暂不接 `actions/cache`。清单为空或仅少量课程时，每次构建直接下载并校验最不容易引入第二套版本管理；等出现真实 Release 后先测下载耗时，再决定是否按 `releases.index.json` 哈希缓存（命中仍校验 SHA-256）。
 - 实测边界（本地 goblet-V2 样本）：视频直链需支持浏览器 `Range` 请求才能正常拖动；GitHub Release 资产支持 Range，但 Pages 产物必须与 `index.html` 同目录携带 `lesson.mp4`（当前 ready 镜像方案）。
 
 ## 不重建判据：`scripts/release_check.py`
@@ -180,14 +179,14 @@ python scripts/release_check.py --strict        # 有任何课程没有可复用
 
 `course-release.yml` 的 `release` 作业运行在 `ubuntu-24.04`，无需预先注册自托管 Runner：
 
-1. 每个作业先安装系统依赖（`ffmpeg`、`fonts-noto-cjk`、`xvfb`、Mesa/EGL/X11 库），再下载官方 Blender 5.2.5 Linux x64 压缩包并校验 SHA-256，解压到 `/opt/blender-5.2.5-linux-x64`，链接到 `/usr/local/bin/blender`。
-2. 使用 Python 3.12 安装 `Pillow==13.0.0`、`moderngl==5.13.0`、`numpy==2.5.4`，并用 `xvfb-run` 做一次 OpenGL 上下文自检。
+1. 按 `dpkg-query` 逐个检查并按需安装缺失的系统包（`ffmpeg`、`xvfb`、`xz-utils`、Mesa/EGL/X11 库）；Noto CJK 字体优先从 `~/.cache/motion-studio-fonts` 恢复（缓存缺失时由 `fonts-noto-cjk` 包补装）；Blender 5.2.5 Linux x64 从 `~/.cache/blender-5.2.5-linux-x64` 恢复，缓存缺失时下载官方压缩包并校验 SHA-256 后解压，链接到 `/usr/local/bin/blender`。
+2. 使用 Python 3.12 安装 `Pillow==13.0.0`、`moderngl==5.13.0`、`numpy==2.5.4`，并只做 Python 依赖导入检查；不再单独启动 Xvfb 做 GL 自检，真实 GL 上下文由 `studio.py build` 验证。
 3. `studio.py build` 在 `xvfb-run` 下执行，由 Mesa llvmpipe 软件渲染；`prepare` 作业仍负责 Tag 校验，`release` 作业负责构建、打包、发布与登记。
 4. `gh` 由工作流注入的 `GH_TOKEN` 认证，无需额外登录；工作流声明 `permissions: contents: write`。
 5. CI 缓存：
    - **工具链缓存存放在默认分支作用域**：GitHub Actions 的缓存按 ref 隔离，Tag 工作流只能读取“当前 Tag + 默认分支（master）”的缓存，不能读取其他 Tag 的缓存。因此由 `.github/workflows/warm-course-cache.yml` 在 master 上预热（`workflow_dispatch` 可手动触发），Tag 发布作业直接恢复。
    - `actions/setup-python` 按 `pyproject.toml` 缓存 pip wheels；`actions/cache` 按 Blender 版本缓存已解压的 `~/.cache/blender-5.2.5-linux-x64`（key `blender-5.2.5-linux-x64-Linux-v1`），后续作业跳过 Blender 下载与解压；缓存缺失或损坏时自动回退下载并校验 SHA-256。
-   - **构建/打包断点缓存使用 Tag 作用域**：计算 BuildID 后，用 `actions/cache/restore` 恢复 `build/<course>` 与 `releases/<course>-<version>`（key `course-release-state-v1-<BuildID>`）；通过 `build_identity.py verify` 后立即用 `actions/cache/save` 保存。若后续上传或登记失败，重跑同 Tag 时 BuildID 相同，可直接命中已验证产物跳过 Blender 构建/打包；不同 Tag 不复用旧构建。
+   - **托管 runner 不跨运行保留本地磁盘**：`checkout clean: false` 只影响当前作业工作区里可能残留的文件，不构成跨运行复用。真正的构建/打包断点恢复来自 BuildID 与 Actions Cache：计算 BuildID 后，用 `actions/cache/restore` 恢复 `build/<course>` 与 `releases/<course>-<version>`（key `course-release-state-v1-<BuildID>`）；通过 `build_identity.py verify` 后立即用 `actions/cache/save` 保存。若后续上传或登记失败，重跑同 Tag 时 BuildID 相同，可直接命中已验证产物跳过 Blender 构建/打包；不同 Tag 不复用旧构建。
 
 ## 权限、失败与边界
 

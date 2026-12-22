@@ -1870,7 +1870,7 @@ def render_course_page(plan, info, categories, assignments):
 
     release_html = []
     if online:
-        release_html.append('<p class="small">线上发布：产物由自托管 runner 构建并打包，托管在 GitHub Releases；'
+        release_html.append('<p class="small">线上发布：产物由课程发布工作流构建并打包，托管在 GitHub Releases；'
                             '下载离线 ZIP 解压后打开 index.html 即可离线跟练。清单见 releases.index.json。</p>')
         for row in online:
             links = " ".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>' for label, url in row["links"])

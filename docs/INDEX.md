@@ -69,13 +69,13 @@
 | [GEO_GENERALIZATION.md](GEO_GENERALIZATION.md) | 变更交接快照 | 几何证据系统 R2 泛化压力测试：非对称器型候选轴/把手隔离、极端内腔多级视点、复合几何与性能实测 |
 | [TOPOLOGY_OPS_HANDOFF.md](TOPOLOGY_OPS_HANDOFF.md) | 变更交接快照 | `FILL` / `DELETE_FACE`、cage 分格与验收收口的变更记录和当轮验证 |
 | [CLOUD_DEV.md](CLOUD_DEV.md) | 云主机交接快照 | 固定路径、SSH 密钥、已装工具、常用命令、环境变量与迁移记录 |
-| [SITE.md](SITE.md) | 当前手册 | 静态站生成、文档白名单、导航与发布流程 |
-| [RELEASE-CI.md](RELEASE-CI.md) | 当前手册 | 线上课程构建与发布：自托管 runner、Release 资产、`releases.index.json` 与不重建判据 |
-| [LEARNING-SITE.md](LEARNING-SITE.md) | 当前手册 | 教学门户综合设计：六入口信息架构、页面规格、视觉 token、数据契约与存储/缓存分层 |
+| [SITE.md](SITE.md) | 当前手册 | 静态站生成器与页面契约：页面生成、导航、URL/跳转、跟练镜像三态的页面表现与生成契约 |
+| [RELEASE-CI.md](RELEASE-CI.md) | 当前手册 | 线上构建与发布：GitHub 工作流与 Runner、缓存键、发布清单生产、资产传递/回源、BuildID 断点恢复与不重建判据 |
+| [LEARNING-SITE.md](LEARNING-SITE.md) | 设计基线（历史） | 教学门户设计思考与基线期方案记录；不作为当前实现手册，现行实现见 SITE.md / RELEASE-CI.md |
 
 ## 维护约定
 
-1. **单一事实源**：当前命令写 [COMMANDS.md](COMMANDS.md)（`tests/test_docs.py` 校验它覆盖所有课程源用到的命令），当前性能契约写 [PERFORMANCE.md](PERFORMANCE.md)，历史实测写 [PERFORMANCE-LOG.md](PERFORMANCE-LOG.md)，单门课的验收以对应课程 `REPORT.md` / `README.md` 为准。
+1. **单一事实源**：当前命令写 [COMMANDS.md](COMMANDS.md)（`tests/test_docs.py` 校验它覆盖所有课程源用到的命令），当前性能契约写 [PERFORMANCE.md](PERFORMANCE.md)，历史实测写 [PERFORMANCE-LOG.md](PERFORMANCE-LOG.md)，单门课的验收以对应课程 `REPORT.md` / `README.md` 为准。站点领域的事实属主：页面生成、导航、URL/跳转、镜像三态的页面表现与生成契约写 [SITE.md](SITE.md)；Runner、工作流、缓存键、发布清单生产、资产传递/回源、BuildID/断点恢复与发布判据写 [RELEASE-CI.md](RELEASE-CI.md)，其他文档只引用不复述详细实现。
 2. **新增文档先定状态**：在本页补一行并链接新文档，状态单元格只用「当前事实源 / 当前手册 / 历史快照 / 历史基线 / …快照 / 研究资料 / 实验记录 / 原始证据」这类生命周期标签；标为历史/快照/基线的文档必须在开头 15 行内放一条含「历史 / 快照 / 基线」字样的状态 blockquote，避免被误读为当前结论。
 3. **覆盖与一致性门禁**：`tests/test_docs.py` 要求本页链接仓库内所有受跟踪的 `.md` 文档以及非证据类 `.txt` 文档，并检查：文档内相对链接与标题锚点、README 回链与入口、每份文档至少有一条入链（例外加入 `ORPHAN_ALLOW`）、`site.json` 公开文档存在且在本页有索引、当前手册代码块中的脚本路径存在（历史文档里的旧路径只报告不失败）、历史文档状态标记、以及 [COMMANDS.md](COMMANDS.md) 覆盖全部课程源命令。
 4. **只报告不阻断的信号**：`tests/test_docs.py` 每次运行都会在 stderr 打印重复内容文件组（SHA-256 相同，例如多份相同的证据日志）、超过 250 行的文档和历史文档里未命中的脚本路径；这些只作体检提示，不设行数硬门禁，也不据此删除证据。

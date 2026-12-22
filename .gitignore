@@ -9,6 +9,7 @@ courses/*/output/
 /releases/
 /archive/
 /build/
+/release-assets/
 
 !courses/tshirt-b/evidence/*.png
 !courses/tshirt-c/evidence/*.png
