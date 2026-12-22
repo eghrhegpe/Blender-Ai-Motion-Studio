@@ -202,6 +202,31 @@ class SplitViewerTests(unittest.TestCase):
         self.assertNotIn("</script>", out)
         self.assertIn("\\u003c/script>", out)
 
+    def test_derive_packs_legacy_geometry_and_repeated_track_selections(self):
+        shared_vertices = [[i * 0.125, 1, -1] for i in range(80)]
+        pieces = {
+            "Cube-1": [shared_vertices, [[0, 1], [1, 2]], []],
+            "Cube-2": [shared_vertices, [[0, 1], [1, 2]], []],
+        }
+        selection = [[1, 2, 3, 4], [5, 6], []]
+        timeline = {"fps": 30, "length": 120, "steps": [],
+                    "track": [[i, 0, 0, None, [*selection]] for i in range(12)]}
+        geometry = [pieces, [], timeline]
+        packed = viewer_split._pack_geometry(geometry)
+        self.assertEqual(len(packed), 4)
+        self.assertEqual(len(packed[2]["selection_pool"]), 1)
+        self.assertTrue(all(pose[4] == 0 for pose in packed[2]["track"]))
+        self.assertLess(len(json.dumps(packed, separators=(",", ":"))),
+                        len(json.dumps(geometry, separators=(",", ":"))))
+        self.assertEqual(geometry_pool.decode_pool(json.loads(json.dumps(packed))), geometry)
+        broken = json.loads(json.dumps(packed))
+        broken[2]["track"][0][4] = 99
+        with self.assertRaisesRegex(ValueError, "selection reference"):
+            viewer_split.validate_lesson_data({
+                "schema": 1, "title": "示例", "chapters": ["章"], "steps": [{"chapter": 0, "title": "步",
+                 "keys": "", "at": 0.0, "d": 4.0}], "stops": [], "total": 4.0, "geometry": broken})
+            # validator reaches geometry checks after metadata; ensure timeline steps align separately.
+
     def test_split_cli_builds_pages_layout_without_touching_media_bytes(self):
         spec = importlib.util.spec_from_file_location("split_viewer_cli", ROOT / "scripts" / "split_viewer.py")
         cli = importlib.util.module_from_spec(spec)

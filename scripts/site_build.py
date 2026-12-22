@@ -850,7 +850,7 @@ def render_practice_degraded(plan, info, mirror):
             f'{download}'
             f'<p class="small">{escape(retry)}</p>'
             f'<p><a href="{escape(rel_url(out, plan.course_out[cid]), quote=True)}">← 返回课程详情</a></p>')
-    return render_shell(plan, out, title, body, main_class="wide",
+    return render_shell(plan, out, title, body, main_class="wide", bare=True,
                         description=f"{title}：{lead} {mirror['reason'] or ''}".strip())
 
 

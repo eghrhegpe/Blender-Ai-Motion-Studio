@@ -1,0 +1,41 @@
+{
+  "generated_at": "2026-12-22T20:32:29+08:00",
+  "site_html": {
+    "pages": 53,
+    "html_bytes": 846559,
+    "html_chars": 599218,
+    "cross_page_duplicated_chars": 231582,
+    "cross_page_duplicated_share": 0.38647370406095943,
+    "before_this_round": {
+      "pages": 53,
+      "html_bytes": 861963,
+      "html_chars": 612122,
+      "cross_page_duplicated_chars": 244542,
+      "share": 0.3994987927243262
+    }
+  },
+  "lesson_payloads": {
+    "chair": {
+      "before_bytes": 132531,
+      "after_bytes": 106908,
+      "after_gzip_bytes": 18040,
+      "geometry_before_chars": 126513,
+      "geometry_after_chars": 100890,
+      "selection_pool_entries": 10
+    },
+    "goblet": {
+      "before_bytes": 7541508,
+      "after_bytes": 6880926,
+      "after_gzip_bytes": 676405,
+      "geometry_before_chars": 7534003,
+      "geometry_after_chars": 6873421,
+      "selection_pool_entries": 14
+    },
+    "shared_player": {
+      "before_bytes": 65181,
+      "after_bytes": 65613,
+      "fingerprint": "ed578d977f06"
+    }
+  },
+  "notes": "After rebasing upstream viewer changes: geometry pieces are content-pooled only when smaller; repeated pose[4] selection arrays are interned into ir.selection_pool and restored by shared player.js (fingerprint ed578d977f06)."
+}

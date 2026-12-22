@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "engine"))
-from geometry_pool import HYDRATE_JS, choose_geometry, decode_pool, encode_pool, read_geometry
+from geometry_pool import HYDRATE_JS, choose_geometry, compact_selection_pool, decode_pool, encode_pool, read_geometry
 
 
 class GeometryPoolTest(unittest.TestCase):
@@ -43,6 +43,22 @@ class GeometryPoolTest(unittest.TestCase):
             block, script = choose_geometry(pieces, [], ir)
             self.assertFalse(block)
             self.assertIn("NaN", script)
+
+    def test_repeated_frame_selections_are_interned_and_restored(self):
+        selection = [[1, 2, 3], [4, 5], []]
+        original_ir = {"track": [[i, 0, 0, None, [*selection]] for i in range(12)]}
+        ir = json.loads(json.dumps(original_ir))
+        self.assertTrue(compact_selection_pool(ir))
+        self.assertIn("selection_pool", ir)
+        self.assertEqual(ir["selection_pool"], [selection])
+        self.assertTrue(all(pose[4] == 0 for pose in ir["track"]))
+        pieces = {"a": [[[0, 1, 2]], [[0, 1]], []]}
+        packed = encode_pool(pieces, [], ir)
+        self.assertEqual(decode_pool(json.loads(packed)), [pieces, [], original_ir])
+        subprocess.run(["node", "-e", HYDRATE_JS +
+                        "require('node:assert/strict').deepEqual(restoreGeometry(JSON.parse(process.argv[1])),JSON.parse(process.argv[2]))",
+                        packed, json.dumps([pieces, [], original_ir], ensure_ascii=False)], check=True)
+        self.assertFalse(compact_selection_pool(ir))
 
     def test_invalid_references_do_not_silently_select_another_piece(self):
         for ref in (-1, 1, True, None):

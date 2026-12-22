@@ -110,6 +110,15 @@ def validate_lesson_data(data):
                 raise ValueError(f"lesson data packed geometry has invalid piece refs for {name!r}")
     else:
         timeline = geometry[2]
+    selection_pool = timeline.get("selection_pool")
+    if selection_pool is not None:
+        if not isinstance(selection_pool, list) or any(not isinstance(item, list) for item in selection_pool):
+            raise ValueError("lesson data selection_pool must be a list of arrays")
+        track = timeline.get("track")
+        for pose in track if isinstance(track, list) else []:
+            if isinstance(pose, list) and len(pose) > 4 and type(pose[4]) is int:
+                if not 0 <= pose[4] < len(selection_pool):
+                    raise ValueError("lesson data has an invalid selection reference")
     if not isinstance(timeline, dict) or not isinstance(timeline.get("fps"), (int, float)) or timeline["fps"] <= 0:
         raise ValueError("lesson timeline needs a positive fps")
     timeline_steps = timeline.get("steps")
@@ -240,12 +249,39 @@ def split_document(data, player_base="."):
     )
 
 
+def _pack_geometry(geometry):
+    """Repack legacy expanded geometry and repeated frame selections when smaller."""
+    if len(geometry) != 3:
+        return geometry
+    pieces, frames, ir = geometry
+    plain_len = len(json.dumps(geometry, ensure_ascii=False, separators=(",", ":")))
+    try:
+        best = geometry_pool.encode_pool(pieces, frames, ir)
+    except (TypeError, ValueError):
+        return geometry
+    if isinstance(ir, dict) and isinstance(ir.get("track"), list):
+        ir_copy = dict(ir)
+        ir_copy["track"] = [list(pose) if isinstance(pose, list) else pose for pose in ir["track"]]
+        if geometry_pool.compact_selection_pool(ir_copy):
+            try:
+                with_selections = geometry_pool.encode_pool(pieces, frames, ir_copy)
+            except (TypeError, ValueError):
+                with_selections = None
+            if with_selections is not None and len(with_selections) < len(best):
+                best = with_selections
+    if len(best) >= plain_len:
+        return geometry
+    return json.loads(best)
+
+
 def derive_split(course_id, html_text, source_bytes, viewer_base="../_viewer"):
     """Compile a published monolithic viewer into latest-player shell + versioned lesson data."""
     compiled = compile_course_steps(source_bytes, course_id)
     data = extract_legacy_data(html_text, compiled["steps"])
     if compiled["chapters"] != data["chapters"]:
         raise ValueError("published chapter titles do not match the supplied course source")
+    data["geometry"] = _pack_geometry(data["geometry"])
+    validate_lesson_data(data)
     bundle = player_assets()
     return {
         "data": data,
