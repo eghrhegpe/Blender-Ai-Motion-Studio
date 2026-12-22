@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [文档索引](INDEX.md) · [架构边界](ARCHITECTURE.md) · [Presentation 注册表](../engine/presentation.py) · [阶段 A 基线](../tests/render_plan_phase_a_baseline.json)
 
-状态：当前手册（2026-12-22 阶段 B 完成，阶段 C/D 待做）。本页记录 RenderPlan 的分层契约、三端布局事实、黄金基线，以及主视频 / 分享渲染器消费 `ResolvedPlan` 的实现与像素等价证据。**阶段 B 保持主视频与分享渲染器的输出像素不变；`page.py` 仍由阶段 C 接入。**
+状态：当前手册（2026-12-22 阶段 C 完成，阶段 D 待做）。本页记录 RenderPlan 的分层契约、三端布局事实、黄金基线，以及主视频 / 分享 / 网页适配器消费 `ResolvedPlan` 的实现与等价证据。**阶段 C 保持主视频、分享与网页跟练页的现有画面/布局不变。**
 
 ## 1. 阶段 A 结论
 
@@ -54,6 +54,18 @@ Render Adapters: cut.py (Pillow/GPU) | share.py (Pillow/FFmpeg) | page.py (HTML/
 - `share.py` 必须调用 `render_plan.compact_layout` / `vertical_layout`，不得保留旧 `stage_top=236` / `left,right=64,150` / 脚页硬编码坐标；紧凑卡与竖屏运行时计划的画布与基线区域矩形必须一致。
 - `cut.py` 的 `hero_layout` / `lesson_panel_layout` / `op_hud_layout` 槽位由单元测试覆盖：标题缩字、显式空字符串、BEVEL 键位、Enter 目标值替换与下划线、操作 HUD 确认态与缩字下限。
 
+## 2.2 阶段 C：WebAdapter 消费布局契约
+
+阶段 C 不重写 Three.js、播放器状态机或交互 JS，只把网页布局单源化：
+
+- `render_plan.web_layout_facts()` / `web_layout_spec()` / `web_layout_plan()`：定义 1440 参考宽度、950/550 断点、页面/页头/双栏/条带/控件/目录等布局令牌，以及 9 个网页区域的静态 fallback 几何；纯标准库。
+- `render_plan.web_layout_css()`：由布局令牌生成 `:root{--layout-*}` 与两个断点的覆盖值。
+- `engine/page.py`：在主题 CSS 与 `viewer.css` 之间注入 `<style id="layout-plan">`，并在 `<html>` 标记 `data-layout-plan` 与布局指纹。
+- `engine/viewer.css`：所有共享尺寸改为 `var(--layout-*, fallback)`；仅保留结构性的 `@media(max-width:950px)` / `@media(max-width:550px)` 规则（单列堆叠、隐藏英文眉题等）。
+- `tools/layout_audit.py`：`web_player_spec()` 复用 `render_plan.web_player_fallback_regions()`，实测盒只做覆盖；新增 `compare-web` 比较两份 `measure-web` 输出。
+
+**阶段 C 网页布局等价证据**：同一 `goblet` draft 快照分别用旧引擎与当前引擎生成本地真实跟练页，用 Chromium 在 1440/900/500 三档视口实测 20 个选择器的盒模型、计算样式与 scroll 尺寸，`compare-web` 报告 **0 处差异**（最大盒偏差 0px）。证据见 [`tests/render_plan_phase_c_web_parity.json`](../tests/render_plan_phase_c_web_parity.json)，并由 `tests/test_render_plan.py` 校验主要几何。
+
 ## 3. 三端布局事实
 
 完整坐标、内容说明与源码行号见 [`tests/render_plan_phase_a_baseline.json`](../tests/render_plan_phase_a_baseline.json)。
@@ -104,7 +116,7 @@ Render Adapters: cut.py (Pillow/GPU) | share.py (Pillow/FFmpeg) | page.py (HTML/
 | 900px | 60px | 单列堆叠 | 844×474.8 上下 | 36px | 无（scrollWidth=900） |
 | 500px | 60px | 单列堆叠 | 468×263.2 上下 | 75px（换行） | 无（scrollWidth=500） |
 
-证据截图（Playwright Chromium，真实 line 页面）：
+CSS 布局变量由 `render_plan.web_layout_css()` 生成，页面注入后实测盒模型与阶段 A 一致（见阶段 C 等价证据 JSON）。证据截图（Playwright Chromium，真实 line 页面）：
 
 - [1440px](media/evidence/layout-goblet-1440.webp)
 - [900px](media/evidence/layout-goblet-900.webp)
@@ -149,9 +161,12 @@ Render Adapters: cut.py (Pillow/GPU) | share.py (Pillow/FFmpeg) | page.py (HTML/
 ## 6. 复现与检查
 
 ```sh
-# 快速门禁：契约 + 基线指纹 + 分享黄金哈希 + 源码事实守卫
+# 快速门禁：契约 + 基线指纹 + 分享黄金哈希 + 源码事实守卫 + 网页等价证据
 python3 -m unittest tests.test_render_plan -v
 python3 tools/layout_audit.py check
+
+# 对比两份网页实测（例如阶段 C 改造前后本地真实页面）
+python3 tools/layout_audit.py compare-web --old /tmp/web-old.json --new /tmp/web-new.json
 
 # 重新测量真实线上播放器（可选：保存 PNG 截图）
 python3 tools/layout_audit.py measure-web \
@@ -173,6 +188,6 @@ python3 tools/layout_audit.py collect \
 
 - **阶段 A（已完成）**：三端布局事实普查、纯标准库 `LayoutSpec -> ResolvedPlan` 契约、黄金帧基线。
 - **阶段 B（已完成）**：`master_shell_plan` / `hero_layout` / `lesson_panel_layout` / `op_hud_layout` / `compact_layout` / `vertical_layout` 接入 `cut.py`、`op_hud.py`、`share.py`；共享按键内容派生；分享三主题 12 张夹具与主视频三门课程 16 帧像素逐字节一致。
-- **阶段 C（未做）**：`page.py` 消费同一布局契约（CSS 变量/布局配置），不改播放器交互与 Three.js。
+- **阶段 C（已完成）**：`render_plan.web_layout_*` 提供响应式网页布局令牌与 CSS 变量；`page.py` 注入 `<style id="layout-plan">` 与布局指纹；`viewer.css` 消费 `--layout-*`；播放器 JS / Three.js 交互未改；三档视口盒模型与改造前 0 差异。
 - **阶段 D（未做）**：16:9 / 9:16 / 1:1 独立构图、自定义主题预览。
-- **仍未统一（阶段 B 遗留风险）**：`cut.py` 的 5 个操作弹窗仍是分支内硬编码矩形；`min_size` 尚未接入各渲染器缩字循环的硬下限；竖屏多行按键挤压固定页脚仍无碰撞检测；主视频区域级/语义布局差异的自动黄金检查尚未接入 CI；`share.py` 仍有意裁剪主视频舞台而非独立三维渲染。
+- **仍未统一（阶段 C 遗留风险）**：Web 的真实响应式仍由浏览器 CSS 媒体查询执行，`ResolvedPlan` 对网页是「令牌 + 断点 + 静态 fallback 区域」契约而非运行时布局引擎；`cut.py` 的 5 个操作弹窗仍是分支内硬编码矩形；`min_size` 尚未接入各渲染器缩字循环的硬下限；竖屏多行按键挤压固定页脚仍无碰撞检测；主视频区域级/语义布局差异的自动黄金检查尚未接入 CI；`share.py` 仍有意裁剪主视频舞台而非独立三维渲染。

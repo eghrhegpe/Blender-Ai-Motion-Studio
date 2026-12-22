@@ -6,7 +6,7 @@
 
 ## 课程 JSON 与通用命令
 
-- 首步 ADD、CYL、TOR 分别添加立方体、圆柱、圆环。object 可命名新物体。始终操作最后添加或复制的对象。
+- 首步 ADD、CYL、TOR 分别添加立方体、圆柱、圆环，另有 PLANE 平面、CIRC 线框圆环。默认尺寸（米）：ADD 立方体边长 2（x/y/z ∈ [-1,1]），CYL 半径 1、深 2、32 边，TOR 主半径 1、次半径 0.25，PLANE 2×2，CIRC 半径 1、32 顶点。新原语几何中心在原点：ADD 后 `S X 0.24` 得到 X 总宽 0.48 m；要落地需 `G Z 高度/2`。object 可命名新物体。始终操作最后添加或复制的对象。新 ADD 的 2 m 坯体会盖住已有模型：教学上先把坯体 `G` 移到旁边加工，完成后再 `G` 回目标位置（先例见 `courses/nightstand/nightstand.json`、`courses/shelf/shelf.json`）。
 - G X 1 移动，S 0.5 等比缩放，S Z 2 单轴缩放，R X -15 旋转，D Y -1.6 复制后移动。轴用全局 X、Y、Z，距离用米，角度用度。数值使用普通十进制，缩放为正。
 - 每步用 cmd 与 title。按键、提示、数值前缀、暂停点自动生成。hints 可逐行覆盖提示，长度与操作行数一致。view 如 [71,14] 指定方位角与仰角，从本步延续到下次变更。
 - 顶层 number 为字符串，subtitle、closing、summary 控制片头片尾。hero 为起始方位、结束方位、俯角。color 为三个 0–1 色值，material 可选 satin、用于圆柱的 glaze，或降低镜面高光、拉宽高光衰减以表现棉布的 fabric。colors 可选，把物体名映射到三个 0–1 色值，片头片尾按物体分别上色，未列出的物体沿用 color。材质仅作视频预览。
@@ -31,7 +31,7 @@
 ~~~
 
 - TAB 至 EXIT 作用在当前物体，可在一节课中反复使用。APPLY 在物体模式下应用缩放。BEVEL 参数为米和段数，要求单位缩放、有效的边选择，宽度由作者根据相邻面间距决定。
-- near 使用当前网格的局部包围盒，最小值、中心、最大值依次为 -1、0、1。VERT 取最近顶点，EDGE 取中点最近的边，可用 axis 限定平行方向。FACE 按局部有向法线筛选（默认阈值 0.999，可用 normal_tol 设为 0–1 之间的值以选中曲面侧片），缺少 near 时选最外面的面；FACE 写 near 时，点击点落在该面平面内映射点（位于凸多边形内时采用），用于绕开立柱等遮挡选目标面。VERT、EDGE、FACE 的 near 还可传坐标数组，按多个目标做 Shift 加选（如整列顶点或相邻面片）。near 尽量对准目标边中点，避免等距。检查器会从相机方向检测鼠标落点是否被三角面遮住。步骤级 `expect` 可在 `CUT`（`edges` 校验新选中边数，`radius` 与 `height` 校验世界坐标下距 Z 轴的半径和切线高度）、`LOOP` / `EDGE`（`edges` 校验选中边数）、`VERT`（`verts` 校验选中顶点数）以及编辑模式 `S`（`selection_world_span_ratio` 校验同一选区沿世界轴的跨度比）上声明；数量或比例不符时检查器直接报出第几步、期望值与实际值，见 `courses/bow/bow.json` 与 `cup.json`。
+- **所有**带 near 的选择器（VERT、EDGE、FACE、BOUNDARY、CUT、LOOP、RING、FLOOP、FADD）都使用当前网格的局部包围盒归一化坐标 [-1,1]，最小值、中心、最大值依次为 -1、0、1；`engine/scene.py` 会直接拒绝任一分量超出 [-1,1] 的值。`courses/cup/cup.json` 里 CUT 的 `near:[0.382683,-0.92388,0]` 不是局部真实坐标：初始圆柱半径为 1，归一化坐标在 x/y 上恰好与实际坐标数值重合。VERT 取最近顶点，EDGE 取中点最近的边，可用 axis 限定平行方向。FACE 按局部有向法线筛选（默认阈值 0.999，可用 normal_tol 设为 0–1 之间的值以选中曲面侧片），缺少 near 时选最外面的面；FACE 写 near 时，点击点落在该面平面内映射点（位于凸多边形内时采用），用于绕开立柱等遮挡选目标面。VERT、EDGE、FACE 的 near 还可传坐标数组，按多个目标做 Shift 加选（如整列顶点或相邻面片）。near 尽量对准目标边中点，避免等距。检查器会从相机方向检测鼠标落点是否被三角面遮住。步骤级 `expect` 可在 `CUT`（`edges` 校验新选中边数，`radius` 与 `height` 校验世界坐标下距 Z 轴的半径和切线高度）、`LOOP` / `EDGE`（`edges` 校验选中边数）、`VERT`（`verts` 校验选中顶点数）以及编辑模式 `S`（`selection_world_span_ratio` 校验同一选区沿世界轴的跨度比）上声明；数量或比例不符时检查器直接报出第几步、期望值与实际值，见 `courses/bow/bow.json` 与 `cup.json`。
 - `FILL`（F）把选中的单条闭合边界环填成一个 n-gon，要求编辑模式、选中边全部是边界边且每个顶点恰好连接两条选中边；顶点与边数量不变、面数 +1。`DELETE_FACE`（X → 仅面）只删除选中面并保留顶点与边，随后切到边选择模式并选中留下的边界环。两者只允许编辑模式，失败时直接报错，不猜测选区。示例见 `courses/lamp/lamp.json`（删底面开口）与 `courses/goblet/goblet.json`（F 封底）。
 - `DEL`（X → F）删除当前选中面，删掉挤出端面即可留下开放袖口（示例见 `courses/tshirt-b/tshirt-b.json`、`courses/tshirt-d/tshirt-d.json`）。
 - 章节级 `expect` 写在课程 JSON 的每个章节对象下，以物体名为键，在章节最后一步完成后对 Blender 求值网格（世界坐标，含修改器）检查：物体级可选 `frame: {"origin":[x,y,z],"axes":[[x,y,z],[x,y,z],[x,y,z]]}` 先把世界坐标投影到声明的正交局部坐标系（`axes` 为局部 X/Y/Z 在世界中的方向，需单位正交；用于旋转/平移后的目标位姿校验），`size` / `center` 与 `tol`（默认 0.01 米）校验包围盒尺寸与中心，`symmetric` 列出 `X`/`Y`/`Z`（镜像最近点最大误差不超过 0.005 米；可选 `about: [x,y,z]` 指定对称中心面，默认原点），`waist` 用 `across`/`along`/`ratio`/`tol` 校验跨 `across` 轴中央 1% 薄片沿 `along` 轴的跨度比（可选 `at` 指定取样中心坐标，默认取包围盒中心），`notch` 用 `across`/`along`/`depth`/`tol` 校验左右半底部带中线缺口深度（可选 `center` 指定单侧飘带底边中点，只读取该处的缺口深度），`modifiers` 精确比较按顺序的修改器类型列表（如 `["SUBSURF","SOLIDIFY","BEVEL"]`），`rays` 对求值网格做射线求交（每项含 `from`/`dir`/`hits`，可选 `name`/`tol`；`hits` 为排序去重的正距离列表，`[]` 表示期望不命中；声明 `frame` 时射线坐标也在该局部坐标系内），`topology` 是通用拓扑契约，可含 `components`（连通分量数）、`boundaries`（开放边界环数）、`euler`（V−E+F 欧拉示性数）、`nonmanifold_edges`（被超过两个三角面共享的边数）、`degenerate_faces`（面积不大于 1e-12 平方米的三角面数）、`self_intersections`（不共享顶点的三角面相交对数），边界必须由闭合环组成（例如实体化前开放衣身可断言 4 个开口环、实体化后可断言闭合单连通）。修改器栈按步骤写入 `build/<id>/output/<id>/stacks.json`。检查失败会报出章节号、物体名、实际值与期望值；它只校验结果，不增加学员操作，也不改变步骤、按键或暂停点。
@@ -41,7 +41,15 @@
 - `MODAPPLY` 在物体模式执行 `Ctrl+A → 应用修改器`，按修改器顺序应用当前物体的全部修改器；没有修改器时直接报错，不会静默空转。
 - I 0.1 和 E Z -1.8 分别示范内插和轴向挤出。RAD 紧跟 TOR。CYL 默认 32 边，vertices 可用于变更几何测试，非默认边数不会自动演示 F9。网格变化使用实际 Blender 快照，中间帧采用插值。选区和鼠标根据当前步骤的几何坐标生成。
 - G/S/R 在编辑模式下也可用，只作用于当前选中的顶点/边/环线（如 LOOP 之后 G X 0.3 把环线推远，S Z 1.2 把环线撑高）。物体态快照取修改器求值后的网格，SUB 1..3 添加细分曲面修改器（Ctrl+1/2/3），SMOOTH 对当前物体全部面开启平滑着色（右键 → 平滑着色）。二者只允许在物体模式。示例见 courses/bow/bow.json（蝴蝶结 V2：压扁→居中环切收腰→二级细分→多刀环切撑翼与褶皱→压槽与比例编辑→束带倒角→飘带挤出镜像实体化纵切弯弧→折痕，共 78 步 5 章）。
-- python tests/test_edits.py 测试不同边数、重复切割、单边倒角、无效命令、PIVOT/BEND/MODAPPLY 通用原语，以及步骤/章节 expect 的失败反例（选择数量不符、尺寸实测、不对称、字段非法、连通/边界/欧拉数/退化面/自相交拓扑契约）。python tests/test_primitives_stress.py 覆盖通用原语压力矩阵；python tests/test_tshirt_d.py 校验正式 T 恤 D 的 49 步/240 暂停点、拓扑与原生重放；python tests/test_topology_ops.py 端到端验证 DELETE_FACE / FILL 的网格、拓扑、封闭性与非法用法，以及 chapter expect 的 modifiers / rays 正反例；python tests/test_cage_surface.py 对比当前带回退的分格最近面投影与原全批次参考循环。python tests/test_course.py 测试独立构建与打包。build/<id>/output/<id>/topology.json 按步骤索引记录几何、选区和鼠标目标，stacks.json 记录每步各对象的修改器顺序。
+- python tests/test_edits.py 测试不同边数、重复切割、单边倒角、无效命令、PIVOT/BEND/MODAPPLY 通用原语，以及步骤/章节 expect 的失败反例（选择数量不符、尺寸实测、不对称、字段非法、连通/边界/欧拉数/退化面/自相交拓扑契约）。python tests/test_primitives_stress.py 覆盖通用原语压力矩阵；python tests/test_tshirt_d.py 校验正式 T 恤 D 的 49 步/240 暂停点、拓扑与原生重放；python tests/test_topology_ops.py 端到端验证 DELETE_FACE / FILL 的网格、拓扑、封闭性与非法用法，以及 chapter expect 的 modifiers / rays 正反例；python tests/test_cage_surface.py 对比当前带回退的分格最近面投影与原全批次参考循环。python tests/test_course.py 测试独立构建与打包。构建产物结构、preview 帧命名与画面验收见下节。
+
+## preview 产物与画面验收
+
+- `python studio.py preview <id>` 固定写入 `build/<id>/preview/`；`--dest`、`--version` 只适用于 `pack`，传给 `preview`/`frames`/`build` 会直接报选项错误。`--theme` 可用于 `preview`/`frames`/`build`。
+- 预览帧命名：`frame-NN.png` 中 `NN=0` 是片头；`NN=k`（1..步数）是第 k 步结束前 0.6 s 的定格；`NN=步数+1` 是片尾。N 步课程共 N+2 张，例如 31 步生成 `frame-00.png` .. `frame-32.png` 共 33 张，2 步生成 `frame-00..03` 共 4 张。`frames --frame` 使用从 0 开始的视频帧号，输出另写 `build/<id>/draft-frames/.../frame-000030.png`，不替代 preview。
+- 几何检查通过不等于画面合格：新 `ADD` 的 2 m 立方体会先盖住已有模型；`preview` 后要逐章至少打开一张 `frame-NN.png` 检查遮挡、取景和细节可见性。遮挡问题无法靠章节 `expect` 或 `topology.json` 发现。
+- 运行时依赖 `python -m pip install --group runtime`（Pillow、moderngl、numpy；PEP 735 需要 pip ≥ 25.1）。`preview`/`frames`/`build` 在启动 Blender 前预检这三个模块，缺失时直接报出 `missing Python runtime dependency` 和安装命令；单独运行 `engine/check.py` 缺 numpy 也会给出同样的安装提示。
+- `build/<id>/output/<id>/` 产物：`mesh.json` 为 `[meshes, snaps]`，`meshes` 按网格键存渲染行，`snaps` 第 0 项是空场景、之后每步一项对象变换表（每行 `[网格键, 位置, 旋转, 缩放, 对象名]`，共步数+1 项）；`wire.json` 按网格键存 `[顶点, 边, 三角面索引]`；`stacks.json` 第 0 项为空、之后每步记录各对象的修改器类型顺序；`topology.json` 长度等于步数，只记录编辑模式步骤（及 `CIRC`/`CRAD` 线框）的几何、选区和鼠标目标——纯物体模式步骤为 `null`，只有 `TOP`/`FRONT`/`PIVOT` 会沿用上一步的显示记录且不带 origins/triangles。纯物体模式课程的最终几何请重开 `model.blend` 实测包围盒，或看 `engine/check.py` 的章节 `expect`，不要靠 `topology.json`。
 
 ## 进阶建模命令：蝴蝶结案例
 

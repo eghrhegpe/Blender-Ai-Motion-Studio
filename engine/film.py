@@ -224,23 +224,17 @@ def frame(t,view=None):
  edit=info is not None
  selected=0 if done or edit else len(a)
  fabric=L.get('material')=='fabric'
- im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints,mats,fabric=fabric,reuse_live=True)
- if edit:overlay.paint(im,info,i,q,origin,vec)
- else:
-  rec=overlay.topo[i]
-  if op=='TAB' and rec:
-   # 编辑模式亮起的瞬间：物体模式下的线框（全部边高亮=已选中）
-   gpu.overlay(im,np.array(rec['v']),np.array(rec['e']),rec['f'],[[],list(range(len(rec['e']))),[]],'EDGE')
-  elif rec and rec.get('mode')=='WIRE' and not (op=='CIRC' and q<.85):
-   gpu.overlay(im,np.array(rec['v']),np.array(rec['e']),rec['f'],[[],list(range(len(rec['e']))) if not done else [],[]],'EDGE')
+ main_overlay=overlay.main_render_args(i,q,info,done)
+ im=gpu.render_terminal(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints,mats,
+                        fabric=fabric,overlay_args=main_overlay)
+ if edit:overlay.paint_inset(im,i,q,origin,vec)
  if magnifier_target:
   target=np.array(magnifier_target)
   off=np.array(vec(*target));scale=6
   perf.inc('film.magnifier')
   crop=(330,270,630,540)
-  detail=gpu.render(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[],None,mats,crop=crop,fabric=fabric,reuse_live=True)
-  mode,pts,edges,faces,sel=info
-  gpu.overlay(detail,pts,edges,faces,sel,mode,crop=crop)
+  detail=gpu.render_terminal(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[],None,mats,
+                             crop=crop,fabric=fabric,overlay_args=overlay.render_args(info))
   d=ImageDraw.Draw(im);x,y=np.array(origin)+off
   d.ellipse((x-17,y-17,x+17,y+17),outline='#ffb54e',width=2)
   d.line((x+17,y,626,383),'#ffb54e',2)

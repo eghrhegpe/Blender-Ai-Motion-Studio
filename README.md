@@ -25,7 +25,7 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 | --- | --- |
 | 学课程、跟练 | [知识中心](docs/LEARN.md) · [逐帧跟练](#逐帧跟练) · [查看与存放课程](#查看与存放课程) · [START.txt](docs/START.txt) |
 | 写或改课程 | [写一节课](#写一节课) · [命令参考](docs/COMMANDS.md) · [建模提示词](docs/MODELING.md) · [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md) |
-| 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [RenderPlan 布局契约与阶段 A/B 进展](docs/RENDER-PLAN.md) · [性能显微镜（性能哨兵）与复现](docs/PERFORMANCE.md) · [回归测试](#回归测试) · [贡献指南](.github/CONTRIBUTING.md) |
+| 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [RenderPlan 布局契约与阶段 A/B/C 进展](docs/RENDER-PLAN.md) · [性能显微镜（性能哨兵）与复现](docs/PERFORMANCE.md) · [回归测试](#回归测试) · [贡献指南](.github/CONTRIBUTING.md) |
 | 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](docs/CLOUD_DEV.md) · [素材出处](docs/SOURCES.md) · [静态站](docs/SITE.md) · [线上构建与发布](docs/RELEASE-CI.md) · [许可范围](docs/LICENSE-SCOPE.md) · [教学门户设计](docs/LEARNING-SITE.md) |
 | 找任何文档 | [文档索引与职责边界](docs/INDEX.md)：每份文档的职责、状态与事实源；写文档或搬文件前先查这里 |
 
@@ -82,7 +82,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 ### 写一节课
 
-建立 courses/block/block.json，目录名和文件名相同，使用英文字母、数字和短横线。保存为 UTF-8。新课程在 `courses/catalog.json` 的 `courses` 里补一条分类（`categories` 先定义 id），否则课程库会先归到「未分类」。下面是可直接运行的完整脚本。
+建立 courses/block/block.json，目录名和文件名相同，使用英文字母、数字和短横线。保存为 UTF-8。新课程在 `courses/catalog.json` 的 `courses` 里补一条分类（`categories` 先定义 id），否则课程库会先归到「未分类」。写课前先看[一轮通过的写课要点](docs/FIRST-PASS.md)：原语默认尺寸（`ADD` 2 m 立方体、`CYL` 半径 1/深 2、`TOR` 主 1/次 0.25、`PLANE` 2×2 m）与 `near` 统一归一化口径见[命令参考](docs/COMMANDS.md)；`preview` 固定输出到 `build/<id>/preview/`，每章至少打开一张帧检查遮挡。下面是可直接运行的完整脚本。
 
 ~~~json
 {
@@ -114,7 +114,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 | 课程 | 状态 | 入口 | 说明 |
 | --- | --- | --- | --- |
-| `tshirt-d` | 当前正式版 | `python studio.py build tshirt-d` · [报告](courses/tshirt-d/REPORT.md) | C 方法 + B2 造型，49 步 / 240 暂停点；闭合单壳、2.87 mm 壁厚。历史方案：[B](courses/tshirt-b/REPORT.md) · [B2](courses/tshirt-b2/REPORT.md) · [C](courses/tshirt-c/REPORT.md)。方法选型（何时整体弯曲、何时不选）：`courses/tshirt-d/selection.json` → 课程目录卡片入口 + 课程页顶部入口 + `#method-selection` 锚点；≤640px 自动改为纵向卡片；`tests/test_method_selection.py` 与 `courses/tshirt-d/tools/verify_selection_reading.py` 对账。专家判断卡（先判断→信号→决策→诊断，4 张卡覆盖第 3–6 章、15 条负样本 + 4 条组合变异）：`courses/tshirt-d/judgment.json`，共享声明式几何探头 `scripts/loop_probe.py`（`loops` 含左右袖口分离、有向环法线与面内主轴扭转，另有 `components`/`seam`/`waist`/`thickness`；判定严格区分 caught/survived/inconclusive），`python3 scripts/judgment_gate.py --course tshirt-d` 实测（`--survey` 跑无卡章节普查：7/7 有效实验被拦、1 个 inconclusive、0 存活），`tests/test_loop_probe.py` 与 `tests/test_judgment_cards.py` 对账。 |
+| `tshirt-d` | 当前正式版 | `python studio.py build tshirt-d` · [报告](courses/tshirt-d/REPORT.md) | C 方法 + B2 造型，49 步 / 240 暂停点；闭合单壳、2.87 mm 壁厚。历史方案：[B](courses/tshirt-b/REPORT.md) · [B2](courses/tshirt-b2/REPORT.md) · [C](courses/tshirt-c/REPORT.md)。方法选型（何时整体弯曲、何时不选）：`courses/tshirt-d/selection.json` → 课程目录卡片入口 + 课程页顶部入口 + `#method-selection` 锚点；≤640px 自动改为纵向卡片；`tests/test_method_selection.py` 与 `courses/tshirt-d/tools/verify_selection_reading.py` 对账。专家判断卡（先判断→信号→决策→诊断，4 张卡覆盖第 3–6 章、15 条负样本 + 4 条组合变异）：`courses/tshirt-d/judgment.json`，共享声明式几何探头 `scripts/loop_probe.py`（`loops` 含左右袖口分离、有向环法线与面内主轴扭转，另有 `components`/`seam`/`waist`/`thickness`；判定严格区分 caught/survived/inconclusive），`python3 scripts/judgment_gate.py --course tshirt-d` 实测（`--survey` 跑无卡章节普查：7/7 有效实验被拦、1 个 inconclusive、0 存活），`tests/test_loop_probe.py` 与 `tests/test_judgment_cards.py` 对账；后续探头扩展项（厚度分位数、seam 拓扑、Goblet 方向语义、6/6 补卡、AI 自动卡）已在报告 §13.8 记录为否决关闭，重启须带真实负样本。 |
 | `goblet` | 当前正式版 | `python studio.py preview goblet` · [说明](courses/goblet/README.md) | 35 步 FILL 薄壳花器；历史 cavity 基线见 [goblet_cavity](courses/goblet_cavity/README.md)。专家判断卡复用同一套通用探头（只声明 `courses/goblet/judgment.json`，不改 `loop_probe.py`）：`python3 scripts/judgment_gate.py --course goblet` 实测，2 个真实盲区均由通用 `loops` 探头拦住。 |
 | `lamp` | 当前正式版 | `python studio.py preview lamp` | 44 步蘑菇台灯 V3，`DELETE_FACE` 开口薄壳；见[拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md)。 |
 | `skirt` 等基础课 | 课程与命令案例 | `python studio.py build skirt` | 76 步百褶裙；命令对照与其它基础原语见[命令参考](docs/COMMANDS.md)。 |
@@ -132,7 +132,7 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 
 把 `cup` 换成 `skirt` 可重放百褶裙。不需要课程 JSON、仓库、Node.js、FFmpeg 或另外安装的 Python 包。脚本内嵌生成时的课程和现有建模引擎，不重新实现一份操作解释器。从新开的 Blender 后台进程执行；不要在正在编辑的 Blender 窗口运行。输出目录必须不存在，回放失败不会替换已有成品。
 
-输出包含可编辑的 `model.blend`、逐步几何和选区记录 `mesh.json`、`wire.json`、`topology.json`，以及带实际 Blender 版本和输入摘要的 `replay.json`。如果留下 `.incomplete`，不要使用那份未完成的目录。这个入口验证几何重放，不代替视频、跟练页验收，也不保证对应的 Blender 界面快捷键、选区初始锚点及参数完全等价。
+输出包含可编辑的 `model.blend`、逐步几何和选区记录 `mesh.json`、`wire.json`、`topology.json`（纯物体模式步骤为 `null`，结构见[命令参考](docs/COMMANDS.md)），以及带实际 Blender 版本和输入摘要的 `replay.json`。如果留下 `.incomplete`，不要使用那份未完成的目录。这个入口验证几何重放，不代替视频、跟练页验收，也不保证对应的 Blender 界面快捷键、选区初始锚点及参数完全等价。
 
 `python tests/test_native_replay.py --blender <路径> --other-blender <第二版路径>` 对照原生导出与独立重放，核对两课的各步几何、选区身份和重新打开成品后的对象；顶点坐标按 5e-6 m 容差做多重集匹配（吸收 Blender 求值约 1 ULP 的浮点抖动），选区和材质计数保持精确，不把顶点索引、三角剖分顺序或 `.blend` 字节作为跨版一致性的标准。
 
@@ -149,7 +149,7 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
     python studio.py build chair
     python studio.py pack chair --version V14.1
 
-把 chair 换成 cup 即可构建杯子。preview 重新导出并在 build/<id>/preview/ 生成封面、每步结束帧和片尾。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。加 `--share` 会额外生成每步与整课合并版 GIF/WebP 及竖屏短片，见「分享素材」。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
+把 chair 换成 cup 即可构建杯子。`preview` 固定写入 `build/<id>/preview/`，生成 `frame-00.png`（片头）到 `frame-(步数+1).png`（片尾），N 步共 N+2 张，中间 `frame-k.png` 是第 k 步结束前 0.6 s 的定格（31 步 → `frame-00..32` 共 33 张）；`--dest`、`--version` 只用于 `pack`，传给 preview/build/frames 会直接报错。预览前建议先 `python -m pip install --group runtime`；缺少 numpy/Pillow/moderngl 时 CLI 会直接给出安装命令，不会再等 Blender 跑完才报 traceback。几何检查通过后仍要逐章打开预览帧检查遮挡。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。加 `--share` 会额外生成每步与整课合并版 GIF/WebP 及竖屏短片，见「分享素材」。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
 
 只检查几帧时可运行 `python studio.py frames skirt --frame 30 3000 5675`（0 起算、30 fps）。图像与成片共用原分辨率和转场，不编码视频。首次先导出与校验；只改课程、章节、步骤标题或片头片尾文字，再运行会复用已经验证的草稿快照和取景。建模指令、其他课程字段或引擎变化会重新生成。PNG 在 `build/<课程>/draft-frames/`，不会替换正式构建或用于 `pack`。同目录的 `frames.json` 记录渲染器、选中帧的出图和 PNG 写入耗时、原始 RGB 摘要，方便用相同帧号复测；不把这组样本外推成整课耗时。
 

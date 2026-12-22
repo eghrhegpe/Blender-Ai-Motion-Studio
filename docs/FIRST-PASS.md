@@ -1,0 +1,47 @@
+# 一轮通过的写课要点
+
+[项目首页](../README.md) · [命令参考](COMMANDS.md) · [通用建模提示词](MODELING.md) · [文档索引](INDEX.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
+
+本页只记**一轮写课（从空目录到 `preview` + 原生重放通过）最容易卡住的硬口径**。来源：2026-12-22 写 `courses/shelf`（三层开放书架）实跑中反复确认的点；命令细节仍以 [COMMANDS.md](COMMANDS.md) 为准。
+
+## 几何口径速查
+
+| 事实 | 口径（正文没直说的部分） |
+| --- | --- |
+| 原语默认尺寸 | `ADD` 立方体边长 **2 m**（所以 `S X 0.24` 得到宽 0.48 m）；`CYL` 半径 1、深 2；`TOR` 主 1、次 0.25；`CIRC` 半径 1；`PLANE` 2 m |
+| 缩放轴心 | 物体模式 `S/G/R` 以物体原点为准，原点在几何中心：`ADD` 后几何中心在原点，落地要 `G Z 高度/2` |
+| `near` 坐标 | **所有**选择器（`VERT`/`EDGE`/`FACE`/`BOUNDARY`/`CUT`/`LOOP`）统一是局部包围盒归一化 `[-1,1]`。`cup.json` 里 `CUT near [0.382683,-0.92388,0]` 看着像实际坐标，其实是 r=1 圆柱归一化后与坐标重合，不是另一套口径 |
+| 倒角前置 | `BEVEL` 要求单位缩放 → 先 `APPLY`；宽度小于相邻面间距一半 |
+| 复制继承 | `D` 复制整个物体（含已做倒角与修改器）→ **先精修一块再复制**，比逐块精修省一半步骤 |
+
+## 画面陷阱（geometry OK ≠ 画面合格）
+
+| 陷阱 | 做法 |
+| --- | --- |
+| 新 `ADD` 的 2 m 坯体会把已有模型整块盖住 | 先 `G` 移到旁边加工，最后 `G` 移回（`nightstand` 顶板/抽屉、`shelf` 背板先例） |
+| 取景按整体包围盒自动 fit，毫米级细节在整景里极小 | 无法手动局部放大；靠放大镜面板展示，别在 `result` 里承诺「看清倒角」 |
+| `preview` 校验通过不代表教学合格 | **每章至少打开一张 `preview/frame-NN.png`**；遮挡问题只有看图才能发现 |
+
+## 产物与验证
+
+| 项 | 口径 |
+| --- | --- |
+| 工作目录 | `build/<course>/preview`。`--dest`、`--version` 只适用于 `pack`；传给 `preview`/`build`/`frames` 会直接报错，不再静默忽略 |
+| preview 帧 | `frame-NN.png`：`NN=0` 片头；`NN=k` 是第 k 步结束前 0.6 s 的定格；`NN=步数+1` 片尾。N 步共 N+2 张（31 步 → `frame-00..32` 共 33 张） |
+| 依赖 | 先 `python -m pip install --group runtime`（Pillow、moderngl、numpy）；`preview`/`frames`/`build` 启动前会预检并直接报安装命令，`engine/check.py` 缺 numpy 也会给同样提示 |
+| 几何产物 | `mesh.json` = `[meshes, snaps]`：`snaps` 第 0 项为空场景、之后每步一项（共步数+1）；`wire.json` 按网格键存顶点/边/三角面；`stacks.json` 第 0 项为空、之后每步一项；完整结构见 [COMMANDS.md](COMMANDS.md) |
+| `topology.json` | 只记编辑模式选区；纯物体模式课程整份是 `null`，别拿它验最终几何 |
+| 最终几何验证 | 原生重放后用 Blender 重开 `model.blend` 实测包围盒：脚本把结果写 JSON 文件再读，装了插件的 Blender 会刷屏 stdout |
+| 原生重放 | `--out` 脚本与 `--output` 目录都必须不存在（先删）；Blender 两次调用都带 `--python-exit-code 1` |
+| 新课程登记 | `courses/catalog.json` 的 `courses` 补分类条目；新 `.md` 要在 [INDEX.md](INDEX.md) 挂链，`tests/test_docs.py` 是门禁 |
+
+## 本轮验证过的命令序列
+
+```sh
+python -m pip install --group runtime
+python studio.py preview <id> --blender <blender.exe>          # 产物在 build/<id>/preview
+python engine/native_replay.py courses/<id>/<id>.json --out build/<id>-replay.py
+rm -rf build/<id>-native
+blender -b --factory-startup --python-exit-code 1 \
+  --python build/<id>-replay.py -- --output build/<id>-native
+```

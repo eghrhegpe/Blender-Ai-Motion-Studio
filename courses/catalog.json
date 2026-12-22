@@ -30,6 +30,9 @@
     "lamp": {
       "category": "furniture"
     },
+    "shelf": {
+      "category": "furniture"
+    },
     "cup": {
       "category": "vessel"
     },

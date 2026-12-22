@@ -1271,7 +1271,7 @@
       44
      ],
      "font_size": 22.05,
-     "notes": "viewer.css: header{height:82px;gap:24px}; ≤950px 变 60px 并隐藏英文眉题"
+     "notes": "viewer.css: header{height:var(--layout-header-h);gap:var(--layout-header-gap)}; ≤950px 变 60px 并隐藏英文眉题"
     },
     "demo_video": {
      "rect": [
@@ -1287,7 +1287,7 @@
       240,
       135
      ],
-     "notes": "viewer.css: .pair{grid-template-columns:1fr 1fr;gap:16px}; video aspect-ratio:16/9"
+     "notes": "viewer.css: .pair{grid-template-columns:1fr 1fr;gap:var(--layout-pair-gap)}; video aspect-ratio:var(--layout-stage-aspect)"
     },
     "model_stage": {
      "rect": [
@@ -1303,7 +1303,7 @@
       240,
       135
      ],
-     "notes": "viewer.css: .stage{aspect-ratio:16/9}; ≤950px 两列 stack 为单列"
+     "notes": "viewer.css: .stage{aspect-ratio:var(--layout-stage-aspect)}; ≤950px 两列 stack 为单列"
     },
     "operation_bar": {
      "rect": [
@@ -1320,7 +1320,7 @@
       36
      ],
      "font_size": 15,
-     "notes": "viewer.css: .bar{min-height:50px;padding-block:6px}; 按钮 flex-wrap"
+     "notes": "viewer.css: .bar{min-height:var(--layout-bar-min-h);padding:var(--layout-bar-pad-y) var(--layout-bar-pad-x)}; 按钮 flex-wrap"
     },
     "timeline_scrub": {
      "rect": [
@@ -1336,7 +1336,7 @@
       240,
       16
      ],
-     "notes": "viewer.css: #scrub{width:100%;margin:17px 0}"
+     "notes": "viewer.css: #scrub{width:100%;margin:var(--layout-scrub-margin)}"
     },
     "transport_controls": {
      "rect": [
@@ -1353,7 +1353,7 @@
       36
      ],
      "font_size": 15,
-     "notes": "viewer.css: .controls{display:flex;flex-wrap:wrap}"
+     "notes": "viewer.css: .controls{display:flex;flex-wrap:wrap;gap:var(--layout-controls-gap)}"
     },
     "step_catalog": {
      "rect": [
@@ -1369,7 +1369,7 @@
       320,
       60
      ],
-     "notes": "viewer.css: aside{display:flex;overflow:auto;margin:22px 0 12px}"
+     "notes": "viewer.css: aside{display:flex;gap:var(--layout-aside-gap);overflow:auto;margin:var(--layout-aside-margin)}"
     },
     "footer": {
      "rect": [
@@ -1412,7 +1412,7 @@
   "master_video": "9bd685ea27f9be918bf697dc16a409748e34d15b01d1d702a51b62a6ff82fa9d",
   "share_compact": "22f905ff4fd7c48fcaf88fad8e3c453bd59c54b7f698410842e954ee87c6ef72",
   "share_vertical": "9f37f59bc3b27d7bce99e9b47672ae3770f1af8ad280a163d1b2417daf195649",
-  "web_player": "9e65969ae9a03a4f9f5c3583cd65f6d44046e2ce2c515256712b5d4c43133626"
+  "web_player": "f2350398127e500da495ff027bfe1833fe3c2f590a43e7e9d1df8cff2cc5f42b"
  },
  "golden": {
   "master_video": {

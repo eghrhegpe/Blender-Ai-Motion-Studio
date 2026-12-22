@@ -873,3 +873,174 @@ def op_hud_layout(step, cue, measure, plan=None):
         status_font_size=_fit_raw_font(status, 15, 11, limit, measure, False),
         confirm=confirm,
     )
+
+# ============================================================================
+# Phase C: web player layout contract (CSS variables + static fallback regions).
+# The page keeps its DOM/CSS/JS interaction; page.py injects the CSS variables
+# produced here and viewer.css consumes them via var(--layout-*).
+# ============================================================================
+
+WEB_LAYOUT_FACTS = {
+    "id": "web-player-responsive",
+    "reference_width": 1440,
+    "reference_height": 1000,
+    "max_page_width": 1900,
+    "page_padding_x": "3vw",
+    "base_font_px": 15,
+    "breakpoints": {"stack": 950, "compact": 550},
+    "header_height": 82,
+    "header_compact_height": 60,
+    "header_gap": 24,
+    "header_mobile_gap": 6,
+    "pair_gap": 16,
+    "section_radius": 13,
+    "bar_min_height": 50,
+    "bar_padding_x": 16,
+    "bar_padding_x_compact": 9,
+    "bar_padding_y": 6,
+    "controls_gap": 10,
+    "controls_gap_compact": 5,
+    "button_padding": "10px 14px",
+    "button_padding_compact": "7px",
+    "stage_aspect": "16/9",
+    "scrub_margin": "17px 0",
+    "aside_gap": 9,
+    "aside_margin": "22px 0 12px",
+}
+
+
+def web_layout_facts():
+    """Return a copy of the responsive web layout tokens (pure data)."""
+    facts = dict(WEB_LAYOUT_FACTS)
+    facts["breakpoints"] = dict(WEB_LAYOUT_FACTS["breakpoints"])
+    return facts
+
+
+def web_player_fallback_regions():
+    """Static fallback facts for the web player at the 1440px reference width.
+
+    The collector may overlay real measured boxes; these fallbacks let the
+    contract and tests validate without launching a browser.
+    """
+    return {
+        "header": {
+            "rect": [43.2, 0, 1353.6, 82], "priority": "P2",
+            "overflow": "wrap", "content": "站点标题、课程标题、播放设置、步骤跳转、总进度",
+            "min_size": [320, 44], "font_size": 22.05,
+            "notes": "viewer.css: header{height:var(--layout-header-h);gap:var(--layout-header-gap)}; ≤950px 变 60px 并隐藏英文眉题",
+        },
+        "demo_video": {
+            "rect": [44.2, 133, 666.8, 375.1], "priority": "P0",
+            "overflow": "clip", "content": "操作演示视频（共享时间轴驱动）",
+            "min_size": [240, 135],
+            "notes": "viewer.css: .pair{grid-template-columns:1fr 1fr;gap:var(--layout-pair-gap)}; video aspect-ratio:var(--layout-stage-aspect)",
+        },
+        "model_stage": {
+            "rect": [729, 133, 666.8, 375.1], "priority": "P0",
+            "overflow": "clip", "content": "三维跟练视口（Canvas / Three.js）",
+            "min_size": [240, 135],
+            "notes": "viewer.css: .stage{aspect-ratio:var(--layout-stage-aspect)}; ≤950px 两列 stack 为单列",
+        },
+        "operation_bar": {
+            "rect": [43.2, 82, 668.8, 51], "priority": "P2",
+            "overflow": "wrap", "content": "左：操作演示/时钟；右：自动聚焦/前/后/单独看/线框/复位",
+            "min_size": [220, 36], "font_size": 15,
+            "notes": "viewer.css: .bar{min-height:var(--layout-bar-min-h);padding:var(--layout-bar-pad-y) var(--layout-bar-pad-x)}; 按钮 flex-wrap",
+        },
+        "timeline_scrub": {
+            "rect": [43.2, 526.1, 1353.6, 16], "priority": "P1",
+            "overflow": "clip", "content": "共享时间轴（拖动/逐帧）", "min_size": [240, 16],
+            "notes": "viewer.css: #scrub{width:100%;margin:var(--layout-scrub-margin)}",
+        },
+        "transport_controls": {
+            "rect": [43.2, 559.1, 1353.6, 42], "priority": "P1",
+            "overflow": "wrap", "content": "播放控制、速度、当前步骤、按键序列", "min_size": [320, 36],
+            "font_size": 15,
+            "notes": "viewer.css: .controls{display:flex;flex-wrap:wrap;gap:var(--layout-controls-gap)}",
+        },
+        "step_catalog": {
+            "rect": [43.2, 623.1, 1353.6, 78], "priority": "P2",
+            "overflow": "wrap", "content": "章节与步骤目录（横向滚动）", "min_size": [320, 60],
+            "notes": "viewer.css: aside{display:flex;gap:var(--layout-aside-gap);overflow:auto;margin:var(--layout-aside-margin)}",
+        },
+        "footer": {
+            "rect": [43.2, 713.1, 1353.6, 26], "priority": "P3",
+            "overflow": "wrap", "content": "操作提示与免责声明", "min_size": [240, 24], "font_size": 15,
+            "notes": "viewer.css: footer{line-height:2;margin-bottom:18px}",
+        },
+        "played_settings_panel": {
+            "rect": [43.2, 185, 1353.6, 168], "priority": "P2", "overflow": "wrap",
+            "content": "播放设置弹层（显示字号/高对比/隐藏提示/速度），默认 hidden",
+            "min_size": [320, 120], "font_size": 15,
+            "notes": "viewer.css: .settings grid auto-fit minmax(190px,1fr); 测量时不占布局高度",
+        },
+    }
+
+
+def web_layout_spec():
+    """Static responsive-web LayoutSpec (fallback reference geometry)."""
+    facts = web_layout_facts()
+    return {
+        "schema": SCHEMA,
+        "id": facts["id"],
+        "surface": "web_player",
+        "canvas": {"w": facts["reference_width"], "h": facts["reference_height"]},
+        "theme": "lesson.meta.json theme (CSS variables)",
+        "source": "engine/page.py, engine/viewer.css, engine/presentation.py",
+        "notes": "Web 布局由 CSS grid/flex + 950/550px 媒体查询解析；CSS 变量由 render_plan.web_layout_css() 生成。",
+        "metadata": {
+            "breakpoints": facts["breakpoints"],
+            "tokens": {k: facts[k] for k in (
+                "max_page_width", "page_padding_x", "base_font_px", "header_height",
+                "header_compact_height", "header_gap", "header_mobile_gap", "pair_gap",
+                "section_radius", "bar_min_height", "bar_padding_x", "bar_padding_x_compact",
+                "bar_padding_y", "controls_gap", "controls_gap_compact", "button_padding",
+                "button_padding_compact", "stage_aspect", "scrub_margin", "aside_gap",
+                "aside_margin")},
+        },
+        "regions": web_player_fallback_regions(),
+    }
+
+
+def web_layout_plan():
+    return resolve(web_layout_spec())
+
+
+def web_layout_css(facts=None):
+    """Render the web layout tokens as :root CSS variables + breakpoint overrides."""
+    f = facts or WEB_LAYOUT_FACTS
+    px = lambda value: f"{value:g}px" if isinstance(value, (int, float)) else str(value)
+    bp = f["breakpoints"]
+
+    def rule(items):
+        return "".join(f"{name}:{value};" for name, value in items)
+
+    base = [
+        ("--layout-page-max", px(f["max_page_width"])),
+        ("--layout-page-pad-x", f["page_padding_x"]),
+        ("--layout-header-h", px(f["header_height"])),
+        ("--layout-header-gap", px(f["header_gap"])),
+        ("--layout-pair-gap", px(f["pair_gap"])),
+        ("--layout-section-radius", px(f["section_radius"])),
+        ("--layout-bar-min-h", px(f["bar_min_height"])),
+        ("--layout-bar-pad-x", px(f["bar_padding_x"])),
+        ("--layout-bar-pad-y", px(f["bar_padding_y"])),
+        ("--layout-controls-gap", px(f["controls_gap"])),
+        ("--layout-button-pad", f["button_padding"]),
+        ("--layout-stage-aspect", f["stage_aspect"]),
+        ("--layout-scrub-margin", f["scrub_margin"]),
+        ("--layout-aside-gap", px(f["aside_gap"])),
+        ("--layout-aside-margin", f["aside_margin"]),
+    ]
+    tablet = [
+        ("--layout-header-h", px(f["header_compact_height"])),
+        ("--layout-bar-pad-x", px(f["bar_padding_x_compact"])),
+        ("--layout-controls-gap", px(f["controls_gap_compact"])),
+        ("--layout-button-pad", f["button_padding_compact"]),
+    ]
+    mobile = [("--layout-header-gap", px(f["header_mobile_gap"]))]
+    return (
+        f":root{{{rule(base)}}}"
+        f"@media(max-width:{px(bp['stack'])}){{:root{{{rule(tablet)}}}}}"
+        f"@media(max-width:{px(bp['compact'])}){{:root{{{rule(mobile)}}}}}"
+    )

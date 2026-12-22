@@ -34,6 +34,7 @@
 | --- | --- | --- |
 | [COMMANDS.md](COMMANDS.md) | 当前手册 | 课程 JSON、`expect` 契约、编辑模式（环切/倒角）、通用原语与蝴蝶结/百褶裙案例的详细命令参考 |
 | [MODELING.md](MODELING.md) | 当前手册 | 写给 AI 的建模提示词与几何意图约定 |
+| [FIRST-PASS.md](FIRST-PASS.md) | 当前手册 | 一轮写课通过的硬口径：原语默认尺寸、`near` 归一化、preview 产物与验证入口 |
 | [COURSE-PACING.md](COURSE-PACING.md) | 发布记录快照 | 各版本发布时的播放时长、帧数与分享素材体积；不代表当前实时指标 |
 | [COURSE-REUSE-AUDIT.md](COURSE-REUSE-AUDIT.md) | 历史快照（`e2c13db`） | 当时 7 门课程的复用审计与契约缺口；新增课程未纳入 |
 | [courses/tshirt-d/REPORT.md](../courses/tshirt-d/REPORT.md) | 当前事实源 | T 恤正式版 D：49 步方案、拓扑验收、构建/打包/浏览器/原生重放结果 |
@@ -55,7 +56,7 @@
 | 文档 | 状态 | 职责 |
 | --- | --- | --- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 当前事实源 | 引擎分层、模块边界、课程源与产物边界 |
-| [RENDER-PLAN.md](RENDER-PLAN.md) | 当前手册 | RenderPlan 布局契约、阶段 A 三端布局事实普查、阶段 B 主视频/分享接入与像素等价证据、黄金帧基线、优先级与复现命令 |
+| [RENDER-PLAN.md](RENDER-PLAN.md) | 当前手册 | RenderPlan 布局契约、阶段 A 三端布局事实普查、阶段 B 主视频/分享接入、阶段 C WebAdapter 布局契约与像素/盒模型等价证据、黄金帧基线、优先级与复现命令 |
 | [PERFORMANCE.md](PERFORMANCE.md) | 当前手册 | 性能显微镜当前契约、计数器、L0/L1 运行方式与未解决风险 |
 | [PERFORMANCE-LOG.md](PERFORMANCE-LOG.md) | 历史快照（2026-12-22） | 性能优化动机、多轮实测记录与真实裙课案例；新实测按日期追加到末尾 |
 | [GEO_HARDENING.md](GEO_HARDENING.md) | 变更交接快照 | 几何证据系统通用化 A/B/C 三路：共享 L1/L2 测量引擎、跨课程自动变异、阈值无关口沿分类与体积采样实验 |

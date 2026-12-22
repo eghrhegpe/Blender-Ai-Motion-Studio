@@ -8,9 +8,9 @@ from course_lock import LockHeld, course_lock
 cli = argparse.ArgumentParser()
 cli.add_argument("action", choices=["preview","frames","build","pack"])
 cli.add_argument("course", metavar="COURSE")
-cli.add_argument("--version")
+cli.add_argument("--version", help="pack only: release version such as V11 or V11.1")
 cli.add_argument("--frame", nargs="+", type=int, help="frames only: zero-based movie frame numbers")
-cli.add_argument("--dest", type=Path, default=root/"releases")
+cli.add_argument("--dest", type=Path, help="pack only: release directory (default: <repo>/releases)")
 cli.add_argument("--blender")
 cli.add_argument("--share", nargs="?", const="all", choices=["all","gif","vertical"],
                  help="build only: also render share derivatives (per-step and merged full-lesson GIF/WebP strips, per-step and merged 1080x1920 vertical clips)")
@@ -27,6 +27,12 @@ if args.share and args.action!="build":
     cli.error("--share only applies to build")
 if args.theme and args.action=="pack":
     cli.error("--theme only applies to preview, frames or build")
+if args.dest is not None and args.action!="pack":
+    cli.error("--dest only applies to pack")
+if args.version is not None and args.action!="pack":
+    cli.error("--version only applies to pack")
+if args.blender is not None and args.action=="pack":
+    cli.error("--blender only applies to preview, frames or build")
 THEME_SPEC=None
 if args.theme:
     try:
@@ -39,6 +45,13 @@ if args.action == "frames":
         cli.error("frames requires unique nonnegative --frame indices")
 elif args.frame is not None:
     cli.error("--frame only applies to frames")
+if args.action != "pack":
+    import importlib.util
+    missing = [package for module, package in (("numpy", "numpy"), ("PIL", "Pillow"), ("moderngl", "moderngl"))
+               if importlib.util.find_spec(module) is None]
+    if missing:
+        cli.error("missing Python runtime dependency: %s. Install with: python -m pip install --group runtime "
+                  "(or python -m pip install Pillow moderngl numpy)" % ", ".join(missing))
 base=root/"build"/args.course
 published=base/"output"/args.course
 work=base if args.action=="pack" else base/("preview" if args.action=="preview" else Path("runs")/f"{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}")
@@ -340,7 +353,7 @@ def pack():
     import re
     if not re.fullmatch(r"V[0-9]+(?:[.][0-9]+)*", args.version or ""):
         cli.error("Use --version V11 or V11.1")
-    target = args.dest/(args.course+"-"+args.version)
+    target = (args.dest or root/"releases")/(args.course+"-"+args.version)
     if target.exists():
         cli.error("Release already exists, choose a new version")
     try:

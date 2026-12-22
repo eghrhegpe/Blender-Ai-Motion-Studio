@@ -413,3 +413,75 @@ build 的渲染阶段占总墙钟 95.5%。进程树 RSS 每 0.3 秒采样，buil
 两份有声成片逐字节相同（SHA256 `435c0f371b74876c234bdad9bd564f4f8b903e207666b99baeb79eccfb5bcd79`），两份静音成片亦逐字节相同（`8e7c0aa4f6c14c1cc5a9d65be391b470765f9b740eabb6359e33bd0f842658d4`）。测试命令见 PERFORMANCE.md；未验证物理 GPU/Windows 等其他后端的墙钟。
 
 补充未编码像素验收：使用现有 `cut.py --movie-frames`，同一冻结花器 29/29 帧、裙课 24/24 帧 RGB SHA256 与旧版一致；合成负控在旧版确实失败。
+
+### R21 封闭场景联合 RGB / Overlay 试验（独立分支，默认关闭）
+
+基于 a6a758ac。A（R20）只省无 Overlay 的场景，整片未达到预期，因此不纳入通用延迟深度状态机。假设从零设计，渲染器应显式拥有一个完整的消费者计划：同一个主视口最多一条叠加；细节视口独立；CPU inset 在合成图之后执行。四个问题：能否完全删除无消费者的 GL 工作？能否用原有精确键证明而不是猜测？通用调用者怎样保持共享深度？删除绘制是否真的能缩短真实完整轨迹？
+
+`render_terminal` 仅接受完整零/一 Overlay 命令；原 RGB 与原始精度 Overlay 图层必须同时精确命中（无叠加时仅需 RGB）。命中直接返回新 RGB 与原 Pillow 直 alpha 合成；未知、不匹配、超过容量或关开关即走普通 eager render + overlay。终端结束不暴露深度；再次通用 Overlay 必须先成功渲染，异常不保留可用键。不改变几何、影像尺寸、帧率、画质或音轨。默认 `MOTION_STUDIO_TERMINAL_FRAME=0`；不接受通用 pending depth recipe，不扩容缓存。
+
+重新以 Blender 4.3.2 导出并核对三课几何，冻结课件、相机轨迹和四个快照文件。全序列无绘制普查（缓存策略与精确键不变，非实际速度）：
+
+| 课程 | 成片帧 | 场景请求 | RGB 无 overlay | RGB + 精确单次 overlay | 终端候选 | RGB 命中但 overlay miss |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 杯 | 1828 | 1146 | 86 | 309 | 395 | 7 |
+| 花器 | 3096 | 1437 | 63 | 207 | 270 | 0 |
+| 裙 | 5717 | 3750 | 400 | 1408 | 1808 | 19 |
+
+三课每个场景至多一个 Overlay 消费者；裙课 1808 个候选同样具有材质绘制。完整杯课同构建、同机 EGL llvmpipe，单进程顺序新进程观测 A/A/B/B（相同候选源，A 关开关，B 开开关，未编码；RGB SHA-256 另计时）。
+
+| | A1 | A2 | B1 | B2 |
+| --- | ---: | ---: | ---: | ---: |
+| 画面生产 s | 66.346 | 71.171 | 75.496 | 74.965 |
+| 轨迹墙钟 s（含原始RGB哈希） | 72.060 | 76.783 | 81.610 | 81.199 |
+| 场景深度构建 | 1146 | 1146 | 751 | 751 |
+| Overlay 实际栅格化 | 687 | 687 | 378 | 378 |
+| 原 RGB/Overlay readback | 744/378 | 744/378 | 744/378 | 744/378 |
+
+全 1828 帧 concatenated RGB SHA256 一致：`ebe8fde839164cb3248358327d5dc4e6d77da9baa51584dfeddaa596e848bce8`。A/A 已有约 7% 生产时间跨度，B 两次均慢于 A 两次（生产中位 68.758→75.231 s，+9.41%）。因此不能结论为优化成功。无编码轨迹也不替代完整成片效果和耗时。三门课的实际 GPU 绘制次数须分别验证，不能把普查计数算实测。
+
+57 项专项测试通过：实际 EGL joint/crop/disabled/故障/新 eager 场景，计划 CUT/WIRE/TAB/inset，性能契约；修复主题字体间接缓存导致的既有故障注入误测；针对旧缓存独立测试，显式关闭新的终端开关以保持隔离，不放宽原断言。全套 Blender 生产、硬件 GPU 与 Windows 未验收。
+
+复现（在 Blender 已导出并由 `check.py` 写好 `.camera-track.npy` 的独立课程目录下，每次新进程串行运行；两份输出路径不能相同）：
+
+```sh
+export MOTION_STUDIO_GL_BACKEND=egl EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LP_NUM_THREADS=2 PYTHONHASHSEED=0 MOTION_STUDIO_COLOR_CACHE=1 MOTION_STUDIO_OVERLAY_CACHE=1
+python /path/to/repo/perf/bench_render_dependency.py cup.json --track read --overlays --json census.json
+MOTION_STUDIO_TERMINAL_FRAME=0 python /path/to/repo/perf/bench_render_trace.py cup.json --json trace-A.json
+MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py cup.json --json trace-B.json
+# 在仓库根目录
+MOTION_STUDIO_TERMINAL_FRAME=1 python -m unittest tests.test_terminal_render tests.test_overlay_plan tests.test_perf_contract tests.test_render_dependency tests.test_perf_verdict
+```
+
+**原 master vs 实验的截图复验**：`cut.py --movie-frames` 按普查各类代表帧前后及固定等距采样，杯 74、花器 66、裙 74（共 214）全部 RGB SHA256 一致。冻结文件汇总校验前后通过，无减少帧率/分辨率/画质。
+
+**完整裙课无编码轨迹同机单次 A/B（与杯课同候选开关）**：全部 5717 帧 1440×810 RGB 按序 SHA256 `5043c73c3c77468398cf0ba6a704f68bf92d3e12b428a044400bc934f9b0d974` 相同，中途每 300 帧哈希也相同；6 份冻结输入完全相同（其中新的 mesh SHA256 `8608359c8de91f87c15b219e269697b3c9c6e87c77674d5e344cfbe266b1c543`，相机 `4f5607f5b4c8017cd21547aa912399a2e3827fda61c6688f0b5252e359988537`）。
+
+| 指标 | A | B |
+| --- | ---: | ---: |
+| 画面生产 s | 240.679 | 190.621 |
+| 轨迹墙钟含原始 RGB 哈希 s | 258.857 | 208.425 |
+| 场景深度构建 | 3750 | 1942 |
+| 材质绘制 | 3747 | 1939 |
+| Overlay 栅格化 | 2959 | 1551 |
+| 终端命中 / 其中联合 Overlay | 0/0 | 1808/1408 |
+| 全屏着色/Overlay 实际读回 | 1923/1551 | 1923/1551 |
+| 峰值 RSS KiB | 689604 | 690152 |
+
+画面生产 −20.80%，轨迹墙钟 −19.48%；单次 A/B 非置信区间，且不含编码。与杯课两次反慢形成明确的工作负载差异；不能全局默认启用。真实有声/静音成片 A/B 及质量验证是下一道门禁。
+
+**完整裙课成片复验**（同六份冻结输入、同一候选源，开关 0/1，各单次串行；同步 FFmpeg，EGL llvmpipe，30 fps、1440×810，统计不含 Blender/网页/pack）：
+
+| 指标 | A 关闭 | B 开启 |
+| --- | ---: | ---: |
+| render.py 完整墙钟 s | 258.161 | 222.093 |
+| 画面生产 s | 226.617 | 192.324 |
+| 写编码器 s | 21.219 | 20.069 |
+| 场景深度构建 / 材质 | 3750/3747 | 1942/1939 |
+| Overlay 栅格化 | 2959 | 1551 |
+
+成片墙钟节省 36.068 s（−13.97%），画面生产 −15.13%。两种成品逐字节比较（`cmp`）均一致：有声 MP4 SHA256 `cdfb6e2103c785e2ca4dd3d0757446e6653b8b32e22a6d7d933c2c860af32e6f`，静音 MP4 SHA256 `05fcef39aa8ff0018a9ecc2b0b174fae7ae26e8da75ef5f07af10deee454b22f`；两端 ffprobe count_frames H.264 5717 帧，含音轨 AAC 8933 帧，静音无音轨。6 份冻结输入结束复核一致。此数据支持重型裙课的显式可选模式，不支持全局默认加速（杯课反例）。单次成片两臂，另有完整未编码 A/B 作交叉证据，仍不替代硬件 GPU / Windows 或更广泛课程验证。
+
+成片复现：创建两个独立目录，各放同一课件与冻结的 `.camera-track.npy`、`output/skirt/{mesh,topology,wire,stacks}.json`。沿用上面环境变量，分别执行 `MOTION_STUDIO_RUN_TRACK=read MOTION_STUDIO_RENDER_STATS=1 MOTION_STUDIO_ENCODER_OVERLAP=0 MOTION_STUDIO_TERMINAL_FRAME=0 python /path/to/repo/engine/render.py skirt.json`（另一目录末项开关为 1）；对两个 `output/skirt/lesson.mp4` 和 `silent.mp4` 分别 `cmp`，用 `ffprobe -v error -count_frames -show_entries stream=codec_name,codec_type,nb_read_frames,width,height,r_frame_rate -of json FILE` 核对流。
+
+**合入前复审与最新布局集成**：网页版独立只读审核确认重型课程显式可选有价值，并提出普通 Overlay 部分写入后失败、eager→reset→overlay 的深度契约缺口。新真实 EGL 反例在旧候选失败（重置后仍能叠加），修正为重置和失败一律关闭深度代、新成功普通渲染才开放。资源身份代理替换 pmat/depth/overlay shader/framebuffer 也不得联合命中。针对 `1fe19ef` RenderPlan Phase B 重新隔离集成，仅替换片头/片尾 GPU 调用，保留全部布局改动；最新原版 vs 集成候选三门课再抽 74/66/74 帧，全 RGB 哈希一致，专项开关 0/1 各 59 项通过，RenderPlan 独立 21 项、fast 核心 292 项、文档及站点审计通过。将独立 RenderPlan golden 与 perf fixture 混在同一 Python 进程时曾出现 compact hash 差异，按原测试入口独立运行即通过，未修改 golden 或放宽断言。上述 258.16→222.09 s 及完整 MP4 证据来自实验基线 a6a758a 的同代码开关对照，非最新布局提交整片再测。后续 a336e02 仅新增课件与发布/文档等变更，对本轮改动文件无重叠；以最终 core gate 重验。暂不默认启用，不自动做课程成本判定。下一步优先用反向 A/B 和阶段级成本采样解释杯/裙差异，拒绝为追逐命中率扩展 LRU。

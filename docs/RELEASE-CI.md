@@ -1,4 +1,4 @@
-# 线上构建与发布（自托管 runner）
+# 线上构建与发布
 
 [项目首页](../README.md) · [静态站](SITE.md) · [云主机交接](CLOUD_DEV.md) · [构建与打包课程](../README.md#构建与打包课程) · [课程节奏](COURSE-PACING.md)
 
@@ -7,10 +7,10 @@
 | 层 | 位置 | 做什么 |
 | --- | --- | --- |
 | 静态站（GitHub 托管 runner） | `.github/workflows/pages.yml` + `site.json` + `scripts/site_build.py` | 每次推 master 从仓库源派生 `_site/` 并部署 Pages，秒级、只读标准库 |
-| 课程成片（自托管 runner） | `.github/workflows/course-release.yml` + `scripts/course_tag.py` + `scripts/build_identity.py` + `scripts/releases_index.py` | 推送 `course-<课程>-V<版本>` Tag 或手动指定课程/版本，在已装 Blender/FFmpeg/字体的云主机上校验 Tag → 计算 BuildID → build → pack → 发 GitHub Release → 回写发布清单 |
+| 课程成片（GitHub 托管 runner，现装工具链） | `.github/workflows/course-release.yml` + `scripts/course_tag.py` + `scripts/build_identity.py` + `scripts/releases_index.py` | 推送 `course-<课程>-V<版本>` Tag 或手动指定课程/版本，在 `ubuntu-24.04` 上安装 Blender 5.2.5/FFmpeg/字体/Xvfb 后校验 Tag → 计算 BuildID → build → pack → 发 GitHub Release → 回写发布清单 |
 | 课程在线产物（自托管 runner，不依赖 Release） | `.github/workflows/course-artifacts.yml` + `scripts/course_artifacts.py` + `artifacts.index.json` | 手动选课程与版本，只做 `studio.py build` → 把 `index.html/lesson.mp4/cover.jpg` 推到 `ci-artifacts` 分支 → `record` 更新清单 → Pages 自动重建；不创建 GitHub Release |
 
-Pages 工作流本身不跑 Blender：托管 runner 没有 Blender 与 OpenGL 渲染栈，成片构建很重。成片由自托管 runner 产出并挂到 GitHub Release，静态站再从提交进仓库的 `releases.index.json` 读出下载链接展示到课程页，并在构建时从 Release 拉取通过 SHA-256 校验的跟练资产镜像到 Pages（失败则显式降级）。
+Pages 工作流本身不跑 Blender，保持秒级静态构建；成片构建由独立的 `course-release.yml` 作业在 GitHub 托管 `ubuntu-24.04` runner 上临时安装 Blender 5.2.5、FFmpeg、CJK 字体与 Xvfb（llvmpipe 软件渲染）完成，产物挂到 GitHub Release。静态站再从提交进仓库的 `releases.index.json` 读出下载链接展示到课程页，并在构建时从 Release 拉取通过 SHA-256 校验的跟练资产镜像到 Pages（失败则显式降级）。
 
 ## Tag 驱动的正式课程发布（Commit-driven Course Release）
 
@@ -36,17 +36,17 @@ Tag 校验规则（`scripts/course_tag.py`，只读、不创建或移动 Tag）�
 实施分三个阶段推进：
 
 1. **Phase 1（已完成）**：`scripts/course_tag.py` 解析与校验 Tag，`tests/test_course_tag.py` 覆盖合法/非法格式、课程源缺失、非 master 提交与 annotated Tag 要求；已纳入 `run_tests.py --fast`。
-2. **Phase 2（代码已接入，待自托管 runner 实跑验收）**：`course-release.yml` 增加 `push.tags: ["course-*-V*"]`，由 `prepare` 作业校验 Tag 并解析课程/版本/源提交，`release` 作业按课程串行（`course-release-<course>`）；接入 `scripts/build_identity.py` 生成并写入 `build-inputs.json` 的 `build_identity`（源提交、课程源哈希、引擎文件哈希、`studio.py` 哈希、Blender/FFmpeg 版本、字体哈希、主题指纹、`share` 配置与 `build_id`）。`checkout` 用 `clean: false` 保留 runner 上已验证的 `build/`、`releases/`；已有同名 Release 时下载其 `build-inputs.json` 对比 BuildID 与源提交，一致则跳过构建直接补登记，不一致则拒绝覆盖；本地 pack 经 `SHA256SUMS.txt` 与身份复核后可断点跳过构建/打包。Pages 合并 `releases.index.json` 与 `artifacts.index.json` 时按版本号取新（同版本仍以 Pages 产物为准），因此 Release 登记 V3 后在线跟练自动切到 V3。
-3. **Phase 3（待做）**：完成真实 runner 上的失败注入与恢复演练（上传失败、登记失败、重复触发、并发版本），并补齐 Tag 权限规则（Rulesets 限制 `course-*` 创建）与发布运行记录。在自托管 runner 注册并验证前，不推送真实课程 Tag。
+2. **Phase 2（代码已接入，托管 runner 实跑验收中）**：`course-release.yml` 增加 `push.tags: ["course-*-V*"]`，由 `prepare` 作业校验 Tag 并解析课程/版本/源提交，`release` 作业按课程串行（`course-release-<course>`）；接入 `scripts/build_identity.py` 生成并写入 `build-inputs.json` 的 `build_identity`（源提交、课程源哈希、引擎文件哈希、`studio.py` 哈希、Blender/FFmpeg 版本、字体哈希、主题指纹、`share` 配置与 `build_id`）。`checkout` 使用 `clean: false` 以兼容可能存在的本地缓存；已有同名 Release 时下载其 `build-inputs.json` 对比 BuildID 与源提交，一致则跳过构建直接补登记，不一致则拒绝覆盖；本地 pack 经 `SHA256SUMS.txt` 与身份复核后可断点跳过构建/打包。GitHub 托管 runner 默认从干净工作区开始，因此实际通常执行完整构建与打包。Pages 合并 `releases.index.json` 与 `artifacts.index.json` 时按版本号取新（同版本仍以 Pages 产物为准），因此 Release 登记 V3 后在线跟练自动切到 V3。
+3. **Phase 3（待做）**：完成真实 runner 上的失败注入与恢复演练（上传失败、登记失败、重复触发、并发版本），并补齐 Tag 权限规则（Rulesets 限制 `course-*` 创建）与发布运行记录。
 
 ## 一条发布链路
 
-1. 正式发布：在 master 对应提交上创建 annotated Tag 并推送，例如 `git tag -a course-goblet-V3 -m "Release goblet V3" && git push origin course-goblet-V3`；调试/补救也可在 GitHub Actions 页面选 **Course release (self-hosted)** → Run workflow，填 `course`、`version`（新版本号，如 `V3` 或 `V3.1`）与 `share`（`none` / `all` / `gif` / `vertical`）。
+1. 正式发布：在 master 对应提交上创建 annotated Tag 并推送，例如 `git tag -a course-goblet-V3 -m "Release goblet V3" && git push origin course-goblet-V3`；调试/补救也可在 GitHub Actions 页面选 **Course release** → Run workflow，填 `course`、`version`（新版本号，如 `V3` 或 `V3.1`）与 `share`（`none` / `all` / `gif` / `vertical`）。
 2. `prepare` 作业用 `scripts/course_tag.py` 校验 Tag 格式、课程源存在、源提交位于 `origin/master` 历史（Tag 事件还要求 annotated Tag）；`release` 作业先计算 BuildID，检查同名 Release 是否已是同一 BuildID/源提交，再判断本地是否有可复用的已验证 build/pack。
 3. `python studio.py build <course>`（需要时加 `--share`），再 `python studio.py pack <course> --version <版本> --dest releases`。pack 会核对回执里的 `course_sha256` / `engine` / `pipeline_sha256` 与当前源码，不一致直接拒绝打包。
 4. `gh release create course-<course>-<version>`：把 `releases/<course>-<version>/` 顶层文件（`index.html`、`lesson.mp4`、`silent.mp4`、`cover.jpg`、`model.blend`、`replay.py`、`replay.json`、`build-inputs.json`、`SHA256SUMS.txt`、`<course>-<version>-offline.zip`）挂成 Release 资产。`index.html`、`lesson.mp4`、`cover.jpg` 同时是跟练镜像的 viewer 资产。
 5. `python scripts/releases_index.py add --course <id> --version <版本> --repo <owner/repo> --folder releases/<id>-<版本>` 读取打包目录与回执，把条目写进 `releases.index.json` 并提交。推送失败时用 **fetch → `reset --hard origin/master` → 重新 `add --replace` → commit → push** 重试最多 5 次：清单是派生数据，永远不需要人工解冲突。
-6. 清单推上 master 后 Pages 自动重建：`play_mirror.py --fetch` 按清单把 `release-assets/<tag>/` 中缺失或不符的 viewer 资产从 Release 下载并二次校验（坏文件删除）；`site_build.py --release-assets release-assets` 生成跟练中心与三态镜像页，并在 `site-manifest.json` 的 `mirror` 段记录每门课状态。
+6. 清单推上 master 后，工作流显式调用 GitHub API 派发 `pages.yml`（`GITHUB_TOKEN` 推送的提交不会触发 `on: push` 工作流，因此不能依赖自动触发）：`play_mirror.py --fetch` 按清单把 `release-assets/<tag>/` 中缺失或不符的 viewer 资产从 Release 下载并二次校验（坏文件删除）；`site_build.py --release-assets release-assets` 生成跟练中心与三态镜像页，并在 `site-manifest.json` 的 `mirror` 段记录每门课状态。
 
 ## 发布清单 `releases.index.json`
 
@@ -157,15 +157,15 @@ python scripts/release_check.py --strict        # 有任何课程没有可复用
 5. **并发串行化。** 同一课程的工作流用 `concurrency: course-release-<course>` 排队；`releases.index.json` 的提交用“reset 到 origin/master + 重新生成 + 推送重试”，并发注册不会产生合并冲突。同一课程本机构建另有 `build/<id>/.lock` 文件锁。
 6. **门禁分级。** `.github/workflows/ci.yml` 在 PR 和推送 `master` 时自动跑 `python run_tests.py --fast`：文档、静态站契约与纯 Python 单元测试（含布局、发布清单、只读检查），约 20–30 秒、不需要 Blender/浏览器/性能探针；新增纯 Python 检查放进 `run_tests.py` 的 `unit tests` 即可继承，不另写一份列表。重的 Blender/浏览器套件保留在本地完整回归与发版节点；Pages 工作流仍保留自己的秒级结构检查后再部署。
 
-## 自托管 runner 一次性准备
+## 托管 runner 构建环境
 
-在已装好 Blender 的云主机上（环境要求见 [CLOUD_DEV.md](CLOUD_DEV.md)）：
+`course-release.yml` 的 `release` 作业运行在 `ubuntu-24.04`，无需预先注册自托管 Runner：
 
-1. 仓库 Settings → Actions → Runners → New self-hosted runner（Linux），按页面给出的命令在云主机解压并 `./config.sh --url https://github.com/<owner>/<repo> --token <TOKEN> --labels self-hosted,linux --name motion-studio`。
-2. 确认 runner 服务的 `PATH` 里有 `python3`（3.12+）、`blender`、`ffmpeg`、`node`、`gh`，并能用 `MOTION_STUDIO_BLENDER` 指定 Blender 路径；系统需有中文字体（如 Noto Sans CJK SC）。runner 以服务方式运行时未必继承登录 shell 的 `PATH`，用 `sudo ./svc.sh install` 后以 `./run.sh` 前台试跑一次最稳。
-3. `gh` 由工作流注入的 `GH_TOKEN` 认证，无需额外登录；工作流声明 `permissions: contents: write`。
-4. 持久化与清理：`actions/checkout` 默认 `clean` 会清掉工作区未跟踪文件（包括 `build/`、`releases/`），每次发布是从源码重新构建的冷启动；耗时课程（如 44 步课程约 4~5 分钟）请给足 `timeout-minutes: 180`。
-5. 磁盘复用（`clean: false`、`release_check` 一致时跳过 build、本地 releases 保留策略）是独立工程任务：先做只读盘点与复用验证，再启用；当前 `course-release.yml` 仍是每次无条件构建。
+1. 每个作业先安装系统依赖（`ffmpeg`、`fonts-noto-cjk`、`xvfb`、Mesa/EGL/X11 库），再下载官方 Blender 5.2.5 Linux x64 压缩包并校验 SHA-256，解压到 `/opt/blender-5.2.5-linux-x64`，链接到 `/usr/local/bin/blender`。
+2. 使用 Python 3.12 安装 `Pillow==13.0.0`、`moderngl==5.13.0`、`numpy==2.5.4`，并用 `xvfb-run` 做一次 OpenGL 上下文自检。
+3. `studio.py build` 在 `xvfb-run` 下执行，由 Mesa llvmpipe 软件渲染；`prepare` 作业仍负责 Tag 校验，`release` 作业负责构建、打包、发布与登记。
+4. `gh` 由工作流注入的 `GH_TOKEN` 认证，无需额外登录；工作流声明 `permissions: contents: write`。
+5. GitHub 托管 runner 每次都是干净工作区，不复用 `build/`、`releases/`；已有同名 Release 的幂等判断与本地断点复用逻辑仍然保留，但托管环境下通常从头构建。
 
 ## 权限、失败与边界
 
