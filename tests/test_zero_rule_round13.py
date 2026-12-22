@@ -6,15 +6,14 @@ from collections import Counter
 from pathlib import Path
 
 from engine.zero_rule_geometry_evidence import analyze_geometry_evidence
-from engine.zero_rule_structure_stability import (
-    aggregate_components, analyze_curved_surface_evidence, compare_runs,
-    scan_resolution_stability)
-from scripts import zero_rule_geometry_representation_study as r12
+from engine.zero_rule_structure_components import aggregate_components
+from engine.zero_rule_structure_stability import compare_runs, scan_resolution_stability
+from engine.zero_rule_surface_evidence import analyze_curved_surface_evidence
 from scripts.zero_rule_experiment import FORBIDDEN_TOKENS
+from scripts.zero_rule_geometry_fixtures import (
+    segmented_beam_cells, smooth_arc_sheet, table_cells, tilted_support_cells)
 from scripts.zero_rule_geometry_identity_stress import voxel_mesh
 from scripts.zero_rule_stress import _box_part
-from scripts.zero_rule_structure_stability_study import (
-    segmented_beam_cells, smooth_arc_sheet)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,11 +24,15 @@ class ZeroRuleRound13Tests(unittest.TestCase):
         l2 = (ROOT / "engine/zero_rule_l2.py").read_text(encoding="utf-8")
         self.assertNotIn("zero_rule_structure_stability", shadow)
         self.assertNotIn("zero_rule_structure_stability", l2)
-        source = (ROOT / "engine/zero_rule_structure_stability.py").read_text(encoding="utf-8")
+        source = "\n".join((ROOT / p).read_text(encoding="utf-8") for p in (
+            "engine/zero_rule_structure_stability.py",
+            "engine/zero_rule_structure_geometry.py",
+            "engine/zero_rule_structure_components.py",
+            "engine/zero_rule_surface_evidence.py"))
         self.assertEqual([t for t in FORBIDDEN_TOKENS if t in source], [])
 
     def test_compare_runs_is_region_id_and_order_independent(self):
-        parts = [voxel_mesh("welded", r12.table_cells())]
+        parts = [voxel_mesh("welded", table_cells())]
         a = analyze_geometry_evidence(parts, resolution=12, sampling="interior", connectivity=4)
         b = copy.deepcopy(a)
         # Reverse region order, renumber IDs, and remap witness keys.
@@ -43,7 +46,7 @@ class ZeroRuleRound13Tests(unittest.TestCase):
         self.assertEqual(cmp["witness_overlap_rate"], 1.0)
 
     def test_component_layer_merges_tilted_legs_and_keeps_decor_separate(self):
-        tilted = [voxel_mesh("tilted", r12.tilted_support_cells())]
+        tilted = [voxel_mesh("tilted", tilted_support_cells())]
         res = analyze_geometry_evidence(tilted, resolution=20, sampling="interior", connectivity=4)
         agg = aggregate_components(res)
         kinds = Counter(c["component_kind"] for c in agg["components"])
@@ -107,7 +110,7 @@ class ZeroRuleRound13Tests(unittest.TestCase):
         self.assertTrue(agg["witnesses_preserved"])
 
     def test_resolution_scan_reports_instability_without_ids(self):
-        parts = [voxel_mesh("tilted", r12.tilted_support_cells())]
+        parts = [voxel_mesh("tilted", tilted_support_cells())]
         scan = scan_resolution_stability(parts, resolutions=(18, 20), sampling="interior",
                                          connectivity=4)
         self.assertEqual([r["resolution"] for r in scan["runs"]], [18, 20])

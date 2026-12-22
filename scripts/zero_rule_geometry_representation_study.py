@@ -10,8 +10,7 @@ NOT integrated into zero_rule_shadow.py / zero_rule_l2.py.  Tests:
   D. negative controls: gusset-like decoration, tilted support columns, curved
      bearing surface; plus a per-region multi-evidence ledger.
 
-    python3 scripts/zero_rule_geometry_representation_study.py \
-        --base-root /tmp/zero_round4 --blind-root /tmp/zero_round8 --write
+    python3 scripts/zero_rule_geometry_representation_study.py --write
 """
 import argparse
 import hashlib
@@ -31,16 +30,14 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from engine.zero_rule_geometry_evidence import (  # noqa: E402
     analyze_geometry_evidence, estimate_body_axes)
 from engine.zero_rule_internal_structure import probe_internal_structure  # noqa: E402
-from zero_rule_experiment import FORBIDDEN_TOKENS, export_course  # noqa: E402
-from zero_rule_internal_structure_probe import (  # noqa: E402
-    bracket_cells, decorated_table_cells, lamp_cells, table_cells)
+from zero_rule_experiment import FORBIDDEN_TOKENS  # noqa: E402
+from zero_rule_geometry_fixtures import (  # noqa: E402
+    bracket_cells, curved_arc_cells, deco_wedge_cells, lamp_cells,
+    table_cells, tilted_support_cells)
 from zero_rule_geometry_identity_stress import voxel_mesh  # noqa: E402
-from zero_rule_shadow import load_output_parts  # noqa: E402
+from zero_rule_study_models import (  # noqa: E402
+    discover_cohorts, discover_export_roots, load_course_parts)
 from zero_rule_stress import _box_part, rot_matrix, transform_parts  # noqa: E402
-from toolchain import find_blender  # noqa: E402
-
-KNOWN_COURSES = ("chair", "desk", "nightstand", "cup", "lamp", "shelf", "bow", "goblet")
-BLIND_COURSES = ("cable-tray", "dual-axis-lamp", "folding-stand")
 
 
 def _sig(result):
@@ -89,54 +86,7 @@ def _summary_row(name, parts, expected, **kw):
     return row, res
 
 
-def _bcell(x0, x1, y0, y1, z0, z1):
-    return {(i, j, k) for i in range(x0, x1) for j in range(y0, y1) for k in range(z0, z1)}
-
-
-def deco_wedge_cells():
-    wedge = set()
-    for i in range(6, 12):
-        top = 16 - (i - 6) // 2
-        for j in range(9, 11):
-            for k in range(12, top + 1):
-                wedge.add((i, j, k))
-    return table_cells() | wedge
-
-
-def tilted_support_cells():
-    plate = _bcell(0, 20, 0, 20, 10, 12)
-    legs = set()
-    for z in range(0, 10):
-        cx = 1 + z // 3
-        for ly in (1, 17):
-            for i in range(cx, cx + 2):
-                for j in range(ly, ly + 2):
-                    legs.add((i, j, z))
-    return plate | legs
-
-
-def curved_arc_cells():
-    arc = set()
-    for i in range(0, 30):
-        zc = 2 + round(((i - 15) ** 2) / 40)
-        for j in range(9, 11):
-            for k in (zc, zc + 1):
-                arc.add((i, j, k))
-    return arc
-
-
-def _ensure_exports(root, courses):
-    missing = [c for c in courses if not (root / c / "output" / c / "mesh.json").exists()]
-    if not missing:
-        return
-    print(f"missing exports {missing} under {root}; exporting via Blender...", file=sys.stderr)
-    blender = find_blender()
-    root.mkdir(parents=True, exist_ok=True)
-    for c in missing:
-        export_course(blender, ROOT / "courses" / c / f"{c}.json", root)
-
-
-def run(base_root, blind_root):
+def run(extra_roots=()):
     welded_table = [voxel_mesh("welded_table", table_cells())]
     base_row, _ = _summary_row(
         "table_baseline", welded_table,
@@ -178,8 +128,7 @@ def run(base_root, blind_root):
                                          connectivity=4)
     thin_surf = analyze_geometry_evidence([thin_box], resolution=20, sampling="hybrid",
                                           connectivity=4)
-    _ensure_exports(blind_root, BLIND_COURSES)
-    cable_parts = load_output_parts(blind_root / "cable-tray" / "output" / "cable-tray")
+    cable_parts, _ = load_course_parts("cable-tray", extra_roots=extra_roots)
     cable_old = probe_internal_structure(cable_parts, resolution=16)
     t0 = time.perf_counter()
     cable_surf = analyze_geometry_evidence(cable_parts, resolution=16, sampling="hybrid",
@@ -218,7 +167,7 @@ def run(base_root, blind_root):
     # Experiment C: curved partition stability and unresolved evidence.
     exp_c = []
     for course in ("cup", "goblet"):
-        parts = load_output_parts(base_root / course / "output" / course)
+        parts, _ = load_course_parts(course, extra_roots=extra_roots)
         old = probe_internal_structure(parts, resolution=16)
         new = analyze_geometry_evidence(parts, resolution=16, sampling="hybrid",
                                         connectivity=8)
@@ -283,12 +232,19 @@ def run(base_root, blind_root):
     forbidden = [t for t in FORBIDDEN_TOKENS if t in module_text]
     hashes = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
               for p in ("engine/zero_rule_geometry_evidence.py",
-                        "scripts/zero_rule_geometry_representation_study.py")}
+                        "scripts/zero_rule_geometry_representation_study.py",
+                        "scripts/zero_rule_geometry_fixtures.py",
+                        "scripts/zero_rule_study_models.py")}
     return {
         "schema": 1,
         "purpose": "round-12 independent geometry representation study (coordinate invariance, thin shells, curved partition, multi-evidence)",
         "training": False, "mode": "shadow", "blocking": False,
         "production_integration": False,
+        "model_discovery": {
+            "mode": "auto",
+            "export_roots": [str(p) for p in discover_export_roots(extra_roots)],
+            "cohorts": discover_cohorts(extra_roots),
+        },
         "production_untouched": {
             "shadow_imports_module": "zero_rule_geometry_evidence" in shadow_text,
             "l2_imports_module": "zero_rule_geometry_evidence" in l2_text,
@@ -430,8 +386,7 @@ def render_md(report):
         "复现：",
         "",
         "```bash",
-        "python3 scripts/zero_rule_geometry_representation_study.py \\",
-        "  --base-root /tmp/zero_round4 --blind-root /tmp/zero_round8 --write",
+        "python3 scripts/zero_rule_geometry_representation_study.py --write",
         "python3 -m unittest tests.test_zero_rule_round12",
         "python3 run_tests.py --fast",
         "```",
@@ -443,11 +398,11 @@ def render_md(report):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base-root", default="/tmp/zero_round4")
-    ap.add_argument("--blind-root", default="/tmp/zero_round8")
+    ap.add_argument("--export-root", action="append", default=[],
+                    help="extra export root; otherwise auto-detected")
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
-    report = run(Path(args.base_root), Path(args.blind_root))
+    report = run(extra_roots=tuple(args.export_root))
     if args.write:
         out = ROOT / "docs/zero-rule-geometry-representation-study"
         out.with_suffix(".json").write_text(

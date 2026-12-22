@@ -6,8 +6,7 @@ P0: cross-resolution stability with an ID-free spatial structural score S,
 P0: region -> component aggregation with original region witnesses preserved.
 P1: curved bearing-surface geometric evidence; role assignment withheld.
 
-    python3 scripts/zero_rule_structure_stability_study.py \
-        --base-root /tmp/zero_round4 --blind-root /tmp/zero_round8 --write
+    python3 scripts/zero_rule_structure_stability_study.py --write
 """
 import argparse
 import hashlib
@@ -25,79 +24,20 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from engine.zero_rule_geometry_evidence import analyze_geometry_evidence  # noqa: E402
-from engine.zero_rule_structure_stability import (  # noqa: E402
-    aggregate_components, analyze_curved_surface_evidence, scan_resolution_stability)
-from scripts import zero_rule_geometry_representation_study as r12  # noqa: E402
-from scripts.zero_rule_experiment import FORBIDDEN_TOKENS, export_course  # noqa: E402
+from engine.zero_rule_structure_components import aggregate_components  # noqa: E402
+from engine.zero_rule_structure_stability import scan_resolution_stability  # noqa: E402
+from engine.zero_rule_surface_evidence import analyze_curved_surface_evidence  # noqa: E402
+from scripts.zero_rule_experiment import FORBIDDEN_TOKENS  # noqa: E402
+from scripts.zero_rule_geometry_fixtures import (  # noqa: E402
+    adjacent_decoration_cells, bracket_cells, segmented_beam_cells,
+    smooth_arc_sheet, table_cells, tilted_support_cells)
 from scripts.zero_rule_geometry_identity_stress import voxel_mesh  # noqa: E402
-from scripts.zero_rule_internal_structure_probe import bracket_cells  # noqa: E402
-from scripts.zero_rule_shadow import load_output_parts  # noqa: E402
-from toolchain import find_blender  # noqa: E402
+from scripts.zero_rule_study_models import (  # noqa: E402
+    course_cohort, discover_cohorts, discover_export_roots, load_course_parts)
 
 RESOLUTIONS = (12, 14, 16, 18, 20)
-KNOWN_COURSES = ("cup", "goblet")
-UNSEEN_COURSES = ("cable-tray", "dual-axis-lamp", "folding-stand")
-
-
-def _b(x0, x1, y0, y1, z0, z1):
-    return {(i, j, k) for i in range(x0, x1) for j in range(y0, y1)
-            for k in range(z0, z1)}
-
-
-def segmented_beam_cells():
-    cells = (_b(0, 24, 0, 24, 18, 20) | _b(2, 5, 10, 14, 0, 18)
-             | _b(19, 22, 10, 14, 0, 18))
-    for i in range(5, 19):
-        if i == 11:
-            continue
-        cells |= _b(i, i + 1, 11, 13, 12, 13)
-    return cells
-
-
-def adjacent_decoration_cells():
-    extra = {(i, j, k) for i in range(12, 16) for j in range(9, 12)
-             for k in range(12, 18)}
-    return r12.deco_wedge_cells() | extra
-
-
-def smooth_arc_sheet(n=20, radius=1.0, width=0.9, thick=0.05, max_theta=60.0):
-    """Smooth curved ribbon mesh with an upward-facing outer face."""
-    verts, tris = [], []
-    for i in range(n + 1):
-        th = math.radians(-max_theta + 2.0 * max_theta * i / n)
-        for rr in (radius + thick / 2.0, radius - thick / 2.0):
-            for y in (-width / 2.0, width / 2.0):
-                verts.append([rr * math.sin(th), y, rr * math.cos(th)])
-
-    def vid(i, ro, yo):
-        return i * 4 + ro * 2 + yo
-
-    for i in range(n):
-        for yo in (0, 1):
-            tris += [(vid(i, 0, yo), vid(i + 1, 0, yo), vid(i + 1, 1, yo)),
-                     (vid(i, 0, yo), vid(i + 1, 1, yo), vid(i, 1, yo))]
-            tris += [(vid(i, 1, yo), vid(i + 1, 1, yo), vid(i + 1, 0, yo)),
-                     (vid(i, 1, yo), vid(i + 1, 0, yo), vid(i, 0, yo))]
-        for ro in (0, 1):
-            t1 = (vid(i, ro, 0), vid(i + 1, ro, 0), vid(i + 1, ro, 1))
-            t2 = (vid(i, ro, 0), vid(i + 1, ro, 1), vid(i, ro, 1))
-            tris += [t1, t2] if ro == 0 else [(t1[0], t1[2], t1[1]),
-                                              (t2[0], t2[2], t2[1])]
-    for i in (0, n):
-        a, b, c, d = vid(i, 0, 0), vid(i, 0, 1), vid(i, 1, 1), vid(i, 1, 0)
-        tris += [(a, b, c), (a, c, d)]
-    return [{"name": "arc_sheet", "vertices": verts, "triangles": tris}]
-
-
-def _ensure_exports(root, courses):
-    missing = [c for c in courses if not (root / c / "output" / c / "mesh.json").exists()]
-    if not missing:
-        return
-    print(f"missing exports {missing} under {root}; exporting via Blender...", file=sys.stderr)
-    blender = find_blender()
-    root.mkdir(parents=True, exist_ok=True)
-    for c in missing:
-        export_course(blender, ROOT / "courses" / c / f"{c}.json", root)
+# Experimental sample cohort; cohort labels themselves auto-derive from catalog metadata.
+STUDY_COURSES = ("cup", "goblet", "cable-tray", "dual-axis-lamp", "folding-stand")
 
 
 def _stability_row(name, group, parts, sampling, connectivity):
@@ -177,33 +117,29 @@ def _component_case(name, parts, resolution, sampling, connectivity, check_kind)
     return out
 
 
-def run(base_root, blind_root):
-    _ensure_exports(base_root, KNOWN_COURSES)
-    _ensure_exports(blind_root, UNSEEN_COURSES)
-    cup = load_output_parts(base_root / "cup" / "output" / "cup")
-    goblet = load_output_parts(base_root / "goblet" / "output" / "goblet")
-    cable = load_output_parts(blind_root / "cable-tray" / "output" / "cable-tray")
-    dual = load_output_parts(blind_root / "dual-axis-lamp" / "output" / "dual-axis-lamp")
-    fold = load_output_parts(blind_root / "folding-stand" / "output" / "folding-stand")
+def run(extra_roots=()):
+    loaded = {}
+    for course in STUDY_COURSES:
+        parts, _mesh_dir = load_course_parts(course, extra_roots=extra_roots)
+        loaded[course] = parts
+    cup = loaded["cup"]
+    goblet = loaded["goblet"]
 
     fixtures = [
-        ("welded_table", [voxel_mesh("welded_table", r12.table_cells())], "interior", 4),
-        ("tilted_columns", [voxel_mesh("tilted", r12.tilted_support_cells())], "interior", 4),
+        ("welded_table", [voxel_mesh("welded_table", table_cells())], "interior", 4),
+        ("tilted_columns", [voxel_mesh("tilted", tilted_support_cells())], "interior", 4),
         ("curved_reinforcement_rib", [voxel_mesh("rib", bracket_cells())], "interior", 4),
         ("segmented_beam", [voxel_mesh("beam", segmented_beam_cells())], "interior", 4),
         ("adjacent_decoration_pair",
          [voxel_mesh("deco_pair", adjacent_decoration_cells())], "interior", 4),
     ]
-    known = [("cup", cup, "hybrid", 8), ("goblet", goblet, "hybrid", 8)]
-    unseen = [("cable-tray", cable, "hybrid", 8),
-              ("dual-axis-lamp", dual, "hybrid", 8),
-              ("folding-stand", fold, "hybrid", 8)]
-
     rows = []
-    for group, items in (("structured_fixtures", fixtures),
-                         ("known_courses", known), ("unseen_models", unseen)):
-        for name, parts, samp, conn in items:
-            rows.append(_stability_row(name, group, parts, samp, conn))
+    for name, parts, samp, conn in fixtures:
+        rows.append(_stability_row(name, "structured_fixtures", parts, samp, conn))
+    # Cohort labels are auto-detected from catalog metadata (hidden/experiment => unseen).
+    for course in STUDY_COURSES:
+        rows.append(_stability_row(course, course_cohort(course), loaded[course],
+                                   "hybrid", 8))
 
     group_summary = {}
     for group in ("structured_fixtures", "known_courses", "unseen_models"):
@@ -222,7 +158,7 @@ def run(base_root, blind_root):
 
     comp_cases = [
         _component_case("tilted_columns_res20",
-                        [voxel_mesh("tilted", r12.tilted_support_cells())],
+                        [voxel_mesh("tilted", tilted_support_cells())],
                         20, "interior", 4, "tilted_columns"),
         _component_case("curved_reinforcement_rib_res16",
                         [voxel_mesh("rib", bracket_cells())],
@@ -252,13 +188,19 @@ def run(base_root, blind_root):
             "withheld_role": ev["assigned_role"] is None,
         })
 
-    module_text = (ROOT / "engine/zero_rule_structure_stability.py").read_text(encoding="utf-8")
+    engine_files = ("engine/zero_rule_structure_stability.py",
+                    "engine/zero_rule_structure_geometry.py",
+                    "engine/zero_rule_structure_components.py",
+                    "engine/zero_rule_surface_evidence.py")
+    module_text = "\n".join((ROOT / f).read_text(encoding="utf-8") for f in engine_files)
     shadow_text = (ROOT / "scripts/zero_rule_shadow.py").read_text(encoding="utf-8")
     l2_text = (ROOT / "engine/zero_rule_l2.py").read_text(encoding="utf-8")
     forbidden = [t for t in FORBIDDEN_TOKENS if t in module_text]
     hashes = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
-              for p in ("engine/zero_rule_structure_stability.py",
-                        "scripts/zero_rule_structure_stability_study.py")}
+              for p in engine_files + (
+                  "scripts/zero_rule_structure_stability_study.py",
+                  "scripts/zero_rule_geometry_fixtures.py",
+                  "scripts/zero_rule_study_models.py")}
     return {
         "schema": 1,
         "purpose": ("round-13 independent structure-identity stability study "
@@ -266,6 +208,13 @@ def run(base_root, blind_root):
                     "aggregation, curved-surface bearing evidence)"),
         "training": False, "mode": "shadow", "blocking": False,
         "production_integration": False,
+        "model_discovery": {
+            "mode": "auto",
+            "export_roots": [str(p) for p in discover_export_roots(extra_roots)],
+            "all_exported_cohorts": discover_cohorts(extra_roots),
+            "study_courses": list(STUDY_COURSES),
+            "study_cohorts": {c: course_cohort(c) for c in STUDY_COURSES},
+        },
         "production_untouched": {
             "shadow_imports_module": "zero_rule_structure_stability" in shadow_text,
             "l2_imports_module": "zero_rule_structure_stability" in l2_text,
@@ -325,9 +274,10 @@ def render_md(report):
     lines = [
         "# 零规则第十三轮：结构身份稳定性研究（跨分辨率 / 区域→组件 / 曲面承载证据）",
         "",
-        "本轮继续保持**独立研究原型**：新增 `engine/zero_rule_structure_stability.py` 与 "
-        "`scripts/zero_rule_structure_stability_study.py`；`zero_rule_shadow.py`、"
-        "`engine/zero_rule_l2.py` 零改动、未导入新模块。零训练、无课程专属规则、"
+        "本轮继续保持**独立研究原型**：`engine/zero_rule_structure_stability.py` 已拆为"
+        "稳定性评分 / 几何共享 / 区域→组件 / 曲面证据四个模块，夹具与模型导出路径自动探测由 "
+        "`scripts/zero_rule_geometry_fixtures.py`、`scripts/zero_rule_study_models.py` 共享；"
+        "`zero_rule_shadow.py`、`engine/zero_rule_l2.py` 零改动、未导入新模块。零训练、无课程专属规则、"
         "无对象名称/材质捷径，全部输出 `mode=shadow, blocking=false`。",
         "",
         "核心结论先行：**跨分辨率结构身份尚未稳定**。在 10 个模型（5 结构化夹具、2 已知课程、"
@@ -473,8 +423,7 @@ def render_md(report):
         "复现：",
         "",
         "```bash",
-        "python3 scripts/zero_rule_structure_stability_study.py \\",
-        "  --base-root /tmp/zero_round4 --blind-root /tmp/zero_round8 --write",
+        "python3 scripts/zero_rule_structure_stability_study.py --write",
         "python3 -m unittest tests.test_zero_rule_round13",
         "python3 run_tests.py --fast",
         "```",
@@ -486,11 +435,11 @@ def render_md(report):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base-root", default="/tmp/zero_round4")
-    ap.add_argument("--blind-root", default="/tmp/zero_round8")
+    ap.add_argument("--export-root", action="append", default=[],
+                    help="extra export root; otherwise auto-detected")
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
-    report = run(Path(args.base_root), Path(args.blind_root))
+    report = run(extra_roots=tuple(args.export_root))
     if args.write:
         out = ROOT / "docs/zero-rule-structure-stability-study"
         out.with_suffix(".json").write_text(

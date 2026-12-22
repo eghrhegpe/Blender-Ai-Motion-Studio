@@ -1,6 +1,6 @@
 # 零规则第十三轮：结构身份稳定性研究（跨分辨率 / 区域→组件 / 曲面承载证据）
 
-本轮继续保持**独立研究原型**：新增 `engine/zero_rule_structure_stability.py` 与 `scripts/zero_rule_structure_stability_study.py`；`zero_rule_shadow.py`、`engine/zero_rule_l2.py` 零改动、未导入新模块。零训练、无课程专属规则、无对象名称/材质捷径，全部输出 `mode=shadow, blocking=false`。
+本轮继续保持**独立研究原型**：`engine/zero_rule_structure_stability.py` 已拆为稳定性评分 / 几何共享 / 区域→组件 / 曲面证据四个模块，夹具与模型导出路径自动探测由 `scripts/zero_rule_geometry_fixtures.py`、`scripts/zero_rule_study_models.py` 共享；`zero_rule_shadow.py`、`engine/zero_rule_l2.py` 零改动、未导入新模块。零训练、无课程专属规则、无对象名称/材质捷径，全部输出 `mode=shadow, blocking=false`。
 
 核心结论先行：**跨分辨率结构身份尚未稳定**。在 10 个模型（5 结构化夹具、2 已知课程、3 未见模型）上，只有 1 个模型达到“角色签名 + 组件数稳定 + S≥0.80”的诊断性稳定标准，且它是只有一个区域的薄壳 `cable-tray`；没有任何结构化夹具或已知课程达到该标准。区域→组件层能局部修复倾斜支柱重复计数（6→2）与分段横梁（2→1），但尚不能消除跨分辨率波动。
 
@@ -82,8 +82,7 @@
 复现：
 
 ```bash
-python3 scripts/zero_rule_structure_stability_study.py \
-  --base-root /tmp/zero_round4 --blind-root /tmp/zero_round8 --write
+python3 scripts/zero_rule_structure_stability_study.py --write
 python3 -m unittest tests.test_zero_rule_round13
 python3 run_tests.py --fast
 ```

@@ -8,12 +8,12 @@
 
 | 用例 | 帧方法 | 角色结果 | 关系结果 | 与基线一致 | 耗时(ms) |
 |---|---|---|---|:--:|---:|
-| table_yaw17 | face_normal_clusters | bearing_surface=1, connector_brace=1, support_column=2 | bearing_surface + support_column :: supports:2, connector_brace + support_column :: braces:2 | ✅ | 2354.81 |
-| table_yaw30 | face_normal_clusters | bearing_surface=1, connector_brace=1, support_column=2 | bearing_surface + support_column :: supports:2, connector_brace + support_column :: braces:2 | ✅ | 2319.99 |
-| table_yaw47 | face_normal_clusters | bearing_surface=1, connector_brace=1, support_column=2 | bearing_surface + support_column :: supports:2, connector_brace + support_column :: braces:2 | ✅ | 2384.69 |
-| table_3d_rx35_ry20_rz47 | face_normal_clusters | bearing_surface=1, connector_brace=1, support_column=2 | bearing_surface + support_column :: supports:2, connector_brace + support_column :: braces:2 | ✅ | 2374.78 |
-| bracket_yaw30 | face_normal_clusters | bearing_surface=1, mounted_column=1, reinforcement=1 | bearing_surface + mounted_column :: mounted_on:1, bearing_surface + reinforcement :: reinforces:1, mounted_column + reinforcement :: reinforces:1 | ✅ | 2820.1 |
-| lamp_yaw30 | face_normal_clusters | bearing_surface=1, mounted_column=1, mounted_mass=1 | bearing_surface + mounted_column :: mounted_on:1, mounted_column + mounted_mass :: mounted_on:1 | ✅ | 1456.87 |
+| table_yaw17 | face_normal_clusters | bearing_surface=1, connector_brace=1, support_column=2 | bearing_surface + support_column :: supports:2, connector_brace + support_column :: braces:2 | ✅ | 2299.85 |
+| table_yaw30 | face_normal_clusters | bearing_surface=1, connector_brace=1, support_column=2 | bearing_surface + support_column :: supports:2, connector_brace + support_column :: braces:2 | ✅ | 2351.42 |
+| table_yaw47 | face_normal_clusters | bearing_surface=1, connector_brace=1, support_column=2 | bearing_surface + support_column :: supports:2, connector_brace + support_column :: braces:2 | ✅ | 2393.24 |
+| table_3d_rx35_ry20_rz47 | face_normal_clusters | bearing_surface=1, connector_brace=1, support_column=2 | bearing_surface + support_column :: supports:2, connector_brace + support_column :: braces:2 | ✅ | 2469.37 |
+| bracket_yaw30 | face_normal_clusters | bearing_surface=1, mounted_column=1, reinforcement=1 | bearing_surface + mounted_column :: mounted_on:1, bearing_surface + reinforcement :: reinforces:1, mounted_column + reinforcement :: reinforces:1 | ✅ | 2865.81 |
+| lamp_yaw30 | face_normal_clusters | bearing_surface=1, mounted_column=1, mounted_mass=1 | bearing_surface + mounted_column :: mounted_on:1, mounted_column + mounted_mass :: mounted_on:1 | ✅ | 1346.21 |
 
 - 坐标不变性：**6/6**。
 - 17°、30°、47° 平面旋转以及三维旋转（rx35/ry20/rz47）均恢复与基线一致的焊接桌角色关系；支架与灯在 30° yaw 下也保持基线签名。
@@ -65,8 +65,7 @@
 复现：
 
 ```bash
-python3 scripts/zero_rule_geometry_representation_study.py \
-  --base-root /tmp/zero_round4 --blind-root /tmp/zero_round8 --write
+python3 scripts/zero_rule_geometry_representation_study.py --write
 python3 -m unittest tests.test_zero_rule_round12
 python3 run_tests.py --fast
 ```

@@ -5,6 +5,30 @@
   "mode": "shadow",
   "blocking": false,
   "production_integration": false,
+  "model_discovery": {
+    "mode": "auto",
+    "export_roots": [
+      "/tmp/zero_round4",
+      "/tmp/zero_round8"
+    ],
+    "cohorts": {
+      "known_courses": [
+        "bow",
+        "chair",
+        "cup",
+        "desk",
+        "goblet",
+        "lamp",
+        "nightstand",
+        "shelf"
+      ],
+      "unseen_models": [
+        "cable-tray",
+        "dual-axis-lamp",
+        "folding-stand"
+      ]
+    }
+  },
   "production_untouched": {
     "shadow_imports_module": false,
     "l2_imports_module": false,
@@ -12,7 +36,9 @@
   },
   "tested_code_sha256": {
     "engine/zero_rule_geometry_evidence.py": "9b754091cf2ea826a035815804193c967dd655bf3a01141b4e376341cf6ff1bb",
-    "scripts/zero_rule_geometry_representation_study.py": "178e8efba397c86ebdd1dde38ece4ee4e2ecd9234d30ed29f315db7d4b1ca7cc"
+    "scripts/zero_rule_geometry_representation_study.py": "6307eca86f12d69e6835e9cd0d003c1309441f284c3e7e570ec10fc7a3a91ecc",
+    "scripts/zero_rule_geometry_fixtures.py": "a5c0b61a1f5f0e1d91a3dfd6ad2902a35f513a820a2579cde666d0f7a3d0d74f",
+    "scripts/zero_rule_study_models.py": "a402c8ed786e16320663a1c97ca0ff11b4d5b8bf326d6d495e4861f91c7cf84d"
   },
   "forbidden_token_hits": [],
   "summary": {
@@ -42,7 +68,7 @@
       "support_column": 2,
       "connector_brace": 1
     },
-    "elapsed_ms": 2401.79,
+    "elapsed_ms": 2354.44,
     "applicability": "geometry_evidence_shadow_probe",
     "grid": {
       "step": 0.1,
@@ -305,7 +331,7 @@
     {
       "case": "table_yaw17",
       "expected": "same_signature_as_baseline",
-      "elapsed_ms": 2354.81,
+      "elapsed_ms": 2299.85,
       "applicability": "geometry_evidence_shadow_probe",
       "grid": {
         "step": 0.1,
@@ -568,7 +594,7 @@
     {
       "case": "table_yaw30",
       "expected": "same_signature_as_baseline",
-      "elapsed_ms": 2319.99,
+      "elapsed_ms": 2351.42,
       "applicability": "geometry_evidence_shadow_probe",
       "grid": {
         "step": 0.1,
@@ -831,7 +857,7 @@
     {
       "case": "table_yaw47",
       "expected": "same_signature_as_baseline",
-      "elapsed_ms": 2384.69,
+      "elapsed_ms": 2393.24,
       "applicability": "geometry_evidence_shadow_probe",
       "grid": {
         "step": 0.1,
@@ -1094,7 +1120,7 @@
     {
       "case": "table_3d_rx35_ry20_rz47",
       "expected": "same_signature_as_baseline",
-      "elapsed_ms": 2374.78,
+      "elapsed_ms": 2469.37,
       "applicability": "geometry_evidence_shadow_probe",
       "grid": {
         "step": 0.1,
@@ -1357,7 +1383,7 @@
     {
       "case": "bracket_yaw30",
       "expected": "same_signature_as_baseline",
-      "elapsed_ms": 2820.1,
+      "elapsed_ms": 2865.81,
       "applicability": "geometry_evidence_shadow_probe",
       "grid": {
         "step": 0.12,
@@ -1593,7 +1619,7 @@
     {
       "case": "lamp_yaw30",
       "expected": "same_signature_as_baseline",
-      "elapsed_ms": 1456.87,
+      "elapsed_ms": 1346.21,
       "applicability": "geometry_evidence_shadow_probe",
       "grid": {
         "step": 0.06,
@@ -1841,7 +1867,7 @@
       },
       "surface_relations": {},
       "surface_witnessed_regions": true,
-      "elapsed_ms": 30.61,
+      "elapsed_ms": 29.72,
       "passed": true,
       "note": "cable-tray has a thin 11mm cross-section; interior centre sampling misses it, surface raster recovers cells/one region"
     }
@@ -1897,7 +1923,7 @@
     {
       "case": "negative_gusset_like_decoration",
       "expected": "not_reinforcement",
-      "elapsed_ms": 3051.02,
+      "elapsed_ms": 2906.92,
       "applicability": "geometry_evidence_shadow_probe",
       "grid": {
         "step": 0.1,
@@ -2204,7 +2230,7 @@
     {
       "case": "negative_tilted_support_columns",
       "expected": "support_role_not_lost",
-      "elapsed_ms": 2767.59,
+      "elapsed_ms": 2639.86,
       "applicability": "geometry_evidence_shadow_probe",
       "grid": {
         "step": 0.1,
@@ -2666,7 +2692,7 @@
     {
       "case": "negative_curved_bearing_surface",
       "expected": "no_false_bearing_surface",
-      "elapsed_ms": 69.25,
+      "elapsed_ms": 63.15,
       "applicability": "geometry_evidence_shadow_probe",
       "grid": {
         "step": 0.15,

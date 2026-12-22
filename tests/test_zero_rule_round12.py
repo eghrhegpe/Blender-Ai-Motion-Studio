@@ -9,8 +9,9 @@ import numpy as np
 
 from engine.zero_rule_geometry_evidence import (
     analyze_geometry_evidence, estimate_body_axes)
-from scripts import zero_rule_geometry_representation_study as r12
 from scripts.zero_rule_experiment import FORBIDDEN_TOKENS
+from scripts.zero_rule_geometry_fixtures import (
+    curved_arc_cells, table_cells, tilted_support_cells)
 from scripts.zero_rule_geometry_identity_stress import voxel_mesh
 from scripts.zero_rule_stress import _box_part, rot_matrix, transform_parts
 
@@ -36,7 +37,7 @@ class ZeroRuleRound12Tests(unittest.TestCase):
         self.assertFalse(res["integrated_into_zero_rule_l2"])
 
     def test_body_frame_recovers_rotated_axis_and_probe_preserves_signature(self):
-        base_parts = [voxel_mesh("welded", r12.table_cells())]
+        base_parts = [voxel_mesh("welded", table_cells())]
         for ang in (17.0, 47.0):
             R = rot_matrix(rz=math.radians(ang))
             rotated = transform_parts(base_parts, matrix=R)
@@ -70,7 +71,7 @@ class ZeroRuleRound12Tests(unittest.TestCase):
 
     def test_negative_controls_and_evidence_ledger(self):
         arc = analyze_geometry_evidence(
-            [voxel_mesh("arc", r12.curved_arc_cells())], resolution=20,
+            [voxel_mesh("arc", curved_arc_cells())], resolution=20,
             sampling="interior", connectivity=8)
         self.assertIsNone(arc["primary_bearing_region"])
         self.assertNotIn("bearing_surface", _sig(arc))

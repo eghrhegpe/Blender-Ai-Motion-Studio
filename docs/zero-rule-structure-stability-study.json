@@ -5,14 +5,57 @@
   "mode": "shadow",
   "blocking": false,
   "production_integration": false,
+  "model_discovery": {
+    "mode": "auto",
+    "export_roots": [
+      "/tmp/zero_round4",
+      "/tmp/zero_round8"
+    ],
+    "all_exported_cohorts": {
+      "known_courses": [
+        "bow",
+        "chair",
+        "cup",
+        "desk",
+        "goblet",
+        "lamp",
+        "nightstand",
+        "shelf"
+      ],
+      "unseen_models": [
+        "cable-tray",
+        "dual-axis-lamp",
+        "folding-stand"
+      ]
+    },
+    "study_courses": [
+      "cup",
+      "goblet",
+      "cable-tray",
+      "dual-axis-lamp",
+      "folding-stand"
+    ],
+    "study_cohorts": {
+      "cup": "known_courses",
+      "goblet": "known_courses",
+      "cable-tray": "unseen_models",
+      "dual-axis-lamp": "unseen_models",
+      "folding-stand": "unseen_models"
+    }
+  },
   "production_untouched": {
     "shadow_imports_module": false,
     "l2_imports_module": false,
     "l2_changed_this_round": false
   },
   "tested_code_sha256": {
-    "engine/zero_rule_structure_stability.py": "98fa2059266cc7c84f3c5a8d67c30c47eb9d1aaf1167ac56cf532c280649f5fc",
-    "scripts/zero_rule_structure_stability_study.py": "33fd297dd29eff6c3ee56afef137679dcc516374211cecb6c54a58bb18908f4c"
+    "engine/zero_rule_structure_stability.py": "5955a27af27f6d1ea7caa6caa081584038813aa9166b59d96287b1e9f5e3a931",
+    "engine/zero_rule_structure_geometry.py": "e46105cb02b0599392721ad07e70b6c87435d490c1af210b2969c058d03de888",
+    "engine/zero_rule_structure_components.py": "6abd5ea3aed89e888bf006745d06b010c1d790c66c939d00586a8d89fd8d884b",
+    "engine/zero_rule_surface_evidence.py": "778a3b992512bb81aafceca8945a608d27587ca6bf16dfc833b730dbafd5d3cb",
+    "scripts/zero_rule_structure_stability_study.py": "31f398a3d3df8c24f961a5dbba8bcfa2bbe4283e23c9b6c3ca935e316e74f1fa",
+    "scripts/zero_rule_geometry_fixtures.py": "a5c0b61a1f5f0e1d91a3dfd6ad2902a35f513a820a2579cde666d0f7a3d0d74f",
+    "scripts/zero_rule_study_models.py": "a402c8ed786e16320663a1c97ca0ff11b4d5b8bf326d6d495e4861f91c7cf84d"
   },
   "forbidden_token_hits": [],
   "method": {
@@ -532,7 +575,7 @@
         "component_count_stable": false,
         "model": "welded_table",
         "group": "structured_fixtures",
-        "elapsed_ms": 7577.9,
+        "elapsed_ms": 7928.0,
         "fully_stable_diagnostic": false
       },
       {
@@ -937,7 +980,7 @@
         "component_count_stable": false,
         "model": "tilted_columns",
         "group": "structured_fixtures",
-        "elapsed_ms": 8670.3,
+        "elapsed_ms": 8446.9,
         "fully_stable_diagnostic": false
       },
       {
@@ -1411,7 +1454,7 @@
         "component_count_stable": false,
         "model": "curved_reinforcement_rib",
         "group": "structured_fixtures",
-        "elapsed_ms": 8610.8,
+        "elapsed_ms": 8455.8,
         "fully_stable_diagnostic": false
       },
       {
@@ -1965,7 +2008,7 @@
         "component_count_stable": false,
         "model": "segmented_beam",
         "group": "structured_fixtures",
-        "elapsed_ms": 11044.4,
+        "elapsed_ms": 11151.8,
         "fully_stable_diagnostic": false
       },
       {
@@ -2328,7 +2371,7 @@
         "component_count_stable": false,
         "model": "adjacent_decoration_pair",
         "group": "structured_fixtures",
-        "elapsed_ms": 10627.4,
+        "elapsed_ms": 10232.1,
         "fully_stable_diagnostic": false
       },
       {
@@ -2932,7 +2975,7 @@
         "component_count_stable": false,
         "model": "cup",
         "group": "known_courses",
-        "elapsed_ms": 3652.4,
+        "elapsed_ms": 3612.4,
         "fully_stable_diagnostic": false
       },
       {
@@ -3438,7 +3481,7 @@
         "component_count_stable": false,
         "model": "goblet",
         "group": "known_courses",
-        "elapsed_ms": 11638.7,
+        "elapsed_ms": 12277.7,
         "fully_stable_diagnostic": false
       },
       {
@@ -3798,7 +3841,7 @@
         "component_count_stable": true,
         "model": "cable-tray",
         "group": "unseen_models",
-        "elapsed_ms": 158.9,
+        "elapsed_ms": 170.3,
         "fully_stable_diagnostic": true
       },
       {
@@ -4216,7 +4259,7 @@
         "component_count_stable": false,
         "model": "dual-axis-lamp",
         "group": "unseen_models",
-        "elapsed_ms": 465.8,
+        "elapsed_ms": 505.8,
         "fully_stable_diagnostic": false
       },
       {
@@ -4596,7 +4639,7 @@
         "component_count_stable": false,
         "model": "folding-stand",
         "group": "unseen_models",
-        "elapsed_ms": 576.8,
+        "elapsed_ms": 591.7,
         "fully_stable_diagnostic": false
       }
     ],
