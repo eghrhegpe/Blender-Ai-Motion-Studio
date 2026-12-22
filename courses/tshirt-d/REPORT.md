@@ -10,7 +10,7 @@
 - **造型不劣于 B2**：最终 3468v / 6944e / 3472f，1 个连通闭合壳，Euler −4，非流形 0，自相交 0，体积 0.002985 m³，包围盒 0.8816×0.3050×0.6964 m，壁厚中位数 **2.87 mm**（p90 2.97 mm），与 B2 表面 Hausdorff 最大 **0.000248 m（0.25 mm）**，差异仅来自按预算把 `0.439823→0.4398`、`0.571429→0.571` 的数值裁剪。
 - **教学操作量显著优于 B2**：逐列搬点 0、手工中线 `G X` 补偿 0、VERT 仅 2 步（6 个顶点，均有教学塑形价值）；`ALL` 多余全选 0；数值字面量 31 token / 135 字符。
 - **通用能力沉淀**：`PIVOT CURSOR|MEDIAN`、`BEND <axis> <angle>`、`MODAPPLY`、`FACE near` 点击投影、可选顶层 `"cursor":[x,y,z]`、`FILL` / `DELETE_FACE` 与既有 `DEL` 并存、`topology` + `modifiers` + `rays` 章节契约，全部为通用引擎能力，无 T 恤专用宏。
-- **真实交付验证**：完整 `build` 渲染 4363 帧、145.434 s H.264/AAC 成片（1440×810，30 fps）并全量解码通过；离线 `pack V3`（9.63 MB ZIP）完整解压后 MP4 解码、真实浏览器 MP4 `readyState=4`、11 个代表步骤 HUD 逐项核对、键盘/WebGL 契约、独立 `replay.py` 全部通过。
+- **真实交付验证**：完整 `build` 渲染 4363 帧、145.434 s H.264/AAC 成片（1440×810，30 fps）并全量解码通过；离线 `pack V4`（9.63 MB ZIP）完整解压后 MP4 解码、真实浏览器 MP4 `readyState=4`、11 个代表步骤 HUD 逐项核对、键盘/WebGL 契约、独立 `replay.py` 全部通过。
 - **默认测试套件全部 PASS**（3 项审计 + 9 项门禁，含新增 `tests/test_primitives_stress.py` 与 `tests/test_tshirt_d.py`；最终复跑见 `courses/tshirt-d/evidence/tests_default.txt`）。
 
 ## 2. 四版统一量化对照
@@ -110,12 +110,12 @@
 
 | 项目 | 命令/产物 | 实测结果 |
 | --- | --- | --- |
-| 完整构建 | `python studio.py build tshirt-d --blender <blender>` | 49 steps / 240 pause points / geometry OK；freeze-replay 0.10 s、blender-export 3.45 s、geometry-check 2.49 s、render 223.62 s、page 2.08 s |
-| 成片规格 | `build/tshirt-d/output/tshirt-d/lesson.mp4` | H.264 + AAC，1440×810，30 fps，4363 帧，145.434 s，9,059,345 bytes；`ffmpeg -v error -xerror -i ... -f null -` 全量解码通过 |
+| 完整构建 | `python studio.py build tshirt-d --blender <blender>` | 49 steps / 240 pause points / geometry OK；freeze-replay 0.11 s、blender-export 4.87 s、geometry-check 2.57 s、render 228.54 s、page 2.03 s |
+| 成片规格 | `build/tshirt-d/output/tshirt-d/lesson.mp4` | H.264 + AAC，1440×810，30 fps，4363 帧，145.434 s，9,060,079 bytes；`ffmpeg -v error -xerror -i ... -f null -` 全量解码通过 |
 | 跟练页 | `build/tshirt-d/output/tshirt-d/index.html` 等 | 49 步、240 暂停点；`lesson.meta.json` 第 13 步标题「压出 0.16 米椭圆纵深」、按键 `S → Y → 0.571 → 回车` |
 | 真实浏览器与 HUD | `courses/tshirt-d/tools/verify_web.py` | 真实 MP4 `readyState=4`、时长 145.43 s、1440×810；`BEND` / `MODAPPLY` / `S Y` / `PIVOT` / 2×`VERT` / `PIVOT MEDIAN` / `FACE` / `DEL` / `MIRROR` / `SOLIDIFY` 11 个代表步骤 HUD 标题与按键逐项一致；所有卡片与 `#current` 横向溢出为 0，截图 `evidence/web_hud_d.png` 显示标题完整不截断 |
 | 键盘/WebGL 契约 | `python tests/test_viewer_keyboard.py <built index.html> --chromium /usr/local/bin/chromium` | `Keyboard ownership and resident WebGL pose OK` |
-| 离线打包 | `python studio.py pack tshirt-d --version V3` | `releases/tshirt-d-V3/tshirt-d-V3-offline.zip`（9,634,329 bytes，sha256 `ad10b0c225cf36d4590e077d74d00818af9f466c6c962c277f36c8bd31a38a54`），内置 `decode-lesson.mp4` / `decode-silent.mp4` 通过 |
+| 离线打包 | `python studio.py pack tshirt-d --version V4` | `releases/tshirt-d-V4/tshirt-d-V4-offline.zip`（9,636,033 bytes，sha256 `e4d2b6f44bba9a1aea169013618f77ea75092becdcd8741c0d0e5ecea280808a`），内置 `decode-lesson.mp4` / `decode-silent.mp4` 通过 |
 | 离线包解压复验 | 解压到干净目录后运行 | 8 个文件；解压 `lesson.mp4` `ffmpeg -xerror` 全量解码通过；解压 `index.html` 上 `verify_web.py` 与 `test_viewer_keyboard.py` 通过；解压 `replay.py` 在全新 Blender 5.2.5 重放 49 步、exit 0、无 `.incomplete` |
 | 性能探针 | `python perf/perf_probe.py --json courses/tshirt-d/evidence/perf_probe.json` | exit 0，L0 全契约 0 violation，L1 8 个探针全部 ok（最终合并后复跑：P07 50688 行快照净渲染 5.9 ms；P08 `history.scan_steps` 斜率 0.557 与基线一致） |
 
@@ -161,9 +161,9 @@ ffmpeg -v error -xerror -i build/tshirt-d/output/tshirt-d/lesson.mp4 -f null -
   --python courses/tshirt-d/tools/audit_blend.py -- \
   build/tshirt-d/output/tshirt-d/model.blend courses/tshirt-d/evidence/audit.json D
 
-# 4. 离线打包并复验（示例新版本 V4，V3 已存在）
-/opt/python3.12/bin/python studio.py pack tshirt-d --version V4
-mkdir -p /tmp/tshirt-d-pack && unzip -q -o releases/tshirt-d-V4/tshirt-d-V4-offline.zip -d /tmp/tshirt-d-pack
+# 4. 离线打包并复验（示例新版本 V5，V4 已存在）
+/opt/python3.12/bin/python studio.py pack tshirt-d --version V5
+mkdir -p /tmp/tshirt-d-pack && unzip -q -o releases/tshirt-d-V5/tshirt-d-V5-offline.zip -d /tmp/tshirt-d-pack
 ffmpeg -v error -xerror -i /tmp/tshirt-d-pack/lesson.mp4 -f null -
 /opt/python3.12/bin/python courses/tshirt-d/tools/verify_web.py /tmp/tshirt-d-pack/index.html /tmp/tshirt-d-web --chromium /usr/local/bin/chromium
 /opt/python3.12/bin/python tests/test_viewer_keyboard.py /tmp/tshirt-d-pack/index.html --chromium /usr/local/bin/chromium
@@ -189,7 +189,8 @@ rm -rf /tmp/tshirt-d-replay && /home/user/blender-5.2.5-linux-x64/blender -b -t 
 - 更早的 D 课程本体：`5368c2e`（`Add formal T-shirt D course and regression contract`）；B2 `3814d9f` / `23381aa`；C `1cce3bd` / `42c9b06`；contract `2e8c3eb`；B 基线 `1d5b7b2`；B 路 `9a85bdb`；C 路审计原提交 `725570d`。
 - `bd1cf12`：合并 `origin/master`（091cd99，含 B 修订、goblet 重组与静态快照常驻 VBO），解决 engine/文档冲突并补回 B 路改动。
 - `2f20b3f`：V2 最终文档与证据。
-- `905cd7e`：再次合并最新 `origin/master`（3159891，tests/ 目录重组、cage 投影更新、B 修复），把新增测试迁入 `tests/` 并更新门禁路径。
+- `905cd7e`：合并 `origin/master`（3159891，tests/ 目录重组、cage 投影更新、B 修复），把新增测试迁入 `tests/` 并更新门禁路径。
+- `b04709f`：合并 `origin/master`（1b0717f，viewer 选区解耦/静态场景共享、原生重放容差校准与意图变异门禁），保留 D 门禁；此后完成最终 build、pack V4 与全量验证。
 - 本报告、README、工具与最终证据提交为本分支最终提交（合入 `origin/master` 后见远端提交历史）。
 - 本报告、README、工具与最终证据提交为本分支最终提交（合入 `origin/master` 后见远端提交历史）。
 
@@ -200,4 +201,4 @@ rm -rf /tmp/tshirt-d-replay && /home/user/blender-5.2.5-linux-x64/blender -b -t 
 3. **壁厚分布尾部**：中位数 2.87 mm、p90 2.97 mm，但腋下/接缝处少量射线达 min 0.31 mm / max 58 mm；这是粗控制网格与 3 mm 实体化在转角处的局部折叠/交叠，单物体非流形与自相交仍为 0。
 4. **C 路审计快照范围**：审计基于 `e2c13db` 的 7 门主课程，未覆盖随后合入的 `lamp`、`goblet_fill`、`goblet/variants` 及 T 恤课程；增量补契约时可复用同一工具重跑。
 5. **装配契约缺失**：6/7 门旧课程存在跨物体设计性穿插，当前 `topology` 只校验单物体；建议后续单独设计允许重叠白名单/间隙契约，而不是把装配关系硬塞进单物体字段。
-6. **离线包与发布**：`releases/tshirt-d-V3/` 为本地离线构建产物（未入 Git）；对外分发与发布仍需单独授权，`--share`、`--full` 等 opt-in 测试未包含在默认套件中。
+6. **离线包与发布**：`releases/tshirt-d-V4/` 为本地离线构建产物（未入 Git）；对外分发与发布仍需单独授权，`--share`、`--full` 等 opt-in 测试未包含在默认套件中。

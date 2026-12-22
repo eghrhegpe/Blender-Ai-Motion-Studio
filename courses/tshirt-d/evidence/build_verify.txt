@@ -1,13 +1,13 @@
-# Formal D build / offline package verification (2026-12-22, after merging origin/master 3159891)
+# Formal D build / offline package verification (2026-12-22, after merging origin/master 1b0717f)
 Command: python studio.py build tshirt-d --blender /home/user/blender-5.2.5-linux-x64/blender
 Log: 49 steps; 240 pause points; geometry OK
-Stages: freeze-replay 0.10s, blender-export 3.45s, geometry-check 2.49s, render 223.62s, page 2.08s
-Video: ffprobe h264 1440x810 30/1 fps, nb_frames 4363, aac audio, duration 145.434s, size 9059345 bytes, bit_rate 498334
+Stages: freeze-replay 0.11s, blender-export 4.87s, geometry-check 2.57s, render 228.54s, page 2.03s
+Video: ffprobe h264 1440x810 30/1 fps, nb_frames 4363, aac audio, duration 145.434s, size 9060079 bytes, bit_rate 498374
 Full decode: ffmpeg -v error -xerror -i lesson.mp4 -f null - => OK
 Page: 49 steps, 240 pauses; step 13 title "压出 0.16 米椭圆纵深", keys "S → Y → 0.571 → 回车"
 HUD/browser: verify_web.py passed on built page (readyState 4, duration 145.43s, 11 representative HUD steps exact, no horizontal overflow); tests/test_viewer_keyboard.py passed
 Audit: audit_blend.py => AUDIT_OK courses/tshirt-d/evidence/audit.json
-Pack: python studio.py pack tshirt-d --version V3 => releases/tshirt-d-V3/tshirt-d-V3-offline.zip (V3, 9,634,329 bytes)
-ZIP sha256: ad10b0c225cf36d4590e077d74d00818af9f466c6c962c277f36c8bd31a38a54
+Pack: python studio.py pack tshirt-d --version V4 => releases/tshirt-d-V4/tshirt-d-V4-offline.zip (V4, 9,636,033 bytes)
+ZIP sha256: e4d2b6f44bba9a1aea169013618f77ea75092becdcd8741c0d0e5ecea280808a
 ZIP full extraction: 8 files; lesson.mp4 ffmpeg full decode OK; verify_web.py passed; tests/test_viewer_keyboard.py passed
 Standalone replay from ZIP replay.py: exit 0, 49 steps, Blender 5.2.5 LTS, no .incomplete

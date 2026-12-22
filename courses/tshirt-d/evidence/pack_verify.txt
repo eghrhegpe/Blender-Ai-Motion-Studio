@@ -1,9 +1,9 @@
-# Pack verification for final V3 offline ZIP
-ZIP: releases/tshirt-d-V3/tshirt-d-V3-offline.zip
-SIZE_BYTES: 9634329
-SHA256: ad10b0c225cf36d4590e077d74d00818af9f466c6c962c277f36c8bd31a38a54
+# Pack verification for final V4 offline ZIP
+ZIP: releases/tshirt-d-V4/tshirt-d-V4-offline.zip
+SIZE_BYTES: 9636033
+SHA256: e4d2b6f44bba9a1aea169013618f77ea75092becdcd8741c0d0e5ecea280808a
 EXTRACTED_FILES: 8
 EXTRACTED_MP4_DECODE: OK (ffmpeg -v error -xerror -i lesson.mp4 -f null -)
 EXTRACTED_WEB_VERIFY: PASS (verify_web.py on extracted index.html)
 EXTRACTED_KEYBOARD: PASS (tests/test_viewer_keyboard.py: Keyboard ownership and resident WebGL pose OK)
-EXTRACTED_REPLAY: exit 0, 49 steps, Blender 5.2.5 LTS, output /tmp/d_pack3_replay, no .incomplete, model.blend + replay.json present
+EXTRACTED_REPLAY: exit 0, 49 steps, Blender 5.2.5 LTS, output /tmp/d_pack4_replay, no .incomplete, model.blend + replay.json present
