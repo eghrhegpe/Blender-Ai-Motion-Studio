@@ -10,22 +10,13 @@ from site_common import (
     rel_url,
     render_shell,
 )
+import site_course_actions  # noqa: E402  (shared course overview action state machine)
 
 
 def _course_rail_actions_html(plan, out, cid, info):
     """One primary action in the overview rail; secondary downloads live only in #releases."""
-    mirror = plan.mirror.get(cid)
-    if mirror and mirror["state"] == "ready" and mirror.get("roles", {}).get("html", {}).get("status") == "ok":
-        player_href = rel_url(out, f"learn/{cid}/index.html" if plan.practice_out else f"practice/{cid}/index.html")
-        return (f'<p class="course-rail-actions"><a class="btn small primary" '
-                f'href="{escape(player_href, quote=True)}">打开在线跟练 →</a></p>')
-    if mirror and plan.practice_out:
-        # degraded mirror: the practice page is the single explanation + fallback entry
-        href = rel_url(out, f"practice/{cid}/index.html")
-        return (f'<p class="course-rail-actions"><a class="btn small" '
-                f'href="{escape(href, quote=True)}">查看镜像说明 →</a></p>')
-    return ('<p class="course-rail-actions"><a class="btn small" '
-            'href="#releases">查看课程文件 ↓</a></p>')
+    return site_course_actions.rail_actions_html(
+        out, cid, plan.mirror.get(cid), bool(plan.practice_out))
 
 
 def resolve_selection(plan, root, cid, displays, metas):
