@@ -1,3 +1,4 @@
+# test-suite: blender order=21
 """Target-driven planner experiment for the FILL goblet skeleton.
 
 `vessel_target.json` declares only a 13-ring lathe profile and chapter prose;

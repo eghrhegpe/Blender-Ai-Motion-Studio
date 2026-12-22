@@ -1,3 +1,4 @@
+# test-suite: unit order=46
 """Pure-Python tests for shadow-mode L1 geometry health / thickness / bearing proposals."""
 import unittest
 from engine import zero_rule_l1 as l1

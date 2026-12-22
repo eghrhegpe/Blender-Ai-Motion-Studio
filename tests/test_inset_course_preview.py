@@ -1,3 +1,4 @@
+# test-suite: unit order=83
 """Unit checks for the round-8 opt-in full-course add_inset preview selection."""
 import json
 import sys

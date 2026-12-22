@@ -1,3 +1,4 @@
+# test-suite: unit order=57
 
 import math
 import unittest

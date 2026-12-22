@@ -1,3 +1,4 @@
+# test-suite: unit geometry order=36
 """R2 generalization tests: asymmetric vessels, extreme cavities, compounds."""
 import math
 import unittest

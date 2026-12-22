@@ -1,3 +1,4 @@
+# test-suite: unit order=42
 """Keep browser benchmark comparisons honest (no timing or pixel claims on mismatched inputs)."""
 import unittest
 import sys

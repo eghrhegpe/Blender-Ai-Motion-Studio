@@ -1,3 +1,4 @@
+# test-suite: manual
 """Original course and native linked-copy experiment; no new lesson command."""
 import argparse
 import hashlib

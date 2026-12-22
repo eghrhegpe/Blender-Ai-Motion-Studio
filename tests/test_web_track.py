@@ -1,3 +1,4 @@
+# test-suite: unit order=22
 """Offline track checks without loading Blender or a GL context."""
 import importlib.util
 from pathlib import Path

@@ -1,3 +1,4 @@
+# test-suite: manual
 """Optional real-browser playback proof for a built dual-axis-lamp lesson."""
 import argparse
 import hashlib

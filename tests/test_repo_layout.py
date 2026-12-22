@@ -1,3 +1,4 @@
+# test-suite: unit order=39
 """Root layout gate: keep the repository front page on an explicit whitelist.
 
 GitHub shows every tracked top-level entry on the repository home page, so new

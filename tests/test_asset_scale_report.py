@@ -1,3 +1,4 @@
+# test-suite: unit order=14
 """Tests for the deterministic asset scale projection model."""
 import io
 import json

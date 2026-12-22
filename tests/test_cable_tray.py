@@ -1,3 +1,4 @@
+# test-suite: course
 """Real Blender cable-tray probes, including a short obstruction between rays.
 
 The clearance oracle certifies a fixed straight circular route, not arbitrary

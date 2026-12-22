@@ -1,3 +1,4 @@
+# test-suite: unit geometry order=33
 """L2 mesh structure tests: loops, components, orientation, cap/volume, flood."""
 import unittest
 

@@ -1,3 +1,4 @@
+# test-suite: unit order=40
 """Dependency-boundary gate: production code must not load course-local Python.
 
 The reusable kernel lives in ``engine/`` and reads course data (JSON, wire/mesh

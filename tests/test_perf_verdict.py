@@ -1,3 +1,4 @@
+# test-suite: audit strict_perf module order=5
 """Test fail-closed performance verdicts without Blender, GL or timers."""
 import copy
 import contextlib

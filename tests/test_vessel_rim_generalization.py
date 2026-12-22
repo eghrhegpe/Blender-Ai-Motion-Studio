@@ -1,3 +1,4 @@
+# test-suite: unit geometry order=35
 """C-path regression tests: threshold-free rim classification and adaptive volume."""
 import unittest
 

@@ -1,3 +1,4 @@
+# test-suite: manual
 """Browser smoke for keyboard ownership in a generated local course.
 Pass index.html and optionally a Chromium executable (otherwise pick the platform browser:
 Edge on Windows, system Chrome/Chromium on Linux/macOS, or MOTION_STUDIO_BROWSER).

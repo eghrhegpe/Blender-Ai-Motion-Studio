@@ -1,3 +1,4 @@
+# test-suite: unit order=74
 """Viewer chrome budget: keep primary rows scannable by tucking secondary controls into popovers."""
 from pathlib import Path
 import re

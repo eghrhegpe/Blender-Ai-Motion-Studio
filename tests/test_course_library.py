@@ -1,3 +1,4 @@
+# test-suite: unit order=3
 import json
 import subprocess
 import sys

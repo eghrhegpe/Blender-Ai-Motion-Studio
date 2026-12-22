@@ -1,3 +1,4 @@
+# test-suite: blender order=23
 """Round-4 cross-shape generalization gate (development + blind + boundary).
 
 Pure checks read the committed evidence / targets / lessons and verify:

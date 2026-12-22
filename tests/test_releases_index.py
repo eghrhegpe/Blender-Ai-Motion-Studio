@@ -1,3 +1,4 @@
+# test-suite: unit order=4
 """Contract tests for releases_index.py: manifest schema, asset URLs, ordering and CLI."""
 import json
 from pathlib import Path

@@ -1,3 +1,4 @@
+# test-suite: unit geometry order=31
 """Exact triangle geometry regression tests (L1, no Blender required)."""
 import math
 import random

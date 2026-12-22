@@ -1,3 +1,4 @@
+# test-suite: unit order=24
 """Cross-process course lock: exclusive create, heartbeat ownership, stale takeover."""
 from pathlib import Path
 import os

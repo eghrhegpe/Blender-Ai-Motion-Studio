@@ -1,3 +1,4 @@
+# test-suite: unit order=21
 """Unit coverage for tolerant replay signatures (no Blender subprocess needed).
 
 Blender's `bmesh.ops.subdivide_edges(use_grid_fill=True)` can jitter float32 coordinates

@@ -1,3 +1,4 @@
+# test-suite: unit geometry order=38
 """Generator-level checks for the cross-course automatic mutant builder (no Blender)."""
 import json
 import sys

@@ -1,3 +1,4 @@
+# test-suite: opt-in research order=3
 """Exercise the experiment on fresh Blender topology and score controlled answers."""
 import argparse
 from collections import Counter

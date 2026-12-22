@@ -1,3 +1,4 @@
+# test-suite: unit order=9
 """Contract tests for build_identity.py: BuildID inputs, receipt stamping, release verification."""
 import hashlib
 import json

@@ -1,3 +1,4 @@
+# test-suite: unit geometry order=37
 """L2 generic structure recognition tests (no Blender)."""
 import unittest
 

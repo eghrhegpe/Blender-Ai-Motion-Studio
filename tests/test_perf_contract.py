@@ -1,3 +1,4 @@
+# test-suite: audit strict_perf script order=3
 """L0 performance contracts + fault-injection TDD for the performance microscope.
 
     python tests/test_perf_contract.py        # ~5 s, no Blender, no browser

@@ -1,3 +1,4 @@
+# test-suite: blender order=24
 """Round-5 feedback stability gate (A/B/C) + unified geometry budget evidence.
 
 Pure checks read ``variants/feedback_evidence.json`` and verify:

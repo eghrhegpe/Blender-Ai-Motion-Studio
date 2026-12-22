@@ -1,3 +1,4 @@
+# test-suite: blender order=14
 """Native Blender replay: the generated file is the only input in a clean directory."""
 import argparse
 from collections import Counter, defaultdict

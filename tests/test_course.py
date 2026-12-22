@@ -1,3 +1,4 @@
+# test-suite: blender order=27
 """Build an unseen lesson in isolation. Only the engine and one JSON are copied."""
 from pathlib import Path
 import hashlib, json, os, shutil, subprocess, sys, tempfile, zipfile

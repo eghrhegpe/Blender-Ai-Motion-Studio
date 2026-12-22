@@ -1,3 +1,4 @@
+# test-suite: unit order=82
 """Unit checks for the opt-in add_inset validation/drawing kernel and preview plan admission."""
 import json
 import shutil

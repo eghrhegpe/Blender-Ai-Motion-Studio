@@ -1,3 +1,4 @@
+# test-suite: audit strict_docs script order=1
 """Docs area checks: links, anchors, index coverage, status markers, site manifest, script paths and command coverage.
 
 Pure standard library and no Blender/GL/browser, so `run_tests.py` can run it first in ~0.5 s.

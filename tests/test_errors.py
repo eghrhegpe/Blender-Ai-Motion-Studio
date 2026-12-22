@@ -1,3 +1,4 @@
+# test-suite: unit order=84
 """Structured CLI errors: cause extraction, error codes, hints, and persistent logs."""
 import ast
 from contextlib import redirect_stderr, redirect_stdout

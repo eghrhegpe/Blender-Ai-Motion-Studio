@@ -1,3 +1,4 @@
+# test-suite: unit order=65
 """Check production pass selection without initializing GL or a real course."""
 import importlib.util
 import json

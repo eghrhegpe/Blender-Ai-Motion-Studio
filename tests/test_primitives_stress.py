@@ -1,3 +1,4 @@
+# test-suite: blender order=6
 """Stress coverage for generic PIVOT / BEND / MODAPPLY primitives.
 
 Cases: non-origin cursor, object-mode and edit-mode transforms, object transforms,

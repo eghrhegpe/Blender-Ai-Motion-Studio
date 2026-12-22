@@ -1,3 +1,4 @@
+# test-suite: blender order=20
 """End-to-end gates for the two proportion-transfer variants.
 
 For each committed variant lesson:

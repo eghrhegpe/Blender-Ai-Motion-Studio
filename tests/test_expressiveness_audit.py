@@ -1,3 +1,4 @@
+# test-suite: blender order=26
 """Round-12 expressiveness-audit tests (pure, no Blender)."""
 import importlib.util
 import json

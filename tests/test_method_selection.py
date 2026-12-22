@@ -1,3 +1,4 @@
+# test-suite: unit order=66
 """Gate for the method-selection teaching source (courses/tshirt-d/selection.json).
 
 The critique this answers: the D lesson shows *how* to build the T-shirt but not

@@ -1,3 +1,4 @@
+# test-suite: unit order=26
 """Exact evaluated-mesh row layout, with deterministic RNA access counts."""
 from pathlib import Path
 from types import SimpleNamespace

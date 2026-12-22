@@ -1,3 +1,4 @@
+# test-suite: unit order=48
 """Checks for the zero-rule shadow experiment manifest, operations and recorded snapshot (no Blender)."""
 import copy
 import json

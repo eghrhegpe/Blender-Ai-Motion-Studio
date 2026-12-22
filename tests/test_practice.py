@@ -1,3 +1,4 @@
+# test-suite: manual
 """Playback pacing smoke test on a built lesson: continuous default, optional pause modes, persisted choice."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright

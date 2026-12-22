@@ -1,3 +1,4 @@
+# test-suite: unit order=16
 """Tests for Actions cache retention planner: class isolation, guarded apply and weekly dry-run."""
 import io
 import json

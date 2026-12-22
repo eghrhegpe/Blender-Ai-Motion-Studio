@@ -1,3 +1,4 @@
+# test-suite: unit order=69
 """Presentation System V1: theme schema, font roles, CSS tokens and studio golden frames."""
 from pathlib import Path
 from unittest import mock

@@ -1,3 +1,4 @@
+# test-suite: unit order=15
 """Edge tests for shared Pages mirror budget selection policy."""
 import json
 from pathlib import Path

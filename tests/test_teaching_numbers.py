@@ -1,3 +1,4 @@
+# test-suite: unit order=87
 """Teaching-text numeric consistency: catches prose that drifts from the model."""
 import unittest
 

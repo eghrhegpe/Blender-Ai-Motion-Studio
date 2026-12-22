@@ -1,3 +1,4 @@
+# test-suite: blender order=16
 """End-to-end gates for the four bow structural variants.
 
 For each committed variant lesson:

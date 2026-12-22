@@ -1,3 +1,4 @@
+# test-suite: unit order=13
 """Contract tests for release_retention.py: dry-run planning, live-index protection and apply."""
 import json
 import os

@@ -1,3 +1,4 @@
+# test-suite: blender order=1
 """Independent courses exercise repeated operations, other edge counts and invalid inputs."""
 import json, shutil, subprocess, sys, tempfile
 from pathlib import Path

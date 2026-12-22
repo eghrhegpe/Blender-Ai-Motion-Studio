@@ -1,3 +1,4 @@
+# test-suite: unit order=1
 """Exercise the real CLI and filesystem without spending time rendering."""
 from pathlib import Path
 import hashlib, runpy, shutil, sys, tempfile, unittest

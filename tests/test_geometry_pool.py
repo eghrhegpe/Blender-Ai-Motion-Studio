@@ -1,3 +1,4 @@
+# test-suite: unit order=25
 import json
 from pathlib import Path
 import subprocess

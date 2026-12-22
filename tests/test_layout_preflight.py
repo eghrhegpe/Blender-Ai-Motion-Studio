@@ -1,3 +1,4 @@
+# test-suite: unit order=76
 """Pre-render layout preflight: every step is validated before Blender or ffmpeg starts."""
 import json
 import os

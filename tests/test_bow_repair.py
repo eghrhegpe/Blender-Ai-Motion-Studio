@@ -1,3 +1,4 @@
+# test-suite: opt-in research order=4
 """End-to-end autonomous repair loop experiment on the composite bow.
 
 The harness injects semantic faults into a valid composite lesson, then hands

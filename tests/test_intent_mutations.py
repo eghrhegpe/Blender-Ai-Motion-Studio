@@ -1,3 +1,4 @@
+# test-suite: unit order=29
 """Unit coverage for the geometry-intent mutation harness (no Blender needed)."""
 import copy
 import importlib.util

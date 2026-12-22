@@ -1,3 +1,4 @@
+# test-suite: blender order=5
 """Error-contrast branch for the mug course: two bad-handle variants must be caught by expect.form.
 
 Control: courses/mug/mug.json exports and passes every chapter contract

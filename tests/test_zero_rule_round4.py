@@ -1,3 +1,4 @@
+# test-suite: unit order=51
 import unittest
 
 from scripts import zero_rule_blind_stress as r4

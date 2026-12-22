@@ -1,3 +1,4 @@
+# test-suite: blender order=4
 """Pure NumPy checks for the form-quality metrics used by chapter expect.form."""
 import math
 import sys

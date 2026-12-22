@@ -1,3 +1,4 @@
+# test-suite: unit geometry order=32
 """Analytical oracles for a fixed, exterior-ended straight circular route."""
 import math
 import unittest

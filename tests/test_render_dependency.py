@@ -1,3 +1,4 @@
+# test-suite: unit order=62
 """Exact dependency census keeps depth-independent color keys distinct."""
 import sys
 import unittest

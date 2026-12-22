@@ -1,3 +1,4 @@
+# test-suite: unit order=71
 """Viewer preference contract: registry-driven CSS, settings controls, persistence and safe fallbacks."""
 from pathlib import Path
 import shutil

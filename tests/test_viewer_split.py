@@ -1,3 +1,4 @@
+# test-suite: unit order=75
 """Contract tests for the latest-player + versioned-lesson-data split viewer."""
 import importlib.util
 import json

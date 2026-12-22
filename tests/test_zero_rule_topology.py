@@ -1,3 +1,4 @@
+# test-suite: unit order=50
 import unittest
 
 from scripts import zero_rule_shadow as zsh

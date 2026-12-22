@@ -1,3 +1,4 @@
+# test-suite: blender order=3
 """BRIDGE 原语的无头 Blender 回归：U 形杯把成功路径 + 全部拒绝路径。
 
 运行：python tests/test_bridge.py

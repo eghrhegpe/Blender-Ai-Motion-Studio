@@ -1,3 +1,4 @@
+# test-suite: unit order=78
 """Synthetic checks for the read-only composition shadow analyzer."""
 import json
 import sys

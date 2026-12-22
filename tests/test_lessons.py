@@ -1,3 +1,4 @@
+# test-suite: opt-in full order=1
 """Opt-in full integration run. Build in a disposable copy or inspect existing outputs."""
 import argparse
 import json

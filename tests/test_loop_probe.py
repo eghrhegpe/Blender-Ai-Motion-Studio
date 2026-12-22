@@ -1,3 +1,4 @@
+# test-suite: unit order=67
 """Unit tests for ``scripts/loop_probe.py`` (the shared geometry probes).
 
 Pure standard library on synthetic meshes — no Blender, no numpy. Covers the

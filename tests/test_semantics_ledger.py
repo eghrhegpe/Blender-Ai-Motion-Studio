@@ -1,3 +1,4 @@
+# test-suite: unit geometry order=43
 """Cross-course geometry semantics ledger: static source of truth + recorded files.
 
 Runs in the Blender-free fast gate. The recorded ledger/markdown must equal a

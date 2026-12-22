@@ -1,3 +1,4 @@
+# test-suite: manual
 """Offline desk viewer regression. Pass a release index.html or use build/desk."""
 from pathlib import Path
 import sys

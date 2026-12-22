@@ -1,3 +1,4 @@
+# test-suite: blender order=22
 """L3 intent experiment gate: five styling intents -> control rings -> real lesson.
 
 Pure checks verify that the committed target/lesson are reproducible from

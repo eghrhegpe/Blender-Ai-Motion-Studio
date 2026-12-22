@@ -1,3 +1,4 @@
+# test-suite: unit order=28
 """Chunked closest-point-on-cage search matches the reference loop bit for bit."""
 import unittest
 import warnings

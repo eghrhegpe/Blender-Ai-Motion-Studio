@@ -1,3 +1,4 @@
+# test-suite: unit order=2
 """Abrupt death tests for the file-level publish fallback (no rendering)."""
 from pathlib import Path
 import hashlib

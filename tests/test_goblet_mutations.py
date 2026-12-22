@@ -1,3 +1,4 @@
+# test-suite: blender order=19
 """Mutation tests for the hardened vessel probe/evidence gates.
 
 1. Evidence-level mutations (13 cases): take the real probe of the delivered

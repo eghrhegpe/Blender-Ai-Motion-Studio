@@ -1,3 +1,4 @@
+# test-suite: unit order=27
 """Rows can be split into smaller batches without changing nearest-cage choices."""
 import unittest
 from pathlib import Path

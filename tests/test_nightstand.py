@@ -1,3 +1,4 @@
+# test-suite: manual
 """blender --factory-startup -b model.blend --python-exit-code 1 -P test_nightstand.py"""
 import bpy,bmesh
 from mathutils import Vector

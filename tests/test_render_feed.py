@@ -1,3 +1,4 @@
+# test-suite: unit order=23
 """Frame-feed diagnostics are independent of Blender and FFmpeg processes."""
 import io
 from pathlib import Path

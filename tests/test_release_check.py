@@ -1,3 +1,4 @@
+# test-suite: unit order=5
 """Contract tests for release_check.py: read-only input identity vs existing receipts."""
 import json
 from pathlib import Path

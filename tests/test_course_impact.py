@@ -1,3 +1,4 @@
+# test-suite: unit order=10
 """Tests for change-impact classification (course production vs site vs fast gate)."""
 import json
 import os

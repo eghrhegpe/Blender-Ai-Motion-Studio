@@ -1,3 +1,4 @@
+# test-suite: unit order=64
 import sys
 import unittest
 from pathlib import Path

@@ -1,3 +1,4 @@
+# test-suite: unit order=72
 """RenderPlan contract tests: Phase A facts/golden baseline + Phase B adapters."""
 from dataclasses import FrozenInstanceError
 import ast

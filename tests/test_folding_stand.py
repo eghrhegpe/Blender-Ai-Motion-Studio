@@ -1,3 +1,4 @@
+# test-suite: course
 """Check three discrete folding-stand poses from actual Blender exports.
 
 Faults change course commands, not exported mesh arrays. This oracle measures

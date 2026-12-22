@@ -1,3 +1,4 @@
+# test-suite: unit order=80
 """Unit checks for the fifth-round Semantic Detail Inset counterfactual helpers."""
 import sys
 import unittest

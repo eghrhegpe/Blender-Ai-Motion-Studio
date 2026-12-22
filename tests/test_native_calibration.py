@@ -1,3 +1,4 @@
+# test-suite: unit order=30
 """Unit coverage for the native replay calibration helpers (no Blender needed)."""
 import importlib.util
 import json

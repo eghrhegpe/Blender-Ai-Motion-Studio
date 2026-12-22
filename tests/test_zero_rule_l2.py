@@ -1,3 +1,4 @@
+# test-suite: unit order=47
 """Pure-Python tests for shadow-mode L2 part relationship proposals."""
 import unittest
 from engine import zero_rule_l2 as l2

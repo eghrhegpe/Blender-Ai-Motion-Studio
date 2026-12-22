@@ -1,3 +1,4 @@
+# test-suite: manual
 """python tests/test_sync.py build/desk/desk.json — replay offline positions against film."""
 from pathlib import Path
 import sys

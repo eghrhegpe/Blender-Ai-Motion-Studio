@@ -1,3 +1,4 @@
+# test-suite: unit order=79
 """Unit checks for the read-only Semantic Detail Inset shadow analyzer."""
 import json
 import sys

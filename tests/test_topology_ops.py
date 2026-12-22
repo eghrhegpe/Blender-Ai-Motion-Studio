@@ -1,3 +1,4 @@
+# test-suite: blender order=2
 """TDD controls for FILL / DELETE_FACE and the geometry-intent expect fields."""
 import json, shutil, subprocess, sys, tempfile
 from pathlib import Path

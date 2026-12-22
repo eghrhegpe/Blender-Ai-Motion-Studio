@@ -1,3 +1,4 @@
+# test-suite: unit order=7
 """Contract tests for course_artifacts.py: manifest schema, git-branch staging, cache re-verification."""
 from contextlib import redirect_stderr, redirect_stdout
 import copy

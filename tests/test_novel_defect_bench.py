@@ -1,3 +1,4 @@
+# test-suite: unit order=44
 """Novel structural-defect bench: static checks on definitions and recorded baseline.
 
 The real Blender run is a snapshot in docs/novel-defects.json; these tests are

@@ -1,3 +1,4 @@
+# test-suite: unit order=45
 """Pure-Python tests for shared vessel evidence rules (no Blender)."""
 import unittest
 

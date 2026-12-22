@@ -1,3 +1,4 @@
+# test-suite: unit order=70
 """Offline custom-theme preview tool: real share frames, tokens and determinism."""
 import hashlib
 import json

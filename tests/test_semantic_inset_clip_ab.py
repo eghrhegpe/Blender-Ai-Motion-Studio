@@ -1,3 +1,4 @@
+# test-suite: unit order=81
 """Unit checks for the read-only round-6 continuous clip A/B tool."""
 import sys
 import unittest

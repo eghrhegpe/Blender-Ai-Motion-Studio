@@ -1,3 +1,4 @@
+# test-suite: blender order=25
 """Round-11 model-trust diagnostic prototype tests (pure, no Blender)."""
 import importlib.util
 import json

@@ -1,3 +1,4 @@
+# test-suite: manual
 """A title-only edit uses proven draft snapshots, not the publish chain."""
 from pathlib import Path
 import json, os, shutil, subprocess, sys, tempfile, unittest

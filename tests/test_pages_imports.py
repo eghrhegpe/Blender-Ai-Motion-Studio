@@ -1,3 +1,4 @@
+# test-suite: unit order=17
 """Regression: the Pages build import chain must not require Pillow (not installed on Pages runner)."""
 from pathlib import Path
 import subprocess

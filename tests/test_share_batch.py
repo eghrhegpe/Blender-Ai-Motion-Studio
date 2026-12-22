@@ -1,3 +1,4 @@
+# test-suite: unit order=77
 """Fast synthetic-video checks for single-decode share batch encoding (no Blender)."""
 import json
 import shutil

@@ -1,3 +1,4 @@
+# test-suite: unit order=63
 """Trace host diagnostics must not invent a metric missing in either sample."""
 import sys
 import unittest

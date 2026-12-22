@@ -1,3 +1,4 @@
+# test-suite: course
 """Actual Blender mirrored sleeves and fixed-axis clearance counterexamples."""
 import argparse
 import bisect

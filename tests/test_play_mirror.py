@@ -1,3 +1,4 @@
+# test-suite: unit order=6
 """Contract tests for play_mirror.py: viewer verification, degradation states and fetch recovery."""
 import json
 from pathlib import Path

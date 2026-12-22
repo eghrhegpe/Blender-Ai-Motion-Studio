@@ -1,3 +1,4 @@
+# test-suite: unit order=85
 """CLI option validation and friendly runtime-dependency diagnostics."""
 from pathlib import Path
 import json, shutil, subprocess, sys, tempfile, unittest

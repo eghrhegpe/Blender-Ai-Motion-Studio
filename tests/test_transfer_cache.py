@@ -1,3 +1,4 @@
+# test-suite: manual
 """Exercise same-key geometry replacement in the real embedded transfer UI."""
 from html import escape
 import json

@@ -1,3 +1,4 @@
+# test-suite: unit order=61
 """The offline geometry estimate must preserve Float32 bytes and GL index limits."""
 import sys
 import unittest

@@ -1,3 +1,4 @@
+# test-suite: unit order=86
 """Test stage diagnostics against the CLI without running Blender or FFmpeg."""
 from contextlib import redirect_stderr, redirect_stdout
 import io

@@ -1,3 +1,4 @@
+# test-suite: unit order=12
 """Tests for the read-only asset budget report."""
 import io
 import json

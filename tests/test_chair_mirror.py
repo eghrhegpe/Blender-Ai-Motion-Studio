@@ -1,3 +1,4 @@
+# test-suite: course
 """Actual Blender comparison of independent copies, linked copies and XY mirror."""
 import argparse
 import bisect

@@ -1,3 +1,4 @@
+# test-suite: unit order=52
 
 import copy
 import unittest

@@ -1,3 +1,4 @@
+# test-suite: unit order=68
 """Gate for the expert-layer judgment cards and the shared declarative probes.
 
 Answers the critique "专业知识没有转化为学习能力": the expert layer (judge first ->

@@ -1,3 +1,4 @@
+# test-suite: unit order=20
 """Run-scoped camera reuse must preserve the exact fitted values."""
 from pathlib import Path
 import io

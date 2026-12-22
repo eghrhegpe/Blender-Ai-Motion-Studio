@@ -1,3 +1,4 @@
+# test-suite: unit order=19
 """Runner coverage without Blender: inject results at the suite boundary."""
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
@@ -591,3 +592,105 @@ class RunnerTests(unittest.TestCase):
             with self.subTest(flag=flag):
                 with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
                     self.exercise(("--changed", flag))
+
+    def test_discover_suites_auto_registers_new_ordinary_tests_without_central_edit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tests = root / "tests"
+            tests.mkdir()
+            (tests / "test_alpha.py").write_text("pass\n", encoding="utf-8")
+            (tests / "test_zeta.py").write_text("# test-suite: blender\npass\n", encoding="utf-8")
+            suites = run_tests.discover_suites(root)
+            self.assertEqual(suites["unit"], ["test_alpha"])
+            self.assertEqual(suites["blender"], ["test_zeta"])
+            (tests / "test_beta.py").write_text("pass\n", encoding="utf-8")
+            (tests / "test_aardvark.py").write_text("pass\n", encoding="utf-8")
+            suites = run_tests.discover_suites(root)
+            self.assertEqual(suites["unit"], ["test_aardvark", "test_alpha", "test_beta"])
+            self.assertEqual(suites["blender"], ["test_zeta"])
+
+    def test_discover_suites_honors_order_then_appends_new_unordered_tests(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tests = root / "tests"
+            tests.mkdir()
+            (tests / "test_legacy_b.py").write_text("# test-suite: unit order=20\npass\n", encoding="utf-8")
+            (tests / "test_legacy_a.py").write_text("# test-suite: unit order=10\npass\n", encoding="utf-8")
+            (tests / "test_new_z.py").write_text("pass\n", encoding="utf-8")
+            (tests / "test_new_a.py").write_text("pass\n", encoding="utf-8")
+            suites = run_tests.discover_suites(root)
+            self.assertEqual(suites["unit"],
+                             ["test_legacy_a", "test_legacy_b", "test_new_a", "test_new_z"])
+            (tests / "test_bad.py").write_text("# test-suite: unit order=0\npass\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "order must be positive"):
+                run_tests.discover_suites(root)
+
+    def test_discover_suites_honors_local_metadata_and_fails_closed_on_unknown(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tests = root / "tests"
+            tests.mkdir()
+            files = {
+                "test_unit_geo.py": "# test-suite: unit geometry\npass\n",
+                "test_audit_script.py": "# test-suite: audit strict_site script\npass\n",
+                "test_audit_module.py": "# test-suite: audit strict_perf module\npass\n",
+                "test_opt.py": "# test-suite: opt-in research\npass\n",
+                "test_manual.py": "# test-suite: manual\npass\n",
+                "test_helper.py": "# test-suite: helper\npass\n",
+            }
+            for name, text in files.items():
+                (tests / name).write_text(text, encoding="utf-8")
+            suites = run_tests.discover_suites(root)
+            self.assertEqual(suites["unit"], ["test_unit_geo"])
+            self.assertEqual(suites["geometry"], ["test_unit_geo"])
+            self.assertEqual(suites["opt_in"], {"research": ["test_opt"]})
+            self.assertEqual([a["label"] for a in suites["audits"]],
+                             ["test_audit_module", "test_audit_script.py"])
+            self.assertEqual(suites["audits"][0]["command"],
+                             [sys.executable, "-m", "unittest", "tests.test_audit_module"])
+            self.assertEqual(suites["audits"][1]["command"],
+                             [sys.executable, "tests/test_audit_script.py"])
+            self.assertEqual(suites["manual"], ["test_helper", "test_manual"])
+            (tests / "test_broken.py").write_text("# test-suite: mystery\npass\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "unknown test-suite directive"):
+                run_tests.discover_suites(root)
+
+    def test_repo_suite_discovery_classifies_all_tests_and_preserves_tiers(self):
+        suites = run_tests.discover_suites(run_tests.ROOT)
+        files = {path.stem for path in (run_tests.ROOT / "tests").glob("test_*.py")}
+        audit_modules = {row["module"] for row in suites["audits"]}
+        opt_in_modules = {m for modules in suites["opt_in"].values() for m in modules}
+        classified = (set(suites["unit"]) | set(suites["blender"]) | audit_modules
+                      | opt_in_modules | set(suites["course"]) | set(suites["manual"]))
+        self.assertEqual(files, classified)
+        self.assertEqual({f"{m}.py" for m in suites["course"]},
+                         {"test_cable_tray.py", "test_chair_mirror.py",
+                          "test_dual_axis_lamp.py", "test_folding_stand.py",
+                          "test_paired_support.py", "test_shelf_array.py", "test_tshirt_d.py"})
+        self.assertEqual({gate.label for gate in run_tests._discover_course_gates()},
+                         {f"{m}.py" for m in suites["course"]})
+        self.assertEqual(run_tests.SUITES, suites)
+        self.assertEqual(run_tests.GATES[0][1][3:],
+                         [f"tests.{m}" for m in suites["unit"]])
+        self.assertEqual(set(run_tests.GEOMETRY_UNIT_TESTS),
+                         {f"tests.{m}" for m in suites["geometry"]})
+        self.assertIn("test_edits.py", run_tests.BLENDER_GATE_LABELS)
+        self.assertIn("test_course.py", run_tests.BLENDER_GATE_LABELS)
+        self.assertIn("test_share.py", run_tests.BLENDER_GATE_LABELS)
+        self.assertIn("test_share.py", run_tests.OPT_IN_SUITES)
+        audit_labels = {row[0] for row in run_tests.AUDITS}
+        self.assertTrue({"test_docs.py", "test_site_build.py"} <= audit_labels)
+        self.assertEqual(suites["unit"][:3],
+                         ["test_publish", "test_publish_crash", "test_course_library"])
+        self.assertEqual(suites["unit"][-3:],
+                         ["test_studio_cli", "test_studio_timing", "test_teaching_numbers"])
+        self.assertEqual([g[0] for g in run_tests.GATES[1:]][:2],
+                         ["test_edits.py", "test_topology_ops.py"])
+        self.assertEqual(run_tests.GATES[-1][0], "test_course.py")
+        self.assertEqual([a[0] for a in run_tests.AUDITS],
+                         ["test_docs.py", "test_site_build.py", "test_perf_contract.py",
+                          "test_terminal_render", "test_perf_verdict"])
+        self.assertEqual(suites["opt_in"]["research"],
+                         ["test_bow_transfer", "test_bow_repair"])
+        self.assertEqual(run_tests.select_domains(["engine/share.py"])["labels"],
+                         ["unit tests", "test_share.py"])

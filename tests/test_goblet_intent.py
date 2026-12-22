@@ -1,3 +1,4 @@
+# test-suite: blender order=18
 """Real Blender acceptance for the formal FILL goblet and retained cavity baseline."""
 import argparse
 import copy

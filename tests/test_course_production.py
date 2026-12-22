@@ -1,3 +1,4 @@
+# test-suite: unit order=11
 """Tests for the read-only incremental course-production planner."""
 import json
 from pathlib import Path

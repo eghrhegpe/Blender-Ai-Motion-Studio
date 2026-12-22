@@ -1,3 +1,4 @@
+# test-suite: audit strict_site script order=2
 """Contract tests for site_build.py: deterministic derivation, links, anchors, exclusions, CLI."""
 from html.parser import HTMLParser
 import hashlib

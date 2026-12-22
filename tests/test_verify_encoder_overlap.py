@@ -1,3 +1,4 @@
+# test-suite: manual
 """Pure helpers for the closed-loop encoder overlap verification script."""
 import sys
 from pathlib import Path

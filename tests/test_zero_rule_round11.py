@@ -1,3 +1,4 @@
+# test-suite: unit order=58
 
 import json
 import unittest

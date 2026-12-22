@@ -33,6 +33,19 @@ Gate responsibilities (three tiers):
               --strict, --strict-docs, --strict-site or --strict-perf makes it blocking.
     opt-in  - slow, optional-feature or research suites; runs only with its flag.
 
+Test suite classification lives next to each test module (no central test list):
+    - `tests/test_*.py` with no directive is auto-discovered as an ordinary fast unit test;
+      adding one requires no change to run_tests.py.
+    - Special tiers declare a comment near the top of the module:
+          # test-suite: blender [order=N]
+          # test-suite: unit geometry [order=N]
+          # test-suite: audit strict_docs script [order=N]   (or `module`)
+          # test-suite: opt-in share [order=N]               (full / share / research)
+          # test-suite: course      (order comes from courses/*/course-gate.json)
+          # test-suite: manual      (helpers/standalone scripts outside gates)
+      `order=N` is optional and preserves deterministic execution order; new
+      unannotated tests run afterwards in alphabetical order.
+
 Tool lookup goes through engine/toolchain.py (PATH -> MOTION_STUDIO_BLENDER / MOTION_STUDIO_BROWSER ->
 standard install locations), so no test hard-codes a Windows or Linux path.
 """
@@ -42,6 +55,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -53,110 +67,163 @@ sys.path.insert(0, str(ROOT / "engine"))
 from toolchain import BLENDER_ENV, BROWSER_ENV, find_blender, browser_launch_options
 from scripts.course_gates import MANIFEST, discover_course_gates, retired_course_gates
 
-# Audits never stop the run unless promoted; the third field names the argparse flag that promotes them.
-AUDITS = (
-    ("test_docs.py", [sys.executable, "tests/test_docs.py"], "strict_docs"),
-    ("test_site_build.py", [sys.executable, "tests/test_site_build.py"], "strict_site"),
-    ("test_perf_contract.py", [sys.executable, "tests/test_perf_contract.py"], "strict_perf"),
-    ("test_terminal_render", [sys.executable, "-m", "unittest", "tests.test_terminal_render"], "strict_perf"),
-    ("test_perf_verdict", [sys.executable, "-m", "unittest", "tests.test_perf_verdict"], "strict_perf"),
-)
+# Test scheduling is discovery-driven.  Ordinary fast tests need no central registration;
+# special tiers (Blender/browser/slow/audit/opt-in) carry a directive comment at the top of
+# their module so ownership and metadata stay together.
+SUITE_DIRECTIVE_RE = re.compile(r"^\s*#\s*test-suite:\s*(.+?)\s*$")
+SUITE_DIRECTIVE_MAX_LINES = 40
+AUDIT_FLAGS = {"strict_docs", "strict_site", "strict_perf"}
+OPT_IN_FLAGS = {"full", "share", "research"}
 
-# Core gates: if one fails, stop and return non-zero. Keep this list small and about lesson delivery.
+
+def _suite_directive(path):
+    with path.open(encoding="utf-8") as handle:
+        for index, line in enumerate(handle):
+            if index >= SUITE_DIRECTIVE_MAX_LINES:
+                break
+            match = SUITE_DIRECTIVE_RE.match(line)
+            if match:
+                return match.group(1).split()
+    return []
+
+
+def _split_suite_order(tokens, path):
+    """Split optional ``order=N`` out of a directive; duplicate/invalid values fail closed."""
+    order = None
+    core = []
+    for token in tokens:
+        if token.startswith("order="):
+            if order is not None:
+                raise ValueError(f"{path.name}: duplicate order metadata: {' '.join(tokens)}")
+            try:
+                order = int(token.split("=", 1)[1])
+            except ValueError as exc:
+                raise ValueError(f"{path.name}: invalid order metadata: {' '.join(tokens)}") from exc
+            if order < 1:
+                raise ValueError(f"{path.name}: order must be positive: {' '.join(tokens)}")
+        else:
+            core.append(token)
+    return core, order
+
+
+def discover_suites(root=ROOT):
+    """Discover test modules by convention plus per-module metadata.
+
+    Files without a directive are ordinary fast unit tests.  Special tiers declare
+    ``# test-suite: ...`` in the first lines of the module; unknown directives fail
+    closed instead of silently joining the fast gate.  Optional ``order=N`` preserves
+    deterministic historical execution order; new tests without it run after ordered
+    ones in alphabetical order, so adding an ordinary test never edits a central list.
+    """
+    test_dir = Path(root) / "tests"
+    groups = {"unit": [], "blender": [], "geometry": [], "audits": [],
+              "opt_in": {}, "course": [], "manual": []}
+    if not test_dir.is_dir():
+        return groups
+    orders = {"unit": {}, "blender": {}, "geometry": {}, "audits": {}, "opt_in": {},
+              "course": {}, "manual": {}}
+    for path in sorted(test_dir.glob("test_*.py")):
+        module = path.stem
+        tokens = _suite_directive(path)
+        core, order = _split_suite_order(tokens, path)
+        if not core or core[0] == "unit":
+            extras = core[1:] if core else []
+            if any(extra != "geometry" for extra in extras):
+                raise ValueError(f"{path.name}: invalid unit directive: {' '.join(tokens)}")
+            groups["unit"].append(module)
+            orders["unit"][module] = order
+            if "geometry" in extras:
+                groups["geometry"].append(module)
+                orders["geometry"][module] = order
+            continue
+        kind = core[0]
+        if kind == "blender":
+            if len(core) != 1:
+                raise ValueError(f"{path.name}: invalid blender directive: {' '.join(tokens)}")
+            groups["blender"].append(module)
+            orders["blender"][module] = order
+        elif kind == "geometry":
+            if len(core) != 1:
+                raise ValueError(f"{path.name}: invalid geometry directive: {' '.join(tokens)}")
+            groups["geometry"].append(module)
+            orders["geometry"][module] = order
+        elif kind == "audit":
+            if (len(core) not in (2, 3) or core[1] not in AUDIT_FLAGS
+                    or (len(core) == 3 and core[2] not in {"script", "module"})):
+                raise ValueError(f"{path.name}: invalid audit directive: {' '.join(tokens)}")
+            flag = core[1]
+            mode = core[2] if len(core) == 3 else "script"
+            label = f"{module}.py" if mode == "script" else module
+            command = ([sys.executable, f"tests/{module}.py"] if mode == "script"
+                       else [sys.executable, "-m", "unittest", f"tests.{module}"])
+            groups["audits"].append({
+                "module": module, "label": label, "command": command, "flag": flag,
+            })
+            orders["audits"][module] = order
+        elif kind == "opt-in":
+            if len(core) != 2 or core[1] not in OPT_IN_FLAGS:
+                raise ValueError(f"{path.name}: invalid opt-in directive: {' '.join(tokens)}")
+            groups["opt_in"].setdefault(core[1], []).append(module)
+            orders["opt_in"][module] = order
+        elif kind == "course":
+            if len(core) != 1 or order is not None:
+                raise ValueError(f"{path.name}: course directive takes no extra tokens: {' '.join(tokens)}")
+            groups["course"].append(module)
+            orders["course"][module] = None
+        elif kind in {"manual", "helper"}:
+            if len(core) != 1:
+                raise ValueError(f"{path.name}: invalid manual directive: {' '.join(tokens)}")
+            groups["manual"].append(module)
+        else:
+            raise ValueError(f"{path.name}: unknown test-suite directive: {' '.join(tokens)}")
+    key = lambda group, module: (orders[group].get(module) is None,
+                                 orders[group].get(module) or 0, module)
+    for group in ("unit", "blender", "geometry", "course", "manual"):
+        groups[group].sort(key=lambda module, group=group: key(group, module))
+    groups["audits"].sort(key=lambda row: key("audits", row["module"]))
+    for flag in groups["opt_in"]:
+        groups["opt_in"][flag].sort(key=lambda module: key("opt_in", module))
+    return groups
+
+SUITES = discover_suites(ROOT)
+# Audits never stop the run unless promoted; the third field names the argparse flag that promotes them.
+AUDITS = tuple((row["label"], row["command"], row["flag"]) for row in SUITES["audits"])
+# Core gates: if one fails, stop and return non-zero. Keep this about lesson delivery.
 FAST_AUDITS = ()  # docs/site checks remain local audits; not blocking CI
 FAST_GATES = ("unit tests",)
-
-# Narrow change-scoped gate: keep geometry/measurement proof runnable in seconds
-# without rerunning unrelated slow Blender suites.  Every module here must stay
-# pure Python and deterministic (no Blender, browser, or timing thresholds).
-GEOMETRY_UNIT_TESTS = (
-    "tests.test_geometry_math", "tests.test_geometry_clearance",
-    "tests.test_geometry_structure",
-    "tests.test_vessel_geometry",
-    "tests.test_vessel_rim_generalization",
-    "tests.test_vessel_stress_generalization",
-    "tests.test_geometry_intent",
-    "tests.test_auto_intent_mutations",
-    "tests.test_semantics_ledger",
-)
-# Modules listed here are optional until their branch lands.
-GEOMETRY_UNIT_TESTS = tuple(t for t in GEOMETRY_UNIT_TESTS
-                            if (ROOT / (t.replace(".", "/") + ".py")).is_file())
-
+# Narrow change-scoped gate: pure Python proof modules declared with `# test-suite: unit geometry`.
+GEOMETRY_UNIT_TESTS = tuple(f"tests.{module}" for module in SUITES["geometry"])
 GATES = (
-    ("unit tests", [sys.executable, "-m", "unittest", "tests.test_publish", "tests.test_publish_crash",
-                    "tests.test_course_library", "tests.test_releases_index", "tests.test_release_check", "tests.test_play_mirror",
-                    "tests.test_course_artifacts", "tests.test_course_tag", "tests.test_build_identity",
-                    "tests.test_course_impact", "tests.test_course_production", "tests.test_asset_budget", "tests.test_release_retention",
-                    "tests.test_asset_scale_report", "tests.test_mirror_budget", "tests.test_cache_retention",
-                    "tests.test_pages_imports",
-                    "tests.test_toolchain", "tests.test_run_tests",
-                    "tests.test_camera_track", "tests.test_native_signature", "tests.test_web_track",
-                    "tests.test_render_feed", "tests.test_course_lock", "tests.test_geometry_pool",
-                    "tests.test_snapshot_rows", "tests.test_cage_motion", "tests.test_cage_surface",
-                    "tests.test_intent_mutations", "tests.test_native_calibration",
-                    "tests.test_geometry_math", "tests.test_geometry_clearance", "tests.test_geometry_structure",
-                    "tests.test_vessel_geometry", "tests.test_vessel_rim_generalization",
-                    "tests.test_vessel_stress_generalization",
-                    "tests.test_geometry_intent",
-                    "tests.test_auto_intent_mutations",
-                    "tests.test_repo_layout", "tests.test_dependency_boundary", "tests.test_tool_convergence", "tests.test_bench_viewer",
-                    "tests.test_semantics_ledger", "tests.test_novel_defect_bench", "tests.test_vessel_evidence_core",
-                    "tests.test_zero_rule_l1", "tests.test_zero_rule_l2", "tests.test_zero_rule_experiment",
-                    "tests.test_zero_rule_stress",
-                    "tests.test_zero_rule_topology", "tests.test_zero_rule_round4",
-                    "tests.test_zero_rule_round5",
-                    "tests.test_zero_rule_round6",
-                    "tests.test_zero_rule_round7",
-                    "tests.test_zero_rule_round8",
-                    "tests.test_zero_rule_round9",
-                    "tests.test_zero_rule_round10",
-                    "tests.test_zero_rule_round11",
-                    "tests.test_zero_rule_round12",
-                    "tests.test_zero_rule_round13",
-                    "tests.test_bench_viewer_geometry", "tests.test_render_dependency",
-                    "tests.test_render_trace", "tests.test_render_scope_probe",
-                    "tests.test_overlay_plan",
-                    "tests.test_method_selection", "tests.test_loop_probe",
-                    "tests.test_judgment_cards",
-                    "tests.test_theme", "tests.test_theme_preview", "tests.test_preferences", "tests.test_render_plan",
-                    "tests.test_moves", "tests.test_viewer_toolbar", "tests.test_viewer_split",
-                    "tests.test_layout_preflight", "tests.test_share_batch", "tests.test_composition_shadow",
-                    "tests.test_semantic_inset_shadow",
-                    "tests.test_semantic_inset_counterfactual",
-                    "tests.test_semantic_inset_clip_ab",
-                    "tests.test_detail_inset",
-                    "tests.test_inset_course_preview",
-                    "tests.test_errors", "tests.test_studio_cli", "tests.test_studio_timing",
-                    "tests.test_teaching_numbers"]),
-    ("test_edits.py", [sys.executable, "tests/test_edits.py"]),
-    ("test_topology_ops.py", [sys.executable, "tests/test_topology_ops.py"]),
-    ("test_bridge.py", [sys.executable, "tests/test_bridge.py"]),
-    ("test_form_quality.py", [sys.executable, "tests/test_form_quality.py"]),
-    ("test_mug_mutations.py", [sys.executable, "tests/test_mug_mutations.py"]),
-    ("test_primitives_stress.py", [sys.executable, "tests/test_primitives_stress.py"]),
-    ("test_native_replay.py", [sys.executable, "tests/test_native_replay.py"]),
-    ("test_bow_intent.py", [sys.executable, "tests/test_bow_intent.py"]),
-    ("test_bow_variants.py", [sys.executable, "tests/test_bow_variants.py"]),
-    ("test_bow_composite.py", [sys.executable, "tests/test_bow_composite.py"]),
-    ("test_goblet_intent.py", [sys.executable, "tests/test_goblet_intent.py"]),
-    ("test_goblet_mutations.py", [sys.executable, "tests/test_goblet_mutations.py"]),
-    ("test_goblet_variants.py", [sys.executable, "tests/test_goblet_variants.py"]),
-    ("test_goblet_parametric.py", [sys.executable, "tests/test_goblet_parametric.py"]),
-    ("test_goblet_intent_plan.py", [sys.executable, "tests/test_goblet_intent_plan.py"]),
-    ("test_lathe_generalization.py", [sys.executable, "tests/test_lathe_generalization.py"]),
-    ("test_feedback_stability.py", [sys.executable, "tests/test_feedback_stability.py"]),
-    ("test_feedback_trust.py", [sys.executable, "tests/test_feedback_trust.py"]),
-    ("test_expressiveness_audit.py", [sys.executable, "tests/test_expressiveness_audit.py"]),
-    ("test_course.py", [sys.executable, "tests/test_course.py"]),
+    ("unit tests", [sys.executable, "-m", "unittest",
+                    *[f"tests.{module}" for module in SUITES["unit"]]]),
+    *((f"{module}.py", [sys.executable, f"tests/{module}.py"])
+      for module in SUITES["blender"]),
 )
-
+OPT_IN_SUITES = {
+    f"{module}.py": [sys.executable, f"tests/{module}.py"]
+    for modules in SUITES["opt_in"].values() for module in modules
+}
 
 def _discover_course_gates():
     reserved = {label for label, _ in GATES} | {label for label, *_ in AUDITS}
     reserved.update({"test_share.py", "test_lessons.py", "test_bow_transfer.py",
                      "test_bow_repair.py", "test_viewer_keyboard.py", "test_transfer_cache.py"})
-    return discover_course_gates(ROOT, reserved, (domain for domain, *_ in DOMAIN_RULES))
+    gates = discover_course_gates(ROOT, reserved, (domain for domain, *_ in DOMAIN_RULES))
+    if Path(ROOT).resolve() == Path(__file__).resolve().parent:
+        declared = {f"{module}.py" for module in SUITES["course"]}
+        discovered = {gate.label for gate in gates}
+        if declared != discovered:
+            missing = ", ".join(sorted(discovered - declared)) or "none"
+            stale = ", ".join(sorted(declared - discovered)) or "none"
+            raise ValueError(f"course gate metadata mismatch: unmarked={missing}; stale={stale}")
+    return gates
+
+
+COURSE_GATE_LABELS = {f"{module}.py" for module in SUITES["course"]}
+FULL_LABELS = (tuple(a[0] for a in AUDITS) + ("unit tests",)
+               + tuple(g[0] for g in GATES[1:]) + tuple(sorted(COURSE_GATE_LABELS)))
+BLENDER_GATE_LABELS = (set(g[0] for g in GATES[1:]) | COURSE_GATE_LABELS
+                       | {f"{module}.py" for module in SUITES["opt_in"].get("share", [])})
 
 
 def _gates(course_gates=None):
@@ -255,7 +322,7 @@ def _path_matches(path, pattern):
 
 
 def _ordered_labels(labels, course_gates):
-    order = list(_full_labels(course_gates)) + ["geometry proof tests", "test_share.py"]
+    order = list(_full_labels(course_gates)) + ["geometry proof tests"] + list(OPT_IN_SUITES)
     wanted = set(labels)
     return [label for label in order if label in wanted]
 
@@ -428,8 +495,9 @@ def build_scope_suites(labels, *, full_gate, strict=False, audit_promotions=None
     if "geometry proof tests" in wanted:
         suites.append(("geometry proof tests",
                        [sys.executable, "-m", "unittest", *GEOMETRY_UNIT_TESTS], True))
-    if "test_share.py" in wanted:
-        suites.append(("test_share.py", [sys.executable, "tests/test_share.py"], True))
+    for label, command in OPT_IN_SUITES.items():
+        if label in wanted:
+            suites.append((label, command, True))
     return suites
 
 
@@ -739,15 +807,20 @@ def main():
         if args.browser:
             suites.append(("browser smoke", None, True))
         if args.full:
-            command = [sys.executable, "tests/test_lessons.py"]
-            if args.browser:
-                command.append("--browser")
-            suites.append(("full lessons", command, True))
+            for module in SUITES["opt_in"].get("full", []):
+                command = [sys.executable, f"tests/{module}.py"]
+                if args.browser:
+                    command.append("--browser")
+                label = "full lessons" if module == "test_lessons" else f"{module}.py"
+                suites.append((label, command, True))
         if args.share:
-            suites.append(("test_share.py", [sys.executable, "tests/test_share.py"], True))
+            for module in SUITES["opt_in"].get("share", []):
+                label = f"{module}.py"
+                suites.append((label, OPT_IN_SUITES[label], True))
         if args.research:
-            suites.append(("test_bow_transfer.py", [sys.executable, "tests/test_bow_transfer.py"], True))
-            suites.append(("test_bow_repair.py", [sys.executable, "tests/test_bow_repair.py"], True))
+            for module in SUITES["opt_in"].get("research", []):
+                label = f"{module}.py"
+                suites.append((label, OPT_IN_SUITES[label], True))
 
     if check_source:
         pre_execution = capture_source(ROOT)

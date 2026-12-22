@@ -1,3 +1,4 @@
+# test-suite: audit strict_perf module order=4
 """A closed scene may skip GL only if every output dependency is exact."""
 import os
 from pathlib import Path

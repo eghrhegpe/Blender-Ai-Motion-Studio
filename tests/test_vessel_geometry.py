@@ -1,3 +1,4 @@
+# test-suite: unit geometry order=34
 """Shared vessel geometry pipeline tests on a synthetic thick-walled open box."""
 import math
 import unittest

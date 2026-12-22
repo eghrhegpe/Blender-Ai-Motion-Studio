@@ -1,3 +1,4 @@
+# test-suite: unit order=41
 """Convergence gate: converged course tooling must stay a thin launcher.
 
 Three duplicated clusters were collapsed onto one implementation:

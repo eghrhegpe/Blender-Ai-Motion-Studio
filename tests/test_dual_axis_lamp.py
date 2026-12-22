@@ -1,3 +1,4 @@
+# test-suite: course
 """Real Blender export + independent world-space rotation and sparse web track oracle."""
 import argparse
 import bisect

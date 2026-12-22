@@ -1,3 +1,4 @@
+# test-suite: unit order=73
 """Viewer move-list contract: derived from the control table, with a real keyboard practice drill."""
 from pathlib import Path
 import sys

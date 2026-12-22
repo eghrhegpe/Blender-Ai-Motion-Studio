@@ -1,3 +1,4 @@
+# test-suite: opt-in share order=2
 """Isolated build with --share: GIF/WebP strips, 1080x1920 vertical and 1080x1080 square clips, manifest and pack."""
 from pathlib import Path
 import json, shutil, subprocess, sys, tempfile, zipfile

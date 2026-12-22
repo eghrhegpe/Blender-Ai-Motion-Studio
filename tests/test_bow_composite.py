@@ -1,3 +1,4 @@
+# test-suite: blender order=17
 """End-to-end gate for the composite target experiment.
 
 The target JSON declares only the desired geometry/placement (no operations).

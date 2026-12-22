@@ -1,3 +1,4 @@
+# test-suite: unit order=18
 """Cross-platform discovery tests: Blender, browser launch options, CJK fonts and GL context."""
 import os
 from pathlib import Path

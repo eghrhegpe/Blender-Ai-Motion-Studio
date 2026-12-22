@@ -1,3 +1,4 @@
+# test-suite: course
 """Regression contract for the formal D lesson (C method + B2 styling).
 
 Runs the real Blender exporter/checker, audits the evaluated mesh, and verifies

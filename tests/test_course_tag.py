@@ -1,3 +1,4 @@
+# test-suite: unit order=8
 """Contract tests for course_tag.py: strict tag syntax, commit ancestry and course source."""
 import json
 from pathlib import Path

@@ -1,3 +1,4 @@
+# test-suite: course
 """Native shelf A/B: original copies, fixed local array, relative-offset counterexample."""
 import argparse
 import bisect
