@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "course": "tshirt-d",
+  "candidates": [
+    {
+      "id": "ch1-short-plane",
+      "chapter": 1,
+      "description": "第 1 章起始平面宽度 S X 0.4398 改为 0.30（基础比例错误）",
+      "verdict": "caught",
+      "reason": "ValueError: Chapter 1 衣身 size [0.6, 0.0, 0.68] != expected [0.8796, 0.001, 0.68] (tol 0.01)",
+      "elapsed_s": 7.3074681758880615
+    },
+    {
+      "id": "ch1-fewer-arc-cuts",
+      "chapter": 1,
+      "description": "第 1 章沿弧长 CUT 5 改为 CUT 3（控制网格列数不足）",
+      "verdict": "caught",
+      "reason": "ValueError: Step 18 LOOP expected a ring of 6 edges, got 4",
+      "elapsed_s": 5.6054511070251465
+    },
+    {
+      "id": "ch1-fewer-row-cuts",
+      "chapter": 1,
+      "description": "第 1 章纵向 CUT 4 改为 CUT 2（控制网格排数不足）",
+      "verdict": "caught",
+      "reason": "ValueError: Step 22 LOOP expected a ring of 6 edges, got 3",
+      "elapsed_s": 5.4765801429748535
+    },
+    {
+      "id": "ch1-misaligned-edge",
+      "chapter": 1,
+      "description": "第 1 章左边缘 G X 0.4398 改为 0.30（没对齐弯曲轴）",
+      "verdict": "caught",
+      "reason": "ValueError: Chapter 1 衣身 center [0.3, 0.0, 0.34] != expected [0.4398, 0, 0.34] (tol 0.01)",
+      "elapsed_s": 5.884498834609985
+    },
+    {
+      "id": "ch2-wrong-depth",
+      "chapter": 2,
+      "description": "第 2 章椭圆纵深 S Y 0.571 改为 0.75（纵深过深）",
+      "verdict": "caught",
+      "reason": "ValueError: Chapter 2 衣身 size [0.28, 0.42, 0.68] != expected [0.28, 0.32, 0.68] (tol 0.01)",
+      "elapsed_s": 5.3866126537323
+    },
+    {
+      "id": "ch2-off-center",
+      "chapter": 2,
+      "description": "第 2 章对中 G Y -0.16 改为 -0.08（衣身前后偏心）",
+      "verdict": "caught",
+      "reason": "ValueError: Chapter 2 衣身 center [0.14, 0.0799, 0.34] != expected [0.14, 0, 0.34] (tol 0.01)",
+      "elapsed_s": 5.481168270111084
+    },
+    {
+      "id": "ch2-bend-150",
+      "chapter": 2,
+      "description": "第 2 章 BEND Z 180 改为 BEND Z 150（弯曲角度不足）",
+      "verdict": "caught",
+      "reason": "ValueError: Chapter 2 衣身 size [0.3309, 0.358, 0.68] != expected [0.28, 0.32, 0.68] (tol 0.01)",
+      "elapsed_s": 6.88496994972229
+    },
+    {
+      "id": "ch2-no-bend-apply",
+      "chapter": 2,
+      "description": "删除第 2 章 MODAPPLY（弯曲修改器没应用成真实网格）",
+      "verdict": "export_failed",
+      "reason": "ValueError: No face matches normal filter",
+      "elapsed_s": 3.5149917602539062
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "caught": 7,
+    "export_failed": 1,
+    "survived": [],
+    "ok": true
+  },
+  "ok": true,
+  "elapsed_s": 45.6
+}

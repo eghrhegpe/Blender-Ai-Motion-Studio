@@ -1,55 +1,149 @@
 {
-  "schema": 1,
+  "schema": 2,
   "course": "tshirt-d",
   "judgment": "courses/tshirt-d/judgment.json",
   "cards": [
     {
+      "id": "collar-hem-waist",
+      "chapter": 3,
+      "chapter_title": "原点轴心收轮廓与前低后高圆领",
+      "probe": "openings-after-weld"
+    },
+    {
       "id": "shoulder-sleeve",
       "chapter": 4,
-      "chapter_title": "肩侧挤出自然垂袖"
+      "chapter_title": "肩侧挤出自然垂袖",
+      "probe": "openings-after-weld"
     },
     {
       "id": "mirror-weld",
       "chapter": 5,
-      "chapter_title": "镜像焊接与细分"
+      "chapter_title": "镜像焊接与细分",
+      "probe": "openings-after-weld"
+    },
+    {
+      "id": "shell-thickness",
+      "chapter": 6,
+      "chapter_title": "实体化布料厚度",
+      "probe": "shell-thickness"
     }
   ],
+  "probes": {
+    "openings-after-weld": "after chapter 5: components, seam, loops, waist",
+    "shell-thickness": "after chapter 6: thickness"
+  },
   "control": {
     "accepted": true,
     "probes": [
       {
         "ok": true,
-        "snapshot": 44,
-        "loops": [
+        "checks": [
           {
-            "edges": 6,
-            "verts": 6,
-            "span": {
-              "X": 0.04720991849899292,
-              "Y": 0.12585093826055527,
-              "Z": 0.11491203308105469
-            }
+            "kind": "components",
+            "ok": true,
+            "message": "connected components 1 (expected 1)"
           },
           {
-            "edges": 24,
-            "verts": 24,
-            "span": {
-              "X": 0.27438565556153804,
-              "Y": 0.31974324584007263,
-              "Z": 0.6960000693798065
-            }
+            "kind": "seam",
+            "ok": true,
+            "message": "vertices in |X|<=0.004 band: 50 (expected 45..55)"
+          },
+          {
+            "kind": "loops",
+            "ok": true,
+            "message": "下摆: 1x48-edge OK (0.524x0.299x0.000); 领口: 1x48-edge OK (0.193x0.103x0.065); 袖口: 2x24-edge OK (0.029x0.118x0.115)"
+          },
+          {
+            "kind": "waist",
+            "ok": true,
+            "message": "waist ratio 0.9681 (expected 0.9681 +/- 0.015)"
           }
         ],
-        "matched": 1,
-        "observed_span": 0.1259,
-        "message": "6-edge loop Y span 0.1259 m within 0.126 +/- 0.01",
-        "card": "shoulder-sleeve"
+        "message": "connected components 1 (expected 1); vertices in |X|<=0.004 band: 50 (expected 45..55); 下摆: 1x48-edge OK (0.524x0.299x0.000); 领口: 1x48-edge OK (0.193x0.103x0.065); 袖口: 2x24-edge OK (0.029x0.118x0.115); waist ratio 0.9681 (expected 0.9681 +/- 0.015)",
+        "id": "openings-after-weld"
+      },
+      {
+        "ok": true,
+        "checks": [
+          {
+            "kind": "thickness",
+            "ok": true,
+            "message": "median thickness 0.0030 m (expected 0.003 +/- 0.0008, samples 1734)"
+          }
+        ],
+        "message": "median thickness 0.0030 m (expected 0.003 +/- 0.0008, samples 1734)",
+        "id": "shell-thickness"
       }
     ],
-    "elapsed_s": 6.080124616622925,
+    "elapsed_s": 7.4716503620147705,
     "output_tail": "49 steps; 240 pause points; geometry OK\n"
   },
   "mutants": [
+    {
+      "mutant": "tshirt-wide-collar",
+      "card": "collar-hem-waist",
+      "description": "第 3 章领围 S XY 0.36 改为 0.45：领口收得不够宽领",
+      "export_failed": false,
+      "contract_rejected": false,
+      "probe_failed": true,
+      "caught_by": "probe",
+      "reason": "",
+      "probe_message": "下摆: 1x48-edge OK (0.524x0.299x0.000); 领口: expected 1 loop(s) of 48 edges matching {'X': 0.1926, 'Y': 0.1034, 'Z': 0.065} +/- 0.015, found 0 (same-edge loops: [(48, '0.241x0.129x0.065'), (48, '0.524x0.299x0.000')]); 袖口: 2x24-edge OK (0.029x0.118x0.115); unexplained boundary loops: [48]",
+      "probe": "openings-after-weld",
+      "elapsed_s": 5.784017324447632
+    },
+    {
+      "mutant": "tshirt-flat-collar",
+      "card": "collar-hem-waist",
+      "description": "删除第 3 章 G Z -0.065：前领不下移，前低后高圆领变平领",
+      "export_failed": false,
+      "contract_rejected": false,
+      "probe_failed": true,
+      "caught_by": "probe",
+      "reason": "",
+      "probe_message": "下摆: 1x48-edge OK (0.524x0.299x0.000); 领口: expected 1 loop(s) of 48 edges matching {'X': 0.1926, 'Y': 0.1034, 'Z': 0.065} +/- 0.015, found 0 (same-edge loops: [(48, '0.193x0.103x0.020'), (48, '0.524x0.299x0.000')]); 袖口: 2x24-edge OK (0.029x0.118x0.115); unexplained boundary loops: [48]",
+      "probe": "openings-after-weld",
+      "elapsed_s": 5.506098985671997
+    },
+    {
+      "mutant": "tshirt-narrow-hem",
+      "card": "collar-hem-waist",
+      "description": "第 3 章下摆 S XY 0.98 改为 0.85：下摆被误收窄",
+      "export_failed": false,
+      "contract_rejected": false,
+      "probe_failed": true,
+      "caught_by": "probe",
+      "reason": "",
+      "probe_message": "下摆: expected 1 loop(s) of 48 edges matching {'X': 0.5243, 'Y': 0.2994, 'Z': 0.0} +/- 0.02, found 0 (same-edge loops: [(48, '0.193x0.103x0.065'), (48, '0.455x0.260x0.000')]); 领口: 1x48-edge OK (0.193x0.103x0.065); 袖口: 2x24-edge OK (0.029x0.118x0.115); unexplained boundary loops: [48]; waist ratio 1.0749 (expected 0.9681 +/- 0.015)",
+      "probe": "openings-after-weld",
+      "elapsed_s": 5.733169317245483
+    },
+    {
+      "mutant": "tshirt-no-waist",
+      "card": "collar-hem-waist",
+      "description": "第 3 章腰线 S XY 0.93 改为 1.0：腰部不收，衣身变直筒",
+      "export_failed": false,
+      "contract_rejected": false,
+      "probe_failed": true,
+      "caught_by": "probe",
+      "reason": "",
+      "probe_message": "waist ratio 1.0139 (expected 0.9681 +/- 0.015)",
+      "probe": "openings-after-weld",
+      "elapsed_s": 5.648651123046875
+    },
+    {
+      "mutant": "tshirt-no-shoulder-lift",
+      "card": "collar-hem-waist",
+      "description": "删除第 3 章 G Z 0.035：肩线不抬高，袖筒变短",
+      "export_failed": false,
+      "contract_rejected": false,
+      "probe_failed": true,
+      "caught_by": "probe",
+      "reason": "",
+      "probe_message": "下摆: 1x48-edge OK (0.524x0.299x0.000); 领口: 1x48-edge OK (0.193x0.103x0.065); 袖口: expected 2 loop(s) of 24 edges matching {'X': 0.029, 'Y': 0.1182, 'Z': 0.1149} +/- 0.015, found 0 (same-edge loops: [(24, '0.029x0.118x0.091'), (24, '0.029x0.118x0.091')]); unexplained boundary loops: [24, 24]",
+      "probe": "openings-after-weld",
+      "elapsed_s": 6.958082675933838
+    },
     {
       "mutant": "tshirt-cuff-closed",
       "card": "shoulder-sleeve",
@@ -59,8 +153,9 @@
       "probe_failed": true,
       "caught_by": "contract",
       "reason": "ValueError: Chapter 4 衣身 topology.boundaries 1 != expected 2",
-      "probe_message": "expected exactly one 6-edge boundary loop, found 0 (loop edge counts [24])",
-      "elapsed_s": 5.138579607009888
+      "probe_message": "下摆: 1x48-edge OK (0.524x0.299x0.000); 领口: 1x48-edge OK (0.193x0.103x0.065); 袖口: expected 2 loop(s) of 24 edges matching {'X': 0.029, 'Y': 0.1182, 'Z': 0.1149} +/- 0.015, found 0 (same-edge loops: [])",
+      "probe": "openings-after-weld",
+      "elapsed_s": 5.370062589645386
     },
     {
       "mutant": "tshirt-half-sleeve",
@@ -71,8 +166,22 @@
       "probe_failed": true,
       "caught_by": "probe",
       "reason": "",
-      "probe_message": "expected exactly one 6-edge boundary loop, found 0 (loop edge counts [4, 24])",
-      "elapsed_s": 4.979959726333618
+      "probe_message": "下摆: 1x48-edge OK (0.524x0.299x0.000); 领口: 1x48-edge OK (0.193x0.103x0.065); 袖口: expected 2 loop(s) of 24 edges matching {'X': 0.029, 'Y': 0.1182, 'Z': 0.1149} +/- 0.015, found 0 (same-edge loops: []); unexplained boundary loops: [16, 16]",
+      "probe": "openings-after-weld",
+      "elapsed_s": 5.554981470108032
+    },
+    {
+      "mutant": "tshirt-no-sleeve-taper",
+      "card": "shoulder-sleeve",
+      "description": "删除第 4 章 S Z 0.70：袖筒不收窄，成直筒宽管",
+      "export_failed": false,
+      "contract_rejected": false,
+      "probe_failed": true,
+      "caught_by": "probe",
+      "reason": "",
+      "probe_message": "下摆: 1x48-edge OK (0.524x0.299x0.000); 领口: 1x48-edge OK (0.193x0.103x0.065); 袖口: expected 2 loop(s) of 24 edges matching {'X': 0.029, 'Y': 0.1182, 'Z': 0.1149} +/- 0.015, found 0 (same-edge loops: [(24, '0.029x0.118x0.164'), (24, '0.029x0.118x0.164')]); unexplained boundary loops: [24, 24]",
+      "probe": "openings-after-weld",
+      "elapsed_s": 5.632066011428833
     },
     {
       "mutant": "tshirt-mirror-unwelded",
@@ -80,23 +189,65 @@
       "description": "第 5 章 MIRROR 0.001 改为 MIRROR：镜像不合并，中线不焊",
       "export_failed": false,
       "contract_rejected": true,
-      "probe_failed": false,
+      "probe_failed": true,
       "caught_by": "contract",
       "reason": "ValueError: Chapter 5 衣身 size [0.881, 0.316, 0.696] != expected [0.882, 0.296, 0.694] (tol 0.02)",
-      "probe_message": "",
-      "elapsed_s": 5.00265908241272
+      "probe_message": "connected components 2 (expected 1); vertices in |X|<=0.004 band: 88 (expected 45..55); 下摆: expected 1 loop(s) of 48 edges matching {'X': 0.5243, 'Y': 0.2994, 'Z': 0.0} +/- 0.02, found 0 (same-edge loops: []); 领口: expected 1 loop(s) of 48 edges matching {'X': 0.1926, 'Y': 0.1034, 'Z': 0.065} +/- 0.015, found 0 (same-edge loops: []); 袖口: 2x24-edge OK (0.029x0.118x0.115); unexplained boundary loops: [96, 96]",
+      "probe": "openings-after-weld",
+      "elapsed_s": 5.291766405105591
+    },
+    {
+      "mutant": "tshirt-mirror-missing",
+      "card": "mirror-weld",
+      "description": "删除第 5 章 MIRROR 0.001：只有右半身，没有镜像",
+      "export_failed": false,
+      "contract_rejected": true,
+      "probe_failed": true,
+      "caught_by": "contract",
+      "reason": "ValueError: Chapter 5 衣身 size [0.4405, 0.316, 0.696] != expected [0.882, 0.296, 0.694] (tol 0.02)",
+      "probe_message": "vertices in |X|<=0.004 band: 44 (expected 45..55); 下摆: expected 1 loop(s) of 48 edges matching {'X': 0.5243, 'Y': 0.2994, 'Z': 0.0} +/- 0.02, found 0 (same-edge loops: []); 领口: expected 1 loop(s) of 48 edges matching {'X': 0.1926, 'Y': 0.1034, 'Z': 0.065} +/- 0.015, found 0 (same-edge loops: []); 袖口: expected 2 loop(s) of 24 edges matching {'X': 0.029, 'Y': 0.1182, 'Z': 0.1149} +/- 0.015, found 1 (same-edge loops: [(24, '0.029x0.118x0.115')]); unexplained boundary loops: [24, 96]; waist ratio 1.0049 (expected 0.9681 +/- 0.015)",
+      "probe": "openings-after-weld",
+      "elapsed_s": 5.037678956985474
+    },
+    {
+      "mutant": "tshirt-thin-shell",
+      "card": "shell-thickness",
+      "description": "第 6 章 SOLIDIFY 0.003 改为 0.001：布料薄到 1 毫米",
+      "export_failed": false,
+      "contract_rejected": false,
+      "probe_failed": true,
+      "caught_by": "probe",
+      "reason": "",
+      "probe_message": "median thickness 0.0010 m (expected 0.003 +/- 0.0008, samples 1734)",
+      "probe": "shell-thickness",
+      "elapsed_s": 7.129179000854492
+    },
+    {
+      "mutant": "tshirt-thick-shell",
+      "card": "shell-thickness",
+      "description": "第 6 章 SOLIDIFY 0.003 改为 0.008：布料鼓到 8 毫米",
+      "export_failed": false,
+      "contract_rejected": false,
+      "probe_failed": true,
+      "caught_by": "probe",
+      "reason": "",
+      "probe_message": "median thickness 0.0080 m (expected 0.003 +/- 0.0008, samples 1734)",
+      "probe": "shell-thickness",
+      "elapsed_s": 5.657686471939087
     }
   ],
   "summary": {
     "chapters": 6,
-    "cards": 2,
-    "covered_chapters": 2,
-    "chapter_coverage": 0.3333,
-    "declared_mutants": 3,
-    "valid_mutants": 3,
-    "caught": 3,
-    "caught_by_contract": 2,
-    "caught_by_probe": 1,
+    "cards": 4,
+    "covered_chapters": 4,
+    "chapter_coverage": 0.6667,
+    "declared_mutants": 12,
+    "valid_mutants": 12,
+    "caught": 12,
+    "caught_by_contract": 3,
+    "caught_by_probe": 9,
+    "probe_failed_total": 12,
+    "contract_rejected_total": 3,
     "survived": [],
     "export_failed": [],
     "detection_rate": 1.0,
@@ -105,5 +256,5 @@
     "ok": true
   },
   "ok": true,
-  "elapsed_s": 21.8
+  "elapsed_s": 78.3
 }

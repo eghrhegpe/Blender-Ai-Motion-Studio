@@ -1481,8 +1481,42 @@ def render_selection(plan, info, selection):
             f'没有对照课程，因此不列实测数字。</p></section>')
 
 
+def describe_probe(probe):
+    """One readable paragraph per probe, built only from the probe's own thresholds."""
+    parts = [f'第 {probe["after_chapter"]} 章结束后测量 <code>{escape(probe["object"])}</code>：']
+    if "components" in probe:
+        parts.append(f'连通分量须为 {probe["components"]}；')
+    if "seam" in probe:
+        seam = probe["seam"]
+        spread = ""
+        if "min" in seam and "max" in seam:
+            spread = f' {seam["min"]}–{seam["max"]} 个'
+        elif "min" in seam:
+            spread = f' ≥ {seam["min"]} 个'
+        elif "max" in seam:
+            spread = f' ≤ {seam["max"]} 个'
+        parts.append(f'中线 |{escape(seam["axis"])}| ≤ {seam["band"]} 米带内顶点{spread}；')
+    if "loops" in probe:
+        rows = []
+        for sig in probe["loops"]:
+            span = " × ".join(str(sig["span"][a]) for a in ("X", "Y", "Z"))
+            rows.append(f'{escape(sig["name"])} {sig["edges"]} 边环 × {sig.get("count", 1)}'
+                        f'（跨度 {span} 米 ± {sig["tol"]}）')
+        parts.append("边界环须为 " + "、".join(rows) + "，且不得有未认领的环；")
+    if "waist" in probe:
+        waist = probe["waist"]
+        parts.append(f'{escape(waist["across"])} ∈ [{waist["band"][0]}, {waist["band"][1]}] 区间最窄'
+                     f'{escape(waist["along"])}向截面宽 ÷ 下摆宽 = {waist["ratio"]} ± {waist["tol"]}；')
+    if "thickness" in probe:
+        th = probe["thickness"]
+        parts.append(f'第 {th["reference_after_chapter"]} 章求值面到最终壳的最近距离 × 2，'
+                     f'中位数 = {th["median"]} ± {th["tol"]} 米。')
+    return "".join(parts).rstrip("；") + "。"
+
+
 def render_judgment(info, judgment):
     """Render the expert-layer judgment cards (gate -> signal -> decision -> failure)."""
+    probes = judgment.get("probes", {})
     cards = []
     for card in judgment["cards"]:
         cid = escape(card["id"])
@@ -1499,12 +1533,11 @@ def render_judgment(info, judgment):
             f'<td>{escape(row["diagnose"])}</td><td>{escape(row["repair"])}</td></tr>'
             for row in card["failures"])
         probe = ""
-        if card.get("probe"):
-            loop = card["probe"]["boundary_loop"]
-            probe = (f'<p class="small">探头：第 {card["probe"]["after_chapter"]} 章结束后，'
-                     f'<code>{escape(card["probe"]["object"])}</code> 的边界环须有 {loop["edges"]} 条边、'
-                     f'{escape(loop["span_axis"])} 向跨度 {loop["span"]} ± {loop["tol"]} 米'
-                     f'（由 <code>scripts/judgment_gate.py</code> 在真实 Blender 导出上实测）。</p>')
+        pid = card.get("probe")
+        if pid and pid in probes:
+            probe = (f'<p class="small">探头 <code>{escape(pid)}</code>：{describe_probe(probes[pid])}'
+                     f'由 <code>scripts/judgment_gate.py</code> 在真实 Blender 导出上实测'
+                     f'（定义见 <code>scripts/loop_probe.py</code>）。</p>')
         transfer = "".join(f"<li>{escape(x)}</li>" for x in card["transfer"])
         cards.append(
             f'<article id="judgment-{cid}">'
@@ -1525,7 +1558,8 @@ def render_judgment(info, judgment):
             f'{"".join(cards)}'
             f'<p class="small">口径：判断卡来源为同目录 <code>judgment.json</code>（<code>course_library.load_judgment</code> 校验，'
             f'坏文件直接报错）；每条失效信号对应的负样本变异由 <code>scripts/judgment_gate.py</code> 逐个导出并验收，'
-            f'现有几何契约拦不住的由边界环探头拦截，<code>tests/test_judgment_cards.py</code> 在单元门禁里对账。</p></section>')
+            f'现有几何契约与通用探头（<code>scripts/loop_probe.py</code>）都拦不住的才算逃逸，'
+            f'<code>tests/test_judgment_cards.py</code> 在单元门禁里对账。</p></section>')
 
 
 def render_course_page(plan, info, categories, assignments):
