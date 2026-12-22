@@ -48,39 +48,57 @@ def render_selection_callout(info):
     return (f'<p class="method-callout"><a href="#method-selection">{escape(selection["entry"])} →</a></p>')
 
 
+def _method_row_html(method):
+    mid = escape(method["id"])
+    cells = [f'<th scope="row" id="method-{mid}">{escape(method["name"])}'
+             f'<br><span class="small">{escape(method["verdict"])}</span>'
+             f'<br><span class="small">验收：{escape(method["check"])}</span></th>']
+    target = method.get("course")
+    if target:
+        label = escape(method["display"])
+        if method.get("href"):
+            label = f'<a href="{escape(method["href"], quote=True)}">{label}</a>'
+        stats = method["stats"]
+        cells.append(f'<td data-label="仓库对照">{label}<br><span class="small"><code>{escape(target)}</code></span></td>')
+        cells.append(f'<td data-label="实测操作量（课程源实时统计）">{stats["steps"]} 步<br>数值输入 {stats["numeric_chars"]} 字符'
+                     f'<br>手动选点 {stats["vert_steps"]} 步 / {stats["vert_targets"]} 点</td>')
+    else:
+        cells.append('<td data-label="仓库对照">仓库内无对照课程</td>'
+                     '<td data-label="实测操作量（课程源实时统计）">不列实测数字</td>')
+    cells.append('<td data-label="何时选它">' + "；".join(escape(item) for item in method["when"]) + "</td>")
+    cells.append('<td data-label="何时不选（失效信号）">' + "；".join(escape(item) for item in method["avoid"]) + "</td>")
+    return "<tr>" + "".join(cells) + "</tr>"
+
+
+def _method_table_html(rows):
+    return ('<table><thead><tr><th>方法</th><th>仓库对照</th><th>实测操作量（课程源实时统计）</th>'
+            '<th>何时选它</th><th>何时不选（失效信号）</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table>')
+
+
 def render_selection(plan, info, selection):
-    rows = []
-    for method in selection["methods"]:
-        mid = escape(method["id"])
-        cells = [f'<th scope="row" id="method-{mid}">{escape(method["name"])}'
-                 f'<br><span class="small">{escape(method["verdict"])}</span>'
-                 f'<br><span class="small">验收：{escape(method["check"])}</span></th>']
-        target = method.get("course")
-        if target:
-            label = escape(method["display"])
-            if method.get("href"):
-                label = f'<a href="{escape(method["href"], quote=True)}">{label}</a>'
-            stats = method["stats"]
-            cells.append(f'<td data-label="仓库对照">{label}<br><span class="small"><code>{escape(target)}</code></span></td>')
-            cells.append(f'<td data-label="实测操作量（课程源实时统计）">{stats["steps"]} 步<br>数值输入 {stats["numeric_chars"]} 字符'
-                         f'<br>手动选点 {stats["vert_steps"]} 步 / {stats["vert_targets"]} 点</td>')
-        else:
-            cells.append('<td data-label="仓库对照">仓库内无对照课程</td>'
-                         '<td data-label="实测操作量（课程源实时统计）">不列实测数字</td>')
-        cells.append('<td data-label="何时选它">' + "；".join(escape(item) for item in method["when"]) + "</td>")
-        cells.append('<td data-label="何时不选（失效信号）">' + "；".join(escape(item) for item in method["avoid"]) + "</td>")
-        rows.append("<tr>" + "".join(cells) + "</tr>")
+    methods = selection["methods"]
+    measured = [m for m in methods if m.get("course")]
+    others = [m for m in methods if not m.get("course")]
+    main_methods = measured or methods
+    main_rows = [_method_row_html(method) for method in main_methods]
+    extra_rows = [_method_row_html(method) for method in others] if measured else []
     decisions = "".join(f'<li>{escape(row["question"])} <strong>→ {escape(row["then"])}</strong></li>'
                         for row in selection["decisions"])
+    extra_html = ""
+    if extra_rows:
+        names = " / ".join(escape(m["name"]) for m in others)
+        extra_html = (f'<details class="method-extra"><summary>其他方法：{names}'
+                      f' <small>仓库内无对照课程</small></summary>{_method_table_html(extra_rows)}</details>')
     return (f'<section id="method-selection" class="method-selection" aria-labelledby="method-selection-title">'
             f'<h2 id="method-selection-title">方法选型 <small>{escape(selection["title"])}</small>'
             f'<a class="anchor" href="#method-selection" aria-label="链接到方法选型">#</a></h2>'
+            f'<details class="method-guide"><summary>怎么选？{len(selection["decisions"])} 个判断问题'
+            f' <small>展开看结论与组合方式</small></summary>'
             f'<p class="lede">{escape(selection["lead"])}</p>'
             f'<ol class="decisions">{decisions}</ol>'
-            f'<p class="method-combine">{escape(selection["combine"])}</p>'
-            f'<table><thead><tr><th>方法</th><th>仓库对照</th><th>实测操作量（课程源实时统计）</th>'
-            f'<th>何时选它</th><th>何时不选（失效信号）</th></tr></thead>'
-            f'<tbody>{"".join(rows)}</tbody></table>'
+            f'<p class="method-combine">{escape(selection["combine"])}</p></details>'
+            f'{_method_table_html(main_rows)}{extra_html}'
             f'<p class="small">口径：步数、数值输入字符（命令里的数字字符数）与手动选点'
             f'（VERT 步数 / 顶点目标数）由对应课程 JSON 实时统计；曲线建模与布料模拟在仓库内'
             f'没有对照课程，因此不列实测数字。</p></section>')

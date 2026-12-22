@@ -480,4 +480,26 @@ details.release-old>summary::-webkit-details-marker{display:none}
 details.release-old>summary::before{content:"▸";color:var(--muted);font-size:.8rem}
 details.release-old[open]>summary::before{content:"▾"}
 
+.method-guide{margin:.7rem 0 .8rem;border:1px solid var(--line);border-radius:.6rem;padding:.55rem .8rem;background:var(--surface)}
+.method-guide>summary{font-size:.95rem;font-weight:600}
+.method-guide>summary small{color:var(--muted);font-weight:400}
+.method-guide .lede{margin:.55rem 0 .35rem}
+.method-guide .decisions{margin:.3rem 0}
+.method-guide .method-combine{margin:.5rem 0 .1rem}
+.method-extra{margin:.6rem 0 0;border:1px solid var(--line);border-radius:.6rem;padding:.55rem .8rem;background:var(--surface)}
+.method-extra>summary{font-size:.92rem;font-weight:600}
+.method-extra>summary small{color:var(--muted);font-weight:400}
+.method-extra table{margin:.55rem 0 0}
+.method-selection h2 .anchor{display:none}
+@media (max-width:640px){
+  .method-selection tbody tr{padding:.4rem .65rem;margin:.45rem 0}
+  .method-selection tbody th{padding:.1rem 0 .3rem;font-size:1rem}
+  .method-selection tbody td{padding:.12rem 0;font-size:.85rem;line-height:1.55}
+  .method-selection tbody td::before{display:inline;margin-right:.35rem;font-size:.72rem}
+  .method-selection tbody td[data-label="实测操作量（课程源实时统计）"]::before{content:"实测操作量"}
+  .method-selection tbody td[data-label="何时不选（失效信号）"]::before{content:"何时不选"}
+  .method-guide{padding:.5rem .7rem}
+  .method-extra{padding:.5rem .7rem}
+}
+
 """.strip()
