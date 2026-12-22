@@ -76,7 +76,7 @@ def thickness(tree,bm):
             if d>3e-4: ds.append(d)
     if not ds: return None
     ds.sort(); n=len(ds)
-    return dict(samples=n,median=round(ds[n//2],5),p10=round(ds[int(n*.1)],5),p90=round(ds[int(n*.9)],5),min=round(ds[0],5),max=round(ds[-1],5),within_2_6mm=round(sum(0.002<=d<=0.006 for d in ds)/n,3))
+    return dict(samples=n,median=round(ds[n//2],5),p10=round(ds[int(n*.1)],5),p90=round(ds[int(n*.9)],5),min=round(ds[0],5),max=round(ds[-1],5),within_2_6mm=round(sum(0.002<=d<=0.006 for d in ds)/n,3),within_1_3mm=round(sum(0.001<=d<=0.003 for d in ds)/n,3))
 def metrics(ob,disable=False):
     bm=bm_of(ob,disable)
     bedges,loops=boundary_loops(bm)
