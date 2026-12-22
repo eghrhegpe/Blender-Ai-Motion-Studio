@@ -6,7 +6,7 @@ sys.path.insert(0, str(root/"engine"))
 from toolchain import blender_command
 from course_lock import LockHeld, course_lock
 from errors import (EXIT_RUNTIME, EXIT_USAGE, StudioError, classify_failure,
-                    extract_cause, tool_hint)
+                    extract_cause, extract_warnings, tool_hint)
 cli = argparse.ArgumentParser()
 cli.add_argument("action", choices=["preview","frames","build","pack"])
 cli.add_argument("course", metavar="COURSE")
@@ -185,8 +185,13 @@ def run_stage(stage, command, *, log_dir, cwd=None, env=None, tool=None):
         err_code, hint = classify_failure(stage, cause, output)
         log = save_stage_log(log_dir, stage, command, output)
         raise studio_error(err_code, cause, stage=stage, hint=hint, log=log)
-    # Blender banners and frame loops stay quiet; short engine reports remain visible.
-    if stage not in ("blender-export", "draft-blender-export") and output.strip():
+    # Blender banners and progress stay quiet; keep only warning excerpts. Other
+    # short engine reports remain visible in full.
+    if stage in ("blender-export", "draft-blender-export"):
+        warnings = extract_warnings(output)
+        if warnings:
+            print("\n".join(warnings))
+    elif output.strip():
         print(output, end="" if output.endswith("\n") else "\n")
 
 
@@ -531,9 +536,13 @@ def pack():
                 "share/ 内有每步及整课合并版 GIF/WebP、竖屏短片与方形短片（如有）。"
             ).encode("utf-8-sig"))
         with timed("zip-verify"), zipfile.ZipFile(bundle) as z:
-            if z.testzip() is not None:
+            bad_member = z.testzip()
+            if bad_member is not None:
+                detail = f"testzip() failed at archive member: {bad_member}"
+                log = save_stage_log(base, "zip-verify", [str(bundle)], detail)
                 raise studio_error("E_ARTIFACT", "Archive verification failed", stage="zip-verify",
-                                   hint="Rebuild and pack again; the generated ZIP did not pass testzip().")
+                                   hint="Rebuild and pack again; the generated ZIP did not pass testzip().",
+                                   log=log)
         sums=[]
         for f in sorted(p for p in stage.rglob("*") if p.is_file()):
             with f.open("rb") as fp:

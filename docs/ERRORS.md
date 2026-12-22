@@ -23,6 +23,7 @@
 - `LOG:`：完整原始输出（含 traceback）落盘的相对路径；工具根本没启动、没有子进程输出时可能省略。
 - 退出码：`2` 表示用法/启动前预检失败（`E_USAGE`，以及 CLI 预检发现的 `E_DEPENDENCY`）；其余运行期失败为 `1`。
 - `[studio] <stage>: start|done|failed in X.XXs` 阶段日志顺序不变，失败阶段后面紧跟错误摘要。
+- 成功的 `blender-export` / `draft-blender-export` 默认保持安静（不打印 Blender 横幅、`Read prefs`、进度或 `Blender quit`），但会打印包含 `Warning:`、`WARNING`、`DeprecationWarning` 等警告行及其前后两行上下文（过滤横幅与噪声），避免丢掉对象名、修改器信息和「Modifier has unapplied scale」这类诊断；子进程失败时仍把完整原始输出写进日志。
 
 ## 错误码
 
@@ -36,11 +37,19 @@
 | `E_STATE` | 1 | 运行状态冲突：同名发布版本已存在、构建回执过期、引擎在草稿期间变化，或另一 `studio.py` 正占用课程锁 | `pack`、`frames`、锁等待 | 按 `HINT`：换一个 `--version`、重新 `build`，或等另一个运行结束（不要并发写同一课程） |
 | `E_ARTIFACT` | 1 | 构建产物与回执不一致、视频解码失败、ZIP 校验失败 | `decode-lesson.mp4`、`decode-silent.mp4`、`zip-verify`、`pack` | 不要手改 `build/`；重新 `python studio.py build <id>` 后再打包 |
 
-阶段到错误码的分类集中在 `engine/errors.py` 的 `classify_failure()`；新增阶段时同步补分类和 `tests/test_errors.py`。
+阶段到错误码的分类集中在 `engine/errors.py` 的 `classify_failure()`。`tests/test_errors.py` 的 `StageCoverageAuditTest` 会用 AST 从 `studio.py` 的实际 `run_stage()` / `call(stage=...)` 调用点提取全部阶段名（含动态 `decode-*`），再与 `STAGE_CODES` 分类断言表和直接构造的 `studio_error()` 阶段+错误码对逐项比对；新增或改名阶段却忘记补分类时，快速门禁会直接失败。
 
 ## 根因摘要怎么来的
 
-`extract_cause()` 从完整子进程输出里取最后一个 `...Error` / `...Exception` 块，跳过 Blender 横幅、`Traceback` 行、`Blender quit` 和 `Error: script failed` 之类的页脚；`AssertionError` 后跟的多行细节会一起保留。脚本用 `SystemExit("消息")` 退出时没有异常头，回退到最后一个非噪声行。因此摘要里的文字就是真实失败原因，不是猜测。
+`extract_cause()` 按 Python traceback 结构解析完整子进程输出，而不是只匹配以 `Error` / `Exception` 结尾的行：
+
+- 跳过 `Traceback` 的源码、缩进帧和 `^^^^` 定位行；链式异常（`The above exception was the direct cause...` / `During handling of the above exception...`）按顺序取**最后一个**异常块，包含最后的 `SystemExit: <原因>`。
+- traceback 之后出现的第三方自定义异常类（即使类名不以 `Error`/`Exception` 结尾，例如 `vendor.errors.CustomFailure: ...`）也会被识别；独立的 `SystemExit: <原因>` 同样识别。
+- `AssertionError` 后跟的多行数值差异会一起保留；超过 900 字符的摘要会截断并以 `…` 结尾，中文与 Unicode 路径不拆乱码。
+- Blender 横幅、`Read prefs`、`Blender quit` 和 `Error: script failed` 页脚始终作为噪声过滤。
+- 只有完全没有结构化异常行时（例如裸 `SystemExit("消息")` 输出的单行原因），才回退到最后一个非噪声行。
+
+因此摘要里的文字就是真实失败原因，不是猜测。
 
 - `LOG:` 文件包含 `stage`、完整 `command` 和捕获到的原始 stdout+stderr；定位行号或上下文时看它。
 - 子进程被信号终止或没打印诊断行时，正文是 `stage exited with code N without a diagnostic line`，此时一定看 `LOG:`。
@@ -53,7 +62,7 @@
 | `preview` | `build/<course>/preview/studio-error.log` | 每次启动时先删除上一份；Blender 导出失败和几何校验失败都写这里 |
 | `build` | `build/<course>/runs/<YYYYMMDD-HHMMSS>-<pid>/studio-error.log` | 每次构建独立运行目录；失败 run 目录保留，方便看失败时的中间产物 |
 | `frames` | `build/<course>/studio-error.log` | 草稿导出/校验/选帧阶段共用 |
-| `pack` | `build/<course>/studio-error.log` | 打包、解码和 ZIP 校验阶段共用 |
+| `pack` | `build/<course>/studio-error.log` | 打包、解码和 ZIP 校验阶段共用；`zip-verify` 失败也会写入，包含 `stage: zip-verify` 与失败成员名 |
 
 `LOG:` 是相对仓库根目录的路径。`HINT` 和 `LOG` 不会写入 stdout；需要脚本化判断时读 stderr 的 `[studio] ERROR [CODE]` 与进程退出码即可。
 
@@ -68,7 +77,7 @@
 
 ## 自测与回归
 
-`tests/test_errors.py` 覆盖：Blender traceback 摘要与日志落盘、几何检查失败的阶段归因、缺失 Blender 的 `E_TOOL` 提示、多行断言/`SystemExit` 文本提取，以及课程 JSON 行列、缺标题和模式错误上下文。`tests/test_studio_timing.py` 断言失败阶段顺序、错误码、`HINT:`/`LOG:` 和退出码；`tests/test_studio_cli.py` 断言参数与依赖错误的 `E_USAGE`/`E_DEPENDENCY` 前缀。运行方式：
+`tests/test_errors.py` 覆盖：复杂异常链与 `SystemExit` 混合、第三方自定义异常、多行断言、Unicode/超长截断、Blender traceback 摘要与日志落盘、成功导出的警告保留与横幅过滤、阶段分类 AST 覆盖审计、几何检查失败归因、缺失 Blender 的 `E_TOOL` 提示、`frames` 导出失败/旧日志清理/锁释放、`pack` 解码失败与 ZIP 校验失败的 `E_ARTIFACT` 和完整日志，以及课程 JSON 行列、缺标题和模式错误上下文。`tests/test_studio_timing.py` 断言失败阶段顺序、错误码、`HINT:`/`LOG:` 和退出码；`tests/test_studio_cli.py` 断言参数与依赖错误的 `E_USAGE`/`E_DEPENDENCY` 前缀。运行方式：
 
 ```sh
 python tests/test_errors.py

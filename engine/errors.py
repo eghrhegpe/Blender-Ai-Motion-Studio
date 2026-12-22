@@ -11,8 +11,15 @@ import re
 EXIT_RUNTIME = 1
 EXIT_USAGE = 2
 
-_EXCEPTION_HEADER = re.compile(
-    r"^(?:(?:[A-Za-z_]\w*)\.)*[A-Za-z_]\w*(?:Error|Exception)(?::\s*(.*))?$"
+_EXCEPTION_NAME = re.compile(r"^(?:[A-Za-z_]\w*\.)*[A-Za-z_]\w*$")
+_EXCEPTION_SUFFIXES = ("Error", "Exception", "Exit", "Failure", "Fault", "Abort", "Interrupt")
+_TRACEBACK_HEADER = "Traceback (most recent call last):"
+_CHAIN_MARKERS = (
+    "During handling of the above exception",
+    "The above exception was the direct cause",
+)
+_WARNING_RE = re.compile(
+    r"(?i)(?<![A-Za-z0-9_])(?:warning|deprecationwarning|userwarning|runtimewarning|futurewarning)(?![A-Za-z0-9_])"
 )
 _NOISE_PREFIXES = (
     "Traceback (most recent call last):",
@@ -77,33 +84,77 @@ def _is_noise(line):
     return any(stripped.startswith(prefix) for prefix in _NOISE_PREFIXES)
 
 
-def extract_cause(output, limit=_MAX_CAUSE):
-    """Return the last exception message from a Blender/Python traceback.
+def _has_exception_suffix(name):
+    final = name.rsplit(".", 1)[-1]
+    return final.endswith(_EXCEPTION_SUFFIXES)
 
-    Blender appends its own ``Error: script failed`` footer and banner after the useful
-    exception, so the last real ``...Error`` / ``...Exception`` block wins. When a
-    script exits with SystemExit(message), Python prints only the message line; in that
-    case fall back to the last non-noise line.
+
+def _exception_candidate(text, *, in_traceback):
+    """Return (header_text, first_message_line, name) when text is an exception header."""
+    if _is_noise(text):
+        return None
+    name, sep, message = text.partition(":")
+    name = name.strip()
+    if not _EXCEPTION_NAME.match(name):
+        return None
+    if not in_traceback and not _has_exception_suffix(name):
+        return None
+    return text, (message.strip() if sep else ""), name
+
+
+def extract_cause(output, limit=_MAX_CAUSE):
+    """Return the final, most useful exception message from Blender/Python output.
+
+    Parses Python traceback blocks instead of only matching lines that end in
+    ``Error``/``Exception``: chained exceptions win by order (including a trailing
+    ``SystemExit``), indented frame/source/caret lines are skipped, and a third-party
+    exception class without a conventional suffix is accepted right after a traceback.
+    Blender's own ``Error: script failed`` footer, banners and ``Blender quit`` stay noise.
+    When no structured exception line exists, the last non-noise line is used (for
+    bare ``SystemExit(message)`` output).
     """
     lines = (output or "").splitlines()
     headers = []
+    in_traceback = False
     for index, raw in enumerate(lines):
         stripped = raw.strip()
-        match = _EXCEPTION_HEADER.match(stripped)
-        if match and not _is_noise(stripped):
-            headers.append((index, stripped, match.group(1)))
+        if not stripped:
+            continue
+        if stripped == _TRACEBACK_HEADER:
+            in_traceback = True
+            continue
+        if any(stripped.startswith(marker) for marker in _CHAIN_MARKERS):
+            in_traceback = False
+            continue
+        if in_traceback:
+            if raw[:1].isspace() or stripped.startswith('File "'):
+                continue
+            candidate = _exception_candidate(stripped, in_traceback=True)
+            if candidate:
+                headers.append((index, *candidate))
+                in_traceback = False
+                continue
+            in_traceback = False
+        candidate = _exception_candidate(stripped, in_traceback=False)
+        if candidate:
+            headers.append((index, *candidate))
     if headers:
-        index, header, first = headers[-1]
+        index, header, first, _name = headers[-1]
         rest = []
         for raw in lines[index + 1:]:
             stripped = raw.strip()
+            if not stripped:
+                continue
+            if stripped == _TRACEBACK_HEADER or any(stripped.startswith(m) for m in _CHAIN_MARKERS):
+                break
+            if _exception_candidate(stripped, in_traceback=False):
+                break
             if _is_noise(stripped):
                 if stripped.startswith(("Blender quit", "Error: script failed, file:")):
                     break
                 continue
             rest.append(stripped)
-        # Keep a single-line exception compact; keep multi-line numpy assert details.
-        message = first.strip() if first else ""
+        message = first.strip()
         if rest:
             message = "\n".join(part for part in (message, *rest) if part)
         if not message:
@@ -113,6 +164,39 @@ def extract_cause(output, limit=_MAX_CAUSE):
     fallback = [line.strip() for line in lines if not _is_noise(line)
                 and not line.strip().startswith(("usage:", "usage "))]
     return _clip(fallback[-1], limit) if fallback else None
+
+
+def extract_warnings(output, context=2):
+    """Return warning lines (plus nearby context) from successful child output.
+
+    Used to keep successful Blender export stages quiet without dropping diagnostics
+    such as ``Warning: Modifier has unapplied scale`` or Python ``DeprecationWarning``.
+    Blender banners, preference chatter and quit footers are filtered out; when a
+    warning shares a line with noise, only the fragment from ``Warning`` onward is kept.
+    """
+    lines = (output or "").splitlines()
+    hits = [i for i, line in enumerate(lines) if line.strip() and _WARNING_RE.search(line)]
+    if not hits:
+        return []
+    keep = set()
+    for hit in hits:
+        keep.update(range(max(0, hit - context), min(len(lines), hit + context + 1)))
+    picked = []
+    hit_set = set(hits)
+    for index in sorted(keep):
+        line = lines[index].rstrip()
+        if not line.strip():
+            continue
+        if index in hit_set:
+            if _is_noise(line):
+                match = _WARNING_RE.search(line)
+                line = line[match.start():].strip() if match else ""
+                if not line:
+                    continue
+            picked.append(line)
+        elif not _is_noise(line):
+            picked.append(line)
+    return picked
 
 
 def tool_hint(tool):
