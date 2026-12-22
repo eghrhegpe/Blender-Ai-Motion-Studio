@@ -10,12 +10,15 @@ on:
     branches: [master]
     paths:
       - ".github/workflows/warm-course-cache.yml"
-      - ".github/workflows/ci.yml"
       - "pyproject.toml"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: warm-course-cache
+  cancel-in-progress: true
 
 jobs:
   warm:

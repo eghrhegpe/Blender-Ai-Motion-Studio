@@ -195,6 +195,8 @@ class ReceiptAndReleaseTest(unittest.TestCase):
         self.assertIn("cache: \"pip\"", workflow)
         self.assertIn("fonts-noto-cjk-20220127-v1", warm)
         self.assertIn("apt-get download fonts-noto-cjk", warm)
+        self.assertNotIn('".github/workflows/ci.yml"', warm)
+        self.assertIn("group: warm-course-cache", warm)
         ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertIn("fonts-noto-cjk-20220127-v1", ci)
         self.assertIn("motion-studio-fonts", ci)
