@@ -571,6 +571,19 @@ class PhaseBLayoutFunctionTests(unittest.TestCase):
         self.assertEqual(row.underline_rect[0] + row.underline_rect[2],
                          row.key_center[0] + self._measure("2.0", 34) / 2)
 
+    def test_six_modifier_rows_stay_inside_master_panel(self):
+        step=dict(title="恒定间距阵列",op="ARRAY",keys="扳手 → 添加修改器 → 阵列 → 固定数量 → 相对偏移 → 恒定偏移",
+                  hints=["打开面板","添加修改器","选阵列","数量3","关闭相对偏移","仅Z 0.49米"])
+        layout=render_plan.lesson_panel_layout(lesson_title="书架",chapter_title="定距",step=step,
+            index=0,total=30,active=5,measure=self._measure)
+        self.assertEqual(len(layout.rows),6)
+        for row in layout.rows:
+            self.assertLessEqual(row.cap_rect[1]+row.cap_rect[3]+5,810)
+            self.assertLessEqual(row.block_rect[1]+row.block_rect[3],810)
+        for a,b in zip(layout.rows,layout.rows[1:]):
+            self.assertLess(a.block_rect[1]+a.block_rect[3],b.block_rect[1])
+        self.assertEqual(layout.rows[-1].key,"恒定偏移")
+
     def test_lesson_panel_layout_shrinks_long_title_and_header(self):
         long_title = "收杯底到 0.86：底部收、杯口放，杯身才有腰势"
         step = dict(index=0, chapter=0, title=long_title, op="G", keys="G → Z → Enter",

@@ -968,8 +968,11 @@ def lesson_panel_layout(*, lesson_title, chapter_title, step, index, total, acti
     raw_parts = step["keys"].split(" → ")
     hints = step.get("hints", [])
     rows = []
+    # The six control rows of the native Array UI exceed the old fixed
+    # spacing. Preserve all existing <=5-row layouts exactly.
+    row_gap = min(108, (panel[1] + panel[3] - 56 - 322) / max(1, len(keys) - 1))
     for j, (key, label) in enumerate(zip(keys, hints)):
-        row_y = 322 + j * 108
+        row_y = 322 + round(j * row_gap)
         if step.get("op") == "BEVEL" and j == 1:
             key = "滚轮至 " + key[:-1] + " 段"
         lit = j == active

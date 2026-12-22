@@ -62,6 +62,7 @@
 | [courses/tshirt-b2/REPORT.md](../courses/tshirt-b2/REPORT.md) | 历史快照 | T 恤方案 B2 造型优化（前低后高领、垂袖、`fabric` 材质） |
 | [courses/tshirt-c/REPORT.md](../courses/tshirt-c/REPORT.md) | 历史快照 | T 恤方案 C 建模方法优化与 `PIVOT/BEND/MODAPPLY` 通用原语 |
 | [薄壳理线槽实验](../courses/cable-tray/README.md) | 实验记录 | 毫米级自交单位、薄壳与指定直线净空反例 |
+| [书架阵列路线对照](../courses/shelf/variants/README.md) | 实验记录 | 等距层板的源板厚度、数量和固定间距独立控制 |
 | [椅子镜像路线对照](../courses/chair/variants/README.md) | 实验记录 | 同一椅子独立复制、关联复制、双轴镜像与编辑传播 |
 | [双耳同轴支座实验](../courses/paired-support/README.md) | 实验记录 | 镜像同步与理线槽共享直线圆形净空 |
 | [双轴台灯实验](../courses/dual-axis-lamp/README.md) | 实验记录 | 复合轴中间姿态、局部编辑圆弧与跟练轨道验证 |

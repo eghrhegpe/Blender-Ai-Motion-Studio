@@ -36,6 +36,8 @@ def snapshot(i, q):
         return i + int(q >= 1.12)
     if op in ('I', 'E', 'BEVEL', 'PS', 'SOFT', 'TS', 'PG', 'CREASE', 'FILL', 'DELETE_FACE', 'BRIDGE') or (op == 'S' and S[i]['in_edit']):
         return i + int(q >= .48)
+    if op == 'ARRAY':
+        return i + int(q >= 1.15)  # all fixed-count/offset controls have been set
     if op in ('APPLY', 'MIRROR', 'SOLIDIFY', 'ROUND', 'MODUP', 'ECREASE', 'VCREASE'):
         return i + int(q >= .55)
     return i + 1

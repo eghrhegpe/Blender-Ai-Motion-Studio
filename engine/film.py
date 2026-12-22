@@ -49,6 +49,42 @@ def cage_motion(i,key):
  rec=overlay.topo[i]
  return nearest_cage_motion(meshes[key][:,:3],np.array(rec['v']),np.array(rec['origins']))
 
+def _verified_cage_motion(points,cage,origins):
+ # Only use nearest lookup for points proven to be actual cage corners.
+ if not np.allclose(nearest_cage_motion(points,cage,np.zeros_like(cage)),
+                    points,atol=1e-7,rtol=0):return None
+ return nearest_cage_motion(points,cage,origins)
+
+@functools.lru_cache(maxsize=8)
+def _array_scale_surface(i,key):
+ # Constant local-pitch Array is affine through a full-cage edit. Recover
+ # the copy index from disjoint projected intervals, never nearest-match
+ # a translated copy directly to the original cage.
+ if S[i]['op']!='S' or not S[i]['in_edit']:return None
+ before,end=snaps[i][-1],snaps[i+1][-1]
+ if (end[0]!=key or before[1:4]!=end[1:4] or before[-1]!=end[-1]
+     or end[2:4]!=[[0.,0.,0.],[1.,1.,1.]]):return None
+ stacks=overlay._modifier_stacks()
+ if stacks is None or stacks[i][-1][1]!=['ARRAY'] or stacks[i+1][-1][1]!=['ARRAY']:return None
+ m=next((S[j] for j in range(i-1,-1,-1)
+         if S[j]['op']=='ARRAY' and snaps[j+1][-1][-1]==end[-1]),None)
+ if m is None:return None
+ axis,count,pitch=m['args'];k='XYZ'.index(axis);count=int(count);pitch=float(pitch)
+ loc=np.asarray(end[1])
+ rec=overlay.topo[i]
+ cage=np.asarray(rec['v'],float)-loc;origins=np.asarray(rec['origins'],float)-loc
+ if sorted(rec['sel'][0])!=list(range(len(cage))) or cage.shape!=origins.shape:return None
+ if max(np.ptp(cage[:,k]),np.ptp(origins[:,k]))>=abs(pitch)-2e-7:return None
+ prior=meshes[before[0]];current=meshes[key]
+ if prior.shape!=current.shape:return None
+ pos=current[:,:3];sign=np.sign(pitch)
+ layer=np.floor((pos[:,k]*sign-(cage[:,k]*sign).min()+1e-7)/abs(pitch))
+ if not ((layer>=0)&(layer<count)).all():return None
+ points=pos.copy();points[:,k]-=layer*pitch
+ motion=_verified_cage_motion(points,cage,origins)
+ if motion is None or not np.allclose(pos-motion,prior[:,:3],atol=1e-7,rtol=0):return None
+ return prior
+
 @functools.lru_cache(maxsize=8)
 def _mirror_scale_surface(i,key):
  # One unmerged native mirror is linear for a full-cage scale that stays
@@ -77,10 +113,8 @@ def _mirror_scale_surface(i,key):
  reflected=pos*sign
  # Each reflected corner must actually be a source cage point, not just
  # a nearest point on a different modifier's surface.
- if not np.allclose(nearest_cage_motion(reflected,cage,np.zeros_like(cage)),
-                    reflected,atol=1e-7,rtol=0):return None
- motion=nearest_cage_motion(reflected,cage,origins)*sign
- if not np.allclose(pos-motion,prior[:,:3],atol=1e-7,rtol=0):return None
+ motion=_verified_cage_motion(reflected,cage,origins)
+ if motion is None or not np.allclose(pos-motion*sign,prior[:,:3],atol=1e-7,rtol=0):return None
  return prior
 
 @functools.lru_cache(maxsize=8)
@@ -97,7 +131,7 @@ def _edit_rotation_surface(i,key):
  if not np.allclose(world,end[ids],atol=1e-6,rtol=1e-7):return None
  return ids
 
-NO_MORPH_OPS=('ADD','CYL','TOR','CIRC','CRAD','APPLY','PLANE','FILL','DELETE_FACE','BRIDGE','PIVOT','MODAPPLY')
+NO_MORPH_OPS=('ARRAY','ADD','CYL','TOR','CIRC','CRAD','APPLY','PLANE','FILL','DELETE_FACE','BRIDGE','PIVOT','MODAPPLY')
 _GEO_CACHE=OrderedDict()
 _FIT_CACHE=OrderedDict()
 _GEO_CACHE_MAX=6
@@ -159,10 +193,11 @@ def _evaluate(i,q,u,surface=True):
       # Evaluated modifier corners lack cage IDs. For an identity-transform
       # edit scale, accept a correspondence only when reversing the measured
       # cage motion reproduces the actual prior evaluated corner rows.
-      mirrored=_mirror_scale_surface(i,key) if op=='S' else None
-      if mirrored is not None:
-       pos=mirrored[:,:3]*(1-u)+pos*u
-       if surface:n=mirrored[:,3:6]*(1-u)+n*u
+      verified=_mirror_scale_surface(i,key) if op=='S' else None
+      if verified is None and op=='S':verified=_array_scale_surface(i,key)
+      if verified is not None:
+       pos=verified[:,:3]*(1-u)+pos*u
+       if surface:n=verified[:,3:6]*(1-u)+n*u
       else:
        motion=cage_motion(i,key)
        prior=meshes[before[0]]

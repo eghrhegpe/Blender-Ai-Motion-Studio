@@ -91,6 +91,17 @@ for i,st in enumerate(S):
  elif op=='MIRROR':
   m=obs[-1].modifiers.new('镜像','MIRROR');m.use_axis=tuple(axis in args[0] for axis in 'XYZ')
   m.use_mirror_merge=len(args)>1;m.merge_threshold=float(args[1]) if len(args)>1 else 0.001
+ elif op=='ARRAY':
+  m=obs[-1].modifiers.new('阵列','ARRAY')
+  m.fit_type='FIXED_COUNT';m.count=int(args[1])
+  m.use_relative_offset=False;m.use_constant_offset=True;m.use_object_offset=False
+  pitch=float(args[2])
+  m.constant_offset_displace=tuple(pitch if axis==args[0] else 0. for axis in 'XYZ')
+  # Blender's RNA float can silently clamp or underflow a Python decimal.
+  stored=m.constant_offset_displace['XYZ'.index(args[0])]
+  if not math.isclose(stored,pitch,rel_tol=1e-6,abs_tol=0.) or abs(stored)*(m.count-1)>3.402823466e38:
+   raise ValueError('ARRAY offset not representable by Blender: '+args[2])
+  m.use_merge_vertices=False
  elif op=='SOLIDIFY':
   m=obs[-1].modifiers.new('实体化','SOLIDIFY');m.thickness=float(args[0]);m.offset=0;m.use_even_offset=False;m.use_rim=True
  elif op=='ROUND':

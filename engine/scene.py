@@ -147,6 +147,17 @@ def compile_step(row,r):
    detail='选镜像，只开 X 轴'+('并开启合并' if merge else '')
   hints=hints or ['打开修改器面板','点击「添加修改器」',detail]
   args=[axes,*merge]
+ elif op=='ARRAY':
+  # Fixed-count, constant local-axis spacing. Do not conflate thickness with pitch.
+  if (len(args)!=3 or args[0] not in ('X','Y','Z') or not args[1].isascii()
+      or not args[1].isdigit() or not 2<=int(args[1])<=128
+      or not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',args[2])
+      or not math.isfinite(float(args[2])) or not float(args[2])):
+   raise ValueError('invalid command or arguments: '+cmd)
+  keys=['扳手','添加修改器','阵列','固定数量','相对偏移','恒定偏移']
+  hints=hints or ['打开修改器面板','点击「添加修改器」','选择阵列',
+                  '数量 '+args[1]+'（含源件）','取消相对偏移',
+                  '开；仅 '+args[0]+' '+args[2]+' 米；关合并']
  elif op=='SOLIDIFY':
   t=args[0] if args else '0.025'
   if len(args)>1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',t) or float(t)<=0:raise ValueError('invalid command or arguments: '+cmd)
@@ -289,7 +300,7 @@ def compile_step(row,r):
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
  return dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=title,op=op,args=args,hints=hints,narration=narration,name=row.get('object',''),chapter=r,view=row.get("view"))
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
- "PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"PICK":2.4,"WIRE":3.2,
+ "ARRAY":3.2,"PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"PICK":2.4,"WIRE":3.2,
  "TS":2.8,"CREASE":2.8,"PG":3.4,"RING":2.6,"FLOOP":2.6,"FADD":2.6,"DUPE":2.8,"SEP":3.8,
  "SUBLEVEL":2.4,"BEVMOD":3.2,"LINKMAT":2.6,"DEL":2.6,"FILL":2.8,"DELETE_FACE":2.8,"BRIDGE":2.8,"PIVOT":2.4,"BEND":3.0,"MODAPPLY":2.8}.get(op,2)
 def number(v):return not isinstance(v,bool) and isinstance(v,(int,float)) and math.isfinite(v)
