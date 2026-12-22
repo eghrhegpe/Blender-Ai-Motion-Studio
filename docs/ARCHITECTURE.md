@@ -69,6 +69,8 @@ studio.py build / pack → 带凭据的成品和独立 Blender 回放
 
 2026-12-22 治理边界：
 
+- 测试分层由各模块顶部的 `# test-suite:` 元数据自动发现（`run_tests.discover_suites`：普通 `tests/test_*.py` 默认进快速单元测试，特殊层显式声明 blender/geometry/audit/opt-in/course/manual，未知声明 fail-closed）；仍属中心策略的变更域规则拆到 `tests/runner/fragments/*.py`，由 `tests/runner/registry.py` 自动发现并按 order 排序合并。`tests/runner/**` 与 `tests/docs_index.py` 变更自动升级完整默认门禁。
+- `docs/INDEX.md` 只保留状态约定、分区总览与维护约定；仓库级文档索引行拆到 `docs/index.d/{governance,courses,evidence,engineering}.md`，`tests/docs_index.py` + `tests/test_docs.py` 自动发现全部分区页，并与各课程 `DOCS.md` 自动收集结果合并校验链接、覆盖、状态与历史标记。新增仓库文档改对应分区页，课内文档改本课 `DOCS.md`。
 - `courses/bow/variants/autonomous_repair.py` 是蝴蝶结实验区自有的修复闭环，由研究测试 `tests/test_bow_repair.py` 调用；不再位于 `scripts/`，也不进入 `studio.py build`。
 - `tools/audit_blend.py` 是审计脚本唯一实现，同时输出 `within_2_6mm` 与 `within_1_3mm`；`courses/tshirt-{b,b2,c,d}/tools/audit_blend.py` 全部是兼容入口的薄启动器。
 - `tools/render_evidence.py` 是 T 恤证据板渲染的唯一实现；`courses/tshirt-{b,b2,c}/tools/render_evidence.py` 是兼容入口的薄启动器。

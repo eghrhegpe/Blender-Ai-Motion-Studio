@@ -36,7 +36,7 @@
 | `topology.json` | 只记编辑模式选区；纯物体模式课程整份是 `null`，别拿它验最终几何 |
 | 最终几何验证 | 原生重放后用 Blender 重开 `model.blend` 实测包围盒：脚本把结果写 JSON 文件再读，装了插件的 Blender 会刷屏 stdout |
 | 原生重放 | `--out` 脚本与 `--output` 目录都必须不存在（先删）；Blender 两次调用都带 `--python-exit-code 1` |
-| 新课程登记 | 本课 `catalog-entry.json` 显式写 category、status、hidden；课内新 `.md` 在本课 `DOCS.md` 挂链（[课内文档入口](../courses/README.md)），仓库级或公开文档仍在 [INDEX.md](INDEX.md) 挂链，`tests/test_docs.py` 是门禁 |
+| 新课程登记 | 本课 `catalog-entry.json` 显式写 category、status、hidden；课内新 `.md` 在本课 `DOCS.md` 挂链（[课内文档入口](../courses/README.md)），仓库级或公开文档在 [docs/index.d/](index.d/courses.md) 对应分区页挂链，`tests/test_docs.py` 自动发现并做门禁 |
 
 ## 并行写课不抢共享登记表
 

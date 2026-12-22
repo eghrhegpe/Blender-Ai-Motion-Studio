@@ -63,9 +63,11 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "engine"))
 from toolchain import BLENDER_ENV, BROWSER_ENV, find_blender, browser_launch_options
 from scripts.course_gates import MANIFEST, PHASES, discover_course_gates, retired_course_gates
+from tests.runner.registry import load_registry
 
 # Test scheduling is discovery-driven.  Ordinary fast tests need no central registration;
 # special tiers (Blender/browser/slow/audit/opt-in) carry a directive comment at the top of
@@ -242,76 +244,17 @@ def _gates(course_gates=None):
 def _full_labels(course_gates=None):
     return tuple(a[0] for a in AUDITS) + tuple(label for label, _ in _gates(course_gates))
 
-# Change-domain rules: first shared rule wins per path, with matching course
-# registrations unioned unless the path is docs/site-only.
-# None means "escalate to the complete default gate"; unmatched paths do the same.
-DOMAIN_RULES = (
-    ("shared-core", (
-        "run_tests.py", "scripts/course_gates.py", "tests/test_run_tests.py", "tests/test_dependency_boundary.py",
-        "tests/test_tool_convergence.py",
-        "engine/geometry_math.py", "engine/geometry_structure.py", "engine/geometry_pool.py",
-        "engine/topology_math.py", "engine/lesson_ir.py", "engine/check.py", "engine/export.py",
-        "engine/native_replay.py", "engine/scene.py", "engine/mesh_ops.py", "engine/cut.py",
-        "engine/timeline.py", "engine/contract_ledger.py", "studio.py",
-        "tests/test_edits.py", "tests/test_topology_ops.py", "tests/test_primitives_stress.py",
-        "tests/test_native_replay.py", "tests/test_native_signature.py",
-        "tests/test_native_calibration.py", "tests/test_course.py",
-        "requirements*.txt", "pyproject.toml", "pytest.ini", "setup.cfg"), None),
-    ("site-layout", (
-        "site.json", "scripts/site_build.py", "scripts/site_markdown.py", "scripts/course_projects.py", "tests/test_site_build.py",
-        "courses/catalog.json", "courses/*/catalog-entry.json", "courses/projects.json", "courses/*/projects.json",
-        "tools/verify_home_reading.py", "tools/verify_narrow_pages.py", "docs/media/**"),
-     ("test_docs.py", "test_site_build.py")),
-    ("docs", ("*.md", "docs/**"), ("test_docs.py",)),
-    ("cli-diagnostics", (
-        "engine/errors.py", "tests/test_errors.py",
-        "tests/test_studio_cli.py", "tests/test_studio_timing.py"),
-     ("test_docs.py", "unit tests")),
-    ("geometry-vessel", (
-        "engine/vessel_geometry.py", "engine/vessel_probe.py", "engine/vessel_evidence_core.py",
-        "engine/geometry_intent.py", "engine/teaching_numbers.py", "tests/test_teaching_numbers.py",
-        "courses/goblet/vessel_probe.py",
-        "courses/goblet_cavity/vessel_probe.py", "scripts/geo_generalization_*.py"),
-     ("test_docs.py", "test_site_build.py", "unit tests", "test_goblet_intent.py",
-      "test_goblet_mutations.py", "test_goblet_variants.py", "test_goblet_parametric.py",
-      "test_goblet_intent_plan.py", "test_lathe_generalization.py", "test_feedback_stability.py",
-      "test_feedback_trust.py", "test_expressiveness_audit.py")),
-    ("geometry-fast", (
-        "tests/synthetic_vessels.py", "tests/test_geometry_*.py", "tests/test_vessel_*.py",
-        "tests/test_auto_intent_mutations.py", "tests/test_intent_mutations.py",
-        "tests/test_semantics_ledger.py", "tests/test_novel_defect_bench.py",
-        "tests/test_bench_viewer_geometry.py"),
-     ("test_docs.py", "test_site_build.py", "unit tests")),
-    ("render-share", ("engine/share.py", "tests/test_share.py"), ("unit tests", "test_share.py")),
-    ("render-runtime", (
-        "engine/render.py", "engine/film.py", "engine/page.py", "engine/overlay.py"),
-     ("test_docs.py", "test_site_build.py", "unit tests", "test_native_replay.py", "test_course.py")),
-    ("player-runtime", (
-        "engine/viewer.js", "engine/playback.js", "engine/camera.js", "engine/assist.js"),
-     ("test_docs.py", "test_site_build.py", "unit tests", "test_course.py", "test_share.py")),
-    ("render-layout", (
-        "engine/render_plan.py", "engine/presentation.py", "engine/theme.py", "engine/themes/**",
-        "engine/op_hud.py", "engine/viewer.css", "engine/transfer.html",
-        "tests/test_render_plan.py", "tests/test_render_trace.py",
-        "tests/test_render_scope_probe.py", "tests/test_theme.py",
-        "tests/test_theme_preview.py", "tests/test_overlay_plan.py", "tests/test_preferences.py",
-        "tests/test_render_dependency.py"),
-     ("test_docs.py", "test_site_build.py", "unit tests")),
-    ("course-goblet", (
-        "courses/goblet/**", "courses/goblet_cavity/**", "tests/test_goblet_*.py"),
-     ("test_docs.py", "unit tests", "test_goblet_intent.py", "test_goblet_mutations.py",
-      "test_goblet_variants.py", "test_goblet_parametric.py", "test_goblet_intent_plan.py",
-      "test_lathe_generalization.py")),
-    ("course-lathe-intent", (
-        "courses/lathe_intent/**", "tests/test_lathe_generalization.py", "tests/test_feedback_stability.py",
-        "tests/test_feedback_trust.py", "tests/test_expressiveness_audit.py"),
-     ("test_docs.py", "test_lathe_generalization.py", "test_feedback_stability.py", "test_feedback_trust.py",
-      "test_expressiveness_audit.py")),
-    ("course-bow", ("courses/bow/**",), ("test_docs.py", "unit tests")),
-    ("straight-clearance", ("engine/geometry_clearance.py", "tests/test_geometry_clearance.py"),
-     ("unit tests",)),
-    ("course-generic", ("courses/**",), ("test_docs.py", "unit tests", "test_course.py")),
-)
+# Change-domain rules are data: one thematic fragment per slice under
+# tests/runner/fragments/*.py, auto-discovered here.  First matching rule wins
+# per path (see select_domains); tests/runner/** changes escalate the full
+# default suite included by the shared-core fragment.
+_REGISTRY = load_registry(root=ROOT)
+DOMAIN_RULES = _REGISTRY["DOMAIN_RULES"]
+
+
+def registry_fragments():
+    """Auto-discovered runner fragment filenames (for tests/diagnostics)."""
+    return _REGISTRY["fragments"]
 
 
 def _path_matches(path, pattern):

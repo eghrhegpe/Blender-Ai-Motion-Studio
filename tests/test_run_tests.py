@@ -713,3 +713,40 @@ class RunnerTests(unittest.TestCase):
                          ["test_bow_transfer", "test_bow_repair"])
         self.assertEqual(run_tests.select_domains(["engine/share.py"])["labels"],
                          ["unit tests", "test_share.py"])
+
+    def test_domain_registry_auto_discovers_fragments_and_fails_on_duplicates(self):
+        from tests.runner import registry
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            frags = root / "tests" / "runner" / "fragments"
+            frags.mkdir(parents=True)
+            (frags / "20_late.py").write_text(
+                "DOMAIN_RULES = ((20, 'late', ('late/**',), ('unit tests',)),)\n", encoding="utf-8")
+            (frags / "10_early.py").write_text(
+                "DOMAIN_RULES = ((10, 'early', ('early/**',), None),)\n", encoding="utf-8")
+            (frags / "_ignored.py").write_text("raise RuntimeError('must be ignored')\n", encoding="utf-8")
+            loaded = registry.load_registry(root=root, fragment_dir=frags)
+            self.assertEqual(loaded["fragments"], ("10_early.py", "20_late.py"))
+            self.assertEqual([row[0] for row in loaded["DOMAIN_RULES"]], ["early", "late"])
+            (frags / "30_dupe.py").write_text(
+                "DOMAIN_RULES = ((30, 'early', ('other/**',), None),)\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate domain 'early'"):
+                registry.load_registry(root=root, fragment_dir=frags)
+
+    def test_real_runner_domain_rules_are_split_auto_discovered_and_escalate(self):
+        fragments = run_tests.registry_fragments()
+        self.assertGreaterEqual(len(fragments), 3)
+        domains = {row[0] for row in run_tests.DOMAIN_RULES}
+        self.assertTrue({"shared-core", "docs", "zero-rule-code", "render-runtime",
+                         "geometry-vessel", "course-generic"} <= domains)
+        shared = next(row for row in run_tests.DOMAIN_RULES if row[0] == "shared-core")
+        self.assertIn("tests/runner/**", shared[1])
+        self.assertIn("tests/docs_index.py", shared[1])
+        self.assertIsNone(shared[2])
+        escalated = run_tests.select_domains(["tests/runner/fragments/50_domains_core.py"])
+        self.assertTrue(escalated["escalated_full_gate"])
+        self.assertTrue({"test_docs.py", "unit tests", "test_course.py",
+                         "test_expressiveness_audit.py"} <= set(escalated["labels"]))
+        zero_rule = run_tests.select_domains(["engine/zero_rule_demo.py"])
+        self.assertIn("unit tests", zero_rule["labels"])
+        self.assertIn("test_docs.py", zero_rule["labels"])
