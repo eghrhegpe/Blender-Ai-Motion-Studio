@@ -356,11 +356,22 @@ class CourseCopyAuditTest(unittest.TestCase):
         css = files["site.css"].decode("utf-8")
         self.assertIn(".learn-tabs>input:nth-of-type(1):checked~.learn-tab-panel:nth-of-type(1)", css)
         self.assertIn("{display:block}", css)
-        # Basic key-operation rows embed renderer-generated animated demos.
+        # Basic key operations embed the keyboard-driven lab instead of looping GIFs.
+        self.assertIn('src="../docs/media/basic-ops/lab.html"', learn)
+        self.assertIn('title="五个基础按键交互练习台"', learn)
+        for name in ("lab.html", "lab.css", "lab.js", "lab-data.js"):
+            self.assertIn(f"docs/media/basic-ops/{name}", files)
         for name in ("extrude", "loopcut", "inset", "bevel", "proportional"):
-            self.assertIn(f'src="../docs/media/basic-ops/{name}.webp"', learn)
-            self.assertIn(f"docs/media/basic-ops/{name}.webp", files)
-        self.assertIn("#常用建模术语 .table-scroll:has(img) tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))", css)
+            for side in ("before", "after"):
+                self.assertIn(f"docs/media/basic-ops/{name}-{side}.webp", files)
+        lab_data = files["docs/media/basic-ops/lab-data.js"].decode("utf-8")
+        lab_js = files["docs/media/basic-ops/lab.js"].decode("utf-8")
+        self.assertTrue(lab_data.startswith("window.BASIC_OPS="))
+        self.assertIn("Ctrl+R", lab_data)
+        self.assertIn('addEventListener("keydown", handleKey', lab_js)
+        self.assertNotIn('src="../docs/media/basic-ops/extrude.webp"', learn)
+        self.assertIn(".basic-lab-frame{width:100%;height:360px", css)
+        self.assertNotIn("basic-ops/extrude.webp", learn)
         self.assertNotIn("<script", learn)
 
 

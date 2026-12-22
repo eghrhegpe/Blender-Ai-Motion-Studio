@@ -1,8 +1,9 @@
-"""Render the knowledge-center basic-operation demos with the real lesson pipeline.
+"""Render the knowledge-center interactive basic-key lab assets.
 
-Each demo is a tiny course JSON executed by Blender (engine/export.py), then
-sampled with the same lesson renderer used for lesson videos (engine/cut.py).
-The output is an animated WebP, not a Blender UI screen recording.
+Each demo is a tiny course JSON executed by Blender (engine/export.py). From the
+lesson renderer (engine/cut.py) we capture only two 3D viewport stills: before
+the key operation and after it. The lab page (lab.html + lab.js) turns those
+stills into a keyboard-driven exercise, so no animated GIF/WebP is produced.
 
 Usage (from repo root, on a headless Linux box):
     xvfb-run -a python3 docs/media/render_basic_ops.py \
@@ -18,15 +19,14 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FRAME_SIZE = (720, 405)
-FRAME_MS = 500
-
-# Only the key operation itself is sampled, in a few calm beats:
-# ready state -> key press -> halfway -> result -> hold.
-STEP_SAMPLES = (0.03, 0.22, 0.42, 0.62, 0.80, 0.94)
+STILL_SIZE = (406, 405)
+VIEWPORT_FRACTION = 0.567   # left 3D viewport of the 1440x810 lesson shell
 
 DEMOS = {
     "extrude": {
+        "label": "挤出",
+        "meaning": "选中一个面，按 E 沿轴拉出新几何。",
+        "tokens": [{"label": "E"}, {"label": "Z"}, {"label": "0.7", "chars": True}, {"label": "回车"}],
         "key": "E",
         "lessons": {
             "title": "挤出 E",
@@ -45,6 +45,9 @@ DEMOS = {
         },
     },
     "loopcut": {
+        "label": "环切",
+        "meaning": "按 Ctrl+R 在物体中间加一圈边，用来增加可调整的结构线。",
+        "tokens": [{"label": "Ctrl+R"}, {"label": "左键", "click": True}, {"label": "右键", "click": True}],
         "key": "Ctrl+R",
         "lessons": {
             "title": "环切 Ctrl+R",
@@ -64,6 +67,9 @@ DEMOS = {
         },
     },
     "inset": {
+        "label": "内插",
+        "meaning": "选中顶面按 I，向内缩出一圈新面。",
+        "tokens": [{"label": "I"}, {"label": "0.3", "chars": True}, {"label": "回车"}],
         "key": "I",
         "lessons": {
             "title": "内插 I",
@@ -82,6 +88,9 @@ DEMOS = {
         },
     },
     "bevel": {
+        "label": "倒角",
+        "meaning": "按 Ctrl+B 把硬边切成小斜面，让边缘更自然。",
+        "tokens": [{"label": "Ctrl+B"}, {"label": "滚轮 ×2 段", "click": True}, {"label": "0.12", "chars": True}, {"label": "回车"}],
         "key": "Ctrl+B",
         "lessons": {
             "title": "倒角 Ctrl+B",
@@ -101,6 +110,9 @@ DEMOS = {
         },
     },
     "proportional": {
+        "label": "比例编辑",
+        "meaning": "按 O 开启比例编辑，再缩放时周围顶点会按距离平滑跟随。",
+        "tokens": [{"label": "O"}, {"label": "S"}, {"label": "X"}, {"label": "1.2", "chars": True}, {"label": "回车"}],
         "key": "O",
         "lessons": {
             "title": "比例编辑 O",
@@ -122,34 +134,28 @@ DEMOS = {
     },
 }
 
-def render_frames(course, output):
-    """Child-process entry: sample the exported lesson and write animated WebP."""
+def render_frames(course, prefix):
+    """Child-process entry: capture before/after 3D stills for one lab demo."""
     from PIL import Image
 
     course = Path(course).resolve()
-    output = Path(output).resolve()
+    prefix = Path(prefix).resolve()
     sys.argv[:] = [sys.argv[0], str(course)]
     sys.path.insert(0, str(ROOT / "engine"))
-    from cut import S, at, last, lengths, shot  # noqa: E402
+    from cut import S, at, lengths, shot  # noqa: E402
 
-    # Focus on the key operation itself (second to last; the last is only EXIT).
+    # The key operation is second to last; the last step is only EXIT.
     index = len(S) - 2
     start, length = at[index], lengths[index]
-    times = [start + length * fraction for fraction in STEP_SAMPLES]
     finish = start + length
-    times.append(finish - 0.04)  # hold the completed result
-    frames = []
-    with tempfile.TemporaryDirectory(prefix="basic-ops-frames-") as folder:
-        for index, moment in enumerate(times):
-            path = Path(folder) / f"{index:03d}.png"
-            shot(float(moment)).resize(FRAME_SIZE).save(path)
-            frames.append(Image.open(path).convert("RGB"))
-        output.parent.mkdir(parents=True, exist_ok=True)
-        frames[0].save(output, save_all=True, append_images=frames[1:],
-                       duration=FRAME_MS, loop=0, quality=50, method=6)
-    for image in frames:
-        image.close()
+    moments = (start + length * 0.03, finish - 0.04)
 
+    prefix.parent.mkdir(parents=True, exist_ok=True)
+    for suffix, moment in zip(("before", "after"), moments):
+        im = shot(float(moment))
+        w, h = im.size
+        left = im.crop((0, 0, int(round(w * VIEWPORT_FRACTION)), h)).resize(STILL_SIZE)
+        left.save(prefix.with_name(prefix.name + f"-{suffix}.webp"), quality=82, method=6)
 
 def build_one(demo_id, spec, blender, output_dir):
     with tempfile.TemporaryDirectory(prefix=f"basic-ops-{demo_id}-") as folder:
@@ -161,13 +167,15 @@ def build_one(demo_id, spec, blender, output_dir):
              "--python", str(ROOT / "engine" / "export.py"), "--", str(course)],
             check=True, cwd=str(ROOT),
         )
-        output = output_dir / f"{demo_id}.webp"
+        prefix = output_dir / demo_id
         env = dict(os.environ)
         subprocess.run(
-            [sys.executable, str(Path(__file__).resolve()), "--render", str(course), str(output)],
+            [sys.executable, str(Path(__file__).resolve()), "--render", str(course), str(prefix)],
             check=True, cwd=str(ROOT), env=env,
         )
-        print(f"[basic-ops] {demo_id}: {output} ({output.stat().st_size // 1024} KB)", flush=True)
+        sizes = [(prefix.with_name(prefix.name + f"-{suffix}.webp").stat().st_size // 1024)
+                 for suffix in ("before", "after")]
+        print(f"[basic-ops] {demo_id}: before/after WebP {sizes[0]}/{sizes[1]} KB", flush=True)
 
 
 def main():
@@ -177,7 +185,7 @@ def main():
     parser.add_argument("--out", type=Path, default=ROOT / "docs" / "media" / "basic-ops")
     parser.add_argument("--only", choices=sorted(DEMOS), action="append",
                         help="Render only the named demo(s); default: all")
-    parser.add_argument("--render", nargs=2, metavar=("COURSE_JSON", "OUT_WEBP"),
+    parser.add_argument("--render", nargs=2, metavar=("COURSE_JSON", "OUT_PREFIX"),
                         help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.render:
@@ -188,6 +196,17 @@ def main():
     ids = args.only or list(DEMOS)
     for demo_id in ids:
         build_one(demo_id, DEMOS[demo_id], args.blender, args.out)
+    payload = [{
+        "id": demo_id,
+        "key": spec["key"],
+        "label": spec["label"],
+        "meaning": spec["meaning"],
+        "tokens": spec["tokens"],
+        "before": f"{demo_id}-before.webp",
+        "after": f"{demo_id}-after.webp",
+    } for demo_id, spec in DEMOS.items()]
+    data_js = "window.BASIC_OPS=" + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    (args.out / "lab-data.js").write_text(data_js, encoding="utf-8")
 
 
 if __name__ == "__main__":

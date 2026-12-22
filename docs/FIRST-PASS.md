@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [命令速查表](COMMAND-QUICKREF.md) · [命令参考](COMMANDS.md) · [通用建模提示词](MODELING.md) · [报错与诊断](ERRORS.md) · [文档索引](INDEX.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
 
-本页是**写课契约**：从空目录到 `preview` + 原生重放通过，先读这三份就够——本页、[命令速查表](COMMAND-QUICKREF.md)（全部引擎动词的一页表，由 `engine/command_catalog.py` 生成）、一门最接近的 `courses/<id>/<id>.json`。不用先通读 README、`engine/scene.py` 或 COMMANDS.md，卡住再按链接查；字段全表与历史案例见 [COMMANDS.md](COMMANDS.md)。硬口径来自写 `courses/shelf` 的实跑。
+本页是**写课契约**：从空目录到 `preview` + 原生重放通过，先读本页、[命令速查表](COMMAND-QUICKREF.md)（由 `engine/command_catalog.py` 生成）和一门最接近的 `courses/<id>/<id>.json`；不用先通读 README/源码，卡住按链接查字段与案例 [COMMANDS.md](COMMANDS.md)。硬口径来自 `courses/shelf` 实跑。
 
 ## 30 秒起步
 
@@ -14,7 +14,7 @@ python studio.py preview <id>    # 产物在 build/<id>/preview/；每章至少�
 python run_tests.py --changed origin/master --plan
 ```
 
-新课程只有两个必填文件：`courses/<id>/<id>.json` 和 `catalog-entry.json`（category、status、hidden 显式写）。其余都是可选的：课内文档写本课 `DOCS.md`（三列表至少一行，见[课内文档入口](../courses/README.md)），默认 Blender 回归门禁写本课 `course-gate.json`，变体实验放 `courses/<id>/variants/`。全仓 `catalog.json`、`run_tests.py`、`docs/index.d/` 都已自动发现，不用改；课内新 `.md` 在本课 `DOCS.md` 挂链，仓库级文档在 [docs/index.d/](index.d/courses.md) 对应分区页挂链，`tests/test_docs.py` 自动发现并做门禁。只有现有动词拼不出造型时才改 `engine/`，并在同一提交补 [engine/command_catalog.py](../engine/command_catalog.py)（漏登记会被测试拦住）。
+新课程只需两个必填文件：`courses/<id>/<id>.json` 和 `catalog-entry.json`（category/status/hidden 显式写）。可选：本课 `DOCS.md`（三列表至少一行，见[课内文档](../courses/README.md)）、`course-gate.json`、`variants/`。全仓 `catalog.json`、`run_tests.py`、`docs/index.d/` 自动发现不用改；课内新 `.md` 在本课 `DOCS.md` 挂链，仓库级文档挂 [docs/index.d/](index.d/courses.md)，由 `tests/test_docs.py` 门禁。只有现有动词拼不出造型才改 `engine/`，并同提交补 [engine/command_catalog.py](../engine/command_catalog.py)（漏登记会被拦）。
 
 ## 几何口径速查
 
@@ -27,7 +27,7 @@ python run_tests.py --changed origin/master --plan
 | 倒角前置 | `BEVEL` 要求单位缩放 → 先 `APPLY`；宽度小于相邻面间距一半 |
 | 复制继承 | `D` 复制整个物体（含已做倒角与修改器）→ **先精修一块再复制**，比逐块精修省一半步骤 |
 
-**先决定哪些设计参数应一起变，再选择复制方法。** 不同造型用独立复制；同形但位置独立（如抽屉）用原生关联复制；对称摆位用镜像；沿轴等距且数量可调用恒定偏移阵列。具体比较及可复现修改任务见[家具建模路线对照](../courses/nightstand/variants/README.md)。Alt+D 目前仅为原生实验，不是课程 DSL；“使用修改器更多”不是课程质量指标。
+**先决定哪些参数一起变，再选复制方法**：异形用独立复制，同形独立位置（如抽屉）用关联复制，对称用镜像，等距数量用恒定偏移阵列；对照与可复现任务见[家具路线](../courses/nightstand/variants/README.md)。Alt+D 仅为原生实验，不是课程 DSL；“修改器更多”不是质量指标。
 
 ## 画面陷阱（geometry OK ≠ 画面合格）
 
@@ -45,19 +45,19 @@ python run_tests.py --changed origin/master --plan
 | --- | --- |
 | 工作目录 | `build/<course>/preview`。`--dest`、`--version` 只适用于 `pack`；传给 `preview`/`build`/`frames` 会直接报错，不再静默忽略 |
 | preview 帧 | `frame-NN.png`：`NN=0` 片头；`NN=k` 是第 k 步结束前 0.6 s 的定格；`NN=步数+1` 片尾。N 步共 N+2 张（31 步 → `frame-00..32` 共 33 张） |
-| 依赖 | 先 `python -m pip install --group runtime`（Pillow、moderngl、numpy）；`preview`/`frames`/`build` 启动前会预检并直接报安装命令，`engine/check.py` 缺 numpy 也会给同样提示；`studio.py new` 不需要运行时依赖 |
+| 依赖 | `python -m pip install --group runtime`（Pillow/moderngl/numpy）；`preview`/`frames`/`build` 与 `engine/check.py` 缺失时会报同一安装命令；`studio.py new` 无需运行时依赖 |
 | 失败排错 | `studio.py` 失败时只打印一段 `[studio] ERROR [错误码]` 摘要（含失败阶段、根因、`HINT:` 和完整日志 `LOG:`），完整 traceback 在 `studio-error.log`；按 [ERRORS.md](ERRORS.md) 判错误码再改课程或环境 |
 | 几何产物 | `mesh.json` = `[meshes, snaps]`：`snaps` 第 0 项为空场景、之后每步一项（共步数+1）；`wire.json` 按网格键存顶点/边/三角面；`stacks.json` 第 0 项为空、之后每步一项；完整结构见 [COMMANDS.md](COMMANDS.md) |
 | `topology.json` | 只记编辑模式选区；纯物体模式课程整份是 `null`，别拿它验最终几何 |
 | 最终几何验证 | 原生重放后用 Blender 重开 `model.blend` 实测包围盒：脚本把结果写 JSON 文件再读，装了插件的 Blender 会刷屏 stdout |
 | 原生重放 | `--out` 脚本与 `--output` 目录都必须不存在（先删）；Blender 两次调用都带 `--python-exit-code 1` |
-| 新增动词 | 手改：`engine/scene.py`（校验+执行）→ `engine/command_catalog.py` 登记 → `python3 scripts/doc_contract.py --write` 统一刷新速查表与语义台账 → 写/改课程 JSON 与 `tests/test_<id>.py`；`catalog-entry.json`、`run_tests.py`、`docs/INDEX.md` 不用改。正式构建只读 `courses/manifest.json`，实验课用 `--extra-course <id>` 显式加载；`tests/test_command_catalog_drift.py` 与 `tests/test_doc_contract.py` 校验目录与快照一致 |
+| 新增动词 | 改 `engine/scene.py`（校验+执行）→ `engine/command_catalog.py` 登记 → `python3 scripts/doc_contract.py --write` 统一刷新速查/语义台账 → 写课程 JSON 与 `tests/test_<id>.py`（自动发现）；`catalog.json`、`run_tests.py`、`docs/INDEX.md` 不用改。正式构建只读 `courses/manifest.json`，实验课用 `--extra-course`；`tests/test_command_catalog_drift.py` 校验目录与 `scene.py` 的模式、默认值、`expect` 一致 |
 
 ## 并行写课不抢共享登记表
 
 - 新课使用本目录内的 `catalog-entry.json`（站点分类、可见状态）及可选 `DOCS.md`（报告、实验及历史说明）；全仓类别、公开站点入口和共享原语仍要共同审核。
-- 课内 Blender 集成门禁确实需要成为默认回归时，在本目录的 `course-gate.json` 声明，例如 `{"gates":[{"test":"test_example.py","domain":"course-example","order":100,"scope":"course","depends_on":[]}]}`。可登记多个独立测试；测试文件放在 `tests/`，使用独一的文件名。测试文件名、路径和依赖域校验，不接受任意命令行。共享渲染证据用 `render-runtime`、直线净空用 `straight-clearance`；蝴蝶结用 `course-bow` 保留三项联跑关系。默认 phase 在基础原语之后、原生回放之前；课内可显式指定 `"phase":"after-native-replay"`，仅影响顺序。多课程耦合、纯 Python 快测与可选研究套件仍由全仓门禁管理。椅子/书架的派生实验还会随原课源文件改动被选中。
-- 起步先执行 `python run_tests.py --changed origin/master --plan` 确认影响范围；`--fast` / `--geometry` 不执行课内 Blender 套件。共同引擎改动仍必须完整验证，不以少跑测试换冲突减少。删除既有课内门禁时，变更计划会列出退出的测试并停止；有意退役须单独评审。CI fast 仍不运行 Blender，新增/改动门禁的集成验证由变更域入口执行。
+- 课内 Blender 门禁需默认回归时，在本课 `course-gate.json` 声明，例如 `{"gates":[{"test":"test_example.py","domain":"course-example","order":100,"scope":"course","depends_on":[]}]}`（可多条；文件放 `tests/` 用独一名字，自动校验路径/依赖域，不接受任意命令）。共享渲染证据用 `render-runtime`、直线净空用 `straight-clearance`，蝴蝶结用 `course-bow` 保留三项联跑。默认在基础原语后、原生回放前，可显式 `"phase":"after-native-replay"`；多课程耦合/快测/可选研究仍归全仓。椅子/书架派生实验会随原课源改动被选中。
+- 起步跑 `python run_tests.py --changed origin/master --plan` 看范围；`--fast`/`--geometry` 不执行课内 Blender 套件。共同引擎改动必须完整验证，不以少跑测试换冲突减少；删除既有门禁会列出退出项并停止，有意退役须单独评审。CI fast 不跑 Blender，新增/改动门禁的集成验证走变更域入口。
 - `artifacts.index.json` 与 `releases.index.json` 归发布任务维护，课程作者别手改，也别按目录存在推断已发布。
 
 ## 本轮验证过的命令序列

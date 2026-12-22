@@ -32,8 +32,12 @@ class ScreenDedupeTests(unittest.TestCase):
         # Disabling HUD collapses the side panel so the 3D canvas fills the whole section.
         self.assertIn("html.pref-no-key-hud .pair>section:nth-child(2){grid-template-columns:1fr}", self.css)
         self.assertIn("html.pref-no-key-hud .pair>section:nth-child(2)>.stage{grid-column:1;aspect-ratio:var(--layout-stage-aspect,16/9)}", self.css)
-        # Dual view shrinks slightly on short laptop screens to keep the whole scene in the first screen.
-        self.assertIn('calc((100vh - 330px) * 2.3704', self.css)
+        # Short landscape laptops compact the chrome first and derive the pair width from the
+        # real 2:3 pane geometry, so the scene fills the available width instead of collapsing.
+        self.assertIn('@media(min-width:951px) and (max-height:820px)', self.css)
+        self.assertIn('calc((100vh - 238px) * 2.9', self.css)
+        self.assertIn('width:min(100%,calc((100vh - 238px) * 1.7778))', self.css)
+        self.assertIn('footer{display:none}', self.css)
 
     def test_header_does_not_repeat_hud_step_count_title_or_time(self):
         self.assertIn("$('clock').textContent='F '+String(f).padStart(5,'0')", self.js)

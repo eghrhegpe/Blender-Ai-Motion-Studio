@@ -8,18 +8,18 @@ A/B/C 各自的过程文档（`R7-A-PROGRESSIVE.md`、`R7-B-CODEC.md`、`R7-C-PR
 
 | 验收项（建议值） | 结果 | 证据 |
 | --- | --- | --- |
-| 首屏数据 −70% | goblet raw **−89.6%** / gzip −85.7% / brotli −82.7%；chair raw **−64.9%** / gzip −58.5% / brotli −53.9% | `docs/media/evidence/r7-integration.json` |
-| 首帧可交互 −50% | goblet desktop **−61.6%**、mobile −46.7%；chair mobile −38.8%、desktop −20.0% | 同上，Chromium 1440×900 / 390×844 |
-| 首屏 JS heap −50% | goblet **−73.7% / −73.4%**；chair −5.3% / −5.5%（chair 基线本身仅约 3.1MB，合并上游工作台脚本后增量很小） | 同上，首帧可交互时 `JSHeapUsedSize` |
-| 缓存命中随机跳步 <100ms | **未达 <100ms**：缓存命中 146–164ms，但零 chunk 网络请求，相对基线跳步 −53%~−72% | 同上；耗时含浏览器 `<video>` seek 与进度刷新 |
+| 首屏数据 −70% | goblet raw **−89.6%** / gzip −85.7% / brotli −82.7%；chair raw **−64.9%** / gzip −58.4% / brotli −53.6% | `docs/media/evidence/r7-integration.json` |
+| 首帧可交互 −50% | goblet desktop **−60.7%**、mobile **−51.3%**；chair mobile −36.7%、desktop −21.1% | 同上，Chromium 1440×900 / 390×844 |
+| 首屏 JS heap −50% | goblet **−73.8% / −73.7%**；chair −6.6% / −5.7%（chair 基线本身仅约 3.1MB，合并上游工作台脚本后增量很小） | 同上，首帧可交互时 `JSHeapUsedSize` |
+| 缓存命中随机跳步 <100ms | **未达 <100ms**：缓存命中 146–162ms，但零 chunk 网络请求，相对基线跳步 −53%~−72% | 同上；耗时含浏览器 `<video>` seek 与进度刷新 |
 | 几何还原误差 0 | **0**：构建期 base+全部分块逐值深比较，不一致即中止；单测覆盖篡改拒绝 | `tests/test_lesson_chunks.py` |
 | 新课程额外维护文件 0 | **0**：分块/面板/清单均由构建期自动生成；受控输入只用一份 `courses/manifest.json` | `scripts/course_catalog.py` |
 | 横向溢出 0 | **0px**（4 个视口全部） | `r7-integration.json` |
 | 离线契约不变 | `site_build --check` 与测试保持；monolithic 播放器字节与 base/chunk 双链路 | `tests/test_viewer_split.py` 等 |
 
 **没有达到的部分要直说**：`chair` 的 base raw 只降到 64.9%（合并上游契约字段后比合并前的 69.5% 略高）；
-缓存命中端到端 146–164ms，未进 100ms（瓶颈是视频 seek，不是分块读取）；大课程 `goblet` 冷跳
-1→34 为 476–504ms，反而比基线 350–421ms 慢约 13–44%（目标块 chunk-7 单步载荷 1.56MB，无法再拆）。
+缓存命中端到端 146–162ms，未进 100ms（瓶颈是视频 seek，不是分块读取）；大课程 `goblet` 冷跳
+1→34 为 426–458ms，仍略慢于基线 350–421ms（约 +9%~+22%；目标块 chunk-7 单步载荷 1.56MB，无法再拆）。
 B 路编码实验结论是**不替换现有传输**，因此没有带来字节收益；它的价值是把“何时换、换什么、
 误差代价”用基准钉死。
 
@@ -74,12 +74,12 @@ B 路编码实验结论是**不替换现有传输**，因此没有带来字节�
 
 | 课程 | 视口 | 首帧可交互 | JS heap | 冷跳 1→34 | 缓存回跳 34 | 溢出 | pageerror |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| chair | 1440×900 | 696.0ms（基线 870.2，−20.0%） | 2.95MB（基线 3.11，−5.3%） | 467.7ms（基线 530.0） | 158.9ms，0 请求 | 0px | 0 |
-| chair | 390×844 | 472.6ms（基线 771.8，−38.8%） | 2.93MB（基线 3.10，−5.5%） | 338.5ms（基线 427.9） | 146.3ms，0 请求 | 0px | 0 |
-| goblet | 1440×900 | 550.9ms（基线 1436，−61.6%） | 4.32MB（基线 16.47，−73.7%） | 475.9ms（基线 420.9） | 162.9ms，0 请求 | 0px | 0 |
-| goblet | 390×844 | 595.7ms（基线 1116.7，−46.7%） | 4.32MB（基线 16.25，−73.4%） | 504.1ms（基线 350.0） | 164.4ms，0 请求 | 0px | 0 |
+| chair | 1440×900 | 686.3ms（基线 870.2，−21.1%） | 2.90MB（基线 3.11，−6.6%） | 466.0ms（基线 530.0） | 147.4ms，0 请求 | 0px | 0 |
+| chair | 390×844 | 488.3ms（基线 771.8，−36.7%） | 2.93MB（基线 3.10，−5.7%） | 328.7ms（基线 427.9） | 147.3ms，0 请求 | 0px | 0 |
+| goblet | 1440×900 | 564.1ms（基线 1436，−60.7%） | 4.31MB（基线 16.47，−73.8%） | 458.3ms（基线 420.9） | 161.8ms，0 请求 | 0px | 0 |
+| goblet | 390×844 | 544.1ms（基线 1116.7，−51.3%） | 4.27MB（基线 16.25，−73.7%） | 425.6ms（基线 350.0） | 145.8ms，0 请求 | 0px | 0 |
 
-- 首屏载荷：chair base 37,500B / gzip 7,495B / brotli 5,862B；goblet base 386,060B / gzip 98,948B / brotli 63,478B。
+- 首屏载荷：chair base 37,518B / gzip 7,506B / brotli 5,897B；goblet base 386,177B / gzip 98,876B / brotli 63,610B。
   全量分块合计：chair 110,822B raw、goblet 3,934,312B raw（gzip 753,189B、brotli 360,242B）。
 - 冷跳实际请求：chair 预取/加载 chunk-4/5/6；goblet chunk-6/7/8；缓存回跳全部 0 请求。
 - 几何差分：goblet 第 34 步 `顶点 1601→3202 / 边 3168→6400 / 面 3136→6400`（有变化）；
@@ -92,7 +92,7 @@ B 路编码实验结论是**不替换现有传输**，因此没有带来字节�
 ## 四、测试与证据
 
 - `python3 -m unittest tests.test_course_inputs tests.test_doc_contract tests.test_lesson_chunks tests.test_practice_lab tests.test_geometry_codec tests.test_geometry_pool`（通过；最终结果见提交说明）
-- `python3 scripts/site_build.py --check`、`python3 scripts/doc_contract.py --check`、`python3 run_tests.py --fast`（通过）
+- `python3 scripts/site_build.py --check`、`python3 scripts/doc_contract.py --check`、`python3 run_tests.py --fast`（860 tests OK）
 - 证据 JSON：`docs/media/evidence/r7-integration.json`、`r7-codec-bench.json`、`r7-progressive.json`、`r7-ui-c.json`
 - 截图：`docs/media/evidence/r7-integrated-{chair,goblet}-{desktop,mobile}.png`、
   `r7-trial-{chair,goblet}-{desktop,mobile}-{before,during,reset}.png`
@@ -101,7 +101,7 @@ B 路编码实验结论是**不替换现有传输**，因此没有带来字节�
 
 1. **峰值 JS 内存只测了首帧可交互时点**。LRU 只淘汰解码缓存，已合并进 `frames/track/pieces`
    的几何不会随淘汰回收；长时间遍历全课程后内存会上升，不能把“首帧 −74%”当作全程峰值。
-2. **缓存命中端到端 146–164ms**，主因是视频 seek；分块读取本身 0 网络请求。若硬性要求
+2. **缓存命中端到端 146–162ms**，主因是视频 seek；分块读取本身 0 网络请求。若硬性要求
    <100ms，需要先改播放器的 seek 流程（例如按帧号直出而不依赖 `<video>` seek）。
 3. **goblet 冷跳比基线慢**：步骤 33 所在 chunk-7 为 1.56MB；下一步可评估把单步载荷做帧级
    差分/延迟加载，或对极大单步做帧级切片。
@@ -129,4 +129,5 @@ python3 run_tests.py --fast
 ```
 
 注：`tools/r7_verify.py` 依赖 Playwright、`/usr/local/bin/chromium`、Pillow；
-`release-assets` 是本地未跟踪资源目录，仅构建时读取。
+`release-assets` 是本地未跟踪资源目录，仅构建时读取，需先放入 `releases.index.json`
+各课程当前版本（如 `course-goblet-V5` 的 `index.html`/`lesson.mp4`/`cover.jpg`）并通过校验。

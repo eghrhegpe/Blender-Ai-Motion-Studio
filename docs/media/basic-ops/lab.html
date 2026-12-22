@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五个基础按键 · 交互练习台</title>
+<meta name="description" content="知识中心五个 Blender 基础按键的交互练习台：按键盘完成挤出、环切、内插、倒角与比例编辑，按错会提示缺了哪个键。">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<div class="lab">
+  <div class="tabs" id="tabs" role="tablist" aria-label="选择基础按键"></div>
+  <div class="work">
+    <section class="stage" id="stage" aria-label="模型变化">
+      <div class="stage-head"><span class="stage-label">操作前</span><span id="progress">0 / 0</span></div>
+      <div class="model-wrap">
+        <img id="before" alt="操作前的立方体">
+        <img id="after" alt="操作后的立方体">
+        <span id="badge" class="badge">准备</span>
+      </div>
+      <p id="caption" class="caption"></p>
+    </section>
+    <section class="panel">
+      <div class="head"><h2 id="title"></h2><kbd id="keycap"></kbd></div>
+      <p id="meaning" class="meaning"></p>
+      <ol id="tokens" class="tokens" aria-label="本按键步骤"></ol>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button id="reset" type="button">重来</button>
+        <span class="hint">直接按键盘上的键；鼠标步骤点上面的提示按钮</span>
+      </div>
+    </section>
+  </div>
+</div>
+<script src="lab-data.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>
