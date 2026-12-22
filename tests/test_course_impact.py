@@ -42,9 +42,12 @@ class ImpactTest(unittest.TestCase):
             self.assertEqual(report["production_courses"], [])
 
     def test_markdown_renderer_only_affects_site(self):
-        report = course_impact.classify(ROOT, ["scripts/site_markdown.py"])
-        self.assertTrue(report["site_changed"])
-        self.assertEqual(report["production_courses"], [])
+        for path in ("scripts/site_markdown.py", "scripts/site_home.py",
+                     "scripts/site_styles.py", "scripts/site_common.py"):
+            with self.subTest(path=path):
+                report = course_impact.classify(ROOT, [path])
+                self.assertTrue(report["site_changed"])
+                self.assertEqual(report["production_courses"], [])
 
     def test_catalog_sidecar_changes_site_not_blender_production(self):
         report = course_impact.classify(ROOT, ["courses/goblet/catalog-entry.json"])

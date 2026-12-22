@@ -1,0 +1,330 @@
+# test-suite: helper
+"""Course index/detail page contracts.
+
+Runnable directly or imported by tests/test_site_build.py; shared fixtures live in
+site_build_support.py. Not auto-added to fast gate (compatibility aggregator stays audited).
+"""
+try:
+    from .site_build_support import *
+except ImportError:  # direct execution: python tests/test_site_*.py
+    from site_build_support import *
+
+
+
+class SiteCourseContractTest(SiteBuildCase):
+
+    def test_course_project_discovery_validates_ownership_and_stable_ties(self):
+        from site_build import course_projects
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / "courses"
+            for cid in ("alpha", "beta"):
+                folder=base / cid
+                folder.mkdir(parents=True)
+                (folder / (cid + ".json")).write_text("{}")
+            central = {"schema": 1, "projects": [], "discover_course_projects": True}
+            alpha = base / "alpha/projects.json"
+            beta = base / "beta/projects.json"
+            def write(path, row):
+                path.write_text(json.dumps({"schema": 1, "projects": [row]}))
+            a = {"id": "task-z", "course": "alpha", "order": 10}
+            b = {"id": "task-a", "course": "beta", "order": 10}
+            write(alpha, a)
+            write(beta, b)
+            data, inputs = course_projects.assemble(root, central)
+            self.assertEqual([row["id"] for row in data["projects"]], ["task-a", "task-z"])
+            self.assertEqual(inputs, ("courses/alpha/projects.json", "courses/beta/projects.json"))
+            self.assertTrue(all("order" not in row for row in data["projects"]))
+            legacy = {"schema": 1, "projects": [a]}
+            for mixed in (legacy, central | {"discover_course_projects": False}):
+                with self.assertRaisesRegex(ValueError, "course-local fragments require discovery"):
+                    course_projects.assemble(root, mixed)
+            with self.assertRaises(ValueError):
+                course_projects.assemble(root, central | {"projects": [a]})
+            for broken in (b | {"id":"task-z"},b | {"course":"alpha"},b | {"order":True}):
+                write(beta, broken)
+                with self.assertRaises(ValueError):
+                    course_projects.assemble(root, central)
+            write(beta,b)
+            (base/"catalog.json").write_text(json.dumps({"schema":1,"courses":{"beta":{"hidden":True}}}))
+            with self.assertRaises(ValueError):
+                course_projects.assemble(root,central)
+            alpha.unlink()
+            beta.unlink()
+            self.assertEqual(course_projects.assemble(root, legacy), (legacy, ()))
+
+
+    def test_goblet_practice_task_closes_course_method_goal_checklist_loop(self):
+        files = site_build.build(ROOT, use_releases=False)
+        projects = site_build.course_projects.assemble(ROOT, site_build.load_declared_data(ROOT, "courses/projects.json", "projects"))[0]["projects"]
+        goblet = [row for row in projects if row["id"] == "goblet-variant"]
+        self.assertEqual(len(goblet), 1)
+        task = goblet[0]
+        self.assertEqual(task["course"], "goblet")
+        self.assertEqual(projects[0]["id"], "goblet-variant")  # featured on the home screen
+
+        projects_html = files["projects/index.html"].decode("utf-8")
+        for marker in ('id="project-goblet-variant"', 'class="task-cols"', "先修：",
+                       "《高脚花器（薄壳版）》",
+                       task["goal"], task["requirements"][0], task["checklist"][0]):
+            self.assertIn(marker, projects_html)
+        # every declared task keeps concise goal/requirements/checklist and a prerequisite link
+        self.assertEqual(projects_html.count('<article class="task"'), len(projects))
+        self.assertNotIn("<dt>学习方法</dt>", projects_html)
+
+        course_html = files["courses/goblet/index.html"].decode("utf-8")
+        for marker in ('id="practice-task"', "学完之后的独立实践",
+                       'href="../../projects/index.html#project-goblet-variant"',
+                       task["goal"], task["checklist"][0]):
+            self.assertIn(marker, course_html)
+        self.assertNotIn("学习方法：", course_html)
+
+        index = files["index.html"].decode("utf-8")
+        self.assertIn('href="projects/index.html#project-goblet-variant"', index)
+        self.assertIn(task["title"], index)
+
+
+    def test_courses_index_and_pages_derive_from_course_sources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            self.write_course(root, "chair", "斜背椅", 37)
+            self.write_course(root, "desk", "抽屉办公桌", 64)
+            self.write_course(root, "mystery", "未分类物", 8)
+            catalog = {
+                "schema": 1,
+                "categories": [{"id": "furniture", "title": "家具", "description": "椅、桌、柜"}],
+                "courses": {"chair": {"category": "furniture"}, "desk": {"category": "furniture"}},
+            }
+            (root / "courses/catalog.json").write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
+            files = site_build.build(root, use_releases=False)
+
+            index = files["courses/index.html"].decode("utf-8")
+            self.assertIn("<h1>课程目录</h1>", index)
+            self.assertIn("<b>3</b> 门课程", index)
+            self.assertLess(index.index("斜背椅"), index.index("抽屉办公桌"))
+            self.assertIn("入门", index)
+            self.assertIn("进阶", index)
+            self.assertIn("挑战", index)
+            self.assertLess(index.index("家具"), index.index("未分类"))
+            self.assertIn('href="chair/index.html"', index)
+            self.assertIn("椅、桌、柜", index)
+
+            chair = files["courses/chair/index.html"].decode("utf-8")
+            self.assertIn("<h1>斜背椅</h1>", chair)
+            self.assertIn("斜背椅副标题", chair)
+            self.assertIn("斜背椅摘要", chair)
+            self.assertIn("37 步", chair)
+            self.assertIn("操作量 145", chair)  # 37 steps + 36 x len("0.3") typed characters
+            self.assertIn("No. 03", chair)
+            self.assertIn("<summary>01　形状", chair)
+            self.assertIn("准备起形", chair)
+            self.assertIn("得到一个方块", chair)
+            self.assertIn("添加方块 <code>ADD</code>", chair)
+            self.assertIn("步骤35 <code>S Z 0.3</code>", chair)
+            self.assertIn('href="../../index.html"', chair)
+            self.assertIn('href="../index.html"', chair)
+            self.assertIn("尚无发布包", chair)
+
+            # broken course source still yields a placeholder page
+            (root / "courses/chair/chair.json").write_text("{broken", encoding="utf-8")
+            broken = site_build.build(root, use_releases=False)
+            self.assertIn("课程源无法解析", broken["courses/chair/index.html"].decode("utf-8"))
+
+
+    def test_hidden_courses_are_skipped_and_superseded_courses_are_labeled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            self.write_course(root, "formal", "正式课", 60)
+            self.write_course(root, "baseline", "对照课", 10)
+            self.write_course(root, "experiment", "实验课", 5)
+            catalog = {
+                "schema": 1,
+                "categories": [{"id": "apparel", "title": "服饰织物"}],
+                "courses": {
+                    "formal": {"category": "apparel", "status": "formal"},
+                    "baseline": {"category": "apparel", "status": "baseline", "superseded_by": "formal"},
+                    "experiment": {"category": "apparel", "status": "experiment",
+                                   "superseded_by": "formal", "hidden": True},
+                },
+            }
+            (root / "courses/catalog.json").write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
+            files = site_build.build(root, use_releases=False)
+            index = files["courses/index.html"].decode("utf-8")
+            self.assertIn("<b>2</b> 门课程", index)
+            self.assertNotIn("实验课", index)
+            self.assertNotIn("courses/experiment/index.html", files)
+            # formal sorts before baseline even though its practice load is larger
+            self.assertLess(index.index("正式课"), index.index("对照课"))
+            self.assertIn("对照基线 · 已由 formal 取代", index)
+            self.assertNotIn("已由 formal 取代", files["courses/formal/index.html"].decode("utf-8"))
+            baseline = files["courses/baseline/index.html"].decode("utf-8")
+            self.assertIn("对照基线 · 已由 formal 取代", baseline)
+
+
+    def test_local_releases_list_versions_with_relative_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            self.write_course(root, "chair", "斜背椅", 12)
+            (root / "courses/catalog.json").write_text(json.dumps({
+                "schema": 1, "categories": [{"id": "furniture", "title": "家具"}],
+                "courses": {"chair": {"category": "furniture"}},
+            }, ensure_ascii=False), encoding="utf-8")
+            self.write_release(root, "chair-V9", "9", receipt=False)
+            self.write_release(root, "chair-V10", "10", receipt=True)
+            files = site_build.build(root)
+            chair = files["courses/chair/index.html"].decode("utf-8")
+            self.assertLess(chair.index("<strong>V10</strong>"), chair.index("<strong>V9</strong>"))
+            self.assertIn("附构建回执 · 未重验", chair)
+            self.assertIn("旧版或未附构建回执", chair)
+            self.assertIn('href="../../../releases/chair-V10/index.html"', chair)
+            self.assertIn('href="../../../releases/chair-V10/chair-V10-offline.zip"', chair)
+            self.assertIn("本地 2 个版本", files["courses/index.html"].decode("utf-8"))
+            # the emitted relative path really points at the release file when _site sits next to releases/
+            for href in ("../../../releases/chair-V10/index.html", "../../../releases/chair-V10/chair-V10-offline.zip"):
+                self.assertTrue((root / "_site/courses/chair" / href).resolve().is_file(), href)
+            # public build drops local release links
+            public = site_build.build(root, use_releases=False)
+            self.assertNotIn("releases/", public["courses/chair/index.html"].decode("utf-8"))
+
+
+    def test_online_releases_from_index_show_even_without_local_releases(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            self.write_course(root, "chair", "斜背椅", 12)
+            self.declare_online_index(root)
+
+            # declared but not yet published: no online block, no error
+            empty = site_build.build(root, use_releases=False)
+            self.assertIn("尚无发布包", empty["courses/chair/index.html"].decode("utf-8"))
+
+            index = releases_index.empty_index()
+            index = releases_index.upsert(index, self.online_entry(root, "chair", "V10", seed="a", receipt=True))
+            index = releases_index.upsert(index, self.online_entry(root, "chair", "V2", seed="b", receipt=False))
+            releases_index.write_index(root / "releases.index.json", index)
+
+            # public/CI build (--no-releases) still shows the online manifest
+            online = site_build.build(root, use_releases=False)
+            chair = online["courses/chair/index.html"].decode("utf-8")
+            self.assertLess(chair.index("<strong>V10</strong>"), chair.index("<strong>V2</strong>"))
+            self.assertIn("线上发布 · 附构建回执", chair)
+            self.assertIn("线上发布 · 未附构建回执", chair)
+            self.assertIn('href="https://github.com/owner/repo/releases/download/course-chair-V10/chair-V10-offline.zip"', chair)
+            self.assertIn('href="https://github.com/owner/repo/releases/download/course-chair-V10/index.html"', chair)
+            self.assertIn(">离线 ZIP</a>", chair)
+            self.assertIn(">校验清单</a>", chair)
+            self.assertNotIn("../../../releases/", chair)
+            self.assertIn("线上 2 个版本", online["courses/index.html"].decode("utf-8"))
+            manifest = json.loads(online["site-manifest.json"])
+            self.assertIn("releases.index.json", manifest["inputs"])
+
+            # local releases still render in their own block alongside the online one
+            self.write_release(root, "chair-V9", "9", receipt=True)
+            local = site_build.build(root)["courses/chair/index.html"].decode("utf-8")
+            self.assertIn("线上发布：", local)
+            self.assertIn("本机发布包：", local)
+            self.assertIn('href="../../../releases/chair-V9/index.html"', local)
+            self.assertIn("本地 1 个版本", site_build.build(root)["courses/index.html"].decode("utf-8"))
+            self.assertIn("线上 2 个版本", site_build.build(root)["courses/index.html"].decode("utf-8"))
+
+            # removing the declaration hides the manifest again
+            manifest = json.loads((root / "site.json").read_text(encoding="utf-8"))
+            del manifest["releases_index"]
+            (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+            dropped = site_build.build(root, use_releases=False)["courses/chair/index.html"].decode("utf-8")
+            self.assertNotIn("github.com/owner/repo/releases", dropped)
+
+
+    def test_broken_or_unknown_online_index_fails_loudly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            self.write_course(root, "chair", "斜背椅", 12)
+            self.declare_online_index(root)
+            (root / "releases.index.json").write_text("{broken", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                site_build.build(root, use_releases=False)
+
+            index = releases_index.empty_index()
+            entry = self.online_entry(root, "chair", "V1")
+            ghost = dict(entry, course="ghost", version="V1", tag="course-ghost-V1",
+                         release_url="https://github.com/owner/repo/releases/tag/course-ghost-V1",
+                         files={name.replace("chair-V1", "ghost-V1"): url.replace("chair-V1", "ghost-V1")
+                                for name, url in entry["files"].items()},
+                         assets={name.replace("chair-V1", "ghost-V1"): meta
+                                 for name, meta in entry.get("assets", {}).items()})
+            index["releases"] = [ghost]
+            releases_index.write_index(root / "releases.index.json", index)
+            with self.assertRaisesRegex(ValueError, "unknown course"):
+                site_build.build(root, use_releases=False)
+
+
+class LearningFirstCoursePageTest(unittest.TestCase):
+    def test_goblet_page_puts_learning_path_first_and_folds_engineering_evidence(self):
+        files = site_build.build(ROOT, use_releases=False)
+        page = files["courses/goblet/index.html"].decode("utf-8")
+        order = [
+            'id="course-chapters"',
+            'id="practice-task"',
+            "练习检查清单",
+            'id="releases"',
+            'id="expert-judgment-archive"',
+        ]
+        positions = [page.index(anchor) for anchor in order]
+        self.assertEqual(positions, sorted(positions))
+        self.assertNotIn('<nav class="toc"', page)
+        self.assertNotIn("如何开始", page)
+        self.assertIn("<h2>课程章节 <small>5 章 · 35 步</small></h2>", page)
+        for index in range(1, 6):
+            self.assertEqual(page.count(f'<details id="chapter-{index}"'), 1)
+        self.assertIn('<details id="chapter-1" open>', page)
+        # The chapter list is the only section map in the main column: no duplicate
+        # 学习目标 milestone list repeating chapter titles / step counts / anchors.
+        self.assertNotIn('id="learning-goals"', page)
+        self.assertNotIn('class="goal-milestones"', page)
+        data = json.loads((ROOT / "courses" / "goblet" / "goblet.json").read_text(encoding="utf-8"))
+        chapters_block = page[page.index('id="course-chapters"'):page.index('id="practice-task"')]
+        for index, chapter in enumerate(data["chapters"][:5], 1):
+            self.assertEqual(chapters_block.count(f'href="#chapter-{index}"'), 0)
+            self.assertEqual(chapters_block.count(f'<summary>{index:02d}　{chapter["title"]}'), 1)
+        self.assertIn("按顺序完成全部章节", chapters_block)
+        self.assertNotIn("杯脚从 z=0.02 的半径 0.55 m 外翻边", page[:page.index('id="course-chapters"')])
+        # ready: one primary action in the overview rail; secondary downloads live once in #releases
+        self.assertNotIn('id="start-learning"', page)
+        self.assertNotIn('class="entry-grid"', page)
+        rail = page[page.index('class="course-rail-actions"'):page.index('</aside>')]
+        self.assertIn('class="btn small', rail)
+        self.assertTrue(any(text in rail for text in ("打开在线跟练", "查看镜像说明", "查看课程文件")))
+        self.assertNotIn("观看课程成片", rail)
+        self.assertNotIn("下载离线跟练包", rail)
+        release_block = page[page.index('id="releases"'):page.index('id="expert-judgment-archive"')]
+        self.assertIn("课程文件与发布包", release_block)
+        release_hrefs = re.findall(r'href="([^"]*releases/download/[^"]+)"', page)
+        self.assertTrue(release_hrefs)
+        self.assertEqual(len(release_hrefs), len(set(release_hrefs)))
+        self.assertNotIn('id="releases" open', page)
+        # Secondary checklist and release inventory are folded by default to keep the learning page short
+        self.assertIn('<details class="course-fold" id="practice-checklist">', page)
+        self.assertIn('<details class="course-fold" id="releases">', page)
+        self.assertNotIn('id="practice-checklist" open', page)
+        self.assertNotIn('id="releases" open', page)
+        for index in range(2, 6):
+            self.assertNotIn(f'<details id="chapter-{index}" open>', page)
+        # Chapter 1 opens with real steps and its result; collapsed chapters still carry
+        # a one-line real result excerpt from the course source.
+        self.assertIn('id="step-1-1"', page)
+        self.assertIn("添加圆环起底", page)
+        self.assertIn("半径 0.55 m 外翻边，经 0.11 m 高的弧面收到", page)
+        self.assertNotIn('class="chapter-preview"', page)
+        self.assertEqual(chapters_block.count("结果：细梗从 z="), 1)
+        self.assertIn('半径 0.095 m', page)
+        # Full expert evidence is kept, but the archive <details> is closed by default.
+        archive = page.index('<details class="judgment-archive" id="expert-judgment-archive">')
+        tag_end = page.index(">", archive)
+        self.assertNotIn("open", page[archive:tag_end])
+        self.assertIn('id="expert-judgment"', page[archive:])
+        self.assertIn('id="judgment-vessel-mouth-profile"', page[archive:])
+        self.assertIn("goblet-neck-not-pinched", page[archive:])
+        self.assertIn("scripts/judgment_gate.py", page[archive:])
+
+
+if __name__ == "__main__":
+    unittest.main()

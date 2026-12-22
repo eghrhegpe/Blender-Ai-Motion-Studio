@@ -155,6 +155,12 @@ class RunnerTests(unittest.TestCase):
         site = run_tests.select_domains(["scripts/site_build.py", "scripts/site_markdown.py"])
         self.assertEqual(site["labels"], ["test_docs.py", "test_site_build.py"])
 
+        site_split = run_tests.select_domains([
+            "scripts/site_home.py", "tests/test_site_home.py", "tests/site_build_support.py",
+        ])
+        self.assertEqual(site_split["labels"], ["test_docs.py", "test_site_build.py"])
+        self.assertFalse(site_split["escalated_full_gate"])
+
         geometry_test = run_tests.select_domains(["tests/test_vessel_stress_generalization.py"])
         self.assertEqual(geometry_test["labels"],
                          ["test_docs.py", "test_site_build.py", "unit tests"])

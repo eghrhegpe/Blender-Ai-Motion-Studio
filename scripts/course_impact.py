@@ -30,8 +30,6 @@ SITE_EXACT = {
     "courses/catalog.json",
     "courses/paths.json",
     "courses/projects.json",
-    "scripts/site_build.py",
-    "scripts/site_markdown.py",
     "scripts/course_projects.py",
     "scripts/course_catalog.py",
     "scripts/course_library.py",
@@ -44,7 +42,7 @@ SITE_EXACT = {
     ".github/CONTRIBUTING.md",
     ".github/SECURITY.md",
 }
-SITE_PREFIXES = ("docs/", "engine/themes/")
+SITE_PREFIXES = ("docs/", "engine/themes/", "scripts/site_")
 
 
 def course_sources(root):
