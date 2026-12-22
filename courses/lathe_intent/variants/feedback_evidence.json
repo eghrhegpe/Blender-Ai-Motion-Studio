@@ -31,7 +31,8 @@
       "B": "adaptive global damping with best-state rollback; RMS/P95 no-harm acceptance",
       "C": "damped Broyden Gauss-Newton global least squares, trust-region + regularisation"
     },
-    "normalization": "budget_score = 2*max/limit + 3*rms/limit + 2*p95/limit (used for best-iteration & method B acceptance)"
+    "normalization": "budget_score = 2*max/limit + 3*rms/limit + 2*p95/limit (used for best-iteration & method B acceptance)",
+    "best_state_restore_on_stop": "B/C: on non-converged terminal stop, re-export and re-measure the historical best observed ring state; final_metrics is restored best, last_trial_metrics keeps the rejected final trial"
   },
   "summary": {
     "A:hourglass_vase": {
@@ -99,12 +100,12 @@
       "rounds": 7,
       "best_iteration": 4,
       "final": {
-        "radial_max": 0.0078,
-        "radial_rms": 0.0053,
-        "radial_p95": 0.0075,
+        "radial_max": 0.0072,
+        "radial_rms": 0.0041,
+        "radial_p95": 0.0068,
         "rim_height": 0.0,
         "key_height": 0.01,
-        "curvature_mean": 0.4283
+        "curvature_mean": 0.4502
       },
       "ring_movement_l1": 0.0963,
       "ring_movement_linf": 0.0035,
@@ -6023,22 +6024,24 @@
         1.22
       ],
       "control_radii_final": [
-        0.3052,
-        0.3069,
-        0.3081,
-        0.3135,
-        0.2934,
-        0.1814,
-        0.1371,
+        0.3048,
+        0.3064,
+        0.3078,
+        0.313,
+        0.2928,
+        0.1812,
+        0.137,
         0.117,
         0.1392,
-        0.1866,
-        0.312,
-        0.3393,
-        0.3385,
-        0.3436
+        0.1865,
+        0.3113,
+        0.3388,
+        0.3382,
+        0.3432
       ],
-      "final_metrics": {
+      "final_state_restored": true,
+      "restored_iteration": 4,
+      "last_trial_metrics": {
         "radial_max": 0.0078,
         "radial_rms": 0.0053,
         "radial_p95": 0.0075,
@@ -6049,6 +6052,36 @@
         "rim_height_signed": 0.0,
         "key_height_signed": -0.01,
         "worst_z": 1.05
+      },
+      "final_metrics": {
+        "radial_max": 0.0072,
+        "radial_rms": 0.0041,
+        "radial_p95": 0.0068,
+        "rim_height": 0.0,
+        "key_height": 0.01,
+        "curvature_max": 2.8066,
+        "curvature_mean": 0.4502,
+        "rim_height_signed": 0.0,
+        "key_height_signed": -0.01,
+        "worst_z": 0.93
+      },
+      "best_iteration": 4,
+      "best_metrics": {
+        "radial_max": 0.0072,
+        "radial_rms": 0.0041,
+        "radial_p95": 0.0068,
+        "rim_height": 0.0,
+        "key_height": 0.01,
+        "curvature_max": 2.8066,
+        "curvature_mean": 0.4502,
+        "rim_height_signed": 0.0,
+        "key_height_signed": -0.01,
+        "worst_z": 0.93
+      },
+      "diagnostics": {
+        "oscillation_hits": 1,
+        "max_sign_flip_rings": 13,
+        "no_improve_rounds": 3
       },
       "totals": {
         "ring_movement_l1": 0.0963,
@@ -9065,25 +9098,7 @@
             }
           ]
         }
-      ],
-      "best_iteration": 4,
-      "best_metrics": {
-        "radial_max": 0.0072,
-        "radial_rms": 0.0041,
-        "radial_p95": 0.0068,
-        "rim_height": 0.0,
-        "key_height": 0.01,
-        "curvature_max": 2.8066,
-        "curvature_mean": 0.4502,
-        "rim_height_signed": 0.0,
-        "key_height_signed": -0.01,
-        "worst_z": 0.93
-      },
-      "diagnostics": {
-        "oscillation_hits": 1,
-        "max_sign_flip_rings": 13,
-        "no_improve_rounds": 3
-      }
+      ]
     },
     "B:trumpet_lamp": {
       "method": "B",
@@ -16982,21 +16997,23 @@
         0.73
       ],
       "control_radii_final": [
-        0.3631,
-        0.3939,
-        0.4701,
-        0.5504,
-        0.6267,
-        0.6218,
+        0.3573,
+        0.3971,
+        0.4705,
+        0.5503,
+        0.6221,
         0.6232,
-        0.6196,
-        0.6311,
-        0.5764,
-        0.4922,
-        0.4172,
-        0.3978
+        0.6228,
+        0.622,
+        0.625,
+        0.5766,
+        0.4936,
+        0.4192,
+        0.3974
       ],
-      "final_metrics": {
+      "final_state_restored": true,
+      "restored_iteration": 2,
+      "last_trial_metrics": {
         "radial_max": 0.013,
         "radial_rms": 0.007,
         "radial_p95": 0.0091,
@@ -17006,6 +17023,18 @@
         "curvature_mean": 0.8504,
         "rim_height_signed": 0.0015,
         "key_height_signed": 0.0,
+        "worst_z": 0.55
+      },
+      "final_metrics": {
+        "radial_max": 0.0064,
+        "radial_rms": 0.003,
+        "radial_p95": 0.0047,
+        "rim_height": 0.0023,
+        "key_height": 0.01,
+        "curvature_max": 7.051,
+        "curvature_mean": 1.0261,
+        "rim_height_signed": 0.0023,
+        "key_height_signed": -0.01,
         "worst_z": 0.55
       },
       "best_iteration": 2,

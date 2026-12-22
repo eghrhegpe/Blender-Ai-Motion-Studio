@@ -8,7 +8,9 @@ Pure checks read ``variants/feedback_evidence.json`` and verify:
   * C (global fit) converges on all three shapes with blender geometry OK;
     B stabilizes drum but stalls on hourglass; A oscillates on drum to max_iterations;
   * the unreachable-target probe (radial_max=0.001 m) shows C recognizing the floor
-    (stops early as stalled) while A blindly runs to max_iterations.
+    (stops early as stalled) while A blindly runs to max_iterations;
+  * non-converged B/C terminal stops re-export and re-measure the historical best
+    observed ring state, so final_metrics is never the last rejected trial.
 
 Default mode also re-exports and re-measures the stored C/drum final rings in real
 Blender and runs ``engine/check.py``.
@@ -196,6 +198,9 @@ def pure_tests():
     assert attempts["E_accepted_only_broyden_wide_bulge"]["best_metrics"]["radial_max"] > budget["radial_max"]
     assert attempts["D_risk_cap_0.75_probe"]["best_metrics"]["radial_max"] > 0.001
     assert attempts["E_accepted_only_broyden_probe"]["best_metrics"]["radial_max"] > 0.001
+    assert attempts["F_slope_weighted_probe"]["best_metrics"]["radial_max"] > 0.001
+    assert attempts["F_slope_weighted_probe"]["rounds"] >= 6
+    assert attempts["F_slope_weighted_lower_sharp_waist"]["best_metrics"]["radial_max"] >= r7_cases["C:blind_lower_sharp_waist"]["final_metrics"]["radial_max"]
 
     # Unreachable target probe: C knows when to stop; A does not.
     probes = doc["probes"]
@@ -209,6 +214,13 @@ def pure_tests():
     assert pc["rounds"] < mod.MAX_ITERATIONS
     assert pc["rounds"] < pa["rounds"]
     assert pc["diagnostics"]["max_sign_flip_rings"] > 0
+    # Non-converged B/C terminal stops restore the historical best measured state.
+    assert b_hour["final_state_restored"] is True and pc["final_state_restored"] is True
+    for restored in (b_hour, pc):
+        for field in ("radial_max", "radial_rms", "radial_p95"):
+            assert restored["final_metrics"][field] == restored["best_metrics"][field], (field, restored["shape"])
+            assert restored["last_trial_metrics"][field] > restored["final_metrics"][field], (field, restored["shape"])
+        assert restored["last_trial_metrics"] == restored["history"][-1]["metrics"]
 
     # Generic module must not branch on shape names in algorithm code.
     algorithm_src = (VARIANTS / "feedback_stability.py").read_text(encoding="utf-8").lower().split("def assemble_evidence(")[0]
@@ -220,7 +232,7 @@ def pure_tests():
           f"A drum oscillated {a_drum['rounds']} rounds; probe C stopped@{pc['rounds']} vs A {pa['rounds']}; "
           f"blind-6 3/3 in {blind_total_rounds} rounds after generic support-snap fix; "
           f"blind-7 boundary 3/3 initial in {sum(c['rounds'] for c in r7_cases.values())} rounds; "
-          "D/E candidate mitigations reverted)")
+          "D/E/F candidate mitigations reverted; non-converged B/C stop restored best state)")
 
 
 def blender_tests():

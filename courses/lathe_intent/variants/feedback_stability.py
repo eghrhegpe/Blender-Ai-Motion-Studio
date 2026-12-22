@@ -447,6 +447,31 @@ def run_case(method, shape_name, blender, budget_override=None, max_iterations=N
     final_metrics = history[-1]["metrics"]
     eff_budget = budget_override or BUDGET
     best_entry = min(history, key=lambda h: budget_score(h["metrics"], eff_budget))
+    final_zs = [round(z, 4) for z in state.ring_zs]
+    final_radii = [round(r, 4) for r in state.ring_radii]
+    final_state_restored = False
+    last_trial_metrics = None
+    # B/C keep a best observed state; on a non-converged terminal stop, re-export
+    # and re-measure that state instead of leaving the last rejected trial on disk.
+    if (stop_reason != "converged" and method in ("B", "C")
+            and best_entry["iteration"] != history[-1]["iteration"]):
+        restore_zs = [float(z) for z in best_entry["ring_z"]]
+        restore_radii = [float(r) for r in best_entry["control_radii"]]
+        target = li.build_target(surface, intent["title"], intent["object"],
+                                 restore_zs, restore_radii, shape_name)
+        ensure_export(blender, lesson_path, target, contracts)
+        radial, _rstats, axial = li.measure_case(surface, lesson_path, intent["object"], sample_zs)
+        restored_metrics = compute_metrics(surface, radial, axial)
+        last_trial_metrics = final_metrics
+        final_metrics = restored_metrics
+        final_zs = [round(z, 4) for z in restore_zs]
+        final_radii = [round(r, 4) for r in restore_radii]
+        final_state_restored = True
+        if verbose:
+            print(f"[{method}/{shape_name}] RESTORED best iter {best_entry['iteration']} "
+                  f"(last trial iter {history[-1]['iteration']} max={last_trial_metrics['radial_max']}) -> "
+                  f"max={restored_metrics['radial_max']} rms={restored_metrics['radial_rms']} "
+                  f"p95={restored_metrics['radial_p95']}", flush=True)
     result = {
         "method": method,
         "shape": shape_name,
@@ -454,9 +479,12 @@ def run_case(method, shape_name, blender, budget_override=None, max_iterations=N
         "stop_reason": stop_reason,
         "budget_met": bool(verdict and verdict["hard_met"]),
         "rounds": len(history),
-        "ring_count": len(state.ring_zs),
-        "ring_z_final": [round(z, 4) for z in state.ring_zs],
-        "control_radii_final": [round(r, 4) for r in state.ring_radii],
+        "ring_count": len(final_zs),
+        "ring_z_final": final_zs,
+        "control_radii_final": final_radii,
+        "final_state_restored": final_state_restored,
+        "restored_iteration": best_entry["iteration"] if final_state_restored else None,
+        "last_trial_metrics": last_trial_metrics,
         "final_metrics": final_metrics,
         "best_iteration": best_entry["iteration"],
         "best_metrics": best_entry["metrics"],

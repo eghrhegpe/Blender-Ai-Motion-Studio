@@ -20,7 +20,8 @@
     "notes": [
       "No parameter was changed after seeing these three shapes.",
       "D (risk-scaled peak cap + objective-stop) and E (accepted-only Broyden + geometric backtracking) were tried as separate experimental methods after round 7, did not dominate C on reachable shapes or unreachable probe, and were reverted from feedback_stability.py; only summary traces are kept here.",
-      "Unreachable probe remains a limitation: C still needs 6 rounds with transient 0.0146/0.0130 m excursions before oscillation_detected."
+      "Unreachable probe remains a limitation: C still needs 6 rounds with transient 0.0146/0.0130 m excursions before oscillation_detected.",
+      "F (ring-spacing-weighted slope regularisation) was also tested and reverted: probe best 0.0047m but 9 rounds with 0.0144m excursion; reachable lower-sharp-waist unchanged/slightly worse, short-bulge slightly better but same rounds."
     ]
   },
   "summary": {
@@ -3751,6 +3752,111 @@
         0.003,
         0.0103,
         0.0026,
+        0.0
+      ]
+    },
+    "F_slope_weighted_probe": {
+      "rounds": 9,
+      "stop_reason": "oscillation_detected",
+      "best_iteration": 7,
+      "best_metrics": {
+        "radial_max": 0.0047,
+        "radial_rms": 0.0016,
+        "radial_p95": 0.0031
+      },
+      "final_metrics": {
+        "radial_max": 0.005,
+        "radial_rms": 0.0025,
+        "radial_p95": 0.0041
+      },
+      "max_by_round": [
+        0.0197,
+        0.0059,
+        0.0144,
+        0.0076,
+        0.0054,
+        0.0101,
+        0.0047,
+        0.005,
+        0.005
+      ],
+      "rms_by_round": [
+        0.0084,
+        0.0034,
+        0.0082,
+        0.0019,
+        0.0024,
+        0.0045,
+        0.0016,
+        0.0026,
+        0.0025
+      ],
+      "step_linf_by_round": [
+        0.012,
+        0.0054,
+        0.0068,
+        0.0069,
+        0.0039,
+        0.0026,
+        0.0034,
+        0.002,
+        0.0
+      ]
+    },
+    "F_slope_weighted_lower_sharp_waist": {
+      "rounds": 2,
+      "stop_reason": "converged",
+      "best_iteration": 2,
+      "best_metrics": {
+        "radial_max": 0.0072,
+        "radial_rms": 0.003,
+        "radial_p95": 0.006
+      },
+      "final_metrics": {
+        "radial_max": 0.0072,
+        "radial_rms": 0.003,
+        "radial_p95": 0.006
+      },
+      "max_by_round": [
+        0.0161,
+        0.0072
+      ],
+      "rms_by_round": [
+        0.008,
+        0.003
+      ],
+      "step_linf_by_round": [
+        0.012,
+        0.0
+      ]
+    },
+    "F_slope_weighted_short_bulge": {
+      "rounds": 3,
+      "stop_reason": "converged",
+      "best_iteration": 3,
+      "best_metrics": {
+        "radial_max": 0.0041,
+        "radial_rms": 0.0019,
+        "radial_p95": 0.0033
+      },
+      "final_metrics": {
+        "radial_max": 0.0041,
+        "radial_rms": 0.0019,
+        "radial_p95": 0.0033
+      },
+      "max_by_round": [
+        0.0191,
+        0.01,
+        0.0041
+      ],
+      "rms_by_round": [
+        0.0102,
+        0.0063,
+        0.0019
+      ],
+      "step_linf_by_round": [
+        0.012,
+        0.0085,
         0.0
       ]
     }
