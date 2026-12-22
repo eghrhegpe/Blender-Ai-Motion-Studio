@@ -187,6 +187,14 @@ def discover_suites(root=ROOT):
     return groups
 
 SUITES = discover_suites(ROOT)
+SITE_UNIT_LABEL = "site unit tests"
+
+
+def site_unit_modules():
+    """Narrow site scope reuses the ordinary unit discovery, never audit helpers."""
+    return tuple(f"tests.{module}" for module in SUITES["unit"]
+                 if module.startswith("test_site_"))
+
 # Audits never stop the run unless promoted; the third field names the argparse flag that promotes them.
 AUDITS = tuple((row["label"], row["command"], row["flag"]) for row in SUITES["audits"])
 # Core gates: if one fails, stop and return non-zero. Keep this about lesson delivery.
@@ -206,7 +214,7 @@ OPT_IN_SUITES = {
 }
 
 def _discover_course_gates():
-    reserved = {label for label, _ in GATES} | {label for label, *_ in AUDITS}
+    reserved = {label for label, _ in GATES} | {label for label, *_ in AUDITS} | {SITE_UNIT_LABEL}
     reserved.update({"test_share.py", "test_lessons.py", "test_bow_transfer.py",
                      "test_bow_repair.py", "test_viewer_keyboard.py", "test_transfer_cache.py"})
     gates = discover_course_gates(ROOT, reserved, (domain for domain, *_ in DOMAIN_RULES))
@@ -263,7 +271,10 @@ _path_matches = path_matches
 
 def _ordered_labels(labels, course_gates):
     order = list(_full_labels(course_gates)) + ["geometry proof tests"] + list(OPT_IN_SUITES)
+    order.insert(order.index("unit tests") + 1, SITE_UNIT_LABEL)
     wanted = set(labels)
+    if "unit tests" in wanted or not site_unit_modules():
+        wanted.discard(SITE_UNIT_LABEL)
     return [label for label in order if label in wanted]
 
 
@@ -434,6 +445,10 @@ def build_scope_suites(labels, *, full_gate, strict=False, audit_promotions=None
         if label in wanted:
             required = bool(strict or promotions.get(flag)) if full_gate else True
             suites.append((label, command, required))
+    if SITE_UNIT_LABEL in wanted and "unit tests" not in wanted:
+        modules = site_unit_modules()
+        if modules:  # bare unittest would discover unrelated tests
+            suites.append((SITE_UNIT_LABEL, [sys.executable, "-m", "unittest", *modules], True))
     for label, command in _gates(course_gates):
         if label in wanted:
             suites.append((label, command, True))
@@ -717,7 +732,7 @@ def main():
     if args.geometry:
         print("Geometry gate: pure-Python geometry/vessel proof suite (no Blender/docs/site)", flush=True)
     elif args.fast:
-        print("Fast gate: pure-Python unit tests (no Blender/browser/docs/site/perf probes)", flush=True)
+        print("Fast gate: pure-Python unit tests (no Blender/browser/docs/site audit/perf probes)", flush=True)
     elif args.changed is not None and not needs_blender:
         pass
     else:

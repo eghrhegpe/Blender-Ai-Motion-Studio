@@ -153,12 +153,12 @@ class RunnerTests(unittest.TestCase):
         self.assertFalse(docs["escalated_full_gate"])
 
         site = run_tests.select_domains(["scripts/site_build.py", "scripts/site_markdown.py"])
-        self.assertEqual(site["labels"], ["test_docs.py", "test_site_build.py"])
+        self.assertEqual(site["labels"], ["test_docs.py", "test_site_build.py", "site unit tests"])
 
         site_split = run_tests.select_domains([
             "scripts/site_home.py", "tests/test_site_home.py", "tests/site_build_support.py",
         ])
-        self.assertEqual(site_split["labels"], ["test_docs.py", "test_site_build.py"])
+        self.assertEqual(site_split["labels"], ["test_docs.py", "test_site_build.py", "site unit tests"])
         self.assertFalse(site_split["escalated_full_gate"])
 
         geometry_test = run_tests.select_domains(["tests/test_vessel_stress_generalization.py"])
@@ -235,7 +235,7 @@ class RunnerTests(unittest.TestCase):
             doc = run_tests.select_domains(["courses/fixture/DOCS.md"], gates)
             self.assertEqual(doc["labels"], ["test_docs.py"])
             meta = run_tests.select_domains(["courses/fixture/catalog-entry.json"], gates)
-            self.assertEqual(meta["labels"], ["test_docs.py", "test_site_build.py"])
+            self.assertEqual(meta["labels"], ["test_docs.py", "test_site_build.py", "site unit tests"])
             shared = run_tests.select_domains(["scripts/course_gates.py", "engine/share.py"], gates)
             self.assertTrue(shared["escalated_full_gate"])
             self.assertIn("test_fixture.py", shared["labels"])

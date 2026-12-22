@@ -25,7 +25,7 @@ class SiteSuiteDiscoveryTest(unittest.TestCase):
     def test_audit_runs_every_helper_test_exactly_once(self):
         # Independent inventory: no dependency on the audited aggregator's selection.
         helpers = [p.stem for p in sorted(HERE.glob('test_site_*.py'))
-                   if p.read_text(encoding='utf-8').startswith('# test-suite: helper\n')]
+                   if p.read_text(encoding='utf-8').partition('\n')[0].strip() == '# test-suite: helper']
         self.assertTrue({'test_site_home', 'test_site_course', 'test_site_practice',
                          'test_site_manifest', 'test_site_visual'}.issubset(helpers))
         self.assertEqual((HERE / 'test_site_build.py').read_text(encoding='utf-8').splitlines()[0],
@@ -53,6 +53,36 @@ class SiteSuiteDiscoveryTest(unittest.TestCase):
         with patch.object(module, 'FutureContract', FutureContract, create=True):
             actual = Counter(ids(unittest.TestLoader().loadTestsFromModule(test_site_build)))
         self.assertEqual(actual[wanted], 1)
+
+    def test_site_scope_includes_discovered_ordinary_unit_modules(self):
+        label = 'site unit tests'
+        future = 'test_site_future'
+        with patch.dict(run_tests.SUITES, {'unit': [*run_tests.SUITES['unit'], future]}):
+            for path in ('scripts/site_presentation.py', 'tests/test_site_course_actions.py',
+                         f'tests/{future}.py'):
+                plan = run_tests.select_domains([path])
+                self.assertEqual(plan['labels'], ['test_docs.py', 'test_site_build.py', label])
+                self.assertFalse(plan['escalated_full_gate'])
+                suites = run_tests.build_scope_suites(plan['labels'], full_gate=False)
+                command = next(command for name, command, _ in suites if name == label)
+                want = ['tests.' + name for name in run_tests.SUITES['unit']
+                        if name.startswith('test_site_')]
+                self.assertEqual(command[3:], want)
+                self.assertEqual(len(want), len(set(want)))
+                self.assertIn('tests.' + future, want)
+                self.assertNotIn('tests.test_site_build', want)
+                self.assertNotIn('tests.test_site_home', want)
+
+    def test_site_subset_never_duplicates_full_unit_gate_or_discovers_everything(self):
+        label = 'site unit tests'
+        plan = run_tests.select_domains(['scripts/site_presentation.py', 'engine/share.py'])
+        self.assertIn('unit tests', plan['labels'])
+        self.assertNotIn(label, plan['labels'])
+        calls = run_tests.build_scope_suites(['unit tests', label], full_gate=False)
+        self.assertEqual([name for name, _, _ in calls], ['unit tests'])
+        with patch.dict(run_tests.SUITES, {'unit': ['test_geometry_math']}):
+            self.assertNotIn(label, run_tests.select_domains(['scripts/site_presentation.py'])['labels'])
+            self.assertEqual(run_tests.build_scope_suites([label], full_gate=False), [])
 
     def test_new_helper_discovered_without_editing_aggregator(self):
         with tempfile.TemporaryDirectory() as directory:
