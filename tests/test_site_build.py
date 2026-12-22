@@ -1371,20 +1371,6 @@ class LearningFirstCoursePageTest(unittest.TestCase):
             self.assertEqual(chapters_block.count(f'<summary>{index:02d}　{chapter["title"]}'), 1)
         self.assertIn("按顺序完成全部章节", chapters_block)
         self.assertNotIn("杯脚从 z=0.02 的半径 0.55 m 外翻边", page[:page.index('id="course-chapters"')])
-        # ready: one primary action in the overview rail; secondary downloads live once in #releases
-        self.assertNotIn('id="start-learning"', page)
-        self.assertNotIn('class="entry-grid"', page)
-        rail = page[page.index('class="course-rail-actions"'):page.index('</aside>')]
-        self.assertIn('class="btn small', rail)
-        self.assertTrue(any(text in rail for text in ("打开在线跟练", "查看镜像说明", "查看课程文件")))
-        self.assertNotIn("观看课程成片", rail)
-        self.assertNotIn("下载离线跟练包", rail)
-        release_block = page[page.index('id="releases"'):page.index('id="expert-judgment-archive"')]
-        self.assertIn("课程文件与发布包", release_block)
-        release_hrefs = re.findall(r'href="([^"]*releases/download/[^"]+)"', page)
-        self.assertTrue(release_hrefs)
-        self.assertEqual(len(release_hrefs), len(set(release_hrefs)))
-        self.assertNotIn('id="releases" open', page)
         # Secondary checklist and release inventory are folded by default to keep the learning page short
         self.assertIn('<details class="course-fold" id="practice-checklist">', page)
         self.assertIn('<details class="course-fold" id="releases">', page)

@@ -19,20 +19,20 @@ Usage:
       --chromium /usr/local/bin/chromium --json-out /tmp/narrow-report.json
 """
 import argparse
-import functools
-import http.server
 import json
 import shutil
 import sys
 import tempfile
-import threading
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+for module_dir in (ROOT / "scripts", ROOT / "tools"):
+    if str(module_dir) not in sys.path:
+        sys.path.insert(0, str(module_dir))
 import site_build  # noqa: E402
+from site_browser_common import browser_launch_kwargs, start_server  # noqa: E402
 
 WIDTHS = (390, 420, 768, 1024, 1280)
 HEADER_WIDTHS = (320, 390, 600, 768, 900, 1070, 1440)
@@ -159,17 +159,6 @@ PROBE = r"""
 """
 
 
-def start_server(directory):
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(directory))
-    class Quiet(handler.func):
-        def log_message(self, *args):
-            pass
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(directory)))
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    return server, f"http://127.0.0.1:{server.server_address[1]}/"
-
-
 def check_dropdowns(page):
     rows = []
     menu_count = page.locator("details.nav-more").count()
@@ -219,10 +208,7 @@ def main():
         results = []
         try:
             with sync_playwright() as p:
-                launch = {"args": ["--no-sandbox"]}
-                if args.chromium:
-                    launch["executable_path"] = str(args.chromium)
-                browser = p.chromium.launch(**launch)
+                browser = p.chromium.launch(**browser_launch_kwargs(args.chromium))
                 for width in WIDTHS:
                     ctx = browser.new_context(viewport={"width": width, "height": 844},
                                               is_mobile=width <= PHONE_MAX, has_touch=width <= PHONE_MAX)

@@ -56,6 +56,7 @@ from toolchain import BLENDER_ENV, BROWSER_ENV, find_blender, browser_launch_opt
 AUDITS = (
     ("test_docs.py", [sys.executable, "tests/test_docs.py"], "strict_docs"),
     ("test_site_build.py", [sys.executable, "tests/test_site_build.py"], "strict_site"),
+    ("test_site_course_actions.py", [sys.executable, "tests/test_site_course_actions.py"], "strict_site"),
     ("test_perf_contract.py", [sys.executable, "tests/test_perf_contract.py"], "strict_perf"),
     ("test_terminal_render", [sys.executable, "-m", "unittest", "tests.test_terminal_render"], "strict_perf"),
     ("test_perf_verdict", [sys.executable, "-m", "unittest", "tests.test_perf_verdict"], "strict_perf"),
@@ -118,6 +119,7 @@ GATES = (
                     "tests.test_overlay_plan",
                     "tests.test_method_selection", "tests.test_loop_probe",
                     "tests.test_judgment_cards",
+                    "tests.test_site_course_actions",
                     "tests.test_theme", "tests.test_theme_preview", "tests.test_preferences", "tests.test_render_plan",
                     "tests.test_moves", "tests.test_viewer_toolbar", "tests.test_viewer_split",
                     "tests.test_layout_preflight", "tests.test_share_batch", "tests.test_composition_shadow",
@@ -177,9 +179,11 @@ DOMAIN_RULES = (
         "tests/test_native_calibration.py", "tests/test_course.py",
         "requirements*.txt", "pyproject.toml", "pytest.ini", "setup.cfg"), None),
     ("site-layout", (
-        "site.json", "scripts/site_build.py", "tests/test_site_build.py",
+        "site.json", "scripts/site_build.py", "scripts/site_course_actions.py",
+        "tests/test_site_build.py", "tests/test_site_course_actions.py",
+        "tools/site_browser_common.py", "tools/verify_learning_layout.py",
         "tools/verify_home_reading.py", "tools/verify_narrow_pages.py", "docs/media/**"),
-     ("test_docs.py", "test_site_build.py")),
+     ("test_docs.py", "test_site_build.py", "test_site_course_actions.py")),
     ("docs", ("*.md", "docs/**"), ("test_docs.py",)),
     ("cli-diagnostics", (
         "engine/errors.py", "tests/test_errors.py",

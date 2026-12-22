@@ -38,6 +38,7 @@ import course_library as library  # noqa: E402  (lives beside this script)
 import mirror_budget  # noqa: E402
 import releases_index  # noqa: E402  (validates releases.index.json)
 import presentation  # noqa: E402  (pure-stdlib Presentation System registry)
+import site_course_actions  # noqa: E402  (shared course overview action state machine)
 
 MARKER = "<!-- Motion Studio site_build.py -->"
 MANIFEST = "site-manifest.json"
@@ -1722,21 +1723,6 @@ def render_courses_index(plan, infos, categories, assignments):
                                     "题材与难度筛选，以及每门课程的难度、步数、章节与学完能做到什么。")
 
 
-def _course_rail_actions_html(plan, out, cid, info):
-    """One primary action in the overview rail; secondary downloads live only in #releases."""
-    mirror = plan.mirror.get(cid)
-    if mirror and mirror["state"] == "ready" and mirror.get("roles", {}).get("html", {}).get("status") == "ok":
-        player_href = rel_url(out, f"learn/{cid}/index.html" if plan.practice_out else f"practice/{cid}/index.html")
-        return (f'<p class="course-rail-actions"><a class="btn small primary" '
-                f'href="{escape(player_href, quote=True)}">打开在线跟练 →</a></p>')
-    if mirror and plan.practice_out:
-        # degraded mirror: the practice page is the single explanation + fallback entry
-        href = rel_url(out, f"practice/{cid}/index.html")
-        return (f'<p class="course-rail-actions"><a class="btn small" '
-                f'href="{escape(href, quote=True)}">查看镜像说明 →</a></p>')
-    return ('<p class="course-rail-actions"><a class="btn small" '
-            'href="#releases">查看课程文件 ↓</a></p>')
-
 def resolve_selection(plan, root, cid, displays, metas):
     """Attach the shared derived payload (course_library.resolved_selection) plus page links.
 
@@ -1976,7 +1962,8 @@ def render_course_page(plan, info, categories, assignments, infos=None):
                              f'下一门：{escape(infos[next_id]["title"])} →</a>')
             path_html = (f'<p class="small path-next">学习路线《{escape(neighbors["path"]["title"])}》：'
                          + " · ".join(links) + '</p>')
-    side = "".join(header) + _course_rail_actions_html(plan, out, cid, info)
+    side = "".join(header) + site_course_actions.rail_actions_html(
+        out, cid, plan.mirror.get(cid), bool(plan.practice_out))
     if cover:
         side += f'<figure class="course-cover">{cover_html_}</figure>'
     side += path_html
