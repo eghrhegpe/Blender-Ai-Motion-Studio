@@ -46,6 +46,7 @@ function present(f){
       (authored?'。'+sentence(authored):'')
    list.forEach((el,k)=>el.classList.toggle('active',i===k))
    if(typeof syncMoves==='function')syncMoves()
+   if(typeof labSync==='function')labSync(i,ending)
    if(i>=0)a.scrollLeft=list[i].offsetLeft-a.clientWidth*.33
  }
  if(!step||v.paused)return

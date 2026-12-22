@@ -1,0 +1,188 @@
+{
+  "suite": "R7-C practice lab",
+  "results": [
+    {
+      "course": "chair",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "pageerrors": [],
+      "overflow_px": 0,
+      "chapter_chips": 10,
+      "crumb": "成品预览",
+      "progress_now": "0",
+      "diff_rows": 3,
+      "diff_note": "成品预览：没有可对比的前后步骤。",
+      "diff_state": "无变化",
+      "target_state": "无标注",
+      "target_note": "成品预览：暂无操作目标。",
+      "param_step": {
+        "k": 1,
+        "op": "S",
+        "args": [
+          "Z",
+          "0.1"
+        ]
+      },
+      "trial": {
+        "available": true,
+        "state": "可试算",
+        "authored_label": "教案值 0.1×",
+        "after_slider_num": "1.35",
+        "trial_override_api": false,
+        "after_reset_num": "0.1",
+        "restored": true
+      },
+      "unsafe": {
+        "step": 0,
+        "op": "ADD",
+        "state": "只读",
+        "note": "本步为 ADD（新建几何体），涉及拓扑、倒角、布尔或修改器，无法在不破坏原几何的前提下安全试算，已降级为只读说明。"
+      },
+      "nav": {
+        "chips": 10,
+        "after_click_crumb": "第 2 章 · 坐面边缘处理　第 4/38 步",
+        "jumped": true
+      },
+      "screenshot": "docs/media/evidence/r7-ui-chair-desktop.png",
+      "ok": true
+    },
+    {
+      "course": "chair",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "pageerrors": [],
+      "overflow_px": 0,
+      "chapter_chips": 10,
+      "crumb": "成品预览",
+      "progress_now": "0",
+      "diff_rows": 3,
+      "diff_note": "成品预览：没有可对比的前后步骤。",
+      "diff_state": "无变化",
+      "target_state": "无标注",
+      "target_note": "成品预览：暂无操作目标。",
+      "param_step": {
+        "k": 1,
+        "op": "S",
+        "args": [
+          "Z",
+          "0.1"
+        ]
+      },
+      "trial": {
+        "available": true,
+        "state": "可试算",
+        "authored_label": "教案值 0.1×",
+        "after_slider_num": "1.35",
+        "trial_override_api": false,
+        "after_reset_num": "0.1",
+        "restored": true
+      },
+      "unsafe": {
+        "step": 0,
+        "op": "ADD",
+        "state": "只读",
+        "note": "本步为 ADD（新建几何体），涉及拓扑、倒角、布尔或修改器，无法在不破坏原几何的前提下安全试算，已降级为只读说明。"
+      },
+      "nav": {
+        "chips": 10,
+        "after_click_crumb": "第 2 章 · 坐面边缘处理　第 4/38 步",
+        "jumped": true
+      },
+      "screenshot": "docs/media/evidence/r7-ui-chair-mobile.png",
+      "ok": true
+    },
+    {
+      "course": "goblet",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "pageerrors": [],
+      "overflow_px": 0,
+      "chapter_chips": 5,
+      "crumb": "成品预览",
+      "progress_now": "0",
+      "diff_rows": 3,
+      "diff_note": "成品预览：没有可对比的前后步骤。",
+      "diff_state": "无变化",
+      "target_state": "无标注",
+      "target_note": "成品预览：暂无操作目标。",
+      "param_step": {
+        "k": 1,
+        "op": "S",
+        "args": [
+          "0.55"
+        ]
+      },
+      "trial": {
+        "available": true,
+        "state": "可试算",
+        "authored_label": "教案值 0.55×",
+        "after_slider_num": "1.35",
+        "trial_override_api": false,
+        "after_reset_num": "0.55",
+        "restored": true
+      },
+      "unsafe": {
+        "step": 0,
+        "op": "CIRC",
+        "state": "只读",
+        "note": "本步为 CIRC（新建圆环），涉及拓扑、倒角、布尔或修改器，无法在不破坏原几何的前提下安全试算，已降级为只读说明。"
+      },
+      "nav": {
+        "chips": 5,
+        "after_click_crumb": "第 2 章 · 收出细梗　第 10/35 步",
+        "jumped": true
+      },
+      "screenshot": "docs/media/evidence/r7-ui-goblet-desktop.png",
+      "ok": true
+    },
+    {
+      "course": "goblet",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "pageerrors": [],
+      "overflow_px": 0,
+      "chapter_chips": 5,
+      "crumb": "成品预览",
+      "progress_now": "0",
+      "diff_rows": 3,
+      "diff_note": "成品预览：没有可对比的前后步骤。",
+      "diff_state": "无变化",
+      "target_state": "无标注",
+      "target_note": "成品预览：暂无操作目标。",
+      "param_step": {
+        "k": 1,
+        "op": "S",
+        "args": [
+          "0.55"
+        ]
+      },
+      "trial": {
+        "available": true,
+        "state": "可试算",
+        "authored_label": "教案值 0.55×",
+        "after_slider_num": "1.35",
+        "trial_override_api": false,
+        "after_reset_num": "0.55",
+        "restored": true
+      },
+      "unsafe": {
+        "step": 0,
+        "op": "CIRC",
+        "state": "只读",
+        "note": "本步为 CIRC（新建圆环），涉及拓扑、倒角、布尔或修改器，无法在不破坏原几何的前提下安全试算，已降级为只读说明。"
+      },
+      "nav": {
+        "chips": 5,
+        "after_click_crumb": "第 2 章 · 收出细梗　第 10/35 步",
+        "jumped": true
+      },
+      "screenshot": "docs/media/evidence/r7-ui-goblet-mobile.png",
+      "ok": true
+    }
+  ],
+  "all_ok": true
+}

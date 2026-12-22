@@ -91,7 +91,7 @@ const viewport=gl&&(()=>{
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffer)
   bound.index=buffer
  }
- let az,el,zoom,pan,frame,center,radius,batches=[],staticPart=null,plan=[],grid=null,gridBuffer=null,wire=false,solo=false
+ let az,el,zoom,pan,frame,center,radius,batches=[],staticPart=null,plan=[],grid=null,gridBuffer=null,wire=false,solo=false,trialVerts=null
  const stats={loads:0,cacheHits:0,builds:0,sceneBuilds:0,sceneHits:0,uploads:0,uploadBytes:0,
   uploadBytesMax:0,staticUploads:0,staticUploadBytes:0,dynamicUploads:0,dynamicUploadBytes:0,
   vertexUploads:0,vertexUploadBytes:0,indexUploads:0,indexUploadBytes:0,
@@ -299,7 +299,7 @@ const viewport=gl&&(()=>{
   ready=false;press=null
   program=null;uniforms={};dynamicIndexBuffer=null
   buffered=null;bound.buffer=null;bound.index=null
-  staticPart=null;batches=[];plan=[]
+  staticPart=null;batches=[];plan=[];trialVerts=null
   for(const scene of sceneCache.values()){scene.buffer=null;scene.gpuBytes=0}
   for(const entry of baseCache)entry.buffer=null
   baseCache.length=0;overrideBuffer=null;overrideVerts=null;lastIndex=null;lastIndexType=0
@@ -421,6 +421,7 @@ const viewport=gl&&(()=>{
     g=pieceData(key)
     tris=g.tris;edges=g.edges
     verts=pose[3]||g.base
+    if(trialVerts&&trialVerts.length===verts.length)verts=trialVerts
     ;[vs,es,fs]=pose[4]||[[],[],[]]
     const faces=new Set(fs),lines=new Set(es)
     targets=new Set(pose[2]===n+1?targetEdges:[])
@@ -650,5 +651,6 @@ const viewport=gl&&(()=>{
  }
  initGpu()
  reset()
- return {load,travel,reset,replacePiece,stats}
+ function setTrial(verts){trialVerts=verts||null;if(frame)load(...frame)}
+ return {load,travel,reset,replacePiece,stats,setTrial}
 })()

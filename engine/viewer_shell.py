@@ -188,7 +188,7 @@ def player_runtime_js(*, setup_js, stops_js, total_js, steps_js="[]"):
         + _read("moves.js") + "\n" + _read("keyhud.js") + "\n"
         "const PRESENTATION_SPEC=" +
         json.dumps(presentation.preferences_config(), ensure_ascii=False, separators=(",", ":")) + "\n"
-        + _read("playback.js")
+        + _read("playback.js") + "\n" + _read("lab.js")
     )
 
 
