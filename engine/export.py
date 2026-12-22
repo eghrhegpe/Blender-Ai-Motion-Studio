@@ -89,8 +89,8 @@ for i,st in enumerate(S):
  elif op=='SMOOTH':
   for p in obs[-1].data.polygons:p.use_smooth=True
  elif op=='MIRROR':
-  m=obs[-1].modifiers.new('镜像','MIRROR');m.use_axis=(True,False,False)
-  m.use_mirror_merge=bool(args);m.merge_threshold=float(args[0]) if args else 0.001
+  m=obs[-1].modifiers.new('镜像','MIRROR');m.use_axis=tuple(axis in args[0] for axis in 'XYZ')
+  m.use_mirror_merge=len(args)>1;m.merge_threshold=float(args[1]) if len(args)>1 else 0.001
  elif op=='SOLIDIFY':
   m=obs[-1].modifiers.new('实体化','SOLIDIFY');m.thickness=float(args[0]);m.offset=0;m.use_even_offset=False;m.use_rim=True
  elif op=='ROUND':

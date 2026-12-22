@@ -50,6 +50,40 @@ def cage_motion(i,key):
  return nearest_cage_motion(meshes[key][:,:3],np.array(rec['v']),np.array(rec['origins']))
 
 @functools.lru_cache(maxsize=8)
+def _mirror_scale_surface(i,key):
+ # One unmerged native mirror is linear for a full-cage scale that stays
+ # strictly in its original half-spaces. Verify reflected corner motion
+ # against both real snapshots before using it, never assume row identity.
+ if S[i]['op']!='S' or not S[i]['in_edit']:return None
+ before,end=snaps[i][-1],snaps[i+1][-1]
+ identity=[[0.,0.,0.],[0.,0.,0.],[1.,1.,1.]]
+ if end[0]!=key or before[1:4]!=identity or end[1:4]!=identity or before[-1]!=end[-1]:return None
+ stacks=overlay._modifier_stacks()
+ if stacks is None or stacks[i][-1][1]!=['MIRROR'] or stacks[i+1][-1][1]!=['MIRROR']:return None
+ m=next((S[j] for j in range(i-1,-1,-1)
+         if S[j]['op']=='MIRROR' and snaps[j+1][-1][-1]==end[-1]),None)
+ if m is None or len(m['args'])!=1:return None
+ rec=overlay.topo[i]
+ cage=np.asarray(rec['v'],float);origins=np.asarray(rec['origins'],float)
+ if sorted(rec['sel'][0])!=list(range(len(cage))) or cage.shape!=origins.shape:return None
+ prior=meshes[before[0]];current=meshes[key]
+ if prior.shape!=current.shape:return None
+ pos=current[:,:3];sign=np.ones_like(pos)
+ for axis in m['args'][0]:
+  k='XYZ'.index(axis)
+  side=np.sign(cage[0,k])
+  if not ((cage[:,k]*side>1e-7).all() and (origins[:,k]*side>1e-7).all()):return None
+  sign[:,k]=np.where(pos[:,k]*side>0,1.,-1.)
+ reflected=pos*sign
+ # Each reflected corner must actually be a source cage point, not just
+ # a nearest point on a different modifier's surface.
+ if not np.allclose(nearest_cage_motion(reflected,cage,np.zeros_like(cage)),
+                    reflected,atol=1e-7,rtol=0):return None
+ motion=nearest_cage_motion(reflected,cage,origins)*sign
+ if not np.allclose(pos-motion,prior[:,:3],atol=1e-7,rtol=0):return None
+ return prior
+
+@functools.lru_cache(maxsize=8)
 def _edit_rotation_surface(i,key):
  # Never apply cage vertex IDs to an evaluated modifier surface. Also verify
  # the exported corner order matches the recorded edit topology at the endpoint.
@@ -125,17 +159,22 @@ def _evaluate(i,q,u,surface=True):
       # Evaluated modifier corners lack cage IDs. For an identity-transform
       # edit scale, accept a correspondence only when reversing the measured
       # cage motion reproduces the actual prior evaluated corner rows.
-      motion=cage_motion(i,key)
-      prior=meshes[before[0]]
-      identity=[[0.,0.,0.],[0.,0.,0.],[1.,1.,1.]]
-      if (op=='S' and before[1:4]==curr[-1][1:4]==identity
-          and prior.shape==v.shape
-          and np.allclose(pos-motion,prior[:,:3],atol=1e-7,rtol=0)):
-       pos=prior[:,:3]*(1-u)+pos*u
-       if surface:n=prior[:,3:6]*(1-u)+n*u
+      mirrored=_mirror_scale_surface(i,key) if op=='S' else None
+      if mirrored is not None:
+       pos=mirrored[:,:3]*(1-u)+pos*u
+       if surface:n=mirrored[:,3:6]*(1-u)+n*u
       else:
-       # Preserve the legacy approximate path when correspondence is unknown.
-       pos=pos+motion*(1-u)
+       motion=cage_motion(i,key)
+       prior=meshes[before[0]]
+       identity=[[0.,0.,0.],[0.,0.,0.],[1.,1.,1.]]
+       if (op=='S' and before[1:4]==curr[-1][1:4]==identity
+           and prior.shape==v.shape
+           and np.allclose(pos-motion,prior[:,:3],atol=1e-7,rtol=0)):
+        pos=prior[:,:3]*(1-u)+pos*u
+        if surface:n=prior[:,3:6]*(1-u)+n*u
+       else:
+        # Preserve the legacy approximate path when correspondence is unknown.
+        pos=pos+motion*(1-u)
    if op=='BEND' and u<1 and prev:
     pk=prev[-1][0];a0=meshes[pk]
     if len(a0)==len(v):

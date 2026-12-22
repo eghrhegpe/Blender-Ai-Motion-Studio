@@ -136,6 +136,7 @@ GATES = (
     ("test_dual_axis_lamp.py", [sys.executable, "tests/test_dual_axis_lamp.py"]),
     ("test_cable_tray.py", [sys.executable, "tests/test_cable_tray.py"]),
     ("test_paired_support.py", [sys.executable, "tests/test_paired_support.py"]),
+    ("test_chair_mirror.py", [sys.executable, "tests/test_chair_mirror.py"]),
     ("test_tshirt_d.py", [sys.executable, "tests/test_tshirt_d.py"]),
     ("test_native_replay.py", [sys.executable, "tests/test_native_replay.py"]),
     ("test_bow_intent.py", [sys.executable, "tests/test_bow_intent.py"]),
@@ -198,7 +199,7 @@ DOMAIN_RULES = (
     ("render-share", ("engine/share.py", "tests/test_share.py"), ("unit tests", "test_share.py")),
     ("render-runtime", (
         "engine/render.py", "engine/film.py", "engine/page.py", "engine/overlay.py"),
-     ("test_docs.py", "test_site_build.py", "unit tests", "test_native_replay.py", "test_course.py", "test_folding_stand.py", "test_dual_axis_lamp.py", "test_paired_support.py")),
+     ("test_docs.py", "test_site_build.py", "unit tests", "test_native_replay.py", "test_course.py", "test_folding_stand.py", "test_dual_axis_lamp.py", "test_paired_support.py", "test_chair_mirror.py")),
     ("player-runtime", (
         "engine/viewer.js", "engine/playback.js", "engine/camera.js", "engine/assist.js"),
      ("test_docs.py", "test_site_build.py", "unit tests", "test_course.py", "test_share.py")),
@@ -233,6 +234,8 @@ DOMAIN_RULES = (
      ("test_docs.py", "unit tests", "test_dual_axis_lamp.py")),
     ("straight-clearance", ("engine/geometry_clearance.py", "tests/test_geometry_clearance.py"),
      ("unit tests", "test_cable_tray.py", "test_paired_support.py")),
+    ("course-chair-mirror", ("courses/chair/variants/**", "tests/test_chair_mirror.py"),
+     ("test_docs.py", "unit tests", "test_chair_mirror.py")),
     ("course-paired-support", ("courses/paired-support/**", "tests/test_paired_support.py"),
      ("test_docs.py", "unit tests", "test_paired_support.py")),
     ("course-cable-tray", ("courses/cable-tray/**", "tests/test_cable_tray.py"),

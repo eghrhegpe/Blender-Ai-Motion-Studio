@@ -134,9 +134,19 @@ def compile_step(row,r):
   keys=['右键','平滑着色']
   hints=hints or ['在模型上点右键','选「平滑着色」']
  elif op=='MIRROR':
-  if len(args)>1 or (args and (not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or float(args[0])<=0)):raise ValueError('invalid command or arguments: '+cmd)
+  # Retain both old forms; an explicit axis set uses the same native modifier.
+  explicit=bool(args and args[0] in ('X','Y','Z','XY','XZ','YZ','XYZ'))
+  axes=args[0] if explicit else 'X'
+  merge=args[1:] if explicit else args
+  if len(merge)>1 or (merge and (not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',merge[0])
+      or not math.isfinite(float(merge[0])) or float(merge[0])<=0)):raise ValueError('invalid command or arguments: '+cmd)
   keys=['扳手','添加修改器','镜像']
-  hints=hints or (['打开修改器面板','点击「添加修改器」','选镜像，只开 X 轴并开启合并'] if args else ['打开修改器面板','点击「添加修改器」','选镜像，只开 X 轴'])
+  if explicit:
+   detail='勾选 '+' / '.join(axes)+' 轴；'+('合并 '+merge[0]+' 米' if merge else '关闭合并')
+  else:
+   detail='选镜像，只开 X 轴'+('并开启合并' if merge else '')
+  hints=hints or ['打开修改器面板','点击「添加修改器」',detail]
+  args=[axes,*merge]
  elif op=='SOLIDIFY':
   t=args[0] if args else '0.025'
   if len(args)>1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',t) or float(t)<=0:raise ValueError('invalid command or arguments: '+cmd)
