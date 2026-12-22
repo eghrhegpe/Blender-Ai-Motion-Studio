@@ -339,6 +339,20 @@ class Plan:
                 return raw
             if self.excluded(repo_path.rstrip("/")):
                 return None
+            # Learner-facing knowledge center links to course data sources should open the
+            # rendered pages, not raw JSON files; engineering docs keep source links as-is.
+            if source == "docs/LEARN.md":
+                learner_target = None
+                if repo_path == self.course_slug + "/paths.json":
+                    learner_target = self.course_index_out
+                elif repo_path == self.course_slug + "/projects.json" and self.projects_out:
+                    learner_target = self.projects_out
+                else:
+                    m = re.fullmatch(rf"{re.escape(self.course_slug)}/([a-z0-9][a-z0-9-]*)/\1\.json", repo_path)
+                    if m and m.group(1) in self.course_out:
+                        learner_target = self.course_out[m.group(1)]
+                if learner_target:
+                    return rel_url(out, learner_target) + ("#" + anchor if sep else "")
             target_out = self.out_for(repo_path, want_dir)
             if target_out is None:
                 return raw

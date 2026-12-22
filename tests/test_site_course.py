@@ -332,6 +332,20 @@ class CourseCopyAuditTest(unittest.TestCase):
         self.assertIn("对照基线课程不单独发布文件", baseline)
         self.assertNotIn("python studio.py build goblet_cavity", baseline)
 
+    def test_knowledge_center_links_open_rendered_pages_and_stays_learner_focused(self):
+        files = site_build.build(ROOT, use_releases=False)
+        learn = files["learn/index.html"].decode("utf-8")
+        # Data-source links in the learner doc resolve to rendered pages instead of raw JSON.
+        for href in ('href="../courses/cup/index.html"', 'href="../courses/chair/index.html"',
+                     'href="../projects/index.html"', 'href="../courses/index.html"'):
+            self.assertIn(href, learn)
+        for raw in ('courses/cup/cup.json', 'courses/chair/chair.json',
+                    'courses/projects.json', 'courses/paths.json'):
+            self.assertNotIn(f'href="../{raw}"', learn)
+        # Engineering/meta copy is trimmed out of the learner introduction.
+        for jargon in ("88rem", "68rem", "不再重复一遍", "不再绕到底部", "build/site-preview"):
+            self.assertNotIn(jargon, learn)
+
 
 if __name__ == "__main__":
     unittest.main()
