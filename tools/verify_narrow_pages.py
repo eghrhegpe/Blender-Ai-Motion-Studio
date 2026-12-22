@@ -67,6 +67,7 @@ PROBE = r"""
 () => {
   const cw = document.documentElement.clientWidth;
   const isHidden = (el) => {
+    if (!el.closest('summary') && el.closest('details:not([open])')) return true;
     let node = el;
     while (node && node.nodeType === 1) {
       const cs = getComputedStyle(node);

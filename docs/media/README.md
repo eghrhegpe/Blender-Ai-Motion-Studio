@@ -145,7 +145,7 @@ python tools/verify_learning_layout.py --site-dir /tmp/site-learning-before \
 | 页面 | 390px 总高 | 1280px 总高 | 变化要点 |
 | --- | --- | --- | --- |
 | 首页 | `ia-before-home-390.webp`（7295px）→ `ia-after-home-390.webp`（4333px，-41%） | `ia-before-home-1280.webp`（5481px）→ `ia-after-home-1280.webp`（4609px，-16%） | 删除方向卡、能力卡、四步流程；DOM 图片 17 → 10；主 CTA 改为「开始选课」；≤640px 的 4 张精选课程为横向吸附卡片带（82% 宽，封面 eager），首屏下方不再纵向铺开四张卡 |
-| 课程库 | `ia-before-courses-390.webp`（6250px）→ `ia-after-courses-390.webp`（6579px） | `ia-before-courses-1280.webp`（3357px）→ `ia-after-courses-1280.webp`（3686px） | 唯一课程总目录；顶部内嵌轻量路线推荐（路线说明默认折叠；≤640px 为 84% 宽横向吸附卡片带）+ 纯 CSS 难度筛选；少一个独立页面 |
+| 课程库 | `ia-before-courses-390.webp`（6250px，旧基线）→ `ia-after-courses-390.webp`（6542px，当前 13 门；同一 13 门改动前 6945px） | `ia-before-courses-1280.webp`（3357px，旧基线）→ `ia-after-courses-1280.webp`（3734px，当前 13 门；同一 13 门改动前 4173px） | 唯一课程总目录；头部压成一行标题/统计/CTA；路线只留路线名、难度与课程顺序，三条说明合并折叠（≤640px 仍为 84% 宽横向吸附卡片带）；难度筛选 + 题材锚点 + 「难度说明」合并同一工具栏；少一个独立页面 |
 | 作品实践 | `ia-before-projects-390.webp`（4964px）→ `ia-after-projects-390.webp`（3307px，-33%） | `ia-before-projects-1280.webp`（2821px）→ `ia-after-projects-1280.webp`（1903px，-33%） | 去掉学习方法与参考成品行，只保留目标、技术要求、检查清单、先修课程 |
 | 跟练中心 | `ia-before-practice-390.webp`（6314px）→ `ia-after-practice-390.webp`（949px，-85%） | `ia-before-practice-1280.webp`（3418px）→ `ia-after-practice-1280.webp`（844px，-75%） | 只列 ready 课程（本地 11 → 1 张卡）；删除未发布/降级目录、大图与界面预览入口 |
 | 课程详情（390，Goblet） | `ia-before-course-390.webp`（4054px）→ `ia-after-course-390.webp`（3228px，-20%） | `ia-layout-after.json` 1070px：2755 → 2244px | 新增路线上一门/下一门；ready 入口指向播放器壳；镜像受限指向降级说明；学习目标改为章节里程碑链接（不再逐字重复章节结果），练习检查清单与发布包默认折叠 |

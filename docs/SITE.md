@@ -40,7 +40,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | --- | --- | --- |
 | 首页五屏 | `site.json.home` + catalog + 课程源 + `projects.json` | 标题/步骤数/分类/封面/发布状态全部派生；顶栏主按钮直达课程库；首页只做精选与直接开始时不再铺方向卡、能力卡或四步流程 |
 | 文档页 `*.html` | `site.json.docs` 指向的 Markdown | `slug()` 与 `test_docs.py` 的 GitHub 锚点规则一致；链接与 `#锚点` 改写到输出布局 |
-| 课程库 `courses/index.html` | `courses/catalog.json` + `courses/<id>/<id>.json` + `courses/paths.json` | `course_library.load_catalog` / `difficulty` / `source_meta`；唯一课程总目录：顶部内嵌轻量路线推荐卡，难度筛选用纯 CSS `:has()` + `data-level`，卡片展示学习难度词义、操作量降为次要工程指标 |
+| 课程库 `courses/index.html` | `courses/catalog.json` + `courses/<id>/<id>.json` + `courses/paths.json` | `course_library.load_catalog` / `difficulty` / `source_meta`；唯一课程总目录：头部一行标题 + 课程/题材/在线数量 + 内联 CTA，顶部路线只保留路线名、难度与课程顺序（三条路线说明合并为一个折叠项），难度筛选、题材锚点与「难度说明」折叠项同一工具栏；卡片展示学习难度词义、操作量降为次要工程指标 |
 | 课程详情 `courses/<id>/index.html` | 同名课程 JSON + 清单 + 镜像状态；可选 `courses/<id>/selection.json` 方法选型、`courses/<id>/judgment.json` 专家判断卡；`courses/projects.json` 中指向该课的任务；`paths.json` 的路线邻接 | 默认顺序：标题与学习目标（紧凑的章节里程碑链接，指向 `#chapter-N`，不重复粘贴章节结果）→ 课程章节（第一章展开真实步骤与结果，其余章折叠但摘要显示真实 `result`/`prep` 一行）→ 开始学习（在线跟练链接到播放器壳 `learn/<id>/index.html` / 观看成片 / 离线 ZIP / 模型与回放）→ 路线上一门/下一门 → 独立实践（目标→检查条件）→ 默认折叠的练习检查清单 → 默认折叠的发布包清单 → 默认折叠的工程验证记录（完整专家判断卡）；方法选型操作量由 `course_library.selection_stats` 实时统计，坏文件直接报错 |
 | 跟练中心 `practice/index.html` | 镜像状态 + 可见课程源 + `site.json.practice.mirror_budget_mb`（当前 850 MB）+ `practice.split_viewer`（当前开启） | 只列 `ready` 且未超出镜像预算的课程（链接到 `learn/<id>/index.html`）；按学习路径顺序优先纳入预算，预算外的已发布课程不复制 viewer 资产进 Pages，生成“仅提供 Release 下载”的降级页；不列未发布或降级课程进入跟练中心 |
 | 播放器壳 `learn/<id>/index.html` | `ready` 镜像 + 可见课程源 + `paths.json` | 无脚本外壳（iframe 指向字节校验后的 `practice/<id>/index.html`）；顶部显示当前学习、上一门/下一门（按路线顺序）与只读已发布课程的切换器；未发布或隐藏课程不进入切换列表；页面标题/描述按课程唯一派生以便通过去重审计 |
@@ -66,7 +66,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | 04 在线跟练 | `#practice` | 跟练页真实界面大图 + 直接打开《已发布课程》的主按钮（没有 ready 课程时回退到跟练中心）+「查看全部可在线跟练」链接；不再重复三条能力卡与四步流程 | `home.practice_*`、镜像状态 |
 | 05 独立创作 | `#projects-showcase` | 四条紧凑作品任务链接（标题、难度、目标），明细放在作品实践页；不再用四张封面大卡重复课程库视觉 | `courses/projects.json`、课程源 |
 
-移动端（≤640px）顶栏改为单行横向滚动的主导航（首页 / 课程库 / 作品实践）+ 紧凑分组菜单；对照表改为纵向卡片；蝴蝶结三帧改为左图右文的横向条目。手机端首页的 4 张精选课程改为横向吸附卡片带（每张占 82% 宽、露出下一张卡边、`scroll-snap-type:x mandatory`，封面 eager 加载），课程库顶部的 3 条路线推荐同样改为横向卡片带（84% 宽、`scroll-snap-type:x proximity`），让「精选/轻量推荐」不再把手机页面纵向拉成长目录；桌面端保留原网格。课程库复用与首页一致的 `.hub-head` / `.hub-stats` / 学习成果行，顶部内嵌 `.paths-embed` 轻量路线推荐与纯 CSS 难度筛选，缺封面课程不再用 16:9 大暗块，改为手机端 6.2rem 高的网格纹课程卡。浏览器读数由 `tools/verify_home_reading.py` 检查首页（390 / 420 / 1280 无横向溢出、图片全部解码、五屏顺序、主按钮「开始选课」1 次点击进入课程库、课程库路线内嵌与难度筛选真实生效，并在手机宽度把精选课程带与路线带滑到末项确认其落入视口），`tools/verify_learning_layout.py` 检查课程详情、跟练中心、播放器壳与界面预览的学习顺序与 390 / 1070 布局，`tools/verify_narrow_pages.py` 检查 13 个入口/课程库/知识页与开发者/参考文档页（390 / 420 / 768 / 1024 / 1280 无页面溢出、仅豁免真实横向滚动容器的子元素、页面与容器自身仍须落在视口内；手机端表格不横滚且带列名、代码块换行、顶栏品牌与菜单不重叠且同一行对齐，另对 320 / 390 / 600 / 768 / 900 / 1070 / 1440 做顶栏与下拉菜单扫描，站点保持无脚本）。页面去重与跳转由 `tools/audit_site_dedup.py` 审计，见下节。
+移动端（≤640px）顶栏改为单行横向滚动的主导航（首页 / 课程库 / 作品实践）+ 紧凑分组菜单；对照表改为纵向卡片；蝴蝶结三帧改为左图右文的横向条目。手机端首页的 4 张精选课程改为横向吸附卡片带（每张占 82% 宽、露出下一张卡边、`scroll-snap-type:x mandatory`，封面 eager 加载），课程库顶部的 3 条路线推荐同样改为横向卡片带（84% 宽、`scroll-snap-type:x proximity`），让「精选/轻量推荐」不再把手机页面纵向拉成长目录；桌面端保留原网格。课程库头部压缩为一行 `.courses-title-row`（标题 + 统计 + 内联 CTA，不再重复 kicker、长导语、独立统计条与按钮组），顶部 `.paths-embed` 只保留路线名/难度/课程顺序，三条长说明合并进一个「路线说明」折叠项；难度筛选、题材锚点与「难度说明」折叠项并排在同一 `.catalog-bar`，缺封面课程不再用 16:9 大暗块，改为手机端 6.2rem 高的网格纹课程卡。浏览器读数由 `tools/verify_home_reading.py` 检查首页（390 / 420 / 1280 无横向溢出、图片全部解码、五屏顺序、主按钮「开始选课」1 次点击进入课程库、课程库路线内嵌与难度筛选真实生效，并在手机宽度把精选课程带与路线带滑到末项确认其落入视口），`tools/verify_learning_layout.py` 检查课程详情、跟练中心、播放器壳与界面预览的学习顺序与 390 / 1070 布局，`tools/verify_narrow_pages.py` 检查 13 个入口/课程库/知识页与开发者/参考文档页（390 / 420 / 768 / 1024 / 1280 无页面溢出、仅豁免真实横向滚动容器的子元素、页面与容器自身仍须落在视口内；手机端表格不横滚且带列名、代码块换行、顶栏品牌与菜单不重叠且同一行对齐，另对 320 / 390 / 600 / 768 / 900 / 1070 / 1440 做顶栏与下拉菜单扫描，站点保持无脚本）。页面去重与跳转由 `tools/audit_site_dedup.py` 审计，见下节。
 
 ## 跟练镜像三态
 
@@ -99,7 +99,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 学习者端收敛为一个发现与开始入口（首页）、一个课程事实入口（课程库）、一个课程说明页（课程详情）、一个实际播放器（`learn/<id>/index.html` 壳 + `practice/<id>/index.html`）与一个进阶任务入口（作品实践）：
 
 - **首页**：只保留精选课程、教学差异、直接开始跟练与紧凑作品任务，不再铺方向卡、能力卡或四步流程；主 CTA「开始选课」直接进入课程库。
-- **课程库**：唯一完整课程总目录。顶部内嵌 `courses/paths.json` 的轻量路线顺序推荐（不再生成独立 `paths/index.html`），每张路线卡首屏只显示路线名、难度与课程顺序，长说明默认折叠在「路线说明」`<details>` 中；下方用无脚本 CSS `:has()` 按 `data-level` 筛选难度；卡片同时展示学习难度词义，操作量降为次要工程指标。
+- **课程库**：唯一完整课程总目录。头部只保留标题、「N 门课程 · N 个题材 · N 门可在线跟练」一行摘要和「立即跟练 / 独立创作任务」内联按钮；路线推荐不再单独占大块：只显示路线名、难度、课程顺序，三条长说明合并到一个默认折叠的「路线说明」`<details>`（不再每张路线卡重复一行折叠按钮）；难度筛选、题材锚点与默认折叠的「难度说明」并排在 `.catalog-bar`；下方用无脚本 CSS `:has()` 按 `data-level` 筛选难度；卡片同时展示学习难度词义，操作量降为次要工程指标。
 - **课程详情**：按学习决策排序：标题与学习目标（章节 `result` 派生）→ 课程章节（第一章展开真实步骤与结果，其余章折叠但摘要显示真实 `result`/`prep` 一行）→ 开始学习（`ready` 时链接到播放器壳 `learn/<id>/index.html`；镜像受限时链接到自身降级说明页 `practice/<id>/index.html`；另有观看成片 / 离线 ZIP / 模型与回放）→ 路线上一门/下一门（`path-neighbors`）→ 独立实践（目标→检查条件）→ 检查清单 → 发布包 → 默认折叠的工程验证记录（完整专家判断卡）。方法选型操作量由 `course_library.selection_stats` 实时统计，坏文件直接报错。
 - **跟练中心**：只展示可立即打开的 `ready` 课程卡片并链接到播放器壳；没有 ready 课程时说明原因并引导去课程库。未上线课程只在课程库与对应课程详情中说明学习方式，这里不再维护未发布目录、大图、降级列表或界面预览入口。
 - **播放器壳**：无脚本包装页，顶部 `learn-bar` 显示返回课程详情、当前学习版本/步数/章数、按路线顺序的上一门/下一门，以及只列 `ready` 课程的 `<details class="learn-picker">` 切换器；下方 iframe 加载同一份字节校验后的 `practice/<id>/index.html`。
@@ -111,7 +111,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | --- | --- | --- |
 | 首页总高 390 / 1280 | 7295px / 5481px | 4333px / 4609px（390 较首轮收敛再降 1405px，精选课程横滑带） |
 | 首页 DOM 图片数 | 17 | 10 |
-| 课程库总高 390 / 1280 | 6250px / 3357px | 6579px / 3686px（内嵌路线折叠说明 + 手机端路线横滑带 + 筛选条，少一个独立页面） |
+| 课程库总高 390 / 1280 | 6250px / 3357px（旧基线 12 门） | 6542px / 3734px（当前 13 门；同一 13 门提交上改动前为 6945 / 4173px，降 403 / 439px；1772×909 首卡 top 877→463px，首行卡片完整进入首屏） |
 | 作品实践总高 390 / 1280 | 4964px / 2821px | 3307px / 1903px |
 | 跟练中心总高 390 / 1280 | 6314px / 3418px | 949px / 844px |
 | 跟练中心展示卡片（本地） | 11（含未发布/降级） | 1（仅 ready） |

@@ -703,7 +703,7 @@ footer .foot-links{margin:.3rem 0 0;display:flex;flex-wrap:wrap;gap:.4rem 1rem;j
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(16.5rem,1fr));gap:.9rem;margin:1rem 0}
 .card{border:1px solid var(--line2);background:var(--surface);border-radius:.8rem;padding:1rem;display:flex;flex-direction:column;gap:.35rem}
 .card h3{margin:0;font-size:1.08rem}.card p{margin:0;color:var(--muted);font-size:.9rem}
-.group>h2{margin-top:2rem}
+.group>h2{margin-top:1.25rem}
 .group{scroll-margin-top:1rem}
 details{border:1px solid var(--line);border-radius:.6rem;background:var(--surface2);margin:.5rem 0;padding:.5rem .9rem}
 details summary{cursor:pointer;font-weight:600}details ol{margin:.5rem 0 .2rem}
@@ -796,7 +796,7 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .play-body .links{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin-top:.2rem;font-size:.9rem}
 .play-body .links a{font-weight:600}
 /* Course library: difficulty filter (no scripts), embedded paths */
-.courses-page .filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .8rem;margin:.9rem 0 .2rem}
+.courses-page .filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .8rem;margin:0}
 .level-filter{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:0}
 .level-filter input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
 .level-filter label{cursor:pointer;border:1px solid var(--line2);border-radius:999px;padding:.22rem .75rem;font-size:.86rem;color:var(--soft);background:var(--surface)}
@@ -809,19 +809,35 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .courses-page:has(#level-beginner:checked) .group:not(:has(.course-card[data-level="beginner"])){display:none}
 .courses-page:has(#level-intermediate:checked) .group:not(:has(.course-card[data-level="intermediate"])){display:none}
 .courses-page:has(#level-advanced:checked) .group:not(:has(.course-card[data-level="advanced"])){display:none}
-.paths-embed{margin:.9rem 0 .3rem;padding:.8rem .9rem;border:1px solid var(--line2);border-radius:.85rem;background:var(--surface2)}
-.paths-embed h2{border:0;margin:0 0 .15rem;padding:0;font-size:1.18rem}
-.paths-embed .small{margin:.15rem 0 0}
-.path-mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin-top:.65rem}
-.path-mini{border:1px solid var(--line);border-radius:.7rem;background:var(--surface);padding:.65rem .8rem}
-.path-mini h3{margin:0 0 .3rem;font-size:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
-.path-chain{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .35rem;font-size:.88rem}
+.courses-head{padding-bottom:0}
+.courses-title-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.55rem 1rem}
+.courses-head h1{margin:.05rem 0 .25rem}
+.courses-summary{margin:0;color:var(--soft);font-size:.95rem}
+.courses-summary b{color:var(--fg)}
+.courses-head-actions{display:flex;flex-wrap:wrap;gap:.45rem}
+.catalog-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .85rem;margin:.55rem 0 .15rem}
+.catalog-bar .cat-nav{margin:0}
+.legend-fold{margin:0;padding:.16rem .6rem;border-radius:999px;background:var(--surface2);font-size:.82rem}
+.legend-fold summary{font-size:.82rem;font-weight:500;color:var(--soft)}
+.legend-fold summary:hover{color:var(--fg)}
+.legend-fold[open]{flex-basis:100%;border-radius:.6rem;padding:.35rem .75rem}
+.legend-fold p{margin:.35rem 0 .1rem;max-width:52rem;color:var(--muted);font-size:.82rem}
+.paths-embed{margin:.65rem 0 .2rem;padding:.55rem .75rem;border:1px solid var(--line2);border-radius:.75rem;background:var(--surface2)}
+.paths-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .7rem}
+.paths-embed h2{border:0;margin:0;padding:0;font-size:1.02rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:.45rem}
+.paths-embed h2 small{font-size:.76rem;color:var(--muted);font-weight:400}
+.path-mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin-top:.45rem}
+.path-mini{border:1px solid var(--line);border-radius:.55rem;background:var(--surface);padding:.45rem .65rem}
+.path-mini h3{margin:0 0 .2rem;font-size:.94rem;display:flex;flex-wrap:wrap;align-items:center;gap:.3rem}
+.path-chain{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .3rem;font-size:.82rem}
 .path-chain li{margin:0}
-.path-chain li+li::before{content:"→";color:var(--faint);margin-right:.35rem}
-.path-more{margin:.35rem 0 0;font-size:.84rem;color:var(--muted)}
-.path-more summary{cursor:pointer;width:max-content;font-size:.82rem;color:var(--soft)}
-.path-more summary:hover{color:var(--fg)}
-.path-more p{margin:.3rem 0 0;font-size:.84rem;color:var(--muted)}
+.path-chain li+li::before{content:"→";color:var(--faint);margin-right:.3rem}
+.paths-more{margin:0;padding:.05rem 0;border:0;border-radius:0;background:none;font-size:.8rem;color:var(--muted)}
+.paths-more[open]{flex-basis:100%}
+.paths-more summary{cursor:pointer;width:max-content;font-size:.8rem;color:var(--muted)}
+.paths-more summary:hover{color:var(--fg)}
+.path-notes{margin:.3rem 0 0;padding-left:1.2rem;font-size:.8rem;color:var(--muted)}
+.path-notes li{margin:.15rem 0}
 /* Independent creation: compact project page */
 .task-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .65rem}
 .task-goal{margin:.25rem 0 .65rem}
@@ -998,6 +1014,8 @@ details.nav-more>summary[aria-current="true"]{color:var(--fg);border-color:var(-
   .nav-more-body{left:.95rem;right:.95rem;top:100%;width:auto;min-width:0;max-height:70vh;overflow:auto}
   .hub-head{padding-top:.2rem}
   .hub-actions .btn{flex:1 1 auto;text-align:center}
+  .courses-head-actions{width:100%}
+  .courses-head-actions .btn{flex:1 1 auto;text-align:center}
   .doc-grid{grid-template-columns:minmax(0,1fr)}
   .doc-crumb .doc-source{margin-left:0}
   .table-scroll{overflow:visible}
@@ -1624,11 +1642,12 @@ def render_courses_index(plan, infos, categories, assignments):
         key = assignments.get(cid, uncategorized[0])
         grouped.setdefault(key, []).append(info)
 
-    # Learning paths are a lightweight recommendation strip at the top, not a separate page
+    # Learning paths are a compact recommendation strip at the top, not a separate page
     path_rows = load_paths_data(plan, infos)
     path_section = ""
     if path_rows:
         mini = []
+        notes = []
         for row in path_rows:
             level = f' <span class="badge warn">{escape(row["level"])}</span>' if row["level"] else ""
             chain = []
@@ -1638,13 +1657,12 @@ def render_courses_index(plan, infos, categories, assignments):
             mini.append(
                 f'<article class="path-mini" id="path-{escape(row["id"], quote=True)}">'
                 f'<h3>{escape(row["title"])}{level}</h3>'
-                f'<ol class="path-chain">{"".join(chain)}</ol>'
-                f'<details class="path-more"><summary>路线说明</summary>'
-                f'<p>{escape(row["summary"])}</p></details></article>')
+                f'<ol class="path-chain">{"".join(chain)}</ol></article>')
+            notes.append(f'<li><strong>{escape(row["title"])}</strong>：{escape(row["summary"])}</li>')
         path_section = (
             f'<section class="paths-embed" id="paths" aria-labelledby="paths-title">'
-            f'<h2 id="paths-title">{escape(plan.paths_conf.get("title") or "学习路线")} <small>{len(path_rows)} 条推荐</small></h2>'
-            '<p class="small">按顺序推荐先修与下一步；路线只是选课参考，课程内容都在下方课程库。</p>'
+            f'<div class="paths-head"><h2 id="paths-title">{escape(plan.paths_conf.get("title") or "学习路线")} <small>{len(path_rows)} 条推荐</small></h2>'
+            f'<details class="paths-more"><summary>路线说明</summary><ul class="path-notes">{"".join(notes)}</ul></details></div>'
             f'<div class="path-mini-grid">{"".join(mini)}</div></section>')
 
     legend = ("学习难度按练习量分档（入门：认识建模工具 · 进阶：能够控制模型形状 · 挑战：能够处理复杂结构）；"
@@ -1666,12 +1684,9 @@ def render_courses_index(plan, infos, categories, assignments):
                         f'<h2>{escape(cat_title)} <small>{len(items)} 门</small></h2>{intro}'
                         f'<div class="course-grid">{"".join(cards)}</div></section>')
     ready_count = len(ready_course_ids(plan, infos))
-    stats = [f'<li><b>{total}</b> 门课程</li>', f'<li><b>{shown_categories}</b> 个题材方向</li>']
-    if ready_count:
-        stats.append(f'<li><b>{ready_count}</b> 门可在线跟练</li>')
     actions = []
     if plan.practice_out and ready_count:
-        actions.append(f'<a class="btn primary" href="{escape(rel_url(out, plan.practice_out), quote=True)}">查看可立即跟练的 {ready_count} 门课</a>')
+        actions.append(f'<a class="btn primary" href="{escape(rel_url(out, plan.practice_out), quote=True)}">立即跟练 {ready_count} 门 →</a>')
     if plan.projects_out:
         actions.append(f'<a class="btn" href="{escape(rel_url(out, plan.projects_out), quote=True)}">独立创作任务</a>')
     level_filter = (
@@ -1682,17 +1697,20 @@ def render_courses_index(plan, infos, categories, assignments):
         '<input type="radio" name="course-level" id="level-intermediate"><label for="level-intermediate">进阶</label>'
         '<input type="radio" name="course-level" id="level-advanced"><label for="level-advanced">挑战</label>'
         '</div></div>')
-    body = (f'<header class="hub-head"><p class="eyebrow">课程库 · 唯一课程总目录</p>'
-            f'<h1>{escape(title)}</h1>'
-            f'<p class="lede">从真实渲染成品出发选课：每张卡片写明难度、步数与学完能做到什么；课程说明、在线跟练与下载都从课程详情进入。</p>'
-            f'<div class="hub-actions">{"".join(actions)}</div>'
-            f'<ul class="hub-stats">{"".join(stats)}</ul></header>'
-            + path_section
-            + f'<p class="small hub-note">共 {total} 门课程，按题材分组。{escape(legend)} '
-              f'数据来自 <code>courses/catalog.json</code> 与各课程源。</p>'
-            + level_filter
-            + f'<ul class="cat-nav">{"".join(nav)}</ul>'
-            + ("".join(sections) or "<p>没有找到课程源。</p>"))
+    summary = [f'<b>{total}</b> 门课程', f'<b>{shown_categories}</b> 个题材']
+    if ready_count:
+        summary.append(f'<b>{ready_count}</b> 门可在线跟练')
+    body = (
+        f'<header class="hub-head courses-head"><div class="courses-title-row">'
+        f'<div><h1>{escape(title)}</h1><p class="courses-summary">{" · ".join(summary)}</p></div>'
+        f'<div class="courses-head-actions">{"".join(actions)}</div></div></header>'
+        + path_section
+        + '<div class="catalog-bar">'
+        + level_filter
+        + f'<ul class="cat-nav">{"".join(nav)}</ul>'
+        + f'<details class="legend-fold"><summary>难度说明</summary><p class="small">{escape(legend)} '
+          '数据来自 <code>courses/catalog.json</code> 与各课程源。</p></details></div>'
+        + ("".join(sections) or "<p>没有找到课程源。</p>"))
     return render_shell(plan, out, title, body, source="courses/catalog.json", main_class="wide courses-page",
                         description=f"{title}：唯一课程总目录，共 {total} 门正式课程，含学习路线推荐、"
                                     "题材与难度筛选，以及每门课程的难度、步数、章节与学完能做到什么。")

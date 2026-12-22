@@ -78,11 +78,11 @@
         "pathsHeight": 0
       },
       "390-courses/index.html": {
-        "height": 6579,
+        "height": 6542,
         "overflow": 0,
         "images": 6,
-        "cards": 12,
-        "pathsHeight": 271
+        "cards": 13,
+        "pathsHeight": 149
       },
       "390-projects/index.html": {
         "height": 3307,
@@ -106,11 +106,11 @@
         "pathsHeight": 0
       },
       "1280-courses/index.html": {
-        "height": 3686,
+        "height": 3734,
         "overflow": 0,
         "images": 6,
-        "cards": 12,
-        "pathsHeight": 243
+        "cards": 13,
+        "pathsHeight": 120
       },
       "1280-projects/index.html": {
         "height": 1903,
@@ -957,8 +957,8 @@
     },
     "courses_paths": {
       "cards": 3,
-      "scroll_width_390": 844,
-      "client_width_390": 327,
+      "scroll_width_390": 856,
+      "client_width_390": 332,
       "card_flex_basis": "84%",
       "scroll_snap": "x proximity",
       "acceptance": "verify_home_reading.py scrolls the path strip to the last route and asserts it lands inside the viewport"
@@ -1002,5 +1002,36 @@
       "ia-layout-after.json"
     ],
     "acceptance": "tools/verify_learning_layout.py asserts closed checklist/release folds and one milestone link per chapter"
+  },
+  "course_library_compact": {
+    "note": "直接前后对照在同一 13 门课程提交 b0a9f44 上构建 measured；baseline 列保留最初 12 门基线历史",
+    "before_round": {
+      "390_height": 6945,
+      "1280_height": 4173,
+      "first_card_top_1772x909": 877,
+      "first_card_bottom_1772x909": 1309,
+      "header_height_1772": 255,
+      "paths_height_1772": 243
+    },
+    "after": {
+      "390_height": 6542,
+      "1280_height": 3734,
+      "first_card_top_1772x909": 463,
+      "first_card_bottom_1772x909": 895,
+      "header_height_1772": 92,
+      "paths_height_1772": 120
+    },
+    "delta": {
+      "390_height": -403,
+      "1280_height": -439,
+      "first_card_top_1772x909": -414
+    },
+    "changes": [
+      "removed eyebrow, long lede, separate hub-actions block and hub-stats pills; title, one-line summary and inline CTA share one row",
+      "removed the route intro paragraph and per-card route details; one compact 路线说明 details beside the h2 now holds all three summaries",
+      "merged difficulty filter, category anchors and difficulty legend (folded) into one catalog-bar; removed the long always-visible hub-note",
+      "reduced first group heading spacing so a full first-row card is visible in a 1772x909 viewport"
+    ],
+    "acceptance": "verify_home_reading checks paths embed, 4 level filters, 13 cards, filter 2/13 and swipe-to-last route on phones; verify_narrow_pages ignores closed details subtrees as non-visible content"
   }
 }
