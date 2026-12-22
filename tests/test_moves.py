@@ -1,0 +1,65 @@
+"""Viewer move-list contract: derived from the control table, read-only lookup, no pacing changes."""
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+ENGINE = ROOT / "engine"
+sys.path.insert(0, str(ENGINE))
+import presentation  # noqa: E402
+
+
+class MoveListTests(unittest.TestCase):
+    def test_dialog_groups_existing_keys_and_hints_by_chapter(self):
+        steps = [
+            {"chapter": 0, "title": "添加圆环起底", "keys": "Shift+A → 网格 → 圆环",
+             "hints": ["打开添加菜单", "展开网格", "选圆环"]},
+            {"chapter": 0, "title": "<b>压扁</b>", "keys": "S → Z → 0.3 → 回车",
+             "hints": ["缩放", "选择 Z 轴", "输入 0.3", "确认"]},
+            {"chapter": 1, "title": "挤出", "keys": "E → Z → 0.05 → 回车",
+             "hints": ["挤出", "沿 Z 轴", "确认"]},
+        ]
+        html = presentation.moves_dialog_html(steps, [{"title": "起形"}, {"title": "塑形"}])
+
+        self.assertIn('id="movesDialog"', html)
+        self.assertEqual(html.count('<details class="moves-chapter"'), 2)
+        self.assertIn('<details class="moves-chapter" data-chapter="0" open>', html)
+        self.assertIn('<details class="moves-chapter" data-chapter="1">', html)
+        self.assertIn("第1章　起形", html)
+        self.assertIn("第2章　塑形", html)
+        self.assertIn("<small>2 步</small>", html)
+        self.assertIn("<small>1 步</small>", html)
+        for index in range(3):
+            self.assertIn(f'data-step="{index}"', html)
+        self.assertIn("<kbd>Shift+A</kbd><i>→</i><kbd>网格</kbd><i>→</i><kbd>圆环</kbd>", html)
+        self.assertIn("打开添加菜单 → 展开网格 → 选圆环", html)
+        self.assertIn("&lt;b&gt;压扁&lt;/b&gt;", html)
+        self.assertNotIn("<b>压扁</b>", html)
+
+    def test_invalid_step_chapter_fails_loudly(self):
+        with self.assertRaises(ValueError):
+            presentation.moves_dialog_html(
+                [{"chapter": 2, "title": "越界", "keys": "Tab", "hints": []}],
+                [{"title": "起形"}],
+            )
+
+    def test_viewer_wiring_reuses_control_table_and_preserves_play_state(self):
+        page = (ENGINE / "page.py").read_text(encoding="utf8")
+        moves = (ENGINE / "moves.js").read_text(encoding="utf8")
+        playback = (ENGINE / "playback.js").read_text(encoding="utf8")
+        css = (ENGINE / "viewer.css").read_text(encoding="utf8")
+
+        self.assertIn("presentation.moves_dialog_html(S,R)", page)
+        self.assertIn('id="movesToggle"', page)
+        self.assertIn("Path(__file__).with_name('moves.js')", page)
+        self.assertIn("typeof syncMoves==='function'", playback)
+        self.assertIn("const wasPaused=v.paused", moves)
+        self.assertIn("if(!wasPaused)playVideo()", moves)
+        self.assertNotIn("v.pause()", moves)
+        self.assertIn("movesDialog.close()", moves)
+        for token in (".moves-dialog", ".move-keys kbd", "@media(max-width:600px)"):
+            self.assertIn(token, css)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

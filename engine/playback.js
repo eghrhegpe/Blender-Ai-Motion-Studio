@@ -42,6 +42,7 @@ function present(f){
    $('keys').textContent=i<0?'':list[i].lastChild.textContent
    jumpMenu.value=i
    list.forEach((el,k)=>el.classList.toggle('active',i===k))
+   if(typeof syncMoves==='function')syncMoves()
    if(i>=0)a.scrollLeft=list[i].offsetLeft-a.clientWidth*.33
  }
  if(!step||v.paused)return

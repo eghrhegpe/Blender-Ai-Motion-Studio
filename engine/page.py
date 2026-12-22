@@ -50,7 +50,7 @@ html="""<!doctype html><html lang="zh-CN" data-layout-plan="""+web_plan.id+""" d
 <div class="stage"><canvas id="model" aria-label="三维模型，拖动旋转，滚轮缩放"></canvas>
 <span id="object"></span><span id="help" role="status">拖动旋转 · 滚轮缩放 · 双击复位</span></div></section></div>
 <input type="range" id="scrub" min="0" step=".001" value="0" aria-label="共享时间轴">
-<div class="controls"><button id="backFrame" title="上一帧（←）">−1 帧</button><button id="forwardFrame" title="下一帧（→）">+1 帧</button><button id="prev">上一步</button><button id="replay">重播本步</button><button id="nextstep">下一步</button><select id="pace" aria-label="播放节奏">"""+presentation.pace_options_html()+"""</select><select id="rate" aria-label="速度">"""+presentation.rate_options_html()+"""</select>
+<div class="controls"><button id="backFrame" title="上一帧（←）">−1 帧</button><button id="forwardFrame" title="下一帧（→）">+1 帧</button><button id="prev">上一步</button><button id="replay">重播本步</button><button id="nextstep">下一步</button><select id="pace" aria-label="播放节奏">"""+presentation.pace_options_html()+"""</select><select id="rate" aria-label="速度">"""+presentation.rate_options_html()+"""</select><button id="movesToggle" type="button" aria-haspopup="dialog" aria-controls="movesDialog">出招表</button>
 <strong id="current"></strong><code id="keys"></code></div>
 <div id="playerSettings" class="settings" role="dialog" aria-label="播放器设置" hidden>
  <div class="settings-head"><strong>播放设置</strong><button type="button" id="settingsClose" aria-label="关闭设置">关闭</button></div>
@@ -61,6 +61,7 @@ html="""<!doctype html><html lang="zh-CN" data-layout-plan="""+web_plan.id+""" d
  <label>播放速度 <select id="settingsRate" aria-label="设置面板速度">"""+presentation.rate_options_html()+"""</select></label>
  <p class="settings-note">设置只保存在本机浏览器，不会修改已发布的课程视频。</p>
 </div>
+"""+presentation.moves_dialog_html(S,R)+"""
 <aside>"""+rows+"""</aside>
 <footer>空格播放或暂停　·　从空场景和原点游标开始　·　左右方向键逐帧查看，黄色提示目标边，橙色为当前选区　·　视频为操作模拟，片尾材质仅供预览</footer></main>
 """+geometry_data+"""<script>
@@ -98,6 +99,7 @@ const slider=$('scrub')
 slider.max="""+str(total)+"""
 slider.oninput=()=>{v.pause();v.currentTime=+slider.value}
 function stamp(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
+"""+Path(__file__).with_name('moves.js').read_text(encoding='utf8')+"""
 const PRESENTATION_SPEC="""+json.dumps(presentation.preferences_config(),ensure_ascii=False,separators=(',',':'))+"""
 """+Path(__file__).with_name('playback.js').read_text(encoding='utf8')+"""
 </script>"""

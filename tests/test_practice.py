@@ -22,6 +22,16 @@ with sync_playwright() as pw:
     assert page.locator("#pace option").all_inner_texts() == ["连续播放", "每步暂停", "逐键暂停"]
     assert page.evaluate("pace.selectedIndex") == 0
 
+    # The move list opens as a read-only control-table lookup and closes without changing pace.
+    assert page.locator("#movesToggle").count() == 1
+    page.click("#movesToggle")
+    assert page.locator("#movesDialog").evaluate("d => d.open")
+    assert page.locator("#movesDialog .moves-chapter").count() >= 1
+    assert page.locator("#movesDialog .move-row").count() == page.locator("aside button").count()
+    page.keyboard.press("Escape")
+    assert not page.locator("#movesDialog").evaluate("d => d.open")
+    assert page.evaluate("pace.selectedIndex") == 0
+
     # Choosing an opt-in pause rhythm persists through the shared viewer preference object.
     page.select_option("#pace", index=1)
     assert page.evaluate("JSON.parse(localStorage.getItem(PRESENTATION_SPEC.storageKey)).pace") == 1

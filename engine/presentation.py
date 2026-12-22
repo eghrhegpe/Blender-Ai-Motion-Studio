@@ -136,6 +136,54 @@ def pace_options_html():
     return "".join(out)
 
 
+def moves_dialog_html(steps, chapters):
+    """Viewer ``出招表`` dialog rendered from the existing control-table-derived step fields.
+
+    ``steps`` are compiled lesson steps (``chapter``, ``title``, ``keys``, ``hints``);
+    ``chapters`` are the course chapter rows.  No course JSON or new metadata is required.
+    """
+    titles = [item.get("title") if isinstance(item, dict) else str(item) for item in chapters]
+    grouped = [[] for _ in titles]
+    for index, step in enumerate(steps):
+        chapter = step.get("chapter")
+        if isinstance(chapter, bool) or not isinstance(chapter, int) or not 0 <= chapter < len(grouped):
+            raise ValueError("step chapter is outside the course chapter list")
+        grouped[chapter].append((index, step))
+    sections = []
+    for chapter, (title, members) in enumerate(zip(titles, grouped)):
+        rows = []
+        for index, step in members:
+            tokens = [token.strip() for token in str(step.get("keys", "")).split("→") if token.strip()]
+            keys_html = "<i>→</i>".join(f"<kbd>{escape(token)}</kbd>" for token in tokens)
+            hints = [str(hint) for hint in (step.get("hints") or []) if str(hint).strip()]
+            hints_html = (f'<span class="move-hints">{escape(" → ".join(hints))}</span>'
+                          if hints else "")
+            rows.append(
+                f'<li><button type="button" class="move-row" data-step="{index}">'
+                f'<span class="move-no">{index + 1:02d}</span>'
+                f'<span class="move-copy"><strong>{escape(str(step.get("title", "")))}</strong>{hints_html}</span>'
+                f'<span class="move-keys">{keys_html}</span></button></li>'
+            )
+        opened = " open" if chapter == 0 else ""
+        sections.append(
+            f'<details class="moves-chapter" data-chapter="{chapter}"{opened}>'
+            f'<summary><span class="moves-chapter-name">第{chapter + 1}章　{escape(str(title or ""))}</span>'
+            f'<small>{len(members)} 步</small></summary>'
+            f'<ol class="moves-list">{"".join(rows)}</ol></details>'
+        )
+    return (
+        '<dialog id="movesDialog" class="moves-dialog" aria-labelledby="movesTitle">'
+        '<div class="moves-head"><div>'
+        f'<span class="moves-kicker">按键速查 · {len(titles)} 章 · {len(steps)} 步</span>'
+        '<h2 id="movesTitle">出招表</h2></div>'
+        '<button type="button" id="movesClose" aria-label="关闭出招表">关闭</button></div>'
+        '<div class="moves-scroll">'
+        '<p class="moves-note">按章节查看每一招的按键顺序与操作提示；点击任意一招可跳到对应步骤，'
+        '不会暂停或开始播放。</p>'
+        + "".join(sections) +
+        '</div></dialog>'
+    )
+
 def rate_options_html():
     out = []
     for item in RATES:
