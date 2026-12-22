@@ -3,7 +3,7 @@
 [项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [课程节奏](COURSE-PACING.md) · [性能显微镜](PERFORMANCE.md) · [拓扑原语交接](TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
 
 > **状态：A/B/C 三路已合入 `master` 并推送到 `origin/master`。** 当前关键提交：A `5f73f4a`（合入 `508daae`）；B `7944345`（合入 `105aa28`，测试路径修正 `3159891`）；C `1b0717f`；此前 `engine-topology-ops` 实验分支 `81b100e` 保留作对照，不删除。
-> 正式课程：`courses/lamp` 为台灯 V3（44 步）；`courses/goblet` 为高脚花器 FILL 版（35 步）；`courses/goblet_cavity` 保留 44 步 cavity 基线。V2 闭底灯罩保留为错误结构回归基准。
+> 交接时的正式课程：`courses/lamp` 为台灯 V3（44 步；现已追加内部支撑，见[装配验收](../courses/lamp/assembly.md)）；`courses/goblet` 为高脚花器 FILL 版（35 步）；`courses/goblet_cavity` 保留 44 步 cavity 基线。V2 闭底灯罩保留为错误结构回归基准。
 
 > **变更交接快照**：记录 FILL / DELETE_FACE、cage 分格与验收收口阶段的状态；当前稳定边界见 [ARCHITECTURE.md](ARCHITECTURE.md)，性能契约见 [PERFORMANCE.md](PERFORMANCE.md)，历史实测见 [PERFORMANCE-LOG.md](PERFORMANCE-LOG.md)。
 
