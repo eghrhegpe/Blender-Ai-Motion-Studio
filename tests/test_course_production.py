@@ -123,7 +123,8 @@ class BatchWorkflowContractTest(unittest.TestCase):
         text = (ROOT / ".github/workflows/course-release.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_call:", text)
         self.assertIn("dispatch_pages:", text)
-        self.assertIn("github.event_name != 'workflow_call' || inputs.dispatch_pages != 'false'", text)
+        self.assertIn("inputs.dispatch_pages != 'false'", text)
+        self.assertIn("inputs.course == ''", text)
 
 
 if __name__ == "__main__":

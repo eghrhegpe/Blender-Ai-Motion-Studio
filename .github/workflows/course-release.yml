@@ -78,9 +78,11 @@ jobs:
         run: git fetch --no-tags origin +refs/heads/master:refs/remotes/origin/master
 
       - name: Fetch annotated release tag object
-        if: github.event_name == 'push'
+        if: ${{ github.event_name == 'push' && inputs.course == '' }}
         shell: bash
-        run: git fetch --no-tags origin "+refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+        env:
+          TAG: ${{ github.ref_name }}
+        run: git fetch --no-tags origin "+refs/tags/${TAG}:refs/tags/${TAG}"
 
       - name: DETECTED / VALIDATED — resolve Tag or manual inputs
         id: resolve
@@ -88,16 +90,7 @@ jobs:
         run: |
           set -euo pipefail
           REPORT="$RUNNER_TEMP/tag.json"
-          if [ "${{ github.event_name }}" = "push" ]; then
-            TAG="$GITHUB_REF_NAME"
-            if ! python3 scripts/course_tag.py validate "$TAG" --root . --master-ref refs/remotes/origin/master --require-annotated --json > "$REPORT" 2>&1; then
-              cat "$REPORT"
-              MSG=$(cat "$REPORT")
-              echo "::error title=Release tag validation failed::${MSG//$'\n'/ }"
-              exit 1
-            fi
-            SHARE="none"
-          else
+          if [ -n "${{ inputs.course }}" ] && [ -n "${{ inputs.version }}" ]; then
             COURSE="${{ inputs.course }}"
             VERSION="${{ inputs.version }}"
             SHARE="${{ inputs.share }}"
@@ -109,6 +102,15 @@ jobs:
               echo "::error title=Release tag validation failed::${MSG//$'\n'/ }"
               exit 1
             fi
+          else
+            TAG="$GITHUB_REF_NAME"
+            if ! python3 scripts/course_tag.py validate "$TAG" --root . --master-ref refs/remotes/origin/master --require-annotated --json > "$REPORT" 2>&1; then
+              cat "$REPORT"
+              MSG=$(cat "$REPORT")
+              echo "::error title=Release tag validation failed::${MSG//$'\n'/ }"
+              exit 1
+            fi
+            SHARE="none"
           fi
           INFO=$(cat "$REPORT")
           echo "$INFO"
@@ -381,7 +383,7 @@ jobs:
           exit 1
 
       - name: TRIGGERED — dispatch Pages rebuild
-        if: ${{ github.event_name != 'workflow_call' || inputs.dispatch_pages != 'false' }}
+        if: ${{ inputs.dispatch_pages != 'false' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
