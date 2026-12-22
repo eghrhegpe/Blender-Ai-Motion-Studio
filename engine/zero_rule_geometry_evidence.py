@@ -191,7 +191,7 @@ def _to_frame_parts(parts, axes):
 
 
 def _sample_occupancy(parts, resolution, sampling="hybrid", axes=None,
-                      grid_phase=(0.0, 0.0, 0.0)):
+                      grid_phase=(0.0, 0.0, 0.0), grid_supersample=1):
     lo0, hi = _bbox(parts)
     if lo0 is None:
         return None
@@ -200,6 +200,7 @@ def _sample_occupancy(parts, resolution, sampling="hybrid", axes=None,
     if max_dim <= 1e-12:
         return None
     step = max_dim / float(resolution)
+    supersample = max(1, int(grid_supersample))
     phase = [float(p) % 1.0 for p in grid_phase]
     lo = [lo0[k] - phase[k] * step for k in range(3)]
     dims = [max(1, int(math.ceil((sizes[k] + phase[k] * step) / step - 1e-9)))
@@ -210,15 +211,35 @@ def _sample_occupancy(parts, resolution, sampling="hybrid", axes=None,
         bvhs = _build_bvhs(parts)
         if not bvhs:
             return None
+        sub_offsets = [(s + 0.5) / supersample for s in range(supersample)]
         for ix in range(dims[0]):
-            cx = lo[0] + (ix + 0.5) * step
+            cx0 = lo[0] + ix * step
             for iy in range(dims[1]):
-                cy = lo[1] + (iy + 0.5) * step
+                cy0 = lo[1] + iy * step
                 for iz in range(dims[2]):
-                    cz = lo[2] + (iz + 0.5) * step
-                    if _inside_union((cx, cy, cz), bvhs):
+                    cz0 = lo[2] + iz * step
+                    if supersample == 1:
+                        if _inside_union((cx0 + 0.5 * step, cy0 + 0.5 * step,
+                                          cz0 + 0.5 * step), bvhs):
+                            occupied.add((ix, iy, iz))
+                        continue
+                    hit = False
+                    for ox in sub_offsets:
+                        cx = cx0 + ox * step
+                        for oy in sub_offsets:
+                            cy = cy0 + oy * step
+                            for oz in sub_offsets:
+                                if _inside_union((cx, cy, cz0 + oz * step), bvhs):
+                                    hit = True
+                                    break
+                            if hit:
+                                break
+                        if hit:
+                            break
+                    if hit:
                         occupied.add((ix, iy, iz))
     if sampling in ("surface", "hybrid"):
+        surface_step = step / float(supersample)
         for p in parts:
             verts = p.get("vertices") or []
             for tri in p.get("triangles") or []:
@@ -227,7 +248,7 @@ def _sample_occupancy(parts, resolution, sampling="hybrid", axes=None,
                 triangles += 1
                 a, b, c = (np.array(verts[i], float) for i in tri)
                 edge = max(np.linalg.norm(b - a), np.linalg.norm(c - b), np.linalg.norm(a - c))
-                n = max(1, min(32, int(math.ceil(edge / step * 1.6))))
+                n = max(1, min(32 * supersample, int(math.ceil(edge / surface_step * 1.6))))
                 for i in range(n + 1):
                     for j in range(n + 1 - i):
                         pnt = a + (b - a) * (i / n) + (c - a) * (j / n)
@@ -238,7 +259,7 @@ def _sample_occupancy(parts, resolution, sampling="hybrid", axes=None,
                         occupied.add(tuple(idx))
     return {"lo": lo, "hi": hi, "step": step, "dims": dims, "occupied": occupied,
             "parts": len(parts), "triangles": triangles, "sampling": sampling,
-            "grid_phase": phase}
+            "grid_phase": phase, "grid_supersample": supersample}
 
 
 def _merge_intervals(intervals, tolerance=INTERVAL_TOLERANCE_CELLS, connectivity=8):
@@ -420,7 +441,7 @@ def _tri_witnesses(parts, occ, cell_region, max_per_region=8):
 
 def analyze_geometry_evidence(parts, resolution=20, sampling="hybrid", connectivity=8,
                               estimate_frame=True, body_axes=None, up_hint=(0, 0, 1),
-                              grid_phase=(0.0, 0.0, 0.0)):
+                              grid_phase=(0.0, 0.0, 0.0), grid_supersample=1):
     """Shadow-only multi-evidence geometry probe (never integrated into L2)."""
     if isinstance(parts, dict):
         parts = [parts]
@@ -436,7 +457,7 @@ def analyze_geometry_evidence(parts, resolution=20, sampling="hybrid", connectiv
         frame_info = {"axes": axes, "method": "canonical_world_axes", "up_hint": list(up_hint)}
     local_parts = _to_frame_parts(parts, axes) if frame_info["method"] != "canonical_world_axes" else parts
     occ = _sample_occupancy(local_parts, resolution, sampling=sampling,
-                            grid_phase=grid_phase)
+                            grid_phase=grid_phase, grid_supersample=grid_supersample)
     if occ is None or not occ["occupied"]:
         return {"schema": 2, "mode": "shadow", "blocking": False,
                 "integrated_into_zero_rule_l2": False,
@@ -509,7 +530,8 @@ def analyze_geometry_evidence(parts, resolution=20, sampling="hybrid", connectiv
         "grid": {"step": round(step, 6), "dims": dims,
                  "occupied_cells": len(occ["occupied"]), "resolution": resolution,
                  "sampling": sampling, "connectivity": connectivity,
-                 "grid_phase": occ.get("grid_phase", [0.0, 0.0, 0.0])},
+                 "grid_phase": occ.get("grid_phase", [0.0, 0.0, 0.0]),
+                 "grid_supersample": occ.get("grid_supersample", 1)},
         "primary_bearing_region": None if primary is None else primary["id"],
         "regions": public,
         "relations": relations,

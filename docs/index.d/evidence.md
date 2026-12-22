@@ -29,3 +29,4 @@
 | [zero-rule-multiscale-invariance-study.md](../zero-rule-multiscale-invariance-study.md) | 当前事实源 | 零规则第十五轮跨表示/跨采样/跨分辨率结构身份研究：网格表达扰动矩阵、多尺度结构共识（保留冲突与 withheld）、候选坐标架歧义与拒绝判定；未接入正式判定 |
 | [zero-rule-trustworthiness-study.md](../zero-rule-trustworthiness-study.md) | 当前事实源 | 零规则第十六轮共识与表示实验可信度修复：缺失尺度拒绝/重复分辨率拒绝、右手 SO(3) 候选坐标架、共形 red-green 细分与 T-junction/Hausdorff 合法性、组件匹配反事实与高分辨率多相位对照；未接入正式判定 |
 | [zero-rule-consensus-adjudication-study.md](../zero-rule-consensus-adjudication-study.md) | 当前事实源 | 零规则第十七轮共识裁决研究：证据化 split/merge 覆盖模式政策、8 场景受控合成真值对照、12 模型真实影响与多尺度相位共识检验；未接入正式判定 |
+| [zero-rule-phase-stratified-study.md](../zero-rule-phase-stratified-study.md) | 当前事实源 | 零规则第十八轮相位分层共识稳健性审计与 grid-supersample 相位平滑实验：合成相位翻转/消失场景、12 模型 res16/24 相位分层影响、六模型 supersample 混合结果；未接入正式判定 |

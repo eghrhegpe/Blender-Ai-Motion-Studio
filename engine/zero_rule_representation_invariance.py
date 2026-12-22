@@ -105,7 +105,7 @@ def canonical_body_frame(parts, up_hint=(0.0, 0.0, 1.0)):
 
 def analyze_with_canonical_frame(parts, resolution=16, sampling="hybrid",
                                  connectivity=8, up_hint=(0.0, 0.0, 1.0),
-                                 grid_phase=(0.0, 0.0, 0.0)):
+                                 grid_phase=(0.0, 0.0, 0.0), grid_supersample=1):
     """Run the round-12 geometry probe in the canonical in-plane frame."""
     if isinstance(parts, dict):
         parts = [parts]
@@ -113,7 +113,7 @@ def analyze_with_canonical_frame(parts, resolution=16, sampling="hybrid",
     result = ze.analyze_geometry_evidence(
         parts, resolution=resolution, sampling=sampling, connectivity=connectivity,
         estimate_frame=False, body_axes=frame["axes"], up_hint=up_hint,
-        grid_phase=grid_phase)
+        grid_phase=grid_phase, grid_supersample=grid_supersample)
     result["body_frame"] = frame
     return result
 

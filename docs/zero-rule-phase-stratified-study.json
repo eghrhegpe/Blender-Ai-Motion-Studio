@@ -1,0 +1,2180 @@
+{
+  "schema": 1,
+  "purpose": "round-18 phase-stratified consensus robustness audit and grid-supersample phase-smoothing experiment",
+  "training": false,
+  "mode": "shadow",
+  "blocking": false,
+  "production_integration": false,
+  "model_discovery": {
+    "mode": "auto",
+    "export_roots": [
+      "/tmp/zero_rule_exports"
+    ],
+    "all_exported_cohorts": {
+      "known_courses": [
+        "cup",
+        "goblet"
+      ],
+      "unseen_models": [
+        "cable-tray",
+        "dual-axis-lamp",
+        "folding-stand"
+      ]
+    }
+  },
+  "production_untouched": {
+    "shadow_imports_module": false,
+    "l2_imports_module": false,
+    "l2_changed_this_round": false
+  },
+  "tested_code_sha256": {
+    "engine/zero_rule_geometry_evidence.py": "d5d0b17e2bd9a66096e3ed2189e25cf1388835a7d06db9117884b765352c3b14",
+    "engine/zero_rule_representation_invariance.py": "e82f2a2d14b9aac38ae686cd4d38dd89ce347943ef6633572650f70ab035f92e",
+    "engine/zero_rule_mesh_expressions.py": "2bb36f5c4c160b81a431cbea08d00f764bcd190c8c7b09ac0c27f238b340f1d2",
+    "engine/zero_rule_multiscale_consensus.py": "a54b2b705a84776195e81516ff0000070b9bc1d99c89c3c62674b540bb9aa2e3",
+    "engine/zero_rule_structure_components.py": "6abd5ea3aed89e888bf006745d06b010c1d790c66c939d00586a8d89fd8d884b",
+    "engine/zero_rule_structure_stability.py": "5955a27af27f6d1ea7caa6caa081584038813aa9166b59d96287b1e9f5e3a931",
+    "scripts/zero_rule_phase_stratified_study.py": "921aa37e65191e050b1fe476bc87a7057c19d8d58c15930afe9366d4591c6fd7",
+    "scripts/zero_rule_geometry_fixtures.py": "a5c0b61a1f5f0e1d91a3dfd6ad2902a35f513a820a2579cde666d0f7a3d0d74f",
+    "scripts/zero_rule_study_models.py": "a402c8ed786e16320663a1c97ca0ff11b4d5b8bf326d6d495e4861f91c7cf84d"
+  },
+  "forbidden_token_hits": [],
+  "method": {
+    "phase_stratified_consensus": "Observations are keyed by resolution@phase and passed through the existing evidence-policy consensus. All resolution x phase strata must be covered, agree on kind and satisfy one-to-one matching; phases are robustness strata, not independent evidence/votes.",
+    "grid_supersample": "Opt-in 2x2x2 subcell occupancy and denser surface raster mapped back to coarse cells; default grid_supersample=1 preserves prior behavior."
+  },
+  "synthetic_phase_check": {
+    "rows": [
+      {
+        "scenario": "phase_stable_adjacent_pair",
+        "single_phase": {
+          "policy": "single_phase_phase0",
+          "passed": true,
+          "stable_expected": 2,
+          "stable_correct": 2,
+          "unstable_expected": 0,
+          "unstable_confident": [],
+          "false_confident": 0,
+          "withheld_total": 0,
+          "cluster_count": 2,
+          "statuses": [
+            [
+              "unanimous",
+              "support_column"
+            ],
+            [
+              "unanimous",
+              "support_column"
+            ]
+          ]
+        },
+        "phase_stratified": {
+          "policy": "phase_stratified",
+          "passed": true,
+          "stable_expected": 2,
+          "stable_correct": 2,
+          "unstable_expected": 0,
+          "unstable_confident": [],
+          "false_confident": 0,
+          "withheld_total": 0,
+          "cluster_count": 2,
+          "statuses": [
+            [
+              "unanimous",
+              "support_column"
+            ],
+            [
+              "unanimous",
+              "support_column"
+            ]
+          ]
+        }
+      },
+      {
+        "scenario": "phase_kind_flip_one",
+        "single_phase": {
+          "policy": "single_phase_phase0",
+          "passed": false,
+          "stable_expected": 1,
+          "stable_correct": 1,
+          "unstable_expected": 1,
+          "unstable_confident": [
+            0
+          ],
+          "false_confident": 0,
+          "withheld_total": 0,
+          "cluster_count": 2,
+          "statuses": [
+            [
+              "unanimous",
+              "support_column"
+            ],
+            [
+              "unanimous",
+              "support_column"
+            ]
+          ]
+        },
+        "phase_stratified": {
+          "policy": "phase_stratified",
+          "passed": true,
+          "stable_expected": 1,
+          "stable_correct": 1,
+          "unstable_expected": 1,
+          "unstable_confident": [],
+          "false_confident": 0,
+          "withheld_total": 1,
+          "cluster_count": 2,
+          "statuses": [
+            [
+              "conflicted",
+              null
+            ],
+            [
+              "unanimous",
+              "support_column"
+            ]
+          ]
+        }
+      },
+      {
+        "scenario": "phase_disappears_one",
+        "single_phase": {
+          "policy": "single_phase_phase0",
+          "passed": false,
+          "stable_expected": 1,
+          "stable_correct": 1,
+          "unstable_expected": 1,
+          "unstable_confident": [
+            1
+          ],
+          "false_confident": 0,
+          "withheld_total": 0,
+          "cluster_count": 2,
+          "statuses": [
+            [
+              "unanimous",
+              "support_column"
+            ],
+            [
+              "unanimous",
+              "support_column"
+            ]
+          ]
+        },
+        "phase_stratified": {
+          "policy": "phase_stratified",
+          "passed": true,
+          "stable_expected": 1,
+          "stable_correct": 1,
+          "unstable_expected": 1,
+          "unstable_confident": [],
+          "false_confident": 0,
+          "withheld_total": 1,
+          "cluster_count": 2,
+          "statuses": [
+            [
+              "unanimous",
+              "support_column"
+            ],
+            [
+              "unanimous_partial",
+              null
+            ]
+          ]
+        }
+      }
+    ],
+    "summary": {
+      "single_phase": {
+        "scenarios_passed": 1,
+        "scenarios_total": 3,
+        "unstable_confident_total": 2,
+        "false_confident_total": 0,
+        "stable_correct_total": 4
+      },
+      "phase_stratified": {
+        "scenarios_passed": 3,
+        "scenarios_total": 3,
+        "unstable_confident_total": 0,
+        "false_confident_total": 0,
+        "stable_correct_total": 4
+      }
+    }
+  },
+  "real_phase_stratified": {
+    "rows": [
+      {
+        "model": "welded_table",
+        "group": "structured_fixtures",
+        "category": "table",
+        "single_phase_phase0": {
+          "cluster_count": 4,
+          "unanimous_count": 4,
+          "withheld_total": 0,
+          "consensus_kind_counts": {
+            "bearing_surface": 1,
+            "connector_brace": 1,
+            "support_column": 2
+          },
+          "statuses": [
+            {
+              "center": [
+                0.0889,
+                0.5211,
+                0.2135
+              ],
+              "status": "unanimous",
+              "consensus_kind": "connector_brace",
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.099,
+                0.1354,
+                0.3021
+              ],
+              "status": "unanimous",
+              "consensus_kind": "support_column",
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.1354,
+                0.901,
+                0.3021
+              ],
+              "status": "unanimous",
+              "consensus_kind": "support_column",
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.5157,
+                0.4993,
+                0.526
+              ],
+              "status": "unanimous",
+              "consensus_kind": "bearing_surface",
+              "coverage": 1.0
+            }
+          ]
+        },
+        "phase_stratified": {
+          "cluster_count": 4,
+          "unanimous_count": 4,
+          "withheld_total": 0,
+          "unanimous_partial_count": 0,
+          "conflicted_count": 0,
+          "withheld_split_merge_count": 0,
+          "consensus_kind_counts": {
+            "bearing_surface": 1,
+            "connector_brace": 1,
+            "support_column": 2
+          },
+          "statuses": [
+            {
+              "center": [
+                0.0915,
+                0.5129,
+                0.2187
+              ],
+              "status": "unanimous",
+              "consensus_kind": "connector_brace",
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.099,
+                0.1302,
+                0.2943
+              ],
+              "status": "unanimous",
+              "consensus_kind": "support_column",
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.1302,
+                0.901,
+                0.2943
+              ],
+              "status": "unanimous",
+              "consensus_kind": "support_column",
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.5165,
+                0.4993,
+                0.5312
+              ],
+              "status": "unanimous",
+              "consensus_kind": "bearing_surface",
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            }
+          ]
+        },
+        "confidence_retention": 1.0
+      },
+      {
+        "model": "tilted_support",
+        "group": "structured_fixtures",
+        "category": "column_support",
+        "single_phase_phase0": {
+          "cluster_count": 5,
+          "unanimous_count": 3,
+          "withheld_total": 2,
+          "consensus_kind_counts": {
+            "bearing_surface": 1,
+            "support_column": 2
+          },
+          "statuses": [
+            {
+              "center": [
+                0.099,
+                0.9336,
+                0.1081
+              ],
+              "status": "conflicted",
+              "consensus_kind": null,
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.901,
+                0.9336,
+                0.1081
+              ],
+              "status": "conflicted",
+              "consensus_kind": null,
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.099,
+                0.8247,
+                0.3342
+              ],
+              "status": "unanimous",
+              "consensus_kind": "support_column",
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.901,
+                0.8099,
+                0.3464
+              ],
+              "status": "unanimous",
+              "consensus_kind": "support_column",
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.4961,
+                0.4856,
+                0.5362
+              ],
+              "status": "unanimous",
+              "consensus_kind": "bearing_surface",
+              "coverage": 1.0
+            }
+          ]
+        },
+        "phase_stratified": {
+          "cluster_count": 8,
+          "unanimous_count": 0,
+          "withheld_total": 8,
+          "unanimous_partial_count": 0,
+          "conflicted_count": 2,
+          "withheld_split_merge_count": 6,
+          "consensus_kind_counts": {},
+          "statuses": [
+            {
+              "center": [
+                0.9045,
+                0.9373,
+                0.0905
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.099,
+                0.9329,
+                0.0983
+              ],
+              "status": "conflicted",
+              "consensus_kind": null,
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.8819,
+                0.8889,
+                0.1458
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 0.25,
+              "support_resolutions": [
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.099,
+                0.8272,
+                0.3356
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.901,
+                0.8198,
+                0.3417
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.1042,
+                0.75,
+                0.4375
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 0.25,
+              "support_resolutions": [
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.8958,
+                0.75,
+                0.4375
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 0.25,
+              "support_resolutions": [
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.4981,
+                0.4888,
+                0.5433
+              ],
+              "status": "conflicted",
+              "consensus_kind": null,
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            }
+          ]
+        },
+        "confidence_retention": 0.0
+      },
+      {
+        "model": "bracket_rib",
+        "group": "structured_fixtures",
+        "category": "reinforcement",
+        "single_phase_phase0": {
+          "cluster_count": 3,
+          "unanimous_count": 0,
+          "withheld_total": 3,
+          "consensus_kind_counts": {},
+          "statuses": [
+            {
+              "center": [
+                0.5496,
+                0.4334,
+                0.0657
+              ],
+              "status": "conflicted",
+              "consensus_kind": null,
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.2511,
+                0.4075,
+                0.1668
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.5
+            },
+            {
+              "center": [
+                0.5625,
+                0.4375,
+                0.3125
+              ],
+              "status": "conflicted",
+              "consensus_kind": null,
+              "coverage": 1.0
+            }
+          ]
+        },
+        "phase_stratified": {
+          "cluster_count": 3,
+          "unanimous_count": 0,
+          "withheld_total": 3,
+          "unanimous_partial_count": 1,
+          "conflicted_count": 2,
+          "withheld_split_merge_count": 0,
+          "consensus_kind_counts": {},
+          "statuses": [
+            {
+              "center": [
+                0.5773,
+                0.4225,
+                0.0511
+              ],
+              "status": "conflicted",
+              "consensus_kind": null,
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.2534,
+                0.4101,
+                0.1691
+              ],
+              "status": "unanimous_partial",
+              "consensus_kind": null,
+              "coverage": 0.75,
+              "support_resolutions": [
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.5755,
+                0.4245,
+                0.3125
+              ],
+              "status": "conflicted",
+              "consensus_kind": null,
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            }
+          ]
+        },
+        "confidence_retention": null
+      },
+      {
+        "model": "segmented_beam",
+        "group": "structured_fixtures",
+        "category": "split_beam",
+        "single_phase_phase0": {
+          "cluster_count": 4,
+          "unanimous_count": 4,
+          "withheld_total": 0,
+          "consensus_kind_counts": {
+            "bearing_surface": 1,
+            "connector_brace": 1,
+            "support_column": 2
+          },
+          "statuses": [
+            {
+              "center": [
+                0.1615,
+                0.4896,
+                0.4271
+              ],
+              "status": "unanimous",
+              "consensus_kind": "support_column",
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.8385,
+                0.5104,
+                0.4271
+              ],
+              "status": "unanimous",
+              "consensus_kind": "support_column",
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.5003,
+                0.5009,
+                0.5
+              ],
+              "status": "unanimous",
+              "consensus_kind": "connector_brace",
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.5,
+                0.5,
+                0.776
+              ],
+              "status": "unanimous",
+              "consensus_kind": "bearing_surface",
+              "coverage": 1.0
+            }
+          ]
+        },
+        "phase_stratified": {
+          "cluster_count": 4,
+          "unanimous_count": 4,
+          "withheld_total": 0,
+          "unanimous_partial_count": 0,
+          "conflicted_count": 0,
+          "withheld_split_merge_count": 0,
+          "consensus_kind_counts": {
+            "bearing_surface": 1,
+            "connector_brace": 1,
+            "support_column": 2
+          },
+          "statuses": [
+            {
+              "center": [
+                0.1484,
+                0.4948,
+                0.4193
+              ],
+              "status": "unanimous",
+              "consensus_kind": "support_column",
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.8516,
+                0.5052,
+                0.4193
+              ],
+              "status": "unanimous",
+              "consensus_kind": "support_column",
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.5001,
+                0.5004,
+                0.513
+              ],
+              "status": "unanimous",
+              "consensus_kind": "connector_brace",
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.5,
+                0.5,
+                0.7812
+              ],
+              "status": "unanimous",
+              "consensus_kind": "bearing_surface",
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            }
+          ]
+        },
+        "confidence_retention": 1.0
+      },
+      {
+        "model": "adjacent_decoration",
+        "group": "structured_fixtures",
+        "category": "decorations",
+        "single_phase_phase0": {
+          "cluster_count": 7,
+          "unanimous_count": 0,
+          "withheld_total": 7,
+          "consensus_kind_counts": {},
+          "statuses": [
+            {
+              "center": [
+                0.6281,
+                0.7937,
+                0.1771
+              ],
+              "status": "withheld_ambiguous_kind",
+              "consensus_kind": null,
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.3464,
+                0.9036,
+                0.2396
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.9036,
+                0.6536,
+                0.2396
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.2813,
+                0.9687,
+                0.4375
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 0.5
+            },
+            {
+              "center": [
+                0.9687,
+                0.7187,
+                0.4375
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 0.5
+            },
+            {
+              "center": [
+                0.4923,
+                0.4846,
+                0.4387
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.4459,
+                0.5138,
+                0.5273
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 0.5
+            }
+          ]
+        },
+        "phase_stratified": {
+          "cluster_count": 7,
+          "unanimous_count": 0,
+          "withheld_total": 7,
+          "unanimous_partial_count": 0,
+          "conflicted_count": 0,
+          "withheld_split_merge_count": 6,
+          "consensus_kind_counts": {},
+          "statuses": [
+            {
+              "center": [
+                0.6315,
+                0.7953,
+                0.1745
+              ],
+              "status": "withheld_ambiguous_kind",
+              "consensus_kind": null,
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.3438,
+                0.9023,
+                0.2318
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.9023,
+                0.6562,
+                0.2318
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.4964,
+                0.4845,
+                0.4251
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.2813,
+                0.9687,
+                0.4375
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 0.25,
+              "support_resolutions": [
+                "16@0"
+              ]
+            },
+            {
+              "center": [
+                0.9687,
+                0.7187,
+                0.4375
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 0.25,
+              "support_resolutions": [
+                "16@0"
+              ]
+            },
+            {
+              "center": [
+                0.4387,
+                0.5138,
+                0.5193
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 0.75,
+              "support_resolutions": [
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            }
+          ]
+        },
+        "confidence_retention": null
+      },
+      {
+        "model": "curved_arc",
+        "group": "structured_fixtures",
+        "category": "curved_strip",
+        "single_phase_phase0": {
+          "cluster_count": 1,
+          "unanimous_count": 0,
+          "withheld_total": 1,
+          "consensus_kind_counts": {},
+          "statuses": [
+            {
+              "center": [
+                0.4905,
+                0.0522,
+                0.1089
+              ],
+              "status": "withheld_ambiguous_kind",
+              "consensus_kind": null,
+              "coverage": 1.0
+            }
+          ]
+        },
+        "phase_stratified": {
+          "cluster_count": 1,
+          "unanimous_count": 0,
+          "withheld_total": 1,
+          "unanimous_partial_count": 0,
+          "conflicted_count": 0,
+          "withheld_split_merge_count": 0,
+          "consensus_kind_counts": {},
+          "statuses": [
+            {
+              "center": [
+                0.4975,
+                0.0443,
+                0.1086
+              ],
+              "status": "withheld_ambiguous_kind",
+              "consensus_kind": null,
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            }
+          ]
+        },
+        "confidence_retention": null
+      },
+      {
+        "model": "smooth_arc_sheet",
+        "group": "structured_fixtures",
+        "category": "smooth_ribbon",
+        "single_phase_phase0": {
+          "cluster_count": 3,
+          "unanimous_count": 0,
+          "withheld_total": 3,
+          "consensus_kind_counts": {},
+          "statuses": [
+            {
+              "center": [
+                0.0409,
+                0.3068,
+                0.1904
+              ],
+              "status": "withheld_ambiguous_kind",
+              "consensus_kind": null,
+              "coverage": 0.5
+            },
+            {
+              "center": [
+                0.2595,
+                0.3198,
+                0.3791
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.5
+            },
+            {
+              "center": [
+                0.4884,
+                0.3114,
+                0.5926
+              ],
+              "status": "withheld_ambiguous_kind",
+              "consensus_kind": null,
+              "coverage": 0.5
+            }
+          ]
+        },
+        "phase_stratified": {
+          "cluster_count": 3,
+          "unanimous_count": 0,
+          "withheld_total": 3,
+          "unanimous_partial_count": 1,
+          "conflicted_count": 0,
+          "withheld_split_merge_count": 0,
+          "consensus_kind_counts": {},
+          "statuses": [
+            {
+              "center": [
+                0.0387,
+                0.3096,
+                0.1759
+              ],
+              "status": "withheld_ambiguous_kind",
+              "consensus_kind": null,
+              "coverage": 0.5,
+              "support_resolutions": [
+                "16@0.5",
+                "24@0"
+              ]
+            },
+            {
+              "center": [
+                0.2351,
+                0.3095,
+                0.362
+              ],
+              "status": "unanimous_partial",
+              "consensus_kind": null,
+              "coverage": 0.5,
+              "support_resolutions": [
+                "16@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.4938,
+                0.3133,
+                0.5924
+              ],
+              "status": "withheld_ambiguous_kind",
+              "consensus_kind": null,
+              "coverage": 0.5,
+              "support_resolutions": [
+                "16@0.5",
+                "24@0"
+              ]
+            }
+          ]
+        },
+        "confidence_retention": null
+      },
+      {
+        "model": "cup",
+        "group": "known_courses",
+        "category": "vessel_shell",
+        "single_phase_phase0": {
+          "cluster_count": 6,
+          "unanimous_count": 2,
+          "withheld_total": 4,
+          "consensus_kind_counts": {
+            "bearing_surface": 1,
+            "shell_assembly": 1
+          },
+          "statuses": [
+            {
+              "center": [
+                0.1458,
+                0.0208,
+                0.0208
+              ],
+              "status": "withheld_ambiguous_kind",
+              "consensus_kind": null,
+              "coverage": 0.5
+            },
+            {
+              "center": [
+                0.317,
+                0.317,
+                0.0521
+              ],
+              "status": "unanimous",
+              "consensus_kind": "bearing_surface",
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.5625,
+                0.3125,
+                0.3125
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 0.5
+            },
+            {
+              "center": [
+                0.8382,
+                0.3148,
+                0.3186
+              ],
+              "status": "unanimous",
+              "consensus_kind": "shell_assembly",
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.337,
+                0.3377,
+                0.3357
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.1458,
+                0.0208,
+                0.4583
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.5
+            }
+          ]
+        },
+        "phase_stratified": {
+          "cluster_count": 6,
+          "unanimous_count": 2,
+          "withheld_total": 4,
+          "unanimous_partial_count": 1,
+          "conflicted_count": 1,
+          "withheld_split_merge_count": 0,
+          "consensus_kind_counts": {
+            "bearing_surface": 1,
+            "shell_assembly": 1
+          },
+          "statuses": [
+            {
+              "center": [
+                0.1458,
+                0.0208,
+                0.0208
+              ],
+              "status": "withheld_ambiguous_kind",
+              "consensus_kind": null,
+              "coverage": 0.25,
+              "support_resolutions": [
+                "24@0"
+              ]
+            },
+            {
+              "center": [
+                0.3172,
+                0.3172,
+                0.0443
+              ],
+              "status": "unanimous",
+              "consensus_kind": "bearing_surface",
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.5625,
+                0.3125,
+                0.3125
+              ],
+              "status": "unanimous_partial",
+              "consensus_kind": null,
+              "coverage": 0.5,
+              "support_resolutions": [
+                "16@0.5",
+                "24@0"
+              ]
+            },
+            {
+              "center": [
+                0.8303,
+                0.3226,
+                0.3185
+              ],
+              "status": "unanimous",
+              "consensus_kind": "shell_assembly",
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.3262,
+                0.3265,
+                0.3241
+              ],
+              "status": "conflicted",
+              "consensus_kind": null,
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.1458,
+                0.0208,
+                0.4583
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.25,
+              "support_resolutions": [
+                "24@0"
+              ]
+            }
+          ]
+        },
+        "confidence_retention": 1.0
+      },
+      {
+        "model": "goblet",
+        "group": "known_courses",
+        "category": "curved_vessel",
+        "single_phase_phase0": {
+          "cluster_count": 6,
+          "unanimous_count": 1,
+          "withheld_total": 5,
+          "consensus_kind_counts": {
+            "curved_shell_assembly": 1
+          },
+          "statuses": [
+            {
+              "center": [
+                0.3116,
+                0.3391,
+                0.7482
+              ],
+              "status": "unanimous",
+              "consensus_kind": "curved_shell_assembly",
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.0208,
+                0.1875,
+                0.75
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.5
+            },
+            {
+              "center": [
+                0.0208,
+                0.4375,
+                0.75
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.5
+            },
+            {
+              "center": [
+                0.1875,
+                0.0208,
+                0.75
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.5
+            },
+            {
+              "center": [
+                0.125,
+                0.125,
+                0.875
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.5
+            },
+            {
+              "center": [
+                0.3958,
+                0.5625,
+                0.9375
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.5
+            }
+          ]
+        },
+        "phase_stratified": {
+          "cluster_count": 10,
+          "unanimous_count": 1,
+          "withheld_total": 9,
+          "unanimous_partial_count": 3,
+          "conflicted_count": 2,
+          "withheld_split_merge_count": 0,
+          "consensus_kind_counts": {
+            "curved_shell_assembly": 1
+          },
+          "statuses": [
+            {
+              "center": [
+                0.3058,
+                0.3186,
+                0.0425
+              ],
+              "status": "conflicted",
+              "consensus_kind": null,
+              "coverage": 0.5,
+              "support_resolutions": [
+                "16@0.5",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.3268,
+                0.2981,
+                0.3021
+              ],
+              "status": "conflicted",
+              "consensus_kind": null,
+              "coverage": 0.5,
+              "support_resolutions": [
+                "16@0.5",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.0208,
+                0.1875,
+                0.75
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.25,
+              "support_resolutions": [
+                "24@0"
+              ]
+            },
+            {
+              "center": [
+                0.321,
+                0.3552,
+                0.7865
+              ],
+              "status": "unanimous",
+              "consensus_kind": "curved_shell_assembly",
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.0313,
+                0.3865,
+                0.8191
+              ],
+              "status": "unanimous_partial",
+              "consensus_kind": null,
+              "coverage": 0.5,
+              "support_resolutions": [
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.2615,
+                0.0312,
+                0.8191
+              ],
+              "status": "unanimous_partial",
+              "consensus_kind": null,
+              "coverage": 0.5,
+              "support_resolutions": [
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.125,
+                0.125,
+                0.8781
+              ],
+              "status": "unanimous_partial",
+              "consensus_kind": null,
+              "coverage": 0.5,
+              "support_resolutions": [
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.0833,
+                0.2083,
+                0.9375
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.25,
+              "support_resolutions": [
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.2083,
+                0.0833,
+                0.9375
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.25,
+              "support_resolutions": [
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.3958,
+                0.5625,
+                0.9375
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.25,
+              "support_resolutions": [
+                "24@0"
+              ]
+            }
+          ]
+        },
+        "confidence_retention": 1.0
+      },
+      {
+        "model": "cable-tray",
+        "group": "unseen_models",
+        "category": "thin_shell_tray",
+        "single_phase_phase0": {
+          "cluster_count": 1,
+          "unanimous_count": 1,
+          "withheld_total": 0,
+          "consensus_kind_counts": {
+            "bearing_surface": 1
+          },
+          "statuses": [
+            {
+              "center": [
+                0.5,
+                0.0521,
+                0.0521
+              ],
+              "status": "unanimous",
+              "consensus_kind": "bearing_surface",
+              "coverage": 1.0
+            }
+          ]
+        },
+        "phase_stratified": {
+          "cluster_count": 1,
+          "unanimous_count": 1,
+          "withheld_total": 0,
+          "unanimous_partial_count": 0,
+          "conflicted_count": 0,
+          "withheld_split_merge_count": 0,
+          "consensus_kind_counts": {
+            "bearing_surface": 1
+          },
+          "statuses": [
+            {
+              "center": [
+                0.5032,
+                0.0443,
+                0.0439
+              ],
+              "status": "unanimous",
+              "consensus_kind": "bearing_surface",
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            }
+          ]
+        },
+        "confidence_retention": 1.0
+      },
+      {
+        "model": "dual-axis-lamp",
+        "group": "unseen_models",
+        "category": "lamp_assembly",
+        "single_phase_phase0": {
+          "cluster_count": 4,
+          "unanimous_count": 0,
+          "withheld_total": 4,
+          "consensus_kind_counts": {},
+          "statuses": [
+            {
+              "center": [
+                0.464,
+                0.468,
+                0.0521
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.4375,
+                0.3958,
+                0.2708
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 0.5
+            },
+            {
+              "center": [
+                0.5175,
+                0.4596,
+                0.4735
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 1.0
+            },
+            {
+              "center": [
+                0.7226,
+                0.4491,
+                0.7449
+              ],
+              "status": "withheld_ambiguous_kind",
+              "consensus_kind": null,
+              "coverage": 0.5
+            }
+          ]
+        },
+        "phase_stratified": {
+          "cluster_count": 4,
+          "unanimous_count": 0,
+          "withheld_total": 4,
+          "unanimous_partial_count": 0,
+          "conflicted_count": 1,
+          "withheld_split_merge_count": 2,
+          "consensus_kind_counts": {},
+          "statuses": [
+            {
+              "center": [
+                0.4651,
+                0.4674,
+                0.0443
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.4375,
+                0.3958,
+                0.2708
+              ],
+              "status": "withheld_split_merge",
+              "consensus_kind": null,
+              "coverage": 0.25,
+              "support_resolutions": [
+                "24@0"
+              ]
+            },
+            {
+              "center": [
+                0.529,
+                0.4656,
+                0.4919
+              ],
+              "status": "conflicted",
+              "consensus_kind": null,
+              "coverage": 1.0,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.7226,
+                0.4491,
+                0.7449
+              ],
+              "status": "withheld_ambiguous_kind",
+              "consensus_kind": null,
+              "coverage": 0.25,
+              "support_resolutions": [
+                "24@0"
+              ]
+            }
+          ]
+        },
+        "confidence_retention": null
+      },
+      {
+        "model": "folding-stand",
+        "group": "unseen_models",
+        "category": "articulated_stand",
+        "single_phase_phase0": {
+          "cluster_count": 3,
+          "unanimous_count": 0,
+          "withheld_total": 3,
+          "consensus_kind_counts": {},
+          "statuses": [
+            {
+              "center": [
+                0.5546,
+                0.3487,
+                0.0628
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.5
+            },
+            {
+              "center": [
+                0.3052,
+                0.3444,
+                0.2295
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.5
+            },
+            {
+              "center": [
+                0.0625,
+                0.3125,
+                0.4375
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.5
+            }
+          ]
+        },
+        "phase_stratified": {
+          "cluster_count": 3,
+          "unanimous_count": 0,
+          "withheld_total": 3,
+          "unanimous_partial_count": 2,
+          "conflicted_count": 0,
+          "withheld_split_merge_count": 0,
+          "consensus_kind_counts": {},
+          "statuses": [
+            {
+              "center": [
+                0.5359,
+                0.3416,
+                0.0454
+              ],
+              "status": "unanimous_partial",
+              "consensus_kind": null,
+              "coverage": 0.75,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0.5"
+              ]
+            },
+            {
+              "center": [
+                0.3052,
+                0.3444,
+                0.2295
+              ],
+              "status": "withheld_single_scale",
+              "consensus_kind": null,
+              "coverage": 0.25,
+              "support_resolutions": [
+                "24@0"
+              ]
+            },
+            {
+              "center": [
+                0.0625,
+                0.3299,
+                0.4201
+              ],
+              "status": "unanimous_partial",
+              "consensus_kind": null,
+              "coverage": 0.75,
+              "support_resolutions": [
+                "16@0",
+                "16@0.5",
+                "24@0.5"
+              ]
+            }
+          ]
+        },
+        "confidence_retention": null
+      }
+    ],
+    "summary": {
+      "models": 12,
+      "resolutions": [
+        16,
+        24
+      ],
+      "phases": [
+        0.0,
+        0.5
+      ],
+      "single_phase_unanimous_total": 15,
+      "phase_stratified_unanimous_total": 12,
+      "single_phase_withheld_total": 32,
+      "phase_stratified_withheld_total": 42,
+      "models_with_zero_stratified_confident": 7,
+      "elapsed_ms": 78961.2
+    }
+  },
+  "grid_supersample_check": {
+    "rows": [
+      {
+        "model": "curved_arc",
+        "by_supersample": {
+          "1": {
+            "16": {
+              "phase_S": 1.0,
+              "regions": [
+                1,
+                1
+              ],
+              "occupied_cells": [
+                74,
+                80
+              ]
+            },
+            "18": {
+              "phase_S": 1.0,
+              "regions": [
+                1,
+                1
+              ],
+              "occupied_cells": [
+                86,
+                94
+              ]
+            }
+          },
+          "2": {
+            "16": {
+              "phase_S": 1.0,
+              "regions": [
+                1,
+                1
+              ],
+              "occupied_cells": [
+                74,
+                80
+              ]
+            },
+            "18": {
+              "phase_S": 1.0,
+              "regions": [
+                1,
+                1
+              ],
+              "occupied_cells": [
+                86,
+                94
+              ]
+            }
+          }
+        }
+      },
+      {
+        "model": "smooth_arc_sheet",
+        "by_supersample": {
+          "1": {
+            "16": {
+              "phase_S": 0.5,
+              "regions": [
+                2,
+                2
+              ],
+              "occupied_cells": [
+                386,
+                410
+              ]
+            },
+            "18": {
+              "phase_S": 0.4,
+              "regions": [
+                3,
+                2
+              ],
+              "occupied_cells": [
+                473,
+                600
+              ]
+            }
+          },
+          "2": {
+            "16": {
+              "phase_S": 0.5,
+              "regions": [
+                2,
+                2
+              ],
+              "occupied_cells": [
+                388,
+                413
+              ]
+            },
+            "18": {
+              "phase_S": 0.4,
+              "regions": [
+                3,
+                2
+              ],
+              "occupied_cells": [
+                475,
+                600
+              ]
+            }
+          }
+        }
+      },
+      {
+        "model": "cable-tray",
+        "by_supersample": {
+          "1": {
+            "16": {
+              "phase_S": 1.0,
+              "regions": [
+                1,
+                1
+              ],
+              "occupied_cells": [
+                64,
+                68
+              ]
+            },
+            "18": {
+              "phase_S": 1.0,
+              "regions": [
+                1,
+                1
+              ],
+              "occupied_cells": [
+                72,
+                76
+              ]
+            }
+          },
+          "2": {
+            "16": {
+              "phase_S": 1.0,
+              "regions": [
+                1,
+                1
+              ],
+              "occupied_cells": [
+                64,
+                68
+              ]
+            },
+            "18": {
+              "phase_S": 1.0,
+              "regions": [
+                1,
+                1
+              ],
+              "occupied_cells": [
+                72,
+                76
+              ]
+            }
+          }
+        }
+      },
+      {
+        "model": "dual-axis-lamp",
+        "by_supersample": {
+          "1": {
+            "16": {
+              "phase_S": 0.6667,
+              "regions": [
+                4,
+                5
+              ],
+              "occupied_cells": [
+                567,
+                576
+              ]
+            },
+            "18": {
+              "phase_S": 1.0,
+              "regions": [
+                3,
+                3
+              ],
+              "occupied_cells": [
+                729,
+                744
+              ]
+            }
+          },
+          "2": {
+            "16": {
+              "phase_S": 0.8889,
+              "regions": [
+                4,
+                5
+              ],
+              "occupied_cells": [
+                577,
+                586
+              ]
+            },
+            "18": {
+              "phase_S": 0.0,
+              "regions": [
+                3,
+                3
+              ],
+              "occupied_cells": [
+                737,
+                759
+              ]
+            }
+          }
+        }
+      },
+      {
+        "model": "folding-stand",
+        "by_supersample": {
+          "1": {
+            "16": {
+              "phase_S": 1.0,
+              "regions": [
+                2,
+                2
+              ],
+              "occupied_cells": [
+                593,
+                529
+              ]
+            },
+            "18": {
+              "phase_S": 1.0,
+              "regions": [
+                2,
+                2
+              ],
+              "occupied_cells": [
+                755,
+                806
+              ]
+            }
+          },
+          "2": {
+            "16": {
+              "phase_S": 1.0,
+              "regions": [
+                2,
+                2
+              ],
+              "occupied_cells": [
+                593,
+                529
+              ]
+            },
+            "18": {
+              "phase_S": 1.0,
+              "regions": [
+                2,
+                2
+              ],
+              "occupied_cells": [
+                755,
+                806
+              ]
+            }
+          }
+        }
+      },
+      {
+        "model": "cup",
+        "by_supersample": {
+          "1": {
+            "16": {
+              "phase_S": 0.7273,
+              "regions": [
+                5,
+                6
+              ],
+              "occupied_cells": [
+                718,
+                770
+              ]
+            },
+            "18": {
+              "phase_S": 0.7692,
+              "regions": [
+                6,
+                7
+              ],
+              "occupied_cells": [
+                898,
+                933
+              ]
+            }
+          },
+          "2": {
+            "16": {
+              "phase_S": 0.7273,
+              "regions": [
+                5,
+                6
+              ],
+              "occupied_cells": [
+                724,
+                772
+              ]
+            },
+            "18": {
+              "phase_S": 0.9091,
+              "regions": [
+                5,
+                6
+              ],
+              "occupied_cells": [
+                904,
+                940
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "summary": {
+      "models": 6,
+      "resolutions": [
+        16,
+        18
+      ],
+      "phase_S_mean_supersample_1": 0.8386,
+      "phase_S_mean_res16_supersample_1": 0.8157,
+      "phase_S_mean_res18_supersample_1": 0.8615,
+      "phase_S_mean_supersample_2": 0.7854,
+      "phase_S_mean_res16_supersample_2": 0.8527,
+      "phase_S_mean_res18_supersample_2": 0.7182,
+      "elapsed_ms": 27656.9
+    }
+  },
+  "summary": {
+    "synthetic_single_phase_passed": 1,
+    "synthetic_phase_stratified_passed": 3,
+    "synthetic_scenarios_total": 3,
+    "synthetic_single_phase_unstable_confident": 2,
+    "synthetic_phase_stratified_unstable_confident": 0,
+    "real_single_phase_unanimous_total": 15,
+    "real_phase_stratified_unanimous_total": 12,
+    "real_single_phase_withheld_total": 32,
+    "real_phase_stratified_withheld_total": 42,
+    "real_models_with_zero_stratified_confident": 7,
+    "supersample_1_phase_S_mean": 0.8386,
+    "supersample_2_phase_S_mean": 0.7854,
+    "total_elapsed_ms": 107839.8
+  }
+}
