@@ -1276,5 +1276,31 @@ class MirrorEntryMergeTest(unittest.TestCase):
         self.assertEqual(merged["chair"]["from"], "artifact")
 
 
+
+
+class CoverSourceContractTest(unittest.TestCase):
+    def test_repo_cover_wins_otherwise_uses_verified_mirror_poster(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            plan = SimpleNamespace(root=root, assets={}, mirror={
+                "nightstand": {"state": "ready", "roles": {"poster": {"status": "ok", "name": "cover.jpg"}}},
+                "shelf": {"state": "ready", "roles": {"poster": {"status": "missing", "name": ""}}},
+            })
+            self.assertEqual(site_build.cover_src(plan, "practice/index.html", "nightstand"),
+                             "nightstand/cover.jpg")
+            self.assertIsNone(site_build.cover_src(plan, "practice/index.html", "shelf"))
+            markup = site_build.cover_html(plan, "practice/index.html", "nightstand", "床头柜", "家具", "nightstand/index.html")
+            self.assertIn('src="nightstand/cover.jpg"', markup)
+            fallback = site_build.cover_html(plan, "practice/index.html", "shelf", "书架", "家具", "shelf/index.html")
+            self.assertIn("card-cover fallback", fallback)
+
+            repo_cover = root / "docs/media/covers/nightstand.webp"
+            repo_cover.parent.mkdir(parents=True)
+            repo_cover.write_bytes(b"RIFF0000WEBP")
+            self.assertEqual(site_build.cover_src(plan, "practice/index.html", "nightstand"),
+                             "../docs/media/covers/nightstand.webp")
+            self.assertIn("docs/media/covers/nightstand.webp", plan.assets)
+
 if __name__ == "__main__":
     unittest.main()

@@ -1209,10 +1209,30 @@ def register_asset(plan, out, rel):
     return rel_url(out, rel)
 
 
-def cover_html(plan, out, cid, title, category_title, href):
+def cover_mirror_path(plan, cid):
+    """Use the verified Release/Pages poster (already in output) when no repo cover exists."""
+    mirror = (getattr(plan, "mirror", None) or {}).get(cid) or {}
+    if mirror.get("state") != "ready":
+        return None
+    poster = (mirror.get("roles") or {}).get("poster") or {}
+    if poster.get("status") != "ok" or not poster.get("name"):
+        return None
+    return f"practice/{cid}/{poster['name']}"
+
+
+def cover_src(plan, out, cid):
     cover = cover_repo_path(plan, cid)
     if cover:
-        src = register_asset(plan, out, cover)
+        return register_asset(plan, out, cover)
+    mirror_cover = cover_mirror_path(plan, cid)
+    if mirror_cover:
+        return rel_url(out, mirror_cover)
+    return None
+
+
+def cover_html(plan, out, cid, title, category_title, href):
+    src = cover_src(plan, out, cid)
+    if src:
         return (f'<a class="card-cover" href="{escape(href, quote=True)}" tabindex="-1" aria-hidden="true">'
                 f'<img src="{escape(src, quote=True)}" alt="" loading="lazy"></a>')
     return (f'<a class="card-cover fallback" href="{escape(href, quote=True)}" tabindex="-1" aria-hidden="true">'
@@ -1473,9 +1493,9 @@ def render_home(plan, infos, categories, assignments):
         for project in projects[:4]:
             info = project["info"]
             href = rel_url(out, plan.projects_out) + f"#project-{project['id']}"
-            cover = cover_repo_path(plan, info["id"])
+            cover = cover_src(plan, out, info["id"])
             if cover:
-                art = (f'<img src="{escape(register_asset(plan, out, cover), quote=True)}" alt="" loading="lazy">')
+                art = f'<img src="{escape(cover, quote=True)}" alt="" loading="lazy">'
             else:
                 art = f'<div class="pc-cover fallback"><span>{escape(info["title"])}</span></div>'
             level = f'<span class="badge warn">{escape(project["level"])}</span>' if project["level"] else ""
@@ -1815,8 +1835,8 @@ def render_course_page(plan, info, categories, assignments):
     steps = info["steps"]
     back = rel_url(out, plan.course_index_out)
     tier, tier_meaning = difficulty_text(info["load"])
-    cover = cover_repo_path(plan, cid)
-    cover_html_ = (f'<img src="{escape(register_asset(plan, out, cover), quote=True)}" '
+    cover = cover_src(plan, out, cid)
+    cover_html_ = (f'<img src="{escape(cover, quote=True)}" '
                    f'alt="{escape(title)} 成品渲染" loading="lazy">' if cover else "")
     header = [f'<p class="small"><a href="{escape(rel_url(out, "index.html"), quote=True)}">首页</a> / '
               f'<a href="{escape(back, quote=True)}">{escape(plan.page_titles["courses"])}</a> / {escape(category)}</p>',

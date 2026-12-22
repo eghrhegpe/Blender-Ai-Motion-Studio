@@ -32,7 +32,7 @@ python docs/media/render_bow_preview.py build/bow-teaser/bow.json docs/media/bow
 | `practice-view.webp` | `courses/tshirt-d/evidence/web_hud_d.png` | 跟练页实拍：左侧演示、右侧同步三维模型、下方时间线与步骤切换 |
 | `presentation-settings.webp` | 本机 Chromium 对 `build/block --theme classroom` 跟练页的实拍截图 | Classroom 主题与右上角「播放设置」入口；裁掉底部留白后压缩至 920px 宽 |
 
-前两张来自不入 Git 的本机发布目录，需要先在本机用 Blender 重新出片才能得到同源原图；其余源文件都在仓库内（`courses/tshirt-b2/evidence/hero.png`、`workbench/skirt-spike/spike_out/spike.jpg`、`docs/media/bow-preview.gif`、`courses/tshirt-d/evidence/web_hud_d.png`）。封面统一按课程 id 命名：`site_build.py` 按 `docs/media/covers/<课程id>.webp` 自动发现，缺封面时退回带网格纹、分类与标题的 CSS 课程占位（手机端高 6.2rem），不需要在 `site.json` 里逐门登记。
+前两张来自不入 Git 的本机发布目录，需要先在本机用 Blender 重新出片才能得到同源原图；其余源文件都在仓库内（`courses/tshirt-b2/evidence/hero.png`、`workbench/skirt-spike/spike_out/spike.jpg`、`docs/media/bow-preview.gif`、`courses/tshirt-d/evidence/web_hud_d.png`）。封面优先级：`site_build.py` 先找 `docs/media/covers/<课程id>.*` 仓库小图；没有时若该课程镜像为 `ready`，直接复用构建时已从 Release 下载并校验的 `cover.jpg`（输出到 `practice/<id>/cover.jpg`）；两者都没有才退回带网格纹、分类与标题的 CSS 课程占位（手机端高 6.2rem）。因此新课程发版后不需要再往仓库补封面图，也不需要在 `site.json` 里逐门登记。
 
 ## 首页改版前后截图（验证证据）
 
