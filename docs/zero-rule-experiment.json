@@ -375,7 +375,8 @@
           "status": "pass",
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area",
+            "cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered"
           ],
           "evidence": {
             "candidates": [
@@ -386,6 +387,19 @@
                 "top_z": 1.2
               }
             ],
+            "clusters": [
+              {
+                "members": [
+                  "part_1"
+                ],
+                "selected": "part_1",
+                "total_horizontal_area": 8.0,
+                "top_z": 1.2,
+                "part_count": 1
+              }
+            ],
+            "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+            "cluster_contact_tolerance": 0.028415,
             "selected": "part_1",
             "selected_thickness": 0.2
           },
@@ -399,7 +413,7 @@
           "status": "pass",
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
             "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
             "roles describe geometric relations only; design intent is not inferred"
           ],
@@ -668,7 +682,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 13.7336,
+      "elapsed_ms": 13.3601,
       "false_positive": false
     },
     {
@@ -954,7 +968,8 @@
           "status": "pass",
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area",
+            "cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered"
           ],
           "evidence": {
             "candidates": [
@@ -965,6 +980,19 @@
                 "top_z": 0.76
               }
             ],
+            "clusters": [
+              {
+                "members": [
+                  "part_8"
+                ],
+                "selected": "part_8",
+                "total_horizontal_area": 3.1376,
+                "top_z": 0.76,
+                "part_count": 1
+              }
+            ],
+            "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+            "cluster_contact_tolerance": 0.017723,
             "selected": "part_8",
             "selected_thickness": 0.04
           },
@@ -978,7 +1006,7 @@
           "status": "pass",
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
             "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
             "roles describe geometric relations only; design intent is not inferred"
           ],
@@ -1178,7 +1206,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 14.8304,
+      "elapsed_ms": 21.491,
       "false_positive": false
     },
     {
@@ -1364,7 +1392,8 @@
           "status": "pass",
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area",
+            "cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered"
           ],
           "evidence": {
             "candidates": [
@@ -1375,6 +1404,19 @@
                 "top_z": 0.54
               }
             ],
+            "clusters": [
+              {
+                "members": [
+                  "part_4"
+                ],
+                "selected": "part_4",
+                "total_horizontal_area": 0.424,
+                "top_z": 0.54,
+                "part_count": 1
+              }
+            ],
+            "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+            "cluster_contact_tolerance": 0.007847,
             "selected": "part_4",
             "selected_thickness": 0.04
           },
@@ -1388,7 +1430,7 @@
           "status": "pass",
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
             "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
             "roles describe geometric relations only; design intent is not inferred"
           ],
@@ -1511,7 +1553,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 6.0505,
+      "elapsed_ms": 41.1078,
       "false_positive": false
     }
   ],
@@ -1753,7 +1795,8 @@
           "status": "pass",
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area",
+            "cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered"
           ],
           "evidence": {
             "candidates": [
@@ -1764,6 +1807,19 @@
                 "top_z": 1.2
               }
             ],
+            "clusters": [
+              {
+                "members": [
+                  "part_1"
+                ],
+                "selected": "part_1",
+                "total_horizontal_area": 8.9888,
+                "top_z": 1.2,
+                "part_count": 1
+              }
+            ],
+            "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+            "cluster_contact_tolerance": 0.030105,
             "selected": "part_1",
             "selected_thickness": 0.2
           },
@@ -1777,7 +1833,7 @@
           "status": "pass",
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
             "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
             "roles describe geometric relations only; design intent is not inferred"
           ],
@@ -2046,7 +2102,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 13.0569,
+      "elapsed_ms": 13.2555,
       "false_positive": false
     },
     {
@@ -2285,7 +2341,8 @@
           "status": "pass",
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area",
+            "cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered"
           ],
           "evidence": {
             "candidates": [
@@ -2296,6 +2353,19 @@
                 "top_z": 1.08
               }
             ],
+            "clusters": [
+              {
+                "members": [
+                  "part_1"
+                ],
+                "selected": "part_1",
+                "total_horizontal_area": 6.48,
+                "top_z": 1.08,
+                "part_count": 1
+              }
+            ],
+            "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+            "cluster_contact_tolerance": 0.025574,
             "selected": "part_1",
             "selected_thickness": 0.18
           },
@@ -2309,7 +2379,7 @@
           "status": "pass",
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
             "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
             "roles describe geometric relations only; design intent is not inferred"
           ],
@@ -2578,7 +2648,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 13.7742,
+      "elapsed_ms": 12.6162,
       "false_positive": false
     },
     {
@@ -2870,7 +2940,8 @@
           "status": "pass",
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area",
+            "cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered"
           ],
           "evidence": {
             "candidates": [
@@ -2881,6 +2952,19 @@
                 "top_z": 0.76
               }
             ],
+            "clusters": [
+              {
+                "members": [
+                  "part_8"
+                ],
+                "selected": "part_8",
+                "total_horizontal_area": 3.5254,
+                "top_z": 0.76,
+                "part_count": 1
+              }
+            ],
+            "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+            "cluster_contact_tolerance": 0.018785,
             "selected": "part_8",
             "selected_thickness": 0.04
           },
@@ -2894,7 +2978,7 @@
           "status": "pass",
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
             "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
             "roles describe geometric relations only; design intent is not inferred"
           ],
@@ -3094,7 +3178,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 14.8242,
+      "elapsed_ms": 19.2344,
       "false_positive": false
     },
     {
@@ -3385,7 +3469,8 @@
           "status": "pass",
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area",
+            "cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered"
           ],
           "evidence": {
             "candidates": [
@@ -3396,6 +3481,19 @@
                 "top_z": 0.684
               }
             ],
+            "clusters": [
+              {
+                "members": [
+                  "part_8"
+                ],
+                "selected": "part_8",
+                "total_horizontal_area": 2.5415,
+                "top_z": 0.684,
+                "part_count": 1
+              }
+            ],
+            "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+            "cluster_contact_tolerance": 0.01595,
             "selected": "part_8",
             "selected_thickness": 0.036
           },
@@ -3409,7 +3507,7 @@
           "status": "pass",
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
             "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
             "roles describe geometric relations only; design intent is not inferred"
           ],
@@ -3609,7 +3707,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 14.6,
+      "elapsed_ms": 19.2884,
       "false_positive": false
     },
     {
@@ -3801,7 +3899,8 @@
           "status": "pass",
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area",
+            "cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered"
           ],
           "evidence": {
             "candidates": [
@@ -3812,6 +3911,19 @@
                 "top_z": 0.54
               }
             ],
+            "clusters": [
+              {
+                "members": [
+                  "part_4"
+                ],
+                "selected": "part_4",
+                "total_horizontal_area": 0.4946,
+                "top_z": 0.54,
+                "part_count": 1
+              }
+            ],
+            "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+            "cluster_contact_tolerance": 0.007847,
             "selected": "part_4",
             "selected_thickness": 0.04
           },
@@ -3825,7 +3937,7 @@
           "status": "pass",
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
             "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
             "roles describe geometric relations only; design intent is not inferred"
           ],
@@ -3948,7 +4060,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 6.371,
+      "elapsed_ms": 40.4791,
       "false_positive": false
     },
     {
@@ -4139,7 +4251,8 @@
           "status": "pass",
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area",
+            "cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered"
           ],
           "evidence": {
             "candidates": [
@@ -4150,6 +4263,19 @@
                 "top_z": 0.486
               }
             ],
+            "clusters": [
+              {
+                "members": [
+                  "part_4"
+                ],
+                "selected": "part_4",
+                "total_horizontal_area": 0.3434,
+                "top_z": 0.486,
+                "part_count": 1
+              }
+            ],
+            "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+            "cluster_contact_tolerance": 0.007063,
             "selected": "part_4",
             "selected_thickness": 0.036
           },
@@ -4163,7 +4289,7 @@
           "status": "pass",
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
             "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
             "roles describe geometric relations only; design intent is not inferred"
           ],
@@ -4286,7 +4412,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 6.097,
+      "elapsed_ms": 42.9929,
       "false_positive": false
     }
   ],
@@ -4541,7 +4667,8 @@
           "status": "pass",
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area",
+            "cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered"
           ],
           "evidence": {
             "candidates": [
@@ -4552,6 +4679,19 @@
                 "top_z": 1.015
               }
             ],
+            "clusters": [
+              {
+                "members": [
+                  "part_1"
+                ],
+                "selected": "part_1",
+                "total_horizontal_area": 8.0,
+                "top_z": 1.015,
+                "part_count": 1
+              }
+            ],
+            "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+            "cluster_contact_tolerance": 0.028285,
             "selected": "part_1",
             "selected_thickness": 0.015
           },
@@ -4565,7 +4705,7 @@
           "status": "pass",
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
             "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
             "roles describe geometric relations only; design intent is not inferred"
           ],
@@ -4834,7 +4974,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 15.7238,
+      "elapsed_ms": 16.5366,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -5084,7 +5224,8 @@
           "status": "pass",
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area",
+            "cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered"
           ],
           "evidence": {
             "candidates": [
@@ -5095,6 +5236,19 @@
                 "top_z": 1.2
               }
             ],
+            "clusters": [
+              {
+                "members": [
+                  "part_1"
+                ],
+                "selected": "part_1",
+                "total_horizontal_area": 8.0,
+                "top_z": 1.2,
+                "part_count": 1
+              }
+            ],
+            "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+            "cluster_contact_tolerance": 0.028415,
             "selected": "part_1",
             "selected_thickness": 0.2
           },
@@ -5108,7 +5262,7 @@
           "status": "pass",
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
             "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
             "roles describe geometric relations only; design intent is not inferred"
           ],
@@ -5379,7 +5533,7 @@
           "parts": "part_2"
         }
       ],
-      "elapsed_ms": 13.7265,
+      "elapsed_ms": 15.0283,
       "expected_family": "part_connection",
       "caught": true
     },
@@ -5685,7 +5839,8 @@
           "status": "pass",
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area",
+            "cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered"
           ],
           "evidence": {
             "candidates": [
@@ -5696,6 +5851,19 @@
                 "top_z": 0.726
               }
             ],
+            "clusters": [
+              {
+                "members": [
+                  "part_8"
+                ],
+                "selected": "part_8",
+                "total_horizontal_area": 3.1376,
+                "top_z": 0.726,
+                "part_count": 1
+              }
+            ],
+            "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+            "cluster_contact_tolerance": 0.017713,
             "selected": "part_8",
             "selected_thickness": 0.006
           },
@@ -5709,7 +5877,7 @@
           "status": "pass",
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
             "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
             "roles describe geometric relations only; design intent is not inferred"
           ],
@@ -5909,7 +6077,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 15.4987,
+      "elapsed_ms": 22.0867,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -6212,7 +6380,8 @@
           "status": "pass",
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area",
+            "cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered"
           ],
           "evidence": {
             "candidates": [
@@ -6223,6 +6392,19 @@
                 "top_z": 0.84
               }
             ],
+            "clusters": [
+              {
+                "members": [
+                  "part_8"
+                ],
+                "selected": "part_8",
+                "total_horizontal_area": 3.1376,
+                "top_z": 0.84,
+                "part_count": 1
+              }
+            ],
+            "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+            "cluster_contact_tolerance": 0.017723,
             "selected": "part_8",
             "selected_thickness": 0.04
           },
@@ -6236,7 +6418,7 @@
           "status": "pass",
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
             "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
             "roles describe geometric relations only; design intent is not inferred"
           ],
@@ -6418,7 +6600,7 @@
           "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         }
       ],
-      "elapsed_ms": 12.9452,
+      "elapsed_ms": 17.4079,
       "expected_family": "part_connection",
       "caught": true
     },
@@ -6624,7 +6806,8 @@
           "status": "pass",
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area",
+            "cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered"
           ],
           "evidence": {
             "candidates": [
@@ -6635,6 +6818,19 @@
                 "top_z": 0.506
               }
             ],
+            "clusters": [
+              {
+                "members": [
+                  "part_4"
+                ],
+                "selected": "part_4",
+                "total_horizontal_area": 0.424,
+                "top_z": 0.506,
+                "part_count": 1
+              }
+            ],
+            "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+            "cluster_contact_tolerance": 0.007847,
             "selected": "part_4",
             "selected_thickness": 0.006
           },
@@ -6648,7 +6844,7 @@
           "status": "pass",
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
             "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
             "roles describe geometric relations only; design intent is not inferred"
           ],
@@ -6771,7 +6967,7 @@
           "parts": ""
         }
       ],
-      "elapsed_ms": 6.2111,
+      "elapsed_ms": 37.545,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -6973,7 +7169,8 @@
           "status": "pass",
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area",
+            "cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered"
           ],
           "evidence": {
             "candidates": [
@@ -6984,6 +7181,19 @@
                 "top_z": 0.6
               }
             ],
+            "clusters": [
+              {
+                "members": [
+                  "part_4"
+                ],
+                "selected": "part_4",
+                "total_horizontal_area": 0.424,
+                "top_z": 0.6,
+                "part_count": 1
+              }
+            ],
+            "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+            "cluster_contact_tolerance": 0.007847,
             "selected": "part_4",
             "selected_thickness": 0.04
           },
@@ -6997,7 +7207,7 @@
           "status": "pass",
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+            "ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
             "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
             "roles describe geometric relations only; design intent is not inferred"
           ],
@@ -7122,7 +7332,7 @@
           "parts": "part_1+part_2+part_3"
         }
       ],
-      "elapsed_ms": 6.9925,
+      "elapsed_ms": 37.9575,
       "expected_family": "part_connection",
       "caught": true
     }

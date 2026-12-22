@@ -67,14 +67,14 @@
 
 | 模型 | 组 | 部件 | 三角面 | 冷 ms | 热均值 ms | 热 P95 ms | 结构失败代码 | 全部失败代码 | contact relation |
 |---|---|---:|---:|---:|---:|---:|---|---|---|
-| chair | base | 6 | 144 | 12.5472 | 12.4193 | 12.5149 | — | — | touching |
-| desk | base | 8 | 304 | 21.43 | 14.1986 | 14.2849 | — | — | touching |
-| nightstand | base | 4 | 200 | 5.8652 | 5.7694 | 5.8148 | — | — | touching |
-| cup | new_real_model | 2 | 1660 | 27.6852 | 24.1652 | 29.1836 | — | — | — |
-| lamp | new_real_model | 4 | 4724 | 198.3525 | 179.6518 | 190.0037 | — | local_wall_thickness | deep_embedding |
-| shelf | new_real_model | 6 | 120 | 8.4021 | 8.3717 | 8.5385 | — | local_thickness, local_wall_thickness | shallow_penetration |
-| bow | new_real_model | 3 | 3692 | 49.0477 | 49.1411 | 49.3577 | — | — | — |
-| goblet | new_real_model | 1 | 6400 | 95.8626 | 88.4812 | 98.2493 | — | local_wall_thickness | — |
+| chair | base | 6 | 144 | 12.9565 | 12.8475 | 12.8982 | — | — | touching |
+| desk | base | 8 | 304 | 27.9856 | 18.9434 | 19.1325 | — | — | touching |
+| nightstand | base | 4 | 200 | 37.0949 | 36.4879 | 36.8772 | — | — | touching |
+| cup | new_real_model | 2 | 1660 | 29.5278 | 23.7512 | 29.6503 | — | — | — |
+| lamp | new_real_model | 4 | 4724 | 189.3029 | 190.1624 | 196.8092 | — | local_wall_thickness | deep_embedding |
+| shelf | new_real_model | 6 | 120 | 10.5194 | 10.3048 | 10.3982 | — | local_thickness, local_wall_thickness | shallow_penetration |
+| bow | new_real_model | 3 | 3692 | 53.2539 | 57.2202 | 63.9791 | — | — | — |
+| goblet | new_real_model | 1 | 6400 | 97.5854 | 90.5379 | 101.4031 | — | local_wall_thickness | — |
 
 ### 跨模型盲测明细
 

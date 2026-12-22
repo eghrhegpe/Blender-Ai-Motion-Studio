@@ -8,6 +8,7 @@ object name or lesson contract is consulted; all outputs are advisory.
 import math
 
 from engine import geometry_math as gm
+from engine import zero_rule_l1 as zl1
 from engine import zero_rule_solid as zsolid
 
 GROUND_FRAC = 0.02
@@ -25,12 +26,6 @@ def _suggestion(code, ok, confidence, uncertainty, evidence, parts="", status=No
         "uncertainty": list(uncertainty), "evidence": evidence,
         "parts": parts,
     }
-
-
-def _selected_bearing(metrics):
-    horizontal = [m for m in metrics if m.get("finite") and m.get("horizontal_plate")]
-    horizontal.sort(key=lambda m: (m.get("horizontal_area", 0.0), m.get("height_hi", 0.0)), reverse=True)
-    return horizontal[0] if horizontal else None
 
 
 def _fallback_box_gap(a, b):
@@ -63,7 +58,8 @@ def _union_find_groups(nodes, edges):
 
 def analyze_l2(metrics, parts=None, bvh_cache=None):
     suggestions = []
-    bearing = _selected_bearing(metrics)
+    bearing, _bearing_clusters, _cluster_tol = zl1.select_bearing(
+        metrics, parts=parts, bvh_cache=bvh_cache)
     good = [m for m in metrics if m.get("finite") and m.get("height_lo") is not None]
     if not good:
         empty = {"parts": 0}
@@ -171,6 +167,24 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
             pair_cache[key] = out
         return out
 
+    def surfaces_contact(label_a, label_b):
+        """Rotation-invariant contact predicate for the support graph.
+
+        The AABB gap is only a broad phase lower bound; a rotated pair can have
+        overlapping AABBs while its true surfaces are farther than the contact
+        tolerance.  Verify every candidate with the exact surface distance.
+        """
+        box_gap = _fallback_box_gap(metrics_by_label[label_a], metrics_by_label[label_b])
+        if box_gap > contact_tol:
+            return False
+        if parts is None or label_a not in parts_by_label or label_b not in parts_by_label:
+            return True
+        ba, bb = get_bvh(label_a), get_bvh(label_b)
+        if ba is None or bb is None:
+            return False
+        stats["queries"] += 1
+        return ba.any_within(bb, contact_tol)
+
     bearing_label = None if bearing is None else bearing["label"]
     # Touching horizontal plate fragments (e.g. a seam split into two parts)
     # form one composite bearing surface, so support/contact verdicts do not
@@ -184,7 +198,7 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
         while changed:
             changed = False
             for m in list(remaining):
-                if any(_fallback_box_gap(m, b) <= contact_tol for b in bearing_group):
+                if any(surfaces_contact(m["label"], b["label"]) for b in bearing_group):
                     bearing_group.append(m)
                     remaining.remove(m)
                     changed = True
@@ -194,12 +208,19 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
     if parts is not None:
         # Support assemblies: touching non-bearing parts anchored to the ground
         # are treated as one support chain (handles split legs/braces/beams).
-        # Assembly adjacency uses an AABB broad phase only; the final
-        # bearing contact itself is still verified with exact BVH geometry.
+        # AABB gap is a conservative broad phase; candidate adjacency edges are
+        # verified with exact triangle surface contact within contact_tol.
         edges = []
         for i, ma in enumerate(non_bearing):
             for mb in non_bearing[i + 1:]:
-                if _fallback_box_gap(ma, mb) <= contact_tol:
+                # With no bearing candidate structural checks are not applicable;
+                # keep the cheap broad-phase graph instead of paying exact
+                # contact queries for vessel-like meshes.
+                if bearing is None:
+                    linked = _fallback_box_gap(ma, mb) <= contact_tol
+                else:
+                    linked = surfaces_contact(ma["label"], mb["label"])
+                if linked:
                     edges.append((ma["label"], mb["label"]))
         groups = _union_find_groups([m["label"] for m in non_bearing], edges)
         support_groups = []
@@ -233,7 +254,7 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
         "support_structure",
         bool(support_groups) and bearing is not None,
         0.78 if auxiliary_parts else (0.84 if support_groups and bearing is not None else 0.35),
-        ["ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
+        ["ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed",
          "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
          "roles describe geometric relations only; design intent is not inferred"]
         + (["no horizontal bearing candidate; structural support roles are not applicable"] if bearing is None else []),
@@ -280,15 +301,10 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
             for box_gap, member, nearest in candidates:
                 if best is not None and box_gap > best[0]:
                     break
-                if best is not None and best[0] == 0.0:
-                    break
-                bound = contact_tol if best is None else min(contact_tol, best[0])
-                gap, method, exact = gap_between(member, nearest, upper_bound=bound)
+                gap, method, exact = gap_between(member, nearest, upper_bound=contact_tol)
                 if exact and (best is None or gap < best[0]
                               or (gap == best[0] and (member, nearest) < (best[2], best[3]))):
                     best = (gap, method, member, nearest)
-                    if gap == 0.0:
-                        break
             if best is None:
                 # disconnected: compute one exact gap for the nearest AABB pair
                 _, member, nearest = candidates[0]

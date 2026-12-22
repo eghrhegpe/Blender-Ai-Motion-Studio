@@ -16,6 +16,7 @@ THIN_ASPECT_MIN = 0.02
 HORIZONTAL_PLATE_MAX = 0.15
 THIN_WALL_RATIO_MIN = 0.015
 WALL_MAX_SAMPLES = 12
+COMPOSITE_CONTACT_FRAC = 0.01
 
 
 def _finite(value):
@@ -239,6 +240,112 @@ def _wall_thickness_stats(part, max_span, bvh_cache=None, label=None):
     }
 
 
+def _metric_box_gap(a, b):
+    total = 0.0
+    for k in range(3):
+        d = max(0.0, a["lo"][k] - b["hi"][k], b["lo"][k] - a["hi"][k])
+        total += d * d
+    return math.sqrt(total)
+
+
+def _label_order(label):
+    if isinstance(label, str) and label.startswith("part_"):
+        try:
+            return int(label.split("_", 1)[1])
+        except ValueError:
+            pass
+    return label
+
+
+def horizontal_plate_clusters(metrics, parts=None, bvh_cache=None):
+    """Group touching horizontal plates by exact surface contact, then rank.
+
+    A bearing surface may be split into tiles smaller than an unrelated beam.
+    The structural bearing is therefore the connected horizontal-surface
+    cluster with the largest summed horizontal area, not the largest single
+    plate.  Returns (clusters, contact_tolerance); each cluster carries its
+    selected primary label.
+    """
+    horizontal = [m for m in metrics
+                  if m.get("finite") and m.get("horizontal_plate")
+                  and m.get("height_lo") is not None]
+    if not horizontal:
+        return [], 0.0
+    scene_span = max((m.get("max_span") or 0.0) for m in metrics
+                     if m.get("finite") and m.get("height_lo") is not None)
+    contact_tol = max(1e-9, COMPOSITE_CONTACT_FRAC * scene_span)
+    bvh_cache = {} if bvh_cache is None else bvh_cache
+    parts_by_label = {}
+    if parts is not None:
+        for i, part in enumerate(parts):
+            parts_by_label[f"part_{i + 1}"] = part
+
+    def get_bvh(label):
+        if label in bvh_cache:
+            return bvh_cache[label]
+        part = parts_by_label.get(label)
+        tris = []
+        if part is not None:
+            verts = part.get("vertices") or []
+            for tri in part.get("triangles") or []:
+                if len(tri) == 3 and all(isinstance(i, int) and 0 <= i < len(verts) for i in tri):
+                    tris.append(tuple(tuple(float(x) for x in verts[i]) for i in tri))
+        bvh_cache[label] = gm.TriangleBVH(tris) if tris else None
+        return bvh_cache[label]
+
+    def touching(a, b):
+        if _metric_box_gap(a, b) > contact_tol:
+            return False
+        if parts is None:
+            return True
+        ba, bb = get_bvh(a["label"]), get_bvh(b["label"])
+        if ba is None or bb is None:
+            return False
+        return ba.any_within(bb, contact_tol)
+
+    parent = {m["label"]: m["label"] for m in horizontal}
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    for i, ma in enumerate(horizontal):
+        for mb in horizontal[i + 1:]:
+            if touching(ma, mb):
+                ra, rb = find(ma["label"]), find(mb["label"])
+                if ra != rb:
+                    parent[rb] = ra
+    groups = {}
+    for m in horizontal:
+        groups.setdefault(find(m["label"]), []).append(m)
+    clusters = []
+    for members in groups.values():
+        ordered = sorted(members, key=lambda m: (
+            -float(m.get("horizontal_area") or 0.0),
+            -float(m.get("height_hi") or 0.0), _label_order(m["label"])))
+        clusters.append({
+            "members": [m["label"] for m in ordered],
+            "selected": ordered[0]["label"],
+            "total_horizontal_area": round(sum(float(m.get("horizontal_area") or 0.0)
+                                               for m in ordered), 4),
+            "top_z": round(max(float(m.get("height_hi") or 0.0) for m in ordered), 6),
+            "part_count": len(ordered),
+        })
+    clusters.sort(key=lambda c: (-c["total_horizontal_area"], -c["top_z"],
+                                 _label_order(c["members"][0])))
+    return clusters, contact_tol
+
+
+def select_bearing(metrics, parts=None, bvh_cache=None):
+    """Return (primary_metric, cluster_list, contact_tolerance)."""
+    clusters, tol = horizontal_plate_clusters(metrics, parts=parts, bvh_cache=bvh_cache)
+    if not clusters:
+        return None, [], tol
+    by_label = {m["label"]: m for m in metrics if m.get("finite")}
+    primary = by_label.get(clusters[0]["selected"])
+    return primary, clusters, tol
+
+
 def part_metrics(part, index, up=(0.0, 0.0, 1.0), bvh_cache=None):
     verts = part.get("vertices") or []
     up = _normalize_up(up)
@@ -443,16 +550,22 @@ def analyze_l1(parts, up=(0.0, 0.0, 1.0), bvh_cache=None):
     ))
 
     horizontal = [m for m in metrics if m["finite"] and m["horizontal_plate"]]
-    horizontal.sort(key=lambda m: (m["horizontal_area"], m["height_hi"]), reverse=True)
-    bearing = horizontal[0] if horizontal else None
+    horizontal.sort(key=lambda m: (_label_order(m["label"]),
+                                   -float(m.get("horizontal_area") or 0.0),
+                                   -float(m.get("height_hi") or 0.0)))
+    bearing, bearing_clusters, cluster_tol = select_bearing(metrics, parts=parts, bvh_cache=bvh_cache)
     suggestions.append(_suggestion(
         "bearing_surface", bearing is not None,
-        0.88 if len(horizontal) == 1 else (0.6 if horizontal else 0.2),
-        ["horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"]
+        0.88 if len(bearing_clusters) == 1 else (0.6 if bearing_clusters else 0.2),
+        ["horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area",
+         "cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered"]
         + ([] if bearing is not None else ["no horizontal plate candidate; bearing-surface check is not applicable"]),
         {
             "candidates": [{"part": m["label"], "area": round(m["horizontal_area"], 4),
                             "thickness": m["up_extent"], "top_z": m["height_hi"]} for m in horizontal],
+            "clusters": bearing_clusters,
+            "selection_basis": "largest connected horizontal cluster by summed horizontal_area, then top_z, then label order",
+            "cluster_contact_tolerance": round(cluster_tol, 6),
             "selected": None if bearing is None else bearing["label"],
             "selected_thickness": None if bearing is None else bearing["up_extent"],
         },

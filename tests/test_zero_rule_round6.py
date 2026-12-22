@@ -44,8 +44,9 @@ class ZeroRuleRound6Tests(unittest.TestCase):
         body_role = r6.role_signature(zsh.analyze_parts(rotated, up=up_body))
         fixed_role = r6.role_signature(zsh.analyze_parts(rotated, up=(0.0, 0.0, 1.0)))
         self.assertFalse(fixed_role == base_role)
-        # body-frame co-rotation still exposes an AABB broad-phase grouping blind spot at 45 deg
-        self.assertFalse(body_role == base_role)
+        # body-frame co-rotation keeps structural roles even at 45 deg once
+        # support adjacency and bearing contact use exact pairwise checks
+        self.assertEqual(body_role, base_role)
         Rz = rot_matrix(rz=math.radians(90))
         yaw_parts = transform_parts(base, matrix=Rz)
         self.assertEqual(r6.role_signature(zsh.analyze_parts(yaw_parts)), base_role)
@@ -69,7 +70,8 @@ class ZeroRuleRound6Tests(unittest.TestCase):
         self.assertGreater(rows["duplicate_faces_all_parts"]["non_manifold_edges"], 0)
         self.assertTrue(rows["decorative_cube_on_tabletop"]["passed"])
         self.assertTrue(rows["decorative_far_object"]["passed"])
-        self.assertFalse(rows["segmented_bearing_4_tiles_with_beam"]["role_preserved"])
+        self.assertTrue(rows["segmented_bearing_4_tiles_with_beam"]["passed"])
+        self.assertEqual(len(rows["segmented_bearing_4_tiles_with_beam"]["bearing_group"]), 4)
         self.assertTrue(rows["segmented_bearing_4_tiles_without_beam"]["passed"])
         self.assertTrue(rows["segmented_left_leg_4_touching_segments"]["passed"])
         self.assertTrue(out["tiny_gap_transition_ok"])

@@ -550,6 +550,39 @@ class TriangleBVH:
 
 
 
+    def any_within(self, other, threshold):
+        """True if any triangle pair has exact surface distance <= threshold.
+
+        Boolean contact predicated on an existence witness; unlike query() it
+        can stop at the first triangle pair inside the tolerance, which makes
+        exact support-adjacency checks cheap for genuinely touching parts.
+        """
+        if not self.tris or not other.tris or threshold < 0.0:
+            return False
+        stack = [(self.root, other.root)]
+        while stack:
+            a, b = stack.pop()
+            if _bbox_dist(a.lo, a.hi, b.lo, b.hi) > threshold:
+                continue
+            if a.items is not None and b.items is not None:
+                for i in a.items:
+                    for j in b.items:
+                        if triangle_triangle_distance(self.tris[i], other.tris[j])["distance"] <= threshold:
+                            return True
+            elif a.items is not None:
+                stack.append((a, b.left))
+                stack.append((a, b.right))
+            elif b.items is not None:
+                stack.append((a.left, b))
+                stack.append((a.right, b))
+            else:
+                stack.append((a.left, b.left))
+                stack.append((a.left, b.right))
+                stack.append((a.right, b.left))
+                stack.append((a.right, b.right))
+        return False
+
+
     def nearest_point(self, point):
         """Exact nearest point on any triangle; returns (distance, point, tri_index)."""
         if not self.tris:

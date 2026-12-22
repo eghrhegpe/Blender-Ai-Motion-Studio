@@ -21,12 +21,12 @@
 
 | 缺陷 | 课程 | 期望关系 | 结论 | 触发建议 | 耗时 ms |
 | --- | --- | --- | --- | --- | ---: |
-| `chair-thin-seat` | chair | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 15.7238 |
-| `chair-leg-detached` | chair | `part_connection` | 拦截 | `part_connection` | 13.7265 |
-| `desk-thin-top` | desk | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 15.4987 |
-| `desk-floating-top` | desk | `part_connection` | 拦截 | `part_connection` | 12.9452 |
-| `nightstand-thin-top` | nightstand | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 6.2111 |
-| `nightstand-floating-top` | nightstand | `part_connection` | 拦截 | `part_connection` | 6.9925 |
+| `chair-thin-seat` | chair | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 16.5366 |
+| `chair-leg-detached` | chair | `part_connection` | 拦截 | `part_connection` | 15.0283 |
+| `desk-thin-top` | desk | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 22.0867 |
+| `desk-floating-top` | desk | `part_connection` | 拦截 | `part_connection` | 17.4079 |
+| `nightstand-thin-top` | nightstand | `local_thickness` | 拦截 | `local_thickness`、`local_wall_thickness` | 37.545 |
+| `nightstand-floating-top` | nightstand | `part_connection` | 拦截 | `part_connection` | 37.9575 |
 
 ## 合法变体与控制组
 
@@ -55,8 +55,8 @@
 - `base_geometry_health`：mode=`shadow`，blocking=`False`，confidence=0.95，uncertainty=finite/degenerate checks; manifoldness is reported via edge incidence, not auto-failed
 - `local_thickness`：mode=`shadow`，blocking=`False`，confidence=0.78，uncertainty=PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate
 - `local_wall_thickness`：mode=`shadow`，blocking=`False`，confidence=0.72，uncertainty=ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional
-- `bearing_surface`：mode=`shadow`，blocking=`False`，confidence=0.88，uncertainty=horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking
-- `support_structure`：mode=`shadow`，blocking=`False`，confidence=0.84，uncertainty=ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed；parts beyond 2x bearing extent are reported as auxiliary, not treated as supports；roles describe geometric relations only; design intent is not inferred
+- `bearing_surface`：mode=`shadow`，blocking=`False`，confidence=0.88，uncertainty=horizontal plate heuristic (thin along up vs horizontal radial span); touching horizontal plates are grouped by exact surface contact and ranked by summed horizontal area；cluster selection is limited to horizontal candidates; vertical or sloped bearing surfaces are not considered
+- `support_structure`：mode=`shadow`，blocking=`False`，confidence=0.84，uncertainty=ground contact along up + exact surface-contact adjacency (AABB only as broad phase); hidden internal supports may be missed；parts beyond 2x bearing extent are reported as auxiliary, not treated as supports；roles describe geometric relations only; design intent is not inferred
 - `grounding`：mode=`shadow`，blocking=`False`，confidence=0.86，uncertainty=checks primary support assembly bottom heights only; does not inspect local foot faces；distant auxiliary parts are excluded from ground reference and listed in evidence
 - `part_connection`：mode=`shadow`，blocking=`False`，confidence=0.84，uncertainty=exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy；far gaps may be intentional decorative clearance; intent is not inferred
 

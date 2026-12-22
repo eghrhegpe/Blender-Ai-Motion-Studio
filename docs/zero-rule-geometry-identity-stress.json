@@ -6,11 +6,11 @@
  "blocking": false,
  "base_root": "/tmp/zero_round4",
  "tested_code_sha256": {
-  "engine/zero_rule_l1.py": "36440374cfbf9bd60db23d5e50c877210270ed7b138313706070925d4915f49f",
-  "engine/zero_rule_l2.py": "a8b303cf37e78634102906971bd457a87e24e73af9f53f6138d1f858042d8843",
+  "engine/zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
+  "engine/zero_rule_l2.py": "f012db163c0f107f7c80da65f26789a434a4f3ac21ee449485a86d0462467b4a",
   "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
   "scripts/zero_rule_shadow.py": "990388dc88efabf8398f1e82868d58bfb11f6736ba0aacce2cc06bb12be3b84b",
-  "scripts/zero_rule_geometry_identity_stress.py": "35be1540e909b506e0e84382044dbb9b6acb5e812ce3e76a5880391c87d13ee1"
+  "scripts/zero_rule_geometry_identity_stress.py": "cf401077fba693c4f2e96c9b9775bc48c04687ccc4969cd3fcb5d5f257848450"
  },
  "forbidden_token_hits": [],
  "valid_states": [
@@ -187,7 +187,7 @@
     "triangles_after": 144,
     "analyzed_parts_before": 4,
     "analyzed_parts_after": 4,
-    "elapsed_ms": 12.242,
+    "elapsed_ms": 14.866,
     "changes": []
    },
    {
@@ -201,7 +201,7 @@
     "triangles_after": 192,
     "analyzed_parts_before": 4,
     "analyzed_parts_after": 4,
-    "elapsed_ms": 9.624,
+    "elapsed_ms": 12.977,
     "changes": []
    },
    {
@@ -215,7 +215,7 @@
     "triangles_after": 2420,
     "analyzed_parts_before": 4,
     "analyzed_parts_after": 4,
-    "elapsed_ms": 52.34,
+    "elapsed_ms": 58.577,
     "changes": []
    },
    {
@@ -229,7 +229,7 @@
     "triangles_after": 432,
     "analyzed_parts_before": 6,
     "analyzed_parts_after": 6,
-    "elapsed_ms": 19.812,
+    "elapsed_ms": 20.369,
     "changes": []
    },
    {
@@ -243,7 +243,7 @@
     "triangles_after": 576,
     "analyzed_parts_before": 6,
     "analyzed_parts_after": 6,
-    "elapsed_ms": 18.668,
+    "elapsed_ms": 19.067,
     "changes": []
    },
    {
@@ -257,7 +257,7 @@
     "triangles_after": 912,
     "analyzed_parts_before": 8,
     "analyzed_parts_after": 8,
-    "elapsed_ms": 36.884,
+    "elapsed_ms": 114.567,
     "changes": []
    },
    {
@@ -271,7 +271,7 @@
     "triangles_after": 1216,
     "analyzed_parts_before": 8,
     "analyzed_parts_after": 8,
-    "elapsed_ms": 27.508,
+    "elapsed_ms": 77.177,
     "changes": []
    },
    {
@@ -285,7 +285,7 @@
     "triangles_after": 600,
     "analyzed_parts_before": 4,
     "analyzed_parts_after": 4,
-    "elapsed_ms": 18.699,
+    "elapsed_ms": 231.594,
     "changes": []
    },
    {
@@ -299,7 +299,7 @@
     "triangles_after": 800,
     "analyzed_parts_before": 4,
     "analyzed_parts_after": 4,
-    "elapsed_ms": 17.928,
+    "elapsed_ms": 96.086,
     "changes": []
    },
    {
@@ -313,7 +313,7 @@
     "triangles_after": 14172,
     "analyzed_parts_before": 4,
     "analyzed_parts_after": 4,
-    "elapsed_ms": 570.263,
+    "elapsed_ms": 623.618,
     "changes": []
    },
    {
@@ -327,7 +327,7 @@
     "triangles_after": 18896,
     "analyzed_parts_before": 4,
     "analyzed_parts_after": 4,
-    "elapsed_ms": 537.885,
+    "elapsed_ms": 566.13,
     "changes": []
    },
    {
@@ -341,7 +341,7 @@
     "triangles_after": 360,
     "analyzed_parts_before": 6,
     "analyzed_parts_after": 6,
-    "elapsed_ms": 26.05,
+    "elapsed_ms": 37.377,
     "changes": []
    },
    {
@@ -355,7 +355,7 @@
     "triangles_after": 480,
     "analyzed_parts_before": 6,
     "analyzed_parts_after": 6,
-    "elapsed_ms": 21.372,
+    "elapsed_ms": 38.852,
     "changes": []
    }
   ],
@@ -406,12 +406,8 @@
      0.0,
      0.7071067811865476
     ],
-    "co_rotated_role_preserved": false,
-    "co_rotated_changes": [
-     "bearing_group",
-     "relations",
-     "supports"
-    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
     "fixed_world_up_role_preserved": false,
     "fixed_world_up_changes": [
      "bearing",
@@ -472,11 +468,8 @@
      -0.7071067811865475,
      0.7071067811865476
     ],
-    "co_rotated_role_preserved": false,
-    "co_rotated_changes": [
-     "relations",
-     "supports"
-    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
     "fixed_world_up_role_preserved": false,
     "fixed_world_up_changes": [
      "bearing",
@@ -509,11 +502,8 @@
      0.0,
      0.7071067811865476
     ],
-    "co_rotated_role_preserved": false,
-    "co_rotated_changes": [
-     "relations",
-     "supports"
-    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
     "fixed_world_up_role_preserved": false,
     "fixed_world_up_changes": [
      "bearing",
@@ -574,11 +564,8 @@
      -0.7071067811865475,
      0.7071067811865476
     ],
-    "co_rotated_role_preserved": false,
-    "co_rotated_changes": [
-     "relations",
-     "supports"
-    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
     "fixed_world_up_role_preserved": false,
     "fixed_world_up_changes": [
      "bearing",
@@ -899,11 +886,8 @@
      0.0,
      0.7071067811865476
     ],
-    "co_rotated_role_preserved": false,
-    "co_rotated_changes": [
-     "bearing_group",
-     "supports"
-    ],
+    "co_rotated_role_preserved": true,
+    "co_rotated_changes": [],
     "fixed_world_up_role_preserved": false,
     "fixed_world_up_changes": [
      "bearing",
@@ -956,7 +940,7 @@
     }
    }
   ],
-  "co_rotated_passed": 13,
+  "co_rotated_passed": 18,
   "co_rotated_total": 18,
   "fixed_world_tilt_preserved": 0,
   "fixed_world_tilt_total": 12,
@@ -1054,40 +1038,35 @@
    {
     "case": "segmented_bearing_4_tiles_with_beam",
     "expected_role_preserved": true,
-    "role_preserved": false,
-    "passed": false,
+    "role_preserved": true,
+    "passed": true,
     "structural_status": {
      "bearing_surface": "pass",
      "support_structure": "pass",
      "part_connection": "pass",
      "grounding": "pass"
     },
-    "bearing_selected": "part_7",
+    "bearing_selected": "part_1",
     "bearing_group": [
-     "part_7"
+     "part_1",
+     "part_2",
+     "part_3",
+     "part_4"
     ],
     "support_groups": [
      {
-      "part": "part_1+part_2+part_3+part_4+part_5+part_6",
+      "part": "part_5+part_6+part_7",
       "members": [
-       "part_1",
-       "part_2",
-       "part_3",
-       "part_4",
        "part_5",
-       "part_6"
+       "part_6",
+       "part_7"
       ],
       "bottom_z": 0.0,
-      "top_z": 1.2
+      "top_z": 1.0
      }
     ],
-    "changes": [
-     "bearing",
-     "bearing_group",
-     "relations",
-     "supports"
-    ],
-    "note": "每个分段桌面面积小于横梁单件面积；主承载面在合成板分组前被选出"
+    "changes": [],
+    "note": "4 块分段桌面单块小于横梁，但合成承载面总面积更大；主承载面选为 4 块合成组（tile source index 独立重编号，结构角色语义保持）"
    },
    {
     "case": "segmented_bearing_4_tiles_without_beam",
@@ -1405,12 +1384,12 @@
     "passed": true
    }
   ],
-  "passed": 13,
+  "passed": 14,
   "total": 14,
   "duplicate_face_wall_trust_degraded": true,
-  "segmented_bearing_role_preserved": false,
+  "segmented_bearing_role_preserved": true,
   "tiny_gap_transition_ok": true,
   "contact_tolerance": 0.028355,
-  "role_preservation_rate": 0.8333
+  "role_preservation_rate": 1.0
  }
 }
