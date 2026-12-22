@@ -46,6 +46,19 @@ class MoveListTests(unittest.TestCase):
         self.assertIn("&lt;b&gt;压扁&lt;/b&gt;", html)
         self.assertNotIn("<b>压扁</b>", html)
 
+    def test_dynamic_dialog_leaves_step_rows_for_the_data_bundle(self):
+        html = presentation.moves_dialog_html([], [], dynamic=True)
+        self.assertIn('id="movesDialog"', html)
+        self.assertIn('id="movesKicker">按键速查</span>', html)
+        self.assertNotIn('class="move-row"', html)
+        self.assertNotIn('class="moves-chapter"', html)
+        for ident in ("movePractice", "practiceTitle", "practiceRail", "practicePrompt",
+                      "practiceFeedback", "practiceHint", "practiceReset", "practiceExit",
+                      "practiceManual", "practiceWatch", "practiceNext"):
+            self.assertIn(f'id="{ident}"', html, ident)
+        for token in ("hydrateLessonUi", "data.steps", "data.chapters"):
+            self.assertIn(token, (ENGINE / "hydrate.js").read_text(encoding="utf8"), token)
+
     def test_invalid_step_chapter_fails_loudly(self):
         with self.assertRaises(ValueError):
             presentation.moves_dialog_html(

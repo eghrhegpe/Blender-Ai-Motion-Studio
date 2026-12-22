@@ -48,17 +48,25 @@ def _chapter_title(chapters, index):
 
 
 def viewer_document(*, title, chapters, steps, at, lengths, start_hint, layout_id,
-                    layout_fp, head="", body_scripts="", error_panel=False):
-    """Assemble the shared viewer markup around a course-specific payload/scripts."""
+                    layout_fp, head="", body_scripts="", error_panel=False, hydrate=False):
+    """Assemble the shared viewer markup around a course-specific payload/scripts.
+
+    With ``hydrate=True`` the step navigation (aside timeline + moves dialog rows) is left
+    empty; the split player renders it from ``window.MOTION_LESSON_DATA`` at boot so step
+    text is stored once, in the data file.  Offline/standalone pages keep static rows.
+    """
     rows = []
-    for i, step in enumerate(steps):
-        if i == 0 or step["chapter"] != steps[i - 1]["chapter"]:
-            chapter = step["chapter"]
-            rows.append(f"<h2>0{chapter + 1}　{escape(_chapter_title(chapters, chapter))}</h2>")
-        rows.append(
-            f'<button data-at="{at[i]}" data-d="{lengths[i]}"><span>{escape(step["title"])}</span>'
-            f'<small>{escape(str(step["keys"]).replace("Enter", "回车"))}</small></button>'
-        )
+    if not hydrate:
+        for i, step in enumerate(steps):
+            if i == 0 or step["chapter"] != steps[i - 1]["chapter"]:
+                chapter = step["chapter"]
+                rows.append(f"<h2>0{chapter + 1}　{escape(_chapter_title(chapters, chapter))}</h2>")
+            rows.append(
+                f'<button data-at="{at[i]}" data-d="{lengths[i]}"><span>{escape(step["title"])}</span>'
+                f'<small>{escape(str(step["keys"]).replace("Enter", "回车"))}</small></button>'
+            )
+    moves_html = (presentation.moves_dialog_html([], [], dynamic=True) if hydrate
+                  else presentation.moves_dialog_html(steps, chapters))
     error = ""
     if error_panel:
         error = (
@@ -105,7 +113,7 @@ def viewer_document(*, title, chapters, steps, at, lengths, start_hint, layout_i
         '<div class="controls"><div class="step-actions" role="group" aria-label="步骤控制">'
         '<button id="prev">上一步</button><button id="replay">重播本步</button><button id="nextstep">下一步</button></div>'
         '<button id="movesToggle" type="button" aria-haspopup="dialog" aria-controls="movesDialog">出招表</button></div>\n'
-        '</div>\n' + presentation.moves_dialog_html(steps, chapters) + '\n'
+        '</div>\n' + moves_html + '\n'
         '<aside>' + "".join(rows) + '</aside>\n'
         '<footer>空格播放或暂停　·　' + escape(start_hint) +
         '　·　左右方向键逐帧查看，黄色提示目标边，橙色为当前选区　·　视频为操作模拟，片尾材质仅供预览</footer></main>\n'
@@ -186,7 +194,7 @@ const problem=lessonProblem(data)
 if(problem){viewerFail(problem);return}
 let geometry
 try{geometry=data.geometry.length===4?restoreGeometry(data.geometry):data.geometry}
-catch(error){viewerFail('课程数据几何池无效。');return}''' + geometry_pool.HYDRATE_JS)
+catch(error){viewerFail('课程数据几何池无效。');return}''' + geometry_pool.HYDRATE_JS + _read("hydrate.js"))
     return "(function(){\n" + player_runtime_js(
         setup_js=setup, stops_js="data.stops", total_js="data.total") + "\n})();\n"
 

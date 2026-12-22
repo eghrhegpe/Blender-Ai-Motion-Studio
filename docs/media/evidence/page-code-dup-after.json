@@ -1,0 +1,272 @@
+{
+  "page": "learn/goblet/index.html",
+  "target": {
+    "path": "learn/goblet/index.html",
+    "bytes": 4213,
+    "chars": 3444,
+    "lines": 27,
+    "nonempty_lines": 27,
+    "sha256": "a29dab7edb3f66707b3245a2e118351f0e8e53a4a88ff7bee014403a8939057b",
+    "style_sha256": "",
+    "sections": {
+      "head_nostyle": {
+        "chars": 1133,
+        "share": 0.32897793263646924
+      },
+      "style": {
+        "chars": 0,
+        "share": 0.0
+      },
+      "header": {
+        "chars": 988,
+        "share": 0.2868757259001161
+      },
+      "main": {
+        "chars": 904,
+        "share": 0.26248548199767713
+      },
+      "footer": {
+        "chars": 306,
+        "share": 0.08885017421602788
+      }
+    },
+    "section_self_coverage_K24": {
+      "head_nostyle": 0.43601059135039716,
+      "header": 0.4089068825910931,
+      "main": 0.084070796460177,
+      "footer": 0.0
+    }
+  },
+  "self": {
+    "line_duplication": {
+      "nonempty_lines": 27,
+      "distinct_lines": 27,
+      "lines_with_extra_copies": 0,
+      "extra_line_copies": 0,
+      "extra_line_share": 0.0,
+      "examples": []
+    },
+    "ngram_self_coverage": {
+      "16": 0.44831591173054586,
+      "24": 0.35627177700348434,
+      "32": 0.2883275261324042,
+      "48": 0.20180023228803717,
+      "64": 0.13821138211382114,
+      "96": 0.05807200929152149,
+      "128": 0.0
+    },
+    "longest_repeated_substring": {
+      "chars": 100,
+      "sample": "=\"https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/learn/goblet/index.html\">\n<meta property=\"og:"
+    }
+  },
+  "cross_page": {
+    "k": 24,
+    "coverage": {
+      "16": 0.8304297328687572,
+      "24": 0.7447735191637631,
+      "32": 0.7288037166085947,
+      "48": 0.7186411149825784
+    },
+    "unique_chars": 879,
+    "unique_share": 0.25522648083623695,
+    "unique_runs": [
+      {
+        "offset": 178,
+        "chars": 5,
+        "text": "在线跟练："
+      },
+      {
+        "offset": 262,
+        "chars": 43,
+        "text": "高脚花器（薄壳版） 在线跟练：当前版本 V3，35 步 5 章；播放器上方可切换已发布"
+      },
+      {
+        "offset": 565,
+        "chars": 5,
+        "text": "在线跟练："
+      },
+      {
+        "offset": 650,
+        "chars": 43,
+        "text": "高脚花器（薄壳版） 在线跟练：当前版本 V3，35 步 5 章；播放器上方可切换已发布"
+      },
+      {
+        "offset": 2234,
+        "chars": 101,
+        "text": "learn-page\">\n<h1 class=\"learn-title\">在线跟练 · 高脚花器（薄壳版）</h1><nav class=\"learn-bar\" aria-label=\"在线跟练课程切换"
+      },
+      {
+        "offset": 2397,
+        "chars": 654,
+        "text": "← 课程详情</a><div class=\"learn-current\"><span class=\"small\">当前学习</span><strong>高脚花器（薄壳版）</strong><span class=\"small\">V3 · 35 步 · 5 章</span></div><div class=\"learn-prevnext\"><span>没有上一门在线课程</span><span>没有下一门在线课程</span></div><details class=\"learn-picker\"><summary>切换课程 <small>1 门在线可用</small></summary><ul class=\"learn-picker-list\"><li><span aria-current=\"page\">高脚花器（薄壳版） · 当前</span></li></ul></details></nav><iframe class=\"learn-frame\" src=\"../../practice/goblet/index.html\" title=\"《高脚花器（薄壳版）》在线跟练\" loading=\"eager\" allow=\"autoplay; fullscreen\" allowfullscreen></iframe><p class=\"small learn-hint\">播放器内可查看真实几何变化、线框与时间线；这里只列出已通过资产校验的已发布课程。离线包与工程文件在 <a href=\"../"
+      },
+      {
+        "offset": 3079,
+        "chars": 28,
+        "text": "#releases\">课程详情 · 课程文件</a> 中"
+      }
+    ],
+    "section_coverage": {
+      "head_nostyle": 0.9152691968225949,
+      "style": 1.0,
+      "header": 1.0,
+      "main": 0.09955752212389381,
+      "footer": 1.0
+    },
+    "top_matches": [
+      {
+        "page": "practice/skirt/index.html",
+        "coverage": 0.6556562408652441
+      },
+      {
+        "page": "practice/bow/index.html",
+        "coverage": 0.6550716164864074
+      },
+      {
+        "page": "practice/chair/index.html",
+        "coverage": 0.6550716164864074
+      },
+      {
+        "page": "practice/cup/index.html",
+        "coverage": 0.6550716164864074
+      },
+      {
+        "page": "practice/desk/index.html",
+        "coverage": 0.6550716164864074
+      },
+      {
+        "page": "practice/lamp/index.html",
+        "coverage": 0.6550716164864074
+      }
+    ]
+  },
+  "inline_style": {
+    "pages": 51,
+    "pages_with_inline_style": 1,
+    "distinct_inline_styles": 1,
+    "largest_style_chars": 10118,
+    "largest_style_pages": 1,
+    "largest_style_gzip_bytes": 2685,
+    "html_bytes": 918154,
+    "inline_style_bytes": 10118,
+    "inline_style_share": 0.011019937831779854,
+    "html_gzip_bytes": 328670,
+    "externalized_gzip_bytes": 328646,
+    "externalized_gzip_saving_bytes": 24,
+    "externalized_gzip_saving_share": 7.302157178933276e-05
+  },
+  "closure": {
+    "files": [
+      {
+        "path": "_viewer/900815626297/player.js",
+        "bytes": 52455,
+        "role": "code",
+        "direct_ref_pages": 1
+      },
+      {
+        "path": "_viewer/900815626297/viewer.css",
+        "bytes": 15348,
+        "role": "code",
+        "direct_ref_pages": 1
+      },
+      {
+        "path": "learn/goblet/index.html",
+        "bytes": 4213,
+        "role": "target",
+        "direct_ref_pages": 0
+      },
+      {
+        "path": "practice/goblet/cover.jpg",
+        "bytes": 143403,
+        "role": "media_or_other",
+        "direct_ref_pages": 1
+      },
+      {
+        "path": "practice/goblet/index.html",
+        "bytes": 6178,
+        "role": "code",
+        "direct_ref_pages": 1
+      },
+      {
+        "path": "practice/goblet/lesson.data.js",
+        "bytes": 7532502,
+        "role": "code",
+        "direct_ref_pages": 1
+      },
+      {
+        "path": "practice/goblet/lesson.mp4",
+        "bytes": 11281638,
+        "role": "media_or_other",
+        "direct_ref_pages": 1
+      },
+      {
+        "path": "site.css",
+        "bytes": 35281,
+        "role": "code",
+        "direct_ref_pages": 50
+      }
+    ],
+    "edges": [
+      {
+        "from": "learn/goblet/index.html",
+        "to": "practice/goblet/index.html",
+        "kind": "document"
+      },
+      {
+        "from": "learn/goblet/index.html",
+        "to": "site.css",
+        "kind": "stylesheet"
+      },
+      {
+        "from": "practice/goblet/index.html",
+        "to": "practice/goblet/lesson.data.js",
+        "kind": "script"
+      },
+      {
+        "from": "practice/goblet/index.html",
+        "to": "_viewer/900815626297/player.js",
+        "kind": "script"
+      },
+      {
+        "from": "practice/goblet/index.html",
+        "to": "_viewer/900815626297/viewer.css",
+        "kind": "stylesheet"
+      },
+      {
+        "from": "practice/goblet/index.html",
+        "to": "practice/goblet/lesson.mp4",
+        "kind": "media"
+      },
+      {
+        "from": "practice/goblet/index.html",
+        "to": "practice/goblet/cover.jpg",
+        "kind": "media"
+      }
+    ],
+    "missing": [],
+    "target_bytes": 4213,
+    "code_bytes": 7645977,
+    "referenced_code_bytes": 7641764,
+    "referenced_code_share": 0.9994489912799894,
+    "closure_to_target_ratio": 1814.853311179682,
+    "media_bytes": 11425041,
+    "shared_assets": [
+      {
+        "path": "site.css",
+        "bytes": 35281,
+        "direct_ref_pages": 50,
+        "logical_bytes": 1764050,
+        "saved_bytes": 1728769,
+        "saved_share": 0.98
+      }
+    ]
+  },
+  "semantic": null,
+  "site_wide": {
+    "pages": 51,
+    "html_chars": 661989,
+    "cross_page_duplicated_chars": 285127,
+    "cross_page_duplicated_share": 0.4307125949222721
+  }
+}

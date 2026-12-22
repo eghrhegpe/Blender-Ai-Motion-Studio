@@ -43,6 +43,7 @@ window.MOTION_LESSON_DATA = {
 | 文件 | 职责 |
 | --- | --- |
 | `engine/viewer_shell.py` | 共享播放器壳：主题/布局/偏好 CSS、HTML 结构、`player_runtime_js()`、带 schema/池校验的 `split_player_js()`、`lesson_data_js()` |
+| `engine/hydrate.js` | split 播放器启动时从 `lesson.data.js` 生成 `<aside>` 步骤时间线与出招表章节/行（`hydrateLessonUi(data)`）；`viewer_document(hydrate=True)` 只输出空容器与对话框骨架，步骤文案不在 HTML 里重复存储 |
 | `engine/viewer_split.py` | 从旧 monolithic HTML 提取 geometry/stops/步骤/章节；调用纯 Python `scene.py` 编译历史课程源的 `keys/hints`（不启动 Blender）；`validate_lesson_data()`；`player_assets()` 与 `derive_split()` |
 | `engine/geometry_pool.py` | geometry pool 编码/解码；`read_stored_geometry()` 保留原始存储形式，供拆分器复用压缩池 |
 | `scripts/split_viewer.py` | 单课程 CLI：按 `course_sha256` 定位历史课程源（先查当前文件，再 `git log --all`），输出 Pages 风格目录与 `manifest.json` |
@@ -55,7 +56,7 @@ window.MOTION_LESSON_DATA = {
 2. `site_build.py` 对每个 `ready` 课程：
    - 读取已发布 `index.html`，从当前课程 JSON 或 git 历史中找到与本版本 `inputs.course_sha256` 完全一致的课程源；
    - 用 `scene.py` 编译控件表并在 Python 内交叉校验每一步标题/按键/章节与旧 HTML 一致；
-   - 输出 `practice/<id>/index.html`（最新播放器壳）、`practice/<id>/lesson.data.js`（版本化数据）、共享 `_viewer/<fingerprint>/{viewer.css,player.js}`（整个站点只存一份）；
+   - 输出 `practice/<id>/index.html`（最新播放器壳）、`practice/<id>/lesson.data.js`（版本化数据）、共享 `_viewer/<fingerprint>/{viewer.css,player.js}`（整个站点只存一份）；`practice/<id>/index.html` 中的 `<aside>` 与出招表只保留空容器/骨架，步骤行由 `player.js` 启动时从 `lesson.data.js` 生成（`hydrateLessonUi`），同一份步骤文案不再在 HTML 与数据文件各存一遍；离线 monolithic 页仍保留静态步骤行。
    - `lesson.mp4` / `cover.jpg` 原样复制，保持 SHA-256 不变。
 3. `site-manifest.json` 额外记录 `split.<id> = {state, fingerprint, source, data_bytes, steps}`；若某门课提取失败，则 `state=fallback` 并继续复制原 monolithic 页面，保证构建仍可用。
 

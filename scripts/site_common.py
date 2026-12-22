@@ -10,7 +10,7 @@ import re
 from urllib.parse import quote
 
 import course_library as library  # noqa: E402  (scripts/ is on sys.path via site_build)
-from site_styles import STYLE
+from site_styles import SITE_CSS
 
 
 MARKER = "<!-- Motion Studio site_build.py -->"
@@ -119,7 +119,7 @@ def render_shell(plan, out, title, body, source=None, description=None, noindex=
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(doc_title)}</title>
 {head_html}
-<style>{STYLE}</style>
+<link rel="stylesheet" href="{root_rel}{SITE_CSS}">
 </head>
 <body>
 <header class="top"><a class="brand" href="{root_rel}index.html">{escape(site_title)}</a>{nav_html(plan, out)}</header>

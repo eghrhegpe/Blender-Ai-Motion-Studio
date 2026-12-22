@@ -39,7 +39,7 @@ import course_library as library  # noqa: E402  (lives beside this script)
 import mirror_budget  # noqa: E402
 import releases_index  # noqa: E402  (validates releases.index.json)
 import presentation  # noqa: E402  (pure-stdlib Presentation System registry)
-from site_styles import STYLE  # noqa: E402  (static stylesheet resource)
+from site_styles import SITE_CSS, STYLE  # noqa: E402  (static stylesheet resource)
 from site_common import (  # noqa: E402  (shared rendering primitives)
     MARKER,
     COVER_EXTS,
@@ -851,6 +851,7 @@ def render_redirect(plan, out, target_out):
                 break
     target_title = target_title or target_out
     href = rel_url(out, target_out)
+    root_rel = "../" * out.count("/")
     canonical = f"{plan.base_url}/{target_out}" if plan.base_url else href
     lang = manifest.get("lang", "zh-CN")
     return f"""<!doctype html>
@@ -863,7 +864,7 @@ def render_redirect(plan, out, target_out):
 <meta name="robots" content="noindex,follow">
 <link rel="canonical" href="{escape(canonical, quote=True)}">
 <meta http-equiv="refresh" content="0; url={escape(href, quote=True)}">
-<style>{STYLE}</style>
+<link rel="stylesheet" href="{root_rel}{SITE_CSS}">
 </head>
 <body>
 <main class="wide">
@@ -1226,6 +1227,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
         pages[from_out] = render_redirect(plan, from_out, to_out)
     pages["404.html"] = render_404(plan)
 
+    files[SITE_CSS] = (STYLE + "\n").encode("utf-8")
     for out, html in pages.items():
         if out in plan.assets or out in files:
             raise ValueError(f"output path collision: {out}")

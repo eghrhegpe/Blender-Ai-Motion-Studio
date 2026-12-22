@@ -136,48 +136,55 @@ def pace_options_html():
     return "".join(out)
 
 
-def moves_dialog_html(steps, chapters):
+def moves_dialog_html(steps, chapters, *, dynamic=False):
     """Viewer ``出招表`` dialog rendered from the existing control-table-derived step fields.
 
     ``steps`` are compiled lesson steps (``chapter``, ``title``, ``keys``, ``hints``);
     ``chapters`` are the course chapter rows.  No course JSON or new metadata is required.
+    With ``dynamic=True`` the chapter groups and step rows are left empty so a split viewer
+    can hydrate them from ``lesson.data.js`` instead of storing the same step text twice.
     """
-    titles = [item.get("title") if isinstance(item, dict) else str(item) for item in chapters]
-    grouped = [[] for _ in titles]
-    for index, step in enumerate(steps):
-        chapter = step.get("chapter")
-        if isinstance(chapter, bool) or not isinstance(chapter, int) or not 0 <= chapter < len(grouped):
-            raise ValueError("step chapter is outside the course chapter list")
-        grouped[chapter].append((index, step))
-    sections = []
-    for chapter, (title, members) in enumerate(zip(titles, grouped)):
-        rows = []
-        for index, step in members:
-            tokens = [token.strip().replace("Enter", "回车") for token in str(step.get("keys", "")).split("→") if token.strip()]
-            keys_html = "<i>→</i>".join(f"<kbd>{escape(token)}</kbd>" for token in tokens)
-            hints = [str(hint) for hint in (step.get("hints") or []) if str(hint).strip()]
-            hints_html = (f'<span class="move-hints">{escape(" → ".join(hints))}</span>'
-                          if hints else "")
-            step_title = str(step.get("title", ""))
-            rows.append(
-                f'<li class="move-item"><button type="button" class="move-row" data-step="{index}">'
-                f'<span class="move-no">{index + 1:02d}</span>'
-                f'<span class="move-copy"><strong>{escape(step_title)}</strong>{hints_html}</span>'
-                f'<span class="move-keys">{keys_html}</span></button>'
-                f'<button type="button" class="move-practice" data-practice="{index}" '
-                f'aria-label="跟练第 {index + 1} 步：{escape(step_title, quote=True)}">练</button></li>'
+    if dynamic:
+        titles, sections = [], []
+        kicker = "按键速查"
+    else:
+        titles = [item.get("title") if isinstance(item, dict) else str(item) for item in chapters]
+        grouped = [[] for _ in titles]
+        for index, step in enumerate(steps):
+            chapter = step.get("chapter")
+            if isinstance(chapter, bool) or not isinstance(chapter, int) or not 0 <= chapter < len(grouped):
+                raise ValueError("step chapter is outside the course chapter list")
+            grouped[chapter].append((index, step))
+        sections = []
+        for chapter, (title, members) in enumerate(zip(titles, grouped)):
+            rows = []
+            for index, step in members:
+                tokens = [token.strip().replace("Enter", "回车") for token in str(step.get("keys", "")).split("→") if token.strip()]
+                keys_html = "<i>→</i>".join(f"<kbd>{escape(token)}</kbd>" for token in tokens)
+                hints = [str(hint) for hint in (step.get("hints") or []) if str(hint).strip()]
+                hints_html = (f'<span class="move-hints">{escape(" → ".join(hints))}</span>'
+                              if hints else "")
+                step_title = str(step.get("title", ""))
+                rows.append(
+                    f'<li class="move-item"><button type="button" class="move-row" data-step="{index}">'
+                    f'<span class="move-no">{index + 1:02d}</span>'
+                    f'<span class="move-copy"><strong>{escape(step_title)}</strong>{hints_html}</span>'
+                    f'<span class="move-keys">{keys_html}</span></button>'
+                    f'<button type="button" class="move-practice" data-practice="{index}" '
+                    f'aria-label="跟练第 {index + 1} 步：{escape(step_title, quote=True)}">练</button></li>'
+                )
+            opened = " open" if chapter == 0 else ""
+            sections.append(
+                f'<details class="moves-chapter" data-chapter="{chapter}"{opened}>'
+                f'<summary><span class="moves-chapter-name">第{chapter + 1}章　{escape(str(title or ""))}</span>'
+                f'<small>{len(members)} 步</small></summary>'
+                f'<ol class="moves-list">{"".join(rows)}</ol></details>'
             )
-        opened = " open" if chapter == 0 else ""
-        sections.append(
-            f'<details class="moves-chapter" data-chapter="{chapter}"{opened}>'
-            f'<summary><span class="moves-chapter-name">第{chapter + 1}章　{escape(str(title or ""))}</span>'
-            f'<small>{len(members)} 步</small></summary>'
-            f'<ol class="moves-list">{"".join(rows)}</ol></details>'
-        )
+        kicker = f"按键速查 · {len(titles)} 章 · {len(steps)} 步"
     return (
         '<dialog id="movesDialog" class="moves-dialog" aria-labelledby="movesTitle">'
         '<div class="moves-head"><div>'
-        f'<span class="moves-kicker">按键速查 · {len(titles)} 章 · {len(steps)} 步</span>'
+        f'<span class="moves-kicker" id="movesKicker">{escape(kicker)}</span>'
         '<h2 id="movesTitle">出招表</h2></div>'
         '<button type="button" id="movesClose" aria-label="关闭出招表">关闭</button></div>'
         '<section id="movePractice" class="move-practice-panel" aria-labelledby="practiceTitle" hidden>'
@@ -202,6 +209,7 @@ def moves_dialog_html(steps, chapters):
         + "".join(sections) +
         '</div></dialog>'
     )
+
 
 def rate_options_html():
     out = []

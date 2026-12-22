@@ -130,9 +130,20 @@ class SiteVisualContractTest(SiteBuildCase):
             self.assertEqual(files["robots.txt"].decode("utf-8"),
                              "User-agent: *\nAllow: /\nSitemap: https://example.github.io/demo/sitemap.xml\n")
 
-            # theme variables: light scheme + print rules live in the single inline style block
-            self.assertIn("@media (prefers-color-scheme:light)", index)
-            self.assertIn("@media print", index)
+            # theme variables live in the single external stylesheet linked by every page
+            site_css = files["site.css"].decode("utf-8")
+            self.assertIn('<link rel="stylesheet" href="site.css">', index)
+            self.assertIn("@media (prefers-color-scheme:light)", site_css)
+            self.assertIn("@media print", site_css)
+            for rel, raw in files.items():
+                if not rel.endswith(".html"):
+                    continue
+                html = raw.decode("utf-8")
+                self.assertNotIn("<style>", html, rel)
+                link = re.search(r'<link rel="stylesheet" href="([^"]+)">', html)
+                self.assertIsNotNone(link, rel)
+                self.assertEqual(posixpath.normpath(posixpath.join(posixpath.dirname(rel), link.group(1))),
+                                 "site.css", rel)
             self.assertNotIn("<script", chair)
 
             # fixture without base_url / repository: no absolute extras, 404 still links home relatively
@@ -168,11 +179,12 @@ class SiteVisualContractTest(SiteBuildCase):
                           '<table><thead><tr><th>列一</th><th>列二</th></tr></thead>', guide)
             self.assertIn('<td data-label="列一">值一</td>', guide)
             self.assertIn('<td data-label="列二">很长的值二</td>', guide)
-            self.assertIn(".table-scroll td::before{content:attr(data-label)", guide)
-            self.assertIn("details.nav-more{position:static", guide)
+            css = files["site.css"].decode("utf-8")
+            self.assertIn(".table-scroll td::before{content:attr(data-label)", css)
+            self.assertIn("details.nav-more{position:static", css)
             self.assertIn('<div class="nav-docs">', guide)
-            self.assertIn("header.top details.nav-more{position:relative;margin:0;padding:0;border:0", guide)
-            self.assertIn("@media (max-width:980px)", guide)
+            self.assertIn("header.top details.nav-more{position:relative;margin:0;padding:0;border:0", css)
+            self.assertIn("@media (max-width:980px)", css)
 
             dev = files["dev/index.html"].decode("utf-8")
             self.assertIn('class="hub-head"', dev)
@@ -200,7 +212,7 @@ class SiteVisualContractTest(SiteBuildCase):
             self.assertIn('id="level-all"', courses)
             self.assertEqual(courses.count('class="course-card"'), courses.count('class="card-outcome"'))
             self.assertIn('class="card-cover fallback"', courses)
-            self.assertIn(".course-card .card-cover.fallback{aspect-ratio:auto", courses)
+            self.assertIn(".course-card .card-cover.fallback{aspect-ratio:auto", css)
 
 
 class PresentationPreviewThemeTest(unittest.TestCase):

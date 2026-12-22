@@ -55,8 +55,8 @@ class SiteHomeContractTest(SiteBuildCase):
         self.assertNotIn("个作品任务", index)
         self.assertIn('class="home-kicker"', index)
         # phone layout: featured courses and route recommendations become swipeable card strips
-        self.assertIn('.home-page .course-grid{display:flex;align-items:flex-start;', index)
-        self.assertIn('.home-page .course-card{flex:0 0 82%;scroll-snap-align:start}', index)
+        self.assertIn('.home-page .course-grid{display:flex;align-items:flex-start;', files["site.css"].decode("utf-8"))
+        self.assertIn('.home-page .course-card{flex:0 0 82%;scroll-snap-align:start}', files["site.css"].decode("utf-8"))
         featured_html = index[index.index('id="courses-showcase"'):index.index('id="teaching-difference"')]
         self.assertNotIn('loading="lazy"', featured_html)
         self.assertNotIn("<script", index)
@@ -147,8 +147,8 @@ class SiteHomeContractTest(SiteBuildCase):
             courses = files["courses/index.html"].decode("utf-8")
             self.assertIn("<h1>课程目录</h1>", courses)
             self.assertIn('class="paths-embed" id="paths"', courses)
-            self.assertIn('.path-mini-grid{display:flex;align-items:flex-start;', courses)
-            self.assertIn('.path-mini{flex:0 0 84%;scroll-snap-align:start}', courses)
+            self.assertIn('.path-mini-grid{display:flex;align-items:flex-start;', files["site.css"].decode("utf-8"))
+            self.assertIn('.path-mini{flex:0 0 84%;scroll-snap-align:start}', files["site.css"].decode("utf-8"))
             self.assertIn("家具入门线", courses)
             self.assertIn('<details class="paths-more"><summary>路线说明</summary>', courses)
             self.assertIn("先做椅子，再做办公桌。", courses)

@@ -1,8 +1,11 @@
 """Static-site CSS resource (extracted from site_build.py).
 
-Kept byte-for-byte identical to the previous inline STYLE constant so generated HTML
-remains unchanged. Edit styles here; page rendering lives in site_home/site_course/site_docs.
+Served once as ``site.css`` and linked from every generated page instead of being
+inlined into each HTML document. Edit styles here; page rendering lives in
+site_home/site_course/site_docs.
 """
+
+SITE_CSS = "site.css"
 
 STYLE = """
 :root{color-scheme:dark;--bg:#10171e;--panel:#0d1319;--surface:#141f27;--surface2:#121c23;--code:#1b2a33;--pre:#0d151b;--th:#16222b;--line:#24343e;--line2:#2a3a44;--fg:#e9f2f4;--soft:#c3d2d8;--muted:#8fa3ad;--faint:#7f949f;--link:#8ce4db;--accent:#f2a65a;--accent-soft:#3a2a1d;--lead:#37515b;--ok:#7fe0b0;--warn:#f2a65a;--bad:#f08a8a;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}

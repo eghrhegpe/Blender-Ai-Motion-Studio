@@ -175,8 +175,11 @@ class MethodSelectionTest(unittest.TestCase):
         # Mobile card layout: every data cell carries its column label and the narrow-screen CSS exists.
         for label in ("仓库对照", "实测操作量（课程源实时统计）", "何时选它", "何时不选（失效信号）"):
             self.assertIn(f'data-label="{label}"', page)
-        self.assertIn("@media(max-width:640px){.method-selection table", page)
-        self.assertIn(".method-selection tbody td::before{content:attr(data-label)", page)
+        css = self.pages["site.css"].decode("utf-8")
+        self.assertIn('<link rel="stylesheet" href="../../site.css">', page)
+        self.assertNotIn("<style>", page)
+        self.assertIn("@media(max-width:640px){.method-selection table", css)
+        self.assertIn(".method-selection tbody td::before{content:attr(data-label)", css)
 
     def test_invalid_selection_source_fails_closed(self):
         import tempfile
