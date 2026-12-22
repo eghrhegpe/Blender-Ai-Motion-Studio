@@ -124,10 +124,19 @@ jobs:
           fetch-depth: 0
           clean: false
 
-      - name: Set up Python 3.12
+      - name: Set up Python 3.12 (cache pip wheels)
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: pyproject.toml
+
+      - name: Cache Blender 5.2.5 Linux x64
+        id: blender_cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/blender-5.2.5-linux-x64
+          key: blender-5.2.5-linux-x64-${{ runner.os }}-v1
 
       - name: Install hosted course build toolchain
         shell: bash
@@ -143,11 +152,15 @@ jobs:
             libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libglx-mesa0 \
             libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 \
             libsm6 libice6 libxrandr2 libxcursor1 libxinerama1
-          TARBALL="$RUNNER_TEMP/blender.tar.xz"
-          curl -fsSL --retry 3 --retry-delay 5 -o "$TARBALL" "$BLENDER_URL"
-          echo "$BLENDER_SHA256  $TARBALL" | sha256sum -c -
-          sudo tar -xJf "$TARBALL" -C /opt
-          sudo ln -sf "/opt/blender-${BLENDER_VERSION}-linux-x64/blender" /usr/local/bin/blender
+          BLENDER_DIR="$HOME/.cache/blender-${BLENDER_VERSION}-linux-x64"
+          if [ ! -x "$BLENDER_DIR/blender" ]; then
+            TARBALL="$RUNNER_TEMP/blender.tar.xz"
+            curl -fsSL --retry 3 --retry-delay 5 -o "$TARBALL" "$BLENDER_URL"
+            echo "$BLENDER_SHA256  $TARBALL" | sha256sum -c -
+            mkdir -p "$HOME/.cache"
+            tar -xJf "$TARBALL" -C "$HOME/.cache"
+          fi
+          sudo ln -sf "$BLENDER_DIR/blender" /usr/local/bin/blender
           blender --version | head -1
           ffmpeg -version | head -1
           python3 -m pip install --disable-pip-version-check \
@@ -170,6 +183,7 @@ jobs:
             --out build/release-identity.json >/dev/null
           BUILD_ID=$(python3 -c 'import json; print(json.load(open("build/release-identity.json"))["build_id"])')
           echo "BUILD_ID=$BUILD_ID" >> "$GITHUB_ENV"
+          echo "build_id=$BUILD_ID" >> "$GITHUB_OUTPUT"
           {
             echo "### Course release $COURSE $VERSION"
             echo ""
@@ -200,6 +214,16 @@ jobs:
           else
             echo "idempotent=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Restore resumable build/pack cache
+        id: state_cache
+        if: steps.existing.outputs.idempotent != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            build/${{ env.COURSE }}
+            releases/${{ env.COURSE }}-${{ env.VERSION }}
+          key: course-release-state-v1-${{ steps.identity.outputs.build_id }}
 
       - name: Check resumable build/pack output
         id: reuse
@@ -249,6 +273,15 @@ jobs:
             --identity build/release-identity.json
           ffprobe -v error -show_entries format=duration -of default=nw=1 \
             "releases/$COURSE-$VERSION/lesson.mp4"
+
+      - name: Save resumable build/pack cache
+        if: steps.existing.outputs.idempotent != 'true' && steps.state_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            build/${{ env.COURSE }}
+            releases/${{ env.COURSE }}-${{ env.VERSION }}
+          key: course-release-state-v1-${{ steps.identity.outputs.build_id }}
 
       - name: PUBLISHED — upload GitHub Release assets
         if: steps.existing.outputs.idempotent != 'true'

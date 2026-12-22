@@ -1,0 +1,62 @@
+name: Warm course build cache
+
+# Tag-triggered release runs can only restore caches from their own tag and the default branch.
+# Warm the shared Blender and pip caches on master so every new course-<course>-V<version> tag
+# starts with the toolchain already cached instead of downloading Blender again.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - ".github/workflows/warm-course-cache.yml"
+      - "pyproject.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  warm:
+    name: Warm Blender 5.2.5 and pip caches
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BLENDER_VERSION: "5.2.5"
+      BLENDER_URL: "https://mirrors.ocf.berkeley.edu/blender/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
+      BLENDER_SHA256: "6a93f1316ea794dec3027129fbc05f48b368184be25a8f993dd0301a6020a204"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 (cache pip wheels)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: pyproject.toml
+
+      - name: Warm Python wheels
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --target "$RUNNER_TEMP/pydeps" \
+            "Pillow==13.0.0" "moderngl==5.13.0" "numpy==2.5.4"
+
+      - name: Cache Blender 5.2.5 Linux x64
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/blender-5.2.5-linux-x64
+          key: blender-5.2.5-linux-x64-${{ runner.os }}-v1
+
+      - name: Warm Blender toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          BLENDER_DIR="$HOME/.cache/blender-${BLENDER_VERSION}-linux-x64"
+          if [ ! -x "$BLENDER_DIR/blender" ]; then
+            TARBALL="$RUNNER_TEMP/blender.tar.xz"
+            curl -fsSL --retry 3 --retry-delay 5 -o "$TARBALL" "$BLENDER_URL"
+            echo "$BLENDER_SHA256  $TARBALL" | sha256sum -c -
+            mkdir -p "$HOME/.cache"
+            tar -xJf "$TARBALL" -C "$HOME/.cache"
+          fi
+          "$BLENDER_DIR/blender" --version | head -1
