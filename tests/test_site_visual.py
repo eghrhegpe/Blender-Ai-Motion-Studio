@@ -110,7 +110,10 @@ class SiteVisualContractTest(SiteBuildCase):
             self.assertNotIn('aria-label="章节导航"', chair)
             self.assertIn('<details id="chapter-1" open>', chair)
             self.assertIn('<li id="step-1-1">', chair)
-            self.assertIn('href="#step-1-1"', chair)
+            # Step rows keep their ids for deep links, but no longer append a self-link "#"
+            # to every step (which bloated copied outlines into 37 extra URLs).
+            self.assertNotIn('href="#step-1-1"', chair)
+            self.assertNotIn('aria-label="链接到第 1 章第 1 步"', chair)
             self.assertIn('id="step-1-37"', chair)
             self.assertIn("https://github.com/owner/repo/edit/master/courses/chair/chair.json", chair)
 

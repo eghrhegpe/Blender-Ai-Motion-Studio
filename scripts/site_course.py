@@ -255,8 +255,7 @@ def render_course_page(plan, info, categories, assignments, infos=None):
                 sid = f"step-{index}-{number}"
                 cmd = f' <code>{escape(str(step["cmd"]))}</code>' if step["cmd"] != "" else ""
                 obj = f' <span class="small">{escape(str(step["object"]))}</span>' if step["object"] else ""
-                rows.append(f'<li id="{sid}">{escape(str(step["title"]))}{cmd}{obj}'
-                            f'<a class="anchor" href="#{sid}" aria-label="链接到第 {index} 章第 {number} 步">#</a></li>')
+                rows.append(f'<li id="{sid}">{escape(str(step["title"]))}{cmd}{obj}</li>')
             inner.append(f'<ol class="steps">{"".join(rows)}</ol>')
             if chapter["result"]:
                 inner.append(f'<p class="small">结果：{escape(chapter["result"])}</p>')

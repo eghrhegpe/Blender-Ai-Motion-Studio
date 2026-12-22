@@ -114,6 +114,9 @@ def render_home(plan, infos, categories, assignments):
                 f'<h2>{escape(compare.get("title") or "不是背快捷键，是看懂几何怎么变")}</h2>'
                 f'<p class="sec-lead">{escape(compare.get("lead") or "")}</p></div></div>')
         strip = compare.get("strip")
+        sheet = compare.get("sheet")
+        if strip or sheet:
+            cmp_parts.append('<div class="compare-board">')
         if strip:
             frames = strip.get("frames") or []
             figs = []
@@ -127,7 +130,6 @@ def render_home(plan, infos, categories, assignments):
             cmp_parts.append(
                 f'<div class="compare-case"><div class="compare-case-head"><h3>{escape(strip.get("title") or "同一个模型，从初始形态到最终几何")}</h3>{note}</div>'
                 f'<ol class="compare-strip">{"".join(figs)}</ol></div>')
-        sheet = compare.get("sheet")
         if sheet:
             src = register_asset(plan, out, normalize(sheet["image"]))
             note = f'<p>{escape(sheet["note"])}</p>' if sheet.get("note") else ""
@@ -144,6 +146,8 @@ def render_home(plan, infos, categories, assignments):
                 f'<img src="{escape(src, quote=True)}" alt="{escape(sheet.get("alt") or sheet.get("title") or "", quote=True)}" loading="lazy"></figure>'
                 f'<div class="compare-sheet-copy"><span class="badge">{escape(sheet.get("badge") or "真实操作画面")}</span>'
                 f'<h3>{escape(sheet.get("title") or "")}</h3>{note}{link}</div></div>')
+        if strip or sheet:
+            cmp_parts.append('</div>')
         if why:
             cards = "".join(f'<div><h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p></div>' for item in why)
             cmp_parts.append(f'<h3 class="home-subhead">为什么这里的课程不同</h3><div class="why">{cards}</div>')

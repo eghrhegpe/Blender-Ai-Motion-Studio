@@ -207,11 +207,12 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
     if releases:
         chips.append(f'本地 {len(releases)} 个版本')
     online = plan.online.get(cid, [])
-    if online:
-        chips.append(f'线上 {len(online)} 个版本')
     mirror = plan.mirror.get(cid)
     if mirror and mirror["state"] == "ready":
+        # "可在线跟练" already implies a published online version; one status chip is enough.
         chips.append("可在线跟练")
+    elif online:
+        chips.append(f'线上 {len(online)} 个版本')
     lede = info["subtitle"] or info["summary"] or cid
     titles = (f'<h3><a href="{escape(href, quote=True)}">{escape(info["title"])}</a></h3>')
     entry = ""
@@ -224,8 +225,8 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
     outcome_html = (f'<p class="card-outcome"><span>学完能</span>{escape(_meaning)}</p>' if outcome else "")
     body = (f'<div class="card-body">{titles}<p class="card-lede">{escape(lede)}</p>{outcome_html}'
             f'<ul class="chips">{"".join(f"<li>{escape(chip)}</li>" for chip in chips)}</ul>{entry}'
-            f'<p class="card-meta">操作量 {info["load"]} · {escape(category)}</p>'
-            f'<p class="card-actions"><a href="{escape(href, quote=True)}">查看课程 →</a></p></div>')
+            f'<div class="card-foot"><p class="card-meta">操作量 {info["load"]} · {escape(category)}</p>'
+            f'<p class="card-actions"><a href="{escape(href, quote=True)}">查看课程 →</a></p></div></div>')
     return (f'<article class="course-card" data-level="{level_key}">{cover_html(plan, out, cid, info["title"], category, href, eager=eager)}{body}'
             f'</article>')
 

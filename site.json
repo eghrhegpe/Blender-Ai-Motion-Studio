@@ -49,10 +49,10 @@
     "practice_image": "docs/media/practice-view.webp",
     "practice_caption": "跟练页实拍：左侧操作演示，右侧同步三维模型，下方时间线与步骤切换。",
     "showcase_title": "从真实作品出发选课",
-    "showcase_lead": "每张卡片都是一件真实渲染的成品：难度、步数与学习成果从课程源实时派生，方法是选出来的，不是背出来的。",
+    "showcase_lead": "每张卡片都是真实渲染的成品：难度、步数、学完能做到什么，全部从课程源派生。",
     "compare": {
       "title": "不是背快捷键，是看懂几何怎么变",
-      "lead": "同一件作品从初始形态到最终几何，每一步都来自 Blender 的真实执行；下面都是课程里的真实画面，不是设计稿。",
+      "lead": "每一步都来自 Blender 的真实执行；下面都是课程里的真实画面，不是设计稿。",
       "strip": {
         "title": "蝴蝶结：从长方体到最终几何",
         "note": "真实课程画面截帧 · 第 8 → 11 → 78 步",
@@ -197,7 +197,7 @@
     "title": "跟练中心",
     "description": "直接在线运行 Blender 生成的跟练页：真实几何变化、自由观察、线框与时间线逐帧。",
     "mirror_budget_mb": 850,
-      "split_viewer": true
+    "split_viewer": true
   },
   "presentation": {
     "title": "界面预览",

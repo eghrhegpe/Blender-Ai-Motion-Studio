@@ -62,6 +62,28 @@ class SiteHomeContractTest(SiteBuildCase):
         self.assertNotIn("<script", index)
 
 
+    def test_wide_desktop_layout_is_compact_and_steps_have_no_self_links(self):
+        files = site_build.build(ROOT, use_releases=False)
+        index = files["index.html"].decode("utf-8")
+        courses = files["courses/index.html"].decode("utf-8")
+        # desktop breakpoint widens the page and fits the featured cards / catalogue groups
+        self.assertIn("@media (min-width:1400px)", index)
+        self.assertIn("main.wide{max-width:96rem}", index)
+        self.assertIn(".home-page .course-grid{grid-template-columns:repeat(4,minmax(0,1fr))", index)
+        self.assertIn(".courses-page .course-grid{grid-template-columns:repeat(auto-fit,minmax(15.5rem,1fr))", courses)
+        # cards fold meta + CTA into one footer row instead of stacking two blocks
+        self.assertIn('<div class="card-foot"><p class="card-meta">操作量 ', courses)
+        self.assertEqual(courses.count('class="card-foot"'), courses.count('class="course-card"'))
+        self.assertIn(".card-foot{margin:auto 0 0;display:flex;", index)
+        # teaching-difference puts the frame strip and the process sheet side by side
+        self.assertIn('<div class="compare-board">', index)
+        self.assertIn(".compare-board{display:grid;", index)
+        self.assertIn(".compare-board .compare-sheet img{width:auto;max-width:100%;max-height:15rem;", index)
+        # course step rows keep deep-link ids without a per-step "#" anchor link
+        chair = files["courses/chair/index.html"].decode("utf-8")
+        self.assertNotIn('href="#step-', chair)
+        self.assertIn('<li id="step-1-1">', chair)
+
     def test_home_compare_validates_and_renders(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_portal_root(tmp)
