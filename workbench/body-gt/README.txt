@@ -32,3 +32,10 @@ E1 参数盲测（2026-12-22，分支 exp/body-e1-recovery；结论见 docs/BODY
   复跑：python workbench/body-gt/e1_param_recovery.py --iters 120 && python workbench/body-gt/e1_identifiability.py
   两个坑：绝对 MSE 被大位移参数(age/height, cos 0.978)主导，Adam 会收敛到 weight 0.32/muscle 0.77 的补偿解；
          aligned 口径从 0.5 出发能精确恢复，但从随机初值又会掉进另一个补偿解（非凸 + 弱可辨识）。
+
+E1 补充 Jacobian SVD（2026-12-23，分支 exp/body-jacobian-svd；结论见 docs/BODY-GT-JACOBIAN-SVD.md）
+  e1_jacobian_svd.py  对逐顶点坐标关于 6 个 phenotype 参数的中心差分 Jacobian 做 SVD（中性/E1隐藏/3 个随机点），
+                      同时算 17 维粗量体（身高+8 层截面宽深）的测量 Jacobian；写 out/e1_jacobian_svd.json。
+  复跑：python workbench/body-gt/e1_jacobian_svd.py --out workbench/body-gt/out
+  要点：原始列范数差 66×（age 490 vs weight 7.4 mm/单位），列归一化后 cond 18-20 但 σ_min 稳定在 0.082-0.092，
+        最弱方向 5 个点都是 age +0.75 / height -0.64 对消；有效自由度 4-5/6；粗量体坐标不自动更良态。

@@ -40,3 +40,4 @@
 | [BODY-SDF-EXPERIMENT.md](../BODY-SDF-EXPERIMENT.md) | 实验记录（2026-12-22） | 体素/SDF 人体路线单腿复现：解析 SDF+marching cubes 对 Anny 参考腿，一次性先验 vs 参考拟合两路指标、语义关节漂移与拓扑风险 |
 | [BODY-GT-PROBE.md](../BODY-GT-PROBE.md) | 实验记录（2026-12-22） | 人体素体 GT 探针：Anny 0.6.2 可运行性与四边面素体数据、引擎缺基网格入场命令的兼容边界、tools/body_metrics.py 参考度量闭环与灵敏度自对照；未接入课程/引擎 |
 | [BODY-GT-E1.md](../BODY-GT-E1.md) | 实验记录（2026-12-22） | 人体素体 E1 参数盲测：隐藏 Anny 形态参数、absolute/aligned 两口径恢复、参数补偿(weight 错 0.32 仍 1.2 mm²)与 age-height 共线 0.978 |
+| [BODY-GT-JACOBIAN-SVD.md](../BODY-GT-JACOBIAN-SVD.md) | 实验记录（2026-12-23） | Anny phenotype Jacobian SVD：灵敏度差 66×、归一化后 σ_min 0.082-0.092（age-height 对消）、有效自由度 4-5/6、17 维粗量体坐标不更良态 |
