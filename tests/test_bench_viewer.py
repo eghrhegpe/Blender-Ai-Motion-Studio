@@ -51,3 +51,22 @@ class ViewerBenchmarkTest(unittest.TestCase):
         self.assertFalse(result['pixel_equal'])
         new['framebuffer'] = ['same-a','different']
         self.assertEqual(compare_reports(old,new)['framebuffer_mismatch_frames'],[2])
+
+    def test_equal_transparent_buffers_are_not_success(self):
+        from bench_viewer import report_failed
+        old,new=report(),report()
+        for r in (old,new):
+            r['framebuffer']=['a','b']
+            r['framebuffer_blank_frames']=[1]
+        comparison=compare_reports(old,new)
+        self.assertTrue(comparison['framebuffer_equal'])
+        self.assertFalse(comparison['framebuffer_nonblank'])
+        self.assertTrue(report_failed({'baseline':old,'candidate':new,'comparison':comparison}))
+        self.assertTrue(report_failed({'candidate':new}))
+        for r in (old,new):
+            r['framebuffer_blank_frames']=[]
+        comparison=compare_reports(old,new)
+        self.assertTrue(comparison['framebuffer_nonblank'])
+        self.assertFalse(report_failed({'baseline':old,'candidate':new,'comparison':comparison}))
+        new.pop('framebuffer_blank_frames')
+        self.assertTrue(report_failed({'candidate':new}))

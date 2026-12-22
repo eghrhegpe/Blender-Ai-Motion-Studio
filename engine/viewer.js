@@ -19,6 +19,7 @@ const viewport=gl&&(()=>{
  }
  function initGpu(){
   program=gl.createProgram()
+  if(!program)throw Error('WebGL program creation failed')
   shader(gl.VERTEX_SHADER,`
  layout(location=0) in vec3 pos;
  uniform vec3 center,r,u,eye,scale;
@@ -50,6 +51,7 @@ const viewport=gl&&(()=>{
   gl.useProgram(program)
   uniforms={}
   dynamicIndexBuffer=gl.createBuffer()
+  if(!dynamicIndexBuffer)throw Error('WebGL index buffer creation failed')
   gl.enableVertexAttribArray(0)
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.polygonOffset(1,1)
   ready=true
@@ -266,7 +268,16 @@ const viewport=gl&&(()=>{
   btn('help').textContent='3D 视图暂不可用，等待恢复'
  })
  canvas.addEventListener('webglcontextrestored',()=>{
-  initGpu()
+  try{initGpu()}
+  catch(error){
+   ready=false
+   if(program){gl.useProgram(null);gl.deleteProgram(program)}
+   if(dynamicIndexBuffer)gl.deleteBuffer(dynamicIndexBuffer)
+   program=null;dynamicIndexBuffer=null;uniforms={}
+   btn('help').textContent='3D 恢复失败，请刷新页面'
+   console.warn('Unable to restore Viewer WebGL state',error)
+   return
+  }
   if(frame)load(...frame)
   else reset()
  })

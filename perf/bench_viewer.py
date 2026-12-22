@@ -24,6 +24,22 @@ def percentile(values, q):
     i = int(f)
     return ordered[i] + (ordered[min(i+1, len(ordered)-1)] - ordered[i]) * (f-i)
 
+def framebuffer_nonblank(report):
+    hashes=report.get('framebuffer')
+    if hashes is None:
+        return None
+    # These rows were explicitly selected as visible poses. Identical
+    # transparent buffers are not proof that either viewer rendered them.
+    return (len(hashes)==len(report['frames']) and bool(hashes)
+            and report.get('framebuffer_blank_frames')==[])
+
+def report_failed(report):
+    compared=report.get('comparison',{})
+    if any(compared.get(k) is False for k in ('pixel_equal','framebuffer_equal','framebuffer_nonblank')):
+        return True
+    return any(framebuffer_nonblank(report[k]) is False
+               for k in ('candidate','baseline') if k in report)
+
 def compare_reports(old, new):
     if old['identity'] != new['identity'] or old['frames'] != new['frames']:
         raise ValueError('Different geometry, renderer, canvas or pose sequence; comparison invalid')
@@ -36,10 +52,13 @@ def compare_reports(old, new):
         return [f for f,x,y in zip(old['frames'],a,b) if x!=y]
     mismatch=mismatches('pixels')
     framebuffer=mismatches('framebuffer')
+    nonblank=[framebuffer_nonblank(r) for r in (old,new)]
     return {'pixel_equal': None if mismatch is None else not mismatch,
             'pixel_mismatch_frames': mismatch,
             'framebuffer_equal':None if framebuffer is None else not framebuffer,
             'framebuffer_mismatch_frames':framebuffer,
+            'framebuffer_nonblank':None if all(v is None for v in nonblank)
+                                    else all(v is True for v in nonblank),
             'stats_delta': {k: new['stats'][k]-old['stats'][k]
                             for k in old['stats'].keys() & new['stats'].keys()},
             'calls_delta': {k: new['calls'][k]-old['calls'][k]
@@ -243,7 +262,7 @@ def main():
         args.json.write_text(output,encoding='utf8')
     else:
         print(output,end='')
-    return int(any(report.get('comparison',{}).get(k) is False for k in ('pixel_equal','framebuffer_equal')))
+    return int(report_failed(report))
 
 if __name__=='__main__':
     sys.exit(main())

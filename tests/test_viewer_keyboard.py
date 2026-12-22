@@ -686,6 +686,7 @@ def test_webgl_context_restores_last_requested_pose(page):
       const empty=ir.track.find(p=>p[2]===0)
       if(!empty)throw Error("fixture needs an empty pose")
       present(empty[0])
+      window.__emptyHelp=document.querySelector('#help').textContent
       window.__testLost=window.__testRestored=false
       canvas.addEventListener('webglcontextlost', () => window.__testLost=true, {once:true})
       canvas.addEventListener('webglcontextrestored', () => window.__testRestored=true, {once:true})
@@ -698,11 +699,34 @@ def test_webgl_context_restores_last_requested_pose(page):
     page.wait_for_function("window.__testRestored && !gl.isContextLost()")
     assert page.evaluate("viewport.stats.uploads") == empty_uploads
     assert page.locator("#object").inner_text() == "空场景"
+    assert page.locator("#help").inner_text() == page.evaluate("__emptyHelp")
     page.evaluate("present(__restoreFrames[1])")
     page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
     assert page.locator("#model").screenshot() == expected
     assert not errors, errors
 
+    # A partial initialization can leave the program linked but GPU buffers
+    # unavailable. It must not draw or silently present a reassuring help line.
+    page.evaluate("""() => {
+      window.__testLost=window.__testRestored=false
+      canvas.addEventListener('webglcontextlost',()=>window.__testLost=true,{once:true})
+      canvas.addEventListener('webglcontextrestored',()=>window.__testRestored=true,{once:true})
+      window.__testContext=gl.getExtension('WEBGL_lose_context')
+      window.__testContext.loseContext()
+    }""")
+    page.wait_for_function("window.__testLost && gl.isContextLost()")
+    failed_uploads = page.evaluate("viewport.stats.uploads")
+    page.evaluate("""() => {
+      const create=gl.createBuffer
+      gl.createBuffer=()=>{gl.createBuffer=create;return null}
+      window.__testContext.restoreContext()
+    }""")
+    page.wait_for_function("window.__testRestored && !gl.isContextLost()")
+    assert page.locator("#help").inner_text() == "3D 恢复失败，请刷新页面"
+    assert page.evaluate("gl.getParameter(gl.CURRENT_PROGRAM) === null")
+    page.evaluate("present(__restoreFrames[0])")
+    assert page.evaluate("viewport.stats.uploads") == failed_uploads
+    assert not errors, errors
 
 
 if __name__ == "__main__":
