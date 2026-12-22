@@ -199,14 +199,29 @@ def _cluster_observations(observations):
                                       else np.vstack([cluster["_points"], pts]))
     return clusters
 
-def consensus_from_observations(observations):
-    """Aggregate scale observations while preserving conflicts and missing scales."""
+SPLIT_MERGE_POLICIES = ("proximity", "evidence")
+
+
+def consensus_from_observations(observations, split_merge_policy="proximity"):
+    """Aggregate scale observations while preserving conflicts and missing scales.
+
+    split_merge_policy:
+      - "proximity" (legacy round-15/16): any two final clusters inside
+        MATCH_CENTER_TOL are withheld, even when both are fully supported and
+        stably separated across every resolution.
+      - "evidence" (round-17): adjacent full-support clusters remain confident
+        unless at least one member of the close pair has incomplete coverage,
+        which is the observable signature of a split/merge ambiguity.
+    """
+    if split_merge_policy not in SPLIT_MERGE_POLICIES:
+        raise ValueError(f"unknown split_merge_policy: {split_merge_policy}")
     if not observations:
         return {"components": [], "summary": {
             "observations": 0, "cluster_count": 0, "unanimous_count": 0,
             "unanimous_partial_count": 0, "conflicted_count": 0,
             "withheld_single_scale_count": 0, "withheld_ambiguous_kind_count": 0,
-            "withheld_split_merge_count": 0,
+            "withheld_split_merge_count": 0, "split_merge_policy": split_merge_policy,
+            "adjacent_full_support_pairs": 0,
             "unresolved_count": 0, "full_support_clusters": 0,
             "withheld_total": 0, "coverage_mean": None, "spatial_spread_mean": None,
             "consensus_kind_counts": {}, "single_scale_component_total": 0,
@@ -257,27 +272,72 @@ def consensus_from_observations(observations):
             "size": [round(float(x), 4) for x in raw_c["_size"]],
             "members": members,
         })
-    # Split/merge safeguard: two final clusters staying within the matching
-    # radius indicate that the one-to-one cross-scale assignment itself is not
-    # uniquely identifiable; withhold both instead of presenting a confident kind.
+    # Split/merge safeguard.  Legacy "proximity" treats any two clusters
+    # inside MATCH_CENTER_TOL as ambiguous.  "evidence" withholds a close pair
+    # only when the coverage pattern is actually compatible with split/merge:
+    # two full-support clusters are parallel components; a full cluster next to
+    # a contiguous low-prefix or high-suffix partial cluster may be a merge or
+    # split; a full cluster next to an interior-gap partial cluster (present on
+    # both sides of a missing resolution) is treated as transient occlusion,
+    # so only the partial cluster stays withheld.
+    adjacent_full_support_pairs = 0
     for i in range(len(components)):
         for j in range(i + 1, len(components)):
             ci, cj = components[i], components[j]
             d = float(np.linalg.norm(np.array(ci["center"], float) -
                                      np.array(cj["center"], float)))
-            if d <= MATCH_CENTER_TOL:
-                for comp in (ci, cj):
-                    if comp["status"] != "unresolved":
-                        comp["status"] = "withheld_split_merge"
-                        comp["consensus_kind"] = None
-                        comp["withheld"] = True
-                    comp["split_merge_proximity"] = round(d, 4)
+            if d > MATCH_CENTER_TOL:
+                continue
+            if split_merge_policy == "evidence":
+                ci_full = ci["coverage"] == 1.0
+                cj_full = cj["coverage"] == 1.0
+                if ci_full and cj_full:
+                    adjacent_full_support_pairs += 1
+                    ci.setdefault("adjacent_full_support_cluster_ids", []).append(cj["id"])
+                    cj.setdefault("adjacent_full_support_cluster_ids", []).append(ci["id"])
+                    ci["adjacent_full_support_proximity"] = round(d, 4)
+                    cj["adjacent_full_support_proximity"] = round(d, 4)
+                    continue
+                if ci_full != cj_full:
+                    full_c, partial_c = (ci, cj) if ci_full else (cj, ci)
+                    ps = sorted(partial_c["support_resolutions"])
+                    pattern = None
+                    if len(ps) == 1:
+                        pattern = "single_scale_neighbor"
+                    elif ps == all_res[:len(ps)]:
+                        pattern = "low_prefix_maybe_merge"
+                    elif ps == all_res[-len(ps):]:
+                        pattern = "high_suffix_maybe_split"
+                    if pattern is None:
+                        # Interior gap (e.g. missing middle scale) is recorded
+                        # as occlusion, not as split/merge evidence.
+                        partial_c.setdefault("adjacent_full_support_cluster_ids", []).append(full_c["id"])
+                        full_c.setdefault("adjacent_partial_interior_gap_ids", []).append(partial_c["id"])
+                        continue
+                    evidence = pattern
+                else:
+                    # Both clusters are already incomplete/withheld; record the
+                    # proximity but do not overwrite their specific reasons.
+                    for comp in (ci, cj):
+                        comp["split_merge_proximity"] = round(d, 4)
+                    continue
+            else:
+                evidence = "proximity_radius"
+            for comp in (ci, cj):
+                if comp["status"] != "unresolved":
+                    comp["status"] = "withheld_split_merge"
+                    comp["consensus_kind"] = None
+                    comp["withheld"] = True
+                comp["split_merge_proximity"] = round(d, 4)
+                comp["split_merge_evidence"] = evidence
     counts = Counter(c["status"] for c in components)
     final_kinds = Counter(c["consensus_kind"] for c in components
                           if c["consensus_kind"] is not None)
     summary = {
         "observations": len(observations),
         "resolutions": all_res,
+        "split_merge_policy": split_merge_policy,
+        "adjacent_full_support_pairs": adjacent_full_support_pairs,
         "cluster_count": len(components),
         "unanimous_count": counts.get("unanimous", 0),
         "unanimous_partial_count": counts.get("unanimous_partial", 0),
@@ -305,12 +365,14 @@ def consensus_from_observations(observations):
 def multiscale_structural_consensus(parts, resolutions=(16, 18, 24, 32),
                                     sampling="hybrid", connectivity=8,
                                     up_hint=(0.0, 0.0, 1.0),
-                                    grid_phase=(0.0, 0.0, 0.0)):
+                                    grid_phase=(0.0, 0.0, 0.0),
+                                    split_merge_policy="proximity"):
     """Convenience API: observe each scale then aggregate with ambiguity preserved."""
     observations = collect_observations(
         parts, resolutions=resolutions, sampling=sampling,
         connectivity=connectivity, up_hint=up_hint, grid_phase=grid_phase)
-    consensus = consensus_from_observations(observations)
+    consensus = consensus_from_observations(
+        observations, split_merge_policy=split_merge_policy)
     consensus["observations"] = [obs["summary"] for obs in observations]
     consensus["sampling"] = sampling
     consensus["connectivity"] = connectivity
