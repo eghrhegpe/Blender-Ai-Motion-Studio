@@ -249,6 +249,7 @@ const viewport=gl&&(()=>{
  }
  const btn=id=>document.querySelector('#'+id)
  let auto=true,guide=null,depth=1,manual=false
+ const viewState=btn('viewState'),viewStatus=btn('viewStatus')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const steps=geometry[2].steps
  const assist=createAssist(canvas,btn('help'))
@@ -302,6 +303,21 @@ const viewport=gl&&(()=>{
   az=a*Math.PI/180;el=e*Math.PI/180
  }
  function reset(){manual=false;orient();zoom=1;pan=[0,0];draw()}
+ function viewSummary(){
+  const free=manual||!auto
+  const parts=[free?'手动视角':'自动聚焦','缩放 '+Math.round(zoom*100)+'%']
+  if(free){
+   const yaw=((az*180/Math.PI)%360+360)%360
+   parts.splice(1,0,'方位 '+Math.round(yaw)+'°','仰角 '+Math.round(el*180/Math.PI)+'°')
+  }
+  if(Math.abs(pan[0])>.001||Math.abs(pan[1])>.001)parts.push('已平移')
+  return parts.join('，')
+ }
+ function updateViewState(change){
+  const summary=viewSummary()
+  if(viewState.textContent!==summary)viewState.textContent=summary
+  if(change)viewStatus.textContent=change+'。'+summary
+ }
  // Course pieces are immutable; migration questions explicitly replace one piece.
  function replacePiece(key,rows){
   pieces[key]=rows
@@ -448,6 +464,7 @@ const viewport=gl&&(()=>{
  }
  const colors=[[.76,.83,.87],[.48,.93,.85],[1,.65,.27],[.08,.16,.19],[1,.54,.13],[1,.74,.32],[.68,.81,.89],[.67,.85,.94],[1,.92,.28],[.08,.97,.72]]
  function draw(){
+  if(canDraw())updateViewState()
   if(!canDraw()||!center)return
   const w=canvas.width,h=canvas.height,s=Math.sin(az),c=Math.cos(az),g=Math.cos(el),t=Math.sin(el)
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
@@ -542,8 +559,37 @@ const viewport=gl&&(()=>{
  }
  function magnify(factor){zoom=Math.min(16,Math.max(.22,zoom*factor));draw()}
  canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0015))}
- canvas.ondblclick=()=>{if(!exercise)reset()}
- btn('home').onclick=reset
+ canvas.onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return
+  let change=''
+  if(e.key.startsWith('Arrow')){
+   if(e.shiftKey){
+    const step=.06
+    if(e.key==='ArrowLeft'){pan[0]-=step;change='向左平移'}
+    else if(e.key==='ArrowRight'){pan[0]+=step;change='向右平移'}
+    else if(e.key==='ArrowUp'){pan[1]+=step;change='向上平移'}
+    else{pan[1]-=step;change='向下平移'}
+   }else{
+    const step=.09
+    manual=true
+    if(e.key==='ArrowLeft'){az+=step;change='向左旋转'}
+    else if(e.key==='ArrowRight'){az-=step;change='向右旋转'}
+    else if(e.key==='ArrowUp'){el=Math.min(1.56,el+step);change='抬高视角'}
+    else{el=Math.max(-1.56,el-step);change='降低视角'}
+   }
+   e.preventDefault();e.stopPropagation();draw()
+  }else if(e.key==='+'||e.key==='='||e.key==='-'||e.key==='_'){
+   magnify(e.key==='+'||e.key==='='?1.12:1/1.12)
+   change=e.key==='+'||e.key==='='?'放大':'缩小'
+   e.preventDefault();e.stopPropagation()
+  }else if(e.key==='0'||e.key==='Home'){
+   reset();change='视角已复位'
+   e.preventDefault();e.stopPropagation()
+  }else return
+  updateViewState(e.repeat?'':change)
+ }
+ canvas.ondblclick=()=>{if(!exercise){reset();updateViewState('视角已复位')}}
+ btn('home').onclick=()=>{reset();updateViewState('视角已复位')}
  btn('wire').onclick=function(){this.setAttribute('aria-pressed',wire=!wire);draw()}
  btn('isolate').onclick=function(){this.setAttribute('aria-pressed',solo=!solo);load(...frame)}
  btn('focusMode').onclick=function(){

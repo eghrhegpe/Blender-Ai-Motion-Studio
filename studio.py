@@ -117,6 +117,7 @@ def draft_frames():
         chapter.pop("title", None)
         for step in chapter["steps"]:
             step.pop("title", None)
+            step.pop("narration", None)
     engine = root / "engine"
     ignore_bytecode = shutil.ignore_patterns("__pycache__", "*.pyc")
 

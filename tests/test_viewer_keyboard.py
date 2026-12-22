@@ -48,6 +48,89 @@ def test_keyboard(page, html):
     assert page.evaluate("shortcutCancelled === true")
 
 
+def test_semantic_surface(page, html):
+    """Canvas, step status and the settings dialog stay in the accessibility tree."""
+    page.goto(html.resolve().as_uri())
+    page.wait_for_function("initialized && gl && v.readyState >= 1")
+    assert page.locator("html").get_attribute("aria-pressed") is None
+    canvas = page.locator("#model")
+    assert canvas.get_attribute("role") == "application"
+    assert canvas.get_attribute("tabindex") == "0"
+    assert canvas.get_attribute("aria-describedby") == "object help keyboardHelp viewState stepStatus"
+    assert 'application "三维模型视口"' in canvas.aria_snapshot()
+    assert page.locator("#stepStatus").get_attribute("role") == "status"
+    assert page.locator("#stepStatus").inner_text() == "尚未开始，当前显示成品预览"
+
+    canvas.focus()
+    frame = page.evaluate("displayed")
+    before = canvas.screenshot()
+    page.keyboard.press("ArrowRight")
+    page.wait_for_function("document.querySelector('#viewState').textContent.startsWith('手动视角')")
+    assert "向右旋转" in page.locator("#viewStatus").inner_text()
+    assert page.evaluate("displayed") == frame, "focused 3D viewport must own arrow keys"
+    assert page.evaluate("document.activeElement.id") == "model"
+    assert canvas.screenshot() != before, "keyboard rotation must visibly update the model view"
+    page.keyboard.press("Shift+ArrowDown")
+    assert "已平移" in page.locator("#viewState").inner_text()
+    page.keyboard.press("=")
+    assert "缩放 112%" in page.locator("#viewState").inner_text()
+    page.keyboard.press("-")
+    assert "缩放 100%" in page.locator("#viewState").inner_text()
+    page.keyboard.press("0")
+    assert "视角已复位" in page.locator("#viewStatus").inner_text()
+    assert page.locator("#viewState").inner_text().startswith("自动聚焦")
+
+    toggle = page.get_by_role("button", name="播放设置", exact=True)
+    toggle.focus()
+    page.keyboard.press("Enter")
+    page.wait_for_function("!document.querySelector('#playerSettings').hidden")
+    assert page.evaluate("document.activeElement.id") == "settingsClose"
+
+    large = page.locator('#playerSettings [data-ui-size="large"]')
+    large.focus()
+    page.keyboard.press("Space")
+    assert page.evaluate("document.activeElement === document.querySelector('#playerSettings [data-ui-size=\"large\"]')")
+    assert large.get_attribute("aria-pressed") == "true"
+    assert page.locator("html").get_attribute("aria-pressed") is None
+
+    page.keyboard.press("Escape")
+    page.wait_for_function("document.querySelector('#playerSettings').hidden")
+    assert page.evaluate("document.activeElement.id") == "settingsToggle"
+
+    next_button = page.get_by_role("button", name="下一步", exact=True)
+    next_button.focus()
+    page.keyboard.press("Enter")
+    page.wait_for_function("i === 0", timeout=10_000)
+    page.evaluate("v.pause()")
+    title = page.evaluate("list[0].firstChild.textContent")
+    narration = page.locator("#stepNarration").inner_text()
+    status = f"第 1 步，共 {page.locator('#jump option').count() - 1} 步：{title}。{narration}"
+    page.wait_for_function("expected => document.querySelector('#stepStatus').textContent === expected", arg=status)
+    assert status in page.locator("body").aria_snapshot()
+    assert narration == "方块以原点为中心，在 X、Y、Z 三个方向上等长。"
+    assert page.locator("#currentCue").inner_text().strip()
+
+    announce = page.get_by_role("button", name="播报当前步骤", exact=True)
+    announce.focus()
+    page.keyboard.press("Enter")
+    page.wait_for_function(
+        "expected => document.querySelector('#narrationStatus').textContent.includes(expected)",
+        arg=narration,
+    )
+    spoken = page.locator("#narrationStatus").inner_text()
+    assert spoken.startswith(status.rstrip("。") + "。")
+    assert "当前操作：" in spoken
+    assert page.evaluate("document.activeElement.id") == "announceStep"
+
+    next_button.focus()
+    page.keyboard.press("Enter")
+    page.wait_for_function("i === 1", timeout=10_000)
+    page.evaluate("v.pause()")
+    second_title = page.evaluate("list[1].firstChild.textContent")
+    assert page.locator("#stepStatus").inner_text() == f"第 2 步，共 2 步：{second_title}"
+    assert "没有单独撰写" in page.locator("#stepNarration").inner_text()
+
+
 def test_resident_pose(page):
     """Indexed active buffers: selection reuses coordinates; isolation reuses both."""
     page.emulate_media(reduced_motion="reduce")
@@ -742,6 +825,7 @@ if __name__ == "__main__":
             browser = launch_browser(pw)
         page = browser.new_page()
         test_keyboard(page, args.html)
+        test_semantic_surface(page, args.html)
         test_resident_pose(page)
         test_stable_view_redraw(page)
         test_static_scene_reuse(page)

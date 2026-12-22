@@ -3,6 +3,7 @@ import numpy as np
 import overlay
 from film import positions, snaps
 from lesson_ir import sample, snapshot
+from scene import S
 from timeline import FPS, total, starts12, counts, events
 
 
@@ -55,6 +56,7 @@ def compile_track(pieces, frames):
         if pose != previous:
             track.append([frame, *pose])
             previous = pose
-    steps = [dict(start=start, length=count, cues=[[c.frame,c.text] for c in row])
-             for start,count,row in zip(starts12,counts,events)]
+    steps = [dict(start=start, length=count, cues=[[c.frame,c.text] for c in row],
+                  narration=source.get('narration',''))
+             for start,count,row,source in zip(starts12,counts,events,S)]
     return dict(version=1, fps=FPS, length=round(total*FPS), steps=steps, track=track)

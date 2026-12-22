@@ -43,6 +43,10 @@ def compile_step(row,r):
  cmd=row['cmd']
  op,*args=cmd.split()
  hints=row.get('hints')
+ narration=row.get('narration','')
+ if not isinstance(narration,str) or ('narration' in row and not narration.strip()):
+  raise ValueError('narration must be a non-empty string when present')
+ narration=narration.strip()
  if 'near' in row:
   near=row['near']
   pts=near if near and isinstance(near[0],list) else [near]
@@ -254,7 +258,7 @@ def compile_step(row,r):
    hints=hints or ['开启比例编辑','移动选中顶点','沿 '+args[0]+' 轴',('上移 ' if float(args[1])>0 else '下移 ')+str(abs(float(args[1])))+' 米','确认']
  else:raise ValueError(cmd)
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
- return dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,name=row.get('object',''),chapter=r,view=row.get("view"))
+ return dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=row['title'],op=op,args=args,hints=hints,narration=narration,name=row.get('object',''),chapter=r,view=row.get("view"))
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
  "PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"PICK":2.4,"WIRE":3.2,
  "TS":2.8,"CREASE":2.8,"PG":3.4,"RING":2.6,"FLOOP":2.6,"FADD":2.6,"DUPE":2.8,"SEP":3.8,

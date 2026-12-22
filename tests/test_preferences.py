@@ -16,6 +16,7 @@ class PlayerPreferencesTests(unittest.TestCase):
     def setUp(self):
         self.css = (ENGINE / "viewer.css").read_text(encoding="utf8")
         self.js = (ENGINE / "playback.js").read_text(encoding="utf8")
+        self.viewer_js = (ENGINE / "viewer.js").read_text(encoding="utf8")
         self.page = (ENGINE / "page.py").read_text(encoding="utf8")
         self.share = (ENGINE / "share.py").read_text(encoding="utf8")
 
@@ -76,6 +77,39 @@ class PlayerPreferencesTests(unittest.TestCase):
             self.assertIn(rule, self.css)
         self.assertIn("html.pref-no-hints #keys", self.css)
         self.assertIn("html.pref-no-key-hud aside small", self.css)
+
+    def test_player_semantics_and_focus_management(self):
+        self.assertIn('id="stepStatus" class="sr-only" role="status" aria-live="polite"', self.page)
+        self.assertIn(
+            '<canvas id="model" role="application" tabindex="0" aria-label="三维模型视口" '
+            'aria-describedby="object help keyboardHelp viewState stepStatus">',
+            self.page,
+        )
+        self.assertIn('id="keyboardHelp"', self.page)
+        self.assertIn('id="viewState"', self.page)
+        self.assertIn('id="viewStatus" class="sr-only" role="status"', self.page)
+        self.assertIn(".sr-only{", self.css)
+        self.assertIn("canvas:focus-visible{", self.css)
+        self.assertIn("canvas.onkeydown", self.viewer_js)
+        self.assertIn("Shift 加方向键平移", self.page)
+        self.assertIn('id="narrationTitle">当前步骤说明</h2>', self.page)
+        self.assertIn('id="stepNarration"', self.page)
+        self.assertIn('id="currentCue"', self.page)
+        self.assertIn('id="announceStep" aria-controls="narrationStatus">播报当前步骤</button>', self.page)
+        self.assertIn('id="narrationStatus" class="sr-only" role="status" aria-live="polite"', self.page)
+        self.assertIn("ir.steps[i].narration||NO_NARRATION", self.js)
+        self.assertIn("$('currentCue').textContent=cueText", self.js)
+        self.assertIn("$('announceStep').onclick", self.js)
+        self.assertIn(".narration{", self.css)
+        self.assertIn("button[data-ui-size]", self.js)
+        self.assertNotIn("querySelectorAll('[data-ui-size]')", self.js)
+        self.assertIn("settingsClose.focus()", self.js)
+        self.assertIn("toggleSettings(false,true)", self.js)
+        self.assertNotIn(".blur()", self.js)
+        self.assertNotIn(".blur()", self.page)
+        self.assertIn("<h2>0", self.page)
+        self.assertNotIn("<h3>0", self.page)
+        self.assertIn("aside h2{", self.css)
 
     def test_preferences_are_versioned_persisted_and_storage_safe(self):
         self.assertEqual(presentation.PREF_STORAGE_KEY, "motion-studio:player:v1")

@@ -104,7 +104,9 @@ def browser_smoke():
         source = work / "courses/block/block.json"
         source.parent.mkdir(parents=True)
         lesson = dict(title="方块", chapters=[dict(title="形状", steps=[
-            dict(cmd="ADD", title="添加方块"), dict(cmd="S Z 0.3", title="压薄方块")])])
+            dict(cmd="ADD", title="添加方块",
+                 narration="方块以原点为中心，在 X、Y、Z 三个方向上等长。"),
+            dict(cmd="S Z 0.3", title="压薄方块")])])
         source.write_text(json.dumps(lesson), encoding="utf-8")
         if not run("smoke build", [sys.executable, "studio.py", "build", "block"], cwd=work):
             return False

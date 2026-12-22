@@ -128,6 +128,8 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 - **被取代的课程**：`catalog.json` 里旧版标 `status: "baseline"`（或 `"experiment"`）并写 `superseded_by`，课程库与详情页标注「已由 <课程> 取代」且排在正式课之后；中间实验可加 `"hidden": true`。
 - **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点、旧契约、首页五屏/六入口/路线/实践/知识中心/开发者页、首页视觉契约（五屏顺序、真实资产、派生统计、对比配置校验）、界面预览（三主题 Token 单源、控件/标签/高对比色由 `engine/presentation.py` 注册表生成、主题文件校验）、镜像三态（ready / video_missing / unavailable / 哈希不符）、声明数据校验；`python tools/verify_home_reading.py --chromium /usr/local/bin/chromium` 用真实浏览器检查 390 / 420 / 1280 阅读与点击路径；`python tests/test_play_mirror.py` 覆盖 `play_mirror.py`；`python tests/test_docs.py` 核对文档白名单与索引。
 
+浏览器 QA 小实验由 `python tools/browser_qa_pilot.py --out build/browser-qa` 驱动，默认检查线上首页、Goblet 课程页和 Goblet 跟练页在 390 / 1070 px 的截图、ARIA snapshot、可访问角色、axe-core、Tab 顺序及语义操作，并把证据写到已忽略的 `build/browser-qa/`。页面带「播报当前步骤」时，它还会核对该说明已进入无障碍树、可只靠按钮名称触发，并把说明与此刻操作送入状态区。它可直接复用现有 Playwright，不引入新的服务或测试平台；`--base-url _site` 可改查本地静态站。axe-core 版本与 SHA-256 固定，扫描结果只是诊断证据，不等同于 WCAG 合规认证。
+
 ## 部署与边界
 
 - `.github/workflows/pages.yml` 推送 `master` 或手动触发时：跑 `test_docs` / `test_repo_layout` / `test_releases_index` / `test_play_mirror` / `test_course_artifacts` / `test_site_build` → `actions/cache` 恢复 `release-assets/` → `course_artifacts.py stage --git-fetch` 校验缓存并回源补齐 → `play_mirror.py --fetch` 兼容拉取 Release 清单中的 viewer 资产 → `site_build.py --no-releases --release-assets release-assets` → 官方 Pages 发布。任一资产缺失/损坏只会让对应课程进入降级页，不会破坏部署。首次启用需在 Settings → Pages 把 Source 设为 GitHub Actions。

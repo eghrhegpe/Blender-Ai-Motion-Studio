@@ -9,7 +9,7 @@ from unittest.mock import patch
 import numpy as np
 
 
-def web_track(frame_rows, mirror_selection=True):
+def web_track(frame_rows, mirror_selection=True, narrations=()):
     def sample(frame):
         return types.SimpleNamespace(scene_time=float(frame), step=frame)
 
@@ -26,7 +26,14 @@ def web_track(frame_rows, mirror_selection=True):
         ]),
         "overlay": types.SimpleNamespace(editstate=editstate),
         "lesson_ir": types.SimpleNamespace(sample=sample, snapshot=lambda i, q: i+1),
-        "timeline": types.SimpleNamespace(FPS=1, total=len(frame_rows), starts12=[], counts=[], events=[]),
+        "scene": types.SimpleNamespace(S=[{"narration": text} for text in narrations]),
+        "timeline": types.SimpleNamespace(
+            FPS=1,
+            total=len(frame_rows),
+            starts12=list(range(len(narrations))),
+            counts=[1] * len(narrations),
+            events=[[types.SimpleNamespace(frame=0, text=f"cue {i}")] for i in range(len(narrations))],
+        ),
     }
     spec = importlib.util.spec_from_file_location("web_track_test", Path(__file__).resolve().parents[1]/"engine/web_track.py")
     module = importlib.util.module_from_spec(spec)
@@ -93,6 +100,11 @@ class WebTrackTests(unittest.TestCase):
         module = web_track([np.repeat(base, 3, axis=0), np.repeat(changed, 3, axis=0)])
         result = module.compile_track({"a": [base.tolist(), [], []]}, [[["a", "part"]]] * 2)
         self.assertEqual([r[3] for r in result["track"]], [None, changed.tolist()])
+
+    def test_step_narration_survives_the_web_track_projection(self):
+        module = web_track([None, None], narrations=("沿 +Z 抬高底圈。", ""))
+        result = module.compile_track({}, [[], []])
+        self.assertEqual([step["narration"] for step in result["steps"]], ["沿 +Z 抬高底圈。", ""])
 
 
 if __name__ == "__main__":
