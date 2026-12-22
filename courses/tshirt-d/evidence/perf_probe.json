@@ -1,10 +1,10 @@
 {
-  "generated": "2026-12-22T07:49:59+0800",
+  "generated": "2026-12-22T08:09:15+0800",
   "platform": "linux",
   "python": "3.12.11",
   "l0": {
     "status": "ok",
-    "wall_s": 2.47,
+    "wall_s": 2.23,
     "budget_s": 8.0,
     "payload": {
       "kind": "L0",
@@ -197,7 +197,7 @@
         }
       },
       "status": "ok",
-      "wall_s": 2.47,
+      "wall_s": 2.23,
       "budget_s": 8.0
     },
     "violations": [],
@@ -209,11 +209,11 @@
       "title": "空场景（固定像素/回读成本）",
       "kind": "P01",
       "probe": {
-        "fixed_ms": 62.48,
+        "fixed_ms": 58.3,
         "samples_ms": [
-          62.48,
-          63.17,
-          59.21
+          62.05,
+          58.3,
+          57.04
         ],
         "counters": {
           "gpu.fullscreen_draw": 4,
@@ -225,7 +225,7 @@
         }
       },
       "status": "ok",
-      "wall_s": 1.12,
+      "wall_s": 1.27,
       "budget_s": 3.0
     },
     {
@@ -233,11 +233,11 @@
       "title": "静止立方体",
       "kind": "P02",
       "probe": {
-        "static_ms": 94.92,
+        "static_ms": 107.58,
         "samples_ms": [
-          99.62,
-          94.92,
-          93.41
+          97.3,
+          121.19,
+          107.58
         ],
         "counters": {
           "gpu.fullscreen_draw": 4,
@@ -251,7 +251,7 @@
         }
       },
       "status": "ok",
-      "wall_s": 1.17,
+      "wall_s": 1.22,
       "budget_s": 4.0
     },
     {
@@ -259,11 +259,11 @@
       "title": "仅字幕/面板变化（UI 合成层）",
       "kind": "P03",
       "probe": {
-        "ui_only_ms": 1.37,
+        "ui_only_ms": 1.36,
         "samples_ms": [
-          1.37,
-          1.35,
-          1.47
+          1.4,
+          1.36,
+          1.33
         ],
         "counters": {
           "cut.shot": 4,
@@ -271,7 +271,7 @@
         }
       },
       "status": "ok",
-      "wall_s": 0.92,
+      "wall_s": 0.97,
       "budget_s": 4.0
     },
     {
@@ -279,11 +279,11 @@
       "title": "仅镜头旋转（几何不变）",
       "kind": "P04",
       "probe": {
-        "camera_ms": 94.64,
+        "camera_ms": 101.36,
         "samples_ms": [
-          99.8,
-          94.64,
-          94.56
+          104.12,
+          101.36,
+          101.28
         ],
         "counters": {
           "gpu.fullscreen_draw": 4,
@@ -297,7 +297,7 @@
         }
       },
       "status": "ok",
-      "wall_s": 1.17,
+      "wall_s": 1.22,
       "budget_s": 5.0
     },
     {
@@ -306,26 +306,26 @@
       "kind": "P05",
       "probe": {
         "tris_ms": {
-          "100": 58.4,
-          "2000": 57.65,
-          "16000": 60.85
+          "100": 62.98,
+          "2000": 62.88,
+          "16000": 65.03
         },
-        "floor_ms": 54.8,
+        "floor_ms": 57.87,
         "net_growth": [
           [
             100,
-            3.6
+            5.11
           ],
           [
             2000,
-            2.85
+            5.01
           ],
           [
             16000,
-            6.05
+            7.16
           ]
         ],
-        "slope_alpha": 0.09,
+        "slope_alpha": 0.061,
         "counters": {
           "gpu.fullscreen_draw": 12,
           "gpu.fullscreen_pixels": 9331200,
@@ -339,7 +339,7 @@
         "note_vertices_max": 48000
       },
       "status": "ok",
-      "wall_s": 1.47,
+      "wall_s": 1.57,
       "budget_s": 8.0
     },
     {
@@ -348,11 +348,11 @@
       "kind": "P06",
       "probe": {
         "res_ms": {
-          "480x405": 28.72,
-          "960x810": 95.6,
-          "1440x1215": 218.46
+          "480x405": 32.91,
+          "960x810": 110.21,
+          "1440x1215": 229.8
         },
-        "slope_alpha": 0.917,
+        "slope_alpha": 0.883,
         "counters": {
           "gpu.fullscreen_draw": 9,
           "gpu.fullscreen_pixels": 8164800,
@@ -365,7 +365,7 @@
         }
       },
       "status": "ok",
-      "wall_s": 1.82,
+      "wall_s": 1.98,
       "budget_s": 8.0
     },
     {
@@ -375,17 +375,17 @@
       "probe": {
         "rows": 50688,
         "tris": 16896,
-        "floor_ms": 57.44,
-        "render_ms": 63.44,
+        "floor_ms": 63.5,
+        "render_ms": 68.79,
         "render_samples_ms": [
-          63.19,
-          63.69
+          68.73,
+          68.85
         ],
-        "net_ms": 6.0,
-        "overlay_ms": 17.38,
+        "net_ms": 5.29,
+        "overlay_ms": 23.96,
         "overlay_samples_ms": [
-          19.22,
-          15.53
+          24.94,
+          22.99
         ],
         "counters": {
           "gpu.overlay": 3,
@@ -409,12 +409,12 @@
           12
         ],
         "import_ms": {
-          "1": 940.5,
-          "4": 756.7,
-          "8": 855.2,
-          "12": 915.4
+          "1": 769.1,
+          "4": 759.4,
+          "8": 801.0,
+          "12": 885.0
         },
-        "floor_ms": 940.5,
+        "floor_ms": 769.1,
         "net_import": [
           [
             1,
@@ -422,18 +422,18 @@
           ],
           [
             4,
-            -183.8
+            -9.7
           ],
           [
             8,
-            -85.3
+            31.9
           ],
           [
             12,
-            -25.1
+            115.9
           ]
         ],
-        "slope_alpha": null,
+        "slope_alpha": 3.182,
         "import_ops": {
           "1": {
             "film.data": 1,
@@ -459,7 +459,7 @@
         "scan_steps_slope": 0.557
       },
       "status": "ok",
-      "wall_s": 4.38,
+      "wall_s": 4.18,
       "budget_s": 8.0
     }
   ]

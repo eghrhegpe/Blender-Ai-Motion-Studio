@@ -13,4 +13,5 @@ step 49: HUD OK: 3 毫米布料厚度 | 扳手 → 添加修改器 → 实体化
 HUD layout: {"title": "压出 0.16 米椭圆纵深", "currentOverflow": 0, "selectedOverflow": 0, "card": [490.421875, 679.109375], "aside": [43.1875, 1396.8125], "clipped": []}
 Elements with horizontal overflow: []
 Keyboard ownership and resident WebGL pose OK
-Standalone replay from extracted ZIP: exit 0, 49 steps, Blender 5.2.5 LTS, output /tmp/d_pack_replay (no .incomplete, model.blend + replay.json present)
+a63ba623335196eecd22f9954b20e9545de404e752609c0b109725d52a716b5f  releases/tshirt-d-V2/tshirt-d-V2-offline.zip
+Standalone replay from extracted V2 ZIP: exit 0, 49 steps, Blender 5.2.5 LTS, output /tmp/d_pack2_replay (no .incomplete, model.blend + replay.json present)
