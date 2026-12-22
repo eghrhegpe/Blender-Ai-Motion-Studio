@@ -51,6 +51,8 @@ jobs:
               tail -n 80 "$LOG"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
+            MSG=$(tail -n 25 "$LOG" | tr '\n' ' ' | cut -c1-3000)
+            echo "::error title=Pages site build failed::${MSG}"
             exit 1
           fi
       - name: Report and enforce asset budget (warn 850 MB / fail 950 MB)
