@@ -53,7 +53,7 @@
 | `ALL` | 编辑 | `ALL`；— | 全选当前模式下的元素 | — | bow, paired-support |
 | `DESEL` | 编辑 | `DESEL`；— | 仅取消全选并保持当前模式 | — | skirt |
 | `CLEAR` | 编辑 | `CLEAR`；— | 取消选择，检查布线 | — | chair, desk |
-| `CHECKER` | 编辑 | `CHECKER`；— | F3 间隔式弃选：按极角排序隔一个留一个（百褶裙用） | — | umbrella, skirt |
+| `CHECKER` | 编辑 | `CHECKER [步长]`；默认 2；显式步长 2..32 | 按极角隔点保留；显式步长用于完整闭合等分环，F9 设置数量与偏移并核对相位 | — | skirt, umbrella |
 | `VERT` | 编辑 | `VERT（步骤字段 near）`；near 为局部包围盒归一化 [-1,1] | 选最近顶点；axis 限定朝向；near 可写多目标数组做 Shift 加选 | verts | tshirt-b, tshirt-b2 |
 | `EDGE` | 编辑 | `EDGE（步骤字段 near）`；near 为局部包围盒归一化 [-1,1] | 选中点最近的边；axis 限定平行方向；near 可写多目标数组 | edges | bow, cable-tray |
 | `FACE` | 编辑 | `FACE（字段 near / normal / normal_tol）`；normal_tol 0.999 | 按局部法线 ±X/±Y/±Z 筛面；near 绕开遮挡点选；normal_tol∈(0,1] 可选曲面侧片 | — | mug, desk |

@@ -315,6 +315,36 @@ def reopen(blender, model):
     return json.loads(lines[0].split(" ", 1)[1])
 
 
+
+def assert_skirt_colors(blender, model):
+    # Blender node RGB is scene-linear; the displayed hex should match the
+    # actual lesson, not just the compiler's key labels.
+    probe = """
+import bpy
+from mathutils import Color
+from collections import Counter
+def hex_color(mat):
+    rgba = mat.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value
+    rgb = Color(rgba[:3]).from_scene_linear_to_srgb()
+    return '#%02X%02X%02X' % tuple(round(v * 255) for v in rgb)
+main = bpy.data.objects['Skirt_Main']
+waist = bpy.data.objects['Skirt_Waistband']
+def counts(ob):
+    return Counter(ob.data.materials[f.material_index].name for f in ob.data.polygons)
+assert counts(main) == {'M_Skirt_Navy': 192, 'M_Skirt_White': 64}, counts(main)
+assert counts(waist) == {'M_Skirt_Navy': 32}, counts(waist)
+assert main.data.materials[1] == waist.data.materials[1]
+assert hex_color(bpy.data.materials['M_Skirt_Navy']) == '#263451'
+assert hex_color(bpy.data.materials['M_Skirt_White']) == '#E8EDF5'
+print('SKIRT_COLORS_OK')
+"""
+    result = subprocess.run([blender, "-b", "-t", "2", str(model), "--python-exit-code", "1",
+                             "--python-expr", probe], capture_output=True, text=True,
+                            encoding="utf-8", errors="replace", timeout=60)
+    ok(result)
+    assert "SKIRT_COLORS_OK" in result.stdout, result.stdout
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--blender", default=find_blender())
@@ -324,7 +354,7 @@ def main():
         p.error(f"Blender not found: pass --blender or set {BLENDER_ENV}")
     with tempfile.TemporaryDirectory(prefix="native-replay-") as tmp:
         base = Path(tmp)
-        for name, steps in (("cup", 21), ("skirt", 80)):
+        for name, steps in (("cup", 21), ("skirt", 83)):
             source = ROOT / "courses" / name / (name + ".json")
             old = base / "reference"
             old.mkdir(exist_ok=True)
@@ -349,6 +379,8 @@ def main():
                 assert rotation_step[0] == "杯把" and tuple(round(x, 4) for x in rotation_step[2]) == (1.5708, 0, 0), rotation_step[:4]
             expected = old / "output" / name
             assert_match(snapshot, signature(expected), name + " same-version")
+            if name == "skirt":
+                assert_skirt_colors(args.blender, output / "model.blend")
             summary = reopen(args.blender, output / "model.blend")
             assert summary == reopen(args.blender, expected / "model.blend"), name
             if args.other_blender:
@@ -372,7 +404,7 @@ def main():
         fail = invoke(args.blender, script, "--output", empty, cwd=base)
         assert fail.returncode != 0 and "step 2" in fail.stdout, fail.stdout
         assert not empty.exists()
-    print("cup (21), skirt (80): standalone parity, no overwrite, unsupported step rejection")
+    print("cup (21), skirt (83): standalone parity, no overwrite, unsupported step rejection")
 
 
 if __name__ == "__main__":

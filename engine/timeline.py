@@ -43,6 +43,9 @@ def plan(step):
     op = step['op']
     keys = step['keys'].split(' → ')
     if op == 'CHECKER':
+        if step['args']:
+            return [Cue(8,0,keys[0],.1), Cue(40,1,keys[1],.56), Cue(86,2,keys[2],.95),
+                    Cue(115,3,keys[3],1.1), Cue(160,4,keys[4],1.88)]
         return [Cue(LEAD + 2, 0, keys[0], .1), Cue(LEAD + 34, 1, keys[1], .56), Cue(LEAD + 80, 2, keys[2], 1.88)]
     if keys[-1] == 'Enter':
         events = [Cue(LEAD, 0, keys[0], .12)]

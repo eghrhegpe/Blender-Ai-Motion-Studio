@@ -14,7 +14,9 @@
 ## 复现方式
 
 ```bash
-python3 studio.py check umbrella umbrella-pleat louver-array louver-copy fan-linked
+for course in umbrella umbrella-pleat louver-array louver-copy fan-linked; do
+    python3 studio.py check "$course" || exit 1
+done
 python3 studio.py preview umbrella            # 其余四门同理
 python3 studio.py build umbrella              # 正式《雨伞》完整产物
 python3 courses/umbrella/tools/experiment_compare.py            # 打印 Markdown 对照表
@@ -33,6 +35,16 @@ blender -b --factory-startup --python scripts/form_shots.py -- build/form-shots-
 ```
 
 ## 实验 A：雨伞两条路线（只比伞面，公平口径）
+
+> 下表保留 316d015 的两次极角抽样版本实测。后续实际 Blender 4.3.2 复核：
+> 原生 F3 连续两次得到 32→16→15；完整环以 +X 向 +Y 第一顶点为活动点，
+> 单次 F3 并在 F9 设选中 1、弃选 3、偏移 3，正确得到同相位的 8 点。
+> 正式课改用 `CHECKER 4`（60 步），成品与旧版伞面 6,530 顶点双向匹配，
+> 最大距离约 0.36 µm，13,056 个有向三角面全部匹配。8 条径向种子边经
+> 原生 Select Edge Loops 扩展为相同 48 条，免 48 次逐边点击。
+> 下方旧版操作量不冒充新版本读数。
+> 复核：
+> `blender -b --factory-startup --python-exit-code 1 -P courses/umbrella/tools/native_controls_probe.py -- build/umbrella/preview/output/umbrella/topology.json`。
 
 | 指标 | A1 先挤出（`umbrella` 伞面） | A2 褶皱先行（`umbrella-pleat`） |
 | --- | ---: | ---: |
