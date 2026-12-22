@@ -9,6 +9,7 @@
 ```sh
 python studio.py new <id>        # 生成 courses/<id>/<id>.json 骨架 + catalog-entry.json（默认 furniture / experiment / hidden）
 # 改 JSON：标题、章节、步骤。约 300 行 / 7 KB 的课程源就够一门新课
+python studio.py check <id>      # 0.2 秒静态预检（不启动 Blender）：命令/参数/模式/对象引用/expect 写法，报错附合法写法
 python studio.py preview <id>    # 产物在 build/<id>/preview/；每章至少打开一张 frame-NN.png 查遮挡
 python run_tests.py --changed origin/master --plan
 ```

@@ -8,7 +8,7 @@ from course_lock import LockHeld, course_lock
 from errors import (EXIT_RUNTIME, EXIT_USAGE, StudioError, classify_failure,
                     extract_cause, extract_warnings, tool_hint)
 cli = argparse.ArgumentParser()
-cli.add_argument("action", choices=["preview","frames","build","pack","new"])
+cli.add_argument("action", choices=["preview","frames","build","pack","new","check"])
 cli.add_argument("course", metavar="COURSE")
 cli.add_argument("--version", help="pack only: release version such as V11 or V11.1")
 cli.add_argument("--frame", nargs="+", type=int, help="frames only: zero-based movie frame numbers")
@@ -104,6 +104,24 @@ if not source.is_file():
     usage_error("argument course: invalid choice: %r (choose from %s)" %
                 (args.course, ", ".join(map(repr, choices))),
                 hint="Create courses/<id>/<id>.json first, or pick an existing course.")
+if args.action == "check":
+    for flag, value in (("--version", args.version), ("--frame", args.frame), ("--dest", args.dest),
+                        ("--blender", args.blender), ("--share", args.share), ("--theme", args.theme)):
+        if value is not None:
+            usage_error(f"{flag} does not apply to check",
+                        hint="Run: python studio.py check <id> (no other options).")
+    from course_check import check_course
+    report = check_course(source)
+    if not report["ok"]:
+        abort(studio_error("E_COURSE", report["message"], stage="static-check",
+                           hint=report["hint"], exit_code=EXIT_RUNTIME))
+    for item in report["warnings"]:
+        print(f"[studio] check warning: {item['message']}")
+        print(f"  HINT: {item['hint']}")
+    print(f"[studio] check OK: {args.course} | {report['summary']}")
+    print(f"  static check only (no Blender): geometry values and frames still need "
+          f"python studio.py preview {args.course}")
+    raise SystemExit(0)
 if args.share and args.action!="build":
     usage_error("--share only applies to build",
                 hint="Move --share to the build command; preview and pack never render share derivatives.")
