@@ -75,10 +75,26 @@ class OverlayCensus(Census):
         self.overlay_role = None
         self.admission_scene = None
         self.admitted_layer = None
+        self.depth_candidate = None
+        self.lazy_depth = Counter()
 
-    def start(self,key,role,count,payload,camera,materials):
+    def _record_depth_candidate(self,tally):
+        if self.depth_candidate is None:return
+        hit,has_geometry,materials=self.depth_candidate
+        if not hit:return
+        tally['exact_lazy_candidates']+=1
+        if self.depth_history:
+            tally['would_materialize_before_overlay']+=1
+        else:
+            tally['scene_depth_builds_avoidable']+=1
+            tally['scene_geometry_draws_avoidable']+=int(has_geometry)
+            tally['material_draws_avoidable']+=int(has_geometry and materials)
+
+    def start(self,key,role,count,payload,camera,materials,defer_depth=False):
         if self.render_seen:
             self.chains[len(self.depth_history)] += 1
+            self._record_depth_candidate(self.lazy_depth)
+        self.depth_candidate=(defer_depth and key is not None and key==self.previous,bool(count),materials)
         self.render_seen = True
         self.geometry = key
         # Match the runtime single-entry admission policy, separately from
@@ -153,12 +169,16 @@ class OverlayCensus(Census):
     def summary(self):
         chains=self.chains.copy()
         if self.render_seen:chains[len(self.depth_history)] += 1
+        lazy=self.lazy_depth.copy()
+        if self.render_seen:self._record_depth_candidate(lazy)
         overlay_count={k:dict(v) for k,v in sorted(self.count.items())}
         self.overlays=overlay_count.get("all",{}).get("calls",0)
         return {**super().summary(),"overlay_by_role":overlay_count,
                 "overlay_calls_per_render":dict(sorted(chains.items())),
                 "overlay_bytes_are_planned_not_measured":True,
-                "runtime_admission_assumes_cache_enabled":True}
+                "runtime_admission_assumes_cache_enabled":True,
+                "lazy_depth_opportunities":dict(lazy),
+                "lazy_depth_opportunities_are_planned_not_measured":True}
 
 
 def run(course,track='compute',max_frames=None,overlays=False):
@@ -185,13 +205,13 @@ def run(course,track='compute',max_frames=None,overlays=False):
         gpu=cut.gpu
         census=OverlayCensus(gpu) if overlays else Census()
         def sink(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,
-                 tints=None,palette=(),*,crop=None,fabric=False,reuse_live=False):
+                 tints=None,palette=(),*,crop=None,fabric=False,reuse_live=False,defer_depth=False):
             if crop is not None:crop=gpu._crop_box(crop,*gpu.out.size,'render')
             mesh_count,payload,*_,key=gpu._prepare_scene(rows,right,up,eye,origin,zoom,base,finish,
                                       selected,ground,blobs,tints,palette,crop=crop,
                                       fabric=fabric,reuse_live=reuse_live)
             role='magnifier' if crop is not None else 'hero' if finish>1.5 else 'lesson'
-            if overlays:census.start(key,role,mesh_count,payload,(*right,*up,*eye,*origin,zoom),len(palette)>1)
+            if overlays:census.start(key,role,mesh_count,payload,(*right,*up,*eye,*origin,zoom),len(palette)>1,defer_depth)
             else:census.record(key,role)
             return Image.new('RGB',gpu.out.size)
         def overlay_sink(*args,**kwargs):

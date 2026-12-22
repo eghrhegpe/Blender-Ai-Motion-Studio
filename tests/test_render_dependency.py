@@ -46,7 +46,7 @@ class CensusTest(unittest.TestCase):
         edges=np.array([[0,1]])
         camera=(1,0,0,0,1,0,0,0,1,480,405,1)
         def render(key):
-            c.start(key,"lesson",0,b"",camera,False)
+            c.start(key,"lesson",1,np.zeros((1,7),dtype="f").tobytes(),camera,True,True)
         def overlay():
             c.overlay(im,xyz,edges,[],[[],[0],[]],"EDGE")
         c.begin_frame()
@@ -55,13 +55,18 @@ class CensusTest(unittest.TestCase):
         overlay() # same inputs, but earlier overlay altered current depth
         render(b"B");overlay()
         render(b"B");xyz[:,0]+=.1;overlay()
+        render(b"B") # same RGB identity, but no consumer before end of trace
         c.end_frame()
         report=c.summary()
-        self.assertEqual(report["overlay_calls_per_render"],{1:3,2:1})
+        self.assertEqual(report["overlay_calls_per_render"],{0:1,1:3,2:1})
         self.assertEqual(report["overlay_by_role"]["all"]["calls"],5)
         self.assertEqual(report["overlay_by_role"]["all"]["payload_previous"],3)
         self.assertEqual(report["overlay_by_role"]["all"]["complete_previous"],1)
         self.assertEqual(report["overlay_by_role"]["all"]["runtime_admitted_previous"],1)
+        self.assertEqual(report["lazy_depth_opportunities"],{
+            "exact_lazy_candidates":3,"would_materialize_before_overlay":2,
+            "scene_depth_builds_avoidable":1,"scene_geometry_draws_avoidable":1,
+            "material_draws_avoidable":1})
         self.assertEqual(report,c.summary())
 
     def test_reject_stale_course_module(self):

@@ -222,16 +222,21 @@ def frame(t,view=None):
  tints=[(1-finish)*gray+finish*np.array(cols.get(name,L['color']),float) for name in objects]
  info=overlay.editstate(i,q)
  edit=info is not None
+ # Keep eager scene work for the known overlay consumers; only a terminal
+ # color hit should schedule a lazy job. A surprise overlay still fulfills it.
+ rec=None if edit else overlay.topo[i]
+ tab_wire=bool(rec and op=='TAB')
+ plain_wire=bool(rec and not tab_wire and rec.get('mode')=='WIRE' and not (op=='CIRC' and q<.85))
+ needs_depth=edit or tab_wire or plain_wire
  selected=0 if done or edit else len(a)
  fabric=L.get('material')=='fabric'
- im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints,mats,fabric=fabric,reuse_live=True)
+ im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints,mats,fabric=fabric,reuse_live=True,defer_depth=not needs_depth)
  if edit:overlay.paint(im,info,i,q,origin,vec)
  else:
-  rec=overlay.topo[i]
-  if op=='TAB' and rec:
+  if tab_wire:
    # 编辑模式亮起的瞬间：物体模式下的线框（全部边高亮=已选中）
    gpu.overlay(im,np.array(rec['v']),np.array(rec['e']),rec['f'],[[],list(range(len(rec['e']))),[]],'EDGE')
-  elif rec and rec.get('mode')=='WIRE' and not (op=='CIRC' and q<.85):
+  elif plain_wire:
    gpu.overlay(im,np.array(rec['v']),np.array(rec['e']),rec['f'],[[],list(range(len(rec['e']))) if not done else [],[]],'EDGE')
  if magnifier_target:
   target=np.array(magnifier_target)

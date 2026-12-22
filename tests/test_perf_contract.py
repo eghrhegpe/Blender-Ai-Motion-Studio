@@ -182,6 +182,135 @@ class PerfContractTest(unittest.TestCase):
         finally:
             gpu.reset_upload_cache()
 
+    def test_lazy_depth_skips_unconsumed_exact_hits_only(self):
+        gpu=self.gpu
+        rows=pp._cube_rows_for_film(self.fixture)
+        def draw(**kwargs):
+            return gpu.render(rows,*pp.camera_basis(0),(480,405),180,
+                              (.3,.4,.5),0,0,1,[],**kwargs)
+        try:
+            with patch.object(gpu,"_LAZY_DEPTH_ENABLED",True),patch.object(gpu.mesh,"render",wraps=gpu.mesh.render) as raster:
+                gpu.reset_upload_cache();self.perf.reset()
+                original=draw(reuse_live=True,defer_depth=True)
+                for _ in range(3):
+                    self.assertEqual(draw(reuse_live=True,defer_depth=True).tobytes(),original.tobytes())
+                self.assertEqual(raster.call_count,1)
+                self.assertEqual(self.perf.get("gpu.scene_depth_build"),1)
+                self.assertEqual(self.perf.get("gpu.lazy_depth_deferred"),3)
+                self.assertEqual(self.perf.get("gpu.lazy_depth_discarded"),2)
+                # No explicit internal authorization -> old eager behavior.
+                self.assertEqual(draw(reuse_live=True).tobytes(),original.tobytes())
+                self.assertEqual(raster.call_count,2)
+                self.assertIsNone(gpu._pending_depth)
+                self.assertEqual(draw(defer_depth=True).tobytes(),original.tobytes())
+                self.assertEqual(raster.call_count,3)
+        finally:
+            gpu.reset_upload_cache()
+
+    def test_lazy_depth_restores_both_passes_from_frozen_inputs_and_crop(self):
+        import numpy as np
+        gpu=self.gpu
+        rows=pp._cube_rows_for_film(self.fixture)
+        palette=((.1,.2,.3),(.7,.8,.9))
+        origin=np.array([480.,405.])
+        basis=tuple(np.asarray(v,dtype='d') for v in pp.camera_basis(0))
+        crop=(350,280,610,540)
+        points=np.array([[-.7,0,0],[.7,0,0],[-.7,0,1],[.7,0,1]],dtype='d')
+        edges=np.array([[0,1],[2,3]])
+        def draw(reuse=True,defer=True,crop_arg=crop):
+            return gpu.render(rows,*basis,origin,180,(.3,.4,.5),0,0,1,[],
+                              palette=palette,crop=crop_arg,reuse_live=reuse,defer_depth=defer)
+        def overlay(im,selected=1):
+            gpu.overlay(im,points,edges,[],[[],[selected],[]],"EDGE",crop=crop)
+            return im.tobytes()
+        try:
+            gpu.reset_upload_cache()
+            oracle=draw(False,False);raw=oracle.tobytes()
+            first=overlay(oracle);second=overlay(oracle,0)
+            gpu.reset_upload_cache();self.perf.reset()
+            with patch.object(gpu,"_LAZY_DEPTH_ENABLED",True):
+                draw()
+                cached=draw()
+                self.assertEqual(cached.tobytes(),raw)
+                self.assertEqual(self.perf.get("gpu.material_pass"),1)
+                self.assertEqual(self.perf.get("gpu.scene_depth_build"),1)
+                origin[0]+=67;basis[0][0]+=1;rows[0][:,0]+=3
+                self.assertEqual(overlay(cached),first)
+                self.assertEqual(self.perf.get("gpu.material_pass"),2)
+                self.assertEqual(self.perf.get("gpu.lazy_depth_materialized"),1)
+                self.assertIsNone(gpu._pending_depth)
+                self.assertEqual(overlay(cached,0),second)
+                self.assertEqual(self.perf.get("gpu.material_pass"),2)
+                self.assertEqual(self.perf.get("gpu.scene_depth_build"),2)
+        finally:
+            gpu.reset_upload_cache()
+
+    def test_lazy_depth_still_preserves_first_overlay_depth_writes(self):
+        import numpy as np
+        from PIL import Image
+        gpu=self.gpu
+        basis=((1.,0.,0.),(0.,1.,0.),(0.,0.,1.))
+        near=np.array([[-.7,0,1],[.7,0,1]],dtype='d')
+        far=near.copy();far[:,2]=0
+        edges=np.array([[0,1]])
+        def draw(reuse=False,defer=False):
+            return gpu.render([], *basis,(480,405),180,(.3,.4,.5),0,0,1,[],reuse_live=reuse,defer_depth=defer)
+        def paint(points):
+            im=Image.new('RGB',gpu.out.size,(100,100,100))
+            gpu.overlay(im,points,edges,[],[[],[0],[]],'EDGE')
+            return im.tobytes()
+        try:
+            gpu.reset_upload_cache();draw();expected=paint(near);hidden=paint(far)
+            draw();visible=paint(far);self.assertNotEqual(hidden,visible)
+            with patch.object(gpu,"_LAZY_DEPTH_ENABLED",True):
+                gpu.reset_upload_cache();self.perf.reset()
+                draw(True,True);self.assertEqual(paint(near),expected)
+                draw(True,True)
+                self.assertEqual(self.perf.get("gpu.scene_depth_build"),1)
+                self.assertEqual(paint(near),expected)
+                self.assertEqual(self.perf.get("gpu.overlay_cache_hit"),1)
+                self.assertEqual(paint(far),hidden)
+                self.assertEqual(self.perf.get("gpu.scene_depth_build"),2)
+                self.assertEqual(self.perf.get("gpu.lazy_depth_materialized"),1)
+        finally:
+            gpu.reset_upload_cache()
+
+    def test_lazy_depth_reset_failure_and_resource_replacement_fail_closed(self):
+        import numpy as np
+        gpu=self.gpu
+        rows=pp._cube_rows_for_film(self.fixture)
+        points=np.array([[-.7,0,0],[.7,0,0]],dtype='d')
+        edges=np.array([[0,1]])
+        def draw(reuse=True,crop=None):
+            return gpu.render(rows,*pp.camera_basis(0),(480,405),180,
+                              (.3,.4,.5),0,0,1,[],palette=((.1,.2,.3),(.7,.8,.9)),
+                              crop=crop,reuse_live=reuse,defer_depth=True)
+        def paint(im):gpu.overlay(im,points,edges,[],[[],[0],[]],"EDGE")
+        try:
+            with patch.object(gpu,"_LAZY_DEPTH_ENABLED",True):
+                gpu.reset_upload_cache();oracle=draw(False);paint(oracle)
+                draw();cached=draw();self.assertIsNotNone(gpu._pending_depth)
+                gpu.reset_upload_cache()
+                with self.assertRaisesRegex(RuntimeError,"invalid"):paint(cached)
+                self.assertIsNone(gpu._pending_depth)
+                draw();cached=draw()
+                with patch.object(gpu.matmesh,"render",side_effect=RuntimeError("material fault")):
+                    with self.assertRaisesRegex(RuntimeError,"material fault"):paint(cached)
+                self.assertIsNone(gpu._pending_depth)
+                self.assertIsNone(gpu._last_render)
+                with self.assertRaisesRegex(RuntimeError,"invalid"):paint(cached)
+                recovered=draw();paint(recovered)
+                self.assertEqual(oracle.tobytes(),recovered.tobytes())
+                draw();cached=draw()
+                with patch.object(gpu,"_depth_resources",return_value=(object(),)*len(gpu._depth_resources())):
+                    with self.assertRaisesRegex(RuntimeError,"resources changed"):paint(cached)
+                self.assertIsNone(gpu._pending_depth)
+                draw();cached=draw(crop=(350,280,610,540))
+                self.assertIsNone(gpu._pending_depth) # different crop is an exact color miss
+                paint(cached)
+        finally:
+            gpu.reset_upload_cache()
+
     def test_live_color_reuse_preserves_image_ownership_and_overlay_depth(self):
         import numpy as np
         gpu=self.gpu
@@ -976,6 +1105,9 @@ class PerfContractTest(unittest.TestCase):
         original_cut, original_film = cut.font, film.font
 
         def reloading_font(size, bold=True):
+            # Theme lookup introduced a second cache before the actual factory.
+            # Evict both levels to inject the same real reload, not a no-op.
+            typeface._resolved_font.cache_clear()
             typeface.font.cache_clear()  # injected regression: reload typeface every draw
             return original_film(size, bold)
 

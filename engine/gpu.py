@@ -170,6 +170,9 @@ _overlay_scene=None
 _last_overlay_layer=None
 _OVERLAY_KEY_LIMIT=1<<20
 _OVERLAY_SCENE_LIMIT=4<<20
+_LAZY_DEPTH_ENABLED=os.environ.get("MOTION_STUDIO_LAZY_DEPTH","0")=="1"
+_pending_depth=None
+_depth_ready=True
 
 class _FrozenRows(tuple):
  # Only film's owned, immutable geometry entries get this identity contract.
@@ -210,6 +213,7 @@ def _pack_rows(rows,materials):
 
 def reset_upload_cache():
  global _mesh_payload,_mat_payload,_palette_payload,_mat_key,_last_pack,_last_render,_overlay_scene,_last_overlay_layer
+ _discard_pending_depth()
  _overlay_scene=_last_overlay_layer=None
  _mesh_payload=_mat_payload=_palette_payload=None
  _mat_key=(None,None)
@@ -264,47 +268,31 @@ def _prepare_scene(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blo
   if inputs is not None and np.isfinite(m).all() and np.isfinite(tt).all() and np.isfinite(b).all():
    # This is the exact Float32 uniform/attribute stream consumed by GL,
    # including signs of zero, material/crop and the currently live resources.
-   key=(id(ctx),id(p),id(prog),id(mesh),id(matmesh),id(vao),id(out),id(f),id(matf),
+   key=(id(ctx),id(p),id(pmat),id(prog),id(mesh),id(matmesh),id(vao),id(out),id(f),id(matf),
         id(depth),id(buf),id(matbuf),id(geo),id(matgeo),id(linesbuf),out.size,crop,count,payload,mat_ids,inputs,
         min(8,len(palette)),len(blobs),pal,tint_bytes,blob_bytes)
  return count,payload,mat_ids,pal,tint_bytes,blob_bytes,key
 
-def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=(),*,crop=None,fabric=False,reuse_live=False):
- global _mesh_payload,_mat_payload,_palette_payload,_mat_key,_last_render,_last_pack,_overlay_scene,_last_overlay_layer
- previous=_last_render
- previous_overlay=_last_overlay_layer
- _overlay_scene=_last_overlay_layer=None
- # Invalidate before any operation which may change depth/color state. Publish
- # only after a successful readback. Direct callers take the uncached path.
- _last_render=None
- if crop is not None:
-  x0,y0,x1,y1=_crop_box(crop,out.width,out.height,"render")
-  crop=(x0,y0,x1,y1)
-  window=(x0,y0,x1-x0,y1-y0)
- use_materials=_needs_material_pass(palette)
- count,payload,mat_ids,pal,tint_bytes,blob_bytes,key=_prepare_scene(
-  rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints,palette,crop=crop,fabric=fabric,
-  reuse_live=reuse_live and (_COLOR_CACHE_ENABLED or _OVERLAY_CACHE_ENABLED))
- # Overlay shares the depth renderbuffer and can write depth. Always
- # redraw geometry even on an exact color hit; only raw RGB is reusable.
- color_hit=previous[1] if _COLOR_CACHE_ENABLED and key is not None and previous is not None and key==previous[0] else None
- def publish_overlay_scene():
-  global _overlay_scene,_last_overlay_layer
-  # Admission is limited to the first overlay after a successfully reset depth
-  # generation. A different/unkeyed/failed render cannot inherit a layer.
-  if _OVERLAY_CACHE_ENABLED and key is not None and len(payload)+len(mat_ids or b'')<=_OVERLAY_SCENE_LIMIT:
-   _overlay_scene=key
-   if previous_overlay is not None and previous_overlay[0][0]==key:
-    _last_overlay_layer=previous_overlay
- perf.inc('gpu.render')
- for pr in (p,prog,pmat) if use_materials else (p,prog):
-  for k,v in dict(right=right,up=up,eye=eye,origin=origin,zoom=zoom).items():pr[k].value=tuple(v) if k!='zoom' else v
+def _depth_resources():
+ return (ctx,p,pmat,f,matf,out,mesh,matmesh,buf,matbuf,depth,linesbuf)
+
+def _camera_uniforms(program,camera):
+ for k,v in zip(('right','up','eye','origin','zoom'),camera):program[k].value=v
+
+def _draw_scene_depth(has_mesh,count,payload,mat_ids,use_materials,camera):
+ global _mesh_payload,_mat_payload,_mat_key
+ # Identical scene passes for eager and lazy work; the material FBO shares depth
+ # and must run last exactly as before. RGB crop never clips these passes.
+ _camera_uniforms(p,camera)
+ if use_materials:_camera_uniforms(pmat,camera)
+ perf.inc('gpu.scene_depth_build')
  f.use();f.clear();ctx.enable(gl.DEPTH_TEST)
- if rows:
+ if has_mesh:
   if payload!=_mesh_payload:
    perf.inc('gpu.mesh_upload');perf.inc('gpu.mesh_vertices',count)
    _mesh_payload=None
    _write_vertices(buf,payload);_mesh_payload=payload
+  perf.inc('gpu.scene_geometry_draw')
   mesh.render(vertices=count)
   # Both geometry passes use the same positions and depth transform. The
   # main geometry depth is already available to the overlay if there are no materials.
@@ -322,6 +310,72 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
      _write_vertices(matbuf,matpayload);_mat_payload=matpayload
     _mat_key=(_mesh_payload,mat_ids)
    matmesh.render(vertices=count)
+
+def _discard_pending_depth():
+ global _pending_depth,_depth_ready
+ if _pending_depth is not None:
+  _pending_depth=None
+  _depth_ready=False
+  perf.inc('gpu.lazy_depth_discarded')
+
+def _materialize_depth():
+ global _pending_depth,_depth_ready
+ if _pending_depth is None:
+  if not _depth_ready:raise RuntimeError("Scene depth is invalid; render the scene before overlay")
+  return
+ recipe,resources=_pending_depth
+ _pending_depth=None
+ _depth_ready=False
+ if not all(a is b for a,b in zip(resources,_depth_resources())):raise RuntimeError("Deferred scene resources changed")
+ _draw_scene_depth(*recipe)
+ ctx.disable(gl.DEPTH_TEST)
+ _depth_ready=True
+ perf.inc('gpu.lazy_depth_materialized')
+
+def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=(),*,crop=None,fabric=False,reuse_live=False,defer_depth=False):
+ global _pending_depth,_depth_ready,_mesh_payload,_mat_payload,_palette_payload,_mat_key,_last_render,_last_pack,_overlay_scene,_last_overlay_layer
+ _discard_pending_depth()
+ _depth_ready=False
+ previous=_last_render
+ previous_overlay=_last_overlay_layer
+ _overlay_scene=_last_overlay_layer=None
+ # Invalidate before any operation which may change depth/color state. Publish
+ # only after a successful readback. Direct callers take the uncached path.
+ _last_render=None
+ if crop is not None:
+  x0,y0,x1,y1=_crop_box(crop,out.width,out.height,"render")
+  crop=(x0,y0,x1,y1)
+  window=(x0,y0,x1-x0,y1-y0)
+ use_materials=_needs_material_pass(palette)
+ count,payload,mat_ids,pal,tint_bytes,blob_bytes,key=_prepare_scene(
+  rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints,palette,crop=crop,fabric=fabric,
+  reuse_live=reuse_live and (_COLOR_CACHE_ENABLED or _OVERLAY_CACHE_ENABLED))
+ # Exact raw RGB may be returned before any depth work, but only for an
+ # explicit internal caller. First overlay will reproduce both scene passes.
+ color_hit=previous[1] if _COLOR_CACHE_ENABLED and key is not None and previous is not None and key==previous[0] else None
+ def publish_overlay_scene():
+  global _overlay_scene,_last_overlay_layer
+  # Admission is limited to the first overlay after a successfully reset depth
+  # generation. A different/unkeyed/failed render cannot inherit a layer.
+  if _OVERLAY_CACHE_ENABLED and key is not None and len(payload)+len(mat_ids or b'')<=_OVERLAY_SCENE_LIMIT:
+   _overlay_scene=key
+   if previous_overlay is not None and previous_overlay[0][0]==key:
+    _last_overlay_layer=previous_overlay
+ perf.inc('gpu.render')
+ camera=(tuple(right),tuple(up),tuple(eye),tuple(origin),zoom)
+ if color_hit is not None and defer_depth and _LAZY_DEPTH_ENABLED:
+  # Freeze only deferred inputs; eager camera setters retain the prior types.
+  frozen_camera=tuple(tuple(float(x) for x in v) for v in camera[:4])+(float(camera[4]),)
+  recipe=(bool(rows),count,payload,mat_ids,use_materials,frozen_camera)
+  im=_image_from_pixels(color_hit,crop)
+  publish_overlay_scene()
+  _last_render=(key,color_hit)
+  _pending_depth=(recipe,_depth_resources())
+  perf.inc('gpu.fullscreen_cache_hit')
+  perf.inc('gpu.lazy_depth_deferred')
+  return im
+ _draw_scene_depth(bool(rows),count,payload,mat_ids,use_materials,camera)
+ _camera_uniforms(prog,camera)
  ctx.disable(gl.DEPTH_TEST);out.use();geo.use();matgeo.use(location=1)
  for k,v in dict(finish=finish,selected=selected,ground=ground,fabric=float(fabric),count=len(blobs),nmats=min(8,len(palette))).items():prog[k].value=v
  prog['mtex'].value=1
@@ -336,6 +390,7 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
   im=_image_from_pixels(color_hit,crop)
   _last_render=(key,color_hit)
   publish_overlay_scene()
+  _depth_ready=True
   return im
  perf.inc('gpu.fullscreen_draw')
  if crop is None:
@@ -347,6 +402,7 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
   im=_image_from_pixels(pixels,crop)
   if _COLOR_CACHE_ENABLED and key is not None:_last_render=(key,pixels)
   publish_overlay_scene()
+  _depth_ready=True
   return im
  # Only the final color pass is clipped. Lighting still samples full geometry,
  # and the overlay still depth-tests against the full-sized depth buffer.
@@ -363,6 +419,7 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
  im=_image_from_pixels(pixels,crop)
  if _COLOR_CACHE_ENABLED and key is not None:_last_render=(key,pixels)
  publish_overlay_scene()
+ _depth_ready=True
  return im
 overlay_tex=ctx.texture(wh,4)
 clearbuf=ctx.framebuffer([overlay_tex])
@@ -471,15 +528,18 @@ def _finish_overlay(im,points,crop,cache):
   _last_overlay_layer=(cache[0],layer.size,offset,layer.tobytes())
 
 def overlay(im,points,edges,faces,sel,mode,*,crop=None):
- global _last_render,_overlay_scene,_last_overlay_layer
+ global _last_render,_overlay_scene,_last_overlay_layer,_pending_depth,_depth_ready
  # Every overlay consumes this opportunity, including an unkeyed or failed
  # one. A second overlay on the same depth generation may see depth writes.
  scene,previous=_overlay_scene,_last_overlay_layer
  _overlay_scene=_last_overlay_layer=None
- try:return _overlay(im,points,edges,faces,sel,mode,crop=crop,scene=scene,previous=previous)
+ try:
+  _materialize_depth()
+  return _overlay(im,points,edges,faces,sel,mode,crop=crop,scene=scene,previous=previous)
  except BaseException:
   # An interrupted depth-tested overlay is not an eligible live state.
-  _last_render=_last_overlay_layer=None
+  _last_render=_last_overlay_layer=_pending_depth=None
+  _depth_ready=False
   try:ctx.depth_mask=True;ctx.disable(gl.DEPTH_TEST)
   except Exception:pass
   raise

@@ -46,7 +46,7 @@ def hero(t,ending=False):
  zoom=min(np.array([710,605])/(hi-lo))*(.95+.05*u)
  origin=np.array([520,405])-zoom*(lo+hi)*[.5,-.5]
  style=2 if L.get('material')=='glaze' else 3
- im=gpu.render(final,right,up,eye,origin,zoom,L['color'],style,0,1,_final_blobs,_final_tints,_final_mats,fabric=L.get('material')=='fabric',reuse_live=True)
+ im=gpu.render(final,right,up,eye,origin,zoom,L['color'],style,0,1,_final_blobs,_final_tints,_final_mats,fabric=L.get('material')=='fabric',reuse_live=True,defer_depth=True)
  canvas=Image.new('RGB',(1440,810),ink);canvas.paste(im,(480,0))
  canvas.paste(ink,(480,0,840,810),_hero_gradient())
  d,tx,box=draw(canvas);y=round(14*(1-ease(t/.58)))

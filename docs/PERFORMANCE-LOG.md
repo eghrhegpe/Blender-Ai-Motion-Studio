@@ -413,3 +413,50 @@ build 的渲染阶段占总墙钟 95.5%。进程树 RSS 每 0.3 秒采样，buil
 两份有声成片逐字节相同（SHA256 `435c0f371b74876c234bdad9bd564f4f8b903e207666b99baeb79eccfb5bcd79`），两份静音成片亦逐字节相同（`8e7c0aa4f6c14c1cc5a9d65be391b470765f9b740eabb6359e33bd0f842658d4`）。测试命令见 PERFORMANCE.md；未验证物理 GPU/Windows 等其他后端的墙钟。
 
 补充未编码像素验收：使用现有 `cut.py --movie-frames`，同一冻结花器 29/29 帧、裙课 24/24 帧 RGB SHA256 与旧版一致；合成负控在旧版确实失败。
+
+### 延迟深度物化 R20：成功消除绘制，未证实整片提速（不合默认主线）
+
+基准是含 7156ecb Overlay 优化的 6ec18df914b0ab6aefc655c9cfca4213e2b2d576；旧云机临时快照已失，重新用 Blender 4.3.2 导出三课并通过几何校验，每课冻结同一 mesh/topology/wire/stacks/JSON/相机轨迹，A/B 前后 SHA256 检查一致。裙课 76 步/227 暂停点，mesh SHA256 `339c182f771937a270de115b19200f03cf4b0ab9cbff09aab9c69749e96f4509`，相机轨迹 SHA256 `4f5607f5b4c8017cd21547aa912399a2e3827fda61c6688f0b5252e359988537`。
+
+三课真实依赖普查（场景实际请求，不是时间轴帧数）：
+
+| 课程 | 场景请求 | RGB 精确命中 | 无 Overlay 消费者 | 仍需 Overlay | 可少材质 pass |
+|---|---:|---:|---:|---:|---:|
+| 杯 | 1146 | 402 | 86 | 316 | 0 |
+| 花器 | 1437 | 270 | 63 | 207 | 0 |
+| 裙 | 3750 | 1827 | 400 | 1427 | 400 |
+
+**第一变体**（c20b5d6）：对全部精确命中按需物化，真实 EGL 负控和三课 135 张原始 RGB 完全一致。裙课固定 118 帧（111 个唯一帧）ABBA A1/B1/B2/A2 为 8.087/8.653/8.225/9.057 秒，中位 8.572→8.439（-1.56%，波动内）。实际主深度/材质 pass 132→112；51 延迟、31 随 overlay 物化。没有可靠墙钟收益。
+
+**第二变体**（0586a49）：已知 overlay 消费者保持 eager，仅终端无消费者的 RGB 命中延迟；防御性首次物化仍存在。固定同样窗口交错 ACCA/CAAC，各四次中位 8.755→7.705 秒（-12.0%），区间 A 8.207–8.968 / C 7.365–8.877 秒有重叠。每轮 118 帧（111 个唯一帧）原始 RGB 全部一致，实际 pass 132→112，20 延迟、0 物化；RSS 约 661–662 MiB，无实质差异。终端候选另对杯/花器/裙各45帧连续窗口独立复验全部一致。
+
+**终端候选完整裙课同机一次 A/B**：Python 3.12.16 / NumPy 2.5.4 / ModernGL 5.13.0 / Pillow 13.0.0 / FFmpeg 7.1.6，llvmpipe LLVM19.1.7，两渲染线程、OpenBLAS/OMP 单线程，1440×810、30fps、5717帧、RGB/overlay cache 均开启，原同步编码器。只计完整 render.py（不含导出、检查、页面、pack），不使用上轮旧快照墙钟作为当前基准。
+
+| 指标 | 原版 | 终端延迟 |
+|---|---:|---:|
+| 完整墙钟 s | 287.071 | 303.195 |
+| 画面生产 s | 250.141 | 261.995 |
+| 编码器写入 s | 25.638 | 28.454 |
+| 场景请求 / 深度构建 | 3750 / 3750 | 3750 / 3350 |
+| 实际材质 pass | 3747 | 3347 |
+| Overlay 绘制 / 读回 | 2959 / 1551 | 2959 / 1551 |
+| 全屏着色 / RGB 读回 | 1923 / 1923 | 1923 / 1923 |
+
+实际减少 400 次场景深度构建及材质绘制，400 延迟、399 丢弃、最后一条未消费，零物化；Overlay 读回 5,207,389,760 B 不变。**整片单轮反而慢 16.125 秒（+5.62%）**，与短窗口结果冲突，不宣称提速，不默认启用或合主线。没有独立 GPU 计时查询，画面生产和编码器写入只报告现有 CPU 墙钟，不能解释为 GPU 实际时间。
+
+两份有声 MP4 与两份静音 MP4 分别字节相同并完整解码 5717 H.264 帧，190.566667s；有声版 AAC 解码 8933 帧。SHA256 有声 `4b2729125b939e777f8e9eec30648875fb6ab880f6bddf1b5168d9c07e361f54`，静音 `38fd7d921f82ec806b4b3258a2473c625e8687c5c0d28d75a13655a8ccccdcc2`。
+
+复现方式：在独立目录复制 `courses/skirt/skirt.json`，运行：
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 blender -b --factory-startup --python-exit-code 1 --python /path/to/repo/engine/export.py -- "$PWD/skirt.json"
+MOTION_STUDIO_RUN_TRACK=write python /path/to/repo/engine/check.py skirt.json
+sha256sum skirt.json .camera-track.npy output/skirt/{mesh,topology,wire,stacks}.json > frozen.sha256
+# 用独立输出目录复制同一组冻结数据，逐版串行执行（不要覆盖旧视频）
+MOTION_STUDIO_RUN_TRACK=read MOTION_STUDIO_RENDER_STATS=1 MOTION_STUDIO_LAZY_DEPTH=0 MOTION_STUDIO_ENCODER_OVERLAP=0 python /path/to/baseline/engine/render.py skirt.json
+MOTION_STUDIO_RUN_TRACK=read MOTION_STUDIO_RENDER_STATS=1 MOTION_STUDIO_LAZY_DEPTH=1 MOTION_STUDIO_ENCODER_OVERLAP=0 python /path/to/experiment/engine/render.py skirt.json
+```
+
+Linux EGL 软件对照另设 `MOTION_STUDIO_GL_BACKEND=egl EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONHASHSEED=0`，两种颜色/overlay cache 保持 1。原始负控真实观察到无消费者精确命中仍绘制两次；新增测试分别覆盖几何/相机输入后续修改、材质及裁剪、连续双 Overlay、首次物化失败、资源替换、重置、通用调用不获 lazy 权限。恢复上游主题字体新增双层缓存后失效的真实 reload 故障注入，未放松门禁。
+
+下一步不继续放大 A 的缓存数量：先统计及验证 RGB 与 Overlay 联合精确命中且该深度代已无其他消费者的交集（裙课 Overlay 命中 1408 次 vs A 无消费者 400），再独立研究可否级联消除真正的 overlay 与基础深度绘制。

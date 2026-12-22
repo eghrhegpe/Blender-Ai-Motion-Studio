@@ -216,3 +216,11 @@ LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless LP_NUM_THREADS=2 OPENBLAS_NUM_T
 三个真实轨迹均为一次场景绘制后至多一次 overlay；这是观察结果，不是任意调用者约束。更窄的深度专用键在三门课共增加一次上一条候选，不值得生产化。完整的实际执行仍保留场景深度重建与每次 overlay 绘制；仅首个 overlay 的精确匹配可以复用已裁剪、按既有 Pillow 规则缩放的不可变 RGBA 字节及偏移，合成到本次独立 RGB。后一 overlay 不能复用前一层，因为前一层可能写了共享深度。失效、异常、普通未标明内部复用的调用、不同场景、重置均不继承上一图层。保留原始点坐标精度以覆盖亚 Float32 差异导致的裁剪窗口变化。保守限制场景几何 payload 4 MiB、overlay 输入键预算 1 MiB、单条 RGBA 最大 960×810×4 = 3,110,400 B（不含运行时临时缓冲或驱动资源）。非有限或未覆盖输入走正常路径。可用 `MOTION_STUDIO_OVERLAY_CACHE=0` 禁用；与原 RGB 开关独立。
 
 几何认证缓存使用不可写 bytes 支撑的数组视图，避免拥有数据的只读 ndarray 被重新打开写权限而使旧打包误命中；同时检查可变形状/步幅/类型元数据。仅缓存几何或动态放大镜双消费几何需要冻结副本，普通单消费者动态帧走直接打包。
+
+### 延迟深度物化（实验开关）
+
+`MOTION_STUDIO_LAZY_DEPTH=1` 允许 `film.frame` / `cut.hero` 的显式内部精确 RGB 命中先返回独立 Pillow 画面。只有首个 `gpu.overlay` 真正需要深度时才消费一次不可变 recipe（已打包几何、材质 ID、原精度相机标量快照、资源身份）；完整主几何/材质深度按原有顺序绘制，RGB 裁剪从不改变深度覆盖。后续 overlay 仍观察前一次真实深度写入。下一次 render 丢弃未消费的旧 recipe；reset/失败清空待执行状态，深度失效时必须重新 render 才能 overlay。普通 GPU 调用默认完整 eager，未改变原始颜色/选区语义。
+
+`MOTION_STUDIO_LAZY_DEPTH=0` 是默认保守路径；独立于现有 RGB/Overlay cache 开关。使用 `python perf/bench_render_dependency.py path/to/course.json --track read --overlays --json build/dependencies.json` 查看“实际消费需求”机会，仍是不绘制的普查。实际 `MOTION_STUDIO_RENDER_STATS=1` 输出 `gpu.scene_depth_build`、`gpu.scene_geometry_draw`、`gpu.material_pass`、`gpu.lazy_depth_deferred/materialized/discarded`；延迟计数不等同于省下的实际绘制（程序结束可有一条未消费 recipe）。此实验不改材质通道语义、不尝试跳过 overlay 栅格、不增加双条缓存。
+
+调用方进一步利用已有选区分支判定：主画面若已知会有 Overlay，或为必需 Overlay 的放大镜，则保持 eager；只有无已知消费者的主画面/片头片尾精确 RGB 命中允许延迟。防御性首次物化仍保留；避免把已明确需要的绘制推迟而损失 CPU/GPU 重叠。
