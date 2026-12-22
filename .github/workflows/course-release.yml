@@ -1,8 +1,9 @@
-name: Course release (self-hosted)
+name: Course release
 
 # Formal course release, driven either by pushing an annotated `course-<course>-V<version>` tag
 # or by manual workflow_dispatch for debugging/repair. Both entries reuse the same build pipeline
-# on a self-hosted runner (the cloud host that already has Blender / FFmpeg / Node / CJK fonts):
+# on a GitHub-hosted Ubuntu runner, installing the same Blender 5.2.5 / FFmpeg / CJK fonts / Xvfb
+# toolchain the release was formerly built with on a self-hosted cloud host:
 #   1. validate the release tag and resolve course / version / source commit
 #   2. compute BuildID = sha256(source commit + course source + engine + Blender + FFmpeg + fonts + theme + config)
 #   3. reuse a verified local build/pack or an identical existing Release; refuse a different one
@@ -103,7 +104,7 @@ jobs:
   release:
     name: Release ${{ needs.prepare.outputs.course }} ${{ needs.prepare.outputs.version }}
     needs: prepare
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-24.04
     timeout-minutes: 180
     concurrency:
       group: course-release-${{ needs.prepare.outputs.course }}
@@ -116,11 +117,46 @@ jobs:
       SOURCE_COMMIT: ${{ needs.prepare.outputs.source_commit }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Checkout (preserve build/releases caches on the runner)
+      - name: Checkout (fresh workspace; no host build cache assumed)
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           clean: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install hosted course build toolchain
+        shell: bash
+        env:
+          BLENDER_VERSION: "5.2.5"
+          BLENDER_URL: "https://mirrors.ocf.berkeley.edu/blender/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
+          BLENDER_SHA256: "6a93f1316ea794dec3027129fbc05f48b368184be25a8f993dd0301a6020a204"
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg fonts-noto-cjk xvfb xz-utils \
+            libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libglx-mesa0 \
+            libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 \
+            libsm6 libice6 libxrandr2 libxcursor1 libxinerama1
+          TARBALL="$RUNNER_TEMP/blender.tar.xz"
+          curl -fsSL --retry 3 --retry-delay 5 -o "$TARBALL" "$BLENDER_URL"
+          echo "$BLENDER_SHA256  $TARBALL" | sha256sum -c -
+          sudo tar -xJf "$TARBALL" -C /opt
+          sudo ln -sf "/opt/blender-${BLENDER_VERSION}-linux-x64/blender" /usr/local/bin/blender
+          blender --version | head -1
+          ffmpeg -version | head -1
+          python3 -m pip install --disable-pip-version-check \
+            "Pillow==13.0.0" "moderngl==5.13.0" "numpy==2.5.4"
+          xvfb-run -a -s "-screen 0 1440x900x24" python3 - <<'PY'
+          import sys
+          sys.path.insert(0, "engine")
+          import gpu
+          print("GL:", gpu.ctx.info.get("GL_RENDERER"), gpu.ctx.info.get("GL_VERSION"))
+          PY
 
       - name: VALIDATED — compute BuildID
         id: identity
@@ -190,9 +226,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$SHARE" = "none" ]; then
-            python3 studio.py build "$COURSE"
+            xvfb-run -a -s "-screen 0 1440x900x24" python3 studio.py build "$COURSE"
           else
-            python3 studio.py build "$COURSE" --share "$SHARE"
+            xvfb-run -a -s "-screen 0 1440x900x24" python3 studio.py build "$COURSE" --share "$SHARE"
           fi
           python3 scripts/build_identity.py stamp "$COURSE" --identity build/release-identity.json
 
@@ -226,7 +262,7 @@ jobs:
           printf 'uploading %s files to %s\n' "${#ASSETS[@]}" "$TAG"
           gh release create "$TAG" "${ASSETS[@]}" \
             --title "$COURSE $VERSION" \
-            --notes "Motion Studio course $COURSE $VERSION — built and packed by .github/workflows/course-release.yml on a self-hosted runner. Source commit: $SOURCE_COMMIT. BuildID: $BUILD_ID. Download the offline ZIP, unzip it and open index.html. Build inputs are recorded in build-inputs.json."
+            --notes "Motion Studio course $COURSE $VERSION — built and packed by .github/workflows/course-release.yml on a GitHub-hosted ubuntu-24.04 runner. Source commit: $SOURCE_COMMIT. BuildID: $BUILD_ID. Download the offline ZIP, unzip it and open index.html. Build inputs are recorded in build-inputs.json."
 
       - name: REGISTERED — fetch existing Release assets if the local pack is gone
         if: steps.existing.outputs.idempotent == 'true'
