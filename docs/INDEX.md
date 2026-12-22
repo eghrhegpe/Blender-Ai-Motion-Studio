@@ -34,6 +34,7 @@
 | --- | --- | --- |
 | [COMMANDS.md](COMMANDS.md) | 当前手册 | 课程 JSON、`expect` 契约、编辑模式（环切/倒角）、通用原语与蝴蝶结/百褶裙案例的详细命令参考 |
 | [MODELING.md](MODELING.md) | 当前手册 | 写给 AI 的建模提示词与几何意图约定 |
+| [FIRST-PASS.md](FIRST-PASS.md) | 当前手册 | 一轮写课通过的硬口径：原语默认尺寸、`near` 归一化、preview 产物与验证入口 |
 | [COURSE-PACING.md](COURSE-PACING.md) | 发布记录快照 | 各版本发布时的播放时长、帧数与分享素材体积；不代表当前实时指标 |
 | [COURSE-REUSE-AUDIT.md](COURSE-REUSE-AUDIT.md) | 历史快照（`e2c13db`） | 当时 7 门课程的复用审计与契约缺口；新增课程未纳入 |
 | [courses/tshirt-d/REPORT.md](../courses/tshirt-d/REPORT.md) | 当前事实源 | T 恤正式版 D：49 步方案、拓扑验收、构建/打包/浏览器/原生重放结果 |

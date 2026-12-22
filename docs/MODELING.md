@@ -1,5 +1,7 @@
 # 通用建模提示词
 
+先读[一轮通过的写课要点](FIRST-PASS.md)：原语默认尺寸、`near` 归一化口径、preview 产物与验证入口。
+
 在 Motion Studio 根目录打开 Codex 或豆包终端，替换第一行的目标，复制下面这段。
 
 ```text
