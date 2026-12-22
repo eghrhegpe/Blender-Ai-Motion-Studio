@@ -482,9 +482,18 @@
           "sw": 358,
           "cw": 358,
           "bodyDisplay": "grid"
+        },
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
         }
       ],
       "tableScroll": [
+        {
+          "sw": 358,
+          "cw": 358
+        },
         {
           "sw": 358,
           "cw": 358
@@ -508,7 +517,7 @@
       ],
       "tdMissing": 0,
       "preOver": 0,
-      "tableWraps": 5,
+      "tableWraps": 6,
       "scripts": 0,
       "imgs": 0,
       "broken": [],
@@ -697,11 +706,22 @@
       "overflow": 0,
       "headerH": 84,
       "overflowEls": [],
-      "tables": [],
-      "tableScroll": [],
+      "tables": [
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 358,
+          "cw": 358
+        }
+      ],
       "tdMissing": 0,
       "preOver": 0,
-      "tableWraps": 0,
+      "tableWraps": 1,
       "scripts": 0,
       "imgs": 0,
       "broken": [],
@@ -1163,7 +1183,7 @@
       "preOver": 0,
       "tableWraps": 0,
       "scripts": 0,
-      "imgs": 7,
+      "imgs": 3,
       "broken": [],
       "h1": [
         "跟练中心"
@@ -1173,16 +1193,9 @@
       "docCards": 0,
       "docGroups": [],
       "learnDocLink": false,
-      "courseCards": 11,
+      "courseCards": 0,
       "outcomeCards": 0,
-      "fallbackHeights": [
-        99,
-        99,
-        99,
-        99,
-        99,
-        99
-      ]
+      "fallbackHeights": []
     },
     {
       "width": 420,
@@ -1623,9 +1636,18 @@
           "sw": 386,
           "cw": 386,
           "bodyDisplay": "grid"
+        },
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
         }
       ],
       "tableScroll": [
+        {
+          "sw": 386,
+          "cw": 386
+        },
         {
           "sw": 386,
           "cw": 386
@@ -1649,7 +1671,7 @@
       ],
       "tdMissing": 0,
       "preOver": 0,
-      "tableWraps": 5,
+      "tableWraps": 6,
       "scripts": 0,
       "imgs": 0,
       "broken": [],
@@ -1838,11 +1860,22 @@
       "overflow": 0,
       "headerH": 84,
       "overflowEls": [],
-      "tables": [],
-      "tableScroll": [],
+      "tables": [
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 386,
+          "cw": 386
+        }
+      ],
       "tdMissing": 0,
       "preOver": 0,
-      "tableWraps": 0,
+      "tableWraps": 1,
       "scripts": 0,
       "imgs": 0,
       "broken": [],
@@ -2304,7 +2337,7 @@
       "preOver": 0,
       "tableWraps": 0,
       "scripts": 0,
-      "imgs": 7,
+      "imgs": 3,
       "broken": [],
       "h1": [
         "跟练中心"
@@ -2314,16 +2347,9 @@
       "docCards": 0,
       "docGroups": [],
       "learnDocLink": false,
-      "courseCards": 11,
+      "courseCards": 0,
       "outcomeCards": 0,
-      "fallbackHeights": [
-        99,
-        99,
-        99,
-        99,
-        99,
-        99
-      ]
+      "fallbackHeights": []
     },
     {
       "width": 768,
@@ -2764,6 +2790,11 @@
           "sw": 706,
           "cw": 707,
           "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
         }
       ],
       "tableScroll": [
@@ -2786,11 +2817,15 @@
         {
           "sw": 707,
           "cw": 707
+        },
+        {
+          "sw": 707,
+          "cw": 707
         }
       ],
       "tdMissing": 0,
-      "preOver": 2,
-      "tableWraps": 5,
+      "preOver": 1,
+      "tableWraps": 6,
       "scripts": 0,
       "imgs": 0,
       "broken": [],
@@ -2979,11 +3014,22 @@
       "overflow": 0,
       "headerH": 84,
       "overflowEls": [],
-      "tables": [],
-      "tableScroll": [],
+      "tables": [
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 707,
+          "cw": 707
+        }
+      ],
       "tdMissing": 0,
-      "preOver": 0,
-      "tableWraps": 0,
+      "preOver": 1,
+      "tableWraps": 1,
       "scripts": 0,
       "imgs": 0,
       "broken": [],
@@ -3445,7 +3491,7 @@
       "preOver": 0,
       "tableWraps": 0,
       "scripts": 0,
-      "imgs": 7,
+      "imgs": 3,
       "broken": [],
       "h1": [
         "跟练中心"
@@ -3455,16 +3501,9 @@
       "docCards": 0,
       "docGroups": [],
       "learnDocLink": false,
-      "courseCards": 11,
+      "courseCards": 0,
       "outcomeCards": 0,
-      "fallbackHeights": [
-        193,
-        193,
-        193,
-        193,
-        193,
-        193
-      ]
+      "fallbackHeights": []
     },
     {
       "width": 1024,
@@ -3905,6 +3944,11 @@
           "sw": 944,
           "cw": 944,
           "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
         }
       ],
       "tableScroll": [
@@ -3927,11 +3971,15 @@
         {
           "sw": 944,
           "cw": 944
+        },
+        {
+          "sw": 944,
+          "cw": 944
         }
       ],
       "tdMissing": 0,
-      "preOver": 2,
-      "tableWraps": 5,
+      "preOver": 1,
+      "tableWraps": 6,
       "scripts": 0,
       "imgs": 0,
       "broken": [],
@@ -4120,11 +4168,22 @@
       "overflow": 0,
       "headerH": 61,
       "overflowEls": [],
-      "tables": [],
-      "tableScroll": [],
+      "tables": [
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 944,
+          "cw": 944
+        }
+      ],
       "tdMissing": 0,
-      "preOver": 0,
-      "tableWraps": 0,
+      "preOver": 1,
+      "tableWraps": 1,
       "scripts": 0,
       "imgs": 0,
       "broken": [],
@@ -4586,7 +4645,7 @@
       "preOver": 0,
       "tableWraps": 0,
       "scripts": 0,
-      "imgs": 7,
+      "imgs": 3,
       "broken": [],
       "h1": [
         "跟练中心"
@@ -4596,16 +4655,9 @@
       "docCards": 0,
       "docGroups": [],
       "learnDocLink": false,
-      "courseCards": 11,
+      "courseCards": 0,
       "outcomeCards": 0,
-      "fallbackHeights": [
-        170,
-        170,
-        170,
-        170,
-        170,
-        170
-      ]
+      "fallbackHeights": []
     },
     {
       "width": 1280,
@@ -5046,6 +5098,11 @@
           "sw": 1008,
           "cw": 1008,
           "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
         }
       ],
       "tableScroll": [
@@ -5068,11 +5125,15 @@
         {
           "sw": 1008,
           "cw": 1008
+        },
+        {
+          "sw": 1008,
+          "cw": 1008
         }
       ],
       "tdMissing": 0,
-      "preOver": 2,
-      "tableWraps": 5,
+      "preOver": 1,
+      "tableWraps": 6,
       "scripts": 0,
       "imgs": 0,
       "broken": [],
@@ -5261,11 +5322,22 @@
       "overflow": 0,
       "headerH": 61,
       "overflowEls": [],
-      "tables": [],
-      "tableScroll": [],
+      "tables": [
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
+        }
+      ],
+      "tableScroll": [
+        {
+          "sw": 1008,
+          "cw": 1008
+        }
+      ],
       "tdMissing": 0,
       "preOver": 0,
-      "tableWraps": 0,
+      "tableWraps": 1,
       "scripts": 0,
       "imgs": 0,
       "broken": [],
@@ -5727,7 +5799,7 @@
       "preOver": 0,
       "tableWraps": 0,
       "scripts": 0,
-      "imgs": 7,
+      "imgs": 3,
       "broken": [],
       "h1": [
         "跟练中心"
@@ -5737,16 +5809,9 @@
       "docCards": 0,
       "docGroups": [],
       "learnDocLink": false,
-      "courseCards": 11,
+      "courseCards": 0,
       "outcomeCards": 0,
-      "fallbackHeights": [
-        182,
-        182,
-        182,
-        182,
-        182,
-        182
-      ]
+      "fallbackHeights": []
     }
   ],
   "header_results": [

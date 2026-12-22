@@ -777,6 +777,18 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .detail-hero img{width:100%;border:1px solid var(--line2)}
 .goals{border:1px solid var(--line);border-left:3px solid var(--link);border-radius:.5rem;background:var(--surface2);padding:.6rem .9rem}
 .goals li{margin:.3rem 0}
+.chapters details>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .55rem}
+.chapters details>summary small{color:var(--muted);font-weight:400}
+.chapter-preview{flex:1 1 100%;min-width:0;color:var(--muted);font-size:.82rem;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chapters details[open]>summary .chapter-preview{display:none}
+.judgment-archive>summary{font-size:1.02rem}.judgment-archive>summary small{color:var(--muted);font-weight:400}
+.judgment-archive>section{margin-top:.8rem}
+.unpublished-courses>summary{font-size:1rem}.unpublished-courses>summary small{color:var(--muted);font-weight:400}
+.unpublished-list{list-style:none;margin:.6rem 0 .2rem;padding:0;display:grid;gap:.4rem}
+.unpublished-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .7rem;border:1px solid var(--line2);border-radius:.55rem;background:var(--surface);padding:.45rem .7rem}
+.unpublished-list a{font-weight:600}
+.unpublished-desc{flex:1 1 16rem;min-width:0}
+.unpublished-meta{margin-left:auto;white-space:nowrap}
 .entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1rem 0}
 .entry{border:1px solid var(--line2);border-radius:.8rem;background:var(--surface);padding:.85rem .95rem;display:flex;flex-direction:column;gap:.3rem}
 .entry h3{margin:0;font-size:1rem}.entry p{margin:0;color:var(--muted);font-size:.86rem}
@@ -1546,23 +1558,27 @@ def render_courses_index(plan, infos, categories, assignments):
 def _course_entries_html(plan, out, cid, info, releases, online):
     """The three ways to start a course: online viewer, offline ZIP, editable model / replay."""
     mirror = plan.mirror.get(cid)
+    newest = (online[0] if online else None)
+    video_url = next((url for label, url in (newest or {}).get("links", []) if "成片" in label), None)
     cards = []
     if mirror and mirror["state"] == "ready" and mirror.get("roles", {}).get("html", {}).get("status") == "ok":
         practice_href = rel_url(out, f"practice/{cid}/index.html")
+        watch = (f' <a class="btn small" href="{escape(video_url, quote=True)}">观看课程成片</a>'
+                 if video_url else "")
         cards.append(f'<div class="entry"><span class="badge ok">资产校验通过</span><h3>在线查看操作过程</h3>'
                      f'<p>浏览器直接打开 {escape(mirror["version"])} 的三维跟练页，按步骤查看真实几何变化。</p>'
-                     f'<p><a class="btn small primary" href="{escape(practice_href, quote=True)}">打开在线跟练 →</a></p></div>')
+                     f'<p><a class="btn small primary" href="{escape(practice_href, quote=True)}">打开在线跟练 →</a>{watch}</p></div>')
     elif mirror:
         why = mirror["reason"] or "镜像资产不完整"
         link = (f'<a href="{escape(rel_url(out, plan.practice_out), quote=True)}">查看跟练中心说明</a>'
                 if plan.practice_out else "")
+        watch = (f' <a href="{escape(video_url, quote=True)}">观看课程成片</a>' if video_url else "")
         cards.append(f'<div class="entry"><span class="badge warn">在线镜像受限</span><h3>在线查看操作过程</h3>'
-                     f'<p>{escape(why)}；页面不会用不完整的资产生成在线跟练。{link}</p></div>')
+                     f'<p>{escape(why)}；页面不会用不完整的资产生成在线跟练。{link}{watch}</p></div>')
     else:
+        watch = (f'<p><a href="{escape(video_url, quote=True)}">观看课程成片</a></p>' if video_url else "")
         cards.append('<div class="entry"><span class="badge">尚未发布</span><h3>在线查看操作过程</h3>'
-                     '<p>本课还没有在线发布版本；发布后会出现在跟练中心。</p></div>')
-
-    newest = (online[0] if online else None)
+                     f'<p>本课还没有在线发布版本；发布后会出现在跟练中心。</p>{watch}</div>')
     zip_link = ""
     if newest:
         for label, url in newest["links"]:
@@ -1595,7 +1611,7 @@ def _course_entries_html(plan, out, cid, info, releases, online):
         model_html = '<span class="small">发布包附带时可直接下载，见下方“发布包”列表。</span>'
     cards.append('<div class="entry"><span class="badge">可编辑</span><h3>模型与独立回放</h3>'
                  f'<p>下载可编辑的 Blender 模型或独立回放脚本，检查最终结构。</p><p>{model_html}</p></div>')
-    return f'<section><h2>如何开始</h2><div class="entry-grid">{"".join(cards)}</div></section>'
+    return f'<section id="start-learning"><h2>开始学习</h2><div class="entry-grid">{"".join(cards)}</div></section>'
 
 
 def resolve_selection(plan, root, cid, displays, metas):
@@ -1746,14 +1762,16 @@ def render_judgment(info, judgment):
             f'{probe}'
             f'<p class="small">可迁移：</p><ul>{transfer}</ul>'
             f'</article>')
-    return (f'<section aria-labelledby="expert-judgment">'
+    return (f'<details class="judgment-archive" id="expert-judgment-archive">'
+            f'<summary>工程验证记录 · 专家判断卡 <small>{escape(judgment["title"])}</small></summary>'
+            f'<section aria-labelledby="expert-judgment">'
             f'<h2 id="expert-judgment">专家判断卡 <small>{escape(judgment["title"])}</small></h2>'
             f'<p class="lede">{escape(judgment["lead"])}</p>'
             f'{"".join(cards)}'
             f'<p class="small">口径：判断卡来源为同目录 <code>judgment.json</code>（<code>course_library.load_judgment</code> 校验，'
             f'坏文件直接报错）；每条失效信号对应的负样本变异由 <code>scripts/judgment_gate.py</code> 逐个导出并验收，'
             f'现有几何契约与通用探头（<code>scripts/loop_probe.py</code>）都拦不住的才算逃逸，'
-            f'<code>tests/test_judgment_cards.py</code> 在单元门禁里对账。</p></section>')
+            f'<code>tests/test_judgment_cards.py</code> 在单元门禁里对账。</p></section></details>')
 
 
 def _attach_course_projects(plan, infos):
@@ -1821,13 +1839,13 @@ def render_course_page(plan, info, categories, assignments):
         top = f'<div class="detail-hero"><div>{cover_html_}</div><div>{"".join(header)}</div></div>'
     else:
         top = "".join(header)
+    online = plan.online.get(cid, [])
+    releases = plan.releases.get(cid, [])
     parts = [top]
     if info["broken"]:
         parts.append('<p class="small">课程源无法解析，只列出占位页面。</p>')
     if info.get("selection"):
         parts.append(render_selection(plan, info, info["selection"]))
-    if info.get("judgment"):
-        parts.append(render_judgment(info, info["judgment"]))
 
     # Learning goals derived from chapter results (real course source text)
     if info["chapters"]:
@@ -1835,16 +1853,15 @@ def render_course_page(plan, info, categories, assignments):
         for chapter in info["chapters"]:
             text = chapter["result"] or chapter["prep"] or chapter["title"]
             goals.append(f'<li><strong>{escape(chapter["title"] or "章节")}</strong>：{escape(text)}</li>')
-        parts.append(f'<section><h2>学习目标</h2><div class="goals"><p>完成 {len(info["chapters"])} 个章节、'
+        parts.append(f'<section id="learning-goals"><h2>学习目标</h2><div class="goals"><p>完成 {len(info["chapters"])} 个章节、'
                      f'{steps} 步操作，独立复现「{escape(title)}」。每章完成后应得到：</p>'
                      f'<ul>{"".join(goals)}</ul></div></section>')
 
-    online = plan.online.get(cid, [])
-    releases = plan.releases.get(cid, [])
-    parts.append(_course_entries_html(plan, out, cid, info, releases, online))
-
+    # Chapters come before the start links: a learner can judge what the course teaches
+    # without opening the player. Chapter 1 is open; every other summary shows its real
+    # chapter result/prep excerpt from the course source.
     if info["chapters"]:
-        chapter_html, toc_rows = [], []
+        chapter_html = []
         for index, chapter in enumerate(info["chapters"], 1):
             inner = []
             if chapter["prep"]:
@@ -1861,36 +1878,19 @@ def render_course_page(plan, info, categories, assignments):
                 inner.append(f'<p class="small">结果：{escape(chapter["result"])}</p>')
             open_attr = " open" if index == 1 else ""
             chapter_name = chapter["title"] or "未命名章节"
-            toc_rows.append(f'<li><a href="#chapter-{index}">{index:02d} {escape(chapter_name)}</a> '
-                            f'<small>{len(chapter["steps"])} 步</small></li>')
+            preview = ""
+            if index > 1:
+                preview_text = chapter["result"] or chapter["prep"] or ""
+                if preview_text:
+                    prefix = "结果：" if chapter["result"] else ""
+                    preview = f'<span class="chapter-preview">{prefix}{escape(preview_text)}</span>'
             chapter_html.append(f'<details id="chapter-{index}"{open_attr}><summary>{index:02d}　{escape(chapter_name)}'
-                                f' <small>{len(chapter["steps"])} 步</small></summary>{"".join(inner)}</details>')
-        parts.append(f'<nav class="toc" aria-label="章节导航"><strong>章节导航</strong><ol>{"".join(toc_rows)}</ol></nav>')
-        parts.append(f'<h2>章节 <small>{len(info["chapters"])} 章 · {steps} 步</small></h2>' + "".join(chapter_html))
+                                f' <small>{len(chapter["steps"])} 步</small>{preview}</summary>{"".join(inner)}</details>')
+        parts.append(f'<section id="course-chapters"><h2>课程章节 <small>{len(info["chapters"])} 章 · {steps} 步</small></h2>'
+                     f'<div class="chapters">{"".join(chapter_html)}</div></section>')
 
-    release_html = []
-    if online:
-        release_html.append('<p class="small">线上发布：产物由课程发布工作流构建并打包，托管在 GitHub Releases；'
-                            '下载离线 ZIP 解压后打开 index.html 即可离线跟练。清单见 releases.index.json。</p>')
-        for row in online:
-            links = " ".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>' for label, url in row["links"])
-            release_html.append(f'<div class="release"><strong>{escape(row["version"])}</strong> '
-                                f'<small>{escape(row["status"])}</small><div>{links}</div></div>')
-    if releases:
-        ups = "../" * (out.count("/") + 1)
-        release_html.append('<p class="small">本机发布包：来自本机 releases/ 目录，仅在本机打开 _site 时有效；'
-                            '对外分发请用离线 ZIP 或上方线上发布。</p>')
-        for _, version, folder in releases:
-            entry = library.release_entry(folder, version)
-            links = " ".join(
-                f'<a href="{escape(ups + "releases/" + entry["folder"] + "/" + rel, quote=True)}">{escape(label)}</a>'
-                for rel, label in entry["files"].items())
-            release_html.append(f'<div class="release"><strong>V{escape(version)}</strong> '
-                                f'<small>{escape(entry["status"])}</small><div>{links}</div></div>')
-    if not release_html:
-        release_html.append(f'<p class="small">尚无发布包。本地构建：<code>python studio.py build {escape(cid)}</code>，'
-                            f'再 <code>python studio.py pack {escape(cid)} --version V1</code>。</p>')
-    parts.append('<h2 id="releases">发布包</h2>' + "".join(release_html))
+    parts.append(_course_entries_html(plan, out, cid, info, releases, online))
+
     related = info.get("projects") or []
     if related:
         project_index = rel_url(out, plan.projects_out)
@@ -1916,6 +1916,35 @@ def render_course_page(plan, info, categories, assignments):
                  '<li>最终模型的比例、对称与开口方向是否正确；</li>'
                  '<li>是否删除了临时参考物体，并保存了 .blend 文件；</li>'
                  '<li>能否不看提示，独立重复关键章节的操作。</li></ul></section>')
+
+    release_html = []
+    if online:
+        release_html.append('<p class="small">线上发布：产物由课程发布工作流构建并打包，托管在 GitHub Releases；'
+                            '下载离线 ZIP 解压后打开 index.html 即可离线跟练。清单见 releases.index.json。</p>')
+        for row in online:
+            links = " ".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>' for label, url in row["links"])
+            release_html.append(f'<div class="release"><strong>{escape(row["version"])}</strong> '
+                                f'<small>{escape(row["status"])}</small><div>{links}</div></div>')
+    if releases:
+        ups = "../" * (out.count("/") + 1)
+        release_html.append('<p class="small">本机发布包：来自本机 releases/ 目录，仅在本机打开 _site 时有效；'
+                            '对外分发请用离线 ZIP 或上方线上发布。</p>')
+        for _, version, folder in releases:
+            entry = library.release_entry(folder, version)
+            links = " ".join(
+                f'<a href="{escape(ups + "releases/" + entry["folder"] + "/" + rel, quote=True)}">{escape(label)}</a>'
+                for rel, label in entry["files"].items())
+            release_html.append(f'<div class="release"><strong>V{escape(version)}</strong> '
+                                f'<small>{escape(entry["status"])}</small><div>{links}</div></div>')
+    if not release_html:
+        release_html.append(f'<p class="small">尚无发布包。本地构建：<code>python studio.py build {escape(cid)}</code>，'
+                            f'再 <code>python studio.py pack {escape(cid)} --version V1</code>。</p>')
+    parts.append('<section><h2 id="releases">发布包</h2>' + "".join(release_html) + '</section>')
+
+    # Engineering evidence stays complete, but folds after the learning path by default.
+    if info.get("judgment"):
+        parts.append(render_judgment(info, info["judgment"]))
+
     description = info["summary"] or info["subtitle"] or None
     return render_shell(plan, out, title, "\n".join(parts), source=f"courses/{cid}/{cid}.json",
                         description=description)
@@ -2110,7 +2139,28 @@ def render_practice_index(plan, infos, categories, assignments):
                 f'<p class="links"><a href="{escape(page_href, quote=True)}">查看降级说明</a>'
                 f'<a href="{escape(course_href, quote=True)}">课程详情</a>{link_html}</p></div></article>')
 
-    parts = [f'<h1>{escape(title)}</h1>', art]
+    parts = [f'<h1>{escape(title)}</h1>']
+    # Ready course first: on a phone the usable lesson must be visible in the first screen,
+    # before decorative art, notices and the collapsed unpublished list.
+    if ready:
+        parts.append(f'<h2>在线跟练 <small>{len(ready)} 门已就绪</small></h2><div class="play-list">{"".join(ready)}</div>')
+    else:
+        parts.append('<h2>在线跟练</h2><p class="small">还没有完成资产校验的在线跟练页。</p>')
+    if degraded:
+        parts.append(f'<h2>降级中 <small>{len(degraded)} 门</small></h2><div class="play-list">{"".join(degraded)}</div>')
+    if unpublished:
+        items = []
+        for info in unpublished:
+            href = rel_url(out, plan.course_out[info["id"]])
+            desc = info["subtitle"] or info["summary"] or ""
+            items.append(
+                f'<li><a href="{escape(href, quote=True)}">{escape(info["title"])} →</a>'
+                f'<span class="small unpublished-desc">{escape(desc)}</span>'
+                f'<span class="small unpublished-meta">{info["steps"]} 步 · {len(info["chapters"])} 章</span></li>')
+        parts.append(f'<details class="unpublished-courses" id="unpublished-courses">'
+                     f'<summary>其他课程 <small>{len(unpublished)} 门尚未发布线上跟练</small></summary>'
+                     '<p class="small">这些课程可以照常阅读课程详情并本地构建发布包；发布后会自动出现在跟练中心。</p>'
+                     f'<ul class="unpublished-list">{"".join(items)}</ul></details>')
     if plan.presentation_out:
         parts.append(f'<p class="pres-callout"><a class="btn small" href="{escape(rel_url(out, plan.presentation_out), quote=True)}">'
                      f'预览外观主题与播放设置 →</a> <span class="small">不依赖在线发布，直接在浏览器里查看三套主题与字号、提示、'
@@ -2118,17 +2168,7 @@ def render_practice_index(plan, infos, categories, assignments):
     parts.append('<div class="notice"><strong>关于跟练页的边界：</strong>浏览器回放的是 Blender 实际生成的课程证据，'
              '不会读取你本机 Blender 的操作，也不做实时评分；“本步检查”是课程源提示派生的静态对照清单。'
              '每门课的在线版本都按发布清单记录的 SHA-256 校验后镜像，缺失时明确降级而不是假装完整。</div>')
-    if ready:
-        parts.append(f'<h2>在线跟练 <small>{len(ready)} 门</small></h2><div class="play-list">{"".join(ready)}</div>')
-    else:
-        parts.append('<h2>在线跟练</h2><p class="small">还没有完成资产校验的在线跟练页。</p>')
-    if degraded:
-        parts.append(f'<h2>降级中 <small>{len(degraded)} 门</small></h2><div class="play-list">{"".join(degraded)}</div>')
-    if unpublished:
-        cards = [course_card(plan, out, info, categories, assignments) for info in unpublished]
-        parts.append('<h2>尚未发布线上跟练</h2><p class="small">这些课程可以照常阅读课程页并本地构建发布包；'
-                     '发布后会自动出现在跟练中心。</p>'
-                     f'<div class="course-grid">{"".join(cards)}</div>')
+    parts.append(art)
     body = "\n".join(parts)
     return render_shell(plan, out, title, body, source=plan.manifest.get("releases_index"),
                         main_class="wide", description=conf.get("description"))

@@ -110,11 +110,14 @@ def analyze(files):
         target_rel = href[len(prefix):] if prefix and href.startswith(prefix) else href
         exists = target_rel in by_path
         in_sitemap = page["path"] in sitemap_paths
+        expected_canonical = f"{base}/{target_rel}" if base and target_rel else ""
+        canonical_exact = bool(expected_canonical and page["canonical"] == expected_canonical)
         redirect_rows.append({
             "from": page["path"], "to": target_rel, "href": href,
-            "canonical": page["canonical"], "noindex": page["noindex"],
+            "canonical": page["canonical"], "expected_canonical": expected_canonical,
+            "canonical_target": canonical_exact, "noindex": page["noindex"],
             "target_exists": exists, "in_sitemap": in_sitemap,
-            "ok": bool(exists and page["noindex"] and not in_sitemap and page["canonical"]),
+            "ok": bool(exists and page["noindex"] and not in_sitemap and canonical_exact),
         })
 
     required_sitemap = {page["path"] for page in indexable if page["path"] != "404.html"}

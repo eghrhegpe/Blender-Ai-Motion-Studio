@@ -38,7 +38,8 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | 首页五屏 | `site.json.home` + catalog + 课程源 | 标题/步骤数/分类/封面/发布状态全部派生，不建第二份课程库 |
 | 文档页 `*.html` | `site.json.docs` 指向的 Markdown | `slug()` 与 `test_docs.py` 的 GitHub 锚点规则一致；链接与 `#锚点` 改写到输出布局 |
 | 课程库 `courses/index.html` | `courses/catalog.json` + `courses/<id>/<id>.json` | `course_library.load_catalog` / `difficulty` / `source_meta`；卡片展示学习难度词义，操作量降为次要工程指标 |
-| 课程详情 `courses/<id>/index.html` | 同名课程 JSON + 清单 + 镜像状态；可选 `courses/<id>/selection.json` 方法选型、`courses/<id>/judgment.json` 专家判断卡；`courses/projects.json` 中指向该课的任务 | 学习目标由章节 `result` 派生；“如何开始”分在线跟练 / 离线包 / 模型与回放三入口；方法选型操作量由 `course_library.selection_stats` 实时统计，坏文件直接报错；“学完之后的独立实践”把该课对应任务的 学习方法（课程副标题派生）→ 实践目标 → 检查条件 反向链回课程页 |
+| 课程详情 `courses/<id>/index.html` | 同名课程 JSON + 清单 + 镜像状态；可选 `courses/<id>/selection.json` 方法选型、`courses/<id>/judgment.json` 专家判断卡；`courses/projects.json` 中指向该课的任务 | 默认顺序：标题与学习目标（章节 `result` 派生）→ 课程章节（第一章展开真实步骤与结果，其余章折叠但摘要显示真实 `result`/`prep` 一行）→ 开始学习（在线跟练 / 观看成片 / 离线 ZIP / 模型与回放，复用发布入口）→ 独立实践 → 检查清单 → 发布包 → 默认折叠的工程验证记录（完整专家判断卡）；方法选型操作量由 `course_library.selection_stats` 实时统计，坏文件直接报错；“学完之后的独立实践”把该课对应任务的 学习方法（课程副标题派生）→ 实践目标 → 检查条件 反向链回课程页 |
+| 跟练中心 `practice/index.html` | 镜像状态 + 可见课程源 | 就绪课程置顶（首屏可见），降级次之；未发布课程收进默认收起的 `<details id="unpublished-courses">` 紧凑列表（课程名链接、简介、步数/章数），保留全部课程详情入口，不铺空白封面 |
 | 封面 `docs/media/covers/<id>.webp` | 仓库内小图（见 [media/README.md](media/README.md)） | 有封面用封面，无封面渲染带分类与标题的 CSS 占位 |
 | 发布包列表 · 本机 | 本机 `releases/<课程>-V<版本>/`（可选） | `course_library.release_entry`，与本机课程库同一套判定 |
 | 发布包列表 · 线上 | `releases.index.json`（schema 2） | `releases_index.load_index` 严格校验；链接指向 GitHub Release 资产 |
@@ -86,7 +87,27 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 
 公共页面的 `title`、`h1`、`meta description` 必须唯一，文档页描述由 `_doc_description` 从文档首段正文派生（不再回退到全站 tagline）；旧入口统一登记在 `site.json.redirects`（输出 slug → 目标 slug），构建时生成无脚本跳转壳：`<meta name="robots" content="noindex,follow">`、指向目标页的 `rel="canonical"`、`<meta http-equiv="refresh" content="0; url=...">` 与可见链接，并且不写入 `sitemap.xml`。Markdown 中指向被合并源文件（如 `docs/INDEX.md`）的链接会自动改写到跳转壳，再跳到新页。
 
-当前已合并：`docs/INDEX` → `dev/index`。`dev/index.html` 成为站点唯一的文档目录；`docs/INDEX.md` 保留在仓库作状态与职责表，开发者总览底部提供 GitHub 源链接，不再作为独立站点目录页。`tools/audit_site_dedup.py` 汇总页面清单、重复 `title`/`h1`/description、跳转壳与 canonical/sitemap 一致性，以及正文 token 重合度候选对（只报告接近重复的课程页，不自动删页）；报告在 `docs/media/evidence/page-dedup-{before,report}.json`，`--fail-on-duplicates` 作为回归门禁。
+当前已合并：`docs/INDEX` → `dev/index`。`dev/index.html` 成为站点唯一的文档目录；`docs/INDEX.md` 保留在仓库作状态与职责表，开发者总览底部提供 GitHub 源链接，不再作为独立站点目录页。`tools/audit_site_dedup.py` 汇总页面清单、重复 `title`/`h1`/description、跳转壳与 canonical/sitemap 一致性（canonical 必须精确等于目标页绝对地址，而不只是非空；负样本覆盖指向其它页面的情况），以及正文 token 重合度候选对（只报告接近重复的课程页，不自动删页）；报告在 `docs/media/evidence/page-dedup-{before,report}.json`，`--fail-on-duplicates` 作为回归门禁。
+
+## 课程学习内容优先与跟练中心收纳
+
+课程详情按学习路径排序：标题与摘要 → **学习目标**（由章节 `result`/`prep` 派生）→ **课程章节**（全部章节可见，第一章默认展开真实步骤与章节结果；其余章折叠，`<summary>` 带一行真实 `result`/`prep` 摘要）→ **开始学习**（在线跟练 / 观看课程成片 / 离线 ZIP / 模型与回放，复用现有发布入口）→ 学完之后的独立实践 → 练习检查清单 → 发布包 → 默认折叠的 **工程验证记录 · 专家判断卡**（`judgment.json` 全部内容与锚点保留）。移除与章节列表重复的 TOC；不改课程 JSON、不改几何引擎、不新增课程专用 Python。
+
+跟练中心首屏先展示就绪课程（当前为 Goblet V3 与 Lamp V2，数量与顺序由发布清单动态派生），未发布课程收进默认收起的 `<details id="unpublished-courses">` 紧凑列表（课程名链接、简介、步数/章数），保留全部课程详情入口，不再铺无封面大卡；降级课程仍单独列出。
+
+真实浏览器验证由 `tools/verify_learning_layout.py` 完成（390 / 1070 Chromium，整页与首屏截图 + 指标 JSON），同一 Goblet V3 改版前后对照：
+
+| 指标（真实浏览器） | 改版前 | 改版后 |
+| --- | --- | --- |
+| 390 课程页总高 / 学习目标 top | 6741px / 3290px | 4054px / 651px（首屏） |
+| 390 课程页 章节 / 开始学习 top | 4806px / 3960px | 1321px / 2172px |
+| 390 课程页 专家判断卡 | top 651px 直接铺开 | 末尾默认折叠（top 3786px） |
+| 390 跟练中心总高 / 首个就绪课程卡 top | 5788px / 853px（首屏外） | 1927px / 235px（首屏内） |
+| 1070 课程页总高 / 学习目标 top | 4160px / 1789px | 2721px / 425px |
+| 1070 跟练中心总高 / 首个就绪课程卡 top | 3428px / 969px | 1561px / 227px |
+| 390 跟练中心 未发布课程 | 10 张空白封面大卡铺开 | 默认收起列表，10 个课程详情链接保留（上游同轮发布 Lamp V2，数量由清单派生） |
+
+证据：`docs/media/evidence/learning-layout-before.json`、`learning-layout-report.json` 与 `learning-{before,after}-{390,1070}-{course,practice}.webp`；复现见 [media/README.md](media/README.md)。
 
 ## 声明文件 `site.json`
 
@@ -113,9 +134,9 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 - **新增课程**：照常加 `courses/<id>/<id>.json` 并在 `courses/catalog.json` 登记分类；如需封面放 `docs/media/covers/<id>.webp`。课程库、首页方向计数、路线/实践引用校验自动生效。
 - **新增封面/插图**：按 [media/README.md](media/README.md) 压缩成 ≤40 KB 的 WebP 并登记来源；不要直接入库大图。
 - **深链接与无脚本降级**：章节 `#chapter-<n>`、步骤 `#step-<章>-<步>` 保留；导航下拉、章节折叠都用 `<details>`，禁用脚本也能完整阅读。
-- **方法选型与判断卡**：课程目录旁可放 `courses/<id>/selection.json`（`course_library.load_selection` 校验）。课程页在操作量标签后渲染 `.method-callout` 入口（链接到 `#method-selection`），正文在摘要后渲染四方法对照表（判断顺序、非互斥说明、何时选/何时不选/验收锚点）；课程库卡片保留 `.method-entry` 入口与对比句。宽度 ≤640px 时对照表按 `data-label` 改为纵向卡片（无脚本）。步数、数值输入字符、手动选点由 `selection_stats` / `resolved_selection` 从课程 JSON 实时统计，仓库内无对照课程的方法不列实测数字；`courses/<id>/judgment.json`（`load_judgment` 校验）在方法选型之后、章节之前渲染专家判断卡：顶层 `probes` 是共享的声明式几何探头（`scripts/loop_probe.py`：开口环签名 `loops`（可选有向环法线 `normal`、面内主轴扭转 `twist` 与左右开口分别签名）、连通分量 `components`、中线带顶点数 `seam`、收腰比 `waist`、壳厚度 `thickness`），卡片用 `probe` 引用其 id（所有探头至少被一张卡引用），每条失效信号（`failures`）命名一个由 `scripts/judgment_gate.py` 实测的负样本变异（`--survey` 跑无卡章节的候选普查）；`selection.json` / `judgment.json` 都进入 `site-manifest.json` 的 `inputs`。分别由 `tests/test_method_selection.py`、`tests/test_loop_probe.py`（探头数学与反向可信度）与 `tests/test_judgment_cards.py`（来源、变异落点与实测证据对账）门禁。`judgment_gate.py` 对负样本只区分 caught / survived / inconclusive 三态：只有 caught 算检出，实验未完成记为 inconclusive 并使门禁 `ok=false`；Goblet 只用 `courses/goblet/judgment.json` 声明即复用同一套探头（`vessel-openings`），`loop_probe.py` 无课程专用分支；`describe_probe` 会把法线与扭转阈值写到课程页。未实施的检测扩展（`thickness` 分位数、`seam` 拓扑、Goblet 方向语义、6/6 补卡、AI 自动生成卡）已在 `courses/tshirt-d/REPORT.md` 第 13.8 节记录为否决关闭，不再作为待办；重启条件见该表。
+- **方法选型与判断卡**：课程目录旁可放 `courses/<id>/selection.json`（`course_library.load_selection` 校验）。课程页在操作量标签后渲染 `.method-callout` 入口（链接到 `#method-selection`），正文在摘要后渲染四方法对照表（判断顺序、非互斥说明、何时选/何时不选/验收锚点）；课程库卡片保留 `.method-entry` 入口与对比句。宽度 ≤640px 时对照表按 `data-label` 改为纵向卡片（无脚本）。步数、数值输入字符、手动选点由 `selection_stats` / `resolved_selection` 从课程 JSON 实时统计，仓库内无对照课程的方法不列实测数字；`courses/<id>/judgment.json`（`load_judgment` 校验）在课程页末尾的默认折叠 `<details>`（「工程验证记录 · 专家判断卡」）中完整保留专家判断卡：顶层 `probes` 是共享的声明式几何探头（`scripts/loop_probe.py`：开口环签名 `loops`（可选有向环法线 `normal`、面内主轴扭转 `twist` 与左右开口分别签名）、连通分量 `components`、中线带顶点数 `seam`、收腰比 `waist`、壳厚度 `thickness`），卡片用 `probe` 引用其 id（所有探头至少被一张卡引用），每条失效信号（`failures`）命名一个由 `scripts/judgment_gate.py` 实测的负样本变异（`--survey` 跑无卡章节的候选普查）；`selection.json` / `judgment.json` 都进入 `site-manifest.json` 的 `inputs`。分别由 `tests/test_method_selection.py`、`tests/test_loop_probe.py`（探头数学与反向可信度）与 `tests/test_judgment_cards.py`（来源、变异落点与实测证据对账）门禁。`judgment_gate.py` 对负样本只区分 caught / survived / inconclusive 三态：只有 caught 算检出，实验未完成记为 inconclusive 并使门禁 `ok=false`；Goblet 只用 `courses/goblet/judgment.json` 声明即复用同一套探头（`vessel-openings`），`loop_probe.py` 无课程专用分支；`describe_probe` 会把法线与扭转阈值写到课程页。未实施的检测扩展（`thickness` 分位数、`seam` 拓扑、Goblet 方向语义、6/6 补卡、AI 自动生成卡）已在 `courses/tshirt-d/REPORT.md` 第 13.8 节记录为否决关闭，不再作为待办；重启条件见该表。
 - **被取代的课程**：`catalog.json` 里旧版标 `status: "baseline"`（或 `"experiment"`）并写 `superseded_by`，课程库与详情页标注「已由 <课程> 取代」且排在正式课之后；中间实验可加 `"hidden": true`。
-- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点、旧契约、首页五屏/六入口/路线/实践/知识中心/开发者页、首页视觉契约（五屏顺序、真实资产、派生统计、对比配置校验）、界面预览（三主题 Token 单源、控件/标签/高对比色由 `engine/presentation.py` 注册表生成、主题文件校验）、镜像三态（ready / video_missing / unavailable / 哈希不符）、公开构建不泄漏本机归档链接、声明数据校验；`python tools/verify_home_reading.py --chromium /usr/local/bin/chromium` 用真实浏览器检查首页 390 / 420 / 1280 阅读与点击路径；`python tools/verify_narrow_pages.py --chromium /usr/local/bin/chromium` 检查课程库、开发者入口与开发者/参考文档的窄屏布局契约；`python tests/test_play_mirror.py` 覆盖 `play_mirror.py`；`python tests/test_docs.py` 核对文档白名单与索引；`python tests/test_workflow_contracts.py` 校验工作流运行参数；`python tools/audit_site_dedup.py --fail-on-duplicates` 检查重复元数据、跳转壳和 sitemap 一致性。
+- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点、旧契约、首页五屏/六入口/路线/实践/知识中心/开发者页、首页视觉契约（五屏顺序、真实资产、派生统计、对比配置校验）、界面预览（三主题 Token 单源、控件/标签/高对比色由 `engine/presentation.py` 注册表生成、主题文件校验）、镜像三态（ready / video_missing / unavailable / 哈希不符）、公开构建不泄漏本机归档链接、声明数据校验；`python tools/verify_home_reading.py --chromium /usr/local/bin/chromium` 用真实浏览器检查首页 390 / 420 / 1280 阅读与点击路径；`python tools/verify_narrow_pages.py --chromium /usr/local/bin/chromium` 检查课程库、开发者入口与开发者/参考文档的窄屏布局契约；`python tests/test_play_mirror.py` 覆盖 `play_mirror.py`；`python tests/test_docs.py` 核对文档白名单与索引；`python tests/test_workflow_contracts.py` 校验工作流运行参数；`python tools/audit_site_dedup.py --fail-on-duplicates` 检查重复元数据、跳转壳和 sitemap 一致性；`python tools/verify_learning_layout.py` 用真实浏览器检查课程详情学习顺序、章节展开/折叠、工程验证记录折叠与跟练中心首屏/未发布收纳（390 / 1070 截图 + JSON）。
 
 ## 本地预览与发布边界
 

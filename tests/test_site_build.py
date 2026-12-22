@@ -589,8 +589,7 @@ class SiteBuildTest(unittest.TestCase):
 
             chair = files["courses/chair/index.html"].decode("utf-8")
             self.assertIn('name="description" content="斜背椅摘要"', chair)
-            self.assertIn('aria-label="章节导航"', chair)
-            self.assertIn('<a href="#chapter-1">01 形状</a>', chair)
+            self.assertNotIn('aria-label="章节导航"', chair)
             self.assertIn('<details id="chapter-1" open>', chair)
             self.assertIn('<li id="step-1-1">', chair)
             self.assertIn('href="#step-1-1"', chair)
@@ -819,8 +818,9 @@ class SiteBuildTest(unittest.TestCase):
 
             # course detail: goals derived from chapter results + three ways to start + checklist
             chair = files["courses/chair/index.html"].decode("utf-8")
-            for marker in ("学习目标", "如何开始", "章节导航", "练习检查清单", "得到一个方块", "尚无发布包"):
+            for marker in ("学习目标", "课程章节", "开始学习", "练习检查清单", "得到一个方块", "尚无发布包"):
                 self.assertIn(marker, chair)
+            self.assertNotIn("如何开始", chair)
 
             # routes / projects / knowledge hub / developer hub pages
             paths = files["paths/index.html"].decode("utf-8")
@@ -840,7 +840,11 @@ class SiteBuildTest(unittest.TestCase):
             practice = files["practice/index.html"].decode("utf-8")
             self.assertIn("跟练中心", practice)
             self.assertIn("尚未发布线上跟练", practice)
-            self.assertIn('src="../docs/media/covers/chair.webp"', practice)
+            # unpublished courses are a compact collapsed list, not a wall of blank cards
+            self.assertIn('<details class="unpublished-courses" id="unpublished-courses">', practice)
+            self.assertIn('href="../courses/chair/index.html"', practice)
+            self.assertIn('href="../courses/desk/index.html"', practice)
+            self.assertNotIn('class="course-card"', practice)
 
             # every generated page stays script-free and local
             for rel, data in files.items():
@@ -921,6 +925,14 @@ class SiteBuildTest(unittest.TestCase):
             chair = ready["courses/chair/index.html"].decode("utf-8")
             self.assertIn("打开在线跟练", chair)
             self.assertIn('href="../../practice/chair/index.html"', chair)
+            self.assertIn("观看课程成片", chair)
+            practice_ready = ready["practice/index.html"].decode("utf-8")
+            self.assertIn("<h2>在线跟练 <small>1 门已就绪</small></h2>", practice_ready)
+            details = practice_ready[practice_ready.index('<details class="unpublished-courses"'):]
+            self.assertIn("1 门尚未发布线上跟练", details)
+            self.assertIn('href="../courses/desk/index.html"', details)
+            self.assertIn("抽屉办公桌 →", details)
+            self.assertNotIn('class="course-card"', details)
 
             # 2) video missing: explicit degraded page instead of a fake complete lesson
             (tag_dir / "lesson.mp4").unlink()
@@ -1121,6 +1133,63 @@ class PresentationPreviewThemeTest(unittest.TestCase):
             self.assertIn("font-size:22px", patched)
 
 
+class LearningFirstCoursePageTest(unittest.TestCase):
+    def test_goblet_page_puts_learning_path_first_and_folds_engineering_evidence(self):
+        files = site_build.build(ROOT, use_releases=False)
+        page = files["courses/goblet/index.html"].decode("utf-8")
+        order = [
+            'id="learning-goals"',
+            'id="course-chapters"',
+            'id="start-learning"',
+            'id="practice-task"',
+            "练习检查清单",
+            'id="releases"',
+            'id="expert-judgment-archive"',
+        ]
+        positions = [page.index(anchor) for anchor in order]
+        self.assertEqual(positions, sorted(positions))
+        self.assertNotIn('<nav class="toc"', page)
+        self.assertNotIn("如何开始", page)
+        self.assertIn("<h2>课程章节 <small>5 章 · 35 步</small></h2>", page)
+        for index in range(1, 6):
+            self.assertEqual(page.count(f'<details id="chapter-{index}"'), 1)
+        self.assertIn('<details id="chapter-1" open>', page)
+        for index in range(2, 6):
+            self.assertNotIn(f'<details id="chapter-{index}" open>', page)
+        # Chapter 1 opens with real steps and its result; collapsed chapters still carry
+        # a one-line real result excerpt from the course source.
+        self.assertIn('id="step-1-1"', page)
+        self.assertIn("添加圆环起底", page)
+        self.assertIn("半径 0.55 m 外翻边，经 0.11 m 高的弧面收到", page)
+        self.assertIn('<span class="chapter-preview">结果：细梗从 z=', page)
+        self.assertIn('半径 0.095 m', page)
+        self.assertEqual(page.count('class="chapter-preview"'), 4)
+        # Full expert evidence is kept, but the archive <details> is closed by default.
+        archive = page.index('<details class="judgment-archive" id="expert-judgment-archive">')
+        tag_end = page.index(">", archive)
+        self.assertNotIn("open", page[archive:tag_end])
+        self.assertIn('id="expert-judgment"', page[archive:])
+        self.assertIn('id="judgment-vessel-mouth-profile"', page[archive:])
+        self.assertIn("goblet-neck-not-pinched", page[archive:])
+        self.assertIn("scripts/judgment_gate.py", page[archive:])
+
+    def test_practice_center_collapses_unpublished_courses_without_losing_links(self):
+        files = site_build.build(ROOT, use_releases=False)
+        page = files["practice/index.html"].decode("utf-8")
+        self.assertIn('<details class="unpublished-courses" id="unpublished-courses">', page)
+        start = page.index('<details class="unpublished-courses"')
+        block = page[start:page.index("</details>", start)]
+        match = re.search(r"<summary>其他课程 <small>(\d+) 门尚未发布线上跟练</small></summary>", block)
+        self.assertIsNotNone(match)
+        count = int(match.group(1))
+        self.assertEqual(block.count('<li><a href="../courses/'), count)
+        self.assertGreaterEqual(count, 8)
+        for cid in ("bow", "chair", "cup", "desk", "goblet_cavity", "nightstand", "shelf", "skirt", "tshirt-b", "tshirt-d"):
+            self.assertIn(f'href="../courses/{cid}/index.html"', block)
+        self.assertNotIn('class="course-card"', block)
+        self.assertNotIn("<img", block)
+
+
 class SiteDedupContractTest(unittest.TestCase):
     def test_retired_docs_page_redirects_and_public_pages_have_unique_metadata(self):
         files = site_build.build(ROOT, use_releases=False)
@@ -1164,6 +1233,18 @@ class SiteDedupContractTest(unittest.TestCase):
         self.assertEqual(report["summary"]["duplicate_descriptions"], 0)
         self.assertEqual(report["summary"]["redirect_pages"], 1)
         self.assertTrue(report["redirects"][0]["ok"])
+        self.assertTrue(report["redirects"][0]["canonical_target"])
+        self.assertIn("dev/index.html", report["redirects"][0]["expected_canonical"])
+
+        # Negative sample: refresh target stays correct, but canonical points at another page.
+        wrong = dict(files)
+        wrong["docs/INDEX.html"] = redirect.replace("/dev/index.html\"", "/courses/chair/index.html\"", 1).encode("utf-8")
+        bad_report = audit_site_dedup.analyze(wrong)
+        row = bad_report["redirects"][0]
+        self.assertTrue(row["target_exists"])
+        self.assertFalse(row["canonical_target"])
+        self.assertFalse(row["ok"])
+        self.assertFalse(bad_report["summary"]["ok"])
 
 
 class MirrorEntryMergeTest(unittest.TestCase):

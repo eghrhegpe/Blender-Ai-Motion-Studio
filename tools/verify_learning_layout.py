@@ -1,0 +1,257 @@
+"""Real-browser contract check for learning-first course pages and the practice index.
+
+Measures the rendered pages in Chromium at 390 px and 1070 px and writes full-page
+screenshots plus a machine-readable metrics report. Checks:
+  * course page order: learning goals -> course chapters -> start learning -> folded
+    engineering evidence; chapter 1 open, other chapters closed with real previews;
+  * learning goals and the single ready practice card are inside the 390 px first screen;
+  * unpublished courses stay in one closed <details> link list, never a blank-cover grid;
+  * no horizontal overflow at either width; the static course/practice pages stay script-free.
+
+Usage:
+  python tools/verify_learning_layout.py --site-dir /tmp/site-learning-after \\
+      --shots /tmp/learning-shots --chromium /usr/local/bin/chromium \\
+      --json-out docs/media/evidence/learning-layout-report.json
+  python tools/verify_learning_layout.py --base-url https://example.github.io/site/ --report-only
+"""
+import argparse
+import functools
+import json
+import threading
+import time
+import urllib.parse
+from pathlib import Path
+
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from playwright.sync_api import sync_playwright
+
+PAGES = {
+    "course": "courses/goblet/index.html",
+    "practice": "practice/index.html",
+    "viewer": "practice/goblet/index.html",
+}
+VIEWPORTS = ((390, True), (1070, False))
+FIRST_SCREEN = 844  # iPhone-class viewport height used for the 390 px check
+
+MEASURE_JS = r"""() => {
+  const y = (el) => el ? Math.round(el.getBoundingClientRect().top + window.scrollY) : null;
+  const clean = (el) => (el?.textContent || '').trim().replace(/\s+/g, ' ');
+  const heads = [...document.querySelectorAll('h2')].map(h => ({text: clean(h), top: y(h)}));
+  const h2 = (needle) => { const row = heads.find(r => r.text.includes(needle)); return row ? row.top : null; };
+  const details = [...document.querySelectorAll('details')];
+  const chapters = [...document.querySelectorAll('[id^="chapter-"]')].filter(d => d.tagName === 'DETAILS');
+  const archive = document.querySelector('#expert-judgment-archive');
+  const unpub = document.querySelector('#unpublished-courses');
+  const start = document.querySelector('#start-learning');
+  return {
+    docHeight: Math.round(document.documentElement.scrollHeight),
+    innerWidth: window.innerWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+    overflowX: document.documentElement.scrollWidth > window.innerWidth,
+    firstScreenText: document.body.innerText.slice(0, 900).replace(/\s+/g, ' ').trim(),
+    bodyTextLen: document.body.innerText.replace(/\s+/g, ' ').trim().length,
+    heads,
+    tops: {
+      learning_goals: h2('学习目标'),
+      chapters: h2('课程章节') ?? h2('章节'),
+      start: h2('开始学习') ?? h2('如何开始'),
+      practice_task: h2('学完之后的独立实践'),
+      checklist: h2('练习检查清单'),
+      releases: h2('发布包'),
+      expert_judgment: h2('专家判断卡'),
+      expert_archive: y(archive),
+      unpublished: y(unpub),
+      online_h2: h2('在线跟练'),
+    },
+    detailsCount: details.length,
+    detailsOpen: details.filter(d => d.open).map(d => d.id || clean(d.querySelector(':scope > summary')).slice(0, 30)),
+    chapters: chapters.map(d => ({id: d.id, open: d.open, top: y(d), summary: clean(d.querySelector('summary')).slice(0, 160)})),
+    chapterStepCount: document.querySelectorAll('ol.steps > li').length,
+    chapterPreviewCount: document.querySelectorAll('.chapter-preview').length,
+    tocCount: document.querySelectorAll('nav.toc').length,
+    archiveExists: !!archive,
+    archiveOpen: archive ? archive.open : null,
+    archiveHasJudgment: !!document.querySelector('#expert-judgment'),
+    archiveTop: y(archive),
+    unpublishedExists: !!unpub,
+    unpublishedOpen: unpub ? unpub.open : null,
+    unpublishedItems: unpub ? unpub.querySelectorAll('li').length : null,
+    unpublishedCourseLinks: unpub ? unpub.querySelectorAll('a[href*="courses/"]').length : null,
+    unpublishedImgs: unpub ? unpub.querySelectorAll('img').length : null,
+    readyCards: document.querySelectorAll('.play-list .play-card').length,
+    readyCardTop: y(document.querySelector('.play-list .play-card')),
+    courseGridOnPractice: document.querySelectorAll('.course-grid .course-card').length,
+    startLinks: start ? [...start.querySelectorAll('a')].map(a => clean(a)) : [],
+    startHasOnline: !!(start && start.querySelector('a[href*="/practice/"]')),
+    scriptCount: document.querySelectorAll('script').length,
+    titleBox: (() => { const h = document.querySelector('h1'); if (!h) return null; const r = h.getBoundingClientRect();
+      return {w: Math.round(r.width), h: Math.round(r.height), text: clean(h)}; })(),
+    video: (() => { const v = document.querySelector('video');
+      return v ? {w: v.videoWidth, h: v.videoHeight, dur: +(v.duration || 0).toFixed(1), ready: v.readyState} : null; })(),
+    canvas: (() => { const c = document.querySelector('canvas'); if (!c) return null; const r = c.getBoundingClientRect();
+      return {w: Math.round(r.width), h: Math.round(r.height)}; })(),
+  };
+}"""
+
+
+def _handler(directory):
+    class Quiet(SimpleHTTPRequestHandler):
+        def log_message(self, *_args):
+            pass
+    return functools.partial(Quiet, directory=directory)
+
+
+
+def start_server(directory):
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), _handler(directory))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd, f"http://127.0.0.1:{httpd.server_port}/"
+
+
+def load_page(page, url, retries=5):
+    last = ""
+    for _ in range(retries):
+        try:
+            resp = page.goto(url, wait_until="load", timeout=45000)
+            if resp and resp.status == 200:
+                return None
+            last = f"status {resp.status if resp else None}"
+        except Exception as error:  # CDN / local reload race
+            last = str(error)
+        time.sleep(1.2)
+    return last
+
+
+def measure(base, shots, chromium, tag):
+    out = Path(shots) if shots else None
+    if out:
+        out.mkdir(parents=True, exist_ok=True)
+    report = {}
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=str(chromium), args=["--no-sandbox"]) if chromium else pw.chromium.launch(args=["--no-sandbox"])
+        for width, mobile in VIEWPORTS:
+            ctx = browser.new_context(viewport={"width": width, "height": FIRST_SCREEN},
+                                      is_mobile=mobile, has_touch=mobile, device_scale_factor=1)
+            for name, rel in PAGES.items():
+                page = ctx.new_page()
+                url = base + rel
+                if not base.startswith("http://127.0.0.1"):
+                    url += "?" + urllib.parse.urlencode({"audit": int(time.time())})
+                status_error = load_page(page, url)
+                try:
+                    page.wait_for_load_state("networkidle", timeout=8000)
+                except Exception:
+                    pass
+                page.evaluate("""async () => {
+                    const h = document.documentElement.scrollHeight;
+                    for (let y = 0; y < h; y += 700) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 35)); }
+                    window.scrollTo(0, 0);
+                }""")
+                page.wait_for_timeout(300)
+                data = page.evaluate(MEASURE_JS)
+                data["statusError"] = status_error
+                if out:
+                    page.screenshot(path=str(out / f"{tag}-{width}-{name}.png"), full_page=True)
+                    page.screenshot(path=str(out / f"{tag}-{width}-{name}-viewport.png"), full_page=False)
+                report[f"{width}-{name}"] = data
+                page.close()
+            ctx.close()
+        browser.close()
+    return report
+
+
+def check(report):
+    failures = []
+    for width, _mobile in VIEWPORTS:
+        for name in PAGES:
+            key = f"{width}-{name}"
+            row = report[key]
+            if row["statusError"]:
+                failures.append(f"{key}: page failed to load: {row['statusError']}")
+            if row["overflowX"]:
+                failures.append(f"{key}: horizontal overflow {row['scrollWidth']} > {row['innerWidth']}")
+            if name != "viewer" and row["scriptCount"]:
+                failures.append(f"{key}: page must stay script-free")
+
+        course = report[f"{width}-course"]
+        tops = course["tops"]
+        ordered = [("learning_goals", tops["learning_goals"]), ("chapters", tops["chapters"]),
+                   ("start", tops["start"]), ("expert_archive", tops["expert_archive"])]
+        if any(value is None for _label, value in ordered):
+            failures.append(f"{width}-course: missing section anchors {tops}")
+        elif [value for _label, value in ordered] != sorted(value for _label, value in ordered):
+            failures.append(f"{width}-course: learning order wrong {ordered}")
+        if width == 390 and tops["learning_goals"] is not None and tops["learning_goals"] >= FIRST_SCREEN:
+            failures.append(f"390-course: learning goals below first screen ({tops['learning_goals']}px)")
+        chapters = course["chapters"]
+        if len(chapters) < 2:
+            failures.append(f"{width}-course: expected chapter <details>, got {len(chapters)}")
+        elif not chapters[0]["open"] or any(ch["open"] for ch in chapters[1:]):
+            failures.append(f"{width}-course: only chapter 1 should be open")
+        if course["tocCount"]:
+            failures.append(f"{width}-course: duplicate chapter TOC should be removed")
+        if not course["archiveExists"] or course["archiveOpen"] or not course["archiveHasJudgment"]:
+            failures.append(f"{width}-course: engineering archive must exist, be closed and hold expert-judgment")
+        if "如何开始" in [row["text"] for row in course["heads"]]:
+            failures.append(f"{width}-course: old 如何开始 heading still visible")
+
+        practice = report[f"{width}-practice"]
+        if practice["readyCards"]:
+            if practice["tops"]["online_h2"] is None or practice["tops"]["online_h2"] >= FIRST_SCREEN:
+                failures.append(f"{width}-practice: ready section not in first screen")
+            if practice["readyCardTop"] is None or practice["readyCardTop"] >= FIRST_SCREEN:
+                failures.append(f"{width}-practice: ready card below first screen ({practice['readyCardTop']}px)")
+            if width == 390 and ("完整在线跟练" not in practice["firstScreenText"]):
+                failures.append("390-practice: ready lesson badge not visible in first screen")
+        if practice["unpublishedExists"]:
+            if practice["unpublishedOpen"]:
+                failures.append(f"{width}-practice: unpublished <details> must be closed by default")
+            if not practice["unpublishedCourseLinks"]:
+                failures.append(f"{width}-practice: unpublished course links missing")
+            if practice["unpublishedImgs"] or practice["courseGridOnPractice"]:
+                failures.append(f"{width}-practice: unpublished block must not contain cover cards")
+    return failures
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--site-dir", type=Path, help="built site directory to serve locally")
+    source.add_argument("--base-url", help="already-served site base URL")
+    parser.add_argument("--shots", type=Path, help="directory for full-page + viewport PNG screenshots")
+    parser.add_argument("--chromium", type=Path, help="Chromium executable (default: Playwright's own)")
+    parser.add_argument("--json-out", type=Path, help="write metrics JSON here")
+    parser.add_argument("--tag", default="after", help="screenshot filename prefix")
+    parser.add_argument("--report-only", action="store_true", help="record metrics without enforcing the new contract")
+    args = parser.parse_args()
+
+    httpd = None
+    try:
+        if args.site_dir:
+            httpd, base = start_server(str(args.site_dir))
+        else:
+            base = args.base_url if args.base_url.endswith("/") else args.base_url + "/"
+        report = measure(base, args.shots, args.chromium, args.tag)
+    finally:
+        if httpd:
+            httpd.shutdown()
+    failures = [] if args.report_only else check(report)
+    payload = {"base": base if not args.site_dir else str(args.site_dir), "failures": failures, "pages": report}
+    if args.json_out:
+        args.json_out.parent.mkdir(parents=True, exist_ok=True)
+        args.json_out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    for key, row in report.items():
+        t = row["tops"]
+        print(f"{key}: height={row['docHeight']} overflowX={row['overflowX']} goals={t['learning_goals']} "
+              f"chapters={t['chapters']} start={t['start']} archive={t['expert_archive']} "
+              f"onlineH2={t['online_h2']} readyCard={row['readyCardTop']} unknown/unpub={row['unpublishedItems']}")
+    if failures:
+        print("FAIL learning layout:")
+        for failure in failures:
+            print(" -", failure)
+        raise SystemExit(1)
+    print("PASS learning layout: 390/1070 real Chromium" if not args.report_only else "REPORT ONLY: metrics recorded")
+
+
+if __name__ == "__main__":
+    main()

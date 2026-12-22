@@ -7,14 +7,14 @@
     "min_tokens": 40
   },
   "summary": {
-    "pages": 39,
-    "indexable_pages": 37,
+    "pages": 40,
+    "indexable_pages": 38,
     "redirect_pages": 1,
     "noindex_pages": 1,
     "duplicate_titles": 0,
     "duplicate_h1s": 0,
     "duplicate_descriptions": 0,
-    "near_duplicate_pairs": 9,
+    "near_duplicate_pairs": 10,
     "redirects_ok": true,
     "sitemap_ok": true,
     "ok": true
@@ -30,6 +30,8 @@
       "to": "dev/index.html",
       "href": "../dev/index.html",
       "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/dev/index.html",
+      "expected_canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/dev/index.html",
+      "canonical_target": true,
       "noindex": true,
       "target_exists": true,
       "in_sitemap": false,
@@ -39,76 +41,84 @@
   "sitemap_problems": [],
   "near_duplicates": [
     {
+      "a": "practice/goblet/index.html",
+      "b": "practice/lamp/index.html",
+      "containment": 0.973,
+      "jaccard": 0.936,
+      "tokens_a": 76,
+      "tokens_b": 75
+    },
+    {
       "a": "courses/desk/index.html",
       "b": "courses/nightstand/index.html",
-      "containment": 0.809,
-      "jaccard": 0.661,
-      "tokens_a": 291,
-      "tokens_b": 282
+      "containment": 0.807,
+      "jaccard": 0.659,
+      "tokens_a": 289,
+      "tokens_b": 280
     },
     {
       "a": "courses/chair/index.html",
       "b": "courses/shelf/index.html",
-      "containment": 0.667,
-      "jaccard": 0.472,
-      "tokens_a": 216,
-      "tokens_b": 233
+      "containment": 0.664,
+      "jaccard": 0.469,
+      "tokens_a": 214,
+      "tokens_b": 231
     },
     {
       "a": "courses/chair/index.html",
       "b": "courses/cup/index.html",
-      "containment": 0.704,
-      "jaccard": 0.454,
-      "tokens_a": 216,
-      "tokens_b": 271
+      "containment": 0.701,
+      "jaccard": 0.45,
+      "tokens_a": 214,
+      "tokens_b": 269
     },
     {
       "a": "courses/nightstand/index.html",
       "b": "courses/shelf/index.html",
-      "containment": 0.682,
-      "jaccard": 0.447,
-      "tokens_a": 282,
-      "tokens_b": 233
+      "containment": 0.68,
+      "jaccard": 0.444,
+      "tokens_a": 280,
+      "tokens_b": 231
     },
     {
       "a": "courses/desk/index.html",
       "b": "courses/shelf/index.html",
-      "containment": 0.682,
-      "jaccard": 0.436,
-      "tokens_a": 291,
-      "tokens_b": 233
+      "containment": 0.68,
+      "jaccard": 0.433,
+      "tokens_a": 289,
+      "tokens_b": 231
     },
     {
       "a": "courses/chair/index.html",
       "b": "courses/desk/index.html",
-      "containment": 0.708,
-      "jaccard": 0.432,
-      "tokens_a": 216,
-      "tokens_b": 291
+      "containment": 0.706,
+      "jaccard": 0.429,
+      "tokens_a": 214,
+      "tokens_b": 289
     },
     {
       "a": "courses/cup/index.html",
       "b": "courses/goblet_cavity/index.html",
-      "containment": 0.656,
-      "jaccard": 0.409,
-      "tokens_a": 271,
-      "tokens_b": 215
+      "containment": 0.653,
+      "jaccard": 0.405,
+      "tokens_a": 269,
+      "tokens_b": 213
     },
     {
       "a": "courses/goblet_cavity/index.html",
       "b": "courses/tshirt-b/index.html",
-      "containment": 0.656,
-      "jaccard": 0.409,
-      "tokens_a": 215,
-      "tokens_b": 271
+      "containment": 0.653,
+      "jaccard": 0.405,
+      "tokens_a": 213,
+      "tokens_b": 269
     },
     {
       "a": "courses/chair/index.html",
       "b": "courses/nightstand/index.html",
-      "containment": 0.667,
-      "jaccard": 0.407,
-      "tokens_a": 216,
-      "tokens_b": 282
+      "containment": 0.664,
+      "jaccard": 0.403,
+      "tokens_a": 214,
+      "tokens_b": 280
     }
   ],
   "pages": [
@@ -368,7 +378,7 @@
       "path": "docs/RELEASE-CI.html",
       "title": "线上构建与发布 · Blender AI Motion Studio",
       "h1": "线上构建与发布",
-      "description": "线上构建与发布：仓库里只有可复现的课程源码；releases/ 下的成片、离线 ZIP 与回执不入 Git。线上自动构建由两块拼成：",
+      "description": "线上构建与发布：仓库里只有可复现的课程源码；releases/ 下的成片、离线 ZIP 与回执不入 Git。本页是 Runner、工作流、缓存键、发布清单生产、资产传递/回源、BuildID/断点恢复与发布判据的唯一详细说明属主；镜像三态的页面表…",
       "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/docs/RELEASE-CI.html",
       "redirect": false,
       "noindex": false
@@ -377,7 +387,7 @@
       "path": "docs/SITE.html",
       "title": "教学门户静态站：从仓库源声明式派生 · Blender AI Motion Studio",
       "h1": "教学门户静态站：从仓库源声明式派生",
-      "description": "教学门户静态站：从仓库源声明式派生：站点不保存第二份内容。所有页面都由 sitebuild.py 从仓库现有源派生，只读标准库，不联网、不引入 Node 或第三方静态站框架：",
+      "description": "教学门户静态站：从仓库源声明式派生：站点不保存第二份内容。本页是静态站生成器与页面契约的唯一属主：页面生成、导航、URL/跳转、以及跟练镜像三态的页面表现与生成契约。Runner、工作流、缓存键、发布清单生产与资产传递/回源以 RELEASE-CI.md 为准；教学…",
       "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/docs/SITE.html",
       "redirect": false,
       "noindex": false
@@ -442,6 +452,15 @@
       "h1": "跟练中心",
       "description": "直接在线运行 Blender 生成的跟练页：真实几何变化、自由观察、线框与时间线逐帧。",
       "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/practice/index.html",
+      "redirect": false,
+      "noindex": false
+    },
+    {
+      "path": "practice/lamp/index.html",
+      "title": "蘑菇台灯 · 在线跟练未就绪 · Blender AI Motion Studio",
+      "h1": "蘑菇台灯 · 在线跟练未就绪",
+      "description": "蘑菇台灯 · 在线跟练未就绪：在线跟练镜像尚未就绪或下载失败。 未提供跟练资产目录（尚未执行镜像）",
+      "canonical": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/practice/lamp/index.html",
       "redirect": false,
       "noindex": false
     },

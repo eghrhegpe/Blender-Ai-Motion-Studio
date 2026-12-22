@@ -617,10 +617,13 @@ class EvidenceAndSiteTests(unittest.TestCase):
 
     def test_course_page_renders_cards_between_selection_and_chapters(self):
         page = self.page
-        for anchor in ('id="method-selection"', 'id="expert-judgment"', '<h2>章节'):
+        for anchor in ('id="method-selection"', 'id="expert-judgment"', 'id="course-chapters"'):
             self.assertIn(anchor, page)
-        self.assertLess(page.index('id="method-selection"'), page.index('id="expert-judgment"'))
-        self.assertLess(page.index('id="expert-judgment"'), page.index('<h2>章节'))
+        self.assertLess(page.index('id="method-selection"'), page.index('id="course-chapters"'))
+        self.assertLess(page.index('id="course-chapters"'), page.index('id="expert-judgment"'))
+        archive = page.index('<details class="judgment-archive" id="expert-judgment-archive">')
+        self.assertLess(page.index('id="start-learning"'), archive)
+        self.assertIn('工程验证记录 · 专家判断卡', page[archive:archive + 200])
         for card in self.judgment["cards"]:
             self.assertIn(f'id="judgment-{card["id"]}"', page)
             self.assertIn(f'第 {card["chapter"]} 章 · {card["chapter_title"]}', page)
@@ -647,7 +650,8 @@ class EvidenceAndSiteTests(unittest.TestCase):
         # Goblet renders the same block from its own declaration.
         gpage = self.goblet_page
         self.assertIn('id="expert-judgment"', gpage)
-        self.assertLess(gpage.index('id="expert-judgment"'), gpage.index('<h2>章节'))
+        self.assertIn('<details class="judgment-archive" id="expert-judgment-archive">', gpage)
+        self.assertLess(gpage.index('id="course-chapters"'), gpage.index('id="expert-judgment"'))
         card = self.goblet_judgment["cards"][0]
         self.assertIn(f'id="judgment-{card["id"]}"', gpage)
         self.assertIn(f'第 {card["chapter"]} 章 · {card["chapter_title"]}', gpage)
