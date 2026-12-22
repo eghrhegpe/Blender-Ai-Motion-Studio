@@ -39,7 +39,7 @@ import course_library as library  # noqa: E402  (lives beside this script)
 import mirror_budget  # noqa: E402
 import releases_index  # noqa: E402  (validates releases.index.json)
 import presentation  # noqa: E402  (pure-stdlib Presentation System registry)
-from site_styles import SITE_CSS, STYLE  # noqa: E402  (static stylesheet resource)
+from site_styles import FAVICON_FILE, FAVICON_SVG, SITE_CSS, STYLE  # noqa: E402  (static stylesheet resource)
 from site_common import (  # noqa: E402  (shared rendering primitives)
     MARKER,
     COVER_EXTS,
@@ -1232,6 +1232,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
     pages["404.html"] = render_404(plan)
 
     files[SITE_CSS] = (STYLE + "\n").encode("utf-8")
+    files[FAVICON_FILE] = (FAVICON_SVG + "\n").encode("utf-8")
     for out, html in pages.items():
         if out in plan.assets or out in files:
             raise ValueError(f"output path collision: {out}")

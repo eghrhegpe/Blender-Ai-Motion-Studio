@@ -663,6 +663,22 @@ class EvidenceAndSiteTests(unittest.TestCase):
         other = self.pages["courses/tshirt-b/index.html"].decode("utf-8")
         self.assertNotIn('id="expert-judgment"', other)
 
+    def test_shared_probe_definition_is_deduplicated_on_page(self):
+        page = self.page
+        shared_links = page.count('href="#judgment-probe-openings-after-weld"')
+        self.assertEqual(shared_links, 3)
+        self.assertEqual(page.count('id="judgment-probe-openings-after-weld"'), 1)
+        self.assertEqual(page.count("连通分量须为 1"), 1)
+        for card in self.judgment["cards"]:
+            if card["probe"] == "openings-after-weld":
+                card_html = page[page.index(f'id="judgment-{card["id"]}"'):]
+                self.assertIn('href="#judgment-probe-openings-after-weld"', card_html)
+        # A probe used by a single card keeps its full definition inline.
+        self.assertNotIn('id="judgment-probe-shell-thickness"', page)
+        self.assertIn("第 6 章结束后测量", page)
+        # Goblet's single card also keeps its probe inline (no shared section).
+        self.assertNotIn("judgment-probes", self.goblet_page)
+
     def test_describe_probe_uses_only_declared_thresholds(self):
         for judgment in (self.judgment, self.goblet_judgment):
             for pid, probe in judgment["probes"].items():

@@ -173,6 +173,12 @@ def _release_version_html(display_version, status, links, primary=False):
 def render_judgment(info, judgment):
     """Render the expert-layer judgment cards (gate -> signal -> decision -> failure)."""
     probes = judgment.get("probes", {})
+    probe_counts = {}
+    for card in judgment["cards"]:
+        pid = card.get("probe")
+        if pid and pid in probes:
+            probe_counts[pid] = probe_counts.get(pid, 0) + 1
+    shared_probes = [pid for pid in probes if probe_counts.get(pid, 0) > 1]
     cards = []
     for card in judgment["cards"]:
         cid = escape(card["id"])
@@ -191,9 +197,13 @@ def render_judgment(info, judgment):
         probe = ""
         pid = card.get("probe")
         if pid and pid in probes:
-            probe = (f'<p class="small">探头 <code>{escape(pid)}</code>：{describe_probe(probes[pid])}'
-                     f'由 <code>scripts/judgment_gate.py</code> 在真实 Blender 导出上实测'
-                     f'（定义见 <code>scripts/loop_probe.py</code>）。</p>')
+            if probe_counts[pid] > 1:
+                probe = (f'<p class="small">探头 <code>{escape(pid)}</code>：'
+                         f'<a href="#judgment-probe-{escape(pid, quote=True)}">判定阈值见下方「共用探头定义」</a>。</p>')
+            else:
+                probe = (f'<p class="small">探头 <code>{escape(pid)}</code>：{describe_probe(probes[pid])}'
+                         f'由 <code>scripts/judgment_gate.py</code> 在真实 Blender 导出上实测'
+                         f'（定义见 <code>scripts/loop_probe.py</code>）。</p>')
         transfer = "".join(f"<li>{escape(x)}</li>" for x in card["transfer"])
         cards.append(
             f'<article id="judgment-{cid}">'
@@ -208,12 +218,23 @@ def render_judgment(info, judgment):
             f'{probe}'
             f'<p class="small">可迁移：</p><ul>{transfer}</ul>'
             f'</article>')
+    shared = ""
+    if shared_probes:
+        items = "".join(
+            f'<p class="small" id="judgment-probe-{escape(pid, quote=True)}">'
+            f'<code>{escape(pid)}</code>：{describe_probe(probes[pid])}'
+            f'由 <code>scripts/judgment_gate.py</code> 在真实 Blender 导出上实测'
+            f'（定义见 <code>scripts/loop_probe.py</code>）。</p>'
+            for pid in shared_probes)
+        shared = (f'<section class="judgment-probes" aria-label="共用探头定义">'
+                  f'<h3>共用探头定义（同页只列一次）</h3>{items}</section>')
     return (f'<details class="judgment-archive" id="expert-judgment-archive">'
             f'<summary>工程验证记录 · 专家判断卡 <small>{escape(judgment["title"])}</small></summary>'
             f'<section aria-labelledby="expert-judgment">'
             f'<h2 id="expert-judgment">专家判断卡 <small>{escape(judgment["title"])}</small></h2>'
             f'<p class="lede">{escape(judgment["lead"])}</p>'
             f'{"".join(cards)}'
+            f'{shared}'
             f'<p class="small">口径：判断卡来源为同目录 <code>judgment.json</code>（<code>course_library.load_judgment</code> 校验，'
             f'坏文件直接报错）；每条失效信号对应的负样本变异由 <code>scripts/judgment_gate.py</code> 逐个导出并验收，'
             f'现有几何契约与通用探头（<code>scripts/loop_probe.py</code>）都拦不住的才算逃逸，'

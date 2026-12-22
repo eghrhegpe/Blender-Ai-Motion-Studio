@@ -1,0 +1,282 @@
+{
+  "page": "courses/tshirt-d/index.html",
+  "target": {
+    "path": "courses/tshirt-d/index.html",
+    "bytes": 40241,
+    "chars": 24740,
+    "lines": 34,
+    "nonempty_lines": 34,
+    "sha256": "e9a262681e75f5149e3e8833f36b4959791b9d86ce38b2335e0c82419b744bb9",
+    "style_sha256": "",
+    "sections": {
+      "head_nostyle": {
+        "chars": 1025,
+        "share": 0.04143088116410671
+      },
+      "style": {
+        "chars": 0,
+        "share": 0.0
+      },
+      "header": {
+        "chars": 977,
+        "share": 0.03949070331447049
+      },
+      "main": {
+        "chars": 22039,
+        "share": 0.8908245755860954
+      },
+      "footer": {
+        "chars": 586,
+        "share": 0.02368633791430881
+      }
+    },
+    "section_self_coverage_K24": {
+      "head_nostyle": 0.5756097560975609,
+      "header": 0.413510747185261,
+      "main": 0.384545578293026,
+      "footer": 0.5221843003412969
+    }
+  },
+  "self": {
+    "line_duplication": {
+      "nonempty_lines": 34,
+      "distinct_lines": 34,
+      "lines_with_extra_copies": 0,
+      "extra_line_copies": 0,
+      "extra_line_share": 0.0,
+      "examples": []
+    },
+    "ngram_self_coverage": {
+      "16": 0.49668552950687145,
+      "24": 0.41281325788197254,
+      "32": 0.33629749393694425,
+      "48": 0.18957154405820534,
+      "64": 0.16402586903799515,
+      "96": 0.11855295068714632,
+      "128": 0.02231204527081649
+    },
+    "longest_repeated_substring": {
+      "chars": 185,
+      "sample": "</td></tr></tbody></table><p class=\"small\">探头 <code>openings-after-weld</code>：<a href=\"#judgment-probe-openings-after-weld\">判定阈值见下方「共用探头定义」</a>。</p><p class=\"s"
+    }
+  },
+  "cross_page": {
+    "k": 24,
+    "coverage": {
+      "16": 0.5317704122877931,
+      "24": 0.484357316087308,
+      "32": 0.4297898140662894,
+      "48": 0.3556184316895715
+    },
+    "unique_chars": 12757,
+    "unique_share": 0.515642683912692,
+    "unique_runs": [
+      {
+        "offset": 261,
+        "chars": 91,
+        "text": "平面沿弧长网格整体弯曲成半椭圆，3D 游标轴心收出宽松衣身与前低后高圆领，肩侧挤出自然垂袖；镜像焊接、二级细分与 3 毫米实体化保留四处开口，并继承 fabric 织物材质与拓扑契约"
+      },
+      {
+        "offset": 701,
+        "chars": 91,
+        "text": "平面沿弧长网格整体弯曲成半椭圆，3D 游标轴心收出宽松衣身与前低后高圆领，肩侧挤出自然垂袖；镜像焊接、二级细分与 3 毫米实体化保留四处开口，并继承 fabric 织物材质与拓扑契约"
+      },
+      {
+        "offset": 2286,
+        "chars": 21,
+        "text": "D（正式版）</h1><p class=\""
+      },
+      {
+        "offset": 2430,
+        "chars": 2,
+        "text": "84"
+      },
+      {
+        "offset": 2474,
+        "chars": 18,
+        "text": "callout\"><a href=\""
+      },
+      {
+        "offset": 2620,
+        "chars": 93,
+        "text": "p>平面沿弧长网格整体弯曲成半椭圆，3D 游标轴心收出宽松衣身与前低后高圆领，肩侧挤出自然垂袖；镜像焊接、二级细分与 3 毫米实体化保留四处开口，并继承 fabric 织物材质与拓扑契约"
+      },
+      {
+        "offset": 2910,
+        "chars": 11,
+        "text": "短袖 T 恤 D（正式"
+      },
+      {
+        "offset": 3024,
+        "chars": 10,
+        "text": "下一门：JK 百褶裙"
+      },
+      {
+        "offset": 3091,
+        "chars": 219,
+        "text": "method-selection\" class=\"method-selection\" aria-labelledby=\"method-selection-title\"><h2 id=\"method-selection-title\">方法选型 <small>什么时候用整体弯曲，什么时候不</small><a class=\"anchor\" href=\"#method-selection\" aria-label=\"链接到方法选型\">#</a"
+      },
+      {
+        "offset": 3334,
+        "chars": 636,
+        "text": "件短袖 T 恤，仓库里保留了逐列搬点（B 基线、B2 造型基准）与整体弯曲（C 实验、D 正式）两条路线。结论不是「整体弯曲更好」，而是先判断目标形变能不能用少数全局参数描述：能，就整体弯曲；必须逐列精确匹配实测数据，才逐列搬点；曲线建模与布料模拟各有明确的适用边界。下表的操作量由各课程源实时统计，不手抄数字。</p><ol class=\"decisions\"><li>目标形态能否用少数全局参数（弯曲角度、半径、压扁比例）从平面裁片整体得到？ <strong>→ 整体弯曲</strong></li><li>是否有必须逐列精确匹配的实测或参考数据，且没有全局参数可用？ <strong>→ 逐列搬点（先让列数等于拓扑环数）</strong></li><li>造型边界本身是要反复调参的设计曲线（领口弧线、侧缝）？ <strong>→ 曲线建模（非破坏性，后期补拓扑）</strong></li><li>形变主要由物理力决定（垂坠、褶皱），且允许结果随参数或帧变化？ <strong>→ 布料模拟（只作造型参考或烘焙，不产出最终拓扑）</strong></li></ol><p class=\"method-combine\">四种方法不是互斥的等级，它们解决不同问题，实际建模常常组合使用：本课用整体弯曲做衣身主形，领口与肩线仍用两步局部顶点调整，最后交给镜像焊接、细分与实体化修改器收尾；曲线建模适合需要反复调参的设计边界，布料模拟适合把垂坠和褶皱烘焙成造型参考。</p"
+      },
+      {
+        "offset": 3994,
+        "chars": 68,
+        "text": "法</th><th>仓库对照</th><th>实测操作量（课程源实时统计）</th><th>何时选它</th><th>何时不选（失效信号"
+      },
+      {
+        "offset": 4094,
+        "chars": 35,
+        "text": "h scope=\"row\" id=\"method-bend\">整体弯曲"
+      },
+      {
+        "offset": 4153,
+        "chars": 19,
+        "text": "推荐 · 本课正式版（D）</span"
+      },
+      {
+        "offset": 4197,
+        "chars": 97,
+        "text": "验收：弯曲并镜像焊接后为 1 个连通曲面、4 处开放边界；实体化后边界边 0、非流形 0、自相交 0</span></th><td data-label=\"仓库对照\">短袖 T 恤 D（正式版）"
+      },
+      {
+        "offset": 4341,
+        "chars": 284,
+        "text": "span></td><td data-label=\"实测操作量（课程源实时统计）\">49 步<br>数值输入 135 字符<br>手动选点 2 步 / 6 点</td><td data-label=\"何时选它\">目标形变可由低自由度全局映射从平面网格得到；轮廓沿衣长基本单调：下摆、腰线、肩线、领围依次收放</td><td data-label=\"何时不选（失效信号）\">轮廓沿高度非单调（先收腰再外扩、喇叭袖），单一弯曲自由度表达不了；需要逐列精确匹配实测尺寸</td></tr><tr><th scope=\"row\" id=\"method-column\">逐列搬点"
+      },
+      {
+        "offset": 4649,
+        "chars": 23,
+        "text": "对照基线 · B（已被 D 取代）</span"
+      },
+      {
+        "offset": 4697,
+        "chars": 85,
+        "text": "验收：主要成本在手动选点：对比 VERT 步数与顶点目标数是否显著高于整体弯曲</span></th><td data-label=\"仓库对照\"><a href=\"../"
+      },
+      {
+        "offset": 4845,
+        "chars": 280,
+        "text": "<code>tshirt-b</code></span></td><td data-label=\"实测操作量（课程源实时统计）\">64 步<br>数值输入 229 字符<br>手动选点 9 步 / 44 点</td><td data-label=\"何时选它\">有必须逐列精确匹配的实测或参考数据；没有可用的全局参数来描述目标轮廓</td><td data-label=\"何时不选（失效信号）\">数据本身可以由参数生成；列数与拓扑环数不一致，镜像后中线难对齐</td></tr><tr><th scope=\"row\" id=\"method-curve\">曲线建模"
+      },
+      {
+        "offset": 5149,
+        "chars": 21,
+        "text": "判断边界 · 仓库内无对照课程</span"
+      },
+      {
+        "offset": 5195,
+        "chars": 325,
+        "text": "验收：转成网格后先数极点与三角扇，再谈是否满足拓扑契约</span></th><td data-label=\"仓库对照\">仓库内无对照课程</td><td data-label=\"实测操作量（课程源实时统计）\">不列实测数字</td><td data-label=\"何时选它\">造型边界本身是设计曲线（领口弧线、侧缝），需要反复调参迭代；需要非破坏性、可回溯的轮廓编辑</td><td data-label=\"何时不选（失效信号）\">曲线转曲面后拓扑不可控：易出极点、三角扇、密度不均，需要再重拓扑；造型本身就是整体参数形变，曲线并不能降低自由度</td></tr><tr><th scope=\"row\" id=\"method-cloth\">布料模拟"
+      }
+    ],
+    "section_coverage": {
+      "head_nostyle": 0.8224390243902439,
+      "style": 1.0,
+      "header": 1.0,
+      "main": 0.4294205726212623,
+      "footer": 1.0
+    },
+    "top_matches": [
+      {
+        "page": "courses/goblet/index.html",
+        "coverage": 0.28263947890116115
+      },
+      {
+        "page": "courses/tshirt-b/index.html",
+        "coverage": 0.22680746045232025
+      },
+      {
+        "page": "courses/bow/index.html",
+        "coverage": 0.22114334263866975
+      },
+      {
+        "page": "courses/skirt/index.html",
+        "coverage": 0.21191892219929603
+      },
+      {
+        "page": "courses/nightstand/index.html",
+        "coverage": 0.2115952583242303
+      },
+      {
+        "page": "courses/cup/index.html",
+        "coverage": 0.21155480033984708
+      }
+    ]
+  },
+  "inline_style": {
+    "pages": 51,
+    "pages_with_inline_style": 0,
+    "distinct_inline_styles": 0,
+    "largest_style_chars": 0,
+    "largest_style_pages": 0,
+    "largest_style_gzip_bytes": 0,
+    "html_bytes": 856315,
+    "inline_style_bytes": 0,
+    "inline_style_share": 0.0,
+    "html_gzip_bytes": 310778,
+    "externalized_gzip_bytes": 310778,
+    "externalized_gzip_saving_bytes": 0,
+    "externalized_gzip_saving_share": 0.0
+  },
+  "closure": {
+    "files": [
+      {
+        "path": "courses/tshirt-d/index.html",
+        "bytes": 40241,
+        "role": "target",
+        "direct_ref_pages": 0
+      },
+      {
+        "path": "docs/media/covers/tshirt-d.webp",
+        "bytes": 5646,
+        "role": "media_or_other",
+        "direct_ref_pages": 3
+      },
+      {
+        "path": "site.css",
+        "bytes": 38623,
+        "role": "code",
+        "direct_ref_pages": 51
+      }
+    ],
+    "edges": [
+      {
+        "from": "courses/tshirt-d/index.html",
+        "to": "site.css",
+        "kind": "stylesheet"
+      },
+      {
+        "from": "courses/tshirt-d/index.html",
+        "to": "docs/media/covers/tshirt-d.webp",
+        "kind": "image"
+      }
+    ],
+    "missing": [],
+    "target_bytes": 40241,
+    "code_bytes": 78864,
+    "referenced_code_bytes": 38623,
+    "referenced_code_share": 0.48974183404341654,
+    "closure_to_target_ratio": 1.9597922516836064,
+    "media_bytes": 5646,
+    "shared_assets": [
+      {
+        "path": "site.css",
+        "bytes": 38623,
+        "direct_ref_pages": 51,
+        "logical_bytes": 1969773,
+        "saved_bytes": 1931150,
+        "saved_share": 0.9803921568627451
+      }
+    ]
+  },
+  "semantic": null,
+  "site_wide": {
+    "pages": 51,
+    "html_chars": 608641,
+    "cross_page_duplicated_chars": 248810,
+    "cross_page_duplicated_share": 0.40879598975422293
+  }
+}

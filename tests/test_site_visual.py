@@ -136,6 +136,8 @@ class SiteVisualContractTest(SiteBuildCase):
             # theme variables live in the single external stylesheet linked by every page
             site_css = files["site.css"].decode("utf-8")
             self.assertIn('<link rel="stylesheet" href="site.css">', index)
+            self.assertIn('<link rel="icon" type="image/svg+xml" href="favicon.svg">', index)
+            self.assertIn("<svg", files["favicon.svg"].decode("utf-8"))
             self.assertIn("@media (prefers-color-scheme:light)", site_css)
             self.assertIn("@media print", site_css)
             for rel, raw in files.items():
@@ -143,6 +145,11 @@ class SiteVisualContractTest(SiteBuildCase):
                     continue
                 html = raw.decode("utf-8")
                 self.assertNotIn("<style>", html, rel)
+                self.assertNotIn("data:image/svg+xml;base64", html, rel)
+                icon = re.search(r'<link rel="icon"[^>]*href="([^"]+)"', html)
+                if icon:
+                    icon_out = posixpath.normpath(posixpath.join(posixpath.dirname(rel), icon.group(1)))
+                    self.assertEqual(icon_out, "favicon.svg", rel)
                 links = re.findall(r'<link rel="stylesheet" href="([^"]+)">', html)
                 self.assertTrue(links, rel)
                 resolved = [posixpath.normpath(posixpath.join(posixpath.dirname(rel), href))

@@ -10,7 +10,7 @@ import re
 from urllib.parse import quote
 
 import course_library as library  # noqa: E402  (scripts/ is on sys.path via site_build)
-from site_styles import SITE_CSS
+from site_styles import FAVICON_FILE, SITE_CSS
 
 
 MARKER = "<!-- Motion Studio site_build.py -->"
@@ -96,7 +96,7 @@ def render_shell(plan, out, title, body, source=None, description=None, noindex=
     head.append(f'<meta property="og:site_name" content="{escape(site_title, quote=True)}">')
     head.append(f'<meta property="og:locale" content="{escape(lang.replace("-", "_"), quote=True)}">')
     head.append('<meta name="twitter:card" content="summary">')
-    head.append('<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzBmNzY2ZSIvPjxwYXRoIGQ9Ik05IDIyIDE2IDggMjMgMjJaIiBmaWxsPSIjZjhmYWZjIi8+PC9zdmc+">')
+    head.append(f'<link rel="icon" type="image/svg+xml" href="{root_rel}{FAVICON_FILE}">')
     if plan.home and manifest.get("home", {}).get("hero_image") and out == "index.html":
         hero = manifest["home"]["hero_image"]
         if (plan.root / hero).is_file():
