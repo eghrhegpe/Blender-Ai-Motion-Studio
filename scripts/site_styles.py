@@ -224,6 +224,7 @@ main.learn-page{max-width:88rem;padding-top:1rem}
 .learn-hint{margin:.45rem 0 0}
 @media (max-width:900px){.path-mini-grid{grid-template-columns:minmax(0,1fr)}.task-cols{grid-template-columns:minmax(0,1fr)}.home-teasers{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.learn-frame{height:72vh;min-height:420px}.learn-bar{gap:.4rem}.learn-prevnext{width:100%}.learn-picker{width:100%}.learn-picker-list{min-width:0}}
+@media (min-width:900px){main.learn-page{height:100vh;height:100dvh;padding-top:.65rem;padding-bottom:.45rem;display:flex;flex-direction:column;overflow:hidden}.learn-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.learn-bar{flex:none;margin:0 0 .55rem}.learn-frame{flex:1 1 auto;height:auto;min-height:340px}.learn-hint{flex:none;margin:.35rem 0 0}}
 .dev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.8rem;margin:1rem 0}
 .dev-card{border:1px solid var(--line);border-radius:.7rem;background:var(--surface2);padding:.75rem .9rem}
 .dev-card h3{margin:0 0 .2rem;font-size:1rem}
