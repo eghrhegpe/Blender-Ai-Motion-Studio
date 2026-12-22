@@ -51,15 +51,22 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Fetch master ref for release ancestry check
+        shell: bash
+        run: git fetch --no-tags origin +refs/heads/master:refs/remotes/origin/master
+
       - name: DETECTED / VALIDATED — resolve Tag or manual inputs
         id: resolve
         shell: bash
         run: |
           set -euo pipefail
+          REPORT="$RUNNER_TEMP/tag.json"
           if [ "${{ github.event_name }}" = "push" ]; then
             TAG="$GITHUB_REF_NAME"
-            if ! python3 scripts/course_tag.py validate "$TAG" --root . --master-ref origin/master --require-annotated --json > "$RUNNER_TEMP/tag.json"; then
-              cat "$RUNNER_TEMP/tag.json"
+            if ! python3 scripts/course_tag.py validate "$TAG" --root . --master-ref refs/remotes/origin/master --require-annotated --json > "$REPORT" 2>&1; then
+              cat "$REPORT"
+              MSG=$(cat "$REPORT")
+              echo "::error title=Release tag validation failed::${MSG//$'\n'/ }"
               exit 1
             fi
             SHARE="none"
@@ -69,16 +76,18 @@ jobs:
             SHARE="${{ inputs.share }}"
             [ -n "$SHARE" ] || SHARE="none"
             TAG="course-$COURSE-$VERSION"
-            if ! python3 scripts/course_tag.py validate "$TAG" --root . --commit "$GITHUB_SHA" --master-ref origin/master --json > "$RUNNER_TEMP/tag.json"; then
-              cat "$RUNNER_TEMP/tag.json"
+            if ! python3 scripts/course_tag.py validate "$TAG" --root . --commit "$GITHUB_SHA" --master-ref refs/remotes/origin/master --json > "$REPORT" 2>&1; then
+              cat "$REPORT"
+              MSG=$(cat "$REPORT")
+              echo "::error title=Release tag validation failed::${MSG//$'\n'/ }"
               exit 1
             fi
           fi
-          INFO=$(cat "$RUNNER_TEMP/tag.json")
+          INFO=$(cat "$REPORT")
           echo "$INFO"
-          python3 - "$INFO" "$SHARE" >> "$GITHUB_OUTPUT" <<'PY'
+          python3 - "$REPORT" "$SHARE" >> "$GITHUB_OUTPUT" <<'PY'
           import json, sys
-          info = json.loads(sys.argv[1])
+          info = json.load(open(sys.argv[1], encoding="utf-8"))
           if not info.get("ok"):
               raise SystemExit(info.get("error") or "tag validation failed")
           for key in ("course", "version", "tag", "source_commit"):
