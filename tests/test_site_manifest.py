@@ -48,6 +48,13 @@ class SiteManifestContractTest(SiteBuildCase):
         for rel, data in first.items():
             if rel.endswith(".html"):
                 html = data.decode("utf-8")
+                if rel == "docs/media/basic-ops/lab.html":
+                    # The interactive basic-key lab is the one intentionally scripted page;
+                    # it must only load local assets (offline-safe).
+                    self.assertIn('<script src="lab-data.js"></script>', html)
+                    self.assertIn('<script src="lab.js"></script>', html)
+                    self.assertNotIn('src="http', html)
+                    continue
                 self.assertNotIn("<script", html, f"{rel} should stay script-free")
                 self.assertNotIn('src="http', html, f"{rel} should not load remote assets")
 

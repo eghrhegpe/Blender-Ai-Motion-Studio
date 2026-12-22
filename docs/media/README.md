@@ -100,13 +100,14 @@ python docs/media/render_bow_preview.py build/bow-teaser/bow.json docs/media/bow
 
 [查看迁移后的原始记录](evidence/report-inset-r9.md)
 
-## 知识中心基础按键动图
+## 知识中心基础按键练习台
 
-`basic-ops/*.webp` 是知识中心「常用建模术语」里五个基础按键的演示动图：挤出 E、环切 Ctrl+R、内插 I、倒角 Ctrl+B、比例编辑 O。每个动图只截取按键本身那一步：从默认立方体开始，7 帧、每帧 500ms，避免把前置准备步骤和快速步骤流塞进演示；一份微型课程 JSON 经 `engine/export.py` 在 Blender 里真实执行，再用课程同款渲染器 `engine/cut.py` 采样导出，不是界面录屏。生成脚本：
+`basic-ops/lab.html` 是知识中心「常用建模术语」里五个基础按键的交互练习台：挤出 E、环切 Ctrl+R、内插 I、倒角 Ctrl+B、比例编辑 O。它不再使用多帧动画：每个按键只保留「操作前 / 操作后」两张单帧 WebP，由 `render_basic_ops.py` 调用真实 Blender 执行微型课程后从课程渲染器的 3D 视口截取；浏览器端由 `lab.js` 识别键盘按键、提示缺了哪个修饰键，鼠标步骤（左键 / 右键 / 滚轮）点击提示按钮或滚动完成。页面同源加载本地 `lab.css` / `lab.js` / `lab-data.js`，可离线使用。
+
+生成脚本：
 
 ```sh
 xvfb-run -a python3 docs/media/render_basic_ops.py --blender /path/to/blender --out docs/media/basic-ops
 ```
 
-可用 `--only extrude` 等参数只重渲染单个演示；脚本内 `DEMOS` 同时是这些微型课件步骤的单一来源。
-
+可用 `--only extrude` 等参数只重渲染单个演示；脚本内 `DEMOS` 同时是微型课程步骤、按键提示和 `lab-data.js` 的单一来源。

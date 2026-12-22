@@ -1109,6 +1109,26 @@ def merge_mirror_entries(release_entries, artifact_entries):
 LEARN_TAB_LIMIT = 8
 
 
+BASIC_LAB_IDS = ("extrude", "loopcut", "inset", "bevel", "proportional")
+BASIC_LAB_ASSETS = (
+    "docs/media/basic-ops/lab.html",
+    "docs/media/basic-ops/lab.css",
+    "docs/media/basic-ops/lab.js",
+    "docs/media/basic-ops/lab-data.js",
+) + tuple(
+    f"docs/media/basic-ops/{demo}-{side}.webp"
+    for demo in BASIC_LAB_IDS for side in ("before", "after")
+)
+BASIC_LAB_HTML = (
+    '<div class="basic-lab">'
+    '<iframe class="basic-lab-frame" src="../docs/media/basic-ops/lab.html" '
+    'title="五个基础按键交互练习台" loading="lazy"></iframe>'
+    '<p class="small basic-lab-fallback">练习台无法操作时，可以'
+    '<a href="../docs/media/basic-ops/lab.html">在新页面打开基础按键练习台</a>。</p>'
+    '</div>'
+)
+
+
 def render_doc_toc(body):
     """Collapsible on-page TOC derived from h2/h3 headings in a rendered doc."""
     matches = list(re.finditer(r'<h([23]) id="([^"]+)">(.*?)</h\1>', body, flags=re.S))
@@ -1163,6 +1183,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
     if release_assets is not None and not Path(release_assets).is_dir():
         raise ValueError(f"release assets directory does not exist: {release_assets}")
     plan = Plan(root, manifest, releases_dir)
+    for rel in BASIC_LAB_ASSETS:
+        if (root / rel).is_file():
+            plan.assets[rel] = True
 
     categories, assignments, displays, metas = category_info(root)
     infos = {cid: course_info(root, cid, displays.get(cid), metas.get(cid)) for cid in plan.course_ids}
@@ -1196,6 +1219,11 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
         md = Markdown(plan.resolver(source, out))
         body = md.render(source_text)
         if source == "docs/LEARN.md":
+            if "<p>BASIC_KEYS_LAB</p>" in body:
+                missing = [rel for rel in BASIC_LAB_ASSETS if not (root / rel).is_file()]
+                if missing:
+                    raise ValueError(f"basic-key lab asset missing: {missing[0]}")
+            body = body.replace("<p>BASIC_KEYS_LAB</p>", BASIC_LAB_HTML)
             body = render_learn_tabs(body)
             toc = ""
         else:

@@ -565,24 +565,15 @@ def _learn_tab_css(limit=8):
             "@media (max-width:640px){.learn-tabs-nav{gap:.28rem;padding:.25rem}.learn-tabs-nav label{font-size:.83rem;padding:.34rem .55rem}}\n")
 
 
-def _learn_terms_css():
+def _learn_lab_css():
     return """
-/* ---- Knowledge center: renderer-generated basic-operation demo cards ---- */
-#常用建模术语 .table-scroll:has(img){overflow:visible;margin:.75rem 0 .4rem}
-#常用建模术语 .table-scroll:has(img) table{display:block;width:auto;border:0;margin:0;overflow:visible}
-#常用建模术语 .table-scroll:has(img) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#常用建模术语 .table-scroll:has(img) tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
-#常用建模术语 .table-scroll:has(img) tr{display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:.8rem;background:var(--surface);overflow:hidden;margin:0}
-#常用建模术语 .table-scroll:has(img) td{display:block;border:0;padding:0;min-width:0;overflow-wrap:anywhere;text-align:left!important}
-#常用建模术语 .table-scroll:has(img) td::before{display:none}
-#常用建模术语 .table-scroll:has(img) td[data-label="演示"]{order:-1;background:#0d1319;aspect-ratio:16/9;overflow:hidden}
-#常用建模术语 .table-scroll:has(img) td[data-label="演示"] img{width:100%;height:100%;object-fit:cover;border-radius:0;display:block}
-#常用建模术语 .table-scroll:has(img) td[data-label="按键"]{padding:.55rem .8rem 0;font-size:1rem;font-weight:700;color:var(--fg);background:none}
-#常用建模术语 .table-scroll:has(img) td[data-label="在这个项目里的意思"]{padding:.12rem .8rem .7rem;color:var(--soft);font-size:.88rem;line-height:1.55}
-@media (max-width:760px){
-  #常用建模术语 .table-scroll:has(img) tbody{grid-template-columns:minmax(0,1fr)}
+/* ---- Knowledge center: interactive basic-key lab ---- */
+.basic-lab-frame{width:100%;height:360px;border:1px solid var(--line2);border-radius:.8rem;background:var(--surface);display:block;margin:.75rem 0 .35rem}
+.basic-lab-fallback{margin:0 0 .5rem}
+@media (max-width:640px){
+  .basic-lab-frame{height:570px}
 }
 """
 
 
-STYLE = STYLE.rstrip() + _learn_tab_css() + _learn_terms_css()
+STYLE = STYLE.rstrip() + _learn_tab_css() + _learn_lab_css()
