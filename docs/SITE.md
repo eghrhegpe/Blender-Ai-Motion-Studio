@@ -41,7 +41,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | 首页五屏 | `site.json.home` + catalog + 课程源 + `projects.json` | 标题/步骤数/分类/封面/发布状态全部派生；顶栏主按钮直达课程库；首页只做精选与直接开始时不再铺方向卡、能力卡或四步流程 |
 | 文档页 `*.html` | `site.json.docs` 指向的 Markdown | `slug()` 与 `test_docs.py` 的 GitHub 锚点规则一致；链接与 `#锚点` 改写到输出布局 |
 | 课程库 `courses/index.html` | `courses/catalog.json` + `courses/<id>/<id>.json` + `courses/paths.json` | `course_library.load_catalog` / `difficulty` / `source_meta`；唯一课程总目录：顶部内嵌轻量路线推荐卡，难度筛选用纯 CSS `:has()` + `data-level`，卡片展示学习难度词义、操作量降为次要工程指标 |
-| 课程详情 `courses/<id>/index.html` | 同名课程 JSON + 清单 + 镜像状态；可选 `courses/<id>/selection.json` 方法选型、`courses/<id>/judgment.json` 专家判断卡；`courses/projects.json` 中指向该课的任务；`paths.json` 的路线邻接 | 默认顺序：标题与学习目标（章节 `result` 派生）→ 课程章节（第一章展开真实步骤与结果，其余章折叠但摘要显示真实 `result`/`prep` 一行）→ 开始学习（在线跟练链接到播放器壳 `learn/<id>/index.html` / 观看成片 / 离线 ZIP / 模型与回放）→ 路线上一门/下一门 → 独立实践（目标→检查条件）→ 检查清单 → 发布包 → 默认折叠的工程验证记录（完整专家判断卡）；方法选型操作量由 `course_library.selection_stats` 实时统计，坏文件直接报错 |
+| 课程详情 `courses/<id>/index.html` | 同名课程 JSON + 清单 + 镜像状态；可选 `courses/<id>/selection.json` 方法选型、`courses/<id>/judgment.json` 专家判断卡；`courses/projects.json` 中指向该课的任务；`paths.json` 的路线邻接 | 默认顺序：标题与学习目标（紧凑的章节里程碑链接，指向 `#chapter-N`，不重复粘贴章节结果）→ 课程章节（第一章展开真实步骤与结果，其余章折叠但摘要显示真实 `result`/`prep` 一行）→ 开始学习（在线跟练链接到播放器壳 `learn/<id>/index.html` / 观看成片 / 离线 ZIP / 模型与回放）→ 路线上一门/下一门 → 独立实践（目标→检查条件）→ 默认折叠的练习检查清单 → 默认折叠的发布包清单 → 默认折叠的工程验证记录（完整专家判断卡）；方法选型操作量由 `course_library.selection_stats` 实时统计，坏文件直接报错 |
 | 跟练中心 `practice/index.html` | 镜像状态 + 可见课程源 + `site.json.practice.mirror_budget_mb`（当前 850 MB）+ `practice.split_viewer`（当前开启） | 只列 `ready` 且未超出镜像预算的课程（链接到 `learn/<id>/index.html`）；按学习路径顺序优先纳入预算，预算外的已发布课程不复制 viewer 资产进 Pages，生成“仅提供 Release 下载”的降级页；不列未发布或降级课程进入跟练中心 |
 | 播放器壳 `learn/<id>/index.html` | `ready` 镜像 + 可见课程源 + `paths.json` | 无脚本外壳（iframe 指向字节校验后的 `practice/<id>/index.html`）；顶部显示当前学习、上一门/下一门（按路线顺序）与只读已发布课程的切换器；未发布或隐藏课程不进入切换列表；页面标题/描述按课程唯一派生以便通过去重审计 |
 | 封面 | 优先 `docs/media/covers/<id>.*` 仓库小图；否则用已校验 `ready` 镜像的 Release `cover.jpg`（`practice/<id>/cover.jpg`，见 [media/README.md](media/README.md)） | 仓库封面优先；没有时复用 Bundle 已下载的 Release 封面，不为已发版课程往仓库补图；两者都没有才渲染带分类与标题的 CSS 占位 |
@@ -116,7 +116,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | 跟练中心总高 390 / 1280 | 6314px / 3418px | 949px / 844px |
 | 跟练中心展示卡片（本地） | 11（含未发布/降级） | 1（仅 ready） |
 | 390 播放器壳总高 / 1070 总高 | 无独立壳页 | 1121px / 1001px |
-| 390 课程详情总高 / 目标 top | 4054px / 651px | 4054px / 651px（新增路线前后导航） |
+| 课程详情总高 390 / 1070（目标 top） | 4054px / 2755px（390 目标 top 651px） | 3228px / 2244px（390 目标 top 仍为 651px；目标改为章节里程碑，检查清单与发布包折叠） |
 | 390 / 1070 跟练中心首个 ready 卡 top | 235px / 227px | 330px / 267px（仍在首屏内） |
 
 证据：`docs/media/evidence/ia-{before,after}-{home,courses,projects,practice}-{390,1280}.webp`、`ia-after-shell-{390,1070}.webp`、`ia-{before,after}-course-390.webp`、`ia-{before,after}-practice-1070.webp`、`ia-layout-{before,after}.json`、`ia-convergence-report.json`、`ia-online-verify.json`；复现见 [media/README.md](media/README.md)。

@@ -1346,6 +1346,17 @@ class LearningFirstCoursePageTest(unittest.TestCase):
         for index in range(1, 6):
             self.assertEqual(page.count(f'<details id="chapter-{index}"'), 1)
         self.assertIn('<details id="chapter-1" open>', page)
+        # Learning goals act as a compact chapter-milestone map; full results stay in chapters
+        goals_block = page[page.index('id="learning-goals"'):page.index('id="course-chapters"')]
+        self.assertIn('class="goal-milestones"', goals_block)
+        for index in range(1, 6):
+            self.assertIn(f'href="#chapter-{index}"', goals_block)
+        self.assertNotIn("杯脚从 z=0.02 的半径 0.55 m 外翻边", goals_block)
+        # Secondary checklist and release inventory are folded by default to keep the learning page short
+        self.assertIn('<details class="course-fold" id="practice-checklist">', page)
+        self.assertIn('<details class="course-fold" id="releases">', page)
+        self.assertNotIn('id="practice-checklist" open', page)
+        self.assertNotIn('id="releases" open', page)
         for index in range(2, 6):
             self.assertNotIn(f'<details id="chapter-{index}" open>', page)
         # Chapter 1 opens with real steps and its result; collapsed chapters still carry

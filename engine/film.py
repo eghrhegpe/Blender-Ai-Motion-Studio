@@ -122,8 +122,20 @@ def _evaluate(i,q,u,surface=True):
      if len(local)==len(pos):
       pos=local*(1-u)+pos*u
      else:
-      # Modified object (SUB): evaluated vertices are not cage vertices; shift them by the nearest cage vertex's motion.
-      pos=pos+cage_motion(i,key)*(1-u)
+      # Evaluated modifier corners lack cage IDs. For an identity-transform
+      # edit scale, accept a correspondence only when reversing the measured
+      # cage motion reproduces the actual prior evaluated corner rows.
+      motion=cage_motion(i,key)
+      prior=meshes[before[0]]
+      identity=[[0.,0.,0.],[0.,0.,0.],[1.,1.,1.]]
+      if (op=='S' and before[1:4]==curr[-1][1:4]==identity
+          and prior.shape==v.shape
+          and np.allclose(pos-motion,prior[:,:3],atol=1e-7,rtol=0)):
+       pos=prior[:,:3]*(1-u)+pos*u
+       if surface:n=prior[:,3:6]*(1-u)+n*u
+      else:
+       # Preserve the legacy approximate path when correspondence is unknown.
+       pos=pos+motion*(1-u)
    if op=='BEND' and u<1 and prev:
     pk=prev[-1][0];a0=meshes[pk]
     if len(a0)==len(v):

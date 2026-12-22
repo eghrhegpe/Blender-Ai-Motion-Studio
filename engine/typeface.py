@@ -13,10 +13,25 @@ import os
 import re
 import sys
 
-from PIL import Image, ImageDraw, ImageFont
 import perf
 
 _ENV = {True: "MOTION_STUDIO_FONT_BOLD", False: "MOTION_STUDIO_FONT"}
+
+
+def _pillow():
+    """Import Pillow only when raster font work is actually requested (Pages build imports theme)."""
+    from PIL import Image, ImageDraw, ImageFont
+    return Image, ImageDraw, ImageFont
+
+
+_PIL_ATTRS = {"Image": 0, "ImageDraw": 1, "ImageFont": 2}
+
+
+def __getattr__(name):
+    """Keep legacy ``typeface.ImageFont`` style access working without a top-level Pillow import."""
+    if name in _PIL_ATTRS:
+        return _pillow()[_PIL_ATTRS[name]]
+    raise AttributeError(name)
 _WINDOWS_FONTS = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
 
 _LINUX_CANDIDATES = {
@@ -66,6 +81,7 @@ def _auto_index(path):
     """Index of the Simplified Chinese proportional face inside a collection, else 0."""
     if Path(path).suffix.lower() not in (".ttc", ".otc"):
         return 0
+    _Image, _ImageDraw, ImageFont = _pillow()
     for index in range(16):
         try:
             family, _style = ImageFont.truetype(path, 12, index=index).getname()
@@ -79,6 +95,7 @@ def _auto_index(path):
 @lru_cache(maxsize=None)
 def font(size, bold=True):
     perf.inc('font.load')
+    _Image, _ImageDraw, ImageFont = _pillow()
     index_env = os.environ.get("MOTION_STUDIO_FONT_INDEX")
     explicit = os.environ.get(_ENV[bool(bold)])
     if explicit:
@@ -102,6 +119,7 @@ def _file_sha256(path):
 
 
 def _glyph_bitmap(face, char):
+    Image, ImageDraw, _ImageFont = _pillow()
     image = Image.new("L", (64, 64), 0)
     ImageDraw.Draw(image).text((8, 4), char, font=face, fill=255)
     return image.tobytes()
@@ -110,6 +128,7 @@ def _glyph_bitmap(face, char):
 @lru_cache(maxsize=64)
 def _missing_cjk(path, index):
     """Return the first sample character without a distinct glyph, else None."""
+    _Image, _ImageDraw, ImageFont = _pillow()
     face = ImageFont.truetype(path, 28, index=index)
     sentinel = _glyph_bitmap(face, "\U000F0000")
     for char in CJK_SAMPLE:
@@ -151,6 +170,7 @@ def check_font_spec(spec, base_dir=None):
     fallback = spec.get("fallback", "error")
     if fallback not in ("error", "platform"):
         raise FontSpecError("Font fallback must be 'error' or 'platform'")
+    _Image, _ImageDraw, ImageFont = _pillow()
     try:
         ImageFont.truetype(str(path), 16, index=index)
     except OSError as exc:
@@ -168,6 +188,7 @@ def _resolved_font(spec_json, size, bold):
         return font(size, spec == "cjk_bold")
     path, index = spec["path"], spec["index"]
     missing = _missing_cjk(path, index)
+    _Image, _ImageDraw, ImageFont = _pillow()
     if missing is not None:
         if spec.get("fallback") == "platform":
             return font(size, bold)

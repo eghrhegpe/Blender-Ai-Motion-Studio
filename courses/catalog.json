@@ -95,6 +95,11 @@
       "category": "furniture",
       "status": "experiment",
       "hidden": true
+    },
+    "paired-support": {
+      "category": "furniture",
+      "status": "experiment",
+      "hidden": true
     }
   }
 }

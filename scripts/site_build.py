@@ -761,6 +761,11 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .detail-hero img{width:100%;border:1px solid var(--line2)}
 .goals{border:1px solid var(--line);border-left:3px solid var(--link);border-radius:.5rem;background:var(--surface2);padding:.6rem .9rem}
 .goals li{margin:.3rem 0}
+.goal-milestones{display:flex;flex-wrap:wrap;gap:.4rem .5rem;margin:.55rem 0 0;padding:0;list-style:none;counter-reset:milestone}
+.goal-milestones li{counter-increment:milestone;display:flex;align-items:baseline;gap:.3rem;border:1px solid var(--line2);border-radius:999px;background:var(--surface);padding:.15rem .65rem;font-size:.86rem}
+.goal-milestones li::before{content:counter(milestone,decimal-leading-zero);color:var(--link);font-weight:600;font-size:.78rem}
+.goal-milestones small{color:var(--muted)}
+.course-fold>summary{font-size:1.08rem}.course-fold>summary small{color:var(--muted);font-weight:400}
 .chapters details>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .55rem}
 .chapters details>summary small{color:var(--muted);font-weight:400}
 .chapter-preview{flex:1 1 100%;min-width:0;color:var(--muted);font-size:.82rem;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1985,15 +1990,15 @@ def render_course_page(plan, info, categories, assignments, infos=None):
     if info.get("selection"):
         parts.append(render_selection(plan, info, info["selection"]))
 
-    # Learning goals derived from chapter results (real course source text)
+    # Learning goals are a compact chapter-milestone map; full chapter results stay in the chapters
     if info["chapters"]:
         goals = []
-        for chapter in info["chapters"]:
-            text = chapter["result"] or chapter["prep"] or chapter["title"]
-            goals.append(f'<li><strong>{escape(chapter["title"] or "章节")}</strong>：{escape(text)}</li>')
+        for index, chapter in enumerate(info["chapters"], 1):
+            label = chapter["title"] or "章节"
+            goals.append(f'<li><a href="#chapter-{index}">{escape(label)}</a> <small>{len(chapter["steps"])} 步</small></li>')
         parts.append(f'<section id="learning-goals"><h2>学习目标</h2><div class="goals"><p>完成 {len(info["chapters"])} 个章节、'
-                     f'{steps} 步操作，独立复现「{escape(title)}」。每章完成后应得到：</p>'
-                     f'<ul>{"".join(goals)}</ul></div></section>')
+                     f'{steps} 步操作，独立复现「{escape(title)}」。按顺序越过以下 {len(info["chapters"])} 个里程碑，每章验收结果见对应章节：</p>'
+                     f'<ol class="goal-milestones">{"".join(goals)}</ol></div></section>')
 
     # Chapters come before the start links: a learner can judge what the course teaches
     # without opening the player. Chapter 1 is open; every other summary shows its real
@@ -2061,13 +2066,14 @@ def render_course_page(plan, info, categories, assignments, infos=None):
         parts.append('<section id="practice-task"><h2>学完之后的独立实践</h2>'
                      '<p class="small">离开逐步提示，把课程里的方法迁移到自己的变体任务；'
                      '完成后按检查条件逐项自查。</p>' + "".join(cards) + '</section>')
-    parts.append('<section><h2>练习检查清单</h2>'
+    parts.append('<details class="course-fold" id="practice-checklist">'
+                 '<summary>练习检查清单 <small>4 条自查 · 跟练时对照</small></summary>'
                  '<p class="small">浏览器回放的是 Blender 生成的课程证据，不读取你本机 Blender 的操作，也不做实时评分；'
                  '下面是跟练时自查用的静态清单。</p><ul>'
                  '<li>每一章的“结果”是否与课程描述一致；</li>'
                  '<li>最终模型的比例、对称与开口方向是否正确；</li>'
                  '<li>是否删除了临时参考物体，并保存了 .blend 文件；</li>'
-                 '<li>能否不看提示，独立重复关键章节的操作。</li></ul></section>')
+                 '<li>能否不看提示，独立重复关键章节的操作。</li></ul></details>')
 
     release_html = []
     if online:
@@ -2091,7 +2097,14 @@ def render_course_page(plan, info, categories, assignments, infos=None):
     if not release_html:
         release_html.append(f'<p class="small">尚无发布包。本地构建：<code>python studio.py build {escape(cid)}</code>，'
                             f'再 <code>python studio.py pack {escape(cid)} --version V1</code>。</p>')
-    parts.append('<section><h2 id="releases">发布包</h2>' + "".join(release_html) + '</section>')
+    release_versions = []
+    if online:
+        release_versions.append("线上 " + "/".join(row["version"] for row in online))
+    if releases:
+        release_versions.append("本机 " + "/".join("V" + version for _, version, _folder in releases))
+    release_note = f' <small>{escape("；".join(release_versions))}</small>' if release_versions else ""
+    parts.append(f'<details class="course-fold" id="releases"><summary>发布包{release_note}</summary>'
+                 + "".join(release_html) + '</details>')
 
     # Engineering evidence stays complete, but folds after the learning path by default.
     if info.get("judgment"):

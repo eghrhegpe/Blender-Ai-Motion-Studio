@@ -3,7 +3,8 @@
 Measures the rendered pages in Chromium at 390 px and 1070 px and writes full-page
 screenshots plus a machine-readable metrics report. Checks:
   * course page order: learning goals -> course chapters -> start learning -> folded
-    engineering evidence; chapter 1 open, other chapters closed with real previews;
+    checklist and release inventory -> folded engineering evidence; learning goals are a compact
+    chapter-milestone map, chapter 1 is open, other chapters are closed with real previews;
   * learning goals and the ready practice cards stay inside the 390 px first screen;
   * the practice index lists ready players only — never a second unpublished course catalogue;
   * the player shell (learn/<cid>/index.html) keeps the verified viewer in an iframe and exposes
@@ -59,8 +60,8 @@ MEASURE_JS = r"""() => {
       chapters: h2('课程章节') ?? h2('章节'),
       start: h2('开始学习') ?? h2('如何开始'),
       practice_task: h2('学完之后的独立实践'),
-      checklist: h2('练习检查清单'),
-      releases: h2('发布包'),
+      checklist: y(document.querySelector('#practice-checklist')),
+      releases: y(document.querySelector('#releases')),
       expert_judgment: h2('专家判断卡'),
       expert_archive: y(archive),
       unpublished: y(unpub),
@@ -70,6 +71,9 @@ MEASURE_JS = r"""() => {
     detailsOpen: details.filter(d => d.open).map(d => d.id || clean(d.querySelector(':scope > summary')).slice(0, 30)),
     chapters: chapters.map(d => ({id: d.id, open: d.open, top: y(d), summary: clean(d.querySelector('summary')).slice(0, 160)})),
     chapterStepCount: document.querySelectorAll('ol.steps > li').length,
+    checklistFold: (() => { const d = document.querySelector('#practice-checklist'); return d && d.tagName === 'DETAILS' ? d.open : null; })(),
+    releaseFold: (() => { const d = document.querySelector('#releases'); return d && d.tagName === 'DETAILS' ? d.open : null; })(),
+    goalMilestones: document.querySelectorAll('.goal-milestones a').length,
     chapterPreviewCount: document.querySelectorAll('.chapter-preview').length,
     tocCount: document.querySelectorAll('nav.toc').length,
     archiveExists: !!archive,
@@ -200,6 +204,12 @@ def check(report):
             failures.append(f"{width}-course: duplicate chapter TOC should be removed")
         if not course["archiveExists"] or course["archiveOpen"] or not course["archiveHasJudgment"]:
             failures.append(f"{width}-course: engineering archive must exist, be closed and hold expert-judgment")
+        if course["checklistFold"] is not False:
+            failures.append(f"{width}-course: practice checklist must be a closed details block")
+        if course["releaseFold"] is not False:
+            failures.append(f"{width}-course: release inventory must be a closed details block")
+        if course["goalMilestones"] != len(chapters):
+            failures.append(f"{width}-course: expected one milestone link per chapter ({course['goalMilestones']} vs {len(chapters)})")
         if "如何开始" in [row["text"] for row in course["heads"]]:
             failures.append(f"{width}-course: old 如何开始 heading still visible")
 
