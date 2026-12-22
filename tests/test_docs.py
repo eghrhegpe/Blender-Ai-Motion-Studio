@@ -381,13 +381,18 @@ class DocsAreaTest(unittest.TestCase):
         self.assertEqual(orphans, [], "documents with no inbound link; add an entry in docs/index.d/*.md, course DOCS.md, or ORPHAN_ALLOW")
 
     def test_commands_reference_covers_course_commands(self):
-        reference = (ROOT / "docs" / "COMMANDS.md").read_text(encoding="utf8")
+        # COMMANDS.md is the long manual; COMMAND-QUICKREF.md is generated from
+        # engine/command_catalog.py, so promoting a new verb only needs the catalog
+        # entry + `python scripts/command_quickref.py --write` (no manual doc edit).
+        references = [(ROOT / "docs" / name).read_text(encoding="utf8")
+                      for name in ("COMMANDS.md", "COMMAND-QUICKREF.md")]
         missing = []
         for op in sorted(course_commands()):
             pattern = r"(?<![A-Za-z0-9_])" + re.escape(op) + r"(?![A-Za-z0-9_])"
-            if not re.search(pattern, reference):
+            if not any(re.search(pattern, reference) for reference in references):
                 missing.append(op)
-        self.assertEqual(missing, [], "docs/COMMANDS.md must mention every command used by a course source")
+        self.assertEqual(missing, [],
+                         "docs/COMMANDS.md or docs/COMMAND-QUICKREF.md must mention every command used by a course source")
 
     def test_report_duplicate_content_and_oversized_docs(self):
         """Report-only signals (never fail): duplicate text files and large documents."""

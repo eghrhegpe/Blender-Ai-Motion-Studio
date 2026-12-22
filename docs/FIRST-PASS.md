@@ -48,7 +48,7 @@ python run_tests.py --changed origin/master --plan
 | `topology.json` | 只记编辑模式选区；纯物体模式课程整份是 `null`，别拿它验最终几何 |
 | 最终几何验证 | 原生重放后用 Blender 重开 `model.blend` 实测包围盒：脚本把结果写 JSON 文件再读，装了插件的 Blender 会刷屏 stdout |
 | 原生重放 | `--out` 脚本与 `--output` 目录都必须不存在（先删）；Blender 两次调用都带 `--python-exit-code 1` |
-| 只改命令文档 | 改 `engine/command_catalog.py` 后运行 `python scripts/command_quickref.py --write` 刷新速查表；`tests/test_command_quickref.py` 要求目录与 `engine/scene.py`、课程用词、生成文件三者一致 |
+| 新增动词 | 手改：`engine/scene.py`（校验+执行）→ `engine/command_catalog.py` 登记 → 跑 `python scripts/command_quickref.py --write` 刷新速查表 → 写/改课程 JSON 与 `tests/test_<id>.py`（测试自动发现）；`catalog-entry.json`、`run_tests.py`、`docs/INDEX.md` 不用改。章末 `expect` 变了跑 `python3 tools/semantics_ledger.py --write`。`tests/test_command_catalog_drift.py` 校验目录与 `scene.py` 的模式、默认值、`expect` 字段一致 |
 
 ## 并行写课不抢共享登记表
 

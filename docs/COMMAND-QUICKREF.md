@@ -30,7 +30,7 @@
 | 命令 | 模式 | 写法 · 默认 | 要点 | 步骤 expect | 例（课程） |
 | --- | --- | --- | --- | --- | --- |
 | `G` | 两用 | `G <轴> <米>`；轴 X/Y/Z | 负值反向；编辑模式只移动当前选区；落地用 G Z 高度/2 | — | tshirt-b2, tshirt-b |
-| `S` | 两用 | `S <倍率>  或  S <轴\|XY\|XZ\|YZ> <倍率>`；倍率 > 0 | 物体模式等比/沿轴缩放（轴心为物体原点）；编辑模式缩放选中顶点/环；倒角前先 APPLY | — | desk, goblet_cavity |
+| `S` | 两用 | `S <倍率>  或  S <轴\|XY\|XZ\|YZ> <倍率>`；倍率 > 0 | 物体模式等比/沿轴缩放（轴心为物体原点）；编辑模式缩放选中顶点/环；倒角前先 APPLY | selection_world_span_ratio | desk, goblet_cavity |
 | `R` | 两用 | `R <轴> <度>`；轴 X/Y/Z | 正负号按右手定则；非原点轴心用顶层 cursor + PIVOT CURSOR | — | mug, dual-axis-lamp |
 | `D` | 物体 | `D <轴> <米>`；默认复制并移动（Shift+D） | 步骤字段 linked:true 走 Alt+D 关联复制（共用 mesh 数据）；linked 只允许布尔值且只能写在 D 上 | — | desk, shelf |
 | `I` | 编辑 | `I <宽度米>`；无（必填） | 内插面：先选中目标面 | — | desk, nightstand |

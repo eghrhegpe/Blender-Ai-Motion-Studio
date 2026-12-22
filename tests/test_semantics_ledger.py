@@ -30,15 +30,21 @@ class SemanticsLedgerTest(unittest.TestCase):
 
     def test_course_inventory_and_summary_shape(self):
         summary = self.built["summary"]
-        self.assertEqual(summary["courses"], 19)
-        self.assertEqual(summary["semantics"], 15)
-        self.assertEqual(len(self.built["semantics"]), 15)
-        self.assertEqual(set(self.by_id), {
-            "bow", "cable-tray", "chair", "cup", "desk", "dual-axis-lamp", "folding-stand", "goblet", "goblet_cavity", "lamp",
-            "mug", "nightstand", "paired-support", "shelf", "skirt", "tshirt-b", "tshirt-b2", "tshirt-c", "tshirt-d"})
+        # Course inventory is discovered from course sources, so adding a course
+        # never requires editing this test; the semantic vocabulary stays explicit
+        # because a new geometry semantic is a deliberate review gate.
+        sources = {path.parent.name for path in (ROOT / "courses").glob("*/*.json")
+                   if path.stem == path.parent.name}
+        self.assertEqual(summary["courses"], len(sources))
+        self.assertEqual(set(self.by_id), sources)
+        self.assertEqual(summary["semantics"], len(self.built["semantics"]))
+        self.assertEqual([row["id"] for row in self.built["semantics"]], [
+            "envelope", "placement", "symmetry", "profile", "modifier_stack", "ray_section", "topology",
+            "self_intersection", "opening_loop", "seam", "shell", "cavity", "control_cage", "contact", "selection"])
         self.assertEqual(summary["uncovered_semantics"], [])
         self.assertEqual(summary["single_course_semantics"], {"seam": ["tshirt-d"]})
-        self.assertEqual(len(summary["shared_semantics"]), 14)
+        self.assertEqual(len(summary["shared_semantics"]),
+                         len(self.built["semantics"]) - len(summary["single_course_semantics"]))
 
     def test_known_layer_facts(self):
         goblet = self.by_id["goblet"]["declared"]
@@ -57,10 +63,15 @@ class SemanticsLedgerTest(unittest.TestCase):
 
     def test_unconstrained_courses_are_reported_not_hidden(self):
         summary = self.built["summary"]
-        self.assertEqual(summary["courses_without_lesson_expect"],
-                         ["cup", "nightstand", "skirt"])
-        self.assertEqual(summary["courses_without_topology_rule"],
-                         ["bow", "cup", "nightstand", "skirt"])
+        # Exact lists come from the data; the baseline courses below must stay
+        # visible as unconstrained, and a newly added course must not be dropped.
+        self.assertLessEqual({"cup", "nightstand", "skirt"},
+                             set(summary["courses_without_lesson_expect"]))
+        self.assertLessEqual({"bow", "cup", "nightstand", "skirt"},
+                             set(summary["courses_without_topology_rule"]))
+        lesson_less = sorted(cid for cid, row in self.by_id.items()
+                             if not row["layers"].get("lesson"))
+        self.assertEqual(summary["courses_without_lesson_expect"], lesson_less)
         self.assertEqual(self.by_id["nightstand"]["declared"], {})
         desk=self.by_id["desk"]["declared"]
         for semantic in ("envelope", "placement", "ray_section", "topology", "self_intersection"):
