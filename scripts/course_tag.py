@@ -22,7 +22,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 import releases_index  # noqa: E402
 
-TAG_PATTERN = r"^course-(?P<course>[a-z0-9][a-z0-9-]*)-(?P<version>V[0-9]+(?:\.[0-9]+)*)$"
+TAG_PATTERN = r"^course-(?P<course>[a-z0-9][a-z0-9_-]*)-(?P<version>V[0-9]+(?:\.[0-9]+)*)$"
 TAG_RE = re.compile(TAG_PATTERN)
 
 
