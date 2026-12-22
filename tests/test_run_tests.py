@@ -100,3 +100,30 @@ class RunnerTests(unittest.TestCase):
             with self.subTest(flag=flag):
                 with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
                     self.exercise(("--fast", flag))
+
+    def test_geometry_gate_is_narrow_and_does_not_probe_blender(self):
+        calls = []
+
+        def run(label, command, cwd=run_tests.ROOT, required=True):
+            calls.append((label, command, required))
+            return True
+
+        out = StringIO()
+        with (patch.object(sys, "argv", ["run_tests.py", "--geometry"]),
+              patch.object(run_tests, "find_blender", side_effect=AssertionError("geometry gate must not probe Blender")),
+              patch.object(run_tests, "browser_launch_options", side_effect=AssertionError("geometry gate must not probe browsers")),
+              patch.object(run_tests, "run", side_effect=run),
+              redirect_stdout(out)):
+            rc = run_tests.main()
+        self.assertEqual(rc, 0)
+        self.assertEqual([c[0] for c in calls], ["geometry proof tests"])
+        command = calls[0][1]
+        self.assertIn("tests.test_vessel_stress_generalization", command)
+        self.assertIn("tests.test_vessel_geometry", command)
+        self.assertNotIn("tests.test_publish", command)
+        self.assertIn("Geometry gate", out.getvalue())
+        self.assertNotIn("Blender:", out.getvalue())
+        for flag in ("--fast", "--browser", "--all"):
+            with self.subTest(flag=flag):
+                with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
+                    self.exercise(("--geometry", flag))

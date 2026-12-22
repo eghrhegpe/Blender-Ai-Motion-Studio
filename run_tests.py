@@ -8,6 +8,7 @@
     python run_tests.py --research    # also run tests/test_bow_transfer.py + tests/test_bow_repair.py (~3 min)
     python run_tests.py --all         # release pass: --browser --full --share --research --strict
     python run_tests.py --fast        # CI fast gate: docs, static site and pure-Python unit tests only (no Blender)
+    python run_tests.py --geometry    # narrow gate for vessel/geometry changes: pure-Python proof suite only (~15 s)
     python run_tests.py --keep-going  # report independent suites after failure; still exit nonzero
     python run_tests.py --blender /path/to/blender --browser-path /path/to/chrome
 
@@ -46,6 +47,23 @@ AUDITS = (
 # Core gates: if one fails, stop and return non-zero. Keep this list small and about lesson delivery.
 FAST_AUDITS = ("test_docs.py", "test_site_build.py")
 FAST_GATES = ("unit tests",)
+
+# Narrow change-scoped gate: keep geometry/measurement proof runnable in seconds
+# without rerunning unrelated slow Blender suites.  Every module here must stay
+# pure Python and deterministic (no Blender, browser, or timing thresholds).
+GEOMETRY_UNIT_TESTS = (
+    "tests.test_geometry_math",
+    "tests.test_geometry_structure",
+    "tests.test_vessel_geometry",
+    "tests.test_vessel_rim_generalization",
+    "tests.test_vessel_stress_generalization",
+    "tests.test_geometry_intent",
+    "tests.test_auto_intent_mutations",
+    "tests.test_semantics_ledger",
+)
+# Modules listed here are optional until their branch lands.
+GEOMETRY_UNIT_TESTS = tuple(t for t in GEOMETRY_UNIT_TESTS
+                            if (ROOT / (t.replace(".", "/") + ".py")).is_file())
 
 GATES = (
     ("unit tests", [sys.executable, "-m", "unittest", "tests.test_publish", "tests.test_publish_crash",
@@ -148,6 +166,8 @@ def main():
                         help="release pass: --browser --full --share --research --strict")
     parser.add_argument("--fast", action="store_true",
                         help="CI fast gate: docs, static site and pure-Python unit tests only (no Blender)")
+    parser.add_argument("--geometry", action="store_true",
+                        help="narrow pure-Python geometry/vessel proof gate without unrelated slow suites")
     parser.add_argument("--blender", help=f"Blender executable or command (sets {BLENDER_ENV} for children)")
     parser.add_argument("--browser-path", help=f"browser executable or channel (sets {BROWSER_ENV} for children)")
     parser.add_argument("--keep-going", action="store_true",
@@ -156,6 +176,9 @@ def main():
     if args.fast and (args.all or args.browser or args.full or args.share or args.research):
         parser.error("--fast is the lightweight CI profile and cannot be combined with "
                      "--all/--browser/--full/--share/--research")
+    if args.geometry and (args.fast or args.all or args.browser or args.full or args.share or args.research):
+        parser.error("--geometry is a narrow profile and cannot be combined with "
+                     "--fast/--all/--browser/--full/--share/--research")
     if args.all:
         args.strict = args.strict_docs = args.strict_site = args.strict_perf = True
         args.browser = args.full = args.share = args.research = True
@@ -164,7 +187,9 @@ def main():
     if args.browser_path:
         os.environ[BROWSER_ENV] = args.browser_path
 
-    if args.fast:
+    if args.geometry:
+        print("Geometry gate: pure-Python geometry/vessel proof suite (no Blender/docs/site)", flush=True)
+    elif args.fast:
         print("Fast gate: docs, static site and pure-Python unit tests (no Blender/browser/perf probes)", flush=True)
     else:
         blender = find_blender()
@@ -177,7 +202,10 @@ def main():
         if not blender:
             print("warning: Blender-dependent tests will fail until Blender is available", flush=True)
 
-    if args.fast:
+    if args.geometry:
+        command = [sys.executable, "-m", "unittest", *GEOMETRY_UNIT_TESTS]
+        suites = [("geometry proof tests", command, True)]
+    elif args.fast:
         # Keep this list small: add a suite here only when it is pure Python, deterministic and fast.
         suites = [(label, command, True) for label, command, flag in AUDITS if label in FAST_AUDITS]
         suites.extend((label, command, True) for label, command in GATES if label in FAST_GATES)
@@ -221,7 +249,10 @@ def main():
         print("Audit checks reported issues; rerun with --strict to make them blocking.")
     if not_reached:
         print("Stopped at the first failure.")
-    if args.fast:
+    if args.geometry:
+        print("Not run (geometry gate): Blender integration, docs/site audits, performance probes and opt-in suites; "
+              "run `python run_tests.py --fast` or the default gate when those areas change.")
+    elif args.fast:
         print("Not run (fast gate): Blender/browser suites, perf probes and opt-in suites; "
               "run `python run_tests.py --strict --keep-going` locally before release.")
     else:
