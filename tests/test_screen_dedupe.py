@@ -22,12 +22,18 @@ class ScreenDedupeTests(unittest.TestCase):
         # 960/810 = 32/27; object-position:left crops the duplicate baked panel away.
         self.assertIn("video,.stage{display:block;width:100%;aspect-ratio:var(--layout-stage-aspect,16/9)}", self.css)
         self.assertIn("video{aspect-ratio:32/27;object-fit:cover;object-position:left center}", self.css)
-        self.assertIn('html[data-view-layout="both"] .stage{aspect-ratio:32/27}', self.css)
-        self.assertIn('html[data-view-layout="demo"] .pair{width:min(100%,max(640px,calc((100vh - 390px) * 1.185)))}', self.css)
-        # Focused 3D has no baked panel, so it keeps the wider 16:9 stage.
-        self.assertIn('html[data-view-layout="model"] .pair{width:min(100%,max(760px,calc((100vh - 390px) * 1.7778)))}', self.css)
-        # Dual view shrinks slightly on short laptop screens to keep the HUD in the first screen.
-        self.assertIn('calc((100vh - 345px) * 2.3704', self.css)
+        # Both wide panes are a 2:3 split: video viewport on the left; 3D + live panel on the right.
+        self.assertIn(".pair{display:grid;grid-template-columns:2fr 3fr;", self.css)
+        self.assertIn(".pair>section:nth-child(2){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr)", self.css)
+        self.assertIn('html[data-view-layout="both"] .pair>section:nth-child(2)>.stage,html[data-view-layout="model"] .pair>section:nth-child(2)>.stage{aspect-ratio:32/27}', self.css)
+        # Video-only expands to the original 16:9 render with the baked animated key panel.
+        self.assertIn('html[data-view-layout="demo"] video{aspect-ratio:var(--layout-stage-aspect,16/9);object-position:center}', self.css)
+        self.assertIn('html[data-view-layout="demo"] .pair,html[data-view-layout="model"] .pair{width:min(100%,max(760px,calc((100vh - 390px) * 1.7778)))}', self.css)
+        # Disabling HUD collapses the side panel so the 3D canvas fills the whole section.
+        self.assertIn("html.pref-no-key-hud .pair>section:nth-child(2){grid-template-columns:1fr}", self.css)
+        self.assertIn("html.pref-no-key-hud .pair>section:nth-child(2)>.stage{grid-column:1;aspect-ratio:var(--layout-stage-aspect,16/9)}", self.css)
+        # Dual view shrinks slightly on short laptop screens to keep the whole scene in the first screen.
+        self.assertIn('calc((100vh - 330px) * 2.3704', self.css)
 
     def test_header_does_not_repeat_hud_step_count_title_or_time(self):
         self.assertIn("$('clock').textContent='F '+String(f).padStart(5,'0')", self.js)
@@ -43,6 +49,8 @@ class ScreenDedupeTests(unittest.TestCase):
         self.assertIn("metaEl.textContent='00 / '+String(list.length).padStart(2,'0')", self.keyhud)
         self.assertIn("titleEl.textContent='等待开始'", self.keyhud)
         self.assertNotIn("titleEl.textContent='成品预览'", self.keyhud)
+        self.assertIn("box.style.setProperty('--hud-progress',Math.round((index+1)/Math.max(1,list.length)*100)+'%')", self.keyhud)
+        self.assertIn("box.style.setProperty('--hud-progress','0%')", self.keyhud)
 
 
 if __name__ == "__main__":

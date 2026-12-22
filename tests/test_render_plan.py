@@ -241,7 +241,7 @@ class PhaseABaselineTests(unittest.TestCase):
         css = (ROOT / "engine" / "viewer.css").read_text(encoding="utf8")
         for fragment in (
             "header{height:var(--layout-header-h,82px);gap:var(--layout-header-gap,24px)}",
-            ".pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--layout-pair-gap,16px)}",
+            ".pair{display:grid;grid-template-columns:2fr 3fr;gap:var(--layout-pair-gap,16px)}",
             "video,.stage{display:block;width:100%;aspect-ratio:var(--layout-stage-aspect,16/9)}",
             "@media(max-width:950px){.pair{grid-template-columns:1fr}",
             "@media(max-width:550px)",

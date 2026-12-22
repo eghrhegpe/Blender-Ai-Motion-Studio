@@ -28,15 +28,21 @@ class KeyHudTests(unittest.TestCase):
             at=[0], lengths=[10], start_hint="从空场景开始", layout_id="test",
             layout_fp="0123456789abcdef")
 
-    def test_live_hud_is_one_panel_above_numbered_step_rail(self):
+    def test_live_hud_is_one_panel_inside_synced_3d_pane(self):
         doc = self._sample_document()
-        controls = doc.index('<div class="controls">')
+        pair = doc.index('<div class="pair">')
+        synced = doc.index('<section><div class="bar"><strong id="stateLabel">', pair)
         hud = doc.index('<section id="keyHud"')
+        controls = doc.index('<div class="controls">')
         moves = doc.index('<dialog id="movesDialog"')
         aside = doc.index("<aside>")
-        self.assertLess(controls, hud)
-        self.assertLess(hud, moves)
+        self.assertLess(pair, synced)
+        self.assertLess(synced, hud)
+        self.assertLess(hud, controls)
+        self.assertLess(controls, moves)
         self.assertLess(moves, aside)
+        self.assertIn('<section id="keyHud"', doc[synced:controls])
+        self.assertIn('class="pair">', doc[:hud])
         for ident in ("keyHud", "keyHudMeta", "keyHudTitle", "keyHudRows"):
             self.assertIn(f'id="{ident}"', doc, ident)
         self.assertNotIn("当前步骤只在底部步骤条", doc)
@@ -80,7 +86,8 @@ class KeyHudTests(unittest.TestCase):
         for token in (
             ".key-hud{", ".key-hud-title", ".hud-row.active .hud-cap",
             "animation:hud-press", "@keyframes hud-press", "@keyframes hud-row-flash",
-            "@media(prefers-reduced-motion:reduce)", "grid-template-columns:auto minmax(0,1fr)",
+            "@media(prefers-reduced-motion:reduce)", "grid-template-columns:16px minmax(0,auto) minmax(0,1fr)",
+            "--hud-progress", "grid-template-columns:minmax(0,2fr) minmax(0,1fr)",
         ):
             self.assertIn(token, self.css, token)
         self.assertIn("html.pref-no-hints #help,html.pref-no-hints .move-op em,html.pref-no-hints .hud-label{display:none}", self.css)
