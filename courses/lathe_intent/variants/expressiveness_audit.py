@@ -5,6 +5,10 @@ feedback controller; it prepares fixed data for _expressiveness_blender.py, runs
 the offline solver in a single Blender process per shape, and records the raw
 optimisation results plus feasibility checks.
 
+Shared sampling/grid/discovery logic lives in expressiveness_shared.py.  Shapes
+are auto-discovered from intent JSONs and baseline control-C data is
+auto-discovered from existing evidence JSONs.
+
 Usage:
   python3 courses/lathe_intent/variants/expressiveness_audit.py \
       --shapes blind_lower_sharp_waist blind_wide_bulge drum_vessel \
@@ -12,8 +16,6 @@ Usage:
 """
 import argparse
 import json
-import math
-import subprocess
 import sys
 from pathlib import Path
 
@@ -24,53 +26,20 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(HERE))
 
-from toolchain import blender_command  # noqa: E402
 import lathe_intent as li  # noqa: E402
-
-BUDGET = {"radial_max": 0.008, "radial_p95": 0.006, "radial_rms": 0.0045}
-PROBE_BUDGET = {"radial_max": 0.001, "radial_p95": 0.006, "radial_rms": 0.0045}
-SHAPES = {
-    "blind_lower_sharp_waist": "intent_blind_lower_sharp_waist.json",
-    "blind_wide_bulge": "intent_blind_wide_bulge.json",
-    "drum_vessel": "intent_drum_vessel.json",
-}
-
-
-def _load_baseline(shape):
-    if shape == "blind_lower_sharp_waist":
-        d = json.loads((HERE / "blind_round7_evidence.json").read_text(encoding="utf-8"))
-        c = d["cases"]["C:blind_lower_sharp_waist"]
-    elif shape == "blind_wide_bulge":
-        d = json.loads((HERE / "blind_round7_evidence.json").read_text(encoding="utf-8"))
-        c = d["cases"]["C:blind_wide_bulge"]
-    else:
-        d = json.loads((HERE / "feedback_evidence.json").read_text(encoding="utf-8"))
-        c = d["cases"]["C:drum_vessel"]
-    return list(c["ring_z_final"]), list(c["control_radii_final"])
-
-
-def sample_zs(surface, step):
-    zs = list(np.arange(surface.base_z + 0.05, surface.top - 0.02, step))
-    return sorted(set(round(float(z), 4) for z in zs))
-
-
-def refine_rings(ring_z, max_band=0.05):
-    """Experiment B freedom: independently controlled local rings.
-
-    Every existing ring height is retained; each gap is divided into equal
-    bands no wider than max_band (and any gap >= 0.04 m is split at least once).
-    Radii of all resulting rings are free optimisation variables.  Ring heights
-    stay fixed so the experiment isolates radial degrees of freedom.
-    """
-    out = [round(float(ring_z[0]), 4)]
-    for a, b in zip(ring_z[:-1], ring_z[1:]):
-        gap = b - a
-        n = max(1, int(math.ceil(gap / max_band - 1e-9)))
-        if gap >= 0.04 - 1e-9:
-            n = max(n, 2)
-        for k in range(1, n + 1):
-            out.append(round(a + gap * k / n, 4))
-    return sorted(set(out))
+from expressiveness_shared import (  # noqa: E402
+    BUDGET,
+    P95_METHOD,
+    PROBE_BUDGET,
+    ROOT as SHARED_ROOT,
+    SAMPLING_STEPS,
+    load_control_c_baseline,
+    refine_rings,
+    resolve_shapes,
+    run_blender_job,
+    sampling_grids,
+    write_json,
+)
 
 
 def feasibility_checks(surface, ring_z, dense_zs_by_step, targets_by_step):
@@ -97,7 +66,7 @@ def feasibility_checks(surface, ring_z, dense_zs_by_step, targets_by_step):
         "sampling_counts": {k: len(v) for k, v in dense_zs_by_step.items()},
         "sampling_coverage": {k: [round(float(v[0]), 4), round(float(v[-1]), 4)]
                               for k, v in dense_zs_by_step.items()},
-        "p95_method": "numpy.percentile(linear)",
+        "p95_method": P95_METHOD,
     }
 
 
@@ -123,7 +92,8 @@ def build_case(surface, ring_z, init_candidates, dense_zs, dense_tgts, ref_radii
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--shapes", nargs="+", default=list(SHAPES))
+    ap.add_argument("--shapes", nargs="+", default=None,
+                    help="shape names (default: auto-discovered from audit evidence / intents)")
     ap.add_argument("--out", default="/tmp/expressiveness_round12_raw.json")
     ap.add_argument("--max-iter", type=int, default=6)
     ap.add_argument("--workdir", default="/tmp/lathe_expressiveness")
@@ -131,24 +101,21 @@ def main(argv=None):
 
     workdir = Path(args.workdir)
     workdir.mkdir(parents=True, exist_ok=True)
-    blender = blender_command()
     raw = {"meta": {"experiment": "round12_expressiveness_audit",
                     "rotational_only": True,
                     "audit_imports_production_feedback": False,
+                    "shape_discovery": "auto-discovered intent JSON names + evidence baseline scan",
                     "budget": BUDGET, "probe_budget": PROBE_BUDGET,
                     "solver": "independent damped Gauss-Newton (finite-difference Jacobian, LM damping, bounds clip)",
                     "solver_claims_global_optimum": False},
            "shapes": {}}
 
-    for shape in args.shapes:
-        intent_path = HERE.parent / SHAPES[shape]
-        surface = li.ShapeSpec(json.loads(intent_path.read_text(encoding="utf-8")))
-        base_z, base_r = _load_baseline(shape)
-        dense_zs, dense_tgts = {}, {}
-        for step, width in (("0.02", 0.02), ("0.01", 0.01), ("0.005", 0.005)):
-            zs = sample_zs(surface, width)
-            dense_zs[step] = zs
-            dense_tgts[step] = [round(float(surface.r(z)), 6) for z in zs]
+    for shape, intent_path in resolve_shapes(args.shapes):
+        intent = json.loads(Path(intent_path).read_text(encoding="utf-8"))
+        surface = li.ShapeSpec(intent)
+        baseline = load_control_c_baseline(shape)
+        base_z, base_r = baseline["ring_z"], baseline["control_radii"]
+        dense_zs, dense_tgts = sampling_grids(surface, SAMPLING_STEPS)
 
         # Experiment A: current control variables (baseline ring heights, one radius per ring).
         ring_a = [float(z) for z in base_z]
@@ -172,21 +139,13 @@ def main(argv=None):
             },
         }
         job_path = workdir / f"{shape}_job.json"
-        job_path.write_text(json.dumps(job, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        cmd = [blender, "-b", "--factory-startup", "-t", "2", "--python-exit-code", "1",
-               "--python", str(HERE / "_expressiveness_blender.py"), "--", str(job_path)]
-        print(f"[audit] {shape}: running Blender offline solver ...", flush=True)
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=280)
-        if proc.returncode != 0:
-            print(proc.stdout[-3000:])
-            print(proc.stderr[-3000:])
-            raise SystemExit(f"Blender audit failed for {shape}: rc={proc.returncode}")
-        out = json.loads(Path(job["out_path"]).read_text(encoding="utf-8"))
+        write_json(job_path, job)
+        out = run_blender_job("_expressiveness_blender.py", job_path, f"audit:{shape}", timeout=280)
         raw["shapes"][shape] = {
-            "intent": str(intent_path.relative_to(ROOT)),
+            "intent": str(Path(intent_path).resolve().relative_to(SHARED_ROOT)),
             "baseline_control_c": {"ring_z": base_z, "control_radii": base_r},
-            "baseline_source": ("blind_round7_evidence.json" if shape != "drum_vessel"
-                                else "feedback_evidence.json"),
+            "baseline_source": baseline["source"],
+            "baseline_section": baseline["section"],
             "expanded_ring_z": ring_b,
             "expanded_ring_count": len(ring_b),
             "feasibility": feasibility_checks(surface, ring_a, dense_zs, dense_tgts),
@@ -195,8 +154,9 @@ def main(argv=None):
             "blender_seconds": out["meta"]["seconds"],
             "blender_evals": out["runs"]["A"]["total_evals"] + out["runs"]["B"]["total_evals"],
         }
-        print(f"[audit] {shape}: done in {out['meta']['seconds']}s, evals={raw['shapes'][shape]['blender_evals']}", flush=True)
-        Path(args.out).write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"[audit] {shape}: done in {out['meta']['seconds']}s, "
+              f"evals={raw['shapes'][shape]['blender_evals']}", flush=True)
+        write_json(args.out, raw)
 
     print(f"[audit] wrote {args.out}")
 

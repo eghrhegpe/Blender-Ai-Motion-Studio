@@ -435,3 +435,21 @@ python3 tests/test_feedback_stability.py
 
 完整指标、起止点、采样元数据、官方验收与复现命令见 `variants/expressiveness_round12_evidence.json`；
 纯测试见 `tests/test_expressiveness_audit.py`。局限：离线求解为局部多起点解，不宣称数学全局最优；实验 B 使用直接 Blender 网格评估器、未接入生产规划器；远端 CI 本轮未提供结果。
+
+## 6. 工程整理：共享抽取与自动发现（行为不变）
+
+为避免下一轮（采样端点覆盖、量化优化基准）在多个驱动里重复修改同一张形状表，已把第十二轮重复代码收敛到
+`variants/expressiveness_shared.py`（纯 Python，无 bpy，不改生产控制链）：
+
+- **统一预算/采样/指标口径**：`BUDGET`、`PROBE_BUDGET`、`SAMPLING_STEPS`、`sampling_grids`、`metrics_from_radial`、
+  `budget_checks`；`sample_zs(..., include_end=False)` 默认保持第十二轮不含终点的网格以复现旧证据，端点闭合作为显式
+  opt-in 留给下一轮 P0 审计。
+- **自动发现**：`discover_intents()` 扫描 `intent_*.json` 并读取文档 `name`；`resolve_shapes()` 默认从审计证据的
+  `shapes` 键取默认审计集，也可用 `--shapes` 指定；`load_control_c_baseline()` 扫描 `*evidence*.json` 自动选择收敛的
+  `cases/C:<shape>` 基线，不再按形状写 if/elif。三个驱动（audit / quantized / official_validate）均不再内置 `SHAPES`
+  或 `_sample_zs` 副本，新增形状只需提供 intent 与基线证据，无需改三处映射。
+- **Blender 子进程调用**：`run_blender_job()` 统一命令、超时与失败摘要；量化模型舍入助手仍独立于
+  `expressiveness_quantized_model.py`。
+- **验证**：纯测试新增自动发现（临时目录合成 intent/证据）、采样端点 opt-in、指标/预算口径与"驱动不得再硬编码形状表"
+  断言；真实 Blender 冒烟复跑 audit、quantized、official_validate 三个驱动，其中 drum A′ 官方验收保持
+  `geometry OK / 0.0042 / 0.0011 / 0.0020`，与第十二轮证据一致。生产控制器、阈值、Broyden 裁剪、规划器、九形状契约均未改动。
