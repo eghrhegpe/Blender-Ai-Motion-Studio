@@ -272,6 +272,9 @@ MASTER_WIDTH, MASTER_HEIGHT = 1440, 810
 MASTER_VIEWPORT_WIDTH = 960
 SHARE_GIF_WIDTH = 480
 SHARE_VERT_WIDTH, SHARE_VERT_HEIGHT = 1080, 1920
+SHARE_SQUARE_WIDTH = SHARE_SQUARE_HEIGHT = 1080
+SHARE_SQUARE_STAGE_HEIGHT = 880
+SHARE_SQUARE_CROP = (0, 14, 960, 782)  # x, y, w, h from the 960x810 viewport
 
 MASTER_REGIONS = {
     "model_viewport": {
@@ -418,6 +421,22 @@ class VerticalLayout:
     hint: Optional[TextSlot]
     footer: TextSlot
     key_radius_factor: float = 1.5
+
+
+@dataclass(frozen=True)
+class SquareLayout:
+    plan: ResolvedPlan
+    width: int
+    height: int
+    header_title: TextSlot
+    counter: TextSlot
+    progress_track: Tuple[float, float, float, float]
+    progress_fill: Tuple[float, float, float, float]
+    title: TextSlot
+    keys: Tuple[KeyCapsule, ...]
+    hint: Optional[TextSlot]
+    footer: TextSlot
+    key_radius_factor: float = 0.55
 
 
 @dataclass(frozen=True)
@@ -739,6 +758,100 @@ def vertical_layout(step, local, total, meta, stage_width=SHARE_VERT_WIDTH,
                               notes="Vertical share layout computed by render_plan.vertical_layout")
     return VerticalLayout(
         plan=plan, header_title=header_title, counter=counter,
+        progress_track=progress_track, progress_fill=progress_fill,
+        title=title, keys=tuple(keys), hint=hint, footer=footer,
+    )
+
+
+def square_layout(step, local, total, meta, stage_width=SHARE_SQUARE_WIDTH,
+                  stage_height=SHARE_SQUARE_STAGE_HEIGHT, measure=None, pixel_size=None):
+    """Resolve the 1080x1080 square share layout (independent from compact/vertical)."""
+    _require_measure(measure)
+    pixel_size = pixel_size or (lambda size, bold=True: size)
+    w, h = SHARE_SQUARE_WIDTH, SHARE_SQUARE_HEIGHT
+    left = right = 48
+    usable = w - left - right
+    chapter = meta["chapters"][step["chapter"]]
+    header_text = meta["title"] + "  /  " + chapter
+    counter_text = f"{step['index'] + 1:02d} / {total}"
+    header_title = TextSlot(header_text, left, 910, 22, True, "lm",
+                            measure(header_text, 22, True))
+    counter = TextSlot(counter_text, w - right, 910, 20, False, "rm",
+                       measure(counter_text, 20, False))
+
+    bar_w = usable
+    frac = (step["index"] + (local + 1) / step["length"]) / total
+    fill_w = max(6, round(bar_w * frac))
+    progress_track = (left, 886, bar_w, 4)
+    progress_fill = (left, 886, fill_w, 4)
+
+    title_text = step["title"]
+    title_size = _fit_actual_font(title_text, 38, 24, usable - counter.width - 18,
+                                  measure, pixel_size, True, 1)
+    title = TextSlot(title_text, left, 948, title_size, True, "lm",
+                     measure(title_text, title_size, True))
+
+    states = key_states(step, local)
+    cap_h, gap = 56, 16
+    key_size = 32
+    while key_size > 18:
+        widths = [max(cap_h * 0.95, measure(key, key_size, True) + 28) for key, _, _ in states]
+        if sum(widths) + gap * max(0, len(states) - 1) <= usable:
+            break
+        key_size -= 1
+    widths = [max(cap_h * 0.95, measure(key, key_size, True) + 28) for key, _, _ in states]
+    needed = sum(widths) + gap * max(0, len(states) - 1)
+    if needed > usable + 1e-6:
+        raise LayoutError(
+            f"P1 region 'key_row' does not fit at minimum key size: "
+            f"{needed:g}px > {usable:g}px; layout infeasible")
+    x = left
+    keys = []
+    active_hint = None
+    for j, ((key, state, hint), cw_key) in enumerate(zip(states, widths)):
+        separator = None
+        if j:
+            separator = TextSlot("›", x + 3, 1000, 26, False, "lm")
+            x += gap
+        keys.append(KeyCapsule(key, state, hint, x, 972, cw_key, cap_h, key_size, separator))
+        if state == "active":
+            active_hint = hint
+        x += cw_key
+
+    hint = None
+    if active_hint:
+        hint_size = _fit_actual_font(active_hint, 26, 16, usable,
+                                     measure, pixel_size, True, 1)
+        hint = TextSlot(active_hint, left, 1042, hint_size, True, "lm",
+                        measure(active_hint, hint_size, True))
+    footer = TextSlot("材质为效果预览 · 工程保留白模", left, 1068, 18, False, "lm",
+                      measure("材质为效果预览 · 工程保留白模", 18, False))
+
+    regions = {
+        "stage": _box_region([0, 0, stage_width, stage_height], "P0",
+                             "主视频视口中心裁切缩放舞台（960×782 -> 1080×880）",
+                             min_size=[540, 440]),
+        "stage_rule": _box_region([0, stage_height, w, 2], "P3",
+                                  "舞台与文字区之间的分隔线"),
+        "progress_bar": _box_region([left, 886, usable, 4], "P3", "全片进度条"),
+        "header_row": _box_region([left, 896, usable, 28], "P2",
+                                  "课程标题 / 章节名（左）与步骤计数（右）",
+                                  "shrink", font_size=22),
+        "title_row": _box_region([left, 928, usable, 40], "P1", "当前步骤标题",
+                                 "shrink", font_size=title_size),
+        "key_row": _box_region([left, 972, usable, cap_h], "P1",
+                               "按键胶囊单行（活跃/已完成/下一步状态）", "shrink",
+                               font_size=key_size),
+        "hint_row": _box_region([left, 1028, usable, 28], "P2", "当前活跃按键提示",
+                                "shrink", font_size=(hint.font_size if hint else 26)),
+        "footer": _box_region([left, 1058, usable, 22], "P3",
+                              "固定页脚说明：材质为效果预览 · 工程保留白模",
+                              font_size=18),
+    }
+    plan = _plan_from_regions("share-square-1080x1080", "share_square", w, h, regions,
+                              notes="Square share layout computed by render_plan.square_layout")
+    return SquareLayout(
+        plan=plan, width=w, height=h, header_title=header_title, counter=counter,
         progress_track=progress_track, progress_fill=progress_fill,
         title=title, keys=tuple(keys), hint=hint, footer=footer,
     )

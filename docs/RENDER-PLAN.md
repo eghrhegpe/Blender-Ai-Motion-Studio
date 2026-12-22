@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [文档索引](INDEX.md) · [架构边界](ARCHITECTURE.md) · [Presentation 注册表](../engine/presentation.py) · [阶段 A 基线](../tests/render_plan_phase_a_baseline.json)
 
-状态：当前手册（2026-12-22 阶段 C 完成，阶段 D 待做）。本页记录 RenderPlan 的分层契约、三端布局事实、黄金基线，以及主视频 / 分享 / 网页适配器消费 `ResolvedPlan` 的实现与等价证据。**阶段 C 保持主视频、分享与网页跟练页的现有画面/布局不变。**
+状态：当前手册（2026-12-22 阶段 D 完成）。本页记录 RenderPlan 的分层契约、三端布局事实、黄金基线，以及主视频 / 分享 / 网页适配器消费 `ResolvedPlan` 的实现与等价证据。**阶段 A/B/C 保持主视频、分享与网页跟练页的现有画面/布局不变；阶段 D 新增独立的 1:1 方形分享构图与离线自定义主题预览，不改变既有 16:9 主视频、9:16 竖屏和 480×537 紧凑卡的输出。**
 
 ## 1. 阶段 A 结论
 
@@ -66,6 +66,17 @@ Render Adapters: cut.py (Pillow/GPU) | share.py (Pillow/FFmpeg) | page.py (HTML/
 
 **阶段 C 网页布局等价证据**：同一 `goblet` draft 快照分别用旧引擎与当前引擎生成本地真实跟练页，用 Chromium 在 1440/900/500 三档视口实测 20 个选择器的盒模型、计算样式与 scroll 尺寸，`compare-web` 报告 **0 处差异**（最大盒偏差 0px）。证据见 [`tests/render_plan_phase_c_web_parity.json`](../tests/render_plan_phase_c_web_parity.json)，并由 `tests/test_render_plan.py` 校验主要几何。
 
+## 2.3 阶段 D：1:1 独立构图与自定义主题预览
+
+阶段 D 不把 16:9 主视频或 9:16 竖屏机械缩放成方形，而是在 `render_plan.py` 新增独立的 `square_layout()`：
+
+- **画布** 1080×1080，安全边距左右 48（usable=984）。
+- **舞台** 1080×880：对主视频 960×810 视口做中心裁切 `SHARE_SQUARE_CROP = (0, 14, 960, 782)` 后等比放大；`share._stage_frames(..., crop=...)` 负责裁切，`square_frame()` 只负责文字带。
+- **底部 200px 文字带**：进度条（48,886,984,4）、课程标题/章节 + `NN / 总数`、38px 步骤标题（缩到 24）、单行按键胶囊（32px 缩到 18，宽 `max(53.2, 文本宽+28)`，间距 16）、加粗活跃提示（26px 缩到 16）、固定页脚。按键在最小字号仍放不下时直接抛 `LayoutError("P1 region 'key_row' does not fit at minimum key size...")`，不静默缩到不可读。
+- **独立于既有版式**：不复用紧凑卡或竖屏坐标，只复用 `key_states / display_keys / TextSlot / KeyCapsule / _fit_actual_font` 语义。
+- **分享管线**：`share.py` 新增 `SQUARE_W/H = 1080`、`SQUARE_STAGE_H = 880`、`square_frame`、`encode_square`；`--share square` 生成每步 `square/step-NN.mp4` 与合并版 `square/full.mp4`（30fps、H.264 yuv420p + AAC 48kHz、faststart），manifest 记录 `square/square_bytes/square_frames`，顶层 `report["square"]` 记录画布。`--share all` 现在同时包含 gif/webp、vertical、square；`--only` 三选一互不覆盖旧产物。
+- **主题边界**：阶段 D 不扩展主题到布局结构；主题仍只控制 `colors / fonts / typography / shape`。新增 `tools/theme_preview.py`：`python3 tools/theme_preview.py <预设名或主题 JSON>` 用真实分享渲染器在统一示意舞台上生成 `compact.png`、`vertical.png`、`square.png`、`contact-sheet.png`、规范化 `theme.json` 和无脚本 `preview.html`，让自定义主题在完整课程构建前就能预览三端 Token 效果。自定义主题可只写 `base` + 覆盖字段，验证与合并规则复用 `engine/theme.py`。
+
 ## 3. 三端布局事实
 
 完整坐标、内容说明与源码行号见 [`tests/render_plan_phase_a_baseline.json`](../tests/render_plan_phase_a_baseline.json)。
@@ -122,6 +133,24 @@ CSS 布局变量由 `render_plan.web_layout_css()` 生成，页面注入后实�
 - [900px](media/evidence/layout-goblet-900.webp)
 - [500px](media/evidence/layout-goblet-500.webp)
 
+### 3.5 方形分享 1080×1080（阶段 D 新增，独立构图）
+
+| 区域 | rect `[x,y,w,h]` | 优先级 | 约束与说明 |
+| --- | --- | --- | --- |
+| `stage` | `[0,0,1080,880]` | P0 | 主视频 960×782 中心裁切缩放到 1080×880；`min_size [540,440]` |
+| `stage_rule` | `[0,880,1080,2]` | P3 | 舞台与文字带分隔线 |
+| `progress_bar` | `[48,886,984,4]` | P3 | 全片进度条，宽 `max(6, round(984*(index+(local+1)/length)/total))` |
+| `header_row` | `[48,896,984,28]` | P2 | 左：`课程 / 章节` 22px 粗体；右：`NN / 总数` 20px 非粗体 |
+| `title_row` | `[48,928,984,40]` | P1 | 38px 缩到 24px，单行，按可用宽度（扣除计数与 18px 间距）缩字 |
+| `key_row` | `[48,972,984,56]` | P1 | 单行胶囊：32px 缩到 18px；宽 `max(53.2, 文本宽+28)`；间距 16；最小字号仍放不下报 `LayoutError` |
+| `hint_row` | `[48,1028,984,28]` | P2 | 活跃按键提示：26px 缩到 16px，加粗，center y=1042 |
+| `footer` | `[48,1058,984,22]` | P3 | `材质为效果预览 · 工程保留白模`，18px，center y=1068 |
+
+阶段 D 基线指纹：`share_square = a156da28692fb021…`（完整值见基线 JSON）。真实 `goblet` 课程构建产出 35 条单步方形短片 + 1 条合并版（2931 帧、6.6 MB），由 `tests/test_share.py` 校验 H.264/AAC、1080×1080、帧数与 `--only` 隔离。真实抽帧：
+
+- [步骤 04 方形构图](media/evidence/layout-square-goblet-step04.webp)
+- [步骤 33 方形构图（模型主体 + 长按键）](media/evidence/layout-square-goblet-step33.webp)
+
 ## 4. 普查发现（阶段 B 的输入）
 
 1. **语义可统一，坐标不能硬共享。** 三端都有「舞台/步骤标题/按键/提示/进度/页脚」角色，但主视频是左右分栏，紧凑卡是上下条带，竖屏是 9:16 单列，网页是 CSS Grid 响应式。
@@ -150,8 +179,9 @@ CSS 布局变量由 `render_plan.web_layout_css()` 生成，页面注入后实�
 
 固定 `NotoSansCJK-{Regular,Bold}.ttc` 与 `studio` 主题：
 
-- 既有合成夹具：compact 960×537 SHA `62e4c626…884c`，vertical 1080×1920 SHA `d64dda51…1dbc`（与 `tests/test_theme.py` 一致）。
-- 新增真实课程最长标题夹具（production 尺寸）：compact 480×537 与 vertical 1080×1920 各有 SHA，覆盖 `goblet` / `tshirt-d` / `skirt`，存入基线 JSON 并由 `tests/test_render_plan.py` 校验。
+- 既有合成夹具：compact 960×537 SHA `62e4c626…884c`，vertical 1080×1920 SHA `d64dda51…1dbc`（与 `tests/test_theme.py` 一致）；阶段 D 新增 square 1080×1080 合成夹具 SHA `24f31273…1e06`，三主题（studio/classroom/minimal）均验证方形帧消费主题颜色 Token 且字节哈希不同。
+- 真实课程最长标题夹具（production 尺寸）：compact 480×537、vertical 1080×1920 与 square 1080×1080 各有 SHA，覆盖 `goblet` / `tshirt-d` / `skirt`，存入基线 JSON 并由 `tests/test_render_plan.py` 校验。
+- 阶段 D 主题预览证据（`tools/theme_preview.py` 用真实分享渲染器 + 示意舞台生成，1640×760 对照图）：[Studio](media/evidence/theme-preview-studio.webp)、[Classroom](media/evidence/theme-preview-classroom.webp)、[Minimal](media/evidence/theme-preview-minimal.webp)。
 
 ### 5.3 网页（真实线上页面）
 
@@ -163,7 +193,16 @@ CSS 布局变量由 `render_plan.web_layout_css()` 生成，页面注入后实�
 ```sh
 # 快速门禁：契约 + 基线指纹 + 分享黄金哈希 + 源码事实守卫 + 网页等价证据
 python3 -m unittest tests.test_render_plan -v
+python3 -m unittest tests.test_theme tests.test_theme_preview -v
 python3 tools/layout_audit.py check
+
+# 离线预览内置或自定义主题（生成三端真实分享帧 + HTML + 对照图）
+python3 tools/theme_preview.py studio
+python3 tools/theme_preview.py path/to/my-theme.json --out build/theme-preview/my-theme
+
+# 方形分享端到端（三步合成课 + pack，约 3 分钟）
+python3 tests/test_share.py
+python3 studio.py build goblet --share square
 
 # 对比两份网页实测（例如阶段 C 改造前后本地真实页面）
 python3 tools/layout_audit.py compare-web --old /tmp/web-old.json --new /tmp/web-new.json
@@ -189,5 +228,5 @@ python3 tools/layout_audit.py collect \
 - **阶段 A（已完成）**：三端布局事实普查、纯标准库 `LayoutSpec -> ResolvedPlan` 契约、黄金帧基线。
 - **阶段 B（已完成）**：`master_shell_plan` / `hero_layout` / `lesson_panel_layout` / `op_hud_layout` / `compact_layout` / `vertical_layout` 接入 `cut.py`、`op_hud.py`、`share.py`；共享按键内容派生；分享三主题 12 张夹具与主视频三门课程 16 帧像素逐字节一致。
 - **阶段 C（已完成）**：`render_plan.web_layout_*` 提供响应式网页布局令牌与 CSS 变量；`page.py` 注入 `<style id="layout-plan">` 与布局指纹；`viewer.css` 消费 `--layout-*`；播放器 JS / Three.js 交互未改；三档视口盒模型与改造前 0 差异。
-- **阶段 D（未做）**：16:9 / 9:16 / 1:1 独立构图、自定义主题预览。
-- **仍未统一（阶段 C 遗留风险）**：Web 的真实响应式仍由浏览器 CSS 媒体查询执行，`ResolvedPlan` 对网页是「令牌 + 断点 + 静态 fallback 区域」契约而非运行时布局引擎；`cut.py` 的 5 个操作弹窗仍是分支内硬编码矩形；`min_size` 尚未接入各渲染器缩字循环的硬下限；竖屏多行按键挤压固定页脚仍无碰撞检测；主视频区域级/语义布局差异的自动黄金检查尚未接入 CI；`share.py` 仍有意裁剪主视频舞台而非独立三维渲染。
+- **阶段 D（已完成）**：新增独立 1:1 方形分享构图（`share_square`，1080×1080 / 舞台 1080×880 / 200px 文字带）、`square_frame` / `encode_square` / `--share square` 管线和 `layout_audit.share_square_spec` 基线；真实 goblet 35 步方形构建、`test_share` 编解码与 `--only` 隔离通过；新增 `tools/theme_preview.py` 离线预览自定义主题（三端真实分享帧 + 对照图 + 无脚本 HTML）。
+- **仍未统一（阶段 D 遗留风险）**：Web 的真实响应式仍由浏览器 CSS 媒体查询执行，`ResolvedPlan` 对网页是「令牌 + 断点 + 静态 fallback 区域」契约而非运行时布局引擎；`cut.py` 的 5 个操作弹窗仍是分支内硬编码矩形；`min_size` 尚未接入各渲染器缩字循环的硬下限；竖屏多行按键挤压固定页脚仍无碰撞检测；方形按键行在最小字号仍放不下时直接报 `LayoutError` 而非自动换行/隐藏低优先级内容，超长按键组合会拒绝出片；主视频区域级/语义布局差异的自动黄金检查尚未接入 CI；`share.py`（含方形）仍有意裁剪主视频舞台而非独立三维渲染；`theme_preview.py` 使用示意舞台与分享渲染器，不验证完整课程构建后的 Three.js 网页播放器或 16:9 主视频，需用 `studio.py preview/build --theme <JSON>` 做最终验收。
