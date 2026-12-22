@@ -1393,5 +1393,50 @@ class CoverSourceContractTest(unittest.TestCase):
                              "../docs/media/covers/nightstand.webp")
             self.assertIn("docs/media/covers/nightstand.webp", plan.assets)
 
+
+
+class MirrorBudgetContractTest(unittest.TestCase):
+    def _mirror(self, size):
+        return {
+            "state": "ready",
+            "version": "V1",
+            "reason": "",
+            "entry": {
+                "course": "x", "version": "V1", "tag": "course-x-V1",
+                "assets": {
+                    "index.html": {"size": size, "sha256": "a" * 64},
+                    "lesson.mp4": {"size": 0, "sha256": "b" * 64},
+                },
+                "viewer": {"html": "index.html", "video": "lesson.mp4"},
+                "files": {"index.html": "https://example.invalid/index.html",
+                          "lesson.mp4": "https://example.invalid/lesson.mp4"},
+            },
+            "roles": {},
+        }
+
+    def test_budget_keeps_fitting_prefix_and_marks_overflow_as_release_only(self):
+        from types import SimpleNamespace
+        budget_mb = 100 / (1024 * 1024)
+        plan = SimpleNamespace(
+            root=ROOT, paths_conf=None, course_ids=["alpha", "beta", "gamma"],
+            course_out={cid: f"courses/{cid}/index.html" for cid in ("alpha", "beta", "gamma")},
+            practice_conf={"mirror_budget_mb": budget_mb},
+            mirror={"alpha": self._mirror(60), "beta": self._mirror(50), "gamma": self._mirror(30)},
+        )
+        infos = {cid: {"id": cid, "hidden": False, "title": cid, "steps": 1, "chapters": [],
+                       "summary": "", "subtitle": ""} for cid in plan.course_ids}
+        site_build.apply_mirror_budget(plan, infos)
+        self.assertEqual(plan.mirror["alpha"]["state"], "ready")
+        self.assertEqual(plan.mirror["gamma"]["state"], "ready")
+        self.assertEqual(plan.mirror["beta"]["state"], "unavailable")
+        self.assertTrue(plan.mirror["beta"]["mirror_excluded"])
+        self.assertIn("镜像预算", plan.mirror["beta"]["reason"])
+        self.assertIn("离线包与成片仍可从 GitHub Release 下载", plan.mirror["beta"]["reason"])
+
+    def test_invalid_budget_is_rejected(self):
+        from types import SimpleNamespace
+        plan = SimpleNamespace(practice_conf={"mirror_budget_mb": 0})
+        with self.assertRaises(ValueError):
+            site_build.mirror_budget_bytes(plan)
 if __name__ == "__main__":
     unittest.main()

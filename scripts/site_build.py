@@ -1437,6 +1437,58 @@ def ordered_ready_courses(plan, infos):
     return ordered
 
 
+DEFAULT_MIRROR_BUDGET_MB = 850.0
+
+
+def mirror_budget_bytes(plan):
+    """Optional Pages practice-mirror budget from site.json practice.mirror_budget_mb."""
+    conf = plan.practice_conf or {}
+    value = conf.get("mirror_budget_mb")
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+        raise ValueError("site.json: practice.mirror_budget_mb must be a positive number")
+    return int(value * 1024 * 1024)
+
+
+def _mirror_viewer_bytes(mirror):
+    entry = mirror.get("entry") or {}
+    assets = entry.get("assets") if isinstance(entry.get("assets"), dict) else {}
+    viewer = entry.get("viewer") if isinstance(entry.get("viewer"), dict) else {}
+    total = 0
+    for name in viewer.values():
+        if isinstance(name, str):
+            total += int((assets.get(name) or {}).get("size", 0) or 0)
+    return total
+
+
+def apply_mirror_budget(plan, infos):
+    """Keep only ready practices that fit the configured Pages mirror budget.
+
+    Selection follows learn-path order first, then remaining ready courses by id.  Courses that
+    do not fit stay downloadable from GitHub Releases but get a clear degraded page instead of
+    being copied into the Pages artifact.  Mutates plan.mirror in place.
+    """
+    budget = mirror_budget_bytes(plan)
+    if budget is None:
+        return
+    used = 0
+    for cid in list(ordered_ready_courses(plan, infos)):
+        mirror = plan.mirror[cid]
+        size = _mirror_viewer_bytes(mirror)
+        if used + size <= budget:
+            used += size
+            continue
+        excluded = dict(mirror)
+        excluded["state"] = "unavailable"
+        excluded["mirror_excluded"] = True
+        excluded["reason"] = (
+            f"未纳入 Pages 在线镜像：已超出 {budget / (1024 * 1024):g} MB 镜像预算"
+            "（离线包与成片仍可从 GitHub Release 下载）"
+        )
+        plan.mirror[cid] = excluded
+
+
 def path_neighbors(plan, infos, cid):
     """The path row containing cid plus its previous/next course ids, if any."""
     for row in load_paths_data(plan, infos):
@@ -2332,7 +2384,14 @@ def render_practice_degraded(plan, info, mirror):
     out = f"practice/{cid}/index.html"
     entry = mirror["entry"]
     state = mirror["state"]
-    if state == "video_missing":
+    excluded = bool(mirror.get("mirror_excluded"))
+    if excluded:
+        title = f"{info['title']} · 仅提供 Release 下载"
+        lead = "该课程已发布，但未纳入 Pages 在线镜像预算。"
+        explain = "为保证 GitHub Pages 容量可控，在线跟练镜像只保留镜像预算内的精选课程；离线包与成片仍可通过 GitHub Release 下载。"
+        badge = "仅 Release · 未镜像"
+        tone = "warn"
+    elif state == "video_missing":
         title = f"{info['title']} · 视频不可用"
         lead = "演示视频不可用，当前不提供完整在线跟练。"
         explain = ("跟练页的 lesson.mp4 不只是装饰，它参与时间线与三维模型的同步；缺少视频时不会把页面当成完整体验展示。")
@@ -2349,8 +2408,10 @@ def render_practice_degraded(plan, info, mirror):
         download = f'<p>版本 {escape(mirror["version"])} 仍可下载发布资产：</p><p>{links}</p>'
     else:
         download = ('<p>该版本尚未归档为离线下载包；在线镜像恢复前，可在课程页查看章节说明或稍后重试。</p>')
-    retry = ("可以先用离线包在本地打开跟练；下一次 Pages 构建会重新拉取或构建课程资产并校验 SHA-256。"
-             "若持续失败，请对照 artifacts.index.json 里记录的 SHA-256 检查课程产物是否完整。")
+    retry = ("可以下载离线包在本地打开跟练；如需恢复在线跟练，请由维护者调整 site.json 的 "
+             "practice.mirror_budget_mb 或移除其他课程后重新部署。") if excluded else (
+            "可以先用离线包在本地打开跟练；下一次 Pages 构建会重新拉取或构建课程资产并校验 SHA-256。"
+            "若持续失败，请对照 artifacts.index.json 里记录的 SHA-256 检查课程产物是否完整。")
     body = (f'<p class="small"><a href="{escape(rel_url(out, "index.html"), quote=True)}">首页</a> / '
             f'<a href="{escape(rel_url(out, plan.practice_out), quote=True)}">跟练中心</a> / {escape(info["title"])}</p>'
             f'<h1>{escape(title)}</h1>'
@@ -3066,6 +3127,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
         course_artifacts.artifact_entries(plan.artifacts_index),
     )
     plan.mirror = play_mirror.inspect_entries(mirror_entries, release_assets) if mirror_entries else {}
+    apply_mirror_budget(plan, infos)
 
     files, pages = {}, {}
 

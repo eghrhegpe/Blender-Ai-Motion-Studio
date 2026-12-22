@@ -42,7 +42,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | 文档页 `*.html` | `site.json.docs` 指向的 Markdown | `slug()` 与 `test_docs.py` 的 GitHub 锚点规则一致；链接与 `#锚点` 改写到输出布局 |
 | 课程库 `courses/index.html` | `courses/catalog.json` + `courses/<id>/<id>.json` + `courses/paths.json` | `course_library.load_catalog` / `difficulty` / `source_meta`；唯一课程总目录：顶部内嵌轻量路线推荐卡，难度筛选用纯 CSS `:has()` + `data-level`，卡片展示学习难度词义、操作量降为次要工程指标 |
 | 课程详情 `courses/<id>/index.html` | 同名课程 JSON + 清单 + 镜像状态；可选 `courses/<id>/selection.json` 方法选型、`courses/<id>/judgment.json` 专家判断卡；`courses/projects.json` 中指向该课的任务；`paths.json` 的路线邻接 | 默认顺序：标题与学习目标（章节 `result` 派生）→ 课程章节（第一章展开真实步骤与结果，其余章折叠但摘要显示真实 `result`/`prep` 一行）→ 开始学习（在线跟练链接到播放器壳 `learn/<id>/index.html` / 观看成片 / 离线 ZIP / 模型与回放）→ 路线上一门/下一门 → 独立实践（目标→检查条件）→ 检查清单 → 发布包 → 默认折叠的工程验证记录（完整专家判断卡）；方法选型操作量由 `course_library.selection_stats` 实时统计，坏文件直接报错 |
-| 跟练中心 `practice/index.html` | 镜像状态 + 可见课程源 | 只列 `ready` 课程（链接到 `learn/<id>/index.html`），不列未发布或降级课程；未上线课程留在课程库与课程详情中说明；不再放大图、`<details id="unpublished-courses">` 或界面预览入口 |
+| 跟练中心 `practice/index.html` | 镜像状态 + 可见课程源 + `site.json.practice.mirror_budget_mb`（当前 850 MB） | 只列 `ready` 且未超出镜像预算的课程（链接到 `learn/<id>/index.html`）；按学习路径顺序优先纳入预算，预算外的已发布课程不复制 viewer 资产进 Pages，生成“仅提供 Release 下载”的降级页；不列未发布或降级课程进入跟练中心 |
 | 播放器壳 `learn/<id>/index.html` | `ready` 镜像 + 可见课程源 + `paths.json` | 无脚本外壳（iframe 指向字节校验后的 `practice/<id>/index.html`）；顶部显示当前学习、上一门/下一门（按路线顺序）与只读已发布课程的切换器；未发布或隐藏课程不进入切换列表；页面标题/描述按课程唯一派生以便通过去重审计 |
 | 封面 `docs/media/covers/<id>.webp` | 仓库内小图（见 [media/README.md](media/README.md)） | 有封面用封面，无封面渲染带分类与标题的 CSS 占位 |
 | 封面 | 优先 `docs/media/covers/<id>.*` 仓库小图；否则用已校验 `ready` 镜像的 Release `cover.jpg`（`practice/<id>/cover.jpg`，见 [media/README.md](media/README.md)） | 仓库封面优先；没有时复用 Bundle 已下载的 Release 封面，不为已发版课程往仓库补图；两者都没有才渲染带分类与标题的 CSS 占位 |
@@ -77,7 +77,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | --- | --- | --- |
 | `ready` | `index.html` + `lesson.mp4`（+ 声明了的 `cover.jpg`）全部校验通过 | 字节原样复制到 `practice/<id>/`，完整在线跟练；生成播放器壳 `learn/<id>/index.html`（iframe 指向镜像），首页、课程页、跟练中心主链接都指向壳页，课程页标注“打开在线跟练” |
 | `video_missing` | HTML 与封面通过，但视频缺失或哈希不符 | 生成降级页 `practice/<id>/index.html`：说明视频不可用、同步依赖与 Release 下载链接；课程页链接到自身降级说明页，不伪装完整播放；不进入跟练中心与播放器壳 |
-| `unavailable` | 没有 `viewer`（旧 schema 1）、HTML 缺失/不符，或未提供资产目录 | 生成降级页 `practice/<id>/index.html`：镜像未就绪与重试说明；已发布过的 Release 仍可下载；不进入跟练中心与播放器壳 |
+| `unavailable` | 没有 `viewer`（旧 schema 1）、HTML 缺失/不符、未提供资产目录，或超出 `practice.mirror_budget_mb` 镜像预算 | 生成降级页 `practice/<id>/index.html`：镜像未就绪/仅 Release 下载说明；已发布过的 Release 仍可下载；不进入跟练中心与播放器壳 |
 
 `site-manifest.json` 的 `mirror` 段记录每门课的 `{version, state, reason}`，便于 Pages 构建后核对。站点生成的页面全部不含 `<script>`；仅 `ready` 镜像的 `practice/<id>/index.html` 是 Release 中 Blender 生成的跟练页原样副本（自带内联脚本），不接受手改。`learn/<id>/index.html` 是无脚本包装页：按 `courses/paths.json` 的课程顺序计算上一门/下一门，只列出 `ready` 课程，并用 iframe 加载同一个 `practice/<id>/index.html`（不复制或改写镜像字节）。
 
