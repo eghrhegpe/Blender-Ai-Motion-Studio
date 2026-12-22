@@ -15,6 +15,8 @@ bottom-boundary LOOP anchor and the control-mesh contracts.  This gate checks:
 import copy
 import importlib.util
 import json
+import math
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -66,6 +68,18 @@ def pure_tests():
     committed = read_json(VARIANTS / "goblet_parametric.json")
     assert committed == lesson, "committed goblet_parametric.json needs regeneration"
     assert sum(len(ch["steps"]) for ch in lesson["chapters"]) == 35
+
+    # A stale mapping cannot silently erase or shift narration when a title changes.
+    stale = copy.deepcopy(base_target)
+    stale["chapters"][0]["narration"]["不存在的标题"] = stale["chapters"][0]["narration"].pop(
+        lesson["chapters"][0]["steps"][0]["title"]
+    )
+    try:
+        planner.plan(stale, contracts)
+    except ValueError as exc:
+        assert "narration must cover" in str(exc), str(exc)
+    else:
+        raise AssertionError("planner accepted a stale narration title")
 
     # 2. Targets contain no operation fields; planner rejects operation fields and bad profiles.
     for name, target in (("base", base_target), ("squat", squat_target)):
@@ -157,7 +171,7 @@ def pure_tests():
     else:
         raise AssertionError("planner accepted an unresolved prose placeholder")
 
-    print("pure planner tests: OK (base == formal, 4 rejections, target reactivity, "
+    print("pure planner tests: OK (base == formal with narration, stale narration rejected, 4 rejections, target reactivity, "
           "segments=32 lock, teaching-number audit)")
 
 
@@ -173,12 +187,35 @@ def export_and_check(blender, lesson, root, name):
     return checked
 
 
+def check_finished_foot_radius(mesh_path, lesson):
+    """Check a rounded finished radius, not the pre-modifier control rings."""
+    claim = re.search(r"成品杯脚半径约 (\d+) 厘米", lesson["chapters"][-1]["result"])
+    assert claim, "missing evaluated foot radius claim"
+    meshes, snapshots = read_json(mesh_path)
+    key, location, rotation, scale, _ = next(
+        row for row in snapshots[-1] if row[-1] == "高脚花器")
+    assert not any(rotation), "finished foot check expects the upright formal lesson"
+    sx, sy, sz = scale
+    lx, ly, lz = location
+    assert abs(lx) < 1e-6 and abs(ly) < 1e-6, "finished foot check expects a centered vessel"
+    radius = max(math.hypot(x * sx, y * sy)
+                 for x, y, z, *_ in meshes[key] if z * sz + lz <= .13)
+    assert round(radius * 100) == int(claim[1]), (radius, claim[0])
+    print(f"evaluated foot radius: {radius:.6f} m, matches course prose")
+
+
 def blender_tests():
     blender = blender_command()
     lesson = read_json(VARIANTS / "goblet_squat.json")
     results = []
     with TemporaryDirectory(prefix="goblet-parametric-") as td:
         root = Path(td)
+        formal = read_json(ROOT / "courses/goblet/goblet.json")
+        checked = export_and_check(blender, formal, root, "goblet")
+        assert checked.returncode == 0 and "geometry OK" in checked.stdout, checked.stdout + checked.stderr
+        check_finished_foot_radius(root / "goblet/output/goblet/mesh.json", formal)
+        results.append({"case": "goblet", "verdict": checked.stdout.strip().splitlines()[-1]})
+
         ok = export_and_check(blender, lesson, root, "squat")
         assert ok.returncode == 0 and "geometry OK" in ok.stdout, ok.stdout + ok.stderr
         results.append({"case": "goblet_squat", "verdict": ok.stdout.strip().splitlines()[-1]})

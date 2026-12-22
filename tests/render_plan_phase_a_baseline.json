@@ -2503,21 +2503,21 @@
    "production_course_longest_titles": {
     "goblet": {
      "step_index": 33,
-     "step_title": "实体化 0.02 m 生成内壁",
+     "step_title": "实体化 0.02 m 向外加厚",
      "compact": [
       480,
       537,
-      "2e764e5ff41e89f6a464edf8c72a8b13b54151240259e35589de77c68922d5e0"
+      "b5000e6cc26ee7cee0187a71b6e49b98732a004ab1c21418799385fa779cb027"
      ],
      "vertical": [
       1080,
       1920,
-      "92aaf19e12f023faea882500d22ebf5944c69b212f45f9c9f010204ce0c4985d"
+      "c2f96613f547d90a8590180450809e362cc9feeeb9762a8f80449ab1f7c56c84"
      ],
      "square": [
       1080,
       1080,
-      "0d652a3cdd5085ef3589860b5bceb3339534b2dae39df6d5d86a65262536a46f"
+      "9ebbc0d45bbae59360e915300485b145286c1b8580ea0058120fcc739a9904fd"
      ]
     },
     "tshirt-d": {
