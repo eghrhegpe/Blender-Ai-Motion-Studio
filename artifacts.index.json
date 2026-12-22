@@ -29,5 +29,6 @@
         "poster": "cover.jpg"
       }
     }
-  ]
+  ],
+  "_experiment": "cold-cache-miss-degradation-check"
 }
