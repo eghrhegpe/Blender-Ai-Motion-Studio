@@ -16,6 +16,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import course_catalog
+
 ROOT = Path(__file__).resolve().parents[1]
 
 # Files consumed by scripts/site_build.py without triggering Blender production.
@@ -28,6 +30,9 @@ SITE_EXACT = {
     "courses/paths.json",
     "courses/projects.json",
     "scripts/site_build.py",
+    "scripts/course_catalog.py",
+    "scripts/course_library.py",
+    "scripts/mirror_budget.py",
     "engine/presentation.py",
     "engine/theme.py",
     "engine/typeface.py",
@@ -41,22 +46,13 @@ SITE_PREFIXES = ("docs/", "engine/themes/")
 
 def course_sources(root):
     root = Path(root)
-    result = []
-    for path in sorted((root / "courses").glob("*/*.json")):
-        course = path.parent.name
-        if path.name == f"{course}.json":
-            result.append(course)
-    return result
+    return [path.stem for path in course_catalog.source_paths(root / "courses")]
 
 
 def hidden_courses(root):
-    catalog = Path(root) / "courses" / "catalog.json"
-    try:
-        data = json.loads(catalog.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return set()
-    return {cid for cid, entry in data.get("courses", {}).items()
-            if isinstance(entry, dict) and entry.get("hidden")}
+    rows = course_catalog.read(Path(root) / "courses").get("courses", {})
+    return {cid for cid, entry in rows.items()
+            if isinstance(entry, dict) and entry.get("hidden")} if isinstance(rows, dict) else set()
 
 
 def is_shared_production(path):

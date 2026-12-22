@@ -25,6 +25,11 @@ class ImpactTest(unittest.TestCase):
         self.assertTrue(report["site_changed"])
         self.assertFalse(report["fast_only"])
 
+    def test_catalog_sidecar_changes_site_not_blender_production(self):
+        report = course_impact.classify(ROOT, ["courses/goblet/catalog-entry.json"])
+        self.assertTrue(report["site_changed"])
+        self.assertEqual(report["production_courses"], [])
+
     def test_single_course_source_only_bluilds_that_course(self):
         report = course_impact.classify(ROOT, ["courses/goblet/goblet.json"])
         self.assertEqual(report["production_courses"], ["goblet"])

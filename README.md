@@ -39,9 +39,9 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 
 ### 查看与存放课程
 
-想看本机历史归档时，运行 `python scripts/course_library.py`，然后双击 `releases/index.html`。这是**本地归档浏览工具**，不是公开课程库；公开教学门户由 GitHub Pages 发布（见「静态站」与 [docs/RELEASE-CI.md](docs/RELEASE-CI.md)）。本地课程库按题材分组、组内按操作量从少到多排列（操作量 = 步数 + 数值输入字符数：≤100 入门、≤200 进阶、>200 挑战），每个课程再按数字版本列出跟练页、离线 ZIP、可编辑模型和独立回放。题材只记在 `courses/catalog.json`，不挪动课程目录、也不改课程 JSON，已有构建回执不会失效；同名课程可用 `catalog.json` 里的 `display` 字段给学员侧显示名加后缀（如「高脚花器（薄壳版）」），源文件标题保持不变；`status` 标 `formal` / `baseline` / `experiment`，非正式课在课程库里标注「对照基线 / 实验版 · 已由 <课程> 取代」并排在正式课之后，`hidden: true` 的中间实验不进入课程库和站点课程目录（课程源仍保留，可单独 `preview` / `build`）；没登记的课程归到「未分类」。用过 `studio.py pack --dest` 的话，生成索引时也传同一个 `--dest`。增删版本后重新运行；索引和版本子目录一起移动时仍可离线访问。
+想看本机历史归档时，运行 `python scripts/course_library.py`，然后双击 `releases/index.html`。这是**本地归档浏览工具**，不是公开课程库；公开教学门户由 GitHub Pages 发布（见「静态站」与 [docs/RELEASE-CI.md](docs/RELEASE-CI.md)）。本地课程库按题材分组、组内按操作量从少到多排列（操作量 = 步数 + 数值输入字符数：≤100 入门、≤200 进阶、>200 挑战），每个课程再按数字版本列出跟练页、离线 ZIP、可编辑模型和独立回放。题材类别定义在 `courses/catalog.json`，每门课的归属与展示状态只记在自己的 `courses/<id>/catalog-entry.json`，不挪动课程目录、也不改课程 JSON，已有构建回执不会失效；同名课程可用本课 `catalog-entry.json` 里的 `display` 字段给学员侧显示名加后缀（如「高脚花器（薄壳版）」），源文件标题保持不变；`status` 标 `formal` / `baseline` / `experiment`，非正式课在课程库里标注「对照基线 / 实验版 · 已由 <课程> 取代」并排在正式课之后，`hidden: true` 的中间实验不进入课程库和站点课程目录（课程源仍保留，可单独 `preview` / `build`）；正式仓库 schema 2 缺少或损坏本课条目会停止建站，不会误公开隐藏实验。独立的旧 schema 1 库仍保留未分类回退。用过 `studio.py pack --dest` 的话，生成索引时也传同一个 `--dest`。增删版本后重新运行；索引和版本子目录一起移动时仍可离线访问。
 
-- `courses/` 是可复现的课程源，随 Git 保存；`courses/catalog.json` 只供课程库分组，不参与构建和回执校验。
+- `courses/` 是可复现的课程源，随 Git 保存；`courses/catalog.json` 和本课 `catalog-entry.json` 只供课程库、网站及可见性选择，不参与 Blender 成片 BuildID。
 - `build/` 是工作区，日常跟练和分发不要依赖它。
 - `releases/<课程>-<版本>/` 是正式成品，单独备份；跨机器分享用对应的离线 ZIP。查看器本身不联网、不搬文件，索引不代替回执或内容校验。
 
@@ -82,7 +82,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 ### 写一节课
 
-建立 courses/block/block.json，目录名和文件名相同，使用英文字母、数字和短横线。保存为 UTF-8。新课程在 `courses/catalog.json` 的 `courses` 里补一条分类（`categories` 先定义 id），否则课程库会先归到「未分类」。写课前先看[一轮通过的写课要点](docs/FIRST-PASS.md)：原语默认尺寸（`ADD` 2 m 立方体、`CYL` 半径 1/深 2、`TOR` 主 1/次 0.25、`PLANE` 2×2 m）与 `near` 统一归一化口径见[命令参考](docs/COMMANDS.md)；`preview` 固定输出到 `build/<id>/preview/`，每章至少打开一张帧检查遮挡。下面是可直接运行的完整脚本。
+建立 courses/block/block.json，目录名和文件名相同，使用英文字母、数字和短横线。保存为 UTF-8。新课程只在 `courses/block/catalog-entry.json` 写入分类，例如 `{"category":"furniture","status":"experiment","hidden":true}`；`courses/catalog.json` 仅维护类别定义。先验证再明确决定正式显示状态。写课前先看[一轮通过的写课要点](docs/FIRST-PASS.md)：原语默认尺寸（`ADD` 2 m 立方体、`CYL` 半径 1/深 2、`TOR` 主 1/次 0.25、`PLANE` 2×2 m）与 `near` 统一归一化口径见[命令参考](docs/COMMANDS.md)；`preview` 固定输出到 `build/<id>/preview/`，每章至少打开一张帧检查遮挡。下面是可直接运行的完整脚本。
 
 ~~~json
 {
@@ -97,7 +97,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 }
 ~~~
 
-运行 python studio.py build block。课程自动发现，无需登记。python tests/test_course.py 在临时目录用这两步测试完整链路和错误处理。
+运行 python studio.py build block。Blender 执行器按同名源自动发现，无需登记；网站收录须有本课 catalog-entry.json。python tests/test_course.py 在临时目录用这两步测试完整链路和错误处理。
 
 ### 命令和显示
 

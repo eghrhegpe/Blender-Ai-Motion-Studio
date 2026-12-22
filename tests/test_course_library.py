@@ -166,14 +166,59 @@ class CourseLibraryTest(unittest.TestCase):
 
     def test_repo_catalog_covers_every_course_source(self):
         root = Path(__file__).resolve().parents[1] / "courses"
-        catalog = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
-        self.assertEqual(catalog["schema"], 1)
+        sys.path.insert(0, str(SCRIPT.parent))
+        from course_catalog import read
+        catalog = read(root)
+        self.assertEqual(catalog["schema"], 2)
         ids = {path.stem for path in root.glob("*/*.json") if path.parent.name == path.stem}
         self.assertEqual(set(catalog["courses"]), ids)
         category_ids = [item["id"] for item in catalog["categories"]]
         self.assertEqual(len(category_ids), len(set(category_ids)))
         for entry in catalog["courses"].values():
             self.assertIn(entry["category"], category_ids)
+
+    def test_schema2_optional_legacy_but_strict_course_local_registry(self):
+        sys.path.insert(0, str(SCRIPT.parent))
+        from course_catalog import read
+        from course_library import load_catalog
+        from course_impact import hidden_courses
+        from mirror_budget import load_policy
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            courses = base / "courses"
+            self.write_course(courses, "normal", "Normal", 1)
+            self.write_course(courses, "secret", "Experiment", 1)
+            central = courses / "catalog.json"
+            categories = [{"id": "vessel", "title": "Vessel"}]
+            central.write_text(json.dumps({"schema": 2, "categories": categories}))
+            normal = courses / "normal/catalog-entry.json"
+            secret = courses / "secret/catalog-entry.json"
+            normal.write_text('{"category":"vessel"}')
+            valid = '{"category":"vessel","hidden":true,"status":"experiment"}'
+            secret.write_text(valid)
+            self.assertTrue(load_catalog(courses)[3]["secret"]["hidden"])
+            self.assertEqual(hidden_courses(base), {"secret"})
+            self.assertEqual(set(read(courses)["courses"]), {"normal", "secret"})
+            for value in ('{"category":"vessel","hidden":"false"}',
+                          '{"category":"vessel","hidden":true,"hidden":false}',
+                          '{"category":"vessel","oops":true}',
+                          '{"category":"missing"}',
+                          '{"category":"vessel","superseded_by":"nonexistent"}'):
+                secret.write_text(value)
+                for consumer in (lambda: load_catalog(courses),
+                                 lambda: hidden_courses(base), lambda: load_policy(base)):
+                    with self.assertRaises(ValueError):
+                        consumer()
+            secret.unlink()
+            with self.assertRaises(ValueError):
+                read(courses)
+            secret.write_text(valid)
+            central.write_text(json.dumps({"schema": 2, "categories": categories, "courses": {}}))
+            with self.assertRaises(ValueError):
+                read(courses)
+            central.write_text(json.dumps({"schema": 1, "categories": categories, "courses": {}}))
+            with self.assertRaises(ValueError):
+                read(courses)
 
     def write_course(self, root, cid, title, steps, cmd="TAB"):
         folder = root / cid

@@ -7,6 +7,8 @@ budget stay downloadable from GitHub Releases but are not fetched/copied as Page
 import json
 from pathlib import Path
 
+import course_catalog
+
 MB = 1024 * 1024
 
 
@@ -26,6 +28,7 @@ def viewer_bytes(entry):
 def load_policy(root):
     """Read budget/order/hidden policy from a repo root; None when no mirror budget is configured."""
     root = Path(root)
+    rows = course_catalog.read(root / "courses").get("courses", {})
     site_file = root / "site.json"
     if not site_file.is_file():
         return None
@@ -57,17 +60,8 @@ def load_policy(root):
                 for cid in row.get("courses", []) if isinstance(row.get("courses"), list) else []:
                     if isinstance(cid, str) and cid not in order_prefix:
                         order_prefix.append(cid)
-    hidden = set()
-    catalog_file = root / "courses" / "catalog.json"
-    if catalog_file.is_file():
-        try:
-            catalog = json.loads(catalog_file.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError, ValueError):
-            catalog = {}
-        courses = catalog.get("courses") if isinstance(catalog, dict) else {}
-        if isinstance(courses, dict):
-            hidden = {cid for cid, info in courses.items()
-                      if isinstance(info, dict) and info.get("hidden")}
+    hidden = {cid for cid, info in rows.items()
+              if isinstance(info, dict) and info.get("hidden")} if isinstance(rows, dict) else set()
     return {
         "budget_bytes": int(value * MB),
         "order_prefix": order_prefix,

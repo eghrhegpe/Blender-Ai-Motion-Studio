@@ -9,6 +9,8 @@ import re
 from tempfile import NamedTemporaryFile
 from urllib.parse import quote
 
+import course_catalog
+
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = re.compile(r"(?P<course>[A-Za-z0-9][A-Za-z0-9-]*)-V(?P<version>[0-9]+(?:\.[0-9]+)*)")
 MARKER = "<!-- Motion Studio course_library.py -->"
@@ -67,7 +69,7 @@ def release_row(folder, version):
     return f'<li><strong>V{version}</strong> <small>{entry["status"]}</small><nav>{links}</nav></li>'
 
 
-CATALOG = "catalog.json"
+CATALOG = course_catalog.CATALOG
 SELECTION_FILE = "selection.json"
 JUDGMENT_FILE = "judgment.json"
 UNCATEGORIZED = ("uncategorized", "未分类", "")
@@ -75,9 +77,9 @@ UNCATEGORIZED = ("uncategorized", "未分类", "")
 
 def load_catalog(courses):
     """Read optional category metadata; missing or broken files fall back to 未分类."""
+    data = course_catalog.read(courses)
     try:
-        data = json.loads((courses / CATALOG).read_text(encoding="utf-8"))
-        if data.get("schema") != 1:
+        if data.get("schema") not in (1, 2):
             raise ValueError("unsupported catalog schema")
         categories = []
         for item in data["categories"]:
@@ -539,9 +541,7 @@ def release_folders(dest):
 def render(courses, dest):
     catalog, categories_of, displays, metas = load_catalog(courses)
     sources = {}
-    for path in sorted(courses.glob("*/*.json")):
-        if path.parent.name != path.stem or path.is_symlink() or path.parent.is_symlink():
-            continue
+    for path in course_catalog.source_paths(courses):
         sources[path.stem] = source_meta(path)
     versions = release_folders(dest)
 

@@ -74,7 +74,7 @@ class MethodSelectionTest(unittest.TestCase):
         for row in selection["decisions"]:
             self.assertTrue(row["question"].strip() and row["then"].strip())
         # The alternative courses referenced by the teaching really exist in the catalog.
-        catalog = json.loads((COURSES / "catalog.json").read_text(encoding="utf-8"))
+        catalog = library.course_catalog.read(COURSES)
         self.assertEqual(catalog["courses"]["tshirt-d"]["status"], "formal")
         self.assertEqual(catalog["courses"]["tshirt-b"]["status"], "baseline")
         for cid in ("tshirt-b", "tshirt-b2", "tshirt-c", "tshirt-d"):

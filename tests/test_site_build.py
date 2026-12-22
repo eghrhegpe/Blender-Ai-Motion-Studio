@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(TESTS))
 import site_build  # noqa: E402
+import course_catalog  # noqa: E402
 import releases_index  # noqa: E402
 import viewer_shell  # noqa: E402
 import viewer_split  # noqa: E402
@@ -104,7 +105,7 @@ class SiteBuildTest(unittest.TestCase):
         self.assertIn("sitemap.xml", first)
         self.assertIn("robots.txt", first)
         self.assertIn("docs/media/bow-preview.gif", first)
-        catalog = json.loads((ROOT / "courses/catalog.json").read_text(encoding="utf-8"))
+        catalog = course_catalog.read(ROOT / "courses")
         for cid, entry in catalog["courses"].items():
             if entry.get("hidden"):
                 self.assertNotIn(f"courses/{cid}/index.html", first, f"hidden course page emitted: {cid}")
@@ -334,6 +335,8 @@ class SiteBuildTest(unittest.TestCase):
         self.assertIn("site.json", manifest["inputs"])
         self.assertIn("README.md", manifest["inputs"])
         self.assertIn("courses/catalog.json", manifest["inputs"])
+        self.assertIn("courses/goblet/catalog-entry.json", manifest["inputs"])
+        self.assertIn("courses/cable-tray/catalog-entry.json", manifest["inputs"])
 
     def test_slug_matches_github_anchor_rules_used_by_docs(self):
         samples = ["V21 分享素材体积", "明确五条禁区：", "一、看课与跟练", "`geometry OK`", "1. 仓库固定位置"]
@@ -1410,7 +1413,7 @@ class LearningFirstCoursePageTest(unittest.TestCase):
         self.assertIn("scripts/judgment_gate.py", page[archive:])
 
     def test_practice_center_lists_ready_players_only_and_keeps_courses_in_library(self):
-        catalog = json.loads((ROOT / "courses" / "catalog.json").read_text(encoding="utf-8"))["courses"]
+        catalog = course_catalog.read(ROOT / "courses")["courses"]
         visible = sorted(cid for cid, entry in catalog.items() if not entry.get("hidden"))
         files = site_build.build(ROOT, use_releases=False)
         page = files["practice/index.html"].decode("utf-8")

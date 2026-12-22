@@ -524,8 +524,7 @@ class Plan:
         courses_dir = self.root / "courses"
         self.course_ids = []
         if courses_dir.is_dir():
-            self.course_ids = sorted(path.stem for path in courses_dir.glob("*/*.json")
-                                     if path.parent.name == path.stem)
+            self.course_ids = [path.stem for path in library.course_catalog.source_paths(courses_dir)]
         self.course_out = {cid: f"{self.course_slug}/{cid}/index.html" for cid in self.course_ids}
         self.releases = library.release_folders(Path(releases_dir)) if releases_dir else {}
         for cid in self.releases:
@@ -1715,7 +1714,7 @@ def render_courses_index(plan, infos, categories, assignments):
         + level_filter
         + f'<ul class="cat-nav">{"".join(nav)}</ul>'
         + f'<details class="legend-fold"><summary>难度说明</summary><p class="small">{escape(legend)} '
-          '数据来自 <code>courses/catalog.json</code> 与各课程源。</p></details></div>'
+          '数据来自课程分类表、各课程的 <code>catalog-entry.json</code> 与课程源。</p></details></div>'
         + ("".join(sections) or "<p>没有找到课程源。</p>"))
     return render_shell(plan, out, title, body, source="courses/catalog.json", main_class="wide courses-page",
                         description=f"{title}：唯一课程总目录，共 {total} 门正式课程，含学习路线推荐、"
@@ -3160,6 +3159,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
             inputs[key] = sha256((root / key).read_bytes()).hexdigest()
     if (root / "courses" / library.CATALOG).is_file():
         inputs[f"courses/{library.CATALOG}"] = sha256((root / "courses" / library.CATALOG).read_bytes()).hexdigest()
+    for entry in sorted((root / "courses").glob(f"*/{library.course_catalog.ENTRY}")):
+        inputs[entry.relative_to(root).as_posix()] = sha256(entry.read_bytes()).hexdigest()
     for cid in plan.course_ids:
         if infos[cid]["hidden"]:
             continue
