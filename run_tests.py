@@ -51,7 +51,7 @@ GATES = (
                     "tests.test_snapshot_rows", "tests.test_cage_motion", "tests.test_cage_surface",
                     "tests.test_intent_mutations", "tests.test_native_calibration",
                     "tests.test_repo_layout", "tests.test_bench_viewer",
-                    "tests.test_bench_viewer_geometry"]),
+                    "tests.test_bench_viewer_geometry", "tests.test_render_dependency"]),
     ("test_edits.py", [sys.executable, "tests/test_edits.py"]),
     ("test_topology_ops.py", [sys.executable, "tests/test_topology_ops.py"]),
     ("test_primitives_stress.py", [sys.executable, "tests/test_primitives_stress.py"]),

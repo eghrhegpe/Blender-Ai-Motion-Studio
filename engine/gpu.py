@@ -1,7 +1,7 @@
 import moderngl as gl,numpy as np
 from PIL import Image
-from math import ceil,floor
-import os,sys,perf
+from math import ceil,floor,isfinite
+import os,sys,struct,perf
 def _context():
  """MOTION_STUDIO_GL_BACKEND wins; otherwise use the platform default and fall back to EGL on POSIX."""
  requested=os.environ.get("MOTION_STUDIO_GL_BACKEND")
@@ -162,10 +162,48 @@ _mesh_payload=None
 _mat_payload=None
 _palette_payload=None
 _mat_key=(None,None)
+_last_pack=None
+_last_render=None
+_COLOR_CACHE_ENABLED=os.environ.get("MOTION_STUDIO_COLOR_CACHE","1")!="0"
+
+class _FrozenRows(tuple):
+ # Only film's owned, immutable geometry entries get this identity contract.
+ pass
+
+def _certify_rows(rows):
+ # A read-only view can have a writable base. Never use that view's identity
+ # as evidence of byte equality; direct caller inputs also take the old path.
+ if all(isinstance(r,np.ndarray) and r.flags.owndata and not r.flags.writeable
+        and r.dtype in (np.dtype('f'),np.dtype('d')) for r in rows):
+  return _FrozenRows(rows)
+ return rows
+
+def _pack_rows(rows,materials):
+ global _last_pack
+ immutable=isinstance(rows,_FrozenRows) and all(not r.flags.writeable for r in rows)
+ if immutable and _last_pack is not None and _last_pack[0] is rows:
+  packed=_last_pack[1]
+  if not materials or packed[2] is not None:
+   perf.inc('gpu.mesh_pack_hit')
+   return packed
+ # No LRU: keep only the current certified geometry's payload, and drop it
+ # when switching to mutable/new geometry. GL upload caching remains separate.
+ _last_pack=None
+ perf.inc('gpu.mesh_pack')
+ a=(np.ascontiguousarray(np.vstack(rows,dtype='f')) if immutable
+    else np.ascontiguousarray(np.vstack(rows),dtype='f'))
+ if a.shape[1]<8:a=np.column_stack([a,np.zeros(len(a),'f')])
+ packed=(len(a),a[:,:7].tobytes(),a[:,7].tobytes() if materials else None,
+         bool(np.isfinite(a).all()))
+ if immutable:_last_pack=(rows,packed)
+ return packed
+
 def reset_upload_cache():
- global _mesh_payload,_mat_payload,_palette_payload,_mat_key
+ global _mesh_payload,_mat_payload,_palette_payload,_mat_key,_last_pack,_last_render
  _mesh_payload=_mat_payload=_palette_payload=None
  _mat_key=(None,None)
+ _last_pack=None
+ _last_render=None
 def _write_vertices(buffer,payload):
  # Respecify storage on the same GL buffer, so its VAO binding stays valid.
  # Reserve geometrically only on a new high-water mark, never on warm draws.
@@ -184,62 +222,109 @@ def _crop_box(crop,width,height,kind):
   raise ValueError(f"Invalid {kind} crop")
  return x0,y0,x1,y1
 
-def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=(),*,crop=None,fabric=False):
- global _mesh_payload,_mat_payload,_palette_payload,_mat_key
+def _image_from_pixels(pixels,crop):
+ if crop is None:return Image.frombytes('RGB',out.size,pixels)
+ x0,y0,x1,y1=crop
+ im=Image.new('RGB',out.size)
+ im.paste(Image.frombytes('RGB',(x1-x0,y1-y0),pixels),(x0,y0))
+ return im
+
+def _prepare_scene(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=(),*,crop=None,fabric=False,reuse_live=False):
+ # Shared by real rendering and the read-only dependency census.
+ global _last_pack
+ use_materials=_needs_material_pass(palette)
+ if not rows:_last_pack=None
+ count,payload,mat_ids,finite=_pack_rows(rows,use_materials) if rows else (0,b'',None,True)
+ m=np.zeros((8,3),'f')
+ if palette:m[:min(8,len(palette))]=np.array(palette[:8],'f').reshape(-1,3)
+ pal=m.tobytes()
+ tt=np.empty((8,3),'f');tt[:]=base
+ for j,c in enumerate(tints or []):tt[j]=c
+ tint_bytes=tt.tobytes()
+ b=np.zeros((32,4),'f');b[:len(blobs)]=np.array(blobs).reshape(-1,4)
+ blob_bytes=b.tobytes()
+ key=None
+ if reuse_live and finite:
+  values=(*right,*up,*eye,*origin,zoom,finish,selected,ground,float(fabric))
+  # ModernGL Uniform.value packs float uniforms with native struct.pack.
+  # Use that same conversion, not approximate numeric equality or a digest.
+  try:inputs=struct.pack(f'{len(values)}f',*values) if all(map(isfinite,values)) else None
+  except (OverflowError,struct.error):inputs=None
+  if inputs is not None and np.isfinite(m).all() and np.isfinite(tt).all() and np.isfinite(b).all():
+   # This is the exact Float32 uniform/attribute stream consumed by GL,
+   # including signs of zero, material/crop and the currently live resources.
+   key=(id(ctx),id(p),id(prog),id(mesh),id(matmesh),id(vao),id(out),id(f),id(matf),
+        id(depth),id(buf),id(matbuf),id(geo),id(matgeo),id(linesbuf),out.size,crop,count,payload,mat_ids,inputs,
+        min(8,len(palette)),len(blobs),pal,tint_bytes,blob_bytes)
+ return count,payload,mat_ids,pal,tint_bytes,blob_bytes,key
+
+def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=(),*,crop=None,fabric=False,reuse_live=False):
+ global _mesh_payload,_mat_payload,_palette_payload,_mat_key,_last_render,_last_pack
+ previous=_last_render
+ # Invalidate before any operation which may change depth/color state. Publish
+ # only after a successful readback. Direct callers take the uncached path.
+ _last_render=None
  if crop is not None:
   x0,y0,x1,y1=_crop_box(crop,out.width,out.height,"render")
+  crop=(x0,y0,x1,y1)
   window=(x0,y0,x1-x0,y1-y0)
- perf.inc('gpu.render')
  use_materials=_needs_material_pass(palette)
+ count,payload,mat_ids,pal,tint_bytes,blob_bytes,key=_prepare_scene(
+  rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints,palette,crop=crop,fabric=fabric,
+  reuse_live=reuse_live and _COLOR_CACHE_ENABLED)
+ # Overlay shares the depth renderbuffer and can write depth. Always
+ # redraw geometry even on an exact color hit; only raw RGB is reusable.
+ color_hit=previous[1] if key is not None and previous is not None and key==previous[0] else None
+ perf.inc('gpu.render')
  for pr in (p,prog,pmat) if use_materials else (p,prog):
   for k,v in dict(right=right,up=up,eye=eye,origin=origin,zoom=zoom).items():pr[k].value=tuple(v) if k!='zoom' else v
  f.use();f.clear();ctx.enable(gl.DEPTH_TEST)
  if rows:
-  a=np.ascontiguousarray(np.vstack(rows),dtype='f')
-  if a.shape[1]<8:a=np.column_stack([a,np.zeros(len(a),'f')])
-  payload=a[:,:7].tobytes()
   if payload!=_mesh_payload:
-   perf.inc('gpu.mesh_upload');perf.inc('gpu.mesh_vertices',len(a))
+   perf.inc('gpu.mesh_upload');perf.inc('gpu.mesh_vertices',count)
    _mesh_payload=None
    _write_vertices(buf,payload);_mesh_payload=payload
-  mesh.render(vertices=len(a))
+  mesh.render(vertices=count)
   # Both geometry passes use the same positions and depth transform. The
   # main geometry depth is already available to the overlay if there are no materials.
   if use_materials:
    perf.inc('gpu.material_pass')
    matf.use();matf.clear(depth=1.,color=(0.,0.,0.,0.))
    # A material buffer depends on mesh positions and material IDs, not the camera.
-   mat_ids=a[:,7].tobytes()
    if _mat_key[0] is not _mesh_payload or _mat_key[1]!=mat_ids:
     perf.inc('gpu.material_pack')
-    matpayload=np.column_stack((a[:,:3],a[:,7])).tobytes()
+    xyz=np.frombuffer(payload,dtype='f').reshape(count,7)[:,:3]
+    matpayload=np.column_stack((xyz,np.frombuffer(mat_ids,dtype='f'))).tobytes()
     if matpayload!=_mat_payload:
      perf.inc('gpu.mat_upload')
      _mat_key=(None,None);_mat_payload=None
      _write_vertices(matbuf,matpayload);_mat_payload=matpayload
     _mat_key=(_mesh_payload,mat_ids)
-   matmesh.render(vertices=len(a))
+   matmesh.render(vertices=count)
  ctx.disable(gl.DEPTH_TEST);out.use();geo.use();matgeo.use(location=1)
  for k,v in dict(finish=finish,selected=selected,ground=ground,fabric=float(fabric),count=len(blobs),nmats=min(8,len(palette))).items():prog[k].value=v
  prog['mtex'].value=1
- m=np.zeros((8,3),'f')
- if palette:m[:min(8,len(palette))]=np.array(palette[:8],'f').reshape(-1,3)
- pal=m.tobytes()
  if pal!=_palette_payload:
   perf.inc('gpu.material_data')
   _palette_payload=None
   prog['mats'].write(pal);_palette_payload=pal
- tt=np.empty((8,3),'f');tt[:]=base
- for j,c in enumerate(tints or []):tt[j]=c
- prog['tint'].write(tt.tobytes())
- b=np.zeros((32,4),'f');b[:len(blobs)]=np.array(blobs).reshape(-1,4);prog['blobs'].write(b.tobytes())
+ prog['tint'].write(tint_bytes)
+ prog['blobs'].write(blob_bytes)
+ if color_hit is not None:
+  perf.inc('gpu.fullscreen_cache_hit')
+  im=_image_from_pixels(color_hit,crop)
+  _last_render=(key,color_hit)
+  return im
  perf.inc('gpu.fullscreen_draw')
  if crop is None:
   vao.render(vertices=3)
   perf.inc('gpu.fullscreen_pixels',out.width*out.height)
   perf.inc('gpu.readback')
   perf.inc('gpu.readback_bytes',out.width*out.height*3)
-  return Image.frombytes('RGB',out.size,out.read(components=3,alignment=1))
+  pixels=out.read(components=3,alignment=1)
+  im=_image_from_pixels(pixels,crop)
+  if key is not None:_last_render=(key,pixels)
+  return im
  # Only the final color pass is clipped. Lighting still samples full geometry,
  # and the overlay still depth-tests against the full-sized depth buffer.
  try:
@@ -252,8 +337,8 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
  perf.inc('gpu.readback')
  perf.inc('gpu.readback_bytes',w*h*3)
  pixels=out.read(viewport=window,components=3,alignment=1)
- im=Image.new('RGB',out.size)
- im.paste(Image.frombytes('RGB',(w,h),pixels),crop[:2])
+ im=_image_from_pixels(pixels,crop)
+ if key is not None:_last_render=(key,pixels)
  return im
 overlay_tex=ctx.texture(wh,4)
 clearbuf=ctx.framebuffer([overlay_tex])
@@ -322,6 +407,16 @@ def _paste_overlay(im,points,crop=None):
 
 
 def overlay(im,points,edges,faces,sel,mode,*,crop=None):
+ global _last_render
+ try:return _overlay(im,points,edges,faces,sel,mode,crop=crop)
+ except BaseException:
+  # An interrupted depth-tested overlay is not an eligible live state.
+  _last_render=None
+  try:ctx.depth_mask=True;ctx.disable(gl.DEPTH_TEST)
+  except Exception:pass
+  raise
+
+def _overlay(im,points,edges,faces,sel,mode,*,crop=None):
  if crop is not None:
   if im.size!=(wh[0]//2,wh[1]//2):raise ValueError("Invalid overlay crop")
   crop=_crop_box(crop,im.width,im.height,"overlay")

@@ -96,6 +96,194 @@ class PerfContractTest(unittest.TestCase):
         self.assertEqual(self.perf.get("gpu.render"), 5)
         self.assertEqual(self.perf.get("gpu.material_pack"), 1)
 
+    def test_owned_frozen_geometry_reuses_packing_not_pixels(self):
+        import numpy as np
+        gpu=self.gpu
+        rows=pp._cube_rows_for_film(self.fixture)
+        palette=((.1,.2,.3),(.7,.8,.9))
+        def pictures(source):
+            return [gpu.render(source, *pp.camera_basis(k), (480,405), 180,
+                               (.3,.4,.5), 0,0,1,[],palette=palette).tobytes()
+                    for k in range(3)]
+        gpu.reset_upload_cache()
+        expected=pictures(rows)
+        for row in rows:row.setflags(write=False)
+        frozen=gpu._certify_rows(rows)
+        try:
+            gpu.reset_upload_cache();self.perf.reset()
+            self.assertEqual(pictures(frozen),expected)
+            self.assertEqual(self.perf.get("gpu.mesh_pack"),1)
+            self.assertEqual(self.perf.get("gpu.mesh_pack_hit"),2)
+            self.assertEqual(self.perf.get("gpu.render"),3)
+            self.assertEqual(self.perf.get("gpu.material_pack"),1)
+            # Reset must invalidate the packing identity as well as GL upload state.
+            gpu.reset_upload_cache();self.perf.reset()
+            pictures(frozen)
+            self.assertEqual(self.perf.get("gpu.mesh_pack"),1)
+        finally:
+            gpu.reset_upload_cache()
+
+    def test_readonly_alias_is_not_a_frozen_geometry_owner(self):
+        import numpy as np
+        gpu=self.gpu
+        base=pp._cube_rows_for_film(self.fixture)[0].copy()
+        view=base.view()
+        view.setflags(write=False)
+        source=gpu._certify_rows([view])
+        gpu.reset_upload_cache();self.perf.reset()
+        try:
+            old=pp.render_call(gpu,source).tobytes()
+            base[:,0]+=2
+            new=pp.render_call(gpu,source).tobytes()
+            self.assertNotEqual(old,new)
+            self.assertEqual(self.perf.get("gpu.mesh_pack"),2)
+            self.assertEqual(self.perf.get("gpu.mesh_pack_hit"),0)
+        finally:
+            gpu.reset_upload_cache()
+
+    def test_live_color_reuse_preserves_image_ownership_and_overlay_depth(self):
+        import numpy as np
+        gpu=self.gpu
+        rows=pp._cube_rows_for_film(self.fixture)
+        points=np.array([[-.7,0,0],[.7,0,0],[-.7,0,1],[.7,0,1]],dtype='d')
+        edges=np.array([[0,1],[2,3]])
+        def draw(reuse):
+            return gpu.render(rows,*pp.camera_basis(0),(480,405),180,
+                              (.3,.4,.5),0,0,1,[],reuse_live=reuse)
+        def overlay(im):
+            gpu.overlay(im,points,edges,[],[[],[1],[]],'EDGE')
+        try:
+            gpu.reset_upload_cache()
+            expected=draw(False)
+            pristine=expected.tobytes()
+            overlay(expected)
+            shown=expected.tobytes()
+            self.assertNotEqual(pristine,shown)
+            gpu.reset_upload_cache();self.perf.reset()
+            first=draw(True)
+            first.putpixel((0,0),(1,2,3))
+            second=draw(True)
+            self.assertEqual(second.tobytes(),pristine)
+            overlay(second)
+            self.assertEqual(second.tobytes(),shown)
+            third=draw(True)
+            self.assertEqual(third.tobytes(),pristine)
+            overlay(third)
+            self.assertEqual(third.tobytes(),shown)
+            self.assertEqual(self.perf.get("gpu.render"),3)
+            self.assertEqual(self.perf.get("gpu.fullscreen_cache_hit"),2)
+            self.assertEqual(self.perf.get("gpu.fullscreen_draw"),1)
+            self.assertEqual(self.perf.get("gpu.readback"),1)
+        finally:
+            gpu.reset_upload_cache()
+
+    def test_live_render_key_rejects_changed_inputs_and_failed_overlay(self):
+        import numpy as np
+        gpu=self.gpu
+        rows=pp._cube_rows_for_film(self.fixture)
+        def draw(k=0,*,palette=(),crop=None,reuse=True):
+            return gpu.render(rows,*pp.camera_basis(k),(480,405),180,
+                              (.3,.4,.5),0,0,1,[],palette=palette,crop=crop,
+                              reuse_live=reuse)
+        try:
+            gpu.reset_upload_cache();self.perf.reset()
+            a=draw().tobytes()
+            draw(1);self.assertEqual(draw().tobytes(),a)
+            draw(palette=((.1,.2,.3),(.7,.8,.9)))
+            draw(crop=(350,280,610,540));self.assertEqual(draw().tobytes(),a)
+            self.assertEqual(self.perf.get("gpu.fullscreen_cache_hit"),0)
+            points=np.array([[-.7,0,0],[.7,0,0]],dtype='d')
+            with patch.object(gpu,"_paste_overlay",side_effect=RuntimeError("injected")):
+                with self.assertRaises(RuntimeError):
+                    gpu.overlay(draw(),points,np.array([[0,1]]),[],[[],[0],[]],'EDGE')
+            hits=self.perf.get("gpu.fullscreen_cache_hit")
+            self.assertEqual(draw().tobytes(),a)
+            self.assertEqual(self.perf.get("gpu.fullscreen_cache_hit"),hits)
+            # A failed render must also discard the old immutable pixels.
+            with patch.object(gpu,"_image_from_pixels",side_effect=RuntimeError("read failed")):
+                with self.assertRaises(RuntimeError):draw(1)
+            self.assertEqual(draw().tobytes(),a)
+            self.assertEqual(self.perf.get("gpu.fullscreen_cache_hit"),hits)
+            draw(reuse=False)
+            draw()
+            self.assertEqual(self.perf.get("gpu.fullscreen_cache_hit"),hits)
+            with patch.object(gpu,"_COLOR_CACHE_ENABLED",False):
+                self.assertEqual(draw().tobytes(),a)
+                self.assertEqual(draw().tobytes(),a)
+            self.assertEqual(self.perf.get("gpu.fullscreen_cache_hit"),hits)
+        finally:
+            gpu.reset_upload_cache()
+
+    def test_color_key_matches_gl_uniform_bytes_and_material_channels(self):
+        import numpy as np
+        gpu=self.gpu
+        a=pp._cube_rows_for_film(self.fixture)[0].copy()
+        palette=((.1,.2,.3),(.7,.8,.9))
+        def key(rows,right=(1.,0.,0.),origin=(480.,405.),pal=palette):
+            return gpu._prepare_scene(rows,right,(0.,1.,0.),(0.,0.,1.),origin,180.,
+                                      (.3,.4,.5),0,0,1,[],palette=pal,reuse_live=True)[-1]
+        initial=key([a])
+        self.assertIsNotNone(initial)
+        # Distinct doubles are identical values to the float uniform.
+        self.assertEqual(initial,key([a],origin=(np.nextafter(480.,np.inf),405.)))
+        self.assertNotEqual(initial,key([a],right=(1.,-0.,0.)))
+        b=a.copy();b[:,7]=1.
+        self.assertNotEqual(initial,key([b]))
+        self.assertEqual(key([a],pal=()),key([b],pal=()))
+        b[0,0]=np.nan
+        self.assertIsNone(key([b]))
+        gpu.reset_upload_cache()
+
+    def test_equal_crop_hits_but_shifted_same_size_crop_misses(self):
+        gpu=self.gpu
+        rows=pp._cube_rows_for_film(self.fixture)
+        first=(330,270,630,540)
+        shifted=(345,270,645,540)
+        palette=((.1,.2,.3),(.7,.8,.9))
+        def draw(crop,reuse):
+            return gpu.render(rows,*pp.camera_basis(0),(480,405),180,
+                              (.3,.4,.5),0,0,1,[],palette=palette,
+                              crop=crop,reuse_live=reuse)
+        try:
+            expected=[draw(c,False).tobytes() for c in (first,shifted)]
+            self.assertNotEqual(*expected)
+            gpu.reset_upload_cache();self.perf.reset()
+            self.assertEqual(draw(first,True).tobytes(),expected[0])
+            self.assertEqual(draw(first,True).tobytes(),expected[0])
+            self.assertEqual(draw(shifted,True).tobytes(),expected[1])
+            self.assertEqual(self.perf.get("gpu.fullscreen_cache_hit"),1)
+            self.assertEqual(self.perf.get("gpu.fullscreen_draw"),2)
+            self.assertEqual(self.perf.get("gpu.render"),3)
+        finally:
+            gpu.reset_upload_cache()
+
+    def test_live_color_hit_rebuilds_depth_written_by_previous_overlay(self):
+        import numpy as np
+        gpu=self.gpu
+        args=([],(1.,0.,0.),(0.,1.,0.),(0.,0.,1.),(480.,405.),60.,
+              (.7,.7,.7),0,0,0,[])
+        def mark(im,z):
+            gpu.overlay(im,np.array([[0.,0.,z]],np.float64),
+                        np.empty((0,2),int),[],[[0],[],[]],'VERT')
+        try:
+            gpu.reset_upload_cache()
+            expected=gpu.render(*args)
+            pristine=expected.tobytes()
+            mark(expected,0.)
+            self.assertNotEqual(expected.tobytes(),pristine)
+            gpu.reset_upload_cache();self.perf.reset()
+            first=gpu.render(*args,reuse_live=True)
+            mark(first,1.)
+            next_image=gpu.render(*args,reuse_live=True)
+            self.assertEqual(next_image.tobytes(),pristine)
+            mark(next_image,0.)
+            self.assertEqual(next_image.tobytes(),expected.tobytes())
+            self.assertEqual(self.perf.get("gpu.fullscreen_cache_hit"),1)
+            self.assertEqual(self.perf.get("gpu.render"),2)
+            self.assertEqual(self.perf.get("gpu.fullscreen_draw"),1)
+        finally:
+            gpu.reset_upload_cache()
+
     def test_geometry_buffers_grow_without_changing_pixels(self):
         import numpy as np
 
@@ -512,11 +700,18 @@ class PerfContractTest(unittest.TestCase):
 
         anchor = cut._transition_anchor
         try:
-            # Replace the cache with the previous implementation: a fresh shot per blend.
-            with patch.object(cut, "_transition_anchor", cut.shot):
-                expected, old = render_frames()
-            anchor.cache_clear()
-            actual, new = render_frames()
+            # This oracle isolates the transition-anchor cache. Disable the
+            # independent exact raw-color cache in both arms, preserving the
+            # original six-readbacks assertion.
+            original_render=gpu.render
+            def no_color_reuse(*args,**kwargs):
+                kwargs['reuse_live']=False
+                return original_render(*args,**kwargs)
+            with patch.object(gpu,"render",no_color_reuse):
+                with patch.object(cut, "_transition_anchor", cut.shot):
+                    expected, old = render_frames()
+                anchor.cache_clear()
+                actual, new = render_frames()
             self.assertEqual(actual, expected)
             self.assertEqual(old["cut.shot"], len(frames) + 11)
             self.assertEqual(new["cut.shot"], len(frames) + 2)
