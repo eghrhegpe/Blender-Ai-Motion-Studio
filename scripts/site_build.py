@@ -2442,6 +2442,22 @@ def load_manifest(root):
 # ---------------------------------------------------------------------------
 # Build, receipt, check, write
 # ---------------------------------------------------------------------------
+def merge_mirror_entries(release_entries, artifact_entries):
+    """Merge Release viewer entries with Pages artifact entries.
+
+    For the same course the newer version wins, so registering a newer GitHub Release makes
+    Pages pick it up automatically. For the same version the Pages artifact entry stays
+    authoritative (it is what the Pages cache was seeded from).
+    """
+    merged = dict(release_entries or {})
+    for cid, entry in (artifact_entries or {}).items():
+        current = merged.get(cid)
+        if current is None or (releases_index.version_key(entry["version"])
+                               >= releases_index.version_key(current["version"])):
+            merged[cid] = entry
+    return merged
+
+
 def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
     """Pure derivation: repository sources -> {output relative path: bytes}."""
     root = Path(root).resolve()
@@ -2462,9 +2478,10 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
     plan.hidden = {cid for cid, info in infos.items() if info["hidden"]}
     for source, out, entry in plan.docs:
         plan.titles[out] = plan.doc_title(source, out, entry)
-    mirror_entries = play_mirror.mirror_entries(plan.online_index) if plan.online_index else {}
-    # Pages-consumed artifacts win over Release-based viewer entries for the same course.
-    mirror_entries.update(course_artifacts.artifact_entries(plan.artifacts_index))
+    mirror_entries = merge_mirror_entries(
+        play_mirror.mirror_entries(plan.online_index) if plan.online_index else {},
+        course_artifacts.artifact_entries(plan.artifacts_index),
+    )
     plan.mirror = play_mirror.inspect_entries(mirror_entries, release_assets) if mirror_entries else {}
 
     files, pages = {}, {}

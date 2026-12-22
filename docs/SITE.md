@@ -23,7 +23,7 @@ python scripts/course_artifacts.py verify --manifest artifacts.index.json --asse
 | 首页 | `index.html` | `site.json` 的 `home` 声明 + `courses/catalog.json` + 可见课程源 |
 | 课程库 | `courses/index.html` | `courses/catalog.json` + 各课程 JSON（自动发现） |
 | 学习路线 | `paths/index.html` | `courses/paths.json`（声明了才生成） |
-| 跟练中心 | `practice/index.html`、`practice/<id>/index.html` | `artifacts.index.json`（Pages 直接消费的课程产物，优先）或 `releases.index.json`（schema 2，兼容备用）+ `--release-assets` 镜像目录 |
+| 跟练中心 | `practice/index.html`、`practice/<id>/index.html` | `artifacts.index.json`（Pages 直接消费的课程产物）或 `releases.index.json`（schema 2）+ `--release-assets` 镜像目录；同课程按版本号取新，同版本 Pages 产物优先 |
 | 跟练中心 | `practice/index.html`、`practice/<id>/index.html` | `releases.index.json`（schema 2）+ `--release-assets` 镜像目录 |
 | 界面预览 | `presentation/index.html` | `site.json` 的 `presentation` 声明 + `engine/themes/*.json`（声明了才生成） |
 | 作品实践 | `projects/index.html` | `courses/projects.json`（声明了才生成） |
@@ -42,7 +42,7 @@ python scripts/course_artifacts.py verify --manifest artifacts.index.json --asse
 | 封面 `docs/media/covers/<id>.webp` | 仓库内小图（见 [media/README.md](media/README.md)） | 有封面用封面，无封面渲染带分类与标题的 CSS 占位 |
 | 发布包列表 · 本机 | 本机 `releases/<课程>-V<版本>/`（可选） | `course_library.release_entry`，与本机课程库同一套判定 |
 | 发布包列表 · 线上 | `releases.index.json`（schema 2） | `releases_index.load_index` 严格校验；链接指向 GitHub Release 资产 |
-| 跟练镜像 | `artifacts.index.json`（优先，Pages 产物出口）或 `releases.index.json` 的 `viewer` + `assets` + `--release-assets DIR` | `play_mirror.inspect_entries` 校验 SHA-256 与大小，给出 `ready` / `video_missing` / `unavailable` 三态 |
+| 跟练镜像 | `artifacts.index.json`（Pages 产物出口）或 `releases.index.json` 的 `viewer` + `assets` + `--release-assets DIR`；按版本号取新，同版本 Pages 产物优先 | `play_mirror.inspect_entries` 校验 SHA-256 与大小，给出 `ready` / `video_missing` / `unavailable` 三态 |
 | 路线 / 实践 | `courses/paths.json` / `courses/projects.json` | `load_declared_data` 校验 schema 与引用；引用不存在/隐藏课程直接报错 |
 | 界面预览 | `engine/themes/*.json` 的色板与圆角、`engine/presentation.py` 的主题/控件/高对比注册表、`site.json.presentation` 的标题/说明/实拍图 | 无脚本 HTML + CSS `:has()` 点选主题与播放设置；主题、字号、开关、速度控件与规则现场派生并进入 `site-manifest.json` 输入 |
 | 链接到的本地资源 | 被 Markdown 引用的仓库文件，按原相对路径拷贝 | — |
@@ -94,7 +94,7 @@ python scripts/course_artifacts.py verify --manifest artifacts.index.json --asse
 - `assets` 必须与 `viewer` 文件一一对应，记录 SHA-256 与字节数；`source` 当前支持 `git-branch`（一次性受控传递 / 缓存未命中时的回源通道）。
 - `scripts/course_artifacts.py stage` 先对 `release-assets/<tag>/` 里的缓存文件逐个重算哈希，只有缺失或不符的文件才从 `source` 获取；`--git-fetch` 仅在有缺失时才 `git fetch` 指定分支。抓取结果二次校验后原子写入，坏文件删除。
 - `scripts/course_artifacts.py verify` 只读复核；`--strict` 有非 ready 即退出 1。`site_build.py --release-assets` 读取该清单驱动镜像，不需要 `releases.index.json` 有对应条目，也不会伪造 Release 下载链接。
-- 同一课程存在多条产物时取最新版本；与 `releases.index.json` 同时存在时，Pages 产物优先。
+- 同一课程存在多条产物时取最新版本；与 `releases.index.json` 同时存在时按版本号取新（Release 发布更高版本后 Pages 自动切换），同版本仍以 Pages 产物为准。
 - 缓存（`actions/cache` 保存 `release-assets/`）只是加速：键随 `artifacts.index.json` 哈希变化，命中后仍逐文件校验 SHA-256；损坏或过期时自动回到 `source` 恢复。2026-12-22 的 P0 实验已删除临时 `ci-artifacts` 分支，暖缓存独立部署通过；冷缓存（键失配/无源）会生成明确降级页而不阻断其余页面部署。注意当前缓存键是整份 `artifacts.index.json` 的哈希，改动清单任意字符都会让全部课程资产同时缓存失效。
 
 ## 声明文件 `site.json`

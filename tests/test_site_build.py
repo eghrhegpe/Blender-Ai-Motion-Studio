@@ -1037,5 +1037,24 @@ class PresentationPreviewThemeTest(unittest.TestCase):
             self.assertIn("font-size:22px", patched)
 
 
+class MirrorEntryMergeTest(unittest.TestCase):
+    def test_newer_version_wins_across_outlets_and_artifacts_win_ties(self):
+        release = {"chair": {"course": "chair", "version": "V2", "from": "release"}}
+        artifact_old = {"chair": {"course": "chair", "version": "V1", "from": "artifact"}}
+        merged = site_build.merge_mirror_entries(release, artifact_old)
+        self.assertEqual(merged["chair"]["version"], "V2")
+        self.assertEqual(merged["chair"]["from"], "release")
+
+        release_new = {"chair": {"course": "chair", "version": "V10", "from": "release"}}
+        artifact = {"chair": {"course": "chair", "version": "V3", "from": "artifact"}}
+        merged = site_build.merge_mirror_entries(release_new, artifact)
+        self.assertEqual(merged["chair"]["version"], "V10")
+        self.assertEqual(merged["chair"]["from"], "release")
+
+        release_same = {"chair": {"course": "chair", "version": "V3", "from": "release"}}
+        merged = site_build.merge_mirror_entries(release_same, artifact)
+        self.assertEqual(merged["chair"]["from"], "artifact")
+
+
 if __name__ == "__main__":
     unittest.main()

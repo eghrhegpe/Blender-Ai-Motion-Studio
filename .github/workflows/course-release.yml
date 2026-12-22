@@ -1,28 +1,29 @@
 name: Course release (self-hosted)
 
-# Online build + publish for one course, run by hand on a self-hosted runner (the cloud host that
-# already has Blender / FFmpeg / Node / CJK fonts). Produces:
-#   1. GitHub Release  tag course-<course>-<version>, assets = top-level files of releases/<course>-<version>/
-#   2. releases.index.json  (committed back to master, retried with "reset + re-add" so concurrent
-#      pushes never leave a merge conflict behind)
-#   3. Pages rebuilds automatically from the new manifest (see pages.yml).
-# Before the (slow) build, scripts/release_check.py prints whether the current tree already matches
-# an existing receipt, so an already-built input identity is visible in the log.
+# Formal course release, driven either by pushing an annotated `course-<course>-V<version>` tag
+# or by manual workflow_dispatch for debugging/repair. Both entries reuse the same build pipeline
+# on a self-hosted runner (the cloud host that already has Blender / FFmpeg / Node / CJK fonts):
+#   1. validate the release tag and resolve course / version / source commit
+#   2. compute BuildID = sha256(source commit + course source + engine + Blender + FFmpeg + fonts + theme + config)
+#   3. reuse a verified local build/pack or an identical existing Release; refuse a different one
+#   4. studio.py build -> stamp BuildID into build-inputs.json -> studio.py pack -> verify SHA256SUMS
+#   5. GitHub Release  tag course-<course>-<version>, assets = top-level files of releases/<course>-<version>/
+#   6. releases.index.json (reset + regenerate + push retry); Pages picks the newer viewer automatically
 #
-# One-time setup on the runner host (details in docs/RELEASE-CI.md):
-#   - install a repository-level self-hosted runner with labels: self-hosted, linux
-#   - make `python3` (3.12+), `blender`, `ffmpeg`, `node`, `gh` and a CJK font available to the runner service
-#   - the workflow token needs `contents: write` (declared below); if master is protected, allow
-#     github-actions[bot] to push or relax the rule for this flow.
+# State machine in the logs: DETECTED -> VALIDATED -> BUILDING -> VERIFIED -> PUBLISHED -> REGISTERED.
+# One-time runner setup and operating notes: docs/RELEASE-CI.md.
 
 on:
+  push:
+    tags:
+      - "course-*-V*"
   workflow_dispatch:
     inputs:
       course:
         description: "Course id (courses/<id>/<id>.json)"
         required: true
       version:
-        description: "Release version, e.g. V2 or V2.1 (new for this course)"
+        description: "Release version, e.g. V3 or V3.1 (new for this course)"
         required: true
       share:
         description: "Also render optional share derivatives"
@@ -33,36 +34,144 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: course-release-${{ inputs.course }}
-  cancel-in-progress: false
-
 jobs:
-  release:
-    runs-on: [self-hosted, linux]
-    timeout-minutes: 180
-    env:
-      COURSE: ${{ inputs.course }}
-      VERSION: ${{ inputs.version }}
-      SHARE: ${{ inputs.share }}
-      GH_TOKEN: ${{ github.token }}
+  prepare:
+    name: Validate release tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      course: ${{ steps.resolve.outputs.course }}
+      version: ${{ steps.resolve.outputs.version }}
+      tag: ${{ steps.resolve.outputs.tag }}
+      share: ${{ steps.resolve.outputs.share }}
+      source_commit: ${{ steps.resolve.outputs.source_commit }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Validate inputs and show reuse check
+      - name: DETECTED / VALIDATED — resolve Tag or manual inputs
+        id: resolve
         shell: bash
         run: |
           set -euo pipefail
-          case "$COURSE" in
-            ""|*[!a-z0-9-]*) echo "invalid course id: $COURSE"; exit 1 ;;
-          esac
-          [[ "$VERSION" =~ ^V[0-9]+(\.[0-9]+)*$ ]] || { echo "invalid version: $VERSION"; exit 1; }
-          test -f "courses/$COURSE/$COURSE.json" || { echo "no course source for $COURSE"; exit 1; }
-          python3 scripts/release_check.py "$COURSE"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="$GITHUB_REF_NAME"
+            if ! python3 scripts/course_tag.py validate "$TAG" --root . --master-ref origin/master --require-annotated --json > "$RUNNER_TEMP/tag.json"; then
+              cat "$RUNNER_TEMP/tag.json"
+              exit 1
+            fi
+            SHARE="none"
+          else
+            COURSE="${{ inputs.course }}"
+            VERSION="${{ inputs.version }}"
+            SHARE="${{ inputs.share }}"
+            [ -n "$SHARE" ] || SHARE="none"
+            TAG="course-$COURSE-$VERSION"
+            if ! python3 scripts/course_tag.py validate "$TAG" --root . --commit "$GITHUB_SHA" --master-ref origin/master --json > "$RUNNER_TEMP/tag.json"; then
+              cat "$RUNNER_TEMP/tag.json"
+              exit 1
+            fi
+          fi
+          INFO=$(cat "$RUNNER_TEMP/tag.json")
+          echo "$INFO"
+          python3 - "$INFO" "$SHARE" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          info = json.loads(sys.argv[1])
+          if not info.get("ok"):
+              raise SystemExit(info.get("error") or "tag validation failed")
+          for key in ("course", "version", "tag", "source_commit"):
+              print(f"{key}={info[key]}")
+          print(f"share={sys.argv[2]}")
+          PY
 
-      - name: Build course
+  release:
+    name: Release ${{ needs.prepare.outputs.course }} ${{ needs.prepare.outputs.version }}
+    needs: prepare
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 180
+    concurrency:
+      group: course-release-${{ needs.prepare.outputs.course }}
+      cancel-in-progress: false
+    env:
+      COURSE: ${{ needs.prepare.outputs.course }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+      SHARE: ${{ needs.prepare.outputs.share }}
+      SOURCE_COMMIT: ${{ needs.prepare.outputs.source_commit }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout (preserve build/releases caches on the runner)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          clean: false
+
+      - name: VALIDATED — compute BuildID
+        id: identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          python3 scripts/build_identity.py compute "$COURSE" \
+            --source-commit "$SOURCE_COMMIT" --share "$SHARE" \
+            --out build/release-identity.json >/dev/null
+          BUILD_ID=$(python3 -c 'import json; print(json.load(open("build/release-identity.json"))["build_id"])')
+          echo "BUILD_ID=$BUILD_ID" >> "$GITHUB_ENV"
+          {
+            echo "### Course release $COURSE $VERSION"
+            echo ""
+            echo "- Source commit: \`$SOURCE_COMMIT\`"
+            echo "- BuildID: \`$BUILD_ID\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check existing Release (idempotency)
+        id: existing
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            WORK="$RUNNER_TEMP/release-existing-$TAG"
+            rm -rf "$WORK"
+            mkdir -p "$WORK"
+            if ! gh release download "$TAG" --pattern build-inputs.json --dir "$WORK"; then
+              echo "release $TAG exists but build-inputs.json is missing; inspect the partial release or bump the version" >&2
+              exit 1
+            fi
+            if python3 scripts/build_identity.py compare --identity build/release-identity.json --receipt "$WORK/build-inputs.json"; then
+              echo "idempotent=true" >> "$GITHUB_OUTPUT"
+              echo "Existing Release $TAG matches BuildID; reuse it and retry registration only"
+            else
+              echo "release $TAG already exists with a different build identity; bump the version" >&2
+              exit 1
+            fi
+          else
+            echo "idempotent=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check resumable build/pack output
+        id: reuse
+        if: steps.existing.outputs.idempotent != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          SKIP_BUILD=false
+          SKIP_PACK=false
+          if python3 scripts/build_identity.py reuse "$COURSE" --version "$VERSION" \
+              --identity build/release-identity.json --check pack >/dev/null 2>&1; then
+            SKIP_BUILD=true
+            SKIP_PACK=true
+          elif python3 scripts/build_identity.py reuse "$COURSE" --version "$VERSION" \
+              --identity build/release-identity.json --check build >/dev/null 2>&1; then
+            SKIP_BUILD=true
+          fi
+          echo "skip_build=$SKIP_BUILD" >> "$GITHUB_OUTPUT"
+          echo "skip_pack=$SKIP_PACK" >> "$GITHUB_OUTPUT"
+          echo "Reuse: build=$SKIP_BUILD pack=$SKIP_PACK"
+
+      - name: BUILDING — build course
+        if: steps.existing.outputs.idempotent != 'true' && steps.reuse.outputs.skip_build != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -71,31 +180,53 @@ jobs:
           else
             python3 studio.py build "$COURSE" --share "$SHARE"
           fi
+          python3 scripts/build_identity.py stamp "$COURSE" --identity build/release-identity.json
 
-      - name: Pack release
+      - name: BUILDING — pack verified release folder
+        if: steps.existing.outputs.idempotent != 'true' && steps.reuse.outputs.skip_pack != 'true'
         shell: bash
         run: |
           set -euo pipefail
           python3 studio.py pack "$COURSE" --version "$VERSION" --dest "$GITHUB_WORKSPACE/releases"
-          test -f "releases/$COURSE-$VERSION/build-inputs.json"
-          test -f "releases/$COURSE-$VERSION/$COURSE-$VERSION-offline.zip"
 
-      - name: Publish GitHub Release assets
+      - name: VERIFIED — verify packed release identity and SHA-256
+        if: steps.existing.outputs.idempotent != 'true'
         shell: bash
         run: |
           set -euo pipefail
-          TAG="course-$COURSE-$VERSION"
+          python3 scripts/build_identity.py verify "$COURSE" --version "$VERSION" \
+            --identity build/release-identity.json
+          ffprobe -v error -show_entries format=duration -of default=nw=1 \
+            "releases/$COURSE-$VERSION/lesson.mp4"
+
+      - name: PUBLISHED — upload GitHub Release assets
+        if: steps.existing.outputs.idempotent != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "release $TAG already exists; pick a new version or delete the release first"
+            echo "release $TAG appeared while this run was building; retry to compare identities instead of overwriting" >&2
             exit 1
           fi
           mapfile -t ASSETS < <(find "releases/$COURSE-$VERSION" -maxdepth 1 -type f | sort)
           printf 'uploading %s files to %s\n' "${#ASSETS[@]}" "$TAG"
           gh release create "$TAG" "${ASSETS[@]}" \
             --title "$COURSE $VERSION" \
-            --notes "Motion Studio course $COURSE $VERSION — built and packed by .github/workflows/course-release.yml on a self-hosted runner. Download the offline ZIP, unzip it and open index.html. Build inputs are recorded in build-inputs.json."
+            --notes "Motion Studio course $COURSE $VERSION — built and packed by .github/workflows/course-release.yml on a self-hosted runner. Source commit: $SOURCE_COMMIT. BuildID: $BUILD_ID. Download the offline ZIP, unzip it and open index.html. Build inputs are recorded in build-inputs.json."
 
-      - name: Register release in releases.index.json
+      - name: REGISTERED — fetch existing Release assets if the local pack is gone
+        if: steps.existing.outputs.idempotent == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          FOLDER="releases/$COURSE-$VERSION"
+          if [ ! -f "$FOLDER/build-inputs.json" ] || [ ! -f "$FOLDER/$COURSE-$VERSION-offline.zip" ]; then
+            rm -rf "$FOLDER"
+            mkdir -p "$FOLDER"
+            gh release download "$TAG" --dir "$FOLDER"
+          fi
+
+      - name: REGISTERED — register release in releases.index.json
         shell: bash
         run: |
           set -euo pipefail
