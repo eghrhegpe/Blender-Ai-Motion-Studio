@@ -86,6 +86,7 @@ const PREFS_KEY=PRESENTATION_SPEC.storageKey
 const UI_SIZES=PRESENTATION_SPEC.uiSizes
 const RATES=PRESENTATION_SPEC.rates
 const PACES=PRESENTATION_SPEC.paces
+const VIEW_LAYOUTS=PRESENTATION_SPEC.viewLayouts
 const DEFAULT_PREFS=PRESENTATION_SPEC.defaults
 function loadPrefs(){
  try{
@@ -98,7 +99,8 @@ function loadPrefs(){
    contrast:typeof raw.contrast==='boolean'?raw.contrast:DEFAULT_PREFS.contrast,
    loop:typeof raw.loop==='boolean'?raw.loop:DEFAULT_PREFS.loop,
    rate:RATES.includes(Number(raw.rate))?Number(raw.rate):DEFAULT_PREFS.rate,
-   pace:PACES.includes(Number(raw.pace))?Number(raw.pace):DEFAULT_PREFS.pace
+   pace:PACES.includes(Number(raw.pace))?Number(raw.pace):DEFAULT_PREFS.pace,
+   viewLayout:VIEW_LAYOUTS.includes(raw.viewLayout)?raw.viewLayout:DEFAULT_PREFS.viewLayout
   }
  }catch{return {...DEFAULT_PREFS}}
 }
@@ -110,6 +112,7 @@ function applyPrefs(){
  const root=document.documentElement
  root.dataset.uiSize=prefs.uiSize
  root.dataset.contrast=prefs.contrast?'high':'normal'
+ root.dataset.viewLayout=prefs.viewLayout
  root.classList.toggle('pref-no-hints',!prefs.hints)
  root.classList.toggle('pref-no-key-hud',!prefs.keyHud)
  $('optHints').checked=prefs.hints
@@ -117,6 +120,7 @@ function applyPrefs(){
  $('optContrast').checked=prefs.contrast
  $('optLoop').checked=prefs.loop
  document.querySelectorAll('button[data-ui-size]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.uiSize===prefs.uiSize)))
+ document.querySelectorAll('button[data-view-layout]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.viewLayout===prefs.viewLayout)))
  v.playbackRate=prefs.rate
  if(rateSelect)rateSelect.value=String(prefs.rate)
  pace.value=String(prefs.pace)
@@ -131,6 +135,9 @@ function setRate(value){
 if(rateSelect)rateSelect.onchange=()=>setRate(rateSelect.value)
 document.querySelectorAll('button[data-ui-size]').forEach(b=>b.onclick=()=>{
  prefs.uiSize=b.dataset.uiSize;applyPrefs();savePrefs()
+})
+document.querySelectorAll('button[data-view-layout]').forEach(b=>b.onclick=()=>{
+ prefs.viewLayout=b.dataset.viewLayout;applyPrefs();savePrefs()
 })
 $('optHints').onchange=e=>{prefs.hints=e.target.checked;applyPrefs();savePrefs()}
 $('optKeyHud').onchange=e=>{prefs.keyHud=e.target.checked;applyPrefs();savePrefs()}

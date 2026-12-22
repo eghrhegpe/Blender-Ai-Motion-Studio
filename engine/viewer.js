@@ -465,7 +465,7 @@ const viewport=gl&&(()=>{
  const colors=[[.76,.83,.87],[.48,.93,.85],[1,.65,.27],[.08,.16,.19],[1,.54,.13],[1,.74,.32],[.68,.81,.89],[.67,.85,.94],[1,.92,.28],[.08,.97,.72]]
  function draw(){
   if(canDraw())updateViewState()
-  if(!canDraw()||!center)return
+  if(!canDraw()||!center||!canvas.clientWidth||!canvas.clientHeight)return
   const w=canvas.width,h=canvas.height,s=Math.sin(az),c=Math.cos(az),g=Math.cos(el),t=Math.sin(el)
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
   gl.uniform3fv(loc('center'),center);gl.uniform2fv(loc('pan'),pan)
@@ -529,8 +529,10 @@ const viewport=gl&&(()=>{
   })
  }
  new ResizeObserver(()=>{
+  const cw=canvas.clientWidth,ch=canvas.clientHeight
+  if(!cw||!ch)return
   const d=Math.min(devicePixelRatio,2)
-  canvas.width=canvas.clientWidth*d;canvas.height=canvas.clientHeight*d;draw()
+  canvas.width=cw*d;canvas.height=ch*d;draw()
  }).observe(canvas)
  canvas.oncontextmenu=e=>e.preventDefault()
  canvas.onpointerleave=()=>{if(canDraw())assist.leave()}

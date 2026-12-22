@@ -88,6 +88,13 @@ DEFAULT_RATE = 1
 # Playback rhythm. Continuous is the default; manual pause modes are opt-in only.
 PACE_MODES = ("连续播放", "每步暂停", "逐键暂停")
 DEFAULT_PACE = 0
+# Wide-screen layout: keep both panes or focus one. Narrow screens always stack both.
+VIEW_LAYOUTS = (
+    {"id": "both", "label": "双栏对照"},
+    {"id": "demo", "label": "只看操作演示"},
+    {"id": "model", "label": "只看 3D 预览"},
+)
+DEFAULT_VIEW_LAYOUT = "both"
 
 
 def color_css_vars(colors, prefix="--"):
@@ -106,11 +113,13 @@ def preferences_config():
         defaults[toggle["key"]] = toggle["default"]
     defaults["rate"] = DEFAULT_RATE
     defaults["pace"] = DEFAULT_PACE
+    defaults["viewLayout"] = DEFAULT_VIEW_LAYOUT
     return {
         "storageKey": PREF_STORAGE_KEY,
         "uiSizes": [item["id"] for item in UI_SIZES],
         "rates": [item["value"] for item in RATES],
         "paces": list(range(len(PACE_MODES))),
+        "viewLayouts": [item["id"] for item in VIEW_LAYOUTS],
         "defaults": defaults,
     }
 
@@ -228,6 +237,15 @@ def size_buttons_html():
     for item in UI_SIZES:
         pressed = "true" if item["id"] == DEFAULT_UI_SIZE else "false"
         out.append(f'<button type="button" data-ui-size="{escape(item["id"], quote=True)}" '
+                   f'aria-pressed="{pressed}">{escape(item["label"])}</button>')
+    return "".join(out)
+
+
+def view_layout_buttons_html():
+    out = []
+    for item in VIEW_LAYOUTS:
+        pressed = "true" if item["id"] == DEFAULT_VIEW_LAYOUT else "false"
+        out.append(f'<button type="button" data-view-layout="{escape(item["id"], quote=True)}" '
                    f'aria-pressed="{pressed}">{escape(item["label"])}</button>')
     return "".join(out)
 

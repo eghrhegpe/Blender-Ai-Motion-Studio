@@ -69,6 +69,8 @@ def viewer_chrome_html(*, title="", start_hint="", rows="", moves_html=""):
         ' <div class="settings-grid">\n'
         '  <fieldset class="settings-size"><legend>显示字号</legend><div class="seg" role="radiogroup" aria-label="显示字号">' +
         presentation.size_buttons_html() + '</div></fieldset>\n'
+        '  <fieldset class="settings-layout"><legend>宽屏布局</legend><div class="seg" role="radiogroup" aria-label="宽屏布局">' +
+        presentation.view_layout_buttons_html() + '</div></fieldset>\n'
         '  <label class="settings-field"><span>播放节奏</span><select id="pace" aria-label="播放节奏">' + presentation.pace_options_html() + '</select></label>\n'
         '  <label class="settings-field"><span>播放速度</span><select id="rate" aria-label="速度">' + presentation.rate_options_html() + '</select></label>\n'
         '  <div class="settings-checks">' + presentation.toggle_inputs_html() + '</div>\n'
