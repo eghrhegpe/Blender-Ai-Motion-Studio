@@ -18,20 +18,12 @@
     "hero_caption": "真实课程成品 · 高脚花器（薄壳版）· 35 步",
     "ctas": [
       {
-        "label": "进入跟练中心",
-        "target": "practice"
-      },
-      {
-        "label": "浏览课程",
+        "label": "开始选课",
         "target": "courses"
       },
       {
-        "label": "学习路线",
-        "target": "paths"
-      },
-      {
-        "label": "界面预览",
-        "target": "presentation"
+        "label": "直接在线跟练",
+        "target": "practice"
       }
     ],
     "featured": [
@@ -39,11 +31,6 @@
       "tshirt-d",
       "lamp",
       "bow"
-    ],
-    "directions": [
-      "furniture",
-      "vessel",
-      "apparel"
     ],
     "why": [
       {
@@ -59,31 +46,8 @@
         "text": "课程源、模型与回放脚本都能打包下载，离线打开 index.html 也能继续跟练。"
       }
     ],
-    "flow": [
-      {
-        "title": "看演示",
-        "text": "在跟练页看一遍真实建模过程。"
-      },
-      {
-        "title": "理解操作",
-        "text": "看清本步的按键与几何变化。"
-      },
-      {
-        "title": "Blender 跟练",
-        "text": "在自己的 Blender 里照着做一遍。"
-      },
-      {
-        "title": "检查成果",
-        "text": "对照章节结果与检查清单验证。"
-      }
-    ],
     "practice_image": "docs/media/practice-view.webp",
     "practice_caption": "跟练页实拍：左侧操作演示，右侧同步三维模型，下方时间线与步骤切换。",
-    "direction_covers": {
-      "furniture": "lamp",
-      "vessel": "cup",
-      "apparel": "tshirt-d"
-    },
     "showcase_title": "从真实作品出发选课",
     "showcase_lead": "每张卡片都是一件真实渲染的成品：难度、步数与学习成果从课程源实时派生，方法是选出来的，不是背出来的。",
     "compare": {
@@ -122,20 +86,6 @@
     "practice_title": "打开页面，直接跟练",
     "practice_lead": "左侧操作演示，右侧同步三维模型，下方时间线与逐步操作：看清这一步到底改了什么。",
     "practice_alt": "T 恤 D 跟练页真实界面：操作演示、同步 3D 与步骤时间线",
-    "practice_features": [
-      {
-        "title": "左侧操作演示",
-        "text": "按键与鼠标动作逐帧回看，跟着按就能做。"
-      },
-      {
-        "title": "右侧同步 3D",
-        "text": "真实几何，可旋转、切线框、对照操作前后。"
-      },
-      {
-        "title": "底部时间线",
-        "text": "逐步跳转，随时停在任意一步反复看。"
-      }
-    ],
     "projects_title": "学完之后，独立完成一件作品"
   },
   "nav": [
@@ -145,11 +95,7 @@
       "items": [
         "index",
         "courses",
-        "paths",
-        "practice",
-        "presentation",
-        "projects",
-        "learn"
+        "projects"
       ]
     },
     {
@@ -263,7 +209,8 @@
     "description": "面向开发者和贡献者的工程文档：架构边界、站点派生、发布管线、命令参考与贡献指南。"
   },
   "redirects": {
-    "docs/INDEX": "dev/index"
+    "docs/INDEX": "dev/index",
+    "paths/index": "courses/index"
   },
   "exclude": []
 }

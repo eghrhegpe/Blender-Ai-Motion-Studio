@@ -164,7 +164,7 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 
 跟练页右上角「播放设置」是观看者偏好，不重新编码视频：可切换显示字号（小/标准/大，章节列表、按钮、提示同步缩放）、显示操作提示、显示快捷键列表、高对比模式、单步循环和 `0.5–1.25×` 速度；设置只写入浏览器 `localStorage` 的版本化键 `motion-studio:player:v1`，不保存课程数据，禁用存储时照常运行。导出主题由制作者用 `--theme` 决定，播放器设置只影响当前浏览器外观与播放行为。
 
-在线查看界面：GitHub Pages 顶栏「界面预览」（`/presentation/`）提供无脚本交互预览，可直接点选 Studio / Classroom / Minimal 与字号、提示、快捷键 HUD、高对比、单步循环、速度设置；页面 CSS 变量由 `engine/themes/*.json` 现场派生，主题清单、字号/开关/速度控件与高对比色板由纯标准库的 `engine/presentation.py` 统一提供给真实播放器、静态预览和测试，不是第二份色板。真实跟练页在 Pages 流水线把课程产物登记到 `artifacts.index.json` 并校验 SHA-256 后，会从跟练中心进入；也可本地 `build` 打开预览。GitHub Release 与 `releases.index.json` 仅作为可选的正式归档与下载出口，不再是 Pages 在线跟练的前置条件。
+在线查看界面：GitHub Pages 页脚「界面预览」（`/presentation/`）提供无脚本交互预览，可直接点选 Studio / Classroom / Minimal 与字号、提示、快捷键 HUD、高对比、单步循环、速度设置；页面 CSS 变量由 `engine/themes/*.json` 现场派生，主题清单、字号/开关/速度控件与高对比色板由纯标准库的 `engine/presentation.py` 统一提供给真实播放器、静态预览和测试，不是第二份色板。Pages 流水线校验 `artifacts.index.json` 与 `releases.index.json` 中的可用跟练资产（SHA-256 校验通过才算 ready）后，ready 课程会出现在首页直达入口、课程详情、跟练中心与播放器壳 `learn/<id>/index.html`；跟练中心不再列出未发布或降级课程目录，未上线课程只在课程库与课程详情说明学习方式。完整发布与资产流转以 [RELEASE-CI.md](docs/RELEASE-CI.md) 为准。
 
 构建日志会分别显示 Blender 导出、几何校验、渲染、网页、视频解码和 ZIP 的耗时。整课取景轨迹由几何校验算一次，渲染和网页只在同一个构建运行目录内复用；轨迹不会进入成品或跨构建复用。
 

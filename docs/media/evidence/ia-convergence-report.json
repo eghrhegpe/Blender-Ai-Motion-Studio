@@ -1,0 +1,435 @@
+{
+  "schema": 1,
+  "tool": "comparison using tools/verify_home_reading.py, tools/verify_learning_layout.py and Playwright full-page measurement",
+  "commit_base": "09c27ef",
+  "measurements": {
+    "before": {
+      "390-index.html": {
+        "height": 7295,
+        "overflow": 0,
+        "images": 17,
+        "cards": 4,
+        "playCards": 0,
+        "teasers": 0
+      },
+      "390-courses/index.html": {
+        "height": 6250,
+        "overflow": 0,
+        "images": 6,
+        "cards": 12,
+        "playCards": 0,
+        "teasers": 0
+      },
+      "390-projects/index.html": {
+        "height": 4964,
+        "overflow": 0,
+        "images": 0,
+        "cards": 0,
+        "playCards": 0,
+        "teasers": 0
+      },
+      "390-practice/index.html": {
+        "height": 4370,
+        "overflow": 0,
+        "images": 5,
+        "cards": 0,
+        "playCards": 7,
+        "teasers": 0
+      },
+      "1280-index.html": {
+        "height": 5481,
+        "overflow": 0,
+        "images": 17,
+        "cards": 4,
+        "playCards": 0,
+        "teasers": 0
+      },
+      "1280-courses/index.html": {
+        "height": 3357,
+        "overflow": 0,
+        "images": 6,
+        "cards": 12,
+        "playCards": 0,
+        "teasers": 0
+      },
+      "1280-projects/index.html": {
+        "height": 2821,
+        "overflow": 0,
+        "images": 0,
+        "cards": 0,
+        "playCards": 0,
+        "teasers": 0
+      },
+      "1280-practice/index.html": {
+        "height": 2622,
+        "overflow": 0,
+        "images": 5,
+        "cards": 0,
+        "playCards": 7,
+        "teasers": 0
+      }
+    },
+    "after": {
+      "390-index.html": {
+        "height": 5738,
+        "overflow": 0,
+        "images": 10,
+        "cards": 4,
+        "playCards": 0,
+        "teasers": 4
+      },
+      "390-courses/index.html": {
+        "height": 6970,
+        "overflow": 0,
+        "images": 6,
+        "cards": 12,
+        "playCards": 0,
+        "teasers": 0
+      },
+      "390-projects/index.html": {
+        "height": 3307,
+        "overflow": 0,
+        "images": 0,
+        "cards": 0,
+        "playCards": 0,
+        "teasers": 0
+      },
+      "390-practice/index.html": {
+        "height": 949,
+        "overflow": 0,
+        "images": 1,
+        "cards": 0,
+        "playCards": 1,
+        "teasers": 0
+      },
+      "1280-index.html": {
+        "height": 4609,
+        "overflow": 0,
+        "images": 10,
+        "cards": 4,
+        "playCards": 0,
+        "teasers": 4
+      },
+      "1280-courses/index.html": {
+        "height": 3731,
+        "overflow": 0,
+        "images": 6,
+        "cards": 12,
+        "playCards": 0,
+        "teasers": 0
+      },
+      "1280-projects/index.html": {
+        "height": 1903,
+        "overflow": 0,
+        "images": 0,
+        "cards": 0,
+        "playCards": 0,
+        "teasers": 0
+      },
+      "1280-practice/index.html": {
+        "height": 844,
+        "overflow": 0,
+        "images": 1,
+        "cards": 0,
+        "playCards": 1,
+        "teasers": 0
+      }
+    }
+  },
+  "layout": {
+    "before": {
+      "failures": [],
+      "pages": {
+        "390-course": {
+          "docHeight": 4054,
+          "overflowX": false,
+          "readyCards": 0,
+          "shellFrame": null,
+          "shellBarTop": null,
+          "tops": {
+            "learning_goals": 651,
+            "chapters": 1321,
+            "start": 2172,
+            "practice_task": 2806,
+            "checklist": 3212,
+            "releases": 3527,
+            "expert_judgment": 3884,
+            "expert_archive": 3786,
+            "unpublished": null,
+            "online_h2": null
+          }
+        },
+        "390-practice": {
+          "docHeight": 4370,
+          "overflowX": false,
+          "readyCards": 7,
+          "shellFrame": null,
+          "shellBarTop": null,
+          "tops": {
+            "learning_goals": null,
+            "chapters": null,
+            "start": null,
+            "practice_task": null,
+            "checklist": null,
+            "releases": null,
+            "expert_judgment": null,
+            "expert_archive": null,
+            "unpublished": 3531,
+            "online_h2": 176
+          }
+        },
+        "390-viewer": {
+          "docHeight": 949,
+          "overflowX": false,
+          "readyCards": 0,
+          "shellFrame": null,
+          "shellBarTop": null,
+          "tops": {
+            "learning_goals": null,
+            "chapters": null,
+            "start": null,
+            "practice_task": null,
+            "checklist": null,
+            "releases": null,
+            "expert_judgment": null,
+            "expert_archive": null,
+            "unpublished": null,
+            "online_h2": null
+          }
+        },
+        "1070-course": {
+          "docHeight": 2721,
+          "overflowX": false,
+          "readyCards": 0,
+          "shellFrame": null,
+          "shellBarTop": null,
+          "tops": {
+            "learning_goals": 425,
+            "chapters": 804,
+            "start": 1588,
+            "practice_task": 1858,
+            "checklist": 2118,
+            "releases": 2362,
+            "expert_judgment": 2594,
+            "expert_archive": 2523,
+            "unpublished": null,
+            "online_h2": null
+          }
+        },
+        "1070-practice": {
+          "docHeight": 2622,
+          "overflowX": false,
+          "readyCards": 7,
+          "shellFrame": null,
+          "shellBarTop": null,
+          "tops": {
+            "learning_goals": null,
+            "chapters": null,
+            "start": null,
+            "practice_task": null,
+            "checklist": null,
+            "releases": null,
+            "expert_judgment": null,
+            "expert_archive": null,
+            "unpublished": 1681,
+            "online_h2": 168
+          }
+        },
+        "1070-viewer": {
+          "docHeight": 844,
+          "overflowX": false,
+          "readyCards": 0,
+          "shellFrame": null,
+          "shellBarTop": null,
+          "tops": {
+            "learning_goals": null,
+            "chapters": null,
+            "start": null,
+            "practice_task": null,
+            "checklist": null,
+            "releases": null,
+            "expert_judgment": null,
+            "expert_archive": null,
+            "unpublished": null,
+            "online_h2": null
+          }
+        }
+      }
+    },
+    "after": {
+      "failures": [],
+      "pages": {
+        "390-course": {
+          "docHeight": 4054,
+          "overflowX": false,
+          "readyCards": 0,
+          "shellFrame": null,
+          "shellBarTop": null,
+          "tops": {
+            "learning_goals": 651,
+            "chapters": 1321,
+            "start": 2172,
+            "practice_task": 2844,
+            "checklist": 3212,
+            "releases": 3527,
+            "expert_judgment": 3884,
+            "expert_archive": 3786,
+            "unpublished": null,
+            "online_h2": null
+          }
+        },
+        "390-practice": {
+          "docHeight": 949,
+          "overflowX": false,
+          "readyCards": 1,
+          "shellFrame": null,
+          "shellBarTop": null,
+          "tops": {
+            "learning_goals": null,
+            "chapters": null,
+            "start": null,
+            "practice_task": null,
+            "checklist": null,
+            "releases": null,
+            "expert_judgment": null,
+            "expert_archive": null,
+            "unpublished": null,
+            "online_h2": 272
+          }
+        },
+        "390-shell": {
+          "docHeight": 1121,
+          "overflowX": false,
+          "readyCards": 0,
+          "shellFrame": {
+            "src": "../../practice/goblet/index.html",
+            "w": 356,
+            "h": 608,
+            "top": 293
+          },
+          "shellBarTop": 135,
+          "tops": {
+            "learning_goals": null,
+            "chapters": null,
+            "start": null,
+            "practice_task": null,
+            "checklist": null,
+            "releases": null,
+            "expert_judgment": null,
+            "expert_archive": null,
+            "unpublished": null,
+            "online_h2": null
+          }
+        },
+        "390-viewer": {
+          "docHeight": 949,
+          "overflowX": false,
+          "readyCards": 0,
+          "shellFrame": null,
+          "shellBarTop": null,
+          "tops": {
+            "learning_goals": null,
+            "chapters": null,
+            "start": null,
+            "practice_task": null,
+            "checklist": null,
+            "releases": null,
+            "expert_judgment": null,
+            "expert_archive": null,
+            "unpublished": null,
+            "online_h2": null
+          }
+        },
+        "1070-course": {
+          "docHeight": 2755,
+          "overflowX": false,
+          "readyCards": 0,
+          "shellFrame": null,
+          "shellBarTop": null,
+          "tops": {
+            "learning_goals": 425,
+            "chapters": 804,
+            "start": 1588,
+            "practice_task": 1897,
+            "checklist": 2152,
+            "releases": 2396,
+            "expert_judgment": 2628,
+            "expert_archive": 2557,
+            "unpublished": null,
+            "online_h2": null
+          }
+        },
+        "1070-practice": {
+          "docHeight": 844,
+          "overflowX": false,
+          "readyCards": 1,
+          "shellFrame": null,
+          "shellBarTop": null,
+          "tops": {
+            "learning_goals": null,
+            "chapters": null,
+            "start": null,
+            "practice_task": null,
+            "checklist": null,
+            "releases": null,
+            "expert_judgment": null,
+            "expert_archive": null,
+            "unpublished": null,
+            "online_h2": 209
+          }
+        },
+        "1070-shell": {
+          "docHeight": 1001,
+          "overflowX": false,
+          "readyCards": 0,
+          "shellFrame": {
+            "src": "../../practice/goblet/index.html",
+            "w": 988,
+            "h": 658,
+            "top": 167
+          },
+          "shellBarTop": 120,
+          "tops": {
+            "learning_goals": null,
+            "chapters": null,
+            "start": null,
+            "practice_task": null,
+            "checklist": null,
+            "releases": null,
+            "expert_judgment": null,
+            "expert_archive": null,
+            "unpublished": null,
+            "online_h2": null
+          }
+        },
+        "1070-viewer": {
+          "docHeight": 844,
+          "overflowX": false,
+          "readyCards": 0,
+          "shellFrame": null,
+          "shellBarTop": null,
+          "tops": {
+            "learning_goals": null,
+            "chapters": null,
+            "start": null,
+            "practice_task": null,
+            "checklist": null,
+            "releases": null,
+            "expert_judgment": null,
+            "expert_archive": null,
+            "unpublished": null,
+            "online_h2": null
+          }
+        }
+      }
+    }
+  },
+  "nav_primary": [
+    "首页",
+    "课程库",
+    "作品实践"
+  ],
+  "redirects": {
+    "paths/index.html": "courses/index.html"
+  }
+}
