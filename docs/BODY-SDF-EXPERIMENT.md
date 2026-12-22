@@ -27,17 +27,22 @@
 ## 复现方式（从零）
 
 ```bash
-pip install anny scikit-image trimesh torch
-cd /home/user/motion-studio
+python -m pip install --group body-sdf
+# Linux CPU (other platforms: select the official PyTorch wheel)
+python -m pip install "torch==2.16.0+cpu" --index-url https://download.pytorch.org/whl/cpu
+python -m unittest tests.test_body_sdf -v    # 独立专项门禁，不下载人体模型
+python -m pip install "anny==0.6.2"       # 仅完整研究实验需要
 python tools/body_sdf/export_anny.py body-sdf/meshes/anny_neutral_quads.ply     # 首次约 20s-1min（解析资产缓存到 /tmp/anny_cache）
 python tools/body_sdf/leg_experiment.py --anny body-sdf/meshes/anny_neutral_quads.ply --out body-sdf/run4 --iters 600
-python -m pytest tests/test_body_sdf.py -q                                      # 9 项单元门禁
+python -m unittest tests.test_body_sdf -v                                      # 9 项单元门禁
 ```
 
 `leg_experiment.py` 会写出 `leg_gt.obj`、`leg_B.obj`、`leg_C.obj`、`metrics.json`、`compare.png`
 （蓝 = 仅参考有，红 = 仅生成有，灰 = 重合）。Anny 中性素体实测：13,718 顶点 / 13,710 四边面 / 104 骨骼 /
 6 个形态参数（gender/age/muscle/weight/height/proportions）；代码 Apache-2.0，MakeHuman 资产 CC0。
 参考腿：`z < -0.05 m` 且 `x > 0.01 m` 的右侧连通区域，3,237 三角面（四边面三角化后），高 0.81 m。
+
+普通 `--fast` 和 `--all` 不引入 Torch；独立的 Body SDF CPU 工作流在 SDF 源码、专项测试或依赖变化时执行全部九项断言。手动运行同样不会因 Torch 缺失而静默跳过。
 
 ## 两路定义与结果（体素 2.5 mm，拟合 600 步）
 

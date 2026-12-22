@@ -1,3 +1,5 @@
+# test-suite: manual
+# Maintained by the dedicated Body SDF CPU workflow.
 """Unit gates for the SDF leg experiment: primitives, smooth union, silhouette metrics."""
 import os
 import sys

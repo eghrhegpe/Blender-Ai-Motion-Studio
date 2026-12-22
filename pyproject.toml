@@ -19,3 +19,10 @@ dev = [
     { include-group = "runtime" },
     "playwright==1.66.1",
 ]
+# Optional scientific tests: install CPU Torch separately from the official index.
+body-sdf = [
+    { include-group = "runtime" },
+    "scipy==1.17.0",
+    "scikit-image==0.26.0",
+    "trimesh==5.2.6",
+]
