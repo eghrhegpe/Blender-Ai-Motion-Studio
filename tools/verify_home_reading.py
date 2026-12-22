@@ -8,6 +8,8 @@ homepage in a real browser (Playwright Chromium) at 390 px, 420 px and 1280 px, 
   * every <img> actually decodes (no broken showcase / cover / practice screenshot);
   * the hero's primary CTA leads to the single course library in one click, where learning paths
     and the script-free difficulty filter live;
+  * at phone widths the featured-course and learning-path card strips can be scrolled to their
+    last item and that item lands inside the viewport;
   * the page stays script-free and its total image payload stays small.
 
 Usage:
@@ -96,21 +98,34 @@ def main():
                     await new Promise(r => setTimeout(r, 40));
                   }
                   window.scrollTo(0, 0);
-                  await Promise.all([...document.images].map(i => (i.complete && i.naturalWidth) ? 1
-                    : new Promise(r => { i.onload = r; i.onerror = r; })));
+                  await Promise.all([...document.images].map(async i => {
+                    if (!(i.complete && i.naturalWidth)) await new Promise(r => { i.onload = r; i.onerror = r; });
+                    try { await i.decode(); } catch (e) {}
+                  }));
                 }""")
-                page.wait_for_timeout(150)
+                page.wait_for_timeout(250)
                 r = page.evaluate(PROBE)
                 order_ok = [s for s in r["sections"] if s in EXPECTED] == list(EXPECTED)
                 header_ok = r["header"] <= (175 if width <= PHONE_MAX else 115)
                 hero_ok = r["heroImgW"] >= (220 if width <= PHONE_MAX else 360)
+                home_strip = page.evaluate("""() => {
+                  const g = document.querySelector('#courses-showcase .course-grid');
+                  if (!g) return {ok: false, reason: 'missing', scroll: false};
+                  if (getComputedStyle(g).display !== 'flex') return {ok: true, scroll: false, cards: g.children.length};
+                  g.scrollLeft = g.scrollWidth;
+                  const last = g.lastElementChild.getBoundingClientRect();
+                  const ok = last.left < innerWidth && last.right <= innerWidth + 1;
+                  g.scrollLeft = 0;
+                  return {ok, scroll: true, cards: g.children.length, lastRight: Math.round(last.right)};
+                }""")
                 ok = (r["overflow"] <= 1 and header_ok and order_ok and r["broken"] == []
                       and r["stripImgs"] == 3 and r["stripBroken"] == 0 and r["sheetOk"] and r["shotOk"]
                       and r["projects"] >= 1 and r["primaryHref"] == "courses/index.html"
-                      and r["scripts"] == 0 and hero_ok)
+                      and r["scripts"] == 0 and hero_ok and home_strip["ok"])
                 print(f"{width:4d} home      {'PASS' if ok else 'FAIL'} overflow={r['overflow']} header={r['header']} "
                       f"heroImg={r['heroImgW']} sections={'>'.join(r['sections'])} imgs={r['imgs']} "
-                      f"primary={r['primaryHref']} projects={r['projects']}")
+                      f"primary={r['primaryHref']} projects={r['projects']} "
+                      f"strip={'swipe' if home_strip['scroll'] else 'grid'}({home_strip['cards']})")
                 if not ok:
                     failures.append(f"home@{width}")
                     print("     detail:", {k: r[k] for k in ("broken", "stripBroken", "sheetOk", "shotOk", "scripts")})
@@ -126,6 +141,16 @@ def main():
                 paths_embed = page.locator("#paths.paths-embed").count()
                 level_filter = page.locator(".level-filter input").count()
                 cards = page.locator(".course-card").count()
+                paths_strip = page.evaluate("""() => {
+                  const g = document.querySelector('#paths .path-mini-grid');
+                  if (!g) return {ok: false, scroll: false};
+                  if (getComputedStyle(g).display !== 'flex') return {ok: true, scroll: false, routes: g.children.length};
+                  g.scrollLeft = g.scrollWidth;
+                  const last = g.lastElementChild.getBoundingClientRect();
+                  const ok = last.left < innerWidth && last.right <= innerWidth + 1;
+                  g.scrollLeft = 0;
+                  return {ok, scroll: true, routes: g.children.length, lastRight: Math.round(last.right)};
+                }""")
                 # exercise the script-free CSS difficulty filter on the real page
                 page.locator('label[for="level-beginner"]').click()
                 filtered = page.evaluate("""() => {
@@ -142,10 +167,11 @@ def main():
                              and filtered["visible"] == filtered["expected"] >= 1
                              and restored == filtered["total"])
                 ok = (library_title.strip() == "课程库" and paths_embed == 1
-                      and level_filter == 4 and cards >= 1 and filter_ok)
+                      and level_filter == 4 and cards >= 1 and filter_ok and paths_strip["ok"])
                 print(f"{width:4d} clicks    {'PASS' if ok else 'FAIL'} home -> {href} ({library_title.strip()}) "
                       f"pathsEmbed={paths_embed} levelFilters={level_filter} cards={cards} "
-                      f"filter={filtered['visible']}/{filtered['total']}")
+                      f"filter={filtered['visible']}/{filtered['total']} "
+                      f"paths={'swipe' if paths_strip['scroll'] else 'grid'}({paths_strip['routes']})")
                 if not ok:
                     failures.append(f"clicks@{width}")
                 page.close()

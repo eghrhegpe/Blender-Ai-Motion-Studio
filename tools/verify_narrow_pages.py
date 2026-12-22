@@ -3,8 +3,9 @@
 Builds the static site from repository sources, serves it locally, and checks the
 real rendered pages in Playwright Chromium at 390 px / 420 px (and a 1280 px
 sanity pass).  Asserts:
-  * no document-level horizontal overflow and no visible <main> element escapes
-    the viewport (except the intentionally scrollable primary nav);
+  * no document-level horizontal overflow and no visible <main> element outside
+    intentional horizontal card scrollers escapes the viewport (the primary nav
+    remains exempt too);
   * Markdown tables never force sideways page scrolling: on phones they stack
     into key/value cards carrying each cell's column label;
   * code blocks wrap on phones instead of being silently clipped;
@@ -74,8 +75,17 @@ PROBE = r"""
     }
     return false;
   };
+  const inCardScroller = (el) => {
+    let node = el.parentElement;
+    while (node && node !== document.body) {
+      const cs = getComputedStyle(node);
+      if ((cs.overflowX === 'auto' || cs.overflowX === 'scroll') && node.scrollWidth > node.clientWidth + 1) return true;
+      node = node.parentElement;
+    }
+    return false;
+  };
   const overflowEls = [...document.querySelectorAll('main *')].filter(el => {
-    if (el.closest('.nav-primary, pre, .table-scroll') || isHidden(el)) return false;
+    if (el.closest('.nav-primary, pre, .table-scroll') || inCardScroller(el) || isHidden(el)) return false;
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) return false;
     return r.right > cw + 1 || r.left < -1;

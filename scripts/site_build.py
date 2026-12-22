@@ -927,7 +927,12 @@ h2,h3{break-after:avoid}pre{white-space:pre-wrap}}
   .home-page .hero{padding-top:.5rem;gap:1.1rem}
   .home-page .hero h1{font-size:clamp(1.72rem,8vw,2.1rem)}
   .home-page .hero .cta-row .btn{flex:1 1 auto;text-align:center}
-  .home-page .course-grid{gap:1rem}
+  .home-page .course-grid{display:flex;align-items:flex-start;gap:.85rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 .1rem .45rem;scrollbar-width:none}
+  .home-page .course-grid::-webkit-scrollbar{display:none}
+  .home-page .course-card{flex:0 0 82%;scroll-snap-align:start}
+  .path-mini-grid{display:flex;align-items:flex-start;gap:.6rem;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:.35rem;scrollbar-width:none}
+  .path-mini-grid::-webkit-scrollbar{display:none}
+  .path-mini{flex:0 0 84%;scroll-snap-align:start}
   .home-page .why{grid-template-columns:minmax(0,1fr)}
   .compare-strip{grid-template-columns:minmax(0,1fr)}
   .compare-strip figure{flex-direction:row;align-items:stretch}
@@ -1228,16 +1233,17 @@ def cover_src(plan, out, cid):
     return None
 
 
-def cover_html(plan, out, cid, title, category_title, href):
+def cover_html(plan, out, cid, title, category_title, href, eager=False):
     src = cover_src(plan, out, cid)
     if src:
+        loading = "" if eager else ' loading="lazy"'
         return (f'<a class="card-cover" href="{escape(href, quote=True)}" tabindex="-1" aria-hidden="true">'
-                f'<img src="{escape(src, quote=True)}" alt="" loading="lazy"></a>')
+                f'<img src="{escape(src, quote=True)}" alt=""{loading}></a>')
     return (f'<a class="card-cover fallback" href="{escape(href, quote=True)}" tabindex="-1" aria-hidden="true">'
             f'<span>{escape(category_title)}</span><strong>{escape(title)}</strong></a>')
 
 
-def course_card(plan, out, info, categories, assignments, category_title=None, compact=False, outcome=False):
+def course_card(plan, out, info, categories, assignments, category_title=None, compact=False, outcome=False, eager=False):
     cid = info["id"]
     href = rel_url(out, plan.course_out[cid])
     names = {cid_: title_ for cid_, title_, _ in categories}
@@ -1271,7 +1277,7 @@ def course_card(plan, out, info, categories, assignments, category_title=None, c
             f'<ul class="chips">{"".join(f"<li>{escape(chip)}</li>" for chip in chips)}</ul>{entry}'
             f'<p class="card-meta">操作量 {info["load"]} · {escape(category)}</p>'
             f'<p class="card-actions"><a href="{escape(href, quote=True)}">查看课程 →</a></p></div>')
-    return (f'<article class="course-card" data-level="{level_key}">{cover_html(plan, out, cid, info["title"], category, href)}{body}'
+    return (f'<article class="course-card" data-level="{level_key}">{cover_html(plan, out, cid, info["title"], category, href, eager=eager)}{body}'
             f'</article>')
 
 
@@ -1480,7 +1486,7 @@ def render_home(plan, infos, categories, assignments):
         info = infos.get(cid)
         if info is None or info["hidden"]:
             raise ValueError(f"site.json: home.featured names unknown or hidden course {cid!r}")
-        featured_cards.append(course_card(plan, out, info, categories, assignments, outcome=True))
+        featured_cards.append(course_card(plan, out, info, categories, assignments, outcome=True, eager=True))
     explore_head = (f'<div class="sec-head home-head"><div>{_home_kicker("02", "精选作品")}'
                     f'<h2>{escape(home.get("showcase_title") or "从真实作品出发选课")}</h2>'
                     f'<p class="sec-lead">{escape(home.get("showcase_lead") or "每张卡片都是一件真实渲染的成品；难度、步数与学习成果从课程源实时派生。")}</p></div>'

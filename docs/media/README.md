@@ -144,14 +144,14 @@ python tools/verify_learning_layout.py --site-dir /tmp/site-learning-before \
 
 | 页面 | 390px 总高 | 1280px 总高 | 变化要点 |
 | --- | --- | --- | --- |
-| 首页 | `ia-before-home-390.webp`（7295px）→ `ia-after-home-390.webp`（5738px，-21%） | `ia-before-home-1280.webp`（5481px）→ `ia-after-home-1280.webp`（4609px，-16%） | 删除方向卡、能力卡、四步流程；DOM 图片 17 → 10；主 CTA 改为「开始选课」 |
-| 课程库 | `ia-before-courses-390.webp`（6250px）→ `ia-after-courses-390.webp`（6841px） | `ia-before-courses-1280.webp`（3357px）→ `ia-after-courses-1280.webp`（3686px） | 唯一课程总目录；顶部内嵌轻量路线推荐（路线说明默认折叠）+ 纯 CSS 难度筛选；少一个独立页面 |
+| 首页 | `ia-before-home-390.webp`（7295px）→ `ia-after-home-390.webp`（4333px，-41%） | `ia-before-home-1280.webp`（5481px）→ `ia-after-home-1280.webp`（4609px，-16%） | 删除方向卡、能力卡、四步流程；DOM 图片 17 → 10；主 CTA 改为「开始选课」；≤640px 的 4 张精选课程为横向吸附卡片带（82% 宽，封面 eager），首屏下方不再纵向铺开四张卡 |
+| 课程库 | `ia-before-courses-390.webp`（6250px）→ `ia-after-courses-390.webp`（6579px） | `ia-before-courses-1280.webp`（3357px）→ `ia-after-courses-1280.webp`（3686px） | 唯一课程总目录；顶部内嵌轻量路线推荐（路线说明默认折叠；≤640px 为 84% 宽横向吸附卡片带）+ 纯 CSS 难度筛选；少一个独立页面 |
 | 作品实践 | `ia-before-projects-390.webp`（4964px）→ `ia-after-projects-390.webp`（3307px，-33%） | `ia-before-projects-1280.webp`（2821px）→ `ia-after-projects-1280.webp`（1903px，-33%） | 去掉学习方法与参考成品行，只保留目标、技术要求、检查清单、先修课程 |
 | 跟练中心 | `ia-before-practice-390.webp`（6314px）→ `ia-after-practice-390.webp`（949px，-85%） | `ia-before-practice-1280.webp`（3418px）→ `ia-after-practice-1280.webp`（844px，-75%） | 只列 ready 课程（本地 11 → 1 张卡）；删除未发布/降级目录、大图与界面预览入口 |
 | 课程详情（390，Goblet） | `ia-before-course-390.webp` → `ia-after-course-390.webp`（均 4054px） | `ia-layout-after.json` 1070px：2755px | 新增路线上一门/下一门；ready 入口指向播放器壳；镜像受限指向自身降级说明 |
 | 播放器壳 | 无独立壳页 → `ia-after-shell-390.webp`（1121px） | 无独立壳页 → `ia-after-shell-1070.webp`（1001px） | 轻量导航条 + 只列 ready 的课程切换器 + iframe 嵌入原始镜像 |
 
-指标记录：`ia-layout-before.json`（旧布局报告）、`ia-layout-after.json`（新布局契约，`failures: []`）与 `ia-convergence-report.json`（两版上述读数汇总）。线上首轮验收记录：`ia-online-verify.json`（Pages 部署后 `verify_goblet_online.py` 在 390/420/1280 全部通过，`failures: []`）。
+指标记录：`ia-layout-before.json`（旧布局报告）、`ia-layout-after.json`（新布局契约，`failures: []`）与 `ia-convergence-report.json`（两版上述读数 + `mobile_card_strips` 横向卡片带的宽度/吸附/验收入口汇总）。手机端横滑带由 `verify_home_reading.py` 真实滑到末卡并确认落入视口；`verify_narrow_pages.py` 只豁免 `overflow-x:auto/scroll` 且 `scrollWidth > clientWidth` 的真实横向滚动容器子孙，文档与容器自身越界仍判失败。线上首轮验收记录：`ia-online-verify.json`（Pages 部署后 `verify_goblet_online.py` 在 390/420/1280 全部通过，`failures: []`）。
 
 复现：
 

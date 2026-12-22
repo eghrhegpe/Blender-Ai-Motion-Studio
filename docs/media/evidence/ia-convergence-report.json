@@ -71,18 +71,18 @@
     },
     "after": {
       "390-index.html": {
-        "height": 5738,
+        "height": 4333,
         "overflow": 0,
         "images": 10,
         "cards": 4,
         "pathsHeight": 0
       },
       "390-courses/index.html": {
-        "height": 6841,
+        "height": 6579,
         "overflow": 0,
         "images": 6,
         "cards": 12,
-        "pathsHeight": 532
+        "pathsHeight": 271
       },
       "390-projects/index.html": {
         "height": 3307,
@@ -471,5 +471,38 @@
       "1280"
     ],
     "evidence": "ia-online-verify.json"
+  },
+  "mobile_card_strips": {
+    "breakpoint": "max-width:640px",
+    "home_featured": {
+      "cards": 4,
+      "scroll_width_390": 1208,
+      "client_width_390": 358,
+      "card_flex_basis": "82%",
+      "scroll_snap": "x mandatory",
+      "covers": "eager (no loading=lazy on above-the-fold featured cards)",
+      "acceptance": "verify_home_reading.py scrolls the strip to the last card and asserts it lands inside the viewport"
+    },
+    "courses_paths": {
+      "cards": 3,
+      "scroll_width_390": 844,
+      "client_width_390": 327,
+      "card_flex_basis": "84%",
+      "scroll_snap": "x proximity",
+      "acceptance": "verify_home_reading.py scrolls the path strip to the last route and asserts it lands inside the viewport"
+    },
+    "height_delta_390": {
+      "home": {
+        "before_round": 5738,
+        "after": 4333,
+        "delta": -1405
+      },
+      "courses": {
+        "before_round": 6841,
+        "after": 6579,
+        "delta": -262
+      }
+    },
+    "note": "Desktop (1280px) keeps the existing 2-column course grid and 3-column path grid; verify_narrow_pages.py exempts only descendants of real horizontal scroll containers (overflow-x auto/scroll with scrollWidth>clientWidth) while still checking document overflow and container/page bounds."
   }
 }
