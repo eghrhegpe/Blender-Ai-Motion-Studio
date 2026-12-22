@@ -79,7 +79,7 @@
 
 ### B 路空间分格正确性与边界
 
-`engine/cage_surface.py` 以原始字节去重、均匀分格与平局最小索引替代全量搜索，参考循环 `cage_motion.project_surface` 保留作 oracle。真实最大对（同一基准 `bench_cage_surface.py`）：花器 `T=6400/U=3202/V=19200` oracle 32.07 s → 旧去重 4.57 s → 分格 0.601 s（相对旧去重 7.61×、相对原循环 53.4×）；台灯 8.89 → 1.37 → 0.309 s；cavity 10.72 → 1.65 → 0.330 s；位置/法线均与 oracle 逐字节一致。花器最大对索引构建 6.8 ms、候选测试 324,823（占 T·U 的 1.6%）、候选 p50=8/p90=96/max=163、回退 0、占用格 1498；peak 内存 1.97 → 2.87 MB。合成极端场景：uniform 5.08×；dense/far 自适应全扫约 0.99×；long_skinny 0.82×；multiscale 0.89×；全部 eqP/eqO 一致。已修复的关键坑：NumPy 单行 matvec 与 ≥2 行批次有 1 ULP 舍入差异，调用方原始目标 ≥2 时保持两行评估路径；原始目标为 1 时保留单行 oracle；跨度超 `SPAN_GUARD_CELLS=4096` 退回全量；远目标 ≥25% 且唯一目标 ≥16 自适应全批投影。端到端在 `508daae` 基线与 B 工作区分别全新 preview，三课 `.camera-track.npy` 逐字节一致；不以跨 Blender 导出的 `mesh.json` 行序或 llvmpipe PNG 像素作严格字节基线。
+`engine/cage_surface.py` 以原始字节去重、均匀分格与平局最小索引替代全量搜索，参考循环 `cage_motion.project_surface` 保留作 oracle。真实最大对（同一基准 `perf/bench_cage_surface.py`）：花器 `T=6400/U=3202/V=19200` oracle 32.07 s → 旧去重 4.57 s → 分格 0.601 s（相对旧去重 7.61×、相对原循环 53.4×）；台灯 8.89 → 1.37 → 0.309 s；cavity 10.72 → 1.65 → 0.330 s；位置/法线均与 oracle 逐字节一致。花器最大对索引构建 6.8 ms、候选测试 324,823（占 T·U 的 1.6%）、候选 p50=8/p90=96/max=163、回退 0、占用格 1498；peak 内存 1.97 → 2.87 MB。合成极端场景：uniform 5.08×；dense/far 自适应全扫约 0.99×；long_skinny 0.82×；multiscale 0.89×；全部 eqP/eqO 一致。已修复的关键坑：NumPy 单行 matvec 与 ≥2 行批次有 1 ULP 舍入差异，调用方原始目标 ≥2 时保持两行评估路径；原始目标为 1 时保留单行 oracle；跨度超 `SPAN_GUARD_CELLS=4096` 退回全量；远目标 ≥25% 且唯一目标 ≥16 自适应全批投影。端到端在 `508daae` 基线与 B 工作区分别全新 preview，三课 `.camera-track.npy` 逐字节一致；不以跨 Blender 导出的 `mesh.json` 行序或 llvmpipe PNG 像素作严格字节基线。
 
 ### C 路原生重放标定与门禁耗时
 

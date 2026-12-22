@@ -2,8 +2,8 @@
 """Benchmark and validate closest_cage_surface against the reference loop.
 
 Usage:
-  python3 bench_cage_surface.py --trials 3 --json build/cage-bench.json
-  python3 bench_cage_surface.py --skip-oracle --all-real
+  python3 perf/bench_cage_surface.py --trials 3 --json build/cage-bench.json
+  python3 perf/bench_cage_surface.py --skip-oracle --all-real
 
 The reference loop is the original film.cage implementation.  Real course pairs
 are read from build/<course>/preview/output/<course>/mesh.json if present.
@@ -12,7 +12,7 @@ import argparse, gc, json, statistics, sys, time, tracemalloc, warnings
 from pathlib import Path
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 from cage_motion import project_surface  # noqa: E402
 from cage_surface import closest_cage_surface  # noqa: E402
