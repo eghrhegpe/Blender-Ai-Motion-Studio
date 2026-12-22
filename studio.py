@@ -1,5 +1,5 @@
 from pathlib import Path
-import argparse, contextlib, hashlib, json, os, shutil, subprocess, sys, tempfile, time, zipfile
+import argparse, contextlib, hashlib, json, os, shutil, subprocess, sys, tempfile, time, zipfile, zlib
 
 root = Path(__file__).resolve().parent
 sys.path.insert(0, str(root/"engine"))
@@ -535,14 +535,22 @@ def pack():
                 "replay.py 与成品来自同一次构建；replay.json 记录该次 Blender 版本。\n"
                 "share/ 内有每步及整课合并版 GIF/WebP、竖屏短片与方形短片（如有）。"
             ).encode("utf-8-sig"))
-        with timed("zip-verify"), zipfile.ZipFile(bundle) as z:
-            bad_member = z.testzip()
-            if bad_member is not None:
-                detail = f"testzip() failed at archive member: {bad_member}"
+        with timed("zip-verify"):
+            try:
+                with zipfile.ZipFile(bundle) as z:
+                    bad_member = z.testzip()
+                    if bad_member is not None:
+                        raise zipfile.BadZipFile(f"testzip() failed at archive member: {bad_member}")
+            except Exception as exc:
+                if isinstance(exc, zlib.error):
+                    detail = f"zlib.error: {exc}"
+                else:
+                    detail = f"{type(exc).__name__}: {exc}"
                 log = save_stage_log(base, "zip-verify", [str(bundle)], detail)
-                raise studio_error("E_ARTIFACT", "Archive verification failed", stage="zip-verify",
-                                   hint="Rebuild and pack again; the generated ZIP did not pass testzip().",
-                                   log=log)
+                raise studio_error(
+                    "E_ARTIFACT", f"Archive verification failed: {detail}", stage="zip-verify",
+                    hint="Rebuild and pack again; do not edit build/; the generated ZIP failed verification.",
+                    log=log) from exc
         sums=[]
         for f in sorted(p for p in stage.rglob("*") if p.is_file()):
             with f.open("rb") as fp:

@@ -19,8 +19,10 @@ _CHAIN_MARKERS = (
     "The above exception was the direct cause",
 )
 _WARNING_RE = re.compile(
-    r"(?i)(?<![A-Za-z0-9_])(?:warning|deprecationwarning|userwarning|runtimewarning|futurewarning)(?![A-Za-z0-9_])"
+    r"(?<![A-Za-z0-9_])(?:Warning:|WARNING\b|(?:Deprecation|User|Runtime|Future|Syntax|Import|Resource)Warning:)"
 )
+_PYTHON_WARNING_PREFIX = re.compile(r"^\S.*?:\d+: $")
+_MAX_WARNING_LINE = 300
 _NOISE_PREFIXES = (
     "Traceback (most recent call last):",
     "During handling of the above exception",
@@ -166,13 +168,32 @@ def extract_cause(output, limit=_MAX_CAUSE):
     return _clip(fallback[-1], limit) if fallback else None
 
 
+def _format_warning_line(line, match=None):
+    text = line.rstrip()
+    if match is not None:
+        start = match.start()
+        if start > 0:
+            prefix = text[:start]
+            # Keep a short Python ``file:line:`` location; trim long/ordinary progress
+            # prefixes so a mixed line cannot dump the whole export log to the terminal.
+            keep_location = bool(_PYTHON_WARNING_PREFIX.match(prefix)) and start <= 160
+            if not keep_location:
+                text = text[start:]
+    text = text.strip()
+    if len(text) > _MAX_WARNING_LINE:
+        text = text[:_MAX_WARNING_LINE - 1].rstrip() + "…"
+    return text
+
+
 def extract_warnings(output, context=2):
     """Return warning lines (plus nearby context) from successful child output.
 
     Used to keep successful Blender export stages quiet without dropping diagnostics
     such as ``Warning: Modifier has unapplied scale`` or Python ``DeprecationWarning``.
-    Blender banners, preference chatter and quit footers are filtered out; when a
-    warning shares a line with noise, only the fragment from ``Warning`` onward is kept.
+    Only explicit warning markers match (``Warning:``, ``WARNING``, Python
+    ``DeprecationWarning:`` family), not ordinary prose like ``Info: no warning detected``. Mixed progress lines are trimmed
+    from the warning marker onward, each emitted line is bounded to 300 characters, and
+    Blender banners, preference chatter and quit footers are filtered out.
     """
     lines = (output or "").splitlines()
     hits = [i for i, line in enumerate(lines) if line.strip() and _WARNING_RE.search(line)]
@@ -188,14 +209,11 @@ def extract_warnings(output, context=2):
         if not line.strip():
             continue
         if index in hit_set:
-            if _is_noise(line):
-                match = _WARNING_RE.search(line)
-                line = line[match.start():].strip() if match else ""
-                if not line:
-                    continue
-            picked.append(line)
+            formatted = _format_warning_line(line, _WARNING_RE.search(line))
+            if formatted:
+                picked.append(formatted)
         elif not _is_noise(line):
-            picked.append(line)
+            picked.append(_format_warning_line(line))
     return picked
 
 
