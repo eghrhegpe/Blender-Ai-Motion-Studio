@@ -477,7 +477,8 @@ def _tri_witnesses(parts, occ, cell_region, max_per_region=8):
 def analyze_geometry_evidence(parts, resolution=20, sampling="hybrid", connectivity=8,
                               estimate_frame=True, body_axes=None, up_hint=(0, 0, 1),
                               grid_phase=(0.0, 0.0, 0.0), grid_supersample=1,
-                              role_margin=0.0):
+                              role_margin=0.0, return_cell_sets=False,
+                              interval_tolerance=None):
     """Shadow-only multi-evidence geometry probe (never integrated into L2)."""
     if isinstance(parts, dict):
         parts = [parts]
@@ -500,8 +501,9 @@ def analyze_geometry_evidence(parts, resolution=20, sampling="hybrid", connectiv
                 "applicability": "no_interior_or_surface_cells_sampled",
                 "body_frame": frame_info, "grid": None,
                 "regions": [], "relations": [], "witnesses": {}}
+    tolerance = INTERVAL_TOLERANCE_CELLS if interval_tolerance is None else max(0, int(interval_tolerance))
     intervals = _column_intervals(occ["occupied"])
-    groups = _merge_intervals(intervals, connectivity=connectivity)
+    groups = _merge_intervals(intervals, tolerance=tolerance, connectivity=connectivity)
     regions = []
     for rid, g in enumerate(groups):
         cells = _cells_from_intervals(g)
@@ -568,7 +570,8 @@ def analyze_geometry_evidence(parts, resolution=20, sampling="hybrid", connectiv
                  "occupied_cells": len(occ["occupied"]), "resolution": resolution,
                  "sampling": sampling, "connectivity": connectivity,
                  "grid_phase": occ.get("grid_phase", [0.0, 0.0, 0.0]),
-                 "grid_supersample": occ.get("grid_supersample", 1)},
+                 "grid_supersample": occ.get("grid_supersample", 1),
+                 "interval_tolerance": tolerance},
         "primary_bearing_region": None if primary is None else primary["id"],
         "regions": public,
         "relations": relations,
@@ -577,4 +580,8 @@ def analyze_geometry_evidence(parts, resolution=20, sampling="hybrid", connectiv
     if role_margin > 0:
         result["role_margin"] = {"value": round(float(role_margin), 4),
                                  "changed_regions": margin_changed}
+    if return_cell_sets:
+        result["region_cells"] = {str(r["id"]): sorted([list(c) for c in r["cells"]])
+                                  for r in regions}
+        result["region_grid"] = {"lo": list(occ["lo"]), "step": step, "dims": list(dims)}
     return result

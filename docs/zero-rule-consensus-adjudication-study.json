@@ -35,8 +35,8 @@
     "l2_changed_this_round": false
   },
   "tested_code_sha256": {
-    "engine/zero_rule_geometry_evidence.py": "9a1e4cdd3a6a1745d2c30f45899c125c73aee332c73dfd9fa93a4ad8a098d922",
-    "engine/zero_rule_representation_invariance.py": "5a131bfe3daea9912c1694af5840964ce50b15a419d0afad4c0008fda0a8f5bd",
+    "engine/zero_rule_geometry_evidence.py": "06afb124497045726e9545a630c6b9ecc7be769735e5efe5b99b474f16f6d418",
+    "engine/zero_rule_representation_invariance.py": "de76d5b38ac2b3e9e5c9eeadf7350c4cea7c8577e5aca37baa4b14525ec79ba2",
     "engine/zero_rule_mesh_expressions.py": "2bb36f5c4c160b81a431cbea08d00f764bcd190c8c7b09ac0c27f238b340f1d2",
     "engine/zero_rule_multiscale_consensus.py": "a54b2b705a84776195e81516ff0000070b9bc1d99c89c3c62674b540bb9aa2e3",
     "engine/zero_rule_structure_components.py": "6abd5ea3aed89e888bf006745d06b010c1d790c66c939d00586a8d89fd8d884b",
@@ -2163,5 +2163,5 @@
     "single_scale_phase_S_mean": 0.7406,
     "total_elapsed_ms": 288468.1
   },
-  "hash_note": "round18 refresh: added opt-in grid_supersample (default 1 keeps prior sampling behavior; existing tests pass); round19 refresh: added opt-in role_margin default 0; default behavior unchanged and tests pass"
+  "hash_note": "round18 refresh: added opt-in grid_supersample (default 1 keeps prior sampling behavior; existing tests pass); round19 refresh: added opt-in role_margin default 0; default behavior unchanged and tests pass; round20 refresh: added opt-in return_cell_sets/interval_tolerance (default 2, existing behavior) and grid interval_tolerance metadata; default results unchanged and tests pass"
 }

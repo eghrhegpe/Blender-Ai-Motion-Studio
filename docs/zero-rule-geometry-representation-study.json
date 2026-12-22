@@ -35,7 +35,7 @@
     "l2_changed_this_round": false
   },
   "tested_code_sha256": {
-    "engine/zero_rule_geometry_evidence.py": "9a1e4cdd3a6a1745d2c30f45899c125c73aee332c73dfd9fa93a4ad8a098d922",
+    "engine/zero_rule_geometry_evidence.py": "06afb124497045726e9545a630c6b9ecc7be769735e5efe5b99b474f16f6d418",
     "scripts/zero_rule_geometry_representation_study.py": "6307eca86f12d69e6835e9cd0d003c1309441f284c3e7e570ec10fc7a3a91ecc",
     "scripts/zero_rule_geometry_fixtures.py": "a5c0b61a1f5f0e1d91a3dfd6ad2902a35f513a820a2579cde666d0f7a3d0d74f",
     "scripts/zero_rule_study_models.py": "a402c8ed786e16320663a1c97ca0ff11b4d5b8bf326d6d495e4861f91c7cf84d"
@@ -2824,5 +2824,5 @@
       "note": "curved surface is reported unresolved rather than misclassified as a planar bearing surface"
     }
   ],
-  "hash_note": "round18 refresh: added opt-in grid_supersample (default 1 keeps prior sampling behavior; existing tests pass); round19 refresh: added opt-in role_margin default 0; default behavior unchanged and tests pass"
+  "hash_note": "round18 refresh: added opt-in grid_supersample (default 1 keeps prior sampling behavior; existing tests pass); round19 refresh: added opt-in role_margin default 0; default behavior unchanged and tests pass; round20 refresh: added opt-in return_cell_sets/interval_tolerance (default 2, existing behavior) and grid interval_tolerance metadata; default results unchanged and tests pass"
 }
