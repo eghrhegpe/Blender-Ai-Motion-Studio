@@ -647,6 +647,7 @@ class StageCoverageAuditTest(unittest.TestCase):
         "decode-*": ("decode-lesson.mp4", "decode-silent.mp4"),
     }
     DIRECT_STAGE_CODES = {
+        ("static-check", "E_COURSE"),
         ("draft-blender-export", "E_COURSE"),
         ("draft-blender-export", "E_STATE"),
         ("draft-geometry-check", "E_STATE"),
