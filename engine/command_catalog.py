@@ -20,7 +20,7 @@ MODE_EDIT = "编辑"
 MODE_BOTH = "两用"
 
 # Ordered groups used by the rendered quick reference.
-GROUPS = ("原语", "变换", "选择与模式", "编辑", "修改器", "材质、对象与视图")
+GROUPS = ("原语", "变换", "选择与模式", "编辑", "修改器", "材质配色", "材质、对象与视图")
 
 
 def _cmd(name, group, mode, syntax, defaults, note, expect=""):
@@ -158,11 +158,17 @@ CATALOG = (
     _cmd("APPLY", "修改器", MODE_OBJECT, "APPLY", "—",
          "Ctrl+A → 缩放：应用缩放；倒角等修改器前常需要"),
 
-    # ------------------------------------------------------ 材质、对象与视图
-    _cmd("MAT", "材质、对象与视图", MODE_BOTH, "MAT <槽号>", "槽号从 0 起，< 顶层 materials 数（最多 8）",
+    # ------------------------------------------------ 材质配色（新建/设色/指定）
+    _cmd("MATNEW", "材质配色", MODE_OBJECT, "MATNEW <槽号>", "槽号必填，< 顶层 materials 数",
+         "在材质属性点「新建」，命名为 materials[槽号].name；配 MATCOLOR 设色、MAT 指定"),
+    _cmd("MATCOLOR", "材质配色", MODE_OBJECT, "MATCOLOR <槽号>", "槽号必填，< 顶层 materials 数",
+         "点「基础色」→十六进制输入 materials[槽号].color 对应的 #RRGGBB→确认；导出写入 Principled BSDF 基础色"),
+    _cmd("MAT", "材质配色", MODE_BOTH, "MAT <槽号>", "槽号从 0 起，< 顶层 materials 数（最多 8）",
          "给当前选中对象/面指定材质槽"),
-    _cmd("LINKMAT", "材质、对象与视图", MODE_OBJECT, "LINKMAT [槽号]", "默认 1",
+    _cmd("LINKMAT", "材质配色", MODE_OBJECT, "LINKMAT [槽号]", "默认 1",
          "Ctrl+L 关联材质：把当前对象全部分配到指定材质槽"),
+
+    # ------------------------------------------------------ 材质、对象与视图
     _cmd("PICK", "材质、对象与视图", MODE_OBJECT, "PICK <物体名>", "无（必填）",
          "物体模式切换活动物体；后续步骤作用于它"),
     _cmd("WIRE", "材质、对象与视图", MODE_OBJECT, "WIRE", "—",

@@ -3,7 +3,7 @@
 [项目首页](../README.md) · [一轮通过的写课要点](FIRST-PASS.md) · [命令参考](COMMANDS.md) · [文档索引](INDEX.md)
 
 > 当前事实源 · 由 `python scripts/command_quickref.py --write` 从 `engine/command_catalog.py` 生成，勿手改。
-> 本页覆盖引擎全部 65 个动词；写课前读[写课要点](FIRST-PASS.md)、本页和一门最接近的课程源就够，字段全表、历史案例与多步示例见 [COMMANDS.md](COMMANDS.md)。
+> 本页覆盖引擎全部 67 个动词；写课前读[写课要点](FIRST-PASS.md)、本页和一门最接近的课程源就够，字段全表、历史案例与多步示例见 [COMMANDS.md](COMMANDS.md)。
 
 ## 通用口径
 
@@ -98,12 +98,19 @@
 | `MODAPPLY` | 物体 | `MODAPPLY`；— | 应用当前物体的全部修改器；没有修改器直接报错 | — | tshirt-c, tshirt-d |
 | `APPLY` | 物体 | `APPLY`；— | Ctrl+A → 缩放：应用缩放；倒角等修改器前常需要 | — | lamp, nightstand |
 
+## 材质配色
+
+| 命令 | 模式 | 写法 · 默认 | 要点 | 步骤 expect | 例（课程） |
+| --- | --- | --- | --- | --- | --- |
+| `MATNEW` | 物体 | `MATNEW <槽号>`；槽号必填，< 顶层 materials 数 | 在材质属性点「新建」，命名为 materials[槽号].name；配 MATCOLOR 设色、MAT 指定 | — | — |
+| `MATCOLOR` | 物体 | `MATCOLOR <槽号>`；槽号必填，< 顶层 materials 数 | 点「基础色」→十六进制输入 materials[槽号].color 对应的 #RRGGBB→确认；导出写入 Principled BSDF 基础色 | — | — |
+| `MAT` | 两用 | `MAT <槽号>`；槽号从 0 起，< 顶层 materials 数（最多 8） | 给当前选中对象/面指定材质槽 | — | skirt |
+| `LINKMAT` | 物体 | `LINKMAT [槽号]`；默认 1 | Ctrl+L 关联材质：把当前对象全部分配到指定材质槽 | — | skirt |
+
 ## 材质、对象与视图
 
 | 命令 | 模式 | 写法 · 默认 | 要点 | 步骤 expect | 例（课程） |
 | --- | --- | --- | --- | --- | --- |
-| `MAT` | 两用 | `MAT <槽号>`；槽号从 0 起，< 顶层 materials 数（最多 8） | 给当前选中对象/面指定材质槽 | — | skirt |
-| `LINKMAT` | 物体 | `LINKMAT [槽号]`；默认 1 | Ctrl+L 关联材质：把当前对象全部分配到指定材质槽 | — | skirt |
 | `PICK` | 物体 | `PICK <物体名>`；无（必填） | 物体模式切换活动物体；后续步骤作用于它 | — | skirt |
 | `WIRE` | 物体 | `WIRE`；— | Shift+Alt+Z 叠加线框检查 | — | cable-tray, paired-support |
 | `TOP` | 两用 | `TOP`；— | 小键盘 . + 7：聚焦并切顶视图；不写 view 时默认 view:[0,90]（俯视） | — | paired-support, skirt |

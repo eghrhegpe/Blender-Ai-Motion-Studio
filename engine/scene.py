@@ -257,6 +257,17 @@ def compile_step(row,r):
   slot=int(args[0]);name=materials[slot]['name']
   keys=['材质属性',name,'指定']
   hints=hints or ['打开材质属性','选「'+name+'」材质槽','点「指定」']
+ elif op in ('MATNEW','MATCOLOR'):
+  if len(args)!=1 or not args[0].isdigit() or int(args[0])>=len(materials):raise ValueError('invalid command or arguments: '+cmd)
+  slot=int(args[0]);name=materials[slot]['name']
+  hexcode='#%02X%02X%02X'%tuple(round(max(0,min(1,c))*255) for c in materials[slot]['color'])
+  args=[str(slot)]
+  if op=='MATNEW':
+   keys=['材质属性','新建',name]
+   hints=hints or ['打开材质属性','点「新建」','把材质命名为「'+name+'」']
+  else:
+   keys=['基础色',hexcode,'确认']
+   hints=hints or ['点「基础色」色块','十六进制输入 '+hexcode,'确认']
  elif op=='PICK':
   if len(args)!=1:raise ValueError('invalid command or arguments: '+cmd)
   keys=['选择',args[0]]
@@ -417,14 +428,14 @@ for i,st in enumerate(S):
  if st['op']=='CRAD' and (i==0 or S[i-1]['op']!='CIRC'):
   raise ValueError(f"CRAD needs CIRC immediately before it (step {i+1}: {st['title']})")
 editing=False
-free=('G','S','R','TOP','FRONT','MAT','PICK','WIRE','SOLID','SUBLEVEL','BEVMOD','LINKMAT','PIVOT','BEND','MODAPPLY')
+free=('G','S','R','TOP','FRONT','MAT','MATNEW','MATCOLOR','PICK','WIRE','SOLID','SUBLEVEL','BEVMOD','LINKMAT','PIVOT','BEND','MODAPPLY')
 for i,step in enumerate(S):
  op=step['op']
  # TAB..EXIT 成对；G/S/R 两种模式都可用（裙课的编辑模式子集缩放）；TOP/FRONT 只切视角
  step['in_edit']=editing or op=='TAB'
  if (op in edit_ops and op!='TAB')!=editing and op not in free:
   raise ValueError(f'Check edit mode before {op} (step {i+1}: {step["title"]})')
- if op in ('PICK','WIRE','SOLID','SUB','SMOOTH','SUBLEVEL','BEVMOD','LINKMAT','APPLY','BEND','MODAPPLY') and editing:
+ if op in ('PICK','WIRE','SOLID','SUB','SMOOTH','SUBLEVEL','BEVMOD','LINKMAT','APPLY','BEND','MODAPPLY','MATNEW','MATCOLOR') and editing:
   raise ValueError(f'{op} needs Object Mode (step {i+1}: {step["title"]})')
  if op=='TAB':editing=True
  if op in ('EXIT','SPLIT'):editing=False

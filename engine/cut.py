@@ -157,6 +157,28 @@ def shot(t):
    tx(48,y,name,19,dim)
    box(135,y-20,165,40,'#37699d' if j==1 and active>=1 else '#373a41',6)
    tx(217,y,value,20,paper,'mm')
+ if op in ('MATNEW','MATCOLOR') and 0<=active<3:
+  k=int(st['args'][0]);m=L['materials'][k]
+  rgb=tuple(round(max(0,min(1,c))*255) for c in m['color'])
+  hexcode='#%02X%02X%02X'%rgb
+  if op=='MATNEW':
+   box(30,540,330,214,'#1b1d21',9)
+   tx(48,570,'材质属性',20)
+   box(42,592,306,44,'#37699d' if active==1 else '#373a41',6)
+   tx(58,614,'新建材质  +',20,paper)
+   box(42,648,306,44,'#37699d' if active==2 else '#373a41',6)
+   tx(58,670,'名称  '+m['name'],19,paper)
+   box(42,704,306,36,'#2b2e34',5)
+   tx(58,722,'基础色  '+hexcode,18,dim)
+  else:
+   box(30,532,346,224,'#1b1d21',9)
+   tx(48,564,'材质 · '+m['name'],19)
+   tx(48,608,'基础色',18,dim)
+   box(116,590,54,36,tuple(rgb),6)
+   box(182,590,176,36,'#37699d' if active==1 else '#373a41',6)
+   tx(194,608,hexcode if active>=1 else '#......',20,paper)
+   box(42,656,322,44,'#37699d' if active==2 else '#373a41',6)
+   tx(58,678,'确认  '+hexcode,20,paper)
  if op=='CHECKER' and 0<=active<2:
   box(300,150,430,96 if active==0 else 170,'#1b1d21',9)
   tx(318,176,'搜索',17,dim)
