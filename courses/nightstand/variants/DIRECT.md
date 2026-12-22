@@ -1,6 +1,6 @@
 # 床头柜：与办公桌共用一份直建生成器
 
-正式 [48 步床头柜](../../nightstand/nightstand.json) 保持不变。`direct_route.py` 不复制办公桌的代码，而是复用 [courses/_furniture_route.py](../../../_furniture_route.py) 的同一套柜体、顶板、抽屉与装配生成逻辑，仅传入床头柜参数：顶板 48×44×4 cm、柜体 44×40×50 cm、2 抽、无桌腿/后挡板。
+正式 [48 步床头柜](../../nightstand/nightstand.json) 保持不变。`direct_route.py` 不复制办公桌的代码，而是复用 [courses/_furniture_route.py](../../_furniture_route.py) 的同一套柜体、顶板、抽屉与装配生成逻辑，仅传入床头柜参数：顶板 48×44×4 cm、柜体 44×40×50 cm、2 抽、无桌腿/后挡板。
 
 ## 实测对比（Blender 5.2.5 LTS，真实导出）
 
