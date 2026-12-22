@@ -6,6 +6,7 @@ MODAPPLY guard/application. Runs the real Blender exporter + geometry checker.
 """
 import argparse
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -150,6 +151,26 @@ def main():
                 step("PIVOT MEDIAN"), step("R Z 90")],
                 expect={"CurObjMedian": {"size": [2, 2, 2], "center": [3, 3, 4], "tol": 1e-3}}),
         ]
+        # Signed, non-origin rotation around every world axis. Off-axis centers
+        # disambiguate +45 from -45 even when the cube has symmetric extents.
+        for axis_index, axis in enumerate("XYZ"):
+            radial = (axis_index + 1) % 3
+            normal = (axis_index + 2) % 3
+            for mode in ("object", "edit"):
+                for angle in (45, -45):
+                    name = f"Signed{axis}{mode}{'Pos' if angle > 0 else 'Neg'}"
+                    center = [2., 3., 4.]
+                    center[radial] += math.cos(math.radians(angle))
+                    center[normal] += math.sin(math.radians(angle))
+                    steps = [step("ADD", object=name), step(f"G {'XYZ'[radial]} 1")]
+                    if mode == "edit":
+                        steps += [step("TAB"), step("ALL")]
+                    steps += [step("PIVOT CURSOR"), step(f"R {axis} {angle}"),
+                              step("PIVOT MEDIAN")]
+                    if mode == "edit":
+                        steps += [step("EXIT")]
+                    nsteps.append(dict(title=name, steps=steps,
+                                       expect={name: {"center": center, "tol": 1e-3}}))
         write_course(near, dict(title="非原点游标", cursor=[2, 3, 4], chapters=nsteps))
         export_check(args, near)
 

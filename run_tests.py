@@ -115,6 +115,7 @@ GATES = (
     ("test_edits.py", [sys.executable, "tests/test_edits.py"]),
     ("test_topology_ops.py", [sys.executable, "tests/test_topology_ops.py"]),
     ("test_primitives_stress.py", [sys.executable, "tests/test_primitives_stress.py"]),
+    ("test_folding_stand.py", [sys.executable, "tests/test_folding_stand.py"]),
     ("test_tshirt_d.py", [sys.executable, "tests/test_tshirt_d.py"]),
     ("test_native_replay.py", [sys.executable, "tests/test_native_replay.py"]),
     ("test_bow_intent.py", [sys.executable, "tests/test_bow_intent.py"]),
@@ -173,7 +174,7 @@ DOMAIN_RULES = (
     ("render-share", ("engine/share.py", "tests/test_share.py"), ("unit tests", "test_share.py")),
     ("render-runtime", (
         "engine/render.py", "engine/film.py", "engine/page.py"),
-     ("test_docs.py", "unit tests", "test_native_replay.py", "test_course.py")),
+     ("test_docs.py", "unit tests", "test_native_replay.py", "test_course.py", "test_folding_stand.py")),
     ("player-runtime", (
         "engine/viewer.js", "engine/playback.js", "engine/camera.js", "engine/assist.js"),
      ("test_docs.py", "test_site_build.py", "unit tests", "test_course.py", "test_share.py")),
@@ -197,6 +198,8 @@ DOMAIN_RULES = (
     ("course-tshirt", (
         "courses/tshirt-d/**", "tests/test_tshirt_d.py"),
      ("test_docs.py", "unit tests", "test_tshirt_d.py")),
+    ("course-folding-stand", ("courses/folding-stand/**", "tests/test_folding_stand.py"),
+     ("test_docs.py", "unit tests", "test_folding_stand.py")),
     ("course-generic", ("courses/**",), ("test_docs.py", "unit tests", "test_course.py")),
 )
 

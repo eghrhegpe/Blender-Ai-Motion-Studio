@@ -37,7 +37,7 @@
 | [FIRST-PASS.md](FIRST-PASS.md) | 当前手册 | 一轮写课通过的硬口径：原语默认尺寸、`near` 归一化、preview 产物与验证入口 |
 | [COURSE-PACING.md](COURSE-PACING.md) | 发布记录快照 | 各版本发布时的播放时长、帧数与分享素材体积；不代表当前实时指标 |
 | [COURSE-REUSE-AUDIT.md](COURSE-REUSE-AUDIT.md) | 历史快照（`e2c13db`） | 当时 7 门课程的复用审计与契约缺口；新增课程未纳入 |
-| [SEMANTICS-LEDGER.md](SEMANTICS-LEDGER.md) | 当前事实源 | 跨 14 门课程的 15 类几何语义台账：课程 JSON `expect`、判断卡探针、结构契约、器皿契约各覆盖什么、哪些语义仅单课程；由 `tools/semantics_ledger.py --write` 生成 |
+| [SEMANTICS-LEDGER.md](SEMANTICS-LEDGER.md) | 当前事实源 | 跨 15 门课程的 15 类几何语义台账：课程 JSON `expect`、判断卡探针、结构契约、器皿契约各覆盖什么、哪些语义仅单课程；由 `tools/semantics_ledger.py --write` 生成 |
 | [NOVEL-DEFECT-BENCH.md](NOVEL-DEFECT-BENCH.md) | 当前事实源 | 未见过结构缺陷基线：现有验收层对未登记缺陷族的真实 Blender 拦截/存活矩阵与盲区 |
 | [zero-rule-experiment.md](zero-rule-experiment.md) | 当前事实源 | 零规则课程影子语义实验：chair / desk / nightstand 的盲测缺陷、合法变体误报、零声明覆盖率与 PCHIP 边界 |
 | [zero-rule-stress.md](zero-rule-stress.md) | 当前事实源 | 零规则通用语义压力实验：几何/表示不变性、反事实连续变化与不确定性边界 |
@@ -47,6 +47,7 @@
 | [courses/tshirt-b/REPORT.md](../courses/tshirt-b/REPORT.md) | 历史快照 | T 恤 A/B 方案对照、静态审核核验与连续拓扑证据 |
 | [courses/tshirt-b2/REPORT.md](../courses/tshirt-b2/REPORT.md) | 历史快照 | T 恤方案 B2 造型优化（前低后高领、垂袖、`fabric` 材质） |
 | [courses/tshirt-c/REPORT.md](../courses/tshirt-c/REPORT.md) | 历史快照 | T 恤方案 C 建模方法优化与 `PIVOT/BEND/MODAPPLY` 通用原语 |
+| [折叠支架轴心实验](../courses/folding-stand/README.md) | 实验记录 | 三姿态、原生旋转方向与圆弧跟练的可复现验证（非实体铰链） |
 | [courses/goblet/README.md](../courses/goblet/README.md) | 当前事实源 | 高脚花器 FILL 正式版：35 步薄壳路线、几何意图与探针对照 |
 | [courses/goblet/variants/README.md](../courses/goblet/variants/README.md) | 研究资料 | 高脚花器参数化目标实验：13 环剖面目标推导 35 步、基准与正式课程逐字段相等、矮腹变体真实导出与 3 个反例 |
 | [courses/goblet_cavity/README.md](../courses/goblet_cavity/README.md) | 历史基线 | 44 步 cavity 挖腔方案、探针升级与高脚杯/果盘变体实验 |

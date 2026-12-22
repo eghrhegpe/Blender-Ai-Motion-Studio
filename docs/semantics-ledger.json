@@ -15,6 +15,7 @@
       "description": "物体/整体包围盒尺寸与上限",
       "courses": [
         "bow",
+        "folding-stand",
         "goblet",
         "goblet_cavity",
         "lamp",
@@ -31,6 +32,7 @@
       "description": "包围盒中心与平移位置",
       "courses": [
         "bow",
+        "folding-stand",
         "goblet",
         "goblet_cavity",
         "lamp",
@@ -92,6 +94,7 @@
       "label": "闭合与流形拓扑",
       "description": "连通分量、边界环数、Euler、非流形边、亏格/闭合",
       "courses": [
+        "folding-stand",
         "goblet",
         "goblet_cavity",
         "lamp",
@@ -329,6 +332,48 @@
       ],
       "layers": {
         "lesson": [],
+        "step": [],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "folding-stand",
+      "title": "折叠支架·轴心实验",
+      "steps": 24,
+      "chapters": 5,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ]
+      },
+      "missing": [
+        "symmetry",
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "placement",
+          "topology"
+        ],
         "step": [],
         "judgment": [],
         "structure": [],
@@ -916,7 +961,7 @@
     }
   ],
   "summary": {
-    "courses": 14,
+    "courses": 15,
     "semantics": 15,
     "shared_semantics": [
       "envelope",
@@ -958,6 +1003,7 @@
     "layer_courses": {
       "lesson": [
         "bow",
+        "folding-stand",
         "goblet",
         "goblet_cavity",
         "lamp",
@@ -993,7 +1039,7 @@
       ]
     },
     "layer_coverage": {
-      "lesson": 9,
+      "lesson": 10,
       "step": 9,
       "judgment": 2,
       "structure": 3,

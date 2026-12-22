@@ -141,7 +141,8 @@ for i,st in enumerate(S):
   pivot=bpy.context.scene.cursor.location.copy() if bpy.context.scene.tool_settings.transform_pivot_point=='CURSOR' else None
   over=dict(center_override=pivot) if pivot is not None else {}
   if op=='S':ops.transform.resize(value=[val if (axis is None or k in axis) else 1 for k in 'XYZ'],**over)
-  elif op=='R':ops.transform.rotate(value=math.radians(val),orient_axis=axis,orient_type='GLOBAL',**over)
+  # Explicit axis constraint keeps signed global rotation deterministic in background Blender.
+  elif op=='R':ops.transform.rotate(value=math.radians(val),orient_axis=axis,orient_type='GLOBAL',constraint_axis=tuple(k==axis for k in 'XYZ'),**over)
   else:ops.transform.translate(value=[val if axis==k else 0 for k in 'XYZ'])
  else:raise ValueError(f'Unsupported Blender operation at step {i+1}: {op}')
  if op=='TAB':in_edit=True
