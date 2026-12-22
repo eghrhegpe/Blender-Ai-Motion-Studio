@@ -123,6 +123,7 @@ def _geometry(i,q,u,key,surface=True):
   if key is not None:
    # Readers may reuse projections by identity only for immutable cache entries.
    for array in val[1] if surface else val[0]:array.setflags(write=False)
+   if surface:val=(val[0],gpu._certify_rows(val[1]),val[2],val[3])
   _cache_put(cache,key,val)
  return val
 
@@ -209,6 +210,11 @@ def layout(t,a):
 def frame(t,view=None):
  perf.inc('film.frame')
  i,q,a,blobs,objects=data(t);op=S[i]['op'];r=S[i]['chapter'];done=t>=end
+ # Freeze dynamic rows only when a second consumer can reuse packing.
+ magnifier_target=overlay.topo[i]['target'] if op in ('LOOP','BOUNDARY','BEVEL','CLEAR') else None
+ if magnifier_target and not isinstance(a,gpu._FrozenRows):
+  for row in a:row.setflags(write=False)
+  a=gpu._certify_rows(a)
  right,up,eye,zoom,close,origin,vec=layout(t if view is None else view,a)
  finish=ease((t-end)/1.55);gray=np.array([.87,.91,.963]);base=(1-finish)*gray+finish*np.array(L['color'])
  cols=L.get('colors',{})
@@ -217,7 +223,7 @@ def frame(t,view=None):
  edit=info is not None
  selected=0 if done or edit else len(a)
  fabric=L.get('material')=='fabric'
- im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints,mats,fabric=fabric)
+ im=gpu.render(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints,mats,fabric=fabric,reuse_live=True)
  if edit:overlay.paint(im,info,i,q,origin,vec)
  else:
   rec=overlay.topo[i]
@@ -226,12 +232,12 @@ def frame(t,view=None):
    gpu.overlay(im,np.array(rec['v']),np.array(rec['e']),rec['f'],[[],list(range(len(rec['e']))),[]],'EDGE')
   elif rec and rec.get('mode')=='WIRE' and not (op=='CIRC' and q<.85):
    gpu.overlay(im,np.array(rec['v']),np.array(rec['e']),rec['f'],[[],list(range(len(rec['e']))) if not done else [],[]],'EDGE')
- if op in ('LOOP','BOUNDARY','BEVEL','CLEAR') and overlay.topo[i]['target']:
-  target=np.array(overlay.topo[i]['target'])
+ if magnifier_target:
+  target=np.array(magnifier_target)
   off=np.array(vec(*target));scale=6
   perf.inc('film.magnifier')
   crop=(330,270,630,540)
-  detail=gpu.render(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[],None,mats,crop=crop,fabric=fabric)
+  detail=gpu.render(a,right,up,eye,np.array([480,405])-scale*off,zoom*scale,base,0,0,0,[],None,mats,crop=crop,fabric=fabric,reuse_live=True)
   mode,pts,edges,faces,sel=info
   gpu.overlay(detail,pts,edges,faces,sel,mode,crop=crop)
   d=ImageDraw.Draw(im);x,y=np.array(origin)+off

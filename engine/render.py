@@ -42,10 +42,19 @@ with tempfile.TemporaryDirectory(prefix='motion-studio-render-') as temp:
       '-c:a','aac','-b:a','160k','-movflags','+faststart',str(lesson)]
  count=round(total*30)
  stats={} if os.environ.get("MOTION_STUDIO_RENDER_STATS")=="1" else None
+ if stats is not None:
+  perf.reset()
+  viewport_before=viewport.cache_info()
+ # Opt in until full-course timing is verified; GL remains on this thread.
  feed_encoder(cmd,movie_frame,count,
              lambda done: print(f"[render] {done}/{count} frames fed",file=sys.stderr,flush=True),
-             stats=stats)
- if stats is not None:start_remux=time.perf_counter()
+             stats=stats,overlap=os.environ.get("MOTION_STUDIO_ENCODER_OVERLAP")=="1")
+ if stats is not None:
+  stats['operations']=perf.snapshot()
+  viewport_after=viewport.cache_info()
+  stats['viewport_cache']={k:getattr(viewport_after,k)-getattr(viewport_before,k)
+                           for k in ('hits','misses')}
+  start_remux=time.perf_counter()
  silent=local/'silent.mp4'
  subprocess.run(['ffmpeg','-v','error','-y','-i',str(lesson),'-c:v','copy','-an','-movflags','+faststart',str(silent)],check=True)
  publish(lesson,Path('output')/src.stem/'lesson.mp4')

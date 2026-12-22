@@ -3,6 +3,7 @@ import io
 from pathlib import Path
 import subprocess
 import sys
+import threading
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
@@ -52,6 +53,104 @@ class RenderFeedTest(unittest.TestCase):
             feed_frames(lambda n: Frame(), 1, FailedPipe(), progress.append, stats={})
         self.assertEqual(progress, [])
 
+
+    def test_overlapped_writer_keeps_gl_caller_and_order(self):
+        caller = threading.get_ident()
+        started = threading.Event()
+        next_started = threading.Event()
+        output = []
+
+        class Pipe(io.BytesIO):
+            def write(self, data):
+                self_thread = threading.get_ident()
+                self.assertion(self_thread != caller)
+                if data == b"0":
+                    started.set()
+                    self.assertion(next_started.wait(3))
+                output.append(data)
+                return super().write(data)
+
+        pipe = Pipe()
+        pipe.assertion = self.assertTrue
+        process = Mock(stdin=pipe)
+        process.wait.return_value = 0
+        progress = []
+        stats = {}
+
+        def produce(n):
+            self.assertEqual(threading.get_ident(), caller)
+            if n == 1:
+                self.assertTrue(started.wait(3))
+                next_started.set()
+            return memoryview(str(n).encode())
+
+        def notify(done):
+            self.assertEqual(threading.get_ident(), caller)
+            progress.append((done, b"".join(output)))
+
+        with patch.object(render_feed.subprocess, "Popen", return_value=process):
+            render_feed.feed_encoder(["fake"], produce, 5, notify, overlap=True, stats=stats)
+        self.assertEqual(output, [b"0", b"1", b"2", b"3", b"4"])
+        self.assertEqual(progress, [(5, b"01234")])
+        self.assertLessEqual(stats["pipe_pending_peak"], 2)
+        self.assertTrue(pipe.closed)
+        process.wait.assert_called_once_with()
+
+    def test_overlapped_producer_failure_stops_child_before_writer_join(self):
+        fake = [sys.executable, "-c", "import time; time.sleep(5)"]
+        failure = ValueError("failed drawing next frame")
+        writing = threading.Event()
+        original_popen = subprocess.Popen
+        with original_popen(fake, stdin=subprocess.PIPE) as process:
+            stream = process.stdin
+
+            class ObservedPipe:
+                def write(self, data):
+                    writing.set()
+                    return stream.write(data)
+
+                def close(self):
+                    return stream.close()
+
+            process.stdin = ObservedPipe()
+
+            def produce(n):
+                if n == 0:
+                    return memoryview(b"x" * (4 * 1024 * 1024))
+                self.assertTrue(writing.wait(3))
+                raise failure
+
+            try:
+                with patch.object(render_feed.subprocess, "Popen", return_value=process):
+                    with self.assertRaises(ValueError) as error:
+                        render_feed.feed_encoder(fake, produce, 2, lambda _: None, overlap=True)
+                self.assertIs(error.exception, failure)
+                self.assertIsNotNone(process.returncode)
+                self.assertTrue(stream.closed)
+            finally:
+                if process.poll() is None:
+                    process.kill()
+
+    def test_overlapped_writer_error_and_short_write_reap_before_progress(self):
+        for short in (False, True):
+            with self.subTest(short=short):
+                process = Mock()
+                failure = BrokenPipeError("encoder disconnected")
+                if short:
+                    process.stdin.write.return_value = 0
+                else:
+                    process.stdin.write.side_effect = failure
+                progress = []
+                with patch.object(render_feed.subprocess, "Popen", return_value=process):
+                    with self.assertRaises(OSError) as error:
+                        render_feed.feed_encoder(["fake"], lambda _: memoryview(b"rgb"),
+                                                 3, progress.append, overlap=True)
+                if not short:
+                    self.assertIs(error.exception, failure)
+                self.assertEqual(progress, [])
+                process.kill.assert_called_once_with()
+                process.stdin.close.assert_called_once_with()
+                process.wait.assert_called_once_with()
 
     def test_encoder_waits_for_output_after_eof(self):
         with TemporaryDirectory() as directory:

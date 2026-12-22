@@ -1,0 +1,70 @@
+# 文档索引与职责边界
+
+[项目首页](../README.md) · [命令参考](COMMANDS.md) · [架构边界](ARCHITECTURE.md) · [性能显微镜](PERFORMANCE.md) · [贡献指南](../.github/CONTRIBUTING.md)
+
+本页是仓库的文档地图：说明每份文档的**职责、状态和事实源**。写文档、搬文件或改课程前先查这里，避免把命令说明、测试结果和历史报告复制到多处。
+
+## 状态约定
+
+- **当前事实源**：随主线更新；冲突时以它为准。
+- **当前手册**：稳定操作说明或契约，会随代码更新。
+- **历史快照**：记录某一阶段的结果或决策，不随主线更新；不要据此判断当前状态。
+- **历史基线 / 发布记录**：保留对照、变体实验或已发布版本数据，供复现与比较。
+- **原始证据**：Blender / 测试 / 浏览器运行日志，作为证据保留，不手工改写。
+
+## 入口与治理
+
+| 文档 | 状态 | 职责 |
+| --- | --- | --- |
+| [README.md](../README.md) | 当前事实源 | 项目首页：角色入口、看课与写课主流程、构建发布、回归测试、原则与许可；只保留摘要并指向下层文档 |
+| [START.txt](START.txt) | 当前手册 | 30 秒上手：解压离线包、打开课程与继续编辑的最短路径 |
+| [文档索引](INDEX.md) | 当前事实源 | 本页：文档职责、状态与覆盖门禁说明 |
+| [课程工作流 Skill](../.agents/skills/motion-studio-course/SKILL.md) | 当前手册 | AI 编写、预览、构建、验证、打包课程的标准工作流 |
+| [CONTRIBUTING.md](../.github/CONTRIBUTING.md) | 当前手册 | 开发环境、测试层级、性能与视觉变更约束、PR 要求 |
+| [SECURITY.md](../.github/SECURITY.md) | 当前手册 | 漏洞报告方式与支持范围 |
+| [CODE_OF_CONDUCT.md](../.github/CODE_OF_CONDUCT.md) | 当前手册 | 社区行为准则 |
+| [ACCESSIBILITY.md](../.github/ACCESSIBILITY.md) | 当前手册 | 跟练页与离线课程的无障碍约定 |
+| [LICENSE-SCOPE.md](LICENSE-SCOPE.md) | 当前事实源 | 哪些内容按 MIT 授权、哪些课程与媒体不在授权范围 |
+| [SOURCES.md](SOURCES.md) | 当前手册 | 外部素材、字体与参考来源 |
+
+## 课程、命令与证据
+
+| 文档 | 状态 | 职责 |
+| --- | --- | --- |
+| [COMMANDS.md](COMMANDS.md) | 当前手册 | 课程 JSON、`expect` 契约、编辑模式（环切/倒角）、通用原语与蝴蝶结/百褶裙案例的详细命令参考 |
+| [MODELING.md](MODELING.md) | 当前手册 | 写给 AI 的建模提示词与几何意图约定 |
+| [COURSE-PACING.md](COURSE-PACING.md) | 发布记录快照 | 各版本发布时的播放时长、帧数与分享素材体积；不代表当前实时指标 |
+| [COURSE-REUSE-AUDIT.md](COURSE-REUSE-AUDIT.md) | 历史快照（`e2c13db`） | 当时 7 门课程的复用审计与契约缺口；新增课程未纳入 |
+| [courses/tshirt-d/REPORT.md](../courses/tshirt-d/REPORT.md) | 当前事实源 | T 恤正式版 D：49 步方案、拓扑验收、构建/打包/浏览器/原生重放结果 |
+| [courses/tshirt-b/REPORT.md](../courses/tshirt-b/REPORT.md) | 历史快照 | T 恤 A/B 方案对照、静态审核核验与连续拓扑证据 |
+| [courses/tshirt-b2/REPORT.md](../courses/tshirt-b2/REPORT.md) | 历史快照 | T 恤方案 B2 造型优化（前低后高领、垂袖、`fabric` 材质） |
+| [courses/tshirt-c/REPORT.md](../courses/tshirt-c/REPORT.md) | 历史快照 | T 恤方案 C 建模方法优化与 `PIVOT/BEND/MODAPPLY` 通用原语 |
+| [courses/goblet/README.md](../courses/goblet/README.md) | 当前事实源 | 高脚花器 FILL 正式版：35 步薄壳路线、几何意图与探针对照 |
+| [courses/goblet_cavity/README.md](../courses/goblet_cavity/README.md) | 历史基线 | 44 步 cavity 挖腔方案、探针升级与高脚杯/果盘变体实验 |
+| [courses/bow/TRANSFER.md](../courses/bow/TRANSFER.md) | 研究资料 | 燕尾几何迁移盲测；可选研究，不属于课程或门禁 |
+| [workbench/skirt-spike/README.txt](../workbench/skirt-spike/README.txt) | 实验记录 | 百褶裙早期实验草稿说明，不参与构建 |
+| [docs/media/README.md](media/README.md) | 当前手册 | 仓库内媒体文件的用途与引用约束 |
+| `courses/tshirt-{b2,c,d}/evidence/*.txt` | 原始证据 | 各阶段真实运行的测试、审计、浏览器与重放日志；由课程报告引用，不单独维护 |
+
+## 工程与交接
+
+| 文档 | 状态 | 职责 |
+| --- | --- | --- |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | 当前事实源 | 引擎分层、模块边界、课程源与产物边界 |
+| [PERFORMANCE.md](PERFORMANCE.md) | 当前手册 | 性能显微镜当前契约、计数器、L0/L1 运行方式与未解决风险 |
+| [PERFORMANCE-LOG.md](PERFORMANCE-LOG.md) | 历史快照（2026-12-22） | 性能优化动机、多轮实测记录与真实裙课案例；新实测按日期追加到末尾 |
+| [GEO_HARDENING.md](GEO_HARDENING.md) | 变更交接快照 | 几何证据系统通用化 A/B/C 三路：共享 L1/L2 测量引擎、跨课程自动变异、阈值无关口沿分类与体积采样实验 |
+| [TOPOLOGY_OPS_HANDOFF.md](TOPOLOGY_OPS_HANDOFF.md) | 变更交接快照 | `FILL` / `DELETE_FACE`、cage 分格与验收收口的变更记录和当轮验证 |
+| [CLOUD_DEV.md](CLOUD_DEV.md) | 云主机交接快照 | 固定路径、SSH 密钥、已装工具、常用命令、环境变量与迁移记录 |
+| [SITE.md](SITE.md) | 当前手册 | 静态站生成、文档白名单、导航与发布流程 |
+| [RELEASE-CI.md](RELEASE-CI.md) | 当前手册 | 线上课程构建与发布：自托管 runner、Release 资产、`releases.index.json` 与不重建判据 |
+| [LEARNING-SITE.md](LEARNING-SITE.md) | 当前手册 | 教学门户综合设计：六入口信息架构、页面规格、视觉 token、数据契约与存储/缓存分层 |
+
+## 维护约定
+
+1. **单一事实源**：当前命令写 [COMMANDS.md](COMMANDS.md)（`tests/test_docs.py` 校验它覆盖所有课程源用到的命令），当前性能契约写 [PERFORMANCE.md](PERFORMANCE.md)，历史实测写 [PERFORMANCE-LOG.md](PERFORMANCE-LOG.md)，单门课的验收以对应课程 `REPORT.md` / `README.md` 为准。
+2. **新增文档先定状态**：在本页补一行并链接新文档，状态单元格只用「当前事实源 / 当前手册 / 历史快照 / 历史基线 / …快照 / 研究资料 / 实验记录 / 原始证据」这类生命周期标签；标为历史/快照/基线的文档必须在开头 15 行内放一条含「历史 / 快照 / 基线」字样的状态 blockquote，避免被误读为当前结论。
+3. **覆盖与一致性门禁**：`tests/test_docs.py` 要求本页链接仓库内所有受跟踪的 `.md` 文档以及非证据类 `.txt` 文档，并检查：文档内相对链接与标题锚点、README 回链与入口、每份文档至少有一条入链（例外加入 `ORPHAN_ALLOW`）、`site.json` 公开文档存在且在本页有索引、当前手册代码块中的脚本路径存在（历史文档里的旧路径只报告不失败）、历史文档状态标记、以及 [COMMANDS.md](COMMANDS.md) 覆盖全部课程源命令。
+4. **只报告不阻断的信号**：`tests/test_docs.py` 每次运行都会在 stderr 打印重复内容文件组（SHA-256 相同，例如多份相同的证据日志）、超过 250 行的文档和历史文档里未命中的脚本路径；这些只作体检提示，不设行数硬门禁，也不据此删除证据。
+5. **原始证据不改写**：`courses/tshirt-{b2,c,d}/evidence/*.txt` 保留原始运行输出；若结论变化，由对应课程报告说明，不在日志里补写新结论。
+6. **写文档前先查**：优先改已有文档；需要拆页时同步更新本页、`site.json`（若需公开）、`tests/test_docs.py` 的元组与 README 入口。

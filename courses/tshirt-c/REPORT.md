@@ -1,5 +1,7 @@
 # T 恤方案 C：建模方法优化与通用原语对照报告
 
+> **历史快照**：记录方案 C 的建模方法与通用原语对照；当前正式版是 [T 恤正式版 D 报告](../tshirt-d/REPORT.md)，后续以 D 报告为准。课程源仍在仓库但不进学员课程库（`catalog.json` 中 `hidden: true`）。
+
 > 独立分支 `course-tshirt-c`，基于 `course-tshirt-contract`（2e8c3eb，已合并最新 `origin/master` 7d5ec5d、通用 `topology` 验收与 `FACE near` 点击目标修复）。几何基线为方案 B；造型优化在独立分支 `course-tshirt-b2`，本轮不混入 C。
 
 ## 1. 结论
@@ -64,7 +66,7 @@ C 相对 B：步数 −26.3%，暂停点 −43.7%，数值字符 −48.0%，手�
   - HUD 截图：`evidence/web_bend.png`、`evidence/web_del.png`。注：完整 build 未跑，浏览器测试用 30 fps 黑色占位 `lesson.mp4`；真实 MP4 解码未验证。
 - **B2 网页**：64 步页面 + `FACE/DEL/MIRROR` 3 项 HUD 核对 + `test_viewer_keyboard.py` 通过（证据在 B2 分支 `evidence/`）。
 
-### 性能探针（`perf_probe.py`，最新合并引擎）
+### 性能探针（`perf/perf_probe.py`，最新合并引擎）
 
 - L0：2.37 s，全部确定性操作计数契约通过，0 violation；`history.scan_steps` 斜率 0.557，`film.data`/`gpu.render` 计数与基线一致；未发现新增操作引入额外全局扫描、重复计算或快照解析。
 - L1：8 个探针全部 ok 且在预算内（P01 0.97/3 s，P02 1.17/4 s，P03 0.97/4 s，P04 1.22/5 s，P05 1.57/8 s，P06 1.77/8 s，P07 1.62/10 s，P08 4.18/8 s）。P07（50,688 行快照）净渲染 5.72 ms；P08 扫描计数 `427/787/1267/1747` 仍与基线一致。
@@ -84,7 +86,7 @@ C 相对 B：步数 −26.3%，暂停点 −43.7%，数值字符 −48.0%，手�
 ```bash
 cd /home/user/motion-studio-tshirt-c
 python studio.py preview tshirt-c --blender /home/user/blender-5.2.5-linux-x64/blender
-python perf_probe.py --json /tmp/perf_c.json
+python perf/perf_probe.py --json /tmp/perf_c.json
 python run_tests.py --keep-going --blender /home/user/blender-5.2.5-linux-x64/blender
 ```
 

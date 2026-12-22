@@ -1,5 +1,7 @@
 # 高脚花器（courses/goblet_cavity）
 
+> **历史基线（参考）**：正式花器课程为 [FILL 正式版](../goblet/README.md)；本页保留 44 步 cavity 挖腔基线与变体实验，不再作为当前主线课程。
+
 **一条剖面塑出脚、梗与杯身。** 44 步、5 章、1 个物体（`高脚花器`）、228 个暂停点；只使用现有命令，零引擎改动。
 
 本课不从线框圆环一路挤出再实体化，而是先用实体圆柱起形，环切后逐圈调整高度与半径得到外轮廓，再对顶面做内插与挤出，把杯腔挖进杯身。整个过程控制的是**外轮廓环线 + 内腔环线**，所以改变几组环线高度与半径就能迁移到高脚杯、高脚果盘。
@@ -135,7 +137,7 @@ python tests/test_goblet_variants.py                       # 两变体端到端 
 
 ```sh
 python courses/goblet_cavity/variants/make_variants.py
-python test_goblet_variants.py     # 两变体 export → check.py → probe → 契约 → 原生回放签名，约 32 秒
+python tests/test_goblet_variants.py     # 两变体 export → check.py → probe → 契约 → 原生回放签名，约 32 秒
 # 也可手工把 <name>/probe.json 放到同一目录，再跑 verify_variants.py <目录>
 ```
 

@@ -670,8 +670,8 @@ def check_l0(results, contracts):
     return violations
 
 
-COUNTER_KEYS = ["gpu.render", "gpu.mesh_upload", "gpu.mat_upload", "gpu.fullscreen_draw",
-                "gpu.material_data", "gpu.readback", "gpu.overlay", "gpu.overlay_readback",
+COUNTER_KEYS = ["gpu.render", "gpu.mesh_pack", "gpu.mesh_pack_hit", "gpu.fullscreen_cache_hit", "gpu.mesh_upload", "gpu.mat_upload", "gpu.fullscreen_draw",
+                "gpu.material_data", "gpu.readback", "gpu.overlay", "gpu.overlay_readback", "gpu.overlay_cache_hit", "gpu.overlay_resize",
                 "font.load", "film.data", "film.frame", "film.magnifier", "film.cage",
                 "cut.shot", "cut.hero", "history.scan_steps", "snapshot.file_parse", "ir.sample"]
 

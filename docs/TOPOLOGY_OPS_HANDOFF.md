@@ -5,6 +5,8 @@
 > **状态：A/B/C 三路已合入 `master` 并推送到 `origin/master`。** 当前关键提交：A `5f73f4a`（合入 `508daae`）；B `7944345`（合入 `105aa28`，测试路径修正 `3159891`）；C `1b0717f`；此前 `engine-topology-ops` 实验分支 `81b100e` 保留作对照，不删除。
 > 正式课程：`courses/lamp` 为台灯 V3（44 步）；`courses/goblet` 为高脚花器 FILL 版（35 步）；`courses/goblet_cavity` 保留 44 步 cavity 基线。V2 闭底灯罩保留为错误结构回归基准。
 
+> **变更交接快照**：记录 FILL / DELETE_FACE、cage 分格与验收收口阶段的状态；当前稳定边界见 [ARCHITECTURE.md](ARCHITECTURE.md)，性能契约见 [PERFORMANCE.md](PERFORMANCE.md)，历史实测见 [PERFORMANCE-LOG.md](PERFORMANCE-LOG.md)。
+
 ## 1. 为什么做
 
 高脚花器需要把开放底环封起来，蘑菇台灯需要把灯罩底面打开，两门课卡在同一个根因：引擎能挤出、细分、实体化，却缺少“选边界 → 填面”和“只删面、保留边环”的基础拓扑编辑能力。按维护者裁定，解除“零引擎改动”，只补两个通用原语（`FILL`、`DELETE_FACE`），不新增课程专用命令；`MERGE_CENTER`（P1）与 `BRIDGE`（P2）暂不实现。

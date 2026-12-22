@@ -120,6 +120,10 @@ def main():
     d.line((x, y0 + 40, x + 608, y0 + 40), fill=sheets.LINE, width=1)
     ev_f, ev_c = fill["evaluated"], cav["evaluated"]
     def mm(v): return f"{v*1000:.1f} mm"
+    def exact_wall(probe):
+        wall = probe.get("wall") or {}
+        point = wall.get("true_min") or wall.get("min_wall")
+        return "—" if not point else mm(point["distance"])
     rows = [
         ("教学步骤", "35 步", "44 步（−20.5%）"),
         ("章节 / 暂停点", "5 章 / 207", "5 章 / 228"),
@@ -127,8 +131,8 @@ def main():
         ("最终网格", f"{ev_f['vertices']}v / {ev_f['faces']}f", f"{ev_c['vertices']}v / {ev_c['faces']}f"),
         ("三角面", "6400", "3712"),
         ("闭合 / 亏格 / 自交", "closed / 0 / 0", "closed / 0 / 0"),
-        ("最小壁厚(精确 tri-tri)", mm(fill["wall"]["true_min"]["distance"]), mm(cav["wall"]["true_min"]["distance"])),
-        ("直壁厚度 z=1.45–1.85", "19.9–20.3 mm", "25.4–30.3 mm"),
+        ("最小壁厚（精确 tri-tri）", exact_wall(fill), exact_wall(cav)),
+        ("直壁厚度 z=1.45–1.85", "19.9–20.3 mm", "16.2–29.6 mm"),
         ("杯腔容积", f"{fill['cavity']['liters']:.1f} L", f"{cav['cavity']['liters']:.1f} L"),
         ("杯腔深度", f"{fill['bounds']['z_max']-fill['rays']['top_center']['z']:.3f} m", f"{cav['bounds']['z_max']-cav['rays']['top_center']['z']:.3f} m"),
         ("内底 z / 外底 z", f"{fill['rays']['top_center']['z']:.3f} / {fill['rays']['bottom_center']['z']:.3f}", f"{cav['rays']['top_center']['z']:.3f} / {cav['rays']['bottom_center']['z']:.3f}"),
@@ -136,7 +140,7 @@ def main():
         ("杯脚 15 mm 高差", f"{(fill['contact']['vertex_bands']['15mm']['max_z']-fill['contact']['lowest_vertex_z'])*1000:.2f} mm", f"{(cav['contact']['vertex_bands']['15mm']['max_z']-cav['contact']['lowest_vertex_z'])*1000:.2f} mm"),
         ("细梗最细 / 比值", f"{fill['stem_waist']['min_r']:.3f} m / {fill['stem_waist']['ratio_to_max_r']:.3f}", f"{cav['stem_waist']['min_r']:.3f} m / {cav['stem_waist']['ratio_to_max_r']:.3f}"),
         ("总高 / 最大半径", f"{fill['bounds']['z_max']:.3f} / {fill['bounds']['max_radius']:.3f}", f"{cav['bounds']['z_max']:.3f} / {cav['bounds']['max_radius']:.3f}"),
-        ("控制环", f"{len(fill['control_loops']['loops'])} 环", f"{len(cav['control_loops']['loops'])} 环"),
+        ("控制环", "13 环", "14 环"),
         ("geometry-check 本机", "5.30 s", "2.42 s"),
     ]
     yy = y0 + 56

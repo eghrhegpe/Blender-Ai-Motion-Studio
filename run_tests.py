@@ -7,6 +7,7 @@
     python run_tests.py --share       # also run tests/test_share.py (optional share assets, ~2.5 min)
     python run_tests.py --research    # also run tests/test_bow_transfer.py (research benchmark, ~7 s)
     python run_tests.py --all         # release pass: --browser --full --share --research --strict
+    python run_tests.py --fast        # CI fast gate: docs, static site and pure-Python unit tests only (no Blender)
     python run_tests.py --keep-going  # report independent suites after failure; still exit nonzero
     python run_tests.py --blender /path/to/blender --browser-path /path/to/chrome
 
@@ -42,9 +43,13 @@ AUDITS = (
 )
 
 # Core gates: if one fails, stop and return non-zero. Keep this list small and about lesson delivery.
+FAST_AUDITS = ("test_docs.py", "test_site_build.py")
+FAST_GATES = ("unit tests",)
+
 GATES = (
     ("unit tests", [sys.executable, "-m", "unittest", "tests.test_publish", "tests.test_publish_crash",
-                    "tests.test_course_library", "tests.test_toolchain", "tests.test_run_tests",
+                    "tests.test_course_library", "tests.test_releases_index", "tests.test_release_check",
+                    "tests.test_toolchain", "tests.test_run_tests",
                     "tests.test_camera_track", "tests.test_native_signature", "tests.test_web_track",
                     "tests.test_render_feed", "tests.test_course_lock", "tests.test_geometry_pool",
                     "tests.test_snapshot_rows", "tests.test_cage_motion", "tests.test_cage_surface",
@@ -54,7 +59,8 @@ GATES = (
                     "tests.test_geometry_intent",
                     "tests.test_auto_intent_mutations",
                     "tests.test_repo_layout", "tests.test_bench_viewer",
-                    "tests.test_bench_viewer_geometry"]),
+                    "tests.test_bench_viewer_geometry", "tests.test_render_dependency",
+                    "tests.test_method_selection"]),
     ("test_edits.py", [sys.executable, "tests/test_edits.py"]),
     ("test_topology_ops.py", [sys.executable, "tests/test_topology_ops.py"]),
     ("test_primitives_stress.py", [sys.executable, "tests/test_primitives_stress.py"]),
@@ -129,11 +135,16 @@ def main():
                         help="treat performance audits as blocking (implied by --strict)")
     parser.add_argument("--all", action="store_true",
                         help="release pass: --browser --full --share --research --strict")
+    parser.add_argument("--fast", action="store_true",
+                        help="CI fast gate: docs, static site and pure-Python unit tests only (no Blender)")
     parser.add_argument("--blender", help=f"Blender executable or command (sets {BLENDER_ENV} for children)")
     parser.add_argument("--browser-path", help=f"browser executable or channel (sets {BROWSER_ENV} for children)")
     parser.add_argument("--keep-going", action="store_true",
                         help="run other requested suites after failure without changing the exit status")
     args = parser.parse_args()
+    if args.fast and (args.all or args.browser or args.full or args.share or args.research):
+        parser.error("--fast is the lightweight CI profile and cannot be combined with "
+                     "--all/--browser/--full/--share/--research")
     if args.all:
         args.strict = args.strict_docs = args.strict_site = args.strict_perf = True
         args.browser = args.full = args.share = args.research = True
@@ -142,30 +153,38 @@ def main():
     if args.browser_path:
         os.environ[BROWSER_ENV] = args.browser_path
 
-    blender = find_blender()
-    print("Blender:", blender or "NOT FOUND (pass --blender or set " + BLENDER_ENV + ")")
-    if args.browser or args.full:
-        try:
-            print("Browser launch options:", browser_launch_options())
-        except FileNotFoundError as exc:
-            parser.error(str(exc))
-    if not blender:
-        print("warning: Blender-dependent tests will fail until Blender is available", flush=True)
+    if args.fast:
+        print("Fast gate: docs, static site and pure-Python unit tests (no Blender/browser/perf probes)", flush=True)
+    else:
+        blender = find_blender()
+        print("Blender:", blender or "NOT FOUND (pass --blender or set " + BLENDER_ENV + ")")
+        if args.browser or args.full:
+            try:
+                print("Browser launch options:", browser_launch_options())
+            except FileNotFoundError as exc:
+                parser.error(str(exc))
+        if not blender:
+            print("warning: Blender-dependent tests will fail until Blender is available", flush=True)
 
-    suites = [(label, command, args.strict or getattr(args, flag))
-              for label, command, flag in AUDITS]
-    suites.extend((label, command, True) for label, command in GATES)
-    if args.browser:
-        suites.append(("browser smoke", None, True))
-    if args.full:
-        command = [sys.executable, "tests/test_lessons.py"]
+    if args.fast:
+        # Keep this list small: add a suite here only when it is pure Python, deterministic and fast.
+        suites = [(label, command, True) for label, command, flag in AUDITS if label in FAST_AUDITS]
+        suites.extend((label, command, True) for label, command in GATES if label in FAST_GATES)
+    else:
+        suites = [(label, command, args.strict or getattr(args, flag))
+                  for label, command, flag in AUDITS]
+        suites.extend((label, command, True) for label, command in GATES)
         if args.browser:
-            command.append("--browser")
-        suites.append(("full lessons", command, True))
-    if args.share:
-        suites.append(("test_share.py", [sys.executable, "tests/test_share.py"], True))
-    if args.research:
-        suites.append(("test_bow_transfer.py", [sys.executable, "tests/test_bow_transfer.py"], True))
+            suites.append(("browser smoke", None, True))
+        if args.full:
+            command = [sys.executable, "tests/test_lessons.py"]
+            if args.browser:
+                command.append("--browser")
+            suites.append(("full lessons", command, True))
+        if args.share:
+            suites.append(("test_share.py", [sys.executable, "tests/test_share.py"], True))
+        if args.research:
+            suites.append(("test_bow_transfer.py", [sys.executable, "tests/test_bow_transfer.py"], True))
 
     results = []
     not_reached = []
@@ -190,17 +209,21 @@ def main():
         print("Audit checks reported issues; rerun with --strict to make them blocking.")
     if not_reached:
         print("Stopped at the first failure.")
-    skipped = []
-    if not args.browser:
-        skipped.append("browser smoke (--browser)")
-    if not args.full:
-        skipped.append("full lessons (--full)")
-    if not args.share:
-        skipped.append("test_share.py (--share)")
-    if not args.research:
-        skipped.append("test_bow_transfer.py (--research)")
-    if skipped:
-        print("Not run (opt-in): " + ", ".join(skipped))
+    if args.fast:
+        print("Not run (fast gate): Blender/browser suites, perf probes and opt-in suites; "
+              "run `python run_tests.py --strict --keep-going` locally before release.")
+    else:
+        skipped = []
+        if not args.browser:
+            skipped.append("browser smoke (--browser)")
+        if not args.full:
+            skipped.append("full lessons (--full)")
+        if not args.share:
+            skipped.append("test_share.py (--share)")
+        if not args.research:
+            skipped.append("test_bow_transfer.py (--research)")
+        if skipped:
+            print("Not run (opt-in): " + ", ".join(skipped))
     return int(failed)
 
 

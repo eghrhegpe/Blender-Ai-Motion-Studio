@@ -1,0 +1,125 @@
+name: Course release (self-hosted)
+
+# Online build + publish for one course, run by hand on a self-hosted runner (the cloud host that
+# already has Blender / FFmpeg / Node / CJK fonts). Produces:
+#   1. GitHub Release  tag course-<course>-<version>, assets = top-level files of releases/<course>-<version>/
+#   2. releases.index.json  (committed back to master, retried with "reset + re-add" so concurrent
+#      pushes never leave a merge conflict behind)
+#   3. Pages rebuilds automatically from the new manifest (see pages.yml).
+# Before the (slow) build, scripts/release_check.py prints whether the current tree already matches
+# an existing receipt, so an already-built input identity is visible in the log.
+#
+# One-time setup on the runner host (details in docs/RELEASE-CI.md):
+#   - install a repository-level self-hosted runner with labels: self-hosted, linux
+#   - make `python3` (3.12+), `blender`, `ffmpeg`, `node`, `gh` and a CJK font available to the runner service
+#   - the workflow token needs `contents: write` (declared below); if master is protected, allow
+#     github-actions[bot] to push or relax the rule for this flow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      course:
+        description: "Course id (courses/<id>/<id>.json)"
+        required: true
+      version:
+        description: "Release version, e.g. V2 or V2.1 (new for this course)"
+        required: true
+      share:
+        description: "Also render optional share derivatives"
+        type: choice
+        default: none
+        options: [none, all, gif, vertical]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: course-release-${{ inputs.course }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 180
+    env:
+      COURSE: ${{ inputs.course }}
+      VERSION: ${{ inputs.version }}
+      SHARE: ${{ inputs.share }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate inputs and show reuse check
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$COURSE" in
+            ""|*[!a-z0-9-]*) echo "invalid course id: $COURSE"; exit 1 ;;
+          esac
+          [[ "$VERSION" =~ ^V[0-9]+(\.[0-9]+)*$ ]] || { echo "invalid version: $VERSION"; exit 1; }
+          test -f "courses/$COURSE/$COURSE.json" || { echo "no course source for $COURSE"; exit 1; }
+          python3 scripts/release_check.py "$COURSE"
+
+      - name: Build course
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$SHARE" = "none" ]; then
+            python3 studio.py build "$COURSE"
+          else
+            python3 studio.py build "$COURSE" --share "$SHARE"
+          fi
+
+      - name: Pack release
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 studio.py pack "$COURSE" --version "$VERSION" --dest "$GITHUB_WORKSPACE/releases"
+          test -f "releases/$COURSE-$VERSION/build-inputs.json"
+          test -f "releases/$COURSE-$VERSION/$COURSE-$VERSION-offline.zip"
+
+      - name: Publish GitHub Release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="course-$COURSE-$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG already exists; pick a new version or delete the release first"
+            exit 1
+          fi
+          mapfile -t ASSETS < <(find "releases/$COURSE-$VERSION" -maxdepth 1 -type f | sort)
+          printf 'uploading %s files to %s\n' "${#ASSETS[@]}" "$TAG"
+          gh release create "$TAG" "${ASSETS[@]}" \
+            --title "$COURSE $VERSION" \
+            --notes "Motion Studio course $COURSE $VERSION — built and packed by .github/workflows/course-release.yml on a self-hosted runner. Download the offline ZIP, unzip it and open index.html. Build inputs are recorded in build-inputs.json."
+
+      - name: Register release in releases.index.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Re-apply on the latest master every attempt: the manifest is derived data, so a
+          # concurrent registration never needs a merge — reset, regenerate, commit, push.
+          for attempt in 1 2 3 4 5; do
+            git fetch origin master
+            git reset --hard origin/master
+            python3 scripts/releases_index.py add \
+              --course "$COURSE" --version "$VERSION" --repo "$GITHUB_REPOSITORY" \
+              --folder "releases/$COURSE-$VERSION" --replace
+            git add releases.index.json
+            if git diff --cached --quiet; then
+              echo "releases.index.json already up to date"
+              exit 0
+            fi
+            git commit -m "Register release $COURSE $VERSION in releases.index.json"
+            if git push origin HEAD:master; then
+              echo "registered course-$COURSE-$VERSION; Pages will redeploy on the next push"
+              exit 0
+            fi
+            sleep $((attempt * 3))
+          done
+          echo "could not push releases.index.json after 5 attempts; re-run this workflow (assets are already on the Release)"
+          exit 1

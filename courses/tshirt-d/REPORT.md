@@ -179,7 +179,17 @@ rm -rf /tmp/tshirt-d-replay && /home/user/blender-5.2.5-linux-x64/blender -b -t 
 /opt/python3.12/bin/python perf/perf_probe.py --json courses/tshirt-d/evidence/perf_probe.json
 ```
 
-## 10. 提交记录
+## 10. 方法选型判断逻辑（教学补充）
+
+前文证明了“怎么做出这件 T 恤”，本节补“为什么选整体弯曲，以及什么时候不选”。内容不是一段说明文字，而是可对账的结构化来源：[`selection.json`](selection.json)（与课程 JSON 同目录，避免改动课程源与既有成片/离线包回执）。
+
+- **判断顺序**：目标形态能否用少数全局参数从平面裁片整体得到 → 整体弯曲；必须逐列精确匹配实测数据 → 逐列搬点；边界本身是反复调参的设计曲线 → 曲线建模；形变主要由物理力决定 → 布料模拟（只作造型参考，不产出最终拓扑）。
+- **方法对照**：整体弯曲（`tshirt-d`，推荐）、逐列搬点（`tshirt-b`，对照基线）、曲线建模与布料模拟（仓库内无对照课程，只写适用边界与失效信号，不列实测数字）。
+- **数字不手抄**：步数、数值输入字符（命令里的数字字符数）、手动选点（`VERT` 步数 / 顶点目标数）由 `scripts/course_library.py` 的 `selection_stats` 从各课程 JSON 实时统计，在静态站课程页 `#method-selection` 渲染（`scripts/site_build.py`）；`selection.json` 进入站点构建回执 `site-manifest.json` 的 `inputs`。
+- **门禁**：`tests/test_method_selection.py`（已加入 `run_tests.py` 单元门禁与 CI fast gate）校验：来源结构完整、推荐方法指向本课、每条“仓库对照课程”的论断锚定到真实命令（D 有 `BEND Z 180` + `PIVOT CURSOR`、第 2 章无 `VERT`；B 无 `BEND` 且 `VERT` 显著更多；C 同属弯曲方法）、B2/C/D 的 `evidence/metrics.json` 与课程源重算一致（B 的历史 57 步基线 `1d5b7b2` 不在比对范围）、课程页实际渲染出这些数字与可见课程链接、坏文件 fail closed。
+- **边界面**：本次只改教学来源、静态站课程页与测试，未改动 `tshirt-d.json`、成片视频、跟练页与 V4 离线包回执；视频内不出现该段文字。
+
+## 11. 提交记录
 
 - `77ee16a`：合并最新 `origin/master`（4a2448b）并解决 README/engine 冲突，保留 `DEL`+`FILL`+`DELETE_FACE`、`topology`+`modifiers`/`rays`、fabric/原语能力。
 - `2709b5a`：带入 B 路原语硬化测试 `tests/test_primitives_stress.py`。
@@ -194,7 +204,7 @@ rm -rf /tmp/tshirt-d-replay && /home/user/blender-5.2.5-linux-x64/blender -b -t 
 - 本报告、README、工具与最终证据提交为本分支最终提交（合入 `origin/master` 后见远端提交历史）。
 - 本报告、README、工具与最终证据提交为本分支最终提交（合入 `origin/master` 后见远端提交历史）。
 
-## 11. 未解决风险
+## 12. 未解决风险
 
 1. **D 与 B2 存在 0.25 mm 级表面差**：来自按预算将数值字面量裁剪到 3–4 位小数（`0.4398`、`0.571`），拓扑、开口、厚度与轮廓一致；如课程未来要求与 B2 位级一致，可恢复 6 位小数但数值字符会超出 140 预算。
 2. **工程验证边界**：BEND/PIVOT/MODAPPLY 压力测试与 D 回放均通过 Blender 后台 API/全新进程验证，不等于人工 GUI 逐键操作录屏；真实课程拍屏验收仍建议抽查 `. → 3D 游标`、修改器面板与 `Ctrl+A → 应用修改器` 的界面文案。
