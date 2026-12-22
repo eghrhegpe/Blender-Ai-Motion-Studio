@@ -1,8 +1,10 @@
 """Runner coverage without Blender: inject results at the suite boundary."""
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
+import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -127,3 +129,69 @@ class RunnerTests(unittest.TestCase):
             with self.subTest(flag=flag):
                 with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
                     self.exercise(("--geometry", flag))
+
+    def test_change_domains_map_to_scoped_suites(self):
+        docs = run_tests.select_domains(["README.md", "courses/goblet/README.md"])
+        self.assertEqual(docs["labels"], ["test_docs.py"])
+        self.assertFalse(docs["escalated_full_gate"])
+
+        site = run_tests.select_domains(["scripts/site_build.py"])
+        self.assertEqual(site["labels"], ["test_docs.py", "test_site_build.py"])
+
+        geometry_test = run_tests.select_domains(["tests/test_vessel_stress_generalization.py"])
+        self.assertEqual(geometry_test["labels"],
+                         ["test_docs.py", "test_site_build.py", "unit tests"])
+
+        vessel = run_tests.select_domains(["engine/vessel_geometry.py"])
+        self.assertIn("unit tests", vessel["labels"])
+        self.assertIn("test_goblet_intent.py", vessel["labels"])
+        self.assertIn("test_goblet_mutations.py", vessel["labels"])
+        self.assertIn("test_goblet_variants.py", vessel["labels"])
+        self.assertFalse(vessel["escalated_full_gate"])
+
+        share = run_tests.select_domains(["engine/share.py"])
+        self.assertEqual(share["labels"], ["unit tests", "test_share.py"])
+
+        shared = run_tests.select_domains(["engine/geometry_math.py"])
+        self.assertTrue(shared["escalated_full_gate"])
+        self.assertEqual(shared["labels"], list(run_tests.FULL_LABELS))
+
+        unknown = run_tests.select_domains(["mystery/new-file.bin"])
+        self.assertTrue(unknown["escalated_full_gate"])
+        self.assertEqual(unknown["unmatched"], ["mystery/new-file.bin"])
+
+    def test_changed_gate_plan_and_execution_with_evidence(self):
+        with patch.object(run_tests, "collect_changed_paths", return_value=["README.md"]):
+            rc, calls, out = self.exercise(("--changed", "base", "--plan"))
+        self.assertEqual(rc, 0)
+        self.assertEqual(calls, [])
+        self.assertIn("Domains: docs", out)
+        self.assertIn("Selected suites: test_docs.py", out)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = Path(tmp) / "evidence.json"
+            with patch.object(run_tests, "collect_changed_paths", return_value=["README.md"]):
+                rc, calls, out = self.exercise(("--changed", "base", "--evidence", str(evidence)))
+            self.assertEqual(rc, 0)
+            self.assertEqual(calls, [("test_docs.py", True)])
+            record = json.loads(evidence.read_text(encoding="utf-8"))
+            self.assertEqual(record["mode"], "changed")
+            self.assertEqual(record["base"], "base")
+            self.assertEqual(record["changed_files"], ["README.md"])
+            self.assertEqual(record["domains"], ["docs"])
+            self.assertEqual(record["suites"][0]["label"], "test_docs.py")
+            self.assertEqual(record["suites"][0]["status"], "pass")
+            self.assertEqual(record["result"], "pass")
+
+        with patch.object(run_tests, "collect_changed_paths", return_value=["engine/geometry_math.py"]):
+            rc, calls, out = self.exercise(("--changed", "base", "--keep-going",
+                                             "--evidence", str(Path(tempfile.gettempdir()) / "unused.json")))
+        self.assertEqual(rc, 0)
+        self.assertEqual([label for label, _required in calls], list(run_tests.FULL_LABELS))
+        self.assertIn("Escalated to full default gate", out)
+
+    def test_changed_gate_rejects_explicit_profiles(self):
+        for flag in ("--fast", "--geometry", "--browser", "--all"):
+            with self.subTest(flag=flag):
+                with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
+                    self.exercise(("--changed", flag))

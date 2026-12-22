@@ -9,6 +9,9 @@
     python run_tests.py --all         # release pass: --browser --full --share --research --strict
     python run_tests.py --fast        # CI fast gate: docs, static site and pure-Python unit tests only (no Blender)
     python run_tests.py --geometry    # narrow gate for vessel/geometry changes: pure-Python proof suite only (~15 s)
+    python run_tests.py --changed [BASE]  # incremental gate: pick suites from changed-path domains (default BASE: origin/master)
+    python run_tests.py --plan        # with --changed: print selected domains/suites without running them
+    python run_tests.py --evidence PATH  # write JSON evidence (SHA, changed files, suites, result, environment)
     python run_tests.py --keep-going  # report independent suites after failure; still exit nonzero
     python run_tests.py --blender /path/to/blender --browser-path /path/to/chrome
 
@@ -22,6 +25,7 @@ Tool lookup goes through engine/toolchain.py (PATH -> MOTION_STUDIO_BLENDER / MO
 standard install locations), so no test hard-codes a Windows or Linux path.
 """
 import argparse
+import fnmatch
 import json
 import os
 from pathlib import Path
@@ -103,6 +107,163 @@ GATES = (
 )
 
 
+FULL_LABELS = tuple(a[0] for a in AUDITS) + ("unit tests",) + tuple(g[0] for g in GATES[1:])
+BLENDER_GATE_LABELS = set(g[0] for g in GATES[1:]) | {"test_share.py"}
+
+# Change-domain rules: first matching rule wins per path (so README under a
+# course stays docs-only, while its JSON/probe files trigger the course tests).
+# None means "escalate to the complete default gate"; unmatched paths do the same.
+DOMAIN_RULES = (
+    ("shared-core", (
+        "run_tests.py", "tests/test_run_tests.py", "tests/test_dependency_boundary.py",
+        "tests/test_tool_convergence.py",
+        "engine/geometry_math.py", "engine/geometry_structure.py", "engine/geometry_pool.py",
+        "engine/topology_math.py", "engine/lesson_ir.py", "engine/check.py", "engine/export.py",
+        "engine/native_replay.py", "engine/scene.py", "engine/mesh_ops.py", "engine/cut.py",
+        "engine/timeline.py", "engine/contract_ledger.py",
+        "tests/test_edits.py", "tests/test_topology_ops.py", "tests/test_primitives_stress.py",
+        "tests/test_native_replay.py", "tests/test_native_signature.py",
+        "tests/test_native_calibration.py", "tests/test_course.py",
+        "requirements*.txt", "pyproject.toml", "pytest.ini", "setup.cfg"), None),
+    ("site-layout", (
+        "site.json", "scripts/site_build.py", "tests/test_site_build.py",
+        "tools/verify_home_reading.py", "tools/verify_narrow_pages.py", "docs/media/**"),
+     ("test_docs.py", "test_site_build.py")),
+    ("docs", ("*.md", "docs/**"), ("test_docs.py",)),
+    ("cli-diagnostics", (
+        "engine/errors.py", "studio.py", "tests/test_errors.py",
+        "tests/test_studio_cli.py", "tests/test_studio_timing.py"),
+     ("test_docs.py", "unit tests")),
+    ("geometry-vessel", (
+        "engine/vessel_geometry.py", "engine/vessel_probe.py", "engine/vessel_evidence_core.py",
+        "engine/geometry_intent.py", "courses/goblet/vessel_probe.py",
+        "courses/goblet_cavity/vessel_probe.py", "scripts/geo_generalization_*.py"),
+     ("test_docs.py", "test_site_build.py", "unit tests", "test_goblet_intent.py",
+      "test_goblet_mutations.py", "test_goblet_variants.py")),
+    ("geometry-fast", (
+        "tests/synthetic_vessels.py", "tests/test_geometry_*.py", "tests/test_vessel_*.py",
+        "tests/test_auto_intent_mutations.py", "tests/test_intent_mutations.py",
+        "tests/test_semantics_ledger.py", "tests/test_novel_defect_bench.py",
+        "tests/test_bench_viewer_geometry.py"),
+     ("test_docs.py", "test_site_build.py", "unit tests")),
+    ("render-share", ("engine/share.py", "tests/test_share.py"), ("unit tests", "test_share.py")),
+    ("render-layout", (
+        "engine/render_plan.py", "engine/presentation.py", "engine/theme.py", "engine/themes/**",
+        "engine/overlay.py", "engine/op_hud.py", "engine/viewer.css", "engine/viewer.js",
+        "engine/assist.js", "engine/camera.js", "engine/playback.js", "engine/transfer.html",
+        "engine/film.py", "engine/page.py", "engine/render.py", "tests/test_render_plan.py",
+        "tests/test_render_trace.py", "tests/test_render_scope_probe.py", "tests/test_theme.py",
+        "tests/test_theme_preview.py", "tests/test_overlay_plan.py", "tests/test_preferences.py",
+        "tests/test_render_dependency.py"),
+     ("test_docs.py", "test_site_build.py", "unit tests")),
+    ("course-goblet", (
+        "courses/goblet/**", "courses/goblet_cavity/**", "tests/test_goblet_*.py"),
+     ("test_docs.py", "unit tests", "test_goblet_intent.py", "test_goblet_mutations.py",
+      "test_goblet_variants.py")),
+    ("course-bow", (
+        "courses/bow/**", "tests/test_bow_intent.py", "tests/test_bow_variants.py",
+        "tests/test_bow_composite.py"),
+     ("test_docs.py", "unit tests", "test_bow_intent.py", "test_bow_variants.py",
+      "test_bow_composite.py")),
+    ("course-tshirt", (
+        "courses/tshirt-d/**", "tests/test_tshirt_d.py"),
+     ("test_docs.py", "unit tests", "test_tshirt_d.py")),
+    ("course-generic", ("courses/**",), ("test_docs.py", "unit tests", "test_course.py")),
+)
+
+
+def _path_matches(path, pattern):
+    """Match repo-relative POSIX paths; '<dir>/**' also matches nested files."""
+    if pattern.endswith("/**"):
+        base = pattern[:-3]
+        return path == base or path.startswith(base + "/")
+    return fnmatch.fnmatchcase(path, pattern)
+
+
+def _ordered_labels(labels):
+    order = list(FULL_LABELS) + ["geometry proof tests", "test_share.py"]
+    wanted = set(labels)
+    return [label for label in order if label in wanted]
+
+
+def select_domains(paths):
+    """Map changed repo paths to domain names and runner suite labels (first rule wins)."""
+    domains, labels, unmatched = [], [], []
+    escalated = False
+    for path in sorted(set(paths)):
+        rule = next((r for r in DOMAIN_RULES
+                     if any(_path_matches(path, pattern) for pattern in r[1])), None)
+        if rule is None:
+            unmatched.append(path)
+            escalated = True
+            continue
+        domain, _patterns, rule_labels = rule
+        if domain not in domains:
+            domains.append(domain)
+        if rule_labels is None:
+            escalated = True
+        else:
+            labels.extend(rule_labels)
+    if escalated:
+        domains.append("full-gate")
+        return {"domains": domains, "labels": list(FULL_LABELS),
+                "escalated_full_gate": True, "unmatched": unmatched}
+    return {"domains": domains, "labels": _ordered_labels(labels),
+            "escalated_full_gate": False, "unmatched": []}
+
+
+def _git_output(root, *args):
+    proc = subprocess.run(["git", *args], cwd=str(root), capture_output=True, text=True)
+    if proc.returncode != 0:
+        message = (proc.stderr or proc.stdout or "git failed").strip().splitlines()
+        raise RuntimeError(message[-1] if message else "git failed")
+    return proc.stdout
+
+
+def collect_changed_paths(ref, root=ROOT):
+    """Changed paths in BASE...HEAD plus staged/unstaged worktree changes."""
+    if ".." in ref:
+        paths = set(_git_output(root, "diff", "--name-only", ref).splitlines())
+    else:
+        paths = set(_git_output(root, "diff", "--name-only", f"{ref}...HEAD").splitlines())
+    paths.update(_git_output(root, "diff", "--name-only").splitlines())
+    paths.update(_git_output(root, "diff", "--cached", "--name-only").splitlines())
+    return sorted(p.strip() for p in paths if p.strip())
+
+
+def build_scope_suites(labels, *, full_gate, strict=False, audit_promotions=None):
+    """Instantiate suites for selected labels; audits block unless full_gate keeps legacy advisory mode."""
+    promotions = audit_promotions or {}
+    wanted = set(labels)
+    suites = []
+    for label, command, flag in AUDITS:
+        if label in wanted:
+            required = bool(strict or promotions.get(flag)) if full_gate else True
+            suites.append((label, command, required))
+    for label, command in GATES:
+        if label in wanted:
+            suites.append((label, command, True))
+    if "geometry proof tests" in wanted:
+        suites.append(("geometry proof tests",
+                       [sys.executable, "-m", "unittest", *GEOMETRY_UNIT_TESTS], True))
+    if "test_share.py" in wanted:
+        suites.append(("test_share.py", [sys.executable, "tests/test_share.py"], True))
+    return suites
+
+
+def _git_value(root, *args):
+    try:
+        return _git_output(root, *args).strip()
+    except Exception:
+        return None
+
+
+def write_evidence(path, record):
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def run(label, command, cwd=ROOT, required=True):
     """Run one suite. Advisory runs (required=False) return None on failure instead of False."""
     print(f"\n=== {label}: {' '.join(map(str, command))}", flush=True)
@@ -168,17 +329,29 @@ def main():
                         help="CI fast gate: docs, static site and pure-Python unit tests only (no Blender)")
     parser.add_argument("--geometry", action="store_true",
                         help="narrow pure-Python geometry/vessel proof gate without unrelated slow suites")
+    parser.add_argument("--changed", nargs="?", const="origin/master", default=None, metavar="BASE",
+                        help="change-scoped gate: pick suites from paths changed vs BASE (default origin/master)")
+    parser.add_argument("--plan", action="store_true",
+                        help="with --changed: print the selected domains/suites without running tests")
+    parser.add_argument("--evidence", metavar="PATH",
+                        help="write a JSON evidence record (SHA, changed paths, suites, result, environment)")
     parser.add_argument("--blender", help=f"Blender executable or command (sets {BLENDER_ENV} for children)")
     parser.add_argument("--browser-path", help=f"browser executable or channel (sets {BROWSER_ENV} for children)")
     parser.add_argument("--keep-going", action="store_true",
                         help="run other requested suites after failure without changing the exit status")
     args = parser.parse_args()
+    if args.plan and args.changed is None:
+        parser.error("--plan requires --changed")
     if args.fast and (args.all or args.browser or args.full or args.share or args.research):
         parser.error("--fast is the lightweight CI profile and cannot be combined with "
                      "--all/--browser/--full/--share/--research")
     if args.geometry and (args.fast or args.all or args.browser or args.full or args.share or args.research):
         parser.error("--geometry is a narrow profile and cannot be combined with "
                      "--fast/--all/--browser/--full/--share/--research")
+    if args.changed is not None and (args.fast or args.geometry or args.all or args.browser
+                                     or args.full or args.share or args.research):
+        parser.error("--changed is a change-scoped profile and cannot be combined with "
+                     "--fast/--geometry/--all/--browser/--full/--share/--research")
     if args.all:
         args.strict = args.strict_docs = args.strict_site = args.strict_perf = True
         args.browser = args.full = args.share = args.research = True
@@ -187,10 +360,37 @@ def main():
     if args.browser_path:
         os.environ[BROWSER_ENV] = args.browser_path
 
+    changed_info = None
+    if args.changed is not None:
+        try:
+            changed_paths = collect_changed_paths(args.changed, ROOT)
+        except RuntimeError as exc:
+            parser.error(f"--changed: {exc}")
+        changed_info = select_domains(changed_paths)
+        changed_info["base"] = args.changed
+        changed_info["changed_files"] = changed_paths
+        print(f"Change-scoped gate (base={args.changed}): {len(changed_paths)} changed path(s)", flush=True)
+        if not changed_paths:
+            print("No changed paths; nothing to verify.")
+            return 0
+        print("Domains: " + (", ".join(changed_info["domains"]) or "none"))
+        for path in changed_paths:
+            print(f"  changed: {path}")
+        print("Selected suites: " + ", ".join(changed_info["labels"]))
+        if changed_info["escalated_full_gate"]:
+            print("Escalated to full default gate (shared core contract or unmatched path).")
+        if args.plan:
+            return 0
+
+    blender = None
+    needs_blender = (args.changed is None
+                     or bool(set((changed_info or {}).get("labels", ())) & BLENDER_GATE_LABELS))
     if args.geometry:
         print("Geometry gate: pure-Python geometry/vessel proof suite (no Blender/docs/site)", flush=True)
     elif args.fast:
         print("Fast gate: docs, static site and pure-Python unit tests (no Blender/browser/perf probes)", flush=True)
+    elif args.changed is not None and not needs_blender:
+        pass
     else:
         blender = find_blender()
         print("Blender:", blender or "NOT FOUND (pass --blender or set " + BLENDER_ENV + ")")
@@ -202,7 +402,13 @@ def main():
         if not blender:
             print("warning: Blender-dependent tests will fail until Blender is available", flush=True)
 
-    if args.geometry:
+    if args.changed is not None:
+        promotions = {"strict_docs": args.strict_docs, "strict_site": args.strict_site,
+                      "strict_perf": args.strict_perf}
+        suites = build_scope_suites(changed_info["labels"],
+                                    full_gate=changed_info["escalated_full_gate"],
+                                    strict=args.strict, audit_promotions=promotions)
+    elif args.geometry:
         command = [sys.executable, "-m", "unittest", *GEOMETRY_UNIT_TESTS]
         suites = [("geometry proof tests", command, True)]
     elif args.fast:
@@ -255,6 +461,9 @@ def main():
     elif args.fast:
         print("Not run (fast gate): Blender/browser suites, perf probes and opt-in suites; "
               "run `python run_tests.py --strict --keep-going` locally before release.")
+    elif args.changed is not None:
+        print("Not run (change-scoped gate): only suites mapped to changed paths were executed; "
+              "run `--all` for release and use `--changed` again after relevant changes.")
     else:
         skipped = []
         if not args.browser:
@@ -267,6 +476,38 @@ def main():
             skipped.append("test_bow_transfer.py + test_bow_repair.py (--research)")
         if skipped:
             print("Not run (opt-in): " + ", ".join(skipped))
+    if args.evidence:
+        status = {label: ("warn" if ok is None else "pass" if ok else "fail")
+                  for label, ok in results}
+        status.update({label: "not-run" for label in not_reached})
+        record = {
+            "schema": 1,
+            "command": [str(part) for part in [Path(sys.argv[0]).name, *sys.argv[1:]]],
+            "head": _git_value(ROOT, "rev-parse", "HEAD"),
+            "dirty": bool(_git_value(ROOT, "status", "--porcelain")),
+            "mode": ("changed" if args.changed is not None else
+                     "geometry" if args.geometry else "fast" if args.fast else
+                     "all" if args.all else "default"),
+            "base": (changed_info or {}).get("base"),
+            "changed_files": (changed_info or {}).get("changed_files"),
+            "domains": (changed_info or {}).get("domains"),
+            "escalated_full_gate": (changed_info or {}).get("escalated_full_gate"),
+            "suites": [{
+                "label": label,
+                "command": [str(part) for part in command] if command is not None else None,
+                "required": required,
+                "status": status.get(label, "not-run"),
+            } for label, command, required in suites],
+            "result": "fail" if failed else "pass",
+            "environment": {
+                "python": sys.version.split()[0],
+                "platform": sys.platform,
+                "blender": blender if blender is not None else os.environ.get(BLENDER_ENV),
+            },
+            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        }
+        write_evidence(args.evidence, record)
+        print(f"Evidence written: {args.evidence}")
     return int(failed)
 
 
