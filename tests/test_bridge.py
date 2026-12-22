@@ -149,6 +149,9 @@ enter_edit(ob)
 rec = bridge(ob)
 assert rec['mode'] == 'FACE', rec['mode']
 assert len(rec['sel'][2]) == 4, rec['sel'][2]
+sv = {v for f in rec['sel'][2] for v in rec['f'][f]}
+se = {i for i, e in enumerate(rec['e']) if e[0] in sv and e[1] in sv}
+assert rec['sel'][0] == sorted(sv) and rec['sel'][1] == sorted(se), 'BRIDGE selection not flushed to new faces/edges/verts'
 assert (len(rec['f']), len(rec['e']), len(rec['v'])) == (40, 80, 40), (len(rec['f']), len(rec['e']), len(rec['v']))
 bm = bmesh.from_edit_mesh(ob.data)
 bm.normal_update()

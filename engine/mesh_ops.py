@@ -408,7 +408,11 @@ def edit(ob,step,previous):
             if conflicts():
                 raise ValueError('BRIDGE produced a non-orientable surface: turn the arm end back to face the wall before bridging')
         newset=set(new)
+        newedges={e for f in newset for e in f.edges}
+        newverts={v for f in newset for v in f.verts}
         for f in bm.faces:f.select_set(f in newset)
+        for e in bm.edges:e.select_set(e in newedges)
+        for v in bm.verts:v.select_set(v in newverts)
         bm.select_flush_mode();bmesh.update_edit_mesh(ob.data)
         mesh.select_mode(type='FACE')
     if op=='MAT':

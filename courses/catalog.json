@@ -36,6 +36,9 @@
     "cup": {
       "category": "vessel"
     },
+    "mug": {
+      "category": "vessel"
+    },
     "goblet": {
       "category": "vessel",
       "display": "高脚花器（薄壳版）",
