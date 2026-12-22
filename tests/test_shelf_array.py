@@ -52,6 +52,23 @@ def components(snapshot,wire,names):
     return sorted(result)
 
 
+def backplate_join(snapshot, wire):
+    """Actual cabinet joinery: back panel fits between, not through, the sides."""
+    world = world_vertices(snapshot, wire)
+    bounds = {name: (np.asarray(v).min(0), np.asarray(v).max(0)) for name, v in world.items()}
+    blo, bhi = bounds["背板"]
+    for name, axis, wanted in (("左侧板", 0, blo[0]), ("右侧板", 0, bhi[0])):
+        lo, hi = bounds[name]
+        overlap = np.minimum(hi, bhi) - np.maximum(lo, blo)
+        assert overlap[0] <= 1e-5, f"{name}: back panel overlap {overlap[0]:.5f} m"
+        assert abs((hi[axis] if name == "左侧板" else lo[axis]) - wanted) <= 1e-5, name
+        assert overlap[1] > .009 and overlap[2] > 1.19, name
+    names = [n for n in bounds if n.endswith("层板")]
+    assert names
+    for n in names:
+        assert abs(bounds[n][1][1] - blo[1]) <= 1e-5, f"{n}: back panel gap/overlap"
+
+
 def native_probe(path,native_result):
     sys.argv[:]=[sys.argv[0],"--",str(path)]
     import film
@@ -146,6 +163,19 @@ def main():
         assert len(components(b[-1],bw,{BOARD}))==3
         for n in ("左侧板","右侧板","背板"):
             assert components(a[-1],aw,{n})==components(b[-1],bw,{n})
+        backplate_join(a[-1],aw);backplate_join(b[-1],bw)
+        overlap=copy.deepcopy(source)
+        next(s for s in overlap['chapters'][-1]['steps'] if s['cmd']=='S X 0.38')['cmd']='S X 0.4'
+        overlap['chapters'][-1]['expect']['背板']['size'][0]=.8  # historical weak, per-part contract
+        bad_out=export(args.blender,root/'old-overlap/shelf.json',overlap)
+        bad,bad_wire=read(bad_out)
+        try:
+            backplate_join(bad[-1],bad_wire)
+        except AssertionError as exc:
+            assert 'back panel overlap' in str(exc),exc
+        else:
+            raise AssertionError('per-part geometry passed with overlapping back panel')
+        print('Back panel fits sides; historical 20 mm overlap caught independently',flush=True)
         print("Three beveled shelf vertex sets, side panels and back equal",flush=True)
         for fault,cmd in (("axis","ARRAY X 3 0.49"),("count","ARRAY Z 2 0.49"),("pitch","ARRAY Z 3 0.44")):
             bad=copy.deepcopy(alt);bad["chapters"][4]["steps"][0]["cmd"]=cmd
