@@ -149,9 +149,10 @@ python tools/verify_learning_layout.py --site-dir /tmp/site-learning-before \
 | 作品实践 | `ia-before-projects-390.webp`（4964px）→ `ia-after-projects-390.webp`（3307px，-33%） | `ia-before-projects-1280.webp`（2821px）→ `ia-after-projects-1280.webp`（1903px，-33%） | 去掉学习方法与参考成品行，只保留目标、技术要求、检查清单、先修课程 |
 | 跟练中心 | `ia-before-practice-390.webp`（6314px）→ `ia-after-practice-390.webp`（949px，-85%） | `ia-before-practice-1280.webp`（3418px）→ `ia-after-practice-1280.webp`（844px，-75%） | 只列 ready 课程（本地 11 → 1 张卡）；删除未发布/降级目录、大图与界面预览入口 |
 | 课程详情（390，Goblet） | `ia-before-course-390.webp`（4054px）→ `ia-after-course-390.webp`（3228px，-20%） | `ia-layout-after.json` 1070px：2755 → 2244px | 新增路线上一门/下一门；ready 入口指向播放器壳；镜像受限指向降级说明；学习目标改为章节里程碑链接（不再逐字重复章节结果），练习检查清单与发布包默认折叠 |
+| 课程详情（斜背椅，390 / 1772 同素材） | `course-density-before-chair-390.webp`（2467px）→ `course-density-after-chair-390.webp`（2013px，-18%） | 1772×909：`course-density-before-chair-1772.webp`（1862px，主栏 1088px / 61.4%）→ `course-density-after-chair-1772.webp`（1257px，主栏 1408px / 79.5%，首章 top 619→165px） | 删除重复的「学习目标」里程碑列表与 `.chapter-preview` 结果预览（正文可见文本 765→575 字，-25%）；≥1000px 宽屏改为左栏概览 + 右栏章节双栏，手机保持单栏；1070px 课程详情 1862→1512px |
 | 播放器壳 | 无独立壳页 → `ia-after-shell-390.webp`（1121px） | 无独立壳页 → `ia-after-shell-1070.webp`（1001px） | 轻量导航条 + 只列 ready 的课程切换器 + iframe 嵌入原始镜像 |
 
-指标记录：`ia-layout-before.json`（旧布局报告）、`ia-layout-after.json`（新布局契约，`failures: []`）与 `ia-convergence-report.json`（两版上述读数 + `mobile_card_strips` 横向卡片带的宽度/吸附/验收入口汇总）。手机端横滑带由 `verify_home_reading.py` 真实滑到末卡并确认落入视口；`verify_narrow_pages.py` 只豁免 `overflow-x:auto/scroll` 且 `scrollWidth > clientWidth` 的真实横向滚动容器子孙，文档与容器自身越界仍判失败。线上首轮验收记录：`ia-online-verify.json`（Pages 部署后 `verify_goblet_online.py` 在 390/420/1280 全部通过，`failures: []`）。
+指标记录：`ia-layout-before.json`（旧布局报告）、`ia-layout-after.json`（新布局契约，`failures: []`）与 `ia-convergence-report.json`（两版上述读数 + `mobile_card_strips` 横向卡片带的宽度/吸附/验收入口汇总 + `course_detail_density` 宽屏双栏/去重读数）。`verify_learning_layout.py` 现在同时检查 390 / 1070 / 1772，宽屏要求双栏、主栏占比≥72%、首章进入首屏；页面内重复的「学习目标」、里程碑链接与 `.chapter-preview` 数量必须为 0（`course_detail_density.before/after` 留存同素材对照）。手机端横滑带由 `verify_home_reading.py` 真实滑到末卡并确认落入视口；`verify_narrow_pages.py` 只豁免 `overflow-x:auto/scroll` 且 `scrollWidth > clientWidth` 的真实横向滚动容器子孙，文档与容器自身越界仍判失败。线上首轮验收记录：`ia-online-verify.json`（Pages 部署后 `verify_goblet_online.py` 在 390/420/1280 全部通过，`failures: []`）。
 
 复现：
 

@@ -757,19 +757,30 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .cat-nav{display:flex;flex-wrap:wrap;gap:.45rem;margin:.8rem 0 1.2rem;padding:0;list-style:none}
 .cat-nav a{border:1px solid var(--line2);border-radius:999px;padding:.2rem .8rem;font-size:.86rem;color:var(--soft);background:var(--surface2)}
 .cat-nav a:hover{border-color:var(--link);text-decoration:none;color:var(--fg)}
-.detail-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:1.2rem;align-items:start;margin:.4rem 0 1rem}
-.detail-hero img{width:100%;border:1px solid var(--line2)}
-.goals{border:1px solid var(--line);border-left:3px solid var(--link);border-radius:.5rem;background:var(--surface2);padding:.6rem .9rem}
-.goals li{margin:.3rem 0}
-.goal-milestones{display:flex;flex-wrap:wrap;gap:.4rem .5rem;margin:.55rem 0 0;padding:0;list-style:none;counter-reset:milestone}
-.goal-milestones li{counter-increment:milestone;display:flex;align-items:baseline;gap:.3rem;border:1px solid var(--line2);border-radius:999px;background:var(--surface);padding:.15rem .65rem;font-size:.86rem}
-.goal-milestones li::before{content:counter(milestone,decimal-leading-zero);color:var(--link);font-weight:600;font-size:.78rem}
-.goal-milestones small{color:var(--muted)}
+main.course-detail{max-width:88rem}
+.course-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+.course-side,.course-main{min-width:0}
+.course-side .lede{margin:.2rem 0 .55rem}
+.course-side .chips{margin:.5rem 0 .7rem}
+.course-cover{margin:1rem 0 0;max-width:34rem}
+.course-cover img{display:block;width:100%;border:1px solid var(--line2);border-radius:.75rem}
+.course-rail-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin:.75rem 0 0}
+.chapters-lead{margin:0 0 .7rem;color:var(--muted);font-size:.88rem}
+.course-detail .course-main>section:first-child>h2{margin-top:0}
+.course-detail h2{font-size:1.3rem;margin-top:1.65rem}
+.course-detail .entry-grid{margin-top:.8rem}
+.course-detail .path-next{margin:.65rem 0 0}
+@media (min-width:1000px){
+ main.course-detail{padding-top:1.2rem}
+ .course-layout{grid-template-columns:clamp(16rem,24vw,20rem) minmax(0,1fr);gap:clamp(1.2rem,2vw,2rem);align-items:start}
+ .course-side{position:sticky;top:1rem}
+ .course-cover{max-width:none}
+ .course-detail .chapters details{margin:.4rem 0}
+}
+@media (min-width:1000px) and (max-width:1250px){.course-detail .entry-grid{grid-template-columns:minmax(0,1fr)}}
 .course-fold>summary{font-size:1.08rem}.course-fold>summary small{color:var(--muted);font-weight:400}
 .chapters details>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .55rem}
 .chapters details>summary small{color:var(--muted);font-weight:400}
-.chapter-preview{flex:1 1 100%;min-width:0;color:var(--muted);font-size:.82rem;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chapters details[open]>summary .chapter-preview{display:none}
 .judgment-archive>summary{font-size:1.02rem}.judgment-archive>summary small{color:var(--muted);font-weight:400}
 .judgment-archive>section{margin-top:.8rem}
 .entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1rem 0}
@@ -873,7 +884,7 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .dev-card{border:1px solid var(--line);border-radius:.7rem;background:var(--surface2);padding:.75rem .9rem}
 .dev-card h3{margin:0 0 .2rem;font-size:1rem}
 .dev-card p{margin:0;color:var(--muted);font-size:.8rem}
-@media (max-width:900px){.hero,.detail-hero,.play-card{grid-template-columns:minmax(0,1fr)}.why{grid-template-columns:repeat(2,minmax(0,1fr))}.entry-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.hero,.play-card{grid-template-columns:minmax(0,1fr)}.why{grid-template-columns:repeat(2,minmax(0,1fr))}.entry-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.why{grid-template-columns:minmax(0,1fr)}header.top{gap:.4rem .8rem}.brand{font-size:.84rem}main{padding-top:1.1rem}.hero{padding-top:.6rem}.nav-primary a{padding:.24rem .45rem;font-size:.88rem}details.nav-more{margin-left:0}.nav-more-body{left:0;right:auto;min-width:0;width:min(86vw,18rem)}h1{font-size:1.55rem}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media print{:root{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--surface:#ffffff;--surface2:#ffffff;--code:#f2f2f2;--pre:#f7f7f7;--th:#f2f2f2;--line:#bbbbbb;--line2:#bbbbbb;--fg:#000000;--soft:#222222;--muted:#444444;--faint:#444444;--link:#000000;--accent:#000000;--lead:#999999}
@@ -1978,7 +1989,7 @@ def render_course_page(plan, info, categories, assignments, infos=None):
     tier, tier_meaning = difficulty_text(info["load"])
     cover = cover_src(plan, out, cid)
     cover_html_ = (f'<img src="{escape(cover, quote=True)}" '
-                   f'alt="{escape(title)} 成品渲染" loading="lazy">' if cover else "")
+                   f'alt="{escape(title)} 成品渲染" loading="eager">' if cover else "")
     header = [f'<p class="small"><a href="{escape(rel_url(out, "index.html"), quote=True)}">首页</a> / '
               f'<a href="{escape(back, quote=True)}">{escape(plan.page_titles["courses"])}</a> / {escape(category)}</p>',
               f"<h1>{escape(title)}</h1>"]
@@ -1996,31 +2007,42 @@ def render_course_page(plan, info, categories, assignments, infos=None):
         header.append(render_selection_callout(info))
     if info["summary"]:
         header.append(f"<p>{escape(info['summary'])}</p>")
-    if cover:
-        top = f'<div class="detail-hero"><div>{cover_html_}</div><div>{"".join(header)}</div></div>'
-    else:
-        top = "".join(header)
+    header.append('<p class="course-rail-actions">'
+                  '<a class="btn small primary" href="#start-learning">开始学习 →</a></p>')
     online = plan.online.get(cid, [])
     releases = plan.releases.get(cid, [])
-    parts = [top]
+
+    path_html = ""
+    if infos:
+        neighbors = path_neighbors(plan, infos, cid)
+        if neighbors and (neighbors["prev"] or neighbors["next"]):
+            links = []
+            if neighbors["prev"]:
+                prev_id = neighbors["prev"]
+                links.append(f'<a href="{escape(rel_url(out, plan.course_out[prev_id]), quote=True)}">'
+                             f'← 上一门：{escape(infos[prev_id]["title"])}</a>')
+            if neighbors["next"]:
+                next_id = neighbors["next"]
+                links.append(f'<a href="{escape(rel_url(out, plan.course_out[next_id]), quote=True)}">'
+                             f'下一门：{escape(infos[next_id]["title"])} →</a>')
+            path_html = (f'<p class="small path-next">学习路线《{escape(neighbors["path"]["title"])}》：'
+                         + " · ".join(links) + '</p>')
+    side = "".join(header)
+    if cover:
+        side += f'<figure class="course-cover">{cover_html_}</figure>'
+    side += path_html
+    parts = [f'<div class="course-layout"><aside class="course-side">{side}</aside><div class="course-main">']
     if info["broken"]:
         parts.append('<p class="small">课程源无法解析，只列出占位页面。</p>')
     if info.get("selection"):
         parts.append(render_selection(plan, info, info["selection"]))
 
-    # Learning goals are a compact chapter-milestone map; full chapter results stay in the chapters
-    if info["chapters"]:
-        goals = []
-        for index, chapter in enumerate(info["chapters"], 1):
-            label = chapter["title"] or "章节"
-            goals.append(f'<li><a href="#chapter-{index}">{escape(label)}</a> <small>{len(chapter["steps"])} 步</small></li>')
-        parts.append(f'<section id="learning-goals"><h2>学习目标</h2><div class="goals"><p>完成 {len(info["chapters"])} 个章节、'
-                     f'{steps} 步操作，独立复现「{escape(title)}」。按顺序越过以下 {len(info["chapters"])} 个里程碑，每章验收结果见对应章节：</p>'
-                     f'<ol class="goal-milestones">{"".join(goals)}</ol></div></section>')
+    # The chapter list is the single section map: no second milestone list repeating
+    # the same titles, step counts and anchors above it.
 
     # Chapters come before the start links: a learner can judge what the course teaches
-    # without opening the player. Chapter 1 is open; every other summary shows its real
-    # chapter result/prep excerpt from the course source.
+    # without opening the player. Chapter 1 is open; other chapters start as one-line rows
+    # and each result/prep is rendered once inside its own body.
     if info["chapters"]:
         chapter_html = []
         for index, chapter in enumerate(info["chapters"], 1):
@@ -2039,34 +2061,15 @@ def render_course_page(plan, info, categories, assignments, infos=None):
                 inner.append(f'<p class="small">结果：{escape(chapter["result"])}</p>')
             open_attr = " open" if index == 1 else ""
             chapter_name = chapter["title"] or "未命名章节"
-            preview = ""
-            if index > 1:
-                preview_text = chapter["result"] or chapter["prep"] or ""
-                if preview_text:
-                    prefix = "结果：" if chapter["result"] else ""
-                    preview = f'<span class="chapter-preview">{prefix}{escape(preview_text)}</span>'
+            # Collapsed summaries stay one line: result/prep live once inside the chapter
+            # body instead of being duplicated as a hidden preview in the DOM.
             chapter_html.append(f'<details id="chapter-{index}"{open_attr}><summary>{index:02d}　{escape(chapter_name)}'
-                                f' <small>{len(chapter["steps"])} 步</small>{preview}</summary>{"".join(inner)}</details>')
+                                f' <small>{len(chapter["steps"])} 步</small></summary>{"".join(inner)}</details>')
         parts.append(f'<section id="course-chapters"><h2>课程章节 <small>{len(info["chapters"])} 章 · {steps} 步</small></h2>'
+                     f'<p class="chapters-lead">按顺序完成全部章节，独立复现「{escape(title)}」；展开章节查看步骤，章末给出验收结果。</p>'
                      f'<div class="chapters">{"".join(chapter_html)}</div></section>')
 
     parts.append(_course_entries_html(plan, out, cid, info, releases, online))
-
-    # Course learning continues along its learning path (details still live on the course page)
-    if infos:
-        neighbors = path_neighbors(plan, infos, cid)
-        if neighbors and (neighbors["prev"] or neighbors["next"]):
-            steps = []
-            if neighbors["prev"]:
-                prev_id = neighbors["prev"]
-                steps.append(f'<a href="{escape(rel_url(out, plan.course_out[prev_id]), quote=True)}">'
-                             f'← 上一门：{escape(infos[prev_id]["title"])}</a>')
-            if neighbors["next"]:
-                next_id = neighbors["next"]
-                steps.append(f'<a href="{escape(rel_url(out, plan.course_out[next_id]), quote=True)}">'
-                             f'下一门：{escape(infos[next_id]["title"])} →</a>')
-            parts.append(f'<p class="small path-next">学习路线《{escape(neighbors["path"]["title"])}》：'
-                         + " · ".join(steps) + '</p>')
 
     related = info.get("projects") or []
     if related:
@@ -2128,9 +2131,10 @@ def render_course_page(plan, info, categories, assignments, infos=None):
     if info.get("judgment"):
         parts.append(render_judgment(info, info["judgment"]))
 
+    parts.append('</div></div>')
     description = info["summary"] or info["subtitle"] or None
     return render_shell(plan, out, title, "\n".join(parts), source=f"courses/{cid}/{cid}.json",
-                        description=description)
+                        description=description, main_class="course-detail")
 
 
 # ---------------------------------------------------------------------------

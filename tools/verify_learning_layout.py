@@ -34,8 +34,7 @@ PAGES = {
     "shell": "learn/goblet/index.html",
     "viewer": "practice/goblet/index.html",
 }
-VIEWPORTS = ((390, True), (1070, False))
-FIRST_SCREEN = 844  # iPhone-class viewport height used for the 390 px check
+VIEWPORTS = ((390, 844, True), (1070, 909, False), (1772, 909, False))
 
 MEASURE_JS = r"""() => {
   const y = (el) => el ? Math.round(el.getBoundingClientRect().top + window.scrollY) : null;
@@ -47,11 +46,27 @@ MEASURE_JS = r"""() => {
   const archive = document.querySelector('#expert-judgment-archive');
   const unpub = document.querySelector('#unpublished-courses');
   const start = document.querySelector('#start-learning');
+  const main = document.querySelector('main');
+  const mainRect = main ? main.getBoundingClientRect() : null;
+  const layout = document.querySelector('.course-layout');
+  const side = document.querySelector('.course-side');
+  const mainCol = document.querySelector('.course-main');
   return {
     docHeight: Math.round(document.documentElement.scrollHeight),
     innerWidth: window.innerWidth,
+    innerHeight: window.innerHeight,
     scrollWidth: document.documentElement.scrollWidth,
     overflowX: document.documentElement.scrollWidth > window.innerWidth,
+    mainWidth: mainRect ? Math.round(mainRect.width) : null,
+    mainRatio: mainRect ? +(mainRect.width / window.innerWidth).toFixed(3) : null,
+    layoutColumns: layout ? getComputedStyle(layout).gridTemplateColumns.split(' ').length : null,
+    sideWidth: side ? Math.round(side.getBoundingClientRect().width) : null,
+    mainColWidth: mainCol ? Math.round(mainCol.getBoundingClientRect().width) : null,
+    firstChapterTop: chapters.length ? y(chapters[0]) : null,
+    firstChapterBottom: chapters.length ? Math.round(chapters[0].getBoundingClientRect().bottom + window.scrollY) : null,
+    goalHeadingTop: h2('学习目标'),
+    goalMilestoneLinks: document.querySelectorAll('.goal-milestones a').length,
+    chapterSummaryCount: document.querySelectorAll('.chapters details > summary').length,
     firstScreenText: document.body.innerText.slice(0, 900).replace(/\s+/g, ' ').trim(),
     bodyTextLen: document.body.innerText.replace(/\s+/g, ' ').trim().length,
     heads,
@@ -141,8 +156,8 @@ def measure(base, shots, chromium, tag):
     report = {}
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=str(chromium), args=["--no-sandbox"]) if chromium else pw.chromium.launch(args=["--no-sandbox"])
-        for width, mobile in VIEWPORTS:
-            ctx = browser.new_context(viewport={"width": width, "height": FIRST_SCREEN},
+        for width, height, mobile in VIEWPORTS:
+            ctx = browser.new_context(viewport={"width": width, "height": height},
                                       is_mobile=mobile, has_touch=mobile, device_scale_factor=1)
             for name, rel in PAGES.items():
                 page = ctx.new_page()
@@ -174,7 +189,7 @@ def measure(base, shots, chromium, tag):
 
 def check(report):
     failures = []
-    for width, _mobile in VIEWPORTS:
+    for width, height, _mobile in VIEWPORTS:
         for name in PAGES:
             key = f"{width}-{name}"
             row = report[key]
@@ -187,14 +202,31 @@ def check(report):
 
         course = report[f"{width}-course"]
         tops = course["tops"]
-        ordered = [("learning_goals", tops["learning_goals"]), ("chapters", tops["chapters"]),
+        ordered = [("chapters", tops["chapters"]),
                    ("start", tops["start"]), ("expert_archive", tops["expert_archive"])]
         if any(value is None for _label, value in ordered):
             failures.append(f"{width}-course: missing section anchors {tops}")
         elif [value for _label, value in ordered] != sorted(value for _label, value in ordered):
             failures.append(f"{width}-course: learning order wrong {ordered}")
-        if width == 390 and tops["learning_goals"] is not None and tops["learning_goals"] >= FIRST_SCREEN:
-            failures.append(f"390-course: learning goals below first screen ({tops['learning_goals']}px)")
+        if course["goalHeadingTop"] is not None:
+            failures.append(f"{width}-course: duplicate 学习目标 section must be removed ({course['goalHeadingTop']}px)")
+        if course["goalMilestoneLinks"]:
+            failures.append(f"{width}-course: duplicate goal-milestone links remain ({course['goalMilestoneLinks']})")
+        if course["chapterSummaryCount"] != len(course["chapters"]):
+            failures.append(f"{width}-course: chapter summary count mismatch {course['chapterSummaryCount']} vs {len(course['chapters'])}")
+        if course["chapterPreviewCount"]:
+            failures.append(f"{width}-course: duplicated chapter previews remain in DOM ({course['chapterPreviewCount']})")
+        if course["firstChapterTop"] is None or course["firstChapterTop"] >= height:
+            failures.append(f"{width}-course: first chapter outside first screen ({course['firstChapterTop']}px / {height})")
+        if width >= 1000:
+            if course["layoutColumns"] != 2:
+                failures.append(f"{width}-course: expected two-column course layout, got {course['layoutColumns']}")
+            if course["mainRatio"] is None or course["mainRatio"] < 0.72:
+                failures.append(f"{width}-course: horizontal space underused (main ratio {course['mainRatio']})")
+        elif course["layoutColumns"] != 1:
+            failures.append(f"{width}-course: mobile course layout should be one column")
+        if width == 1772 and (course["firstChapterTop"] is None or course["firstChapterTop"] > 220):
+            failures.append(f"1772-course: chapters should start near top of wide layout ({course['firstChapterTop']}px)")
         chapters = course["chapters"]
         if len(chapters) < 2:
             failures.append(f"{width}-course: expected chapter <details>, got {len(chapters)}")
@@ -208,16 +240,14 @@ def check(report):
             failures.append(f"{width}-course: practice checklist must be a closed details block")
         if course["releaseFold"] is not False:
             failures.append(f"{width}-course: release inventory must be a closed details block")
-        if course["goalMilestones"] != len(chapters):
-            failures.append(f"{width}-course: expected one milestone link per chapter ({course['goalMilestones']} vs {len(chapters)})")
         if "如何开始" in [row["text"] for row in course["heads"]]:
             failures.append(f"{width}-course: old 如何开始 heading still visible")
 
         practice = report[f"{width}-practice"]
         if practice["readyCards"]:
-            if practice["tops"]["online_h2"] is None or practice["tops"]["online_h2"] >= FIRST_SCREEN:
+            if practice["tops"]["online_h2"] is None or practice["tops"]["online_h2"] >= height:
                 failures.append(f"{width}-practice: ready section not in first screen")
-            if practice["readyCardTop"] is None or practice["readyCardTop"] >= FIRST_SCREEN:
+            if practice["readyCardTop"] is None or practice["readyCardTop"] >= height:
                 failures.append(f"{width}-practice: ready card below first screen ({practice['readyCardTop']}px)")
             if width == 390 and ("完整在线跟练" not in practice["firstScreenText"]):
                 failures.append("390-practice: ready lesson badge not visible in first screen")
@@ -236,7 +266,7 @@ def check(report):
             failures.append(f"{width}-shell: expected iframe -> ../../practice/goblet/index.html, got {frame}")
         elif frame["w"] <= 0 or frame["h"] <= 0:
             failures.append(f"{width}-shell: iframe has no visible box {frame}")
-        if shell["shellBarTop"] is None or shell["shellBarTop"] >= FIRST_SCREEN:
+        if shell["shellBarTop"] is None or shell["shellBarTop"] >= height:
             failures.append(f"{width}-shell: course switcher not in first screen ({shell['shellBarTop']}px)")
     return failures
 
@@ -270,15 +300,16 @@ def main():
         args.json_out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     for key, row in report.items():
         t = row["tops"]
-        print(f"{key}: height={row['docHeight']} overflowX={row['overflowX']} goals={t['learning_goals']} "
-              f"chapters={t['chapters']} start={t['start']} archive={t['expert_archive']} "
-              f"onlineH2={t['online_h2']} readyCard={row['readyCardTop']} shell={bool(row.get('shellFrame'))}")
+        print(f"{key}: height={row['docHeight']} overflowX={row['overflowX']} ratio={row['mainRatio']} "
+              f"cols={row['layoutColumns']} firstChapter={row['firstChapterTop']} chapters={t['chapters']} "
+              f"start={t['start']} archive={t['expert_archive']} onlineH2={t['online_h2']} "
+              f"readyCard={row['readyCardTop']} shell={bool(row.get('shellFrame'))}")
     if failures:
         print("FAIL learning layout:")
         for failure in failures:
             print(" -", failure)
         raise SystemExit(1)
-    print("PASS learning layout: 390/1070 real Chromium" if not args.report_only else "REPORT ONLY: metrics recorded")
+    print("PASS learning layout: 390/1070/1772 real Chromium" if not args.report_only else "REPORT ONLY: metrics recorded")
 
 
 if __name__ == "__main__":

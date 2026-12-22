@@ -1033,5 +1033,199 @@
       "reduced first group heading spacing so a full first-row card is visible in a 1772x909 viewport"
     ],
     "acceptance": "verify_home_reading checks paths embed, 4 level filters, 13 cards, filter 2/13 and swipe-to-last route on phones; verify_narrow_pages ignores closed details subtrees as non-visible content"
+  },
+  "course_detail_density": {
+    "note": "同一 origin/master 基线 d9826c4 与当前提交，同一 release-assets（仅 Goblet ready），本地 Chromium 390×844 / 1070×909 / 1772×909；斜背椅与高脚花器各测一遍",
+    "before": {
+      "chair": {
+        "390": {
+          "docHeight": 2467,
+          "mainWidth": 390,
+          "mainRatio": 1,
+          "sideWidth": null,
+          "mainColWidth": null,
+          "chaptersTop": 806,
+          "firstChapterTop": 858,
+          "mainTextLen": 765,
+          "visibleGoals": true,
+          "previewCount": 4
+        },
+        "1070": {
+          "docHeight": 1862,
+          "mainWidth": 1070,
+          "mainRatio": 1,
+          "sideWidth": null,
+          "mainColWidth": null,
+          "chaptersTop": 567,
+          "firstChapterTop": 619,
+          "mainTextLen": 765,
+          "visibleGoals": true,
+          "previewCount": 4
+        },
+        "1772": {
+          "docHeight": 1862,
+          "mainWidth": 1088,
+          "mainRatio": 0.614,
+          "sideWidth": null,
+          "mainColWidth": null,
+          "chaptersTop": 567,
+          "firstChapterTop": 619,
+          "mainTextLen": 765,
+          "visibleGoals": true,
+          "previewCount": 4
+        }
+      },
+      "goblet": {
+        "390": {
+          "docHeight": 3250,
+          "mainWidth": 390,
+          "mainRatio": 1,
+          "sideWidth": null,
+          "mainColWidth": null,
+          "chaptersTop": 986,
+          "firstChapterTop": 1039,
+          "mainTextLen": 1413,
+          "visibleGoals": true,
+          "previewCount": 4
+        },
+        "1070": {
+          "docHeight": 2244,
+          "mainWidth": 1070,
+          "mainRatio": 1,
+          "sideWidth": null,
+          "mainColWidth": null,
+          "chaptersTop": 616,
+          "firstChapterTop": 669,
+          "mainTextLen": 1413,
+          "visibleGoals": true,
+          "previewCount": 4
+        },
+        "1772": {
+          "docHeight": 2250,
+          "mainWidth": 1088,
+          "mainRatio": 0.614,
+          "sideWidth": null,
+          "mainColWidth": null,
+          "chaptersTop": 622,
+          "firstChapterTop": 674,
+          "mainTextLen": 1413,
+          "visibleGoals": true,
+          "previewCount": 4
+        }
+      }
+    },
+    "after": {
+      "chair": {
+        "390": {
+          "docHeight": 2013,
+          "mainWidth": 390,
+          "mainRatio": 1,
+          "sideWidth": 358,
+          "mainColWidth": 358,
+          "chaptersTop": 435,
+          "firstChapterTop": 542,
+          "mainTextLen": 575,
+          "visibleGoals": false,
+          "previewCount": 0
+        },
+        "1070": {
+          "docHeight": 1512,
+          "mainWidth": 1070,
+          "mainRatio": 1,
+          "sideWidth": 257,
+          "mainColWidth": 712,
+          "chaptersTop": 81,
+          "firstChapterTop": 165,
+          "mainTextLen": 575,
+          "visibleGoals": false,
+          "previewCount": 0
+        },
+        "1772": {
+          "docHeight": 1257,
+          "mainWidth": 1408,
+          "mainRatio": 0.795,
+          "sideWidth": 320,
+          "mainColWidth": 976,
+          "chaptersTop": 81,
+          "firstChapterTop": 165,
+          "mainTextLen": 575,
+          "visibleGoals": false,
+          "previewCount": 0
+        }
+      },
+      "goblet": {
+        "390": {
+          "docHeight": 2841,
+          "mainWidth": 390,
+          "mainRatio": 1,
+          "sideWidth": 358,
+          "mainColWidth": 358,
+          "chaptersTop": 702,
+          "firstChapterTop": 810,
+          "mainTextLen": 1067,
+          "visibleGoals": false,
+          "previewCount": 0
+        },
+        "1070": {
+          "docHeight": 1895,
+          "mainWidth": 1070,
+          "mainRatio": 1,
+          "sideWidth": 257,
+          "mainColWidth": 712,
+          "chaptersTop": 81,
+          "firstChapterTop": 165,
+          "mainTextLen": 1067,
+          "visibleGoals": false,
+          "previewCount": 0
+        },
+        "1772": {
+          "docHeight": 1599,
+          "mainWidth": 1408,
+          "mainRatio": 0.795,
+          "sideWidth": 320,
+          "mainColWidth": 976,
+          "chaptersTop": 81,
+          "firstChapterTop": 165,
+          "mainTextLen": 1067,
+          "visibleGoals": false,
+          "previewCount": 0
+        }
+      }
+    },
+    "delta": {
+      "chair": {
+        "390_height": -454,
+        "1070_height": -350,
+        "1772_height": -605,
+        "1772_main_width": 320,
+        "1772_main_ratio": 0.181,
+        "1772_first_chapter_top": -454,
+        "390_first_chapter_top": -316,
+        "390_main_text_len": -190,
+        "1772_main_text_len": -190
+      },
+      "goblet": {
+        "390_height": -409,
+        "1070_height": -349,
+        "1772_height": -651,
+        "1772_first_chapter_top": -509,
+        "390_first_chapter_top": -229,
+        "390_main_text_len": -346
+      }
+    },
+    "changes": [
+      "removed the duplicated 学习目标 chapter-milestone list; #course-chapters is the single section map",
+      "removed .chapter-preview from collapsed chapter summaries; result/prep now appear once inside the chapter body instead of twice in the DOM",
+      "main.course-detail widens from 68rem to 88rem; ≥1000px gets a two-column layout with a sticky overview rail and chapter column",
+      "route prev/next moves into the overview rail; mobile keeps one column with title/summary/start anchor before cover and chapters",
+      "cover image on course detail is eager-loaded so the first viewport does not reserve an empty hero box"
+    ],
+    "evidence": [
+      "course-density-before-chair-390.webp",
+      "course-density-after-chair-390.webp",
+      "course-density-before-chair-1772.webp",
+      "course-density-after-chair-1772.webp"
+    ],
+    "acceptance": "verify_learning_layout.py runs 390/1070/1772 and asserts no 学习目标 heading, no goal-milestones, no .chapter-preview, two columns ≥1000px, main ratio ≥0.72 and first chapter inside the first screen; tests/test_site_build.py asserts one chapter summary per chapter and result text appears once"
   }
 }

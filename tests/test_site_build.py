@@ -856,10 +856,13 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn("已合并：课程目录", paths_redirect)
             self.assertIn('content="0; url=../courses/index.html"', paths_redirect)
 
-            # course detail: goals derived from chapter results + three ways to start + checklist
+            # course detail: one chapter map + three ways to start + folded checklist;
+            # no duplicated 学习目标 milestone list above the chapters.
             chair = files["courses/chair/index.html"].decode("utf-8")
-            for marker in ("学习目标", "课程章节", "开始学习", "练习检查清单", "得到一个方块", "尚无发布包"):
+            for marker in ("课程章节", "开始学习", "练习检查清单", "得到一个方块", "尚无发布包"):
                 self.assertIn(marker, chair)
+            self.assertNotIn("学习目标", chair)
+            self.assertNotIn("goal-milestones", chair)
             self.assertNotIn("如何开始", chair)
             self.assertNotIn('href="../../paths/index.html"', chair)
 
@@ -1336,7 +1339,6 @@ class LearningFirstCoursePageTest(unittest.TestCase):
         files = site_build.build(ROOT, use_releases=False)
         page = files["courses/goblet/index.html"].decode("utf-8")
         order = [
-            'id="learning-goals"',
             'id="course-chapters"',
             'id="start-learning"',
             'id="practice-task"',
@@ -1352,12 +1354,17 @@ class LearningFirstCoursePageTest(unittest.TestCase):
         for index in range(1, 6):
             self.assertEqual(page.count(f'<details id="chapter-{index}"'), 1)
         self.assertIn('<details id="chapter-1" open>', page)
-        # Learning goals act as a compact chapter-milestone map; full results stay in chapters
-        goals_block = page[page.index('id="learning-goals"'):page.index('id="course-chapters"')]
-        self.assertIn('class="goal-milestones"', goals_block)
-        for index in range(1, 6):
-            self.assertIn(f'href="#chapter-{index}"', goals_block)
-        self.assertNotIn("杯脚从 z=0.02 的半径 0.55 m 外翻边", goals_block)
+        # The chapter list is the only section map in the main column: no duplicate
+        # 学习目标 milestone list repeating chapter titles / step counts / anchors.
+        self.assertNotIn('id="learning-goals"', page)
+        self.assertNotIn('class="goal-milestones"', page)
+        data = json.loads((ROOT / "courses" / "goblet" / "goblet.json").read_text(encoding="utf-8"))
+        chapters_block = page[page.index('id="course-chapters"'):page.index('id="start-learning"')]
+        for index, chapter in enumerate(data["chapters"][:5], 1):
+            self.assertEqual(chapters_block.count(f'href="#chapter-{index}"'), 0)
+            self.assertEqual(chapters_block.count(f'<summary>{index:02d}　{chapter["title"]}'), 1)
+        self.assertIn("按顺序完成全部章节", chapters_block)
+        self.assertNotIn("杯脚从 z=0.02 的半径 0.55 m 外翻边", page[:page.index('id="course-chapters"')])
         # Secondary checklist and release inventory are folded by default to keep the learning page short
         self.assertIn('<details class="course-fold" id="practice-checklist">', page)
         self.assertIn('<details class="course-fold" id="releases">', page)
@@ -1370,9 +1377,9 @@ class LearningFirstCoursePageTest(unittest.TestCase):
         self.assertIn('id="step-1-1"', page)
         self.assertIn("添加圆环起底", page)
         self.assertIn("半径 0.55 m 外翻边，经 0.11 m 高的弧面收到", page)
-        self.assertIn('<span class="chapter-preview">结果：细梗从 z=', page)
+        self.assertNotIn('class="chapter-preview"', page)
+        self.assertEqual(chapters_block.count("结果：细梗从 z="), 1)
         self.assertIn('半径 0.095 m', page)
-        self.assertEqual(page.count('class="chapter-preview"'), 4)
         # Full expert evidence is kept, but the archive <details> is closed by default.
         archive = page.index('<details class="judgment-archive" id="expert-judgment-archive">')
         tag_end = page.index(">", archive)
