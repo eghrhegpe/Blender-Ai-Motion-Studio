@@ -1,5 +1,5 @@
 # test-suite: manual
-"""Original course and native linked-copy experiment; no new lesson command."""
+"""Original course and authored native Alt+D route; no new lesson command."""
 import argparse
 import hashlib
 import json
@@ -11,12 +11,15 @@ from tempfile import TemporaryDirectory
 
 from test_native_replay import ROOT, assert_complete, assert_match, generate, invoke, ok, signature
 from toolchain import blender_command
+from viewer_split import compile_course_steps
 
 SOURCE = ROOT / "courses/nightstand/nightstand.json"
 PROBE = ROOT / "courses/nightstand/variants/compare_linked.py"
+sys.path.insert(0, str(PROBE.parent))
+from linked_route import linked_route
 
 
-def check_saved(blender, path, linked):
+def check_saved(blender, path, linked, extension=.17):
     # Reopen in a new process. Shared data-block identity is not a geometry-only
     # property and must never be inferred from vertex count or raw pointer values
     # obtained in another process.
@@ -24,7 +27,7 @@ def check_saved(blender, path, linked):
 import bpy
 a,b=[bpy.context.scene.objects[n] for n in ('下层抽屉','上层抽屉')]
 assert (a.data == b.data) == {linked!r}
-assert abs(a.location.y-b.location.y-.17)<1e-6
+assert abs(a.location.y-b.location.y-{extension!r})<1e-6
 assert len([o for o in bpy.context.scene.objects if o.type=='MESH'])==4
 """
     run = subprocess.run([blender, "-b", "-t", "2", str(path), "--python-exit-code", "1",
@@ -54,7 +57,33 @@ def main():
         assert_complete(native)
         assert_match(signature(original), signature(native), "stock nightstand")
         print("Stock source and portable replay: full step geometry/topology equal", flush=True)
-        for scenario, model in (("duplicate", original), ("linked", native)):
+        lesson = json.loads(course.read_text(encoding="utf-8"))
+        linked_lesson = linked_route(lesson)
+        assert sum(len(c["steps"]) for c in lesson["chapters"]) == sum(
+            len(c["steps"]) for c in linked_lesson["chapters"]) == 48
+        linked_dir = base / "linked"
+        linked_dir.mkdir()
+        linked_course = linked_dir / SOURCE.name
+        linked_course.write_text(json.dumps(linked_lesson, ensure_ascii=False), encoding="utf-8")
+        old_keys = compile_course_steps(course.read_bytes(), "nightstand")["steps"]
+        linked_keys = compile_course_steps(linked_course.read_bytes(), "nightstand")["steps"]
+        differences = [(a["keys"], b["keys"]) for a,b in zip(old_keys,linked_keys) if a["keys"] != b["keys"]]
+        assert len(differences) == 1 and differences[0][0].startswith("Shift+D") and differences[0][1].startswith("Alt+D"), differences
+        ok(invoke(args.blender, ROOT / "engine/export.py", linked_course, cwd=linked_dir))
+        linked_output = linked_dir / "output/nightstand"
+        subprocess.run([sys.executable, str(ROOT / "engine/check.py"), str(linked_course)],
+                       cwd=ROOT, check=True, timeout=120)
+        assert_match(signature(original), signature(linked_output), "Shift+D vs authored Alt+D geometry")
+        linked_script, linked_native = linked_dir / "replay.py", linked_dir / "native"
+        generate(linked_course, linked_script)
+        ok(invoke(args.blender, linked_script, "--output", linked_native, cwd=linked_dir))
+        assert_complete(linked_native)
+        assert_match(signature(linked_output), signature(linked_native), "authored Alt+D portable replay")
+        check_saved(args.blender, original / "model.blend", False, extension=.14)
+        check_saved(args.blender, linked_output / "model.blend", True, extension=.14)
+        check_saved(args.blender, linked_native / "model.blend", True, extension=.14)
+        print("Authored Alt+D: 48 steps, identical step geometry and native shared mesh", flush=True)
+        for scenario, model in (("duplicate", original), ("linked", linked_native)):
             folder = (args.evidence or base / "evidence") / scenario
             result = base / f"{scenario}.json"
             blob = model / "model.blend"
@@ -65,6 +94,7 @@ def main():
                                  capture_output=True, text=True, encoding="utf-8", timeout=120)
             ok(run)
             record = json.loads(result.read_text(encoding="utf-8"))
+            assert record["authored_linked"] == (scenario == "linked")
             assert record["mesh_data_blocks"] == (1 if scenario == "linked" else 2)
             assert record["after_width_m"] == [.342, .342 if scenario == "linked" else .36]
             assert record["single_user_isolation"] == (scenario == "linked")

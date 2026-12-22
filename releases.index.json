@@ -399,6 +399,149 @@
       }
     },
     {
+      "course": "chair",
+      "version": "V2",
+      "tag": "course-chair-V2",
+      "release_url": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/tag/course-chair-V2",
+      "receipt": true,
+      "inputs": {
+        "course_sha256": "a488fe5b9ac81f07a1f20f488a6d94681f31293d5692a807d7453304fbc262c7",
+        "engine": {
+          "assist.js": "2a61992bcdf6e017c9cd4dd47880e310676d8c4b5f5476a42c23430dfec3778d",
+          "cage_motion.py": "f9066d45f7984cdf32480ef9d25cec9ea3aaff40455fa6d6158d570a51f282b0",
+          "cage_surface.py": "6c6efdf05ee55748cec196a0e6657754c336cbce682a93a59a422441999d3b99",
+          "camera.js": "6860c19ddeee2841313f18e908cac7e6fa89c6c26d14f538838f9faf863ad7e5",
+          "camera_track.py": "6d107ea0d5ea5ac3226921906290fd07efac93f2ae4c7f4197fc5b27285f6105",
+          "check.py": "43a221b48e5fcb640d1df863f68fb8e4f16a209d01c8c3b70aa1c201eb9563bc",
+          "contract_ledger.py": "18d796a9ad201e71ffa22d05928bfff37de7f9b78c488deb6fd7b77eb43026a7",
+          "course_lock.py": "5098f81b224f2fbbb0ad6cad7aa470e5ea0fac321dc7a2f97024f0aa61b5728d",
+          "cut.py": "0c024fe1719c986f8cdeb231c0e7affe38b8c0956feb21538b0837dbe5c98f8a",
+          "detail_inset.py": "3bffac55e71b9a240efce951f553d10a2a0bd9242ddb307b283920095e458be4",
+          "errors.py": "83e20c68f3ad2fa5f2f4ae2473e77f219e7d2bedee0e41539ac63aef1628f8d8",
+          "export.py": "d11e087fc855bd51dd42f95710e145583e5f881995a0b65407cde0df127b4be2",
+          "film.py": "aaae42ceef32f9650d821ce8789436dbeed120259c169495d1208db372d30297",
+          "focus.py": "b0d5c3e56741c47e52e68c1b523d0158eb620230578a411d886e91842bc37dad",
+          "form_quality.py": "7d8364651da1236675b1c0defee0b57df09fe8ff2d037d0b1cd0d33bed4b11a6",
+          "geometry_clearance.py": "ccc89fdb03ef07d7f1b1bb356194bac11d629c8465f26b366f68aa8810c0bb48",
+          "geometry_intent.py": "e6103170fff5ec25218520388106c97293c40012c4c5c1c392696f70649f80e0",
+          "geometry_math.py": "4f3473b628e025bcd77d0da72e9adeefaa1f6e9148a7ce4e98325e9a491d6c61",
+          "geometry_pool.py": "429c94a0c3a648bd9e85645a6be9142145e5bf3870b3714a0969bface8e171a8",
+          "geometry_structure.py": "2479bbd9f0a790e3b9744e4f5b6a181e704e3b53e6dc375579aa2fbbc3f8c0d7",
+          "gpu.py": "1cd5f439d9bc04f6ee4d7e7d6682b4ed51a363bbfe15454c6c0e14b081e4cafa",
+          "inset_provenance.py": "90a7171cd1deb21b62fde28ba4666c4ef88476ad974ba16474ddc3cf40663d2f",
+          "layout_preflight.py": "0552fc8e1302cc0246a81f1b8e11c19d197981eb83ee463fe5a8462157a8cddd",
+          "lesson_ir.py": "4dbe9604fc76c8d016cd3fd3a357eaa24c59335eb00c3e28566f84dc6448de05",
+          "mesh_ops.py": "5a788aec54746780eab78445f72b6f297e39961717cf1bdf0aa5f105bf004060",
+          "moves.js": "e093f06a3a58e85f1f6f8b37bf93cd9afb158b88d4e883617ace3b0bdf9de901",
+          "native_replay.py": "090097e0707fc5f86ee0a135ec7e241ef9d4c35dac55670032af649c96d017cc",
+          "op_hud.py": "c1caf76f67db8b432f3dba5261190de57241f4d0763cd348005d453c319c4f11",
+          "overlay.py": "41dc27289e873a4316e3f0aade8b7ecf510fdcbe1b6bd82c2e427b51687371e3",
+          "page.py": "0160446034cfcb72f37c6fc1f2d211449f8e5241932bf5de079da06d0838b046",
+          "perf.py": "c7ae302b6914974e4ed16319e571bb34d80e643f3f8413fa9b505f3aab2857f1",
+          "playback.js": "bdad1f46ac385994b5a45dd8924fa30da9e93eb2bbd7c8321222e7031ee53de5",
+          "pointer.py": "b39edb8263f5370d449761c480782fdfc0aa07f11b3679ae774678fec2a4480b",
+          "presentation.py": "6bcc184f31bc2cb83aa42f3ef48d312f5715e89389234a613eabc4e386c3a4a2",
+          "render.py": "dc65b2794968440207f27596a2cf951c47e2bdba5f1305e6381737a80e401838",
+          "render_feed.py": "9fb625000a552935aa0272051307e4c356c8f51b119cfd74fe88296c36c38208",
+          "render_plan.py": "d55f49ca4cf135b3eda25cc94a12e31450b51413a59e96acbbee41c587981935",
+          "scene.py": "681736266c3bfe2b1b1ff353742502fa58344dac1ecbc33188b6bef82507de8b",
+          "share.py": "217d03345073c0e84190e9ca089857ed66e54d21aae8eb5c185f29b7c1e311a4",
+          "snapshot_rows.py": "de4258c2ce1ceacfd877eb7ca145bea9a3b82ab7f11c84409abc1a95da34bcea",
+          "teaching_numbers.py": "01bd5ae682025d8f5a08501acf55c795bafee673fc2f53af62f493665b8f90c3",
+          "theme.py": "760cc52381e7566a78a6e933afe44cab77aee3c9a35a368e254604a21bd50299",
+          "themes/classroom.json": "9731986ed01781245cb717651f7b08153a85d53bc41e1931ff5b219fec85aed0",
+          "themes/minimal.json": "9e24fbe4d353442bbc21d0cdc5034d490fb6b4229518c3015e1fdeea2a991f4a",
+          "themes/studio.json": "f4ad5cd404043eef30335607b113c4d565d891e84e3cb2f2555f994267dfaeac",
+          "timeline.py": "e20d753a6deb422416b3def64c05297832f9718c946bb81e94e3f49061f920f0",
+          "toolchain.py": "c176c853c5f929371af749b776960b7094191cbfd2656f27af8b3f7f9ed55e3b",
+          "topology_math.py": "fa2fdadddb109e9e5bb909f1932e775ff816702074b9d51b703ad24dc03f74cf",
+          "transfer.html": "2d7e8b5cae3ec90e9f66d5e73ba003f1ad9cdffa64d11d959169d58c0b059e8d",
+          "transfer.py": "7cab47b0332533f9d894333025072019e4c7cc51842fdb1adcac5fa802957f72",
+          "typeface.py": "ef0f2653c1d1c04fc5dd9971142757521a741b1c096e774e2688677b3eba1c63",
+          "vessel_evidence_core.py": "631796719f7dd771156355add8d1b2c5c3213173fc6611dc5da184d92b1cdb11",
+          "vessel_geometry.py": "d655e3d6d82dfb92589f25149896b579df8d240b38c0a2617492c65a1d7de3c2",
+          "vessel_probe.py": "d43c10eb46bebc9c667e4a4796ce51fff74ca5a34e79ff2c79f6e100caffb3c7",
+          "viewer.css": "d43175c98e691786ca30a46716e0e2d45436dd3e5e5f1f22c37cd2de08988ecd",
+          "viewer.js": "8060586d35bc24318673c4d6d4d80430a5c900f9ee3a2ed48fa107e93ae2ace7",
+          "viewer_shell.py": "5c8f4bf9fc4e4eae8959cd49426479db19eea958c1e1ba7deca5ddfec00b970a",
+          "viewer_split.py": "5846a2f1e8a78e5157e3b3c6fb2bff05f1568847279b1e3c6adab52fd5878f91",
+          "web_track.py": "f92e42634951c104df29613722c43de650b784b5cdc2676dceb9c0626c2fdc41",
+          "zero_rule_geometry_evidence.py": "57e8652ac5eab94b3677533dbd4c5a28f1d91b0159f90931cbeda489ab0f2448",
+          "zero_rule_internal_structure.py": "cf4f2faca9c014d435728933049b4353f4698d54c474c674703576e9a6e7d7c3",
+          "zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
+          "zero_rule_l2.py": "e64e96e698cbb8bc1d3e42baad27e77394d40c9de5e9e3e54c5c6a16a467fe22",
+          "zero_rule_mesh_expressions.py": "27cc604fd04c06024bc68720d84daf13eba7b4f28876a6def3c53018029e9294",
+          "zero_rule_multiscale_consensus.py": "18b72c164edf99cec3c703d9a77d391eda35c6df5296e32d6e0d9c35890ed91c",
+          "zero_rule_representation_invariance.py": "043b1a5e002802f486e72a9ece2f5830e0648c58d72b1f6f2cde4d591988d7d7",
+          "zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
+          "zero_rule_structure_components.py": "6abd5ea3aed89e888bf006745d06b010c1d790c66c939d00586a8d89fd8d884b",
+          "zero_rule_structure_geometry.py": "e46105cb02b0599392721ad07e70b6c87435d490c1af210b2969c058d03de888",
+          "zero_rule_structure_stability.py": "5955a27af27f6d1ea7caa6caa081584038813aa9166b59d96287b1e9f5e3a931",
+          "zero_rule_surface_evidence.py": "778a3b992512bb81aafceca8945a608d27587ca6bf16dfc833b730dbafd5d3cb"
+        },
+        "pipeline_sha256": "5957539d1c5826455e9aaded0b931f548eb5ee2bda1af9122c0d49ac59cb238d"
+      },
+      "files": {
+        "SHA256SUMS.txt": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V2/SHA256SUMS.txt",
+        "build-inputs.json": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V2/build-inputs.json",
+        "chair-V2-offline.zip": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V2/chair-V2-offline.zip",
+        "cover.jpg": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V2/cover.jpg",
+        "index.html": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V2/index.html",
+        "lesson.mp4": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V2/lesson.mp4",
+        "model.blend": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V2/model.blend",
+        "replay.json": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V2/replay.json",
+        "replay.py": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V2/replay.py",
+        "silent.mp4": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V2/silent.mp4"
+      },
+      "assets": {
+        "SHA256SUMS.txt": {
+          "sha256": "15ba45a21789950c7931cc253bcf1f04ab323273190ee3829c738543f0e5d5a0",
+          "size": 710
+        },
+        "build-inputs.json": {
+          "sha256": "dfd856c3bbbdb416534049546809bc8160c3affc44a7d830484df667fe9d5573",
+          "size": 15119
+        },
+        "chair-V2-offline.zip": {
+          "sha256": "9d5d489805f1b1edef0e84af26b282a16ae3e6d8f8255ba7bbe1a993eb1b088e",
+          "size": 11003371
+        },
+        "cover.jpg": {
+          "sha256": "520b445129470b094fdb232a2affc4160222fa150387e20c2f165c1e1619cd10",
+          "size": 135470
+        },
+        "index.html": {
+          "sha256": "185e9cba541ace5526ff21acfb1e52365d0593786460ff2c84194ae7149f67d8",
+          "size": 221791
+        },
+        "lesson.mp4": {
+          "sha256": "fc0f09342b4b159713a99d5fc737487558cc24350ed5cdbd792f657630ad4022",
+          "size": 10827984
+        },
+        "model.blend": {
+          "sha256": "415c18d31251e6b378c902e02a75bfa29e088e1be64eb0b24d3335ed01b7941d",
+          "size": 89134
+        },
+        "replay.json": {
+          "sha256": "f75a105383520e986da734cdb3f2bf167a92d8625aeb618c04e933b528fd8414",
+          "size": 539
+        },
+        "replay.py": {
+          "sha256": "99f947830ae6a6b235281b19836061f3c0a35be0afb77a1b0d1b17cfde5002af",
+          "size": 101257
+        },
+        "silent.mp4": {
+          "sha256": "0a80ccd99c0c9673076c1a1929975553fc48f2ae15424efcbe3ce9f8cedc3282",
+          "size": 10262461
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "poster": "cover.jpg"
+      }
+    },
+    {
       "course": "cup",
       "version": "V1",
       "tag": "course-cup-V1",
@@ -1327,6 +1470,292 @@
       }
     },
     {
+      "course": "lamp",
+      "version": "V3",
+      "tag": "course-lamp-V3",
+      "release_url": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/tag/course-lamp-V3",
+      "receipt": true,
+      "inputs": {
+        "course_sha256": "88910a1637236b6ebf0751ce38fd042f8a3cdac7d668e675195b03fedf405ffd",
+        "engine": {
+          "assist.js": "2a61992bcdf6e017c9cd4dd47880e310676d8c4b5f5476a42c23430dfec3778d",
+          "cage_motion.py": "f9066d45f7984cdf32480ef9d25cec9ea3aaff40455fa6d6158d570a51f282b0",
+          "cage_surface.py": "6c6efdf05ee55748cec196a0e6657754c336cbce682a93a59a422441999d3b99",
+          "camera.js": "6860c19ddeee2841313f18e908cac7e6fa89c6c26d14f538838f9faf863ad7e5",
+          "camera_track.py": "6d107ea0d5ea5ac3226921906290fd07efac93f2ae4c7f4197fc5b27285f6105",
+          "check.py": "43a221b48e5fcb640d1df863f68fb8e4f16a209d01c8c3b70aa1c201eb9563bc",
+          "contract_ledger.py": "18d796a9ad201e71ffa22d05928bfff37de7f9b78c488deb6fd7b77eb43026a7",
+          "course_lock.py": "5098f81b224f2fbbb0ad6cad7aa470e5ea0fac321dc7a2f97024f0aa61b5728d",
+          "cut.py": "0c024fe1719c986f8cdeb231c0e7affe38b8c0956feb21538b0837dbe5c98f8a",
+          "detail_inset.py": "3bffac55e71b9a240efce951f553d10a2a0bd9242ddb307b283920095e458be4",
+          "errors.py": "83e20c68f3ad2fa5f2f4ae2473e77f219e7d2bedee0e41539ac63aef1628f8d8",
+          "export.py": "d11e087fc855bd51dd42f95710e145583e5f881995a0b65407cde0df127b4be2",
+          "film.py": "aaae42ceef32f9650d821ce8789436dbeed120259c169495d1208db372d30297",
+          "focus.py": "b0d5c3e56741c47e52e68c1b523d0158eb620230578a411d886e91842bc37dad",
+          "form_quality.py": "7d8364651da1236675b1c0defee0b57df09fe8ff2d037d0b1cd0d33bed4b11a6",
+          "geometry_clearance.py": "ccc89fdb03ef07d7f1b1bb356194bac11d629c8465f26b366f68aa8810c0bb48",
+          "geometry_intent.py": "e6103170fff5ec25218520388106c97293c40012c4c5c1c392696f70649f80e0",
+          "geometry_math.py": "4f3473b628e025bcd77d0da72e9adeefaa1f6e9148a7ce4e98325e9a491d6c61",
+          "geometry_pool.py": "429c94a0c3a648bd9e85645a6be9142145e5bf3870b3714a0969bface8e171a8",
+          "geometry_structure.py": "2479bbd9f0a790e3b9744e4f5b6a181e704e3b53e6dc375579aa2fbbc3f8c0d7",
+          "gpu.py": "1cd5f439d9bc04f6ee4d7e7d6682b4ed51a363bbfe15454c6c0e14b081e4cafa",
+          "inset_provenance.py": "90a7171cd1deb21b62fde28ba4666c4ef88476ad974ba16474ddc3cf40663d2f",
+          "layout_preflight.py": "0552fc8e1302cc0246a81f1b8e11c19d197981eb83ee463fe5a8462157a8cddd",
+          "lesson_ir.py": "4dbe9604fc76c8d016cd3fd3a357eaa24c59335eb00c3e28566f84dc6448de05",
+          "mesh_ops.py": "5a788aec54746780eab78445f72b6f297e39961717cf1bdf0aa5f105bf004060",
+          "moves.js": "e093f06a3a58e85f1f6f8b37bf93cd9afb158b88d4e883617ace3b0bdf9de901",
+          "native_replay.py": "090097e0707fc5f86ee0a135ec7e241ef9d4c35dac55670032af649c96d017cc",
+          "op_hud.py": "c1caf76f67db8b432f3dba5261190de57241f4d0763cd348005d453c319c4f11",
+          "overlay.py": "41dc27289e873a4316e3f0aade8b7ecf510fdcbe1b6bd82c2e427b51687371e3",
+          "page.py": "0160446034cfcb72f37c6fc1f2d211449f8e5241932bf5de079da06d0838b046",
+          "perf.py": "c7ae302b6914974e4ed16319e571bb34d80e643f3f8413fa9b505f3aab2857f1",
+          "playback.js": "bdad1f46ac385994b5a45dd8924fa30da9e93eb2bbd7c8321222e7031ee53de5",
+          "pointer.py": "b39edb8263f5370d449761c480782fdfc0aa07f11b3679ae774678fec2a4480b",
+          "presentation.py": "6bcc184f31bc2cb83aa42f3ef48d312f5715e89389234a613eabc4e386c3a4a2",
+          "render.py": "dc65b2794968440207f27596a2cf951c47e2bdba5f1305e6381737a80e401838",
+          "render_feed.py": "9fb625000a552935aa0272051307e4c356c8f51b119cfd74fe88296c36c38208",
+          "render_plan.py": "d55f49ca4cf135b3eda25cc94a12e31450b51413a59e96acbbee41c587981935",
+          "scene.py": "681736266c3bfe2b1b1ff353742502fa58344dac1ecbc33188b6bef82507de8b",
+          "share.py": "217d03345073c0e84190e9ca089857ed66e54d21aae8eb5c185f29b7c1e311a4",
+          "snapshot_rows.py": "de4258c2ce1ceacfd877eb7ca145bea9a3b82ab7f11c84409abc1a95da34bcea",
+          "teaching_numbers.py": "01bd5ae682025d8f5a08501acf55c795bafee673fc2f53af62f493665b8f90c3",
+          "theme.py": "760cc52381e7566a78a6e933afe44cab77aee3c9a35a368e254604a21bd50299",
+          "themes/classroom.json": "9731986ed01781245cb717651f7b08153a85d53bc41e1931ff5b219fec85aed0",
+          "themes/minimal.json": "9e24fbe4d353442bbc21d0cdc5034d490fb6b4229518c3015e1fdeea2a991f4a",
+          "themes/studio.json": "f4ad5cd404043eef30335607b113c4d565d891e84e3cb2f2555f994267dfaeac",
+          "timeline.py": "e20d753a6deb422416b3def64c05297832f9718c946bb81e94e3f49061f920f0",
+          "toolchain.py": "c176c853c5f929371af749b776960b7094191cbfd2656f27af8b3f7f9ed55e3b",
+          "topology_math.py": "fa2fdadddb109e9e5bb909f1932e775ff816702074b9d51b703ad24dc03f74cf",
+          "transfer.html": "2d7e8b5cae3ec90e9f66d5e73ba003f1ad9cdffa64d11d959169d58c0b059e8d",
+          "transfer.py": "7cab47b0332533f9d894333025072019e4c7cc51842fdb1adcac5fa802957f72",
+          "typeface.py": "ef0f2653c1d1c04fc5dd9971142757521a741b1c096e774e2688677b3eba1c63",
+          "vessel_evidence_core.py": "631796719f7dd771156355add8d1b2c5c3213173fc6611dc5da184d92b1cdb11",
+          "vessel_geometry.py": "d655e3d6d82dfb92589f25149896b579df8d240b38c0a2617492c65a1d7de3c2",
+          "vessel_probe.py": "d43c10eb46bebc9c667e4a4796ce51fff74ca5a34e79ff2c79f6e100caffb3c7",
+          "viewer.css": "d43175c98e691786ca30a46716e0e2d45436dd3e5e5f1f22c37cd2de08988ecd",
+          "viewer.js": "8060586d35bc24318673c4d6d4d80430a5c900f9ee3a2ed48fa107e93ae2ace7",
+          "viewer_shell.py": "5c8f4bf9fc4e4eae8959cd49426479db19eea958c1e1ba7deca5ddfec00b970a",
+          "viewer_split.py": "5846a2f1e8a78e5157e3b3c6fb2bff05f1568847279b1e3c6adab52fd5878f91",
+          "web_track.py": "f92e42634951c104df29613722c43de650b784b5cdc2676dceb9c0626c2fdc41",
+          "zero_rule_geometry_evidence.py": "57e8652ac5eab94b3677533dbd4c5a28f1d91b0159f90931cbeda489ab0f2448",
+          "zero_rule_internal_structure.py": "cf4f2faca9c014d435728933049b4353f4698d54c474c674703576e9a6e7d7c3",
+          "zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
+          "zero_rule_l2.py": "e64e96e698cbb8bc1d3e42baad27e77394d40c9de5e9e3e54c5c6a16a467fe22",
+          "zero_rule_mesh_expressions.py": "27cc604fd04c06024bc68720d84daf13eba7b4f28876a6def3c53018029e9294",
+          "zero_rule_multiscale_consensus.py": "18b72c164edf99cec3c703d9a77d391eda35c6df5296e32d6e0d9c35890ed91c",
+          "zero_rule_representation_invariance.py": "043b1a5e002802f486e72a9ece2f5830e0648c58d72b1f6f2cde4d591988d7d7",
+          "zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
+          "zero_rule_structure_components.py": "6abd5ea3aed89e888bf006745d06b010c1d790c66c939d00586a8d89fd8d884b",
+          "zero_rule_structure_geometry.py": "e46105cb02b0599392721ad07e70b6c87435d490c1af210b2969c058d03de888",
+          "zero_rule_structure_stability.py": "5955a27af27f6d1ea7caa6caa081584038813aa9166b59d96287b1e9f5e3a931",
+          "zero_rule_surface_evidence.py": "778a3b992512bb81aafceca8945a608d27587ca6bf16dfc833b730dbafd5d3cb"
+        },
+        "pipeline_sha256": "5957539d1c5826455e9aaded0b931f548eb5ee2bda1af9122c0d49ac59cb238d"
+      },
+      "files": {
+        "SHA256SUMS.txt": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-lamp-V3/SHA256SUMS.txt",
+        "build-inputs.json": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-lamp-V3/build-inputs.json",
+        "cover.jpg": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-lamp-V3/cover.jpg",
+        "index.html": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-lamp-V3/index.html",
+        "lamp-V3-offline.zip": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-lamp-V3/lamp-V3-offline.zip",
+        "lesson.mp4": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-lamp-V3/lesson.mp4",
+        "model.blend": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-lamp-V3/model.blend",
+        "replay.json": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-lamp-V3/replay.json",
+        "replay.py": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-lamp-V3/replay.py",
+        "silent.mp4": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-lamp-V3/silent.mp4"
+      },
+      "assets": {
+        "SHA256SUMS.txt": {
+          "sha256": "775860e26cc12665431c4155bd0c5760e7ff8aef1f732fbeedc767b8004821d8",
+          "size": 709
+        },
+        "build-inputs.json": {
+          "sha256": "3969ad09b493446ec2da2b85788823de10eaccc5e62e131f8c165532a1a4c476",
+          "size": 15118
+        },
+        "cover.jpg": {
+          "sha256": "64fdf12b5f4ee188d5822e8e78ca905ecf2a3fc4a7830c428ac9c2f9d53102f1",
+          "size": 134149
+        },
+        "index.html": {
+          "sha256": "89fc663d843c345d6a5e42d93c142860e65daca667fa212afb6b879832ce2089",
+          "size": 4792166
+        },
+        "lamp-V3-offline.zip": {
+          "sha256": "d9f1717791a790d7adefd1f4e36cd07de95ea04e6dd34559f6f25139b98f6d40",
+          "size": 14904135
+        },
+        "lesson.mp4": {
+          "sha256": "c8f78f87e348b7e4b4def8941c4f2ef9c53f5dbaa3d7cc2f8a3f03a1a1100a95",
+          "size": 14134659
+        },
+        "model.blend": {
+          "sha256": "42de3bb1571c70e45ae441ea04f10105f2548bc332238a7a05bee71adcf3a8de",
+          "size": 95432
+        },
+        "replay.json": {
+          "sha256": "6efb2f473eb78d44e538fa401a91de7d78bc1203f79a8cc8eedcaafc96f29361",
+          "size": 537
+        },
+        "replay.py": {
+          "sha256": "4b72ab279eb1c167a21b7b8aa4876dda73037da88a58cf721a95fc69c18098ca",
+          "size": 104337
+        },
+        "silent.mp4": {
+          "sha256": "ce928b099c24961ead05407b6949d6c14e7edb611794f08177a32e8628c8ca5d",
+          "size": 13420721
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "poster": "cover.jpg"
+      }
+    },
+    {
+      "course": "mug",
+      "version": "V1",
+      "tag": "course-mug-V1",
+      "release_url": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/tag/course-mug-V1",
+      "receipt": true,
+      "inputs": {
+        "course_sha256": "0877420cc7759b466e9199ba620c8670938f1b9e1df3eafd619cc53a7ae68f4a",
+        "engine": {
+          "assist.js": "2a61992bcdf6e017c9cd4dd47880e310676d8c4b5f5476a42c23430dfec3778d",
+          "cage_motion.py": "f9066d45f7984cdf32480ef9d25cec9ea3aaff40455fa6d6158d570a51f282b0",
+          "cage_surface.py": "6c6efdf05ee55748cec196a0e6657754c336cbce682a93a59a422441999d3b99",
+          "camera.js": "6860c19ddeee2841313f18e908cac7e6fa89c6c26d14f538838f9faf863ad7e5",
+          "camera_track.py": "6d107ea0d5ea5ac3226921906290fd07efac93f2ae4c7f4197fc5b27285f6105",
+          "check.py": "43a221b48e5fcb640d1df863f68fb8e4f16a209d01c8c3b70aa1c201eb9563bc",
+          "contract_ledger.py": "18d796a9ad201e71ffa22d05928bfff37de7f9b78c488deb6fd7b77eb43026a7",
+          "course_lock.py": "5098f81b224f2fbbb0ad6cad7aa470e5ea0fac321dc7a2f97024f0aa61b5728d",
+          "cut.py": "0c024fe1719c986f8cdeb231c0e7affe38b8c0956feb21538b0837dbe5c98f8a",
+          "detail_inset.py": "3bffac55e71b9a240efce951f553d10a2a0bd9242ddb307b283920095e458be4",
+          "errors.py": "83e20c68f3ad2fa5f2f4ae2473e77f219e7d2bedee0e41539ac63aef1628f8d8",
+          "export.py": "d11e087fc855bd51dd42f95710e145583e5f881995a0b65407cde0df127b4be2",
+          "film.py": "aaae42ceef32f9650d821ce8789436dbeed120259c169495d1208db372d30297",
+          "focus.py": "b0d5c3e56741c47e52e68c1b523d0158eb620230578a411d886e91842bc37dad",
+          "form_quality.py": "7d8364651da1236675b1c0defee0b57df09fe8ff2d037d0b1cd0d33bed4b11a6",
+          "geometry_clearance.py": "ccc89fdb03ef07d7f1b1bb356194bac11d629c8465f26b366f68aa8810c0bb48",
+          "geometry_intent.py": "e6103170fff5ec25218520388106c97293c40012c4c5c1c392696f70649f80e0",
+          "geometry_math.py": "4f3473b628e025bcd77d0da72e9adeefaa1f6e9148a7ce4e98325e9a491d6c61",
+          "geometry_pool.py": "429c94a0c3a648bd9e85645a6be9142145e5bf3870b3714a0969bface8e171a8",
+          "geometry_structure.py": "2479bbd9f0a790e3b9744e4f5b6a181e704e3b53e6dc375579aa2fbbc3f8c0d7",
+          "gpu.py": "1cd5f439d9bc04f6ee4d7e7d6682b4ed51a363bbfe15454c6c0e14b081e4cafa",
+          "inset_provenance.py": "90a7171cd1deb21b62fde28ba4666c4ef88476ad974ba16474ddc3cf40663d2f",
+          "layout_preflight.py": "0552fc8e1302cc0246a81f1b8e11c19d197981eb83ee463fe5a8462157a8cddd",
+          "lesson_ir.py": "4dbe9604fc76c8d016cd3fd3a357eaa24c59335eb00c3e28566f84dc6448de05",
+          "mesh_ops.py": "5a788aec54746780eab78445f72b6f297e39961717cf1bdf0aa5f105bf004060",
+          "moves.js": "e093f06a3a58e85f1f6f8b37bf93cd9afb158b88d4e883617ace3b0bdf9de901",
+          "native_replay.py": "090097e0707fc5f86ee0a135ec7e241ef9d4c35dac55670032af649c96d017cc",
+          "op_hud.py": "c1caf76f67db8b432f3dba5261190de57241f4d0763cd348005d453c319c4f11",
+          "overlay.py": "41dc27289e873a4316e3f0aade8b7ecf510fdcbe1b6bd82c2e427b51687371e3",
+          "page.py": "0160446034cfcb72f37c6fc1f2d211449f8e5241932bf5de079da06d0838b046",
+          "perf.py": "c7ae302b6914974e4ed16319e571bb34d80e643f3f8413fa9b505f3aab2857f1",
+          "playback.js": "bdad1f46ac385994b5a45dd8924fa30da9e93eb2bbd7c8321222e7031ee53de5",
+          "pointer.py": "b39edb8263f5370d449761c480782fdfc0aa07f11b3679ae774678fec2a4480b",
+          "presentation.py": "6bcc184f31bc2cb83aa42f3ef48d312f5715e89389234a613eabc4e386c3a4a2",
+          "render.py": "dc65b2794968440207f27596a2cf951c47e2bdba5f1305e6381737a80e401838",
+          "render_feed.py": "9fb625000a552935aa0272051307e4c356c8f51b119cfd74fe88296c36c38208",
+          "render_plan.py": "d55f49ca4cf135b3eda25cc94a12e31450b51413a59e96acbbee41c587981935",
+          "scene.py": "681736266c3bfe2b1b1ff353742502fa58344dac1ecbc33188b6bef82507de8b",
+          "share.py": "217d03345073c0e84190e9ca089857ed66e54d21aae8eb5c185f29b7c1e311a4",
+          "snapshot_rows.py": "de4258c2ce1ceacfd877eb7ca145bea9a3b82ab7f11c84409abc1a95da34bcea",
+          "teaching_numbers.py": "01bd5ae682025d8f5a08501acf55c795bafee673fc2f53af62f493665b8f90c3",
+          "theme.py": "760cc52381e7566a78a6e933afe44cab77aee3c9a35a368e254604a21bd50299",
+          "themes/classroom.json": "9731986ed01781245cb717651f7b08153a85d53bc41e1931ff5b219fec85aed0",
+          "themes/minimal.json": "9e24fbe4d353442bbc21d0cdc5034d490fb6b4229518c3015e1fdeea2a991f4a",
+          "themes/studio.json": "f4ad5cd404043eef30335607b113c4d565d891e84e3cb2f2555f994267dfaeac",
+          "timeline.py": "e20d753a6deb422416b3def64c05297832f9718c946bb81e94e3f49061f920f0",
+          "toolchain.py": "c176c853c5f929371af749b776960b7094191cbfd2656f27af8b3f7f9ed55e3b",
+          "topology_math.py": "fa2fdadddb109e9e5bb909f1932e775ff816702074b9d51b703ad24dc03f74cf",
+          "transfer.html": "2d7e8b5cae3ec90e9f66d5e73ba003f1ad9cdffa64d11d959169d58c0b059e8d",
+          "transfer.py": "7cab47b0332533f9d894333025072019e4c7cc51842fdb1adcac5fa802957f72",
+          "typeface.py": "ef0f2653c1d1c04fc5dd9971142757521a741b1c096e774e2688677b3eba1c63",
+          "vessel_evidence_core.py": "631796719f7dd771156355add8d1b2c5c3213173fc6611dc5da184d92b1cdb11",
+          "vessel_geometry.py": "d655e3d6d82dfb92589f25149896b579df8d240b38c0a2617492c65a1d7de3c2",
+          "vessel_probe.py": "d43c10eb46bebc9c667e4a4796ce51fff74ca5a34e79ff2c79f6e100caffb3c7",
+          "viewer.css": "d43175c98e691786ca30a46716e0e2d45436dd3e5e5f1f22c37cd2de08988ecd",
+          "viewer.js": "8060586d35bc24318673c4d6d4d80430a5c900f9ee3a2ed48fa107e93ae2ace7",
+          "viewer_shell.py": "5c8f4bf9fc4e4eae8959cd49426479db19eea958c1e1ba7deca5ddfec00b970a",
+          "viewer_split.py": "5846a2f1e8a78e5157e3b3c6fb2bff05f1568847279b1e3c6adab52fd5878f91",
+          "web_track.py": "f92e42634951c104df29613722c43de650b784b5cdc2676dceb9c0626c2fdc41",
+          "zero_rule_geometry_evidence.py": "57e8652ac5eab94b3677533dbd4c5a28f1d91b0159f90931cbeda489ab0f2448",
+          "zero_rule_internal_structure.py": "cf4f2faca9c014d435728933049b4353f4698d54c474c674703576e9a6e7d7c3",
+          "zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
+          "zero_rule_l2.py": "e64e96e698cbb8bc1d3e42baad27e77394d40c9de5e9e3e54c5c6a16a467fe22",
+          "zero_rule_mesh_expressions.py": "27cc604fd04c06024bc68720d84daf13eba7b4f28876a6def3c53018029e9294",
+          "zero_rule_multiscale_consensus.py": "18b72c164edf99cec3c703d9a77d391eda35c6df5296e32d6e0d9c35890ed91c",
+          "zero_rule_representation_invariance.py": "043b1a5e002802f486e72a9ece2f5830e0648c58d72b1f6f2cde4d591988d7d7",
+          "zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
+          "zero_rule_structure_components.py": "6abd5ea3aed89e888bf006745d06b010c1d790c66c939d00586a8d89fd8d884b",
+          "zero_rule_structure_geometry.py": "e46105cb02b0599392721ad07e70b6c87435d490c1af210b2969c058d03de888",
+          "zero_rule_structure_stability.py": "5955a27af27f6d1ea7caa6caa081584038813aa9166b59d96287b1e9f5e3a931",
+          "zero_rule_surface_evidence.py": "778a3b992512bb81aafceca8945a608d27587ca6bf16dfc833b730dbafd5d3cb"
+        },
+        "pipeline_sha256": "5957539d1c5826455e9aaded0b931f548eb5ee2bda1af9122c0d49ac59cb238d"
+      },
+      "files": {
+        "SHA256SUMS.txt": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-mug-V1/SHA256SUMS.txt",
+        "build-inputs.json": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-mug-V1/build-inputs.json",
+        "cover.jpg": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-mug-V1/cover.jpg",
+        "index.html": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-mug-V1/index.html",
+        "lesson.mp4": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-mug-V1/lesson.mp4",
+        "model.blend": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-mug-V1/model.blend",
+        "mug-V1-offline.zip": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-mug-V1/mug-V1-offline.zip",
+        "replay.json": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-mug-V1/replay.json",
+        "replay.py": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-mug-V1/replay.py",
+        "silent.mp4": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-mug-V1/silent.mp4"
+      },
+      "assets": {
+        "SHA256SUMS.txt": {
+          "sha256": "3640a2e979c2d3c3c6c37fd4255f5c36063b3833928d6ef06d61fdcfc8f6a0b9",
+          "size": 708
+        },
+        "build-inputs.json": {
+          "sha256": "e7e67034a1b309c2a33e1756244b522df7baa3bca9b9b0314bfbc955fe0318d6",
+          "size": 15117
+        },
+        "cover.jpg": {
+          "sha256": "c84e8ccd5496828c60b9fe4f8e9af81be123c49e8102eb9fa1b0562c4775e45e",
+          "size": 150733
+        },
+        "index.html": {
+          "sha256": "29f675e316564c46dd73e34b12c365cdc8ca22904f04e4990c233fe13ba7866c",
+          "size": 16416919
+        },
+        "lesson.mp4": {
+          "sha256": "0da1af276bcc6aab5a884dfa71d4e0419f6d64fde7e0747e77dba76f15c34d93",
+          "size": 13682594
+        },
+        "model.blend": {
+          "sha256": "64723c961f32f556f4a2b5606b2ae90c098f796ce81a79bf9bf18e22d1c3f514",
+          "size": 103643
+        },
+        "mug-V1-offline.zip": {
+          "sha256": "9ff75d76a371dd5cbb9622f7e73e4d36f34c2e43a07c6a1aedc219ea3b47b608",
+          "size": 15705220
+        },
+        "replay.json": {
+          "sha256": "6dbc37a7ff8756ebbdb9c5d90f10ac377460f4b9e64c4481a41ca6a8264f36dc",
+          "size": 535
+        },
+        "replay.py": {
+          "sha256": "eebd21df6ba6107ff3b8161628954affb7e88286f7243a19dae14ce8a02dbb08",
+          "size": 107879
+        },
+        "silent.mp4": {
+          "sha256": "51cd94d4041cdb51c3061d57671edcf67607a00cc8e84fb4125f295a0a9059de",
+          "size": 12805219
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "poster": "cover.jpg"
+      }
+    },
+    {
       "course": "nightstand",
       "version": "V1",
       "tag": "course-nightstand-V1",
@@ -1454,6 +1883,149 @@
       }
     },
     {
+      "course": "nightstand",
+      "version": "V2",
+      "tag": "course-nightstand-V2",
+      "release_url": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/tag/course-nightstand-V2",
+      "receipt": true,
+      "inputs": {
+        "course_sha256": "f6e34ff5bc65f83edac134073234dbbdaaf396632c84cd2042f20a2545198f09",
+        "engine": {
+          "assist.js": "2a61992bcdf6e017c9cd4dd47880e310676d8c4b5f5476a42c23430dfec3778d",
+          "cage_motion.py": "f9066d45f7984cdf32480ef9d25cec9ea3aaff40455fa6d6158d570a51f282b0",
+          "cage_surface.py": "6c6efdf05ee55748cec196a0e6657754c336cbce682a93a59a422441999d3b99",
+          "camera.js": "6860c19ddeee2841313f18e908cac7e6fa89c6c26d14f538838f9faf863ad7e5",
+          "camera_track.py": "6d107ea0d5ea5ac3226921906290fd07efac93f2ae4c7f4197fc5b27285f6105",
+          "check.py": "43a221b48e5fcb640d1df863f68fb8e4f16a209d01c8c3b70aa1c201eb9563bc",
+          "contract_ledger.py": "18d796a9ad201e71ffa22d05928bfff37de7f9b78c488deb6fd7b77eb43026a7",
+          "course_lock.py": "5098f81b224f2fbbb0ad6cad7aa470e5ea0fac321dc7a2f97024f0aa61b5728d",
+          "cut.py": "0c024fe1719c986f8cdeb231c0e7affe38b8c0956feb21538b0837dbe5c98f8a",
+          "detail_inset.py": "3bffac55e71b9a240efce951f553d10a2a0bd9242ddb307b283920095e458be4",
+          "errors.py": "83e20c68f3ad2fa5f2f4ae2473e77f219e7d2bedee0e41539ac63aef1628f8d8",
+          "export.py": "d11e087fc855bd51dd42f95710e145583e5f881995a0b65407cde0df127b4be2",
+          "film.py": "aaae42ceef32f9650d821ce8789436dbeed120259c169495d1208db372d30297",
+          "focus.py": "b0d5c3e56741c47e52e68c1b523d0158eb620230578a411d886e91842bc37dad",
+          "form_quality.py": "7d8364651da1236675b1c0defee0b57df09fe8ff2d037d0b1cd0d33bed4b11a6",
+          "geometry_clearance.py": "ccc89fdb03ef07d7f1b1bb356194bac11d629c8465f26b366f68aa8810c0bb48",
+          "geometry_intent.py": "e6103170fff5ec25218520388106c97293c40012c4c5c1c392696f70649f80e0",
+          "geometry_math.py": "4f3473b628e025bcd77d0da72e9adeefaa1f6e9148a7ce4e98325e9a491d6c61",
+          "geometry_pool.py": "429c94a0c3a648bd9e85645a6be9142145e5bf3870b3714a0969bface8e171a8",
+          "geometry_structure.py": "2479bbd9f0a790e3b9744e4f5b6a181e704e3b53e6dc375579aa2fbbc3f8c0d7",
+          "gpu.py": "1cd5f439d9bc04f6ee4d7e7d6682b4ed51a363bbfe15454c6c0e14b081e4cafa",
+          "inset_provenance.py": "90a7171cd1deb21b62fde28ba4666c4ef88476ad974ba16474ddc3cf40663d2f",
+          "layout_preflight.py": "0552fc8e1302cc0246a81f1b8e11c19d197981eb83ee463fe5a8462157a8cddd",
+          "lesson_ir.py": "4dbe9604fc76c8d016cd3fd3a357eaa24c59335eb00c3e28566f84dc6448de05",
+          "mesh_ops.py": "5a788aec54746780eab78445f72b6f297e39961717cf1bdf0aa5f105bf004060",
+          "moves.js": "e093f06a3a58e85f1f6f8b37bf93cd9afb158b88d4e883617ace3b0bdf9de901",
+          "native_replay.py": "090097e0707fc5f86ee0a135ec7e241ef9d4c35dac55670032af649c96d017cc",
+          "op_hud.py": "c1caf76f67db8b432f3dba5261190de57241f4d0763cd348005d453c319c4f11",
+          "overlay.py": "41dc27289e873a4316e3f0aade8b7ecf510fdcbe1b6bd82c2e427b51687371e3",
+          "page.py": "0160446034cfcb72f37c6fc1f2d211449f8e5241932bf5de079da06d0838b046",
+          "perf.py": "c7ae302b6914974e4ed16319e571bb34d80e643f3f8413fa9b505f3aab2857f1",
+          "playback.js": "bdad1f46ac385994b5a45dd8924fa30da9e93eb2bbd7c8321222e7031ee53de5",
+          "pointer.py": "b39edb8263f5370d449761c480782fdfc0aa07f11b3679ae774678fec2a4480b",
+          "presentation.py": "6bcc184f31bc2cb83aa42f3ef48d312f5715e89389234a613eabc4e386c3a4a2",
+          "render.py": "dc65b2794968440207f27596a2cf951c47e2bdba5f1305e6381737a80e401838",
+          "render_feed.py": "9fb625000a552935aa0272051307e4c356c8f51b119cfd74fe88296c36c38208",
+          "render_plan.py": "d55f49ca4cf135b3eda25cc94a12e31450b51413a59e96acbbee41c587981935",
+          "scene.py": "681736266c3bfe2b1b1ff353742502fa58344dac1ecbc33188b6bef82507de8b",
+          "share.py": "217d03345073c0e84190e9ca089857ed66e54d21aae8eb5c185f29b7c1e311a4",
+          "snapshot_rows.py": "de4258c2ce1ceacfd877eb7ca145bea9a3b82ab7f11c84409abc1a95da34bcea",
+          "teaching_numbers.py": "01bd5ae682025d8f5a08501acf55c795bafee673fc2f53af62f493665b8f90c3",
+          "theme.py": "760cc52381e7566a78a6e933afe44cab77aee3c9a35a368e254604a21bd50299",
+          "themes/classroom.json": "9731986ed01781245cb717651f7b08153a85d53bc41e1931ff5b219fec85aed0",
+          "themes/minimal.json": "9e24fbe4d353442bbc21d0cdc5034d490fb6b4229518c3015e1fdeea2a991f4a",
+          "themes/studio.json": "f4ad5cd404043eef30335607b113c4d565d891e84e3cb2f2555f994267dfaeac",
+          "timeline.py": "e20d753a6deb422416b3def64c05297832f9718c946bb81e94e3f49061f920f0",
+          "toolchain.py": "c176c853c5f929371af749b776960b7094191cbfd2656f27af8b3f7f9ed55e3b",
+          "topology_math.py": "fa2fdadddb109e9e5bb909f1932e775ff816702074b9d51b703ad24dc03f74cf",
+          "transfer.html": "2d7e8b5cae3ec90e9f66d5e73ba003f1ad9cdffa64d11d959169d58c0b059e8d",
+          "transfer.py": "7cab47b0332533f9d894333025072019e4c7cc51842fdb1adcac5fa802957f72",
+          "typeface.py": "ef0f2653c1d1c04fc5dd9971142757521a741b1c096e774e2688677b3eba1c63",
+          "vessel_evidence_core.py": "631796719f7dd771156355add8d1b2c5c3213173fc6611dc5da184d92b1cdb11",
+          "vessel_geometry.py": "d655e3d6d82dfb92589f25149896b579df8d240b38c0a2617492c65a1d7de3c2",
+          "vessel_probe.py": "d43c10eb46bebc9c667e4a4796ce51fff74ca5a34e79ff2c79f6e100caffb3c7",
+          "viewer.css": "d43175c98e691786ca30a46716e0e2d45436dd3e5e5f1f22c37cd2de08988ecd",
+          "viewer.js": "8060586d35bc24318673c4d6d4d80430a5c900f9ee3a2ed48fa107e93ae2ace7",
+          "viewer_shell.py": "5c8f4bf9fc4e4eae8959cd49426479db19eea958c1e1ba7deca5ddfec00b970a",
+          "viewer_split.py": "5846a2f1e8a78e5157e3b3c6fb2bff05f1568847279b1e3c6adab52fd5878f91",
+          "web_track.py": "f92e42634951c104df29613722c43de650b784b5cdc2676dceb9c0626c2fdc41",
+          "zero_rule_geometry_evidence.py": "57e8652ac5eab94b3677533dbd4c5a28f1d91b0159f90931cbeda489ab0f2448",
+          "zero_rule_internal_structure.py": "cf4f2faca9c014d435728933049b4353f4698d54c474c674703576e9a6e7d7c3",
+          "zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
+          "zero_rule_l2.py": "e64e96e698cbb8bc1d3e42baad27e77394d40c9de5e9e3e54c5c6a16a467fe22",
+          "zero_rule_mesh_expressions.py": "27cc604fd04c06024bc68720d84daf13eba7b4f28876a6def3c53018029e9294",
+          "zero_rule_multiscale_consensus.py": "18b72c164edf99cec3c703d9a77d391eda35c6df5296e32d6e0d9c35890ed91c",
+          "zero_rule_representation_invariance.py": "043b1a5e002802f486e72a9ece2f5830e0648c58d72b1f6f2cde4d591988d7d7",
+          "zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
+          "zero_rule_structure_components.py": "6abd5ea3aed89e888bf006745d06b010c1d790c66c939d00586a8d89fd8d884b",
+          "zero_rule_structure_geometry.py": "e46105cb02b0599392721ad07e70b6c87435d490c1af210b2969c058d03de888",
+          "zero_rule_structure_stability.py": "5955a27af27f6d1ea7caa6caa081584038813aa9166b59d96287b1e9f5e3a931",
+          "zero_rule_surface_evidence.py": "778a3b992512bb81aafceca8945a608d27587ca6bf16dfc833b730dbafd5d3cb"
+        },
+        "pipeline_sha256": "5957539d1c5826455e9aaded0b931f548eb5ee2bda1af9122c0d49ac59cb238d"
+      },
+      "files": {
+        "SHA256SUMS.txt": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-nightstand-V2/SHA256SUMS.txt",
+        "build-inputs.json": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-nightstand-V2/build-inputs.json",
+        "cover.jpg": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-nightstand-V2/cover.jpg",
+        "index.html": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-nightstand-V2/index.html",
+        "lesson.mp4": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-nightstand-V2/lesson.mp4",
+        "model.blend": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-nightstand-V2/model.blend",
+        "nightstand-V2-offline.zip": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-nightstand-V2/nightstand-V2-offline.zip",
+        "replay.json": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-nightstand-V2/replay.json",
+        "replay.py": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-nightstand-V2/replay.py",
+        "silent.mp4": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-nightstand-V2/silent.mp4"
+      },
+      "assets": {
+        "SHA256SUMS.txt": {
+          "sha256": "7452a850bf31e501b117c1baabd9316fba26c41a88d57f4e937956124b797c6c",
+          "size": 715
+        },
+        "build-inputs.json": {
+          "sha256": "4e13c3a56c9e5ca4f276195bc9bb1ecb48a31ca2b31586f89ac9b70b7e9f75d9",
+          "size": 15124
+        },
+        "cover.jpg": {
+          "sha256": "b9989877a6fc8402bc6cdbf063b391e4825a6bf605c49e859a51b9b36df4461a",
+          "size": 150433
+        },
+        "index.html": {
+          "sha256": "576c118278581091b8f5bdfe7801783a7d8138dc51fea8721ff640b3f82b536e",
+          "size": 400351
+        },
+        "lesson.mp4": {
+          "sha256": "2d0401c88f09082560b814e2b23669c793caf64ac0da5a4ca23bde1110dcd424",
+          "size": 13280255
+        },
+        "model.blend": {
+          "sha256": "9fed04f1c869dc279ae687cba3cd3cb8d8295ecd76cb74800b176af0fbf0ffd6",
+          "size": 89680
+        },
+        "nightstand-V2-offline.zip": {
+          "sha256": "6f46c97b323c94ebe900a2599d3df09e47d35b1a95a61c760c658c4c51f82d64",
+          "size": 13481388
+        },
+        "replay.json": {
+          "sha256": "51aeecc47ac91ab00829b26be852adf0e6974f7bf67a976992fb58b43a6d281a",
+          "size": 549
+        },
+        "replay.py": {
+          "sha256": "66caaf443b19bde57a47b01ba524a56b41bd2ddc896467e94cc565de1c65422a",
+          "size": 98973
+        },
+        "silent.mp4": {
+          "sha256": "02bb35616f7bbe60de1181c8bcbd9548ccf51d2b6a2e208a7510ce5d2351dfc0",
+          "size": 12546208
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "poster": "cover.jpg"
+      }
+    },
+    {
       "course": "shelf",
       "version": "V1",
       "tag": "course-shelf-V1",
@@ -1572,6 +2144,149 @@
         "silent.mp4": {
           "sha256": "cd19780eac376028bbfa0e771006d4d4c0ed2b77f17c57a3e9f66b4ae7c10c54",
           "size": 9984371
+        }
+      },
+      "viewer": {
+        "html": "index.html",
+        "video": "lesson.mp4",
+        "poster": "cover.jpg"
+      }
+    },
+    {
+      "course": "shelf",
+      "version": "V2",
+      "tag": "course-shelf-V2",
+      "release_url": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/tag/course-shelf-V2",
+      "receipt": true,
+      "inputs": {
+        "course_sha256": "70a20aad55e2f3f85cf3c8932e920b101d4c869c42be8fba40691ec9a4a039b4",
+        "engine": {
+          "assist.js": "2a61992bcdf6e017c9cd4dd47880e310676d8c4b5f5476a42c23430dfec3778d",
+          "cage_motion.py": "f9066d45f7984cdf32480ef9d25cec9ea3aaff40455fa6d6158d570a51f282b0",
+          "cage_surface.py": "6c6efdf05ee55748cec196a0e6657754c336cbce682a93a59a422441999d3b99",
+          "camera.js": "6860c19ddeee2841313f18e908cac7e6fa89c6c26d14f538838f9faf863ad7e5",
+          "camera_track.py": "6d107ea0d5ea5ac3226921906290fd07efac93f2ae4c7f4197fc5b27285f6105",
+          "check.py": "43a221b48e5fcb640d1df863f68fb8e4f16a209d01c8c3b70aa1c201eb9563bc",
+          "contract_ledger.py": "18d796a9ad201e71ffa22d05928bfff37de7f9b78c488deb6fd7b77eb43026a7",
+          "course_lock.py": "5098f81b224f2fbbb0ad6cad7aa470e5ea0fac321dc7a2f97024f0aa61b5728d",
+          "cut.py": "0c024fe1719c986f8cdeb231c0e7affe38b8c0956feb21538b0837dbe5c98f8a",
+          "detail_inset.py": "3bffac55e71b9a240efce951f553d10a2a0bd9242ddb307b283920095e458be4",
+          "errors.py": "83e20c68f3ad2fa5f2f4ae2473e77f219e7d2bedee0e41539ac63aef1628f8d8",
+          "export.py": "d11e087fc855bd51dd42f95710e145583e5f881995a0b65407cde0df127b4be2",
+          "film.py": "aaae42ceef32f9650d821ce8789436dbeed120259c169495d1208db372d30297",
+          "focus.py": "b0d5c3e56741c47e52e68c1b523d0158eb620230578a411d886e91842bc37dad",
+          "form_quality.py": "7d8364651da1236675b1c0defee0b57df09fe8ff2d037d0b1cd0d33bed4b11a6",
+          "geometry_clearance.py": "ccc89fdb03ef07d7f1b1bb356194bac11d629c8465f26b366f68aa8810c0bb48",
+          "geometry_intent.py": "e6103170fff5ec25218520388106c97293c40012c4c5c1c392696f70649f80e0",
+          "geometry_math.py": "4f3473b628e025bcd77d0da72e9adeefaa1f6e9148a7ce4e98325e9a491d6c61",
+          "geometry_pool.py": "429c94a0c3a648bd9e85645a6be9142145e5bf3870b3714a0969bface8e171a8",
+          "geometry_structure.py": "2479bbd9f0a790e3b9744e4f5b6a181e704e3b53e6dc375579aa2fbbc3f8c0d7",
+          "gpu.py": "1cd5f439d9bc04f6ee4d7e7d6682b4ed51a363bbfe15454c6c0e14b081e4cafa",
+          "inset_provenance.py": "90a7171cd1deb21b62fde28ba4666c4ef88476ad974ba16474ddc3cf40663d2f",
+          "layout_preflight.py": "0552fc8e1302cc0246a81f1b8e11c19d197981eb83ee463fe5a8462157a8cddd",
+          "lesson_ir.py": "4dbe9604fc76c8d016cd3fd3a357eaa24c59335eb00c3e28566f84dc6448de05",
+          "mesh_ops.py": "5a788aec54746780eab78445f72b6f297e39961717cf1bdf0aa5f105bf004060",
+          "moves.js": "e093f06a3a58e85f1f6f8b37bf93cd9afb158b88d4e883617ace3b0bdf9de901",
+          "native_replay.py": "090097e0707fc5f86ee0a135ec7e241ef9d4c35dac55670032af649c96d017cc",
+          "op_hud.py": "c1caf76f67db8b432f3dba5261190de57241f4d0763cd348005d453c319c4f11",
+          "overlay.py": "41dc27289e873a4316e3f0aade8b7ecf510fdcbe1b6bd82c2e427b51687371e3",
+          "page.py": "0160446034cfcb72f37c6fc1f2d211449f8e5241932bf5de079da06d0838b046",
+          "perf.py": "c7ae302b6914974e4ed16319e571bb34d80e643f3f8413fa9b505f3aab2857f1",
+          "playback.js": "bdad1f46ac385994b5a45dd8924fa30da9e93eb2bbd7c8321222e7031ee53de5",
+          "pointer.py": "b39edb8263f5370d449761c480782fdfc0aa07f11b3679ae774678fec2a4480b",
+          "presentation.py": "6bcc184f31bc2cb83aa42f3ef48d312f5715e89389234a613eabc4e386c3a4a2",
+          "render.py": "dc65b2794968440207f27596a2cf951c47e2bdba5f1305e6381737a80e401838",
+          "render_feed.py": "9fb625000a552935aa0272051307e4c356c8f51b119cfd74fe88296c36c38208",
+          "render_plan.py": "d55f49ca4cf135b3eda25cc94a12e31450b51413a59e96acbbee41c587981935",
+          "scene.py": "681736266c3bfe2b1b1ff353742502fa58344dac1ecbc33188b6bef82507de8b",
+          "share.py": "217d03345073c0e84190e9ca089857ed66e54d21aae8eb5c185f29b7c1e311a4",
+          "snapshot_rows.py": "de4258c2ce1ceacfd877eb7ca145bea9a3b82ab7f11c84409abc1a95da34bcea",
+          "teaching_numbers.py": "01bd5ae682025d8f5a08501acf55c795bafee673fc2f53af62f493665b8f90c3",
+          "theme.py": "760cc52381e7566a78a6e933afe44cab77aee3c9a35a368e254604a21bd50299",
+          "themes/classroom.json": "9731986ed01781245cb717651f7b08153a85d53bc41e1931ff5b219fec85aed0",
+          "themes/minimal.json": "9e24fbe4d353442bbc21d0cdc5034d490fb6b4229518c3015e1fdeea2a991f4a",
+          "themes/studio.json": "f4ad5cd404043eef30335607b113c4d565d891e84e3cb2f2555f994267dfaeac",
+          "timeline.py": "e20d753a6deb422416b3def64c05297832f9718c946bb81e94e3f49061f920f0",
+          "toolchain.py": "c176c853c5f929371af749b776960b7094191cbfd2656f27af8b3f7f9ed55e3b",
+          "topology_math.py": "fa2fdadddb109e9e5bb909f1932e775ff816702074b9d51b703ad24dc03f74cf",
+          "transfer.html": "2d7e8b5cae3ec90e9f66d5e73ba003f1ad9cdffa64d11d959169d58c0b059e8d",
+          "transfer.py": "7cab47b0332533f9d894333025072019e4c7cc51842fdb1adcac5fa802957f72",
+          "typeface.py": "ef0f2653c1d1c04fc5dd9971142757521a741b1c096e774e2688677b3eba1c63",
+          "vessel_evidence_core.py": "631796719f7dd771156355add8d1b2c5c3213173fc6611dc5da184d92b1cdb11",
+          "vessel_geometry.py": "d655e3d6d82dfb92589f25149896b579df8d240b38c0a2617492c65a1d7de3c2",
+          "vessel_probe.py": "d43c10eb46bebc9c667e4a4796ce51fff74ca5a34e79ff2c79f6e100caffb3c7",
+          "viewer.css": "d43175c98e691786ca30a46716e0e2d45436dd3e5e5f1f22c37cd2de08988ecd",
+          "viewer.js": "8060586d35bc24318673c4d6d4d80430a5c900f9ee3a2ed48fa107e93ae2ace7",
+          "viewer_shell.py": "5c8f4bf9fc4e4eae8959cd49426479db19eea958c1e1ba7deca5ddfec00b970a",
+          "viewer_split.py": "5846a2f1e8a78e5157e3b3c6fb2bff05f1568847279b1e3c6adab52fd5878f91",
+          "web_track.py": "f92e42634951c104df29613722c43de650b784b5cdc2676dceb9c0626c2fdc41",
+          "zero_rule_geometry_evidence.py": "57e8652ac5eab94b3677533dbd4c5a28f1d91b0159f90931cbeda489ab0f2448",
+          "zero_rule_internal_structure.py": "cf4f2faca9c014d435728933049b4353f4698d54c474c674703576e9a6e7d7c3",
+          "zero_rule_l1.py": "2f9af2000b499f4658edb26e1fb8e60a38ca87dd03768d2f91d0d6ba044bb769",
+          "zero_rule_l2.py": "e64e96e698cbb8bc1d3e42baad27e77394d40c9de5e9e3e54c5c6a16a467fe22",
+          "zero_rule_mesh_expressions.py": "27cc604fd04c06024bc68720d84daf13eba7b4f28876a6def3c53018029e9294",
+          "zero_rule_multiscale_consensus.py": "18b72c164edf99cec3c703d9a77d391eda35c6df5296e32d6e0d9c35890ed91c",
+          "zero_rule_representation_invariance.py": "043b1a5e002802f486e72a9ece2f5830e0648c58d72b1f6f2cde4d591988d7d7",
+          "zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
+          "zero_rule_structure_components.py": "6abd5ea3aed89e888bf006745d06b010c1d790c66c939d00586a8d89fd8d884b",
+          "zero_rule_structure_geometry.py": "e46105cb02b0599392721ad07e70b6c87435d490c1af210b2969c058d03de888",
+          "zero_rule_structure_stability.py": "5955a27af27f6d1ea7caa6caa081584038813aa9166b59d96287b1e9f5e3a931",
+          "zero_rule_surface_evidence.py": "778a3b992512bb81aafceca8945a608d27587ca6bf16dfc833b730dbafd5d3cb"
+        },
+        "pipeline_sha256": "5957539d1c5826455e9aaded0b931f548eb5ee2bda1af9122c0d49ac59cb238d"
+      },
+      "files": {
+        "SHA256SUMS.txt": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-shelf-V2/SHA256SUMS.txt",
+        "build-inputs.json": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-shelf-V2/build-inputs.json",
+        "cover.jpg": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-shelf-V2/cover.jpg",
+        "index.html": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-shelf-V2/index.html",
+        "lesson.mp4": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-shelf-V2/lesson.mp4",
+        "model.blend": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-shelf-V2/model.blend",
+        "replay.json": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-shelf-V2/replay.json",
+        "replay.py": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-shelf-V2/replay.py",
+        "shelf-V2-offline.zip": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-shelf-V2/shelf-V2-offline.zip",
+        "silent.mp4": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-shelf-V2/silent.mp4"
+      },
+      "assets": {
+        "SHA256SUMS.txt": {
+          "sha256": "fe9b0d9d9544e007d59d322c900e876fd16f7879a7fcaf99d246cf200fae8692",
+          "size": 710
+        },
+        "build-inputs.json": {
+          "sha256": "3ab03fe84d8ba108c1702a62bedd475d050c752fa1a53bcda7729feab340e838",
+          "size": 15119
+        },
+        "cover.jpg": {
+          "sha256": "8ff2be446104c372287daa5625962ce14417d8823199f83120bb330eca87c415",
+          "size": 140749
+        },
+        "index.html": {
+          "sha256": "ccbb8434581ed82c5fddd7be783ba9132017ded94e5b00fa1e09655821a551fb",
+          "size": 199669
+        },
+        "lesson.mp4": {
+          "sha256": "216021d12c5638cacabfec06c2a55f7f6145334fa95e4d865f7986e47693051e",
+          "size": 10601381
+        },
+        "model.blend": {
+          "sha256": "72ebe2cfca686e2dbed5f2fcdd9fa65d793d04ffee2e80ebcc03c8ec20bea567",
+          "size": 88594
+        },
+        "replay.json": {
+          "sha256": "b0e33f0b4b01cb57c229763084483b4bffebae7a0183a0e9f71129e930b1da73",
+          "size": 539
+        },
+        "replay.py": {
+          "sha256": "75c070df52cb2a36daeee315de561f0f6a1790365fc403f8e8e699abbe5edc64",
+          "size": 98713
+        },
+        "shelf-V2-offline.zip": {
+          "sha256": "a31d72a9c2c1aa6d8771689c335b189d0983ad696d084caac828303577bc251c",
+          "size": 10807911
+        },
+        "silent.mp4": {
+          "sha256": "9d8be69db33caf717f78fd598053ad02d1b61d13d02440c60c777b1a24774474",
+          "size": 10055127
         }
       },
       "viewer": {

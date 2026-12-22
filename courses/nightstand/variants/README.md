@@ -1,6 +1,6 @@
 # 双抽床头柜：同形抽屉，独立开合
 
-这是[原版床头柜](../nightstand.json)的原生 Blender 对照，不替换正式课，不为单一课程增加 DSL。两抽盒体、挖腔和一体式拉手同形，上抽却需要独立拉出 14 厘米。建模方法要保留这种设计关系，而不是只追求减少操作数。
+这是[原版床头柜](../nightstand.json)的两种真正可执行课程路线对照。当前正式课仍为独立复制（已进入批量生产，保持其输入冻结）；关联路线由同一源动态派生，不为单一课程增加 DSL。两抽盒体、挖腔和一体式拉手同形，上抽却需要独立拉出 14 厘米。建模方法要保留这种设计关系，而不是只追求减少操作数。
 
 | 要保留的关系 | 适合的原生做法 | 本项目实例 |
 | --- | --- | --- |
@@ -26,15 +26,20 @@
 | 保持独立上抽的再移动 | 3 cm | 3 cm |
 | 下抽与柜体、顶板的额外位移 | 0 | 0 |
 
-对照重新打开原版导出及独立原生回放的实际模型，用真正的 Blender duplicate 运算重建上抽，对比世界坐标与原课初始成品、修改网格、移动单个对象、反向编辑上抽和单用户解除联动。两种路线的复制加移动步骤数没有差别，收益在于再次编辑。
+当前对照直接在课程第 35 步使用真实 `D Z 0.22`（`linked: true`），不再仅在完成模型后手工重建关联抽屉。两个 48 步路线分别导出、验证、冻结独立原生回放，比较每一步实际几何与拓扑；关联路线从保存的 .blend 重新打开时网格已共享。随后只在原生模型上修改网格、移动单个对象、反向编辑上抽和解除联动。复制加移动步骤数没有差别，收益在于再次编辑。
 
 ## 复现
 
 ```sh
 python -m pip install --group runtime
 python tests/test_nightstand_linked.py --blender blender
+# 可独立预览/回放这条真实 48 步替代路线，输出路径必须不存在：
+mkdir /tmp/nightstand-linked
+python courses/nightstand/variants/linked_route.py /tmp/nightstand-linked/nightstand.json
+python engine/native_replay.py /tmp/nightstand-linked/nightstand.json --out /tmp/nightstand-linked/replay.py
+blender -b --factory-startup --python-exit-code 1 --python /tmp/nightstand-linked/replay.py -- --output /tmp/nightstand-linked/native
 ```
 
 也可以传入 `--evidence <新目录>` 保留两组 initial/width/open.blend 和 JSON 实测结果；必须使用未占用的目录。原课及导出的模型不被覆盖。
 
-这不是物理滑轨、碰撞或行程认证。脚本验证原生后台执行与重开，不声称人工 GUI 跟练已验证。当前播放器只对活动物体生成编辑过渡，导出快照也只为活动物体更新网格键；贸然加入 Alt+D 命令会使共享网格的其他实例显示旧几何，还可能混淆对象变换和求值结果。实验保留在原生路线，不误导读者认为播放器支持共享编辑同步；有其他课程真实需求并解决这些证据缺口后再考虑通用化。
+这不是物理滑轨、碰撞或行程认证。脚本验证原生后台执行与重开，不声称人工 GUI 跟练已验证。当前播放器仍只对活动物体生成编辑过渡。此候选只在抽屉网格完成之后关联复制，随后独立移动上抽并新建顶板，没有对共享网格进行后续编辑；现有导出器会拒绝教程里不受支持的共享网格编辑，原生保存模型则可继续修改。测试不会把原生编辑传播当作播放器共享编辑动画已支持。正式成片与离线包未重做。

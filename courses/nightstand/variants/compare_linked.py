@@ -72,7 +72,9 @@ def main():
     args = ap.parse_args(sys.argv[sys.argv.index("--")+1:])
     linked = args.scenario == "linked"
     lower, upper = [bpy.data.objects[n] for n in (LOWER, UPPER)]
-    assert lower.data != upper.data and len(lower.modifiers) == len(upper.modifiers) == 0
+    authored_linked = lower.data == upper.data
+    assert not authored_linked or linked
+    assert len(lower.modifiers) == len(upper.modifiers) == 0
     assert mesh_shape(lower) == mesh_shape(upper), "cannot link unlike stock drawers"
     objects = [lower, upper, *(bpy.data.objects[n] for n in FIXED)]
     assert [width(o) for o in (lower, upper)] == [.36, .36]
@@ -81,20 +83,21 @@ def main():
     upper_matrix = upper.matrix_world.copy()
     scene = bpy.context.scene
 
-    # Reperform the original copy from the actual finished lower drawer.
-    # Do not delete the source .blend: unlink only the old control object from
-    # this disposable scene, and use the genuine native duplication operator.
-    for collection in list(upper.users_collection):
-        collection.objects.unlink(upper)
-    upper.name = "reference-upper-off-scene"
-    activate(lower)
-    bpy.ops.object.duplicate(linked=linked)
-    upper = bpy.context.object
-    upper.name = UPPER
-    # Replay the two original world translations, not a hard-coded final mesh.
-    bpy.ops.transform.translate(value=(0., 0., .22))
-    bpy.ops.transform.translate(value=(0., -.14, 0.))
-    bpy.context.view_layer.update()
+    # The new lesson already executes Alt+D through the real exporter.
+    # Keep the original-drawer duplicate route as an independent control
+    # and as the unlike-mesh rejection path, but do not recreate a linked
+    # pair after export and mistake that for authentic lesson authoring.
+    if not authored_linked:
+        for collection in list(upper.users_collection):
+            collection.objects.unlink(upper)
+        upper.name = "reference-upper-off-scene"
+        activate(lower)
+        bpy.ops.object.duplicate(linked=linked)
+        upper = bpy.context.object
+        upper.name = UPPER
+        bpy.ops.transform.translate(value=(0., 0., .22))
+        bpy.ops.transform.translate(value=(0., -.14, 0.))
+        bpy.context.view_layer.update()
     assert all(abs(a-b) <= TOL for ra, rb in zip(upper.matrix_world, upper_matrix)
                for a, b in zip(ra, rb))
     assert (upper.data == lower.data) == linked
@@ -155,6 +158,7 @@ def main():
     for name in FIXED:
         assert close(before[name], geometry(scene.objects[name])), name
     result = dict(blender=bpy.app.version_string, scenario=args.scenario,
+                  authored_linked=authored_linked,
                   original_shape_equal=True, initial_width_m=[.36, .36],
                   mesh_data_blocks=1 if linked else 2, after_width_m=expected,
                   upper_extension_m=.17, fixed_parts_unchanged=True,
