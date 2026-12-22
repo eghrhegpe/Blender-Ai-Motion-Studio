@@ -3,9 +3,9 @@
     python run_tests.py               # default: core gates (blocking) + audits (warn-only), offline
     python run_tests.py --strict      # promote audits (docs, performance contracts) to blocking
     python run_tests.py --browser     # also build a tiny synthetic course and exercise it in a real browser
-    python run_tests.py --full        # also run test_lessons.py: full builds of cup/chair/desk/bow (slow)
-    python run_tests.py --share       # also run test_share.py (optional share assets, ~2.5 min)
-    python run_tests.py --research    # also run test_bow_transfer.py (research benchmark, ~7 s)
+    python run_tests.py --full        # also run tests/test_lessons.py: full builds of cup/chair/desk/bow (slow)
+    python run_tests.py --share       # also run tests/test_share.py (optional share assets, ~2.5 min)
+    python run_tests.py --research    # also run tests/test_bow_transfer.py (research benchmark, ~7 s)
     python run_tests.py --all         # release pass: --browser --full --share --research --strict
     python run_tests.py --keep-going  # report independent suites after failure; still exit nonzero
     python run_tests.py --blender /path/to/blender --browser-path /path/to/chrome
@@ -35,24 +35,24 @@ from toolchain import BLENDER_ENV, BROWSER_ENV, find_blender, browser_launch_opt
 
 # Audits never stop the run unless promoted; the third field names the argparse flag that promotes them.
 AUDITS = (
-    ("test_docs.py", [sys.executable, "test_docs.py"], "strict_docs"),
-    ("test_perf_contract.py", [sys.executable, "test_perf_contract.py"], "strict_perf"),
-    ("test_perf_verdict", [sys.executable, "-m", "unittest", "test_perf_verdict"], "strict_perf"),
+    ("test_docs.py", [sys.executable, "tests/test_docs.py"], "strict_docs"),
+    ("test_perf_contract.py", [sys.executable, "tests/test_perf_contract.py"], "strict_perf"),
+    ("test_perf_verdict", [sys.executable, "-m", "unittest", "tests.test_perf_verdict"], "strict_perf"),
 )
 
 # Core gates: if one fails, stop and return non-zero. Keep this list small and about lesson delivery.
 GATES = (
-    ("unit tests", [sys.executable, "-m", "unittest", "test_publish", "test_publish_crash",
-                    "test_course_library", "test_toolchain", "test_run_tests", "test_camera_track",
-                    "test_native_signature", "test_web_track", "test_render_feed",
-                    "test_course_lock", "test_geometry_pool", "test_snapshot_rows",
-                    "test_cage_motion", "test_cage_surface"]),
-    ("test_edits.py", [sys.executable, "test_edits.py"]),
-    ("test_topology_ops.py", [sys.executable, "test_topology_ops.py"]),
-    ("test_native_replay.py", [sys.executable, "test_native_replay.py"]),
-    ("test_bow_intent.py", [sys.executable, "test_bow_intent.py"]),
-    ("test_goblet_intent.py", [sys.executable, "test_goblet_intent.py"]),
-    ("test_course.py", [sys.executable, "test_course.py"]),
+    ("unit tests", [sys.executable, "-m", "unittest", "tests.test_publish", "tests.test_publish_crash",
+                    "tests.test_course_library", "tests.test_toolchain", "tests.test_run_tests",
+                    "tests.test_camera_track", "tests.test_native_signature", "tests.test_web_track",
+                    "tests.test_render_feed", "tests.test_course_lock", "tests.test_geometry_pool",
+                    "tests.test_snapshot_rows", "tests.test_cage_motion", "tests.test_cage_surface"]),
+    ("test_edits.py", [sys.executable, "tests/test_edits.py"]),
+    ("test_topology_ops.py", [sys.executable, "tests/test_topology_ops.py"]),
+    ("test_native_replay.py", [sys.executable, "tests/test_native_replay.py"]),
+    ("test_bow_intent.py", [sys.executable, "tests/test_bow_intent.py"]),
+    ("test_goblet_intent.py", [sys.executable, "tests/test_goblet_intent.py"]),
+    ("test_course.py", [sys.executable, "tests/test_course.py"]),
 )
 
 
@@ -84,7 +84,7 @@ def browser_smoke():
         if not run("smoke build", [sys.executable, "studio.py", "build", "block"], cwd=work):
             return False
         html = work / "build/block/output/block/index.html"
-        if not run("browser keyboard smoke", [sys.executable, "test_viewer_keyboard.py", html]):
+        if not run("browser keyboard smoke", [sys.executable, "tests/test_viewer_keyboard.py", html]):
             return False
         probe = (
             "import json, sys; from pathlib import Path\n"
@@ -96,21 +96,21 @@ def browser_smoke():
             "    test_lessons.playback(browser, out/'index.html', len(meta['steps']), sum(len(s['cues']) for s in meta['steps']))\n"
             "    browser.close()\n"
             "print('playback OK')\n")
-        if not run("browser playback smoke", [sys.executable, "-c", probe, ROOT, html.parent]):
+        if not run("browser playback smoke", [sys.executable, "-c", probe, ROOT / "tests", html.parent]):
             return False
-        return run("browser transfer cache smoke", [sys.executable, "test_transfer_cache.py"])
+        return run("browser transfer cache smoke", [sys.executable, "tests/test_transfer_cache.py"])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--browser", action="store_true", help="include the synthetic browser smoke test")
-    parser.add_argument("--full", action="store_true", help="include the slow full-lesson suite (test_lessons.py)")
-    parser.add_argument("--share", action="store_true", help="include test_share.py (optional share assets, ~2.5 min)")
+    parser.add_argument("--full", action="store_true", help="include the slow full-lesson suite (tests/test_lessons.py)")
+    parser.add_argument("--share", action="store_true", help="include tests/test_share.py (optional share assets, ~2.5 min)")
     parser.add_argument("--research", action="store_true",
-                        help="include test_bow_transfer.py (research benchmark, ~7 s)")
+                        help="include tests/test_bow_transfer.py (research benchmark, ~7 s)")
     parser.add_argument("--strict", action="store_true", help="treat all audit checks as blocking gates")
     parser.add_argument("--strict-docs", action="store_true",
-                        help="treat test_docs.py as blocking (implied by --strict)")
+                        help="treat tests/test_docs.py as blocking (implied by --strict)")
     parser.add_argument("--strict-perf", action="store_true",
                         help="treat performance audits as blocking (implied by --strict)")
     parser.add_argument("--all", action="store_true",
@@ -144,14 +144,14 @@ def main():
     if args.browser:
         suites.append(("browser smoke", None, True))
     if args.full:
-        command = [sys.executable, "test_lessons.py"]
+        command = [sys.executable, "tests/test_lessons.py"]
         if args.browser:
             command.append("--browser")
         suites.append(("full lessons", command, True))
     if args.share:
-        suites.append(("test_share.py", [sys.executable, "test_share.py"], True))
+        suites.append(("test_share.py", [sys.executable, "tests/test_share.py"], True))
     if args.research:
-        suites.append(("test_bow_transfer.py", [sys.executable, "test_bow_transfer.py"], True))
+        suites.append(("test_bow_transfer.py", [sys.executable, "tests/test_bow_transfer.py"], True))
 
     results = []
     not_reached = []

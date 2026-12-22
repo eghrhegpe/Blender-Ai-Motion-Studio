@@ -55,7 +55,7 @@ python engine/check.py courses/goblet/goblet.json                    # 35 steps;
 blender -b courses/goblet/output/goblet/model.blend --python-exit-code 1 \
     --python courses/goblet/vessel_probe.py -- /tmp/goblet-fill-probe.json
 python courses/goblet/vessel_evidence.py /tmp/goblet-fill-probe.json
-python test_goblet_intent.py                                         # FILL 正例/负例 + cavity 基线正例/负例
+python tests/test_goblet_intent.py                                         # FILL 正例/负例 + cavity 基线正例/负例
 python studio.py preview goblet                                      # FILL 正式版 37 帧
 python studio.py preview goblet_cavity                               # cavity 基线 46 帧
 python courses/goblet/compare_candidates.py                          # 生成 build/topology-report/goblet-compare.png

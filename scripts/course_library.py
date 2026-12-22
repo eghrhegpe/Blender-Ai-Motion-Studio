@@ -1,0 +1,200 @@
+"""Generate a portable, local index of versioned Motion Studio release folders."""
+import argparse
+from collections import defaultdict
+from html import escape
+import json
+from pathlib import Path
+import re
+from tempfile import NamedTemporaryFile
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parents[1]
+RELEASE = re.compile(r"(?P<course>[A-Za-z0-9][A-Za-z0-9-]*)-V(?P<version>[0-9]+(?:\.[0-9]+)*)")
+MARKER = "<!-- Motion Studio course_library.py -->"
+FILES = (
+    ("index.html", "打开跟练"),
+    ("{package}", "离线 ZIP"),
+    ("lesson.mp4", "观看成片"),
+    ("model.blend", "Blender 模型"),
+    ("replay.py", "独立重放"),
+    ("silent.mp4", "静音成片"),
+    ("share/full.webp", "整课 WebP"),
+    ("share/full.gif", "整课 GIF"),
+    ("share/vertical/full.mp4", "整课竖屏"),
+    ("SHA256SUMS.txt", "校验清单"),
+)
+
+
+def local_file(folder, relative):
+    path = folder
+    for part in relative.split("/"):
+        path /= part
+        if path.is_symlink():
+            return False
+    return path.is_file()
+
+
+def release_row(folder, version):
+    package = folder.name + "-offline.zip"
+    found = {path.format(package=package): label for path, label in FILES
+             if local_file(folder, path.format(package=package))}
+    if not {"index.html", "lesson.mp4", package} <= found.keys():
+        status = "文件不齐"
+    elif local_file(folder, "build-inputs.json"):
+        try:
+            receipt = json.loads((folder / "build-inputs.json").read_text(encoding="utf-8"))
+            if receipt["schema"] != 1 or not isinstance(receipt["artifacts"], dict):
+                raise ValueError("unsupported receipt")
+            if not {"model.blend", "replay.py", "index.html", "lesson.mp4"} <= receipt["artifacts"].keys():
+                raise ValueError("incomplete receipt")
+            if not {"model.blend", "replay.py"} <= found.keys() or not local_file(folder, "replay.json"):
+                status = "文件不齐"
+            else:
+                status = "附构建回执 · 未重验"
+        except (OSError, UnicodeError, ValueError, TypeError, KeyError):
+            status = "构建回执无法识别"
+    else:
+        status = "旧版或未附构建回执"
+    links = " ".join(f'<a href="{quote(folder.name)}/{quote(p)}">{label}</a>'
+                     for p, label in found.items())
+    return f'<li><strong>V{version}</strong> <small>{status}</small><nav>{links}</nav></li>'
+
+
+CATALOG = "catalog.json"
+UNCATEGORIZED = ("uncategorized", "未分类", "")
+
+
+def load_catalog(courses):
+    """Read optional category metadata; missing or broken files fall back to 未分类."""
+    try:
+        data = json.loads((courses / CATALOG).read_text(encoding="utf-8"))
+        if data.get("schema") != 1:
+            raise ValueError("unsupported catalog schema")
+        categories = []
+        for item in data["categories"]:
+            cid, title, description = item["id"], item["title"], item.get("description", "")
+            if not (isinstance(cid, str) and cid and isinstance(title, str) and title.strip()):
+                raise ValueError("invalid category")
+            if not isinstance(description, str) or any(cid == known[0] for known in categories):
+                raise ValueError("invalid category description or duplicate id")
+            categories.append((cid, title, description))
+        valid = {cid for cid, _, _ in categories}
+        assignments = {}
+        for course, entry in data["courses"].items():
+            if entry["category"] not in valid:
+                raise ValueError("unknown category")
+            assignments[course] = entry["category"]
+        return categories, assignments
+    except (OSError, UnicodeError, ValueError, TypeError, KeyError, AttributeError):
+        return [], {}
+
+
+def difficulty(steps):
+    if steps <= 48:
+        return "入门"
+    if steps <= 70:
+        return "进阶"
+    return "挑战"
+
+
+def source_meta(path):
+    title, steps = path.stem, 0
+    try:
+        lesson = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, ValueError):
+        return title, steps
+    if not isinstance(lesson, dict):
+        return title, steps
+    if isinstance(lesson.get("title"), str) and lesson["title"].strip():
+        title = lesson["title"]
+    chapters = lesson.get("chapters")
+    if isinstance(chapters, list):
+        steps = sum(len(chapter["steps"]) for chapter in chapters
+                    if isinstance(chapter, dict) and isinstance(chapter.get("steps"), list))
+    return title, steps
+
+
+def render(courses, dest):
+    catalog, categories_of = load_catalog(courses)
+    sources = {}
+    for path in sorted(courses.glob("*/*.json")):
+        if path.parent.name != path.stem or path.is_symlink() or path.parent.is_symlink():
+            continue
+        sources[path.stem] = source_meta(path)
+    versions = defaultdict(list)
+    for folder in dest.iterdir() if dest.is_dir() else ():
+        match = RELEASE.fullmatch(folder.name)
+        if not match or folder.is_symlink() or not folder.is_dir():
+            continue
+        course, version = match.group("course", "version")
+        versions[course].append((tuple(map(int, version.split("."))), version, folder))
+
+    grouped = defaultdict(list)
+    for course in sources.keys() | versions.keys():
+        rows = [release_row(folder, ver) for _, ver, folder in sorted(versions[course], reverse=True)]
+        body = f"<ul>{''.join(rows)}</ul>" if rows else "<p>尚无本地发布包，可从课程源构建。</p>"
+        origin = "有课程源" if course in sources else "仅本地存档"
+        title, steps = sources.get(course, (course, 0))
+        bits = [course]
+        if steps:
+            bits += [difficulty(steps), f"{steps} 步"]
+        bits.append(origin)
+        grouped[categories_of.get(course, UNCATEGORIZED[0])].append(
+            (steps, course, f'<article><small>{escape(" · ".join(bits))}</small>'
+                            f'<h2>{escape(title)}</h2>{body}</article>'))
+    sections = []
+    for cid, title, description in [*catalog, UNCATEGORIZED]:
+        items = grouped.get(cid)
+        if not items:
+            continue
+        cards = "".join(card for _, _, card in sorted(items, key=lambda item: (item[0] == 0, item[0], item[1])))
+        intro = f"<p>{escape(description)}</p>" if description else ""
+        sections.append(f'<section class="group"><h2>{escape(title)} <small>{len(items)} 门</small></h2>'
+                        f'{intro}{cards}</section>')
+    content = "".join(sections) or "<p>没有找到课程源或本地发布包。</p>"
+    return f'''<!doctype html>
+{MARKER}
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>课程库 · Motion Studio</title>
+<style>
+:root{{color-scheme:dark;background:#10171e;color:#e9f2f4;font:16px/1.55 system-ui,sans-serif}}
+body{{margin:0;padding:clamp(1rem,5vw,4rem)}}main{{max-width:64rem;margin:auto}}
+article{{border:1px solid #32434c;background:#17222a;border-radius:1rem;padding:1.1rem;margin-bottom:1rem}}
+h1,h2,p{{margin:.3rem 0 .6rem}}small{{color:#a7b8c1}}
+ul{{list-style:none;padding:0;margin:0}}li{{border-top:1px solid #32434c;padding:.65rem 0}}
+nav{{display:flex;flex-wrap:wrap;gap:.45rem .8rem;margin-top:.4rem}}a{{color:#8ce4db}}a:focus-visible{{outline:2px solid currentColor}}
+.group{{margin-bottom:2rem}}.group>h2{{font-size:1.35rem;margin:1.6rem 0 .2rem}}.group>h2 small{{font-weight:normal}}.group>p{{color:#a7b8c1;margin:0 0 .8rem}}
+</style>
+<main><header><small>MOTION STUDIO / BLENDER</small><h1>本地课程库</h1>
+<p>按题材分组、组内按步数从少到多排列，找跟练页、可编辑模型和离线包。这里只检查文件是否在本地，不验证内容或来源。</p></header>
+{content}</main></html>
+'''
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--courses", type=Path, default=ROOT / "courses")
+    cli.add_argument("--dest", type=Path, default=ROOT / "releases",
+                     help="The same directory passed to studio.py pack --dest.")
+    options = cli.parse_args()
+    target = options.dest / "index.html"
+    if not options.courses.is_dir():
+        cli.error("Course source directory does not exist")
+    if target.is_symlink() or (target.exists() and MARKER not in target.read_text(encoding="utf-8")[:120]):
+        cli.error("Refusing to replace an index.html not written by course_library.py")
+    html = render(options.courses, options.dest)
+    options.dest.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile("w", encoding="utf-8", dir=options.dest, delete=False) as file:
+        stage = Path(file.name)
+        try:
+            file.write(html)
+            file.close()
+            stage.replace(target)
+        finally:
+            stage.unlink(missing_ok=True)
+    print(target)
+
+
+if __name__ == "__main__":
+    main()

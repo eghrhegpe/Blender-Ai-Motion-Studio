@@ -16,11 +16,11 @@ description: 在 Blender AI Motion Studio 中编写或修订 JSON 课程、验�
 ## 原生重放或验证兼容性
 
 - 只要建模重放，就不需要成片：运行 `python engine/native_replay.py courses/<id>/<id>.json --out <id>-replay.py`，再用 `blender -b --factory-startup --python-exit-code 1 --python <id>-replay.py -- --output <新目录>`。脚本和输出路径必须未被占用；不要在现有编辑会话执行。
-- 验收至少核对 `replay.json` 的实际 Blender 版本、步骤数、无 `.incomplete`，并重新打开 `model.blend`。需要声称与原导出或另一个 Blender 版本一致时，对照对应课的逐步几何、拓扑和选区；`test_native_replay.py` 的内置夹具不替代这门课的对照。不要把后台脚本重放写成 GUI 快捷键已验证。
+- 验收至少核对 `replay.json` 的实际 Blender 版本、步骤数、无 `.incomplete`，并重新打开 `model.blend`。需要声称与原导出或另一个 Blender 版本一致时，对照对应课的逐步几何、拓扑和选区；`tests/test_native_replay.py` 的内置夹具不替代这门课的对照。不要把后台脚本重放写成 GUI 快捷键已验证。
 
 ## 构建与离线交付
 
 - 需要跟练页和视频时运行 `python studio.py build <id>`。只有要分享素材时才加 `--share` 或选择 `--share gif`、`--share vertical`。
 - `python studio.py pack <id> --version V<新版本号>` 从正式构建打包；遇到旧回执、变动的课程/引擎或不匹配的文件，先重建，别手改 `build/` 或混装。不要删除待恢复的 `.publishing` 标记和备份。
-- 用产物而非工作树验收：完整解压 ZIP，打开相对路径的 `index.html`；若交付独立回放，从解压结果取出该份 `replay.py` 验证。多版本本地存档可运行 `python course_library.py`，如用 `pack --dest` 就给生成器同一目录。目录能打开不代表内容已核验。
+- 用产物而非工作树验收：完整解压 ZIP，打开相对路径的 `index.html`；若交付独立回放，从解压结果取出该份 `replay.py` 验证。多版本本地存档可运行 `python scripts/course_library.py`，如用 `pack --dest` 就给生成器同一目录。目录能打开不代表内容已核验。
 - 交接记录实际跑过的命令、版本、产物和未验证项。离线打包不等于公开发布，仓库写入和外部分发按用户授权另行处理。

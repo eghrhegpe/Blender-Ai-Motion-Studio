@@ -79,12 +79,12 @@ python engine/check.py courses/goblet_cavity/goblet_cavity.json          # 44 st
 blender -b courses/goblet_cavity/output/goblet_cavity/model.blend --python-exit-code 1 \
     --python courses/goblet_cavity/vessel_probe.py -- /tmp/goblet-probe.json
 python courses/goblet_cavity/vessel_evidence.py /tmp/goblet-probe.json
-python test_goblet_intent.py                                # 1 正例 + 2 负例，约 30 秒
+python tests/test_goblet_intent.py                                # 1 正例 + 2 负例，约 30 秒
 ```
 
 `vessel_probe.py` 输出原始测量（拓扑、自相交、射线、底面剖面、径向壁厚表、最小内外表面法向距离、杯腔体积、控制环高度/半径、细梗腰、包围盒）；`vessel_evidence.py` 把它翻译成建模意图断言：闭合且亏格 0、无自相交、顶视中轴射线命中内底而不是口沿或桌面、内底低于口沿 0.5 m 以上且与外底隔开 ≥0.9 m、各高度径向壁厚在合理范围、最小内外表面距离在 4–30 mm、杯腔体积在 0.35–0.80 m³、控制环 ≥10 组且高度严格递增、9 个语义环（底面/杯脚边沿/杯脚肩部/梗底/梗中/梗顶/下腹/最大杯腹/杯口）与设计值匹配、细梗未过细、底面 15 mm 内近似平整而 1 mm 内不假装完全平整、整体高与最大半径未漂移。
 
-`test_goblet_intent.py` 跑三个真实 Blender 案例：
+`tests/test_goblet_intent.py` 跑三个真实 Blender 案例：
 
 1. 正式 44 步课程：`check.py` 通过，证据通过；
 2. 删掉第 4 章「挖出杯腔」：网格仍是闭合流形，但顶视中轴射线击中顶盖（z≈1.9），证据拒绝（`no cavity to hold water`）；

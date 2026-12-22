@@ -20,7 +20,7 @@
 项目在本地跑 Python 并调用 Blender、FFmpeg，生成的跟练页是本地静态页面。这些方向的问题都欢迎：
 
 - 课程 JSON、引擎输入或打包/解压导致的路径穿越、任意文件读写或覆盖；
-- `engine/`、`studio.py`、`course_library.py` 和生成脚本里的命令注入、代码注入、不安全反序列化；
+- `engine/`、`studio.py`、`scripts/course_library.py` 和生成脚本里的命令注入、代码注入、不安全反序列化；
 - 离线包、跟练页或查看器的内容安全（多余的外部请求、XSS 等）；
 - `pack` / `preview` / `build` 发布与恢复过程中的权限、临时文件或竞态问题。
 
@@ -48,7 +48,7 @@ Helpful details: affected commit/version and OS, steps or a minimal course JSON/
 
 This is a one-person project: I'll reply as soon as I reasonably can, but there's no fixed SLA and no bug bounty. We'll agree on disclosure timing before publishing.
 
-**In scope:** path traversal or arbitrary file read/write through course JSON, engine inputs or packing/unpacking; command/code injection or unsafe deserialization in `engine/`, `studio.py`, `course_library.py` or generated scripts; content security of the offline viewer (unwanted external requests, XSS); permission, temp-file or race issues in `pack`/`preview`/`build` publishing and recovery.
+**In scope:** path traversal or arbitrary file read/write through course JSON, engine inputs or packing/unpacking; command/code injection or unsafe deserialization in `engine/`, `studio.py`, `scripts/course_library.py` or generated scripts; content security of the offline viewer (unwanted external requests, XSS); permission, temp-file or race issues in `pack`/`preview`/`build` publishing and recovery.
 
 **Usually out of scope:** issues that require an attacker to already edit course JSON, engine source or your local Blender/FFmpeg (those files are executable by nature — only run trusted courses and scripts); upstream bugs in Blender, FFmpeg, browsers or the OS; course accuracy or visual bugs (normal issues are fine).
 

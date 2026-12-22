@@ -92,15 +92,15 @@ python3 studio.py pack cup --version V1
 # 跨平台测试入口（默认档约数分钟，随套件增长变化，以本机日志为准；加 --browser 追加两步合成课构建与浏览器冒烟）
 python3 run_tests.py
 python3 run_tests.py --browser   # 追加：两步合成课构建 + 真实浏览器键盘/回放冒烟
-python3 run_tests.py --full      # 追加：test_lessons.py 完整构建 cup/chair/desk/bow（软件渲染很慢）
+python3 run_tests.py --full      # 追加：tests/test_lessons.py 完整构建 cup/chair/desk/bow（软件渲染很慢）
 
 # 单独跑某个测试
-python3 test_edits.py
-python3 test_native_replay.py
-python3 test_bow_intent.py
-python3 test_course.py
-python3 test_share.py
-python3 -m unittest test_publish test_publish_crash test_course_library test_toolchain
+python3 tests/test_edits.py
+python3 tests/test_native_replay.py
+python3 tests/test_bow_intent.py
+python3 tests/test_course.py
+python3 tests/test_share.py
+python3 -m unittest tests.test_publish tests.test_publish_crash tests.test_course_library tests.test_toolchain
 ```
 
 ## 4. 环境变量（都可选）
@@ -119,31 +119,31 @@ python3 -m unittest test_publish test_publish_crash test_course_library test_too
 - `engine/typeface.py`：按平台自动找中文字体、`.ttc` 自动选 SC 字面；找不到时给出可操作的报错（列出环境变量）。
 - `engine/gpu.py`：默认 GL 后端失败时在 POSIX 上回退 EGL，双失败给出明确提示。
 - `studio.py` 与 `test_course/test_edits/test_lessons/test_native_replay/test_bow_intent/test_bow_transfer.py`：删掉硬编码的 `C:/Program Files/.../blender.exe` 与 `shutil.which("blender")` 单一路径。
-- `test_focus/test_practice/test_transfer/test_viewer_keyboard/test_lessons.py`：统一走 `launch_browser()`，不再硬编码 `channel="msedge"`；`test_lessons.py` 新增 `--browser`（`--edge` 保留为别名）。
-- `test_lessons.py`：点 `#backFrame` 后先 `blur()` 再按 `ArrowRight`，修掉按钮保持焦点导致全局逐帧快捷键不响应的测试缺陷。
-- `test_share.py`：动画 WebP 改用 Pillow 解码校验（并允许 libwebp_anim 合并相同帧），兼容 ffmpeg 4.x。
+- `test_focus/test_practice/test_transfer/test_viewer_keyboard/test_lessons.py`：统一走 `launch_browser()`，不再硬编码 `channel="msedge"`；`tests/test_lessons.py` 新增 `--browser`（`--edge` 保留为别名）。
+- `tests/test_lessons.py`：点 `#backFrame` 后先 `blur()` 再按 `ArrowRight`，修掉按钮保持焦点导致全局逐帧快捷键不响应的测试缺陷。
+- `tests/test_share.py`：动画 WebP 改用 Pillow 解码校验（并允许 libwebp_anim 合并相同帧），兼容 ffmpeg 4.x。
 - `run_tests.py`（新）：跨平台测试入口（默认 / `--browser` / `--full` 三档）。
-- 上游 `2e49858` 引入、随后由上游 `8b16ee5` 修复的两处回归（云主机回归测试发现并回报）：`engine/check.py` 步骤级校验入口漏了 `VERT`/`EDGE`（verts/edges expect 永不触发）；`test_edits.py` 对 `EXIT` 带 expect 的报错文案断言过期。本轮同步把 `test_native_replay.py` 中 skirt 的期望步数更新为重建后的 76 步。
+- 上游 `2e49858` 引入、随后由上游 `8b16ee5` 修复的两处回归（云主机回归测试发现并回报）：`engine/check.py` 步骤级校验入口漏了 `VERT`/`EDGE`（verts/edges expect 永不触发）；`tests/test_edits.py` 对 `EXIT` 带 expect 的报错文案断言过期。本轮同步把 `tests/test_native_replay.py` 中 skirt 的期望步数更新为重建后的 76 步。
 - `pyproject.toml` / `README.md`：Python 版本与跨平台说明更新。
 
 ## 6. 在云主机实测通过的用例（Linux Chromium 146 + Blender 5.2.5 + llvmpipe）
 
 | 测试 | 覆盖 | 云主机耗时 |
 | --- | --- | --- |
-| `unittest test_publish test_publish_crash test_course_library test_toolchain` | 发布回滚/崩溃恢复、课程库索引、工具链发现 | 约 8.5 s（22 个用例） |
-| `test_edits.py` | 预览全链路（Blender 导出 + 几何检查 + 字体渲染） | 约 37–72 s（上游新增断言后实测 72 s） |
-| `test_native_replay.py` | cup 21 步 / skirt 76 步独立重放与原导出一致 | 约 47 s |
-| `test_bow_intent.py` | 蝴蝶结 10 步正/负例 + 选点证据 | 约 22 s |
-| `test_bow_transfer.py` | 蝴蝶结迁移基准 20 组 / 60 次试验评分 | 约 7 s |
-| `test_course.py` | 两步合成课 build/preview/pack、锁、失败保留、独立解包回放 | 约 54 s |
-| `test_share.py` | 单步/合并 GIF/WebP/1080×1920 竖屏、pack、`--only` | 约 145–150 s |
-| 浏览器冒烟（`run_tests.py --browser`） | 合成课 build（33 s）+ `test_viewer_keyboard.py`（2 s）+ `test_lessons.playback`（17 s） | 约 52 s |
+| `unittest tests.test_publish tests.test_publish_crash tests.test_course_library tests.test_toolchain` | 发布回滚/崩溃恢复、课程库索引、工具链发现 | 约 8.5 s（22 个用例） |
+| `tests/test_edits.py` | 预览全链路（Blender 导出 + 几何检查 + 字体渲染） | 约 37–72 s（上游新增断言后实测 72 s） |
+| `tests/test_native_replay.py` | cup 21 步 / skirt 76 步独立重放与原导出一致 | 约 47 s |
+| `tests/test_bow_intent.py` | 蝴蝶结 10 步正/负例 + 选点证据 | 约 22 s |
+| `tests/test_bow_transfer.py` | 蝴蝶结迁移基准 20 组 / 60 次试验评分 | 约 7 s |
+| `tests/test_course.py` | 两步合成课 build/preview/pack、锁、失败保留、独立解包回放 | 约 54 s |
+| `tests/test_share.py` | 单步/合并 GIF/WebP/1080×1920 竖屏、pack、`--only` | 约 145–150 s |
+| 浏览器冒烟（`run_tests.py --browser`） | 合成课 build（33 s）+ `tests/test_viewer_keyboard.py`（2 s）+ `test_lessons.playback`（17 s） | 约 52 s |
 
 ## 7. 尚未在云主机验证 / 已知风险
 
 - **Windows 侧未回归**：本次只改了发现逻辑的跨平台分支，Windows 仍走 `msedge` channel、微软雅黑与 `C:/Program Files/...` 兜底；回到 Windows 请跑一遍 `python run_tests.py --browser`。
 - **成片文字不会跨平台逐像素一致**：Linux 用 Noto Sans CJK SC，Windows 用微软雅黑，字宽/字形略异。需要一致成片时，把同一份字体文件通过 `MOTION_STUDIO_FONT` / `MOTION_STUDIO_FONT_BOLD` 指给两边。构建回执只校验课程与引擎哈希，不校验字体文件。
-- **动画 WebP 校验**：云主机 ffmpeg 4.4 不能解码动画 WebP，`test_share.py` 已改用 Pillow；如果后续需要 ffmpeg 侧回读，需要升级 ffmpeg ≥ 5。
-- **依赖 desk 成品的浏览器测试**：`test_focus.py`、`test_practice.py`、`test_transfer.py` 写死了 `build/desk/output/desk/index.html` 的特定帧（如 23/24/60/61/63/10374/10386…），`test_sync.py` 需要 `build/desk/desk.json`。云主机用 llvmpipe 构建 desk（64 步）耗时较长，本次未跑；可在 Windows 本地跑，或在云主机后台先 `python3 studio.py build desk` 再跑。
-- **已修复：`test_native_replay.py` 的 skirt 偶发漂移**：根因是 Blender 5.2 的 `bmesh.ops.subdivide_edges(use_grid_fill=True)` 在进程间（内存布局不同）让第 12 步 CUT 的 7/96 个新顶点差 1 ULP（约 1.5e-8），经 SUBSURF(level 2)+SOLIDIFY 求值后传到快照 58，其中 y 恰好落在 5 位小数的 `-0.068755` 平局线上，旧签名 `round(x, 5)` 的精确比较于是偶发翻成 `-0.06875`/`-0.06876` 而报 `('skirt same-version', 59)`。已将签名改为保留原始坐标、每轴 5e-6 m 容差的多重集匹配（`test_native_replay.py`，补 `test_native_signature.py` 单测），选区与材质计数仍精确比较；导出与 native replay 本身无需修改。
-- **`test_lessons.py --full`**：四门正式课全量构建（cup/chair/desk/bow）在软件渲染下很慢；本次记录见最终交付说明，若未跑完不要当作已验证。
+- **动画 WebP 校验**：云主机 ffmpeg 4.4 不能解码动画 WebP，`tests/test_share.py` 已改用 Pillow；如果后续需要 ffmpeg 侧回读，需要升级 ffmpeg ≥ 5。
+- **依赖 desk 成品的浏览器测试**：`tests/test_focus.py`、`tests/test_practice.py`、`tests/test_transfer.py` 写死了 `build/desk/output/desk/index.html` 的特定帧（如 23/24/60/61/63/10374/10386…），`tests/test_sync.py` 需要 `build/desk/desk.json`。云主机用 llvmpipe 构建 desk（64 步）耗时较长，本次未跑；可在 Windows 本地跑，或在云主机后台先 `python3 studio.py build desk` 再跑。
+- **已修复：`tests/test_native_replay.py` 的 skirt 偶发漂移**：根因是 Blender 5.2 的 `bmesh.ops.subdivide_edges(use_grid_fill=True)` 在进程间（内存布局不同）让第 12 步 CUT 的 7/96 个新顶点差 1 ULP（约 1.5e-8），经 SUBSURF(level 2)+SOLIDIFY 求值后传到快照 58，其中 y 恰好落在 5 位小数的 `-0.068755` 平局线上，旧签名 `round(x, 5)` 的精确比较于是偶发翻成 `-0.06875`/`-0.06876` 而报 `('skirt same-version', 59)`。已将签名改为保留原始坐标、每轴 5e-6 m 容差的多重集匹配（`tests/test_native_replay.py`，补 `tests/test_native_signature.py` 单测），选区与材质计数仍精确比较；导出与 native replay 本身无需修改。
+- **`tests/test_lessons.py --full`**：四门正式课全量构建（cup/chair/desk/bow）在软件渲染下很慢；本次记录见最终交付说明，若未跑完不要当作已验证。
