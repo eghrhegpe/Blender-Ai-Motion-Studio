@@ -102,7 +102,7 @@ python docs/media/render_bow_preview.py build/bow-teaser/bow.json docs/media/bow
 
 ## 知识中心基础按键动图
 
-`basic-ops/*.webp` 是知识中心「常用建模术语」里五个基础按键的演示动图：挤出 E、环切 Ctrl+R、内插 I、倒角 Ctrl+B、比例编辑 O。每个动图都是一份微型课程 JSON 经 `engine/export.py` 在 Blender 里真实执行，再用课程同款渲染器 `engine/cut.py` 采样导出的动画，不是界面录屏。生成脚本：
+`basic-ops/*.webp` 是知识中心「常用建模术语」里五个基础按键的演示动图：挤出 E、环切 Ctrl+R、内插 I、倒角 Ctrl+B、比例编辑 O。每个动图只截取按键本身那一步：从默认立方体开始，7 帧、每帧 500ms，避免把前置准备步骤和快速步骤流塞进演示；一份微型课程 JSON 经 `engine/export.py` 在 Blender 里真实执行，再用课程同款渲染器 `engine/cut.py` 采样导出，不是界面录屏。生成脚本：
 
 ```sh
 xvfb-run -a python3 docs/media/render_basic_ops.py --blender /path/to/blender --out docs/media/basic-ops

@@ -19,27 +19,26 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FRAME_SIZE = (720, 405)
-FRAME_MS = 120
+FRAME_MS = 500
 
-# Sample within each step: the menu/key phase, the action, and the result.
-STEP_SAMPLES = (0.2, 0.55, 0.88)
+# Only the key operation itself is sampled, in a few calm beats:
+# ready state -> key press -> halfway -> result -> hold.
+STEP_SAMPLES = (0.03, 0.22, 0.42, 0.62, 0.80, 0.94)
 
 DEMOS = {
     "extrude": {
         "key": "E",
         "lessons": {
             "title": "挤出 E",
-            "subtitle": "选中一个面，沿方向拉出新几何",
+            "subtitle": "选中一个面，按 E 沿轴拉出新几何",
             "color": [0.86, 0.62, 0.42],
             "chapters": [{
                 "title": "挤出一个面",
                 "steps": [
                     {"cmd": "ADD", "title": "添加立方体"},
-                    {"cmd": "S Z 0.25", "title": "压成底座"},
-                    {"cmd": "APPLY", "title": "应用缩放"},
                     {"cmd": "TAB", "title": "进入编辑模式", "view": [32, 28]},
                     {"cmd": "FACE", "title": "选中顶面", "normal": "+Z"},
-                    {"cmd": "E Z 0.9", "title": "沿 Z 向上挤出"},
+                    {"cmd": "E Z 0.7", "title": "按 E 沿 Z 向上挤出"},
                     {"cmd": "EXIT", "title": "退出编辑模式"},
                 ],
             }],
@@ -49,19 +48,16 @@ DEMOS = {
         "key": "Ctrl+R",
         "lessons": {
             "title": "环切 Ctrl+R",
-            "subtitle": "沿一圈加边，为模型增加可调整的结构线",
+            "subtitle": "在物体中间加一圈可调整的边",
             "color": [0.72, 0.68, 0.46],
             "chapters": [{
-                "title": "环切后调整新环",
+                "title": "加一圈边",
                 "steps": [
                     {"cmd": "ADD", "title": "添加立方体"},
-                    {"cmd": "S Z 0.35", "title": "压扁立方体"},
-                    {"cmd": "APPLY", "title": "应用缩放"},
                     {"cmd": "TAB", "title": "进入编辑模式", "view": [32, 28]},
                     {"cmd": "PRE", "title": "切到边选择"},
-                    {"cmd": "CUT", "title": "沿厚度居中环切", "axis": "Z",
+                    {"cmd": "CUT", "title": "按 Ctrl+R 居中环切", "axis": "Z",
                      "near": [1, -1, 0], "expect": {"edges": 4}},
-                    {"cmd": "S 0.72", "title": "用新环收紧腰线"},
                     {"cmd": "EXIT", "title": "退出编辑模式"},
                 ],
             }],
@@ -71,17 +67,15 @@ DEMOS = {
         "key": "I",
         "lessons": {
             "title": "内插 I",
-            "subtitle": "把选中的面向内缩进，留出一圈新面",
+            "subtitle": "把选中的顶面向内缩出一圈面",
             "color": [0.58, 0.72, 0.8],
             "chapters": [{
                 "title": "内插顶面",
                 "steps": [
                     {"cmd": "ADD", "title": "添加立方体"},
-                    {"cmd": "S Z 0.28", "title": "压成方块"},
-                    {"cmd": "APPLY", "title": "应用缩放"},
                     {"cmd": "TAB", "title": "进入编辑模式", "view": [32, 28]},
                     {"cmd": "FACE", "title": "选中顶面", "normal": "+Z"},
-                    {"cmd": "I 0.35", "title": "内插顶面 0.35 米"},
+                    {"cmd": "I 0.3", "title": "按 I 向内缩出顶面"},
                     {"cmd": "EXIT", "title": "退出编辑模式"},
                 ],
             }],
@@ -91,18 +85,16 @@ DEMOS = {
         "key": "Ctrl+B",
         "lessons": {
             "title": "倒角 Ctrl+B",
-            "subtitle": "把硬边切成小斜面，让边缘更自然",
+            "subtitle": "把硬边切成一小条斜面",
             "color": [0.82, 0.55, 0.52],
             "chapters": [{
                 "title": "倒角顶面边缘",
                 "steps": [
                     {"cmd": "ADD", "title": "添加立方体"},
-                    {"cmd": "S Z 0.35", "title": "压成方块"},
-                    {"cmd": "APPLY", "title": "应用缩放"},
                     {"cmd": "TAB", "title": "进入编辑模式", "view": [32, 28]},
                     {"cmd": "FACE", "title": "选中顶面", "normal": "+Z"},
                     {"cmd": "BOUNDARY", "title": "选中顶面四边", "near": [0, -1, 1]},
-                    {"cmd": "BEVEL 0.18 3", "title": "倒角顶面边缘"},
+                    {"cmd": "BEVEL 0.12 2", "title": "按 Ctrl+B 给边缘倒角"},
                     {"cmd": "EXIT", "title": "退出编辑模式"},
                 ],
             }],
@@ -112,26 +104,23 @@ DEMOS = {
         "key": "O",
         "lessons": {
             "title": "比例编辑 O",
-            "subtitle": "移动或缩放一圈时，按距离平滑影响周围顶点",
+            "subtitle": "移动或缩放时，按距离平滑影响周围顶点",
             "color": [0.68, 0.62, 0.84],
             "chapters": [{
-                "title": "撑开模型腰部",
+                "title": "比例缩放腰线",
                 "steps": [
                     {"cmd": "ADD", "title": "添加立方体"},
-                    {"cmd": "S Z 0.35", "title": "压扁立方体"},
-                    {"cmd": "APPLY", "title": "应用缩放"},
                     {"cmd": "TAB", "title": "进入编辑模式", "view": [32, 28]},
                     {"cmd": "PRE", "title": "切到边选择"},
-                    {"cmd": "CUT", "title": "沿厚度居中环切", "axis": "Z",
+                    {"cmd": "CUT", "title": "先加一圈中间边", "axis": "Z",
                      "near": [1, -1, 0], "expect": {"edges": 4}},
-                    {"cmd": "SOFT S X 1.5 0.8", "title": "比例编辑撑开腰部"},
+                    {"cmd": "SOFT S X 1.2 0.6", "title": "按 O 比例缩放腰线"},
                     {"cmd": "EXIT", "title": "退出编辑模式"},
                 ],
             }],
         },
     },
 }
-
 
 def render_frames(course, output):
     """Child-process entry: sample the exported lesson and write animated WebP."""
@@ -143,13 +132,12 @@ def render_frames(course, output):
     sys.path.insert(0, str(ROOT / "engine"))
     from cut import S, at, last, lengths, shot  # noqa: E402
 
-    times = []
-    for index in range(len(S)):
-        start, length = at[index], lengths[index]
-        times.extend(start + length * fraction for fraction in STEP_SAMPLES)
-    # Hold the finished model instead of cutting to the outro title card.
-    finish = at[-1] + lengths[-1]
-    times.extend((finish - 0.25, finish - 0.05))
+    # Focus on the key operation itself (second to last; the last is only EXIT).
+    index = len(S) - 2
+    start, length = at[index], lengths[index]
+    times = [start + length * fraction for fraction in STEP_SAMPLES]
+    finish = start + length
+    times.append(finish - 0.04)  # hold the completed result
     frames = []
     with tempfile.TemporaryDirectory(prefix="basic-ops-frames-") as folder:
         for index, moment in enumerate(times):
