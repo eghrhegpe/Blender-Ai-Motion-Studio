@@ -106,10 +106,13 @@ class CourseProductionPlanTest(unittest.TestCase):
 
 class BatchWorkflowContractTest(unittest.TestCase):
     def test_batch_release_uses_one_workflow_with_bounded_matrix_and_one_pages_dispatch(self):
-        path = ROOT / ".github/workflows/course-batch-release.yml"
+        path = ROOT / ".github/workflows/course-production.yml"
         self.assertTrue(path.is_file(), "batch release workflow is missing")
+        self.assertFalse((ROOT / ".github/workflows/course-batch-release.yml").exists(),
+                         "batch release must live in the single Course production workflow entry")
         text = path.read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", text)
+        self.assertIn('"batch-release-*"', text)
         self.assertIn("max-parallel: 2", text)
         self.assertIn("uses: ./.github/workflows/course-release.yml", text)
         self.assertIn('dispatch_pages: "false"', text)
