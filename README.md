@@ -23,7 +23,7 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 
 | 角色 | 先看 |
 | --- | --- |
-| 学课程、跟练 | [逐帧跟练](#逐帧跟练) · [查看与存放课程](#查看与存放课程) · [START.txt](docs/START.txt) |
+| 学课程、跟练 | [知识中心](docs/LEARN.md) · [逐帧跟练](#逐帧跟练) · [查看与存放课程](#查看与存放课程) · [START.txt](docs/START.txt) |
 | 写或改课程 | [写一节课](#写一节课) · [命令参考](docs/COMMANDS.md) · [建模提示词](docs/MODELING.md) · [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md) |
 | 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [性能显微镜（性能哨兵）与复现](docs/PERFORMANCE.md) · [回归测试](#回归测试) · [贡献指南](.github/CONTRIBUTING.md) |
 | 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](docs/CLOUD_DEV.md) · [素材出处](docs/SOURCES.md) · [静态站](docs/SITE.md) · [线上构建与发布](docs/RELEASE-CI.md) · [许可范围](docs/LICENSE-SCOPE.md) · [教学门户设计](docs/LEARNING-SITE.md) |

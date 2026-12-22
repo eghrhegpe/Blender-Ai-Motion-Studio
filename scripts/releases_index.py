@@ -2,15 +2,15 @@
 
 The manifest is derived data, written only after a release's assets have been uploaded:
 `course-release.yml` builds + packs on a self-hosted runner, publishes a GitHub Release, then calls
-`releases_index.py add` to register the downloadable asset URLs. `site_build.py` reads the same
-manifest so GitHub Pages can link online downloads even though `releases/` stays out of Git, and
-`release_check.py` compares each entry's recorded inputs with the current tree to decide whether a
+`releases_index.py add` to register the downloadable asset URLs plus integrity metadata. `site_build.py`
+reads the same manifest so GitHub Pages can link online downloads and mirror the interactive viewer,
+and `release_check.py` compares each entry's recorded inputs with the current tree to decide whether a
 rebuild is needed at all.
 
-Schema (schema = 1):
+Schema 2 (current; schema 1 indexes remain readable, old releases stay downloadable):
 
     {
-      "schema": 1,
+      "schema": 2,
       "releases": [
         {
           "course": "goblet",
@@ -19,10 +19,16 @@ Schema (schema = 1):
           "release_url": "https://github.com/<owner>/<repo>/releases/tag/course-goblet-V1",
           "receipt": true,
           "inputs": {"course_sha256": "...", "engine": {"page.py": "..."}, "pipeline_sha256": "..."},
-          "files": {"index.html": "https://github.com/<owner>/<repo>/releases/download/course-goblet-V1/index.html", ...}
+          "files": {"index.html": "https://github.com/<owner>/<repo>/releases/download/course-goblet-V1/index.html", ...},
+          "assets": {"index.html": {"sha256": "...", "size": 123}, ...},
+          "viewer": {"html": "index.html", "video": "lesson.mp4", "poster": "cover.jpg"}
         }
       ]
     }
+
+`assets` covers every name in `files`; `viewer` points at the self-contained interactive lesson
+(html + video are required, poster is optional). Schema 1 entries have neither field and are treated as
+download-only releases (no online mirroring).
 
 Commands:
 
@@ -30,6 +36,7 @@ Commands:
         --folder releases/goblet-V1 [--index releases.index.json] [--replace]
 """
 import argparse
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -39,10 +46,14 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = "releases.index.json"
+SCHEMA = 2
+LEGACY_SCHEMA = 1
 COURSE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*$")
 VERSION = re.compile(r"^V[0-9]+(?:\.[0-9]+)*$")
 REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
+VIEWER_REQUIRED = ("html", "video")
+VIEWER_ROLES = ("html", "video", "poster")
 
 
 def tag_name(course, version):
@@ -57,7 +68,15 @@ def version_key(version):
 
 
 def empty_index():
-    return {"schema": 1, "releases": []}
+    return {"schema": SCHEMA, "releases": []}
+
+
+def hash_file(path):
+    digest = sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def _validate_inputs(inputs, origin):
@@ -75,10 +94,37 @@ def _validate_inputs(inputs, origin):
             raise ValueError(f"{origin}: inputs.engine[{name!r}] must be a sha256 hex digest")
 
 
+def _validate_assets(assets, files, origin):
+    if not isinstance(assets, dict) or set(assets) != set(files):
+        raise ValueError(f"{origin}: assets must describe exactly the files listed in files")
+    for name, meta in assets.items():
+        if not isinstance(meta, dict):
+            raise ValueError(f"{origin}: assets[{name!r}] must be an object")
+        digest, size = meta.get("sha256"), meta.get("size")
+        if not isinstance(digest, str) or not HEX64.fullmatch(digest):
+            raise ValueError(f"{origin}: assets[{name!r}].sha256 must be a sha256 hex digest")
+        if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+            raise ValueError(f"{origin}: assets[{name!r}].size must be a non-negative integer")
+
+
+def _validate_viewer(viewer, files, origin):
+    if not isinstance(viewer, dict):
+        raise ValueError(f"{origin}: viewer must be an object")
+    unknown = set(viewer) - set(VIEWER_ROLES)
+    if unknown:
+        raise ValueError(f"{origin}: viewer has unknown roles {sorted(unknown)}")
+    for role in VIEWER_REQUIRED:
+        if not isinstance(viewer.get(role), str) or viewer[role] not in files:
+            raise ValueError(f"{origin}: viewer.{role} must name a file listed in files")
+    if "poster" in viewer and (not isinstance(viewer["poster"], str) or viewer["poster"] not in files):
+        raise ValueError(f"{origin}: viewer.poster must name a file listed in files")
+
+
 def validate_index(data, origin=INDEX):
     """Strict schema check; raises ValueError with a readable message."""
-    if not isinstance(data, dict) or data.get("schema") != 1:
-        raise ValueError(f"{origin}: schema must be 1")
+    if not isinstance(data, dict) or data.get("schema") not in (LEGACY_SCHEMA, SCHEMA):
+        raise ValueError(f"{origin}: schema must be {SCHEMA} (legacy {LEGACY_SCHEMA} is still readable)")
+    schema = data["schema"]
     rows = data.get("releases")
     if not isinstance(rows, list):
         raise ValueError(f"{origin}: releases must be a list")
@@ -113,6 +159,9 @@ def validate_index(data, origin=INDEX):
                 raise ValueError(f"{origin}: invalid asset name {name!r}")
             if not isinstance(url, str) or not url.startswith(prefix) or url[len(prefix):] != name:
                 raise ValueError(f"{origin}: asset {name!r} must link to {prefix}{name}")
+        if schema == SCHEMA:
+            _validate_assets(item.get("assets"), files, f"{origin}: {tag}")
+            _validate_viewer(item.get("viewer"), files, f"{origin}: {tag}")
     return data
 
 
@@ -150,7 +199,7 @@ def write_index(path, index):
 
 
 def entry_from_folder(folder, course, version, repo):
-    """Build one manifest entry from a packed release folder (must contain a valid build-inputs.json)."""
+    """Build one schema-2 manifest entry from a packed release folder (valid build-inputs.json required)."""
     folder = Path(folder)
     if not isinstance(course, str) or not COURSE.fullmatch(course):
         raise ValueError(f"invalid course id: {course!r}")
@@ -178,6 +227,11 @@ def entry_from_folder(folder, course, version, repo):
         raise ValueError(f"{folder.name}: release is incomplete, missing {', '.join(missing)}")
     tag = tag_name(course, version)
     base = f"https://github.com/{repo}/releases"
+    assets = {name: {"sha256": hash_file(folder / name), "size": (folder / name).stat().st_size}
+              for name in names}
+    viewer = {"html": "index.html", "video": "lesson.mp4"}
+    if "cover.jpg" in names:
+        viewer["poster"] = "cover.jpg"
     return {
         "course": course,
         "version": version,
@@ -186,13 +240,15 @@ def entry_from_folder(folder, course, version, repo):
         "receipt": True,
         "inputs": inputs,
         "files": {name: f"{base}/download/{tag}/{name}" for name in names},
+        "assets": assets,
+        "viewer": viewer,
     }
 
 
 def upsert(index, entry, replace=False):
     """Return a new index with entry added (or replacing the same course+version when replace=True)."""
     validate_index(index)
-    candidate = {"schema": 1, "releases": [*index["releases"]]}
+    candidate = {"schema": index["schema"], "releases": [*index["releases"]]}
     keep = []
     for item in candidate["releases"]:
         if item["course"] == entry["course"] and item["version"] == entry["version"]:

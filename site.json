@@ -8,42 +8,193 @@
   "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
   "base_url": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio",
   "repository": "eghrhegpe/Blender-Ai-Motion-Studio",
+  "home": {
+    "eyebrow": "Blender AI Motion Studio · 3D 建模教学",
+    "headline": "让每一次建模操作，都成为看得见的进步。",
+    "subheadline": "从 Blender 基础操作到完整 3D 作品。通过真实建模过程、逐步跟练与几何验证，理解模型是怎么做出来的。",
+    "hero_image": "docs/media/covers/goblet.webp",
+    "hero_alt": "高脚花器课程真实渲染成品",
+    "hero_caption": "真实课程成品 · 高脚花器（薄壳版）· 35 步",
+    "ctas": [
+      {
+        "label": "开始学习",
+        "target": "paths"
+      },
+      {
+        "label": "浏览课程",
+        "target": "courses"
+      }
+    ],
+    "featured": [
+      "cup",
+      "tshirt-d",
+      "lamp",
+      "bow"
+    ],
+    "directions": [
+      "furniture",
+      "vessel",
+      "apparel"
+    ],
+    "why": [
+      {
+        "title": "每步操作可回看",
+        "text": "每一步都来自 Blender 的实际执行，可逐步回看按键与几何变化，而不是只给一段最终演示。"
+      },
+      {
+        "title": "真实几何变化可观察",
+        "text": "跟练页展示真实几何与三维视角，可以自由转动、切换线框、对照操作前后。"
+      },
+      {
+        "title": "课程可以离线复现",
+        "text": "课程源、模型与回放脚本都能打包下载，离线打开 index.html 也能继续跟练。"
+      }
+    ],
+    "flow": [
+      {
+        "title": "看演示",
+        "text": "在跟练页看一遍真实建模过程。"
+      },
+      {
+        "title": "理解操作",
+        "text": "看清本步的按键与几何变化。"
+      },
+      {
+        "title": "Blender 跟练",
+        "text": "在自己的 Blender 里照着做一遍。"
+      },
+      {
+        "title": "检查成果",
+        "text": "对照章节结果与检查清单验证。"
+      }
+    ],
+    "practice_image": "docs/media/practice-view.webp",
+    "practice_caption": "跟练页实拍：左侧操作演示，右侧同步三维模型，下方时间线与步骤切换。",
+    "direction_covers": {
+      "furniture": "lamp",
+      "vessel": "cup",
+      "apparel": "tshirt-d"
+    }
+  },
   "nav": [
     {
-      "title": "开始",
-      "items": ["index", "courses"]
+      "title": "学习",
+      "primary": true,
+      "items": [
+        "index",
+        "courses",
+        "paths",
+        "practice",
+        "projects",
+        "learn"
+      ]
     },
     {
-      "title": "文档",
-      "items": ["docs/INDEX", "docs/ARCHITECTURE", "docs/COURSE-PACING", "docs/PERFORMANCE", "docs/SOURCES"]
+      "title": "开发者",
+      "items": [
+        "dev",
+        "docs/ARCHITECTURE",
+        "docs/SITE",
+        "docs/RELEASE-CI",
+        "CONTRIBUTING"
+      ]
     },
     {
-      "title": "参与",
-      "items": ["CONTRIBUTING", "MODELING", "docs/SITE", "docs/RELEASE-CI"]
+      "title": "参考",
+      "items": [
+        "docs/INDEX",
+        "docs/COMMANDS",
+        "docs/SOURCES",
+        "ACCESSIBILITY"
+      ]
     }
   ],
   "docs": [
-    {"source": "README.md", "slug": "index", "nav": "首页"},
-    {"source": "docs/INDEX.md"},
-    {"source": "docs/ARCHITECTURE.md"},
-    {"source": "docs/CLOUD_DEV.md"},
-    {"source": "docs/COMMANDS.md"},
-    {"source": "docs/COURSE-PACING.md"},
-    {"source": "docs/PERFORMANCE.md"},
-    {"source": "docs/PERFORMANCE-LOG.md"},
-    {"source": "docs/SOURCES.md"},
-    {"source": "docs/TOPOLOGY_OPS_HANDOFF.md"},
-    {"source": "docs/SITE.md"},
-    {"source": "docs/RELEASE-CI.md"},
-    {"source": ".github/CONTRIBUTING.md", "slug": "CONTRIBUTING"},
-    {"source": "docs/MODELING.md", "slug": "MODELING"},
-    {"source": ".github/SECURITY.md", "slug": "SECURITY"},
-    {"source": ".github/ACCESSIBILITY.md", "slug": "ACCESSIBILITY"},
-    {"source": ".github/CODE_OF_CONDUCT.md", "slug": "CODE_OF_CONDUCT"}
+    {
+      "source": "README.md",
+      "slug": "dev/README",
+      "nav": "项目说明"
+    },
+    {
+      "source": "docs/LEARN.md",
+      "slug": "learn/index",
+      "nav": "知识中心"
+    },
+    {
+      "source": "docs/INDEX.md"
+    },
+    {
+      "source": "docs/ARCHITECTURE.md"
+    },
+    {
+      "source": "docs/CLOUD_DEV.md"
+    },
+    {
+      "source": "docs/COMMANDS.md"
+    },
+    {
+      "source": "docs/COURSE-PACING.md"
+    },
+    {
+      "source": "docs/PERFORMANCE.md"
+    },
+    {
+      "source": "docs/PERFORMANCE-LOG.md"
+    },
+    {
+      "source": "docs/SOURCES.md"
+    },
+    {
+      "source": "docs/TOPOLOGY_OPS_HANDOFF.md"
+    },
+    {
+      "source": "docs/SITE.md"
+    },
+    {
+      "source": "docs/RELEASE-CI.md"
+    },
+    {
+      "source": ".github/CONTRIBUTING.md",
+      "slug": "CONTRIBUTING"
+    },
+    {
+      "source": "docs/MODELING.md",
+      "slug": "MODELING"
+    },
+    {
+      "source": ".github/SECURITY.md",
+      "slug": "SECURITY"
+    },
+    {
+      "source": ".github/ACCESSIBILITY.md",
+      "slug": "ACCESSIBILITY"
+    },
+    {
+      "source": ".github/CODE_OF_CONDUCT.md",
+      "slug": "CODE_OF_CONDUCT"
+    }
   ],
   "courses": {
     "slug": "courses",
-    "title": "课程目录"
+    "title": "课程库"
+  },
+  "paths": {
+    "title": "学习路线",
+    "source": "courses/paths.json",
+    "description": "器皿、家具、服饰三条学习路线，按顺序完成现有正式课程。"
+  },
+  "projects": {
+    "title": "作品实践",
+    "source": "courses/projects.json",
+    "description": "把课程里学会的结构迁移到变体任务，用检查清单验证成果。"
+  },
+  "practice": {
+    "title": "跟练中心",
+    "description": "直接在线运行 Blender 生成的跟练页：真实几何变化、自由观察、线框与时间线逐帧。"
+  },
+  "dev": {
+    "title": "开发者文档",
+    "description": "面向开发者和贡献者的工程文档：架构边界、站点派生、发布管线、命令参考与贡献指南。"
   },
   "exclude": []
 }

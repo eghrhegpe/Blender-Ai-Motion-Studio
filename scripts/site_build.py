@@ -343,22 +343,33 @@ def normalize(path):
     return posixpath.normpath(str(path).replace("\\", "/"))
 
 
-def load_online_releases(root, rel):
-    """Read releases.index.json (site.json: releases_index) -> {course: [view, ...]} newest first.
+import play_mirror  # noqa: E402  (lives beside this script; verifies Release viewer assets)
 
-    A declared but missing file means "no release published yet"; a broken file raises ValueError
-    so CI fails loudly instead of silently dropping download links.
+
+# ---------------------------------------------------------------------------
+# Online releases + mirror state
+# ---------------------------------------------------------------------------
+def load_online_index(root, rel):
+    """Read releases.index.json (site.json: releases_index); None means "no release published yet".
+
+    A broken file raises ValueError so CI fails loudly instead of silently dropping download links.
     """
     if not rel:
-        return {}
+        return None
     clean = normalize(rel.strip())
     if clean.startswith("../") or clean.startswith("/"):
         raise ValueError(f"site.json: releases_index escapes the repository: {rel}")
     path = root / clean
     if not path.is_file():
-        return {}
-    index = releases_index.load_index(path)
+        return None
+    return releases_index.load_index(path)
+
+
+def group_online_releases(index, root):
+    """{course: [row, ...]} newest first; each row keeps the manifest entry for downloads."""
     grouped = {}
+    if not index:
+        return grouped
     for item in index["releases"]:
         cid, version = item["course"], item["version"]
         if not (root / "courses" / cid / f"{cid}.json").is_file():
@@ -373,10 +384,23 @@ def load_online_releases(root, rel):
             "version": version,
             "status": "线上发布 · 附构建回执" if item["receipt"] else "线上发布 · 未附构建回执",
             "links": links,
+            "entry": item,
         })
     for rows in grouped.values():
         rows.sort(key=lambda row: releases_index.version_key(row["version"]), reverse=True)
     return grouped
+
+
+# ---------------------------------------------------------------------------
+# Plan: everything the render pass needs to agree on
+# ---------------------------------------------------------------------------
+COVER_EXTS = (".webp", ".jpg", ".jpeg", ".png")
+FLOW_DEFAULT = (
+    {"title": "看演示", "text": "先在跟练页看一遍真实建模过程。"},
+    {"title": "理解操作", "text": "看清本步的按键与几何变化。"},
+    {"title": "Blender 跟练", "text": "在自己的 Blender 里照着做一遍。"},
+    {"title": "检查成果", "text": "对照检查清单验证结果。"},
+)
 
 
 class Plan:
@@ -403,6 +427,19 @@ class Plan:
             self.doc_pages[source] = out
             self.docs.append((source, out, entry))
 
+        self.home = manifest.get("home")
+        self.home_out = "index.html" if self.home else None
+        if self.home and "index.html" in self.doc_pages.values():
+            raise ValueError("site.json: home page occupies index.html; give the docs entry another slug (e.g. dev/README)")
+        self.paths_conf = manifest.get("paths")
+        self.projects_conf = manifest.get("projects")
+        self.practice_conf = manifest.get("practice")
+        self.dev_conf = manifest.get("dev")
+        self.paths_out = "paths/index.html" if self.paths_conf else None
+        self.projects_out = "projects/index.html" if self.projects_conf else None
+        self.practice_out = "practice/index.html" if self.practice_conf else None
+        self.dev_out = "dev/index.html" if self.dev_conf else None
+
         courses_conf = manifest.get("courses") or {}
         self.course_slug = normalize(courses_conf.get("slug") or "courses")
         self.course_index_out = f"{self.course_slug}/index.html"
@@ -418,11 +455,26 @@ class Plan:
                 self.course_ids.append(cid)
                 self.course_out[cid] = f"{self.course_slug}/{cid}/index.html"
         self.course_ids.sort()
-# Online releases come from the committed manifest; load_online_releases guarantees every
+        # Online releases come from the committed manifest; group_online_releases guarantees every
         # referenced course has a source JSON, so no extra course page is needed here.
-        self.online = load_online_releases(self.root, manifest.get("releases_index"))
+        self.online_index = load_online_index(self.root, manifest.get("releases_index"))
+        self.online = group_online_releases(self.online_index, self.root)
+        self.mirror = {}          # course id -> play_mirror.inspect() info
         self.hidden = set()       # catalog entries hidden from the learner-facing index
         self.assets = {}          # repo path -> True (copied to the same relative path)
+
+        self.page_titles = {
+            "index": "首页",
+            "courses": courses_conf.get("title") or "课程库",
+        }
+        if self.paths_conf:
+            self.page_titles["paths"] = self.paths_conf.get("title") or "学习路线"
+        if self.projects_conf:
+            self.page_titles["projects"] = self.projects_conf.get("title") or "作品实践"
+        if self.practice_conf:
+            self.page_titles["practice"] = self.practice_conf.get("title") or "跟练中心"
+        if self.dev_conf:
+            self.page_titles["dev"] = self.dev_conf.get("title") or "开发者文档"
 
     def excluded(self, repo_path):
         for pat in self.exclude:
@@ -489,22 +541,53 @@ class Plan:
 
         return resolve
 
+    def nav_target(self, item):
+        if item == "index" and self.home_out:
+            return self.home_out, self.page_titles["index"]
+        if item == self.course_slug or item == f"{self.course_slug}.index" or item == "courses":
+            return self.course_index_out, self.page_titles["courses"]
+        for key in ("paths", "projects", "practice", "dev"):
+            if item == key:
+                out = getattr(self, f"{key}_out")
+                if not out:
+                    raise ValueError(f"site.json: nav item {item!r} is not declared in site.json")
+                return out, self.page_titles[key]
+        if item == "learn":
+            for source, out, entry in self.docs:
+                if out == "learn/index.html":
+                    return out, entry.get("nav") or self.titles.get(out) or "知识中心"
+        for source, out, entry in self.docs:
+            doc_slug = out[:-len(".html")]
+            if item == doc_slug:
+                return out, entry.get("nav") or self.titles.get(out, doc_slug)
+        raise ValueError(f"site.json: nav item {item!r} does not match a page")
+
 
 # ---------------------------------------------------------------------------
 # HTML shell
 # ---------------------------------------------------------------------------
 STYLE = """
-:root{color-scheme:dark;--bg:#10171e;--panel:#0d1319;--surface:#141f27;--surface2:#121c23;--code:#1b2a33;--pre:#0d151b;--th:#16222b;--line:#24343e;--line2:#2a3a44;--fg:#e9f2f4;--soft:#c3d2d8;--muted:#8fa3ad;--faint:#7f949f;--link:#8ce4db;--lead:#37515b;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
-@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f6f8fa;--panel:#eaeff3;--surface:#ffffff;--surface2:#fbfdfe;--code:#eceff2;--pre:#f1f4f6;--th:#eaeff3;--line:#d5dde3;--line2:#cfd8df;--fg:#16232b;--soft:#33444e;--muted:#5b6b75;--faint:#66757f;--link:#0b6e66;--lead:#9db3bd}}
+:root{color-scheme:dark;--bg:#10171e;--panel:#0d1319;--surface:#141f27;--surface2:#121c23;--code:#1b2a33;--pre:#0d151b;--th:#16222b;--line:#24343e;--line2:#2a3a44;--fg:#e9f2f4;--soft:#c3d2d8;--muted:#8fa3ad;--faint:#7f949f;--link:#8ce4db;--accent:#f2a65a;--accent-soft:#3a2a1d;--lead:#37515b;--ok:#7fe0b0;--warn:#f2a65a;--bad:#f08a8a;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f6f8fa;--panel:#eaeff3;--surface:#ffffff;--surface2:#fbfdfe;--code:#eceff2;--pre:#f1f4f6;--th:#eaeff3;--line:#d5dde3;--line2:#cfd8df;--fg:#16232b;--soft:#33444e;--muted:#5b6b75;--faint:#66757f;--link:#0b6e66;--accent:#b4611a;--accent-soft:#f7ead9;--lead:#9db3bd;--ok:#137a52;--warn:#a45a12;--bad:#a13a3a}}
 *{box-sizing:border-box}body{margin:0}
-a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem 1.8rem;padding:1rem clamp(1rem,4vw,2.5rem);border-bottom:1px solid var(--line);background:var(--panel)}
-.brand{font-weight:700;letter-spacing:.08em;color:var(--fg);font-size:.92rem}
-header.top nav{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
-header.top nav div{display:flex;flex-wrap:wrap;gap:.35rem .85rem;align-items:baseline}
-header.top nav span{color:var(--faint);font-size:.76rem;letter-spacing:.08em}
-header.top nav a{font-size:.9rem}header.top nav a[aria-current]{color:var(--fg);font-weight:600}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.4rem;padding:.85rem clamp(1rem,4vw,2.5rem);border-bottom:1px solid var(--line);background:var(--panel);position:relative}
+.brand{font-weight:700;letter-spacing:.08em;color:var(--fg);font-size:.92rem;white-space:nowrap}
+header.top nav{display:flex;flex-wrap:wrap;gap:.45rem 1rem;align-items:center;flex:1}
+.nav-primary{display:flex;flex-wrap:wrap;gap:.35rem .2rem;align-items:center}
+.nav-primary a{padding:.28rem .6rem;border-radius:.45rem;font-size:.92rem;color:var(--soft)}
+.nav-primary a:hover{background:var(--surface);text-decoration:none;color:var(--fg)}
+.nav-primary a[aria-current]{color:var(--fg);background:var(--surface);font-weight:600}
+details.nav-more{position:relative;margin-left:auto}
+details.nav-more>summary{cursor:pointer;color:var(--muted);font-size:.85rem;list-style:none;padding:.28rem .6rem;border:1px solid var(--line);border-radius:.45rem}
+details.nav-more>summary::-webkit-details-marker{display:none}
+details.nav-more[open]>summary{color:var(--fg);border-color:var(--line2)}
+.nav-more-body{position:absolute;right:0;top:calc(100% + .35rem);z-index:20;background:var(--panel);border:1px solid var(--line2);border-radius:.6rem;padding:.6rem .8rem;min-width:15rem;display:grid;gap:.5rem;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.nav-group{display:flex;flex-wrap:wrap;gap:.25rem .75rem;align-items:baseline}
+.nav-group span{color:var(--faint);font-size:.76rem;letter-spacing:.08em}
+.nav-group a{font-size:.88rem}
 main{max-width:58rem;margin:0 auto;padding:1.6rem clamp(1rem,4vw,2.5rem) 3rem}
+main.wide{max-width:68rem}
 h1{font-size:1.9rem;line-height:1.3;margin:.4rem 0 .8rem}
 h2{font-size:1.4rem;margin:2.2rem 0 .6rem;padding-bottom:.3rem;border-bottom:1px solid var(--line)}
 h3{font-size:1.12rem;margin:1.6rem 0 .4rem}h4{font-size:1rem;margin:1.2rem 0 .3rem}
@@ -517,12 +600,14 @@ table{border-collapse:collapse;width:100%;margin:.9rem 0;font-size:.93rem;displa
 th,td{border:1px solid var(--line2);padding:.4rem .6rem;text-align:left;vertical-align:top}th{background:var(--th)}
 img{max-width:100%;height:auto;border-radius:.5rem}hr{border:0;border-top:1px solid var(--line);margin:1.8rem 0}
 footer{border-top:1px solid var(--line);color:var(--faint);font-size:.82rem;padding:1rem clamp(1rem,4vw,2.5rem) 2rem;text-align:center}
+footer .foot-links{margin:.3rem 0 0;display:flex;flex-wrap:wrap;gap:.4rem 1rem;justify-content:center}
 .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 1rem;padding:0;list-style:none}
 .chips li{border:1px solid var(--line2);background:var(--th);border-radius:999px;padding:.12rem .7rem;font-size:.82rem;color:var(--soft)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(16.5rem,1fr));gap:.9rem;margin:1rem 0}
 .card{border:1px solid var(--line2);background:var(--surface);border-radius:.8rem;padding:1rem;display:flex;flex-direction:column;gap:.35rem}
 .card h3{margin:0;font-size:1.08rem}.card p{margin:0;color:var(--muted);font-size:.9rem}
 .group>h2{margin-top:2rem}
+.group{scroll-margin-top:1rem}
 details{border:1px solid var(--line);border-radius:.6rem;background:var(--surface2);margin:.5rem 0;padding:.5rem .9rem}
 details summary{cursor:pointer;font-weight:600}details ol{margin:.5rem 0 .2rem}
 .small{color:var(--muted);font-size:.85rem}.release{padding:.5rem 0;border-top:1px solid var(--line)}
@@ -540,7 +625,101 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .method-combine{border-left:3px solid var(--lead);background:var(--surface2);color:var(--soft);padding:.3rem .8rem;border-radius:0 .4rem .4rem 0}
 .method-selection table th[scope=row]{min-width:8.5rem}
 @media(max-width:640px){.method-selection table,.method-selection thead,.method-selection tbody,.method-selection tr,.method-selection th,.method-selection td{display:block;width:auto}.method-selection table{overflow:visible;font-size:.95rem}.method-selection thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.method-selection tbody tr{border:1px solid var(--line2);border-radius:.7rem;background:var(--surface);margin:.8rem 0;padding:.5rem .8rem}.method-selection tbody th{background:none;border:0;border-bottom:1px solid var(--line);padding:.15rem 0 .45rem;font-size:1.05rem}.method-selection tbody td{border:0;padding:.3rem 0}.method-selection tbody td::before{content:attr(data-label);display:block;font-size:.78rem;color:var(--muted);font-weight:600;letter-spacing:.03em}.method-selection tbody td:empty{display:none}}
-@media print{:root{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--surface:#ffffff;--surface2:#ffffff;--code:#f2f2f2;--pre:#f7f7f7;--th:#f2f2f2;--line:#bbbbbb;--line2:#bbbbbb;--fg:#000000;--soft:#222222;--muted:#444444;--faint:#444444;--link:#000000;--lead:#999999}
+.eyebrow{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--link);margin:0 0 .4rem}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:1.6rem;align-items:center;padding:1.4rem 0 1.8rem}
+.hero h1{font-size:clamp(1.8rem,4vw,2.7rem);margin:.2rem 0 .7rem}
+.hero .lede{font-size:1.06rem}
+.hero-art{margin:0}
+.hero-art img{width:100%;border:1px solid var(--line2);box-shadow:0 18px 45px rgba(0,0,0,.35)}
+.hero-art figcaption{font-size:.8rem;color:var(--faint);margin-top:.45rem}
+.cta-row{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.1rem 0 .4rem}
+.btn{display:inline-block;padding:.55rem 1.1rem;border-radius:.55rem;border:1px solid var(--line2);color:var(--fg);font-weight:600;font-size:.95rem;background:var(--surface)}
+.btn:hover{text-decoration:none;border-color:var(--link)}
+.btn.primary{background:var(--link);color:#062024;border-color:var(--link)}
+.btn.small{padding:.35rem .8rem;font-size:.86rem}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.4rem 1rem}
+.sec-head h2{margin-bottom:.4rem}
+.dirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin:1rem 0}
+.dir{border:1px solid var(--line2);border-radius:.8rem;background:var(--surface);overflow:hidden;display:flex;flex-direction:column;color:var(--fg)}
+.dir:hover{text-decoration:none;border-color:var(--link)}
+.dir img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:0;border-bottom:1px solid var(--line)}
+.dir-body{padding:.85rem 1rem 1rem}
+.dir h3{margin:.1rem 0 .25rem;font-size:1.08rem}
+.dir p{margin:0;color:var(--muted);font-size:.88rem}
+.dir .count{margin-top:.5rem;font-size:.8rem;color:var(--link)}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin:1rem 0}
+.why div{border:1px solid var(--line);border-radius:.8rem;padding:.9rem 1rem;background:var(--surface2)}
+.why h3{margin:.1rem 0 .3rem;font-size:1rem;color:var(--link)}
+.why p{margin:0;color:var(--soft);font-size:.9rem}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:1rem 0;padding:0;list-style:none;counter-reset:flow}
+.flow li{border:1px solid var(--line);border-radius:.7rem;padding:.75rem .85rem;background:var(--surface);counter-increment:flow}
+.flow li::before{content:counter(flow,decimal-leading-zero);display:block;font-size:.75rem;letter-spacing:.12em;color:var(--accent);margin-bottom:.15rem}
+.flow strong{display:block;font-size:.98rem}.flow span{font-size:.85rem;color:var(--muted)}
+.course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(17.5rem,1fr));gap:1rem;margin:1rem 0}
+.course-card{border:1px solid var(--line2);border-radius:.85rem;background:var(--surface);overflow:hidden;display:flex;flex-direction:column}
+.card-cover{display:block;aspect-ratio:16/9;background:linear-gradient(135deg,#17303a,#0f1a21);overflow:hidden;color:var(--fg)}
+.card-cover img{width:100%;height:100%;object-fit:cover;border-radius:0;display:block}
+.card-cover.fallback{display:flex;flex-direction:column;justify-content:flex-end;gap:.15rem;padding:.8rem .95rem;border-bottom:1px solid var(--line);background:radial-gradient(120% 120% at 15% 10%,#1c3a44 0%,#101a21 60%)}
+.card-cover.fallback span{font-size:.72rem;letter-spacing:.14em;color:#8ce4db}
+.card-cover.fallback strong{font-size:1.25rem;line-height:1.25;color:#eef4f5}
+.card-body{padding:.9rem 1rem 1rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+.card-body h3{margin:0;font-size:1.1rem}
+.card-lede{margin:0;color:var(--soft);font-size:.9rem}
+.card-body .chips{margin:.35rem 0 .1rem}
+.card-body .chips li{font-size:.76rem;padding:.08rem .55rem}
+.card-meta{margin:auto 0 0;color:var(--faint);font-size:.78rem}
+.card-actions{margin-top:.35rem;font-size:.88rem;font-weight:600}
+.cat-nav{display:flex;flex-wrap:wrap;gap:.45rem;margin:.8rem 0 1.2rem;padding:0;list-style:none}
+.cat-nav a{border:1px solid var(--line2);border-radius:999px;padding:.2rem .8rem;font-size:.86rem;color:var(--soft);background:var(--surface2)}
+.cat-nav a:hover{border-color:var(--link);text-decoration:none;color:var(--fg)}
+.detail-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:1.2rem;align-items:start;margin:.4rem 0 1rem}
+.detail-hero img{width:100%;border:1px solid var(--line2)}
+.goals{border:1px solid var(--line);border-left:3px solid var(--link);border-radius:.5rem;background:var(--surface2);padding:.6rem .9rem}
+.goals li{margin:.3rem 0}
+.entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1rem 0}
+.entry{border:1px solid var(--line2);border-radius:.8rem;background:var(--surface);padding:.85rem .95rem;display:flex;flex-direction:column;gap:.3rem}
+.entry h3{margin:0;font-size:1rem}.entry p{margin:0;color:var(--muted);font-size:.86rem}
+.badge{display:inline-block;font-size:.76rem;border-radius:999px;padding:.08rem .55rem;border:1px solid var(--line2);color:var(--soft);background:var(--th);width:fit-content}
+.badge.ok{color:var(--ok);border-color:var(--ok)}
+.badge.warn{color:var(--warn);border-color:var(--warn)}
+.badge.bad{color:var(--bad);border-color:var(--bad)}
+.notice{border:1px solid var(--line2);border-left:3px solid var(--warn);border-radius:.55rem;background:var(--surface2);padding:.75rem 1rem;margin:1rem 0}
+.notice strong{color:var(--fg)}
+.task{border:1px solid var(--line2);border-radius:.85rem;background:var(--surface);padding:1rem 1.1rem;margin:1rem 0}
+.task h2{border:0;margin:.1rem 0 .3rem;padding:0;font-size:1.2rem}
+.task dl{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:.35rem .8rem;margin:.7rem 0 0}
+.task dt{color:var(--muted);font-size:.86rem}.task dd{margin:0}
+.task ul{margin:.2rem 0}
+.path{border:1px solid var(--line2);border-radius:.85rem;background:var(--surface);padding:1rem 1.1rem;margin:1.1rem 0}
+.path h2{border:0;margin:.1rem 0 .3rem;padding:0;font-size:1.25rem}
+.path-list{list-style:none;padding:0;margin:.8rem 0 0;display:grid;gap:.65rem;counter-reset:step}
+.path-list>li{display:flex;gap:.8rem;align-items:flex-start;border-top:1px solid var(--line);padding-top:.65rem;margin:0}
+.path-list>li::before{counter-increment:step;content:counter(step);flex:none;width:1.7rem;height:1.7rem;border-radius:999px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.path-item{flex:1;min-width:0}
+.path-item .chips{margin:.45rem 0 0}
+.path-item .chips li{display:inline-block;width:auto;height:auto;background:var(--th);color:var(--soft);font-weight:400;font-size:.82rem}
+.path-item .chips li::before{content:none}
+.practice-art{max-width:58rem;margin:1rem 0 1.4rem}
+.practice-art img{width:100%;border:1px solid var(--line2)}
+.practice-art figcaption{font-size:.82rem;color:var(--muted);margin-top:.35rem}
+.practice-art .lede{margin:0}
+.play-list{display:grid;gap:.9rem;margin:1rem 0}
+.play-card{border:1px solid var(--line2);border-radius:.85rem;background:var(--surface);overflow:hidden;display:grid;grid-template-columns:15rem minmax(0,1fr)}
+.play-card .card-cover{aspect-ratio:auto;min-height:100%}
+.play-card .card-cover.fallback{min-height:8.5rem}
+.play-body{padding:.9rem 1rem;display:flex;flex-direction:column;gap:.35rem}
+.play-body h3{margin:0;font-size:1.12rem}
+.play-body p{margin:0;color:var(--soft);font-size:.9rem}
+.play-body .links{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin-top:.2rem;font-size:.9rem}
+.play-body .links a{font-weight:600}
+.dev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.8rem;margin:1rem 0}
+.dev-card{border:1px solid var(--line);border-radius:.7rem;background:var(--surface2);padding:.75rem .9rem}
+.dev-card h3{margin:0 0 .2rem;font-size:1rem}
+.dev-card p{margin:0;color:var(--muted);font-size:.8rem}
+@media (max-width:900px){.hero,.detail-hero,.play-card{grid-template-columns:minmax(0,1fr)}.dirs,.why{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.entry-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.dirs,.why{grid-template-columns:minmax(0,1fr)}header.top{gap:.4rem .8rem}.brand{font-size:.84rem}main{padding-top:1.1rem}.hero{padding-top:.6rem}.nav-primary a{padding:.24rem .45rem;font-size:.88rem}details.nav-more{margin-left:0}.nav-more-body{left:0;right:auto;min-width:0;width:min(86vw,18rem)}h1{font-size:1.55rem}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media print{:root{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--surface:#ffffff;--surface2:#ffffff;--code:#f2f2f2;--pre:#f7f7f7;--th:#f2f2f2;--line:#bbbbbb;--line2:#bbbbbb;--fg:#000000;--soft:#222222;--muted:#444444;--faint:#444444;--link:#000000;--accent:#000000;--lead:#999999}
 header.top,footer,.pager,.toc,a.anchor{display:none!important}
 main{max-width:none;padding:0}a{text-decoration:underline}
 details{border:0;padding:0;margin:.5rem 0;break-inside:avoid}
@@ -557,25 +736,31 @@ def nav_html(plan, out):
             href = rel_url(out, target)
             current = ' aria-current="page"' if target == out else ""
             links.append(f'<a href="{escape(href, quote=True)}"{current}>{escape(label)}</a>')
-        groups.append(f'<div><span>{escape(group["title"])}</span>{"".join(links)}</div>')
+        if group.get("primary"):
+            groups.append(f'<div class="nav-primary">{"".join(links)}</div>')
+        else:
+            inner = f'<div class="nav-group"><span>{escape(group["title"])}</span>{"".join(links)}</div>'
+            groups.append(f'<details class="nav-more"><summary>{escape(group["title"])}</summary>'
+                          f'<div class="nav-more-body">{inner}</div></details>')
     return f'<nav aria-label="站点导航">{"".join(groups)}</nav>' if groups else ""
 
 
-def _nav_target(self, item):
-    if item == self.course_slug or item == f"{self.course_slug}.index":
-        courses_conf = self.manifest.get("courses") or {}
-        return self.course_index_out, courses_conf.get("title") or "课程目录"
-    for source, out, entry in self.docs:
-        doc_slug = out[:-len(".html")]
-        if item == doc_slug:
-            return out, entry.get("nav") or self.titles.get(out, doc_slug)
-    raise ValueError(f"site.json: nav item {item!r} does not match a page")
+def _footer_html(plan, out, note):
+    links = []
+    if plan.dev_out and out != plan.dev_out:
+        links.append(f'<a href="{escape(rel_url(out, plan.dev_out), quote=True)}">开发者文档</a>')
+    courses = plan.course_index_out
+    if out != courses:
+        links.append(f'<a href="{escape(rel_url(out, courses), quote=True)}">课程库</a>')
+    repo = plan.manifest.get("repository")
+    if repo:
+        links.append(f'<a href="https://github.com/{escape(repo, quote=True)}">GitHub 源码</a>')
+    extra = f'<p class="foot-links">{"".join(links)}</p>' if links else ""
+    return (f'<footer><div>本页由 <code>site_build.py</code> 从仓库源自动派生，请勿手改。{note}</div>'
+            f'{extra}</footer>')
 
 
-Plan.nav_target = _nav_target
-
-
-def render_shell(plan, out, title, body, source=None, description=None, noindex=False):
+def render_shell(plan, out, title, body, source=None, description=None, noindex=False, main_class="wide"):
     manifest = plan.manifest
     site_title = manifest["title"]
     lang = manifest.get("lang", "zh-CN")
@@ -596,6 +781,12 @@ def render_shell(plan, out, title, body, source=None, description=None, noindex=
     head.append(f'<meta property="og:site_name" content="{escape(site_title, quote=True)}">')
     head.append(f'<meta property="og:locale" content="{escape(lang.replace("-", "_"), quote=True)}">')
     head.append('<meta name="twitter:card" content="summary">')
+    head.append('<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzBmNzY2ZSIvPjxwYXRoIGQ9Ik05IDIyIDE2IDggMjMgMjJaIiBmaWxsPSIjZjhmYWZjIi8+PC9zdmc+">')
+    if plan.home and manifest.get("home", {}).get("hero_image") and out == "index.html":
+        hero = manifest["home"]["hero_image"]
+        if (plan.root / hero).is_file():
+            url = f"{base}/{hero}" if base else hero
+            head.append(f'<meta property="og:image" content="{escape(url, quote=True)}">')
     note = f" 源文件：<code>{escape(source)}</code>" if source else ""
     repo = manifest.get("repository")
     if source and repo:
@@ -604,6 +795,7 @@ def render_shell(plan, out, title, body, source=None, description=None, noindex=
         note += (f' · <a href="https://github.com/{owner}/blob/master/{path}">查看源码</a>'
                  f' · <a href="https://github.com/{owner}/edit/master/{path}">在 GitHub 编辑</a>')
     head_html = "\n".join(head)
+    main_attr = f' class="{escape(main_class, quote=True)}"' if main_class else ""
     return f"""<!doctype html>
 {MARKER}
 <html lang="{escape(lang, quote=True)}">
@@ -616,17 +808,17 @@ def render_shell(plan, out, title, body, source=None, description=None, noindex=
 </head>
 <body>
 <header class="top"><a class="brand" href="{root_rel}index.html">{escape(site_title)}</a>{nav_html(plan, out)}</header>
-<main>
+<main{main_attr}>
 {body}
 </main>
-<footer>本页由 <code>site_build.py</code> 从仓库源自动派生，请勿手改。{note}</footer>
+{_footer_html(plan, out, note)}
 </body>
 </html>
 """
 
 
 # ---------------------------------------------------------------------------
-# Derived pages
+# Shared course helpers
 # ---------------------------------------------------------------------------
 def course_info(root, cid, display=None, meta=None):
     """Metadata for one course; mirrors course_library.source_meta fallbacks."""
@@ -677,8 +869,170 @@ def category_info(root):
     return categories, assignments, displays, metas
 
 
+def difficulty_text(load):
+    """Learner-facing meaning of the engineering load tiers."""
+    tier = library.difficulty(load)
+    if tier == "入门":
+        return "入门", "认识建模工具"
+    if tier == "进阶":
+        return "进阶", "能够控制模型形状"
+    return "挑战", "能够处理复杂结构"
+
+
+def cover_repo_path(plan, cid):
+    for ext in COVER_EXTS:
+        rel = f"docs/media/covers/{cid}{ext}"
+        if (plan.root / rel).is_file():
+            return rel
+    return None
+
+
+def register_asset(plan, out, rel):
+    """Copy a repo image into the output and return its relative URL."""
+    if not (plan.root / rel).is_file():
+        raise ValueError(f"site.json: referenced image not found: {rel}")
+    plan.assets[rel] = True
+    return rel_url(out, rel)
+
+
+def cover_html(plan, out, cid, title, category_title, href):
+    cover = cover_repo_path(plan, cid)
+    if cover:
+        src = register_asset(plan, out, cover)
+        return (f'<a class="card-cover" href="{escape(href, quote=True)}" tabindex="-1" aria-hidden="true">'
+                f'<img src="{escape(src, quote=True)}" alt="" loading="lazy"></a>')
+    return (f'<a class="card-cover fallback" href="{escape(href, quote=True)}" tabindex="-1" aria-hidden="true">'
+            f'<span>{escape(category_title)}</span><strong>{escape(title)}</strong></a>')
+
+
+def course_card(plan, out, info, categories, assignments, category_title=None, compact=False):
+    cid = info["id"]
+    href = rel_url(out, plan.course_out[cid])
+    names = {cid_: title_ for cid_, title_, _ in categories}
+    category = category_title or names.get(assignments.get(cid, ""), library.UNCATEGORIZED[1])
+    tier, _meaning = difficulty_text(info["load"])
+    chips = [tier, f'{info["steps"]} 步', f'{len(info["chapters"])} 章']
+    note = library.status_label(info)
+    if note:
+        chips.append(note)
+    releases = plan.releases.get(cid, [])
+    if releases:
+        chips.append(f'本地 {len(releases)} 个版本')
+    online = plan.online.get(cid, [])
+    if online:
+        chips.append(f'线上 {len(online)} 个版本')
+    mirror = plan.mirror.get(cid)
+    if mirror and mirror["state"] == "ready":
+        chips.append("可在线跟练")
+    lede = info["subtitle"] or info["summary"] or cid
+    titles = (f'<h3><a href="{escape(href, quote=True)}">{escape(info["title"])}</a></h3>')
+    entry = ""
+    selection = info.get("selection")
+    if selection:
+        sentence = library.contrast_sentence(info.get("contrast"))
+        entry = (f'<p class="method-entry"><a href="{escape(href, quote=True)}#method-selection">'
+                 f'{escape(selection["entry"])} →</a>'
+                 + (f'<br><span class="small">{escape(sentence)}</span>' if sentence else "") + "</p>")
+    body = (f'<div class="card-body">{titles}<p class="card-lede">{escape(lede)}</p>'
+            f'<ul class="chips">{"".join(f"<li>{escape(chip)}</li>" for chip in chips)}</ul>{entry}'
+            f'<p class="card-meta">操作量 {info["load"]} · {escape(category)}</p>'
+            f'<p class="card-actions"><a href="{escape(href, quote=True)}">查看课程 →</a></p></div>')
+    return (f'<article class="course-card">{cover_html(plan, out, cid, info["title"], category, href)}{body}'
+            f'</article>')
+
+
+def release_download_urls(row):
+    """(label, url) pairs for one online release row, preferring the common download labels."""
+    return list(row["links"])
+
+
+# ---------------------------------------------------------------------------
+# Derived pages: home, course library, course detail
+# ---------------------------------------------------------------------------
+def render_home(plan, infos, categories, assignments):
+    out = plan.home_out
+    home = plan.home
+    cat_names = {cid: title for cid, title, _ in categories}
+    cat_desc = {cid: desc for cid, _, desc in categories}
+
+    def nav_href(target):
+        target_out, _label = plan.nav_target(target)
+        return rel_url(out, target_out)
+
+    hero_art = ""
+    if home.get("hero_image"):
+        src = register_asset(plan, out, normalize(home["hero_image"]))
+        caption = home.get("hero_caption")
+        cap = f"<figcaption>{escape(caption)}</figcaption>" if caption else ""
+        hero_art = (f'<figure class="hero-art"><img src="{escape(src, quote=True)}" '
+                    f'alt="{escape(home.get("hero_alt") or home["headline"], quote=True)}">{cap}</figure>')
+    ctas = "".join(
+        f'<a class="btn {"primary" if index == 0 else ""}" href="{escape(nav_href(cta["target"]), quote=True)}">'
+        f'{escape(cta["label"])}</a>' for index, cta in enumerate(home.get("ctas", [])))
+    parts = [f'<section class="hero"><div><p class="eyebrow">{escape(home.get("eyebrow") or plan.manifest["title"])}</p>'
+             f'<h1>{escape(home["headline"])}</h1><p class="lede">{escape(home["subheadline"])}</p>'
+             f'<div class="cta-row">{ctas}</div></div>{hero_art}</section>']
+
+    # 2) Course directions, derived from catalog + visible courses
+    dirs = home.get("directions") or [cid for cid, _, _ in categories]
+    dir_cards = []
+    for cid in dirs:
+        if cid not in cat_names:
+            raise ValueError(f"site.json: home.directions names unknown category {cid!r}")
+        visible = [info for info in infos.values()
+                   if not info["hidden"] and assignments.get(info["id"]) == cid]
+        preferred = (home.get("direction_covers") or {}).get(cid)
+        if preferred is not None:
+            pref_info = infos.get(preferred)
+            if pref_info is None or pref_info["hidden"] or assignments.get(preferred) != cid:
+                raise ValueError(f"site.json: home.direction_covers[{cid!r}]={preferred!r} is not a visible course of that category")
+        order_ids = ([preferred] if preferred else []) + [item["id"] for item in visible]
+        first_cover = next((cid_ for cid_ in order_ids if cover_repo_path(plan, cid_)), None)
+        image = (f'<img src="{escape(register_asset(plan, out, cover_repo_path(plan, first_cover)), quote=True)}" alt="" loading="lazy">'
+                 if first_cover else "")
+        href = rel_url(out, plan.course_index_out) + f"#cat-{cid}"
+        dir_cards.append(
+            f'<a class="dir" href="{escape(href, quote=True)}">{image}<div class="dir-body">'
+            f'<h3>{escape(cat_names[cid])}</h3><p>{escape(cat_desc.get(cid) or "")}</p>'
+            f'<div class="count">{len(visible)} 门课程 →</div></div></a>')
+    parts.append('<section><div class="sec-head"><h2>课程方向</h2>'
+                 f'<a class="small" href="{escape(rel_url(out, plan.course_index_out), quote=True)}">查看全部课程 →</a></div>'
+                 f'<div class="dirs">{"".join(dir_cards)}</div></section>')
+
+    # 3) Why these lessons are different (claims taken from real mechanisms in site.json)
+    why = home.get("why") or []
+    if why:
+        cards = "".join(f'<div><h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p></div>' for item in why)
+        parts.append(f'<section><h2>为什么这里的课程不同</h2><div class="why">{cards}</div></section>')
+
+    # 4) Featured courses: order from site.json, all metadata derived from course sources
+    featured_ids = home.get("featured") or []
+    if featured_ids:
+        featured_cards = []
+        for cid in featured_ids:
+            info = infos.get(cid)
+            if info is None or info["hidden"]:
+                raise ValueError(f"site.json: home.featured names unknown or hidden course {cid!r}")
+            featured_cards.append(course_card(plan, out, info, categories, assignments))
+        parts.append('<section><div class="sec-head"><h2>精选课程</h2>'
+                     f'<a class="small" href="{escape(rel_url(out, plan.course_index_out), quote=True)}">浏览课程库 →</a></div>'
+                     f'<div class="course-grid">{"".join(featured_cards)}</div></section>')
+
+    # 5) Learning flow
+    flow = home.get("flow") or list(FLOW_DEFAULT)
+    steps = "".join(f'<li><strong>{escape(step["title"])}</strong><span>{escape(step["text"])}</span></li>' for step in flow)
+    cta = ""
+    if plan.practice_out:
+        cta = (f'<p><a class="btn small" href="{escape(rel_url(out, plan.practice_out), quote=True)}">'
+               f'进入跟练中心 →</a></p>')
+    parts.append(f'<section><h2>学习流程</h2><ol class="flow">{steps}</ol>{cta}</section>')
+
+    return render_shell(plan, out, plan.manifest["title"], "\n".join(parts), main_class="wide")
+
+
 def render_courses_index(plan, infos, categories, assignments):
     out = plan.course_index_out
+    title = plan.page_titles["courses"]
     uncategorized = library.UNCATEGORIZED
     grouped = {cid: [] for cid, _, _ in categories}
     grouped[uncategorized[0]] = []
@@ -690,43 +1044,84 @@ def render_courses_index(plan, infos, categories, assignments):
         total += 1
         key = assignments.get(cid, uncategorized[0])
         grouped.setdefault(key, []).append(info)
+
+    legend = ("学习难度按练习量分档（入门：认识建模工具 · 进阶：能够控制模型形状 · 挑战：能够处理复杂结构）；"
+              "操作量 = 步数 + 数值输入字符数，作为工程指标列在卡片次要信息里。")
+    nav = []
     sections = []
-    for cid, title, description in [*categories, uncategorized]:
+    for cid, cat_title, description in [*categories, uncategorized]:
         items = grouped.get(cid)
         if not items:
             continue
+        nav.append(f'<li><a href="#cat-{escape(cid, quote=True)}">{escape(cat_title)} · {len(items)}</a></li>')
         items = sorted(items, key=lambda item: (item["steps"] == 0, item["rank"], item["load"], item["id"]))
-        cards = []
-        for info in items:
-            href = rel_url(out, plan.course_out[info["id"]])
-            steps, load = info["steps"], info["load"]
-            chips = [f'{steps} 步', f'操作量 {load}', f'{library.difficulty(load)}', f'{len(info["chapters"])} 章']
-            note = library.status_label(info)
-            if note:
-                chips.append(note)
-            releases = plan.releases.get(info["id"], [])
-            if releases:
-                chips.append(f'本地 {len(releases)} 个版本')
-            online = plan.online.get(info["id"], [])
-            if online:
-                chips.append(f'线上 {len(online)} 个版本')
-            lede = info["subtitle"] or info["summary"] or info["id"]
-            entry = ""
-            selection = info.get("selection")
-            if selection:
-                sentence = library.contrast_sentence(info.get("contrast"))
-                entry = (f'<p class="method-entry"><a href="{escape(href, quote=True)}#method-selection">'
-                         f'{escape(selection["entry"])} →</a>'
-                         + (f'<br><span class="small">{escape(sentence)}</span>' if sentence else "") + "</p>")
-            cards.append(f'<article class="card"><h3><a href="{escape(href, quote=True)}">{escape(info["title"])}</a></h3>'
-                         f'<p>{escape(lede)}</p><ul class="chips">'
-                         f'{"".join(f"<li>{escape(chip)}</li>" for chip in chips)}</ul>{entry}</article>')
+        cards = [course_card(plan, out, info, categories, assignments, category_title=cat_title) for info in items]
         intro = f'<p class="small">{escape(description)}</p>' if description else ""
-        sections.append(f'<section class="group"><h2>{escape(title)} <small>{len(items)} 门</small></h2>{intro}'
-                        f'<div class="cards">{"".join(cards)}</div></section>')
-    body = (f'<h1>课程目录</h1><p class="small">共 {total} 门课程，按题材分组、组内按操作量从少到多（操作量 = 步数 + 数值输入字符数）。'
-            f'数据来自 <code>courses/catalog.json</code> 与各课程源。</p>' + ("".join(sections) or "<p>没有找到课程源。</p>"))
-    return render_shell(plan, out, "课程目录", body, source="courses/catalog.json")
+        sections.append(f'<section class="group" id="cat-{escape(cid, quote=True)}">'
+                        f'<h2>{escape(cat_title)} <small>{len(items)} 门</small></h2>{intro}'
+                        f'<div class="course-grid">{"".join(cards)}</div></section>')
+    body = (f'<h1>{escape(title)}</h1>'
+            f'<p class="small">共 {total} 门课程，按题材分组。{escape(legend)} '
+            f'数据来自 <code>courses/catalog.json</code> 与各课程源。</p>'
+            f'<ul class="cat-nav">{"".join(nav)}</ul>'
+            + ("".join(sections) or "<p>没有找到课程源。</p>"))
+    return render_shell(plan, out, title, body, source="courses/catalog.json", main_class="wide",
+                        description=plan.manifest.get("description"))
+
+
+def _course_entries_html(plan, out, cid, info, releases, online):
+    """The three ways to start a course: online viewer, offline ZIP, editable model / replay."""
+    mirror = plan.mirror.get(cid)
+    cards = []
+    if mirror and mirror["state"] == "ready" and mirror.get("roles", {}).get("html", {}).get("status") == "ok":
+        practice_href = rel_url(out, f"practice/{cid}/index.html")
+        cards.append(f'<div class="entry"><span class="badge ok">资产校验通过</span><h3>在线查看操作过程</h3>'
+                     f'<p>浏览器直接打开 {escape(mirror["version"])} 的三维跟练页，按步骤查看真实几何变化。</p>'
+                     f'<p><a class="btn small primary" href="{escape(practice_href, quote=True)}">打开在线跟练 →</a></p></div>')
+    elif mirror:
+        why = mirror["reason"] or "镜像资产不完整"
+        link = (f'<a href="{escape(rel_url(out, plan.practice_out), quote=True)}">查看跟练中心说明</a>'
+                if plan.practice_out else "")
+        cards.append(f'<div class="entry"><span class="badge warn">在线镜像受限</span><h3>在线查看操作过程</h3>'
+                     f'<p>{escape(why)}；页面不会用不完整的资产生成在线跟练。{link}</p></div>')
+    else:
+        cards.append('<div class="entry"><span class="badge">尚未发布</span><h3>在线查看操作过程</h3>'
+                     '<p>本课还没有在线发布版本；发布后会出现在跟练中心。</p></div>')
+
+    newest = (online[0] if online else None)
+    zip_link = ""
+    if newest:
+        for label, url in newest["links"]:
+            if "离线 ZIP" in label:
+                zip_link = f'<a class="btn small" href="{escape(url, quote=True)}">下载离线跟练包（{escape(newest["version"])}）</a>'
+                break
+    if not zip_link:
+        if plan.releases.get(cid):
+            _, version, _folder = plan.releases[cid][0]
+            ups = "../" * (out.count("/") + 1)
+            entry = library.release_entry(_folder, version)
+            for rel, label in entry["files"].items():
+                if "离线 ZIP" in label:
+                    zip_link = (f'<a class="btn small" href="{escape(ups + "releases/" + entry["folder"] + "/" + rel, quote=True)}">'
+                                f'本机离线包 V{escape(version)}</a>')
+                    break
+        if not zip_link:
+            zip_link = f'<span class="small">尚无发布包。本地构建：<code>python studio.py build {escape(cid)}</code></span>'
+    cards.append(f'<div class="entry"><span class="badge">离线复现</span><h3>下载离线跟练包</h3>'
+                 f'<p>解压离线 ZIP 后打开 index.html 即可离线跟练，含成片、模型与回放脚本。</p><p>{zip_link}</p></div>')
+
+    model_links = []
+    if newest:
+        for label, url in newest["links"]:
+            if "Blender 模型" in label or "独立重放" in label:
+                model_links.append(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>')
+    if model_links:
+        model_html = " · ".join(model_links)
+    else:
+        model_html = '<span class="small">发布包附带时可直接下载，见下方“发布包”列表。</span>'
+    cards.append('<div class="entry"><span class="badge">可编辑</span><h3>模型与独立回放</h3>'
+                 f'<p>下载可编辑的 Blender 模型或独立回放脚本，检查最终结构。</p><p>{model_html}</p></div>')
+    return f'<section><h2>如何开始</h2><div class="entry-grid">{"".join(cards)}</div></section>'
 
 
 def resolve_selection(plan, root, cid, displays, metas):
@@ -852,28 +1247,52 @@ def render_course_page(plan, info, categories, assignments):
     category = names.get(assignments.get(cid, ""), library.UNCATEGORIZED[1])
     steps = info["steps"]
     back = rel_url(out, plan.course_index_out)
-    parts = [f'<p class="small"><a href="{escape(rel_url(out, "index.html"), quote=True)}">首页</a> / '
-             f'<a href="{escape(back, quote=True)}">课程目录</a> / {escape(category)}</p>',
-             f"<h1>{escape(title)}</h1>"]
+    tier, tier_meaning = difficulty_text(info["load"])
+    cover = cover_repo_path(plan, cid)
+    cover_html_ = (f'<img src="{escape(register_asset(plan, out, cover), quote=True)}" '
+                   f'alt="{escape(title)} 成品渲染" loading="lazy">' if cover else "")
+    header = [f'<p class="small"><a href="{escape(rel_url(out, "index.html"), quote=True)}">首页</a> / '
+              f'<a href="{escape(back, quote=True)}">{escape(plan.page_titles["courses"])}</a> / {escape(category)}</p>',
+              f"<h1>{escape(title)}</h1>"]
     if info["subtitle"]:
-        parts.append(f'<p class="lede">{escape(info["subtitle"])}</p>')
-    chips = [category, f'{steps} 步', f'操作量 {info["load"]}', f'{len(info["chapters"])} 章', library.difficulty(info["load"])]
+        header.append(f'<p class="lede">{escape(info["subtitle"])}</p>')
+    chips = [category, f'{tier} · {tier_meaning}', f'{steps} 步', f'{len(info["chapters"])} 章',
+             f'操作量 {info["load"]}']
     note = library.status_label(info)
     if note:
         chips.append(note)
     if info["number"]:
         chips.append(f'No. {info["number"]}')
-    parts.append('<ul class="chips">' + "".join(f"<li>{escape(c)}</li>" for c in chips) + "</ul>")
+    header.append('<ul class="chips">' + "".join(f"<li>{escape(c)}</li>" for c in chips) + "</ul>")
     if info.get("selection"):
-        parts.append(render_selection_callout(info))
+        header.append(render_selection_callout(info))
     if info["summary"]:
-        parts.append(f"<p>{escape(info['summary'])}</p>")
+        header.append(f"<p>{escape(info['summary'])}</p>")
+    if cover:
+        top = f'<div class="detail-hero"><div>{cover_html_}</div><div>{"".join(header)}</div></div>'
+    else:
+        top = "".join(header)
+    parts = [top]
     if info["broken"]:
         parts.append('<p class="small">课程源无法解析，只列出占位页面。</p>')
     if info.get("selection"):
         parts.append(render_selection(plan, info, info["selection"]))
     if info.get("judgment"):
         parts.append(render_judgment(info, info["judgment"]))
+
+    # Learning goals derived from chapter results (real course source text)
+    if info["chapters"]:
+        goals = []
+        for chapter in info["chapters"]:
+            text = chapter["result"] or chapter["prep"] or chapter["title"]
+            goals.append(f'<li><strong>{escape(chapter["title"] or "章节")}</strong>：{escape(text)}</li>')
+        parts.append(f'<section><h2>学习目标</h2><div class="goals"><p>完成 {len(info["chapters"])} 个章节、'
+                     f'{steps} 步操作，独立复现「{escape(title)}」。每章完成后应得到：</p>'
+                     f'<ul>{"".join(goals)}</ul></div></section>')
+
+    online = plan.online.get(cid, [])
+    releases = plan.releases.get(cid, [])
+    parts.append(_course_entries_html(plan, out, cid, info, releases, online))
 
     if info["chapters"]:
         chapter_html, toc_rows = [], []
@@ -900,8 +1319,6 @@ def render_course_page(plan, info, categories, assignments):
         parts.append(f'<nav class="toc" aria-label="章节导航"><strong>章节导航</strong><ol>{"".join(toc_rows)}</ol></nav>')
         parts.append(f'<h2>章节 <small>{len(info["chapters"])} 章 · {steps} 步</small></h2>' + "".join(chapter_html))
 
-    online = plan.online.get(cid, [])
-    releases = plan.releases.get(cid, [])
     release_html = []
     if online:
         release_html.append('<p class="small">线上发布：产物由自托管 runner 构建并打包，托管在 GitHub Releases；'
@@ -924,10 +1341,280 @@ def render_course_page(plan, info, categories, assignments):
     if not release_html:
         release_html.append(f'<p class="small">尚无发布包。本地构建：<code>python studio.py build {escape(cid)}</code>，'
                             f'再 <code>python studio.py pack {escape(cid)} --version V1</code>。</p>')
-    parts.append("<h2>发布包</h2>" + "".join(release_html))
+    parts.append('<h2 id="releases">发布包</h2>' + "".join(release_html))
+    parts.append('<section><h2>练习检查清单</h2>'
+                 '<p class="small">浏览器回放的是 Blender 生成的课程证据，不读取你本机 Blender 的操作，也不做实时评分；'
+                 '下面是跟练时自查用的静态清单。</p><ul>'
+                 '<li>每一章的“结果”是否与课程描述一致；</li>'
+                 '<li>最终模型的比例、对称与开口方向是否正确；</li>'
+                 '<li>是否删除了临时参考物体，并保存了 .blend 文件；</li>'
+                 '<li>能否不看提示，独立重复关键章节的操作。</li></ul></section>')
     description = info["summary"] or info["subtitle"] or None
     return render_shell(plan, out, title, "\n".join(parts), source=f"courses/{cid}/{cid}.json",
                         description=description)
+
+
+# ---------------------------------------------------------------------------
+# Portal pages: paths, projects, practice center, practice course page, dev hub
+# ---------------------------------------------------------------------------
+def load_declared_data(root, source, origin):
+    path = root / normalize(source)
+    if not path.is_file():
+        raise ValueError(f"site.json: {origin} source not found: {source}")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, ValueError) as error:
+        raise ValueError(f"{origin}: unreadable {source} ({error})") from error
+    if not isinstance(data, dict) or data.get("schema") != 1:
+        raise ValueError(f"{origin}: {source} schema must be 1")
+    return data
+
+
+def _check_course_ref(infos, cid, origin):
+    info = infos.get(cid)
+    if info is None or info["hidden"]:
+        raise ValueError(f"{origin}: unknown or hidden course {cid!r}")
+    return info
+
+
+def render_paths(plan, infos, categories, assignments):
+    out = plan.paths_out
+    conf = plan.paths_conf
+    title = plan.page_titles["paths"]
+    data = load_declared_data(plan.root, conf["source"], "paths")
+    rows = data.get("paths")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("paths: paths must be a non-empty list")
+    seen = set()
+    blocks = []
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("paths: every path must be an object")
+        pid = row.get("id")
+        if not isinstance(pid, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", pid) or pid in seen:
+            raise ValueError(f"paths: invalid or duplicate path id {pid!r}")
+        seen.add(pid)
+        for key in ("title", "summary"):
+            if not isinstance(row.get(key), str) or not row[key].strip():
+                raise ValueError(f"paths: {pid} needs a non-empty {key}")
+        course_ids = row.get("courses")
+        if not isinstance(course_ids, list) or not course_ids:
+            raise ValueError(f"paths: {pid} needs a non-empty courses list")
+        level = row.get("level") if isinstance(row.get("level"), str) else ""
+        items = []
+        for cid in course_ids:
+            info = _check_course_ref(infos, cid, f"paths: {pid}")
+            href = rel_url(out, plan.course_out[cid])
+            tier, meaning = difficulty_text(info["load"])
+            items.append(
+                f'<li><div class="path-item"><h3><a href="{escape(href, quote=True)}">{escape(info["title"])}</a></h3>'
+                f'<p class="small">{escape(info["subtitle"] or info["summary"] or "")}</p>'
+                f'<ul class="chips"><li>{escape(tier)} · {escape(meaning)}</li><li>{info["steps"]} 步</li>'
+                f'<li>{len(info["chapters"])} 章</li></ul></div></li>')
+        level_chip = f'<span class="badge warn">{escape(level)}</span> ' if level else ""
+        note = f'<p class="small">{escape(row["note"])}</p>' if isinstance(row.get("note"), str) and row["note"] else ""
+        blocks.append(f'<section class="path" id="path-{escape(pid, quote=True)}">'
+                      f'<h2>{escape(row["title"])}</h2><p>{level_chip}{escape(row["summary"])}</p>'
+                      f'<ol class="path-list">{"".join(items)}</ol>{note}</section>')
+    body = (f'<h1>{escape(title)}</h1>'
+            '<p class="lede">按方向循序跟练：先建立基本操作，再逐步掌握更复杂的结构。路径只串联现有正式课程，'
+            '每门课的步骤、难度与章节都从课程源自动派生。</p>'
+            + "".join(blocks))
+    return render_shell(plan, out, title, body, source=conf["source"], main_class="wide",
+                        description=conf.get("description"))
+
+
+def render_projects(plan, infos, categories, assignments):
+    out = plan.projects_out
+    conf = plan.projects_conf
+    title = plan.page_titles["projects"]
+    data = load_declared_data(plan.root, conf["source"], "projects")
+    rows = data.get("projects")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("projects: projects must be a non-empty list")
+    seen = set()
+    blocks = []
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("projects: every project must be an object")
+        pid = row.get("id")
+        if not isinstance(pid, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", pid) or pid in seen:
+            raise ValueError(f"projects: invalid or duplicate project id {pid!r}")
+        seen.add(pid)
+        for key in ("title", "goal", "start"):
+            if not isinstance(row.get(key), str) or not row[key].strip():
+                raise ValueError(f"projects: {pid} needs a non-empty {key}")
+        cid = row.get("course")
+        info = _check_course_ref(infos, cid, f"projects: {pid}") if isinstance(cid, str) else None
+        if info is None:
+            raise ValueError(f"projects: {pid} needs a course id")
+        requirements = row.get("requirements")
+        checklist = row.get("checklist")
+        if not isinstance(requirements, list) or not requirements or not all(isinstance(x, str) for x in requirements):
+            raise ValueError(f"projects: {pid} needs a non-empty requirements list")
+        if not isinstance(checklist, list) or not checklist or not all(isinstance(x, str) for x in checklist):
+            raise ValueError(f"projects: {pid} needs a non-empty checklist list")
+        href = rel_url(out, plan.course_out[cid])
+        level = f'<span class="badge warn">{escape(row["level"])}</span>' if isinstance(row.get("level"), str) else ""
+        req_items = "".join(f"<li>{escape(item)}</li>" for item in requirements)
+        check_items = "".join(f"<li>{escape(item)}</li>" for item in checklist)
+        reference = row.get("reference") if isinstance(row.get("reference"), str) else ""
+        ref_html = (f'<p>{escape(reference)} <a href="{escape(href, quote=True)}">对照课程：{escape(info["title"])} →</a></p>'
+                    if reference else f'<p><a href="{escape(href, quote=True)}">对照课程：{escape(info["title"])} →</a></p>')
+        blocks.append(
+            f'<article class="task" id="project-{escape(pid, quote=True)}"><h2>{escape(row["title"])}</h2>'
+            f'<p>{level}</p><p>{escape(row["goal"])}</p><dl>'
+            f'<dt>起始素材</dt><dd>{escape(row["start"])}</dd>'
+            f'<dt>技术要求</dt><dd><ul>{req_items}</ul></dd>'
+            f'<dt>检查清单</dt><dd><ul>{check_items}</ul></dd>'
+            f'<dt>参考成品</dt><dd>{ref_html}</dd></dl></article>')
+    body = (f'<h1>{escape(title)}</h1>'
+            '<p class="lede">作品实践把课程里的结构迁移到变体任务：先完成对应课程的跟练，再按目标、技术要求与检查清单独立做一遍。'
+            '任务不提供自动评分，成果由你自己对照参考成品检查。</p>'
+            + "".join(blocks))
+    return render_shell(plan, out, title, body, source=conf["source"], main_class="wide",
+                        description=conf.get("description"))
+
+
+def _release_files_links(entry):
+    """All download links for one release entry with friendly labels."""
+    package = f"{entry['course']}-{entry['version']}-offline.zip"
+    known = [(pattern.format(package=package), label) for pattern, label in library.FILES]
+    links = [(label, entry["files"][pattern]) for pattern, label in known if pattern in entry["files"]]
+    seen = {pattern for pattern, _ in known}
+    links += [(name, entry["files"][name]) for name in sorted(entry["files"]) if name not in seen]
+    return links
+
+
+def render_practice_index(plan, infos, categories, assignments):
+    out = plan.practice_out
+    conf = plan.practice_conf
+    title = plan.page_titles["practice"]
+    home = plan.home or {}
+    art = ""
+    if home.get("practice_image"):
+        src = register_asset(plan, out, normalize(home["practice_image"]))
+        caption = home.get("practice_caption") or ""
+        art = (f'<figure class="practice-art"><img src="{escape(src, quote=True)}" '
+               f'alt="{escape(caption or "跟练页界面", quote=True)}" loading="lazy">'
+               f'<figcaption>{escape(caption)}</figcaption></figure>')
+    else:
+        art = ('<div class="practice-art"><p class="lede">跟练中心直接托管 Blender 实际生成的课程证据：'
+               '三维几何变化、自由观察、选区与线框、操作前后对照、时间线逐帧，以及可离线复现的课程工程。</p></div>')
+    ready, degraded, unpublished = [], [], []
+    visible = [info for cid, info in sorted(infos.items()) if not info["hidden"] and cid in plan.course_out]
+    for info in visible:
+        cid = info["id"]
+        mirror = plan.mirror.get(cid)
+        name_map = {cid_: title_ for cid_, title_, _ in categories}
+        category = name_map.get(assignments.get(cid, ""), library.UNCATEGORIZED[1])
+        if mirror is None:
+            unpublished.append(info)
+            continue
+        entry = mirror["entry"]
+        links = _release_files_links(entry)
+        chosen = [item for item in links if item[0] in ("离线 ZIP", "打开跟练", "观看成片")]
+        link_html = " ".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>' for label, url in chosen)
+        if mirror["state"] == "ready":
+            play_href = rel_url(out, f"practice/{cid}/index.html")
+            course_href = rel_url(out, plan.course_out[cid])
+            ready.append(
+                f'<article class="play-card">{cover_html(plan, out, cid, info["title"], category, play_href)}'
+                f'<div class="play-body"><span class="badge ok">完整在线跟练 · 资产 SHA-256 校验通过</span>'
+                f'<h3><a href="{escape(play_href, quote=True)}">{escape(info["title"])}</a></h3>'
+                f'<p>{escape(info["subtitle"] or info["summary"] or "")}</p>'
+                f'<p class="small">版本 {escape(mirror["version"])} · {info["steps"]} 步 · {len(info["chapters"])} 章 · '
+                f'{escape(category)}</p>'
+                f'<p class="links"><a href="{escape(play_href, quote=True)}">进入在线跟练 →</a>'
+                f'<a href="{escape(course_href, quote=True)}">课程详情</a>{link_html}</p></div></article>')
+        else:
+            label = "视频缺失 · 降级" if mirror["state"] == "video_missing" else "镜像未就绪 · 降级"
+            badge = "warn" if mirror["state"] == "video_missing" else "bad"
+            page_href = rel_url(out, f"practice/{cid}/index.html")
+            course_href = rel_url(out, plan.course_out[cid])
+            degraded.append(
+                f'<article class="play-card">{cover_html(plan, out, cid, info["title"], category, page_href)}'
+                f'<div class="play-body"><span class="badge {badge}">{escape(label)}</span>'
+                f'<h3>{escape(info["title"])}</h3><p>{escape(mirror["reason"] or "镜像资产不完整")}。'
+                f'当前不提供完整在线跟练；视频与时间线、三维演示同步，缺失时不会伪装成完整体验。</p>'
+                f'<p class="small">版本 {escape(mirror["version"])} · 可先下载发布包离线跟练，或等待下次构建重试镜像。</p>'
+                f'<p class="links"><a href="{escape(page_href, quote=True)}">查看降级说明</a>'
+                f'<a href="{escape(course_href, quote=True)}">课程详情</a>{link_html}</p></div></article>')
+
+    parts = [f'<h1>{escape(title)}</h1>', art,
+             '<div class="notice"><strong>关于跟练页的边界：</strong>浏览器回放的是 Blender 实际生成的课程证据，'
+             '不会读取你本机 Blender 的操作，也不做实时评分；“本步检查”是课程源提示派生的静态对照清单。'
+             '每门课的在线版本都按发布清单记录的 SHA-256 校验后镜像，缺失时明确降级而不是假装完整。</div>']
+    if ready:
+        parts.append(f'<h2>在线跟练 <small>{len(ready)} 门</small></h2><div class="play-list">{"".join(ready)}</div>')
+    else:
+        parts.append('<h2>在线跟练</h2><p class="small">还没有完成资产校验的在线跟练页。</p>')
+    if degraded:
+        parts.append(f'<h2>降级中 <small>{len(degraded)} 门</small></h2><div class="play-list">{"".join(degraded)}</div>')
+    if unpublished:
+        cards = [course_card(plan, out, info, categories, assignments) for info in unpublished]
+        parts.append('<h2>尚未发布线上跟练</h2><p class="small">这些课程可以照常阅读课程页并本地构建发布包；'
+                     '发布后会自动出现在跟练中心。</p>'
+                     f'<div class="course-grid">{"".join(cards)}</div>')
+    body = "\n".join(parts)
+    return render_shell(plan, out, title, body, source=plan.manifest.get("releases_index"),
+                        main_class="wide", description=conf.get("description"))
+
+
+def render_practice_degraded(plan, info, mirror):
+    cid = info["id"]
+    out = f"practice/{cid}/index.html"
+    entry = mirror["entry"]
+    state = mirror["state"]
+    if state == "video_missing":
+        title = f"{info['title']} · 视频不可用"
+        lead = "演示视频不可用，当前不提供完整在线跟练。"
+        explain = ("跟练页的 lesson.mp4 不只是装饰，它参与时间线与三维模型的同步；缺少视频时不会把页面当成完整体验展示。")
+        badge = "视频缺失 · 已降级"
+        tone = "warn"
+    else:
+        title = f"{info['title']} · 在线跟练未就绪"
+        lead = "在线跟练镜像尚未就绪或下载失败。"
+        explain = "镜像构建未能取得并通过校验的跟练页资产；这不会影响离线发布包的下载。"
+        badge = "镜像未就绪 · 已降级"
+        tone = "bad"
+    links = " ".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>' for label, url in _release_files_links(entry))
+    retry = ("可以先用下方离线 ZIP 在本地打开跟练；下一次 Pages 构建会重新从 GitHub Release 拉取资产并校验 SHA-256。"
+             "若持续失败，请对照发布清单里记录的 SHA-256 检查 Release 资产是否完整。")
+    body = (f'<p class="small"><a href="{escape(rel_url(out, "index.html"), quote=True)}">首页</a> / '
+            f'<a href="{escape(rel_url(out, plan.practice_out), quote=True)}">跟练中心</a> / {escape(info["title"])}</p>'
+            f'<h1>{escape(title)}</h1>'
+            f'<p><span class="badge {tone}">{escape(badge)}</span></p>'
+            f'<div class="notice"><strong>{escape(lead)}</strong><p>{escape(mirror["reason"] or "")}</p>'
+            f'<p>{escape(explain)}</p></div>'
+            f'<p>版本 {escape(mirror["version"])} 仍可下载发布资产：</p><p>{links}</p>'
+            f'<p class="small">{escape(retry)}</p>'
+            f'<p><a href="{escape(rel_url(out, plan.course_out[cid]), quote=True)}">← 返回课程详情</a></p>')
+    return render_shell(plan, out, title, body, main_class="wide")
+
+
+def render_dev_index(plan):
+    out = plan.dev_out
+    conf = plan.dev_conf
+    title = plan.page_titles["dev"]
+    cards = []
+    for source, doc_out, entry in plan.docs:
+        if doc_out == "learn/index.html":
+            continue
+        doc_title = plan.titles.get(doc_out) or doc_out
+        desc = entry.get("nav") or ""
+        cards.append(f'<article class="dev-card"><h3><a href="{escape(rel_url(out, doc_out), quote=True)}">'
+                     f'{escape(doc_title)}</a></h3><p><code>{escape(source)}</code>'
+                     + (f' · {escape(desc)}' if desc else "") + '</p></article>')
+    repo = plan.manifest.get("repository")
+    repo_html = ""
+    if repo:
+        repo_html = (f'<p>源代码与问题反馈：<a href="https://github.com/{escape(repo, quote=True)}">'
+                     f'{escape(repo)}</a> · <a href="https://github.com/{escape(repo, quote=True)}/issues">Issues</a></p>')
+    body = (f'<h1>{escape(title)}</h1>'
+            f'<p class="lede">{escape(conf.get("description") or "面向开发者和贡献者的工程文档：架构边界、站点派生、发布管线、命令参考与贡献指南。")}</p>'
+            f'{repo_html}<div class="dev-grid">{"".join(cards)}</div>')
+    return render_shell(plan, out, title, body, main_class="wide")
 
 
 def doc_pager(plan, index, out):
@@ -954,10 +1641,14 @@ def render_404(plan):
     docs_out = second[1]
     docs_title = plan.titles.get(docs_out) or "文档"
     docs_href = f"{base}/{docs_out}" if base else docs_out
+    practice = ""
+    if plan.practice_out:
+        href = f"{base}/{plan.practice_out}" if base else plan.practice_out
+        practice = f'<li><a href="{escape(href, quote=True)}">进入跟练中心</a></li>'
     body = ('<h1>404 · 页面不存在</h1>'
             '<p>你打开的地址没有对应页面，可能是链接过期或路径拼写有误。</p>'
             f'<ul><li><a href="{escape(home, quote=True)}">返回首页</a></li>'
-            f'<li><a href="{escape(courses, quote=True)}">浏览课程目录</a></li>'
+            f'<li><a href="{escape(courses, quote=True)}">浏览课程库</a></li>{practice}'
             f'<li><a href="{escape(docs_href, quote=True)}">阅读文档：{escape(docs_title)}</a></li></ul>')
     return render_shell(plan, "404.html", "页面不存在", body, noindex=True)
 
@@ -973,14 +1664,52 @@ def render_robots(base_url):
 
 
 # ---------------------------------------------------------------------------
-# Build, receipt, check, write
+# Manifest validation
 # ---------------------------------------------------------------------------
+def _is_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _validate_home(home):
+    if not isinstance(home, dict):
+        raise ValueError("site.json: home must be an object")
+    for key in ("headline", "subheadline"):
+        if not _is_text(home.get(key)):
+            raise ValueError(f"site.json: home.{key} must be a non-empty string")
+    ctas = home.get("ctas")
+    if not isinstance(ctas, list) or not ctas:
+        raise ValueError("site.json: home.ctas must be a non-empty list")
+    for cta in ctas:
+        if not isinstance(cta, dict) or not _is_text(cta.get("label")) or not _is_text(cta.get("target")):
+            raise ValueError("site.json: every home.ctas entry needs label and target")
+    for key in ("featured", "directions"):
+        if key in home:
+            values = home[key]
+            if not isinstance(values, list) or not all(isinstance(v, str) and v.strip() for v in values):
+                raise ValueError(f"site.json: home.{key} must be a list of strings")
+    for key in ("why", "flow"):
+        if key in home:
+            items = home[key]
+            if not isinstance(items, list):
+                raise ValueError(f"site.json: home.{key} must be a list")
+            for item in items:
+                if not isinstance(item, dict) or not _is_text(item.get("title")) or not _is_text(item.get("text")):
+                    raise ValueError(f"site.json: every home.{key} entry needs title and text")
+    for key in ("hero_image", "practice_image"):
+        if key in home and not _is_text(home[key]):
+            raise ValueError(f"site.json: home.{key} must be a non-empty repo path")
+        if key in home:
+            clean = normalize(home[key].strip())
+            if clean.startswith("../") or clean.startswith("/"):
+                raise ValueError(f"site.json: home.{key} escapes the repository: {home[key]}")
+
+
 def load_manifest(root):
     path = Path(root) / "site.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict) or data.get("schema") != 1:
         raise ValueError("site.json: schema must be 1")
-    if not isinstance(data.get("title"), str) or not data["title"].strip():
+    if not _is_text(data.get("title")):
         raise ValueError("site.json: title is required")
     docs = data.get("docs")
     if not isinstance(docs, list) or not docs:
@@ -992,10 +1721,9 @@ def load_manifest(root):
         raise ValueError("site.json: nav must be a list")
     if not isinstance(data.get("exclude", []), list):
         raise ValueError("site.json: exclude must be a list")
-    if "releases_index" in data and (not isinstance(data["releases_index"], str)
-                                     or not data["releases_index"].strip()):
+    if "releases_index" in data and not _is_text(data["releases_index"]):
         raise ValueError("site.json: releases_index must be a non-empty string")
-    if "description" in data and (not isinstance(data["description"], str) or not data["description"].strip()):
+    if "description" in data and not _is_text(data["description"]):
         raise ValueError("site.json: description must be a non-empty string")
     if "base_url" in data and (not isinstance(data["base_url"], str)
                                or not re.fullmatch(r"https?://[^\s/]+(?:/[^\s]*)?", data["base_url"].strip())):
@@ -1003,10 +1731,32 @@ def load_manifest(root):
     if "repository" in data and (not isinstance(data["repository"], str)
                                  or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", data["repository"])):
         raise ValueError("site.json: repository must look like owner/name")
+    if "home" in data:
+        _validate_home(data["home"])
+    for key in ("paths", "projects", "practice", "dev"):
+        if key not in data:
+            continue
+        section = data[key]
+        if not isinstance(section, dict):
+            raise ValueError(f"site.json: {key} must be an object")
+        if key in ("paths", "projects"):
+            source = section.get("source")
+            if not _is_text(source):
+                raise ValueError(f"site.json: {key}.source must be a non-empty string")
+            clean = normalize(source.strip())
+            if clean.startswith("../") or clean.startswith("/"):
+                raise ValueError(f"site.json: {key}.source escapes the repository: {source}")
+        if "title" in section and not _is_text(section["title"]):
+            raise ValueError(f"site.json: {key}.title must be a non-empty string")
+        if "description" in section and not _is_text(section["description"]):
+            raise ValueError(f"site.json: {key}.description must be a non-empty string")
     return data
 
 
-def build(root=ROOT, releases_dir=None, use_releases=True):
+# ---------------------------------------------------------------------------
+# Build, receipt, check, write
+# ---------------------------------------------------------------------------
+def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
     """Pure derivation: repository sources -> {output relative path: bytes}."""
     root = Path(root).resolve()
     manifest = load_manifest(root)
@@ -1017,6 +1767,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True):
         releases_dir = candidate if candidate.is_dir() else None
     if releases_dir is not None and not Path(releases_dir).is_dir():
         raise ValueError(f"releases directory does not exist: {releases_dir}")
+    if release_assets is not None and not Path(release_assets).is_dir():
+        raise ValueError(f"release assets directory does not exist: {release_assets}")
     plan = Plan(root, manifest, releases_dir)
 
     categories, assignments, displays, metas = category_info(root)
@@ -1024,6 +1776,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True):
     plan.hidden = {cid for cid, info in infos.items() if info["hidden"]}
     for source, out, entry in plan.docs:
         plan.titles[out] = plan.doc_title(source, out, entry)
+    plan.mirror = play_mirror.inspect(plan.online_index, release_assets) if plan.online_index else {}
 
     files, pages = {}, {}
 
@@ -1033,12 +1786,14 @@ def build(root=ROOT, releases_dir=None, use_releases=True):
         if not path.is_file():
             raise ValueError(f"site.json: doc source not found: {source}")
         md = Markdown(plan.resolver(source, out))
-        body = md.render(path.read_text(encoding="utf-8")) + doc_pager(plan, index, out)
+        body = md.render(path.read_text(encoding="utf-8"))
+        if out != plan.home_out:
+            body += doc_pager(plan, index, out)
         title = plan.titles[out]
         pages[out] = render_shell(plan, out, title, body, source=source)
 
     # 2) Course pages + index (after docs so titles are known for nav)
-    plan.titles[plan.course_index_out] = (manifest.get("courses") or {}).get("title") or "课程目录"
+    plan.titles[plan.course_index_out] = plan.page_titles["courses"]
     for cid in plan.course_ids:
         if infos[cid]["hidden"]:
             continue
@@ -1051,26 +1806,56 @@ def build(root=ROOT, releases_dir=None, use_releases=True):
             infos[cid]["judgment"] = judgment
         pages[plan.course_out[cid]] = render_course_page(plan, infos[cid], categories, assignments)
     pages[plan.course_index_out] = render_courses_index(plan, infos, categories, assignments)
+
+    # 3) Portal pages derived from site.json declarations
+    if plan.home_out:
+        pages[plan.home_out] = render_home(plan, infos, categories, assignments)
+    if plan.paths_out:
+        pages[plan.paths_out] = render_paths(plan, infos, categories, assignments)
+    if plan.projects_out:
+        pages[plan.projects_out] = render_projects(plan, infos, categories, assignments)
+    if plan.practice_out:
+        pages[plan.practice_out] = render_practice_index(plan, infos, categories, assignments)
+        for cid, mirror in sorted(plan.mirror.items()):
+            info = infos.get(cid)
+            if info is None or info["hidden"] or cid not in plan.course_out:
+                continue
+            if mirror["state"] == "ready":
+                for role, item in mirror["roles"].items():
+                    if item["status"] != "ok":
+                        continue
+                    files[f"practice/{cid}/{item['name']}"] = Path(item["path"]).read_bytes()
+            else:
+                pages[f"practice/{cid}/index.html"] = render_practice_degraded(plan, info, mirror)
+    if plan.dev_out:
+        pages[plan.dev_out] = render_dev_index(plan)
     pages["404.html"] = render_404(plan)
 
     for out, html in pages.items():
-        if out in plan.assets:
+        if out in plan.assets or out in files:
             raise ValueError(f"output path collision: {out}")
         files[out] = html.encode("utf-8")
     for repo_path in sorted(plan.assets):
         path = root / repo_path
         if not path.is_file():
             raise ValueError(f"linked asset is not a file: {repo_path}")
+        if repo_path in files:
+            raise ValueError(f"output path collision: {repo_path}")
         files[repo_path] = path.read_bytes()
     if plan.base_url:
         html_pages = sorted(rel for rel in files if rel.endswith(".html") and rel != "404.html")
         files["sitemap.xml"] = render_sitemap(plan.base_url, html_pages).encode("utf-8")
         files["robots.txt"] = render_robots(plan.base_url).encode("utf-8")
 
-    # 3) Content-addressed receipt (no timestamps, so builds are reproducible)
+    # 4) Content-addressed receipt (no timestamps, so builds are reproducible)
     inputs = {"site.json": sha256((root / "site.json").read_bytes()).hexdigest()}
     for source, _, _ in plan.docs:
         inputs[source] = sha256((root / source).read_bytes()).hexdigest()
+    for source in (plan.paths_conf.get("source") if plan.paths_conf else None,
+                   plan.projects_conf.get("source") if plan.projects_conf else None):
+        if source:
+            key = normalize(source)
+            inputs[key] = sha256((root / key).read_bytes()).hexdigest()
     if (root / "courses" / library.CATALOG).is_file():
         inputs[f"courses/{library.CATALOG}"] = sha256((root / "courses" / library.CATALOG).read_bytes()).hexdigest()
     for cid in plan.course_ids:
@@ -1099,6 +1884,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True):
         "schema": 1,
         "generator": "site_build.py",
         "inputs": dict(sorted(inputs.items())),
+        "mirror": {cid: {"version": info["version"], "state": info["state"], "reason": info["reason"]}
+                   for cid, info in sorted(plan.mirror.items())},
         "outputs": {path: sha256(data).hexdigest() for path, data in sorted(files.items())},
     }
     files[MANIFEST] = (json.dumps(manifest_doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
@@ -1159,13 +1946,16 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, help="output directory (default: <root>/<site.json output>)")
     parser.add_argument("--releases", type=Path, help="local releases directory (default: <root>/releases if present)")
     parser.add_argument("--no-releases", action="store_true", help="ignore local releases/ (public / CI build)")
+    parser.add_argument("--release-assets", type=Path,
+                        help="directory of downloaded Release assets (<tag>/<file>), verified before mirroring the viewer")
     parser.add_argument("--check", action="store_true", help="rebuild in memory and compare with the existing output")
     args = parser.parse_args(argv)
     root = args.root.resolve()
     manifest = load_manifest(root)
     out = (args.out or root / manifest.get("output", OUTPUT)).resolve()
     try:
-        files = build(root, releases_dir=args.releases, use_releases=not args.no_releases)
+        files = build(root, releases_dir=args.releases, use_releases=not args.no_releases,
+                      release_assets=args.release_assets)
     except ValueError as exc:
         parser.error(str(exc))
     if args.check:
@@ -1181,7 +1971,6 @@ def main(argv=None):
     pages = sum(1 for rel in files if rel.endswith(".html"))
     print(f"{out}: {pages} pages, {len(files)} files")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -43,6 +43,9 @@ class ReleasesIndexTest(unittest.TestCase):
             self.assertEqual(entry["release_url"], f"https://github.com/{REPO}/releases/tag/course-goblet-V1")
             self.assertTrue(entry["receipt"])
             self.assertEqual(set(entry["files"]), {"build-inputs.json", "goblet-V1-offline.zip", "index.html", "lesson.mp4"})
+            self.assertEqual(set(entry["assets"]), set(entry["files"]))
+            self.assertEqual(entry["assets"]["index.html"], {"sha256": releases_index.hash_file(folder / "index.html"), "size": 1})
+            self.assertEqual(entry["viewer"], {"html": "index.html", "video": "lesson.mp4"})
             for name, url in entry["files"].items():
                 self.assertEqual(url, f"https://github.com/{REPO}/releases/download/course-goblet-V1/{name}")
             self.assertEqual(entry["inputs"]["course_sha256"], "a" * 64)
@@ -86,7 +89,7 @@ class ReleasesIndexTest(unittest.TestCase):
     def test_load_index_roundtrip_and_validation(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "releases.index.json"
-            self.assertEqual(releases_index.load_index(path), {"schema": 1, "releases": []})
+            self.assertEqual(releases_index.load_index(path), {"schema": 2, "releases": []})
             folder = write_release(tmp, "goblet", "V1")
             index = releases_index.upsert(releases_index.empty_index(),
                                           releases_index.entry_from_folder(folder, "goblet", "V1", REPO))
@@ -95,7 +98,9 @@ class ReleasesIndexTest(unittest.TestCase):
             self.assertEqual(releases_index.load_index(path), index)
 
             cases = {
-                "schema": {**index, "schema": 2},
+                "schema": {**index, "schema": 3},
+                "assets": {**index, "releases": [{**index["releases"][0], "assets": {"index.html": {"sha256": "x", "size": 1}}}]},
+                "viewer": {**index, "releases": [{**index["releases"][0], "viewer": {"html": "index.html", "video": "missing.mp4"}}]},
                 "duplicate": {**index, "releases": [index["releases"][0], index["releases"][0]]},
                 "tag": {**index, "releases": [{**index["releases"][0], "tag": "goblet-V1"}]},
                 "url": {**index, "releases": [{**index["releases"][0], "files": {"index.html": "https://example.com/x"}}]},
@@ -108,6 +113,23 @@ class ReleasesIndexTest(unittest.TestCase):
             path.write_text("{not json", encoding="utf-8")
             with self.assertRaises(ValueError):
                 releases_index.load_index(path)
+
+    def test_cover_becomes_viewer_poster_and_legacy_schema1_stays_readable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = write_release(tmp, "goblet", "V1")
+            (folder / "cover.jpg").write_bytes(b"jpeg-bytes")
+            entry = releases_index.entry_from_folder(folder, "goblet", "V1", REPO)
+            self.assertEqual(entry["viewer"]["poster"], "cover.jpg")
+            self.assertEqual(entry["assets"]["cover.jpg"]["size"], len(b"jpeg-bytes"))
+            legacy = {
+                "schema": 1,
+                "releases": [{key: entry[key] for key in ("course", "version", "tag", "release_url", "receipt", "inputs", "files")}],
+            }
+            validated = releases_index.validate_index(legacy)
+            self.assertEqual(validated["schema"], 1)
+            # schema-2 entries cannot be mixed into a legacy index
+            with self.assertRaises(ValueError):
+                releases_index.upsert(legacy, entry)
 
     def test_cli_add_refuses_duplicate_then_replaces(self):
         with tempfile.TemporaryDirectory() as tmp:

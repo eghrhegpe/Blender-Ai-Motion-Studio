@@ -25,7 +25,7 @@ HISTORY_WORDS = ("历史", "快照", "基线")
 STATUS_WORDS = ("当前", "历史", "快照", "基线", "研究资料", "实验记录", "原始证据")
 ORPHAN_ALLOW = frozenset()  # repo-relative paths explicitly allowed to have no inbound link
 DOCS = ("ARCHITECTURE.md", "CLOUD_DEV.md", "COMMANDS.md", "COURSE-PACING.md", "INDEX.md",
-        "LEARNING-SITE.md", "PERFORMANCE.md", "RELEASE-CI.md", "SOURCES.md", "SITE.md")
+        "LEARN.md", "LEARNING-SITE.md", "PERFORMANCE.md", "RELEASE-CI.md", "SOURCES.md", "SITE.md")
 ENTRIES = (".github/CONTRIBUTING.md", ".github/CODE_OF_CONDUCT.md", ".github/SECURITY.md",
            ".github/ACCESSIBILITY.md", "docs/MODELING.md", "docs/START.txt",
            "LICENSE", "docs/LICENSE-SCOPE.md", ".agents/skills/motion-studio-course/SKILL.md")

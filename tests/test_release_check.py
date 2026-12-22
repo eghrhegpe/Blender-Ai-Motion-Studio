@@ -105,7 +105,15 @@ class ReleaseCheckTest(unittest.TestCase):
                 "release_url": f"https://github.com/{REPO}/releases/tag/course-goblet-V1",
                 "receipt": True,
                 "inputs": {key: receipt[key] for key in ("course_sha256", "engine", "pipeline_sha256")},
-                "files": {"index.html": f"https://github.com/{REPO}/releases/download/course-goblet-V1/index.html"},
+                "files": {
+                    "index.html": f"https://github.com/{REPO}/releases/download/course-goblet-V1/index.html",
+                    "lesson.mp4": f"https://github.com/{REPO}/releases/download/course-goblet-V1/lesson.mp4",
+                },
+                "assets": {
+                    "index.html": {"sha256": "a" * 64, "size": 1},
+                    "lesson.mp4": {"sha256": "b" * 64, "size": 1},
+                },
+                "viewer": {"html": "index.html", "video": "lesson.mp4"},
             })
             releases_index.write_index(root / "releases.index.json", index)
             report = release_check.collect(root, "goblet")

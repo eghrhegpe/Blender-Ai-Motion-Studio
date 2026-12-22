@@ -9,16 +9,16 @@
 | 静态站（GitHub 托管 runner） | `.github/workflows/pages.yml` + `site.json` + `scripts/site_build.py` | 每次推 master 从仓库源派生 `_site/` 并部署 Pages，秒级、只读标准库 |
 | 课程成片（自托管 runner） | `.github/workflows/course-release.yml` + `scripts/releases_index.py` + `releases.index.json` | 手动选课程与版本，在已装 Blender/FFmpeg/字体的云主机上 build → pack → 发 GitHub Release → 回写发布清单 |
 
-Pages 工作流本身不跑 Blender：托管 runner 没有 Blender 与 OpenGL 渲染栈，成片构建很重。成片由自托管 runner 产出并挂到 GitHub Release，静态站再从提交进仓库的 `releases.index.json` 读出下载链接展示到课程页。
+Pages 工作流本身不跑 Blender：托管 runner 没有 Blender 与 OpenGL 渲染栈，成片构建很重。成片由自托管 runner 产出并挂到 GitHub Release，静态站再从提交进仓库的 `releases.index.json` 读出下载链接展示到课程页，并在构建时从 Release 拉取通过 SHA-256 校验的跟练资产镜像到 Pages（失败则显式降级）。
 
 ## 一条发布链路
 
 1. 在 GitHub Actions 页面选 **Course release (self-hosted)** → Run workflow，填 `course`（如 `goblet`）、`version`（新版本号，如 `V1` 或 `V2.1`，不能与已有版本重复）、`share`（`none` / `all` / `gif` / `vertical`）。
 2. 工作流先校验参数并运行 `python scripts/release_check.py <course>`，在日志里打印当前源码是否与已有回执一致（见下文“不重建判据”）。
 3. `python studio.py build <course>`（需要时加 `--share`），再 `python studio.py pack <course> --version <版本> --dest releases`。pack 会核对回执里的 `course_sha256` / `engine` / `pipeline_sha256` 与当前源码，不一致直接拒绝打包。
-4. `gh release create course-<course>-<version>`：把 `releases/<course>-<version>/` 顶层文件（`index.html`、`lesson.mp4`、`silent.mp4`、`cover.jpg`、`model.blend`、`replay.py`、`replay.json`、`build-inputs.json`、`SHA256SUMS.txt`、`<course>-<version>-offline.zip`）挂成 Release 资产。
+4. `gh release create course-<course>-<version>`：把 `releases/<course>-<version>/` 顶层文件（`index.html`、`lesson.mp4`、`silent.mp4`、`cover.jpg`、`model.blend`、`replay.py`、`replay.json`、`build-inputs.json`、`SHA256SUMS.txt`、`<course>-<version>-offline.zip`）挂成 Release 资产。`index.html`、`lesson.mp4`、`cover.jpg` 同时是跟练镜像的 viewer 资产。
 5. `python scripts/releases_index.py add --course <id> --version <版本> --repo <owner/repo> --folder releases/<id>-<版本>` 读取打包目录与回执，把条目写进 `releases.index.json` 并提交。推送失败时用 **fetch → `reset --hard origin/master` → 重新 `add --replace` → commit → push** 重试最多 5 次：清单是派生数据，永远不需要人工解冲突。
-6. 清单推上 master 后 Pages 自动重建；`scripts/site_build.py` 读取 `site.json` 的 `releases_index`，在课程页“发布包”里列出“线上发布”的版本与下载链接。
+6. 清单推上 master 后 Pages 自动重建：`play_mirror.py --fetch` 按清单把 `release-assets/<tag>/` 中缺失或不符的 viewer 资产从 Release 下载并二次校验（坏文件删除）；`site_build.py --release-assets release-assets` 生成跟练中心与三态镜像页，并在 `site-manifest.json` 的 `mirror` 段记录每门课状态。
 
 ## 发布清单 `releases.index.json`
 
@@ -26,16 +26,27 @@ Pages 工作流本身不跑 Blender：托管 runner 没有 Blender 与 OpenGL �
 
 ```json
 {
-  "schema": 1,
+  "schema": 2,
   "releases": [
     {
       "course": "goblet",
-      "version": "V1",
-      "tag": "course-goblet-V1",
-      "release_url": "https://github.com/<owner>/<repo>/releases/tag/course-goblet-V1",
+      "version": "V2",
+      "tag": "course-goblet-V2",
+      "release_url": "https://github.com/<owner>/<repo>/releases/tag/course-goblet-V2",
       "receipt": true,
       "inputs": {"course_sha256": "…", "engine": {"page.py": "…"}, "pipeline_sha256": "…"},
-      "files": {"goblet-V1-offline.zip": "https://github.com/<owner>/<repo>/releases/download/course-goblet-V1/goblet-V1-offline.zip"}
+      "files": {
+        "index.html": "https://github.com/<owner>/<repo>/releases/download/course-goblet-V2/index.html",
+        "lesson.mp4": "https://github.com/<owner>/<repo>/releases/download/course-goblet-V2/lesson.mp4",
+        "cover.jpg": "https://github.com/<owner>/<repo>/releases/download/course-goblet-V2/cover.jpg",
+        "goblet-V2-offline.zip": "https://github.com/<owner>/<repo>/releases/download/course-goblet-V2/goblet-V2-offline.zip"
+      },
+      "assets": {
+        "index.html": {"sha256": "…", "size": 7573237},
+        "lesson.mp4": {"sha256": "…", "size": 11201759},
+        "cover.jpg": {"sha256": "…", "size": 143403}
+      },
+      "viewer": {"html": "index.html", "video": "lesson.mp4", "poster": "cover.jpg"}
     }
   ]
 }
@@ -43,13 +54,26 @@ Pages 工作流本身不跑 Blender：托管 runner 没有 Blender 与 OpenGL �
 
 | 字段 | 含义 |
 | --- | --- |
+| `schema` | **整数** `2`（不是 1.1）；schema 1 旧清单仍可读，旧 Release 继续可下载，不需要重新出片，但不会镜像成在线跟练 |
 | `course` / `version` | 课程 id 与版本（`V` 开头）；同一个 `(course, version)` 只允许一条 |
 | `tag` / `release_url` | 固定命名 `course-<course>-<version>`；`scripts/releases_index.py` 生成并校验 |
 | `receipt` | 打包时是否带有效 `build-inputs.json`；课程页据此显示“附构建回执” |
 | `inputs` | 打包回执里的输入身份，供 `scripts/release_check.py` 判断是否可复用 |
 | `files` | 资产文件名 → 下载 URL；名字必须是 Release 顶层文件，URL 必须是同 tag 的 `releases/download` 前缀 |
+| `assets` | 与 `files` 一一对应的 `{sha256, size}`；由 `releases_index.py add` 从打包目录计算，是所有镜像/缓存校验的根 |
+| `viewer` | 跟练资产指针：`html` 与 `video` 必填，`poster` 可选（有 `cover.jpg` 时自动写入），都必须出现在 `files` 中 |
 
 站点侧的边界：清单**声明了但文件不存在**视为“尚无线上发布”；清单**损坏、字段不合法或指向不存在的课程**时 `site_build.py` 直接报错（不让链接静默丢失）。`--no-releases` 只忽略本机 `releases/` 目录，线上清单照常显示，所以 Pages 上的课程页也能直接下载。
+
+### 跟练镜像与降级
+
+Release 是权威资产源，Git 与 Pages 都不保存第二份课程成片；镜像只是构建期派生物：
+
+- `python scripts/play_mirror.py --index releases.index.json --assets-dir release-assets` 只读校验，输出每门课 `ready` / `video_missing` / `unavailable`（`--json` 机器可读，`--strict` 有非 ready 即退出 1）。
+- 加 `--fetch [--course <id>]` 时只下载缺失或校验不符的文件到 `release-assets/<tag>/<name>`（原子写、下载后二次校验、失败删除），命中已有文件时直接复用。
+- `site_build.py --release-assets release-assets`：`ready` → 原样复制 `index.html`、`lesson.mp4`、`cover.jpg` 到 `_site/practice/<id>/`；`video_missing`（缺视频或哈希不符）→ 生成“视频不可用”降级页，解释视频参与时间线与三维同步、给出 Release 下载与重试说明；`unavailable`（无 viewer / HTML 不符 / 未拉取）→ 生成“在线跟练未就绪”降级页。任何降级都不阻断部署，也不伪装完整跟练。
+- **缓存**：`pages.yml` 暂不接 `actions/cache`。清单为空或仅少量课程时，每次构建直接下载并校验最不容易引入第二套版本管理；等出现真实 Release 后先测下载耗时，再决定是否按 `releases.index.json` 哈希缓存（命中仍校验 SHA-256）。
+- 实测边界（本地 goblet-V2 样本）：视频直链需支持浏览器 `Range` 请求才能正常拖动；GitHub Release 资产支持 Range，但 Pages 产物必须与 `index.html` 同目录携带 `lesson.mp4`（当前 ready 镜像方案）。
 
 ## 不重建判据：`scripts/release_check.py`
 
@@ -95,10 +119,11 @@ python scripts/release_check.py --strict        # 有任何课程没有可复用
 2. 确认 runner 服务的 `PATH` 里有 `python3`（3.12+）、`blender`、`ffmpeg`、`node`、`gh`，并能用 `MOTION_STUDIO_BLENDER` 指定 Blender 路径；系统需有中文字体（如 Noto Sans CJK SC）。runner 以服务方式运行时未必继承登录 shell 的 `PATH`，用 `sudo ./svc.sh install` 后以 `./run.sh` 前台试跑一次最稳。
 3. `gh` 由工作流注入的 `GH_TOKEN` 认证，无需额外登录；工作流声明 `permissions: contents: write`。
 4. 持久化与清理：`actions/checkout` 默认 `clean` 会清掉工作区未跟踪文件（包括 `build/`、`releases/`），每次发布是从源码重新构建的冷启动；耗时课程（如 44 步课程约 4~5 分钟）请给足 `timeout-minutes: 180`。
+5. 磁盘复用（`clean: false`、`release_check` 一致时跳过 build、本地 releases 保留策略）是独立工程任务：先做只读盘点与复用验证，再启用；当前 `course-release.yml` 仍是每次无条件构建。
 
 ## 权限、失败与边界
 
 - 如果 master 开了分支保护、禁止 `github-actions[bot]` 直接推送，清单提交会被拒；处理方式是在保护规则里放行该机器人，或把“注册清单”一步改为开 PR。
 - 资产已经上传但清单推送 5 次仍失败：重跑工作流会因 Release 已存在而报错；此时在本地 `python scripts/releases_index.py add` 提交清单即可（或删掉该 Release 重跑）。
 - GitHub Release 单文件上限 2GB；`releases/` 整目录不进 Git。分享素材的 `share/` 子目录内容打进离线 ZIP，不单独挂为 Release 顶层资产。
-- 站点保持无脚本、无外部资源加载：下载链接只是普通 `<a href>` 指向 GitHub 的 Release 资产。
+- 站点生成的页面保持无脚本、无外部资源加载：下载链接只是普通 `<a href>` 指向 GitHub 的 Release 资产；唯一例外是 `ready` 镜像的 `practice/<id>/index.html`，它是 Release 中 Blender 生成的跟练页字节副本（自带内联脚本）。

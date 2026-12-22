@@ -22,13 +22,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check docs, layout and site contracts
+      - name: Check docs, layout, release and site contracts
         run: |
           python tests/test_docs.py
           python tests/test_repo_layout.py
+          python tests/test_releases_index.py
+          python tests/test_play_mirror.py
           python tests/test_site_build.py
+      - name: Fetch viewer assets from GitHub Releases (verify SHA-256)
+        run: |
+          mkdir -p release-assets
+          python scripts/play_mirror.py --index releases.index.json --assets-dir release-assets --fetch
       - name: Build static site
-        run: python scripts/site_build.py --no-releases
+        run: python scripts/site_build.py --no-releases --release-assets release-assets
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

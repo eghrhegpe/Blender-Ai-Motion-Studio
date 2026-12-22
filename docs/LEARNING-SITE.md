@@ -136,6 +136,13 @@
 
 每一阶段都按“先补契约测试 → 本地与线上验证 → 推送 master → Pages 自动部署”推进。
 
+## 9.1 当前实现状态（2026-12-22）
+
+- **Phase 1A 已实现**：首页五屏（`site.json.home` + catalog/课程源派生）、六入口导航（学习 6 项平铺 + 开发者/参考 `<details>` 分组）、`courses/paths.json`（3 条路线）与 `courses/projects.json`（4 个实践任务）、`docs/LEARN.md` 知识中心、`dev/index.html` 开发者文档总览、课程库卡片化（学习难度词义 + 操作量次要 + 分类锚点）、课程详情分区（学习目标 / 如何开始三入口 / 章节 TOC / 发布包 / 检查清单）、真实渲染封面 6 张、统一设计 Token 与 900/640px 响应式。
+- **Phase 1B 已实现并本地验证**：`releases.index.json` 升至整数 schema 2（`assets{sha256,size}` 覆盖 `files`，`viewer{html,video,poster?}`，schema 1 旧条目仍可读为仅下载）；新增 `scripts/play_mirror.py`（`ready` / `video_missing` / `unavailable` 三态，`--fetch` 下载后二次校验、坏文件删除）；`site_build.py --release-assets` 在 ready 时字节复制 `index.html + lesson.mp4 + cover.jpg` 到 `practice/<id>/`，否则生成明确降级页；`pages.yml` 已接 `play_mirror.py --fetch` 再构建。用本机真实 `goblet-V2` 发布目录（HTML 7.5 MB + 视频 11.2 MB + 封面 143 KB）做过端到端试验：三态页面、SHA-256 校验、浏览器视频 seek/线框/420px 均通过。
+- **未接入 / 后续**：`pages.yml` 暂未加 `actions/cache`（按用户决策：先基准，Release 为权威源）；`course-release.yml` 的磁盘复用（`clean: false`、一致时跳过 build）仍为独立任务，未改；真实 GitHub Release 尚未发布（本机无可用写凭据/自托管 runner 未运行），因此线上 `/practice/` 当前如实显示“尚未发布线上跟练”，不伪称已上线。
+- 设计稿中“Phase 2 真实渲染封面”已提前到 Phase 1A 完成（6 张真实封面 + 1 张跟练界面图，来源见 `docs/media/README.md`）；`site-manifest.json` 回执字段名为 `mirror`（记录 `{version, state, reason}`）。
+
 ## 10. 风险与取舍
 
 - 放宽“零脚本”契约需要显式白名单与无脚本可读断言，避免为了搜索/进度引入不可控脚本。
