@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Closed-loop full-course verification for MOTION_STUDIO_ENCODER_OVERLAP.
 
-For each real course this runs:
-  1. one sync build and one overlap build with raw RGB frame hashing enabled,
-     then compares raw RGB hashes, cue.wav, container metadata, timestamps,
-     decoded per-frame RGB, decoded audio and the silent video;
-  2. a balanced multi-round timing batch (default A B B A A B) with raw hashing
-     disabled, recording wall time, child CPU time, studio stage timings and the
-     renderer/encoder statistics.
+Each course is first exported and geometry-checked once (studio.py preview) to
+freeze the renderer inputs.  Sync and overlap then render the exact same frozen
+snapshot, so the comparison isolates the encoder pipeline from Blender's known
+native-export row-order/float jitter.
+
+Phase 1 (correctness): one sync and one overlap render with raw RGB frame
+hashing enabled; compare raw RGB hashes, cue.wav, container metadata,
+timestamps, decoded per-frame RGB, decoded audio and the silent video.
+
+Phase 2 (timing): a balanced crossing batch (default A B B A A B) with raw
+hashing disabled; record wall time, child CPU time and renderer/encoder stats.
 
 It never changes production defaults.  Exit status is non-zero when any
 correctness check fails.
@@ -25,7 +29,7 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-STAGE_RE = re.compile(r"^\[studio\] ([a-z0-9-]+): (done|failed) in ([0-9.]+)s$", re.M)
+FROZEN_FILES = ("mesh.json", "topology.json", "wire.json", "stacks.json")
 ARMS = ("sync", "overlap")
 
 
@@ -74,13 +78,6 @@ def summarize(values):
         "span": round(max(clean) - min(clean), 4),
         "values": [round(v, 4) for v in clean],
     }
-
-
-def parse_stages(log):
-    stages = {}
-    for name, status, seconds in STAGE_RE.findall(log):
-        stages[name] = {"seconds": float(seconds), "status": status}
-    return stages
 
 
 def parse_render_stats(log):
@@ -181,8 +178,6 @@ def compare_media(base_summary, base_arrays, overlap_summary, overlap_arrays):
     if base_summary.get("format_duration") is not None and overlap_summary.get("format_duration") is not None:
         duration_delta = abs(float(base_summary["format_duration"]) - float(overlap_summary["format_duration"]))
         durations_equal = duration_delta <= 0.001
-    # Compare audio/video stream descriptors except container/size fields.
-    streams_equal = base_summary["streams"] == overlap_summary["streams"]
     return {
         "video_frames_equal": base_arrays["video_frame_hashes"] == overlap_arrays["video_frame_hashes"],
         "video_frame_count": len(base_arrays["video_frame_hashes"]),
@@ -195,7 +190,7 @@ def compare_media(base_summary, base_arrays, overlap_summary, overlap_arrays):
         "video_timestamp_count": len(base_arrays["video_timestamps"]),
         "audio_timestamps_equal": base_arrays["audio_timestamps"] == overlap_arrays["audio_timestamps"],
         "audio_timestamp_count": len(base_arrays["audio_timestamps"]),
-        "streams_equal": streams_equal,
+        "streams_equal": base_summary["streams"] == overlap_summary["streams"],
         "durations_equal": durations_equal,
         "duration_delta_s": None if duration_delta is None else round(duration_delta, 6),
         "audio_decoded_equal": base_summary["audio_decoded_sha256"] == overlap_summary["audio_decoded_sha256"],
@@ -221,94 +216,127 @@ def read_frame_hashes(path):
     return hashes
 
 
-def run_build(course, arm, run_dir, *, blender, frame_hashes_file=None, copy_outputs=False):
-    run_dir.mkdir(parents=True, exist_ok=True)
+def prepare_snapshot(course, course_dir, *, blender):
+    """Export and camera-track once; copy immutable renderer inputs into one frozen dir."""
+    preview_dir = ROOT / "build" / course / "preview"
+    if preview_dir.exists():
+        shutil.rmtree(preview_dir)
+    cmd = [sys.executable, str(ROOT / "studio.py"), "preview", course]
+    if blender:
+        cmd += ["--blender", str(blender)]
+    before = time.perf_counter()
+    proc = subprocess.run(cmd, cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    preview_wall = time.perf_counter() - before
+    (course_dir / "preview.log").write_text(proc.stdout or "", encoding="utf-8", errors="replace")
+    if proc.returncode != 0:
+        tail = (proc.stdout or "")[-4000:]
+        raise RuntimeError(f"studio.py preview {course} failed rc={proc.returncode}\n{tail}")
+    frozen = course_dir / "frozen"
+    output = frozen / "output" / course
+    output.mkdir(parents=True, exist_ok=True)
+    sources = {
+        f"{course}.json": preview_dir / f"{course}.json",
+        ".camera-track.npy": preview_dir / ".camera-track.npy",
+        **{f"output/{course}/{name}": preview_dir / "output" / course / name
+           for name in FROZEN_FILES},
+    }
+    hashes = {}
+    for relative, source in sources.items():
+        if not source.is_file():
+            raise RuntimeError(f"preview did not produce {source}")
+        dest = frozen / relative
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, dest)
+        hashes[relative] = sha256_file(dest)
+    return {
+        "preview_wall_s": round(preview_wall, 4),
+        "files": hashes,
+        "renderer": parse_preview_renderer(course_dir / "preview.log"),
+    }
+
+
+def parse_preview_renderer(log):
+    # preview logs include the camera track line only; renderer identity comes from each render.
+    return None
+
+
+def run_render(course, arm, run_dir, frozen_dir, *, frame_hashes_file=None):
+    """Run engine/render.py on a private copy of the frozen snapshot."""
+    if run_dir.exists():
+        shutil.rmtree(run_dir)
+    shutil.copytree(frozen_dir, run_dir)
+    output = run_dir / "output" / course
     env = os.environ.copy()
     env["MOTION_STUDIO_ENCODER_OVERLAP"] = "1" if arm == "overlap" else "0"
     env["MOTION_STUDIO_TERMINAL_FRAME"] = "0"
     env["MOTION_STUDIO_RENDER_STATS"] = "1"
+    env["MOTION_STUDIO_RUN_TRACK"] = "read"
     if frame_hashes_file is not None:
         env["MOTION_STUDIO_FRAME_HASHES"] = str(Path(frame_hashes_file).resolve())
     else:
         env.pop("MOTION_STUDIO_FRAME_HASHES", None)
-    cmd = [sys.executable, str(ROOT / "studio.py"), "build", course]
-    if blender:
-        cmd += ["--blender", str(blender)]
+    cmd = [sys.executable, str(ROOT / "engine" / "render.py"), f"{course}.json"]
     before = time.perf_counter()
     usage_before = os.times()
-    proc = subprocess.run(cmd, cwd=ROOT, env=env, text=True,
+    proc = subprocess.run(cmd, cwd=run_dir, env=env, text=True,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     wall = time.perf_counter() - before
     usage_after = os.times()
     log = proc.stdout or ""
-    (run_dir / "build.log").write_text(log, encoding="utf-8", errors="replace")
+    (run_dir / "render.log").write_text(log, encoding="utf-8", errors="replace")
     child_cpu = (usage_after.children_user - usage_before.children_user
                  + usage_after.children_system - usage_before.children_system)
     if proc.returncode != 0:
-        raise RuntimeError(f"studio.py build {course} ({arm}) failed rc={proc.returncode}\n{log[-4000:]}")
+        raise RuntimeError(f"engine/render.py {course} ({arm}) failed rc={proc.returncode}\n{log[-4000:]}")
     stats = parse_render_stats(log)
     if stats is None:
         raise RuntimeError(f"missing [render-stats] for {course} {arm}\n{log[-2000:]}")
-    stages = parse_stages(log)
     record = {
         "arm": arm,
         "wall_s": round(wall, 4),
         "child_cpu_s": round(child_cpu, 4),
-        "stages": stages,
         "render_stats": stats,
-        "overlap_requested": arm == "overlap",
+        "output_sha256": {
+            name: sha256_file(path)
+            for name, path in (
+                ("lesson.mp4", output / "lesson.mp4"),
+                ("silent.mp4", run_dir / "silent.mp4"),
+            ) if path.is_file()
+        },
     }
-    if copy_outputs:
-        published = ROOT / "build" / course / "output" / course
-        base = ROOT / "build" / course
-        copied = {}
-        for name in ("lesson.mp4", "silent.mp4", "index.html", "cover.jpg", "lesson.meta.json"):
-            source = base / name if name == "silent.mp4" else published / name
-            if source.is_file():
-                dest = run_dir / name
-                shutil.copy2(source, dest)
-                copied[name] = sha256_file(dest)
-        record["output_sha256"] = copied
     return record
 
 
 def collect_timing_metrics(records):
-    metrics = ("wall_s", "child_cpu_s", "stage_render_s", "frame_s", "rgb_bytes_s",
-               "pipe_write_s", "pipe_wait_s", "encoder_drain_s", "raw_hash_s")
+    metrics = ("wall_s", "child_cpu_s", "frame_s", "rgb_bytes_s", "pipe_write_s",
+               "pipe_wait_s", "encoder_drain_s", "silent_remux_s")
     table = {arm: {name: [] for name in metrics} for arm in ARMS}
     for record in records:
+        stats = record.get("render_stats", {})
         values = {
-            "wall_s": record["wall_s"],
-            "child_cpu_s": record["child_cpu_s"],
-            "stage_render_s": (record.get("stages", {}).get("render") or {}).get("seconds"),
-            "frame_s": record["render_stats"].get("frame_s"),
-            "rgb_bytes_s": record["render_stats"].get("rgb_bytes_s"),
-            "pipe_write_s": record["render_stats"].get("pipe_write_s"),
-            "pipe_wait_s": record["render_stats"].get("pipe_wait_s"),
-            "encoder_drain_s": record["render_stats"].get("encoder_drain_s"),
-            "raw_hash_s": record["render_stats"].get("raw_hash_s"),
+            "wall_s": record.get("wall_s"),
+            "child_cpu_s": record.get("child_cpu_s"),
+            "frame_s": stats.get("frame_s"),
+            "rgb_bytes_s": stats.get("rgb_bytes_s"),
+            "pipe_write_s": stats.get("pipe_write_s"),
+            "pipe_wait_s": stats.get("pipe_wait_s"),
+            "encoder_drain_s": stats.get("encoder_drain_s"),
+            "silent_remux_s": stats.get("silent_remux_s"),
         }
         for name in metrics:
             if values[name] is not None:
                 table[record["arm"]][name].append(values[name])
     summary = {name: {arm: summarize(table[arm][name]) for arm in ARMS}
                for name in metrics}
-    # High-level decision signals for this course.
     wall_sync = summary["wall_s"]["sync"]
     wall_overlap = summary["wall_s"]["overlap"]
-    render_sync = summary["stage_render_s"]["sync"]
-    render_overlap = summary["stage_render_s"]["overlap"]
     aa_span = wall_sync["span"] if wall_sync else None
     gain = None
     if wall_sync and wall_overlap:
         gain = round(wall_sync["p50"] - wall_overlap["p50"], 4)
-    render_gain = None
-    if render_sync and render_overlap:
-        render_gain = round(render_sync["p50"] - render_overlap["p50"], 4)
     return {
         "metrics": summary,
         "wall_p50_gain_s": gain,
-        "render_p50_gain_s": render_gain,
         "sync_wall_p50_span_s": aa_span,
         "overlap_gain_exceeds_sync_span": bool(
             gain is not None and aa_span is not None and gain > aa_span),
@@ -317,13 +345,16 @@ def collect_timing_metrics(records):
 
 def execute_course(course, out_dir, *, rounds, blender, correctness_only=False):
     course_dir = out_dir / course
+    course_dir.mkdir(parents=True, exist_ok=True)
+    print(f"[overlap-verify] {course}: preparing frozen snapshot", flush=True)
+    snapshot = prepare_snapshot(course, course_dir, blender=blender)
+    frozen_dir = course_dir / "frozen"
     correctness = {}
     for arm in ARMS:
         run_dir = course_dir / "correctness" / arm
         run_dir.mkdir(parents=True, exist_ok=True)
         hash_path = run_dir / "raw-frames.sha256"
-        record = run_build(course, arm, run_dir, blender=blender,
-                           frame_hashes_file=hash_path, copy_outputs=True)
+        record = run_render(course, arm, run_dir, frozen_dir, frame_hashes_file=hash_path)
         record["raw_frames_file"] = str(hash_path.relative_to(out_dir))
         correctness[arm] = record
     base_hashes = read_frame_hashes(out_dir / correctness["sync"]["raw_frames_file"])
@@ -334,48 +365,51 @@ def execute_course(course, out_dir, *, rounds, blender, correctness_only=False):
         if left != right:
             raw_first_diff = index
             break
-    network_checks = {}
+    media_checks = {}
     media_arrays = {}
     for arm in ARMS:
-        for media in ("lesson.mp4", "silent.mp4"):
-            path = course_dir / "correctness" / arm / media
-            summary, arrays = probe_media(path)
-            network_checks.setdefault(arm, {})[media] = summary
-            media_arrays.setdefault(arm, {})[media] = arrays
+        run_dir = course_dir / "correctness" / arm
+        for name, media in (("lesson.mp4", run_dir / "output" / course / "lesson.mp4"),
+                            ("silent.mp4", run_dir / "silent.mp4")):
+            summary, arrays = probe_media(media)
+            media_checks.setdefault(arm, {})[name] = summary
+            media_arrays.setdefault(arm, {})[name] = arrays
     lesson_compare = compare_media(
-        network_checks["sync"]["lesson.mp4"], media_arrays["sync"]["lesson.mp4"],
-        network_checks["overlap"]["lesson.mp4"], media_arrays["overlap"]["lesson.mp4"])
+        media_checks["sync"]["lesson.mp4"], media_arrays["sync"]["lesson.mp4"],
+        media_checks["overlap"]["lesson.mp4"], media_arrays["overlap"]["lesson.mp4"])
     silent_compare = compare_media(
-        network_checks["sync"]["silent.mp4"], media_arrays["sync"]["silent.mp4"],
-        network_checks["overlap"]["silent.mp4"], media_arrays["overlap"]["silent.mp4"])
+        media_checks["sync"]["silent.mp4"], media_arrays["sync"]["silent.mp4"],
+        media_checks["overlap"]["silent.mp4"], media_arrays["overlap"]["silent.mp4"])
     raw_trace_sync = hashlib.sha256("\n".join(base_hashes).encode("ascii")).hexdigest()
     raw_trace_overlap = hashlib.sha256("\n".join(overlap_hashes).encode("ascii")).hexdigest()
     cue_sync = correctness["sync"]["render_stats"].get("cue_sha256")
     cue_overlap = correctness["overlap"]["render_stats"].get("cue_sha256")
-    silent_frame_trace_equal = (
+    silent_matches_lesson = (
         media_arrays["overlap"]["silent.mp4"]["video_frame_trace_sha256"]
-        == media_arrays["overlap"]["lesson.mp4"]["video_frame_trace_sha256"])
+        == media_arrays["overlap"]["lesson.mp4"]["video_frame_trace_sha256"]
+        and media_arrays["sync"]["silent.mp4"]["video_frame_trace_sha256"]
+        == media_arrays["sync"]["lesson.mp4"]["video_frame_trace_sha256"])
+    raw_matches_encoded = len(base_hashes) == lesson_compare["video_frame_count"]
+    stats_trace_matches = (
+        correctness["sync"]["render_stats"].get("raw_trace_sha256") == raw_trace_sync
+        and correctness["overlap"]["render_stats"].get("raw_trace_sha256") == raw_trace_overlap)
     checks = {
         "raw_rgb_frame_count_equal": len(base_hashes) == len(overlap_hashes),
         "raw_rgb_frame_count": len(base_hashes),
         "raw_rgb_frames_identical": raw_frame_equal,
         "raw_rgb_trace_sha256": {"sync": raw_trace_sync, "overlap": raw_trace_overlap},
         "raw_rgb_first_difference": raw_first_diff,
+        "raw_rgb_count_matches_encoded_video": raw_matches_encoded,
+        "raw_render_trace_sha256_matches_stats": stats_trace_matches,
         "cue_wav_identical": bool(cue_sync and cue_sync == cue_overlap),
         "cue_wav_sha256": {"sync": cue_sync, "overlap": cue_overlap},
         "lesson": lesson_compare,
         "silent": silent_compare,
-        "silent_video_matches_lesson_video_in_overlap": silent_frame_trace_equal,
+        "silent_video_matches_lesson_video": silent_matches_lesson,
     }
-    raw_matches_encoded = len(base_hashes) == lesson_compare["video_frame_count"]
-    checks["raw_rgb_count_matches_encoded_video"] = raw_matches_encoded
-    checks["raw_render_trace_sha256_matches_stats"] = (
-        correctness["sync"]["render_stats"].get("raw_trace_sha256") == raw_trace_sync
-        and correctness["overlap"]["render_stats"].get("raw_trace_sha256") == raw_trace_overlap)
     equivalent = bool(
         raw_frame_equal and len(base_hashes) == len(overlap_hashes)
-        and raw_matches_encoded
-        and checks["raw_render_trace_sha256_matches_stats"]
+        and raw_matches_encoded and stats_trace_matches
         and cue_sync and cue_sync == cue_overlap
         and lesson_compare["video_frames_equal"]
         and lesson_compare["video_timestamps_equal"]
@@ -388,18 +422,19 @@ def execute_course(course, out_dir, *, rounds, blender, correctness_only=False):
         and silent_compare["video_timestamps_equal"]
         and silent_compare["streams_equal"]
         and silent_compare["durations_equal"]
-        and silent_frame_trace_equal
+        and silent_matches_lesson
     )
     timing_records = []
     sequence = [] if correctness_only else arm_sequence(rounds)
     for index, arm in enumerate(sequence):
         run_dir = course_dir / "timing" / f"{index + 1:02d}-{arm}"
-        record = run_build(course, arm, run_dir, blender=blender)
+        record = run_render(course, arm, run_dir, frozen_dir)
         record["sequence_index"] = index + 1
         timing_records.append(record)
     timing = collect_timing_metrics(timing_records)
     return {
         "course": course,
+        "snapshot": snapshot,
         "correctness": {
             "equivalent": equivalent,
             "checks": checks,
@@ -415,7 +450,6 @@ def execute_course(course, out_dir, *, rounds, blender, correctness_only=False):
 
 def environment_identity(blender):
     import platform
-    sys.path.insert(0, str(ROOT / "scripts"))
     sys.path.insert(0, str(ROOT / "engine"))
     def version(command, pattern):
         try:
@@ -424,12 +458,6 @@ def environment_identity(blender):
             return match.group(1) if match else out.splitlines()[0] if out.splitlines() else None
         except Exception:
             return None
-    try:
-        from build_identity import digest, engine_hashes
-        engine_sha = hashlib.sha256(json.dumps(engine_hashes(ROOT / "engine"),
-                                               sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    except Exception:
-        engine_sha = None
     try:
         commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
                                 capture_output=True, text=True, check=True).stdout.strip()
@@ -442,7 +470,6 @@ def environment_identity(blender):
         "cpu_count": os.cpu_count(),
         "blender": version([str(blender or shutil.which("blender")), "--version"], r"Blender\s+([^\s]+)"),
         "ffmpeg": version(["ffmpeg", "-version"], r"ffmpeg version\s+(\S+)"),
-        "engine_sha256": engine_sha,
         "env": {key: os.environ.get(key) for key in (
             "LP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS",
             "MOTION_STUDIO_GL_BACKEND", "EGL_PLATFORM", "LIBGL_ALWAYS_SOFTWARE")},
@@ -488,7 +515,7 @@ def main(argv=None):
     parser.add_argument("--allow-existing", action="store_true",
                         help="write into an existing non-empty out-dir")
     parser.add_argument("--correctness-only", action="store_true",
-                        help="run only the two hashed correctness builds (no timing batch)")
+                        help="run only the two hashed correctness renders (no timing batch)")
     args = parser.parse_args(argv)
     courses = args.courses or ["goblet", "cup", "skirt"]
     for course in courses:
@@ -506,7 +533,8 @@ def main(argv=None):
         "courses": [],
     }
     for course in courses:
-        print(f"[overlap-verify] {course}: correctness + {args.rounds} timing runs", flush=True)
+        mode = "correctness" if args.correctness_only else f"correctness + {args.rounds} timing runs"
+        print(f"[overlap-verify] {course}: {mode}", flush=True)
         result = execute_course(course, out_dir, rounds=args.rounds, blender=args.blender,
                                 correctness_only=args.correctness_only)
         report["courses"].append(result)

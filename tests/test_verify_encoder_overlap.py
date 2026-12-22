@@ -28,16 +28,11 @@ class VerifyEncoderOverlapTest(unittest.TestCase):
         self.assertEqual(summary["span"], 4.0)
         self.assertIsNone(verify.summarize([]))
 
-    def test_parse_stage_and_render_stats(self):
+    def test_parse_render_stats(self):
         log = (
-            "[studio] render: start\n"
-            "[studio] blender-export: done in 1.25s\n"
+            "[render] 3/3 frames fed\n"
             "[render-stats] {\"frames\": 3, \"frame_s\": 0.5}\n"
-            "[studio] render: done in 4.50s\n"
         )
-        stages = verify.parse_stages(log)
-        self.assertEqual(stages["blender-export"], {"seconds": 1.25, "status": "done"})
-        self.assertEqual(stages["render"]["seconds"], 4.5)
         self.assertEqual(verify.parse_render_stats(log), {"frames": 3, "frame_s": 0.5})
         self.assertIsNone(verify.parse_render_stats("no stats"))
 
@@ -64,7 +59,6 @@ class VerifyEncoderOverlapTest(unittest.TestCase):
         def record(arm, wall):
             return {
                 "arm": arm, "wall_s": wall, "child_cpu_s": wall * 0.8,
-                "stages": {"render": {"seconds": wall * 0.9, "status": "done"}},
                 "render_stats": {"frame_s": wall * 0.7, "pipe_write_s": 0.1,
                                  "pipe_wait_s": 0.05 if arm == "overlap" else None},
             }
@@ -72,8 +66,8 @@ class VerifyEncoderOverlapTest(unittest.TestCase):
                    record("overlap", 9.4), record("sync", 10.6)]
         timing = verify.collect_timing_metrics(records)
         self.assertEqual(set(timing["metrics"]), {
-            "wall_s", "child_cpu_s", "stage_render_s", "frame_s", "rgb_bytes_s",
-            "pipe_write_s", "pipe_wait_s", "encoder_drain_s", "raw_hash_s"})
+            "wall_s", "child_cpu_s", "frame_s", "rgb_bytes_s",
+            "pipe_write_s", "pipe_wait_s", "encoder_drain_s", "silent_remux_s"})
         self.assertEqual(timing["metrics"]["wall_s"]["sync"]["p50"], 10.3)
         self.assertEqual(timing["metrics"]["wall_s"]["overlap"]["p50"], 9.2)
         self.assertAlmostEqual(timing["wall_p50_gain_s"], 1.1)
