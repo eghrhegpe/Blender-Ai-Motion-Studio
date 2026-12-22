@@ -1,5 +1,5 @@
 """Runner coverage without Blender: inject results at the suite boundary."""
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
 import sys
@@ -65,3 +65,38 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(calls[-1], ("test_native_replay.py", True))
         self.assertIn("SKIP  browser smoke", out)
         self.assertIn("Stopped at the first failure", out)
+
+    def test_fast_gate_runs_only_docs_site_and_units_without_probing_blender(self):
+        calls = []
+
+        def run(label, command, cwd=run_tests.ROOT, required=True):
+            calls.append((label, required))
+            return True
+
+        out = StringIO()
+        with (patch.object(sys, "argv", ["run_tests.py", "--fast"]),
+              patch.object(run_tests, "find_blender", side_effect=AssertionError("fast gate must not probe Blender")),
+              patch.object(run_tests, "browser_launch_options", side_effect=AssertionError("fast gate must not probe browsers")),
+              patch.object(run_tests, "run", side_effect=run),
+              redirect_stdout(out)):
+            rc = run_tests.main()
+        self.assertEqual(rc, 0)
+        self.assertEqual(calls, [("test_docs.py", True), ("test_site_build.py", True), ("unit tests", True)])
+        self.assertIn("Fast gate", out.getvalue())
+        self.assertNotIn("Blender:", out.getvalue())
+
+    def test_fast_gate_is_blocking_and_keep_going_keeps_failure_visible(self):
+        rc, calls, out = self.exercise(("--fast",), {"test_site_build.py"})
+        self.assertEqual(rc, 1)
+        self.assertEqual(calls, [("test_docs.py", True), ("test_site_build.py", True)])
+        self.assertIn("FAIL  test_site_build.py", out)
+        rc, calls, out = self.exercise(("--fast", "--keep-going"), {"test_site_build.py"})
+        self.assertEqual(rc, 1)
+        self.assertEqual(calls, [("test_docs.py", True), ("test_site_build.py", True), ("unit tests", True)])
+        self.assertIn("PASS  unit tests", out)
+
+    def test_fast_gate_rejects_opt_in_suites(self):
+        for flag in ("--browser", "--full", "--share", "--research", "--all"):
+            with self.subTest(flag=flag):
+                with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
+                    self.exercise(("--fast", flag))

@@ -85,7 +85,7 @@ python scripts/release_check.py --strict        # 有任何课程没有可复用
 3. **不追移动的上游。** 需要发布时，在发版那一刻用 workflow_dispatch 构建固定提交；`studio.py pack` 会拒绝过期回执，避免把旧产物贴上新版本号。上游之后继续前进属于下一版（新版本号）的事。
 4. **发版与合成分离。** 版本化目录 `releases/<id>-V<n>/` 与 Release tag `course-<id>-V<n>` 都不可覆盖；输入变了就发新版本，不改写旧版本。
 5. **并发串行化。** 同一课程的工作流用 `concurrency: course-release-<course>` 排队；`releases.index.json` 的提交用“reset 到 origin/master + 重新生成 + 推送重试”，并发注册不会产生合并冲突。同一课程本机构建另有 `build/<id>/.lock` 文件锁。
-6. **门禁分级。** 秒级契约测试（`tests/test_docs.py`、`tests/test_site_build.py`、`tests/test_release_check.py`、`tests/test_releases_index.py`）随每次 rebase/推送跑；重的 Blender 构建与渲染只在发版节点跑。
+6. **门禁分级。** `.github/workflows/ci.yml` 在 PR 和推送 `master` 时自动跑 `python run_tests.py --fast`：文档、静态站契约与纯 Python 单元测试（含布局、发布清单、只读检查），约 20–30 秒、不需要 Blender/浏览器/性能探针；新增纯 Python 检查放进 `run_tests.py` 的 `unit tests` 即可继承，不另写一份列表。重的 Blender/浏览器套件保留在本地完整回归与发版节点；Pages 工作流仍保留自己的秒级结构检查后再部署。
 
 ## 自托管 runner 一次性准备
 
