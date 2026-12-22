@@ -97,7 +97,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 - `scripts/course_artifacts.py verify` 只读复核；`--strict` 有非 ready 即退出 1。`site_build.py --release-assets` 读取该清单驱动镜像，不需要 `releases.index.json` 有对应条目，也不会伪造 Release 下载链接。
 - 同一课程存在多条产物时取最新版本；与 `releases.index.json` 同时存在时按版本号取新（Release 发布更高版本后 Pages 自动切换），同版本仍以 Pages 产物为准。
 - `scripts/course_artifacts.py record --course <id> --version <V> --folder <构建产物目录>` 从本地构建目录读取 `index.html` / `lesson.mp4` / 可选 `cover.jpg`，计算 SHA-256 与字节数并确定性写回 `artifacts.index.json`（同课程同版本替换、其它条目保留、排序稳定；缺必需文件/空文件/非法 id 直接报错）。`.github/workflows/course-artifacts.yml`（自托管 runner，手动触发）把它串成在线发布流水线：`studio.py build` → 把三个 viewer 文件推到 `ci-artifacts` 分支的 `course-<id>-<version>/` → `record` 更新清单 → Pages 自动重建；不依赖 GitHub Release。
-- 线上 Goblet 真实浏览器验收由 `tools/verify_goblet_online.py`（Playwright）完成：默认打线上 Pages 的 `practice/goblet/index.html`，在 390 / 420 / 1280 检查无横向溢出、视频 1440×810 / 103.2 s、Range 206、三维 canvas 像素方差、时间线滑块、下一步/上一步/播放/逐帧、移动端控件不出屏，并检查 首页→跟练、跟练中心→跟练、课程页→跟练 三条学习闭环链接；CDN 503 或 seek 卡顿会整视口重试最多 3 次。证据截图见 `docs/media/evidence/goblet-online-{390,420,1280}.webp`。
+- 线上 Goblet 真实浏览器验收由 `tools/verify_goblet_online.py`（Playwright）完成：默认打线上 Pages 的 `practice/goblet/index.html`，在 390 / 420 / 1280 检查无横向溢出、视频 1440×810 / 103.2 s、Range 206、三维 canvas 像素方差、时间线滑块、下一步/上一步/播放/逐帧、移动端控件不出屏，并检查 首页→跟练、跟练中心→跟练、课程页→跟练、课程页→作品任务（学习方法/目标/检查条件）、作品实践→Goblet 任务 五条学习闭环链接；CDN 503 或 seek 卡顿会整视口重试最多 3 次。证据截图见 `docs/media/evidence/goblet-online-{390,420,1280}.webp`。
 - 缓存（`actions/cache` 保存 `release-assets/`）只是加速：键随 `artifacts.index.json` 哈希变化，命中后仍逐文件校验 SHA-256；损坏或过期时自动回到 `source` 恢复（`ci-artifacts` 回源分支已恢复，可冷回源）；源不可达则生成明确降级页而不阻断其余页面部署。注意当前缓存键是整份 `artifacts.index.json` 的哈希，改动清单任意字符都会让全部课程资产同时失效。
 
 ## 声明文件 `site.json`

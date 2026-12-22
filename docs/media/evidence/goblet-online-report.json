@@ -3,12 +3,14 @@
   "links": {
     "home_links_goblet": true,
     "course_links_viewer": true,
+    "course_links_practice_task": true,
+    "projects_links_goblet_task": true,
     "practice_links_viewer": true,
     "lesson_range_206": true
   },
   "viewports": {
     "390": {
-      "load_ms": 7843,
+      "load_ms": 7524,
       "load_attempts": 1,
       "step_initial": "00",
       "step_after_next": "01",
@@ -57,11 +59,11 @@
         "frame_minus1": true,
         "load_under_15s": true
       },
-      "viewport_attempts": 1
+      "viewport_attempts": 3
     },
     "420": {
-      "load_ms": 4041,
-      "load_attempts": 1,
+      "load_ms": 11363,
+      "load_attempts": 2,
       "step_initial": "00",
       "step_after_next": "01",
       "step_after_second": "02",
@@ -112,8 +114,8 @@
       "viewport_attempts": 1
     },
     "1280": {
-      "load_ms": 3143,
-      "load_attempts": 2,
+      "load_ms": 3666,
+      "load_attempts": 3,
       "step_initial": "00",
       "step_after_next": "01",
       "step_after_second": "02",

@@ -7,7 +7,8 @@ Defaults to the deployed GitHub Pages site, so it checks what a learner actually
   * timeline slider exists and step navigation changes step counter + video time;
   * play() advances the video without errors; +1 / -1 frame moves the video time / frame readout;
   * phone primary controls stay inside the viewport;
-  * learning-loop links exist: home -> practice/goblet, practice centre -> viewer, course -> viewer.
+  * learning-loop links exist: home -> practice/goblet, practice centre -> viewer, course -> viewer,
+    course -> Goblet practice task (method -> goal -> checklist), projects -> Goblet task.
 
 Transient GitHub Pages CDN hiccups (503 or a stalled range seek) retry the whole viewport
 up to 3 times; the report records which attempt produced the result.
@@ -51,6 +52,16 @@ def check_links(base):
     checks["home_links_goblet"] = (status == 200 and 'href="practice/goblet/index.html"' in html)
     status, _, body = http_get(base + "/courses/goblet/index.html")
     checks["course_links_viewer"] = (status == 200 and b'href="../../practice/goblet/index.html"' in body)
+    checks["course_links_practice_task"] = (
+        status == 200 and b'id="practice-task"' in body
+        and b'href="../../projects/index.html#project-goblet-variant"' in body
+        and "学习方法：开放环线塑出脚、梗与杯身".encode() in body)
+    status, _, body = http_get(base + "/courses/goblet/index.html")
+    status2, _, projects_body = http_get(base + "/projects/index.html")
+    checks["projects_links_goblet_task"] = (
+        status2 == 200 and b'id="project-goblet-variant"' in projects_body
+        and "<dt>学习方法</dt>".encode() in projects_body
+        and "看《高脚花器（薄壳版）》如何做 →".encode() in projects_body)
     status, _, body = http_get(base + "/practice/index.html")
     checks["practice_links_viewer"] = (
         status == 200 and (b'href="goblet/index.html"' in body or b'href="practice/goblet/index.html"' in body))
