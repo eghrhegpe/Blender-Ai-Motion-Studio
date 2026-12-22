@@ -82,6 +82,10 @@ class SamplingContractStudyTests(unittest.TestCase):
         self.assertAlmostEqual(good["peak_value_delta_m"], 0.0001, places=4)
         self.assertEqual(good["declared_min_feature_half_width_m"], 0.001)
         self.assertIn("not a mathematical guarantee", good["coverage_scope"])
+        # 10 mm spacing passes the coarse 20 mm rule but not the declared 1 mm scale.
+        self.assertTrue(good["feature_coverage_verified"])
+        self.assertFalse(good["declared_scale_gap_ok"])
+        self.assertFalse(good["declared_scale_verified"])
         missing_key = [z for z in full if abs(z - surface.key_z) > 0.0005]
         bad_key = self.s.coverage_certificate(surface, missing_key, sampled, ref)
         self.assertFalse(bad_key["target_key_anchored"])
@@ -155,14 +159,23 @@ class SamplingContractStudyTests(unittest.TestCase):
         sources = prov["source_hashes"]
         for required in (
             "courses/lathe_intent/variants/sampling_contract_study.py",
+            "courses/lathe_intent/variants/sampling_provenance.py",
             "courses/lathe_intent/variants/lathe_intent.py",
             "courses/lathe_intent/variants/expressiveness_shared.py",
             "courses/goblet/variants/plan_vessel.py",
             "courses/goblet/variants/measure_contracts.py",
             "engine/check.py", "engine/export.py",
+            "engine/scene.py", "engine/theme.py", "engine/teaching_numbers.py",
         ):
             self.assertIn(required, sources)
             self.assertEqual(len(sources[required]), 64)
+        discovery = prov["dependency_discovery"]
+        self.assertIn("static AST", discovery["mode"])
+        self.assertIn("courses/goblet/variants/plan_vessel.py",
+                      {entry["path"] for entry in discovery["dynamic_loads"]})
+        self.assertIn("engine/check.py", discovery["script_references"])
+        self.assertIn("engine/export.py", discovery["script_references"])
+        self.assertTrue(set(discovery["runtime_files_checked"]) <= set(discovery["study_files"]))
         self.assertTrue(any(k.startswith("courses/lathe_intent/intent_") for k in sources))
         self.assertTrue(any(k.endswith("evidence.json") for k in sources))
         prev = {"geometry_check": "OK", "status": {}, "provenance": prov}
@@ -173,7 +186,7 @@ class SamplingContractStudyTests(unittest.TestCase):
             {"geometry_check": "OK", "status": {}}, prov))
         changed = dict(prov)
         changed["source_hashes"] = dict(prov["source_hashes"])
-        changed["source_hashes"]["courses/lathe_intent/variants/lathe_intent.py"] = "0" * 64
+        changed["source_hashes"]["engine/scene.py"] = "0" * 64
         self.assertFalse(self.s.resume_allowed(prev, changed))
         changed_blender = dict(prov, blender_version="Blender other")
         self.assertFalse(self.s.resume_allowed(prev, changed_blender))
@@ -233,6 +246,11 @@ class SamplingContractStudyTests(unittest.TestCase):
             self.assertIsNotNone(cert["peak_location_delta_m"], name)
             self.assertIsNotNone(cert["peak_value_delta_m"], name)
             self.assertEqual(cert["declared_min_feature_half_width_m"], 0.001, name)
+            self.assertIn("declared_scale_verified", cert, name)
+        # Current coarse certificate is 9/9, but 1 mm full-width scale alignment is only 3/9.
+        aligned = sorted(n for n, r in shapes.items()
+                         if r["substep"]["curvature_residual"]["certificate"]["declared_scale_verified"])
+        self.assertEqual(aligned, ["blind_bottom_flare", "blind_upper_waist", "trumpet_lamp"])
         # 0.005 closed is 9/9; 0.001 closed exposes lower_sharp P95 0.0061 > 0.006
         self.assertTrue(all(r["status"]["pressure_0.005_pass"] for r in shapes.values()))
         failed = sorted(n for n, r in shapes.items() if not r["status"]["pressure_0.001_pass"])

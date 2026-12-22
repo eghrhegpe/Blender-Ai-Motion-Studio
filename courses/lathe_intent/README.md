@@ -479,10 +479,11 @@ python3 tests/test_feedback_stability.py
 `variants/sampling_contract_study.py` 从现有 `*evidence*.json` 自动发现九个收敛控制 C 基线（`ring_z_final` / `control_radii_final`），用生产规划器重新生成课程，经真实 Blender 导出两次（首轮冻结契约、次轮最终导出）并运行 `engine/check.py`。九形状全部 **geometry OK 9/9**。
 
 - 复现：`python3 courses/lathe_intent/variants/sampling_contract_study.py --out /tmp/sampling_contract_study.json --workdir /tmp/p0_sampling_contract`；`--no-resume` 强制全量，`--shapes` 只跑子集，`--substep-only` 纯 Python 实验。
-- **研究 provenance（schema 2）**：证据记录 `study_schema`、`source_hashes`（研究脚本、生产采样/规划/测量实现、依赖引擎模块、目标 intent JSON、所选控制 C 基线 JSON）、`planner_hash`、`measurement_hash`、`blender_version`、`sampling_config_hash`、最小声明特征尺度与覆盖范围。只有整份 provenance 完全匹配才允许断点续跑，否则丢弃缓存并重新导出测量。
+- **研究 provenance（schema 2 + 自动依赖闭包）**：`sampling_provenance.py` 从研究入口递归解析静态 `import`，自动纳入仓库内 `.py` 路径字符串引用，显式登记两处 `spec_from_file_location` 动态加载（`plan_vessel.py` / `measure_contracts.py`），并在运行时遍历模块 `__file__` 拒绝未登记依赖。证据记录 `study_schema`、`source_hashes`（自动闭包、目标 intent JSON、所选控制 C 基线 JSON）、`planner_hash`、`measurement_hash`、`blender_version`、`sampling_config_hash`、`dependency_discovery` 与覆盖范围。当前闭包为 28 个代码文件 + 13 个 intent/evidence JSON；旧显式清单遗漏的 `engine/theme.py`、`engine/teaching_numbers.py` 等传递依赖已自动计入。只有整份 provenance 完全匹配才允许断点续跑，否则丢弃缓存并重新导出测量。
 - **覆盖证书**：峰值一致性改为对称判断 `|sampled_max - reference_max| <= 0.0005 m`，同时记录 `reference_worst_z`、`sampled_worst_z`、`reference_peak_bracket_m`（按独立参考峰值位置计算）、`peak_location_delta_m`、`peak_value_delta_m`、`peak_overestimate_m`；参考峰值位置缺失或落在定义域外时 fail-closed。新增“采样异常高估参考值”反事实测试。
+- **声明尺度诊断（非门控）**：证书额外记录 `declared_scale_full_width_m`（当前 `2 × 0.001 m`）、`declared_scale_gap_ok`（参考峰值所在区间宽度 ≤ 声明全宽）、`declared_scale_location_ok`（峰值位置差 ≤ 声明全宽）和 `declared_scale_verified`。这些字段不改写现有 `feature_coverage_verified` 门控，只暴露“当前 20 mm 容差证书是否真的对齐 1 mm 声明尺度”。
 - **几何硬条件**：`compute_status()` 先记 `geometry_verified`，所有 `sampled_pass` / `refined_pass` / `feature_coverage_verified` / `pressure_*_pass` 都必须同时满足几何通过；原始预算/证书结果保留在 `status.measurement` 中，避免把几何失败误报成采样预算失败。
-- **声明边界**：`feature_coverage_verified` 只对已声明的目标特征、独立 0.001 m 闭区间参考和最大间隔 ≤ 0.02 m 生效；当前最小可声明特征半宽为 **0.001 m**（按 0.001 m 参考网格保守声明，更窄特征需要更密参考或额外锚点）。它不是“连续曲面不存在任意更窄缺陷”的数学证明。
+- **声明边界（重要）**：`feature_coverage_verified` 只对已声明的目标特征、独立 0.001 m 闭区间参考和最大间隔 ≤ 0.02 m 生效，**它不建立 1 mm 特征覆盖**。最小声明半宽常量暂保留 `0.001 m` 供诊断字段引用，但本轮反事实实验证明当前 20 mm 峰值容差与 1 mm 声明尺度不匹配；在峰值邻域局部采样未加密前，现有九形状中只有 3/9 满足“峰值邻域区间 ≤ 2 mm”。它不是“连续曲面不存在任意更窄缺陷”的数学证明。
 
 ### 8.1 三种验收状态与九形状结果
 
@@ -517,4 +518,22 @@ python3 tests/test_feedback_stability.py
   - 半宽 4 / 2 / 1 mm：固定 0.001 均捕获，但固定 0.02 对 4 mm 半宽凸起仍为 0；曲率/残差用约 52 点捕获；
   - 半宽 0.6 mm：固定 0.02/0.01/0.005/0.001 与局部自适应全部失败（固定 0.001 最大仅 0.00067 m）；曲率/残差驱动因目标曲率加密恰好布到附近，捕获 0.0068 m，但不构成通用保证；
   - 半宽 0.4 mm：所有策略均未达到 50% 检出阈值。
-- 结论：没有有限黑盒网格能保证发现任意窄的未声明局部缺陷。可靠验收采用“端点闭合 + 目标关键特征/曲率锚点 + 残差/弦差局部细分 + 独立更密参考 + 明确最小可声明特征半宽（当前 0.001 m）”，并把 `sampled_pass`、`refined_pass`、`feature_coverage_verified` 分开报告；生产端点契约已切换，A′ 生产优化仍暂缓。
+- 结论：没有有限黑盒网格能保证发现任意窄的未声明局部缺陷。可靠验收采用“端点闭合 + 目标关键特征/曲率锚点 + 残差/弦差局部细分 + 独立更密参考 + 明确最小可声明特征半宽”，并把 `sampled_pass`、`refined_pass`、`feature_coverage_verified` 分开报告；生产端点契约已切换，A′ 生产优化仍暂缓。
+
+### 8.3 覆盖证书强度反事实实验（不修改生产阈值/旧九形状证据）
+
+独立脚本 `variants/sampling_certificate_counterfactual.py` 在 `drum_vessel` 实际定义域上构造等幅双峰，候选网格锚定在次峰使 `sampled_max == reference_max` 而主峰落在两个采样点之间；扫描半宽 1/2/4 mm、峰间距与局部步长共 144 个 case，并比较 7 种候选规则（完整证据：`variants/sampling_certificate_counterfactual_evidence.json`）：
+
+| 候选规则 | accepted | 主峰漏检（假阳性） |
+| --- | ---: | ---: |
+| 当前规则（20 mm 位置/区间容差） | 144 | 63 |
+| 峰值邻域区间 ≤ 声明全宽（`2w`） | 83 | 6 |
+| 峰值邻域区间 ≤ 声明半宽（`w`） | 73 | **0** |
+| 峰值位置差 ≤ 全宽 | 93 | 18 |
+| 峰值位置差 ≤ 半宽 | 80 | 7 |
+| 全宽组合（区间 + 位置） | 75 | 2 |
+| 半宽组合（区间 + 位置） | 70 | **0** |
+
+- 典型反事实：`w=1 mm`、峰间距 `2 mm`、局部步长 `20 mm` 时，当前证书仍为 `True`，但主峰检出为 `0`；位置误差 `2 mm` 即使满足全宽，局部间距不满足仍会漏掉主峰，说明**只收紧峰值位置容差不够，峰值邻域局部采样间距必须进入尺度判断**。
+- 最坏相位单峰实验：间距等于半宽 `w` 时最坏相位恰好 50% 检出；间距等于全宽 `2w` 时为 0。因而“邻域区间 ≤ 全宽”仍可能有 50% 漏检，只有“≤ 半宽”才能对该余弦剖面保证最坏相位 ≥50%（合成实验范围内）。
+- 对现有九形状证据只读评估：`reference_peak_bracket` 最大 4.495 mm、`peak_location_delta` 最大 1.5 mm。按当前 1 mm 声明半宽，只有 3/9 通过全宽邻域规则；若保持当前自适应网格，保守最小声明半宽至少为 **2.5 mm**（按全宽规则 9/9；精确所需为 4.495/2 = 2.2475 mm）；若要维持 1 mm 声明，需要在参考峰值邻域局部加密到 ≤2 mm 且最好采用全宽组合/半宽规则。本轮**未修改生产证书阈值**，也未把诊断计数伪装成 `feature_coverage_verified` 通过。

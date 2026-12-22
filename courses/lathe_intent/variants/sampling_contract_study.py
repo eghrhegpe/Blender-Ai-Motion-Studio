@@ -48,6 +48,7 @@ for _p in (str(HERE), str(ROOT / "engine")):
         sys.path.insert(0, _p)
 
 import lathe_intent as li  # noqa: E402
+import sampling_provenance as sp  # noqa: E402
 from expressiveness_shared import (  # noqa: E402
     BUDGET,
     RIM_KEY_BUDGET,
@@ -75,31 +76,11 @@ REFERENCE_STEP_M = 0.001
 # Narrower features require a finer declared reference or extra anchors.
 MIN_DECLARED_FEATURE_HALF_WIDTH_M = 0.001
 COVERAGE_SCOPE = (
-    "declared target features with half-width >= 0.001 m and independent "
-    "0.001 m closed reference; not a mathematical guarantee over arbitrary "
-    "narrower or undeclared defects"
-)
-
-PLANNER_FILES = (
-    HERE / "lathe_intent.py",
-    ROOT / "courses/goblet/variants/plan_vessel.py",
-)
-MEASUREMENT_FILES = (
-    HERE / "sampling_contract_study.py",
-    HERE / "lathe_intent.py",
-    HERE / "expressiveness_shared.py",
-    ROOT / "courses/goblet/variants/measure_contracts.py",
-    ROOT / "engine/check.py",
-    ROOT / "engine/export.py",
-    ROOT / "engine/scene.py",
-    ROOT / "engine/mesh_ops.py",
-    ROOT / "engine/snapshot_rows.py",
-    ROOT / "engine/topology_math.py",
-    ROOT / "engine/form_quality.py",
-    ROOT / "engine/film.py",
-    ROOT / "engine/timeline.py",
-    ROOT / "engine/pointer.py",
-    ROOT / "engine/toolchain.py",
+    "provisional target: declared features with half-width >= 0.001 m and "
+    "independent 0.001 m closed reference; current 20 mm peak tolerances do "
+    "not by themselves establish 1 mm coverage (see "
+    "sampling_certificate_counterfactual_evidence.json); not a mathematical "
+    "guarantee over arbitrary narrower or undeclared defects"
 )
 
 
@@ -385,6 +366,16 @@ def coverage_certificate(surface, zs, metrics, ref_metrics, margin=PEAK_CONSISTE
         abs(z - surface.key_z) <= 0.0005 for z in zs)
     max_gap = round(max(gaps), 6) if gaps else 0.0
     max_gap_ok = max_gap <= max_gap_limit + 1e-6
+    declared_full_width = 2.0 * MIN_DECLARED_FEATURE_HALF_WIDTH_M
+    declared_scale_gap_ok = bool(
+        reference_peak_in_domain and reference_bracket is not None
+        and reference_bracket <= declared_full_width + 1e-6)
+    declared_scale_location_ok = bool(
+        peak_location_delta is not None
+        and peak_location_delta <= declared_full_width + 1e-9)
+    declared_scale_verified = bool(
+        endpoint_ok and key_present and max_gap_ok and peak_value_consistent
+        and declared_scale_gap_ok and declared_scale_location_ok)
     return {
         "endpoints_covered": bool(endpoint_ok),
         "target_key_anchored": bool(key_present),
@@ -405,6 +396,10 @@ def coverage_certificate(surface, zs, metrics, ref_metrics, margin=PEAK_CONSISTE
         "peak_location_consistent": bool(peak_location_consistent),
         "peak_consistent": bool(peak_consistent),
         "declared_min_feature_half_width_m": MIN_DECLARED_FEATURE_HALF_WIDTH_M,
+        "declared_scale_full_width_m": declared_full_width,
+        "declared_scale_gap_ok": declared_scale_gap_ok,
+        "declared_scale_location_ok": declared_scale_location_ok,
+        "declared_scale_verified": declared_scale_verified,
         "reference_step_m": REFERENCE_STEP_M,
         "coverage_scope": COVERAGE_SCOPE,
         "feature_coverage_verified": bool(
@@ -563,26 +558,6 @@ def _rel_path(path):
         return str(resolved)
 
 
-def _sha256_file(path):
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def _file_hash_map(paths):
-    out = {}
-    for path in sorted({Path(p).resolve() for p in paths}):
-        out[_rel_path(path)] = _sha256_file(path) if path.is_file() else "MISSING"
-    return out
-
-
-def _combined_hash(paths):
-    payload = json.dumps(_file_hash_map(paths), sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
-
-
 def _blender_version(blender):
     try:
         proc = subprocess.run([str(blender), "--version"], capture_output=True,
@@ -623,22 +598,46 @@ def sampling_config_hash():
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
-def compute_provenance(cases, blender, blender_version_str=None):
-    """Identity for study inputs, target baselines, measurement code and runtime."""
-    source_paths = set(PLANNER_FILES) | set(MEASUREMENT_FILES)
+def compute_provenance(cases, blender, blender_version_str=None, runtime_modules=None):
+    """Identity from auto-discovered dependency closure + inputs + runtime.
+
+    Static imports and local script references are auto-discovered; dynamic
+    ``spec_from_file_location`` loads are explicitly registered; runtime module
+    objects are checked for unregistered repo-local dependencies.  Any closure
+    violation raises ``sampling_provenance.ProvenanceError`` before a study
+    certificate can be written.
+    """
+    if runtime_modules is None:
+        runtime_roots = [module for module in (sys.modules.get(__name__), li)
+                         if module is not None]
+    else:
+        runtime_roots = list(runtime_modules)
+    study_closure = sp.study_dependency_closure(runtime_modules=runtime_roots)
+    planner_closure = sp.planner_dependency_closure()
+    source_hashes = dict(study_closure["source_hashes"])
     for _shape, path in discover_intents().items():
-        source_paths.add(Path(path))
+        source_hashes[_rel_path(path)] = sp.sha256_file(path)
     for entry in cases.values():
-        source_paths.add(HERE / entry["source"])
+        path = HERE / entry["source"]
+        source_hashes[_rel_path(path)] = sp.sha256_file(path) if path.is_file() else "MISSING"
     return {
         "study_schema": STUDY_SCHEMA,
-        "source_hashes": _file_hash_map(source_paths),
-        "planner_hash": _combined_hash(PLANNER_FILES),
-        "measurement_hash": _combined_hash(MEASUREMENT_FILES),
+        "source_hashes": dict(sorted(source_hashes.items())),
+        "planner_hash": sp.closure_hash(planner_closure["source_hashes"]),
+        "measurement_hash": sp.closure_hash(study_closure["source_hashes"]),
         "blender_version": blender_version_str or _blender_version(blender),
         "sampling_config_hash": sampling_config_hash(),
         "min_declared_feature_half_width_m": MIN_DECLARED_FEATURE_HALF_WIDTH_M,
         "coverage_scope": COVERAGE_SCOPE,
+        "dependency_discovery": {
+            "mode": ("static AST imports + local .py script references + "
+                     "registered dynamic loads + runtime module check"),
+            "study_files": study_closure["files"],
+            "planner_files": planner_closure["files"],
+            "dynamic_loads": study_closure["dynamic_loads"],
+            "script_references": study_closure["script_references"],
+            "runtime_files_checked": study_closure["runtime_files"],
+        },
     }
 
 
