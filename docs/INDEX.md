@@ -57,6 +57,7 @@
 | [CLOUD_DEV.md](CLOUD_DEV.md) | 云主机交接快照 | 固定路径、SSH 密钥、已装工具、常用命令、环境变量与迁移记录 |
 | [SITE.md](SITE.md) | 当前手册 | 静态站生成、文档白名单、导航与发布流程 |
 | [RELEASE-CI.md](RELEASE-CI.md) | 当前手册 | 线上课程构建与发布：自托管 runner、Release 资产、`releases.index.json` 与不重建判据 |
+| [LEARNING-SITE.md](LEARNING-SITE.md) | 当前手册 | 教学门户综合设计：六入口信息架构、页面规格、视觉 token、数据契约与存储/缓存分层 |
 
 ## 维护约定
 
