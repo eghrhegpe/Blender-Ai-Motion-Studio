@@ -66,7 +66,7 @@ for i,st in enumerate(S):
  elif op in ('TOR','RAD'):
   if op=='RAD':
    prev=obs.pop();prior=prev.name;bpy.data.objects.remove(prev,do_unlink=True)
-  ops.mesh.primitive_torus_add(major_radius=1,minor_radius=.2 if op=='RAD' else .25)
+  ops.mesh.primitive_torus_add(major_radius=1,minor_radius=(float(args[0]) if args else .2) if op=='RAD' else .25)
   for p in bpy.context.object.data.polygons:p.use_smooth=True
 
  elif op=='EXIT':ops.object.mode_set(mode='OBJECT')

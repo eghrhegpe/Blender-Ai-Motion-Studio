@@ -203,5 +203,5 @@ if __name__=='__main__':
      output_size=[1440,810],frames=sizes),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
   raise SystemExit(0)
  if times==['samples']:
-  times=[1,*[at[i]+lengths[i]-.6 for i in range(len(S))],last+1]
+  times=[1,*[at[i]+(max(lengths[i]-.6,.5) if S[i].get('view') else lengths[i]-.6) for i in range(len(S))],last+1]
  for j,t in enumerate(times):shot(float(t)).resize((864,486)).save(f'frame-{j:02}.png')

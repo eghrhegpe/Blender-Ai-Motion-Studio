@@ -42,6 +42,7 @@ DEFAULT_PROBES = {
     "LINKMAT": (["ADD", "LINKMAT"], ["1"]),
     "CUT": (["ADD", "TAB", "ALL", "CUT", "EXIT"], ["1"]),
     "ARRAY": (["ADD", "ARRAY X 2 1"], ["X", "2", "1"]),
+    "RAD": (["TOR", "RAD"], ["0.2"]),
 }
 
 
@@ -137,6 +138,8 @@ class CommandCatalogDriftTest(unittest.TestCase):
             for token in tokens:
                 if token in ("ADD", "TAB", "ALL", "EXIT"):
                     steps.append({"cmd": token, "title": token})
+                elif token in self.steps and token != name:
+                    steps.append(copy.deepcopy(self.steps[token]))
                 else:
                     step = copy.deepcopy(self.steps[name])
                     step["cmd"] = token

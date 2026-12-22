@@ -231,7 +231,8 @@ def _evaluate(i,q,u,surface=True):
      if surface:n=meshes[pk][:,3:6]*(1-us)+n*us
    if op=='RAD':
     center=pos.copy();center[:,2]=0;center/=np.linalg.norm(center,axis=1)[:,None]
-    pos=center+(pos-center)*(1+.25*(1-u))
+    target=float(S[i]['args'][0]) if S[i]['args'] else .2
+    pos=center+(pos-center)*(1+(.25/target-1)*(1-u))
    if op=='CRAD':
     # F9 改半径：从默认半径 1 m 缩到参数值
     pos=pos*(1+(1/float(S[i]['args'][0])-1)*(1-u))

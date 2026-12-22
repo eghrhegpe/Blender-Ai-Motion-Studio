@@ -100,7 +100,7 @@ def compile_step(row,r):
   raise ValueError('normal_tol requires FACE and a number in (0,1]')
  if row.get('boundary') and op!='LOOP':
   raise ValueError('boundary is only valid on LOOP')
- if op in (*primitives,*(k for k in presets if k!='CUT')) and args:raise ValueError('invalid command or arguments: '+cmd)
+ if op in (*primitives,*(k for k in presets if k not in ('CUT','RAD'))) and args:raise ValueError('invalid command or arguments: '+cmd)
  if op=='CUT':
   explicit=bool(args)
   n=args[0] if args else str(row.get('cuts',1))
@@ -117,6 +117,12 @@ def compile_step(row,r):
  elif op in primitives:
   keys=['Shift+A','网格',primitives[op]]
   hints=hints or ['打开添加菜单','展开网格','选'+primitives[op]]
+ elif op=='RAD':
+  radius=args[0] if args else '0.2'
+  if len(args)>1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',radius) or float(radius)<=0:raise ValueError('invalid command or arguments: '+cmd)
+  args=[radius]
+  keys=['F9','次半径',radius,'Enter']
+  hints=hints or ['调整上一步操作','点选次半径数值框','输入 '+radius+' 米','确认']
  elif op in presets:
   keys=presets[op][0].split()
   hints=hints or presets[op][1]
@@ -301,7 +307,9 @@ def compile_step(row,r):
    hints=hints or ['开启比例编辑','移动选中顶点','沿 '+args[0]+' 轴',('上移 ' if float(args[1])>0 else '下移 ')+str(abs(float(args[1])))+' 米','确认']
  else:raise ValueError('invalid command or arguments: '+cmd)
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
- return dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=title,op=op,args=args,hints=hints,narration=narration,linked=linked,name=row.get('object',''),chapter=r,view=row.get("view"))
+ view=row.get('view')
+ if view is None and op in ('TOP','FRONT'):view=[0,90] if op=='TOP' else [0,0]
+ return dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=title,op=op,args=args,hints=hints,narration=narration,linked=linked,name=row.get('object',''),chapter=r,view=view)
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
  "ARRAY":3.2,"PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"PICK":2.4,"WIRE":3.2,
  "TS":2.8,"CREASE":2.8,"PG":3.4,"RING":2.6,"FLOOP":2.6,"FADD":2.6,"DUPE":2.8,"SEP":3.8,

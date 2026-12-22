@@ -7,22 +7,23 @@
 
 ## 通用口径
 
-- 每步必需 `cmd` 与 `title`；可选 `object`（命名新物体）、`hints`（条数等于按键行数）、`narration`、`view`、`expect`（见各命令末列）。
+- 每步必需 `cmd` 与 `title`；可选 `object`（命名新物体）、`hints`（条数等于按键行数）、`narration`、`view`（`[方位角,俯角]`，如俯视 `[0,90]`、正视 `[0,0]`）、`expect`（见各命令末列）。
 - 选择器 `near` 一律是当前网格局部包围盒归一化坐标 `[-1,1]`（最小 / 居中 / 最大 = -1 / 0 / 1）；`VERT` / `EDGE` / `FACE` 的 `near` 可写多目标数组做 Shift 加选。
 - 编辑命令夹在 `TAB` 与 `EXIT` 之间；`G` / `S` / `R` / `TOP` / `FRONT` / `MAT` / `PIVOT` 两种模式都可用；其余模式看下表。
-- 顶层可选：`cursor`（初始 3D 游标，默认原点）、`materials`（≤8 个 `{name,color}`）、`colors`、`view`、`hero`、`color`、`material`（`satin` / `glaze` / `fabric`）。
-- 章节级 `expect` 以物体名为键校验求值网格：`size`、`center`、`tol`、`frame`、`symmetric`、`waist`、`notch`、`modifiers`、`rays`、`topology`、`form`（完整字段见 [COMMANDS.md](COMMANDS.md)）。
+- 顶层可选：`cursor`（初始 3D 游标，默认原点）、`materials`（≤8 个 `{name,color}`）、`colors`、`view`、`hero`、`color`、`material`（`satin` / `glaze` / `fabric`）、`number`（课程编号字符串）、`subtitle` / `closing` / `summary`（片头片尾文字）。
+- 章节级 `expect` 以物体名为键校验求值网格：`size`、`center`、`tol`（默认 0.01 m）、`frame`（先投影到局部正交系，用于旋转后的物体）、`symmetric`（默认误差 0.005 m）、`waist`、`notch`、`modifiers`、`rays`、`topology`、`form`（完整字段与样例见 [COMMANDS.md](COMMANDS.md)）。 旋转 45° 的方块 `size` 会按世界轴包围盒变大，先用 `frame` 或在 `size` 里写包围盒值；`CYL` 的 `vertices` 多边形（如六边形）也按世界轴写 `size`。
+- `catalog-entry.json`（`studio.py new` 生成）：`category` 取 `courses/catalog.json` 的类别 id；`status` 取 `formal` / `baseline` / `experiment`；`hidden: true` 表示不在公开站点展示。
 
 ## 原语
 
 | 命令 | 模式 | 写法 · 默认 | 要点 | 步骤 expect | 例（课程） |
 | --- | --- | --- | --- | --- | --- |
 | `ADD` | 物体 | `ADD`；立方体边长 2 m，中心在原点 | object 字段命名物体；新 ADD 的 2 m 坯体会盖住已有模型，先 G 移到旁边加工再移回 | — | desk, chair |
-| `CYL` | 物体 | `CYL`；半径 1、深 2、32 边，中心在原点 | 步骤字段 vertices 可改边数（非默认边数不自动演示 F9） | — | lamp, cup |
-| `TOR` | 物体 | `TOR`；主半径 1、次半径 0.25，中心在原点 | 紧后可接 RAD 调整次半径 | — | cup |
+| `CYL` | 物体 | `CYL`；半径 1、深 2、32 边，中心在原点 | 步骤字段 vertices 可改边数（非默认边数不自动演示 F9）；vertices=6 时顶点朝 ±Y，X 向宽 2R·cos(π/n) | — | lamp, cup |
+| `TOR` | 物体 | `TOR`；主半径 1、次半径 0.25，中心在原点 | 紧后可接 RAD [半径] 调整次半径（RAD 不能插别的命令） | — | cup |
 | `CIRC` | 物体 | `CIRC`；半径 1、32 顶点的无面线框圆环 | 紧后可接 CRAD；用于线框起形（百褶裙） | — | goblet, paired-support |
 | `PLANE` | 物体 | `PLANE`；2×2 m 平面，中心在原点 | 不能作首步；首步必须是 ADD、CYL、TOR 或 CIRC | — | bow, cable-tray |
-| `RAD` | 物体 | `RAD`；次半径 0.2 m | 必须紧跟 TOR（F9 上一步面板） | — | cup |
+| `RAD` | 物体 | `RAD [半径米]`；不带参数 = 次半径 0.2 m | 必须紧跟 TOR（F9 上一步面板）；可带正数半径，如 RAD 0.015 做细管圆环 | — | cup |
 | `CRAD` | 物体 | `CRAD <半径米>`；无（必填，> 0） | 必须紧跟 CIRC（F9 上一步面板） | — | paired-support, skirt |
 
 ## 变换
@@ -105,5 +106,5 @@
 | `LINKMAT` | 物体 | `LINKMAT [槽号]`；默认 1 | Ctrl+L 关联材质：把当前对象全部分配到指定材质槽 | — | skirt |
 | `PICK` | 物体 | `PICK <物体名>`；无（必填） | 物体模式切换活动物体；后续步骤作用于它 | — | skirt |
 | `WIRE` | 物体 | `WIRE`；— | Shift+Alt+Z 叠加线框检查 | — | cable-tray, paired-support |
-| `TOP` | 两用 | `TOP`；— | 小键盘 . + 7：聚焦并切顶视图（只切视角） | — | paired-support, skirt |
-| `FRONT` | 两用 | `FRONT`；— | 小键盘 1：切正视图检查轮廓（只切视角） | — | cable-tray, paired-support |
+| `TOP` | 两用 | `TOP`；— | 小键盘 . + 7：聚焦并切顶视图；不写 view 时默认 view:[0,90]（俯视） | — | paired-support, skirt |
+| `FRONT` | 两用 | `FRONT`；— | 小键盘 1：切正视图检查轮廓；不写 view 时默认 view:[0,0]（正视） | — | cable-tray, paired-support |

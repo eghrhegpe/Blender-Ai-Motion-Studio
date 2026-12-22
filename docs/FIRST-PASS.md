@@ -22,6 +22,7 @@ python run_tests.py --changed origin/master --plan
 | --- | --- |
 | 原语默认尺寸 | `ADD` 立方体边长 **2 m**（所以 `S X 0.24` 得到宽 0.48 m）；`CYL` 半径 1、深 2；`TOR` 主 1、次 0.25；`CIRC` 半径 1；`PLANE` 2 m |
 | 缩放轴心 | 物体模式 `S/G/R` 以物体原点为准，原点在几何中心：`ADD` 后几何中心在原点，落地要 `G Z 高度/2` |
+| 圆环细管 | `TOR` 主 1、次 0.25；紧接 `RAD [半径]` 改次半径（省略 = 0.2 m，中间不能插别的命令），细管写 `RAD 0.015` 后 `S` 缩外径 |
 | `near` 坐标 | **所有**选择器（`VERT`/`EDGE`/`FACE`/`BOUNDARY`/`CUT`/`LOOP`）统一是局部包围盒归一化 `[-1,1]`。`cup.json` 里 `CUT near [0.382683,-0.92388,0]` 看着像实际坐标，其实是 r=1 圆柱归一化后与坐标重合，不是另一套口径 |
 | 倒角前置 | `BEVEL` 要求单位缩放 → 先 `APPLY`；宽度小于相邻面间距一半 |
 | 复制继承 | `D` 复制整个物体（含已做倒角与修改器）→ **先精修一块再复制**，比逐块精修省一半步骤 |
@@ -32,7 +33,9 @@ python run_tests.py --changed origin/master --plan
 
 | 陷阱 | 做法 |
 | --- | --- |
-| 新 `ADD` 的 2 m 坯体会把已有模型整块盖住 | 先 `G` 移到旁边加工，最后 `G` 移回（`nightstand` 顶板/抽屉、`shelf` 背板先例） |
+| 新 `ADD` 的 2 m 坯体会把已有模型整块盖住 | 创建那一步的单帧遮挡是预期（下一步 `G` 移开即消失）；持续遮挡才处理：先 `G` 移到旁边加工，最后移回（`nightstand`、`shelf` 先例） |
+| `TOP`/`FRONT` 只切轮廓视角 | 不写 `view` 时默认 `[0,90]`（俯视）/ `[0,0]`（正视）；别拿它们当造型验收帧 |
+| `expect` 对不上 | `size`/`center` 默认 `tol` 0.01 m；旋转物体用 `frame` 或写世界轴包围盒；六边形 `CYL` 顶点朝 ±Y |
 | 取景按整体包围盒自动 fit，毫米级细节在整景里极小 | 无法手动局部放大；靠放大镜面板展示，别在 `result` 里承诺「看清倒角」 |
 | `preview` 校验通过不代表教学合格 | **每章至少打开一张 `preview/frame-NN.png`**；遮挡问题只有看图才能发现 |
 
@@ -55,7 +58,7 @@ python run_tests.py --changed origin/master --plan
 - 新课使用本目录内的 `catalog-entry.json`（站点分类、可见状态）及可选 `DOCS.md`（报告、实验及历史说明）；全仓类别、公开站点入口和共享原语仍要共同审核。
 - 课内 Blender 集成门禁确实需要成为默认回归时，在本目录的 `course-gate.json` 声明，例如 `{"gates":[{"test":"test_example.py","domain":"course-example","order":100,"scope":"course","depends_on":[]}]}`。可登记多个独立测试；测试文件放在 `tests/`，使用独一的文件名。测试文件名、路径和依赖域校验，不接受任意命令行。共享渲染证据用 `render-runtime`、直线净空用 `straight-clearance`；蝴蝶结用 `course-bow` 保留三项联跑关系。默认 phase 在基础原语之后、原生回放之前；课内可显式指定 `"phase":"after-native-replay"`，仅影响顺序。多课程耦合、纯 Python 快测与可选研究套件仍由全仓门禁管理。椅子/书架的派生实验还会随原课源文件改动被选中。
 - 起步先执行 `python run_tests.py --changed origin/master --plan` 确认影响范围；`--fast` / `--geometry` 不执行课内 Blender 套件。共同引擎改动仍必须完整验证，不以少跑测试换冲突减少。删除既有课内门禁时，变更计划会列出退出的测试并停止；有意退役须单独评审。CI fast 仍不运行 Blender，新增/改动门禁的集成验证由变更域入口执行。
-- `artifacts.index.json`（Pages 已核验产物）与 `releases.index.json`（历史发布记录）保留各自发布属主，禁止课程作者根据目录存在推断已发布；发布任务按现有远端最新清单重新生成并普通推送。
+- `artifacts.index.json` 与 `releases.index.json` 归发布任务维护，课程作者别手改，也别按目录存在推断已发布。
 
 ## 本轮验证过的命令序列
 

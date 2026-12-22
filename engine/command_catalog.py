@@ -33,15 +33,15 @@ CATALOG = (
     _cmd("ADD", "原语", MODE_OBJECT, "ADD", "立方体边长 2 m，中心在原点",
          "object 字段命名物体；新 ADD 的 2 m 坯体会盖住已有模型，先 G 移到旁边加工再移回"),
     _cmd("CYL", "原语", MODE_OBJECT, "CYL", "半径 1、深 2、32 边，中心在原点",
-         "步骤字段 vertices 可改边数（非默认边数不自动演示 F9）"),
+         "步骤字段 vertices 可改边数（非默认边数不自动演示 F9）；vertices=6 时顶点朝 ±Y，X 向宽 2R·cos(π/n)"),
     _cmd("TOR", "原语", MODE_OBJECT, "TOR", "主半径 1、次半径 0.25，中心在原点",
-         "紧后可接 RAD 调整次半径"),
+         "紧后可接 RAD [半径] 调整次半径（RAD 不能插别的命令）"),
     _cmd("CIRC", "原语", MODE_OBJECT, "CIRC", "半径 1、32 顶点的无面线框圆环",
          "紧后可接 CRAD；用于线框起形（百褶裙）"),
     _cmd("PLANE", "原语", MODE_OBJECT, "PLANE", "2×2 m 平面，中心在原点",
          "不能作首步；首步必须是 ADD、CYL、TOR 或 CIRC"),
-    _cmd("RAD", "原语", MODE_OBJECT, "RAD", "次半径 0.2 m",
-         "必须紧跟 TOR（F9 上一步面板）"),
+    _cmd("RAD", "原语", MODE_OBJECT, "RAD [半径米]", "不带参数 = 次半径 0.2 m",
+         "必须紧跟 TOR（F9 上一步面板）；可带正数半径，如 RAD 0.015 做细管圆环"),
     _cmd("CRAD", "原语", MODE_OBJECT, "CRAD <半径米>", "无（必填，> 0）",
          "必须紧跟 CIRC（F9 上一步面板）"),
 
@@ -168,9 +168,9 @@ CATALOG = (
     _cmd("WIRE", "材质、对象与视图", MODE_OBJECT, "WIRE", "—",
          "Shift+Alt+Z 叠加线框检查"),
     _cmd("TOP", "材质、对象与视图", MODE_BOTH, "TOP", "—",
-         "小键盘 . + 7：聚焦并切顶视图（只切视角）"),
+         "小键盘 . + 7：聚焦并切顶视图；不写 view 时默认 view:[0,90]（俯视）"),
     _cmd("FRONT", "材质、对象与视图", MODE_BOTH, "FRONT", "—",
-         "小键盘 1：切正视图检查轮廓（只切视角）"),
+         "小键盘 1：切正视图检查轮廓；不写 view 时默认 view:[0,0]（正视）"),
 )
 
 BY_NAME = {row["name"]: row for row in CATALOG}

@@ -70,11 +70,13 @@ def render_markdown(examples=None):
         "",
         "## 通用口径",
         "",
-        "- 每步必需 `cmd` 与 `title`；可选 `object`（命名新物体）、`hints`（条数等于按键行数）、`narration`、`view`、`expect`（见各命令末列）。",
+        "- 每步必需 `cmd` 与 `title`；可选 `object`（命名新物体）、`hints`（条数等于按键行数）、`narration`、`view`（`[方位角,俯角]`，如俯视 `[0,90]`、正视 `[0,0]`）、`expect`（见各命令末列）。",
         "- 选择器 `near` 一律是当前网格局部包围盒归一化坐标 `[-1,1]`（最小 / 居中 / 最大 = -1 / 0 / 1）；`VERT` / `EDGE` / `FACE` 的 `near` 可写多目标数组做 Shift 加选。",
         "- 编辑命令夹在 `TAB` 与 `EXIT` 之间；`G` / `S` / `R` / `TOP` / `FRONT` / `MAT` / `PIVOT` 两种模式都可用；其余模式看下表。",
-        "- 顶层可选：`cursor`（初始 3D 游标，默认原点）、`materials`（≤8 个 `{name,color}`）、`colors`、`view`、`hero`、`color`、`material`（`satin` / `glaze` / `fabric`）。",
-        "- 章节级 `expect` 以物体名为键校验求值网格：`size`、`center`、`tol`、`frame`、`symmetric`、`waist`、`notch`、`modifiers`、`rays`、`topology`、`form`（完整字段见 [COMMANDS.md](COMMANDS.md)）。",
+        "- 顶层可选：`cursor`（初始 3D 游标，默认原点）、`materials`（≤8 个 `{name,color}`）、`colors`、`view`、`hero`、`color`、`material`（`satin` / `glaze` / `fabric`）、`number`（课程编号字符串）、`subtitle` / `closing` / `summary`（片头片尾文字）。",
+        "- 章节级 `expect` 以物体名为键校验求值网格：`size`、`center`、`tol`（默认 0.01 m）、`frame`（先投影到局部正交系，用于旋转后的物体）、`symmetric`（默认误差 0.005 m）、`waist`、`notch`、`modifiers`、`rays`、`topology`、`form`（完整字段与样例见 [COMMANDS.md](COMMANDS.md)）。"
+        " 旋转 45° 的方块 `size` 会按世界轴包围盒变大，先用 `frame` 或在 `size` 里写包围盒值；`CYL` 的 `vertices` 多边形（如六边形）也按世界轴写 `size`。",
+        "- `catalog-entry.json`（`studio.py new` 生成）：`category` 取 `courses/catalog.json` 的类别 id；`status` 取 `formal` / `baseline` / `experiment`；`hidden: true` 表示不在公开站点展示。",
         "",
     ]
     for group, rows in catalog.grouped():
