@@ -173,6 +173,7 @@ def extract_legacy_data(html, course_steps=None):
             raise ValueError(f"legacy step {index + 1} is outside the chapter list")
         keys = raw["keys"]
         hints = []
+        narration = ""
         if course_steps is not None:
             if index >= len(course_steps):
                 raise ValueError(f"course source has fewer than {len(parser.steps)} steps")
@@ -181,7 +182,8 @@ def extract_legacy_data(html, course_steps=None):
             if source["title"] != raw["title"] or expected_keys != keys or source["chapter"] != chapter:
                 raise ValueError(f"published step {index + 1} does not match the supplied course source")
             hints = [str(hint) for hint in (source.get("hints") or [])]
-        steps.append({
+            narration = str(source.get("narration") or "")
+        entry = {
             "index": index,
             "chapter": chapter,
             "title": raw["title"],
@@ -189,7 +191,16 @@ def extract_legacy_data(html, course_steps=None):
             "hints": hints,
             "at": raw["at"],
             "d": raw["d"],
-        })
+        }
+        if narration:
+            entry["narration"] = narration
+        steps.append(entry)
+    # Latest-player shells read step metadata from the geometry timeline; keep
+    # authored spatial notes there too so split viewers can show hover text.
+    timeline_steps = timeline["steps"]
+    for index, step in enumerate(steps):
+        if step.get("narration"):
+            timeline_steps[index]["narration"] = step["narration"]
     data = {
         "schema": SCHEMA,
         "title": title,
@@ -251,7 +262,8 @@ import scene
 print(json.dumps({
     "chapters": [row["title"] for row in scene.R],
     "steps": [{"chapter": step["chapter"], "title": step["title"],
-               "keys": step["keys"], "hints": step["hints"]} for step in scene.S],
+               "keys": step["keys"], "hints": step["hints"],
+               "narration": step["narration"]} for step in scene.S],
 }, ensure_ascii=False))
 '''
 

@@ -112,6 +112,19 @@ class SplitViewerTests(unittest.TestCase):
             viewer_split.extract_legacy_data(legacy_html(data), stale)
 
 
+    def test_extract_legacy_data_carries_authored_narration_for_latest_player(self):
+        data = lesson_payload()
+        note = "沿 Z 轴抬高圆环，保持底面水平。"
+        steps = data["steps"]
+        legacy = legacy_html(data)
+        source_steps = [dict(s, keys=s["keys"].replace("回车", "Enter")) for s in steps]
+        source_steps[0]["narration"] = note
+        extracted = viewer_split.extract_legacy_data(legacy, source_steps)
+        self.assertEqual(extracted["steps"][0]["narration"], note)
+        self.assertEqual(extracted["geometry"][2]["steps"][0]["narration"], note)
+        self.assertNotIn("narration", extracted["steps"][1])
+        self.assertNotIn("narration", extracted["geometry"][2]["steps"][1])
+
     def test_extract_legacy_preserves_geometry_pool_and_validates_it(self):
         data = lesson_payload()
         points = [[i, i + 1, i + 2] for i in range(120)]
