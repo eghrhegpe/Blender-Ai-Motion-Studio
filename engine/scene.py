@@ -53,6 +53,21 @@ for m in materials:
  if not m.get('name') or not (isinstance(m.get('color'),list) and len(m['color'])==3):raise ValueError('Each material needs a name and color[r,g,b]')
  for k in ('roughness','metallic'):
   if k in m and (isinstance(m[k],bool) or not isinstance(m[k],(int,float)) or not math.isfinite(m[k]) or not 0<=m[k]<=1):raise ValueError('Material '+k+' must be in [0,1]')
+material_names={}
+for idx,m in enumerate(materials):
+ if m['name'] in material_names:raise ValueError('Duplicate material name: '+m['name'])
+ material_names[m['name']]=idx
+def material_ref(token,cmd=''):
+ """Resolve a stable material name or palette index to (slot, name)."""
+ text=str(token)
+ if text.isdigit():
+  slot=int(text)
+ elif text in material_names:
+  slot=material_names[text]
+ else:
+  raise ValueError('invalid command or arguments: '+cmd)
+ if slot<0 or slot>=len(materials):raise ValueError('invalid command or arguments: '+cmd)
+ return slot,materials[slot]['name']
 def compile_step(row,r):
  if not isinstance(row,dict):
   raise ValueError('each step must be an object')
@@ -63,6 +78,7 @@ def compile_step(row,r):
  if not isinstance(title,str) or not title.strip():
   raise ValueError('each step needs a non-empty string "title"')
  op,*args=cmd.split()
+ material_meta=None
  linked=row.get('linked',False)
  if 'linked' in row and (op!='D' or type(linked) is not bool):raise ValueError('linked is only valid on D')
  hints=row.get('hints')
@@ -260,27 +276,28 @@ def compile_step(row,r):
   keys=['Ctrl+E','桥接循环边']
   hints=hints or ['按 Ctrl+E 打开边菜单','选「桥接循环边」，把两组边界环连成连续拓扑']
  elif op=='MAT':
-  if len(args)!=1 or not args[0].isdigit() or int(args[0])>=len(materials):raise ValueError('invalid command or arguments: '+cmd)
-  slot=int(args[0]);name=materials[slot]['name']
+  if len(args)!=1:raise ValueError('invalid command or arguments: '+cmd)
+  slot,name=material_ref(args[0],cmd);args=[str(slot)]
+  material_meta={'name':name,'palette':slot,'slot':slot}
   keys=['材质属性',name,'指定']
-  hints=hints or ['打开材质属性','选「'+name+'」材质槽','点「指定」']
+  hints=hints or ['材质「'+name+'」（槽 '+str(slot)+'）·打开材质属性','选「'+name+'」材质槽','点「指定」']
  elif op in ('MATNEW','MATCOLOR','MATPROP'):
-  if len(args)!=1 or not args[0].isdigit() or int(args[0])>=len(materials):raise ValueError('invalid command or arguments: '+cmd)
-  slot=int(args[0]);name=materials[slot]['name']
-  args=[str(slot)]
+  if len(args)!=1:raise ValueError('invalid command or arguments: '+cmd)
+  slot,name=material_ref(args[0],cmd);args=[str(slot)]
+  material_meta={'name':name,'palette':slot,'slot':slot}
   if op=='MATPROP':
    m=materials[slot]
    if 'roughness' not in m or 'metallic' not in m:raise ValueError('MATPROP needs materials[slot].roughness and metallic')
    rough=f'{float(m["roughness"]):g}';metal=f'{float(m["metallic"]):g}'
    keys=['粗糙度',rough,'金属度',metal,'确认']
-   hints=hints or ['点「粗糙度」数值框','输入 '+rough,'点「金属度」数值框','输入 '+metal,'确认']
+   hints=hints or ['材质「'+name+'」（槽 '+str(slot)+'）·点「粗糙度」数值框','输入 '+rough,'点「金属度」数值框','输入 '+metal,'确认']
   elif op=='MATNEW':
    keys=['材质属性','新建',name]
-   hints=hints or ['打开材质属性','点「新建」','把材质命名为「'+name+'」']
+   hints=hints or ['打开材质属性（槽 '+str(slot)+'）','点「新建」','把材质命名为「'+name+'」']
   else:
    hexcode='#%02X%02X%02X'%tuple(round(max(0,min(1,c))*255) for c in materials[slot]['color'])
    keys=['基础色',hexcode,'确认']
-   hints=hints or ['点「基础色」色块','十六进制输入 '+hexcode,'确认']
+   hints=hints or ['材质「'+name+'」（槽 '+str(slot)+'）·点「基础色」色块','十六进制输入 '+hexcode,'确认']
  elif op=='PICK':
   if len(args)!=1:raise ValueError('invalid command or arguments: '+cmd)
   keys=['选择',args[0]]
@@ -304,12 +321,16 @@ def compile_step(row,r):
    keys=['视图层级',args[0]]
    hints=hints or ['找到细分曲面修改器','视图层级调到 '+args[0]]
   elif op=='LINKMAT':
-   if len(args)>1 or (args and (not args[0].isdigit() or int(args[0])>=len(materials))):raise ValueError('invalid command or arguments: '+cmd)
-   slot=args[0] if args else '1'
-   if int(slot)>=max(1,len(materials)):raise ValueError('invalid command or arguments: '+cmd)
-   args=[slot];name=materials[int(slot)]['name'] if int(slot)<len(materials) else '材质'
+   if len(args)>1:raise ValueError('invalid command or arguments: '+cmd)
+   if args:
+    slot,name=material_ref(args[0],cmd)
+   else:
+    if len(materials)<2:raise ValueError('invalid command or arguments: '+cmd)
+    slot,name=1,materials[1]['name']
+   args=[str(slot)]
+   material_meta={'name':name,'palette':slot,'slot':slot}
    keys=['Ctrl+L','关联材质']
-   hints=hints or ['先选目标物体，再 Shift 加选源物体','把源物体的「'+name+'」共享给目标物体']
+   hints=hints or ['先选目标物体，再 Shift 加选源物体','把源物体的「'+name+'」（槽 '+str(slot)+'）共享给目标物体']
   elif op in ('TS','CREASE'):
    if len(args)!=1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or not 0<=float(args[0])<=1:raise ValueError('invalid command or arguments: '+cmd)
    keys=['Shift+Alt+S' if op=='TS' else 'Shift+E',args[0],'Enter']
@@ -334,7 +355,9 @@ def compile_step(row,r):
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
  view=row.get('view')
  if view is None and op in ('TOP','FRONT'):view=[0,90] if op=='TOP' else [0,0]
- return dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=title,op=op,args=args,hints=hints,narration=narration,linked=linked,name=row.get('object',''),chapter=r,view=view)
+ out=dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=title,op=op,args=args,hints=hints,narration=narration,linked=linked,name=row.get('object',''),chapter=r,view=view)
+ if material_meta is not None:out['material']=material_meta
+ return out
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
  "ARRAY":3.2,"PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"MATPROP":3.2,"PICK":2.4,"WIRE":3.2,
  "TS":2.8,"CREASE":2.8,"PG":3.4,"RING":2.6,"FLOOP":2.6,"FADD":2.6,"DUPE":2.8,"SEP":3.8,

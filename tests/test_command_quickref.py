@@ -103,8 +103,10 @@ class CommandQuickrefTest(unittest.TestCase):
         used = course_verbs()
         for verb in sorted(used):
             self.assertTrue(examples.get(verb), f"{verb} is used by a course but has no example")
-        markdown = quickref.render_markdown(examples)
+        markdown = quickref.render_group("geometry", examples)
         self.assertIn("| `ADD` | 物体 |", markdown)
+        index = quickref.render_markdown(examples)
+        self.assertIn("](commands/geometry.md)", index)
 
     def test_entry_documents_fit_the_read_budget(self):
         quickref_tokens = estimated_tokens(ROOT / "docs" / "COMMAND-QUICKREF.md")

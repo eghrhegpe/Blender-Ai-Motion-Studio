@@ -22,6 +22,23 @@ MODE_BOTH = "两用"
 # Ordered groups used by the rendered quick reference.
 GROUPS = ("原语", "变换", "选择与模式", "编辑", "修改器", "材质配色", "材质、对象与视图")
 
+# Author-facing six-topic layer above the finer internal GROUPS.  A group doc is
+# loaded only when the author knows which capability family the task needs.
+CATEGORIES = (
+    {"id": "geometry", "title": "几何建模", "groups": ("原语", "编辑"),
+     "when": "从空场景起形、挤出/倒角/环切/桥接等几何编辑"},
+    {"id": "materials", "title": "材质编辑", "groups": ("材质配色",),
+     "when": "新建材质、设基础色与粗糙度/金属度、指定材质槽"},
+    {"id": "selection", "title": "选择与变换", "groups": ("变换", "选择与模式"),
+     "when": "选择顶点/边/面，移动旋转缩放与模式切换"},
+    {"id": "modifiers", "title": "修改器", "groups": ("修改器",),
+     "when": "细分、镜像、阵列、实体化、倒角修改器与应用变换"},
+    {"id": "objects", "title": "物体管理", "verbs": ("PICK",),
+     "when": "切换活动物体与多物体流程"},
+    {"id": "inspection", "title": "检查验收", "verbs": ("WIRE", "TOP", "FRONT"),
+     "when": "线框检查、顶视/正视轮廓与验收画面"},
+)
+
 
 def _cmd(name, group, mode, syntax, defaults, note, expect=""):
     return {"name": name, "group": group, "mode": mode, "syntax": syntax,
@@ -159,15 +176,15 @@ CATALOG = (
          "Ctrl+A → 缩放：应用缩放；倒角等修改器前常需要"),
 
     # ------------------------------------------------ 材质配色（新建/设色/指定）
-    _cmd("MATNEW", "材质配色", MODE_BOTH, "MATNEW <槽号>", "槽号必填，< 顶层 materials 数",
+    _cmd("MATNEW", "材质配色", MODE_BOTH, "MATNEW <槽号|材质名>", "槽号或 materials[].name 必填",
          "材质属性→新建→命名 materials[槽号].name；两用；配 MATCOLOR/MATPROP 设色、MAT 指定"),
-    _cmd("MATCOLOR", "材质配色", MODE_BOTH, "MATCOLOR <槽号>", "槽号必填，< 顶层 materials 数",
+    _cmd("MATCOLOR", "材质配色", MODE_BOTH, "MATCOLOR <槽号|材质名>", "槽号或 materials[].name 必填",
          "点「基础色」→Hex `#RRGGBB`（materials[槽号].color 换算）→确认；两用；导出写 Principled 基础色"),
-    _cmd("MATPROP", "材质配色", MODE_BOTH, "MATPROP <槽号>", "槽号必填；materials[槽号] 需含 roughness、metallic（0..1）",
+    _cmd("MATPROP", "材质配色", MODE_BOTH, "MATPROP <槽号|材质名>", "槽号或材质名必填；对应材质需含 roughness、metallic（0..1）",
          "点粗糙度/金属度数值框并输入→确认；两用；导出写 Principled 对应参数"),
-    _cmd("MAT", "材质配色", MODE_BOTH, "MAT <槽号>", "槽号从 0 起，< 顶层 materials 数（最多 8）",
+    _cmd("MAT", "材质配色", MODE_BOTH, "MAT <槽号|材质名>", "槽号从 0 起或写稳定材质名（最多 8）",
          "给选中对象/面指定材质槽"),
-    _cmd("LINKMAT", "材质配色", MODE_OBJECT, "LINKMAT [槽号]", "默认 1",
+    _cmd("LINKMAT", "材质配色", MODE_OBJECT, "LINKMAT [槽号|材质名]", "默认槽 1",
          "Ctrl+L：先选目标再 Shift 加选源（活动物体槽复制给目标）；引擎把当前物体全部面指定到槽 k"),
 
     # ------------------------------------------------------ 材质、对象与视图
@@ -193,3 +210,20 @@ def grouped():
     """Yield (group, rows) in GROUPS order."""
     for group in GROUPS:
         yield group, tuple(row for row in CATALOG if row["group"] == group)
+
+def category_rows(category_id):
+    """Catalog rows belonging to one author-facing CATEGORIES entry, in catalog order."""
+    spec = next((item for item in CATEGORIES if item["id"] == category_id), None)
+    if spec is None:
+        raise KeyError(category_id)
+    groups = set(spec.get("groups", ()))
+    verbs = set(spec.get("verbs", ()))
+    return tuple(row for row in CATALOG if row["group"] in groups or row["name"] in verbs)
+
+
+def category_of(verb):
+    """Return the CATEGORIES entry that owns ``verb`` (or None)."""
+    for item in CATEGORIES:
+        if any(row["name"] == verb for row in category_rows(item["id"])):
+            return item
+    return None

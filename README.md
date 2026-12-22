@@ -82,7 +82,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 ### 写一节课
 
-运行 `python studio.py new block` 可生成 `courses/block/block.json` 骨架和 3 行的 `courses/block/catalog-entry.json`（默认 `furniture` / `experiment` / `hidden`；拒绝覆盖已有目录）。也可以手写：建立 courses/block/block.json，目录名和文件名相同，使用小写英文字母、数字和短横线。保存为 UTF-8。`courses/catalog.json` 仅维护类别定义；先验证再明确决定正式显示状态。写课前只需读三份：[一轮通过的写课要点](docs/FIRST-PASS.md)、[命令速查表](docs/COMMAND-QUICKREF.md)（全部引擎动词的一页表）和一门最接近的课程源；原语默认尺寸（`ADD` 2 m 立方体、`CYL` 半径 1/深 2、`TOR` 主 1/次 0.25、`PLANE` 2×2 m）与 `near` 统一归一化口径见[命令参考](docs/COMMANDS.md)；`preview` 固定输出到 `build/<id>/preview/`，每章至少打开一张帧检查遮挡。下面是可直接运行的完整脚本。
+运行 `python studio.py new block` 可生成 `courses/block/block.json` 骨架和 3 行的 `courses/block/catalog-entry.json`（默认 `furniture` / `experiment` / `hidden`；拒绝覆盖已有目录）。也可以手写：建立 courses/block/block.json，目录名和文件名相同，使用小写英文字母、数字和短横线。保存为 UTF-8。`courses/catalog.json` 仅维护类别定义；先验证再明确决定正式显示状态。写课前先读[一轮通过的写课要点](docs/FIRST-PASS.md)（第一层，约 1.2k tokens）和一门最接近的课程源；命令按主题查[命令速查入口](docs/COMMAND-QUICKREF.md)（第二层），单个命令用 `python3 scripts/command_quickref.py --show <命令>` 查精确契约（第三层）；原语默认尺寸（`ADD` 2 m 立方体、`CYL` 半径 1/深 2、`TOR` 主 1/次 0.25、`PLANE` 2×2 m）与 `near` 统一归一化口径见[命令参考](docs/COMMANDS.md)；`preview` 固定输出到 `build/<id>/preview/`，每章至少打开一张帧检查遮挡。下面是可直接运行的完整脚本。
 
 ~~~json
 {

@@ -59,6 +59,10 @@ def new_course(cid):
         "hero": [-32, 22, 18],
         "color": [0.86, 0.7, 0.5],
         "material": "satin",
+        "materials": [
+            {"name": "未指定", "color": [0.12, 0.17, 0.28]},
+            {"name": "M_Body", "color": [0.45, 0.3, 0.16], "roughness": 0.7, "metallic": 0},
+        ],
         "chapters": [{
             "title": "起形",
             "prep": "空场景，3D 游标在原点，使用米。立方体默认边长 2 米。",
@@ -68,6 +72,10 @@ def new_course(cid):
                 {"cmd": "ADD", "title": "添加方块坯", "object": "主体"},
                 {"cmd": "S Z 0.5", "title": "压薄到 1 米高"},
                 {"cmd": "G Z 0.5", "title": "让底面落地"},
+                {"cmd": "MATNEW M_Body", "title": "新建材质并命名"},
+                {"cmd": "MATCOLOR M_Body", "title": "设置基础色 Hex"},
+                {"cmd": "MATPROP M_Body", "title": "设置粗糙度与金属度"},
+                {"cmd": "MAT M_Body", "title": "把材质指定给主体"},
             ],
         }],
     }
@@ -86,7 +94,8 @@ def new_course(cid):
     print("next: edit the JSON (title, chapters, steps); category/status/hidden live in catalog-entry.json "
           "(default furniture / experiment / hidden)")
     print(f"  python studio.py preview {cid}   # frames -> build/{cid}/preview/, open one per chapter")
-    print("  docs: docs/FIRST-PASS.md + docs/COMMAND-QUICKREF.md + one existing courses/<id>/<id>.json")
+    print("  docs: docs/FIRST-PASS.md + docs/COMMAND-QUICKREF.md; query: "
+          "python3 scripts/command_quickref.py --group materials / --show MATPROP")
 
 
 if args.action == "new":

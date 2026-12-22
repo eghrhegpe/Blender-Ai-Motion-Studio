@@ -2,6 +2,18 @@
 // geometry diff and a visual chapter timeline, all derived from STEP_META + timeline geometry.
 const wbRoot=document.documentElement
 const wbEl=document.getElementById('practiceWorkbench')
+let wbMaterialLab=null
+function wbMaterial(){
+ if(wbMaterialLab)return wbMaterialLab
+ if(typeof motionMatLab==='undefined'||!motionMatLab.mount||typeof wb$!=='function')return null
+ const body=wb$('wbMaterialBody');if(!body)return null
+ const mats=(typeof LESSON_MATERIALS!=='undefined'&&Array.isArray(LESSON_MATERIALS))?LESSON_MATERIALS:[]
+ wbMaterialLab=motionMatLab.mount(body,{materials:mats,stepCount:list.length,stepMaterial:n=>(typeof STEP_META!=='undefined'&&STEP_META[n]&&STEP_META[n].material)||null})
+ const ok=!!(wbMaterialLab&&wbMaterialLab.materials&&wbMaterialLab.materials.length)
+ const block=wb$('wbMaterialBlock');if(block)block.hidden=!ok
+ const state=wb$('wbMaterialState');if(state)state.textContent=ok?'可调':'无材质'
+ return wbMaterialLab
+}
 const wb$=id=>document.getElementById(id)
 const STUDY_MODE_KEY='motion-studio:study-mode',PRACTICE_STEP_KEY='motion-studio:practice-step'
 let practice=null,phaseItems=[],practiceBound=false,wbActivationEpoch=0
@@ -561,6 +573,7 @@ function renderPractice(){
  }
  wbEl.classList.toggle('done',!!finished)
  wbSetupLab()
+ const ml=wbMaterial();if(ml)ml.sync(practice.step)
  wbSyncPhase()
 }
 function wbResetForStep(step){

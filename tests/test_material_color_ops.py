@@ -56,13 +56,13 @@ class MaterialColorOpsTest(unittest.TestCase):
         S = compile_steps(steps)
         self.assertEqual([s["op"] for s in S], ["ADD", "MATNEW", "MATCOLOR", "MATCOLOR", "MATPROP", "MAT"])
         self.assertEqual(S[1]["keys"], "材质属性 → 新建 → M_Skirt_Navy")
-        self.assertEqual(S[1]["hints"], ["打开材质属性", "点「新建」", "把材质命名为「M_Skirt_Navy」"])
+        self.assertEqual(S[1]["hints"], ["打开材质属性（槽 1）", "点「新建」", "把材质命名为「M_Skirt_Navy」"])
         self.assertEqual(S[2]["keys"], "基础色 → #263451 → 确认")
-        self.assertEqual(S[2]["hints"], ["点「基础色」色块", "十六进制输入 #263451", "确认"])
+        self.assertEqual(S[2]["hints"], ["材质「M_Skirt_Navy」（槽 1）·点「基础色」色块", "十六进制输入 #263451", "确认"])
         self.assertEqual(S[3]["keys"], "基础色 → #E8EDF5 → 确认")
         self.assertEqual(S[2]["args"], ["1"])
         self.assertEqual(S[4]["keys"], "粗糙度 → 0.75 → 金属度 → 0 → 确认")
-        self.assertEqual(S[4]["hints"], ["点「粗糙度」数值框", "输入 0.75", "点「金属度」数值框", "输入 0", "确认"])
+        self.assertEqual(S[4]["hints"], ["材质「M_Skirt_Navy」（槽 1）·点「粗糙度」数值框", "输入 0.75", "点「金属度」数值框", "输入 0", "确认"])
         self.assertEqual(S[4]["args"], ["1"])
         self.assertFalse(S[1]["in_edit"])
 
@@ -119,6 +119,30 @@ class MaterialColorOpsTest(unittest.TestCase):
         ])
         self.assertIsInstance(bad, str)
 
+
+    def test_material_names_resolve_to_palette_and_slot(self):
+        steps = [
+            {"cmd": "ADD", "title": "a"},
+            {"cmd": "MATNEW M_Skirt_Navy", "title": "新建"},
+            {"cmd": "MATCOLOR M_Skirt_White", "title": "设色"},
+            {"cmd": "MATPROP M_Skirt_Navy", "title": "设质感"},
+            {"cmd": "MAT M_Skirt_White", "title": "指定"},
+            {"cmd": "LINKMAT M_Skirt_Navy", "title": "关联"},
+        ]
+        S = compile_steps(steps)
+        self.assertEqual([s["args"] for s in S[1:]], [["1"], ["2"], ["1"], ["2"], ["1"]])
+        self.assertEqual(S[1]["material"], {"name": "M_Skirt_Navy", "palette": 1, "slot": 1})
+        self.assertEqual(S[2]["material"], {"name": "M_Skirt_White", "palette": 2, "slot": 2})
+        self.assertIn("槽 1", S[3]["hints"][0])
+        self.assertIn("槽 2", S[4]["hints"][0])
+        unknown = compile_steps([{"cmd": "ADD", "title": "a"}, {"cmd": "MATPROP NoSuch", "title": "x"}])
+        self.assertIsInstance(unknown, str)
+        self.assertIn("invalid command or arguments", unknown)
+        dup = copy.deepcopy(BASE["materials"])
+        dup[2]["name"] = "M_Skirt_Navy"
+        bad = compile_steps([{"cmd": "ADD", "title": "a"}], materials=dup)
+        self.assertIsInstance(bad, str)
+        self.assertIn("Duplicate material name", bad)
 
 if __name__ == "__main__":
     unittest.main()

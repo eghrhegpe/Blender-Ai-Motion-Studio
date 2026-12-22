@@ -86,7 +86,7 @@ class EditorHintsTest(unittest.TestCase):
         link = S[1]
         self.assertEqual(len(link["keys"].split(" → ")), len(link["hints"]))
         self.assertEqual(link["hints"], ["先选目标物体，再 Shift 加选源物体",
-                                         "把源物体的「M_Probe」共享给目标物体"])
+                                         "把源物体的「M_Probe」（槽 1）共享给目标物体"])
         self.assertNotIn("裙", " ".join(link["hints"]))
 
 

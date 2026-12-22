@@ -485,7 +485,7 @@
           "title": "选中裙子主体"
         },
         {
-          "cmd": "MATNEW 1",
+          "cmd": "MATNEW M_Skirt_Navy",
           "title": "新建深蓝材质",
           "view": [
             24,
@@ -493,7 +493,7 @@
           ]
         },
         {
-          "cmd": "MATCOLOR 1",
+          "cmd": "MATCOLOR M_Skirt_Navy",
           "title": "设基础色 #263451",
           "view": [
             24,
@@ -501,7 +501,7 @@
           ]
         },
         {
-          "cmd": "MATPROP 1",
+          "cmd": "MATPROP M_Skirt_Navy",
           "title": "设粗糙度 0.75、金属度 0",
           "view": [
             24,
@@ -517,7 +517,7 @@
           "title": "全选裙身网格"
         },
         {
-          "cmd": "MAT 1",
+          "cmd": "MAT M_Skirt_Navy",
           "title": "指定深蓝材质给裙身",
           "view": [
             24,
@@ -545,7 +545,7 @@
           "title": "裙腰也执行平滑着色"
         },
         {
-          "cmd": "LINKMAT 1",
+          "cmd": "LINKMAT M_Skirt_Navy",
           "title": "Ctrl+L 关联裙身材质",
           "view": [
             24,
@@ -613,7 +613,7 @@
           }
         },
         {
-          "cmd": "MATNEW 2",
+          "cmd": "MATNEW M_Skirt_White",
           "title": "新建白色材质",
           "view": [
             24,
@@ -627,7 +627,7 @@
           "narration": "先加空槽再新建白色材质，不要在已有深蓝槽内直接新建或替换。此时两圈选区保持不变。"
         },
         {
-          "cmd": "MATCOLOR 2",
+          "cmd": "MATCOLOR M_Skirt_White",
           "title": "设基础色 #E8EDF5",
           "view": [
             24,
@@ -635,7 +635,7 @@
           ]
         },
         {
-          "cmd": "MATPROP 2",
+          "cmd": "MATPROP M_Skirt_White",
           "title": "设粗糙度 0.70、金属度 0",
           "view": [
             24,
@@ -643,7 +643,7 @@
           ]
         },
         {
-          "cmd": "MAT 2",
+          "cmd": "MAT M_Skirt_White",
           "title": "指定白色材质给两圈面",
           "view": [
             24,

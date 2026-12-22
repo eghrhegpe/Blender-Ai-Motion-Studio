@@ -137,6 +137,9 @@ def main(argv=None):
     t = time.perf_counter()
     html_text = source_html.read_text(encoding="utf8")
     data = viewer_split.extract_legacy_data(html_text, compiled["steps"])
+    if compiled.get("materials"):
+        data["materials"] = compiled["materials"]
+        viewer_split.validate_lesson_data(data)
     if compiled["chapters"] != data["chapters"]:
         raise ValueError("published chapter titles do not match the supplied course source")
     timings["extract_legacy_data_s"] = round(time.perf_counter() - t, 3)

@@ -39,10 +39,18 @@ const stepCount=ir.steps.length
    '<div class="lab-body"><dl class="lab-stats" id="labTargetStats"></dl><p class="lab-note" id="labTargetNote"></p></div></details>'+
    '<details class="lab-card" id="labTrial" open><summary>参数试验<span class="lab-tag" id="labTrialState"></span></summary>'+
    '<div class="lab-body" id="labTrialBody"></div></details>'+
+   '<details class="lab-card" id="labMaterial" open><summary>材质实验室<span class="lab-tag" id="labMatState"></span></summary>'+
+   '<div class="lab-body" id="labMatBody"></div></details>'+
   '</div>'
  const pair=root.querySelector('.pair')
  if(pair&&pair.nextSibling)root.insertBefore(lab,pair.nextSibling);else root.appendChild(lab)
  const $=id=>lab.querySelector('#'+id)
+ const courseMaterials=(typeof LESSON_MATERIALS!=='undefined'&&Array.isArray(LESSON_MATERIALS))
+  ?LESSON_MATERIALS:((data&&Array.isArray(data.materials))?data.materials:[])
+ const materialLab=(typeof motionMatLab!=='undefined'&&motionMatLab.mount)
+  ?motionMatLab.mount($('labMatBody'),{materials:courseMaterials,stepCount,stepMaterial:n=>(meta[n]&&meta[n].material)||(ir.steps[n]&&ir.steps[n].material)||null})
+  :null
+ $('labMatState').textContent=materialLab&&materialLab.materials&&materialLab.materials.length?'可调':'无材质'
 
  // Current step is read from the shared #progress readout ("03 / 35"); empty = preview.
  function currentStep(){
@@ -234,6 +242,7 @@ const stepCount=ir.steps.length
  function labSync(n){
   current=Number.isInteger(n)?n:-1
   updateNav();renderDiff(current);renderTarget(current);renderTrial(current)
+  if(materialLab)materialLab.sync(current)
  }
  if(typeof window!=='undefined')window.practiceLab={sync:labSync,seek:seekStep,stepCount,ir}
  globalThis.labSync=labSync

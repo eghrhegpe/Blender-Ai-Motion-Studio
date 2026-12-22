@@ -60,6 +60,13 @@ class NewCourseTest(unittest.TestCase):
                                       encoding="utf-8", errors="replace", timeout=30)
             self.assertEqual(compiled.returncode, 0, compiled.stdout)
 
+            skeleton = json.loads((folder / "demo-shelf.json").read_text(encoding="utf-8"))
+            self.assertEqual(skeleton["materials"][1]["name"], "M_Body")
+            self.assertEqual(skeleton["materials"][1]["roughness"], 0.7)
+            commands = [step["cmd"] for step in skeleton["chapters"][0]["steps"]]
+            for expected in ("MATNEW M_Body", "MATCOLOR M_Body", "MATPROP M_Body", "MAT M_Body"):
+                self.assertIn(expected, commands)
+
             # And satisfy the schema-2 sidecar inventory (every source needs one catalog-entry).
             catalog = course_catalog.read(root / "courses")
             self.assertEqual(set(catalog["courses"]), {"demo-shelf"})

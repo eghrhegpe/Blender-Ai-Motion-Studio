@@ -97,6 +97,21 @@ def validate_lesson_data(data):
     total = data.get("total")
     if isinstance(total, bool) or not isinstance(total, (int, float)) or not math.isfinite(total) or total <= 0:
         raise ValueError("lesson data needs a positive total duration")
+    materials = data.get("materials")
+    if materials is not None:
+        if not isinstance(materials, list) or len(materials) > 8:
+            raise ValueError("lesson data materials must be a list of at most 8 entries")
+        for entry in materials:
+            if not isinstance(entry, dict) or not isinstance(entry.get("name"), str) or not entry["name"].strip():
+                raise ValueError("each lesson material needs a name")
+            color = entry.get("color")
+            if not isinstance(color, list) or len(color) != 3 or any(
+                    isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 1 for v in color):
+                raise ValueError(f"lesson material {entry['name']!r} needs color[r,g,b] in [0,1]")
+            for key in ("roughness", "metallic"):
+                if key in entry and (isinstance(entry[key], bool) or not isinstance(entry[key], (int, float))
+                                     or not math.isfinite(entry[key]) or not 0 <= entry[key] <= 1):
+                    raise ValueError(f"lesson material {entry['name']!r} {key} must be in [0,1]")
     geometry = data.get("geometry")
     if not isinstance(geometry, list) or len(geometry) not in (3, 4):
         raise ValueError("lesson data needs geometry=[pieces, frames, timeline] or a packed pool")
@@ -206,6 +221,8 @@ def extract_legacy_data(html, course_steps=None):
         }
         if narration:
             entry["narration"] = narration
+        if course_steps is not None and course_steps[index].get("material"):
+            entry["material"] = course_steps[index]["material"]
         steps.append(entry)
     # Latest-player shells read step metadata from the geometry timeline; keep
     # authored spatial notes there too so split viewers can show hover text.
@@ -294,6 +311,8 @@ def derive_split(course_id, html_text, source_bytes, viewer_base="../_viewer"):
     if compiled["chapters"] != data["chapters"]:
         raise ValueError("published chapter titles do not match the supplied course source")
     data["geometry"] = _pack_geometry(data["geometry"])
+    if compiled.get("materials"):
+        data["materials"] = compiled["materials"]
     try:
         source = json.loads(source_bytes.decode("utf-8-sig"))
         data["contract"] = expect_contract.export_contract(source.get("chapters") or [])
@@ -318,7 +337,10 @@ print(json.dumps({
     "chapters": [row["title"] for row in scene.R],
     "steps": [{"chapter": step["chapter"], "title": step["title"],
                "keys": step["keys"], "hints": step["hints"],
-               "narration": step["narration"]} for step in scene.S],
+               "narration": step["narration"],
+               **({"material": step["material"]} if step.get("material") else {})}
+              for step in scene.S],
+    "materials": [m for m in scene.L.get("materials", []) if isinstance(m, dict)],
 }, ensure_ascii=False))
 '''
 

@@ -37,6 +37,8 @@ SYNTHETIC_STEPS = {
     "MATNEW": {"cmd": "MATNEW 1", "title": "MATNEW"},
     "MATCOLOR": {"cmd": "MATCOLOR 1", "title": "MATCOLOR"},
     "MATPROP": {"cmd": "MATPROP 1", "title": "MATPROP"},
+    "MAT": {"cmd": "MAT 1", "title": "MAT"},
+    "LINKMAT": {"cmd": "LINKMAT 1", "title": "LINKMAT"},
 }
 DEFAULT_PROBES = {
     "BEVEL": (["ADD", "TAB", "ALL", "BEVEL", "EXIT"], ["0.06", "3"]),

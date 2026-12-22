@@ -154,13 +154,14 @@ def viewer_document(*, title, chapters, steps, at, lengths, start_hint, layout_i
     )
 
 def player_runtime_js(*, setup_js, stops_js, total_js, steps_js="[]", chapters_js="[]",
-                      expect_js="({schema:1,supportedTypes:[],chapters:[]})"):
+                      expect_js="({schema:1,supportedTypes:[],chapters:[]})", materials_js="[]"):
     """The single player boot/runtime source shared by monolithic and split viewers."""
     return (
         "let exercise=null\n" + setup_js + "\n" +
         _read("camera.js") + "\n" + _read("assist.js") + "\n" + _read("viewer.js") + "\n"
         "const list=[...document.querySelectorAll('aside button')],a=document.querySelector('aside'),v=document.querySelector('video')\n"
         "const STEP_META=" + steps_js + "\n"
+        "const LESSON_MATERIALS=" + materials_js + "\n"
         "const CHAPTERS=" + chapters_js + "\n"
         "const EXPECT_CONTRACT=" + expect_js + "\n"
         "const stops=" + stops_js + "\n"
@@ -195,7 +196,7 @@ def player_runtime_js(*, setup_js, stops_js, total_js, steps_js="[]", chapters_j
         + _read("moves.js") + "\n" + _read("keyhud.js") + "\n" + _read("practice.js") + "\n"
         "const PRESENTATION_SPEC=" +
         json.dumps(presentation.preferences_config(), ensure_ascii=False, separators=(",", ":")) + "\n"
-        + _read("playback.js") + "\n" + _read("lab.js")
+        + _read("playback.js") + "\n" + _read("matlab.js") + "\n" + _read("lab.js")
     )
 
 
@@ -242,7 +243,8 @@ if(data.preview){try{
              "\nconst VIEWER_CHROME=" + chrome_js + ";\n" + _read("hydrate.js"))
     return "(function(){\n" + player_runtime_js(
         setup_js=setup, stops_js="data.stops", total_js="data.total", steps_js="data.steps",
-        chapters_js="(data.chapters||[])", expect_js="(data.contract||{schema:1,supportedTypes:[],chapters:[]})") + "\n})();\n"
+        chapters_js="(data.chapters||[])", expect_js="(data.contract||{schema:1,supportedTypes:[],chapters:[]})",
+        materials_js="(data.materials||[])") + "\n})();\n"
 
 
 def lesson_data_js(data):

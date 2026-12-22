@@ -31,7 +31,7 @@ GENERATORS = {
     "command-quickref": {
         "owner": "scripts/command_quickref.py",
         "source": "engine/command_catalog.py",
-        "outputs": ("docs/COMMAND-QUICKREF.md",),
+        "outputs": command_quickref.OUTPUTS,
     },
     "semantics-ledger": {
         "owner": "tools/semantics_ledger.py",
@@ -67,9 +67,7 @@ def registry_problems(root=ROOT, extra=()):
 def artifacts(root=ROOT, extra=()):
     """Return ``{repo-relative output path: exact file content}`` for every generator."""
     root = Path(root)
-    out = {
-        "docs/COMMAND-QUICKREF.md": command_quickref.render_markdown(root=root, extra=extra),
-    }
+    out = command_quickref.render_artifacts(root=root, extra=extra)
     ledger = semantics_ledger.build_ledger(root=root, extra_courses=extra)
     out["docs/semantics-ledger.json"] = json.dumps(ledger, ensure_ascii=False, indent=2) + "\n"
     out["docs/SEMANTICS-LEDGER.md"] = semantics_ledger.render_markdown(ledger)
