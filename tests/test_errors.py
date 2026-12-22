@@ -639,6 +639,7 @@ class StageCoverageAuditTest(unittest.TestCase):
         "render": "E_STAGE",
         "page": "E_STAGE",
         "share": "E_STAGE",
+        "layout-preflight": "E_LAYOUT",
         "decode-*": "E_ARTIFACT",
     }
     DYNAMIC_SAMPLES = {
