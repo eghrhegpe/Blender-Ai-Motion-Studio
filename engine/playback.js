@@ -166,3 +166,72 @@ if(viewMenu){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewMenu.open)viewMenu.open=false})
 }
 applyPrefs()
+
+// R7-A 渐进加载：按步骤分块按需拉取几何（清单为空时整段不生效，离线 monolithic 不受影响）。
+const __chunks=(typeof data!=='undefined'&&Array.isArray(data.chunks))?data.chunks:[]
+const __chunkState=__chunks.length?{
+  loaded:new Set(),cache:new Map(),pending:new Map(),
+  cap:(data.chunk_policy&&data.chunk_policy.cache_cap)||4,
+  stats:{loads:0,hits:0,misses:0,evictions:0,prefetch:0,errors:0}
+}:null
+function __chunkForStep(j){
+  if(!__chunks.length)return -1
+  for(const c of __chunks)if(j>=c.steps[0]&&j<c.steps[1])return c.index
+  return __chunks.length-1
+}
+function __mergeChunk(decoded){
+  const cp=geometry[0],cf=geometry[1],ir=geometry[2]
+  const [cPieces,cFrames,cIr]=decoded
+  for(const [k,row] of Object.entries(cPieces||{}))if(!(k in cp))cp[k]=row
+  ;(cFrames||[]).forEach(r=>cf.push(r))
+  ;(cIr&&cIr.track||[]).forEach(p=>ir.track.push(p))
+}
+function __loadChunk(i,prefetch){
+  if(!__chunkState)return Promise.resolve()
+  if(__chunkState.loaded.has(i)){__chunkState.stats.hits++;return Promise.resolve()}
+  if(__chunkState.pending.has(i))return __chunkState.pending.get(i)
+  const c=__chunks[i]
+  const promise=new Promise((resolve,reject)=>{
+    const s=document.createElement('script');s.src=c.file
+    let done=false
+    const fail=m=>{if(done)return;done=true;__chunkState.stats.errors++;reject(new Error(m))}
+    s.onload=()=>{
+      if(done)return
+      const payload=window.MOTION_LESSON_CHUNKS&&window.MOTION_LESSON_CHUNKS[i]
+      if(!payload){fail('第 '+(i+1)+' 步分块数据缺失，请刷新页面重试。');return}
+      let decoded
+      try{decoded=restoreGeometry(payload)}catch(e){fail('第 '+(i+1)+' 步分块几何损坏，请刷新页面重试。');return}
+      __mergeChunk(decoded)
+      __chunkState.loaded.add(i);__chunkState.stats.loads++
+      if(prefetch)__chunkState.stats.prefetch++
+      __chunkState.cache.set(i,decoded)
+      while(__chunkState.cache.size>__chunkState.cap){
+        const old=__chunkState.cache.keys().next().value
+        __chunkState.cache.delete(old);__chunkState.stats.evictions++
+      }
+      __chunkState.pending.delete(i);resolve()
+    }
+    s.onerror=()=>fail('第 '+(i+1)+' 步分块加载失败，请检查网络后刷新。')
+    document.head.appendChild(s)
+  })
+  __chunkState.pending.set(i,promise)
+  return promise
+}
+function __ensureStep(j){
+  if(!__chunkState)return Promise.resolve()
+  const i=__chunkForStep(j)
+  if(i<0||__chunkState.loaded.has(i))return Promise.resolve()
+  return __loadChunk(i,false).then(()=>{
+    [i-1,i+1].forEach(n=>{if(n>=0&&n<__chunks.length&&!__chunkState.loaded.has(n))
+      __loadChunk(n,true).catch(()=>{})})
+  }).catch(err=>{
+    const help=$('help'),st=$('stepStatus')
+    if(help)help.textContent=err.message
+    if(st)st.textContent=err.message
+    throw err
+  })
+}
+const __go=go
+go=async j=>{try{await __ensureStep(j)}catch(e){return}__go(j)}
+const __seek=seekMove
+seekMove=async j=>{try{await __ensureStep(j)}catch(e){return}__seek(j)}

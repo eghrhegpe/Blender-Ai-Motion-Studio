@@ -105,6 +105,8 @@ import course_artifacts  # noqa: E402  (Pages-consumed course artifacts, indepen
 import split_viewer  # noqa: E402  (historical course source lookup for split viewer data)
 import site_course_actions  # noqa: E402
 import viewer_split  # noqa: E402  (latest player shell over versioned published lesson data)
+import viewer_shell  # noqa: E402  (lesson data serialization for the progressive base payload)
+import lesson_chunks  # noqa: E402  (R7-A progressive geometry chunk plan + reconstruction check)
 
 
 # ---------------------------------------------------------------------------
@@ -1234,11 +1236,21 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                         split_reports[cid] = {"state": "fallback", "reason": reason[:300]}
                         mirror["player_state"] = "fallback"
                     else:
-                        mirror["published"] = {"steps": len(derived["data"]["steps"]),
-                                               "chapters": len(derived["data"]["chapters"])}
+                        chunk_plan = lesson_chunks.plan_chunks(derived["data"])
+                        base = chunk_plan["base"]
+                        derived["data"] = base
+                        derived["data_js"] = viewer_shell.lesson_data_js(base)
+                        mirror["published"] = {"steps": len(base["steps"]),
+                                               "chapters": len(base["chapters"])}
                         mirror["player_state"] = "split"
-                        data_js = derived["data_js"].encode("utf-8")
                         pages[f"practice/{cid}/index.html"] = derived["page"]
+                        for chunk in chunk_plan["chunks"]:
+                            fname = f"{cid}-chunk-{chunk['index']}.js"
+                            chunk["file"] = f"chunks/{fname}"
+                            base["chunks"][chunk["index"]]["file"] = chunk["file"]
+                            files[f"practice/{cid}/chunks/{fname}"] = (
+                                lesson_chunks.chunk_js(chunk["index"], chunk["payload"]).encode("utf-8"))
+                        data_js = viewer_shell.lesson_data_js(base).encode("utf-8")
                         files[f"practice/{cid}/lesson.data.js"] = data_js
                         for role, filename in (("css", "viewer.css"), ("js", "player.js")):
                             shared_path = f"_viewer/{derived['fingerprint']}/{filename}"
@@ -1256,7 +1268,10 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                             "fingerprint": derived["fingerprint"],
                             "source": source_ref,
                             "data_bytes": len(data_js),
-                            "steps": len(derived["data"]["steps"]),
+                            "steps": len(base["steps"]),
+                            "chunks": chunk_plan["report"]["chunk_count"],
+                            "base_bytes": chunk_plan["report"]["base_bytes"],
+                            "chunk_bytes": chunk_plan["report"]["chunk_bytes"],
                         }
                         split_done = True
                 if not split_done:

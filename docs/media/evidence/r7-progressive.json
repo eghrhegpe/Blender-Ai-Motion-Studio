@@ -1,0 +1,198 @@
+{
+  "generated_at": "2026-12-22T21:46:13+0800",
+  "environment": {
+    "headless_video_seek": "unavailable: seeks snap back to 0"
+  },
+  "courses": {
+    "goblet": {
+      "progressive": {
+        "base_data_bytes": 79647,
+        "boot_chunk_bytes": 0,
+        "boot_chunk_files": [],
+        "nav": {
+          "dom_contentloaded_ms": 741,
+          "load_ms": 1009
+        },
+        "overflow_x": 0,
+        "nav_options": 36,
+        "chunk_manifest": [
+          {
+            "steps": [
+              0,
+              6
+            ],
+            "file": "chunks/goblet-chunk-0.js"
+          },
+          {
+            "steps": [
+              6,
+              12
+            ],
+            "file": "chunks/goblet-chunk-1.js"
+          },
+          {
+            "steps": [
+              12,
+              18
+            ],
+            "file": "chunks/goblet-chunk-2.js"
+          },
+          {
+            "steps": [
+              18,
+              24
+            ],
+            "file": "chunks/goblet-chunk-3.js"
+          },
+          {
+            "steps": [
+              24,
+              30
+            ],
+            "file": "chunks/goblet-chunk-4.js"
+          },
+          {
+            "steps": [
+              30,
+              35
+            ],
+            "file": "chunks/goblet-chunk-5.js"
+          }
+        ],
+        "jump_late": {
+          "step": 34,
+          "elapsed_ms": 10111.9,
+          "chunk_fetched": []
+        },
+        "cached_jump": {
+          "step": 33,
+          "elapsed_ms": 18.1,
+          "chunk_fetched": [
+            4,
+            5
+          ]
+        },
+        "cached_chunks_present": [],
+        "base_reduction_pct": 97.8
+      },
+      "baseline": {
+        "nav": {
+          "dom_contentloaded_ms": 740,
+          "load_ms": 754
+        },
+        "data_bytes": 3699961,
+        "overflow_x": 0
+      },
+      "compression": {
+        "baseline_raw": 3699961,
+        "baseline_gzip": 691456,
+        "baseline_brotli": 367358,
+        "base_raw": 79647,
+        "base_gzip": 12700,
+        "base_brotli": 9490,
+        "chunks_raw": 7056302,
+        "chunks_gzip": 703371,
+        "chunks_brotli": 353227
+      }
+    },
+    "chair": {
+      "progressive": {
+        "base_data_bytes": 28393,
+        "boot_chunk_bytes": 0,
+        "boot_chunk_files": [],
+        "nav": {
+          "dom_contentloaded_ms": 377,
+          "load_ms": 486
+        },
+        "overflow_x": 0,
+        "nav_options": 39,
+        "chunk_manifest": [
+          {
+            "steps": [
+              0,
+              6
+            ],
+            "file": "chunks/chair-chunk-0.js"
+          },
+          {
+            "steps": [
+              6,
+              12
+            ],
+            "file": "chunks/chair-chunk-1.js"
+          },
+          {
+            "steps": [
+              12,
+              18
+            ],
+            "file": "chunks/chair-chunk-2.js"
+          },
+          {
+            "steps": [
+              18,
+              24
+            ],
+            "file": "chunks/chair-chunk-3.js"
+          },
+          {
+            "steps": [
+              24,
+              30
+            ],
+            "file": "chunks/chair-chunk-4.js"
+          },
+          {
+            "steps": [
+              30,
+              36
+            ],
+            "file": "chunks/chair-chunk-5.js"
+          },
+          {
+            "steps": [
+              36,
+              38
+            ],
+            "file": "chunks/chair-chunk-6.js"
+          }
+        ],
+        "jump_late": {
+          "step": 34,
+          "elapsed_ms": 10100.9,
+          "chunk_fetched": []
+        },
+        "cached_jump": {
+          "step": 33,
+          "elapsed_ms": 21.8,
+          "chunk_fetched": [
+            4,
+            5,
+            6
+          ]
+        },
+        "cached_chunks_present": [],
+        "base_reduction_pct": 73.4
+      },
+      "baseline": {
+        "nav": {
+          "dom_contentloaded_ms": 380,
+          "load_ms": 404
+        },
+        "data_bytes": 106908,
+        "overflow_x": 0
+      },
+      "compression": {
+        "baseline_raw": 106908,
+        "baseline_gzip": 18040,
+        "baseline_brotli": 12707,
+        "base_raw": 28393,
+        "base_gzip": 5594,
+        "base_brotli": 4485,
+        "chunks_raw": 122920,
+        "chunks_gzip": 22327,
+        "chunks_brotli": 16978
+      }
+    }
+  }
+}
