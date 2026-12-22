@@ -1,7 +1,6 @@
 """Shared fixtures and imports for split static-site contract tests.
 
-The legacy entry point tests/test_site_build.py imports all contract classes from the
-split modules below; new fixtures belong here only, never copied into each test file.
+The legacy entry point tests/test_site_build.py discovers site helpers by marker; new fixtures belong here only, never copied into each test file.
 """
 from html.parser import HTMLParser
 from hashlib import sha256
