@@ -13,11 +13,16 @@ Reported metrics (all in the reference's coordinate frame):
    area-weighted surface samples, plus symmetric mean, P95 and Hausdorff max.
    ``0`` = identical surfaces.  Distances are also given "per mille of the
    reference height" so numbers are comparable across model scales.
+3. ``z_bands``: the same Chamfer statistics split into ``--bands`` equal Z
+   slices of the reference height, so a local error (belly, shoulder, toe)
+   cannot hide inside the whole-body mean or be flattened by one Hausdorff max.
 
-Alignment (``--align``):
-    bbox  scale the candidate uniformly so its Z extent equals the reference's,
-          move its XY bbox centre and Z-min onto the reference's (default).
-    none  compare raw coordinates as-is.
+Alignment (``--align``) — two calibers that must not be mixed:
+    bbox  形态相似度 / 比例口径: scale the candidate uniformly so its Z extent
+          equals the reference's, move its XY bbox centre and Z-min onto the
+          reference's (default).  Uniform scaling is invisible here.
+    none  资产适配度 / 绝对尺寸口径: compare raw coordinates.  Use this when
+          the question is "can this garment/rig really fit this body".
 
 Limitations: silhouettes are opaque outlines (no self-occlusion), sampling is
 Monte-Carlo with a fixed seed, and landmarks/ARAP are out of scope here.
@@ -179,12 +184,44 @@ def _overlay(ref_mask, cand_mask, path, res):
     Image.fromarray(rgb, "RGB").save(path)
 
 
+def _band_stats(ref_pts, cand_pts, d_r2c, d_c2r, ref_verts, bands, nn):
+    """Split both sampled point sets into equal Z slices of the reference height."""
+    n = int(bands)
+    z_lo = float(ref_verts[:, 2].min())
+    z_hi = float(ref_verts[:, 2].max())
+    edges = np.linspace(z_lo, z_hi, n + 1)
+
+    def _idx(z):
+        return np.clip(np.searchsorted(edges, z, side="right") - 1, 0, n - 1)
+
+    rb = _idx(ref_pts[:, 2])
+    cb = _idx(np.clip(cand_pts[:, 2], z_lo, z_hi))
+    rows = []
+    for i in range(n):
+        mr = rb == i
+        mc = cb == i
+        row = {"band": i, "z_min": round(float(edges[i]), 6), "z_max": round(float(edges[i + 1]), 6),
+               "z_norm_min": round(i / n, 4), "z_norm_max": round((i + 1) / n, 4),
+               "ref_samples": int(mr.sum()), "cand_samples": int(mc.sum())}
+        if mr.any():
+            row["ref_to_candidate_mean_per_mille"] = round(float(d_r2c[mr].mean() * nn), 4)
+            row["ref_to_candidate_p95_per_mille"] = round(
+                float(np.percentile(d_r2c[mr], 95) * nn), 4)
+        if mc.any():
+            row["candidate_to_reference_mean_per_mille"] = round(float(d_c2r[mc].mean() * nn), 4)
+            row["candidate_to_reference_max_per_mille"] = round(float(d_c2r[mc].max() * nn), 4)
+        rows.append(row)
+    return {"count": n, "space": "reference Z extent split into equal bands (aligned frame)",
+            "rows": rows}
+
+
 def compare(ref, cand, *, align="bbox", views=None, res=256, samples=3000, seed=0,
-            overlay_dir=None, bvh_cache=None):
+            overlay_dir=None, bands=5, bvh_cache=None):
     """Compare candidate mesh (verts, tris) against reference mesh.
 
     Returns a plain dict suitable for JSON.  ``overlay_dir`` writes one PNG per
     view: red = reference only, blue = candidate only, dark = overlap.
+    ``bands`` > 0 adds ``z_bands`` (equal-Z-slice Chamfer); 0 disables it.
     """
     ref_verts, ref_tris = ref
     cand_raw_verts, cand_tris = cand
@@ -242,6 +279,8 @@ def compare(ref, cand, *, align="bbox", views=None, res=256, samples=3000, seed=
         "silhouette_iou": sil,
         "chamfer": chamfer,
     }
+    if bands and int(bands) > 0:
+        out["z_bands"] = _band_stats(ref_pts, cand_pts, d_r2c, d_c2r, ref_verts, bands, nn)
     if overlay_dir:
         od = Path(overlay_dir)
         od.mkdir(parents=True, exist_ok=True)
@@ -259,12 +298,16 @@ def main(argv=None):
     ap.add_argument("--res", type=int, default=256)
     ap.add_argument("--samples", type=int, default=3000)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--bands", type=int, default=5,
+                    help="equal-Z-slice Chamfer bands (0 disables; default 5)")
     ap.add_argument("--overlay-dir", type=Path, default=None)
     ap.add_argument("--json-out", type=Path, default=None)
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
+    if args.bands < 0:
+        ap.error("--bands must be >= 0")
     out = compare(load_obj(args.reference), load_obj(args.candidate), align=args.align,
-                  res=args.res, samples=args.samples, seed=args.seed,
+                  res=args.res, samples=args.samples, seed=args.seed, bands=args.bands,
                   overlay_dir=args.overlay_dir)
     text = json.dumps(out, indent=2, ensure_ascii=False)
     if args.json_out:

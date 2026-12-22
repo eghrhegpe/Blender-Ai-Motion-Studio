@@ -67,20 +67,23 @@ NOVA-3D（VRoidHub 模型，逐模型授权）与 PAniC-3D 本轮**没有克隆�
 
 ```bash
 python tools/body_metrics.py REF.obj CAND.obj \
-    [--align bbox|none] [--res 256] [--samples 3000] [--seed 0] \
+    [--align bbox|none] [--res 256] [--samples 3000] [--seed 0] [--bands 5] \
     [--overlay-dir out/overlays] [--json-out out/report.json]
 ```
 
-- **对齐** `--align bbox`（默认）：候选按 Z 高度等比缩放，XY 包围盒中心与 Z 最低点对齐到参考；`none` 直接用原坐标。
+- **对齐（两种口径，不可混用）** `--align bbox`（默认）：形态相似度 / 比例口径——候选按 Z 高度等比缩放，XY 包围盒中心
+  与 Z 最低点对齐到参考；`--align none`：资产适配度 / 绝对尺寸口径——直接用原坐标，均匀缩放差异会暴露出来。
 - **剪影 IoU**：`front/back/left/right/top` 五个正交视角，256² 栅格，`1.0` 为轮廓完全一致。参考框由参考模型固定，候选不会改变取景。
 - **Chamfer**：两侧各 `--samples` 个面积加权表面采样点，求到对方面片的精确最近距离；报告 mean / P95 / max、对称均值与 Hausdorff，
   同时给 `×1000 / 参考身高` 的千分比，跨尺度可比。
+- **分带误差**：`--bands N`（默认 5，0 关闭）把参考 Z 高度等分 N 段，逐带输出 Chamfer 均值 / P95 / max，防止全身均值掩盖局部差异；
+  用法与实测见 [BODY-GT-E1.md](BODY-GT-E1.md) 第 4 节。
 - **叠图**：`--overlay-dir` 每视角一张 PNG，红 = 只有 GT、蓝 = 只有候选、深灰 = 重合。
 - **已知边界**：不透明轮廓无自遮挡；Monte-Carlo 采样固定种子可复现但不是解析值；关键点误差（Anny 自带 `coco.pth` 关键点回归）、
   ARAP、姿态修正未实现。
 
-单元测试：`python -m unittest tests.test_body_metrics`（7 例：OBJ 扇形三角化、全等网格、均匀缩放对齐抵消、平移可见性、
-宽体差异方向、叠图写出、种子确定性）。
+单元测试：`python -m unittest tests.test_body_metrics`（原 7 例 + E1 轮新增 4 例 z_bands：分带覆盖/分区、局部误差被均值掩盖、
+`--bands 0` 关闭、负数拒绝）。
 
 ## 5. 灵敏度自对照（参考 = `anny_neutral_anny_quads.obj`）
 

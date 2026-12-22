@@ -108,6 +108,49 @@ class BodyMetricsTest(unittest.TestCase):
         b = bm.compare(ref, cand, res=48, samples=96, seed=7)
         self.assertEqual(a, b)
 
+    def test_z_bands_cover_height_and_partition_ref_samples(self):
+        ref = box(1.0, 1.0, 2.0)
+        out = bm.compare(ref, ref, res=48, samples=200, bands=4)
+        zb = out["z_bands"]
+        self.assertEqual(zb["count"], 4)
+        rows = zb["rows"]
+        self.assertEqual(len(rows), 4)
+        self.assertAlmostEqual(rows[0]["z_min"], 0.0, places=6)
+        self.assertAlmostEqual(rows[-1]["z_max"], 2.0, places=6)
+        self.assertEqual(sum(r["ref_samples"] for r in rows), 200)
+        for r in rows:
+            self.assertEqual(r["ref_to_candidate_mean_per_mille"], 0.0)
+            self.assertEqual(r["candidate_to_reference_mean_per_mille"], 0.0)
+
+    def test_z_bands_expose_a_local_error_the_mean_hides(self):
+        ref = box(1.0, 1.0, 2.0)
+        vb, tb = box(1.0, 1.0, 1.0)
+        vt, tt = box(1.5, 1.0, 1.0, offset=(-0.25, 0.0, 1.0))  # top half is 50% wider
+        cand = (np.vstack([vb, vt]), np.vstack([tb, tt + len(vb)]))
+        out = bm.compare(ref, cand, align="none", res=48, samples=400, bands=4, seed=3)
+        rows = out["z_bands"]["rows"]
+        bottom, top = rows[0], rows[-1]
+        self.assertGreater(top["ref_to_candidate_mean_per_mille"],
+                           3.0 * bottom["ref_to_candidate_mean_per_mille"])
+        self.assertGreater(top["candidate_to_reference_mean_per_mille"],
+                           3.0 * bottom["candidate_to_reference_mean_per_mille"])
+        # the whole-body mean sits between the two bands' errors
+        whole = out["chamfer"]["symmetric_mean_per_mille"]
+        self.assertGreater(whole, bottom["candidate_to_reference_mean_per_mille"])
+        self.assertLess(whole, top["candidate_to_reference_mean_per_mille"])
+
+    def test_bands_zero_disables_breakdown(self):
+        ref = box()
+        out = bm.compare(ref, ref, res=32, samples=32, bands=0)
+        self.assertNotIn("z_bands", out)
+
+    def test_cli_rejects_negative_bands(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "a.obj"
+            write_obj(p, *box())
+            with self.assertRaises(SystemExit):
+                bm.main([str(p), str(p), "--bands", "-1", "--quiet"])
+
 
 if __name__ == "__main__":
     unittest.main()

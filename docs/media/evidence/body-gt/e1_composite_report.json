@@ -1,0 +1,110 @@
+{
+  "labels": [
+    "gender",
+    "age",
+    "muscle",
+    "weight",
+    "height",
+    "proportions"
+  ],
+  "start": 0.5,
+  "loss": "100*(1-iou_mean)+chamfer_mm",
+  "powell_maxfev": 600,
+  "targets": {
+    "T1_height": {
+      "hidden": {
+        "height": 0.62
+      },
+      "theta": [
+        0.6151,
+        0.5684,
+        0.63,
+        0.3758,
+        0.5542,
+        0.5171
+      ],
+      "param_abs_err": {
+        "gender": 0.1151,
+        "age": 0.0684,
+        "muscle": 0.13,
+        "weight": 0.1242,
+        "height": 0.0658,
+        "proportions": 0.0171
+      },
+      "param_l2_err": 0.2343,
+      "loss": 5.7701,
+      "evals": 597,
+      "final_metrics": {
+        "iou_mean": 0.97603,
+        "chamfer_mm": 3.373,
+        "v_l2_mm": 4.776
+      },
+      "seconds": 120.8
+    },
+    "T2_weight_muscle": {
+      "hidden": {
+        "weight": 0.68,
+        "muscle": 0.66
+      },
+      "theta": [
+        0.5026,
+        0.499,
+        0.3975,
+        0.5101,
+        0.5019,
+        0.4869
+      ],
+      "param_abs_err": {
+        "gender": 0.0026,
+        "age": 0.001,
+        "muscle": 0.2625,
+        "weight": 0.1699,
+        "height": 0.0019,
+        "proportions": 0.0131
+      },
+      "param_l2_err": 0.313,
+      "loss": 4.9911,
+      "evals": 298,
+      "final_metrics": {
+        "iou_mean": 0.98197,
+        "chamfer_mm": 3.188,
+        "v_l2_mm": 1.976
+      },
+      "seconds": 59.0
+    },
+    "T3_mixed": {
+      "hidden": {
+        "height": 0.6,
+        "weight": 0.62,
+        "muscle": 0.64,
+        "proportions": 0.56
+      },
+      "theta": [
+        0.5485,
+        0.5361,
+        0.6251,
+        0.5306,
+        0.5624,
+        0.5611
+      ],
+      "param_abs_err": {
+        "gender": 0.0485,
+        "age": 0.0361,
+        "muscle": 0.0149,
+        "weight": 0.0894,
+        "height": 0.0376,
+        "proportions": 0.0011
+      },
+      "param_l2_err": 0.1153,
+      "loss": 4.4994,
+      "evals": 600,
+      "final_metrics": {
+        "iou_mean": 0.98412,
+        "chamfer_mm": 2.912,
+        "v_l2_mm": 2.263
+      },
+      "seconds": 135.8
+    }
+  },
+  "wall_s": 318.1
+}

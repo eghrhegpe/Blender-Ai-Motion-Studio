@@ -39,3 +39,14 @@ E1 补充 Jacobian SVD（2026-12-23，分支 exp/body-jacobian-svd；结论见 d
   复跑：python workbench/body-gt/e1_jacobian_svd.py --out workbench/body-gt/out
   要点：原始列范数差 66×（age 490 vs weight 7.4 mm/单位），列归一化后 cond 18-20 但 σ_min 稳定在 0.082-0.092，
         最弱方向 5 个点都是 age +0.75 / height -0.64 对消；有效自由度 4-5/6；粗量体坐标不自动更良态。
+
+E1 补充：只用几何度量的优化器对照（2026-12-22，分支 feat/body-gt-e1；结论见 docs/BODY-GT-E1-OPTIMIZER.md）
+  e1_param_blind.py    隐藏 3 组 phenotype 参数，用 60k 采样 Chamfer + Powell 恢复（对照 Adam + 顶点 L2 oracle），写 out/e1/e1_report.json。
+  e1_composite.py      负对照：IoU+Chamfer 复合损失交给 Powell（分段常数 IoU 破坏线搜索），写 out/e1/e1_composite_report.json。
+  e1_metric_grad.py    主结果：可微单向 Chamfer（3k 固定重心采样 + 每 10 步刷新最近点）+ Adam，3/3 恢复，写 out/e1/e1_metric_grad_report.json。
+  复跑：python workbench/body-gt/e1_param_blind.py && python workbench/body-gt/e1_composite.py && python workbench/body-gt/e1_metric_grad.py
+  三个坑：cKDTree 采样 Chamfer 有采样密度底线（2500 点/侧同网格自比就有 12.3 mm，60k 才 ~2.5 mm）；
+         每次候选评估必须固定种子独立采样，共用 rng 会让目标函数带噪声坑优化器；
+         非光滑 IoU 不适合直接喂无导数 Powell，改用可微 Chamfer 或换优化器。
+  度量新增：tools/body_metrics.py --bands N（默认 5）给按参考 Z 等分的 z_bands 局部 Chamfer，
+            --align bbox = 形态/比例口径，--align none = 资产适配（绝对尺寸）口径；单测 tests/test_body_metrics.py 现 11 例。
