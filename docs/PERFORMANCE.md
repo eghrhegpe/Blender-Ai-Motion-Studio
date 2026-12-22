@@ -151,6 +151,12 @@ python perf/bench_render_dependency.py path/to/skirt/skirt.json --track read --j
 
 编码管线默认开启 `MOTION_STUDIO_ENCODER_OVERLAP=1`（设 `=0` 可退回同步写编码器）。只将已生成的不可变 RGB bytes 切给一个写线程；GL/Pillow 仍在调用线程，最多一个处理中和一个排队帧（另有当次生成帧），按序写入、失败先停止编码子进程再等待写线程并收回资源。此模式的 worker 写入时间与生产重叠，不能直接相加当作墙钟；`pipe_wait_s` 区分调用侧等待。默认依据：Goblet/Cup/Skirt 三门完整课程逐帧等价与 6 轮平衡计时全部超过 A/A 噪声，见 [OVERLAP-EXPERIMENT.md](OVERLAP-EXPERIMENT.md)。
 
+**Encoder Overlap 持续观察点**（当前默认保持开启，但以下三点必须带入后续 CI / 发布复核）：
+
+1. **Goblet 噪声余量**：本轮收益 5.435s 对 A/A 极差 2.979s，仅约 1.8×；Runner/FFmpeg 变化时重跑 6 轮平衡顺序，若收益 ≤ A/A 极差或连续两次回退，先设 `MOTION_STUDIO_ENCODER_OVERLAP=0` 并重测。
+2. **CPU 竞争**：后台编码线程使 `frame_s` +2.1–4.1s、`child_cpu_s` +1.5–2.9s；结论不外推到低核数/高争用/自托管 Runner。复核必须同时记录 `wall_s`、`child_cpu_s`、`frame_s`、`pipe_wait_s`，用平衡交叉顺序，收益被 CPU 开销侵蚀时回退。
+3. **FFmpeg 兼容性**：逐帧与容器一致结论仅覆盖 ubuntu-24.04 / FFmpeg 6.1.1-3ubuntu5 / 软件 `libx264` 当前参数；升级 FFmpeg、切硬件编码器或改参数时，必须重跑完整逐帧等价性与 6 轮计时，不能直接继承。
+
 ### 冻结原生杯课整片验证（同机串行）
 
 基线 d9c0f93 与改进树使用上轮 Blender 4.3.2 原生回放的同一份 21 步杯课快照、同一已检查相机轨迹（SHA256 `844e505a12c4cf1dc2b7b814699b57d6aa1e1e03d33da52da649b2cc39b7`）、1440×810 / 30fps / 1828 帧、llvmpipe LLVM 19.1.7、LP_NUM_THREADS=2、OpenBLAS/OMP 单线程，固定编码与音轨。下表是 **完整成片 render.py 墙钟（含音频、编码、silent remux/发布）**，不含重新导出、校验、网页、打包；三次各一轮，不是统计置信区间：

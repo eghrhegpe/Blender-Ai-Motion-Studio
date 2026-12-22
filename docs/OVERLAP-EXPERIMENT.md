@@ -72,5 +72,21 @@ python3 scripts/verify_encoder_overlap.py cup --rounds 6 --out-dir build/overlap
 残余风险与边界：
 
 - 仅覆盖上述三门课程与当前离线 llvmpipe/托管 ubuntu-24.04 组合；新增课程首次发布时建议保留等价性冒烟，硬件编码器/不同 FFmpeg 版本不在本轮结论内。
-- 计时来自共享 GitHub 托管 Runner，Goblet 的 A/A 极差 2.979s 明显大于其它两门，收益倍率 1.8× 仍过线但余量较小；p95 同向改善，无回退。
 - 本轮没有改动编码器实现本身；死锁/异常路径仍依赖既有单测与失败先停写线程的逻辑。
+
+### 必须持续保留的三个观察点（不阻塞当前默认启用）
+
+| 观察点 | 为什么保留 | 后续 CI / 复核方式 | 触发回退或重测 |
+| --- | --- | --- | --- |
+| **Goblet 噪声余量** | 本轮 Goblet 收益 5.435s，但 sync A/A 极差 2.979s，仅为噪声的 1.8×，余量小于 Cup（8.8×）和 Skirt（4.0×） | Runner 镜像、vCPU 配额、FFmpeg 或编码管线变化时，用同一冻结快照重跑 `verify_encoder_overlap.py goblet --rounds 6`；同时看 p50 与 p95 | 若 overlap 收益 ≤ sync A/A 极差，或连续两次观测出现回退：先设 `MOTION_STUDIO_ENCODER_OVERLAP=0`，重测后再决定 |
+| **CPU 竞争** | overlap 不是免费加速：后台编码线程使 `frame_s` 增加约 2.1–4.1s、子进程 CPU 增加约 1.5–2.9s；它靠“写管道等待与渲染重叠”换取墙钟，低核数/高争用 Runner 上不保证同收益 | 每次性能复核同时记录 `wall_s`、`child_cpu_s`、`frame_s`、`pipe_wait_s`；共享 Runner 对比只用平衡交叉顺序，不用单次墙钟；不要外推到自托管或并发构建机器 | 若 `child_cpu_s` 或 `frame_s` 上升侵蚀到墙钟收益 ≤ A/A 噪声，或机器出现 CPU 配额约束：先回退 `=0`，在目标机器独占重测 |
+| **FFmpeg / 编码器兼容性** | 本轮只验证了 ubuntu-24.04 自带 FFmpeg 6.1.1 + 软件 `libx264`（`veryfast`/`crf 15` + AAC 160k）；其他 FFmpeg 版本、硬件编码器、不同 x264 线程调度均不能直接继承逐帧/容器一致结论 | 升级 Runner/FFmpeg、切换编码器或参数时，重新执行完整逐帧等价性（原始 RGB、解码帧、音频、时间戳、静音版）与 6 轮计时；容器哈希一致只作信息项，不作放行依据 | 任何等价性 gate 失败：立即回退 `MOTION_STUDIO_ENCODER_OVERLAP=0`；性能 gate 失败则保留同步默认，直到新证据齐全 |
+
+
+## 5. 后续 CI 观察记录
+
+后续每次观察到 Runner/FFmpeg/编码管线变化，或计划把 overlap 结论推广到新课程时，在本表追加一行，不覆盖历史行；复现命令见第 1 节。
+
+| 日期 | 触发原因 | 环境 / FFmpeg | 课程结果（等价 / 收益 vs A/A） | 结论 |
+| --- | --- | --- | --- | --- |
+| 2026-12-22 | 首次完整课程验证 | ubuntu-24.04 / FFmpeg 6.1.1-3ubuntu5 / llvmpipe LLVM 20.1.2 | Cup：等价，2.421s > 0.274s；Goblet：等价，5.435s > 2.979s；Skirt：等价，5.952s > 1.500s | 默认启用；保留上面三个观察点 |
