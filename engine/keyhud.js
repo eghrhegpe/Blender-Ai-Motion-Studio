@@ -44,8 +44,8 @@ function updateKeyHud(index,timelineStep,cue,frame,ending){
  const rowsEl=document.getElementById('keyHudRows')
  if(!titleEl||!rowsEl)return
  if(index<0||!button){
-  if(metaEl)metaEl.textContent='准备'
-  titleEl.textContent='成品预览'
+  if(metaEl)metaEl.textContent='00 / '+String(list.length).padStart(2,'0')
+  titleEl.textContent='等待开始'
   rowsEl.innerHTML='<li class="hud-idle">从空场景开始后显示当前步骤按键</li>'
   box.setAttribute('aria-label','尚未开始，从空场景开始播放后显示当前步骤按键')
   return

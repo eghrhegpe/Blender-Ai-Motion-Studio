@@ -1,0 +1,49 @@
+# test-suite: unit order=89
+"""Screen dedupe contract: one visible source for step title, keys, time and frame count."""
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+ENGINE = ROOT / "engine"
+sys.path.insert(0, str(ENGINE))
+import viewer_shell  # noqa: E402
+
+
+class ScreenDedupeTests(unittest.TestCase):
+    def setUp(self):
+        self.css = (ENGINE / "viewer.css").read_text(encoding="utf8")
+        self.js = (ENGINE / "playback.js").read_text(encoding="utf8")
+        self.keyhud = (ENGINE / "keyhud.js").read_text(encoding="utf8")
+        self.runtime = viewer_shell.player_runtime_js(setup_js="", stops_js="[]", total_js="1")
+
+    def test_video_crop_shows_only_operation_viewport(self):
+        # Master videos are 1440x810: 960x810 Blender viewport + 480x810 baked panel.
+        # 960/810 = 32/27; object-position:left crops the duplicate baked panel away.
+        self.assertIn("video,.stage{display:block;width:100%;aspect-ratio:var(--layout-stage-aspect,16/9)}", self.css)
+        self.assertIn("video{aspect-ratio:32/27;object-fit:cover;object-position:left center}", self.css)
+        self.assertIn('html[data-view-layout="both"] .stage{aspect-ratio:32/27}', self.css)
+        self.assertIn('html[data-view-layout="demo"] .pair{width:min(100%,max(640px,calc((100vh - 390px) * 1.185)))}', self.css)
+        # Focused 3D has no baked panel, so it keeps the wider 16:9 stage.
+        self.assertIn('html[data-view-layout="model"] .pair{width:min(100%,max(760px,calc((100vh - 390px) * 1.7778)))}', self.css)
+        # Dual view shrinks slightly on short laptop screens to keep the HUD in the first screen.
+        self.assertIn('calc((100vh - 345px) * 2.3704', self.css)
+
+    def test_header_does_not_repeat_hud_step_count_title_or_time(self):
+        self.assertIn("$('clock').textContent='F '+String(f).padStart(5,'0')", self.js)
+        self.assertNotIn("stamp(f/fps)", self.js)
+        self.assertIn("$('stateLabel').textContent=index<0?'成品预览':ending?'建模完成':'同步 3D'", self.js)
+        self.assertNotIn("同步 3D　·　", self.js)
+        self.assertNotIn("jumpMenu.value=i", self.js)
+        self.assertIn("const j=+jumpMenu.value;jumpMenu.value=-1;if(j<0){v.pause();v.currentTime=0}else go(j)", self.runtime)
+        self.assertIn("#progress{margin-left:auto;font:1.2rem var(--font-mono);display:none}", self.css)
+        self.assertIn("html.pref-no-key-hud #progress{display:inline}", self.css)
+
+    def test_idle_hud_does_not_repeat_3d_state_title(self):
+        self.assertIn("metaEl.textContent='00 / '+String(list.length).padStart(2,'0')", self.keyhud)
+        self.assertIn("titleEl.textContent='等待开始'", self.keyhud)
+        self.assertNotIn("titleEl.textContent='成品预览'", self.keyhud)
+
+
+if __name__ == "__main__":
+    unittest.main()

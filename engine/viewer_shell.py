@@ -175,12 +175,11 @@ def player_runtime_js(*, setup_js, stops_js, total_js, steps_js="[]"):
         "const jumpMenu=$('jump')\n"
         "jumpMenu.add(new Option('步骤目录',-1))\n"
         "list.forEach((b,k)=>jumpMenu.add(new Option(String(k+1).padStart(2,'0')+'　'+b.firstChild.textContent,k)))\n"
-        "jumpMenu.onchange=()=>{if(+jumpMenu.value<0){v.pause();v.currentTime=0}else go(+jumpMenu.value)}\n"
+        "jumpMenu.onchange=()=>{const j=+jumpMenu.value;jumpMenu.value=-1;if(j<0){v.pause();v.currentTime=0}else go(j)}\n"
         "a.onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();a.scrollLeft+=e.deltaY}}\n"
         "const slider=$('scrub')\n"
         "slider.max=" + total_js + "\n"
         "slider.oninput=()=>{v.pause();v.currentTime=+slider.value}\n"
-        "function stamp(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}\n"
         + _read("moves.js") + "\n" + _read("keyhud.js") + "\n"
         "const PRESENTATION_SPEC=" +
         json.dumps(presentation.preferences_config(), ensure_ascii=False, separators=(",", ":")) + "\n"

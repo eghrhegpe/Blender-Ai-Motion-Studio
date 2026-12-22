@@ -26,13 +26,13 @@ function present(f){
  displayed=f
  canvas.dataset.frame=f
  slider.value=f/fps
- $('clock').textContent=stamp(f/fps)+' / '+stamp(+slider.max)+'　·　F '+String(f).padStart(5,'0')
+ $('clock').textContent='F '+String(f).padStart(5,'0')
  const index=lastAtMost(ir.steps,f,s=>s.start)
  const step=ir.steps[index],ending=step&&f>=step.start+step.length
  const pose=index<0||ending?null:ir.track[lastAtMost(ir.track,f,p=>p[0])]
  const cue=step?step.cues[lastAtMost(step.cues,f-step.start,c=>c[0])]:undefined
  if(typeof updateKeyHud==='function')updateKeyHud(index,step,cue,f,ending)
- $('stateLabel').textContent=index<0?'成品预览':ending?'建模完成':'同步 3D　·　'+(cue?.[1]||'准备')
+ $('stateLabel').textContent=index<0?'成品预览':ending?'建模完成':'同步 3D'
  if(pose!==previousPose||!initialized||index!==i){
    show(index,pose)
    previousPose=pose
@@ -44,7 +44,6 @@ function present(f){
    $('stepStatus').textContent=i<0?'尚未开始，当前显示成品预览':
       '第 '+(i+1)+' 步，共 '+list.length+' 步：'+list[i].firstChild.textContent+
       (authored?'。'+sentence(authored):'')
-   jumpMenu.value=i
    list.forEach((el,k)=>el.classList.toggle('active',i===k))
    if(typeof syncMoves==='function')syncMoves()
    if(i>=0)a.scrollLeft=list[i].offsetLeft-a.clientWidth*.33
