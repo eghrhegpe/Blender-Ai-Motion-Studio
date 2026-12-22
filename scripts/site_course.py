@@ -372,8 +372,11 @@ def render_course_page(plan, info, categories, assignments, infos=None):
                      for rel, label in entry["files"].items()]
             release_html.append(_release_version_html("V" + version, entry["status"], links, primary=index == 0))
     if not release_html:
-        release_html.append(f'<p class="small">尚无发布包。本地构建：<code>python studio.py build {escape(cid)}</code>，'
-                            f'再 <code>python studio.py pack {escape(cid)} --version V1</code>。</p>')
+        if info.get("status") == "baseline":
+            release_html.append('<p class="small">对照基线课程不单独发布文件；离线包与发布资产请从对应的正式版课程获取。</p>')
+        else:
+            release_html.append(f'<p class="small">尚无发布包。本地构建：<code>python studio.py build {escape(cid)}</code>，'
+                                f'再 <code>python studio.py pack {escape(cid)} --version V1</code>。</p>')
     release_versions = []
     if online:
         release_versions.append("线上 " + "/".join(row["version"] for row in online))

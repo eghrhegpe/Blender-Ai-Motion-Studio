@@ -312,5 +312,20 @@ class LearningFirstCoursePageTest(unittest.TestCase):
         self.assertIn("scripts/judgment_gate.py", page[archive:])
 
 
+class CourseCopyAuditTest(unittest.TestCase):
+    def test_outcome_phrases_have_no_doubled_neng_and_baseline_release_avoids_dev_commands(self):
+        files = site_build.build(ROOT, use_releases=False)
+        home = files["index.html"].decode("utf-8")
+        courses = files["courses/index.html"].decode("utf-8")
+        for page in (home, courses):
+            self.assertNotIn("学完能能够", page)
+            self.assertNotIn("<span>学完能</span>能够", page)
+        self.assertIn("<span>学完</span>能够控制模型形状", courses)
+        self.assertIn("<span>学完能</span>认识建模工具", courses)
+        baseline = files["courses/goblet_cavity/index.html"].decode("utf-8")
+        self.assertIn("对照基线课程不单独发布文件", baseline)
+        self.assertNotIn("python studio.py build goblet_cavity", baseline)
+
+
 if __name__ == "__main__":
     unittest.main()
