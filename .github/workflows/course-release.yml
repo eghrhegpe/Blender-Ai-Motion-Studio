@@ -34,6 +34,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   prepare:
@@ -297,10 +298,20 @@ jobs:
             fi
             git commit -m "Register release $COURSE $VERSION in releases.index.json"
             if git push origin HEAD:master; then
-              echo "registered course-$COURSE-$VERSION; Pages will redeploy on the next push"
+              echo "registered course-$COURSE-$VERSION; dispatch Pages below"
               exit 0
             fi
             sleep $((attempt * 3))
           done
           echo "could not push releases.index.json after 5 attempts; re-run this workflow (assets are already on the Release)"
           exit 1
+
+      - name: TRIGGERED — dispatch Pages rebuild
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Pushes made with GITHUB_TOKEN do not trigger on: push workflows, so dispatch explicitly.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/dispatches" -f ref=master
+          echo "dispatched pages.yml on master"

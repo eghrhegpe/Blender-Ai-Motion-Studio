@@ -173,6 +173,13 @@ class ReceiptAndReleaseTest(unittest.TestCase):
         self.assertEqual(diff.returncode, 1)
         self.assertIn("differs", json.loads(diff.stdout)["message"])
 
+    def test_release_workflow_runs_on_hosted_runner_and_dispatches_pages(self):
+        workflow = (ROOT / ".github/workflows/course-release.yml").read_text(encoding="utf-8")
+        self.assertIn("runs-on: ubuntu-24.04", workflow)
+        self.assertIn("actions: write", workflow)
+        self.assertIn("actions/workflows/pages.yml/dispatches", workflow)
+        self.assertIn("gh release create", workflow)
+
     def test_legacy_receipt_without_identity_is_not_idempotent(self):
         result = self.run_cli("compare", "--identity", str(self.identity_path),
                               "--receipt", str(self.output / "build-inputs.json"))

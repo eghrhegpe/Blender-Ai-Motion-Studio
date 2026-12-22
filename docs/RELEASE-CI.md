@@ -46,7 +46,7 @@ Tag 校验规则（`scripts/course_tag.py`，只读、不创建或移动 Tag）�
 3. `python studio.py build <course>`（需要时加 `--share`），再 `python studio.py pack <course> --version <版本> --dest releases`。pack 会核对回执里的 `course_sha256` / `engine` / `pipeline_sha256` 与当前源码，不一致直接拒绝打包。
 4. `gh release create course-<course>-<version>`：把 `releases/<course>-<version>/` 顶层文件（`index.html`、`lesson.mp4`、`silent.mp4`、`cover.jpg`、`model.blend`、`replay.py`、`replay.json`、`build-inputs.json`、`SHA256SUMS.txt`、`<course>-<version>-offline.zip`）挂成 Release 资产。`index.html`、`lesson.mp4`、`cover.jpg` 同时是跟练镜像的 viewer 资产。
 5. `python scripts/releases_index.py add --course <id> --version <版本> --repo <owner/repo> --folder releases/<id>-<版本>` 读取打包目录与回执，把条目写进 `releases.index.json` 并提交。推送失败时用 **fetch → `reset --hard origin/master` → 重新 `add --replace` → commit → push** 重试最多 5 次：清单是派生数据，永远不需要人工解冲突。
-6. 清单推上 master 后 Pages 自动重建：`play_mirror.py --fetch` 按清单把 `release-assets/<tag>/` 中缺失或不符的 viewer 资产从 Release 下载并二次校验（坏文件删除）；`site_build.py --release-assets release-assets` 生成跟练中心与三态镜像页，并在 `site-manifest.json` 的 `mirror` 段记录每门课状态。
+6. 清单推上 master 后，工作流显式调用 GitHub API 派发 `pages.yml`（`GITHUB_TOKEN` 推送的提交不会触发 `on: push` 工作流，因此不能依赖自动触发）：`play_mirror.py --fetch` 按清单把 `release-assets/<tag>/` 中缺失或不符的 viewer 资产从 Release 下载并二次校验（坏文件删除）；`site_build.py --release-assets release-assets` 生成跟练中心与三态镜像页，并在 `site-manifest.json` 的 `mirror` 段记录每门课状态。
 
 ## 发布清单 `releases.index.json`
 
