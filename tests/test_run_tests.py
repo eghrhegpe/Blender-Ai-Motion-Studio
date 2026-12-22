@@ -48,36 +48,6 @@ class RunnerTests(unittest.TestCase):
             code = run_tests.main()
         return code, calls, out.getvalue()
 
-    def test_domain_rules_auto_discovered_from_parts_in_filename_order(self):
-        from test_plan import load_domain_rules
-        with tempfile.TemporaryDirectory() as tmp:
-            parts = Path(tmp)
-            (parts / "20_late.py").write_text(
-                "DOMAIN_RULES = (('late', ('engine/late.py',), ('unit tests',)),)\n")
-            (parts / "10_early.py").write_text(
-                "DOMAIN_RULES = (('early', ('engine/early.py',), ('test_docs.py',)),)\n")
-            (parts / "_helper.py").write_text("DOMAIN_RULES = (('ignored', ('engine/x.py',), None),)\n")
-            rules = load_domain_rules(parts_dir=parts)
-            self.assertEqual([rule[0] for rule in rules], ["early", "late"])
-            self.assertEqual(rules[0], ("early", ("engine/early.py",), ("test_docs.py",)))
-
-    def test_domain_plan_rejects_duplicates_and_shadowed_paths(self):
-        from test_plan import load_domain_rules
-        with tempfile.TemporaryDirectory() as tmp:
-            parts = Path(tmp)
-            (parts / "10_same.py").write_text(
-                "DOMAIN_RULES = (('same', ('engine/shared.py',), ('unit tests',)),)\n"
-                "DOMAIN_RULES += (('wide', ('engine/*.py',), None),)\n")
-            (parts / "20_more.py").write_text(
-                "DOMAIN_RULES = (('same', ('engine/shared.py',), ('unit tests',)),)\n"
-                "DOMAIN_RULES += (('narrow', ('engine/viewer.py',), ('unit tests',)),)\n")
-            with self.assertRaises(ValueError) as caught:
-                load_domain_rules(parts_dir=parts)
-            message = str(caught.exception)
-            self.assertIn("duplicate change domain 'same'", message)
-            self.assertIn("duplicate path pattern 'engine/shared.py'", message)
-            self.assertIn("is shadowed by 'engine/*.py'", message)
-
     def test_native_failure_keeps_other_suites_visible_and_fails(self):
         rc, calls, out = self.exercise(("--keep-going", "--browser", "--full", "--share", "--research"),
                                         {"test_native_replay.py"})
@@ -743,3 +713,40 @@ class RunnerTests(unittest.TestCase):
                          ["test_bow_transfer", "test_bow_repair"])
         self.assertEqual(run_tests.select_domains(["engine/share.py"])["labels"],
                          ["unit tests", "test_share.py"])
+
+    def test_domain_registry_auto_discovers_fragments_and_fails_on_duplicates(self):
+        from tests.runner import registry
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            frags = root / "tests" / "runner" / "fragments"
+            frags.mkdir(parents=True)
+            (frags / "20_late.py").write_text(
+                "DOMAIN_RULES = ((20, 'late', ('late/**',), ('unit tests',)),)\n", encoding="utf-8")
+            (frags / "10_early.py").write_text(
+                "DOMAIN_RULES = ((10, 'early', ('early/**',), None),)\n", encoding="utf-8")
+            (frags / "_ignored.py").write_text("raise RuntimeError('must be ignored')\n", encoding="utf-8")
+            loaded = registry.load_registry(root=root, fragment_dir=frags)
+            self.assertEqual(loaded["fragments"], ("10_early.py", "20_late.py"))
+            self.assertEqual([row[0] for row in loaded["DOMAIN_RULES"]], ["early", "late"])
+            (frags / "30_dupe.py").write_text(
+                "DOMAIN_RULES = ((30, 'early', ('other/**',), None),)\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate domain 'early'"):
+                registry.load_registry(root=root, fragment_dir=frags)
+
+    def test_real_runner_domain_rules_are_split_auto_discovered_and_escalate(self):
+        fragments = run_tests.registry_fragments()
+        self.assertGreaterEqual(len(fragments), 3)
+        domains = {row[0] for row in run_tests.DOMAIN_RULES}
+        self.assertTrue({"shared-core", "docs", "zero-rule-code", "render-runtime",
+                         "geometry-vessel", "course-generic"} <= domains)
+        shared = next(row for row in run_tests.DOMAIN_RULES if row[0] == "shared-core")
+        self.assertIn("tests/runner/**", shared[1])
+        self.assertIn("tests/docs_index.py", shared[1])
+        self.assertIsNone(shared[2])
+        escalated = run_tests.select_domains(["tests/runner/fragments/50_domains_core.py"])
+        self.assertTrue(escalated["escalated_full_gate"])
+        self.assertTrue({"test_docs.py", "unit tests", "test_course.py",
+                         "test_expressiveness_audit.py"} <= set(escalated["labels"]))
+        zero_rule = run_tests.select_domains(["engine/zero_rule_demo.py"])
+        self.assertIn("unit tests", zero_rule["labels"])
+        self.assertIn("test_docs.py", zero_rule["labels"])

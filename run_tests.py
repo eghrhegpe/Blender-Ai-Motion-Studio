@@ -50,6 +50,7 @@ Tool lookup goes through engine/toolchain.py (PATH -> MOTION_STUDIO_BLENDER / MO
 standard install locations), so no test hard-codes a Windows or Linux path.
 """
 import argparse
+import fnmatch
 import hashlib
 import json
 import os
@@ -62,10 +63,11 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "engine"))
 from toolchain import BLENDER_ENV, BROWSER_ENV, find_blender, browser_launch_options
 from scripts.course_gates import MANIFEST, PHASES, discover_course_gates, retired_course_gates
-from engine.test_plan import load_domain_rules, path_matches
+from tests.runner.registry import load_registry
 
 # Test scheduling is discovery-driven.  Ordinary fast tests need no central registration;
 # special tiers (Blender/browser/slow/audit/opt-in) carry a directive comment at the top of
@@ -242,16 +244,25 @@ def _gates(course_gates=None):
 def _full_labels(course_gates=None):
     return tuple(a[0] for a in AUDITS) + tuple(label for label, _ in _gates(course_gates))
 
-# Change-domain rules: first shared rule wins per path, with matching course
-# registrations unioned unless the path is docs/site-only.
-# None means "escalate to the complete default gate"; unmatched paths do the same.
-# Change-domain rules are split across auto-discovered engine/test_plan/parts/*.py
-# modules; the loader rejects duplicate domains, duplicate patterns and exact
-# paths shadowed by an earlier wildcard rule before any suite runs.
-DOMAIN_RULES = load_domain_rules(ROOT)
+# Change-domain rules are data: one thematic fragment per slice under
+# tests/runner/fragments/*.py, auto-discovered here.  First matching rule wins
+# per path (see select_domains); tests/runner/** changes escalate the full
+# default suite included by the shared-core fragment.
+_REGISTRY = load_registry(root=ROOT)
+DOMAIN_RULES = _REGISTRY["DOMAIN_RULES"]
 
 
-_path_matches = path_matches
+def registry_fragments():
+    """Auto-discovered runner fragment filenames (for tests/diagnostics)."""
+    return _REGISTRY["fragments"]
+
+
+def _path_matches(path, pattern):
+    """Match repo-relative POSIX paths; '<dir>/**' also matches nested files."""
+    if pattern.endswith("/**"):
+        base = pattern[:-3]
+        return path == base or path.startswith(base + "/")
+    return fnmatch.fnmatchcase(path, pattern)
 
 
 def _ordered_labels(labels, course_gates):
