@@ -198,7 +198,7 @@ main.course-detail{max-width:88rem}
 .home-teasers a{font-weight:600}
 .home-teasers p{margin:.2rem 0 0;font-size:.84rem;color:var(--muted)}
 /* Online player shell: cross-course navigation above the verified viewer */
-.learn-page main{padding-top:1rem}
+main.learn-page{max-width:88rem;padding-top:1rem}
 .learn-title{font-size:1.25rem;margin:0 0 .45rem}
 .learn-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .7rem;margin:0 0 .6rem}
 .learn-current{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .5rem;flex:1 1 16rem;min-width:0}
@@ -212,8 +212,7 @@ main.course-detail{max-width:88rem}
 .learn-picker-list{list-style:none;margin:.45rem 0 .1rem;padding:0;display:grid;gap:.25rem;min-width:15rem}
 .learn-picker-list li{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .5rem}
 .learn-picker-list a,.learn-picker-list span{font-size:.88rem}
-.learn-frame-wrap{border:1px solid var(--line2);border-radius:.8rem;overflow:hidden;background:#0b1116}
-.learn-frame{display:block;width:100%;height:min(78vh,760px);min-height:560px;border:0;background:#0b1116}
+.learn-frame{display:block;width:100%;height:clamp(560px,calc(100vh - 140px),900px);border:0;background:#0b1116}
 .learn-hint{margin:.45rem 0 0}
 @media (max-width:900px){.path-mini-grid{grid-template-columns:minmax(0,1fr)}.task-cols{grid-template-columns:minmax(0,1fr)}.home-teasers{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.learn-frame{height:72vh;min-height:420px}.learn-bar{gap:.4rem}.learn-prevnext{width:100%}.learn-picker{width:100%}.learn-picker-list{min-width:0}}

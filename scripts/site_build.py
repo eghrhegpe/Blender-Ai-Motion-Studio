@@ -757,9 +757,9 @@ def render_learn_shell(plan, infos, cid):
     body = (
         f'<h1 class="learn-title">在线跟练 · {escape(title)}</h1>'
         f'{bar}'
-        f'<div class="learn-frame-wrap"><iframe class="learn-frame" src="{escape(player_src, quote=True)}" '
+        f'<iframe class="learn-frame" src="{escape(player_src, quote=True)}" '
         f'title="《{escape(title, quote=True)}》在线跟练" loading="eager" allow="autoplay; fullscreen" '
-        f'allowfullscreen></iframe></div>'
+        f'allowfullscreen></iframe>'
         '<p class="small learn-hint">播放器内可查看真实几何变化、线框与时间线；这里只列出已通过资产校验的已发布课程。'
         f'离线包与工程文件在 <a href="{escape(course_href, quote=True)}#releases">课程详情 · 课程文件</a> 中。</p>')
     return render_shell(plan, out, f"在线跟练：{title}", body, source=None,

@@ -176,6 +176,7 @@ MEASURE_JS = r"""() => {
     shellLinks: document.querySelectorAll('.learn-bar a').length,
     shellFrame: (() => { const f = document.querySelector('iframe.learn-frame'); if (!f) return null; const r = f.getBoundingClientRect();
       return {src: f.getAttribute('src'), w: Math.round(r.width), h: Math.round(r.height), top: y(f)}; })(),
+    shellFrameWrap: document.querySelectorAll('.learn-frame-wrap').length,
     shellBarTop: y(document.querySelector('.learn-bar')),
     scriptCount: document.querySelectorAll('script').length,
     titleBox: (() => { const h = document.querySelector('h1'); if (!h) return null; const r = h.getBoundingClientRect();
@@ -324,6 +325,12 @@ def check(report, course_id):
             failures.append(f"{width}-shell: expected iframe -> {expected_src}, got {frame}")
         elif frame["w"] <= 0 or frame["h"] <= 0:
             failures.append(f"{width}-shell: iframe has no visible box {frame}")
+        if shell["shellFrameWrap"]:
+            failures.append(f"{width}-shell: extra framed wrapper remains around the player")
+        if shell["mainRatio"] is None or shell["mainRatio"] < 0.72:
+            failures.append(f"{width}-shell: horizontal space underused (main ratio {shell['mainRatio']})")
+        if frame and shell["mainWidth"] and frame["w"] < shell["mainWidth"] * 0.9:
+            failures.append(f"{width}-shell: player frame narrower than main shell ({frame['w']} vs {shell['mainWidth']})")
         if shell["shellBarTop"] is None or shell["shellBarTop"] >= height:
             failures.append(f"{width}-shell: course switcher not in first screen ({shell['shellBarTop']}px)")
     return failures

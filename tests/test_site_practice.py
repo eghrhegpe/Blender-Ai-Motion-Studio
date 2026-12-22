@@ -53,6 +53,8 @@ class SitePracticeContractTest(SiteBuildCase):
             # the verified viewer stays a wrapper shell; only ready courses appear in navigation
             shell = ready["learn/chair/index.html"].decode("utf-8")
             self.assertIn('<iframe class="learn-frame" src="../../practice/chair/index.html"', shell)
+            self.assertNotIn("learn-frame-wrap", shell)
+            self.assertIn("main.learn-page{max-width:88rem", shell)
             self.assertIn("1 门在线可用", shell)
             self.assertIn("没有上一门在线课程", shell)
             self.assertIn("没有下一门在线课程", shell)
