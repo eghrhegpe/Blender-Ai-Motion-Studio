@@ -66,6 +66,7 @@ GATES = (
                     "tests.test_theme", "tests.test_preferences", "tests.test_render_plan"]),
     ("test_edits.py", [sys.executable, "tests/test_edits.py"]),
     ("test_topology_ops.py", [sys.executable, "tests/test_topology_ops.py"]),
+    ("test_bridge.py", [sys.executable, "tests/test_bridge.py"]),
     ("test_primitives_stress.py", [sys.executable, "tests/test_primitives_stress.py"]),
     ("test_tshirt_d.py", [sys.executable, "tests/test_tshirt_d.py"]),
     ("test_native_replay.py", [sys.executable, "tests/test_native_replay.py"]),

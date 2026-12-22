@@ -363,6 +363,54 @@ def edit(ob,step,previous):
         for e in bm.edges:e.select_set(e in ring)
         bm.select_flush_mode();bmesh.update_edit_mesh(ob.data)
         mesh.select_mode(type='EDGE')
+    if op=='BRIDGE':
+        if ob.mode!='EDIT':raise ValueError('BRIDGE needs Edit Mode')
+        mesh.select_mode(type='EDGE')
+        bm=bmesh.from_edit_mesh(ob.data)
+        picked=[e for e in bm.edges if e.select]
+        if not picked:raise ValueError('Select two closed boundary loops before BRIDGE')
+        if any(not e.is_boundary for e in picked):raise ValueError('BRIDGE needs boundary edges only')
+        loops=[];seen=set()
+        for start in picked:
+            if start in seen:continue
+            group=[start];seen.add(start);todo=[start]
+            while todo:
+                e=todo.pop()
+                for v in e.verts:
+                    for nxt in v.link_edges:
+                        if nxt.is_boundary and nxt.select and nxt not in seen:
+                            seen.add(nxt);group.append(nxt);todo.append(nxt)
+            loops.append(group)
+        if len(loops)!=2:raise ValueError(f'BRIDGE needs exactly two boundary loops, got {len(loops)}')
+        for loop in loops:
+            if len(loop)!=len({v for e in loop for v in e.verts}):raise ValueError('Select closed boundary loops before BRIDGE')
+        if len(loops[0])!=len(loops[1]):
+            raise ValueError(f'BRIDGE loops must have equal edge counts, got {len(loops[0])} and {len(loops[1])}')
+        focus=world@(sum((center(e) for e in picked),Vector())/len(picked))
+        before=len(bm.faces)
+        res=bmesh.ops.bridge_loops(bm,edges=picked)
+        new=[f for f in res.get('faces',[]) if isinstance(f,bmesh.types.BMFace)]
+        if len(new)!=len(loops[0]) or len(bm.faces)-before!=len(loops[0]):
+            raise ValueError('BRIDGE did not create the expected faces')
+        bm.normal_update()
+        def conflicts():
+            # 绕序冲突：相邻面同向遍历同一条边（翻转面或不可定向曲面都会触发）
+            bm.verts.index_update();inc={}
+            for f in bm.faces:
+                vs=[v.index for v in f.verts]
+                for i in range(len(vs)):
+                    x,y=vs[i],vs[(i+1)%len(vs)]
+                    inc.setdefault((x,y) if x<y else (y,x),[]).append(1 if x<y else -1)
+            return sum(1 for d in inc.values() if len(d)==2 and d[0]==d[1])
+        if conflicts():
+            bmesh.ops.reverse_faces(bm,faces=new)
+            bm.normal_update()
+            if conflicts():
+                raise ValueError('BRIDGE produced a non-orientable surface: turn the arm end back to face the wall before bridging')
+        newset=set(new)
+        for f in bm.faces:f.select_set(f in newset)
+        bm.select_flush_mode();bmesh.update_edit_mesh(ob.data)
+        mesh.select_mode(type='FACE')
     if op=='MAT':
         # 把选中的面指定到指定材质槽
         slot=int(args[0])

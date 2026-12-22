@@ -2,6 +2,18 @@
 import numpy as np
 
 
+def orientation_conflicts(tri):
+    """Count edges whose two adjacent triangles traverse it in the same direction."""
+    if not len(tri):return 0
+    seen={}
+    for row in tri:
+        a,b,c=int(row[0]),int(row[1]),int(row[2])
+        for x,y in ((a,b),(b,c),(c,a)):
+            k=(x,y) if x<y else (y,x)
+            seen.setdefault(k,[]).append(1 if x<y else -1)
+    return sum(1 for d in seen.values() if len(d)==2 and d[0]==d[1])
+
+
 def self_intersections(points,tri):
     """Count pairs of non-adjacent triangles whose surfaces intersect (uniform grid + SAT)."""
     from itertools import combinations

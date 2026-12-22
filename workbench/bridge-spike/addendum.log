@@ -1,0 +1,156 @@
+[spike] S1 closed tube
+[spike] S2 arm
+[spike] S5 holes
+[spike] S7 bmesh bridge
+[spike] S8 operator
+Info: Select at least two edge loops
+[spike] S9 mismatch 4v6
+Info: Select at least two edge loops
+[spike] S10 twist
+[spike] S11 three loops
+[spike] S12 non-boundary
+[spike] S13 single loop
+
+=== SPIKE RESULTS ===
+      label |       verts |       faces |  components |  boundaries | nonmanifold |       euler |       genus | degenerate_ | self_inters | inconsisten |  face_sizes
+    S1 tube |         112 |          98 |           1 |           0 |           0 |           2 |           0 |           0 |           0 |           0 | {4: 96, 16:
+    S2 arm1 |         116 |         102 |           1 |           0 |           0 |           2 |           0 |           0 |           0 |           0 | {4: 100, 16
+    S3 arm2 |         120 |         106 |           1 |           0 |           0 |           2 |           0 |           0 |           0 |           0 | {4: 104, 16
+    S4 arm3 |         124 |         110 |           1 |           0 |           0 |           2 |           0 |           0 |           6 |           0 | {4: 108, 16
+    S5 -tip |         124 |         109 |           1 |           1 |           0 |           1 |        None |           0 |           6 |           0 | {4: 107, 16
+   S6 -wall |         124 |         108 |           1 |           2 |           0 |           0 |        None |           0 |           6 |           0 | {4: 106, 16
+ S7 bridged |         124 |         112 |           1 |           0 |           0 |           0 |           1 |           0 |           6 |           4 | {4: 110, 16
+op mm=0 tw= |         124 |         112 |           1 |           0 |           0 |           0 |           1 |           0 |           6 |           4 | {4: 110, 16
+S9 bmesh 4v |           - |           - |           - |           - |           - |           - |           - |           - |           - |           - |           -
+op mm=1 tw= |         124 |         107 |           1 |           2 |           0 |           0 |        None |           0 |           6 |           0 | {4: 105, 16
+    twist=0 |         124 |         112 |           1 |           0 |           0 |           0 |           1 |           0 |           6 |           4 | {4: 110, 16
+    twist=1 |         124 |         112 |           1 |           0 |           0 |           0 |           1 |           0 |          13 |           4 | {4: 110, 16
+    twist=2 |         124 |         112 |           1 |           0 |           0 |           0 |           1 |           0 |           6 |           4 | {4: 110, 16
+ S11 3loops |         124 |         115 |           1 |           0 |           4 |          -1 |        None |           0 |           6 |           0 | {4: 113, 16
+ S12 nonbnd |         112 |          98 |           1 |           0 |           0 |           2 |           0 |           0 |           0 |           0 | {4: 96, 16:
+  S13 1loop |         124 |         108 |           1 |           2 |           0 |           0 |        None |           0 |           6 |           0 | {4: 106, 16
+
+=== LOG ===
+{
+  "loops_before_bridge": [
+    4,
+    4
+  ],
+  "bridge_loops_doc": "BMeshOpFunc bmesh.ops.bridge_loops(bmesh, edges=[], use_pairs=False, use_cyclic=False, use_merge=False, merge_factor=0.0, twist_offset=0)\n  -> dict(faces=[], edges=[])",
+  "S7": {
+    "new_faces": 4,
+    "new_edges": 4,
+    "face_delta": 4
+  },
+  "S8_operator": {
+    "ok": true,
+    "stats": {
+      "label": "op mm=0 tw=0",
+      "verts": 124,
+      "edges": 236,
+      "faces": 112,
+      "components": 1,
+      "boundaries": 0,
+      "boundary_not_loops": false,
+      "nonmanifold_edges": 0,
+      "euler": 0,
+      "genus": 1,
+      "degenerate_faces": 0,
+      "self_intersections": 6,
+      "inconsistent_normals": 4,
+      "face_sizes": {
+        "4": 110,
+        "16": 2
+      }
+    }
+  },
+  "S9_counts": {
+    "tip": 4,
+    "hole": 8
+  },
+  "S9_bmesh": {
+    "ok": false,
+    "error": "ValueError: edges: found the same (BMEdge) used multiple times"
+  },
+  "S9_operator": {
+    "ok": true,
+    "stats": {
+      "label": "op mm=1 tw=0",
+      "verts": 124,
+      "edges": 231,
+      "faces": 107,
+      "components": 1,
+      "boundaries": 2,
+      "boundary_not_loops": false,
+      "nonmanifold_edges": 0,
+      "euler": 0,
+      "genus": null,
+      "degenerate_faces": 0,
+      "self_intersections": 6,
+      "inconsistent_normals": 0,
+      "face_sizes": {
+        "4": 105,
+        "16": 2
+      }
+    }
+  },
+  "S11_loops": [
+    4,
+    4,
+    4
+  ],
+  "S11": {
+    "ok": true,
+    "new_faces": 8
+  },
+  "S12": {
+    "ok": true,
+    "new_faces": 0
+  },
+  "S13": {
+    "ok": true,
+    "new_faces": 0
+  }
+}
+[spike] A mismatch deduped
+[spike] B recalc normals
+[spike] C use_merge
+[spike] D order
+
+=== ADDENDUM RESULTS ===
+      label |       verts |       faces |  components |  boundaries | nonmanifold |       euler |       genus | self_inters | inconsisten |  face_sizes
+A bmesh 4v6 |         124 |         107 |           1 |           2 |           0 |           0 |        None |           6 |           0 | {4: 105, 16
+B before re |         124 |         112 |           1 |           0 |           0 |           0 |           1 |           6 |           4 | {4: 110, 16
+B after rec |         124 |         112 |           1 |           0 |           0 |           0 |           1 |           6 |           6 | {4: 110, 16
+  C default |         124 |         112 |           1 |           0 |           0 |           0 |           1 |           6 |           4 | {4: 110, 16
+C {'use_mer |         120 |         108 |           1 |           0 |           0 |           0 |           1 |           6 |           4 | {4: 106, 16
+C {'use_mer |         120 |         108 |           1 |           0 |           0 |           0 |           1 |           6 |           4 | {4: 106, 16
+D tip-first |         124 |         112 |           1 |           0 |           0 |           0 |           1 |           6 |           4 | {4: 110, 16
+D hole-firs |         124 |         112 |           1 |           0 |           0 |           0 |           1 |           6 |           4 | {4: 110, 16
+
+=== ADDENDUM LOG ===
+{
+  "A_counts": {
+    "tip": 4,
+    "hole": 7,
+    "loops": [
+      6,
+      4
+    ]
+  },
+  "A_bmesh": {
+    "ok": true,
+    "new_faces": 0
+  },
+  "B": {
+    "before_inconsistent": 4,
+    "after_inconsistent": 6,
+    "before_selfint": 6,
+    "after_selfint": 6,
+    "euler_after": 0,
+    "genus_after": 1
+  }
+}
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:37:16)
+
+Blender quit

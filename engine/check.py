@@ -2,6 +2,7 @@
 import json
 import numpy as np
 from topology_math import self_intersections as _self_intersections
+from topology_math import orientation_conflicts as _orientation_conflicts
 from film import data, duration, starts, snaps, meshes, matrix
 from timeline import FPS, S, events, starts12, stops, state, counts
 from pointer import position, target
@@ -118,7 +119,8 @@ def topology_stats(snap,fields=()):
         euler=len(used)-len(incidence)+len(tris)
         stats=dict(components=components,boundaries=boundaries,
                    nonmanifold_edges=nonmanifold,euler=euler,
-                   degenerate_faces=degenerate)
+                   degenerate_faces=degenerate,
+                   orientation_conflicts=_orientation_conflicts(tri))
         if 'self_intersections' in fields:
             stats['self_intersections']=_self_intersections(points,tri)
         result[name]=stats
@@ -273,7 +275,7 @@ for i, row in enumerate(events):
     if op=='SPLIT':
         from overlay import topo
         assert len(snaps[i+1])==len(snaps[i])+1 and len(topo[i]['f'])<len(topo[i-1]['f'])
-    if op in ('CUT','BOUNDARY','LOOP','VERT','EDGE','RING','FLOOP','FADD','DUPE','SEP','TS','PG','CREASE','BEVEL','I','E','FILL','DELETE_FACE') or (op in ('S','PS') and S[i]['in_edit']):
+    if op in ('CUT','BOUNDARY','LOOP','VERT','EDGE','RING','FLOOP','FADD','DUPE','SEP','TS','PG','CREASE','BEVEL','I','E','FILL','DELETE_FACE','BRIDGE') or (op in ('S','PS') and S[i]['in_edit']):
         from overlay import topo,editstate
         rec=topo[i]
         if op in ('RING','FLOOP','FADD'):
@@ -326,6 +328,12 @@ for i, row in enumerate(events):
             assert len(rec['f'])<len(topo[i-1]['f'])
             assert len(rec['v'])==len(topo[i-1]['v']) and len(rec['e'])==len(topo[i-1]['e'])
             assert rec['mode']=='EDGE' and len(rec['sel'][1])>0
+        if op=='BRIDGE':
+            count=len(rec['sel'][2])
+            assert count>0 and rec['mode']=='FACE'
+            assert len(rec['f'])==len(topo[i-1]['f'])+count
+            assert len(rec['e'])==len(topo[i-1]['e'])+count
+            assert len(rec['v'])==len(topo[i-1]['v'])
         if op=='BOUNDARY':
             assert len(rec['sel'][1])==len(topo[i-1]['f'][topo[i-1]['sel'][2][0]])
         if op=='BEVEL':

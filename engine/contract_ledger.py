@@ -14,6 +14,8 @@ from pathlib import Path
 
 import numpy as np
 
+from topology_math import orientation_conflicts
+
 AXES = "XYZ"
 
 
@@ -137,6 +139,7 @@ def topology_stats(name, verts, tris):
         "nonmanifold_edges": nonmanifold,
         "euler": len(used) - len(incidence) + len(tri),
         "degenerate_faces": degenerate,
+        "orientation_conflicts": orientation_conflicts(tri),
     }
 
 

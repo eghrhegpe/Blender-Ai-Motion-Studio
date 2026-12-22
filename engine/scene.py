@@ -34,7 +34,7 @@ presets={
  'FLOOP':('Alt+左键',['按住 Alt 单击目标排的面，选中整圈']),
  'FADD':('Shift+Alt+左键',['按住 Shift+Alt 单击另一排，加选整圈']),
  'DESEL':('Alt+A 取消全选',['按 Alt+A 取消全选','顶点全部取消选中'])}
-edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT','CUT'})|{'BEVEL','I','E','PS','SPLIT','CUT','ECREASE','VCREASE','SOFT','TS','CREASE','PG','DUPE','SEP','DESEL','DEL','FILL','DELETE_FACE'}
+edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT','CUT'})|{'BEVEL','I','E','PS','SPLIT','CUT','ECREASE','VCREASE','SOFT','TS','CREASE','PG','DUPE','SEP','DESEL','DEL','FILL','DELETE_FACE','BRIDGE'}
 materials=L.get('materials',[])
 if len(materials)>8:raise ValueError('At most 8 materials')
 for m in materials:
@@ -195,6 +195,10 @@ def compile_step(row,r):
   if args:raise ValueError(cmd)
   keys=['X','仅面']
   hints=hints or ['按 X 打开删除菜单','选「仅面」，只删面、保留边环']
+ elif op=='BRIDGE':
+  if args:raise ValueError(cmd)
+  keys=['Ctrl+E','桥接循环边']
+  hints=hints or ['按 Ctrl+E 打开边菜单','选「桥接循环边」，把两组边界环连成连续拓扑']
  elif op=='MAT':
   if len(args)!=1 or not args[0].isdigit() or int(args[0])>=len(materials):raise ValueError(cmd)
   slot=int(args[0]);name=materials[slot]['name']
@@ -254,7 +258,7 @@ def compile_step(row,r):
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
  "PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"PICK":2.4,"WIRE":3.2,
  "TS":2.8,"CREASE":2.8,"PG":3.4,"RING":2.6,"FLOOP":2.6,"FADD":2.6,"DUPE":2.8,"SEP":3.8,
- "SUBLEVEL":2.4,"BEVMOD":3.2,"LINKMAT":2.6,"DEL":2.6,"FILL":2.8,"DELETE_FACE":2.8,"PIVOT":2.4,"BEND":3.0,"MODAPPLY":2.8}.get(op,2)
+ "SUBLEVEL":2.4,"BEVMOD":3.2,"LINKMAT":2.6,"DEL":2.6,"FILL":2.8,"DELETE_FACE":2.8,"BRIDGE":2.8,"PIVOT":2.4,"BEND":3.0,"MODAPPLY":2.8}.get(op,2)
 def number(v):return not isinstance(v,bool) and isinstance(v,(int,float)) and math.isfinite(v)
 def vector3(v):return isinstance(v,list) and len(v)==3 and all(number(x) for x in v)
 def axis(v):return isinstance(v,str) and v in ('X','Y','Z')
@@ -286,12 +290,12 @@ for c,ch in enumerate(R):
    if 'topology' in spec:
     topo=spec['topology']
     if not isinstance(topo,dict) or not topo:raise ValueError('topology must be a non-empty object')
-    unknown_t=set(topo)-{'components','boundaries','euler','nonmanifold_edges','degenerate_faces','self_intersections'}
+    unknown_t=set(topo)-{'components','boundaries','euler','nonmanifold_edges','degenerate_faces','self_intersections','orientation_conflicts'}
     if unknown_t:raise ValueError('unsupported topology field '+', '.join(sorted(unknown_t)))
     for key,value in topo.items():
      if isinstance(value,bool) or not isinstance(value,int):raise ValueError('topology.'+key+' must be an integer')
      if key=='components' and value<1:raise ValueError('topology.components must be at least 1')
-     if key in ('boundaries','nonmanifold_edges','degenerate_faces','self_intersections') and value<0:raise ValueError('topology.'+key+' must be non-negative')
+     if key in ('boundaries','nonmanifold_edges','degenerate_faces','self_intersections','orientation_conflicts') and value<0:raise ValueError('topology.'+key+' must be non-negative')
    if 'modifiers' in spec:
     mods=spec['modifiers']
     if not isinstance(mods,list) or any(not isinstance(m,str) or not re.fullmatch(r'[A-Z][A-Z0-9_]*',m) for m in mods):raise ValueError('modifiers must list modifier type names')

@@ -34,7 +34,7 @@ def snapshot(i, q):
         return i + int(q >= .85)
     if op == 'CUT':
         return i + int(q >= 1.12)
-    if op in ('I', 'E', 'BEVEL', 'PS', 'SOFT', 'TS', 'PG', 'CREASE', 'FILL', 'DELETE_FACE') or (op == 'S' and S[i]['in_edit']):
+    if op in ('I', 'E', 'BEVEL', 'PS', 'SOFT', 'TS', 'PG', 'CREASE', 'FILL', 'DELETE_FACE', 'BRIDGE') or (op == 'S' and S[i]['in_edit']):
         return i + int(q >= .48)
     if op in ('APPLY', 'MIRROR', 'SOLIDIFY', 'ROUND', 'MODUP', 'ECREASE', 'VCREASE'):
         return i + int(q >= .55)

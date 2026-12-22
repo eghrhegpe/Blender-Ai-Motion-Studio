@@ -17,6 +17,11 @@ assert tri_self_intersections(cross_pts,cross_tris)==1
 # Coplanar but disjoint triangles must not be reported as intersecting.
 flat_pts=np.array([[0,0,0],[1,0,0],[0,1,0],[2,0,0],[3,0,0],[2,1,0]],float)
 assert tri_self_intersections(flat_pts,np.array([[0,1,2],[3,4,5]]))==0
+# Winding conflicts: the cube is consistently oriented; flipping one triangle breaks three shared edges.
+from topology_math import orientation_conflicts
+assert orientation_conflicts(cube_tris)==0
+flipped_cube=cube_tris.copy();flipped_cube[0]=flipped_cube[0][[0,2,1]]
+assert orientation_conflicts(flipped_cube)==3
 
 def step(cmd, **kw):
     return dict(cmd=cmd,title=cmd,**kw)
@@ -139,6 +144,9 @@ with tempfile.TemporaryDirectory() as temp:
             expect={'Box':{'topology':{'degenerate_faces':-1}}})
     preview([step('ADD',object='Box')],b'topology.self_intersections must be non-negative',
             expect={'Box':{'topology':{'self_intersections':-1}}})
+    preview([step('ADD',object='Box')],expect={'Box':{'topology':{'orientation_conflicts':0}}})
+    preview([step('ADD',object='Box')],b'topology.orientation_conflicts must be non-negative',
+            expect={'Box':{'topology':{'orientation_conflicts':-1}}})
     # Shared bounding-box lookup: multiple targets and a shifted asymmetric mesh.
     t=preview([step('ADD'),step('TAB'),step('PRE'),step('VERT',near=[[-1,-1,-1],[1,-1,-1]]),step('EXIT')])
     assert [len(a) for a in t[3]['sel']]==[2,0,0]
