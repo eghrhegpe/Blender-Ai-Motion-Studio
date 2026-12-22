@@ -18,6 +18,7 @@ import bmesh
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 
 def evaluated_object():
@@ -75,6 +76,137 @@ def control_rings(obj):
     return rings
 
 
+def _point_tri(p, a, b, c):
+    """Closest point on triangle abc to p and squared distance (Ericson)."""
+    ab, ac, ap = b - a, c - a, p - a
+    d1, d2 = ab.dot(ap), ac.dot(ap)
+    if d1 <= 0 and d2 <= 0:
+        return a, (p - a).length_squared
+    bp = p - b
+    d3, d4 = ab.dot(bp), ac.dot(bp)
+    if d3 >= 0 and d4 <= d3:
+        return b, (p - b).length_squared
+    vc = d1 * d4 - d3 * d2
+    if vc <= 0 and d1 >= 0 and d3 <= 0:
+        q = a + ab * (d1 / (d1 - d3))
+        return q, (p - q).length_squared
+    cp = p - c
+    d5, d6 = ab.dot(cp), ac.dot(cp)
+    if d6 >= 0 and d5 <= d6:
+        return c, (p - c).length_squared
+    vb = d5 * d2 - d1 * d6
+    if vb <= 0 and d2 >= 0 and d6 <= 0:
+        q = a + ac * (d2 / (d2 - d6))
+        return q, (p - q).length_squared
+    va = d3 * d6 - d5 * d4
+    if va <= 0 and (d4 - d3) >= 0 and (d5 - d6) >= 0:
+        q = b + (c - b) * ((d4 - d3) / ((d4 - d3) + (d5 - d6)))
+        return q, (p - q).length_squared
+    denom = 1.0 / (va + vb + vc)
+    v, w = vb * denom, vc * denom
+    q = a + ab * v + ac * w
+    return q, (p - q).length_squared
+
+
+def _seg_seg(p1, q1, p2, q2):
+    """Closest points on segments p1-q1 and p2-q2 with squared distance."""
+    d1, d2, r = q1 - p1, q2 - p2, p1 - p2
+    a, e, f = d1.dot(d1), d2.dot(d2), d2.dot(r)
+    eps = 1e-14
+    if a <= eps and e <= eps:
+        return p1, p2, (p1 - p2).length_squared
+    if a <= eps:
+        s = 0.0
+        t = max(0.0, min(1.0, f / e))
+    else:
+        c = d1.dot(r)
+        if e <= eps:
+            t = 0.0
+            s = max(0.0, min(1.0, -c / a))
+        else:
+            b = d1.dot(d2)
+            denom = a * e - b * b
+            s = max(0.0, min(1.0, (b * f - c * e) / denom)) if denom > eps else 0.0
+            t = (b * s + f) / e
+            if t < 0.0:
+                t = 0.0
+                s = max(0.0, min(1.0, -c / a))
+            elif t > 1.0:
+                t = 1.0
+                s = max(0.0, min(1.0, (b - c) / a))
+    c1, c2 = p1 + d1 * s, p2 + d2 * t
+    return c1, c2, (c1 - c2).length_squared
+
+
+def _tri_tri(t1, t2):
+    best = (float("inf"), None, None)
+    for p in t1:
+        q, d2 = _point_tri(p, t2[0], t2[1], t2[2])
+        if d2 < best[0]:
+            best = (d2, p, q)
+    for p in t2:
+        q, d2 = _point_tri(p, t1[0], t1[1], t1[2])
+        if d2 < best[0]:
+            best = (d2, q, p)
+    for i in range(3):
+        a1, b1 = t1[i], t1[(i + 1) % 3]
+        for j in range(3):
+            a2, b2 = t2[j], t2[(j + 1) % 3]
+            c1, c2, d2 = _seg_seg(a1, b1, a2, b2)
+            if d2 < best[0]:
+                best = (d2, c1, c2)
+    return best
+
+
+def _triangles(bm, ids):
+    out = []
+    for i in ids:
+        face = bm.faces[i]
+        vs = [v.co.copy() for v in face.verts]
+        for k in range(1, len(vs) - 1):
+            tri = (vs[0], vs[k], vs[k + 1])
+            cen = (tri[0] + tri[1] + tri[2]) / 3.0
+            rad = max((tri[m] - cen).length for m in range(3))
+            out.append({"v": tri, "c": cen, "r": rad, "face": i})
+    return out
+
+
+def exact_min_wall(bm, inner_faces, outer_faces, upper):
+    """Exact minimum distance between non-adjacent inner and outer triangles."""
+    inner_tris = _triangles(bm, inner_faces)
+    outer_tris = _triangles(bm, outer_faces)
+    if not inner_tris or not outer_tris:
+        return None
+    face_verts = {f.index: {v.index for v in f.verts} for f in bm.faces}
+    kd = KDTree(len(outer_tris))
+    for k, t in enumerate(outer_tris):
+        kd.insert(t["c"], k)
+    kd.balance()
+    max_outer_r = max(t["r"] for t in outer_tris)
+    best = (upper * upper if upper else float("inf"), None, None, None, None)
+    for ta in inner_tris:
+        reach = math.sqrt(best[0]) + ta["r"] + max_outer_r
+        for _co, idx, _dist in kd.find_range(ta["c"], reach):
+            tb = outer_tris[idx]
+            if face_verts[ta["face"]] & face_verts[tb["face"]]:
+                continue  # adjacent at the lip: a shared vertex is not a wall measurement
+            lb = (ta["c"] - tb["c"]).length - ta["r"] - tb["r"]
+            if lb > 0 and lb * lb > best[0]:
+                continue
+            d2, pa, pb = _tri_tri(ta["v"], tb["v"])
+            if d2 < best[0]:
+                best = (d2, pa, pb, ta["face"], tb["face"])
+    if best[1] is None:
+        return None
+    return {
+        "distance": round(math.sqrt(best[0]), 5),
+        "inner_point": [round(x, 4) for x in best[1]],
+        "outer_point": [round(x, 4) for x in best[2]],
+        "inner_face": best[3], "outer_face": best[4],
+        "method": "exact triangle-triangle (vertex-face + edge-edge, non-adjacent faces)",
+    }
+
+
 def wall_and_cavity(bm, inner_faces):
     """Minimum inner-to-outer surface distance and exact cavity volume."""
     bm.verts.index_update()
@@ -95,7 +227,14 @@ def wall_and_cavity(bm, inner_faces):
     min_wall = None if best is None else {
         "distance": round(best[0], 5),
         "inner_point": [round(x, 4) for x in best[1]],
-        "outer_point": [round(x, 4) for x in best[2]]}
+        "outer_point": [round(x, 4) for x in best[2]],
+        "method": "inner face centre -> nearest point on outer surface"}
+
+    # Exact wall thickness: triangle-triangle closest points (same caliber as the
+    # cavity baseline probe's true_min).  Adjacent lip faces are skipped because
+    # they meet at a shared vertex rather than across the wall.
+    exact_wall = exact_min_wall(bm, inner_faces, outer_faces,
+                                best[0] if best is not None else None)
 
     # Exact cavity volume: inner faces + cap over their boundary loop at the mouth.
     cav = bmesh.new()
@@ -122,7 +261,7 @@ def wall_and_cavity(bm, inner_faces):
     cavity = {"volume_m3": round(volume, 4), "liters": round(volume * 1000, 1),
               "method": "inner-faces + mouth cap volume", "max_radius_projected": round(max_r, 4)}
     return {"inner_faces": len(inner_faces), "outer_faces": len(outer_faces),
-            "min_wall": min_wall}, cavity
+            "min_wall": min_wall, "true_min": exact_wall}, cavity
 
 
 def self_intersections(bm):

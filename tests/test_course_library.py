@@ -56,13 +56,14 @@ class CourseLibraryTest(unittest.TestCase):
             self.assertEqual(index.read_bytes(), b"my original index")
 
 
-    def test_catalog_groups_courses_and_sorts_each_group_by_steps(self):
+    def test_catalog_groups_courses_and_sorts_each_group_by_load(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             root = base / "courses"
-            for cid, title, steps in (("desk", "抽屉办公桌", 64), ("chair", "斜背椅", 37),
-                                      ("cup", "陶瓷杯", 21), ("skirt", "JK 百褶裙", 76)):
-                self.write_course(root, cid, title, steps)
+            self.write_course(root, "desk", "抽屉办公桌", 64, cmd="S Z 0.3")
+            self.write_course(root, "chair", "斜背椅", 37)
+            self.write_course(root, "cup", "陶瓷杯", 21)
+            self.write_course(root, "skirt", "JK 百褶裙", 76)
             catalog = {
                 "schema": 1,
                 "categories": [
@@ -79,10 +80,65 @@ class CourseLibraryTest(unittest.TestCase):
             self.assertLess(html.index("器皿"), html.index("服饰织物"))
             self.assertLess(html.index("斜背椅"), html.index("抽屉办公桌"))
             self.assertIn("椅、桌、柜", html)
-            self.assertIn("入门 · 37 步", html)
-            self.assertIn("进阶 · 64 步", html)
-            self.assertIn("挑战 · 76 步", html)
+            self.assertIn("入门 · 37 步 · 操作量 37", html)
+            # 64 steps plus 64 x len("0.3") typed characters = 256 load.
+            self.assertIn("挑战 · 64 步 · 操作量 256", html)
+            self.assertIn("入门 · 76 步 · 操作量 76", html)
             self.assertNotIn("未分类", html)
+
+    def test_difficulty_uses_practice_load_and_catalog_can_override_display_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = base / "courses"
+            self.write_course(root, "plain", "素练习", 37)
+            self.write_course(root, "middle", "中档课", 40, cmd="S 0.3")
+            self.write_course(root, "numeric", "数字课", 35, cmd="S XY 0.857")
+            self.write_course(root, "named", "重名课", 20)
+            self.write_course(root, "other", "重名课", 20)
+            catalog = {
+                "schema": 1,
+                "categories": [{"id": "vessel", "title": "器皿"}],
+                "courses": {
+                    "plain": {"category": "vessel"},
+                    "middle": {"category": "vessel"},
+                    "numeric": {"category": "vessel"},
+                    "named": {"category": "vessel", "display": "重名课（正式版）"},
+                    "other": {"category": "vessel", "display": "  "},
+                },
+            }
+            (root / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
+            html = self.generate(base)
+            # 37 plain steps = 37 load; 40 steps with 40 x len("0.3") = 160 load;
+            # 35 steps with 35 x len("0.857") = 210 load.
+            self.assertIn("入门 · 37 步 · 操作量 37", html)
+            self.assertIn("进阶 · 40 步 · 操作量 160", html)
+            self.assertIn("挑战 · 35 步 · 操作量 210", html)
+            self.assertIn("重名课（正式版）", html)
+            self.assertIn("<h2>重名课</h2>", html)  # blank display falls back to source title
+
+    def test_catalog_status_hides_experiments_and_labels_superseded_baselines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = base / "courses"
+            self.write_course(root, "formal", "正式课", 60)
+            self.write_course(root, "baseline", "对照课", 10)
+            self.write_course(root, "experiment", "实验课", 5)
+            catalog = {
+                "schema": 1,
+                "categories": [{"id": "apparel", "title": "服饰织物"}],
+                "courses": {
+                    "formal": {"category": "apparel", "status": "formal"},
+                    "baseline": {"category": "apparel", "status": "baseline", "superseded_by": "formal"},
+                    "experiment": {"category": "apparel", "status": "experiment",
+                                   "superseded_by": "formal", "hidden": True},
+                },
+            }
+            (root / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
+            html = self.generate(base)
+            self.assertNotIn("实验课", html)
+            self.assertIn("对照基线 · 已由 formal 取代", html)
+            # formal stays ahead of a lower-load baseline so learners land on the current course first
+            self.assertLess(html.index("正式课"), html.index("对照课"))
 
     def test_unlisted_courses_and_broken_catalog_fall_back_to_uncategorized(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -119,10 +175,10 @@ class CourseLibraryTest(unittest.TestCase):
         for entry in catalog["courses"].values():
             self.assertIn(entry["category"], category_ids)
 
-    def write_course(self, root, cid, title, steps):
+    def write_course(self, root, cid, title, steps, cmd="TAB"):
         folder = root / cid
         folder.mkdir(parents=True, exist_ok=True)
-        chapter = {"title": "章节", "steps": [{"cmd": "TAB", "title": f"步骤{i}", "object": "Cube"} for i in range(steps)]}
+        chapter = {"title": "章节", "steps": [{"cmd": cmd, "title": f"步骤{i}", "object": "Cube"} for i in range(steps)]}
         data = {"title": title, "chapters": [chapter] if steps else []}
         (folder / f"{cid}.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
 

@@ -414,9 +414,10 @@ class Plan:
                 self.course_ids.append(cid)
                 self.course_out[cid] = f"{self.course_slug}/{cid}/index.html"
         self.course_ids.sort()
-        # Online releases come from the committed manifest; load_online_releases guarantees every
+# Online releases come from the committed manifest; load_online_releases guarantees every
         # referenced course has a source JSON, so no extra course page is needed here.
         self.online = load_online_releases(self.root, manifest.get("releases_index"))
+        self.hidden = set()       # catalog entries hidden from the learner-facing index
         self.assets = {}          # repo path -> True (copied to the same relative path)
 
     def excluded(self, repo_path):
@@ -448,7 +449,7 @@ class Plan:
         prefix = self.course_slug + "/"
         if repo_path.startswith(prefix):
             rest = repo_path[len(prefix):]
-            if "/" not in rest and rest in self.course_out:
+            if "/" not in rest and rest in self.course_out and rest not in self.hidden:
                 return self.course_out[rest]
         if not want_dir and (self.root / repo_path).is_file():
             self.assets[repo_path] = True
@@ -581,11 +582,14 @@ def render_shell(plan, out, title, body, source=None):
 # ---------------------------------------------------------------------------
 # Derived pages
 # ---------------------------------------------------------------------------
-def course_info(root, cid):
+def course_info(root, cid, display=None, meta=None):
     """Metadata for one course; mirrors course_library.source_meta fallbacks."""
     path = root / "courses" / cid / f"{cid}.json"
+    meta = meta or {}
     info = {"id": cid, "title": cid, "subtitle": "", "summary": "", "number": "",
-            "chapters": [], "steps": 0, "broken": False}
+            "chapters": [], "steps": 0, "load": 0, "broken": False,
+            "status": meta.get("status", "formal"), "rank": meta.get("rank", 0),
+            "hidden": bool(meta.get("hidden", False)), "superseded_by": meta.get("superseded_by", "")}
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
@@ -593,8 +597,9 @@ def course_info(root, cid):
     except (OSError, UnicodeError, ValueError):
         info["broken"] = True
         return info
-    title, _ = library.source_meta(path)
-    info["title"] = title
+    title, _, load = library.source_meta(path)
+    info["title"] = display or title
+    info["load"] = load
     if isinstance(data.get("subtitle"), str):
         info["subtitle"] = data["subtitle"]
     if isinstance(data.get("summary"), str):
@@ -622,8 +627,8 @@ def course_info(root, cid):
 
 def category_info(root):
     courses_dir = root / "courses"
-    categories, assignments = library.load_catalog(courses_dir)
-    return categories, assignments
+    categories, assignments, displays, metas = library.load_catalog(courses_dir)
+    return categories, assignments, displays, metas
 
 
 def render_courses_index(plan, infos, categories, assignments):
@@ -631,8 +636,12 @@ def render_courses_index(plan, infos, categories, assignments):
     uncategorized = library.UNCATEGORIZED
     grouped = {cid: [] for cid, _, _ in categories}
     grouped[uncategorized[0]] = []
+    total = 0
     for cid in plan.course_ids:
         info = infos[cid]
+        if info["hidden"]:
+            continue
+        total += 1
         key = assignments.get(cid, uncategorized[0])
         grouped.setdefault(key, []).append(info)
     sections = []
@@ -640,12 +649,15 @@ def render_courses_index(plan, infos, categories, assignments):
         items = grouped.get(cid)
         if not items:
             continue
-        items = sorted(items, key=lambda item: (item["steps"] == 0, item["steps"], item["id"]))
+        items = sorted(items, key=lambda item: (item["steps"] == 0, item["rank"], item["load"], item["id"]))
         cards = []
         for info in items:
             href = rel_url(out, plan.course_out[info["id"]])
-            steps = info["steps"]
-            chips = [f'{steps} 步', f'{library.difficulty(steps)}', f'{len(info["chapters"])} 章']
+            steps, load = info["steps"], info["load"]
+            chips = [f'{steps} 步', f'操作量 {load}', f'{library.difficulty(load)}', f'{len(info["chapters"])} 章']
+            note = library.status_label(info)
+            if note:
+                chips.append(note)
             releases = plan.releases.get(info["id"], [])
             if releases:
                 chips.append(f'本地 {len(releases)} 个版本')
@@ -659,8 +671,7 @@ def render_courses_index(plan, infos, categories, assignments):
         intro = f'<p class="small">{escape(description)}</p>' if description else ""
         sections.append(f'<section class="group"><h2>{escape(title)} <small>{len(items)} 门</small></h2>{intro}'
                         f'<div class="cards">{"".join(cards)}</div></section>')
-    total = len(plan.course_ids)
-    body = (f'<h1>课程目录</h1><p class="small">共 {total} 门课程，按题材分组、组内按步数从少到多。'
+    body = (f'<h1>课程目录</h1><p class="small">共 {total} 门课程，按题材分组、组内按操作量从少到多（操作量 = 步数 + 数值输入字符数）。'
             f'数据来自 <code>courses/catalog.json</code> 与各课程源。</p>' + ("".join(sections) or "<p>没有找到课程源。</p>"))
     return render_shell(plan, out, "课程目录", body, source="courses/catalog.json")
 
@@ -677,7 +688,10 @@ def render_course_page(plan, info, categories, assignments):
              f"<h1>{escape(title)}</h1>"]
     if info["subtitle"]:
         parts.append(f'<p class="lede">{escape(info["subtitle"])}</p>')
-    chips = [category, f'{steps} 步', f'{len(info["chapters"])} 章', library.difficulty(steps)]
+    chips = [category, f'{steps} 步', f'操作量 {info["load"]}', f'{len(info["chapters"])} 章', library.difficulty(info["load"])]
+    note = library.status_label(info)
+    if note:
+        chips.append(note)
     if info["number"]:
         chips.append(f'No. {info["number"]}')
     parts.append('<ul class="chips">' + "".join(f"<li>{escape(c)}</li>" for c in chips) + "</ul>")
@@ -772,8 +786,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True):
         raise ValueError(f"releases directory does not exist: {releases_dir}")
     plan = Plan(root, manifest, releases_dir)
 
-    categories, assignments = category_info(root)
-    infos = {cid: course_info(root, cid) for cid in plan.course_ids}
+    categories, assignments, displays, metas = category_info(root)
+    infos = {cid: course_info(root, cid, displays.get(cid), metas.get(cid)) for cid in plan.course_ids}
+    plan.hidden = {cid for cid, info in infos.items() if info["hidden"]}
     for source, out, entry in plan.docs:
         plan.titles[out] = plan.doc_title(source, out, entry)
 
@@ -792,6 +807,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True):
     # 2) Course pages + index (after docs so titles are known for nav)
     plan.titles[plan.course_index_out] = (manifest.get("courses") or {}).get("title") or "课程目录"
     for cid in plan.course_ids:
+        if infos[cid]["hidden"]:
+            continue
         pages[plan.course_out[cid]] = render_course_page(plan, infos[cid], categories, assignments)
     pages[plan.course_index_out] = render_courses_index(plan, infos, categories, assignments)
 
@@ -812,6 +829,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True):
     if (root / "courses" / library.CATALOG).is_file():
         inputs[f"courses/{library.CATALOG}"] = sha256((root / "courses" / library.CATALOG).read_bytes()).hexdigest()
     for cid in plan.course_ids:
+        if infos[cid]["hidden"]:
+            continue
         course_file = f"courses/{cid}/{cid}.json"
         if (root / course_file).is_file():
             inputs[course_file] = sha256((root / course_file).read_bytes()).hexdigest()

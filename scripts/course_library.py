@@ -85,39 +85,92 @@ def load_catalog(courses):
                 raise ValueError("invalid category description or duplicate id")
             categories.append((cid, title, description))
         valid = {cid for cid, _, _ in categories}
-        assignments = {}
+        assignments, displays, metas = {}, {}, {}
+        statuses = {"formal": 0, "baseline": 1, "experiment": 2}
         for course, entry in data["courses"].items():
             if entry["category"] not in valid:
                 raise ValueError("unknown category")
             assignments[course] = entry["category"]
-        return categories, assignments
+            display = entry.get("display")
+            if isinstance(display, str) and display.strip():
+                displays[course] = display.strip()
+            status = entry.get("status", "formal")
+            if status not in statuses:
+                raise ValueError("unknown course status")
+            meta = {"status": status, "rank": statuses[status], "hidden": False, "superseded_by": ""}
+            hidden = entry.get("hidden", False)
+            if not isinstance(hidden, bool):
+                raise ValueError("invalid hidden flag")
+            meta["hidden"] = hidden
+            superseded = entry.get("superseded_by")
+            if superseded is not None:
+                if not isinstance(superseded, str) or not superseded.strip():
+                    raise ValueError("invalid superseded_by")
+                meta["superseded_by"] = superseded.strip()
+            metas[course] = meta
+        return categories, assignments, displays, metas
     except (OSError, UnicodeError, ValueError, TypeError, KeyError, AttributeError):
-        return [], {}
+        return [], {}, {}, {}
 
 
-def difficulty(steps):
-    if steps <= 48:
+def status_label(meta):
+    """Learner-facing note for a course that is not the formal version."""
+    status = meta.get("status", "formal")
+    if status == "formal":
+        return ""
+    label = "对照基线" if status == "baseline" else "实验版"
+    if meta.get("superseded_by"):
+        label += f" · 已由 {meta['superseded_by']} 取代"
+    return label
+
+
+def difficulty(load):
+    """Tier by practice load (steps + typed numeric characters), not step count alone."""
+    if load <= 100:
         return "入门"
-    if steps <= 70:
+    if load <= 200:
         return "进阶"
     return "挑战"
 
 
+NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
+
+
+def numeric_input_chars(lesson):
+    """Count characters typed for numeric arguments (e.g. 0.4398 -> 6)."""
+    total = 0
+    chapters = lesson.get("chapters") if isinstance(lesson, dict) else None
+    if not isinstance(chapters, list):
+        return 0
+    for chapter in chapters:
+        steps = chapter.get("steps") if isinstance(chapter, dict) else None
+        if not isinstance(steps, list):
+            continue
+        for step in steps:
+            if not isinstance(step, dict):
+                continue
+            parts = str(step.get("cmd", "")).split()[1:]
+            total += sum(len(part) for part in parts if NUMBER.fullmatch(part))
+    return total
+
+
 def source_meta(path):
-    title, steps = path.stem, 0
+    """Return (title, steps, practice load = steps + typed numeric characters)."""
+    title, steps, load = path.stem, 0, 0
     try:
         lesson = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, ValueError):
-        return title, steps
+        return title, steps, load
     if not isinstance(lesson, dict):
-        return title, steps
+        return title, steps, load
     if isinstance(lesson.get("title"), str) and lesson["title"].strip():
         title = lesson["title"]
     chapters = lesson.get("chapters")
     if isinstance(chapters, list):
         steps = sum(len(chapter["steps"]) for chapter in chapters
                     if isinstance(chapter, dict) and isinstance(chapter.get("steps"), list))
-    return title, steps
+    load = steps + numeric_input_chars(lesson)
+    return title, steps, load
 
 
 def release_folders(dest):
@@ -133,7 +186,7 @@ def release_folders(dest):
 
 
 def render(courses, dest):
-    catalog, categories_of = load_catalog(courses)
+    catalog, categories_of, displays, metas = load_catalog(courses)
     sources = {}
     for path in sorted(courses.glob("*/*.json")):
         if path.parent.name != path.stem or path.is_symlink() or path.parent.is_symlink():
@@ -143,23 +196,30 @@ def render(courses, dest):
 
     grouped = defaultdict(list)
     for course in sources.keys() | versions.keys():
+        meta = metas.get(course, {"status": "formal", "rank": 0, "hidden": False, "superseded_by": ""})
+        if meta["hidden"]:
+            continue
         rows = [release_row(folder, ver) for _, ver, folder in versions.get(course, ())]
         body = f"<ul>{''.join(rows)}</ul>" if rows else "<p>尚无本地发布包，可从课程源构建。</p>"
         origin = "有课程源" if course in sources else "仅本地存档"
-        title, steps = sources.get(course, (course, 0))
+        title, steps, load = sources.get(course, (course, 0, 0))
+        title = displays.get(course, title)
         bits = [course]
         if steps:
-            bits += [difficulty(steps), f"{steps} 步"]
+            bits += [difficulty(load), f"{steps} 步", f"操作量 {load}"]
+        note = status_label(meta)
+        if note:
+            bits.append(note)
         bits.append(origin)
         grouped[categories_of.get(course, UNCATEGORIZED[0])].append(
-            (steps, course, f'<article><small>{escape(" · ".join(bits))}</small>'
-                            f'<h2>{escape(title)}</h2>{body}</article>'))
+            (steps, meta["rank"], load, course, f'<article><small>{escape(" · ".join(bits))}</small>'
+                                               f'<h2>{escape(title)}</h2>{body}</article>'))
     sections = []
     for cid, title, description in [*catalog, UNCATEGORIZED]:
         items = grouped.get(cid)
         if not items:
             continue
-        cards = "".join(card for _, _, card in sorted(items, key=lambda item: (item[0] == 0, item[0], item[1])))
+        cards = "".join(card for *_, card in sorted(items, key=lambda item: (item[0] == 0, item[1], item[2], item[3])))
         intro = f"<p>{escape(description)}</p>" if description else ""
         sections.append(f'<section class="group"><h2>{escape(title)} <small>{len(items)} 门</small></h2>'
                         f'{intro}{cards}</section>')
@@ -179,7 +239,7 @@ nav{{display:flex;flex-wrap:wrap;gap:.45rem .8rem;margin-top:.4rem}}a{{color:#8c
 .group{{margin-bottom:2rem}}.group>h2{{font-size:1.35rem;margin:1.6rem 0 .2rem}}.group>h2 small{{font-weight:normal}}.group>p{{color:#a7b8c1;margin:0 0 .8rem}}
 </style>
 <main><header><small>MOTION STUDIO / BLENDER</small><h1>本地课程库</h1>
-<p>按题材分组、组内按步数从少到多排列，找跟练页、可编辑模型和离线包。这里只检查文件是否在本地，不验证内容或来源。</p></header>
+<p>按题材分组、组内按操作量从少到多排列（操作量 = 步数 + 数值输入字符数：≤100 入门、≤200 进阶、&gt;200 挑战），找跟练页、可编辑模型和离线包。这里只检查文件是否在本地，不验证内容或来源。</p></header>
 {content}</main></html>
 '''
 

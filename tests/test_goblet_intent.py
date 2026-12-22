@@ -44,6 +44,8 @@ def assert_fill_summary(accepted):
     assert accepted["cavity_depth"] > 1.80
     assert 0.70 <= accepted["cavity_volume_m3"] <= 1.05
     assert 0.010 <= accepted["min_wall_thickness_m"] <= 0.030
+    assert 0.010 <= accepted["min_wall_thickness_sampled_m"] <= 0.030
+    assert accepted["min_wall_thickness_m"] <= accepted["min_wall_thickness_sampled_m"]
     assert accepted["control_rings"] >= 12
     assert len(accepted["control_profile"]) == 8
     assert accepted["stem_waist_ratio"] <= 0.20
@@ -98,6 +100,15 @@ def main():
         accepted = json.loads(summary.stdout)
         assert_fill_summary(accepted)
         print("fill-formal", "accepted", json.dumps(accepted, ensure_ascii=False))
+
+        # 1b. Negative: a 3 mm exact wall in the probe JSON must be rejected.
+        thin = json.loads((fixed.parent / "probe.json").read_text(encoding="utf-8"))
+        thin["wall"]["true_min"]["distance"] = 0.003
+        thin_path = fixed.parent / "thin-probe.json"
+        thin_path.write_text(json.dumps(thin, ensure_ascii=False), encoding="utf-8")
+        checked = run([sys.executable, ROOT / "courses/goblet/vessel_evidence.py", thin_path])
+        assert checked.returncode != 0 and "exact minimum wall" in checked.stderr, checked.stdout + checked.stderr
+        print("fill-thin-wall", "rejected")
 
         # 2. Negative: remove FILL from the same lesson. The bottom ring stays open;
         #    the evaluated tube is no longer a closed container with a sealed floor.
