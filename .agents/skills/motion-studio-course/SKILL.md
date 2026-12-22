@@ -9,7 +9,7 @@ description: 在 Blender AI Motion Studio 中编写或修订 JSON 课程、验�
 
 ## 编写或修订课程
 
-- 从最接近的 `courses/<id>/<id>.json` 和 [命令参考](../../../README.md#命令和显示)开始。现有操作能实现时，不新增 DSL 指令或复制建模引擎。需核对画面表达或 Blender 操作等价性时读 [MODELING.md](../../../MODELING.md)。
+- 从最接近的 `courses/<id>/<id>.json` 和 [命令参考](../../../README.md#命令和显示)开始。现有操作能实现时，不新增 DSL 指令或复制建模引擎。需核对画面表达或 Blender 操作等价性时读 [MODELING.md](../../../docs/MODELING.md)。
 - 编辑模式的选择依赖当前模式、活动元素、物体局部坐标和前序拓扑。改动这些条件时，检查实际选区与动作前后的模型；不要用标题、渲染画面或相同选中数量代替几何验证。核对课程已有的 `expect` 断言。
 - 在隔离工作区先跑 `python studio.py preview <id> --blender <exe>`。失败先找具体步骤、恢复条件或缺失依赖；不要靠跳过断言宣称成功。
 

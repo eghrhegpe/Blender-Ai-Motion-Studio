@@ -27,11 +27,11 @@
     {"source": "docs/SOURCES.md"},
     {"source": "docs/TOPOLOGY_OPS_HANDOFF.md"},
     {"source": "docs/SITE.md"},
-    {"source": "CONTRIBUTING.md"},
-    {"source": "MODELING.md"},
-    {"source": "SECURITY.md"},
-    {"source": "ACCESSIBILITY.md"},
-    {"source": "CODE_OF_CONDUCT.md"}
+    {"source": ".github/CONTRIBUTING.md", "slug": "CONTRIBUTING"},
+    {"source": "docs/MODELING.md", "slug": "MODELING"},
+    {"source": ".github/SECURITY.md", "slug": "SECURITY"},
+    {"source": ".github/ACCESSIBILITY.md", "slug": "ACCESSIBILITY"},
+    {"source": ".github/CODE_OF_CONDUCT.md", "slug": "CODE_OF_CONDUCT"}
   ],
   "courses": {
     "slug": "courses",

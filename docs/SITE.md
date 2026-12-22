@@ -37,7 +37,7 @@ python scripts/site_build.py --no-releases   # 忽略本机 releases/（云端 /
 
 ## 改内容时怎么做
 
-- **新增/修改文档**：照常改 `README.md` 或 `docs/*.md`，运行 `python scripts/site_build.py`。页内链接、图片与跨页锚点自动改写；不在 `docs` 列表里的被链接文件会按原路径作为原始文件拷贝。
+- **新增/修改文档**：照常改 `README.md`、`docs/*.md` 或 `.github/` 里的社区文档，运行 `python scripts/site_build.py`。页内链接、图片与跨页锚点自动改写；不在 `docs` 列表里的被链接文件会按原路径作为原始文件拷贝。
 - **新增课程**：照常加 `courses/<id>/<id>.json` 并在 `courses/catalog.json` 登记分类；课程目录与课程页自动出现。
 - **不想公开某页**：从 `docs` 移除并把路径加入 `exclude`，链接会变成纯文本，文件也不会进 `_site/`。
 - **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点可解析、课程页派生、排除规则、发布包相对链接、`--check`、拒绝覆盖非站点目录。`run_tests.py` 默认把它当审计项（`WARN`），`--strict` 或 `--strict-site` 升级为门禁。
@@ -46,5 +46,5 @@ python scripts/site_build.py --no-releases   # 忽略本机 releases/（云端 /
 
 - `.github/workflows/pages.yml` 在推送到 `master` 或手动触发时运行 `python tests/test_docs.py`、`python tests/test_site_build.py` 与 `python scripts/site_build.py --no-releases`，用官方 Pages 工作流发布 `_site/`；产出目录不入库。首次启用需在仓库 Settings → Pages 把 Source 设为 GitHub Actions。
 - `releases/` 不在 Git 里。云端构建没有本机产物，课程页只显示课程源与构建命令；本机构建时才会列出 `releases/` 下的版本（这些链接只在 `_site/` 与 `releases/` 同级的本机布局下有效，对外分发仍用离线 ZIP）。
-- 站点内容继承仓库的[许可范围](../LICENSE-SCOPE.md)：公开部署前先确认要公开的页面清单。
+- 站点内容继承仓库的[许可范围](LICENSE-SCOPE.md)：公开部署前先确认要公开的页面清单。
 - 不要把生成后的 HTML 手改回仓库，也不要给站点加第二份手写目录或课程元数据。

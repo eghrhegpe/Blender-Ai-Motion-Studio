@@ -15,8 +15,9 @@ LINK = re.compile(r"!?\[[^\]]*\]\(([^)\n]+)\)")
 HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$")
 SCRIPT = re.compile(r"`python3?\s+([A-Za-z0-9_<][A-Za-z0-9_./<>-]*\.py)")
 DOCS = ("ARCHITECTURE.md", "CLOUD_DEV.md", "COURSE-PACING.md", "PERFORMANCE.md", "SOURCES.md", "SITE.md")
-ENTRIES = ("CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "ACCESSIBILITY.md", "MODELING.md",
-           "START.txt", "LICENSE", "LICENSE-SCOPE.md", ".agents/skills/motion-studio-course/SKILL.md")
+ENTRIES = (".github/CONTRIBUTING.md", ".github/CODE_OF_CONDUCT.md", ".github/SECURITY.md",
+           ".github/ACCESSIBILITY.md", "docs/MODELING.md", "docs/START.txt",
+           "LICENSE", "docs/LICENSE-SCOPE.md", ".agents/skills/motion-studio-course/SKILL.md")
 
 
 @functools.lru_cache(maxsize=None)

@@ -23,16 +23,16 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 
 | 角色 | 先看 |
 | --- | --- |
-| 学课程、跟练 | [逐帧跟练](#逐帧跟练) · [查看与存放课程](#查看与存放课程) · [START.txt](START.txt) |
-| 写或改课程 | [写一节课](#写一节课) · [命令和显示](#命令和显示) · [建模提示词](MODELING.md) · [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md) |
-| 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [性能显微镜（性能哨兵）与复现](docs/PERFORMANCE.md) · [回归测试](#回归测试) · [贡献指南](CONTRIBUTING.md) |
-| 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](docs/CLOUD_DEV.md) · [素材出处](docs/SOURCES.md) · [静态站](docs/SITE.md) · [许可范围](LICENSE-SCOPE.md) |
+| 学课程、跟练 | [逐帧跟练](#逐帧跟练) · [查看与存放课程](#查看与存放课程) · [START.txt](docs/START.txt) |
+| 写或改课程 | [写一节课](#写一节课) · [命令和显示](#命令和显示) · [建模提示词](docs/MODELING.md) · [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md) |
+| 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [性能显微镜（性能哨兵）与复现](docs/PERFORMANCE.md) · [回归测试](#回归测试) · [贡献指南](.github/CONTRIBUTING.md) |
+| 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](docs/CLOUD_DEV.md) · [素材出处](docs/SOURCES.md) · [静态站](docs/SITE.md) · [许可范围](docs/LICENSE-SCOPE.md) |
 
 给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数、查看器操作和技术约定仍以本文档为准。
 
-**仓库布局：**根目录只保留两个入口脚本：`studio.py`（预览、构建、打包）和 `run_tests.py`（回归测试总入口）。其余代码按职责收拢：`tests/` 放测试与夹具，`scripts/` 放课程库与静态站生成器，`perf/` 放性能探针与契约，`engine/` 放执行与渲染引擎，`courses/` 放课程源，`docs/` 放架构与交接文档。
+**仓库布局：**根目录只保留入口脚本和仓库级说明：`studio.py`（预览、构建、打包）、`run_tests.py`（回归测试总入口）、`README.md` 与 `LICENSE`。其余文件按职责收拢：`.github/` 放贡献指南、安全策略、行为准则等 GitHub 社区文件与 Pages 工作流，`tests/` 放测试与夹具，`scripts/` 放课程库与静态站生成器，`perf/` 放性能探针与契约，`engine/` 放执行与渲染引擎，`courses/` 放课程源，`docs/` 放建模、架构、许可范围与交接文档。
 
-**许可：**项目自有源码按 [MIT](LICENSE) 授权；课程、独立文档、图片、视频等不在本次授权内，见[许可范围](LICENSE-SCOPE.md)。
+**许可：**项目自有源码按 [MIT](LICENSE) 授权；课程、独立文档、图片、视频等不在本次授权内，见[许可范围](docs/LICENSE-SCOPE.md)。
 
 ## 一、看课与跟练
 
@@ -349,7 +349,7 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 
 ### 社区与许可
 
-项目自有源码采用 [MIT 许可证](LICENSE)，课程、独立文档、图片、视频等素材不在该授权内，详见[许可范围](LICENSE-SCOPE.md) 与[素材出处](docs/SOURCES.md)。参与贡献前请阅读 [贡献指南](CONTRIBUTING.md) 与 [行为准则](CODE_OF_CONDUCT.md)；安全漏洞请按 [安全策略](SECURITY.md) 私下报告；无障碍目标、已知障碍与反馈方式见 [无障碍声明](ACCESSIBILITY.md)（这几篇都附了简短英文版）。
+项目自有源码采用 [MIT 许可证](LICENSE)，课程、独立文档、图片、视频等素材不在该授权内，详见[许可范围](docs/LICENSE-SCOPE.md) 与[素材出处](docs/SOURCES.md)。参与贡献前请阅读 [贡献指南](.github/CONTRIBUTING.md) 与 [行为准则](.github/CODE_OF_CONDUCT.md)；安全漏洞请按 [安全策略](.github/SECURITY.md) 私下报告；无障碍目标、已知障碍与反馈方式见 [无障碍声明](.github/ACCESSIBILITY.md)（这几篇都附了简短英文版）。
 
 ### 灵感来源
 
