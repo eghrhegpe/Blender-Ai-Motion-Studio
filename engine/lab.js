@@ -91,9 +91,14 @@ const stepCount=ir.steps.length
   statsEl.replaceChildren()
   if(!on){stateEl.textContent='已关闭';noteEl.textContent='对比已关闭，视口保持原样。';return}
   if(n<0){stateEl.textContent='预览';noteEl.textContent='成品预览：没有可对比的前后步骤。';return}
-  const afterObj=frames[n]&&frames[n].at(-1),beforeObj=n>0?frames[n-1]&&frames[n-1].at(-1):null
-  const after=afterObj?pieceCounts(afterObj[0]):{v:0,e:0,f:0}
-  const before=beforeObj?pieceCounts(beforeObj[0]):{v:0,e:0,f:0}
+  const afterObj=frames[n]&&frames[n].length?frames[n].at(-1):null
+  const beforeObj=n>0&&frames[n-1]&&frames[n-1].length?frames[n-1].at(-1):null
+  if(!afterObj||(n>0&&!beforeObj)){
+   stateEl.textContent='载入中'
+   noteEl.textContent='当前步或上一步的几何分块尚未载入，预取完成后自动补齐对比。'
+   return
+  }
+  const after=pieceCounts(afterObj[0])||{v:0,e:0,f:0},before=beforeObj?(pieceCounts(beforeObj[0])||{v:0,e:0,f:0}):{v:0,e:0,f:0}
   const dV=after.v-before.v,dE=after.e-before.e,dF=after.f-before.f
   statsEl.innerHTML=row('顶点',before.v,after.v,dV)+row('边',before.e,after.e,dE)+row('面',before.f,after.f,dF)
   const bb=afterObj?bboxOf(afterObj[0]):null,bb0=beforeObj?bboxOf(beforeObj[0]):null
@@ -132,7 +137,7 @@ const stepCount=ir.steps.length
   return null
  }
  function activeBase(){
-  const afterObj=frames[current]&&frames[current].at(-1);if(!afterObj)return null
+  const afterObj=frames[current]&&frames[current].length?frames[current].at(-1):null;if(!afterObj)return null
   const p=pieces[afterObj[0]];if(!p)return null
   return{base:p[0].map(q=>[...q])}
  }
@@ -141,15 +146,23 @@ const stepCount=ir.steps.length
   let cx=0,cy=0,cz=0
   for(const q of out){cx+=q[0];cy+=q[1];cz+=q[2]}
   cx/=out.length;cy/=out.length;cz/=out.length
+  // base is the authored end-of-step geometry: apply only the delta from the
+  // lesson value, so slider==authored is the authored result (and 0 override).
   if(spec.kind==='move'){
-   const d=spec.axis==='X'?[value,0,0]:spec.axis==='Y'?[0,value,0]:[0,0,value]
+   const delta=value-spec.authored
+   const d=spec.axis==='X'?[delta,0,0]:spec.axis==='Y'?[0,delta,0]:[0,0,delta]
    for(const q of out){q[0]+=d[0];q[1]+=d[1];q[2]+=d[2]}
   }else if(spec.kind==='scale'){
+   const delta=Math.abs(spec.authored)>1e-12?value/spec.authored:value
+   const ax=spec.axis
+   const fx=(ax==='ALL'||ax==='X'||ax==='XY')?delta:1
+   const fy=(ax==='ALL'||ax==='Y'||ax==='XY')?delta:1
+   const fz=(ax==='ALL'||ax==='Z')?delta:1
    for(const q of out){
-    const fx=spec.axis==='Y'||spec.axis==='Z'?1:value,fy=spec.axis==='X'||spec.axis==='Z'?1:value,fz=spec.axis==='X'||spec.axis==='Y'?1:value
     q[0]=cx+(q[0]-cx)*fx;q[1]=cy+(q[1]-cy)*fy;q[2]=cz+(q[2]-cz)*fz
    }
   }else{
+   value=value-spec.authored
    const a=value*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a)
    for(const q of out){
     const x=q[0]-cx,y=q[1]-cy,z=q[2]-cz;let nx,ny,nz
@@ -226,6 +239,7 @@ const stepCount=ir.steps.length
  globalThis.labSync=labSync
  // Seed, then poll the shared progress readout so post-boot seeks stay in sync.
  let lastSeen=-99
+ document.addEventListener('lesson-chunk-loaded',()=>{if(current>=0)renderDiff(current)})
  labSync(currentStep())
  setInterval(()=>{const n=currentStep();if(n!==lastSeen){lastSeen=n;labSync(n)}},200)
 })()

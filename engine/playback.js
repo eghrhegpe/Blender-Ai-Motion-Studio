@@ -174,17 +174,28 @@ const __chunkState=__chunks.length?{
   cap:(data.chunk_policy&&data.chunk_policy.cache_cap)||4,
   stats:{loads:0,hits:0,misses:0,evictions:0,prefetch:0,errors:0}
 }:null
+if(__chunkState)__chunks.forEach(c=>{if(c.embedded)__chunkState.loaded.add(c.index)})
 function __chunkForStep(j){
   if(!__chunks.length)return -1
   for(const c of __chunks)if(j>=c.steps[0]&&j<c.steps[1])return c.index
   return __chunks.length-1
 }
-function __mergeChunk(decoded){
+function __mergeChunk(index,decoded){
   const cp=geometry[0],cf=geometry[1],ir=geometry[2]
   const [cPieces,cFrames,cIr]=decoded
+  const chunk=__chunks[index]||{}
   for(const [k,row] of Object.entries(cPieces||{}))if(!(k in cp))cp[k]=row
-  ;(cFrames||[]).forEach(r=>cf.push(r))
-  ;(cIr&&cIr.track||[]).forEach(p=>ir.track.push(p))
+  // Keep global frame indexes stable: a chunk covers [s0,s1) and its frames
+  // must land at those exact positions so pose[2]-1 works after random seeks.
+  const f0=Array.isArray(chunk.frames)?chunk.frames[0]:cf.length
+  ;(cFrames||[]).forEach((r,k)=>{cf[f0+k]=r})
+  const incoming=(cIr&&Array.isArray(cIr.track))?cIr.track:[]
+  if(incoming.length){
+    const byFrame=new Map()
+    for(const pose of ir.track||[])if(Array.isArray(pose))byFrame.set(pose[0],pose)
+    for(const pose of incoming)if(Array.isArray(pose))byFrame.set(pose[0],pose)
+    ir.track=[...byFrame.values()].sort((a,b)=>a[0]-b[0])
+  }
 }
 function __loadChunk(i,prefetch){
   if(!__chunkState)return Promise.resolve()
@@ -201,7 +212,7 @@ function __loadChunk(i,prefetch){
       if(!payload){fail('第 '+(i+1)+' 步分块数据缺失，请刷新页面重试。');return}
       let decoded
       try{decoded=restoreGeometry(payload)}catch(e){fail('第 '+(i+1)+' 步分块几何损坏，请刷新页面重试。');return}
-      __mergeChunk(decoded)
+      __mergeChunk(i,decoded)
       __chunkState.loaded.add(i);__chunkState.stats.loads++
       if(prefetch)__chunkState.stats.prefetch++
       __chunkState.cache.set(i,decoded)
@@ -209,7 +220,9 @@ function __loadChunk(i,prefetch){
         const old=__chunkState.cache.keys().next().value
         __chunkState.cache.delete(old);__chunkState.stats.evictions++
       }
-      __chunkState.pending.delete(i);resolve()
+      __chunkState.pending.delete(i)
+      try{if(typeof document!=='undefined')document.dispatchEvent(new CustomEvent('lesson-chunk-loaded',{detail:{index:i}}))}catch{}
+      resolve()
     }
     s.onerror=()=>fail('第 '+(i+1)+' 步分块加载失败，请检查网络后刷新。')
     document.head.appendChild(s)

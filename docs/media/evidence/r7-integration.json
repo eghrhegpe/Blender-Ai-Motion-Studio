@@ -1,0 +1,533 @@
+{
+  "suite": "R7 integrated progressive geometry + practice lab",
+  "generated_at": "2026-12-22T22:01:31+0800",
+  "payloads": {
+    "chair": {
+      "baseline": {
+        "raw": 106908,
+        "gzip": 18040,
+        "brotli": 12707
+      },
+      "base": {
+        "raw": 32570,
+        "gzip": 6912,
+        "brotli": 5493
+      },
+      "chunks": {
+        "count": 7,
+        "bytes": {
+          "raw": 110822,
+          "gzip": 17926,
+          "brotli": 11752
+        },
+        "files": [
+          {
+            "name": "chair-chunk-0.js",
+            "bytes": 8139
+          },
+          {
+            "name": "chair-chunk-1.js",
+            "bytes": 13954
+          },
+          {
+            "name": "chair-chunk-2.js",
+            "bytes": 12006
+          },
+          {
+            "name": "chair-chunk-3.js",
+            "bytes": 19196
+          },
+          {
+            "name": "chair-chunk-4.js",
+            "bytes": 18274
+          },
+          {
+            "name": "chair-chunk-5.js",
+            "bytes": 20803
+          },
+          {
+            "name": "chair-chunk-6.js",
+            "bytes": 18450
+          }
+        ]
+      },
+      "base_reduction_pct": {
+        "raw": 69.5,
+        "gzip": 61.7,
+        "brotli": 56.8
+      }
+    },
+    "goblet": {
+      "baseline": {
+        "raw": 3699961,
+        "gzip": 691456,
+        "brotli": 367358
+      },
+      "base": {
+        "raw": 382690,
+        "gzip": 98105,
+        "brotli": 63018
+      },
+      "chunks": {
+        "count": 9,
+        "bytes": {
+          "raw": 3934312,
+          "gzip": 753189,
+          "brotli": 360242
+        },
+        "files": [
+          {
+            "name": "goblet-chunk-0.js",
+            "bytes": 46147
+          },
+          {
+            "name": "goblet-chunk-1.js",
+            "bytes": 183298
+          },
+          {
+            "name": "goblet-chunk-2.js",
+            "bytes": 244439
+          },
+          {
+            "name": "goblet-chunk-3.js",
+            "bytes": 277844
+          },
+          {
+            "name": "goblet-chunk-4.js",
+            "bytes": 249526
+          },
+          {
+            "name": "goblet-chunk-5.js",
+            "bytes": 33851
+          },
+          {
+            "name": "goblet-chunk-6.js",
+            "bytes": 1029109
+          },
+          {
+            "name": "goblet-chunk-7.js",
+            "bytes": 1561993
+          },
+          {
+            "name": "goblet-chunk-8.js",
+            "bytes": 308105
+          }
+        ]
+      },
+      "base_reduction_pct": {
+        "raw": 89.7,
+        "gzip": 85.8,
+        "brotli": 82.8
+      }
+    }
+  },
+  "browser_environment": {
+    "chromium": "/usr/local/bin/chromium",
+    "http_range_supported": true
+  },
+  "baseline": {
+    "chair": {
+      "desktop": {
+        "first_interactive_ms": 870.2000000001863,
+        "js_heap_used_bytes": 3109612,
+        "jump_1_to_34_ms": 530.0
+      },
+      "mobile": {
+        "first_interactive_ms": 771.7999999998137,
+        "js_heap_used_bytes": 3102604,
+        "jump_1_to_34_ms": 427.89999999990687
+      }
+    },
+    "goblet": {
+      "desktop": {
+        "first_interactive_ms": 1436,
+        "js_heap_used_bytes": 16471648,
+        "jump_1_to_34_ms": 420.89999999990687
+      },
+      "mobile": {
+        "first_interactive_ms": 1116.7000000001863,
+        "js_heap_used_bytes": 16250656,
+        "jump_1_to_34_ms": 350.0
+      }
+    }
+  },
+  "results": [
+    {
+      "course": "chair",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "first_interactive_ms": 770.2,
+      "js_heap_used_bytes": 2705664,
+      "dom_nodes": 2283,
+      "first_screen_resources": [
+        {
+          "name": "viewer.css",
+          "decoded": 26353,
+          "transfer": 26653,
+          "duration": 15.100000000093132
+        },
+        {
+          "name": "lesson.data.js",
+          "decoded": 32570,
+          "transfer": 32870,
+          "duration": 24.299999999813735
+        },
+        {
+          "name": "player.js",
+          "decoded": 89582,
+          "transfer": 89882,
+          "duration": 26.700000000186265
+        }
+      ],
+      "initial_object_label": "整体　·　4 件",
+      "practice_lab": 1,
+      "chapter_chips": 10,
+      "steps": 38,
+      "jump_1_to_34_ms": 499.4,
+      "jump_1_to_34_object": "靠背　·　目标轮廓",
+      "jump_1_to_34_chunks_requested": [
+        "chair-chunk-4.js",
+        "chair-chunk-5.js",
+        "chair-chunk-6.js"
+      ],
+      "jump_1_to_34_diff_text": "顶点 | 12 → 12 | 0 | 边 | 20 → 20 | 0 | 面 | 20 → 20 | 0",
+      "jump_1_to_34_diff_state": "无变化",
+      "cached_jump_back_34_ms": 162.4,
+      "cached_jump_chunks_requested": [],
+      "cache_progress": "34 / 38",
+      "chapter_click": {
+        "clicked_chapter": 2,
+        "expected_first_step": 4,
+        "progress": "04 / 38",
+        "crumb": "第 2 章 · 坐面边缘处理　第 4/38 步",
+        "ok": true
+      },
+      "trial": {
+        "step_index": 1,
+        "op": "S",
+        "args": [
+          "Z",
+          "0.1"
+        ],
+        "state": "可试算",
+        "canvas_before": "680bc8ff666838b2",
+        "canvas_during": "99f17363b4444d65",
+        "canvas_reset": "680bc8ff666838b2",
+        "authored_value": "0.1",
+        "reset_value": "0.1",
+        "changed": true,
+        "restored": true,
+        "during_pixel_diff_ratio": 0.1925,
+        "during_diff_bbox": [
+          0,
+          29,
+          534,
+          450
+        ],
+        "reset_pixel_diff_ratio": 0.0,
+        "reset_diff_bbox": null
+      },
+      "readonly_step": {
+        "step_index": 0,
+        "state": "只读",
+        "note": "本步为 ADD（新建几何体），涉及拓扑、倒角、布尔或修改器，无法在不破坏原几何的前提下安全试算，已降级为只读说明。"
+      },
+      "overflow_px": 0,
+      "pageerrors": [],
+      "ok": true,
+      "vs_baseline": {
+        "first_interactive_reduction_pct": 11.5,
+        "heap_reduction_pct": 13.0,
+        "jump_reduction_pct": 5.8
+      }
+    },
+    {
+      "course": "chair",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "first_interactive_ms": 444.2,
+      "js_heap_used_bytes": 2719076,
+      "dom_nodes": 2283,
+      "first_screen_resources": [
+        {
+          "name": "viewer.css",
+          "decoded": 26353,
+          "transfer": 26653,
+          "duration": 8.799999999813735
+        },
+        {
+          "name": "lesson.data.js",
+          "decoded": 32570,
+          "transfer": 32870,
+          "duration": 15.100000000093132
+        },
+        {
+          "name": "player.js",
+          "decoded": 89582,
+          "transfer": 89882,
+          "duration": 16.299999999813735
+        }
+      ],
+      "initial_object_label": "整体　·　4 件",
+      "practice_lab": 1,
+      "chapter_chips": 10,
+      "steps": 38,
+      "jump_1_to_34_ms": 373.0,
+      "jump_1_to_34_object": "靠背　·　目标轮廓",
+      "jump_1_to_34_chunks_requested": [
+        "chair-chunk-4.js",
+        "chair-chunk-5.js",
+        "chair-chunk-6.js"
+      ],
+      "jump_1_to_34_diff_text": "顶点 | 12 → 12 | 0 | 边 | 20 → 20 | 0 | 面 | 20 → 20 | 0",
+      "jump_1_to_34_diff_state": "无变化",
+      "cached_jump_back_34_ms": 147.0,
+      "cached_jump_chunks_requested": [],
+      "cache_progress": "34 / 38",
+      "chapter_click": {
+        "clicked_chapter": 2,
+        "expected_first_step": 4,
+        "progress": "04 / 38",
+        "crumb": "第 2 章 · 坐面边缘处理　第 4/38 步",
+        "ok": true
+      },
+      "trial": {
+        "step_index": 1,
+        "op": "S",
+        "args": [
+          "Z",
+          "0.1"
+        ],
+        "state": "可试算",
+        "canvas_before": "a38f6e79521e989f",
+        "canvas_during": "3502a3f081f584c5",
+        "canvas_reset": "293ebd517361aec9",
+        "authored_value": "0.1",
+        "reset_value": "0.1",
+        "changed": true,
+        "restored": true,
+        "during_pixel_diff_ratio": 0.2346,
+        "during_diff_bbox": [
+          1,
+          18,
+          365,
+          274
+        ],
+        "reset_pixel_diff_ratio": 0.0036,
+        "reset_diff_bbox": [
+          0,
+          0,
+          366,
+          1
+        ],
+        "reset_edge_only": true
+      },
+      "readonly_step": {
+        "step_index": 0,
+        "state": "只读",
+        "note": "本步为 ADD（新建几何体），涉及拓扑、倒角、布尔或修改器，无法在不破坏原几何的前提下安全试算，已降级为只读说明。"
+      },
+      "overflow_px": 0,
+      "pageerrors": [],
+      "ok": true,
+      "vs_baseline": {
+        "first_interactive_reduction_pct": 42.4,
+        "heap_reduction_pct": 12.4,
+        "jump_reduction_pct": 12.8
+      }
+    },
+    {
+      "course": "goblet",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "first_interactive_ms": 579.4,
+      "js_heap_used_bytes": 3833708,
+      "dom_nodes": 2224,
+      "first_screen_resources": [
+        {
+          "name": "viewer.css",
+          "decoded": 26353,
+          "transfer": 26653,
+          "duration": 9.700000000186265
+        },
+        {
+          "name": "lesson.data.js",
+          "decoded": 382690,
+          "transfer": 382990,
+          "duration": 25.300000000279397
+        },
+        {
+          "name": "player.js",
+          "decoded": 89582,
+          "transfer": 89882,
+          "duration": 11.399999999906868
+        }
+      ],
+      "initial_object_label": "整体　·　1 件",
+      "practice_lab": 1,
+      "chapter_chips": 5,
+      "steps": 35,
+      "jump_1_to_34_ms": 499.3,
+      "jump_1_to_34_object": "高脚花器　·　当前物体",
+      "jump_1_to_34_chunks_requested": [
+        "goblet-chunk-6.js",
+        "goblet-chunk-7.js",
+        "goblet-chunk-8.js"
+      ],
+      "jump_1_to_34_diff_text": "顶点 | 1601 → 3202 | +1601 | 边 | 3168 → 6400 | +3232 | 面 | 3136 → 6400 | +3264",
+      "jump_1_to_34_diff_state": "有变化",
+      "cached_jump_back_34_ms": 179.5,
+      "cached_jump_chunks_requested": [],
+      "cache_progress": "34 / 35",
+      "chapter_click": {
+        "clicked_chapter": 2,
+        "expected_first_step": 10,
+        "progress": "10 / 35",
+        "crumb": "第 2 章 · 收出细梗　第 10/35 步",
+        "ok": true
+      },
+      "trial": {
+        "step_index": 1,
+        "op": "S",
+        "args": [
+          "0.55"
+        ],
+        "state": "可试算",
+        "canvas_before": "56169a67f442b52a",
+        "canvas_during": "9eded1f6cf5e4e89",
+        "canvas_reset": "56169a67f442b52a",
+        "authored_value": "0.55",
+        "reset_value": "0.55",
+        "changed": true,
+        "restored": true,
+        "during_pixel_diff_ratio": 0.1453,
+        "during_diff_bbox": [
+          0,
+          44,
+          534,
+          415
+        ],
+        "reset_pixel_diff_ratio": 0.0,
+        "reset_diff_bbox": null
+      },
+      "readonly_step": {
+        "step_index": 0,
+        "state": "只读",
+        "note": "本步为 CIRC（新建圆环），涉及拓扑、倒角、布尔或修改器，无法在不破坏原几何的前提下安全试算，已降级为只读说明。"
+      },
+      "overflow_px": 0,
+      "pageerrors": [],
+      "ok": true,
+      "vs_baseline": {
+        "first_interactive_reduction_pct": 59.7,
+        "heap_reduction_pct": 76.7,
+        "jump_reduction_pct": -18.6
+      }
+    },
+    {
+      "course": "goblet",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "first_interactive_ms": 571.2,
+      "js_heap_used_bytes": 3895620,
+      "dom_nodes": 2224,
+      "first_screen_resources": [
+        {
+          "name": "viewer.css",
+          "decoded": 26353,
+          "transfer": 26653,
+          "duration": 7.699999999720603
+        },
+        {
+          "name": "lesson.data.js",
+          "decoded": 382690,
+          "transfer": 382990,
+          "duration": 24.199999999720603
+        },
+        {
+          "name": "player.js",
+          "decoded": 89582,
+          "transfer": 89882,
+          "duration": 16.899999999906868
+        },
+        {
+          "name": "lesson.mp4",
+          "decoded": 0,
+          "transfer": 300,
+          "duration": 161.60000000009313
+        }
+      ],
+      "initial_object_label": "整体　·　1 件",
+      "practice_lab": 1,
+      "chapter_chips": 5,
+      "steps": 35,
+      "jump_1_to_34_ms": 435.6,
+      "jump_1_to_34_object": "高脚花器　·　当前物体",
+      "jump_1_to_34_chunks_requested": [
+        "goblet-chunk-6.js",
+        "goblet-chunk-7.js",
+        "goblet-chunk-8.js"
+      ],
+      "jump_1_to_34_diff_text": "顶点 | 1601 → 3202 | +1601 | 边 | 3168 → 6400 | +3232 | 面 | 3136 → 6400 | +3264",
+      "jump_1_to_34_diff_state": "有变化",
+      "cached_jump_back_34_ms": 147.5,
+      "cached_jump_chunks_requested": [],
+      "cache_progress": "34 / 35",
+      "chapter_click": {
+        "clicked_chapter": 2,
+        "expected_first_step": 10,
+        "progress": "10 / 35",
+        "crumb": "第 2 章 · 收出细梗　第 10/35 步",
+        "ok": true
+      },
+      "trial": {
+        "step_index": 1,
+        "op": "S",
+        "args": [
+          "0.55"
+        ],
+        "state": "可试算",
+        "canvas_before": "cdb1861f0c669ff1",
+        "canvas_during": "77773f2ea8389f95",
+        "canvas_reset": "bf6760de24632bc8",
+        "authored_value": "0.55",
+        "reset_value": "0.55",
+        "changed": true,
+        "restored": true,
+        "during_pixel_diff_ratio": 0.2285,
+        "during_diff_bbox": [
+          1,
+          27,
+          365,
+          253
+        ],
+        "reset_pixel_diff_ratio": 0.0036,
+        "reset_diff_bbox": [
+          0,
+          0,
+          366,
+          1
+        ],
+        "reset_edge_only": true
+      },
+      "readonly_step": {
+        "step_index": 0,
+        "state": "只读",
+        "note": "本步为 CIRC（新建圆环），涉及拓扑、倒角、布尔或修改器，无法在不破坏原几何的前提下安全试算，已降级为只读说明。"
+      },
+      "overflow_px": 0,
+      "pageerrors": [],
+      "ok": true,
+      "vs_baseline": {
+        "first_interactive_reduction_pct": 48.8,
+        "heap_reduction_pct": 76.0,
+        "jump_reduction_pct": -24.5
+      }
+    }
+  ],
+  "all_ok": true
+}

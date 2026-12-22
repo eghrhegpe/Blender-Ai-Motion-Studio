@@ -225,7 +225,13 @@ const problem=lessonProblem(data)
 if(problem){viewerFail(problem);return}
 let geometry
 try{geometry=data.geometry.length===4?restoreGeometry(data.geometry):data.geometry}
-catch(error){viewerFail('课程数据几何池无效。');return}''' + geometry_pool.HYDRATE_JS +
+catch(error){viewerFail('课程数据几何池无效。');return}
+if(data.preview){try{
+ const [pp,pf]=restoreGeometry(data.preview)
+ for(const [name,row] of Object.entries(pp||{}))if(!(name in geometry[0]))geometry[0][name]=row
+ const last=Array.isArray(data.steps)?data.steps.length-1:-1
+ if(last>=0&&Array.isArray(pf)&&pf.length)geometry[1][last]=pf[0]
+}catch(error){}}''' + geometry_pool.HYDRATE_JS +
              "\nconst VIEWER_CHROME=" + chrome_js + ";\n" + _read("hydrate.js"))
     return "(function(){\n" + player_runtime_js(
         setup_js=setup, stops_js="data.stops", total_js="data.total", steps_js="data.steps") + "\n})();\n"

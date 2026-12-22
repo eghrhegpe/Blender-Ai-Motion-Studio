@@ -445,7 +445,7 @@ const viewport=gl&&(()=>{
    // Keep translation and uniform scaling visible even for a single object.
    if(pose){
     for(const index of [n-1,n]){
-     if(index<0)continue
+     if(index<0||!frames[index]||!frames[index].length)continue
      const [key,name]=frames[index].at(-1)
      if(solo&&name!==all.at(-1)[1])continue
      const pg=pieceData(key)

@@ -33,3 +33,7 @@
 | [zero-rule-phase-failure-anatomy-study.md](../zero-rule-phase-failure-anatomy-study.md) | 当前事实源 | 零规则第十九轮网格相位失效解剖与近阈值角色不确定性审计：12 模型 res16/24 相位对的占用/角色/接触/组件漂移解剖、opt-in `role_margin` sweep 与退化解警示；未接入正式判定 |
 | [zero-rule-phase-partition-study.md](../zero-rule-phase-partition-study.md) | 当前事实源 | 零规则第二十轮网格相位区域切分失稳解剖与全局容差探针：精确体素重叠 split/merge/孤儿分类、稳定 1:1 角色翻转归因、interval tolerance=0 全模型对照；未接入正式判定 |
 | [zero-rule-robust-extent-study.md](../zero-rule-robust-extent-study.md) | 当前事实源 | 零规则第二十一轮 opt-in 稳健区域几何描述子：按轴修剪分位 extent/fill sweep、未解析比例守卫与受控合成检查；未接入正式判定 |
+| [R7-INTEGRATED.md](../R7-INTEGRATED.md) | 当前事实源（2026-12-22） | 第七轮总收口：渐进加载与随机访问、几何编码基准、实践工作台、受控课程输入与统一文档契约；含真实 Chromium 指标、三路取舍与未达项 |
+| [R7-A-PROGRESSIVE.md](../R7-A-PROGRESSIVE.md) | 实验记录（最终口径见 R7-INTEGRATED） | A 路渐进加载与随机访问：分块编排、按需加载、LRU/预取、重建一致性；旧数字以总收口为准 |
+| [R7-B-CODEC.md](../R7-B-CODEC.md) | 实验记录 | B 路命令重放与混合几何编码基准：无损/有损方案对比与不替换现有传输的结论 |
+| [R7-C-PRACTICE-LAB.md](../R7-C-PRACTICE-LAB.md) | 实验记录（最终口径见 R7-INTEGRATED） | C 路实践面板：几何差分、目标对照、G/S/R 参数试验、章节导航与只读降级 |

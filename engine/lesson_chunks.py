@@ -23,6 +23,7 @@ import json
 import geometry_pool
 
 DEFAULT_CHUNK_STEPS = 6
+DEFAULT_CHUNK_TARGET_BYTES = 500_000  # split oversize step ranges so random seeks stay cheap
 CHUNK_CACHE_CAP = 4  # decoded chunk payloads retained in the browser cache
 EMBEDDED_CHUNKS = 1  # opening chunk(s) inline in lesson.data.js
 
@@ -31,12 +32,12 @@ SCHEMA_MARKER = "r7-progressive"
 
 def _decode_expanded(data):
     """Return an expanded deep copy [pieces, frames, ir] for a validated payload."""
-    geometry = data["geometry"]
+    geometry = deepcopy(data["geometry"])
     if len(geometry) == 4:
         pieces, frames, ir = geometry_pool.decode_pool(geometry)
     else:
-        pieces, frames, ir = deepcopy(geometry[0]), deepcopy(geometry[1]), deepcopy(geometry[2])
-    return deepcopy(pieces), deepcopy(frames), deepcopy(ir)
+        pieces, frames, ir = geometry[0], geometry[1], geometry[2]
+    return pieces, frames, ir
 
 
 def _pack_chunk(pieces, frames, ir):
@@ -94,7 +95,48 @@ def _decode_chunk(payload):
     return geometry_pool.decode_pool(payload)
 
 
-def plan_chunks(data, chunk_steps=DEFAULT_CHUNK_STEPS):
+def _split_groups(pieces, frames, ir, track, chunk_steps, max_chunk_bytes):
+    """Build step ranges, recursively splitting any range above the byte budget.
+
+    A single dense step (e.g. subdivision frame) can still exceed the budget; it
+    stays alone because splitting inside a step would break pose semantics.
+    """
+    def group_bytes(s0, s1, group_track):
+        built = _build_chunk(pieces, frames, ir, (s0, s1), group_track)
+        return len(json.dumps(built["payload"], ensure_ascii=False, separators=(",", ":")))
+
+    groups = []
+    def add(s0, s1):
+        group_track = [pose for pose in track
+                       if isinstance(pose, list) and s0 <= pose[1] < s1]
+        if max_chunk_bytes and s1 - s0 > 1 and group_bytes(s0, s1, group_track) > max_chunk_bytes:
+            mid = (s0 + s1) // 2
+            add(s0, mid)
+            add(mid, s1)
+        else:
+            groups.append(((s0, s1), group_track))
+
+    for start in range(0, len(ir["steps"]), chunk_steps):
+        add(start, min(start + chunk_steps, len(ir["steps"])))
+    return groups
+
+
+def _preview_payload(pieces, frames, ir):
+    """Pack only the final frame so the opening 成品预览 is accurate without all chunks."""
+    if not frames:
+        return None
+    row = frames[-1]
+    names = sorted({entry[0] for entry in row
+                    if isinstance(entry, list) and entry and isinstance(entry[0], str)})
+    if not names:
+        return None
+    preview_pieces = {name: pieces[name] for name in names if name in pieces}
+    dummy_ir = {"fps": ir.get("fps", 30), "length": 1, "steps": [], "track": []}
+    return json.loads(json.dumps(_pack_chunk(preview_pieces, [row], dummy_ir),
+                                 ensure_ascii=False))
+
+
+def plan_chunks(data, chunk_steps=DEFAULT_CHUNK_STEPS, max_chunk_bytes=DEFAULT_CHUNK_TARGET_BYTES):
     """Split a validated payload into base + chunks.
 
     Returns a dict with:
@@ -109,15 +151,7 @@ def plan_chunks(data, chunk_steps=DEFAULT_CHUNK_STEPS):
     track = ir.get("track", [])
     track = _step_indexes(ir, len(frames))  # validates pose step indexes
 
-    step_groups = []
-    for start in range(0, step_count, chunk_steps):
-        step_groups.append((start, min(start + chunk_steps, step_count)))
-
-    groups = []
-    for s0, s1 in step_groups:
-        group_track = [pose for pose in track
-                       if isinstance(pose, list) and s0 <= pose[1] < s1]
-        groups.append(((s0, s1), group_track))
+    groups = _split_groups(pieces, frames, ir, track, chunk_steps, max_chunk_bytes)
 
     chunks = []
     for index, ((s0, s1), group_track) in enumerate(groups):
@@ -134,6 +168,7 @@ def plan_chunks(data, chunk_steps=DEFAULT_CHUNK_STEPS):
 
     base = deepcopy(data)
     base["geometry"] = base_geometry
+    base["preview"] = _preview_payload(pieces, frames, ir)
     base["chunks"] = [
         {
             "index": c["index"],
@@ -148,6 +183,7 @@ def plan_chunks(data, chunk_steps=DEFAULT_CHUNK_STEPS):
     base["chunk_policy"] = {
         "kind": SCHEMA_MARKER,
         "chunk_steps": chunk_steps,
+        "max_chunk_bytes": max_chunk_bytes,
         "cache_cap": CHUNK_CACHE_CAP,
         "embedded": EMBEDDED_CHUNKS,
         "chunks": len(chunks),
@@ -162,8 +198,13 @@ def plan_chunks(data, chunk_steps=DEFAULT_CHUNK_STEPS):
         "chunk_count": len(chunks),
         "base_bytes": base_bytes,
         "chunk_bytes": chunk_bytes,
+        "max_chunk_bytes": max((len(json.dumps(c["payload"], ensure_ascii=False, separators=(",", ":")))
+                                for c in chunks), default=0),
+        "preview_bytes": len(json.dumps(base["preview"], ensure_ascii=False, separators=(",", ":")))
+        if base["preview"] else 0,
         "steps": step_count,
         "chunk_steps": chunk_steps,
+        "chunk_target_bytes": max_chunk_bytes,
         "cache_cap": CHUNK_CACHE_CAP,
     }
     return {"base": base, "chunks": chunks, "report": report}
@@ -177,7 +218,9 @@ def _reconstruction_matches(base, chunks, pieces, frames, ir):
     merged_track = list(base_ir.get("track", []))
 
     for chunk in chunks[EMBEDDED_CHUNKS:]:
-        c_pieces, c_frames, c_ir = _decode_chunk(chunk["payload"])
+        # decode_pool expands ir in place; never let validation rewrite the payload
+        # that will be serialized to the browser.
+        c_pieces, c_frames, c_ir = _decode_chunk(deepcopy(chunk["payload"]))
         for name, row in c_pieces.items():
             merged_pieces.setdefault(name, row)
         merged_frames.extend(c_frames)
