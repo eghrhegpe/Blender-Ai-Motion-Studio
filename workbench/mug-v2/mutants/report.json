@@ -1,0 +1,89 @@
+{
+  "course": "mug",
+  "control": {
+    "steps": 55,
+    "pause_points": 290,
+    "result": "55 steps; 290 pause points; geometry OK",
+    "metrics": {
+      "roundness": {
+        "杯身 z=0.9": 0.00074,
+        "杯口 z=1.94": 0.00012
+      },
+      "max_dihedral": {
+        "杯把弧段": 24.74,
+        "杯把根部过渡": 31.91,
+        "杯身与杯把（不含杯口薄唇）": 31.91
+      },
+      "size": [
+        2.836,
+        1.994,
+        1.972
+      ],
+      "center": [
+        0.421,
+        0.0,
+        0.986
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "square-handle",
+      "description": "方折杯把：一次 90° 下折 + 90° 折回，没有 22.5° 分段圆弧",
+      "steps": 38,
+      "rejected": true,
+      "layer": "form.smooth 杯把弧段 max dihedral",
+      "message": "ValueError: Chapter 5 马克杯 form.smooth 杯把弧段 max dihedral 33.93° > 28° (edges 672, box [1.35, -0.4, 0.2, 1.9, 0.4, 1.75])",
+      "metrics": {
+        "roundness": {
+          "杯身 z=0.9": 0.00077,
+          "杯口 z=1.94": 0.00011
+        },
+        "max_dihedral": {
+          "杯把弧段": 33.93,
+          "杯把根部过渡": 34.26,
+          "杯身与杯把（不含杯口薄唇）": 34.26
+        },
+        "size": [
+          2.836,
+          1.994,
+          1.972
+        ],
+        "center": [
+          0.421,
+          0.0,
+          0.986
+        ]
+      }
+    },
+    {
+      "id": "root-collapse",
+      "description": "根部塌陷：出根后环缩到 55% 形成 0.025 m 深缩颈沟再恢复",
+      "steps": 58,
+      "rejected": true,
+      "layer": "form.smooth 杯把根部过渡 max dihedral",
+      "message": "ValueError: Chapter 5 马克杯 form.smooth 杯把根部过渡 max dihedral 69.50° > 34° (edges 2138, box [0.9, -0.45, 0.25, 1.35, 0.45, 1.75])",
+      "metrics": {
+        "roundness": {
+          "杯身 z=0.9": 0.00074,
+          "杯口 z=1.94": 0.00012
+        },
+        "max_dihedral": {
+          "杯把弧段": 24.69,
+          "杯把根部过渡": 69.5,
+          "杯身与杯把（不含杯口薄唇）": 69.5
+        },
+        "size": [
+          2.836,
+          1.994,
+          1.972
+        ],
+        "center": [
+          0.421,
+          0.0,
+          0.986
+        ]
+      }
+    }
+  ]
+}
