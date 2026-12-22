@@ -170,6 +170,19 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
   - 合成 30 物体 / 17,340 三角面、同一快照 24 姿态：旧版 24 次 × 1,456,560 B = 34,957,440 B；新版 1 次静态 1,408,008 B + 24 次动态 48,552 B = 2,573,256 B（降低 92.6%，13.6×）；热姿态单次上传 48,552 B，是旧版的 1/30；浏览器内姿态耗时中位 4.40→0.50 ms（只作同机参考）。
   - 像素一致性：杯课 44 姿态遍历 + 12 个代表姿态 × 12 种状态（导览 ghost/无导览、线框、隔离、导览+线框/隔离、三轮选边/已选/误选等）共 188 张 `#model` 截图与基线逐像素 0 差异；其中 9 个代表姿态命中多物体快照的 ghost 透明静态层（bin6/7）。
 
+### 1.13 选区索引解耦、顶点 VBO 缓存与跨快照静态层复用（第五轮 C 路）
+
+- **活动几何索引化**：活动物体不再把三角/边坐标展开重复写入每姿态缓冲；改为把活动顶点坐标（`pose[3] || g.base`）打包成顶点 VBO，再用 `Uint16Array/Uint32Array` 索引按原 bin1..9 分类写入 `ELEMENT_ARRAY_BUFFER`，绘制改为 `gl.drawElements`。索引按顶点编号直接引用 `tris/edges/vs`，不复制、不重排坐标。
+- **选区与几何解耦**：只有顶点坐标对象变化时才上传 ARRAY_BUFFER（`vertexUploads`）；换选区/轮次/高亮/已选/误选只重写并上传索引（`indexUploads`）。若索引缓冲内容与上次完全相同则跳过上传（例如已选边从 bin8 末尾移到 bin9 开头时平铺索引顺序未变，只改 `plan` 的分段范围与颜色，反馈仍逐像素变化）；隔离/线框等纯视图切换可做到 ARRAY 与 ELEMENT 均 0 上传。
+- **顶点 VBO 缓存与跨快照复用**：`baseVertexBuffer` 按基础坐标数组身份做 8 项 / 8 MB 上限的 LRU 缓存（淘汰或上下文丢失时 `deleteBuffer`）；`piece` 池化后的相同 `base` 跨快照/跨物体直接复用同一份 GPU 顶点数据。姿态覆盖坐标用独立 override 顶点缓冲，按上次对象引用复用；同姿态选区变化不会重传覆盖坐标。静态场景层改按“静态物体 key 序列”做缓存键（而非快照号），相邻快照共享相同静态物体时只编译/上传一次；`replacePiece` 仍清空静态场景缓存与 VBO。
+- **绘制计划兼容**：`plan` 的静态段继续 `drawArrays`（静态 VBO 布局不变），活动段改为 `drawElements`（`ELEMENT_ARRAY_BUFFER` 偏移按索引字节宽度换算）；bin0/3/6/7 的静态段插入、bin6 全段预写后混合、bin8/4/9 五遍 pan 描边与 bin3 跳过条件均保持原顺序。
+- **新增统计**：`vertexUploads / vertexUploadBytes / indexUploads / indexUploadBytes / vertexCacheBytes / peakVertexCacheBytes / vertexCacheEvictions / indexScratchCapacityBytes`；既有 `uploads / uploadBytes` 同时统计 ARRAY 与 ELEMENT 的 `gl.bufferData`；`dynamicUploads / dynamicUploadBytes` 为活动顶点与索引上传之和；`peakCacheBytes` 纳入索引 scratch 与顶点缓存。
+- **浏览器回归**：`test_resident_pose` 更新为“隔离 0 上传、选区变化仅 ELEMENT 上传且 ARRAY 坐标上传恒为 0”；`test_stable_view_redraw` 同时统计 `drawElements`；`test_upload_and_memory_contract` 拦截两种 target 校验字节口径；`test_scene_cache_lru_and_memory` 验证后续冷快照只上传新静态 VBO、活动顶点/索引复用；`test_static_vbo_reuse_across_poses` 验证覆盖坐标变化只传顶点；新增 `test_cross_snapshot_and_selection_reuse` 验证跨快照共享静态 VBO 与选区只传索引。
+- **实测（同一云主机 headless Chromium SwiftShader）**：
+  - 真实杯课 178 个 track 姿态：总上传字节 `874,266 B`（B 路 8,286,792 B，-89.4%；第四轮基线 10,969,512 B，-92.0% / 12.5×）；`uploads=184`（静态 VBO 1 次 29,808 B + 活动顶点 162 次 788,736 B + 索引 21 次 55,722 B）；单次最大上传 29,808 B（基线 98,928 B）；`sceneBuilds=1`（从 7 降到 1，7 个共享 `Cylinder-14` 的多物体快照共享静态层）、`sceneHits=96`、`evictions=0`。
+  - 合成 30 物体 / 17,340 三角面、同一快照 24 姿态：总上传字节 `1,509,412 B`（B 路 2,573,256 B，-41.3%；第四轮基线 34,957,440 B，-95.7% / 23.2×）；`uploads=26` = 静态 1 次 1,408,008 B + 活动顶点 24 次 93,312 B（每姿态 3,888 B）+ 索引 1 次 8,092 B；热姿态动态字节是 B 路的 1/12.5、第四轮基线的 1/374.7；浏览器内姿态耗时中位约 0.50 ms（与 B 路持平，收益主要在上传与内存）。
+  - 像素一致性：杯课 44 姿态遍历 + 12 个代表姿态 × 12 种状态共 188 张 `#model` 截图与原始基线逐像素 0 差异（含导览 ghost 透明静态层 bin6/7、线框、隔离、三轮选边/已选/误选）。
+
 ## 2. 文件与计数器
 
 | 文件 | 作用 |
@@ -362,6 +375,13 @@ python tests/test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 
 - **端到端回归**：在 508daae 基线与 B 工作区各自全新构建 `lamp` / `goblet` / `goblet_cavity` preview，三课 `.camera-track.npy` 逐字节完全一致（maxdiff=0，分别 73,784 / 58,808 / 75,512 字节）；`geometry-check` 5.33→2.73 s、3.99→2.69 s、2.69→2.20 s。Blender 原生导出的 `mesh.json` 行顺序与 llvmpipe 预览 PNG 像素存在既有非确定性，因此不以它们做字节基线；以参考循环输出、相机轨迹和几何测试为准。
 - **复验**：`python3 -m unittest test_cage_surface test_cage_motion`；`python3 bench_cage_surface.py --trials 2 --json build/cage-bench.json`；`python3 run_tests.py --strict --keep-going`。下一步暂不引入 BVH，先用 `stats`（候选分位、回退点、跨度网格数、索引/搜索耗时）监控真实课程；若出现候选数长期高位或回退占比 >25% 的课程，再评估分层结构。
 
+### 6.8 第五轮 C 路：选区索引解耦与跨快照复用
+
+- 改动：`engine/viewer.js` 把活动几何改为“顶点 VBO + 索引缓冲 + drawElements”，静态层按静态物体 key 序列共享缓存，加入基础顶点 VBO 的 8 项/8 MB LRU 缓存、覆盖坐标引用复用与索引内容去重；新增顶点/索引上传与缓存统计；`tests/test_viewer_keyboard.py` 更新驻留/稳定重绘/字节/ LRU/静态 VBO 契约并新增 `test_cross_snapshot_and_selection_reuse`。
+- 验证：`python3 tests/test_viewer_keyboard.py <两步课 index.html> --chromium /usr/local/bin/chromium` 通过；`python3 run_tests.py --keep-going --strict-perf`、浏览器 smoke（见交付日志）通过；188 张截图像素 0 差异。
+- 量化：杯课总上传字节 8,286,792→874,266 B（-89.4%），较第四轮基线 -92.0%；合成大场景 2,573,256→1,509,412 B（-41.3%），较第四轮基线 -95.7%；杯课静态场景编译 7→1。
+- 结论：P1 选区零坐标上传已落地（选区/反馈只改索引，隔离/线框可 0 上传）；P2 跨快照静态层与池化顶点复用已落地。离线绘制计划与按字节静态缓存预算仍属后续。
+
 ## 7. 未解决风险与限制
 
 **想再提速，先看约束能松到哪：**
@@ -378,7 +398,7 @@ python tests/test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 
 2. **计数器依赖插桩点**：如果未来有人在未插桩的新热路径里做重复上传/重复解析/全量扫描，L0 不会自动看到；新增渲染路径时必须同步加 `perf.inc` 并补故障注入测试。当前 `camera`/`layout` 的 `history.scan_steps` 以过滤后列表长度近似计费，`_state` 以调用次数计费（不是实际循环迭代数），语义已在代码注明。
 3. **P08 墙钟仍有噪声**：单次子进程导入时间受共享 4 核 CPU 影响；因此 P08 同时输出确定性的 `import_ops`（`film.data`、`history.scan_steps`）与 ops 斜率作为主证据。
 4. **夹具是合成数据**：文案长度、真实课程步数（skirt 76 步 / bow 78 步）比夹具大一个数量级；本轮在真实 cup preview 上验证了 page 与样张一致性，但全课程（尤其 skirt）导入期绝对耗时仍未完整重跑（此前 skirt preview 曾卡在 check 导入超时，属本轮之外）。
-5. **浏览器跟练页已拆静态 VBO 与动态缓冲，但活动物体仍按姿态重传且缓存未按字节限额**：`viewport.load()` 的静态层已上传为按快照懒加载的常驻 VBO（见 1.12），姿态/导览/线框切换只重传活动物体动态缓冲（杯课总上传字节 -24.5%，合成大场景 -92.6%），188 张交互截图 0 像素差异；剩余限制：静态 GPU/CPU 缓存仍按 LRU=4 场景数而非字节预算，`sceneBytes` CPU 副本未释放，`pieceBytes` 仍是保守累计值；活动物体的顶点覆盖/选区/高亮仍会重建并整段上传（下一条路 C 探索选区与几何解耦、跨快照几何共享）。
+5. **浏览器跟练页已实现静态 VBO 常驻、选区索引解耦与跨快照复用，但缓存仍未按字节限额且离线计划未编译**：静态层按静态物体 key 共享并懒上传常驻 VBO（见 1.12/1.13），活动几何用顶点 VBO+索引缓冲，选区/反馈只改索引（选区零坐标上传，隔离/线框可 0 上传），杯课总上传字节较第四轮基线 -92.0%、合成大场景 -95.7%，188 张交互截图 0 像素差异；剩余限制：`sceneCache` 仍按 LRU=4 场景数而非字节预算、`sceneBytes` CPU 副本未释放、`pieceBytes` 是保守累计值、基础顶点缓存固定 8 项/8 MB、静态 VBO 仍是非索引展开数据、离线绘制计划预编译与 Indexed 静态层未做。
 6. **视觉保真约束下未动的渲染成本**：主通道 4× 十字超采样 + 16-tap AO + 32 blob 阴影循环（占单帧 `gpu.render` 85 ms 的大头），以及编辑态 overlay 2× 超采样回读（1920×1620 RGBA 回读 28 ms + PIL resize 20 ms，P07 测得 44 ms），改动会改变逐字节/固定帧号基线（`test_focus/practice/transfer` 锁定帧号 23/24/60/61/63/10374/10386），本轮未触碰；若业务允许"画面轻微变化"，这是下一个 30–50% 单帧收益来源，需要显式确认并重拍视觉基线。
 7. **未改的 hero/并行/share 分支**：`hero()` 165 帧仍逐帧完整渲染 3D 动画（渐变与文字是 2D，但 3D 相机/几何逐帧变化，仅缓存 `data(end)` 数据）；多进程渲染（需 `LP_NUM_THREADS=1` + 分帧段 + ffmpeg 拼接，且共享 VM 上易互相抢核）与 `engine/share.py --share` 并行化未实施；share 可选分支仍是 2–3 分钟量级。
 8. **GPU 顶点缓冲高水位**：网格、材质和选区缓冲都按需增长，不再受固定预留值限制。缓冲在进程内不缩小，极端密网格仍受实际内存与显存限制。

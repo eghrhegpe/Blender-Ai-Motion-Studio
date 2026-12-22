@@ -49,7 +49,7 @@ def test_keyboard(page, html):
 
 
 def test_resident_pose(page):
-    """Actual viewer/WebGL: repeated loads do not replace the live buffer."""
+    """Indexed active buffers: selection reuses coordinates; isolation reuses both."""
     page.emulate_media(reduced_motion="reduce")
     probe_frame = page.evaluate("""() => ir.track.find(p => p[2] > 0 &&
       p[0] >= ir.steps[p[2] - 1].start &&
@@ -58,50 +58,79 @@ def test_resident_pose(page):
     page.evaluate("f => { v.pause(); v.currentTime = (f + .25) / fps }", probe_frame)
     page.wait_for_function("f => !v.seeking && displayed === f", arg=probe_frame)
     page.evaluate("""() => {
-      window.uploads = 0
+      window.uploads = window.arrayUploads = window.elementUploads = 0
       const upload = gl.bufferData.bind(gl)
-      gl.bufferData = (...args) => { ++window.uploads; return upload(...args) }
+      gl.bufferData = (...args) => {
+        ++window.uploads
+        if (args[0] === gl.ARRAY_BUFFER) ++window.arrayUploads
+        else if (args[0] === gl.ELEMENT_ARRAY_BUFFER) ++window.elementUploads
+        return upload(...args)
+      }
+      window.__poseStats = {...viewport.stats}
     }""")
+    # Static VBO and active base vertices are already resident; toggling the
+    # isolation view changes only which segments are drawn, not any upload.
     page.evaluate("document.querySelector('#isolate').click()")
-    assert page.evaluate("uploads === 1 && Boolean(previousPose?.[2])")
+    assert page.evaluate("() => ({uploads, iso: document.querySelector('#isolate').getAttribute('aria-pressed'), snap: Boolean(previousPose?.[2])})") == {
+      "uploads": 0, "iso": "true", "snap": True}
     before = page.locator("#model").screenshot()
     assert page.evaluate("() => { uploads = 0; show(i, previousPose); return uploads }") == 0
     assert page.locator("#model").screenshot() == before
-    # Invalidation is checked separately from the no-op, so a disabled upload
-    # or no WebGL context cannot satisfy the regression.
     assert page.evaluate("""() => {
       uploads = 0
       document.querySelector('#isolate').click()
       return uploads
-    }""") == 1
+    }""") == 0
     assert page.evaluate("() => { uploads = 0; show(i, previousPose); return uploads }") == 0
 
-    # Seed a two-edge drill on this real generated pose, then use the normal
-    # answer handler; both visual bins and the coach's miss counter are live.
-    assert page.evaluate("""() => {
-      uploads = 0
+    # Seed a two-edge drill on this real generated pose. Selection classes only
+    # rewrite the index buffer: zero ARRAY_BUFFER coordinate uploads.
+    drill = page.evaluate("""() => {
+      uploads = arrayUploads = elementUploads = 0
+      const s = viewport.stats, before = {...s}
       exercise = {edges: [0, 1], round: 0, picked: new Set(), misses: 0}
       displayRound()
-      return uploads
-    }""") == 1
+      return {uploads, arrayUploads, elementUploads,
+        vertexDelta: s.vertexUploads - before.vertexUploads,
+        indexDelta: s.indexUploads - before.indexUploads,
+        staticDelta: s.staticUploads - before.staticUploads}
+    }""")
+    assert drill == {"uploads": 1, "arrayUploads": 0, "elementUploads": 1,
+      "vertexDelta": 0, "indexDelta": 1, "staticDelta": 0}, drill
     assert page.evaluate("""() => {
-      uploads = 0
+      uploads = arrayUploads = elementUploads = 0
       answerEdge(-1)
       return [uploads, exercise.misses]
     }""") == [0, 1]
     assert "本轮误选 1" in page.locator("#score").inner_text()
     before_new_targets = page.locator("#model").screenshot()
     assert page.evaluate("""() => {
-      uploads = 0
+      uploads = arrayUploads = elementUploads = 0
       exercise.edges[0] = 2
       displayRound()
-      return uploads
-    }""") == 1
+      return [uploads, arrayUploads, elementUploads]
+    }""") == [1, 0, 1]
     assert page.locator("#model").screenshot() != before_new_targets
-    assert page.evaluate("() => { uploads = 0; answerEdge(0); return uploads }") == 1
+    before_pick = page.locator("#model").screenshot()
+    picked = page.evaluate("""() => {
+      uploads = arrayUploads = elementUploads = 0
+      answerEdge(0)
+      return [uploads, arrayUploads, elementUploads]
+    }""")
+    # Moving one edge from the end of bin8 to the front of bin9 keeps the flat
+    # index order, so feedback can change pixels with zero buffer uploads.
+    assert picked[1] == 0 and picked[2] in (0, 1) and picked[0] == picked[2], picked
+    assert page.locator("#model").screenshot() != before_pick
     assert page.evaluate("() => { uploads = 0; answerEdge(0); return uploads }") == 0
-    assert page.evaluate("() => { uploads = 0; cancelPractice(); return uploads }") == 1
-
+    assert page.evaluate("""() => {
+      uploads = arrayUploads = elementUploads = 0
+      cancelPractice()
+      return [uploads, arrayUploads, elementUploads]
+    }""") == [1, 0, 1]
+    after = page.evaluate("() => ({...viewport.stats})")
+    before_stats = page.evaluate("() => window.__poseStats")
+    assert after["vertexUploads"] == before_stats["vertexUploads"], "selection work must not reupload coordinates"
+    assert after["staticUploads"] == before_stats["staticUploads"], "selection work must not reupload static VBO"
 
 def test_stable_view_redraw(page):
     """Actual viewer redraws GL without repainting the stationary coach."""
@@ -109,8 +138,10 @@ def test_stable_view_redraw(page):
       const ring = document.querySelector('#snap')
       const hidden = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden')
       let paints = 0, draws = 0, lookups = 0
-      const draw = gl.drawArrays.bind(gl), lookup = gl.getUniformLocation.bind(gl)
+      const draw = gl.drawArrays.bind(gl), drawIndexed = gl.drawElements.bind(gl)
+      const lookup = gl.getUniformLocation.bind(gl)
       gl.drawArrays = (...args) => { ++draws; return draw(...args) }
+      gl.drawElements = (...args) => { ++draws; return drawIndexed(...args) }
       gl.getUniformLocation = (...args) => { ++lookups; return lookup(...args) }
       Object.defineProperty(ring, 'hidden', {
         get() { return hidden.get.call(this) },
@@ -131,6 +162,7 @@ def test_stable_view_redraw(page):
       } finally {
         delete ring.hidden
         gl.drawArrays = draw
+        gl.drawElements = drawIndexed
         gl.getUniformLocation = lookup
       }
     }""")
@@ -152,16 +184,19 @@ def test_static_scene_reuse(page):
       const s = viewport.stats
       return {n: tr[1], staticObjects: geometry[1][tr[2] - 1].length - 1,
         baseline: {builds: s.builds, cacheHits: s.cacheHits, uploads: s.uploads,
-          sceneBuilds: s.sceneBuilds, sceneHits: s.sceneHits}}
+          sceneBuilds: s.sceneBuilds, sceneHits: s.sceneHits, staticUploads: s.staticUploads,
+          vertexUploads: s.vertexUploads, indexUploads: s.indexUploads}}
     }""")
     assert setup is not None, "fixture needs a visible pose"
     deltas = page.evaluate("""() => {
       const tr = window.__staticProbe, n = tr[1], a = [...tr], b = [...tr]
-      const step = (pose) => {
+      const fields = ['builds', 'cacheHits', 'uploads', 'sceneBuilds', 'sceneHits',
+        'staticUploads', 'vertexUploads', 'indexUploads']
+      const step = () => {
         const s = viewport.stats
-        return {builds: s.builds, cacheHits: s.cacheHits, uploads: s.uploads,
-          sceneBuilds: s.sceneBuilds, sceneHits: s.sceneHits}
+        return Object.fromEntries(fields.map(k => [k, s[k]]))
       }
+      const diff = (x, y) => Object.fromEntries(fields.map(k => [k, x[k] - y[k]]))
       const mark = step()
       show(n, a)
       const first = step()
@@ -169,24 +204,23 @@ def test_static_scene_reuse(page):
       const hit = step()
       show(n, b)
       const second = step()
-      return {
-        first: [first.builds - mark.builds, first.cacheHits - mark.cacheHits,
-          first.uploads - mark.uploads, first.sceneBuilds - mark.sceneBuilds],
-        hit: [hit.builds - first.builds, hit.cacheHits - first.cacheHits, hit.uploads - first.uploads],
-        second: [second.builds - hit.builds, second.uploads - hit.uploads,
-          second.sceneBuilds - hit.sceneBuilds, second.sceneHits - hit.sceneHits],
-      }
+      return {first: diff(first, mark), hit: diff(hit, first), second: diff(second, hit)}
     }""")
-    assert deltas["first"][:3] == [1, 0, 1], deltas
-    assert deltas["hit"] == [0, 1, 0], deltas
-    assert deltas["second"][:2] == [1, 1], deltas
+    assert deltas["first"]["builds"] == 1 and deltas["first"]["cacheHits"] == 0, deltas
+    assert deltas["hit"]["builds"] == 0 and deltas["hit"]["cacheHits"] == 1, deltas
+    assert deltas["hit"]["uploads"] == 0 and deltas["hit"]["staticUploads"] == 0, deltas
+    assert deltas["hit"]["vertexUploads"] == 0 and deltas["hit"]["indexUploads"] == 0, deltas
+    assert deltas["second"]["builds"] == 1, deltas
+    assert deltas["second"]["staticUploads"] == 0, deltas
+    assert deltas["second"]["vertexUploads"] == 0, deltas
+    assert deltas["second"]["indexUploads"] == 0, deltas
+    assert deltas["second"]["uploads"] == 0, deltas
     if setup["staticObjects"] > 0:
-        assert deltas["second"][2] == 0, deltas
-        assert deltas["second"][3] == 1, deltas
+        assert deltas["second"]["sceneBuilds"] == 0, deltas
+        assert deltas["second"]["sceneHits"] == 1, deltas
     first_shot = page.locator("#model").screenshot()
     page.evaluate("() => show(window.__staticProbe[1], [...window.__staticProbe])")
     assert page.locator("#model").screenshot() == first_shot
-
 
 def test_upload_and_memory_contract(page):
     """Stats account bytes honestly and stay flat for view-only redraws."""
@@ -201,12 +235,14 @@ def test_upload_and_memory_contract(page):
       const n = tr[1], a = [...tr]
       const s = viewport.stats
       const fields = ['uploads', 'uploadBytes', 'uploadBytesMax', 'pieceBytes',
-        'sceneBytes', 'scratchCapacityBytes', 'evictions', 'peakCacheBytes']
+        'sceneBytes', 'scratchCapacityBytes', 'indexScratchCapacityBytes',
+        'vertexUploads', 'indexUploads', 'staticUploads', 'evictions', 'peakCacheBytes']
       const snap = () => Object.fromEntries(fields.map(k => [k, s[k]]))
       const original = gl.bufferData.bind(gl)
       let calls = 0, bytes = 0, max = 0
       gl.bufferData = (...args) => {
-        if (args[0] === gl.ARRAY_BUFFER && args[1] && typeof args[1].byteLength === 'number') {
+        if ((args[0] === gl.ARRAY_BUFFER || args[0] === gl.ELEMENT_ARRAY_BUFFER) &&
+            args[1] && typeof args[1].byteLength === 'number') {
           const size = args[1].byteLength
           calls++; bytes += size; max = Math.max(max, size)
         }
@@ -216,12 +252,17 @@ def test_upload_and_memory_contract(page):
         displayed = tr[0]
         const before = snap()
         show(n, a)
+        // A selection-class change forces an index upload even when every
+        // coordinate/static buffer is resident, so byte accounting is live.
+        exercise = {edges: [0, 1], round: 0, picked: new Set(), misses: 0}
+        show(n, [...tr])
         const uploaded = snap()
         document.querySelector('#model').onwheel({deltaY: 30, preventDefault() {}})
         document.querySelector('#home').click()
         const wire = document.querySelector('#wire')
         wire.click(); wire.click()
         const viewed = snap()
+        exercise = null
         return {
           fieldsPresent: fields.every(k => typeof before[k] === 'number'),
           upload: [calls, bytes, max],
@@ -268,6 +309,7 @@ def test_scene_cache_lru_and_memory(page):
       const fields = ['sceneBuilds', 'sceneHits', 'evictions', 'sceneBytes',
         'pieceBytes', 'scratchCapacityBytes', 'peakCacheBytes', 'uploads', 'uploadBytes',
         'staticUploads', 'staticUploadBytes', 'dynamicUploads', 'dynamicUploadBytes',
+        'vertexUploads', 'vertexUploadBytes', 'indexUploads', 'indexUploadBytes',
         'staticGpuBytes', 'peakStaticGpuBytes']
       window.__lruProbe = {originalLen, poses, fields,
         baseline: Object.fromEntries(fields.map(k => [k, s[k]]))}
@@ -303,20 +345,29 @@ def test_scene_cache_lru_and_memory(page):
         assert steps[4]["delta"]["sceneBuilds"] == 1, steps[4]
         assert steps[4]["delta"]["evictions"] == 1, steps[4]
         assert steps[4]["sceneBytes"] > 0, steps[4]
-        # Cold snapshots upload their static VBO once plus one dynamic buffer.
-        for i in range(5):
+        # First cold snapshot uploads static VBO + active base vertices + indices.
+        assert steps[0]["delta"]["staticUploads"] == 1, steps[0]
+        assert steps[0]["delta"]["vertexUploads"] == 1, steps[0]
+        assert steps[0]["delta"]["indexUploads"] == 1, steps[0]
+        assert steps[0]["delta"]["uploads"] == 3, steps[0]
+        # Later snapshots share the active vertex VBO and identical index data:
+        # only their new static VBO is uploaded.
+        for i in range(1, 5):
             assert steps[i]["delta"]["staticUploads"] == 1, (i, steps[i])
-            assert steps[i]["delta"]["dynamicUploads"] == 1, (i, steps[i])
-            assert steps[i]["delta"]["uploads"] == 2, (i, steps[i])
+            assert steps[i]["delta"]["vertexUploads"] == 0, (i, steps[i])
+            assert steps[i]["delta"]["indexUploads"] == 0, (i, steps[i])
+            assert steps[i]["delta"]["uploads"] == 1, (i, steps[i])
+        for i in range(5):
             assert steps[i]["delta"]["staticUploadBytes"] > 0, (i, steps[i])
             assert steps[i]["delta"]["staticUploadBytes"] == steps[i]["delta"]["uploadBytes"] - steps[i]["delta"]["dynamicUploadBytes"], (i, steps[i])
-        # Returning to the evicted first snapshot rebuilds and reuploads it (no stale GPU buffer).
+        # Returning to the evicted first snapshot rebuilds and reuploads only its static VBO.
         assert steps[5]["delta"]["sceneBuilds"] == 1, steps[5]
         assert steps[5]["delta"]["sceneHits"] == 0, steps[5]
         assert steps[5]["delta"]["evictions"] == 1, steps[5]
         assert steps[5]["delta"]["staticUploads"] == 1, steps[5]
-        assert steps[5]["delta"]["dynamicUploads"] == 1, steps[5]
-        assert steps[5]["delta"]["uploads"] == 2, steps[5]
+        assert steps[5]["delta"]["vertexUploads"] == 0, steps[5]
+        assert steps[5]["delta"]["indexUploads"] == 0, steps[5]
+        assert steps[5]["delta"]["uploads"] == 1, steps[5]
         assert steps[-1]["staticGpuBytes"] <= steps[3]["staticGpuBytes"], steps[-1]
         assert steps[-1]["peakStaticGpuBytes"] >= steps[-1]["staticGpuBytes"], steps[-1]
         for step in steps:
@@ -351,6 +402,7 @@ def test_static_vbo_reuse_across_poses(page):
       const s = viewport.stats
       const fields = ['sceneBuilds', 'sceneHits', 'uploads', 'uploadBytes',
         'staticUploads', 'staticUploadBytes', 'dynamicUploads', 'dynamicUploadBytes',
+        'vertexUploads', 'vertexUploadBytes', 'indexUploads', 'indexUploadBytes',
         'staticGpuBytes', 'peakStaticGpuBytes']
       window.__vboFields = fields
       window.__vboBase = Object.fromEntries(fields.map(k => [k, s[k]]))
@@ -373,15 +425,18 @@ def test_static_vbo_reuse_across_poses(page):
             deltas.append(step)
             shots.append(page.locator("#model").screenshot())
         first = deltas[0]["delta"]
-        assert first["staticUploads"] == 1 and first["dynamicUploads"] == 1, deltas[0]
-        assert first["uploads"] == 2, deltas[0]
-        assert first["staticUploadBytes"] > 0 and first["dynamicUploadBytes"] > 0, deltas[0]
+        assert first["staticUploads"] == 1 and first["vertexUploads"] == 1, deltas[0]
+        assert first["dynamicUploads"] == first["vertexUploads"] + first["indexUploads"], deltas[0]
+        assert first["uploads"] == 1 + first["vertexUploads"] + first["indexUploads"], deltas[0]
+        assert first["staticUploadBytes"] > 0 and first["vertexUploadBytes"] > 0, deltas[0]
         assert deltas[0]["staticGpu"] == first["staticUploadBytes"], deltas[0]
         assert deltas[0]["peakStatic"] >= deltas[0]["staticGpu"], deltas[0]
         for step in deltas[1:]:
             d = step["delta"]
             assert d["sceneBuilds"] == 0 and d["sceneHits"] == 1, d
             assert d["staticUploads"] == 0 and d["staticUploadBytes"] == 0, d
+            # Only the changed override coordinates upload; topology indices stay put.
+            assert d["vertexUploads"] == 1 and d["indexUploads"] == 0, d
             assert d["dynamicUploads"] == 1 and d["uploads"] == 1, d
             assert d["staticGpuBytes"] == 0, d
             assert step["staticGpu"] == deltas[0]["staticGpu"], step
@@ -391,6 +446,63 @@ def test_static_vbo_reuse_across_poses(page):
           if (window.__vboLen !== undefined) geometry[1].splice(window.__vboLen)
           viewport.replacePiece('__vbo_cleanup__', [[], [], []])
           delete window.__vboLen; delete window.__vboPose; delete window.__vboFields; delete window.__vboBase
+        }""")
+
+
+def test_cross_snapshot_and_selection_reuse(page):
+    """Shared static VBO across snapshots; selection changes upload indices only."""
+    page.evaluate("""() => {
+      for (const id of ['focusMode', 'isolate', 'wire']) {
+        const el = document.querySelector('#' + id)
+        if (el.getAttribute('aria-pressed') === 'true') el.click()
+      }
+      exercise = null
+      const verts = [[0,0,0],[1,0,0],[0,1,0]], edge = [[0,1],[1,2],[2,0]], tri = [[0,1,2,0]]
+      const shifted = dx => verts.map(([x,y,z]) => [x + dx,y,z])
+      viewport.replacePiece('__cross_static__', [shifted(-2), edge, tri])
+      viewport.replacePiece('__cross_a__', [verts, edge, tri])
+      viewport.replacePiece('__cross_b__', [shifted(2), edge, tri])
+      const base = geometry[1].length
+      geometry[1].push([['__cross_static__','static'], ['__cross_a__','a']])
+      geometry[1].push([['__cross_static__','static'], ['__cross_b__','b']])
+      window.__crossLen = base
+    }""")
+    try:
+        result = page.evaluate("""() => {
+          const s = viewport.stats, base = window.__crossLen
+          const fields = ['sceneBuilds', 'sceneHits', 'uploads', 'uploadBytes',
+            'staticUploads', 'vertexUploads', 'indexUploads', 'staticGpuBytes']
+          const mark = () => Object.fromEntries(fields.map(k => [k, s[k]]))
+          const diff = (x, y) => Object.fromEntries(fields.map(k => [k, x[k] - y[k]]))
+          const a = [0, base, base + 1, null, null], b = [0, base + 1, base + 2, null, null]
+          exercise = null
+          show(base, a)
+          const afterA = mark()
+          show(base + 1, b)
+          const afterB = mark()
+          show(base, [0, base, base + 1, null, null])
+          const backA = mark()
+          const beforeSel = mark()
+          exercise = {edges: [0, 1], round: 0, picked: new Set(), misses: 0}
+          show(base, [0, base, base + 1, null, null])
+          const afterSel = mark()
+          exercise = null
+          return {b: diff(afterB, afterA), back: diff(backA, afterB), sel: diff(afterSel, beforeSel)}
+        }""")
+        assert result["b"]["staticUploads"] == 0, result
+        assert result["b"]["sceneBuilds"] == 0 and result["b"]["sceneHits"] == 1, result
+        assert result["b"]["vertexUploads"] == 1, result
+        assert result["back"]["staticUploads"] == 0 and result["back"]["sceneHits"] == 1, result
+        assert result["back"]["vertexUploads"] == 0, result
+        assert result["sel"]["vertexUploads"] == 0 and result["sel"]["staticUploads"] == 0, result
+        assert result["sel"]["indexUploads"] == 1 and result["sel"]["uploads"] == 1, result
+        assert 0 < result["sel"]["uploadBytes"] < 256 and result["sel"]["indexUploads"] == 1, result
+    finally:
+        page.evaluate("""() => {
+          exercise = null
+          if (window.__crossLen !== undefined) geometry[1].splice(window.__crossLen)
+          viewport.replacePiece('__cross_cleanup__', [[], [], []])
+          delete window.__crossLen
         }""")
 
 
@@ -516,6 +628,7 @@ if __name__ == "__main__":
         test_upload_and_memory_contract(page)
         test_scene_cache_lru_and_memory(page)
         test_static_vbo_reuse_across_poses(page)
+        test_cross_snapshot_and_selection_reuse(page)
         test_dense_blind_pick(page)
         test_dense_blind_projection_reuse(page)
         test_shared_piece_components(page)

@@ -46,29 +46,39 @@ const viewport=gl&&(()=>{
  gl.useProgram(program)
  const uniforms={}
  const loc=k=>Object.hasOwn(uniforms,k)?uniforms[k]:uniforms[k]=gl.getUniformLocation(program,k)
- const dynamicBuffer=gl.createBuffer(), bound={buffer:null}
+ const dynamicIndexBuffer=gl.createBuffer(), bound={buffer:null,index:null}
  function useBuffer(buffer){
   if(buffer===bound.buffer)return
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
   gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0)
   bound.buffer=buffer
  }
+ function useIndexBuffer(buffer){
+  if(buffer===bound.index)return
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffer)
+  bound.index=buffer
+ }
  gl.enableVertexAttribArray(0)
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.polygonOffset(1,1)
  let az,el,zoom,pan,frame,center,radius,batches=[],staticPart=null,plan=[],wire=false,solo=false
  const stats={loads:0,cacheHits:0,builds:0,sceneBuilds:0,sceneHits:0,uploads:0,uploadBytes:0,
   uploadBytesMax:0,staticUploads:0,staticUploadBytes:0,dynamicUploads:0,dynamicUploadBytes:0,
-  staticGpuBytes:0,peakStaticGpuBytes:0,pieceBoundsBuilds:0,pieceTriBuilds:0,pieceEdgeBuilds:0,
-  pieceFlatBytes:0,pieceBytes:0,sceneBytes:0,scratchCapacityBytes:0,evictions:0,peakCacheBytes:0}
+  vertexUploads:0,vertexUploadBytes:0,indexUploads:0,indexUploadBytes:0,
+  staticGpuBytes:0,peakStaticGpuBytes:0,vertexCacheBytes:0,peakVertexCacheBytes:0,vertexCacheEvictions:0,
+  pieceBoundsBuilds:0,pieceTriBuilds:0,pieceEdgeBuilds:0,pieceFlatBytes:0,pieceBytes:0,
+  sceneBytes:0,scratchCapacityBytes:0,indexScratchCapacityBytes:0,evictions:0,peakCacheBytes:0}
  function notePeak(){
-  const total=stats.pieceBytes+stats.sceneBytes+stats.scratchCapacityBytes
+  const total=stats.pieceBytes+stats.sceneBytes+stats.scratchCapacityBytes+
+   stats.indexScratchCapacityBytes+stats.vertexCacheBytes
   if(total>stats.peakCacheBytes)stats.peakCacheBytes=total
  }
  // Course arrays are immutable and the geometry pool interns equal components.
  // Cache by both coordinates and indices, not by snapshot key or shape alone.
  const positionCache=new WeakMap(),pieceCache=new WeakMap()
  const sceneCache=new Map(),SCENE_CACHE_MAX=4
- let scratch=null
+ const baseCache=[],BASE_CACHE_MAX=8,BASE_CACHE_BYTES=8*1024*1024
+ let scratch=null,idxScratch=null,lastIndex=null,lastIndexType=0
+ let overrideBuffer=null,overrideVerts=null
  function pieceData(key){
   const row=pieces[key]
   const cached=pieceCache.get(row)
@@ -163,6 +173,63 @@ const viewport=gl&&(()=>{
   }
   return {buffer:scene.buffer,triLen:scene.tri.length/3,edgeLen:scene.edge.length/3}
  }
+ function countedUpload(kind,bytes){
+  if(!bytes)return
+  if(kind==='vertex'){stats.vertexUploads++;stats.vertexUploadBytes+=bytes}
+  else{stats.indexUploads++;stats.indexUploadBytes+=bytes}
+  stats.dynamicUploads++;stats.dynamicUploadBytes+=bytes
+  stats.uploads++;stats.uploadBytes+=bytes
+  if(bytes>stats.uploadBytesMax)stats.uploadBytesMax=bytes
+ }
+ function baseVertexBuffer(base){
+  let at=baseCache.findIndex(e=>e.base===base)
+  if(at>=0){const entry=baseCache.splice(at,1)[0];baseCache.push(entry);return entry.buffer}
+  const count=base.length*3,data=new Float32Array(count)
+  for(let i=0;i<base.length;i++){const p=base[i],o=i*3;data[o]=p[0];data[o+1]=p[1];data[o+2]=p[2]}
+  const buffer=gl.createBuffer();useBuffer(buffer)
+  if(count)gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
+  const bytes=data.byteLength
+  countedUpload('vertex',bytes)
+  baseCache.push({base,buffer,bytes})
+  stats.vertexCacheBytes+=bytes
+  if(stats.vertexCacheBytes>stats.peakVertexCacheBytes)stats.peakVertexCacheBytes=stats.vertexCacheBytes
+  notePeak()
+  while(baseCache.length>BASE_CACHE_MAX||stats.vertexCacheBytes>BASE_CACHE_BYTES&&baseCache.length>1){
+   const old=baseCache.shift()
+   gl.deleteBuffer(old.buffer)
+   stats.vertexCacheBytes-=old.bytes
+   stats.vertexCacheEvictions++
+  }
+  return buffer
+ }
+ function activeVertexBuffer(verts,g){
+  if(verts===g.base)return baseVertexBuffer(verts)
+  if(overrideVerts===verts&&overrideBuffer)return overrideBuffer
+  const count=verts.length*3
+  if(count&&(!scratch||scratch.length<count)){
+   scratch=new Float32Array(count)
+   stats.scratchCapacityBytes=scratch.byteLength
+   notePeak()
+  }
+  for(let i=0;i<verts.length;i++){const p=verts[i],o=i*3;scratch[o]=p[0];scratch[o+1]=p[1];scratch[o+2]=p[2]}
+  if(!overrideBuffer)overrideBuffer=gl.createBuffer()
+  useBuffer(overrideBuffer)
+  if(count)gl.bufferData(gl.ARRAY_BUFFER,scratch.subarray(0,count),gl.STATIC_DRAW)
+  countedUpload('vertex',count*4)
+  overrideVerts=verts
+  return overrideBuffer
+ }
+ function uploadIndices(data,total,type){
+  let same=!!lastIndex&&lastIndexType===type&&lastIndex.length===total
+  if(same)for(let i=0;i<total;i++)if(lastIndex[i]!==data[i]){same=false;break}
+  if(same)return
+  useIndexBuffer(dynamicIndexBuffer)
+  if(total)gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,data.subarray(0,total),gl.STATIC_DRAW)
+  lastIndex=new data.constructor(total)
+  if(total)lastIndex.set(data.subarray(0,total))
+  lastIndexType=type
+  countedUpload('index',total*(type===gl.UNSIGNED_SHORT?2:4))
+ }
  const btn=id=>document.querySelector('#'+id)
  let auto=true,guide=null,depth=1,manual=false
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -172,9 +239,11 @@ const viewport=gl&&(()=>{
  let wide=0,baseDepth=1,buffered=null
  canvas.addEventListener('webglcontextlost',event=>{
   if(event?.preventDefault)event.preventDefault()
-  buffered=null
+  buffered=null;bound.buffer=null;bound.index=null
   for(const scene of sceneCache.values()){scene.buffer=null;scene.gpuBytes=0}
-  stats.staticGpuBytes=0
+  for(const entry of baseCache)entry.buffer=null
+  baseCache.length=0;overrideBuffer=null;overrideVerts=null;lastIndex=null
+  stats.staticGpuBytes=0;stats.vertexCacheBytes=0
  })
  function travel(f,force=false){
   const [n,pose]=frame
@@ -244,7 +313,10 @@ const viewport=gl&&(()=>{
    let sceneKey=null,staticObjects=objects
    if(active){
     if(solo)staticObjects=[]
-    else{sceneKey='p:'+pose[2];staticObjects=objects.slice(0,-1)}
+    else{
+     staticObjects=objects.slice(0,-1)
+     sceneKey=staticObjects.length?'k:'+staticObjects.map(([k])=>k).join('\u0001'):null
+    }
    }else sceneKey=(solo?'solo:':'all:')+(pose?pose[2]:'preview')
    const scene=sceneData(sceneKey,staticObjects)
    const staticGhost=active&&!!guide
@@ -269,12 +341,12 @@ const viewport=gl&&(()=>{
     }else{
      for(const p of verts)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
     }
-    for(let i=0;i<tris.length;i++)counts[faces.has(tris[i][3])&&!exercise?2:1]+=9
+    for(let i=0;i<tris.length;i++)counts[faces.has(tris[i][3])&&!exercise?2:1]+=3
     for(let j=0;j<edges.length;j++){
      const bin=targets.has(j)?(picked?.has(j)?9:exercise?.round?3:8):!exercise&&lines.has(j)?4:3
-     counts[bin]+=6
+     counts[bin]+=2
     }
-    if(!exercise)counts[5]+=vs.length*3
+    if(!exercise)counts[5]+=vs.length
    }
    // Keep translation and uniform scaling visible even for a single object.
    if(pose){
@@ -290,74 +362,41 @@ const viewport=gl&&(()=>{
    radius=Math.max(.00001,Math.hypot(...hi.map((x,k)=>x-lo[k]))/2)
    const start=new Array(10);let total=0
    for(let k=0;k<10;k++){start[k]=total;total+=counts[k]}
-   if(total&&(!scratch||scratch.length<total)){
-    scratch=new Float32Array(total)
-    stats.scratchCapacityBytes=scratch.byteLength
-    notePeak()
-   }
-   const pos=start.slice()
+   let activeBuffer=null,indexType=null
    if(active){
-    const faces=new Set(fs),lines=new Set(es)
-    if(verts===g.base&&(exercise||!faces.size)){
-     scratch.set(g.triFlat,pos[1]);pos[1]+=g.triFlat.length
-    }else{
-     const base=g.triFlat
+    activeBuffer=activeVertexBuffer(verts,g)
+    indexType=verts.length>0xFFFF?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT
+    if(total){
+     const Ctor=indexType===gl.UNSIGNED_SHORT?Uint16Array:Uint32Array
+     if(!idxScratch||idxScratch.constructor!==Ctor||idxScratch.length<total){
+      idxScratch=new Ctor(total)
+      stats.indexScratchCapacityBytes=idxScratch.byteLength
+      notePeak()
+     }
+     const ipos=start.slice(),faces=new Set(fs),lines=new Set(es)
      for(let i=0;i<tris.length;i++){
-      const bin=faces.has(tris[i][3])&&!exercise?2:1,p=pos[bin]
-      if(verts===g.base){const fi=i*9
-       scratch[p]=base[fi];scratch[p+1]=base[fi+1];scratch[p+2]=base[fi+2]
-       scratch[p+3]=base[fi+3];scratch[p+4]=base[fi+4];scratch[p+5]=base[fi+5]
-       scratch[p+6]=base[fi+6];scratch[p+7]=base[fi+7];scratch[p+8]=base[fi+8]
-      }else{
-       const t=tris[i],a=verts[t[0]],b=verts[t[1]],c=verts[t[2]]
-       scratch[p]=a[0];scratch[p+1]=a[1];scratch[p+2]=a[2]
-       scratch[p+3]=b[0];scratch[p+4]=b[1];scratch[p+5]=b[2]
-       scratch[p+6]=c[0];scratch[p+7]=c[1];scratch[p+8]=c[2]
-      }
-      pos[bin]=p+9
+      const t=tris[i],bin=faces.has(t[3])&&!exercise?2:1,p=ipos[bin]
+      idxScratch[p]=t[0];idxScratch[p+1]=t[1];idxScratch[p+2]=t[2];ipos[bin]=p+3
      }
-    }
-    if(verts===g.base&&!targets.size&&(exercise||!lines.size)){
-     scratch.set(g.edgeFlat,pos[3]);pos[3]+=g.edgeFlat.length
-    }else{
-     const base=g.edgeFlat
      for(let j=0;j<edges.length;j++){
-      const bin=targets.has(j)?(picked?.has(j)?9:exercise?.round?3:8):!exercise&&lines.has(j)?4:3,p=pos[bin]
-      if(verts===g.base){const fi=j*6
-       scratch[p]=base[fi];scratch[p+1]=base[fi+1];scratch[p+2]=base[fi+2]
-       scratch[p+3]=base[fi+3];scratch[p+4]=base[fi+4];scratch[p+5]=base[fi+5]
-      }else{
-       const e=edges[j],a=verts[e[0]],b=verts[e[1]]
-       scratch[p]=a[0];scratch[p+1]=a[1];scratch[p+2]=a[2]
-       scratch[p+3]=b[0];scratch[p+4]=b[1];scratch[p+5]=b[2]
-      }
-      pos[bin]=p+6
+      const e=edges[j],bin=targets.has(j)?(picked?.has(j)?9:exercise?.round?3:8):!exercise&&lines.has(j)?4:3,p=ipos[bin]
+      idxScratch[p]=e[0];idxScratch[p+1]=e[1];ipos[bin]=p+2
      }
-    }
-    if(!exercise)for(const j of vs){
-     const p=pos[5],v=verts[j]
-     scratch[p]=v[0];scratch[p+1]=v[1];scratch[p+2]=v[2];pos[5]=p+3
+     if(!exercise)for(const j of vs){const p=ipos[5];idxScratch[p]=j;ipos[5]=p+1}
+     uploadIndices(idxScratch,total,indexType)
     }
    }
    const gpu=sceneBuffer(scene)
    staticPart=gpu?{buffer:gpu.buffer,triLen:gpu.triLen,edgeLen:gpu.edgeLen,ghost:staticGhost}:null
-   if(total){
-    const data=scratch.subarray(0,total),bytes=total*4
-    useBuffer(dynamicBuffer)
-    stats.dynamicUploads++;stats.dynamicUploadBytes+=bytes
-    stats.uploads++;stats.uploadBytes+=bytes
-    if(bytes>stats.uploadBytesMax)stats.uploadBytesMax=bytes
-    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
-   }
-   batches=start.map((f,k)=>[f/3,counts[k]/3])
+   batches=start.map((f,k)=>[f,counts[k]])
    plan=[]
    for(let k=0;k<10;k++){
     const segs=[]
     if(staticPart){
-     if(k===(staticPart.ghost?6:0)&&staticPart.triLen)segs.push([staticPart.buffer,0,staticPart.triLen])
-     if(k===(staticPart.ghost?7:3)&&staticPart.edgeLen)segs.push([staticPart.buffer,staticPart.triLen,staticPart.edgeLen])
+     if(k===(staticPart.ghost?6:0)&&staticPart.triLen)segs.push({buffer:staticPart.buffer,start:0,count:staticPart.triLen,indexed:false})
+     if(k===(staticPart.ghost?7:3)&&staticPart.edgeLen)segs.push({buffer:staticPart.buffer,start:staticPart.triLen,count:staticPart.edgeLen,indexed:false})
     }
-    if(batches[k][1])segs.push([dynamicBuffer,batches[k][0],batches[k][1]])
+    if(batches[k][1])segs.push({buffer:activeBuffer,start:batches[k][0],count:batches[k][1],indexed:true,type:indexType})
     plan.push(segs)
    }
    if(!gl.isContextLost())buffered={key,center,radius,surface,targets3d,staticPart,batches,plan}
@@ -396,7 +435,13 @@ const viewport=gl&&(()=>{
   const solidTris=(staticPart&&!staticPart.ghost&&staticPart.triLen>0)||batches.slice(0,3).some(b=>b[1])
   plan.forEach((segments,k)=>{
    if(!segments.length||k===3&&!wire&&!exercise?.round&&solidTris)return
-   const drawSegments=mode=>segments.forEach(([buffer,start,count])=>{useBuffer(buffer);gl.drawArrays(mode,start,count)})
+   const drawSegments=mode=>segments.forEach(seg=>{
+    useBuffer(seg.buffer)
+    if(seg.indexed){
+     useIndexBuffer(dynamicIndexBuffer)
+     gl.drawElements(mode,seg.count,seg.type,seg.start*(seg.type===gl.UNSIGNED_SHORT?2:4))
+    }else gl.drawArrays(mode,seg.start,seg.count)
+   })
    const solid=k<3||k===6
    gl.uniform1f(loc('opacity'),1)
    if(solid)gl.enable(gl.POLYGON_OFFSET_FILL);else gl.disable(gl.POLYGON_OFFSET_FILL)
