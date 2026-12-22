@@ -74,7 +74,7 @@ DEFAULT_UI_SIZE = "standard"
 # (preference key, DOM id, label, default) — IDs stay stable across viewer and preview.
 PREF_TOGGLES = (
     {"key": "hints", "id": "optHints", "label": "显示操作提示", "default": True},
-    {"key": "keyHud", "id": "optKeyHud", "label": "显示快捷键列表", "default": True},
+    {"key": "keyHud", "id": "optKeyHud", "label": "显示按键 HUD", "default": True},
     {"key": "contrast", "id": "optContrast", "label": "高对比模式", "default": False},
     {"key": "loop", "id": "optLoop", "label": "单步循环", "default": False},
 )

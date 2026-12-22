@@ -31,6 +31,7 @@ function present(f){
  const step=ir.steps[index],ending=step&&f>=step.start+step.length
  const pose=index<0||ending?null:ir.track[lastAtMost(ir.track,f,p=>p[0])]
  const cue=step?step.cues[lastAtMost(step.cues,f-step.start,c=>c[0])]:undefined
+ if(typeof updateKeyHud==='function')updateKeyHud(index,step,cue,f,ending)
  $('stateLabel').textContent=index<0?'成品预览':ending?'建模完成':'同步 3D　·　'+(cue?.[1]||'准备')
  if(pose!==previousPose||!initialized||index!==i){
    show(index,pose)

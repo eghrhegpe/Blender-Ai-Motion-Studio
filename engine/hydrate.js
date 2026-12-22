@@ -19,8 +19,10 @@ function hydrateLessonUi(data){
   steps.forEach((step,i)=>{
    if(i===0||step.chapter!==steps[i-1].chapter)
     out+='<h2>0'+(step.chapter+1)+'　'+esc(chapterTitle(chapters,step.chapter))+'</h2>'
+   const title=String(step.title??'')
    out+='<button data-at="'+esc(step.at)+'" data-d="'+esc(step.d)+'" data-keys="'
-    +esc(String(step.keys??'').replace(/Enter/g,'回车'))+'"><span>'+esc(step.title)+'</span></button>'
+    +esc(String(step.keys??'').replace(/Enter/g,'回车'))+'" title="'+esc(title)+'">'
+    +'<span class="sr-only">'+esc(title)+'</span></button>'
   })
   aside.innerHTML=out
  }

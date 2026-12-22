@@ -93,7 +93,12 @@ def viewer_chrome_html(*, title="", start_hint="", rows="", moves_html=""):
         '<div class="controls"><div class="step-actions" role="group" aria-label="步骤控制">'
         '<button id="prev">上一步</button><button id="replay">重播本步</button><button id="nextstep">下一步</button></div>'
         '<button id="movesToggle" type="button" aria-haspopup="dialog" aria-controls="movesDialog">出招表</button></div>\n'
-        '</div>\n' + moves_html + '\n'
+        '</div>\n'
+        '<section id="keyHud" class="key-hud" aria-label="当前步骤按键提示">'
+        '<div class="key-hud-head"><span id="keyHudMeta" class="key-hud-meta"></span>'
+        '<strong id="keyHudTitle" class="key-hud-title"></strong></div>'
+        '<ol id="keyHudRows" class="key-hud-rows"></ol></section>\n'
+        + moves_html + '\n'
         '<aside>' + rows + '</aside>\n'
         '<footer>空格播放或暂停　·　<span id="startHint">' + escape(start_hint) +
         '</span>　·　左右方向键逐帧查看，黄色提示目标边，橙色为当前选区　·　视频为操作模拟，片尾材质仅供预览</footer></main>\n'
@@ -116,10 +121,12 @@ def viewer_document(*, title, chapters, steps, at, lengths, start_hint, layout_i
             if i == 0 or step["chapter"] != steps[i - 1]["chapter"]:
                 chapter = step["chapter"]
                 rows.append(f"<h2>0{chapter + 1}　{escape(_chapter_title(chapters, chapter))}</h2>")
+            title_text = escape(step["title"])
             rows.append(
                 f'<button data-at="{at[i]}" data-d="{lengths[i]}" '
-                f'data-keys="{escape(str(step["keys"]).replace("Enter", "回车"), quote=True)}">'
-                f'<span>{escape(step["title"])}</span></button>'
+                f'data-keys="{escape(str(step["keys"]).replace("Enter", "回车"), quote=True)}" '
+                f'title="{escape(step["title"], quote=True)}">'
+                f'<span class="sr-only">{title_text}</span></button>'
             )
         chrome = viewer_chrome_html(
             title=title, start_hint=start_hint, rows="".join(rows),
@@ -135,12 +142,13 @@ def viewer_document(*, title, chapters, steps, at, lengths, start_hint, layout_i
         chrome + error + '\n' + body_scripts + '</html>'
     )
 
-def player_runtime_js(*, setup_js, stops_js, total_js):
+def player_runtime_js(*, setup_js, stops_js, total_js, steps_js="[]"):
     """The single player boot/runtime source shared by monolithic and split viewers."""
     return (
         "let exercise=null\n" + setup_js + "\n" +
         _read("camera.js") + "\n" + _read("assist.js") + "\n" + _read("viewer.js") + "\n"
         "const list=[...document.querySelectorAll('aside button')],a=document.querySelector('aside'),v=document.querySelector('video')\n"
+        "const STEP_META=" + steps_js + "\n"
         "const stops=" + stops_js + "\n"
         "const pace=document.querySelector('#pace')\n"
         "let i=-1,locked=-1,cursor=0\n"
@@ -171,7 +179,7 @@ def player_runtime_js(*, setup_js, stops_js, total_js):
         "slider.max=" + total_js + "\n"
         "slider.oninput=()=>{v.pause();v.currentTime=+slider.value}\n"
         "function stamp(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}\n"
-        + _read("moves.js") + "\n"
+        + _read("moves.js") + "\n" + _read("keyhud.js") + "\n"
         "const PRESENTATION_SPEC=" +
         json.dumps(presentation.preferences_config(), ensure_ascii=False, separators=(",", ":")) + "\n"
         + _read("playback.js")
@@ -214,7 +222,7 @@ try{geometry=data.geometry.length===4?restoreGeometry(data.geometry):data.geomet
 catch(error){viewerFail('课程数据几何池无效。');return}''' + geometry_pool.HYDRATE_JS +
              "\nconst VIEWER_CHROME=" + chrome_js + ";\n" + _read("hydrate.js"))
     return "(function(){\n" + player_runtime_js(
-        setup_js=setup, stops_js="data.stops", total_js="data.total") + "\n})();\n"
+        setup_js=setup, stops_js="data.stops", total_js="data.total", steps_js="data.steps") + "\n})();\n"
 
 
 def lesson_data_js(data):

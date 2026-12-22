@@ -56,7 +56,7 @@ window.MOTION_LESSON_DATA = {
 2. `site_build.py` 对每个 `ready` 课程：
    - 读取已发布 `index.html`，从当前课程 JSON 或 git 历史中找到与本版本 `inputs.course_sha256` 完全一致的课程源；
    - 用 `scene.py` 编译控件表并在 Python 内交叉校验每一步标题/按键/章节与旧 HTML 一致；
-   - 输出 `practice/<id>/index.html`（最新播放器壳，仅约 460 B 的空壳 + 脚本引用）、`practice/<id>/lesson.data.js`（版本化数据）、共享 `_viewer/<fingerprint>/{viewer.css,player.js}`（整个站点只存一份）；播放器 header/main 骨架与错误面板由 `player.js` 启动时从共享模板铺设（`hydrateViewerChrome`），`<aside>` 与出招表章节/行由 `hydrateLessonUi` 从 `lesson.data.js` 生成，同一份控制区与步骤文案不再在每个 HTML 里重复；离线 monolithic 页仍保留静态步骤行与内联样式，但步骤条只渲染序号与标题，按键保存在按钮的 `data-keys` 属性里供旧页面解析/校验，不再渲染成可见的第二行；出招表每行将键帽与动作说明配成 `.move-op`，与视频内操作卡统一。
+   - 输出 `practice/<id>/index.html`（最新播放器壳，仅约 460 B 的空壳 + 脚本引用）、`practice/<id>/lesson.data.js`（版本化数据）、共享 `_viewer/<fingerprint>/{viewer.css,player.js}`（整个站点只存一份）；播放器 header/main 骨架与错误面板由 `player.js` 启动时从共享模板铺设（`hydrateViewerChrome`），`<aside>` 与出招表章节/行由 `hydrateLessonUi` 从 `lesson.data.js` 生成，同一份控制区与步骤文案不再在每个 HTML 里重复；离线 monolithic 页仍保留静态步骤行与内联样式，但步骤条只渲染序号（标题用 `sr-only` 保留可访问名与解析契约，悬停提示/步骤目录也可查看），按键保存在按钮的 `data-keys` 属性里供旧页面解析/校验。当前步骤标题与按键统一由 `engine/keyhud.js` 渲染为实时 HUD：运行时通过 `STEP_META`（split 直接传 `data.steps`）和 `geometry[2].steps[].cues` 计算活跃键、已完成状态、数字输入回显与回车确认，不新增课程字段；出招表每行将键帽与动作说明配成 `.move-op`，与实时 HUD、视频内操作卡统一。
    - `lesson.mp4` / `cover.jpg` 原样复制，保持 SHA-256 不变。
 3. `site-manifest.json` 额外记录 `split.<id> = {state, fingerprint, source, data_bytes, steps}`；若某门课提取失败，则 `state=fallback` 并继续复制原 monolithic 页面，保证构建仍可用。
 
