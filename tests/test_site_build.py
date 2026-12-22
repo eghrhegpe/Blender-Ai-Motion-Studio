@@ -274,7 +274,7 @@ class SiteBuildTest(unittest.TestCase):
         self.assertIn('href="projects/index.html#project-goblet-variant"', index)
         self.assertIn(task["title"], index)
 
-    def test_home_compare_and_practice_features_validate_and_render(self):
+    def test_home_compare_validates_and_renders(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_portal_root(tmp)
             manifest = json.loads((root / "site.json").read_text(encoding="utf-8"))
@@ -287,7 +287,9 @@ class SiteBuildTest(unittest.TestCase):
                 "sheet": {"title": "六阶段", "image": "docs/media/covers/chair.webp",
                           "alt": "真实界面", "note": "阶段说明", "course": "chair"},
             }
-            manifest["home"]["practice_features"] = [{"title": "操作演示", "text": "真实界面与步骤"}]
+            # legacy home keys are ignored after the IA collapse and never rendered
+            manifest["home"]["practice_features"] = [{"title": "操作演示", "text": "旧能力卡"}]
+            manifest["home"]["flow"] = [{"title": "旧步骤", "text": "旧学习流程"}]
             (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
             files = site_build.build(root, use_releases=False)
             index = files["index.html"].decode("utf-8")
@@ -296,7 +298,8 @@ class SiteBuildTest(unittest.TestCase):
             self.assertEqual(index.count('class="compare-step"'), 2)
             self.assertIn("六阶段", index)
             self.assertIn('href="courses/chair/index.html">看完整课程 →</a>', index)
-            self.assertNotIn("真实界面与步骤", index)  # collapsed home no longer renders extra feature tiles
+            self.assertNotIn("旧能力卡", index)
+            self.assertNotIn("旧学习流程", index)
             self.assertIn('href="projects/index.html#project-chair-variant"', index)
 
             # broken compare frame -> loud failure
@@ -313,12 +316,6 @@ class SiteBuildTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 site_build.build(root, use_releases=False)
 
-            # malformed practice_features -> loud failure
-            bad = json.loads(json.dumps(manifest))
-            bad["home"]["practice_features"] = [{"title": "只有标题"}]
-            (root / "site.json").write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
-            with self.assertRaises(ValueError):
-                site_build.build(root, use_releases=False)
 
     def test_repo_manifest_receipt_hashes_every_output(self):
         files = site_build.build(ROOT, use_releases=False)
@@ -825,6 +822,7 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn("<h1>课程目录</h1>", courses)
             self.assertIn('class="paths-embed" id="paths"', courses)
             self.assertIn("家具入门线", courses)
+            self.assertIn('<details class="path-more"><summary>路线说明</summary>', courses)
             self.assertIn("先做椅子，再做办公桌。", courses)
             self.assertIn('href="chair/index.html"', courses)
             self.assertIn('href="desk/index.html"', courses)
@@ -928,6 +926,7 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn("课程库 · 唯一课程总目录", courses)
             self.assertIn("独立创作任务", courses)
             self.assertIn('class="paths-embed" id="paths"', courses)
+            self.assertIn('<details class="path-more"><summary>路线说明</summary>', courses)
             self.assertIn('id="level-all"', courses)
             self.assertEqual(courses.count('class="course-card"'), courses.count('class="card-outcome"'))
             self.assertIn('class="card-cover fallback"', courses)

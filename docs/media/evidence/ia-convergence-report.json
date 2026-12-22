@@ -75,64 +75,56 @@
         "overflow": 0,
         "images": 10,
         "cards": 4,
-        "playCards": 0,
-        "teasers": 4
+        "pathsHeight": 0
       },
       "390-courses/index.html": {
-        "height": 6970,
+        "height": 6841,
         "overflow": 0,
         "images": 6,
         "cards": 12,
-        "playCards": 0,
-        "teasers": 0
+        "pathsHeight": 532
       },
       "390-projects/index.html": {
         "height": 3307,
         "overflow": 0,
         "images": 0,
         "cards": 0,
-        "playCards": 0,
-        "teasers": 0
+        "pathsHeight": 0
       },
       "390-practice/index.html": {
         "height": 949,
         "overflow": 0,
         "images": 1,
         "cards": 0,
-        "playCards": 1,
-        "teasers": 0
+        "pathsHeight": 0
       },
       "1280-index.html": {
         "height": 4609,
         "overflow": 0,
         "images": 10,
         "cards": 4,
-        "playCards": 0,
-        "teasers": 4
+        "pathsHeight": 0
       },
       "1280-courses/index.html": {
-        "height": 3731,
+        "height": 3686,
         "overflow": 0,
         "images": 6,
         "cards": 12,
-        "playCards": 0,
-        "teasers": 0
+        "pathsHeight": 243
       },
       "1280-projects/index.html": {
         "height": 1903,
         "overflow": 0,
         "images": 0,
         "cards": 0,
-        "playCards": 0,
-        "teasers": 0
+        "pathsHeight": 0
       },
       "1280-practice/index.html": {
         "height": 844,
         "overflow": 0,
         "images": 1,
         "cards": 0,
-        "playCards": 1,
-        "teasers": 0
+        "pathsHeight": 0
       }
     }
   },
@@ -469,5 +461,15 @@
   ],
   "redirects": {
     "paths/index.html": "courses/index.html"
+  },
+  "online": {
+    "url": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/",
+    "ok": true,
+    "viewports": [
+      "390",
+      "420",
+      "1280"
+    ],
+    "evidence": "ia-online-verify.json"
   }
 }

@@ -461,14 +461,6 @@ def group_online_releases(index, root):
 # Plan: everything the render pass needs to agree on
 # ---------------------------------------------------------------------------
 COVER_EXTS = (".webp", ".jpg", ".jpeg", ".png")
-FLOW_DEFAULT = (
-    {"title": "看演示", "text": "先在跟练页看一遍真实建模过程。"},
-    {"title": "理解操作", "text": "看清本步的按键与几何变化。"},
-    {"title": "Blender 跟练", "text": "在自己的 Blender 里照着做一遍。"},
-    {"title": "检查成果", "text": "对照检查清单验证结果。"},
-)
-
-
 class Plan:
     """Everything the render pass needs to agree on: page slugs, course ids, exclusions."""
 
@@ -740,22 +732,10 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .btn.small{padding:.35rem .8rem;font-size:.86rem}
 .sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.4rem 1rem}
 .sec-head h2{margin-bottom:.4rem}
-.dirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin:1rem 0}
-.dir{border:1px solid var(--line2);border-radius:.8rem;background:var(--surface);overflow:hidden;display:flex;flex-direction:column;color:var(--fg)}
-.dir:hover{text-decoration:none;border-color:var(--link)}
-.dir img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:0;border-bottom:1px solid var(--line)}
-.dir-body{padding:.85rem 1rem 1rem}
-.dir h3{margin:.1rem 0 .25rem;font-size:1.08rem}
-.dir p{margin:0;color:var(--muted);font-size:.88rem}
-.dir .count{margin-top:.5rem;font-size:.8rem;color:var(--link)}
 .why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin:1rem 0}
 .why div{border:1px solid var(--line);border-radius:.8rem;padding:.9rem 1rem;background:var(--surface2)}
 .why h3{margin:.1rem 0 .3rem;font-size:1rem;color:var(--link)}
 .why p{margin:0;color:var(--soft);font-size:.9rem}
-.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:1rem 0;padding:0;list-style:none;counter-reset:flow}
-.flow li{border:1px solid var(--line);border-radius:.7rem;padding:.75rem .85rem;background:var(--surface);counter-increment:flow}
-.flow li::before{content:counter(flow,decimal-leading-zero);display:block;font-size:.75rem;letter-spacing:.12em;color:var(--accent);margin-bottom:.15rem}
-.flow strong{display:block;font-size:.98rem}.flow span{font-size:.85rem;color:var(--muted)}
 .course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(17.5rem,1fr));gap:1rem;margin:1rem 0}
 .course-card{border:1px solid var(--line2);border-radius:.85rem;background:var(--surface);overflow:hidden;display:flex;flex-direction:column}
 .card-cover{display:block;aspect-ratio:16/9;background:linear-gradient(135deg,#17303a,#0f1a21);overflow:hidden;color:var(--fg)}
@@ -797,19 +777,6 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .task dl{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:.35rem .8rem;margin:.7rem 0 0}
 .task dt{color:var(--muted);font-size:.86rem}.task dd{margin:0}
 .task ul{margin:.2rem 0}
-.path{border:1px solid var(--line2);border-radius:.85rem;background:var(--surface);padding:1rem 1.1rem;margin:1.1rem 0}
-.path h2{border:0;margin:.1rem 0 .3rem;padding:0;font-size:1.25rem}
-.path-list{list-style:none;padding:0;margin:.8rem 0 0;display:grid;gap:.65rem;counter-reset:step}
-.path-list>li{display:flex;gap:.8rem;align-items:flex-start;border-top:1px solid var(--line);padding-top:.65rem;margin:0}
-.path-list>li::before{counter-increment:step;content:counter(step);flex:none;width:1.7rem;height:1.7rem;border-radius:999px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:.85rem}
-.path-item{flex:1;min-width:0}
-.path-item .chips{margin:.45rem 0 0}
-.path-item .chips li{display:inline-block;width:auto;height:auto;background:var(--th);color:var(--soft);font-weight:400;font-size:.82rem}
-.path-item .chips li::before{content:none}
-.practice-art{max-width:58rem;margin:1rem 0 1.4rem}
-.practice-art img{width:100%;border:1px solid var(--line2)}
-.practice-art figcaption{font-size:.82rem;color:var(--muted);margin-top:.35rem}
-.practice-art .lede{margin:0}
 .play-list{display:grid;gap:.9rem;margin:1rem 0}
 .play-card{border:1px solid var(--line2);border-radius:.85rem;background:var(--surface);overflow:hidden;display:grid;grid-template-columns:15rem minmax(0,1fr)}
 .play-card .card-cover{aspect-ratio:auto;min-height:100%}
@@ -833,15 +800,19 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .courses-page:has(#level-beginner:checked) .group:not(:has(.course-card[data-level="beginner"])){display:none}
 .courses-page:has(#level-intermediate:checked) .group:not(:has(.course-card[data-level="intermediate"])){display:none}
 .courses-page:has(#level-advanced:checked) .group:not(:has(.course-card[data-level="advanced"])){display:none}
-.paths-embed{margin:1.1rem 0 .4rem;padding:1rem 1.1rem;border:1px solid var(--line2);border-radius:.85rem;background:var(--surface2)}
+.paths-embed{margin:.9rem 0 .3rem;padding:.8rem .9rem;border:1px solid var(--line2);border-radius:.85rem;background:var(--surface2)}
 .paths-embed h2{border:0;margin:0 0 .15rem;padding:0;font-size:1.18rem}
-.path-mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin-top:.7rem}
-.path-mini{border:1px solid var(--line);border-radius:.7rem;background:var(--surface);padding:.7rem .85rem}
-.path-mini h3{margin:0 0 .2rem;font-size:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
-.path-mini p{margin:.15rem 0 .45rem;font-size:.84rem;color:var(--muted)}
+.paths-embed .small{margin:.15rem 0 0}
+.path-mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin-top:.65rem}
+.path-mini{border:1px solid var(--line);border-radius:.7rem;background:var(--surface);padding:.65rem .8rem}
+.path-mini h3{margin:0 0 .3rem;font-size:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
 .path-chain{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .35rem;font-size:.88rem}
 .path-chain li{margin:0}
 .path-chain li+li::before{content:"→";color:var(--faint);margin-right:.35rem}
+.path-more{margin:.35rem 0 0;font-size:.84rem;color:var(--muted)}
+.path-more summary{cursor:pointer;width:max-content;font-size:.82rem;color:var(--soft)}
+.path-more summary:hover{color:var(--fg)}
+.path-more p{margin:.3rem 0 0;font-size:.84rem;color:var(--muted)}
 /* Independent creation: compact project page */
 .task-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .65rem}
 .task-goal{margin:.25rem 0 .65rem}
@@ -877,8 +848,8 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .dev-card{border:1px solid var(--line);border-radius:.7rem;background:var(--surface2);padding:.75rem .9rem}
 .dev-card h3{margin:0 0 .2rem;font-size:1rem}
 .dev-card p{margin:0;color:var(--muted);font-size:.8rem}
-@media (max-width:900px){.hero,.detail-hero,.play-card{grid-template-columns:minmax(0,1fr)}.dirs,.why{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.entry-grid{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:640px){.dirs,.why{grid-template-columns:minmax(0,1fr)}header.top{gap:.4rem .8rem}.brand{font-size:.84rem}main{padding-top:1.1rem}.hero{padding-top:.6rem}.nav-primary a{padding:.24rem .45rem;font-size:.88rem}details.nav-more{margin-left:0}.nav-more-body{left:0;right:auto;min-width:0;width:min(86vw,18rem)}h1{font-size:1.55rem}}
+@media (max-width:900px){.hero,.detail-hero,.play-card{grid-template-columns:minmax(0,1fr)}.why{grid-template-columns:repeat(2,minmax(0,1fr))}.entry-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.why{grid-template-columns:minmax(0,1fr)}header.top{gap:.4rem .8rem}.brand{font-size:.84rem}main{padding-top:1.1rem}.hero{padding-top:.6rem}.nav-primary a{padding:.24rem .45rem;font-size:.88rem}details.nav-more{margin-left:0}.nav-more-body{left:0;right:auto;min-width:0;width:min(86vw,18rem)}h1{font-size:1.55rem}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media print{:root{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--surface:#ffffff;--surface2:#ffffff;--code:#f2f2f2;--pre:#f7f7f7;--th:#f2f2f2;--line:#bbbbbb;--line2:#bbbbbb;--fg:#000000;--soft:#222222;--muted:#444444;--faint:#444444;--link:#000000;--accent:#000000;--lead:#999999}
 header.top,footer,.pager,.toc,a.anchor{display:none!important}
@@ -913,7 +884,6 @@ h2,h3{break-after:avoid}pre{white-space:pre-wrap}}
 .card-outcome{display:flex;flex-wrap:wrap;align-items:baseline;gap:.45rem;margin:.1rem 0 0;padding:.4rem .65rem;border-radius:.55rem;background:var(--surface2);border:1px solid var(--line);color:var(--fg);font-size:.86rem;font-weight:600}
 .card-outcome span{font-size:.72rem;letter-spacing:.08em;color:var(--link);font-weight:600}
 .home-page .card-body .chips{margin:.2rem 0 .1rem}
-.home-page .dirs{margin-top:.2rem}
 .home-page .dir{transition:transform .16s ease,border-color .16s ease}
 .home-page .dir:hover{transform:translateY(-2px)}
 .home-page .dir img{aspect-ratio:16/9}
@@ -938,28 +908,10 @@ h2,h3{break-after:avoid}pre{white-space:pre-wrap}}
 .practice-shot{margin:1.1rem 0 0;border:1px solid var(--line2);border-radius:1rem;overflow:hidden;background:var(--panel);box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .practice-shot img{width:100%;display:block;border-radius:0}
 .practice-shot figcaption{padding:.6rem .9rem;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}
-.practice-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1rem 0 .2rem}
-.practice-features div{border:1px solid var(--line);border-radius:.8rem;background:var(--surface2);padding:.75rem .9rem}
-.practice-features h3{margin:0 0 .15rem;font-size:.96rem;color:var(--link)}
-.practice-features p{margin:0;color:var(--muted);font-size:.84rem}
-.home-page .flow{margin-top:.3rem}
-.home-page .flow li{background:var(--surface)}
-.project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.1rem 0 0}
-.project-card{border:1px solid var(--line2);border-radius:1rem;background:var(--surface);overflow:hidden;display:grid;grid-template-columns:9.5rem minmax(0,1fr);color:var(--fg);transition:transform .16s ease,border-color .16s ease}
-.project-card:hover{text-decoration:none;border-color:var(--link);transform:translateY(-2px)}
-.project-card>img{width:100%;height:100%;object-fit:cover;border-radius:0;display:block;min-height:100%}
-.pc-cover.fallback{display:grid;place-items:center;padding:.8rem;background:radial-gradient(120% 120% at 15% 10%,#1c3a44 0%,#101a21 60%);color:#eef4f5;font-weight:600;font-size:.9rem;text-align:center}
-.pc-body{padding:.85rem .95rem 1rem;display:flex;flex-direction:column;gap:.3rem;min-width:0}
-.pc-body h3{margin:0;font-size:1.02rem;line-height:1.4}
-.pc-goal{margin:0;color:var(--soft);font-size:.86rem;line-height:1.55}
-.pc-check{margin:0;color:var(--muted);font-size:.8rem;line-height:1.5}
-.pc-check span{display:inline-block;margin-right:.35rem;color:var(--link);font-weight:600}
-.project-card .card-meta{margin-top:auto;padding-top:.35rem}
 @media (max-width:900px){
   .home-page .hero{grid-template-columns:minmax(0,1fr)}
-  .home-page .course-grid,.project-grid{grid-template-columns:minmax(0,1fr)}
+  .home-page .course-grid{grid-template-columns:minmax(0,1fr)}
   .compare-split{grid-template-columns:minmax(0,1fr)}
-  .practice-features{grid-template-columns:minmax(0,1fr)}
   .home-page .why{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
@@ -975,20 +927,12 @@ h2,h3{break-after:avoid}pre{white-space:pre-wrap}}
   .home-page .hero h1{font-size:clamp(1.72rem,8vw,2.1rem)}
   .home-page .hero .cta-row .btn{flex:1 1 auto;text-align:center}
   .home-page .course-grid{gap:1rem}
-  .home-page .dir{display:grid;grid-template-columns:6.2rem minmax(0,1fr);align-items:center}
-  .home-page .dir img{height:100%;min-height:4.8rem;aspect-ratio:auto;border-bottom:0;border-right:1px solid var(--line)}
-  .home-page .dir-body{padding:.6rem .8rem}
-  .home-page .dir p{display:none}
-  .home-page .dir .count{margin-top:.25rem}
   .home-page .why{grid-template-columns:minmax(0,1fr)}
   .compare-strip{grid-template-columns:minmax(0,1fr)}
   .compare-strip figure{flex-direction:row;align-items:stretch}
   .compare-strip img{width:7.4rem;flex:none;aspect-ratio:16/10;height:auto}
   .compare-strip figcaption{justify-content:center;padding:.45rem .6rem}
-  .project-card{grid-template-columns:6.4rem minmax(0,1fr)}
-  .project-card .pc-goal{font-size:.83rem}
   .practice-shot{border-radius:.8rem}
-  .home-page .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
   .home-page .cta-row .btn{flex:1 1 auto;text-align:center}
 }
 /* ---- Developer / reference hubs, docs pages, responsive tables ---- */
@@ -1682,8 +1626,9 @@ def render_courses_index(plan, infos, categories, assignments):
             mini.append(
                 f'<article class="path-mini" id="path-{escape(row["id"], quote=True)}">'
                 f'<h3>{escape(row["title"])}{level}</h3>'
-                f'<p>{escape(row["summary"])}</p>'
-                f'<ol class="path-chain">{"".join(chain)}</ol></article>')
+                f'<ol class="path-chain">{"".join(chain)}</ol>'
+                f'<details class="path-more"><summary>路线说明</summary>'
+                f'<p>{escape(row["summary"])}</p></details></article>')
         path_section = (
             f'<section class="paths-embed" id="paths" aria-labelledby="paths-title">'
             f'<h2 id="paths-title">{escape(plan.paths_conf.get("title") or "学习路线")} <small>{len(path_rows)} 条推荐</small></h2>'
@@ -2171,53 +2116,6 @@ def _check_course_ref(infos, cid, origin):
     if info is None or info["hidden"]:
         raise ValueError(f"{origin}: unknown or hidden course {cid!r}")
     return info
-
-
-def render_paths(plan, infos, categories, assignments):
-    out = plan.paths_out
-    conf = plan.paths_conf
-    title = plan.page_titles["paths"]
-    data = load_declared_data(plan.root, conf["source"], "paths")
-    rows = data.get("paths")
-    if not isinstance(rows, list) or not rows:
-        raise ValueError("paths: paths must be a non-empty list")
-    seen = set()
-    blocks = []
-    for row in rows:
-        if not isinstance(row, dict):
-            raise ValueError("paths: every path must be an object")
-        pid = row.get("id")
-        if not isinstance(pid, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", pid) or pid in seen:
-            raise ValueError(f"paths: invalid or duplicate path id {pid!r}")
-        seen.add(pid)
-        for key in ("title", "summary"):
-            if not isinstance(row.get(key), str) or not row[key].strip():
-                raise ValueError(f"paths: {pid} needs a non-empty {key}")
-        course_ids = row.get("courses")
-        if not isinstance(course_ids, list) or not course_ids:
-            raise ValueError(f"paths: {pid} needs a non-empty courses list")
-        level = row.get("level") if isinstance(row.get("level"), str) else ""
-        items = []
-        for cid in course_ids:
-            info = _check_course_ref(infos, cid, f"paths: {pid}")
-            href = rel_url(out, plan.course_out[cid])
-            tier, meaning = difficulty_text(info["load"])
-            items.append(
-                f'<li><div class="path-item"><h3><a href="{escape(href, quote=True)}">{escape(info["title"])}</a></h3>'
-                f'<p class="small">{escape(info["subtitle"] or info["summary"] or "")}</p>'
-                f'<ul class="chips"><li>{escape(tier)} · {escape(meaning)}</li><li>{info["steps"]} 步</li>'
-                f'<li>{len(info["chapters"])} 章</li></ul></div></li>')
-        level_chip = f'<span class="badge warn">{escape(level)}</span> ' if level else ""
-        note = f'<p class="small">{escape(row["note"])}</p>' if isinstance(row.get("note"), str) and row["note"] else ""
-        blocks.append(f'<section class="path" id="path-{escape(pid, quote=True)}">'
-                      f'<h2>{escape(row["title"])}</h2><p>{level_chip}{escape(row["summary"])}</p>'
-                      f'<ol class="path-list">{"".join(items)}</ol>{note}</section>')
-    body = (f'<h1>{escape(title)}</h1>'
-            '<p class="lede">按方向循序跟练：先建立基本操作，再逐步掌握更复杂的结构。路径只串联现有正式课程，'
-            '每门课的步骤、难度与章节都从课程源自动派生。</p>'
-            + "".join(blocks))
-    return render_shell(plan, out, title, body, source=conf["source"], main_class="wide",
-                        description=conf.get("description"))
 
 
 def render_projects(plan, infos, categories, assignments):
@@ -2953,12 +2851,12 @@ def _validate_home(home):
     for cta in ctas:
         if not isinstance(cta, dict) or not _is_text(cta.get("label")) or not _is_text(cta.get("target")):
             raise ValueError("site.json: every home.ctas entry needs label and target")
-    for key in ("featured", "directions"):
+    for key in ("featured",):
         if key in home:
             values = home[key]
             if not isinstance(values, list) or not all(isinstance(v, str) and v.strip() for v in values):
                 raise ValueError(f"site.json: home.{key} must be a list of strings")
-    for key in ("why", "flow", "practice_features"):
+    for key in ("why",):
         if key in home:
             items = home[key]
             if not isinstance(items, list):
@@ -3171,8 +3069,6 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
     # 3) Portal pages derived from site.json declarations
     if plan.home_out:
         pages[plan.home_out] = render_home(plan, infos, categories, assignments)
-    if plan.paths_out:
-        pages[plan.paths_out] = render_paths(plan, infos, categories, assignments)
     if plan.projects_out:
         pages[plan.projects_out] = render_projects(plan, infos, categories, assignments)
     if plan.practice_out:

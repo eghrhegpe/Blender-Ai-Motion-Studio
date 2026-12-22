@@ -100,7 +100,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 学习者端收敛为一个发现与开始入口（首页）、一个课程事实入口（课程库）、一个课程说明页（课程详情）、一个实际播放器（`learn/<id>/index.html` 壳 + `practice/<id>/index.html`）与一个进阶任务入口（作品实践）：
 
 - **首页**：只保留精选课程、教学差异、直接开始跟练与紧凑作品任务，不再铺方向卡、能力卡或四步流程；主 CTA「开始选课」直接进入课程库。
-- **课程库**：唯一完整课程总目录。顶部内嵌 `courses/paths.json` 的轻量路线顺序推荐（不再生成独立 `paths/index.html`），下方用无脚本 CSS `:has()` 按 `data-level` 筛选难度；卡片同时展示学习难度词义，操作量降为次要工程指标。
+- **课程库**：唯一完整课程总目录。顶部内嵌 `courses/paths.json` 的轻量路线顺序推荐（不再生成独立 `paths/index.html`），每张路线卡首屏只显示路线名、难度与课程顺序，长说明默认折叠在「路线说明」`<details>` 中；下方用无脚本 CSS `:has()` 按 `data-level` 筛选难度；卡片同时展示学习难度词义，操作量降为次要工程指标。
 - **课程详情**：按学习决策排序：标题与学习目标（章节 `result` 派生）→ 课程章节（第一章展开真实步骤与结果，其余章折叠但摘要显示真实 `result`/`prep` 一行）→ 开始学习（`ready` 时链接到播放器壳 `learn/<id>/index.html`；镜像受限时链接到自身降级说明页 `practice/<id>/index.html`；另有观看成片 / 离线 ZIP / 模型与回放）→ 路线上一门/下一门（`path-neighbors`）→ 独立实践（目标→检查条件）→ 检查清单 → 发布包 → 默认折叠的工程验证记录（完整专家判断卡）。方法选型操作量由 `course_library.selection_stats` 实时统计，坏文件直接报错。
 - **跟练中心**：只展示可立即打开的 `ready` 课程卡片并链接到播放器壳；没有 ready 课程时说明原因并引导去课程库。未上线课程只在课程库与对应课程详情中说明学习方式，这里不再维护未发布目录、大图、降级列表或界面预览入口。
 - **播放器壳**：无脚本包装页，顶部 `learn-bar` 显示返回课程详情、当前学习版本/步数/章数、按路线顺序的上一门/下一门，以及只列 `ready` 课程的 `<details class="learn-picker">` 切换器；下方 iframe 加载同一份字节校验后的 `practice/<id>/index.html`。
@@ -112,7 +112,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | --- | --- | --- |
 | 首页总高 390 / 1280 | 7295px / 5481px | 5738px / 4609px |
 | 首页 DOM 图片数 | 17 | 10 |
-| 课程库总高 390 / 1280 | 6250px / 3357px | 6970px / 3731px（内嵌路线与筛选条，少一个独立页面） |
+| 课程库总高 390 / 1280 | 6250px / 3357px | 6841px / 3686px（内嵌路线折叠说明与筛选条，少一个独立页面） |
 | 作品实践总高 390 / 1280 | 4964px / 2821px | 3307px / 1903px |
 | 跟练中心总高 390 / 1280 | 6314px / 3418px | 949px / 844px |
 | 跟练中心展示卡片（本地） | 11（含未发布/降级） | 1（仅 ready） |
@@ -120,7 +120,9 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | 390 课程详情总高 / 目标 top | 4054px / 651px | 4054px / 651px（新增路线前后导航） |
 | 390 / 1070 跟练中心首个 ready 卡 top | 235px / 227px | 330px / 267px（仍在首屏内） |
 
-证据：`docs/media/evidence/ia-{before,after}-{home,courses,projects,practice}-{390,1280}.webp`、`ia-after-shell-{390,1070}.webp`、`ia-{before,after}-course-390.webp`、`ia-{before,after}-practice-1070.webp`、`ia-layout-{before,after}.json`、`ia-convergence-report.json`；复现见 [media/README.md](media/README.md)。
+证据：`docs/media/evidence/ia-{before,after}-{home,courses,projects,practice}-{390,1280}.webp`、`ia-after-shell-{390,1070}.webp`、`ia-{before,after}-course-390.webp`、`ia-{before,after}-practice-1070.webp`、`ia-layout-{before,after}.json`、`ia-convergence-report.json`、`ia-online-verify.json`；复现见 [media/README.md](media/README.md)。
+
+线上 GitHub Pages 部署首轮收敛提交后用 `python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium` 实测通过（390 / 420 / 1280）：`home → learn` 壳、`course → shell`、`practice → shell` 与 `projects` 链接全部命中；`learn` 壳 iframe 加载真实 viewer，视频 103.2s / 1440×810，步骤 00→01→02→01 正常，页面无横向溢出，Range 206 可用。
 
 ## 声明文件 `site.json`
 
@@ -149,7 +151,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 - **深链接与无脚本降级**：章节 `#chapter-<n>`、步骤 `#step-<章>-<步>` 保留；导航下拉、章节折叠都用 `<details>`，禁用脚本也能完整阅读。
 - **方法选型与判断卡**：课程目录旁可放 `courses/<id>/selection.json`（`course_library.load_selection` 校验）。课程页在操作量标签后渲染 `.method-callout` 入口（链接到 `#method-selection`），正文在摘要后渲染四方法对照表（判断顺序、非互斥说明、何时选/何时不选/验收锚点）；课程库卡片保留 `.method-entry` 入口与对比句。宽度 ≤640px 时对照表按 `data-label` 改为纵向卡片（无脚本）。步数、数值输入字符、手动选点由 `selection_stats` / `resolved_selection` 从课程 JSON 实时统计，仓库内无对照课程的方法不列实测数字；`courses/<id>/judgment.json`（`load_judgment` 校验）在课程页末尾的默认折叠 `<details>`（「工程验证记录 · 专家判断卡」）中完整保留专家判断卡：顶层 `probes` 是共享的声明式几何探头（`scripts/loop_probe.py`：开口环签名 `loops`（可选有向环法线 `normal`、面内主轴扭转 `twist` 与左右开口分别签名）、连通分量 `components`、中线带顶点数 `seam`、收腰比 `waist`、壳厚度 `thickness`），卡片用 `probe` 引用其 id（所有探头至少被一张卡引用），每条失效信号（`failures`）命名一个由 `scripts/judgment_gate.py` 实测的负样本变异（`--survey` 跑无卡章节的候选普查）；`selection.json` / `judgment.json` 都进入 `site-manifest.json` 的 `inputs`。分别由 `tests/test_method_selection.py`、`tests/test_loop_probe.py`（探头数学与反向可信度）与 `tests/test_judgment_cards.py`（来源、变异落点与实测证据对账）门禁。`judgment_gate.py` 对负样本只区分 caught / survived / inconclusive 三态：只有 caught 算检出，实验未完成记为 inconclusive 并使门禁 `ok=false`；Goblet 只用 `courses/goblet/judgment.json` 声明即复用同一套探头（`vessel-openings`），`loop_probe.py` 无课程专用分支；`describe_probe` 会把法线与扭转阈值写到课程页。未实施的检测扩展（`thickness` 分位数、`seam` 拓扑、Goblet 方向语义、6/6 补卡、AI 自动生成卡）已在 `courses/tshirt-d/REPORT.md` 第 13.8 节记录为否决关闭，不再作为待办；重启条件见该表。
 - **被取代的课程**：`catalog.json` 里旧版标 `status: "baseline"`（或 `"experiment"`）并写 `superseded_by`，课程库与详情页标注「已由 <课程> 取代」且排在正式课之后；中间实验可加 `"hidden": true`。
-- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点、旧契约、首页五屏/三入口/课程库内嵌路线与难度筛选/作品实践/知识中心/开发者页、首页视觉契约（五屏顺序、真实资产、派生统计、对比配置校验）、界面预览（三主题 Token 单源、控件/标签/高对比色由 `engine/presentation.py` 注册表生成、主题文件校验）、镜像三态（ready / video_missing / unavailable / 哈希不符）、ready-only 跟练中心、播放器壳跨课程导航与切换器只列已发布课程、公开构建不泄漏本机归档链接、声明数据校验；`python tools/verify_home_reading.py --chromium /usr/local/bin/chromium` 用真实浏览器检查首页 390 / 420 / 1280 阅读、主 CTA 落到课程库与难度筛选点击路径；`python tools/verify_narrow_pages.py --chromium /usr/local/bin/chromium` 检查课程库、开发者入口与开发者/参考文档的窄屏布局契约；`python tests/test_play_mirror.py` 覆盖 `play_mirror.py`；`python tests/test_docs.py` 核对文档白名单与索引；`python tools/audit_site_dedup.py --fail-on-duplicates` 检查重复元数据、跳转壳和 sitemap 一致性；`python tools/verify_learning_layout.py` 用真实浏览器检查课程详情学习顺序、章节展开/折叠、工程验证记录折叠、跟练中心只展示 ready 与播放器壳首屏/iframe/跨课程导航（390 / 1070 截图 + JSON）。
+- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点、旧契约、首页五屏/三入口/课程库内嵌路线与难度筛选/作品实践/知识中心/开发者页、首页视觉契约（五屏顺序、真实资产、派生统计、对比配置校验）、界面预览（三主题 Token 单源、控件/标签/高对比色由 `engine/presentation.py` 注册表生成、主题文件校验）、镜像三态（ready / video_missing / unavailable / 哈希不符）、ready-only 跟练中心、播放器壳跨课程导航与切换器只列已发布课程、公开构建不泄漏本机归档链接、声明数据校验；`python tools/verify_home_reading.py --chromium /usr/local/bin/chromium` 用真实浏览器检查首页 390 / 420 / 1280 阅读、主 CTA 落到课程库与难度筛选点击路径；`python tools/verify_narrow_pages.py --chromium /usr/local/bin/chromium` 检查课程库、开发者入口与开发者/参考文档的窄屏布局契约；`python tests/test_play_mirror.py` 覆盖 `play_mirror.py`；`python tests/test_docs.py` 核对文档白名单与索引；`python tools/audit_site_dedup.py --fail-on-duplicates` 检查重复元数据、跳转壳和 sitemap 一致性；`python tools/verify_learning_layout.py` 用真实浏览器检查课程详情学习顺序、章节展开/折叠、工程验证记录折叠、跟练中心只展示 ready 与播放器壳首屏/iframe/跨课程导航（390 / 1070 截图 + JSON）；`python tools/verify_goblet_online.py` 对 GitHub Pages 线上检查首页/课程/壳/跟练/作品实践链接、Range 与三档视口播放。
 
 ## 本地预览与发布边界
 
