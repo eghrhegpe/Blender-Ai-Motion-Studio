@@ -70,6 +70,8 @@ def is_site_input(path):
         return True
     parts = path.split("/")
     if len(parts) >= 3 and parts[0] == "courses" and parts[1]:
+        if len(parts) == 3 and parts[-1] == "course-gate.json":
+            return False  # declarative test registration is not a site input
         if parts[-1].endswith((".json", ".webp", ".jpg", ".jpeg", ".png")):
             return True
     if path.startswith(".github/") and path.endswith(".md"):

@@ -1,0 +1,13 @@
+{
+  "gates": [
+    {
+      "test": "test_dual_axis_lamp.py",
+      "domain": "course-dual-axis-lamp",
+      "order": 20,
+      "scope": "course",
+      "depends_on": [
+        "render-runtime"
+      ]
+    }
+  ]
+}

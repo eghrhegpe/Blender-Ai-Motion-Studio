@@ -1,0 +1,13 @@
+{
+  "gates": [
+    {
+      "test": "test_cable_tray.py",
+      "domain": "course-cable-tray",
+      "order": 30,
+      "scope": "course",
+      "depends_on": [
+        "straight-clearance"
+      ]
+    }
+  ]
+}

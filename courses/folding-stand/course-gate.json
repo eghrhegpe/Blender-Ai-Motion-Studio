@@ -1,0 +1,13 @@
+{
+  "gates": [
+    {
+      "test": "test_folding_stand.py",
+      "domain": "course-folding-stand",
+      "order": 10,
+      "scope": "course",
+      "depends_on": [
+        "render-runtime"
+      ]
+    }
+  ]
+}

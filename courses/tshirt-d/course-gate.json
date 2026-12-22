@@ -1,0 +1,11 @@
+{
+  "gates": [
+    {
+      "test": "test_tshirt_d.py",
+      "domain": "course-tshirt",
+      "order": 70,
+      "scope": "course",
+      "depends_on": []
+    }
+  ]
+}

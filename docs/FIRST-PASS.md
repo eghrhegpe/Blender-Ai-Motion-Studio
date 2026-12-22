@@ -38,6 +38,13 @@
 | 原生重放 | `--out` 脚本与 `--output` 目录都必须不存在（先删）；Blender 两次调用都带 `--python-exit-code 1` |
 | 新课程登记 | 本课 `catalog-entry.json` 写分类与可见状态；课内新 `.md` 在本课 `DOCS.md` 挂链（[课内文档入口](../courses/README.md)），仓库级或公开文档仍在 [INDEX.md](INDEX.md) 挂链，`tests/test_docs.py` 是门禁 |
 
+## 并行写课不抢共享登记表
+
+- 新课使用本目录内的 `catalog-entry.json`（站点分类、可见状态）及可选 `DOCS.md`（报告、实验及历史说明）；全仓类别、公开站点入口和共享原语仍要共同审核。
+- 课内 Blender 集成门禁确实需要成为默认回归时，在本目录的 `course-gate.json` 声明，例如 `{"gates":[{"test":"test_example.py","domain":"course-example","order":100,"scope":"course","depends_on":[]}]}`。可登记多个独立测试；测试文件放在 `tests/`，使用独一的文件名。测试文件名、路径和依赖域校验，不接受任意命令行。共享渲染证据用 `render-runtime`、直线净空用 `straight-clearance`；多课程耦合、纯 Python 快测与可选研究套件仍由全仓门禁管理。椅子/书架的派生实验还会随原课源文件改动被选中。
+- 起步先执行 `python run_tests.py --changed origin/master --plan` 确认影响范围；`--fast` / `--geometry` 不执行课内 Blender 套件。共同引擎改动仍必须完整验证，不以少跑测试换冲突减少。
+- `artifacts.index.json`（Pages 已核验产物）与 `releases.index.json`（历史发布记录）保留各自发布属主，禁止课程作者根据目录存在推断已发布；发布任务按现有远端最新清单重新生成并普通推送。
+
 ## 本轮验证过的命令序列
 
 ```sh

@@ -25,6 +25,12 @@ class ImpactTest(unittest.TestCase):
         self.assertTrue(report["site_changed"])
         self.assertFalse(report["fast_only"])
 
+    def test_course_gate_registration_is_not_a_site_or_production_input(self):
+        report = course_impact.classify(ROOT, ["courses/chair/course-gate.json"])
+        self.assertFalse(report["site_changed"])
+        self.assertEqual(report["production_courses"], [])
+        self.assertTrue(report["fast_only"])
+
     def test_catalog_sidecar_changes_site_not_blender_production(self):
         report = course_impact.classify(ROOT, ["courses/goblet/catalog-entry.json"])
         self.assertTrue(report["site_changed"])

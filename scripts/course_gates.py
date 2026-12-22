@@ -1,0 +1,86 @@
+"""Explicit course-owned Blender gates. Discover metadata, never import test code."""
+from dataclasses import dataclass
+import json
+from pathlib import Path
+import re
+
+MANIFEST = "course-gate.json"
+_COURSE = re.compile(r"[a-z0-9][a-z0-9_-]*")
+_TEST = re.compile(r"test_[a-z0-9_]+\.py")
+_DOMAIN = re.compile(r"course-[a-z0-9][a-z0-9_-]*")
+_DEPS = frozenset({"render-runtime", "straight-clearance"})
+_FIELDS = {"test", "domain", "order", "scope", "depends_on"}
+
+
+@dataclass(frozen=True)
+class CourseGate:
+    label: str
+    script: str
+    domain: str
+    order: int
+    patterns: tuple
+    depends_on: tuple
+
+
+def _regular(path):
+    return not path.is_symlink() and path.is_file()
+
+
+def _unique_object(pairs):
+    out = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError(f"duplicate key: {key}")
+        out[key] = value
+    return out
+
+
+def discover_course_gates(root, existing_labels=(), existing_domains=()):
+    """Only explicit manifests in real course source directories participate."""
+    root = Path(root)
+    courses, tests = root / "courses", root / "tests"
+    if courses.is_symlink():
+        raise ValueError("courses must be a real directory")
+    if not courses.is_dir():
+        return ()
+    labels, domains, result = set(existing_labels), set(existing_domains), []
+    for folder in sorted(courses.iterdir()):
+        manifest = folder / MANIFEST
+        if not manifest.exists() and not manifest.is_symlink():
+            continue
+        if (folder.is_symlink() or not _COURSE.fullmatch(folder.name)
+                or not _regular(manifest) or not _regular(folder / f"{folder.name}.json")):
+            raise ValueError(f"{manifest}: expected a real course source and manifest")
+        try:
+            data = json.loads(manifest.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"{manifest}: invalid manifest: {exc}") from exc
+        if not isinstance(data, dict) or set(data) != {"gates"} or not isinstance(data["gates"], list) or not data["gates"]:
+            raise ValueError(f"{manifest}: expected a nonempty gates array")
+        for row in data["gates"]:
+            if not isinstance(row, dict) or set(row) != _FIELDS:
+                raise ValueError(f"{manifest}: expected fields {sorted(_FIELDS)}")
+            label, domain, order = row["test"], row["domain"], row["order"]
+            scope, dependencies = row["scope"], row["depends_on"]
+            if (not isinstance(label, str) or not _TEST.fullmatch(label) or tests.is_symlink()
+                    or not _regular(tests / label) or label in labels):
+                raise ValueError(f"{manifest}: missing, invalid, or duplicate test basename")
+            if not isinstance(domain, str) or not _DOMAIN.fullmatch(domain) or domain in domains:
+                raise ValueError(f"{manifest}: missing, invalid, or duplicate course domain")
+            if type(order) is not int or not 0 <= order <= 10000 or scope not in ("course", "variants"):
+                raise ValueError(f"{manifest}: invalid order or scope")
+            if (not isinstance(dependencies, list)
+                    or any(not isinstance(tag, str) or tag not in _DEPS for tag in dependencies)
+                    or len(set(dependencies)) != len(dependencies)):
+                raise ValueError(f"{manifest}: invalid or duplicate shared dependency")
+            script = "tests/" + label
+            prefix = f"courses/{folder.name}"
+            patterns = [f"{prefix}/{MANIFEST}", script]
+            if scope == "variants":
+                patterns += [f"{prefix}/variants/**", f"{prefix}/{folder.name}.json"]
+            else:
+                patterns.append(f"{prefix}/**")
+            labels.add(label)
+            domains.add(domain)
+            result.append(CourseGate(label, script, domain, order, tuple(patterns), tuple(dependencies)))
+    return tuple(sorted(result, key=lambda gate: (gate.order, gate.domain)))

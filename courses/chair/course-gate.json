@@ -1,0 +1,13 @@
+{
+  "gates": [
+    {
+      "test": "test_chair_mirror.py",
+      "domain": "course-chair-mirror",
+      "order": 50,
+      "scope": "variants",
+      "depends_on": [
+        "render-runtime"
+      ]
+    }
+  ]
+}

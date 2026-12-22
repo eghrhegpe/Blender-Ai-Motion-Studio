@@ -1,0 +1,13 @@
+{
+  "gates": [
+    {
+      "test": "test_shelf_array.py",
+      "domain": "course-shelf-array",
+      "order": 60,
+      "scope": "variants",
+      "depends_on": [
+        "render-runtime"
+      ]
+    }
+  ]
+}

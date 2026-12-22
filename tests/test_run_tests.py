@@ -170,12 +170,12 @@ class RunnerTests(unittest.TestCase):
 
         shared = run_tests.select_domains(["engine/geometry_math.py"])
         self.assertTrue(shared["escalated_full_gate"])
-        self.assertEqual(shared["labels"], list(run_tests.FULL_LABELS))
+        self.assertEqual(shared["labels"], list(run_tests._full_labels()))
 
         union = run_tests.select_domains(["engine/share.py", "run_tests.py"])
         self.assertTrue(union["escalated_full_gate"])
         self.assertIn("test_share.py", union["labels"])
-        self.assertTrue(set(run_tests.FULL_LABELS) <= set(union["labels"]))
+        self.assertTrue(set(run_tests._full_labels()) <= set(union["labels"]))
 
         studio = run_tests.select_domains(["studio.py"])
         self.assertTrue(studio["escalated_full_gate"])
@@ -195,6 +195,71 @@ class RunnerTests(unittest.TestCase):
         unknown = run_tests.select_domains(["mystery/new-file.bin"])
         self.assertTrue(unknown["escalated_full_gate"])
         self.assertEqual(unknown["unmatched"], ["mystery/new-file.bin"])
+
+    def test_course_gate_dynamic_routes_default_and_profiles(self):
+        from scripts.course_gates import discover_course_gates
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            course = root / "courses/fixture"
+            course.mkdir(parents=True)
+            tests = root / "tests"
+            tests.mkdir()
+            (course / "fixture.json").write_text("{}", encoding="utf-8")
+            for name in ("test_fixture.py", "test_extra.py", "test_undeclared.py"):
+                (tests / name).write_text('raise RuntimeError("must not import")', encoding="utf-8")
+            manifest = course / "course-gate.json"
+            data = dict(test="test_fixture.py", domain="course-fixture", order=10,
+                        scope="variants", depends_on=["render-runtime"])
+            extra = dict(test="test_extra.py", domain="course-extra", order=20,
+                         scope="variants", depends_on=[])
+            manifest.write_text(json.dumps({"gates": [data, extra]}), encoding="utf-8")
+            gates = discover_course_gates(root)
+            self.assertEqual([g.label for g in gates], ["test_fixture.py", "test_extra.py"])
+            for path in ("courses/fixture/fixture.json", "courses/fixture/course-gate.json",
+                         "courses/fixture/variants/new.py"):
+                with self.subTest(path=path):
+                    labels = run_tests.select_domains([path], gates)["labels"]
+                    self.assertIn("test_fixture.py", labels)
+                    self.assertIn("test_extra.py", labels)
+            for path in ("tests/test_fixture.py", "engine/film.py"):
+                labels = run_tests.select_domains([path], gates)["labels"]
+                self.assertIn("test_fixture.py", labels)
+                self.assertNotIn("test_extra.py", labels)
+            doc = run_tests.select_domains(["courses/fixture/DOCS.md"], gates)
+            self.assertEqual(doc["labels"], ["test_docs.py"])
+            meta = run_tests.select_domains(["courses/fixture/catalog-entry.json"], gates)
+            self.assertEqual(meta["labels"], ["test_docs.py", "test_site_build.py"])
+            shared = run_tests.select_domains(["scripts/course_gates.py", "engine/share.py"], gates)
+            self.assertTrue(shared["escalated_full_gate"])
+            self.assertIn("test_fixture.py", shared["labels"])
+            self.assertIn("test_share.py", shared["labels"])
+            deleted = run_tests.select_domains(["courses/fixture/course-gate.json"], ())
+            self.assertTrue(deleted["escalated_full_gate"])
+            suites = run_tests.build_scope_suites(["test_fixture.py"], full_gate=False, course_gates=gates)
+            self.assertEqual(suites, [("test_fixture.py", [sys.executable, "tests/test_fixture.py"], True)])
+            with patch.object(run_tests, "_discover_course_gates", return_value=gates) as discover:
+                for flags in ((), ("--all",), ("--fast",), ("--geometry",)):
+                    rc, calls, _ = self.exercise(flags)
+                    self.assertEqual(rc, 0)
+                    self.assertEqual(sum(label == "test_fixture.py" for label, _ in calls),
+                                     0 if flags in (("--fast",), ("--geometry",)) else 1)
+                self.assertEqual(discover.call_count, 2)
+            for change in (dict(test="../test_fixture.py"), dict(test="test_missing.py"),
+                           dict(depends_on=["any-command"]), dict(order=True), dict(command="echo nope")):
+                with self.subTest(change=change):
+                    manifest.write_text(json.dumps({"gates": [data | change]}), encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        discover_course_gates(root)
+            for invalid in ({"gates": [data, data]}, {"gates": []}):
+                manifest.write_text(json.dumps(invalid), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    discover_course_gates(root)
+
+    def test_registered_variant_tracks_its_source_recipe(self):
+        for course, label in (("chair", "test_chair_mirror.py"), ("shelf", "test_shelf_array.py")):
+            scoped = run_tests.select_domains([f"courses/{course}/{course}.json"])
+            self.assertIn(label, scoped["labels"])
+            self.assertFalse(scoped["escalated_full_gate"])
 
     def test_changed_gate_plan_and_execution_with_evidence(self):
         with patch.object(run_tests, "collect_change_set",
@@ -240,7 +305,7 @@ class RunnerTests(unittest.TestCase):
                                                  "--evidence", str(evidence)))
             self.assertEqual(rc, 0)
             self.assertIn("test_share.py", [label for label, _required in calls])
-            self.assertTrue(set(run_tests.FULL_LABELS) <= {l for l, _r in calls})
+            self.assertTrue(set(run_tests._full_labels()) <= {l for l, _r in calls})
             self.assertIn("specialty suites kept", out)
             self.assertEqual(json.loads(evidence.read_text(encoding="utf-8"))["result"], "pass")
 

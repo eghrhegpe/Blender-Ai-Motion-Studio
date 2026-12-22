@@ -1,0 +1,14 @@
+{
+  "gates": [
+    {
+      "test": "test_paired_support.py",
+      "domain": "course-paired-support",
+      "order": 40,
+      "scope": "course",
+      "depends_on": [
+        "render-runtime",
+        "straight-clearance"
+      ]
+    }
+  ]
+}

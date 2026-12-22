@@ -51,6 +51,7 @@ import time
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "engine"))
 from toolchain import BLENDER_ENV, BROWSER_ENV, find_blender, browser_launch_options
+from scripts.course_gates import MANIFEST, discover_course_gates
 
 # Audits never stop the run unless promoted; the third field names the argparse flag that promotes them.
 AUDITS = (
@@ -134,13 +135,6 @@ GATES = (
     ("test_form_quality.py", [sys.executable, "tests/test_form_quality.py"]),
     ("test_mug_mutations.py", [sys.executable, "tests/test_mug_mutations.py"]),
     ("test_primitives_stress.py", [sys.executable, "tests/test_primitives_stress.py"]),
-    ("test_folding_stand.py", [sys.executable, "tests/test_folding_stand.py"]),
-    ("test_dual_axis_lamp.py", [sys.executable, "tests/test_dual_axis_lamp.py"]),
-    ("test_cable_tray.py", [sys.executable, "tests/test_cable_tray.py"]),
-    ("test_paired_support.py", [sys.executable, "tests/test_paired_support.py"]),
-    ("test_chair_mirror.py", [sys.executable, "tests/test_chair_mirror.py"]),
-    ("test_shelf_array.py", [sys.executable, "tests/test_shelf_array.py"]),
-    ("test_tshirt_d.py", [sys.executable, "tests/test_tshirt_d.py"]),
     ("test_native_replay.py", [sys.executable, "tests/test_native_replay.py"]),
     ("test_bow_intent.py", [sys.executable, "tests/test_bow_intent.py"]),
     ("test_bow_variants.py", [sys.executable, "tests/test_bow_variants.py"]),
@@ -158,15 +152,30 @@ GATES = (
 )
 
 
-FULL_LABELS = tuple(a[0] for a in AUDITS) + ("unit tests",) + tuple(g[0] for g in GATES[1:])
-BLENDER_GATE_LABELS = set(g[0] for g in GATES[1:]) | {"test_share.py"}
+def _discover_course_gates():
+    reserved = {label for label, _ in GATES} | {label for label, *_ in AUDITS}
+    reserved.update({"test_share.py", "test_lessons.py", "test_bow_transfer.py",
+                     "test_bow_repair.py", "test_viewer_keyboard.py", "test_transfer_cache.py"})
+    return discover_course_gates(ROOT, reserved, (domain for domain, *_ in DOMAIN_RULES))
 
-# Change-domain rules: first matching rule wins per path (so README under a
-# course stays docs-only, while its JSON/probe files trigger the course tests).
+
+def _gates(course_gates=None):
+    if course_gates is None:
+        course_gates = _discover_course_gates()
+    after = next(i+1 for i, (label, _) in enumerate(GATES) if label == "test_primitives_stress.py")
+    selected = tuple((gate.label, [sys.executable, gate.script]) for gate in course_gates)
+    return GATES[:after] + selected + GATES[after:]
+
+
+def _full_labels(course_gates=None):
+    return tuple(a[0] for a in AUDITS) + tuple(label for label, _ in _gates(course_gates))
+
+# Change-domain rules: first shared rule wins per path, with matching course
+# registrations unioned unless the path is docs/site-only.
 # None means "escalate to the complete default gate"; unmatched paths do the same.
 DOMAIN_RULES = (
     ("shared-core", (
-        "run_tests.py", "tests/test_run_tests.py", "tests/test_dependency_boundary.py",
+        "run_tests.py", "scripts/course_gates.py", "tests/test_run_tests.py", "tests/test_dependency_boundary.py",
         "tests/test_tool_convergence.py",
         "engine/geometry_math.py", "engine/geometry_structure.py", "engine/geometry_pool.py",
         "engine/topology_math.py", "engine/lesson_ir.py", "engine/check.py", "engine/export.py",
@@ -178,6 +187,7 @@ DOMAIN_RULES = (
         "requirements*.txt", "pyproject.toml", "pytest.ini", "setup.cfg"), None),
     ("site-layout", (
         "site.json", "scripts/site_build.py", "tests/test_site_build.py",
+        "courses/catalog.json", "courses/*/catalog-entry.json",
         "tools/verify_home_reading.py", "tools/verify_narrow_pages.py", "docs/media/**"),
      ("test_docs.py", "test_site_build.py")),
     ("docs", ("*.md", "docs/**"), ("test_docs.py",)),
@@ -203,7 +213,7 @@ DOMAIN_RULES = (
     ("render-share", ("engine/share.py", "tests/test_share.py"), ("unit tests", "test_share.py")),
     ("render-runtime", (
         "engine/render.py", "engine/film.py", "engine/page.py", "engine/overlay.py"),
-     ("test_docs.py", "test_site_build.py", "unit tests", "test_native_replay.py", "test_course.py", "test_folding_stand.py", "test_dual_axis_lamp.py", "test_paired_support.py", "test_chair_mirror.py", "test_shelf_array.py")),
+     ("test_docs.py", "test_site_build.py", "unit tests", "test_native_replay.py", "test_course.py")),
     ("player-runtime", (
         "engine/viewer.js", "engine/playback.js", "engine/camera.js", "engine/assist.js"),
      ("test_docs.py", "test_site_build.py", "unit tests", "test_course.py", "test_share.py")),
@@ -230,23 +240,8 @@ DOMAIN_RULES = (
         "tests/test_bow_composite.py"),
      ("test_docs.py", "unit tests", "test_bow_intent.py", "test_bow_variants.py",
       "test_bow_composite.py")),
-    ("course-tshirt", (
-        "courses/tshirt-d/**", "tests/test_tshirt_d.py"),
-     ("test_docs.py", "unit tests", "test_tshirt_d.py")),
-    ("course-folding-stand", ("courses/folding-stand/**", "tests/test_folding_stand.py"),
-     ("test_docs.py", "unit tests", "test_folding_stand.py")),
-    ("course-dual-axis-lamp", ("courses/dual-axis-lamp/**", "tests/test_dual_axis_lamp.py"),
-     ("test_docs.py", "unit tests", "test_dual_axis_lamp.py")),
     ("straight-clearance", ("engine/geometry_clearance.py", "tests/test_geometry_clearance.py"),
-     ("unit tests", "test_cable_tray.py", "test_paired_support.py")),
-    ("course-shelf-array", ("courses/shelf/variants/**", "tests/test_shelf_array.py"),
-     ("test_docs.py", "unit tests", "test_shelf_array.py")),
-    ("course-chair-mirror", ("courses/chair/variants/**", "tests/test_chair_mirror.py"),
-     ("test_docs.py", "unit tests", "test_chair_mirror.py")),
-    ("course-paired-support", ("courses/paired-support/**", "tests/test_paired_support.py"),
-     ("test_docs.py", "unit tests", "test_paired_support.py")),
-    ("course-cable-tray", ("courses/cable-tray/**", "tests/test_cable_tray.py"),
-     ("test_docs.py", "unit tests", "test_cable_tray.py")),
+     ("unit tests",)),
     ("course-generic", ("courses/**",), ("test_docs.py", "unit tests", "test_course.py")),
 )
 
@@ -259,37 +254,55 @@ def _path_matches(path, pattern):
     return fnmatch.fnmatchcase(path, pattern)
 
 
-def _ordered_labels(labels):
-    order = list(FULL_LABELS) + ["geometry proof tests", "test_share.py"]
+def _ordered_labels(labels, course_gates):
+    order = list(_full_labels(course_gates)) + ["geometry proof tests", "test_share.py"]
     wanted = set(labels)
     return [label for label in order if label in wanted]
 
 
-def select_domains(paths):
-    """Map changed repo paths to domain names and runner suite labels (first rule wins)."""
+def select_domains(paths, course_gates=None):
+    """Map paths to legacy domains and union all matching explicit course gates."""
+    if course_gates is None:
+        course_gates = _discover_course_gates()
     domains, labels, unmatched = [], [], []
     escalated = False
-    for path in sorted(set(paths)):
-        rule = next((r for r in DOMAIN_RULES
-                     if any(_path_matches(path, pattern) for pattern in r[1])), None)
-        if rule is None:
-            unmatched.append(path)
-            escalated = True
-            continue
-        domain, _patterns, rule_labels = rule
+
+    def include(domain, rule_labels):
+        nonlocal escalated
         if domain not in domains:
             domains.append(domain)
         if rule_labels is None:
             escalated = True
         else:
             labels.extend(rule_labels)
+            labels.extend(g.label for g in course_gates if domain in g.depends_on)
+
+    for path in sorted(set(paths)):
+        rule = next((r for r in DOMAIN_RULES
+                     if any(_path_matches(path, pattern) for pattern in r[1])), None)
+        matched = [g for g in course_gates if any(_path_matches(path, pattern) for pattern in g.patterns)]
+        parts = path.split("/")
+        if (len(parts) == 3 and parts[0] == "courses" and parts[2] == MANIFEST
+                and not matched):
+            unmatched.append(path)
+            escalated = True
+            continue
+        if rule and rule[0] in {"docs", "site-layout"}:
+            include(rule[0], rule[2])
+            continue
+        if rule and (rule[0] != "course-generic" or not matched):
+            include(rule[0], rule[2])
+        if matched:
+            for gate in matched:
+                include(gate.domain, ("test_docs.py", "unit tests", gate.label))
+        elif rule is None:
+            unmatched.append(path)
+            escalated = True
     if escalated:
         domains.append("full-gate")
-        # Escalation widens coverage; never drop specialty suites already
-        # selected (e.g. share.py + run_tests.py must keep test_share.py).
-        return {"domains": domains, "labels": _ordered_labels(list(FULL_LABELS) + labels),
+        return {"domains": domains, "labels": _ordered_labels(list(_full_labels(course_gates)) + labels, course_gates),
                 "escalated_full_gate": True, "unmatched": unmatched}
-    return {"domains": domains, "labels": _ordered_labels(labels),
+    return {"domains": domains, "labels": _ordered_labels(labels, course_gates),
             "escalated_full_gate": False, "unmatched": []}
 
 
@@ -400,7 +413,7 @@ def source_identity(root=ROOT):
     }
 
 
-def build_scope_suites(labels, *, full_gate, strict=False, audit_promotions=None):
+def build_scope_suites(labels, *, full_gate, strict=False, audit_promotions=None, course_gates=None):
     """Instantiate suites for selected labels; audits block unless full_gate keeps legacy advisory mode."""
     promotions = audit_promotions or {}
     wanted = set(labels)
@@ -409,7 +422,7 @@ def build_scope_suites(labels, *, full_gate, strict=False, audit_promotions=None
         if label in wanted:
             required = bool(strict or promotions.get(flag)) if full_gate else True
             suites.append((label, command, required))
-    for label, command in GATES:
+    for label, command in _gates(course_gates):
         if label in wanted:
             suites.append((label, command, True))
     if "geometry proof tests" in wanted:
@@ -627,13 +640,18 @@ def main():
     if check_source and not source_matches(source_before, source_before):
         return invalid_source("source identity unavailable before planning", source_before)
 
+    try:
+        course_gates = () if args.fast or args.geometry else _discover_course_gates()
+    except ValueError as exc:
+        parser.error(f"course gate registry: {exc}")
+
     if args.changed is not None:
         try:
             change_set = collect_change_set(args.changed, ROOT)
         except RuntimeError as exc:
             parser.error(f"--changed: {exc}")
         changed_paths = change_set["changed_files"]
-        changed_info = select_domains(changed_paths)
+        changed_info = select_domains(changed_paths, course_gates)
         changed_info.update({
             "requested_base": change_set["requested_base"],
             "base_sha": change_set["base_sha"],
@@ -671,8 +689,9 @@ def main():
             return 0
 
     blender = None
+    blender_labels = {label for label, _ in _gates(course_gates)[1:]} | {"test_share.py"}
     needs_blender = (args.changed is None
-                     or bool(set((changed_info or {}).get("labels", ())) & BLENDER_GATE_LABELS))
+                     or bool(set((changed_info or {}).get("labels", ())) & blender_labels))
     if args.geometry:
         print("Geometry gate: pure-Python geometry/vessel proof suite (no Blender/docs/site)", flush=True)
     elif args.fast:
@@ -695,7 +714,8 @@ def main():
                       "strict_perf": args.strict_perf}
         suites = build_scope_suites(changed_info["labels"],
                                     full_gate=changed_info["escalated_full_gate"],
-                                    strict=args.strict, audit_promotions=promotions)
+                                    strict=args.strict, audit_promotions=promotions,
+                                    course_gates=course_gates)
     elif args.geometry:
         command = [sys.executable, "-m", "unittest", *GEOMETRY_UNIT_TESTS]
         suites = [("geometry proof tests", command, True)]
@@ -706,7 +726,7 @@ def main():
     else:
         suites = [(label, command, args.strict or getattr(args, flag))
                   for label, command, flag in AUDITS]
-        suites.extend((label, command, True) for label, command in GATES)
+        suites.extend((label, command, True) for label, command in _gates(course_gates))
         if args.browser:
             suites.append(("browser smoke", None, True))
         if args.full:
