@@ -82,7 +82,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 ### 写一节课
 
-建立 courses/block/block.json，目录名和文件名相同，使用英文字母、数字和短横线。保存为 UTF-8。新课程在 `courses/catalog.json` 的 `courses` 里补一条分类（`categories` 先定义 id），否则课程库会先归到「未分类」。下面是可直接运行的完整脚本。
+建立 courses/block/block.json，目录名和文件名相同，使用英文字母、数字和短横线。保存为 UTF-8。新课程在 `courses/catalog.json` 的 `courses` 里补一条分类（`categories` 先定义 id），否则课程库会先归到「未分类」。写课前先看[一轮通过的写课要点](docs/FIRST-PASS.md)：原语默认尺寸（`ADD` 2 m 立方体、`CYL` 半径 1/深 2、`TOR` 主 1/次 0.25、`PLANE` 2×2 m）与 `near` 统一归一化口径见[命令参考](docs/COMMANDS.md)；`preview` 固定输出到 `build/<id>/preview/`，每章至少打开一张帧检查遮挡。下面是可直接运行的完整脚本。
 
 ~~~json
 {
@@ -132,7 +132,7 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 
 把 `cup` 换成 `skirt` 可重放百褶裙。不需要课程 JSON、仓库、Node.js、FFmpeg 或另外安装的 Python 包。脚本内嵌生成时的课程和现有建模引擎，不重新实现一份操作解释器。从新开的 Blender 后台进程执行；不要在正在编辑的 Blender 窗口运行。输出目录必须不存在，回放失败不会替换已有成品。
 
-输出包含可编辑的 `model.blend`、逐步几何和选区记录 `mesh.json`、`wire.json`、`topology.json`，以及带实际 Blender 版本和输入摘要的 `replay.json`。如果留下 `.incomplete`，不要使用那份未完成的目录。这个入口验证几何重放，不代替视频、跟练页验收，也不保证对应的 Blender 界面快捷键、选区初始锚点及参数完全等价。
+输出包含可编辑的 `model.blend`、逐步几何和选区记录 `mesh.json`、`wire.json`、`topology.json`（纯物体模式步骤为 `null`，结构见[命令参考](docs/COMMANDS.md)），以及带实际 Blender 版本和输入摘要的 `replay.json`。如果留下 `.incomplete`，不要使用那份未完成的目录。这个入口验证几何重放，不代替视频、跟练页验收，也不保证对应的 Blender 界面快捷键、选区初始锚点及参数完全等价。
 
 `python tests/test_native_replay.py --blender <路径> --other-blender <第二版路径>` 对照原生导出与独立重放，核对两课的各步几何、选区身份和重新打开成品后的对象；顶点坐标按 5e-6 m 容差做多重集匹配（吸收 Blender 求值约 1 ULP 的浮点抖动），选区和材质计数保持精确，不把顶点索引、三角剖分顺序或 `.blend` 字节作为跨版一致性的标准。
 
@@ -149,7 +149,7 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
     python studio.py build chair
     python studio.py pack chair --version V14.1
 
-把 chair 换成 cup 即可构建杯子。preview 重新导出并在 build/<id>/preview/ 生成封面、每步结束帧和片尾。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。加 `--share` 会额外生成每步与整课合并版 GIF/WebP 及竖屏短片，见「分享素材」。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
+把 chair 换成 cup 即可构建杯子。`preview` 固定写入 `build/<id>/preview/`，生成 `frame-00.png`（片头）到 `frame-(步数+1).png`（片尾），N 步共 N+2 张，中间 `frame-k.png` 是第 k 步结束前 0.6 s 的定格（31 步 → `frame-00..32` 共 33 张）；`--dest`、`--version` 只用于 `pack`，传给 preview/build/frames 会直接报错。预览前建议先 `python -m pip install --group runtime`；缺少 numpy/Pillow/moderngl 时 CLI 会直接给出安装命令，不会再等 Blender 跑完才报 traceback。几何检查通过后仍要逐章打开预览帧检查遮挡。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。加 `--share` 会额外生成每步与整课合并版 GIF/WebP 及竖屏短片，见「分享素材」。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
 
 只检查几帧时可运行 `python studio.py frames skirt --frame 30 3000 5675`（0 起算、30 fps）。图像与成片共用原分辨率和转场，不编码视频。首次先导出与校验；只改课程、章节、步骤标题或片头片尾文字，再运行会复用已经验证的草稿快照和取景。建模指令、其他课程字段或引擎变化会重新生成。PNG 在 `build/<课程>/draft-frames/`，不会替换正式构建或用于 `pack`。同目录的 `frames.json` 记录渲染器、选中帧的出图和 PNG 写入耗时、原始 RGB 摘要，方便用相同帧号复测；不把这组样本外推成整课耗时。
 

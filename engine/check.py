@@ -1,6 +1,12 @@
 """Check every cue against the actual geometry and projected click coordinates."""
 import json
-import numpy as np
+try:
+    import numpy as np
+except ModuleNotFoundError as exc:
+    if exc.name == "numpy":
+        raise SystemExit("Missing Python runtime dependency: numpy. Install with: "
+                         "python -m pip install --group runtime (or python -m pip install numpy)")
+    raise
 from topology_math import self_intersections as _self_intersections
 from film import data, duration, starts, snaps, meshes, matrix
 from timeline import FPS, S, events, starts12, stops, state, counts

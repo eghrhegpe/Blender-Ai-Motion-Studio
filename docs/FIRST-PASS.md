@@ -20,15 +20,16 @@
 | --- | --- |
 | 新 `ADD` 的 2 m 坯体会把已有模型整块盖住 | 先 `G` 移到旁边加工，最后 `G` 移回（`nightstand` 顶板/抽屉、`shelf` 背板先例） |
 | 取景按整体包围盒自动 fit，毫米级细节在整景里极小 | 无法手动局部放大；靠放大镜面板展示，别在 `result` 里承诺「看清倒角」 |
-| `preview` 校验通过不代表教学合格 | **每章至少看一张帧**；遮挡问题只有看图才能发现 |
+| `preview` 校验通过不代表教学合格 | **每章至少打开一张 `preview/frame-NN.png`**；遮挡问题只有看图才能发现 |
 
 ## 产物与验证
 
 | 项 | 口径 |
 | --- | --- |
-| 工作目录 | `build/<course>/preview`。`--dest` 只对 `pack` 生效，对 `preview`/`build`/`frames` 被静默忽略 |
-| preview 帧 | `frame-NN.png`：`NN=0` 片头；`NN=k` 是第 k 步结束前 0.6 s 的定格；`NN=步数+1` 片尾（31 步 → 32 张） |
-| 依赖 | `check.py` 依赖 numpy 等：先 `python -m pip install --group runtime`，否则 Blender 导出成功后才在校验阶段 traceback |
+| 工作目录 | `build/<course>/preview`。`--dest`、`--version` 只适用于 `pack`；传给 `preview`/`build`/`frames` 会直接报错，不再静默忽略 |
+| preview 帧 | `frame-NN.png`：`NN=0` 片头；`NN=k` 是第 k 步结束前 0.6 s 的定格；`NN=步数+1` 片尾。N 步共 N+2 张（31 步 → `frame-00..32` 共 33 张） |
+| 依赖 | 先 `python -m pip install --group runtime`（Pillow、moderngl、numpy）；`preview`/`frames`/`build` 启动前会预检并直接报安装命令，`engine/check.py` 缺 numpy 也会给同样提示 |
+| 几何产物 | `mesh.json` = `[meshes, snaps]`：`snaps` 第 0 项为空场景、之后每步一项（共步数+1）；`wire.json` 按网格键存顶点/边/三角面；`stacks.json` 第 0 项为空、之后每步一项；完整结构见 [COMMANDS.md](COMMANDS.md) |
 | `topology.json` | 只记编辑模式选区；纯物体模式课程整份是 `null`，别拿它验最终几何 |
 | 最终几何验证 | 原生重放后用 Blender 重开 `model.blend` 实测包围盒：脚本把结果写 JSON 文件再读，装了插件的 Blender 会刷屏 stdout |
 | 原生重放 | `--out` 脚本与 `--output` 目录都必须不存在（先删）；Blender 两次调用都带 `--python-exit-code 1` |
