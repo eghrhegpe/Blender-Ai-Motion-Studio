@@ -59,7 +59,18 @@ python docs/media/render_bow_preview.py build/bow-teaser/bow.json docs/media/bow
 | `CONTRIBUTING.html` | 2 个代码块横向被裁切 | 代码块自动换行 |
 | `docs/INDEX.html` | 2 个表格分别需横滚 188px / 117px | 表格堆叠为卡片，无内部横滚 |
 
-完整 14 页 × 390/420/1280 实测读数在 `docs/media/evidence/narrow-pages-report.json`（`ok: true`：页面溢出 0、手机端表格横滚 0、代码块裁切 0、菜单越界 0）。复现：`python tools/verify_narrow_pages.py --shots DIR --json-out report.json --chromium /usr/local/bin/chromium`。
+完整 14 页 × 390/420/768/1024/1280 与 320–1440 顶栏扫描读数在 `docs/media/evidence/narrow-pages-report.json`（`ok: true`：页面溢出 0、手机端表格横滚 0、代码块裁切 0、菜单越界 0、顶栏品牌/菜单重叠 0）。复现：`python tools/verify_narrow_pages.py --shots DIR --json-out report.json --chromium /usr/local/bin/chromium`。
+
+顶栏菜单另存 `docs/media/evidence/header-{before,after}-{390,768,1070}.webp`（`courses/goblet/index.html` 首屏，844px 高视口）对照：
+
+| 宽度 | 改版前 | 改版后 |
+| --- | --- | --- |
+| 1070px | 顶栏 96px；「开发者 / 参考」是双层边框 + 外层 padding 的大按钮（高 51px），和纯文字主导航不齐 | 顶栏 61px；两个菜单改为与主导航同字号的无边框链接，和品牌、7 个主导航同处一行 |
+| 1024px | 顶栏 170px；品牌被挤到第二行，「参考」被挤到下一行左侧成孤立按钮 | 顶栏 61px；单行对齐无换行 |
+| 768px | 顶栏 175px；品牌纵向居中在主导航旁，两个菜单在下方右侧 | 顶栏 84px；品牌与菜单同一行靠右，主导航独占下一行 |
+| 390px | 顶栏 156px；主导航横滚，「开发者 / 参考」在下一行左侧各占一大块按钮 | 顶栏 84px；品牌左、两个紧凑菜单右，主导航独占下一行横向滚动 |
+
+顶栏扫描覆盖 320 / 390 / 600 / 768 / 900 / 1070 / 1440：品牌与菜单不重叠、垂直中心差 ≤9px、菜单全部在视口内。
 
 ## RenderPlan 阶段 A 布局基线截图
 

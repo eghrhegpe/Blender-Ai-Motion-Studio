@@ -860,6 +860,9 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn('<td data-label="列二">很长的值二</td>', guide)
             self.assertIn(".table-scroll td::before{content:attr(data-label)", guide)
             self.assertIn("details.nav-more{position:static", guide)
+            self.assertIn('<div class="nav-docs">', guide)
+            self.assertIn("header.top details.nav-more{position:relative;margin:0;padding:0;border:0", guide)
+            self.assertIn("@media (max-width:980px)", guide)
 
             dev = files["dev/index.html"].decode("utf-8")
             self.assertIn('class="hub-head"', dev)
