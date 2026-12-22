@@ -9,7 +9,9 @@ python scripts/site_build.py                       # 生成 _site/（已在 .git
 python scripts/site_build.py --check               # 在内存里重新派生并与 _site/ 逐字节比对，过期则返回非零
 python scripts/site_build.py --out DIR             # 写到别的目录
 python scripts/site_build.py --no-releases         # 忽略本机 releases/（云端 / 公开构建）
-python scripts/site_build.py --release-assets DIR  # 装配已校验的 Release 跟练资产（目录布局 DIR/<tag>/<文件>）
+python scripts/site_build.py --release-assets DIR  # 装配已校验的跟练资产（目录布局 DIR/<tag>/<文件>，可由 Pages 产物清单或 Release 镜像提供）
+python scripts/course_artifacts.py stage --manifest artifacts.index.json --assets-dir release-assets --root . --git-fetch
+python scripts/course_artifacts.py verify --manifest artifacts.index.json --assets-dir release-assets
 ```
 
 用 `python -m http.server 8000 -d _site` 或直接打开 `_site/index.html` 预览；产物全部用相对链接，整个 `_site/` 可以离线拷贝（在线跟练页需要的 `lesson.mp4` 在 ready 时一并复制进 `practice/<id>/`）。
@@ -21,6 +23,7 @@ python scripts/site_build.py --release-assets DIR  # 装配已校验的 Release 
 | 首页 | `index.html` | `site.json` 的 `home` 声明 + `courses/catalog.json` + 可见课程源 |
 | 课程库 | `courses/index.html` | `courses/catalog.json` + 各课程 JSON（自动发现） |
 | 学习路线 | `paths/index.html` | `courses/paths.json`（声明了才生成） |
+| 跟练中心 | `practice/index.html`、`practice/<id>/index.html` | `artifacts.index.json`（Pages 直接消费的课程产物，优先）或 `releases.index.json`（schema 2，兼容备用）+ `--release-assets` 镜像目录 |
 | 跟练中心 | `practice/index.html`、`practice/<id>/index.html` | `releases.index.json`（schema 2）+ `--release-assets` 镜像目录 |
 | 界面预览 | `presentation/index.html` | `site.json` 的 `presentation` 声明 + `engine/themes/*.json`（声明了才生成） |
 | 作品实践 | `projects/index.html` | `courses/projects.json`（声明了才生成） |
@@ -39,7 +42,7 @@ python scripts/site_build.py --release-assets DIR  # 装配已校验的 Release 
 | 封面 `docs/media/covers/<id>.webp` | 仓库内小图（见 [media/README.md](media/README.md)） | 有封面用封面，无封面渲染带分类与标题的 CSS 占位 |
 | 发布包列表 · 本机 | 本机 `releases/<课程>-V<版本>/`（可选） | `course_library.release_entry`，与本机课程库同一套判定 |
 | 发布包列表 · 线上 | `releases.index.json`（schema 2） | `releases_index.load_index` 严格校验；链接指向 GitHub Release 资产 |
-| 跟练镜像 | `releases.index.json` 的 `viewer` + `assets` + `--release-assets DIR` | `play_mirror.inspect` 校验 SHA-256 与大小，给出 `ready` / `video_missing` / `unavailable` 三态 |
+| 跟练镜像 | `artifacts.index.json`（优先，Pages 产物出口）或 `releases.index.json` 的 `viewer` + `assets` + `--release-assets DIR` | `play_mirror.inspect_entries` 校验 SHA-256 与大小，给出 `ready` / `video_missing` / `unavailable` 三态 |
 | 路线 / 实践 | `courses/paths.json` / `courses/projects.json` | `load_declared_data` 校验 schema 与引用；引用不存在/隐藏课程直接报错 |
 | 界面预览 | `engine/themes/*.json` 的色板与圆角、`site.json.presentation` 的标题/说明/实拍图 | 无脚本 HTML + CSS `:has()` 点选主题与播放设置；主题 CSS 变量现场派生并进入 `site-manifest.json` 输入 |
 | 链接到的本地资源 | 被 Markdown 引用的仓库文件，按原相对路径拷贝 | — |
@@ -58,6 +61,28 @@ python scripts/site_build.py --release-assets DIR  # 装配已校验的 Release 
 
 `site-manifest.json` 的 `mirror` 段记录每门课的 `{version, state, reason}`，便于 Pages 构建后核对。站点生成的页面全部不含 `<script>`；仅 `ready` 镜像的 `practice/<id>/index.html` 是 Release 中 Blender 生成的跟练页原样副本（自带内联脚本），不接受手改。
 
+## 课程产物清单 `artifacts.index.json`（Pages 直接消费）
+
+网页构建与课程成片构建在 Pages 部署前汇合：`artifacts.index.json`（schema 1）声明 Pages 要发布的跟练资产，与 `releases.index.json`（GitHub Release 长期归档）是两个彼此独立的出口。
+
+```json
+{
+  "schema": 1,
+  "artifacts": [{
+    "course": "goblet", "version": "V2",
+    "source": {"kind": "git-branch", "ref": "ci-artifacts", "path": "course-goblet-V2"},
+    "assets": {"index.html": {"sha256": "…", "size": 0}, "lesson.mp4": {"sha256": "…", "size": 0}, "cover.jpg": {"sha256": "…", "size": 0}},
+    "viewer": {"html": "index.html", "video": "lesson.mp4", "poster": "cover.jpg"}
+  }]
+}
+```
+
+- `assets` 必须与 `viewer` 文件一一对应，记录 SHA-256 与字节数；`source` 当前支持 `git-branch`（一次性受控传递 / 缓存未命中时的回源通道）。
+- `scripts/course_artifacts.py stage` 先对 `release-assets/<tag>/` 里的缓存文件逐个重算哈希，只有缺失或不符的文件才从 `source` 获取；`--git-fetch` 仅在有缺失时才 `git fetch` 指定分支。抓取结果二次校验后原子写入，坏文件删除。
+- `scripts/course_artifacts.py verify` 只读复核；`--strict` 有非 ready 即退出 1。`site_build.py --release-assets` 读取该清单驱动镜像，不需要 `releases.index.json` 有对应条目，也不会伪造 Release 下载链接。
+- 同一课程存在多条产物时取最新版本；与 `releases.index.json` 同时存在时，Pages 产物优先。
+- 缓存（`actions/cache` 保存 `release-assets/`）只是加速：键随 `artifacts.index.json` 哈希变化，命中后仍逐文件校验 SHA-256；损坏或过期时自动回到 `source` 恢复。源不可达则进入明确降级页，不阻断其余页面部署。
+
 ## 声明文件 `site.json`
 
 | 字段 | 作用 |
@@ -73,6 +98,7 @@ python scripts/site_build.py --release-assets DIR  # 装配已校验的 Release 
 | `base_url` | 站点绝对地址：canonical、`og:url`、`og:image`、`sitemap.xml`、`robots.txt` 与 404 绝对链接 |
 | `repository` | `owner/name`：页脚源码/编辑链接与开发者页 Issues 链接 |
 | `releases_index` | 线上发布清单路径；声明了但文件不存在视为暂无线上发布，损坏或不合法直接报错 |
+| `artifacts_index` | Pages 直接消费的课程产物清单路径（`artifacts.index.json`）；声明了但文件不存在视为暂无课程产物，损坏或不合法直接报错 |
 
 ## 改内容时怎么做
 
@@ -87,8 +113,8 @@ python scripts/site_build.py --release-assets DIR  # 装配已校验的 Release 
 
 ## 部署与边界
 
-- `.github/workflows/pages.yml` 推送 `master` 或手动触发时：跑 `test_docs` / `test_repo_layout` / `test_releases_index` / `test_play_mirror` / `test_site_build` → `mkdir -p release-assets` + `play_mirror.py --fetch` 从 GitHub Release 拉取缺失/不符的 viewer 资产并校验 → `site_build.py --no-releases --release-assets release-assets` → 官方 Pages 发布。Release 下载失败只会让对应课程进入降级页，不会破坏部署。首次启用需在 Settings → Pages 把 Source 设为 GitHub Actions。
-- Actions 缓存目前**没有**接入：清单为空或资产很小时一次性下载即可；等有真实 Release 后先测下载耗时，再决定是否按 `releases.index.json` 哈希缓存（缓存命中仍要校验 SHA-256，Release 永远是权威源）。
+- `.github/workflows/pages.yml` 推送 `master` 或手动触发时：跑 `test_docs` / `test_repo_layout` / `test_releases_index` / `test_play_mirror` / `test_course_artifacts` / `test_site_build` → `actions/cache` 恢复 `release-assets/` → `course_artifacts.py stage --git-fetch` 校验缓存并回源补齐 → `play_mirror.py --fetch` 兼容拉取 Release 清单中的 viewer 资产 → `site_build.py --no-releases --release-assets release-assets` → 官方 Pages 发布。任一资产缺失/损坏只会让对应课程进入降级页，不会破坏部署。首次启用需在 Settings → Pages 把 Source 设为 GitHub Actions。
+- Actions 缓存现在只用于 `release-assets/` 加速（见上）；Release 归档与 Pages 课程产物各自的权威哈希都在清单里，缓存键本身不作为可信来源。
 - 自托管 runner 的磁盘复用（`checkout clean: false`、`release_check` 一致时跳过构建）是独立工程任务，未合入 `course-release.yml`；现状见 [RELEASE-CI.md](RELEASE-CI.md)。
 - `.github/workflows/ci.yml` 跑不依赖 Blender 的 `python run_tests.py --fast`，作为合入前快速门禁。
 - `releases/` 与生成 HTML 都不入 Git；内容继承仓库的[许可范围](LICENSE-SCOPE.md)。

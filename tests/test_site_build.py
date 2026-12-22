@@ -1,5 +1,6 @@
 """Contract tests for site_build.py: deterministic derivation, links, anchors, exclusions, CLI."""
 from html.parser import HTMLParser
+import hashlib
 import json
 from hashlib import sha256
 import posixpath
@@ -752,8 +753,8 @@ class SiteBuildTest(unittest.TestCase):
             page = missing["practice/chair/index.html"].decode("utf-8")
             self.assertIn("在线跟练未就绪", page)
             self.assertIn("镜像未就绪 · 已降级", page)
-            self.assertIn("下一次 Pages 构建会重新从 GitHub Release 拉取资产并校验 SHA-256", page)
-            self.assertIn("未提供 Release 资产目录", page)
+            self.assertIn("下一次 Pages 构建会重新拉取或构建课程资产并校验 SHA-256", page)
+            self.assertIn("未提供跟练资产目录", page)
             self.assertNotIn("practice/chair/lesson.mp4", missing)
             manifest = json.loads(missing["site-manifest.json"])
             self.assertEqual(manifest["mirror"]["chair"]["state"], "unavailable")
@@ -767,6 +768,69 @@ class SiteBuildTest(unittest.TestCase):
             self.assertEqual(manifest["mirror"]["chair"]["state"], "video_missing")
             self.assertIn("校验失败", manifest["mirror"]["chair"]["reason"])
             self.assertIn("视频缺失 · 已降级", corrupt["practice/chair/index.html"].decode("utf-8"))
+
+    def write_artifacts_index(self, root, files_by_name, course="chair", version="V1", source=None):
+        manifest = json.loads((root / "site.json").read_text(encoding="utf-8"))
+        manifest["artifacts_index"] = "artifacts.index.json"
+        (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+        assets = {}
+        for name, data in files_by_name.items():
+            assets[name] = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+        payload = {
+            "schema": 1,
+            "artifacts": [{
+                "course": course, "version": version,
+                "source": source or {"kind": "git-branch", "ref": "ci-artifacts", "path": f"course-{course}-{version}"},
+                "assets": assets,
+                "viewer": {"html": "index.html", "video": "lesson.mp4", "poster": "cover.jpg"},
+            }],
+        }
+        (root / "artifacts.index.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        return payload
+
+    def test_practice_mirror_from_artifacts_index_without_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            release = {
+                "index.html": b"<html>viewer</html>",
+                "lesson.mp4": b"video-bytes",
+                "cover.jpg": b"cover-bytes",
+            }
+            self.write_artifacts_index(root, release)
+            assets = root / "release-assets" / "course-chair-V1"
+            assets.mkdir(parents=True)
+            for name, data in release.items():
+                (assets / name).write_bytes(data)
+
+            # no releases.index.json at all: the Pages artifact manifest alone drives the mirror
+            built = site_build.build(root, use_releases=False, release_assets=root / "release-assets")
+            self.assertEqual(built["practice/chair/index.html"], release["index.html"])
+            self.assertEqual(built["practice/chair/lesson.mp4"], release["lesson.mp4"])
+            self.assertEqual(built["practice/chair/cover.jpg"], release["cover.jpg"])
+            manifest = json.loads(built["site-manifest.json"])
+            self.assertEqual(manifest["mirror"]["chair"], {"version": "V1", "state": "ready", "reason": ""})
+            self.assertIn("artifacts.index.json", manifest["inputs"])
+            self.assertIn("完整在线跟练 · 资产 SHA-256 校验通过", built["practice/index.html"].decode("utf-8"))
+            chair = built["courses/chair/index.html"].decode("utf-8")
+            self.assertIn("打开在线跟练", chair)
+            self.assertNotIn("线上发布", chair)  # Release archive is a separate outlet and stays empty
+
+            # video missing -> explicit degraded page without broken Release download links
+            (assets / "lesson.mp4").unlink()
+            degraded = site_build.build(root, use_releases=False, release_assets=root / "release-assets")
+            page = degraded["practice/chair/index.html"].decode("utf-8")
+            self.assertIn("视频不可用", page)
+            self.assertIn("下一次 Pages 构建会重新拉取或构建课程资产并校验 SHA-256", page)
+            self.assertIn("该版本尚未归档为离线下载包", page)
+            self.assertNotIn("仍可下载发布资产", page)
+            self.assertEqual(json.loads(degraded["site-manifest.json"])["mirror"]["chair"]["state"], "video_missing")
+
+            # unknown course in artifacts.index.json fails loudly
+            payload = json.loads((root / "artifacts.index.json").read_text(encoding="utf-8"))
+            payload["artifacts"][0]["course"] = "ghost"
+            (root / "artifacts.index.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                site_build.build(root, use_releases=False)
 
     def test_home_direction_covers_must_reference_a_visible_course_of_that_category(self):
         with tempfile.TemporaryDirectory() as tmp:

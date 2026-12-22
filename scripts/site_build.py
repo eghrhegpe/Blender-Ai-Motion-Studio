@@ -344,6 +344,7 @@ def normalize(path):
 
 
 import play_mirror  # noqa: E402  (lives beside this script; verifies Release viewer assets)
+import course_artifacts  # noqa: E402  (Pages-consumed course artifacts, independent from Releases)
 
 
 # ---------------------------------------------------------------------------
@@ -363,6 +364,22 @@ def load_online_index(root, rel):
     if not path.is_file():
         return None
     return releases_index.load_index(path)
+
+
+def load_artifacts_index(root, rel):
+    """Read artifacts.index.json (site.json: artifacts_index); None means "no Pages artifacts declared".
+
+    A broken file raises ValueError so CI fails loudly instead of silently dropping course assets.
+    """
+    if not rel:
+        return None
+    clean = normalize(rel.strip())
+    if clean.startswith("../") or clean.startswith("/"):
+        raise ValueError(f"site.json: artifacts_index escapes the repository: {rel}")
+    path = root / clean
+    if not path.is_file():
+        return None
+    return course_artifacts.load_manifest(path)
 
 
 def group_online_releases(index, root):
@@ -461,7 +478,13 @@ class Plan:
         # referenced course has a source JSON, so no extra course page is needed here.
         self.online_index = load_online_index(self.root, manifest.get("releases_index"))
         self.online = group_online_releases(self.online_index, self.root)
-        self.mirror = {}          # course id -> play_mirror.inspect() info
+        self.artifacts_index = load_artifacts_index(self.root, manifest.get("artifacts_index"))
+        if self.artifacts_index:
+            for item in self.artifacts_index["artifacts"]:
+                if item["course"] not in self.course_out:
+                    raise ValueError(
+                        f"artifacts.index.json: artifact {item['course']} {item['version']} names unknown course {item['course']!r}")
+        self.mirror = {}          # course id -> play_mirror.inspect_entries() info
         self.hidden = set()       # catalog entries hidden from the learner-facing index
         self.assets = {}          # repo path -> True (copied to the same relative path)
 
@@ -1541,7 +1564,7 @@ def render_practice_index(plan, infos, categories, assignments):
                 f'<div class="play-body"><span class="badge {badge}">{escape(label)}</span>'
                 f'<h3>{escape(info["title"])}</h3><p>{escape(mirror["reason"] or "镜像资产不完整")}。'
                 f'当前不提供完整在线跟练；视频与时间线、三维演示同步，缺失时不会伪装成完整体验。</p>'
-                f'<p class="small">版本 {escape(mirror["version"])} · 可先下载发布包离线跟练，或等待下次构建重试镜像。</p>'
+                f'<p class="small">版本 {escape(mirror["version"])} · 等待下次构建重试镜像，或到课程页查看可用下载。</p>'
                 f'<p class="links"><a href="{escape(page_href, quote=True)}">查看降级说明</a>'
                 f'<a href="{escape(course_href, quote=True)}">课程详情</a>{link_html}</p></div></article>')
 
@@ -1587,15 +1610,19 @@ def render_practice_degraded(plan, info, mirror):
         badge = "镜像未就绪 · 已降级"
         tone = "bad"
     links = " ".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>' for label, url in _release_files_links(entry))
-    retry = ("可以先用下方离线 ZIP 在本地打开跟练；下一次 Pages 构建会重新从 GitHub Release 拉取资产并校验 SHA-256。"
-             "若持续失败，请对照发布清单里记录的 SHA-256 检查 Release 资产是否完整。")
+    if links:
+        download = f'<p>版本 {escape(mirror["version"])} 仍可下载发布资产：</p><p>{links}</p>'
+    else:
+        download = ('<p>该版本尚未归档为离线下载包；在线镜像恢复前，可在课程页查看章节说明或稍后重试。</p>')
+    retry = ("可以先用离线包在本地打开跟练；下一次 Pages 构建会重新拉取或构建课程资产并校验 SHA-256。"
+             "若持续失败，请对照 artifacts.index.json 里记录的 SHA-256 检查课程产物是否完整。")
     body = (f'<p class="small"><a href="{escape(rel_url(out, "index.html"), quote=True)}">首页</a> / '
             f'<a href="{escape(rel_url(out, plan.practice_out), quote=True)}">跟练中心</a> / {escape(info["title"])}</p>'
             f'<h1>{escape(title)}</h1>'
             f'<p><span class="badge {tone}">{escape(badge)}</span></p>'
             f'<div class="notice"><strong>{escape(lead)}</strong><p>{escape(mirror["reason"] or "")}</p>'
             f'<p>{escape(explain)}</p></div>'
-            f'<p>版本 {escape(mirror["version"])} 仍可下载发布资产：</p><p>{links}</p>'
+            f'{download}'
             f'<p class="small">{escape(retry)}</p>'
             f'<p><a href="{escape(rel_url(out, plan.course_out[cid]), quote=True)}">← 返回课程详情</a></p>')
     return render_shell(plan, out, title, body, main_class="wide")
@@ -2062,7 +2089,10 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
     plan.hidden = {cid for cid, info in infos.items() if info["hidden"]}
     for source, out, entry in plan.docs:
         plan.titles[out] = plan.doc_title(source, out, entry)
-    plan.mirror = play_mirror.inspect(plan.online_index, release_assets) if plan.online_index else {}
+    mirror_entries = play_mirror.mirror_entries(plan.online_index) if plan.online_index else {}
+    # Pages-consumed artifacts win over Release-based viewer entries for the same course.
+    mirror_entries.update(course_artifacts.artifact_entries(plan.artifacts_index))
+    plan.mirror = play_mirror.inspect_entries(mirror_entries, release_assets) if mirror_entries else {}
 
     files, pages = {}, {}
 
@@ -2169,6 +2199,10 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
     online_path = manifest.get("releases_index")
     if online_path and (root / normalize(online_path.strip())).is_file():
         key = normalize(online_path.strip())
+        inputs[key] = sha256((root / key).read_bytes()).hexdigest()
+    artifacts_path = manifest.get("artifacts_index")
+    if artifacts_path and (root / normalize(artifacts_path.strip())).is_file():
+        key = normalize(artifacts_path.strip())
         inputs[key] = sha256((root / key).read_bytes()).hexdigest()
     for rows in plan.releases.values():
         for _, _, folder in rows:

@@ -65,6 +65,22 @@ Pages 工作流本身不跑 Blender：托管 runner 没有 Blender 与 OpenGL �
 
 站点侧的边界：清单**声明了但文件不存在**视为“尚无线上发布”；清单**损坏、字段不合法或指向不存在的课程**时 `site_build.py` 直接报错（不让链接静默丢失）。`--no-releases` 只忽略本机 `releases/` 目录，线上清单照常显示，所以 Pages 上的课程页也能直接下载。
 
+### Pages 直连课程产物（第一出口；Release 是第二出口）
+
+网页构建与视频构建在 Pages 部署前汇合，不再把 GitHub Release 当成在线播放的前置条件：
+
+```
+课程源 / Blender 构建产物
+   ├─ 出口 A（在线）：artifacts.index.json → Pages Artifact（_site/practice/<course>/{index.html,lesson.mp4,cover.jpg}）
+   └─ 出口 B（归档）：releases.index.json  → GitHub Release（离线 ZIP、模型、回放脚本、正式版本）
+```
+
+- `artifacts.index.json`（schema 1）由 `scripts/course_artifacts.py` 校验；条目记录 `source` 与每个 viewer 文件的 `sha256`/`size`，不要求存在同名 Release。
+- `pages.yml`：恢复 `release-assets/` 缓存 → `course_artifacts.py stage --git-fetch`（缓存逐个重算 SHA-256，缺失/不符才回源）→ `verify` → `site_build.py --release-assets` 把 ready 资产原样复制进 `_site/practice/<course>/` 并随 Pages Artifact 一次部署。
+- 首次迁移的**受控传递**：当前最小实验把 `goblet-V2` 的三个 viewer 文件（约 19 MB）一次性推送到临时分支 `ci-artifacts`，`artifacts.index.json` 的 `source` 指向它；该分支只作传递/回源通道，不合并进 master。首次 Pages 构建成功后 `actions/cache` 会保存 `release-assets/`，之后命中缓存且校验通过时不再 `git fetch`。后续由 CI 构建（或自托管构建 + 缓存）接管后，可移除 `source` 并删除该分支。
+- 缓存键为 `pages-course-assets-v1-${{ hashFiles('artifacts.index.json') }}`；缓存仅加速，命中仍逐文件校验 SHA-256；丢失时回到 `source`，`source` 也不可达则页面明确降级。
+- Pages 容量预算：GitHub Pages 建议站点 ≤1 GB（推荐单文件 <100 MB、仓库/发布包尽量小）；当前 goblet-V2 三个 viewer 文件共约 19 MB。未来按课程重要性与站点体积预算决定纳入哪些课程，超出预算时显式降级而不是悄悄丢文件。
+
 ### 跟练镜像与降级
 
 Release 是权威资产源，Git 与 Pages 都不保存第二份课程成片；镜像只是构建期派生物：
