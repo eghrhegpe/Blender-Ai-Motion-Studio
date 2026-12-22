@@ -4,7 +4,7 @@ import copy
 import json
 from pathlib import Path
 
-SOURCE = Path(__file__).resolve().parents[1] / "desk.json"
+SOURCE = Path(__file__).resolve().parent / "legacy_64" / "desk.json"
 TARGETS = {
     "中层抽屉": ("D Z 0.22", "三抽共享同一网格，各自拉动位置。"),
     "上层抽屉": ("D Z 0.22", "三抽共享同一网格，各自拉动位置。"),

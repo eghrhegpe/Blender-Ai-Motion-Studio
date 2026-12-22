@@ -96,7 +96,7 @@
 | `SUBLEVEL` | 物体 | `SUBLEVEL <1\|2\|3>`；无（必填） | 改已有细分曲面修改器的视图层级；物体模式 | — | skirt |
 | `MODUP` | 物体 | `MODUP`；— | 把最后一个修改器上移一位（例如细分挪到实体化之前） | — | bow, lamp |
 | `MODAPPLY` | 物体 | `MODAPPLY`；— | 应用当前物体的全部修改器；没有修改器直接报错 | — | tshirt-c, tshirt-d |
-| `APPLY` | 物体 | `APPLY`；— | Ctrl+A → 缩放：应用缩放；倒角等修改器前常需要 | — | lamp, desk |
+| `APPLY` | 物体 | `APPLY`；— | Ctrl+A → 缩放：应用缩放；倒角等修改器前常需要 | — | lamp, nightstand |
 
 ## 材质、对象与视图
 

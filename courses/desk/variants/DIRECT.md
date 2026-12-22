@@ -1,6 +1,6 @@
 # 办公桌：真实尺寸直建 + 柜口派生抽屉
 
-正式 [64 步课程](../desk.json) 保持不变。此变体（`direct_route.py`）与 [床头柜直建版](../../nightstand/variants/DIRECT.md) 共用一份实现 [courses/_furniture_route.py](../../_furniture_route.py)，从熟练建模顺序出发，验证三件事：
+正式 [57 步课程](../desk.json) 已采用本路线；原 64 步版保存在 [legacy_64/desk.json](legacy_64/desk.json) 作为 A/B 基准。本路线（`direct_route.py`）与 [床头柜直建版](../../nightstand/variants/DIRECT.md) 共用一份实现 [courses/_furniture_route.py](../../_furniture_route.py)，从熟练建模顺序出发，验证三件事：
 
 - **A 真实尺寸直建**：桌面、柜体、抽屉在编辑模式按最终尺寸缩放，去掉两倍尺寸起稿、`APPLY` 和 `S 0.5`。
 - **B 整体优先 + 关联复制**：先做桌面，再做柜体、桌腿/挡板、抽屉；三只抽屉与两条左腿分别使用 `Alt+D` 关联复制。
@@ -66,21 +66,20 @@ python engine/check.py /tmp/desk-direct/desk.json
 python courses/desk/variants/direct_route.py --cabinet-width 0.50 /tmp/desk-wide/desk.json
 ```
 
-## 正式替换演练（临时 worktree，未落地）
+## 正式替换记录（course-desk-V3）
 
-在临时 worktree 把 `courses/desk/desk.json` 换成 57 步直建版，旧 64 步版保存为 `variants/legacy_64/desk.json` 作为 A/B 基准，结果：
+正式 `courses/desk/desk.json` 已切换为 57 步直建版，旧 64 步版保存为 `variants/legacy_64/desk.json` 作为 A/B 基准，验证结果：
 
 - `studio.py check desk` 通过；`test_desk_layout.py` 的 5 类几何负控（含更新后的章节索引）全部被声明契约拒绝；`test_desk_direct.py`、`test_desk_linked.py`、`test_desk_rotated.py` 通过。
-- `test_semantics_ledger.py` 与 `test_command_quickref.py` 会因派生文档漂移失败；执行 `python tools/semantics_ledger.py --write` 和 `python scripts/command_quickref.py --write` 后通过。
-- 替换后 `linked_route.py` 不再需要从旧课派生关联复制（直建版本身已共享网格），测试改为对 `legacy_64` 做历史 A/B。
-- **未直接落地到 master**：`releases.index.json` 中的 `course-desk-V2` 仍绑定旧 `course_sha256`，线上跟练视频/离线包也是 64 步版本；要让 Pages 和下载产物一致，必须以新版本 Tag（如 `course-desk-V3`）走 `course-release.yml` 重新构建并登记，不能只替换源 JSON。
+- 派生文档由 `python tools/semantics_ledger.py --write` 和 `python scripts/command_quickref.py --write` 重新生成，相关文档测试通过。
+- `linked_route.py` 已改为指向 `legacy_64`，保留历史 A/B；正式直建课本身已使用两组 `Alt+D` 关联复制。
+- 发布必须走新版本 Tag `course-desk-V3`：`course-desk-V2` 的 `course_sha256`、视频与离线包仍对应 64 步旧课；`course-release.yml` 会重新构建并登记 `releases.index.json`，Pages 随后切到 V3。
 
 ## 尚未验证
 
 - 手动 GUI 跟练的真实鼠标/按键耗时与 `Shift+R` 重复上次操作；后台 Blender 的 `screen.repeat_last` 因无窗口上下文无法 poll，当前 DSL 也没有 repeat-last 命令，未将其写入课程。
 - 实验 C 已覆盖办公桌与床头柜（2/3 抽及改柜高），但尚未接入书架或其他家具类型。
-- 教学效果仍需人工评价；本变体只证明几何、共享网格、独立位置和原生回放等价。
-- 正式 `desk.json` 及其发布产物未改动；是否替换正式课程需要结合教学评价另行决定。
-柜壳复用及为何保留直建为推荐路线见 [旋转复用与实体化顺序实验](ROTATED-REUSE.md)。
+- 教学效果仍需人工评价；本路线只证明几何、共享网格、独立位置和原生回放等价。
+- 正式 57 步课的 V3 视频、离线包与 Pages 在线页面需以发布流水线实际产物为准。
 
 柜壳复用及为何保留直建为推荐路线见 [旋转复用与实体化顺序实验](ROTATED-REUSE.md)。

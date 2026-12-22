@@ -417,9 +417,9 @@
     },
     {
       "id": "desk",
-      "title": "抽屉办公桌",
-      "steps": 64,
-      "chapters": 9,
+      "title": "抽屉办公桌 · 真实尺寸直建",
+      "steps": 57,
+      "chapters": 6,
       "declared": {
         "envelope": [
           "lesson"

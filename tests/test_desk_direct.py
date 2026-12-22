@@ -17,7 +17,8 @@ from test_desk_linked import PROBE
 sys.path.insert(0, str(ROOT / "courses/desk/variants"))
 from direct_route import DeskSpec, direct_route
 
-SOURCE = ROOT / "courses/desk/desk.json"
+SOURCE = ROOT / "courses/desk/variants/legacy_64/desk.json"
+FORMAL = ROOT / "courses/desk/desk.json"
 DIRECT_GROUPS = [("下层抽屉", "中层抽屉", "上层抽屉"), ("左前桌腿", "左后桌腿")]
 
 
@@ -70,7 +71,12 @@ def main():
     ap.add_argument("--blender", default=blender_command())
     args = ap.parse_args()
     source = json.loads(SOURCE.read_text(encoding="utf-8"))
+    formal = json.loads(FORMAL.read_text(encoding="utf-8"))
     lesson = direct_route()
+    assert formal["title"] == "抽屉办公桌 · 真实尺寸直建"
+    assert formal["number"] == "03"
+    assert {k: v for k, v in formal.items() if k not in ("title", "number")} == lesson, \
+        "formal desk.json must track direct_route()"
     steps = [s for c in lesson["chapters"] for s in c["steps"]]
     assert len(lesson["chapters"]) == 6 and len(steps) == 57
     assert sum(bool(s.get("linked")) for s in steps) == 3
