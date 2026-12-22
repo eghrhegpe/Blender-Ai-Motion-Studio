@@ -1,0 +1,11 @@
+{
+  "gates": [
+    {
+      "test": "test_cup_attachment.py",
+      "domain": "course-cup-attachment",
+      "order": 90,
+      "scope": "course",
+      "depends_on": []
+    }
+  ]
+}
