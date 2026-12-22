@@ -20,13 +20,13 @@
 
 | 语义 | bow | cable-tray | chair | cup | desk | dual-axis-lamp | folding-stand | goblet | goblet_cavity | lamp | mug | nightstand | paired-support | shelf | skirt | tshirt-b | tshirt-b2 | tshirt-c | tshirt-d | 课程数 |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
-| 尺寸包络 `envelope` | L | L | · | · | · | L | L | LCV | LV | LC | L | · | L | L | · | L | L | L | LC | 14 |
-| 中心定位 `placement` | L | L | · | · | · | L | L | L | L | L | L | · | L | L | · | L | L | L | L | 14 |
-| 镜像对称 `symmetry` | L | · | · | · | · | · | · | LC | L | LC | · | · | · | · | · | L | L | L | LC | 8 |
+| 尺寸包络 `envelope` | L | L | L | · | · | L | L | LCV | LV | LC | L | · | L | L | · | L | L | L | LC | 15 |
+| 中心定位 `placement` | L | L | L | · | · | L | L | L | L | L | L | · | L | L | · | L | L | L | L | 15 |
+| 镜像对称 `symmetry` | L | · | L | · | · | · | · | LC | L | LC | · | · | · | · | · | L | L | L | LC | 9 |
 | 轮廓比例 `profile` | L | · | · | · | · | · | · | JV | V | · | · | · | · | · | · | · | · | · | J | 4 |
-| 修改器栈 `modifier_stack` | · | L | · | · | · | · | · | LC | · | LC | L | · | L | · | · | · | · | · | C | 6 |
+| 修改器栈 `modifier_stack` | · | L | L | · | · | · | · | LC | · | LC | L | · | L | · | · | · | · | · | C | 7 |
 | 射线截面 `ray_section` | · | L | · | · | · | · | · | LV | V | L | · | · | L | · | · | · | · | · | · | 5 |
-| 闭合与流形拓扑 `topology` | · | L | · | · | · | L | L | CV | V | C | L | · | L | L | · | L | L | L | LJC | 13 |
+| 闭合与流形拓扑 `topology` | · | L | L | · | · | L | L | CV | V | C | L | · | L | L | · | L | L | L | LJC | 14 |
 | 自相交 `self_intersection` | · | L | · | · | · | · | · | CV | V | C | L | · | L | · | · | L | · | · | C | 8 |
 | 开口环签名 `opening_loop` | · | · | · | · | · | · | · | JC | · | C | · | · | · | · | · | · | · | · | JC | 3 |
 | 焊缝密度 `seam` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | J | 1 |
@@ -42,7 +42,7 @@
 
 | 声明层 | 覆盖课程数 | 课程 |
 | --- | ---: | --- |
-| 章节 expect `lesson` | 14 | bow、cable-tray、dual-axis-lamp、folding-stand、goblet、goblet_cavity、lamp、mug、paired-support、shelf、tshirt-b、tshirt-b2、tshirt-c、tshirt-d |
+| 章节 expect `lesson` | 15 | bow、cable-tray、chair、dual-axis-lamp、folding-stand、goblet、goblet_cavity、lamp、mug、paired-support、shelf、tshirt-b、tshirt-b2、tshirt-c、tshirt-d |
 | 步骤 expect `step` | 11 | bow、cable-tray、cup、goblet、goblet_cavity、mug、skirt、tshirt-b、tshirt-b2、tshirt-c、tshirt-d |
 | 判断卡探针 `judgment` | 2 | goblet、tshirt-d |
 | 结构契约 `structure` | 3 | goblet、lamp、tshirt-d |
@@ -50,11 +50,11 @@
 
 ## 共享与缺口
 
-- **跨课程共享**：`envelope`（14 门）、`placement`（14 门）、`symmetry`（8 门）、`profile`（4 门）、`modifier_stack`（6 门）、`ray_section`（5 门）、`topology`（13 门）、`self_intersection`（8 门）、`opening_loop`（3 门）、`shell`（4 门）、`cavity`（2 门）、`control_cage`（2 门）、`contact`（2 门）、`selection`（11 门）。
+- **跨课程共享**：`envelope`（15 门）、`placement`（15 门）、`symmetry`（9 门）、`profile`（4 门）、`modifier_stack`（7 门）、`ray_section`（5 门）、`topology`（14 门）、`self_intersection`（8 门）、`opening_loop`（3 门）、`shell`（4 门）、`cavity`（2 门）、`control_cage`（2 门）、`contact`（2 门）、`selection`（11 门）。
 - **单课程语义**：`seam`（仅 tshirt-d）。
 - **未覆盖**：无。
-- **没有任何章节级 `expect` 的课程**：chair、cup、desk、nightstand、skirt。
-- **没有任何拓扑/自相交规则的课程**：bow、chair、cup、desk、nightstand、skirt。
+- **没有任何章节级 `expect` 的课程**：cup、desk、nightstand、skirt。
+- **没有任何拓扑/自相交规则的课程**：bow、cup、desk、nightstand、skirt。
 
 ## 逐课程各层覆盖的语义数
 
@@ -62,7 +62,7 @@
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | bow | 78 | 5 | 4 | 1 | 0 | 0 | 0 |
 | cable-tray | 15 | 4 | 6 | 1 | 0 | 0 | 0 |
-| chair | 37 | 8 | 0 | 0 | 0 | 0 | 0 |
+| chair | 37 | 10 | 5 | 0 | 0 | 0 | 0 |
 | cup | 21 | 6 | 0 | 1 | 0 | 0 | 0 |
 | desk | 64 | 9 | 0 | 0 | 0 | 0 | 0 |
 | dual-axis-lamp | 31 | 6 | 3 | 0 | 0 | 0 | 0 |
