@@ -82,10 +82,7 @@ def _controls(hip):
     return rows
 
 
-def probe():
-    """Does not add proxy objects, mutate skirt objects, save files, or call simulation."""
-    hip = _frustum(HIP)
-    controls = _controls(hip)
+def _evaluated_surfaces():
     dg = bpy.context.evaluated_depsgraph_get()
     surfaces = {}
     for name in ("Skirt_Main", "Skirt_Waistband"):
@@ -98,12 +95,27 @@ def probe():
             surfaces[name] = _surface(v, f)
         finally:
             obj.to_mesh_clear()
-    rows = {}
-    for name, (left, right) in POSES.items():
-        hulls = {"hip": hip,
-                 "left_thigh": _frustum(LEG, (-.083, 0, -.10), left),
-                 "right_thigh": _frustum(LEG, (.083, 0, -.10), right)}
-        rows[name] = {obj: _measure(surf, hulls) for obj, surf in surfaces.items()}
+    return surfaces
+
+
+def _pose(surfaces, hip, left, right):
+    hulls = {"hip": hip,
+             "left_thigh": _frustum(LEG, (-.083, 0, -.10), left),
+             "right_thigh": _frustum(LEG, (.083, 0, -.10), right)}
+    return {obj: _measure(surf, hulls) for obj, surf in surfaces.items()}
+
+
+def measure_current_pose(left, right):
+    """Check the current evaluated garment against the same posed proxy."""
+    return _pose(_evaluated_surfaces(), _frustum(HIP), left, right)
+
+
+def probe():
+    """Does not add proxy objects, mutate skirt objects, save files, or call simulation."""
+    hip = _frustum(HIP)
+    controls = _controls(hip)
+    surfaces = _evaluated_surfaces()
+    rows = {name: _pose(surfaces, hip, left, right) for name, (left, right) in POSES.items()}
     return {"blender": bpy.app.version_string, "proxy": "fixed synthetic convex hip and two thighs",
             "contact_policy": "surface touch/crossing or strict inside vertex; no thickness depth claim",
             "limits": "static evaluated garment; no skin weights, cloth, or user character",
