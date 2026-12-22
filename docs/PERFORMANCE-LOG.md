@@ -413,3 +413,42 @@ build 的渲染阶段占总墙钟 95.5%。进程树 RSS 每 0.3 秒采样，buil
 两份有声成片逐字节相同（SHA256 `435c0f371b74876c234bdad9bd564f4f8b903e207666b99baeb79eccfb5bcd79`），两份静音成片亦逐字节相同（`8e7c0aa4f6c14c1cc5a9d65be391b470765f9b740eabb6359e33bd0f842658d4`）。测试命令见 PERFORMANCE.md；未验证物理 GPU/Windows 等其他后端的墙钟。
 
 补充未编码像素验收：使用现有 `cut.py --movie-frames`，同一冻结花器 29/29 帧、裙课 24/24 帧 RGB SHA256 与旧版一致；合成负控在旧版确实失败。
+
+### R21 封闭场景联合 RGB / Overlay 试验（独立分支，默认关闭）
+
+基于 a6a758ac。A（R20）只省无 Overlay 的场景，整片未达到预期，因此不纳入通用延迟深度状态机。假设从零设计，渲染器应显式拥有一个完整的消费者计划：同一个主视口最多一条叠加；细节视口独立；CPU inset 在合成图之后执行。四个问题：能否完全删除无消费者的 GL 工作？能否用原有精确键证明而不是猜测？通用调用者怎样保持共享深度？删除绘制是否真的能缩短真实完整轨迹？
+
+`render_terminal` 仅接受完整零/一 Overlay 命令；原 RGB 与原始精度 Overlay 图层必须同时精确命中（无叠加时仅需 RGB）。命中直接返回新 RGB 与原 Pillow 直 alpha 合成；未知、不匹配、超过容量或关开关即走普通 eager render + overlay。终端结束不暴露深度；再次通用 Overlay 必须先成功渲染，异常不保留可用键。不改变几何、影像尺寸、帧率、画质或音轨。默认 `MOTION_STUDIO_TERMINAL_FRAME=0`；不接受通用 pending depth recipe，不扩容缓存。
+
+重新以 Blender 4.3.2 导出并核对三课几何，冻结课件、相机轨迹和四个快照文件。全序列无绘制普查（缓存策略与精确键不变，非实际速度）：
+
+| 课程 | 成片帧 | 场景请求 | RGB 无 overlay | RGB + 精确单次 overlay | 终端候选 | RGB 命中但 overlay miss |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 杯 | 1828 | 1146 | 86 | 309 | 395 | 7 |
+| 花器 | 3096 | 1437 | 63 | 207 | 270 | 0 |
+| 裙 | 5717 | 3750 | 400 | 1408 | 1808 | 19 |
+
+三课每个场景至多一个 Overlay 消费者；裙课 1808 个候选同样具有材质绘制。完整杯课同构建、同机 EGL llvmpipe，单进程顺序新进程观测 A/A/B/B（相同候选源，A 关开关，B 开开关，未编码；RGB SHA-256 另计时）。
+
+| | A1 | A2 | B1 | B2 |
+| --- | ---: | ---: | ---: | ---: |
+| 画面生产 s | 66.346 | 71.171 | 75.496 | 74.965 |
+| 轨迹墙钟 s（含原始RGB哈希） | 72.060 | 76.783 | 81.610 | 81.199 |
+| 场景深度构建 | 1146 | 1146 | 751 | 751 |
+| Overlay 实际栅格化 | 687 | 687 | 378 | 378 |
+| 原 RGB/Overlay readback | 744/378 | 744/378 | 744/378 | 744/378 |
+
+全 1828 帧 concatenated RGB SHA256 一致：`ebe8fde839164cb3248358327d5dc4e6d77da9baa51584dfeddaa596e848bce8`。A/A 已有约 7% 生产时间跨度，B 两次均慢于 A 两次（生产中位 68.758→75.231 s，+9.41%）。因此不能结论为优化成功。无编码轨迹也不替代完整成片效果和耗时。三门课的实际 GPU 绘制次数须分别验证，不能把普查计数算实测。
+
+57 项专项测试通过：实际 EGL joint/crop/disabled/故障/新 eager 场景，计划 CUT/WIRE/TAB/inset，性能契约；修复主题字体间接缓存导致的既有故障注入误测；针对旧缓存独立测试，显式关闭新的终端开关以保持隔离，不放宽原断言。全套 Blender 生产、硬件 GPU 与 Windows 未验收。
+
+复现（在 Blender 已导出并由 `check.py` 写好 `.camera-track.npy` 的独立课程目录下，每次新进程串行运行；两份输出路径不能相同）：
+
+```sh
+export MOTION_STUDIO_GL_BACKEND=egl EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LP_NUM_THREADS=2 PYTHONHASHSEED=0 MOTION_STUDIO_COLOR_CACHE=1 MOTION_STUDIO_OVERLAY_CACHE=1
+python /path/to/repo/perf/bench_render_dependency.py cup.json --track read --overlays --json census.json
+MOTION_STUDIO_TERMINAL_FRAME=0 python /path/to/repo/perf/bench_render_trace.py cup.json --json trace-A.json
+MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py cup.json --json trace-B.json
+# 在仓库根目录
+MOTION_STUDIO_TERMINAL_FRAME=1 python -m unittest tests.test_terminal_render tests.test_overlay_plan tests.test_perf_contract tests.test_render_dependency tests.test_perf_verdict
+```

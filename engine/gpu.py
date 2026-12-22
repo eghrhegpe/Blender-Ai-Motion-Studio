@@ -168,6 +168,8 @@ _COLOR_CACHE_ENABLED=os.environ.get("MOTION_STUDIO_COLOR_CACHE","1")!="0"
 _OVERLAY_CACHE_ENABLED=os.environ.get("MOTION_STUDIO_OVERLAY_CACHE","1")!="0"
 _overlay_scene=None
 _last_overlay_layer=None
+_TERMINAL_FRAME_ENABLED=os.environ.get("MOTION_STUDIO_TERMINAL_FRAME","0")=="1"
+_terminal_depth_closed=False
 _OVERLAY_KEY_LIMIT=1<<20
 _OVERLAY_SCENE_LIMIT=4<<20
 
@@ -264,13 +266,15 @@ def _prepare_scene(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blo
   if inputs is not None and np.isfinite(m).all() and np.isfinite(tt).all() and np.isfinite(b).all():
    # This is the exact Float32 uniform/attribute stream consumed by GL,
    # including signs of zero, material/crop and the currently live resources.
-   key=(id(ctx),id(p),id(prog),id(mesh),id(matmesh),id(vao),id(out),id(f),id(matf),
+   key=(id(ctx),id(p),id(pmat),id(prog),id(mesh),id(matmesh),id(vao),id(out),id(f),id(matf),
         id(depth),id(buf),id(matbuf),id(geo),id(matgeo),id(linesbuf),out.size,crop,count,payload,mat_ids,inputs,
         min(8,len(palette)),len(blobs),pal,tint_bytes,blob_bytes)
  return count,payload,mat_ids,pal,tint_bytes,blob_bytes,key
 
-def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=(),*,crop=None,fabric=False,reuse_live=False):
+def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=(),*,crop=None,fabric=False,reuse_live=False,_prepared=None):
  global _mesh_payload,_mat_payload,_palette_payload,_mat_key,_last_render,_last_pack,_overlay_scene,_last_overlay_layer
+ global _terminal_depth_closed
+ _terminal_depth_closed=True
  previous=_last_render
  previous_overlay=_last_overlay_layer
  _overlay_scene=_last_overlay_layer=None
@@ -282,7 +286,7 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
   crop=(x0,y0,x1,y1)
   window=(x0,y0,x1-x0,y1-y0)
  use_materials=_needs_material_pass(palette)
- count,payload,mat_ids,pal,tint_bytes,blob_bytes,key=_prepare_scene(
+ count,payload,mat_ids,pal,tint_bytes,blob_bytes,key=_prepared if _prepared is not None else _prepare_scene(
   rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints,palette,crop=crop,fabric=fabric,
   reuse_live=reuse_live and (_COLOR_CACHE_ENABLED or _OVERLAY_CACHE_ENABLED))
  # Overlay shares the depth renderbuffer and can write depth. Always
@@ -299,6 +303,7 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
  perf.inc('gpu.render')
  for pr in (p,prog,pmat) if use_materials else (p,prog):
   for k,v in dict(right=right,up=up,eye=eye,origin=origin,zoom=zoom).items():pr[k].value=tuple(v) if k!='zoom' else v
+ perf.inc('gpu.scene_depth_build')
  f.use();f.clear();ctx.enable(gl.DEPTH_TEST)
  if rows:
   if payload!=_mesh_payload:
@@ -336,6 +341,7 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
   im=_image_from_pixels(color_hit,crop)
   _last_render=(key,color_hit)
   publish_overlay_scene()
+  _terminal_depth_closed=False
   return im
  perf.inc('gpu.fullscreen_draw')
  if crop is None:
@@ -347,6 +353,7 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
   im=_image_from_pixels(pixels,crop)
   if _COLOR_CACHE_ENABLED and key is not None:_last_render=(key,pixels)
   publish_overlay_scene()
+  _terminal_depth_closed=False
   return im
  # Only the final color pass is clipped. Lighting still samples full geometry,
  # and the overlay still depth-tests against the full-sized depth buffer.
@@ -363,6 +370,7 @@ def render(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints
  im=_image_from_pixels(pixels,crop)
  if _COLOR_CACHE_ENABLED and key is not None:_last_render=(key,pixels)
  publish_overlay_scene()
+ _terminal_depth_closed=False
  return im
 overlay_tex=ctx.texture(wh,4)
 clearbuf=ctx.framebuffer([overlay_tex])
@@ -433,6 +441,50 @@ def _overlay_payload_key(im,points,edges,faces,sel,mode,crop):
  if polygons is None or selection is None:return None
  return (im.size,im.mode,points.shape,points.dtype.str,points.strides,points.tobytes(),edges.shape,edges.dtype.str,edges.strides,edges.tobytes(),polygons,selection,mode,crop)
 
+def _overlay_cache_key(scene,im,points,edges,faces,sel,mode,crop):
+ if scene is None:return None
+ payload=_overlay_payload_key(im,points,edges,faces,sel,mode,crop)
+ if payload is None:return None
+ return (scene,id(overlay_tex),id(clearbuf),id(linesbuf),id(shader),id(lines),id(vbo),payload)
+
+def _paste_cached_overlay(im,entry):
+ _,size,offset,rgba=entry
+ layer=Image.frombytes('RGBA',size,rgba)
+ im.paste(layer,offset,layer)
+
+def render_terminal(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints=None,palette=(),*,crop=None,fabric=False,reuse_live=True,overlay_args=None):
+ """Own a complete zero-or-one overlay scene. No live depth escapes this call."""
+ global _terminal_depth_closed,_last_render,_last_overlay_layer,_overlay_scene
+ args=(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blobs,tints,palette)
+ completed=False
+ try:
+  prepared=None
+  if _TERMINAL_FRAME_ENABLED and reuse_live and _COLOR_CACHE_ENABLED:
+   if crop is not None:crop=_crop_box(crop,out.width,out.height,'render')
+   prepared=_prepare_scene(*args,crop=crop,fabric=fabric,reuse_live=True)
+   key=prepared[-1]
+   if key is not None and _last_render is not None and key==_last_render[0]:
+    im=_image_from_pixels(_last_render[1],crop)
+    admitted=_OVERLAY_CACHE_ENABLED and len(prepared[1])+len(prepared[2] or b'')<=_OVERLAY_SCENE_LIMIT
+    layer=_last_overlay_layer if admitted else None
+    if overlay_args is None or (layer is not None and _overlay_cache_key(key,im,*overlay_args,crop)==layer[0]):
+     if overlay_args is not None:
+      _paste_cached_overlay(im,layer)
+      perf.inc('gpu.overlay');perf.inc('gpu.overlay_cache_hit');perf.inc('gpu.terminal_overlay_hit')
+     elif not admitted:_last_overlay_layer=None
+     perf.inc('gpu.render');perf.inc('gpu.fullscreen_cache_hit');perf.inc('gpu.terminal_frame_hit')
+     completed=True
+     return im
+  if prepared is None:im=render(*args,crop=crop,fabric=fabric,reuse_live=reuse_live)
+  else:im=render(*args,crop=crop,fabric=fabric,reuse_live=reuse_live,_prepared=prepared)
+  if overlay_args is not None:overlay(im,*overlay_args,crop=crop)
+  completed=True
+  return im
+ finally:
+  _terminal_depth_closed=True
+  _overlay_scene=None
+  if not completed:_last_render=_last_overlay_layer=None
+
 def _paste_overlay(im,points,crop=None):
  # A known consumer crop bounds the necessary readback without projecting points.
  # Keep the full raster/depth; the halo allows lines crossing the crop to filter normally.
@@ -460,9 +512,7 @@ def _finish_overlay(im,points,crop,cache):
  if cache is not None:
   key,previous=cache
   if previous is not None and key==previous[0]:
-   _,size,offset,rgba=previous
-   layer=Image.frombytes('RGBA',size,rgba)
-   im.paste(layer,offset,layer)
+   _paste_cached_overlay(im,previous)
    _last_overlay_layer=previous
    perf.inc('gpu.overlay_cache_hit')
    return
@@ -472,6 +522,7 @@ def _finish_overlay(im,points,crop,cache):
 
 def overlay(im,points,edges,faces,sel,mode,*,crop=None):
  global _last_render,_overlay_scene,_last_overlay_layer
+ if _terminal_depth_closed:raise RuntimeError("Terminal scene has no live depth; render before overlay")
  # Every overlay consumes this opportunity, including an unkeyed or failed
  # one. A second overlay on the same depth generation may see depth writes.
  scene,previous=_overlay_scene,_last_overlay_layer
@@ -487,9 +538,10 @@ def _overlay(im,points,edges,faces,sel,mode,*,crop=None,scene=None,previous=None
  if crop is not None:
   if im.size!=(wh[0]//2,wh[1]//2):raise ValueError("Invalid overlay crop")
   crop=_crop_box(crop,im.width,im.height,"overlay")
- payload=_overlay_payload_key(im,points,edges,faces,sel,mode,crop) if scene is not None else None
- cache=((scene,id(overlay_tex),id(clearbuf),id(linesbuf),id(shader),id(lines),id(vbo),payload),previous) if payload is not None else None
+ key=_overlay_cache_key(scene,im,points,edges,faces,sel,mode,crop)
+ cache=(key,previous) if key is not None else None
  perf.inc('gpu.overlay')
+ perf.inc('gpu.overlay_raster')
  clearbuf.use();clearbuf.clear();linesbuf.use();ctx.enable(gl.DEPTH_TEST);ctx.depth_mask=False
  for k in ['right','up','eye','origin','zoom']:shader[k].value=p[k].value
  def draw(lst,kind,col,size,bias):

@@ -62,6 +62,10 @@ class CensusTest(unittest.TestCase):
         self.assertEqual(report["overlay_by_role"]["all"]["payload_previous"],3)
         self.assertEqual(report["overlay_by_role"]["all"]["complete_previous"],1)
         self.assertEqual(report["overlay_by_role"]["all"]["runtime_admitted_previous"],1)
+        # The one RGB+layer hit has a second consumer, and so cannot eliminate GL.
+        joint=report['terminal_candidates_by_role']['all']
+        self.assertEqual(joint['rgb_hit:multi_overlay'],1)
+        self.assertEqual(joint.get('scene_builds_skippable',0),0)
         self.assertEqual(report,c.summary())
 
     def test_reject_stale_course_module(self):
