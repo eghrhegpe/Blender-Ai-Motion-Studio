@@ -3,6 +3,7 @@ import argparse
 from collections import defaultdict
 from html import escape
 import json
+import math
 from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
@@ -270,8 +271,8 @@ def _axis_name(value, where):
 
 
 def _positive(value, where):
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not value > 0:
-        raise ValueError(f"judgment.json: {where} must be a positive number")
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not value > 0:
+        raise ValueError(f"judgment.json: {where} must be a positive finite number")
 
 
 def _positive_int(value, where):
@@ -283,8 +284,8 @@ def _axis_map(value, where):
     if not isinstance(value, dict) or not value or set(value) - {"X", "Y", "Z"}:
         raise ValueError(f"judgment.json: {where} must map X/Y/Z to numbers")
     for axis, number in value.items():
-        if isinstance(number, bool) or not isinstance(number, (int, float)):
-            raise ValueError(f"judgment.json: {where}.{axis} must be a number")
+        if isinstance(number, bool) or not isinstance(number, (int, float)) or not math.isfinite(number):
+            raise ValueError(f"judgment.json: {where}.{axis} must be a finite number")
 
 
 def _load_probes(probes):
@@ -349,11 +350,12 @@ def _load_probes(probes):
                 raise ValueError(f"judgment.json: {where}.waist across and along must differ")
             band = waist["band"]
             if not (isinstance(band, list) and len(band) == 2
-                    and all(not isinstance(x, bool) and isinstance(x, (int, float)) for x in band)
+                    and all(not isinstance(x, bool) and isinstance(x, (int, float)) and math.isfinite(x) for x in band)
                     and band[0] < band[1]):
                 raise ValueError(f"judgment.json: {where}.waist.band must be [low, high] with low < high")
-            if isinstance(waist["hem_below"], bool) or not isinstance(waist["hem_below"], (int, float)):
-                raise ValueError(f"judgment.json: {where}.waist.hem_below must be a number")
+            if isinstance(waist["hem_below"], bool) or not isinstance(waist["hem_below"], (int, float)) \
+                    or not math.isfinite(waist["hem_below"]):
+                raise ValueError(f"judgment.json: {where}.waist.hem_below must be a finite number")
             _positive(waist["ratio"], f"{where}.waist.ratio")
             _positive(waist["tol"], f"{where}.waist.tol")
         if "thickness" in probe:

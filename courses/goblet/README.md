@@ -45,6 +45,21 @@ FILL 把开放环的底环补成一个 n-gon，再交给细分与实体化生成
 
 成品证据由 `vessel_probe.py`（Blender 内打开 `model.blend` 实测求值网格，共享 `engine.vessel_geometry`）与 `vessel_evidence.py` 校验：闭合、亏格 0、自相交 0、开口与封底射线、三口径壁厚（真实最小 8–20 mm / 面中心 10–20 mm / 法向最小 10–20 mm / 中位 15–25 mm）、杯腔体积 700–1050 L、杯脚落地与高差 ≤15 mm、控制环 13 环与 8 个语义环匹配。
 
+## 专家判断卡（跨课程复用 loop_probe）
+
+`courses/goblet/judgment.json` 只做声明，不新增任何检测代码，直接复用 T 恤 D 的 `scripts/loop_probe.py`：
+
+- 探头 `vessel-openings`（第 4 章 FILL 之后）：`loops` 要求只有 1 条 32 边杯口环，跨度 `1.0427 × 1.0427 × 0.0` 米、环心 `(0, 0, 1.86)` ±0.02；`waist` 要求杯梗最细截面宽 ÷ 杯脚宽 = `0.1548 ± 0.02`。
+- 判断卡 `vessel-mouth-profile`（第 3 章 放腹与杯口）：最宽杯腹（`S XY 1.132`，z≈1.28 m）之后的收颈 `S XY 0.898` 与杯口外翻 `S XY 1.036` 只改轮廓、不改包围盒，`size`/`center`/`symmetry`/`rays` 契约会全部放行。
+- 两个真实盲区（`goblet-neck-not-pinched`：`0.898 → 0.98`，杯口环跨度 1.1379 m；`goblet-mouth-not-flared`：`1.036 → 1.0`，杯口环跨度 1.0065 m）都由通用探头拦住，实测见 `courses/goblet/evidence/judgment_gate.json`（对照通过、探头 1/1、变异 2/2 `caught`）。
+
+```sh
+python3 scripts/judgment_gate.py --course goblet --blender /path/to/blender \
+  --json courses/goblet/evidence/judgment_gate.json
+```
+
+成品求值网格的壁厚、容积与最小壁厚仍由 `vessel_probe.py` + `vessel_evidence.py` 负责；判断卡量与的是第 4 章控制网格开口环与梗部比例，两者互补。
+
 ## 可复现验收
 
 在仓库根目录：
@@ -56,6 +71,7 @@ blender -b courses/goblet/output/goblet/model.blend --python-exit-code 1 \
     --python courses/goblet/vessel_probe.py -- /tmp/goblet-fill-probe.json
 python courses/goblet/vessel_evidence.py /tmp/goblet-fill-probe.json
 python tests/test_goblet_intent.py                                         # FILL 正例/负例 + cavity 基线正例/负例
+python3 scripts/judgment_gate.py --course goblet --blender /path/to/blender --json courses/goblet/evidence/judgment_gate.json
 python studio.py preview goblet                                      # FILL 正式版 37 帧
 python studio.py preview goblet_cavity                               # cavity 基线 46 帧
 python courses/goblet/compare_candidates.py                          # 生成 build/topology-report/goblet-compare.png

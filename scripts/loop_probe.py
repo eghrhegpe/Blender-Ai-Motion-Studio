@@ -53,7 +53,12 @@ def world_points(entry, wire):
     points = []
     for v in wire[key][0]:
         scaled = [v[i] * scale[i] for i in range(3)]
-        points.append([sum(r[i][k] * scaled[k] for k in range(3)) + loc[i] for i in range(3)])
+        p = [sum(r[i][k] * scaled[k] for k in range(3)) + loc[i] for i in range(3)]
+        if any(not isinstance(c, (int, float)) or not math.isfinite(c) for c in p):
+            raise ValueError("non-finite vertex in snapshot")
+        points.append(p)
+    if not points:
+        raise ValueError("snapshot object has no vertices")
     return points
 
 
@@ -98,6 +103,8 @@ def boundary_loops(points, tris):
             values = [points[v][axis] for v in vertices]
             spans[name] = max(values) - min(values)
             centers[name] = (max(values) + min(values)) / 2
+            if not math.isfinite(spans[name]) or not math.isfinite(centers[name]):
+                raise ValueError("non-finite boundary loop geometry")
         loops.append({"edges": len(edges), "verts": len(vertices), "span": spans, "center": centers})
     return sorted(loops, key=lambda loop: (loop["edges"], round(loop["span"]["X"], 6), round(loop["span"]["Z"], 6)))
 
@@ -175,8 +182,8 @@ def waist_ratio(points, spec):
     if len(hem) < 2:
         raise ValueError("hem slice is empty")
     hem_span = max(hem) - min(hem)
-    if hem_span <= 0:
-        raise ValueError("hem span is zero")
+    if not math.isfinite(hem_span) or hem_span <= 0:
+        raise ValueError("hem span is zero or non-finite")
     bins = {}
     for p in points:
         if lo <= p[a] <= hi:
@@ -184,7 +191,10 @@ def waist_ratio(points, spec):
     slices = [max(values) - min(values) for values in bins.values() if len(values) >= 20]
     if not slices:
         raise ValueError("waist band has no slice with at least 20 vertices")
-    return min(slices) / hem_span
+    narrowest = min(slices)
+    if not math.isfinite(narrowest) or not math.isfinite(hem_span):
+        raise ValueError("non-finite waist geometry")
+    return narrowest / hem_span
 
 
 def _check(kind, ok, message):
@@ -195,7 +205,24 @@ def _fmt_span(span):
     return "x".join(f"{span[axis]:.3f}" for axis in AXES)
 
 
+def _within(value, target, tol):
+    """Finite, non-negative-tolerance comparison: NaN / inf never passes."""
+    if any(isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x)
+           for x in (value, target, tol)):
+        return False
+    return tol >= 0 and abs(value - target) <= tol
+
+
 def evaluate_probe(wire, snaps, lesson, probe):
+    """Fail-closed wrapper: malformed or missing data can never pass a probe."""
+    try:
+        return _evaluate_probe(wire, snaps, lesson, probe)
+    except Exception as exc:  # noqa: BLE001 - any data/shape error is a failed check, not a pass
+        message = f"probe error: {type(exc).__name__}: {exc}"
+        return {"ok": False, "checks": [_check("data", False, message)], "message": message}
+
+
+def _evaluate_probe(wire, snaps, lesson, probe):
     """Evaluate one declarative probe; returns {ok, checks, message}.
 
     Checks run independently and all are reported, so a failing probe says which
@@ -238,9 +265,9 @@ def evaluate_probe(wire, snaps, lesson, probe):
                 for li, loop in enumerate(loops):
                     if li in claimed or loop["edges"] != sig["edges"]:
                         continue
-                    if any(abs(loop["span"][ax] - value) > tol for ax, value in sig.get("span", {}).items()):
+                    if any(not _within(loop["span"][ax], value, tol) for ax, value in sig.get("span", {}).items()):
                         continue
-                    if any(abs(loop["center"][ax] - value) > tol for ax, value in sig.get("center", {}).items()):
+                    if any(not _within(loop["center"][ax], value, tol) for ax, value in sig.get("center", {}).items()):
                         continue
                     fits.append(li)
                 want = sig.get("count", 1)
@@ -267,7 +294,7 @@ def evaluate_probe(wire, snaps, lesson, probe):
         except ValueError as exc:
             checks.append(_check("waist", False, f"waist ratio unavailable: {exc}"))
         else:
-            ok = abs(ratio - spec["ratio"]) <= spec["tol"]
+            ok = _within(ratio, spec["ratio"], spec["tol"])
             checks.append(_check("waist", ok,
                                  f"waist ratio {ratio:.4f} (expected {spec['ratio']} +/- {spec['tol']})"))
 
@@ -280,7 +307,7 @@ def evaluate_probe(wire, snaps, lesson, probe):
                                  f"object {probe['object']!r} missing at reference snapshot {ref_index}"))
         else:
             measured = measure_thickness(world_points(ref, wire), points)
-            ok = measured["count"] > 0 and abs(measured["median"] - spec["median"]) <= spec["tol"]
+            ok = measured["count"] > 0 and _within(measured["median"], spec["median"], spec["tol"])
             checks.append(_check("thickness", ok,
                                  f"median thickness {measured['median']:.4f} m (expected {spec['median']} "
                                  f"+/- {spec['tol']}, samples {measured['count']})"))

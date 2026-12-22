@@ -281,5 +281,104 @@ class EvaluatorTests(unittest.TestCase):
         self.assertIn("waist ratio unavailable", result["message"])
 
 
+def points_short(wire):
+    """Same vertex list minus the last vertex, so triangle indices point out of range."""
+    return wire["k"][0][:-1]
+
+
+class ProbeTrustTests(unittest.TestCase):
+    """Reverse tests: wrong thresholds, missing data and abnormal topology must never pass."""
+
+    def inputs(self):
+        points, tris = ring_mesh(4)
+        lesson = {"chapters": [{"steps": [{}]}, {"steps": [{}, {}]}]}
+        wire = {"k": [points, [], tris]}
+        snaps = [[], [], [], [entry("k")]]
+        return wire, snaps, lesson
+
+    def good_probe(self):
+        return {"after_chapter": 2, "object": "衣身",
+                "loops": [
+                    {"name": "孔", "edges": 4, "count": 1,
+                     "span": {"X": 1.0, "Y": 1.0, "Z": 0.0}, "tol": 0.01},
+                    {"name": "外沿", "edges": 12, "count": 1,
+                     "span": {"X": 3.0, "Y": 3.0, "Z": 0.0}, "tol": 0.01}]}
+
+    def test_wrong_or_degenerate_thresholds_do_not_pass(self):
+        wire, snaps, lesson = self.inputs()
+        probes = []
+        for mutate in (
+            lambda p: p["loops"][0]["span"].update(X=1.01),        # beyond tolerance
+            lambda p: p["loops"][0].update(tol=0.0) or p["loops"][0]["span"].update(X=1.0000001),  # zero tolerance + off
+            lambda p: p["loops"][0].update(tol=-1.0),             # negative tolerance
+            lambda p: p["loops"][0].update(tol=float("inf")),     # infinite tolerance
+            lambda p: p["loops"][0]["span"].update(X=float("nan")),
+            lambda p: p["loops"][0]["span"].update(X=float("inf")),
+            lambda p: p["loops"][0].update(tol=float("nan")),
+        ):
+            probe = self.good_probe()
+            mutate(probe)
+            probes.append(probe)
+        for probe in probes:
+            result = lp.evaluate_probe(wire, snaps, lesson, probe)
+            self.assertFalse(result["ok"], probe)
+        # Sanity: the unmodified probe does pass on the same mesh.
+        self.assertTrue(lp.evaluate_probe(wire, snaps, lesson, self.good_probe())["ok"])
+
+    def test_missing_snapshots_and_objects_fail_closed(self):
+        wire, snaps, lesson = self.inputs()
+        probe = self.good_probe()
+        cases = [
+            (wire, [], lesson),                                        # no snapshots at all
+            (wire, [[], [], []], lesson),                              # snapshot index out of range
+            (wire, [[], [], [], []], lesson),                          # object not present
+            (wire, [[], [], [], [entry("other")]], lesson),            # wrong object name
+            ({}, snaps, lesson),                                       # wire data missing
+            ({"k": [[], [], wire["k"][2]]}, snaps, lesson),            # empty vertices
+            ({"k": [points_short(wire), [], wire["k"][2]]}, snaps, lesson),   # triangles out of range
+            (wire, [[], [], [], [["k", [0, 0, 0], [0, 0, 0], [1, 1, 1]]]], lesson),  # malformed entry
+        ]
+        for w, s, l in cases:
+            result = lp.evaluate_probe(w, s, l, probe)
+            self.assertFalse(result["ok"])
+            self.assertTrue(result["message"], "a failure must say why")
+
+    def test_non_finite_coordinates_fail_closed(self):
+        points, tris = ring_mesh(4)
+        bad = [[float("nan") if i == 0 and j == 0 else c for j, c in enumerate(p)] for i, p in enumerate(points)]
+        wire = {"k": [bad, [], tris]}
+        snaps = [[], [entry("k")]]
+        result = lp.evaluate_probe(wire, snaps, {"chapters": [{"steps": [{}]}]}, self.good_probe() | {"after_chapter": 1})
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["checks"][0]["kind"], "data")
+        self.assertIn("non-finite", result["message"])
+
+    def test_pinched_boundary_fails_loops_check_not_crash(self):
+        # Two triangles sharing only vertex 0: boundary degree 4 at the pinch -> boundary_loops rejects.
+        points = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0]]
+        tris = [[0, 1, 2, 0], [0, 3, 4, 1]]
+        wire = {"k": [points, [], tris]}
+        snaps = [[], [entry("k")]]
+        probe = {"after_chapter": 1, "object": "衣身",
+                 "loops": [{"name": "x", "edges": 4, "span": {"X": 2.0, "Y": 2.0}, "tol": 100.0}]}
+        result = lp.evaluate_probe(wire, snaps, {"chapters": [{"steps": [{}]}]}, probe)
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["checks"][0]["kind"], "loops")
+        self.assertIn("boundary loops unavailable", result["message"])
+
+    def test_empty_mesh_cannot_satisfy_loops_or_components(self):
+        wire = {"k": [[], [], []]}
+        snaps = [[], [entry("k")]]
+        lesson = {"chapters": [{"steps": [{}]}]}
+        for probe in (
+            {"after_chapter": 1, "object": "衣身", "loops": [
+                {"name": "环", "edges": 32, "span": {"X": 1.0}, "tol": 10.0}]},
+            {"after_chapter": 1, "object": "衣身", "components": 1},
+            {"after_chapter": 1, "object": "衣身", "waist": {
+                "across": "Z", "band": [0.0, 1.0], "hem_below": 0.1, "along": "X", "ratio": 0.5, "tol": 10.0}},
+        ):
+            self.assertFalse(lp.evaluate_probe(wire, snaps, lesson, probe)["ok"])
+
+
 if __name__ == "__main__":
     unittest.main()

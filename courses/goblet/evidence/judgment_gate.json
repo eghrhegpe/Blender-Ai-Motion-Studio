@@ -1,0 +1,119 @@
+{
+  "schema": 3,
+  "course": "goblet",
+  "judgment": "courses/goblet/judgment.json",
+  "cards": [
+    {
+      "id": "vessel-mouth-profile",
+      "chapter": 3,
+      "chapter_title": "放腹与杯口",
+      "probe": "vessel-openings"
+    }
+  ],
+  "probes": {
+    "vessel-openings": "after chapter 4: loops, waist"
+  },
+  "control": {
+    "accepted": true,
+    "probes": [
+      {
+        "ok": true,
+        "checks": [
+          {
+            "kind": "loops",
+            "ok": true,
+            "message": "杯口: 1x32-edge OK (1.043x1.043x0.000)"
+          },
+          {
+            "kind": "waist",
+            "ok": true,
+            "message": "waist ratio 0.1548 (expected 0.1548 +/- 0.02)"
+          }
+        ],
+        "message": "杯口: 1x32-edge OK (1.043x1.043x0.000); waist ratio 0.1548 (expected 0.1548 +/- 0.02)",
+        "id": "vessel-openings"
+      }
+    ],
+    "elapsed_s": 8.942949771881104,
+    "output_tail": "35 steps; 207 pause points; geometry OK\n"
+  },
+  "mutants": [
+    {
+      "mutant": "goblet-neck-not-pinched",
+      "card": "vessel-mouth-profile",
+      "description": "第 3 章收颈 S XY 0.898 改为 0.98：杯颈没有收紧，杯口被抬宽",
+      "probe": "vessel-openings",
+      "verdict": "caught",
+      "caught_by": "probe",
+      "export_failed": false,
+      "contract_rejected": false,
+      "probe_failed": true,
+      "probe_ok": false,
+      "reason": "",
+      "probe_message": "杯口: expected 1 loop(s) of 32 edges matching {'X': 1.0427, 'Y': 1.0427, 'Z': 0.0} +/- 0.02, found 0 (same-edge loops: [(32, '1.138x1.138x0.000')]); unexplained boundary loops: [32]",
+      "probes": [
+        {
+          "id": "vessel-openings",
+          "ok": false,
+          "message": "杯口: expected 1 loop(s) of 32 edges matching {'X': 1.0427, 'Y': 1.0427, 'Z': 0.0} +/- 0.02, found 0 (same-edge loops: [(32, '1.138x1.138x0.000')]); unexplained boundary loops: [32]"
+        }
+      ],
+      "elapsed_s": 7.0061376094818115
+    },
+    {
+      "mutant": "goblet-mouth-not-flared",
+      "card": "vessel-mouth-profile",
+      "description": "第 3 章杯口外翻 S XY 1.036 改为 1.0：杯口没有外翻",
+      "probe": "vessel-openings",
+      "verdict": "caught",
+      "caught_by": "probe",
+      "export_failed": false,
+      "contract_rejected": false,
+      "probe_failed": true,
+      "probe_ok": false,
+      "reason": "",
+      "probe_message": "杯口: expected 1 loop(s) of 32 edges matching {'X': 1.0427, 'Y': 1.0427, 'Z': 0.0} +/- 0.02, found 0 (same-edge loops: [(32, '1.006x1.006x0.000')]); unexplained boundary loops: [32]",
+      "probes": [
+        {
+          "id": "vessel-openings",
+          "ok": false,
+          "message": "杯口: expected 1 loop(s) of 32 edges matching {'X': 1.0427, 'Y': 1.0427, 'Z': 0.0} +/- 0.02, found 0 (same-edge loops: [(32, '1.006x1.006x0.000')]); unexplained boundary loops: [32]"
+        }
+      ],
+      "elapsed_s": 6.835210800170898
+    }
+  ],
+  "combined": [],
+  "summary": {
+    "chapters": 5,
+    "cards": 1,
+    "covered_chapters": 1,
+    "chapter_coverage": 0.2,
+    "declared_mutants": 2,
+    "valid_mutants": 2,
+    "verdicts": {
+      "caught": 2,
+      "survived": 0,
+      "inconclusive": 0
+    },
+    "caught": 2,
+    "caught_by_contract": 0,
+    "caught_by_probe": 2,
+    "probe_failed_total": 2,
+    "contract_rejected_total": 0,
+    "survived": [],
+    "inconclusive": [],
+    "detection_rate": 1.0,
+    "undeclared_mutants": [],
+    "missing_mutants": [],
+    "combined_total": 0,
+    "combined_caught": 0,
+    "combined_survived": [],
+    "combined_inconclusive": [],
+    "combined_undeclared": [],
+    "combined_missing": [],
+    "ok": true
+  },
+  "ok": true,
+  "elapsed_s": 23.4
+}
