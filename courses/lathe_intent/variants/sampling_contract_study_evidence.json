@@ -1,0 +1,3642 @@
+{
+  "meta": {
+    "scope": "P0 production sampling-fidelity study; production dense_samples/planner unchanged",
+    "production_step_m": 0.03,
+    "production_top_margin_m": 0.015,
+    "acceptance_top_margin_m": 0.02,
+    "bottom_margin_m": 0.05,
+    "budget": {
+      "radial_max": 0.008,
+      "radial_p95": 0.006,
+      "radial_rms": 0.0045
+    },
+    "rim_key_budget": {
+      "rim_height": 0.008,
+      "key_height": 0.02
+    },
+    "status_vocabulary": "sampled_pass / refined_pass / feature_coverage_verified",
+    "substep_synthetic": {
+      "meta": {
+        "surface": "drum_vessel intent",
+        "center_rule": "start + 0.0105 m (midway between 0.001 m grid points)",
+        "amplitude_m": 0.01,
+        "reference_step_m": 0.00025,
+        "detection_threshold_m": 0.005,
+        "note": "pure analytic bump; production contract unchanged"
+      },
+      "rows": [
+        {
+          "bump_half_width_m": 0.004,
+          "amplitude_m": 0.01,
+          "center_z": 0.0805,
+          "true_max_m": 0.01,
+          "detection_threshold_m": 0.005,
+          "strategies": {
+            "fixed_0.02": {
+              "count": 34,
+              "sampled_max_m": 0.0,
+              "detected": false,
+              "captured_fraction": 0.0
+            },
+            "fixed_0.01": {
+              "count": 66,
+              "sampled_max_m": 0.009619,
+              "detected": true,
+              "captured_fraction": 0.9619
+            },
+            "fixed_0.005": {
+              "count": 131,
+              "sampled_max_m": 0.009619,
+              "detected": true,
+              "captured_fraction": 0.9619
+            },
+            "fixed_0.001": {
+              "count": 651,
+              "sampled_max_m": 0.009619,
+              "detected": true,
+              "captured_fraction": 0.9619
+            },
+            "local_adaptive": {
+              "count": 52,
+              "evaluations": 103,
+              "sampled_max_m": 0.009998,
+              "detected": true,
+              "captured_fraction": 0.9998,
+              "certificate": {
+                "endpoints_covered": true,
+                "target_key_anchored": false,
+                "max_gap_m": 0.019697,
+                "max_gap_within_base": true,
+                "worst_peak_bracket_m": 0.000616,
+                "sampled_max_m": 0.01,
+                "reference_max_m": 0.01,
+                "peak_missed_m": 0.0,
+                "peak_consistent": true,
+                "feature_coverage_verified": false
+              }
+            },
+            "curvature_residual": {
+              "count": 54,
+              "evaluations": 99,
+              "seed_count": 46,
+              "sampled_max_m": 0.009919,
+              "detected": true,
+              "captured_fraction": 0.9919,
+              "certificate": {
+                "endpoints_covered": true,
+                "target_key_anchored": true,
+                "max_gap_m": 0.02,
+                "max_gap_within_base": true,
+                "worst_peak_bracket_m": 0.001423,
+                "sampled_max_m": 0.0099,
+                "reference_max_m": 0.01,
+                "peak_missed_m": 0.0001,
+                "peak_consistent": true,
+                "feature_coverage_verified": true
+              }
+            }
+          }
+        },
+        {
+          "bump_half_width_m": 0.002,
+          "amplitude_m": 0.01,
+          "center_z": 0.0805,
+          "true_max_m": 0.01,
+          "detection_threshold_m": 0.005,
+          "strategies": {
+            "fixed_0.02": {
+              "count": 34,
+              "sampled_max_m": 0.0,
+              "detected": false,
+              "captured_fraction": 0.0
+            },
+            "fixed_0.01": {
+              "count": 66,
+              "sampled_max_m": 0.008536,
+              "detected": true,
+              "captured_fraction": 0.8536
+            },
+            "fixed_0.005": {
+              "count": 131,
+              "sampled_max_m": 0.008536,
+              "detected": true,
+              "captured_fraction": 0.8536
+            },
+            "fixed_0.001": {
+              "count": 651,
+              "sampled_max_m": 0.008536,
+              "detected": true,
+              "captured_fraction": 0.8536
+            },
+            "local_adaptive": {
+              "count": 54,
+              "evaluations": 105,
+              "sampled_max_m": 0.009992,
+              "detected": true,
+              "captured_fraction": 0.9992,
+              "certificate": {
+                "endpoints_covered": true,
+                "target_key_anchored": false,
+                "max_gap_m": 0.019697,
+                "max_gap_within_base": true,
+                "worst_peak_bracket_m": 0.000308,
+                "sampled_max_m": 0.01,
+                "reference_max_m": 0.01,
+                "peak_missed_m": 0.0,
+                "peak_consistent": true,
+                "feature_coverage_verified": false
+              }
+            },
+            "curvature_residual": {
+              "count": 52,
+              "evaluations": 99,
+              "seed_count": 46,
+              "sampled_max_m": 0.009677,
+              "detected": true,
+              "captured_fraction": 0.9677,
+              "certificate": {
+                "endpoints_covered": true,
+                "target_key_anchored": true,
+                "max_gap_m": 0.02,
+                "max_gap_within_base": true,
+                "worst_peak_bracket_m": 0.001423,
+                "sampled_max_m": 0.0097,
+                "reference_max_m": 0.01,
+                "peak_missed_m": 0.0003,
+                "peak_consistent": true,
+                "feature_coverage_verified": true
+              }
+            }
+          }
+        },
+        {
+          "bump_half_width_m": 0.001,
+          "amplitude_m": 0.01,
+          "center_z": 0.0805,
+          "true_max_m": 0.01,
+          "detection_threshold_m": 0.005,
+          "strategies": {
+            "fixed_0.02": {
+              "count": 34,
+              "sampled_max_m": 0.0,
+              "detected": false,
+              "captured_fraction": 0.0
+            },
+            "fixed_0.01": {
+              "count": 66,
+              "sampled_max_m": 0.005,
+              "detected": true,
+              "captured_fraction": 0.5
+            },
+            "fixed_0.005": {
+              "count": 131,
+              "sampled_max_m": 0.005,
+              "detected": true,
+              "captured_fraction": 0.5
+            },
+            "fixed_0.001": {
+              "count": 651,
+              "sampled_max_m": 0.005,
+              "detected": true,
+              "captured_fraction": 0.5
+            },
+            "local_adaptive": {
+              "count": 57,
+              "evaluations": 105,
+              "sampled_max_m": 0.009968,
+              "detected": true,
+              "captured_fraction": 0.9968,
+              "certificate": {
+                "endpoints_covered": true,
+                "target_key_anchored": false,
+                "max_gap_m": 0.019697,
+                "max_gap_within_base": true,
+                "worst_peak_bracket_m": 0.000308,
+                "sampled_max_m": 0.01,
+                "reference_max_m": 0.01,
+                "peak_missed_m": 0.0,
+                "peak_consistent": true,
+                "feature_coverage_verified": false
+              }
+            },
+            "curvature_residual": {
+              "count": 52,
+              "evaluations": 99,
+              "seed_count": 46,
+              "sampled_max_m": 0.008751,
+              "detected": true,
+              "captured_fraction": 0.8751,
+              "certificate": {
+                "endpoints_covered": true,
+                "target_key_anchored": true,
+                "max_gap_m": 0.02,
+                "max_gap_within_base": true,
+                "worst_peak_bracket_m": 0.001423,
+                "sampled_max_m": 0.0088,
+                "reference_max_m": 0.01,
+                "peak_missed_m": 0.0012,
+                "peak_consistent": false,
+                "feature_coverage_verified": false
+              }
+            }
+          }
+        },
+        {
+          "bump_half_width_m": 0.0006,
+          "amplitude_m": 0.01,
+          "center_z": 0.0805,
+          "true_max_m": 0.01,
+          "detection_threshold_m": 0.005,
+          "strategies": {
+            "fixed_0.02": {
+              "count": 34,
+              "sampled_max_m": 0.0,
+              "detected": false,
+              "captured_fraction": 0.0
+            },
+            "fixed_0.01": {
+              "count": 66,
+              "sampled_max_m": 0.00067,
+              "detected": false,
+              "captured_fraction": 0.067
+            },
+            "fixed_0.005": {
+              "count": 131,
+              "sampled_max_m": 0.00067,
+              "detected": false,
+              "captured_fraction": 0.067
+            },
+            "fixed_0.001": {
+              "count": 651,
+              "sampled_max_m": 0.00067,
+              "detected": false,
+              "captured_fraction": 0.067
+            },
+            "local_adaptive": {
+              "count": 44,
+              "evaluations": 87,
+              "sampled_max_m": 0.0,
+              "detected": false,
+              "captured_fraction": 0.0,
+              "certificate": {
+                "endpoints_covered": true,
+                "target_key_anchored": false,
+                "max_gap_m": 0.019697,
+                "max_gap_within_base": true,
+                "worst_peak_bracket_m": 0.0,
+                "sampled_max_m": 0.0,
+                "reference_max_m": 0.01,
+                "peak_missed_m": 0.01,
+                "peak_consistent": false,
+                "feature_coverage_verified": false
+              }
+            },
+            "curvature_residual": {
+              "count": 52,
+              "evaluations": 99,
+              "seed_count": 46,
+              "sampled_max_m": 0.006792,
+              "detected": true,
+              "captured_fraction": 0.6792,
+              "certificate": {
+                "endpoints_covered": true,
+                "target_key_anchored": true,
+                "max_gap_m": 0.02,
+                "max_gap_within_base": true,
+                "worst_peak_bracket_m": 0.001423,
+                "sampled_max_m": 0.0068,
+                "reference_max_m": 0.01,
+                "peak_missed_m": 0.0032,
+                "peak_consistent": false,
+                "feature_coverage_verified": false
+              }
+            }
+          }
+        },
+        {
+          "bump_half_width_m": 0.0004,
+          "amplitude_m": 0.01,
+          "center_z": 0.0805,
+          "true_max_m": 0.01,
+          "detection_threshold_m": 0.005,
+          "strategies": {
+            "fixed_0.02": {
+              "count": 34,
+              "sampled_max_m": 0.0,
+              "detected": false,
+              "captured_fraction": 0.0
+            },
+            "fixed_0.01": {
+              "count": 66,
+              "sampled_max_m": 0.0,
+              "detected": false,
+              "captured_fraction": 0.0
+            },
+            "fixed_0.005": {
+              "count": 131,
+              "sampled_max_m": 0.0,
+              "detected": false,
+              "captured_fraction": 0.0
+            },
+            "fixed_0.001": {
+              "count": 651,
+              "sampled_max_m": 0.0,
+              "detected": false,
+              "captured_fraction": 0.0
+            },
+            "local_adaptive": {
+              "count": 44,
+              "evaluations": 87,
+              "sampled_max_m": 0.0,
+              "detected": false,
+              "captured_fraction": 0.0,
+              "certificate": {
+                "endpoints_covered": true,
+                "target_key_anchored": false,
+                "max_gap_m": 0.019697,
+                "max_gap_within_base": true,
+                "worst_peak_bracket_m": 0.0,
+                "sampled_max_m": 0.0,
+                "reference_max_m": 0.01,
+                "peak_missed_m": 0.01,
+                "peak_consistent": false,
+                "feature_coverage_verified": false
+              }
+            },
+            "curvature_residual": {
+              "count": 52,
+              "evaluations": 99,
+              "seed_count": 46,
+              "sampled_max_m": 0.003833,
+              "detected": false,
+              "captured_fraction": 0.3833,
+              "certificate": {
+                "endpoints_covered": true,
+                "target_key_anchored": true,
+                "max_gap_m": 0.02,
+                "max_gap_within_base": true,
+                "worst_peak_bracket_m": 0.001423,
+                "sampled_max_m": 0.0038,
+                "reference_max_m": 0.01,
+                "peak_missed_m": 0.0062,
+                "peak_consistent": false,
+                "feature_coverage_verified": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "shapes": {
+    "blind_bottom_flare": {
+      "shape": "blind_bottom_flare",
+      "feature_kind": "flare",
+      "ring_count": 7,
+      "baseline_source": "blind_round6_evidence.json::blind_bottom_flare",
+      "geometry_check": "OK",
+      "check_tail": [
+        "23 steps; 117 pause points; geometry OK"
+      ],
+      "source": "blind_round6_evidence.json::blind_bottom_flare",
+      "contracts": {
+        "production_open_0.03": {
+          "label": "production_open_0.03",
+          "sampling": {
+            "count": 32,
+            "first": 0.07,
+            "last": 1.0,
+            "domain_start": 0.07,
+            "domain_stop": 1.005,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.005,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0033,
+            "radial_rms": 0.0014,
+            "radial_p95": 0.002,
+            "worst_z": 0.07,
+            "rim_height": 0.0,
+            "key_height": 0.0016,
+            "sample_count": 32,
+            "coverage": [
+              0.07,
+              1.0
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_closed_0.03": {
+          "label": "production_closed_0.03",
+          "sampling": {
+            "count": 33,
+            "first": 0.07,
+            "last": 1.005,
+            "domain_start": 0.07,
+            "domain_stop": 1.005,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0033,
+            "radial_rms": 0.0013,
+            "radial_p95": 0.002,
+            "worst_z": 0.07,
+            "rim_height": 0.0,
+            "key_height": 0.0016,
+            "sample_count": 33,
+            "coverage": [
+              0.07,
+              1.005
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_prototype_matches_open": true,
+        "acceptance_open_0.01": {
+          "label": "acceptance_open_0.01",
+          "sampling": {
+            "count": 93,
+            "first": 0.07,
+            "last": 0.99,
+            "domain_start": 0.07,
+            "domain_stop": 1.0,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.01,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0033,
+            "radial_rms": 0.0013,
+            "radial_p95": 0.002,
+            "worst_z": 0.07,
+            "rim_height": 0.0,
+            "key_height": 0.0014,
+            "sample_count": 93,
+            "coverage": [
+              0.07,
+              0.99
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.01": {
+          "label": "acceptance_closed_0.01",
+          "sampling": {
+            "count": 94,
+            "first": 0.07,
+            "last": 1.0,
+            "domain_start": 0.07,
+            "domain_stop": 1.0,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0033,
+            "radial_rms": 0.0013,
+            "radial_p95": 0.002,
+            "worst_z": 0.07,
+            "rim_height": 0.0,
+            "key_height": 0.0014,
+            "sample_count": 94,
+            "coverage": [
+              0.07,
+              1.0
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.005": {
+          "label": "acceptance_closed_0.005",
+          "sampling": {
+            "count": 187,
+            "first": 0.07,
+            "last": 1.0,
+            "domain_start": 0.07,
+            "domain_stop": 1.0,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.005,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0033,
+            "radial_rms": 0.0013,
+            "radial_p95": 0.002,
+            "worst_z": 0.07,
+            "rim_height": 0.0,
+            "key_height": 0.0014,
+            "sample_count": 187,
+            "coverage": [
+              0.07,
+              1.0
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.001": {
+          "label": "acceptance_closed_0.001",
+          "sampling": {
+            "count": 931,
+            "first": 0.07,
+            "last": 1.0,
+            "domain_start": 0.07,
+            "domain_stop": 1.0,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.001,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0033,
+            "radial_rms": 0.0013,
+            "radial_p95": 0.002,
+            "worst_z": 0.07,
+            "rim_height": 0.0,
+            "key_height": 0.0014,
+            "sample_count": 931,
+            "coverage": [
+              0.07,
+              1.0
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        }
+      },
+      "substep": {
+        "fixed": {
+          "fixed_0.02": {
+            "sample_count": 48,
+            "radial_max": 0.0033,
+            "radial_rms": 0.0013,
+            "radial_p95": 0.002,
+            "worst_z": 0.07,
+            "worst_error": -0.0033,
+            "evaluations": 48,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.02,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.0,
+              "sampled_max_m": 0.0033,
+              "reference_max_m": 0.0033,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.01": {
+            "sample_count": 94,
+            "radial_max": 0.0033,
+            "radial_rms": 0.0013,
+            "radial_p95": 0.002,
+            "worst_z": 0.07,
+            "worst_error": -0.0033,
+            "evaluations": 94,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.01,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.0,
+              "sampled_max_m": 0.0033,
+              "reference_max_m": 0.0033,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.005": {
+            "sample_count": 187,
+            "radial_max": 0.0033,
+            "radial_rms": 0.0013,
+            "radial_p95": 0.002,
+            "worst_z": 0.07,
+            "worst_error": -0.0033,
+            "evaluations": 187,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.005,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.0,
+              "sampled_max_m": 0.0033,
+              "reference_max_m": 0.0033,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.001": {
+            "sample_count": 931,
+            "radial_max": 0.0033,
+            "radial_rms": 0.0013,
+            "radial_p95": 0.002,
+            "worst_z": 0.07,
+            "worst_error": -0.0033,
+            "evaluations": 931,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": true,
+              "max_gap_m": 0.001,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.0,
+              "sampled_max_m": 0.0033,
+              "reference_max_m": 0.0033,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": true
+            }
+          }
+        },
+        "local_adaptive": {
+          "sample_count": 50,
+          "radial_max": 0.0033,
+          "radial_rms": 0.0013,
+          "radial_p95": 0.002,
+          "worst_z": 0.07,
+          "worst_error": -0.0033,
+          "evaluations": 99,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": false,
+            "max_gap_m": 0.019788,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.0,
+            "sampled_max_m": 0.0033,
+            "reference_max_m": 0.0033,
+            "peak_missed_m": 0.0,
+            "peak_consistent": true,
+            "feature_coverage_verified": false
+          }
+        },
+        "curvature_residual": {
+          "sample_count": 51,
+          "radial_max": 0.0033,
+          "radial_rms": 0.0013,
+          "radial_p95": 0.002,
+          "worst_z": 0.07,
+          "worst_error": -0.0033,
+          "evaluations": 101,
+          "seed_count": 49,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": true,
+            "max_gap_m": 0.02,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.0,
+            "sampled_max_m": 0.0033,
+            "reference_max_m": 0.0033,
+            "peak_missed_m": 0.0,
+            "peak_consistent": true,
+            "feature_coverage_verified": true
+          }
+        }
+      },
+      "reference_0.001_closed": {
+        "metrics": {
+          "sample_count": 931,
+          "radial_max": 0.0033,
+          "radial_rms": 0.0013,
+          "radial_p95": 0.002,
+          "worst_z": 0.07,
+          "worst_error": -0.0033
+        },
+        "evaluations": 931
+      },
+      "status": {
+        "sampled_pass": true,
+        "refined_pass": true,
+        "feature_coverage_verified": true,
+        "pressure_0.005_pass": true,
+        "pressure_0.001_pass": true
+      }
+    },
+    "blind_lower_sharp_waist": {
+      "shape": "blind_lower_sharp_waist",
+      "feature_kind": "waist",
+      "ring_count": 13,
+      "baseline_source": "blind_round7_evidence.json::C:blind_lower_sharp_waist",
+      "geometry_check": "OK",
+      "check_tail": [
+        "35 steps; 207 pause points; geometry OK"
+      ],
+      "source": "blind_round7_evidence.json::C:blind_lower_sharp_waist",
+      "contracts": {
+        "production_open_0.03": {
+          "label": "production_open_0.03",
+          "sampling": {
+            "count": 35,
+            "first": 0.07,
+            "last": 1.09,
+            "domain_start": 0.07,
+            "domain_stop": 1.105,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.015,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0067,
+            "radial_rms": 0.0027,
+            "radial_p95": 0.0049,
+            "worst_z": 0.19,
+            "rim_height": 0.0,
+            "key_height": 0.014,
+            "sample_count": 35,
+            "coverage": [
+              0.07,
+              1.09
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_closed_0.03": {
+          "label": "production_closed_0.03",
+          "sampling": {
+            "count": 36,
+            "first": 0.07,
+            "last": 1.105,
+            "domain_start": 0.07,
+            "domain_stop": 1.105,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0067,
+            "radial_rms": 0.0027,
+            "radial_p95": 0.0048,
+            "worst_z": 0.19,
+            "rim_height": 0.0,
+            "key_height": 0.014,
+            "sample_count": 36,
+            "coverage": [
+              0.07,
+              1.105
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_prototype_matches_open": true,
+        "acceptance_open_0.01": {
+          "label": "acceptance_open_0.01",
+          "sampling": {
+            "count": 103,
+            "first": 0.07,
+            "last": 1.09,
+            "domain_start": 0.07,
+            "domain_stop": 1.1,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.01,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0072,
+            "radial_rms": 0.0029,
+            "radial_p95": 0.0059,
+            "worst_z": 0.17,
+            "rim_height": 0.0,
+            "key_height": 0.014,
+            "sample_count": 103,
+            "coverage": [
+              0.07,
+              1.09
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.01": {
+          "label": "acceptance_closed_0.01",
+          "sampling": {
+            "count": 104,
+            "first": 0.07,
+            "last": 1.1,
+            "domain_start": 0.07,
+            "domain_stop": 1.1,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0072,
+            "radial_rms": 0.0029,
+            "radial_p95": 0.0059,
+            "worst_z": 0.17,
+            "rim_height": 0.0,
+            "key_height": 0.014,
+            "sample_count": 104,
+            "coverage": [
+              0.07,
+              1.1
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.005": {
+          "label": "acceptance_closed_0.005",
+          "sampling": {
+            "count": 207,
+            "first": 0.07,
+            "last": 1.1,
+            "domain_start": 0.07,
+            "domain_stop": 1.1,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.005,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0072,
+            "radial_rms": 0.0029,
+            "radial_p95": 0.0059,
+            "worst_z": 0.17,
+            "rim_height": 0.0,
+            "key_height": 0.014,
+            "sample_count": 207,
+            "coverage": [
+              0.07,
+              1.1
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.001": {
+          "label": "acceptance_closed_0.001",
+          "sampling": {
+            "count": 1031,
+            "first": 0.07,
+            "last": 1.1,
+            "domain_start": 0.07,
+            "domain_stop": 1.1,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.001,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0072,
+            "radial_rms": 0.0029,
+            "radial_p95": 0.0061,
+            "worst_z": 0.169,
+            "rim_height": 0.0,
+            "key_height": 0.013,
+            "sample_count": 1031,
+            "coverage": [
+              0.07,
+              1.1
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": false,
+            "hard_all_met": false
+          }
+        }
+      },
+      "substep": {
+        "fixed": {
+          "fixed_0.02": {
+            "sample_count": 53,
+            "radial_max": 0.0072,
+            "radial_rms": 0.0029,
+            "radial_p95": 0.0059,
+            "worst_z": 0.17,
+            "worst_error": -0.0072,
+            "evaluations": 53,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.02,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.02,
+              "sampled_max_m": 0.0072,
+              "reference_max_m": 0.0072,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.01": {
+            "sample_count": 104,
+            "radial_max": 0.0072,
+            "radial_rms": 0.0029,
+            "radial_p95": 0.0059,
+            "worst_z": 0.17,
+            "worst_error": -0.0072,
+            "evaluations": 104,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.01,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.01,
+              "sampled_max_m": 0.0072,
+              "reference_max_m": 0.0072,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.005": {
+            "sample_count": 207,
+            "radial_max": 0.0072,
+            "radial_rms": 0.0029,
+            "radial_p95": 0.0059,
+            "worst_z": 0.17,
+            "worst_error": -0.0072,
+            "evaluations": 207,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.005,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.005,
+              "sampled_max_m": 0.0072,
+              "reference_max_m": 0.0072,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.001": {
+            "sample_count": 1031,
+            "radial_max": 0.0072,
+            "radial_rms": 0.0029,
+            "radial_p95": 0.0061,
+            "worst_z": 0.172,
+            "worst_error": -0.0072,
+            "evaluations": 1031,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": true,
+              "max_gap_m": 0.001,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.001,
+              "sampled_max_m": 0.0072,
+              "reference_max_m": 0.0072,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": true
+            }
+          }
+        },
+        "local_adaptive": {
+          "sample_count": 72,
+          "radial_max": 0.0072,
+          "radial_rms": 0.003,
+          "radial_p95": 0.0061,
+          "worst_z": 0.169,
+          "worst_error": -0.0072,
+          "evaluations": 143,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": false,
+            "max_gap_m": 0.019808,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.019807,
+            "sampled_max_m": 0.0072,
+            "reference_max_m": 0.0072,
+            "peak_missed_m": 0.0,
+            "peak_consistent": true,
+            "feature_coverage_verified": false
+          }
+        },
+        "curvature_residual": {
+          "sample_count": 136,
+          "radial_max": 0.0072,
+          "radial_rms": 0.0043,
+          "radial_p95": 0.007,
+          "worst_z": 0.1727,
+          "worst_error": -0.0072,
+          "evaluations": 270,
+          "seed_count": 67,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": true,
+            "max_gap_m": 0.02,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.00268,
+            "sampled_max_m": 0.0072,
+            "reference_max_m": 0.0072,
+            "peak_missed_m": 0.0,
+            "peak_consistent": true,
+            "feature_coverage_verified": true
+          }
+        }
+      },
+      "reference_0.001_closed": {
+        "metrics": {
+          "sample_count": 1031,
+          "radial_max": 0.0072,
+          "radial_rms": 0.0029,
+          "radial_p95": 0.0061,
+          "worst_z": 0.172,
+          "worst_error": -0.0072
+        },
+        "evaluations": 1031
+      },
+      "status": {
+        "sampled_pass": true,
+        "refined_pass": true,
+        "feature_coverage_verified": true,
+        "pressure_0.005_pass": true,
+        "pressure_0.001_pass": false
+      }
+    },
+    "blind_short_bulge": {
+      "shape": "blind_short_bulge",
+      "feature_kind": "bulge",
+      "ring_count": 9,
+      "baseline_source": "blind_round6_evidence.json::blind_short_bulge",
+      "geometry_check": "OK",
+      "check_tail": [
+        "27 steps; 148 pause points; geometry OK"
+      ],
+      "source": "blind_round6_evidence.json::blind_short_bulge",
+      "contracts": {
+        "production_open_0.03": {
+          "label": "production_open_0.03",
+          "sampling": {
+            "count": 17,
+            "first": 0.07,
+            "last": 0.55,
+            "domain_start": 0.07,
+            "domain_stop": 0.555,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.005,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0044,
+            "radial_rms": 0.0026,
+            "radial_p95": 0.0041,
+            "worst_z": 0.28,
+            "rim_height": 0.0,
+            "key_height": 0.0,
+            "sample_count": 17,
+            "coverage": [
+              0.07,
+              0.55
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_closed_0.03": {
+          "label": "production_closed_0.03",
+          "sampling": {
+            "count": 18,
+            "first": 0.07,
+            "last": 0.555,
+            "domain_start": 0.07,
+            "domain_stop": 0.555,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0054,
+            "radial_rms": 0.0028,
+            "radial_p95": 0.0045,
+            "worst_z": 0.555,
+            "rim_height": 0.0,
+            "key_height": 0.0,
+            "sample_count": 18,
+            "coverage": [
+              0.07,
+              0.555
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_prototype_matches_open": true,
+        "acceptance_open_0.01": {
+          "label": "acceptance_open_0.01",
+          "sampling": {
+            "count": 48,
+            "first": 0.07,
+            "last": 0.54,
+            "domain_start": 0.07,
+            "domain_stop": 0.55,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.01,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0047,
+            "radial_rms": 0.0024,
+            "radial_p95": 0.004,
+            "worst_z": 0.27,
+            "rim_height": 0.0,
+            "key_height": 0.005,
+            "sample_count": 48,
+            "coverage": [
+              0.07,
+              0.54
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.01": {
+          "label": "acceptance_closed_0.01",
+          "sampling": {
+            "count": 49,
+            "first": 0.07,
+            "last": 0.55,
+            "domain_start": 0.07,
+            "domain_stop": 0.55,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0047,
+            "radial_rms": 0.0024,
+            "radial_p95": 0.004,
+            "worst_z": 0.27,
+            "rim_height": 0.0,
+            "key_height": 0.005,
+            "sample_count": 49,
+            "coverage": [
+              0.07,
+              0.55
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.005": {
+          "label": "acceptance_closed_0.005",
+          "sampling": {
+            "count": 97,
+            "first": 0.07,
+            "last": 0.55,
+            "domain_start": 0.07,
+            "domain_stop": 0.55,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.005,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0048,
+            "radial_rms": 0.0024,
+            "radial_p95": 0.004,
+            "worst_z": 0.275,
+            "rim_height": 0.0,
+            "key_height": 0.005,
+            "sample_count": 97,
+            "coverage": [
+              0.07,
+              0.55
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.001": {
+          "label": "acceptance_closed_0.001",
+          "sampling": {
+            "count": 481,
+            "first": 0.07,
+            "last": 0.55,
+            "domain_start": 0.07,
+            "domain_stop": 0.55,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.001,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0048,
+            "radial_rms": 0.0024,
+            "radial_p95": 0.0041,
+            "worst_z": 0.272,
+            "rim_height": 0.0,
+            "key_height": 0.004,
+            "sample_count": 481,
+            "coverage": [
+              0.07,
+              0.55
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        }
+      },
+      "substep": {
+        "fixed": {
+          "fixed_0.02": {
+            "sample_count": 25,
+            "radial_max": 0.0047,
+            "radial_rms": 0.0025,
+            "radial_p95": 0.004,
+            "worst_z": 0.27,
+            "worst_error": -0.0047,
+            "evaluations": 25,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.02,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.02,
+              "sampled_max_m": 0.0047,
+              "reference_max_m": 0.0048,
+              "peak_missed_m": 0.0001,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.01": {
+            "sample_count": 49,
+            "radial_max": 0.0047,
+            "radial_rms": 0.0024,
+            "radial_p95": 0.004,
+            "worst_z": 0.27,
+            "worst_error": -0.0047,
+            "evaluations": 49,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.01,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.01,
+              "sampled_max_m": 0.0047,
+              "reference_max_m": 0.0048,
+              "peak_missed_m": 0.0001,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.005": {
+            "sample_count": 97,
+            "radial_max": 0.0048,
+            "radial_rms": 0.0024,
+            "radial_p95": 0.004,
+            "worst_z": 0.275,
+            "worst_error": -0.0048,
+            "evaluations": 97,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": true,
+              "max_gap_m": 0.005,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.005,
+              "sampled_max_m": 0.0048,
+              "reference_max_m": 0.0048,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": true
+            }
+          },
+          "fixed_0.001": {
+            "sample_count": 481,
+            "radial_max": 0.0048,
+            "radial_rms": 0.0024,
+            "radial_p95": 0.0041,
+            "worst_z": 0.273,
+            "worst_error": -0.0048,
+            "evaluations": 481,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": true,
+              "max_gap_m": 0.001,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.001,
+              "sampled_max_m": 0.0048,
+              "reference_max_m": 0.0048,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": true
+            }
+          }
+        },
+        "local_adaptive": {
+          "sample_count": 32,
+          "radial_max": 0.0047,
+          "radial_rms": 0.0024,
+          "radial_p95": 0.004,
+          "worst_z": 0.27,
+          "worst_error": -0.0047,
+          "evaluations": 63,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": false,
+            "max_gap_m": 0.02,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.01,
+            "sampled_max_m": 0.0047,
+            "reference_max_m": 0.0048,
+            "peak_missed_m": 0.0001,
+            "peak_consistent": true,
+            "feature_coverage_verified": false
+          }
+        },
+        "curvature_residual": {
+          "sample_count": 48,
+          "radial_max": 0.0048,
+          "radial_rms": 0.003,
+          "radial_p95": 0.0046,
+          "worst_z": 0.2726,
+          "worst_error": -0.0048,
+          "evaluations": 94,
+          "seed_count": 35,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": true,
+            "max_gap_m": 0.02,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.002623,
+            "sampled_max_m": 0.0048,
+            "reference_max_m": 0.0048,
+            "peak_missed_m": 0.0,
+            "peak_consistent": true,
+            "feature_coverage_verified": true
+          }
+        }
+      },
+      "reference_0.001_closed": {
+        "metrics": {
+          "sample_count": 481,
+          "radial_max": 0.0048,
+          "radial_rms": 0.0024,
+          "radial_p95": 0.0041,
+          "worst_z": 0.273,
+          "worst_error": -0.0048
+        },
+        "evaluations": 481
+      },
+      "status": {
+        "sampled_pass": true,
+        "refined_pass": true,
+        "feature_coverage_verified": true,
+        "pressure_0.005_pass": true,
+        "pressure_0.001_pass": true
+      }
+    },
+    "blind_top_flare": {
+      "shape": "blind_top_flare",
+      "feature_kind": "flare",
+      "ring_count": 6,
+      "baseline_source": "blind_round7_evidence.json::C:blind_top_flare",
+      "geometry_check": "OK",
+      "check_tail": [
+        "21 steps; 102 pause points; geometry OK"
+      ],
+      "source": "blind_round7_evidence.json::C:blind_top_flare",
+      "contracts": {
+        "production_open_0.03": {
+          "label": "production_open_0.03",
+          "sampling": {
+            "count": 38,
+            "first": 0.07,
+            "last": 1.18,
+            "domain_start": 0.07,
+            "domain_stop": 1.205,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.025,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.006,
+            "radial_rms": 0.0042,
+            "radial_p95": 0.0058,
+            "worst_z": 0.85,
+            "rim_height": 0.0,
+            "key_height": 0.0186,
+            "sample_count": 38,
+            "coverage": [
+              0.07,
+              1.18
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_closed_0.03": {
+          "label": "production_closed_0.03",
+          "sampling": {
+            "count": 39,
+            "first": 0.07,
+            "last": 1.205,
+            "domain_start": 0.07,
+            "domain_stop": 1.205,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.006,
+            "radial_rms": 0.0041,
+            "radial_p95": 0.0058,
+            "worst_z": 0.85,
+            "rim_height": 0.0,
+            "key_height": 0.0186,
+            "sample_count": 39,
+            "coverage": [
+              0.07,
+              1.205
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_prototype_matches_open": true,
+        "acceptance_open_0.01": {
+          "label": "acceptance_open_0.01",
+          "sampling": {
+            "count": 113,
+            "first": 0.07,
+            "last": 1.19,
+            "domain_start": 0.07,
+            "domain_stop": 1.2,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.01,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.006,
+            "radial_rms": 0.0042,
+            "radial_p95": 0.0058,
+            "worst_z": 0.85,
+            "rim_height": 0.0,
+            "key_height": 0.0186,
+            "sample_count": 113,
+            "coverage": [
+              0.07,
+              1.19
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.01": {
+          "label": "acceptance_closed_0.01",
+          "sampling": {
+            "count": 114,
+            "first": 0.07,
+            "last": 1.2,
+            "domain_start": 0.07,
+            "domain_stop": 1.2,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.006,
+            "radial_rms": 0.0042,
+            "radial_p95": 0.0058,
+            "worst_z": 0.85,
+            "rim_height": 0.0,
+            "key_height": 0.0186,
+            "sample_count": 114,
+            "coverage": [
+              0.07,
+              1.2
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.005": {
+          "label": "acceptance_closed_0.005",
+          "sampling": {
+            "count": 227,
+            "first": 0.07,
+            "last": 1.2,
+            "domain_start": 0.07,
+            "domain_stop": 1.2,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.005,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.006,
+            "radial_rms": 0.0042,
+            "radial_p95": 0.0058,
+            "worst_z": 0.845,
+            "rim_height": 0.0,
+            "key_height": 0.0186,
+            "sample_count": 227,
+            "coverage": [
+              0.07,
+              1.2
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.001": {
+          "label": "acceptance_closed_0.001",
+          "sampling": {
+            "count": 1131,
+            "first": 0.07,
+            "last": 1.2,
+            "domain_start": 0.07,
+            "domain_stop": 1.2,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.001,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.006,
+            "radial_rms": 0.0042,
+            "radial_p95": 0.0058,
+            "worst_z": 0.843,
+            "rim_height": 0.0,
+            "key_height": 0.0187,
+            "sample_count": 1131,
+            "coverage": [
+              0.07,
+              1.2
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        }
+      },
+      "substep": {
+        "fixed": {
+          "fixed_0.02": {
+            "sample_count": 58,
+            "radial_max": 0.006,
+            "radial_rms": 0.0041,
+            "radial_p95": 0.0058,
+            "worst_z": 0.85,
+            "worst_error": 0.006,
+            "evaluations": 58,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.02,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.02,
+              "sampled_max_m": 0.006,
+              "reference_max_m": 0.006,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.01": {
+            "sample_count": 114,
+            "radial_max": 0.006,
+            "radial_rms": 0.0042,
+            "radial_p95": 0.0058,
+            "worst_z": 0.85,
+            "worst_error": 0.006,
+            "evaluations": 114,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.01,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.01,
+              "sampled_max_m": 0.006,
+              "reference_max_m": 0.006,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.005": {
+            "sample_count": 227,
+            "radial_max": 0.006,
+            "radial_rms": 0.0042,
+            "radial_p95": 0.0058,
+            "worst_z": 0.85,
+            "worst_error": 0.006,
+            "evaluations": 227,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.005,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.005,
+              "sampled_max_m": 0.006,
+              "reference_max_m": 0.006,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.001": {
+            "sample_count": 1131,
+            "radial_max": 0.006,
+            "radial_rms": 0.0042,
+            "radial_p95": 0.0058,
+            "worst_z": 0.849,
+            "worst_error": 0.006,
+            "evaluations": 1131,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": true,
+              "max_gap_m": 0.001,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.001,
+              "sampled_max_m": 0.006,
+              "reference_max_m": 0.006,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": true
+            }
+          }
+        },
+        "local_adaptive": {
+          "sample_count": 58,
+          "radial_max": 0.006,
+          "radial_rms": 0.0041,
+          "radial_p95": 0.0058,
+          "worst_z": 0.8432,
+          "worst_error": 0.006,
+          "evaluations": 115,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": false,
+            "max_gap_m": 0.019825,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.019824,
+            "sampled_max_m": 0.006,
+            "reference_max_m": 0.006,
+            "peak_missed_m": 0.0,
+            "peak_consistent": true,
+            "feature_coverage_verified": false
+          }
+        },
+        "curvature_residual": {
+          "sample_count": 256,
+          "radial_max": 0.006,
+          "radial_rms": 0.005,
+          "radial_p95": 0.0059,
+          "worst_z": 0.85,
+          "worst_error": 0.006,
+          "evaluations": 511,
+          "seed_count": 59,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": true,
+            "max_gap_m": 0.02,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.0025,
+            "sampled_max_m": 0.006,
+            "reference_max_m": 0.006,
+            "peak_missed_m": 0.0,
+            "peak_consistent": true,
+            "feature_coverage_verified": true
+          }
+        }
+      },
+      "reference_0.001_closed": {
+        "metrics": {
+          "sample_count": 1131,
+          "radial_max": 0.006,
+          "radial_rms": 0.0042,
+          "radial_p95": 0.0058,
+          "worst_z": 0.849,
+          "worst_error": 0.006
+        },
+        "evaluations": 1131
+      },
+      "status": {
+        "sampled_pass": true,
+        "refined_pass": true,
+        "feature_coverage_verified": true,
+        "pressure_0.005_pass": true,
+        "pressure_0.001_pass": true
+      }
+    },
+    "blind_upper_waist": {
+      "shape": "blind_upper_waist",
+      "feature_kind": "waist",
+      "ring_count": 13,
+      "baseline_source": "blind_round6_evidence.json::blind_upper_waist",
+      "geometry_check": "OK",
+      "check_tail": [
+        "35 steps; 207 pause points; geometry OK"
+      ],
+      "source": "blind_round6_evidence.json::blind_upper_waist",
+      "contracts": {
+        "production_open_0.03": {
+          "label": "production_open_0.03",
+          "sampling": {
+            "count": 43,
+            "first": 0.07,
+            "last": 1.33,
+            "domain_start": 0.07,
+            "domain_stop": 1.355,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.025,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0056,
+            "radial_rms": 0.0019,
+            "radial_p95": 0.0039,
+            "worst_z": 0.07,
+            "rim_height": 0.0,
+            "key_height": 0.004,
+            "sample_count": 43,
+            "coverage": [
+              0.07,
+              1.33
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_closed_0.03": {
+          "label": "production_closed_0.03",
+          "sampling": {
+            "count": 44,
+            "first": 0.07,
+            "last": 1.355,
+            "domain_start": 0.07,
+            "domain_stop": 1.355,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0056,
+            "radial_rms": 0.0019,
+            "radial_p95": 0.0038,
+            "worst_z": 0.07,
+            "rim_height": 0.0,
+            "key_height": 0.004,
+            "sample_count": 44,
+            "coverage": [
+              0.07,
+              1.355
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_prototype_matches_open": true,
+        "acceptance_open_0.01": {
+          "label": "acceptance_open_0.01",
+          "sampling": {
+            "count": 128,
+            "first": 0.07,
+            "last": 1.34,
+            "domain_start": 0.07,
+            "domain_stop": 1.35,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.01,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0056,
+            "radial_rms": 0.0019,
+            "radial_p95": 0.0036,
+            "worst_z": 0.07,
+            "rim_height": 0.0,
+            "key_height": 0.014,
+            "sample_count": 128,
+            "coverage": [
+              0.07,
+              1.34
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.01": {
+          "label": "acceptance_closed_0.01",
+          "sampling": {
+            "count": 129,
+            "first": 0.07,
+            "last": 1.35,
+            "domain_start": 0.07,
+            "domain_stop": 1.35,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0056,
+            "radial_rms": 0.0019,
+            "radial_p95": 0.0036,
+            "worst_z": 0.07,
+            "rim_height": 0.0,
+            "key_height": 0.014,
+            "sample_count": 129,
+            "coverage": [
+              0.07,
+              1.35
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.005": {
+          "label": "acceptance_closed_0.005",
+          "sampling": {
+            "count": 257,
+            "first": 0.07,
+            "last": 1.35,
+            "domain_start": 0.07,
+            "domain_stop": 1.35,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.005,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0056,
+            "radial_rms": 0.0018,
+            "radial_p95": 0.0037,
+            "worst_z": 0.07,
+            "rim_height": 0.0,
+            "key_height": 0.014,
+            "sample_count": 257,
+            "coverage": [
+              0.07,
+              1.35
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.001": {
+          "label": "acceptance_closed_0.001",
+          "sampling": {
+            "count": 1281,
+            "first": 0.07,
+            "last": 1.35,
+            "domain_start": 0.07,
+            "domain_stop": 1.35,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.001,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0056,
+            "radial_rms": 0.0018,
+            "radial_p95": 0.0037,
+            "worst_z": 0.07,
+            "rim_height": 0.0,
+            "key_height": 0.014,
+            "sample_count": 1281,
+            "coverage": [
+              0.07,
+              1.35
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        }
+      },
+      "substep": {
+        "fixed": {
+          "fixed_0.02": {
+            "sample_count": 65,
+            "radial_max": 0.0056,
+            "radial_rms": 0.0019,
+            "radial_p95": 0.0034,
+            "worst_z": 0.07,
+            "worst_error": -0.0056,
+            "evaluations": 65,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.02,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.0,
+              "sampled_max_m": 0.0056,
+              "reference_max_m": 0.0056,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.01": {
+            "sample_count": 129,
+            "radial_max": 0.0056,
+            "radial_rms": 0.0019,
+            "radial_p95": 0.0036,
+            "worst_z": 0.07,
+            "worst_error": -0.0056,
+            "evaluations": 129,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.01,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.0,
+              "sampled_max_m": 0.0056,
+              "reference_max_m": 0.0056,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.005": {
+            "sample_count": 257,
+            "radial_max": 0.0056,
+            "radial_rms": 0.0018,
+            "radial_p95": 0.0037,
+            "worst_z": 0.07,
+            "worst_error": -0.0056,
+            "evaluations": 257,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.005,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.0,
+              "sampled_max_m": 0.0056,
+              "reference_max_m": 0.0056,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.001": {
+            "sample_count": 1281,
+            "radial_max": 0.0056,
+            "radial_rms": 0.0018,
+            "radial_p95": 0.0037,
+            "worst_z": 0.07,
+            "worst_error": -0.0056,
+            "evaluations": 1281,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": true,
+              "max_gap_m": 0.001,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.0,
+              "sampled_max_m": 0.0056,
+              "reference_max_m": 0.0056,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": true
+            }
+          }
+        },
+        "local_adaptive": {
+          "sample_count": 68,
+          "radial_max": 0.0056,
+          "radial_rms": 0.0019,
+          "radial_p95": 0.0034,
+          "worst_z": 0.07,
+          "worst_error": -0.0056,
+          "evaluations": 135,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": false,
+            "max_gap_m": 0.02,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.0,
+            "sampled_max_m": 0.0056,
+            "reference_max_m": 0.0056,
+            "peak_missed_m": 0.0,
+            "peak_consistent": true,
+            "feature_coverage_verified": false
+          }
+        },
+        "curvature_residual": {
+          "sample_count": 88,
+          "radial_max": 0.0056,
+          "radial_rms": 0.0026,
+          "radial_p95": 0.0044,
+          "worst_z": 0.07,
+          "worst_error": -0.0056,
+          "evaluations": 175,
+          "seed_count": 66,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": true,
+            "max_gap_m": 0.02,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.0,
+            "sampled_max_m": 0.0056,
+            "reference_max_m": 0.0056,
+            "peak_missed_m": 0.0,
+            "peak_consistent": true,
+            "feature_coverage_verified": true
+          }
+        }
+      },
+      "reference_0.001_closed": {
+        "metrics": {
+          "sample_count": 1281,
+          "radial_max": 0.0056,
+          "radial_rms": 0.0018,
+          "radial_p95": 0.0037,
+          "worst_z": 0.07,
+          "worst_error": -0.0056
+        },
+        "evaluations": 1281
+      },
+      "status": {
+        "sampled_pass": true,
+        "refined_pass": true,
+        "feature_coverage_verified": true,
+        "pressure_0.005_pass": true,
+        "pressure_0.001_pass": true
+      }
+    },
+    "blind_wide_bulge": {
+      "shape": "blind_wide_bulge",
+      "feature_kind": "bulge",
+      "ring_count": 15,
+      "baseline_source": "blind_round7_evidence.json::C:blind_wide_bulge",
+      "geometry_check": "OK",
+      "check_tail": [
+        "39 steps; 235 pause points; geometry OK"
+      ],
+      "source": "blind_round7_evidence.json::C:blind_wide_bulge",
+      "contracts": {
+        "production_open_0.03": {
+          "label": "production_open_0.03",
+          "sampling": {
+            "count": 25,
+            "first": 0.07,
+            "last": 0.79,
+            "domain_start": 0.07,
+            "domain_stop": 0.805,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.015,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0067,
+            "radial_rms": 0.0026,
+            "radial_p95": 0.0047,
+            "worst_z": 0.07,
+            "rim_height": 0.0036,
+            "key_height": 0.005,
+            "sample_count": 25,
+            "coverage": [
+              0.07,
+              0.79
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_closed_0.03": {
+          "label": "production_closed_0.03",
+          "sampling": {
+            "count": 26,
+            "first": 0.07,
+            "last": 0.805,
+            "domain_start": 0.07,
+            "domain_stop": 0.805,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0067,
+            "radial_rms": 0.0026,
+            "radial_p95": 0.0046,
+            "worst_z": 0.07,
+            "rim_height": 0.0036,
+            "key_height": 0.005,
+            "sample_count": 26,
+            "coverage": [
+              0.07,
+              0.805
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_prototype_matches_open": true,
+        "acceptance_open_0.01": {
+          "label": "acceptance_open_0.01",
+          "sampling": {
+            "count": 73,
+            "first": 0.07,
+            "last": 0.79,
+            "domain_start": 0.07,
+            "domain_stop": 0.8,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.01,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.007,
+            "radial_rms": 0.0027,
+            "radial_p95": 0.0053,
+            "worst_z": 0.08,
+            "rim_height": 0.0036,
+            "key_height": 0.0,
+            "sample_count": 73,
+            "coverage": [
+              0.07,
+              0.79
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.01": {
+          "label": "acceptance_closed_0.01",
+          "sampling": {
+            "count": 74,
+            "first": 0.07,
+            "last": 0.8,
+            "domain_start": 0.07,
+            "domain_stop": 0.8,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.007,
+            "radial_rms": 0.0027,
+            "radial_p95": 0.0055,
+            "worst_z": 0.08,
+            "rim_height": 0.0036,
+            "key_height": 0.0,
+            "sample_count": 74,
+            "coverage": [
+              0.07,
+              0.8
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.005": {
+          "label": "acceptance_closed_0.005",
+          "sampling": {
+            "count": 147,
+            "first": 0.07,
+            "last": 0.8,
+            "domain_start": 0.07,
+            "domain_stop": 0.8,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.005,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0071,
+            "radial_rms": 0.0027,
+            "radial_p95": 0.0053,
+            "worst_z": 0.075,
+            "rim_height": 0.0036,
+            "key_height": 0.0,
+            "sample_count": 147,
+            "coverage": [
+              0.07,
+              0.8
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.001": {
+          "label": "acceptance_closed_0.001",
+          "sampling": {
+            "count": 731,
+            "first": 0.07,
+            "last": 0.8,
+            "domain_start": 0.07,
+            "domain_stop": 0.8,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.001,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0071,
+            "radial_rms": 0.0027,
+            "radial_p95": 0.0054,
+            "worst_z": 0.074,
+            "rim_height": 0.0036,
+            "key_height": 0.001,
+            "sample_count": 731,
+            "coverage": [
+              0.07,
+              0.8
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        }
+      },
+      "substep": {
+        "fixed": {
+          "fixed_0.02": {
+            "sample_count": 38,
+            "radial_max": 0.0067,
+            "radial_rms": 0.0029,
+            "radial_p95": 0.0058,
+            "worst_z": 0.07,
+            "worst_error": 0.0067,
+            "evaluations": 38,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.02,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.0,
+              "sampled_max_m": 0.0067,
+              "reference_max_m": 0.0071,
+              "peak_missed_m": 0.0004,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.01": {
+            "sample_count": 74,
+            "radial_max": 0.007,
+            "radial_rms": 0.0027,
+            "radial_p95": 0.0056,
+            "worst_z": 0.08,
+            "worst_error": 0.007,
+            "evaluations": 74,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": true,
+              "max_gap_m": 0.01,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.01,
+              "sampled_max_m": 0.007,
+              "reference_max_m": 0.0071,
+              "peak_missed_m": 0.0001,
+              "peak_consistent": true,
+              "feature_coverage_verified": true
+            }
+          },
+          "fixed_0.005": {
+            "sample_count": 147,
+            "radial_max": 0.0071,
+            "radial_rms": 0.0027,
+            "radial_p95": 0.0053,
+            "worst_z": 0.075,
+            "worst_error": 0.0071,
+            "evaluations": 147,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": true,
+              "max_gap_m": 0.005,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.005,
+              "sampled_max_m": 0.0071,
+              "reference_max_m": 0.0071,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": true
+            }
+          },
+          "fixed_0.001": {
+            "sample_count": 731,
+            "radial_max": 0.0071,
+            "radial_rms": 0.0027,
+            "radial_p95": 0.0054,
+            "worst_z": 0.076,
+            "worst_error": 0.0071,
+            "evaluations": 731,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": true,
+              "max_gap_m": 0.001,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.001,
+              "sampled_max_m": 0.0071,
+              "reference_max_m": 0.0071,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": true
+            }
+          }
+        },
+        "local_adaptive": {
+          "sample_count": 62,
+          "radial_max": 0.0067,
+          "radial_rms": 0.003,
+          "radial_p95": 0.0055,
+          "worst_z": 0.07,
+          "worst_error": 0.0067,
+          "evaluations": 123,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": false,
+            "max_gap_m": 0.01973,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.0,
+            "sampled_max_m": 0.0067,
+            "reference_max_m": 0.0071,
+            "peak_missed_m": 0.0004,
+            "peak_consistent": true,
+            "feature_coverage_verified": false
+          }
+        },
+        "curvature_residual": {
+          "sample_count": 81,
+          "radial_max": 0.0071,
+          "radial_rms": 0.0037,
+          "radial_p95": 0.0064,
+          "worst_z": 0.0745,
+          "worst_error": 0.0071,
+          "evaluations": 159,
+          "seed_count": 55,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": true,
+            "max_gap_m": 0.02,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.004495,
+            "sampled_max_m": 0.0071,
+            "reference_max_m": 0.0071,
+            "peak_missed_m": 0.0,
+            "peak_consistent": true,
+            "feature_coverage_verified": true
+          }
+        }
+      },
+      "reference_0.001_closed": {
+        "metrics": {
+          "sample_count": 731,
+          "radial_max": 0.0071,
+          "radial_rms": 0.0027,
+          "radial_p95": 0.0054,
+          "worst_z": 0.076,
+          "worst_error": 0.0071
+        },
+        "evaluations": 731
+      },
+      "status": {
+        "sampled_pass": true,
+        "refined_pass": true,
+        "feature_coverage_verified": true,
+        "pressure_0.005_pass": true,
+        "pressure_0.001_pass": true
+      }
+    },
+    "drum_vessel": {
+      "shape": "drum_vessel",
+      "feature_kind": "bulge",
+      "ring_count": 13,
+      "baseline_source": "feedback_evidence.json::C:drum_vessel",
+      "geometry_check": "OK",
+      "check_tail": [
+        "35 steps; 206 pause points; geometry OK"
+      ],
+      "source": "feedback_evidence.json::C:drum_vessel",
+      "contracts": {
+        "production_open_0.03": {
+          "label": "production_open_0.03",
+          "sampling": {
+            "count": 22,
+            "first": 0.07,
+            "last": 0.7,
+            "domain_start": 0.07,
+            "domain_stop": 0.725,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.025,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0064,
+            "radial_rms": 0.0032,
+            "radial_p95": 0.0054,
+            "worst_z": 0.55,
+            "rim_height": 0.0023,
+            "key_height": 0.01,
+            "sample_count": 22,
+            "coverage": [
+              0.07,
+              0.7
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_closed_0.03": {
+          "label": "production_closed_0.03",
+          "sampling": {
+            "count": 23,
+            "first": 0.07,
+            "last": 0.725,
+            "domain_start": 0.07,
+            "domain_stop": 0.725,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0064,
+            "radial_rms": 0.0031,
+            "radial_p95": 0.0054,
+            "worst_z": 0.55,
+            "rim_height": 0.0023,
+            "key_height": 0.01,
+            "sample_count": 23,
+            "coverage": [
+              0.07,
+              0.725
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_prototype_matches_open": true,
+        "acceptance_open_0.01": {
+          "label": "acceptance_open_0.01",
+          "sampling": {
+            "count": 65,
+            "first": 0.07,
+            "last": 0.71,
+            "domain_start": 0.07,
+            "domain_stop": 0.72,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.01,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0064,
+            "radial_rms": 0.003,
+            "radial_p95": 0.0048,
+            "worst_z": 0.55,
+            "rim_height": 0.0023,
+            "key_height": 0.005,
+            "sample_count": 65,
+            "coverage": [
+              0.07,
+              0.71
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.01": {
+          "label": "acceptance_closed_0.01",
+          "sampling": {
+            "count": 66,
+            "first": 0.07,
+            "last": 0.72,
+            "domain_start": 0.07,
+            "domain_stop": 0.72,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0064,
+            "radial_rms": 0.003,
+            "radial_p95": 0.0048,
+            "worst_z": 0.55,
+            "rim_height": 0.0023,
+            "key_height": 0.005,
+            "sample_count": 66,
+            "coverage": [
+              0.07,
+              0.72
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.005": {
+          "label": "acceptance_closed_0.005",
+          "sampling": {
+            "count": 131,
+            "first": 0.07,
+            "last": 0.72,
+            "domain_start": 0.07,
+            "domain_stop": 0.72,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.005,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0064,
+            "radial_rms": 0.003,
+            "radial_p95": 0.0047,
+            "worst_z": 0.55,
+            "rim_height": 0.0023,
+            "key_height": 0.005,
+            "sample_count": 131,
+            "coverage": [
+              0.07,
+              0.72
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.001": {
+          "label": "acceptance_closed_0.001",
+          "sampling": {
+            "count": 651,
+            "first": 0.07,
+            "last": 0.72,
+            "domain_start": 0.07,
+            "domain_stop": 0.72,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.001,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0065,
+            "radial_rms": 0.003,
+            "radial_p95": 0.0049,
+            "worst_z": 0.551,
+            "rim_height": 0.0023,
+            "key_height": 0.0055,
+            "sample_count": 651,
+            "coverage": [
+              0.07,
+              0.72
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        }
+      },
+      "substep": {
+        "fixed": {
+          "fixed_0.02": {
+            "sample_count": 34,
+            "radial_max": 0.0064,
+            "radial_rms": 0.003,
+            "radial_p95": 0.0046,
+            "worst_z": 0.55,
+            "worst_error": -0.0064,
+            "evaluations": 34,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.02,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.02,
+              "sampled_max_m": 0.0064,
+              "reference_max_m": 0.0065,
+              "peak_missed_m": 0.0001,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.01": {
+            "sample_count": 66,
+            "radial_max": 0.0064,
+            "radial_rms": 0.003,
+            "radial_p95": 0.0048,
+            "worst_z": 0.55,
+            "worst_error": -0.0064,
+            "evaluations": 66,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": true,
+              "max_gap_m": 0.01,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.01,
+              "sampled_max_m": 0.0064,
+              "reference_max_m": 0.0065,
+              "peak_missed_m": 0.0001,
+              "peak_consistent": true,
+              "feature_coverage_verified": true
+            }
+          },
+          "fixed_0.005": {
+            "sample_count": 131,
+            "radial_max": 0.0064,
+            "radial_rms": 0.003,
+            "radial_p95": 0.0047,
+            "worst_z": 0.555,
+            "worst_error": -0.0064,
+            "evaluations": 131,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": true,
+              "max_gap_m": 0.005,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.005,
+              "sampled_max_m": 0.0064,
+              "reference_max_m": 0.0065,
+              "peak_missed_m": 0.0001,
+              "peak_consistent": true,
+              "feature_coverage_verified": true
+            }
+          },
+          "fixed_0.001": {
+            "sample_count": 651,
+            "radial_max": 0.0065,
+            "radial_rms": 0.003,
+            "radial_p95": 0.0049,
+            "worst_z": 0.553,
+            "worst_error": -0.0065,
+            "evaluations": 651,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": true,
+              "max_gap_m": 0.001,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.001,
+              "sampled_max_m": 0.0065,
+              "reference_max_m": 0.0065,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": true
+            }
+          }
+        },
+        "local_adaptive": {
+          "sample_count": 47,
+          "radial_max": 0.0055,
+          "radial_rms": 0.0028,
+          "radial_p95": 0.0048,
+          "worst_z": 0.07,
+          "worst_error": 0.0055,
+          "evaluations": 93,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": false,
+            "max_gap_m": 0.019697,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.0,
+            "sampled_max_m": 0.0055,
+            "reference_max_m": 0.0065,
+            "peak_missed_m": 0.001,
+            "peak_consistent": false,
+            "feature_coverage_verified": false
+          }
+        },
+        "curvature_residual": {
+          "sample_count": 71,
+          "radial_max": 0.0065,
+          "radial_rms": 0.0035,
+          "radial_p95": 0.0057,
+          "worst_z": 0.5544,
+          "worst_error": -0.0065,
+          "evaluations": 141,
+          "seed_count": 46,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": true,
+            "max_gap_m": 0.02,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.004177,
+            "sampled_max_m": 0.0065,
+            "reference_max_m": 0.0065,
+            "peak_missed_m": 0.0,
+            "peak_consistent": true,
+            "feature_coverage_verified": true
+          }
+        }
+      },
+      "reference_0.001_closed": {
+        "metrics": {
+          "sample_count": 651,
+          "radial_max": 0.0065,
+          "radial_rms": 0.003,
+          "radial_p95": 0.0049,
+          "worst_z": 0.553,
+          "worst_error": -0.0065
+        },
+        "evaluations": 651
+      },
+      "status": {
+        "sampled_pass": true,
+        "refined_pass": true,
+        "feature_coverage_verified": true,
+        "pressure_0.005_pass": true,
+        "pressure_0.001_pass": true
+      }
+    },
+    "hourglass_vase": {
+      "shape": "hourglass_vase",
+      "feature_kind": "waist",
+      "ring_count": 14,
+      "baseline_source": "feedback_evidence.json::C:hourglass_vase",
+      "geometry_check": "OK",
+      "check_tail": [
+        "37 steps; 221 pause points; geometry OK"
+      ],
+      "source": "feedback_evidence.json::C:hourglass_vase",
+      "contracts": {
+        "production_open_0.03": {
+          "label": "production_open_0.03",
+          "sampling": {
+            "count": 38,
+            "first": 0.07,
+            "last": 1.18,
+            "domain_start": 0.07,
+            "domain_stop": 1.205,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.025,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0044,
+            "radial_rms": 0.0026,
+            "radial_p95": 0.0042,
+            "worst_z": 0.31,
+            "rim_height": 0.0,
+            "key_height": 0.01,
+            "sample_count": 38,
+            "coverage": [
+              0.07,
+              1.18
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_closed_0.03": {
+          "label": "production_closed_0.03",
+          "sampling": {
+            "count": 39,
+            "first": 0.07,
+            "last": 1.205,
+            "domain_start": 0.07,
+            "domain_stop": 1.205,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0044,
+            "radial_rms": 0.0026,
+            "radial_p95": 0.0042,
+            "worst_z": 0.31,
+            "rim_height": 0.0,
+            "key_height": 0.01,
+            "sample_count": 39,
+            "coverage": [
+              0.07,
+              1.205
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_prototype_matches_open": true,
+        "acceptance_open_0.01": {
+          "label": "acceptance_open_0.01",
+          "sampling": {
+            "count": 113,
+            "first": 0.07,
+            "last": 1.19,
+            "domain_start": 0.07,
+            "domain_stop": 1.2,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.01,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0045,
+            "radial_rms": 0.0026,
+            "radial_p95": 0.0042,
+            "worst_z": 0.36,
+            "rim_height": 0.0,
+            "key_height": 0.0,
+            "sample_count": 113,
+            "coverage": [
+              0.07,
+              1.19
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.01": {
+          "label": "acceptance_closed_0.01",
+          "sampling": {
+            "count": 114,
+            "first": 0.07,
+            "last": 1.2,
+            "domain_start": 0.07,
+            "domain_stop": 1.2,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0045,
+            "radial_rms": 0.0026,
+            "radial_p95": 0.0042,
+            "worst_z": 0.36,
+            "rim_height": 0.0,
+            "key_height": 0.0,
+            "sample_count": 114,
+            "coverage": [
+              0.07,
+              1.2
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.005": {
+          "label": "acceptance_closed_0.005",
+          "sampling": {
+            "count": 227,
+            "first": 0.07,
+            "last": 1.2,
+            "domain_start": 0.07,
+            "domain_stop": 1.2,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.005,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0045,
+            "radial_rms": 0.0026,
+            "radial_p95": 0.0042,
+            "worst_z": 0.355,
+            "rim_height": 0.0,
+            "key_height": 0.0,
+            "sample_count": 227,
+            "coverage": [
+              0.07,
+              1.2
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.001": {
+          "label": "acceptance_closed_0.001",
+          "sampling": {
+            "count": 1131,
+            "first": 0.07,
+            "last": 1.2,
+            "domain_start": 0.07,
+            "domain_stop": 1.2,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.001,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0045,
+            "radial_rms": 0.0026,
+            "radial_p95": 0.0043,
+            "worst_z": 0.353,
+            "rim_height": 0.0,
+            "key_height": 0.0,
+            "sample_count": 1131,
+            "coverage": [
+              0.07,
+              1.2
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        }
+      },
+      "substep": {
+        "fixed": {
+          "fixed_0.02": {
+            "sample_count": 58,
+            "radial_max": 0.0044,
+            "radial_rms": 0.0026,
+            "radial_p95": 0.0043,
+            "worst_z": 0.31,
+            "worst_error": -0.0044,
+            "evaluations": 58,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.02,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.02,
+              "sampled_max_m": 0.0044,
+              "reference_max_m": 0.0045,
+              "peak_missed_m": 0.0001,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.01": {
+            "sample_count": 114,
+            "radial_max": 0.0045,
+            "radial_rms": 0.0026,
+            "radial_p95": 0.0042,
+            "worst_z": 0.36,
+            "worst_error": -0.0045,
+            "evaluations": 114,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": true,
+              "max_gap_m": 0.01,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.01,
+              "sampled_max_m": 0.0045,
+              "reference_max_m": 0.0045,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": true
+            }
+          },
+          "fixed_0.005": {
+            "sample_count": 227,
+            "radial_max": 0.0045,
+            "radial_rms": 0.0026,
+            "radial_p95": 0.0042,
+            "worst_z": 0.36,
+            "worst_error": -0.0045,
+            "evaluations": 227,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": true,
+              "max_gap_m": 0.005,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.005,
+              "sampled_max_m": 0.0045,
+              "reference_max_m": 0.0045,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": true
+            }
+          },
+          "fixed_0.001": {
+            "sample_count": 1131,
+            "radial_max": 0.0045,
+            "radial_rms": 0.0026,
+            "radial_p95": 0.0042,
+            "worst_z": 0.36,
+            "worst_error": -0.0045,
+            "evaluations": 1131,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": true,
+              "max_gap_m": 0.001,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.001,
+              "sampled_max_m": 0.0045,
+              "reference_max_m": 0.0045,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": true
+            }
+          }
+        },
+        "local_adaptive": {
+          "sample_count": 70,
+          "radial_max": 0.0045,
+          "radial_rms": 0.0025,
+          "radial_p95": 0.0042,
+          "worst_z": 0.3674,
+          "worst_error": -0.0045,
+          "evaluations": 139,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": true,
+            "max_gap_m": 0.019825,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.019825,
+            "sampled_max_m": 0.0045,
+            "reference_max_m": 0.0045,
+            "peak_missed_m": 0.0,
+            "peak_consistent": true,
+            "feature_coverage_verified": true
+          }
+        },
+        "curvature_residual": {
+          "sample_count": 112,
+          "radial_max": 0.0045,
+          "radial_rms": 0.0034,
+          "radial_p95": 0.0045,
+          "worst_z": 0.3596,
+          "worst_error": -0.0045,
+          "evaluations": 222,
+          "seed_count": 60,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": true,
+            "max_gap_m": 0.02,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.0025,
+            "sampled_max_m": 0.0045,
+            "reference_max_m": 0.0045,
+            "peak_missed_m": 0.0,
+            "peak_consistent": true,
+            "feature_coverage_verified": true
+          }
+        }
+      },
+      "reference_0.001_closed": {
+        "metrics": {
+          "sample_count": 1131,
+          "radial_max": 0.0045,
+          "radial_rms": 0.0026,
+          "radial_p95": 0.0042,
+          "worst_z": 0.36,
+          "worst_error": -0.0045
+        },
+        "evaluations": 1131
+      },
+      "status": {
+        "sampled_pass": true,
+        "refined_pass": true,
+        "feature_coverage_verified": true,
+        "pressure_0.005_pass": true,
+        "pressure_0.001_pass": true
+      }
+    },
+    "trumpet_lamp": {
+      "shape": "trumpet_lamp",
+      "feature_kind": "flare",
+      "ring_count": 7,
+      "baseline_source": "feedback_evidence.json::C:trumpet_lamp",
+      "geometry_check": "OK",
+      "check_tail": [
+        "23 steps; 117 pause points; geometry OK"
+      ],
+      "source": "feedback_evidence.json::C:trumpet_lamp",
+      "contracts": {
+        "production_open_0.03": {
+          "label": "production_open_0.03",
+          "sampling": {
+            "count": 27,
+            "first": 0.07,
+            "last": 0.85,
+            "domain_start": 0.07,
+            "domain_stop": 0.855,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.005,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0026,
+            "radial_rms": 0.0011,
+            "radial_p95": 0.0021,
+            "worst_z": 0.85,
+            "rim_height": 0.0,
+            "key_height": 0.0023,
+            "sample_count": 27,
+            "coverage": [
+              0.07,
+              0.85
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_closed_0.03": {
+          "label": "production_closed_0.03",
+          "sampling": {
+            "count": 28,
+            "first": 0.07,
+            "last": 0.855,
+            "domain_start": 0.07,
+            "domain_stop": 0.855,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.03,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0028,
+            "radial_rms": 0.0012,
+            "radial_p95": 0.0025,
+            "worst_z": 0.855,
+            "rim_height": 0.0,
+            "key_height": 0.0023,
+            "sample_count": 28,
+            "coverage": [
+              0.07,
+              0.855
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "production_prototype_matches_open": true,
+        "acceptance_open_0.01": {
+          "label": "acceptance_open_0.01",
+          "sampling": {
+            "count": 78,
+            "first": 0.07,
+            "last": 0.84,
+            "domain_start": 0.07,
+            "domain_stop": 0.85,
+            "covers_start": true,
+            "covers_stop": false,
+            "uncovered_tail_m": 0.01,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0023,
+            "radial_rms": 0.001,
+            "radial_p95": 0.002,
+            "worst_z": 0.71,
+            "rim_height": 0.0,
+            "key_height": 0.0026,
+            "sample_count": 78,
+            "coverage": [
+              0.07,
+              0.84
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.01": {
+          "label": "acceptance_closed_0.01",
+          "sampling": {
+            "count": 79,
+            "first": 0.07,
+            "last": 0.85,
+            "domain_start": 0.07,
+            "domain_stop": 0.85,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.01,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0026,
+            "radial_rms": 0.0011,
+            "radial_p95": 0.0022,
+            "worst_z": 0.85,
+            "rim_height": 0.0,
+            "key_height": 0.0026,
+            "sample_count": 79,
+            "coverage": [
+              0.07,
+              0.85
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.005": {
+          "label": "acceptance_closed_0.005",
+          "sampling": {
+            "count": 157,
+            "first": 0.07,
+            "last": 0.85,
+            "domain_start": 0.07,
+            "domain_stop": 0.85,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.005,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0026,
+            "radial_rms": 0.001,
+            "radial_p95": 0.0021,
+            "worst_z": 0.85,
+            "rim_height": 0.0,
+            "key_height": 0.0026,
+            "sample_count": 157,
+            "coverage": [
+              0.07,
+              0.85
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        },
+        "acceptance_closed_0.001": {
+          "label": "acceptance_closed_0.001",
+          "sampling": {
+            "count": 781,
+            "first": 0.07,
+            "last": 0.85,
+            "domain_start": 0.07,
+            "domain_stop": 0.85,
+            "covers_start": true,
+            "covers_stop": true,
+            "uncovered_tail_m": 0.0,
+            "max_gap_m": 0.001,
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "metrics": {
+            "radial_max": 0.0026,
+            "radial_rms": 0.001,
+            "radial_p95": 0.002,
+            "worst_z": 0.849,
+            "rim_height": 0.0,
+            "key_height": 0.0026,
+            "sample_count": 781,
+            "coverage": [
+              0.07,
+              0.85
+            ],
+            "p95_method": "numpy.percentile(linear)"
+          },
+          "budget": {
+            "hard_radial_met": true,
+            "hard_all_met": true
+          }
+        }
+      },
+      "substep": {
+        "fixed": {
+          "fixed_0.02": {
+            "sample_count": 40,
+            "radial_max": 0.0026,
+            "radial_rms": 0.0011,
+            "radial_p95": 0.0022,
+            "worst_z": 0.85,
+            "worst_error": -0.0026,
+            "evaluations": 40,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.02,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.02,
+              "sampled_max_m": 0.0026,
+              "reference_max_m": 0.0026,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.01": {
+            "sample_count": 79,
+            "radial_max": 0.0026,
+            "radial_rms": 0.0011,
+            "radial_p95": 0.0022,
+            "worst_z": 0.85,
+            "worst_error": -0.0026,
+            "evaluations": 79,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.01,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.01,
+              "sampled_max_m": 0.0026,
+              "reference_max_m": 0.0026,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.005": {
+            "sample_count": 157,
+            "radial_max": 0.0026,
+            "radial_rms": 0.001,
+            "radial_p95": 0.0021,
+            "worst_z": 0.85,
+            "worst_error": -0.0026,
+            "evaluations": 157,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": false,
+              "max_gap_m": 0.005,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.005,
+              "sampled_max_m": 0.0026,
+              "reference_max_m": 0.0026,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": false
+            }
+          },
+          "fixed_0.001": {
+            "sample_count": 781,
+            "radial_max": 0.0026,
+            "radial_rms": 0.001,
+            "radial_p95": 0.002,
+            "worst_z": 0.85,
+            "worst_error": -0.0026,
+            "evaluations": 781,
+            "certificate": {
+              "endpoints_covered": true,
+              "target_key_anchored": true,
+              "max_gap_m": 0.001,
+              "max_gap_within_base": true,
+              "worst_peak_bracket_m": 0.001,
+              "sampled_max_m": 0.0026,
+              "reference_max_m": 0.0026,
+              "peak_missed_m": 0.0,
+              "peak_consistent": true,
+              "feature_coverage_verified": true
+            }
+          }
+        },
+        "local_adaptive": {
+          "sample_count": 40,
+          "radial_max": 0.0026,
+          "radial_rms": 0.0011,
+          "radial_p95": 0.0022,
+          "worst_z": 0.85,
+          "worst_error": -0.0026,
+          "evaluations": 79,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": false,
+            "max_gap_m": 0.02,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.02,
+            "sampled_max_m": 0.0026,
+            "reference_max_m": 0.0026,
+            "peak_missed_m": 0.0,
+            "peak_consistent": true,
+            "feature_coverage_verified": false
+          }
+        },
+        "curvature_residual": {
+          "sample_count": 41,
+          "radial_max": 0.0026,
+          "radial_rms": 0.0011,
+          "radial_p95": 0.0022,
+          "worst_z": 0.85,
+          "worst_error": -0.0026,
+          "evaluations": 81,
+          "seed_count": 41,
+          "certificate": {
+            "endpoints_covered": true,
+            "target_key_anchored": true,
+            "max_gap_m": 0.02,
+            "max_gap_within_base": true,
+            "worst_peak_bracket_m": 0.02,
+            "sampled_max_m": 0.0026,
+            "reference_max_m": 0.0026,
+            "peak_missed_m": 0.0,
+            "peak_consistent": true,
+            "feature_coverage_verified": true
+          }
+        }
+      },
+      "reference_0.001_closed": {
+        "metrics": {
+          "sample_count": 781,
+          "radial_max": 0.0026,
+          "radial_rms": 0.001,
+          "radial_p95": 0.002,
+          "worst_z": 0.85,
+          "worst_error": -0.0026
+        },
+        "evaluations": 781
+      },
+      "status": {
+        "sampled_pass": true,
+        "refined_pass": true,
+        "feature_coverage_verified": true,
+        "pressure_0.005_pass": true,
+        "pressure_0.001_pass": true
+      }
+    }
+  }
+}
