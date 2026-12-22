@@ -1,10 +1,22 @@
 const canvas=document.querySelector('#model'), gl=canvas.getContext('webgl2',{antialias:true,alpha:true})
+const axesSvg=document.getElementById('viewAxes')
+const axesParts=axesSvg?['X','Y','Z'].map(k=>[k,axesSvg.querySelector('#axis'+k+'Line'),axesSvg.querySelector('#axis'+k+'Label')]).filter(p=>p[1]&&p[2]):[]
 let initialized=false
 function show(n,pose){
  initialized=true
  canvas.dataset.step=n
  if(!gl){document.querySelector('#help').textContent='请启用 WebGL 2 硬件加速';return}
  viewport.load(n,pose)
+}
+function drawAxes(s,c,g,t){
+ for(const [name,line,label] of axesParts){
+  const v=name==='X'?[1,0,0]:name==='Y'?[0,1,0]:[0,0,1]
+  const px=v[0]*c+v[1]*s
+  const py=-v[0]*s*t+v[1]*c*t+v[2]*g
+  const tipx=px*16,tipy=-py*16
+  line.setAttribute('x2',tipx.toFixed(2));line.setAttribute('y2',tipy.toFixed(2))
+  label.setAttribute('x',(px*24).toFixed(2));label.setAttribute('y',(-py*24).toFixed(2))
+ }
 }
 const viewport=gl&&(()=>{
  const [pieces,frames]=geometry
@@ -39,12 +51,22 @@ const viewport=gl&&(()=>{
  uniform float opacity;
  out vec4 color;
  void main(){
-  float light=1.;
+  vec3 lit=tint;
   if(solid){
    vec3 n=normalize(cross(dFdx(point),dFdy(point)));
-   light=.57+.4*max(dot(n,normalize(vec3(-.45,-.38,.83))),0.)+.09*abs(dot(n,eye));
+   vec3 v=normalize(eye);
+   if(dot(n,v)<0.)n=-n;
+   vec3 keyDir=normalize(vec3(-.42,-.46,.82));
+   vec3 fillDir=normalize(vec3(.5,-.16,.4));
+   vec3 rimDir=normalize(vec3(.58,.3,.5));
+   float key=max(dot(n,keyDir),0.);
+   float fill=max(dot(n,fillDir),0.);
+   float rim=pow(1.-max(dot(n,v),0.),2.4)*(.45+.55*max(dot(n,rimDir),0.));
+   float spec=pow(max(dot(reflect(-keyDir,n),v),0.),20.);
+   float light=.41+.43*key+.15*fill+.2*rim+.13*spec;
+   lit=tint*light+vec3(.11,.18,.2)*rim+vec3(.9,.97,1.)*spec*.07;
   }
-  color=vec4(light*tint,opacity);
+  color=vec4(lit,opacity);
  }`)
   gl.linkProgram(program)
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
@@ -69,7 +91,7 @@ const viewport=gl&&(()=>{
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffer)
   bound.index=buffer
  }
- let az,el,zoom,pan,frame,center,radius,batches=[],staticPart=null,plan=[],wire=false,solo=false
+ let az,el,zoom,pan,frame,center,radius,batches=[],staticPart=null,plan=[],grid=null,gridBuffer=null,wire=false,solo=false
  const stats={loads:0,cacheHits:0,builds:0,sceneBuilds:0,sceneHits:0,uploads:0,uploadBytes:0,
   uploadBytesMax:0,staticUploads:0,staticUploadBytes:0,dynamicUploads:0,dynamicUploadBytes:0,
   vertexUploads:0,vertexUploadBytes:0,indexUploads:0,indexUploadBytes:0,
@@ -172,6 +194,23 @@ const viewport=gl&&(()=>{
    stats.evictions++
   }
   return scene
+ }
+ function gridScene(lo,hi){
+  const span=Math.max(1e-6,hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])
+  const rough=span*3/12,mag=10**Math.floor(Math.log10(rough)),norm=rough/mag
+  const step=(norm<1.5?1:norm<3.5?2:norm<7.5?5:10)*mag
+  const half=step*Math.min(14,Math.max(3,Math.ceil(span*1.7/step)))
+  const cx=(lo[0]+hi[0])/2,cy=(lo[1]+hi[1])/2,z=lo[2]-span*.012,n=Math.round(half/step)
+  const data=[],px=cx,y=cy
+  for(let i=-n;i<=n;i++){
+   const off=i*step
+   data.push(px-half,y+off,z,px+half,y+off,z,px+off,y-half,z,px+off,y+half,z)
+  }
+  const verts=new Float32Array(data)
+  if(!gridBuffer)gridBuffer=gl.createBuffer()
+  useBuffer(gridBuffer)
+  gl.bufferData(gl.ARRAY_BUFFER,verts,gl.STATIC_DRAW)
+  return {buffer:gridBuffer,count:verts.length/3}
  }
  function sceneBuffer(scene){
   if(!scene.tri.length&&!scene.edge.length)return null
@@ -342,7 +381,7 @@ const viewport=gl&&(()=>{
   if(!manual)orient()
   wide=0
   if(!all.length){
-   buffered=null;center=null;batches=[];staticPart=null;plan=[]
+   buffered=null;center=null;batches=[];staticPart=null;plan=[];grid=null
    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
    btn('object').textContent='空场景'
    return
@@ -356,7 +395,7 @@ const viewport=gl&&(()=>{
    stats.cacheHits++
    center=buffered.center;radius=buffered.radius
    surface=buffered.surface;targets3d=buffered.targets3d
-   staticPart=buffered.staticPart;batches=buffered.batches;plan=buffered.plan
+   staticPart=buffered.staticPart;batches=buffered.batches;plan=buffered.plan;grid=buffered.grid
   }else{
    stats.builds++
    buffered=null
@@ -414,6 +453,7 @@ const viewport=gl&&(()=>{
    }
    center=lo.map((x,k)=>(x+hi[k])/2)
    radius=Math.max(.00001,Math.hypot(...hi.map((x,k)=>x-lo[k]))/2)
+   grid=gridScene(lo,hi)
    const start=new Array(10);let total=0
    for(let k=0;k<10;k++){start[k]=total;total+=counts[k]}
    let activeBuffer=null,indexType=null
@@ -453,7 +493,7 @@ const viewport=gl&&(()=>{
     if(batches[k][1])segs.push({buffer:activeBuffer,start:batches[k][0],count:batches[k][1],indexed:true,type:indexType})
     plan.push(segs)
    }
-   if(!gl.isContextLost())buffered={key,center,radius,surface,targets3d,staticPart,batches,plan}
+   if(!gl.isContextLost())buffered={key,center,radius,surface,targets3d,staticPart,batches,plan,grid}
   }
   depth=radius
   baseDepth=depth*2
@@ -467,6 +507,7 @@ const viewport=gl&&(()=>{
   if(canDraw())updateViewState()
   if(!canDraw()||!center||!canvas.clientWidth||!canvas.clientHeight)return
   const w=canvas.width,h=canvas.height,s=Math.sin(az),c=Math.cos(az),g=Math.cos(el),t=Math.sin(el)
+  drawAxes(s,c,g,t)
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
   gl.uniform3fv(loc('center'),center);gl.uniform2fv(loc('pan'),pan)
   gl.uniform3f(loc('r'),c,s,0);gl.uniform3f(loc('u'),-s*t,c*t,g);gl.uniform3f(loc('eye'),s*g,-c*g,t)
@@ -486,6 +527,15 @@ const viewport=gl&&(()=>{
      (1-py-(-x*s*t+y*c*t+z*g)*scale/h)*canvas.clientHeight/2,x*s*g-y*c*g+z*t]
    })
    assistView=exercise?null:view
+  }
+  if(grid&&grid.count){
+   gl.disable(gl.POLYGON_OFFSET_FILL)
+   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+   gl.depthMask(false)
+   gl.uniform1i(loc('solid'),0);gl.uniform3f(loc('tint'),.22,.35,.39);gl.uniform1f(loc('opacity'),.5)
+   useBuffer(grid.buffer);gl.drawArrays(gl.LINES,0,grid.count)
+   gl.depthMask(true);gl.disable(gl.BLEND)
+   gl.enable(gl.POLYGON_OFFSET_FILL)
   }
   const solidTris=(staticPart&&!staticPart.ghost&&staticPart.triLen>0)||batches.slice(0,3).some(b=>b[1])
   plan.forEach((segments,k)=>{

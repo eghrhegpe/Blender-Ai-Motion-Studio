@@ -45,6 +45,21 @@ class ScreenDedupeTests(unittest.TestCase):
         self.assertIn("#progress{margin-left:auto;font:1.2rem var(--font-mono);display:none}", self.css)
         self.assertIn("html.pref-no-key-hud #progress{display:inline}", self.css)
 
+    def test_synced_3d_has_studio_lighting_grid_and_axis_gizmo(self):
+        viewer = (ROOT / "engine" / "viewer.js").read_text(encoding="utf8")
+        for token in (
+            "float key=max(dot(n,keyDir),0.)",
+            "float rim=pow(1.-max(dot(n,v),0.),2.4)",
+            "function gridScene(lo,hi)",
+            "gl.drawArrays(gl.LINES,0,grid.count)",
+            "function drawAxes(s,c,g,t)",
+            "drawAxes(s,c,g,t)",
+        ):
+            self.assertIn(token, viewer, token)
+        shell = (ROOT / "engine" / "viewer_shell.py").read_text(encoding="utf8")
+        for ident in ("viewAxes", "axisXLine", "axisYLine", "axisZLine"):
+            self.assertIn(f'id="{ident}"', shell, ident)
+
     def test_idle_hud_does_not_repeat_3d_state_title(self):
         self.assertIn("metaEl.textContent='00 / '+String(list.length).padStart(2,'0')", self.keyhud)
         self.assertIn("titleEl.textContent='等待开始'", self.keyhud)

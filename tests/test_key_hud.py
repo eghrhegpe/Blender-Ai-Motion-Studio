@@ -43,8 +43,10 @@ class KeyHudTests(unittest.TestCase):
         self.assertLess(moves, aside)
         self.assertIn('<section id="keyHud"', doc[synced:controls])
         self.assertIn('class="pair">', doc[:hud])
-        for ident in ("keyHud", "keyHudMeta", "keyHudTitle", "keyHudRows"):
+        for ident in ("keyHud", "keyHudMeta", "keyHudChapter", "keyHudTitle", "keyHudRows"):
             self.assertIn(f'id="{ident}"', doc, ident)
+        self.assertIn('class="key-hud-top"', doc)
+        self.assertIn('id="viewAxes"', doc)
         self.assertNotIn("当前步骤只在底部步骤条", doc)
         rail = doc[aside:doc.index("</aside>")]
         self.assertEqual(rail.count('<span class="sr-only">'), 1)
@@ -88,8 +90,12 @@ class KeyHudTests(unittest.TestCase):
             "animation:hud-press", "@keyframes hud-press", "@keyframes hud-row-flash",
             "@media(prefers-reduced-motion:reduce)", "grid-template-columns:16px minmax(0,auto) minmax(0,1fr)",
             "--hud-progress", "grid-template-columns:minmax(0,2fr) minmax(0,1fr)",
+            ".key-hud-top{", ".key-hud-chapter{", ".view-axes{",
         ):
             self.assertIn(token, self.css, token)
+        self.assertIn("MOTION_LESSON_DATA?.chapters?.[source.chapter]", self.js)
+        self.assertIn("crumb=[lessonTitle,chapter]", self.js)
+        self.assertIn('chapters=[r["title"] for r in R]', self.page)
         self.assertIn("html.pref-no-hints #help,html.pref-no-hints .move-op em,html.pref-no-hints .hud-label{display:none}", self.css)
         self.assertIn("html.pref-no-key-hud .key-hud,html.pref-no-key-hud .move-keys{display:none}", self.css)
         self.assertIn("显示按键 HUD", presentation.toggle_inputs_html())

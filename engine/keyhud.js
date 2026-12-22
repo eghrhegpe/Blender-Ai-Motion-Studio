@@ -36,16 +36,21 @@ function updateKeyHud(index,timelineStep,cue,frame,ending){
  const cueIndex=timelineStep&&timelineStep.cues?lastAtMost(timelineStep.cues,frame-timelineStep.start,c=>c[0]):-1
  const cueText=cue?String(cue[1]??''):''
  const tokens=hudTokens(source)
- const signature=[index,cueIndex,cueText,ending?'1':'0',source.title,source.keys,tokens.hints.join('\u001f')].join('\u001e')
+ const lessonTitle=(document.getElementById('lessonTitle')?.textContent||'').trim()
+ const chapter=typeof source.chapter==='number'?String(window.MOTION_LESSON_DATA?.chapters?.[source.chapter]??''):String(source.chapter??'').trim()
+ const crumb=[lessonTitle,chapter].filter(Boolean).join(' / ')
+ const signature=[index,cueIndex,cueText,ending?'1':'0',source.title,source.keys,tokens.hints.join('\u001f'),crumb].join('\u001e')
  if(signature===hudLastSignature)return
  hudLastSignature=signature
  const metaEl=document.getElementById('keyHudMeta')
+ const chapterEl=document.getElementById('keyHudChapter')
  const titleEl=document.getElementById('keyHudTitle')
  const rowsEl=document.getElementById('keyHudRows')
  if(!titleEl||!rowsEl)return
  if(index<0||!button){
   box.style.setProperty('--hud-progress','0%')
   if(metaEl)metaEl.textContent='00 / '+String(list.length).padStart(2,'0')
+  if(chapterEl)chapterEl.textContent=lessonTitle
   titleEl.textContent='等待开始'
   rowsEl.innerHTML='<li class="hud-idle">从空场景开始后显示当前步骤按键</li>'
   box.setAttribute('aria-label','尚未开始，从空场景开始播放后显示当前步骤按键')
@@ -53,6 +58,7 @@ function updateKeyHud(index,timelineStep,cue,frame,ending){
  }
  box.style.setProperty('--hud-progress',Math.round((index+1)/Math.max(1,list.length)*100)+'%')
  if(metaEl)metaEl.textContent=String(index+1).padStart(2,'0')+' / '+String(list.length).padStart(2,'0')
+ if(chapterEl)chapterEl.textContent=crumb
  const title=String(source.title??'')
  titleEl.textContent=title
  let active=-1
