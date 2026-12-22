@@ -16,6 +16,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: warm-course-cache
+  cancel-in-progress: true
+
 jobs:
   warm:
     name: Warm Blender 5.2.5, Noto CJK and pip caches

@@ -722,8 +722,8 @@
     {
       "id": "lamp",
       "title": "蘑菇台灯",
-      "steps": 44,
-      "chapters": 4,
+      "steps": 48,
+      "chapters": 5,
       "declared": {
         "envelope": [
           "lesson",
@@ -744,6 +744,7 @@
           "lesson"
         ],
         "topology": [
+          "lesson",
           "structure"
         ],
         "self_intersection": [
@@ -770,7 +771,8 @@
           "modifier_stack",
           "placement",
           "ray_section",
-          "symmetry"
+          "symmetry",
+          "topology"
         ],
         "step": [],
         "judgment": [],

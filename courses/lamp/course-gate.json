@@ -1,0 +1,11 @@
+{
+  "gates": [
+    {
+      "test": "test_lamp_assembly.py",
+      "domain": "course-lamp-assembly",
+      "order": 100,
+      "scope": "course",
+      "depends_on": ["render-runtime"]
+    }
+  ]
+}

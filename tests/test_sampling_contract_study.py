@@ -41,17 +41,19 @@ class SamplingContractStudyTests(unittest.TestCase):
             self.assertEqual(len(entry["ring_z"]), len(entry["control_radii"]), name)
             self.assertTrue(entry["ring_z"] == sorted(entry["ring_z"]), name)
 
-    def test_prototype_matches_legacy_and_only_closed_variant_appends_stop(self):
+    def test_production_endpoint_contract_is_closed_and_keeps_legacy_open_grid(self):
         for name, surface in self.shapes.items():
             with self.subTest(shape=name):
-                legacy = surface.dense_samples()
-                self.assertEqual(self.s.prototype_dense_samples(surface, include_end=False), legacy)
-                self.assertLess(legacy[-1], surface.top - 0.015)
-                closed = self.s.prototype_dense_samples(surface, include_end=True)
-                self.assertAlmostEqual(closed[-1], surface.top - 0.015, places=4)
-                self.assertEqual(len(closed), len(legacy) + 1)
-                # production entry stays end-exclusive until contract upgrade is approved
-                self.assertLess(surface.dense_samples()[-1], surface.top - 0.015)
+                stop = surface.top - 0.015
+                production = surface.dense_samples()
+                self.assertAlmostEqual(production[-1], stop, places=4)
+                self.assertTrue(all(a < b for a, b in zip(production[:-1], production[1:])))
+                self.assertEqual(
+                    production,
+                    self.s.prototype_dense_samples(surface, include_end=True))
+                legacy = self.s.prototype_dense_samples(surface, include_end=False)
+                self.assertLess(legacy[-1], stop)
+                self.assertEqual(len(production), len(legacy) + 1)
 
     def test_sampling_metadata_marks_tail_blind_spot_and_closed_coverage(self):
         surface = self.shapes["drum_vessel"]
@@ -64,28 +66,119 @@ class SamplingContractStudyTests(unittest.TestCase):
         self.assertEqual(closed_meta["uncovered_tail_m"], 0.0)
         self.assertAlmostEqual(closed_meta["last"], stop, places=4)
 
-    def test_coverage_certificate_requires_endpoints_key_anchor_and_peak_consistency(self):
+    def test_coverage_certificate_is_symmetric_and_tracks_reference_peak(self):
         surface = self.shapes["drum_vessel"]
         start = surface.base_z + 0.05
         stop = surface.top - 0.02
-        ref = {"radial_max": 0.0065}
+        ref = {"radial_max": 0.0065, "worst_z": 0.556}
+        sampled = {"radial_max": 0.0064, "worst_z": 0.55}
         full = sorted(set(list(sample_zs(surface, 0.01, True)) + [round(surface.key_z, 4)]))
-        good = self.s.coverage_certificate(
-            surface, full, {"radial_max": 0.0064, "worst_z": 0.55}, ref)
+        good = self.s.coverage_certificate(surface, full, sampled, ref)
         self.assertTrue(good["feature_coverage_verified"])
+        self.assertEqual(good["reference_worst_z"], 0.556)
+        self.assertEqual(good["sampled_worst_z"], 0.55)
+        self.assertAlmostEqual(good["reference_peak_bracket_m"], 0.01, places=6)
+        self.assertAlmostEqual(good["peak_location_delta_m"], 0.006, places=4)
+        self.assertAlmostEqual(good["peak_value_delta_m"], 0.0001, places=4)
+        self.assertEqual(good["declared_min_feature_half_width_m"], 0.001)
+        self.assertIn("not a mathematical guarantee", good["coverage_scope"])
         missing_key = [z for z in full if abs(z - surface.key_z) > 0.0005]
-        bad_key = self.s.coverage_certificate(
-            surface, missing_key, {"radial_max": 0.0064, "worst_z": 0.55}, ref)
+        bad_key = self.s.coverage_certificate(surface, missing_key, sampled, ref)
         self.assertFalse(bad_key["target_key_anchored"])
         self.assertFalse(bad_key["feature_coverage_verified"])
         no_endpoint = [z for z in full if z < stop - 1e-4]
-        bad_end = self.s.coverage_certificate(
-            surface, no_endpoint, {"radial_max": 0.0064, "worst_z": 0.55}, ref)
+        bad_end = self.s.coverage_certificate(surface, no_endpoint, sampled, ref)
         self.assertFalse(bad_end["endpoints_covered"])
         missed = self.s.coverage_certificate(
             surface, full, {"radial_max": 0.0040, "worst_z": 0.55}, ref)
         self.assertFalse(missed["peak_consistent"])
         self.assertFalse(missed["feature_coverage_verified"])
+        # P1 counterfactual: sampled_max far above reference must also fail.
+        over = self.s.coverage_certificate(
+            surface, full, {"radial_max": 0.0100, "worst_z": 0.55}, ref)
+        self.assertFalse(over["peak_value_consistent"])
+        self.assertFalse(over["peak_consistent"])
+        self.assertFalse(over["feature_coverage_verified"])
+        self.assertAlmostEqual(over["peak_value_delta_m"], 0.0035, places=4)
+        self.assertAlmostEqual(over["peak_overestimate_m"], 0.0035, places=4)
+        # Missing reference location or a peak outside the domain fails closed.
+        no_location = self.s.coverage_certificate(
+            surface, full, sampled, {"radial_max": 0.0065})
+        self.assertFalse(no_location["peak_location_consistent"])
+        self.assertFalse(no_location["reference_peak_covered"])
+        self.assertFalse(no_location["feature_coverage_verified"])
+        outside = self.s.coverage_certificate(
+            surface, full, sampled, {"radial_max": 0.0065, "worst_z": stop + 0.05})
+        self.assertFalse(outside["reference_peak_covered"])
+        self.assertFalse(outside["feature_coverage_verified"])
+        # Too-wide bracket around the reference peak must also fail.
+        sparse = sorted(set([start, 0.55, stop] + [z for z in full if abs(z - surface.key_z) <= 0.0005]))
+        wide = self.s.coverage_certificate(surface, sparse, sampled, ref)
+        self.assertGreater(wide["reference_peak_bracket_m"], 0.02)
+        self.assertFalse(wide["reference_peak_covered"])
+        self.assertFalse(wide["feature_coverage_verified"])
+
+    def test_geometry_failure_gates_pass_flags_but_keeps_measurement_status(self):
+        contracts = {label: {"budget": {"hard_all_met": True}} for label in (
+            "production_closed_0.03", "acceptance_closed_0.01",
+            "acceptance_closed_0.005", "acceptance_closed_0.001")}
+        substep = {"curvature_residual": {
+            "certificate": {"feature_coverage_verified": True}}}
+        ok = self.s.compute_status(contracts, substep, "OK")
+        self.assertTrue(ok["geometry_verified"])
+        for key in ("sampled_pass", "refined_pass", "feature_coverage_verified",
+                    "pressure_0.005_pass", "pressure_0.001_pass"):
+            self.assertTrue(ok[key], key)
+        failed = self.s.compute_status(contracts, substep, "FAIL")
+        self.assertFalse(failed["geometry_verified"])
+        for key in ("sampled_pass", "refined_pass", "feature_coverage_verified",
+                    "pressure_0.005_pass", "pressure_0.001_pass"):
+            self.assertFalse(failed[key], key)
+        self.assertTrue(all(failed["measurement"].values()))
+        self.assertTrue(failed["measurement"]["production_budget_pass"])
+        self.assertTrue(failed["measurement"]["feature_certificate_pass"])
+        missing = self.s.compute_status(contracts, substep)
+        self.assertFalse(missing["geometry_verified"])
+        self.assertFalse(missing["sampled_pass"])
+        self.assertTrue(missing["measurement"]["production_budget_pass"])
+
+    def test_provenance_identity_invalidates_stale_resume(self):
+        prov = self.s.compute_provenance(
+            self.cases, "/nonexistent/blender", blender_version_str="Blender test 9.9")
+        self.assertEqual(prov["study_schema"], 2)
+        for key in ("source_hashes", "planner_hash", "measurement_hash",
+                    "blender_version", "sampling_config_hash"):
+            self.assertIn(key, prov)
+        self.assertEqual(len(prov["planner_hash"]), 64)
+        self.assertEqual(len(prov["measurement_hash"]), 64)
+        self.assertEqual(len(prov["sampling_config_hash"]), 64)
+        sources = prov["source_hashes"]
+        for required in (
+            "courses/lathe_intent/variants/sampling_contract_study.py",
+            "courses/lathe_intent/variants/lathe_intent.py",
+            "courses/lathe_intent/variants/expressiveness_shared.py",
+            "courses/goblet/variants/plan_vessel.py",
+            "courses/goblet/variants/measure_contracts.py",
+            "engine/check.py", "engine/export.py",
+        ):
+            self.assertIn(required, sources)
+            self.assertEqual(len(sources[required]), 64)
+        self.assertTrue(any(k.startswith("courses/lathe_intent/intent_") for k in sources))
+        self.assertTrue(any(k.endswith("evidence.json") for k in sources))
+        prev = {"geometry_check": "OK", "status": {}, "provenance": prov}
+        self.assertTrue(self.s.resume_allowed(prev, prov))
+        self.assertFalse(self.s.resume_allowed(
+            {"geometry_check": "FAIL", "status": {}, "provenance": prov}, prov))
+        self.assertFalse(self.s.resume_allowed(
+            {"geometry_check": "OK", "status": {}}, prov))
+        changed = dict(prov)
+        changed["source_hashes"] = dict(prov["source_hashes"])
+        changed["source_hashes"]["courses/lathe_intent/variants/lathe_intent.py"] = "0" * 64
+        self.assertFalse(self.s.resume_allowed(prev, changed))
+        changed_blender = dict(prov, blender_version="Blender other")
+        self.assertFalse(self.s.resume_allowed(prev, changed_blender))
+        self.assertEqual(prov, self.s.compute_provenance(
+            self.cases, "/nonexistent/blender", blender_version_str="Blender test 9.9"))
 
     def test_synthetic_substep_study_exposes_fixed_grid_limits(self):
         study = self.s.synthetic_extremum_study()
@@ -101,15 +194,45 @@ class SamplingContractStudyTests(unittest.TestCase):
     def test_real_nine_shape_evidence_records_three_level_statuses(self):
         path = VARIANTS / "sampling_contract_study_evidence.json"
         doc = json.loads(path.read_text(encoding="utf-8"))
+        meta = doc["meta"]
+        self.assertEqual(meta["study_schema"], 2)
+        provenance = meta["provenance"]
+        self.assertEqual(provenance["study_schema"], 2)
+        self.assertEqual(len(provenance["planner_hash"]), 64)
+        self.assertEqual(len(provenance["measurement_hash"]), 64)
+        self.assertEqual(len(provenance["sampling_config_hash"]), 64)
+        self.assertIn("Blender", provenance["blender_version"])
+        self.assertEqual(meta["min_declared_feature_half_width_m"], 0.001)
         shapes = doc["shapes"]
         self.assertEqual(len(shapes), 9)
         for name, record in shapes.items():
             self.assertEqual(record["geometry_check"], "OK", name)
+            self.assertEqual(record["provenance"], provenance, name)
+            self.assertTrue(record["status"]["geometry_verified"], name)
             self.assertTrue(record["status"]["sampled_pass"], name)
             self.assertTrue(record["status"]["refined_pass"], name)
             self.assertTrue(record["status"]["feature_coverage_verified"], name)
-            self.assertTrue(record["contracts"]["production_prototype_matches_open"], name)
-            self.assertTrue(record["contracts"]["production_closed_0.03"]["sampling"]["covers_stop"], name)
+            st = record["status"]
+            for flag, measurement_key in (
+                ("sampled_pass", "production_budget_pass"),
+                ("refined_pass", "refined_budget_pass"),
+                ("feature_coverage_verified", "feature_certificate_pass"),
+                ("pressure_0.005_pass", "pressure_0.005_budget_pass"),
+                ("pressure_0.001_pass", "pressure_0.001_budget_pass"),
+            ):
+                self.assertEqual(
+                    st[flag], st["geometry_verified"] and st["measurement"][measurement_key], name)
+            self.assertTrue(record["contracts"]["production_closed_matches_prototype"], name)
+            self.assertTrue(record["contracts"]["production_contains_stop"], name)
+            self.assertTrue(
+                record["contracts"]["production_closed_0.03"]["sampling"]["covers_stop"], name)
+            cert = record["substep"]["curvature_residual"]["certificate"]
+            self.assertIsNotNone(cert["reference_worst_z"], name)
+            self.assertIsNotNone(cert["sampled_worst_z"], name)
+            self.assertIsNotNone(cert["reference_peak_bracket_m"], name)
+            self.assertIsNotNone(cert["peak_location_delta_m"], name)
+            self.assertIsNotNone(cert["peak_value_delta_m"], name)
+            self.assertEqual(cert["declared_min_feature_half_width_m"], 0.001, name)
         # 0.005 closed is 9/9; 0.001 closed exposes lower_sharp P95 0.0061 > 0.006
         self.assertTrue(all(r["status"]["pressure_0.005_pass"] for r in shapes.values()))
         failed = sorted(n for n, r in shapes.items() if not r["status"]["pressure_0.001_pass"])
@@ -117,6 +240,10 @@ class SamplingContractStudyTests(unittest.TestCase):
         m = shapes["blind_lower_sharp_waist"]["contracts"]["acceptance_closed_0.001"]["metrics"]
         self.assertGreater(m["radial_p95"], 0.006)
         self.assertLessEqual(m["radial_max"], 0.008)
+        # Production endpoint closure must not erase the historical open-grid divergence.
+        hist = shapes["blind_short_bulge"]["contracts"]["historical_open_0.03"]["metrics"]
+        prod = shapes["blind_short_bulge"]["contracts"]["production_closed_0.03"]["metrics"]
+        self.assertLess(hist["radial_max"], prod["radial_max"])
 
 
 if __name__ == "__main__":

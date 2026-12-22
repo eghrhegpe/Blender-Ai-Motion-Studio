@@ -5,7 +5,7 @@ Run from the repository root after previewing both courses:
     python courses/lamp/evidence_sheets.py --v2-preview ../motion-studio-lamp/build/lamp/preview
 
 Outputs PNG sheets under build/topology-report/:
-  - lamp-v3-section.png       real x=0 cross-section of the evaluated lamp shade, rim inset and intent rays
+  - lamp-v3-section.png       real x=0 section at the historical 44-step V3 checkpoint (before the added support)
   - goblet-section.png        real x=0 cross-section of the filled goblet
   - lamp-v2-v3-compare.png    V2 (closed, external diffuser) vs V3 (open thin shell, embedded diffuser)
   - lamp-v3-stack-sheet.png   control cage -> solidify -> subdivision -> bevel order -> final
@@ -182,7 +182,8 @@ def draw_section(sc, scene_tris, width=3):
 
 def lamp_section():
     preview = ROOT / "build/lamp/preview"
-    tris = world_triangles(preview)
+    # Step 44 is the frozen V3 teaching checkpoint, not the new five-part terminal assembly.
+    tris = world_triangles(preview, snapshot=44)
     im, d = bg(1600, 1020, "蘑菇台灯 V3 · 真实纵剖面", "x = 0 平面切过求值网格（含 SUBSURF → SOLIDIFY → BEVEL）；不是示意画")
     # Left: main section
     left = (48, 168, 700, 800)
@@ -242,7 +243,7 @@ def lamp_section():
     d.text((1230, 838), "扩散片嵌入 z=1.44–1.48 m", fill="#ffc85c", font=font(17, True))
     d.text((832, 944), "对比：V2 底面封闭且扩散片外置；V3 底部真实开口、扩散片内移", fill=MUTED, font=font(17, False))
     # bottom status strip
-    d.text((52, 986), "44 步 · 4 章 · 灯罩最终 1666 顶点 / 3328 三角面 · geometry OK", fill=MUTED, font=font(17, False))
+    d.text((52, 986), "V3 第 44 步历史检查点 · 灯罩最终 1666 顶点 / 3328 三角面 · geometry OK", fill=MUTED, font=font(17, False))
     out = ROOT / "build/topology-report/lamp-v3-section.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     im.save(out)
@@ -323,12 +324,12 @@ def fit_image(path, w, h):
     return canvas
 
 
-def mini_section(d, rect, preview, title, subtitle, colors, note):
+def mini_section(d, rect, preview, title, subtitle, colors, note, snapshot=-1):
     panel(d, rect, fill="#0f181d")
     x0, y0, w, h = rect
     d.text((x0+18, y0+12), title, fill=PAPER, font=font(20, True))
     d.text((x0+18, y0+42), subtitle, fill=MUTED, font=font(16, False))
-    tris = world_triangles(preview)
+    tris = world_triangles(preview, snapshot=snapshot)
     sc = SectionCanvas(d, (x0+20, y0+78, w-40, h-110), (-1.02, 1.02), (1.30, 2.16) if colors == "lamp" else (-0.14, 2.02))
     if colors == "lamp":
         for name, ts in tris:
@@ -347,7 +348,7 @@ def compare_sheet(v2_preview):
     xs = [48, 816]
     cards = [
         ("V2 · 42 步", "封闭灯罩 + 外置扩散片", v2_preview / "frame-00.png"),
-        ("V3 · 44 步", "外观与配色保持不变；+ FACE 选底面、DELETE_FACE 仅删面", ROOT / "build/lamp/preview/frame-00.png"),
+        ("V3 外观对照", "外观与配色保持不变；+ FACE 选底面、DELETE_FACE 仅删面", ROOT / "build/lamp/preview/frame-00.png"),
     ]
     for x, (title, sub, path) in zip(xs, cards):
         panel(d, (x, 166, colw, 580))
@@ -369,7 +370,8 @@ def compare_sheet(v2_preview):
         mini = (x+388, y+62, 330, 256)
         note = "V2：底面封闭，扩散片在外" if "V2" in title else "V3：底部开口，扩散片内嵌"
         mini_section(d, mini, v2_preview if "V2" in title else ROOT / "build/lamp/preview",
-                     "真实剖面（x=0）", "灯罩底部区域", "lamp", note)
+                     "真实剖面（x=0）", "灯罩底部区域", "lamp", note,
+                     snapshot=-1 if "V2" in title else 44)
     d.text((52, 1118), "对照依据：两门分支各自 preview 产物的求值网格；V2 路径由 --v2-preview 传入", fill=MUTED, font=font(17, False))
     out = ROOT / "build/topology-report/lamp-v2-v3-compare.png"
     im.save(out)
@@ -390,7 +392,7 @@ def stack_sheet():
         (33, "实体化：先加壁厚", "SOLIDIFY 0.025 m（向内 −1）"),
         (34, "细分：在壁厚之后", "SOLIDIFY → SUBSURF：先厚壳再细分"),
         (36, "调序 + 倒角", "MODUP 调序后再加 BEVEL"),
-        (43, "成品：扩散片内嵌", "灯罩栈不变；扩散片 BEVEL 0.012"),
+        (43, "V3：扩散片内嵌", "灯罩栈不变；扩散片 BEVEL 0.012"),
     ]
     cw = 296
     for i, (step, title, sub) in enumerate(steps):

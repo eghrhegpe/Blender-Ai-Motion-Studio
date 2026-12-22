@@ -200,8 +200,10 @@ class ShapeSpec:
         return round(self.base_z + self.key_t * self.span, 4)
 
     def dense_samples(self, step=0.03):
+        # Keep the production np.arange grid and close the explicit domain stop.
         zs = list(np.arange(self.base_z + 0.05, self.top - 0.015, step))
-        return [round(float(z), 4) for z in zs]
+        zs.append(self.top - 0.015)
+        return sorted(set(round(float(z), 4) for z in zs))
 
     def build_probes(self):
         """Generic probes derived from the intent silhouette (no per-shape coordinates)."""

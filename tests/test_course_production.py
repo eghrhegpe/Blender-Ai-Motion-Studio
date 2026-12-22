@@ -104,5 +104,24 @@ class CourseProductionPlanTest(unittest.TestCase):
         self.assertIn("Courses to produce", summary.read_text(encoding="utf-8"))
 
 
+class BatchWorkflowContractTest(unittest.TestCase):
+    def test_batch_release_uses_one_workflow_with_bounded_matrix_and_one_pages_dispatch(self):
+        path = ROOT / ".github/workflows/course-batch-release.yml"
+        self.assertTrue(path.is_file(), "batch release workflow is missing")
+        text = path.read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", text)
+        self.assertIn("max-parallel: 2", text)
+        self.assertIn("uses: ./.github/workflows/course-release.yml", text)
+        self.assertIn('dispatch_pages: "false"', text)
+        self.assertEqual(text.count("actions/workflows/pages.yml/dispatches"), 1)
+        self.assertNotIn("gh workflow run course-release.yml", text)
+
+    def test_reusable_release_can_defer_pages_dispatch_to_batch_coordinator(self):
+        text = (ROOT / ".github/workflows/course-release.yml").read_text(encoding="utf-8")
+        self.assertIn("workflow_call:", text)
+        self.assertIn("dispatch_pages:", text)
+        self.assertIn("github.event_name != 'workflow_call' || inputs.dispatch_pages != 'false'", text)
+
+
 if __name__ == "__main__":
     unittest.main()

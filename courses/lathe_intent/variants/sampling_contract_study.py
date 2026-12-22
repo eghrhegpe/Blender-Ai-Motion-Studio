@@ -1,18 +1,23 @@
-"""P0 sampling-contract study: endpoint prototype, 9-shape regression, sub-step sampling.
+"""P0 sampling-contract study: production endpoint contract, 9-shape regression, sub-step sampling.
 
-This script is an *independent* experiment layer:
+Since schema 2 the production ``lathe_intent.ShapeSpec.dense_samples`` endpoint
+contract is closed (legacy open grid kept only as a historical comparison).
+The study:
 
-* It never edits ``lathe_intent.ShapeSpec.dense_samples`` or production thresholds.
-* It reconstructs the nine converged control-C shapes directly from committed
+* reconstructs the nine converged control-C shapes directly from committed
   evidence JSONs (auto-discovered ``ring_z_final`` / ``control_radii_final``),
   replays each through the unmodified production planner, exports with real
   Blender, runs ``engine/check.py`` and re-measures the evaluated mesh.
-* It compares the legacy production grid, the endpoint-fixed prototype,
-  independent 0.01/0.005/0.001 closed grids, and three sub-step strategies
-  (uniform densification, local adaptive chord refinement, curvature/residual
-  driven refinement).
-* It emits the three acceptance vocabulary fields requested for P0:
-  ``sampled_pass``, ``refined_pass``, ``feature_coverage_verified``.
+* compares the historical open grid, production closed grid, independent
+  0.01/0.005/0.001 closed grids, and three sub-step strategies (uniform
+  densification, local adaptive chord refinement, curvature/residual driven
+  refinement).
+* emits geometry-gated acceptance fields (``sampled_pass``, ``refined_pass``,
+  ``feature_coverage_verified``) plus raw ``measurement`` flags, and a scoped
+  coverage certificate (symmetric peak value + reference peak location/bracket).
+* records provenance (schema, source hashes, planner/measurement hashes,
+  Blender version, sampling config hash) and only resumes cached shapes when
+  the full provenance matches.
 
 Usage:
   # full real-Blender nine-shape regression (resumable JSON output)
@@ -25,6 +30,7 @@ Usage:
 """
 import argparse
 import bisect
+import hashlib
 import json
 import math
 import shutil
@@ -59,6 +65,42 @@ TOP_MARGIN_ACCEPTANCE = 0.02
 BOTTOM_MARGIN = 0.05
 PRODUCTION_STEP = 0.03
 DENSE_STEPS = (("0.005", 0.005), ("0.001", 0.001))
+STUDY_SCHEMA = 2
+MAX_GAP_M = 0.02
+PEAK_CONSISTENCY_MARGIN_M = 0.0005
+PEAK_LOCATION_TOL_M = 0.02
+REFERENCE_STEP_M = 0.001
+# Explicit scope boundary: the 0.001 m closed reference + curvature/residual
+# anchors are only claimed for declared features at least this half-width.
+# Narrower features require a finer declared reference or extra anchors.
+MIN_DECLARED_FEATURE_HALF_WIDTH_M = 0.001
+COVERAGE_SCOPE = (
+    "declared target features with half-width >= 0.001 m and independent "
+    "0.001 m closed reference; not a mathematical guarantee over arbitrary "
+    "narrower or undeclared defects"
+)
+
+PLANNER_FILES = (
+    HERE / "lathe_intent.py",
+    ROOT / "courses/goblet/variants/plan_vessel.py",
+)
+MEASUREMENT_FILES = (
+    HERE / "sampling_contract_study.py",
+    HERE / "lathe_intent.py",
+    HERE / "expressiveness_shared.py",
+    ROOT / "courses/goblet/variants/measure_contracts.py",
+    ROOT / "engine/check.py",
+    ROOT / "engine/export.py",
+    ROOT / "engine/scene.py",
+    ROOT / "engine/mesh_ops.py",
+    ROOT / "engine/snapshot_rows.py",
+    ROOT / "engine/topology_math.py",
+    ROOT / "engine/form_quality.py",
+    ROOT / "engine/film.py",
+    ROOT / "engine/timeline.py",
+    ROOT / "engine/pointer.py",
+    ROOT / "engine/toolchain.py",
+)
 
 
 # ---------------------------------------------------------------------------
@@ -292,35 +334,81 @@ def _residual_refine(probe, surface, zs, err_tol=0.0005, min_step=0.001,
     return sorted(kept), evaluations
 
 
-def coverage_certificate(surface, zs, metrics, ref_metrics, margin=0.0005):
-    """Three-level vocabulary: sampled/refined pass + independent coverage evidence."""
+def _peak_bracket(zs, z):
+    """Width of the sampled interval bracketing ``z``; 0 when a sample hits it."""
+    if not zs or z is None:
+        return None
+    idx = bisect.bisect_left(zs, z)
+    if idx < len(zs) and abs(zs[idx] - z) <= 1e-6:
+        return 0.0
+    if idx == 0:
+        return abs(zs[0] - z)
+    if idx == len(zs):
+        return abs(z - zs[-1])
+    return zs[idx] - zs[idx - 1]
+
+
+def coverage_certificate(surface, zs, metrics, ref_metrics, margin=PEAK_CONSISTENCY_MARGIN_M,
+                         max_gap_limit=MAX_GAP_M, peak_location_tol=PEAK_LOCATION_TOL_M):
+    """Scoped coverage evidence: endpoints, key anchor, symmetric peak value + location.
+
+    ``feature_coverage_verified`` is deliberately scoped by ``COVERAGE_SCOPE``:
+    it is evidence for declared target features under the independent 0.001 m
+    closed reference, never a proof that an arbitrary sub-step defect is absent.
+    """
     start = surface.base_z + BOTTOM_MARGIN
     stop = surface.top - TOP_MARGIN_ACCEPTANCE
     gaps = [b - a for a, b in zip(zs[:-1], zs[1:])]
-    worst_z = metrics.get("worst_z")
-    idx = bisect.bisect_left(zs, worst_z) if worst_z is not None else None
-    bracket = 0.0
-    if idx is not None and 0 < idx < len(zs):
-        bracket = zs[idx] - zs[idx - 1]
+    sampled_worst_z = metrics.get("worst_z")
+    reference_worst_z = ref_metrics.get("worst_z")
+    sampled_bracket = _peak_bracket(zs, sampled_worst_z)
+    reference_bracket = _peak_bracket(zs, reference_worst_z)
     sampled_max = float(metrics.get("radial_max", 0.0))
     ref_max = float(ref_metrics.get("radial_max", 0.0))
     endpoint_ok = abs(zs[0] - start) <= 1e-4 and abs(zs[-1] - stop) <= 1e-4
-    peak_consistent = (ref_max - sampled_max) <= margin
+    peak_value_delta = abs(ref_max - sampled_max)
+    peak_value_consistent = peak_value_delta <= margin + 1e-9
+    peak_location_delta = (
+        abs(float(sampled_worst_z) - float(reference_worst_z))
+        if sampled_worst_z is not None and reference_worst_z is not None else None)
+    reference_peak_in_domain = bool(
+        reference_worst_z is not None
+        and start - 1e-6 <= float(reference_worst_z) <= stop + 1e-6)
+    reference_peak_covered = bool(
+        reference_peak_in_domain and reference_bracket is not None
+        and reference_bracket <= max_gap_limit + 1e-6)
+    peak_location_consistent = bool(
+        peak_location_delta is not None and peak_location_delta <= peak_location_tol + 1e-9)
+    peak_consistent = bool(
+        peak_value_consistent and reference_peak_covered and peak_location_consistent)
     key_present = not (start <= surface.key_z <= stop) or any(
         abs(z - surface.key_z) <= 0.0005 for z in zs)
     max_gap = round(max(gaps), 6) if gaps else 0.0
-    max_gap_ok = max_gap <= 0.02 + 1e-6
+    max_gap_ok = max_gap <= max_gap_limit + 1e-6
     return {
         "endpoints_covered": bool(endpoint_ok),
         "target_key_anchored": bool(key_present),
         "max_gap_m": max_gap,
         "max_gap_within_base": bool(max_gap_ok),
-        "worst_peak_bracket_m": round(bracket, 6),
+        "worst_peak_bracket_m": None if sampled_bracket is None else round(sampled_bracket, 6),
+        "reference_worst_z": None if reference_worst_z is None else round(float(reference_worst_z), 4),
+        "sampled_worst_z": None if sampled_worst_z is None else round(float(sampled_worst_z), 4),
+        "reference_peak_bracket_m": None if reference_bracket is None else round(reference_bracket, 6),
+        "peak_location_delta_m": None if peak_location_delta is None else round(peak_location_delta, 4),
         "sampled_max_m": round(sampled_max, 4),
         "reference_max_m": round(ref_max, 4),
+        "peak_value_delta_m": round(peak_value_delta, 4),
         "peak_missed_m": round(max(0.0, ref_max - sampled_max), 4),
+        "peak_overestimate_m": round(max(0.0, sampled_max - ref_max), 4),
+        "peak_value_consistent": bool(peak_value_consistent),
+        "reference_peak_covered": bool(reference_peak_covered),
+        "peak_location_consistent": bool(peak_location_consistent),
         "peak_consistent": bool(peak_consistent),
-        "feature_coverage_verified": bool(endpoint_ok and key_present and peak_consistent and max_gap_ok),
+        "declared_min_feature_half_width_m": MIN_DECLARED_FEATURE_HALF_WIDTH_M,
+        "reference_step_m": REFERENCE_STEP_M,
+        "coverage_scope": COVERAGE_SCOPE,
+        "feature_coverage_verified": bool(
+            endpoint_ok and key_present and peak_consistent and max_gap_ok),
     }
 
 
@@ -465,6 +553,104 @@ def synthetic_extremum_study(surface=None, widths=(0.004, 0.002, 0.001, 0.0006, 
 
 
 # ---------------------------------------------------------------------------
+# Study provenance: only skip a shape when inputs + environment are identical
+# ---------------------------------------------------------------------------
+def _rel_path(path):
+    resolved = Path(path).resolve()
+    try:
+        return resolved.relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return str(resolved)
+
+
+def _sha256_file(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _file_hash_map(paths):
+    out = {}
+    for path in sorted({Path(p).resolve() for p in paths}):
+        out[_rel_path(path)] = _sha256_file(path) if path.is_file() else "MISSING"
+    return out
+
+
+def _combined_hash(paths):
+    payload = json.dumps(_file_hash_map(paths), sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _blender_version(blender):
+    try:
+        proc = subprocess.run([str(blender), "--version"], capture_output=True,
+                              text=True, encoding="utf-8", errors="replace", timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+    for line in proc.stdout.splitlines():
+        if line.strip():
+            return line.strip()
+    return "unknown"
+
+
+def sampling_config_payload():
+    return {
+        "production_step_m": PRODUCTION_STEP,
+        "production_top_margin_m": TOP_MARGIN_PRODUCTION,
+        "acceptance_top_margin_m": TOP_MARGIN_ACCEPTANCE,
+        "bottom_margin_m": BOTTOM_MARGIN,
+        "dense_steps_m": {label: step for label, step in DENSE_STEPS},
+        "reference_step_m": REFERENCE_STEP_M,
+        "max_gap_m": MAX_GAP_M,
+        "peak_consistency_margin_m": PEAK_CONSISTENCY_MARGIN_M,
+        "peak_location_tolerance_m": PEAK_LOCATION_TOL_M,
+        "min_declared_feature_half_width_m": MIN_DECLARED_FEATURE_HALF_WIDTH_M,
+        "local_adaptive": {"base_step": 0.02, "geom_tol": 0.0005,
+                           "min_step": 0.0003, "max_points": 6000},
+        "curvature_seed": {"curv_tol": 0.00025, "base_step": 0.02, "min_step": 0.001},
+        "residual_refine": {"err_tol": 0.0005, "min_step": 0.001,
+                            "high_error_trigger": 0.004, "high_error_gap": 0.005,
+                            "max_points": 6000},
+        "budget": BUDGET,
+        "rim_key_budget": RIM_KEY_BUDGET,
+    }
+
+
+def sampling_config_hash():
+    payload = json.dumps(sampling_config_payload(), sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def compute_provenance(cases, blender, blender_version_str=None):
+    """Identity for study inputs, target baselines, measurement code and runtime."""
+    source_paths = set(PLANNER_FILES) | set(MEASUREMENT_FILES)
+    for _shape, path in discover_intents().items():
+        source_paths.add(Path(path))
+    for entry in cases.values():
+        source_paths.add(HERE / entry["source"])
+    return {
+        "study_schema": STUDY_SCHEMA,
+        "source_hashes": _file_hash_map(source_paths),
+        "planner_hash": _combined_hash(PLANNER_FILES),
+        "measurement_hash": _combined_hash(MEASUREMENT_FILES),
+        "blender_version": blender_version_str or _blender_version(blender),
+        "sampling_config_hash": sampling_config_hash(),
+        "min_declared_feature_half_width_m": MIN_DECLARED_FEATURE_HALF_WIDTH_M,
+        "coverage_scope": COVERAGE_SCOPE,
+    }
+
+
+def resume_allowed(record, provenance):
+    return bool(
+        isinstance(record, dict)
+        and record.get("geometry_check") == "OK"
+        and "status" in record
+        and record.get("provenance") == provenance)
+
+
+# ---------------------------------------------------------------------------
 # Real Blender replication
 # ---------------------------------------------------------------------------
 def export_shape(cases, shape, workdir, blender):
@@ -500,37 +686,65 @@ def export_shape(cases, shape, workdir, blender):
     }
 
 
-def compute_status(contracts, substep):
+def compute_status(contracts, substep, geometry_check=None):
+    """Gate every pass flag on real geometry verification, keep raw measurements.
+
+    ``measurement`` preserves the sampling-budget / certificate outcomes so a
+    Blender geometry failure cannot be misreported as a sampling-budget failure.
+    """
+    geometry_verified = geometry_check == "OK"
+    measurement = {
+        "production_budget_pass": bool(
+            contracts["production_closed_0.03"]["budget"]["hard_all_met"]),
+        "refined_budget_pass": bool(
+            contracts["acceptance_closed_0.01"]["budget"]["hard_all_met"]),
+        "feature_certificate_pass": bool(
+            substep["curvature_residual"]["certificate"]["feature_coverage_verified"]),
+        "pressure_0.005_budget_pass": bool(
+            contracts["acceptance_closed_0.005"]["budget"]["hard_all_met"]),
+        "pressure_0.001_budget_pass": bool(
+            contracts["acceptance_closed_0.001"]["budget"]["hard_all_met"]),
+    }
     return {
-        "sampled_pass": contracts["production_closed_0.03"]["budget"]["hard_all_met"],
-        "refined_pass": contracts["acceptance_closed_0.01"]["budget"]["hard_all_met"],
-        "feature_coverage_verified": substep["curvature_residual"]["certificate"]["feature_coverage_verified"],
-        "pressure_0.005_pass": contracts["acceptance_closed_0.005"]["budget"]["hard_all_met"],
-        "pressure_0.001_pass": contracts["acceptance_closed_0.001"]["budget"]["hard_all_met"],
+        "geometry_verified": geometry_verified,
+        "measurement": measurement,
+        "sampled_pass": bool(geometry_verified and measurement["production_budget_pass"]),
+        "refined_pass": bool(geometry_verified and measurement["refined_budget_pass"]),
+        "feature_coverage_verified": bool(
+            geometry_verified and measurement["feature_certificate_pass"]),
+        "pressure_0.005_pass": bool(
+            geometry_verified and measurement["pressure_0.005_budget_pass"]),
+        "pressure_0.001_pass": bool(
+            geometry_verified and measurement["pressure_0.001_budget_pass"]),
     }
 
 
-def study_shape(cases, shape, workdir, blender, include_real_export=True):
+def study_shape(cases, shape, workdir, blender, include_real_export=True, provenance=None):
     entry = cases[shape]
     surface = li.ShapeSpec(read_json(discover_intents()[shape]))
     start = surface.base_z + BOTTOM_MARGIN
     stop = surface.top - TOP_MARGIN_ACCEPTANCE
     record = {"shape": shape, "feature_kind": surface.kind, "ring_count": len(entry["ring_z"]),
               "baseline_source": f"{entry['source']}::{entry['key']}"}
+    if provenance is not None:
+        record["provenance"] = provenance
     if include_real_export:
         surface, intent, lesson_path, export_meta = export_shape(cases, shape, workdir, blender)
         record.update(export_meta)
         object_name = intent["object"]
         contracts = {}
-        contracts["production_open_0.03"] = measure_contract(
-            surface, lesson_path, object_name, "production_open_0.03", surface.dense_samples(),
+        legacy_open = prototype_dense_samples(surface, include_end=False)
+        contracts["historical_open_0.03"] = measure_contract(
+            surface, lesson_path, object_name, "historical_open_0.03", legacy_open,
             TOP_MARGIN_PRODUCTION)
-        proto_open = prototype_dense_samples(surface, include_end=False)
-        proto_closed = prototype_dense_samples(surface, include_end=True)
+        production_closed = surface.dense_samples()
         contracts["production_closed_0.03"] = measure_contract(
-            surface, lesson_path, object_name, "production_closed_0.03", proto_closed,
+            surface, lesson_path, object_name, "production_closed_0.03", production_closed,
             TOP_MARGIN_PRODUCTION)
-        contracts["production_prototype_matches_open"] = (proto_open == surface.dense_samples())
+        contracts["production_closed_matches_prototype"] = (
+            production_closed == prototype_dense_samples(surface, include_end=True))
+        contracts["production_contains_stop"] = bool(
+            abs(production_closed[-1] - (surface.top - TOP_MARGIN_PRODUCTION)) <= 1e-4)
         for label, step, include_end, margin in (
             ("acceptance_open_0.01", 0.01, False, TOP_MARGIN_ACCEPTANCE),
             ("acceptance_closed_0.01", 0.01, True, TOP_MARGIN_ACCEPTANCE),
@@ -541,13 +755,13 @@ def study_shape(cases, shape, workdir, blender, include_real_export=True):
             contracts[label] = measure_contract(surface, lesson_path, object_name, label, zs, margin)
         record["contracts"] = contracts
         probe = RadialProbe(surface, lesson_path, object_name)
-        ref_zs = sample_zs(surface, 0.001, include_end=True)
+        ref_zs = sample_zs(surface, REFERENCE_STEP_M, include_end=True)
         ref_errors = probe.sample_errors(ref_zs)
         substep, ref_metrics = substep_strategies(surface, probe, start, stop, ref_zs, ref_errors)
         record["substep"] = substep
         record["reference_0.001_closed"] = {"metrics": ref_metrics,
                                             "evaluations": len(ref_zs)}
-        record["status"] = compute_status(contracts, substep)
+        record["status"] = compute_status(contracts, substep, record.get("geometry_check"))
     else:
         # pure-Python variant for fast structural checks: status from evidence fields only
         record["baseline"] = entry
@@ -564,7 +778,15 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     if args.substep_only:
-        result = {"substep_synthetic": synthetic_extremum_study()}
+        result = {
+            "meta": {
+                "study_schema": STUDY_SCHEMA,
+                "sampling_config_hash": sampling_config_hash(),
+                "coverage_scope": COVERAGE_SCOPE,
+                "min_declared_feature_half_width_m": MIN_DECLARED_FEATURE_HALF_WIDTH_M,
+            },
+            "substep_synthetic": synthetic_extremum_study(),
+        }
         write_json(args.out, result)
         for row in result["substep_synthetic"]["rows"]:
             s = row["strategies"]
@@ -580,35 +802,46 @@ def main(argv=None):
     if missing:
         raise SystemExit(f"missing control-C evidence for: {missing}")
     out_path = Path(args.out)
+    blender = blender_command()
+    provenance = compute_provenance(cases, blender)
     existing = {}
     if out_path.is_file() and not args.no_resume:
         try:
-            existing = read_json(out_path).get("shapes", {})
+            previous_doc = read_json(out_path)
         except (OSError, json.JSONDecodeError):
-            existing = {}
+            previous_doc = {}
+        if previous_doc.get("meta", {}).get("provenance") == provenance:
+            existing = previous_doc.get("shapes", {})
+        elif previous_doc:
+            print("[study] provenance changed; discarding cached shapes", flush=True)
     result = {"meta": {
-        "scope": "P0 production sampling-fidelity study; production dense_samples/planner unchanged",
+        "study_schema": STUDY_SCHEMA,
+        "scope": "P0 production sampling-fidelity study; dense_samples endpoint closed, planner/thresholds unchanged",
         "production_step_m": PRODUCTION_STEP,
         "production_top_margin_m": TOP_MARGIN_PRODUCTION,
         "acceptance_top_margin_m": TOP_MARGIN_ACCEPTANCE,
         "bottom_margin_m": BOTTOM_MARGIN,
         "budget": BUDGET, "rim_key_budget": RIM_KEY_BUDGET,
-        "status_vocabulary": "sampled_pass / refined_pass / feature_coverage_verified",
+        "status_vocabulary": "sampled_pass / refined_pass / feature_coverage_verified (all gated by geometry_verified)",
+        "min_declared_feature_half_width_m": MIN_DECLARED_FEATURE_HALF_WIDTH_M,
+        "coverage_scope": COVERAGE_SCOPE,
+        "provenance": provenance,
         "substep_synthetic": synthetic_extremum_study(),
     }, "shapes": existing}
-    blender = blender_command()
     for shape in selected:
         prev = existing.get(shape)
-        if prev and prev.get("geometry_check") == "OK" and "status" in prev:
-            prev["status"] = compute_status(prev["contracts"], prev["substep"])
+        if not args.no_resume and resume_allowed(prev, provenance):
+            prev["status"] = compute_status(
+                prev["contracts"], prev["substep"], prev.get("geometry_check"))
             result["shapes"][shape] = prev
-            print(f"[study] skip verified {shape}", flush=True)
+            print(f"[study] skip verified {shape} (provenance match)", flush=True)
             continue
         print(f"[study] exporting/measuring {shape} ...", flush=True)
         try:
-            record = study_shape(cases, shape, args.workdir, blender)
+            record = study_shape(cases, shape, args.workdir, blender, provenance=provenance)
         except Exception as exc:  # keep partial progressive evidence
-            record = {"shape": shape, "error": f"{type(exc).__name__}: {exc}"}
+            record = {"shape": shape, "error": f"{type(exc).__name__}: {exc}",
+                      "provenance": provenance}
             result["shapes"][shape] = record
             write_json(out_path, result)
             print(f"[study] FAILED {shape}: {exc}", flush=True)
@@ -617,7 +850,7 @@ def main(argv=None):
         write_json(out_path, result)
         c = record.get("contracts", {})
         print(f"[study] {shape}: check={record.get('geometry_check')} "
-              f"prod_open={status_text(c.get('production_open_0.03'))} "
+              f"legacy_open={status_text(c.get('historical_open_0.03'))} "
               f"prod_closed={status_text(c.get('production_closed_0.03'))} "
               f"acc0.01={status_text(c.get('acceptance_closed_0.01'))} "
               f"status={record.get('status')}", flush=True)

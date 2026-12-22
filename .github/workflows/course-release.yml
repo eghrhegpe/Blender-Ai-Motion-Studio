@@ -31,6 +31,26 @@ on:
         type: choice
         default: none
         options: [none, all, gif, vertical]
+  workflow_call:
+    inputs:
+      course:
+        description: "Course id (courses/<id>/<id>.json)"
+        required: true
+        type: string
+      version:
+        description: "Release version, e.g. V3 or V3.1"
+        required: true
+        type: string
+      share:
+        description: "Optional share derivatives"
+        required: false
+        type: string
+        default: none
+      dispatch_pages:
+        description: "Dispatch Pages after registration (batch coordinator sets false)"
+        required: false
+        type: string
+        default: "true"
 
 permissions:
   contents: write
@@ -361,6 +381,7 @@ jobs:
           exit 1
 
       - name: TRIGGERED — dispatch Pages rebuild
+        if: ${{ github.event_name != 'workflow_call' || inputs.dispatch_pages != 'false' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
