@@ -45,6 +45,7 @@
 | [zero-rule-perf.md](zero-rule-perf.md) | 当前事实源 | 零规则检测器统一性能基准：模型数、冷/热缓存、P50/P95 与成本分解 |
 | [zero-rule-round4-stress.md](zero-rule-round4-stress.md) | 当前事实源 | 零规则第四轮盲区与反事实压力实验：完全包含/尺度稳定、开放与非流形壁厚覆盖、装配反事实与跨模型盲测 |
 | [COUNTERFACTUAL-R5.md](COUNTERFACTUAL-R5.md) | 实验记录 | 第五轮 Semantic Detail Inset 细节表达反事实对照：高倍率 vs 1-ring 上下文的真实帧、几何 proxy 与四维教学评价初判 |
+| [CLIP-AB-R6.md](CLIP-AB-R6.md) | 实验记录 | 第六轮连续片段 A/B 教学验证：三案例 4.3–4.4s 并排视频、逐帧等价/连续追踪、显示上采样与原生细节区分及零额外 GPU 渲染成本投影 |
 | [zero-rule-identity-stress.md](zero-rule-identity-stress.md) | 当前事实源 | 零规则第五轮结构身份与角色不变性实验：连通分量对象组织不变性、角色稳定性、四态适用范围、薄壳测量边界与最坏模型 P95 |
 | [zero-rule-geometry-identity-stress.md](zero-rule-geometry-identity-stress.md) | 当前事实源 | 零规则第六轮几何结构身份反事实实验：焊接/布尔并集角色丢失、拓扑表示不变性、整体旋转/重力/悬挂/倾斜支撑、碎片与微小间隙容差带 |
 | [courses/tshirt-d/REPORT.md](../courses/tshirt-d/REPORT.md) | 当前事实源 | T 恤正式版 D：49 步方案、拓扑验收、构建/打包/浏览器/原生重放结果 |

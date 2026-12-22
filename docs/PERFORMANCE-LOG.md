@@ -584,3 +584,7 @@ MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py c
 - `tshirt-d #29`（替换标注）：原圆形标注（64px 圆窗→207px，×2.88）只显示 2/4 选中点、1-ring 0/4、邻接 2/8、边可见 38%、可见选中跨度 36.4px；replacement（125.7px 源窗→264px，×1.87）显示 4/4、4/4、8/8、边可见 100%、可见选中跨度 74.0px。旧圆标去除用同一步 0.30 帧掩盖圆窗+引线（仅离线示意）。
 - `skirt #73`（连续拓扑）：同面板同位置下，紧裁 48px（×4.89）邻接 3/4、边可见 82%、边像素中位 118.2px；1-ring 81.4px（×2.88）邻接 4/4、边可见 100%、边像素中位 69.7px。
 - 结论：像素增益不是教学效果；旧圆标问题是以单点 `target` 为裁剪中心而非倍率本身。多选点/邻接步骤应使用区域居中的 1-ring replacement；纯挤出新增细节用 add；单顶点连续边界用 1-ring 上下文保持旧圆标同密度并补全邻接。新增 `tests/test_semantic_inset_counterfactual.py`（5 项）并纳入 fast gate；证据：`docs/media/evidence/counterfactual-r5*.webp`、`counterfactual-r5.json` 与 `docs/COUNTERFACTUAL-R5.md`。仍未改生产渲染，四维教学结论待人工观看确认。
+
+### R27：第六轮连续片段 A/B 与零额外 GPU 渲染成本投影
+
+新增只读 `tools/semantic_inset_clip_ab.py`，对 3 个代表步骤生成「24 帧前置 + 完整目标步骤 + 24 帧后置」连续方形 A/B 片（132/129/129 帧，4.30–4.40s；并排 2176×1136、H.264/AAC），复用主视频帧与生产 share 方形帧合成，不新增 GPU 场景渲染。目标步骤内每帧只做选区/1-ring 透明叠加：B 组叠加中位 1.648/2.182/1.749ms（P95 1.819/2.461/1.972ms），复用基础合成中位约 18.7–20.0ms，即叠加约为基础合成 8–11%。按现有触发帧（goblet 4 步/323 帧、tshirt-d 3 步/255 帧、skirt 4 步/324 帧）投影整课新增 CPU 叠加 0.532/0.556/0.567s；相对历史参考墙钟 66.244/70.22/283.54s 为 0.804%/0.792%/0.200%（参考分属不同环境/阶段，`is_hard_gate=false`，低于 5% 仅首轮实验目标，不是生产门禁）。显示倍率与原生细节分离：源窗 55.7/125.7/81.4px 面板 264px 对应主视频像素上采样 4.74×/2.10×/3.24×（另 Skirt A 紧裁 48px 为 5.50×），本轮无原生高分辨率重渲染。证据：`docs/media/evidence/clip-ab-r6.json` 与 3 段 MP4；四维教学评价仍待人工观看。

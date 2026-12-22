@@ -1,0 +1,728 @@
+{
+ "kind": "semantic_inset_clip_ab_r6",
+ "scope": "three representative steps inside existing 11-step trigger set; continuous square A/B clips; offline frame-reuse post-process only",
+ "clip_spec": {
+  "fps": 30,
+  "square_size": [
+   1080,
+   1080
+  ],
+  "combined_size": [
+   2176,
+   1136
+  ],
+  "pad_frames_each_side": 24,
+  "clip_formula": "pre pad + full target step + post pad; A/B identical outside target step"
+ },
+ "courses": {
+  "goblet": "/home/user/motion-studio-renderplan-a/build/goblet/output/goblet",
+  "skirt": "/home/user/motion-studio-renderplan-a/build/skirt/output/skirt",
+  "tshirt-d": "/home/user/motion-studio-tshirt-d/build/tshirt-d/output/tshirt-d"
+ },
+ "cases": [
+  {
+   "id": "goblet-extrude",
+   "category": "新增细节",
+   "course": "goblet",
+   "step": 12,
+   "title": "挤出梗身下段",
+   "op": "E",
+   "expected_action": "add_inset",
+   "clip": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1080,
+    "combined_width": 2176,
+    "combined_height": 1136,
+    "pad_frames_each_side": 24,
+    "frame_count": 132,
+    "duration_s": 4.4,
+    "start_frame": 965,
+    "phases": {
+     "pre": 24,
+     "active": 84,
+     "post": 24
+    },
+    "geometry_snapshot_indices": [
+     11,
+     12
+    ],
+    "geometry_static_during_step": false
+   },
+   "variants": {
+    "a": {
+     "variant": "original",
+     "label": "A · 原视频（无局部细节）",
+     "metrics": {
+      "variant": "original",
+      "label": "A · 原视频（无局部细节）",
+      "window_kind": "whole",
+      "window_master": null,
+      "crop_side_master": null,
+      "display_magnification_square": 1.0,
+      "panel_px_square": null,
+      "detail_area_canvas_ratio": null,
+      "selected_span_px_main": 48.4,
+      "visible_selected_span_px_detail": 48.4,
+      "region_span_px_main": 50.2,
+      "visible_region_span_px_detail": 50.2,
+      "incident_edge_px": {
+       "main": {
+        "min": 1.3,
+        "median": 20.8,
+        "max": 36.8
+       },
+       "detail": {
+        "min": 1.3,
+        "median": 20.8,
+        "max": 36.8
+       }
+      },
+      "hard_collision": null,
+      "selected_points": 32,
+      "selected_visible": 32,
+      "selected_visible_ratio": 1.0,
+      "ring_points": 32,
+      "ring_visible": 32,
+      "ring_visible_ratio": 1.0,
+      "adjacency_points": 64,
+      "adjacency_visible": 64,
+      "adjacency_visible_ratio": 1.0,
+      "incident_edges": 64,
+      "incident_edge_visible_ratio": 1.0
+     },
+     "detail_resolution": {
+      "window_kind": "whole",
+      "source_crop_master_px": null,
+      "panel_px_square": null,
+      "display_magnification_square": 1.0,
+      "panel_to_master_crop_upscale": null,
+      "native_detail_limited_to_master_pixels": false
+     }
+    },
+    "b": {
+     "variant": "add_inset",
+     "label": "B · 新增 Inset（1-ring 上下文）",
+     "metrics": {
+      "variant": "add_inset",
+      "label": "B · Add inset（1-ring 上下文）",
+      "window_kind": "square",
+      "window_master": {
+       "x": 444.13,
+       "y": 345.76,
+       "side": 55.74
+      },
+      "crop_side_master": 55.74,
+      "display_magnification_square": 4.21,
+      "panel_px_square": 264,
+      "detail_area_canvas_ratio": 0.05975,
+      "selected_span_px_main": 48.4,
+      "visible_selected_span_px_detail": 203.9,
+      "region_span_px_main": 50.2,
+      "visible_region_span_px_detail": 211.2,
+      "incident_edge_px": {
+       "main": {
+        "min": 1.3,
+        "median": 20.8,
+        "max": 36.8
+       },
+       "detail": {
+        "min": 5.5,
+        "median": 87.5,
+        "max": 155.0
+       }
+      },
+      "hard_collision": false,
+      "selected_points": 32,
+      "selected_visible": 32,
+      "selected_visible_ratio": 1.0,
+      "ring_points": 32,
+      "ring_visible": 32,
+      "ring_visible_ratio": 1.0,
+      "adjacency_points": 64,
+      "adjacency_visible": 64,
+      "adjacency_visible_ratio": 1.0,
+      "incident_edges": 64,
+      "incident_edge_visible_ratio": 1.0
+     },
+     "detail_resolution": {
+      "window_kind": "square",
+      "source_crop_master_px": 55.74,
+      "panel_px_square": 264.0,
+      "display_magnification_square": 4.21,
+      "panel_to_master_crop_upscale": 4.736,
+      "native_detail_limited_to_master_pixels": true
+     }
+    }
+   },
+   "files": {
+    "combined": "clip-ab-r6-goblet-extrude-square-ab.mp4",
+    "combined_probe": {
+     "width": 2176,
+     "height": 1136,
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "fps": 30.0,
+     "frames": 132,
+     "duration": 4.4,
+     "audio_codec": "aac"
+    },
+    "individuals": {}
+   },
+   "pixel_equivalence": {
+    "pre_identical": 24,
+    "pre_total": 24,
+    "post_identical": 24,
+    "post_total": 24,
+    "active_diff": 84,
+    "active_total": 84
+   },
+   "continuous_track": {
+    "frames": 84,
+    "inside_frames": 84,
+    "missing_highlight_frames": 0,
+    "bbox_min": [
+     448,
+     347,
+     496,
+     364
+    ],
+    "bbox_max": [
+     448,
+     366,
+     496,
+     384
+    ]
+   },
+   "performance": {
+    "wall_s": 7.655,
+    "decode_wait_s": 0.478,
+    "shared_neighbour_base_compose_ms": {
+     "samples": 48,
+     "median_ms": 20.049,
+     "p95_ms": 25.216,
+     "total_ms": 1004.93
+    },
+    "a": {
+     "base_ms": {
+      "samples": 84,
+      "median_ms": 19.068,
+      "p95_ms": 22.317,
+      "total_ms": 1658.83
+     }
+    },
+    "b": {
+     "base_ms": {
+      "samples": 84,
+      "median_ms": 19.04,
+      "p95_ms": 21.049,
+      "total_ms": 1638.92
+     },
+     "overlay_ms": {
+      "samples": 84,
+      "median_ms": 1.648,
+      "p95_ms": 1.819,
+      "total_ms": 142.6
+     }
+    },
+    "combined_canvas_total_ms": 604.9,
+    "encoder_write_s": 0.707
+   },
+   "manual_review": {
+    "questions": [
+     "学习者能否辨认实际需要选中的点、边或面？",
+     "能否理解选中元素与周围拓扑的关系？",
+     "能否看懂操作前后的几何变化？",
+     "细节面板是否造成视线频繁跳转，反而增加理解成本？"
+    ],
+    "scale": "1-5；第4题 1=不需要重看，5=必须重看",
+    "status": "pending_human_review",
+    "auto_learning_score": null
+   }
+  },
+  {
+   "id": "tshirt-collar",
+   "category": "替换标注",
+   "course": "tshirt-d",
+   "step": 29,
+   "title": "选中前领中央与过渡 4 点",
+   "op": "VERT",
+   "expected_action": "replace_builtin_detail",
+   "clip": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1080,
+    "combined_width": 2176,
+    "combined_height": 1136,
+    "pad_frames_each_side": 24,
+    "frame_count": 129,
+    "duration_s": 4.3,
+    "start_frame": 2447,
+    "phases": {
+     "pre": 24,
+     "active": 81,
+     "post": 24
+    },
+    "geometry_snapshot_indices": [
+     29
+    ],
+    "geometry_static_during_step": true
+   },
+   "variants": {
+    "a": {
+     "variant": "original_builtin",
+     "label": "A · 原圆形标注（×2.88）",
+     "metrics": {
+      "variant": "original_builtin",
+      "label": "A · 原标注（圆窗 ×2.88）",
+      "window_kind": "circle",
+      "window_master": {
+       "cx": 229.26,
+       "cy": 180.86,
+       "r": 32.0
+      },
+      "crop_side_master": 64.0,
+      "display_magnification_square": 2.875,
+      "panel_px_square": 207,
+      "detail_area_canvas_ratio": 0.02887,
+      "selected_span_px_main": 39.6,
+      "visible_selected_span_px_detail": 36.4,
+      "region_span_px_main": 113.1,
+      "visible_region_span_px_detail": 36.4,
+      "incident_edge_px": {
+       "main": {
+        "min": 12.6,
+        "median": 35.7,
+        "max": 105.9
+       },
+       "detail": {
+        "min": 36.2,
+        "median": 102.6,
+        "max": 304.4
+       }
+      },
+      "hard_collision": null,
+      "selected_points": 4,
+      "selected_visible": 2,
+      "selected_visible_ratio": 0.5,
+      "ring_points": 4,
+      "ring_visible": 0,
+      "ring_visible_ratio": 0.0,
+      "adjacency_points": 8,
+      "adjacency_visible": 2,
+      "adjacency_visible_ratio": 0.25,
+      "incident_edges": 8,
+      "incident_edge_visible_ratio": 0.375
+     },
+     "detail_resolution": {
+      "window_kind": "circle",
+      "source_crop_master_px": 64.0,
+      "panel_px_square": 207.0,
+      "display_magnification_square": 2.875,
+      "panel_to_master_crop_upscale": 3.234,
+      "native_detail_limited_to_master_pixels": true
+     }
+    },
+    "b": {
+     "variant": "replacement_1ring",
+     "label": "B · 1-ring 替换标注（同位置 264px）",
+     "metrics": {
+      "variant": "replacement_1ring",
+      "label": "B · Replacement（1-ring 上下文）",
+      "window_kind": "square",
+      "window_master": {
+       "x": 188.97,
+       "y": 168.29,
+       "side": 125.68
+      },
+      "crop_side_master": 125.68,
+      "display_magnification_square": 1.867,
+      "panel_px_square": 264,
+      "detail_area_canvas_ratio": 0.05975,
+      "selected_span_px_main": 39.6,
+      "visible_selected_span_px_detail": 74.0,
+      "region_span_px_main": 113.1,
+      "visible_region_span_px_detail": 211.2,
+      "incident_edge_px": {
+       "main": {
+        "min": 12.6,
+        "median": 35.7,
+        "max": 105.9
+       },
+       "detail": {
+        "min": 23.5,
+        "median": 66.6,
+        "max": 197.7
+       }
+      },
+      "hard_collision": false,
+      "selected_points": 4,
+      "selected_visible": 4,
+      "selected_visible_ratio": 1.0,
+      "ring_points": 4,
+      "ring_visible": 4,
+      "ring_visible_ratio": 1.0,
+      "adjacency_points": 8,
+      "adjacency_visible": 8,
+      "adjacency_visible_ratio": 1.0,
+      "incident_edges": 8,
+      "incident_edge_visible_ratio": 1.0
+     },
+     "detail_resolution": {
+      "window_kind": "square",
+      "source_crop_master_px": 125.68,
+      "panel_px_square": 264.0,
+      "display_magnification_square": 1.867,
+      "panel_to_master_crop_upscale": 2.101,
+      "native_detail_limited_to_master_pixels": true
+     }
+    }
+   },
+   "files": {
+    "combined": "clip-ab-r6-tshirt-collar-square-ab.mp4",
+    "combined_probe": {
+     "width": 2176,
+     "height": 1136,
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "fps": 30.0,
+     "frames": 129,
+     "duration": 4.3,
+     "audio_codec": "aac"
+    },
+    "individuals": {}
+   },
+   "pixel_equivalence": {
+    "pre_identical": 24,
+    "pre_total": 24,
+    "post_identical": 24,
+    "post_total": 24,
+    "active_diff": 81,
+    "active_total": 81
+   },
+   "continuous_track": null,
+   "performance": {
+    "wall_s": 6.741,
+    "decode_wait_s": 0.39,
+    "shared_neighbour_base_compose_ms": {
+     "samples": 48,
+     "median_ms": 20.141,
+     "p95_ms": 23.736,
+     "total_ms": 998.16
+    },
+    "a": {
+     "base_ms": {
+      "samples": 81,
+      "median_ms": 19.759,
+      "p95_ms": 21.181,
+      "total_ms": 1632.92
+     }
+    },
+    "b": {
+     "clean_base_ms": {
+      "samples": 81,
+      "median_ms": 19.96,
+      "p95_ms": 22.412,
+      "total_ms": 1632.2
+     },
+     "overlay_ms": {
+      "samples": 81,
+      "median_ms": 2.182,
+      "p95_ms": 2.461,
+      "total_ms": 177.47
+     }
+    },
+    "combined_canvas_total_ms": 597.8,
+    "encoder_write_s": 0.616
+   },
+   "manual_review": {
+    "questions": [
+     "学习者能否辨认实际需要选中的点、边或面？",
+     "能否理解选中元素与周围拓扑的关系？",
+     "能否看懂操作前后的几何变化？",
+     "细节面板是否造成视线频繁跳转，反而增加理解成本？"
+    ],
+    "scale": "1-5；第4题 1=不需要重看，5=必须重看",
+    "status": "pending_human_review",
+    "auto_learning_score": null
+   }
+  },
+  {
+   "id": "skirt-hem",
+   "category": "连续拓扑",
+   "course": "skirt",
+   "step": 73,
+   "title": "点选左侧裙摆外凸顶点",
+   "op": "VERT",
+   "expected_action": "replace_builtin_detail",
+   "clip": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1080,
+    "combined_width": 2176,
+    "combined_height": 1136,
+    "pad_frames_each_side": 24,
+    "frame_count": 129,
+    "duration_s": 4.3,
+    "start_frame": 5311,
+    "phases": {
+     "pre": 24,
+     "active": 81,
+     "post": 24
+    },
+    "geometry_snapshot_indices": [
+     73
+    ],
+    "geometry_static_during_step": true
+   },
+   "variants": {
+    "a": {
+     "variant": "high_mag",
+     "label": "A · 紧裁高倍率（48px 源窗）",
+     "metrics": {
+      "variant": "high_mag",
+      "label": "A · 紧裁高倍率（48px 源窗）",
+      "window_kind": "square",
+      "window_master": {
+       "x": 309.19,
+       "y": 626.75,
+       "side": 48.0
+      },
+      "crop_side_master": 48.0,
+      "display_magnification_square": 4.889,
+      "panel_px_square": 264,
+      "detail_area_canvas_ratio": 0.05975,
+      "selected_span_px_main": 0.0,
+      "visible_selected_span_px_detail": 0.0,
+      "region_span_px_main": 73.3,
+      "visible_region_span_px_detail": 106.0,
+      "incident_edge_px": {
+       "main": {
+        "min": 20.9,
+        "median": 24.2,
+        "max": 62.6
+       },
+       "detail": {
+        "min": 102.0,
+        "median": 118.2,
+        "max": 306.2
+       }
+      },
+      "hard_collision": false,
+      "selected_points": 1,
+      "selected_visible": 1,
+      "selected_visible_ratio": 1.0,
+      "ring_points": 3,
+      "ring_visible": 2,
+      "ring_visible_ratio": 0.6667,
+      "adjacency_points": 4,
+      "adjacency_visible": 3,
+      "adjacency_visible_ratio": 0.75,
+      "incident_edges": 3,
+      "incident_edge_visible_ratio": 0.8182
+     },
+     "detail_resolution": {
+      "window_kind": "square",
+      "source_crop_master_px": 48.0,
+      "panel_px_square": 264.0,
+      "display_magnification_square": 4.889,
+      "panel_to_master_crop_upscale": 5.5,
+      "native_detail_limited_to_master_pixels": true
+     }
+    },
+    "b": {
+     "variant": "ring_context",
+     "label": "B · 1-ring 上下文（同面板同位置）",
+     "metrics": {
+      "variant": "ring_context",
+      "label": "B · 1-ring 上下文（同面板同位置）",
+      "window_kind": "square",
+      "window_master": {
+       "x": 315.57,
+       "y": 600.4,
+       "side": 81.43
+      },
+      "crop_side_master": 81.43,
+      "display_magnification_square": 2.882,
+      "panel_px_square": 264,
+      "detail_area_canvas_ratio": 0.05975,
+      "selected_span_px_main": 0.0,
+      "visible_selected_span_px_detail": 0.0,
+      "region_span_px_main": 73.3,
+      "visible_region_span_px_detail": 211.2,
+      "incident_edge_px": {
+       "main": {
+        "min": 20.9,
+        "median": 24.2,
+        "max": 62.6
+       },
+       "detail": {
+        "min": 60.1,
+        "median": 69.7,
+        "max": 180.5
+       }
+      },
+      "hard_collision": false,
+      "selected_points": 1,
+      "selected_visible": 1,
+      "selected_visible_ratio": 1.0,
+      "ring_points": 3,
+      "ring_visible": 3,
+      "ring_visible_ratio": 1.0,
+      "adjacency_points": 4,
+      "adjacency_visible": 4,
+      "adjacency_visible_ratio": 1.0,
+      "incident_edges": 3,
+      "incident_edge_visible_ratio": 1.0
+     },
+     "detail_resolution": {
+      "window_kind": "square",
+      "source_crop_master_px": 81.43,
+      "panel_px_square": 264.0,
+      "display_magnification_square": 2.882,
+      "panel_to_master_crop_upscale": 3.242,
+      "native_detail_limited_to_master_pixels": true
+     }
+    }
+   },
+   "files": {
+    "combined": "clip-ab-r6-skirt-hem-square-ab.mp4",
+    "combined_probe": {
+     "width": 2176,
+     "height": 1136,
+     "codec": "h264",
+     "pix_fmt": "yuv420p",
+     "fps": 30.0,
+     "frames": 129,
+     "duration": 4.3,
+     "audio_codec": "aac"
+    },
+    "individuals": {}
+   },
+   "pixel_equivalence": {
+    "pre_identical": 24,
+    "pre_total": 24,
+    "post_identical": 24,
+    "post_total": 24,
+    "active_diff": 81,
+    "active_total": 81
+   },
+   "continuous_track": null,
+   "performance": {
+    "wall_s": 7.13,
+    "decode_wait_s": 0.319,
+    "shared_neighbour_base_compose_ms": {
+     "samples": 48,
+     "median_ms": 20.293,
+     "p95_ms": 37.064,
+     "total_ms": 1072.77
+    },
+    "a": {
+     "clean_base_ms": {
+      "samples": 81,
+      "median_ms": 19.238,
+      "p95_ms": 24.102,
+      "total_ms": 1627.61
+     },
+     "overlay_ms": {
+      "samples": 81,
+      "median_ms": 1.655,
+      "p95_ms": 1.837,
+      "total_ms": 138.26
+     }
+    },
+    "b": {
+     "clean_base_ms": {
+      "samples": 81,
+      "median_ms": 18.693,
+      "p95_ms": 19.614,
+      "total_ms": 1536.88
+     },
+     "overlay_ms": {
+      "samples": 81,
+      "median_ms": 1.749,
+      "p95_ms": 1.972,
+      "total_ms": 150.49
+     }
+    },
+    "combined_canvas_total_ms": 546.8,
+    "encoder_write_s": 1.017
+   },
+   "manual_review": {
+    "questions": [
+     "学习者能否辨认实际需要选中的点、边或面？",
+     "能否理解选中元素与周围拓扑的关系？",
+     "能否看懂操作前后的几何变化？",
+     "细节面板是否造成视线频繁跳转，反而增加理解成本？"
+    ],
+    "scale": "1-5；第4题 1=不需要重看，5=必须重看",
+    "status": "pending_human_review",
+    "auto_learning_score": null
+   }
+  }
+ ],
+ "trigger_frames_by_course": {
+  "goblet": {
+   "triggered_steps": 4,
+   "triggered_frames": 323
+  },
+  "skirt": {
+   "triggered_steps": 4,
+   "triggered_frames": 324
+  },
+  "tshirt-d": {
+   "triggered_steps": 3,
+   "triggered_frames": 255
+  }
+ },
+ "performance_projection": {
+  "extra_gpu_scene_renders": 0,
+  "target_max_ratio": 0.05,
+  "is_hard_gate": false,
+  "note": "experiment target only; reference wall clocks are recorded anchors from docs/PERFORMANCE-LOG.md, not same-machine gates",
+  "by_course": {
+   "goblet": {
+    "overlay_median_ms_per_active_frame": 1.648,
+    "triggered_steps": 4,
+    "triggered_frames": 323,
+    "projected_overlay_s": 0.532,
+    "scope": "display-only overlay post-process on already rendered master frames; extra GPU scene renders = 0",
+    "reference_wall_s": 66.244,
+    "reference_basis": "R22 同源冻结花器课画面生产墙钟（不同环境，仅量级参考）",
+    "projected_percent_of_reference": 0.804,
+    "within_experiment_target_5pct": true
+   },
+   "tshirt-d": {
+    "overlay_median_ms_per_active_frame": 2.182,
+    "triggered_steps": 3,
+    "triggered_frames": 255,
+    "projected_overlay_s": 0.556,
+    "scope": "display-only overlay post-process on already rendered master frames; extra GPU scene renders = 0",
+    "reference_wall_s": 70.22,
+    "reference_basis": "已记录 tshirt-d 方形分享全量完成墙钟（仅量级参考，非整课构建）",
+    "projected_percent_of_reference": 0.792,
+    "within_experiment_target_5pct": true
+   },
+   "skirt": {
+    "overlay_median_ms_per_active_frame": 1.749,
+    "triggered_steps": 4,
+    "triggered_frames": 324,
+    "projected_overlay_s": 0.567,
+    "scope": "display-only overlay post-process on already rendered master frames; extra GPU scene renders = 0",
+    "reference_wall_s": 283.54,
+    "reference_basis": "skirt 完整构建主视频渲染阶段墙钟（仅量级参考）",
+    "projected_percent_of_reference": 0.2,
+    "within_experiment_target_5pct": true
+   }
+  }
+ },
+ "guardrails": {
+  "trigger_set_unchanged": true,
+  "production_renderer_changed": false,
+  "no_full_course_rerender": true,
+  "old_callout_removal": "same-step q=0.30 clean plate masked over circle+leader; requires static geometry; offline illustration only, not production matting",
+  "display_vs_native": "all insets reuse existing master pixels; panel_to_master_crop_upscale records how much display upscaling is used; no native high-resolution re-render in this round",
+  "no_training_or_auto_scoring": true,
+  "note": "four teaching questions require human review of the clips; geometric/native metrics are not learning scores"
+ }
+}

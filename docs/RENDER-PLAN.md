@@ -353,3 +353,7 @@ python3 tools/layout_audit.py collect \
 - **Skirt #73**：同面板同位置下，紧裁 48px 高倍率（×4.89）可见邻接 3/4、边可见 82%；1-ring 81.4px 上下文（×2.88，与旧圆标同显示密度）可见邻接 4/4、边可见 100%。
 - **Goblet #12**：原视频选中跨度 48.4px、边中位 20.8px；add inset 后 203.9px / 87.5px，三画幅 0 碰撞。
 - 结论：旧圆标的核心问题不只是倍率，而是以单点 `topology.target` 为裁剪中心；应按「选中 ∪ 1-ring」包围盒居中，再由操作类型决定 add / replace 与倍率。本轮不生产化、不扩大触发范围、不修改生产渲染；操作卡避让修复使 8.5 证据同步重跑（8 项影子测试）。详见 [`COUNTERFACTUAL-R5.md`](COUNTERFACTUAL-R5.md) 与 [`media/evidence/counterfactual-r5.json`](media/evidence/counterfactual-r5.json)。
+
+### 8.7 第六轮：连续片段 A/B 教学验证与最小生产化原型（只读）
+
+在 8.6 的 3 个代表案例上新增只读 `tools/semantic_inset_clip_ab.py`：以「前 24 帧 + 目标步骤全帧 + 后 24 帧」生成连续方形片段（1080×1080）并排成 2176×1136、30fps、H.264/AAC 的 A/B 视频（带 A/B 标题与操作前/中/后阶段标记）；A/B 在目标步骤外逐字节相同。Goblet #12 覆盖 84 帧动态挤出，橙色操作环 84/84 帧都在固定 55.7px 源窗内；T-shirt #29 与 Skirt #73 为静态点选，B 用同一步干净前帧遮盖旧圆标（仅离线对照，几何快照 >1 时工具拒绝）。原型采用「已渲染主视频帧 + 现有 share 合成 + 统一布局」后处理，`extra_gpu_scene_renders=0`；叠加成本中位 1.65–2.18ms/触发帧，投影三门课全部触发帧约 0.53–0.57s（参考墙钟的 0.20–0.80%，低于 5% 实验目标但不是硬门禁）。报告同时记录「显示倍率 vs 面板/主视频源像素上采样」（B 组 2.10–4.74×），明确当前只是显示放大、未新增原生渲染细节。操作卡避让改为读取 `render_plan.op_hud_layout()` 与 `master_shell_plan().region("op_hud").rect`，不再硬编码矩形。证据：`docs/media/evidence/clip-ab-r6.json`、`clip-ab-r6-*-square-ab.mp4`；详见 [`CLIP-AB-R6.md`](CLIP-AB-R6.md)。四维教学评价待人工观看；生产渲染与触发集合未改。

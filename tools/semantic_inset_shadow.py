@@ -49,15 +49,31 @@ PANEL_FALLBACKS = (0.30, 0.25, 0.20, 0.16)
 ROI_PAD = 6.0
 # Baked film chrome zones in master viewport pixels (soft-avoid, not layout HUD):
 # Blender's 53px top bar, the top-right orientation gizmo and the keyboard-driven
-# operator card (film/op_hud.py, drawn at 22,64,268,88 on steps whose keys end in Enter).
+# operator card.  The operator-card rect and visibility come from the same
+# render_plan contract consumed by op_hud.draw(), not a second hard-coded copy.
 CHROME_ZONES_MASTER = ((0.0, 0.0, 960.0, 53.0), (835.0, 55.0, 125.0, 115.0))
-OP_HUD_ZONE_MASTER = (22.0, 64.0, 268.0, 88.0)
+OP_HUD_ZONE_MASTER = tuple(float(v) for v in
+                           render_plan.master_shell_plan().region("op_hud").rect)
 
 
 def _op_hud_zones(step_meta):
-    """Baked operator card is only present when the step's key sequence ends in Enter."""
+    """Actual operator-card rect when op_hud_layout() says the card is drawn, else ()."""
+    import types
     keys = (step_meta.get("keys") or "").split(" → ")
-    return (OP_HUD_ZONE_MASTER,) if keys and keys[-1] == "Enter" else ()
+    if not keys or not keys[0]:
+        return ()
+    layout_step = {
+        "keys": step_meta.get("keys") or "",
+        "hints": step_meta.get("hints") or [],
+        "title": step_meta.get("title") or "",
+    }
+    cue = types.SimpleNamespace(row=len(keys) - 1, text=keys[-1])
+    layout = render_plan.op_hud_layout(
+        layout_step, cue, lambda text, size, bold=True: share.font(size, bold).getlength(text),
+        plan=render_plan.master_shell_plan())
+    if layout is None:
+        return ()
+    return (tuple(float(v) for v in layout.rect),)
 # film.py's built-in detail aids, avoided only on the steps that actually draw them:
 #   overlay.paint_inset: 184px circular callout for VERT/EDGE; film magnifier box for
 #   LOOP/BOUNDARY/BEVEL/CLEAR (rect 626..926 x 248..518 plus its caption at y=219).
