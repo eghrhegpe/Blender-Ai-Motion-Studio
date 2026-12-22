@@ -1,0 +1,322 @@
+{
+  "page": "learn/chair/index.html",
+  "target": {
+    "path": "learn/chair/index.html",
+    "bytes": 39991,
+    "chars": 39192,
+    "lines": 422,
+    "nonempty_lines": 422,
+    "sha256": "20989fc13a3e291d32736dbeb5eeb93de12b2006d7989f3c7574917a12c8314c",
+    "style_sha256": "98b2a64d8d2900756b47b76d7b37bbbc976196aefd9788d84672410f49f8ab81",
+    "sections": {
+      "head_nostyle": {
+        "chars": 1064,
+        "share": 0.02714839763216983
+      },
+      "style": {
+        "chars": 35274,
+        "share": 0.9000306184935701
+      },
+      "header": {
+        "chars": 988,
+        "share": 0.02520922637272913
+      },
+      "main": {
+        "chars": 1432,
+        "share": 0.03653806899367218
+      },
+      "footer": {
+        "chars": 306,
+        "share": 0.007807715860379669
+      }
+    },
+    "section_self_coverage_K24": {
+      "head_nostyle": 0.4417293233082707,
+      "style": 0.5813630436015196,
+      "header": 0.4089068825910931,
+      "main": 0.28002793296089384,
+      "footer": 0.0
+    }
+  },
+  "self": {
+    "line_duplication": {
+      "nonempty_lines": 422,
+      "distinct_lines": 417,
+      "lines_with_extra_copies": 3,
+      "extra_line_copies": 5,
+      "extra_line_share": 0.011848341232227487,
+      "examples": [
+        [
+          "}",
+          4
+        ],
+        [
+          ".nav-primary::-webkit-scrollbar{display:none}",
+          2
+        ],
+        [
+          "@media (max-width:640px){",
+          2
+        ]
+      ]
+    },
+    "ngram_self_coverage": {
+      "16": 0.786053276178812,
+      "24": 0.5622320881812615,
+      "32": 0.42689834660134723,
+      "48": 0.21820779750969585,
+      "64": 0.09609103898754848,
+      "96": 0.033374157991426824,
+      "128": 0.017758726270667484
+    },
+    "longest_repeated_substring": {
+      "chars": 218,
+      "sample": ";flex-wrap:nowrap;overflow-x:auto;gap:.1rem;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}\n  .nav-primary::-webkit-scrollbar{display:"
+    }
+  },
+  "cross_page": {
+    "k": 24,
+    "coverage": {
+      "16": 0.9984690753214942,
+      "24": 0.9977546438048581,
+      "32": 0.9974229434578485,
+      "48": 0.9946927944478465
+    },
+    "unique_chars": 88,
+    "unique_share": 0.0022453561951418658,
+    "unique_runs": [
+      {
+        "offset": 256,
+        "chars": 24,
+        "text": "斜背椅 在线跟练：当前版本 V1，38 步 10"
+      },
+      {
+        "offset": 631,
+        "chars": 24,
+        "text": "斜背椅 在线跟练：当前版本 V1，38 步 10"
+      },
+      {
+        "offset": 37498,
+        "chars": 3,
+        "text": "斜背椅"
+      },
+      {
+        "offset": 37686,
+        "chars": 3,
+        "text": "斜背椅"
+      },
+      {
+        "offset": 37724,
+        "chars": 8,
+        "text": "8 步 · 10"
+      },
+      {
+        "offset": 38108,
+        "chars": 3,
+        "text": "斜背椅"
+      },
+      {
+        "offset": 38610,
+        "chars": 23,
+        "text": "index.html\" title=\"《斜背椅"
+      }
+    ],
+    "section_coverage": {
+      "head_nostyle": 0.9539473684210527,
+      "style": 1.0,
+      "header": 1.0,
+      "main": 0.9720670391061452,
+      "footer": 1.0
+    },
+    "top_matches": [
+      {
+        "page": "learn/bow/index.html",
+        "coverage": 0.9856263882151701
+      },
+      {
+        "page": "learn/skirt/index.html",
+        "coverage": 0.9856008578212362
+      },
+      {
+        "page": "learn/desk/index.html",
+        "coverage": 0.9855497970333682
+      },
+      {
+        "page": "learn/shelf/index.html",
+        "coverage": 0.9855497970333682
+      },
+      {
+        "page": "learn/lamp/index.html",
+        "coverage": 0.9855242666394343
+      },
+      {
+        "page": "learn/tshirt-d/index.html",
+        "coverage": 0.9854732058515663
+      }
+    ]
+  },
+  "inline_style": {
+    "pages": 61,
+    "pages_with_inline_style": 50,
+    "distinct_inline_styles": 1,
+    "largest_style_chars": 35274,
+    "largest_style_pages": 50,
+    "largest_style_gzip_bytes": 7585,
+    "html_bytes": 3103983,
+    "inline_style_bytes": 1764000,
+    "inline_style_share": 0.5683020815513486,
+    "html_gzip_bytes": 792199,
+    "externalized_gzip_bytes": 400728,
+    "externalized_gzip_saving_bytes": 391471,
+    "externalized_gzip_saving_share": 0.4941574023698591
+  },
+  "closure": {
+    "files": [
+      {
+        "path": "_viewer/16167fcb0ad8/player.js",
+        "bytes": 49683,
+        "role": "code",
+        "direct_ref_pages": 11
+      },
+      {
+        "path": "_viewer/16167fcb0ad8/viewer.css",
+        "bytes": 15348,
+        "role": "code",
+        "direct_ref_pages": 11
+      },
+      {
+        "path": "learn/chair/index.html",
+        "bytes": 39991,
+        "role": "target",
+        "direct_ref_pages": 0
+      },
+      {
+        "path": "practice/chair/cover.jpg",
+        "bytes": 133676,
+        "role": "media_or_other",
+        "direct_ref_pages": 4
+      },
+      {
+        "path": "practice/chair/index.html",
+        "bytes": 30459,
+        "role": "code",
+        "direct_ref_pages": 1
+      },
+      {
+        "path": "practice/chair/lesson.data.js",
+        "bytes": 132247,
+        "role": "code",
+        "direct_ref_pages": 1
+      },
+      {
+        "path": "practice/chair/lesson.mp4",
+        "bytes": 10942314,
+        "role": "media_or_other",
+        "direct_ref_pages": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "learn/chair/index.html",
+        "to": "practice/chair/index.html",
+        "kind": "document"
+      },
+      {
+        "from": "practice/chair/index.html",
+        "to": "practice/chair/lesson.data.js",
+        "kind": "script"
+      },
+      {
+        "from": "practice/chair/index.html",
+        "to": "_viewer/16167fcb0ad8/player.js",
+        "kind": "script"
+      },
+      {
+        "from": "practice/chair/index.html",
+        "to": "_viewer/16167fcb0ad8/viewer.css",
+        "kind": "stylesheet"
+      },
+      {
+        "from": "practice/chair/index.html",
+        "to": "practice/chair/lesson.mp4",
+        "kind": "media"
+      },
+      {
+        "from": "practice/chair/index.html",
+        "to": "practice/chair/cover.jpg",
+        "kind": "media"
+      }
+    ],
+    "missing": [],
+    "target_bytes": 39991,
+    "code_bytes": 267728,
+    "referenced_code_bytes": 227737,
+    "referenced_code_share": 0.8506282495667244,
+    "closure_to_target_ratio": 6.694706308919507,
+    "media_bytes": 11075990,
+    "shared_assets": [
+      {
+        "path": "_viewer/16167fcb0ad8/player.js",
+        "bytes": 49683,
+        "direct_ref_pages": 11,
+        "logical_bytes": 546513,
+        "saved_bytes": 496830,
+        "saved_share": 0.9090909090909091
+      },
+      {
+        "path": "_viewer/16167fcb0ad8/viewer.css",
+        "bytes": 15348,
+        "direct_ref_pages": 11,
+        "logical_bytes": 168828,
+        "saved_bytes": 153480,
+        "saved_share": 0.9090909090909091
+      }
+    ]
+  },
+  "semantic": {
+    "source": "practice/chair/lesson.data.js",
+    "html": "practice/chair/index.html",
+    "data_chapters": 8,
+    "steps": 37,
+    "fields": {
+      "title": {
+        "steps": 37,
+        "literal_in_html": 37,
+        "chars": 199
+      },
+      "hints": {
+        "steps": 37,
+        "literal_in_html": 37,
+        "chars": 747
+      },
+      "keys": {
+        "steps": 37,
+        "literal_in_html": 37,
+        "chars": 482
+      }
+    },
+    "dialog": {
+      "rows": 37,
+      "title": 37,
+      "hints": 37,
+      "keys": 37
+    },
+    "aside": {
+      "buttons": 37,
+      "title": 37,
+      "keys": 37,
+      "at": 37,
+      "d": 37
+    },
+    "payload_chars": 1428,
+    "total_chars_across_stores": 3537,
+    "redundant_chars": 2109,
+    "redundancy_ratio": 1.476890756302521
+  },
+  "site_wide": {
+    "pages": 61,
+    "html_chars": 2785422,
+    "cross_page_duplicated_chars": 2340794,
+    "cross_page_duplicated_share": 0.8403732001829526
+  }
+}
