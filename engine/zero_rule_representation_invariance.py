@@ -104,14 +104,16 @@ def canonical_body_frame(parts, up_hint=(0.0, 0.0, 1.0)):
 
 
 def analyze_with_canonical_frame(parts, resolution=16, sampling="hybrid",
-                                 connectivity=8, up_hint=(0.0, 0.0, 1.0)):
+                                 connectivity=8, up_hint=(0.0, 0.0, 1.0),
+                                 grid_phase=(0.0, 0.0, 0.0)):
     """Run the round-12 geometry probe in the canonical in-plane frame."""
     if isinstance(parts, dict):
         parts = [parts]
     frame = canonical_body_frame(parts, up_hint=up_hint)
     result = ze.analyze_geometry_evidence(
         parts, resolution=resolution, sampling=sampling, connectivity=connectivity,
-        estimate_frame=False, body_axes=frame["axes"], up_hint=up_hint)
+        estimate_frame=False, body_axes=frame["axes"], up_hint=up_hint,
+        grid_phase=grid_phase)
     result["body_frame"] = frame
     return result
 
@@ -128,3 +130,22 @@ def structural_signature(result):
         "roles": dict(sorted(roles.items())),
         "unresolved_count": unresolved,
     }
+
+def alternative_frames(frame):
+    """Enumerate the diagnostic frame alternatives implied by recorded ambiguity.
+
+    This never chooses an object answer or silently resolves symmetry; callers
+    may analyze each candidate to see whether a structural signature depends on
+    an intrinsically ambiguous in-plane axis/sign choice.
+    """
+    x, y, z = (np.array(axis, float) for axis in frame["axes"])
+    amb = frame.get("ambiguity") or {}
+    variants = [("base", [x, y, z])]
+    if amb.get("orientation_sign_weak"):
+        variants.append(("x_sign_flip", [-x, y, z]))
+    if amb.get("in_plane_eigen_tie"):
+        variants.append(("xy_swap", [y, -x, z]))
+        if amb.get("orientation_sign_weak"):
+            variants.append(("xy_swap_x_sign_flip", [-y, -x, z]))
+    return [{"label": label, "axes": [a.tolist() for a in axes]}
+            for label, axes in variants]

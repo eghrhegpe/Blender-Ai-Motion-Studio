@@ -49,8 +49,8 @@
     "l2_changed_this_round": false
   },
   "tested_code_sha256": {
-    "engine/zero_rule_representation_invariance.py": "8c9c6665e7d69b27b2f628ef1d625a3ba814fe9ee1914b1773853f971c14680a",
-    "engine/zero_rule_geometry_evidence.py": "9b754091cf2ea826a035815804193c967dd655bf3a01141b4e376341cf6ff1bb",
+    "engine/zero_rule_representation_invariance.py": "043b1a5e002802f486e72a9ece2f5830e0648c58d72b1f6f2cde4d591988d7d7",
+    "engine/zero_rule_geometry_evidence.py": "57e8652ac5eab94b3677533dbd4c5a28f1d91b0159f90931cbeda489ab0f2448",
     "engine/zero_rule_structure_stability.py": "5955a27af27f6d1ea7caa6caa081584038813aa9166b59d96287b1e9f5e3a931",
     "engine/zero_rule_structure_components.py": "6abd5ea3aed89e888bf006745d06b010c1d790c66c939d00586a8d89fd8d884b",
     "scripts/zero_rule_representation_invariance_study.py": "db2a55d69f6d950d115d36fbaa898594f1d7682c0cb09b17d0ad65cac1bb8541",

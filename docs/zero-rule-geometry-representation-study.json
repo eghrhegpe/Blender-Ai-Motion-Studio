@@ -35,7 +35,7 @@
     "l2_changed_this_round": false
   },
   "tested_code_sha256": {
-    "engine/zero_rule_geometry_evidence.py": "9b754091cf2ea826a035815804193c967dd655bf3a01141b4e376341cf6ff1bb",
+    "engine/zero_rule_geometry_evidence.py": "57e8652ac5eab94b3677533dbd4c5a28f1d91b0159f90931cbeda489ab0f2448",
     "scripts/zero_rule_geometry_representation_study.py": "6307eca86f12d69e6835e9cd0d003c1309441f284c3e7e570ec10fc7a3a91ecc",
     "scripts/zero_rule_geometry_fixtures.py": "a5c0b61a1f5f0e1d91a3dfd6ad2902a35f513a820a2579cde666d0f7a3d0d74f",
     "scripts/zero_rule_study_models.py": "a402c8ed786e16320663a1c97ca0ff11b4d5b8bf326d6d495e4861f91c7cf84d"
