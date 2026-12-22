@@ -241,5 +241,11 @@ class RenderFeedTest(unittest.TestCase):
         process.wait.assert_called_once_with()
 
 
+    def test_encoder_overlap_is_on_by_default_with_explicit_opt_out(self):
+        self.assertTrue(render_feed.encoder_overlap_enabled({}))
+        self.assertTrue(render_feed.encoder_overlap_enabled({"MOTION_STUDIO_ENCODER_OVERLAP": "1"}))
+        self.assertFalse(render_feed.encoder_overlap_enabled({"MOTION_STUDIO_ENCODER_OVERLAP": "0"}))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -72,6 +72,7 @@
 | [SITE.md](SITE.md) | 当前手册 | 静态站生成器与页面契约：页面生成、导航、URL/跳转、跟练镜像三态的页面表现与生成契约 |
 | [RELEASE-CI.md](RELEASE-CI.md) | 当前手册 | 线上构建与发布：GitHub 工作流与 Runner、缓存键、发布清单生产、资产传递/回源、BuildID 断点恢复与不重建判据 |
 | [LEARNING-SITE.md](LEARNING-SITE.md) | 设计基线（历史） | 教学门户设计思考与基线期方案记录；不作为当前实现手册，现行实现见 SITE.md / RELEASE-CI.md |
+| [OVERLAP-EXPERIMENT.md](OVERLAP-EXPERIMENT.md) | 历史快照（2026-12-22） | Encoder Overlap 三门完整课程逐帧等价与平衡交叉计时实验及默认启用依据 |
 
 ## 维护约定
 

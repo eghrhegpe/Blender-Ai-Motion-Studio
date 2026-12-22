@@ -3,8 +3,15 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 import hashlib
+import os
 import subprocess
 import time
+
+
+def encoder_overlap_enabled(environ=None):
+    """Overlap the encoder writer by default; MOTION_STUDIO_ENCODER_OVERLAP=0 opts out."""
+    env = os.environ if environ is None else environ
+    return env.get("MOTION_STUDIO_ENCODER_OVERLAP", "1") != "0"
 
 
 def _hash_frame(raw, hashes, stats):

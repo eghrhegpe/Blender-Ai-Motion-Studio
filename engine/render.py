@@ -8,7 +8,7 @@ import sys
 import tempfile
 import wave
 from pathlib import Path
-from render_feed import feed_encoder
+from render_feed import encoder_overlap_enabled, feed_encoder
 hz=48000
 audio=np.zeros(round(total*hz));rng=np.random.default_rng(17)
 def put(t,s):
@@ -49,10 +49,10 @@ with tempfile.TemporaryDirectory(prefix='motion-studio-render-') as temp:
  if stats is not None:
   perf.reset()
   viewport_before=viewport.cache_info()
- # Opt in until full-course timing is verified; GL remains on this thread.
+ # Default on after full-course equivalence/timing gates; =0 falls back to sync. GL remains on this thread.
  feed_encoder(cmd,movie_frame,count,
              lambda done: print(f"[render] {done}/{count} frames fed",file=sys.stderr,flush=True),
-             stats=stats,overlap=os.environ.get("MOTION_STUDIO_ENCODER_OVERLAP")=="1",
+             stats=stats,overlap=encoder_overlap_enabled(),
              frame_hashes=frame_hashes)
  if frame_hashes is not None:
   target=Path(hash_path)

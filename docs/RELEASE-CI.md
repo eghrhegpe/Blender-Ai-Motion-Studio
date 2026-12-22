@@ -56,7 +56,8 @@ Tag 校验规则（`scripts/course_tag.py`，只读、不创建或移动 Tag）�
   1. `course-release.yml` 工具链安装改为 `dpkg-query` 逐个检查，只安装真正缺失的包（当前托管镜像缺失 `ffmpeg`、`fonts-noto-cjk`），其余已预装包不再进入 apt 事务。
   2. Noto CJK 字体改由 master 作用域的 `warm-course-cache.yml` 从 Ubuntu 包提取到 `~/.cache/motion-studio-fonts` 并缓存（key `fonts-noto-cjk-20220127-v1`）；Tag 运行只读恢复后复制到系统字体目录，保持与 apt 包相同的字体字节与 BuildID 字体哈希，同时跳过字体包下载与解包。
   3. 删除 build 前单独启动 Xvfb 的 GL 自检（约 4.5s），只保留 Python 依赖 import 检查；真正 GL 上下文由 `studio.py build` 验证，失败仍会阻止发布。
-- 未采用：`overlap` 默认开启（等待逐课程等价性证据）、`LP_NUM_THREADS=2`（更慢）、预构建容器镜像（需额外维护 GHCR 镜像与权限，当前 apt 剩余开销约 10s 级，暂不划算）。
+- 未采用：`LP_NUM_THREADS=2`（更慢）、预构建容器镜像（需额外维护 GHCR 镜像与权限，当前 apt 剩余开销约 10s 级，暂不划算）。
+- **Encoder Overlap 已通过完整课程门槛（2026-12-22）**：三门真实课程 Goblet/Cup/Skirt 冻结快照实验逐帧等价、音频一致、无损乱序/死锁，6 轮平衡交叉计时墙钟收益 2.4–6.0s（3.4%–6.7%，均超过各自 A/A 噪声），已默认开启 `MOTION_STUDIO_ENCODER_OVERLAP=1`，可用 `=0` 回退；详见 [OVERLAP-EXPERIMENT.md](OVERLAP-EXPERIMENT.md) 与归档报告 `docs/evidence/overlap-report-50977686831.json`。
 
 ## 一条发布链路
 

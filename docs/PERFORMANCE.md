@@ -1,6 +1,6 @@
 # 性能显微镜（Performance Microscope）
 
-[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [课程节奏](COURSE-PACING.md) · [性能日志](PERFORMANCE-LOG.md) · [拓扑原语交接](TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
+[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [课程节奏](COURSE-PACING.md) · [性能日志](PERFORMANCE-LOG.md) · [Overlap 实验](OVERLAP-EXPERIMENT.md) · [拓扑原语交接](TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
 
 > 本页只保留**当前契约、计数器、运行方式与未解决风险**；设计动机、多轮优化史与裙课实测记录已迁到 [性能日志](PERFORMANCE-LOG.md)。
 
@@ -149,7 +149,7 @@ python perf/bench_render_dependency.py path/to/skirt/skirt.json --track read --j
 
 另一路尝试跳过主视图中最终被顶栏遮挡的色彩区域：真实杯课 86/86 固定帧像素一致，98 次 GPU 请求不变，着色像素 67,845,600→63,905,760、颜色读回 203,536,800→191,717,280 B（-5.8%），ABBA 耗时 3.966/4.628→3.963/4.377 s 的波动未证明稳定提速，暂不合入。
 
-编码管线另有显式实验开关 `MOTION_STUDIO_ENCODER_OVERLAP=1`。只将已生成的不可变 RGB bytes 切给一个写线程；GL/Pillow 仍在调用线程，最多一个处理中和一个排队帧（另有当次生成帧），按序写入、失败先停止编码子进程再等待写线程并收回资源。此模式的 worker 写入时间与生产重叠，不能直接相加当作墙钟；`pipe_wait_s` 区分调用侧等待。未改变默认同步路径。
+编码管线默认开启 `MOTION_STUDIO_ENCODER_OVERLAP=1`（设 `=0` 可退回同步写编码器）。只将已生成的不可变 RGB bytes 切给一个写线程；GL/Pillow 仍在调用线程，最多一个处理中和一个排队帧（另有当次生成帧），按序写入、失败先停止编码子进程再等待写线程并收回资源。此模式的 worker 写入时间与生产重叠，不能直接相加当作墙钟；`pipe_wait_s` 区分调用侧等待。默认依据：Goblet/Cup/Skirt 三门完整课程逐帧等价与 6 轮平衡计时全部超过 A/A 噪声，见 [OVERLAP-EXPERIMENT.md](OVERLAP-EXPERIMENT.md)。
 
 ### 冻结原生杯课整片验证（同机串行）
 
