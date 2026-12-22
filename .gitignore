@@ -24,3 +24,7 @@ workbench/mug-v2/out-frames/
 workbench/mug-v2/mutants/*/probe/
 workbench/mug-v2/mutants/*/work/
 workbench/mug-v2/mutants/*/shots/
+
+# body-gt 探针临时产物（OBJ / 叠图，可重生成）
+workbench/body-gt/out/
+workbench/body-gt/__pycache__/
