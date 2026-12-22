@@ -440,6 +440,8 @@ def _evidence_record(args, blender, changed_info, suites, status, result, source
         "worktree_digest": source_before.get("worktree_digest"),
         "source_identity": source_before.get("identity"),
         "inputs_stable": source_before.get("identity") == source_after.get("identity"),
+        "clean_commit_evidence": bool(result == "pass" and not source_before.get("dirty")
+                                     and source_before.get("identity") == source_after.get("identity")),
         "requested_base": info.get("requested_base"),
         "base_sha": info.get("base_sha"),
         "merge_base": info.get("merge_base"),

@@ -225,6 +225,7 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(record["domains"], ["docs"])
             self.assertFalse(record["dirty"])
             self.assertTrue(record["inputs_stable"])
+            self.assertTrue(record["clean_commit_evidence"])
             self.assertEqual(record["suites"][0]["label"], "test_docs.py")
             self.assertEqual(record["suites"][0]["status"], "pass")
             self.assertEqual(record["result"], "pass")
@@ -258,6 +259,7 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(record["suites"], [])
             self.assertTrue(record["dirty"])
             self.assertEqual(record["source_identity"], "dirty-1")
+            self.assertFalse(record["clean_commit_evidence"])
 
     def test_changed_gate_invalidates_evidence_when_inputs_change_mid_run(self):
         before = self._snapshot(identity="before", head="1" * 40)
