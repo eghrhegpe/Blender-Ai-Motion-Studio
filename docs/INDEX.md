@@ -45,6 +45,7 @@
 | [courses/bow/TRANSFER.md](../courses/bow/TRANSFER.md) | 研究资料 | 燕尾几何迁移盲测；可选研究，不属于课程或门禁 |
 | [courses/bow/VARIATIONS.md](../courses/bow/VARIATIONS.md) | 研究资料 | 蝴蝶结五类结构差异（宽扁支撑线、离原点束带、不对称飘带、燕尾深浅、加环拓扑）的规则、4 个可执行变体与静态契约 |
 | [courses/bow/COMPOSITE.md](../courses/bow/COMPOSITE.md) | 研究资料 | 蝴蝶结复合目标实验：只给旋转/偏移/左右不同/支撑环目标，规划器推导 149 步并通过旋转坐标系契约、原生回放与 8 语义反例 |
+| [courses/bow/REPAIR.md](../courses/bow/REPAIR.md) | 研究资料 | 蝴蝶结自主修复闭环：真实诊断账本、证据驱动策略修改、Blender 重跑与全量回归、6 类故障修复与无解有界停止 |
 | [workbench/skirt-spike/README.txt](../workbench/skirt-spike/README.txt) | 实验记录 | 百褶裙早期实验草稿说明，不参与构建 |
 | [docs/media/README.md](media/README.md) | 当前手册 | 仓库内媒体文件的用途与引用约束 |
 | `courses/tshirt-{b2,c,d}/evidence/*.txt` | 原始证据 | 各阶段真实运行的测试、审计、浏览器与重放日志；由课程报告引用，不单独维护 |

@@ -1,0 +1,205 @@
+{
+  "control": {
+    "check_ok": true,
+    "contracts_total": 38,
+    "contracts_passed": 38,
+    "export_s": 13.81
+  },
+  "repairs": [
+    {
+      "fault": "combined_pose",
+      "accepted": true,
+      "status": "repaired",
+      "rounds": 2,
+      "strategies": [
+        "restore_cursor_pivot",
+        "recompute_placement"
+      ],
+      "initial_error": {
+        "line": "ValueError: Chapter 5 蝴蝶结 size [3.2364, 0.6134, 2.0324] != expected [3.1738, 0.4219, 1.0978] (tol 0.01)",
+        "message": "Chapter 5 蝴蝶结 size [3.2364, 0.6134, 2.0324] != expected [3.1738, 0.4219, 1.0978] (tol 0.01)",
+        "kind": "chapter",
+        "chapter": 5,
+        "object": "蝴蝶结",
+        "field": "size"
+      },
+      "initial_failed": 19,
+      "final_failed": 0,
+      "final_passed": 38,
+      "total_contracts": 38,
+      "changed_steps": 6,
+      "unrelated_step_edits": 0,
+      "new_defects": 0,
+      "plan_matches_gold": true
+    },
+    {
+      "fault": "wrong_axis",
+      "accepted": true,
+      "status": "repaired",
+      "rounds": 1,
+      "strategies": [
+        "recompute_placement"
+      ],
+      "initial_error": {
+        "line": "ValueError: Chapter 5 蝴蝶结 size [3.2364, 0.6134, 2.0324] != expected [3.1738, 0.4219, 1.0978] (tol 0.01)",
+        "message": "Chapter 5 蝴蝶结 size [3.2364, 0.6134, 2.0324] != expected [3.1738, 0.4219, 1.0978] (tol 0.01)",
+        "kind": "chapter",
+        "chapter": 5,
+        "object": "蝴蝶结",
+        "field": "size"
+      },
+      "initial_failed": 19,
+      "final_failed": 0,
+      "final_passed": 38,
+      "total_contracts": 38,
+      "changed_steps": 4,
+      "unrelated_step_edits": 0,
+      "new_defects": 0,
+      "plan_matches_gold": true
+    },
+    {
+      "fault": "missing_ring",
+      "accepted": true,
+      "status": "repaired",
+      "rounds": 1,
+      "strategies": [
+        "rebuild_ring_plan"
+      ],
+      "initial_error": {
+        "line": "ValueError: Step 41 CUT expected 60 new edges, got 54",
+        "message": "Step 41 CUT expected 60 new edges, got 54",
+        "kind": "step",
+        "step": 41,
+        "op": "CUT",
+        "field": "selection",
+        "detail": "expected 60 new edges, got 54",
+        "chapter": 3
+      },
+      "initial_failed": 0,
+      "final_failed": 0,
+      "final_passed": 38,
+      "total_contracts": 38,
+      "changed_steps": 2,
+      "unrelated_step_edits": 0,
+      "new_defects": 0,
+      "plan_matches_gold": true
+    },
+    {
+      "fault": "insufficient_ridge",
+      "accepted": true,
+      "status": "repaired",
+      "rounds": 1,
+      "strategies": [
+        "retune_local_thickness"
+      ],
+      "initial_error": {
+        "line": "ValueError: Chapter 2 蝴蝶结 size [3.1494, 0.3025, 0.9278] != expected [3.1494, 0.385, 0.9278] (tol 0.01)",
+        "message": "Chapter 2 蝴蝶结 size [3.1494, 0.3025, 0.9278] != expected [3.1494, 0.385, 0.9278] (tol 0.01)",
+        "kind": "chapter",
+        "chapter": 2,
+        "object": "蝴蝶结",
+        "field": "size"
+      },
+      "initial_failed": 4,
+      "final_failed": 0,
+      "final_passed": 38,
+      "total_contracts": 38,
+      "changed_steps": 1,
+      "unrelated_step_edits": 0,
+      "new_defects": 0,
+      "plan_matches_gold": true
+    },
+    {
+      "fault": "ridge_side",
+      "accepted": true,
+      "status": "repaired",
+      "rounds": 1,
+      "strategies": [
+        "rebuild_ring_plan"
+      ],
+      "initial_error": {
+        "line": "ValueError: Chapter 5 蝴蝶结 ray 左翼局部增厚 hits [0.8411, 1.1589] != expected [0.7895, 1.2105] (tol 0.015)",
+        "message": "Chapter 5 蝴蝶结 ray 左翼局部增厚 hits [0.8411, 1.1589] != expected [0.7895, 1.2105] (tol 0.015)",
+        "kind": "chapter",
+        "chapter": 5,
+        "object": "蝴蝶结",
+        "field": "rays",
+        "ray_name": "左翼局部增厚"
+      },
+      "initial_failed": 1,
+      "final_failed": 0,
+      "final_passed": 38,
+      "total_contracts": 38,
+      "changed_steps": 2,
+      "unrelated_step_edits": 0,
+      "new_defects": 0,
+      "plan_matches_gold": true
+    },
+    {
+      "fault": "wrong_notch",
+      "accepted": true,
+      "status": "repaired",
+      "rounds": 1,
+      "strategies": [
+        "rebuild_ribbon_plan"
+      ],
+      "initial_error": {
+        "line": "ValueError: Chapter 5 飘带右 notch depth [0.1599] != expected 0.08 (tol 0.02)",
+        "message": "Chapter 5 飘带右 notch depth [0.1599] != expected 0.08 (tol 0.02)",
+        "kind": "chapter",
+        "chapter": 5,
+        "object": "飘带右",
+        "field": "notch"
+      },
+      "initial_failed": 1,
+      "final_failed": 0,
+      "final_passed": 38,
+      "total_contracts": 38,
+      "changed_steps": 1,
+      "unrelated_step_edits": 0,
+      "new_defects": 0,
+      "plan_matches_gold": true
+    }
+  ],
+  "unsolvable": [
+    {
+      "case": "non_dyadic_ring",
+      "status": "unsolvable",
+      "accepted": false,
+      "rounds": 0,
+      "reason": "planner rejected target: target support rings are not reachable by midpoint loop cuts: 左翼@0.3"
+    },
+    {
+      "case": "target_contract_conflict",
+      "status": "unresolved",
+      "accepted": false,
+      "rounds": 2,
+      "reason": "no_remaining_strategy",
+      "strategies": [
+        "rebuild_ring_plan",
+        "recompute_placement"
+      ]
+    }
+  ],
+  "bound_guard": {
+    "status": "unresolved",
+    "accepted": false,
+    "rounds": 2,
+    "reason": "max_rounds_reached",
+    "evaluation_calls": 3,
+    "attempts": 2
+  },
+  "metrics": {
+    "repair_success_rate": 1.0,
+    "regression_pass_rate": 1.0,
+    "unrelated_step_modification_rate": 0.0,
+    "new_defects_per_repair": 0.0,
+    "average_repair_rounds": 1.1667,
+    "unsolvable_correct_stop_rate": 1.0,
+    "repairs_attempted": 6,
+    "repairs_successful": 6,
+    "unsolvable_attempted": 2,
+    "unsolvable_stopped": 2
+  },
+  "elapsed_s": 191.14
+}

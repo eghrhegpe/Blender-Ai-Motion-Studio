@@ -51,7 +51,7 @@
 
 研究用途：[燕尾几何迁移盲测](../courses/bow/TRANSFER.md)可选择运行，不属于课程；[蝴蝶结结构变体](../courses/bow/VARIATIONS.md)给出更宽更扁、束带离原点、不对称飘带、燕尾深浅与加环拓扑四份可执行变体及静态契约，用 `python tests/test_bow_variants.py --blender <路径>` 复测。
 
-复合目标实验：[COMPOSITE.md](../courses/bow/COMPOSITE.md) 只声明整体旋转（绕非原点 3D 游标）/偏移、左右翼跨度与高度不同、左右支撑环数量不同、左右不对称飘带与一条局部增厚环，由 `plan_composite.py` 推导 149 步与坐标 frame 契约；用 `python tests/test_bow_composite.py` 复测导出、几何契约、原生回放、8 个语义反例与局部增厚 A/B。
+复合目标实验：[COMPOSITE.md](../courses/bow/COMPOSITE.md) 只声明整体旋转（绕非原点 3D 游标）/偏移、左右翼跨度与高度不同、左右支撑环数量不同、左右不对称飘带与一条局部增厚环，由 `plan_composite.py` 推导 149 步与坐标 frame 契约；用 `python tests/test_bow_composite.py` 复测导出、几何契约、原生回放、8 个语义反例与局部增厚 A/B。 自主修复闭环：[REPAIR.md](../courses/bow/REPAIR.md) 在上述目标驱动规划后加入真实诊断账本（`engine/contract_ledger.py`）、证据驱动策略修改（`scripts/autonomous_repair.py`，仅读目标/当前课程/诊断，不读故障标签与金标准）、Blender 重跑、全量契约回归与有界停止；用 `python tests/test_bow_repair.py` 复测 6 类语义故障、2 类无解目标与六项指标。
 
 
 按真实教程结构重写 `courses/bow/bow.json`（78 步、5 章、3 个物体、288 个暂停点），并在引擎里补齐它用到的命令。不复用这些命令的既有课程产物不变。
