@@ -18,3 +18,9 @@ courses/*/output/
 !courses/tshirt-b2/evidence/*.png
 !courses/tshirt-d/evidence/*.png
 /_site/
+
+workbench/mug-v2/old/
+workbench/mug-v2/out-frames/
+workbench/mug-v2/mutants/*/probe/
+workbench/mug-v2/mutants/*/work/
+workbench/mug-v2/mutants/*/shots/
