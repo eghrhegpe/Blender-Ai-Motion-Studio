@@ -66,7 +66,15 @@ def main():
         assert len(primitive_steps)==64
         for label, ci, old, new, message in faults:
             lesson=copy.deepcopy(source); row=next(s for s in lesson['chapters'][ci]['steps'] if s['cmd']==old);row['cmd']=new
-            path=root/label/SOURCE.name;export(args.blender,path,lesson)
+            path=root/label/SOURCE.name;mutant_out=export(args.blender,path,lesson)
+            # Independent terminal assembly must reject placement faults itself;
+            # cavity-only faults preserve assembly and belong to the ray oracle.
+            try:
+                assembly(mutant_out)
+            except AssertionError:
+                assert label in ('rear-leg','brace-gap','drawer-pull'), label
+            else:
+                assert label in ('thick-bottom','shallow-cabinet'), label
             strict=check(path);assert strict.returncode and message in strict.stdout+strict.stderr,(label,strict.stdout,strict.stderr)
             # Same real exported snapshot, only remove assertions as in the historical course.
             for ch in lesson['chapters']:ch.pop('expect',None)
