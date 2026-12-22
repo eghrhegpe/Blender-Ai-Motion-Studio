@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [一轮通过的写课要点](FIRST-PASS.md) · [命令参考](COMMANDS.md) · [文档索引](INDEX.md)
 
-> 当前事实源 · 由 `python scripts/command_quickref.py --write` 从 `engine/command_catalog.py` 生成，勿手改。
+> 当前事实源 · 由统一契约 `python3 scripts/doc_contract.py --write`（底层 `scripts/command_quickref.py`）从 `engine/command_catalog.py` 生成，勿手改。
 > 本页覆盖引擎全部 65 个动词；写课前读[写课要点](FIRST-PASS.md)、本页和一门最接近的课程源就够，字段全表、历史案例与多步示例见 [COMMANDS.md](COMMANDS.md)。
 
 ## 通用口径

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "courses": [
+    "bow",
+    "cable-tray",
+    "chair",
+    "cup",
+    "desk",
+    "dual-axis-lamp",
+    "folding-stand",
+    "goblet",
+    "goblet_cavity",
+    "lamp",
+    "mug",
+    "nightstand",
+    "paired-support",
+    "shelf",
+    "skirt",
+    "tshirt-b",
+    "tshirt-b2",
+    "tshirt-c",
+    "tshirt-d"
+  ]
+}

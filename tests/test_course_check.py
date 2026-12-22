@@ -186,8 +186,8 @@ class CourseCheckTest(unittest.TestCase):
             self.assertIn("demo", result.stdout)
 
     def test_every_repository_course_passes_static_check(self):
-        courses = sorted(path for path in (ROOT / "courses").glob("*/*.json")
-                         if path.stem == path.parent.name)
+        import course_catalog
+        courses = list(course_catalog.source_paths(ROOT / "courses"))
         self.assertGreaterEqual(len(courses), 15)
         for path in courses:
             with self.subTest(course=path.stem):

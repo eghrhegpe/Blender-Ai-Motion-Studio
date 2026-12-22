@@ -75,9 +75,9 @@ JUDGMENT_FILE = "judgment.json"
 UNCATEGORIZED = ("uncategorized", "未分类", "")
 
 
-def load_catalog(courses):
+def load_catalog(courses, extra=()):
     """Read optional category metadata; missing or broken files fall back to 未分类."""
-    data = course_catalog.read(courses)
+    data = course_catalog.read(courses, extra=extra)
     try:
         if data.get("schema") not in (1, 2):
             raise ValueError("unsupported catalog schema")

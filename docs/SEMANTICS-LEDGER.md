@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [文档索引](INDEX.md) · [架构边界](ARCHITECTURE.md)
 
-> **当前事实源（自动生成）**：由 `python3 tools/semantics_ledger.py --write` 从课程 JSON、
+> **当前事实源（自动生成）**：由统一契约 `python3 scripts/doc_contract.py --write`（底层 `tools/semantics_ledger.py`）从 `courses/manifest.json` 选定课程 JSON、
 > `judgment.json`、`scripts/course_structure_contracts.json` 与 `vessel_evidence.py` 的 `CONTRACT`
 > 静态汇总；`tests/test_semantics_ledger.py` 校验本文件与生成结果一致。不新增契约 schema，不运行 Blender。
 

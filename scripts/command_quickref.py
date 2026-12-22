@@ -18,20 +18,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 import command_catalog as catalog  # noqa: E402
+import course_catalog  # noqa: E402
 
 TARGET = "docs/COMMAND-QUICKREF.md"
 
 
-def course_sources(root=ROOT):
-    courses = Path(root) / "courses"
-    return tuple(path for path in sorted(courses.glob("*/*.json"))
-                 if path.stem == path.parent.name and path.is_file())
+def course_sources(root=ROOT, extra=()):
+    return course_catalog.source_paths(Path(root) / "courses", extra=extra)
 
 
-def verb_examples(root=ROOT):
+def verb_examples(root=ROOT, extra=()):
     """Map verb -> up to two course ids that use it, most frequent first."""
     counts = {}
-    for path in course_sources(root):
+    for path in course_sources(root, extra):
         cid = path.parent.name
         try:
             data = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -56,15 +55,15 @@ def cell(text):
     return str(text).replace("|", "\\|").strip()
 
 
-def render_markdown(examples=None):
-    examples = verb_examples() if examples is None else examples
+def render_markdown(examples=None, root=ROOT, extra=()):
+    examples = verb_examples(root, extra) if examples is None else examples
     total = len(catalog.CATALOG)
     lines = [
         "# 命令速查表（写课用）",
         "",
         "[项目首页](../README.md) · [一轮通过的写课要点](FIRST-PASS.md) · [命令参考](COMMANDS.md) · [文档索引](INDEX.md)",
         "",
-        "> 当前事实源 · 由 `python scripts/command_quickref.py --write` 从 `engine/command_catalog.py` 生成，勿手改。",
+        "> 当前事实源 · 由统一契约 `python3 scripts/doc_contract.py --write`（底层 `scripts/command_quickref.py`）从 `engine/command_catalog.py` 生成，勿手改。",
         f"> 本页覆盖引擎全部 {total} 个动词；写课前读[写课要点](FIRST-PASS.md)、本页和一门最接近的课程源就够，"
         "字段全表、历史案例与多步示例见 [COMMANDS.md](COMMANDS.md)。",
         "",
@@ -98,8 +97,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--write", action="store_true", help=f"refresh {TARGET}")
     parser.add_argument("--check", action="store_true", help=f"fail when {TARGET} differs from the generator")
+    parser.add_argument("--extra-course", action="append", default=[], metavar="ID",
+                        help="explicitly include an experiment course outside courses/manifest.json (repeatable)")
     args = parser.parse_args()
-    markdown = render_markdown()
+    markdown = render_markdown(root=ROOT, extra=args.extra_course)
     target = ROOT / TARGET
     if args.write:
         target.write_text(markdown, encoding="utf-8")

@@ -142,8 +142,10 @@ class SiteManifestContractTest(SiteBuildCase):
         self.assertIn("site.json", manifest["inputs"])
         self.assertIn("README.md", manifest["inputs"])
         self.assertIn("courses/catalog.json", manifest["inputs"])
+        course_ids = site_build.Plan(ROOT, site_build.load_manifest(ROOT), None).course_ids
         self.assertEqual({p for p in manifest["inputs"] if p.endswith("/catalog-entry.json")},
-                         {p.relative_to(ROOT).as_posix() for p in (ROOT / "courses").glob("*/catalog-entry.json")})
+                         {f"courses/{cid}/catalog-entry.json" for cid in course_ids
+                          if (ROOT / "courses" / cid / "catalog-entry.json").is_file()})
 
 
     def test_public_repo_build_does_not_leak_local_archive_links(self):

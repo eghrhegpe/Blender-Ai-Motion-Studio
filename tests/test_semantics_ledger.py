@@ -13,6 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "scripts"))
+import course_catalog  # noqa: E402
 import semantics_ledger as ledger  # noqa: E402
 
 
@@ -33,8 +35,7 @@ class SemanticsLedgerTest(unittest.TestCase):
         # Course inventory is discovered from course sources, so adding a course
         # never requires editing this test; the semantic vocabulary stays explicit
         # because a new geometry semantic is a deliberate review gate.
-        sources = {path.parent.name for path in (ROOT / "courses").glob("*/*.json")
-                   if path.stem == path.parent.name}
+        sources = {path.parent.name for path in course_catalog.source_paths(ROOT / "courses")}
         self.assertEqual(summary["courses"], len(sources))
         self.assertEqual(set(self.by_id), sources)
         self.assertEqual(summary["semantics"], len(self.built["semantics"]))

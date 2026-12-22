@@ -23,9 +23,13 @@ Usage:
 import argparse
 import ast
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import course_catalog  # noqa: E402
+
 LEDGER_JSON = "docs/semantics-ledger.json"
 LEDGER_MD = "docs/SEMANTICS-LEDGER.md"
 
@@ -95,11 +99,9 @@ VESSEL_KEYS = {
 }
 
 
-def _courses(root):
+def _courses(root, extra=()):
     out = []
-    for path in sorted((root / "courses").glob("*/*.json")):
-        if path.parent.name != path.stem:
-            continue
+    for path in course_catalog.source_paths(root / "courses", extra=extra):
         data = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(data.get("chapters"), list):
             continue
@@ -152,12 +154,14 @@ def _judgment_layers(course_dir, declared):
                 _add(declared, course, "opening_loop", "judgment")
 
 
-def _structure_layers(root, declared):
+def _structure_layers(root, declared, course_ids=None):
     path = root / "scripts/course_structure_contracts.json"
     if not path.exists():
         return
     data = json.loads(path.read_text(encoding="utf-8"))
     for course, contract in data.items():
+        if course_ids is not None and course not in course_ids:
+            continue
         for spec in (contract.get("objects") or {}).values():
             for key in spec:
                 target = STRUCTURE_KEYS.get(key)
@@ -191,9 +195,11 @@ def _vessel_contract(course_dir):
     return None
 
 
-def _vessel_layers(root, declared):
+def _vessel_layers(root, declared, course_ids=None):
     for course_dir in sorted((root / "courses").iterdir()):
         if not course_dir.is_dir():
+            continue
+        if course_ids is not None and course_dir.name not in course_ids:
             continue
         contract = _vessel_contract(course_dir)
         if not contract:
@@ -207,8 +213,9 @@ def _vessel_layers(root, declared):
                 _add(declared, course_dir.name, target, "vessel")
 
 
-def build_ledger(root=ROOT):
-    courses = _courses(root)
+def build_ledger(root=ROOT, extra_courses=()):
+    courses = _courses(root, extra=extra_courses)
+    course_ids = {cid for cid, _, _ in courses}
     declared = {}
     course_meta = {}
     for cid, data, folder in courses:
@@ -219,8 +226,8 @@ def build_ledger(root=ROOT):
         }
         _lesson_layers(cid, data, declared)
         _judgment_layers(folder, declared)
-    _structure_layers(root, declared)
-    _vessel_layers(root, declared)
+    _structure_layers(root, declared, course_ids)
+    _vessel_layers(root, declared, course_ids)
 
     ids = [item[0] for item in SEMANTICS]
     rows = []
@@ -283,7 +290,7 @@ def render_markdown(ledger):
         "",
         "[项目首页](../README.md) · [文档索引](INDEX.md) · [架构边界](ARCHITECTURE.md)",
         "",
-        "> **当前事实源（自动生成）**：由 `python3 tools/semantics_ledger.py --write` 从课程 JSON、",
+        "> **当前事实源（自动生成）**：由统一契约 `python3 scripts/doc_contract.py --write`（底层 `tools/semantics_ledger.py`）从 `courses/manifest.json` 选定课程 JSON、",
         "> `judgment.json`、`scripts/course_structure_contracts.json` 与 `vessel_evidence.py` 的 `CONTRACT`",
         "> 静态汇总；`tests/test_semantics_ledger.py` 校验本文件与生成结果一致。不新增契约 schema，不运行 Blender。",
         "",
@@ -360,13 +367,26 @@ def main():
     ap.add_argument("--json", default="")
     ap.add_argument("--markdown", default="")
     ap.add_argument("--write", action="store_true", help=f"refresh {LEDGER_JSON} and {LEDGER_MD}")
+    ap.add_argument("--check", action="store_true", help="fail when recorded ledger files are stale")
+    ap.add_argument("--extra-course", action="append", default=[], metavar="ID",
+                    help="explicitly include an experiment course outside courses/manifest.json (repeatable)")
     args = ap.parse_args()
-    ledger = build_ledger()
+    ledger = build_ledger(extra_courses=args.extra_course)
+    rendered_json = json.dumps(ledger, ensure_ascii=False, indent=2) + "\n"
+    rendered_md = render_markdown(ledger)
     if args.write:
-        (ROOT / LEDGER_JSON).write_text(
-            json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (ROOT / LEDGER_MD).write_text(render_markdown(ledger), encoding="utf-8")
+        (ROOT / LEDGER_JSON).write_text(rendered_json, encoding="utf-8")
+        (ROOT / LEDGER_MD).write_text(rendered_md, encoding="utf-8")
         print("wrote", LEDGER_JSON, LEDGER_MD)
+    if args.check:
+        stale = []
+        for rel, expected in ((LEDGER_JSON, rendered_json), (LEDGER_MD, rendered_md)):
+            path = ROOT / rel
+            if not path.is_file() or path.read_text(encoding="utf-8") != expected:
+                stale.append(rel)
+        if stale:
+            raise SystemExit("stale generated ledger: " + ", ".join(stale) +
+                             "; run: python3 tools/semantics_ledger.py --write")
     if args.json:
         Path(args.json).write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if args.markdown:

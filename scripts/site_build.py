@@ -174,9 +174,10 @@ def group_online_releases(index, root):
 class Plan:
     """Everything the render pass needs to agree on: page slugs, course ids, exclusions."""
 
-    def __init__(self, root, manifest, releases_dir):
+    def __init__(self, root, manifest, releases_dir, extra_courses=()):
         self.root = Path(root)
         self.manifest = manifest
+        self.extra_courses = tuple(extra_courses or ())
         self.base_url = (manifest.get("base_url") or "").strip().rstrip("/")
         self.exclude = [pat for pat in manifest.get("exclude", []) if isinstance(pat, str)]
         self.docs = []            # [(source repo path, output path, entry)]
@@ -235,7 +236,7 @@ class Plan:
         courses_dir = self.root / "courses"
         self.course_ids = []
         if courses_dir.is_dir():
-            self.course_ids = [path.stem for path in library.course_catalog.source_paths(courses_dir)]
+            self.course_ids = [path.stem for path in library.course_catalog.source_paths(courses_dir, extra=self.extra_courses)]
         self.course_out = {cid: f"{self.course_slug}/{cid}/index.html" for cid in self.course_ids}
         self.releases = library.release_folders(Path(releases_dir)) if releases_dir else {}
         for cid in self.releases:
@@ -434,9 +435,9 @@ def course_info(root, cid, display=None, meta=None):
     return info
 
 
-def category_info(root):
+def category_info(root, extra=()):
     courses_dir = root / "courses"
-    categories, assignments, displays, metas = library.load_catalog(courses_dir)
+    categories, assignments, displays, metas = library.load_catalog(courses_dir, extra=extra)
     return categories, assignments, displays, metas
 
 
@@ -1135,7 +1136,7 @@ def render_learn_tabs(body):
             f'<div class="learn-tabs-nav">{"".join(labels)}</div>{"".join(panels)}</div>')
 
 
-def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
+def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, extra_courses=()):
     """Pure derivation: repository sources -> {output relative path: bytes}."""
     root = Path(root).resolve()
     manifest = load_manifest(root)
@@ -1148,9 +1149,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
         raise ValueError(f"releases directory does not exist: {releases_dir}")
     if release_assets is not None and not Path(release_assets).is_dir():
         raise ValueError(f"release assets directory does not exist: {release_assets}")
-    plan = Plan(root, manifest, releases_dir)
+    plan = Plan(root, manifest, releases_dir, extra_courses=extra_courses)
 
-    categories, assignments, displays, metas = category_info(root)
+    categories, assignments, displays, metas = category_info(root, extra=extra_courses)
     infos = {cid: course_info(root, cid, displays.get(cid), metas.get(cid)) for cid in plan.course_ids}
     plan.hidden = {cid for cid, info in infos.items() if info["hidden"]}
     _attach_course_projects(plan, infos)
@@ -1320,10 +1321,13 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
         if source:
             key = normalize(source)
             inputs[key] = sha256((root / key).read_bytes()).hexdigest()
-    if (root / "courses" / library.CATALOG).is_file():
-        inputs[f"courses/{library.CATALOG}"] = sha256((root / "courses" / library.CATALOG).read_bytes()).hexdigest()
-    for entry in sorted((root / "courses").glob(f"*/{library.course_catalog.ENTRY}")):
-        inputs[entry.relative_to(root).as_posix()] = sha256(entry.read_bytes()).hexdigest()
+    for rel in (f"courses/{library.CATALOG}", f"courses/{library.course_catalog.MANIFEST}"):
+        if (root / rel).is_file():
+            inputs[rel] = sha256((root / rel).read_bytes()).hexdigest()
+    for cid in plan.course_ids:
+        entry = root / "courses" / cid / library.course_catalog.ENTRY
+        if entry.is_file():
+            inputs[entry.relative_to(root).as_posix()] = sha256(entry.read_bytes()).hexdigest()
     for cid in plan.course_ids:
         if infos[cid]["hidden"]:
             continue
@@ -1434,13 +1438,15 @@ def main(argv=None):
     parser.add_argument("--release-assets", type=Path,
                         help="directory of downloaded Release assets (<tag>/<file>), verified before mirroring the viewer")
     parser.add_argument("--check", action="store_true", help="rebuild in memory and compare with the existing output")
+    parser.add_argument("--extra-course", action="append", default=[], metavar="ID",
+                        help="explicitly include an experiment course outside courses/manifest.json (repeatable)")
     args = parser.parse_args(argv)
     root = args.root.resolve()
     manifest = load_manifest(root)
     out = (args.out or root / manifest.get("output", OUTPUT)).resolve()
     try:
         files = build(root, releases_dir=args.releases, use_releases=not args.no_releases,
-                      release_assets=args.release_assets)
+                      release_assets=args.release_assets, extra_courses=args.extra_course)
     except ValueError as exc:
         parser.error(str(exc))
     if args.check:

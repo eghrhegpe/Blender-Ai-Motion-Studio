@@ -140,9 +140,9 @@ def missing_scripts():
 def course_commands():
     """Top-level command tokens used by every course source (the reference must cover them)."""
     ops = set()
-    for path in sorted((ROOT / "courses").glob("*/*.json")):
-        if path.parent.name != path.stem:
-            continue
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import course_catalog
+    for path in course_catalog.source_paths(ROOT / "courses"):
         try:
             lesson = json.loads(path.read_text(encoding="utf8"))
         except (OSError, UnicodeError, ValueError):

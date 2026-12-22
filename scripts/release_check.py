@@ -32,6 +32,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import course_catalog  # noqa: E402
 import releases_index  # noqa: E402
 
 RECEIPT = "build-inputs.json"
@@ -60,7 +61,7 @@ def course_ids(root):
     courses = Path(root) / "courses"
     if not courses.is_dir():
         return []
-    return sorted(path.stem for path in courses.glob("*/*.json") if path.parent.name == path.stem)
+    return sorted(path.stem for path in course_catalog.source_paths(courses))
 
 
 def current_inputs(root, course):

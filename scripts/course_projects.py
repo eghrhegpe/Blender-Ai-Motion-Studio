@@ -23,14 +23,15 @@ def assemble(root, data):
         raise ValueError("projects: invalid discover_course_projects flag")
     root = Path(root)
     base = root / "courses"
-    fragments = tuple(sorted(base.glob("*/projects.json")))
+    sources = {p.parent.name for p in course_catalog.source_paths(base)}
+    fragments = tuple(p for p in sorted(base.glob("*/projects.json"))
+                      if p.parent.name in sources)
     if not flag:
         if fragments:
             raise ValueError("projects: course-local fragments require discovery; refusing mixed ownership")
         return data, ()
     if data.get("projects") != []:
         raise ValueError("projects: use either central rows or course-local rows, not both")
-    sources = {p.parent.name for p in course_catalog.source_paths(base)}
     meta = course_catalog.read(base).get("courses", {})
     paths, entries, ids = [], [], set()
     for path in fragments:

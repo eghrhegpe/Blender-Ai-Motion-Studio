@@ -168,10 +168,10 @@ class CourseLibraryTest(unittest.TestCase):
     def test_repo_catalog_covers_every_course_source(self):
         root = Path(__file__).resolve().parents[1] / "courses"
         sys.path.insert(0, str(SCRIPT.parent))
-        from course_catalog import read
+        from course_catalog import read, source_paths
         catalog = read(root)
         self.assertEqual(catalog["schema"], 2)
-        ids = {path.stem for path in root.glob("*/*.json") if path.parent.name == path.stem}
+        ids = {path.stem for path in source_paths(root)}
         self.assertEqual(set(catalog["courses"]), ids)
         category_ids = [item["id"] for item in catalog["categories"]]
         self.assertEqual(len(category_ids), len(set(category_ids)))

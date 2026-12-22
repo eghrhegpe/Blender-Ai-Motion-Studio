@@ -24,7 +24,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
+sys.path.insert(0, str(ROOT / "scripts"))
 import command_catalog as catalog  # noqa: E402
+import course_catalog  # noqa: E402
 
 SCENE = ROOT / "engine" / "scene.py"
 MODE_SKIP = {"RAD", "CRAD"}
@@ -49,9 +51,7 @@ DEFAULT_PROBES = {
 def real_steps():
     """First real step per verb across course sources (plus synthetic unused verbs)."""
     steps = {}
-    for path in sorted((ROOT / "courses").glob("*/*.json")):
-        if path.stem != path.parent.name:
-            continue
+    for path in course_catalog.source_paths(ROOT / "courses"):
         data = json.loads(path.read_text(encoding="utf-8-sig"))
         for chapter in data.get("chapters", []):
             for step in chapter.get("steps", []):
