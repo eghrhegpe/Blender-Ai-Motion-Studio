@@ -44,7 +44,7 @@ python scripts/site_build.py --no-releases   # 忽略本机 releases/（云端 /
 
 ## 部署与边界
 
-- `.github/workflows/pages.yml` 在推送到 `master` 或手动触发时运行 `python tests/test_docs.py`、`python tests/test_site_build.py` 与 `python scripts/site_build.py --no-releases`，用官方 Pages 工作流发布 `_site/`；产出目录不入库。首次启用需在仓库 Settings → Pages 把 Source 设为 GitHub Actions。
+- `.github/workflows/pages.yml` 在推送到 `master` 或手动触发时运行 `python tests/test_docs.py`、`python tests/test_repo_layout.py`、`python tests/test_site_build.py` 与 `python scripts/site_build.py --no-releases`，用官方 Pages 工作流发布 `_site/`；产出目录不入库。首次启用需在仓库 Settings → Pages 把 Source 设为 GitHub Actions。
 - `releases/` 不在 Git 里。云端构建没有本机产物，课程页只显示课程源与构建命令；本机构建时才会列出 `releases/` 下的版本（这些链接只在 `_site/` 与 `releases/` 同级的本机布局下有效，对外分发仍用离线 ZIP）。
 - 站点内容继承仓库的[许可范围](LICENSE-SCOPE.md)：公开部署前先确认要公开的页面清单。
 - 不要把生成后的 HTML 手改回仓库，也不要给站点加第二份手写目录或课程元数据。
