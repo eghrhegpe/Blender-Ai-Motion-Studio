@@ -179,6 +179,15 @@ class ReceiptAndReleaseTest(unittest.TestCase):
         self.assertIn("actions: write", workflow)
         self.assertIn("actions/workflows/pages.yml/dispatches", workflow)
         self.assertIn("gh release create", workflow)
+        self.assertIn("blender-5.2.5-linux-x64", workflow)
+        self.assertIn("actions/cache/restore@v4", workflow)
+        self.assertIn("actions/cache/save@v4", workflow)
+        self.assertIn("course-release-state-v1-${{ steps.identity.outputs.build_id }}", workflow)
+        warm = (ROOT / ".github/workflows/warm-course-cache.yml").read_text(encoding="utf-8")
+        self.assertIn("branches: [master]", warm)
+        self.assertIn("blender-5.2.5-linux-x64-${{ runner.os }}-v1", warm)
+        self.assertIn("cache: \"pip\"", warm)
+        self.assertIn("cache: \"pip\"", workflow)
 
     def test_legacy_receipt_without_identity_is_not_idempotent(self):
         result = self.run_cli("compare", "--identity", str(self.identity_path),

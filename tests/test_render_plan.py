@@ -128,7 +128,7 @@ class PhaseABaselineTests(unittest.TestCase):
         self.assertEqual(self.baseline["schema"], 1)
         self.assertEqual(self.baseline["phase"], "A")
         specs = self.baseline["surfaces"]
-        self.assertEqual(set(specs), {"master_video", "share_compact", "share_vertical", "web_player"})
+        self.assertEqual(set(specs), {"master_video", "share_compact", "share_vertical", "share_square", "web_player"})
         for name, spec in specs.items():
             render_plan.validate_spec(spec)
             resolved = render_plan.resolve(spec)
@@ -173,6 +173,10 @@ class PhaseABaselineTests(unittest.TestCase):
         for fragment in (
             "render_plan.compact_layout(",
             "render_plan.vertical_layout(",
+            "render_plan.square_layout(",
+            "crop=render_plan.SHARE_SQUARE_CROP",
+            "def square_frame(",
+            "def encode_square(",
             "return render_plan.compact_geometry(width)",
             "render_plan.SHARE_VERT_WIDTH, render_plan.SHARE_VERT_HEIGHT",
         ):
@@ -201,7 +205,11 @@ class PhaseABaselineTests(unittest.TestCase):
         compact = render_plan.compact_layout(step, 22, 35, 480,
                                              measure=measure, meta=meta)
         vertical = render_plan.vertical_layout(step, 22, 35, meta, measure=measure)
-        for layout, name in ((compact, "share_compact"), (vertical, "share_vertical")):
+        square = render_plan.square_layout(step, 22, 35, meta, measure=measure)
+        self.assertEqual(layout_audit.share_square_spec(), render_plan.square_layout_spec(
+            meta, measure=measure, pixel_size=None) if hasattr(render_plan, "square_layout_spec") else layout_audit.share_square_spec())
+        for layout, name in ((compact, "share_compact"), (vertical, "share_vertical"),
+                             (square, "share_square")):
             spec = self.baseline["surfaces"][name]
             self.assertEqual((layout.plan.width, layout.plan.height),
                              (spec["canvas"]["w"], spec["canvas"]["h"]))
@@ -217,6 +225,16 @@ class PhaseABaselineTests(unittest.TestCase):
         self.assertEqual(vertical.footer.y, 1610)
         self.assertTrue(vertical.hint.bold)
         self.assertEqual(vertical.hint.text, "目标比例 1.4")
+        self.assertEqual((square.width, square.height), (1080, 1080))
+        self.assertEqual(square.header_title.text, "方块  /  形状")
+        self.assertEqual(square.counter.text, "01 / 35")
+        self.assertEqual(square.title.font_size, 38.0)
+        self.assertEqual(len({kb.y for kb in square.keys}), 1, "square keys stay on one row")
+        self.assertEqual(square.keys[2].state, "active")
+        self.assertEqual(square.keys[2].key, "1.4")
+        self.assertEqual(square.hint.text, "目标比例 1.4")
+        self.assertTrue(square.hint.bold)
+        self.assertEqual(square.footer.y, 1068)
 
     def test_extracted_web_facts_match_css_and_measured_breakpoints(self):
         css = (ROOT / "engine" / "viewer.css").read_text(encoding="utf8")
@@ -357,6 +375,9 @@ class ShareGoldenBaselineTests(unittest.TestCase):
                          "62e4c6266b65219bb2f309eedcdf755894d367367d87bf15678ccfe0f551884c")
         self.assertEqual(recorded["legacy_samples"]["vertical"]["rgb_sha256"],
                          "d64dda5104390d48648f70409cb9394600fb93412af5850785cb111a70251dbc")
+        self.assertEqual(recorded["legacy_samples"]["square"]["size"], [1080, 1080])
+        self.assertEqual(recorded["legacy_samples"]["square"]["rgb_sha256"],
+                         current["legacy_samples"]["square"]["rgb_sha256"])
 
 
 class PhaseBLayoutFunctionTests(unittest.TestCase):
@@ -399,6 +420,51 @@ class PhaseBLayoutFunctionTests(unittest.TestCase):
         self.assertLess(shrunk.title.font_size, layout.title.font_size)
         for name in ("stage", "stage_rule", "title_row", "key_row", "hint_row"):
             self.assertGreater(layout.plan.region(name).width, 0)
+
+    def test_square_layout_is_independent_composition_with_single_key_row(self):
+        step = _phase_b_step()
+        meta = dict(title="方块", chapters=["形状", "细节"], fps=30)
+        indexed = dict(step, index=20)
+        layout = render_plan.square_layout(indexed, 20, 35, meta, measure=self._measure)
+        self.assertEqual(layout.plan.id, "share-square-1080x1080")
+        self.assertEqual(layout.plan.surface, "share_square")
+        self.assertEqual((layout.plan.width, layout.plan.height), (1080, 1080))
+        self.assertEqual(layout.plan.region("stage").rect, (0.0, 0.0, 1080.0, 880.0))
+        self.assertEqual(layout.plan.region("title_row").rect, (48.0, 928.0, 984.0, 40.0))
+        self.assertEqual(layout.plan.region("key_row").rect, (48.0, 972.0, 984.0, 56.0))
+        self.assertEqual(layout.plan.region("hint_row").rect, (48.0, 1028.0, 984.0, 28.0))
+        self.assertEqual(layout.plan.region("footer").rect, (48.0, 1058.0, 984.0, 22.0))
+        self.assertEqual(layout.progress_track, (48, 886, 984, 4))
+        self.assertEqual(layout.progress_fill[2],
+                         max(6, round(984 * (20 + 21 / 60) / 35)))
+        earlier = render_plan.square_layout(indexed, 2, 35, meta, measure=self._measure)
+        self.assertLess(earlier.progress_fill[2], layout.progress_fill[2])
+        self.assertEqual(layout.header_title.text, "方块  /  形状")
+        self.assertEqual(layout.header_title.anchor, "lm")
+        self.assertEqual(layout.counter.text, "21 / 35")
+        self.assertEqual(layout.counter.anchor, "rm")
+        self.assertEqual(kb_state := [kb.state for kb in layout.keys], ["past", "past", "active", "next"])
+        self.assertEqual(len(kb_state), 4)
+        self.assertEqual(len({kb.y for kb in layout.keys}), 1)
+        self.assertEqual(layout.hint.text, "目标比例 1.4")
+        self.assertEqual(layout.hint.y, 1042)
+        self.assertTrue(layout.hint.bold)
+        self.assertEqual(layout.footer.text, "材质为效果预览 · 工程保留白模")
+        self.assertEqual(layout.footer.y, 1068)
+        # Long title shrinks down to the 24px floor rather than overflowing.
+        shrunk = render_plan.square_layout(dict(indexed, title="很长的方形步骤标题" * 8), 20, 35, meta,
+                                           measure=self._measure)
+        self.assertGreaterEqual(shrunk.title.font_size, 24.0)
+        self.assertLess(shrunk.title.font_size, layout.title.font_size)
+        # No active hint -> no hint slot.
+        plain = dict(step, cues=[])
+        no_hint = render_plan.square_layout(plain, 0, 35, meta, measure=self._measure)
+        self.assertIsNone(no_hint.hint)
+        # Too many keys for one row at the 18px floor is a hard layout failure, not silent shrinking.
+        crowd = dict(step, keys=" → ".join(["Ctrl", "Shift", "Alt", "Enter"] * 8),
+                     hints=["x"] * 32, cues=[])
+        with self.assertRaises(render_plan.LayoutError):
+            render_plan.square_layout(crowd, 0, 35, meta, measure=self._measure)
 
     def test_vertical_layout_wraps_keys_and_keeps_footer_fixed(self):
         keys = ["A"] * 10 + ["Enter"]

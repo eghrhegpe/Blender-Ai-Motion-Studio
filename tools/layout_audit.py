@@ -140,6 +140,63 @@ def share_vertical_spec():
     }
 
 
+def share_square_spec():
+    """Phase D facts for the independent 1080x1080 square share composition."""
+    regions = {
+        "stage": {
+            "rect": [0, 0, 1080, 880], "priority": "P0", "overflow": "clip",
+            "content": "主视频 960×782 中心裁切缩放的方形舞台", "min_size": [540, 440],
+            "notes": "render_plan.square_layout; SHARE_SQUARE_CROP=(0,14,960,782) -> 1080×880",
+        },
+        "stage_rule": {
+            "rect": [0, 880, 1080, 2], "priority": "P3", "overflow": "clip",
+            "content": "舞台与文字区之间的分隔线", "min_size": [100, 2],
+            "notes": "square_frame stage_rule",
+        },
+        "progress_bar": {
+            "rect": [48, 886, 984, 4], "priority": "P3", "overflow": "clip",
+            "content": "全片进度条", "min_size": [240, 4],
+            "notes": "square_frame progress_track/fill",
+        },
+        "header_row": {
+            "rect": [48, 896, 984, 28], "priority": "P2", "overflow": "shrink",
+            "content": "课程标题 / 章节名（左）与步骤计数（右）", "min_size": [360, 20],
+            "font_size": 22, "notes": "square_layout header_title 22 / counter 20",
+        },
+        "title_row": {
+            "rect": [48, 928, 984, 40], "priority": "P1", "overflow": "shrink",
+            "content": "当前步骤标题", "min_size": [360, 32], "font_size": 38,
+            "notes": "square_layout 38px 缩到 24px，单行",
+        },
+        "key_row": {
+            "rect": [48, 972, 984, 56], "priority": "P1", "overflow": "shrink",
+            "content": "按键胶囊单行（每行最多 usable=984，超出缩字；最小字号仍放不下报布局不可行）",
+            "min_size": [360, 56], "font_size": 32,
+            "notes": "square_layout 32px 缩到 18px；单键宽 max(53.2, 文本宽+28)；间距 16",
+        },
+        "hint_row": {
+            "rect": [48, 1028, 984, 28], "priority": "P2", "overflow": "shrink",
+            "content": "当前活跃按键提示", "min_size": [320, 20], "font_size": 26,
+            "notes": "square_layout 26px 缩到 16px，加粗；center y=1042",
+        },
+        "footer": {
+            "rect": [48, 1058, 984, 22], "priority": "P3", "overflow": "clip",
+            "content": "固定页脚说明：材质为效果预览 · 工程保留白模", "min_size": [260, 16],
+            "font_size": 18, "notes": "square_layout footer center y=1068",
+        },
+    }
+    return {
+        "schema": render_plan.SCHEMA,
+        "id": "share-square-1080x1080",
+        "surface": "share_square",
+        "canvas": {"w": render_plan.SHARE_SQUARE_WIDTH, "h": render_plan.SHARE_SQUARE_HEIGHT},
+        "theme": "lesson.meta.json theme (default studio)",
+        "source": "engine/render_plan.py square_layout(), engine/share.py square_frame()",
+        "notes": "1:1 独立构图：舞台 1080×880 + 200px 文字区（进度/头部/步骤标题/单行按键/提示/页脚）；不复用竖屏固定坐标。",
+        "regions": regions,
+    }
+
+
 WEB_SELECTORS = [
     "header", "main", ".pair", ".pair section", ".bar", ".demo", "#v", ".stage", "#model",
     "#scrub", ".controls", "aside", "footer", ".settings-toggle", "#jump", "#progress", "h1",
@@ -210,6 +267,7 @@ def build_specs(web_measure=None):
         "master_video": master_video_spec(),
         "share_compact": share_compact_spec(480),
         "share_vertical": share_vertical_spec(),
+        "share_square": share_square_spec(),
         "web_player": web_player_spec(web_measure),
     }
     for spec in specs.values():
@@ -259,6 +317,7 @@ def share_golden_hashes():
         geo = share.compact_geometry(share.GIF_WIDTH)
         compact = share.compact_frame(stage, step, 15, 3, meta, geo)
         vertical = share.vertical_frame(stage, step, 15, 3, meta)
+        square = share.square_frame(stage.resize((share.SQUARE_W, share.SQUARE_STAGE_H)), step, 15, 3, meta)
 
         # Production-sized fixtures using the longest real step title of each course.
         def production_frames(title, chapters, step_title, index, total):
@@ -272,8 +331,10 @@ def share_golden_hashes():
                       cues=[[0, 0, "缩放"], [10, 1, "沿 X 轴"], [20, 2, "目标比例 1.4"], [30, 3, "确认缩放"]])
             c = share.compact_frame(small, st, 22, total, m, geo)
             v = share.vertical_frame(large, st, 22, total, m)
+            sq = share.square_frame(large.resize((share.SQUARE_W, share.SQUARE_STAGE_H)), st, 22, total, m)
             return {"compact": [c.width, c.height, hashlib.sha256(c.tobytes()).hexdigest()],
-                    "vertical": [v.width, v.height, hashlib.sha256(v.tobytes()).hexdigest()]}
+                    "vertical": [v.width, v.height, hashlib.sha256(v.tobytes()).hexdigest()],
+                    "square": [sq.width, sq.height, hashlib.sha256(sq.tobytes()).hexdigest()]}
 
         courses = {}
         for cid in ("goblet", "tshirt-d", "skirt"):
@@ -294,6 +355,8 @@ def share_golden_hashes():
                             "rgb_sha256": hashlib.sha256(compact.tobytes()).hexdigest()},
                 "vertical": {"size": [vertical.width, vertical.height],
                              "rgb_sha256": hashlib.sha256(vertical.tobytes()).hexdigest()},
+                "square": {"size": [square.width, square.height],
+                           "rgb_sha256": hashlib.sha256(square.tobytes()).hexdigest()},
             },
             "production_course_longest_titles": courses,
         }

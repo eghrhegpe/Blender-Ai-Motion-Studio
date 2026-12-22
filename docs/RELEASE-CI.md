@@ -165,7 +165,10 @@ python scripts/release_check.py --strict        # 有任何课程没有可复用
 2. 使用 Python 3.12 安装 `Pillow==13.0.0`、`moderngl==5.13.0`、`numpy==2.5.4`，并用 `xvfb-run` 做一次 OpenGL 上下文自检。
 3. `studio.py build` 在 `xvfb-run` 下执行，由 Mesa llvmpipe 软件渲染；`prepare` 作业仍负责 Tag 校验，`release` 作业负责构建、打包、发布与登记。
 4. `gh` 由工作流注入的 `GH_TOKEN` 认证，无需额外登录；工作流声明 `permissions: contents: write`。
-5. GitHub 托管 runner 每次都是干净工作区，不复用 `build/`、`releases/`；已有同名 Release 的幂等判断与本地断点复用逻辑仍然保留，但托管环境下通常从头构建。
+5. CI 缓存：
+   - **工具链缓存存放在默认分支作用域**：GitHub Actions 的缓存按 ref 隔离，Tag 工作流只能读取“当前 Tag + 默认分支（master）”的缓存，不能读取其他 Tag 的缓存。因此由 `.github/workflows/warm-course-cache.yml` 在 master 上预热（`workflow_dispatch` 可手动触发），Tag 发布作业直接恢复。
+   - `actions/setup-python` 按 `pyproject.toml` 缓存 pip wheels；`actions/cache` 按 Blender 版本缓存已解压的 `~/.cache/blender-5.2.5-linux-x64`（key `blender-5.2.5-linux-x64-Linux-v1`），后续作业跳过 Blender 下载与解压；缓存缺失或损坏时自动回退下载并校验 SHA-256。
+   - **构建/打包断点缓存使用 Tag 作用域**：计算 BuildID 后，用 `actions/cache/restore` 恢复 `build/<course>` 与 `releases/<course>-<version>`（key `course-release-state-v1-<BuildID>`）；通过 `build_identity.py verify` 后立即用 `actions/cache/save` 保存。若后续上传或登记失败，重跑同 Tag 时 BuildID 相同，可直接命中已验证产物跳过 Blender 构建/打包；不同 Tag 不复用旧构建。
 
 ## 权限、失败与边界
 

@@ -40,6 +40,38 @@ studio.py build / pack → 带凭据的成品和独立 Blender 回放
 | 改主题或播放器样式 | `tests/test_theme.py` 的 `studio` 黄金像素哈希、三主题分享合成测试与 `tests/test_preferences.py`；再用 `frames --theme` 看代表帧。 | 默认主题不改旧成片；换主题后重建并检查 `lesson.meta.json`、分享素材与页面视觉一致。 |
 | 仅改 README 宣传或实测记录 | 核对图片、链接、数字的版本与口径。 | 文档单独提交，不需要重出课件。 |
 
+## 几何能力边界与依赖方向
+
+课程 JSON 已经是建模语言：它用有限命令（`S/G/E/LOOP/CUT/FACE/...`）、选择器和 `expect`/`judgment` 声明表达形状与验收，不夹带任意 Python。当前不需要第二套建模 DSL 或几何能力注册平台；需要守住的是**已形成的通用能力不被课程实验和重复脚本反向绑住**。
+
+| 区 | 归它管 | 禁止 |
+| --- | --- | --- |
+| `courses/<id>/<id>.json` + `judgment.json` | 建模意图、教学步骤、契约与探头声明 | Python、课程专属算法 |
+| `engine/` | 通用建模执行层（`scene.py`/`mesh_ops.py`/`export.py`）与几何内核 | 导入 `courses/`、`scripts/`、`tools/` |
+| `scripts/`、`tools/` | 质量、证据、构建与发布；消费引擎和课程**数据**（JSON/快照） | 导入或动态加载课程目录里的 `.py` |
+| `courses/<id>/variants/`、`courses/<id>/tools/` | 课程变体、负样本、审计与实验入口，可导入 `engine/` | 被引擎或通用生产脚本依赖 |
+
+现有几何内核（约 3,130 行，Blender 无关模块与执行层分列）：
+
+| 模块 | 职责 |
+| --- | --- |
+| `geometry_math.py`（659） | 精确三角面最近点、相交、距离与 BVH |
+| `geometry_structure.py`（382） | 连通分量、边界环、流形/朝向、有向体积 |
+| `geometry_intent.py`（218） | 对称、开口、薄壳与结构契约组合 |
+| `vessel_geometry.py`（898） | 器皿分类、壁厚、空腔体积、控制环 |
+| `vessel_evidence_core.py`（244） | 器皿证据 schema 与契约校验 |
+| `mesh_ops.py`（418） | Blender 网格选择、切割、编辑执行层 |
+| `cage_surface.py`（268） | 控制笼表面精确投影 |
+| `topology_math.py`（43） | NumPy 三角面自相交检测 |
+
+能力进入 `engine/` 的条件：有一个真实会失败的几何场景，配套契约或探头及至少一个负样本；只有课程声明能解决时不写 Python；单课程规划器或实验脚本要等第二门课程真实消费后再抽象。门禁见 `tests/test_dependency_boundary.py`（AST 与路径污点扫描，覆盖普通导入、`importlib`/`runpy`、`subprocess` 与 `sys.path`）。
+
+2026-12-22 治理边界：
+
+- `courses/bow/variants/autonomous_repair.py` 是蝴蝶结实验区自有的修复闭环，由研究测试 `tests/test_bow_repair.py` 调用；不再位于 `scripts/`，也不进入 `studio.py build`。
+- `tools/audit_blend.py` 是审计脚本唯一实现；`courses/tshirt-{b2,c,d}/tools/audit_blend.py` 是兼容入口的薄启动器。`courses/tshirt-b/tools/audit_blend.py` 仍保留带 `within_1_3mm` 字段的历史版本，本轮不合并。
+- `courses/goblet/vessel_probe.py` 与 `courses/goblet_cavity/vessel_probe.py` 保留各自课程测量入口，共享 `engine.vessel_geometry`；cavity 版本含额外空腔/底部测量，本轮不强行合并。
+
 ## 外部参考：只借鉴边界，不引入依赖
 
 - **Manim Community**：只读查看了 [片段路径和连续编码](https://github.com/ManimCommunity/manim/blob/5668ba317124b52a3946ab26df4293488ff67fc3/manim/scene/scene_file_writer.py)与[缓存身份](https://github.com/ManimCommunity/manim/blob/5668ba317124b52a3946ab26df4293488ff67fc3/manim/utils/hashing.py)。值得借的是把后端、编码配置和渲染状态纳入片段身份。Motion Studio 若试分段，先取两个相邻章，仍从全课时间轴获取跨章取景、转场和音轨；不直接移植实现。

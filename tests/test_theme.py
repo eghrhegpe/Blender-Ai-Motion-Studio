@@ -216,14 +216,19 @@ class ShareGoldenTests(unittest.TestCase):
         baseline = hashlib.sha256(share.compact_frame(stage, step, 15, 3, meta, geo).tobytes()).hexdigest()
         compact_stage = stage.resize((share.GIF_WIDTH, geo["stage_h"]))
         vertical_stage = stage.resize((share.VERT_W, round(810 * share.VERT_W / 960)))
+        square_stage = stage.resize((share.SQUARE_W, share.SQUARE_STAGE_H))
+        square_baseline = hashlib.sha256(share.square_frame(square_stage, step, 15, 3, meta).tobytes()).hexdigest()
         for name in ("classroom", "minimal"):
             doc = theme.load(name)
             share.set_theme(doc)
             compact = share.compact_frame(compact_stage, step, 15, 3, meta, geo)
             vertical = share.vertical_frame(vertical_stage, step, 15, 3, meta)
+            square = share.square_frame(square_stage, step, 15, 3, meta)
             self.assertNotEqual(hashlib.sha256(compact.tobytes()).hexdigest(), baseline, name)
+            self.assertNotEqual(hashlib.sha256(square.tobytes()).hexdigest(), square_baseline, name)
             self.assertEqual(compact.getpixel((compact.width // 2, compact.height - 2)), rgb(doc["colors"]["panel"]))
             self.assertEqual(vertical.getpixel((2, 2)), rgb(doc["colors"]["background"]))
+            self.assertEqual(square.getpixel((2, 900)), rgb(doc["colors"]["background"]))
 
 
 if __name__ == "__main__":

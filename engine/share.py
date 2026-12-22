@@ -1,6 +1,6 @@
-"""V21 share derivatives: per-step forum GIF/WebP strips and 1080x1920 vertical short clips.
+"""V21 share derivatives: per-step forum GIF/WebP strips, 1080x1920 vertical and 1080x1080 square clips.
 
-Runs inside a build run directory after page.py, e.g. `python engine/share.py cup.json [--only gif|vertical]`.
+Runs inside a build run directory after page.py, e.g. `python engine/share.py cup.json [--only gif|vertical|square]`.
 It only reads the already published artifacts (lesson.mp4, lesson.ir.json, lesson.meta.json) and writes
 output/<course>/share/. Needs ffmpeg and Pillow; no Blender, no GL context, so it can also be pointed at
 any built lesson directory.
@@ -20,6 +20,8 @@ GIF_WIDTH = 480
 GIF_FPS = 12
 WEBP_QUALITY = 72
 VERT_W, VERT_H = 1080, 1920
+SQUARE_W, SQUARE_H = 1080, 1080
+SQUARE_STAGE_H = 880
 
 THEME = theme.active()
 
@@ -133,8 +135,47 @@ def vertical_frame(stage, step, local, total, meta):
     return img
 
 
-def _stage_frames(video, t0, duration, fps, w, h):
-    vf = f'fps={fps},crop=960:810:0:0,scale={w}:{h}:flags=lanczos'
+def square_frame(stage, step, local, total, meta):
+    layout = render_plan.square_layout(
+        step, local, total, meta, stage_width=stage.width, stage_height=stage.height,
+        measure=_measure, pixel_size=_pixel_size)
+    img = Image.new('RGB', (layout.width, layout.height), INK)
+    d = ImageDraw.Draw(img)
+    sx, sy, _, _ = layout.plan.region("stage").rect
+    img.paste(stage, (int(sx), int(sy)))
+    rx, ry, rw, rh = layout.plan.region("stage_rule").rect
+    d.rectangle((rx, ry, rx + rw, ry + rh), fill=RULE)
+    tx, ty, tw, th = layout.progress_track
+    d.rounded_rectangle((tx, ty, tx + tw, ty + th), 2, fill=RULE)
+    fx, fy, fw, fh = layout.progress_fill
+    d.rounded_rectangle((fx, fy, fx + fw, fy + fh), 2, fill=AQUA)
+    h = layout.header_title
+    d.text((h.x, h.y), h.text, font=font(h.font_size, h.bold), fill=AQUA, anchor=h.anchor)
+    c = layout.counter
+    d.text((c.x, c.y), c.text, font=font(c.font_size, c.bold), fill=DIM, anchor=c.anchor)
+    t = layout.title
+    d.text((t.x, t.y), t.text, font=font(t.font_size, t.bold), fill=PAPER, anchor=t.anchor)
+    for kb in layout.keys:
+        if kb.separator:
+            sp = kb.separator
+            d.text((sp.x, sp.y), sp.text, font=font(sp.font_size, sp.bold), fill=DIM, anchor=sp.anchor)
+        fill, fg = (AMBER, INK) if kb.state == 'active' else (CAP_DONE, AQUA) if kb.state == 'past' else (CAP_NEXT, DIM)
+        d.rounded_rectangle((kb.x, kb.y, kb.x + kb.width, kb.y + kb.height),
+                            radius=round(KEY_RADIUS * layout.key_radius_factor), fill=fill)
+        d.text((kb.x + kb.width / 2, kb.y + kb.height / 2), kb.key,
+               font=font(kb.font_size), fill=fg, anchor='mm')
+    hint = layout.hint
+    if hint:
+        d.text((hint.x, hint.y), hint.text, font=font(hint.font_size, hint.bold),
+               fill=AQUA, anchor=hint.anchor)
+    f = layout.footer
+    d.text((f.x, f.y), f.text, font=font(f.font_size, f.bold), fill=DIM, anchor=f.anchor)
+    return img
+
+
+def _stage_frames(video, t0, duration, fps, w, h, crop=(0, 0, 960, 810)):
+    cx, cy, cw, ch = crop
+    vf = f'fps={fps},crop={cw}:{ch}:{cx}:{cy},scale={w}:{h}:flags=lanczos'
     cmd = ['ffmpeg', '-v', 'error', '-ss', f'{t0:.6f}', '-t', f'{duration:.6f}', '-i', str(video),
            '-vf', vf, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE)
@@ -214,6 +255,28 @@ def encode_vertical(video, plan, path, total, meta):
     return frames
 
 
+def encode_square(video, plan, path, total, meta):
+    """Encode a 1080x1080 H.264+AAC clip from `plan` (same segment contract as vertical)."""
+    span0 = plan[0][1]
+    span = sum(duration for _, _, duration in plan)
+    encoder = _encoder([
+        'ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{SQUARE_W}x{SQUARE_H}',
+        '-r', str(meta['fps']), '-i', '-', '-ss', f'{span0:.6f}', '-t', f'{span:.6f}', '-i', str(video),
+        '-map', '0:v:0', '-map', '1:a:0?', '-t', f'{span:.6f}',
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p',
+        '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', str(path)])
+    frames = 0
+    for step, t0, duration in plan:
+        for j, data in enumerate(_stage_frames(video, t0, duration, meta['fps'], SQUARE_W, SQUARE_STAGE_H,
+                                               crop=render_plan.SHARE_SQUARE_CROP)):
+            local = min(step['length'] - 1, j)
+            stage = Image.frombytes('RGB', (SQUARE_W, SQUARE_STAGE_H), data)
+            encoder.stdin.write(square_frame(stage, step, local, total, meta).tobytes())
+            frames += 1
+    _finish(encoder)
+    return frames
+
+
 USAGE = """分享格式说明（由 python studio.py build <课程> --share 生成）
 
 step-NN.gif    论坛/IM 内嵌用：480 宽、12fps、无限循环，视口 + 标题 + 按键条 + 当前提示
@@ -225,6 +288,8 @@ full.gif       合并版：把整门课的步骤按顺序连成一条 480 宽、
 full.webp      合并版的动画 WebP，画质与 full.gif 相同，体积约 1/10，体积敏感时优先用它
 vertical/full.mp4      合并版竖屏课：整门课全部步骤连成一条 1080x1920、30fps、H.264 + AAC 的完整教学视频，
                        时长等于各步之和（不含片头片尾），适合作为竖屏平台的正片投稿
+square/step-NN.mp4     方形短片 1080x1080、30fps、H.264 + AAC，每步一条，适合小红书/朋友圈/信息流方图视频
+square/full.mp4        合并版方形课：整门课全部步骤连成一条 1080x1080 的完整教学视频
 manifest.json  每步与合并版的时长、帧数、字节数与文件名，便于批量发帖或上传
 横屏完整课仍是上一级目录的 lesson.mp4（1440x810，30fps，H.264 + AAC，含片头片尾），直接上传 B 站/YouTube。
 平台单图限制较小（如 5 MB）时：合并版请用 full.webp，或改用单步 GIF 分楼/分段发布。
@@ -245,7 +310,8 @@ def build_share(source, only='all'):
     total = len(steps)
     fps = meta['fps']
     report = dict(version=1, theme=THEME['id'], gif_width=GIF_WIDTH, gif_fps=GIF_FPS,
-                  vertical=dict(width=VERT_W, height=VERT_H, fps=fps), steps=[], merged={})
+                  vertical=dict(width=VERT_W, height=VERT_H, fps=fps),
+                  square=dict(width=SQUARE_W, height=SQUARE_H, fps=fps), steps=[], merged={})
     geo = compact_geometry(GIF_WIDTH)
     plans = [(st, st['start'] / fps, st['length'] / fps) for st in steps]
     whole = (sum(st['length'] for st in steps) / fps) if steps else 0.0
@@ -283,6 +349,21 @@ def build_share(source, only='all'):
             report['merged'].update(vertical=f'vertical/{path.name}', vertical_bytes=path.stat().st_size,
                                     vertical_frames=frames)
 
+    if only in ('all', 'square'):
+        folder = share / 'square'
+        folder.mkdir(exist_ok=True)
+        for entry, (st, t0, duration) in zip(report['steps'], plans):
+            path = folder / f"step-{st['index'] + 1:02d}.mp4"
+            frames = encode_square(video, [(st, t0, duration)], path, total, meta)
+            entry['square'] = f'square/{path.name}'
+            entry['square_bytes'] = path.stat().st_size
+            entry['square_frames'] = frames
+        if steps:
+            path = folder / 'full.mp4'
+            frames = encode_square(video, plans, path, total, meta)
+            report['merged'].update(square=f'square/{path.name}', square_bytes=path.stat().st_size,
+                                    square_frames=frames)
+
     (share / 'manifest.json').write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding='utf8')
     (share / '使用说明.txt').write_text(USAGE, encoding='utf-8-sig')
     return report
@@ -291,7 +372,7 @@ def build_share(source, only='all'):
 def main(argv=None):
     cli = argparse.ArgumentParser()
     cli.add_argument('course', help='course json inside the build run directory, e.g. cup.json')
-    cli.add_argument('--only', choices=['gif', 'vertical'], default='all')
+    cli.add_argument('--only', choices=['gif', 'vertical', 'square'], default='all')
     args = cli.parse_args(argv)
     report = build_share(args.course, args.only)
     for e in report['steps']:
@@ -301,6 +382,8 @@ def main(argv=None):
             bits.append(f"webp {e['webp_bytes'] / 1024:.0f} KB")
         if 'vertical' in e:
             bits.append(f"vertical {e['vertical_bytes'] / 1024:.0f} KB / {e['vertical_frames']}f")
+        if 'square' in e:
+            bits.append(f"square {e['square_bytes'] / 1024:.0f} KB / {e['square_frames']}f")
         print(f"share step {e['index'] + 1:02d}: " + ', '.join(bits), flush=True)
     m = report['merged']
     if m:
@@ -310,6 +393,8 @@ def main(argv=None):
             bits.append(f"full webp {m['webp_bytes'] / 1024:.0f} KB")
         if 'vertical_bytes' in m:
             bits.append(f"full vertical {m['vertical_bytes'] / 1048576:.1f} MB / {m['vertical_frames']}f")
+        if 'square_bytes' in m:
+            bits.append(f"full square {m['square_bytes'] / 1048576:.1f} MB / {m['square_frames']}f")
         print(f"share merged ({m.get('duration', 0):.1f}s): " + ', '.join(bits), flush=True)
 
 

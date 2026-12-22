@@ -1,4 +1,4 @@
-"""Isolated build with --share: per-step GIF/WebP strips, 1080x1920 vertical clips, manifest and pack."""
+"""Isolated build with --share: GIF/WebP strips, 1080x1920 vertical and 1080x1080 square clips, manifest and pack."""
 from pathlib import Path
 import json, shutil, subprocess, sys, tempfile, zipfile
 
@@ -98,6 +98,17 @@ with tempfile.TemporaryDirectory() as folder:
         assert abs(float(v['duration']) - duration) < 0.02
         subprocess.run(['ffmpeg', '-v', 'error', '-xerror', '-i', str(vert), '-f', 'null', '-'], check=True)
         assert vstreams[1]['sample_rate'] == '48000'
+        # square: 1080x1080 h264 + aac, one clip per step with exactly the step frames
+        sq = share / entry['square']
+        assert entry['square'] == f'square/step-{idx:02d}.mp4' and sq.stat().st_size == entry['square_bytes'] > 5000
+        sstreams = streams(sq)
+        assert [s['codec_name'] for s in sstreams] == ['h264', 'aac'], sstreams
+        sv = sstreams[0]
+        assert (sv['width'], sv['height'], sv['avg_frame_rate'], sv['pix_fmt']) == (1080, 1080, '30/1', 'yuv420p'), sv
+        assert entry['square_frames'] == int(sv['nb_frames']) == step['length'], (entry, sv, step)
+        assert abs(float(sv['duration']) - duration) < 0.02
+        subprocess.run(['ffmpeg', '-v', 'error', '-xerror', '-i', str(sq), '-f', 'null', '-'], check=True)
+        assert sstreams[1]['sample_rate'] == '48000'
     # merged full-lesson outputs: one GIF/WebP over all steps, one 1080x1920 MP4 over all steps
     merged = manifest['merged']
     step_frames = sum(step['length'] for step in meta['steps'])
@@ -128,42 +139,63 @@ with tempfile.TemporaryDirectory() as folder:
     assert merged['vertical_frames'] == int(fv0['nb_frames']) == step_frames, (merged, fv0, step_frames)
     assert abs(float(fv0['duration']) - total_dur) < 0.05 and fstreams[1]['sample_rate'] == '48000'
     subprocess.run(['ffmpeg', '-v', 'error', '-xerror', '-i', str(fv), '-f', 'null', '-'], check=True)
+    fsq = share / merged['square']
+    assert merged['square'] == 'square/full.mp4' and fsq.stat().st_size == merged['square_bytes'] > 5000
+    fsstreams = streams(fsq)
+    assert [s['codec_name'] for s in fsstreams] == ['h264', 'aac'], fsstreams
+    fsq0 = fsstreams[0]
+    assert (fsq0['width'], fsq0['height'], fsq0['avg_frame_rate'], fsq0['pix_fmt']) == (1080, 1080, '30/1', 'yuv420p'), fsq0
+    assert merged['square_frames'] == int(fsq0['nb_frames']) == step_frames, (merged, fsq0, step_frames)
+    assert abs(float(fsq0['duration']) - total_dur) < 0.05 and fsstreams[1]['sample_rate'] == '48000'
+    subprocess.run(['ffmpeg', '-v', 'error', '-xerror', '-i', str(fsq), '-f', 'null', '-'], check=True)
     assert (share / '使用说明.txt').exists()
-    print('share build OK:', [(e['gif_bytes'], e['vertical_bytes']) for e in manifest['steps']], flush=True)
-    print('merged OK:', {k: merged[k] for k in ('gif_bytes', 'webp_bytes', 'frames', 'vertical_bytes', 'duration')}, flush=True)
+    print('share build OK:', [(e['gif_bytes'], e['vertical_bytes'], e['square_bytes']) for e in manifest['steps']], flush=True)
+    print('merged OK:', {k: merged[k] for k in ('gif_bytes', 'webp_bytes', 'frames', 'vertical_bytes', 'square_bytes', 'duration')}, flush=True)
 
     # pack ships the share folder next to the offline bundle
     run(work, 'pack', '--version', 'V1')
     release = work / 'releases/block-V1'
     assert (release / 'share/step-01.gif').exists() and (release / 'share/vertical/step-03.mp4').exists()
     assert (release / 'share/full.gif').exists() and (release / 'share/vertical/full.mp4').exists()
+    assert (release / 'share/square/step-03.mp4').exists() and (release / 'share/square/full.mp4').exists()
     assert (release / 'share/manifest.json').exists() and (release / 'share/使用说明.txt').exists()
     with zipfile.ZipFile(release / 'block-V1-offline.zip') as z:
         names = set(z.namelist())
         assert {'share/step-01.gif', 'share/step-01.webp', 'share/vertical/step-01.mp4',
-                'share/full.gif', 'share/full.webp', 'share/vertical/full.mp4',
+                'share/square/step-01.mp4', 'share/full.gif', 'share/full.webp',
+                'share/vertical/full.mp4', 'share/square/full.mp4',
                 'share/manifest.json', 'lesson.mp4', 'index.html'} <= names, sorted(names)
         assert z.testzip() is None
     sums = (release / 'SHA256SUMS.txt').read_text(encoding='utf8')
     assert 'share/step-01.gif' in sums and 'share/vertical/step-03.mp4' in sums
-    assert 'share/full.gif' in sums and 'share/vertical/full.mp4' in sums
+    assert 'share/square/step-03.mp4' in sums
+    assert 'share/full.gif' in sums and 'share/vertical/full.mp4' in sums and 'share/square/full.mp4' in sums
 
     # --share gif renders only the forum strips (per-step + merged); stale vertical clips are dropped
     run(work, 'build', '--share', 'gif')
     share = work / 'build/block/output/block/share'
     manifest = json.loads((share / 'manifest.json').read_text(encoding='utf8'))
-    assert all('gif' in e and 'vertical' not in e for e in manifest['steps'])
-    assert 'gif' in manifest['merged'] and 'vertical' not in manifest['merged']
+    assert all('gif' in e and 'vertical' not in e and 'square' not in e for e in manifest['steps'])
+    assert 'gif' in manifest['merged'] and 'vertical' not in manifest['merged'] and 'square' not in manifest['merged']
     assert (share / 'full.gif').exists() and (share / 'full.webp').exists()
-    assert (share / 'step-01.gif').exists() and not (share / 'vertical').exists()
+    assert (share / 'step-01.gif').exists() and not (share / 'vertical').exists() and not (share / 'square').exists()
 
     # --share vertical renders only the clips (per-step + merged)
     run(work, 'build', '--share', 'vertical')
     share = work / 'build/block/output/block/share'
     manifest = json.loads((share / 'manifest.json').read_text(encoding='utf8'))
-    assert all('vertical' in e and 'gif' not in e for e in manifest['steps'])
-    assert 'vertical' in manifest['merged'] and 'gif' not in manifest['merged']
+    assert all('vertical' in e and 'gif' not in e and 'square' not in e for e in manifest['steps'])
+    assert 'vertical' in manifest['merged'] and 'gif' not in manifest['merged'] and 'square' not in manifest['merged']
     assert (share / 'vertical/step-01.mp4').exists() and (share / 'vertical/full.mp4').exists()
-    assert not (share / 'step-01.gif').exists() and not (share / 'full.gif').exists()
+    assert not (share / 'step-01.gif').exists() and not (share / 'full.gif').exists() and not (share / 'square').exists()
 
-    print('Share formats: per-step + merged GIF/WebP strips, 1080x1920 vertical clips, pack and --only modes OK')
+    # --share square renders only the 1080x1080 clips (per-step + merged)
+    run(work, 'build', '--share', 'square')
+    share = work / 'build/block/output/block/share'
+    manifest = json.loads((share / 'manifest.json').read_text(encoding='utf8'))
+    assert all('square' in e and 'gif' not in e and 'vertical' not in e for e in manifest['steps'])
+    assert 'square' in manifest['merged'] and 'gif' not in manifest['merged'] and 'vertical' not in manifest['merged']
+    assert (share / 'square/step-01.mp4').exists() and (share / 'square/full.mp4').exists()
+    assert not (share / 'step-01.gif').exists() and not (share / 'full.gif').exists() and not (share / 'vertical').exists()
+
+    print('Share formats: per-step + merged GIF/WebP strips, 1080x1920 vertical and 1080x1080 square clips, pack and --only modes OK')

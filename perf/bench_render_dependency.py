@@ -81,20 +81,24 @@ class OverlayCensus(Census):
     @staticmethod
     def classify(report, pending):
         if pending is None:return
-        role, hit, mesh, material, overlays, first_hit = pending
+        role, hit, vertices, material, overlays, first_hit = pending
         suffix = ('zero_overlay' if not overlays else 'multi_overlay' if overlays > 1
                   else 'single_overlay_exact' if first_hit else 'single_overlay_miss')
         group = ('rgb_hit:' if hit else 'rgb_miss:') + suffix
         for counts in (report['all'],report[role]):
             counts[group] += 1
+            counts['geometry_vertices_requested'] += vertices
+            counts['material_vertices_requested'] += vertices if material else 0
             if hit and overlays<=1 and (not overlays or first_hit):
                 counts['scene_builds_skippable'] += 1
-                counts['geometry_draws_skippable'] += int(mesh)
-                counts['material_draws_skippable'] += int(mesh and material)
+                counts['geometry_draws_skippable'] += int(bool(vertices))
+                counts['material_draws_skippable'] += int(bool(vertices) and material)
+                counts['geometry_vertices_skippable'] += vertices
+                counts['material_vertices_skippable'] += vertices if material else 0
 
     def start(self,key,role,count,payload,camera,materials):
         self.classify(self.joint,self.pending)
-        self.pending=[role,key is not None and key==self.previous,bool(count),materials,0,False]
+        self.pending=[role,key is not None and key==self.previous,count,materials,0,False]
         if self.render_seen:
             self.chains[len(self.depth_history)] += 1
         self.render_seen = True

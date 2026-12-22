@@ -228,3 +228,9 @@ MOTION_STUDIO_TERMINAL_FRAME=1 python studio.py build skirt
 PowerShell：`$env:MOTION_STUDIO_TERMINAL_FRAME='1'; python studio.py build skirt`，完成后设为 `'0'` 恢复默认。默认仍走 eager；封闭入口 `render_terminal` 只拥有一个完整视口（零/一条叠加），主视口和放大镜各自独立；完全精确命中时直接使用已有 RGB/RGBA，其余回退普通绘制，不持有待执行深度。`gpu.render`/`gpu.overlay` 的多层叠加仍由普通渲染提供共享深度；终端返回、重置或任何不完整的 Overlay 失败后须重新成功 render，禁止使用无有效代的深度。未验证硬件 GPU 或 Windows 性能。
 
 `gpu.render` / `gpu.overlay` 计数是逻辑请求；`gpu.scene_depth_build`、`gpu.material_pass`、`gpu.overlay_raster` 为实际绘制工作；`gpu.terminal_frame_hit` / `gpu.terminal_overlay_hit` 为零 GL 完成及其联合叠加子集。`perf/bench_render_dependency.py --overlays` 的 `terminal_candidates_by_role` 是计划候选。`perf/bench_render_trace.py COURSE.json --json TRACE.json` 按顺序生成完整未编码 RGB 流及检查点哈希，验证六份冻结输入前后不变；输出仅新建，避免覆盖既有证据。验收详情、测试、风险与完整成片复现见 [R21 实验记录](PERFORMANCE-LOG.md)。
+
+### 成本诊断：完整轨迹与独立宿主分段计时
+
+`perf/bench_render_dependency.py --overlays` 可同时输出候选的展开顶点总量与可省量（几何/材质分开），不将命中次数当作性能收益。`perf/bench_render_trace.py COURSE.json --json TRACE.json` 另记录进程 CPU、上下文切换及缺页（支持的平台）与可读的 Linux cgroup 挂载根计数（不保证属于当前进程 cgroup，不能归因到本渲染器）。
+
+专门定位调用成本时使用 `--scopes --window START:STOP`（可重复，半开区间、默认前8帧预热）。插桩保存每个作用域包含/自身时间、成功提交的顶点数与实际读回字节；与 renderer 原计数交叉校验，不额外同步 GL，不改变资源身份和生产代码。该报告**不可与无插桩完整轨迹的墙钟直接对比**，软件 GL worker、调度和 readback 等待不等同独立 GPU 时间。详见 [R22 实验记录](PERFORMANCE-LOG.md)。

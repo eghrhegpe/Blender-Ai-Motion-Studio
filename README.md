@@ -25,7 +25,7 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 | --- | --- |
 | 学课程、跟练 | [知识中心](docs/LEARN.md) · [逐帧跟练](#逐帧跟练) · [查看与存放课程](#查看与存放课程) · [START.txt](docs/START.txt) |
 | 写或改课程 | [写一节课](#写一节课) · [命令参考](docs/COMMANDS.md) · [建模提示词](docs/MODELING.md) · [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md) |
-| 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [RenderPlan 布局契约与阶段 A/B/C 进展](docs/RENDER-PLAN.md) · [性能显微镜（性能哨兵）与复现](docs/PERFORMANCE.md) · [回归测试](#回归测试) · [贡献指南](.github/CONTRIBUTING.md) |
+| 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [RenderPlan 布局契约与阶段 A/B/C/D 进展](docs/RENDER-PLAN.md) · [性能显微镜（性能哨兵）与复现](docs/PERFORMANCE.md) · [回归测试](#回归测试) · [贡献指南](.github/CONTRIBUTING.md) |
 | 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](docs/CLOUD_DEV.md) · [素材出处](docs/SOURCES.md) · [静态站](docs/SITE.md) · [线上构建与发布](docs/RELEASE-CI.md) · [许可范围](docs/LICENSE-SCOPE.md) · [教学门户设计](docs/LEARNING-SITE.md) |
 | 找任何文档 | [文档索引与职责边界](docs/INDEX.md)：每份文档的职责、状态与事实源；写文档或搬文件前先查这里 |
 
@@ -149,18 +149,18 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
     python studio.py build chair
     python studio.py pack chair --version V14.1
 
-把 chair 换成 cup 即可构建杯子。`preview` 固定写入 `build/<id>/preview/`，生成 `frame-00.png`（片头）到 `frame-(步数+1).png`（片尾），N 步共 N+2 张，中间 `frame-k.png` 是第 k 步结束前 0.6 s 的定格（31 步 → `frame-00..32` 共 33 张）；`--dest`、`--version` 只用于 `pack`，传给 preview/build/frames 会直接报错。预览前建议先 `python -m pip install --group runtime`；缺少 numpy/Pillow/moderngl 时 CLI 会直接给出安装命令，不会再等 Blender 跑完才报 traceback。几何检查通过后仍要逐章打开预览帧检查遮挡。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。加 `--share` 会额外生成每步与整课合并版 GIF/WebP 及竖屏短片，见「分享素材」。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
+把 chair 换成 cup 即可构建杯子。`preview` 固定写入 `build/<id>/preview/`，生成 `frame-00.png`（片头）到 `frame-(步数+1).png`（片尾），N 步共 N+2 张，中间 `frame-k.png` 是第 k 步结束前 0.6 s 的定格（31 步 → `frame-00..32` 共 33 张）；`--dest`、`--version` 只用于 `pack`，传给 preview/build/frames 会直接报错。预览前建议先 `python -m pip install --group runtime`；缺少 numpy/Pillow/moderngl 时 CLI 会直接给出安装命令，不会再等 Blender 跑完才报 traceback。几何检查通过后仍要逐章打开预览帧检查遮挡。build 从空场景调用 Blender，检查网格和暂停点，再生成 MP4、静音版、跟练页、封面和可编辑白模。结果在 build/<id>/output/<id>/，静音版在 build/<id>/silent.mp4。加 `--share` 会额外生成每步与整课合并版 GIF/WebP、竖屏短片与方形短片，见「分享素材」。pack 检查脚本摘要、解码视频并打包到 releases/<id>-<version>/，同名版本拒绝覆盖。改过引擎后也要重新 build。历史 courses/cup/output/ 文件不参与构建。
 
 只检查几帧时可运行 `python studio.py frames skirt --frame 30 3000 5675`（0 起算、30 fps）。图像与成片共用原分辨率和转场，不编码视频。首次先导出与校验；只改课程、章节、步骤标题或片头片尾文字，再运行会复用已经验证的草稿快照和取景。建模指令、其他课程字段或引擎变化会重新生成。PNG 在 `build/<课程>/draft-frames/`，不会替换正式构建或用于 `pack`。同目录的 `frames.json` 记录渲染器、选中帧的出图和 PNG 写入耗时、原始 RGB 摘要，方便用相同帧号复测；不把这组样本外推成整课耗时。
 
 #### 外观主题与播放设置
 
-`preview`、`frames`、`build` 支持 `--theme`，可选择内置的 `studio`（默认深色蓝灰 + 薄荷绿，输出与旧版逐像素一致）、`classroom`（浅色讲义底 + 深色文字，适合投影和录屏）或 `minimal`（低装饰、弱化面板，突出模型与当前操作），也可传自定义主题 JSON 路径；课程 JSON 顶层也可写 `"theme": "classroom"` 作为默认值，命令行 `--theme` 优先。
+`preview`、`frames`、`build` 支持 `--theme`，可选择内置的 `studio`（默认深色蓝灰 + 薄荷绿，输出与旧版逐像素一致）、`classroom`（浅色讲义底 + 深色文字，适合投影和录屏）或 `minimal`（低装饰、弱化面板，突出模型与当前操作），也可传自定义主题 JSON 路径；课程 JSON 顶层也可写 `"theme": "classroom"` 作为默认值，命令行 `--theme` 优先。改完自定义主题可先离线预览三端效果：`python3 tools/theme_preview.py 我的主题.json`，会在 `build/theme-preview/<id>/` 生成紧凑/竖屏/方形真实分享帧、合并对照图 `contact-sheet.png`、无脚本 `preview.html` 与规范化 `theme.json`。
 
     python studio.py frames cup --frame 30 --theme classroom
     python studio.py build cup --theme minimal --share
 
-主题数据放在 `engine/themes/*.json`，只包含声明式字段：`colors`（背景、面板、强调色、按键帽状态等 17 个色值）、`fonts`（`body` / `bold` / `mono` 三个角色，可写内置角色名，或 `{"path": "...", "index": 0, "sha256": "...", "fallback": "error|platform"}` 指定字体文件、字库索引、校验和与缺字策略）、`typography`（`scale` 与标题/正文字号）和 `shape`（圆角）。自定义主题可写 `"base": "studio"` 只覆盖部分字段；未知字段、非法色值、字体缺失、校验和不符、缺中文字形都会在构建前明确报错（`fallback: "platform"` 才回退到平台中文字体）。`cut.py` 的主视频、`share.py` 的 GIF/WebP/竖屏和 `page.py` 的页面 CSS 变量消费同一份主题；主题会写入 `lesson.meta.json`，`build-inputs.json` 记录 `theme` 与 `theme_sha256`，`share.py` 直接读成品元数据继承主题。默认 `studio` 的分享版式有固定字体像素哈希回归（`tests/test_theme.py`）。
+主题数据放在 `engine/themes/*.json`，只包含声明式字段：`colors`（背景、面板、强调色、按键帽状态等 17 个色值）、`fonts`（`body` / `bold` / `mono` 三个角色，可写内置角色名，或 `{"path": "...", "index": 0, "sha256": "...", "fallback": "error|platform"}` 指定字体文件、字库索引、校验和与缺字策略）、`typography`（`scale` 与标题/正文字号）和 `shape`（圆角）。自定义主题可写 `"base": "studio"` 只覆盖部分字段；未知字段、非法色值、字体缺失、校验和不符、缺中文字形都会在构建前明确报错（`fallback: "platform"` 才回退到平台中文字体）。`cut.py` 的主视频、`share.py` 的 GIF/WebP/竖屏/方形和 `page.py` 的页面 CSS 变量消费同一份主题；主题会写入 `lesson.meta.json`，`build-inputs.json` 记录 `theme` 与 `theme_sha256`，`share.py` 直接读成品元数据继承主题。默认 `studio` 的分享版式有固定字体像素哈希回归（`tests/test_theme.py`）。
 
 跟练页右上角「播放设置」是观看者偏好，不重新编码视频：可切换显示字号（小/标准/大，章节列表、按钮、提示同步缩放）、显示操作提示、显示快捷键列表、高对比模式、单步循环和 `0.5–1.25×` 速度；设置只写入浏览器 `localStorage` 的版本化键 `motion-studio:player:v1`，不保存课程数据，禁用存储时照常运行。导出主题由制作者用 `--theme` 决定，播放器设置只影响当前浏览器外观与播放行为。
 
@@ -175,7 +175,7 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 | 只改文案/标题，或只看几帧 | `python studio.py frames <id> --frame ...` | 裙课首次约 64 s（导出+校验），同快照复用约 5.3 s；不产正式成品 |
 | 看封面和每步样张 | `python studio.py preview <id>` | 杯课实测 12.8 s（llvmpipe 云主机，Blender 5.2.5） |
 | 正式出成片、跟练页、离线包 | `python studio.py build <id>` 后 `pack` | 高脚花器 44 步 cavity 版历史记录 4 分 27 秒（其中渲染 250.8 s）；裙课 76 步 7,205 帧另一台机器 Blender 4.3.2 记录 9 分 34 秒（优化前 18 分 13 秒） |
-| 追加分享素材 | `build <id> --share` | 约 2.5 分钟；只在需要时开 |
+| 追加分享素材 | `build <id> --share` | 约 3~4 分钟；只在需要时开 |
 | 性能回归（不跑整课） | `python tests/test_perf_contract.py` / `python perf/perf_probe.py` | 约 8 s / L0+L1 约 15–18 s（硬预算 ≤60 s） |
 
 - 以上数字只用于同一台机器前后对比，不能跨机器、跨 Blender 版本相加；软件光栅下主导是“帧数 × 分辨率”，不是 JSON 解析或模型面数。
@@ -194,8 +194,9 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
     python studio.py build cup --share
     python studio.py build cup --share gif
     python studio.py build cup --share vertical
+    python studio.py build cup --share square
 
-`--share` 在 build 的 page 之后调用 engine/share.py，把分享衍生物写进 output/<课程>/share/，与主产物在同一次原子发布里切换；pack 会把 share/ 一并收进 releases/<课程>-<版本>/ 和 offline.zip。预览、打包和普通 build 不受影响，`--share` 只允许用于 build。`--share gif` 只生成论坛动图（单步 + 合并版），`--share vertical` 只生成竖屏短片（单步 + 合并版）。
+`--share` 在 build 的 page 之后调用 engine/share.py，把分享衍生物写进 output/<课程>/share/，与主产物在同一次原子发布里切换；pack 会把 share/ 一并收进 releases/<课程>-<版本>/ 和 offline.zip。预览、打包和普通 build 不受影响，`--share` 只允许用于 build。`--share gif` 只生成论坛动图（单步 + 合并版），`--share vertical` 只生成竖屏短片（单步 + 合并版），`--share square` 只生成方形短片（单步 + 合并版）；不带值等价于 `all`（三套全出）。
 
 历史样片的时长与体积见 [课程节奏与成片记录](docs/COURSE-PACING.md#v21-分享素材体积)。
 
@@ -204,16 +205,18 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 - `step-NN.gif`：480×537、12fps、无限循环。上方 480×405 是主视频左侧 960×810 视口的等比缩小（指针、按键浮层、×6 放大镜与模式栏已在主视频里烘焙，直接复用）；下方 132px 在目标分辨率原生排版：步骤标题、`NN / 总数`、按键帽（当前键琥珀色、已按过水绿、未按灰）与当前按键提示。适合传统论坛、贴吧、IM 内嵌。
 - `step-NN.webp`：同帧同版式的动画 WebP（q72），支持 WebP 的现代论坛优先发它。
 - `vertical/step-NN.mp4`：1080×1920、30fps、H.264 yuv420p + AAC 48kHz，每步一条。版式：章节头、进度条、视口放大 1.125× 到 1080×911、68px 标题、最多两行按键帽与当前提示；顶部约 140px、底部 1640px 以下留空，避开平台状态栏与按钮文案。
+- `square/step-NN.mp4`：1080×1080、30fps、H.264 yuv420p + AAC 48kHz，每步一条。版式：主视频 960×782 中心裁切放大到 1080×880 舞台，下方 200px 独立文字带（进度条、课程/章节与计数、38px 步骤标题、单行按键帽、当前提示、页脚）；按一行按键的可用宽度自动缩字，最小字号仍放不下会明确报布局不可行。
 
 合并版（整门课的步骤按顺序连成一条，只含步骤段、不含片头片尾；进度条与 `NN / 总数` 一路走到最后一步）：
 
 - `full.gif`：与单步同版式的 480×537、12fps 无限循环 GIF，体积通常比 WebP 大，适合存档、大图平台或支持外链的场合；发帖看整段流程时优先用 `full.webp`，或把 `step-NN.gif` 分楼发。
 - `full.webp`：与 full.gif 同帧同版式的动画 WebP（q72），是体积受限论坛发「整课合并版」的首选。
 - `vertical/full.mp4`：整门课的 1080×1920、30fps、H.264 yuv420p + AAC 48kHz + faststart 竖屏教学视频，时长等于各步之和，音轨取自 lesson.mp4 同一区间。适合竖屏平台整课投稿；单条时长会超过平台上限（如 Shorts 3 分钟）的课程，仍用 `vertical/step-NN.mp4` 分步发。
-- `manifest.json`：`steps` 记录每步 `gif / webp / vertical`，`merged` 记录合并版的 `gif / webp / vertical` 文件名、字节数、帧数与总时长。`使用说明.txt` 给拿到离线包的人看。
+- `square/full.mp4`：整门课的 1080×1080、30fps、H.264 yuv420p + AAC 48kHz + faststart 方形教学视频，时长等于各步之和，音轨取自 lesson.mp4 同一区间，适合小红书/朋友圈/信息流方图视频整课投稿。
+- `manifest.json`：`steps` 记录每步 `gif / webp / vertical / square`，`merged` 记录合并版的 `gif / webp / vertical / square` 文件名、字节数、帧数与总时长，顶层 `square` 记录画布 1080×1080 / fps。`使用说明.txt` 给拿到离线包的人看。
 - 横屏完整课仍是 `lesson.mp4`（1440×810、30fps、H.264 + AAC + faststart，含片头片尾），已满足 B 站开放平台投稿规范（MP4、yuv420 8bit、关键帧 ≤10 秒、音频 ≤320kbps / 48kHz），直接上传即可。
 
-share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta.json（步骤标题、按键、提示、每个 cue 的帧号与行号，以及主题），只用 ffmpeg 与 Pillow，不创建 OpenGL 上下文。主视频的逐帧渲染、1440×810 契约与页面完全没动；色板、字体与按键帽圆角消费主题，版式仍由 share.py 的 compact_frame / vertical_frame 负责；单步与合并版共用同一套 `encode_gif` / `encode_vertical`（传入一段或多段步骤计划）。`python tests/test_share.py` 在临时目录用三步课验证单步与合并版 GIF/WebP/1080×1920 竖屏/清单、pack 收录与两种 `--only` 模式；它属于 `run_tests.py --share` 按需套件（约 2.5 分钟），不占默认套件时间。
+share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta.json（步骤标题、按键、提示、每个 cue 的帧号与行号，以及主题），只用 ffmpeg 与 Pillow，不创建 OpenGL 上下文。主视频的逐帧渲染、1440×810 契约与页面完全没动；色板、字体与按键帽圆角消费主题，版式由 `render_plan` 的 compact/vertical/square 布局与 share.py 的 compact_frame / vertical_frame / square_frame 负责；单步与合并版共用同一套 `encode_gif` / `encode_vertical` / `encode_square`（传入一段或多段步骤计划），方形舞台用 `_stage_frames(..., crop=(0,14,960,782))` 从主视频视口中心裁切。`python tests/test_share.py` 在临时目录用三步课验证单步与合并版 GIF/WebP/1080×1920 竖屏/1080×1080 方形/清单、pack 收录与三种 `--only` 模式；它属于 `run_tests.py --share` 按需套件（约 3 分钟），不占默认套件时间。
 
 ### 并发
 
