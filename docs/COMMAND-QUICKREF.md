@@ -3,23 +3,23 @@
 [项目首页](../README.md) · [一轮通过的写课要点](FIRST-PASS.md) · [命令参考](COMMANDS.md) · [文档索引](INDEX.md)
 
 > 当前事实源 · 由 `python scripts/command_quickref.py --write` 从 `engine/command_catalog.py` 生成，勿手改。
-> 本页覆盖引擎全部 67 个动词；写课前读[写课要点](FIRST-PASS.md)、本页和一门最接近的课程源就够，字段全表、历史案例与多步示例见 [COMMANDS.md](COMMANDS.md)。
+> 覆盖引擎全部 67 个动词；先读[写课要点](FIRST-PASS.md)、本页和一门相近课程，完整字段与示例见 [COMMANDS.md](COMMANDS.md)。
 
 ## 通用口径
 
-- 每步必需 `cmd` 与 `title`；可选 `object`（命名新物体）、`hints`（条数等于按键行数）、`narration`、`view`（`[方位角,俯角]`，如俯视 `[0,90]`、正视 `[0,0]`）、`expect`（见各命令末列）。
-- 选择器 `near` 一律是当前网格局部包围盒归一化坐标 `[-1,1]`（最小 / 居中 / 最大 = -1 / 0 / 1）；`VERT` / `EDGE` / `FACE` 的 `near` 可写多目标数组做 Shift 加选。
-- 编辑命令夹在 `TAB` 与 `EXIT` 之间；`G` / `S` / `R` / `TOP` / `FRONT` / `MAT` / `PIVOT` 两种模式都可用；其余模式看下表。
-- 顶层可选：`cursor`（初始 3D 游标，默认原点）、`materials`（≤8 个 `{name,color}`）、`colors`、`view`、`hero`、`color`、`material`（`satin` / `glaze` / `fabric`）、`number`（课程编号字符串）、`subtitle` / `closing` / `summary`（片头片尾文字）。
-- 章节级 `expect` 以物体名为键校验求值网格：`size`、`center`、`tol`（默认 0.01 m）、`frame`（先投影到局部正交系，用于旋转后的物体）、`symmetric`（默认误差 0.005 m）、`waist`、`notch`、`modifiers`、`rays`、`topology`、`form`（完整字段与样例见 [COMMANDS.md](COMMANDS.md)）。 旋转 45° 的方块 `size` 会按世界轴包围盒变大，先用 `frame` 或在 `size` 里写包围盒值；`CYL` 的 `vertices` 多边形（如六边形）也按世界轴写 `size`。
-- `catalog-entry.json`（`studio.py new` 生成）：`category` 取 `courses/catalog.json` 的类别 id；`status` 取 `formal` / `baseline` / `experiment`；`hidden: true` 表示不在公开站点展示。
+- 每步必需 `cmd`、`title`；可选 `object`、`hints`（条数=按键行）、`narration`、`view`（`[方位角,俯角]`）、`expect`。
+- `near` 为局部包围盒归一化 `[-1,1]`（最小/居中/最大=-1/0/1）；`VERT`/`EDGE`/`FACE` 可写数组做 Shift 加选。
+- 编辑命令夹在 `TAB`/`EXIT` 间；`G/S/R/TOP/FRONT/MAT/MATNEW/MATCOLOR/PIVOT` 两用，其余看模式列。
+- 顶层可选：`cursor`、`materials`（≤8×`{name,color}`）、`colors`、`view`、`hero`、`color`、`material`（satin/glaze/fabric）、`number`、`subtitle`/`closing`/`summary`。
+- 章节 `expect` 按物体名校验：`size/center/tol(0.01)/frame/symmetric(0.005)/waist/notch/modifiers/rays/topology/form`；旋转件用 `frame` 或世界轴包围盒；`CYL vertices` 多边形也按世界轴。字段表见 [COMMANDS.md](COMMANDS.md)。
+- `catalog-entry.json`：`category` 取类别 id；`status` 为 formal/baseline/experiment；`hidden:true` 不公开展示。
 
 ## 原语
 
 | 命令 | 模式 | 写法 · 默认 | 要点 | 步骤 expect | 例（课程） |
 | --- | --- | --- | --- | --- | --- |
-| `ADD` | 物体 | `ADD`；立方体边长 2 m，中心在原点 | object 字段命名物体；新 ADD 的 2 m 坯体会盖住已有模型，先 G 移到旁边加工再移回 | — | desk, chair |
-| `CYL` | 物体 | `CYL`；半径 1、深 2、32 边，中心在原点 | 步骤字段 vertices 可改边数（非默认边数不自动演示 F9）；vertices=6 时顶点朝 ±Y，X 向宽 2R·cos(π/n) | — | lamp, umbrella |
+| `ADD` | 物体 | `ADD`；立方体边长 2 m，中心在原点 | object 命名；新 2 m 坯体会盖住已有模型，先 G 到旁边加工再移回 | — | desk, chair |
+| `CYL` | 物体 | `CYL`；半径 1、深 2、32 边，中心在原点 | 步骤字段 vertices 改边数（非默认不演示 F9）；vertices=6 顶点朝 ±Y，X 宽 2R·cos(π/n) | — | lamp, umbrella |
 | `TOR` | 物体 | `TOR`；主半径 1、次半径 0.25，中心在原点 | 紧后可接 RAD [半径] 调整次半径（RAD 不能插别的命令） | — | cup, umbrella |
 | `CIRC` | 物体 | `CIRC`；半径 1、32 顶点的无面线框圆环 | 紧后可接 CRAD；用于线框起形（百褶裙） | — | goblet, paired-support |
 | `PLANE` | 物体 | `PLANE`；2×2 m 平面，中心在原点 | 不能作首步；首步必须是 ADD、CYL、TOR 或 CIRC | — | bow, cable-tray |
@@ -33,12 +33,12 @@
 | `G` | 两用 | `G <轴> <米>`；轴 X/Y/Z | 负值反向；编辑模式只移动当前选区；落地用 G Z 高度/2 | — | tshirt-b2, tshirt-b |
 | `S` | 两用 | `S <倍率>  或  S <轴\|XY\|XZ\|YZ> <倍率>`；倍率 > 0 | 物体模式等比/沿轴缩放（轴心为物体原点）；编辑模式缩放选中顶点/环；倒角前先 APPLY | selection_world_span_ratio | desk, goblet_cavity |
 | `R` | 两用 | `R <轴> <度>`；轴 X/Y/Z | 正负号按右手定则；非原点轴心用顶层 cursor + PIVOT CURSOR | — | mug, fan-linked |
-| `D` | 物体 | `D <轴> <米>`；默认复制并移动（Shift+D） | 步骤字段 linked:true 走 Alt+D 关联复制（共用 mesh 数据）；linked 只允许布尔值且只能写在 D 上 | — | louver-copy, fan-linked |
+| `D` | 物体 | `D <轴> <米>`；默认复制并移动（Shift+D） | linked:true 走 Alt+D 关联复制（共用 mesh）；仅布尔值且只能写在 D 上 | — | louver-copy, fan-linked |
 | `I` | 编辑 | `I <宽度米>`；无（必填） | 内插面：先选中目标面 | — | desk, nightstand |
 | `E` | 编辑 | `E <轴> <米>`；无（必填），米值可负 | 挤出选中面/边；负值向内 | — | goblet, mug |
-| `SOFT` | 编辑 | `SOFT S <轴> <倍率> <半径米>`；无（必填，倍率与半径 > 0） | 比例编辑缩放（SMOOTH 衰减）；示例见 bow 撑回两端 | — | bow |
-| `PG` | 编辑 | `PG <轴> <米> <半径米>`；无（必填，位移非零、半径 > 0） | 比例编辑移动；需要先选中顶点 | — | skirt |
-| `PS` | 编辑 | `PS <倍率> <半径米>`；无（必填，> 0） | 比例编辑等比缩放（保留比例编辑开关） | — | — |
+| `SOFT` | 编辑 | `SOFT S <轴> <倍率> <半径米>`；无（必填，倍率与半径 > 0） | 比例编辑缩放（原生 Smooth 衰减，半径米；O 开启后缩放，滚轮调半径，原生默认 1.0 m） | — | bow |
+| `PG` | 编辑 | `PG <轴> <米> <半径米>`；无（必填，位移非零、半径 > 0） | 比例编辑移动（Smooth 衰减，半径米）；先选顶点；O 开启，滚轮调半径 | — | skirt |
+| `PS` | 编辑 | `PS <倍率> <半径米>`；无（必填，> 0） | 比例编辑等比缩放（Smooth 衰减，半径米）；O 开启，滚轮调半径 | — | — |
 | `PIVOT` | 两用 | `PIVOT CURSOR\|MEDIAN`；默认 MEDIAN（中点） | 切换轴心点；CURSOR 以顶层 cursor（默认原点）为轴心，影响旋转与缩放 | — | dual-axis-lamp, fan-linked |
 | `BEND` | 物体 | `BEND <轴> <角度>`；轴 X/Y/Z，角度 -360..360 且非零 | 追加简易变形（SIMPLE_DEFORM / BEND）修改器；可连续叠放 | — | tshirt-c, tshirt-d |
 
@@ -56,7 +56,7 @@
 | `CHECKER` | 编辑 | `CHECKER`；— | F3 间隔式弃选：按极角排序隔一个留一个（百褶裙用） | — | umbrella, skirt |
 | `VERT` | 编辑 | `VERT（步骤字段 near）`；near 为局部包围盒归一化 [-1,1] | 选最近顶点；axis 限定朝向；near 可写多目标数组做 Shift 加选 | verts | tshirt-b, tshirt-b2 |
 | `EDGE` | 编辑 | `EDGE（步骤字段 near）`；near 为局部包围盒归一化 [-1,1] | 选中点最近的边；axis 限定平行方向；near 可写多目标数组 | edges | bow, cable-tray |
-| `FACE` | 编辑 | `FACE（字段 near / normal / normal_tol）`；normal_tol 0.999 | 按局部有向法线 ±X/±Y/±Z 筛面；near 用于绕开遮挡点选目标面；normal_tol∈(0,1] 可选曲面侧片 | — | mug, desk |
+| `FACE` | 编辑 | `FACE（字段 near / normal / normal_tol）`；normal_tol 0.999 | 按局部法线 ±X/±Y/±Z 筛面；near 绕开遮挡点选；normal_tol∈(0,1] 可选曲面侧片 | — | mug, desk |
 | `BOUNDARY` | 编辑 | `BOUNDARY（步骤字段 near，可选 axis）`；near 为局部包围盒归一化 [-1,1] | 从单个选中面切到边选择并选它的边界环；near 指放大位置 | — | chair, desk |
 | `LOOP` | 编辑 | `LOOP（步骤字段 near，可选 axis）`；near 为局部包围盒归一化 [-1,1] | 从边沿四价顶点追踪相邻边环，遇极点停止；步骤 expect.edges | edges | skirt, goblet_cavity |
 | `RING` | 编辑 | `RING`；— | Ctrl+Alt+左键沿纵向选 Edge Ring；步骤 expect.edges | edges | skirt |
@@ -68,7 +68,7 @@
 | 命令 | 模式 | 写法 · 默认 | 要点 | 步骤 expect | 例（课程） |
 | --- | --- | --- | --- | --- | --- |
 | `CUT` | 编辑 | `CUT [n]  或 步骤字段 cuts: 1..5`；默认 1 刀居中；CUT n 可 1..6 | 需 axis + near（种子边，归一化）；一次切多圈；半径/高度按世界坐标 | edges, radius, height | bow, goblet_cavity |
-| `BEVEL` | 编辑 | `BEVEL <宽米> <段数>`；0.06 米 / 3 段 | 要求单位缩放（先 APPLY）且选中边；宽度小于相邻面间距一半；段 1..12 | — | chair, desk |
+| `BEVEL` | 编辑 | `BEVEL <宽米> <段数>`；0.06 米 / 3 段 | 要求单位缩放（先 APPLY）且选中边；宽小于相邻面间距一半；段 1..12；Ctrl+B 后滚轮分段 | — | chair, desk |
 | `FILL` | 编辑 | `FILL`；— | 把选中的单条闭合边界环填成一个 n-gon；顶点与边数不变、面数 +1 | — | goblet, umbrella |
 | `DELETE_FACE` | 编辑 | `DELETE_FACE`；— | 只删选中面、保留边环；随后切到边选择并选中留下的边界环；公共边一并清理 | — | mug, lamp |
 | `DEL` | 编辑 | `DEL`；— | 删除当前选中面，留下开放口（袖口） | — | tshirt-b, tshirt-b2 |
@@ -87,12 +87,12 @@
 | --- | --- | --- | --- | --- | --- |
 | `SUB` | 物体 | `SUB [1\|2\|3]`；2 | 细分曲面修改器（Ctrl+1/2/3）；物体模式 | — | bow, goblet |
 | `SMOOTH` | 物体 | `SMOOTH`；— | 右键 → 平滑着色（全部面）；物体模式 | — | lamp, umbrella |
-| `MIRROR` | 物体 | `MIRROR [X\|Y\|Z\|XY\|XZ\|YZ\|XYZ] [合并阈值]`；默认只开 X、不合并 | Blender 原生默认开合并（0.001 m），不带阈值时须取消勾选「合并」；MIRROR 0.001 开 X 轴合并；写轴集时用物体局部轴，后接正数阈值 | — | bow, chair |
-| `ARRAY` | 物体 | `ARRAY <X\|Y\|Z> <数量 2..128> <恒定偏移米>`；无（必填） | 原生阵列修改器：固定数量含源件、有符号非零偏移、关相对/物体偏移与合并；APPLY 缩放后才等于世界距离 | — | louver-array |
+| `MIRROR` | 物体 | `MIRROR [X\|Y\|Z\|XY\|XZ\|YZ\|XYZ] [合并阈值]`；默认只开 X、不合并 | 只开 X 不合并；原生默认合并 0.001 m，须手动取消；`MIRROR 0.001` 开 X 合并；轴集用局部轴，后接正数阈值 | — | bow, chair |
+| `ARRAY` | 物体 | `ARRAY <X\|Y\|Z> <数量 2..128> <恒定偏移米>`；无（必填） | 阵列：固定数量含源件、非零有符号恒定偏移、关相对/合并；APPLY 缩放后为世界距离 | — | louver-array |
 | `ROUND` | 物体 | `ROUND <宽米> <段数>`；0.08 米 / 4 段 | 倒角修改器，30° 限角；段 1..8 | — | lamp, bow |
-| `SOLIDIFY` | 物体 | `SOLIDIFY [厚度米]`；0.025 | 实体化修改器：厚度 > 0、偏移 0（原表面两侧居中）、封边；Blender 原生偏移默认 -1，须改 0 | — | bow, tshirt-b |
-| `SOLID` | 物体 | `SOLID <厚度米> [偏移]`；偏移默认 -1（与 Blender 原生相同） | 实体化修改器（旧写法）；厚度 > 0；偏移相对表面法线，-1 逆法线、0 居中、+1 顺法线，不必然是向内/外 | — | skirt, cable-tray |
-| `BEVMOD` | 物体 | `BEVMOD <宽米> <段数> <角度>`；无（必填） | 倒角修改器；段 1..12、角度 (0,90]；添加后把宽度/段数改成参数值（原生默认 0.1 / 1 段 / 30°） | — | lamp, skirt |
+| `SOLIDIFY` | 物体 | `SOLIDIFY [厚度米]`；0.025 | 实体化：厚度>0、偏移 0、封边；原生偏移默认 -1，须改 0 | — | bow, tshirt-b |
+| `SOLID` | 物体 | `SOLID <厚度米> [偏移]`；偏移默认 -1（与 Blender 原生相同） | 实体化（旧写法）；厚度>0；偏移 -1 逆法线、0 居中、+1 顺法线（非必然向外） | — | skirt, cable-tray |
+| `BEVMOD` | 物体 | `BEVMOD <宽米> <段数> <角度>`；无（必填） | 倒角：段 1..12、角度 (0,90]；添加后改为参数值（原生 0.1 / 1 段 / 30°） | — | lamp, skirt |
 | `SUBLEVEL` | 物体 | `SUBLEVEL <1\|2\|3>`；无（必填） | 改已有细分曲面修改器的视图层级；物体模式 | — | skirt |
 | `MODUP` | 物体 | `MODUP`；— | 把最后一个修改器上移一位（例如细分挪到实体化之前） | — | bow, lamp |
 | `MODAPPLY` | 物体 | `MODAPPLY`；— | 应用当前物体的全部修改器；没有修改器直接报错 | — | tshirt-c, tshirt-d |
@@ -102,10 +102,10 @@
 
 | 命令 | 模式 | 写法 · 默认 | 要点 | 步骤 expect | 例（课程） |
 | --- | --- | --- | --- | --- | --- |
-| `MATNEW` | 两用 | `MATNEW <槽号>`；槽号必填，< 顶层 materials 数 | 材质属性点「新建」，命名为 materials[槽号].name（物体/编辑模式均可）；配 MATCOLOR 设色、MAT 指定 | — | skirt |
-| `MATCOLOR` | 两用 | `MATCOLOR <槽号>`；槽号必填，< 顶层 materials 数 | 点「基础色」→十六进制输入 materials[槽号].color 对应的 #RRGGBB→确认（物体/编辑模式均可）；导出写入 Principled BSDF 基础色 | — | skirt |
-| `MAT` | 两用 | `MAT <槽号>`；槽号从 0 起，< 顶层 materials 数（最多 8） | 给当前选中对象/面指定材质槽 | — | skirt |
-| `LINKMAT` | 物体 | `LINKMAT [槽号]`；默认 1 | Ctrl+L 关联材质：把当前对象全部分配到指定材质槽 | — | skirt |
+| `MATNEW` | 两用 | `MATNEW <槽号>`；槽号必填，< 顶层 materials 数 | 材质属性→新建→命名 materials[槽号].name；两用；配 MATCOLOR 设色、MAT 指定 | — | skirt |
+| `MATCOLOR` | 两用 | `MATCOLOR <槽号>`；槽号必填，< 顶层 materials 数 | 点「基础色」→Hex `#RRGGBB`（由 materials[槽号].color 换算）→确认；两用；导出写 Principled 基础色 | — | skirt |
+| `MAT` | 两用 | `MAT <槽号>`；槽号从 0 起，< 顶层 materials 数（最多 8） | 给选中对象/面指定材质槽 | — | skirt |
+| `LINKMAT` | 物体 | `LINKMAT [槽号]`；默认 1 | Ctrl+L 关联材质：先选目标再 Shift 加选源物体（活动物体材质槽复制给目标）；引擎把当前物体全部面指定到槽 k | — | skirt |
 
 ## 材质、对象与视图
 

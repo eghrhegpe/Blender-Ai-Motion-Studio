@@ -112,6 +112,14 @@ class CommandQuickrefTest(unittest.TestCase):
         self.assertLessEqual(quickref_tokens, 4000, "COMMAND-QUICKREF.md grew past one page (~4k tokens)")
         self.assertLessEqual(firstpass_tokens, 2600, "FIRST-PASS.md grew past one page (~2.6k tokens)")
 
+    def test_entry_documents_keep_headroom_for_next_verb(self):
+        quickref_tokens = estimated_tokens(ROOT / "docs" / "COMMAND-QUICKREF.md")
+        firstpass_tokens = estimated_tokens(ROOT / "docs" / "FIRST-PASS.md")
+        self.assertLessEqual(quickref_tokens, 3800,
+                             "COMMAND-QUICKREF.md headroom below 200 tokens; trim before adding wording")
+        self.assertLessEqual(firstpass_tokens, 2500,
+                             "FIRST-PASS.md headroom below 100 tokens; trim before adding wording")
+
 
 if __name__ == "__main__":
     unittest.main()

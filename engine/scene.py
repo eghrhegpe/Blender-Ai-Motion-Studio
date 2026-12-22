@@ -131,7 +131,7 @@ def compile_step(row,r):
   if not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',width) or float(width)<=0 or not 1<=int(n)<=12:raise ValueError('invalid command or arguments: '+cmd)
   args=[width,n]
   keys=['Ctrl+B',n+'段',width,'Enter']
-  hints=hints or ['启动倒角','移动鼠标后滚动','宽度 '+width+' 米','确认']
+  hints=hints or ['启动倒角','移动鼠标并滚动到 '+n+' 段','宽度 '+width+' 米','确认']
  elif op=='SUB':
   n=args[0] if args else '2'
   if len(args)>1 or n not in ('1','2','3'):raise ValueError('invalid command or arguments: '+cmd)
@@ -193,7 +193,7 @@ def compile_step(row,r):
  elif op=='SOFT':
   if len(args)!=4 or args[0]!='S' or args[1] not in ('X','Y','Z') or not all(re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',x) for x in args[2:]) or float(args[2])<=0 or float(args[3])<=0:raise ValueError('invalid command or arguments: '+cmd)
   keys=['O','S',args[1],args[2],'Enter']
-  hints=hints or ['开启比例编辑','缩放','沿 '+args[1]+' 轴','放大到 '+args[2]+' 倍','确认']
+  hints=hints or ['开启比例编辑（Smooth）','缩放','沿 '+args[1]+' 轴',f'缩放至 {float(args[2])*100:g}%，滚轮调半径 {args[3]} 米','确认']
  elif op=='CRAD':
   if len(args)!=1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or float(args[0])<=0:raise ValueError('invalid command or arguments: '+cmd)
   keys=['F9','半径',args[0],'Enter']
@@ -231,7 +231,7 @@ def compile_step(row,r):
  elif op=='PS':
   if len(args)!=2 or any(not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',a) or float(a)<=0 for a in args):raise ValueError('invalid command or arguments: '+cmd)
   keys=['O','S',args[0],'Enter']
-  hints=hints or ['开启比例编辑','等比缩放',f'缩放至 {float(args[0])*100:g}%','确认']
+  hints=hints or ['开启比例编辑（Smooth）','等比缩放',f'缩放至 {float(args[0])*100:g}%，滚轮调半径 {args[1]} 米','确认']
  elif op=='SPLIT':
   if args:raise ValueError('invalid command or arguments: '+cmd)
   keys=['P','分离','选中项']
@@ -296,7 +296,7 @@ def compile_step(row,r):
    if int(slot)>=max(1,len(materials)):raise ValueError('invalid command or arguments: '+cmd)
    args=[slot];name=materials[int(slot)]['name'] if int(slot)<len(materials) else '材质'
    keys=['Ctrl+L','关联材质']
-   hints=hints or ['先选裙腰，再 Shift 加选裙身','把裙身的「'+name+'」共享给裙腰']
+   hints=hints or ['先选目标物体，再 Shift 加选源物体','把源物体的「'+name+'」共享给目标物体']
   elif op in ('TS','CREASE'):
    if len(args)!=1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',args[0]) or not 0<=float(args[0])<=1:raise ValueError('invalid command or arguments: '+cmd)
    keys=['Shift+Alt+S' if op=='TS' else 'Shift+E',args[0],'Enter']
@@ -315,7 +315,8 @@ def compile_step(row,r):
   elif op=='PG':
    if len(args)!=3 or args[0] not in ('X','Y','Z') or any(not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',a) for a in args[1:]) or not float(args[1]) or float(args[2])<=0:raise ValueError('invalid command or arguments: '+cmd)
    keys=['O','G',args[0],args[1],'Enter']
-   hints=hints or ['开启比例编辑','移动选中顶点','沿 '+args[0]+' 轴',('上移 ' if float(args[1])>0 else '下移 ')+str(abs(float(args[1])))+' 米','确认']
+   move={'X':('左移 ','右移 '),'Y':('前移 ','后移 '),'Z':('下移 ','上移 ')}[args[0]][int(float(args[1])>0)]
+   hints=hints or ['开启比例编辑（Smooth）','移动选中顶点','沿 '+args[0]+' 轴，滚轮调半径 '+args[2]+' 米',move+str(abs(float(args[1])))+' 米','确认']
  else:raise ValueError('invalid command or arguments: '+cmd)
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
  view=row.get('view')
