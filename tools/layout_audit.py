@@ -483,7 +483,7 @@ def cmd_measure_web(args):
     from playwright.sync_api import sync_playwright
     sels = ["header", "main", ".pair", ".pair section", ".bar", ".demo", "#v", ".stage", "#model",
             "#scrub", ".controls", "#playerSettings", "aside", "footer", ".settings-toggle",
-            "#jump", "#progress", "h1", "#current", "#keys"]
+            "#jump", "#progress", "h1"]
     data = {}
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, executable_path=args.chromium, args=["--no-sandbox"])

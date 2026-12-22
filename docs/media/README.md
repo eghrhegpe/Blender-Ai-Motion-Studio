@@ -185,7 +185,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium \
 `evidence/clip-ab-r6-{goblet-extrude,tshirt-collar,skirt-hem}-square-ab.mp4` 是 `python3 tools/semantic_inset_clip_ab.py` 从真实主视频帧只读生成的 3 段连续方形 A/B 对照（每段 4.3–4.4s；左 A / 右 B，2176×1136 30fps H.264 yuv420p + AAC，带常驻标题和操作前/中/后阶段标记），只用于人工评审，不被站点页面引用。`evidence/clip-ab-r6.json` 记录逐帧等价、Goblet 动态操作环连续追踪（84/84 帧在固定裁剪窗内）、显示倍率 vs 主视频像素上采样、零额外 GPU 渲染的逐帧叠加成本与参考墙钟投影。离线对照中输入均为已渲染主视频帧（不含新 GPU 渲染）；脚本不修改生产渲染、分享编码或触发集合。详见 [CLIP-AB-R6.md](../CLIP-AB-R6.md)。
 ## 跟练页精简工具栏证据
 
-`evidence/viewer-toolbar-1070.webp`、`viewer-toolbar-390.webp`、`viewer-toolbar-1070-view.webp` 与 `viewer-toolbar-1070-settings.webp` 是精简工具栏后的真实 Chromium 截图：三维视图的 6 个辅助按钮收进单个「视图」弹层，播放节奏与速度收进头部「播放设置」浮层，主操作行只保留上一步 / 重播本步 / 下一步、出招表与当前步骤读数（逐帧改用左右方向键或拖动时间轴）；390px 下无横向溢出、完整显示课程标题，设置浮层不挤动页面布局。
+`evidence/viewer-toolbar-1070.webp`、`viewer-toolbar-390.webp`、`viewer-toolbar-1070-view.webp` 与 `viewer-toolbar-1070-settings.webp` 是精简工具栏后的真实 Chromium 截图：三维视图的 6 个辅助按钮收进单个「视图」弹层，播放节奏与速度收进头部「播放设置」浮层，主操作行只保留上一步 / 重播本步 / 下一步与出招表（逐帧改用左右方向键或拖动时间轴）；当前步骤信息只在底部步骤条高亮显示一次，不再在控制行重复。`evidence/viewer-moves-practice-1070.webp` 与 `viewer-moves-practice-390.webp` 是 Chair 第 37 步「向后倾斜」进入「出招表 → 练」后的真实按键跟练截图：答案先遮罩，操作提示仅给语义线索，按提示键后逐项点亮，支持提示、重来、看视频这一步；390px 下无横向溢出。
 
 ## 播放器壳与课程数据拆分证据
 

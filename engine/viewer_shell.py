@@ -109,8 +109,7 @@ def viewer_document(*, title, chapters, steps, at, lengths, start_hint, layout_i
         '<span id="narrationStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span></section>\n'
         '<div class="controls"><div class="step-actions" role="group" aria-label="步骤控制">'
         '<button id="prev">上一步</button><button id="replay">重播本步</button><button id="nextstep">下一步</button></div>'
-        '<button id="movesToggle" type="button" aria-haspopup="dialog" aria-controls="movesDialog">出招表</button>\n'
-        '<div class="step-readout"><strong id="current"></strong><code id="keys"></code></div></div>\n'
+        '<button id="movesToggle" type="button" aria-haspopup="dialog" aria-controls="movesDialog">出招表</button></div>\n'
         '</div>\n' + presentation.moves_dialog_html(steps, chapters) + '\n'
         '<aside>' + "".join(rows) + '</aside>\n'
         '<footer>空格播放或暂停　·　' + escape(start_hint) +

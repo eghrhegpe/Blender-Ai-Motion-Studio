@@ -61,9 +61,20 @@ class ViewerToolbarTests(unittest.TestCase):
         self.assertIn("ArrowLeft", playback)
         self.assertIn("stepFrame(e.key==='ArrowRight'?1:-1)", playback)
 
+    def test_active_step_is_shown_once_not_triplicated(self):
+        doc = _sample_document()
+        # The active step's title + keys live once in the aside step strip; the old
+        # right-hand readout repeated the same line and was removed.
+        self.assertNotIn('class="step-readout"', doc)
+        self.assertNotIn('id="current"', doc)
+        self.assertNotIn('id="keys"', doc)
+        playback = (ENGINE / "playback.js").read_text(encoding="utf8")
+        self.assertNotIn("$('keys')", playback)
+        self.assertNotIn("$('current')", playback)
+
     def test_secondary_controls_are_still_keyboard_and_mouse_reachable(self):
         css = (ENGINE / "viewer.css").read_text(encoding="utf8")
-        for token in (".view-menu", ".view-menu-panel", ".step-readout"):
+        for token in (".view-menu", ".view-menu-panel", ".move-practice"):
             self.assertIn(token, css, token)
         shelf = (ENGINE / "playback.js").read_text(encoding="utf8")
         for ident in ("focusMode", "before", "after", "isolate", "wire", "home", "stepFrame"):

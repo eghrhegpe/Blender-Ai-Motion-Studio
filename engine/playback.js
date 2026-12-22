@@ -41,14 +41,12 @@ function present(f){
  if(index!==i||!$('progress').textContent){
    i=index;locked=-1
    $('progress').textContent=String(i+1).padStart(2,'0')+' / '+list.length
-   $('current').textContent=i<0?'从空场景开始':list[i].firstChild.textContent
    const authored=i<0?'':ir.steps[i].narration
    const description=authored||(i<0?'播放后，这里会用空间关系解释每一步在改变什么。':NO_NARRATION)
    $('stepNarration').textContent=description
    $('stepStatus').textContent=i<0?'尚未开始，当前显示成品预览':
       '第 '+(i+1)+' 步，共 '+list.length+' 步：'+list[i].firstChild.textContent+
       (authored?'。'+sentence(authored):'')
-   $('keys').textContent=i<0?'':list[i].lastChild.textContent
    jumpMenu.value=i
    list.forEach((el,k)=>el.classList.toggle('active',i===k))
    if(typeof syncMoves==='function')syncMoves()

@@ -158,11 +158,14 @@ def moves_dialog_html(steps, chapters):
             hints = [str(hint) for hint in (step.get("hints") or []) if str(hint).strip()]
             hints_html = (f'<span class="move-hints">{escape(" → ".join(hints))}</span>'
                           if hints else "")
+            step_title = str(step.get("title", ""))
             rows.append(
-                f'<li><button type="button" class="move-row" data-step="{index}">'
+                f'<li class="move-item"><button type="button" class="move-row" data-step="{index}">'
                 f'<span class="move-no">{index + 1:02d}</span>'
-                f'<span class="move-copy"><strong>{escape(str(step.get("title", "")))}</strong>{hints_html}</span>'
-                f'<span class="move-keys">{keys_html}</span></button></li>'
+                f'<span class="move-copy"><strong>{escape(step_title)}</strong>{hints_html}</span>'
+                f'<span class="move-keys">{keys_html}</span></button>'
+                f'<button type="button" class="move-practice" data-practice="{index}" '
+                f'aria-label="跟练第 {index + 1} 步：{escape(step_title, quote=True)}">练</button></li>'
             )
         opened = " open" if chapter == 0 else ""
         sections.append(
@@ -177,9 +180,25 @@ def moves_dialog_html(steps, chapters):
         f'<span class="moves-kicker">按键速查 · {len(titles)} 章 · {len(steps)} 步</span>'
         '<h2 id="movesTitle">出招表</h2></div>'
         '<button type="button" id="movesClose" aria-label="关闭出招表">关闭</button></div>'
+        '<section id="movePractice" class="move-practice-panel" aria-labelledby="practiceTitle" hidden>'
+        '<div class="practice-top"><div>'
+        '<span class="moves-kicker" id="practiceKicker">跟练</span>'
+        '<h3 id="practiceTitle"></h3></div>'
+        '<button type="button" id="practiceExit">返回列表</button></div>'
+        '<p id="practiceClue" class="practice-clue"></p>'
+        '<ol id="practiceRail" class="practice-rail" aria-label="按键进度"></ol>'
+        '<p id="practicePrompt" class="practice-prompt"></p>'
+        '<p id="practiceFeedback" class="practice-feedback" role="status" aria-live="polite"></p>'
+        '<div class="practice-actions">'
+        '<button type="button" id="practiceHint">提示</button>'
+        '<button type="button" id="practiceReset">重来</button>'
+        '<button type="button" id="practiceManual" hidden>完成这一项</button>'
+        '<button type="button" id="practiceWatch">看视频这一步</button>'
+        '<button type="button" id="practiceNext" hidden>下一招</button>'
+        '</div></section>'
         '<div class="moves-scroll">'
-        '<p class="moves-note">按章节查看每一招的按键顺序与操作提示；点击任意一招可跳到对应步骤，'
-        '不会暂停或开始播放。</p>'
+        '<p class="moves-note">点招式跳到对应步骤，不会暂停或开始播放；点「练」进入按键跟练，'
+        '按提示在键盘上还原这一招。</p>'
         + "".join(sections) +
         '</div></dialog>'
     )

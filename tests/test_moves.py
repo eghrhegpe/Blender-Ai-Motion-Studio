@@ -1,4 +1,4 @@
-"""Viewer move-list contract: derived from the control table, read-only lookup, no pacing changes."""
+"""Viewer move-list contract: derived from the control table, with a real keyboard practice drill."""
 from pathlib import Path
 import sys
 import unittest
@@ -31,6 +31,13 @@ class MoveListTests(unittest.TestCase):
         self.assertIn("<small>1 步</small>", html)
         for index in range(3):
             self.assertIn(f'data-step="{index}"', html)
+            self.assertIn(f'data-practice="{index}"', html)
+        self.assertEqual(html.count('class="move-row"'), 3)
+        self.assertEqual(html.count('class="move-practice"'), 3)
+        for ident in ("movePractice", "practiceTitle", "practiceRail", "practicePrompt",
+                      "practiceFeedback", "practiceHint", "practiceReset", "practiceExit",
+                      "practiceManual", "practiceWatch", "practiceNext"):
+            self.assertIn(f'id="{ident}"', html, ident)
         self.assertIn("<kbd>Shift+A</kbd><i>→</i><kbd>网格</kbd><i>→</i><kbd>圆环</kbd>", html)
         self.assertIn("打开添加菜单 → 展开网格 → 选圆环", html)
         self.assertIn("<kbd>0.3</kbd><i>→</i><kbd>回车</kbd>", html)
@@ -61,8 +68,14 @@ class MoveListTests(unittest.TestCase):
         self.assertIn("if(!wasPaused)playVideo()", moves)
         self.assertNotIn("v.pause()", moves)
         self.assertIn("movesDialog.close()", moves)
-        for token in (".moves-dialog", ".move-keys kbd", "@media(max-width:600px)"):
-            self.assertIn(token, css)
+        # Practice listens to real key presses, masks the answer until hint, and keeps
+        # mouse/menu-only controls as explicit manual steps instead of faking a key.
+        for token in ("function practiceStart", "function drillKey", "document.addEventListener('keydown',drillKey,true)",
+                      "mode:'manual'", "mode:'chars'", "function failDrill", "function practiceReset"):
+            self.assertIn(token, moves, token)
+        for token in (".moves-dialog", ".move-keys kbd", "@media(max-width:600px)",
+                      ".move-practice", ".practice-rail", ".moves-dialog.drilling .moves-scroll"):
+            self.assertIn(token, css, token)
 
 
 if __name__ == "__main__":
