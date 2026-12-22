@@ -2,8 +2,12 @@
 // (aside timeline + moves dialog rows) from that single payload at boot.
 function hydrateLessonUi(data){
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
- const keysHtml=k=>String(k??'').split('→').map(t=>t.trim().replace(/Enter/g,'回车')).filter(Boolean)
-  .map(t=>'<kbd>'+esc(t)+'</kbd>').join('<i>→</i>')
+ const keysHtml=(k,hints)=>{
+  const labels=(hints||[]).map(h=>String(h).trim())
+  return String(k??'').split('→').map(t=>t.trim().replace(/Enter/g,'回车')).filter(Boolean)
+   .map((t,i)=>'<span class="move-op"><kbd>'+esc(t)+'</kbd>'
+    +(labels[i]?'<em>'+esc(labels[i])+'</em>':'')+'</span>').join('<i>→</i>')
+ }
  const chapterTitle=(chapters,index)=>{
   const item=chapters[index]
   return item&&typeof item==='object'?(item.title||''):String(item??'')
@@ -15,8 +19,8 @@ function hydrateLessonUi(data){
   steps.forEach((step,i)=>{
    if(i===0||step.chapter!==steps[i-1].chapter)
     out+='<h2>0'+(step.chapter+1)+'　'+esc(chapterTitle(chapters,step.chapter))+'</h2>'
-   out+='<button data-at="'+esc(step.at)+'" data-d="'+esc(step.d)+'"><span>'+esc(step.title)+'</span>'
-    +'<small>'+esc(String(step.keys??'').replace(/Enter/g,'回车'))+'</small></button>'
+   out+='<button data-at="'+esc(step.at)+'" data-d="'+esc(step.d)+'" data-keys="'
+    +esc(String(step.keys??'').replace(/Enter/g,'回车'))+'"><span>'+esc(step.title)+'</span></button>'
   })
   aside.innerHTML=out
  }
@@ -29,14 +33,13 @@ function hydrateLessonUi(data){
   let out=''
   groups.forEach((members,chapter)=>{
    const rows=members.map(([index,step])=>{
-    const hints=(step.hints||[]).map(h=>String(h)).filter(h=>h.trim())
-    const hintsHtml=hints.length?'<span class="move-hints">'+esc(hints.join(' → '))+'</span>':''
+    const hints=(step.hints||[]).map(h=>String(h).trim())
     const title=String(step.title??'')
     const no=String(index+1).padStart(2,'0')
     return '<li class="move-item"><button type="button" class="move-row" data-step="'+index+'">'
      +'<span class="move-no">'+no+'</span>'
-     +'<span class="move-copy"><strong>'+esc(title)+'</strong>'+hintsHtml+'</span>'
-     +'<span class="move-keys">'+keysHtml(step.keys)+'</span></button>'
+     +'<span class="move-copy"><strong>'+esc(title)+'</strong>'
+     +'<span class="move-keys">'+keysHtml(step.keys,hints)+'</span></span></button>'
      +'<button type="button" class="move-practice" data-practice="'+index+'" '
      +'aria-label="跟练第 '+(index+1)+' 步：'+esc(title)+'">练</button></li>'
    }).join('')

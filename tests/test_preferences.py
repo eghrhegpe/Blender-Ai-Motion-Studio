@@ -81,8 +81,8 @@ class PlayerPreferencesTests(unittest.TestCase):
         # Sizes are rem-based so headings, buttons, chapter list and status scale together.
         for rule in ("font:1rem var(--font-body)", "font-size:1.47rem", "font-size:.93rem"):
             self.assertIn(rule, self.css)
-        self.assertIn("html.pref-no-hints .move-hints", self.css)
-        self.assertIn("html.pref-no-key-hud aside small", self.css)
+        self.assertIn("html.pref-no-hints .move-op em", self.css)
+        self.assertIn("html.pref-no-key-hud .move-keys", self.css)
 
     def test_player_semantics_and_focus_management(self):
         self.assertIn('id="stepStatus" class="sr-only" role="status" aria-live="polite"', self.shell)

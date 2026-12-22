@@ -135,7 +135,8 @@ function practiceStart(step){
  practicePanel.hidden=false
  $('practiceKicker').textContent='跟练 · 第 '+(step+1)+' 步 / 共 '+list.length+' 步'
  $('practiceTitle').textContent=list[step]?.firstChild?.textContent||''
- const clue=row?.querySelector('.move-hints')?.textContent||''
+ const clue=row?([...row.querySelectorAll('.move-op em')].map(e=>e.textContent).join(' → ')
+  ||row.querySelector('.move-hints')?.textContent||''):''
  $('practiceClue').textContent=clue?'操作提示：'+clue:'回忆这一步的操作顺序，在键盘上依次还原。'
  renderDrill()
  $('practiceExit').focus()

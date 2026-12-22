@@ -160,16 +160,19 @@ def moves_dialog_html(steps, chapters, *, dynamic=False):
             rows = []
             for index, step in members:
                 tokens = [token.strip().replace("Enter", "回车") for token in str(step.get("keys", "")).split("→") if token.strip()]
-                keys_html = "<i>→</i>".join(f"<kbd>{escape(token)}</kbd>" for token in tokens)
-                hints = [str(hint) for hint in (step.get("hints") or []) if str(hint).strip()]
-                hints_html = (f'<span class="move-hints">{escape(" → ".join(hints))}</span>'
-                              if hints else "")
+                hints = [str(hint).strip() for hint in (step.get("hints") or [])]
+                ops = []
+                for position, token in enumerate(tokens):
+                    hint = hints[position] if position < len(hints) else ""
+                    label = f"<em>{escape(hint)}</em>" if hint else ""
+                    ops.append(f'<span class="move-op"><kbd>{escape(token)}</kbd>{label}</span>')
+                keys_html = "<i>→</i>".join(ops)
                 step_title = str(step.get("title", ""))
                 rows.append(
                     f'<li class="move-item"><button type="button" class="move-row" data-step="{index}">'
                     f'<span class="move-no">{index + 1:02d}</span>'
-                    f'<span class="move-copy"><strong>{escape(step_title)}</strong>{hints_html}</span>'
-                    f'<span class="move-keys">{keys_html}</span></button>'
+                    f'<span class="move-copy"><strong>{escape(step_title)}</strong>'
+                    f'<span class="move-keys">{keys_html}</span></span></button>'
                     f'<button type="button" class="move-practice" data-practice="{index}" '
                     f'aria-label="跟练第 {index + 1} 步：{escape(step_title, quote=True)}">练</button></li>'
                 )

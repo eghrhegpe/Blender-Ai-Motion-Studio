@@ -39,9 +39,17 @@ class MoveListTests(unittest.TestCase):
                       "practiceFeedback", "practiceHint", "practiceReset", "practiceExit",
                       "practiceManual", "practiceWatch", "practiceNext"):
             self.assertIn(f'id="{ident}"', html, ident)
-        self.assertIn("<kbd>Shift+A</kbd><i>→</i><kbd>网格</kbd><i>→</i><kbd>圆环</kbd>", html)
-        self.assertIn("打开添加菜单 → 展开网格 → 选圆环", html)
-        self.assertIn("<kbd>0.3</kbd><i>→</i><kbd>回车</kbd>", html)
+        # Keys and hints are paired token-by-token so the dialog mirrors the video
+        # operation HUD (keycap + action label) instead of a key string and a
+        # separate hint line.
+        self.assertIn(
+            '<span class="move-op"><kbd>Shift+A</kbd><em>打开添加菜单</em></span>'
+            '<i>→</i><span class="move-op"><kbd>网格</kbd><em>展开网格</em></span>'
+            '<i>→</i><span class="move-op"><kbd>圆环</kbd><em>选圆环</em></span>', html)
+        self.assertNotIn('class="move-hints"', html)
+        self.assertIn(
+            '<span class="move-op"><kbd>0.3</kbd><em>输入 0.3</em></span>'
+            '<i>→</i><span class="move-op"><kbd>回车</kbd><em>确认</em></span>', html)
         self.assertNotIn("<kbd>Enter</kbd>", html)
         self.assertIn("&lt;b&gt;压扁&lt;/b&gt;", html)
         self.assertNotIn("<b>压扁</b>", html)
@@ -56,7 +64,7 @@ class MoveListTests(unittest.TestCase):
                       "practiceFeedback", "practiceHint", "practiceReset", "practiceExit",
                       "practiceManual", "practiceWatch", "practiceNext"):
             self.assertIn(f'id="{ident}"', html, ident)
-        for token in ("hydrateLessonUi", "data.steps", "data.chapters"):
+        for token in ("hydrateLessonUi", "data.steps", "data.chapters", "move-op"):
             self.assertIn(token, (ENGINE / "hydrate.js").read_text(encoding="utf8"), token)
 
     def test_invalid_step_chapter_fails_loudly(self):
@@ -87,7 +95,7 @@ class MoveListTests(unittest.TestCase):
         for token in ("function practiceStart", "function drillKey", "document.addEventListener('keydown',drillKey,true)",
                       "mode:'manual'", "mode:'chars'", "function failDrill", "function practiceReset"):
             self.assertIn(token, moves, token)
-        for token in (".moves-dialog", ".move-keys kbd", "@media(max-width:600px)",
+        for token in (".moves-dialog", ".move-keys kbd", ".move-op", "@media(max-width:600px)",
                       ".move-practice", ".practice-rail", ".moves-dialog.drilling .moves-scroll"):
             self.assertIn(token, css, token)
 

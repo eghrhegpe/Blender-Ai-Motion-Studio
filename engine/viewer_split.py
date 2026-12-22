@@ -47,7 +47,8 @@ class _LegacyParser(HTMLParser):
             self._capture, self._buffer = tag, []
         elif tag == "button" and self._in_aside and "data-at" in attrs and "data-d" in attrs:
             self._step = {"at": float(attrs["data-at"]), "d": float(attrs["data-d"]),
-                          "title": "", "keys": "", "chapter": len(self.chapters) - 1}
+                          "title": "", "keys": attrs.get("data-keys", "").strip(),
+                          "chapter": len(self.chapters) - 1}
         elif self._step is not None and tag in ("span", "small"):
             self._capture, self._buffer = tag, []
 

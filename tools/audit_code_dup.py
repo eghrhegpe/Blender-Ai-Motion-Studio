@@ -480,18 +480,33 @@ def _semantic_duplication(site, closure, page_rel):
                 r'<button\b[^>]*class="move-row"[^>]*data-step="(\d+)"[^>]*>(.*?)</button>',
                 html_text, re.S):
             title = re.search(r"<strong>(.*?)</strong>", body, re.S)
+            # New markup pairs keycaps with per-op labels (<em>); keep legacy
+            # .move-hints fallback so older built pages still audit consistently.
+            ems = re.findall(r"<em\b[^>]*>(.*?)</em>", body, re.S)
             hints = re.search(r'class="move-hints"[^>]*>(.*?)</span>', body, re.S)
-            keys = re.search(r'class="move-keys"[^>]*>(.*?)</span>', body, re.S)
+            hints_text = (" → ".join(_strip_tags(item) for item in ems)
+                          if ems else (_strip_tags(hints.group(1)) if hints else ""))
+            tokens = re.findall(r"<kbd\b[^>]*>(.*?)</kbd>", body, re.S)
             rows[int(index)] = (
                 _strip_tags(title.group(1)) if title else "",
-                _strip_tags(hints.group(1)) if hints else "",
-                _arrow_norm(keys.group(1)) if keys else "",
+                hints_text,
+                _arrow_norm(" → ".join(_strip_tags(token) for token in tokens)) if tokens else "",
             )
         aside = {}
-        for position, (at, d, title, keys) in enumerate(re.findall(
-                r'<button data-at="([^"]+)" data-d="([^"]+)"><span>(.*?)</span>'
-                r'<small>(.*?)</small></button>', html_text, re.S)):
-            aside[position] = (float(at), float(d), _strip_tags(title), _arrow_norm(keys))
+        position = 0
+        for attrs, body in re.findall(r'<button\b([^>]*)>(.*?)</button>', html_text, re.S):
+            if "data-at=" not in attrs or "data-d=" not in attrs:
+                continue
+            at = re.search(r'data-at="([^"]+)"', attrs)
+            d = re.search(r'data-d="([^"]+)"', attrs)
+            title = re.search(r"<span\b[^>]*>(.*?)</span>", body, re.S)
+            keys = (re.search(r'data-keys="([^"]*)"', attrs)
+                    or re.search(r"<small\b[^>]*>(.*?)</small>", body, re.S))
+            if not (at and d and title):
+                continue
+            aside[position] = (float(at.group(1)), float(d.group(1)), _strip_tags(title.group(1)),
+                               _arrow_norm(htmlmod.unescape(keys.group(1))) if keys else "")
+            position += 1
 
         dialog_matches = {"rows": len(rows), "title": 0, "hints": 0, "keys": 0}
         aside_matches = {"buttons": len(aside), "title": 0, "keys": 0, "at": 0, "d": 0}

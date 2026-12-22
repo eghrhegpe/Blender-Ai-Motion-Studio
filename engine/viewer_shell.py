@@ -117,8 +117,9 @@ def viewer_document(*, title, chapters, steps, at, lengths, start_hint, layout_i
                 chapter = step["chapter"]
                 rows.append(f"<h2>0{chapter + 1}　{escape(_chapter_title(chapters, chapter))}</h2>")
             rows.append(
-                f'<button data-at="{at[i]}" data-d="{lengths[i]}"><span>{escape(step["title"])}</span>'
-                f'<small>{escape(str(step["keys"]).replace("Enter", "回车"))}</small></button>'
+                f'<button data-at="{at[i]}" data-d="{lengths[i]}" '
+                f'data-keys="{escape(str(step["keys"]).replace("Enter", "回车"), quote=True)}">'
+                f'<span>{escape(step["title"])}</span></button>'
             )
         chrome = viewer_chrome_html(
             title=title, start_hint=start_hint, rows="".join(rows),

@@ -83,6 +83,7 @@ class SplitViewerTests(unittest.TestCase):
         self.assertNotIn("操作演示", doc)
         self.assertNotIn("空格播放或暂停", doc)
         # Step text lives once in lesson.data.js; the split shell must not repeat rows.
+        self.assertNotIn('data-keys="回车 → 确认"', doc)
         self.assertNotIn("<small>回车 → 确认</small>", doc)
         self.assertNotIn("添加圆环起底", doc)
         self.assertNotIn('class="move-row"', doc)
@@ -97,10 +98,15 @@ class SplitViewerTests(unittest.TestCase):
         self.assertIn("viewerError", js)
         self.assertIn("movesDialog", js)
         self.assertIn("class=\"move-row\"", js)
+        self.assertIn("data-keys=", js)
+        self.assertIn("move-op", js)
         self.assertIn("document.querySelector('aside')", js)
-        # Offline/static documents still bring their own rows.
+        # Offline/static documents still bring their own rows. Keys stay on a data
+        # attribute instead of visible <small> text: the baked video HUD is the live
+        # key readout, while the 出招表 shows the full keycap+action reference.
         static_doc = legacy_html(data)
-        self.assertIn("<small>回车 → 确认</small>", static_doc)
+        self.assertIn('data-keys="回车 → 确认"', static_doc)
+        self.assertNotIn("<small>回车 → 确认</small>", static_doc)
         self.assertEqual(static_doc.count('class="move-row"'), 2)
 
     def test_validate_lesson_data_rejects_incompatible_or_malformed_payloads(self):

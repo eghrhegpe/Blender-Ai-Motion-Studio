@@ -64,11 +64,17 @@ class ViewerToolbarTests(unittest.TestCase):
 
     def test_active_step_is_shown_once_not_triplicated(self):
         doc = _sample_document()
-        # The active step's title + keys live once in the aside step strip; the old
-        # right-hand readout repeated the same line and was removed.
+        # The aside step strip is pure navigation (number + title). Keys live in the
+        # baked video HUD for the live step and in the 出招表 keycap reference; keeping
+        # them in data-keys preserves the split-viewer parser without rendering a
+        # second visible key string under every step title.
         self.assertNotIn('class="step-readout"', doc)
         self.assertNotIn('id="current"', doc)
         self.assertNotIn('id="keys"', doc)
+        aside = doc[doc.index("<aside>"):doc.index("</aside>")]
+        self.assertIn('data-keys="E → Z → 0.1 → 回车"', aside)
+        self.assertNotIn("<small", aside)
+        self.assertNotIn("→ 0.1", aside.replace('data-keys="E → Z → 0.1 → 回车"', ""))
         playback = (ENGINE / "playback.js").read_text(encoding="utf8")
         self.assertNotIn("$('keys')", playback)
         self.assertNotIn("$('current')", playback)
