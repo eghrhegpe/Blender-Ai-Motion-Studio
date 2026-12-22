@@ -155,6 +155,12 @@ class RunnerTests(unittest.TestCase):
         site = run_tests.select_domains(["scripts/site_build.py", "scripts/site_markdown.py"])
         self.assertEqual(site["labels"], ["test_docs.py", "test_site_build.py"])
 
+        site_split = run_tests.select_domains([
+            "scripts/site_home.py", "tests/test_site_home.py", "tests/site_build_support.py",
+        ])
+        self.assertEqual(site_split["labels"], ["test_docs.py", "test_site_build.py"])
+        self.assertFalse(site_split["escalated_full_gate"])
+
         geometry_test = run_tests.select_domains(["tests/test_vessel_stress_generalization.py"])
         self.assertEqual(geometry_test["labels"],
                          ["test_docs.py", "test_site_build.py", "unit tests"])
@@ -731,6 +737,38 @@ class RunnerTests(unittest.TestCase):
             (frags / "30_dupe.py").write_text(
                 "DOMAIN_RULES = ((30, 'early', ('other/**',), None),)\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "duplicate domain 'early'"):
+                registry.load_registry(root=root, fragment_dir=frags)
+
+    def test_domain_registry_rejects_duplicate_patterns_and_shadowed_exact_paths(self):
+        from tests.runner import registry
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            frags = root / "tests" / "runner" / "fragments"
+            frags.mkdir(parents=True)
+            (frags / "10_wide.py").write_text(
+                "DOMAIN_RULES = ((10, 'wide', ('engine/*.py',), None),)\n", encoding="utf-8")
+            (frags / "20_narrow.py").write_text(
+                "DOMAIN_RULES = ((20, 'narrow', ('engine/viewer.py',), ('unit tests',)),)\n",
+                encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, r"shadowed by 'engine/\*\.py'"):
+                registry.load_registry(root=root, fragment_dir=frags)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            frags = root / "tests" / "runner" / "fragments"
+            frags.mkdir(parents=True)
+            (frags / "10_first.py").write_text(
+                "DOMAIN_RULES = ((10, 'first', ('engine/shared.py',), None),)\n", encoding="utf-8")
+            (frags / "20_second.py").write_text(
+                "DOMAIN_RULES = ((20, 'second', ('engine/shared.py',), None),)\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate path pattern 'engine/shared.py'"):
+                registry.load_registry(root=root, fragment_dir=frags)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            frags = root / "tests" / "runner" / "fragments"
+            frags.mkdir(parents=True)
+            (frags / "10_bad.py").write_text(
+                "DOMAIN_RULES = ((10, 'bad', ('bad/**',), 'unit tests'),)\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "not a string"):
                 registry.load_registry(root=root, fragment_dir=frags)
 
     def test_real_runner_domain_rules_are_split_auto_discovered_and_escalate(self):

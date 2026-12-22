@@ -1,0 +1,343 @@
+# test-suite: helper
+"""Practice mirror, player shell, paths, and project-task contracts.
+
+Runnable directly or imported by tests/test_site_build.py; shared fixtures live in
+site_build_support.py. Not auto-added to fast gate (compatibility aggregator stays audited).
+"""
+try:
+    from .site_build_support import *
+except ImportError:  # direct execution: python tests/test_site_*.py
+    from site_build_support import *
+
+
+
+class SitePracticeContractTest(SiteBuildCase):
+
+    def test_practice_mirror_ready_video_missing_and_unavailable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            entry = self.online_entry(root, "chair", "V1")
+            releases_index.write_index(root / "releases.index.json",
+                                       releases_index.upsert(releases_index.empty_index(), entry))
+            source = root / "staging" / "chair-V1"
+            assets = root / "release-assets"
+            tag_dir = assets / entry["tag"]
+            tag_dir.mkdir(parents=True)
+            for name in ("index.html", "lesson.mp4"):
+                (tag_dir / name).write_bytes((source / name).read_bytes())
+
+            # 1) ready: verified assets are copied byte-for-byte and reported as complete
+            ready = site_build.build(root, use_releases=False, release_assets=assets)
+            self.assertEqual(ready["practice/chair/index.html"], (source / "index.html").read_bytes())
+            self.assertEqual(ready["practice/chair/lesson.mp4"], (source / "lesson.mp4").read_bytes())
+            self.assertNotIn("practice/chair/cover.jpg", ready)
+            manifest = json.loads(ready["site-manifest.json"])
+            self.assertEqual(manifest["mirror"]["chair"],
+                             {"version": "V1", "state": "ready", "reason": ""})
+            self.assertIn("完整在线跟练 · 资产 SHA-256 校验通过", ready["practice/index.html"].decode("utf-8"))
+            chair = ready["courses/chair/index.html"].decode("utf-8")
+            self.assertIn("打开在线跟练", chair)
+            self.assertIn('href="../../learn/chair/index.html"', chair)
+            self.assertNotIn('id="start-learning"', chair)
+            self.assertNotIn('class="entry-grid"', chair)
+            self.assertIn(">观看成片</a>", chair)
+            practice_ready = ready["practice/index.html"].decode("utf-8")
+            self.assertIn("<h2>可立即跟练 <small>1 门</small></h2>", practice_ready)
+            self.assertIn('href="../learn/chair/index.html"', practice_ready)
+            self.assertNotIn('<details class="unpublished-courses"', practice_ready)
+            self.assertNotIn('id="unpublished-courses"', practice_ready)
+            self.assertNotIn("尚未发布线上跟练", practice_ready)
+            self.assertNotIn("抽屉办公桌", practice_ready)
+            self.assertNotIn('href="../courses/desk/index.html"', practice_ready)
+            self.assertNotIn('class="course-card"', practice_ready)
+            # the verified viewer stays a wrapper shell; only ready courses appear in navigation
+            shell = ready["learn/chair/index.html"].decode("utf-8")
+            self.assertIn('<iframe class="learn-frame" src="../../practice/chair/index.html"', shell)
+            self.assertIn("1 门在线可用", shell)
+            self.assertIn("没有上一门在线课程", shell)
+            self.assertIn("没有下一门在线课程", shell)
+            self.assertNotIn("抽屉办公桌", shell)
+            self.assertNotIn("<script", shell)
+
+            # 2) video missing: explicit degraded page instead of a fake complete lesson
+            (tag_dir / "lesson.mp4").unlink()
+            degraded = site_build.build(root, use_releases=False, release_assets=assets)
+            page = degraded["practice/chair/index.html"].decode("utf-8")
+            self.assertNotEqual(degraded["practice/chair/index.html"], (source / "index.html").read_bytes())
+            self.assertIn("视频不可用", page)
+            self.assertIn("视频缺失 · 已降级", page)
+            self.assertIn("lesson.mp4 不只是装饰", page)
+            self.assertIn('href="https://github.com/owner/repo/releases/download/course-chair-V1/lesson.mp4"', page)
+            self.assertNotIn("practice/chair/lesson.mp4", degraded)
+            self.assertNotIn("<script", page)
+            manifest = json.loads(degraded["site-manifest.json"])
+            self.assertEqual(manifest["mirror"]["chair"]["state"], "video_missing")
+            self.assertEqual(manifest["mirror"]["chair"]["reason"], "演示视频缺失")
+            # degraded players are explained on the course/practice detail page, never listed as ready
+            practice_degraded = degraded["practice/index.html"].decode("utf-8")
+            self.assertNotIn("视频缺失 · 降级", practice_degraded)
+            self.assertNotIn("可立即跟练 <small>1 门</small>", practice_degraded)
+            self.assertNotIn("learn/chair/index.html", degraded)
+            self.assertIn("还没有完成资产校验的在线跟练页", practice_degraded)
+            degraded_course = degraded["courses/chair/index.html"].decode("utf-8")
+            self.assertIn("查看镜像说明", degraded_course)
+            self.assertIn('href="../../practice/chair/index.html"', degraded_course)
+            self.assertNotIn("打开在线跟练", degraded_course)
+
+            # 3) no assets dir / failed download: unavailable state with retry instructions
+            missing = site_build.build(root, use_releases=False)
+            page = missing["practice/chair/index.html"].decode("utf-8")
+            self.assertIn("在线跟练未就绪", page)
+            self.assertIn("镜像未就绪 · 已降级", page)
+            self.assertIn("下一次 Pages 构建会重新拉取或构建课程资产并校验 SHA-256", page)
+            self.assertIn("未提供跟练资产目录", page)
+            self.assertNotIn("practice/chair/lesson.mp4", missing)
+            manifest = json.loads(missing["site-manifest.json"])
+            self.assertEqual(manifest["mirror"]["chair"]["state"], "unavailable")
+            self.assertNotIn("镜像未就绪 · 降级", missing["practice/index.html"].decode("utf-8"))
+            self.assertNotIn("learn/chair/index.html", missing)
+            self.assertIn("镜像未就绪 · 已降级", page)
+
+            # 4) hash mismatch is treated as missing, never copied
+            (tag_dir / "lesson.mp4").write_bytes(b"corrupted")
+            (tag_dir / "index.html").write_bytes((source / "index.html").read_bytes())
+            corrupt = site_build.build(root, use_releases=False, release_assets=assets)
+            manifest = json.loads(corrupt["site-manifest.json"])
+            self.assertEqual(manifest["mirror"]["chair"]["state"], "video_missing")
+            self.assertIn("校验失败", manifest["mirror"]["chair"]["reason"])
+            self.assertIn("视频缺失 · 已降级", corrupt["practice/chair/index.html"].decode("utf-8"))
+
+
+    def test_practice_split_viewer_derives_latest_shell_from_legacy_release_html(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            manifest = json.loads((root / "site.json").read_text(encoding="utf-8"))
+            manifest["practice"]["split_viewer"] = True
+            (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+            entry = self.online_entry(root, "chair", "V1")
+            folder = root / "staging" / "chair-V1"
+            legacy = self._split_legacy_html(root, "chair")
+            (folder / "index.html").write_text(legacy, encoding="utf-8")
+            receipt = json.loads((folder / "build-inputs.json").read_text(encoding="utf-8"))
+            receipt["course_sha256"] = sha256((root / "courses/chair/chair.json").read_bytes()).hexdigest()
+            (folder / "build-inputs.json").write_text(json.dumps(receipt), encoding="utf-8")
+            entry = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")
+            entry["receipt"] = True
+            releases_index.write_index(root / "releases.index.json",
+                                       releases_index.upsert(releases_index.empty_index(), entry))
+            assets = root / "release-assets"
+            tag_dir = assets / entry["tag"]
+            tag_dir.mkdir(parents=True)
+            for name in ("index.html", "lesson.mp4"):
+                (tag_dir / name).write_bytes((folder / name).read_bytes())
+
+            files = site_build.build(root, use_releases=False, release_assets=assets)
+            page = files["practice/chair/index.html"].decode("utf-8")
+            self.assertNotEqual(page.encode("utf-8"), legacy.encode("utf-8"))
+            match = re.search(r'src="(\.\./\.\./_viewer/[0-9a-f]+/player\.js)"', page)
+            self.assertIsNotNone(match, page[:400])
+            self.assertIn(posixpath.normpath(posixpath.join("practice/chair", match.group(1))), files)
+            self.assertIn('<script src="lesson.data.js"></script>', page)
+            self.assertIn('id="movesToggle"', page)
+            self.assertNotIn("const geometry=", page)
+            data_js = files["practice/chair/lesson.data.js"].decode("utf-8")
+            self.assertTrue(data_js.startswith("window.MOTION_LESSON_DATA="))
+            payload = json.loads(data_js[len("window.MOTION_LESSON_DATA="):].rstrip().rstrip(";"))
+            self.assertEqual(payload["title"], "斜背椅")
+            self.assertEqual(len(payload["steps"]), 12)
+            compiled = viewer_split.compile_course_steps(
+                (root / "courses/chair/chair.json").read_bytes(), "chair")
+            self.assertEqual(payload["steps"][0]["hints"], compiled["steps"][0]["hints"])
+            self.assertIn("打开添加菜单", payload["steps"][0]["hints"])
+            self.assertEqual(files["practice/chair/lesson.mp4"], (folder / "lesson.mp4").read_bytes())
+            shared = [rel for rel in files if rel.startswith("_viewer/") and rel.endswith("/viewer.css")]
+            players = [rel for rel in files if rel.startswith("_viewer/") and rel.endswith("/player.js")]
+            self.assertEqual(len(shared), 1)
+            self.assertEqual(len(players), 1)
+            info = json.loads(files["site-manifest.json"])["split"]["chair"]
+            self.assertEqual(info["state"], "split")
+            self.assertIn(info["fingerprint"], page)
+            self.assertEqual(site_build.build(root, use_releases=False, release_assets=assets), files)
+
+            # A non-viewer HTML payload falls back to the untouched published page.
+            (folder / "index.html").write_text("<html><body>legacy fixture</body></html>", encoding="utf-8")
+            (tag_dir / "index.html").write_text("<html><body>legacy fixture</body></html>", encoding="utf-8")
+            entry = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")
+            entry["receipt"] = True
+            releases_index.write_index(root / "releases.index.json",
+                                       releases_index.upsert(releases_index.empty_index(), entry))
+            fallback = site_build.build(root, use_releases=False, release_assets=assets)
+            self.assertEqual(fallback["practice/chair/index.html"], b"<html><body>legacy fixture</body></html>")
+            self.assertNotIn("practice/chair/lesson.data.js", fallback)
+            report = json.loads(fallback["site-manifest.json"])["split"]["chair"]
+            self.assertEqual(report["state"], "fallback")
+            self.assertTrue(report["reason"])
+
+
+    def test_ready_player_shell_offers_cross_course_navigation_in_path_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            entries = {}
+            assets = root / "release-assets"
+            for course, version, seed in (("chair", "V2", "a"), ("desk", "V1", "b")):
+                entry = self.online_entry(root, course, version, seed)
+                entries[course] = entry
+                source = root / "staging" / f"{course}-{version}"
+                tag_dir = assets / entry["tag"]
+                tag_dir.mkdir(parents=True)
+                for name in ("index.html", "lesson.mp4"):
+                    (tag_dir / name).write_bytes((source / name).read_bytes())
+            index = releases_index.empty_index()
+            for entry in entries.values():
+                index = releases_index.upsert(index, entry)
+            releases_index.write_index(root / "releases.index.json", index)
+            files = site_build.build(root, use_releases=False, release_assets=assets)
+
+            chair = files["learn/chair/index.html"].decode("utf-8")
+            self.assertIn('<iframe class="learn-frame" src="../../practice/chair/index.html"', chair)
+            self.assertIn("2 门在线可用", chair)
+            self.assertIn('href="../desk/index.html">下一门：抽屉办公桌 →</a>', chair)
+            self.assertIn("没有上一门在线课程", chair)
+            self.assertIn("斜背椅 · 当前", chair)
+            self.assertIn('href="../desk/index.html">抽屉办公桌</a>', chair)
+            self.assertNotIn('href="../practice/desk/index.html"', chair)
+            desk = files["learn/desk/index.html"].decode("utf-8")
+            self.assertIn('href="../chair/index.html">← 上一门：斜背椅</a>', desk)
+            self.assertIn("没有下一门在线课程", desk)
+            self.assertIn("2 门在线可用", desk)
+            self.assertIn('href="../../learn/chair/index.html"', files["courses/chair/index.html"].decode("utf-8"))
+            practice = files["practice/index.html"].decode("utf-8")
+            self.assertEqual(practice.count('class="play-card"'), 2)
+            self.assertEqual(practice.count('class="course-card"'), 0)
+
+
+    def test_practice_mirror_from_artifacts_index_without_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            release = {
+                "index.html": b"<html>viewer</html>",
+                "lesson.mp4": b"video-bytes",
+                "cover.jpg": b"cover-bytes",
+            }
+            self.write_artifacts_index(root, release)
+            assets = root / "release-assets" / "course-chair-V1"
+            assets.mkdir(parents=True)
+            for name, data in release.items():
+                (assets / name).write_bytes(data)
+
+            # no releases.index.json at all: the Pages artifact manifest alone drives the mirror
+            built = site_build.build(root, use_releases=False, release_assets=root / "release-assets")
+            self.assertEqual(built["practice/chair/index.html"], release["index.html"])
+            self.assertEqual(built["practice/chair/lesson.mp4"], release["lesson.mp4"])
+            self.assertEqual(built["practice/chair/cover.jpg"], release["cover.jpg"])
+            manifest = json.loads(built["site-manifest.json"])
+            self.assertEqual(manifest["mirror"]["chair"], {"version": "V1", "state": "ready", "reason": ""})
+            self.assertIn("artifacts.index.json", manifest["inputs"])
+            self.assertIn("完整在线跟练 · 资产 SHA-256 校验通过", built["practice/index.html"].decode("utf-8"))
+            self.assertIn("learn/chair/index.html", built)
+            chair = built["courses/chair/index.html"].decode("utf-8")
+            self.assertIn("打开在线跟练", chair)
+            self.assertIn('href="../../learn/chair/index.html"', chair)
+            self.assertNotIn("线上发布", chair)  # Release archive is a separate outlet and stays empty
+
+            # video missing -> explicit degraded page without broken Release download links
+            (assets / "lesson.mp4").unlink()
+            degraded = site_build.build(root, use_releases=False, release_assets=root / "release-assets")
+            page = degraded["practice/chair/index.html"].decode("utf-8")
+            self.assertIn("视频不可用", page)
+            self.assertIn("下一次 Pages 构建会重新拉取或构建课程资产并校验 SHA-256", page)
+            self.assertIn("该版本尚未归档为离线下载包", page)
+            self.assertNotIn("仍可下载发布资产", page)
+            self.assertEqual(json.loads(degraded["site-manifest.json"])["mirror"]["chair"]["state"], "video_missing")
+
+            # unknown course in artifacts.index.json fails loudly
+            payload = json.loads((root / "artifacts.index.json").read_text(encoding="utf-8"))
+            payload["artifacts"][0]["course"] = "ghost"
+            (root / "artifacts.index.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                site_build.build(root, use_releases=False)
+
+
+    def test_embedded_paths_must_reference_a_visible_course(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            paths_file = root / "courses/paths.json"
+            payload = json.loads(paths_file.read_text(encoding="utf-8"))
+            payload["paths"][0]["courses"] = ["chair", "ghost"]
+            paths_file.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                site_build.build(root, use_releases=False)
+
+
+class PracticeCenterContractTest(unittest.TestCase):
+    def test_practice_center_lists_ready_players_only_and_keeps_courses_in_library(self):
+        catalog = course_catalog.read(ROOT / "courses")["courses"]
+        visible = sorted(cid for cid, entry in catalog.items() if not entry.get("hidden"))
+        files = site_build.build(ROOT, use_releases=False)
+        page = files["practice/index.html"].decode("utf-8")
+        main = page[page.index("<main"):page.index("</main>")]
+        self.assertIn("<h1>跟练中心</h1>", main)
+        self.assertIn("还没有完成资产校验的在线跟练页", main)
+        self.assertNotIn('<details class="unpublished-courses"', main)
+        self.assertNotIn('id="unpublished-courses"', main)
+        self.assertNotIn('class="course-card"', main)
+        self.assertNotIn('class="play-card"', main)
+        self.assertNotIn("<img", main)
+        for cid in visible:
+            self.assertNotIn(f'href="../courses/{cid}/index.html"', main)
+        # every visible course stays discoverable in the single course library
+        courses = files["courses/index.html"].decode("utf-8")
+        for cid in visible:
+            self.assertIn(f'href="{cid}/index.html"', courses)
+        paths = json.loads((ROOT / "courses/paths.json").read_text(encoding="utf-8"))["paths"]
+        for row in paths:
+            self.assertIn(row["title"], courses)
+
+
+class MirrorBudgetContractTest(unittest.TestCase):
+    def _mirror(self, size):
+        return {
+            "state": "ready",
+            "version": "V1",
+            "reason": "",
+            "entry": {
+                "course": "x", "version": "V1", "tag": "course-x-V1",
+                "assets": {
+                    "index.html": {"size": size, "sha256": "a" * 64},
+                    "lesson.mp4": {"size": 0, "sha256": "b" * 64},
+                },
+                "viewer": {"html": "index.html", "video": "lesson.mp4"},
+                "files": {"index.html": "https://example.invalid/index.html",
+                          "lesson.mp4": "https://example.invalid/lesson.mp4"},
+            },
+            "roles": {},
+        }
+
+    def test_budget_keeps_fitting_prefix_and_marks_overflow_as_release_only(self):
+        from types import SimpleNamespace
+        budget_mb = 100 / (1024 * 1024)
+        plan = SimpleNamespace(
+            root=ROOT, paths_conf=None, course_ids=["alpha", "beta", "gamma"],
+            course_out={cid: f"courses/{cid}/index.html" for cid in ("alpha", "beta", "gamma")},
+            practice_conf={"mirror_budget_mb": budget_mb},
+            mirror={"alpha": self._mirror(60), "beta": self._mirror(50), "gamma": self._mirror(30)},
+        )
+        infos = {cid: {"id": cid, "hidden": False, "title": cid, "steps": 1, "chapters": [],
+                       "summary": "", "subtitle": ""} for cid in plan.course_ids}
+        site_build.apply_mirror_budget(plan, infos)
+        self.assertEqual(plan.mirror["alpha"]["state"], "ready")
+        self.assertEqual(plan.mirror["gamma"]["state"], "ready")
+        self.assertEqual(plan.mirror["beta"]["state"], "unavailable")
+        self.assertTrue(plan.mirror["beta"]["mirror_excluded"])
+        self.assertIn("镜像预算", plan.mirror["beta"]["reason"])
+        self.assertIn("离线包与成片仍可从 GitHub Release 下载", plan.mirror["beta"]["reason"])
+
+    def test_invalid_budget_is_rejected(self):
+        from types import SimpleNamespace
+        plan = SimpleNamespace(practice_conf={"mirror_budget_mb": 0})
+        with self.assertRaises(ValueError):
+            site_build.mirror_budget_bytes(plan)
+
+
+if __name__ == "__main__":
+    unittest.main()

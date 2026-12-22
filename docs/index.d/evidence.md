@@ -25,3 +25,4 @@
 | [zero-rule-internal-structure-probe.md](../zero-rule-internal-structure-probe.md) | 当前事实源 | 零规则第十一轮独立研究原型：单一焊接/并集网格内的体素区间分区、结构角色、接触关系与三角面见证；未接入正式判定 |
 | [zero-rule-geometry-representation-study.md](../zero-rule-geometry-representation-study.md) | 当前事实源 | 零规则第十二轮独立几何表示研究：身体坐标系任意旋转、薄壳表面采样、8连通曲面分区与多证据账本、负向盲测；未接入正式判定 |
 | [zero-rule-structure-stability-study.md](../zero-rule-structure-stability-study.md) | 当前事实源 | 零规则第十三轮结构身份稳定性研究：跨分辨率一致率 S、区域→组件聚合（保留见证）、曲面承载几何证据且不抢判角色；未接入正式判定 |
+| [zero-rule-representation-invariance-study.md](../zero-rule-representation-invariance-study.md) | 当前事实源 | 零规则第十四轮表示不变性研究：任意非轴旋转/平移/重三角化/细分/分辨率/仅表面采样扰动矩阵；规范平面坐标架与歧义记录；未接入正式判定 |

@@ -15,15 +15,32 @@ Fragment contract (pure stdlib, no imports needed):
 * ``order`` is an integer sort key (ascending, ties broken by domain name).
 * ``domain`` must be globally unique across fragments.
 * ``patterns`` is an iterable of path/glob strings understood by
-  ``run_tests._path_matches``.
-* ``labels`` is ``None`` (domain only reports) or an iterable of suite labels.
-  The special domain ``course-generic`` may receive dynamic course-gate labels
-  from the runner; fragments describe the static mapping only.
+  :func:`path_matches` (the runner imports the same helper as its
+  ``_path_matches``).
+* ``labels`` is ``None`` (domain only reports) or a non-string iterable of
+  suite labels.  The special domain ``course-generic`` may receive dynamic
+  course-gate labels from the runner; fragments describe the static mapping
+  only.
+
+Duplicate domains, duplicate path patterns, and exact paths shadowed by an
+earlier wildcard rule fail closed while loading, so a copy/paste mistake cannot
+silently route a file to the wrong (or a subset of) suites.
 """
 from __future__ import annotations
 
+import fnmatch
 import importlib.util
 from pathlib import Path
+
+
+def path_matches(path, pattern):
+    """Match repo-relative POSIX paths; ``<dir>/**`` also matches nested files."""
+    if pattern.endswith("/**"):
+        base = pattern[:-3]
+        return path == base or path.startswith(base + "/")
+    if any(ch in pattern for ch in "*?["):
+        return fnmatch.fnmatchcase(path, pattern)
+    return path == pattern
 
 
 def _load_fragment(path: Path):
@@ -52,7 +69,9 @@ def _normalize_rules(module, path: Path):
         if not patterns or not all(isinstance(p, str) and p for p in patterns):
             raise ValueError(f"{path.name}: patterns must be non-empty strings for domain {domain!r}")
         if labels is not None:
-            labels = None if labels is None else tuple(labels)
+            if isinstance(labels, (str, bytes)):
+                raise ValueError(f"{path.name}: labels must be an iterable of names, not a string, for domain {domain!r}")
+            labels = tuple(labels)
             if not all(isinstance(label, str) and label for label in labels):
                 raise ValueError(f"{path.name}: labels must be non-empty strings for domain {domain!r}")
         rules.append((order, domain, patterns, labels))
@@ -81,12 +100,35 @@ def load_registry(root, fragment_dir=None):
             if domain in seen_domains:
                 raise ValueError(
                     f"duplicate domain {domain!r} in runner fragments: "
-                    f"{seen_domains[domain]} and {path.name}")
-            seen_domains[domain] = path.name
-            rules.append((order, domain, patterns, labels))
+                    f"{seen_domains[domain][0]} and {path.name}")
+            seen_domains[domain] = (path.name, order, patterns, labels)
+            rules.append((order, domain, patterns, labels, path.name))
         fragments.append(path.name)
     rules.sort(key=lambda row: (row[0], row[1]))
+    _validate_patterns(rules)
     # Runner-facing shape: (domain, patterns, labels); fragments keep the
     # explicit order key for deterministic merging across files.
-    return {"DOMAIN_RULES": tuple((d, pats, labels) for _, d, pats, labels in rules),
+    return {"DOMAIN_RULES": tuple((d, pats, labels) for _, d, pats, labels, _fragment in rules),
             "fragments": tuple(fragments)}
+
+
+def _validate_patterns(rules):
+    """Reject duplicate patterns and exact paths hidden behind earlier globs."""
+    seen_patterns = {}
+    for index, (_order, domain, patterns, _labels, fragment) in enumerate(rules):
+        for pattern in patterns:
+            if pattern in seen_patterns:
+                raise ValueError(
+                    f"duplicate path pattern {pattern!r} in runner fragments: "
+                    f"{seen_patterns[pattern]} and {fragment}")
+            seen_patterns[pattern] = fragment
+            if any(ch in pattern for ch in "*?["):
+                continue
+            for earlier_order, earlier_domain, earlier_patterns, _labels, earlier_fragment in rules[:index]:
+                for earlier in earlier_patterns:
+                    if earlier == pattern or not any(ch in earlier for ch in "*?["):
+                        continue
+                    if path_matches(pattern, earlier):
+                        raise ValueError(
+                            f"path pattern {pattern!r} in domain {domain!r} ({fragment}) is shadowed by "
+                            f"{earlier!r} in {earlier_domain!r} ({earlier_fragment}, order {earlier_order})")

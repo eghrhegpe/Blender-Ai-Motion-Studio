@@ -338,6 +338,25 @@ class DocsAreaTest(unittest.TestCase):
             self.assertEqual(len(found), 1)
             self.assertEqual(found[0], ((root / "docs" / "target.md").resolve(), "当前手册"))
 
+    def test_auto_discovered_index_fragments_reject_duplicate_rows(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "docs" / "index.d"
+            folder.mkdir(parents=True)
+            (root / "docs" / "target.md").write_text("# Target\n", encoding="utf8")
+            (root / "docs" / "INDEX.md").write_text("# Index\n", encoding="utf8")
+            row = ("| 文档 | 状态 | 职责 |\n| --- | --- | --- |\n"
+                   "| [target](../target.md) | 当前手册 | fixture |\n")
+            (folder / "10_first.md").write_text(row, encoding="utf8")
+            (folder / "20_second.md").write_text(row, encoding="utf8")
+            duplicates = docs_index.duplicate_rows(root)
+            self.assertEqual(len(duplicates), 1)
+            target, first, duplicate = duplicates[0]
+            self.assertEqual(target, (root / "docs" / "target.md").resolve())
+            self.assertEqual([first.name, duplicate.name], ["10_first.md", "20_second.md"])
+        self.assertEqual(docs_index.duplicate_rows(ROOT), (),
+                         "auto-discovered docs index fragments must not register a document twice")
+
     def test_every_document_has_inbound_link(self):
         docs = list(markdown_files())
         inbound = {doc.resolve(): set() for doc in docs}

@@ -1,6 +1,6 @@
 """Real-browser contract check for learning-first course pages and the practice index.
 
-Measures the rendered pages in Chromium at 390 px and 1070 px and writes full-page
+Measures the rendered pages in Chromium at 390 / 1070 / 1772 px and writes full-page
 screenshots plus a machine-readable metrics report. Checks:
   * course page order: course chapters -> practice task -> folded checklist and single
     course-files/release inventory -> folded engineering evidence; chapter 1 is open, other
@@ -10,7 +10,11 @@ screenshots plus a machine-readable metrics report. Checks:
   * the practice index lists ready players only — never a second unpublished course catalogue;
   * the player shell (learn/<cid>/index.html) keeps the verified viewer in an iframe and exposes
     cross-course navigation only for published courses;
-  * no horizontal overflow at either width; static course/practice/shell pages stay script-free.
+  * no horizontal overflow at any width; static course/practice/shell pages stay script-free.
+
+The inspected course is auto-discovered from ``site-manifest.json`` (ready mirrors
+with an engineering archive), overridable with ``--course``; no course id is
+hard-coded in the assertions.
 
 Usage:
   python tools/verify_learning_layout.py --site-dir /tmp/site-learning-after \\
@@ -19,23 +23,75 @@ Usage:
   python tools/verify_learning_layout.py --base-url https://example.github.io/site/ --report-only
 """
 import argparse
-import functools
 import json
-import threading
+import sys
 import time
 import urllib.parse
+import urllib.request
 from pathlib import Path
 
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 
-PAGES = {
-    "course": "courses/goblet/index.html",
-    "practice": "practice/index.html",
-    "shell": "learn/goblet/index.html",
-    "viewer": "practice/goblet/index.html",
-}
+ROOT = Path(__file__).resolve().parents[1]
+for module_dir in (ROOT / "scripts", ROOT / "tools"):
+    if str(module_dir) not in sys.path:
+        sys.path.insert(0, str(module_dir))
+import site_course_actions  # noqa: E402
+from site_browser_common import launch_browser, load_page, start_server  # noqa: E402
+
 VIEWPORTS = ((390, 844, True), (1070, 909, False), (1772, 909, False))
+
+
+def pages_for(course_id):
+    """Pages measured for the auto-discovered ready course."""
+    return {
+        "course": f"courses/{course_id}/index.html",
+        "practice": "practice/index.html",
+        "shell": f"learn/{course_id}/index.html",
+        "viewer": f"practice/{course_id}/index.html",
+    }
+
+
+def _manifest(site_dir=None, base_url=None):
+    if site_dir:
+        path = Path(site_dir) / "site-manifest.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+    url = base_url.rstrip("/") + "/site-manifest.json?audit=" + str(int(time.time()))
+    with urllib.request.urlopen(url, timeout=30) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def _page_text(site_dir, base_url, rel):
+    if site_dir:
+        path = Path(site_dir) / rel
+        return path.read_text(encoding="utf-8") if path.is_file() else ""
+    url = base_url.rstrip("/") + "/" + rel + "?audit=" + str(int(time.time()))
+    try:
+        with urllib.request.urlopen(url, timeout=30) as response:
+            return response.read().decode("utf-8", "replace")
+    except Exception:
+        return ""
+
+
+def discover_course(site_dir=None, base_url=None, requested=None):
+    """Pick a ready course from site-manifest.json (never hard-code a course id).
+
+    Prefers a ready course whose detail page carries the full engineering
+    archive, since that page exercises every learning section at once.
+    """
+    manifest = _manifest(site_dir, base_url)
+    ready = site_course_actions.discover_ready_courses(manifest)
+    if not ready:
+        raise SystemExit("no ready course found in site-manifest.json")
+    if requested:
+        if requested not in ready:
+            raise SystemExit(f"course {requested!r} is not ready; ready={ready}")
+        return requested, ready
+    for cid in ready:
+        html = _page_text(site_dir, base_url, f"courses/{cid}/index.html")
+        if 'id="expert-judgment-archive"' in html:
+            return cid, ready
+    return ready[0], ready
 
 MEASURE_JS = r"""() => {
   const y = (el) => el ? Math.round(el.getBoundingClientRect().top + window.scrollY) : null;
@@ -132,45 +188,17 @@ MEASURE_JS = r"""() => {
 }"""
 
 
-def _handler(directory):
-    class Quiet(SimpleHTTPRequestHandler):
-        def log_message(self, *_args):
-            pass
-    return functools.partial(Quiet, directory=directory)
-
-
-
-def start_server(directory):
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), _handler(directory))
-    threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    return httpd, f"http://127.0.0.1:{httpd.server_port}/"
-
-
-def load_page(page, url, retries=5):
-    last = ""
-    for _ in range(retries):
-        try:
-            resp = page.goto(url, wait_until="load", timeout=45000)
-            if resp and resp.status == 200:
-                return None
-            last = f"status {resp.status if resp else None}"
-        except Exception as error:  # CDN / local reload race
-            last = str(error)
-        time.sleep(1.2)
-    return last
-
-
-def measure(base, shots, chromium, tag):
+def measure(base, shots, chromium, tag, pages):
     out = Path(shots) if shots else None
     if out:
         out.mkdir(parents=True, exist_ok=True)
     report = {}
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=str(chromium), args=["--no-sandbox"]) if chromium else pw.chromium.launch(args=["--no-sandbox"])
+        browser = launch_browser(pw, chromium)
         for width, height, mobile in VIEWPORTS:
             ctx = browser.new_context(viewport={"width": width, "height": height},
                                       is_mobile=mobile, has_touch=mobile, device_scale_factor=1)
-            for name, rel in PAGES.items():
+            for name, rel in pages.items():
                 page = ctx.new_page()
                 url = base + rel
                 if not base.startswith("http://127.0.0.1"):
@@ -198,10 +226,10 @@ def measure(base, shots, chromium, tag):
     return report
 
 
-def check(report):
+def check(report, course_id):
     failures = []
     for width, height, _mobile in VIEWPORTS:
-        for name in PAGES:
+        for name in ("course", "practice", "shell", "viewer"):
             key = f"{width}-{name}"
             row = report[key]
             if row["statusError"]:
@@ -261,8 +289,9 @@ def check(report):
         else:
             if not action["inAside"]:
                 failures.append(f"{width}-course: primary action must live in the overview rail")
-            if action["href"] != "../../learn/goblet/index.html":
-                failures.append(f"{width}-course: primary action should open the player shell, got {action['href']}")
+            expected_href = f"../../learn/{course_id}/index.html"
+            if action["href"] != expected_href:
+                failures.append(f"{width}-course: primary action should open {expected_href}, got {action['href']}")
             if "打开在线跟练" not in action["text"]:
                 failures.append(f"{width}-course: primary action should say 打开在线跟练, got {action['text']}")
             if action["top"] is None or action["top"] >= height:
@@ -290,8 +319,9 @@ def check(report):
         if not shell["shellNav"] or not shell["shellLinks"]:
             failures.append(f"{width}-shell: cross-course navigation bar missing")
         frame = shell["shellFrame"]
-        if not frame or frame["src"] != "../../practice/goblet/index.html":
-            failures.append(f"{width}-shell: expected iframe -> ../../practice/goblet/index.html, got {frame}")
+        expected_src = f"../../practice/{course_id}/index.html"
+        if not frame or frame["src"] != expected_src:
+            failures.append(f"{width}-shell: expected iframe -> {expected_src}, got {frame}")
         elif frame["w"] <= 0 or frame["h"] <= 0:
             failures.append(f"{width}-shell: iframe has no visible box {frame}")
         if shell["shellBarTop"] is None or shell["shellBarTop"] >= height:
@@ -308,6 +338,7 @@ def main():
     parser.add_argument("--chromium", type=Path, help="Chromium executable (default: Playwright's own)")
     parser.add_argument("--json-out", type=Path, help="write metrics JSON here")
     parser.add_argument("--tag", default="after", help="screenshot filename prefix")
+    parser.add_argument("--course", help="ready course id to inspect (default: auto-discover from site-manifest.json)")
     parser.add_argument("--report-only", action="store_true", help="record metrics without enforcing the new contract")
     args = parser.parse_args()
 
@@ -317,12 +348,14 @@ def main():
             httpd, base = start_server(str(args.site_dir))
         else:
             base = args.base_url if args.base_url.endswith("/") else args.base_url + "/"
-        report = measure(base, args.shots, args.chromium, args.tag)
+        course_id, ready = discover_course(args.site_dir, base if not args.site_dir else None, args.course)
+        report = measure(base, args.shots, args.chromium, args.tag, pages_for(course_id))
     finally:
         if httpd:
             httpd.shutdown()
-    failures = [] if args.report_only else check(report)
-    payload = {"base": base if not args.site_dir else str(args.site_dir), "failures": failures, "pages": report}
+    failures = [] if args.report_only else check(report, course_id)
+    payload = {"base": base if not args.site_dir else str(args.site_dir), "course": course_id,
+               "ready_courses": ready, "failures": failures, "pages": report}
     if args.json_out:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)
         args.json_out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -338,7 +371,8 @@ def main():
         for failure in failures:
             print(" -", failure)
         raise SystemExit(1)
-    print("PASS learning layout: 390/1070/1772 real Chromium" if not args.report_only else "REPORT ONLY: metrics recorded")
+    print(f"PASS learning layout: 390/1070/1772 real Chromium (course={course_id}, ready={len(ready)})"
+          if not args.report_only else "REPORT ONLY: metrics recorded")
 
 
 if __name__ == "__main__":

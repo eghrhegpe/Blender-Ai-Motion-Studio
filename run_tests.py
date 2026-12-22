@@ -50,7 +50,6 @@ Tool lookup goes through engine/toolchain.py (PATH -> MOTION_STUDIO_BLENDER / MO
 standard install locations), so no test hard-codes a Windows or Linux path.
 """
 import argparse
-import fnmatch
 import hashlib
 import json
 import os
@@ -67,7 +66,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "engine"))
 from toolchain import BLENDER_ENV, BROWSER_ENV, find_blender, browser_launch_options
 from scripts.course_gates import MANIFEST, PHASES, discover_course_gates, retired_course_gates
-from tests.runner.registry import load_registry
+from tests.runner.registry import load_registry, path_matches
 
 # Test scheduling is discovery-driven.  Ordinary fast tests need no central registration;
 # special tiers (Blender/browser/slow/audit/opt-in) carry a directive comment at the top of
@@ -257,12 +256,9 @@ def registry_fragments():
     return _REGISTRY["fragments"]
 
 
-def _path_matches(path, pattern):
-    """Match repo-relative POSIX paths; '<dir>/**' also matches nested files."""
-    if pattern.endswith("/**"):
-        base = pattern[:-3]
-        return path == base or path.startswith(base + "/")
-    return fnmatch.fnmatchcase(path, pattern)
+# Shared with tests/runner/registry.py so rule validation and runtime routing
+# can never disagree about which paths a pattern matches.
+_path_matches = path_matches
 
 
 def _ordered_labels(labels, course_gates):

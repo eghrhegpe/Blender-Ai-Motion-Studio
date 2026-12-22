@@ -1,0 +1,636 @@
+"""P0 sampling-contract study: endpoint prototype, 9-shape regression, sub-step sampling.
+
+This script is an *independent* experiment layer:
+
+* It never edits ``lathe_intent.ShapeSpec.dense_samples`` or production thresholds.
+* It reconstructs the nine converged control-C shapes directly from committed
+  evidence JSONs (auto-discovered ``ring_z_final`` / ``control_radii_final``),
+  replays each through the unmodified production planner, exports with real
+  Blender, runs ``engine/check.py`` and re-measures the evaluated mesh.
+* It compares the legacy production grid, the endpoint-fixed prototype,
+  independent 0.01/0.005/0.001 closed grids, and three sub-step strategies
+  (uniform densification, local adaptive chord refinement, curvature/residual
+  driven refinement).
+* It emits the three acceptance vocabulary fields requested for P0:
+  ``sampled_pass``, ``refined_pass``, ``feature_coverage_verified``.
+
+Usage:
+  # full real-Blender nine-shape regression (resumable JSON output)
+  python3 courses/lathe_intent/variants/sampling_contract_study.py \
+      --out /tmp/sampling_contract_study.json --workdir /tmp/p0_sampling_contract
+
+  # pure Python sub-step extremum experiment only (no Blender)
+  python3 courses/lathe_intent/variants/sampling_contract_study.py \
+      --substep-only --out /tmp/substep_study.json
+"""
+import argparse
+import bisect
+import json
+import math
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+LATHE = HERE.parent
+ROOT = HERE.parents[2]
+for _p in (str(HERE), str(ROOT / "engine")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import lathe_intent as li  # noqa: E402
+from expressiveness_shared import (  # noqa: E402
+    BUDGET,
+    RIM_KEY_BUDGET,
+    blender_command,
+    budget_checks,
+    discover_intents,
+    metrics_from_radial,
+    read_json,
+    sample_zs,
+    write_json,
+)
+
+TOP_MARGIN_PRODUCTION = 0.015
+TOP_MARGIN_ACCEPTANCE = 0.02
+BOTTOM_MARGIN = 0.05
+PRODUCTION_STEP = 0.03
+DENSE_STEPS = (("0.005", 0.005), ("0.001", 0.001))
+
+
+# ---------------------------------------------------------------------------
+# Baseline auto-discovery (nine control-C shapes)
+# ---------------------------------------------------------------------------
+def discover_control_c_cases(variants_dir=HERE):
+    """Auto-discover converged control-C final rings for every intent shape.
+
+    Scans ``*evidence*.json`` ``cases``/``probes`` entries carrying
+    ``ring_z_final`` and ``control_radii_final``.  Ranking prefers the
+    ``C:<shape>`` key, converged cases, and non-probe sections; no shape table
+    is hard-coded here.
+    """
+    variants_dir = Path(variants_dir)
+    intents = discover_intents()
+    candidates = {}
+    for path in sorted(variants_dir.glob("*evidence*.json")):
+        try:
+            doc = read_json(path)
+        except (OSError, json.JSONDecodeError):
+            continue
+        for section in ("cases", "probes", "control_cases"):
+            entries = doc.get(section) or {}
+            if not isinstance(entries, dict):
+                continue
+            for key, entry in entries.items():
+                if not isinstance(entry, dict):
+                    continue
+                ring_z = entry.get("ring_z_final")
+                radii = entry.get("control_radii_final")
+                if not ring_z or not radii:
+                    continue
+                shape = entry.get("shape")
+                if isinstance(shape, dict):
+                    shape = shape.get("name") or shape.get("id")
+                if not isinstance(shape, str) or shape not in intents:
+                    shape = key.split(":", 1)[-1]
+                if shape not in intents:
+                    continue
+                is_c = key.startswith("C:") or (":" not in key and entry.get("method") in ("C", None))
+                converged = entry.get("stop_reason") == "converged" and bool(entry.get("budget_met"))
+                rank = (section == "probes", not converged, not is_c, path.name, key)
+                if shape not in candidates or rank < candidates[shape][0]:
+                    candidates[shape] = (rank, {
+                        "shape": shape,
+                        "source": path.name,
+                        "section": section,
+                        "key": key,
+                        "ring_z": [float(z) for z in ring_z],
+                        "control_radii": [float(r) for r in radii],
+                        "stop_reason": entry.get("stop_reason"),
+                        "budget_met": entry.get("budget_met"),
+                    })
+    return {shape: candidates[shape][1] for shape in sorted(candidates)}
+
+
+# ---------------------------------------------------------------------------
+# Sampling contract prototypes / coverage metadata
+# ---------------------------------------------------------------------------
+def prototype_dense_samples(surface, step=PRODUCTION_STEP, include_end=False):
+    """Independent prototype of a production ``dense_samples`` endpoint fix.
+
+    Legacy grid matches ``surface.dense_samples(step)`` exactly when
+    ``include_end=False``.  With ``include_end=True`` the explicit domain stop
+    ``top - 0.015`` is appended when missing; the production method is untouched.
+    """
+    start = surface.base_z + BOTTOM_MARGIN
+    stop = surface.top - TOP_MARGIN_PRODUCTION
+    zs = list(np.arange(start, stop, step))
+    if include_end:
+        zs.append(stop)
+    return sorted(set(round(float(z), 4) for z in zs))
+
+
+def sampling_metadata(surface, zs, top_margin):
+    start = round(surface.base_z + BOTTOM_MARGIN, 6)
+    stop = round(surface.top - top_margin, 6)
+    gaps = [b - a for a, b in zip(zs[:-1], zs[1:])]
+    return {
+        "count": len(zs),
+        "first": round(float(zs[0]), 6),
+        "last": round(float(zs[-1]), 6),
+        "domain_start": start,
+        "domain_stop": stop,
+        "covers_start": abs(zs[0] - start) <= 1e-6,
+        "covers_stop": abs(zs[-1] - stop) <= 1e-6,
+        "uncovered_tail_m": round(max(0.0, stop - zs[-1]), 6),
+        "max_gap_m": round(max(gaps), 6) if gaps else 0.0,
+        "p95_method": "numpy.percentile(linear)",
+    }
+
+
+def measure_contract(surface, lesson_path, object_name, label, zs, top_margin):
+    radial, _stats, axial = li.measure_case(surface, lesson_path, object_name, zs)
+    metrics = metrics_from_radial(radial, axial)
+    checks = budget_checks(metrics)
+    return {
+        "label": label,
+        "sampling": sampling_metadata(surface, zs, top_margin),
+        "metrics": metrics,
+        "budget": checks,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Cached radial probe + sub-step sampling strategies
+# ---------------------------------------------------------------------------
+class RadialProbe:
+    """Cached exact copy of ``lathe_intent.measure_case`` radial ray casting."""
+
+    def __init__(self, surface, lesson_path, object_name):
+        self.surface = surface
+        verts, tris = li.evaluated_snapshot(lesson_path)[object_name]
+        self.verts, self.tris = verts, tris
+        self.cache = {}
+
+    def radius(self, z):
+        key = round(float(z), 6)
+        if key not in self.cache:
+            hits = li.measure_mod.ray_hits(self.verts, self.tris, [0, 0, float(z)], [1, 0, 0])
+            self.cache[key] = float(hits[0]) if hits else None
+        return self.cache[key]
+
+    def error(self, z):
+        r = self.radius(z)
+        return None if r is None else float(r) - float(self.surface.r(z))
+
+    def sample_errors(self, zs):
+        return [self.error(z) for z in zs]
+
+
+def radial_metrics_from_errors(zs, errors):
+    pairs = [(float(z), abs(float(e))) for z, e in zip(zs, errors) if e is not None]
+    if not pairs:
+        return {"count": 0}
+    errs = np.array([e for _, e in pairs], float)
+    worst_i = int(np.argmax(errs))
+    return {
+        "sample_count": len(pairs),
+        "radial_max": round(float(errs.max()), 4),
+        "radial_rms": round(float(np.sqrt(np.mean(errs ** 2))), 4),
+        "radial_p95": round(float(np.percentile(errs, 95)), 4),
+        "worst_z": round(pairs[worst_i][0], 4),
+        "worst_error": round(float(errors[worst_i]), 4),
+    }
+
+
+def _local_adaptive_chord(probe, start, stop, base_step=0.02, geom_tol=0.0005,
+                          min_step=0.0003, max_points=6000, include_anchors=()):
+    """Measured-geometry chord subdivision: refine where curve deviates from chord."""
+    seeds = sorted(set(round(float(z), 6) for z in np.linspace(start, stop,
+                    max(1, int(math.ceil((stop - start) / base_step - 1e-9)) + 1))))
+    for anchor in include_anchors:
+        if start <= anchor <= stop:
+            seeds.append(round(float(anchor), 6))
+    seeds = sorted(set(seeds))
+    radius = {z: probe.radius(z) for z in seeds}
+    evaluations = len(seeds)
+    kept = set(seeds)
+    stack = list(zip(seeds[:-1], seeds[1:]))
+    while stack and len(kept) < max_points:
+        a, b = stack.pop()
+        if b - a <= 2 * min_step:
+            continue
+        m = round((a + b) / 2.0, 6)
+        if m <= a or m >= b:
+            continue
+        rm = probe.radius(m)
+        evaluations += 1
+        ra, rb = radius[a], radius[b]
+        if None in (ra, rb, rm):
+            continue
+        chord = (ra + rb) / 2.0
+        if abs(rm - chord) > geom_tol:
+            radius[m] = rm
+            kept.add(m)
+            stack.append((a, m))
+            stack.append((m, b))
+    zs = sorted(kept)
+    return zs, evaluations
+
+
+def _target_curvature(surface, z, h=1e-3):
+    return abs((surface.r(z + h) - 2.0 * surface.r(z) + surface.r(z - h)) / (h * h))
+
+
+def _curvature_seed_grid(surface, start, stop, curv_tol=0.00025, base_step=0.02, min_step=0.001):
+    """Target-curvature-driven nonuniform seed grid + key feature anchor."""
+    zs = [round(start, 6)]
+    z = start
+    while z < stop - 1e-9:
+        kappa = max(_target_curvature(surface, min(max(z, start + 1e-3), stop - 1e-3)), 1e-9)
+        h = math.sqrt(8.0 * curv_tol / kappa)
+        h = max(min_step, min(base_step, h))
+        z = min(stop, z + h)
+        zs.append(round(z, 6))
+    key = surface.key_z
+    if start <= key <= stop:
+        zs.append(round(float(key), 6))
+    return sorted(set(zs))
+
+
+def _residual_refine(probe, surface, zs, err_tol=0.0005, min_step=0.001,
+                     high_error_trigger=0.004, high_error_gap=0.005, max_points=6000):
+    """Residual-driven bisection on the error curve (midpoint deviation + near-budget)."""
+    zs = sorted(set(round(float(z), 6) for z in zs))
+    errors = {z: probe.error(z) for z in zs}
+    evaluations = len(zs)
+    kept = set(zs)
+    stack = list(zip(zs[:-1], zs[1:]))
+    while stack and len(kept) < max_points:
+        a, b = stack.pop()
+        gap = b - a
+        if gap <= 2 * min_step:
+            continue
+        m = round((a + b) / 2.0, 6)
+        if m <= a or m >= b:
+            continue
+        em = probe.error(m)
+        evaluations += 1
+        ea, eb = errors[a], errors[b]
+        if None in (ea, eb, em):
+            continue
+        dev = abs(em - 0.5 * (ea + eb))
+        near_budget = max(abs(ea), abs(eb), abs(em)) > high_error_trigger and gap > high_error_gap
+        if dev > err_tol or near_budget:
+            errors[m] = em
+            kept.add(m)
+            stack.append((a, m))
+            stack.append((m, b))
+    return sorted(kept), evaluations
+
+
+def coverage_certificate(surface, zs, metrics, ref_metrics, margin=0.0005):
+    """Three-level vocabulary: sampled/refined pass + independent coverage evidence."""
+    start = surface.base_z + BOTTOM_MARGIN
+    stop = surface.top - TOP_MARGIN_ACCEPTANCE
+    gaps = [b - a for a, b in zip(zs[:-1], zs[1:])]
+    worst_z = metrics.get("worst_z")
+    idx = bisect.bisect_left(zs, worst_z) if worst_z is not None else None
+    bracket = 0.0
+    if idx is not None and 0 < idx < len(zs):
+        bracket = zs[idx] - zs[idx - 1]
+    sampled_max = float(metrics.get("radial_max", 0.0))
+    ref_max = float(ref_metrics.get("radial_max", 0.0))
+    endpoint_ok = abs(zs[0] - start) <= 1e-4 and abs(zs[-1] - stop) <= 1e-4
+    peak_consistent = (ref_max - sampled_max) <= margin
+    key_present = not (start <= surface.key_z <= stop) or any(
+        abs(z - surface.key_z) <= 0.0005 for z in zs)
+    max_gap = round(max(gaps), 6) if gaps else 0.0
+    max_gap_ok = max_gap <= 0.02 + 1e-6
+    return {
+        "endpoints_covered": bool(endpoint_ok),
+        "target_key_anchored": bool(key_present),
+        "max_gap_m": max_gap,
+        "max_gap_within_base": bool(max_gap_ok),
+        "worst_peak_bracket_m": round(bracket, 6),
+        "sampled_max_m": round(sampled_max, 4),
+        "reference_max_m": round(ref_max, 4),
+        "peak_missed_m": round(max(0.0, ref_max - sampled_max), 4),
+        "peak_consistent": bool(peak_consistent),
+        "feature_coverage_verified": bool(endpoint_ok and key_present and peak_consistent and max_gap_ok),
+    }
+
+
+def substep_strategies(surface, probe, start, stop, ref_zs, ref_errors):
+    """Run fixed densification vs local adaptive vs curvature/residual on one shape."""
+    ref_metrics = radial_metrics_from_errors(ref_zs, ref_errors)
+    out = {}
+
+    fixed = {}
+    for step in (0.02, 0.01, 0.005, 0.001):
+        zs = sorted(set(round(float(z), 6) for z in np.arange(start, stop + 1e-9, step)))
+        if abs(zs[-1] - stop) > 1e-6:
+            zs.append(round(stop, 6))
+        errs = probe.sample_errors(zs)
+        metrics = radial_metrics_from_errors(zs, errs)
+        fixed[f"fixed_{step:g}"] = {
+            **metrics,
+            "evaluations": len(zs),
+            "certificate": coverage_certificate(surface, zs, metrics, ref_metrics),
+        }
+    out["fixed"] = fixed
+
+    zs_local, evals_local = _local_adaptive_chord(probe, start, stop, base_step=0.02,
+                                                  geom_tol=0.0005, min_step=0.0003)
+    metrics_local = radial_metrics_from_errors(zs_local, probe.sample_errors(zs_local))
+    out["local_adaptive"] = {
+        **metrics_local,
+        "evaluations": evals_local,
+        "certificate": coverage_certificate(surface, zs_local, metrics_local, ref_metrics),
+    }
+
+    seed_z = _curvature_seed_grid(surface, start, stop)
+    zs_curv, evals_curv = _residual_refine(probe, surface, seed_z)
+    metrics_curv = radial_metrics_from_errors(zs_curv, probe.sample_errors(zs_curv))
+    out["curvature_residual"] = {
+        **metrics_curv,
+        "evaluations": evals_curv,
+        "seed_count": len(seed_z),
+        "certificate": coverage_certificate(surface, zs_curv, metrics_curv, ref_metrics),
+    }
+    return out, ref_metrics
+
+
+# ---------------------------------------------------------------------------
+# Synthetic sub-step local-extremum experiment (pure analytic, no Blender)
+# ---------------------------------------------------------------------------
+def _cos_bump(z, center, half, amplitude):
+    d = abs(z - center)
+    if d >= half:
+        return 0.0
+    return amplitude * 0.5 * (1.0 + math.cos(math.pi * d / half))
+
+
+def synthetic_extremum_study(surface=None, widths=(0.004, 0.002, 0.001, 0.0006, 0.0004),
+                             amplitude=0.01):
+    """Inject a localized cosine bump at a sub-step site and compare strategies.
+
+    The bump center is midway between 0.001 m grid points, so a fixed 0.001 m
+    closed grid can straddle even a 1 mm-wide bump without reaching half max.
+    This isolates the second blind spot (sub-step local extrema) from endpoint
+    omission.
+    """
+    if surface is None:
+        surface = li.ShapeSpec(read_json(LATHE / "intent_drum_vessel.json"))
+    start = surface.base_z + BOTTOM_MARGIN
+    stop = surface.top - TOP_MARGIN_ACCEPTANCE
+    center = start + 0.0105  # half-way between 0.001 m grid points (.080 / .081 for drum)
+    rows = []
+    for half_width in widths:
+        def measured_radius(z, hw=half_width):
+            return surface.r(z) + _cos_bump(z, center, hw, amplitude)
+
+        class _BumpProbe:
+            def radius(self, z):
+                return measured_radius(z)
+
+            def error(self, z):
+                return measured_radius(z) - surface.r(z)
+
+            def sample_errors(self, zs):
+                return [self.error(z) for z in zs]
+
+        probe = _BumpProbe()
+        ref_zs = sorted(set(round(float(z), 6) for z in np.arange(start, stop + 1e-9, 0.00025)))
+        if abs(ref_zs[-1] - stop) > 1e-6:
+            ref_zs.append(round(stop, 6))
+        ref_errors = probe.sample_errors(ref_zs)
+        ref_max = max(abs(e) for e in ref_errors)
+        detection_threshold = 0.5 * amplitude
+        row = {"bump_half_width_m": half_width, "amplitude_m": amplitude,
+               "center_z": round(center, 6), "true_max_m": round(ref_max, 6),
+               "detection_threshold_m": detection_threshold, "strategies": {}}
+        # fixed densification
+        for step in (0.02, 0.01, 0.005, 0.001):
+            zs = sorted(set(round(float(z), 6) for z in np.arange(start, stop + 1e-9, step)))
+            if abs(zs[-1] - stop) > 1e-6:
+                zs.append(round(stop, 6))
+            errs = probe.sample_errors(zs)
+            smax = max(abs(e) for e in errs)
+            row["strategies"][f"fixed_{step:g}"] = {
+                "count": len(zs), "sampled_max_m": round(smax, 6),
+                "detected": smax >= detection_threshold,
+                "captured_fraction": round(smax / max(ref_max, 1e-12), 4),
+            }
+        # local adaptive chord (no target anchors)
+        zs_local, ev_local = _local_adaptive_chord(probe, start, stop, base_step=0.02,
+                                                   geom_tol=0.0005, min_step=0.0002)
+        smax = max(abs(e) for e in probe.sample_errors(zs_local))
+        row["strategies"]["local_adaptive"] = {
+            "count": len(zs_local), "evaluations": ev_local,
+            "sampled_max_m": round(smax, 6), "detected": smax >= detection_threshold,
+            "captured_fraction": round(smax / max(ref_max, 1e-12), 4),
+            "certificate": coverage_certificate(surface, zs_local,
+                radial_metrics_from_errors(zs_local, probe.sample_errors(zs_local)),
+                radial_metrics_from_errors(ref_zs, ref_errors)),
+        }
+        # curvature/residual driven
+        seeds = _curvature_seed_grid(surface, start, stop)
+        zs_curv, ev_curv = _residual_refine(probe, surface, seeds)
+        smax = max(abs(e) for e in probe.sample_errors(zs_curv))
+        row["strategies"]["curvature_residual"] = {
+            "count": len(zs_curv), "evaluations": ev_curv,
+            "seed_count": len(seeds), "sampled_max_m": round(smax, 6),
+            "detected": smax >= detection_threshold,
+            "captured_fraction": round(smax / max(ref_max, 1e-12), 4),
+            "certificate": coverage_certificate(surface, zs_curv,
+                radial_metrics_from_errors(zs_curv, probe.sample_errors(zs_curv)),
+                radial_metrics_from_errors(ref_zs, ref_errors)),
+        }
+        rows.append(row)
+    return {
+        "meta": {
+            "surface": "drum_vessel intent",
+            "center_rule": "start + 0.0105 m (midway between 0.001 m grid points)",
+            "amplitude_m": amplitude,
+            "reference_step_m": 0.00025,
+            "detection_threshold_m": 0.5 * amplitude,
+            "note": "pure analytic bump; production contract unchanged",
+        },
+        "rows": rows,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Real Blender replication
+# ---------------------------------------------------------------------------
+def export_shape(cases, shape, workdir, blender):
+    entry = cases[shape]
+    intent_path = discover_intents()[shape]
+    intent = read_json(intent_path)
+    surface = li.ShapeSpec(intent)
+    work = Path(workdir) / shape
+    if work.exists():
+        shutil.rmtree(work)
+    work.mkdir(parents=True, exist_ok=True)
+    lesson_path = work / f"{shape}.json"
+    target = li.build_target(surface, intent.get("title", intent["object"]), intent["object"],
+                             entry["ring_z"], entry["control_radii"], shape)
+    contracts = li.provisional_contracts(shape, surface)
+    lesson = li.planner.plan(target, contracts)
+    write_json(lesson_path, lesson)
+    li.export_lesson(blender, lesson_path)
+    frozen = li.measure_mod.measure(target, lesson_path)
+    contracts = {shape: frozen}
+    lesson = li.planner.plan(target, contracts)
+    write_json(lesson_path, lesson)
+    li.export_lesson(blender, lesson_path)
+    checked = subprocess.run(
+        [sys.executable, str(ROOT / "engine/check.py"), str(lesson_path)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    check_ok = checked.returncode == 0 and "geometry OK" in checked.stdout
+    return surface, intent, lesson_path, {
+        "geometry_check": "OK" if check_ok else "FAIL",
+        "check_tail": checked.stdout.strip().splitlines()[-3:],
+        "ring_count": len(entry["ring_z"]),
+        "source": f"{entry['source']}::{entry['key']}",
+    }
+
+
+def compute_status(contracts, substep):
+    return {
+        "sampled_pass": contracts["production_closed_0.03"]["budget"]["hard_all_met"],
+        "refined_pass": contracts["acceptance_closed_0.01"]["budget"]["hard_all_met"],
+        "feature_coverage_verified": substep["curvature_residual"]["certificate"]["feature_coverage_verified"],
+        "pressure_0.005_pass": contracts["acceptance_closed_0.005"]["budget"]["hard_all_met"],
+        "pressure_0.001_pass": contracts["acceptance_closed_0.001"]["budget"]["hard_all_met"],
+    }
+
+
+def study_shape(cases, shape, workdir, blender, include_real_export=True):
+    entry = cases[shape]
+    surface = li.ShapeSpec(read_json(discover_intents()[shape]))
+    start = surface.base_z + BOTTOM_MARGIN
+    stop = surface.top - TOP_MARGIN_ACCEPTANCE
+    record = {"shape": shape, "feature_kind": surface.kind, "ring_count": len(entry["ring_z"]),
+              "baseline_source": f"{entry['source']}::{entry['key']}"}
+    if include_real_export:
+        surface, intent, lesson_path, export_meta = export_shape(cases, shape, workdir, blender)
+        record.update(export_meta)
+        object_name = intent["object"]
+        contracts = {}
+        contracts["production_open_0.03"] = measure_contract(
+            surface, lesson_path, object_name, "production_open_0.03", surface.dense_samples(),
+            TOP_MARGIN_PRODUCTION)
+        proto_open = prototype_dense_samples(surface, include_end=False)
+        proto_closed = prototype_dense_samples(surface, include_end=True)
+        contracts["production_closed_0.03"] = measure_contract(
+            surface, lesson_path, object_name, "production_closed_0.03", proto_closed,
+            TOP_MARGIN_PRODUCTION)
+        contracts["production_prototype_matches_open"] = (proto_open == surface.dense_samples())
+        for label, step, include_end, margin in (
+            ("acceptance_open_0.01", 0.01, False, TOP_MARGIN_ACCEPTANCE),
+            ("acceptance_closed_0.01", 0.01, True, TOP_MARGIN_ACCEPTANCE),
+            ("acceptance_closed_0.005", 0.005, True, TOP_MARGIN_ACCEPTANCE),
+            ("acceptance_closed_0.001", 0.001, True, TOP_MARGIN_ACCEPTANCE),
+        ):
+            zs = sample_zs(surface, step, include_end=include_end)
+            contracts[label] = measure_contract(surface, lesson_path, object_name, label, zs, margin)
+        record["contracts"] = contracts
+        probe = RadialProbe(surface, lesson_path, object_name)
+        ref_zs = sample_zs(surface, 0.001, include_end=True)
+        ref_errors = probe.sample_errors(ref_zs)
+        substep, ref_metrics = substep_strategies(surface, probe, start, stop, ref_zs, ref_errors)
+        record["substep"] = substep
+        record["reference_0.001_closed"] = {"metrics": ref_metrics,
+                                            "evaluations": len(ref_zs)}
+        record["status"] = compute_status(contracts, substep)
+    else:
+        # pure-Python variant for fast structural checks: status from evidence fields only
+        record["baseline"] = entry
+    return record
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="/tmp/sampling_contract_study.json")
+    ap.add_argument("--workdir", default="/tmp/p0_sampling_contract")
+    ap.add_argument("--shapes", nargs="+", default=None)
+    ap.add_argument("--substep-only", action="store_true")
+    ap.add_argument("--no-resume", action="store_true")
+    args = ap.parse_args(argv)
+
+    if args.substep_only:
+        result = {"substep_synthetic": synthetic_extremum_study()}
+        write_json(args.out, result)
+        for row in result["substep_synthetic"]["rows"]:
+            s = row["strategies"]
+            print(f"[substep] w={row['bump_half_width_m']} true={row['true_max_m']} "
+                  f"fixed.001={s['fixed_0.001']['sampled_max_m']}/{s['fixed_0.001']['detected']} "
+                  f"local={s['local_adaptive']['sampled_max_m']}/{s['local_adaptive']['detected']} "
+                  f"curv={s['curvature_residual']['sampled_max_m']}/{s['curvature_residual']['detected']}")
+        return
+
+    cases = discover_control_c_cases()
+    selected = args.shapes if args.shapes else sorted(cases)
+    missing = [s for s in selected if s not in cases]
+    if missing:
+        raise SystemExit(f"missing control-C evidence for: {missing}")
+    out_path = Path(args.out)
+    existing = {}
+    if out_path.is_file() and not args.no_resume:
+        try:
+            existing = read_json(out_path).get("shapes", {})
+        except (OSError, json.JSONDecodeError):
+            existing = {}
+    result = {"meta": {
+        "scope": "P0 production sampling-fidelity study; production dense_samples/planner unchanged",
+        "production_step_m": PRODUCTION_STEP,
+        "production_top_margin_m": TOP_MARGIN_PRODUCTION,
+        "acceptance_top_margin_m": TOP_MARGIN_ACCEPTANCE,
+        "bottom_margin_m": BOTTOM_MARGIN,
+        "budget": BUDGET, "rim_key_budget": RIM_KEY_BUDGET,
+        "status_vocabulary": "sampled_pass / refined_pass / feature_coverage_verified",
+        "substep_synthetic": synthetic_extremum_study(),
+    }, "shapes": existing}
+    blender = blender_command()
+    for shape in selected:
+        prev = existing.get(shape)
+        if prev and prev.get("geometry_check") == "OK" and "status" in prev:
+            prev["status"] = compute_status(prev["contracts"], prev["substep"])
+            result["shapes"][shape] = prev
+            print(f"[study] skip verified {shape}", flush=True)
+            continue
+        print(f"[study] exporting/measuring {shape} ...", flush=True)
+        try:
+            record = study_shape(cases, shape, args.workdir, blender)
+        except Exception as exc:  # keep partial progressive evidence
+            record = {"shape": shape, "error": f"{type(exc).__name__}: {exc}"}
+            result["shapes"][shape] = record
+            write_json(out_path, result)
+            print(f"[study] FAILED {shape}: {exc}", flush=True)
+            continue
+        result["shapes"][shape] = record
+        write_json(out_path, result)
+        c = record.get("contracts", {})
+        print(f"[study] {shape}: check={record.get('geometry_check')} "
+              f"prod_open={status_text(c.get('production_open_0.03'))} "
+              f"prod_closed={status_text(c.get('production_closed_0.03'))} "
+              f"acc0.01={status_text(c.get('acceptance_closed_0.01'))} "
+              f"status={record.get('status')}", flush=True)
+    write_json(out_path, result)
+    print(f"[study] wrote {out_path}")
+
+
+def status_text(entry):
+    if not entry:
+        return "n/a"
+    m = entry["metrics"]
+    return f"{m['radial_max']}/{m['radial_rms']}/{m['radial_p95']} {'PASS' if entry['budget']['hard_all_met'] else 'FAIL'}"
+
+
+if __name__ == "__main__":
+    main()

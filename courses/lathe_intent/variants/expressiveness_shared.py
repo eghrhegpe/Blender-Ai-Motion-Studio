@@ -37,6 +37,8 @@ BUDGET = {"radial_max": 0.008, "radial_p95": 0.006, "radial_rms": 0.0045}
 PROBE_BUDGET = {"radial_max": 0.001, "radial_p95": 0.006, "radial_rms": 0.0045}
 RIM_KEY_BUDGET = {"rim_height": 0.008, "key_height": 0.020}
 SAMPLING_STEPS = (("0.02", 0.02), ("0.01", 0.01), ("0.005", 0.005))
+# Endpoint-coverage audit grid (adds the 0.001 m pressure step; P0 research only).
+ENDPOINT_STEPS = (*SAMPLING_STEPS, ("0.001", 0.001))
 P95_METHOD = "numpy.percentile(linear)"
 DEFAULT_AUDIT_EVIDENCE = HERE / "expressiveness_round12_evidence.json"
 

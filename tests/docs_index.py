@@ -35,3 +35,28 @@ def rows(root=ROOT):
             if not target or re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", target):
                 continue
             yield ((page.parent / target.split("#")[0]).resolve(), match.group(2).strip())
+
+
+def duplicate_rows(root=ROOT):
+    """Return ``(target, first_page, duplicate_page)`` for rows registered twice.
+
+    Splitting the index into auto-discovered fragments makes parallel edits
+    cheap, but it also makes it easy to paste the same document into two topic
+    pages.  Callers treat any duplicate as a gate failure instead of silently
+    letting one page shadow the other's status text.
+    """
+    seen, duplicates = {}, []
+    for page in index_pages(root):
+        for line in page.read_text(encoding="utf-8").splitlines():
+            match = INDEX_ROW.match(line)
+            if not match:
+                continue
+            target = match.group(1).strip()
+            if not target or re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", target):
+                continue
+            resolved = (page.parent / target.split("#")[0]).resolve()
+            if resolved in seen:
+                duplicates.append((resolved, seen[resolved], page))
+            else:
+                seen[resolved] = page
+    return tuple(duplicates)

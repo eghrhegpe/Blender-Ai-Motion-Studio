@@ -1,5 +1,6 @@
 # test-suite: unit order=79
 """Unit checks for the read-only Semantic Detail Inset shadow analyzer."""
+import hashlib
 import json
 import sys
 import tempfile
@@ -65,6 +66,16 @@ def _write_course(root, *, selected=True, op="E", local_label="操作区域", to
     (out / "lesson.meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf8")
     (out / "mesh.json").write_text(json.dumps([mesh, snaps], ensure_ascii=False), encoding="utf8")
     (out / "topology.json").write_text(json.dumps(topology, ensure_ascii=False), encoding="utf8")
+    video = b"fake-master-video"
+    (out / "lesson.mp4").write_bytes(video)
+    receipt = {
+        "schema": 1,
+        "course_sha256": "a" * 64,
+        "engine": {"render.py": "b" * 64},
+        "pipeline_sha256": "c" * 64,
+        "artifacts": {"lesson.mp4": hashlib.sha256(video).hexdigest()},
+    }
+    (out / "build-inputs.json").write_text(json.dumps(receipt), encoding="utf8")
     return out
 
 
@@ -72,6 +83,9 @@ class SemanticInsetShadowTests(unittest.TestCase):
     def test_single_vertex_selection_expands_to_one_ring_and_triggers(self):
         with tempfile.TemporaryDirectory() as tmp:
             report = si.analyze_course(_write_course(tmp))
+            self.assertEqual(report["provenance"]["schema"], "inset-provenance-v1")
+            self.assertEqual(set(report["provenance"]["files"]), {
+                "lesson.meta.json", "lesson.ir.json", "mesh.json", "topology.json", "lesson.mp4"})
             self.assertEqual(report["steps"], 1)
             self.assertEqual(report["triggered_steps"], 1)
             self.assertEqual(report["trigger_steps"], [1])

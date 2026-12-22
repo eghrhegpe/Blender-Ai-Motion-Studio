@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(ROOT / "tools"))
 import detail_inset  # noqa: E402
+import inset_preview_shared as ips  # noqa: E402
 import inset_production_preview as ipp  # noqa: E402
 import share  # noqa: E402
 import theme  # noqa: E402
@@ -164,6 +165,9 @@ def run(course_dir, shadow_json, steps, json_path, out_dir=None):
         raise FileNotFoundError(video)
     report = json.loads(Path(shadow_json).read_text(encoding="utf8"))
     course_name = meta.get("course") or course_dir.name
+    # Fail closed before layout preflight, plan validation or any ffmpeg process:
+    # the report must belong to this exact build and the current engine/pipeline.
+    provenance = ips.verify_preview_report(course_dir, report, ROOT)
     share.set_theme(theme.from_meta(meta.get("theme")))
     steps_meta = meta["steps"]
     total = len(steps_meta)
@@ -282,8 +286,11 @@ def run(course_dir, shadow_json, steps, json_path, out_dir=None):
         "triggered_steps": triggered_steps,
         "triggered_frames": int(stats["target_frames"]),
         "plans": [validated[s] for s in triggered_steps],
+        "provenance": provenance,
         "validation": {
             "passed": True,
+            "provenance_verified": True,
+            "provenance": "report provenance equals recomputed build files + actual runtime engine/pipeline",
             "layout_preflight_ms": round(preflight_ms, 2),
             "inset_validate_ms": round(validate_ms, 2),
             "layout_preflight": "square: passed",
@@ -359,13 +366,14 @@ def _print_payload(p):
 def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--course-dir", default=str(ROOT / "build" / "goblet" / "output" / "goblet"))
-    cli.add_argument("--shadow-json", default=str(ROOT / "docs" / "media" / "evidence" / "semantic-inset-goblet.json"))
+    cli.add_argument("--shadow-json", default="", help="default: auto-detect docs/media/evidence/semantic-inset-<course>-provenance.json")
     cli.add_argument("--steps", default="", help="comma-separated 1-based steps; default all add_inset triggered")
     cli.add_argument("--json", default=str(ROOT / "docs" / "media" / "evidence" / "inset-course-preview-goblet-square.json"))
     cli.add_argument("--out-dir", default="", help="optional new/empty folder to publish the opt-in preview + manifest")
     args = cli.parse_args(argv)
     steps = [int(x) for x in args.steps.split(",") if x.strip()] if args.steps else None
-    payload = run(args.course_dir, args.shadow_json, steps, args.json, out_dir=args.out_dir or None)
+    shadow_json = args.shadow_json or str(ips.default_shadow_report(args.course_dir))
+    payload = run(args.course_dir, shadow_json, steps, args.json, out_dir=args.out_dir or None)
     _print_payload(payload)
     ok = (payload["equivalence"]["outside_panel_all_match"]
           and payload["outputs"]["untouched_all_bytes_identical"]

@@ -34,6 +34,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(ROOT / "tools"))
 import composition_shadow as cs  # noqa: E402
 import detail_inset  # noqa: E402
+import inset_provenance  # noqa: E402
 import render_plan  # noqa: E402
 import share  # noqa: E402
 import theme  # noqa: E402
@@ -349,6 +350,7 @@ def _plan_inset(surface, layout, cam, all_master, sel_major, region_bbox, select
 
 def analyze_course(course_dir):
     course_dir, ir, meta, meshes, snaps, topology = _load_course(course_dir)
+    provenance = inset_provenance.build_provenance(course_dir)
     steps = ir["steps"]
     meta_steps = meta["steps"]
     total = len(steps)
@@ -472,6 +474,7 @@ def analyze_course(course_dir):
 
     summary = {
         "kind": "semantic_detail_inset_shadow",
+        "provenance": provenance,
         "course": course_dir.name,
         "title": meta.get("title"),
         "steps": len(records),
