@@ -133,6 +133,7 @@
       "description": "非相邻三角面相交对数",
       "courses": [
         "cable-tray",
+        "chair",
         "goblet",
         "goblet_cavity",
         "lamp",
@@ -325,7 +326,7 @@
     {
       "id": "chair",
       "title": "斜背椅",
-      "steps": 37,
+      "steps": 38,
       "chapters": 10,
       "declared": {
         "envelope": [
@@ -342,12 +343,14 @@
         ],
         "topology": [
           "lesson"
+        ],
+        "self_intersection": [
+          "lesson"
         ]
       },
       "missing": [
         "profile",
         "ray_section",
-        "self_intersection",
         "opening_loop",
         "seam",
         "shell",
@@ -361,6 +364,7 @@
           "envelope",
           "modifier_stack",
           "placement",
+          "self_intersection",
           "symmetry",
           "topology"
         ],

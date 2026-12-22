@@ -16,7 +16,7 @@ from test_folding_stand import ROOT, blender_command, world_vertices
 from test_native_replay import signature, assert_match, assert_complete, reopen
 from geometry_structure import vertex_components
 sys.path.insert(0,str(ROOT/"courses/chair/variants"))
-from mirror_route import SOURCE, LEG, mirror_route, edit_demo, step
+from mirror_route import SOURCE, LEG, independent_route, mirror_route, edit_demo, step
 
 
 def checked(cmd):
@@ -159,8 +159,9 @@ def main():
     args=ap.parse_args()
     if args.motion_probe:
         motion_probe(args.motion_probe,args.native_result);return
-    source=json.loads(SOURCE.read_text(encoding="utf-8"))
-    alt=mirror_route(source)
+    canonical=json.loads(SOURCE.read_text(encoding="utf-8"))
+    source=independent_route(canonical)
+    alt=mirror_route(canonical)
     with TemporaryDirectory(prefix="chair-mirror-") as td:
         root=Path(td);original=root/"old/chair.json";candidate=root/"new/chair-mirror.json"
         old=export(args.blender,original,source)
@@ -173,6 +174,38 @@ def main():
         assert old_legs==new_legs
         for n in ("坐面","靠背"):
             assert components(a[-1],aw,{n})==components(b[-1],bw,{n})
+        actual=root/"actual/chair.json"
+        actual_out=export(args.blender,actual,canonical)
+        actual_snaps,actual_wire=read(actual_out)
+        actual_names={n for _,*_,n in actual_snaps[-1] if n.startswith("椅腿")}
+        assert actual_names=={"椅腿后排","椅腿前排"},actual_names
+        actual_legs=components(actual_snaps[-1],actual_wire,actual_names)
+        all_legs(actual_legs)
+        assert actual_legs==old_legs
+        for n in ("坐面","靠背"):
+            assert components(actual_snaps[-1],actual_wire,{n})==components(a[-1],aw,{n})
+        native_actual=root/"replay-actual.py"; native_actual_out=root/"native-actual"
+        checked([sys.executable,ROOT/"engine/native_replay.py",actual,"--out",native_actual])
+        checked([args.blender,"-b","--factory-startup","-t","2","--python-exit-code","1",
+                 "--python",native_actual,"--","--output",native_actual_out])
+        assert_complete(native_actual_out)
+        assert_match(signature(actual_out),signature(native_actual_out),"chair linked mirror")
+        assert reopen(args.blender,actual_out/"model.blend")==reopen(args.blender,native_actual_out/"model.blend")
+        print("Canonical chair: four unique leg centers and standalone native replay OK",flush=True)
+        # Native shared edits are valid in .blend, but the current lesson player
+        # animates only the active mesh. Refuse rather than export stale aliases.
+        for op in ("TAB", "SMOOTH", "MAT 0", "LINKMAT 0", "APPLY", "MODAPPLY"):
+            steps=[step("ADD",object="source"),step("BEVMOD 0.01 2 30"),
+                   step("D X 2",linked=True,object="copy"),step(op)]
+            if op=="TAB":steps.append(step("EXIT"))
+            fixture=dict(title="shared edit negative",materials=[dict(name="test",color=[.5,.5,.5])],
+                         chapters=[dict(title="negative",steps=steps)])
+            path=root/("linked-"+op.split()[0]+".json")
+            path.write_text(json.dumps(fixture,ensure_ascii=False),encoding="utf-8")
+            result=subprocess.run([args.blender,"-b","--factory-startup","-t","2","--python-exit-code","1",
+                "--python",str(ROOT/"engine/export.py"),"--",str(path)],cwd=ROOT,capture_output=True,text=True,timeout=120)
+            assert result.returncode and "linked mesh editing is not supported" in result.stdout+result.stderr,(op,result.stdout,result.stderr)
+
         tab_index=sum(len(c["steps"]) for c in alt["chapters"][:2])+1
         topo=json.loads((new/"topology.json").read_text(encoding="utf-8"))
         assert len(topo[tab_index]["sel"][0])==8, "new cube must enter edit mode fully selected"
@@ -237,19 +270,23 @@ def main():
         # The actual Blender editing probe compares stored modifier/data state.
         script=ROOT/"courses/chair/variants/compare_edit.py"
         outcomes={}
-        for scenario,out in (("duplicate",old),("linked",old),("mirror",replay_out)):
+        for scenario,out in (("duplicate",old),("linked",old),("mirror",replay_out),
+                             ("paired-linked",native_actual_out)):
             outcomes[scenario]=native_edit(args.blender,out/"model.blend",scenario,script,root/(scenario+".json"))
         print(json.dumps({k:{a:b for a,b in v.items() if a!="midpoints"} for k,v in outcomes.items()},ensure_ascii=False),flush=True)
-        for scenario,expected in (("duplicate",1),("linked",4),("mirror",4)):
+        for scenario,expected in (("duplicate",1),("linked",4),("mirror",4),("paired-linked",4)):
             assert outcomes[scenario]["changed"]==expected
             assert outcomes[scenario]["leg_parts"]==4
         assert outcomes["duplicate"]["mesh_data_blocks"]==4
         assert outcomes["linked"]["mesh_data_blocks"]==1
         assert outcomes["mirror"]["mesh_data_blocks"]==1
+        assert outcomes["paired-linked"]["mesh_data_blocks"]==1
+        assert outcomes["paired-linked"]["object_count"]==2
+        assert outcomes["paired-linked"]["object_motion_independent"]
         demo=root/"demo/chair-mirror-demo.json"
         export(args.blender,demo,edit_demo(source))
         print(checked([sys.executable,__file__,"--motion-probe",demo,"--native-result",root/"mirror.json"]),end="")
-        print("Native replay and three edit propagation controls OK")
+        print("Native replay and four edit propagation controls OK")
 
 if __name__=="__main__":
     main()

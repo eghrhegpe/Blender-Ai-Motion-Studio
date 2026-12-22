@@ -46,6 +46,13 @@ stacks.append([[ob.name,[m.type for m in ob.modifiers]] for ob in obs])
 in_edit=False
 for i,st in enumerate(S):
  op=st['op'];args=st['args'];prior=None
+ # Linked copies are safe for independent transforms and modifier stacks. The
+ # player currently animates just the active mesh, so shared mesh mutations
+ # would silently leave inactive aliases stale. Fail closed until all aliases
+ # can be represented at every frame; native Blender may edit the saved model.
+ if obs and op in ('TAB','APPLY','MODAPPLY','SMOOTH','MAT','LINKMAT') and any(
+      ob!=obs[-1] and ob.data==obs[-1].data for ob in obs):
+  raise ValueError('linked mesh editing is not supported in lesson playback; edit the saved Blender model instead')
  if op=='ADD':ops.mesh.primitive_cube_add()
  elif op=='PLANE':ops.mesh.primitive_plane_add()
  elif op=='CIRC':ops.mesh.primitive_circle_add(vertices=32,radius=1,fill_type='NOTHING')

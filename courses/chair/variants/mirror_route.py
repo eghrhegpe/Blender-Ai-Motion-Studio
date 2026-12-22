@@ -12,8 +12,31 @@ def step(cmd, title=None, **kwargs):
     return dict(cmd=cmd, title=title or cmd, **kwargs)
 
 
-def mirror_route(source):
+def independent_route(source):
+    """Reconstruct the historical four-object control; retain shared seat/back.
+
+    Legacy leg-section source is frozen with its Git commit. A redesign of the
+    formal linked/mirror route needs explicit review before recomparing it.
+    """
     course = copy.deepcopy(source)
+    chapters = course['chapters']
+    legacy = json.loads(Path(__file__).with_name('legacy_legs.json').read_text(encoding='utf-8'))['chapters']
+    def cmds(rows):
+        return [[s['cmd'] for s in c['steps']] for c in rows]
+    if cmds(chapters[2:4]) == cmds(legacy):
+        return course
+    if cmds(chapters[2:6]) != [
+            ['ADD', 'TAB', 'S 0.1', 'S Z 5', 'G Z 0.5', 'G X 0.8', 'EXIT'],
+            ['MIRROR X'], ['G Y 0.8'], ['D Y -1.6']]:
+        raise ValueError('chair leg baseline changed; review alternate route')
+    if chapters[5]['steps'][0].get('linked') is not True:
+        raise ValueError('chair linked route changed; review alternate route')
+    chapters[2:6] = legacy
+    return course
+
+
+def mirror_route(source):
+    course = independent_route(source)
     # Fail rather than silently changing a newly redesigned course.
     chapters = course["chapters"]
     if ([s["cmd"] for s in chapters[2]["steps"]] !=

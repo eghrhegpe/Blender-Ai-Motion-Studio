@@ -63,7 +63,12 @@ def native_linked_controls(source):
     bpy.context.view_layer.update()
 
 
-source=bpy.data.objects["椅腿组" if scenario=="mirror" else "椅腿右后"]
+source=bpy.data.objects[{"mirror":"椅腿组","paired-linked":"椅腿后排"}.get(scenario,"椅腿右后")]
+if scenario=="paired-linked":
+    other=bpy.data.objects["椅腿前排"]
+    assert len(leg_objects())==2 and source.data==other.data
+    assert source.modifiers[0].type==other.modifiers[0].type=="MIRROR"
+    assert source.modifiers[0].as_pointer()!=other.modifiers[0].as_pointer()
 if scenario=="linked":
     native_linked_controls(source)
 if scenario=="mirror":
@@ -114,4 +119,12 @@ mesh_data_blocks=len({o.data.as_pointer() for o in leg_objects()})
 result=dict(changed=changed,leg_parts=len(after),mesh_data_blocks=mesh_data_blocks,
             object_count=len(leg_objects()),after_widths=[size[0] for _,size in after],
             midpoints=midpoints)
+if scenario=="paired-linked":
+    # Object transforms belong to each row, even when the base mesh is shared.
+    untouched=part_bounds([other]); prior=part_bounds([source]); source.location.y+=.1
+    bpy.context.view_layer.update()
+    moved=part_bounds([source]); assert part_bounds([other])==untouched
+    assert moved==sorted(((c[0],round(c[1]+.1,5),c[2]),size) for c,size in prior),moved
+    assert part_bounds(fixed)==fixed_before
+    result["object_motion_independent"]=True
 Path(output).write_text(json.dumps(result),encoding="utf-8")

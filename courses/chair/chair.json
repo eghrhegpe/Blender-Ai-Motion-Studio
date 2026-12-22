@@ -100,14 +100,21 @@
       ]
     },
     {
-      "title": "制作第一条椅腿",
-      "prep": "保持 3D 游标在原点。这条腿先停在原点：镜像面就是物体自己的 X=0，摆到角上会连镜像一起搬错",
-      "result": "半边模板    0.2 × 0.2 × 1 m    中心 X 0    Y 0",
+      "title": "制作单侧源腿",
+      "prep": "物体原点留在世界原点；进入编辑模式后移动网格，而不是移动物体原点。",
+      "result": "一条 0.2 × 0.2 × 1 m 的源腿，中心 X 0.8、Y 0、Z 0.5。",
       "steps": [
         {
           "cmd": "ADD",
-          "title": "添加立方体",
-          "object": "椅腿"
+          "title": "添加源腿立方体",
+          "object": "椅腿后排"
+        },
+        {
+          "cmd": "TAB",
+          "title": "进入编辑模式",
+          "hints": [
+            "新建网格默认全选；若未全选按 A"
+          ]
         },
         {
           "cmd": "S 0.1",
@@ -119,107 +126,179 @@
         },
         {
           "cmd": "G Z 0.5",
-          "title": "底端落地"
-        }
-      ]
-    },
-    {
-      "title": "镜像出左右两条腿",
-      "prep": "镜像修改器沿物体自己的 X=0 面翻一份。这一步只加修改器，还没移动，所以两条腿现在都在原点重叠",
-      "result": "一个物体两条腿    跨度 X 0.2 m（重叠）",
-      "steps": [
+          "title": "腿底落地"
+        },
         {
-          "cmd": "MIRROR 0.001",
-          "title": "镜像并焊接中线",
-          "hints": [
-            "打开修改器面板",
-            "添加镜像修改器（X 轴）",
-            "勾选「合并」并设阈值 0.001 米"
-          ]
+          "cmd": "G X 0.8",
+          "title": "网格向右移 0.8 米"
+        },
+        {
+          "cmd": "EXIT",
+          "title": "物体原点仍在中线"
         }
       ],
       "expect": {
-        "椅腿": {
-          "modifiers": ["MIRROR"],
-          "size": [0.2, 0.2, 1.0],
-          "center": [0.0, 0.0, 0.5],
-          "symmetric": ["X"],
-          "topology": {"components": 2, "nonmanifold_edges": 0}
+        "椅腿后排": {
+          "size": [
+            0.2,
+            0.2,
+            1
+          ],
+          "center": [
+            0.8,
+            0,
+            0.5
+          ],
+          "tol": 6e-05
+        }
+      }
+    },
+    {
+      "title": "镜像出左右两条腿",
+      "prep": "源网格与局部 X=0 镜像面相隔 0.7 米。两腿不接触，不启用合并。",
+      "result": "同一物体内两条独立腿，中心 X ±0.8；跨宽 1.8 米。",
+      "steps": [
+        {
+          "cmd": "MIRROR X",
+          "title": "沿 X 轴镜像左右腿"
+        }
+      ],
+      "expect": {
+        "椅腿后排": {
+          "size": [
+            1.8,
+            0.2,
+            1
+          ],
+          "center": [
+            0,
+            0,
+            0.5
+          ],
+          "tol": 6e-05,
+          "symmetric": [
+            "X"
+          ],
+          "modifiers": [
+            "MIRROR"
+          ],
+          "topology": {
+            "components": 2,
+            "boundaries": 0,
+            "euler": 4,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "self_intersections": 0
+          }
         }
       }
     },
     {
       "title": "摆到后侧两个角",
-      "prep": "镜像面跟着物体走：先整体搬到 x=0.8，两条腿才分别落在 x=0.7–0.9 与 x=0.9–0.7 的对称位置",
-      "result": "后侧两条腿    中心 X 0.8    Y 0.8",
+      "prep": "只沿 Y 移动整个物体；不要沿 X 移动镜像面。",
+      "result": "后排两个落脚点 X ±0.8、Y 0.8。",
       "steps": [
         {
-          "cmd": "G X 0.8",
-          "title": "移到右侧",
-          "hints": [
-            "移动",
-            "沿 X 轴移动",
-            "向右 0.8 米，镜像面同步走到 x=0.8",
-            "确认"
-          ]
-        },
-        {
           "cmd": "G Y 0.8",
-          "title": "移到后侧",
-          "hints": [
-            "移动",
-            "沿 Y 轴移动",
-            "向后 0.8 米",
-            "确认"
-          ]
+          "title": "后排整体移到后侧"
         }
       ],
       "expect": {
-        "椅腿": {
-          "size": [0.2, 0.2, 1.0],
-          "center": [0.8, 0.8, 0.5],
-          "about": [0.8, 0, 0],
-          "symmetric": ["X"],
-          "topology": {"components": 2, "nonmanifold_edges": 0}
+        "椅腿后排": {
+          "size": [
+            1.8,
+            0.2,
+            1
+          ],
+          "center": [
+            0,
+            0.8,
+            0.5
+          ],
+          "tol": 6e-05,
+          "symmetric": [
+            "X"
+          ],
+          "modifiers": [
+            "MIRROR"
+          ],
+          "topology": {
+            "components": 2,
+            "boundaries": 0,
+            "euler": 4,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "self_intersections": 0
+          }
         }
       }
     },
     {
       "title": "关联复制出前两条腿",
-      "prep": "用 Alt+D 而不是 Shift+D：副本是独立对象，但共用同一份网格与修改器，改这条腿的截面，四条腿一起变",
-      "result": "四条腿    中心 X 0.8    Y ±0.8",
-      "narration": "Alt+D 的副本共用同一份网格数据：之后编辑任意一条腿的截面，另外三条跟着变；Shift+D 则各存一份，改哪条都只影响自己。",
+      "prep": "Alt+D 共享源网格；副本有独立物体变换，继承但不共享修改器参数。",
+      "result": "前、后排各一个对象；四个落脚点 X ±0.8、Y ±0.8。",
       "steps": [
         {
           "cmd": "D Y -1.6",
           "title": "关联复制到前方",
           "linked": true,
-          "object": "椅腿左后"
-        },
-        {
-          "cmd": "D Y 1.6",
-          "title": "关联复制回后侧",
-          "linked": true,
-          "object": "椅腿右前"
+          "object": "椅腿前排"
         }
       ],
       "expect": {
-        "椅腿": {
-          "size": [0.2, 0.2, 1.0],
-          "center": [0.8, 0.8, 0.5],
-          "about": [0.8, 0, 0],
-          "symmetric": ["X"],
-          "topology": {"components": 2, "nonmanifold_edges": 0}
+        "椅腿后排": {
+          "size": [
+            1.8,
+            0.2,
+            1
+          ],
+          "center": [
+            0,
+            0.8,
+            0.5
+          ],
+          "tol": 6e-05,
+          "symmetric": [
+            "X"
+          ],
+          "modifiers": [
+            "MIRROR"
+          ],
+          "topology": {
+            "components": 2,
+            "boundaries": 0,
+            "euler": 4,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "self_intersections": 0
+          }
         },
-        "椅腿左后": {
-          "size": [0.2, 0.2, 1.0],
-          "center": [0.8, -0.8, 0.5],
-          "topology": {"components": 2, "nonmanifold_edges": 0}
-        },
-        "椅腿右前": {
-          "size": [0.2, 0.2, 1.0],
-          "center": [0.8, 0.8, 0.5],
-          "topology": {"components": 2, "nonmanifold_edges": 0}
+        "椅腿前排": {
+          "size": [
+            1.8,
+            0.2,
+            1
+          ],
+          "center": [
+            0,
+            -0.8,
+            0.5
+          ],
+          "tol": 6e-05,
+          "symmetric": [
+            "X"
+          ],
+          "modifiers": [
+            "MIRROR"
+          ],
+          "topology": {
+            "components": 2,
+            "boundaries": 0,
+            "euler": 4,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "self_intersections": 0
+          }
         }
       }
     },

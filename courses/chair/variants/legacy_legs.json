@@ -1,0 +1,60 @@
+{
+  "source_commit": "9ef175b0e7bb73312c4d795986d6935256c5b239",
+  "source_path": "courses/chair/chair.json",
+  "chapters": [
+    {
+      "title": "制作第一条椅腿",
+      "prep": "保持 3D 游标在原点",
+      "result": "椅腿    0.2 × 0.2 × 1 m",
+      "steps": [
+        {
+          "cmd": "ADD",
+          "title": "添加立方体",
+          "object": "椅腿右后"
+        },
+        {
+          "cmd": "S 0.1",
+          "title": "整体缩小"
+        },
+        {
+          "cmd": "S Z 5",
+          "title": "拉长椅腿"
+        },
+        {
+          "cmd": "G Z 0.5",
+          "title": "底端落地"
+        },
+        {
+          "cmd": "G X 0.8",
+          "title": "移到右侧"
+        },
+        {
+          "cmd": "G Y 0.8",
+          "title": "移到后侧"
+        }
+      ]
+    },
+    {
+      "title": "复制其余三条腿",
+      "prep": "每次复制后，保持新物体选中",
+      "result": "椅腿中心    X ±0.8    Y ±0.8",
+      "steps": [
+        {
+          "cmd": "D X -1.6",
+          "title": "复制到左后方",
+          "object": "椅腿左后"
+        },
+        {
+          "cmd": "D Y -1.6",
+          "title": "复制到左前方",
+          "object": "椅腿左前"
+        },
+        {
+          "cmd": "D X 1.6",
+          "title": "复制到右前方",
+          "object": "椅腿右前"
+        }
+      ]
+    }
+  ]
+}

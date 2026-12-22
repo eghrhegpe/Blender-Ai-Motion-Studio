@@ -27,7 +27,7 @@
 | 修改器栈 `modifier_stack` | · | L | L | · | · | · | · | LC | · | LC | L | · | L | · | · | · | · | · | C | 7 |
 | 射线截面 `ray_section` | · | L | · | · | · | · | · | LV | V | L | · | · | L | · | · | · | · | · | · | 5 |
 | 闭合与流形拓扑 `topology` | · | L | L | · | · | L | L | CV | V | C | L | · | L | L | · | L | L | L | LJC | 14 |
-| 自相交 `self_intersection` | · | L | · | · | · | · | · | CV | V | C | L | · | L | · | · | L | · | · | C | 8 |
+| 自相交 `self_intersection` | · | L | L | · | · | · | · | CV | V | C | L | · | L | · | · | L | · | · | C | 9 |
 | 开口环签名 `opening_loop` | · | · | · | · | · | · | · | JC | · | C | · | · | · | · | · | · | · | · | JC | 3 |
 | 焊缝密度 `seam` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | J | 1 |
 | 薄壳壁厚 `shell` | · | · | · | · | · | · | · | CV | V | C | · | · | · | · | · | · | · | · | JC | 4 |
@@ -50,7 +50,7 @@
 
 ## 共享与缺口
 
-- **跨课程共享**：`envelope`（15 门）、`placement`（15 门）、`symmetry`（9 门）、`profile`（4 门）、`modifier_stack`（7 门）、`ray_section`（5 门）、`topology`（14 门）、`self_intersection`（8 门）、`opening_loop`（3 门）、`shell`（4 门）、`cavity`（2 门）、`control_cage`（2 门）、`contact`（2 门）、`selection`（11 门）。
+- **跨课程共享**：`envelope`（15 门）、`placement`（15 门）、`symmetry`（9 门）、`profile`（4 门）、`modifier_stack`（7 门）、`ray_section`（5 门）、`topology`（14 门）、`self_intersection`（9 门）、`opening_loop`（3 门）、`shell`（4 门）、`cavity`（2 门）、`control_cage`（2 门）、`contact`（2 门）、`selection`（11 门）。
 - **单课程语义**：`seam`（仅 tshirt-d）。
 - **未覆盖**：无。
 - **没有任何章节级 `expect` 的课程**：cup、desk、nightstand、skirt。
@@ -62,7 +62,7 @@
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | bow | 78 | 5 | 4 | 1 | 0 | 0 | 0 |
 | cable-tray | 15 | 4 | 6 | 1 | 0 | 0 | 0 |
-| chair | 37 | 10 | 5 | 0 | 0 | 0 | 0 |
+| chair | 38 | 10 | 6 | 0 | 0 | 0 | 0 |
 | cup | 21 | 6 | 0 | 1 | 0 | 0 | 0 |
 | desk | 64 | 9 | 0 | 0 | 0 | 0 | 0 |
 | dual-axis-lamp | 31 | 6 | 3 | 0 | 0 | 0 | 0 |
