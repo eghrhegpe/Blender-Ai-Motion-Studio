@@ -13,9 +13,17 @@ import sys
 import unittest
 from collections import defaultdict
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from course_docs import discover as discover_course_docs
+
+
+@functools.lru_cache(maxsize=1)
+def local_index():
+    return discover_course_docs(ROOT)
 SKIP_DIRS = {".git", "build", "releases", "archive", "_site", "__pycache__", ".pytest_cache", "node_modules", ".venv"}
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\n]+)\)")
 HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$")
@@ -102,7 +110,7 @@ def index_rows():
         if not target or re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", target):
             continue
         rows.append(((index.parent / target.split("#")[0]).resolve(), match.group(2).strip()))
-    return tuple(rows)
+    return tuple(rows) + tuple((path, status) for path, status, *_ in local_index()[1])
 
 
 def status_of(doc):
@@ -211,6 +219,14 @@ class DocsAreaTest(unittest.TestCase):
         for path, _ in links(text):
             if path:
                 linked.add((index.parent / path).resolve())
+        manifests, entries = local_index()
+        if manifests:
+            self.assertIn((ROOT / "courses/README.md").resolve(), linked)
+        local_docs = {path for path, *_ in entries}
+        self.assertEqual(sorted(where(path) for path in linked & local_docs), [],
+                         "use only one index owner per course document")
+        linked.update(manifests)
+        linked.update(local_docs)
         missing = []
         for doc in markdown_files():
             if doc.resolve() == index.resolve():
@@ -221,6 +237,24 @@ class DocsAreaTest(unittest.TestCase):
             if extra.resolve() not in linked:
                 missing.append(where(extra))
         self.assertEqual(sorted(missing), [], "docs/INDEX.md should link every tracked document")
+
+    def test_course_index_discovery_rejects_bad_manifest_rows(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "courses/example"
+            folder.mkdir(parents=True)
+            (folder / "report.md").write_text("# 例子", encoding="utf8")
+            manifest = folder / "DOCS.md"
+            heading = "# 例子\n| 文档 | 状态 | 职责 |\n| --- | --- | --- |\n"
+            good = "| [说明](report.md) | 实验记录 | 可复现实验 |\n"
+            manifest.write_text(heading + good, encoding="utf8")
+            self.assertEqual(discover_course_docs(root)[1][0][1], "实验记录")
+            for bad in ("not a row", good + good, good.replace("report.md", "../report.md"),
+                        good.replace("report.md", "missing.md"), good.replace("实验记录", "未知状态")):
+                with self.subTest(row=bad):
+                    manifest.write_text(heading + bad, encoding="utf8")
+                    with self.assertRaises(ValueError):
+                        discover_course_docs(root)
 
     def test_index_rows_declare_known_status(self):
         bad = [f"{where(target)}: {status}" for target, status in index_rows()
@@ -272,6 +306,11 @@ class DocsAreaTest(unittest.TestCase):
                 target = (doc.parent / path).resolve()
                 if target in inbound and target != doc.resolve():
                     inbound[target].add(doc)
+        # The linked course landing exposes all discovered manifests by directory.
+        if (ROOT / "courses/README.md").resolve() in inbound:
+            manifests, _ = local_index()
+            for manifest in manifests:
+                inbound[manifest].add(ROOT / "courses/README.md")
         orphans = sorted(where(doc) for doc, sources in inbound.items()
                          if not sources and where(doc) not in ORPHAN_ALLOW)
         self.assertEqual(orphans, [], "documents with no inbound link; add an entry in docs/INDEX.md or ORPHAN_ALLOW")

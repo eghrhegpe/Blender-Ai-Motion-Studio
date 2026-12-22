@@ -58,25 +58,7 @@
 | [zero-rule-internal-structure-probe.md](zero-rule-internal-structure-probe.md) | 当前事实源 | 零规则第十一轮独立研究原型：单一焊接/并集网格内的体素区间分区、结构角色、接触关系与三角面见证；未接入正式判定 |
 | [zero-rule-geometry-representation-study.md](zero-rule-geometry-representation-study.md) | 当前事实源 | 零规则第十二轮独立几何表示研究：身体坐标系任意旋转、薄壳表面采样、8连通曲面分区与多证据账本、负向盲测；未接入正式判定 |
 | [zero-rule-structure-stability-study.md](zero-rule-structure-stability-study.md) | 当前事实源 | 零规则第十三轮结构身份稳定性研究：跨分辨率一致率 S、区域→组件聚合（保留见证）、曲面承载几何证据且不抢判角色；未接入正式判定 |
-| [courses/tshirt-d/REPORT.md](../courses/tshirt-d/REPORT.md) | 当前事实源 | T 恤正式版 D：49 步方案、拓扑验收、构建/打包/浏览器/原生重放结果 |
-| [courses/tshirt-b/REPORT.md](../courses/tshirt-b/REPORT.md) | 历史快照 | T 恤 A/B 方案对照、静态审核核验与连续拓扑证据 |
-| [courses/tshirt-b2/REPORT.md](../courses/tshirt-b2/REPORT.md) | 历史快照 | T 恤方案 B2 造型优化（前低后高领、垂袖、`fabric` 材质） |
-| [courses/tshirt-c/REPORT.md](../courses/tshirt-c/REPORT.md) | 历史快照 | T 恤方案 C 建模方法优化与 `PIVOT/BEND/MODAPPLY` 通用原语 |
-| [薄壳理线槽实验](../courses/cable-tray/README.md) | 实验记录 | 毫米级自交单位、薄壳与指定直线净空反例 |
-| [双抽床头柜关联复制](../courses/nightstand/variants/README.md) | 实验记录 | 同形不同位置、网格编辑联动及独立移动的原生对照 |
-| [书架阵列路线对照](../courses/shelf/variants/README.md) | 实验记录 | 等距层板的源板厚度、数量和固定间距独立控制 |
-| [椅子镜像路线对照](../courses/chair/variants/README.md) | 实验记录 | 同一椅子独立复制、关联复制、双轴镜像与编辑传播 |
-| [双耳同轴支座实验](../courses/paired-support/README.md) | 实验记录 | 镜像同步与理线槽共享直线圆形净空 |
-| [双轴台灯实验](../courses/dual-axis-lamp/README.md) | 实验记录 | 复合轴中间姿态、局部编辑圆弧与跟练轨道验证 |
-| [折叠支架轴心实验](../courses/folding-stand/README.md) | 实验记录 | 三姿态、原生旋转方向与圆弧跟练的可复现验证（非实体铰链） |
-| [courses/goblet/README.md](../courses/goblet/README.md) | 当前事实源 | 高脚花器 FILL 正式版：35 步薄壳路线、几何意图与探针对照 |
-| [courses/goblet/variants/README.md](../courses/goblet/variants/README.md) | 研究资料 | 高脚花器参数化目标实验：13 环剖面目标推导 35 步、基准与正式课程逐字段相等、矮腹变体真实导出与 3 个反例 |
-| [courses/lathe_intent/README.md](../courses/lathe_intent/README.md) | 研究资料 | 第四轮跨形状泛化、第五轮反馈稳定性对照（A/B/C、统一误差预算、停止探针）、第六轮盲测（修复后3/3）、第七轮边界盲测（首次3/3，D/E/F候选回退）、B/C非收敛停止回滚最佳实测状态、第十一轮模型可信度诊断原型、第十二轮独立可表达性审计（A/A′当前自由度、B扩展局部环、C可行性与0.001含边界采样盲区）及第十二轮驱动共享抽取/形状与基线自动发现 |
-| [courses/goblet_cavity/README.md](../courses/goblet_cavity/README.md) | 历史基线 | 44 步 cavity 挖腔方案、探针升级与高脚杯/果盘变体实验 |
-| [courses/bow/TRANSFER.md](../courses/bow/TRANSFER.md) | 研究资料 | 燕尾几何迁移盲测；可选研究，不属于课程或门禁 |
-| [courses/bow/VARIATIONS.md](../courses/bow/VARIATIONS.md) | 研究资料 | 蝴蝶结五类结构差异（宽扁支撑线、离原点束带、不对称飘带、燕尾深浅、加环拓扑）的规则、4 个可执行变体与静态契约 |
-| [courses/bow/COMPOSITE.md](../courses/bow/COMPOSITE.md) | 研究资料 | 蝴蝶结复合目标实验：只给旋转/偏移/左右不同/支撑环目标，规划器推导 149 步并通过旋转坐标系契约、原生回放与 8 语义反例 |
-| [courses/bow/REPAIR.md](../courses/bow/REPAIR.md) | 研究资料 | 蝴蝶结自主修复闭环：真实诊断账本、证据驱动策略修改、Blender 重跑与全量回归、6 类故障修复与无解有界停止 |
+| [课程文档](../courses/README.md) | 当前手册 | 到对应课程的 DOCS.md 查看实验、报告和历史记录；总表由课程目录自动收集 |
 | [workbench/skirt-spike/README.txt](../workbench/skirt-spike/README.txt) | 实验记录 | 百褶裙早期实验草稿说明，不参与构建 |
 | [docs/media/README.md](media/README.md) | 当前手册 | 仓库内媒体文件的用途与引用约束 |
 | `courses/tshirt-{b2,c,d}/evidence/*.txt` | 原始证据 | 各阶段真实运行的测试、审计、浏览器与重放日志；由课程报告引用，不单独维护 |
@@ -103,8 +85,8 @@
 ## 维护约定
 
 1. **单一事实源**：当前命令写 [COMMANDS.md](COMMANDS.md)（`tests/test_docs.py` 校验它覆盖所有课程源用到的命令），当前性能契约写 [PERFORMANCE.md](PERFORMANCE.md)，历史实测写 [PERFORMANCE-LOG.md](PERFORMANCE-LOG.md)，单门课的验收以对应课程 `REPORT.md` / `README.md` 为准。站点领域的事实属主：页面生成、导航、URL/跳转、镜像三态的页面表现与生成契约写 [SITE.md](SITE.md)；Runner、工作流、缓存键、发布清单生产、资产传递/回源、BuildID/断点恢复与发布判据写 [RELEASE-CI.md](RELEASE-CI.md)，其他文档只引用不复述详细实现。
-2. **新增文档先定状态**：在本页补一行并链接新文档，状态单元格只用「当前事实源 / 当前手册 / 历史快照 / 历史基线 / …快照 / 研究资料 / 实验记录 / 原始证据」这类生命周期标签；标为历史/快照/基线的文档必须在开头 15 行内放一条含「历史 / 快照 / 基线」字样的状态 blockquote，避免被误读为当前结论。
-3. **覆盖与一致性门禁**：`tests/test_docs.py` 要求本页链接仓库内所有受跟踪的 `.md` 文档以及非证据类 `.txt` 文档，并检查：文档内相对链接与标题锚点、README 回链与入口、每份文档至少有一条入链（例外加入 `ORPHAN_ALLOW`）、`site.json` 公开文档存在且在本页有索引、当前手册代码块中的脚本路径存在（历史文档里的旧路径只报告不失败）、历史文档状态标记、以及 [COMMANDS.md](COMMANDS.md) 覆盖全部课程源命令。
+2. **新增文档先定状态**：仓库级文档在本页登记；课内文档在对应课程的 DOCS.md 登记，状态单元格只用「当前事实源 / 当前手册 / 历史快照 / 历史基线 / …快照 / 研究资料 / 实验记录 / 原始证据」这类生命周期标签；标为历史/快照/基线的文档必须在开头 15 行内放一条含「历史 / 快照 / 基线」字样的状态 blockquote，避免被误读为当前结论。
+3. **覆盖与一致性门禁**：`tests/test_docs.py` 要求本页或课程自己的 DOCS.md 覆盖仓库内所有受跟踪的 `.md` 文档以及非证据类 `.txt` 文档，并检查：文档内相对链接与标题锚点、README 回链与入口、每份文档至少有一条入链（例外加入 `ORPHAN_ALLOW`）、`site.json` 公开文档存在且在本页有索引、当前手册代码块中的脚本路径存在（历史文档里的旧路径只报告不失败）、历史文档状态标记、以及 [COMMANDS.md](COMMANDS.md) 覆盖全部课程源命令。
 4. **只报告不阻断的信号**：`tests/test_docs.py` 每次运行都会在 stderr 打印重复内容文件组（SHA-256 相同，例如多份相同的证据日志）、超过 250 行的文档和历史文档里未命中的脚本路径；这些只作体检提示，不设行数硬门禁，也不据此删除证据。
 5. **原始证据不改写**：`courses/tshirt-{b2,c,d}/evidence/*.txt` 保留原始运行输出；若结论变化，由对应课程报告说明，不在日志里补写新结论。
-6. **写文档前先查**：优先改已有文档；需要拆页时同步更新本页、`site.json`（若需公开）、`tests/test_docs.py` 的元组与 README 入口。
+6. **写文档前先查**：优先改已有文档；课内拆页只维护本课程 DOCS.md；仓库级入口及公开站点入口仍分别维护，不自动发布课内文档。
