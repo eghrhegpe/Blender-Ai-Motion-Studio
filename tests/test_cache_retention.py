@@ -1,4 +1,4 @@
-"""Tests for Actions cache retention planner: class isolation, newest-N and guarded apply."""
+"""Tests for Actions cache retention planner: class isolation, guarded apply and weekly dry-run."""
 import io
 import json
 import os
@@ -17,6 +17,28 @@ import cache_retention  # noqa: E402
 def cache(cid, key, size=100, created="2026-12-01T00:00:00Z"):
     return {"id": cid, "key": key, "size_in_bytes": size, "created_at": created,
             "last_accessed_at": created, "ref": "refs/heads/master"}
+
+
+class Completed:
+    def __init__(self, returncode, stdout="", stderr=""):
+        self.returncode = returncode
+        self.stdout = stdout
+        self.stderr = stderr
+
+
+class SequenceFetcher:
+    def __init__(self, payloads):
+        self.payloads = list(payloads)
+        self.calls = 0
+
+    def __call__(self):
+        self.calls += 1
+        if not self.payloads:
+            raise AssertionError("unexpected extra inventory fetch")
+        item = self.payloads.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
 
 
 class CacheRetentionTest(unittest.TestCase):
@@ -77,6 +99,127 @@ class CacheRetentionTest(unittest.TestCase):
         self.assertEqual(len([r for r in result["prune"] if r["class"] == "pages"]), 48)
         self.assertEqual(len([r for r in result["prune"] if r["class"] == "release_state"]), 50)
 
+    def test_fetch_caches_calls_gh_and_returns_payload(self):
+        calls = []
+        payload = [[cache(1, "pages-course-assets-v2-a", 10)]]
+
+        def runner(argv, **kwargs):
+            calls.append(argv)
+            return Completed(0, stdout=json.dumps(payload))
+
+        got = cache_retention.fetch_caches("o/r", runner=runner)
+        self.assertEqual(got, payload)
+        self.assertEqual(calls, [["gh", "api", "--paginate", "--slurp",
+                                  "repos/o/r/actions/caches?per_page=100"]])
+        with self.assertRaises(RuntimeError):
+            cache_retention.fetch_caches("o/r", runner=lambda *a, **k: Completed(1, stderr="nope"))
+
+    def test_apply_refetches_and_skips_drifted_inventory_without_delete(self):
+        rows = cache_retention.normalize_caches([
+            cache(1, "pages-course-assets-v2-a", 10, "2026-12-01T00:00:00Z"),
+            cache(2, "pages-course-assets-v2-b", 20, "2026-12-02T00:00:00Z"),
+            cache(3, "pages-course-assets-v2-c", 30, "2026-12-03T00:00:00Z"),
+        ])
+        result = cache_retention.plan(rows, pages_keep=1)
+        fetcher = SequenceFetcher([
+            [[cache(2, "pages-course-assets-v2-b", 20, "2026-12-02T00:00:00Z"),
+              cache(3, "pages-course-assets-v2-c", 30, "2026-12-03T00:00:00Z")]],
+            [[cache(3, "pages-course-assets-v2-c", 30, "2026-12-03T00:00:00Z")]],
+        ])
+        calls = []
+
+        def runner(argv, **kwargs):
+            calls.append(argv)
+            return Completed(0)
+
+        applied = cache_retention.apply_plan(result, "o/r", runner=runner, fetcher=fetcher)
+        self.assertEqual(fetcher.calls, 2)
+        self.assertEqual([r["id"] for r in applied["deleted"]], [2])
+        self.assertEqual([r["id"] for r in applied["skipped"]], [1])
+        self.assertEqual([call[-1].rsplit('/', 1)[-1] for call in calls], ["2"])
+        self.assertTrue(applied["postcheck"]["ok"])
+        self.assertFalse(applied["postcheck"]["deleted_still_present"])
+        self.assertEqual(applied["postcheck"]["unexpected_missing_ids"], [])
+
+    def test_apply_skips_candidate_that_became_keep_in_fresh_inventory(self):
+        rows = cache_retention.normalize_caches([
+            cache(1, "pages-course-assets-v2-a", 10, "2026-12-01T00:00:00Z"),
+            cache(2, "pages-course-assets-v2-b", 20, "2026-12-02T00:00:00Z"),
+            cache(3, "pages-course-assets-v2-c", 30, "2026-12-03T00:00:00Z"),
+        ])
+        result = cache_retention.plan(rows, pages_keep=1)
+        # Newest cache disappeared; id=2 is now the newest and must not be deleted.
+        fetcher = SequenceFetcher([
+            [[cache(1, "pages-course-assets-v2-a", 10, "2026-12-01T00:00:00Z"),
+              cache(2, "pages-course-assets-v2-b", 20, "2026-12-02T00:00:00Z")]],
+            [[cache(2, "pages-course-assets-v2-b", 20, "2026-12-02T00:00:00Z")]],
+        ])
+        calls = []
+
+        def runner(argv, **kwargs):
+            calls.append(argv)
+            return Completed(0)
+
+        applied = cache_retention.apply_plan(result, "o/r", runner=runner, fetcher=fetcher)
+        self.assertEqual([r["id"] for r in applied["deleted"]], [1])
+        self.assertEqual([r["id"] for r in applied["skipped"]], [2])
+        self.assertIn("no longer a prune candidate", applied["skipped"][0]["reason"])
+        self.assertEqual([call[-1].rsplit('/', 1)[-1] for call in calls], ["1"])
+
+    def test_apply_allowlist_limits_deletion_and_rejects_unknown_ids(self):
+        rows = cache_retention.normalize_caches([
+            cache(1, "pages-course-assets-v2-a", 10, "2026-12-01T00:00:00Z"),
+            cache(2, "pages-course-assets-v2-b", 20, "2026-12-02T00:00:00Z"),
+            cache(3, "pages-course-assets-v2-c", 30, "2026-12-03T00:00:00Z"),
+        ])
+        result = cache_retention.plan(rows, pages_keep=1)
+        raw = [cache(1, "pages-course-assets-v2-a", 10, "2026-12-01T00:00:00Z"),
+               cache(2, "pages-course-assets-v2-b", 20, "2026-12-02T00:00:00Z"),
+               cache(3, "pages-course-assets-v2-c", 30, "2026-12-03T00:00:00Z")]
+        fetcher = SequenceFetcher([raw, raw[1:]])
+        calls = []
+
+        def runner(argv, **kwargs):
+            calls.append(argv)
+            return Completed(0)
+
+        applied = cache_retention.apply_plan(result, "o/r", runner=runner, fetcher=fetcher,
+                                               only_ids=[1])
+        self.assertEqual([r["id"] for r in applied["deleted"]], [1])
+        self.assertEqual([call[-1].rsplit('/', 1)[-1] for call in calls], ["1"])
+        with self.assertRaises(ValueError):
+            cache_retention.apply_plan(result, "o/r", runner=runner, fetcher=SequenceFetcher([]), only_ids=[999])
+        with self.assertRaises(ValueError):
+            cache_retention.apply_plan(result, "o/r", runner=runner, fetcher=SequenceFetcher([]), only_ids=[])
+
+    def test_apply_postcheck_reports_target_still_present(self):
+        rows = cache_retention.normalize_caches([
+            cache(1, "pages-course-assets-v2-a", 10, "2026-12-01T00:00:00Z"),
+            cache(2, "pages-course-assets-v2-b", 20, "2026-12-02T00:00:00Z"),
+        ])
+        result = cache_retention.plan(rows, pages_keep=1)
+        raw = [cache(1, "pages-course-assets-v2-a", 10, "2026-12-01T00:00:00Z"),
+               cache(2, "pages-course-assets-v2-b", 20, "2026-12-02T00:00:00Z")]
+        fetcher = SequenceFetcher([raw, raw])
+        applied = cache_retention.apply_plan(result, "o/r", runner=lambda *a, **k: Completed(0), fetcher=fetcher)
+        self.assertEqual([r["id"] for r in applied["deleted"]], [1])
+        self.assertFalse(applied["postcheck"]["ok"])
+        self.assertEqual(applied["postcheck"]["deleted_still_present"], [1])
+
+    def test_apply_fresh_fetch_failure_aborts_without_delete(self):
+        rows = cache_retention.normalize_caches([
+            cache(1, "pages-course-assets-v2-a", 10, "2026-12-01T00:00:00Z"),
+            cache(2, "pages-course-assets-v2-b", 20, "2026-12-02T00:00:00Z"),
+        ])
+        result = cache_retention.plan(rows, pages_keep=1)
+        calls = []
+        with self.assertRaises(RuntimeError):
+            cache_retention.apply_plan(
+                result, "o/r", runner=lambda *a, **k: calls.append(a) or Completed(0),
+                fetcher=SequenceFetcher([RuntimeError("gh unavailable")]),
+            )
+        self.assertEqual(calls, [])
+
     def test_apply_deletes_only_prune_ids_and_reports_partial_failure(self):
         rows = cache_retention.normalize_caches([
             cache(1, "pages-course-assets-v2-a", 10, "2026-12-01T00:00:00Z"),
@@ -85,24 +228,46 @@ class CacheRetentionTest(unittest.TestCase):
             cache(4, "blender-5.2.5-linux-x64-Linux-v1", 999, "2026-01-01T00:00:00Z"),
         ])
         result = cache_retention.plan(rows, pages_keep=1)
+        raw = [cache(1, "pages-course-assets-v2-a", 10, "2026-12-01T00:00:00Z"),
+               cache(2, "pages-course-assets-v2-b", 20, "2026-12-02T00:00:00Z"),
+               cache(3, "pages-course-assets-v2-c", 30, "2026-12-03T00:00:00Z"),
+               cache(4, "blender-5.2.5-linux-x64-Linux-v1", 999, "2026-01-01T00:00:00Z")]
+        fetcher = SequenceFetcher([raw, [raw[1], raw[2], raw[3]]])
         calls = []
-
-        class Completed:
-            def __init__(self, returncode, stderr=""):
-                self.returncode = returncode
-                self.stderr = stderr
 
         def runner(argv, **kwargs):
             calls.append(argv)
             cache_id = int(argv[-1].rsplit("/", 1)[-1])
-            return Completed(1, "boom") if cache_id == 2 else Completed(0)
+            return Completed(1, stderr="boom") if cache_id == 2 else Completed(0)
 
-        applied = cache_retention.apply_plan(result, "o/r", runner=runner)
+        applied = cache_retention.apply_plan(result, "o/r", runner=runner, fetcher=fetcher)
         self.assertEqual({r["id"] for r in applied["deleted"]}, {1})
         self.assertEqual([r["id"] for r in applied["failed"]], [2])
-        self.assertEqual(len(calls), 2)
+        self.assertEqual([call[-1].rsplit('/', 1)[-1] for call in calls], ["1", "2"])
         self.assertTrue(all(call[:4] == ["gh", "api", "-X", "DELETE"] for call in calls))
         self.assertTrue(all(call[4].startswith("repos/o/r/actions/caches/") for call in calls))
+        self.assertTrue(applied["postcheck"]["ok"])
+
+    def test_cli_apply_uses_only_id_and_returns_nonzero_on_skipped_drift(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            caches = root / "caches.json"
+            caches.write_text(json.dumps([
+                cache(1, "pages-course-assets-v2-a", 10, "2026-12-01T00:00:00Z"),
+                cache(2, "pages-course-assets-v2-b", 20, "2026-12-02T00:00:00Z"),
+                cache(3, "pages-course-assets-v2-c", 30, "2026-12-03T00:00:00Z"),
+            ]), encoding="utf-8")
+            # Newest cache disappeared: id=2 becomes the newest and must be skipped, not deleted.
+            fresh = [cache(1, "pages-course-assets-v2-a", 10, "2026-12-01T00:00:00Z"),
+                     cache(2, "pages-course-assets-v2-b", 20, "2026-12-02T00:00:00Z")]
+            with mock.patch.dict(os.environ, {"GH_TOKEN": "x"}, clear=False), \
+                    mock.patch.object(cache_retention, "fetch_caches", side_effect=[fresh]), \
+                    mock.patch.object(cache_retention.subprocess, "run") as run, \
+                    redirect_stdout(io.StringIO()):
+                code = cache_retention.main(["--caches-json", str(caches), "--pages-keep", "1",
+                                             "--repo", "o/r", "--apply", "--only-id", "2"])
+            self.assertEqual(code, 1)
+            run.assert_not_called()
 
     def test_cli_dry_run_does_not_call_gh_and_writes_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -128,6 +293,17 @@ class CacheRetentionTest(unittest.TestCase):
             cache_retention.plan([], pages_keep=-1)
         with self.assertRaises(ValueError):
             cache_retention.plan([], release_state_keep=-1)
+
+    def test_workflow_has_weekly_dry_run_schedule_and_manual_apply_only(self):
+        workflow = (ROOT / ".github/workflows/cache-retention.yml").read_text(encoding="utf-8")
+        self.assertIn("schedule:", workflow)
+        self.assertIn("cron:", workflow)
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn('EVENT_NAME: ${{ github.event_name }}', workflow)
+        self.assertIn('if [ "$EVENT_NAME" = "schedule" ]; then', workflow)
+        self.assertIn('APPLY="false"', workflow)
+        self.assertIn("only_ids:", workflow)
+        self.assertIn("--only-id", workflow)
 
 
 if __name__ == "__main__":

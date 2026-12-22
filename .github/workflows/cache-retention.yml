@@ -1,11 +1,15 @@
 name: Cache retention
 
-# Manual retention planner for ephemeral GitHub Actions caches.
+# Read-only weekly inventory report + explicit manual retention apply.
+#   schedule: dry-run only (Job Summary; never calls DELETE).
 #   workflow_dispatch (apply=false, default): compute keep/prune plan and write Job Summary.
-#   workflow_dispatch (apply=true): delete only planned manager caches; toolchain caches untouched.
-# Never triggered automatically by push; review the dry-run plan first.
+#   workflow_dispatch (apply=true): re-fetch inventory, validate original prune IDs, optionally
+#     restrict with only_ids, delete managed caches only, then verify the live inventory again.
+# Unknown/unmanaged caches are never candidates.
 
 on:
+  schedule:
+    - cron: "0 2 * * 1"
   workflow_dispatch:
     inputs:
       pages_keep:
@@ -20,6 +24,10 @@ on:
         description: "Delete planned old caches (false = dry run)"
         type: boolean
         default: false
+      only_ids:
+        description: "Optional comma-separated cache IDs to restrict manual apply (recommended for canary)"
+        required: false
+        default: ""
 
 permissions:
   actions: write
@@ -49,14 +57,29 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          PAGES_KEEP: ${{ inputs.pages_keep }}
-          RELEASE_STATE_KEEP: ${{ inputs.release_state_keep }}
-          APPLY: ${{ inputs.apply }}
+          PAGES_KEEP: ${{ inputs.pages_keep || '2' }}
+          RELEASE_STATE_KEEP: ${{ inputs.release_state_keep || '10' }}
+          APPLY: ${{ inputs.apply || 'false' }}
+          ONLY_IDS: ${{ inputs.only_ids || '' }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            APPLY="false"
+            ONLY_IDS=""
+          fi
           ARGS=(--caches-json "$RUNNER_TEMP/caches.json" --repo "$GITHUB_REPOSITORY"
                 --pages-keep "$PAGES_KEEP" --release-state-keep "$RELEASE_STATE_KEEP" --github-summary)
           if [ "$APPLY" = "true" ]; then
             ARGS+=(--apply)
+            if [ -n "$ONLY_IDS" ]; then
+              IFS=',' read -ra CACHE_IDS <<< "$ONLY_IDS"
+              for raw_id in "${CACHE_IDS[@]}"; do
+                cache_id="${raw_id//[[:space:]]/}"
+                if [ -n "$cache_id" ]; then
+                  ARGS+=(--only-id "$cache_id")
+                fi
+              done
+            fi
           fi
           python3 scripts/cache_retention.py "${ARGS[@]}"
