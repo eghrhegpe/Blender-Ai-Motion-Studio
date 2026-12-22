@@ -55,8 +55,7 @@ class ZeroRuleRound4Tests(unittest.TestCase):
         self.assertEqual(out["passed"], out["total"], out["rows"])
         aux = next(r for r in out["rows"] if r["case"] == "add_far_below_auxiliary")
         self.assertTrue(aux["auxiliary_parts"])
-        self.assertIn("merge_bearing_with_leg", out["known_role_limits"])
-        self.assertIn("merge_all_into_one_object", out["known_role_limits"])
+        self.assertEqual(out["known_role_limits"], [])
 
     def test_injected_blind_mutations_are_caught_on_generic_fixture(self):
         base = structural_fixture()

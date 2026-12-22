@@ -27,11 +27,11 @@
 
 | 用例 | 壁厚代理通过 | 壁厚最小比值 | OBB 通过 | OBB 最小比值 | 结果 |
 |---|---|---|---|---|---|
-| hollow_thin_shell_0.008 | False | 0.0086 | True | None | PASS |
-| hollow_thick_shell_0.04 | True | 0.04298 | True | None | PASS |
+| hollow_thin_shell_0.008 | False | 0.0086 | False | None | PASS |
+| hollow_thick_shell_0.04 | True | 0.04298 | False | None | PASS |
 | open_sheet_unmeasured | True | None | False | 0.0 | PASS |
-| thick_plate_plus_thin_fin_0.008 | False | 0.01333 | True | None | PASS |
-| thick_plate_plus_thick_fin_0.2 | True | 0.07054 | True | None | PASS |
+| thick_plate_plus_thin_fin_0.008 | False | 0.01333 | False | 0.01333 | PASS |
+| thick_plate_plus_thick_fin_0.2 | True | 0.07054 | True | 0.1 | PASS |
 
 壁厚代理用于非凸薄壁与局部薄刺，OBB 主轴外接框仍作为板件/薄片的主指标；抽屉等薄壁壳体可能是有意设计，因此壁厚仅作为 shadow 证据与独立建议。
 
@@ -42,7 +42,7 @@
 | baseline_legs_plus_beam | part_2+part_3+part_4 | touching | PASS |
 | split_leg_into_two_touching_parts | part_2+part_3+part_4+part_5 | touching | PASS |
 | split_beam_into_two_touching_parts | part_2+part_3+part_4+part_5 | touching | PASS |
-| merge_beam_into_leg_object | part_2+part_3 | touching | PASS |
+| merge_beam_into_leg_object | part_2+part_3+part_4 | touching | PASS |
 
 ## 4. 约束与未解决风险
 

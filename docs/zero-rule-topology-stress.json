@@ -4,9 +4,9 @@
  "training": "none",
  "base_root": "/tmp/zero_round4",
  "tested_code_sha256": {
-  "engine/zero_rule_l1.py": "b21b2433d84f62f0069bc0e658100748915ad22a5cff1676d7e381f3957f6b1f",
-  "engine/zero_rule_l2.py": "43e2c3dbd241b4a55bacb09eba900452185acca96a7cd9d6773b319f68fa3140",
-  "engine/zero_rule_solid.py": "2a5f0a23771b24126aef71a59b3ce4d41ee08d647a4d6204fd403a8cbb85fbd4",
+  "engine/zero_rule_l1.py": "36440374cfbf9bd60db23d5e50c877210270ed7b138313706070925d4915f49f",
+  "engine/zero_rule_l2.py": "a8b303cf37e78634102906971bd457a87e24e73af9f53f6138d1f858042d8843",
+  "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
   "scripts/zero_rule_topology_stress.py": "10f049e7f2a38f2c0f8d3648a91b387681b45a0df2a0c6e0528017590696b8bd"
  },
  "performance_report": "docs/zero-rule-perf.md",
@@ -309,7 +309,7 @@
     "wall_ok": false,
     "wall_min_ratio": 0.0086,
     "wall_samples": 12,
-    "obb_ok": true,
+    "obb_ok": false,
     "obb_min_aspect": null,
     "wall_flagged": true,
     "note": "wall proxy flags thin non-convex walls that PCA OBB aspect misses"
@@ -321,7 +321,7 @@
     "wall_ok": true,
     "wall_min_ratio": 0.04298,
     "wall_samples": 12,
-    "obb_ok": true,
+    "obb_ok": false,
     "obb_min_aspect": null,
     "wall_flagged": false,
     "note": "wall proxy flags thin non-convex walls that PCA OBB aspect misses"
@@ -344,9 +344,9 @@
     "ok": true,
     "wall_ok": false,
     "wall_min_ratio": 0.01333,
-    "wall_samples": 10,
-    "obb_ok": true,
-    "obb_min_aspect": null,
+    "wall_samples": 9,
+    "obb_ok": false,
+    "obb_min_aspect": 0.01333,
     "wall_flagged": true,
     "note": "wall proxy flags thin non-convex walls that PCA OBB aspect misses"
    },
@@ -356,9 +356,9 @@
     "ok": true,
     "wall_ok": true,
     "wall_min_ratio": 0.07054,
-    "wall_samples": 10,
+    "wall_samples": 9,
     "obb_ok": true,
-    "obb_min_aspect": null,
+    "obb_min_aspect": 0.1,
     "wall_flagged": false,
     "note": "wall proxy flags thin non-convex walls that PCA OBB aspect misses"
    }
@@ -499,7 +499,7 @@
      "part_connection": true
     },
     "support_groups": [
-     "part_2+part_3"
+     "part_2+part_3+part_4"
     ],
     "members": null,
     "relation": "touching"

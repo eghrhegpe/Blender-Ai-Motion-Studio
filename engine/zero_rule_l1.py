@@ -7,6 +7,7 @@ horizontal projected span, mean thickness ``2V/S`` and maximal radial span.
 Nothing here reads course ids, object names, lesson JSON or contract files.
 """
 import math
+import time
 
 from engine import geometry_math as gm
 
@@ -79,10 +80,13 @@ def _oriented_extents(points, mean):
     return extents
 
 
-def _suggestion(code, ok, confidence, uncertainty, evidence, parts=""):
+def _suggestion(code, ok, confidence, uncertainty, evidence, parts="", status=None):
+    if status is None:
+        status = "pass" if ok else "fail"
     return {
         "code": code, "mode": "shadow", "blocking": False,
-        "ok": bool(ok), "confidence": round(float(confidence), 2),
+        "ok": bool(ok), "status": status,
+        "confidence": round(float(confidence), 2),
         "uncertainty": list(uncertainty), "evidence": evidence,
         "parts": parts,
     }
@@ -321,7 +325,14 @@ def part_metrics(part, index, up=(0.0, 0.0, 1.0), bvh_cache=None):
 
 def analyze_l1(parts, up=(0.0, 0.0, 1.0), bvh_cache=None):
     up = _normalize_up(up)
-    metrics = [part_metrics(p, i, up, bvh_cache=bvh_cache) for i, p in enumerate(parts)]
+    metrics = []
+    part_timings_ms = []
+    for i, part in enumerate(parts):
+        t0 = time.perf_counter()
+        metric = part_metrics(part, i, up, bvh_cache=bvh_cache)
+        metrics.append(metric)
+        part_timings_ms.append({"label": metric["label"],
+                                "ms": round((time.perf_counter() - t0) * 1000.0, 4)})
     suggestions = []
 
     bad = [m["label"] for m in metrics
@@ -348,10 +359,13 @@ def analyze_l1(parts, up=(0.0, 0.0, 1.0), bvh_cache=None):
     min_aspect = None if thinnest is None else thinnest["aspect"]
     margin_ratio = None if min_aspect is None else round(min_aspect / THIN_ASPECT_MIN, 5)
     risk_score = None if margin_ratio is None else round(max(0.0, 1.0 - margin_ratio), 5)
+    thickness_status = ("not_applicable" if not plate_like
+                        else ("fail" if violations else "pass"))
     suggestions.append(_suggestion(
-        "local_thickness", not violations,
-        0.78 if plate_like else 0.4,
-        ["PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"],
+        "local_thickness", bool(plate_like) and not violations,
+        0.78 if plate_like else 0.2,
+        ["PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"]
+        + ([] if plate_like else ["no plate-like candidate parts; thickness rule not applicable"]),
         {
             "thin_parts": [m["label"] for m in violations],
             "min_aspect": None if thinnest is None else round(min_aspect, 5),
@@ -362,6 +376,7 @@ def analyze_l1(parts, up=(0.0, 0.0, 1.0), bvh_cache=None):
                        "size": m["size"]} for m in plate_like],
         },
         ",".join(m["label"] for m in violations),
+        status=thickness_status,
     ))
 
     wall_thin = [m for m in metrics if m["finite"] and m.get("wall_thickness_ratio") is not None
@@ -391,6 +406,13 @@ def analyze_l1(parts, up=(0.0, 0.0, 1.0), bvh_cache=None):
     if low_conf_wall:
         wall_unc.append("low-confidence parts have open or non-manifold topology: "
                         + ",".join(m["label"] for m in low_conf_wall))
+    if wall_thin:
+        wall_result_status = ("fail" if any(
+            m["wall_thickness"].get("reliable") for m in wall_thin) else "uncertain")
+    elif wall_status == "measured":
+        wall_result_status = "pass"
+    else:
+        wall_result_status = "uncertain"
     suggestions.append(_suggestion(
         "local_wall_thickness", not wall_thin,
         wall_conf, wall_unc,
@@ -417,6 +439,7 @@ def analyze_l1(parts, up=(0.0, 0.0, 1.0), bvh_cache=None):
                       for m in measured_wall],
         },
         ",".join(m["label"] for m in wall_thin),
+        status=wall_result_status,
     ))
 
     horizontal = [m for m in metrics if m["finite"] and m["horizontal_plate"]]
@@ -424,8 +447,9 @@ def analyze_l1(parts, up=(0.0, 0.0, 1.0), bvh_cache=None):
     bearing = horizontal[0] if horizontal else None
     suggestions.append(_suggestion(
         "bearing_surface", bearing is not None,
-        0.88 if len(horizontal) == 1 else (0.6 if horizontal else 0.3),
-        ["horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"],
+        0.88 if len(horizontal) == 1 else (0.6 if horizontal else 0.2),
+        ["horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"]
+        + ([] if bearing is not None else ["no horizontal plate candidate; bearing-surface check is not applicable"]),
         {
             "candidates": [{"part": m["label"], "area": round(m["horizontal_area"], 4),
                             "thickness": m["up_extent"], "top_z": m["height_hi"]} for m in horizontal],
@@ -433,6 +457,8 @@ def analyze_l1(parts, up=(0.0, 0.0, 1.0), bvh_cache=None):
             "selected_thickness": None if bearing is None else bearing["up_extent"],
         },
         "" if bearing is None else bearing["label"],
+        status="not_applicable" if bearing is None else "pass",
     ))
 
-    return {"metrics": metrics, "suggestions": suggestions}
+    return {"metrics": metrics, "suggestions": suggestions,
+            "part_timings_ms": part_timings_ms}

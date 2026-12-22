@@ -15,10 +15,13 @@ CONTACT_FRAC = 0.01
 NEAR_GAP_FACTOR = 5.0
 
 
-def _suggestion(code, ok, confidence, uncertainty, evidence, parts=""):
+def _suggestion(code, ok, confidence, uncertainty, evidence, parts="", status=None):
+    if status is None:
+        status = "pass" if ok else "fail"
     return {
         "code": code, "mode": "shadow", "blocking": False,
-        "ok": bool(ok), "confidence": round(float(confidence), 2),
+        "ok": bool(ok), "status": status,
+        "confidence": round(float(confidence), 2),
         "uncertainty": list(uncertainty), "evidence": evidence,
         "parts": parts,
     }
@@ -100,7 +103,9 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
             parts_by_label[f"part_{i + 1}"] = p
 
     stats = {"queries": 0, "bvh_builds": 0, "candidate_tri_pairs": 0,
-             "pruned_nodes": 0, "crossing_tri_pairs": 0, "penetration_edges_checked": 0}
+             "raw_tri_pairs": 0, "visited_node_pairs": 0,
+             "pruned_nodes": 0, "crossing_tri_pairs": 0, "penetration_edges_checked": 0,
+             "point_in_mesh_tests": 0, "containment_candidates": 0, "containment_checks": 0}
     bvh_cache = {} if bvh_cache is None else bvh_cache
     pair_cache = {}
 
@@ -149,6 +154,8 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
                 stats["queries"] += 1
                 stats["candidate_tri_pairs"] += res.get("candidates", 0)
                 stats["pruned_nodes"] += res.get("pruned_nodes", 0)
+                stats["raw_tri_pairs"] += res.get("raw_tri_pairs", 0)
+                stats["visited_node_pairs"] += res.get("visited_node_pairs", 0)
                 out = (float(res["distance"]), "triangle_bvh", True)
                 pair_cache[key] = out
                 if upper_bound is not None:
@@ -220,32 +227,41 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
                      "bottom_z": g["bottom_z"], "top_z": g["top_z"]}
                     for g in support_groups]
 
+    structural_status = "not_applicable" if bearing is None else (
+        "pass" if (support_groups and bearing is not None) else "fail")
     suggestions.append(_suggestion(
         "support_structure",
         bool(support_groups) and bearing is not None,
         0.78 if auxiliary_parts else (0.84 if support_groups and bearing is not None else 0.35),
         ["ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed",
-         "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports"],
+         "parts beyond 2x bearing extent are reported as auxiliary, not treated as supports",
+         "roles describe geometric relations only; design intent is not inferred"]
+        + (["no horizontal bearing candidate; structural support roles are not applicable"] if bearing is None else []),
         {"bearing": bearing_label, "bearing_group": sorted(bearing_labels),
          "ground_z": round(ground_height, 6),
          "ground_tolerance": round(ground_tol, 6), "supports": support_rows,
-         "auxiliary_parts": sorted(auxiliary_parts)},
+         "auxiliary_parts": sorted(auxiliary_parts),
+         "applicability": "applicable" if bearing is not None else "no_horizontal_bearing"},
         ",".join(g["part"] for g in support_groups),
+        status=structural_status,
     ))
 
     grounding_ok = bool(support_groups) and all(
         abs(row["bottom_z"] - ground_height) <= ground_tol for row in support_rows)
+    grounding_status = "not_applicable" if bearing is None else ("pass" if grounding_ok else "fail")
     suggestions.append(_suggestion(
         "grounding", grounding_ok,
         0.86 if support_groups else 0.35,
         ["checks primary support assembly bottom heights only; does not inspect local foot faces",
-         "distant auxiliary parts are excluded from ground reference and listed in evidence"],
+         "distant auxiliary parts are excluded from ground reference and listed in evidence"]
+        + (["no horizontal bearing candidate; grounding role check is not applicable"] if bearing is None else []),
         {"ground_z": round(ground_height, 6), "tolerance": round(ground_tol, 6),
          "excluded_distant_parts": sorted(auxiliary_parts),
          "max_bottom_deviation": round(max((abs(r["bottom_z"] - ground_height) for r in support_rows),
                                            default=0.0), 6),
          "supports": [r["part"] for r in support_rows]},
         ",".join(r["part"] for r in support_rows if abs(r["bottom_z"] - ground_height) > ground_tol),
+        status=grounding_status,
     ))
 
     gaps, disconnected, deep_concerns, shallow_contacts, contained_concerns = [], [], [], [], []
@@ -288,6 +304,10 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
                         gap, contact_tol, scene_span, near_gap_factor=NEAR_GAP_FACTOR)
                     stats["crossing_tri_pairs"] += relation.get("crossing_pairs_tested", 0)
                     stats["penetration_edges_checked"] += relation.get("edges_checked", 0)
+                    stats["point_in_mesh_tests"] += relation.get("point_in_mesh_tests", 0)
+                    stats["containment_checks"] += relation.get("containment_checks", 0)
+                    if relation.get("nested_bbox"):
+                        stats["containment_candidates"] += 1
             if relation is None:
                 if gap <= contact_tol:
                     rel_name = "touching"
@@ -359,6 +379,10 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
                         g2, contact_tol, scene_span, near_gap_factor=NEAR_GAP_FACTOR)
                     stats["crossing_tri_pairs"] += rel2.get("crossing_pairs_tested", 0)
                     stats["penetration_edges_checked"] += rel2.get("edges_checked", 0)
+                    stats["point_in_mesh_tests"] += rel2.get("point_in_mesh_tests", 0)
+                    stats["containment_checks"] += rel2.get("containment_checks", 0)
+                    if rel2.get("nested_bbox"):
+                        stats["containment_candidates"] += 1
                     member_relations.append({
                         "support": row["part"], "member": om, "bearing": bn2,
                         "gap_m": round(g2, 6), "method": meth2,
@@ -377,6 +401,9 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
         unc.append("deep embedding detected; not automatically a defect without design intent")
     if contained_concerns:
         unc.append("full solid containment detected; no surface contact is shared and intent is not inferred")
+    connection_status = "not_applicable" if bearing is None else ("pass" if connection_ok else "fail")
+    if bearing is None:
+        unc.append("no horizontal bearing candidate; support-to-bearing connection check is not applicable")
     suggestions.append(_suggestion(
         "part_connection", connection_ok,
         0.84 if bearing_group and support_groups else 0.3,
@@ -391,6 +418,7 @@ def analyze_l2(metrics, parts=None, bvh_cache=None):
          "near_gap_threshold": round(NEAR_GAP_FACTOR * contact_tol, 6),
          "max_gap_ratio": round(max((g["gap_ratio"] for g in gaps), default=0.0), 4)},
         ",".join(disconnected),
+        status=connection_status,
     ))
     stats["contact_pairs"] = len(gaps)
     return {"suggestions": suggestions,

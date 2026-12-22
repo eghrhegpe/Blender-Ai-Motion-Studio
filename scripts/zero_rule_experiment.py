@@ -100,21 +100,28 @@ def name_free(parts):
 def analyze(parts):
     result = analyze_parts(parts)
     return {"suggestions": result["suggestions"], "metrics": result["metrics"],
+            "component_map": result.get("component_map", []),
             "elapsed_ms": result["elapsed_ms"]}
 
 
-def _label_map(parts):
-    return {f"part_{i + 1}": p["name"] for i, p in enumerate(parts)}
+def _label_map(parts, result=None):
+    mapping = {f"part_{i + 1}": p["name"] for i, p in enumerate(parts)}
+    if result:
+        for row in result.get("component_map", []):
+            if row.get("source_name"):
+                mapping[row["label"]] = row["source_name"]
+    return mapping
 
 
 def _failed_codes(suggestions):
-    return [s["code"] for s in suggestions if not s["ok"]]
+    return [s["code"] for s in suggestions
+            if s.get("status", "fail" if not s["ok"] else "pass") == "fail"]
 
 
 def evaluate_case(course, case, baseline_parts):
     parts = apply_operations(baseline_parts, case["operations"])
     result = analyze(parts)
-    labels = _label_map(parts)
+    labels = _label_map(parts, result)
     suggestions = result["suggestions"]
     names = {}
     for s in suggestions:

@@ -254,6 +254,7 @@ def penetration_info(part_a, bvh_a, part_b, bvh_b, eps=1e-9, max_edges=600):
         "inside_vertices_a": len(inside_a), "inside_vertices_b": len(inside_b),
         "inside_vertex_total": len(va) + len(vb),
         "penetration_depth_m": depth, "edges_checked": edges_checked,
+        "point_in_mesh_tests": len(va) + len(vb),
     }
 
 
@@ -288,8 +289,12 @@ def containment_info(part_a, bvh_a, part_b, bvh_b, eps=1e-9):
                 "total": len(verts), "fraction": round(inside / len(verts), 4),
                 "depth_m": depth}
 
-    a_in_b = check(part_a, bvh_b) if _bbox_inside(bvh_a.root, bvh_b.root, eps) else None
-    b_in_a = check(part_b, bvh_a) if _bbox_inside(bvh_b.root, bvh_a.root, eps) else None
+    nested_a = _bbox_inside(bvh_a.root, bvh_b.root, eps)
+    nested_b = _bbox_inside(bvh_b.root, bvh_a.root, eps)
+    a_in_b = check(part_a, bvh_b) if nested_a else None
+    b_in_a = check(part_b, bvh_a) if nested_b else None
+    point_tests = (len(part_a.get("vertices") or []) if nested_a else 0) + (
+        len(part_b.get("vertices") or []) if nested_b else 0)
     if a_in_b and a_in_b["contained"] or b_in_a and b_in_a["contained"]:
         if a_in_b and a_in_b["contained"] and b_in_a and b_in_a["contained"]:
             direction = "coincident_nested"
@@ -304,11 +309,13 @@ def containment_info(part_a, bvh_a, part_b, bvh_b, eps=1e-9):
                 "b_inside_a": bool(b_in_a and b_in_a["contained"]),
                 "inside_fraction": info["fraction"], "depth_m": info["depth_m"],
                 "inside_vertices_a": (a_in_b or {}).get("inside", 0),
-                "inside_vertices_b": (b_in_a or {}).get("inside", 0)}
+                "inside_vertices_b": (b_in_a or {}).get("inside", 0),
+                "point_in_mesh_tests": point_tests}
     return {"contained": False, "direction": None, "a_inside_b": False,
             "b_inside_a": False, "inside_fraction": 0.0, "depth_m": 0.0,
             "inside_vertices_a": (a_in_b or {}).get("inside", 0),
-            "inside_vertices_b": (b_in_a or {}).get("inside", 0)}
+            "inside_vertices_b": (b_in_a or {}).get("inside", 0),
+            "point_in_mesh_tests": point_tests}
 
 def classify_solid_relation(part_a, bvh_a, part_b, bvh_b, gap_m, contact_tol,
                             scene_span, near_gap_factor=5.0):
@@ -332,6 +339,8 @@ def classify_solid_relation(part_a, bvh_a, part_b, bvh_b, gap_m, contact_tol,
     pen_tol = penetration_tolerance(scene_span)
     nested = (_bbox_inside(bvh_a.root, bvh_b.root, geom_eps)
               or _bbox_inside(bvh_b.root, bvh_a.root, geom_eps))
+    point_tests = 0
+    containment_checks = 0
 
     if gap > contact_tol and not nested:
         relation = "near_gap" if gap <= near_gap_factor * contact_tol else "far_gap"
@@ -340,7 +349,9 @@ def classify_solid_relation(part_a, bvh_a, part_b, bvh_b, gap_m, contact_tol,
         crossing, crossing_tested = any_proper_crossing(bvh_a, bvh_b, eps=geom_eps)
         if not crossing:
             if gap > contact_tol and nested:
+                containment_checks = 1
                 containment = containment_info(part_a, bvh_a, part_b, bvh_b, eps=geom_eps)
+                point_tests += containment.get("point_in_mesh_tests", 0)
                 if containment["contained"]:
                     relation = "contained"
                     depth = containment["depth_m"]
@@ -358,6 +369,7 @@ def classify_solid_relation(part_a, bvh_a, part_b, bvh_b, gap_m, contact_tol,
                 uncertainty = ["coplanar/surface-distance contact; does not verify load-bearing area"]
         else:
             inside = penetration_info(part_a, bvh_a, part_b, bvh_b, eps=geom_eps)
+            point_tests += inside.get("point_in_mesh_tests", 0)
             depth = inside["penetration_depth_m"]
             relation = "shallow_penetration" if depth <= pen_tol else "deep_embedding"
             uncertainty = ["penetration depth is an edge/vertex proxy, not exact boolean solid depth"]
@@ -367,6 +379,8 @@ def classify_solid_relation(part_a, bvh_a, part_b, bvh_b, gap_m, contact_tol,
         "penetration_ratio": round(depth / pen_tol, 4) if pen_tol else None,
         "penetration_tolerance_m": round(pen_tol, 6),
         "crossing": bool(crossing), "crossing_pairs_tested": crossing_tested,
+        "nested_bbox": bool(nested), "containment_checks": containment_checks,
+        "point_in_mesh_tests": point_tests,
         "inside_vertices_a": inside.get("inside_vertices_a", 0),
         "inside_vertices_b": inside.get("inside_vertices_b", 0),
         "edges_checked": inside.get("edges_checked", 0),

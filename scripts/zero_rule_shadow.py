@@ -47,18 +47,99 @@ def load_output_parts(output_dir):
     return parts
 
 
+
+def split_parts_by_component(parts):
+    """Split each mesh object into connected triangle components deterministically.
+
+    A Blender object with several disconnected islands is not one structural
+    part.  Single-component objects are returned unchanged, so existing course
+    behavior and labels stay identical; multi-island objects expand into
+    virtual parts with a component_map back to the source object index/name.
+    """
+    virtual = []
+    comp_map = []
+    for src_idx, part in enumerate(parts):
+        verts = part.get("vertices") or []
+        tris = part.get("triangles") or []
+        valid = [t for t in tris if len(t) == 3 and all(
+            isinstance(i, int) and 0 <= i < len(verts) for i in t)]
+        if not valid or len(valid) != len(tris):
+            comps = [part]
+        else:
+            parent = {}
+
+            def find(x):
+                parent.setdefault(x, x)
+                while parent[x] != x:
+                    parent[x] = parent[parent[x]]
+                    x = parent[x]
+                return x
+
+            def union(a, b):
+                ra, rb = find(a), find(b)
+                if ra != rb:
+                    parent[rb] = ra
+
+            for a, b, c in valid:
+                union(a, b)
+                union(b, c)
+            groups = {}
+            for tri in valid:
+                groups.setdefault(find(tri[0]), []).append(tri)
+            if len(groups) <= 1:
+                comps = [part]
+            else:
+                ordered = sorted(groups.values(), key=lambda g: min(min(t) for t in g))
+                comps = []
+                for k, ctris in enumerate(ordered):
+                    used = sorted({int(i) for t in ctris for i in t})
+                    remap = {old: new for new, old in enumerate(used)}
+                    comps.append({
+                        "name": f"{part.get('name', 'part')}_c{k + 1}",
+                        "vertices": [[float(c) for c in verts[i]] for i in used],
+                        "triangles": [[remap[int(t[0])], remap[int(t[1])], remap[int(t[2])]]
+                                      for t in ctris],
+                    })
+        for ci, cpart in enumerate(comps):
+            label = f"part_{len(virtual) + 1}"
+            virtual.append(cpart)
+            comp_map.append({
+                "label": label, "source_part_index": src_idx,
+                "source_name": part.get("name"), "component_index": ci,
+                "component_count": len(comps),
+            })
+    return virtual, comp_map
+
 def analyze_parts(parts, up=(0.0, 0.0, 1.0)):
-    """Run the name-free analyzer on parts (object names are not passed through)."""
-    anonymous = [{"vertices": p["vertices"], "triangles": p["triangles"]} for p in parts]
+    """Run the name-free analyzer on parts (object names are not passed through).
+
+    Each input object is decomposed into connected triangle islands before
+    analysis so merged/split Blender object organization cannot silently
+    change structural roles.  The result exposes component_map for callers
+    that need to map virtual part labels back to source objects.
+    """
+    virtual, comp_map = split_parts_by_component(parts)
+    anonymous = [{"vertices": p["vertices"], "triangles": p["triangles"]} for p in virtual]
     bvh_cache = {}
     t0 = time.perf_counter()
     l1 = zl1.analyze_l1(anonymous, up=up, bvh_cache=bvh_cache)
     t1 = time.perf_counter()
     l2 = zl2.analyze_l2(l1["metrics"], parts=anonymous, bvh_cache=bvh_cache)
     t2 = time.perf_counter()
+    comp_timings = []
+    for row in l1.get("part_timings_ms", []):
+        idx = int(row["label"].split("_")[1]) - 1
+        m = comp_map[idx] if 0 <= idx < len(comp_map) else {}
+        comp_timings.append({"label": row["label"],
+                             "source_part_index": m.get("source_part_index"),
+                             "source_name": m.get("source_name"),
+                             "ms": row["ms"]})
     return {
         "schema": 1, "mode": "shadow", "blocking": False,
-        "parts": len(parts), "up": list(up),
+        "parts": len(parts), "analyzed_parts": len(anonymous),
+        "components_total": len(comp_map),
+        "component_map": comp_map,
+        "up": list(up),
         "suggestions": l1["suggestions"] + l2["suggestions"],
         "metrics": l1["metrics"],
         "timings_ms": {
@@ -66,6 +147,7 @@ def analyze_parts(parts, up=(0.0, 0.0, 1.0)):
             "l2": round((t2 - t1) * 1000.0, 4),
             "total": round((t2 - t0) * 1000.0, 4),
         },
+        "component_timings_ms": comp_timings,
         "contact_stats": dict(l2.get("stats", {}), bvh_cache_parts=sum(1 for v in bvh_cache.values() if v is not None)),
         "elapsed_ms": round((t2 - t0) * 1000.0, 4),
     }

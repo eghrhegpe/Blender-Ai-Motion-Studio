@@ -38,7 +38,7 @@
 
 开放薄片不再被当作“厚度正常”，而是输出 `measurement_status=unmeasured`、`unmeasured_parts`、confidence 0.25 与明确不确定原因；有孔或非流形的封闭壳输出 `partial/low_confidence` 和 `reliable_rate=0`。`base_geometry_health` 仍不把开放网格自动判为缺陷，但通过 `open_boundary_parts` / `non_manifold_parts` 暴露拓扑事实。
 
-## 3. 装配关系反事实：10/10 个应保持用例通过
+## 3. 装配关系反事实：12/12 个应保持用例通过
 
 | 用例 | 签名保持 | 承载角色保持 | 预期 | 结果 | 备注 |
 |---|---|---|---|---|---|
@@ -52,29 +52,29 @@
 | hide_internal_beam | True | True | True | PASS |  |
 | add_far_below_auxiliary | True | True | True | PASS | 辅助网格 |
 | add_far_side_auxiliary | True | True | True | PASS | 辅助网格 |
-| merge_bearing_with_leg | True | False | False | PASS | 已知角色局限（未分解多连通对象内部岛） |
-| merge_all_into_one_object | False | False | False | PASS | 已知角色局限（未分解多连通对象内部岛） |
+| merge_bearing_with_leg | True | True | True | PASS | 第五轮已修复：连通分量拆分还原承载与支撑角色 |
+| merge_all_into_one_object | True | True | True | PASS | 第五轮已修复：连通分量拆分还原承载与支撑角色 |
 
-已知角色局限：`merge_bearing_with_leg, merge_all_into_one_object`。重命名、重排、拆分、隐藏横梁和远离承载面的辅助网格均保持原判定；把承载面与支撑件合并成同一个多连通对象时，当前仍按对象级选取承载面，会改变角色或失去承载面。
+已知角色局限：`无`。重命名、重排、拆分、隐藏横梁和远离承载面的辅助网格均保持原判定；第五轮起分析前按三角形连通分量拆分，多连通对象不再使承载/支撑角色漂移。
 
 ## 4. 跨模型泛化：新增 5 个真实课程导出模型
 
 - 新增真实模型：5 个；其中结构装配适用（基线识别到水平承载面）2 个（lamp、shelf）。
-- 合法模型基线存在失败代码：5/5 个模型，合计 13 个失败代码（含 vessel/decorative 不适用结构检查，以及合法薄壳壁厚 shadow 告警）。
+- 合法模型基线存在失败代码：3/5 个模型，合计 4 个失败代码（均为合法薄壳/薄板 shadow 告警；非水平承载模型的结构检查已显式 not_applicable，不再计为失败）。
 - 盲测缺陷拦截：**15/15**（仅在结构适用模型上注入 detach / thin / embed，不含旧 10 项回归集）。
 - 表示不变性（改名校验、重排、0.001/100 倍缩放、旋转平移）：**40/40**。
 - 每条建议均带不确定性说明（最小覆盖率 100%）。
 
 | 模型 | 组 | 部件 | 三角面 | 冷 ms | 热均值 ms | 热 P95 ms | 结构失败代码 | 全部失败代码 | contact relation |
 |---|---|---:|---:|---:|---:|---:|---|---|---|
-| chair | base | 6 | 144 | 12.7049 | 12.6277 | 12.8295 | — | — | touching |
-| desk | base | 8 | 304 | 22.5326 | 14.4559 | 14.6026 | — | — | touching |
-| nightstand | base | 4 | 200 | 5.974 | 5.8614 | 5.9204 | — | — | touching |
-| cup | new_real_model | 2 | 1660 | 29.2403 | 23.223 | 28.1549 | bearing_surface, part_connection, support_structure | bearing_surface, part_connection, support_structure | — |
-| lamp | new_real_model | 4 | 4724 | 186.4317 | 183.9698 | 193.601 | — | local_wall_thickness | deep_embedding |
-| shelf | new_real_model | 6 | 120 | 8.1259 | 8.2952 | 8.9623 | — | local_thickness, local_wall_thickness | shallow_penetration |
-| bow | new_real_model | 3 | 3692 | 49.0161 | 49.3556 | 49.7051 | bearing_surface, part_connection, support_structure | bearing_surface, part_connection, support_structure | — |
-| goblet | new_real_model | 1 | 6400 | 99.3599 | 90.7298 | 104.9141 | bearing_surface, part_connection, support_structure | bearing_surface, local_wall_thickness, part_connection, support_structure | — |
+| chair | base | 6 | 144 | 12.5472 | 12.4193 | 12.5149 | — | — | touching |
+| desk | base | 8 | 304 | 21.43 | 14.1986 | 14.2849 | — | — | touching |
+| nightstand | base | 4 | 200 | 5.8652 | 5.7694 | 5.8148 | — | — | touching |
+| cup | new_real_model | 2 | 1660 | 27.6852 | 24.1652 | 29.1836 | — | — | — |
+| lamp | new_real_model | 4 | 4724 | 198.3525 | 179.6518 | 190.0037 | — | local_wall_thickness | deep_embedding |
+| shelf | new_real_model | 6 | 120 | 8.4021 | 8.3717 | 8.5385 | — | local_thickness, local_wall_thickness | shallow_penetration |
+| bow | new_real_model | 3 | 3692 | 49.0477 | 49.1411 | 49.3577 | — | — | — |
+| goblet | new_real_model | 1 | 6400 | 95.8626 | 88.4812 | 98.2493 | — | local_wall_thickness | — |
 
 ### 跨模型盲测明细
 
@@ -118,7 +118,7 @@ python3 run_tests.py --fast
 - 穿透深度仍是内部顶点/边采样到最近表面的距离代理，不是精确布尔实体深度；极薄/极小尺度下受浮点几何 epsilon 约束（已验证 1e-4–1e3 相对尺度）。
 - 开放/非流形网格现在显式报告可靠覆盖率，但不会自动判为缺陷；薄壁壁厚仍是 shadow 告警，合法薄壳（如花器、灯罩）仍会收到非阻断提示。
 - lamp/desk/chair/nightstand 等真实模型中可能存在合法深嵌入或薄壳，检测器只在关系/证据中告警，不推断设计意图。
-- 跨模型测试发现结构语义目前偏向“水平承载面 + 支撑装配”的家具/器皿形态；单件杯子、蝴蝶结、花器上没有承载面，属于适用范围限制而非缺陷结论。
-- 多连通对象内部岛尚未在分析前按连通分量拆分：合并承载面与支撑件、或把全部部件合并成一个对象会改变结构角色。
+- 跨模型测试发现结构语义目前偏向“水平承载面 + 支撑装配”的家具/器皿形态；单件杯子、蝴蝶结、花器上没有承载面，结构检查显式标记为 not_applicable，不生成缺陷结论。
+- 第五轮已在分析前按三角形连通分量拆分，多连通对象已能恢复承载/支撑角色；开放外层包含、合法薄壳告警与复杂模型性能仍是未解决边界。
 - 本轮性能为跨模型采样（每模型 5 次热运行，scope 与统一性能报告一致），不替代 docs/zero-rule-perf.md 的 3 模型基准口径；lamp 的深嵌入深度代理已做顶点缓存与包围盒剪枝优化。
 

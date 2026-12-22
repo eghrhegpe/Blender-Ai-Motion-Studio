@@ -5,11 +5,11 @@
  "mode": "shadow",
  "base_root": "/tmp/zero_round4",
  "tested_code_sha256": {
-  "engine/zero_rule_l1.py": "b21b2433d84f62f0069bc0e658100748915ad22a5cff1676d7e381f3957f6b1f",
-  "engine/zero_rule_l2.py": "43e2c3dbd241b4a55bacb09eba900452185acca96a7cd9d6773b319f68fa3140",
-  "engine/zero_rule_solid.py": "2a5f0a23771b24126aef71a59b3ce4d41ee08d647a4d6204fd403a8cbb85fbd4",
-  "scripts/zero_rule_shadow.py": "82e000d26f55c62e99222f5433c94e63532765bd281583b167d5f8ae510eb5df",
-  "scripts/zero_rule_blind_stress.py": "d5f64c91f072b97795cd08f3826b8d656a7c13844a48a29c49dd8646beeb20d7"
+  "engine/zero_rule_l1.py": "36440374cfbf9bd60db23d5e50c877210270ed7b138313706070925d4915f49f",
+  "engine/zero_rule_l2.py": "a8b303cf37e78634102906971bd457a87e24e73af9f53f6138d1f858042d8843",
+  "engine/zero_rule_solid.py": "25dd39352f962c23df4d4a2c419a61681d477f1633bd44d1565fe89882f3eed7",
+  "scripts/zero_rule_shadow.py": "990388dc88efabf8398f1e82868d58bfb11f6736ba0aacce2cc06bb12be3b84b",
+  "scripts/zero_rule_blind_stress.py": "c5adf8df08f83c4af26c9b37558241a02bb6d45f58f6af07f4f438f8850198d3"
  },
  "forbidden_token_hits": [],
  "containment_and_scale": {
@@ -480,12 +480,9 @@
    "grounding": true,
    "part_connection": true
   },
-  "passed": 10,
-  "total": 10,
-  "known_role_limits": [
-   "merge_bearing_with_leg",
-   "merge_all_into_one_object"
-  ],
+  "passed": 12,
+  "total": 12,
+  "known_role_limits": [],
   "rows": [
    {
     "case": "baseline",
@@ -913,11 +910,11 @@
    },
    {
     "case": "merge_bearing_with_leg",
-    "expected_pass": false,
-    "limitation": true,
-    "passed": false,
+    "expected_pass": true,
+    "limitation": false,
+    "passed": true,
     "signature_equal": true,
-    "bearing_role_preserved": false,
+    "bearing_role_preserved": true,
     "base_bearing_box": [
      [
       -1.0,
@@ -932,14 +929,14 @@
     ],
     "bearing_box": [
      [
-      -0.9,
-      -0.9,
-      0.4
+      -1.0,
+      -1.0,
+      1.0
      ],
      [
-      0.9,
-      -0.8,
-      0.5
+      1.0,
+      1.0,
+      1.2
      ]
     ],
     "auxiliary_parts": [],
@@ -955,11 +952,11 @@
    },
    {
     "case": "merge_all_into_one_object",
-    "expected_pass": false,
-    "limitation": true,
-    "passed": false,
-    "signature_equal": false,
-    "bearing_role_preserved": false,
+    "expected_pass": true,
+    "limitation": false,
+    "passed": true,
+    "signature_equal": true,
+    "bearing_role_preserved": true,
     "base_bearing_box": [
      [
       -1.0,
@@ -972,16 +969,27 @@
       1.2
      ]
     ],
-    "bearing_box": null,
+    "bearing_box": [
+     [
+      -1.0,
+      -1.0,
+      1.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.2
+     ]
+    ],
     "auxiliary_parts": [],
     "signature": {
      "base_geometry_health": true,
      "local_thickness": true,
      "local_wall_thickness": true,
-     "bearing_surface": false,
-     "support_structure": false,
+     "bearing_surface": true,
+     "support_structure": true,
      "grounding": true,
-     "part_connection": false
+     "part_connection": true
     }
    }
   ]
@@ -1011,10 +1019,10 @@
     "failed_codes": [],
     "structural_failed_codes": [],
     "structural_applicable": true,
-    "cold_ms": 12.7049,
-    "warm_mean_ms": 12.6277,
-    "warm_p95_ms": 12.8295,
-    "warm_max_ms": 12.8811,
+    "cold_ms": 12.5472,
+    "warm_mean_ms": 12.4193,
+    "warm_p95_ms": 12.5149,
+    "warm_max_ms": 12.5263,
     "warm_runs": 5,
     "wall_measurement_status": "measured",
     "wall_reliable_rate": 1.0,
@@ -1041,10 +1049,10 @@
     "failed_codes": [],
     "structural_failed_codes": [],
     "structural_applicable": true,
-    "cold_ms": 22.5326,
-    "warm_mean_ms": 14.4559,
-    "warm_p95_ms": 14.6026,
-    "warm_max_ms": 14.6262,
+    "cold_ms": 21.43,
+    "warm_mean_ms": 14.1986,
+    "warm_p95_ms": 14.2849,
+    "warm_max_ms": 14.2966,
     "warm_runs": 5,
     "wall_measurement_status": "measured",
     "wall_reliable_rate": 1.0,
@@ -1071,10 +1079,10 @@
     "failed_codes": [],
     "structural_failed_codes": [],
     "structural_applicable": true,
-    "cold_ms": 5.974,
-    "warm_mean_ms": 5.8614,
-    "warm_p95_ms": 5.9204,
-    "warm_max_ms": 5.9248,
+    "cold_ms": 5.8652,
+    "warm_mean_ms": 5.7694,
+    "warm_p95_ms": 5.8148,
+    "warm_max_ms": 5.8235,
     "warm_runs": 5,
     "wall_measurement_status": "measured",
     "wall_reliable_rate": 1.0,
@@ -1091,28 +1099,20 @@
     "triangles": 1660,
     "signature": {
      "base_geometry_health": true,
-     "local_thickness": true,
+     "local_thickness": false,
      "local_wall_thickness": true,
      "bearing_surface": false,
      "support_structure": false,
      "grounding": true,
      "part_connection": false
     },
-    "failed_codes": [
-     "bearing_surface",
-     "part_connection",
-     "support_structure"
-    ],
-    "structural_failed_codes": [
-     "bearing_surface",
-     "part_connection",
-     "support_structure"
-    ],
+    "failed_codes": [],
+    "structural_failed_codes": [],
     "structural_applicable": false,
-    "cold_ms": 29.2403,
-    "warm_mean_ms": 23.223,
-    "warm_p95_ms": 28.1549,
-    "warm_max_ms": 29.6764,
+    "cold_ms": 27.6852,
+    "warm_mean_ms": 24.1652,
+    "warm_p95_ms": 29.1836,
+    "warm_max_ms": 29.3581,
     "warm_runs": 5,
     "wall_measurement_status": "measured",
     "wall_reliable_rate": 1.0,
@@ -1139,10 +1139,10 @@
     ],
     "structural_failed_codes": [],
     "structural_applicable": true,
-    "cold_ms": 186.4317,
-    "warm_mean_ms": 183.9698,
-    "warm_p95_ms": 193.601,
-    "warm_max_ms": 194.0932,
+    "cold_ms": 198.3525,
+    "warm_mean_ms": 179.6518,
+    "warm_p95_ms": 190.0037,
+    "warm_max_ms": 191.3005,
     "warm_runs": 5,
     "wall_measurement_status": "measured",
     "wall_reliable_rate": 1.0,
@@ -1174,10 +1174,10 @@
     ],
     "structural_failed_codes": [],
     "structural_applicable": true,
-    "cold_ms": 8.1259,
-    "warm_mean_ms": 8.2952,
-    "warm_p95_ms": 8.9623,
-    "warm_max_ms": 9.1393,
+    "cold_ms": 8.4021,
+    "warm_mean_ms": 8.3717,
+    "warm_p95_ms": 8.5385,
+    "warm_max_ms": 8.5477,
     "warm_runs": 5,
     "wall_measurement_status": "measured",
     "wall_reliable_rate": 1.0,
@@ -1201,21 +1201,13 @@
      "grounding": true,
      "part_connection": false
     },
-    "failed_codes": [
-     "bearing_surface",
-     "part_connection",
-     "support_structure"
-    ],
-    "structural_failed_codes": [
-     "bearing_surface",
-     "part_connection",
-     "support_structure"
-    ],
+    "failed_codes": [],
+    "structural_failed_codes": [],
     "structural_applicable": false,
-    "cold_ms": 49.0161,
-    "warm_mean_ms": 49.3556,
-    "warm_p95_ms": 49.7051,
-    "warm_max_ms": 49.7651,
+    "cold_ms": 49.0477,
+    "warm_mean_ms": 49.1411,
+    "warm_p95_ms": 49.3577,
+    "warm_max_ms": 49.3745,
     "warm_runs": 5,
     "wall_measurement_status": "measured",
     "wall_reliable_rate": 1.0,
@@ -1230,7 +1222,7 @@
     "triangles": 6400,
     "signature": {
      "base_geometry_health": true,
-     "local_thickness": true,
+     "local_thickness": false,
      "local_wall_thickness": false,
      "bearing_surface": false,
      "support_structure": false,
@@ -1238,21 +1230,14 @@
      "part_connection": false
     },
     "failed_codes": [
-     "bearing_surface",
-     "local_wall_thickness",
-     "part_connection",
-     "support_structure"
+     "local_wall_thickness"
     ],
-    "structural_failed_codes": [
-     "bearing_surface",
-     "part_connection",
-     "support_structure"
-    ],
+    "structural_failed_codes": [],
     "structural_applicable": false,
-    "cold_ms": 99.3599,
-    "warm_mean_ms": 90.7298,
-    "warm_p95_ms": 104.9141,
-    "warm_max_ms": 109.3395,
+    "cold_ms": 95.8626,
+    "warm_mean_ms": 88.4812,
+    "warm_p95_ms": 98.2493,
+    "warm_max_ms": 100.6746,
     "warm_runs": 5,
     "wall_measurement_status": "measured",
     "wall_reliable_rate": 1.0,
@@ -1264,8 +1249,8 @@
   "summary": {
    "new_model_count": 5,
    "new_structural_applicable_count": 2,
-   "new_models_with_any_failed_code": 5,
-   "new_models_failed_code_total": 13,
+   "new_models_with_any_failed_code": 3,
+   "new_models_failed_code_total": 4,
    "new_structural_models_all_structural_ok": 2,
    "base_structural_models_all_structural_ok": 3,
    "blind_defects_caught": 15,
@@ -1662,7 +1647,7 @@
     "signature_equal": true,
     "signature": {
      "base_geometry_health": true,
-     "local_thickness": true,
+     "local_thickness": false,
      "local_wall_thickness": true,
      "bearing_surface": false,
      "support_structure": false,
@@ -1677,7 +1662,7 @@
     "signature_equal": true,
     "signature": {
      "base_geometry_health": true,
-     "local_thickness": true,
+     "local_thickness": false,
      "local_wall_thickness": true,
      "bearing_surface": false,
      "support_structure": false,
@@ -1692,7 +1677,7 @@
     "signature_equal": true,
     "signature": {
      "base_geometry_health": true,
-     "local_thickness": true,
+     "local_thickness": false,
      "local_wall_thickness": true,
      "bearing_surface": false,
      "support_structure": false,
@@ -1707,7 +1692,7 @@
     "signature_equal": true,
     "signature": {
      "base_geometry_health": true,
-     "local_thickness": true,
+     "local_thickness": false,
      "local_wall_thickness": true,
      "bearing_surface": false,
      "support_structure": false,
@@ -1722,7 +1707,7 @@
     "signature_equal": true,
     "signature": {
      "base_geometry_health": true,
-     "local_thickness": true,
+     "local_thickness": false,
      "local_wall_thickness": true,
      "bearing_surface": false,
      "support_structure": false,
@@ -1962,7 +1947,7 @@
     "signature_equal": true,
     "signature": {
      "base_geometry_health": true,
-     "local_thickness": true,
+     "local_thickness": false,
      "local_wall_thickness": false,
      "bearing_surface": false,
      "support_structure": false,
@@ -1977,7 +1962,7 @@
     "signature_equal": true,
     "signature": {
      "base_geometry_health": true,
-     "local_thickness": true,
+     "local_thickness": false,
      "local_wall_thickness": false,
      "bearing_surface": false,
      "support_structure": false,
@@ -1992,7 +1977,7 @@
     "signature_equal": true,
     "signature": {
      "base_geometry_health": true,
-     "local_thickness": true,
+     "local_thickness": false,
      "local_wall_thickness": false,
      "bearing_surface": false,
      "support_structure": false,
@@ -2007,7 +1992,7 @@
     "signature_equal": true,
     "signature": {
      "base_geometry_health": true,
-     "local_thickness": true,
+     "local_thickness": false,
      "local_wall_thickness": false,
      "bearing_surface": false,
      "support_structure": false,
@@ -2022,7 +2007,7 @@
     "signature_equal": true,
     "signature": {
      "base_geometry_health": true,
-     "local_thickness": true,
+     "local_thickness": false,
      "local_wall_thickness": false,
      "bearing_surface": false,
      "support_structure": false,

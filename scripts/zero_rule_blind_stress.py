@@ -284,8 +284,8 @@ def assembly_counterfactuals():
         ("hide_internal_beam", [base[0], base[1], base[2]], True, False),
         ("add_far_below_auxiliary", base + [far_below], True, False),
         ("add_far_side_auxiliary", base + [far_side], True, False),
-        ("merge_bearing_with_leg", merged_bearing_leg, False, True),
-        ("merge_all_into_one_object", merged_all, False, True),
+        ("merge_bearing_with_leg", merged_bearing_leg, True, False),
+        ("merge_all_into_one_object", merged_all, True, False),
     ]
     for name, parts, expected_pass, limitation in cases:
         res = analyze_parts(parts)
@@ -385,8 +385,11 @@ def cross_model_benchmark(base_root, warm_runs=5):
         base_res = cold
         sig = _signature(base_res)
         s = _by_code(base_res)
-        failed = sorted(c for c, ok in sig.items() if not ok)
-        structural_failed = sorted(c for c in STRUCTURAL_CODES if not sig.get(c, False))
+        status_by_code = {x["code"]: x.get("status", "pass" if x["ok"] else "fail")
+                          for x in base_res["suggestions"]}
+        failed = sorted(c for c, st in status_by_code.items() if st == "fail")
+        structural_failed = sorted(c for c in STRUCTURAL_CODES
+                                   if status_by_code.get(c) == "fail")
         wall_ev = s["local_wall_thickness"]["evidence"]
         structural_ok = not structural_failed
         per_model.append({
@@ -432,7 +435,8 @@ def cross_model_benchmark(base_root, warm_runs=5):
                 blind_rows.append({
                     "course": course, "mutation": mutation["name"], "kind": mutation["kind"],
                     "caught": bool(caught), "failed_codes": sorted(
-                        c for c, ok in _signature(mres).items() if not ok),
+                        x["code"] for x in mres["suggestions"]
+                        if x.get("status", "pass" if x["ok"] else "fail") == "fail"),
                     "method": "injected_geometry_mutation",
                 })
     new = [m for m in per_model if m["group"] == "new_real_model"]
@@ -497,18 +501,19 @@ def render_markdown(report):
     lines.append("| 用例 | 签名保持 | 承载角色保持 | 预期 | 结果 | 备注 |")
     lines.append("|---|---|---|---|---|---|")
     for r in ac["rows"]:
-        note = "已知角色局限（未分解多连通对象内部岛）" if r["limitation"] and not r["passed"] else (
-            "辅助网格" if r["auxiliary_parts"] else "")
-        lines.append(f"| {r['case']} | {r['signature_equal']} | {r['bearing_role_preserved']} | {r['expected_pass']} | {'PASS' if (r['passed'] == r['expected_pass'] or (not r['expected_pass'] and not r['passed'])) else 'FAIL'} | {note} |")
+        note = ("第五轮已修复：连通分量拆分还原承载与支撑角色"
+                if r["case"] in ("merge_bearing_with_leg", "merge_all_into_one_object") and r["passed"] else (
+                    "辅助网格" if r["auxiliary_parts"] else ""))
+        lines.append(f"| {r['case']} | {r['signature_equal']} | {r['bearing_role_preserved']} | {r['expected_pass']} | {'PASS' if r['passed'] else 'FAIL'} | {note} |")
     lines.append("")
-    lines.append(f"已知角色局限：`{', '.join(ac['known_role_limits']) if ac['known_role_limits'] else '无'}`。重命名、重排、拆分、隐藏横梁和远离承载面的辅助网格均保持原判定；把承载面与支撑件合并成同一个多连通对象时，当前仍按对象级选取承载面，会改变角色或失去承载面。")
+    lines.append(f"已知角色局限：`{', '.join(ac['known_role_limits']) if ac['known_role_limits'] else '无'}`。重命名、重排、拆分、隐藏横梁和远离承载面的辅助网格均保持原判定；第五轮起分析前按三角形连通分量拆分，多连通对象不再使承载/支撑角色漂移。")
     lines.append("")
     cm = report["cross_model_benchmark"]
     sm = cm["summary"]
     lines.append("## 4. 跨模型泛化：新增 5 个真实课程导出模型")
     lines.append("")
     lines.append(f"- 新增真实模型：{sm['new_model_count']} 个；其中结构装配适用（基线识别到水平承载面）{sm['new_structural_applicable_count']} 个（lamp、shelf）。")
-    lines.append(f"- 合法模型基线存在失败代码：{sm['new_models_with_any_failed_code']}/{sm['new_model_count']} 个模型，合计 {sm['new_models_failed_code_total']} 个失败代码（含 vessel/decorative 不适用结构检查，以及合法薄壳壁厚 shadow 告警）。")
+    lines.append(f"- 合法模型基线存在失败代码：{sm['new_models_with_any_failed_code']}/{sm['new_model_count']} 个模型，合计 {sm['new_models_failed_code_total']} 个失败代码（均为合法薄壳/薄板 shadow 告警；非水平承载模型的结构检查已显式 not_applicable，不再计为失败）。")
     lines.append(f"- 盲测缺陷拦截：**{sm['blind_defects_caught']}/{sm['blind_defects_total']}**（仅在结构适用模型上注入 detach / thin / embed，不含旧 10 项回归集）。")
     lines.append(f"- 表示不变性（改名校验、重排、0.001/100 倍缩放、旋转平移）：**{sm['representation_passed']}/{sm['representation_total']}**。")
     lines.append(f"- 每条建议均带不确定性说明（最小覆盖率 {sm['uncertainty_statement_coverage_min']*100:.0f}%）。")
@@ -548,8 +553,8 @@ def render_markdown(report):
         "穿透深度仍是内部顶点/边采样到最近表面的距离代理，不是精确布尔实体深度；极薄/极小尺度下受浮点几何 epsilon 约束（已验证 1e-4–1e3 相对尺度）。",
         "开放/非流形网格现在显式报告可靠覆盖率，但不会自动判为缺陷；薄壁壁厚仍是 shadow 告警，合法薄壳（如花器、灯罩）仍会收到非阻断提示。",
         "lamp/desk/chair/nightstand 等真实模型中可能存在合法深嵌入或薄壳，检测器只在关系/证据中告警，不推断设计意图。",
-        "跨模型测试发现结构语义目前偏向“水平承载面 + 支撑装配”的家具/器皿形态；单件杯子、蝴蝶结、花器上没有承载面，属于适用范围限制而非缺陷结论。",
-        "多连通对象内部岛尚未在分析前按连通分量拆分：合并承载面与支撑件、或把全部部件合并成一个对象会改变结构角色。",
+        "跨模型测试发现结构语义目前偏向“水平承载面 + 支撑装配”的家具/器皿形态；单件杯子、蝴蝶结、花器上没有承载面，结构检查显式标记为 not_applicable，不生成缺陷结论。",
+        "第五轮已在分析前按三角形连通分量拆分，多连通对象已能恢复承载/支撑角色；开放外层包含、合法薄壳告警与复杂模型性能仍是未解决边界。",
         "本轮性能为跨模型采样（每模型 5 次热运行，scope 与统一性能报告一致），不替代 docs/zero-rule-perf.md 的 3 模型基准口径；lamp 的深嵌入深度代理已做顶点缓存与包围盒剪枝优化。",
     ]:
         lines.append(f"- {x}")

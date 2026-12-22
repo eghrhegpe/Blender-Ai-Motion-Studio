@@ -514,6 +514,7 @@ class TriangleBVH:
 
         def visit(a, b):
             nonlocal best
+            state["pairs"] += 1
             if _bbox_dist(a.lo, a.hi, b.lo, b.hi) >= best:
                 state["pruned"] += 1
                 return
@@ -543,7 +544,9 @@ class TriangleBVH:
         return {"distance": state["best"], "point_a": state["pa"], "point_b": state["pb"],
                 "kind": state["kind"], "candidates": state["candidates"],
                 "pruned_nodes": state["pruned"], "triangles_a": len(self.tris),
-                "triangles_b": len(other.tris), "nodes_a": self.nodes, "nodes_b": other.nodes}
+                "triangles_b": len(other.tris), "nodes_a": self.nodes, "nodes_b": other.nodes,
+                "raw_tri_pairs": len(self.tris) * len(other.tris),
+                "visited_node_pairs": state["pairs"]}
 
 
 
