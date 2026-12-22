@@ -506,4 +506,18 @@ details.release-old[open]>summary::before{content:"▾"}
   .method-extra{padding:.5rem .7rem}
 }
 
+.task-index{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;margin:1rem 0 0;padding:.55rem .75rem;border:1px solid var(--line);border-radius:.6rem;background:var(--surface)}
+.task-index>label,.task-index>span{color:var(--muted);font-size:.82rem}
+.task-index ol{display:flex;flex-wrap:wrap;gap:.35rem .7rem;margin:0;padding:0;list-style:none}
+.task-index li{display:inline-flex;align-items:baseline;gap:.3rem;font-size:.88rem}
+.task-index li a{font-weight:600}
+.task-index .badge{font-size:.72rem;padding:.05rem .4rem}
+.task-check ul{list-style:none;padding-left:0;display:grid;gap:.18rem}
+.task-check li{position:relative;padding-left:1.45rem}
+.task-check li::before{content:"☐";position:absolute;left:0;top:0;color:var(--muted)}
+@media (max-width:640px){
+  .task-index{align-items:flex-start;flex-direction:column;gap:.3rem}
+  .task-index ol{gap:.25rem .8rem}
+}
+
 """.strip()

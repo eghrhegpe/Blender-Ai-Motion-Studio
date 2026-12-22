@@ -622,6 +622,7 @@ def render_projects(plan, infos, categories, assignments):
         raise ValueError("projects: projects must be a non-empty list")
     seen = set()
     blocks = []
+    nav_rows = []
     for row in rows:
         if not isinstance(row, dict):
             raise ValueError("projects: every project must be an object")
@@ -646,17 +647,22 @@ def render_projects(plan, infos, categories, assignments):
         level = f'<span class="badge warn">{escape(row["level"])}</span>' if isinstance(row.get("level"), str) else ""
         req_items = "".join(f"<li>{escape(item)}</li>" for item in requirements)
         check_items = "".join(f"<li>{escape(item)}</li>" for item in checklist)
+        nav_rows.append(
+            f'<li><a href="#project-{escape(pid, quote=True)}">{escape(row["title"])}</a>'
+            + (f' {level}' if level else "") + '</li>')
         blocks.append(
             f'<article class="task" id="project-{escape(pid, quote=True)}">'
             f'<div class="task-head"><h2>{escape(row["title"])}</h2>{level}</div>'
             f'<p class="task-goal">{escape(row["goal"])}</p>'
             f'<div class="task-cols"><div><h3>技术要求</h3><ul>{req_items}</ul></div>'
-            f'<div><h3>检查清单</h3><ul>{check_items}</ul></div></div>'
+            f'<div class="task-check"><h3>检查清单</h3><ul>{check_items}</ul></div></div>'
             f'<p class="small task-foot">先修：<a href="{escape(href, quote=True)}">《{escape(info["title"])}》→</a>'
             f' · 起始素材：{escape(row["start"])}</p></article>')
+    task_nav = (f'<nav class="task-index" aria-label="实践任务目录"><span class="small">任务目录</span>'
+                f'<ol>{"".join(nav_rows)}</ol></nav>') if len(blocks) > 1 else ""
     body = (f'<h1>{escape(title)}</h1>'
             '<p class="lede">把课程里的方法迁移到变体任务：先完成对应课程，再按目标、技术要求与检查清单独立做一遍。</p>'
-            + "".join(blocks))
+            + task_nav + "".join(blocks))
     return render_shell(plan, out, title, body, source=conf["source"], main_class="wide",
                         description=conf.get("description"))
 
@@ -702,13 +708,15 @@ def render_practice_index(plan, infos, categories, assignments):
 
     parts = [f'<h1>{escape(title)}</h1>',
              '<p class="lede">这里只列出已通过资产校验、可以立即打开的在线跟练；打开后可在播放器上方切换已发布课程。</p>']
+    course_index_href = escape(rel_url(out, plan.course_index_out), quote=True)
     if ready:
         parts.append(f'<h2>可立即跟练 <small>{len(ready)} 门</small></h2><div class="play-list">{"".join(ready)}</div>')
+        parts.append(f'<p class="small">尚未上线的课程只在<a href="{course_index_href}">课程库</a>'
+                     '与对应课程详情中说明学习方式，这里不重复维护未发布课程目录。</p>')
     else:
-        parts.append('<h2>可立即跟练</h2><p class="small">还没有完成资产校验的在线跟练页。'
-                     f'可以到<a href="{escape(rel_url(out, plan.course_index_out), quote=True)}">课程库</a>查看全部课程与学习方式。</p>')
-    parts.append(f'<p class="small">尚未上线的课程只在<a href="{escape(rel_url(out, plan.course_index_out), quote=True)}">课程库</a>'
-                 '与对应课程详情中说明学习方式，这里不重复维护未发布课程目录。</p>')
+        parts.append('<h2>可立即跟练</h2><p class="small">还没有完成资产校验的在线跟练页；'
+                     f'尚未上线的课程在<a href="{course_index_href}">课程库</a>与对应课程详情中说明学习方式，'
+                     '这里不重复维护未发布课程目录。</p>')
     body = "\n".join(parts)
     return render_shell(plan, out, title, body, source=plan.manifest.get("releases_index"),
                         main_class="wide", description=conf.get("description"))

@@ -71,6 +71,12 @@ class SiteCourseContractTest(SiteBuildCase):
         # every declared task keeps concise goal/requirements/checklist and a prerequisite link
         self.assertEqual(projects_html.count('<article class="task"'), len(projects))
         self.assertNotIn("<dt>学习方法</dt>", projects_html)
+        # task index jumps to each task; checklists use checkbox markers
+        self.assertIn('class="task-index"', projects_html)
+        self.assertEqual(projects_html.count('class="task-check"'), len(projects))
+        for row in projects:
+            self.assertIn(f'href="#project-{row["id"]}"', projects_html)
+        self.assertNotIn("旋转90度", projects_html)
 
         course_html = files["courses/goblet/index.html"].decode("utf-8")
         for marker in ('id="practice-task"', "学完之后的独立实践",
