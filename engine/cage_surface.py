@@ -4,27 +4,32 @@ The naive loop evaluated every target vertex against every triangle (O(U*T)).
 Modifier snapshots made that a multi-second hotspot.  Target rows are first
 deduplicated by exact bytes (preserving signed zero / NaN payload distinctions),
 then bucketed into a uniform grid; each triangle only tests targets in cells
-touching its one-cell-expanded AABB, and any target still farther than one cell
-is finished by the full scan.  Ties keep the smallest triangle index, so points
-and face normals match the reference loop byte for byte.
+touching its two-cell-expanded AABB, and any target still at least one cell away
+is finished by the full scan.  Ties keep the smallest triangle index.  The
+reference loop is the differential oracle; byte parity is checked by tests.
 
-Two guards keep the fast path both exact and predictable:
+Guards limit the fast path to safer numerical and workload conditions:
 * NumPy's small matvec path rounds differently for a one-row batch than for the
   full target array.  Every evaluation batch is therefore padded to two rows
   when the caller supplied at least two targets, matching the reference loop's
-  arithmetic bit for bit.
+  arithmetic in the validated NumPy path.
 * If many targets lie far outside the cage grid (so the fallback would dominate),
-  the function skips the grid and does one exact full-batch scan instead.
+  the function skips the grid and scans the retained unique batch instead.
+* Nonfinite inputs and unsafe cell size/index arithmetic use the original full
+  batch, not quantized positions or clipped coordinates.
 
 The optional ``stats`` dict receives deterministic candidate/index counters and
 wall-clock phases (``index_build_s``, ``search_s``, ``total_s``) plus ``mode``
-(``spatial`` or ``full_scan``) for profiling.
+(``spatial``, ``full_scan``, ``delegated`` or ``empty``) for profiling.
+Candidate counts are logical unique rows, excluding the singleton padding.
 """
 import time
 
 import numpy as np
 
 DIVISIONS = 32
+# One cell for distance and one more for cell-boundary rounding.
+HALO = 2
 # Per-triangle cell span guard: a huge/skinny triangle spanning most of the grid
 # would otherwise spend more time enumerating empty cells than projecting points.
 SPAN_GUARD_CELLS = 4096
@@ -84,8 +89,31 @@ def _project(A, nz, P, best, best_k, BP, BN, k, pts, dense_triangles):
     _evaluate(A, nz, P, pts, (k,), best, best_k, BP, BN)
 
 
+
+def _delegate(A, N, P, stats, divisions, reason, t_start):
+    try:
+        from .cage_motion import _project_surface, project_surface
+    except ImportError:
+        from cage_motion import _project_surface, project_surface
+    kernel = project_surface if reason == "layout" else _project_surface
+    if stats is None:
+        return kernel(A, N[:, 0], P)
+    start = time.perf_counter()
+    points, normals = kernel(A, N[:, 0], P)
+    done = time.perf_counter()
+    stats.update(
+        triangles=len(A), points_total=len(P), points_unique=len(P),
+        divisions=divisions, mode="delegated", fallback_reason=reason,
+        occupied_cells=0, cell_entries=0, candidate_tests=len(A)*len(P),
+        fallback_points=0, fallback_tests=0, dense_triangles=len(A),
+        max_candidates_per_triangle=len(P), max_triangle_cells=0,
+        cell_size=0.0, index_build_s=start-t_start, search_s=done-start, total_s=done-t_start,
+        candidate_p50=len(P), candidate_p90=len(P), candidate_p99=len(P))
+    return points, normals
+
+
 def closest_cage_surface(A, N, P, divisions=DIVISIONS, stats=None):
-    """Return closest points and face normals on triangles A, byte-identical to the reference loop."""
+    """Return closest points and face normals, with the full batch as oracle."""
     if divisions < 1:
         raise ValueError("divisions must be >= 1")
     timing = stats is not None
@@ -94,23 +122,10 @@ def closest_cage_surface(A, N, P, divisions=DIVISIONS, stats=None):
     if not all(_row_major_xyz(a) for a in (A, N, P)):
         # Other dtypes/layouts can select a different BLAS kernel; delegate to the
         # original batch-preserving oracle rather than guessing its rounding.
-        try:
-            from .cage_motion import project_surface
-        except ImportError:
-            from cage_motion import project_surface
-        start = time.perf_counter() if timing else 0.0
-        points, normals = project_surface(A, N[:, 0], P)
-        if stats is not None:
-            done = time.perf_counter()
-            stats.update(
-                triangles=len(A), points_total=len(P), points_unique=len(P),
-                divisions=divisions, mode="delegated", occupied_cells=0,
-                cell_entries=0, candidate_tests=len(A)*len(P), fallback_points=0,
-                fallback_tests=0, dense_triangles=len(A), max_candidates_per_triangle=len(P),
-                max_triangle_cells=0, cell_size=0.0, index_build_s=0.0,
-                search_s=done-start, total_s=done-start, candidate_p50=len(P),
-                candidate_p90=len(P), candidate_p99=len(P))
-        return points, normals
+        return _delegate(A, N, P, stats, divisions, "layout", t_start)
+    if not np.isfinite(A).all() or not np.isfinite(P).all():
+        # A nonfinite row must not poison the grid for other, valid triangles.
+        return _delegate(A, N, P, stats, divisions, "nonfinite", t_start)
     nz = N[:, 0]/np.maximum(np.linalg.norm(N[:, 0], axis=1, keepdims=True), 1e-9)
     points_total = len(P)
     triangles = len(A)
@@ -134,6 +149,7 @@ def closest_cage_surface(A, N, P, divisions=DIVISIONS, stats=None):
         "max_triangle_cells": 0,
         "cell_size": 0.0,
         "mode": "",
+        "fallback_reason": None,
     }
     dense = []
     candidate_counts = [] if timing else None
@@ -141,8 +157,20 @@ def closest_cage_surface(A, N, P, divisions=DIVISIONS, stats=None):
     if triangles and unique_count:
         pad_single = points_total >= 2
         lo = A.reshape(-1, 3).min(0); hi = A.reshape(-1, 3).max(0)
-        cell_size = max(float((hi-lo).max())/divisions, 1e-6)
-        # Cheap upper bound on the fallback population: targets whose distance to
+        # Check the floating-point cell coordinates before converting to int64.
+        # Keep one bit of headroom for the padded bounds and use Python integers
+        # for the potentially much larger product of three cell spans.
+        with np.errstate(over="ignore", invalid="ignore"):
+            extent = float((hi-lo).max())
+            cell_size = max(extent/divisions, 1e-6) if divisions <= 2**62 else 0.
+            scaled = (targets-lo)/cell_size if 0. < cell_size < np.inf else None
+        max_coord = max(float(np.abs(lo).max()), float(np.abs(hi).max()),
+                        float(np.abs(targets).max()))
+        resolution_slack = (16*np.finfo(np.float64).eps)*max_coord
+        if (scaled is None or cell_size <= resolution_slack
+                or not np.all(np.abs(scaled) < 2.**62)):
+            return _delegate(A, N, P, stats, divisions, "unsafe_grid", t_start)
+        # Cheap lower bound on the fallback population: targets whose distance to
         # the cage bounding box already exceeds one cell.  If too many would need
         # the full scan, skip the grid and run one exact full-batch pass.
         outside = np.maximum(np.maximum(lo-targets, 0.0), targets-hi)
@@ -170,30 +198,31 @@ def closest_cage_surface(A, N, P, divisions=DIVISIONS, stats=None):
                 return np.floor((points-lo)/cell_size).astype(np.int64)
 
             point_grid = {}
-            point_cells = cells(targets)
+            point_cells = np.floor(scaled).astype(np.int64)
             for idx, cell in enumerate(map(tuple, point_cells.tolist())):
                 point_grid.setdefault(cell, []).append(idx)
             tlo = cells(A.min(1)); thi = cells(A.max(1))
             index_done = time.perf_counter() if timing else 0.0
+            pad = 2*HALO + 1
             for k in range(triangles):
-                x0, y0, z0 = tlo[k]; x1, y1, z1 = thi[k]
-                span = (x1-x0+3)*(y1-y0+3)*(z1-z0+3)
+                x0, y0, z0 = map(int, tlo[k]); x1, y1, z1 = map(int, thi[k])
+                span = (x1-x0+pad)*(y1-y0+pad)*(z1-z0+pad)
                 counters["max_triangle_cells"] = max(counters["max_triangle_cells"], int(span))
                 if span >= SPAN_GUARD_CELLS:
                     pts = np.arange(unique_count, dtype=np.int64)
                     dense.append(k)
                     counters["dense_triangles"] += 1
-                    if candidate_counts is not None:
-                        candidate_counts.append(len(pts))
                 else:
                     pts_list = []
-                    for x in range(x0-1, x1+2):
-                        for y in range(y0-1, y1+2):
-                            for z in range(z0-1, z1+2):
+                    for x in range(x0-HALO, x1+HALO+1):
+                        for y in range(y0-HALO, y1+HALO+1):
+                            for z in range(z0-HALO, z1+HALO+1):
                                 found = point_grid.get((x, y, z))
                                 if found:
                                     pts_list.extend(found)
                     if not pts_list:
+                        if candidate_counts is not None:
+                            candidate_counts.append(0)
                         continue
                     pts = np.asarray(pts_list, dtype=np.int64)
                 counters["candidate_tests"] += len(pts)

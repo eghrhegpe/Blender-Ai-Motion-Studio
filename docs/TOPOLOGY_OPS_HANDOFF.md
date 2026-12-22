@@ -22,7 +22,7 @@
 | `engine/check.py` | 读取 `stacks.json`；新增 `evaluated_meshes()` 与 `ray_hits()`（Möller–Trumbore 世界空间求交）；`expect.modifiers` 精确比较修改器类型顺序，`expect.rays` 逐束比较命中距离（空列表表示不命中）；逐步断言 `FILL`/`DELETE_FACE` 的 v/e/f 与 rim 选区变化。 |
 | `engine/export.py`、`engine/native_replay.py`、`studio.py` | 导出每步对象修改器栈到 `stacks.json`；原生回放复制文件清单与 draft-cache 校验纳入 `stacks.json`。 |
 | `engine/film.py`、`engine/lesson_ir.py`、`engine/timeline.py`、`engine/overlay.py` | `FILL` / `DELETE_FACE` 纳入 `NO_MORPH_OPS`；快照切换相位 `.48`；时间轴与提示键对齐。 |
-| `engine/cage_surface.py`（B 路重写） | `film.cage` 最近面投影：按原始字节去重（保留 `-0.0`/NaN payload）、均匀 32×32×32 分格、三角形 AABB 外扩一格候选、平局最小三角形索引、`SPAN_GUARD_CELLS=4096` 跨度退回全量；极端远目标自适应 `full_scan`；非 float64/F-order 输入委托 `project_surface`；提供候选分位/回退/占用格/耗时/峰值 `stats`。`engine/cage_motion.py::project_surface` 保留作 oracle。 |
+| `engine/cage_surface.py`（B 路重写） | `film.cage` 最近面投影：按原始字节去重（保留 `-0.0`/NaN payload）、均匀 32×32×32 分格、三角形 AABB 外扩两格（额外一格防止边界舍入漏候选）、平局最小三角形索引、`SPAN_GUARD_CELLS=4096` 跨度退回全量；极端远目标自适应 `full_scan`；非 float64/F-order 输入委托 `project_surface`；提供候选分位/回退/占用格/耗时/峰值 `stats`。`engine/cage_motion.py::project_surface` 保留作 oracle。 |
 | `engine/film.py`（B 路接线） | `cage(i)` 调用 `closest_cage_surface(A,N,P)`；保持修改器过渡与参考循环输出逐字节一致。 |
 | `scripts/calibrate_native_replay.py`（C 路新增） | 重复运行真实原生回放并按最近点匹配原始坐标，输出漂移分位数、离散不匹配、变换漂移与签名一致性；当前 `--runs 3` 标定 `TOLERANCE=5e-7 m`。 |
 | `scripts/intent_mutations.py`（C 路新增） | 对两门正式课构造真实几何错误变体（台灯 5、花器 5），先跑控制组再导出/校验，统计拒绝率、实际拦截层和失败原因。 |
@@ -152,7 +152,7 @@ blender -b --factory-startup --python-exit-code 1 --python build/offline-check-l
 
 1. **原语范围有限**：`FILL` 只支持单条闭合边界环生成一个 n-gon，不支持多条环/凹洞自动桥接；`DELETE_FACE` 只做 FACES_ONLY 删除；`MERGE_CENTER`、`BRIDGE` 未实现。当前足以解决台灯与花器，但复杂壳体/多环开口仍需后续扩展。
 2. **`expect.rays` 是几何意图断言，不是完整制造公差**：验证指定射线的开口/封闭/壁厚，不替代全局自相交或机械装配公差；`expect.modifiers` 只比较类型顺序，不比较参数，参数由确定性回放与网格尺寸/射线间接约束。
-3. **`cage_surface` 的极值边界**：真实课程数据与随机/退化/平局/跨度测试均逐字节一致且大幅提速；极端细长三角面（long_skinny 约 0.82×）和多尺度网格可能因候选剪枝/回退退化到接近 oracle。暂不换 BVH，先用 `stats` 监控候选分位与回退占比；若长期高位再评估分层结构。跨 Blender 导出的 `mesh.json` 行序或 llvmpipe PNG 像素存在既有非确定性，不能用 PNG SHA 当严格回归。
+3. **`cage_surface` 的极值边界**：已测真实课程与随机/退化/平局/跨度用例逐字节一致；后续复审发现一格边界舍入及极值溢出反例，已增加两格候选余量和原全批次回退，见性能文档；极端细长三角面（long_skinny 约 0.82×）和多尺度网格可能因候选剪枝/回退退化到接近 oracle。暂不换 BVH，先用 `stats` 监控候选分位与回退占比；若长期高位再评估分层结构。跨 Blender 导出的 `mesh.json` 行序或 llvmpipe PNG 像素存在既有非确定性，不能用 PNG SHA 当严格回归。
 4. **浮点容差标定只覆盖重复原生回放样本**：5e-7 m 来自 Blender 5.2.5 LTS cup/skirt 的 3 次重复（21,696 匹配点，15× headroom），不同 Blender 版本或新课程若出现更大原始漂移，需要重跑 `calibrate_native_replay.py` 并按相同离散精确/连续容差契约更新，不应整体放宽比较。
 5. **变异测试的层间遮蔽**：10 个正式课变异 100% 被拒绝，但 4 个变体先被 `size`/`center` 等外层契约拦下，未直接命中目标层；因此“拒绝率”是端到端保险丝指标，指定层能力仍需配合 `test_topology_ops.py`/`test_goblet_intent.py` 的隔离正反例看。自动生成第三/第四种花器建模法不在本轮范围。
 6. **发布验证范围**：已做真实 lamp/goblet build、pack、解压解码、Chromium 播放与独立 replay；尚未运行 `python3 run_tests.py --all`（含 `--browser` 合成 smoke、`--full`、`--share`、`--research`）与 Windows 实机浏览器验证。离线包为本地 `releases/` 产物，外部分发需另行授权；Windows 锁定/断电恢复仍只有单元故障注入测试。

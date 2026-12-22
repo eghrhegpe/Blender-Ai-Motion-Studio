@@ -49,6 +49,74 @@ def assert_matches(test, A, N, P, divisions=None):
 
 
 class CageSurfaceTest(unittest.TestCase):
+    def test_grid_cell_rounding_cannot_drop_closer_face(self):
+        lo, hi = -6.142908764913047, 38.633007783199865
+        p, t = 5.05107037211518, 6.4503177642437075
+        e = np.nextafter(t-p, np.inf)
+        A = np.array([[[t, 0, 0], [t, .2, 0], [t, 0, .2]],
+                      [[p, e, 0], [p+.2, e, 0], [p, e, .2]],
+                      [[lo, 4, 0], [lo, 4.2, 0], [lo, 4, .2]],
+                      [[hi, 4, 0], [hi, 4.2, 0], [hi, 4, .2]]])
+        N = np.repeat(np.array([[-1., 0, 0], [0, -1, 0], [1, 0, 0], [1, 0, 0]])[:, None, :], 3, axis=1)
+        P = np.array([[p, 0, 0], [p, 0, .1]])
+        assert_matches(self, A, N, P)
+
+    def test_candidate_percentile_counts_dense_and_empty_once(self):
+        A = np.array([[[0., 0, 0], [32, 32, 0], [0, 0, 32]],
+                      [[0., 0, 0], [.4, 0, 0], [0, .4, 0]],
+                      [[31., 31, 31], [31.4, 31, 31], [31, 31.4, 31]]])
+        N = np.tile([0., 0, 1], (3, 3, 1))
+        P = np.array([[.2, .2, .1], *[[20+i*.01, 20, 20] for i in range(9)]])
+        stats = {}
+        closest_cage_surface(A, N, P, stats=stats)
+        self.assertEqual(stats["mode"], "spatial")
+        self.assertEqual(stats["dense_triangles"], 1)
+        self.assertEqual(stats["candidate_tests"], 11)
+        self.assertEqual(stats["candidate_p50"], 1)
+        self.assertEqual(stats["candidate_p90"], 10)
+
+    def test_nonfinite_surface_does_not_hide_valid_projection(self):
+        A = np.array([[[0., 0, 0], [1, 0, 0], [0, 1, 0]],
+                      [[np.nan, 1, 1], [np.nan, 2, 1], [np.nan, 1, 2]]])
+        N = np.tile([0., 0, 1], (2, 3, 1))
+        P = np.array([[.3, .2, .12], [.2, .1, .1]])
+        assert_matches(self, A, N, P)
+
+    def test_finite_cell_extent_overflow_keeps_the_local_triangle(self):
+        A = np.array([[[-1e308, 0, 0], [-1e308, 1, 0], [-1e308, 0, 1]],
+                      [[1e308, 0, 0], [1e308, 1, 0], [1e308, 0, 1]]])
+        N = np.repeat(np.array([[-1., 0, 0], [1., 0, 0]])[:, None, :], 3, axis=1)
+        P = np.array([[1e308, .2, .3], [1e308, 1., 0.]])
+        assert_matches(self, A, N, P)
+
+    def test_coarse_coordinate_spacing_uses_legacy_projection(self):
+        x = 1e15
+        A = np.array([[[x, 0, 0], [x+1, 0, 0], [x, 1, 0]]])
+        N = np.tile([0., 0, 1], (1, 3, 1))
+        P = np.array([[x+.25, .25, .1], [x+.5, .25, .3]])
+        stats = {}
+        actual = closest_cage_surface(A, N, P, stats=stats)
+        expected = reference_cage_surface(A, N, P)
+        for got, old in zip(actual, expected):
+            self.assertEqual(got.tobytes(), old.tobytes())
+        self.assertEqual(stats["fallback_reason"], "unsafe_grid")
+
+    def test_finite_far_minority_never_casts_unrepresentable_cell_index(self):
+        A = np.array([[[0., 0, 0], [1, 0, 0], [0, 1, 0]]])
+        N = np.tile([0., 0, 1], (1, 3, 1))
+        P = np.array([[.3, .2, .12], [1e30, .1, .1]])
+        stats = {}
+        with np.errstate(invalid="raise"):
+            expected = reference_cage_surface(A, N, P)
+            actual = closest_cage_surface(A, N, P, stats=stats)
+        for got, old in zip(actual, expected):
+            self.assertEqual(got.tobytes(), old.tobytes())
+        self.assertEqual(stats["mode"], "delegated")
+        self.assertEqual(stats["fallback_reason"], "unsafe_grid")
+        closest_cage_surface(A, N, P[:1], stats=stats)
+        self.assertEqual(stats["mode"], "spatial")
+        self.assertIsNone(stats["fallback_reason"])
+
     def test_matches_reference_bytes_and_is_chunk_independent(self):
         rng = np.random.default_rng(7)
         count = 25

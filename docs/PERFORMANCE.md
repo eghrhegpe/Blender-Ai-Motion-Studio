@@ -373,7 +373,7 @@ python tests/test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 
   - 分格统计：花器最大对索引构建 6.8 ms、候选测试 324,823 次（占 `T·U=20,492,800` 的 1.6%）、每三角形候选 p50=8 / p90=96 / max=163、回退 0、跨度退回 0、占用网格 1498 个；峰值内存由 `tracemalloc` 计 1.97 MB → 2.87 MB（索引与唯一目标常驻）。
   - 极端场景：均匀面片 5.08×；密集团簇（目标离笼较远）自适应全批 0.305→0.309 s；细长三角面/多尺度/回退场景与参考一致，耗时与旧参考相当（约 0.97–0.89×，因候选几乎无剪枝或回退主导）；跨度保护极小样本仍正确退回全量。
 - **端到端回归**：在 508daae 基线与 B 工作区各自全新构建 `lamp` / `goblet` / `goblet_cavity` preview，三课 `.camera-track.npy` 逐字节完全一致（maxdiff=0，分别 73,784 / 58,808 / 75,512 字节）；`geometry-check` 5.33→2.73 s、3.99→2.69 s、2.69→2.20 s。Blender 原生导出的 `mesh.json` 行顺序与 llvmpipe 预览 PNG 像素存在既有非确定性，因此不以它们做字节基线；以参考循环输出、相机轨迹和几何测试为准。
-- **复验**：`python3 -m unittest test_cage_surface test_cage_motion`；`python3 bench_cage_surface.py --trials 2 --json build/cage-bench.json`；`python3 run_tests.py --strict --keep-going`。下一步暂不引入 BVH，先用 `stats`（候选分位、回退点、跨度网格数、索引/搜索耗时）监控真实课程；若出现候选数长期高位或回退占比 >25% 的课程，再评估分层结构。
+- **复验**：`python3 -m unittest tests.test_cage_surface tests.test_cage_motion`；`python3 bench_cage_surface.py --trials 2 --json build/cage-bench.json`；`python3 run_tests.py --strict --keep-going`。下一步暂不引入 BVH，先用 `stats`（候选分位、回退点、跨度网格数、索引/搜索耗时）监控真实课程；若出现候选数长期高位或回退占比 >25% 的课程，再评估分层结构。
 
 ### 6.8 第五轮 C 路：选区索引解耦与跨快照复用
 
@@ -465,10 +465,14 @@ python studio.py build skirt
 
 复测用两个独立检出，在同一冻结输出目录串行运行各自的 `engine/render.py skirt.json`，设置 `MOTION_STUDIO_RUN_TRACK=read`、`MOTION_STUDIO_RENDER_STATS=1`。每轮单独保留日志、`lesson.mp4` 和 `silent.mp4`，用 `cmp` 对照，避免第二轮覆盖第一轮。
 
-### 分格投影复核：先保留参考路径
+### 分格投影复核：由暂缓到带护栏上线
 
 同一 Blender 4.3.2 / NumPy 2.5.4 云端环境，固定灯、FILL 花器、裙课的十个修改器过渡，对去重全扫描与实验分格做单线程 A/B/B/A 比较。实际样本的投影点和法线逐字节一致。最大花器实体化局部约 3.37 → 0.48 秒，台灯倒角约 1.68 → 0.44 秒；这些是冷投影，不是整课加速。
 
-但合成反例已证实：NumPy 的矩阵向量乘法随数据类型、布局和批次变化，可能使近等距面选到另一条法线；实验分格甚至在默认 32 格时也出现过。生产路径不启用分格。不要以新候选作为旧输出的验收真值；以原全批次 `_project_surface` 作参照，运行 `python -m unittest test_cage_motion test_cage_surface`。跨 Windows/BLAS 尚未复测。
+但合成反例已证实：NumPy 的矩阵向量乘法随数据类型、布局和批次变化，可能使近等距面选到另一条法线；实验分格甚至在默认 32 格时也出现过。该轮暂缓分格（f97042a），之后 B 路提交 7944345 处理了两行批次补齐、布局回退和跨度保护，并已接入 `film.cage`。不要以新候选作为旧输出的验收真值；以原全批次 `_project_surface` 作参照，运行 `python -m unittest tests.test_cage_motion tests.test_cage_surface`。跨 Windows/BLAS 尚未由本轮独立复测。
 
-本轮在现有主线另行确证了单目标去重、float32 和列优先布局的变化，因此生产去重仅限原生 float64 行优先 XYZ（含普通跨列步幅）且至少两个唯一查询；其他输入直接保留原批次。本机对上述十个实际修改器快照，去重路径与未去重参考的完整投影点、法线也均逐字节一致。
+f97042a 另行确证了单目标去重、float32 和列优先布局的变化，因此该版本的去重路径仅限原生 float64 行优先 XYZ（含普通跨列步幅）且至少两个唯一查询；其他输入直接保留原批次。本机对上述十个实际修改器快照，去重路径与未去重参考的完整投影点、法线也均逐字节一致。
+
+后续独立复审在普通尺度下构造两片近等距候选面：格号舍入可把实际更近的一片移出一格候选邻域，产生错误位置和法线。另有混合非有限坐标、有限跨度溢出、极远点的索引越界反例。现已把候选 AABB 扩至两格，保留一格距离的全扫回退，并检查索引安全与坐标分辨率；有疑问的输入保留原全批次计算。此外按三角面统计逻辑候选数量（含零候选，密集面不重复计数），不会将单行补齐当作实际逻辑目标。
+
+Linux Blender 4.3.2 / NumPy 2.5.4 同一冻结快照单线程复验：十个台灯、FILL 花器、裙课过渡仍与未去重全扫的投影点及法线逐字节一致；新增护栏前后 A/B/B/A 的每课冷投影中位数之和分别为 0.549→0.613 s、0.724→0.857 s、0.222→0.263 s（单组本机测量，不代表整课耗时）。独立复核 600 组近边界及 100 组混合布局合成测试也一致；花器两张实际过渡 RGB 帧一致。近边界修正的开销可接受，现有几何缓存已经把单阶段冷成本压低，不再增加跨阶段持久投影缓存。Windows/其他 BLAS 尚需单独运行差分。
