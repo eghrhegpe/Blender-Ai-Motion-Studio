@@ -10,6 +10,7 @@ on:
     branches: [master]
     paths:
       - ".github/workflows/warm-course-cache.yml"
+      - ".github/workflows/ci.yml"
       - "pyproject.toml"
   workflow_dispatch:
 

@@ -195,6 +195,11 @@ class ReceiptAndReleaseTest(unittest.TestCase):
         self.assertIn("cache: \"pip\"", workflow)
         self.assertIn("fonts-noto-cjk-20220127-v1", warm)
         self.assertIn("apt-get download fonts-noto-cjk", warm)
+        ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertIn("fonts-noto-cjk-20220127-v1", ci)
+        self.assertIn("motion-studio-fonts", ci)
+        self.assertIn("using cached Noto CJK fonts", ci)
+        self.assertNotIn("sudo apt-get update -qq\nsudo apt-get install", ci)
 
     def test_legacy_receipt_without_identity_is_not_idempotent(self):
         result = self.run_cli("compare", "--identity", str(self.identity_path),
