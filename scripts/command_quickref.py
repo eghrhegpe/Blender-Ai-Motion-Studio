@@ -71,7 +71,7 @@ def render_markdown(examples=None, root=ROOT, extra=()):
         "- 每步必需 `cmd`、`title`；可选 `object`、`hints`（条数=按键行）、`narration`、`view`（`[方位角,俯角]`）、`expect`。",
         "- `near` 为局部包围盒归一化 `[-1,1]`（最小/居中/最大=-1/0/1）；`VERT`/`EDGE`/`FACE` 可写数组做 Shift 加选。",
         "- 编辑命令夹在 `TAB`/`EXIT` 间；`G/S/R/TOP/FRONT/MAT/MATNEW/MATCOLOR/PIVOT` 两用，其余看模式列。",
-        "- 顶层可选：`cursor`、`materials`（≤8×`{name,color}`）、`colors`、`view`、`hero`、`color`、`material`（satin/glaze/fabric）、`number`、`subtitle`/`closing`/`summary`。",
+        "- 顶层可选：`cursor`、`materials`（≤8×`{name,color,roughness?,metallic?}`）、`colors`、`view`、`hero`、`color`、`material`（satin/glaze/fabric）、`number`、`subtitle`/`closing`/`summary`。",
         "- 章节 `expect` 按物体名校验：`size/center/tol(0.01)/frame/symmetric(0.005)/waist/notch/modifiers/rays/topology/form`；旋转件用 `frame` 或世界轴包围盒；`CYL vertices` 多边形也按世界轴。字段表见 [COMMANDS.md](COMMANDS.md)。",
         "- `catalog-entry.json`：`category` 取类别 id；`status` 为 formal/baseline/experiment；`hidden:true` 不公开展示。",
         "",

@@ -51,6 +51,8 @@ materials=L.get('materials',[])
 if len(materials)>8:raise ValueError('At most 8 materials')
 for m in materials:
  if not m.get('name') or not (isinstance(m.get('color'),list) and len(m['color'])==3):raise ValueError('Each material needs a name and color[r,g,b]')
+ for k in ('roughness','metallic'):
+  if k in m and (isinstance(m[k],bool) or not isinstance(m[k],(int,float)) or not math.isfinite(m[k]) or not 0<=m[k]<=1):raise ValueError('Material '+k+' must be in [0,1]')
 def compile_step(row,r):
  if not isinstance(row,dict):
   raise ValueError('each step must be an object')
@@ -262,15 +264,21 @@ def compile_step(row,r):
   slot=int(args[0]);name=materials[slot]['name']
   keys=['材质属性',name,'指定']
   hints=hints or ['打开材质属性','选「'+name+'」材质槽','点「指定」']
- elif op in ('MATNEW','MATCOLOR'):
+ elif op in ('MATNEW','MATCOLOR','MATPROP'):
   if len(args)!=1 or not args[0].isdigit() or int(args[0])>=len(materials):raise ValueError('invalid command or arguments: '+cmd)
   slot=int(args[0]);name=materials[slot]['name']
-  hexcode='#%02X%02X%02X'%tuple(round(max(0,min(1,c))*255) for c in materials[slot]['color'])
   args=[str(slot)]
-  if op=='MATNEW':
+  if op=='MATPROP':
+   m=materials[slot]
+   if 'roughness' not in m or 'metallic' not in m:raise ValueError('MATPROP needs materials[slot].roughness and metallic')
+   rough=f'{float(m["roughness"]):g}';metal=f'{float(m["metallic"]):g}'
+   keys=['粗糙度',rough,'金属度',metal,'确认']
+   hints=hints or ['点「粗糙度」数值框','输入 '+rough,'点「金属度」数值框','输入 '+metal,'确认']
+  elif op=='MATNEW':
    keys=['材质属性','新建',name]
    hints=hints or ['打开材质属性','点「新建」','把材质命名为「'+name+'」']
   else:
+   hexcode='#%02X%02X%02X'%tuple(round(max(0,min(1,c))*255) for c in materials[slot]['color'])
    keys=['基础色',hexcode,'确认']
    hints=hints or ['点「基础色」色块','十六进制输入 '+hexcode,'确认']
  elif op=='PICK':
@@ -328,7 +336,7 @@ def compile_step(row,r):
  if view is None and op in ('TOP','FRONT'):view=[0,90] if op=='TOP' else [0,0]
  return dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=title,op=op,args=args,hints=hints,narration=narration,linked=linked,name=row.get('object',''),chapter=r,view=view)
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
- "ARRAY":3.2,"PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"PICK":2.4,"WIRE":3.2,
+ "ARRAY":3.2,"PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"MATPROP":3.2,"PICK":2.4,"WIRE":3.2,
  "TS":2.8,"CREASE":2.8,"PG":3.4,"RING":2.6,"FLOOP":2.6,"FADD":2.6,"DUPE":2.8,"SEP":3.8,
  "SUBLEVEL":2.4,"BEVMOD":3.2,"LINKMAT":2.6,"DEL":2.6,"FILL":2.8,"DELETE_FACE":2.8,"BRIDGE":2.8,"PIVOT":2.4,"BEND":3.0,"MODAPPLY":2.8}.get(op,2)
 def number(v):return not isinstance(v,bool) and isinstance(v,(int,float)) and math.isfinite(v)
@@ -434,7 +442,7 @@ for i,st in enumerate(S):
  if st['op']=='CRAD' and (i==0 or S[i-1]['op']!='CIRC'):
   raise ValueError(f"CRAD needs CIRC immediately before it (step {i+1}: {st['title']})")
 editing=False
-free=('G','S','R','TOP','FRONT','MAT','MATNEW','MATCOLOR','PICK','WIRE','SOLID','SUBLEVEL','BEVMOD','LINKMAT','PIVOT','BEND','MODAPPLY')
+free=('G','S','R','TOP','FRONT','MAT','MATNEW','MATCOLOR','MATPROP','PICK','WIRE','SOLID','SUBLEVEL','BEVMOD','LINKMAT','PIVOT','BEND','MODAPPLY')
 for i,step in enumerate(S):
  op=step['op']
  # TAB..EXIT 成对；G/S/R 两种模式都可用（裙课的编辑模式子集缩放）；TOP/FRONT 只切视角

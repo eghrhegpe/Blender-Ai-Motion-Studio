@@ -36,6 +36,7 @@ SYNTHETIC_STEPS = {
     "ARRAY": {"cmd": "ARRAY X 2 1", "title": "ARRAY"},
     "MATNEW": {"cmd": "MATNEW 1", "title": "MATNEW"},
     "MATCOLOR": {"cmd": "MATCOLOR 1", "title": "MATCOLOR"},
+    "MATPROP": {"cmd": "MATPROP 1", "title": "MATPROP"},
 }
 DEFAULT_PROBES = {
     "BEVEL": (["ADD", "TAB", "ALL", "BEVEL", "EXIT"], ["0.06", "3"]),
@@ -67,7 +68,7 @@ def compile_args(steps):
     """Compile one probe course through engine/scene.py in-process; None when rejected."""
     data = {
         "title": "probe",
-        "materials": [{"name": f"m{i}", "color": [1, 0, 0]} for i in range(8)],
+        "materials": [{"name": f"m{i}", "color": [1, 0, 0], "roughness": 0.5, "metallic": 0} for i in range(8)],
         "chapters": [{"title": "probe", "steps": steps}],
     }
     with tempfile.TemporaryDirectory(prefix="catalog-drift-") as tmp:

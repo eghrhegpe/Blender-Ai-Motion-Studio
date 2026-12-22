@@ -179,6 +179,18 @@ def shot(t):
    tx(194,608,hexcode if active>=1 else '#......',20,paper)
    box(42,656,322,44,'#37699d' if active==2 else '#373a41',6)
    tx(58,678,'确认  '+hexcode,20,paper)
+ if op=='MATPROP' and 0<=active<5:
+  k=int(st['args'][0]);m=L['materials'][k]
+  rough=f'{float(m["roughness"]):g}';metal=f'{float(m["metallic"]):g}'
+  box(30,532,346,230,'#1b1d21',9)
+  tx(48,564,'材质 · '+m['name'],19)
+  for j,(label,value) in enumerate([('粗糙度',rough),('金属度',metal)]):
+   y=594+54*j
+   tx(48,y+19,label,18,dim)
+   box(150,y,170,38,'#37699d' if active in (2*j,2*j+1) else '#373a41',6)
+   tx(164,y+19,value,20,paper)
+  box(42,702,322,44,'#37699d' if active==4 else '#373a41',6)
+  tx(58,724,'确认  粗糙度 '+rough+' / 金属度 '+metal,18,paper)
  if op=='CHECKER' and 0<=active<2:
   box(300,150,430,96 if active==0 else 170,'#1b1d21',9)
   tx(318,176,'搜索',17,dim)

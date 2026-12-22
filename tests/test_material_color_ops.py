@@ -1,5 +1,5 @@
 # test-suite: unit
-"""材质配色命令组 MATNEW / MATCOLOR：编译、十六进制派生与模式约束。"""
+"""材质配色命令组 MATNEW / MATCOLOR / MATPROP：编译、十六进制/数值派生与模式约束。"""
 import copy
 import json
 import runpy
@@ -15,8 +15,8 @@ BASE = {
     "color": [0.86, 0.7, 0.5],
     "materials": [
         {"name": "未指定", "color": [0.12, 0.17, 0.28]},
-        {"name": "M_Skirt_Navy", "color": [0.149, 0.204, 0.318]},
-        {"name": "M_Skirt_White", "color": [0.91, 0.929, 0.961]},
+        {"name": "M_Skirt_Navy", "color": [0.149, 0.204, 0.318], "roughness": 0.75, "metallic": 0},
+        {"name": "M_Skirt_White", "color": [0.91, 0.929, 0.961], "roughness": 0.7, "metallic": 0},
     ],
     "chapters": [{"title": "probe", "steps": [{"cmd": "ADD", "title": "a"}]}],
 }
@@ -50,20 +50,24 @@ class MaterialColorOpsTest(unittest.TestCase):
             {"cmd": "MATNEW 1", "title": "新建材质"},
             {"cmd": "MATCOLOR 1", "title": "设基础色"},
             {"cmd": "MATCOLOR 2", "title": "设白色"},
+            {"cmd": "MATPROP 1", "title": "设质感"},
             {"cmd": "MAT 1", "title": "指定"},
         ]
         S = compile_steps(steps)
-        self.assertEqual([s["op"] for s in S], ["ADD", "MATNEW", "MATCOLOR", "MATCOLOR", "MAT"])
+        self.assertEqual([s["op"] for s in S], ["ADD", "MATNEW", "MATCOLOR", "MATCOLOR", "MATPROP", "MAT"])
         self.assertEqual(S[1]["keys"], "材质属性 → 新建 → M_Skirt_Navy")
         self.assertEqual(S[1]["hints"], ["打开材质属性", "点「新建」", "把材质命名为「M_Skirt_Navy」"])
         self.assertEqual(S[2]["keys"], "基础色 → #263451 → 确认")
         self.assertEqual(S[2]["hints"], ["点「基础色」色块", "十六进制输入 #263451", "确认"])
         self.assertEqual(S[3]["keys"], "基础色 → #E8EDF5 → 确认")
         self.assertEqual(S[2]["args"], ["1"])
+        self.assertEqual(S[4]["keys"], "粗糙度 → 0.75 → 金属度 → 0 → 确认")
+        self.assertEqual(S[4]["hints"], ["点「粗糙度」数值框", "输入 0.75", "点「金属度」数值框", "输入 0", "确认"])
+        self.assertEqual(S[4]["args"], ["1"])
         self.assertFalse(S[1]["in_edit"])
 
     def test_slot_validation_rejects_bad_indices_and_missing_materials(self):
-        for cmd in ("MATNEW", "MATCOLOR"):
+        for cmd in ("MATNEW", "MATCOLOR", "MATPROP"):
             for suffix in ("", " 9", " x", " 1.5", " 1 2"):
                 with self.subTest(cmd=cmd, suffix=suffix):
                     out = compile_steps([{"cmd": "ADD", "title": "a"}, {"cmd": cmd + suffix, "title": "t"}])
@@ -74,7 +78,7 @@ class MaterialColorOpsTest(unittest.TestCase):
                 self.assertIsInstance(out, str)
 
     def test_both_modes_allow_new_and_color(self):
-        for cmd in ("MATNEW 1", "MATCOLOR 1", "MAT 1"):
+        for cmd in ("MATNEW 1", "MATCOLOR 1", "MATPROP 1", "MAT 1"):
             with self.subTest(cmd=cmd):
                 object_out = compile_steps([{"cmd": "ADD", "title": "a"}, {"cmd": cmd, "title": "t"}])
                 edit_out = compile_steps([
@@ -88,6 +92,20 @@ class MaterialColorOpsTest(unittest.TestCase):
                 self.assertNotIsInstance(edit_out, str)
                 self.assertEqual(edit_out[3]["op"], cmd.split()[0])
                 self.assertTrue(edit_out[3]["in_edit"])
+
+    def test_matprop_needs_roughness_and_metallic_and_validates_range(self):
+        missing = [{"name": "未指定", "color": [0.1, 0.1, 0.1]},
+                   {"name": "M_OnlyColor", "color": [0.5, 0.5, 0.5]}]
+        out = compile_steps([{"cmd": "ADD", "title": "a"}, {"cmd": "MATPROP 1", "title": "t"}], materials=missing)
+        self.assertIsInstance(out, str)
+        self.assertIn("MATPROP needs", out)
+        for bad in (-0.1, 1.1, True, "0.5"):
+            mats = [{"name": "未指定", "color": [0.1, 0.1, 0.1]},
+                    {"name": "M", "color": [0.5, 0.5, 0.5], "roughness": bad, "metallic": 0}]
+            with self.subTest(bad=bad):
+                out = compile_steps([{"cmd": "ADD", "title": "a"}], materials=mats)
+                self.assertIsInstance(out, str)
+                self.assertIn("roughness", out)
 
     def test_custom_hints_keep_cue_count(self):
         out = compile_steps([
