@@ -314,6 +314,22 @@ html[data-study-mode="practice"] #phaseRail{display:flex;gap:10px;overflow-x:aut
  aside{margin:10px 0 4px;padding-bottom:4px}aside button{height:34px;min-width:48px;padding:6px 9px}
  footer{display:none}
  .bar{min-height:44px;padding-block:4px}
+ /* Short practice workbench: keep the completed step, experiment and contract inside one view. */
+ html[data-study-mode="practice"] .pair{height:max(470px,calc(100vh - 110px))}
+ html[data-study-mode="practice"] #practiceWorkbench{gap:6px;padding:12px 16px}
+ html[data-study-mode="practice"] #phaseRail{gap:8px;margin-top:6px;padding-bottom:2px}
+ .phase-card{flex:1 0 168px;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;padding:4px 8px}
+ .phase-card canvas{grid-row:1/3;width:40px;height:30px}
+ .phase-card small{display:none}
+ .phase-card strong{font-size:.8rem}
+ .wb-head{gap:4px}.wb-title{font-size:1.28rem}.wb-narration{font-size:.84rem;line-height:1.5}
+ .wb-block{gap:5px;padding-top:8px}.wb-compare{gap:4px 10px}
+ .wb-compare-hint{display:none}
+ #practiceWorkbench .practice-actions button,#wbLabReset,#wbVerifyChapter{padding:6px 11px;font-size:.86rem}
+ .delta-list li{padding:3px 7px}
+ #practiceWorkbench.done .wb-head{gap:2px}
+ #practiceWorkbench.done .wb-narration,#practiceWorkbench.done #practicePrompt,
+ #practiceWorkbench.done #practiceHint{display:none}
  html[data-view-layout="both"] .pair{width:min(100%,calc((100vh - 238px) * 2.9 + var(--layout-pair-gap,16px)))}
  html[data-view-layout="demo"] .pair,html[data-view-layout="model"] .pair{width:min(100%,calc((100vh - 238px) * 1.7778))}
 }

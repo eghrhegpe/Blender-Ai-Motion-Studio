@@ -38,6 +38,11 @@ class ScreenDedupeTests(unittest.TestCase):
         self.assertIn('calc((100vh - 238px) * 2.9', self.css)
         self.assertIn('width:min(100%,calc((100vh - 238px) * 1.7778))', self.css)
         self.assertIn('footer{display:none}', self.css)
+        # Completed practice collapses narration/prompt/hint so experiment + contract stay in view.
+        self.assertIn('#practiceWorkbench.done .wb-narration,#practiceWorkbench.done #practicePrompt', self.css)
+        self.assertIn('.wb-compare-hint{display:none}', self.css)
+        self.assertIn('height:max(470px,calc(100vh - 110px))', self.css)
+        self.assertIn('.phase-card small{display:none}', self.css)
 
     def test_header_does_not_repeat_hud_step_count_title_or_time(self):
         self.assertIn("$('clock').textContent='F '+String(f).padStart(5,'0')", self.js)
