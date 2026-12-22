@@ -31,12 +31,15 @@ def generate(course, script):
                     str(course), "--out", str(script)], check=True, timeout=15)
 
 
-# Blender 的 bmesh.ops.subdivide_edges(use_grid_fill=True) 在不同进程里会产生 1 ULP
-# （约 1e-8）的 float32 坐标抖动。旧实现先把坐标 round(..., 5) 再按 Counter 精确比较，
-# 落在十进制舍入边界上的顶点会在两次运行间翻到相邻刻度（如 skirt 的 y=-0.068755）。
-# 这里保留原始坐标并做 5e-6 m 容差的多重集匹配：既吸收 ULP 噪声，又比原来的 1e-5
-# 刻度更细，真实几何漂移仍会失败。
-TOLERANCE = 5e-6
+# Blender 的 bmesh.ops.subdivide_edges(use_grid_fill=True) 在不同进程里会产生
+# float32 坐标抖动；旧实现先把坐标 round(..., 5) 再按 Counter 精确比较，落在十进制
+# 舍入边界上的顶点会在两次运行间翻到相邻刻度（如 skirt 的 y=-0.068755）。
+# TOLERANCE 不按导出后的 1e-5 猜：由 scripts/calibrate_native_replay.py 对 cup/skirt
+# 重复原生回放匹配原始坐标标定。3 次重复 × 2 门课（4 组两两对比，共 21,696 个匹配
+# 点）中最大坐标漂移 3.332e-8 m（skirt p99 3.332e-8；cup 两次对比均为 0），目标点最大
+# 4.91e-9，变换为 0，离散拓扑/选择/修改器栈/签名全部一致。
+# 5e-7 m 是实测最大值的约 15 倍，同时比旧 5e-6 紧 10 倍。
+TOLERANCE = 5e-7
 
 
 def point(co):
@@ -44,8 +47,18 @@ def point(co):
 
 
 def same(left, right):
-    """Structural equality where point coordinates may differ within TOLERANCE."""
+    """Structural equality: discrete fields exact, continuous coordinates tolerant."""
     if left == right:
+        return True
+    if type(left) is dict and type(right) is dict:
+        if left.keys() != right.keys():
+            return False
+        for key in left:
+            if key == "discrete":
+                if left[key] != right[key]:
+                    return False
+            elif not same(left[key], right[key]):
+                return False
         return True
     if (isinstance(left, (int, float)) and not isinstance(left, bool)
             and isinstance(right, (int, float)) and not isinstance(right, bool)):
@@ -196,19 +209,60 @@ def _match_group(left, right, kind):
     return sum(left_only.values()) < sum(left.values()) and match(left, right)
 
 
+def topology_record(record):
+    """Split a topology record into exact discrete invariants and tolerant coordinates.
+
+    Blender evaluates modifier stacks in a different vertex order run to run, so raw
+    index numbers cannot be compared directly.  Counts, face/edge degree profiles,
+    connected components, selection multiplicities and mode are exact; coordinate
+    multisets (vertices, edges, faces, selections, target) use TOLERANCE.
+    """
+    if record is None:
+        return None
+    verts = list(map(point, record["v"]))
+    edges = [tuple(sorted(verts[i] for i in seq)) for seq in record["e"]]
+    faces = [tuple(sorted(verts[i] for i in seq)) for seq in record["f"]]
+    selections = tuple(Counter(seq[i] for i in indexes)
+                       for seq, indexes in zip((verts, edges, faces), record["sel"]))
+    n = len(verts)
+    parent = list(range(n))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    degree = Counter()
+    used = set()
+    for a, b in record["e"]:
+        union(a, b)
+        degree[a] += 1
+        degree[b] += 1
+        used.update((a, b))
+    for seq in record["f"]:
+        used.update(seq)
+    components = len({find(i) for i in used}) if used else 0
+    face_degrees = tuple(sorted(Counter(len(seq) for seq in record["f"]).items()))
+    edge_degrees = tuple(sorted(Counter(degree[i] for i in used).items()))
+    selection_counts = tuple(len(seq) for seq in record["sel"])
+    discrete = (
+        record["mode"], n, len(edges), len(faces), len(record.get("triangles", ())),
+        face_degrees, edge_degrees, components, selection_counts,
+    )
+    target = tuple(point(record["target"])) if record.get("target") is not None else None
+    continuous = (Counter(verts), Counter(edges), Counter(faces), selections, target)
+    return {"discrete": discrete, "continuous": continuous}
+
+
 def signature(directory):
     def read(name):
         return json.loads((directory / name).read_text(encoding="utf-8"))
-
-    def topology(record):
-        if record is None:
-            return None
-        verts = list(map(point, record["v"]))
-        edges, faces = ([tuple(sorted(verts[i] for i in seq)) for seq in record[key]]
-                        for key in ("e", "f"))
-        selections = tuple(Counter(seq[i] for i in indexes)
-                           for seq, indexes in zip((verts, edges, faces), record["sel"]))
-        return record["mode"], Counter(verts), Counter(edges), Counter(faces), selections
 
     meshes, snapshots = read("mesh.json")
     wire = read("wire.json")
@@ -222,13 +276,20 @@ def signature(directory):
         actual_faces = Counter(tuple(sorted(coords)) for coords in polys.values())
         actual_edges = Counter(tuple(sorted(verts[i] for i in seq)) for seq in edges)
         materials = Counter(row[6] for row in meshes[key])
-        states[key] = Counter(verts), actual_edges, actual_faces, materials
+        states[key] = {
+            "discrete": (len(verts), len(edges), len(triangles), len(polys),
+                          tuple(sorted(Counter(len(vs) for vs in polys.values()).items())),
+                          tuple(sorted(materials.items()))),
+            "continuous": (Counter(verts), actual_edges, actual_faces),
+        }
     mesh_steps = [[(name, point(loc), point(rot), point(scale), states[key])
                    for key, loc, rot, scale, name in frame] for frame in snapshots]
-    return [topology(r) for r in read("topology.json")], mesh_steps
+    stacks = {"discrete": read("stacks.json"), "continuous": ()}
+    return [topology_record(r) for r in read("topology.json")], mesh_steps, stacks
 
 
 def assert_match(left, right, what):
+    assert len(left) == len(right), what
     for a, b in zip(left, right):
         assert len(a) == len(b), what
         for step, (x, y) in enumerate(zip(a, b), 1):

@@ -46,7 +46,8 @@ GATES = (
                     "tests.test_course_library", "tests.test_toolchain", "tests.test_run_tests",
                     "tests.test_camera_track", "tests.test_native_signature", "tests.test_web_track",
                     "tests.test_render_feed", "tests.test_course_lock", "tests.test_geometry_pool",
-                    "tests.test_snapshot_rows", "tests.test_cage_motion", "tests.test_cage_surface"]),
+                    "tests.test_snapshot_rows", "tests.test_cage_motion", "tests.test_cage_surface",
+                    "tests.test_intent_mutations", "tests.test_native_calibration"]),
     ("test_edits.py", [sys.executable, "tests/test_edits.py"]),
     ("test_topology_ops.py", [sys.executable, "tests/test_topology_ops.py"]),
     ("test_primitives_stress.py", [sys.executable, "tests/test_primitives_stress.py"]),
@@ -54,6 +55,8 @@ GATES = (
     ("test_native_replay.py", [sys.executable, "tests/test_native_replay.py"]),
     ("test_bow_intent.py", [sys.executable, "tests/test_bow_intent.py"]),
     ("test_goblet_intent.py", [sys.executable, "tests/test_goblet_intent.py"]),
+    ("test_goblet_mutations.py", [sys.executable, "tests/test_goblet_mutations.py"]),
+    ("test_goblet_variants.py", [sys.executable, "tests/test_goblet_variants.py"]),
     ("test_course.py", [sys.executable, "tests/test_course.py"]),
 )
 

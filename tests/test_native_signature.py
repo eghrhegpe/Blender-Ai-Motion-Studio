@@ -11,6 +11,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import json
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -110,6 +111,67 @@ class TolerantSignatureTests(unittest.TestCase):
         q1, q2 = nr.point(FLIP_B), nr.point((0.1, 0.2, 0.3))
         self.assertTrue(nr.same(Counter([(p1, p2)]), Counter([(q2, q1)])))
         self.assertFalse(nr.same(Counter([(p1, p2)]), Counter([(q1, nr.point((0.1, 0.3, 0.3)))])))
+
+class NativeContractTests(unittest.TestCase):
+    def test_tolerance_is_calibrated_from_repeated_runs_not_export_rounding(self):
+        # Observed max repeated-run jitter: 3.332e-8 m over 10,848 matched
+        # coordinates (cup: 0, skirt: p99 3.332e-8).  Keep a wide safety margin
+        # while staying well below the old 5e-6 export-rounding workaround.
+        observed_max = 3.332000937312528e-08
+        self.assertGreaterEqual(nr.TOLERANCE, observed_max * 10)
+        self.assertLessEqual(nr.TOLERANCE, 1e-6)
+        self.assertTrue(nr.same(Counter([nr.point((0.0, 0.0, 0.0))]),
+                                Counter([nr.point((0.0, 0.0, 4 * observed_max))])))
+
+    def test_discrete_topology_is_exact_and_only_coordinates_tolerate_jitter(self):
+        import copy
+        base = {
+            "mode": "FACE", "target": [0.0, 0.0, 1.0],
+            "v": [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]],
+            "e": [[0, 1], [1, 2], [2, 0]], "f": [[0, 1, 2]],
+            "sel": [[0], [], [0]],
+        }
+        a = nr.topology_record(base)
+        self.assertIsInstance(a, dict)
+        self.assertIn("discrete", a)
+        self.assertIn("continuous", a)
+        # 1e-8 coordinate/target jitter is inside the calibrated tolerance.
+        jittered = copy.deepcopy(base)
+        jittered["v"][1][2] = 1e-8
+        jittered["target"] = [0.0, 0.0, 1.0 + 2e-8]
+        self.assertTrue(nr.same(a, nr.topology_record(jittered)))
+        # Selection multiplicity is discrete: a second selected vertex cannot ride on tolerance.
+        selected = copy.deepcopy(base); selected["sel"] = [[0, 1], [], []]
+        self.assertFalse(nr.same(a, nr.topology_record(selected)))
+        # Edge/face connectivity and counts are exact even when vertices match.
+        broken = copy.deepcopy(base); broken["e"] = [[0, 1], [1, 2]]
+        self.assertFalse(nr.same(a, nr.topology_record(broken)))
+        reordered = copy.deepcopy(base); reordered["f"] = [[0, 1, 2, 0]]
+        self.assertFalse(nr.same(a, nr.topology_record(reordered)))
+        # Drift above the calibrated tolerance still fails.
+        drifted = copy.deepcopy(base); drifted["v"][1][2] = 2 * nr.TOLERANCE
+        self.assertFalse(nr.same(a, nr.topology_record(drifted)))
+        # Modifier stacks compare exactly (order and types).
+        left = {"discrete": ["SUBSURF", "SOLIDIFY"], "continuous": ()}
+        right = {"discrete": ["SOLIDIFY", "SUBSURF"], "continuous": ()}
+        self.assertFalse(nr.same(left, right))
+        self.assertTrue(nr.same(left, {"discrete": ["SUBSURF", "SOLIDIFY"], "continuous": ()}))
+
+    def test_signature_compares_modifier_stacks_exactly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "mesh.json").write_text(json.dumps([{}, []]), encoding="utf-8")
+            (root / "wire.json").write_text(json.dumps({}), encoding="utf-8")
+            (root / "topology.json").write_text(json.dumps([]), encoding="utf-8")
+            (root / "stacks.json").write_text(json.dumps([[["灯罩", ["SUBSURF", "SOLIDIFY", "BEVEL"]]]]),
+                                              encoding="utf-8")
+            left = nr.signature(root)
+            self.assertEqual(len(left), 3)
+            right = nr.signature(root)
+            self.assertTrue(nr.same(left, right))
+            (root / "stacks.json").write_text(json.dumps([[["灯罩", ["SOLIDIFY", "SUBSURF", "BEVEL"]]]]),
+                                              encoding="utf-8")
+            self.assertFalse(nr.same(left, nr.signature(root)))
 
 
 if __name__ == "__main__":
