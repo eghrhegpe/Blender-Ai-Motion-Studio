@@ -653,6 +653,7 @@ class StageCoverageAuditTest(unittest.TestCase):
         ("draft-geometry-check", "E_STATE"),
         ("pack", "E_ARTIFACT"),
         ("pack", "E_STATE"),
+        ("static-check", "E_COURSE"),
         ("zip-verify", "E_ARTIFACT"),
     }
 
