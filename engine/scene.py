@@ -266,10 +266,11 @@ for c,ch in enumerate(R):
   if not isinstance(exp,dict) or not exp:raise ValueError('must map object names to checks')
   for name,spec in exp.items():
    if not isinstance(name,str) or not name or not isinstance(spec,dict) or not spec:raise ValueError('each object needs a non-empty check')
-   unknown=set(spec)-{'size','center','tol','symmetric','waist','notch','topology','modifiers','rays'}
+   unknown=set(spec)-{'size','center','tol','about','symmetric','waist','notch','topology','modifiers','rays'}
    if unknown:raise ValueError('unsupported field '+', '.join(sorted(unknown)))
    if 'size' in spec and (not vector3(spec['size']) or any(x<=0 for x in spec['size'])):raise ValueError('size must be three positive numbers')
    if 'center' in spec and not vector3(spec['center']):raise ValueError('center must be three numbers')
+   if 'about' in spec and not vector3(spec['about']):raise ValueError('about must be three numbers')
    if 'tol' in spec and (not number(spec['tol']) or spec['tol']<=0):raise ValueError('tol must be a positive number')
    if 'symmetric' in spec and (not isinstance(spec['symmetric'],list) or not spec['symmetric'] or any(not axis(a) for a in spec['symmetric'])):raise ValueError('symmetric must list X, Y or Z')
    if 'topology' in spec:
@@ -296,11 +297,13 @@ for c,ch in enumerate(R):
    for key in ('waist','notch'):
     if key in spec:
      sub=spec[key]
-     if not isinstance(sub,dict) or set(sub)-{'across','along','ratio' if key=='waist' else 'depth','tol'}:raise ValueError(key+' has invalid fields')
+     allowed={'across','along','ratio' if key=='waist' else 'depth','tol'}|({'center'} if key=='notch' else set())
+     if not isinstance(sub,dict) or set(sub)-allowed:raise ValueError(key+' has invalid fields')
      if not axis(sub.get('across')) or not axis(sub.get('along')) or sub.get('across')==sub.get('along'):raise ValueError(key+' needs two different axes')
      value=sub.get('ratio' if key=='waist' else 'depth')
      if not number(value) or value<=0:raise ValueError(key+' needs a positive '+( 'ratio' if key=='waist' else 'depth'))
      if 'tol' in sub and (not number(sub['tol']) or sub['tol']<=0):raise ValueError(key+'.tol must be positive')
+     if 'center' in sub and not number(sub['center']):raise ValueError('notch.center must be a number')
  except ValueError as exc:
   raise ValueError(f'Invalid chapter {c+1} expect: {exc}') from exc
 for r,ch in enumerate(R):
