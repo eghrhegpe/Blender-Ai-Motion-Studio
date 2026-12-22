@@ -1,0 +1,71 @@
+{
+  "note": "Shape outcomes reviewed and frozen from a probe export; planner only injects the analytic pose frame into chapter 5.",
+  "chapters": {
+    "0": {
+      "蝴蝶结": {
+        "size": [2.9432, 0.275, 0.7403],
+        "center": [-0.2299, 0, 0],
+        "tol": 0.01,
+        "symmetric": ["Y", "Z"]
+      }
+    },
+    "1": {
+      "蝴蝶结": {
+        "size": [3.1494, 0.385, 0.9278],
+        "center": [-0.2486, 0, 0],
+        "tol": 0.01,
+        "symmetric": ["Y", "Z"],
+        "waist": {"across": "X", "along": "Z", "at": 0.0, "ratio": 0.3822, "tol": 0.02}
+      }
+    },
+    "2": {
+      "蝴蝶结": {
+        "size": [3.1738, 0.4219, 1.0978],
+        "center": [-0.2492, 0, 0],
+        "tol": 0.01,
+        "symmetric": ["Y", "Z"],
+        "waist": {"across": "X", "along": "Z", "at": 0.0, "ratio": 0.3451, "tol": 0.02}
+      }
+    },
+    "3": {
+      "束带": {
+        "size": [0.48, 0.4, 0.56],
+        "center": [0, 0, 0],
+        "tol": 0.01,
+        "symmetric": ["X", "Y", "Z"]
+      }
+    },
+    "4": {
+      "蝴蝶结": {
+        "size": [3.1738, 0.4219, 1.0978],
+        "center": [-0.2492, 0, 0],
+        "tol": 0.01,
+        "symmetric": ["Y", "Z"],
+        "waist": {"across": "X", "along": "Z", "at": 0.0, "ratio": 0.3451, "tol": 0.02},
+        "rays": [
+          {"name": "左翼较低", "from": [-0.9, 0.0, 1.5], "dir": [0, 0, -1], "hits": [1.1912, 1.8088], "tol": 0.01},
+          {"name": "右翼较高", "from": [1.0, 0.0, 1.5], "dir": [0, 0, -1], "hits": [1.0691, 1.9309], "tol": 0.01},
+          {"name": "左翼局部增厚", "from": [-0.95, -1.0, 0.2], "dir": [0, 1, 0], "hits": [0.7895, 1.2105], "tol": 0.015}
+        ]
+      },
+      "束带": {
+        "size": [0.48, 0.4, 0.56],
+        "center": [0, 0, 0],
+        "tol": 0.01,
+        "symmetric": ["X", "Y", "Z"]
+      },
+      "飘带左": {
+        "size": [0.739, 0.0917, 1.66],
+        "center": [-0.4155, 0.0667, -0.96],
+        "tol": 0.01,
+        "notch": {"across": "X", "along": "Z", "depth": 0.2296, "center": -0.5817, "tol": 0.02}
+      },
+      "飘带右": {
+        "size": [0.4849, 0.0783, 0.9232],
+        "center": [0.2576, 0.0733, -0.5884],
+        "tol": 0.01,
+        "notch": {"across": "X", "along": "Z", "depth": 0.08, "center": 0.3117, "tol": 0.02}
+      }
+    }
+  }
+}
