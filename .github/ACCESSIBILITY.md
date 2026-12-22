@@ -6,7 +6,7 @@
 
 - 跟练页是中文界面（`lang="zh-CN"`），按钮、步骤跳转、时间轴、速度等控件都有可读名称或状态。
 - 步骤切换会用礼貌状态区读出步骤号、标题和课程写好的空间说明；三维画布在无障碍树中提供名称，并关联当前对象摘要。
-- 「当前步骤说明」会把操作方向、缩放前后关系、上下层次和拓扑结果写成可逐段阅读的文字；「当前操作」随演示显示此刻正在按哪个键或执行哪一行提示。「播报当前步骤」会把整步说明和此刻操作重新送入独立状态区，可重复触发，不必依赖截图，也不会每切一帧就打断读屏。
+- 不再放常驻的「当前步骤说明」空面板或重复的「播报当前步骤」按钮：读屏用户通过步骤切换时的状态区直接获取当前步骤；课程作者填写了可选空间说明（如方向、缩放前后关系、上下层次和拓扑结果）时，说明会随步骤切换进入状态区，并作为对应步骤按钮的悬停文本显示。
 - 播放、步骤跳转、重播、逐帧检查都能用键盘：焦点不在控件上时左右方向键逐帧，聚焦的按钮/滑块/模态框保留自己的键盘行为，空格不会误触全局快捷键。
 - 三维视口可获得键盘焦点：方向键旋转，Shift 加方向键平移，加减键缩放，0 或 Home 复位；操作结果会更新可读的视角摘要。
 - 自动聚焦尊重系统的「减少动态效果」设置（`prefers-reduced-motion`），开启时直接切换机位，不做平滑过渡。
@@ -17,9 +17,9 @@
 
 ## 还不够好的地方
 
-- 目前只为 Goblet 高脚花器的 35 步逐条撰写了空间说明；其他课程仍只有标题、按键提示和通用降级文字。文字能解释方向、尺寸和前后关系，但仍不是触觉模型，也无法验证读屏用户是否能仅凭它独立完成每一步。
+- 目前只为 Goblet 高脚花器的 35 步逐条撰写了空间说明；其他课程只有步骤标题和按键提示，对应步骤按钮也没有空间说明悬停文本。文字能解释方向、尺寸和前后关系，但仍不是触觉模型，也无法验证读屏用户是否能仅凭它独立完成每一步。
 - 视角键盘操作按固定步长变化，不能直接输入角度或缩放比例，也没有保存视角组合；触控手势尚未单独验证。
-- 课程视频本身仍没有旁白和音频描述，音频里只有提示音；页面上的步骤说明与播报按钮不会写回已发布的 MP4。
+- 课程视频本身仍没有旁白和音频描述，音频里只有提示音；页面上的步骤状态区播报与悬停文本不会写回已发布的 MP4。
 - 视频是 30fps 固定节奏，片头片尾和镜头运动不会跟随「减少动态效果」变化。
 - 在软件渲染或没有硬件加速的浏览器上，WebGL 2 画面会比较吃力。
 - 字号、对比度和高倍缩放下的布局还没有做过系统性的全平台验证。
@@ -54,9 +54,9 @@
 
 Honestly: this is a visual project that teaches modeling through Blender renders and video, and it's not screen-reader friendly today. We'd like to improve it bit by bit — and we'd love to hear where it gets in your way.
 
-**What works today:** the viewer is in Chinese (`lang="zh-CN"`) with readable names/states on controls; step changes politely announce the number, title and the course author's spatial description through a status region; the 3D canvas has a semantic name and is associated with a current-object summary; a “Current step” panel describes directions, before/after scale changes, vertical layers and topology results, while “Current operation” names the key or prompt being demonstrated at that moment; “Announce current step” sends the full description and current operation to a separate repeatable status region without interrupting on every frame; playback, step jumps, replay and frame stepping work from the keyboard while focused controls keep their native keys; the focused 3D viewport supports arrow-key rotation, Shift+arrow panning, plus/minus zoom and 0/Home reset with a readable view summary; auto-focus respects `prefers-reduced-motion`; key hints and step titles carry text, not only color; generated pages need no network. Browser checks like `tests/test_viewer_keyboard.py` cover some of this, but **no independent WCAG 2.2 audit has been done**, so we don't claim conformance.
+**What works today:** the viewer is in Chinese (`lang="zh-CN"`) with readable names/states on controls; step changes politely announce the number, title and the course author's spatial description through the existing live status region; the 3D canvas has a semantic name and is associated with a current-object summary; there is no permanent empty “Current step” panel or duplicate “Announce current step” button — screen-reader users get the current step from the existing status region, while optional authored spatial descriptions are also exposed as hover text on their step buttons; playback, step jumps, replay and frame stepping work from the keyboard while focused controls keep their native keys; the focused 3D viewport supports arrow-key rotation, Shift+arrow panning, plus/minus zoom and 0/Home reset with a readable view summary; auto-focus respects `prefers-reduced-motion`; key hints and step titles carry text, not only color; generated pages need no network. Browser checks like `tests/test_viewer_keyboard.py` cover some of this, but **no independent WCAG 2.2 audit has been done**, so we don't claim conformance.
 
-**Known gaps:** only Goblet's 35 steps currently have authored spatial descriptions; other courses fall back to their title, key hints and generic text. The descriptions explain direction, dimensions and before/after relationships, but they are not a tactile model and have not been shown to let a screen-reader user complete every step independently. Keyboard view controls use fixed steps and have no direct numeric entry or saved view presets, while touch gestures aren't separately verified; the published videos themselves still have no narration or audio description (only cue sounds), and the page description/announcement controls do not alter the MP4; fixed 30fps intro/outro and camera motion don't adapt to reduced-motion; software WebGL is slow; font sizes, contrast and zoom layout aren't systematically verified; automated tests only cover desktop Chromium/Chrome and Edge — Firefox, Safari, mobile and screen readers aren't tested yet.
+**Known gaps:** only Goblet's 35 steps currently have authored spatial descriptions; other courses have only their title and key hints, and their step buttons have no spatial-description hover text. The descriptions explain direction, dimensions and before/after relationships, but they are not a tactile model and have not been shown to let a screen-reader user complete every step independently. Keyboard view controls use fixed steps and have no direct numeric entry or saved view presets, while touch gestures aren't separately verified; the published videos themselves still have no narration or audio description (only cue sounds), and the page status announcement/hover text does not alter the MP4; fixed 30fps intro/outro and camera motion don't adapt to reduced-motion; software WebGL is slow; font sizes, contrast and zoom layout aren't systematically verified; automated tests only cover desktop Chromium/Chrome and Edge — Firefox, Safari, mobile and screen readers aren't tested yet.
 
 **Feedback:** open a GitHub issue with `[Accessibility]` in the title, or contact [@eghrhegpe](https://github.com/eghrhegpe) privately. If you can, include browser/OS, assistive tech and version, course/step or page, what you tried and where it broke, and any zoom/reduced-motion/high-contrast settings. It's a one-person project, so replies may take a while.
 

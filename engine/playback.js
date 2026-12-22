@@ -3,9 +3,9 @@ const ir=geometry[2],fps=ir.fps
 const clampFrame=f=>Math.max(0,Math.min(ir.length-1,f))
 const frameAt=t=>clampFrame(Math.floor(t*fps+.00001))
 let displayed=-1,previousPose
-let currentCueText='尚未开始',narrationTimer=0
-const NO_NARRATION='本课没有单独撰写这一步的空间说明；可结合步骤标题和当前操作阅读。'
 const sentence=text=>/[。！？.!?]$/.test(text)?text:text+'。'
+// Authored spatial notes stay out of the permanent layout: expose them as hover text.
+ir.steps.forEach((step,k)=>{if(step.narration&&list[k])list[k].title=step.narration})
 // Last index whose key(item) <= value (same result as findLastIndex, O(log n) instead of O(n)).
 function lastAtMost(items,value,key){
  let lo=0,hi=items.length
@@ -31,8 +31,6 @@ function present(f){
  const step=ir.steps[index],ending=step&&f>=step.start+step.length
  const pose=index<0||ending?null:ir.track[lastAtMost(ir.track,f,p=>p[0])]
  const cue=step?step.cues[lastAtMost(step.cues,f-step.start,c=>c[0])]:undefined
- const cueText=index<0?'尚未开始':ending?'本步完成':cue?.text||'准备'
- if(cueText!==currentCueText){currentCueText=cueText;$('currentCue').textContent=cueText}
  $('stateLabel').textContent=index<0?'成品预览':ending?'建模完成':'同步 3D　·　'+(cue?.[1]||'准备')
  if(pose!==previousPose||!initialized||index!==i){
    show(index,pose)
@@ -42,8 +40,6 @@ function present(f){
    i=index;locked=-1
    $('progress').textContent=String(i+1).padStart(2,'0')+' / '+list.length
    const authored=i<0?'':ir.steps[i].narration
-   const description=authored||(i<0?'播放后，这里会用空间关系解释每一步在改变什么。':NO_NARRATION)
-   $('stepNarration').textContent=description
    $('stepStatus').textContent=i<0?'尚未开始，当前显示成品预览':
       '第 '+(i+1)+' 步，共 '+list.length+' 步：'+list[i].firstChild.textContent+
       (authored?'。'+sentence(authored):'')
@@ -162,11 +158,3 @@ if(viewMenu){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewMenu.open)viewMenu.open=false})
 }
 applyPrefs()
-$('announceStep').onclick=()=>{
- const description=i<0?'当前还没有开始播放。':'第 '+(i+1)+' 步，共 '+list.length+' 步：'+
-  list[i].firstChild.textContent+'。'+sentence(ir.steps[i].narration||NO_NARRATION)+'当前操作：'+currentCueText+'。'
- const status=$('narrationStatus')
- clearTimeout(narrationTimer)
- status.textContent=''
- narrationTimer=setTimeout(()=>{status.textContent=description},0)
-}

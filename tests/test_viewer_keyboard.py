@@ -106,24 +106,16 @@ def test_semantic_surface(page, html):
     page.wait_for_function("i === 0", timeout=10_000)
     page.evaluate("v.pause()")
     title = page.evaluate("list[0].firstChild.textContent")
-    narration = page.locator("#stepNarration").inner_text()
+    narration = "方块以原点为中心，在 X、Y、Z 三个方向上等长。"
     status = f"第 1 步，共 {page.locator('#jump option').count() - 1} 步：{title}。{narration}"
     page.wait_for_function("expected => document.querySelector('#stepStatus').textContent === expected", arg=status)
     assert status in page.locator("body").aria_snapshot()
-    assert narration == "方块以原点为中心，在 X、Y、Z 三个方向上等长。"
-    assert page.locator("#currentCue").inner_text().strip()
-
-    announce = page.get_by_role("button", name="播报当前步骤", exact=True)
-    announce.focus()
-    page.keyboard.press("Enter")
-    page.wait_for_function(
-        "expected => document.querySelector('#narrationStatus').textContent.includes(expected)",
-        arg=narration,
-    )
-    spoken = page.locator("#narrationStatus").inner_text()
-    assert spoken.startswith(status.rstrip("。") + "。")
-    assert "当前操作：" in spoken
-    assert page.evaluate("document.activeElement.id") == "announceStep"
+    assert page.locator(".narration").count() == 0
+    assert page.locator("#stepNarration").count() == 0
+    assert page.locator("#currentCue").count() == 0
+    assert page.locator("#announceStep").count() == 0
+    assert page.locator("aside button").nth(0).get_attribute("title") == narration
+    assert not page.locator("aside button").nth(1).get_attribute("title")
 
     next_button.focus()
     page.keyboard.press("Enter")
@@ -131,7 +123,7 @@ def test_semantic_surface(page, html):
     page.evaluate("v.pause()")
     second_title = page.evaluate("list[1].firstChild.textContent")
     assert page.locator("#stepStatus").inner_text() == f"第 2 步，共 2 步：{second_title}"
-    assert "没有单独撰写" in page.locator("#stepNarration").inner_text()
+    assert not page.locator("aside button").nth(1).get_attribute("title")
 
 
 def test_resident_pose(page):

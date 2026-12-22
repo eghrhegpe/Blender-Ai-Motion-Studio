@@ -386,9 +386,6 @@ def practice_state(page: Page) -> dict:
             progress: read('progress'),
             stepStatus: read('stepStatus'),
             current: read('current'),
-            stepNarration: read('stepNarration'),
-            currentCue: read('currentCue'),
-            narrationStatus: read('narrationStatus'),
             object: read('object'),
             help: read('help'),
             viewState: read('viewState'),
@@ -473,29 +470,6 @@ def interaction_results(page: Page, page_name: str, initial_tree: str) -> list[d
         }
 
     record("practice-next-step", "button:下一步", "Enter", next_step)
-
-    if page.locator("#announceStep").count():
-        def announce_step() -> dict:
-            control = page.get_by_role("button", name="播报当前步骤", exact=True)
-            description = page.locator("#stepNarration").inner_text().strip()
-            control.focus()
-            page.keyboard.press("Enter")
-            page.wait_for_function(
-                "expected => document.querySelector('#narrationStatus')?.textContent.includes(expected)",
-                arg=description,
-                timeout=5_000,
-            )
-            spoken = page.locator("#narrationStatus").inner_text().strip()
-            tree = snapshot(page)
-            return {
-                "descriptionVisibleInTree": bool(description and description in tree),
-                "spokenIncludesDescription": description in spoken,
-                "spokenIncludesCurrentCue": "当前操作：" in spoken,
-                "spoken": spoken,
-                "focusAfter": page.evaluate("document.activeElement?.id || document.activeElement?.tagName"),
-            }
-
-        record("practice-step-narration", "button:播报当前步骤", "Enter", announce_step)
 
     def frame_step() -> dict:
         before = snapshot(page)
