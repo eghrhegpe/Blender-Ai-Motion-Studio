@@ -30,7 +30,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | 作品实践 | `projects/index.html` | `courses/projects.json`（声明了才生成） |
 | 知识中心 | `learn/index.html` | `docs/LEARN.md`（走普通文档管线，slug 为 `learn/index`） |
 
-开发者与参考文档保留为顶栏分组菜单（`<details>` 纯 HTML，无需脚本；当前分组带 `aria-current="true"` 高亮，手机端下拉菜单相对顶栏铺满并留在视口内）：`dev/index.html` 是开发者文档总览，按顶栏「开发者 / 参考」分组渲染带自动摘要的文档卡片（摘要取 Markdown 第一段正文，其余归「更多工程档案」），`README.md` 归到 `dev/README.html`；`docs/*.html` 等文档页统一包进 `.doc-page` 并带「开发者文档 / 分组 / 源文件」面包屑。Markdown 表格生成时包进 `.table-scroll` 且每个 `<td>` 带 `data-label`，宽度 ≤640px 时表格改为带列名的纵向卡片、代码块换行，避免窄屏页面横向溢出（不再用脚本）。
+开发者与参考文档保留为顶栏分组菜单（`<details>` 纯 HTML，无需脚本，包在 `.nav-docs` 里；当前分组带 `aria-current="true"` 高亮）：桌面端两个菜单去掉外层边框/内边距，与主导航同字号、同一行靠右；宽度 ≤980px 时品牌与两个菜单同一行靠右、主导航独占下一行横向滚动，下拉菜单相对顶栏铺满并留在视口内（320–1440px 均无重叠或溢出）。`dev/index.html` 是开发者文档总览，按顶栏「开发者 / 参考」分组渲染带自动摘要的文档卡片（摘要取 Markdown 第一段正文，其余归「更多工程档案」），`README.md` 归到 `dev/README.html`；`docs/*.html` 等文档页统一包进 `.doc-page` 并带「开发者文档 / 分组 / 源文件」面包屑。Markdown 表格生成时包进 `.table-scroll` 且每个 `<td>` 带 `data-label`，宽度 ≤640px 时表格改为带列名的纵向卡片、代码块换行，避免窄屏页面横向溢出（不再用脚本）。
 
 ## 派生关系
 
@@ -62,7 +62,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | 04 在线跟练 | `#practice` | 跟练页真实界面大图 + 三条能力卡 + 进入跟练中心主按钮（已发布镜像时追加直达课程跟练）+ 四步学习流程 | `home.practice_*`、`home.practice_features`、`home.flow`、镜像状态 |
 | 05 独立创作 | `#projects-showcase` | 四张作品任务卡（课程成品封面、难度、目标、验收示例、对照课程） | `courses/projects.json` + 课程封面 |
 
-移动端（≤640px）顶栏改为单行横向滚动的主导航 + 紧凑分组菜单；对照表改为纵向卡片；蝴蝶结三帧改为左图右文的横向条目。课程库复用与首页一致的 `.hub-head` / `.hub-stats` / 学习成果行，缺封面课程不再用 16:9 大暗块，改为手机端 6.2rem 高的网格纹课程卡。浏览器读数由 `tools/verify_home_reading.py` 检查首页（390 / 420 / 1280 无横向溢出、图片全部解码、五屏顺序、主按钮到跟练中心 1 次点击），`tools/verify_narrow_pages.py` 检查课程库、开发者入口与 10 个开发者/参考文档页（390 / 420 / 1280 无页面溢出、手机端表格不横滚且带列名、代码块换行、分组菜单不越界、站点保持无脚本）。
+移动端（≤640px）顶栏改为单行横向滚动的主导航 + 紧凑分组菜单；对照表改为纵向卡片；蝴蝶结三帧改为左图右文的横向条目。课程库复用与首页一致的 `.hub-head` / `.hub-stats` / 学习成果行，缺封面课程不再用 16:9 大暗块，改为手机端 6.2rem 高的网格纹课程卡。浏览器读数由 `tools/verify_home_reading.py` 检查首页（390 / 420 / 1280 无横向溢出、图片全部解码、五屏顺序、主按钮到跟练中心 1 次点击），`tools/verify_narrow_pages.py` 检查课程库、开发者入口与 10 个开发者/参考文档页（390 / 420 / 768 / 1024 / 1280 无页面溢出、手机端表格不横滚且带列名、代码块换行、顶栏品牌与菜单不重叠且同一行对齐，另对 320 / 390 / 600 / 768 / 900 / 1070 / 1440 做顶栏与下拉菜单扫描，站点保持无脚本）。
 
 ## 跟练镜像三态
 

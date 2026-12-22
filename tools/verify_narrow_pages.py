@@ -33,7 +33,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import site_build  # noqa: E402
 
-WIDTHS = (390, 420, 1280)
+WIDTHS = (390, 420, 768, 1024, 1280)
+HEADER_WIDTHS = (320, 390, 600, 768, 900, 1070, 1440)
+HEADER_PAGE = "courses/goblet/index.html"
+HEADER_SHOT_WIDTHS = (390, 768, 1070)
 PHONE_MAX = 640
 
 PAGES = (
@@ -96,8 +99,32 @@ PROBE = r"""
   const preOver = [...document.querySelectorAll('pre')]
     .filter(p => p.scrollWidth > p.clientWidth + 1).length;
   const imgs = [...document.images];
+  const rectOf = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return {l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom)};
+  };
+  const brandR = rectOf(document.querySelector('header.top .brand'));
+  const docsR = rectOf(document.querySelector('.nav-docs'));
+  const primaryR = rectOf(document.querySelector('.nav-primary'));
+  const headerR = rectOf(document.querySelector('header.top'));
+  const menuRects = [...document.querySelectorAll('details.nav-more summary')].map(rectOf);
+  const overlaps = (a, b) => !!(a && b) && !(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t);
+  const centerY = (r) => r ? (r.t + r.b) / 2 : null;
+  const header = {
+    rect: headerR,
+    height: headerR ? headerR.b - headerR.t : 0,
+    brand: brandR,
+    docs: docsR,
+    primary: primaryR,
+    menus: menuRects,
+    brandDocsOverlap: overlaps(brandR, docsR),
+    brandPrimaryOverlap: overlaps(brandR, primaryR),
+    centerDelta: (brandR && docsR) ? Math.abs(centerY(brandR) - centerY(docsR)) : null,
+  };
   return {
     title: document.title,
+    header,
     cw,
     sw: document.documentElement.scrollWidth,
     overflow: document.documentElement.scrollWidth - cw,
@@ -205,6 +232,23 @@ def main():
                             failures.append(f"{prefix}: elements escape viewport: {m['overflowEls']}")
                         if m["broken"]:
                             failures.append(f"{prefix}: broken images {m['broken']}")
+                        hdr = m["header"]
+                        if hdr["height"] > 110:
+                            failures.append(f"{prefix}: header too tall ({hdr['height']}px)")
+                        if not hdr["docs"]:
+                            failures.append(f"{prefix}: developer/reference menu group missing")
+                        else:
+                            if hdr["brandDocsOverlap"]:
+                                failures.append(f"{prefix}: brand overlaps developer/reference menus")
+                            if hdr["centerDelta"] is not None and hdr["centerDelta"] > 9:
+                                failures.append(f"{prefix}: brand/menu row misaligned by {hdr['centerDelta']}px")
+                            if hdr["docs"]["l"] < -1 or hdr["docs"]["r"] > m["cw"] + 1:
+                                failures.append(f"{prefix}: menu group outside viewport {hdr['docs']}")
+                        if hdr["brandPrimaryOverlap"]:
+                            failures.append(f"{prefix}: brand overlaps primary nav")
+                        for mr in hdr["menus"]:
+                            if mr["l"] < -1 or mr["r"] > m["cw"] + 1:
+                                failures.append(f"{prefix}: menu trigger outside viewport {mr}")
                         if width <= PHONE_MAX:
                             if m["preOver"]:
                                 failures.append(f"{prefix}: {m['preOver']} code block(s) need sideways scrolling")
@@ -237,7 +281,7 @@ def main():
                                     "docs/RELEASE-CI.html", "docs/ARCHITECTURE.html", "docs/INDEX.html", "docs/SITE.html"):
                                 failures.append(f"{prefix}: expected responsive tables not found")
                         dropdowns = []
-                        if path == "dev/index.html" and width <= PHONE_MAX:
+                        if path == "dev/index.html":
                             dropdowns = check_dropdowns(page)
                             for row in dropdowns:
                                 rect = row["rect"]
@@ -252,16 +296,60 @@ def main():
                             name = path.replace("/", "-").replace(".html", "")
                             page.screenshot(path=str(args.shots / f"{width}-{name}.png"), full_page=True)
                     ctx.close()
+
+                # Header-only sweep: widths between phone and desktop are where the
+                # two docs dropdowns used to wrap into orphaned pill rows.
+                header_results = []
+                for width in HEADER_WIDTHS:
+                    ctx = browser.new_context(viewport={"width": width, "height": 844},
+                                              is_mobile=width <= PHONE_MAX, has_touch=width <= PHONE_MAX)
+                    page = ctx.new_page()
+                    page.goto(base + HEADER_PAGE, wait_until="load", timeout=60000)
+                    page.wait_for_timeout(120)
+                    m = page.evaluate(PROBE)
+                    hdr = m["header"]
+                    prefix = f"{width}px header"
+                    if m["overflow"] > 1:
+                        failures.append(f"{prefix}: document overflow {m['overflow']}px")
+                    if hdr["height"] > 110:
+                        failures.append(f"{prefix}: header too tall ({hdr['height']}px)")
+                    if not hdr["docs"]:
+                        failures.append(f"{prefix}: menu group missing")
+                    else:
+                        if hdr["brandDocsOverlap"]:
+                            failures.append(f"{prefix}: brand overlaps menus {hdr}")
+                        if hdr["centerDelta"] is not None and hdr["centerDelta"] > 9:
+                            failures.append(f"{prefix}: brand/menu misaligned by {hdr['centerDelta']}px")
+                        if hdr["docs"]["l"] < -1 or hdr["docs"]["r"] > m["cw"] + 1:
+                            failures.append(f"{prefix}: menu group outside viewport {hdr['docs']}")
+                    if hdr["brandPrimaryOverlap"]:
+                        failures.append(f"{prefix}: brand overlaps primary nav")
+                    for mr in hdr["menus"]:
+                        if mr["l"] < -1 or mr["r"] > m["cw"] + 1:
+                            failures.append(f"{prefix}: menu trigger outside viewport {mr}")
+                    dropdowns = check_dropdowns(page)
+                    for row in dropdowns:
+                        rect = row["rect"]
+                        if not rect or rect["left"] < -1 or rect["right"] > rect["cw"] + 1:
+                            failures.append(f"{prefix}: '{row['label']}' menu escapes viewport: {rect}")
+                    header_results.append({"width": width, "path": HEADER_PAGE, "overflow": m["overflow"],
+                                           "header": hdr, "dropdowns": dropdowns})
+                    if args.shots and width in HEADER_SHOT_WIDTHS:
+                        args.shots.mkdir(parents=True, exist_ok=True)
+                        page.screenshot(path=str(args.shots / f"header-{width}.png"))
+                    ctx.close()
                 browser.close()
         finally:
             server.shutdown()
 
-    report = {"ok": not failures, "widths": list(WIDTHS), "pages": list(PAGES),
+    report = {"ok": not failures, "widths": list(WIDTHS), "header_widths": list(HEADER_WIDTHS),
+              "pages": list(PAGES), "header_page": HEADER_PAGE,
               "checks": {
                   "doc_overflow": False, "table_phone_stack": True, "code_phone_wrap": True,
-                  "nav_menu_in_viewport": True, "hub_design": True, "script_free": True,
+                  "nav_menu_in_viewport": True, "header_inline_aligned": True,
+                  "hub_design": True, "script_free": True,
               },
-              "failures": failures, "results": results}
+              "failures": failures, "results": results, "header_results": header_results}
     if args.json_out:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)
         args.json_out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -274,12 +362,14 @@ def main():
         pres_ok = all(r["preOver"] == 0 for r in rows) if phone else "n/a"
         print(f"{width}px: pages={len(rows)} max_doc_overflow={max_over} tables_ok={tables_ok} "
               f"code_wrap_ok={pres_ok} failures={sum(1 for f in failures if f.startswith(str(width) + 'px'))}")
+    hrows = report["header_results"]
+    print(f"headers: widths={','.join(str(w) for w in HEADER_WIDTHS)} max_height={max((r['header']['height'] for r in hrows), default=0)}px")
     if failures:
         print("\nFAILURES:")
         for item in failures:
             print(" -", item)
         return 1
-    print("PASS narrow pages: 390/420/1280")
+    print(f"PASS narrow pages: {'/'.join(str(w) for w in WIDTHS)}; header sweep {'/'.join(str(w) for w in HEADER_WIDTHS)}")
     return 0
 
 

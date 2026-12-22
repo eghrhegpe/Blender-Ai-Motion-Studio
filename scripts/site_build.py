@@ -971,12 +971,36 @@ details.nav-more>summary[aria-current="true"]{color:var(--fg);border-color:var(-
   .doc-page pre code{white-space:pre-wrap}
   .course-card .card-cover.fallback{aspect-ratio:auto;min-height:6.2rem}
 }
+/* ---- Header navigation: inline docs menus, no orphaned pill buttons ---- */
+header.top{gap:.5rem .9rem}
+header.top nav{display:flex;flex-wrap:nowrap;align-items:center;gap:.35rem .9rem;flex:1;min-width:0}
+.nav-primary{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .15rem;flex:1 1 auto;min-width:0}
+.nav-docs{display:flex;align-items:center;gap:.1rem;margin-left:auto;flex:none}
+header.top details.nav-more{position:relative;margin:0;padding:0;border:0;border-radius:0;background:transparent;flex:none}
+header.top details.nav-more>summary{display:inline-flex;align-items:center;gap:.2rem;padding:.28rem .5rem;border:1px solid transparent;border-radius:.45rem;color:var(--soft);font-size:.92rem;font-weight:500;line-height:1.4;background:transparent;white-space:nowrap}
+header.top details.nav-more>summary:hover{background:var(--surface);color:var(--fg);text-decoration:none}
+header.top details.nav-more[open]>summary{background:var(--surface);color:var(--fg);border-color:var(--line)}
+header.top details.nav-more>summary[aria-current="true"]{background:var(--surface);color:var(--fg);border-color:var(--line2);font-weight:600}
+header.top details.nav-more>summary::after{content:"▾";margin-left:0;font-size:.7em;opacity:.7}
+@media (max-width:980px){
+  header.top{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .75rem;padding:.6rem clamp(1rem,4vw,2.5rem)}
+  .brand{flex:0 1 auto;min-width:0;max-width:calc(100% - 7.2rem);overflow:hidden;text-overflow:ellipsis;font-size:.86rem;letter-spacing:.05em}
+  header.top nav{flex:1 1 100%;display:flex;flex-wrap:nowrap;min-width:0;gap:0}
+  .nav-primary{flex:1 1 auto;flex-wrap:nowrap;overflow-x:auto;gap:.1rem;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav-primary::-webkit-scrollbar{display:none}
+  .nav-primary a{white-space:nowrap;padding:.3rem .5rem;font-size:.86rem}
+  .nav-docs{position:absolute;top:.5rem;right:clamp(1rem,4vw,2.5rem);margin:0;gap:.1rem}
+  header.top details.nav-more{position:static}
+  header.top details.nav-more>summary{padding:.26rem .48rem;font-size:.82rem}
+  .nav-more-body{left:clamp(1rem,4vw,2.5rem);right:clamp(1rem,4vw,2.5rem);top:100%;width:auto;min-width:0;max-height:70vh;overflow:auto}
+}
 
 """.strip()
 
 
 def nav_html(plan, out):
-    groups = []
+    primary = []
+    menus = []
     for group in plan.manifest.get("nav", []):
         links = []
         targets = []
@@ -987,13 +1011,16 @@ def nav_html(plan, out):
             current = ' aria-current="page"' if target == out else ""
             links.append(f'<a href="{escape(href, quote=True)}"{current}>{escape(label)}</a>')
         if group.get("primary"):
-            groups.append(f'<div class="nav-primary">{"".join(links)}</div>')
+            primary.append(f'<div class="nav-primary">{"".join(links)}</div>')
         else:
             inner = f'<div class="nav-group"><span>{escape(group["title"])}</span>{"".join(links)}</div>'
             active = ' aria-current="true"' if out in targets else ""
-            groups.append(f'<details class="nav-more"><summary{active}>{escape(group["title"])}</summary>'
-                          f'<div class="nav-more-body">{inner}</div></details>')
-    return f'<nav aria-label="站点导航">{"".join(groups)}</nav>' if groups else ""
+            menus.append(f'<details class="nav-more"><summary{active}>{escape(group["title"])}</summary>'
+                         f'<div class="nav-more-body">{inner}</div></details>')
+    if not primary and not menus:
+        return ""
+    docs = f'<div class="nav-docs">{"".join(menus)}</div>' if menus else ""
+    return f'<nav aria-label="站点导航">{"".join(primary)}{docs}</nav>'
 
 
 def _footer_html(plan, out, note):
