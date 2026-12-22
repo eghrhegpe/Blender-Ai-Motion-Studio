@@ -1290,6 +1290,10 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                         mirror["player_state"] = "split"
                         pages[f"practice/{cid}/index.html"] = derived["page"]
                         for chunk in chunk_plan["chunks"]:
+                            # Embedded chunks travel inside lesson.data.js; only
+                            # on-demand chunks need an external script.
+                            if chunk.get("embedded"):
+                                continue
                             fname = f"{cid}-chunk-{chunk['index']}.js"
                             chunk["file"] = f"chunks/{fname}"
                             base["chunks"][chunk["index"]]["file"] = chunk["file"]
@@ -1315,6 +1319,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                             "data_bytes": len(data_js),
                             "steps": len(base["steps"]),
                             "chunks": chunk_plan["report"]["chunk_count"],
+                            "single": chunk_plan["report"]["single"],
                             "base_bytes": chunk_plan["report"]["base_bytes"],
                             "chunk_bytes": chunk_plan["report"]["chunk_bytes"],
                         }

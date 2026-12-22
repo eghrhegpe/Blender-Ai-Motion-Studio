@@ -166,6 +166,12 @@ class SitePracticeContractTest(SiteBuildCase):
             payload = json.loads(data_js[len("window.MOTION_LESSON_DATA="):].rstrip().rstrip(";"))
             self.assertEqual(payload["title"], "斜背椅")
             self.assertEqual(len(payload["steps"]), 12)
+            # R8: this small fixture stays in one embedded chunk: no external
+            # chunk scripts are published and the single base carries all steps.
+            self.assertTrue(payload["chunk_policy"]["single"])
+            self.assertEqual(len(payload["chunks"]), 1)
+            self.assertTrue(payload["chunks"][0]["embedded"])
+            self.assertEqual([c for c in files if c.startswith("practice/chair/chunks/")], [])
             compiled = viewer_split.compile_course_steps(
                 (root / "courses/chair/chair.json").read_bytes(), "chair")
             self.assertEqual(payload["steps"][0]["hints"], compiled["steps"][0]["hints"])
@@ -177,6 +183,8 @@ class SitePracticeContractTest(SiteBuildCase):
             self.assertEqual(len(players), 1)
             info = json.loads(files["site-manifest.json"])["split"]["chair"]
             self.assertEqual(info["state"], "split")
+            self.assertEqual(info["single"], True)
+            self.assertEqual(info["chunks"], 1)
             self.assertIn(info["fingerprint"], page)
             self.assertEqual(site_build.build(root, use_releases=False, release_assets=assets), files)
 

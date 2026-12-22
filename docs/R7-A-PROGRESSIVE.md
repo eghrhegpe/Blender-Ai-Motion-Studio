@@ -57,6 +57,12 @@ window.MOTION_LESSON_CHUNKS[i]=[refs, frames, ir, pool];
 
 ## 实测指标（本地 preview，Playwright/Chromium，证据 JSON：`docs/media/evidence/r7-progressive.json`）
 
+> **历史快照提示**：本节表内 base 体积/降幅是 A 路过程脚本在 R7 集成前的旧产物（当时还曾记录
+> 97.8%/73.4% 的 base 降幅）；合并 preview/元数据后的 R7 最终口径见 `docs/R7-INTEGRATED.md`：
+> 几何切片 base raw 为 goblet 386,177B / chair 37,518B（−89.6% / −64.9%），且该口径不含
+> shared player.js/CSS。不要把本节旧表当作当前构建数字；R8 起 chair 已回退单体内嵌，不再分块。
+
+
 ### 首屏必要数据（base `lesson.data.js`）
 
 | 课程 | 基线 raw B | 渐进 raw B | raw 降幅 | 基线 gzip | 渐进 gzip | gzip 降幅 | 基线 brotli | 渐进 brotli | brotli 降幅 |

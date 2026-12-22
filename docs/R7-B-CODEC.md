@@ -11,10 +11,14 @@
 
 直接解析冻结基线 `r7-baseline/{goblet,chair}.lesson.data.js`，不重建站点：
 
-| 课程 | 快照帧 | 选择集帧 | 步数 | 基线 raw | 基线 gzip | 基线 brotli |
+| 课程 | 快照帧 | 选择集帧 | 步数 | 基线 raw | 基线 gzip | 基线 brotli (q9) |
 |---|---:|---:|---:|---:|---:|---:|
-| 高脚花器 goblet | 557 | 557 | 35 | 3,699,961 B | 691,456 B | 467,925 B |
-| 斜背椅 chair | 211 | 211 | 38 | 106,908 B | 18,040 B | 15,174 B |
+| 高脚花器 goblet | 557 | 622 | 35 | 3,699,961 B | 691,456 B | 467,925 B |
+| 斜背椅 chair | 211 | 279 | 38 | 106,908 B | 18,040 B | 15,174 B |
+
+> 口径提示：本表 brotli 为 **quality 9**（`tools/geometry_codec_bench.py`）；`docs/R7-INTEGRATED.md`
+> 与 `r7-integration.json` 的 brotli 为 **quality 11**（goblet 基线 367,358B / chair 12,707B）。
+> 两组不可跨表混比；所有 raw/gzip 值（gzip level 9）一致。
 
 解码流程与 `engine/geometry_pool.py` 的 `_restore_vertex_pool` / `_restore_selection_pool`
 一致：先恢复 `selection_pool`，再恢复 `vertex_pool` + `vertex_frames`，得到每帧
@@ -84,7 +88,7 @@
 
 ### 3.1 goblet（557 帧；帧载荷 + 固定开销）
 
-| 方案 | raw B | gzip B | brotli B | 合计 gzip | 合计 brotli | 严格相等 | 最大误差 | Python 解码 | Node 解析+解码 |
+| 方案 | raw B | gzip B | brotli(q9) B | 合计 gzip | 合计 brotli(q9) | 严格相等 | 最大误差 | Python 解码 | Node 解析+解码 |
 |---|---:|---:|---:|---:|---:|:---:|---:|---:|---:|
 | 基线 lesson.data.js | 3,699,961 | 691,456 | 467,925 | — | — | — | — | — | — |
 | `raw_json` | 6,079,156 | 511,507 | 331,038 | 671,443 | 418,103 | 是 | 0 | 0.03 ms | 134.3 ms |
@@ -108,15 +112,20 @@
 
 ### 3.3 读数结论
 
-- **无损方案没有赢家**：`f64_bin` 的 raw 略小于 JSON 池，但 gzip / brotli 均更差，
-  且 Python/Node 解码耗时更高（二进制逐值 `struct`/Buffer 读取抵消了体积收益）。
-  gzip 对重复的十进制小数字符串压缩效率很高，下标间接化与二进制打包在本数据集上
-  反而丢掉了这一冗余。
+- **无损方案不足以替换现有传输**：raw 只有 `raw_json`（6.08MB）大于基线 3.70MB；
+  `pool_json` 3.36MB、`pool_json_delta` 2.91MB、`f64_bin` 2.71MB 均小于基线 raw。
+  但合计 gzip 只有 `raw_json` 671,443B（−2.9%）与 `pool_json` 676,646B（−2.1%）低于基线 691,456B，
+  `pool_json_delta` 720,722B、`f64_bin` 725,273B 更高；同表 brotli(q9) 只有 `raw_json` 418,103B（−10.6%）
+  与 `pool_json` 458,551B（−2.0%）低于 q9 基线 467,925B，其余无损方案更高。
+  q11 基线与本文 q9 不同质量，不能把 331,038B 等 q9 值拿去和 367,358B 的 q11 基线混比；
+  未对全部方案统一重压 q11，本文不作跨质量结论。
+  且 `pool_json` / `f64_bin` 解码更慢（二进制逐值 `struct`/Buffer 读取抵消了体积收益），
+  `raw_json` 无内联复用、需要替换传输协议；综合取舍仍是保留现状。
 - **有损方案体积优势不被采纳**：`f32_bin` raw 比线上方案小约 49%（goblet），
   但存在 6e-08 m 舍入误差；`fixed_point` 误差 5e-07 m。按 0 误差教学口径，
   两者均不满足替换条件，仅保留为诊断基线。
 - `raw_json` 合计 gzip 略低于基线（goblet 671,443 vs 691,456，约 2.9%），但
-  raw 体积膨胀 64%，且无内联复用，不构成清晰收益。
+  raw 体积膨胀 64%，且无内联复用、解码更慢，不构成清晰收益。
 
 ## 4. 推荐架构
 

@@ -1,8 +1,11 @@
 # test-suite: manual
-"""Real browser smoke on a built shelf course, monolithic and/or split.
+"""Real browser smoke on a built shelf course (monolithic and/or split).
 
 python tests/test_practice_verifier_browser.py path/to/index.html [split/index.html]
 Set MOTION_STUDIO_BROWSER for an alternate Chromium executable.
+
+R8: practice keeps one visible parameter trial (R7 #practiceLab), while the
+upstream #wbLab is disabled; #jump, lab seek and workbench prev stay in sync.
 """
 import argparse
 from pathlib import Path
@@ -16,9 +19,8 @@ from toolchain import browser_launch_options
 
 def check(browser, path, shots):
     page = browser.new_page(viewport={"width": 1440, "height": 900})
-    errors, requests = [], []
+    errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.on("request", lambda req: requests.append(req.url))
 
     def screenshot(stage):
         if shots:
@@ -28,45 +30,59 @@ def check(browser, path, shots):
     page.wait_for_function("document.querySelector('#model')?.dataset.frame!==undefined && document.querySelector('video')?.readyState>=1")
     page.locator('button[data-study-mode="practice"]').click()
     page.wait_for_function("document.querySelector('#wbMeta').textContent.startsWith('01 /')")
-    page.click("#wbVerifyChapter")
-    assert "尚未完成章末" in page.locator("#wbContractState").inner_text()
-    if page.locator('#practiceLab').count():
-        assert page.locator('#practiceLab').is_hidden()
-    screenshot("early")
-    page.locator('button[data-study-mode="watch"]').click()
-    page.click("#movesToggle")
-    btn = page.locator('.move-practice[data-practice="6"]')
-    btn.evaluate("e=>e.closest('details').open=true")
-    btn.click()
-    page.wait_for_function("document.querySelector('#wbMeta').textContent.startsWith('07 /') && document.querySelector('#practicePrompt').textContent.startsWith('第 1 /')")
-    chunks = page.evaluate("window.MOTION_LESSON_DATA?.chunks || []")
-    for chunk in chunks:
-        if not chunk["embedded"] and any(chunk["steps"][0] <= i < chunk["steps"][1] for i in (5, 6)):
-            assert any(url.endswith(chunk["file"]) for url in requests), chunk
-    page.click("#wbVerifyChapter")
-    assert "尚未完成章末" in page.locator("#wbContractState").inner_text()
-    for key in ("g", "x", "-", "0", ".", "3", "9", "Enter"):
+    assert page.locator('#practiceLab').is_visible()
+    assert page.locator('#wbLab').is_hidden()
+    screenshot("practice")
+
+    total = 38 if "chair" in path.as_posix().lower() else 35
+    def at(step):
+        token = f"{step:02d} /"
+        return (
+            f"document.querySelector('#progress').textContent.startsWith('{token}')"
+            f" && document.querySelector('#wbMeta').textContent.startsWith('{token}')"
+            f" && document.querySelector('#labCrumb').textContent.includes('{step}/{total}')"
+        )
+    # #jump drives #progress, workbench and lab from the same player step.
+    page.select_option("#jump", "1")
+    page.wait_for_function(at(2))
+    # The lab chapter/arrow navigation is hidden in practice (workbench owns it),
+    # but its DOM/programmatic path must still land on the same state.
+    page.evaluate("window.practiceLab.seek(3)")
+    page.wait_for_function(at(4))
+    page.evaluate("document.querySelector('#labNextStep').click()")
+    page.wait_for_function(at(5))
+    page.evaluate("document.querySelector('#labPrevStep').click()")
+    page.wait_for_function(at(4))
+    page.click("#practicePrev")
+    page.wait_for_function(at(3))
+    page.select_option("#jump", "1")
+    page.wait_for_function(at(2))
+    page.evaluate("document.activeElement?.blur?.()")
+    is_chair = "chair" in path.as_posix().lower()
+    keys = ("s", "z", "0", ".", "1", "Enter") if is_chair else ("s", "0", ".", "5", "5", "Enter")
+    authored = "0.1" if is_chair else "0.55"
+    for key in keys:
         page.keyboard.press(key)
-    page.wait_for_function("!document.querySelector('#wbLab').hidden && !document.querySelector('video').seeking")
-    page.click("#wbVerifyChapter")
-    assert "2 项浏览器通过" in page.locator("#wbContractState").inner_text()
-    assert "不代表你的 Blender 模型已验收" in page.locator("#wbContractNote").inner_text()
-    screenshot("terminal")
-    page.locator("#wbLabRange").fill("1.5")
-    page.click("#wbVerifyChapter")
-    assert "试调对照" in page.locator("#wbContractState").inner_text()
-    assert "未经过 Blender 校验" in page.locator("#wbContractNote").inner_text()
+    page.wait_for_function(
+        "document.querySelector('#practiceFeedback').textContent.includes('正确')"
+        " && document.querySelector('#labTrialState').textContent==='可试算'"
+        " && !document.querySelector('video').seeking"
+    )
+    assert page.locator('#wbLab').is_hidden()
+    assert page.locator('#labTrialRange').is_visible()
+    assert page.locator('#labTrialRange').input_value() == authored
+    page.locator("#labTrialRange").fill("2")
+    page.wait_for_function("document.querySelector('#labTrialNum').value==='2'")
     screenshot("trial")
-    canvas = page.locator("#model")
-    before = canvas.screenshot()
-    page.evaluate("document.querySelector('video').dispatchEvent(new Event('seeked'))")
-    assert before == canvas.screenshot(), "delayed video callback replaced trial geometry"
-    page.evaluate("document.querySelector('video').currentTime=2")
-    page.wait_for_function("!document.querySelector('video').seeking && document.documentElement.dataset.studyMode==='watch'")
-    assert page.locator("#practiceWorkbench").is_hidden()
+    page.click("#labTrialReset")
+    page.wait_for_function(f"document.querySelector('#labTrialNum').value==='{authored}'")
+    page.locator('button[data-study-mode="watch"]').click()
+    page.wait_for_function("document.querySelector('#practiceWorkbench').hidden")
+    assert page.locator('#practiceLab').is_visible()
+    assert page.locator('#labTrialRange').input_value() == authored
     assert not errors, errors
     page.close()
-    print(path, "chapter verification and trial playback PASS")
+    print(path, "R8 single-trial/step-sync smoke PASS")
 
 
 if __name__ == "__main__":

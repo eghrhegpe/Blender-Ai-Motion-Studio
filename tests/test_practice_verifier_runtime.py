@@ -90,16 +90,40 @@ const cases = {
     assert.equal(wbGuardPlayback(2),true);
   },
   guard() {
-    verify(1,true,{frame:2,override:box,key:'cube'});
+    practice={step:1,finished:true,loading:false,lab:{}};
+    wbLabPose={};
+    assert.equal(wbGuardPlayback(2),false);
+    practice.loading=true;
     assert.equal(wbGuardPlayback(2),true);
-    assert.equal(wbGuardPlayback(3),true);
-    assert.ok(wbLabPose);
-    v.currentTime=0;
-    assert.equal(wbGuardPlayback(0),false);
-    assert.equal(practice,null);
+    practice.loading=false;
+    const el=document.getElementById('wbLab');el.hidden=false;
+    document.getElementById('wbLabRange').value='1.4';
+    document.getElementById('wbLabValue').textContent='参数 ×1.40';
+    wbSetupLab();
+    assert.equal(el.hidden,true);
+    assert.equal(practice.lab,null);
     assert.equal(wbLabPose,null);
-    assert.equal(displayed,-1);
-    assert.equal(wbRoot.dataset.studyMode,'watch');
+    assert.equal(document.getElementById('wbLabRange').value,'1');
+    assert.equal(document.getElementById('wbLabValue').textContent,'标准值 100%');
+  },
+  sync() {
+    list.push({},{},{});
+    const calls=[];
+    activatePracticeStep=(step,opts)=>{calls.push([step,opts]);practice.step=step};
+    practice={step:1,loading:false};
+    wbRoot.dataset.studyMode='practice';
+    wbPracticeOnStep(2);
+    wbPracticeOnStep(2);
+    wbPracticeOnStep(1);
+    assert.deepEqual(calls,[[2,{fromPlayer:true}],[1,{fromPlayer:true}]]);
+    practice.loading=true;
+    wbPracticeOnStep(0);
+    assert.equal(calls.length,2);
+    practice={step:1,loading:false};
+    wbRoot.dataset.studyMode='watch';
+    wbPracticeOnStep(2);
+    assert.equal(calls.length,2);
+    wbRoot.dataset.studyMode='practice';
   },
   missingPose() {
     ir.track[3][3]=box; // A per-frame override is not an authoritative end snapshot.
@@ -137,7 +161,7 @@ cases[${JSON.stringify(process.argv[2])}]();
 @unittest.skipUnless(NODE, "Node.js is required to execute the practice verifier")
 class PracticeVerifierRuntimeTests(unittest.TestCase):
     def test_actual_runtime_against_terminal_and_trial_contracts(self):
-        for case in ("duplicate", "early", "terminal", "lab", "loading", "guard", "missingPose", "threshold", "dense"):
+        for case in ("duplicate", "early", "terminal", "lab", "loading", "guard", "sync", "missingPose", "threshold", "dense"):
             with self.subTest(case=case):
                 result = subprocess.run(
                     [NODE, "-", case], input=FIXTURE, text=True, capture_output=True,

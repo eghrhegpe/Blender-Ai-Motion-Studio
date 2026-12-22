@@ -48,6 +48,7 @@ function present(f){
    list.forEach((el,k)=>el.classList.toggle('active',i===k))
    if(typeof syncMoves==='function')syncMoves()
    if(typeof labSync==='function')labSync(i,ending)
+   if(typeof wbPracticeOnStep==='function')wbPracticeOnStep(i,ending)
    if(i>=0)a.scrollLeft=list[i].offsetLeft-a.clientWidth*.33
  }
  if(!step||v.paused)return
@@ -202,6 +203,7 @@ function __loadChunk(i,prefetch){
   if(!__chunkState)return Promise.resolve()
   if(__chunkState.loaded.has(i)){__chunkState.stats.hits++;return Promise.resolve()}
   if(__chunkState.pending.has(i))return __chunkState.pending.get(i)
+  __chunkState.stats.misses++
   const c=__chunks[i]
   const promise=new Promise((resolve,reject)=>{
     const s=document.createElement('script');s.src=c.file

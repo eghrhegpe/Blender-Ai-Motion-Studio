@@ -24,6 +24,10 @@ import geometry_pool
 
 DEFAULT_CHUNK_STEPS = 6
 DEFAULT_CHUNK_TARGET_BYTES = 500_000  # split oversize step ranges so random seeks stay cheap
+# R8 subtraction: small lessons gain nothing from extra chunk requests. Keep the
+# whole geometry in one embedded payload when it is below 200KB or <= 12 steps.
+DEFAULT_MIN_SPLIT_BYTES = 200_000
+DEFAULT_MIN_SPLIT_STEPS = 12
 CHUNK_CACHE_CAP = 4  # decoded chunk payloads retained in the browser cache
 EMBEDDED_CHUNKS = 1  # opening chunk(s) inline in lesson.data.js
 
@@ -136,8 +140,14 @@ def _preview_payload(pieces, frames, ir):
                                  ensure_ascii=False))
 
 
-def plan_chunks(data, chunk_steps=DEFAULT_CHUNK_STEPS, max_chunk_bytes=DEFAULT_CHUNK_TARGET_BYTES):
+def plan_chunks(data, chunk_steps=DEFAULT_CHUNK_STEPS, max_chunk_bytes=DEFAULT_CHUNK_TARGET_BYTES,
+                min_split_bytes=DEFAULT_MIN_SPLIT_BYTES, min_split_steps=DEFAULT_MIN_SPLIT_STEPS):
     """Split a validated payload into base + chunks.
+
+    Small lessons (<= ``min_split_steps`` steps or a packed single-step-range
+    payload below ``min_split_bytes``) stay in one embedded chunk: no external
+    chunk requests are generated, but the same base/preview/player contract
+    still applies. Pass thresholds of 0 to force partitioning.
 
     Returns a dict with:
       base      : base lesson payload (deep copy; safe to serialize)
@@ -151,7 +161,19 @@ def plan_chunks(data, chunk_steps=DEFAULT_CHUNK_STEPS, max_chunk_bytes=DEFAULT_C
     track = ir.get("track", [])
     track = _step_indexes(ir, len(frames))  # validates pose step indexes
 
-    groups = _split_groups(pieces, frames, ir, track, chunk_steps, max_chunk_bytes)
+    def packed_bytes(payload):
+        return len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+
+    single = step_count <= min_split_steps
+    full_geometry_bytes = None
+    if not single:
+        whole = _build_chunk(pieces, frames, ir, (0, step_count), track)
+        full_geometry_bytes = packed_bytes(whole["payload"])
+        single = full_geometry_bytes < min_split_bytes
+    if single:
+        groups = [((0, step_count), track)]
+    else:
+        groups = _split_groups(pieces, frames, ir, track, chunk_steps, max_chunk_bytes)
 
     chunks = []
     for index, ((s0, s1), group_track) in enumerate(groups):
@@ -187,24 +209,28 @@ def plan_chunks(data, chunk_steps=DEFAULT_CHUNK_STEPS, max_chunk_bytes=DEFAULT_C
         "cache_cap": CHUNK_CACHE_CAP,
         "embedded": EMBEDDED_CHUNKS,
         "chunks": len(chunks),
+        "single": len(chunks) == 1,
+        "min_split_bytes": min_split_bytes,
+        "min_split_steps": min_split_steps,
     }
 
     _reconstruction_matches(base, chunks, pieces, frames, ir)
 
-    base_bytes = len(json.dumps(base, ensure_ascii=False, separators=(",", ":")))
-    chunk_bytes = sum(len(json.dumps(c["payload"], ensure_ascii=False, separators=(",", ":")))
-                      for c in chunks)
+    base_bytes = packed_bytes(base)
+    chunk_bytes = sum(packed_bytes(c["payload"]) for c in chunks)
     report = {
         "chunk_count": len(chunks),
+        "single": len(chunks) == 1,
         "base_bytes": base_bytes,
         "chunk_bytes": chunk_bytes,
-        "max_chunk_bytes": max((len(json.dumps(c["payload"], ensure_ascii=False, separators=(",", ":")))
-                                for c in chunks), default=0),
-        "preview_bytes": len(json.dumps(base["preview"], ensure_ascii=False, separators=(",", ":")))
-        if base["preview"] else 0,
+        "max_chunk_bytes": max((packed_bytes(c["payload"]) for c in chunks), default=0),
+        "preview_bytes": packed_bytes(base["preview"]) if base["preview"] else 0,
         "steps": step_count,
         "chunk_steps": chunk_steps,
         "chunk_target_bytes": max_chunk_bytes,
+        "min_split_bytes": min_split_bytes,
+        "min_split_steps": min_split_steps,
+        "full_geometry_bytes": full_geometry_bytes,
         "cache_cap": CHUNK_CACHE_CAP,
     }
     return {"base": base, "chunks": chunks, "report": report}

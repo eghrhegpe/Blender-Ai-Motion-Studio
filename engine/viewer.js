@@ -398,7 +398,9 @@ const viewport=gl&&(()=>{
   targets3d=[];result=null
   assistView=null
   assist.clear()
-  const all=pose?(pose[2]?frames[pose[2]-1]:[]):frames.at(-1),objects=solo?all.slice(-1):all
+  const rawAll=pose?(pose[2]?frames[pose[2]-1]:[]):frames.at(-1)
+  const all=Array.isArray(rawAll)?rawAll:[]
+  const objects=solo?all.slice(-1):all
   const hint=!exercise?.view&&auto&&pose&&cameraAt(steps,n,displayed,reduced.matches)
   guide=hint&&all.at(-1)?.[1]===hint.name?hint:null
   if(!manual)orient()
@@ -451,7 +453,12 @@ const viewport=gl&&(()=>{
     picked=exercise?.picked
     if(targets.size){
      surface=[verts,tris,edges]
-     for(const j of targets)targets3d.push(edges[j].map(k=>verts[k]))
+     for(const j of targets){
+      const edge=edges[j]
+      if(!Array.isArray(edge)||edge.length<2)continue
+      if(edge.some(k=>!Number.isInteger(k)||!verts[k]))continue
+      targets3d.push(edge.map(k=>verts[k]))
+     }
     }
     if(verts===g.base){
      for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],g.lo[k]);hi[k]=Math.max(hi[k],g.hi[k])}

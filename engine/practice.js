@@ -404,25 +404,21 @@ function wbRestoreStandardPose(step){
  const pose=wbPose(step,true)
  if(typeof show==='function')show(step+1,[0,step,pose.frame,pose.override,pose.selections||0])
 }
-function wbSetupLab(){
- const el=wb$('wbLab')
- if(!el)return false
- if(!practice||!practice.finished){el.hidden=true;return false}
- if(practice.lab){el.hidden=false;return true}
- const info=wbInfo(practice.step)
- if(!['S','G'].includes(info.op)){el.hidden=true;return false}
- const before=wbPose(practice.step,false),after=wbPose(practice.step,true)
- if(!before.key||!before.name||before.name!==after.name){el.hidden=true;return false}
- const bv=wbObjectVerts(before,before.key),av=wbObjectVerts(after,after.key)
- if(!bv||!av||bv.length!==av.length){el.hidden=true;return false}
- let moved=0
- for(let i=0;i<bv.length;i++)for(let k=0;k<3;k++)moved=Math.max(moved,Math.abs(av[i][k]-bv[i][k]))
- if(moved<1e-5){el.hidden=true;return false}
- practice.lab={before,after,bv,av,t:1}
- el.hidden=false
+// R8: the R7 #practiceLab is the single parameter trial (G/S/R + safe
+// read-only fallback). The older upstream #wbLab stays in the markup for
+// compatibility but is always disabled so two sliders can never disagree.
+function wbDisableLab(){
+ const el=wb$('wbLab');if(el)el.hidden=true
+ if(practice)practice.lab=null
+ wbLabPose=null
  const range=wb$('wbLabRange');if(range)range.value='1'
  const value=wb$('wbLabValue');if(value)value.textContent='标准值 100%'
- return true
+}
+function wbSetupLab(){wbDisableLab();return false}
+function wbClearTrialOverride(){
+ wbLabPose=null
+ if(practice)practice.lab=null
+ if(typeof viewport!=='undefined'&&viewport&&viewport.setTrial)viewport.setTrial(null)
 }
 function wbApplyLab(value){
  if(!practice||!practice.lab)return
@@ -489,23 +485,21 @@ function wbVerifyCurrent(){
    (delegated?'其余 '+delegated+' 项需 Blender 端校验。':'')+'不代表你的 Blender 模型已验收。'
  }
 }
-// A delayed video callback must not replace the experimental geometry while
-// keeping wbLabPose as the verifier's data source. Outside the practice-owned
-// frame, return to watching and invalidate the playback cache.
+// While the next practice step is waiting for its chunk we ignore stale
+// video callbacks. Otherwise a player step change is adopted as the single
+// source of truth (see wbPracticeOnStep), never silently dropping practice.
 function wbGuardPlayback(f){
- if(!practice)return false
- if(practice.loading)return true
- const s=ir.steps[practice.step]
- if(!s)return false
- const expected=clampFrame(s.start+(practice.finished?s.length-1:0))
- const actual=frameAt(v.currentTime)
- if(v.paused&&(actual===expected||v.readyState===0)){
-  if(f!==expected||wbLabPose)return true
-  return false
- }
- exitPractice()
- displayed=-1;previousPose=undefined
- return false
+ return !!(practice&&practice.loading)
+}
+// Called by playback.present() whenever the shared step index changes.
+// Adopting the new step here keeps #progress, the workbench and #practiceLab
+// consistent for #jump, the chapter arrows, keyboard frame steps and aside clicks.
+function wbPracticeOnStep(index){
+ if(!wbRoot||wbRoot.dataset.studyMode!=='practice')return
+ if(!practice||practice.loading)return
+ if(!(index>=0&&index<list.length))return
+ if(practice.step===index)return
+ activatePracticeStep(index,{fromPlayer:true})
 }
 function wbApplyGhost(){
  if(!viewport)return
@@ -572,13 +566,14 @@ function renderPractice(){
   feedback.textContent=practice.wrong||(practice.justOk?'正确 ✓':'')
  }
  wbEl.classList.toggle('done',!!finished)
- wbSetupLab()
+ wbDisableLab()
  const ml=wbMaterial();if(ml)ml.sync(practice.step)
  wbSyncPhase()
 }
 function wbResetForStep(step){
  const tokens=wbTokens(step)
- wbLabPose=null
+ wbDisableLab()
+ if(typeof viewport!=='undefined'&&viewport&&viewport.setTrial)viewport.setTrial(null)
  practice={step,tokens,pos:0,char:0,hint:false,wrong:'',justOk:false,finished:false,lab:null,loading:false}
  wbClearContract()
 }
@@ -590,15 +585,16 @@ function wbSeekStepStart(step){
  v.currentTime=(f+.25)/fps
  if(typeof present==='function')present(f)
 }
-function activatePracticeStep(step){
+function activatePracticeStep(step,opts){
  if(!(step>=0&&step<list.length))return
+ const fromPlayer=!!(opts&&opts.fromPlayer)
  const epoch=++wbActivationEpoch
  wbResetForStep(step)
- const start=()=>{
+ const start=seek=>{
   if(epoch!==wbActivationEpoch||!practice||practice.step!==step)return
   practice.loading=false
   wbClearContract()
-  wbSeekStepStart(step)
+  if(seek)wbSeekStepStart(step);else v.pause()
   wbApplyGhost()
   renderPractice()
  }
@@ -608,10 +604,11 @@ function activatePracticeStep(step){
  const steps=step>0?[step-1,step]:[step]
  const needs=typeof __chunkState!=='undefined'&&__chunkState&&
   steps.some(j=>!__chunkState.loaded.has(__chunkForStep(j)))
- if(!needs){start();return}
+ if(!needs){start(!fromPlayer);return}
  practice.loading=true
  v.pause()
- if(viewport)viewport.setGhost(null)
+ wbDisableLab()
+ if(viewport){viewport.setGhost(null);if(viewport.setTrial)viewport.setTrial(null)}
  for(const id of ['wbDelta','practiceRail','wbContractList'])wb$(id)?.replaceChildren()
  const lab=wb$('wbLab');if(lab)lab.hidden=true
  const manual=wb$('practiceManual'),next=wb$('practiceNext')
@@ -623,7 +620,7 @@ function activatePracticeStep(step){
  if(prompt)prompt.textContent='正在加载当前步及操作前几何…'
  for(const id of ['wbResult','wbNarration','practiceActionCount','practiceFeedback']){const el=wb$(id);if(el)el.textContent=''}
  wbClearContract()
- Promise.all(steps.map(j=>__ensureStep(j))).then(start).catch(()=>{
+ Promise.all(steps.map(j=>__ensureStep(j))).then(()=>start(true)).catch(()=>{
   if(epoch!==wbActivationEpoch||!practice||practice.step!==step)return
   practice.loadFailed=true
   if(prompt)prompt.textContent='几何加载失败，请刷新页面重试，或选择其他步骤。'
@@ -640,9 +637,13 @@ function applyPracticeModeUi(mode){
  const next=mode==='practice'?'practice':'watch'
  const changed=wbRoot.dataset.studyMode!==next
  wbRoot.dataset.studyMode=next
- // The watch-only R7 lab must not leave a second vertex override active.
- if(changed&&viewport?.setTrial)viewport.setTrial(null)
- if(changed&&typeof labSync==='function')labSync(i)
+ wbDisableLab()
+ // Step/mode changes must drop both the lab and legacy workbench trial state.
+ if(changed){
+  if(viewport?.setTrial)viewport.setTrial(null)
+  if(typeof window!=='undefined'&&window.practiceLab&&window.practiceLab.resetTrial)window.practiceLab.resetTrial()
+  if(typeof labSync==='function')labSync(i)
+ }
  document.querySelectorAll('button[data-study-mode]').forEach(b=>
   b.setAttribute('aria-pressed',String(b.dataset.studyMode===next)))
  if(wbEl)wbEl.hidden=next!=='practice'
@@ -650,10 +651,11 @@ function applyPracticeModeUi(mode){
 }
 function exitPractice(){
  ++wbActivationEpoch
- const step=practice?.step,hadLab=!!wbLabPose
+ const step=practice?.step
+ wbDisableLab()
+ if(viewport?.setTrial)viewport.setTrial(null)
  applyPracticeModeUi('watch')
  practice=null;wbLabPose=null
- if(hadLab&&step!=null)wbRestoreStandardPose(step)
  if(wbEl)wbEl.hidden=true
  if(viewport)viewport.setGhost(null)
  wbSyncPhase()
@@ -661,7 +663,7 @@ function exitPractice(){
 function finishPractice(){
  if(!practice||practice.loading)return
  practice.finished=true;practice.wrong='';practice.justOk=true
- practice.lab=null;wbLabPose=null
+ wbDisableLab()
  wbClearContract()
  const s=ir.steps[practice.step]
  v.pause()

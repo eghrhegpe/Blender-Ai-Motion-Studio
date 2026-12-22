@@ -43,10 +43,40 @@ def _lesson():
     }
 
 
+def _force_split(data, **kw):
+    return lesson_chunks.plan_chunks(data, chunk_steps=kw.pop("chunk_steps", 2),
+                                     min_split_bytes=0, min_split_steps=0, **kw)
+
+
 class LessonChunksTests(unittest.TestCase):
-    def test_base_preserves_metadata_and_reconstructs_geometry_exactly(self):
+    def test_small_lesson_stays_single_embedded(self):
         data = _lesson()
         plan = lesson_chunks.plan_chunks(data, chunk_steps=2)
+        self.assertEqual(plan["report"]["chunk_count"], 1)
+        self.assertTrue(plan["report"]["single"])
+        self.assertEqual([c["steps"] for c in plan["chunks"]], [[0, 6]])
+        self.assertTrue(plan["chunks"][0]["embedded"])
+        self.assertEqual(plan["base"]["chunk_policy"]["single"], True)
+        self.assertEqual(len(plan["base"]["chunks"]), 1)
+        self.assertEqual(len(plan["base"]["steps"]), 6)
+        bp, bf, bir = geometry_pool.decode_pool(plan["base"]["geometry"])
+        self.assertEqual(bf, data["geometry"][1])
+        self.assertEqual(bir.get("track", []), data["geometry"][2].get("track", []))
+        self.assertEqual(bp, data["geometry"][0])
+
+    def test_byte_threshold_falls_back_to_single_when_forced(self):
+        data = _lesson()
+        plan = lesson_chunks.plan_chunks(data, chunk_steps=2, min_split_bytes=10 ** 9, min_split_steps=0)
+        self.assertTrue(plan["report"]["single"])
+        self.assertIsNotNone(plan["report"]["full_geometry_bytes"])
+        self.assertLess(plan["report"]["full_geometry_bytes"], 10 ** 9)
+        split = lesson_chunks.plan_chunks(data, chunk_steps=2, min_split_bytes=1, min_split_steps=0)
+        self.assertFalse(split["report"]["single"])
+        self.assertEqual(len(split["chunks"]), 3)
+
+    def test_base_preserves_metadata_and_reconstructs_geometry_exactly(self):
+        data = _lesson()
+        plan = _force_split(data)
         base = plan["base"]
 
         self.assertEqual(base["title"], data["title"])
@@ -74,12 +104,12 @@ class LessonChunksTests(unittest.TestCase):
     def test_track_less_timeline_plans_without_crash(self):
         data = _lesson()
         data["geometry"][2].pop("track")
-        plan = lesson_chunks.plan_chunks(data, chunk_steps=2)
+        plan = _force_split(data)
         self.assertEqual(len(plan["chunks"]), 3)
         self.assertEqual(plan["base"]["steps"][0]["title"], "步骤0")
 
     def test_reconstruction_mismatch_is_rejected(self):
-        plan = lesson_chunks.plan_chunks(_lesson(), chunk_steps=2)
+        plan = _force_split(_lesson())
         # Tamper a vertex in a later chunk payload; the strict check must catch it.
         victim = plan["chunks"][1]["payload"]
         # packed ir track is nested; mutate a numeric coordinate through decoded form.
@@ -92,7 +122,7 @@ class LessonChunksTests(unittest.TestCase):
                 _lesson()["geometry"][0], _lesson()["geometry"][1], _lesson()["geometry"][2])
 
     def test_chunk_js_quoting_is_inline_safe(self):
-        plan = lesson_chunks.plan_chunks(_lesson(), chunk_steps=2)
+        plan = _force_split(_lesson())
         js = lesson_chunks.chunk_js(1, plan["chunks"][1]["payload"])
         self.assertNotIn("</script>", js)
         self.assertIn("window.MOTION_LESSON_CHUNKS[1]=", js)

@@ -43,18 +43,25 @@ const stepCount=ir.steps.length
    '<div class="lab-body" id="labMatBody"></div></details>'+
   '</div>'
  const pair=root.querySelector('.pair')
- if(pair&&pair.nextSibling)root.insertBefore(lab,pair.nextSibling);else root.appendChild(lab)
+ // Keep the secondary lab below the primary watch controls (scrub/controls/aside);
+ // in practice mode those are hidden so the lab follows the 3D/workbench row.
+ const aside=root.querySelector('aside')
+ const anchor=aside||root.querySelector('.controls')||pair
+ if(anchor&&anchor.nextSibling)root.insertBefore(lab,anchor.nextSibling);else root.appendChild(lab)
  const $=id=>lab.querySelector('#'+id)
  const courseMaterials=(typeof LESSON_MATERIALS!=='undefined'&&Array.isArray(LESSON_MATERIALS))
   ?LESSON_MATERIALS:((data&&Array.isArray(data.materials))?data.materials:[])
  const materialLab=(typeof motionMatLab!=='undefined'&&motionMatLab.mount)
   ?motionMatLab.mount($('labMatBody'),{materials:courseMaterials,stepCount,stepMaterial:n=>(meta[n]&&meta[n].material)||(ir.steps[n]&&ir.steps[n].material)||null})
   :null
- $('labMatState').textContent=materialLab&&materialLab.materials&&materialLab.materials.length?'可调':'无材质'
+ const matCount=materialLab&&materialLab.materials?materialLab.materials.length:0
+ $('labMatState').textContent=matCount?'可调':'无材质'
+ if(!matCount){const matCard=$('labMaterial');if(matCard)matCard.hidden=true}
 
  // Current step is read from the shared #progress readout ("03 / 35"); empty = preview.
  function currentStep(){
-  const el=root.querySelector('#progress')
+  // #progress lives in <header>, outside <main> (root); query the document.
+  const el=document.querySelector('#progress')
   const text=el?el.textContent.trim():''
   if(!text)return -1
   const m=text.match(/(\d+)/)
@@ -119,12 +126,13 @@ const stepCount=ir.steps.length
 
  // ---- target compare ----
  function renderTarget(n){
-  const statsEl=$('labTargetStats'),noteEl=$('labTargetNote'),stateEl=$('labTargetState')
+  const statsEl=$('labTargetStats'),noteEl=$('labTargetNote'),stateEl=$('labTargetState'),card=$('labTarget')
   statsEl.replaceChildren()
-  if(n<0){stateEl.textContent='预览';noteEl.textContent='成品预览：暂无操作目标。';return}
+  if(n<0){stateEl.textContent='预览';noteEl.textContent='成品预览：暂无操作目标。';if(card){card.open=false;card.hidden=true}return}
   const step=ir.steps[n]
   const target=step&&Array.isArray(step.focus&&step.focus.edges)?step.focus.edges:[]
-  if(!target.length){stateEl.textContent='无标注';noteEl.textContent='本步未标注目标边；黄色提示由操作焦点决定。';return}
+  if(!target.length){stateEl.textContent='无标注';noteEl.textContent='本步未标注目标边；黄色提示由操作焦点决定。';if(card){card.open=false;card.hidden=true}return}
+  if(card){card.hidden=false;card.open=true}
   stateEl.textContent='待选择'
   statsEl.innerHTML='<div class="lab-row"><dt>目标边</dt><dd><span class="lab-count">'+target.length+'</span></dd></div>'
   noteEl.textContent='本步标注 '+target.length+' 条目标边；视口黄色边线即操作目标。'
@@ -189,7 +197,7 @@ const stepCount=ir.steps.length
   if(!spec){
    stateEl.textContent='只读'
    const why=UNSAFE[op]||'拓扑/结构变更'
-   body.innerHTML='<p class="lab-note">本步为 <strong>'+esc(op)+'</strong>（'+esc(why)+'），涉及拓扑、倒角、布尔或修改器，无法在不破坏原几何的前提下安全试算，已降级为只读说明。</p>'
+   body.innerHTML='<p class="lab-note"><strong>'+esc(op)+'</strong>（'+esc(why)+'）为结构/拓扑变更，参数试验只读。</p>'
    return
   }
   const base=activeBase()
@@ -219,7 +227,15 @@ const stepCount=ir.steps.length
    if(typeof viewport!=='undefined'&&viewport&&viewport.setTrial)viewport.setTrial(null)
   }
  }
- function clearTrial(){if(typeof viewport!=='undefined'&&viewport&&viewport.setTrial)viewport.setTrial(null)}
+ function clearTrial(){
+  if(typeof viewport!=='undefined'&&viewport&&viewport.setTrial)viewport.setTrial(null)
+  const range=$('labTrialRange'),num=$('labTrialNum')
+  const step=ir.steps[current],spec=step?classify(step):null
+  if(spec&&Number.isFinite(spec.authored)){
+   if(range)range.value=String(spec.authored)
+   if(num)num.value=String(spec.authored)
+  }
+ }
 
  // ---- sync lifecycle ----
  let current=-1
@@ -244,11 +260,10 @@ const stepCount=ir.steps.length
   updateNav();renderDiff(current);renderTarget(current);renderTrial(current)
   if(materialLab)materialLab.sync(current)
  }
- if(typeof window!=='undefined')window.practiceLab={sync:labSync,seek:seekStep,stepCount,ir}
+ if(typeof window!=='undefined')window.practiceLab={sync:labSync,seek:seekStep,resetTrial:clearTrial,stepCount,ir}
  globalThis.labSync=labSync
- // Seed, then poll the shared progress readout so post-boot seeks stay in sync.
- let lastSeen=-99
  document.addEventListener('lesson-chunk-loaded',()=>{if(current>=0)renderDiff(current)})
+ // playback.present() calls labSync on every step change; this seed only covers
+ // the initial frame, which is rendered before lab.js is evaluated.
  labSync(currentStep())
- setInterval(()=>{const n=currentStep();if(n!==lastSeen){lastSeen=n;labSync(n)}},200)
 })()

@@ -192,8 +192,9 @@ h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.settin
 .lab-chapter-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
 .lab-chapter-count{color:var(--secondary);font:600 .74rem var(--font-mono)}
 .lab-chapter.active{border-color:var(--primary);background:var(--highlight);color:var(--highlight-text)}
-.lab-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;min-width:0}
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;min-width:0}
 .lab-card{min-width:0;background:var(--surface);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.lab-card[hidden]{display:none}
 .lab-card>summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px 12px;font-weight:600;color:var(--primary);list-style:none}
 .lab-card>summary::-webkit-details-marker{display:none}
 .lab-tag{margin-left:auto;font:600 .72rem var(--font-mono);color:var(--secondary);border:1px solid var(--rule);border-radius:99px;padding:2px 8px;white-space:nowrap}
@@ -244,7 +245,7 @@ h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.settin
 .study-modes button[aria-pressed="true"]{background:var(--primary);color:var(--bg)}
 #practiceWorkbench{display:none}
 .phase-rail{display:none}
-html[data-study-mode="practice"] .pair{display:grid;grid-template-columns:minmax(350px,.92fr) minmax(0,1.28fr);grid-template-rows:minmax(0,1fr);gap:var(--layout-pair-gap,16px);width:100%;height:max(520px,calc(100vh - 170px));margin-inline:auto}
+html[data-study-mode="practice"] .pair{display:grid;grid-template-columns:minmax(350px,.92fr) minmax(0,1.28fr);grid-template-rows:minmax(0,1fr);gap:var(--layout-pair-gap,16px);width:100%;height:clamp(360px,54vh,480px);margin-inline:auto}
 html[data-study-mode="practice"] .pair>section:nth-child(1){display:none}
 html[data-study-mode="practice"] .pair>section:nth-child(2){display:grid;grid-column:2;grid-row:1;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100%}
 html[data-study-mode="practice"] .pair>section:nth-child(2)>.bar{grid-column:1;grid-row:1}
@@ -291,11 +292,14 @@ html[data-study-mode="practice"] #phaseRail{display:flex;gap:10px;overflow-x:aut
 .phase-card.past{opacity:.76}
 .phase-card.active{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 20%,transparent)}
 @media(max-width:950px){
- html[data-study-mode="practice"] .pair{display:flex;flex-direction:column;height:auto;width:100%}
- html[data-study-mode="practice"] #practiceWorkbench{order:1;overflow:visible;padding:16px}
- html[data-study-mode="practice"] .pair>section:nth-child(2){order:2;height:auto}
- html[data-study-mode="practice"] .pair>section:nth-child(2)>.stage{height:auto;aspect-ratio:4/3;min-height:240px}
- html[data-study-mode="practice"] #phaseRail{display:flex}
+ html[data-study-mode="practice"]{scroll-padding-top:270px}
+ html[data-study-mode="practice"] main{display:flex;flex-direction:column}
+ html[data-study-mode="practice"] .pair{display:contents}
+ html[data-study-mode="practice"] .pair>section:nth-child(2){order:1;position:sticky;top:0;z-index:6;height:auto;background:var(--bg);border-radius:var(--layout-section-radius,13px);box-shadow:0 8px 22px #0008}
+ html[data-study-mode="practice"] .pair>section:nth-child(2)>.stage{height:auto;aspect-ratio:16 / 9;min-height:0}
+ html[data-study-mode="practice"] #practiceLab{order:2;position:relative;z-index:1;scroll-margin-top:270px}
+ html[data-study-mode="practice"] #labTrialRange{scroll-margin-top:270px}
+ html[data-study-mode="practice"] #practiceWorkbench{order:3;overflow:visible;padding:14px}
 }
 @media(max-width:600px){
  .study-modes{margin-left:0}
@@ -318,5 +322,20 @@ html[data-study-mode="practice"] #phaseRail{display:flex;gap:10px;overflow-x:aut
  html[data-view-layout="demo"] .pair,html[data-view-layout="model"] .pair{width:min(100%,calc((100vh - 238px) * 1.7778))}
 }
 
-/* Watch lab and integrated practice cannot both own the geometry override. */
-html[data-study-mode="practice"] #practiceLab{display:none}
+/* R8: one source for step state and one visible parameter trial.
+   Practice keeps the R7 lab (G/S/R + read-only fallback); the older upstream
+   wbLab/material duplicate stays in the DOM only for compatibility. */
+#wbLab{display:none!important}
+html[data-study-mode="practice"] #wbLab,
+html[data-study-mode="practice"] #wbMaterialBlock{display:none!important}
+html[data-study-mode="practice"] #practiceLab{display:grid;gap:8px;margin:8px 0 0}
+html[data-study-mode="practice"] .lab-chapters,
+html[data-study-mode="practice"] .lab-nav-actions,
+html[data-study-mode="practice"] #phaseRail{display:none}
+html[data-study-mode="practice"] .lab-card>summary{padding:8px 11px}
+html[data-study-mode="practice"] .lab-body{padding:0 11px 10px;gap:7px}
+html[data-study-mode="practice"] .lab-progress{height:4px}
+@media(max-width:600px){
+ /* R8: keep the watch scrub inside the first phone viewport without touching 3D aspect in practice. */
+ html:not([data-study-mode="practice"]) .pair>section:nth-child(2)>.stage{aspect-ratio:16 / 9;min-height:0}
+}
