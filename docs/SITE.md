@@ -24,6 +24,8 @@ python scripts/site_build.py --no-releases   # 忽略本机 releases/（云端 /
 | 发布包列表 · 线上 | 仓库根的 `releases.index.json`（由发版工作流回写，`site.json` 用 `releases_index` 声明） | `releases_index.load_index` 校验清单；链接直接指向 GitHub Release 资产 |
 | 链接到的本地资源 | 被 Markdown 引用的仓库文件，按原相对路径拷贝 | — |
 | `site-manifest.json` | 所有输入与输出的 SHA-256 | 无时间戳，重复构建逐字节一致 |
+| `404.html` | 站点首页 / 课程目录 / 第一篇文档 | 始终生成；声明 `base_url` 时用绝对地址，否则用相对链接 |
+| `sitemap.xml` / `robots.txt` | 所有 HTML 输出（不含 404）+ `base_url` | 只在声明 `base_url` 时生成 |
 
 ## 声明文件 `site.json`
 
@@ -35,15 +37,20 @@ python scripts/site_build.py --no-releases   # 忽略本机 releases/（云端 /
 | `courses` | 课程目录的 slug 与标题；课程页由 `courses/*/*.json` 自动发现 |
 | `exclude` | 仓库相对路径或通配符；命中目标的链接降级为纯文本、资源不拷贝（用于把内部文件挡在站点外） |
 | `output` | 默认输出目录，`_site` |
+| `description` | 站点描述（写入 `<meta name="description">` 与 Open Graph；未填时退回 `tagline`） |
+| `base_url` | 站点绝对地址（不含末尾 `/`，如 `https://<用户>.github.io/<仓库>`）：生成 canonical、`og:url`、`sitemap.xml`、`robots.txt` 与 404 的绝对链接 |
+| `repository` | `owner/name`：每页页脚追加“查看源码 / 在 GitHub 编辑”两个指向 `master` 的链接 |
 | `releases_index` | 线上发布清单路径（`releases.index.json`）；声明了但文件不存在视为暂无线上发布，清单损坏或指向不存在的课程会直接报错 |
 
 ## 改内容时怎么做
 
-- **新增/修改文档**：照常改 `README.md`、`docs/*.md` 或 `.github/` 里的社区文档，运行 `python scripts/site_build.py`。页内链接、图片与跨页锚点自动改写；不在 `docs` 列表里的被链接文件会按原路径作为原始文件拷贝。
+- **新增/修改文档**：照常改 `README.md`、`docs/*.md` 或 `.github/` 里的社区文档，运行 `python scripts/site_build.py`。页内链接、图片与跨页锚点自动改写；不在 `docs` 列表里的被链接文件会按原路径作为原始文件拷贝。文档列表顺序同时决定每页底部的“上一篇 / 下一篇”。
+- **深链接**：课程页的章节带 `#chapter-<n>`、每步带 `#step-<章>-<步>` 锚点（每步尾部有 `#` 链接），页顶有纯 HTML 的“章节导航”；页面内不出现任何脚本。
+- **主题与打印**：颜色全部走 CSS 变量，`prefers-color-scheme: light` 下自动切换浅色方案；`@media print` 隐藏顶栏、页脚、章节导航与锚点，适合把课程页打印成讲义。
 - **新增课程**：照常加 `courses/<id>/<id>.json` 并在 `courses/catalog.json` 登记分类；课程目录与课程页自动出现。
 - **被取代的课程**：`catalog.json` 里旧版标 `status: "baseline"`（或 `"experiment"`）并写 `superseded_by`，课程目录和课程页会标注「已由 <课程> 取代」且排在正式课之后；中间实验可加 `"hidden": true`，不生成课程页、不进课程目录（课程源保留在仓库，链接会退化为纯文本或原始文件）。
 - **不想公开某页**：从 `docs` 移除并把路径加入 `exclude`，链接会变成纯文本，文件也不会进 `_site/`。
-- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点可解析、课程页派生、排除规则、发布包相对链接、`--check`、拒绝覆盖非站点目录。`run_tests.py` 默认把它当审计项（`WARN`），`--strict` 或 `--strict-site` 升级为门禁。
+- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点可解析、课程页派生、排除规则、发布包相对链接、元信息/上下篇/章节锚点/404/sitemap、`--check`、拒绝覆盖非站点目录。`run_tests.py` 默认把它当审计项（`WARN`），`--strict` 或 `--strict-site` 升级为门禁。
 
 ## 部署与边界
 

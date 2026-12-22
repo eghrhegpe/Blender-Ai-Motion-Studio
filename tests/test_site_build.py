@@ -93,6 +93,9 @@ class SiteBuildTest(unittest.TestCase):
         self.assertIn("index.html", first)
         self.assertIn("courses/index.html", first)
         self.assertIn("docs/SITE.html", first)
+        self.assertIn("404.html", first)
+        self.assertIn("sitemap.xml", first)
+        self.assertIn("robots.txt", first)
         self.assertIn("docs/media/bow-preview.gif", first)
         catalog = json.loads((ROOT / "courses/catalog.json").read_text(encoding="utf-8"))
         for cid, entry in catalog["courses"].items():
@@ -364,6 +367,91 @@ class SiteBuildTest(unittest.TestCase):
         entry["receipt"] = receipt
         return entry
 
+
+    def test_experience_contracts_meta_pager_anchors_404_sitemap_and_theme(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            self.write_course(root, "chair", "斜背椅", 37)
+            manifest = json.loads((root / "site.json").read_text(encoding="utf-8"))
+            manifest.update({"description": "站点描述", "base_url": "https://example.github.io/demo/",
+                             "repository": "owner/repo"})
+            (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+            files = site_build.build(root, use_releases=False)
+
+            index = files["index.html"].decode("utf-8")
+            self.assertIn('<meta name="description" content="站点描述">', index)
+            self.assertIn('<link rel="canonical" href="https://example.github.io/demo/index.html">', index)
+            self.assertIn('<meta property="og:url" content="https://example.github.io/demo/index.html">', index)
+            self.assertIn('<meta property="og:title" content="Fixtures &amp; &lt;Test&gt;">', index)
+            self.assertIn('https://github.com/owner/repo/blob/master/README.md', index)
+            self.assertIn('https://github.com/owner/repo/edit/master/README.md', index)
+            # pager: README is first (no previous), next is docs/GUIDE
+            self.assertIn('href="docs/GUIDE.html">下一篇：指南 →</a>', index)
+            self.assertNotIn("← 上一篇", index)
+
+            guide = files["docs/GUIDE.html"].decode("utf-8")
+            self.assertIn('href="../index.html">← 上一篇：测试站</a>', guide)
+            self.assertNotIn("下一篇：", guide)
+            self.assertIn("https://github.com/owner/repo/blob/master/docs/GUIDE.md", guide)
+            self.assertIn("https://github.com/owner/repo/edit/master/docs/GUIDE.md", guide)
+            self.assertIn('<link rel="canonical" href="https://example.github.io/demo/docs/GUIDE.html">', guide)
+
+            chair = files["courses/chair/index.html"].decode("utf-8")
+            self.assertIn('name="description" content="斜背椅摘要"', chair)
+            self.assertIn('aria-label="章节导航"', chair)
+            self.assertIn('<a href="#chapter-1">01 形状</a>', chair)
+            self.assertIn('<details id="chapter-1" open>', chair)
+            self.assertIn('<li id="step-1-1">', chair)
+            self.assertIn('href="#step-1-1"', chair)
+            self.assertIn('id="step-1-37"', chair)
+            self.assertIn("https://github.com/owner/repo/edit/master/courses/chair/chair.json", chair)
+
+            missing = files["404.html"].decode("utf-8")
+            self.assertIn('<meta name="robots" content="noindex">', missing)
+            self.assertIn('href="https://example.github.io/demo/"', missing)
+            self.assertIn('href="https://example.github.io/demo/courses/index.html"', missing)
+            self.assertIn('href="https://example.github.io/demo/docs/GUIDE.html"', missing)
+            self.assertNotIn('rel="canonical"', missing)
+
+            sitemap = files["sitemap.xml"].decode("utf-8")
+            self.assertTrue(sitemap.startswith('<?xml version="1.0" encoding="UTF-8"?>'))
+            for rel in files:
+                if rel.endswith(".html") and rel != "404.html":
+                    self.assertIn(f"<loc>https://example.github.io/demo/{rel}</loc>", sitemap)
+            self.assertNotIn("404.html", sitemap)
+            self.assertEqual(files["robots.txt"].decode("utf-8"),
+                             "User-agent: *\nAllow: /\nSitemap: https://example.github.io/demo/sitemap.xml\n")
+
+            # theme variables: light scheme + print rules live in the single inline style block
+            self.assertIn("@media (prefers-color-scheme:light)", index)
+            self.assertIn("@media print", index)
+            self.assertNotIn("<script", chair)
+
+            # fixture without base_url / repository: no absolute extras, 404 still links home relatively
+            with tempfile.TemporaryDirectory() as plain_tmp:
+                plain = self.make_root(plain_tmp)
+                outputs = site_build.build(plain, use_releases=False)
+                self.assertNotIn("sitemap.xml", outputs)
+                self.assertNotIn("robots.txt", outputs)
+                plain_index = outputs["index.html"].decode("utf-8")
+                self.assertNotIn('rel="canonical"', plain_index)
+                self.assertNotIn("github.com/owner/repo", plain_index)
+                self.assertIn('name="description" content="Fixtures &amp; &lt;Test&gt;"', plain_index)
+                plain_404 = outputs["404.html"].decode("utf-8")
+                self.assertIn('href="index.html"', plain_404)
+                self.assertIn('href="courses/index.html"', plain_404)
+
+    def test_manifest_rejects_bad_site_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            base = json.loads((root / "site.json").read_text(encoding="utf-8"))
+            cases = {"repository": "not a repo", "base_url": "ftp://example.org/site", "description": "  "}
+            for key, value in cases.items():
+                bad = dict(base, **{key: value})
+                (root / "site.json").write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
+                with self.assertRaises(ValueError, msg=key):
+                    site_build.build(root, use_releases=False)
+
     def test_online_releases_from_index_show_even_without_local_releases(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_root(tmp)
@@ -436,7 +524,7 @@ class SiteBuildTest(unittest.TestCase):
             command = [sys.executable, str(SCRIPT), "--root", str(root), "--no-releases"]
             done = subprocess.run(command, cwd=root, capture_output=True, text=True)
             self.assertEqual(done.returncode, 0, done.stderr)
-            self.assertIn("3 pages", done.stdout)  # index, docs/GUIDE, courses index
+            self.assertIn("4 pages", done.stdout)  # index, docs/GUIDE, courses index, 404
             out = root / "_site"
             self.assertTrue((out / "index.html").is_file())
             self.assertTrue((out / "site-manifest.json").is_file())

@@ -5,6 +5,9 @@
   "lang": "zh-CN",
   "output": "_site",
   "releases_index": "releases.index.json",
+  "description": "把 AI 编写的建模步骤做成可复现、可交互、可跟练的 Blender 课程。",
+  "base_url": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio",
+  "repository": "eghrhegpe/Blender-Ai-Motion-Studio",
   "nav": [
     {
       "title": "开始",
