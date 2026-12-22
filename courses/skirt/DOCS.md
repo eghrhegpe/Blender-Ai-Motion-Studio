@@ -6,3 +6,4 @@
 | [跨步形变对照](variants/STRIDE-EXPERIMENT.md) | 实验记录 | 原生三骨、两种局部键、混合端点和无碰撞扭曲反例；不是角色绑定验收 |
 | [独立裙骨与布料参照](variants/DRAPE-EXPERIMENT.md) | 实验记录 | 独立裙骨、限应变投影和原生 Cloth 的姿态/历史状态对照 |
 | [布料教师与可编辑姿态蒸馏](variants/DISTILL-EXPERIMENT.md) | 实验记录 | 同帧去重力残差、镜像拓扑身份、低频裙骨和局部键的留出对照 |
+| [标准人体参考试穿与原生骨权](variants/REAL-BODY-EXPERIMENT.md) | 实验记录 | 原生 Anny 拓扑和骨权重放、米制站姿适配、移动人体对冻结裙的压力对照 |

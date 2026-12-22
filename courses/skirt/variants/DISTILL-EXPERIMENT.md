@@ -49,3 +49,5 @@ Blender 4.3.2 真机：输入哈希不变，21项实验控制（含所有候选�
 此轮发现：对已有动画而言，低频裙骨可在不复制高频垂坠的情况下学习有限的避让方向；原投影键仍是清碰的较强对照。下一轮若涉及真正动画，应改为现有角色与动作上的少数运动子空间/局部连贯变形，而非不断提取同一合成踏步的手调键。参考研究 [Subspace Clothing Simulation Using Adaptive Bases](https://studios.disneyresearch.com/2014/07/27/subspace-clothing-simulation-using-adaptive-bases/) 将全空间布料训练数据分解为相对于运动基础模型的低维偏差，但其方法仍进行物理模拟；本轮只做两个裙骨或静态姿态键的有限拟合，未复现论文算法。
 
 此次研究不保证连续碰撞、不同体型/版本、真实角色绑定、材质标定或压缩后的实际动画导出；当前仅是固定代理、真实 Blender 的候选比较，而非生产验收。
+
+下一阶段：见 [标准人体参考试穿与原生骨权对照](REAL-BODY-EXPERIMENT.md)。
