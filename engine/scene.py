@@ -391,7 +391,7 @@ def compile_step(row,r):
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
  view=row.get('view')
  if view is None and op in ('TOP','FRONT'):view=[0,90] if op=='TOP' else [0,0]
- out=dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),where=row.get('where'),every=row.get('every',1),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=title,op=op,args=args,hints=hints,narration=narration,linked=linked,name=row.get('object',''),chapter=r,view=view)
+ out=dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),where=row.get('where'),every=row.get('every',1),segments=row.get('vertices',32),vertices_given='vertices' in row,cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=title,op=op,args=args,hints=hints,narration=narration,linked=linked,name=row.get('object',''),chapter=r,view=view)
  if material_meta is not None:out['material']=material_meta
  return out
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
@@ -500,6 +500,8 @@ for i,st in enumerate(S):
   raise ValueError(f"RAD needs TOR immediately before it (step {i+1}: {st['title']})")
  if st['op']=='CRAD' and (i==0 or S[i-1]['op']!='CIRC'):
   raise ValueError(f"CRAD needs CIRC immediately before it (step {i+1}: {st['title']})")
+ if st['op']=='CRAD' and not st.get('vertices_given') and i and S[i-1]['op']=='CIRC':
+  st['segments']=S[i-1]['segments']  # CRAD rebuilds the circle in F9; keep the CIRC vertex count unless overridden
 editing=False
 free=('G','S','R','TOP','FRONT','MAT','MATNEW','MATCOLOR','MATPROP','PICK','WIRE','SOLID','SUBLEVEL','BEVMOD','LINKMAT','PIVOT','BEND','MODAPPLY')
 for i,step in enumerate(S):

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "name": "右腿脚尺寸基准（袜子 / 靴子 / 人体衍生三路共用）",
+  "unit": "m",
+  "frame": "Z 向上；-Y 指向脚尖；右腿位于 +X",
+  "leg_center_x": 0.085,
+  "ankle_center_y": 0.022,
+  "ground_z": 0.0,
+  "foot": {
+    "toe_tip_y": -0.160,
+    "heel_back_y": 0.060,
+    "length": 0.220,
+    "ball_y": -0.106,
+    "ball_half_width": 0.0435,
+    "heel_half_width": 0.028,
+    "toe_base_y": -0.142,
+    "toe_half_width": 0.0235
+  },
+  "ankle": {"z": 0.078, "half_width": 0.028, "half_depth": 0.0325},
+  "calf": {"z": 0.300, "half_width": 0.048, "half_depth": 0.0515},
+  "sock_top": {"z": 0.400, "half_width": 0.0425, "half_depth": 0.0455},
+  "bend_radius": 0.045,
+  "boot": {
+    "sole_thickness": 0.012,
+    "sole_step": 0.008,
+    "heel_block_height": 0.022,
+    "shaft_top_z_short": 0.200,
+    "shaft_top_z_long": 0.400,
+    "wall": 0.003
+  }
+}

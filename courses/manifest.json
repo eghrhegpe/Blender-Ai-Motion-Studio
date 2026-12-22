@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "courses": [
+    "boot-sole",
     "bow",
     "cable-tray",
     "chair",
@@ -19,6 +20,7 @@
     "paired-support",
     "shelf",
     "skirt",
+    "sock-loop",
     "tshirt-b",
     "tshirt-b2",
     "tshirt-c",

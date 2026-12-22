@@ -8,5 +8,5 @@
 | 命令 | 模式 | 写法 · 默认 | 要点 | 步骤 expect | 例（课程） |
 | --- | --- | --- | --- | --- | --- |
 | `WIRE` | 物体 | `WIRE`；— | Shift+Alt+Z 叠加线框检查 | — | cable-tray, paired-support |
-| `TOP` | 两用 | `TOP`；— | 小键盘 . + 7：聚焦并切顶视图；不写 view 时默认 view:[0,90]（俯视） | — | paired-support, skirt |
+| `TOP` | 两用 | `TOP`；— | 小键盘 . + 7：聚焦并切顶视图；不写 view 时默认 view:[0,90]（俯视） | — | boot-sole, paired-support |
 | `FRONT` | 两用 | `FRONT`；— | 小键盘 1：切正视图检查轮廓；不写 view 时默认 view:[0,0]（正视） | — | cable-tray, paired-support |
