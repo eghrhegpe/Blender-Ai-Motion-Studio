@@ -485,3 +485,57 @@ MOTION_STUDIO_TERMINAL_FRAME=1 python -m unittest tests.test_terminal_render tes
 成片复现：创建两个独立目录，各放同一课件与冻结的 `.camera-track.npy`、`output/skirt/{mesh,topology,wire,stacks}.json`。沿用上面环境变量，分别执行 `MOTION_STUDIO_RUN_TRACK=read MOTION_STUDIO_RENDER_STATS=1 MOTION_STUDIO_ENCODER_OVERLAP=0 MOTION_STUDIO_TERMINAL_FRAME=0 python /path/to/repo/engine/render.py skirt.json`（另一目录末项开关为 1）；对两个 `output/skirt/lesson.mp4` 和 `silent.mp4` 分别 `cmp`，用 `ffprobe -v error -count_frames -show_entries stream=codec_name,codec_type,nb_read_frames,width,height,r_frame_rate -of json FILE` 核对流。
 
 **合入前复审与最新布局集成**：网页版独立只读审核确认重型课程显式可选有价值，并提出普通 Overlay 部分写入后失败、eager→reset→overlay 的深度契约缺口。新真实 EGL 反例在旧候选失败（重置后仍能叠加），修正为重置和失败一律关闭深度代、新成功普通渲染才开放。资源身份代理替换 pmat/depth/overlay shader/framebuffer 也不得联合命中。针对 `1fe19ef` RenderPlan Phase B 重新隔离集成，仅替换片头/片尾 GPU 调用，保留全部布局改动；最新原版 vs 集成候选三门课再抽 74/66/74 帧，全 RGB 哈希一致，专项开关 0/1 各 59 项通过，RenderPlan 独立 21 项、fast 核心 292 项、文档及站点审计通过。将独立 RenderPlan golden 与 perf fixture 混在同一 Python 进程时曾出现 compact hash 差异，按原测试入口独立运行即通过，未修改 golden 或放宽断言。上述 258.16→222.09 s 及完整 MP4 证据来自实验基线 a6a758a 的同代码开关对照，非最新布局提交整片再测。后续 a336e02 仅新增课件与发布/文档等变更，对本轮改动文件无重叠；以最终 core gate 重验。暂不默认启用，不自动做课程成本判定。下一步优先用反向 A/B 和阶段级成本采样解释杯/裙差异，拒绝为追逐命中率扩展 LRU。
+
+### R22：成本诊断与反序完整 RGB（不改变生产渲染）
+
+在 18dde3b（包含 R21 master 49533c7）重新冻结三门真实课：Blender 4.3.2 导出、几何检查、已验证相机轨迹，6 文件每课前后 SHA256 一致。仅添加诊断，不改渲染执行、缓存容量、选择策略或画质。四个问题：命中次数能否代表实际负载？主机 CPU 时间是否与墙钟同向？怎样区分已有读回等待与绘制提交？哪些 CPU 优化虽然看起来减少次数却不值得引入缓存？
+
+**确定性工作量**：扩展既有 `bench_render_dependency.py --overlays` 普查，计算几何展开顶点（GL 顶点提交数，不是拓扑顶点或 GPU 时间）；只统计完整零/一次叠加、精确命中、满足原入场上限的候选。
+
+| 冻结课 | 场景构建可省 | 几何展开顶点可省 / 总量 | 材质展开顶点可省 |
+| --- | ---: | ---: | ---: |
+| 杯 | 395/1146 | 500604/2555436（19.59%） | 0 |
+| 花器 | 270/1437 | 396126/6074562（6.52%） | 0 |
+| 裙 | 1808/3750 | 41927712/59367744（70.63%） | 41927712 |
+
+**同源反序完整无编码 B→A**：B 终端模式开启，A 关闭，软件 EGL llvmpipe LLVM19.1.7；LP_NUM_THREADS=2，OMP/OpenBLAS=1，新的云环境，两个独立新进程且无重型并发；时间单位秒。同一新冻结输入 A/B 的原始 1440×810 RGB 全轨迹和每 300 帧 checkpoint 一致；绝对耗时不能跨环境/不同导出直接比较，单次 B→A 不代表统计置信区间。
+
+| 指标 | 杯 A | 杯 B | 裙 A | 裙 B |
+| --- | ---: | ---: | ---: | ---: |
+| 画面生产 | 66.244 | 66.430 | 216.285 | 186.303 |
+| 轨迹墙钟（含 RGB/hash） | 71.727 | 71.879 | 233.041 | 203.078 |
+| 全轨迹进程 CPU（含序列化/hash及软件 GL worker） | 128.043 | 122.421 | 398.854 | 333.751 |
+| 非自愿 context switches | 442 | 755 | 1399 | 1063 |
+| minor faults | 231826 | 452987 | 350516 | 322469 |
+| 场景构建 | 1146 | 751 | 3750 | 1942 |
+| 材质绘制 | 0 | 0 | 3747 | 1939 |
+| Overlay 栅格化 | 687 | 378 | 2959 | 1551 |
+
+杯课墙钟接近相同（生产 +0.28%，进程 CPU −4.39%），R21 顺序 A/A/B/B 的 +9.41% 观测没有稳定复现，不应视为已证明的性能回归原因；调度/内存页计数差异仅为相关，不是因果。裙课生产 −13.86%、进程 CPU −16.32%，反向复测继续确认重型课收益方向。杯 1828 帧 SHA256 `ebe8fde839164cb3248358327d5dc4e6d77da9baa51584dfeddaa596e848bce8`，裙 5717 帧 SHA256 `7ea8375f0ef6ae8e8950195b28ebd61100339ee737c7de9fbeebee6136a977b1`。本轮 **没有重新编码成片**，R21 成片 258.16→222.09 s 仍是此前独立冻结输入的已记录证据。
+
+**独立宿主 scope 诊断（非正式性能计时）**：`bench_render_trace.py --scopes --window START:STOP`，连续窗口 90 帧，8 帧上限前置预热，独立重建 GL/viewport cache，CPU 几何/字体缓存可继续温热；不执行额外 GL 同步，不替换原有 GL 资源身份，嵌套 exclusive 时间和根 scope 可加总。现有 `gpu.*` 实际 clear/draw/read 及字节计数和拦截所得独立计数在每个窗口一致。三个课分别 3 窗，合计 810 对应 RGB 帧相同。以下是每课三个窗口合计**宿主调用 exclusive 墙钟毫秒**：
+
+| scope | 杯 A→B | 花器 A→B | 裙 A→B |
+| --- | ---: | ---: | ---: |
+| 几何提交调用 | 55.0→35.0 | 16.0→13.0 | 108.2→36.7 |
+| 材质提交调用 | 0→0 | 0→0 | 103.1→35.7 |
+| Overlay 栅格提交调用 | 39.8→26.7 | 49.4→55.1 | 59.4→16.4 |
+| 全屏提交调用 | 1839.1→1747.1 | 387.4→411.0 | 955.9→859.8 |
+| RGB 读回调用（含可能等待） | 5497.2→5457.9 | 2036.0→2122.3 | 3016.4→2943.4 |
+| Overlay resize | 798.1→880.3 | 337.6→372.7 | 1209.9→1203.1 |
+| 全窗口有插桩生产 | 10246.3→9924.9 | 4406.1→4657.3 | 8232.7→7382.8 |
+
+窗口用于定位工作、非速度验收，不能把 GL API 调用时间称为硬件 GPU 独立耗时；软件 worker 并发、readback 可能等待 earlier draws，阶段耗时不能外推整个课程，更不能把短花器样本当做完整反慢。真实提交量解释了优化候选的差异，但不足以证明材质是唯一原因，也不足以自动启用。另一路 no-GL HUD 诊断用实际课程 timeline、相同字体、仅替换 `face.getlength` 为 512 项 LRU、保留 Pillow 动态底图合成：杯 2340→60 与裙 6000→115 次真正测宽，1663+5552 个布局和 116+109 张不同底色 HUD 像素一致，单门布局微测均 <0.25s，因此拒绝新生产缓存；不是完整成片 A/B 或单机置信区间。三个子代理分别复核计算、资源/GL 插桩和 UI，未并发计时。
+
+复现：冻结 `COURSE.json`、`.camera-track.npy` 和 `output/COURSE/{mesh,topology,wire,stacks}.json`，在独立目录轮流设置 `MOTION_STUDIO_TERMINAL_FRAME=1/0`，其他 EGL/CPU/缓存环境同 R21，分别运行：
+
+```sh
+python /path/to/repo/perf/bench_render_dependency.py cup.json --track read --overlays --json census.json
+MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py cup.json --json reverse-B.json
+MOTION_STUDIO_TERMINAL_FRAME=0 python /path/to/repo/perf/bench_render_trace.py cup.json --json reverse-A.json
+MOTION_STUDIO_TERMINAL_FRAME=0 python /path/to/repo/perf/bench_render_trace.py cup.json --scopes --window 250:340 --window 820:910 --window 1450:1540 --json scope-A.json
+MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py cup.json --scopes --window 250:340 --window 820:910 --window 1450:1540 --json scope-B.json
+# 花器窗口 400:490 1400:1490 2520:2610；裙课 600:690 2500:2590 4900:4990
+```
+
+每轮 `--json` 写新报告，不覆盖证据；profile JSON 的 `kind` 标明 instrumented_host_scopes。推荐继续保持终端开关默认关闭、重型裙课明确 opt-in。之后只有在真实第三种重型/多材质课程及物理 GPU 的反向对照稳健时才讨论自动候选。未验证 Windows/hardware、生产 release pipeline、新自动规则；不为追逐数字扩大 LRU。

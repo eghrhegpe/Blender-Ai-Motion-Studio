@@ -62,6 +62,7 @@ GATES = (
                     "tests.test_auto_intent_mutations",
                     "tests.test_repo_layout", "tests.test_bench_viewer",
                     "tests.test_bench_viewer_geometry", "tests.test_render_dependency",
+                    "tests.test_render_trace", "tests.test_render_scope_probe",
                     "tests.test_overlay_plan",
                     "tests.test_method_selection", "tests.test_loop_probe",
                     "tests.test_judgment_cards",

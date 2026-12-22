@@ -68,6 +68,23 @@ class CensusTest(unittest.TestCase):
         self.assertEqual(joint.get('scene_builds_skippable',0),0)
         self.assertEqual(report,c.summary())
 
+    def test_terminal_cost_counts_distinguish_draws_and_expanded_vertices(self):
+        from collections import Counter, defaultdict
+        from bench_render_dependency import OverlayCensus
+        report=defaultdict(Counter)
+        # Two distinct scene requests cost different amounts; a multi-consumer
+        # sequence is never counted as a safe terminal elimination.
+        OverlayCensus.classify(report,('lesson',True,3,False,0,False))
+        OverlayCensus.classify(report,('lesson',True,300,True,1,True))
+        OverlayCensus.classify(report,('lesson',True,600,True,2,True))
+        stats=report['all']
+        self.assertEqual(stats['scene_builds_skippable'],2)
+        self.assertEqual(stats['geometry_vertices_skippable'],303)
+        self.assertEqual(stats['material_vertices_skippable'],300)
+        self.assertEqual(stats['geometry_vertices_requested'],903)
+        self.assertEqual(stats['material_vertices_requested'],900)
+        self.assertEqual(report['lesson'],stats)
+
     def test_reject_stale_course_module(self):
         from bench_render_dependency import run
         with patch.dict(sys.modules,{'cut':object()}):
