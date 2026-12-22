@@ -25,3 +25,10 @@ out/ 不入库（.gitignore）；归档证据在 docs/media/evidence/body-gt/。
   - anny-quads 与 makehuman 两个默认输出的脚趾区表面差 0.09–0.12 m，选定 GT 拓扑后不要混用。
   - 度量默认 --align bbox：Z 高度等比缩放 + XY 居中 + Z 落地；均匀缩放会被完全抵消（IoU 1.0000）。
     想测“绝对尺寸差异”用 --align none。
+E1 参数盲测（2026-12-22，分支 exp/body-e1-recovery；结论见 docs/BODY-GT-E1.md）
+  e1_param_recovery.py   隐藏 Anny 4 个 phenotype 参数，用逐顶点 MSE 反馈恢复；对照 absolute（原坐标）与 aligned（bbox 对齐）两种口径，
+                         输出 out/e1_report.json（参数恢复误差、分区域顶点误差、body_metrics 两口径分数、损失轨迹）。
+  e1_identifiability.py  中性点 6 参数位移方向余弦/量级 + weight 固定错值(0.32)时其余参数的补偿残差，写 out/e1_identifiability.json。
+  复跑：python workbench/body-gt/e1_param_recovery.py --iters 120 && python workbench/body-gt/e1_identifiability.py
+  两个坑：绝对 MSE 被大位移参数(age/height, cos 0.978)主导，Adam 会收敛到 weight 0.32/muscle 0.77 的补偿解；
+         aligned 口径从 0.5 出发能精确恢复，但从随机初值又会掉进另一个补偿解（非凸 + 弱可辨识）。

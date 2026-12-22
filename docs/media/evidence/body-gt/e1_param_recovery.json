@@ -1,0 +1,353 @@
+{
+  "hidden": {
+    "height": 0.68,
+    "weight": 0.64,
+    "muscle": 0.62,
+    "proportions": 0.66
+  },
+  "labels": [
+    "gender",
+    "age",
+    "muscle",
+    "weight",
+    "height",
+    "proportions"
+  ],
+  "iters": 120,
+  "target_height_m": 1.8068,
+  "routes": {
+    "absolute": {
+      "seconds": 1.2,
+      "recovered": {
+        "gender": 0.5225,
+        "age": 0.554,
+        "muscle": 0.7681,
+        "weight": 0.3206,
+        "height": 0.6104,
+        "proportions": 0.5799
+      },
+      "param_error": {
+        "gender": 0.0225,
+        "age": 0.054,
+        "muscle": 0.1481,
+        "weight": -0.3194,
+        "height": -0.0696,
+        "proportions": -0.0801
+      },
+      "param_abs_error_mean": 0.1156,
+      "vertex_error_mm": {
+        "head(z>0.58)": {
+          "mean_mm": 2.54,
+          "p95_mm": 2.83,
+          "verts": 4588
+        },
+        "torso(0.05<z<0.58)": {
+          "mean_mm": 4.043,
+          "p95_mm": 6.826,
+          "verts": 4045
+        },
+        "arms(|x|>0.26)": {
+          "mean_mm": 3.905,
+          "p95_mm": 4.818,
+          "verts": 3950
+        },
+        "legs(z<-0.05)": {
+          "mean_mm": 4.451,
+          "p95_mm": 6.615,
+          "verts": 3309
+        },
+        "hands(|x|>0.46)": {
+          "mean_mm": 3.896,
+          "p95_mm": 4.305,
+          "verts": 3192
+        },
+        "feet(z<-0.78)": {
+          "mean_mm": 4.188,
+          "p95_mm": 4.454,
+          "verts": 2286
+        }
+      },
+      "silhouette_iou_bbox_align": {
+        "front": 0.967909,
+        "back": 0.967909,
+        "left": 0.965267,
+        "right": 0.965267,
+        "top": 0.933023,
+        "mean": 0.959875
+      },
+      "chamfer_sym_per_mille_bbox_align": 2.044,
+      "silhouette_iou_no_align": {
+        "front": 0.963298,
+        "back": 0.963298,
+        "left": 0.965909,
+        "right": 0.965909,
+        "top": 0.943189,
+        "mean": 0.960321
+      },
+      "chamfer_sym_per_mille_no_align": 1.8192,
+      "hausdorff_per_mille_bbox_align": 45.8374,
+      "trajectory": [
+        {
+          "iter": 20,
+          "loss_mm2": 26.3,
+          "params": {
+            "gender": 0.446,
+            "age": 0.5723,
+            "muscle": 0.7214,
+            "weight": 0.2796,
+            "height": 0.5789,
+            "proportions": 0.5252
+          }
+        },
+        {
+          "iter": 40,
+          "loss_mm2": 23.13,
+          "params": {
+            "gender": 0.4684,
+            "age": 0.5747,
+            "muscle": 0.8231,
+            "weight": 0.1832,
+            "height": 0.5918,
+            "proportions": 0.55
+          }
+        },
+        {
+          "iter": 60,
+          "loss_mm2": 8.68,
+          "params": {
+            "gender": 0.4926,
+            "age": 0.5653,
+            "muscle": 0.8377,
+            "weight": 0.1776,
+            "height": 0.5926,
+            "proportions": 0.5565
+          }
+        },
+        {
+          "iter": 80,
+          "loss_mm2": 7.46,
+          "params": {
+            "gender": 0.5047,
+            "age": 0.561,
+            "muscle": 0.8209,
+            "weight": 0.2143,
+            "height": 0.5978,
+            "proportions": 0.5693
+          }
+        },
+        {
+          "iter": 100,
+          "loss_mm2": 6.09,
+          "params": {
+            "gender": 0.5138,
+            "age": 0.5576,
+            "muscle": 0.7957,
+            "weight": 0.2674,
+            "height": 0.604,
+            "proportions": 0.5729
+          }
+        },
+        {
+          "iter": 120,
+          "loss_mm2": 4.96,
+          "params": {
+            "gender": 0.5225,
+            "age": 0.554,
+            "muscle": 0.7681,
+            "weight": 0.3206,
+            "height": 0.6104,
+            "proportions": 0.5799
+          }
+        }
+      ]
+    },
+    "aligned": {
+      "seconds": 1.2,
+      "recovered": {
+        "gender": 0.5,
+        "age": 0.4998,
+        "muscle": 0.62,
+        "weight": 0.6399,
+        "height": 0.68,
+        "proportions": 0.66
+      },
+      "param_error": {
+        "gender": -0.0,
+        "age": -0.0002,
+        "muscle": 0.0,
+        "weight": -0.0001,
+        "height": -0.0,
+        "proportions": -0.0
+      },
+      "param_abs_error_mean": 0.0001,
+      "vertex_error_mm": {
+        "head(z>0.58)": {
+          "mean_mm": 0.131,
+          "p95_mm": 0.138,
+          "verts": 4588
+        },
+        "torso(0.05<z<0.58)": {
+          "mean_mm": 0.09,
+          "p95_mm": 0.112,
+          "verts": 4045
+        },
+        "arms(|x|>0.26)": {
+          "mean_mm": 0.104,
+          "p95_mm": 0.116,
+          "verts": 3950
+        },
+        "legs(z<-0.05)": {
+          "mean_mm": 0.156,
+          "p95_mm": 0.197,
+          "verts": 3309
+        },
+        "hands(|x|>0.46)": {
+          "mean_mm": 0.109,
+          "p95_mm": 0.116,
+          "verts": 3192
+        },
+        "feet(z<-0.78)": {
+          "mean_mm": 0.193,
+          "p95_mm": 0.197,
+          "verts": 2286
+        }
+      },
+      "silhouette_iou_bbox_align": {
+        "front": 1.0,
+        "back": 1.0,
+        "left": 1.0,
+        "right": 1.0,
+        "top": 1.0,
+        "mean": 1.0
+      },
+      "chamfer_sym_per_mille_bbox_align": 0.0022,
+      "silhouette_iou_no_align": {
+        "front": 0.998703,
+        "back": 0.998703,
+        "left": 1.0,
+        "right": 1.0,
+        "top": 0.999585,
+        "mean": 0.999398
+      },
+      "chamfer_sym_per_mille_no_align": 0.0238,
+      "hausdorff_per_mille_bbox_align": 0.0133,
+      "trajectory": [
+        {
+          "iter": 20,
+          "loss_mm2": 4.47,
+          "params": {
+            "gender": 0.5431,
+            "age": 0.5834,
+            "muscle": 0.5241,
+            "weight": 0.3982,
+            "height": 0.6526,
+            "proportions": 0.6979
+          }
+        },
+        {
+          "iter": 40,
+          "loss_mm2": 0.7,
+          "params": {
+            "gender": 0.5036,
+            "age": 0.4996,
+            "muscle": 0.5646,
+            "weight": 0.5517,
+            "height": 0.6607,
+            "proportions": 0.703
+          }
+        },
+        {
+          "iter": 60,
+          "loss_mm2": 0.04,
+          "params": {
+            "gender": 0.5002,
+            "age": 0.5066,
+            "muscle": 0.628,
+            "weight": 0.639,
+            "height": 0.6773,
+            "proportions": 0.654
+          }
+        },
+        {
+          "iter": 80,
+          "loss_mm2": 0.01,
+          "params": {
+            "gender": 0.4998,
+            "age": 0.4983,
+            "muscle": 0.6129,
+            "weight": 0.6402,
+            "height": 0.6821,
+            "proportions": 0.6597
+          }
+        },
+        {
+          "iter": 100,
+          "loss_mm2": 0.0,
+          "params": {
+            "gender": 0.499,
+            "age": 0.4994,
+            "muscle": 0.6247,
+            "weight": 0.6446,
+            "height": 0.6805,
+            "proportions": 0.6594
+          }
+        },
+        {
+          "iter": 120,
+          "loss_mm2": 0.0,
+          "params": {
+            "gender": 0.5,
+            "age": 0.4998,
+            "muscle": 0.62,
+            "weight": 0.6399,
+            "height": 0.68,
+            "proportions": 0.66
+          }
+        }
+      ]
+    }
+  },
+  "neutral_prior_baseline": {
+    "silhouette_iou_bbox_align": {
+      "front": 0.959712,
+      "back": 0.959712,
+      "left": 0.93226,
+      "right": 0.931977,
+      "top": 0.900682,
+      "mean": 0.936869
+    },
+    "chamfer_sym_per_mille_bbox_align": 3.2072,
+    "vertex_error_mm": {
+      "head(z>0.58)": {
+        "mean_mm": 62.755,
+        "p95_mm": 66.478,
+        "verts": 4588
+      },
+      "torso(0.05<z<0.58)": {
+        "mean_mm": 47.365,
+        "p95_mm": 59.405,
+        "verts": 4045
+      },
+      "arms(|x|>0.26)": {
+        "mean_mm": 55.296,
+        "p95_mm": 60.549,
+        "verts": 3950
+      },
+      "legs(z<-0.05)": {
+        "mean_mm": 91.304,
+        "p95_mm": 114.527,
+        "verts": 3309
+      },
+      "hands(|x|>0.46)": {
+        "mean_mm": 57.739,
+        "p95_mm": 60.598,
+        "verts": 3192
+      },
+      "feet(z<-0.78)": {
+        "mean_mm": 111.683,
+        "p95_mm": 114.661,
+        "verts": 2286
+      }
+    }
+  }
+}
