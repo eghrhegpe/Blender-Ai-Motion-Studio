@@ -1227,5 +1227,159 @@
       "course-density-after-chair-1772.webp"
     ],
     "acceptance": "verify_learning_layout.py runs 390/1070/1772 and asserts no 学习目标 heading, no goal-milestones, no .chapter-preview, two columns ≥1000px, main ratio ≥0.72 and first chapter inside the first screen; tests/test_site_build.py asserts one chapter summary per chapter and result text appears once"
+  },
+  "course_detail_actions": {
+    "note": "ea29ba7 -> 本工作区：课程概览主操作置顶 + 删除 #start-learning 三卡 + #releases 唯一文件清单；斜背椅以本地镜像 ready（course-chair-V1 发布资产）真实 Chromium 实测，Goblet 来自 verify_learning_layout（390/1070/1772）",
+    "chair": {
+      "before": {
+        "1772": {
+          "docHeight": 1257,
+          "startSections": 1,
+          "entryCards": 3,
+          "primary": {
+            "text": "开始学习 →",
+            "href": "#start-learning",
+            "top": 336
+          },
+          "releasesTop": 1057,
+          "releaseLinks": 10,
+          "duplicateReleaseLinks": [
+            "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V1/chair-V1-offline.zip",
+            "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V1/lesson.mp4",
+            "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V1/model.blend",
+            "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V1/replay.py"
+          ],
+          "startLinks": [
+            "../../learn/chair/index.html",
+            "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V1/lesson.mp4",
+            "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V1/chair-V1-offline.zip",
+            "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V1/model.blend",
+            "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V1/replay.py"
+          ]
+        },
+        "390": {
+          "docHeight": 2272,
+          "startSections": 1,
+          "entryCards": 3,
+          "primary": {
+            "text": "开始学习 →",
+            "href": "#start-learning",
+            "top": 350
+          },
+          "releasesTop": 2029,
+          "releaseLinks": 10,
+          "duplicateReleaseLinks": [
+            "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V1/chair-V1-offline.zip",
+            "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V1/lesson.mp4",
+            "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V1/model.blend",
+            "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V1/replay.py"
+          ],
+          "startLinks": [
+            "../../learn/chair/index.html",
+            "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V1/lesson.mp4",
+            "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V1/chair-V1-offline.zip",
+            "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V1/model.blend",
+            "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/download/course-chair-V1/replay.py"
+          ]
+        }
+      },
+      "after": {
+        "1772": {
+          "docHeight": 994,
+          "startSections": 0,
+          "entryCards": 0,
+          "primary": {
+            "text": "打开在线跟练 →",
+            "href": "../../learn/chair/index.html",
+            "top": 336
+          },
+          "releasesTop": 794,
+          "releaseLinks": 10,
+          "duplicateReleaseLinks": [],
+          "startLinks": []
+        },
+        "390": {
+          "docHeight": 1644,
+          "startSections": 0,
+          "entryCards": 0,
+          "primary": {
+            "text": "打开在线跟练 →",
+            "href": "../../learn/chair/index.html",
+            "top": 350
+          },
+          "releasesTop": 1402,
+          "releaseLinks": 10,
+          "duplicateReleaseLinks": [],
+          "startLinks": []
+        }
+      },
+      "delta": {
+        "1772_docHeight_pct": -20.9,
+        "390_docHeight_pct": -27.6
+      }
+    },
+    "goblet": {
+      "before": {
+        "390-course": {
+          "docHeight": 2841,
+          "firstChapterTop": 810,
+          "mainRatio": 1
+        },
+        "1070-course": {
+          "docHeight": 1895,
+          "firstChapterTop": 165,
+          "mainRatio": 1
+        },
+        "1772-course": {
+          "docHeight": 1599,
+          "firstChapterTop": 165,
+          "mainRatio": 0.795
+        }
+      },
+      "after": {
+        "390-course": {
+          "docHeight": 2222,
+          "firstChapterTop": 810,
+          "mainRatio": 1,
+          "primaryAction": {
+            "href": "../../learn/goblet/index.html",
+            "text": "打开在线跟练 →",
+            "top": 377,
+            "inAside": true
+          },
+          "releaseLinkCount": 10,
+          "releaseDuplicateHrefs": [],
+          "pageReleaseDuplicateHrefs": []
+        },
+        "1070-course": {
+          "docHeight": 1344,
+          "firstChapterTop": 165,
+          "mainRatio": 1,
+          "primaryAction": {
+            "href": "../../learn/goblet/index.html",
+            "text": "打开在线跟练 →",
+            "top": 444,
+            "inAside": true
+          },
+          "releaseLinkCount": 10,
+          "releaseDuplicateHrefs": [],
+          "pageReleaseDuplicateHrefs": []
+        },
+        "1772-course": {
+          "docHeight": 1344,
+          "firstChapterTop": 165,
+          "mainRatio": 0.795,
+          "primaryAction": {
+            "href": "../../learn/goblet/index.html",
+            "text": "打开在线跟练 →",
+            "top": 363,
+            "inAside": true
+          },
+          "releaseLinkCount": 10,
+          "releaseDuplicateHrefs": [],
+          "pageReleaseDuplicateHrefs": []
+        }
+      }
+    }
   }
 }

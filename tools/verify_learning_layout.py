@@ -2,9 +2,10 @@
 
 Measures the rendered pages in Chromium at 390 px and 1070 px and writes full-page
 screenshots plus a machine-readable metrics report. Checks:
-  * course page order: learning goals -> course chapters -> start learning -> folded
-    checklist and release inventory -> folded engineering evidence; learning goals are a compact
-    chapter-milestone map, chapter 1 is open, other chapters are closed with real previews;
+  * course page order: course chapters -> practice task -> folded checklist and single
+    course-files/release inventory -> folded engineering evidence; chapter 1 is open, other
+    chapters are one-line summaries with no duplicated goal list or result previews; the
+    overview rail has one primary action and all downloads live once in #releases;
   * learning goals and the ready practice cards stay inside the 390 px first screen;
   * the practice index lists ready players only — never a second unpublished course catalogue;
   * the player shell (learn/<cid>/index.html) keeps the verified viewer in an iframe and exposes
@@ -45,8 +46,15 @@ MEASURE_JS = r"""() => {
   const chapters = [...document.querySelectorAll('[id^="chapter-"]')].filter(d => d.tagName === 'DETAILS');
   const archive = document.querySelector('#expert-judgment-archive');
   const unpub = document.querySelector('#unpublished-courses');
-  const start = document.querySelector('#start-learning');
   const main = document.querySelector('main');
+  const primary = document.querySelector('.course-rail-actions a.btn.primary') || document.querySelector('.course-rail-actions a.btn');
+  const releaseDetails = document.querySelector('#releases');
+  const releaseLinks = releaseDetails ? [...releaseDetails.querySelectorAll('a[href]')].map(a => a.getAttribute('href')) : [];
+  const releaseCounts = {};
+  releaseLinks.forEach(h => { releaseCounts[h] = (releaseCounts[h] || 0) + 1; });
+  const pageReleaseLinks = [...document.querySelectorAll('main a[href]')].map(a => a.getAttribute('href')).filter(h => h && h.includes('releases/download/'));
+  const pageReleaseCounts = {};
+  pageReleaseLinks.forEach(h => { pageReleaseCounts[h] = (pageReleaseCounts[h] || 0) + 1; });
   const mainRect = main ? main.getBoundingClientRect() : null;
   const layout = document.querySelector('.course-layout');
   const side = document.querySelector('.course-side');
@@ -73,7 +81,6 @@ MEASURE_JS = r"""() => {
     tops: {
       learning_goals: h2('学习目标'),
       chapters: h2('课程章节') ?? h2('章节'),
-      start: h2('开始学习') ?? h2('如何开始'),
       practice_task: h2('学完之后的独立实践'),
       checklist: y(document.querySelector('#practice-checklist')),
       releases: y(document.querySelector('#releases')),
@@ -103,8 +110,12 @@ MEASURE_JS = r"""() => {
     readyCards: document.querySelectorAll('.play-list .play-card').length,
     readyCardTop: y(document.querySelector('.play-list .play-card')),
     courseGridOnPractice: document.querySelectorAll('.course-grid .course-card').length,
-    startLinks: start ? [...start.querySelectorAll('a')].map(a => clean(a)) : [],
-    startHasOnline: !!(start && start.querySelector('a[href*="/learn/"]')),
+    primaryAction: primary ? {href: primary.getAttribute('href'), text: clean(primary), top: y(primary), inAside: !!primary.closest('.course-side')} : null,
+    startSectionCount: document.querySelectorAll('#start-learning').length,
+    entryGridCount: document.querySelectorAll('.entry-grid, .entry').length,
+    releaseLinkCount: releaseLinks.length,
+    releaseDuplicateHrefs: Object.entries(releaseCounts).filter(([, n]) => n > 1).map(([h, n]) => [h, n]),
+    pageReleaseDuplicateHrefs: Object.entries(pageReleaseCounts).filter(([, n]) => n > 1).map(([h, n]) => [h, n]),
     shellNav: document.querySelectorAll('.learn-bar').length,
     shellLinks: document.querySelectorAll('.learn-bar a').length,
     shellFrame: (() => { const f = document.querySelector('iframe.learn-frame'); if (!f) return null; const r = f.getBoundingClientRect();
@@ -203,7 +214,7 @@ def check(report):
         course = report[f"{width}-course"]
         tops = course["tops"]
         ordered = [("chapters", tops["chapters"]),
-                   ("start", tops["start"]), ("expert_archive", tops["expert_archive"])]
+                   ("releases", tops["releases"]), ("expert_archive", tops["expert_archive"])]
         if any(value is None for _label, value in ordered):
             failures.append(f"{width}-course: missing section anchors {tops}")
         elif [value for _label, value in ordered] != sorted(value for _label, value in ordered):
@@ -242,6 +253,26 @@ def check(report):
             failures.append(f"{width}-course: release inventory must be a closed details block")
         if "如何开始" in [row["text"] for row in course["heads"]]:
             failures.append(f"{width}-course: old 如何开始 heading still visible")
+        if course["startSectionCount"] or course["entryGridCount"]:
+            failures.append(f"{width}-course: duplicate start-learning / entry cards remain ({course['startSectionCount']}/{course['entryGridCount']})")
+        action = course["primaryAction"]
+        if not action:
+            failures.append(f"{width}-course: overview primary action missing")
+        else:
+            if not action["inAside"]:
+                failures.append(f"{width}-course: primary action must live in the overview rail")
+            if action["href"] != "../../learn/goblet/index.html":
+                failures.append(f"{width}-course: primary action should open the player shell, got {action['href']}")
+            if "打开在线跟练" not in action["text"]:
+                failures.append(f"{width}-course: primary action should say 打开在线跟练, got {action['text']}")
+            if action["top"] is None or action["top"] >= height:
+                failures.append(f"{width}-course: primary action below first screen ({action['top']}px)")
+        if not course["releaseLinkCount"]:
+            failures.append(f"{width}-course: course files inventory is empty")
+        if course["releaseDuplicateHrefs"]:
+            failures.append(f"{width}-course: duplicate hrefs inside #releases {course['releaseDuplicateHrefs']}")
+        if course["pageReleaseDuplicateHrefs"]:
+            failures.append(f"{width}-course: duplicate release download hrefs on page {course['pageReleaseDuplicateHrefs']}")
 
         practice = report[f"{width}-practice"]
         if practice["readyCards"]:
@@ -255,9 +286,6 @@ def check(report):
             failures.append(f"{width}-practice: unpublished course catalogue must not exist on the practice index")
         if practice["courseGridOnPractice"]:
             failures.append(f"{width}-practice: practice index must not repeat the course library grid")
-        if course["startHasOnline"] is False:
-            failures.append(f"{width}-course: ready courses should link to the player shell")
-
         shell = report[f"{width}-shell"]
         if not shell["shellNav"] or not shell["shellLinks"]:
             failures.append(f"{width}-shell: cross-course navigation bar missing")
@@ -302,7 +330,8 @@ def main():
         t = row["tops"]
         print(f"{key}: height={row['docHeight']} overflowX={row['overflowX']} ratio={row['mainRatio']} "
               f"cols={row['layoutColumns']} firstChapter={row['firstChapterTop']} chapters={t['chapters']} "
-              f"start={t['start']} archive={t['expert_archive']} onlineH2={t['online_h2']} "
+              f"primary={row['primaryAction']['href'] if row['primaryAction'] else None} releaseLinks={row['releaseLinkCount']} "
+              f"releases={t['releases']} archive={t['expert_archive']} onlineH2={t['online_h2']} "
               f"readyCard={row['readyCardTop']} shell={bool(row.get('shellFrame'))}")
     if failures:
         print("FAIL learning layout:")

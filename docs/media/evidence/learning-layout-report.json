@@ -1,9 +1,9 @@
 {
-  "base": "build/round7-after",
+  "base": "build/round8-online-after",
   "failures": [],
   "pages": {
     "390-course": {
-      "docHeight": 2841,
+      "docHeight": 2222,
       "innerWidth": 390,
       "innerHeight": 844,
       "scrollWidth": 390,
@@ -18,35 +18,30 @@
       "goalHeadingTop": null,
       "goalMilestoneLinks": 0,
       "chapterSummaryCount": 5,
-      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 首页 / 课程库 / 器皿 高脚花器（薄壳版） 开放环线塑出脚、梗与杯身 器皿 进阶 · 能够控制模型形状 35 步 5 章 操作量 157 No. 07 从一片开放圆环起形，逐圈挤出剖面，最后 F 填面封住杯底 开始学习 → 学习路线《器皿入门线》：← 上一门：陶瓷杯 · 下一门：一体式马克杯 → 课程章节 5 章 · 35 步 按顺序完成全部章节，独立复现「高脚花器（薄壳版）」；展开章节查看步骤，章末给出验收结果。 01 起形与杯脚 9 步 从一片没有面的圆环起形：缩小到半径 0.55 m，抬到 z=0.02 当杯脚底沿。进入编辑模式后整圈选中断面，沿 +Z 挤出第一段并缩小，再挤一段收成杯脚肩部。 添加圆环起底 CIRC 高脚花器# 杯脚底沿半径 0.55 m S 0.55# 应用缩放 APPLY# 落在 z=0.02 G Z 0.02# 进入编辑模式 TAB# 挤出杯脚斜边 E Z 0.05# 杯脚斜边微收 S XY 0.945# 挤出杯脚肩部 E Z 0.06# 肩部收到半径 0.37 m S XY 0.712# 结果：杯脚从 z=0.02 的半径 0.55 m 外翻边，经 0.11 m 高的弧面收到 z=0.13 的半径 0.37 m。 02 收出细梗 8 步 03 放腹与杯口 12 步 04 F 填面封住杯底 3 步 05 细分与实体化 3 步 开始学习 资产校验通过 在线查看操作过程 浏览器直接打开 V3 的三维跟练页；播放器上方可切换到其他已发布课程。 打开在线跟练 → 观看课程成片 离线复现 下载离线跟练包 解压离线 ZIP 后打开 index.html 即可离线跟练，含成片、模型与回放脚本。 下载离线跟练包（V3） 可编辑 模型与独立回放 下载可编辑的 Blender 模型或独立回放脚本，检查最终结构。 Blender 模型 · 独立重放 学完之后的独立实践 离开逐步提示，把课程里的方法迁移到自己的变体任务；完成后",
-      "bodyTextLen": 1221,
+      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 首页 / 课程库 / 器皿 高脚花器（薄壳版） 开放环线塑出脚、梗与杯身 器皿 进阶 · 能够控制模型形状 35 步 5 章 操作量 157 No. 07 从一片开放圆环起形，逐圈挤出剖面，最后 F 填面封住杯底 打开在线跟练 → 学习路线《器皿入门线》：← 上一门：陶瓷杯 · 下一门：一体式马克杯 → 课程章节 5 章 · 35 步 按顺序完成全部章节，独立复现「高脚花器（薄壳版）」；展开章节查看步骤，章末给出验收结果。 01 起形与杯脚 9 步 从一片没有面的圆环起形：缩小到半径 0.55 m，抬到 z=0.02 当杯脚底沿。进入编辑模式后整圈选中断面，沿 +Z 挤出第一段并缩小，再挤一段收成杯脚肩部。 添加圆环起底 CIRC 高脚花器# 杯脚底沿半径 0.55 m S 0.55# 应用缩放 APPLY# 落在 z=0.02 G Z 0.02# 进入编辑模式 TAB# 挤出杯脚斜边 E Z 0.05# 杯脚斜边微收 S XY 0.945# 挤出杯脚肩部 E Z 0.06# 肩部收到半径 0.37 m S XY 0.712# 结果：杯脚从 z=0.02 的半径 0.55 m 外翻边，经 0.11 m 高的弧面收到 z=0.13 的半径 0.37 m。 02 收出细梗 8 步 03 放腹与杯口 12 步 04 F 填面封住杯底 3 步 05 细分与实体化 3 步 学完之后的独立实践 离开逐步提示，把课程里的方法迁移到自己的变体任务；完成后按检查条件逐项自查。 改一只自己的高脚花器 → 进阶 离开逐步提示，从空场景独立完成一只比例不同的高脚花器：杯脚、细梗与杯腹连续过渡，杯口外翻且保留完整内壁。 检查条件：从正面与侧面看左右对称，杯脚底部落在 z=0 平面附近；细梗过渡连续，没有明显折痕或重叠点；从杯口往下看能看到内腔与封底，杯底没有开口；保存 .blend 并保留细分曲面与实体化修改器 练习检查清单 4 条自查 · 跟练时对照 课程文件与发布包",
+      "bodyTextLen": 1023,
       "heads": [
         {
           "text": "课程章节 5 章 · 35 步",
           "top": 702
         },
         {
-          "text": "开始学习",
+          "text": "学完之后的独立实践",
           "top": 1507
         },
         {
-          "text": "学完之后的独立实践",
-          "top": 2126
-        },
-        {
           "text": "专家判断卡 杯口先看收颈，再看外翻",
-          "top": 2662
+          "top": 2043
         }
       ],
       "tops": {
         "learning_goals": null,
         "chapters": 702,
-        "start": 1507,
-        "practice_task": 2126,
-        "checklist": 2464,
-        "releases": 2518,
-        "expert_judgment": 2662,
-        "expert_archive": 2573,
+        "practice_task": 1507,
+        "checklist": 1845,
+        "releases": 1899,
+        "expert_judgment": 2043,
+        "expert_archive": 1954,
         "unpublished": null,
         "online_h2": null
       },
@@ -95,7 +90,7 @@
       "archiveExists": true,
       "archiveOpen": false,
       "archiveHasJudgment": true,
-      "archiveTop": 2573,
+      "archiveTop": 1954,
       "unpublishedExists": false,
       "unpublishedOpen": null,
       "unpublishedItems": null,
@@ -104,14 +99,17 @@
       "readyCards": 0,
       "readyCardTop": null,
       "courseGridOnPractice": 0,
-      "startLinks": [
-        "打开在线跟练 →",
-        "观看课程成片",
-        "下载离线跟练包（V3）",
-        "Blender 模型",
-        "独立重放"
-      ],
-      "startHasOnline": true,
+      "primaryAction": {
+        "href": "../../learn/goblet/index.html",
+        "text": "打开在线跟练 →",
+        "top": 377,
+        "inAside": true
+      },
+      "startSectionCount": 0,
+      "entryGridCount": 0,
+      "releaseLinkCount": 10,
+      "releaseDuplicateHrefs": [],
+      "pageReleaseDuplicateHrefs": [],
       "shellNav": 0,
       "shellLinks": 0,
       "shellFrame": null,
@@ -127,7 +125,7 @@
       "statusError": null
     },
     "390-practice": {
-      "docHeight": 949,
+      "docHeight": 1345,
       "innerWidth": 390,
       "innerHeight": 844,
       "scrollWidth": 390,
@@ -142,18 +140,17 @@
       "goalHeadingTop": null,
       "goalMilestoneLinks": 0,
       "chapterSummaryCount": 0,
-      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 跟练中心 这里只列出已通过资产校验、可以立即打开的在线跟练；打开后可在播放器上方切换已发布课程。 可立即跟练 1 门 完整在线跟练 · 资产 SHA-256 校验通过 高脚花器（薄壳版） 开放环线塑出脚、梗与杯身 版本 V3 · 35 步 · 5 章 · 器皿 进入在线跟练 → 课程详情 离线 ZIP 观看成片 尚未上线的课程只在课程库与对应课程详情中说明学习方式，这里不重复维护未发布课程目录。 本页由 site_build.py 从仓库源自动派生，请勿手改。 源文件：releases.index.json · 查看源码 · 在 GitHub 编辑 开发者文档 课程库 界面预览 GitHub 源码",
-      "bodyTextLen": 346,
+      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 跟练中心 这里只列出已通过资产校验、可以立即打开的在线跟练；打开后可在播放器上方切换已发布课程。 可立即跟练 2 门 完整在线跟练 · 资产 SHA-256 校验通过 高脚花器（薄壳版） 开放环线塑出脚、梗与杯身 版本 V3 · 35 步 · 5 章 · 器皿 进入在线跟练 → 课程详情 离线 ZIP 观看成片 完整在线跟练 · 资产 SHA-256 校验通过 斜背椅 从立方体开始建模 版本 V1 · 37 步 · 8 章 · 家具 进入在线跟练 → 课程详情 离线 ZIP 观看成片 尚未上线的课程只在课程库与对应课程详情中说明学习方式，这里不重复维护未发布课程目录。 本页由 site_build.py 从仓库源自动派生，请勿手改。 源文件：releases.index.json · 查看源码 · 在 GitHub 编辑 开发者文档 课程库 界面预览 GitHub 源码",
+      "bodyTextLen": 434,
       "heads": [
         {
-          "text": "可立即跟练 1 门",
+          "text": "可立即跟练 2 门",
           "top": 272
         }
       ],
       "tops": {
         "learning_goals": null,
         "chapters": null,
-        "start": null,
         "practice_task": null,
         "checklist": null,
         "releases": null,
@@ -180,11 +177,15 @@
       "unpublishedItems": null,
       "unpublishedCourseLinks": null,
       "unpublishedImgs": null,
-      "readyCards": 1,
+      "readyCards": 2,
       "readyCardTop": 330,
       "courseGridOnPractice": 0,
-      "startLinks": [],
-      "startHasOnline": false,
+      "primaryAction": null,
+      "startSectionCount": 0,
+      "entryGridCount": 0,
+      "releaseLinkCount": 0,
+      "releaseDuplicateHrefs": [],
+      "pageReleaseDuplicateHrefs": [],
       "shellNav": 0,
       "shellLinks": 0,
       "shellFrame": null,
@@ -215,13 +216,12 @@
       "goalHeadingTop": null,
       "goalMilestoneLinks": 0,
       "chapterSummaryCount": 0,
-      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 在线跟练 · 高脚花器（薄壳版） ← 课程详情 当前学习 高脚花器（薄壳版） V3 · 35 步 · 5 章 没有上一门在线课程 没有下一门在线课程 切换课程 1 门在线可用 播放器内可查看真实几何变化、线框与时间线；这里只列出已通过资产校验的已发布课程。离线包与工程文件在 课程详情 下载。 本页由 site_build.py 从仓库源自动派生，请勿手改。 开发者文档 课程库 界面预览 GitHub 源码",
-      "bodyTextLen": 248,
+      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 在线跟练 · 高脚花器（薄壳版） ← 课程详情 当前学习 高脚花器（薄壳版） V3 · 35 步 · 5 章 没有上一门在线课程 下一门：斜背椅 → 切换课程 2 门在线可用 播放器内可查看真实几何变化、线框与时间线；这里只列出已通过资产校验的已发布课程。离线包与工程文件在 课程详情 · 课程文件 中。 本页由 site_build.py 从仓库源自动派生，请勿手改。 开发者文档 课程库 界面预览 GitHub 源码",
+      "bodyTextLen": 254,
       "heads": [],
       "tops": {
         "learning_goals": null,
         "chapters": null,
-        "start": null,
         "practice_task": null,
         "checklist": null,
         "releases": null,
@@ -251,10 +251,14 @@
       "readyCards": 0,
       "readyCardTop": null,
       "courseGridOnPractice": 0,
-      "startLinks": [],
-      "startHasOnline": false,
+      "primaryAction": null,
+      "startSectionCount": 0,
+      "entryGridCount": 0,
+      "releaseLinkCount": 0,
+      "releaseDuplicateHrefs": [],
+      "pageReleaseDuplicateHrefs": [],
       "shellNav": 1,
-      "shellLinks": 1,
+      "shellLinks": 3,
       "shellFrame": {
         "src": "../../practice/goblet/index.html",
         "w": 356,
@@ -327,7 +331,6 @@
       "tops": {
         "learning_goals": null,
         "chapters": null,
-        "start": null,
         "practice_task": null,
         "checklist": null,
         "releases": null,
@@ -359,8 +362,12 @@
       "readyCards": 0,
       "readyCardTop": null,
       "courseGridOnPractice": 0,
-      "startLinks": [],
-      "startHasOnline": false,
+      "primaryAction": null,
+      "startSectionCount": 0,
+      "entryGridCount": 0,
+      "releaseLinkCount": 0,
+      "releaseDuplicateHrefs": [],
+      "pageReleaseDuplicateHrefs": [],
       "shellNav": 0,
       "shellLinks": 0,
       "shellFrame": null,
@@ -384,7 +391,7 @@
       "statusError": null
     },
     "1070-course": {
-      "docHeight": 1895,
+      "docHeight": 1344,
       "innerWidth": 1070,
       "innerHeight": 909,
       "scrollWidth": 1070,
@@ -399,35 +406,30 @@
       "goalHeadingTop": null,
       "goalMilestoneLinks": 0,
       "chapterSummaryCount": 5,
-      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 首页 / 课程库 / 器皿 高脚花器（薄壳版） 开放环线塑出脚、梗与杯身 器皿 进阶 · 能够控制模型形状 35 步 5 章 操作量 157 No. 07 从一片开放圆环起形，逐圈挤出剖面，最后 F 填面封住杯底 开始学习 → 学习路线《器皿入门线》：← 上一门：陶瓷杯 · 下一门：一体式马克杯 → 课程章节 5 章 · 35 步 按顺序完成全部章节，独立复现「高脚花器（薄壳版）」；展开章节查看步骤，章末给出验收结果。 01 起形与杯脚 9 步 从一片没有面的圆环起形：缩小到半径 0.55 m，抬到 z=0.02 当杯脚底沿。进入编辑模式后整圈选中断面，沿 +Z 挤出第一段并缩小，再挤一段收成杯脚肩部。 添加圆环起底 CIRC 高脚花器# 杯脚底沿半径 0.55 m S 0.55# 应用缩放 APPLY# 落在 z=0.02 G Z 0.02# 进入编辑模式 TAB# 挤出杯脚斜边 E Z 0.05# 杯脚斜边微收 S XY 0.945# 挤出杯脚肩部 E Z 0.06# 肩部收到半径 0.37 m S XY 0.712# 结果：杯脚从 z=0.02 的半径 0.55 m 外翻边，经 0.11 m 高的弧面收到 z=0.13 的半径 0.37 m。 02 收出细梗 8 步 03 放腹与杯口 12 步 04 F 填面封住杯底 3 步 05 细分与实体化 3 步 开始学习 资产校验通过 在线查看操作过程 浏览器直接打开 V3 的三维跟练页；播放器上方可切换到其他已发布课程。 打开在线跟练 → 观看课程成片 离线复现 下载离线跟练包 解压离线 ZIP 后打开 index.html 即可离线跟练，含成片、模型与回放脚本。 下载离线跟练包（V3） 可编辑 模型与独立回放 下载可编辑的 Blender 模型或独立回放脚本，检查最终结构。 Blender 模型 · 独立重放 学完之后的独立实践 离开逐步提示，把课程里的方法迁移到自己的变体任务；完成后",
-      "bodyTextLen": 1221,
+      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 首页 / 课程库 / 器皿 高脚花器（薄壳版） 开放环线塑出脚、梗与杯身 器皿 进阶 · 能够控制模型形状 35 步 5 章 操作量 157 No. 07 从一片开放圆环起形，逐圈挤出剖面，最后 F 填面封住杯底 打开在线跟练 → 学习路线《器皿入门线》：← 上一门：陶瓷杯 · 下一门：一体式马克杯 → 课程章节 5 章 · 35 步 按顺序完成全部章节，独立复现「高脚花器（薄壳版）」；展开章节查看步骤，章末给出验收结果。 01 起形与杯脚 9 步 从一片没有面的圆环起形：缩小到半径 0.55 m，抬到 z=0.02 当杯脚底沿。进入编辑模式后整圈选中断面，沿 +Z 挤出第一段并缩小，再挤一段收成杯脚肩部。 添加圆环起底 CIRC 高脚花器# 杯脚底沿半径 0.55 m S 0.55# 应用缩放 APPLY# 落在 z=0.02 G Z 0.02# 进入编辑模式 TAB# 挤出杯脚斜边 E Z 0.05# 杯脚斜边微收 S XY 0.945# 挤出杯脚肩部 E Z 0.06# 肩部收到半径 0.37 m S XY 0.712# 结果：杯脚从 z=0.02 的半径 0.55 m 外翻边，经 0.11 m 高的弧面收到 z=0.13 的半径 0.37 m。 02 收出细梗 8 步 03 放腹与杯口 12 步 04 F 填面封住杯底 3 步 05 细分与实体化 3 步 学完之后的独立实践 离开逐步提示，把课程里的方法迁移到自己的变体任务；完成后按检查条件逐项自查。 改一只自己的高脚花器 → 进阶 离开逐步提示，从空场景独立完成一只比例不同的高脚花器：杯脚、细梗与杯腹连续过渡，杯口外翻且保留完整内壁。 检查条件：从正面与侧面看左右对称，杯脚底部落在 z=0 平面附近；细梗过渡连续，没有明显折痕或重叠点；从杯口往下看能看到内腔与封底，杯底没有开口；保存 .blend 并保留细分曲面与实体化修改器 练习检查清单 4 条自查 · 跟练时对照 课程文件与发布包",
+      "bodyTextLen": 1023,
       "heads": [
         {
           "text": "课程章节 5 章 · 35 步",
           "top": 81
         },
         {
-          "text": "开始学习",
+          "text": "学完之后的独立实践",
           "top": 811
         },
         {
-          "text": "学完之后的独立实践",
-          "top": 1362
-        },
-        {
           "text": "专家判断卡 杯口先看收颈，再看外翻",
-          "top": 1759
+          "top": 1208
         }
       ],
       "tops": {
         "learning_goals": null,
         "chapters": 81,
-        "start": 811,
-        "practice_task": 1362,
-        "checklist": 1588,
-        "releases": 1642,
-        "expert_judgment": 1759,
-        "expert_archive": 1697,
+        "practice_task": 811,
+        "checklist": 1037,
+        "releases": 1091,
+        "expert_judgment": 1208,
+        "expert_archive": 1146,
         "unpublished": null,
         "online_h2": null
       },
@@ -476,7 +478,7 @@
       "archiveExists": true,
       "archiveOpen": false,
       "archiveHasJudgment": true,
-      "archiveTop": 1697,
+      "archiveTop": 1146,
       "unpublishedExists": false,
       "unpublishedOpen": null,
       "unpublishedItems": null,
@@ -485,14 +487,17 @@
       "readyCards": 0,
       "readyCardTop": null,
       "courseGridOnPractice": 0,
-      "startLinks": [
-        "打开在线跟练 →",
-        "观看课程成片",
-        "下载离线跟练包（V3）",
-        "Blender 模型",
-        "独立重放"
-      ],
-      "startHasOnline": true,
+      "primaryAction": {
+        "href": "../../learn/goblet/index.html",
+        "text": "打开在线跟练 →",
+        "top": 444,
+        "inAside": true
+      },
+      "startSectionCount": 0,
+      "entryGridCount": 0,
+      "releaseLinkCount": 10,
+      "releaseDuplicateHrefs": [],
+      "pageReleaseDuplicateHrefs": [],
       "shellNav": 0,
       "shellLinks": 0,
       "shellFrame": null,
@@ -523,18 +528,17 @@
       "goalHeadingTop": null,
       "goalMilestoneLinks": 0,
       "chapterSummaryCount": 0,
-      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 跟练中心 这里只列出已通过资产校验、可以立即打开的在线跟练；打开后可在播放器上方切换已发布课程。 可立即跟练 1 门 完整在线跟练 · 资产 SHA-256 校验通过 高脚花器（薄壳版） 开放环线塑出脚、梗与杯身 版本 V3 · 35 步 · 5 章 · 器皿 进入在线跟练 → 课程详情 离线 ZIP 观看成片 尚未上线的课程只在课程库与对应课程详情中说明学习方式，这里不重复维护未发布课程目录。 本页由 site_build.py 从仓库源自动派生，请勿手改。 源文件：releases.index.json · 查看源码 · 在 GitHub 编辑 开发者文档 课程库 界面预览 GitHub 源码",
-      "bodyTextLen": 346,
+      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 跟练中心 这里只列出已通过资产校验、可以立即打开的在线跟练；打开后可在播放器上方切换已发布课程。 可立即跟练 2 门 完整在线跟练 · 资产 SHA-256 校验通过 高脚花器（薄壳版） 开放环线塑出脚、梗与杯身 版本 V3 · 35 步 · 5 章 · 器皿 进入在线跟练 → 课程详情 离线 ZIP 观看成片 完整在线跟练 · 资产 SHA-256 校验通过 斜背椅 从立方体开始建模 版本 V1 · 37 步 · 8 章 · 家具 进入在线跟练 → 课程详情 离线 ZIP 观看成片 尚未上线的课程只在课程库与对应课程详情中说明学习方式，这里不重复维护未发布课程目录。 本页由 site_build.py 从仓库源自动派生，请勿手改。 源文件：releases.index.json · 查看源码 · 在 GitHub 编辑 开发者文档 课程库 界面预览 GitHub 源码",
+      "bodyTextLen": 434,
       "heads": [
         {
-          "text": "可立即跟练 1 门",
+          "text": "可立即跟练 2 门",
           "top": 209
         }
       ],
       "tops": {
         "learning_goals": null,
         "chapters": null,
-        "start": null,
         "practice_task": null,
         "checklist": null,
         "releases": null,
@@ -561,11 +565,15 @@
       "unpublishedItems": null,
       "unpublishedCourseLinks": null,
       "unpublishedImgs": null,
-      "readyCards": 1,
+      "readyCards": 2,
       "readyCardTop": 267,
       "courseGridOnPractice": 0,
-      "startLinks": [],
-      "startHasOnline": false,
+      "primaryAction": null,
+      "startSectionCount": 0,
+      "entryGridCount": 0,
+      "releaseLinkCount": 0,
+      "releaseDuplicateHrefs": [],
+      "pageReleaseDuplicateHrefs": [],
       "shellNav": 0,
       "shellLinks": 0,
       "shellFrame": null,
@@ -596,13 +604,12 @@
       "goalHeadingTop": null,
       "goalMilestoneLinks": 0,
       "chapterSummaryCount": 0,
-      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 在线跟练 · 高脚花器（薄壳版） ← 课程详情 当前学习 高脚花器（薄壳版） V3 · 35 步 · 5 章 没有上一门在线课程 没有下一门在线课程 切换课程 1 门在线可用 播放器内可查看真实几何变化、线框与时间线；这里只列出已通过资产校验的已发布课程。离线包与工程文件在 课程详情 下载。 本页由 site_build.py 从仓库源自动派生，请勿手改。 开发者文档 课程库 界面预览 GitHub 源码",
-      "bodyTextLen": 248,
+      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 在线跟练 · 高脚花器（薄壳版） ← 课程详情 当前学习 高脚花器（薄壳版） V3 · 35 步 · 5 章 没有上一门在线课程 下一门：斜背椅 → 切换课程 2 门在线可用 播放器内可查看真实几何变化、线框与时间线；这里只列出已通过资产校验的已发布课程。离线包与工程文件在 课程详情 · 课程文件 中。 本页由 site_build.py 从仓库源自动派生，请勿手改。 开发者文档 课程库 界面预览 GitHub 源码",
+      "bodyTextLen": 254,
       "heads": [],
       "tops": {
         "learning_goals": null,
         "chapters": null,
-        "start": null,
         "practice_task": null,
         "checklist": null,
         "releases": null,
@@ -632,10 +639,14 @@
       "readyCards": 0,
       "readyCardTop": null,
       "courseGridOnPractice": 0,
-      "startLinks": [],
-      "startHasOnline": false,
+      "primaryAction": null,
+      "startSectionCount": 0,
+      "entryGridCount": 0,
+      "releaseLinkCount": 0,
+      "releaseDuplicateHrefs": [],
+      "pageReleaseDuplicateHrefs": [],
       "shellNav": 1,
-      "shellLinks": 1,
+      "shellLinks": 3,
       "shellFrame": {
         "src": "../../practice/goblet/index.html",
         "w": 988,
@@ -708,7 +719,6 @@
       "tops": {
         "learning_goals": null,
         "chapters": null,
-        "start": null,
         "practice_task": null,
         "checklist": null,
         "releases": null,
@@ -740,8 +750,12 @@
       "readyCards": 0,
       "readyCardTop": null,
       "courseGridOnPractice": 0,
-      "startLinks": [],
-      "startHasOnline": false,
+      "primaryAction": null,
+      "startSectionCount": 0,
+      "entryGridCount": 0,
+      "releaseLinkCount": 0,
+      "releaseDuplicateHrefs": [],
+      "pageReleaseDuplicateHrefs": [],
       "shellNav": 0,
       "shellLinks": 0,
       "shellFrame": null,
@@ -765,7 +779,7 @@
       "statusError": null
     },
     "1772-course": {
-      "docHeight": 1599,
+      "docHeight": 1344,
       "innerWidth": 1772,
       "innerHeight": 909,
       "scrollWidth": 1772,
@@ -780,35 +794,30 @@
       "goalHeadingTop": null,
       "goalMilestoneLinks": 0,
       "chapterSummaryCount": 5,
-      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 首页 / 课程库 / 器皿 高脚花器（薄壳版） 开放环线塑出脚、梗与杯身 器皿 进阶 · 能够控制模型形状 35 步 5 章 操作量 157 No. 07 从一片开放圆环起形，逐圈挤出剖面，最后 F 填面封住杯底 开始学习 → 学习路线《器皿入门线》：← 上一门：陶瓷杯 · 下一门：一体式马克杯 → 课程章节 5 章 · 35 步 按顺序完成全部章节，独立复现「高脚花器（薄壳版）」；展开章节查看步骤，章末给出验收结果。 01 起形与杯脚 9 步 从一片没有面的圆环起形：缩小到半径 0.55 m，抬到 z=0.02 当杯脚底沿。进入编辑模式后整圈选中断面，沿 +Z 挤出第一段并缩小，再挤一段收成杯脚肩部。 添加圆环起底 CIRC 高脚花器# 杯脚底沿半径 0.55 m S 0.55# 应用缩放 APPLY# 落在 z=0.02 G Z 0.02# 进入编辑模式 TAB# 挤出杯脚斜边 E Z 0.05# 杯脚斜边微收 S XY 0.945# 挤出杯脚肩部 E Z 0.06# 肩部收到半径 0.37 m S XY 0.712# 结果：杯脚从 z=0.02 的半径 0.55 m 外翻边，经 0.11 m 高的弧面收到 z=0.13 的半径 0.37 m。 02 收出细梗 8 步 03 放腹与杯口 12 步 04 F 填面封住杯底 3 步 05 细分与实体化 3 步 开始学习 资产校验通过 在线查看操作过程 浏览器直接打开 V3 的三维跟练页；播放器上方可切换到其他已发布课程。 打开在线跟练 → 观看课程成片 离线复现 下载离线跟练包 解压离线 ZIP 后打开 index.html 即可离线跟练，含成片、模型与回放脚本。 下载离线跟练包（V3） 可编辑 模型与独立回放 下载可编辑的 Blender 模型或独立回放脚本，检查最终结构。 Blender 模型 · 独立重放 学完之后的独立实践 离开逐步提示，把课程里的方法迁移到自己的变体任务；完成后",
-      "bodyTextLen": 1221,
+      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 首页 / 课程库 / 器皿 高脚花器（薄壳版） 开放环线塑出脚、梗与杯身 器皿 进阶 · 能够控制模型形状 35 步 5 章 操作量 157 No. 07 从一片开放圆环起形，逐圈挤出剖面，最后 F 填面封住杯底 打开在线跟练 → 学习路线《器皿入门线》：← 上一门：陶瓷杯 · 下一门：一体式马克杯 → 课程章节 5 章 · 35 步 按顺序完成全部章节，独立复现「高脚花器（薄壳版）」；展开章节查看步骤，章末给出验收结果。 01 起形与杯脚 9 步 从一片没有面的圆环起形：缩小到半径 0.55 m，抬到 z=0.02 当杯脚底沿。进入编辑模式后整圈选中断面，沿 +Z 挤出第一段并缩小，再挤一段收成杯脚肩部。 添加圆环起底 CIRC 高脚花器# 杯脚底沿半径 0.55 m S 0.55# 应用缩放 APPLY# 落在 z=0.02 G Z 0.02# 进入编辑模式 TAB# 挤出杯脚斜边 E Z 0.05# 杯脚斜边微收 S XY 0.945# 挤出杯脚肩部 E Z 0.06# 肩部收到半径 0.37 m S XY 0.712# 结果：杯脚从 z=0.02 的半径 0.55 m 外翻边，经 0.11 m 高的弧面收到 z=0.13 的半径 0.37 m。 02 收出细梗 8 步 03 放腹与杯口 12 步 04 F 填面封住杯底 3 步 05 细分与实体化 3 步 学完之后的独立实践 离开逐步提示，把课程里的方法迁移到自己的变体任务；完成后按检查条件逐项自查。 改一只自己的高脚花器 → 进阶 离开逐步提示，从空场景独立完成一只比例不同的高脚花器：杯脚、细梗与杯腹连续过渡，杯口外翻且保留完整内壁。 检查条件：从正面与侧面看左右对称，杯脚底部落在 z=0 平面附近；细梗过渡连续，没有明显折痕或重叠点；从杯口往下看能看到内腔与封底，杯底没有开口；保存 .blend 并保留细分曲面与实体化修改器 练习检查清单 4 条自查 · 跟练时对照 课程文件与发布包",
+      "bodyTextLen": 1023,
       "heads": [
         {
           "text": "课程章节 5 章 · 35 步",
           "top": 81
         },
         {
-          "text": "开始学习",
+          "text": "学完之后的独立实践",
           "top": 811
         },
         {
-          "text": "学完之后的独立实践",
-          "top": 1066
-        },
-        {
           "text": "专家判断卡 杯口先看收颈，再看外翻",
-          "top": 1463
+          "top": 1208
         }
       ],
       "tops": {
         "learning_goals": null,
         "chapters": 81,
-        "start": 811,
-        "practice_task": 1066,
-        "checklist": 1292,
-        "releases": 1346,
-        "expert_judgment": 1463,
-        "expert_archive": 1401,
+        "practice_task": 811,
+        "checklist": 1037,
+        "releases": 1091,
+        "expert_judgment": 1208,
+        "expert_archive": 1146,
         "unpublished": null,
         "online_h2": null
       },
@@ -857,7 +866,7 @@
       "archiveExists": true,
       "archiveOpen": false,
       "archiveHasJudgment": true,
-      "archiveTop": 1401,
+      "archiveTop": 1146,
       "unpublishedExists": false,
       "unpublishedOpen": null,
       "unpublishedItems": null,
@@ -866,14 +875,17 @@
       "readyCards": 0,
       "readyCardTop": null,
       "courseGridOnPractice": 0,
-      "startLinks": [
-        "打开在线跟练 →",
-        "观看课程成片",
-        "下载离线跟练包（V3）",
-        "Blender 模型",
-        "独立重放"
-      ],
-      "startHasOnline": true,
+      "primaryAction": {
+        "href": "../../learn/goblet/index.html",
+        "text": "打开在线跟练 →",
+        "top": 363,
+        "inAside": true
+      },
+      "startSectionCount": 0,
+      "entryGridCount": 0,
+      "releaseLinkCount": 10,
+      "releaseDuplicateHrefs": [],
+      "pageReleaseDuplicateHrefs": [],
       "shellNav": 0,
       "shellLinks": 0,
       "shellFrame": null,
@@ -904,18 +916,17 @@
       "goalHeadingTop": null,
       "goalMilestoneLinks": 0,
       "chapterSummaryCount": 0,
-      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 跟练中心 这里只列出已通过资产校验、可以立即打开的在线跟练；打开后可在播放器上方切换已发布课程。 可立即跟练 1 门 完整在线跟练 · 资产 SHA-256 校验通过 高脚花器（薄壳版） 开放环线塑出脚、梗与杯身 版本 V3 · 35 步 · 5 章 · 器皿 进入在线跟练 → 课程详情 离线 ZIP 观看成片 尚未上线的课程只在课程库与对应课程详情中说明学习方式，这里不重复维护未发布课程目录。 本页由 site_build.py 从仓库源自动派生，请勿手改。 源文件：releases.index.json · 查看源码 · 在 GitHub 编辑 开发者文档 课程库 界面预览 GitHub 源码",
-      "bodyTextLen": 346,
+      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 跟练中心 这里只列出已通过资产校验、可以立即打开的在线跟练；打开后可在播放器上方切换已发布课程。 可立即跟练 2 门 完整在线跟练 · 资产 SHA-256 校验通过 高脚花器（薄壳版） 开放环线塑出脚、梗与杯身 版本 V3 · 35 步 · 5 章 · 器皿 进入在线跟练 → 课程详情 离线 ZIP 观看成片 完整在线跟练 · 资产 SHA-256 校验通过 斜背椅 从立方体开始建模 版本 V1 · 37 步 · 8 章 · 家具 进入在线跟练 → 课程详情 离线 ZIP 观看成片 尚未上线的课程只在课程库与对应课程详情中说明学习方式，这里不重复维护未发布课程目录。 本页由 site_build.py 从仓库源自动派生，请勿手改。 源文件：releases.index.json · 查看源码 · 在 GitHub 编辑 开发者文档 课程库 界面预览 GitHub 源码",
+      "bodyTextLen": 434,
       "heads": [
         {
-          "text": "可立即跟练 1 门",
+          "text": "可立即跟练 2 门",
           "top": 209
         }
       ],
       "tops": {
         "learning_goals": null,
         "chapters": null,
-        "start": null,
         "practice_task": null,
         "checklist": null,
         "releases": null,
@@ -942,11 +953,15 @@
       "unpublishedItems": null,
       "unpublishedCourseLinks": null,
       "unpublishedImgs": null,
-      "readyCards": 1,
+      "readyCards": 2,
       "readyCardTop": 267,
       "courseGridOnPractice": 0,
-      "startLinks": [],
-      "startHasOnline": false,
+      "primaryAction": null,
+      "startSectionCount": 0,
+      "entryGridCount": 0,
+      "releaseLinkCount": 0,
+      "releaseDuplicateHrefs": [],
+      "pageReleaseDuplicateHrefs": [],
       "shellNav": 0,
       "shellLinks": 0,
       "shellFrame": null,
@@ -977,13 +992,12 @@
       "goalHeadingTop": null,
       "goalMilestoneLinks": 0,
       "chapterSummaryCount": 0,
-      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 在线跟练 · 高脚花器（薄壳版） ← 课程详情 当前学习 高脚花器（薄壳版） V3 · 35 步 · 5 章 没有上一门在线课程 没有下一门在线课程 切换课程 1 门在线可用 播放器内可查看真实几何变化、线框与时间线；这里只列出已通过资产校验的已发布课程。离线包与工程文件在 课程详情 下载。 本页由 site_build.py 从仓库源自动派生，请勿手改。 开发者文档 课程库 界面预览 GitHub 源码",
-      "bodyTextLen": 248,
+      "firstScreenText": "Blender AI Motion Studio 首页 课程库 作品实践 开发者 参考 在线跟练 · 高脚花器（薄壳版） ← 课程详情 当前学习 高脚花器（薄壳版） V3 · 35 步 · 5 章 没有上一门在线课程 下一门：斜背椅 → 切换课程 2 门在线可用 播放器内可查看真实几何变化、线框与时间线；这里只列出已通过资产校验的已发布课程。离线包与工程文件在 课程详情 · 课程文件 中。 本页由 site_build.py 从仓库源自动派生，请勿手改。 开发者文档 课程库 界面预览 GitHub 源码",
+      "bodyTextLen": 254,
       "heads": [],
       "tops": {
         "learning_goals": null,
         "chapters": null,
-        "start": null,
         "practice_task": null,
         "checklist": null,
         "releases": null,
@@ -1013,10 +1027,14 @@
       "readyCards": 0,
       "readyCardTop": null,
       "courseGridOnPractice": 0,
-      "startLinks": [],
-      "startHasOnline": false,
+      "primaryAction": null,
+      "startSectionCount": 0,
+      "entryGridCount": 0,
+      "releaseLinkCount": 0,
+      "releaseDuplicateHrefs": [],
+      "pageReleaseDuplicateHrefs": [],
       "shellNav": 1,
-      "shellLinks": 1,
+      "shellLinks": 3,
       "shellFrame": {
         "src": "../../practice/goblet/index.html",
         "w": 1006,
@@ -1089,7 +1107,6 @@
       "tops": {
         "learning_goals": null,
         "chapters": null,
-        "start": null,
         "practice_task": null,
         "checklist": null,
         "releases": null,
@@ -1121,8 +1138,12 @@
       "readyCards": 0,
       "readyCardTop": null,
       "courseGridOnPractice": 0,
-      "startLinks": [],
-      "startHasOnline": false,
+      "primaryAction": null,
+      "startSectionCount": 0,
+      "entryGridCount": 0,
+      "releaseLinkCount": 0,
+      "releaseDuplicateHrefs": [],
+      "pageReleaseDuplicateHrefs": [],
       "shellNav": 0,
       "shellLinks": 0,
       "shellFrame": null,

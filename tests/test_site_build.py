@@ -859,8 +859,10 @@ class SiteBuildTest(unittest.TestCase):
             # course detail: one chapter map + three ways to start + folded checklist;
             # no duplicated 学习目标 milestone list above the chapters.
             chair = files["courses/chair/index.html"].decode("utf-8")
-            for marker in ("课程章节", "开始学习", "练习检查清单", "得到一个方块", "尚无发布包"):
+            for marker in ("课程章节", "课程文件与发布包", "练习检查清单", "得到一个方块", "尚无发布包"):
                 self.assertIn(marker, chair)
+            self.assertNotIn('id="start-learning"', chair)
+            self.assertIn("查看课程文件", chair)
             self.assertNotIn("学习目标", chair)
             self.assertNotIn("goal-milestones", chair)
             self.assertNotIn("如何开始", chair)
@@ -975,7 +977,9 @@ class SiteBuildTest(unittest.TestCase):
             chair = ready["courses/chair/index.html"].decode("utf-8")
             self.assertIn("打开在线跟练", chair)
             self.assertIn('href="../../learn/chair/index.html"', chair)
-            self.assertIn("观看课程成片", chair)
+            self.assertNotIn('id="start-learning"', chair)
+            self.assertNotIn('class="entry-grid"', chair)
+            self.assertIn(">观看成片</a>", chair)
             practice_ready = ready["practice/index.html"].decode("utf-8")
             self.assertIn("<h2>可立即跟练 <small>1 门</small></h2>", practice_ready)
             self.assertIn('href="../learn/chair/index.html"', practice_ready)
@@ -1014,7 +1018,10 @@ class SiteBuildTest(unittest.TestCase):
             self.assertNotIn("可立即跟练 <small>1 门</small>", practice_degraded)
             self.assertNotIn("learn/chair/index.html", degraded)
             self.assertIn("还没有完成资产校验的在线跟练页", practice_degraded)
-            self.assertIn("在线镜像受限", degraded["courses/chair/index.html"].decode("utf-8"))
+            degraded_course = degraded["courses/chair/index.html"].decode("utf-8")
+            self.assertIn("查看镜像说明", degraded_course)
+            self.assertIn('href="../../practice/chair/index.html"', degraded_course)
+            self.assertNotIn("打开在线跟练", degraded_course)
 
             # 3) no assets dir / failed download: unavailable state with retry instructions
             missing = site_build.build(root, use_releases=False)
@@ -1340,7 +1347,6 @@ class LearningFirstCoursePageTest(unittest.TestCase):
         page = files["courses/goblet/index.html"].decode("utf-8")
         order = [
             'id="course-chapters"',
-            'id="start-learning"',
             'id="practice-task"',
             "练习检查清单",
             'id="releases"',
@@ -1359,12 +1365,26 @@ class LearningFirstCoursePageTest(unittest.TestCase):
         self.assertNotIn('id="learning-goals"', page)
         self.assertNotIn('class="goal-milestones"', page)
         data = json.loads((ROOT / "courses" / "goblet" / "goblet.json").read_text(encoding="utf-8"))
-        chapters_block = page[page.index('id="course-chapters"'):page.index('id="start-learning"')]
+        chapters_block = page[page.index('id="course-chapters"'):page.index('id="practice-task"')]
         for index, chapter in enumerate(data["chapters"][:5], 1):
             self.assertEqual(chapters_block.count(f'href="#chapter-{index}"'), 0)
             self.assertEqual(chapters_block.count(f'<summary>{index:02d}　{chapter["title"]}'), 1)
         self.assertIn("按顺序完成全部章节", chapters_block)
         self.assertNotIn("杯脚从 z=0.02 的半径 0.55 m 外翻边", page[:page.index('id="course-chapters"')])
+        # ready: one primary action in the overview rail; secondary downloads live once in #releases
+        self.assertNotIn('id="start-learning"', page)
+        self.assertNotIn('class="entry-grid"', page)
+        rail = page[page.index('class="course-rail-actions"'):page.index('</aside>')]
+        self.assertIn('class="btn small', rail)
+        self.assertTrue(any(text in rail for text in ("打开在线跟练", "查看镜像说明", "查看课程文件")))
+        self.assertNotIn("观看课程成片", rail)
+        self.assertNotIn("下载离线跟练包", rail)
+        release_block = page[page.index('id="releases"'):page.index('id="expert-judgment-archive"')]
+        self.assertIn("课程文件与发布包", release_block)
+        release_hrefs = re.findall(r'href="([^"]*releases/download/[^"]+)"', page)
+        self.assertTrue(release_hrefs)
+        self.assertEqual(len(release_hrefs), len(set(release_hrefs)))
+        self.assertNotIn('id="releases" open', page)
         # Secondary checklist and release inventory are folded by default to keep the learning page short
         self.assertIn('<details class="course-fold" id="practice-checklist">', page)
         self.assertIn('<details class="course-fold" id="releases">', page)

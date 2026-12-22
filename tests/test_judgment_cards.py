@@ -622,7 +622,7 @@ class EvidenceAndSiteTests(unittest.TestCase):
         self.assertLess(page.index('id="method-selection"'), page.index('id="course-chapters"'))
         self.assertLess(page.index('id="course-chapters"'), page.index('id="expert-judgment"'))
         archive = page.index('<details class="judgment-archive" id="expert-judgment-archive">')
-        self.assertLess(page.index('id="start-learning"'), archive)
+        self.assertLess(page.index('id="releases"'), archive)
         self.assertIn('工程验证记录 · 专家判断卡', page[archive:archive + 200])
         for card in self.judgment["cards"]:
             self.assertIn(f'id="judgment-{card["id"]}"', page)
