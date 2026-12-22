@@ -1,5 +1,5 @@
 # test-suite: unit order=73
-"""Viewer move-list contract: derived from the control table, with a real keyboard practice drill."""
+"""Viewer move-list contract: the dialog is a lookup navigator; practice lives in the workbench."""
 from pathlib import Path
 import sys
 import unittest
@@ -35,10 +35,14 @@ class MoveListTests(unittest.TestCase):
             self.assertIn(f'data-practice="{index}"', html)
         self.assertEqual(html.count('class="move-row"'), 3)
         self.assertEqual(html.count('class="move-practice"'), 3)
-        for ident in ("movePractice", "practiceTitle", "practiceRail", "practicePrompt",
-                      "practiceFeedback", "practiceHint", "practiceReset", "practiceExit",
-                      "practiceManual", "practiceWatch", "practiceNext"):
-            self.assertIn(f'id="{ident}"', html, ident)
+        # Practice left the dialog: the dialog only lists moves and launches the workbench.
+        self.assertNotIn('id="movePractice"', html)
+        workbench = presentation.practice_workbench_html()
+        for ident in ("practiceWorkbench", "wbTitle", "wbChapter", "wbMeta", "wbNarration",
+                      "practiceActionCount", "practiceRail", "practicePrompt", "practiceFeedback",
+                      "practiceHint", "practiceReset", "practiceManual", "practiceWatch",
+                      "practiceNext", "wbResult", "wbDelta", "wbGhostToggle"):
+            self.assertIn(f'id="{ident}"', workbench, ident)
         # Keys and hints are paired token-by-token so the dialog mirrors the video
         # operation HUD (keycap + action label) instead of a key string and a
         # separate hint line.
@@ -60,10 +64,7 @@ class MoveListTests(unittest.TestCase):
         self.assertIn('id="movesKicker">按键速查</span>', html)
         self.assertNotIn('class="move-row"', html)
         self.assertNotIn('class="moves-chapter"', html)
-        for ident in ("movePractice", "practiceTitle", "practiceRail", "practicePrompt",
-                      "practiceFeedback", "practiceHint", "practiceReset", "practiceExit",
-                      "practiceManual", "practiceWatch", "practiceNext"):
-            self.assertIn(f'id="{ident}"', html, ident)
+        self.assertNotIn('id="movePractice"', html)
         for token in ("hydrateLessonUi", "data.steps", "data.chapters", "move-op"):
             self.assertIn(token, (ENGINE / "hydrate.js").read_text(encoding="utf8"), token)
 
@@ -90,13 +91,22 @@ class MoveListTests(unittest.TestCase):
         self.assertIn("if(!wasPaused)playVideo()", moves)
         self.assertNotIn("v.pause()", moves)
         self.assertIn("movesDialog.close()", moves)
-        # Practice listens to real key presses, masks the answer until hint, and keeps
-        # mouse/menu-only controls as explicit manual steps instead of faking a key.
-        for token in ("function practiceStart", "function drillKey", "document.addEventListener('keydown',drillKey,true)",
-                      "mode:'manual'", "mode:'chars'", "function failDrill", "function practiceReset"):
-            self.assertIn(token, moves, token)
+        self.assertIn("startPracticeStep(step)", moves)
+        self.assertNotIn("function practiceStart", moves)
+        self.assertIn("initPracticeWorkbench()", playback)
+        self.assertIn('_read("practice.js")', shell)
+        self.assertIn('class="study-modes"', shell)
+        practice = (ENGINE / "practice.js").read_text(encoding="utf8")
+        # Practice listens to real key presses, explains mismatches, keeps mouse/menu
+        # controls as explicit manual steps, and derives geometry facts from snapshots.
+        for token in ("function practiceKey", "document.addEventListener('keydown',practiceKey,true)",
+                      "mode:'manual'", "mode:'chars'", "function practiceMismatch",
+                      "function startPracticeStep", "function finishPractice", "wbFacts",
+                      "wbBuildPhaseRail", "setGhost", "initPracticeWorkbench"):
+            self.assertIn(token, practice, token)
         for token in (".moves-dialog", ".move-keys kbd", ".move-op", "@media(max-width:600px)",
-                      ".move-practice", ".practice-rail", ".moves-dialog.drilling .moves-scroll"):
+                      ".move-practice", ".practice-rail", ".practice-item", ".study-modes",
+                      "#practiceWorkbench", ".phase-card"):
             self.assertIn(token, css, token)
 
 

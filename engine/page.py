@@ -40,8 +40,8 @@ initial_cursor=L.get('cursor',[0,0,0])
 start_hint='从空场景和原点游标开始' if not any(initial_cursor) else '从空场景和游标 ('+', '.join(f'{x:g}' for x in initial_cursor)+') 开始'
 css_blocks=viewer_shell.shell_css_blocks(THEME)
 chapters=[r["title"] for r in R]
-step_meta=[{"chapter":chapters[st["chapter"]],"title":st["title"],"keys":st["keys"],"hints":st["hints"]} for st in S]
-runtime=viewer_shell.player_runtime_js(setup_js=geometry_binding,stops_js=json.dumps(stops),total_js=str(total),steps_js=json.dumps(step_meta,ensure_ascii=False,separators=(',',':')))
+step_meta=[{"chapter":st["chapter"],"title":st["title"],"keys":st["keys"],"hints":st["hints"],"narration":st.get("narration","")} for st in S]
+runtime=viewer_shell.player_runtime_js(setup_js=geometry_binding,stops_js=json.dumps(stops),total_js=str(total),steps_js=json.dumps(step_meta,ensure_ascii=False,separators=(',',':')),chapters_js=json.dumps(chapters,ensure_ascii=False,separators=(',',':')))
 html=viewer_shell.viewer_document(
  title=L['title'],chapters=R,steps=S,at=at,lengths=lengths,start_hint=start_hint,
  layout_id=web_plan.id,layout_fp=web_plan.fingerprint[:16],

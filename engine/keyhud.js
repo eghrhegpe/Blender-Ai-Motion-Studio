@@ -37,7 +37,7 @@ function updateKeyHud(index,timelineStep,cue,frame,ending){
  const cueText=cue?String(cue[1]??''):''
  const tokens=hudTokens(source)
  const lessonTitle=(document.getElementById('lessonTitle')?.textContent||'').trim()
- const chapter=typeof source.chapter==='number'?String(window.MOTION_LESSON_DATA?.chapters?.[source.chapter]??''):String(source.chapter??'').trim()
+ const chapter=typeof source.chapter==='number'?String((typeof CHAPTERS!=='undefined'&&CHAPTERS[source.chapter])||window.MOTION_LESSON_DATA?.chapters?.[source.chapter]||''):String(source.chapter??'').trim()
  const crumb=[lessonTitle,chapter].filter(Boolean).join(' / ')
  const signature=[index,cueIndex,cueText,ending?'1':'0',source.title,source.keys,tokens.hints.join('\u001f'),crumb].join('\u001e')
  if(signature===hudLastSignature)return

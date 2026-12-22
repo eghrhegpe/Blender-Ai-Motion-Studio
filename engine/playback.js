@@ -165,3 +165,5 @@ if(viewMenu){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewMenu.open)viewMenu.open=false})
 }
 applyPrefs()
+
+if(typeof initPracticeWorkbench==="function")initPracticeWorkbench()

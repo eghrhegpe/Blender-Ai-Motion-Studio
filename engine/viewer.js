@@ -91,7 +91,7 @@ const viewport=gl&&(()=>{
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffer)
   bound.index=buffer
  }
- let az,el,zoom,pan,frame,center,radius,batches=[],staticPart=null,plan=[],grid=null,gridBuffer=null,wire=false,solo=false
+ let az,el,zoom,pan,frame,center,radius,batches=[],staticPart=null,plan=[],grid=null,gridBuffer=null,ghost=null,ghostBuffer=null,ghostFrame=null,wire=false,solo=false
  const stats={loads:0,cacheHits:0,builds:0,sceneBuilds:0,sceneHits:0,uploads:0,uploadBytes:0,
   uploadBytesMax:0,staticUploads:0,staticUploadBytes:0,dynamicUploads:0,dynamicUploadBytes:0,
   vertexUploads:0,vertexUploadBytes:0,indexUploads:0,indexUploadBytes:0,
@@ -368,6 +368,27 @@ const viewport=gl&&(()=>{
   stats.sceneBytes=0;stats.staticGpuBytes=0
   buffered=null
  }
+ function setGhost(frameIndex){
+  frameIndex=Number(frameIndex)||0
+  if(frameIndex===ghostFrame)return
+  ghostFrame=frameIndex
+  if(!canDraw())return
+  if(!frameIndex){ghost=null;draw();return}
+  const snap=frames[frameIndex-1]||[],data=[]
+  for(const [key] of snap){
+   const g=pieceData(key),base=g.base
+   for(const [a,b] of g.edges){
+    const pa=base[a],pb=base[b]
+    data.push(pa[0],pa[1],pa[2],pb[0],pb[1],pb[2])
+   }
+  }
+  if(!data.length){ghost=null;draw();return}
+  if(!ghostBuffer)ghostBuffer=gl.createBuffer()
+  const verts=new Float32Array(data)
+  useBuffer(ghostBuffer);gl.bufferData(gl.ARRAY_BUFFER,verts,gl.STATIC_DRAW)
+  ghost={buffer:ghostBuffer,count:verts.length/3}
+  draw()
+ }
  function load(n,pose){
   stats.loads++
   frame=[n,pose]
@@ -381,9 +402,9 @@ const viewport=gl&&(()=>{
   if(!manual)orient()
   wide=0
   if(!all.length){
-   buffered=null;center=null;batches=[];staticPart=null;plan=[];grid=null
-   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+   buffered=null;center=[0,0,0];radius=1;batches=[];staticPart=null;plan=[];grid=gridScene([-1,-.005,-1],[1,.005,1])
    btn('object').textContent='空场景'
+   assist.clear();draw()
    return
   }
   // Keep just the geometry in the current GPU buffer. Wrong/duplicate answers
@@ -577,6 +598,13 @@ const viewport=gl&&(()=>{
     gl.uniform2fv(loc('pan'),pan)
    }else drawSegments(solid?gl.TRIANGLES:k===5?gl.POINTS:gl.LINES)
   })
+  if(ghost&&ghost.count){
+   gl.disable(gl.DEPTH_TEST);gl.disable(gl.POLYGON_OFFSET_FILL)
+   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+   gl.uniform1i(loc('solid'),0);gl.uniform3f(loc('tint'),.62,.84,.88);gl.uniform1f(loc('opacity'),.55)
+   useBuffer(ghost.buffer);gl.drawArrays(gl.LINES,0,ghost.count)
+   gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.enable(gl.POLYGON_OFFSET_FILL)
+  }
  }
  new ResizeObserver(()=>{
   const cw=canvas.clientWidth,ch=canvas.clientHeight
@@ -650,5 +678,5 @@ const viewport=gl&&(()=>{
  }
  initGpu()
  reset()
- return {load,travel,reset,replacePiece,stats}
+ return {load,travel,reset,replacePiece,setGhost,stats}
 })()
