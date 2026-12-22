@@ -38,3 +38,4 @@
 | [R7-B-CODEC.md](../R7-B-CODEC.md) | 实验记录 | B 路命令重放与混合几何编码基准：无损/有损方案对比与不替换现有传输的结论 |
 | [R7-C-PRACTICE-LAB.md](../R7-C-PRACTICE-LAB.md) | 实验记录（最终口径见 R7-INTEGRATED） | C 路实践面板：几何差分、目标对照、G/S/R 参数试验、章节导航与只读降级 |
 | [BODY-SDF-EXPERIMENT.md](../BODY-SDF-EXPERIMENT.md) | 实验记录（2026-12-22） | 体素/SDF 人体路线单腿复现：解析 SDF+marching cubes 对 Anny 参考腿，一次性先验 vs 参考拟合两路指标、语义关节漂移与拓扑风险 |
+| [BODY-GT-PROBE.md](../BODY-GT-PROBE.md) | 实验记录（2026-12-22） | 人体素体 GT 探针：Anny 0.6.2 可运行性与四边面素体数据、引擎缺基网格入场命令的兼容边界、tools/body_metrics.py 参考度量闭环与灵敏度自对照；未接入课程/引擎 |

@@ -1,0 +1,42 @@
+{
+  "blender": "5.2.5 LTS",
+  "imported": {
+    "vertices": 13718,
+    "edges": 27420,
+    "polygons": 13710,
+    "quads": 13710,
+    "tris": 0,
+    "loose_verts": 0,
+    "non_manifold_edges": 0,
+    "boundary_edges": 0,
+    "bbox_min": [
+      -0.5217,
+      -0.3237,
+      -0.866
+    ],
+    "bbox_max": [
+      0.5217,
+      0.1012,
+      0.7592
+    ],
+    "has_uv": false,
+    "has_vertex_groups": false,
+    "has_materials": false
+  },
+  "smoke_edit": {
+    "target": [
+      0.10999999940395355,
+      -0.029999999329447746,
+      -0.4699999988079071
+    ],
+    "radius_m": 0.07,
+    "selected_verts": 44,
+    "moved_verts": 44,
+    "max_displacement_m": 0.00458,
+    "max_x_before": 0.1739,
+    "max_x_after": 0.1785,
+    "vertices_after": 13718,
+    "polygons_after": 13710,
+    "topology_unchanged": true
+  }
+}

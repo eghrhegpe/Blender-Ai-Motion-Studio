@@ -1,0 +1,121 @@
+{
+  "labels": {
+    "phenotype": [
+      "gender",
+      "age",
+      "muscle",
+      "weight",
+      "height",
+      "proportions"
+    ],
+    "local_changes_count": 254
+  },
+  "variants": {
+    "height_tiny": {
+      "file": "anny_height_tiny.obj",
+      "phenotype_overrides": {
+        "height": 0.52
+      },
+      "geometric_scale": null,
+      "height_m": 1.6456
+    },
+    "height_med": {
+      "file": "anny_height_med.obj",
+      "phenotype_overrides": {
+        "height": 0.62
+      },
+      "geometric_scale": null,
+      "height_m": 1.7477
+    },
+    "weight_med": {
+      "file": "anny_weight_med.obj",
+      "phenotype_overrides": {
+        "weight": 0.65
+      },
+      "geometric_scale": null,
+      "height_m": 1.6252
+    },
+    "muscle_med": {
+      "file": "anny_muscle_med.obj",
+      "phenotype_overrides": {
+        "muscle": 0.7
+      },
+      "geometric_scale": null,
+      "height_m": 1.625
+    },
+    "proportions_med": {
+      "file": "anny_proportions_med.obj",
+      "phenotype_overrides": {
+        "proportions": 0.65
+      },
+      "geometric_scale": null,
+      "height_m": 1.6234
+    },
+    "scale_wide_105": {
+      "file": "anny_scale_wide_105.obj",
+      "phenotype_overrides": {},
+      "geometric_scale": [
+        1.05,
+        1.0,
+        1.05
+      ],
+      "height_m": 1.7065
+    },
+    "scale_uniform_95": {
+      "file": "anny_scale_uniform_95.obj",
+      "phenotype_overrides": {},
+      "geometric_scale": [
+        0.95,
+        0.95,
+        0.95
+      ],
+      "height_m": 1.5439
+    }
+  },
+  "topology": {
+    "anny-quads": {
+      "file": "anny_neutral_anny_quads.obj",
+      "vertices": 13718,
+      "faces": 13710,
+      "face_size_hist": {
+        "4": 13710
+      },
+      "quad_ratio": 1.0,
+      "bones": 104,
+      "bbox_min": [
+        -0.5217,
+        -0.3237,
+        -0.866
+      ],
+      "bbox_max": [
+        0.5217,
+        0.1012,
+        0.7592
+      ],
+      "height_m": 1.6252,
+      "init_s": 0.7
+    },
+    "makehuman": {
+      "file": "anny_neutral_makehuman.obj",
+      "vertices": 19158,
+      "faces": 13742,
+      "face_size_hist": {
+        "4": 13742
+      },
+      "quad_ratio": 1.0,
+      "bones": 104,
+      "bbox_min": [
+        -0.5228,
+        -0.3279,
+        -0.895
+      ],
+      "bbox_max": [
+        0.5228,
+        0.1062,
+        0.7647
+      ],
+      "height_m": 1.6597,
+      "init_s": 0.2
+    }
+  }
+}

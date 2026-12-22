@@ -1,0 +1,27 @@
+人体素体 GT 探针工作台（2026-12-22，分支 feat/body-gt-probe）
+
+结论、数据表与风险见 docs/BODY-GT-PROBE.md；本文件只给复跑顺序。
+
+脚本
+  probe_anny.py    需要研究环境（pip install --user anny==0.6.2 + CPU torch，缓存约 2 GB）。
+                   导出 anny-quads / makehuman 中性素体 + 7 个 phenotype/几何变体到 out/。
+  run_probe.py     调 tools/body_metrics.py，对 8 个候选逐个打分，写 out/metrics_report.json、
+                   out/overlays/<候选>/silhouette-*.png 与 out/overlay_montage.png（约 2 min）。
+  blender_probe.py 在 Blender 5.2.5 里导入 anny-quads OBJ，报告拓扑清洁度，并对膝部做一次
+                   比例编辑冒烟（只读探针，不改引擎）。
+
+复跑
+  python workbench/body-gt/probe_anny.py
+  python workbench/body-gt/run_probe.py
+  blender -b --factory-startup --python workbench/body-gt/blender_probe.py -- \
+      workbench/body-gt/out/anny_neutral_anny_quads.obj workbench/body-gt/out/blender_probe.json
+  python -m unittest tests.test_body_metrics
+
+out/ 不入库（.gitignore）；归档证据在 docs/media/evidence/body-gt/。
+
+三个事实（避免重复踩坑）
+  - 引擎 68 条命令没有导入/基网格命令，export.py 每次从空场景 read_factory_settings(use_empty=True) 起步；
+    要把 Anny 素体接进课程流水线，先要加“基网格入场”的新引擎能力，不是纯算法接入。
+  - anny-quads 与 makehuman 两个默认输出的脚趾区表面差 0.09–0.12 m，选定 GT 拓扑后不要混用。
+  - 度量默认 --align bbox：Z 高度等比缩放 + XY 居中 + Z 落地；均匀缩放会被完全抵消（IoU 1.0000）。
+    想测“绝对尺寸差异”用 --align none。
