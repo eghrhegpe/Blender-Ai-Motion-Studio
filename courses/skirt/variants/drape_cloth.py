@@ -16,6 +16,7 @@ SAMPLES = (1, 14, 20, 25, 32, 38, 45, 50, 56, 68)
 _scene = None
 _last_frame = None
 _simulation = None
+_active_pose = None
 
 
 def _smooth(t):
@@ -37,7 +38,19 @@ def _pose(frame):
     return theta, -.28 * theta
 
 
-def _collider(name, profile, offset, lane, enabled, scene):
+def pose_at(frame, motion="left"):
+    """The frozen stride and matched time controls on the same proxy."""
+    left, right = _pose(frame)
+    if motion == "left":
+        return left, right
+    if motion == "right":
+        return right, left
+    if motion == "standing":
+        return 0., 0.
+    raise ValueError("unknown experimental motion")
+
+
+def _collider(name, profile, offset, lane, enabled, scene, motion):
     # Mesh triangles are the exact planar hull used by the read-only detector.
     _, tris, _, _ = _frustum(profile)
     points, indices, faces = [], {}, []
@@ -60,7 +73,7 @@ def _collider(name, profile, offset, lane, enabled, scene):
     obj.display_type = "WIRE"
     if lane is not None:
         for frame in range(1, FRAME_END+1):
-            obj.rotation_euler.x = math.radians(_pose(frame)[lane])
+            obj.rotation_euler.x = math.radians(pose_at(frame, motion)[lane])
             obj.keyframe_insert(data_path="rotation_euler", index=0, frame=frame)
         for fcurve in obj.animation_data.action.fcurves:
             for key in fcurve.keyframe_points:
@@ -73,9 +86,10 @@ def _collider(name, profile, offset, lane, enabled, scene):
     return obj
 
 
-def install(collision=True):
+def install(collision=True, *, motion="left"):
     """Prepare a fresh fitted .blend before advancing any simulation frames."""
-    global _last_frame, _scene, _simulation
+    global _last_frame, _scene, _simulation, _active_pose
+    pose_at(1, motion)  # validate before creating objects
     scene = bpy.context.scene
     obj = scene.objects["Skirt_Main"]
     if ("Drape low-cage simulation" in scene.objects or
@@ -97,7 +111,7 @@ def install(collision=True):
         ("DrapeThigh.L", LEG, (-.083,0,-.10), 0),
         ("DrapeThigh.R", LEG, (.083,0,-.10), 1),
     ):
-        _collider(name, profile, offset, lane, collision, scene)
+        _collider(name, profile, offset, lane, collision, scene, motion)
     scene.render.fps = FPS
     scene.render.fps_base = 1.
     scene.frame_start = 1
@@ -121,7 +135,8 @@ def install(collision=True):
     _last_frame = 0
     _scene = scene
     _simulation = sim
-    return {"fps": FPS, "frame_end": FRAME_END, "sample_frames": SAMPLES,
+    _active_pose = motion
+    return {"motion": motion, "fps": FPS, "frame_end": FRAME_END, "sample_frames": SAMPLES,
             "stages": {"settle_end": END_SETTLE, "peak": PEAK,
                        "hold_end": END_HOLD, "return": RETURN},
             "pin_vertices": len(top["vertex_list"]), "cage_vertices": len(points),
@@ -157,4 +172,4 @@ def advance(frame):
     target.update()
     bpy.context.view_layer.update()
     _last_frame = frame
-    return _pose(frame)
+    return pose_at(frame, _active_pose)
