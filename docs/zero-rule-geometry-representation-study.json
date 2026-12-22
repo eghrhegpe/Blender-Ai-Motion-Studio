@@ -1,0 +1,2801 @@
+{
+  "schema": 1,
+  "purpose": "round-12 independent geometry representation study (coordinate invariance, thin shells, curved partition, multi-evidence)",
+  "training": false,
+  "mode": "shadow",
+  "blocking": false,
+  "production_integration": false,
+  "production_untouched": {
+    "shadow_imports_module": false,
+    "l2_imports_module": false,
+    "l2_changed_this_round": false
+  },
+  "tested_code_sha256": {
+    "engine/zero_rule_geometry_evidence.py": "9b754091cf2ea826a035815804193c967dd655bf3a01141b4e376341cf6ff1bb",
+    "scripts/zero_rule_geometry_representation_study.py": "178e8efba397c86ebdd1dde38ece4ee4e2ecd9234d30ed29f315db7d4b1ca7cc"
+  },
+  "forbidden_token_hits": [],
+  "summary": {
+    "experiment_a_rotation": {
+      "passed": 6,
+      "total": 6
+    },
+    "experiment_b_thin": {
+      "passed": 2,
+      "total": 2
+    },
+    "experiment_c_curved": {
+      "improved": 2,
+      "total": 2
+    },
+    "negative_controls": {
+      "passed": 3,
+      "total": 3
+    },
+    "evidence_ledger_complete_all": true,
+    "all_new_pipeline_regions_witnessed": true
+  },
+  "table_baseline": {
+    "case": "table_baseline",
+    "expected": {
+      "bearing_surface": 1,
+      "support_column": 2,
+      "connector_brace": 1
+    },
+    "elapsed_ms": 2401.79,
+    "applicability": "geometry_evidence_shadow_probe",
+    "grid": {
+      "step": 0.1,
+      "dims": [
+        20,
+        20,
+        12
+      ],
+      "occupied_cells": 894,
+      "resolution": 20,
+      "sampling": "interior",
+      "connectivity": 4
+    },
+    "frame_method": "face_normal_clusters",
+    "body_frame": {
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "up_axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "method": "face_normal_clusters",
+      "up_hint": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "up_axis_index": 0,
+      "orthogonality_error": 0.0,
+      "up_axis_ties_with_hint": 1,
+      "symmetric_axes_ambiguity": false,
+      "normal_clusters": [
+        {
+          "area": 8.28,
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "area": 1.88,
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "area": 1.58,
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "pca": {
+        "eigen_ratio": null
+      },
+      "note": "sign of up follows up_hint; an isolated perfectly symmetric model can have equivalent axis permutations"
+    },
+    "signature": {
+      "roles": {
+        "bearing_surface": 1,
+        "connector_brace": 1,
+        "support_column": 2
+      },
+      "relations": {
+        "bearing_surface + support_column :: supports": 2,
+        "connector_brace + support_column :: braces": 2
+      }
+    },
+    "primary_bearing_region": 0,
+    "regions": [
+      {
+        "id": 0,
+        "role": "bearing_surface",
+        "size": [
+          2.0,
+          2.0,
+          0.2
+        ],
+        "cell_count": 784,
+        "bbox_fill_ratio": 0.98,
+        "evidence": {
+          "role": "bearing_surface",
+          "supports": [
+            "largest_horizontal_slab_by_area"
+          ],
+          "opposes": [],
+          "coverage": 0.75,
+          "orientation": {
+            "is_slab": true,
+            "is_column": false,
+            "bbox_fill_ratio": 0.98
+          },
+          "section": {
+            "min_cells_per_slice": 392,
+            "max_cells_per_slice": 392,
+            "section_ratio": 1.0
+          },
+          "continuity": {
+            "neighbor_count": 2,
+            "neighbor_roles": [
+              "support_column"
+            ],
+            "touches_primary": false,
+            "bottom_z": 1.0,
+            "top_z": 1.2
+          },
+          "unresolved_reason": null
+        }
+      },
+      {
+        "id": 1,
+        "role": "support_column",
+        "size": [
+          0.2,
+          0.2,
+          1.2
+        ],
+        "cell_count": 48,
+        "bbox_fill_ratio": 1.0,
+        "evidence": {
+          "role": "support_column",
+          "supports": [
+            "vertical_aspect_ratio_ge_threshold",
+            "touches_primary_bearing"
+          ],
+          "opposes": [],
+          "coverage": 0.75,
+          "orientation": {
+            "is_slab": false,
+            "is_column": true,
+            "bbox_fill_ratio": 1.0
+          },
+          "section": {
+            "min_cells_per_slice": 4,
+            "max_cells_per_slice": 4,
+            "section_ratio": 1.0
+          },
+          "continuity": {
+            "neighbor_count": 2,
+            "neighbor_roles": [
+              "bearing_surface",
+              "connector_brace"
+            ],
+            "touches_primary": true,
+            "bottom_z": 0.0,
+            "top_z": 1.2
+          },
+          "unresolved_reason": null
+        }
+      },
+      {
+        "id": 2,
+        "role": "support_column",
+        "size": [
+          0.2,
+          0.2,
+          1.2
+        ],
+        "cell_count": 48,
+        "bbox_fill_ratio": 1.0,
+        "evidence": {
+          "role": "support_column",
+          "supports": [
+            "vertical_aspect_ratio_ge_threshold",
+            "touches_primary_bearing"
+          ],
+          "opposes": [],
+          "coverage": 0.75,
+          "orientation": {
+            "is_slab": false,
+            "is_column": true,
+            "bbox_fill_ratio": 1.0
+          },
+          "section": {
+            "min_cells_per_slice": 4,
+            "max_cells_per_slice": 4,
+            "section_ratio": 1.0
+          },
+          "continuity": {
+            "neighbor_count": 2,
+            "neighbor_roles": [
+              "bearing_surface",
+              "connector_brace"
+            ],
+            "touches_primary": true,
+            "bottom_z": 0.0,
+            "top_z": 1.2
+          },
+          "unresolved_reason": null
+        }
+      },
+      {
+        "id": 3,
+        "role": "connector_brace",
+        "size": [
+          0.1,
+          1.4,
+          0.1
+        ],
+        "cell_count": 14,
+        "bbox_fill_ratio": 1.0,
+        "evidence": {
+          "role": "connector_brace",
+          "supports": [
+            "horizontal_slab",
+            "below_primary",
+            "elongated_ratio_ge_3"
+          ],
+          "opposes": [],
+          "coverage": 0.75,
+          "orientation": {
+            "is_slab": true,
+            "is_column": false,
+            "bbox_fill_ratio": 1.0
+          },
+          "section": {
+            "min_cells_per_slice": 14,
+            "max_cells_per_slice": 14,
+            "section_ratio": 1.0
+          },
+          "continuity": {
+            "neighbor_count": 2,
+            "neighbor_roles": [
+              "support_column"
+            ],
+            "touches_primary": false,
+            "bottom_z": 0.4,
+            "top_z": 0.5
+          },
+          "unresolved_reason": null
+        }
+      }
+    ],
+    "evidence_ledger_complete": true,
+    "all_regions_witnessed": true,
+    "blocking": false
+  },
+  "experiment_a_rotation": [
+    {
+      "case": "table_yaw17",
+      "expected": "same_signature_as_baseline",
+      "elapsed_ms": 2354.81,
+      "applicability": "geometry_evidence_shadow_probe",
+      "grid": {
+        "step": 0.1,
+        "dims": [
+          20,
+          20,
+          12
+        ],
+        "occupied_cells": 894,
+        "resolution": 20,
+        "sampling": "interior",
+        "connectivity": 4
+      },
+      "frame_method": "face_normal_clusters",
+      "body_frame": {
+        "axes": [
+          [
+            0.2923717047227361,
+            -0.9563047559630358,
+            0.0
+          ],
+          [
+            0.9563047559630358,
+            0.2923717047227361,
+            -0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "up_axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "method": "face_normal_clusters",
+        "up_hint": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "up_axis_index": 0,
+        "orthogonality_error": 0.0,
+        "up_axis_ties_with_hint": 1,
+        "symmetric_axes_ambiguity": false,
+        "normal_clusters": [
+          {
+            "area": 8.28,
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "area": 1.88,
+            "normal": [
+              0.29237,
+              -0.9563,
+              0.0
+            ]
+          },
+          {
+            "area": 1.58,
+            "normal": [
+              0.9563,
+              0.29237,
+              0.0
+            ]
+          }
+        ],
+        "pca": {
+          "eigen_ratio": null
+        },
+        "note": "sign of up follows up_hint; an isolated perfectly symmetric model can have equivalent axis permutations"
+      },
+      "signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "connector_brace": 1,
+          "support_column": 2
+        },
+        "relations": {
+          "bearing_surface + support_column :: supports": 2,
+          "connector_brace + support_column :: braces": 2
+        }
+      },
+      "primary_bearing_region": 0,
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.0,
+            2.0,
+            0.2
+          ],
+          "cell_count": 784,
+          "bbox_fill_ratio": 0.98,
+          "evidence": {
+            "role": "bearing_surface",
+            "supports": [
+              "largest_horizontal_slab_by_area"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": true,
+              "is_column": false,
+              "bbox_fill_ratio": 0.98
+            },
+            "section": {
+              "min_cells_per_slice": 392,
+              "max_cells_per_slice": 392,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 1.0,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 1,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "cell_count": 48,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "support_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 4,
+              "max_cells_per_slice": 4,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "bearing_surface",
+                "connector_brace"
+              ],
+              "touches_primary": true,
+              "bottom_z": 0.0,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 2,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "cell_count": 48,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "support_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 4,
+              "max_cells_per_slice": 4,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "bearing_surface",
+                "connector_brace"
+              ],
+              "touches_primary": true,
+              "bottom_z": 0.0,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 3,
+          "role": "connector_brace",
+          "size": [
+            0.1,
+            1.4,
+            0.1
+          ],
+          "cell_count": 14,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "connector_brace",
+            "supports": [
+              "horizontal_slab",
+              "below_primary",
+              "elongated_ratio_ge_3"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": true,
+              "is_column": false,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 14,
+              "max_cells_per_slice": 14,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 0.4,
+              "top_z": 0.5
+            },
+            "unresolved_reason": null
+          }
+        }
+      ],
+      "evidence_ledger_complete": true,
+      "all_regions_witnessed": true,
+      "blocking": false,
+      "passed": true
+    },
+    {
+      "case": "table_yaw30",
+      "expected": "same_signature_as_baseline",
+      "elapsed_ms": 2319.99,
+      "applicability": "geometry_evidence_shadow_probe",
+      "grid": {
+        "step": 0.1,
+        "dims": [
+          20,
+          20,
+          12
+        ],
+        "occupied_cells": 894,
+        "resolution": 20,
+        "sampling": "interior",
+        "connectivity": 4
+      },
+      "frame_method": "face_normal_clusters",
+      "body_frame": {
+        "axes": [
+          [
+            0.4999999999999972,
+            -0.8660254037844403,
+            0.0
+          ],
+          [
+            0.8660254037844403,
+            0.4999999999999972,
+            -0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "up_axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "method": "face_normal_clusters",
+        "up_hint": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "up_axis_index": 0,
+        "orthogonality_error": 0.0,
+        "up_axis_ties_with_hint": 1,
+        "symmetric_axes_ambiguity": false,
+        "normal_clusters": [
+          {
+            "area": 8.28,
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "area": 1.88,
+            "normal": [
+              0.5,
+              -0.86603,
+              0.0
+            ]
+          },
+          {
+            "area": 1.58,
+            "normal": [
+              0.86603,
+              0.5,
+              0.0
+            ]
+          }
+        ],
+        "pca": {
+          "eigen_ratio": null
+        },
+        "note": "sign of up follows up_hint; an isolated perfectly symmetric model can have equivalent axis permutations"
+      },
+      "signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "connector_brace": 1,
+          "support_column": 2
+        },
+        "relations": {
+          "bearing_surface + support_column :: supports": 2,
+          "connector_brace + support_column :: braces": 2
+        }
+      },
+      "primary_bearing_region": 0,
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.0,
+            2.0,
+            0.2
+          ],
+          "cell_count": 784,
+          "bbox_fill_ratio": 0.98,
+          "evidence": {
+            "role": "bearing_surface",
+            "supports": [
+              "largest_horizontal_slab_by_area"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": true,
+              "is_column": false,
+              "bbox_fill_ratio": 0.98
+            },
+            "section": {
+              "min_cells_per_slice": 392,
+              "max_cells_per_slice": 392,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 1.0,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 1,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "cell_count": 48,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "support_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 4,
+              "max_cells_per_slice": 4,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "bearing_surface",
+                "connector_brace"
+              ],
+              "touches_primary": true,
+              "bottom_z": 0.0,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 2,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "cell_count": 48,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "support_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 4,
+              "max_cells_per_slice": 4,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "bearing_surface",
+                "connector_brace"
+              ],
+              "touches_primary": true,
+              "bottom_z": 0.0,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 3,
+          "role": "connector_brace",
+          "size": [
+            0.1,
+            1.4,
+            0.1
+          ],
+          "cell_count": 14,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "connector_brace",
+            "supports": [
+              "horizontal_slab",
+              "below_primary",
+              "elongated_ratio_ge_3"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": true,
+              "is_column": false,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 14,
+              "max_cells_per_slice": 14,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 0.4,
+              "top_z": 0.5
+            },
+            "unresolved_reason": null
+          }
+        }
+      ],
+      "evidence_ledger_complete": true,
+      "all_regions_witnessed": true,
+      "blocking": false,
+      "passed": true
+    },
+    {
+      "case": "table_yaw47",
+      "expected": "same_signature_as_baseline",
+      "elapsed_ms": 2384.69,
+      "applicability": "geometry_evidence_shadow_probe",
+      "grid": {
+        "step": 0.1,
+        "dims": [
+          20,
+          20,
+          12
+        ],
+        "occupied_cells": 894,
+        "resolution": 20,
+        "sampling": "interior",
+        "connectivity": 4
+      },
+      "frame_method": "face_normal_clusters",
+      "body_frame": {
+        "axes": [
+          [
+            0.7313537016191689,
+            -0.6819983600625003,
+            0.0
+          ],
+          [
+            0.6819983600625003,
+            0.7313537016191689,
+            -0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "up_axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "method": "face_normal_clusters",
+        "up_hint": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "up_axis_index": 0,
+        "orthogonality_error": 0.0,
+        "up_axis_ties_with_hint": 1,
+        "symmetric_axes_ambiguity": false,
+        "normal_clusters": [
+          {
+            "area": 8.28,
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "area": 1.88,
+            "normal": [
+              0.73135,
+              -0.682,
+              0.0
+            ]
+          },
+          {
+            "area": 1.58,
+            "normal": [
+              0.682,
+              0.73135,
+              0.0
+            ]
+          }
+        ],
+        "pca": {
+          "eigen_ratio": null
+        },
+        "note": "sign of up follows up_hint; an isolated perfectly symmetric model can have equivalent axis permutations"
+      },
+      "signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "connector_brace": 1,
+          "support_column": 2
+        },
+        "relations": {
+          "bearing_surface + support_column :: supports": 2,
+          "connector_brace + support_column :: braces": 2
+        }
+      },
+      "primary_bearing_region": 0,
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.0,
+            2.0,
+            0.2
+          ],
+          "cell_count": 784,
+          "bbox_fill_ratio": 0.98,
+          "evidence": {
+            "role": "bearing_surface",
+            "supports": [
+              "largest_horizontal_slab_by_area"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": true,
+              "is_column": false,
+              "bbox_fill_ratio": 0.98
+            },
+            "section": {
+              "min_cells_per_slice": 392,
+              "max_cells_per_slice": 392,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 1.0,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 1,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "cell_count": 48,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "support_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 4,
+              "max_cells_per_slice": 4,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "bearing_surface",
+                "connector_brace"
+              ],
+              "touches_primary": true,
+              "bottom_z": 0.0,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 2,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "cell_count": 48,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "support_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 4,
+              "max_cells_per_slice": 4,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "bearing_surface",
+                "connector_brace"
+              ],
+              "touches_primary": true,
+              "bottom_z": 0.0,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 3,
+          "role": "connector_brace",
+          "size": [
+            0.1,
+            1.4,
+            0.1
+          ],
+          "cell_count": 14,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "connector_brace",
+            "supports": [
+              "horizontal_slab",
+              "below_primary",
+              "elongated_ratio_ge_3"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": true,
+              "is_column": false,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 14,
+              "max_cells_per_slice": 14,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 0.4,
+              "top_z": 0.5
+            },
+            "unresolved_reason": null
+          }
+        }
+      ],
+      "evidence_ledger_complete": true,
+      "all_regions_witnessed": true,
+      "blocking": false,
+      "passed": true
+    },
+    {
+      "case": "table_3d_rx35_ry20_rz47",
+      "expected": "same_signature_as_baseline",
+      "elapsed_ms": 2374.78,
+      "applicability": "geometry_evidence_shadow_probe",
+      "grid": {
+        "step": 0.1,
+        "dims": [
+          20,
+          20,
+          12
+        ],
+        "occupied_cells": 894,
+        "resolution": 20,
+        "sampling": "interior",
+        "connectivity": 4
+      },
+      "frame_method": "face_normal_clusters",
+      "body_frame": {
+        "axes": [
+          [
+            0.46529905952503403,
+            -0.7021334401765322,
+            -0.5389855446957617
+          ],
+          [
+            0.640868826338814,
+            0.6872476765959956,
+            -0.34202014332567754
+          ],
+          [
+            0.6105603431539179,
+            -0.186277382414704,
+            0.7697511313200496
+          ]
+        ],
+        "up_axis": [
+          0.6105603431539179,
+          -0.186277382414704,
+          0.7697511313200496
+        ],
+        "method": "face_normal_clusters",
+        "up_hint": [
+          0.6105603431539073,
+          -0.18627738241470682,
+          0.7697511313200572
+        ],
+        "up_axis_index": 0,
+        "orthogonality_error": 0.0,
+        "up_axis_ties_with_hint": 1,
+        "symmetric_axes_ambiguity": false,
+        "normal_clusters": [
+          {
+            "area": 8.28,
+            "normal": [
+              0.61056,
+              -0.18628,
+              0.76975
+            ]
+          },
+          {
+            "area": 1.88,
+            "normal": [
+              0.4653,
+              -0.70213,
+              -0.53899
+            ]
+          },
+          {
+            "area": 1.58,
+            "normal": [
+              0.64087,
+              0.68725,
+              -0.34202
+            ]
+          }
+        ],
+        "pca": {
+          "eigen_ratio": null
+        },
+        "note": "sign of up follows up_hint; an isolated perfectly symmetric model can have equivalent axis permutations"
+      },
+      "signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "connector_brace": 1,
+          "support_column": 2
+        },
+        "relations": {
+          "bearing_surface + support_column :: supports": 2,
+          "connector_brace + support_column :: braces": 2
+        }
+      },
+      "primary_bearing_region": 0,
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.0,
+            2.0,
+            0.2
+          ],
+          "cell_count": 784,
+          "bbox_fill_ratio": 0.98,
+          "evidence": {
+            "role": "bearing_surface",
+            "supports": [
+              "largest_horizontal_slab_by_area"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": true,
+              "is_column": false,
+              "bbox_fill_ratio": 0.98
+            },
+            "section": {
+              "min_cells_per_slice": 392,
+              "max_cells_per_slice": 392,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 1.0,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 1,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "cell_count": 48,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "support_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 4,
+              "max_cells_per_slice": 4,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "bearing_surface",
+                "connector_brace"
+              ],
+              "touches_primary": true,
+              "bottom_z": -0.0,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 2,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "cell_count": 48,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "support_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 4,
+              "max_cells_per_slice": 4,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "bearing_surface",
+                "connector_brace"
+              ],
+              "touches_primary": true,
+              "bottom_z": -0.0,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 3,
+          "role": "connector_brace",
+          "size": [
+            0.1,
+            1.4,
+            0.1
+          ],
+          "cell_count": 14,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "connector_brace",
+            "supports": [
+              "horizontal_slab",
+              "below_primary",
+              "elongated_ratio_ge_3"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": true,
+              "is_column": false,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 14,
+              "max_cells_per_slice": 14,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 0.4,
+              "top_z": 0.5
+            },
+            "unresolved_reason": null
+          }
+        }
+      ],
+      "evidence_ledger_complete": true,
+      "all_regions_witnessed": true,
+      "blocking": false,
+      "passed": true
+    },
+    {
+      "case": "bracket_yaw30",
+      "expected": "same_signature_as_baseline",
+      "elapsed_ms": 2820.1,
+      "applicability": "geometry_evidence_shadow_probe",
+      "grid": {
+        "step": 0.12,
+        "dims": [
+          17,
+          20,
+          13
+        ],
+        "occupied_cells": 710,
+        "resolution": 20,
+        "sampling": "interior",
+        "connectivity": 4
+      },
+      "frame_method": "face_normal_clusters",
+      "body_frame": {
+        "axes": [
+          [
+            0.49999999999999967,
+            -0.8660254037844388,
+            0.0
+          ],
+          [
+            0.8660254037844388,
+            0.49999999999999967,
+            -0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "up_axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "method": "face_normal_clusters",
+        "up_hint": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "up_axis_index": 0,
+        "orthogonality_error": 0.0,
+        "up_axis_ties_with_hint": 1,
+        "symmetric_axes_ambiguity": false,
+        "normal_clusters": [
+          {
+            "area": 8.16,
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "area": 3.16,
+            "normal": [
+              0.5,
+              -0.86603,
+              0.0
+            ]
+          },
+          {
+            "area": 1.84,
+            "normal": [
+              0.86603,
+              0.5,
+              0.0
+            ]
+          }
+        ],
+        "pca": {
+          "eigen_ratio": null
+        },
+        "note": "sign of up follows up_hint; an isolated perfectly symmetric model can have equivalent axis permutations"
+      },
+      "signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "mounted_column": 1,
+          "reinforcement": 1
+        },
+        "relations": {
+          "bearing_surface + mounted_column :: mounted_on": 1,
+          "bearing_surface + reinforcement :: reinforces": 1,
+          "mounted_column + reinforcement :: reinforces": 1
+        }
+      },
+      "primary_bearing_region": 0,
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.04,
+            2.04,
+            0.24
+          ],
+          "cell_count": 546,
+          "bbox_fill_ratio": 0.9446,
+          "evidence": {
+            "role": "bearing_surface",
+            "supports": [
+              "largest_horizontal_slab_by_area"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": true,
+              "is_column": false,
+              "bbox_fill_ratio": 0.9446
+            },
+            "section": {
+              "min_cells_per_slice": 273,
+              "max_cells_per_slice": 273,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "mounted_column",
+                "reinforcement"
+              ],
+              "touches_primary": false,
+              "bottom_z": 0.0,
+              "top_z": 0.24
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 1,
+          "role": "mounted_column",
+          "size": [
+            0.36,
+            0.36,
+            1.44
+          ],
+          "cell_count": 108,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "mounted_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 9,
+              "max_cells_per_slice": 9,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "bearing_surface",
+                "reinforcement"
+              ],
+              "touches_primary": true,
+              "bottom_z": 0.0,
+              "top_z": 1.44
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 2,
+          "role": "reinforcement",
+          "size": [
+            0.12,
+            1.2,
+            0.84
+          ],
+          "cell_count": 56,
+          "bbox_fill_ratio": 0.8,
+          "evidence": {
+            "role": "reinforcement",
+            "supports": [
+              "low_bbox_fill",
+              "touches_bearing_and_column"
+            ],
+            "opposes": [],
+            "coverage": 0.5,
+            "orientation": {
+              "is_slab": false,
+              "is_column": false,
+              "bbox_fill_ratio": 0.8
+            },
+            "section": {
+              "min_cells_per_slice": 5,
+              "max_cells_per_slice": 10,
+              "section_ratio": 2.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "bearing_surface",
+                "mounted_column"
+              ],
+              "touches_primary": true,
+              "bottom_z": 0.0,
+              "top_z": 0.84
+            },
+            "unresolved_reason": null
+          }
+        }
+      ],
+      "evidence_ledger_complete": true,
+      "all_regions_witnessed": true,
+      "blocking": false,
+      "baseline_signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "mounted_column": 1,
+          "reinforcement": 1
+        },
+        "relations": {
+          "bearing_surface + mounted_column :: mounted_on": 1,
+          "bearing_surface + reinforcement :: reinforces": 1,
+          "mounted_column + reinforcement :: reinforces": 1
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "lamp_yaw30",
+      "expected": "same_signature_as_baseline",
+      "elapsed_ms": 1456.87,
+      "applicability": "geometry_evidence_shadow_probe",
+      "grid": {
+        "step": 0.06,
+        "dims": [
+          20,
+          20,
+          20
+        ],
+        "occupied_cells": 1428,
+        "resolution": 20,
+        "sampling": "interior",
+        "connectivity": 4
+      },
+      "frame_method": "face_normal_clusters",
+      "body_frame": {
+        "axes": [
+          [
+            -0.49999999999999883,
+            0.8660254037844393,
+            0.0
+          ],
+          [
+            -0.8660254037844393,
+            -0.49999999999999883,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "up_axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "method": "face_normal_clusters",
+        "up_hint": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "up_axis_index": 0,
+        "orthogonality_error": 0.0,
+        "up_axis_ties_with_hint": 1,
+        "symmetric_axes_ambiguity": false,
+        "normal_clusters": [
+          {
+            "area": 3.44,
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "area": 1.04,
+            "normal": [
+              -0.5,
+              0.86603,
+              0.0
+            ]
+          },
+          {
+            "area": 0.8,
+            "normal": [
+              0.86603,
+              0.5,
+              0.0
+            ]
+          }
+        ],
+        "pca": {
+          "eigen_ratio": null
+        },
+        "note": "sign of up follows up_hint; an isolated perfectly symmetric model can have equivalent axis permutations"
+      },
+      "signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "mounted_column": 1,
+          "mounted_mass": 1
+        },
+        "relations": {
+          "bearing_surface + mounted_column :: mounted_on": 1,
+          "mounted_column + mounted_mass :: mounted_on": 1
+        }
+      },
+      "primary_bearing_region": 0,
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            1.2,
+            1.2,
+            0.12
+          ],
+          "cell_count": 768,
+          "bbox_fill_ratio": 0.96,
+          "evidence": {
+            "role": "bearing_surface",
+            "supports": [
+              "largest_horizontal_slab_by_area"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": true,
+              "is_column": false,
+              "bbox_fill_ratio": 0.96
+            },
+            "section": {
+              "min_cells_per_slice": 384,
+              "max_cells_per_slice": 384,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 1,
+              "neighbor_roles": [
+                "mounted_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 0.0,
+              "top_z": 0.12
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 1,
+          "role": "mounted_mass",
+          "size": [
+            0.36,
+            0.84,
+            0.3
+          ],
+          "cell_count": 340,
+          "bbox_fill_ratio": 0.8095,
+          "evidence": {
+            "role": "mounted_mass",
+            "supports": [],
+            "opposes": [],
+            "coverage": 0.5,
+            "orientation": {
+              "is_slab": false,
+              "is_column": false,
+              "bbox_fill_ratio": 0.8095
+            },
+            "section": {
+              "min_cells_per_slice": 68,
+              "max_cells_per_slice": 68,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 1,
+              "neighbor_roles": [
+                "mounted_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 0.9,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 2,
+          "role": "mounted_column",
+          "size": [
+            0.24,
+            0.24,
+            1.2
+          ],
+          "cell_count": 320,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "mounted_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 16,
+              "max_cells_per_slice": 16,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "bearing_surface",
+                "mounted_mass"
+              ],
+              "touches_primary": true,
+              "bottom_z": 0.0,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        }
+      ],
+      "evidence_ledger_complete": true,
+      "all_regions_witnessed": true,
+      "blocking": false,
+      "baseline_signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "mounted_column": 1,
+          "mounted_mass": 1
+        },
+        "relations": {
+          "bearing_surface + mounted_column :: mounted_on": 1,
+          "mounted_column + mounted_mass :: mounted_on": 1
+        }
+      },
+      "passed": true
+    }
+  ],
+  "experiment_b_thin": {
+    "thin_plate": {
+      "thickness_m": 0.03,
+      "interior_sampled_cells": null,
+      "interior_applicability": "no_interior_or_surface_cells_sampled",
+      "surface_sampled_cells": 400,
+      "surface_roles": {
+        "bearing_surface": 1
+      },
+      "surface_witnessed_regions": true,
+      "passed": true
+    },
+    "cable_tray": {
+      "interior_sampled_cells": null,
+      "interior_applicability": "no_watertight_interior_sampled",
+      "surface_sampled_cells": 64,
+      "surface_roles": {
+        "bearing_surface": 1
+      },
+      "surface_relations": {},
+      "surface_witnessed_regions": true,
+      "elapsed_ms": 30.61,
+      "passed": true,
+      "note": "cable-tray has a thin 11mm cross-section; interior centre sampling misses it, surface raster recovers cells/one region"
+    }
+  },
+  "experiment_c_curved": [
+    {
+      "course": "cup",
+      "round11_regions": 13,
+      "round12_regions": 5,
+      "region_count_change_pct": 61.54,
+      "round11_roles": {
+        "auxiliary": 1,
+        "bearing_surface": 1,
+        "mounted_column": 10,
+        "mounted_mass": 1
+      },
+      "round12_roles": {
+        "auxiliary_attachment": 1,
+        "bearing_surface": 1,
+        "mounted_column": 1,
+        "mounted_mass": 2
+      },
+      "unresolved_count": 0,
+      "primary_bearing": 1,
+      "evidence_ledger_complete": true,
+      "witnessed_regions": 5,
+      "passed": true,
+      "note": "fewer regions + explicit unresolved/evidence; not claiming full semantic segmentation"
+    },
+    {
+      "course": "goblet",
+      "round11_regions": 27,
+      "round12_regions": 14,
+      "region_count_change_pct": 48.15,
+      "round11_roles": {
+        "auxiliary": 7,
+        "body": 20
+      },
+      "round12_roles": {
+        "body": 7,
+        "column": 1,
+        "unresolved": 6
+      },
+      "unresolved_count": 6,
+      "primary_bearing": null,
+      "evidence_ledger_complete": true,
+      "witnessed_regions": 14,
+      "passed": true,
+      "note": "fewer regions + explicit unresolved/evidence; not claiming full semantic segmentation"
+    }
+  ],
+  "negative_controls": [
+    {
+      "case": "negative_gusset_like_decoration",
+      "expected": "not_reinforcement",
+      "elapsed_ms": 3051.02,
+      "applicability": "geometry_evidence_shadow_probe",
+      "grid": {
+        "step": 0.1,
+        "dims": [
+          20,
+          20,
+          17
+        ],
+        "occupied_cells": 942,
+        "resolution": 20,
+        "sampling": "interior",
+        "connectivity": 4
+      },
+      "frame_method": "face_normal_clusters",
+      "body_frame": {
+        "axes": [
+          [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "up_axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "method": "face_normal_clusters",
+        "up_hint": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "up_axis_index": 0,
+        "orthogonality_error": 0.0,
+        "up_axis_ties_with_hint": 1,
+        "symmetric_axes_ambiguity": false,
+        "normal_clusters": [
+          {
+            "area": 8.28,
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "area": 2.36,
+            "normal": [
+              0.0,
+              -1.0,
+              0.0
+            ]
+          },
+          {
+            "area": 1.78,
+            "normal": [
+              1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pca": {
+          "eigen_ratio": null
+        },
+        "note": "sign of up follows up_hint; an isolated perfectly symmetric model can have equivalent axis permutations"
+      },
+      "signature": {
+        "roles": {
+          "auxiliary_attachment": 1,
+          "bearing_surface": 1,
+          "connector_brace": 1,
+          "support_column": 2
+        },
+        "relations": {
+          "auxiliary_attachment + bearing_surface :: auxiliary_contact": 1,
+          "bearing_surface + support_column :: supports": 2,
+          "connector_brace + support_column :: braces": 2
+        }
+      },
+      "primary_bearing_region": 0,
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.0,
+            2.0,
+            0.2
+          ],
+          "cell_count": 760,
+          "bbox_fill_ratio": 0.95,
+          "evidence": {
+            "role": "bearing_surface",
+            "supports": [
+              "largest_horizontal_slab_by_area"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": true,
+              "is_column": false,
+              "bbox_fill_ratio": 0.95
+            },
+            "section": {
+              "min_cells_per_slice": 380,
+              "max_cells_per_slice": 380,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 3,
+              "neighbor_roles": [
+                "auxiliary_attachment",
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 1.0,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 1,
+          "role": "auxiliary_attachment",
+          "size": [
+            0.2,
+            0.6,
+            0.7
+          ],
+          "cell_count": 72,
+          "bbox_fill_ratio": 0.8571,
+          "evidence": {
+            "role": "auxiliary_attachment",
+            "supports": [
+              "above_primary",
+              "touches_primary",
+              "no_load_path_role"
+            ],
+            "opposes": [],
+            "coverage": 0.5,
+            "orientation": {
+              "is_slab": false,
+              "is_column": false,
+              "bbox_fill_ratio": 0.8571
+            },
+            "section": {
+              "min_cells_per_slice": 4,
+              "max_cells_per_slice": 12,
+              "section_ratio": 3.0
+            },
+            "continuity": {
+              "neighbor_count": 1,
+              "neighbor_roles": [
+                "bearing_surface"
+              ],
+              "touches_primary": true,
+              "bottom_z": 1.0,
+              "top_z": 1.7
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 2,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "cell_count": 48,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "support_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 4,
+              "max_cells_per_slice": 4,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "bearing_surface",
+                "connector_brace"
+              ],
+              "touches_primary": true,
+              "bottom_z": 0.0,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 3,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.2,
+            1.2
+          ],
+          "cell_count": 48,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "support_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 4,
+              "max_cells_per_slice": 4,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "bearing_surface",
+                "connector_brace"
+              ],
+              "touches_primary": true,
+              "bottom_z": 0.0,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 4,
+          "role": "connector_brace",
+          "size": [
+            0.1,
+            1.4,
+            0.1
+          ],
+          "cell_count": 14,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "connector_brace",
+            "supports": [
+              "horizontal_slab",
+              "below_primary",
+              "elongated_ratio_ge_3"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": true,
+              "is_column": false,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 14,
+              "max_cells_per_slice": 14,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 0.4,
+              "top_z": 0.5
+            },
+            "unresolved_reason": null
+          }
+        }
+      ],
+      "evidence_ledger_complete": true,
+      "all_regions_witnessed": true,
+      "blocking": false,
+      "passed": true
+    },
+    {
+      "case": "negative_tilted_support_columns",
+      "expected": "support_role_not_lost",
+      "elapsed_ms": 2767.59,
+      "applicability": "geometry_evidence_shadow_probe",
+      "grid": {
+        "step": 0.1,
+        "dims": [
+          20,
+          20,
+          12
+        ],
+        "occupied_cells": 880,
+        "resolution": 20,
+        "sampling": "interior",
+        "connectivity": 4
+      },
+      "frame_method": "face_normal_clusters",
+      "body_frame": {
+        "axes": [
+          [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "up_axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "method": "face_normal_clusters",
+        "up_hint": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "up_axis_index": 0,
+        "orthogonality_error": 0.0,
+        "up_axis_ties_with_hint": 1,
+        "symmetric_axes_ambiguity": false,
+        "normal_clusters": [
+          {
+            "area": 8.24,
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "area": 1.6,
+            "normal": [
+              0.0,
+              -1.0,
+              0.0
+            ]
+          },
+          {
+            "area": 1.6,
+            "normal": [
+              1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pca": {
+          "eigen_ratio": null
+        },
+        "note": "sign of up follows up_hint; an isolated perfectly symmetric model can have equivalent axis permutations"
+      },
+      "signature": {
+        "roles": {
+          "bearing_surface": 1,
+          "body": 2,
+          "support_column": 6
+        },
+        "relations": {
+          "bearing_surface + support_column :: supports": 2,
+          "body + support_column :: contact": 2,
+          "support_column + support_column :: contact": 4
+        }
+      },
+      "primary_bearing_region": 0,
+      "regions": [
+        {
+          "id": 0,
+          "role": "bearing_surface",
+          "size": [
+            2.0,
+            2.0,
+            0.3
+          ],
+          "cell_count": 796,
+          "bbox_fill_ratio": 0.6633,
+          "evidence": {
+            "role": "bearing_surface",
+            "supports": [
+              "largest_horizontal_slab_by_area"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": true,
+              "is_column": false,
+              "bbox_fill_ratio": 0.6633
+            },
+            "section": {
+              "min_cells_per_slice": 4,
+              "max_cells_per_slice": 396,
+              "section_ratio": 99.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 0.9,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 1,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.1,
+            0.6
+          ],
+          "cell_count": 12,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "support_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 2,
+              "max_cells_per_slice": 2,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "body",
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 0.0,
+              "top_z": 0.6
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 2,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.1,
+            0.6
+          ],
+          "cell_count": 12,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "support_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 2,
+              "max_cells_per_slice": 2,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "body",
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 0.0,
+              "top_z": 0.6
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 3,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.1,
+            0.6
+          ],
+          "cell_count": 12,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "support_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 2,
+              "max_cells_per_slice": 2,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 0.3,
+              "top_z": 0.9
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 4,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.1,
+            0.6
+          ],
+          "cell_count": 12,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "support_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 2,
+              "max_cells_per_slice": 2,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 0.3,
+              "top_z": 0.9
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 5,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.1,
+            0.6
+          ],
+          "cell_count": 12,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "support_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 2,
+              "max_cells_per_slice": 2,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "bearing_surface",
+                "support_column"
+              ],
+              "touches_primary": true,
+              "bottom_z": 0.6,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 6,
+          "role": "support_column",
+          "size": [
+            0.2,
+            0.1,
+            0.6
+          ],
+          "cell_count": 12,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "support_column",
+            "supports": [
+              "vertical_aspect_ratio_ge_threshold",
+              "touches_primary_bearing"
+            ],
+            "opposes": [],
+            "coverage": 0.75,
+            "orientation": {
+              "is_slab": false,
+              "is_column": true,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 2,
+              "max_cells_per_slice": 2,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 2,
+              "neighbor_roles": [
+                "bearing_surface",
+                "support_column"
+              ],
+              "touches_primary": true,
+              "bottom_z": 0.6,
+              "top_z": 1.2
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 7,
+          "role": "body",
+          "size": [
+            0.2,
+            0.1,
+            0.3
+          ],
+          "cell_count": 6,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "body",
+            "supports": [],
+            "opposes": [],
+            "coverage": 0.5,
+            "orientation": {
+              "is_slab": false,
+              "is_column": false,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 2,
+              "max_cells_per_slice": 2,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 1,
+              "neighbor_roles": [
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 0.0,
+              "top_z": 0.3
+            },
+            "unresolved_reason": null
+          }
+        },
+        {
+          "id": 8,
+          "role": "body",
+          "size": [
+            0.2,
+            0.1,
+            0.3
+          ],
+          "cell_count": 6,
+          "bbox_fill_ratio": 1.0,
+          "evidence": {
+            "role": "body",
+            "supports": [],
+            "opposes": [],
+            "coverage": 0.5,
+            "orientation": {
+              "is_slab": false,
+              "is_column": false,
+              "bbox_fill_ratio": 1.0
+            },
+            "section": {
+              "min_cells_per_slice": 2,
+              "max_cells_per_slice": 2,
+              "section_ratio": 1.0
+            },
+            "continuity": {
+              "neighbor_count": 1,
+              "neighbor_roles": [
+                "support_column"
+              ],
+              "touches_primary": false,
+              "bottom_z": 0.0,
+              "top_z": 0.3
+            },
+            "unresolved_reason": null
+          }
+        }
+      ],
+      "evidence_ledger_complete": true,
+      "all_regions_witnessed": true,
+      "blocking": false,
+      "support_column_count": 6,
+      "supports_relation_count": 2,
+      "passed": true,
+      "note": "role survives but axis-column decomposition splits tilted legs into fragments (expected 2, got 6)"
+    },
+    {
+      "case": "negative_curved_bearing_surface",
+      "expected": "no_false_bearing_surface",
+      "elapsed_ms": 69.25,
+      "applicability": "geometry_evidence_shadow_probe",
+      "grid": {
+        "step": 0.15,
+        "dims": [
+          2,
+          20,
+          6
+        ],
+        "occupied_cells": 25,
+        "resolution": 20,
+        "sampling": "interior",
+        "connectivity": 8
+      },
+      "frame_method": "face_normal_clusters",
+      "body_frame": {
+        "axes": [
+          [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            -0.0,
+            -0.0,
+            1.0
+          ]
+        ],
+        "up_axis": [
+          -0.0,
+          -0.0,
+          1.0
+        ],
+        "method": "face_normal_clusters",
+        "up_hint": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "up_axis_index": 0,
+        "orthogonality_error": 0.0,
+        "up_axis_ties_with_hint": 1,
+        "symmetric_axes_ambiguity": false,
+        "normal_clusters": [
+          {
+            "area": 1.2,
+            "normal": [
+              0.0,
+              0.0,
+              -1.0
+            ]
+          },
+          {
+            "area": 1.2,
+            "normal": [
+              0.0,
+              -1.0,
+              0.0
+            ]
+          },
+          {
+            "area": 0.52,
+            "normal": [
+              1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pca": {
+          "eigen_ratio": null
+        },
+        "note": "sign of up follows up_hint; an isolated perfectly symmetric model can have equivalent axis permutations"
+      },
+      "signature": {
+        "roles": {
+          "unresolved": 1
+        },
+        "relations": {}
+      },
+      "primary_bearing_region": null,
+      "regions": [
+        {
+          "id": 0,
+          "role": "unresolved",
+          "size": [
+            0.15,
+            3.0,
+            0.75
+          ],
+          "cell_count": 25,
+          "bbox_fill_ratio": 0.25,
+          "evidence": {
+            "role": "unresolved",
+            "supports": [],
+            "opposes": [
+              "low_fill_region_without_structural_contact_evidence"
+            ],
+            "coverage": 0.25,
+            "orientation": {
+              "is_slab": false,
+              "is_column": false,
+              "bbox_fill_ratio": 0.25
+            },
+            "section": {
+              "min_cells_per_slice": 2,
+              "max_cells_per_slice": 8,
+              "section_ratio": 4.0
+            },
+            "continuity": {
+              "neighbor_count": 0,
+              "neighbor_roles": [],
+              "touches_primary": false,
+              "bottom_z": 0.2,
+              "top_z": 0.95
+            },
+            "unresolved_reason": "low_fill_region_without_structural_contact_evidence"
+          }
+        }
+      ],
+      "evidence_ledger_complete": true,
+      "all_regions_witnessed": true,
+      "blocking": false,
+      "passed": true,
+      "note": "curved surface is reported unresolved rather than misclassified as a planar bearing surface"
+    }
+  ]
+}
