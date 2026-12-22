@@ -17,50 +17,46 @@
 
 - 这是 10 项手工挑选的缺陷探针快照，不是随机抽样：比例用于对照各层能力，不代表线上缺陷分布。
 - 所有缺陷只改课程步骤命令，不改导出器、引擎或验收代码；无效导出单列，不计入拦截率。
-- `存活` 不等于必须立刻修：容差内漂移（如 0.2 mm 壁厚、15 mm 内位移、倒角外观参数）可能是
-  有意的宽容；但无规则课程（chair 等）或非语义控制环的形变属于真盲区，应优先补语义约束。
+- `存活` 不等于必须立刻修：先区分真盲区（如无章节 expect、无结构契约的课程）与有意宽容
+  （课程尚未把某参数写进约束）；本基线只记录拦截事实，是否收紧由课程语义决定。
 
 ## 缺陷 × 验收层矩阵
 
 | 缺陷 | 课程 | 族 | 导出 | contract | structure | judgment | vessel | 结论 | 说明 |
 | --- | --- | --- | :-: | :-: | :-: | :-: | :-: | --- | --- |
-| `goblet-stem-ring-kink` | goblet | profile-kink | ✓ | 通过 | 通过 | 通过 | 通过 | 存活 | 杯梗上段非语义环半径收紧约 18%，下一章首环等比补偿：杯口/最大腹径/高度/语义环位置保持不变 |
+| `goblet-stem-ring-kink` | goblet | profile-kink | ✓ | 通过 | 通过 | 通过 | 拦截 | 拦截 via vessel | 杯梗上段非语义环半径收紧约 18%，下一章首环等比补偿：杯口/最大腹径/高度/语义环位置保持不变 |
 | `goblet-subdiv-level` | goblet | modifier-param | ✓ | 通过 | 拦截 | 通过 | 拦截 | 拦截 via structure+vessel | 细化级别漂移：SUB 1 → SUB 2（修改器栈类型不变） |
 | `goblet-solidify-offset-flip` | goblet | shell-offset | ✓ | 拦截 (size) | 拦截 | 通过 | 拦截 | 拦截 via contract+structure+vessel | 实体化偏移反向：SOLID 0.02 -1 → SOLID 0.02 1（壁厚不变，壁向外长） |
-| `lamp-base-bevel-width` | lamp | modifier-param | ✓ | 通过 | 通过 | — | — | 存活 | 底座倒角参数漂移：ROUND 0.035 3 → ROUND 0.006 1（倒角宽度与段数同时变） |
-| `lamp-shade-bevel-width` | lamp | modifier-param | ✓ | 通过 | 通过 | — | — | 存活 | 灯罩倒角宽度漂移：BEVMOD 0.012 2 30 → BEVMOD 0.04 2 30 |
+| `lamp-base-bevel-width` | lamp | modifier-param | ✓ | 通过 | 拦截 | — | — | 拦截 via structure | 底座倒角参数漂移：ROUND 0.035 3 → ROUND 0.006 1（倒角宽度与段数同时变） |
+| `lamp-shade-bevel-width` | lamp | modifier-param | ✓ | 通过 | 拦截 | — | — | 拦截 via structure | 灯罩倒角宽度漂移：BEVMOD 0.012 2 30 → BEVMOD 0.04 2 30 |
 | `lamp-shade-subdiv-level` | lamp | modifier-param | ✓ | 通过 | 拦截 | — | — | 拦截 via structure | 灯罩细分级别漂移：SUB 1 → SUB 2 |
 | `tshirt-subdiv-level` | tshirt-d | modifier-param | ✓ | 通过 | 拦截 | 拦截 | — | 拦截 via structure+judgment | 衣身细分级别漂移：SUB 2 → SUB 1 |
 | `tshirt-sleeve-droop-drift` | tshirt-d | step-param-drift | ✓ | 通过 | 通过 | 拦截 | — | 拦截 via judgment | 袖身垂坠位移漂移：G Z -0.045 → G Z -0.030（15 mm，接近章节容差） |
-| `tshirt-thickness-drift` | tshirt-d | shell-param-drift | ✓ | 通过 | 通过 | 通过 | — | 存活 | 布料壁厚漂移：SOLIDIFY 0.003 → SOLIDIFY 0.0028（−0.2 mm） |
+| `tshirt-thickness-drift` | tshirt-d | shell-param-drift | ✓ | 通过 | 拦截 | 通过 | — | 拦截 via structure | 布料壁厚漂移：SOLIDIFY 0.003 → SOLIDIFY 0.0028（−0.2 mm） |
 | `chair-seat-thickness` | chair | dimension-unconstrained | ✓ | 通过 | — | — | — | 存活 | 无任何章节 expect 的课程：坐面厚度 S Z 0.1 → S Z 0.04 |
 
 ## 汇总
 
-共 10 项缺陷，10 项有效导出（0 项无效），被至少一层拦截 **5/10**，存活 **5** 项。
+共 10 项缺陷，10 项有效导出（0 项无效），被至少一层拦截 **9/10**，存活 **1** 项。
 
 | 验收层 | 运行数 | 拦截数 | 拦截的缺陷 |
 | --- | ---: | ---: | --- |
 | `contract` | 10 | 1 | `goblet-solidify-offset-flip` |
-| `structure` | 9 | 4 | `goblet-subdiv-level`、`goblet-solidify-offset-flip`、`lamp-shade-subdiv-level`、`tshirt-subdiv-level` |
+| `structure` | 9 | 7 | `goblet-subdiv-level`、`goblet-solidify-offset-flip`、`lamp-base-bevel-width`、`lamp-shade-bevel-width`、`lamp-shade-subdiv-level`、`tshirt-subdiv-level`、`tshirt-thickness-drift` |
 | `judgment` | 6 | 2 | `tshirt-subdiv-level`、`tshirt-sleeve-droop-drift` |
-| `vessel` | 3 | 2 | `goblet-subdiv-level`、`goblet-solidify-offset-flip` |
+| `vessel` | 3 | 3 | `goblet-stem-ring-kink`、`goblet-subdiv-level`、`goblet-solidify-offset-flip` |
 
 | 缺陷族 | 总数 | 拦截 | 存活 |
 | --- | ---: | ---: | --- |
-| `profile-kink` | 1 | 0 | `goblet-stem-ring-kink` |
-| `modifier-param` | 5 | 3 | `lamp-base-bevel-width`、`lamp-shade-bevel-width` |
+| `profile-kink` | 1 | 1 | — |
+| `modifier-param` | 5 | 5 | — |
 | `shell-offset` | 1 | 1 | — |
 | `step-param-drift` | 1 | 1 | — |
-| `shell-param-drift` | 1 | 0 | `tshirt-thickness-drift` |
+| `shell-param-drift` | 1 | 1 | — |
 | `dimension-unconstrained` | 1 | 0 | `chair-seat-thickness` |
 
 ## 盲区记录（存活项）
 
-- `goblet-stem-ring-kink`（goblet / profile-kink）：通过了 contract、structure、judgment、vessel 全部层。
-- `lamp-base-bevel-width`（lamp / modifier-param）：通过了 contract、structure 全部层。
-- `lamp-shade-bevel-width`（lamp / modifier-param）：通过了 contract、structure 全部层。
-- `tshirt-thickness-drift`（tshirt-d / shell-param-drift）：通过了 contract、structure、judgment 全部层。
 - `chair-seat-thickness`（chair / dimension-unconstrained）：通过了 contract 全部层。
 
 ## 控制组

@@ -33,13 +33,13 @@
           "caught": false,
           "detail": "",
           "kind": "",
-          "seconds": 2.68
+          "seconds": 2.74
         },
         "structure": {
           "ran": true,
           "caught": false,
           "detail": "",
-          "seconds": 4.76
+          "seconds": 4.71
         },
         "judgment": {
           "ran": true,
@@ -52,18 +52,20 @@
               "message": "杯口: 1x32-edge OK (1.043x1.043x0.000); waist ratio 0.1548 (expected 0.1548 +/- 0.02)"
             }
           ],
-          "seconds": 0.17
+          "seconds": 0.18
         },
         "vessel": {
           "ran": true,
-          "caught": false,
-          "detail": "",
-          "seconds": 18.69
+          "caught": true,
+          "detail": "vessel_evidence.py: error: goblet_fill: control loop z=0.760 r=0.1152 deviates from semantic profile corridor: interpolated 0.1464, rel=21.3% > 15%",
+          "seconds": 18.43
         }
       },
-      "caught_by": [],
-      "survived": true,
-      "elapsed_s": 6.37
+      "caught_by": [
+        "vessel"
+      ],
+      "survived": false,
+      "elapsed_s": 6.38
     },
     {
       "id": "goblet-subdiv-level",
@@ -85,12 +87,12 @@
           "caught": false,
           "detail": "",
           "kind": "",
-          "seconds": 18.1
+          "seconds": 18.97
         },
         "structure": {
           "ran": true,
           "caught": true,
-          "detail": "高脚花器: pre_solidify pre_solidify.boundary_loop_edges=[128], expected [64]",
+          "detail": "高脚花器: modifier SUBSURF.levels=2, expected 1..1",
           "seconds": 8.16
         },
         "judgment": {
@@ -110,7 +112,7 @@
           "ran": true,
           "caught": true,
           "detail": "vessel_evidence.py: error: goblet_fill: foot unexpectedly flat at 2 mm: r=0.1",
-          "seconds": 72.37
+          "seconds": 71.47
         }
       },
       "caught_by": [
@@ -118,7 +120,7 @@
         "vessel"
       ],
       "survived": false,
-      "elapsed_s": 22.69
+      "elapsed_s": 23.54
     },
     {
       "id": "goblet-solidify-offset-flip",
@@ -140,13 +142,13 @@
           "caught": true,
           "detail": "ValueError: Chapter 5 高脚花器 size [1.1387, 1.1387, 1.8423] != expected [1.1782, 1.1782, 1.859] (tol 0.008)",
           "kind": "size",
-          "seconds": 2.48
+          "seconds": 2.7
         },
         "structure": {
           "ran": true,
           "caught": true,
           "detail": "高脚花器: bbox size[0]=1.13868, expected 1.17..1.19",
-          "seconds": 5.38
+          "seconds": 5.51
         },
         "judgment": {
           "ran": true,
@@ -159,13 +161,13 @@
               "message": "杯口: 1x32-edge OK (1.043x1.043x0.000); waist ratio 0.1548 (expected 0.1548 +/- 0.02)"
             }
           ],
-          "seconds": 0.23
+          "seconds": 0.18
         },
         "vessel": {
           "ran": true,
           "caught": true,
           "detail": "vessel_evidence.py: error: goblet_fill: bottom-center underside: got 0.02098, expected -0.005..0.005",
-          "seconds": 17.39
+          "seconds": 17.57
         }
       },
       "caught_by": [
@@ -174,7 +176,7 @@
         "vessel"
       ],
       "survived": false,
-      "elapsed_s": 7.58
+      "elapsed_s": 7.89
     },
     {
       "id": "lamp-base-bevel-width",
@@ -196,18 +198,20 @@
           "caught": false,
           "detail": "",
           "kind": "",
-          "seconds": 2.86
+          "seconds": 3.03
         },
         "structure": {
           "ran": true,
-          "caught": false,
-          "detail": "",
-          "seconds": 4.82
+          "caught": true,
+          "detail": "底座: modifier BEVEL.width=0.006, expected 0.034..0.036",
+          "seconds": 5.17
         }
       },
-      "caught_by": [],
-      "survived": true,
-      "elapsed_s": 7.61
+      "caught_by": [
+        "structure"
+      ],
+      "survived": false,
+      "elapsed_s": 8.0
     },
     {
       "id": "lamp-shade-bevel-width",
@@ -229,18 +233,20 @@
           "caught": false,
           "detail": "",
           "kind": "",
-          "seconds": 2.56
+          "seconds": 2.51
         },
         "structure": {
           "ran": true,
-          "caught": false,
-          "detail": "",
-          "seconds": 4.33
+          "caught": true,
+          "detail": "灯罩: modifier BEVEL.width=0.04, expected 0.01..0.014",
+          "seconds": 4.56
         }
       },
-      "caught_by": [],
-      "survived": true,
-      "elapsed_s": 6.07
+      "caught_by": [
+        "structure"
+      ],
+      "survived": false,
+      "elapsed_s": 6.02
     },
     {
       "id": "lamp-shade-subdiv-level",
@@ -262,20 +268,20 @@
           "caught": false,
           "detail": "",
           "kind": "",
-          "seconds": 6.56
+          "seconds": 6.74
         },
         "structure": {
           "ran": true,
           "caught": true,
-          "detail": "灯罩: pre_solidify pre_solidify.boundary_loop_edges=[128], expected [64]",
-          "seconds": 6.17
+          "detail": "灯罩: modifier SUBSURF.levels=2, expected 1..1",
+          "seconds": 6.27
         }
       },
       "caught_by": [
         "structure"
       ],
       "survived": false,
-      "elapsed_s": 10.73
+      "elapsed_s": 11.05
     },
     {
       "id": "tshirt-subdiv-level",
@@ -297,13 +303,13 @@
           "caught": false,
           "detail": "",
           "kind": "",
-          "seconds": 1.52
+          "seconds": 1.48
         },
         "structure": {
           "ran": true,
           "caught": true,
-          "detail": "衣身: pre_solidify pre_solidify.boundary_loop_edges=[12, 12, 24, 24], expected [24, 24, 48, 48]",
-          "seconds": 4.77
+          "detail": "衣身: modifier SUBSURF.levels=1, expected 2..2",
+          "seconds": 4.95
         },
         "judgment": {
           "ran": true,
@@ -329,7 +335,7 @@
         "judgment"
       ],
       "survived": false,
-      "elapsed_s": 4.8
+      "elapsed_s": 4.74
     },
     {
       "id": "tshirt-sleeve-droop-drift",
@@ -351,13 +357,13 @@
           "caught": false,
           "detail": "",
           "kind": "",
-          "seconds": 1.77
+          "seconds": 1.83
         },
         "structure": {
           "ran": true,
           "caught": false,
           "detail": "",
-          "seconds": 4.7
+          "seconds": 4.49
         },
         "judgment": {
           "ran": true,
@@ -375,14 +381,14 @@
               "message": "median thickness 0.0030 m (expected 0.003 +/- 0.0008, samples 1734)"
             }
           ],
-          "seconds": 0.14
+          "seconds": 0.16
         }
       },
       "caught_by": [
         "judgment"
       ],
       "survived": false,
-      "elapsed_s": 5.18
+      "elapsed_s": 5.36
     },
     {
       "id": "tshirt-thickness-drift",
@@ -404,13 +410,13 @@
           "caught": false,
           "detail": "",
           "kind": "",
-          "seconds": 1.78
+          "seconds": 1.83
         },
         "structure": {
           "ran": true,
-          "caught": false,
-          "detail": "",
-          "seconds": 5.94
+          "caught": true,
+          "detail": "衣身: modifier SOLIDIFY.thickness=0.0028, expected 0.0029..0.0031",
+          "seconds": 5.82
         },
         "judgment": {
           "ran": true,
@@ -431,9 +437,11 @@
           "seconds": 0.13
         }
       },
-      "caught_by": [],
-      "survived": true,
-      "elapsed_s": 5.12
+      "caught_by": [
+        "structure"
+      ],
+      "survived": false,
+      "elapsed_s": 5.19
     },
     {
       "id": "chair-seat-thickness",
@@ -455,12 +463,12 @@
           "caught": false,
           "detail": "",
           "kind": "",
-          "seconds": 1.34
+          "seconds": 1.33
         }
       },
       "caught_by": [],
       "survived": true,
-      "elapsed_s": 4.45
+      "elapsed_s": 4.52
     }
   ],
   "controls": {
@@ -543,16 +551,14 @@
     "total": 10,
     "valid": 10,
     "invalid": 0,
-    "caught": 5,
+    "caught": 9,
     "survived": [
-      "goblet-stem-ring-kink",
-      "lamp-base-bevel-width",
-      "lamp-shade-bevel-width",
-      "tshirt-thickness-drift",
       "chair-seat-thickness"
     ],
     "caught_by": {
-      "goblet-stem-ring-kink": [],
+      "goblet-stem-ring-kink": [
+        "vessel"
+      ],
       "goblet-subdiv-level": [
         "structure",
         "vessel"
@@ -562,8 +568,12 @@
         "structure",
         "vessel"
       ],
-      "lamp-base-bevel-width": [],
-      "lamp-shade-bevel-width": [],
+      "lamp-base-bevel-width": [
+        "structure"
+      ],
+      "lamp-shade-bevel-width": [
+        "structure"
+      ],
       "lamp-shade-subdiv-level": [
         "structure"
       ],
@@ -574,24 +584,21 @@
       "tshirt-sleeve-droop-drift": [
         "judgment"
       ],
-      "tshirt-thickness-drift": [],
+      "tshirt-thickness-drift": [
+        "structure"
+      ],
       "chair-seat-thickness": []
     },
     "families": {
       "profile-kink": {
         "total": 1,
-        "caught": 0,
-        "survived": [
-          "goblet-stem-ring-kink"
-        ]
+        "caught": 1,
+        "survived": []
       },
       "modifier-param": {
         "total": 5,
-        "caught": 3,
-        "survived": [
-          "lamp-base-bevel-width",
-          "lamp-shade-bevel-width"
-        ]
+        "caught": 5,
+        "survived": []
       },
       "shell-offset": {
         "total": 1,
@@ -605,10 +612,8 @@
       },
       "shell-param-drift": {
         "total": 1,
-        "caught": 0,
-        "survived": [
-          "tshirt-thickness-drift"
-        ]
+        "caught": 1,
+        "survived": []
       },
       "dimension-unconstrained": {
         "total": 1,
@@ -628,12 +633,15 @@
       },
       "structure": {
         "ran": 9,
-        "caught": 4,
+        "caught": 7,
         "ids": [
           "goblet-subdiv-level",
           "goblet-solidify-offset-flip",
+          "lamp-base-bevel-width",
+          "lamp-shade-bevel-width",
           "lamp-shade-subdiv-level",
-          "tshirt-subdiv-level"
+          "tshirt-subdiv-level",
+          "tshirt-thickness-drift"
         ]
       },
       "judgment": {
@@ -646,8 +654,9 @@
       },
       "vessel": {
         "ran": 3,
-        "caught": 2,
+        "caught": 3,
         "ids": [
+          "goblet-stem-ring-kink",
           "goblet-subdiv-level",
           "goblet-solidify-offset-flip"
         ]

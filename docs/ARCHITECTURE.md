@@ -74,6 +74,11 @@ studio.py build / pack → 带凭据的成品和独立 Blender 回放
 - `tools/render_evidence.py` 是 T 恤证据板渲染的唯一实现；`courses/tshirt-{b,b2,c}/tools/render_evidence.py` 是兼容入口的薄启动器。
 - `engine/vessel_probe.py` 拥有器皿测量与证据组装；`courses/goblet/vessel_probe.py`（`control_rings=z_levels`、无 `radial_scan`）与 `courses/goblet_cavity/vessel_probe.py`（`control_rings=loops_compat`、含 `radial_scan`）只剩 `PROFILE` 声明。收敛前后两份真实 Blender 实测证据除 `seconds` 计时字段外逐字段一致。
 
+语义约束扩展（2026-12-22）：
+
+- `scripts/course_structure_probe.py` 在结构探针中记录修改器参数（`SUBSURF` 级别、`SOLIDIFY` 厚度/偏移、`BEVEL` 宽度/段数/限角、`MIRROR` 合并阈值、`SIMPLE_DEFORM` 角度）；`engine/geometry_intent.py` 支持结构契约的可选 `modifier_params` 字段，按参数区间或枚举值校验，现有结构契约已为 lamp / tshirt-d / goblet 声明参数区间。
+- `engine/vessel_evidence_core.py` 提供可选的 `loops.profile_corridor`：以已匹配语义环为锚点做保形 PCHIP 插值，要求语义环之间的中间控制环雷达半径落在相对容差内；`courses/goblet/vessel_evidence.py` 启用 `rel_tol=0.15`。
+
 ## 外部参考：只借鉴边界，不引入依赖
 
 - **Manim Community**：只读查看了 [片段路径和连续编码](https://github.com/ManimCommunity/manim/blob/5668ba317124b52a3946ab26df4293488ff67fc3/manim/scene/scene_file_writer.py)与[缓存身份](https://github.com/ManimCommunity/manim/blob/5668ba317124b52a3946ab26df4293488ff67fc3/manim/utils/hashing.py)。值得借的是把后端、编码配置和渲染状态纳入片段身份。Motion Studio 若试分段，先取两个相邻章，仍从全课时间轴获取跨章取景、转场和音轨；不直接移植实现。

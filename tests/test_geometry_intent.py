@@ -71,6 +71,40 @@ class GeometryIntentTests(unittest.TestCase):
         probs = gi.check_structure(ev, {"require_closed": True, "boundary_loop_count": 2})
         self.assertEqual(len(probs), 2)
 
+    def test_modifier_params_contract(self):
+        entry = {
+            "structure": {},
+            "modifiers": [
+                {"type": "SUBSURF", "params": {"levels": 1, "render_levels": 1}},
+                {"type": "SOLIDIFY", "params": {"thickness": 0.02, "offset": -1.0,
+                                                 "use_even_offset": False, "use_rim": True}},
+            ],
+        }
+        contract = {
+            "modifier_types": ["SUBSURF", "SOLIDIFY"],
+            "modifier_params": {
+                "SUBSURF": {"levels": [1, 1], "render_levels": [1, 1]},
+                "SOLIDIFY": {"thickness": [0.019, 0.021], "offset": [-1.01, -0.99],
+                             "use_even_offset": False, "use_rim": True},
+            },
+        }
+        self.assertEqual(gi.check_object_entry(entry, contract), [])
+        bad = {
+            "structure": {},
+            "modifiers": [
+                {"type": "SUBSURF", "params": {"levels": 2, "render_levels": 2}},
+                {"type": "SOLIDIFY", "params": {"thickness": 0.02, "offset": 1.0,
+                                                 "use_even_offset": False, "use_rim": True}},
+            ],
+        }
+        problems = gi.check_object_entry(bad, contract)
+        self.assertEqual(len(problems), 3, problems)
+        self.assertTrue(any("SUBSURF.levels=2" in p for p in problems))
+        self.assertTrue(any("SOLIDIFY.offset=1.0" in p for p in problems))
+        missing = {"structure": {}, "modifiers": [entry["modifiers"][0]]}
+        problems = gi.check_object_entry(missing, contract)
+        self.assertTrue(any("SOLIDIFY count=0" in p for p in problems), problems)
+
 
 if __name__ == "__main__":
     unittest.main()

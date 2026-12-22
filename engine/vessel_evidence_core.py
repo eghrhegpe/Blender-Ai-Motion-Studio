@@ -7,6 +7,80 @@ separately from any generator; nothing here imports course/variant parameters.
 import math
 
 
+def _pchip_slopes(xs, ys):
+    """Fritsch-Carlson monotone cubic slopes for shape-preserving profile interpolation."""
+    n = len(xs)
+    if n < 2:
+        return [0.0] * n
+    h = [xs[i + 1] - xs[i] for i in range(n - 1)]
+    d = [(ys[i + 1] - ys[i]) / h[i] for i in range(n - 1)]
+    if n == 2:
+        return [d[0], d[0]]
+    m = [0.0] * n
+    for i in range(1, n - 1):
+        if d[i - 1] * d[i] > 0:
+            w1 = 2 * h[i] + h[i - 1]
+            w2 = h[i] + 2 * h[i - 1]
+            m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
+    def edge(h0, h1, d0, d1):
+        slope = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1)
+        if slope * d0 <= 0:
+            return 0.0
+        if d0 * d1 <= 0 and abs(slope) > 3 * abs(d0):
+            return 3 * d0
+        return slope
+    m[0] = edge(h[0], h[1], d[0], d[1])
+    m[-1] = edge(h[-1], h[-2], d[-1], d[-2])
+    return m
+
+
+def _pchip_eval(xs, ys, slopes, x):
+    if x <= xs[0]:
+        return ys[0]
+    if x >= xs[-1]:
+        return ys[-1]
+    for i in range(len(xs) - 1):
+        if xs[i] <= x <= xs[i + 1]:
+            h = xs[i + 1] - xs[i]
+            t = (x - xs[i]) / h
+            t2, t3 = t * t, t * t * t
+            return ((2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * slopes[i]
+                    + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * slopes[i + 1])
+    return ys[-1]
+
+
+def profile_corridor_problems(loops, anchors, corridor):
+    """Require interior control loops to follow a smooth silhouette through semantic anchors.
+
+    ``anchors`` is ``[(order_index, z, r), ...]`` for matched semantic loops in path
+    order; the curve is a shape-preserving PCHIP through those anchors, and each
+    interior loop's radius must stay within ``rel_tol`` of the interpolated profile.
+    """
+    rel_tol = float(corridor["rel_tol"])
+    min_radius = float(corridor.get("min_radius_m", 1e-6))
+    ordered = sorted(anchors, key=lambda item: item[0])
+    if len(ordered) < 2:
+        return []
+    zs = [a[1] for a in ordered]
+    rs = [a[2] for a in ordered]
+    if any(b <= a for a, b in zip(zs, zs[1:])):
+        return ["semantic anchors are not ordered by increasing z for profile corridor"]
+    anchor_orders = {a[0] for a in ordered}
+    slopes = _pchip_slopes(zs, rs)
+    problems = []
+    for q in sorted(loops, key=lambda item: item["order_index"]):
+        oi = q["order_index"]
+        if oi <= ordered[0][0] or oi >= ordered[-1][0] or oi in anchor_orders:
+            continue
+        predicted = _pchip_eval(zs, rs, slopes, q["z"])
+        relative = abs(q["r_mean"] - predicted) / max(abs(predicted), min_radius)
+        if relative > rel_tol + 1e-12:
+            problems.append(
+                f"control loop z={q['z']:.3f} r={q['r_mean']:.4f} deviates from semantic "
+                f"profile corridor: interpolated {predicted:.4f}, rel={relative:.1%} > {rel_tol:.0%}")
+    return problems
+
+
 def _r(value, lo, hi, message):
     if value is None or not (lo <= value <= hi):
         raise ValueError(f"{message}: got {value}, expected {lo}..{hi}")
@@ -60,6 +134,7 @@ def validate_vessel(evidence, contract, label="vessel"):
             raise ValueError(f"{label}: control loop id={q['id']} radius is not uniform: {q}")
     used = {}
     positions = []
+    matched = []
     for item in lc["semantic"]:
         cands = [q for q in loops
                  if abs(q["z"] - item["z"]) <= item["tol_z"]
@@ -74,8 +149,15 @@ def validate_vessel(evidence, contract, label="vessel"):
                              "matched the same control loop")
         used[q["id"]] = item["label"]
         positions.append(q["order_index"])
+        matched.append((q, item))
     if any(b <= a for a, b in zip(positions, positions[1:])):
         raise ValueError(f"{label}: semantic loops are not in topological path order: {positions}")
+    corridor = lc.get("profile_corridor")
+    if corridor:
+        anchors = [(q["order_index"], q["z"], q["r_mean"]) for q, _item in matched]
+        missing = profile_corridor_problems(loops, anchors, corridor)
+        if missing:
+            raise ValueError(f"{label}: {missing[0]}")
 
     # ---------------------------------------------------------------- rays
     rays = evidence["rays"]

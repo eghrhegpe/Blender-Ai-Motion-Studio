@@ -193,10 +193,30 @@ def check_structure(evidence, contract, label="object"):
 def check_object_entry(entry, contract, label="object"):
     """Check one probed object entry (structure + modifiers + pre-solidify)."""
     problems = [f"{label}: {p}" for p in check_structure(entry["structure"], contract, label)]
+    mods = entry.get("modifiers", [])
     if "modifier_types" in contract:
-        got = [m["type"] for m in entry.get("modifiers", [])]
+        got = [m["type"] for m in mods]
         if got != list(contract["modifier_types"]):
             problems.append(f"{label}: modifier order={got}, expected {contract['modifier_types']}")
+    if "modifier_params" in contract:
+        for mtype, expected in contract["modifier_params"].items():
+            found = [m for m in mods if m.get("type") == mtype]
+            if len(found) != 1:
+                problems.append(f"{label}: modifier {mtype} count={len(found)}, "
+                                "expected 1 for parameter contract")
+                continue
+            params = found[0].get("params") or {}
+            for key, want in expected.items():
+                value = params.get(key)
+                if (isinstance(want, (list, tuple)) and len(want) == 2
+                        and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in want)):
+                    lo, hi = want
+                    if (not isinstance(value, (int, float)) or isinstance(value, bool)
+                            or not (lo - 1e-9 <= value <= hi + 1e-9)):
+                        problems.append(f"{label}: modifier {mtype}.{key}={value!r}, "
+                                        f"expected {lo}..{hi}")
+                elif value != want:
+                    problems.append(f"{label}: modifier {mtype}.{key}={value!r}, expected {want!r}")
     if "self_intersections" in contract:
         got = entry.get("self_intersections")
         if got != contract["self_intersections"]:
