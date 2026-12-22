@@ -83,24 +83,25 @@
   }
  ],
  "provenance": {
-  "schema": "inset-provenance-v1",
+  "schema": "inset-provenance-v2",
   "course_sha256": "dde213a1668d7f191dfd927fdc180d4912f06281ff1551249c8af18bcc74884e",
-  "engine_sha256": "e4bac69df53a450d90b1fa5c2f579b28f5348a51363421420517bcb3a1310ad2",
+  "engine_sha256": "b0bba752922ce32da678de0a6700cd3eb4f7ee2b2d1405e2d61d374eba4b0244",
+  "planner_sha256": "78053bbee6096cee2bc28890d54e3e85e3b1dc0740dbd08b9966863cb9b07322",
   "pipeline_sha256": "5957539d1c5826455e9aaded0b931f548eb5ee2bda1af9122c0d49ac59cb238d",
   "files": {
    "lesson.meta.json": "09ed84cf53d533f5701dd012cddaa5ff01a3441c35d197255ccd7c38e45177f4",
-   "lesson.ir.json": "b9f3e96230f8475865bbdb7c41ec25d1030569d778546ee5d2fc80cb7806b6fb",
-   "mesh.json": "796af875893646e371580c4747f40da33274c8e7a3c01c8a62d8e8de3a3f3d73",
-   "topology.json": "b662bbb35240f514e36bf09b546cc054a251cf436c5e29cabf838bcd2e1aa2fa",
-   "lesson.mp4": "101f2d616f64461b50df7dfc74501338c0961d643ff3f97b1f50c5665273d89b"
+   "lesson.ir.json": "e2a24bc700722a147c37f2e39f4f3e0334823d61972e526f613e5ffb6fc60d4a",
+   "mesh.json": "279a66d516e7519d34fa11ef7848c2599a4c9848a9f5938fee0c374246f29279",
+   "topology.json": "6f77a3faa058da0f412ad218e622441584c7d218b1f7b30e0c9d28fcc25611e9",
+   "lesson.mp4": "7396d34d8bd3cb2fe670c313bc058550dec0728b1f6374952d8bddbae184a250"
   }
  },
  "validation": {
   "passed": true,
   "provenance_verified": true,
   "provenance": "report provenance equals recomputed build files + actual runtime engine/pipeline",
-  "layout_preflight_ms": 226.59,
-  "inset_validate_ms": 210.49,
+  "layout_preflight_ms": 197.85,
+  "inset_validate_ms": 212.03,
   "layout_preflight": "square: passed",
   "inset_validate": "add_inset square plans: passed (real ResolvedPlan HUD regions for every local frame + baked op_hud rect per selected step)",
   "replacement_rejected": "replacement_1ring / replace_builtin_detail refused before ffmpeg"
@@ -155,8 +156,8 @@
    "duration": 97.7,
    "audio_codec": "aac"
   },
-  "full_plain_bytes": 6898948,
-  "full_inset_bytes": 7013839,
+  "full_plain_bytes": 6878029,
+  "full_inset_bytes": 7000564,
   "full_bytes_differ": true,
   "untouched_steps": 31,
   "untouched_bytes_identical": 31,
@@ -165,51 +166,51 @@
    {
     "step": 12,
     "bytes_differ": true,
-    "plain_bytes": 230578,
-    "inset_bytes": 268434
+    "plain_bytes": 229906,
+    "inset_bytes": 267523
    },
    {
     "step": 14,
     "bytes_differ": true,
-    "plain_bytes": 254226,
-    "inset_bytes": 268238
+    "plain_bytes": 252746,
+    "inset_bytes": 267871
    },
    {
     "step": 16,
     "bytes_differ": true,
-    "plain_bytes": 194609,
-    "inset_bytes": 212064
+    "plain_bytes": 195123,
+    "inset_bytes": 212087
    },
    {
     "step": 18,
     "bytes_differ": true,
-    "plain_bytes": 237310,
-    "inset_bytes": 250432
+    "plain_bytes": 231747,
+    "inset_bytes": 249912
    }
   ],
   "triggered_files_all_differ": true
  },
  "performance": {
-  "plain_square_wall_s": 48.928,
-  "inset_wall_s": 49.604,
-  "inset_wall_with_verification_s": 50.591,
-  "verification_callback_s": 0.987,
-  "wall_delta_s": 0.676,
-  "wall_delta_percent": 1.381,
+  "plain_square_wall_s": 48.529,
+  "inset_wall_s": 48.004,
+  "inset_wall_with_verification_s": 48.825,
+  "verification_callback_s": 0.82,
+  "wall_delta_s": -0.524,
+  "wall_delta_percent": -1.08,
   "within_experiment_target_5pct": true,
   "is_hard_gate": false,
   "target_frames": 323,
   "frame_overlay_ms": {
    "samples": 323,
-   "median_ms": 1.721,
-   "p95_ms": 3.478,
-   "total_ms": 641.7
+   "median_ms": 1.714,
+   "p95_ms": 3.023,
+   "total_ms": 614.7
   },
   "master_read_ms": {
    "samples": 323,
-   "median_ms": 0.021,
-   "p95_ms": 0.04,
-   "total_ms": 73.2
+   "median_ms": 0.022,
+   "p95_ms": 0.033,
+   "total_ms": 25.3
   },
   "extra_gpu_scene_renders": 0,
   "note": "same-run plain vs opt-in full-course square share encode; verification callback time subtracted from inset wall; 5% is an experiment target, not a production gate"

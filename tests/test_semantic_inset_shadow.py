@@ -83,7 +83,7 @@ class SemanticInsetShadowTests(unittest.TestCase):
     def test_single_vertex_selection_expands_to_one_ring_and_triggers(self):
         with tempfile.TemporaryDirectory() as tmp:
             report = si.analyze_course(_write_course(tmp))
-            self.assertEqual(report["provenance"]["schema"], "inset-provenance-v1")
+            self.assertEqual(report["provenance"]["schema"], "inset-provenance-v2")
             self.assertEqual(set(report["provenance"]["files"]), {
                 "lesson.meta.json", "lesson.ir.json", "mesh.json", "topology.json", "lesson.mp4"})
             self.assertEqual(report["steps"], 1)

@@ -52,7 +52,7 @@ class InsetProvenanceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cdir = make_course(tmp)
             prov = ip.build_provenance(cdir)
-            self.assertEqual(prov["schema"], "inset-provenance-v1")
+            self.assertEqual(prov["schema"], "inset-provenance-v2")
             self.assertEqual(prov["course_sha256"], "a" * 64)
             self.assertEqual(prov["pipeline_sha256"], "c" * 64)
             self.assertEqual(set(prov["files"]), {
@@ -106,9 +106,13 @@ class InsetProvenanceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cdir = make_course(tmp)
             current = ip.build_provenance(cdir)
+            no_planner = dict(current)
+            no_planner.pop("planner_sha256")
             for report in ({}, {"provenance": None}, {"provenance": {}},
                            {"provenance": {"schema": "wrong"}},
-                           {"provenance": dict(current, schema="wrong")}):
+                           {"provenance": dict(current, schema="wrong")},
+                           {"provenance": no_planner},
+                           {"provenance": dict(current, planner_sha256="0" * 64)}):
                 with self.subTest(report=report):
                     with self.assertRaises(ValueError):
                         ip.validate_provenance(report, current)
@@ -148,13 +152,15 @@ class InsetProvenanceTests(unittest.TestCase):
             fake_root = tmp / "repo"
             (fake_root / "engine").mkdir(parents=True)
             (fake_root / "engine" / "render.py").write_text("v1\n", encoding="utf8")
+            (fake_root / "tools").mkdir()
+            (fake_root / "tools" / "semantic_inset_shadow.py").write_text("TRIGGER_RATIO = 0.12\n", encoding="utf8")
             (fake_root / "studio.py").write_text("# pipeline v1\n", encoding="utf8")
             cdir = make_course(
                 tmp / "courses",
                 engine=ip.engine_hashes(fake_root / "engine"),
                 pipeline=ip.sha256_file(fake_root / "studio.py"),
             )
-            report = {"provenance": ip.build_provenance(cdir)}
+            report = {"provenance": ip.build_provenance(cdir, repo_root=fake_root)}
             self.assertEqual(
                 ips.verify_preview_report(cdir, report, fake_root), report["provenance"])
             (fake_root / "engine" / "render.py").write_text("v2\n", encoding="utf8")
@@ -214,6 +220,51 @@ class InsetProvenanceTests(unittest.TestCase):
             prov2 = ip.build_provenance(cdir2)
             with self.assertRaisesRegex(ValueError, "runtime"):
                 ip.validate_runtime_identity(prov2, ROOT)
+
+    def test_planner_source_identity_auto_discovers_entry_and_imports(self):
+        files = ip.planner_source_files(ROOT)
+        self.assertIn("tools/semantic_inset_shadow.py", files)
+        self.assertIn("tools/composition_shadow.py", files)
+        self.assertIn("engine/detail_inset.py", files)
+        self.assertIn("engine/render_plan.py", files)
+        self.assertIn("engine/share.py", files)
+        self.assertNotIn("engine/inset_provenance.py", files)
+        self.assertEqual(len(ip.runtime_identity(ROOT)["planner_sha256"]), 64)
+
+    def test_planner_source_change_rejects_report_and_runtime(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            fake_root = tmp / "repo"
+            (fake_root / "engine").mkdir(parents=True)
+            (fake_root / "tools").mkdir()
+            (fake_root / "engine" / "detail_inset.py").write_text("CONST = 1\n", encoding="utf8")
+            planner = fake_root / "tools" / "semantic_inset_shadow.py"
+            planner.write_text("import detail_inset\nTRIGGER_RATIO = 0.12\n", encoding="utf8")
+            (fake_root / "studio.py").write_text("# pipeline\n", encoding="utf8")
+            cdir = make_course(tmp / "courses", engine=ip.engine_hashes(fake_root / "engine"),
+                               pipeline=ip.sha256_file(fake_root / "studio.py"))
+            report = {"provenance": ip.build_provenance(cdir, repo_root=fake_root)}
+            self.assertTrue(ips.verify_preview_report(cdir, report, fake_root))
+            planner.write_text("import detail_inset\nTRIGGER_RATIO = 0.20\n", encoding="utf8")
+            with self.assertRaisesRegex(ValueError, "stale"):
+                ips.verify_preview_report(cdir, report, fake_root)
+            with self.assertRaisesRegex(ValueError, "planner"):
+                ip.validate_runtime_identity(report["provenance"], fake_root)
+
+    def test_static_closure_has_no_dynamic_or_relative_imports(self):
+        import ast
+        files = [Path("tools/semantic_inset_shadow.py")] + [
+            Path("engine") / (name + ".py") for name in ip.runtime_engine_modules(ROOT)]
+        for rel in files:
+            tree = ast.parse((ROOT / rel).read_text(encoding="utf8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.level:
+                    self.fail(f"relative import in {rel}:{node.lineno}")
+                if isinstance(node, ast.Call):
+                    func = node.func
+                    dynamic = ((isinstance(func, ast.Name) and func.id == "__import__")
+                               or (isinstance(func, ast.Attribute) and func.attr == "import_module"))
+                    self.assertFalse(dynamic, f"dynamic import in {rel}:{node.lineno}")
 
     def test_course_preview_rejects_stale_report_before_ffmpeg(self):
         with tempfile.TemporaryDirectory() as tmp:

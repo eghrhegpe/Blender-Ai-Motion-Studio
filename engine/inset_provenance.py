@@ -17,7 +17,7 @@ from pathlib import Path
 
 import detail_inset
 
-SCHEMA = "inset-provenance-v1"
+SCHEMA = "inset-provenance-v2"
 RECEIPT_NAME = "build-inputs.json"
 TRACKED_FILES = (
     "lesson.meta.json",
@@ -42,6 +42,7 @@ RUNTIME_ENGINE_ROOTS = (
     "timeline",
     "composition_shadow",
 )
+PLANNER_ENTRY = "tools/semantic_inset_shadow.py"
 
 
 def sha256_file(path):
@@ -69,28 +70,76 @@ def engine_hashes(folder):
     return result
 
 
-def runtime_engine_modules(repo_root=ROOT):
-    """Auto-discover engine modules reachable from preview/encoding entry points."""
-    folder = Path(repo_root) / "engine"
-    modules = {path.stem: path for path in folder.glob("*.py")}
+def _imported_engine_modules(path, available):
+    """Static import names (flat engine modules) referenced by one Python file."""
+    tree = ast.parse(Path(path).read_text(encoding="utf8"))
+    found = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names = [alias.name.split(".")[0] for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            names = [node.module.split(".")[0]]
+        else:
+            continue
+        found.update(name for name in names if name in available)
+    return found
+
+
+def _engine_import_closure(folder, roots):
+    modules = {path.stem: path for path in Path(folder).glob("*.py")}
     seen = set()
-    pending = [name for name in RUNTIME_ENGINE_ROOTS if name in modules]
+    pending = [name for name in roots if name in modules]
     while pending:
         name = pending.pop()
         if name in seen:
             continue
         seen.add(name)
-        tree = ast.parse(modules[name].read_text(encoding="utf8"))
-        for node in ast.walk(tree):
-            imported = []
-            if isinstance(node, ast.Import):
-                imported = [alias.name.split(".")[0] for alias in node.names]
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                imported = [node.module.split(".")[0]]
-            for dep in imported:
-                if dep in modules and dep not in seen:
-                    pending.append(dep)
+        for dep in _imported_engine_modules(modules[name], modules):
+            if dep not in seen:
+                pending.append(dep)
     return frozenset(seen)
+
+
+def runtime_engine_modules(repo_root=ROOT):
+    """Auto-discover engine modules reachable from preview/encoding entry points."""
+    return _engine_import_closure(Path(repo_root) / "engine", RUNTIME_ENGINE_ROOTS)
+
+
+def planner_source_files(repo_root=ROOT):
+    """Planner entry + auto-discovered tools/engine import closure, path -> sha256."""
+    root = Path(repo_root)
+    entry = root / PLANNER_ENTRY
+    if not entry.is_file():
+        raise detail_inset.DetailInsetError("missing inset planner: %s" % entry)
+    namespaces = {
+        "tools": {path.stem: path for path in (root / "tools").glob("*.py")},
+        "engine": {path.stem: path for path in (root / "engine").glob("*.py")},
+    }
+    seen = {PLANNER_ENTRY}
+    pending = [("tools", path) for path in _imported_engine_modules(entry, namespaces["tools"])]
+    pending += [("engine", name) for name in _imported_engine_modules(entry, namespaces["engine"])]
+    while pending:
+        namespace, name = pending.pop()
+        if name == "inset_provenance":
+            continue  # validator code, not plan-generation logic
+        rel = "%s/%s.py" % (namespace, name)
+        if rel in seen:
+            continue
+        path = namespaces[namespace].get(name)
+        if path is None:
+            continue
+        seen.add(rel)
+        for target in ("tools", "engine"):
+            if target == namespace:
+                deps = _imported_engine_modules(path, {k: v for k, v in namespaces[target].items() if k != name})
+                pending.extend((target, dep) for dep in deps)
+            else:
+                pending.extend((target, dep) for dep in _imported_engine_modules(path, namespaces[target]))
+    return {rel: sha256_file(root / rel) for rel in sorted(seen)}
+
+
+def _planner_sha256(repo_root):
+    return hashlib.sha256(canonical(planner_source_files(repo_root))).hexdigest()
 
 
 def _runtime_engine_subset(engine, repo_root):
@@ -180,6 +229,7 @@ def build_provenance(course_dir, build_inputs=None, repo_root=None):
         "schema": SCHEMA,
         "course_sha256": course_sha,
         "engine_sha256": hashlib.sha256(canonical(runtime_engine)).hexdigest(),
+        "planner_sha256": _planner_sha256(root),
         "pipeline_sha256": pipeline_sha,
         "files": files,
     }
@@ -190,7 +240,7 @@ def _validate_identity_shape(identity, where="provenance"):
         raise detail_inset.DetailInsetError("missing or malformed inset %s" % where)
     if identity.get("schema") != SCHEMA:
         raise detail_inset.DetailInsetError("missing or malformed inset %s: wrong schema" % where)
-    for key in ("course_sha256", "engine_sha256", "pipeline_sha256"):
+    for key in ("course_sha256", "engine_sha256", "planner_sha256", "pipeline_sha256"):
         _hex64(identity.get(key), "%s.%s" % (where, key))
     files = identity.get("files")
     if not isinstance(files, dict) or set(files) != set(TRACKED_FILES):
@@ -228,6 +278,7 @@ def runtime_identity(repo_root=ROOT):
     return {
         "schema": SCHEMA,
         "engine_sha256": hashlib.sha256(canonical(runtime_engine)).hexdigest(),
+        "planner_sha256": _planner_sha256(root),
         "pipeline_sha256": sha256_file(studio),
     }
 
@@ -237,7 +288,8 @@ def validate_runtime_identity(provenance, repo_root=ROOT):
     _validate_identity_shape(provenance, "provenance")
     current = runtime_identity(repo_root)
     if (provenance.get("engine_sha256") != current["engine_sha256"]
+            or provenance.get("planner_sha256") != current["planner_sha256"]
             or provenance.get("pipeline_sha256") != current["pipeline_sha256"]):
         raise detail_inset.DetailInsetError(
-            "stale inset plan: runtime engine/pipeline differs from the current build provenance")
+            "stale inset plan: runtime engine/pipeline/planner differs from the current build provenance")
     return True

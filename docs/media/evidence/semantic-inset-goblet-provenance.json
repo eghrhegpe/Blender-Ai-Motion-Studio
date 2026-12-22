@@ -1,16 +1,17 @@
 {
  "kind": "semantic_detail_inset_shadow",
  "provenance": {
-  "schema": "inset-provenance-v1",
+  "schema": "inset-provenance-v2",
   "course_sha256": "dde213a1668d7f191dfd927fdc180d4912f06281ff1551249c8af18bcc74884e",
-  "engine_sha256": "e4bac69df53a450d90b1fa5c2f579b28f5348a51363421420517bcb3a1310ad2",
+  "engine_sha256": "b0bba752922ce32da678de0a6700cd3eb4f7ee2b2d1405e2d61d374eba4b0244",
+  "planner_sha256": "78053bbee6096cee2bc28890d54e3e85e3b1dc0740dbd08b9966863cb9b07322",
   "pipeline_sha256": "5957539d1c5826455e9aaded0b931f548eb5ee2bda1af9122c0d49ac59cb238d",
   "files": {
    "lesson.meta.json": "09ed84cf53d533f5701dd012cddaa5ff01a3441c35d197255ccd7c38e45177f4",
-   "lesson.ir.json": "b9f3e96230f8475865bbdb7c41ec25d1030569d778546ee5d2fc80cb7806b6fb",
-   "mesh.json": "796af875893646e371580c4747f40da33274c8e7a3c01c8a62d8e8de3a3f3d73",
-   "topology.json": "b662bbb35240f514e36bf09b546cc054a251cf436c5e29cabf838bcd2e1aa2fa",
-   "lesson.mp4": "101f2d616f64461b50df7dfc74501338c0961d643ff3f97b1f50c5665273d89b"
+   "lesson.ir.json": "e2a24bc700722a147c37f2e39f4f3e0334823d61972e526f613e5ffb6fc60d4a",
+   "mesh.json": "279a66d516e7519d34fa11ef7848c2599a4c9848a9f5938fee0c374246f29279",
+   "topology.json": "6f77a3faa058da0f412ad218e622441584c7d218b1f7b30e0c9d28fcc25611e9",
+   "lesson.mp4": "7396d34d8bd3cb2fe670c313bc058550dec0728b1f6374952d8bddbae184a250"
   }
  },
  "course": "goblet",
