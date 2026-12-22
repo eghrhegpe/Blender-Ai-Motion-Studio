@@ -570,8 +570,17 @@ MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py c
 
 ### R25：Semantic Detail Inset 离线影子实验（不修改生产渲染）
 
-沿 8.4 结论新增只读 `tools/semantic_inset_shadow.py`：补齐 `film.py` LOOK close-pan（`tshirt-d` 存在 158px 位移）后，以 `topology.sel` + 全选中点 1-ring 为教学区域；选中包围盒长边 <97.2px（或 ≤2 点短边 <32.4px）触发；裁剪 `clamp(区域长边×1.25,48,405)` 复用同一主视频像素到 compact/vertical/square 分享帧；面板为舞台短边 30%，5×5 候选位置，硬拒绝 ResolvedPlan HUD/ROI/stage 碰撞，并软避让 53px 顶栏、坐标轴与原片内置圆形/矩形标注。
+沿 8.4 结论新增只读 `tools/semantic_inset_shadow.py`：补齐 `film.py` LOOK close-pan（`tshirt-d` 存在 158px 位移）后，以 `topology.sel` + 全选中点 1-ring 为教学区域；选中包围盒长边 <97.2px（或 ≤2 点短边 <32.4px）触发；裁剪 `clamp(区域长边×1.25,48,405)` 复用同一主视频像素到 compact/vertical/square 分享帧；面板为舞台短边 30%，5×5 候选位置，硬拒绝 ResolvedPlan HUD/ROI/stage 碰撞，并软避让 53px 顶栏、坐标轴、烘焙操作卡 `op_hud`（按键以 Enter 结尾时）与原片内置圆形/矩形标注。
 
 三门真实课程（goblet 35 / tshirt-d 49 / skirt 76 步，共 160 步、42 个局部选区）触发 11 步：goblet `[12,14,16,18]`（4 add）、tshirt-d `[27,29,31]`（1 add + 2 replace_builtin_detail）、skirt `[67,69,71,73]`（4 replace_builtin_detail）；三画幅 `hard_collisions=0`、`hud=0`、`roi=0`、`out_of_stage=0`，上下文保留/邻接可见均 1.000，chrome/builtin 重叠中位 0；显示放大中位 compact/vertical/square：goblet ×3.28/3.26/3.15，tshirt-d ×1.94/1.93/1.87，skirt ×2.69/2.68/2.59；关键元素像素中位：goblet 23.8→84.4（53.5→188.9/182.7），tshirt-d 17.6→34.2（39.6→76.5/74.0），skirt 36.5→97.6（82.1→218.4/211.2）；画布占比中位 5.8%/3.6%/6.0%。同触发集、同主视频裁剪，面板占舞台短边 0.300–0.301。
 
-关键发现：源片自身对 `VERT/EDGE` 有 184px 圆形放大（约 ×2.875）、对 `LOOP/BOUNDARY/BEVEL/CLEAR` 有矩形放大；tshirt-d 29/31 与 skirt 67/69/71/73 应替换而非叠置；因保留 1-ring 上下文，语义 Inset 显示倍率低于内置圆形标注，生产化前需权衡或按步混合。tshirt-d step27 真实帧领口投影与主视频对齐；旧 `composition_shadow.py` 未含 close-pan，其 tshirt-d 位置类旧证据可能偏 158px（本轮未改）。新增 `tests/test_semantic_inset_shadow.py`（7 项）并纳入 fast gate。证据：`docs/media/evidence/semantic-inset-{goblet,tshirt-d,skirt}.json` 与 11 步 ×2 张 WebP；不修改生产渲染/分享路径，GPU/Windows/Release 门禁仍属 P2 未验证。
+关键发现：源片自身对 `VERT/EDGE` 有 184px 圆形放大（约 ×2.875）、对 `LOOP/BOUNDARY/BEVEL/CLEAR` 有矩形放大；tshirt-d 29/31 与 skirt 67/69/71/73 应替换而非叠置；因保留 1-ring 上下文，语义 Inset 显示倍率低于内置圆形标注，生产化前需权衡或按步混合。tshirt-d step27 真实帧领口投影与主视频对齐；旧 `composition_shadow.py` 未含 close-pan，其 tshirt-d 位置类旧证据可能偏 158px（本轮未改）。新增 `tests/test_semantic_inset_shadow.py`（8 项，含操作卡避让）并纳入 fast gate。证据：`docs/media/evidence/semantic-inset-{goblet,tshirt-d,skirt}.json` 与 11 步 ×2 张 WebP；不修改生产渲染/分享路径，GPU/Windows/Release 门禁仍属 P2 未验证。
+
+### R26：第五轮细节表达方式反事实对照（只读）
+
+新增只读 `tools/semantic_inset_counterfactual.py`，在 11 个触发步骤内取 3 类案例生成真实帧并排对照（方形 1080，复用生产 share 帧函数）：
+
+- `goblet #12`（新增细节）：原视频选中跨度 48.4px、边中位 20.8px；add inset（55.7px 源窗→264px，×4.21）后 203.9px / 87.5px，64/64 邻接点全可见；三画幅面板 122/273/264px 均 0 碰撞、操作卡避让 0 重叠。
+- `tshirt-d #29`（替换标注）：原圆形标注（64px 圆窗→207px，×2.88）只显示 2/4 选中点、1-ring 0/4、邻接 2/8、边可见 38%、可见选中跨度 36.4px；replacement（125.7px 源窗→264px，×1.87）显示 4/4、4/4、8/8、边可见 100%、可见选中跨度 74.0px。旧圆标去除用同一步 0.30 帧掩盖圆窗+引线（仅离线示意）。
+- `skirt #73`（连续拓扑）：同面板同位置下，紧裁 48px（×4.89）邻接 3/4、边可见 82%、边像素中位 118.2px；1-ring 81.4px（×2.88）邻接 4/4、边可见 100%、边像素中位 69.7px。
+- 结论：像素增益不是教学效果；旧圆标问题是以单点 `target` 为裁剪中心而非倍率本身。多选点/邻接步骤应使用区域居中的 1-ring replacement；纯挤出新增细节用 add；单顶点连续边界用 1-ring 上下文保持旧圆标同密度并补全邻接。新增 `tests/test_semantic_inset_counterfactual.py`（5 项）并纳入 fast gate；证据：`docs/media/evidence/counterfactual-r5*.webp`、`counterfactual-r5.json` 与 `docs/COUNTERFACTUAL-R5.md`。仍未改生产渲染，四维教学结论待人工观看确认。

@@ -48,8 +48,16 @@ PANEL_FRACTION = 0.30         # inset side as fraction of the stage short side
 PANEL_FALLBACKS = (0.30, 0.25, 0.20, 0.16)
 ROI_PAD = 6.0
 # Baked film chrome zones in master viewport pixels (soft-avoid, not layout HUD):
-# Blender's 53px top bar and the top-right orientation gizmo.
+# Blender's 53px top bar, the top-right orientation gizmo and the keyboard-driven
+# operator card (film/op_hud.py, drawn at 22,64,268,88 on steps whose keys end in Enter).
 CHROME_ZONES_MASTER = ((0.0, 0.0, 960.0, 53.0), (835.0, 55.0, 125.0, 115.0))
+OP_HUD_ZONE_MASTER = (22.0, 64.0, 268.0, 88.0)
+
+
+def _op_hud_zones(step_meta):
+    """Baked operator card is only present when the step's key sequence ends in Enter."""
+    keys = (step_meta.get("keys") or "").split(" → ")
+    return (OP_HUD_ZONE_MASTER,) if keys and keys[-1] == "Enter" else ()
 # film.py's built-in detail aids, avoided only on the steps that actually draw them:
 #   overlay.paint_inset: 184px circular callout for VERT/EDGE; film magnifier box for
 #   LOOP/BOUNDARY/BEVEL/CLEAR (rect 626..926 x 248..518 plus its caption at y=219).
@@ -255,7 +263,7 @@ def _candidate_rects(stage, panel, margin, top_inset=0.0):
 
 
 def _plan_inset(surface, layout, cam, all_master, sel_major, region_bbox, selected_bbox,
-                baked_zones_master=()):
+                baked_zones_master=(), frame_chrome_master=()):
     """Choose panel size/position inside stage; hard-fail on HUD/ROI/stage collisions."""
     plan = layout.plan
     sx, sy, sw, sh = plan.region("stage").rect
@@ -272,7 +280,8 @@ def _plan_inset(surface, layout, cam, all_master, sel_major, region_bbox, select
     margin = max(4.0, round(0.02 * min(sw, sh)))
     # Keep the inset out of the baked 53px Blender top bar so it never covers its title/mode text.
     header_h = max(0.0, (53.0 - cy0) * ky)
-    chrome_zones = _master_zones_to_canvas(surface, stage, CHROME_ZONES_MASTER)
+    chrome_zones = _master_zones_to_canvas(
+        surface, stage, tuple(CHROME_ZONES_MASTER) + tuple(frame_chrome_master))
     detail_zones = _master_zones_to_canvas(surface, stage, baked_zones_master)
     candidates = []
     chosen = None
@@ -347,12 +356,14 @@ def analyze_course(course_dir):
         label = focus.get("label", "当前物体")
         op = (step.get("operation") or {}).get("op", "")
         baked_zones = _builtin_detail_zones(op)
+        frame_chrome = _op_hud_zones(meta_steps[i]) if i < len(meta_steps) else ()
         record = {
             "index": i, "step": i + 1,
             "title": meta_steps[i]["title"] if i < len(meta_steps) else step.get("title", ""),
             "op": op,
             "focus_label": label, "triggered": False, "trigger_reason": "",
             "builtin_detail": bool(baked_zones),
+            "operator_card": bool(frame_chrome),
             "teaching_source": "whole_object", "selected_point_count": 0,
             "region_point_count": 0, "adjacency_added": 0,
             "surfaces": {},
@@ -414,7 +425,8 @@ def analyze_course(course_dir):
                     layout = _candidate_layout(surface, meta_steps[i], local, total, meta)
                     placement, roi, stage, candidates = _plan_inset(
                         surface, layout, cam, (all_x, all_y), selected_major, reg_bbox, sel_bbox,
-                        baked_zones_master=baked_zones)
+                        baked_zones_master=baked_zones,
+                        frame_chrome_master=frame_chrome)
                     panel = placement["size"]
                     mag = panel / side if side else 0.0
                     cx_canvas, cy_canvas, cw_canvas, ch_canvas = SURFACES[surface]["crop"]

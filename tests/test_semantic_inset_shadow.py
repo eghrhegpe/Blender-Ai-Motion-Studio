@@ -166,6 +166,26 @@ class SemanticInsetShadowTests(unittest.TestCase):
         self.assertTrue(bad["hud_hits"])
         self.assertGreater(len(bad_candidates), 0)
 
+    def test_operator_card_is_avoided_when_drawn(self):
+        self.assertEqual(si._op_hud_zones({"keys": "1 → 单击顶点"}), ())
+        self.assertEqual(si._op_hud_zones({"keys": "E → Z → 0.1 → Enter"}),
+                         (si.OP_HUD_ZONE_MASTER,))
+        with tempfile.TemporaryDirectory() as tmp:
+            report = si.analyze_course(_write_course(tmp))
+            detail = report["steps_detail"][0]
+            self.assertTrue(detail["operator_card"])
+            for surface in ("compact", "vertical", "square"):
+                rec = detail["surfaces"][surface]
+                sx, sy, sw, sh = rec["stage_canvas"]
+                _cx, _cy, cw, ch = si.SURFACES[surface]["crop"]
+                kx, ky = sw / cw, sh / ch
+                ox, oy, ow, oh = si.OP_HUD_ZONE_MASTER
+                zone = (sx + ox * kx, sy + oy * ky, ow * kx, oh * ky)
+                px, py = rec["placement"]["x"], rec["placement"]["y"]
+                panel = rec["placement"]["size"]
+                self.assertEqual(si._intersection_area((px, py, panel, panel), zone), 0.0)
+                self.assertEqual(rec["frame_chrome_overlap_ratio"], 0.0)
+
     def test_close_factor_matches_loop_then_exit_pan(self):
         steps = [
             {"start": 0, "length": 30, "operation": {"op": "E"}},

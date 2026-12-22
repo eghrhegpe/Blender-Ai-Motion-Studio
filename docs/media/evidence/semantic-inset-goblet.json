@@ -128,7 +128,7 @@
     18
    ]
   },
-  "steps_with_different_placement": 1,
+  "steps_with_different_placement": 0,
   "panel_fraction_min": 0.29967,
   "panel_fraction_max": 0.30123,
   "panel_fraction_range": 0.00156
@@ -143,6 +143,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": false,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -158,6 +159,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -173,6 +175,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": false,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -188,6 +191,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -203,6 +207,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": false,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -218,6 +223,7 @@
    "triggered": false,
    "trigger_reason": "selected_target_large",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "selection",
    "selected_point_count": 32,
    "region_point_count": 64,
@@ -258,6 +264,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -273,6 +280,7 @@
    "triggered": false,
    "trigger_reason": "selected_target_large",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "selection",
    "selected_point_count": 32,
    "region_point_count": 64,
@@ -313,6 +321,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -328,6 +337,7 @@
    "triggered": false,
    "trigger_reason": "selected_target_large",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "selection",
    "selected_point_count": 32,
    "region_point_count": 64,
@@ -368,6 +378,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -383,6 +394,7 @@
    "triggered": true,
    "trigger_reason": "small_selected_target",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "selection",
    "selected_point_count": 32,
    "region_point_count": 64,
@@ -396,8 +408,8 @@
       55.74
      ],
      "placement": {
-      "name": "top-inner-left",
-      "x": 93.5,
+      "name": "top-inner-right",
+      "x": 264.5,
       "y": 34.5,
       "size": 122,
       "fraction": 0.3,
@@ -409,7 +421,7 @@
       "retention": 1.0,
       "frame_chrome_overlap": 0.0,
       "builtin_detail_overlap": 0.0,
-      "distance": 0.25498910344425024,
+      "distance": 0.26637744438165656,
       "corner": true
      },
      "roi_canvas": [
@@ -454,8 +466,8 @@
       55.74
      ],
      "placement": {
-      "name": "top-inner-left",
-      "x": 210.8,
+      "name": "top-inner-right",
+      "x": 596.2,
       "y": 313.6,
       "size": 273,
       "fraction": 0.3,
@@ -467,7 +479,7 @@
       "retention": 1.0,
       "frame_chrome_overlap": 0.0,
       "builtin_detail_overlap": 0.0,
-      "distance": 0.25567008765084287,
+      "distance": 0.2670510584016917,
       "corner": true
      },
      "roi_canvas": [
@@ -512,8 +524,8 @@
       55.74
      ],
      "placement": {
-      "name": "top-inner-left",
-      "x": 213.0,
+      "name": "top-inner-right",
+      "x": 603.0,
       "y": 61.9,
       "size": 264,
       "fraction": 0.3,
@@ -525,7 +537,7 @@
       "retention": 1.0,
       "frame_chrome_overlap": 0.0,
       "builtin_detail_overlap": 0.0,
-      "distance": 0.2603092946554191,
+      "distance": 0.2716237239316925,
       "corner": true
      },
      "roi_canvas": [
@@ -606,6 +618,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -621,6 +634,7 @@
    "triggered": true,
    "trigger_reason": "small_selected_target",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "selection",
    "selected_point_count": 32,
    "region_point_count": 64,
@@ -634,8 +648,8 @@
       86.92
      ],
      "placement": {
-      "name": "top-inner-left",
-      "x": 93.5,
+      "name": "top-inner-right",
+      "x": 264.5,
       "y": 34.5,
       "size": 122,
       "fraction": 0.3,
@@ -647,7 +661,7 @@
       "retention": 1.0,
       "frame_chrome_overlap": 0.0,
       "builtin_detail_overlap": 0.0,
-      "distance": 0.24230495872322583,
+      "distance": 0.2542620558043692,
       "corner": true
      },
      "roi_canvas": [
@@ -692,8 +706,8 @@
       86.92
      ],
      "placement": {
-      "name": "top-inner-left",
-      "x": 210.8,
+      "name": "top-inner-right",
+      "x": 596.2,
       "y": 313.6,
       "size": 273,
       "fraction": 0.3,
@@ -705,7 +719,7 @@
       "retention": 1.0,
       "frame_chrome_overlap": 0.0,
       "builtin_detail_overlap": 0.0,
-      "distance": 0.24298179639476805,
+      "distance": 0.2549298481019878,
       "corner": true
      },
      "roi_canvas": [
@@ -750,8 +764,8 @@
       86.92
      ],
      "placement": {
-      "name": "top-inner-left",
-      "x": 213.0,
+      "name": "top-inner-right",
+      "x": 603.0,
       "y": 61.9,
       "size": 264,
       "fraction": 0.3,
@@ -763,7 +777,7 @@
       "retention": 1.0,
       "frame_chrome_overlap": 0.0,
       "builtin_detail_overlap": 0.0,
-      "distance": 0.24754642671627783,
+      "distance": 0.2594181024880801,
       "corner": true
      },
      "roi_canvas": [
@@ -844,6 +858,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -859,6 +874,7 @@
    "triggered": true,
    "trigger_reason": "small_selected_target",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "selection",
    "selected_point_count": 32,
    "region_point_count": 64,
@@ -872,8 +888,8 @@
       65.16
      ],
      "placement": {
-      "name": "top-inner-left",
-      "x": 93.5,
+      "name": "top-inner-right",
+      "x": 264.5,
       "y": 34.5,
       "size": 122,
       "fraction": 0.3,
@@ -885,7 +901,7 @@
       "retention": 1.0,
       "frame_chrome_overlap": 0.0,
       "builtin_detail_overlap": 0.0,
-      "distance": 0.22208774747879317,
+      "distance": 0.23507545082420708,
       "corner": true
      },
      "roi_canvas": [
@@ -930,8 +946,8 @@
       65.16
      ],
      "placement": {
-      "name": "top-inner-left",
-      "x": 210.8,
+      "name": "top-inner-right",
+      "x": 596.2,
       "y": 313.6,
       "size": 273,
       "fraction": 0.3,
@@ -943,7 +959,7 @@
       "retention": 1.0,
       "frame_chrome_overlap": 0.0,
       "builtin_detail_overlap": 0.0,
-      "distance": 0.22275024163606658,
+      "distance": 0.23572599394848273,
       "corner": true
      },
      "roi_canvas": [
@@ -988,8 +1004,8 @@
       65.16
      ],
      "placement": {
-      "name": "top-inner-left",
-      "x": 213.0,
+      "name": "top-inner-right",
+      "x": 603.0,
       "y": 61.9,
       "size": 264,
       "fraction": 0.3,
@@ -1001,7 +1017,7 @@
       "retention": 1.0,
       "frame_chrome_overlap": 0.0,
       "builtin_detail_overlap": 0.0,
-      "distance": 0.22714273649706676,
+      "distance": 0.24002570958523262,
       "corner": true
      },
      "roi_canvas": [
@@ -1082,6 +1098,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -1097,6 +1114,7 @@
    "triggered": true,
    "trigger_reason": "small_selected_target",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "selection",
    "selected_point_count": 32,
    "region_point_count": 64,
@@ -1168,8 +1186,8 @@
       103.68
      ],
      "placement": {
-      "name": "top-inner-left",
-      "x": 210.8,
+      "name": "top-inner-right",
+      "x": 596.2,
       "y": 313.6,
       "size": 273,
       "fraction": 0.3,
@@ -1181,7 +1199,7 @@
       "retention": 1.0,
       "frame_chrome_overlap": 0.0,
       "builtin_detail_overlap": 0.0,
-      "distance": 0.21749936239837142,
+      "distance": 0.23077054993601798,
       "corner": true
      },
      "roi_canvas": [
@@ -1226,8 +1244,8 @@
       103.68
      ],
      "placement": {
-      "name": "top-inner-left",
-      "x": 213.0,
+      "name": "top-inner-right",
+      "x": 603.0,
       "y": 61.9,
       "size": 264,
       "fraction": 0.3,
@@ -1239,7 +1257,7 @@
       "retention": 1.0,
       "frame_chrome_overlap": 0.0,
       "builtin_detail_overlap": 0.0,
-      "distance": 0.22183146286529992,
+      "distance": 0.23500577957888066,
       "corner": true
      },
      "roi_canvas": [
@@ -1320,6 +1338,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -1335,6 +1354,7 @@
    "triggered": false,
    "trigger_reason": "selected_target_large",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "selection",
    "selected_point_count": 32,
    "region_point_count": 64,
@@ -1375,6 +1395,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -1390,6 +1411,7 @@
    "triggered": false,
    "trigger_reason": "selected_target_large",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "selection",
    "selected_point_count": 32,
    "region_point_count": 64,
@@ -1430,6 +1452,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -1445,6 +1468,7 @@
    "triggered": false,
    "trigger_reason": "selected_target_large",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "selection",
    "selected_point_count": 32,
    "region_point_count": 64,
@@ -1485,6 +1509,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -1500,6 +1525,7 @@
    "triggered": false,
    "trigger_reason": "selected_target_large",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "selection",
    "selected_point_count": 32,
    "region_point_count": 64,
@@ -1540,6 +1566,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -1555,6 +1582,7 @@
    "triggered": false,
    "trigger_reason": "selected_target_large",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "selection",
    "selected_point_count": 32,
    "region_point_count": 64,
@@ -1595,6 +1623,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": true,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -1610,6 +1639,7 @@
    "triggered": false,
    "trigger_reason": "selected_target_large",
    "builtin_detail": true,
+   "operator_card": false,
    "teaching_source": "selection",
    "selected_point_count": 32,
    "region_point_count": 64,
@@ -1650,6 +1680,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": false,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -1665,6 +1696,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": false,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -1680,6 +1712,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": false,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -1695,6 +1728,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": false,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -1710,6 +1744,7 @@
    "triggered": false,
    "trigger_reason": "whole_object_step",
    "builtin_detail": false,
+   "operator_card": false,
    "teaching_source": "whole_object",
    "selected_point_count": 0,
    "region_point_count": 0,
@@ -1735,8 +1770,8 @@
        55.74
       ],
       "placement": {
-       "name": "top-inner-left",
-       "x": 93.5,
+       "name": "top-inner-right",
+       "x": 264.5,
        "y": 34.5,
        "size": 122,
        "fraction": 0.3,
@@ -1748,7 +1783,7 @@
        "retention": 1.0,
        "frame_chrome_overlap": 0.0,
        "builtin_detail_overlap": 0.0,
-       "distance": 0.25498910344425024,
+       "distance": 0.26637744438165656,
        "corner": true
       },
       "roi_canvas": [
@@ -1793,8 +1828,8 @@
        55.74
       ],
       "placement": {
-       "name": "top-inner-left",
-       "x": 210.8,
+       "name": "top-inner-right",
+       "x": 596.2,
        "y": 313.6,
        "size": 273,
        "fraction": 0.3,
@@ -1806,7 +1841,7 @@
        "retention": 1.0,
        "frame_chrome_overlap": 0.0,
        "builtin_detail_overlap": 0.0,
-       "distance": 0.25567008765084287,
+       "distance": 0.2670510584016917,
        "corner": true
       },
       "roi_canvas": [
@@ -1851,8 +1886,8 @@
        55.74
       ],
       "placement": {
-       "name": "top-inner-left",
-       "x": 213.0,
+       "name": "top-inner-right",
+       "x": 603.0,
        "y": 61.9,
        "size": 264,
        "fraction": 0.3,
@@ -1864,7 +1899,7 @@
        "retention": 1.0,
        "frame_chrome_overlap": 0.0,
        "builtin_detail_overlap": 0.0,
-       "distance": 0.2603092946554191,
+       "distance": 0.2716237239316925,
        "corner": true
       },
       "roi_canvas": [
@@ -1919,8 +1954,8 @@
        86.92
       ],
       "placement": {
-       "name": "top-inner-left",
-       "x": 93.5,
+       "name": "top-inner-right",
+       "x": 264.5,
        "y": 34.5,
        "size": 122,
        "fraction": 0.3,
@@ -1932,7 +1967,7 @@
        "retention": 1.0,
        "frame_chrome_overlap": 0.0,
        "builtin_detail_overlap": 0.0,
-       "distance": 0.24230495872322583,
+       "distance": 0.2542620558043692,
        "corner": true
       },
       "roi_canvas": [
@@ -1977,8 +2012,8 @@
        86.92
       ],
       "placement": {
-       "name": "top-inner-left",
-       "x": 210.8,
+       "name": "top-inner-right",
+       "x": 596.2,
        "y": 313.6,
        "size": 273,
        "fraction": 0.3,
@@ -1990,7 +2025,7 @@
        "retention": 1.0,
        "frame_chrome_overlap": 0.0,
        "builtin_detail_overlap": 0.0,
-       "distance": 0.24298179639476805,
+       "distance": 0.2549298481019878,
        "corner": true
       },
       "roi_canvas": [
@@ -2035,8 +2070,8 @@
        86.92
       ],
       "placement": {
-       "name": "top-inner-left",
-       "x": 213.0,
+       "name": "top-inner-right",
+       "x": 603.0,
        "y": 61.9,
        "size": 264,
        "fraction": 0.3,
@@ -2048,7 +2083,7 @@
        "retention": 1.0,
        "frame_chrome_overlap": 0.0,
        "builtin_detail_overlap": 0.0,
-       "distance": 0.24754642671627783,
+       "distance": 0.2594181024880801,
        "corner": true
       },
       "roi_canvas": [
@@ -2103,8 +2138,8 @@
        65.16
       ],
       "placement": {
-       "name": "top-inner-left",
-       "x": 93.5,
+       "name": "top-inner-right",
+       "x": 264.5,
        "y": 34.5,
        "size": 122,
        "fraction": 0.3,
@@ -2116,7 +2151,7 @@
        "retention": 1.0,
        "frame_chrome_overlap": 0.0,
        "builtin_detail_overlap": 0.0,
-       "distance": 0.22208774747879317,
+       "distance": 0.23507545082420708,
        "corner": true
       },
       "roi_canvas": [
@@ -2161,8 +2196,8 @@
        65.16
       ],
       "placement": {
-       "name": "top-inner-left",
-       "x": 210.8,
+       "name": "top-inner-right",
+       "x": 596.2,
        "y": 313.6,
        "size": 273,
        "fraction": 0.3,
@@ -2174,7 +2209,7 @@
        "retention": 1.0,
        "frame_chrome_overlap": 0.0,
        "builtin_detail_overlap": 0.0,
-       "distance": 0.22275024163606658,
+       "distance": 0.23572599394848273,
        "corner": true
       },
       "roi_canvas": [
@@ -2219,8 +2254,8 @@
        65.16
       ],
       "placement": {
-       "name": "top-inner-left",
-       "x": 213.0,
+       "name": "top-inner-right",
+       "x": 603.0,
        "y": 61.9,
        "size": 264,
        "fraction": 0.3,
@@ -2232,7 +2267,7 @@
        "retention": 1.0,
        "frame_chrome_overlap": 0.0,
        "builtin_detail_overlap": 0.0,
-       "distance": 0.22714273649706676,
+       "distance": 0.24002570958523262,
        "corner": true
       },
       "roi_canvas": [
@@ -2345,8 +2380,8 @@
        103.68
       ],
       "placement": {
-       "name": "top-inner-left",
-       "x": 210.8,
+       "name": "top-inner-right",
+       "x": 596.2,
        "y": 313.6,
        "size": 273,
        "fraction": 0.3,
@@ -2358,7 +2393,7 @@
        "retention": 1.0,
        "frame_chrome_overlap": 0.0,
        "builtin_detail_overlap": 0.0,
-       "distance": 0.21749936239837142,
+       "distance": 0.23077054993601798,
        "corner": true
       },
       "roi_canvas": [
@@ -2403,8 +2438,8 @@
        103.68
       ],
       "placement": {
-       "name": "top-inner-left",
-       "x": 213.0,
+       "name": "top-inner-right",
+       "x": 603.0,
        "y": 61.9,
        "size": 264,
        "fraction": 0.3,
@@ -2416,7 +2451,7 @@
        "retention": 1.0,
        "frame_chrome_overlap": 0.0,
        "builtin_detail_overlap": 0.0,
-       "distance": 0.22183146286529992,
+       "distance": 0.23500577957888066,
        "corner": true
       },
       "roi_canvas": [
