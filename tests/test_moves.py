@@ -47,13 +47,15 @@ class MoveListTests(unittest.TestCase):
 
     def test_viewer_wiring_reuses_control_table_and_preserves_play_state(self):
         page = (ENGINE / "page.py").read_text(encoding="utf8")
+        shell = (ENGINE / "viewer_shell.py").read_text(encoding="utf8")
         moves = (ENGINE / "moves.js").read_text(encoding="utf8")
         playback = (ENGINE / "playback.js").read_text(encoding="utf8")
         css = (ENGINE / "viewer.css").read_text(encoding="utf8")
 
-        self.assertIn("presentation.moves_dialog_html(S,R)", page)
-        self.assertIn('id="movesToggle"', page)
-        self.assertIn("Path(__file__).with_name('moves.js')", page)
+        self.assertIn("viewer_shell.viewer_document", page)
+        self.assertIn("presentation.moves_dialog_html(steps, chapters)", shell)
+        self.assertIn('id="movesToggle"', shell)
+        self.assertIn('_read("moves.js")', shell)
         self.assertIn("typeof syncMoves==='function'", playback)
         self.assertIn("const wasPaused=v.paused", moves)
         self.assertIn("if(!wasPaused)playVideo()", moves)

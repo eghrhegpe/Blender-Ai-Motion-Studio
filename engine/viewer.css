@@ -79,3 +79,11 @@ html.pref-no-key-hud aside small{display:none}
  .move-row{grid-template-columns:auto minmax(0,1fr);align-items:start}
  .move-keys{grid-column:2;justify-content:flex-start}
 }
+
+.viewer-error{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.viewer-error[hidden]{display:none}
+.viewer-error-card{max-width:560px;padding:24px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius)}
+.viewer-error-card h2{margin:0 0 10px;color:var(--accent);font-size:1.2rem}
+.viewer-error-card p{margin:8px 0 0;color:var(--secondary);line-height:1.7}
+.viewer-error-card code{font-size:.9rem}
+header[hidden],main[hidden]{display:none}

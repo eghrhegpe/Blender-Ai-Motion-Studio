@@ -1,0 +1,187 @@
+"""Shared viewer shell and player boot used by offline releases and split online players.
+
+The shell owns the player UI/CSS/JS and consumes a versioned lesson payload
+(``schema`` + geometry + step metadata).  Offline builds may inline the payload;
+split viewers load the same shell with an external ``lesson.data.js``.
+"""
+from html import escape
+from pathlib import Path
+import json
+
+import presentation
+import render_plan
+import theme
+
+SCHEMA = 1
+_ENGINE = Path(__file__).parent
+
+
+def _read(name):
+    return (_ENGINE / name).read_text(encoding="utf8")
+
+
+def shared_css(theme_doc=None):
+    """Complete viewer stylesheet for external serving; order matches the offline page."""
+    theme_doc = theme_doc if theme_doc is not None else theme.from_meta(None)
+    return "\n".join((
+        theme.css_text(theme_doc),
+        render_plan.web_layout_css(),
+        _read("viewer.css"),
+        presentation.preferences_css(),
+    )) + "\n"
+
+
+def shell_css_blocks(theme_doc):
+    """Inline style blocks used by the standalone offline viewer."""
+    return (
+        "<style>" + theme.css_text(theme_doc) + "</style>"
+        "<style id=\"layout-plan\">" + render_plan.web_layout_css() + "</style>"
+        "<style>" + _read("viewer.css") + "</style>"
+        "<style>" + presentation.preferences_css() + "</style>"
+    )
+
+
+def _chapter_title(chapters, index):
+    item = chapters[index]
+    return item.get("title", "") if isinstance(item, dict) else str(item)
+
+
+def viewer_document(*, title, chapters, steps, at, lengths, start_hint, layout_id,
+                    layout_fp, head="", body_scripts="", error_panel=False):
+    """Assemble the shared viewer markup around a course-specific payload/scripts."""
+    rows = []
+    for i, step in enumerate(steps):
+        if i == 0 or step["chapter"] != steps[i - 1]["chapter"]:
+            chapter = step["chapter"]
+            rows.append(f"<h3>0{chapter + 1}　{escape(_chapter_title(chapters, chapter))}</h3>")
+        rows.append(
+            f'<button data-at="{at[i]}" data-d="{lengths[i]}"><span>{escape(step["title"])}</span>'
+            f'<small>{escape(str(step["keys"]).replace("Enter", "回车"))}</small></button>'
+        )
+    error = ""
+    if error_panel:
+        error = (
+            '<div id="viewerError" class="viewer-error" role="alert" hidden>'
+            '<div class="viewer-error-card"><h2>播放器与课程数据不兼容</h2>'
+            '<p class="viewer-error-detail"></p>'
+            '<p>请刷新页面，或下载离线课程包后打开 <code>index.html</code>。</p></div></div>'
+        )
+    return (
+        '<!doctype html><html lang="zh-CN" data-layout-plan="' + layout_id +
+        '" data-layout-fingerprint="' + layout_fp + '"><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
+        escape(title) + ' · Blender 跟练</title>\n' + head + '\n'
+        '<header><b>MOTION STUDIO　 /　 BLENDER</b><h1>' + escape(title) +
+        '</h1><button id="settingsToggle" class="settings-toggle" aria-expanded="false" aria-controls="playerSettings">播放设置</button>'
+        '<select id="jump" aria-label="跳转步骤"></select><span id="progress"></span></header>\n'
+        '<main><div class="pair">\n'
+        '<section><div class="bar"><strong>操作演示</strong><span id="clock"></span></div>\n'
+        '<div class="demo"><video id="v" controls playsinline preload="metadata" poster="cover.jpg" src="lesson.mp4"></video></div></section>\n'
+        '<section><div class="bar"><strong id="stateLabel">成品预览</strong>\n'
+        '<button id="focusMode" aria-pressed="true">自动聚焦</button><button id="before">操作前</button><button id="after">操作后</button>'
+        '<button id="isolate" aria-pressed="false">单独看</button><button id="wire" aria-pressed="false">线框</button><button id="home">复位</button></div>\n'
+        '<div class="stage"><canvas id="model" aria-label="三维模型，拖动旋转，滚轮缩放"></canvas>\n'
+        '<span id="object"></span><span id="help" role="status">拖动旋转 · 滚轮缩放 · 双击复位</span></div></section></div>\n'
+        '<input type="range" id="scrub" min="0" step=".001" value="0" aria-label="共享时间轴">\n'
+        '<div class="controls"><button id="backFrame" title="上一帧（←）">−1 帧</button>'
+        '<button id="forwardFrame" title="下一帧（→）">+1 帧</button><button id="prev">上一步</button>'
+        '<button id="replay">重播本步</button><button id="nextstep">下一步</button>'
+        '<select id="pace" aria-label="播放节奏">' + presentation.pace_options_html() + '</select>'
+        '<select id="rate" aria-label="速度">' + presentation.rate_options_html() + '</select>'
+        '<button id="movesToggle" type="button" aria-haspopup="dialog" aria-controls="movesDialog">出招表</button>\n'
+        '<strong id="current"></strong><code id="keys"></code></div>\n'
+        '<div id="playerSettings" class="settings" role="dialog" aria-label="播放器设置" hidden>\n'
+        ' <div class="settings-head"><strong>播放设置</strong><button type="button" id="settingsClose" aria-label="关闭设置">关闭</button></div>\n'
+        ' <fieldset><legend>显示字号</legend><div class="seg" role="radiogroup" aria-label="显示字号">\n'
+        '  ' + presentation.size_buttons_html() + '\n'
+        ' </div></fieldset>\n' + presentation.toggle_inputs_html() + '\n'
+        ' <label>播放速度 <select id="settingsRate" aria-label="设置面板速度">' +
+        presentation.rate_options_html() + '</select></label>\n'
+        ' <p class="settings-note">设置只保存在本机浏览器，不会修改已发布的课程视频。</p>\n'
+        '</div>\n' + presentation.moves_dialog_html(steps, chapters) + '\n'
+        '<aside>' + "".join(rows) + '</aside>\n'
+        '<footer>空格播放或暂停　·　' + escape(start_hint) +
+        '　·　左右方向键逐帧查看，黄色提示目标边，橙色为当前选区　·　视频为操作模拟，片尾材质仅供预览</footer></main>\n'
+        + error + '\n' + body_scripts + '</html>'
+    )
+
+
+def player_runtime_js(*, setup_js, stops_js, total_js):
+    """The single player boot/runtime source shared by monolithic and split viewers."""
+    return (
+        "let exercise=null\n" + setup_js + "\n" +
+        _read("camera.js") + "\n" + _read("assist.js") + "\n" + _read("viewer.js") + "\n"
+        "const list=[...document.querySelectorAll('aside button')],a=document.querySelector('aside'),v=document.querySelector('video')\n"
+        "const stops=" + stops_js + "\n"
+        "const pace=document.querySelector('#pace')\n"
+        "let i=-1,locked=-1,cursor=0\n"
+        "function resetCue(){cursor=stops.findIndex(x=>x>v.currentTime+.04);if(cursor<0)cursor=stops.length}\n"
+        "v.addEventListener('seeked',resetCue)\n"
+        "function courseShortcut(e){\n"
+        " return !e.defaultPrevented&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&\n"
+        "  !document.querySelector('#exam[open]')&&\n"
+        "  !e.target?.closest?.('button,input,select,textarea,a[href],video,audio,summary,[contenteditable]:not([contenteditable=\"false\"])')\n"
+        "}\n"
+        "document.addEventListener('keydown',e=>{\n"
+        " if(e.code==='Space'&&courseShortcut(e)){e.preventDefault();if(!e.repeat)v.paused?v.play():v.pause()}\n"
+        "})\n"
+        "function playVideo(){v.play().catch(e=>{if(e.name!=='AbortError')throw e})}\n"
+        "function go(j){locked=-1;v.currentTime=+list[j].dataset.at+.001;playVideo()}\n"
+        "list.forEach((el,j)=>el.onclick=()=>go(j))\n"
+        "replay.onclick=()=>go(Math.max(0,i))\n"
+        "nextstep.onclick=()=>i+1<list.length?go(i+1):v.play()\n"
+        "rate.onchange=()=>v.playbackRate=+rate.value\n"
+        "const $=id=>document.getElementById(id)\n"
+        "$('prev').onclick=()=>go(Math.max(0,i-1))\n"
+        "const jumpMenu=$('jump')\n"
+        "jumpMenu.add(new Option('步骤目录',-1))\n"
+        "list.forEach((b,k)=>jumpMenu.add(new Option(String(k+1).padStart(2,'0')+'　'+b.firstChild.textContent,k)))\n"
+        "jumpMenu.onchange=()=>{if(+jumpMenu.value<0){v.pause();v.currentTime=0}else go(+jumpMenu.value);jumpMenu.blur()}\n"
+        "a.onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();a.scrollLeft+=e.deltaY}}\n"
+        "const slider=$('scrub')\n"
+        "slider.max=" + total_js + "\n"
+        "slider.oninput=()=>{v.pause();v.currentTime=+slider.value}\n"
+        "function stamp(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}\n"
+        + _read("moves.js") + "\n"
+        "const PRESENTATION_SPEC=" +
+        json.dumps(presentation.preferences_config(), ensure_ascii=False, separators=(",", ":")) + "\n"
+        + _read("playback.js")
+    )
+
+
+def split_player_js():
+    """Player bundle that boots from ``window.MOTION_LESSON_DATA`` with a schema guard."""
+    setup = r'''const data=window.MOTION_LESSON_DATA
+function viewerFail(message){
+ const box=document.getElementById('viewerError')
+ if(box){
+  const slot=box.querySelector('.viewer-error-detail')
+  if(slot)slot.textContent=message
+  box.hidden=false
+ }
+ for(const el of document.querySelectorAll('header,main'))el.hidden=true
+}
+function lessonProblem(d){
+ if(!d||typeof d!=='object'||d.schema!==1)return '课程数据版本与当前播放器不兼容（需要 schema=1）。'
+ if(typeof d.title!=='string'||!d.title.trim())return '课程数据缺少标题。'
+ if(!Array.isArray(d.chapters)||!d.chapters.length)return '课程数据缺少章节。'
+ if(!Array.isArray(d.steps)||!d.steps.length)return '课程数据缺少步骤。'
+ if(!Array.isArray(d.stops))return '课程数据缺少操作时间点。'
+ if(!Number.isFinite(d.total)||d.total<=0)return '课程数据缺少总时长。'
+ if(!Array.isArray(d.geometry)||d.geometry.length!==3)return '课程数据缺少几何快照。'
+ const timeline=d.geometry[2]
+ if(!timeline||!Number.isFinite(timeline.fps)||!Array.isArray(timeline.steps)||timeline.steps.length!==d.steps.length)
+  return '课程步骤数或时间轴与当前播放器不兼容。'
+ return ''
+}
+const problem=lessonProblem(data)
+if(problem){viewerFail(problem);return}
+const geometry=data.geometry'''
+    return "(function(){\n" + player_runtime_js(
+        setup_js=setup, stops_js="data.stops", total_js="data.total") + "\n})();\n"
+
+
+def lesson_data_js(data):
+    """Serialize a lesson payload as an external JS file safe for inline HTML contexts."""
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    return "window.MOTION_LESSON_DATA=" + payload.replace("<", "\\u003c") + ";\n"

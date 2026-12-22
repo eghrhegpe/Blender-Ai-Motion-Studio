@@ -1,0 +1,167 @@
+"""Contract tests for the latest-player + versioned-lesson-data split viewer."""
+import importlib.util
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+ENGINE = ROOT / "engine"
+if str(ENGINE) not in sys.path:
+    sys.path.insert(0, str(ENGINE))
+
+import viewer_shell  # noqa: E402
+import viewer_split  # noqa: E402
+
+
+def lesson_payload():
+    fps = 10
+    timeline = {
+        "fps": fps,
+        "length": 60,
+        "steps": [
+            {"start": 0, "length": 40},
+            {"start": 40, "length": 20},
+        ],
+    }
+    data = {
+        "schema": 1,
+        "title": "示例花器",
+        "chapters": ["起形与杯脚", "收口与定稿"],
+        "steps": [
+            {"index": 0, "chapter": 0, "title": "添加圆环起底",
+             "keys": "Shift+A → 网格 → 圆环", "hints": ["打开添加菜单", "展开网格", "选圆环"],
+             "at": 0.0, "d": 4.0},
+            {"index": 1, "chapter": 1, "title": "应用缩放",
+             "keys": "Enter → 确认", "hints": ["确认缩放"],
+             "at": 4.0, "d": 2.0},
+        ],
+        "stops": [0.2, 4.2],
+        "total": 6.0,
+        "start_hint": "从空场景和原点游标开始",
+        "geometry": [{}, [], timeline],
+    }
+    return data
+
+
+def legacy_html(data):
+    steps = data["steps"]
+    geometry_js = "const geometry=" + json.dumps(data["geometry"], separators=(",", ":"), ensure_ascii=False)
+    body = (
+        "<script>" + geometry_js + "\n"
+        "const stops=" + json.dumps(data["stops"], separators=(",", ":")) + "\n"
+        "slider.max=" + str(data["total"]) + "</script>"
+    )
+    return viewer_shell.viewer_document(
+        title=data["title"], chapters=data["chapters"], steps=steps,
+        at=[s["at"] for s in steps], lengths=[s["d"] for s in steps],
+        start_hint=data["start_hint"], layout_id="test", layout_fp="0123456789abcdef",
+        body_scripts=body,
+    )
+
+
+class SplitViewerTests(unittest.TestCase):
+    def test_split_document_loads_external_shell_and_guards_data(self):
+        data = lesson_payload()
+        doc = viewer_split.split_document(data, "../_viewer/abc123")
+        self.assertIn('<link rel="stylesheet" href="../_viewer/abc123/viewer.css">', doc)
+        self.assertIn('<script src="lesson.data.js"></script>', doc)
+        self.assertIn('<script src="../_viewer/abc123/player.js"></script>', doc)
+        self.assertNotIn("const geometry=", doc)
+        self.assertNotIn("const stops=", doc)
+        self.assertLess(doc.index('id="viewerError"'), doc.index('src="lesson.data.js"'))
+        self.assertIn('id="movesToggle"', doc)
+        self.assertIn("<small>回车 → 确认</small>", doc)
+
+    def test_validate_lesson_data_rejects_incompatible_or_malformed_payloads(self):
+        good = lesson_payload()
+        viewer_split.validate_lesson_data(good)
+        broken = json.loads(json.dumps(good))
+        broken["schema"] = 2
+        with self.assertRaisesRegex(ValueError, "schema=1"):
+            viewer_split.validate_lesson_data(broken)
+        for mutate, pattern in (
+            (lambda d: d.update(total=0), "positive total"),
+            (lambda d: d["steps"].append(dict(d["steps"][1], index=2)), "timeline steps"),
+            (lambda d: d["steps"][0].update(chapter=9), "invalid chapter"),
+            (lambda d: d["steps"][0].update(at=1.0), "start time"),
+            (lambda d: d["geometry"].pop(), "geometry"),
+        ):
+            case = json.loads(json.dumps(good))
+            mutate(case)
+            with self.assertRaisesRegex(ValueError, pattern):
+                viewer_split.validate_lesson_data(case)
+
+    def test_extract_legacy_data_recovers_payload_and_cross_checks_source_table(self):
+        data = lesson_payload()
+        source_steps = [dict(s, keys=s["keys"].replace("回车", "Enter")) for s in data["steps"]]
+        extracted = viewer_split.extract_legacy_data(legacy_html(data), source_steps)
+        self.assertEqual(extracted["title"], data["title"])
+        self.assertEqual(extracted["chapters"], data["chapters"])
+        self.assertEqual(extracted["stops"], data["stops"])
+        self.assertEqual(extracted["total"], data["total"])
+        self.assertEqual(extracted["start_hint"], data["start_hint"])
+        expected = [dict(step, keys=step["keys"].replace("Enter", "回车")) for step in data["steps"]]
+        self.assertEqual(extracted["steps"], expected)
+        stale = [dict(s) for s in source_steps]
+        stale[0]["keys"] = "X → Y"
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            viewer_split.extract_legacy_data(legacy_html(data), stale)
+
+    def test_shared_assets_and_data_serialization(self):
+        css = viewer_shell.shared_css()
+        js = viewer_shell.split_player_js()
+        self.assertIn("--", css)
+        self.assertIn("const data=window.MOTION_LESSON_DATA", js)
+        self.assertIn("schema!==1", js)
+        out = viewer_shell.lesson_data_js({"schema": 1, "title": "</script><x>"})
+        self.assertTrue(out.startswith("window.MOTION_LESSON_DATA="))
+        self.assertNotIn("</script>", out)
+        self.assertIn("\\u003c/script>", out)
+
+    def test_split_cli_builds_pages_layout_without_touching_media_bytes(self):
+        spec = importlib.util.spec_from_file_location("split_viewer_cli", ROOT / "scripts" / "split_viewer.py")
+        cli = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cli)
+        data = lesson_payload()
+        source_steps = [dict(s, keys=s["keys"].replace("回车", "Enter")) for s in data["steps"]]
+        with tempfile.TemporaryDirectory(prefix="split-cli-") as temp:
+            root = Path(temp)
+            media = root / "published"
+            media.mkdir()
+            html = media / "index.html"
+            html.write_text(legacy_html(data), encoding="utf8")
+            (media / "lesson.mp4").write_bytes(b"fake-mp4-bytes")
+            (media / "cover.jpg").write_bytes(b"fake-jpg-bytes")
+            out = root / "site"
+            cli.resolve_course_source = lambda course, version, explicit: (
+                json.dumps({"course": course}).encode(), "test:fixture"
+            )
+            cli.viewer_split.compile_course_steps = lambda source, course_id: {
+                "chapters": data["chapters"], "steps": source_steps,
+            }
+            code = cli.main([
+                "--course", "goblet", "--version", "V3", "--html", str(html),
+                "--media-dir", str(media), "--out", str(out),
+            ])
+            self.assertEqual(code, 0)
+            manifest = json.loads((out / "manifest.json").read_text(encoding="utf8"))
+            self.assertEqual(manifest["external_tools"], {"blender": 0, "ffmpeg": 0})
+            self.assertEqual(manifest["data"]["steps"], 2)
+            self.assertEqual(manifest["data"]["schema"], 1)
+            self.assertEqual(manifest["media"]["lesson.mp4"]["sha256"],
+                             cli.sha256_file(media / "lesson.mp4"))
+            self.assertTrue(manifest["media"]["cover.jpg"]["unchanged"])
+            fp = manifest["player"]["fingerprint"]
+            self.assertTrue((out / "_viewer" / fp / "viewer.css").is_file())
+            self.assertTrue((out / "_viewer" / fp / "player.js").is_file())
+            page = (out / "goblet" / "index.html").read_text(encoding="utf8")
+            self.assertIn(f'../_viewer/{fp}/viewer.css', page)
+            self.assertIn('<script src="lesson.data.js"></script>', page)
+            self.assertNotIn("const geometry=", page)
+            self.assertLess(manifest["page"]["size"], 20000)
+
+
+if __name__ == "__main__":
+    unittest.main()

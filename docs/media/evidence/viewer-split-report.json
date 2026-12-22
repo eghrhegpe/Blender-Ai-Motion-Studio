@@ -1,0 +1,66 @@
+{
+  "1070": {
+    "moves": {
+      "chapters": 5,
+      "rows": 35,
+      "docW": 1070,
+      "vw": 1070,
+      "rowOverflow": 0,
+      "kbdOutside": 0,
+      "hasEnter": false,
+      "hasHuiche": true,
+      "firstHint": "打开添加菜单 → 展开网格 → 选圆环"
+    },
+    "paused_jump": {
+      "paused": true,
+      "current": "挤出到细梗底部",
+      "canvasStep": "9",
+      "progress": "10 / 35"
+    },
+    "playing_jump": {
+      "paused": false,
+      "current": "挤出杯腹下段",
+      "canvasStep": "19",
+      "progress": "20 / 35",
+      "pace": "0"
+    },
+    "pageerrors": []
+  },
+  "390": {
+    "moves": {
+      "chapters": 5,
+      "rows": 35,
+      "docW": 390,
+      "vw": 390,
+      "rowOverflow": 0,
+      "kbdOutside": 0,
+      "hasEnter": false,
+      "hasHuiche": true,
+      "firstHint": "打开添加菜单 → 展开网格 → 选圆环"
+    },
+    "paused_jump": {
+      "paused": true,
+      "current": "挤出到细梗底部",
+      "canvasStep": "9",
+      "progress": "10 / 35"
+    },
+    "playing_jump": {
+      "paused": false,
+      "current": "挤出杯腹下段",
+      "canvasStep": "19",
+      "progress": "20 / 35",
+      "pace": "0"
+    },
+    "pageerrors": []
+  },
+  "incompatible": {
+    "visible": true,
+    "text": "播放器与课程数据不兼容\n\n课程数据版本与当前播放器不兼容（需要 schema=1）。\n\n请刷新页面，或下载离线课程包后打开 index.html。",
+    "headerHidden": true,
+    "headerDisplay": "none",
+    "mainHidden": true,
+    "docW": 1070,
+    "vw": 1070,
+    "pageerrors": []
+  }
+}

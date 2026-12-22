@@ -282,14 +282,15 @@ class PhaseABaselineTests(unittest.TestCase):
             self.assertEqual(course["frames"][0]["frame"], 0)
 
     def test_web_page_consumes_layout_plan_css_and_fingerprint(self):
-        page = (ROOT / "engine" / "page.py").read_text(encoding="utf8")
+        page = (ROOT / "engine" / "page.py").read_text(encoding="utf8") + \
+               (ROOT / "engine" / "viewer_shell.py").read_text(encoding="utf8")
         css = (ROOT / "engine" / "viewer.css").read_text(encoding="utf8")
         for fragment in (
             "render_plan.web_layout_plan()",
             "render_plan.web_layout_css()",
             "data-layout-plan=",
             "data-layout-fingerprint=",
-            '<style id="layout-plan">',
+            r'<style id=\"layout-plan\">',
         ):
             self.assertIn(fragment, page, fragment)
         for stale in (

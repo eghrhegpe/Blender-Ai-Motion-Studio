@@ -3,6 +3,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import json
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,6 +11,7 @@ ENGINE = ROOT / "engine"
 sys.path.insert(0, str(ENGINE))
 import presentation  # noqa: E402
 import theme  # noqa: E402
+import viewer_shell  # noqa: E402
 
 
 class PlayerPreferencesTests(unittest.TestCase):
@@ -17,14 +19,16 @@ class PlayerPreferencesTests(unittest.TestCase):
         self.css = (ENGINE / "viewer.css").read_text(encoding="utf8")
         self.js = (ENGINE / "playback.js").read_text(encoding="utf8")
         self.page = (ENGINE / "page.py").read_text(encoding="utf8")
+        self.shell = (ENGINE / "viewer_shell.py").read_text(encoding="utf8")
         self.share = (ENGINE / "share.py").read_text(encoding="utf8")
 
     def test_page_css_uses_theme_variables_instead_of_duplicate_palette(self):
         for token in ("--bg", "--panel", "--surface", "--primary", "--secondary", "--text",
                       "--accent", "--rule", "--button", "--highlight", "--highlight-text"):
             self.assertIn(f"var({token})", self.css, token)
-        self.assertIn("theme.css_text(THEME)", self.page)
-        self.assertIn("presentation.preferences_css()", self.page)
+        self.assertIn("viewer_shell.shell_css_blocks(THEME)", self.page)
+        self.assertIn("theme.css_text(theme_doc)", self.shell)
+        self.assertIn("presentation.preferences_css()", self.shell)
         # The old hard-coded studio page palette must not linger as literal colors.
         for old in ("#0c1419", "#79e3d1", "#142128", "#1d313a"):
             self.assertNotIn(old, self.css, old)
@@ -37,12 +41,13 @@ class PlayerPreferencesTests(unittest.TestCase):
         self.assertIn("import theme", self.page)
 
     def test_settings_controls_and_size_scale_contract(self):
-        # page.py no longer carries private control markup; it renders the registry helpers.
+        # page.py delegates markup to the shared viewer shell, which renders the registry helpers.
+        self.assertIn("viewer_shell.viewer_document", self.page)
         for call in ("presentation.size_buttons_html()", "presentation.toggle_inputs_html()",
                      "presentation.rate_options_html()", "presentation.preferences_config()"):
-            self.assertIn(call, self.page, call)
+            self.assertIn(call, self.shell, call)
         for ident in ('id="settingsToggle"', 'id="playerSettings"', 'id="settingsClose"'):
-            self.assertIn(ident, self.page, ident)
+            self.assertIn(ident, self.shell, ident)
 
         controls = (presentation.size_buttons_html() + "\n" + presentation.toggle_inputs_html()
                     + "\n" + presentation.rate_options_html())
@@ -122,7 +127,9 @@ class PlayerPreferencesTests(unittest.TestCase):
         # Every persisted key is handled by playback.js.
         for key in config["defaults"]:
             self.assertIn(key, self.js, key)
-        self.assertIn('const PRESENTATION_SPEC="""+json.dumps(presentation.preferences_config()', self.page)
+        runtime = viewer_shell.player_runtime_js(setup_js="", stops_js="[]", total_js="1")
+        self.assertIn("const PRESENTATION_SPEC=" + json.dumps(
+            presentation.preferences_config(), ensure_ascii=False, separators=(",", ":")), runtime)
 
     def test_playback_pacing_defaults_to_continuous_and_has_no_edge_drill_controls(self):
         modes = ("连续播放", "每步暂停", "逐键暂停")
@@ -133,10 +140,10 @@ class PlayerPreferencesTests(unittest.TestCase):
                    "<option value=\"2\">逐键暂停</option>")
         self.assertEqual(presentation.pace_options_html(), options)
         # The main viewer no longer offers edge-click drills or a per-step fallback.
-        self.assertIn("presentation.pace_options_html()", self.page)
-        self.assertIn('aria-label="播放节奏"', self.page)
+        self.assertIn("presentation.pace_options_html()", self.shell)
+        self.assertIn('aria-label="播放节奏"', self.shell)
         for removed in ("选边练习", "practiceJump", 'id="coach"', "<option selected>选边练习</option>"):
-            self.assertNotIn(removed, self.page, removed)
+            self.assertNotIn(removed, self.page + self.shell, removed)
         for removed in ("practiceJump", "drills", "cancelPractice", "displayRound", "answerEdge",
                         "pace.selectedIndex=1", "pace.selectedIndex===3"):
             self.assertNotIn(removed, self.js, removed)

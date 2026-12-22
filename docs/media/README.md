@@ -178,3 +178,6 @@ python tools/verify_learning_layout.py --site-dir build/ia-before --chromium /us
 ## 第六轮连续片段 A/B 教学验证（验证证据）
 
 `evidence/clip-ab-r6-{goblet-extrude,tshirt-collar,skirt-hem}-square-ab.mp4` 是 `python3 tools/semantic_inset_clip_ab.py` 从真实主视频帧只读生成的 3 段连续方形 A/B 对照（每段 4.3–4.4s；左 A / 右 B，2176×1136 30fps H.264 yuv420p + AAC，带常驻标题和操作前/中/后阶段标记），只用于人工评审，不被站点页面引用。`evidence/clip-ab-r6.json` 记录逐帧等价、Goblet 动态操作环连续追踪（84/84 帧在固定裁剪窗内）、显示倍率 vs 主视频像素上采样、零额外 GPU 渲染的逐帧叠加成本与参考墙钟投影。离线对照中输入均为已渲染主视频帧（不含新 GPU 渲染）；脚本不修改生产渲染、分享编码或触发集合。详见 [CLIP-AB-R6.md](../CLIP-AB-R6.md)。
+## 播放器壳与课程数据拆分实验证据
+
+`evidence/viewer-split-{390,1070}-{page,moves}.webp`、`viewer-split-incompatible.webp` 与 `viewer-offline-v3-release-390.webp` 是已发布高脚花器 V3 在拆分播放器实验中的真实 Chromium 截图（390 / 1070px，出招表、不兼容数据错误页、原始离线 Release 独立打开），仅作验收对照，不被站点页面引用。读数与产物记录在 `evidence/viewer-split-report.json`、`evidence/viewer-split-cache.json`、`evidence/viewer-split-manifest.json`；复现命令与指标口径见 [VIEWER-SPLIT.md](../VIEWER-SPLIT.md)。

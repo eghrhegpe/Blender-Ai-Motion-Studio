@@ -87,6 +87,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 
 - `artifacts.index.json`（Pages 产物出口）与 `releases.index.json` 的 `viewer` + `assets` 都经 `play_mirror.inspect_entries` 校验；同一课程按版本号取新，同版本 Pages 产物优先。
 - 页面侧不读取未声明或未校验的本地文件；`artifacts.index.json` 的生产、`course_artifacts.py stage/record`、受控传递分支 `ci-artifacts`、缓存键与回源、Release 资产下载全部由 [RELEASE-CI.md](RELEASE-CI.md) 统一说明。
+- 播放器壳与课程数据分离的最小实验（最新兼容播放器 + 版本化 `lesson.data.js` + 原样媒体，CLI 为 `scripts/split_viewer.py`）见 [VIEWER-SPLIT.md](VIEWER-SPLIT.md)；该路径尚未接入 `site_build.py`，当前生产镜像仍按上述原样 HTML 契约运行。
 
 ## 页面去重与旧入口跳转
 
