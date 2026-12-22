@@ -116,7 +116,10 @@ class BatchWorkflowContractTest(unittest.TestCase):
         self.assertIn("max-parallel: 2", text)
         self.assertIn("uses: ./.github/workflows/course-release.yml", text)
         self.assertIn('dispatch_pages: "false"', text)
-        self.assertEqual(text.count("actions/workflows/pages.yml/dispatches"), 1)
+        self.assertIn("Publish finished courses incrementally", text)
+        self.assertIn("contents/releases.index.json?ref=master", text)
+        self.assertIn("needs.rolling-pages.result != 'success'", text)
+        self.assertEqual(text.count("actions/workflows/pages.yml/dispatches"), 2)
         self.assertNotIn("gh workflow run course-release.yml", text)
 
     def test_reusable_release_can_defer_pages_dispatch_to_batch_coordinator(self):

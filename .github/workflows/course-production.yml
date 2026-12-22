@@ -128,18 +128,115 @@ jobs:
       share: none
       dispatch_pages: "false"
 
+  rolling-pages:
+    name: Publish finished courses incrementally
+    needs: [plan, tag]
+    if: ${{ (github.event_name == 'push' || inputs.execute == true) && needs.plan.outputs.count != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Watch releases.index.json and refresh Pages as courses finish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, time, urllib.request
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          run_id = os.environ["GITHUB_RUN_ID"]
+          token = os.environ["GH_TOKEN"]
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+          }
+
+          def api(path, method="GET", payload=None):
+              data = json.dumps(payload).encode() if payload is not None else None
+              req = urllib.request.Request(
+                  f"https://api.github.com{path}", data=data, method=method, headers=headers
+              )
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  return json.load(resp)
+
+          def release_jobs():
+              jobs = api(f"/repos/{repo}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]
+              return [j for j in jobs if j["name"].startswith("Release ")]
+
+          def active_pages_runs():
+              runs = api(
+                  f"/repos/{repo}/actions/workflows/pages.yml/runs?per_page=20"
+              )["workflow_runs"]
+              return [
+                  r for r in runs
+                  if r["status"] in ("queued", "in_progress", "waiting", "pending")
+              ]
+
+          def manifest_sha():
+              return api(
+                  f"/repos/{repo}/contents/releases.index.json?ref=master"
+              )["sha"]
+
+          def dispatch_pages():
+              api(
+                  f"/repos/{repo}/actions/workflows/pages.yml/dispatches",
+                  method="POST",
+                  payload={"ref": "master"},
+              )
+
+          baseline = manifest_sha()
+          last_dispatched = baseline
+          pending_sha = baseline
+          pending_since = 0.0
+          saw_release_job = False
+          QUARTER = 20
+          SETTLE = 15
+
+          while True:
+              jobs = release_jobs()
+              if jobs:
+                  saw_release_job = True
+              active_release_jobs = [j for j in jobs if j["status"] != "completed"]
+              latest = manifest_sha()
+              now = time.time()
+              if latest != last_dispatched:
+                  if latest != pending_sha:
+                      pending_sha = latest
+                      pending_since = now
+                  if now - pending_since >= SETTLE and not active_pages_runs():
+                      dispatch_pages()
+                      print(f"dispatched Pages for manifest {latest}", flush=True)
+                      last_dispatched = latest
+              if saw_release_job and not active_release_jobs:
+                  # Final sync: wait for an in-flight build, then publish the newest manifest once.
+                  latest = manifest_sha()
+                  while latest != last_dispatched:
+                      while active_pages_runs():
+                          time.sleep(10)
+                      dispatch_pages()
+                      print(f"final Pages dispatch for manifest {latest}", flush=True)
+                      last_dispatched = latest
+                      latest = manifest_sha()
+                  print("all Release jobs completed; incremental Pages publisher exiting", flush=True)
+                  break
+              time.sleep(QUARTER if saw_release_job else 10)
+          PY
+
   refresh-pages:
-    name: Refresh Pages once after batch
-    needs: [plan, tag, release]
-    if: ${{ always() && (github.event_name == 'push' || inputs.execute == true) && needs.plan.outputs.count != '0' }}
+    name: Ensure Pages after batch fallback
+    needs: [plan, tag, release, rolling-pages]
+    if: ${{ always() && (github.event_name == 'push' || inputs.execute == true) && needs.plan.outputs.count != '0' && needs.rolling-pages.result != 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Dispatch Pages rebuild once
+      - name: Dispatch Pages rebuild fallback
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/dispatches" -f ref=master
-          echo "dispatched pages.yml once after batch"
+          echo "dispatched pages.yml fallback after batch"
