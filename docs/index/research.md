@@ -1,0 +1,28 @@
+# 文档索引 · 实验与研究
+
+[项目首页](../../README.md) · [文档索引总表](../INDEX.md)
+
+零规则各轮实验、表达性审计、课程变体与专题研究记录；均为阶段性证据。
+
+| 文档 | 状态 | 职责 |
+| --- | --- | --- |
+| [NOVEL-DEFECT-BENCH.md](../NOVEL-DEFECT-BENCH.md) | 当前事实源 | 未见过结构缺陷基线：现有验收层对未登记缺陷族的真实 Blender 拦截/存活矩阵与盲区 |
+| [zero-rule-experiment.md](../zero-rule-experiment.md) | 当前事实源 | 零规则课程影子语义实验：chair / desk / nightstand 的盲测缺陷、合法变体误报、零声明覆盖率与 PCHIP 边界 |
+| [zero-rule-stress.md](../zero-rule-stress.md) | 当前事实源 | 零规则通用语义压力实验：几何/表示不变性、反事实连续变化与不确定性边界 |
+| [zero-rule-topology-stress.md](../zero-rule-topology-stress.md) | 当前事实源 | 零规则第三轮压力实验：实体关系（接触/浅穿透/深嵌入/间隙）、非凸壁厚与结构角色 |
+| [zero-rule-perf.md](../zero-rule-perf.md) | 当前事实源 | 零规则检测器统一性能基准：模型数、冷/热缓存、P50/P95 与成本分解 |
+| [zero-rule-round4-stress.md](../zero-rule-round4-stress.md) | 当前事实源 | 零规则第四轮盲区与反事实压力实验：完全包含/尺度稳定、开放与非流形壁厚覆盖、装配反事实与跨模型盲测 |
+| [COUNTERFACTUAL-R5.md](../COUNTERFACTUAL-R5.md) | 实验记录 | 第五轮 Semantic Detail Inset 细节表达反事实对照：高倍率 vs 1-ring 上下文的真实帧、几何 proxy 与四维教学评价初判 |
+| [CLIP-AB-R6.md](../CLIP-AB-R6.md) | 实验记录 | 第六轮连续片段 A/B 教学验证：三案例 4.3–4.4s 并排视频、逐帧等价/连续追踪、显示上采样与原生细节区分及零额外 GPU 渲染成本投影 |
+| [INSET-PROD-PREVIEW-R7.md](../INSET-PROD-PREVIEW-R7.md) | 实验记录（2026-12-22） | 第七轮 add_inset 单步生产预览原型：编码前真实布局/操作卡预检、面板外生产一致性与第六轮参考像素差异、零额外 GPU 渲染的边际成本投影；默认生产路径未改 |
+| [INSET-COURSE-PREVIEW-R8.md](../INSET-COURSE-PREVIEW-R8.md) | 实验记录（2026-12-22） | 第八轮 Goblet 全课程 opt-in add_inset 方形分享预览：35 步/2931 帧批量编码、未触发步骤字节一致、面板外 323/323 一致、同轮墙钟 +1.294%；默认生产路径未改 |
+| [INSET-PREVIEW-PACKAGE-R9.md](../INSET-PREVIEW-PACKAGE-R9.md) | 实验记录（2026-12-22） | 第九轮 Goblet opt-in add_inset 可播放预览包与清单：35 条分步 + full.mp4 + manifest/使用说明，非空目录拒绝覆盖；默认生产路径未改 |
+| [zero-rule-identity-stress.md](../zero-rule-identity-stress.md) | 当前事实源 | 零规则第五轮结构身份与角色不变性实验：连通分量对象组织不变性、角色稳定性、四态适用范围、薄壳测量边界与最坏模型 P95 |
+| [zero-rule-geometry-identity-stress.md](../zero-rule-geometry-identity-stress.md) | 当前事实源 | 零规则第六轮几何结构身份反事实实验：焊接/布尔并集角色丢失、拓扑表示不变性、整体旋转/重力/悬挂/倾斜支撑、碎片与微小间隙容差带 |
+| [zero-rule-structure-fix-stress.md](../zero-rule-structure-fix-stress.md) | 当前事实源 | 零规则第七轮结构不变性修复：精确接触图消除旋转 AABB 假邻接、复合承载面簇总面积选择、54 姿态扫描与剩余边界 |
+| [zero-rule-unseen-model-audit.md](../zero-rule-unseen-model-audit.md) | 当前事实源 | 零规则第八轮未见模型盲测：cable-tray / dual-axis-lamp / folding-stand 的结构检查适用边界，9 个结构性 fail 改为 not_applicable |
+| [zero-rule-dual-frame-stress.md](../zero-rule-dual-frame-stress.md) | 当前事实源 | 零规则第九轮双帧语义：体坐标固有结构 vs 重力承载分别报告，18 例固有保持、12 倾斜例两帧角色全部不同 |
+| [zero-rule-overhead-attachment-stress.md](../zero-rule-overhead-attachment-stress.md) | 当前事实源 | 零规则第十轮上方附着链关系：`overhead_attachment` 补充结构检查覆盖四态，不改写原四个下方支撑结构结论 |
+| [zero-rule-internal-structure-probe.md](../zero-rule-internal-structure-probe.md) | 当前事实源 | 零规则第十一轮独立研究原型：单一焊接/并集网格内的体素区间分区、结构角色、接触关系与三角面见证；未接入正式判定 |
+| [zero-rule-geometry-representation-study.md](../zero-rule-geometry-representation-study.md) | 当前事实源 | 零规则第十二轮独立几何表示研究：身体坐标系任意旋转、薄壳表面采样、8连通曲面分区与多证据账本、负向盲测；未接入正式判定 |
+| [zero-rule-structure-stability-study.md](../zero-rule-structure-stability-study.md) | 当前事实源 | 零规则第十三轮结构身份稳定性研究：跨分辨率一致率 S、区域→组件聚合（保留见证）、曲面承载几何证据且不抢判角色；未接入正式判定 |

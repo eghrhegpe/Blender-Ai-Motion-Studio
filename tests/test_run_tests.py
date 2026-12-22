@@ -48,6 +48,36 @@ class RunnerTests(unittest.TestCase):
             code = run_tests.main()
         return code, calls, out.getvalue()
 
+    def test_domain_rules_auto_discovered_from_parts_in_filename_order(self):
+        from test_plan import load_domain_rules
+        with tempfile.TemporaryDirectory() as tmp:
+            parts = Path(tmp)
+            (parts / "20_late.py").write_text(
+                "DOMAIN_RULES = (('late', ('engine/late.py',), ('unit tests',)),)\n")
+            (parts / "10_early.py").write_text(
+                "DOMAIN_RULES = (('early', ('engine/early.py',), ('test_docs.py',)),)\n")
+            (parts / "_helper.py").write_text("DOMAIN_RULES = (('ignored', ('engine/x.py',), None),)\n")
+            rules = load_domain_rules(parts_dir=parts)
+            self.assertEqual([rule[0] for rule in rules], ["early", "late"])
+            self.assertEqual(rules[0], ("early", ("engine/early.py",), ("test_docs.py",)))
+
+    def test_domain_plan_rejects_duplicates_and_shadowed_paths(self):
+        from test_plan import load_domain_rules
+        with tempfile.TemporaryDirectory() as tmp:
+            parts = Path(tmp)
+            (parts / "10_same.py").write_text(
+                "DOMAIN_RULES = (('same', ('engine/shared.py',), ('unit tests',)),)\n"
+                "DOMAIN_RULES += (('wide', ('engine/*.py',), None),)\n")
+            (parts / "20_more.py").write_text(
+                "DOMAIN_RULES = (('same', ('engine/shared.py',), ('unit tests',)),)\n"
+                "DOMAIN_RULES += (('narrow', ('engine/viewer.py',), ('unit tests',)),)\n")
+            with self.assertRaises(ValueError) as caught:
+                load_domain_rules(parts_dir=parts)
+            message = str(caught.exception)
+            self.assertIn("duplicate change domain 'same'", message)
+            self.assertIn("duplicate path pattern 'engine/shared.py'", message)
+            self.assertIn("is shadowed by 'engine/*.py'", message)
+
     def test_native_failure_keeps_other_suites_visible_and_fails(self):
         rc, calls, out = self.exercise(("--keep-going", "--browser", "--full", "--share", "--research"),
                                         {"test_native_replay.py"})
