@@ -6,7 +6,8 @@
   "mode": "shadow",
   "analyzer_sources": [
     "engine/zero_rule_l1.py",
-    "engine/zero_rule_l2.py"
+    "engine/zero_rule_l2.py",
+    "engine/zero_rule_solid.py"
   ],
   "metrics": {
     "legacy_regression": {
@@ -54,13 +55,14 @@
       "rate": 0.0
     },
     "zero_declaration_coverage": {
-      "covered_pairs": 18,
-      "total_pairs": 18,
+      "covered_pairs": 21,
+      "total_pairs": 21,
       "rate": 1.0,
       "by_course": {
         "chair": {
           "base_geometry_health": true,
           "local_thickness": true,
+          "local_wall_thickness": true,
           "bearing_surface": true,
           "support_structure": true,
           "part_connection": true,
@@ -69,6 +71,7 @@
         "desk": {
           "base_geometry_health": true,
           "local_thickness": true,
+          "local_wall_thickness": true,
           "bearing_surface": true,
           "support_structure": true,
           "part_connection": true,
@@ -77,6 +80,7 @@
         "nightstand": {
           "base_geometry_health": true,
           "local_thickness": true,
+          "local_wall_thickness": true,
           "bearing_surface": true,
           "support_structure": true,
           "part_connection": true,
@@ -90,6 +94,7 @@
       "by_relation_course_count": {
         "base_geometry_health": 3,
         "local_thickness": 3,
+        "local_wall_thickness": 3,
         "bearing_surface": 3,
         "support_structure": 3,
         "part_connection": 3,
@@ -98,6 +103,7 @@
       "relation_transfer_rate": {
         "base_geometry_health": 1.0,
         "local_thickness": 1.0,
+        "local_wall_thickness": 1.0,
         "bearing_surface": 1.0,
         "support_structure": 1.0,
         "part_connection": 1.0,
@@ -106,17 +112,13 @@
       "average": 1.0,
       "course_specific_branches": 0,
       "forbidden_tokens_found": []
-    },
-    "runtime_ms_per_model": {
-      "mean": 9.4482,
-      "max": 15.5794,
-      "models": 15
     }
   },
   "detector_source_audit": {
     "files": [
       "engine/zero_rule_l1.py",
-      "engine/zero_rule_l2.py"
+      "engine/zero_rule_l2.py",
+      "engine/zero_rule_solid.py"
     ],
     "forbidden_tokens": [
       "chair",
@@ -219,6 +221,64 @@
           "parts": ""
         },
         {
+          "code": "local_wall_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.72,
+          "uncertainty": [
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+            "open sheets without opposite hits are left unmeasured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_ratio": 0.07054,
+            "min_part": "part_1",
+            "threshold": 0.015,
+            "margin_ratio": 4.70233,
+            "risk_score": 0.0,
+            "parts": [
+              {
+                "part": "part_1",
+                "wall_ratio": 0.07054,
+                "wall_p10_m": 0.2,
+                "samples": 12
+              },
+              {
+                "part": "part_2",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.2,
+                "samples": 9
+              },
+              {
+                "part": "part_3",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.2,
+                "samples": 9
+              },
+              {
+                "part": "part_4",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.2,
+                "samples": 9
+              },
+              {
+                "part": "part_5",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.2,
+                "samples": 9
+              },
+              {
+                "part": "part_6",
+                "wall_ratio": 0.08541,
+                "wall_p10_m": 0.2,
+                "samples": 12
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
           "code": "bearing_surface",
           "mode": "shadow",
           "blocking": false,
@@ -248,7 +308,7 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_1",
@@ -260,21 +320,33 @@
             "supports": [
               {
                 "part": "part_2",
+                "members": [
+                  "part_2"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 1.0
               },
               {
                 "part": "part_3",
+                "members": [
+                  "part_3"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 1.0
               },
               {
                 "part": "part_4",
+                "members": [
+                  "part_4"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 1.0
               },
               {
                 "part": "part_5",
+                "members": [
+                  "part_5"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 1.0
               }
@@ -289,7 +361,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support height extents only; does not inspect local foot faces"
+            "checks support assembly bottom heights only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": -0.0,
@@ -311,7 +383,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
+            "exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
+            "far gaps may be intentional decorative clearance; intent is not inferred"
           ],
           "evidence": {
             "bearing": "part_1",
@@ -322,48 +395,139 @@
             "gaps": [
               {
                 "support": "part_2",
+                "support_members": [
+                  "part_2"
+                ],
+                "nearest_member": "part_2",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.014208,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_3",
+                "support_members": [
+                  "part_3"
+                ],
+                "nearest_member": "part_3",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.014208,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_4",
+                "support_members": [
+                  "part_4"
+                ],
+                "nearest_member": "part_4",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.014208,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_5",
+                "support_members": [
+                  "part_5"
+                ],
+                "nearest_member": "part_5",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.014208,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               }
             ],
             "disconnected_supports": [],
+            "deep_embedding_supports": [],
+            "shallow_penetration_supports": [],
+            "near_gap_threshold": 0.142077,
             "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 13.492,
+      "elapsed_ms": 12.5926,
       "false_positive": false
     },
     {
@@ -376,9 +540,8 @@
           "桌面"
         ],
         "support_structure": [
-          "右侧柜体",
-          "左前桌腿",
-          "左后桌腿"
+          "part_1+part_2+part_3+part_4+part_6+part_7",
+          "左前桌腿"
         ]
       },
       "suggestions": [
@@ -460,6 +623,76 @@
           "parts": ""
         },
         {
+          "code": "local_wall_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.72,
+          "uncertainty": [
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+            "open sheets without opposite hits are left unmeasured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_ratio": 0.02258,
+            "min_part": "part_8",
+            "threshold": 0.015,
+            "margin_ratio": 1.50507,
+            "risk_score": 0.0,
+            "parts": [
+              {
+                "part": "part_1",
+                "wall_ratio": 0.02768,
+                "wall_p10_m": 0.03,
+                "samples": 11
+              },
+              {
+                "part": "part_2",
+                "wall_ratio": 0.02604,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_3",
+                "wall_ratio": 0.02604,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_4",
+                "wall_ratio": 0.02604,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_5",
+                "wall_ratio": 0.08276,
+                "wall_p10_m": 0.06,
+                "samples": 9
+              },
+              {
+                "part": "part_6",
+                "wall_ratio": 0.08276,
+                "wall_p10_m": 0.06,
+                "samples": 9
+              },
+              {
+                "part": "part_7",
+                "wall_ratio": 0.02899,
+                "wall_p10_m": 0.03,
+                "samples": 9
+              },
+              {
+                "part": "part_8",
+                "wall_ratio": 0.02258,
+                "wall_p10_m": 0.04,
+                "samples": 10
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
           "code": "bearing_surface",
           "mode": "shadow",
           "blocking": false,
@@ -489,7 +722,7 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_8",
@@ -500,23 +733,29 @@
             "ground_tolerance": 0.0152,
             "supports": [
               {
-                "part": "part_1",
+                "part": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "members": [
+                  "part_1",
+                  "part_2",
+                  "part_3",
+                  "part_4",
+                  "part_6",
+                  "part_7"
+                ],
                 "bottom_z": 0.0,
                 "top_z": 0.72
               },
               {
                 "part": "part_5",
-                "bottom_z": 0.0,
-                "top_z": 0.72
-              },
-              {
-                "part": "part_6",
+                "members": [
+                  "part_5"
+                ],
                 "bottom_z": 0.0,
                 "top_z": 0.72
               }
             ]
           },
-          "parts": "part_1,part_5,part_6"
+          "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         },
         {
           "code": "grounding",
@@ -525,16 +764,15 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support height extents only; does not inspect local foot faces"
+            "checks support assembly bottom heights only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.0152,
             "max_bottom_deviation": 0.0,
             "supports": [
-              "part_1",
-              "part_5",
-              "part_6"
+              "part_1+part_2+part_3+part_4+part_6+part_7",
+              "part_5"
             ]
           },
           "parts": ""
@@ -546,7 +784,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
+            "exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
+            "far gaps may be intentional decorative clearance; intent is not inferred"
           ],
           "evidence": {
             "bearing": "part_8",
@@ -556,40 +795,83 @@
             "contact_tolerance": 0.017723,
             "gaps": [
               {
-                "support": "part_1",
+                "support": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "support_members": [
+                  "part_1",
+                  "part_2",
+                  "part_3",
+                  "part_4",
+                  "part_6",
+                  "part_7"
+                ],
+                "nearest_member": "part_1",
+                "nearest_bearing": "part_8",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_8",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.008861,
+                  "crossing": false,
+                  "crossing_pairs_tested": 450,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_5",
+                "support_members": [
+                  "part_5"
+                ],
+                "nearest_member": "part_5",
+                "nearest_bearing": "part_8",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_8",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
-              },
-              {
-                "support": "part_6",
-                "gap_m": 0.0,
-                "method": "triangle_bvh",
-                "nearest_bearing": "part_8",
-                "gap_ratio": 0.0,
-                "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.008861,
+                  "crossing": false,
+                  "crossing_pairs_tested": 216,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               }
             ],
             "disconnected_supports": [],
+            "deep_embedding_supports": [],
+            "shallow_penetration_supports": [],
+            "near_gap_threshold": 0.088613,
             "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 9.7694,
+      "elapsed_ms": 11.0879,
       "false_positive": false
     },
     {
@@ -602,7 +884,7 @@
           "顶板"
         ],
         "support_structure": [
-          "柜体"
+          "part_1+part_2+part_3"
         ]
       },
       "suggestions": [
@@ -657,6 +939,52 @@
           "parts": ""
         },
         {
+          "code": "local_wall_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.72,
+          "uncertainty": [
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+            "open sheets without opposite hits are left unmeasured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_ratio": 0.03525,
+            "min_part": "part_2",
+            "threshold": 0.015,
+            "margin_ratio": 2.34993,
+            "risk_score": 0.0,
+            "parts": [
+              {
+                "part": "part_1",
+                "wall_ratio": 0.03861,
+                "wall_p10_m": 0.03,
+                "samples": 11
+              },
+              {
+                "part": "part_2",
+                "wall_ratio": 0.03525,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_3",
+                "wall_ratio": 0.03525,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_4",
+                "wall_ratio": 0.06131,
+                "wall_p10_m": 0.04,
+                "samples": 10
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
           "code": "bearing_surface",
           "mode": "shadow",
           "blocking": false,
@@ -686,7 +1014,7 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_4",
@@ -697,13 +1025,18 @@
             "ground_tolerance": 0.0108,
             "supports": [
               {
-                "part": "part_1",
+                "part": "part_1+part_2+part_3",
+                "members": [
+                  "part_1",
+                  "part_2",
+                  "part_3"
+                ],
                 "bottom_z": 0.0,
                 "top_z": 0.5
               }
             ]
           },
-          "parts": "part_1"
+          "parts": "part_1+part_2+part_3"
         },
         {
           "code": "grounding",
@@ -712,14 +1045,14 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support height extents only; does not inspect local foot faces"
+            "checks support assembly bottom heights only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.0108,
             "max_bottom_deviation": 0.0,
             "supports": [
-              "part_1"
+              "part_1+part_2+part_3"
             ]
           },
           "parts": ""
@@ -731,7 +1064,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
+            "exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
+            "far gaps may be intentional decorative clearance; intent is not inferred"
           ],
           "evidence": {
             "bearing": "part_4",
@@ -741,22 +1075,49 @@
             "contact_tolerance": 0.007847,
             "gaps": [
               {
-                "support": "part_1",
+                "support": "part_1+part_2+part_3",
+                "support_members": [
+                  "part_1",
+                  "part_2",
+                  "part_3"
+                ],
+                "nearest_member": "part_1",
+                "nearest_bearing": "part_4",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_4",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.003924,
+                  "crossing": false,
+                  "crossing_pairs_tested": 450,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               }
             ],
             "disconnected_supports": [],
+            "deep_embedding_supports": [],
+            "shallow_penetration_supports": [],
+            "near_gap_threshold": 0.039237,
             "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 3.1634,
+      "elapsed_ms": 5.5834,
       "false_positive": false
     }
   ],
@@ -844,6 +1205,64 @@
           "parts": ""
         },
         {
+          "code": "local_wall_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.72,
+          "uncertainty": [
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+            "open sheets without opposite hits are left unmeasured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_ratio": 0.06656,
+            "min_part": "part_1",
+            "threshold": 0.015,
+            "margin_ratio": 4.43733,
+            "risk_score": 0.0,
+            "parts": [
+              {
+                "part": "part_1",
+                "wall_ratio": 0.06656,
+                "wall_p10_m": 0.2,
+                "samples": 12
+              },
+              {
+                "part": "part_2",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.2,
+                "samples": 9
+              },
+              {
+                "part": "part_3",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.2,
+                "samples": 9
+              },
+              {
+                "part": "part_4",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.2,
+                "samples": 9
+              },
+              {
+                "part": "part_5",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.2,
+                "samples": 9
+              },
+              {
+                "part": "part_6",
+                "wall_ratio": 0.08541,
+                "wall_p10_m": 0.2,
+                "samples": 12
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
           "code": "bearing_surface",
           "mode": "shadow",
           "blocking": false,
@@ -873,7 +1292,7 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_1",
@@ -885,21 +1304,33 @@
             "supports": [
               {
                 "part": "part_2",
+                "members": [
+                  "part_2"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 1.0
               },
               {
                 "part": "part_3",
+                "members": [
+                  "part_3"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 1.0
               },
               {
                 "part": "part_4",
+                "members": [
+                  "part_4"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 1.0
               },
               {
                 "part": "part_5",
+                "members": [
+                  "part_5"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 1.0
               }
@@ -914,7 +1345,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support height extents only; does not inspect local foot faces"
+            "checks support assembly bottom heights only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": -0.0,
@@ -936,7 +1367,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
+            "exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
+            "far gaps may be intentional decorative clearance; intent is not inferred"
           ],
           "evidence": {
             "bearing": "part_1",
@@ -947,48 +1379,139 @@
             "gaps": [
               {
                 "support": "part_2",
+                "support_members": [
+                  "part_2"
+                ],
+                "nearest_member": "part_2",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.015053,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_3",
+                "support_members": [
+                  "part_3"
+                ],
+                "nearest_member": "part_3",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.015053,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_4",
+                "support_members": [
+                  "part_4"
+                ],
+                "nearest_member": "part_4",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.015053,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_5",
+                "support_members": [
+                  "part_5"
+                ],
+                "nearest_member": "part_5",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.015053,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               }
             ],
             "disconnected_supports": [],
+            "deep_embedding_supports": [],
+            "shallow_penetration_supports": [],
+            "near_gap_threshold": 0.150526,
             "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 15.2978,
+      "elapsed_ms": 12.1926,
       "false_positive": false
     },
     {
@@ -1073,6 +1596,64 @@
           "parts": ""
         },
         {
+          "code": "local_wall_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.72,
+          "uncertainty": [
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+            "open sheets without opposite hits are left unmeasured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_ratio": 0.07054,
+            "min_part": "part_1",
+            "threshold": 0.015,
+            "margin_ratio": 4.70233,
+            "risk_score": 0.0,
+            "parts": [
+              {
+                "part": "part_1",
+                "wall_ratio": 0.07054,
+                "wall_p10_m": 0.18,
+                "samples": 12
+              },
+              {
+                "part": "part_2",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.18,
+                "samples": 9
+              },
+              {
+                "part": "part_3",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.18,
+                "samples": 9
+              },
+              {
+                "part": "part_4",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.18,
+                "samples": 9
+              },
+              {
+                "part": "part_5",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.18,
+                "samples": 9
+              },
+              {
+                "part": "part_6",
+                "wall_ratio": 0.08541,
+                "wall_p10_m": 0.18,
+                "samples": 12
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
           "code": "bearing_surface",
           "mode": "shadow",
           "blocking": false,
@@ -1102,7 +1683,7 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_1",
@@ -1114,21 +1695,33 @@
             "supports": [
               {
                 "part": "part_2",
+                "members": [
+                  "part_2"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 0.9
               },
               {
                 "part": "part_3",
+                "members": [
+                  "part_3"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 0.9
               },
               {
                 "part": "part_4",
+                "members": [
+                  "part_4"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 0.9
               },
               {
                 "part": "part_5",
+                "members": [
+                  "part_5"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 0.9
               }
@@ -1143,7 +1736,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support height extents only; does not inspect local foot faces"
+            "checks support assembly bottom heights only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": -0.0,
@@ -1165,7 +1758,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
+            "exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
+            "far gaps may be intentional decorative clearance; intent is not inferred"
           ],
           "evidence": {
             "bearing": "part_1",
@@ -1176,48 +1770,139 @@
             "gaps": [
               {
                 "support": "part_2",
+                "support_members": [
+                  "part_2"
+                ],
+                "nearest_member": "part_2",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.012787,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_3",
+                "support_members": [
+                  "part_3"
+                ],
+                "nearest_member": "part_3",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.012787,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_4",
+                "support_members": [
+                  "part_4"
+                ],
+                "nearest_member": "part_4",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.012787,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_5",
+                "support_members": [
+                  "part_5"
+                ],
+                "nearest_member": "part_5",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.012787,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               }
             ],
             "disconnected_supports": [],
+            "deep_embedding_supports": [],
+            "shallow_penetration_supports": [],
+            "near_gap_threshold": 0.12787,
             "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 13.1861,
+      "elapsed_ms": 12.2567,
       "false_positive": false
     },
     {
@@ -1236,9 +1921,8 @@
           "桌面"
         ],
         "support_structure": [
-          "右侧柜体",
-          "左前桌腿",
-          "左后桌腿"
+          "part_1+part_2+part_3+part_4+part_6+part_7",
+          "左前桌腿"
         ]
       },
       "suggestions": [
@@ -1320,6 +2004,76 @@
           "parts": ""
         },
         {
+          "code": "local_wall_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.72,
+          "uncertainty": [
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+            "open sheets without opposite hits are left unmeasured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_ratio": 0.0213,
+            "min_part": "part_8",
+            "threshold": 0.015,
+            "margin_ratio": 1.41993,
+            "risk_score": 0.0,
+            "parts": [
+              {
+                "part": "part_1",
+                "wall_ratio": 0.02768,
+                "wall_p10_m": 0.03,
+                "samples": 11
+              },
+              {
+                "part": "part_2",
+                "wall_ratio": 0.02604,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_3",
+                "wall_ratio": 0.02604,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_4",
+                "wall_ratio": 0.02604,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_5",
+                "wall_ratio": 0.08276,
+                "wall_p10_m": 0.06,
+                "samples": 9
+              },
+              {
+                "part": "part_6",
+                "wall_ratio": 0.08276,
+                "wall_p10_m": 0.06,
+                "samples": 9
+              },
+              {
+                "part": "part_7",
+                "wall_ratio": 0.02899,
+                "wall_p10_m": 0.03,
+                "samples": 9
+              },
+              {
+                "part": "part_8",
+                "wall_ratio": 0.0213,
+                "wall_p10_m": 0.04,
+                "samples": 10
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
           "code": "bearing_surface",
           "mode": "shadow",
           "blocking": false,
@@ -1349,7 +2103,7 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_8",
@@ -1360,23 +2114,29 @@
             "ground_tolerance": 0.0152,
             "supports": [
               {
-                "part": "part_1",
+                "part": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "members": [
+                  "part_1",
+                  "part_2",
+                  "part_3",
+                  "part_4",
+                  "part_6",
+                  "part_7"
+                ],
                 "bottom_z": 0.0,
                 "top_z": 0.72
               },
               {
                 "part": "part_5",
-                "bottom_z": 0.0,
-                "top_z": 0.72
-              },
-              {
-                "part": "part_6",
+                "members": [
+                  "part_5"
+                ],
                 "bottom_z": 0.0,
                 "top_z": 0.72
               }
             ]
           },
-          "parts": "part_1,part_5,part_6"
+          "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         },
         {
           "code": "grounding",
@@ -1385,16 +2145,15 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support height extents only; does not inspect local foot faces"
+            "checks support assembly bottom heights only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.0152,
             "max_bottom_deviation": 0.0,
             "supports": [
-              "part_1",
-              "part_5",
-              "part_6"
+              "part_1+part_2+part_3+part_4+part_6+part_7",
+              "part_5"
             ]
           },
           "parts": ""
@@ -1406,7 +2165,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
+            "exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
+            "far gaps may be intentional decorative clearance; intent is not inferred"
           ],
           "evidence": {
             "bearing": "part_8",
@@ -1416,40 +2176,83 @@
             "contact_tolerance": 0.018785,
             "gaps": [
               {
-                "support": "part_1",
+                "support": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "support_members": [
+                  "part_1",
+                  "part_2",
+                  "part_3",
+                  "part_4",
+                  "part_6",
+                  "part_7"
+                ],
+                "nearest_member": "part_1",
+                "nearest_bearing": "part_8",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_8",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.009392,
+                  "crossing": false,
+                  "crossing_pairs_tested": 450,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_5",
+                "support_members": [
+                  "part_5"
+                ],
+                "nearest_member": "part_5",
+                "nearest_bearing": "part_8",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_8",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
-              },
-              {
-                "support": "part_6",
-                "gap_m": 0.0,
-                "method": "triangle_bvh",
-                "nearest_bearing": "part_8",
-                "gap_ratio": 0.0,
-                "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.009392,
+                  "crossing": false,
+                  "crossing_pairs_tested": 216,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               }
             ],
             "disconnected_supports": [],
+            "deep_embedding_supports": [],
+            "shallow_penetration_supports": [],
+            "near_gap_threshold": 0.093924,
             "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 10.7281,
+      "elapsed_ms": 11.1978,
       "false_positive": false
     },
     {
@@ -1467,9 +2270,8 @@
           "桌面"
         ],
         "support_structure": [
-          "右侧柜体",
-          "左前桌腿",
-          "左后桌腿"
+          "part_1+part_2+part_3+part_4+part_6+part_7",
+          "左前桌腿"
         ]
       },
       "suggestions": [
@@ -1551,6 +2353,76 @@
           "parts": ""
         },
         {
+          "code": "local_wall_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.72,
+          "uncertainty": [
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+            "open sheets without opposite hits are left unmeasured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_ratio": 0.02258,
+            "min_part": "part_8",
+            "threshold": 0.015,
+            "margin_ratio": 1.50507,
+            "risk_score": 0.0,
+            "parts": [
+              {
+                "part": "part_1",
+                "wall_ratio": 0.02768,
+                "wall_p10_m": 0.027,
+                "samples": 11
+              },
+              {
+                "part": "part_2",
+                "wall_ratio": 0.02604,
+                "wall_p10_m": 0.018,
+                "samples": 12
+              },
+              {
+                "part": "part_3",
+                "wall_ratio": 0.02604,
+                "wall_p10_m": 0.018,
+                "samples": 12
+              },
+              {
+                "part": "part_4",
+                "wall_ratio": 0.02604,
+                "wall_p10_m": 0.018,
+                "samples": 12
+              },
+              {
+                "part": "part_5",
+                "wall_ratio": 0.08276,
+                "wall_p10_m": 0.054,
+                "samples": 9
+              },
+              {
+                "part": "part_6",
+                "wall_ratio": 0.08276,
+                "wall_p10_m": 0.054,
+                "samples": 9
+              },
+              {
+                "part": "part_7",
+                "wall_ratio": 0.02899,
+                "wall_p10_m": 0.027,
+                "samples": 9
+              },
+              {
+                "part": "part_8",
+                "wall_ratio": 0.02258,
+                "wall_p10_m": 0.036,
+                "samples": 10
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
           "code": "bearing_surface",
           "mode": "shadow",
           "blocking": false,
@@ -1580,7 +2452,7 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_8",
@@ -1591,23 +2463,29 @@
             "ground_tolerance": 0.01368,
             "supports": [
               {
-                "part": "part_1",
+                "part": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "members": [
+                  "part_1",
+                  "part_2",
+                  "part_3",
+                  "part_4",
+                  "part_6",
+                  "part_7"
+                ],
                 "bottom_z": 0.0,
                 "top_z": 0.648
               },
               {
                 "part": "part_5",
-                "bottom_z": 0.0,
-                "top_z": 0.648
-              },
-              {
-                "part": "part_6",
+                "members": [
+                  "part_5"
+                ],
                 "bottom_z": 0.0,
                 "top_z": 0.648
               }
             ]
           },
-          "parts": "part_1,part_5,part_6"
+          "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         },
         {
           "code": "grounding",
@@ -1616,16 +2494,15 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support height extents only; does not inspect local foot faces"
+            "checks support assembly bottom heights only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.01368,
             "max_bottom_deviation": 0.0,
             "supports": [
-              "part_1",
-              "part_5",
-              "part_6"
+              "part_1+part_2+part_3+part_4+part_6+part_7",
+              "part_5"
             ]
           },
           "parts": ""
@@ -1637,7 +2514,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
+            "exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
+            "far gaps may be intentional decorative clearance; intent is not inferred"
           ],
           "evidence": {
             "bearing": "part_8",
@@ -1647,40 +2525,83 @@
             "contact_tolerance": 0.01595,
             "gaps": [
               {
-                "support": "part_1",
+                "support": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "support_members": [
+                  "part_1",
+                  "part_2",
+                  "part_3",
+                  "part_4",
+                  "part_6",
+                  "part_7"
+                ],
+                "nearest_member": "part_1",
+                "nearest_bearing": "part_8",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_8",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.007975,
+                  "crossing": false,
+                  "crossing_pairs_tested": 450,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_5",
+                "support_members": [
+                  "part_5"
+                ],
+                "nearest_member": "part_5",
+                "nearest_bearing": "part_8",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_8",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
-              },
-              {
-                "support": "part_6",
-                "gap_m": 0.0,
-                "method": "triangle_bvh",
-                "nearest_bearing": "part_8",
-                "gap_ratio": 0.0,
-                "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.007975,
+                  "crossing": false,
+                  "crossing_pairs_tested": 216,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               }
             ],
             "disconnected_supports": [],
+            "deep_embedding_supports": [],
+            "shallow_penetration_supports": [],
+            "near_gap_threshold": 0.079752,
             "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 9.8129,
+      "elapsed_ms": 11.1304,
       "false_positive": false
     },
     {
@@ -1699,7 +2620,7 @@
           "顶板"
         ],
         "support_structure": [
-          "柜体"
+          "part_1+part_2+part_3"
         ]
       },
       "suggestions": [
@@ -1754,6 +2675,52 @@
           "parts": ""
         },
         {
+          "code": "local_wall_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.72,
+          "uncertainty": [
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+            "open sheets without opposite hits are left unmeasured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_ratio": 0.03525,
+            "min_part": "part_2",
+            "threshold": 0.015,
+            "margin_ratio": 2.34993,
+            "risk_score": 0.0,
+            "parts": [
+              {
+                "part": "part_1",
+                "wall_ratio": 0.03861,
+                "wall_p10_m": 0.03,
+                "samples": 11
+              },
+              {
+                "part": "part_2",
+                "wall_ratio": 0.03525,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_3",
+                "wall_ratio": 0.03525,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_4",
+                "wall_ratio": 0.05679,
+                "wall_p10_m": 0.04,
+                "samples": 10
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
           "code": "bearing_surface",
           "mode": "shadow",
           "blocking": false,
@@ -1783,7 +2750,7 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_4",
@@ -1794,13 +2761,18 @@
             "ground_tolerance": 0.0108,
             "supports": [
               {
-                "part": "part_1",
+                "part": "part_1+part_2+part_3",
+                "members": [
+                  "part_1",
+                  "part_2",
+                  "part_3"
+                ],
                 "bottom_z": 0.0,
                 "top_z": 0.5
               }
             ]
           },
-          "parts": "part_1"
+          "parts": "part_1+part_2+part_3"
         },
         {
           "code": "grounding",
@@ -1809,14 +2781,14 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support height extents only; does not inspect local foot faces"
+            "checks support assembly bottom heights only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.0108,
             "max_bottom_deviation": 0.0,
             "supports": [
-              "part_1"
+              "part_1+part_2+part_3"
             ]
           },
           "parts": ""
@@ -1828,7 +2800,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
+            "exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
+            "far gaps may be intentional decorative clearance; intent is not inferred"
           ],
           "evidence": {
             "bearing": "part_4",
@@ -1838,22 +2811,49 @@
             "contact_tolerance": 0.007847,
             "gaps": [
               {
-                "support": "part_1",
+                "support": "part_1+part_2+part_3",
+                "support_members": [
+                  "part_1",
+                  "part_2",
+                  "part_3"
+                ],
+                "nearest_member": "part_1",
+                "nearest_bearing": "part_4",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_4",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.003924,
+                  "crossing": false,
+                  "crossing_pairs_tested": 450,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               }
             ],
             "disconnected_supports": [],
+            "deep_embedding_supports": [],
+            "shallow_penetration_supports": [],
+            "near_gap_threshold": 0.039237,
             "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 3.3877,
+      "elapsed_ms": 5.8122,
       "false_positive": false
     },
     {
@@ -1871,7 +2871,7 @@
           "顶板"
         ],
         "support_structure": [
-          "柜体"
+          "part_1+part_2+part_3"
         ]
       },
       "suggestions": [
@@ -1926,6 +2926,52 @@
           "parts": ""
         },
         {
+          "code": "local_wall_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.72,
+          "uncertainty": [
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+            "open sheets without opposite hits are left unmeasured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_ratio": 0.03525,
+            "min_part": "part_2",
+            "threshold": 0.015,
+            "margin_ratio": 2.34993,
+            "risk_score": 0.0,
+            "parts": [
+              {
+                "part": "part_1",
+                "wall_ratio": 0.03861,
+                "wall_p10_m": 0.027,
+                "samples": 11
+              },
+              {
+                "part": "part_2",
+                "wall_ratio": 0.03525,
+                "wall_p10_m": 0.018,
+                "samples": 12
+              },
+              {
+                "part": "part_3",
+                "wall_ratio": 0.03525,
+                "wall_p10_m": 0.018,
+                "samples": 12
+              },
+              {
+                "part": "part_4",
+                "wall_ratio": 0.06131,
+                "wall_p10_m": 0.036,
+                "samples": 10
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
           "code": "bearing_surface",
           "mode": "shadow",
           "blocking": false,
@@ -1955,7 +3001,7 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_4",
@@ -1966,13 +3012,18 @@
             "ground_tolerance": 0.00972,
             "supports": [
               {
-                "part": "part_1",
+                "part": "part_1+part_2+part_3",
+                "members": [
+                  "part_1",
+                  "part_2",
+                  "part_3"
+                ],
                 "bottom_z": 0.0,
                 "top_z": 0.45
               }
             ]
           },
-          "parts": "part_1"
+          "parts": "part_1+part_2+part_3"
         },
         {
           "code": "grounding",
@@ -1981,14 +3032,14 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support height extents only; does not inspect local foot faces"
+            "checks support assembly bottom heights only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.00972,
             "max_bottom_deviation": 0.0,
             "supports": [
-              "part_1"
+              "part_1+part_2+part_3"
             ]
           },
           "parts": ""
@@ -2000,7 +3051,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
+            "exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
+            "far gaps may be intentional decorative clearance; intent is not inferred"
           ],
           "evidence": {
             "bearing": "part_4",
@@ -2010,22 +3062,49 @@
             "contact_tolerance": 0.007063,
             "gaps": [
               {
-                "support": "part_1",
+                "support": "part_1+part_2+part_3",
+                "support_members": [
+                  "part_1",
+                  "part_2",
+                  "part_3"
+                ],
+                "nearest_member": "part_1",
+                "nearest_bearing": "part_4",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_4",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.003531,
+                  "crossing": false,
+                  "crossing_pairs_tested": 450,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               }
             ],
             "disconnected_supports": [],
+            "deep_embedding_supports": [],
+            "shallow_penetration_supports": [],
+            "near_gap_threshold": 0.035314,
             "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 3.0939,
+      "elapsed_ms": 5.6211,
       "false_positive": false
     }
   ],
@@ -2041,10 +3120,14 @@
         }
       ],
       "failed_codes": [
-        "local_thickness"
+        "local_thickness",
+        "local_wall_thickness"
       ],
       "flagged_names_by_code": {
         "local_thickness": [
+          "坐面"
+        ],
+        "local_wall_thickness": [
           "坐面"
         ],
         "bearing_surface": [
@@ -2120,6 +3203,66 @@
           "parts": "part_1"
         },
         {
+          "code": "local_wall_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": false,
+          "confidence": 0.72,
+          "uncertainty": [
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+            "open sheets without opposite hits are left unmeasured"
+          ],
+          "evidence": {
+            "thin_parts": [
+              "part_1"
+            ],
+            "min_ratio": 0.00459,
+            "min_part": "part_1",
+            "threshold": 0.015,
+            "margin_ratio": 0.30593,
+            "risk_score": 0.69407,
+            "parts": [
+              {
+                "part": "part_1",
+                "wall_ratio": 0.00459,
+                "wall_p10_m": 0.01298,
+                "samples": 12
+              },
+              {
+                "part": "part_2",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.2,
+                "samples": 9
+              },
+              {
+                "part": "part_3",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.2,
+                "samples": 9
+              },
+              {
+                "part": "part_4",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.2,
+                "samples": 9
+              },
+              {
+                "part": "part_5",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.2,
+                "samples": 9
+              },
+              {
+                "part": "part_6",
+                "wall_ratio": 0.08541,
+                "wall_p10_m": 0.2,
+                "samples": 12
+              }
+            ]
+          },
+          "parts": "part_1"
+        },
+        {
           "code": "bearing_surface",
           "mode": "shadow",
           "blocking": false,
@@ -2149,7 +3292,7 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_1",
@@ -2161,21 +3304,33 @@
             "supports": [
               {
                 "part": "part_2",
+                "members": [
+                  "part_2"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 1.0
               },
               {
                 "part": "part_3",
+                "members": [
+                  "part_3"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 1.0
               },
               {
                 "part": "part_4",
+                "members": [
+                  "part_4"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 1.0
               },
               {
                 "part": "part_5",
+                "members": [
+                  "part_5"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 1.0
               }
@@ -2190,7 +3345,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support height extents only; does not inspect local foot faces"
+            "checks support assembly bottom heights only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": -0.0,
@@ -2212,7 +3367,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
+            "exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
+            "far gaps may be intentional decorative clearance; intent is not inferred"
           ],
           "evidence": {
             "bearing": "part_1",
@@ -2223,48 +3379,139 @@
             "gaps": [
               {
                 "support": "part_2",
+                "support_members": [
+                  "part_2"
+                ],
+                "nearest_member": "part_2",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.014143,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_3",
+                "support_members": [
+                  "part_3"
+                ],
+                "nearest_member": "part_3",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.014143,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_4",
+                "support_members": [
+                  "part_4"
+                ],
+                "nearest_member": "part_4",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.014143,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_5",
+                "support_members": [
+                  "part_5"
+                ],
+                "nearest_member": "part_5",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.014143,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               }
             ],
             "disconnected_supports": [],
+            "deep_embedding_supports": [],
+            "shallow_penetration_supports": [],
+            "near_gap_threshold": 0.141425,
             "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 15.5794,
+      "elapsed_ms": 14.8123,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -2360,6 +3607,64 @@
           "parts": ""
         },
         {
+          "code": "local_wall_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.72,
+          "uncertainty": [
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+            "open sheets without opposite hits are left unmeasured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_ratio": 0.07054,
+            "min_part": "part_1",
+            "threshold": 0.015,
+            "margin_ratio": 4.70233,
+            "risk_score": 0.0,
+            "parts": [
+              {
+                "part": "part_1",
+                "wall_ratio": 0.07054,
+                "wall_p10_m": 0.2,
+                "samples": 12
+              },
+              {
+                "part": "part_2",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.2,
+                "samples": 9
+              },
+              {
+                "part": "part_3",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.2,
+                "samples": 9
+              },
+              {
+                "part": "part_4",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.2,
+                "samples": 9
+              },
+              {
+                "part": "part_5",
+                "wall_ratio": 0.19245,
+                "wall_p10_m": 0.2,
+                "samples": 9
+              },
+              {
+                "part": "part_6",
+                "wall_ratio": 0.08541,
+                "wall_p10_m": 0.2,
+                "samples": 12
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
           "code": "bearing_surface",
           "mode": "shadow",
           "blocking": false,
@@ -2389,7 +3694,7 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_1",
@@ -2401,21 +3706,33 @@
             "supports": [
               {
                 "part": "part_2",
+                "members": [
+                  "part_2"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 1.0
               },
               {
                 "part": "part_3",
+                "members": [
+                  "part_3"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 1.0
               },
               {
                 "part": "part_4",
+                "members": [
+                  "part_4"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 1.0
               },
               {
                 "part": "part_5",
+                "members": [
+                  "part_5"
+                ],
                 "bottom_z": -0.0,
                 "top_z": 1.0
               }
@@ -2430,7 +3747,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support height extents only; does not inspect local foot faces"
+            "checks support assembly bottom heights only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": -0.0,
@@ -2452,7 +3769,8 @@
           "ok": false,
           "confidence": 0.84,
           "uncertainty": [
-            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
+            "exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
+            "far gaps may be intentional decorative clearance; intent is not inferred"
           ],
           "evidence": {
             "bearing": "part_1",
@@ -2463,50 +3781,141 @@
             "gaps": [
               {
                 "support": "part_2",
+                "support_members": [
+                  "part_2"
+                ],
+                "nearest_member": "part_2",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.1,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 3.5192,
                 "risk_score": 0.7787,
-                "touches": false
+                "touches": false,
+                "relation": "near_gap",
+                "relation_detail": {
+                  "relation": "near_gap",
+                  "gap_m": 0.1,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.014208,
+                  "crossing": false,
+                  "crossing_pairs_tested": 0,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": false,
+                  "valid_contact": false,
+                  "uncertainty": [
+                    "geometric gap only; decorative vs accidental intent cannot be inferred"
+                  ]
+                }
               },
               {
                 "support": "part_3",
+                "support_members": [
+                  "part_3"
+                ],
+                "nearest_member": "part_3",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.014208,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_4",
+                "support_members": [
+                  "part_4"
+                ],
+                "nearest_member": "part_4",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.014208,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_5",
+                "support_members": [
+                  "part_5"
+                ],
+                "nearest_member": "part_5",
+                "nearest_bearing": "part_1",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_1",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.014208,
+                  "crossing": false,
+                  "crossing_pairs_tested": 204,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               }
             ],
             "disconnected_supports": [
               "part_2"
             ],
+            "deep_embedding_supports": [],
+            "shallow_penetration_supports": [],
+            "near_gap_threshold": 0.142077,
             "max_gap_ratio": 3.5192
           },
           "parts": "part_2"
         }
       ],
-      "elapsed_ms": 12.8415,
+      "elapsed_ms": 13.0458,
       "expected_family": "part_connection",
       "caught": true
     },
@@ -2521,19 +3930,22 @@
         }
       ],
       "failed_codes": [
-        "local_thickness"
+        "local_thickness",
+        "local_wall_thickness"
       ],
       "flagged_names_by_code": {
         "local_thickness": [
+          "桌面"
+        ],
+        "local_wall_thickness": [
           "桌面"
         ],
         "bearing_surface": [
           "桌面"
         ],
         "support_structure": [
-          "右侧柜体",
-          "左前桌腿",
-          "左后桌腿"
+          "part_1+part_2+part_3+part_4+part_6+part_7",
+          "左前桌腿"
         ]
       },
       "suggestions": [
@@ -2617,6 +4029,78 @@
           "parts": "part_8"
         },
         {
+          "code": "local_wall_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": false,
+          "confidence": 0.72,
+          "uncertainty": [
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+            "open sheets without opposite hits are left unmeasured"
+          ],
+          "evidence": {
+            "thin_parts": [
+              "part_8"
+            ],
+            "min_ratio": 0.00324,
+            "min_part": "part_8",
+            "threshold": 0.015,
+            "margin_ratio": 0.21567,
+            "risk_score": 0.78433,
+            "parts": [
+              {
+                "part": "part_1",
+                "wall_ratio": 0.02768,
+                "wall_p10_m": 0.03,
+                "samples": 11
+              },
+              {
+                "part": "part_2",
+                "wall_ratio": 0.02604,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_3",
+                "wall_ratio": 0.02604,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_4",
+                "wall_ratio": 0.02604,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_5",
+                "wall_ratio": 0.08276,
+                "wall_p10_m": 0.06,
+                "samples": 9
+              },
+              {
+                "part": "part_6",
+                "wall_ratio": 0.08276,
+                "wall_p10_m": 0.06,
+                "samples": 9
+              },
+              {
+                "part": "part_7",
+                "wall_ratio": 0.02899,
+                "wall_p10_m": 0.03,
+                "samples": 9
+              },
+              {
+                "part": "part_8",
+                "wall_ratio": 0.00324,
+                "wall_p10_m": 0.00573,
+                "samples": 10
+              }
+            ]
+          },
+          "parts": "part_8"
+        },
+        {
           "code": "bearing_surface",
           "mode": "shadow",
           "blocking": false,
@@ -2646,7 +4130,7 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_8",
@@ -2657,23 +4141,29 @@
             "ground_tolerance": 0.01452,
             "supports": [
               {
-                "part": "part_1",
+                "part": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "members": [
+                  "part_1",
+                  "part_2",
+                  "part_3",
+                  "part_4",
+                  "part_6",
+                  "part_7"
+                ],
                 "bottom_z": 0.0,
                 "top_z": 0.72
               },
               {
                 "part": "part_5",
-                "bottom_z": 0.0,
-                "top_z": 0.72
-              },
-              {
-                "part": "part_6",
+                "members": [
+                  "part_5"
+                ],
                 "bottom_z": 0.0,
                 "top_z": 0.72
               }
             ]
           },
-          "parts": "part_1,part_5,part_6"
+          "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         },
         {
           "code": "grounding",
@@ -2682,16 +4172,15 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support height extents only; does not inspect local foot faces"
+            "checks support assembly bottom heights only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.01452,
             "max_bottom_deviation": 0.0,
             "supports": [
-              "part_1",
-              "part_5",
-              "part_6"
+              "part_1+part_2+part_3+part_4+part_6+part_7",
+              "part_5"
             ]
           },
           "parts": ""
@@ -2703,7 +4192,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
+            "exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
+            "far gaps may be intentional decorative clearance; intent is not inferred"
           ],
           "evidence": {
             "bearing": "part_8",
@@ -2713,40 +4203,83 @@
             "contact_tolerance": 0.017713,
             "gaps": [
               {
-                "support": "part_1",
+                "support": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "support_members": [
+                  "part_1",
+                  "part_2",
+                  "part_3",
+                  "part_4",
+                  "part_6",
+                  "part_7"
+                ],
+                "nearest_member": "part_1",
+                "nearest_bearing": "part_8",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_8",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.008857,
+                  "crossing": false,
+                  "crossing_pairs_tested": 450,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               },
               {
                 "support": "part_5",
+                "support_members": [
+                  "part_5"
+                ],
+                "nearest_member": "part_5",
+                "nearest_bearing": "part_8",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_8",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
-              },
-              {
-                "support": "part_6",
-                "gap_m": 0.0,
-                "method": "triangle_bvh",
-                "nearest_bearing": "part_8",
-                "gap_ratio": 0.0,
-                "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.008857,
+                  "crossing": false,
+                  "crossing_pairs_tested": 216,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               }
             ],
             "disconnected_supports": [],
+            "deep_embedding_supports": [],
+            "shallow_penetration_supports": [],
+            "near_gap_threshold": 0.088567,
             "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 15.3317,
+      "elapsed_ms": 12.0216,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -2772,14 +4305,12 @@
           "桌面"
         ],
         "support_structure": [
-          "右侧柜体",
-          "左前桌腿",
-          "左后桌腿"
+          "part_1+part_2+part_3+part_4+part_6+part_7",
+          "左前桌腿"
         ],
         "part_connection": [
-          "右侧柜体",
-          "左前桌腿",
-          "左后桌腿"
+          "part_1+part_2+part_3+part_4+part_6+part_7",
+          "左前桌腿"
         ]
       },
       "suggestions": [
@@ -2861,6 +4392,76 @@
           "parts": ""
         },
         {
+          "code": "local_wall_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.72,
+          "uncertainty": [
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+            "open sheets without opposite hits are left unmeasured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_ratio": 0.02258,
+            "min_part": "part_8",
+            "threshold": 0.015,
+            "margin_ratio": 1.50507,
+            "risk_score": 0.0,
+            "parts": [
+              {
+                "part": "part_1",
+                "wall_ratio": 0.02768,
+                "wall_p10_m": 0.03,
+                "samples": 11
+              },
+              {
+                "part": "part_2",
+                "wall_ratio": 0.02604,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_3",
+                "wall_ratio": 0.02604,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_4",
+                "wall_ratio": 0.02604,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_5",
+                "wall_ratio": 0.08276,
+                "wall_p10_m": 0.06,
+                "samples": 9
+              },
+              {
+                "part": "part_6",
+                "wall_ratio": 0.08276,
+                "wall_p10_m": 0.06,
+                "samples": 9
+              },
+              {
+                "part": "part_7",
+                "wall_ratio": 0.02899,
+                "wall_p10_m": 0.03,
+                "samples": 9
+              },
+              {
+                "part": "part_8",
+                "wall_ratio": 0.02258,
+                "wall_p10_m": 0.04,
+                "samples": 10
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
           "code": "bearing_surface",
           "mode": "shadow",
           "blocking": false,
@@ -2890,7 +4491,7 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_8",
@@ -2901,23 +4502,29 @@
             "ground_tolerance": 0.0168,
             "supports": [
               {
-                "part": "part_1",
+                "part": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "members": [
+                  "part_1",
+                  "part_2",
+                  "part_3",
+                  "part_4",
+                  "part_6",
+                  "part_7"
+                ],
                 "bottom_z": 0.0,
                 "top_z": 0.72
               },
               {
                 "part": "part_5",
-                "bottom_z": 0.0,
-                "top_z": 0.72
-              },
-              {
-                "part": "part_6",
+                "members": [
+                  "part_5"
+                ],
                 "bottom_z": 0.0,
                 "top_z": 0.72
               }
             ]
           },
-          "parts": "part_1,part_5,part_6"
+          "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         },
         {
           "code": "grounding",
@@ -2926,16 +4533,15 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support height extents only; does not inspect local foot faces"
+            "checks support assembly bottom heights only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.0168,
             "max_bottom_deviation": 0.0,
             "supports": [
-              "part_1",
-              "part_5",
-              "part_6"
+              "part_1+part_2+part_3+part_4+part_6+part_7",
+              "part_5"
             ]
           },
           "parts": ""
@@ -2947,7 +4553,8 @@
           "ok": false,
           "confidence": 0.84,
           "uncertainty": [
-            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
+            "exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
+            "far gaps may be intentional decorative clearance; intent is not inferred"
           ],
           "evidence": {
             "bearing": "part_8",
@@ -2957,44 +4564,86 @@
             "contact_tolerance": 0.017723,
             "gaps": [
               {
-                "support": "part_1",
+                "support": "part_1+part_2+part_3+part_4+part_6+part_7",
+                "support_members": [
+                  "part_1",
+                  "part_2",
+                  "part_3",
+                  "part_4",
+                  "part_6",
+                  "part_7"
+                ],
+                "nearest_member": "part_1",
+                "nearest_bearing": "part_8",
                 "gap_m": 0.08,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_8",
                 "gap_ratio": 4.514,
                 "risk_score": 0.8186,
-                "touches": false
+                "touches": false,
+                "relation": "near_gap",
+                "relation_detail": {
+                  "relation": "near_gap",
+                  "gap_m": 0.08,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.008861,
+                  "crossing": false,
+                  "crossing_pairs_tested": 0,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": false,
+                  "valid_contact": false,
+                  "uncertainty": [
+                    "geometric gap only; decorative vs accidental intent cannot be inferred"
+                  ]
+                }
               },
               {
                 "support": "part_5",
+                "support_members": [
+                  "part_5"
+                ],
+                "nearest_member": "part_5",
+                "nearest_bearing": "part_8",
                 "gap_m": 0.08,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_8",
                 "gap_ratio": 4.514,
                 "risk_score": 0.8186,
-                "touches": false
-              },
-              {
-                "support": "part_6",
-                "gap_m": 0.08,
-                "method": "triangle_bvh",
-                "nearest_bearing": "part_8",
-                "gap_ratio": 4.514,
-                "risk_score": 0.8186,
-                "touches": false
+                "touches": false,
+                "relation": "near_gap",
+                "relation_detail": {
+                  "relation": "near_gap",
+                  "gap_m": 0.08,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.008861,
+                  "crossing": false,
+                  "crossing_pairs_tested": 0,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": false,
+                  "valid_contact": false,
+                  "uncertainty": [
+                    "geometric gap only; decorative vs accidental intent cannot be inferred"
+                  ]
+                }
               }
             ],
             "disconnected_supports": [
-              "part_1",
-              "part_5",
-              "part_6"
+              "part_1+part_2+part_3+part_4+part_6+part_7",
+              "part_5"
             ],
+            "deep_embedding_supports": [],
+            "shallow_penetration_supports": [],
+            "near_gap_threshold": 0.088613,
             "max_gap_ratio": 4.514
           },
-          "parts": "part_1,part_5,part_6"
+          "parts": "part_1+part_2+part_3+part_4+part_6+part_7,part_5"
         }
       ],
-      "elapsed_ms": 9.564,
+      "elapsed_ms": 11.9275,
       "expected_family": "part_connection",
       "caught": true
     },
@@ -3009,17 +4658,21 @@
         }
       ],
       "failed_codes": [
-        "local_thickness"
+        "local_thickness",
+        "local_wall_thickness"
       ],
       "flagged_names_by_code": {
         "local_thickness": [
+          "顶板"
+        ],
+        "local_wall_thickness": [
           "顶板"
         ],
         "bearing_surface": [
           "顶板"
         ],
         "support_structure": [
-          "柜体"
+          "part_1+part_2+part_3"
         ]
       },
       "suggestions": [
@@ -3076,6 +4729,54 @@
           "parts": "part_4"
         },
         {
+          "code": "local_wall_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": false,
+          "confidence": 0.72,
+          "uncertainty": [
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+            "open sheets without opposite hits are left unmeasured"
+          ],
+          "evidence": {
+            "thin_parts": [
+              "part_4"
+            ],
+            "min_ratio": 0.0088,
+            "min_part": "part_4",
+            "threshold": 0.015,
+            "margin_ratio": 0.58667,
+            "risk_score": 0.41333,
+            "parts": [
+              {
+                "part": "part_1",
+                "wall_ratio": 0.03861,
+                "wall_p10_m": 0.03,
+                "samples": 11
+              },
+              {
+                "part": "part_2",
+                "wall_ratio": 0.03525,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_3",
+                "wall_ratio": 0.03525,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_4",
+                "wall_ratio": 0.0088,
+                "wall_p10_m": 0.00573,
+                "samples": 10
+              }
+            ]
+          },
+          "parts": "part_4"
+        },
+        {
           "code": "bearing_surface",
           "mode": "shadow",
           "blocking": false,
@@ -3105,7 +4806,7 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_4",
@@ -3116,13 +4817,18 @@
             "ground_tolerance": 0.01012,
             "supports": [
               {
-                "part": "part_1",
+                "part": "part_1+part_2+part_3",
+                "members": [
+                  "part_1",
+                  "part_2",
+                  "part_3"
+                ],
                 "bottom_z": 0.0,
                 "top_z": 0.5
               }
             ]
           },
-          "parts": "part_1"
+          "parts": "part_1+part_2+part_3"
         },
         {
           "code": "grounding",
@@ -3131,14 +4837,14 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support height extents only; does not inspect local foot faces"
+            "checks support assembly bottom heights only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.01012,
             "max_bottom_deviation": 0.0,
             "supports": [
-              "part_1"
+              "part_1+part_2+part_3"
             ]
           },
           "parts": ""
@@ -3150,7 +4856,8 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
+            "exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
+            "far gaps may be intentional decorative clearance; intent is not inferred"
           ],
           "evidence": {
             "bearing": "part_4",
@@ -3160,22 +4867,49 @@
             "contact_tolerance": 0.007847,
             "gaps": [
               {
-                "support": "part_1",
+                "support": "part_1+part_2+part_3",
+                "support_members": [
+                  "part_1",
+                  "part_2",
+                  "part_3"
+                ],
+                "nearest_member": "part_1",
+                "nearest_bearing": "part_4",
                 "gap_m": 0.0,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_4",
                 "gap_ratio": 0.0,
                 "risk_score": 0.0,
-                "touches": true
+                "touches": true,
+                "relation": "touching",
+                "relation_detail": {
+                  "relation": "touching",
+                  "gap_m": 0.0,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.003924,
+                  "crossing": false,
+                  "crossing_pairs_tested": 450,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": true,
+                  "valid_contact": true,
+                  "uncertainty": [
+                    "coplanar/surface-distance contact; does not verify load-bearing area"
+                  ]
+                }
               }
             ],
             "disconnected_supports": [],
+            "deep_embedding_supports": [],
+            "shallow_penetration_supports": [],
+            "near_gap_threshold": 0.039237,
             "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 3.0879,
+      "elapsed_ms": 5.8138,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -3201,10 +4935,10 @@
           "顶板"
         ],
         "support_structure": [
-          "柜体"
+          "part_1+part_2+part_3"
         ],
         "part_connection": [
-          "柜体"
+          "part_1+part_2+part_3"
         ]
       },
       "suggestions": [
@@ -3259,6 +4993,52 @@
           "parts": ""
         },
         {
+          "code": "local_wall_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.72,
+          "uncertainty": [
+            "ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+            "open sheets without opposite hits are left unmeasured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_ratio": 0.03525,
+            "min_part": "part_2",
+            "threshold": 0.015,
+            "margin_ratio": 2.34993,
+            "risk_score": 0.0,
+            "parts": [
+              {
+                "part": "part_1",
+                "wall_ratio": 0.03861,
+                "wall_p10_m": 0.03,
+                "samples": 11
+              },
+              {
+                "part": "part_2",
+                "wall_ratio": 0.03525,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_3",
+                "wall_ratio": 0.03525,
+                "wall_p10_m": 0.02,
+                "samples": 12
+              },
+              {
+                "part": "part_4",
+                "wall_ratio": 0.06131,
+                "wall_p10_m": 0.04,
+                "samples": 10
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
           "code": "bearing_surface",
           "mode": "shadow",
           "blocking": false,
@@ -3288,7 +5068,7 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_4",
@@ -3299,13 +5079,18 @@
             "ground_tolerance": 0.012,
             "supports": [
               {
-                "part": "part_1",
+                "part": "part_1+part_2+part_3",
+                "members": [
+                  "part_1",
+                  "part_2",
+                  "part_3"
+                ],
                 "bottom_z": 0.0,
                 "top_z": 0.5
               }
             ]
           },
-          "parts": "part_1"
+          "parts": "part_1+part_2+part_3"
         },
         {
           "code": "grounding",
@@ -3314,14 +5099,14 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support height extents only; does not inspect local foot faces"
+            "checks support assembly bottom heights only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
             "tolerance": 0.012,
             "max_bottom_deviation": 0.0,
             "supports": [
-              "part_1"
+              "part_1+part_2+part_3"
             ]
           },
           "parts": ""
@@ -3333,7 +5118,8 @@
           "ok": false,
           "confidence": 0.84,
           "uncertainty": [
-            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
+            "exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
+            "far gaps may be intentional decorative clearance; intent is not inferred"
           ],
           "evidence": {
             "bearing": "part_4",
@@ -3343,24 +5129,51 @@
             "contact_tolerance": 0.007847,
             "gaps": [
               {
-                "support": "part_1",
+                "support": "part_1+part_2+part_3",
+                "support_members": [
+                  "part_1",
+                  "part_2",
+                  "part_3"
+                ],
+                "nearest_member": "part_1",
+                "nearest_bearing": "part_4",
                 "gap_m": 0.06,
                 "method": "triangle_bvh",
-                "nearest_bearing": "part_4",
                 "gap_ratio": 7.6458,
                 "risk_score": 0.8843,
-                "touches": false
+                "touches": false,
+                "relation": "far_gap",
+                "relation_detail": {
+                  "relation": "far_gap",
+                  "gap_m": 0.06,
+                  "penetration_depth_m": 0.0,
+                  "penetration_ratio": 0.0,
+                  "penetration_tolerance_m": 0.003924,
+                  "crossing": false,
+                  "crossing_pairs_tested": 0,
+                  "inside_vertices_a": 0,
+                  "inside_vertices_b": 0,
+                  "edges_checked": 0,
+                  "connected": false,
+                  "valid_contact": false,
+                  "uncertainty": [
+                    "geometric gap only; decorative vs accidental intent cannot be inferred"
+                  ]
+                }
               }
             ],
             "disconnected_supports": [
-              "part_1"
+              "part_1+part_2+part_3"
             ],
+            "deep_embedding_supports": [],
+            "shallow_penetration_supports": [],
+            "near_gap_threshold": 0.039237,
             "max_gap_ratio": 7.6458
           },
-          "parts": "part_1"
+          "parts": "part_1+part_2+part_3"
         }
       ],
-      "elapsed_ms": 3.3868,
+      "elapsed_ms": 6.5056,
       "expected_family": "part_connection",
       "caught": true
     }

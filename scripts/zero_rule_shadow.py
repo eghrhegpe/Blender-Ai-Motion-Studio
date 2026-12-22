@@ -50,15 +50,24 @@ def load_output_parts(output_dir):
 def analyze_parts(parts, up=(0.0, 0.0, 1.0)):
     """Run the name-free analyzer on parts (object names are not passed through)."""
     anonymous = [{"vertices": p["vertices"], "triangles": p["triangles"]} for p in parts]
+    bvh_cache = {}
     t0 = time.perf_counter()
-    l1 = zl1.analyze_l1(anonymous, up=up)
-    l2 = zl2.analyze_l2(l1["metrics"], parts=anonymous)
+    l1 = zl1.analyze_l1(anonymous, up=up, bvh_cache=bvh_cache)
+    t1 = time.perf_counter()
+    l2 = zl2.analyze_l2(l1["metrics"], parts=anonymous, bvh_cache=bvh_cache)
+    t2 = time.perf_counter()
     return {
         "schema": 1, "mode": "shadow", "blocking": False,
         "parts": len(parts), "up": list(up),
         "suggestions": l1["suggestions"] + l2["suggestions"],
         "metrics": l1["metrics"],
-        "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 4),
+        "timings_ms": {
+            "l1": round((t1 - t0) * 1000.0, 4),
+            "l2": round((t2 - t1) * 1000.0, 4),
+            "total": round((t2 - t0) * 1000.0, 4),
+        },
+        "contact_stats": dict(l2.get("stats", {}), bvh_cache_parts=sum(1 for v in bvh_cache.values() if v is not None)),
+        "elapsed_ms": round((t2 - t0) * 1000.0, 4),
     }
 
 

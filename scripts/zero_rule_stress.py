@@ -25,11 +25,13 @@ sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from zero_rule_shadow import analyze_parts, load_output_parts  # noqa: E402
 from zero_rule_experiment import FORBIDDEN_TOKENS, DETECTOR_SOURCES, export_course  # noqa: E402
+from engine import geometry_math as gm  # noqa: E402
+from engine import zero_rule_solid as zsolid  # noqa: E402
 from toolchain import find_blender  # noqa: E402
 
 COURSES = ("chair", "desk", "nightstand")
-CODES = ("base_geometry_health", "local_thickness", "bearing_surface",
-         "support_structure", "part_connection", "grounding")
+CODES = ("base_geometry_health", "local_thickness", "local_wall_thickness",
+         "bearing_surface", "support_structure", "part_connection", "grounding")
 
 
 def sig(result):
@@ -44,8 +46,8 @@ def risk_vector(result):
     out = {}
     for s in result["suggestions"]:
         ev = s.get("evidence", {})
-        if s["code"] == "local_thickness":
-            out["local_thickness"] = ev.get("risk_score")
+        if s["code"] in ("local_thickness", "local_wall_thickness"):
+            out[s["code"]] = ev.get("risk_score")
         elif s["code"] == "part_connection":
             gaps = ev.get("gaps", [])
             out["part_connection"] = max((g.get("risk_score", 0.0) for g in gaps), default=None)
@@ -124,20 +126,31 @@ def subdivide(parts):
     return out
 
 
-def merge_two_supports(parts, result):
+def _support_member_indices(result):
     l2 = {s["code"]: s for s in result["suggestions"]}
-    labels = [row["part"] for row in l2["support_structure"]["evidence"]["supports"]]
-    if len(labels) < 2:
+    rows = l2["support_structure"]["evidence"]["supports"]
+    groups = []
+    for row in rows:
+        members = row.get("members") or [row["part"]]
+        idxs = [int(m.split("_")[1]) - 1 for m in members]
+        groups.append((row["part"], idxs))
+    return groups
+
+
+def merge_two_supports(parts, result):
+    groups = _support_member_indices(result)
+    if len(groups) < 2:
         return None, None
-    i1 = int(labels[0].split("_")[1]) - 1
-    i2 = int(labels[1].split("_")[1]) - 1
-    p1, p2 = parts[i1], parts[i2]
-    verts = [list(v) for v in p1["vertices"]] + [list(v) for v in p2["vertices"]]
-    off = len(p1["vertices"])
-    tris = [list(t) for t in p1["triangles"]] + [[t[0] + off, t[1] + off, t[2] + off] for t in p2["triangles"]]
+    labels = [groups[0][0], groups[1][0]]
+    idxs = sorted(set(groups[0][1] + groups[1][1]))
+    verts, tris = [], []
+    for k in idxs:
+        off = len(verts)
+        verts.extend([list(v) for v in parts[k]["vertices"]])
+        tris.extend([[t[0] + off, t[1] + off, t[2] + off] for t in parts[k]["triangles"]])
     merged = {"name": "merged_supports", "vertices": verts, "triangles": tris}
-    out = [p for k, p in enumerate(parts) if k not in (i1, i2)] + [merged]
-    return out, [labels[0], labels[1]]
+    out = [p for k, p in enumerate(parts) if k not in idxs] + [merged]
+    return out, labels
 
 
 def split_bearing(parts, result):
@@ -193,15 +206,29 @@ def translate_bearing(parts, result, distance):
 
 
 def tilt_support(parts, result, angle_deg):
-    l2 = {s["code"]: s for s in result["suggestions"]}
-    labels = [row["part"] for row in l2["support_structure"]["evidence"]["supports"]]
-    if not labels:
+    groups = _support_member_indices(result)
+    if not groups:
         return parts, None
-    label = labels[0]
-    idx = int(label.split("_")[1]) - 1
+    idxs = sorted(set(i for _label, members in groups for i in members))
     out = copy.deepcopy(parts)
-    p = out[idx]
-    vv = np.array(p["vertices"], float)
+    all_verts = np.vstack([np.array(out[i]["vertices"], float) for i in idxs])
+    y0 = float(all_verts[:, 1].min())
+    z0 = float(all_verts[:, 2].min())
+    th = math.radians(angle_deg)
+    c, s = math.cos(th), math.sin(th)
+    for idx in idxs:
+        vv = np.array(out[idx]["vertices"], float)
+        for i, v in enumerate(vv):
+            dy, dz = v[1] - y0, v[2] - z0
+            vv[i, 1] = y0 + dy * c - dz * s
+            vv[i, 2] = z0 + dy * s + dz * c
+        out[idx]["vertices"] = vv.tolist()
+    return out, "+".join(members_label for members_label, _ in groups)
+
+
+def tilt_single_part(parts, idx, angle_deg):
+    out = copy.deepcopy(parts)
+    vv = np.array(out[idx]["vertices"], float)
     y0 = float(vv[:, 1].min())
     z0 = float(vv[:, 2].min())
     th = math.radians(angle_deg)
@@ -210,8 +237,8 @@ def tilt_support(parts, result, angle_deg):
         dy, dz = v[1] - y0, v[2] - z0
         vv[i, 1] = y0 + dy * c - dz * s
         vv[i, 2] = z0 + dy * s + dz * c
-    p["vertices"] = vv.tolist()
-    return out, label
+    out[idx]["vertices"] = vv.tolist()
+    return out
 
 
 def invariant_case(base_result, base_parts, name, transform, up_fn=None):
@@ -238,14 +265,18 @@ def counterfactual(course, base_parts, base_result):
     bearing = l1["bearing_surface"]["evidence"]["selected"]
     supports = [r["part"] for r in l2["support_structure"]["evidence"]["supports"]]
 
-    def sweep(kind, values, mk, code, risk_get):
-        rows = []
-        for x in values:
+    def sweep(kind, values, mk, code, risk_get, evaluate=None):
+        def eval_at(x):
+            if evaluate is not None:
+                ok, risk = evaluate(x)
+                return bool(ok), risk
             parts = mk(x)
             res = analyze_parts(parts)
             s = {z["code"]: z for z in res["suggestions"]}
-            ok = s[code]["ok"]
-            risk = risk_get(s, res)
+            return s[code]["ok"], risk_get(s, res)
+        rows = []
+        for x in values:
+            ok, risk = eval_at(x)
             rows.append({"value": round(float(x), 6), "ok": bool(ok), "risk": risk})
         oks = [r["ok"] for r in rows]
         transitions = sum(1 for a, b in zip(oks, oks[1:]) if a != b)
@@ -268,11 +299,8 @@ def counterfactual(course, base_parts, base_result):
             a, b = last_ok["value"], first_bad["value"]
             for j in range(21):
                 x = a + (b - a) * (j / 20.0)
-                parts = mk(x)
-                res = analyze_parts(parts)
-                s2 = {z["code"]: z for z in res["suggestions"]}
-                refined.append({"value": round(float(x), 6), "ok": bool(s2[code]["ok"]),
-                                "risk": risk_get(s2, res)})
+                ok2, risk2 = eval_at(x)
+                refined.append({"value": round(float(x), 6), "ok": bool(ok2), "risk": risk2})
             rb = [r for r in refined if r["ok"]]
             ra = [r for r in refined if not r["ok"]]
             if rb and ra:
@@ -308,14 +336,25 @@ def counterfactual(course, base_parts, base_result):
     )
     gap["param"] = "bearing vertical lift distance (m)"
     angles = [round(i * (90.0 / 59), 5) for i in range(60)]
+    groups = _support_member_indices(base_result)
+    support_idx = groups[0][1][0] if groups else None
+    bearing_idx = int(bearing.split("_")[1]) - 1
+    bearing_bvh = gm.TriangleBVH(zsolid.part_tris(base_parts[bearing_idx]))
+    def eval_tilt(angle):
+        if support_idx is None:
+            return False, 1.0
+        parts = tilt_single_part(base_parts, support_idx, angle)
+        sb = gm.TriangleBVH(zsolid.part_tris(parts[support_idx]))
+        res = sb.query(bearing_bvh)
+        gap = float(res["distance"]) if res is not None else float("inf")
+        return gap <= tol, round(gap / (gap + tol), 6)
     tilt = sweep(
         "tilt_angle", angles,
-        lambda a: tilt_support(base_parts, base_result, a)[0],
-        "part_connection",
-        lambda s, _res: max((g["risk_score"] for g in s["part_connection"]["evidence"]["gaps"]), default=None),
+        None, "part_connection", None, evaluate=eval_tilt,
     )
-    tilt["param"] = "support tilt around grounded bottom edge (deg)"
-    tilt["support"] = supports[0] if supports else None
+    tilt["param"] = "single support member tilt around its grounded bottom edge (deg)"
+    tilt["support"] = f"part_{support_idx + 1}" if support_idx is not None else None
+    tilt["bearing"] = bearing
     return {"bearing": bearing, "supports": supports, "thickness": thickness,
             "contact_distance": gap, "tilt_angle": tilt}
 
@@ -397,9 +436,9 @@ def build_report(base_root, base_parts_by_course, base_results):
                            and item["risk_monotonic"]
                            and (item["boundary_risk_gap"] is None or item["boundary_risk_gap"] <= 0.08)),
             }
-    runtimes = [base_results[c]["elapsed_ms"] for c in COURSES]
     hashed = [*DETECTOR_SOURCES, "scripts/zero_rule_shadow.py", "scripts/zero_rule_stress.py",
-              "scripts/zero_rule_experiment.py", "scripts/zero_rule_manifest.json"]
+              "scripts/zero_rule_experiment.py", "scripts/zero_rule_manifest.json",
+              "scripts/zero_rule_topology_stress.py", "scripts/zero_rule_perf.py"]
     code_hashes = {}
     for rel in hashed:
         fp = ROOT / rel
@@ -412,11 +451,7 @@ def build_report(base_root, base_parts_by_course, base_results):
         "base_root": str(base_root),
         "up_policy": "world up defaults to +Z; rigid 3D rotation case supplies the rotated up vector",
         "training": "none (deterministic geometric algorithms only)",
-        "runtime_ms_per_model": {
-            "mean": round(sum(runtimes) / len(runtimes), 4),
-            "max": round(max(runtimes), 4),
-            "models": len(runtimes),
-        },
+        "performance_report": "docs/zero-rule-perf.md",
         "contact_method": "exact triangle-to-triangle surface distance (engine.geometry_math.closest_triangle_pair) when parts are supplied",
         "continuous_scores": "local_thickness.risk_score = max(0, 1 - aspect/threshold); part_connection gaps risk_score = gap/(gap+tolerance)",
         "detector_forbidden_token_hits": sum(
@@ -477,10 +512,9 @@ def render_markdown(report):
     for x in report["known_limits"]:
         lines.append(f"- {x}")
     lines.append("")
-    rt = report["runtime_ms_per_model"]
-    lines.append("## 5. 运行成本与约束")
+    lines.append("## 5. 约束与性能口径")
     lines.append("")
-    lines.append(f"- 基线三门课程单模型分析：平均 {rt['mean']} ms，最大 {rt['max']} ms（比纯 AABB 版本增加，来自精确三角面距离与 PCA 主轴）。")
+    lines.append("- 单模型性能统一见 `docs/zero-rule-perf.md`（明确模型数、冷/热缓存、P50/P95 与成本分解）；本压力报告不再单独给出平均耗时。")
     lines.append(f"- 接触方法：{report['contact_method']}")
     lines.append(f"- 连续分数：{report['continuous_scores']}")
     lines.append(f"- 关键事实：所有输出仍为 shadow 非阻断；检测器源码禁用词命中 = {report['detector_forbidden_token_hits']}；未引入任何训练/权重/推理服务。")

@@ -8,9 +8,13 @@ Nothing here reads course ids, object names, lesson JSON or contract files.
 """
 import math
 
+from engine import geometry_math as gm
+
 PLATE_ASPECT_MAX = 0.15
 THIN_ASPECT_MIN = 0.02
 HORIZONTAL_PLATE_MAX = 0.15
+THIN_WALL_RATIO_MIN = 0.015
+WALL_MAX_SAMPLES = 12
 
 
 def _finite(value):
@@ -84,7 +88,125 @@ def _suggestion(code, ok, confidence, uncertainty, evidence, parts=""):
     }
 
 
-def part_metrics(part, index, up=(0.0, 0.0, 1.0)):
+def _wall_thickness_stats(part, max_span, bvh_cache=None, label=None):
+    """Deterministic ray wall-thickness proxy, evaluated per connected island.
+
+    Probes a bounded sample of triangle centroids along +/- face normal inside
+    each connected component's own BVH, so disconnected parts merged into one
+    object cannot create spurious cross-island hits.  Returns None when rays do
+    not close (open sheets).
+    """
+    verts = part.get("vertices") or []
+    tri_idx = []
+    for tri in part.get("triangles") or []:
+        if len(tri) == 3 and all(isinstance(i, int) and 0 <= i < len(verts) for i in tri):
+            tri_idx.append((tri[0], tri[1], tri[2]))
+    if len(tri_idx) < 4:
+        return None
+    # connected components by shared vertex indices
+    parent = {}
+    def find(x):
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+    for a, b, c in tri_idx:
+        union(a, b); union(b, c)
+    comps = {}
+    for tri in tri_idx:
+        comps.setdefault(find(tri[0]), []).append(tri)
+    ncomp = len(comps)
+    per_comp = max(4, min(WALL_MAX_SAMPLES, WALL_MAX_SAMPLES // ncomp)) if ncomp else WALL_MAX_SAMPLES
+    # if there is one component reuse/share the full-part BVH cache entry
+    full_bvh = None
+    if ncomp == 1 and bvh_cache is not None and label in bvh_cache and bvh_cache[label] is not None:
+        full_bvh = bvh_cache[label]
+    all_vals = []
+    best_ratio = None
+    best_comp_p10 = None
+    eps = max(1e-5, 1e-5 * max(1.0, max_span or 1.0))
+    for comp_tris in comps.values():
+        pts = [tuple(float(x) for x in verts[i]) for tri in comp_tris for i in tri]
+        lo = [min(p[k] for p in pts) for k in range(3)]
+        hi = [max(p[k] for p in pts) for k in range(3)]
+        comp_diag = math.sqrt(sum((hi[k] - lo[k]) ** 2 for k in range(3)))
+        if comp_diag <= 0:
+            continue
+        tris = [(tuple(float(x) for x in verts[a]), tuple(float(x) for x in verts[b]),
+                 tuple(float(x) for x in verts[c])) for a, b, c in comp_tris]
+        if ncomp == 1:
+            if full_bvh is not None:
+                bvh = full_bvh
+            else:
+                bvh = gm.TriangleBVH(tris)
+                if bvh_cache is not None and label is not None:
+                    bvh_cache[label] = bvh
+        else:
+            bvh = gm.TriangleBVH(tris)
+        def _area(t):
+            a, b, c = t
+            u = (b[0]-a[0], b[1]-a[1], b[2]-a[2])
+            v = (c[0]-a[0], c[1]-a[1], c[2]-a[2])
+            cx = u[1]*v[2]-u[2]*v[1]; cy = u[2]*v[0]-u[0]*v[2]; cz = u[0]*v[1]-u[1]*v[0]
+            return 0.5*math.sqrt(cx*cx+cy*cy+cz*cz)
+        n = len(tris)
+        order = sorted(range(n), key=lambda i: (-_area(tris[i]), i))
+        chosen = order[:max(1, per_comp // 2)]
+        step = max(1, n // max(1, per_comp - len(chosen)))
+        for idx in range(0, n, step):
+            if idx not in chosen:
+                chosen.append(idx)
+            if len(chosen) >= per_comp:
+                break
+        vals = []
+        for idx in chosen:
+            a, b, c = tris[idx]
+            ux, uy, uz = b[0]-a[0], b[1]-a[1], b[2]-a[2]
+            vx, vy, vz = c[0]-a[0], c[1]-a[1], c[2]-a[2]
+            nx, ny, nz = uy*vz-uz*vy, uz*vx-ux*vz, ux*vy-uy*vx
+            nl = math.sqrt(nx*nx+ny*ny+nz*nz)
+            if nl <= 1e-14:
+                continue
+            nx, ny, nz = nx/nl, ny/nl, nz/nl
+            cen = ((a[0]+b[0]+c[0])/3.0, (a[1]+b[1]+c[1])/3.0, (a[2]+b[2]+c[2])/3.0)
+            best = None
+            for sign in (1.0, -1.0):
+                d = (nx*sign, ny*sign, nz*sign)
+                origin = (cen[0]+d[0]*eps, cen[1]+d[1]*eps, cen[2]+d[2]*eps)
+                res = bvh.ray_cast(origin, d, max_dist=1e30)
+                if res is not None and res[0] > eps:
+                    val = res[0] + eps
+                    if best is None or val < best:
+                        best = val
+            if best is not None and math.isfinite(best):
+                vals.append(best)
+        if not vals:
+            continue
+        vals.sort()
+        p10 = vals[min(len(vals)-1, int(0.1*len(vals)))]
+        ratio = p10 / comp_diag
+        all_vals.extend(vals)
+        if best_ratio is None or ratio < best_ratio:
+            best_ratio = ratio
+            best_comp_p10 = p10
+    if not all_vals or best_ratio is None:
+        return None
+    all_vals.sort()
+    return {
+        "samples": len(all_vals), "components": ncomp,
+        "min_m": round(all_vals[0], 6),
+        "p10_m": round(best_comp_p10, 6),
+        "median_m": round(all_vals[len(all_vals)//2], 6),
+        "ratio": round(best_ratio, 6),
+    }
+
+
+def part_metrics(part, index, up=(0.0, 0.0, 1.0), bvh_cache=None):
     verts = part.get("vertices") or []
     up = _normalize_up(up)
     label = f"part_{index + 1}"
@@ -146,6 +268,8 @@ def part_metrics(part, index, up=(0.0, 0.0, 1.0)):
     horizontal = (horizontal_span > 0
                   and up_extent <= HORIZONTAL_PLATE_MAX * horizontal_span
                   and up_extent < 0.5 * horizontal_span)
+    wall = _wall_thickness_stats(part, max_span, bvh_cache=bvh_cache, label=f"part_{index + 1}")
+    wall_ratio = wall["ratio"] if wall else None
     return {
         "label": label, "vertices": len(vv), "finite": True,
         "lo": [round(x, 6) for x in lo], "hi": [round(x, 6) for x in hi],
@@ -153,15 +277,16 @@ def part_metrics(part, index, up=(0.0, 0.0, 1.0)):
         "aspect": thickness_ratio, "volume": volume, "surface_area": surface_area,
         "mean_thickness": mean_thickness, "oriented_extents": [round(x, 6) for x in obox],
         "horizontal_plate": horizontal,
+        "wall_thickness": wall, "wall_thickness_ratio": wall_ratio,
         "height_lo": round(height_lo, 6), "height_hi": round(height_hi, 6),
         "up_extent": round(up_extent, 6), "horizontal_span": round(horizontal_span, 6),
         "horizontal_area": horizontal_span * horizontal_span, "max_span": max_span,
     }
 
 
-def analyze_l1(parts, up=(0.0, 0.0, 1.0)):
+def analyze_l1(parts, up=(0.0, 0.0, 1.0), bvh_cache=None):
     up = _normalize_up(up)
-    metrics = [part_metrics(p, i, up) for i, p in enumerate(parts)]
+    metrics = [part_metrics(p, i, up, bvh_cache=bvh_cache) for i, p in enumerate(parts)]
     suggestions = []
 
     bad = [m["label"] for m in metrics
@@ -195,6 +320,32 @@ def analyze_l1(parts, up=(0.0, 0.0, 1.0)):
                        "size": m["size"]} for m in plate_like],
         },
         ",".join(m["label"] for m in violations),
+    ))
+
+    wall_thin = [m for m in metrics if m["finite"] and m.get("wall_thickness_ratio") is not None
+                 and m["wall_thickness_ratio"] < THIN_WALL_RATIO_MIN]
+    measured_wall = [m for m in metrics if m["finite"] and m.get("wall_thickness_ratio") is not None]
+    wall_ratios = [(m, m["wall_thickness_ratio"]) for m in measured_wall]
+    min_wall = min(wall_ratios, key=lambda x: x[1]) if wall_ratios else None
+    wall_margin = None if min_wall is None else round(min_wall[1] / THIN_WALL_RATIO_MIN, 5)
+    wall_risk = None if wall_margin is None else round(max(0.0, 1.0 - wall_margin), 5)
+    suggestions.append(_suggestion(
+        "local_wall_thickness", not wall_thin,
+        0.72 if measured_wall else 0.3,
+        ["ray wall-thickness proxy on sampled triangle centroids; thin-walled drawers/shells may be intentional",
+         "open sheets without opposite hits are left unmeasured"],
+        {
+            "thin_parts": [m["label"] for m in wall_thin],
+            "min_ratio": None if min_wall is None else round(min_wall[1], 5),
+            "min_part": None if min_wall is None else min_wall[0]["label"],
+            "threshold": THIN_WALL_RATIO_MIN, "margin_ratio": wall_margin,
+            "risk_score": wall_risk,
+            "parts": [{"part": m["label"], "wall_ratio": round(m["wall_thickness_ratio"], 5),
+                       "wall_p10_m": m["wall_thickness"]["p10_m"],
+                       "samples": m["wall_thickness"]["samples"]}
+                      for m in measured_wall],
+        },
+        ",".join(m["label"] for m in wall_thin),
     ))
 
     horizontal = [m for m in metrics if m["finite"] and m["horizontal_plate"]]

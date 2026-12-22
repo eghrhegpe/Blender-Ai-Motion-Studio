@@ -1,16 +1,18 @@
 """Shadow-mode L2 part-relationship proposals (Blender-free, name-free).
 
 Relations are derived from height along ``up``, bounding boxes and, when part
-triangles are supplied, exact triangle-to-triangle surface distance via
-``engine.geometry_math``.  No course id, object name or lesson contract is
-consulted; all outputs are advisory.
+triangles are supplied, cached BVHs with exact triangle-to-triangle surface
+distance and deterministic solid-relation classification.  No course id,
+object name or lesson contract is consulted; all outputs are advisory.
 """
 import math
 
 from engine import geometry_math as gm
+from engine import zero_rule_solid as zsolid
 
 GROUND_FRAC = 0.02
 CONTACT_FRAC = 0.01
+NEAR_GAP_FACTOR = 5.0
 
 
 def _suggestion(code, ok, confidence, uncertainty, evidence, parts=""):
@@ -36,25 +38,27 @@ def _fallback_box_gap(a, b):
     return math.sqrt(total)
 
 
-def _part_tris(part):
-    verts = part.get("vertices") or []
-    out = []
-    for tri in part.get("triangles") or []:
-        if len(tri) == 3 and all(isinstance(i, int) and 0 <= i < len(verts) for i in tri):
-            out.append((tuple(verts[tri[0]]), tuple(verts[tri[1]]), tuple(verts[tri[2]])))
-    return out
+def _union_find_groups(nodes, edges):
+    parent = {n: n for n in nodes}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for a, b in edges:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+    groups = {}
+    for n in nodes:
+        groups.setdefault(find(n), []).append(n)
+    return [sorted(g, key=lambda s: int(s.split("_")[1]) if s.startswith("part_") else s)
+            for g in groups.values()]
 
 
-def _surface_gap(part_a, part_b):
-    ta, tb = _part_tris(part_a), _part_tris(part_b)
-    if ta and tb:
-        res = gm.closest_triangle_pair(ta, tb)
-        if res is not None:
-            return float(res["distance"]), "triangle_bvh"
-    return _fallback_box_gap(part_a["metrics"], part_b["metrics"]), "aabb"
-
-
-def analyze_l2(metrics, parts=None):
+def analyze_l2(metrics, parts=None, bvh_cache=None):
     suggestions = []
     bearing = _selected_bearing(metrics)
     good = [m for m in metrics if m.get("finite") and m.get("height_lo") is not None]
@@ -64,13 +68,84 @@ def analyze_l2(metrics, parts=None):
             _suggestion("support_structure", False, 0.1, ["no valid parts"], empty),
             _suggestion("part_connection", False, 0.1, ["no valid parts"], empty),
             _suggestion("grounding", False, 0.1, ["no valid parts"], empty),
-        ], "support_parts": [], "bearing_label": None}
+        ], "support_parts": [], "bearing_label": None, "stats": {}}
     ground_height = min(m["height_lo"] for m in good)
     top_height = max(m["height_hi"] for m in good)
     scene_height = max(top_height - ground_height, 1e-9)
     scene_span = max(m.get("max_span", 0.0) for m in good)
     ground_tol = max(1e-5, GROUND_FRAC * scene_height)
     contact_tol = max(1e-4, CONTACT_FRAC * scene_span)
+
+    metrics_by_label = {m["label"]: m for m in good}
+    parts_by_label = {}
+    if parts is not None:
+        for i, p in enumerate(parts):
+            parts_by_label[f"part_{i + 1}"] = p
+
+    stats = {"queries": 0, "bvh_builds": 0, "candidate_tri_pairs": 0,
+             "pruned_nodes": 0, "crossing_tri_pairs": 0, "penetration_edges_checked": 0}
+    bvh_cache = {} if bvh_cache is None else bvh_cache
+    pair_cache = {}
+
+    def get_bvh(label):
+        if label in bvh_cache:
+            return bvh_cache[label]
+        part = parts_by_label.get(label)
+        if part is None:
+            bvh_cache[label] = None
+            return None
+        tris = zsolid.part_tris(part)
+        if not tris:
+            bvh_cache[label] = None
+            return None
+        bvh = gm.TriangleBVH(tris)
+        bvh_cache[label] = bvh
+        stats["bvh_builds"] += 1
+        return bvh
+
+    proximity_cache = {}
+
+    def _pair_key(label_a, label_b):
+        return (label_a, label_b) if label_a <= label_b else (label_b, label_a)
+
+    def gap_between(label_a, label_b, upper_bound=None):
+        """Exact minimum surface gap.  With upper_bound only searches <= bound.
+
+        Returns (gap, method, exact).  When exact is False, gap is a lower
+        bound (AABB or the supplied bound) sufficient to prove disconnected.
+        """
+        key = _pair_key(label_a, label_b)
+        if key in pair_cache:
+            return pair_cache[key]
+        ma, mb = metrics_by_label[label_a], metrics_by_label[label_b]
+        ba, bb = get_bvh(label_a), get_bvh(label_b)
+        if ba is not None and bb is not None:
+            if upper_bound is None:
+                res = ba.query(bb)
+            else:
+                # cached positive/negative proximity result for this bound
+                pkey = (key, upper_bound)
+                if pkey in proximity_cache:
+                    return proximity_cache[pkey]
+                res = ba.query(bb, upper_bound=upper_bound)
+            if res is not None:
+                stats["queries"] += 1
+                stats["candidate_tri_pairs"] += res.get("candidates", 0)
+                stats["pruned_nodes"] += res.get("pruned_nodes", 0)
+                out = (float(res["distance"]), "triangle_bvh", True)
+                pair_cache[key] = out
+                if upper_bound is not None:
+                    proximity_cache[pkey] = out
+                return out
+            if upper_bound is not None:
+                # proven farther than upper_bound; not an exact distance
+                out = (float(upper_bound), "gt_upper_bound", False)
+                proximity_cache[pkey] = out
+                return out
+        out = (_fallback_box_gap(ma, mb), "aabb", upper_bound is None)
+        if upper_bound is None:
+            pair_cache[key] = out
+        return out
 
     bearing_label = None if bearing is None else bearing["label"]
     # Touching horizontal plate fragments (e.g. a seam split into two parts)
@@ -90,29 +165,61 @@ def analyze_l2(metrics, parts=None):
                     remaining.remove(m)
                     changed = True
     bearing_labels = {m["label"] for m in bearing_group}
-    supports = [m for m in metrics
-                if m.get("finite") and m["label"] not in bearing_labels
-                and abs(m["height_lo"] - ground_height) <= ground_tol]
-    support_rows = [{"part": m["label"], "bottom_z": m["height_lo"], "top_z": m["height_hi"]}
-                    for m in supports]
+
+    non_bearing = [m for m in good if m["label"] not in bearing_labels]
+    if parts is not None:
+        # Support assemblies: touching non-bearing parts anchored to the ground
+        # are treated as one support chain (handles split legs/braces/beams).
+        # Assembly adjacency uses an AABB broad phase only; the final
+        # bearing contact itself is still verified with exact BVH geometry.
+        edges = []
+        for i, ma in enumerate(non_bearing):
+            for mb in non_bearing[i + 1:]:
+                if _fallback_box_gap(ma, mb) <= contact_tol:
+                    edges.append((ma["label"], mb["label"]))
+        groups = _union_find_groups([m["label"] for m in non_bearing], edges)
+        support_groups = []
+        for members in groups:
+            grounded = [x for x in members
+                        if abs(metrics_by_label[x]["height_lo"] - ground_height) <= ground_tol]
+            if not grounded:
+                continue
+            support_groups.append({
+                "part": "+".join(members), "members": members,
+                "grounded_members": grounded,
+                "bottom_z": round(min(metrics_by_label[x]["height_lo"] for x in members), 6),
+                "top_z": round(max(metrics_by_label[x]["height_hi"] for x in members), 6),
+            })
+    else:
+        support_groups = []
+        for m in non_bearing:
+            if abs(m["height_lo"] - ground_height) <= ground_tol:
+                support_groups.append({
+                    "part": m["label"], "members": [m["label"]],
+                    "grounded_members": [m["label"]],
+                    "bottom_z": m["height_lo"], "top_z": m["height_hi"],
+                })
+    support_rows = [{"part": g["part"], "members": g["members"],
+                     "bottom_z": g["bottom_z"], "top_z": g["top_z"]}
+                    for g in support_groups]
 
     suggestions.append(_suggestion(
         "support_structure",
-        bool(supports) and bearing is not None,
-        0.84 if supports and bearing is not None else 0.35,
-        ["ground contact along up + non-bearing heuristic; hidden internal supports may be missed"],
+        bool(support_groups) and bearing is not None,
+        0.84 if support_groups and bearing is not None else 0.35,
+        ["ground contact along up + AABB-broad-phase non-bearing assembly heuristic; hidden internal supports may be missed"],
         {"bearing": bearing_label, "bearing_group": sorted(bearing_labels),
          "ground_z": round(ground_height, 6),
          "ground_tolerance": round(ground_tol, 6), "supports": support_rows},
-        ",".join(m["label"] for m in supports),
+        ",".join(g["part"] for g in support_groups),
     ))
 
-    grounding_ok = bool(supports) and all(
+    grounding_ok = bool(support_groups) and all(
         abs(row["bottom_z"] - ground_height) <= ground_tol for row in support_rows)
     suggestions.append(_suggestion(
         "grounding", grounding_ok,
-        0.86 if supports else 0.35,
-        ["checks support height extents only; does not inspect local foot faces"],
+        0.86 if support_groups else 0.35,
+        ["checks support assembly bottom heights only; does not inspect local foot faces"],
         {"ground_z": round(ground_height, 6), "tolerance": round(ground_tol, 6),
          "max_bottom_deviation": round(max((abs(r["bottom_z"] - ground_height) for r in support_rows),
                                            default=0.0), 6),
@@ -120,40 +227,97 @@ def analyze_l2(metrics, parts=None):
         ",".join(r["part"] for r in support_rows if abs(r["bottom_z"] - ground_height) > ground_tol),
     ))
 
-    parts_by_label = {}
-    if parts is not None:
-        for i, p in enumerate(parts):
-            parts_by_label[f"part_{i + 1}"] = p
-    gaps = []
+    gaps, disconnected, deep_concerns, shallow_contacts = [], [], [], []
     if bearing_group:
-        for m in supports:
-            options = []
-            for b in bearing_group:
-                if parts is not None and parts_by_label.get(m["label"]) is not None and parts_by_label.get(b["label"]):
-                    pa = dict(parts_by_label[m["label"]], metrics=m)
-                    pb = dict(parts_by_label[b["label"]], metrics=b)
-                    gap, method = _surface_gap(pa, pb)
+        for row in support_groups:
+            # Candidate broad phase: sorted AABB gaps first; search exact only
+            # near the tolerance or for the single nearest disconnected pair.
+            candidates = []
+            for member in row["members"]:
+                for b in bearing_group:
+                    box_gap = _fallback_box_gap(metrics_by_label[member], b)
+                    candidates.append((box_gap, member, b["label"]))
+            candidates.sort()
+            best = None
+            for box_gap, member, nearest in candidates:
+                if best is not None and box_gap > best[0]:
+                    break
+                if best is not None and best[0] == 0.0:
+                    break
+                bound = contact_tol if best is None else min(contact_tol, best[0])
+                gap, method, exact = gap_between(member, nearest, upper_bound=bound)
+                if exact and (best is None or gap < best[0]
+                              or (gap == best[0] and (member, nearest) < (best[2], best[3]))):
+                    best = (gap, method, member, nearest)
+                    if gap == 0.0:
+                        break
+            if best is None:
+                # disconnected: compute one exact gap for the nearest AABB pair
+                _, member, nearest = candidates[0]
+                gap, method, _exact = gap_between(member, nearest, upper_bound=None)
+                best = (gap, method, member, nearest)
+            gap, method, member, nearest = best
+            relation = None
+            if parts is not None and member in parts_by_label and nearest in parts_by_label:
+                ba, bb = get_bvh(member), get_bvh(nearest)
+                if ba is not None and bb is not None:
+                    relation = zsolid.classify_solid_relation(
+                        parts_by_label[member], ba, parts_by_label[nearest], bb,
+                        gap, contact_tol, scene_span, near_gap_factor=NEAR_GAP_FACTOR)
+                    stats["crossing_tri_pairs"] += relation.get("crossing_pairs_tested", 0)
+                    stats["penetration_edges_checked"] += relation.get("edges_checked", 0)
+            if relation is None:
+                if gap <= contact_tol:
+                    rel_name = "touching"
+                elif gap <= NEAR_GAP_FACTOR * contact_tol:
+                    rel_name = "near_gap"
                 else:
-                    gap, method = _fallback_box_gap(m, b), "aabb"
-                options.append((gap, method, b["label"]))
-            gap, method, nearest = min(options, key=lambda x: (x[0], x[2]))
+                    rel_name = "far_gap"
+                relation = {"relation": rel_name, "gap_m": round(gap, 6),
+                            "penetration_depth_m": 0.0, "penetration_ratio": 0.0,
+                            "penetration_tolerance_m": round(max(1e-4, 0.005 * scene_span), 6),
+                            "crossing": False, "crossing_pairs_tested": 0,
+                            "inside_vertices_a": 0, "inside_vertices_b": 0,
+                            "connected": gap <= contact_tol,
+                            "valid_contact": gap <= contact_tol,
+                            "uncertainty": ["AABB/surface distance only (parts not supplied)"
+                                            if parts is None else "triangle data unavailable"]}
             ratio = gap / contact_tol
-            gaps.append({"support": m["label"], "gap_m": round(gap, 6),
-                         "method": method, "nearest_bearing": nearest,
-                         "gap_ratio": round(ratio, 4),
-                         "risk_score": round(gap / (gap + contact_tol), 4),
-                         "touches": gap <= contact_tol})
-    issues = [row["support"] for row in gaps if not row["touches"]]
-    connection_ok = bool(bearing is not None and supports and not issues)
+            gaps.append({
+                "support": row["part"], "support_members": row["members"],
+                "nearest_member": member, "nearest_bearing": nearest,
+                "gap_m": round(gap, 6), "method": method,
+                "gap_ratio": round(ratio, 4),
+                "risk_score": round(gap / (gap + contact_tol), 4),
+                "touches": relation["connected"],
+                "relation": relation["relation"],
+                "relation_detail": relation,
+            })
+            if not relation["connected"]:
+                disconnected.append(row["part"])
+            elif relation["relation"] == "deep_embedding":
+                deep_concerns.append(row["part"])
+            elif relation["relation"] == "shallow_penetration":
+                shallow_contacts.append(row["part"])
+    connection_ok = bool(bearing_group and support_groups and not disconnected)
+    unc = ["exact triangle surface distance; solid relation distinguishes contact vs crossing; penetration depth is an edge/vertex proxy",
+           "far gaps may be intentional decorative clearance; intent is not inferred"]
+    if deep_concerns:
+        unc.append("deep embedding detected; not automatically a defect without design intent")
     suggestions.append(_suggestion(
         "part_connection", connection_ok,
-        0.84 if bearing is not None and supports else 0.3,
-        ["exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"],
+        0.84 if bearing_group and support_groups else 0.3,
+        unc,
         {"bearing": bearing_label, "bearing_group": sorted(bearing_labels),
          "contact_tolerance": round(contact_tol, 6),
-         "gaps": gaps, "disconnected_supports": issues,
+         "gaps": gaps, "disconnected_supports": disconnected,
+         "deep_embedding_supports": deep_concerns,
+         "shallow_penetration_supports": shallow_contacts,
+         "near_gap_threshold": round(NEAR_GAP_FACTOR * contact_tol, 6),
          "max_gap_ratio": round(max((g["gap_ratio"] for g in gaps), default=0.0), 4)},
-        ",".join(issues),
+        ",".join(disconnected),
     ))
-    return {"suggestions": suggestions, "support_parts": [m["label"] for m in supports],
-            "bearing_label": bearing_label}
+    stats["contact_pairs"] = len(gaps)
+    return {"suggestions": suggestions,
+            "support_parts": [g["part"] for g in support_groups],
+            "bearing_label": bearing_label, "stats": stats}

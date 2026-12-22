@@ -36,7 +36,7 @@
 | desk | retriangulate_centroid | PASS | - | triangles 304 -> 912 |
 | desk | subdivide_midpoints | PASS | - | triangles 304 -> 1216 |
 | desk | split_bearing_part | PASS | - | split bearing part_8 into touching halves; composite bearing grouping keeps verdicts stable |
-| desk | merge_two_supports | PASS | - | merged ['part_1', 'part_5'] |
+| desk | merge_two_supports | PASS | - | merged ['part_1+part_2+part_3+part_4+part_6+part_7', 'part_5'] |
 | nightstand | retriangulate_centroid | PASS | - | triangles 200 -> 600 |
 | nightstand | subdivide_midpoints | PASS | - | triangles 200 -> 800 |
 | nightstand | split_bearing_part | PASS | - | split bearing part_4 into touching halves; composite bearing grouping keeps verdicts stable |
@@ -47,13 +47,13 @@
 |---|---|---|---|---|---|---|---|---|
 | chair | thickness | True | True | 1 | 0.00167 | 0.12565 | 0.195897 | PASS |
 | chair | contact_distance | True | True | 1 | 0.0013 | 0.093 | 0.029144 | PASS |
-| chair | tilt_angle | True | True | 1 | 0.0036 | 0.1598 | 30.50847 | PASS |
+| chair | tilt_angle | True | True | 1 | 0.00362 | 0.15986 | 30.50847 | PASS |
 | desk | thickness | True | True | 1 | 0.00128 | 0.03142 | 0.798974 | PASS |
 | desk | contact_distance | True | True | 1 | 0.0013 | 0.0931 | 0.018177 | PASS |
-| desk | tilt_angle | True | True | 1 | 0.0034 | 0.1882 | 79.32203 | PASS |
+| desk | tilt_angle | True | True | 1 | 0.00344 | 0.1882 | 79.32203 | PASS |
 | nightstand | thickness | True | True | 1 | 0.00053 | 0.10471 | 0.221026 | PASS |
 | nightstand | contact_distance | True | True | 1 | 0.0013 | 0.093 | 0.008048 | PASS |
-| nightstand | tilt_angle | True | True | 1 | 0.0125 | 0.4165 | 57.9661 | PASS |
+| nightstand | tilt_angle | True | True | 1 | 0.01248 | 0.41649 | 57.9661 | PASS |
 
 ## 4. 边界与未解决风险
 
@@ -61,9 +61,9 @@
 - only touching horizontal bearing fragments are coalesced; splitting non-plate structural parts (e.g. legs) or merging non-touching roles can still change granularity
 - PCA oriented extents approximate hollow/non-convex local thickness; counterfactual sweeps are on synthetic parametric edits of real exported meshes
 
-## 5. 运行成本与约束
+## 5. 约束与性能口径
 
-- 基线三门课程单模型分析：平均 8.7721 ms，最大 13.2336 ms（比纯 AABB 版本增加，来自精确三角面距离与 PCA 主轴）。
+- 单模型性能统一见 `docs/zero-rule-perf.md`（明确模型数、冷/热缓存、P50/P95 与成本分解）；本压力报告不再单独给出平均耗时。
 - 接触方法：exact triangle-to-triangle surface distance (engine.geometry_math.closest_triangle_pair) when parts are supplied
 - 连续分数：local_thickness.risk_score = max(0, 1 - aspect/threshold); part_connection gaps risk_score = gap/(gap+tolerance)
 - 关键事实：所有输出仍为 shadow 非阻断；检测器源码禁用词命中 = 0；未引入任何训练/权重/推理服务。

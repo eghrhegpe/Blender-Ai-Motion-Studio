@@ -87,7 +87,7 @@ class ZeroRuleExperimentTests(unittest.TestCase):
         self.assertEqual(caught, len(defects))
         self.assertEqual(sum(v["false_positive"] for v in variants), 0)
         self.assertEqual(sum(c["false_positive"] for c in controls), 0)
-        self.assertEqual(m["zero_declaration_coverage"]["covered_pairs"], 18)
+        self.assertEqual(m["zero_declaration_coverage"]["covered_pairs"], len(exp.RELATION_CODES) * 3)
         self.assertEqual(m["cross_course_transfer"]["course_specific_branches"], 0)
         self.assertEqual(report["manifest_sha256"],
                          exp.hashlib.sha256(MANIFEST.read_bytes()).hexdigest())

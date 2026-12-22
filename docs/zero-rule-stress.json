@@ -1,22 +1,21 @@
 {
  "tested_code_sha256": {
-  "engine/zero_rule_l1.py": "15d76aaa56df5f1b49843c8f227bbc74ada46b26d79a9616a14592ee46594789",
-  "engine/zero_rule_l2.py": "c96119d85a1d3dcda310b944000836b2cb5fafe87a76f8d64fed6e012fd758a5",
-  "scripts/zero_rule_shadow.py": "c392e5e0047402538eab1f5ee8974ad2ce6b55be6b2b6e10986141a3817603ad",
-  "scripts/zero_rule_stress.py": "89f933d1118b20c7a52a48676ab459ced6b7610bf660e1814724c89229e4e4a7",
-  "scripts/zero_rule_experiment.py": "309956fc2a3d4d435d93c11b3377331e5c3bbb2d5dc95c0d1c0c416c168310b5",
-  "scripts/zero_rule_manifest.json": "ee8796a980d4be3a2dbae383d8f60322260a7c4c4c054f6f251202adf3f4aa66"
+  "engine/zero_rule_l1.py": "ea544151f2d000235cbb76093a3df529337ff5cc4e9119bb9d93abc984af3753",
+  "engine/zero_rule_l2.py": "96a693c4b2ba95982b63c5567ce7ced1af91d06d94b427644ba1e256a6a18826",
+  "engine/zero_rule_solid.py": "fcdc04ab1c9e611f20f501412df83fb5a6ba99d41c54ca76cc33908e9e13e093",
+  "scripts/zero_rule_shadow.py": "82e000d26f55c62e99222f5433c94e63532765bd281583b167d5f8ae510eb5df",
+  "scripts/zero_rule_stress.py": "7f72a6801a0d4e8d1d90d8ffccf7a7170539c252f1cb6f24bd6f83974c5456b5",
+  "scripts/zero_rule_experiment.py": "76eb7a4316f696734ea3421569abdd87e1ea0e68abb2b22dfd6721d98f8249f4",
+  "scripts/zero_rule_manifest.json": "ee8796a980d4be3a2dbae383d8f60322260a7c4c4c054f6f251202adf3f4aa66",
+  "scripts/zero_rule_topology_stress.py": "3b72c3f92a4224b6ffe22ed866815bcbf678ba63e079c9994a50dcd61472b081",
+  "scripts/zero_rule_perf.py": "d2e2dcbb78fc25c17922376e7bf5aef36bab6ef7235a345db9dd52f2f0de68df"
  },
  "schema": 1,
  "purpose": "stress: geometry invariance, representation invariance, counterfactual continuity (zero training)",
  "base_root": "/tmp/zero_base",
  "up_policy": "world up defaults to +Z; rigid 3D rotation case supplies the rotated up vector",
  "training": "none (deterministic geometric algorithms only)",
- "runtime_ms_per_model": {
-  "mean": 8.7721,
-  "max": 13.2336,
-  "models": 3
- },
+ "performance_report": "docs/zero-rule-perf.md",
  "contact_method": "exact triangle-to-triangle surface distance (engine.geometry_math.closest_triangle_pair) when parts are supplied",
  "continuous_scores": "local_thickness.risk_score = max(0, 1 - aspect/threshold); part_connection gaps risk_score = gap/(gap+tolerance)",
  "detector_forbidden_token_hits": 0,
@@ -31,6 +30,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -39,6 +39,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -47,6 +48,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -54,7 +56,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 21.5386,
+    "elapsed_ms": 18.352,
     "course": "chair"
    },
    {
@@ -63,6 +65,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -71,6 +74,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -79,6 +83,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -86,7 +91,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 12.9851,
+    "elapsed_ms": 12.2775,
     "course": "chair"
    },
    {
@@ -95,6 +100,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -103,6 +109,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -111,6 +118,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -118,7 +126,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 12.9857,
+    "elapsed_ms": 12.619,
     "course": "chair"
    },
    {
@@ -127,6 +135,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -135,6 +144,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -143,6 +153,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -150,7 +161,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 13.2476,
+    "elapsed_ms": 12.3908,
     "course": "chair"
    },
    {
@@ -159,6 +170,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -167,6 +179,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -175,6 +188,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -182,7 +196,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 13.4705,
+    "elapsed_ms": 12.2111,
     "course": "chair"
    },
    {
@@ -191,6 +205,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -199,6 +214,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -207,6 +223,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -214,7 +231,7 @@
      -0.484953,
      0.873628
     ],
-    "elapsed_ms": 21.6636,
+    "elapsed_ms": 22.3536,
     "course": "chair"
    },
    {
@@ -223,6 +240,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -231,6 +249,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -239,6 +258,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -246,7 +266,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 11.6763,
+    "elapsed_ms": 14.256,
     "course": "desk"
    },
    {
@@ -255,6 +275,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -263,6 +284,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -271,6 +293,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -278,7 +301,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 10.0539,
+    "elapsed_ms": 11.2744,
     "course": "desk"
    },
    {
@@ -287,6 +310,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -295,6 +319,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -303,6 +328,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -310,7 +336,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 10.9747,
+    "elapsed_ms": 11.5905,
     "course": "desk"
    },
    {
@@ -319,6 +345,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -327,6 +354,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -335,6 +363,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -342,7 +371,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 10.1944,
+    "elapsed_ms": 11.3716,
     "course": "desk"
    },
    {
@@ -351,6 +380,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -359,6 +389,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -367,6 +398,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -374,7 +406,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 11.7496,
+    "elapsed_ms": 11.6132,
     "course": "desk"
    },
    {
@@ -383,6 +415,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -391,6 +424,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -399,6 +433,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -406,7 +441,7 @@
      -0.484953,
      0.873628
     ],
-    "elapsed_ms": 31.6363,
+    "elapsed_ms": 12.0586,
     "course": "desk"
    },
    {
@@ -415,6 +450,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -423,6 +459,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -431,6 +468,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -438,7 +476,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 3.7172,
+    "elapsed_ms": 8.8521,
     "course": "nightstand"
    },
    {
@@ -447,6 +485,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -455,6 +494,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -463,6 +503,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -470,7 +511,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 3.3917,
+    "elapsed_ms": 5.8209,
     "course": "nightstand"
    },
    {
@@ -479,6 +520,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -487,6 +529,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -495,6 +538,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -502,7 +546,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 3.1085,
+    "elapsed_ms": 5.6971,
     "course": "nightstand"
    },
    {
@@ -511,6 +555,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -519,6 +564,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -527,6 +573,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -534,7 +581,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 3.1064,
+    "elapsed_ms": 5.4394,
     "course": "nightstand"
    },
    {
@@ -543,6 +590,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -551,6 +599,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -559,6 +608,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -566,7 +616,7 @@
      0.0,
      1.0
     ],
-    "elapsed_ms": 3.0723,
+    "elapsed_ms": 5.7968,
     "course": "nightstand"
    },
    {
@@ -575,6 +625,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -583,6 +634,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -591,6 +643,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "up": [
@@ -598,7 +651,7 @@
      -0.484953,
      0.873628
     ],
-    "elapsed_ms": 4.4219,
+    "elapsed_ms": 9.2544,
     "course": "nightstand"
    }
   ]
@@ -615,6 +668,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -623,6 +677,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -631,6 +686,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "triangles_before": 144,
@@ -643,6 +699,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -651,6 +708,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -659,6 +717,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "triangles_before": 144,
@@ -671,6 +730,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -679,6 +739,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -695,6 +756,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -703,6 +765,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -719,6 +782,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -727,6 +791,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -735,6 +800,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "triangles_before": 304,
@@ -747,6 +813,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -755,6 +822,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -763,6 +831,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "triangles_before": 304,
@@ -775,6 +844,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -783,6 +853,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -799,6 +870,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -807,6 +879,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -814,7 +887,7 @@
     },
     "failed_codes": [],
     "risk_abs_diff": {},
-    "detail": "merged ['part_1', 'part_5']"
+    "detail": "merged ['part_1+part_2+part_3+part_4+part_6+part_7', 'part_5']"
    },
    {
     "course": "nightstand",
@@ -823,6 +896,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -831,6 +905,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -839,6 +914,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "triangles_before": 200,
@@ -851,6 +927,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -859,6 +936,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -867,6 +945,7 @@
     "failed_codes": [],
     "risk_abs_diff": {
      "local_thickness": 0.0,
+     "local_wall_thickness": 0.0,
      "part_connection": 0.0
     },
     "triangles_before": 200,
@@ -879,6 +958,7 @@
     "base_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -887,6 +967,7 @@
     "new_signature": {
      "base_geometry_health": true,
      "local_thickness": true,
+     "local_wall_thickness": true,
      "bearing_surface": true,
      "support_structure": true,
      "grounding": true,
@@ -922,8 +1003,8 @@
     "boolean_monotonic": true,
     "risk_monotonic": true,
     "transition_count": 1,
-    "boundary_risk_gap": 0.0036,
-    "max_risk_step": 0.1598,
+    "boundary_risk_gap": 0.00362,
+    "max_risk_step": 0.15986,
     "first_failing_value": 30.50847,
     "ok": true
    }
@@ -951,7 +1032,7 @@
     "boolean_monotonic": true,
     "risk_monotonic": true,
     "transition_count": 1,
-    "boundary_risk_gap": 0.0034,
+    "boundary_risk_gap": 0.00344,
     "max_risk_step": 0.1882,
     "first_failing_value": 79.32203,
     "ok": true
@@ -980,8 +1061,8 @@
     "boolean_monotonic": true,
     "risk_monotonic": true,
     "transition_count": 1,
-    "boundary_risk_gap": 0.0125,
-    "max_risk_step": 0.4165,
+    "boundary_risk_gap": 0.01248,
+    "max_risk_step": 0.41649,
     "first_failing_value": 57.9661,
     "ok": true
    }
@@ -1645,114 +1726,114 @@
     "transition_count": 1,
     "boolean_monotonic": true,
     "risk_monotonic": true,
-    "max_risk_step": 0.1598,
-    "boundary_risk_gap": 0.0036,
+    "max_risk_step": 0.15986,
+    "boundary_risk_gap": 0.00362,
     "first_failing_value": 30.50847,
     "refined_boundary_samples": [
      {
       "value": 28.98305,
       "ok": true,
-      "risk": 0.4992
+      "risk": 0.499221
      },
      {
       "value": 29.059321,
       "ok": false,
-      "risk": 0.5028
+      "risk": 0.50284
      },
      {
       "value": 29.135592,
       "ok": false,
-      "risk": 0.5064
+      "risk": 0.506421
      },
      {
       "value": 29.211863,
       "ok": false,
-      "risk": 0.51
+      "risk": 0.509966
      },
      {
       "value": 29.288134,
       "ok": false,
-      "risk": 0.5135
+      "risk": 0.513474
      },
      {
       "value": 29.364405,
       "ok": false,
-      "risk": 0.5169
+      "risk": 0.516947
      },
      {
       "value": 29.440676,
       "ok": false,
-      "risk": 0.5204
+      "risk": 0.520385
      },
      {
       "value": 29.516947,
       "ok": false,
-      "risk": 0.5238
+      "risk": 0.523787
      },
      {
       "value": 29.593218,
       "ok": false,
-      "risk": 0.5272
+      "risk": 0.527155
      },
      {
       "value": 29.669489,
       "ok": false,
-      "risk": 0.5305
+      "risk": 0.530489
      },
      {
       "value": 29.74576,
       "ok": false,
-      "risk": 0.5338
+      "risk": 0.53379
      },
      {
       "value": 29.822031,
       "ok": false,
-      "risk": 0.5371
+      "risk": 0.537057
      },
      {
       "value": 29.898302,
       "ok": false,
-      "risk": 0.5403
+      "risk": 0.540292
      },
      {
       "value": 29.974573,
       "ok": false,
-      "risk": 0.5435
+      "risk": 0.543494
      },
      {
       "value": 30.050844,
       "ok": false,
-      "risk": 0.5467
+      "risk": 0.546665
      },
      {
       "value": 30.127115,
       "ok": false,
-      "risk": 0.5498
+      "risk": 0.549803
      },
      {
       "value": 30.203386,
       "ok": false,
-      "risk": 0.5529
+      "risk": 0.552911
      },
      {
       "value": 30.279657,
       "ok": false,
-      "risk": 0.556
+      "risk": 0.555988
      },
      {
       "value": 30.355928,
       "ok": false,
-      "risk": 0.559
+      "risk": 0.559035
      },
      {
       "value": 30.432199,
       "ok": false,
-      "risk": 0.562
+      "risk": 0.562051
      },
      {
       "value": 30.50847,
       "ok": false,
-      "risk": 0.565
+      "risk": 0.565039
      }
     ],
     "samples": [
@@ -1834,222 +1915,222 @@
      {
       "value": 22.88136,
       "ok": true,
-      "risk": 0.0315
+      "risk": 0.031464
      },
      {
       "value": 24.40678,
       "ok": true,
-      "risk": 0.1913
+      "risk": 0.191324
      },
      {
       "value": 25.9322,
       "ok": true,
-      "risk": 0.3176
+      "risk": 0.317624
      },
      {
       "value": 27.45763,
       "ok": true,
-      "risk": 0.4182
+      "risk": 0.418254
      },
      {
       "value": 28.98305,
       "ok": true,
-      "risk": 0.4992
+      "risk": 0.499221
      },
      {
       "value": 30.50847,
       "ok": false,
-      "risk": 0.565
+      "risk": 0.565039
      },
      {
       "value": 32.0339,
       "ok": false,
-      "risk": 0.6191
+      "risk": 0.619083
      },
      {
       "value": 33.55932,
       "ok": false,
-      "risk": 0.6639
+      "risk": 0.663891
      },
      {
       "value": 35.08475,
       "ok": false,
-      "risk": 0.7014
+      "risk": 0.701381
      },
      {
       "value": 36.61017,
       "ok": false,
-      "risk": 0.733
+      "risk": 0.733016
      },
      {
       "value": 38.13559,
       "ok": false,
-      "risk": 0.7599
+      "risk": 0.759924
      },
      {
       "value": 39.66102,
       "ok": false,
-      "risk": 0.783
+      "risk": 0.782979
      },
      {
       "value": 41.18644,
       "ok": false,
-      "risk": 0.8029
+      "risk": 0.802868
      },
      {
       "value": 42.71186,
       "ok": false,
-      "risk": 0.8201
+      "risk": 0.820134
      },
      {
       "value": 44.23729,
       "ok": false,
-      "risk": 0.8352
+      "risk": 0.83521
      },
      {
       "value": 45.76271,
       "ok": false,
-      "risk": 0.8484
+      "risk": 0.848447
      },
      {
       "value": 47.28814,
       "ok": false,
-      "risk": 0.8601
+      "risk": 0.860127
      },
      {
       "value": 48.81356,
       "ok": false,
-      "risk": 0.8705
+      "risk": 0.870481
      },
      {
       "value": 50.33898,
       "ok": false,
-      "risk": 0.8797
+      "risk": 0.879701
      },
      {
       "value": 51.86441,
       "ok": false,
-      "risk": 0.8879
+      "risk": 0.887945
      },
      {
       "value": 53.38983,
       "ok": false,
-      "risk": 0.8953
+      "risk": 0.895343
      },
      {
       "value": 54.91525,
       "ok": false,
-      "risk": 0.902
+      "risk": 0.902006
      },
      {
       "value": 56.44068,
       "ok": false,
-      "risk": 0.908
+      "risk": 0.908028
      },
      {
       "value": 57.9661,
       "ok": false,
-      "risk": 0.9135
+      "risk": 0.913487
      },
      {
       "value": 59.49153,
       "ok": false,
-      "risk": 0.9184
+      "risk": 0.91845
      },
      {
       "value": 61.01695,
       "ok": false,
-      "risk": 0.923
+      "risk": 0.922976
      },
      {
       "value": 62.54237,
       "ok": false,
-      "risk": 0.9271
+      "risk": 0.927113
      },
      {
       "value": 64.0678,
       "ok": false,
-      "risk": 0.9309
+      "risk": 0.930905
      },
      {
       "value": 65.59322,
       "ok": false,
-      "risk": 0.9344
+      "risk": 0.934388
      },
      {
       "value": 67.11864,
       "ok": false,
-      "risk": 0.9376
+      "risk": 0.937594
      },
      {
       "value": 68.64407,
       "ok": false,
-      "risk": 0.9406
+      "risk": 0.940553
      },
      {
       "value": 70.16949,
       "ok": false,
-      "risk": 0.9433
+      "risk": 0.943288
      },
      {
       "value": 71.69492,
       "ok": false,
-      "risk": 0.9458
+      "risk": 0.94582
      },
      {
       "value": 73.22034,
       "ok": false,
-      "risk": 0.9482
+      "risk": 0.94817
      },
      {
       "value": 74.74576,
       "ok": false,
-      "risk": 0.9504
+      "risk": 0.950355
      },
      {
       "value": 76.27119,
       "ok": false,
-      "risk": 0.9524
+      "risk": 0.952388
      },
      {
       "value": 77.79661,
       "ok": false,
-      "risk": 0.9543
+      "risk": 0.954284
      },
      {
       "value": 79.32203,
       "ok": false,
-      "risk": 0.9561
+      "risk": 0.956054
      },
      {
       "value": 80.84746,
       "ok": false,
-      "risk": 0.9577
+      "risk": 0.957709
      },
      {
       "value": 82.37288,
       "ok": false,
-      "risk": 0.9593
+      "risk": 0.959259
      },
      {
       "value": 83.89831,
       "ok": false,
-      "risk": 0.9607
+      "risk": 0.960712
      },
      {
       "value": 85.42373,
       "ok": false,
-      "risk": 0.9621
+      "risk": 0.962076
      },
      {
       "value": 86.94915,
       "ok": false,
-      "risk": 0.9634
+      "risk": 0.963358
      },
      {
       "value": 88.47458,
       "ok": false,
-      "risk": 0.9646
+      "risk": 0.964564
      },
      {
       "value": 90.0,
@@ -2057,16 +2138,16 @@
       "risk": 0.9657
      }
     ],
-    "param": "support tilt around grounded bottom edge (deg)",
-    "support": "part_2"
+    "param": "single support member tilt around its grounded bottom edge (deg)",
+    "support": "part_2",
+    "bearing": "part_1"
    }
   },
   "desk": {
    "bearing": "part_8",
    "supports": [
-    "part_1",
-    "part_5",
-    "part_6"
+    "part_1+part_2+part_3+part_4+part_6+part_7",
+    "part_5"
    ],
    "thickness": {
     "kind": "thickness",
@@ -2718,113 +2799,113 @@
     "boolean_monotonic": true,
     "risk_monotonic": true,
     "max_risk_step": 0.1882,
-    "boundary_risk_gap": 0.0034,
+    "boundary_risk_gap": 0.00344,
     "first_failing_value": 79.32203,
     "refined_boundary_samples": [
      {
       "value": 77.79661,
       "ok": true,
-      "risk": 0.4629
+      "risk": 0.462909
      },
      {
       "value": 77.872881,
       "ok": true,
-      "risk": 0.467
+      "risk": 0.467012
      },
      {
       "value": 77.949152,
       "ok": true,
-      "risk": 0.471
+      "risk": 0.471034
      },
      {
       "value": 78.025423,
       "ok": true,
-      "risk": 0.475
+      "risk": 0.474976
      },
      {
       "value": 78.101694,
       "ok": true,
-      "risk": 0.4788
+      "risk": 0.478841
      },
      {
       "value": 78.177965,
       "ok": true,
-      "risk": 0.4826
+      "risk": 0.48263
      },
      {
       "value": 78.254236,
       "ok": true,
-      "risk": 0.4864
+      "risk": 0.486347
      },
      {
       "value": 78.330507,
       "ok": true,
-      "risk": 0.49
+      "risk": 0.489992
      },
      {
       "value": 78.406778,
       "ok": true,
-      "risk": 0.4936
+      "risk": 0.493568
      },
      {
       "value": 78.483049,
       "ok": true,
-      "risk": 0.4971
+      "risk": 0.497077
      },
      {
       "value": 78.55932,
       "ok": false,
-      "risk": 0.5005
+      "risk": 0.50052
      },
      {
       "value": 78.635591,
       "ok": false,
-      "risk": 0.5039
+      "risk": 0.503899
      },
      {
       "value": 78.711862,
       "ok": false,
-      "risk": 0.5072
+      "risk": 0.507216
      },
      {
       "value": 78.788133,
       "ok": false,
-      "risk": 0.5105
+      "risk": 0.510472
      },
      {
       "value": 78.864404,
       "ok": false,
-      "risk": 0.5137
+      "risk": 0.513669
      },
      {
       "value": 78.940675,
       "ok": false,
-      "risk": 0.5168
+      "risk": 0.516807
      },
      {
       "value": 79.016946,
       "ok": false,
-      "risk": 0.5199
+      "risk": 0.51989
      },
      {
       "value": 79.093217,
       "ok": false,
-      "risk": 0.5229
+      "risk": 0.522917
      },
      {
       "value": 79.169488,
       "ok": false,
-      "risk": 0.5259
+      "risk": 0.525891
      },
      {
       "value": 79.245759,
       "ok": false,
-      "risk": 0.5288
+      "risk": 0.528813
      },
      {
       "value": 79.32203,
       "ok": false,
-      "risk": 0.5317
+      "risk": 0.531683
      }
     ],
     "samples": [
@@ -3076,67 +3157,68 @@
      {
       "value": 74.74576,
       "ok": true,
-      "risk": 0.1882
+      "risk": 0.188202
      },
      {
       "value": 76.27119,
       "ok": true,
-      "risk": 0.3592
+      "risk": 0.359243
      },
      {
       "value": 77.79661,
       "ok": true,
-      "risk": 0.4629
+      "risk": 0.462909
      },
      {
       "value": 79.32203,
       "ok": false,
-      "risk": 0.5317
+      "risk": 0.531683
      },
      {
       "value": 80.84746,
       "ok": false,
-      "risk": 0.58
+      "risk": 0.579961
      },
      {
       "value": 82.37288,
       "ok": false,
-      "risk": 0.6151
+      "risk": 0.615086
      },
      {
       "value": 83.89831,
       "ok": false,
-      "risk": 0.6412
+      "risk": 0.641179
      },
      {
       "value": 85.42373,
       "ok": false,
-      "risk": 0.6607
+      "risk": 0.660714
      },
      {
       "value": 86.94915,
       "ok": false,
-      "risk": 0.6753
+      "risk": 0.675246
      },
      {
       "value": 88.47458,
       "ok": false,
-      "risk": 0.6858
+      "risk": 0.685779
      },
      {
       "value": 90.0,
       "ok": false,
-      "risk": 0.693
+      "risk": 0.692965
      }
     ],
-    "param": "support tilt around grounded bottom edge (deg)",
-    "support": "part_1"
+    "param": "single support member tilt around its grounded bottom edge (deg)",
+    "support": "part_1",
+    "bearing": "part_8"
    }
   },
   "nightstand": {
    "bearing": "part_4",
    "supports": [
-    "part_1"
+    "part_1+part_2+part_3"
    ],
    "thickness": {
     "kind": "thickness",
@@ -3787,54 +3869,54 @@
     "transition_count": 1,
     "boolean_monotonic": true,
     "risk_monotonic": true,
-    "max_risk_step": 0.4165,
-    "boundary_risk_gap": 0.0125,
+    "max_risk_step": 0.41649,
+    "boundary_risk_gap": 0.01248,
     "first_failing_value": 57.9661,
     "refined_boundary_samples": [
      {
       "value": 56.44068,
       "ok": true,
-      "risk": 0.4165
+      "risk": 0.416492
      },
      {
       "value": 56.516951,
       "ok": true,
-      "risk": 0.4329
+      "risk": 0.432927
      },
      {
       "value": 56.593222,
       "ok": true,
-      "risk": 0.4484
+      "risk": 0.448435
      },
      {
       "value": 56.669493,
       "ok": true,
-      "risk": 0.4631
+      "risk": 0.46309
      },
      {
       "value": 56.745764,
       "ok": true,
-      "risk": 0.4769
+      "risk": 0.476961
      },
      {
       "value": 56.822035,
       "ok": true,
-      "risk": 0.4901
+      "risk": 0.49011
      },
      {
       "value": 56.898306,
       "ok": false,
-      "risk": 0.5026
+      "risk": 0.502591
      },
      {
       "value": 56.974577,
       "ok": false,
-      "risk": 0.5144
+      "risk": 0.514454
      },
      {
       "value": 57.050848,
       "ok": false,
-      "risk": 0.5257
+      "risk": 0.525744
      },
      {
       "value": 57.127119,
@@ -3844,57 +3926,57 @@
      {
       "value": 57.20339,
       "ok": false,
-      "risk": 0.5467
+      "risk": 0.546761
      },
      {
       "value": 57.279661,
       "ok": false,
-      "risk": 0.5565
+      "risk": 0.556559
      },
      {
       "value": 57.355932,
       "ok": false,
-      "risk": 0.5659
+      "risk": 0.565925
      },
      {
       "value": 57.432203,
       "ok": false,
-      "risk": 0.5749
+      "risk": 0.574886
      },
      {
       "value": 57.508474,
       "ok": false,
-      "risk": 0.5835
+      "risk": 0.583469
      },
      {
       "value": 57.584745,
       "ok": false,
-      "risk": 0.5917
+      "risk": 0.591697
      },
      {
       "value": 57.661016,
       "ok": false,
-      "risk": 0.5996
+      "risk": 0.599592
      },
      {
       "value": 57.737287,
       "ok": false,
-      "risk": 0.6072
+      "risk": 0.607172
      },
      {
       "value": 57.813558,
       "ok": false,
-      "risk": 0.6144
+      "risk": 0.614457
      },
      {
       "value": 57.889829,
       "ok": false,
-      "risk": 0.6214
+      "risk": 0.621463
      },
      {
       "value": 57.9661,
       "ok": false,
-      "risk": 0.6282
+      "risk": 0.628206
      }
     ],
     "samples": [
@@ -4086,121 +4168,122 @@
      {
       "value": 56.44068,
       "ok": true,
-      "risk": 0.4165
+      "risk": 0.416492
      },
      {
       "value": 57.9661,
       "ok": false,
-      "risk": 0.6282
+      "risk": 0.628206
      },
      {
       "value": 59.49153,
       "ok": false,
-      "risk": 0.7244
+      "risk": 0.724384
      },
      {
       "value": 61.01695,
       "ok": false,
-      "risk": 0.7792
+      "risk": 0.779191
      },
      {
       "value": 62.54237,
       "ok": false,
-      "risk": 0.8145
+      "risk": 0.814497
      },
      {
       "value": 64.0678,
       "ok": false,
-      "risk": 0.8391
+      "risk": 0.839059
      },
      {
       "value": 65.59322,
       "ok": false,
-      "risk": 0.8571
+      "risk": 0.857068
      },
      {
       "value": 67.11864,
       "ok": false,
-      "risk": 0.8708
+      "risk": 0.870781
      },
      {
       "value": 68.64407,
       "ok": false,
-      "risk": 0.8815
+      "risk": 0.881522
      },
      {
       "value": 70.16949,
       "ok": false,
-      "risk": 0.8901
+      "risk": 0.890117
      },
      {
       "value": 71.69492,
       "ok": false,
-      "risk": 0.8971
+      "risk": 0.897108
      },
      {
       "value": 73.22034,
       "ok": false,
-      "risk": 0.9029
+      "risk": 0.902865
      },
      {
       "value": 74.74576,
       "ok": false,
-      "risk": 0.9076
+      "risk": 0.907649
      },
      {
       "value": 76.27119,
       "ok": false,
-      "risk": 0.9116
+      "risk": 0.911648
      },
      {
       "value": 77.79661,
       "ok": false,
-      "risk": 0.915
+      "risk": 0.915003
      },
      {
       "value": 79.32203,
       "ok": false,
-      "risk": 0.9178
+      "risk": 0.917818
      },
      {
       "value": 80.84746,
       "ok": false,
-      "risk": 0.9202
+      "risk": 0.920173
      },
      {
       "value": 82.37288,
       "ok": false,
-      "risk": 0.9221
+      "risk": 0.922129
      },
      {
       "value": 83.89831,
       "ok": false,
-      "risk": 0.9237
+      "risk": 0.923733
      },
      {
       "value": 85.42373,
       "ok": false,
-      "risk": 0.925
+      "risk": 0.925022
      },
      {
       "value": 86.94915,
       "ok": false,
-      "risk": 0.926
+      "risk": 0.926023
      },
      {
       "value": 88.47458,
       "ok": false,
-      "risk": 0.9268
+      "risk": 0.926758
      },
      {
       "value": 90.0,
       "ok": false,
-      "risk": 0.9272
+      "risk": 0.92724
      }
     ],
-    "param": "support tilt around grounded bottom edge (deg)",
-    "support": "part_1"
+    "param": "single support member tilt around its grounded bottom edge (deg)",
+    "support": "part_1",
+    "bearing": "part_4"
    }
   }
  },
