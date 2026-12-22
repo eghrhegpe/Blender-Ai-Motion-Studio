@@ -147,7 +147,7 @@ for i,st in enumerate(S):
    print(i,op,new.name,[len(new.data.vertices),len(new.data.edges),len(new.data.polygons)])
   else:print(i,op,[len(rec[k]) for k in 'vef'],list(map(len,rec['sel'])))
  elif op in ('D','G','R','S'):
-  if op=='D':ops.object.duplicate()
+  if op=='D':ops.object.duplicate(linked=bool(st.get('linked')))
   val=float(args[-1]);axis=args[0] if len(args)>1 else None
   pivot=bpy.context.scene.cursor.location.copy() if bpy.context.scene.tool_settings.transform_pivot_point=='CURSOR' else None
   over=dict(center_override=pivot) if pivot is not None else {}

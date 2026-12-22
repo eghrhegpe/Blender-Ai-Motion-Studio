@@ -101,13 +101,13 @@
     },
     {
       "title": "制作第一条椅腿",
-      "prep": "保持 3D 游标在原点",
-      "result": "椅腿    0.2 × 0.2 × 1 m",
+      "prep": "保持 3D 游标在原点。这条腿先停在原点：镜像面就是物体自己的 X=0，摆到角上会连镜像一起搬错",
+      "result": "半边模板    0.2 × 0.2 × 1 m    中心 X 0    Y 0",
       "steps": [
         {
           "cmd": "ADD",
           "title": "添加立方体",
-          "object": "椅腿右后"
+          "object": "椅腿"
         },
         {
           "cmd": "S 0.1",
@@ -120,38 +120,108 @@
         {
           "cmd": "G Z 0.5",
           "title": "底端落地"
-        },
-        {
-          "cmd": "G X 0.8",
-          "title": "移到右侧"
-        },
-        {
-          "cmd": "G Y 0.8",
-          "title": "移到后侧"
         }
       ]
     },
     {
-      "title": "复制其余三条腿",
-      "prep": "每次复制后，保持新物体选中",
-      "result": "椅腿中心    X ±0.8    Y ±0.8",
+      "title": "镜像出左右两条腿",
+      "prep": "镜像修改器沿物体自己的 X=0 面翻一份。这一步只加修改器，还没移动，所以两条腿现在都在原点重叠",
+      "result": "一个物体两条腿    跨度 X 0.2 m（重叠）",
       "steps": [
         {
-          "cmd": "D X -1.6",
-          "title": "复制到左后方",
+          "cmd": "MIRROR 0.001",
+          "title": "镜像并焊接中线",
+          "hints": [
+            "打开修改器面板",
+            "添加镜像修改器（X 轴）",
+            "勾选「合并」并设阈值 0.001 米"
+          ]
+        }
+      ],
+      "expect": {
+        "椅腿": {
+          "modifiers": ["MIRROR"],
+          "size": [0.2, 0.2, 1.0],
+          "center": [0.0, 0.0, 0.5],
+          "symmetric": ["X"],
+          "topology": {"components": 2, "nonmanifold_edges": 0}
+        }
+      }
+    },
+    {
+      "title": "摆到后侧两个角",
+      "prep": "镜像面跟着物体走：先整体搬到 x=0.8，两条腿才分别落在 x=0.7–0.9 与 x=0.9–0.7 的对称位置",
+      "result": "后侧两条腿    中心 X 0.8    Y 0.8",
+      "steps": [
+        {
+          "cmd": "G X 0.8",
+          "title": "移到右侧",
+          "hints": [
+            "移动",
+            "沿 X 轴移动",
+            "向右 0.8 米，镜像面同步走到 x=0.8",
+            "确认"
+          ]
+        },
+        {
+          "cmd": "G Y 0.8",
+          "title": "移到后侧",
+          "hints": [
+            "移动",
+            "沿 Y 轴移动",
+            "向后 0.8 米",
+            "确认"
+          ]
+        }
+      ],
+      "expect": {
+        "椅腿": {
+          "size": [0.2, 0.2, 1.0],
+          "center": [0.8, 0.8, 0.5],
+          "about": [0.8, 0, 0],
+          "symmetric": ["X"],
+          "topology": {"components": 2, "nonmanifold_edges": 0}
+        }
+      }
+    },
+    {
+      "title": "关联复制出前两条腿",
+      "prep": "用 Alt+D 而不是 Shift+D：副本是独立对象，但共用同一份网格与修改器，改这条腿的截面，四条腿一起变",
+      "result": "四条腿    中心 X 0.8    Y ±0.8",
+      "narration": "Alt+D 的副本共用同一份网格数据：之后编辑任意一条腿的截面，另外三条跟着变；Shift+D 则各存一份，改哪条都只影响自己。",
+      "steps": [
+        {
+          "cmd": "D Y -1.6",
+          "title": "关联复制到前方",
+          "linked": true,
           "object": "椅腿左后"
         },
         {
-          "cmd": "D Y -1.6",
-          "title": "复制到左前方",
-          "object": "椅腿左前"
-        },
-        {
-          "cmd": "D X 1.6",
-          "title": "复制到右前方",
+          "cmd": "D Y 1.6",
+          "title": "关联复制回后侧",
+          "linked": true,
           "object": "椅腿右前"
         }
-      ]
+      ],
+      "expect": {
+        "椅腿": {
+          "size": [0.2, 0.2, 1.0],
+          "center": [0.8, 0.8, 0.5],
+          "about": [0.8, 0, 0],
+          "symmetric": ["X"],
+          "topology": {"components": 2, "nonmanifold_edges": 0}
+        },
+        "椅腿左后": {
+          "size": [0.2, 0.2, 1.0],
+          "center": [0.8, -0.8, 0.5],
+          "topology": {"components": 2, "nonmanifold_edges": 0}
+        },
+        "椅腿右前": {
+          "size": [0.2, 0.2, 1.0],
+          "center": [0.8, 0.8, 0.5],
+          "topology": {"components": 2, "nonmanifold_edges": 0}
+        }
+      }
     },
     {
       "title": "制作靠背板",

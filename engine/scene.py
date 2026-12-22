@@ -211,8 +211,11 @@ def compile_step(row,r):
   val=float(args[-1])
   if not math.isfinite(val) or not val or (op=='S' and val<0):raise ValueError('invalid command or arguments: '+cmd)
   exclude=('X'+'Y'+'Z').replace(axis[0],'').replace(axis[-1],'') if axis in ('XY','XZ','YZ') else ''
-  keys=['Shift+D' if op=='D' else op,('Shift+'+exclude if exclude else axis),args[-1],'Enter'] if axis else ['Shift+D' if op=='D' else op,*args,'Enter']
-  action={'D':'复制并移动','G':'移动','S':'缩放' if axis else '等比缩放','R':'旋转','I':'内插面','E':'挤出'}[op]
+  linked=bool(row.get('linked',False))
+  if linked and (op!='D' or not isinstance(row.get('linked'),bool)):raise ValueError('linked is only valid on D')
+  dup_key=('Alt+D' if linked else 'Shift+D') if op=='D' else op
+  keys=[dup_key,('Shift+'+exclude if exclude else axis),args[-1],'Enter'] if axis else [dup_key,*args,'Enter']
+  action={'D':'关联复制并移动' if linked else '复制并移动','G':'移动','S':'缩放' if axis else '等比缩放','R':'旋转','I':'内插面','E':'挤出'}[op]
   if op=='S':amount=f'缩放至 {val*100:g}%'
   elif op=='R':amount=f'旋转 {val:g}°'
   elif op=='I':amount=f'宽度 {val:g} 米'
@@ -298,7 +301,7 @@ def compile_step(row,r):
    hints=hints or ['开启比例编辑','移动选中顶点','沿 '+args[0]+' 轴',('上移 ' if float(args[1])>0 else '下移 ')+str(abs(float(args[1])))+' 米','确认']
  else:raise ValueError('invalid command or arguments: '+cmd)
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
- return dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=title,op=op,args=args,hints=hints,narration=narration,name=row.get('object',''),chapter=r,view=row.get("view"))
+ return dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=title,op=op,args=args,hints=hints,narration=narration,linked=bool(row.get('linked',False)),name=row.get('object',''),chapter=r,view=row.get("view"))
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
  "ARRAY":3.2,"PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"PICK":2.4,"WIRE":3.2,
  "TS":2.8,"CREASE":2.8,"PG":3.4,"RING":2.6,"FLOOP":2.6,"FADD":2.6,"DUPE":2.8,"SEP":3.8,
