@@ -20,6 +20,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(TESTS))
 import site_build  # noqa: E402
 import releases_index  # noqa: E402
+import viewer_shell  # noqa: E402
+import viewer_split  # noqa: E402
 import test_docs  # noqa: E402
 import presentation  # noqa: E402
 
@@ -1027,6 +1029,101 @@ class SiteBuildTest(unittest.TestCase):
             self.assertEqual(manifest["mirror"]["chair"]["state"], "video_missing")
             self.assertIn("校验失败", manifest["mirror"]["chair"]["reason"])
             self.assertIn("视频缺失 · 已降级", corrupt["practice/chair/index.html"].decode("utf-8"))
+
+    def _split_legacy_html(self, root, cid):
+        source_bytes = (root / "courses" / cid / f"{cid}.json").read_bytes()
+        compiled = viewer_split.compile_course_steps(source_bytes, cid)
+        steps = []
+        timeline_steps = []
+        for index, source in enumerate(compiled["steps"]):
+            keys = str(source["keys"]).replace("Enter", "回车")
+            steps.append({
+                "index": index, "chapter": source["chapter"], "title": source["title"],
+                "keys": keys, "hints": list(source.get("hints") or []),
+                "at": float(index), "d": 0.5,
+            })
+            timeline_steps.append({"start": index * 10, "length": 5})
+        timeline = {"fps": 10, "length": len(steps) * 10, "steps": timeline_steps}
+        data = {
+            "schema": 1, "title": "斜背椅", "chapters": compiled["chapters"],
+            "steps": steps, "stops": [0.1] * len(steps), "total": float(len(steps)),
+            "start_hint": "从空场景和原点游标开始", "geometry": [{}, [], timeline],
+        }
+        geometry_js = "const geometry=" + json.dumps(data["geometry"], separators=(",", ":"), ensure_ascii=False)
+        body = ("<script>" + geometry_js + "\nconst stops=" +
+                json.dumps(data["stops"], separators=(",", ":")) + "\nslider.max=" + str(data["total"]) +
+                "</script>")
+        return viewer_shell.viewer_document(
+            title=data["title"], chapters=data["chapters"], steps=steps,
+            at=[s["at"] for s in steps], lengths=[s["d"] for s in steps],
+            start_hint=data["start_hint"], layout_id="test", layout_fp="0123456789abcdef",
+            body_scripts=body,
+        )
+
+    def test_practice_split_viewer_derives_latest_shell_from_legacy_release_html(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_portal_root(tmp)
+            manifest = json.loads((root / "site.json").read_text(encoding="utf-8"))
+            manifest["practice"]["split_viewer"] = True
+            (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+            entry = self.online_entry(root, "chair", "V1")
+            folder = root / "staging" / "chair-V1"
+            legacy = self._split_legacy_html(root, "chair")
+            (folder / "index.html").write_text(legacy, encoding="utf-8")
+            receipt = json.loads((folder / "build-inputs.json").read_text(encoding="utf-8"))
+            receipt["course_sha256"] = sha256((root / "courses/chair/chair.json").read_bytes()).hexdigest()
+            (folder / "build-inputs.json").write_text(json.dumps(receipt), encoding="utf-8")
+            entry = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")
+            entry["receipt"] = True
+            releases_index.write_index(root / "releases.index.json",
+                                       releases_index.upsert(releases_index.empty_index(), entry))
+            assets = root / "release-assets"
+            tag_dir = assets / entry["tag"]
+            tag_dir.mkdir(parents=True)
+            for name in ("index.html", "lesson.mp4"):
+                (tag_dir / name).write_bytes((folder / name).read_bytes())
+
+            files = site_build.build(root, use_releases=False, release_assets=assets)
+            page = files["practice/chair/index.html"].decode("utf-8")
+            self.assertNotEqual(page.encode("utf-8"), legacy.encode("utf-8"))
+            match = re.search(r'src="(\.\./\.\./_viewer/[0-9a-f]+/player\.js)"', page)
+            self.assertIsNotNone(match, page[:400])
+            self.assertIn(posixpath.normpath(posixpath.join("practice/chair", match.group(1))), files)
+            self.assertIn('<script src="lesson.data.js"></script>', page)
+            self.assertIn('id="movesToggle"', page)
+            self.assertNotIn("const geometry=", page)
+            data_js = files["practice/chair/lesson.data.js"].decode("utf-8")
+            self.assertTrue(data_js.startswith("window.MOTION_LESSON_DATA="))
+            payload = json.loads(data_js[len("window.MOTION_LESSON_DATA="):].rstrip().rstrip(";"))
+            self.assertEqual(payload["title"], "斜背椅")
+            self.assertEqual(len(payload["steps"]), 12)
+            compiled = viewer_split.compile_course_steps(
+                (root / "courses/chair/chair.json").read_bytes(), "chair")
+            self.assertEqual(payload["steps"][0]["hints"], compiled["steps"][0]["hints"])
+            self.assertIn("打开添加菜单", payload["steps"][0]["hints"])
+            self.assertEqual(files["practice/chair/lesson.mp4"], (folder / "lesson.mp4").read_bytes())
+            shared = [rel for rel in files if rel.startswith("_viewer/") and rel.endswith("/viewer.css")]
+            players = [rel for rel in files if rel.startswith("_viewer/") and rel.endswith("/player.js")]
+            self.assertEqual(len(shared), 1)
+            self.assertEqual(len(players), 1)
+            info = json.loads(files["site-manifest.json"])["split"]["chair"]
+            self.assertEqual(info["state"], "split")
+            self.assertIn(info["fingerprint"], page)
+            self.assertEqual(site_build.build(root, use_releases=False, release_assets=assets), files)
+
+            # A non-viewer HTML payload falls back to the untouched published page.
+            (folder / "index.html").write_text("<html><body>legacy fixture</body></html>", encoding="utf-8")
+            (tag_dir / "index.html").write_text("<html><body>legacy fixture</body></html>", encoding="utf-8")
+            entry = releases_index.entry_from_folder(folder, "chair", "V1", "owner/repo")
+            entry["receipt"] = True
+            releases_index.write_index(root / "releases.index.json",
+                                       releases_index.upsert(releases_index.empty_index(), entry))
+            fallback = site_build.build(root, use_releases=False, release_assets=assets)
+            self.assertEqual(fallback["practice/chair/index.html"], b"<html><body>legacy fixture</body></html>")
+            self.assertNotIn("practice/chair/lesson.data.js", fallback)
+            report = json.loads(fallback["site-manifest.json"])["split"]["chair"]
+            self.assertEqual(report["state"], "fallback")
+            self.assertTrue(report["reason"])
 
     def test_ready_player_shell_offers_cross_course_navigation_in_path_order(self):
         with tempfile.TemporaryDirectory() as tmp:

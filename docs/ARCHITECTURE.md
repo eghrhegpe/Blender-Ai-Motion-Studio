@@ -25,7 +25,7 @@ studio.py build / pack → 带凭据的成品和独立 Blender 回放
 | 建模与校验 | [Blender 导出](../engine/export.py)产生几何、拓扑和建模结果；[几何校验](../engine/check.py)验证声明的预期。教学画面通过不等于 Blender 的原生 GUI 操作已验收。 |
 | 教学时间 | [时间轴](../engine/timeline.py)定义按键与暂停节奏，[Lesson IR](../engine/lesson_ir.py)统一帧采样。视频与[网页轨道](../engine/web_track.py)共用它；自由观察不负责重新求解 Blender 模型。 |
 | 画面 | [指定帧与正式视频](../engine/cut.py)共用取景、合成和转场。GPU 渲染、视口高亮和教学插值只解释「怎么看」，不修改源快照。 |
-| 表现 | [主题系统](../engine/theme.py)是视觉语言的单一事实源：`engine/themes/*.json` 的色板、字体角色、字号比例和圆角由主视频、分享素材与跟练页 CSS 共同消费；主题随 `lesson.meta.json` 传递。默认 `studio` 逐像素不变，观看者的字号/提示/高对比/单步循环属于页面偏好，不进入视频生产。[展示系统契约](../engine/presentation.py)（纯标准库）统一字段名、CSS 变量映射、高对比色板与偏好注册表，真实播放器、静态站预览与测试都从它生成，避免两份控件/主题清单漂移。[跟练页共享壳](../engine/viewer_shell.py)（`viewer_shell.py`）持有离线 monolithic 页与拆分在线播放器共用的 DOM、CSS 与运行时；历史课程数据提取与 schema 校验在 [viewer_split.py](../engine/viewer_split.py)，拆分 CLI 见 `scripts/split_viewer.py`，实验结果与未接入边界见 [VIEWER-SPLIT.md](VIEWER-SPLIT.md)。 |
+| 表现 | [主题系统](../engine/theme.py)是视觉语言的单一事实源：`engine/themes/*.json` 的色板、字体角色、字号比例和圆角由主视频、分享素材与跟练页 CSS 共同消费；主题随 `lesson.meta.json` 传递。默认 `studio` 逐像素不变，观看者的字号/提示/高对比/单步循环属于页面偏好，不进入视频生产。[展示系统契约](../engine/presentation.py)（纯标准库）统一字段名、CSS 变量映射、高对比色板与偏好注册表，真实播放器、静态站预览与测试都从它生成，避免两份控件/主题清单漂移。[跟练页共享壳](../engine/viewer_shell.py)（`viewer_shell.py`）持有离线 monolithic 页与拆分在线播放器共用的 DOM、CSS 与运行时；历史课程数据提取与 schema 校验在 [viewer_split.py](../engine/viewer_split.py)，拆分 CLI 见 `scripts/split_viewer.py`，生产接入（`site_build.py` 派生、失败回退与历史课程源解析）与剩余边界见 [VIEWER-SPLIT.md](VIEWER-SPLIT.md)。 |
 | 交付 | [构建与打包](../studio.py)检查冻结输入和产物凭据。正式离线包包含独立回放；草稿帧不是发布产物，不能代替整课解码和发布验收。 |
 
 同一课程命令使用同一把锁。构建中间产物在 `build/`；对外分发使用 `pack` 的离线 ZIP。不从预览结果补写正式回执，也不把旧快照冒充新版本验证。

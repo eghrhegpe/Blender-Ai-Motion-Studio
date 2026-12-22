@@ -3,28 +3,28 @@
   "course": "goblet",
   "version": "V3",
   "source": {
-    "html": "/tmp/release-assets/course-goblet-V3/index.html",
+    "html": "/tmp/site-assets/course-goblet-V3/index.html",
     "html_sha256": "f67511ec71c8df5e46eb4c3c1bf85533adce93e60b90655473a7ab39e937e0b5",
     "course_source": "git:5f73f4a041b5:courses/goblet/goblet.json",
     "course_sha256": "41e4318bb747ecec8f4036def5ea280b353146de0ca289641d0dd6ddb2057c83",
-    "media_dir": "/tmp/release-assets/course-goblet-V3"
+    "media_dir": "/tmp/site-assets/course-goblet-V3"
   },
   "player": {
-    "fingerprint": "da6cf71fdd6d",
+    "fingerprint": "9ea2eeaa29e8",
     "css": {
-      "path": "_viewer/da6cf71fdd6d/viewer.css",
+      "path": "_viewer/9ea2eeaa29e8/viewer.css",
       "sha256": "ff0046bbc00610351593a41b0c24aab0e2a8303e22482c2c83ef14bd27efd455",
       "size": 10935
     },
     "js": {
-      "path": "_viewer/da6cf71fdd6d/player.js",
-      "sha256": "0e6812a6c532ae12db325a053da94a49e3bdd30e7e41c327c0c304dc7e9b00d2",
-      "size": 40129
+      "path": "_viewer/9ea2eeaa29e8/player.js",
+      "sha256": "5981d8b749e7d7a3ab8efcff520ffeddec85811b6a222ab6d95f2ee7096e0c22",
+      "size": 40833
     }
   },
   "page": {
     "path": "goblet/index.html",
-    "sha256": "398431a8503c57e655d1357958f71b21247dd8d0a1bff320e5b9db1ffeea2e6b",
+    "sha256": "7f551b7ce78e206b952fbd070ff7b4db6d50b710d145ebc14cc3ce795000c3ea",
     "size": 23263
   },
   "data": {
@@ -48,16 +48,16 @@
     }
   },
   "shared_reuse": {
-    "shared_bytes": 51064,
+    "shared_bytes": 51768,
     "inline_page_bytes": 23263,
     "data_bytes": 7532502,
-    "shared_fraction_of_page_plus_shared": 0.687
+    "shared_fraction_of_page_plus_shared": 0.69
   },
   "timings_s": {
-    "compile_control_table_s": 0.12,
-    "extract_legacy_data_s": 0.572,
-    "render_split_s": 0.506,
-    "total_s": 5.165
+    "compile_control_table_s": 0.119,
+    "extract_legacy_data_s": 0.549,
+    "render_split_s": 0.398,
+    "total_s": 3.873
   },
   "external_tools": {
     "blender": 0,

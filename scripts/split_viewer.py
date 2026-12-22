@@ -36,8 +36,8 @@ def version_key(value):
     return tuple(parts)
 
 
-def release_entry(course, version):
-    data = json.loads((ROOT / "releases.index.json").read_text(encoding="utf8"))
+def release_entry(course, version, root=ROOT):
+    data = json.loads((Path(root) / "releases.index.json").read_text(encoding="utf8"))
     candidates = [item for item in data["releases"] if item["course"] == course]
     if version:
         candidates = [item for item in candidates if item["version"] == version]
@@ -46,25 +46,35 @@ def release_entry(course, version):
     return max(candidates, key=lambda item: version_key(item["version"]))
 
 
-def resolve_course_source(course, version, explicit):
+def resolve_course_source(course, version, explicit, root=ROOT):
+    root = Path(root).resolve()
     if explicit:
         path = Path(explicit)
         return path.read_bytes(), f"file:{path}"
-    entry = release_entry(course, version)
+    entry = release_entry(course, version, root=root)
     if entry is None:
         raise ValueError(f"no release entry for {course} {version or '(latest)'} in releases.index.json")
     expected = (entry.get("inputs") or {}).get("course_sha256")
     if not expected:
         raise ValueError(f"release {course} {entry['version']} has no recorded course_sha256")
     relative = f"courses/{course}/{course}.json"
-    revisions = subprocess.check_output(
-        ["git", "log", "--all", "--format=%H", "--", relative],
-        cwd=ROOT, text=True,
-    ).split()
+    current = root / relative
+    if current.is_file():
+        blob = current.read_bytes()
+        if sha256_bytes(blob) == expected:
+            return blob, f"file:{relative}"
+    try:
+        revisions = subprocess.check_output(
+            ["git", "log", "--all", "--format=%H", "--", relative],
+            cwd=root, text=True, stderr=subprocess.DEVNULL,
+        ).split()
+    except (OSError, subprocess.CalledProcessError):
+        revisions = []
     for revision in revisions:
         try:
-            blob = subprocess.check_output(["git", "show", f"{revision}:{relative}"], cwd=ROOT)
-        except subprocess.CalledProcessError:
+            blob = subprocess.check_output(["git", "show", f"{revision}:{relative}"], cwd=root,
+                                           stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.CalledProcessError):
             continue
         if sha256_bytes(blob) == expected:
             return blob, f"git:{revision[:12]}:{relative}"
@@ -109,9 +119,8 @@ def main(argv=None):
     timings["extract_legacy_data_s"] = round(time.perf_counter() - t, 3)
 
     t = time.perf_counter()
-    css = viewer_shell.shared_css()
-    js = viewer_shell.split_player_js()
-    fingerprint = sha256_bytes((css + "\0" + js).encode("utf8"))[:12]
+    bundle = viewer_split.player_assets()
+    css, js, fingerprint = bundle["css"], bundle["js"], bundle["fingerprint"]
     shared_dir = out / "_viewer" / fingerprint
     shared_dir.mkdir(parents=True, exist_ok=True)
     css_path = shared_dir / "viewer.css"

@@ -6,6 +6,7 @@ The published video/poster remain untouched; neither Blender nor a video encoder
 """
 from html.parser import HTMLParser
 from pathlib import Path
+import hashlib
 import json
 import math
 import re
@@ -95,9 +96,19 @@ def validate_lesson_data(data):
     if isinstance(total, bool) or not isinstance(total, (int, float)) or not math.isfinite(total) or total <= 0:
         raise ValueError("lesson data needs a positive total duration")
     geometry = data.get("geometry")
-    if not isinstance(geometry, list) or len(geometry) != 3:
-        raise ValueError("lesson data needs geometry=[pieces, frames, timeline]")
-    timeline = geometry[2]
+    if not isinstance(geometry, list) or len(geometry) not in (3, 4):
+        raise ValueError("lesson data needs geometry=[pieces, frames, timeline] or a packed pool")
+    if len(geometry) == 4:
+        refs, frames, timeline, pool = geometry
+        if not isinstance(refs, dict) or not isinstance(frames, list) or not isinstance(pool, list):
+            raise ValueError("lesson data packed geometry needs [refs, frames, timeline, pool]")
+        for name, row in refs.items():
+            if not isinstance(row, list) or len(row) != 3 or any(
+                    type(index) is not int or not 0 <= index < len(pool) or not isinstance(pool[index], list)
+                    for index in row):
+                raise ValueError(f"lesson data packed geometry has invalid piece refs for {name!r}")
+    else:
+        timeline = geometry[2]
     if not isinstance(timeline, dict) or not isinstance(timeline.get("fps"), (int, float)) or timeline["fps"] <= 0:
         raise ValueError("lesson timeline needs a positive fps")
     timeline_steps = timeline.get("steps")
@@ -132,7 +143,7 @@ def extract_legacy_data(html, course_steps=None):
     """Recover a versioned lesson payload from a published monolithic viewer HTML."""
     parser = _LegacyParser()
     parser.feed(html)
-    geometry = geometry_pool.read_geometry(html)
+    geometry = geometry_pool.read_stored_geometry(html)
     timeline = geometry[2]
     fps = timeline.get("fps")
     if not isinstance(fps, (int, float)) or fps <= 0:
@@ -192,6 +203,14 @@ def extract_legacy_data(html, course_steps=None):
     return validate_lesson_data(data)
 
 
+def player_assets():
+    """Latest shared viewer CSS/JS and their content fingerprint."""
+    css = viewer_shell.shared_css()
+    js = viewer_shell.split_player_js()
+    fingerprint = hashlib.sha256((css + "\0" + js).encode("utf8")).hexdigest()[:12]
+    return {"fingerprint": fingerprint, "css": css, "js": js}
+
+
 def split_document(data, player_base="."):
     """Render the latest player shell around a validated lesson payload."""
     validate_lesson_data(data)
@@ -207,6 +226,21 @@ def split_document(data, player_base="."):
         start_hint=data["start_hint"], layout_id=plan.id, layout_fp=plan.fingerprint[:16],
         head=head, body_scripts=scripts, error_panel=True,
     )
+
+
+def derive_split(course_id, html_text, source_bytes, viewer_base="../_viewer"):
+    """Compile a published monolithic viewer into latest-player shell + versioned lesson data."""
+    compiled = compile_course_steps(source_bytes, course_id)
+    data = extract_legacy_data(html_text, compiled["steps"])
+    if compiled["chapters"] != data["chapters"]:
+        raise ValueError("published chapter titles do not match the supplied course source")
+    bundle = player_assets()
+    return {
+        "data": data,
+        "page": split_document(data, f"{viewer_base.rstrip('/')}/{bundle['fingerprint']}"),
+        "data_js": viewer_shell.lesson_data_js(data),
+        **bundle,
+    }
 
 
 _COMPILE_CODE = r'''

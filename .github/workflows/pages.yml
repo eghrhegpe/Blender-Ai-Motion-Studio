@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # split viewer resolves historical course JSON by published sha256
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

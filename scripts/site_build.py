@@ -395,6 +395,8 @@ def normalize(path):
 
 import play_mirror  # noqa: E402  (lives beside this script; verifies Release viewer assets)
 import course_artifacts  # noqa: E402  (Pages-consumed course artifacts, independent from Releases)
+import split_viewer  # noqa: E402  (historical course source lookup for split viewer data)
+import viewer_split  # noqa: E402  (latest player shell over versioned published lesson data)
 
 
 # ---------------------------------------------------------------------------
@@ -507,6 +509,7 @@ class Plan:
         self.paths_conf = manifest.get("paths")
         self.projects_conf = manifest.get("projects")
         self.practice_conf = manifest.get("practice")
+        self.split_viewer = bool((self.practice_conf or {}).get("split_viewer"))
         self.presentation_conf = manifest.get("presentation")
         self.dev_conf = manifest.get("dev")
         self.paths_out = None  # learning paths are embedded in the course library, not a standalone page
@@ -2281,6 +2284,23 @@ def render_learn_shell(plan, infos, cid):
                         main_class="wide learn-page")
 
 
+def derive_split_practice(root, cid, mirror):
+    """Rebuild a ready practice page from published HTML + course data with the latest player.
+
+    Heavy assets stay versioned in the Release mirror; no Blender/ffmpeg is invoked.  Callers
+    fall back to copying the published monolithic page when the HTML or historical source is
+    unavailable.
+    """
+    html_item = (mirror.get("roles") or {}).get("html") or {}
+    if html_item.get("status") != "ok" or not html_item.get("path"):
+        raise ValueError("published viewer HTML is unavailable")
+    html_text = Path(html_item["path"]).read_text(encoding="utf8")
+    source_bytes, source_ref = split_viewer.resolve_course_source(
+        cid, mirror.get("version"), None, root=root)
+    derived = viewer_split.derive_split(cid, html_text, source_bytes, viewer_base="../../_viewer")
+    return derived, source_ref
+
+
 def render_practice_degraded(plan, info, mirror):
     cid = info["id"]
     out = f"practice/{cid}/index.html"
@@ -3075,6 +3095,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
         pages[plan.home_out] = render_home(plan, infos, categories, assignments)
     if plan.projects_out:
         pages[plan.projects_out] = render_projects(plan, infos, categories, assignments)
+    split_reports = {}
     if plan.practice_out:
         pages[plan.practice_out] = render_practice_index(plan, infos, categories, assignments)
         for cid, mirror in sorted(plan.mirror.items()):
@@ -3082,10 +3103,41 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
             if info is None or info["hidden"] or cid not in plan.course_out:
                 continue
             if mirror["state"] == "ready":
-                for role, item in mirror["roles"].items():
-                    if item["status"] != "ok":
-                        continue
-                    files[f"practice/{cid}/{item['name']}"] = Path(item["path"]).read_bytes()
+                split_done = False
+                if plan.split_viewer:
+                    try:
+                        derived, source_ref = derive_split_practice(root, cid, mirror)
+                    except Exception as error:  # best-effort: keep the published viewer functional
+                        reason = f"{type(error).__name__}: {error}".replace(str(root) + "/", "")
+                        split_reports[cid] = {"state": "fallback", "reason": reason[:300]}
+                    else:
+                        data_js = derived["data_js"].encode("utf-8")
+                        pages[f"practice/{cid}/index.html"] = derived["page"]
+                        files[f"practice/{cid}/lesson.data.js"] = data_js
+                        for role, filename in (("css", "viewer.css"), ("js", "player.js")):
+                            shared_path = f"_viewer/{derived['fingerprint']}/{filename}"
+                            shared_data = derived[role].encode("utf-8")
+                            existing = files.get(shared_path)
+                            if existing is not None and existing != shared_data:
+                                raise ValueError(f"conflicting shared viewer asset: {shared_path}")
+                            files[shared_path] = shared_data
+                        for role, item in mirror["roles"].items():
+                            if role == "html" or item["status"] != "ok":
+                                continue
+                            files[f"practice/{cid}/{item['name']}"] = Path(item["path"]).read_bytes()
+                        split_reports[cid] = {
+                            "state": "split",
+                            "fingerprint": derived["fingerprint"],
+                            "source": source_ref,
+                            "data_bytes": len(data_js),
+                            "steps": len(derived["data"]["steps"]),
+                        }
+                        split_done = True
+                if not split_done:
+                    for role, item in mirror["roles"].items():
+                        if item["status"] != "ok":
+                            continue
+                        files[f"practice/{cid}/{item['name']}"] = Path(item["path"]).read_bytes()
             else:
                 pages[f"practice/{cid}/index.html"] = render_practice_degraded(plan, info, mirror)
         for cid in ordered_ready_courses(plan, infos):
@@ -3169,6 +3221,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
         "inputs": dict(sorted(inputs.items())),
         "mirror": {cid: {"version": info["version"], "state": info["state"], "reason": info["reason"]}
                    for cid, info in sorted(plan.mirror.items())},
+        **({"split": dict(sorted(split_reports.items()))} if plan.split_viewer else {}),
         "outputs": {path: sha256(data).hexdigest() for path, data in sorted(files.items())},
     }
     files[MANIFEST] = (json.dumps(manifest_doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")

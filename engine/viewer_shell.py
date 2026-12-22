@@ -8,6 +8,7 @@ from html import escape
 from pathlib import Path
 import json
 
+import geometry_pool
 import presentation
 import render_plan
 import theme
@@ -151,7 +152,7 @@ def player_runtime_js(*, setup_js, stops_js, total_js):
 
 def split_player_js():
     """Player bundle that boots from ``window.MOTION_LESSON_DATA`` with a schema guard."""
-    setup = r'''const data=window.MOTION_LESSON_DATA
+    setup = (r'''const data=window.MOTION_LESSON_DATA
 function viewerFail(message){
  const box=document.getElementById('viewerError')
  if(box){
@@ -168,7 +169,8 @@ function lessonProblem(d){
  if(!Array.isArray(d.steps)||!d.steps.length)return '课程数据缺少步骤。'
  if(!Array.isArray(d.stops))return '课程数据缺少操作时间点。'
  if(!Number.isFinite(d.total)||d.total<=0)return '课程数据缺少总时长。'
- if(!Array.isArray(d.geometry)||d.geometry.length!==3)return '课程数据缺少几何快照。'
+ if(!Array.isArray(d.geometry)||(d.geometry.length!==3&&d.geometry.length!==4))return '课程数据缺少几何快照。'
+ if(d.geometry.length===4&&(!d.geometry[0]||typeof d.geometry[0]!=='object'||Array.isArray(d.geometry[0])||!Array.isArray(d.geometry[1])||!Array.isArray(d.geometry[3])))return '课程数据几何池格式无效。'
  const timeline=d.geometry[2]
  if(!timeline||!Number.isFinite(timeline.fps)||!Array.isArray(timeline.steps)||timeline.steps.length!==d.steps.length)
   return '课程步骤数或时间轴与当前播放器不兼容。'
@@ -176,7 +178,9 @@ function lessonProblem(d){
 }
 const problem=lessonProblem(data)
 if(problem){viewerFail(problem);return}
-const geometry=data.geometry'''
+let geometry
+try{geometry=data.geometry.length===4?restoreGeometry(data.geometry):data.geometry}
+catch(error){viewerFail('课程数据几何池无效。');return}''' + geometry_pool.HYDRATE_JS)
     return "(function(){\n" + player_runtime_js(
         setup_js=setup, stops_js="data.stops", total_js="data.total") + "\n})();\n"
 

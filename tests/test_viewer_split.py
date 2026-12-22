@@ -11,6 +11,7 @@ ENGINE = ROOT / "engine"
 if str(ENGINE) not in sys.path:
     sys.path.insert(0, str(ENGINE))
 
+import geometry_pool  # noqa: E402
 import viewer_shell  # noqa: E402
 import viewer_split  # noqa: E402
 
@@ -108,6 +109,40 @@ class SplitViewerTests(unittest.TestCase):
         stale[0]["keys"] = "X → Y"
         with self.assertRaisesRegex(ValueError, "does not match"):
             viewer_split.extract_legacy_data(legacy_html(data), stale)
+
+
+    def test_extract_legacy_preserves_geometry_pool_and_validates_it(self):
+        data = lesson_payload()
+        points = [[i, i + 1, i + 2] for i in range(120)]
+        edges = [[i, i + 1] for i in range(120)]
+        tris = [[i, i + 1, i + 2] for i in range(120)]
+        pieces = {name: [points, edges, tris] for name in ("a", "b", "c")}
+        frames = [["a"], ["b"], ["c"]]
+        ir = data["geometry"][2]
+        packed_text = geometry_pool.encode_pool(pieces, frames, ir)
+        packed = json.loads(packed_text)
+        self.assertEqual(len(packed), 4)
+        steps = data["steps"]
+        body = ('<script id="lesson-geometry-pool" type="application/json">' + packed_text +
+                '</script><script>const stops=' + json.dumps(data["stops"]) +
+                '\nslider.max=' + str(data["total"]) + '</script>')
+        html = viewer_shell.viewer_document(
+            title=data["title"], chapters=data["chapters"], steps=steps,
+            at=[s["at"] for s in steps], lengths=[s["d"] for s in steps],
+            start_hint=data["start_hint"], layout_id="test", layout_fp="0123456789abcdef",
+            body_scripts=body)
+        source_steps = [dict(s, keys=s["keys"].replace("回车", "Enter")) for s in steps]
+        extracted = viewer_split.extract_legacy_data(html, source_steps)
+        self.assertEqual(extracted["geometry"], packed)
+        self.assertEqual(geometry_pool.decode_pool(extracted["geometry"]), [pieces, frames, ir])
+        compact = viewer_shell.lesson_data_js(extracted)
+        expanded = json.dumps([pieces, frames, ir], ensure_ascii=False, separators=(",", ":"))
+        self.assertLess(len(compact.encode("utf8")), len(expanded))
+        # A packed pool with an out-of-range reference is rejected before reaching the browser.
+        broken = json.loads(json.dumps(extracted))
+        broken["geometry"][0]["a"][0] = 999
+        with self.assertRaisesRegex(ValueError, "piece refs"):
+            viewer_split.validate_lesson_data(broken)
 
     def test_shared_assets_and_data_serialization(self):
         css = viewer_shell.shared_css()

@@ -196,7 +196,8 @@
   "practice": {
     "title": "跟练中心",
     "description": "直接在线运行 Blender 生成的跟练页：真实几何变化、自由观察、线框与时间线逐帧。",
-    "mirror_budget_mb": 850
+    "mirror_budget_mb": 850,
+      "split_viewer": true
   },
   "presentation": {
     "title": "界面预览",
