@@ -59,6 +59,7 @@
 | [RENDER-PLAN.md](RENDER-PLAN.md) | 当前手册 | RenderPlan 布局契约、阶段 A 三端布局事实普查、阶段 B 主视频/分享接入、阶段 C WebAdapter 布局契约与像素/盒模型等价证据、阶段 D 1:1 方形独立构图与自定义主题预览、黄金帧基线、优先级与复现命令 |
 | [PERFORMANCE.md](PERFORMANCE.md) | 当前手册 | 性能显微镜当前契约、计数器、L0/L1 运行方式与未解决风险 |
 | [PERFORMANCE-LOG.md](PERFORMANCE-LOG.md) | 历史快照（2026-12-22） | 性能优化动机、多轮实测记录与真实裙课案例；新实测按日期追加到末尾 |
+| [ERRORS.md](ERRORS.md) | 当前手册 | CLI 报错格式、错误码（`E_USAGE` / `E_DEPENDENCY` / `E_TOOL` / `E_COURSE` / `E_STATE` / `E_ARTIFACT` / `E_STAGE`）、退出码、根因摘要与 `studio-error.log` 位置 |
 | [GEO_HARDENING.md](GEO_HARDENING.md) | 变更交接快照 | 几何证据系统通用化 A/B/C 三路：共享 L1/L2 测量引擎、跨课程自动变异、阈值无关口沿分类与体积采样实验 |
 | [TOPOLOGY_OPS_HANDOFF.md](TOPOLOGY_OPS_HANDOFF.md) | 变更交接快照 | `FILL` / `DELETE_FACE`、cage 分格与验收收口的变更记录和当轮验证 |
 | [CLOUD_DEV.md](CLOUD_DEV.md) | 云主机交接快照 | 固定路径、SSH 密钥、已装工具、常用命令、环境变量与迁移记录 |

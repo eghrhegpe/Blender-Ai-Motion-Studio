@@ -1,6 +1,6 @@
 # 命令参考与课程用法
 
-[项目首页](../README.md) · [文档索引](INDEX.md) · [架构边界](ARCHITECTURE.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
+[项目首页](../README.md) · [文档索引](INDEX.md) · [架构边界](ARCHITECTURE.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md) · [报错与诊断](ERRORS.md)
 
 本页承接 README 的详细命令语义：JSON 字段、`expect` 契约、编辑模式、通用原语与基础课案例。任务入口和快速上手见 [README](../README.md)；外观主题（`--theme studio|classroom|minimal` 或 JSON 路径）与跟练页「播放设置」见 [README 的外观主题与播放设置](../README.md#外观主题与播放设置)。
 
