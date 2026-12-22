@@ -1,5 +1,7 @@
 # T 恤方案 B2：造型优化对照报告
 
+> **历史快照**：记录 B2 阶段造型对照；当前正式版是 [T 恤正式版 D 报告](../tshirt-d/REPORT.md)，文中“C 尚未合并”等状态已被 D 取代。
+
 > 独立分支 `course-tshirt-b2`，基于 `course-tshirt-contract`（含通用 `topology` 验收契约与最新 `origin/master` 7d5ec5d 引擎优化）。基线 B 保留在 `course-tshirt-b`；A 仅作结构错误对照，不再优化。C 在独立分支 `course-tshirt-c` 验证方法优化。
 
 ## 1. 结论
@@ -49,14 +51,14 @@ B2 在**不推翻连续分支拓扑**的前提下，把 B 的“高领、水平�
 - 原生跟练：`native_replay.py` → 全新 Blender 重放，3468 顶点，bbox 与 preview 完全一致；因修改器求值顶点顺序不同，Hausdorff 最大 1.2e-7 m、平均 2.5e-9 m（几何等价）。详见 `evidence/native_replay_check.txt`。
 - 网页回放：`engine/page.py` 生成 64 步 `index.html` / `lesson.ir.json` / `lesson.meta.json`，每步 keys 分割数、hints、cue 行索引一致；Chromium `test_viewer_keyboard.py` 通过；新操作 FACE → DEL → MIRROR 逐步核对 HUD 标题与按键（见 `evidence/web_ops_check.txt`、`viewer_keyboard_check.txt`）。注：本轮按约束未跑完整 build 视频，浏览器测试用 30 fps 黑色占位 `lesson.mp4` 满足 readyState，真实 MP4 解码未验证。
 - 默认测试套件：`python run_tests.py --keep-going` 全部 PASS（9 项，退出码 0；见 `evidence/tests_default.txt`）；未运行 opt-in `--browser/--full/--share/--research`。
-- 性能：`perf_probe.py` L0 全契约通过（2.27 s，0 violation）；L1 八个探针全部 ok。L0 操作计数中 `history.scan_steps` 斜率 0.557 与 C 相同；`fabric` uniform 不引入额外扫描/重复计算/快照解析。
+- 性能：`perf/perf_probe.py` L0 全契约通过（2.27 s，0 violation）；L1 八个探针全部 ok。L0 操作计数中 `history.scan_steps` 斜率 0.557 与 C 相同；`fabric` uniform 不引入额外扫描/重复计算/快照解析。
 
 ## 4. 复现与提交
 
 ```bash
 cd /home/user/motion-studio-tshirt-b2
 python studio.py preview tshirt-b2 --blender /home/user/blender-5.2.5-linux-x64/blender
-python perf_probe.py --json /tmp/perf_b2.json
+python perf/perf_probe.py --json /tmp/perf_b2.json
 blender -b --factory-startup --python courses/tshirt-b2/tools/audit_blend.py -- \
   build/tshirt-b2/preview/output/tshirt-b2/model.blend /tmp/b2_audit.json B2
 blender -b --factory-startup --python courses/tshirt-b2/tools/render_evidence.py -- \

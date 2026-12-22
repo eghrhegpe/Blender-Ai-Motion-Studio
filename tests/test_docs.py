@@ -1,4 +1,4 @@
-"""Docs area checks: relative links, anchors, README back-links and documented script entry points.
+"""Docs area checks: relative links, anchors, README back-links, index coverage and documented script entry points.
 
 Pure standard library and no Blender/GL/browser, so `run_tests.py` can run it first in ~0.5 s.
 `run_tests.py` treats failures as an advisory audit unless `--strict-docs` or `--strict` is passed.
@@ -13,9 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SKIP_DIRS = {".git", "build", "releases", "archive", "_site", "__pycache__", ".pytest_cache", "node_modules", ".venv"}
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\n]+)\)")
 HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$")
-SCRIPT = re.compile(r"`python3?\s+([A-Za-z0-9_<][A-Za-z0-9_./<>-]*\.py)")
-DOCS = ("ARCHITECTURE.md", "CLOUD_DEV.md", "COURSE-PACING.md", "PERFORMANCE.md", "RELEASE-CI.md",
-        "SOURCES.md", "SITE.md")
+SCRIPT = re.compile(r"(?:^|[\s`])python3?\s+([A-Za-z0-9_<][A-Za-z0-9_./<>-]*\.py)")
+DOCS = ("ARCHITECTURE.md", "CLOUD_DEV.md", "COMMANDS.md", "COURSE-PACING.md", "INDEX.md",
+        "PERFORMANCE.md", "RELEASE-CI.md", "SOURCES.md", "SITE.md")
 ENTRIES = (".github/CONTRIBUTING.md", ".github/CODE_OF_CONDUCT.md", ".github/SECURITY.md",
            ".github/ACCESSIBILITY.md", "docs/MODELING.md", "docs/START.txt",
            "LICENSE", "docs/LICENSE-SCOPE.md", ".agents/skills/motion-studio-course/SKILL.md")
@@ -116,13 +116,33 @@ class DocsAreaTest(unittest.TestCase):
     def test_documented_scripts_exist(self):
         missing = []
         for doc in markdown_files():
-            for match in SCRIPT.finditer(strip_fences(doc.read_text(encoding="utf8"))):
+            # Include fenced commands: stale paths inside code blocks are still copied by readers.
+            for match in SCRIPT.finditer(doc.read_text(encoding="utf8")):
                 name = match.group(1)
-                if "<" in name or name.endswith("-replay.py") or name == "replay.py":
-                    continue  # placeholders and generated replay scripts are not repository files
+                if ("<" in name or name.endswith("replay.py") or name == "replay.py"
+                        or name.startswith(("build/", "releases/", "tmp/", "/", "path/"))):
+                    continue  # placeholders, temp paths and generated replay scripts are not repository files
                 if not (ROOT / name).exists():
                     missing.append(f"{where(doc)} -> {name}")
         self.assertEqual(missing, [])
+
+    def test_docs_index_covers_all_documents(self):
+        index = ROOT / "docs" / "INDEX.md"
+        text = index.read_text(encoding="utf8")
+        linked = set()
+        for path, _ in links(text):
+            if path:
+                linked.add((index.parent / path).resolve())
+        missing = []
+        for doc in markdown_files():
+            if doc.resolve() == index.resolve():
+                continue
+            if doc.resolve() not in linked:
+                missing.append(where(doc))
+        for extra in (ROOT / "docs" / "START.txt", ROOT / "workbench" / "skirt-spike" / "README.txt"):
+            if extra.resolve() not in linked:
+                missing.append(where(extra))
+        self.assertEqual(sorted(missing), [], "docs/INDEX.md should link every tracked document")
 
 
 if __name__ == "__main__":

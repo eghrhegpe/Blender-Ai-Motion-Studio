@@ -1,5 +1,7 @@
 # 全课程复用审计（C 路）
 
+> **历史快照（基线 e2c13db）**：只审计当时的 7 门课程（49 章 / 368 步）；后续新增 lamp、goblet FILL、tshirt-d 等课程未纳入。当前课程总览见 [README](../README.md)，文档职责见[文档索引](INDEX.md)。
+
 审计对象：`origin/master`（`e2c13db`）上的 7 门课程、49 个章节、368 个建模步骤。  
 数据来源：`python tools/course_reuse_audit.py`（静态扫描）与 `tools/audit_blend.py`（Blender 5.2.5 导出后逐物体求值审计）。本审计只给证据与改造顺序，不改动 7 门课程的建模内容。
 

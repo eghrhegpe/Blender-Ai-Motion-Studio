@@ -40,7 +40,7 @@ python -m pip install --group dev       # 额外装 Playwright，跑浏览器回
 python run_tests.py
 ```
 
-它会先跑审计项（`tests/test_docs.py`、`tests/test_perf_contract.py`、`test_perf_verdict`，默认只警告不阻断），再跑核心离线门禁（单元测试、编辑、原生重放、蝴蝶结意图、课程构建，任一失败即停），最后提示未启用的按需套件。各脚本覆盖什么见 README 的[回归测试](../README.md#回归测试)。按你改的地方再补：
+它会先跑审计项（`tests/test_docs.py`、`tests/test_perf_contract.py`、`tests.test_perf_verdict`，默认只警告不阻断），再跑核心离线门禁（单元测试、编辑、原生重放、蝴蝶结意图、课程构建，任一失败即停），最后提示未启用的按需套件。各脚本覆盖什么见 README 的[回归测试](../README.md#回归测试)。按你改的地方再补：
 
 - 只改文档或文档链接：跑 `python tests/test_docs.py`（约 0.5 s；在 `run_tests.py` 里默认是审计项，加 `--strict-docs` 或 `--strict` 才当硬门禁），会查相对链接、图片、页内锚点和 README 入口。
 - 改了跟练页或浏览器交互：`python run_tests.py --browser`，或单独跑 `tests/test_viewer_keyboard.py`、`tests/test_focus.py`、`tests/test_practice.py`、`tests/test_transfer.py`。

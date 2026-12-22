@@ -12,7 +12,7 @@
     },
     {
       "title": "文档",
-      "items": ["docs/ARCHITECTURE", "docs/COURSE-PACING", "docs/PERFORMANCE", "docs/SOURCES"]
+      "items": ["docs/INDEX", "docs/ARCHITECTURE", "docs/COURSE-PACING", "docs/PERFORMANCE", "docs/SOURCES"]
     },
     {
       "title": "参与",
@@ -21,10 +21,13 @@
   ],
   "docs": [
     {"source": "README.md", "slug": "index", "nav": "首页"},
+    {"source": "docs/INDEX.md"},
     {"source": "docs/ARCHITECTURE.md"},
     {"source": "docs/CLOUD_DEV.md"},
+    {"source": "docs/COMMANDS.md"},
     {"source": "docs/COURSE-PACING.md"},
     {"source": "docs/PERFORMANCE.md"},
+    {"source": "docs/PERFORMANCE-LOG.md"},
     {"source": "docs/SOURCES.md"},
     {"source": "docs/TOPOLOGY_OPS_HANDOFF.md"},
     {"source": "docs/SITE.md"},

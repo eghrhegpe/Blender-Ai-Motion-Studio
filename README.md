@@ -17,20 +17,21 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 
 **本页结构：** [一、看课与跟练](#一看课与跟练) · [二、写课程](#二写课程) · [三、构建、发布与维护](#三构建发布与维护) · [四、项目原则与致谢](#四项目原则与致谢)
 
-**按任务找入口：**[逐帧跟练](#逐帧跟练) · [课程库](#查看与存放课程) · [原生重放](#复现这个蝴蝶结) · [写课程](#写一节课) · [命令参考](#命令和显示) · [构建与打包](#构建与打包课程) · [生成分享素材](#分享素材) · [派生静态站](#静态站)。
+**按任务找入口：**[逐帧跟练](#逐帧跟练) · [课程库](#查看与存放课程) · [原生重放](#复现这个蝴蝶结) · [写课程](#写一节课) · [命令参考](docs/COMMANDS.md) · [构建与打包](#构建与打包课程) · [生成分享素材](#分享素材) · [派生静态站](#静态站)。
 
 **按角色找文档：**
 
 | 角色 | 先看 |
 | --- | --- |
 | 学课程、跟练 | [逐帧跟练](#逐帧跟练) · [查看与存放课程](#查看与存放课程) · [START.txt](docs/START.txt) |
-| 写或改课程 | [写一节课](#写一节课) · [命令和显示](#命令和显示) · [建模提示词](docs/MODELING.md) · [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md) |
+| 写或改课程 | [写一节课](#写一节课) · [命令参考](docs/COMMANDS.md) · [建模提示词](docs/MODELING.md) · [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md) |
 | 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [性能显微镜（性能哨兵）与复现](docs/PERFORMANCE.md) · [回归测试](#回归测试) · [贡献指南](.github/CONTRIBUTING.md) |
 | 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](docs/CLOUD_DEV.md) · [素材出处](docs/SOURCES.md) · [静态站](docs/SITE.md) · [线上构建与发布](docs/RELEASE-CI.md) · [许可范围](docs/LICENSE-SCOPE.md) |
+| 找任何文档 | [文档索引与职责边界](docs/INDEX.md)：每份文档的职责、状态与事实源；写文档或搬文件前先查这里 |
 
-给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数、查看器操作和技术约定仍以本文档为准。
+给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数以 [命令参考](docs/COMMANDS.md) 为准；查看器操作、引擎边界与发布约定仍以 README 与 [架构边界](docs/ARCHITECTURE.md) 为准。
 
-**仓库布局：**根目录只保留入口脚本和仓库级声明：`studio.py`（预览、构建、打包）、`run_tests.py`（回归测试总入口）、`README.md`、`LICENSE`，以及两份声明清单 `site.json`（静态站）与 `releases.index.json`（线上发布）。其余文件按职责收拢：`.github/` 放贡献指南、安全策略、行为准则等 GitHub 社区文件与 Pages / 发版工作流，`tests/` 放测试与夹具，`scripts/` 放课程库、静态站生成器与发布清单工具，`perf/` 放性能探针、基准脚本与契约，`engine/` 放执行与渲染引擎，`courses/` 放课程源，`docs/` 放建模、架构、许可范围与交接文档。根目录白名单由 `tests/test_repo_layout.py` 阻塞门禁守住；新增顶层条目需同步更新白名单与本段说明。
+**仓库布局：**根目录只保留入口脚本和仓库级声明：`studio.py`（预览、构建、打包）、`run_tests.py`（回归测试总入口）、`README.md`、`LICENSE`，以及两份声明清单 `site.json`（静态站）与 `releases.index.json`（线上发布）。其余文件按职责收拢：`.github/` 放贡献指南、安全策略、行为准则等 GitHub 社区文件与 Pages / 发版工作流，`tests/` 放测试与夹具，`scripts/` 放课程库、静态站生成器与发布清单工具，`perf/` 放性能探针、基准脚本与契约，`engine/` 放执行与渲染引擎，`courses/` 放课程源，`docs/` 放建模、架构、许可范围、交接文档与文档索引（`docs/INDEX.md`）。根目录白名单由 `tests/test_repo_layout.py` 阻塞门禁守住；新增顶层条目需同步更新白名单与本段说明。
 
 **许可：**项目自有源码按 [MIT](LICENSE) 授权；课程、独立文档、图片、视频等不在本次授权内，见[许可范围](docs/LICENSE-SCOPE.md)。
 
@@ -98,129 +99,25 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 ### 命令和显示
 
-- 首步 ADD、CYL、TOR 分别添加立方体、圆柱、圆环。object 可命名新物体。始终操作最后添加或复制的对象。
-- G X 1 移动，S 0.5 等比缩放，S Z 2 单轴缩放，R X -15 旋转，D Y -1.6 复制后移动。轴用全局 X、Y、Z，距离用米，角度用度。数值使用普通十进制，缩放为正。
-- 每步用 cmd 与 title。按键、提示、数值前缀、暂停点自动生成。hints 可逐行覆盖提示，长度与操作行数一致。view 如 [71,14] 指定方位角与仰角，从本步延续到下次变更。
-- 顶层 number 为字符串，subtitle、closing、summary 控制片头片尾。hero 为起始方位、结束方位、俯角。color 为三个 0–1 色值，material 可选 satin、用于圆柱的 glaze，或降低镜面高光、拉宽高光衰减以表现棉布的 fabric。colors 可选，把物体名映射到三个 0–1 色值，片头片尾按物体分别上色，未列出的物体沿用 color。材质仅作视频预览。
-- 后台 Blender 通过 bpy 和 BMesh 执行几何操作，保存网格快照和 model.blend。视频按快照重绘视口、鼠标轨迹和按键，画面不代表原生界面的点击命中测试。跟练页按预设时间暂停，不读取学员的 Blender 操作。成品带提示音，无旁白。
+完整命令语义、JSON 字段、`expect` 契约、编辑模式（环切/倒角）、进阶原语与基础课案例见 [命令参考](docs/COMMANDS.md)。最小示例：
 
-### 编辑模式：环切与倒角
+```json
+{"cmd":"ADD","title":"添加方块"}
+{"cmd":"S Z 0.3","title":"压薄方块"}
+```
 
-以坐面为例，在缩放、移动之后插入下列 steps。靠背把环切轴改为 Y，near 改为 [1,0,1]，选面 normal 改为 -Y，倒角命令改为 BEVEL 0.04 4。
+每步用 `cmd` 与 `title`，按键、提示、数值前缀、暂停点自动生成；运行 `python studio.py build block` 即可检查完整链路。
 
-~~~json
-[
-  {"cmd":"APPLY","title":"应用缩放"},
-  {"cmd":"TAB","title":"进入编辑模式"},
-  {"cmd":"PRE","title":"切到边选择并取消全选"},
-  {"cmd":"CUT","axis":"Z","near":[1,-1,0],"title":"沿厚度环切"},
-  {"cmd":"FACE","normal":"+Z","title":"选择顶面"},
-  {"cmd":"BOUNDARY","near":[0,-1,1],"title":"选择顶面四边"},
-  {"cmd":"BEVEL 0.05 3","title":"坐面倒角"},
-  {"cmd":"CLEAR","title":"检查布线"},
-  {"cmd":"EXIT","title":"退出编辑模式"}
-]
-~~~
+### 正式课程与历史方案
 
-- TAB 至 EXIT 作用在当前物体，可在一节课中反复使用。APPLY 在物体模式下应用缩放。BEVEL 参数为米和段数，要求单位缩放、有效的边选择，宽度由作者根据相邻面间距决定。
-- near 使用当前网格的局部包围盒，最小值、中心、最大值依次为 -1、0、1。VERT 取最近顶点，EDGE 取中点最近的边，可用 axis 限定平行方向。FACE 按局部有向法线筛选（默认阈值 0.999，可用 normal_tol 设为 0–1 之间的值以选中曲面侧片），缺少 near 时选最外面的面；FACE 写 near 时，点击点落在该面平面内映射点（位于凸多边形内时采用），用于绕开立柱等遮挡选目标面。VERT、EDGE、FACE 的 near 还可传坐标数组，按多个目标做 Shift 加选（如整列顶点或相邻面片）。near 尽量对准目标边中点，避免等距。检查器会从相机方向检测鼠标落点是否被三角面遮住。步骤级 `expect` 可在 `CUT`（`edges` 校验新选中边数，`radius` 与 `height` 校验世界坐标下距 Z 轴的半径和切线高度）、`LOOP` / `EDGE`（`edges` 校验选中边数）、`VERT`（`verts` 校验选中顶点数）以及编辑模式 `S`（`selection_world_span_ratio` 校验同一选区沿世界轴的跨度比）上声明；数量或比例不符时检查器直接报出第几步、期望值与实际值，见 `courses/bow/bow.json` 与 `cup.json`。
-- `FILL`（F）把选中的单条闭合边界环填成一个 n-gon，要求编辑模式、选中边全部是边界边且每个顶点恰好连接两条选中边；顶点与边数量不变、面数 +1。`DELETE_FACE`（X → 仅面）只删除选中面并保留顶点与边，随后切到边选择模式并选中留下的边界环。两者只允许编辑模式，失败时直接报错，不猜测选区。示例见 `courses/lamp/lamp.json`（删底面开口）与 `courses/goblet/goblet.json`（F 封底）。
-- `DEL`（X → F）删除当前选中面，删掉挤出端面即可留下开放袖口（示例见 `courses/tshirt-b/tshirt-b.json`、`courses/tshirt-d/tshirt-d.json`）。
-- 章节级 `expect` 写在课程 JSON 的每个章节对象下，以物体名为键，在章节最后一步完成后对 Blender 求值网格（世界坐标，含修改器）检查：`size` / `center` 与 `tol`（默认 0.01 米）校验包围盒尺寸与中心，`symmetric` 列出 `X`/`Y`/`Z`（镜像最近点最大误差不超过 0.005 米），`waist` 用 `across`/`along`/`ratio`/`tol` 校验跨 `across` 轴中央 1% 薄片沿 `along` 轴的跨度比，`notch` 用 `across`/`along`/`depth`/`tol` 校验左右半底部带中线缺口深度，`modifiers` 精确比较按顺序的修改器类型列表（如 `["SUBSURF","SOLIDIFY","BEVEL"]`），`rays` 对求值网格做射线求交（每项含 `from`/`dir`/`hits`，可选 `name`/`tol`；`hits` 为排序去重的正距离列表，`[]` 表示期望不命中），`topology` 是通用拓扑契约，可含 `components`（连通分量数）、`boundaries`（开放边界环数）、`euler`（V−E+F 欧拉示性数）、`nonmanifold_edges`（被超过两个三角面共享的边数）、`degenerate_faces`（面积不大于 1e-12 平方米的三角面数）、`self_intersections`（不共享顶点的三角面相交对数），边界必须由闭合环组成（例如实体化前开放衣身可断言 4 个开口环、实体化后可断言闭合单连通）。修改器栈按步骤写入 `build/<id>/output/<id>/stacks.json`。检查失败会报出章节号、物体名、实际值与期望值；它只校验结果，不增加学员操作，也不改变步骤、按键或暂停点。
-- CUT 从种子边沿四边面的对边扩展，执行一次居中环切。LOOP 沿四价顶点追踪不共享面的相邻边，遇到极点停止。BOUNDARY 从单个选中面切换到边选择，near 指定放大位置。三角面、复杂极点、多面区域和自交情况不保证与交互式 Blender 一致。
-- `PIVOT CURSOR` / `PIVOT MEDIAN` 切换变换轴心点（按键 `. → 3D 游标` / `. → 中点`），影响物体模式与编辑模式的旋转与缩放；`PIVOT CURSOR` 时以 3D 游标为轴心（导出设置 `transform_pivot_point`，无头 Blender 的 `transform.resize/rotate` 额外通过 `center_override` 按游标定位）。顶层可选 `"cursor":[x,y,z]` 指定初始 3D 游标（默认世界原点）；`tests/test_primitives_stress.py` 覆盖原点/非原点游标、物体与编辑模式、对象平移旋转、轴心恢复。
-- `BEND <axis> <angle>` 在物体模式给当前物体添加简易变形（`SIMPLE_DEFORM`，`deform_method='BEND'`）修改器：轴仅接受 `X/Y/Z`，角度为 −360..360 的非零数；按键 `扳手 → 添加修改器 → 简易变形 → 角度 <angle>`。`tests/test_primitives_stress.py` 验证 X/Y/Z 三轴、负角度、连续叠放两次弯曲以及带对象平移旋转的弯曲。
-- `MODAPPLY` 在物体模式执行 `Ctrl+A → 应用修改器`，按修改器顺序应用当前物体的全部修改器；没有修改器时直接报错，不会静默空转。
-- I 0.1 和 E Z -1.8 分别示范内插和轴向挤出。RAD 紧跟 TOR。CYL 默认 32 边，vertices 可用于变更几何测试，非默认边数不会自动演示 F9。网格变化使用实际 Blender 快照，中间帧采用插值。选区和鼠标根据当前步骤的几何坐标生成。
-- G/S/R 在编辑模式下也可用，只作用于当前选中的顶点/边/环线（如 LOOP 之后 G X 0.3 把环线推远，S Z 1.2 把环线撑高）。物体态快照取修改器求值后的网格，SUB 1..3 添加细分曲面修改器（Ctrl+1/2/3），SMOOTH 对当前物体全部面开启平滑着色（右键 → 平滑着色）。二者只允许在物体模式。示例见 courses/bow/bow.json（蝴蝶结 V2：压扁→居中环切收腰→二级细分→多刀环切撑翼与褶皱→压槽与比例编辑→束带倒角→飘带挤出镜像实体化纵切弯弧→折痕，共 78 步 5 章）。
-- python tests/test_edits.py 测试不同边数、重复切割、单边倒角、无效命令、PIVOT/BEND/MODAPPLY 通用原语，以及步骤/章节 expect 的失败反例（选择数量不符、尺寸实测、不对称、字段非法、连通/边界/欧拉数/退化面/自相交拓扑契约）。python tests/test_primitives_stress.py 覆盖通用原语压力矩阵；python tests/test_tshirt_d.py 校验正式 T 恤 D 的 49 步/240 暂停点、拓扑与原生重放；python tests/test_topology_ops.py 端到端验证 DELETE_FACE / FILL 的网格、拓扑、封闭性与非法用法，以及 chapter expect 的 modifiers / rays 正反例；python tests/test_cage_surface.py 对比当前带回退的分格最近面投影与原全批次参考循环。python tests/test_course.py 测试独立构建与打包。build/<id>/output/<id>/topology.json 按步骤索引记录几何、选区和鼠标目标，stacks.json 记录每步各对象的修改器顺序。
+| 课程 | 状态 | 入口 | 说明 |
+| --- | --- | --- | --- |
+| `tshirt-d` | 当前正式版 | `python studio.py build tshirt-d` · [报告](courses/tshirt-d/REPORT.md) | C 方法 + B2 造型，49 步 / 240 暂停点；闭合单壳、2.87 mm 壁厚。历史方案：[B](courses/tshirt-b/REPORT.md) · [B2](courses/tshirt-b2/REPORT.md) · [C](courses/tshirt-c/REPORT.md)。 |
+| `goblet` | 当前正式版 | `python studio.py preview goblet` · [说明](courses/goblet/README.md) | 35 步 FILL 薄壳花器；历史 cavity 基线见 [goblet_cavity](courses/goblet_cavity/README.md)。 |
+| `lamp` | 当前正式版 | `python studio.py preview lamp` | 44 步蘑菇台灯 V3，`DELETE_FACE` 开口薄壳；见[拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md)。 |
+| `skirt` 等基础课 | 课程与命令案例 | `python studio.py build skirt` | 76 步百褶裙；命令对照与其它基础原语见[命令参考](docs/COMMANDS.md)。 |
 
-### 进阶建模命令：蝴蝶结案例
-
-蝴蝶结第 8–9 步：选中中央一圈后，沿 Z 收到原高度的 25%，Y 向厚度不变。课程用 `expect.selection_world_span_ratio` 声明这个几何预期，`engine/check.py` 从同一选区的前后快照核对，不从指令反推。如果把 Z 误写成 Y，即使四个顶点全选对，也会报错。
-
-第 64–66 步可用 `python courses/bow/notch_evidence.py <模型输出目录>/topology.json` 查看只读证据：新切出的飘带底边中点、两端顶点和抬升量。它检查编辑网格，不拿镜像、细分后的外观替代选点验证。两处都可用 `python tests/test_bow_intent.py --blender <路径>` 复测正确样本和跑得完却选错轴/顶点的负例。
-
-研究用途：[燕尾几何迁移盲测](courses/bow/TRANSFER.md)可选择运行，不属于课程。
-
-
-按真实教程结构重写 `courses/bow/bow.json`（78 步、5 章、3 个物体、288 个暂停点），并在引擎里补齐它用到的命令。不复用这些命令的既有课程产物不变。
-
-- `PLANE`：Shift+A → 网格 → 平面（2×2 m），进入 `primitives` 菜单与提示。
-- `CUT` 可选 `cuts: 1..5`（悬停竖边滚动滚轮多段环切）：一次切出多圈。`mesh_ops.cut` 先沿条带边（方向归一到坐标字典序，保证跨面两端分数 t 一致）细分，再取「两端都在新顶点上且 t 相同」的跨面新边作为选中环；CLOSED 条带得到若干圈，开放条带（如飘带燕尾纵切）得到开放链。check 的新顶点数断言放宽为 `新顶点 − 旧顶点 ≥ 新选中边数 > 0`。
-- `VERT` / `EDGE` 的 `near` 可写嵌套列表（如 `[[-0.3,-1,0.04],[0.14,-1,0.04]]`）依次点选多个目标，仅这两种选择器支持。鼠标落点与可见性取第一个目标，其余选中元素一起高亮。
-- `MIRROR`（镜像修改器，只开 X；默认不合并，`MIRROR 0.001` 开启按阈值焊接中线）、`ROUND w n`（倒角修改器，宽度 w 米、n 段、角度限制 30°）、`SOLIDIFY t`（实体化修改器，厚度 t 米、偏移 0、封边）、`MODUP`（把最后一个修改器上移一位，用于细分曲面挪到实体化之前）。四者只允许物体模式，时间轴给三键菜单流程，快照在相位 0.55 切换。
-- `ECREASE w`（Shift+E 边折痕，默认 1）、`VCREASE w`（F3 顶点折痕，默认 1）：在当前选边/选点写入 Blender 5 的 `crease_edge` / `crease_vert` 浮点属性；新建属性层后重新读取 bmesh 再赋值。`ECREASE` 按键 3 行、`VCREASE` 4 行，沿用 Enter 类通用时间轴（任意长度按键列表都能逐行亮起）。
-- `SOFT S Y 1.6 0.8`：比例编辑缩放，参数为 `S 轴 倍率 半径(米)`，对应 `use_proportional_edit=True, proportional_edit_falloff='SMOOTH', proportional_size=半径`；形变插值复用 origins 机制，细分后的求值网格按最近控制笼顶点的位移跟随。
-- 可见性检查放宽：同一物体的三角面只有在目标后方不超过 5 厘米时才忽略（实体化薄壳包住控制笼、细分求值面略缩），其他物体与更大深度的自遮挡仍报 Hidden target；test_edits 的反例照旧拦截。
-- 蝴蝶结 V2 流程：立方体编辑模式压成 3×0.3×1.2 并居中环切收腰→二级细分平滑→4 刀环切出 7 圈支撑线并撑开两端、内圈收拢→TAB 后沿竖边 3 段环切，选中间一圈 `S Y 0.5` 压出凹槽，选两端 4 个中点 `SOFT S Y 1.6 0.8` 撑回→束带立方体缩放应用后倒角 0.08 米 4 段→平面立起缩小挤出三段并逐段左摆，镜像、实体化 0.025 米，纵切一刀把底边中点 `G Z 0.15` 剪出燕尾，中间一排 `G Y -0.1` 弯出弧线，细分上移到实体化之前，最后对燕尾两斜边 `ECREASE 1`、三个顶点 `VCREASE 1`。材质为单一酒红缎面（`color`），不再使用 `colors`。
-- 蝴蝶结教学与几何检查：5 章 `prep` / `result` 说明 X 左右、Y 前后、Z 上下的空间意图、对称面、需要变形与保留的部位及实测尺寸；全部 `CUT`、`LOOP`、关键 `EDGE` / `VERT` 选择带步骤级 `expect`，每章末尾用章节级 `expect` 校验蝴蝶结/束带/飘带的求值包围盒、XYZ（飘带仅 X）对称、中央收腰比例与燕尾缺口深度。提示细化集中在 CUT / LOOP / SOFT（并修正 VERT 选点提示），与按键逐行对应，不改变 78 步、288 个暂停点和学员操作。
-
-### 圆环与线框课程（courses/skirt）
-
-`python studio.py build skirt` 构建 JK 百褶裙（76 步 9 章，从基础轮廓、三维挤出、裙摆渐变分段、To Sphere 褶皱深度、独立裙腰、细分与边折痕、深蓝材质与 4 圈环切双白线，到比例编辑裙摆微起伏）。下面是这节课用到的主要能力。
-
-- `CIRC` 添加 32 顶点、半径 1 m、无填充的圆环（线框）。`CRAD 0.16` 紧跟 CIRC，演示 F9「添加圆环」把半径改为 0.16 m；数值自动写入按键和提示。线框网格在 mesh.json 中以「每顶点重复 3 次」的退化三角形保存，导出末端的流形检查放宽为允许边界边（开放曲面）。
-- 无面线框在视口里用浅色线 + 金色选中线绘制，并在物体模式显示；进入编辑模式后照常按「黑线金点」叠加。
-- `TOP`（小键盘. 小键盘7）、`FRONT`（小键盘1）只切视角，可放在任意模式。仰角 90° 为顶视、0° 为正视；仰角接近 0° 时着色器自动关闭地面网格、红绿轴线与投影。
-- `VMODE`（1）顶点选择模式、`ALL`（A）全选、`DESEL`（Alt+A）仅取消全选并保持当前模式、`CHECKER`（F3 间隔式弃选 Enter）按极角排序隔一个留一个，F3 搜索框在右栏按键高亮前后显示。
-- 编辑模式下的 `S 0.85`、`S 1.65` 缩放当前选中的顶点（轴心为选中顶点中点），与物体模式 S 共用命令；`S XY 1.08` 通过 `Shift+Z` 排除 Z 轴，仅缩放 XY，插值复用 origins 机制。
-- 取景 `fit` 对包围盒最大边小于 1 m 的物体不再套用 227 的上限，取景由画布边距约束；大尺寸课程取景不变；线框网格没有三角面时，导出与 check 用顶点重复的退化三角形对齐 origins/triangles，check 额外断言 CHECKER 后选区减半且无边、面被选中。
-- `CUT` 与 `CUT 3`（Ctrl+R 后滚轮指定条数再左键）支持一次环切多条边，`LOOP` 支持 `Alt+左键` 选整圈边/面环；`RING`（Ctrl+Alt+左键）沿纵向选 Edge Ring，`FLOOP`（Alt+左键）选一圈面环，`FADD`（Shift+Alt+左键）追加相邻面环。
-- `TS 1` 用 `Shift+Alt+S` 做 To Sphere（球形化系数 0–1），`CREASE 0.8` 用 `Shift+E` 设置边折痕权重，`PG Z 0.008 0.13` 开启 `O` 比例编辑后沿 Z 移动并给出影响半径（米），视口叠加影响半径圆环。
-- `DUPE` 用 `Shift+D` 原地复制并保留原网格（右键取消移动），`SEP` 用 `P → 分离 → 选中项` 把选中的裙腰拆成独立物体（新物体复用步骤的 object 名，原对象保持编辑模式），`PICK 裙身` 在物体模式切换活动物体。
-- `SOLID 0.004 0` 在物体模式添加实体化修改器（厚度与偏移，偏移 0 居中对称），`BEVMOD 0.001 2 30` 添加带 2 段、角度限制 30° 的倒角修改器，`SUBLEVEL 2` 修改已有细分曲面修改器的视图层级。
-- 顶层 `materials` 声明最多 8 个材质槽（name + 0–1 的 color）；`MAT 1` 给选中对象/面指定材质槽，`LINKMAT 1`（Ctrl+L 关联材质）把当前对象全部分配到指定材质槽。导出 mesh.json 第 7 列写面材质索引，GPU 用单独一趟 `matgeo` 材质索引纹理 + `mats[8]` 调色板逐面着色；与原 per-object `colors` 的 `tint[8]` 共存：物体色作底，面材质槽非 0 时覆盖。
-- `PS 0.86 0.45` 保留比例编辑缩放（`O` 开启、`S` 加数值、第二参数为影响半径）；`SPLIT`/`WIRE` 仍可继续作为旧课程可选能力使用。
-
-### 短袖 T 恤方案 B（courses/tshirt-b）
-
-`python studio.py preview tshirt-b` 检查连续服装拓扑草案（64 步 7 章，376 个暂停点）：从一张半身平面网格起步，用两次环切分成 7 列 × 6 排，逐列弯成半圈衣身；逐排缩放并补偿中位枢轴位移，收出下摆、腰线、胸围、肩胸过渡与领围；在肩侧选中两块面，向外挤出袖筒并删除端面留下袖口；新增领口前后差章节，下挖前领中点 4.5 cm、前领两侧过渡点 1.2 cm，后领保持高位；随后 `MIRROR 0.001` 镜像并焊接中线，`SUB 2` 细分，`SOLIDIFY 0.002` 实体化 2 mm 布料厚度。实体化前 1 连通分量、4 个边界环（领口、两个袖口、下摆）、Euler χ = -2；最终 1 个闭合壳、边界边 0、非流形 0、退化面 0、自相交 0、Euler χ = -4。
-
-- 方案 B 用到的通用原语：`FACE` 支持多个 `near` 目标与 `normal_tol` 法线容差、`DEL` 删除选中面、`MIRROR <阈值>` 开启合并焊接；均为通用建模操作，没有 T 恤专用命令。
-- 方案 A 保留在 `course-tshirt` 分支作为对照（84 步 6 章，`courses/tshirt/tshirt.json`）；A/B 对照结论、逐条静态审核核验与核查数据见 `courses/tshirt-b/REPORT.md`，截图在 `courses/tshirt-b/evidence/`。
-- 复现预览：`/opt/python3.12/bin/python studio.py preview tshirt-b --blender <blender>`；拓扑审计脚本为 `courses/tshirt-b/tools/audit_blend.py`，对照截图脚本为 `courses/tshirt-b/tools/render_evidence.py`，合成图版脚本为 `courses/tshirt-b/tools/compose_evidence.py`。
-
-## 短袖 T 恤方案 C（courses/tshirt-c）
-
-`python studio.py preview tshirt-c` 检查建模方法优化草案（42 步 6 章，188 个暂停点）：几何目标与方案 B 等价，但把第二章 19 步逐列六位小数搬点压缩为 7 步整体弯曲——平面先按目标半椭圆弧长定宽 0.8796 m，`BEND Z 180` + `MODAPPLY` 弯成半圆，再 `S Y 0.571429` 压成 0.32 m 纵深；第三章把 5 次 `G X` 轴心补偿改为开头 `PIVOT CURSOR`、结尾 `PIVOT MEDIAN`，直接以世界原点为轴心缩放。袖部、镜像焊接、细分与实体化沿用 B 的通用原语。
-
-- 新增通用原语：`PIVOT CURSOR|MEDIAN`、`BEND <axis> <angle>`、`MODAPPLY`；没有 T 恤专用宏命令，也没有隐藏真实 Blender 操作。
-- 验收：最终 3084 顶点 / 3088 面、1 个连通闭合壳、Euler −4、非流形 0、自相交 0、体积 0.003827 m³，与 B 的 native replay 最大顶点差为 0；实体化前 4 个边界环（领口、下摆、左右袖口）；`MIRROR`/`SUB`/`SOLIDIFY` 与 B 相同。
-- 多端一致性与性能：`courses/tshirt-c/REPORT.md`、`courses/tshirt-c/evidence/`（审计、同机位三方案对照、浏览器新操作回放记录与 L0/L1 性能探针）。
-
-## 短袖 T 恤方案 B2（courses/tshirt-b2）
-
-`python studio.py preview tshirt-b2` 检查造型优化草案（64 步 6 章，382 个暂停点，保留 B 的连续分支拓扑）：沿用 7 列 × 6 排半身控制网格与肩侧挤出袖子，只调整控制点与局部步骤——领围收至 0.36 并 `E Z 0.016` 挤出集成领边、`S Y 0.94` 内收；前领中央 4 点下降 0.065 m、两侧 2 点下降 0.030 m 形成前低后高圆领；肩线排上抬 0.035 m；袖子沿 +X 分段挤出并累计下垂约 0.063 m，末端 `S YZ 0.96` 后 `DEL` 留袖口；`MIRROR 0.001` 焊接、`SUB 2`、`SMOOTH`、`SOLIDIFY 0.003` 生成 3 mm 布料厚度。顶层 `material: "fabric"` 走通用低高光织物着色路径（`engine/gpu.py` 的可选 uniform，不改默认 satin/glaze 外观）。
-
-- 验收：实体化前 1 个连通分量、4 个边界环（领口 48 边、下摆 48 边、左右袖口各 24 边）、Euler −2、自相交 0；最终 1 个连通闭合壳、Euler −4、非流形 0、自相交 0、厚度中位数 2.87 mm。第 3、4 章移除 Y 轴完全对称断言；第 5、6 章只保留 X 对称（真实前低后高领口）。
-- 对照与证据：[courses/tshirt-b2/REPORT.md](courses/tshirt-b2/REPORT.md)、`courses/tshirt-b2/evidence/`（同机位 B/B2/C 视图、审计、性能探针与浏览器回放记录）。
-- 复现：`python studio.py preview tshirt-b2 --blender <blender>`；`courses/tshirt-b2/tools/audit_blend.py` 与 `render_evidence.py` 可复算审计和截图。
-
-## 短袖 T 恤正式版 D（courses/tshirt-d）
-
-`python studio.py build tshirt-d` 构建正式版 D（49 步 6 章，240 个暂停点，章节步数 9/7/17/11/4/1）：以 C 的通用建模方法为主线——平面按弧长 0.4398 m 定宽、5+4 次环切得到 42 顶点控制网格，`BEND Z 180` + `MODAPPLY` 整体弯成半圆，`S Y 0.571` 压出椭圆纵深，`PIVOT CURSOR` 以世界原点为轴心收出下摆/腰线/肩线/领围后再 `PIVOT MEDIAN`——完整继承 B2 造型：肩线上抬、`E Z 0.016` 连续挤出领边、前领 4+2 点局部 `VERT` 压低成前低后高圆领、肩侧三段 `E X` 挤出并累计下垂的自然垂袖、`DEL` 留袖口、`MIRROR 0.001` 焊接、`SUB 2`、`SMOOTH`、`SOLIDIFY 0.003` 与顶层 `fabric` 材质。禁止逐列搬点和手工中线补偿，无 T 恤专用宏。
-
-- 验收（`tests/test_tshirt_d.py`，已列入 `run_tests.py` 默认门禁）：49 步 / 240 暂停点；数值字面量 31 token / 135 字符；VERT 仅 2 步共 6 点；第 3 章无 `G X`。实体化前 1734v/1664f、1 分量、4 边界环（48+48+24+24 边）、Euler −2；最终 3468v/3472f、1 分量、Euler −4、非流形 0、自相交 0、体积 0.002985 m³、壁厚中位 2.87 mm（p90 2.97 mm）。原生重放与 preview 表面 Hausdorff 1.37e-7 m；D 与 B2 表面 Hausdorff 0.000248 m（0.25 mm，来自 `0.4398/0.571` 三位小数裁剪）。
-- 通用能力：`PIVOT CURSOR|MEDIAN`、`BEND <axis> <angle>`、`MODAPPLY`、顶层可选 `"cursor":[x,y,z]`；`tests/test_primitives_stress.py` 覆盖原点/非原点游标、物体与编辑模式、对象平移旋转、X/Y/Z 三轴、负角度、连续弯曲、轴心恢复与 MODAPPLY 无修改器报错。`FILL` / `DELETE_FACE` 与既有 `DEL` 并存；章节 `expect` 同时支持 `topology`、`modifiers`、`rays`。
-- 完整构建与离线包：`build tshirt-d` 真实渲染 4363 帧、145.4 s H.264/AAC 成片（1440×810，30 fps），`ffmpeg -xerror` 全量解码通过；`pack tshirt-d --version V4` 生成 `releases/tshirt-d-V4/tshirt-d-V4-offline.zip`（9.63 MB），完整解压后 `lesson.mp4` 解码、`verify_web.py`（真实 MP4 `readyState=4`、新原语与 DEL 等 11 个代表步骤 HUD 标题/按键逐项一致、无横向溢出）和 `tests/test_viewer_keyboard.py` 均通过；解压出的 `replay.py` 在全新 Blender 5.2.5 重放 49 步无 `.incomplete`。HUD 截断通过缩短第 2 章缩放标题为「压出 0.16 米椭圆纵深」修复，截图见 `courses/tshirt-d/evidence/web_hud_d.png`。
-- 对照与证据：[courses/tshirt-d/REPORT.md](courses/tshirt-d/REPORT.md)、`courses/tshirt-d/evidence/`（B/B2/C/D 同机位八类视图拼图 `compare_B_B2_C_D_views.png` 与 `compare_B_B2_C_D_details.png`、审计、指标、性能探针、构建/打包/浏览器验证记录）。
-- 复现：`python run_tests.py --keep-going --blender <blender>`；`python studio.py build tshirt-d --blender <blender>`；`python studio.py pack tshirt-d --version V4`；`python courses/tshirt-d/tools/verify_web.py build/tshirt-d/output/tshirt-d/index.html /tmp/webcheck --chromium <chromium>`。
-
-### 高脚花器 FILL 正式版（courses/goblet）
-
-`python studio.py preview goblet` 预览 35 步 5 章的高脚花器正式版（1 个物体，207 个暂停点，37 张预览帧）：32 边开放圆环起底，`E Z` + `S XY` 逐圈挤出杯脚、细梗、杯腹与杯口，`LOOP` 选 32 边底部边界环后 `FILL` 补 1 个 n-gon 封底，再 `SUB 1` → `SOLID 0.02 -1` → `SMOOTH` 得到均匀 20 mm 薄壳。第 1 章 `G Z 0.02` 使求值外底落在 z≈0.001 m；第 4 章用 `expect.modifiers []` 与三条射线验证“杯口开放、杯底封闭、控制网格单层杯壁”，第 5 章用 `expect.modifiers ['SUBSURF','SOLIDIFY']` 与四条射线验证双层底、±X 壁厚与开口到底。
-
-- 几何意图验收与对照记录：[courses/goblet/README.md](courses/goblet/README.md)。`python courses/goblet/vessel_probe.py` 实测：闭合、亏格 0、自相交 0、内底 z≈0.021 m / 外底 z≈0.001 m（腔深 1.839 m）、杯腔容积 891.1 L、径向壁厚 19.9–20.3 mm、最小内外表面距离 13.82 mm、杯脚 15 mm 接触半径 0.46 m、杯脚高差 11.71 mm、13 组控制环 / 8 个语义环匹配。`python courses/goblet/compare_candidates.py` 生成同条件剖面 / 成片 / 证据对照图。
-- `python tests/test_goblet_intent.py` 用真实 Blender 跑 FILL 正例与去掉 `FILL` 的负例，并同时复验保留的 cavity 基线（正例 + 去掉挖腔的实体 + 旧开口管草案）；`tests/test_goblet_mutations.py`（19 个证据/真实模型反例，拒绝率 19/19）与 `tests/test_goblet_variants.py`（两变体可见性/契约/原生回放）也已列入 `run_tests.py` 核心门禁。
-- 保留对照：[courses/goblet_cavity](courses/goblet_cavity/README.md) 完整保存 44 步 / 228 暂停点的 cavity 挖腔方案及其探针、证据、负例、高脚杯 / 高脚果盘 / 口沿折痕变体与比例迁移表。两版同条件实测：FILL 用少 20.5% 步骤得到更均匀壁厚、更平杯脚与完整内腔，代价是求值面数约为 cavity 的 1.7 倍（3200 面对 1856 面）。
-- 保留对照：[courses/goblet_cavity](courses/goblet_cavity/README.md) 完整保存 44 步 / 228 暂停点的 cavity 挖腔方案及其探针、证据、负例、高脚杯 / 高脚果盘 / 口沿折痕变体与比例迁移表。cavity 探针已升级 schema 2：连通泛洪内表面分类、15 个真实拓扑控制环 / 10 个语义环、三口径壁厚（面中心采样 19.66 mm / 法向射线最小 20.06 mm / 精确 tri-tri 真实最小 12.42 mm）与带唯一杯口封盖的杯腔体积 572.9 L（射线交叉校验差 0.01%）；旧报告 6.21 mm 与 586.3 L 分别误把 rim 顶面和唇部算入。两变体第 7 步 `CUT 5` 已补 `near` 并通过 `check.py` 可见性 + 独立 `contracts.json` 验收（高脚杯 266.7 L / 真实最小壁厚 13.33 mm；高脚果盘 415.5 L / 12.33 mm），`CREASE 0.5 / 1.0` 复核后真实最小壁厚反而降至 6.71 / 1.40 mm，已撤回旧「+129%」结论。FILL 版仍用自身 `vessel_probe.py` 的面中心采样口径（13.82 mm），未在本轮升级为精确 tri-tri，不能与 cavity 的 12.42 mm 直接作同口径比值；求值面数约为 cavity 的 1.7 倍（3200 对 1856）。
-
-### 拓扑编辑课程（courses/lamp 与 courses/goblet）
-
-`python studio.py preview lamp` 预览 44 步 4 章的蘑菇台灯 V3（196 个暂停点）：保留 V2 外观、配色与材质，灯罩在顶面逐圈挤出后用 `FACE` 选底面、`DELETE_FACE` 仅删面留下 32 边开口，再按 `SUBSURF → SOLIDIFY 0.025 → BEVEL 0.012` 得到真实薄壳，并把薄圆柱扩散片嵌入灯罩下沿（z=1.44–1.48 m）。灯罩与花器都用章节级 `expect.rays` 验证“开口/封闭/壁厚”几何意图，用 `expect.modifiers` 验证修改器顺序。
-
-`python courses/lamp/evidence_sheets.py --v2-preview <V2 preview 目录>` 从两份 preview 的求值网格生成 x=0 真实剖面、V2/V3 前后对照与修改器顺序拼图，写到 `build/topology-report/`。改动清单、测试结果、性能拆解与剩余风险见[拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md)。
+T 恤 D 已完成完整构建与离线包验证：4363 帧 / 145.4 s H.264/AAC 成片（1440×810，30 fps）全量解码，`pack tshirt-d --version V4` 生成 9.63 MB 离线 ZIP；解压后真实 MP4 回放、11 个代表步骤 HUD、键盘/WebGL 与独立 `replay.py` 均通过。完整验收入口：`python run_tests.py --keep-going --blender <blender>`。B2 的 `fabric` 材质、C 的 `PIVOT/BEND/MODAPPLY` 与 D 的逐项验收见各课程报告；A/B 阶段背景见[方案 B 报告](courses/tshirt-b/REPORT.md)。
 
 ### 脱离 Motion Studio 重放
 
@@ -317,7 +214,7 @@ share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta
     python scripts/site_build.py --check         # 与现有 _site/ 逐字节比对，过期返回非零
     python scripts/site_build.py --no-releases   # 公开 / 云端构建：忽略本机 releases/
 
-站点不保存第二份内容：文档页来自 `site.json` 列出的 Markdown，课程目录与课程页来自 `courses/` 课程源，被引用的图片等文件按原相对路径拷贝；产物全部是相对链接、无脚本、无外部资源，可离线打开。输出目录带 `site-manifest.json` 回执（输入输出 SHA-256，无时间戳），重复构建逐字节一致。`python tests/test_site_build.py` 校验确定性、内部链接与锚点、课程页派生、排除规则与 `--check`；`run_tests.py` 默认把它当审计项，`--strict-site` 或 `--strict` 升级为门禁。线上成片的自动构建与发布（自托管 runner → GitHub Release → `releases.index.json` → 课程页下载链接），以及“合并冲突后何时真正需要重建”的判据 `scripts/release_check.py`，见 [docs/RELEASE-CI.md](docs/RELEASE-CI.md)。声明字段、排除规则与 Pages 部署见 [docs/SITE.md](docs/SITE.md)。
+站点不保存第二份内容：文档页来自 `site.json` 列出的 Markdown，课程目录与课程页来自 `courses/` 课程源，被引用的图片等文件按原相对路径拷贝；产物全部是相对链接、无脚本、无外部资源，可离线打开。输出目录带 `site-manifest.json` 回执（输入输出 SHA-256，无时间戳），重复构建逐字节一致。`python tests/test_site_build.py` 校验确定性、内部链接与锚点、课程页派生、排除规则与 `--check`；`run_tests.py` 默认把它当审计项，`--strict-site` 或 `--strict` 升级为门禁。声明字段、排除规则与 Pages 部署见 [docs/SITE.md](docs/SITE.md)。
 
 ### 开发与备份
 
@@ -325,7 +222,7 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 
 ### 回归测试
 
-- 跨平台一键入口：`python run_tests.py` 分三层。**核心门禁**默认跑且失败即停：单元测试（发布、课程库、工具链发现、根目录布局）、`tests/test_edits.py`、`tests/test_native_replay.py`、`tests/test_bow_intent.py`、`tests/test_goblet_intent.py`、`tests/test_goblet_mutations.py`、`tests/test_goblet_variants.py`、`tests/test_course.py`。**审计项**默认也跑，但失败只打印 `WARN`、不挡后面的测试：`tests/test_docs.py`、`tests/test_site_build.py`、`tests/test_perf_contract.py`、`test_perf_verdict`；加 `--strict`（或各自的 `--strict-docs` / `--strict-site` / `--strict-perf`）才升级为门禁。**按需套件**只在给开关时运行：`--browser`（两步合成课的浏览器键盘与回放冒烟）、`--full`（`tests/test_lessons.py`：cup、chair、desk、bow 四门课的完整构建）、`--share`（分享素材，约 2.5 分钟）、`--research`（蝴蝶结迁移研究基准）；`--all` 等于发布前全开并升级审计项。可用 `--blender`、`--browser-path` 指定程序路径。
+- 跨平台一键入口：`python run_tests.py` 分三层。**核心门禁**默认跑且失败即停：单元测试（发布、课程库、工具链发现、根目录布局）、`tests/test_edits.py`、`tests/test_native_replay.py`、`tests/test_bow_intent.py`、`tests/test_goblet_intent.py`、`tests/test_goblet_mutations.py`、`tests/test_goblet_variants.py`、`tests/test_course.py`。**审计项**默认也跑，但失败只打印 `WARN`、不挡后面的测试：`tests/test_docs.py`、`tests/test_site_build.py`、`tests/test_perf_contract.py`、`tests.test_perf_verdict`；加 `--strict`（或各自的 `--strict-docs` / `--strict-site` / `--strict-perf`）才升级为门禁。**按需套件**只在给开关时运行：`--browser`（两步合成课的浏览器键盘与回放冒烟）、`--full`（`tests/test_lessons.py`：cup、chair、desk、bow 四门课的完整构建）、`--share`（分享素材，约 2.5 分钟）、`--research`（蝴蝶结迁移研究基准）；`--all` 等于发布前全开并升级审计项。可用 `--blender`、`--browser-path` 指定程序路径。
 - `python tests/test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。`python tests/test_toolchain.py` 覆盖 Blender、浏览器、字体与 GL 后端的跨平台发现规则。
 - `python tests/test_docs.py` 是文档区检查（约 0.5 s，不需要 Blender 或浏览器）：检查全部 Markdown 的相对链接与图片、页内锚点、`docs/` 是否链回 README、README 角色入口是否覆盖所有文档，以及文档中提到的脚本入口是否存在。`run_tests.py` 默认把它当审计项（失败只打印 `WARN`，不阻塞后面的引擎与课程套件）；加 `--strict-docs` 或 `--strict` 才作为硬门禁。
 - `python tests/test_perf_contract.py` 是性能哨兵：在合成夹具上校验 `perf/contracts.json` 里的 L0 操作次数契约（上传、全屏绘制、字体加载、历史扫描、快照解析），并主动注入五类性能缺陷验证哨兵确实会失败。`run_tests.py` 默认把它当审计项（失败只警告；`--strict-perf` 或 `--strict` 才当门禁）。`python perf/perf_probe.py` 运行 L0 + 八个带硬时间预算的 L1 探针，详见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
