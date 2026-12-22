@@ -4,6 +4,7 @@ Uses the same Workbench approach as tools/render_evidence.py, but retains
 original face material colors and uses common skirt-specific camera framing.
 """
 import argparse
+import math
 import sys
 from pathlib import Path
 import bpy
@@ -15,7 +16,10 @@ def main():
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--fit", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--ortho-scale", type=float, default=.68)
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    if not math.isfinite(args.ortho_scale) or args.ortho_scale <= 0:
+        parser.error("ortho-scale must be positive and finite")
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     for label, path in (("baseline", args.baseline), ("fit", args.fit)):
@@ -44,7 +48,7 @@ def main():
         sc.collection.objects.link(cam)
         sc.camera = cam
         data.type = "ORTHO"
-        data.ortho_scale = .68
+        data.ortho_scale = args.ortho_scale
         target = Vector((0, 0, -.19))
         for view, offset in (
             ("front", (0, -1.7, 0)), ("side", (1.7, 0, 0)),

@@ -95,9 +95,9 @@ def compile_step(row,r):
   raise ValueError('cuts requires CUT and 1..5')
  expect=row.get('expect',{})
  if not isinstance(expect,dict):raise ValueError('expect must be an object')
- allowed={'CUT':{'edges','radius','height'},'LOOP':{'edges'},'RING':{'edges'},'FLOOP':{'faces'},'FADD':{'faces'},'VERT':{'verts'},'EDGE':{'edges'},'S':{'selection_world_span_ratio'}}
+ allowed={'CUT':{'edges','radius','height'},'LOOP':{'edges'},'RING':{'edges'},'FLOOP':{'faces'},'FADD':{'faces'},'VERT':{'verts'},'EDGE':{'edges'},'CHECKER':{'verts'},'S':{'selection_world_span_ratio'}}
  if expect:
-  if op not in allowed:raise ValueError('expect requires CUT, LOOP, RING, FLOOP, FADD, VERT, EDGE or edit-mode S')
+  if op not in allowed:raise ValueError('expect requires CUT, LOOP, RING, FLOOP, FADD, VERT, EDGE or edit-mode S (CHECKER accepts verts)')
   bad=set(expect)-allowed[op]
   if bad:raise ValueError('Unsupported expect field '+', '.join(sorted(bad))+' for '+op)
   if op=='S':
@@ -118,6 +118,18 @@ def compile_step(row,r):
   raise ValueError('normal_tol requires FACE and a number in (0,1]')
  if row.get('boundary') and op!='LOOP':
   raise ValueError('boundary is only valid on LOOP')
+ if 'where' in row:
+  if op not in ('EDGE','LOOP') or row['where'] not in ('boundary-top','boundary-bottom','boundary-all','open-chains'):
+   raise ValueError('where requires EDGE or LOOP and boundary-top, boundary-bottom, boundary-all or open-chains')
+  if 'near' in row:raise ValueError('where cannot be combined with near')
+ if 'every' in row:
+  ev=row['every']
+  if row.get('where')!='open-chains' or type(ev) is not int or not 2<=ev<=16:
+   raise ValueError('every requires where open-chains and an integer in 2..16')
+ if 'vertices' in row:
+  v=row['vertices']
+  if op not in ('CYL','CIRC','CRAD') or type(v) is not int or not 3<=v<=256:
+   raise ValueError('vertices requires CYL, CIRC or CRAD and an integer in 3..256')
  if op in (*primitives,*(k for k in presets if k not in ('CUT','RAD','CHECKER'))) and args:raise ValueError('invalid command or arguments: '+cmd)
  if op=='CUT':
   explicit=bool(args)
@@ -135,6 +147,17 @@ def compile_step(row,r):
  elif op in primitives:
   keys=['Shift+A','网格',primitives[op]]
   hints=hints or ['打开添加菜单','展开网格','选'+primitives[op]]
+ elif op=='CHECKER' and args:
+  if len(args)!=1 or not args[0].isdigit() or not 2<=int(args[0])<=32:raise ValueError('invalid command or arguments: '+cmd)
+  stride=int(args[0]);args=[str(stride)]
+  keys=['F3','间隔式弃选','Enter','F9',f'选1 弃{stride-1} 偏{stride-1}']
+  hints=hints or ['整圈选中，对齐活动点','输入 间隔式弃选','确认操作','调整上一步操作','核对等角选区与起点']
+ elif op in ('EDGE','LOOP') and row.get('where'):
+  label={'boundary-top':'最高边界环','boundary-bottom':'最低边界环','boundary-all':'全部开放边界','open-chains':('每 '+str(row['every'])+' 条取 1 条开放边环链' if 'every' in row else '全部开放边环链')}[row['where']]
+  if op=='EDGE':
+   keys=['拓扑选择',label];hints=hints or ['按拓扑结构选择',label+'（不依赖 near 坐标）']
+  else:
+   keys=['拓扑：'+label];hints=hints or ['按拓扑结构选择'+label+'（不依赖 near 坐标）']
  elif op=='RAD':
   radius=args[0] if args else '0.2'
   if len(args)>1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',radius) or float(radius)<=0:raise ValueError('invalid command or arguments: '+cmd)
@@ -179,16 +202,29 @@ def compile_step(row,r):
   hints=hints or ['打开修改器面板','点击「添加修改器」',detail]
   args=[axes,*merge]
  elif op=='ARRAY':
-  # Fixed-count, constant local-axis spacing. Do not conflate thickness with pitch.
-  if (len(args)!=3 or args[0] not in ('X','Y','Z') or not args[1].isascii()
-      or not args[1].isdigit() or not 2<=int(args[1])<=128
-      or not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',args[2])
-      or not math.isfinite(float(args[2])) or not float(args[2])):
+  # Fixed-count array: linear constant offset, radial rotation or spiral rotation+rise.
+  def dec(x):return bool(re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',x)) and math.isfinite(float(x))
+  def cnt(x):return x.isascii() and x.isdigit() and 2<=int(x)<=128
+  linear=len(args)==3 and args[0] in ('X','Y','Z') and cnt(args[1]) and dec(args[2]) and float(args[2])!=0
+  radial=len(args)==4 and args[0]=='RADIAL' and args[1] in ('X','Y','Z') and cnt(args[2]) and dec(args[3]) and float(args[3])!=0 and abs(float(args[3]))<=360
+  spiral=len(args)==5 and args[0]=='SPIRAL' and args[1] in ('X','Y','Z') and cnt(args[2]) and dec(args[3]) and dec(args[4]) and float(args[3])!=0 and abs(float(args[3]))<=360 and float(args[4])!=0
+  if not (linear or radial or spiral):
    raise ValueError('invalid command or arguments: '+cmd)
-  keys=['扳手','添加修改器','阵列','固定数量','相对偏移','恒定偏移']
-  hints=hints or ['打开修改器面板','点击「添加修改器」','选择阵列',
-                  '数量 '+args[1]+'（含源件）','取消相对偏移',
-                  '开；仅 '+args[0]+' '+args[2]+' 米；关合并']
+  if linear:
+   keys=['扳手','添加修改器','阵列','固定数量','相对偏移','恒定偏移']
+   hints=hints or ['打开修改器面板','点击「添加修改器」','选择阵列',
+                   '数量 '+args[1]+'（含源件）','取消相对偏移',
+                   '开；仅 '+args[0]+' '+args[2]+' 米；关合并']
+  elif radial:
+   keys=['扳手','添加修改器','阵列','数量 '+args[2],'物体偏移','空物体 '+args[1]+' '+args[3]+'°']
+   hints=hints or ['打开修改器面板','点击「添加修改器」','选择阵列，数量 '+args[2]+'（含源件），关相对/恒定偏移',
+                   '数量 '+args[2]+'（含源件）','勾选物体偏移并选「阵列轴心」',
+                   '新建空物体轴心并绕 '+args[1]+' 轴旋转 '+args[3]+'°']
+  else:
+   keys=['扳手','添加修改器','阵列','数量 '+args[2],'物体偏移','空物体 '+args[1]+' '+args[3]+'°+'+args[4]+'m']
+   hints=hints or ['打开修改器面板','点击「添加修改器」','选择阵列，数量 '+args[2]+'（含源件），关相对/恒定偏移',
+                   '数量 '+args[2]+'（含源件）','勾选物体偏移并选「螺旋轴心」',
+                   '新建空物体轴心：绕 '+args[1]+' 轴转 '+args[3]+'°，沿 '+args[1]+' 轴升 '+args[4]+' m']
  elif op=='SOLIDIFY':
   t=args[0] if args else '0.025'
   if len(args)>1 or not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',t) or float(t)<=0:raise ValueError('invalid command or arguments: '+cmd)
@@ -355,7 +391,7 @@ def compile_step(row,r):
  if not hints or len(hints)!=len(keys):raise ValueError('Check hints: '+cmd)
  view=row.get('view')
  if view is None and op in ('TOP','FRONT'):view=[0,90] if op=='TOP' else [0,0]
- out=dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=title,op=op,args=args,hints=hints,narration=narration,linked=linked,name=row.get('object',''),chapter=r,view=view)
+ out=dict(expect=expect,near=row.get('near'),axis=row.get('axis'),normal=row.get('normal'),normal_tol=row.get('normal_tol',0.999),boundary=bool(row.get('boundary',False)),where=row.get('where'),every=row.get('every',1),segments=row.get('vertices',32),cuts=int(args[0]) if op=='CUT' else row.get('cuts',1),keys=' → '.join(keys),title=title,op=op,args=args,hints=hints,narration=narration,linked=linked,name=row.get('object',''),chapter=r,view=view)
  if material_meta is not None:out['material']=material_meta
  return out
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,

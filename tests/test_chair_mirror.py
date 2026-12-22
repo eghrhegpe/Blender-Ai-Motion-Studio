@@ -192,19 +192,30 @@ def main():
         assert_match(signature(actual_out),signature(native_actual_out),"chair linked mirror")
         assert reopen(args.blender,actual_out/"model.blend")==reopen(args.blender,native_actual_out/"model.blend")
         print("Canonical chair: four unique leg centers and standalone native replay OK",flush=True)
-        # Native shared edits are valid in .blend, but the current lesson player
-        # animates only the active mesh. Refuse rather than export stale aliases.
-        for op in ("TAB", "SMOOTH", "MAT 0", "LINKMAT 0", "APPLY", "MODAPPLY"):
+        # Shared-mesh edits now propagate: the active object's mesh edits re-key every
+        # alias to ONE shared snapshot mesh; per-object APPLY/MODAPPLY stay unavailable.
+        for op in ("TAB","SMOOTH","MAT 0","LINKMAT 0","S Y 0.5","APPLY","MODAPPLY"):
             steps=[step("ADD",object="source"),step("BEVMOD 0.01 2 30"),
                    step("D X 2",linked=True,object="copy"),step(op)]
             if op=="TAB":steps.append(step("EXIT"))
-            fixture=dict(title="shared edit negative",materials=[dict(name="test",color=[.5,.5,.5])],
-                         chapters=[dict(title="negative",steps=steps)])
+            fixture=dict(title="shared edit probe",materials=[dict(name="test",color=[.5,.5,.5])],
+                         chapters=[dict(title="probe",steps=steps)])
             path=root/("linked-"+op.split()[0]+".json")
             path.write_text(json.dumps(fixture,ensure_ascii=False),encoding="utf-8")
             result=subprocess.run([args.blender,"-b","--factory-startup","-t","2","--python-exit-code","1",
                 "--python",str(ROOT/"engine/export.py"),"--",str(path)],cwd=ROOT,capture_output=True,text=True,timeout=120)
-            assert result.returncode and "linked mesh editing is not supported" in result.stdout+result.stderr,(op,result.stdout,result.stderr)
+            out=result.stdout+result.stderr
+            if op in ("APPLY","MODAPPLY"):
+                assert result.returncode and "not available on a shared mesh" in out,(op,out)
+                continue
+            assert result.returncode==0,(op,out)
+            meshes,snaps=json.loads((path.parent/"output"/path.stem/"mesh.json").read_text(encoding="utf-8"))
+            final={name:key for key,*_,name in snaps[-1]}
+            assert set(final)=={"source","copy"},final
+            assert final["source"]==final["copy"] and final["source"] in meshes,(op,final)
+            before={name:key for key,*_,name in snaps[-2]}
+            assert before["source"]==before["copy"] and before["source"] in meshes,(op,before,final)
+            assert before["source"]!=final["source"],(op,before,final)
 
         tab_index=sum(len(c["steps"]) for c in alt["chapters"][:2])+1
         topo=json.loads((new/"topology.json").read_text(encoding="utf-8"))

@@ -25,12 +25,12 @@
 | `ALL` | 编辑 | `ALL`；— | 全选当前模式下的元素 | — | bow, paired-support |
 | `DESEL` | 编辑 | `DESEL`；— | 仅取消全选并保持当前模式 | — | skirt |
 | `CLEAR` | 编辑 | `CLEAR`；— | 取消选择，检查布线 | — | chair, desk |
-| `CHECKER` | 编辑 | `CHECKER [步长]`；默认 2；显式步长 2..32 | 按极角隔点保留；带步长需完整闭合等分环，F9 改数量/偏移核对相位 | — | skirt, umbrella |
+| `CHECKER` | 编辑 | `CHECKER [步长]`；默认 2；显式步长 2..32 | 按极角隔点保留；带步长需完整闭合等分环，F9 改数量/偏移核对相位 | verts | skirt, umbrella |
 | `VERT` | 编辑 | `VERT（步骤字段 near）`；near 为局部包围盒归一化 [-1,1] | 选最近顶点；axis 限定朝向；near 可写多目标数组做 Shift 加选 | verts | tshirt-b, tshirt-b2 |
-| `EDGE` | 编辑 | `EDGE（步骤字段 near）`；near 为局部包围盒归一化 [-1,1] | 选中点最近的边；axis 限定平行方向；near 可写多目标数组 | edges | bow, cable-tray |
+| `EDGE` | 编辑 | `EDGE（步骤字段 near 或 where）`；near 为局部包围盒归一化 [-1,1] | 最近边；axis 限定平行；near 可写多目标数组 | edges | bow, cable-tray |
 | `FACE` | 编辑 | `FACE（字段 near / normal / normal_tol）`；normal_tol 0.999 | 按局部法线 ±X/±Y/±Z 筛面；near 绕开遮挡；normal_tol∈(0,1] 可选曲面侧片 | — | mug, desk |
 | `BOUNDARY` | 编辑 | `BOUNDARY（步骤字段 near，可选 axis）`；near 为局部包围盒归一化 [-1,1] | 从单个选中面切到边选择并选它的边界环；near 指放大位置 | — | chair, desk |
-| `LOOP` | 编辑 | `LOOP（步骤字段 near，可选 axis）`；near 为局部包围盒归一化 [-1,1] | 从边沿四价顶点追踪相邻边环，遇极点停止；步骤 expect.edges | edges | skirt, goblet_cavity |
+| `LOOP` | 编辑 | `LOOP（near 或 where；可选 axis / boundary）`；near 为局部包围盒归一化 [-1,1] | 沿边环追踪；where 免坐标：boundary-top/bottom 最高/最低边界、boundary-all 全部边界、open-chains 开放边环链（步骤字段 every 每 N 条取 1） | edges | skirt, goblet_cavity |
 | `RING` | 编辑 | `RING`；— | Ctrl+Alt+左键沿纵向选 Edge Ring；步骤 expect.edges | edges | skirt |
 | `FLOOP` | 编辑 | `FLOOP`；— | Alt+左键选整圈面环；步骤 expect.faces | faces | skirt |
 | `FADD` | 编辑 | `FADD`；— | Shift+Alt+左键追加相邻面环；步骤 expect.faces | faces | skirt |

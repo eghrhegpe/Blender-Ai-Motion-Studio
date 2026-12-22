@@ -2,6 +2,7 @@
   const demos = Array.isArray(window.BASIC_OPS) ? window.BASIC_OPS : [];
   const $ = (id) => document.getElementById(id);
   const tabs = $("tabs");
+  const panel = $("lab-panel");
   const stage = $("stage");
   const beforeImg = $("before");
   const afterImg = $("after");
@@ -39,14 +40,27 @@
     demos.forEach((d, i) => {
       const button = document.createElement("button");
       button.type = "button";
+      button.id = `lab-tab-${i}`;
       button.setAttribute("role", "tab");
+      button.setAttribute("aria-controls", "lab-panel");
       button.setAttribute("aria-selected", i === current ? "true" : "false");
+      button.tabIndex = i === current ? 0 : -1;
       button.textContent = `${d.key} ${d.label}`;
-      button.addEventListener("click", () => {
-        selectDemo(i);
-        button.blur();
-      });
+      button.addEventListener("click", () => selectDemo(i));
       tabs.appendChild(button);
+    });
+    tabs.addEventListener("keydown", (event) => {
+      const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+      if (!keys.includes(event.key)) return;
+      event.preventDefault();
+      const count = demos.length;
+      let next = current;
+      if (event.key === "ArrowLeft") next = (current - 1 + count) % count;
+      else if (event.key === "ArrowRight") next = (current + 1) % count;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = count - 1;
+      selectDemo(next);
+      tabs.children[next].focus();
     });
   }
 
@@ -57,7 +71,25 @@
       const li = document.createElement("li");
       const el = document.createElement(tok.click ? "button" : "span");
       el.className = "token";
-      el.textContent = tok.label;
+      const complete = i < tokenIndex || done;
+      const active = !done && i === tokenIndex;
+      if (complete) {
+        const mark = document.createElement("span");
+        mark.className = "mark";
+        mark.setAttribute("aria-hidden", "true");
+        mark.textContent = "✓";
+        el.appendChild(mark);
+        el.appendChild(document.createTextNode(tok.label));
+        el.setAttribute("aria-label", `${tok.label}，已完成`);
+      } else {
+        el.textContent = tok.label;
+        if (active) {
+          el.classList.add("current");
+          el.setAttribute("aria-current", "step");
+          el.setAttribute("aria-label", `${tok.label}，当前步骤`);
+        }
+      }
+      if (complete) el.classList.add("done");
       if (tok.click) {
         el.type = "button";
         el.addEventListener("click", () => {
@@ -66,8 +98,6 @@
           el.blur();
         });
       }
-      if (i < tokenIndex || done) el.classList.add("done");
-      else if (i === tokenIndex) el.classList.add("current");
       li.appendChild(el);
       if (i < list.length - 1) {
         const arrow = document.createElement("span");
@@ -111,11 +141,17 @@
     resetState();
     const d = demo();
     if (!d) return;
-    [...tabs.children].forEach((b, k) => b.setAttribute("aria-selected", k === i ? "true" : "false"));
+    [...tabs.children].forEach((b, k) => {
+      b.setAttribute("aria-selected", k === i ? "true" : "false");
+      b.tabIndex = k === i ? 0 : -1;
+    });
+    panel.setAttribute("aria-labelledby", `lab-tab-${i}`);
     beforeImg.src = d.before;
     afterImg.src = d.after;
     beforeImg.alt = `${d.label}操作前的立方体`;
     afterImg.alt = `${d.label}操作后的立方体`;
+    beforeImg.removeAttribute("aria-hidden");
+    afterImg.setAttribute("aria-hidden", "true");
     title.textContent = `${d.label}（${d.key}）`;
     keycap.textContent = d.key;
     meaning.textContent = d.meaning;
@@ -129,6 +165,8 @@
     wheelTicks = 0;
     done = false;
     stage.classList.remove("done");
+    beforeImg.removeAttribute("aria-hidden");
+    afterImg.setAttribute("aria-hidden", "true");
     badge.textContent = "准备";
     caption.textContent = "操作前：默认立方体，目标已选好。";
     progress.textContent = `0 / ${tokens().length}`;
@@ -163,6 +201,8 @@
   function finish() {
     done = true;
     stage.classList.add("done");
+    beforeImg.setAttribute("aria-hidden", "true");
+    afterImg.removeAttribute("aria-hidden");
     badge.textContent = "完成";
     caption.textContent = "完成后：形状已经按这个基础按键发生变化。";
     renderTokens();
@@ -206,19 +246,22 @@
   }
 
   function handleKey(event) {
-    if (event.isComposing) return;
-    const busy = event.target && event.target.closest &&
-      event.target.closest("input:not([type=radio]):not([type=checkbox]),textarea,select,[contenteditable='true']");
+    if (event.isComposing || event.key === "Tab") return;
+    const target = event.target;
+    const busy = target && target.closest &&
+      target.closest("input:not([type=radio]):not([type=checkbox]),textarea,select,[contenteditable='true']");
     if (busy) return;
+    const nativeControl = target && target.closest && target.closest("a[href],button,summary");
+    if (nativeControl && (event.key === "Enter" || event.key === " ")) return;
 
     const comboKey = (event.ctrlKey || event.metaKey) && ["r", "b"].includes(event.key.toLowerCase());
     if (comboKey) event.preventDefault();
 
     const tok = expected();
     if (!tok) return;
+    const printable = event.key.length === 1 && event.key !== " ";
     if (tok.click) {
-      if (!event.ctrlKey && !event.altKey && !event.metaKey &&
-          (event.key.length === 1 || event.key === "Enter" || event.key === "Tab")) {
+      if (!event.ctrlKey && !event.altKey && !event.metaKey && (printable || event.key === "Enter")) {
         event.preventDefault();
         const how = tok.label.indexOf("滚轮") === 0 ? `用滚轮或点击「${tok.label}」` : `点击「${tok.label}」`;
         setStatus(`这一步用鼠标：${how}。`, "err");
@@ -228,7 +271,7 @@
     if (matchToken(tok, event)) {
       event.preventDefault();
       advance();
-    } else if (event.key.length === 1 || event.key === "Enter" || event.key === "Tab") {
+    } else if (printable || event.key === "Enter") {
       event.preventDefault();
       setStatus(wrongHint(tok, event), "err");
     }

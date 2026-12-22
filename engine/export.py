@@ -1,6 +1,6 @@
 import sys,bpy,math,json,bmesh
 from pathlib import Path
-from mathutils import Color, Matrix
+from mathutils import Color, Matrix, Vector
 sys.path.insert(0,str(Path(__file__).parent))
 from scene import *
 from mesh_ops import edit
@@ -11,14 +11,29 @@ bpy.context.preferences.filepaths.save_version=0
 ops=bpy.ops
 topology=[None]*len(S)
 obs=[];snaps=[];meshes={};wire={};keys={};stacks=[]
-def snap(churn=()):
+def snap(churn=(),shared=False):
  # Snapshots use the evaluated mesh so SUB (subdivision), SOLID (solidify) and SMOOTH show up here.
  # Each object keeps its previous mesh key unless it was edited this step (churn) or is new.
+ # shared=True: editing one user of a multi-user mesh also re-keys every alias that references it.
+ churn=set(churn)
+ if shared and churn:
+  ids={id(o.data) for o in churn}
+  churn|={o for o in obs if id(o.data) in ids}
  dg=bpy.context.evaluated_depsgraph_get()
- a=[]
+ a=[];shared_keys={}
  for ob in obs:
   ev=ob.evaluated_get(dg);m=ev.to_mesh();m.calc_loop_triangles()
-  key=ob.data.name+'-'+str(len(snaps)) if (ob in churn or ob not in keys) else keys[ob]
+  did=id(ob.data)
+  if ob in churn or ob not in keys:
+   if shared and did in shared_keys:
+    key=shared_keys[did];keys[ob]=key
+    ev.to_mesh_clear();a.append([key,list(ob.location),list(ob.rotation_euler),list(ob.scale),ob.name]);continue
+   base=ob.data.name+'-'+str(len(snaps))
+   key=base
+   if key in meshes:key=base+'-'+ob.name
+   if key in meshes:key=base+'-'+str(len(meshes))
+   if shared:shared_keys[did]=key
+  else:key=keys[ob]
   keys[ob]=key
   if key not in meshes:
    wire[key]=[[list(v.co) for v in m.vertices],[list(e.vertices) for e in m.edges],[[*t.vertices,t.polygon_index] for t in m.loop_triangles]]
@@ -50,19 +65,12 @@ stacks.append([[ob.name,[m.type for m in ob.modifiers]] for ob in obs])
 in_edit=False
 for i,st in enumerate(S):
  op=st['op'];args=st['args'];prior=None
- # Linked copies are safe for independent transforms and modifier stacks. The
- # player currently animates just the active mesh, so shared mesh mutations
- # would silently leave inactive aliases stale. Fail closed until all aliases
- # can be represented at every frame; native Blender may edit the saved model.
- if obs and op in ('TAB','APPLY','MODAPPLY','SMOOTH','MAT','LINKMAT','MATNEW','MATCOLOR','MATPROP') and any(
-      ob!=obs[-1] and ob.data==obs[-1].data for ob in obs):
-  raise ValueError('linked mesh editing is not supported in lesson playback; edit the saved Blender model instead')
  if op=='ADD':ops.mesh.primitive_cube_add()
  elif op=='PLANE':ops.mesh.primitive_plane_add()
- elif op=='CIRC':ops.mesh.primitive_circle_add(vertices=32,radius=1,fill_type='NOTHING')
+ elif op=='CIRC':ops.mesh.primitive_circle_add(vertices=st['segments'],radius=1,fill_type='NOTHING')
  elif op=='CRAD':
   prev=obs.pop();prior=prev.name;bpy.data.objects.remove(prev,do_unlink=True)
-  ops.mesh.primitive_circle_add(vertices=32,radius=float(args[0]),fill_type='NOTHING')
+  ops.mesh.primitive_circle_add(vertices=st['segments'],radius=float(args[0]),fill_type='NOTHING')
  elif op in ('CYL','SEG'):
   if op=='SEG':
    prev=obs.pop();prior=prev.name;bpy.data.objects.remove(prev,do_unlink=True)
@@ -75,13 +83,16 @@ for i,st in enumerate(S):
 
  elif op=='EXIT':ops.object.mode_set(mode='OBJECT')
  elif op in ('TOP','FRONT'):pass
- elif op=='APPLY':ops.object.transform_apply(location=False,rotation=False,scale=True)
+ elif op=='APPLY':
+  if obs[-1].data.users>1:raise ValueError('APPLY is not available on a shared mesh; sharing only propagates mesh edits')
+  ops.object.transform_apply(location=False,rotation=False,scale=True)
  elif op=='PIVOT':
   bpy.context.scene.tool_settings.transform_pivot_point='CURSOR' if args[0]=='CURSOR' else 'MEDIAN_POINT'
  elif op=='BEND':
   m=obs[-1].modifiers.new('简易变形','SIMPLE_DEFORM');m.deform_method='BEND';m.deform_axis=args[0];m.angle=math.radians(float(args[1]))
  elif op=='MODAPPLY':
   if not obs[-1].modifiers:raise ValueError('MODAPPLY needs a modifier')
+  if obs[-1].data.users>1:raise ValueError('MODAPPLY is not available on a shared mesh; sharing only propagates mesh edits')
   bpy.context.view_layer.objects.active=obs[-1]
   for m in list(obs[-1].modifiers):
    ops.object.modifier_apply(modifier=m.name)
@@ -102,6 +113,25 @@ for i,st in enumerate(S):
  elif op=='MIRROR':
   m=obs[-1].modifiers.new('镜像','MIRROR');m.use_axis=tuple(axis in args[0] for axis in 'XYZ')
   m.use_mirror_merge=len(args)>1;m.merge_threshold=float(args[1]) if len(args)>1 else 0.001
+ elif op=='ARRAY' and args[0] in ('RADIAL','SPIRAL'):
+  # Object Offset array: an Empty placed at the 3D cursor carries one repeat transform
+  # (rotation about the cursor; spiral adds a rise along the same axis).
+  axis=args[1];count=int(args[2]);angle=float(args[3]);rise=float(args[4]) if args[0]=='SPIRAL' else 0.
+  cur=bpy.context.scene.cursor.location.copy()
+  A=Matrix.Translation(cur)@Matrix.Rotation(math.radians(angle),4,axis)@Matrix.Translation(-cur)
+  if rise:A=Matrix.Translation(Vector([rise if k==axis else 0. for k in 'XYZ']))@A
+  target=obs[-1]
+  ops.object.empty_add(type='PLAIN_AXES',location=(0,0,0))
+  pivot=bpy.context.object;pivot.name='螺旋轴心' if rise else '阵列轴心';pivot.empty_display_size=0.2
+  pivot.matrix_world=A@target.matrix_world
+  for o in obs:o.select_set(False)
+  target.select_set(True);bpy.context.view_layer.objects.active=target
+  bpy.context.view_layer.update()
+  m=target.modifiers.new('阵列','ARRAY')
+  m.fit_type='FIXED_COUNT';m.count=count
+  m.use_relative_offset=False;m.use_constant_offset=False
+  m.use_object_offset=True;m.offset_object=pivot
+  m.use_merge_vertices=False
  elif op=='ARRAY':
   m=obs[-1].modifiers.new('阵列','ARRAY')
   m.fit_type='FIXED_COUNT';m.count=int(args[1])
@@ -183,7 +213,8 @@ for i,st in enumerate(S):
  if op in ('EXIT','SPLIT'):in_edit=False
  if op in ('ADD','CIRC','CRAD','CYL','TOR','RAD','D','SEG','PLANE'):
   ob=bpy.context.object;ob.name=st['name'] or (prior if op in ('RAD','SEG','CRAD') else ob.name);obs.append(ob)
- bpy.context.view_layer.update();snap({obs[-1]} if obs else ())
+ shared_touched = op in ('E','I','BEVEL','TS','CREASE','ECREASE','VCREASE','PG','PS','SOFT','DUPE','DEL','FILL','DELETE_FACE','BRIDGE','SPLIT','SEP','SMOOTH','MAT','LINKMAT','MATNEW','MATCOLOR','MATPROP','APPLY','MODAPPLY','TAB','EXIT') or (in_edit and op in ('G','S','R','MAT'))
+ bpy.context.view_layer.update();snap({obs[-1]} if obs else (),shared=shared_touched or bool(obs and obs[-1].data.users>1))
  stacks.append([[ob.name,[m.type for m in ob.modifiers]] for ob in obs])
  if topology[i] is None:
   if op in ('TOP','FRONT','PIVOT') and topology[i-1] is not None:
