@@ -14,6 +14,7 @@ cli.add_argument("--dest", type=Path, default=root/"releases")
 cli.add_argument("--blender")
 cli.add_argument("--share", nargs="?", const="all", choices=["all","gif","vertical"],
                  help="build only: also render share derivatives (per-step and merged full-lesson GIF/WebP strips, per-step and merged 1080x1920 vertical clips)")
+cli.add_argument("--theme", help="preview/frames/build: presentation theme preset (studio, classroom, minimal) or theme JSON path")
 args = cli.parse_args()
 if args.course in (".", "..") or Path(args.course).name != args.course:
     cli.error(f"argument course: invalid choice: {args.course!r}")
@@ -24,6 +25,15 @@ if not source.is_file():
               (args.course, ", ".join(map(repr, choices))))
 if args.share and args.action!="build":
     cli.error("--share only applies to build")
+if args.theme and args.action=="pack":
+    cli.error("--theme only applies to preview, frames or build")
+THEME_SPEC=None
+if args.theme:
+    try:
+        import theme as presentation_theme
+        THEME_SPEC=presentation_theme.canonical_spec(args.theme)
+    except presentation_theme.ThemeError as exc:
+        cli.error(f"argument --theme: {exc}")
 if args.action == "frames":
     if not args.frame or min(args.frame) < 0 or len(set(args.frame)) != len(args.frame):
         cli.error("frames requires unique nonnegative --frame indices")
@@ -79,6 +89,10 @@ def call(work, script, *extra, engine=None, camera_track=None):
     env.pop("MOTION_STUDIO_RUN_TRACK", None)
     if camera_track is not None:
         env["MOTION_STUDIO_RUN_TRACK"] = camera_track
+    if THEME_SPEC:
+        env["MOTION_STUDIO_THEME"] = THEME_SPEC
+    else:
+        env.pop("MOTION_STUDIO_THEME", None)
     subprocess.run([sys.executable, engine/(script+".py"), args.course+".json", *extra],
                    cwd=work, env=env, check=True)
 
@@ -200,6 +214,13 @@ def build(action):
     shutil.copy2(replay, fresh/"replay.py")
     receipt["artifacts"] = {rel: digest(fresh/rel) for rel in archive_files(fresh)}
     receipt["silent_sha256"] = digest(work/"silent.mp4")
+    meta_path = fresh/"lesson.meta.json"
+    if meta_path.is_file():
+        lesson_meta = json.loads(meta_path.read_text(encoding="utf8"))
+        if "theme" in lesson_meta:
+            import theme as presentation_theme
+            receipt["theme"] = lesson_meta["theme"]["id"]
+            receipt["theme_sha256"] = presentation_theme.fingerprint(lesson_meta["theme"])
     (fresh/RECEIPT).write_text(json.dumps(receipt, indent=2, sort_keys=True)+"\n", encoding="utf-8")
     (fresh/"built.sha256").write_text(source_digest)
     marker = work/".publishing"

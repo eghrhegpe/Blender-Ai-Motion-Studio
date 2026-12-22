@@ -6,7 +6,7 @@ from camera_track import ViewHistory, run_track
 from cage_motion import nearest_cage_motion
 from cage_surface import closest_cage_surface
 from PIL import Image,ImageDraw
-from typeface import font as load_font
+import theme
 from math import *
 from bisect import bisect_right
 from collections import OrderedDict
@@ -189,7 +189,8 @@ def fit_track():
  return result
 track=run_track(Path.cwd(),os.environ.get('MOTION_STUDIO_RUN_TRACK'),frames,fit_track)
 
-def font(n,b=True):return load_font(n,b)
+THEME=theme.active(course=L.get('theme'))
+def font(n,b=True):return theme.font(THEME,n,b)
 white='#f0f3f7';muted='#9faab9';orange='#ffa444';rgb=['#f56178','#96d661','#5daaff']
 def layout(t,a):
  right,up,eye=camera(t);zoom,mx,my=track[min(frames-1,round(t*30))]

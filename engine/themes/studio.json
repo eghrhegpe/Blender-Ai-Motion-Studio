@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "studio",
+  "label": "Studio",
+  "description": "默认主题：深色蓝灰、薄荷绿与橙色操作强调，适合日常跟练和作品展示。",
+  "colors": {
+    "background": "#0c1419",
+    "panel": "#121d23",
+    "surface": "#142128",
+    "primary": "#79e3d1",
+    "secondary": "#9bafb6",
+    "text": "#f4f7f5",
+    "accent": "#ffb460",
+    "rule": "#32424a",
+    "button": "#1d313a",
+    "cap_done": "#19272e",
+    "cap_next": "#1a282f",
+    "cap_press": "#865b33",
+    "cap_idle": "#24343c",
+    "cap_underline": "#79451e",
+    "on_accent": "#0c1419",
+    "highlight": "#193a3b",
+    "highlight_text": "#92f5de"
+  },
+  "fonts": {
+    "body": "cjk_regular",
+    "bold": "cjk_bold",
+    "mono": "cjk_regular"
+  },
+  "typography": {
+    "scale": 1.0,
+    "title": 39,
+    "body": 20,
+    "caption": 15
+  },
+  "shape": {
+    "radius": 12,
+    "key_radius": 12
+  }
+}

@@ -2,6 +2,7 @@ from cut import *
 import sys
 import os
 import perf
+import theme
 from web_track import compile_track
 from html import escape
 from geometry_pool import choose_geometry
@@ -29,15 +30,15 @@ plan_camera(ir,pieces,frames)
 (out/'lesson.ir.json').write_text(json.dumps(ir),encoding='utf8')
 # Compact step metadata for share derivatives (engine/share.py); keeps them free of GL/Blender imports.
 meta=dict(title=L['title'],number=L.get('number','01'),subtitle=L.get('subtitle',''),closing=L.get('closing',''),
-          summary=L.get('summary',''),color=L['color'],fps=FPS,chapters=[r['title'] for r in R],
+          summary=L.get('summary',''),color=L['color'],fps=FPS,chapters=[r['title'] for r in R],theme=THEME,
           steps=[dict(index=i,chapter=st['chapter'],title=st['title'],op=st['op'],keys=st['keys'],hints=st['hints'],
                       start=ir['steps'][i]['start'],length=ir['steps'][i]['length'],
                       cues=[[c.frame,c.row,c.text] for c in events[i]]) for i,st in enumerate(S)])
 (out/'lesson.meta.json').write_text(json.dumps(meta,ensure_ascii=False),encoding='utf8')
 geometry_data,geometry_binding=choose_geometry(pieces,frames,ir)
 html="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>"""+escape(L['title'])+""" · Blender 跟练</title>
-<style>"""+Path(__file__).with_name('viewer.css').read_text(encoding='utf8')+"""</style>
-<header><b>MOTION STUDIO　 /　 BLENDER</b><h1>"""+escape(L['title'])+"""</h1><select id="jump" aria-label="跳转步骤"></select><span id="progress"></span></header>
+<style>"""+theme.css_text(THEME)+"""</style><style>"""+Path(__file__).with_name('viewer.css').read_text(encoding='utf8')+"""</style>
+<header><b>MOTION STUDIO　 /　 BLENDER</b><h1>"""+escape(L['title'])+"""</h1><button id="settingsToggle" class="settings-toggle" aria-expanded="false" aria-controls="playerSettings">播放设置</button><select id="jump" aria-label="跳转步骤"></select><span id="progress"></span></header>
 <main><div class="pair">
 <section><div class="bar"><strong>操作演示</strong><span id="clock"></span></div>
 <div class="demo"><video id="v" controls playsinline preload="metadata" poster="cover.jpg" src="lesson.mp4"></video><div id="coach" hidden>
@@ -48,8 +49,20 @@ html="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="view
 <div class="stage"><canvas id="model" aria-label="三维模型，拖动旋转，滚轮缩放"></canvas>
 <span id="object"></span><span id="help" role="status">拖动旋转 · 滚轮缩放 · 双击复位</span></div></section></div>
 <input type="range" id="scrub" min="0" step=".001" value="0" aria-label="共享时间轴">
-<div class="controls"><button id="backFrame" title="上一帧（←）">−1 帧</button><button id="forwardFrame" title="下一帧（→）">+1 帧</button><button id="prev">上一步</button><button id="replay">重播本步</button><button id="nextstep">下一步</button><select id="pace" aria-label="暂停方式"><option>连续播放</option><option>每步暂停</option><option>逐键暂停</option><option selected>选边练习</option></select><button id="practiceJump">下一处练习</button><select id="rate" aria-label="速度"><option value=".5">0.5 ×</option><option value=".75">0.75 ×</option><option selected value="1">1 ×</option></select>
+<div class="controls"><button id="backFrame" title="上一帧（←）">−1 帧</button><button id="forwardFrame" title="下一帧（→）">+1 帧</button><button id="prev">上一步</button><button id="replay">重播本步</button><button id="nextstep">下一步</button><select id="pace" aria-label="暂停方式"><option>连续播放</option><option>每步暂停</option><option>逐键暂停</option><option selected>选边练习</option></select><button id="practiceJump">下一处练习</button><select id="rate" aria-label="速度"><option value=".5">0.5 ×</option><option value=".75">0.75 ×</option><option selected value="1">1 ×</option><option value="1.25">1.25 ×</option></select>
 <strong id="current"></strong><code id="keys"></code></div>
+<div id="playerSettings" class="settings" role="dialog" aria-label="播放器设置" hidden>
+ <div class="settings-head"><strong>播放设置</strong><button type="button" id="settingsClose" aria-label="关闭设置">关闭</button></div>
+ <fieldset><legend>显示字号</legend><div class="seg" role="radiogroup" aria-label="显示字号">
+  <button type="button" data-ui-size="small" aria-pressed="false">小</button><button type="button" data-ui-size="standard" aria-pressed="true">标准</button><button type="button" data-ui-size="large" aria-pressed="false">大</button>
+ </div></fieldset>
+ <label><input type="checkbox" id="optHints" checked> 显示操作提示</label>
+ <label><input type="checkbox" id="optKeyHud" checked> 显示快捷键列表</label>
+ <label><input type="checkbox" id="optContrast"> 高对比模式</label>
+ <label><input type="checkbox" id="optLoop"> 单步循环</label>
+ <label>播放速度 <select id="settingsRate" aria-label="设置面板速度"><option value=".5">0.5 ×</option><option value=".75">0.75 ×</option><option selected value="1">1 ×</option><option value="1.25">1.25 ×</option></select></label>
+ <p class="settings-note">设置只保存在本机浏览器，不会修改已发布的课程视频。</p>
+</div>
 <aside>"""+rows+"""</aside>
 <footer>空格播放或暂停　·　从空场景和原点游标开始　·　左右方向键逐帧查看，黄色提示目标边，橙色为当前选区　·　视频为操作模拟，片尾材质仅供预览</footer></main>
 """+geometry_data+"""<script>

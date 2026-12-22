@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "classroom",
+  "label": "Classroom",
+  "description": "课堂主题：浅色讲义底、深色文字与高对比青绿强调，适合投影、明亮教室和教学录屏。",
+  "colors": {
+    "background": "#f6f2e8",
+    "panel": "#fffdf7",
+    "surface": "#f0ebdd",
+    "primary": "#0b6b68",
+    "secondary": "#4f6369",
+    "text": "#162a30",
+    "accent": "#c96f12",
+    "rule": "#c9d3ce",
+    "button": "#e3ece7",
+    "cap_done": "#dcebe4",
+    "cap_next": "#f1ede2",
+    "cap_press": "#8a4b0f",
+    "cap_idle": "#e9e3d3",
+    "cap_underline": "#8a4b0f",
+    "on_accent": "#fffdf7",
+    "highlight": "#d9eee7",
+    "highlight_text": "#0b5e5b"
+  },
+  "fonts": {
+    "body": "cjk_regular",
+    "bold": "cjk_bold",
+    "mono": "cjk_regular"
+  },
+  "typography": {
+    "scale": 1.0,
+    "title": 39,
+    "body": 20,
+    "caption": 15
+  },
+  "shape": {
+    "radius": 12,
+    "key_radius": 12
+  }
+}

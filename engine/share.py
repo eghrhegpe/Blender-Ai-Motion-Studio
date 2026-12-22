@@ -13,18 +13,32 @@ title / key caps / hint strip is drawn at target resolution so forum GIFs stay r
 import argparse, json, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
-from typeface import font as load_font
-
-INK = '#0c1419'; PANEL = '#121d23'; AQUA = '#79e3d1'; DIM = '#9bafb6'; PAPER = '#f4f7f5'
-AMBER = '#ffb460'; CAP_DONE = '#19272e'; CAP_NEXT = '#1a282f'; RULE = '#32424a'
+import theme
 
 GIF_WIDTH = 480
 GIF_FPS = 12
 WEBP_QUALITY = 72
 VERT_W, VERT_H = 1080, 1920
 
+THEME = theme.active()
+
+
+def set_theme(theme_doc):
+    """Rebind layout colors/fonts to the same Theme consumed by cut.py and page.py."""
+    global THEME, INK, PANEL, AQUA, DIM, PAPER, AMBER, CAP_DONE, CAP_NEXT, RULE, KEY_RADIUS
+    THEME = theme_doc
+    c = theme_doc['colors']
+    INK, PANEL, AQUA, DIM, PAPER, AMBER = (
+        c['background'], c['panel'], c['primary'], c['secondary'], c['text'], c['accent'])
+    CAP_DONE, CAP_NEXT, RULE = c['cap_done'], c['cap_next'], c['rule']
+    KEY_RADIUS = theme_doc['shape']['key_radius']
+
+
+set_theme(THEME)
+
+
 def font(size, bold=True):
-    return load_font(max(8, int(round(size))), bold)
+    return theme.font(THEME, size, bold)
 
 
 def display_keys(step):
@@ -112,7 +126,7 @@ def compact_frame(stage, step, local, total, meta, geo):
             x += 11 * k
         cw_key = _cap_width(d, key, kf, cap_h, k)
         fill, fg = (AMBER, INK) if state == 'active' else (CAP_DONE, AQUA) if state == 'past' else (CAP_NEXT, DIM)
-        d.rounded_rectangle((x, cy, x + cw_key, cy + cap_h), radius=round(8 * k), fill=fill)
+        d.rounded_rectangle((x, cy, x + cw_key, cy + cap_h), radius=round(KEY_RADIUS * 2 / 3 * k), fill=fill)
         d.text((x + cw_key / 2, cy + cap_h / 2), key, font=kf, fill=fg, anchor='mm')
         if state == 'active':
             active_hint = hint
@@ -161,7 +175,7 @@ def vertical_frame(stage, step, local, total, meta):
             x = left
             y += cap_h + row_gap
         fill, fg = (AMBER, INK) if state == 'active' else (CAP_DONE, AQUA) if state == 'past' else (CAP_NEXT, DIM)
-        d.rounded_rectangle((x, y, x + cw, y + cap_h), radius=18, fill=fill)
+        d.rounded_rectangle((x, y, x + cw, y + cap_h), radius=round(KEY_RADIUS * 1.5), fill=fill)
         d.text((x + cw / 2, y + cap_h / 2), key, font=kf, fill=fg, anchor='mm')
         if state == 'active':
             active_hint = hint
@@ -280,6 +294,7 @@ def build_share(source, only='all'):
     source = Path(source).resolve()
     out = source.parent / 'output' / source.stem
     meta = json.loads((out / 'lesson.meta.json').read_text(encoding='utf8'))
+    set_theme(theme.from_meta(meta.get('theme')))
     video = out / 'lesson.mp4'
     if not video.exists():
         raise FileNotFoundError(video)
@@ -288,7 +303,7 @@ def build_share(source, only='all'):
     steps = meta['steps']
     total = len(steps)
     fps = meta['fps']
-    report = dict(version=1, gif_width=GIF_WIDTH, gif_fps=GIF_FPS,
+    report = dict(version=1, theme=THEME['id'], gif_width=GIF_WIDTH, gif_fps=GIF_FPS,
                   vertical=dict(width=VERT_W, height=VERT_H, fps=fps), steps=[], merged={})
     geo = compact_geometry(GIF_WIDTH)
     plans = [(st, st['start'] / fps, st['length'] / fps) for st in steps]

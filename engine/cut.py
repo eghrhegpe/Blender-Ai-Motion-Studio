@@ -2,7 +2,12 @@ import hashlib, time
 from lesson_ir import sample
 from film import *
 import perf
-ink='#0c1419';panel='#121d23';aqua='#79e3d1';dim='#9bafb6';paper='#f4f7f5';amber='#ffb460'
+import theme
+THEME=theme.active(course=L.get('theme'))
+C=THEME['colors']
+ink=C['background'];panel=C['panel'];aqua=C['primary'];dim=C['secondary'];paper=C['text'];amber=C['accent']
+rule=C['rule'];cap_done=C['cap_done'];cap_next=C['cap_next'];cap_press=C['cap_press'];cap_idle=C['cap_idle']
+cap_underline=C['cap_underline'];on_accent=C['on_accent'];KEY_RADIUS=THEME['shape']['key_radius']
 from timeline import *
 from pointer import pointer, viewtime
 from op_hud import draw as draw_op_hud
@@ -62,7 +67,7 @@ def _draw_lesson_panel(im,i,active,dy,value,x0,progress=None):
  st=S[i];op=st['op'];r=st['chapter']
  tx(1002,85,L['title']+'    /    '+R[r]['title'],19,aqua)
  tx(1396,85,f'{i+1:02}  /  {len(S)}',19,dim,'rm')
- box(1002,119,394,3,'#32424a')
+ box(1002,119,394,3,rule)
  if progress is not None:box(1002,119,progress,3,aqua)
  tx(1000,201,st['title'],39)
  keys=st['keys'].replace('Enter','回车').replace('单击顶点','左键').replace('单击边','左键').replace('单击面','左键').split(' → ')
@@ -75,12 +80,12 @@ def _draw_lesson_panel(im,i,active,dy,value,x0,progress=None):
    key=value
    if key!=st['keys'].split(' → ')[j]:
     label='目标  '+st['keys'].split(' → ')[j]
-  box(1001,y-35,151,76,'#865b33' if lit else '#19272e',12)
-  box(1001,y-36+offset,151,71,amber if lit else '#24343c',12)
-  tx(1077,y+offset,key, min(34,int(131*30/_text_width(font(30),key))),ink if lit else aqua if past else dim,'mm')
+  box(1001,y-35,151,76,cap_press if lit else cap_done,KEY_RADIUS)
+  box(1001,y-36+offset,151,71,amber if lit else cap_idle,KEY_RADIUS)
+  tx(1077,y+offset,key, min(34,int(131*30/_text_width(font(30),key))),on_accent if lit else aqua if past else dim,'mm')
   if lit and st['keys'].endswith('Enter') and j==len(keys)-2:
    right=1077+_text_width(font(34),key)/2
-   box(right-_text_width(font(34),key[-1]),y+23+offset,_text_width(font(34),key[-1]),3,'#79451e',1)
+   box(right-_text_width(font(34),key[-1]),y+23+offset,_text_width(font(34),key[-1]),3,cap_underline,1)
   tx(1174,y,label,min(23,int(231*23/_text_width(font(23),label))),paper if lit else dim,b=lit)
   if past:d.line([(978-x0,y),(984-x0,y+6),(994-x0,y-6)],aqua,3)
 

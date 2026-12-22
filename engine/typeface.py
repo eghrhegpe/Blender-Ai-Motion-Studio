@@ -7,11 +7,13 @@ Chinese face automatically unless an index is given.
 """
 from functools import lru_cache
 from pathlib import Path
+import hashlib
+import json
 import os
 import re
 import sys
 
-from PIL import ImageFont
+from PIL import Image, ImageDraw, ImageFont
 import perf
 
 _ENV = {True: "MOTION_STUDIO_FONT_BOLD", False: "MOTION_STUDIO_FONT"}
@@ -38,6 +40,15 @@ _MAC_CANDIDATES = {
             "/System/Library/Fonts/Hiragino Sans GB.ttc",
             "/System/Library/Fonts/STHeiti Light.ttc"],
 }
+
+
+FONT_ROLES = ("cjk_regular", "cjk_bold", "mono")
+CJK_SAMPLE = "从空场景开始蝴蝶结目标边"
+_FONT_SPEC_KEYS = frozenset({"path", "sha256", "index", "fallback"})
+
+
+class FontSpecError(ValueError):
+    """Invalid, missing or unreadable font role in a theme."""
 
 
 def candidates(bold):
@@ -81,3 +92,91 @@ def font(size, bold=True):
             "MOTION_STUDIO_FONT_INDEX to pick a face inside a collection.")
     index = int(index_env) if index_env not in (None, "") else _auto_index(path)
     return ImageFont.truetype(path, size, index=index)
+
+def _file_sha256(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _glyph_bitmap(face, char):
+    image = Image.new("L", (64, 64), 0)
+    ImageDraw.Draw(image).text((8, 4), char, font=face, fill=255)
+    return image.tobytes()
+
+
+@lru_cache(maxsize=64)
+def _missing_cjk(path, index):
+    """Return the first sample character without a distinct glyph, else None."""
+    face = ImageFont.truetype(path, 28, index=index)
+    sentinel = _glyph_bitmap(face, "\U000F0000")
+    for char in CJK_SAMPLE:
+        if _glyph_bitmap(face, char) == sentinel:
+            return char
+    return None
+
+
+def check_font_spec(spec, base_dir=None):
+    """Validate a theme font role (builtin name or explicit file spec) and return a normalized spec."""
+    if isinstance(spec, str):
+        if spec not in FONT_ROLES:
+            raise FontSpecError(f"Unknown font role {spec!r}; choose one of {', '.join(FONT_ROLES)}")
+        return spec
+    if not isinstance(spec, dict):
+        raise FontSpecError("Font role must be a builtin role name or an object with path/index/sha256/fallback")
+    unknown = set(spec) - _FONT_SPEC_KEYS
+    if unknown:
+        raise FontSpecError("Unknown font spec field(s): " + ", ".join(sorted(unknown)))
+    raw_path = spec.get("path")
+    if not isinstance(raw_path, str) or not raw_path.strip():
+        raise FontSpecError("Custom font role requires a non-empty path")
+    path = Path(raw_path).expanduser()
+    if not path.is_absolute() and base_dir is not None:
+        path = Path(base_dir) / path
+    path = path.resolve()
+    if not path.is_file():
+        raise FontSpecError(f"Font file does not exist: {path}")
+    digest = spec.get("sha256")
+    if digest is not None:
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
+            raise FontSpecError("Font sha256 must be a 64-character hex string")
+        actual = _file_sha256(path)
+        if actual.lower() != digest.lower():
+            raise FontSpecError(f"Font sha256 mismatch for {path}: expected {digest.lower()}, got {actual}")
+    index = spec.get("index", 0)
+    if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index <= 31:
+        raise FontSpecError("Font index must be an integer between 0 and 31")
+    fallback = spec.get("fallback", "error")
+    if fallback not in ("error", "platform"):
+        raise FontSpecError("Font fallback must be 'error' or 'platform'")
+    try:
+        ImageFont.truetype(str(path), 16, index=index)
+    except OSError as exc:
+        raise FontSpecError(f"Cannot open font {path} at index {index}: {exc}") from exc
+    normalized = {"path": str(path), "index": index, "fallback": fallback}
+    if digest is not None:
+        normalized["sha256"] = digest.lower()
+    return normalized
+
+
+@lru_cache(maxsize=128)
+def _resolved_font(spec_json, size, bold):
+    spec = json.loads(spec_json)
+    if isinstance(spec, str):
+        return font(size, spec == "cjk_bold")
+    path, index = spec["path"], spec["index"]
+    missing = _missing_cjk(path, index)
+    if missing is not None:
+        if spec.get("fallback") == "platform":
+            return font(size, bold)
+        raise FontSpecError(
+            f"Theme font {Path(path).name} has no glyph for {missing!r}; "
+            "choose a CJK font or set fallback='platform'")
+    return ImageFont.truetype(path, size, index=index)
+
+
+def resolve_font(spec, size, bold=False):
+    """Resolve a validated theme font role at the requested pixel size."""
+    return _resolved_font(json.dumps(spec, sort_keys=True, ensure_ascii=False), int(size), bool(bold))

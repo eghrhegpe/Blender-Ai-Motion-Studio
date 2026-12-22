@@ -5,7 +5,7 @@ when pressed. This card appears with the first key, pulses on every cue, echoes
 the typed value and turns green on Enter, so every beat has visible feedback.
 """
 from PIL import ImageDraw
-from typeface import font
+from film import font
 
 INK = (17, 22, 29, 238)
 AMBER = (255, 180, 96)

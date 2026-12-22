@@ -1,3 +1,4 @@
+var prefs=null
 const ir=geometry[2],fps=ir.fps
 const clampFrame=f=>Math.max(0,Math.min(ir.length-1,f))
 const frameAt=t=>clampFrame(Math.floor(t*fps+.00001))
@@ -117,6 +118,11 @@ function present(f){
  }
  if(passed!==i||f<step?.exercise?.frame)passed=-1
  if(!step||v.paused)return
+ if(prefs&&prefs.loop&&i>=0&&!ending&&f>=step.start+step.length-1){
+  v.currentTime=(step.start+.25)/fps
+  playVideo()
+  return
+ }
  if(pace.selectedIndex===3&&step.exercise&&passed!==i&&f>=step.exercise.frame&&!ending){
   v.pause()
   exercise={...step.exercise,round:0,misses:0,picked:new Set(),message:'依次点击黄色轮廓边'}
@@ -149,3 +155,69 @@ function boundary(end){
 }
 $('before').onclick=()=>boundary(false)
 $('after').onclick=()=>boundary(true)
+
+// Viewer preferences: producer theme stays in the published video; these are viewer-only settings.
+const PREFS_KEY='motion-studio:player:v1'
+const UI_SIZES=['small','standard','large']
+const RATES=[.5,.75,1,1.25]
+const DEFAULT_PREFS={uiSize:'standard',hints:true,keyHud:true,contrast:false,loop:false,rate:1}
+function loadPrefs(){
+ try{
+  const raw=JSON.parse(localStorage.getItem(PREFS_KEY)||'null')
+  if(!raw||typeof raw!=='object')return {...DEFAULT_PREFS}
+  return {
+   uiSize:UI_SIZES.includes(raw.uiSize)?raw.uiSize:DEFAULT_PREFS.uiSize,
+   hints:typeof raw.hints==='boolean'?raw.hints:DEFAULT_PREFS.hints,
+   keyHud:typeof raw.keyHud==='boolean'?raw.keyHud:DEFAULT_PREFS.keyHud,
+   contrast:typeof raw.contrast==='boolean'?raw.contrast:DEFAULT_PREFS.contrast,
+   loop:typeof raw.loop==='boolean'?raw.loop:DEFAULT_PREFS.loop,
+   rate:RATES.includes(Number(raw.rate))?Number(raw.rate):DEFAULT_PREFS.rate
+  }
+ }catch{return {...DEFAULT_PREFS}}
+}
+prefs=loadPrefs()
+function savePrefs(){try{localStorage.setItem(PREFS_KEY,JSON.stringify(prefs))}catch{}}
+const rateSelect=$('rate'),settingsRate=$('settingsRate')
+function applyPrefs(){
+ const root=document.documentElement
+ root.dataset.uiSize=prefs.uiSize
+ root.dataset.contrast=prefs.contrast?'high':'normal'
+ root.classList.toggle('pref-no-hints',!prefs.hints)
+ root.classList.toggle('pref-no-key-hud',!prefs.keyHud)
+ $('optHints').checked=prefs.hints
+ $('optKeyHud').checked=prefs.keyHud
+ $('optContrast').checked=prefs.contrast
+ $('optLoop').checked=prefs.loop
+ document.querySelectorAll('[data-ui-size]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.uiSize===prefs.uiSize)))
+ v.playbackRate=prefs.rate
+ if(rateSelect)rateSelect.value=String(prefs.rate)
+ if(settingsRate)settingsRate.value=String(prefs.rate)
+}
+function setRate(value){
+ const next=Number(value)
+ if(!RATES.includes(next))return
+ prefs.rate=next
+ applyPrefs()
+ savePrefs()
+}
+if(rateSelect)rateSelect.onchange=()=>{setRate(rateSelect.value);rateSelect.blur()}
+if(settingsRate)settingsRate.onchange=()=>{setRate(settingsRate.value);settingsRate.blur()}
+document.querySelectorAll('[data-ui-size]').forEach(b=>b.onclick=()=>{
+ prefs.uiSize=b.dataset.uiSize;applyPrefs();savePrefs();b.blur()
+})
+$('optHints').onchange=e=>{prefs.hints=e.target.checked;applyPrefs();savePrefs()}
+$('optKeyHud').onchange=e=>{prefs.keyHud=e.target.checked;applyPrefs();savePrefs()}
+$('optContrast').onchange=e=>{prefs.contrast=e.target.checked;applyPrefs();savePrefs()}
+$('optLoop').onchange=e=>{prefs.loop=e.target.checked;applyPrefs();savePrefs()}
+const settingsToggle=$('settingsToggle'),settingsPanel=$('playerSettings')
+function toggleSettings(open){
+ settingsPanel.hidden=open===undefined?!settingsPanel.hidden:!open
+ settingsToggle.setAttribute('aria-expanded',String(!settingsPanel.hidden))
+}
+settingsToggle.onclick=()=>{toggleSettings();settingsToggle.blur()}
+$('settingsClose').onclick=()=>{toggleSettings(false);settingsToggle.focus()}
+document.addEventListener('click',e=>{
+ if(!settingsPanel.hidden&&!settingsPanel.contains(e.target)&&e.target!==settingsToggle)toggleSettings(false)
+})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!settingsPanel.hidden)toggleSettings(false)})
+applyPrefs()

@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "minimal",
+  "label": "Minimal",
+  "description": "极简主题：压低面板与装饰对比，让三维模型和当前操作成为画面主体。",
+  "colors": {
+    "background": "#0e1113",
+    "panel": "#15191b",
+    "surface": "#1c2022",
+    "primary": "#9ed8ce",
+    "secondary": "#98a3a4",
+    "text": "#f4f4f1",
+    "accent": "#e6a15a",
+    "rule": "#2e3436",
+    "button": "#22282a",
+    "cap_done": "#1f2426",
+    "cap_next": "#181c1e",
+    "cap_press": "#3f3428",
+    "cap_idle": "#23282a",
+    "cap_underline": "#6a4a2a",
+    "on_accent": "#111416",
+    "highlight": "#232a2c",
+    "highlight_text": "#d9e6e3"
+  },
+  "fonts": {
+    "body": "cjk_regular",
+    "bold": "cjk_bold",
+    "mono": "cjk_regular"
+  },
+  "typography": {
+    "scale": 1.0,
+    "title": 39,
+    "body": 20,
+    "caption": 15
+  },
+  "shape": {
+    "radius": 10,
+    "key_radius": 8
+  }
+}

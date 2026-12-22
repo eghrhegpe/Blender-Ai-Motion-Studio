@@ -151,6 +151,17 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 
 只检查几帧时可运行 `python studio.py frames skirt --frame 30 3000 5675`（0 起算、30 fps）。图像与成片共用原分辨率和转场，不编码视频。首次先导出与校验；只改课程、章节、步骤标题或片头片尾文字，再运行会复用已经验证的草稿快照和取景。建模指令、其他课程字段或引擎变化会重新生成。PNG 在 `build/<课程>/draft-frames/`，不会替换正式构建或用于 `pack`。同目录的 `frames.json` 记录渲染器、选中帧的出图和 PNG 写入耗时、原始 RGB 摘要，方便用相同帧号复测；不把这组样本外推成整课耗时。
 
+#### 外观主题与播放设置
+
+`preview`、`frames`、`build` 支持 `--theme`，可选择内置的 `studio`（默认深色蓝灰 + 薄荷绿，输出与旧版逐像素一致）、`classroom`（浅色讲义底 + 深色文字，适合投影和录屏）或 `minimal`（低装饰、弱化面板，突出模型与当前操作），也可传自定义主题 JSON 路径；课程 JSON 顶层也可写 `"theme": "classroom"` 作为默认值，命令行 `--theme` 优先。
+
+    python studio.py frames cup --frame 30 --theme classroom
+    python studio.py build cup --theme minimal --share
+
+主题数据放在 `engine/themes/*.json`，只包含声明式字段：`colors`（背景、面板、强调色、按键帽状态等 17 个色值）、`fonts`（`body` / `bold` / `mono` 三个角色，可写内置角色名，或 `{"path": "...", "index": 0, "sha256": "...", "fallback": "error|platform"}` 指定字体文件、字库索引、校验和与缺字策略）、`typography`（`scale` 与标题/正文字号）和 `shape`（圆角）。自定义主题可写 `"base": "studio"` 只覆盖部分字段；未知字段、非法色值、字体缺失、校验和不符、缺中文字形都会在构建前明确报错（`fallback: "platform"` 才回退到平台中文字体）。`cut.py` 的主视频、`share.py` 的 GIF/WebP/竖屏和 `page.py` 的页面 CSS 变量消费同一份主题；主题会写入 `lesson.meta.json`，`build-inputs.json` 记录 `theme` 与 `theme_sha256`，`share.py` 直接读成品元数据继承主题。默认 `studio` 的分享版式有固定字体像素哈希回归（`tests/test_theme.py`）。
+
+跟练页右上角「播放设置」是观看者偏好，不重新编码视频：可切换显示字号（小/标准/大，章节列表、按钮、提示同步缩放）、显示操作提示、显示快捷键列表、高对比模式、单步循环和 `0.5–1.25×` 速度；设置只写入浏览器 `localStorage` 的版本化键 `motion-studio:player:v1`，不保存课程数据，禁用存储时照常运行。导出主题由制作者用 `--theme` 决定，播放器设置只影响当前浏览器外观与播放行为。
+
 构建日志会分别显示 Blender 导出、几何校验、渲染、网页、视频解码和 ZIP 的耗时。整课取景轨迹由几何校验算一次，渲染和网页只在同一个构建运行目录内复用；轨迹不会进入成品或跨构建复用。
 
 #### 怎么选命令（先看这张表）
@@ -198,7 +209,7 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 - `manifest.json`：`steps` 记录每步 `gif / webp / vertical`，`merged` 记录合并版的 `gif / webp / vertical` 文件名、字节数、帧数与总时长。`使用说明.txt` 给拿到离线包的人看。
 - 横屏完整课仍是 `lesson.mp4`（1440×810、30fps、H.264 + AAC + faststart，含片头片尾），已满足 B 站开放平台投稿规范（MP4、yuv420 8bit、关键帧 ≤10 秒、音频 ≤320kbps / 48kHz），直接上传即可。
 
-share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta.json（步骤标题、按键、提示、每个 cue 的帧号与行号），只用 ffmpeg 与 Pillow，不创建 OpenGL 上下文。主视频的逐帧渲染、1440×810 契约与页面完全没动；换版式只需改 share.py 里的 compact_frame / vertical_frame；单步与合并版共用同一套 `encode_gif` / `encode_vertical`（传入一段或多段步骤计划）。`python tests/test_share.py` 在临时目录用三步课验证单步与合并版 GIF/WebP/1080×1920 竖屏/清单、pack 收录与两种 `--only` 模式；它属于 `run_tests.py --share` 按需套件（约 2.5 分钟），不占默认套件时间。
+share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta.json（步骤标题、按键、提示、每个 cue 的帧号与行号，以及主题），只用 ffmpeg 与 Pillow，不创建 OpenGL 上下文。主视频的逐帧渲染、1440×810 契约与页面完全没动；色板、字体与按键帽圆角消费主题，版式仍由 share.py 的 compact_frame / vertical_frame 负责；单步与合并版共用同一套 `encode_gif` / `encode_vertical`（传入一段或多段步骤计划）。`python tests/test_share.py` 在临时目录用三步课验证单步与合并版 GIF/WebP/1080×1920 竖屏/清单、pack 收录与两种 `--only` 模式；它属于 `run_tests.py --share` 按需套件（约 2.5 分钟），不占默认套件时间。
 
 ### 并发
 
