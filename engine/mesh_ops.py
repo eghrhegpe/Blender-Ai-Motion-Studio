@@ -98,6 +98,83 @@ def cut(bm,seed,cuts=1):
         raise ValueError(f'Ring cut failed on {len(strip)} input edges')
     return edges
 
+def polar_angle(dx,dy):
+    # 极角统一到 (-π, π]，±180° 附近的点归到 +π（排最后），避免浮点噪声翻转周期选择的相位
+    a=math.atan2(dy,dx)
+    if a<0 and abs(a+math.pi)<1e-3:return math.pi
+    return a
+
+def boundary_loops(bm):
+    # 开放边界：按顶点贪心连成闭合或开放边界链（不依赖坐标）
+    edges=[e for e in bm.edges if e.is_boundary]
+    if not edges:raise ValueError('Mesh has no boundary edges')
+    adj={e:[] for e in edges}
+    for v in bm.verts:
+        be=[e for e in v.link_edges if e.is_boundary]
+        if len(be)>2:raise ValueError('Boundary branches at a vertex; cannot form boundary loops')
+        if len(be)==2:
+            adj[be[0]].append(be[1]);adj[be[1]].append(be[0])
+    seen=set();loops=[]
+    for e in edges:
+        if e in seen:continue
+        group=[];todo=[e];seen.add(e)
+        while todo:
+            cur=todo.pop();group.append(cur)
+            for nxt in adj[cur]:
+                if nxt not in seen:seen.add(nxt);todo.append(nxt)
+        loops.append(group)
+    return loops
+
+def structural_edges(bm,where,every=1):
+    # 结构选择器：用拓扑关系（而非 near 坐标）取边集
+    if where=='boundary-all':return {e for e in bm.edges if e.is_boundary}
+    if where in ('boundary-top','boundary-bottom'):
+        loops=boundary_loops(bm)
+        levels=[]
+        for group in loops:
+            zs=[v.co.z for e in group for v in e.verts]
+            levels.append((sum(zs)/len(zs),group))
+        target=(max if where=='boundary-top' else min)(levels,key=lambda item:item[0])
+        if sum(1 for z,_ in levels if abs(z-target[0])<=1e-6)>1:
+            raise ValueError('Boundary loops tie on Z; use near to disambiguate')
+        return set(target[1])
+    if where=='open-chains':
+        # 开放边环链：在四边形网格里沿「与当前边不共面」的续边追踪；
+        # 闭合的环（如圆周纬线）被排除，剩下的开放链按边界端极角排序，可再每 N 条取 1 条。
+        def qfaces(x):return {f for f in x.link_faces if len(f.verts)==4}
+        def step(e,v):
+            cur=e;curv=v;path=[];seen={e}
+            while True:
+                shared=qfaces(cur)
+                cand=[f for f in curv.link_edges if f is not cur and not (qfaces(f)&shared)]
+                if not cand:return path,True
+                if len(cand)>1:raise ValueError('open-chains needs a quad grid (branch at vertex)')
+                nxt=cand[0]
+                if nxt in seen:return path,False
+                seen.add(nxt);path.append(nxt);curv=nxt.other_vert(curv);cur=nxt
+        done=set();chains=[]
+        for e in bm.edges:
+            if e in done:continue
+            p0,o0=step(e,e.verts[0]);p1,o1=step(e,e.verts[1])
+            done.add(e);done.update(p0);done.update(p1)
+            if o0 and o1:
+                chains.append({e,*p0,*p1})
+        if not chains:raise ValueError('No open edge-loop chains in this mesh')
+        rim_pts={v for e in bm.edges if e.is_boundary for v in e.verts}
+        c=sum((v.co for v in rim_pts),Vector())/len(rim_pts)
+        def rim_angle(chain):
+            ends={v for e in chain for v in e.verts if any(f.is_boundary for f in v.link_edges)}
+            if len(ends)!=1:raise ValueError('Open chain needs one boundary endpoint')
+            p=next(iter(ends)).co
+            return polar_angle(p.x-c.x,p.y-c.y)
+        chains.sort(key=rim_angle)
+        every=int(every or 1)
+        if every>1:
+            if len(chains)%every:raise ValueError(f'every {every} needs a multiple of {every} open chains, got {len(chains)}')
+            chains=chains[::every]
+        return {e for chain in chains for e in chain}
+    raise ValueError('Unknown structural selector: '+str(where))
+
 def edit(ob,step,previous):
     op,args=step['op'],step['args']
     mesh=bpy.ops.mesh
@@ -122,7 +199,19 @@ def edit(ob,step,previous):
         if op=='FLOOP':mesh.select_all(action='DESELECT')
         bm=bmesh.from_edit_mesh(ob.data)
     if op in ('VERT','EDGE','FACE','CUT','LOOP','RING'):
-        if op=='FACE':
+        if step.get('where'):
+            chosen=structural_edges(bm,step['where'],step.get('every',1))
+            mid=sum((center(e) for e in chosen),Vector())/len(chosen)
+            pts=[center(e) for e in chosen]
+            # 点击涟漪锚点：优先取朝向当前相机方位（view[0]）的真实边中点，无视角时取确定性最外端
+            view=step.get('view')
+            if view:
+                az=math.radians(float(view[0]))
+                best=max(pts,key=lambda p:(p.x*math.cos(az)+p.y*math.sin(az),p.z,p.x,p.y))
+            else:
+                best=max(pts,key=lambda p:((p-mid).length_squared,p.x,p.y,p.z))
+            focus=world@best
+        elif op=='FACE':
             bm.normal_update()
             normal=step['normal'] or '+Z'
             k='XYZ'.index(normal[-1])
@@ -196,18 +285,19 @@ def edit(ob,step,previous):
         if len(bm.faces)<=before:raise ValueError('Bevel produced no faces')
     if op=='CLEAR' and previous.get('target'):focus=Vector(previous['target'])
     if op=='CHECKER':
-        # 间隔式弃选：按绕中心的极角排序后隔一个留一个（向外/向内顶点交替）
+        # 间隔式弃选：按绕中心的极角排序后每 n 个留 1 个（默认 n=2，交替保留）
+        n=int(args[0]) if args else 2
         selected=[v for v in bm.verts if v.select]
-        if len(selected)<2:raise ValueError('Select vertices before CHECKER')
+        if len(selected)<n or len(selected)%n:raise ValueError(f'Select a multiple of {n} vertices before CHECKER')
         c=sum((v.co for v in selected),Vector())/len(selected)
-        selected.sort(key=lambda v:math.atan2(v.co.y-c.y,v.co.x-c.x))
+        selected.sort(key=lambda v:polar_angle(v.co.x-c.x,v.co.y-c.y))
         stride=int(args[0]) if args else 2
         if args:
             # Explicit spacing only on a complete connected closed ring; never
             # infer a topology pattern from disconnected selections.
             chosen=set(selected)
             neighbors={v:{e.other_vert(v) for e in v.link_edges if e.other_vert(v) in chosen} for v in selected}
-            if len(selected)%stride or any(len(n)!=2 for n in neighbors.values()):
+            if len(selected)%stride or any(len(x)!=2 for x in neighbors.values()):
                 raise ValueError('CHECKER stride needs a closed ring with a divisible vertex count')
             seen=set();todo=[selected[0]]
             while todo:

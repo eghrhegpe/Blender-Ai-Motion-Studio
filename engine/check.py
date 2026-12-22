@@ -291,8 +291,9 @@ for i, row in enumerate(events):
             np.testing.assert_allclose(position(starts12[i]+cue.frame),target(i,cue.frame))
     if op=='CHECKER':
         from overlay import topo
-        stride=int(S[i]['args'][0]) if S[i]['args'] else 2
-        assert len(topo[i]['sel'][0])==len(topo[i-1]['sel'][0])//stride>0
+        n=int(S[i]['args'][0]) if S[i].get('args') else 2
+        prev_n=len(topo[i-1]['sel'][0]); cur_n=len(topo[i]['sel'][0])
+        assert prev_n%n==0 and cur_n==prev_n//n>0, (i,n,prev_n,cur_n)
         assert not topo[i]['sel'][1] and not topo[i]['sel'][2]
     if op=='SPLIT':
         from overlay import topo
