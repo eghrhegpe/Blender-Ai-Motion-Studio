@@ -1,0 +1,138 @@
+{
+ "kind": "semantic_inset_production_preview_r7",
+ "scope": "opt-in single-step add_inset square preview; default build/share path untouched; zero extra GPU scene renders",
+ "course": "goblet",
+ "step": 12,
+ "title": "挤出梗身下段",
+ "clip": {
+  "fps": 30,
+  "frames": 84,
+  "duration_s": 2.8,
+  "size": [
+   1080,
+   1080
+  ]
+ },
+ "plan": {
+  "action": "add_inset",
+  "surface": "square",
+  "step": 12,
+  "title": "挤出梗身下段",
+  "placement": {
+   "x": 603.0,
+   "y": 61.9,
+   "size": 264
+  },
+  "crop_master": [
+   444.13,
+   345.76,
+   55.74
+  ],
+  "display_magnification": 4.21,
+  "shadow_source": {
+   "macro_action": "add_inset",
+   "display_magnification": 4.21,
+   "frame_chrome_overlap_ratio": 0.0,
+   "builtin_detail_overlap_ratio": 0.0,
+   "selected_major_px_main": 48.43,
+   "selected_major_px_inset": 203.86,
+   "roi_visible_ratio": 1.0,
+   "context_retention_ratio": 1.0,
+   "occlusion_ratio": 0.0
+  }
+ },
+ "validation": {
+  "passed": true,
+  "layout_preflight_ms": 205.79,
+  "inset_validate_ms": 58.69,
+  "layout_preflight": "square: passed",
+  "inset_validate": "add_inset square plan: passed (real ResolvedPlan HUD regions for every local frame + baked op_hud rect checked)",
+  "replacement_rejected": "replacement_1ring / replace_builtin_detail refused before ffmpeg"
+ },
+ "equivalence_round6": {
+  "frames": 84,
+  "outside_panel_identical_frames": 84,
+  "outside_panel_all_match": true,
+  "panel_changed_frames": 84,
+  "round6_reference_frames": 84,
+  "round6_mean_abs_diff_0_255": 0.7671,
+  "round6_max_abs_diff": 69,
+  "round6_fraction_samples_diff_gt_8": 0.0021261,
+  "first_mismatch": null,
+  "reference": "outside panel: production plain square_frame; round-6: semantic_inset_shadow._stage_from_master(PIL) + share.square_frame + shadow.apply_inset",
+  "note": "production stage uses ffmpeg lanczos while round-6 shadow used PIL LANCZOS; mean diff is sub-1/255 with edge-only max differences"
+ },
+ "files": {
+  "preview": "inset-prod-preview-goblet-step12-square.mp4",
+  "preview_bytes": 267952,
+  "preview_probe": {
+   "width": 1080,
+   "height": 1080,
+   "codec": "h264",
+   "pix_fmt": "yuv420p",
+   "fps": 30.0,
+   "frames": 84,
+   "duration": 2.8,
+   "audio_codec": "aac"
+  }
+ },
+ "performance": {
+  "inset_wall_s": 2.13,
+  "inset_wall_with_verification_s": 9.693,
+  "verification_callback_s": 7.563,
+  "plain_square_wall_s": 1.121,
+  "wall_delta_s": 1.009,
+  "wall_delta_percent": 90.009,
+  "plain_probe": {
+   "width": 1080,
+   "height": 1080,
+   "codec": "h264",
+   "pix_fmt": "yuv420p",
+   "fps": 30.0,
+   "frames": 84,
+   "duration": 2.8,
+   "audio_codec": "aac"
+  },
+  "frame_compose_ms": {
+   "samples": 84,
+   "median_ms": 4.586,
+   "p95_ms": 5.358,
+   "total_ms": 394.1
+  },
+  "frame_overlay_ms": {
+   "samples": 84,
+   "median_ms": 2.094,
+   "p95_ms": 2.729,
+   "total_ms": 189.6
+  },
+  "extra_gpu_scene_renders": 0,
+  "decode_wait_s": 0.651,
+  "raw_master_decode_benchmark": {
+   "frames": 84,
+   "wall_s": 0.41,
+   "per_frame_ms": 4.883
+  },
+  "course_projection": {
+   "raw_master_decode_per_frame_ms": 4.883,
+   "overlay_median_ms": 2.094,
+   "marginal_ms_per_trigger_frame": 6.977,
+   "triggered_steps": 4,
+   "triggered_frames": 323,
+   "projected_overhead_s": 2.254,
+   "scope": "one extra raw-master decode stream + overlay on triggered frames only; production square stage decode/compose/encode already exists for all frames; extra GPU scene renders = 0",
+   "reference_wall_s": 66.244,
+   "reference_basis": "R22 同源冻结花器课画面生产墙钟（不同环境，仅量级参考）",
+   "projected_percent_of_reference": 3.403,
+   "within_experiment_target_5pct": true
+  },
+  "note": "single-step single-run wall clock excluding verification callback; fixed startup/extra decoder stream inflate a single 2.8s step, so course_projection uses marginal raw-decode+overlay per triggered frame; cross-environment reference is an experiment target, not a hard gate"
+ },
+ "guardrails": {
+  "default_production_path_changed": false,
+  "only_add_inset_admitted": true,
+  "replacement_1ring_deferred": true,
+  "full_course_rerender": false,
+  "display_vs_native": "reuses 960x810 master pixels; no native high-resolution re-render",
+  "human_teaching_review": "pending; round-6 clips remain the review instrument; this preview does not claim a learning score"
+ }
+}

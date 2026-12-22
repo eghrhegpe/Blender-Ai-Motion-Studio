@@ -10,9 +10,10 @@ Layouts are composed natively at the target pixel size: the 960x810 viewport reg
 title / key caps / hint strip is drawn at target resolution so forum GIFs stay readable without the
 480px sidebar.
 """
-import argparse, json, subprocess, sys
+import argparse, json, subprocess, sys, time
 from pathlib import Path
 from PIL import Image, ImageDraw
+import detail_inset
 import theme
 import render_plan
 from layout_preflight import preflight as layout_preflight
@@ -378,6 +379,96 @@ def encode_square_with_merged(video, plans, total, meta, step_paths, merged_path
                               merged_path, plans, width=SQUARE_W, height=SQUARE_H,
                               stage_h=SQUARE_STAGE_H, crop=render_plan.SHARE_SQUARE_CROP,
                               frame_fn=square_frame)
+
+
+def encode_square_inset_preview(video, plan, path, total, meta, inset_plan, on_frame=None):
+    """Opt-in one-step square preview with a validated ``add_inset`` plan.
+
+    Uses the production ffmpeg stage stream (same crop/scale as ``encode_square``) and reads
+    raw 960x810 master frames for that one step to feed the inset master crop.  Applies
+    ``detail_inset.apply_inset`` after drawing the normal production square frame, reuses the
+    production MP4 encoder/audio slice, and fails closed on
+    ``detail_inset.validate_add_inset_plan`` before spawning ffmpeg.  Returns counters and
+    per-frame timing samples.  ``on_frame(local, master, stage, plain_frame, frame)`` is an
+    optional verification hook (its time is not included in the returned timings).  The
+    default build_share path is unchanged and replacement plans are refused.
+    """
+    step, t0, duration = plan
+    validated = detail_inset.validate_add_inset_plan(meta, inset_plan, total, _measure, _pixel_size)
+    if int(step['index']) + 1 != validated['step']:
+        raise detail_inset.DetailInsetError(
+            'inset plan step %s does not match the encoded step %s'
+            % (validated['step'], int(step['index']) + 1))
+    target_frames = int(step['length'])
+    fps = meta['fps']
+    style = {'font': font, 'ink': INK, 'paper': PAPER, 'aqua': AQUA}
+    crop = validated['crop_master']
+    placement = validated['placement']
+    display_magnification = validated['display_magnification']
+    encoder = _start_mp4(path, video, t0, duration, fps, SQUARE_W, SQUARE_H)
+    master_size = detail_inset.MASTER_W * detail_inset.MASTER_H * 3
+    decoder_cmd = [
+        'ffmpeg', '-v', 'error', '-ss', f'{t0:.6f}', '-t', f'{duration:.6f}', '-i', str(video),
+        '-vf', f'crop={detail_inset.MASTER_W}:{detail_inset.MASTER_H}:0:0', '-an',
+        '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']
+    decoder = subprocess.Popen(decoder_cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    stage_iter = _stage_frames(video, t0, duration, fps, SQUARE_W, SQUARE_STAGE_H,
+                               crop=render_plan.SHARE_SQUARE_CROP)
+    count = 0
+    decode_wait_s = 0.0
+    compose_ms, overlay_ms = [], []
+    callback_s = 0.0
+    try:
+        while True:
+            t_wait = time.perf_counter()
+            stage_data = next(stage_iter, None)
+            master_data = decoder.stdout.read(master_size) if stage_data is not None else b''
+            decode_wait_s += time.perf_counter() - t_wait
+            if stage_data is None and not master_data:
+                break
+            if stage_data is None or len(master_data) < master_size:
+                raise RuntimeError('stage/master frame streams disagree for %s' % video)
+            stage = Image.frombytes('RGB', (SQUARE_W, SQUARE_STAGE_H), stage_data)
+            master = Image.frombytes('RGB', (detail_inset.MASTER_W, detail_inset.MASTER_H), master_data)
+            local = min(target_frames - 1, count)
+            t_start = time.perf_counter()
+            plain_frame = square_frame(stage, step, local, total, meta)
+            compose_ms.append((time.perf_counter() - t_start) * 1000.0)
+            t_start = time.perf_counter()
+            frame = detail_inset.apply_inset(plain_frame, master, crop, placement,
+                                             display_magnification, style)
+            overlay_ms.append((time.perf_counter() - t_start) * 1000.0)
+            if on_frame is not None:
+                t_cb = time.perf_counter()
+                on_frame(local, master, stage, plain_frame, frame)
+                callback_s += time.perf_counter() - t_cb
+            encoder.stdin.write(frame.tobytes())
+            count += 1
+        if decoder.wait() != 0:
+            raise RuntimeError(f'ffmpeg raw master decode failed for {video}')
+        if count != target_frames:
+            raise RuntimeError(f'expected {target_frames} master frames for step preview, got {count}')
+        _finish(encoder)
+    except BaseException:
+        _abort((encoder, decoder))
+        try:
+            stage_iter.close()
+        except Exception:
+            pass
+        raise
+    finally:
+        try:
+            decoder.stdout.close()
+        except OSError:
+            pass
+    return {
+        'frames': count,
+        'decode_wait_s': decode_wait_s,
+        'compose_ms': compose_ms,
+        'overlay_ms': overlay_ms,
+        'callback_s': callback_s,
+        'plan': validated,
+    }
 
 
 USAGE = """分享格式说明（由 python studio.py build <课程> --share 生成）

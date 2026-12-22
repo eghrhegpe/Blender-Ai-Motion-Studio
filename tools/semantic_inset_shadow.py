@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(ROOT / "tools"))
 import composition_shadow as cs  # noqa: E402
+import detail_inset  # noqa: E402
 import render_plan  # noqa: E402
 import share  # noqa: E402
 import theme  # noqa: E402
@@ -58,22 +59,8 @@ OP_HUD_ZONE_MASTER = tuple(float(v) for v in
 
 def _op_hud_zones(step_meta):
     """Actual operator-card rect when op_hud_layout() says the card is drawn, else ()."""
-    import types
-    keys = (step_meta.get("keys") or "").split(" → ")
-    if not keys or not keys[0]:
-        return ()
-    layout_step = {
-        "keys": step_meta.get("keys") or "",
-        "hints": step_meta.get("hints") or [],
-        "title": step_meta.get("title") or "",
-    }
-    cue = types.SimpleNamespace(row=len(keys) - 1, text=keys[-1])
-    layout = render_plan.op_hud_layout(
-        layout_step, cue, lambda text, size, bold=True: share.font(size, bold).getlength(text),
-        plan=render_plan.master_shell_plan())
-    if layout is None:
-        return ()
-    return (tuple(float(v) for v in layout.rect),)
+    return detail_inset.op_hud_zone_master(
+        step_meta, lambda text, size, bold=True: share.font(size, bold).getlength(text))
 # film.py's built-in detail aids, avoided only on the steps that actually draw them:
 #   overlay.paint_inset: 184px circular callout for VERT/EDGE; film magnifier box for
 #   LOOP/BOUNDARY/BEVEL/CLEAR (rect 626..926 x 248..518 plus its caption at y=219).
@@ -590,27 +577,10 @@ def compose_share_frame(surface, stage_img, step, local, total, meta):
 
 def apply_inset(img, master_img, surface_record, course_step):
     """Paste the master-pixel ROI crop into a copied share frame and draw a border/label."""
-    out = img.copy()
-    crop = course_step["crop_master"]
-    placement = surface_record["placement"]
-    size = placement["size"]
-    side = int(round(crop[2]))
-    x0, y0 = int(round(crop[0])), int(round(crop[1]))
-    detail = master_img.crop((x0, y0, x0 + side, y0 + side)).resize((size, size), Image.LANCZOS)
-    px, py = int(round(placement["x"])), int(round(placement["y"]))
-    out.paste(detail, (px, py))
-    draw = ImageDraw.Draw(out)
-    draw.rectangle((px, py, px + size - 1, py + size - 1), outline=share.AQUA, width=3)
-    label = "局部放大 ×%.1f" % surface_record["display_magnification"]
-    label_size = max(12, int(round(size * 0.075)))
-    font = share.font(label_size, True)
-    tw = draw.textlength(label, font=font)
-    pad = max(4, int(round(size * 0.035)))
-    lx, ly = px + 4, py + 4
-    draw.rounded_rectangle((lx, ly, lx + tw + 2 * pad, ly + label_size + 2 * pad),
-                           radius=max(4, label_size // 3), fill=share.INK)
-    draw.text((lx + pad, ly + pad + label_size / 2), label, font=font, fill=share.PAPER, anchor="lm")
-    return out
+    return detail_inset.apply_inset(
+        img, master_img, course_step["crop_master"], surface_record["placement"],
+        surface_record["display_magnification"],
+        {"font": share.font, "ink": share.INK, "paper": share.PAPER, "aqua": share.AQUA})
 
 
 def extract_master_frame(video, frame):

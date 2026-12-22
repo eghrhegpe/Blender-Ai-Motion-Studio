@@ -1,6 +1,7 @@
 __pycache__/
 *.mp4
 !docs/media/evidence/clip-ab-r6-*.mp4
+!docs/media/evidence/inset-prod-preview-*.mp4
 *.wav
 *.blend1
 *.png
