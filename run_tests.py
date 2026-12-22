@@ -69,7 +69,7 @@ FAST_GATES = ("unit tests",)
 # without rerunning unrelated slow Blender suites.  Every module here must stay
 # pure Python and deterministic (no Blender, browser, or timing thresholds).
 GEOMETRY_UNIT_TESTS = (
-    "tests.test_geometry_math",
+    "tests.test_geometry_math", "tests.test_geometry_clearance",
     "tests.test_geometry_structure",
     "tests.test_vessel_geometry",
     "tests.test_vessel_rim_generalization",
@@ -93,7 +93,7 @@ GATES = (
                     "tests.test_render_feed", "tests.test_course_lock", "tests.test_geometry_pool",
                     "tests.test_snapshot_rows", "tests.test_cage_motion", "tests.test_cage_surface",
                     "tests.test_intent_mutations", "tests.test_native_calibration",
-                    "tests.test_geometry_math", "tests.test_geometry_structure",
+                    "tests.test_geometry_math", "tests.test_geometry_clearance", "tests.test_geometry_structure",
                     "tests.test_vessel_geometry", "tests.test_vessel_rim_generalization",
                     "tests.test_vessel_stress_generalization",
                     "tests.test_geometry_intent",
@@ -130,6 +130,7 @@ GATES = (
     ("test_folding_stand.py", [sys.executable, "tests/test_folding_stand.py"]),
     ("test_dual_axis_lamp.py", [sys.executable, "tests/test_dual_axis_lamp.py"]),
     ("test_cable_tray.py", [sys.executable, "tests/test_cable_tray.py"]),
+    ("test_paired_support.py", [sys.executable, "tests/test_paired_support.py"]),
     ("test_tshirt_d.py", [sys.executable, "tests/test_tshirt_d.py"]),
     ("test_native_replay.py", [sys.executable, "tests/test_native_replay.py"]),
     ("test_bow_intent.py", [sys.executable, "tests/test_bow_intent.py"]),
@@ -190,7 +191,7 @@ DOMAIN_RULES = (
     ("render-share", ("engine/share.py", "tests/test_share.py"), ("unit tests", "test_share.py")),
     ("render-runtime", (
         "engine/render.py", "engine/film.py", "engine/page.py", "engine/overlay.py"),
-     ("test_docs.py", "test_site_build.py", "unit tests", "test_native_replay.py", "test_course.py", "test_folding_stand.py", "test_dual_axis_lamp.py")),
+     ("test_docs.py", "test_site_build.py", "unit tests", "test_native_replay.py", "test_course.py", "test_folding_stand.py", "test_dual_axis_lamp.py", "test_paired_support.py")),
     ("player-runtime", (
         "engine/viewer.js", "engine/playback.js", "engine/camera.js", "engine/assist.js"),
      ("test_docs.py", "test_site_build.py", "unit tests", "test_course.py", "test_share.py")),
@@ -222,6 +223,10 @@ DOMAIN_RULES = (
      ("test_docs.py", "unit tests", "test_folding_stand.py")),
     ("course-dual-axis-lamp", ("courses/dual-axis-lamp/**", "tests/test_dual_axis_lamp.py"),
      ("test_docs.py", "unit tests", "test_dual_axis_lamp.py")),
+    ("straight-clearance", ("engine/geometry_clearance.py", "tests/test_geometry_clearance.py"),
+     ("unit tests", "test_cable_tray.py", "test_paired_support.py")),
+    ("course-paired-support", ("courses/paired-support/**", "tests/test_paired_support.py"),
+     ("test_docs.py", "unit tests", "test_paired_support.py")),
     ("course-cable-tray", ("courses/cable-tray/**", "tests/test_cable_tray.py"),
      ("test_docs.py", "unit tests", "test_cable_tray.py")),
     ("course-generic", ("courses/**",), ("test_docs.py", "unit tests", "test_course.py")),

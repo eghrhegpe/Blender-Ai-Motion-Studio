@@ -60,6 +60,7 @@
 | [courses/tshirt-b2/REPORT.md](../courses/tshirt-b2/REPORT.md) | 历史快照 | T 恤方案 B2 造型优化（前低后高领、垂袖、`fabric` 材质） |
 | [courses/tshirt-c/REPORT.md](../courses/tshirt-c/REPORT.md) | 历史快照 | T 恤方案 C 建模方法优化与 `PIVOT/BEND/MODAPPLY` 通用原语 |
 | [薄壳理线槽实验](../courses/cable-tray/README.md) | 实验记录 | 毫米级自交单位、薄壳与指定直线净空反例 |
+| [双耳同轴支座实验](../courses/paired-support/README.md) | 实验记录 | 镜像同步与理线槽共享直线圆形净空 |
 | [双轴台灯实验](../courses/dual-axis-lamp/README.md) | 实验记录 | 复合轴中间姿态、局部编辑圆弧与跟练轨道验证 |
 | [折叠支架轴心实验](../courses/folding-stand/README.md) | 实验记录 | 三姿态、原生旋转方向与圆弧跟练的可复现验证（非实体铰链） |
 | [courses/goblet/README.md](../courses/goblet/README.md) | 当前事实源 | 高脚花器 FILL 正式版：35 步薄壳路线、几何意图与探针对照 |

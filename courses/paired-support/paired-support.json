@@ -1,0 +1,283 @@
+{
+  "title": "镜像双耳同轴支座",
+  "number": "18",
+  "subtitle": "一侧圆筒控制网格，镜像同步另一侧",
+  "closing": "中心线通不等于圆截面能通过",
+  "summary": "两段同轴环形支承，检验指定直线圆截面的净空；不包含连接底座或运动机构。",
+  "view": [
+    -35,
+    25
+  ],
+  "hero": [
+    -35,
+    35,
+    30
+  ],
+  "color": [
+    0.32,
+    0.65,
+    0.72
+  ],
+  "material": "satin",
+  "chapters": [
+    {
+      "title": "建立一侧开口圆筒",
+      "prep": "世界原点是镜像中心。编辑模式把圆环转到 YZ 平面，再沿 X 移动；物体原点保持不动。",
+      "result": "一段两端开口的圆筒控制网格。",
+      "steps": [
+        {
+          "cmd": "CIRC",
+          "title": "添加圆环",
+          "object": "Support"
+        },
+        {
+          "cmd": "CRAD 0.009",
+          "title": "圆环半径 9 毫米"
+        },
+        {
+          "cmd": "TAB",
+          "title": "进入编辑模式"
+        },
+        {
+          "cmd": "ALL",
+          "title": "选中所有圆环顶点"
+        },
+        {
+          "cmd": "R Y 90",
+          "title": "转到 YZ 平面"
+        },
+        {
+          "cmd": "G X 0.020",
+          "title": "把圆环移到 X 正侧 20 毫米"
+        },
+        {
+          "cmd": "E X 0.008",
+          "title": "沿轴挤出 8 毫米"
+        },
+        {
+          "cmd": "CLEAR",
+          "title": "两端保持开口"
+        },
+        {
+          "cmd": "EXIT",
+          "title": "回到物体模式"
+        }
+      ]
+    },
+    {
+      "title": "封厚度，不封孔",
+      "prep": "居中实体化厚度 2 毫米，内孔半径约 8 毫米；多边形的最窄处在两点之间。",
+      "result": "闭合环形实体，孔内没有封盖。",
+      "expect": {
+        "Support": {
+          "size": [
+            0.008,
+            0.02,
+            0.02
+          ],
+          "center": [
+            0.024,
+            0,
+            0
+          ],
+          "tol": 6e-05,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "self_intersections": 0
+          },
+          "modifiers": [
+            "SOLIDIFY"
+          ],
+          "rays": [
+            {
+              "name": "轴心贯通",
+              "from": [
+                -0.04,
+                0,
+                0
+              ],
+              "dir": [
+                1,
+                0,
+                0
+              ],
+              "hits": [],
+              "tol": 6e-05
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "cmd": "SOLID 0.002 0",
+          "title": "居中加厚 2 毫米",
+          "hints": [
+            "打开添加修改器",
+            "展开生成分类",
+            "厚度 0.002 米；偏移 0；封边"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "镜像成对同步",
+      "prep": "镜像只沿物体局部 X，原点仍在两段中间；不复制第二套顶点。",
+      "result": "双耳由一套控制网格派生，两个孔同轴。",
+      "expect": {
+        "Support": {
+          "size": [
+            0.056,
+            0.02,
+            0.02
+          ],
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "tol": 6e-05,
+          "topology": {
+            "components": 2,
+            "boundaries": 0,
+            "euler": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "self_intersections": 0
+          },
+          "modifiers": [
+            "SOLIDIFY",
+            "MIRROR"
+          ],
+          "rays": [
+            {
+              "name": "轴心贯通",
+              "from": [
+                -0.04,
+                0,
+                0
+              ],
+              "dir": [
+                1,
+                0,
+                0
+              ],
+              "hits": [],
+              "tol": 6e-05
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "cmd": "MIRROR",
+          "title": "沿 X 镜像另一侧"
+        },
+        {
+          "cmd": "TOP",
+          "title": "俯视体验两耳间距",
+          "view": [
+            0,
+            90
+          ]
+        },
+        {
+          "cmd": "FRONT",
+          "title": "正视检查轴向间距",
+          "view": [
+            0,
+            0
+          ],
+          "hints": [
+            "正视检查间距；小键盘3沿 X 查看孔口"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "修改一耳，两耳同步",
+      "prep": "TAB 后全选源圆筒，在 YZ 平面放大 10%；X 轴位置与厚度方向不变。",
+      "result": "两孔同时变宽。中心射线之外，还要验证有宽度的圆截面能通过。",
+      "expect": {
+        "Support": {
+          "size": [
+            0.056,
+            0.0218,
+            0.0218
+          ],
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "tol": 6e-05,
+          "topology": {
+            "components": 2,
+            "boundaries": 0,
+            "euler": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "self_intersections": 0
+          },
+          "modifiers": [
+            "SOLIDIFY",
+            "MIRROR"
+          ],
+          "rays": [
+            {
+              "name": "轴心贯通",
+              "from": [
+                -0.04,
+                0,
+                0
+              ],
+              "dir": [
+                1,
+                0,
+                0
+              ],
+              "hits": [],
+              "tol": 6e-05
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "cmd": "TAB",
+          "title": "只编辑源网格",
+          "view": [
+            -35,
+            25
+          ]
+        },
+        {
+          "cmd": "ALL",
+          "title": "选择源圆筒全部顶点"
+        },
+        {
+          "cmd": "S YZ 1.1",
+          "title": "径向放大 10%"
+        },
+        {
+          "cmd": "EXIT",
+          "title": "确认镜像端同步变宽"
+        },
+        {
+          "cmd": "WIRE",
+          "title": "单侧编辑网格与镜像结果",
+          "view": [
+            -35,
+            25
+          ],
+          "hints": [
+            "控制网格只包含编辑源，镜像和实体化为求值结果"
+          ]
+        }
+      ]
+    }
+  ]
+}

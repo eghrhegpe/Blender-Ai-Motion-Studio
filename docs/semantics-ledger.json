@@ -21,6 +21,7 @@
         "goblet",
         "goblet_cavity",
         "lamp",
+        "paired-support",
         "shelf",
         "tshirt-b",
         "tshirt-b2",
@@ -40,6 +41,7 @@
         "goblet",
         "goblet_cavity",
         "lamp",
+        "paired-support",
         "shelf",
         "tshirt-b",
         "tshirt-b2",
@@ -81,6 +83,7 @@
         "cable-tray",
         "goblet",
         "lamp",
+        "paired-support",
         "tshirt-d"
       ]
     },
@@ -92,7 +95,8 @@
         "cable-tray",
         "goblet",
         "goblet_cavity",
-        "lamp"
+        "lamp",
+        "paired-support"
       ]
     },
     {
@@ -106,6 +110,7 @@
         "goblet",
         "goblet_cavity",
         "lamp",
+        "paired-support",
         "shelf",
         "tshirt-b",
         "tshirt-b2",
@@ -122,6 +127,7 @@
         "goblet",
         "goblet_cavity",
         "lamp",
+        "paired-support",
         "tshirt-b",
         "tshirt-d"
       ]
@@ -758,6 +764,57 @@
       }
     },
     {
+      "id": "paired-support",
+      "title": "镜像双耳同轴支座",
+      "steps": 18,
+      "chapters": 4,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "modifier_stack": [
+          "lesson"
+        ],
+        "ray_section": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ],
+        "self_intersection": [
+          "lesson"
+        ]
+      },
+      "missing": [
+        "symmetry",
+        "profile",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "modifier_stack",
+          "placement",
+          "ray_section",
+          "self_intersection",
+          "topology"
+        ],
+        "step": [],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
       "id": "shelf",
       "title": "三层开放书架",
       "steps": 31,
@@ -1068,7 +1125,7 @@
     }
   ],
   "summary": {
-    "courses": 17,
+    "courses": 18,
     "semantics": 15,
     "shared_semantics": [
       "envelope",
@@ -1116,6 +1173,7 @@
         "goblet",
         "goblet_cavity",
         "lamp",
+        "paired-support",
         "shelf",
         "tshirt-b",
         "tshirt-b2",
@@ -1149,7 +1207,7 @@
       ]
     },
     "layer_coverage": {
-      "lesson": 12,
+      "lesson": 13,
       "step": 10,
       "judgment": 2,
       "structure": 3,

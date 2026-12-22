@@ -6,7 +6,6 @@ cable routing, bending, physical fit tolerances or manufacturing safety.
 import argparse
 import copy
 import json
-import math
 import subprocess
 import sys
 from pathlib import Path
@@ -16,6 +15,7 @@ import numpy as np
 from test_folding_stand import ROOT, blender_command, world_vertices
 sys.path.insert(0,str(ROOT/'engine'))
 from topology_math import self_intersections
+from geometry_clearance import straight_clearance
 
 COURSE=ROOT/'courses/cable-tray/cable-tray.json'
 CENTER=(0.,.0055)
@@ -23,39 +23,14 @@ MIN_RADIUS=.004
 CABLE_RADIUS=.003
 
 
-def cross2(a,b):
-    return a[0]*b[1]-a[1]*b[0]
-
-
-def radial_distance(triangle):
-    """Distance from origin to a filled projected triangle, including line/point."""
-    a,b,c=triangle
-    edges=[(a,b),(b,c),(c,a)]
-    signs=[cross2(q-p,-p) for p,q in edges]
-    if abs(cross2(b-a,c-a))>1e-14 and (min(signs)>=-1e-14 or max(signs)<=1e-14):
-        return 0.
-    d=math.inf
-    for p,q in edges:
-        v=q-p
-        vv=float(v@v)
-        t=min(1.,max(0.,float(-p@v)/vv)) if vv else 0.
-        d=min(d,float(np.linalg.norm(p+t*v)))
-    return d
-
-
 def linear_clearance(snapshot,wire,center=CENTER):
-    """Y-travel −.12..+.12 m outside the scene: projected XZ gives exact radial min."""
+    """Measure the specified Y route with the shared exterior-plane kernel."""
     geometry=world_vertices(snapshot,wire)
-    distances=[]
-    for key,*_,name in snapshot:
-        xyz=np.asarray(geometry[name])
-        ts=np.array(wire[key][2],dtype=int)[:,:3]
-        assert len(ts),name
-        assert (np.abs(xyz[:,1])<.12).all(),f'{name}: path endpoints must be exterior'
-        projected=xyz[:,[0,2]]-center
-        distances.extend((radial_distance(t),name) for t in projected[ts])
-    assert distances
-    return min(distances)
+    meshes=[(name,geometry[name],np.asarray(wire[key][2])[:,:3])
+            for key,*_,name in snapshot]
+    radius,owner,_=straight_clearance(meshes,(center[0],-.12,center[1]),
+                                      (center[0],.12,center[1]))
+    return radius,owner
 
 
 def step(cmd,**kw):
