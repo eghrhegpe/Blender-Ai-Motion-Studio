@@ -13,8 +13,9 @@ axial rim compensation.  Only the radial control-ring update law differs:
                        Acceptance forbids worsening RMS/P95 (no local overfit trade).
   C  global_fit      : damped Broyden sensitivity matrix + trust-region (0.012 m)
                        regularised least-squares over the full dense error curve;
-                       rejects trust-region steps that worsen the L2 objective and rolls
-                       back to the best radii/residual state.
+                       rejects trust-region steps that worsen the L2 objective, rolls
+                       back to the best radii/residual state, and halves a step-scale
+                       factor on consecutive rejection (line-search backtracking).
 
 Every round records: max radial error, RMS, P95 radial error, rim-height error,
 key-height error, curvature error (finite-difference proxy, advisory), control-ring
@@ -71,16 +72,24 @@ def initial_rings(surface):
     """Shared initial control-ring staging for all methods.
 
     Adaptive chord sampling plus one generic bottom support ring
-    (base_z + 0.05) when it is missing.  Subdivision smooths the open/tiny
-    bottom cap strongly; without a support ring the silhouette contracts over
-    the first 5 cm regardless of the feedback law.  This is a generic boundary
-    loop, not a per-shape parameter.
+    (base_z + 0.05).  Subdivision smooths the open/tiny bottom cap strongly;
+    without a support ring the silhouette contracts over the first 5 cm
+    regardless of the feedback law.  If an adaptive ring sits within 2 cm of
+    the support height, snap that ring there instead of adding a 1 cm duplicate
+    loop (thin bands destabilise subdivision response).  Generic boundary loop,
+    not a per-shape parameter.
     """
     rings = list(li.adaptive_rings(surface, chord_tol=RING_CHORD_TOL))
     support = round(surface.base_z + 0.05, 2)
-    if (surface.base_z + 0.02 <= support <= surface.top - 0.05
-            and all(abs(support - z) >= 0.015 for z in rings)):
-        rings = sorted(set(rings + [support]))
+    if surface.base_z + 0.02 <= support <= surface.top - 0.05:
+        if any(abs(support - z) < 0.02 for z in rings):
+            # Snap a nearby adaptive ring to the support height instead of leaving a
+            # thin 1-2 cm band next to the base cap (which destabilises subdivision).
+            if all(abs(support - z) >= 0.005 for z in rings):
+                rings = [z for z in rings if abs(support - z) >= 0.02] + [support]
+        else:
+            rings.append(support)
+        rings = sorted(set(round(z, 2) for z in rings))
     return rings
 
 
@@ -215,6 +224,7 @@ class FeedbackState:
         self.J_base_measured = None
         self.trial_dr = None
         self.trust = 0.012
+        self.c_scale = 1.0
         self.prev_residuals = None
         self.move_total_l1 = 0.0
         self.move_total_linf = 0.0
@@ -293,8 +303,10 @@ class FeedbackState:
                     self.J_base_radii = list(self.ring_radii)
                     self.J_base_measured = measured_vec.copy()
                     self.trust = min(0.02, self.trust * 1.15)
+                    self.c_scale = 1.0
                 else:
                     self.trust = max(0.003, self.trust * 0.5)
+                    self.c_scale = max(0.125, self.c_scale * 0.5)
             JTJ = self.J.T @ self.J
             reg_r = 5e-4 * np.eye(n)
             if n >= 2:
@@ -308,6 +320,7 @@ class FeedbackState:
             A = JTJ + reg_r + reg_s
             b = self.J.T @ self.best_e
             dr = np.linalg.solve(A, b)
+            dr = dr * self.c_scale
             peak = float(np.max(np.abs(dr))) if len(dr) else 0.0
             if peak > self.trust:
                 dr = dr * (self.trust / peak)
@@ -539,6 +552,7 @@ def assemble_evidence(raw_path, probe_paths, out_path):
             "ring_staging": {
                 "chord_tol": RING_CHORD_TOL,
                 "base_support_offset": 0.05,
+                "base_support_rule": "exact base_z+0.05; snap nearby adaptive ring within 0.02 m",
                 "insertion": "disabled for all methods (fixed ring topology)",
                 "ring_counts": {shape: next(c["ring_count"] for k, c in cases.items() if c["shape"] == shape)
                                 for shape in ("hourglass_vase", "trumpet_lamp", "drum_vessel")},
@@ -550,7 +564,7 @@ def assemble_evidence(raw_path, probe_paths, out_path):
             "methods": {
                 "A": "per-ring local residual, relaxation 0.85, fixed topology",
                 "B": "adaptive global damping with best-state rollback; RMS/P95 no-harm acceptance",
-                "C": "damped Broyden Gauss-Newton global least squares, trust-region + regularisation",
+                "C": "damped Broyden Gauss-Newton global least squares, trust-region + regularisation + step-scale backtracking on rejection",
             },
             "normalization": "budget_score = 2*max/limit + 3*rms/limit + 2*p95/limit (used for best-iteration & method B acceptance)",
         },

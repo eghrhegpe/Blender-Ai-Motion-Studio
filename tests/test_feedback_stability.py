@@ -136,6 +136,37 @@ def pure_tests():
     a_move = sum(cases[f"A:{s}"]["totals"]["ring_movement_l1"] for s in SHAPES)
     assert c_move < a_move, (c_move, a_move)
 
+    # Round-6 new blind shapes (one new intent per existing feature family) under C.
+    blind = read_json(VARIANTS / "blind_round6_evidence.json")
+    blind_cases = blind["cases"]
+    assert set(blind_cases) == {"blind_upper_waist", "blind_bottom_flare", "blind_short_bulge"}
+    assert blind["meta"]["post_blind_generic_fix"]["honesty"].startswith("not one-shot blind")
+    assert "2/3" in blind["meta"]["post_blind_generic_fix"]["honesty"]
+    initial_fail = blind["initial_failure"]["blind_bottom_flare"]
+    assert initial_fail["budget_met"] is False and initial_fail["stop_reason"] == "oscillation_detected"
+    assert initial_fail["final_metrics"]["radial_max"] > budget["radial_max"]
+    for name, case in blind_cases.items():
+        intent = read_json(LATHE / f"intent_{name}.json")
+        shape = intent["shape"]
+        assert intent["group"] == "blind" and shape["segments"] == 32
+        assert len(shape["features"]) == 1
+        assert not ({"sampling", "config", "rings", "ring_z", "steps", "cmd"} & set(intent))
+        assert case["budget_met"] is True and case["stop_reason"] == "converged"
+        fm = case["final_metrics"]
+        assert fm["radial_max"] <= budget["radial_max"], (name, fm)
+        assert fm["radial_rms"] <= budget["radial_rms"], (name, fm)
+        assert fm["radial_p95"] <= budget["radial_p95"], (name, fm)
+        assert fm["rim_height"] <= budget["rim_height"], (name, fm)
+        assert fm["key_height"] <= budget["key_height"], (name, fm)
+        assert case["verified"]["geometry_check"] == "OK", name
+        assert case["rounds"] == len(case["history"]) and case["rounds"] <= 3
+        assert round(shape["base_z"] + 0.05, 2) in [round(z, 2) for z in case["ring_z_final"]], name
+        for h in case["history"]:
+            assert len(h["radial_error_curve"]) >= 20
+            assert {"radial_max", "radial_rms", "radial_p95", "rim_height", "key_height"} <= set(h["metrics"])
+    assert len({c["ring_count"] for c in blind_cases.values()}) == 3
+    blind_total_rounds = sum(c["rounds"] for c in blind_cases.values())
+
     # Unreachable target probe: C knows when to stop; A does not.
     probes = doc["probes"]
     pa = probes["A:drum_vessel"]
@@ -156,7 +187,8 @@ def pure_tests():
     print("pure feedback tests: OK (" +
           ", ".join(f"{m}:{total_rounds[m]} rounds" for m in METHODS) +
           f"; C all 3 converged; B drum OK / hourglass stalled@{b_hour['rounds']}; "
-          f"A drum oscillated {a_drum['rounds']} rounds; probe C stopped@{pc['rounds']} vs A {pa['rounds']})")
+          f"A drum oscillated {a_drum['rounds']} rounds; probe C stopped@{pc['rounds']} vs A {pa['rounds']}; "
+          f"blind-6 3/3 in {blind_total_rounds} rounds after generic support-snap fix)")
 
 
 def blender_tests():

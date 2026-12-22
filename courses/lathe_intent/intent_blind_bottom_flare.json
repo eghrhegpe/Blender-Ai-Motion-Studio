@@ -1,0 +1,23 @@
+{
+  "name": "blind_bottom_flare",
+  "group": "blind",
+  "split_note": "第六轮盲测：未查看轮廓结果，直接运行统一C全局拟合反馈；不修改全局采样/反馈参数",
+  "title": "底扩喇叭台灯",
+  "object": "底扩喇叭台灯",
+  "number": "14",
+  "subtitle": "单调外扩与底部陡扩",
+  "closing": "底端陡扩 · 固定环拓扑闭环",
+  "summary": "只声明底部更陡的单调外扩意图，由自适应采样与C全局拟合自行推导环位与半径修正",
+  "symmetry": "rotational",
+  "shape": {
+    "height": 1.00,
+    "base_z": 0.02,
+    "base_radius": 0.18,
+    "top_radius": 0.44,
+    "wall": 0.02,
+    "segments": 32,
+    "features": [
+      {"type": "flare", "skew": "bottom"}
+    ]
+  }
+}

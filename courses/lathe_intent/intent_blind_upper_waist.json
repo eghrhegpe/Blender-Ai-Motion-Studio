@@ -1,0 +1,23 @@
+{
+  "name": "blind_upper_waist",
+  "group": "blind",
+  "split_note": "第六轮盲测：未查看轮廓结果，直接运行统一C全局拟合反馈；不修改全局采样/反馈参数",
+  "title": "高位收腰长瓶",
+  "object": "高位收腰长瓶",
+  "number": "13",
+  "subtitle": "高位软腰与强收缩",
+  "closing": "强收腰上移 · 固定环拓扑闭环",
+  "summary": "只声明高位软腰强收缩意图，由自适应采样与C全局拟合自行推导环位与半径修正",
+  "symmetry": "rotational",
+  "shape": {
+    "height": 1.35,
+    "base_z": 0.02,
+    "base_radius": 0.24,
+    "top_radius": 0.28,
+    "wall": 0.02,
+    "segments": 32,
+    "features": [
+      {"type": "waist", "position": "upper", "width": "soft", "pinch": 0.70}
+    ]
+  }
+}
