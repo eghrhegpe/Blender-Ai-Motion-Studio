@@ -341,9 +341,10 @@ def render_markdown(report):
         "## 复现命令",
         "",
         "```bash",
-        "python3 scripts/zero_rule_experiment.py --write",
+        "python3 scripts/zero_rule_experiment.py --base-root /tmp/zero_base --write",
+        "python3 scripts/zero_rule_stress.py --base-root /tmp/zero_base --write",
         "python3 scripts/zero_rule_shadow.py --output-dir courses/chair/output/chair",
-        "python3 -m unittest tests.test_vessel_evidence_core tests.test_zero_rule_l1 tests.test_zero_rule_l2",
+        "python3 -m unittest tests.test_vessel_evidence_core tests.test_zero_rule_l1 tests.test_zero_rule_l2 tests.test_zero_rule_stress",
         "```",
         "",
         "## 结论与边界",
@@ -351,6 +352,7 @@ def render_markdown(report):
         "- 本实验只证明在这 3 门零声明课程与新盲测集上，影子建议可自动覆盖承载面、支撑、接触、接地、局部厚度和基础健康关系；不等于对任意建模场景的通用正确性证明。",
         "- 合法变体误报为 0 是冻结样本上的结果；真实教学中的风格变化更复杂，后续应继续扩大合法变体集。",
         "- 自动语义仍为影子模式，不升级为生产阻断；需要更多跨课程样本和人工审阅后再决定是否晋升契约。",
+        "- 几何/表示不变性与反事实连续性压力实验见 [docs/zero-rule-stress.md](zero-rule-stress.md)；接触判定已升级为精确三角面距离，局部厚度改为 PCA 主轴外接框比值，单模型耗时上升至约 9 ms（仍远低于教学交互阈值）。",
         "",
     ]
     return "\n".join(lines)

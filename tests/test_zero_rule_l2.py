@@ -5,12 +5,15 @@ from engine import zero_rule_l2 as l2
 
 def metric(label, lo, hi, horizontal_plate=False):
     size = [hi[k] - lo[k] for k in range(3)]
-    max_dim, min_dim = max(size), min(size)
     return {
         "label": label, "vertices": 8, "finite": True, "lo": lo, "hi": hi, "size": size,
-        "max_dim": max_dim, "min_dim": min_dim, "aspect": min_dim / max_dim if max_dim else 0,
+        "max_dim": max(size), "min_dim": min(size), "aspect": 0.05,
         "volume": size[0] * size[1] * size[2] if all(x > 0 for x in size) else 0,
-        "horizontal_plate": horizontal_plate, "horizontal_area": size[0] * size[1],
+        "height_lo": lo[2], "height_hi": hi[2], "up_extent": size[2],
+        "horizontal_span": max(size[0], size[1]),
+        "horizontal_plate": horizontal_plate,
+        "horizontal_area": max(size[0], size[1]) ** 2,
+        "max_span": (size[0] ** 2 + size[1] ** 2 + size[2] ** 2) ** 0.5,
     }
 
 
@@ -44,6 +47,8 @@ class ZeroRuleL2Tests(unittest.TestCase):
         ms = chair_metrics()
         ms[0]["lo"][2] += 0.08
         ms[0]["hi"][2] += 0.08
+        ms[0]["height_lo"] += 0.08
+        ms[0]["height_hi"] += 0.08
         s = {x["code"]: x for x in l2.analyze_l2(ms)["suggestions"]}
         self.assertFalse(s["part_connection"]["ok"])
         self.assertEqual(len(s["part_connection"]["evidence"]["disconnected_supports"]), 2)
@@ -53,6 +58,9 @@ class ZeroRuleL2Tests(unittest.TestCase):
         for m in ms:
             m["lo"] = [x * 0.9 for x in m["lo"]]
             m["hi"] = [x * 0.9 for x in m["hi"]]
+            m["height_lo"] *= 0.9
+            m["height_hi"] *= 0.9
+            m["max_span"] *= 0.9
         s = {x["code"]: x for x in l2.analyze_l2(ms)["suggestions"]}
         self.assertTrue(s["support_structure"]["ok"])
         self.assertTrue(s["part_connection"]["ok"])

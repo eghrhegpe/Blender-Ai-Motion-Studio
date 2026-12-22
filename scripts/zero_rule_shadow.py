@@ -47,31 +47,33 @@ def load_output_parts(output_dir):
     return parts
 
 
-def analyze_parts(parts):
+def analyze_parts(parts, up=(0.0, 0.0, 1.0)):
     """Run the name-free analyzer on parts (object names are not passed through)."""
     anonymous = [{"vertices": p["vertices"], "triangles": p["triangles"]} for p in parts]
     t0 = time.perf_counter()
-    l1 = zl1.analyze_l1(anonymous)
-    l2 = zl2.analyze_l2(l1["metrics"])
+    l1 = zl1.analyze_l1(anonymous, up=up)
+    l2 = zl2.analyze_l2(l1["metrics"], parts=anonymous)
     return {
         "schema": 1, "mode": "shadow", "blocking": False,
-        "parts": len(parts),
+        "parts": len(parts), "up": list(up),
         "suggestions": l1["suggestions"] + l2["suggestions"],
         "metrics": l1["metrics"],
         "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 4),
     }
 
 
-def analyze_output_dir(output_dir):
-    return analyze_parts(load_output_parts(output_dir))
+def analyze_output_dir(output_dir, up=(0.0, 0.0, 1.0)):
+    return analyze_parts(load_output_parts(output_dir), up=up)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--output-dir", action="append", required=True)
     ap.add_argument("--json", help="optional output path for the full result")
+    ap.add_argument("--up", nargs=3, type=float, default=(0.0, 0.0, 1.0),
+                    help="world up/gravity direction (default 0 0 1)")
     args = ap.parse_args()
-    results = [analyze_output_dir(d) for d in args.output_dir]
+    results = [analyze_output_dir(d, tuple(args.up)) for d in args.output_dir]
     payload = results[0] if len(results) == 1 else results
     text = json.dumps(payload, ensure_ascii=False, indent=1)
     if args.json:

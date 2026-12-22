@@ -108,8 +108,8 @@
       "forbidden_tokens_found": []
     },
     "runtime_ms_per_model": {
-      "mean": 0.3093,
-      "max": 0.4456,
+      "mean": 9.4482,
+      "max": 15.5794,
       "models": 15
     }
   },
@@ -170,7 +170,12 @@
           ],
           "evidence": {
             "parts": 6,
-            "bad_parts": []
+            "bad_parts": [],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
           },
           "parts": ""
         },
@@ -181,13 +186,15 @@
           "ok": true,
           "confidence": 0.78,
           "uncertainty": [
-            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+            "PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"
           ],
           "evidence": {
             "thin_parts": [],
             "min_aspect": 0.1,
             "min_aspect_part": "part_1",
             "threshold": 0.02,
+            "margin_ratio": 5.0,
+            "risk_score": 0.0,
             "parts": [
               {
                 "part": "part_1",
@@ -196,6 +203,15 @@
                   2.0,
                   2.0,
                   0.2
+                ]
+              },
+              {
+                "part": "part_6",
+                "aspect": 0.11111,
+                "size": [
+                  1.8,
+                  0.5462,
+                  1.394728
                 ]
               }
             ]
@@ -209,13 +225,13 @@
           "ok": true,
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
           ],
           "evidence": {
             "candidates": [
               {
                 "part": "part_1",
-                "area": 4.0,
+                "area": 8.0,
                 "thickness": 0.2,
                 "top_z": 1.2
               }
@@ -232,10 +248,13 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_1",
+            "bearing_group": [
+              "part_1"
+            ],
             "ground_z": -0.0,
             "ground_tolerance": 0.050854,
             "supports": [
@@ -270,7 +289,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support box bottoms only; does not inspect local foot faces"
+            "checks support height extents only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": -0.0,
@@ -290,41 +309,61 @@
           "mode": "shadow",
           "blocking": false,
           "ok": true,
-          "confidence": 0.8,
+          "confidence": 0.84,
           "uncertainty": [
-            "AABB distance only; oblique/curved contact and internal joints are approximated"
+            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
           ],
           "evidence": {
             "bearing": "part_1",
-            "contact_tolerance": 0.025427,
+            "bearing_group": [
+              "part_1"
+            ],
+            "contact_tolerance": 0.028415,
             "gaps": [
               {
                 "support": "part_2",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_3",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_4",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_5",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               }
             ],
-            "disconnected_supports": []
+            "disconnected_supports": [],
+            "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 0.3168,
+      "elapsed_ms": 13.492,
       "false_positive": false
     },
     {
@@ -354,7 +393,12 @@
           ],
           "evidence": {
             "parts": 8,
-            "bad_parts": []
+            "bad_parts": [],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
           },
           "parts": ""
         },
@@ -365,13 +409,15 @@
           "ok": true,
           "confidence": 0.78,
           "uncertainty": [
-            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+            "PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"
           ],
           "evidence": {
             "thin_parts": [],
             "min_aspect": 0.025,
             "min_aspect_part": "part_8",
             "threshold": 0.02,
+            "margin_ratio": 1.25,
+            "risk_score": 0.0,
             "parts": [
               {
                 "part": "part_5",
@@ -420,13 +466,13 @@
           "ok": true,
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
           ],
           "evidence": {
             "candidates": [
               {
                 "part": "part_8",
-                "area": 1.216,
+                "area": 3.1376,
                 "thickness": 0.04,
                 "top_z": 0.76
               }
@@ -443,10 +489,13 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_8",
+            "bearing_group": [
+              "part_8"
+            ],
             "ground_z": 0.0,
             "ground_tolerance": 0.0152,
             "supports": [
@@ -476,7 +525,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support box bottoms only; does not inspect local foot faces"
+            "checks support height extents only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
@@ -495,36 +544,52 @@
           "mode": "shadow",
           "blocking": false,
           "ok": true,
-          "confidence": 0.8,
+          "confidence": 0.84,
           "uncertainty": [
-            "AABB distance only; oblique/curved contact and internal joints are approximated"
+            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
           ],
           "evidence": {
             "bearing": "part_8",
-            "contact_tolerance": 0.016,
+            "bearing_group": [
+              "part_8"
+            ],
+            "contact_tolerance": 0.017723,
             "gaps": [
               {
                 "support": "part_1",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_8",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_5",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_8",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_6",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_8",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               }
             ],
-            "disconnected_supports": []
+            "disconnected_supports": [],
+            "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 0.4021,
+      "elapsed_ms": 9.7694,
       "false_positive": false
     },
     {
@@ -552,7 +617,12 @@
           ],
           "evidence": {
             "parts": 4,
-            "bad_parts": []
+            "bad_parts": [],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
           },
           "parts": ""
         },
@@ -563,13 +633,15 @@
           "ok": true,
           "confidence": 0.78,
           "uncertainty": [
-            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+            "PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"
           ],
           "evidence": {
             "thin_parts": [],
             "min_aspect": 0.08333,
             "min_aspect_part": "part_4",
             "threshold": 0.02,
+            "margin_ratio": 4.16666,
+            "risk_score": 0.0,
             "parts": [
               {
                 "part": "part_4",
@@ -591,13 +663,13 @@
           "ok": true,
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
           ],
           "evidence": {
             "candidates": [
               {
                 "part": "part_4",
-                "area": 0.2112,
+                "area": 0.424,
                 "thickness": 0.04,
                 "top_z": 0.54
               }
@@ -614,10 +686,13 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_4",
+            "bearing_group": [
+              "part_4"
+            ],
             "ground_z": 0.0,
             "ground_tolerance": 0.0108,
             "supports": [
@@ -637,7 +712,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support box bottoms only; does not inspect local foot faces"
+            "checks support height extents only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
@@ -654,26 +729,34 @@
           "mode": "shadow",
           "blocking": false,
           "ok": true,
-          "confidence": 0.8,
+          "confidence": 0.84,
           "uncertainty": [
-            "AABB distance only; oblique/curved contact and internal joints are approximated"
+            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
           ],
           "evidence": {
             "bearing": "part_4",
-            "contact_tolerance": 0.00605,
+            "bearing_group": [
+              "part_4"
+            ],
+            "contact_tolerance": 0.007847,
             "gaps": [
               {
                 "support": "part_1",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_4",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               }
             ],
-            "disconnected_supports": []
+            "disconnected_supports": [],
+            "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 0.268,
+      "elapsed_ms": 3.1634,
       "false_positive": false
     }
   ],
@@ -712,7 +795,12 @@
           ],
           "evidence": {
             "parts": 6,
-            "bad_parts": []
+            "bad_parts": [],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
           },
           "parts": ""
         },
@@ -723,13 +811,15 @@
           "ok": true,
           "confidence": 0.78,
           "uncertainty": [
-            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+            "PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"
           ],
           "evidence": {
             "thin_parts": [],
             "min_aspect": 0.09434,
             "min_aspect_part": "part_1",
             "threshold": 0.02,
+            "margin_ratio": 4.71698,
+            "risk_score": 0.0,
             "parts": [
               {
                 "part": "part_1",
@@ -738,6 +828,15 @@
                   2.12,
                   2.12,
                   0.2
+                ]
+              },
+              {
+                "part": "part_6",
+                "aspect": 0.11111,
+                "size": [
+                  1.8,
+                  0.5462,
+                  1.394728
                 ]
               }
             ]
@@ -751,13 +850,13 @@
           "ok": true,
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
           ],
           "evidence": {
             "candidates": [
               {
                 "part": "part_1",
-                "area": 4.4944,
+                "area": 8.9888,
                 "thickness": 0.2,
                 "top_z": 1.2
               }
@@ -774,10 +873,13 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_1",
+            "bearing_group": [
+              "part_1"
+            ],
             "ground_z": -0.0,
             "ground_tolerance": 0.050854,
             "supports": [
@@ -812,7 +914,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support box bottoms only; does not inspect local foot faces"
+            "checks support height extents only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": -0.0,
@@ -832,41 +934,61 @@
           "mode": "shadow",
           "blocking": false,
           "ok": true,
-          "confidence": 0.8,
+          "confidence": 0.84,
           "uncertainty": [
-            "AABB distance only; oblique/curved contact and internal joints are approximated"
+            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
           ],
           "evidence": {
             "bearing": "part_1",
-            "contact_tolerance": 0.025427,
+            "bearing_group": [
+              "part_1"
+            ],
+            "contact_tolerance": 0.030105,
             "gaps": [
               {
                 "support": "part_2",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_3",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_4",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_5",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               }
             ],
-            "disconnected_supports": []
+            "disconnected_supports": [],
+            "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 0.2247,
+      "elapsed_ms": 15.2978,
       "false_positive": false
     },
     {
@@ -902,7 +1024,12 @@
           ],
           "evidence": {
             "parts": 6,
-            "bad_parts": []
+            "bad_parts": [],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
           },
           "parts": ""
         },
@@ -913,13 +1040,15 @@
           "ok": true,
           "confidence": 0.78,
           "uncertainty": [
-            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+            "PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"
           ],
           "evidence": {
             "thin_parts": [],
             "min_aspect": 0.1,
             "min_aspect_part": "part_1",
             "threshold": 0.02,
+            "margin_ratio": 5.0,
+            "risk_score": 0.0,
             "parts": [
               {
                 "part": "part_1",
@@ -928,6 +1057,15 @@
                   1.8,
                   1.8,
                   0.18
+                ]
+              },
+              {
+                "part": "part_6",
+                "aspect": 0.11111,
+                "size": [
+                  1.62,
+                  0.49158,
+                  1.255255
                 ]
               }
             ]
@@ -941,13 +1079,13 @@
           "ok": true,
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
           ],
           "evidence": {
             "candidates": [
               {
                 "part": "part_1",
-                "area": 3.24,
+                "area": 6.48,
                 "thickness": 0.18,
                 "top_z": 1.08
               }
@@ -964,10 +1102,13 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_1",
+            "bearing_group": [
+              "part_1"
+            ],
             "ground_z": -0.0,
             "ground_tolerance": 0.045769,
             "supports": [
@@ -1002,7 +1143,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support box bottoms only; does not inspect local foot faces"
+            "checks support height extents only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": -0.0,
@@ -1022,41 +1163,61 @@
           "mode": "shadow",
           "blocking": false,
           "ok": true,
-          "confidence": 0.8,
+          "confidence": 0.84,
           "uncertainty": [
-            "AABB distance only; oblique/curved contact and internal joints are approximated"
+            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
           ],
           "evidence": {
             "bearing": "part_1",
-            "contact_tolerance": 0.022884,
+            "bearing_group": [
+              "part_1"
+            ],
+            "contact_tolerance": 0.025574,
             "gaps": [
               {
                 "support": "part_2",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_3",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_4",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_5",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               }
             ],
-            "disconnected_supports": []
+            "disconnected_supports": [],
+            "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 0.2687,
+      "elapsed_ms": 13.1861,
       "false_positive": false
     },
     {
@@ -1092,7 +1253,12 @@
           ],
           "evidence": {
             "parts": 8,
-            "bad_parts": []
+            "bad_parts": [],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
           },
           "parts": ""
         },
@@ -1103,13 +1269,15 @@
           "ok": true,
           "confidence": 0.78,
           "uncertainty": [
-            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+            "PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"
           ],
           "evidence": {
             "thin_parts": [],
             "min_aspect": 0.02358,
             "min_aspect_part": "part_8",
             "threshold": 0.02,
+            "margin_ratio": 1.17924,
+            "risk_score": 0.0,
             "parts": [
               {
                 "part": "part_5",
@@ -1158,13 +1326,13 @@
           "ok": true,
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
           ],
           "evidence": {
             "candidates": [
               {
                 "part": "part_8",
-                "area": 1.3663,
+                "area": 3.5254,
                 "thickness": 0.04,
                 "top_z": 0.76
               }
@@ -1181,10 +1349,13 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_8",
+            "bearing_group": [
+              "part_8"
+            ],
             "ground_z": 0.0,
             "ground_tolerance": 0.0152,
             "supports": [
@@ -1214,7 +1385,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support box bottoms only; does not inspect local foot faces"
+            "checks support height extents only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
@@ -1233,36 +1404,52 @@
           "mode": "shadow",
           "blocking": false,
           "ok": true,
-          "confidence": 0.8,
+          "confidence": 0.84,
           "uncertainty": [
-            "AABB distance only; oblique/curved contact and internal joints are approximated"
+            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
           ],
           "evidence": {
             "bearing": "part_8",
-            "contact_tolerance": 0.01696,
+            "bearing_group": [
+              "part_8"
+            ],
+            "contact_tolerance": 0.018785,
             "gaps": [
               {
                 "support": "part_1",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_8",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_5",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_8",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_6",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_8",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               }
             ],
-            "disconnected_supports": []
+            "disconnected_supports": [],
+            "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 0.427,
+      "elapsed_ms": 10.7281,
       "false_positive": false
     },
     {
@@ -1297,7 +1484,12 @@
           ],
           "evidence": {
             "parts": 8,
-            "bad_parts": []
+            "bad_parts": [],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
           },
           "parts": ""
         },
@@ -1308,13 +1500,15 @@
           "ok": true,
           "confidence": 0.78,
           "uncertainty": [
-            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+            "PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"
           ],
           "evidence": {
             "thin_parts": [],
             "min_aspect": 0.025,
             "min_aspect_part": "part_8",
             "threshold": 0.02,
+            "margin_ratio": 1.25,
+            "risk_score": 0.0,
             "parts": [
               {
                 "part": "part_5",
@@ -1363,13 +1557,13 @@
           "ok": true,
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
           ],
           "evidence": {
             "candidates": [
               {
                 "part": "part_8",
-                "area": 0.985,
+                "area": 2.5415,
                 "thickness": 0.036,
                 "top_z": 0.684
               }
@@ -1386,10 +1580,13 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_8",
+            "bearing_group": [
+              "part_8"
+            ],
             "ground_z": 0.0,
             "ground_tolerance": 0.01368,
             "supports": [
@@ -1419,7 +1616,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support box bottoms only; does not inspect local foot faces"
+            "checks support height extents only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
@@ -1438,36 +1635,52 @@
           "mode": "shadow",
           "blocking": false,
           "ok": true,
-          "confidence": 0.8,
+          "confidence": 0.84,
           "uncertainty": [
-            "AABB distance only; oblique/curved contact and internal joints are approximated"
+            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
           ],
           "evidence": {
             "bearing": "part_8",
-            "contact_tolerance": 0.0144,
+            "bearing_group": [
+              "part_8"
+            ],
+            "contact_tolerance": 0.01595,
             "gaps": [
               {
                 "support": "part_1",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_8",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_5",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_8",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_6",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_8",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               }
             ],
-            "disconnected_supports": []
+            "disconnected_supports": [],
+            "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 0.3913,
+      "elapsed_ms": 9.8129,
       "false_positive": false
     },
     {
@@ -1501,7 +1714,12 @@
           ],
           "evidence": {
             "parts": 4,
-            "bad_parts": []
+            "bad_parts": [],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
           },
           "parts": ""
         },
@@ -1512,13 +1730,15 @@
           "ok": true,
           "confidence": 0.78,
           "uncertainty": [
-            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+            "PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"
           ],
           "evidence": {
             "thin_parts": [],
             "min_aspect": 0.07716,
             "min_aspect_part": "part_4",
             "threshold": 0.02,
+            "margin_ratio": 3.85802,
+            "risk_score": 0.0,
             "parts": [
               {
                 "part": "part_4",
@@ -1540,13 +1760,13 @@
           "ok": true,
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
           ],
           "evidence": {
             "candidates": [
               {
                 "part": "part_4",
-                "area": 0.2463,
+                "area": 0.4946,
                 "thickness": 0.04,
                 "top_z": 0.54
               }
@@ -1563,10 +1783,13 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_4",
+            "bearing_group": [
+              "part_4"
+            ],
             "ground_z": 0.0,
             "ground_tolerance": 0.0108,
             "supports": [
@@ -1586,7 +1809,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support box bottoms only; does not inspect local foot faces"
+            "checks support height extents only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
@@ -1603,26 +1826,34 @@
           "mode": "shadow",
           "blocking": false,
           "ok": true,
-          "confidence": 0.8,
+          "confidence": 0.84,
           "uncertainty": [
-            "AABB distance only; oblique/curved contact and internal joints are approximated"
+            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
           ],
           "evidence": {
             "bearing": "part_4",
-            "contact_tolerance": 0.006226,
+            "bearing_group": [
+              "part_4"
+            ],
+            "contact_tolerance": 0.007847,
             "gaps": [
               {
                 "support": "part_1",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_4",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               }
             ],
-            "disconnected_supports": []
+            "disconnected_supports": [],
+            "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 0.2475,
+      "elapsed_ms": 3.3877,
       "false_positive": false
     },
     {
@@ -1655,7 +1886,12 @@
           ],
           "evidence": {
             "parts": 4,
-            "bad_parts": []
+            "bad_parts": [],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
           },
           "parts": ""
         },
@@ -1666,13 +1902,15 @@
           "ok": true,
           "confidence": 0.78,
           "uncertainty": [
-            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+            "PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"
           ],
           "evidence": {
             "thin_parts": [],
             "min_aspect": 0.08333,
             "min_aspect_part": "part_4",
             "threshold": 0.02,
+            "margin_ratio": 4.16666,
+            "risk_score": 0.0,
             "parts": [
               {
                 "part": "part_4",
@@ -1694,13 +1932,13 @@
           "ok": true,
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
           ],
           "evidence": {
             "candidates": [
               {
                 "part": "part_4",
-                "area": 0.1711,
+                "area": 0.3434,
                 "thickness": 0.036,
                 "top_z": 0.486
               }
@@ -1717,10 +1955,13 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_4",
+            "bearing_group": [
+              "part_4"
+            ],
             "ground_z": 0.0,
             "ground_tolerance": 0.00972,
             "supports": [
@@ -1740,7 +1981,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support box bottoms only; does not inspect local foot faces"
+            "checks support height extents only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
@@ -1757,26 +1998,34 @@
           "mode": "shadow",
           "blocking": false,
           "ok": true,
-          "confidence": 0.8,
+          "confidence": 0.84,
           "uncertainty": [
-            "AABB distance only; oblique/curved contact and internal joints are approximated"
+            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
           ],
           "evidence": {
             "bearing": "part_4",
-            "contact_tolerance": 0.005445,
+            "bearing_group": [
+              "part_4"
+            ],
+            "contact_tolerance": 0.007063,
             "gaps": [
               {
                 "support": "part_1",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_4",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               }
             ],
-            "disconnected_supports": []
+            "disconnected_supports": [],
+            "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 0.2436,
+      "elapsed_ms": 3.0939,
       "false_positive": false
     }
   ],
@@ -1820,7 +2069,12 @@
           ],
           "evidence": {
             "parts": 6,
-            "bad_parts": []
+            "bad_parts": [],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
           },
           "parts": ""
         },
@@ -1831,7 +2085,7 @@
           "ok": false,
           "confidence": 0.78,
           "uncertainty": [
-            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+            "PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"
           ],
           "evidence": {
             "thin_parts": [
@@ -1840,6 +2094,8 @@
             "min_aspect": 0.0075,
             "min_aspect_part": "part_1",
             "threshold": 0.02,
+            "margin_ratio": 0.375,
+            "risk_score": 0.625,
             "parts": [
               {
                 "part": "part_1",
@@ -1848,6 +2104,15 @@
                   2.0,
                   2.0,
                   0.015
+                ]
+              },
+              {
+                "part": "part_6",
+                "aspect": 0.11111,
+                "size": [
+                  1.8,
+                  0.5462,
+                  1.394728
                 ]
               }
             ]
@@ -1861,13 +2126,13 @@
           "ok": true,
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
           ],
           "evidence": {
             "candidates": [
               {
                 "part": "part_1",
-                "area": 4.0,
+                "area": 8.0,
                 "thickness": 0.015,
                 "top_z": 1.015
               }
@@ -1884,10 +2149,13 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_1",
+            "bearing_group": [
+              "part_1"
+            ],
             "ground_z": -0.0,
             "ground_tolerance": 0.050854,
             "supports": [
@@ -1922,7 +2190,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support box bottoms only; does not inspect local foot faces"
+            "checks support height extents only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": -0.0,
@@ -1942,41 +2210,61 @@
           "mode": "shadow",
           "blocking": false,
           "ok": true,
-          "confidence": 0.8,
+          "confidence": 0.84,
           "uncertainty": [
-            "AABB distance only; oblique/curved contact and internal joints are approximated"
+            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
           ],
           "evidence": {
             "bearing": "part_1",
-            "contact_tolerance": 0.025427,
+            "bearing_group": [
+              "part_1"
+            ],
+            "contact_tolerance": 0.028285,
             "gaps": [
               {
                 "support": "part_2",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_3",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_4",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_5",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               }
             ],
-            "disconnected_supports": []
+            "disconnected_supports": [],
+            "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 0.2289,
+      "elapsed_ms": 15.5794,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -2023,7 +2311,12 @@
           ],
           "evidence": {
             "parts": 6,
-            "bad_parts": []
+            "bad_parts": [],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
           },
           "parts": ""
         },
@@ -2034,13 +2327,15 @@
           "ok": true,
           "confidence": 0.78,
           "uncertainty": [
-            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+            "PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"
           ],
           "evidence": {
             "thin_parts": [],
             "min_aspect": 0.1,
             "min_aspect_part": "part_1",
             "threshold": 0.02,
+            "margin_ratio": 5.0,
+            "risk_score": 0.0,
             "parts": [
               {
                 "part": "part_1",
@@ -2049,6 +2344,15 @@
                   2.0,
                   2.0,
                   0.2
+                ]
+              },
+              {
+                "part": "part_6",
+                "aspect": 0.11111,
+                "size": [
+                  1.8,
+                  0.5462,
+                  1.394728
                 ]
               }
             ]
@@ -2062,13 +2366,13 @@
           "ok": true,
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
           ],
           "evidence": {
             "candidates": [
               {
                 "part": "part_1",
-                "area": 4.0,
+                "area": 8.0,
                 "thickness": 0.2,
                 "top_z": 1.2
               }
@@ -2085,10 +2389,13 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_1",
+            "bearing_group": [
+              "part_1"
+            ],
             "ground_z": -0.0,
             "ground_tolerance": 0.050854,
             "supports": [
@@ -2123,7 +2430,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support box bottoms only; does not inspect local foot faces"
+            "checks support height extents only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": -0.0,
@@ -2143,43 +2450,63 @@
           "mode": "shadow",
           "blocking": false,
           "ok": false,
-          "confidence": 0.8,
+          "confidence": 0.84,
           "uncertainty": [
-            "AABB distance only; oblique/curved contact and internal joints are approximated"
+            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
           ],
           "evidence": {
             "bearing": "part_1",
-            "contact_tolerance": 0.025427,
+            "bearing_group": [
+              "part_1"
+            ],
+            "contact_tolerance": 0.028415,
             "gaps": [
               {
                 "support": "part_2",
                 "gap_m": 0.1,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 3.5192,
+                "risk_score": 0.7787,
                 "touches": false
               },
               {
                 "support": "part_3",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_4",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_5",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_1",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               }
             ],
             "disconnected_supports": [
               "part_2"
-            ]
+            ],
+            "max_gap_ratio": 3.5192
           },
           "parts": "part_2"
         }
       ],
-      "elapsed_ms": 0.2101,
+      "elapsed_ms": 12.8415,
       "expected_family": "part_connection",
       "caught": true
     },
@@ -2221,7 +2548,12 @@
           ],
           "evidence": {
             "parts": 8,
-            "bad_parts": []
+            "bad_parts": [],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
           },
           "parts": ""
         },
@@ -2232,7 +2564,7 @@
           "ok": false,
           "confidence": 0.78,
           "uncertainty": [
-            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+            "PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"
           ],
           "evidence": {
             "thin_parts": [
@@ -2241,6 +2573,8 @@
             "min_aspect": 0.00375,
             "min_aspect_part": "part_8",
             "threshold": 0.02,
+            "margin_ratio": 0.1875,
+            "risk_score": 0.8125,
             "parts": [
               {
                 "part": "part_5",
@@ -2289,13 +2623,13 @@
           "ok": true,
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
           ],
           "evidence": {
             "candidates": [
               {
                 "part": "part_8",
-                "area": 1.216,
+                "area": 3.1376,
                 "thickness": 0.006,
                 "top_z": 0.726
               }
@@ -2312,10 +2646,13 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_8",
+            "bearing_group": [
+              "part_8"
+            ],
             "ground_z": 0.0,
             "ground_tolerance": 0.01452,
             "supports": [
@@ -2345,7 +2682,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support box bottoms only; does not inspect local foot faces"
+            "checks support height extents only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
@@ -2364,36 +2701,52 @@
           "mode": "shadow",
           "blocking": false,
           "ok": true,
-          "confidence": 0.8,
+          "confidence": 0.84,
           "uncertainty": [
-            "AABB distance only; oblique/curved contact and internal joints are approximated"
+            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
           ],
           "evidence": {
             "bearing": "part_8",
-            "contact_tolerance": 0.016,
+            "bearing_group": [
+              "part_8"
+            ],
+            "contact_tolerance": 0.017713,
             "gaps": [
               {
                 "support": "part_1",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_8",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_5",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_8",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               },
               {
                 "support": "part_6",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_8",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               }
             ],
-            "disconnected_supports": []
+            "disconnected_supports": [],
+            "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 0.4104,
+      "elapsed_ms": 15.3317,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -2441,7 +2794,12 @@
           ],
           "evidence": {
             "parts": 8,
-            "bad_parts": []
+            "bad_parts": [],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
           },
           "parts": ""
         },
@@ -2452,13 +2810,15 @@
           "ok": true,
           "confidence": 0.78,
           "uncertainty": [
-            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+            "PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"
           ],
           "evidence": {
             "thin_parts": [],
             "min_aspect": 0.025,
             "min_aspect_part": "part_8",
             "threshold": 0.02,
+            "margin_ratio": 1.25,
+            "risk_score": 0.0,
             "parts": [
               {
                 "part": "part_5",
@@ -2507,13 +2867,13 @@
           "ok": true,
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
           ],
           "evidence": {
             "candidates": [
               {
                 "part": "part_8",
-                "area": 1.216,
+                "area": 3.1376,
                 "thickness": 0.04,
                 "top_z": 0.84
               }
@@ -2530,10 +2890,13 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_8",
+            "bearing_group": [
+              "part_8"
+            ],
             "ground_z": 0.0,
             "ground_tolerance": 0.0168,
             "supports": [
@@ -2563,7 +2926,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support box bottoms only; does not inspect local foot faces"
+            "checks support height extents only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
@@ -2582,27 +2945,42 @@
           "mode": "shadow",
           "blocking": false,
           "ok": false,
-          "confidence": 0.8,
+          "confidence": 0.84,
           "uncertainty": [
-            "AABB distance only; oblique/curved contact and internal joints are approximated"
+            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
           ],
           "evidence": {
             "bearing": "part_8",
-            "contact_tolerance": 0.016,
+            "bearing_group": [
+              "part_8"
+            ],
+            "contact_tolerance": 0.017723,
             "gaps": [
               {
                 "support": "part_1",
                 "gap_m": 0.08,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_8",
+                "gap_ratio": 4.514,
+                "risk_score": 0.8186,
                 "touches": false
               },
               {
                 "support": "part_5",
                 "gap_m": 0.08,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_8",
+                "gap_ratio": 4.514,
+                "risk_score": 0.8186,
                 "touches": false
               },
               {
                 "support": "part_6",
                 "gap_m": 0.08,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_8",
+                "gap_ratio": 4.514,
+                "risk_score": 0.8186,
                 "touches": false
               }
             ],
@@ -2610,12 +2988,13 @@
               "part_1",
               "part_5",
               "part_6"
-            ]
+            ],
+            "max_gap_ratio": 4.514
           },
           "parts": "part_1,part_5,part_6"
         }
       ],
-      "elapsed_ms": 0.4456,
+      "elapsed_ms": 9.564,
       "expected_family": "part_connection",
       "caught": true
     },
@@ -2655,7 +3034,12 @@
           ],
           "evidence": {
             "parts": 4,
-            "bad_parts": []
+            "bad_parts": [],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
           },
           "parts": ""
         },
@@ -2666,7 +3050,7 @@
           "ok": false,
           "confidence": 0.78,
           "uncertainty": [
-            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+            "PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"
           ],
           "evidence": {
             "thin_parts": [
@@ -2675,6 +3059,8 @@
             "min_aspect": 0.0125,
             "min_aspect_part": "part_4",
             "threshold": 0.02,
+            "margin_ratio": 0.625,
+            "risk_score": 0.375,
             "parts": [
               {
                 "part": "part_4",
@@ -2696,13 +3082,13 @@
           "ok": true,
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
           ],
           "evidence": {
             "candidates": [
               {
                 "part": "part_4",
-                "area": 0.2112,
+                "area": 0.424,
                 "thickness": 0.006,
                 "top_z": 0.506
               }
@@ -2719,10 +3105,13 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_4",
+            "bearing_group": [
+              "part_4"
+            ],
             "ground_z": 0.0,
             "ground_tolerance": 0.01012,
             "supports": [
@@ -2742,7 +3131,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support box bottoms only; does not inspect local foot faces"
+            "checks support height extents only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
@@ -2759,26 +3148,34 @@
           "mode": "shadow",
           "blocking": false,
           "ok": true,
-          "confidence": 0.8,
+          "confidence": 0.84,
           "uncertainty": [
-            "AABB distance only; oblique/curved contact and internal joints are approximated"
+            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
           ],
           "evidence": {
             "bearing": "part_4",
-            "contact_tolerance": 0.00605,
+            "bearing_group": [
+              "part_4"
+            ],
+            "contact_tolerance": 0.007847,
             "gaps": [
               {
                 "support": "part_1",
                 "gap_m": 0.0,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_4",
+                "gap_ratio": 0.0,
+                "risk_score": 0.0,
                 "touches": true
               }
             ],
-            "disconnected_supports": []
+            "disconnected_supports": [],
+            "max_gap_ratio": 0.0
           },
           "parts": ""
         }
       ],
-      "elapsed_ms": 0.2972,
+      "elapsed_ms": 3.0879,
       "expected_family": "local_thickness",
       "caught": true
     },
@@ -2822,7 +3219,12 @@
           ],
           "evidence": {
             "parts": 4,
-            "bad_parts": []
+            "bad_parts": [],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
           },
           "parts": ""
         },
@@ -2833,13 +3235,15 @@
           "ok": true,
           "confidence": 0.78,
           "uncertainty": [
-            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+            "PCA oriented-box extent ratio; hollow plates and non-convex local spikes are approximate"
           ],
           "evidence": {
             "thin_parts": [],
             "min_aspect": 0.08333,
             "min_aspect_part": "part_4",
             "threshold": 0.02,
+            "margin_ratio": 4.16666,
+            "risk_score": 0.0,
             "parts": [
               {
                 "part": "part_4",
@@ -2861,13 +3265,13 @@
           "ok": true,
           "confidence": 0.88,
           "uncertainty": [
-            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+            "horizontal plate heuristic (thin along up vs horizontal radial span); multi-plate scenes need ranking"
           ],
           "evidence": {
             "candidates": [
               {
                 "part": "part_4",
-                "area": 0.2112,
+                "area": 0.424,
                 "thickness": 0.04,
                 "top_z": 0.6
               }
@@ -2884,10 +3288,13 @@
           "ok": true,
           "confidence": 0.84,
           "uncertainty": [
-            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+            "ground contact along up + non-bearing heuristic; hidden internal supports may be missed"
           ],
           "evidence": {
             "bearing": "part_4",
+            "bearing_group": [
+              "part_4"
+            ],
             "ground_z": 0.0,
             "ground_tolerance": 0.012,
             "supports": [
@@ -2907,7 +3314,7 @@
           "ok": true,
           "confidence": 0.86,
           "uncertainty": [
-            "checks support box bottoms only; does not inspect local foot faces"
+            "checks support height extents only; does not inspect local foot faces"
           ],
           "evidence": {
             "ground_z": 0.0,
@@ -2924,28 +3331,36 @@
           "mode": "shadow",
           "blocking": false,
           "ok": false,
-          "confidence": 0.8,
+          "confidence": 0.84,
           "uncertainty": [
-            "AABB distance only; oblique/curved contact and internal joints are approximated"
+            "exact triangle surface distance when parts are supplied; uncertainty remains for intentional decorative gaps"
           ],
           "evidence": {
             "bearing": "part_4",
-            "contact_tolerance": 0.00605,
+            "bearing_group": [
+              "part_4"
+            ],
+            "contact_tolerance": 0.007847,
             "gaps": [
               {
                 "support": "part_1",
                 "gap_m": 0.06,
+                "method": "triangle_bvh",
+                "nearest_bearing": "part_4",
+                "gap_ratio": 7.6458,
+                "risk_score": 0.8843,
                 "touches": false
               }
             ],
             "disconnected_supports": [
               "part_1"
-            ]
+            ],
+            "max_gap_ratio": 7.6458
           },
           "parts": "part_1"
         }
       ],
-      "elapsed_ms": 0.2571,
+      "elapsed_ms": 3.3868,
       "expected_family": "part_connection",
       "caught": true
     }

@@ -99,6 +99,7 @@ GATES = (
                     "tests.test_repo_layout", "tests.test_dependency_boundary", "tests.test_tool_convergence", "tests.test_bench_viewer",
                     "tests.test_semantics_ledger", "tests.test_novel_defect_bench", "tests.test_vessel_evidence_core",
                     "tests.test_zero_rule_l1", "tests.test_zero_rule_l2", "tests.test_zero_rule_experiment",
+                    "tests.test_zero_rule_stress",
                     "tests.test_bench_viewer_geometry", "tests.test_render_dependency",
                     "tests.test_render_trace", "tests.test_render_scope_probe",
                     "tests.test_overlay_plan",
