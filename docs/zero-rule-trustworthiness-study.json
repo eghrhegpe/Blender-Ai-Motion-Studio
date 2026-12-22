@@ -1,0 +1,1639 @@
+{
+  "schema": 1,
+  "purpose": "round-16 consensus/representation experiment trustworthiness repair and counterfactual legality checks",
+  "training": false,
+  "mode": "shadow",
+  "blocking": false,
+  "production_integration": false,
+  "model_discovery": {
+    "mode": "auto",
+    "export_roots": [
+      "/tmp/zero_round4",
+      "/tmp/zero_round8"
+    ],
+    "all_exported_cohorts": {
+      "known_courses": [
+        "bow",
+        "chair",
+        "cup",
+        "desk",
+        "goblet",
+        "lamp",
+        "nightstand",
+        "shelf"
+      ],
+      "unseen_models": [
+        "cable-tray",
+        "dual-axis-lamp",
+        "folding-stand"
+      ]
+    },
+    "study_courses": [
+      "cup",
+      "goblet",
+      "cable-tray",
+      "dual-axis-lamp",
+      "folding-stand"
+    ]
+  },
+  "production_untouched": {
+    "shadow_imports_module": false,
+    "l2_imports_module": false,
+    "l2_changed_this_round": false
+  },
+  "tested_code_sha256": {
+    "engine/zero_rule_geometry_evidence.py": "57e8652ac5eab94b3677533dbd4c5a28f1d91b0159f90931cbeda489ab0f2448",
+    "engine/zero_rule_representation_invariance.py": "0f25e18aa1c631df7736b544db7f2fa1c500a605f175412d978b463467fd7cee",
+    "engine/zero_rule_mesh_expressions.py": "2bb36f5c4c160b81a431cbea08d00f764bcd190c8c7b09ac0c27f238b340f1d2",
+    "engine/zero_rule_multiscale_consensus.py": "5a5f25a8b30848a1c4bab939c023e1069bb507bd029429bb38c51fb9053881b6",
+    "engine/zero_rule_structure_components.py": "6abd5ea3aed89e888bf006745d06b010c1d790c66c939d00586a8d89fd8d884b",
+    "engine/zero_rule_structure_stability.py": "5955a27af27f6d1ea7caa6caa081584038813aa9166b59d96287b1e9f5e3a931",
+    "scripts/zero_rule_trustworthiness_study.py": "6df805d55938e82e95f7c5004d173322564d8fdc83e9c00036287f3fc6803ab9",
+    "scripts/zero_rule_geometry_fixtures.py": "a5c0b61a1f5f0e1d91a3dfd6ad2902a35f513a820a2579cde666d0f7a3d0d74f",
+    "scripts/zero_rule_study_models.py": "a402c8ed786e16320663a1c97ca0ff11b4d5b8bf326d6d495e4861f91c7cf84d"
+  },
+  "forbidden_token_hits": [],
+  "contract_fixes": {
+    "missing_scale_rule": "coverage<1 is unanimous_partial with consensus_kind=None and withheld=True",
+    "duplicate_resolution_rule": "duplicate observation resolutions raise ValueError",
+    "candidate_frame_rule": "only SO(3) right-handed candidates with det=+1; mirror reflections removed",
+    "matching_rule": "global per-resolution one-to-one assignment using centre distance + relative size + witness overlap; split/merge proximity withheld"
+  },
+  "consensus_contract": {
+    "cases": [
+      {
+        "case": "complete_unanimous",
+        "status": "unanimous",
+        "consensus_kind": "bearing_surface",
+        "withheld": false,
+        "support": [
+          16,
+          18,
+          24,
+          32
+        ],
+        "kind_counts": {
+          "bearing_surface": 4
+        },
+        "kind_candidates": [
+          "bearing_surface"
+        ],
+        "passed": true
+      },
+      {
+        "case": "missing_two_scales",
+        "status": "unanimous_partial",
+        "consensus_kind": null,
+        "withheld": true,
+        "support": [
+          16,
+          18
+        ],
+        "kind_counts": {
+          "bearing_surface": 2
+        },
+        "kind_candidates": [
+          "bearing_surface"
+        ],
+        "passed": true
+      },
+      {
+        "case": "conflicted_majority_not_used",
+        "status": "conflicted",
+        "consensus_kind": null,
+        "withheld": true,
+        "support": [
+          16,
+          18,
+          24,
+          32
+        ],
+        "kind_counts": {
+          "bearing_surface": 3,
+          "support_column": 1
+        },
+        "kind_candidates": [
+          "bearing_surface",
+          "support_column"
+        ],
+        "passed": true
+      },
+      {
+        "case": "single_scale_only",
+        "status": "withheld_single_scale",
+        "consensus_kind": null,
+        "withheld": true,
+        "support": [
+          16
+        ],
+        "kind_counts": {
+          "bearing_surface": 1
+        },
+        "kind_candidates": [
+          "bearing_surface"
+        ],
+        "passed": true
+      },
+      {
+        "case": "duplicate_resolution_rejected",
+        "error": "duplicate observation resolution(s): [16]",
+        "rejected": true,
+        "passed": true
+      }
+    ],
+    "passed": 5,
+    "total": 5
+  },
+  "right_handed_frames": {
+    "rows": [
+      {
+        "model": "welded_table",
+        "group": "structured_fixtures",
+        "category": "table",
+        "ambiguity": {
+          "in_plane_eigen_tie": true,
+          "orientation_sign_weak": false
+        },
+        "frame_metrics": {
+          "in_plane_eigen_ratio": 1.0108,
+          "in_plane_axis_margin": 0.0107,
+          "orientation_bias": 0.32655
+        },
+        "candidate_frames": [
+          "base",
+          "rotate_90",
+          "rotate_minus_90"
+        ],
+        "candidate_determinants": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "all_right_handed": true,
+        "all_orthonormal": true,
+        "candidate_signatures": {
+          "base": {
+            "bearing_surface": 1,
+            "connector_brace": 1,
+            "support_column": 2
+          },
+          "rotate_90": {
+            "bearing_surface": 1,
+            "connector_brace": 1,
+            "support_column": 2
+          },
+          "rotate_minus_90": {
+            "bearing_surface": 1,
+            "connector_brace": 1,
+            "support_column": 2
+          }
+        },
+        "candidate_role_signatures_distinct": 1,
+        "refusal_required": false
+      },
+      {
+        "model": "tilted_support",
+        "group": "structured_fixtures",
+        "category": "column_support",
+        "ambiguity": {
+          "in_plane_eigen_tie": false,
+          "orientation_sign_weak": true
+        },
+        "frame_metrics": {
+          "in_plane_eigen_ratio": 1.0951,
+          "in_plane_axis_margin": 0.0868,
+          "orientation_bias": 0.00137
+        },
+        "candidate_frames": [
+          "base",
+          "rotate_180"
+        ],
+        "candidate_determinants": [
+          1.0,
+          1.0
+        ],
+        "all_right_handed": true,
+        "all_orthonormal": true,
+        "candidate_signatures": {
+          "base": {
+            "body": 2,
+            "column": 1,
+            "unresolved": 1
+          },
+          "rotate_180": {
+            "body": 2,
+            "column": 1,
+            "unresolved": 1
+          }
+        },
+        "candidate_role_signatures_distinct": 1,
+        "refusal_required": false
+      },
+      {
+        "model": "bracket_rib",
+        "group": "structured_fixtures",
+        "category": "reinforcement",
+        "ambiguity": {
+          "in_plane_eigen_tie": false,
+          "orientation_sign_weak": false
+        },
+        "frame_metrics": {
+          "in_plane_eigen_ratio": 1.3013,
+          "in_plane_axis_margin": 0.2315,
+          "orientation_bias": 0.0201
+        },
+        "candidate_frames": [
+          "base"
+        ],
+        "candidate_determinants": [
+          1.0
+        ],
+        "all_right_handed": true,
+        "all_orthonormal": true,
+        "candidate_signatures": {
+          "base": {
+            "column": 1,
+            "unresolved": 1
+          }
+        },
+        "candidate_role_signatures_distinct": 1,
+        "refusal_required": false
+      },
+      {
+        "model": "segmented_beam",
+        "group": "structured_fixtures",
+        "category": "split_beam",
+        "ambiguity": {
+          "in_plane_eigen_tie": false,
+          "orientation_sign_weak": true
+        },
+        "frame_metrics": {
+          "in_plane_eigen_ratio": 1.4953,
+          "in_plane_axis_margin": 0.3312,
+          "orientation_bias": 0.00021
+        },
+        "candidate_frames": [
+          "base",
+          "rotate_180"
+        ],
+        "candidate_determinants": [
+          1.0,
+          1.0
+        ],
+        "all_right_handed": true,
+        "all_orthonormal": true,
+        "candidate_signatures": {
+          "base": {
+            "bearing_surface": 1,
+            "body": 1,
+            "support_column": 2
+          },
+          "rotate_180": {
+            "bearing_surface": 1,
+            "body": 1,
+            "support_column": 2
+          }
+        },
+        "candidate_role_signatures_distinct": 1,
+        "refusal_required": false
+      },
+      {
+        "model": "adjacent_decoration",
+        "group": "structured_fixtures",
+        "category": "decorations",
+        "ambiguity": {
+          "in_plane_eigen_tie": false,
+          "orientation_sign_weak": false
+        },
+        "frame_metrics": {
+          "in_plane_eigen_ratio": 1.0232,
+          "in_plane_axis_margin": 0.0227,
+          "orientation_bias": 0.1159
+        },
+        "candidate_frames": [
+          "base"
+        ],
+        "candidate_determinants": [
+          1.0
+        ],
+        "all_right_handed": true,
+        "all_orthonormal": true,
+        "candidate_signatures": {
+          "base": {
+            "column": 2,
+            "unresolved": 2
+          }
+        },
+        "candidate_role_signatures_distinct": 1,
+        "refusal_required": false
+      },
+      {
+        "model": "curved_arc",
+        "group": "structured_fixtures",
+        "category": "curved_strip",
+        "ambiguity": {
+          "in_plane_eigen_tie": false,
+          "orientation_sign_weak": true
+        },
+        "frame_metrics": {
+          "in_plane_eigen_ratio": 146.5408,
+          "in_plane_axis_margin": 0.9932,
+          "orientation_bias": -0.01834
+        },
+        "candidate_frames": [
+          "base",
+          "rotate_180"
+        ],
+        "candidate_determinants": [
+          1.0,
+          1.0
+        ],
+        "all_right_handed": true,
+        "all_orthonormal": true,
+        "candidate_signatures": {
+          "base": {
+            "unresolved": 1
+          },
+          "rotate_180": {
+            "unresolved": 1
+          }
+        },
+        "candidate_role_signatures_distinct": 1,
+        "refusal_required": false
+      },
+      {
+        "model": "smooth_arc_sheet",
+        "group": "structured_fixtures",
+        "category": "smooth_ribbon",
+        "ambiguity": {
+          "in_plane_eigen_tie": false,
+          "orientation_sign_weak": false
+        },
+        "frame_metrics": {
+          "in_plane_eigen_ratio": 5.5137,
+          "in_plane_axis_margin": 0.8186,
+          "orientation_bias": 0.42471
+        },
+        "candidate_frames": [
+          "base"
+        ],
+        "candidate_determinants": [
+          1.0
+        ],
+        "all_right_handed": true,
+        "all_orthonormal": true,
+        "candidate_signatures": {
+          "base": {
+            "body": 1,
+            "unresolved": 1
+          }
+        },
+        "candidate_role_signatures_distinct": 1,
+        "refusal_required": false
+      },
+      {
+        "model": "cup",
+        "group": "known_courses",
+        "category": "vessel_shell",
+        "ambiguity": {
+          "in_plane_eigen_tie": false,
+          "orientation_sign_weak": false
+        },
+        "frame_metrics": {
+          "in_plane_eigen_ratio": 1.4866,
+          "in_plane_axis_margin": 0.3273,
+          "orientation_bias": -0.19716
+        },
+        "candidate_frames": [
+          "base"
+        ],
+        "candidate_determinants": [
+          1.0
+        ],
+        "all_right_handed": true,
+        "all_orthonormal": true,
+        "candidate_signatures": {
+          "base": {
+            "auxiliary_attachment": 1,
+            "bearing_surface": 1,
+            "unresolved": 3
+          }
+        },
+        "candidate_role_signatures_distinct": 1,
+        "refusal_required": false
+      },
+      {
+        "model": "goblet",
+        "group": "known_courses",
+        "category": "curved_vessel",
+        "ambiguity": {
+          "in_plane_eigen_tie": true,
+          "orientation_sign_weak": false
+        },
+        "frame_metrics": {
+          "in_plane_eigen_ratio": 1.0003,
+          "in_plane_axis_margin": 0.0003,
+          "orientation_bias": -0.02949
+        },
+        "candidate_frames": [
+          "base",
+          "rotate_90",
+          "rotate_minus_90"
+        ],
+        "candidate_determinants": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "all_right_handed": true,
+        "all_orthonormal": true,
+        "candidate_signatures": {
+          "base": {
+            "auxiliary_attachment": 1,
+            "bearing_surface": 1,
+            "unresolved": 4
+          },
+          "rotate_90": {
+            "bearing_surface": 1,
+            "mounted_column": 1,
+            "mounted_mass": 1,
+            "unresolved": 2
+          },
+          "rotate_minus_90": {
+            "auxiliary_attachment": 1,
+            "bearing_surface": 1,
+            "unresolved": 2
+          }
+        },
+        "candidate_role_signatures_distinct": 3,
+        "refusal_required": true
+      },
+      {
+        "model": "cable-tray",
+        "group": "unseen_models",
+        "category": "thin_shell_tray",
+        "ambiguity": {
+          "in_plane_eigen_tie": false,
+          "orientation_sign_weak": true
+        },
+        "frame_metrics": {
+          "in_plane_eigen_ratio": 49.7236,
+          "in_plane_axis_margin": 0.9799,
+          "orientation_bias": -0.0
+        },
+        "candidate_frames": [
+          "base",
+          "rotate_180"
+        ],
+        "candidate_determinants": [
+          1.0,
+          1.0
+        ],
+        "all_right_handed": true,
+        "all_orthonormal": true,
+        "candidate_signatures": {
+          "base": {
+            "bearing_surface": 1
+          },
+          "rotate_180": {
+            "bearing_surface": 1
+          }
+        },
+        "candidate_role_signatures_distinct": 1,
+        "refusal_required": false
+      },
+      {
+        "model": "dual-axis-lamp",
+        "group": "unseen_models",
+        "category": "lamp_assembly",
+        "ambiguity": {
+          "in_plane_eigen_tie": false,
+          "orientation_sign_weak": false
+        },
+        "frame_metrics": {
+          "in_plane_eigen_ratio": 1.9878,
+          "in_plane_axis_margin": 0.4969,
+          "orientation_bias": 0.16035
+        },
+        "candidate_frames": [
+          "base"
+        ],
+        "candidate_determinants": [
+          1.0
+        ],
+        "all_right_handed": true,
+        "all_orthonormal": true,
+        "candidate_signatures": {
+          "base": {
+            "bearing_surface": 1,
+            "mounted_column": 1,
+            "mounted_mass": 1
+          }
+        },
+        "candidate_role_signatures_distinct": 1,
+        "refusal_required": false
+      },
+      {
+        "model": "folding-stand",
+        "group": "unseen_models",
+        "category": "articulated_stand",
+        "ambiguity": {
+          "in_plane_eigen_tie": false,
+          "orientation_sign_weak": false
+        },
+        "frame_metrics": {
+          "in_plane_eigen_ratio": 3.825,
+          "in_plane_axis_margin": 0.7386,
+          "orientation_bias": -2.32633
+        },
+        "candidate_frames": [
+          "base"
+        ],
+        "candidate_determinants": [
+          1.0
+        ],
+        "all_right_handed": true,
+        "all_orthonormal": true,
+        "candidate_signatures": {
+          "base": {
+            "auxiliary_attachment": 1,
+            "bearing_surface": 1
+          }
+        },
+        "candidate_role_signatures_distinct": 1,
+        "refusal_required": false
+      }
+    ],
+    "summary": {
+      "models": 12,
+      "candidates_total": 20,
+      "invalid_determinant_candidates": 0,
+      "models_with_non_orthonormal_candidate": 0,
+      "models_requiring_refusal": 1,
+      "refusal_models": [
+        "goblet"
+      ]
+    }
+  },
+  "mesh_legality": {
+    "rows": [
+      {
+        "model": "welded_table",
+        "group": "structured_fixtures",
+        "category": "table",
+        "baseline_quality": {
+          "geometric_edge_count": 3522,
+          "tjunction_count": 0,
+          "boundary_edge_count": 0,
+          "nonmanifold_edge_count": 0,
+          "conforming": true
+        },
+        "variants": {
+          "conforming_nonuniform": {
+            "quality": {
+              "geometric_edge_count": 10230,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 6820,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "role_signature_unchanged": true
+          },
+          "conforming_local": {
+            "quality": {
+              "geometric_edge_count": 7329,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 4886,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "role_signature_unchanged": true
+          },
+          "nonconforming_reference": {
+            "quality": {
+              "geometric_edge_count": 10230,
+              "tjunction_count": 950,
+              "boundary_edge_count": 2850,
+              "nonmanifold_edge_count": 0,
+              "conforming": false
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 5870
+          }
+        },
+        "elapsed_ms": 9862.6
+      },
+      {
+        "model": "tilted_support",
+        "group": "structured_fixtures",
+        "category": "column_support",
+        "baseline_quality": {
+          "geometric_edge_count": 3432,
+          "tjunction_count": 0,
+          "boundary_edge_count": 0,
+          "nonmanifold_edge_count": 0,
+          "conforming": true
+        },
+        "variants": {
+          "conforming_nonuniform": {
+            "quality": {
+              "geometric_edge_count": 9957,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 6638,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "bearing_surface": 1,
+              "support_column": 2,
+              "unresolved": 2
+            },
+            "role_signature_unchanged": true
+          },
+          "conforming_local": {
+            "quality": {
+              "geometric_edge_count": 7146,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 4764,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "bearing_surface": 1,
+              "support_column": 2,
+              "unresolved": 2
+            },
+            "role_signature_unchanged": true
+          },
+          "nonconforming_reference": {
+            "quality": {
+              "geometric_edge_count": 9957,
+              "tjunction_count": 918,
+              "boundary_edge_count": 2754,
+              "nonmanifold_edge_count": 0,
+              "conforming": false
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 5720
+          }
+        },
+        "elapsed_ms": 9621.5
+      },
+      {
+        "model": "bracket_rib",
+        "group": "structured_fixtures",
+        "category": "reinforcement",
+        "baseline_quality": {
+          "geometric_edge_count": 3948,
+          "tjunction_count": 0,
+          "boundary_edge_count": 0,
+          "nonmanifold_edge_count": 0,
+          "conforming": true
+        },
+        "variants": {
+          "conforming_nonuniform": {
+            "quality": {
+              "geometric_edge_count": 11325,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 7550,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "column": 1,
+              "unresolved": 1
+            },
+            "role_signature_unchanged": true
+          },
+          "conforming_local": {
+            "quality": {
+              "geometric_edge_count": 8217,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 5478,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "column": 1,
+              "unresolved": 1
+            },
+            "role_signature_unchanged": true
+          },
+          "nonconforming_reference": {
+            "quality": {
+              "geometric_edge_count": 11325,
+              "tjunction_count": 970,
+              "boundary_edge_count": 2910,
+              "nonmanifold_edge_count": 0,
+              "conforming": false
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 6580
+          }
+        },
+        "elapsed_ms": 8886.1
+      },
+      {
+        "model": "segmented_beam",
+        "group": "structured_fixtures",
+        "category": "split_beam",
+        "baseline_quality": {
+          "geometric_edge_count": 5778,
+          "tjunction_count": 0,
+          "boundary_edge_count": 0,
+          "nonmanifold_edge_count": 0,
+          "conforming": true
+        },
+        "variants": {
+          "conforming_nonuniform": {
+            "quality": {
+              "geometric_edge_count": 16725,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 11150,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "role_signature_unchanged": true
+          },
+          "conforming_local": {
+            "quality": {
+              "geometric_edge_count": 12030,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 8020,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "role_signature_unchanged": true
+          },
+          "nonconforming_reference": {
+            "quality": {
+              "geometric_edge_count": 16725,
+              "tjunction_count": 1520,
+              "boundary_edge_count": 4560,
+              "nonmanifold_edge_count": 0,
+              "conforming": false
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 9630
+          }
+        },
+        "elapsed_ms": 13064.7
+      },
+      {
+        "model": "adjacent_decoration",
+        "group": "structured_fixtures",
+        "category": "decorations",
+        "baseline_quality": {
+          "geometric_edge_count": 3942,
+          "tjunction_count": 0,
+          "boundary_edge_count": 0,
+          "nonmanifold_edge_count": 0,
+          "conforming": true
+        },
+        "variants": {
+          "conforming_nonuniform": {
+            "quality": {
+              "geometric_edge_count": 11448,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 7632,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "body": 2,
+              "column": 2,
+              "unresolved": 2
+            },
+            "role_signature_unchanged": true
+          },
+          "conforming_local": {
+            "quality": {
+              "geometric_edge_count": 8199,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 5466,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "body": 2,
+              "column": 2,
+              "unresolved": 2
+            },
+            "role_signature_unchanged": true
+          },
+          "nonconforming_reference": {
+            "quality": {
+              "geometric_edge_count": 11448,
+              "tjunction_count": 1062,
+              "boundary_edge_count": 3186,
+              "nonmanifold_edge_count": 0,
+              "conforming": false
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 6570
+          }
+        },
+        "elapsed_ms": 12038.0
+      },
+      {
+        "model": "curved_arc",
+        "group": "structured_fixtures",
+        "category": "curved_strip",
+        "baseline_quality": {
+          "geometric_edge_count": 876,
+          "tjunction_count": 0,
+          "boundary_edge_count": 0,
+          "nonmanifold_edge_count": 0,
+          "conforming": true
+        },
+        "variants": {
+          "conforming_nonuniform": {
+            "quality": {
+              "geometric_edge_count": 2526,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 1684,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "unresolved": 1
+            },
+            "role_signature_unchanged": true
+          },
+          "conforming_local": {
+            "quality": {
+              "geometric_edge_count": 1953,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 1302,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "unresolved": 1
+            },
+            "role_signature_unchanged": true
+          },
+          "nonconforming_reference": {
+            "quality": {
+              "geometric_edge_count": 2526,
+              "tjunction_count": 224,
+              "boundary_edge_count": 672,
+              "nonmanifold_edge_count": 0,
+              "conforming": false
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 1460
+          }
+        },
+        "elapsed_ms": 2426.1
+      },
+      {
+        "model": "smooth_arc_sheet",
+        "group": "structured_fixtures",
+        "category": "smooth_ribbon",
+        "baseline_quality": {
+          "geometric_edge_count": 286,
+          "tjunction_count": 0,
+          "boundary_edge_count": 0,
+          "nonmanifold_edge_count": 122,
+          "conforming": false
+        },
+        "variants": {
+          "conforming_nonuniform": {
+            "quality": {
+              "geometric_edge_count": 1098,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 228,
+              "conforming": false
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 828,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "body": 1,
+              "unresolved": 1
+            },
+            "role_signature_unchanged": true
+          },
+          "conforming_local": {
+            "quality": {
+              "geometric_edge_count": 719,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 172,
+              "conforming": false
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 554,
+            "S": 0.6667,
+            "role_changes": 0,
+            "roles": {
+              "unresolved": 1
+            },
+            "role_signature_unchanged": false
+          },
+          "nonconforming_reference": {
+            "quality": {
+              "geometric_edge_count": 1012,
+              "tjunction_count": 94,
+              "boundary_edge_count": 256,
+              "nonmanifold_edge_count": 46,
+              "conforming": false
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 610
+          }
+        },
+        "elapsed_ms": 1523.8
+      },
+      {
+        "model": "cup",
+        "group": "known_courses",
+        "category": "vessel_shell",
+        "baseline_quality": {
+          "geometric_edge_count": 2490,
+          "tjunction_count": 0,
+          "boundary_edge_count": 0,
+          "nonmanifold_edge_count": 0,
+          "conforming": true
+        },
+        "variants": {
+          "conforming_nonuniform": {
+            "quality": {
+              "geometric_edge_count": 6462,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 4308,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "auxiliary_attachment": 1,
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "mounted_mass": 2
+            },
+            "role_signature_unchanged": true
+          },
+          "conforming_local": {
+            "quality": {
+              "geometric_edge_count": 5217,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 3478,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "auxiliary_attachment": 1,
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "mounted_mass": 2
+            },
+            "role_signature_unchanged": true
+          },
+          "nonconforming_reference": {
+            "quality": {
+              "geometric_edge_count": 6462,
+              "tjunction_count": 89,
+              "boundary_edge_count": 474,
+              "nonmanifold_edge_count": 0,
+              "conforming": false
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 4150
+          }
+        },
+        "elapsed_ms": 3540.0
+      },
+      {
+        "model": "goblet",
+        "group": "known_courses",
+        "category": "curved_vessel",
+        "baseline_quality": {
+          "geometric_edge_count": 9600,
+          "tjunction_count": 0,
+          "boundary_edge_count": 0,
+          "nonmanifold_edge_count": 0,
+          "conforming": true
+        },
+        "variants": {
+          "conforming_nonuniform": {
+            "quality": {
+              "geometric_edge_count": 26784,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 17856,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "body": 8,
+              "unresolved": 5
+            },
+            "role_signature_unchanged": true
+          },
+          "conforming_local": {
+            "quality": {
+              "geometric_edge_count": 19938,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 13292,
+            "S": 0.8462,
+            "role_changes": 1,
+            "roles": {
+              "body": 8,
+              "unresolved": 5
+            },
+            "role_signature_unchanged": true
+          },
+          "nonconforming_reference": {
+            "quality": {
+              "geometric_edge_count": 26784,
+              "tjunction_count": 961,
+              "boundary_edge_count": 5568,
+              "nonmanifold_edge_count": 0,
+              "conforming": false
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 16000
+          }
+        },
+        "elapsed_ms": 17402.6
+      },
+      {
+        "model": "cable-tray",
+        "group": "unseen_models",
+        "category": "thin_shell_tray",
+        "baseline_quality": {
+          "geometric_edge_count": 42,
+          "tjunction_count": 0,
+          "boundary_edge_count": 0,
+          "nonmanifold_edge_count": 0,
+          "conforming": true
+        },
+        "variants": {
+          "conforming_nonuniform": {
+            "quality": {
+              "geometric_edge_count": 129,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 86,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "bearing_surface": 1
+            },
+            "role_signature_unchanged": true
+          },
+          "conforming_local": {
+            "quality": {
+              "geometric_edge_count": 102,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 68,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "bearing_surface": 1
+            },
+            "role_signature_unchanged": true
+          },
+          "nonconforming_reference": {
+            "quality": {
+              "geometric_edge_count": 129,
+              "tjunction_count": 12,
+              "boundary_edge_count": 48,
+              "nonmanifold_edge_count": 0,
+              "conforming": false
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 70
+          }
+        },
+        "elapsed_ms": 205.5
+      },
+      {
+        "model": "dual-axis-lamp",
+        "group": "unseen_models",
+        "category": "lamp_assembly",
+        "baseline_quality": {
+          "geometric_edge_count": 54,
+          "tjunction_count": 0,
+          "boundary_edge_count": 0,
+          "nonmanifold_edge_count": 0,
+          "conforming": true
+        },
+        "variants": {
+          "conforming_nonuniform": {
+            "quality": {
+              "geometric_edge_count": 174,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 116,
+            "S": 0.75,
+            "role_changes": 0,
+            "roles": {
+              "bearing_surface": 1,
+              "mounted_column": 2,
+              "mounted_mass": 1
+            },
+            "role_signature_unchanged": true
+          },
+          "conforming_local": {
+            "quality": {
+              "geometric_edge_count": 129,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 86,
+            "S": 0.6667,
+            "role_changes": 1,
+            "roles": {
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "mounted_mass": 3
+            },
+            "role_signature_unchanged": false
+          },
+          "nonconforming_reference": {
+            "quality": {
+              "geometric_edge_count": 174,
+              "tjunction_count": 21,
+              "boundary_edge_count": 78,
+              "nonmanifold_edge_count": 0,
+              "conforming": false
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 90
+          }
+        },
+        "elapsed_ms": 310.6
+      },
+      {
+        "model": "folding-stand",
+        "group": "unseen_models",
+        "category": "articulated_stand",
+        "baseline_quality": {
+          "geometric_edge_count": 222,
+          "tjunction_count": 0,
+          "boundary_edge_count": 0,
+          "nonmanifold_edge_count": 0,
+          "conforming": true
+        },
+        "variants": {
+          "conforming_nonuniform": {
+            "quality": {
+              "geometric_edge_count": 654,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 436,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "bearing_surface": 1,
+              "body": 1
+            },
+            "role_signature_unchanged": true
+          },
+          "conforming_local": {
+            "quality": {
+              "geometric_edge_count": 531,
+              "tjunction_count": 0,
+              "boundary_edge_count": 0,
+              "nonmanifold_edge_count": 0,
+              "conforming": true
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 354,
+            "S": 1.0,
+            "role_changes": 0,
+            "roles": {
+              "bearing_surface": 1,
+              "body": 1
+            },
+            "role_signature_unchanged": true
+          },
+          "nonconforming_reference": {
+            "quality": {
+              "geometric_edge_count": 654,
+              "tjunction_count": 26,
+              "boundary_edge_count": 198,
+              "nonmanifold_edge_count": 0,
+              "conforming": false
+            },
+            "surface_hausdorff": 0.0,
+            "triangles": 370
+          }
+        },
+        "elapsed_ms": 572.5
+      }
+    ],
+    "summary": {
+      "models": 12,
+      "baseline_tjunctions_total": 0,
+      "baseline_nonmanifold_total": 122,
+      "conforming_nonuniform_tjunctions_total": 0,
+      "conforming_local_tjunctions_total": 0,
+      "nonconforming_reference_tjunctions_total": 6847,
+      "conforming_nonuniform_nonmanifold_total": 228,
+      "conforming_local_nonmanifold_total": 172,
+      "max_hausdorff_conforming": 0.0,
+      "conforming_nonuniform_S_mean": 0.9792,
+      "conforming_local_S_mean": 0.9316,
+      "conforming_nonuniform_role_unchanged": 12,
+      "conforming_local_role_unchanged": 10
+    }
+  },
+  "component_matching_counterfactuals": {
+    "cases": [
+      {
+        "case": "adjacent_same_kind_components",
+        "passed": true,
+        "cluster_count": 2,
+        "statuses": [
+          "withheld_split_merge",
+          "withheld_split_merge"
+        ]
+      },
+      {
+        "case": "size_witness_and_order_invariance",
+        "passed": true,
+        "statuses_a": [
+          "withheld_split_merge",
+          "withheld_split_merge"
+        ],
+        "statuses_b": [
+          "withheld_split_merge",
+          "withheld_split_merge"
+        ]
+      },
+      {
+        "case": "high_res_split_withheld",
+        "passed": true,
+        "cluster_count": 2,
+        "statuses": [
+          "withheld_split_merge",
+          "withheld_split_merge"
+        ]
+      },
+      {
+        "case": "low_res_merge_withheld",
+        "passed": true,
+        "cluster_count": 2,
+        "statuses": [
+          "withheld_split_merge",
+          "withheld_split_merge"
+        ]
+      },
+      {
+        "case": "same_kind_position_swap",
+        "passed": true,
+        "centers": [
+          0.2,
+          0.8
+        ],
+        "statuses": [
+          "unanimous",
+          "unanimous"
+        ]
+      }
+    ],
+    "passed": 5,
+    "total": 5
+  },
+  "high_resolution_phase_check": {
+    "resolutions": [
+      32,
+      48,
+      64
+    ],
+    "models": [
+      "curved_arc",
+      "smooth_arc_sheet",
+      "cable-tray",
+      "dual-axis-lamp",
+      "folding-stand",
+      "cup"
+    ],
+    "rows": [
+      {
+        "model": "curved_arc",
+        "group": "structured_fixtures",
+        "category": "curved_strip",
+        "by_resolution": [
+          {
+            "resolution": 32,
+            "phase_S": 1.0,
+            "regions_phase0": 1,
+            "regions_phase_half": 1,
+            "role_changes": 0,
+            "hybrid_vs_surface_S": 1.0,
+            "surface_regions": 1
+          },
+          {
+            "resolution": 48,
+            "phase_S": 1.0,
+            "regions_phase0": 1,
+            "regions_phase_half": 1,
+            "role_changes": 0
+          },
+          {
+            "resolution": 64,
+            "phase_S": 0.2857,
+            "regions_phase0": 2,
+            "regions_phase_half": 5,
+            "role_changes": 1
+          }
+        ]
+      },
+      {
+        "model": "smooth_arc_sheet",
+        "group": "structured_fixtures",
+        "category": "smooth_ribbon",
+        "by_resolution": [
+          {
+            "resolution": 32,
+            "phase_S": 0.6667,
+            "regions_phase0": 2,
+            "regions_phase_half": 4,
+            "role_changes": 0,
+            "hybrid_vs_surface_S": 1.0,
+            "surface_regions": 2
+          },
+          {
+            "resolution": 48,
+            "phase_S": 0.8,
+            "regions_phase0": 5,
+            "regions_phase_half": 5,
+            "role_changes": 1
+          },
+          {
+            "resolution": 64,
+            "phase_S": 0.7213,
+            "regions_phase0": 35,
+            "regions_phase_half": 26,
+            "role_changes": 4
+          }
+        ]
+      },
+      {
+        "model": "cable-tray",
+        "group": "unseen_models",
+        "category": "thin_shell_tray",
+        "by_resolution": [
+          {
+            "resolution": 32,
+            "phase_S": 1.0,
+            "regions_phase0": 1,
+            "regions_phase_half": 1,
+            "role_changes": 0,
+            "hybrid_vs_surface_S": 1.0,
+            "surface_regions": 1
+          },
+          {
+            "resolution": 48,
+            "phase_S": 0.2692,
+            "regions_phase0": 16,
+            "regions_phase_half": 36,
+            "role_changes": 9
+          },
+          {
+            "resolution": 64,
+            "phase_S": 0.062,
+            "regions_phase0": 54,
+            "regions_phase_half": 75,
+            "role_changes": 50
+          }
+        ]
+      },
+      {
+        "model": "dual-axis-lamp",
+        "group": "unseen_models",
+        "category": "lamp_assembly",
+        "by_resolution": [
+          {
+            "resolution": 32,
+            "phase_S": 0.0,
+            "regions_phase0": 7,
+            "regions_phase_half": 6,
+            "role_changes": 5,
+            "hybrid_vs_surface_S": 0.0,
+            "surface_regions": 7
+          },
+          {
+            "resolution": 48,
+            "phase_S": 0.8148,
+            "regions_phase0": 14,
+            "regions_phase_half": 13,
+            "role_changes": 1
+          },
+          {
+            "resolution": 64,
+            "phase_S": 0.7556,
+            "regions_phase0": 41,
+            "regions_phase_half": 49,
+            "role_changes": 3
+          }
+        ]
+      },
+      {
+        "model": "folding-stand",
+        "group": "unseen_models",
+        "category": "articulated_stand",
+        "by_resolution": [
+          {
+            "resolution": 32,
+            "phase_S": 1.0,
+            "regions_phase0": 2,
+            "regions_phase_half": 2,
+            "role_changes": 0,
+            "hybrid_vs_surface_S": 0.5,
+            "surface_regions": 2
+          },
+          {
+            "resolution": 48,
+            "phase_S": 0.4615,
+            "regions_phase0": 8,
+            "regions_phase_half": 5,
+            "role_changes": 2
+          },
+          {
+            "resolution": 64,
+            "phase_S": 0.7939,
+            "regions_phase0": 76,
+            "regions_phase_half": 55,
+            "role_changes": 3
+          }
+        ]
+      },
+      {
+        "model": "cup",
+        "group": "known_courses",
+        "category": "vessel_shell",
+        "by_resolution": [
+          {
+            "resolution": 32,
+            "phase_S": 1.0,
+            "regions_phase0": 6,
+            "regions_phase_half": 6,
+            "role_changes": 0,
+            "hybrid_vs_surface_S": 0.0,
+            "surface_regions": 6
+          },
+          {
+            "resolution": 48,
+            "phase_S": 0.8,
+            "regions_phase0": 11,
+            "regions_phase_half": 9,
+            "role_changes": 0
+          },
+          {
+            "resolution": 64,
+            "phase_S": 0.744,
+            "regions_phase0": 106,
+            "regions_phase_half": 101,
+            "role_changes": 11
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "models": 6,
+      "phase_S_mean_by_resolution": {
+        "32": 0.7778,
+        "48": 0.6909,
+        "64": 0.5604
+      },
+      "hybrid_vs_surface_S_mean_at_res32": 0.5833,
+      "elapsed_ms": 139788.2
+    }
+  },
+  "summary": {
+    "consensus_contract_passed": 5,
+    "consensus_contract_total": 5,
+    "invalid_determinant_candidates": 0,
+    "right_handed_models_requiring_refusal": 1,
+    "refusal_models": [
+      "goblet"
+    ],
+    "conforming_nonuniform_tjunctions": 0,
+    "baseline_tjunctions": 0,
+    "conforming_local_tjunctions": 0,
+    "nonconforming_reference_tjunctions": 6847,
+    "max_hausdorff_conforming": 0.0,
+    "conforming_nonuniform_S_mean": 0.9792,
+    "conforming_local_S_mean": 0.9316,
+    "matching_counterfactuals_passed": 5,
+    "matching_counterfactuals_total": 5,
+    "high_res_phase_S_by_resolution": {
+      "32": 0.7778,
+      "48": 0.6909,
+      "64": 0.5604
+    },
+    "high_res_hybrid_vs_surface_S_mean": 0.5833,
+    "total_elapsed_ms": 241145.0
+  }
+}

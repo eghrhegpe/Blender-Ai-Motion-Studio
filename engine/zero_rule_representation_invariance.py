@@ -132,20 +132,27 @@ def structural_signature(result):
     }
 
 def alternative_frames(frame):
-    """Enumerate the diagnostic frame alternatives implied by recorded ambiguity.
+    """Enumerate proper right-handed frame alternatives implied by ambiguity.
 
-    This never chooses an object answer or silently resolves symmetry; callers
-    may analyze each candidate to see whether a structural signature depends on
-    an intrinsically ambiguous in-plane axis/sign choice.
+    Candidate axes are generated only by rotations in SO(3): a sign ambiguity
+    flips both in-plane axes (180 deg about z), and an eigenvalue tie swaps the
+    in-plane axes via +/-90 deg rotations.  No mirror reflection is emitted;
+    every candidate must have orthonormal unit axes and determinant +1.
     """
     x, y, z = (np.array(axis, float) for axis in frame["axes"])
     amb = frame.get("ambiguity") or {}
     variants = [("base", [x, y, z])]
     if amb.get("orientation_sign_weak"):
-        variants.append(("x_sign_flip", [-x, y, z]))
+        variants.append(("rotate_180", [-x, -y, z]))
     if amb.get("in_plane_eigen_tie"):
-        variants.append(("xy_swap", [y, -x, z]))
-        if amb.get("orientation_sign_weak"):
-            variants.append(("xy_swap_x_sign_flip", [-y, -x, z]))
-    return [{"label": label, "axes": [a.tolist() for a in axes]}
-            for label, axes in variants]
+        variants.append(("rotate_90", [y, -x, z]))
+        variants.append(("rotate_minus_90", [-y, x, z]))
+    out = []
+    for label, axes in variants:
+        matrix = np.array(axes, float)
+        det = float(np.linalg.det(matrix))
+        if abs(det - 1.0) > 1e-6:
+            raise ValueError(f"non right-handed candidate frame {label}: det={det}")
+        out.append({"label": label, "axes": [a.tolist() for a in axes],
+                    "determinant": round(det, 8)})
+    return out

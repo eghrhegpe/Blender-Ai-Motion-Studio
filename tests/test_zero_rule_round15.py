@@ -55,14 +55,16 @@ class ZeroRuleRound15Tests(unittest.TestCase):
                     "center": np.array(center, float), "size": np.array([0.1] * 3)}
         observations = [
             {"resolution": 16, "elapsed_ms": 1.0,
-             "components": [comp(0, "bearing_surface"), comp(1, "support_column"),
+             "components": [comp(0, "bearing_surface", (0.2, 0.5, 0.5)),
+                            comp(1, "support_column", (0.5, 0.5, 0.5)),
                             comp(2, "support_column", (0.8, 0.5, 0.5))]},
             {"resolution": 24, "elapsed_ms": 2.0,
-             "components": [comp(0, "bearing_surface"), comp(1, "body"),
+             "components": [comp(0, "bearing_surface", (0.2, 0.5, 0.5)),
+                            comp(1, "body", (0.5, 0.5, 0.5)),
                             comp(2, "support_column", (0.8, 0.5, 0.5))]},
             {"resolution": 32, "elapsed_ms": 3.0,
-             "components": [comp(0, "bearing_surface"), comp(2, "support_column",
-                                                              (0.8, 0.5, 0.5))]},
+             "components": [comp(0, "bearing_surface", (0.2, 0.5, 0.5)),
+                            comp(2, "support_column", (0.8, 0.5, 0.5))]},
         ]
         out = consensus_from_observations(observations)
         s = out["summary"]
@@ -89,9 +91,13 @@ class ZeroRuleRound15Tests(unittest.TestCase):
         frame = {"axes": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
                  "ambiguity": {"in_plane_eigen_tie": True,
                                "orientation_sign_weak": True}}
-        labels = [f["label"] for f in alternative_frames(frame)]
-        self.assertEqual(labels, ["base", "x_sign_flip", "xy_swap",
-                                  "xy_swap_x_sign_flip"])
+        alts = alternative_frames(frame)
+        self.assertEqual([f["label"] for f in alts],
+                         ["base", "rotate_180", "rotate_90", "rotate_minus_90"])
+        for alt in alts:
+            mat = np.asarray(alt["axes"], float)
+            self.assertAlmostEqual(float(np.linalg.det(mat)), 1.0, places=6)
+            self.assertTrue(np.allclose(mat @ mat.T, np.eye(3), atol=1e-6))
         unique = {"axes": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
                   "ambiguity": {"in_plane_eigen_tie": False,
                                 "orientation_sign_weak": False}}
