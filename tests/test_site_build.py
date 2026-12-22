@@ -1,0 +1,350 @@
+"""Contract tests for site_build.py: deterministic derivation, links, anchors, exclusions, CLI."""
+from html.parser import HTMLParser
+import json
+from hashlib import sha256
+import posixpath
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+TESTS = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(TESTS))
+import site_build  # noqa: E402
+import test_docs  # noqa: E402
+
+SCRIPT = ROOT / "scripts" / "site_build.py"
+
+README = """# 测试站
+
+[指南](docs/GUIDE.md#安装) · [私有文档](docs/private.md) · [资产](data.txt) · [外部](https://example.com/?a=1&b=2) · <https://example.org/x>
+
+| 名称 | 说明 |
+| --- | :---: |
+| `a|b` | **粗体** 与 *斜体* 与 ~~删~~ |
+
+## 重复
+
+## 重复
+
+- 一级
+  - 二级 `code`
+- [x](docs/GUIDE.md)
+
+1. 第一
+2. 第二
+
+> 引用 **内容**
+
+```python
+x = "<tag>"
+```
+
+~~~sh
+echo hi
+~~~
+
+![图解](pic.gif)
+"""
+
+GUIDE = """# 指南
+
+[首页](../README.md#重复-1)
+
+## 安装
+
+运行 `python studio.py`。
+"""
+
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "id" in attrs:
+            self.ids.add(attrs["id"])
+        if tag == "a" and "href" in attrs:
+            self.links.append(attrs["href"])
+        if tag in ("img", "script", "link", "iframe") and "src" in attrs:
+            self.links.append(attrs["src"])
+
+
+def parse(html):
+    page = Page()
+    page.feed(html)
+    return page.ids, page.links
+
+
+class SiteBuildTest(unittest.TestCase):
+    # -- repository-level contracts ---------------------------------------
+    def test_repo_site_is_deterministic_and_every_internal_link_resolves(self):
+        first = site_build.build(ROOT, use_releases=False)
+        second = site_build.build(ROOT, use_releases=False)
+        self.assertEqual(first, second)
+        self.assertIn("index.html", first)
+        self.assertIn("courses/index.html", first)
+        self.assertIn("docs/SITE.html", first)
+        self.assertIn("docs/media/bow-preview.gif", first)
+        catalog = json.loads((ROOT / "courses/catalog.json").read_text(encoding="utf-8"))
+        for cid in catalog["courses"]:
+            self.assertIn(f"courses/{cid}/index.html", first, f"missing page for {cid}")
+
+        pages = {rel: parse(data.decode("utf-8")) for rel, data in first.items() if rel.endswith(".html")}
+        checked = 0
+        for rel, (ids, links) in pages.items():
+            for href in links:
+                parts = urlsplit(href)
+                if parts.scheme or href.startswith("//"):
+                    continue
+                target = (posixpath.normpath(posixpath.join(posixpath.dirname(rel), unquote(parts.path)))
+                          if parts.path else rel)
+                checked += 1
+                self.assertIn(target, first, f"{rel} -> {href}: target missing")
+                if parts.fragment and target.endswith(".html"):
+                    self.assertIn(unquote(parts.fragment), pages[target][0], f"{rel} -> {href}: anchor missing")
+        self.assertGreater(checked, 200)
+        for rel, data in first.items():
+            if rel.endswith(".html"):
+                html = data.decode("utf-8")
+                self.assertNotIn("<script", html, f"{rel} should stay script-free")
+                self.assertNotIn('src="http', html, f"{rel} should not load remote assets")
+
+    def test_repo_manifest_receipt_hashes_every_output(self):
+        files = site_build.build(ROOT, use_releases=False)
+        manifest = json.loads(files["site-manifest.json"])
+        self.assertEqual(manifest["schema"], 1)
+        self.assertEqual(set(manifest["outputs"]), set(files) - {"site-manifest.json"})
+        for rel, digest in manifest["outputs"].items():
+            self.assertEqual(digest, sha256(files[rel]).hexdigest(), rel)
+        self.assertIn("site.json", manifest["inputs"])
+        self.assertIn("README.md", manifest["inputs"])
+        self.assertIn("courses/catalog.json", manifest["inputs"])
+
+    def test_slug_matches_github_anchor_rules_used_by_docs(self):
+        samples = ["V21 分享素材体积", "明确五条禁区：", "一、看课与跟练", "`geometry OK`", "1. 仓库固定位置"]
+        for text in samples:
+            self.assertEqual(site_build.slug(text), test_docs.slug(text), text)
+        for path in [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]:
+            for line in path.read_text(encoding="utf-8").splitlines():
+                match = site_build.HEADING.match(line)
+                if match:
+                    self.assertEqual(site_build.slug(match.group(2)), test_docs.slug(match.group(2)),
+                                     f"{path.name}: {line}")
+
+    # -- fixture-level contracts ------------------------------------------
+    def make_root(self, tmp):
+        root = Path(tmp)
+        (root / "docs").mkdir(parents=True)
+        (root / "courses").mkdir()
+        (root / "README.md").write_text(README, encoding="utf-8")
+        (root / "docs/GUIDE.md").write_text(GUIDE, encoding="utf-8")
+        (root / "docs/private.md").write_text("# 秘密\n", encoding="utf-8")
+        (root / "data.txt").write_text("asset", encoding="utf-8")
+        (root / "pic.gif").write_bytes(b"GIF89a")
+        manifest = {
+            "schema": 1,
+            "title": "Fixtures & <Test>",
+            "lang": "zh-CN",
+            "nav": [
+                {"title": "开始", "items": ["index", "courses"]},
+                {"title": "文档", "items": ["docs/GUIDE"]},
+            ],
+            "docs": [
+                {"source": "README.md", "slug": "index", "nav": "首页"},
+                {"source": "docs/GUIDE.md"},
+            ],
+            "courses": {"slug": "courses", "title": "课程目录"},
+            "exclude": ["docs/private.md"],
+        }
+        (root / "site.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+        return root
+
+    def write_course(self, root, cid, title, steps):
+        folder = root / "courses" / cid
+        folder.mkdir(parents=True, exist_ok=True)
+        data = {
+            "title": title, "subtitle": f"{title}副标题", "summary": f"{title}摘要", "number": "03",
+            "chapters": [{
+                "title": "形状", "prep": "准备起形", "result": "得到一个方块",
+                "steps": [{"cmd": "ADD", "title": "添加方块", "object": "Cube"}]
+                         + [{"cmd": "S Z 0.3", "title": f"步骤{i}"} for i in range(steps - 1)],
+            }],
+        }
+        (folder / f"{cid}.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+    def write_release(self, root, folder, version, receipt):
+        release = root / "releases" / folder
+        release.mkdir(parents=True, exist_ok=True)
+        for name in ("index.html", "lesson.mp4", f"{folder}-offline.zip", "model.blend", "replay.py", "replay.json"):
+            (release / name).write_text("x", encoding="utf-8")
+        if receipt:
+            (release / "build-inputs.json").write_text(json.dumps({
+                "schema": 1,
+                "artifacts": {"model.blend": "x", "replay.py": "x", "index.html": "x", "lesson.mp4": "x"},
+            }), encoding="utf-8")
+
+    def test_markdown_syntax_links_assets_and_exclusions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            files = site_build.build(root, use_releases=False)
+            html = files["index.html"].decode("utf-8")
+
+            # blocks and inline syntax
+            self.assertIn("<h1 id=\"测试站\">测试站</h1>", html)
+            self.assertIn('<h2 id="重复">重复</h2>', html)
+            self.assertIn('<h2 id="重复-1">重复</h2>', html)
+            self.assertIn("<table><thead><tr><th>名称</th><th style=\"text-align:center\">说明</th></tr></thead>", html)
+            self.assertIn("<code>a|b</code>", html)
+            self.assertIn("<strong>粗体</strong>", html)
+            self.assertIn("<em>斜体</em>", html)
+            self.assertIn("<del>删</del>", html)
+            self.assertIn("<ul><li>一级<ul><li>二级 <code>code</code></li></ul></li>", html)
+            self.assertIn("<ol><li>第一</li><li>第二</li></ol>", html)
+            self.assertIn("<blockquote><p>引用 <strong>内容</strong></p></blockquote>", html)
+            self.assertIn('<pre><code class="language-python">x = &quot;&lt;tag&gt;&quot;</code></pre>', html)
+            self.assertIn('<pre><code class="language-sh">echo hi</code></pre>', html)
+            self.assertIn('<img src="pic.gif" alt="图解"', html)
+            self.assertIn('href="https://example.com/?a=1&amp;b=2"', html)
+            self.assertIn('href="https://example.org/x"', html)
+
+            # link rewriting and asset copying
+            self.assertIn('href="docs/GUIDE.html#安装"', html)
+            self.assertIn('<span>文档</span><a href="docs/GUIDE.html">指南</a>', html)
+            self.assertIn('href="data.txt"', html)
+            self.assertEqual(files["data.txt"], b"asset")
+            self.assertEqual(files["pic.gif"], b"GIF89a")
+
+            # exclusions: page not built, asset not copied, link degraded to plain text
+            self.assertNotIn("docs/private.html", files)
+            self.assertNotIn("docs/private.md", files)
+            self.assertNotIn("private.md", html)
+            self.assertIn("私有文档", html)
+
+            # cross-page link + anchor back to a duplicated heading
+            guide = files["docs/GUIDE.html"].decode("utf-8")
+            self.assertIn('href="../index.html#重复-1"', guide)
+            self.assertIn('href="../index.html"', guide)
+
+            ids, links = parse(html)
+            self.assertIn("重复-1", ids)
+            for href in links:
+                parts = urlsplit(href)
+                if parts.scheme:
+                    continue
+                target = posixpath.normpath(posixpath.join(unquote(parts.path))) if parts.path else "index.html"
+                self.assertIn(target, files, href)
+
+    def test_courses_index_and_pages_derive_from_course_sources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            self.write_course(root, "chair", "斜背椅", 37)
+            self.write_course(root, "desk", "抽屉办公桌", 64)
+            self.write_course(root, "mystery", "未分类物", 80)
+            catalog = {
+                "schema": 1,
+                "categories": [{"id": "furniture", "title": "家具", "description": "椅、桌、柜"}],
+                "courses": {"chair": {"category": "furniture"}, "desk": {"category": "furniture"}},
+            }
+            (root / "courses/catalog.json").write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
+            files = site_build.build(root, use_releases=False)
+
+            index = files["courses/index.html"].decode("utf-8")
+            self.assertIn("<h1>课程目录</h1>", index)
+            self.assertIn("共 3 门课程", index)
+            self.assertLess(index.index("斜背椅"), index.index("抽屉办公桌"))
+            self.assertIn("入门", index)
+            self.assertIn("进阶", index)
+            self.assertIn("挑战", index)
+            self.assertLess(index.index("家具"), index.index("未分类"))
+            self.assertIn('href="chair/index.html"', index)
+            self.assertIn("椅、桌、柜", index)
+
+            chair = files["courses/chair/index.html"].decode("utf-8")
+            self.assertIn("<h1>斜背椅</h1>", chair)
+            self.assertIn("斜背椅副标题", chair)
+            self.assertIn("斜背椅摘要", chair)
+            self.assertIn("37 步", chair)
+            self.assertIn("No. 03", chair)
+            self.assertIn("<summary>01　形状", chair)
+            self.assertIn("准备起形", chair)
+            self.assertIn("得到一个方块", chair)
+            self.assertIn("添加方块 <code>ADD</code>", chair)
+            self.assertIn("步骤35 <code>S Z 0.3</code>", chair)
+            self.assertIn('href="../../index.html"', chair)
+            self.assertIn('href="../index.html"', chair)
+            self.assertIn("本地尚无发布包", chair)
+
+            # broken course source still yields a placeholder page
+            (root / "courses/chair/chair.json").write_text("{broken", encoding="utf-8")
+            broken = site_build.build(root, use_releases=False)
+            self.assertIn("课程源无法解析", broken["courses/chair/index.html"].decode("utf-8"))
+
+    def test_local_releases_list_versions_with_relative_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            self.write_course(root, "chair", "斜背椅", 12)
+            (root / "courses/catalog.json").write_text(json.dumps({
+                "schema": 1, "categories": [{"id": "furniture", "title": "家具"}],
+                "courses": {"chair": {"category": "furniture"}},
+            }, ensure_ascii=False), encoding="utf-8")
+            self.write_release(root, "chair-V9", "9", receipt=False)
+            self.write_release(root, "chair-V10", "10", receipt=True)
+            files = site_build.build(root)
+            chair = files["courses/chair/index.html"].decode("utf-8")
+            self.assertLess(chair.index("<strong>V10</strong>"), chair.index("<strong>V9</strong>"))
+            self.assertIn("附构建回执 · 未重验", chair)
+            self.assertIn("旧版或未附构建回执", chair)
+            self.assertIn('href="../../../releases/chair-V10/index.html"', chair)
+            self.assertIn('href="../../../releases/chair-V10/chair-V10-offline.zip"', chair)
+            self.assertIn("本地 2 个版本", files["courses/index.html"].decode("utf-8"))
+            # the emitted relative path really points at the release file when _site sits next to releases/
+            for href in ("../../../releases/chair-V10/index.html", "../../../releases/chair-V10/chair-V10-offline.zip"):
+                self.assertTrue((root / "_site/courses/chair" / href).resolve().is_file(), href)
+            # public build drops local release links
+            public = site_build.build(root, use_releases=False)
+            self.assertNotIn("releases/", public["courses/chair/index.html"].decode("utf-8"))
+
+    def test_cli_writes_checks_and_refuses_foreign_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            command = [sys.executable, str(SCRIPT), "--root", str(root), "--no-releases"]
+            done = subprocess.run(command, cwd=root, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertIn("3 pages", done.stdout)  # index, docs/GUIDE, courses index
+            out = root / "_site"
+            self.assertTrue((out / "index.html").is_file())
+            self.assertTrue((out / "site-manifest.json").is_file())
+
+            check = subprocess.run([*command, "--check"], cwd=root, capture_output=True, text=True)
+            self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+            self.assertIn("up to date", check.stdout)
+
+            (out / "stray.txt").write_text("stray", encoding="utf-8")
+            stale = subprocess.run([*command, "--check"], cwd=root, capture_output=True, text=True)
+            self.assertNotEqual(stale.returncode, 0)
+            self.assertIn("extra: stray.txt", stale.stdout)
+            (out / "stray.txt").unlink()
+
+            (root / "README.md").write_text(README + "\n新增一行。\n", encoding="utf-8")
+            changed = subprocess.run([*command, "--check"], cwd=root, capture_output=True, text=True)
+            self.assertNotEqual(changed.returncode, 0)
+            self.assertIn("changed: index.html", changed.stdout)
+
+            (root / "foreign").mkdir()
+            (root / "foreign/index.html").write_text("my original", encoding="utf-8")
+            refuse = subprocess.run([*command, "--out", str(root / "foreign")], cwd=root, capture_output=True, text=True)
+            self.assertNotEqual(refuse.returncode, 0)
+            self.assertIn("refusing to replace", refuse.stderr)
+            self.assertEqual((root / "foreign/index.html").read_text(encoding="utf-8"), "my original")
+
+
+if __name__ == "__main__":
+    unittest.main()

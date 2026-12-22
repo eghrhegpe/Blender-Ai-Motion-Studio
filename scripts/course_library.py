@@ -34,7 +34,8 @@ def local_file(folder, relative):
     return path.is_file()
 
 
-def release_row(folder, version):
+def release_entry(folder, version):
+    """Structured facts for one release folder; release_row() and site_build.py share this."""
     package = folder.name + "-offline.zip"
     found = {path.format(package=package): label for path, label in FILES
              if local_file(folder, path.format(package=package))}
@@ -55,9 +56,14 @@ def release_row(folder, version):
             status = "构建回执无法识别"
     else:
         status = "旧版或未附构建回执"
-    links = " ".join(f'<a href="{quote(folder.name)}/{quote(p)}">{label}</a>'
-                     for p, label in found.items())
-    return f'<li><strong>V{version}</strong> <small>{status}</small><nav>{links}</nav></li>'
+    return {"folder": folder.name, "version": version, "status": status, "files": found}
+
+
+def release_row(folder, version):
+    entry = release_entry(folder, version)
+    links = " ".join(f'<a href="{quote(entry["folder"])}/{quote(p)}">{label}</a>'
+                     for p, label in entry["files"].items())
+    return f'<li><strong>V{version}</strong> <small>{entry["status"]}</small><nav>{links}</nav></li>'
 
 
 CATALOG = "catalog.json"
@@ -114,13 +120,8 @@ def source_meta(path):
     return title, steps
 
 
-def render(courses, dest):
-    catalog, categories_of = load_catalog(courses)
-    sources = {}
-    for path in sorted(courses.glob("*/*.json")):
-        if path.parent.name != path.stem or path.is_symlink() or path.parent.is_symlink():
-            continue
-        sources[path.stem] = source_meta(path)
+def release_folders(dest):
+    """Map course id -> [(version key, version, folder)] sorted newest first."""
     versions = defaultdict(list)
     for folder in dest.iterdir() if dest.is_dir() else ():
         match = RELEASE.fullmatch(folder.name)
@@ -128,10 +129,21 @@ def render(courses, dest):
             continue
         course, version = match.group("course", "version")
         versions[course].append((tuple(map(int, version.split("."))), version, folder))
+    return {course: sorted(rows, reverse=True) for course, rows in versions.items()}
+
+
+def render(courses, dest):
+    catalog, categories_of = load_catalog(courses)
+    sources = {}
+    for path in sorted(courses.glob("*/*.json")):
+        if path.parent.name != path.stem or path.is_symlink() or path.parent.is_symlink():
+            continue
+        sources[path.stem] = source_meta(path)
+    versions = release_folders(dest)
 
     grouped = defaultdict(list)
     for course in sources.keys() | versions.keys():
-        rows = [release_row(folder, ver) for _, ver, folder in sorted(versions[course], reverse=True)]
+        rows = [release_row(folder, ver) for _, ver, folder in versions.get(course, ())]
         body = f"<ul>{''.join(rows)}</ul>" if rows else "<p>尚无本地发布包，可从课程源构建。</p>"
         origin = "有课程源" if course in sources else "仅本地存档"
         title, steps = sources.get(course, (course, 0))

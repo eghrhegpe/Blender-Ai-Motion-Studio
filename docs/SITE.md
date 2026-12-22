@@ -1,0 +1,50 @@
+# 静态站：从仓库源声明式派生
+
+[项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [课程节奏](COURSE-PACING.md) · [性能显微镜](PERFORMANCE.md) · [拓扑原语交接](TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [静态站](SITE.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
+
+站点不保存第二份内容。所有页面都由 `site_build.py` 从仓库现有源派生，只读标准库，不联网、不引入 Node 或第三方静态站框架：
+
+```sh
+python scripts/site_build.py            # 生成 _site/（已在 .gitignore）
+python scripts/site_build.py --check    # 在内存里重新派生并与 _site/ 逐字节比对，过期则返回非零
+python scripts/site_build.py --out DIR  # 写到别的目录
+python scripts/site_build.py --no-releases   # 忽略本机 releases/（云端 / 公开构建）
+```
+
+用 `python -m http.server 8000 -d _site` 或直接打开 `_site/index.html` 预览；产物全部用相对链接，整个 `_site/` 可以离线拷贝。
+
+## 派生关系
+
+| 输出 | 唯一事实源 | 复用的现有逻辑 |
+| --- | --- | --- |
+| 文档页 `*.html` | `site.json` 的 `docs` 列表指向的 Markdown | `slug()` 与 `test_docs.py` 的 GitHub 锚点规则一致；链接与 `#锚点` 改写到输出布局 |
+| 课程目录 `courses/index.html` | `courses/catalog.json` + `courses/<id>/<id>.json` | `course_library.load_catalog` / `difficulty` / `source_meta` |
+| 课程页 `courses/<id>/index.html` | 同名课程 JSON 的 title/subtitle/summary/chapters/steps | `course_library.release_entry` / `release_folders` |
+| 发布包列表 | 本机 `releases/<课程>-V<版本>/`（可选） | `course_library.release_entry`，与本机课程库同一套“文件是否齐全 / 是否附回执”判定 |
+| 链接到的本地资源 | 被 Markdown 引用的仓库文件，按原相对路径拷贝 | — |
+| `site-manifest.json` | 所有输入与输出的 SHA-256 | 无时间戳，重复构建逐字节一致 |
+
+## 声明文件 `site.json`
+
+| 字段 | 作用 |
+| --- | --- |
+| `title` / `lang` | 站点名与 `<html lang>`；首页标题取自 `README.md` 的一级标题 |
+| `docs` | 公开的 Markdown 页面清单（**白名单**：不列入的文档不会生成页面）；`slug` 决定输出路径，`nav` 覆盖导航文案 |
+| `nav` | 顶栏分组；`items` 填文档 slug（如 `docs/ARCHITECTURE`）或 `courses` |
+| `courses` | 课程目录的 slug 与标题；课程页由 `courses/*/*.json` 自动发现 |
+| `exclude` | 仓库相对路径或通配符；命中目标的链接降级为纯文本、资源不拷贝（用于把内部文件挡在站点外） |
+| `output` | 默认输出目录，`_site` |
+
+## 改内容时怎么做
+
+- **新增/修改文档**：照常改 `README.md` 或 `docs/*.md`，运行 `python scripts/site_build.py`。页内链接、图片与跨页锚点自动改写；不在 `docs` 列表里的被链接文件会按原路径作为原始文件拷贝。
+- **新增课程**：照常加 `courses/<id>/<id>.json` 并在 `courses/catalog.json` 登记分类；课程目录与课程页自动出现。
+- **不想公开某页**：从 `docs` 移除并把路径加入 `exclude`，链接会变成纯文本，文件也不会进 `_site/`。
+- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点可解析、课程页派生、排除规则、发布包相对链接、`--check`、拒绝覆盖非站点目录。`run_tests.py` 默认把它当审计项（`WARN`），`--strict` 或 `--strict-site` 升级为门禁。
+
+## 部署与边界
+
+- `.github/workflows/pages.yml` 在推送到 `master` 或手动触发时运行 `python tests/test_docs.py`、`python tests/test_site_build.py` 与 `python scripts/site_build.py --no-releases`，用官方 Pages 工作流发布 `_site/`；产出目录不入库。首次启用需在仓库 Settings → Pages 把 Source 设为 GitHub Actions。
+- `releases/` 不在 Git 里。云端构建没有本机产物，课程页只显示课程源与构建命令；本机构建时才会列出 `releases/` 下的版本（这些链接只在 `_site/` 与 `releases/` 同级的本机布局下有效，对外分发仍用离线 ZIP）。
+- 站点内容继承仓库的[许可范围](../LICENSE-SCOPE.md)：公开部署前先确认要公开的页面清单。
+- 不要把生成后的 HTML 手改回仓库，也不要给站点加第二份手写目录或课程元数据。
