@@ -1,4 +1,4 @@
-# test-suite: blender order=15
+# test-suite: course
 """Real Blender controls for the bow's first ring scale (no film rendering)."""
 import argparse
 import copy

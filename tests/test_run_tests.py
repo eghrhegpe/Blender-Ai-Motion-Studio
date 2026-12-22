@@ -246,7 +246,7 @@ class RunnerTests(unittest.TestCase):
                                      0 if flags in (("--fast",), ("--geometry",)) else 1)
                 self.assertEqual(discover.call_count, 2)
             for change in (dict(test="../test_fixture.py"), dict(test="test_missing.py"),
-                           dict(depends_on=["any-command"]), dict(order=True), dict(command="echo nope")):
+                           dict(depends_on=["any-command"]), dict(order=True), dict(command="echo nope"), dict(phase="arbitrary")):
                 with self.subTest(change=change):
                     manifest.write_text(json.dumps({"gates": [data | change]}), encoding="utf-8")
                     with self.assertRaises(ValueError):
@@ -293,6 +293,26 @@ class RunnerTests(unittest.TestCase):
                 self.assertEqual(calls, [])
                 for label in removed:
                     self.assertIn(label, err.getvalue())
+
+    def test_bow_local_gate_cohort_preserves_release_order_and_selection(self):
+        labels = [label for label, _ in run_tests._gates()]
+        bow = ["test_bow_intent.py", "test_bow_variants.py", "test_bow_composite.py"]
+        native = labels.index("test_native_replay.py")
+        self.assertEqual(labels[native+1:native+4], bow)
+        self.assertEqual(labels[native+4], "test_goblet_intent.py")
+        for path in ("courses/bow/bow.json", "courses/bow/variants/bow_wide_flat.json",
+                     "courses/bow/course-gate.json", *("tests/" + label for label in bow)):
+            with self.subTest(path=path):
+                self.assertEqual(run_tests.select_domains([path])["labels"],
+                                 ["test_docs.py", "unit tests", *bow])
+        self.assertEqual(run_tests.select_domains(["courses/bow/DOCS.md"])["labels"],
+                         ["test_docs.py"])
+        for label in ("test_bow_transfer.py", "test_bow_repair.py"):
+            self.assertNotIn(label, labels)
+        for flag in ("--fast", "--geometry"):
+            rc, calls, _ = self.exercise((flag,))
+            self.assertEqual(rc, 0)
+            self.assertFalse(set(bow) & {label for label, _ in calls})
 
     def test_registered_variant_tracks_its_source_recipe(self):
         for course, label in (("chair", "test_chair_mirror.py"), ("shelf", "test_shelf_array.py")):

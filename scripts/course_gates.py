@@ -9,7 +9,9 @@ MANIFEST = "course-gate.json"
 _COURSE = re.compile(r"[a-z0-9][a-z0-9_-]*")
 _TEST = re.compile(r"test_[a-z0-9_]+\.py")
 _DOMAIN = re.compile(r"course-[a-z0-9][a-z0-9_-]*")
-_DEPS = frozenset({"render-runtime", "straight-clearance"})
+_COHORTS = frozenset({"course-bow"})
+_DEPS = frozenset({"render-runtime", "straight-clearance"}) | _COHORTS
+PHASES = ("before-native-replay", "after-native-replay")
 _FIELDS = {"test", "domain", "order", "scope", "depends_on"}
 
 
@@ -21,6 +23,7 @@ class CourseGate:
     order: int
     patterns: tuple
     depends_on: tuple
+    phase: str = PHASES[0]
 
 
 def _regular(path):
@@ -59,10 +62,14 @@ def discover_course_gates(root, existing_labels=(), existing_domains=()):
         if not isinstance(data, dict) or set(data) != {"gates"} or not isinstance(data["gates"], list) or not data["gates"]:
             raise ValueError(f"{manifest}: expected a nonempty gates array")
         for row in data["gates"]:
-            if not isinstance(row, dict) or set(row) != _FIELDS:
+            if (not isinstance(row, dict) or not _FIELDS <= set(row)
+                    or set(row)-_FIELDS-{"phase"}):
                 raise ValueError(f"{manifest}: expected fields {sorted(_FIELDS)}")
             label, domain, order = row["test"], row["domain"], row["order"]
             scope, dependencies = row["scope"], row["depends_on"]
+            phase = row.get("phase", PHASES[0])
+            if phase not in PHASES:
+                raise ValueError(f"{manifest}: invalid phase")
             if (not isinstance(label, str) or not _TEST.fullmatch(label) or tests.is_symlink()
                     or not _regular(tests / label) or label in labels):
                 raise ValueError(f"{manifest}: missing, invalid, or duplicate test basename")
@@ -83,7 +90,7 @@ def discover_course_gates(root, existing_labels=(), existing_domains=()):
                 patterns.append(f"{prefix}/**")
             labels.add(label)
             domains.add(domain)
-            result.append(CourseGate(label, script, domain, order, tuple(patterns), tuple(dependencies)))
+            result.append(CourseGate(label, script, domain, order, tuple(patterns), tuple(dependencies), phase))
     return tuple(sorted(result, key=lambda gate: (gate.order, gate.domain)))
 
 def is_manifest_path(path):

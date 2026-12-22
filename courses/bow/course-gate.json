@@ -1,0 +1,34 @@
+{
+  "gates": [
+    {
+      "test": "test_bow_intent.py",
+      "domain": "course-bow-intent",
+      "order": 100,
+      "scope": "course",
+      "depends_on": [
+        "course-bow"
+      ],
+      "phase": "after-native-replay"
+    },
+    {
+      "test": "test_bow_variants.py",
+      "domain": "course-bow-variants",
+      "order": 110,
+      "scope": "course",
+      "depends_on": [
+        "course-bow"
+      ],
+      "phase": "after-native-replay"
+    },
+    {
+      "test": "test_bow_composite.py",
+      "domain": "course-bow-composite",
+      "order": 120,
+      "scope": "course",
+      "depends_on": [
+        "course-bow"
+      ],
+      "phase": "after-native-replay"
+    }
+  ]
+}

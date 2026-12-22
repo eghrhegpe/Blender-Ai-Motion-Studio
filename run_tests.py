@@ -65,7 +65,7 @@ import time
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "engine"))
 from toolchain import BLENDER_ENV, BROWSER_ENV, find_blender, browser_launch_options
-from scripts.course_gates import MANIFEST, discover_course_gates, retired_course_gates
+from scripts.course_gates import MANIFEST, PHASES, discover_course_gates, retired_course_gates
 
 # Test scheduling is discovery-driven.  Ordinary fast tests need no central registration;
 # special tiers (Blender/browser/slow/audit/opt-in) carry a directive comment at the top of
@@ -229,9 +229,14 @@ BLENDER_GATE_LABELS = (set(g[0] for g in GATES[1:]) | COURSE_GATE_LABELS
 def _gates(course_gates=None):
     if course_gates is None:
         course_gates = _discover_course_gates()
-    after = next(i+1 for i, (label, _) in enumerate(GATES) if label == "test_primitives_stress.py")
-    selected = tuple((gate.label, [sys.executable, gate.script]) for gate in course_gates)
-    return GATES[:after] + selected + GATES[after:]
+    ordered = []
+    anchors = dict(zip(("test_primitives_stress.py", "test_native_replay.py"), PHASES))
+    for label, command in GATES:
+        ordered.append((label, command))
+        if label in anchors:
+            ordered.extend((g.label, [sys.executable, g.script])
+                           for g in course_gates if g.phase == anchors[label])
+    return tuple(ordered)
 
 
 def _full_labels(course_gates=None):
@@ -302,11 +307,7 @@ DOMAIN_RULES = (
         "tests/test_feedback_trust.py", "tests/test_expressiveness_audit.py"),
      ("test_docs.py", "test_lathe_generalization.py", "test_feedback_stability.py", "test_feedback_trust.py",
       "test_expressiveness_audit.py")),
-    ("course-bow", (
-        "courses/bow/**", "tests/test_bow_intent.py", "tests/test_bow_variants.py",
-        "tests/test_bow_composite.py"),
-     ("test_docs.py", "unit tests", "test_bow_intent.py", "test_bow_variants.py",
-      "test_bow_composite.py")),
+    ("course-bow", ("courses/bow/**",), ("test_docs.py", "unit tests")),
     ("straight-clearance", ("engine/geometry_clearance.py", "tests/test_geometry_clearance.py"),
      ("unit tests",)),
     ("course-generic", ("courses/**",), ("test_docs.py", "unit tests", "test_course.py")),
@@ -362,6 +363,11 @@ def select_domains(paths, course_gates=None):
         if matched:
             for gate in matched:
                 include(gate.domain, ("test_docs.py", "unit tests", gate.label))
+                # Course cohort tags preserve the pre-migration union even when
+                # the modified file belongs to only one test in the cohort.
+                for cohort in gate.depends_on:
+                    if cohort.startswith("course-") and cohort not in domains:
+                        include(cohort, ("test_docs.py", "unit tests"))
         elif rule is None:
             unmatched.append(path)
             escalated = True
