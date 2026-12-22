@@ -164,7 +164,7 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 
 跟练页右上角「播放设置」是观看者偏好，不重新编码视频：可切换显示字号（小/标准/大，章节列表、按钮、提示同步缩放）、显示操作提示、显示快捷键列表、高对比模式、单步循环和 `0.5–1.25×` 速度；设置只写入浏览器 `localStorage` 的版本化键 `motion-studio:player:v1`，不保存课程数据，禁用存储时照常运行。导出主题由制作者用 `--theme` 决定，播放器设置只影响当前浏览器外观与播放行为。
 
-在线查看界面：GitHub Pages 顶栏「界面预览」（`/presentation/`）提供无脚本交互预览，可直接点选 Studio / Classroom / Minimal 与字号、提示、快捷键 HUD、高对比、单步循环、速度设置；页面 CSS 变量由 `engine/themes/*.json` 现场派生，不是第二份色板。真实跟练页需先本地 `build` 打开，或发布到 GitHub Release 并登记 `releases.index.json` 后从跟练中心进入。
+在线查看界面：GitHub Pages 顶栏「界面预览」（`/presentation/`）提供无脚本交互预览，可直接点选 Studio / Classroom / Minimal 与字号、提示、快捷键 HUD、高对比、单步循环、速度设置；页面 CSS 变量由 `engine/themes/*.json` 现场派生，主题清单、字号/开关/速度控件与高对比色板由纯标准库的 `engine/presentation.py` 统一提供给真实播放器、静态预览和测试，不是第二份色板。真实跟练页需先本地 `build` 打开，或发布到 GitHub Release 并登记 `releases.index.json` 后从跟练中心进入。
 
 构建日志会分别显示 Blender 导出、几何校验、渲染、网页、视频解码和 ZIP 的耗时。整课取景轨迹由几何校验算一次，渲染和网页只在同一个构建运行目录内复用；轨迹不会进入成品或跨构建复用。
 

@@ -44,7 +44,7 @@ python scripts/course_artifacts.py verify --manifest artifacts.index.json --asse
 | 发布包列表 · 线上 | `releases.index.json`（schema 2） | `releases_index.load_index` 严格校验；链接指向 GitHub Release 资产 |
 | 跟练镜像 | `artifacts.index.json`（优先，Pages 产物出口）或 `releases.index.json` 的 `viewer` + `assets` + `--release-assets DIR` | `play_mirror.inspect_entries` 校验 SHA-256 与大小，给出 `ready` / `video_missing` / `unavailable` 三态 |
 | 路线 / 实践 | `courses/paths.json` / `courses/projects.json` | `load_declared_data` 校验 schema 与引用；引用不存在/隐藏课程直接报错 |
-| 界面预览 | `engine/themes/*.json` 的色板与圆角、`site.json.presentation` 的标题/说明/实拍图 | 无脚本 HTML + CSS `:has()` 点选主题与播放设置；主题 CSS 变量现场派生并进入 `site-manifest.json` 输入 |
+| 界面预览 | `engine/themes/*.json` 的色板与圆角、`engine/presentation.py` 的主题/控件/高对比注册表、`site.json.presentation` 的标题/说明/实拍图 | 无脚本 HTML + CSS `:has()` 点选主题与播放设置；主题、字号、开关、速度控件与规则现场派生并进入 `site-manifest.json` 输入 |
 | 链接到的本地资源 | 被 Markdown 引用的仓库文件，按原相对路径拷贝 | — |
 | `site-manifest.json` | 所有输入、输出与 `mirror` 状态的 SHA-256 | 无时间戳，重复构建逐字节一致 |
 | `404.html` / `sitemap.xml` / `robots.txt` | 站点首页 / 入口页 / 所有 HTML（不含 404）+ `base_url` | sitemap 覆盖新门户全部页面 |
@@ -123,7 +123,7 @@ python scripts/course_artifacts.py verify --manifest artifacts.index.json --asse
 - **深链接与无脚本降级**：章节 `#chapter-<n>`、步骤 `#step-<章>-<步>` 保留；导航下拉、章节折叠都用 `<details>`，禁用脚本也能完整阅读。
 - **方法选型与判断卡**：课程目录旁可放 `courses/<id>/selection.json`（`course_library.load_selection` 校验）。课程页在操作量标签后渲染 `.method-callout` 入口（链接到 `#method-selection`），正文在摘要后渲染四方法对照表（判断顺序、非互斥说明、何时选/何时不选/验收锚点）；课程库卡片保留 `.method-entry` 入口与对比句。宽度 ≤640px 时对照表按 `data-label` 改为纵向卡片（无脚本）。步数、数值输入字符、手动选点由 `selection_stats` / `resolved_selection` 从课程 JSON 实时统计，仓库内无对照课程的方法不列实测数字；`courses/<id>/judgment.json`（`load_judgment` 校验）在方法选型之后、章节之前渲染专家判断卡：顶层 `probes` 是共享的声明式几何探头（`scripts/loop_probe.py`：开口环签名 `loops`、连通分量 `components`、中线带顶点数 `seam`、收腰比 `waist`、壳厚度 `thickness`），卡片用 `probe` 引用其 id（所有探头至少被一张卡引用），每条失效信号（`failures`）命名一个由 `scripts/judgment_gate.py` 实测的负样本变异（`--survey` 跑无卡章节的候选普查）；`selection.json` / `judgment.json` 都进入 `site-manifest.json` 的 `inputs`。分别由 `tests/test_method_selection.py`、`tests/test_loop_probe.py`（探头数学）与 `tests/test_judgment_cards.py`（来源、变异落点与实测证据对账）门禁。
 - **被取代的课程**：`catalog.json` 里旧版标 `status: "baseline"`（或 `"experiment"`）并写 `superseded_by`，课程库与详情页标注「已由 <课程> 取代」且排在正式课之后；中间实验可加 `"hidden": true`。
-- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点、旧契约、首页五屏/六入口/路线/实践/知识中心/开发者页、首页视觉契约（五屏顺序、真实资产、派生统计、对比配置校验）、界面预览（三主题 Token 单源、控件与主题文件校验）、镜像三态（ready / video_missing / unavailable / 哈希不符）、声明数据校验；`python tools/verify_home_reading.py --chromium /usr/local/bin/chromium` 用真实浏览器检查 390 / 420 / 1280 阅读与点击路径；`python tests/test_play_mirror.py` 覆盖 `play_mirror.py`；`python tests/test_docs.py` 核对文档白名单与索引。
+- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点、旧契约、首页五屏/六入口/路线/实践/知识中心/开发者页、首页视觉契约（五屏顺序、真实资产、派生统计、对比配置校验）、界面预览（三主题 Token 单源、控件/标签/高对比色由 `engine/presentation.py` 注册表生成、主题文件校验）、镜像三态（ready / video_missing / unavailable / 哈希不符）、声明数据校验；`python tools/verify_home_reading.py --chromium /usr/local/bin/chromium` 用真实浏览器检查 390 / 420 / 1280 阅读与点击路径；`python tests/test_play_mirror.py` 覆盖 `play_mirror.py`；`python tests/test_docs.py` 核对文档白名单与索引。
 
 ## 部署与边界
 

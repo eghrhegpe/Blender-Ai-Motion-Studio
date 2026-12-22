@@ -157,10 +157,11 @@ $('before').onclick=()=>boundary(false)
 $('after').onclick=()=>boundary(true)
 
 // Viewer preferences: producer theme stays in the published video; these are viewer-only settings.
-const PREFS_KEY='motion-studio:player:v1'
-const UI_SIZES=['small','standard','large']
-const RATES=[.5,.75,1,1.25]
-const DEFAULT_PREFS={uiSize:'standard',hints:true,keyHud:true,contrast:false,loop:false,rate:1}
+// Generated from engine/presentation.py so viewer and site preview cannot drift.
+const PREFS_KEY=PRESENTATION_SPEC.storageKey
+const UI_SIZES=PRESENTATION_SPEC.uiSizes
+const RATES=PRESENTATION_SPEC.rates
+const DEFAULT_PREFS=PRESENTATION_SPEC.defaults
 function loadPrefs(){
  try{
   const raw=JSON.parse(localStorage.getItem(PREFS_KEY)||'null')

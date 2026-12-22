@@ -30,10 +30,13 @@ from urllib.parse import quote, unquote
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT = SCRIPT_DIR.parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+ENGINE_DIR = ROOT / "engine"
+for module_dir in (SCRIPT_DIR, ENGINE_DIR):
+    if str(module_dir) not in sys.path:
+        sys.path.insert(0, str(module_dir))
 import course_library as library  # noqa: E402  (lives beside this script)
 import releases_index  # noqa: E402  (validates releases.index.json)
+import presentation  # noqa: E402  (pure-stdlib Presentation System registry)
 
 MARKER = "<!-- Motion Studio site_build.py -->"
 MANIFEST = "site-manifest.json"
@@ -1963,21 +1966,20 @@ def doc_pager(plan, index, out):
     return f'<nav class="pager" aria-label="上一篇与下一篇">{"".join(cells)}</nav>'
 
 
-PRESENTATION_THEMES = ("studio", "classroom", "minimal")
-PRESENTATION_THEME_ROLES = {"studio": "默认", "classroom": "教室", "minimal": "极简"}
-PRESENTATION_COLOR_KEYS = (
-    "background", "panel", "surface", "primary", "secondary", "text", "accent", "rule",
-    "button", "cap_done", "cap_next", "cap_press", "cap_idle", "cap_underline",
-    "on_accent", "highlight", "highlight_text",
-)
-PRESENTATION_CSS_TOKENS = {
-    "background": "--p-bg", "panel": "--p-panel", "surface": "--p-surface",
-    "primary": "--p-primary", "secondary": "--p-secondary", "text": "--p-text",
-    "accent": "--p-accent", "rule": "--p-rule", "button": "--p-button",
-    "cap_done": "--p-cap-done", "cap_next": "--p-cap-next", "cap_press": "--p-cap-press",
-    "cap_idle": "--p-cap-idle", "cap_underline": "--p-cap-underline",
-    "on_accent": "--p-on-accent", "highlight": "--p-highlight", "highlight_text": "--p-highlight-text",
-}
+def _pres_toggle_id(toggle):
+    """Preview mirrors the viewer's stable checkbox id without reusing the live DOM id."""
+    stem = toggle["id"][3:] if toggle["id"].startswith("opt") else toggle["key"]
+    return "pres-" + stem.lower()
+
+
+def _pres_rate_suffix(value):
+    return f"{value:g}".replace(".", "")
+
+
+def _pres_rate_id(value):
+    return "pres-rate-" + _pres_rate_suffix(value)
+
+
 PRESENTATION_CSS = r"""
 .pres-callout{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:.8rem 0 1rem}
 .pres-shot{max-width:58rem;margin:1rem 0 1.4rem}
@@ -1994,9 +1996,7 @@ PRESENTATION_CSS = r"""
 .pres-demo:has(#pres-theme-classroom:checked) label[for="pres-theme-classroom"],
 .pres-demo:has(#pres-theme-minimal:checked) label[for="pres-theme-minimal"]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
 .pres-grid{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(15rem,1fr);gap:1rem;align-items:start}
-.pres-workspace{font-size:15px;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:var(--p-bg);color:var(--p-text);border:1px solid var(--p-rule);border-radius:var(--p-radius);padding:1rem;display:grid;gap:.8rem;min-width:0;transition:background .18s,color .18s,border-color .18s}
-.pres-demo:has(#pres-size-small:checked) .pres-workspace{font-size:13px}
-.pres-demo:has(#pres-size-large:checked) .pres-workspace{font-size:18px}
+.pres-workspace{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:var(--p-bg);color:var(--p-text);border:1px solid var(--p-rule);border-radius:var(--p-radius);padding:1rem;display:grid;gap:.8rem;min-width:0;transition:background .18s,color .18s,border-color .18s}
 .pres-head{display:flex;align-items:center;gap:.7em;flex-wrap:wrap}
 .pres-brand{font:700 .7em Arial,sans-serif;letter-spacing:.12em;color:var(--p-primary)}
 .pres-head h2{font-size:1.4em;line-height:1.2;margin:0;padding:0;border:0;font-family:inherit;color:var(--p-text)}
@@ -2040,16 +2040,7 @@ PRESENTATION_CSS = r"""
 .pres-step.active span{color:var(--p-highlight-text);opacity:.85}
 .pres-foot{color:var(--p-secondary);font-size:.74em;line-height:1.5;margin:0}
 .pres-loop-on{display:none}
-.pres-demo:has(#pres-loop:checked) .pres-loop-on{display:inline}
-.pres-demo:has(#pres-loop:checked) .pres-loop-off{display:none}
 .pres-rate-v{display:none}
-.pres-demo:has(#pres-rate-05:checked) .pres-rate-v.r05,
-.pres-demo:has(#pres-rate-075:checked) .pres-rate-v.r075,
-.pres-demo:has(#pres-rate-1:checked) .pres-rate-v.r1,
-.pres-demo:has(#pres-rate-125:checked) .pres-rate-v.r125{display:inline}
-.pres-demo:has(#pres-hints:not(:checked)) .pres-hints{display:none}
-.pres-demo:has(#pres-keyhud:not(:checked)) .pres-keyhud{display:none}
-.pres-demo:has(#pres-contrast:checked) .pres-workspace{--p-bg:#05090b;--p-panel:#05090b;--p-surface:#0b1317;--p-primary:#7dffe6;--p-secondary:#e6f2f4;--p-text:#ffffff;--p-accent:#ffd166;--p-rule:#d5e6e9;--p-button:#12303a;--p-cap-done:#16303a;--p-cap-next:#0b1317;--p-cap-press:#7a4a12;--p-cap-idle:#16303a;--p-cap-underline:#ffd166;--p-on-accent:#05090b;--p-highlight:#124246;--p-highlight-text:#ffffff;border-width:2px}
 .pres-settings{background:var(--panel);border:1px solid var(--line2);border-radius:.8rem;padding:.9rem 1rem;display:grid;gap:.75rem;font-size:.9rem}
 .pres-settings h3{margin:0;font-size:1rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 .pres-tag{font-size:.72rem;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:.1rem .5rem;font-weight:400;white-space:nowrap}
@@ -2070,9 +2061,9 @@ PRESENTATION_CSS = r"""
 
 
 def _load_presentation_themes(root):
-    """Read the three declarative theme presets for the script-free site preview."""
+    """Read declarative theme presets; field names come from engine/presentation.py."""
     themes = {}
-    for theme_id in PRESENTATION_THEMES:
+    for theme_id in presentation.THEME_IDS:
         path = Path(root) / "engine" / "themes" / f"{theme_id}.json"
         if not path.is_file():
             raise ValueError(f"presentation preview: missing theme file {path}")
@@ -2080,13 +2071,13 @@ def _load_presentation_themes(root):
             doc = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, ValueError) as error:
             raise ValueError(f"presentation preview: unreadable theme {theme_id}: {error}") from error
-        if not isinstance(doc, dict) or doc.get("schema") != 1 or doc.get("id") != theme_id:
-            raise ValueError(f"presentation preview: theme {theme_id} must declare schema 1 and matching id")
+        if not isinstance(doc, dict) or doc.get("schema") != presentation.SCHEMA or doc.get("id") != theme_id:
+            raise ValueError(f"presentation preview: theme {theme_id} must declare schema {presentation.SCHEMA} and matching id")
         colors = doc.get("colors")
         if not isinstance(colors, dict):
             raise ValueError(f"presentation preview: theme {theme_id} colors must be an object")
         clean_colors = {}
-        for key in PRESENTATION_COLOR_KEYS:
+        for key in presentation.COLOR_KEYS:
             value = colors.get(key)
             if not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
                 raise ValueError(f"presentation preview: theme {theme_id} color {key} must be #rrggbb")
@@ -2109,10 +2100,36 @@ def _load_presentation_themes(root):
 
 
 def _presentation_theme_rule(theme):
-    decls = [f"{PRESENTATION_CSS_TOKENS[key]}:{theme['colors'][key]}" for key in PRESENTATION_COLOR_KEYS]
+    decls = [f"{name}:{value}" for name, value in presentation.color_css_vars(theme["colors"], "--p-").items()]
     decls.append(f"--p-radius:{theme['shape']['radius']}px")
     decls.append(f"--p-key-radius:{theme['shape']['key_radius']}px")
     return ";".join(decls)
+
+
+def _presentation_preference_css():
+    """Preview rules generated from the canonical viewer-preference registry."""
+    default_px = next(item["px"] for item in presentation.UI_SIZES if item["id"] == presentation.DEFAULT_UI_SIZE)
+    rules = [f".pres-workspace{{font-size:{default_px}}}"]
+    for item in presentation.UI_SIZES:
+        rules.append(f".pres-demo:has(#pres-size-{item['id']}:checked) .pres-workspace{{font-size:{item['px']}}}")
+    for toggle in presentation.PREF_TOGGLES:
+        input_id = _pres_toggle_id(toggle)
+        if toggle["key"] == "hints":
+            rules.append(f".pres-demo:has(#{input_id}:not(:checked)) .pres-hints{{display:none}}")
+        elif toggle["key"] == "keyHud":
+            rules.append(f".pres-demo:has(#{input_id}:not(:checked)) .pres-keyhud{{display:none}}")
+        elif toggle["key"] == "contrast":
+            decls = ";".join(f"{name}:{value}" for name, value in presentation.high_contrast_css_vars("--p-").items())
+            rules.append(f".pres-demo:has(#{input_id}:checked) .pres-workspace{{{decls};border-width:2px}}")
+        elif toggle["key"] == "loop":
+            rules.append(f".pres-demo:has(#{input_id}:checked) .pres-loop-on{{display:inline}}")
+            rules.append(f".pres-demo:has(#{input_id}:checked) .pres-loop-off{{display:none}}")
+        else:
+            raise ValueError(f"presentation preview: no CSS rule for viewer preference {toggle['key']!r}")
+    for item in presentation.RATES:
+        suffix = _pres_rate_suffix(item["value"])
+        rules.append(f".pres-demo:has(#{_pres_rate_id(item['value'])}:checked) .pres-rate-v.r{suffix}{{display:inline}}")
+    return "\n".join(rules)
 
 
 def render_presentation_preview(plan):
@@ -2121,25 +2138,51 @@ def render_presentation_preview(plan):
     conf = plan.presentation_conf
     title = plan.page_titles["presentation"]
     themes = _load_presentation_themes(plan.root)
+    default_theme = presentation.DEFAULT_THEME
 
-    token_css = [".pres-workspace{" + _presentation_theme_rule(themes["studio"]) + "}"]
-    for theme_id in ("classroom", "minimal"):
+    token_css = [".pres-workspace{" + _presentation_theme_rule(themes[default_theme]) + "}"]
+    for theme_id in presentation.THEME_IDS:
+        if theme_id == default_theme:
+            continue
         token_css.append(f".pres-demo:has(#pres-theme-{theme_id}:checked) .pres-workspace{{"
                          + _presentation_theme_rule(themes[theme_id]) + "}")
 
     pills = []
     notes = []
-    for theme_id in PRESENTATION_THEMES:
+    for theme_id in presentation.THEME_IDS:
         theme = themes[theme_id]
         colors = theme["colors"]
-        checked = " checked" if theme_id == "studio" else ""
-        label = f'{theme["label"]} · {PRESENTATION_THEME_ROLES[theme_id]}'
+        checked = " checked" if theme_id == default_theme else ""
+        role = presentation.THEME_ROLES[theme_id]
+        label = f'{theme["label"]} · {role}'
         pills.append(
             f'<label for="pres-theme-{theme_id}"><input type="radio" id="pres-theme-{theme_id}" name="pres-theme"{checked}>'
             f'<span class="pres-swatch" style="background:{colors["background"]};border-color:{colors["accent"]}" aria-hidden="true"></span>'
             f'{escape(label)}</label>')
-        notes.append(f'<div><dt>{escape(theme["label"])} · {PRESENTATION_THEME_ROLES[theme_id]}</dt>'
+        notes.append(f'<div><dt>{escape(theme["label"])} · {escape(role)}</dt>'
                      f'<dd>{escape(theme["description"])}</dd></div>')
+
+    size_controls = []
+    for item in presentation.UI_SIZES:
+        checked = " checked" if item["id"] == presentation.DEFAULT_UI_SIZE else ""
+        size_controls.append(
+            f'<label for="pres-size-{item["id"]}"><input type="radio" name="pres-size" '
+            f'id="pres-size-{item["id"]}"{checked}> {escape(item["label"])}</label>')
+    toggle_controls = []
+    for toggle in presentation.PREF_TOGGLES:
+        input_id = _pres_toggle_id(toggle)
+        checked = " checked" if toggle["default"] else ""
+        toggle_controls.append(
+            f'<label for="{input_id}"><input type="checkbox" id="{input_id}"{checked}> {escape(toggle["label"])}</label>')
+    rate_controls = []
+    for item in presentation.RATES:
+        input_id = _pres_rate_id(item["value"])
+        checked = " checked" if item["value"] == presentation.DEFAULT_RATE else ""
+        rate_controls.append(
+            f'<label for="{input_id}"><input type="radio" name="pres-rate" id="{input_id}"{checked}> {escape(item["label"])}</label>')
+    rate_spans = "".join(
+        f'<span class="pres-rate-v r{_pres_rate_suffix(item["value"])}">{escape(item["label"])}</span>'
+        for item in presentation.RATES)
 
     shot = ""
     if conf.get("image"):
@@ -2151,6 +2194,7 @@ def render_presentation_preview(plan):
 
     body = f'''<style>
 {''.join(token_css)}
+{_presentation_preference_css()}
 {PRESENTATION_CSS}
 </style>
 <p class="eyebrow">Motion Studio Presentation System · V1 在线预览</p>
@@ -2194,30 +2238,22 @@ def render_presentation_preview(plan):
         </div>
       </div>
       <div class="pres-progressline" aria-hidden="true"><i></i></div>
-      <div class="pres-bar"><span class="pres-chip">−1 帧</span><span class="pres-chip">+1 帧</span><span class="pres-chip">上一步</span><span class="pres-chip">重播本步</span><span class="pres-chip primary">下一步</span><span class="pres-chip">每步暂停 ▾</span><span class="pres-chip">速度 <span class="pres-rate-v r05">0.5 ×</span><span class="pres-rate-v r075">0.75 ×</span><span class="pres-rate-v r1">1 ×</span><span class="pres-rate-v r125">1.25 ×</span></span><span class="grow">拉长方块 · S → X → 1.4 → 回车</span><span class="pres-loop">单步循环：<span class="pres-loop-on">开</span><span class="pres-loop-off">关</span></span></div>
+      <div class="pres-bar"><span class="pres-chip">−1 帧</span><span class="pres-chip">+1 帧</span><span class="pres-chip">上一步</span><span class="pres-chip">重播本步</span><span class="pres-chip primary">下一步</span><span class="pres-chip">每步暂停 ▾</span><span class="pres-chip">速度 {rate_spans}</span><span class="grow">拉长方块 · S → X → 1.4 → 回车</span><span class="pres-loop">单步循环：<span class="pres-loop-on">开</span><span class="pres-loop-off">关</span></span></div>
       <div class="pres-steps"><span class="pres-step"><b>01 添加方块</b><span>Shift+A → 网格 → 立方体</span></span><span class="pres-step"><b>02 压薄方块</b><span>S → Z → 0.3 → 回车</span></span><span class="pres-step active"><b>03 拉长方块</b><span>S → X → 1.4 → 回车</span></span></div>
       <p class="pres-foot">空格播放或暂停 · 左右方向键逐帧查看 · 黄色提示目标边，橙色为当前选区 · 此页为界面示意预览，不是视频截图</p>
     </div>
     <aside class="pres-settings" aria-label="播放设置预览">
       <h3>播放设置 <span class="pres-tag">观看者偏好</span></h3>
       <fieldset><legend>显示字号</legend><div class="pres-opts">
-        <label for="pres-size-small"><input type="radio" name="pres-size" id="pres-size-small"> 小</label>
-        <label for="pres-size-standard"><input type="radio" name="pres-size" id="pres-size-standard" checked> 标准</label>
-        <label for="pres-size-large"><input type="radio" name="pres-size" id="pres-size-large"> 大</label>
+        {''.join(size_controls)}
       </div></fieldset>
       <fieldset><legend>显示选项</legend><div class="pres-opts">
-        <label for="pres-hints"><input type="checkbox" id="pres-hints" checked> 操作提示</label>
-        <label for="pres-keyhud"><input type="checkbox" id="pres-keyhud" checked> 快捷键 HUD</label>
-        <label for="pres-contrast"><input type="checkbox" id="pres-contrast"> 高对比</label>
-        <label for="pres-loop"><input type="checkbox" id="pres-loop"> 单步循环</label>
+        {''.join(toggle_controls)}
       </div></fieldset>
       <fieldset><legend>播放速度</legend><div class="pres-opts">
-        <label for="pres-rate-05"><input type="radio" name="pres-rate" id="pres-rate-05"> 0.5×</label>
-        <label for="pres-rate-075"><input type="radio" name="pres-rate" id="pres-rate-075"> 0.75×</label>
-        <label for="pres-rate-1"><input type="radio" name="pres-rate" id="pres-rate-1" checked> 1×</label>
-        <label for="pres-rate-125"><input type="radio" name="pres-rate" id="pres-rate-125"> 1.25×</label>
+        {''.join(rate_controls)}
       </div></fieldset>
-      <p class="note">此页不用脚本，点选即可看外观变化。真实跟练页在右上角「播放设置」中提供同样选项，并把偏好写入浏览器 localStorage（<code>motion-studio:player:v1</code>），不会重新编码视频；导出主题由 <code>--theme</code> 决定。</p>
+      <p class="note">此页不用脚本，点选即可看外观变化。真实跟练页在右上角「播放设置」中提供同样选项，并把偏好写入浏览器 localStorage（<code>{escape(presentation.PREF_STORAGE_KEY)}</code>），不会重新编码视频；导出主题由 <code>--theme</code> 决定。</p>
     </aside>
   </div>
 </section>
@@ -2525,7 +2561,10 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
         if (root / judgment_file).is_file():
             inputs[judgment_file] = sha256((root / judgment_file).read_bytes()).hexdigest()
     if plan.presentation_out:
-        for theme_id in PRESENTATION_THEMES:
+        presentation_file = "engine/presentation.py"
+        if (root / presentation_file).is_file():
+            inputs[presentation_file] = sha256((root / presentation_file).read_bytes()).hexdigest()
+        for theme_id in presentation.THEME_IDS:
             theme_file = f"engine/themes/{theme_id}.json"
             if (root / theme_file).is_file():
                 inputs[theme_file] = sha256((root / theme_file).read_bytes()).hexdigest()

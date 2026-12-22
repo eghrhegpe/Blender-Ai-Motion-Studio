@@ -9,15 +9,18 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(TESTS))
 import site_build  # noqa: E402
 import releases_index  # noqa: E402
 import test_docs  # noqa: E402
+import presentation  # noqa: E402
 
 SCRIPT = ROOT / "scripts" / "site_build.py"
 
@@ -157,16 +160,27 @@ class SiteBuildTest(unittest.TestCase):
         studio = json.loads((ROOT / "engine/themes/studio.json").read_text(encoding="utf-8"))
         classroom = json.loads((ROOT / "engine/themes/classroom.json").read_text(encoding="utf-8"))
         minimal = json.loads((ROOT / "engine/themes/minimal.json").read_text(encoding="utf-8"))
-        for marker in ("pres-theme-studio", "pres-theme-classroom", "pres-theme-minimal",
-                       "pres-size-small", "pres-size-standard", "pres-size-large",
-                       "pres-hints", "pres-keyhud", "pres-contrast", "pres-loop",
-                       "pres-rate-05", "pres-rate-075", "pres-rate-1", "pres-rate-125",
-                       "motion-studio:player:v1", "界面预览", 'src="../docs/media/presentation-settings.webp"'):
+        markers = ["pres-theme-" + theme_id for theme_id in presentation.THEME_IDS]
+        markers += ["pres-size-" + item["id"] for item in presentation.UI_SIZES]
+        markers += [site_build._pres_toggle_id(toggle) for toggle in presentation.PREF_TOGGLES]
+        markers += [site_build._pres_rate_id(item["value"]) for item in presentation.RATES]
+        for marker in markers:
+            self.assertIn(f'id="{marker}"', preview, marker)
+        for item in presentation.UI_SIZES:
+            self.assertIn(item["label"], preview)
+        for toggle in presentation.PREF_TOGGLES:
+            self.assertIn(toggle["label"], preview)
+        for item in presentation.RATES:
+            self.assertIn(item["label"], preview)
+        for marker in (presentation.PREF_STORAGE_KEY, "界面预览",
+                       'src="../docs/media/presentation-settings.webp"'):
             self.assertIn(marker, preview)
         self.assertIn("--p-bg:" + studio["colors"]["background"], preview)
         self.assertIn("--p-bg:" + classroom["colors"]["background"], preview)
         self.assertIn("--p-bg:" + minimal["colors"]["background"], preview)
         self.assertIn("--p-radius:" + str(classroom["shape"]["radius"]) + "px", preview)
+        for name, value in presentation.high_contrast_css_vars("--p-").items():
+            self.assertIn(f"{name}:{value}", preview)
         self.assertNotIn("<script", preview)
 
     def test_repo_home_five_screens_use_real_assets_and_derived_numbers(self):
@@ -966,7 +980,7 @@ class SiteBuildTest(unittest.TestCase):
 class PresentationPreviewThemeTest(unittest.TestCase):
     def test_theme_presets_are_the_single_source_and_malformed_theme_is_rejected(self):
         themes = site_build._load_presentation_themes(ROOT)
-        self.assertEqual(tuple(themes), ("studio", "classroom", "minimal"))
+        self.assertEqual(tuple(themes), presentation.THEME_IDS)
         for theme_id in themes:
             raw = json.loads((ROOT / "engine/themes" / f"{theme_id}.json").read_text(encoding="utf-8"))
             self.assertEqual(themes[theme_id]["colors"], raw["colors"])
@@ -974,7 +988,7 @@ class PresentationPreviewThemeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             theme_dir = Path(tmp) / "engine/themes"
             theme_dir.mkdir(parents=True)
-            for theme_id in ("studio", "classroom", "minimal"):
+            for theme_id in presentation.THEME_IDS:
                 raw = json.loads((ROOT / "engine/themes" / f"{theme_id}.json").read_text(encoding="utf-8"))
                 if theme_id == "classroom":
                     raw["colors"]["background"] = "not-a-color"
@@ -982,6 +996,40 @@ class PresentationPreviewThemeTest(unittest.TestCase):
                     json.dumps(raw, ensure_ascii=False), encoding="utf-8")
             with self.assertRaises(ValueError):
                 site_build._load_presentation_themes(tmp)
+
+    def test_preview_markup_and_css_are_generated_from_the_shared_registry(self):
+        source = SCRIPT.read_text(encoding="utf-8")
+        self.assertIn("import presentation", source)
+        self.assertIn("presentation.THEME_IDS", source)
+        self.assertIn("presentation.UI_SIZES", source)
+        self.assertIn("presentation.PREF_TOGGLES", source)
+        self.assertIn("presentation.RATES", source)
+        self.assertIn("presentation.high_contrast_css_vars", source)
+        # The old private copies of theme ids, colour keys and high-contrast palette must stay gone.
+        for stale in ("PRESENTATION_THEMES", "PRESENTATION_THEME_ROLES", "PRESENTATION_COLOR_KEYS",
+                      "PRESENTATION_CSS_TOKENS"):
+            self.assertNotIn(stale, source)
+        preview_source = source[source.index("def _pres_toggle_id"):source.index("def render_404")]
+        for value in presentation.HIGH_CONTRAST_COLORS.values():
+            self.assertNotIn(value, preview_source, value)
+
+        css = site_build._presentation_preference_css()
+        for item in presentation.UI_SIZES:
+            self.assertIn(f".pres-demo:has(#pres-size-{item['id']}:checked) .pres-workspace{{font-size:{item['px']}}}", css)
+        for item in presentation.RATES:
+            suffix = site_build._pres_rate_suffix(item["value"])
+            self.assertIn(f".pres-demo:has(#{site_build._pres_rate_id(item['value'])}:checked) .pres-rate-v.r{suffix}", css)
+        for name, value in presentation.high_contrast_css_vars("--p-").items():
+            self.assertIn(f"{name}:{value}", css)
+        for toggle in presentation.PREF_TOGGLES:
+            self.assertIn(site_build._pres_toggle_id(toggle), css)
+
+        # Patching the registry must flow through to generated preview CSS (no private cache).
+        with mock.patch.object(presentation, "UI_SIZES",
+                               presentation.UI_SIZES + ({"id": "xl", "label": "超大", "px": "22px"},)):
+            patched = site_build._presentation_preference_css()
+            self.assertIn("pres-size-xl", patched)
+            self.assertIn("font-size:22px", patched)
 
 
 if __name__ == "__main__":
