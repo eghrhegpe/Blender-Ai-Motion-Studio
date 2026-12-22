@@ -7,10 +7,13 @@
     "cup",
     "desk",
     "dual-axis-lamp",
+    "fan-linked",
     "folding-stand",
     "goblet",
     "goblet_cavity",
     "lamp",
+    "louver-array",
+    "louver-copy",
     "mug",
     "nightstand",
     "paired-support",
@@ -19,6 +22,8 @@
     "tshirt-b",
     "tshirt-b2",
     "tshirt-c",
-    "tshirt-d"
+    "tshirt-d",
+    "umbrella",
+    "umbrella-pleat"
   ]
 }

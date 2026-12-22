@@ -95,6 +95,11 @@ VIEW_LAYOUTS = (
     {"id": "model", "label": "只看 3D 预览"},
 )
 DEFAULT_VIEW_LAYOUT = "both"
+# Learning modes share one viewer/geometry engine; practice keeps the 3D stage live.
+STUDY_MODES = (
+    {"id": "watch", "label": "观看"},
+    {"id": "practice", "label": "实践"},
+)
 
 
 def color_css_vars(colors, prefix="--"):
@@ -199,27 +204,69 @@ def moves_dialog_html(steps, chapters, *, dynamic=False):
         f'<span class="moves-kicker" id="movesKicker">{escape(kicker)}</span>'
         '<h2 id="movesTitle">出招表</h2></div>'
         '<button type="button" id="movesClose" aria-label="关闭出招表">关闭</button></div>'
-        '<section id="movePractice" class="move-practice-panel" aria-labelledby="practiceTitle" hidden>'
-        '<div class="practice-top"><div>'
-        '<span class="moves-kicker" id="practiceKicker">跟练</span>'
-        '<h3 id="practiceTitle"></h3></div>'
-        '<button type="button" id="practiceExit">返回列表</button></div>'
-        '<p id="practiceClue" class="practice-clue"></p>'
+        '<div class="moves-scroll">'
+        '<p class="moves-note">点招式跳到对应步骤，不会暂停或开始播放；点「实践」进入实践工作台，'
+        '在键盘上还原这一招并观察 3D 几何变化。</p>'
+        + "".join(sections) +
+        '</div></dialog>'
+    )
+
+
+def study_mode_buttons_html():
+    out = []
+    for item in STUDY_MODES:
+        pressed = "true" if item["id"] == "watch" else "false"
+        out.append(f'<button type="button" data-study-mode="{escape(item["id"], quote=True)}" '
+                   f'aria-pressed="{pressed}">{escape(item["label"])}</button>')
+    return "".join(out)
+
+
+def practice_workbench_html():
+    """Integrated practice workbench; populated from STEP_META + timeline geometry at runtime."""
+    return (
+        '<section id="practiceWorkbench" class="workbench" aria-label="实践工作台" hidden>'
+        '<div class="wb-head"><div class="wb-top">'
+        '<span id="wbChapter" class="wb-kicker">当前任务</span>'
+        '<span id="wbMeta" class="wb-meta"></span></div>'
+        '<h2 id="wbTitle" class="wb-title"></h2>'
+        '<p id="wbNarration" class="wb-narration"></p></div>'
+        '<div class="wb-block">'
+        '<div class="wb-block-head"><span class="wb-label">跟着操作</span>'
+        '<span id="practiceActionCount" class="wb-count"></span></div>'
         '<ol id="practiceRail" class="practice-rail" aria-label="按键进度"></ol>'
         '<p id="practicePrompt" class="practice-prompt"></p>'
         '<p id="practiceFeedback" class="practice-feedback" role="status" aria-live="polite"></p>'
         '<div class="practice-actions">'
+        '<button type="button" id="practicePrev">上一步</button>'
         '<button type="button" id="practiceHint">提示</button>'
         '<button type="button" id="practiceReset">重来</button>'
         '<button type="button" id="practiceManual" hidden>完成这一项</button>'
-        '<button type="button" id="practiceWatch">看视频这一步</button>'
-        '<button type="button" id="practiceNext" hidden>下一招</button>'
-        '</div></section>'
-        '<div class="moves-scroll">'
-        '<p class="moves-note">点招式跳到对应步骤，不会暂停或开始播放；点「练」进入按键跟练，'
-        '按提示在键盘上还原这一招。</p>'
-        + "".join(sections) +
-        '</div></dialog>'
+        '<button type="button" id="practiceWatch">看演示</button>'
+        '<button type="button" id="practiceNext" class="primary" hidden>下一步 →</button>'
+        '</div></div>'
+        '<div class="wb-block wb-outcome">'
+        '<span class="wb-label">完成后应该看到</span>'
+        '<p id="wbResult" class="wb-result"></p>'
+        '<ul id="wbDelta" class="delta-list" aria-label="本步几何变化"></ul>'
+        '<div class="wb-compare">'
+        '<label><input type="checkbox" id="wbGhostToggle" checked> 显示操作前轮廓</label>'
+        '<span class="wb-compare-hint">浅色线框保留操作前几何，便于对照新增或移动的部分</span>'
+        '</div></div>'
+        '<div class="wb-block wb-lab" id="wbLab" hidden>'
+        '<div class="wb-block-head"><span class="wb-label">参数实验 · 当前动作</span>'
+        '<span id="wbLabValue" class="wb-count">标准值 100%</span></div>'
+        '<input type="range" id="wbLabRange" min="0.5" max="1.5" step="0.05" value="1" aria-label="动作参数倍数">'
+        '<div class="wb-compare"><button type="button" id="wbLabReset">恢复标准值</button>'
+        '<span class="wb-compare-hint" id="wbLabNote">拖动滑杆，在 Blender 前后快照之间插值观察这个动作的参数变化；100% 是课程标准值，不会写回课程。</span></div>'
+        '</div>'
+        '<div class="wb-block wb-contract" id="wbContractBlock">'
+        '<div class="wb-block-head"><span class="wb-label">本章验收</span>'
+        '<span id="wbContractState" class="wb-count">验收当前 3D 造型</span></div>'
+        '<div class="wb-compare"><button type="button" id="wbVerifyChapter">验收当前造型</button>'
+        '<span class="wb-compare-hint" id="wbContractNote">按本章 expect 目标检查当前造型；前端未复刻的检查会标注“需 Blender 端校验”。</span></div>'
+        '<ul id="wbContractList" class="delta-list contract-list" aria-label="验收结果"></ul>'
+        '</div>'
+        '</section>'
     )
 
 

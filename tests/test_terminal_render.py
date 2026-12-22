@@ -134,4 +134,12 @@ class TerminalRenderTest(unittest.TestCase):
             self.terminal(self.layer)
             self.assertEqual(perf.get('gpu.terminal_frame_hit'),1)
 
+    def test_prepare_scene_clamps_tints_beyond_eight_slots(self):
+        # Scenes with more than 8 objects (for example 12 louver slats) must not overrun tint[8].
+        tints=[(.1*i,.05,.9) for i in range(12)]
+        out=gpu._prepare_scene(self.rows,(1.,0.,0.),(0.,1.,0.),(0.,0.,1.),(480,405),180,
+                               (.3,.4,.5),0,0,1,[],tints=tints)
+        tt=np.frombuffer(out[4],dtype='f').reshape(8,3)
+        self.assertTrue(np.allclose(tt[7],tints[7]))
+
 if __name__=='__main__':unittest.main()

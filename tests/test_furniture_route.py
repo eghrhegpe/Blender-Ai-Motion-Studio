@@ -37,6 +37,23 @@ class FurnitureRouteTests(unittest.TestCase):
         self.assertAlmostEqual(ray2["hits"][0], 0.16 + 0.62 - 0.03)
         self.assertAlmostEqual(ray2["hits"][1], 0.16 + 0.62)
 
+    def test_drawer_cavity_rays_follow_spec(self):
+        spec = desk_spec()
+        drawer = build_route(spec)["chapters"][4]["expect"]["下层抽屉"]
+        bottom, sides = drawer["rays"]
+        self.assertEqual(bottom["name"], "抽屉底厚 2 厘米")
+        self.assertAlmostEqual(bottom["hits"][0], spec.drawer_h + 0.2 - spec.drawer_wall)
+        self.assertAlmostEqual(bottom["hits"][1], spec.drawer_h + 0.2)
+        self.assertAlmostEqual(sides["hits"][0], 0.2)
+        self.assertAlmostEqual(sides["hits"][1], 0.2 + spec.drawer_wall)
+        self.assertAlmostEqual(sides["hits"][2], 0.2 + spec.drawer_w - spec.drawer_wall)
+        self.assertAlmostEqual(sides["hits"][3], 0.2 + spec.drawer_w)
+        # The contract must move with the derived dimensions, not stay at 36 cm.
+        wider = build_route(FurnitureSpec(cabinet_w=0.50))["chapters"][4]["expect"]["下层抽屉"]
+        self.assertAlmostEqual(wider["rays"][1]["hits"][3], 0.2 + 0.42)
+        night = build_route(nightstand_spec())["chapters"][2]["expect"]["下层抽屉"]
+        self.assertAlmostEqual(night["rays"][0]["hits"][1], nightstand_spec().drawer_h + 0.2)
+
     def test_leg_y_and_backboard_follow_top_depth_margin(self):
         spec = FurnitureSpec(top_d=0.82)
         self.assertAlmostEqual(spec.leg_y, 0.33)

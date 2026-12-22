@@ -60,8 +60,8 @@ Tag 校验规则（`scripts/course_tag.py`，只读、不创建或移动 Tag）�
 
 ## 一条发布链路
 
-1. 正式发布：在 master 对应提交上创建 annotated Tag 并推送，例如 `git tag -a course-goblet-V3 -m "Release goblet V3" && git push origin course-goblet-V3`；调试/补救也可在 GitHub Actions 页面选 **Course release** → Run workflow，填 `course`、`version`（新版本号，如 `V3` 或 `V3.1`）与 `share`（`none` / `all` / `gif` / `vertical`）。
-2. `prepare` 作业用 `scripts/course_tag.py` 校验 Tag 格式、课程源存在、源提交位于 `origin/master` 历史（Tag 事件还要求 annotated Tag）；`release` 作业先计算 BuildID，检查同名 Release 是否已是同一 BuildID/源提交，再判断本地是否有可复用的已验证 build/pack。
+1. 正式发布：在 master 对应提交上创建 annotated Tag 并推送，例如 `git tag -a course-goblet-V3 -m "Release goblet V3" && git push origin course-goblet-V3`；调试/补救也可在 GitHub Actions 页面选 **Course release** → Run workflow，填 `course`、`version`（新版本号，如 `V3` 或 `V3.1`）与 `share`（`none` / `all` / `gif` / `vertical`）。需要发布已验收的历史提交时可填写完整 40 位 `source_commit`（必须仍在 master 历史上）；留空固定为触发时提交。
+2. `prepare` 作业用 `scripts/course_tag.py` 校验 Tag 格式、课程源存在、源提交位于 `origin/master` 历史（Tag 事件还要求 annotated Tag）；`release` 作业先计算 BuildID，检查同名 Release 是否已是同一 BuildID/源提交，再判断本地是否有可复用的已验证 build/pack。实际检出已验证的源 SHA；构建验收后、上传前创建同 SHA 的注解 Tag（如缺失），已有 Tag 须核对目标一致，不移动或覆盖；以 `--verify-tag` 发布。
 3. `python studio.py build <course>`（需要时加 `--share`），再 `python studio.py pack <course> --version <版本> --dest releases`。pack 会核对回执里的 `course_sha256` / `engine` / `pipeline_sha256` 与当前源码，不一致直接拒绝打包。
 4. `gh release create course-<course>-<version>`：把 `releases/<course>-<version>/` 顶层文件（`index.html`、`lesson.mp4`、`silent.mp4`、`cover.jpg`、`model.blend`、`replay.py`、`replay.json`、`build-inputs.json`、`SHA256SUMS.txt`、`<course>-<version>-offline.zip`）挂成 Release 资产。`index.html`、`lesson.mp4`、`cover.jpg` 同时是跟练镜像的 viewer 资产。
 5. `python scripts/releases_index.py add --course <id> --version <版本> --repo <owner/repo> --folder releases/<id>-<版本>` 读取打包目录与回执，把条目写进 `releases.index.json` 并提交。推送失败时用 **fetch → `reset --hard origin/master` → 重新 `add --replace` → commit → push** 重试最多 5 次：清单是派生数据，永远不需要人工解冲突。

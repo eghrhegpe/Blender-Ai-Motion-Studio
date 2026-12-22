@@ -356,6 +356,11 @@ class CourseCopyAuditTest(unittest.TestCase):
         css = files["site.css"].decode("utf-8")
         self.assertIn(".learn-tabs>input:nth-of-type(1):checked~.learn-tab-panel:nth-of-type(1)", css)
         self.assertIn("{display:block}", css)
+        # Basic key-operation rows embed renderer-generated animated demos.
+        for name in ("extrude", "loopcut", "inset", "bevel", "proportional"):
+            self.assertIn(f'src="../docs/media/basic-ops/{name}.webp"', learn)
+            self.assertIn(f"docs/media/basic-ops/{name}.webp", files)
+        self.assertIn("#常用建模术语 .table-scroll:has(img) tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))", css)
         self.assertNotIn("<script", learn)
 
 

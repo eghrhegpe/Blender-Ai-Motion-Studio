@@ -287,6 +287,30 @@ class PresentationPreviewThemeTest(unittest.TestCase):
             self.assertIn("font-size:22px", patched)
 
 
+class MarkdownLeadTest(unittest.TestCase):
+    def test_long_lead_cuts_at_sentence_boundary_when_available(self):
+        from site_markdown import markdown_lead
+        text = "第一句说明站点怎么派生导航、页面和发布清单，内容足够长。第二句继续解释其他工程细节，直到超过限制。"
+        lead = markdown_lead(text, limit=32)
+        self.assertTrue(lead.endswith("。"), lead)
+        self.assertEqual(lead, "第一句说明站点怎么派生导航、页面和发布清单，内容足够长。")
+        short_limit = markdown_lead("没有任何句末标点的很长很长很长很长很长很长的摘要文字", limit=12)
+        self.assertTrue(short_limit.endswith("…"))
+
+
+class DocTocAndWideTableTest(unittest.TestCase):
+    def test_long_docs_get_toc_and_wide_tables_scroll_on_mobile(self):
+        from site_markdown import Markdown
+        md = Markdown(lambda src: src)
+        html = md.render("## A\n\nx\n\n## B\n\ny\n\n## C\n\nz\n\n## D\n\nw\n\n"
+                         "| a | b | c |\n| --- | --- | --- |\n| 1 | 2 | 3 |\n")
+        self.assertIn('data-wide="1"', html)
+        toc = site_build.render_doc_toc(html)
+        self.assertIn('<details class="doc-toc"><summary>本页目录 <small>4 节</small></summary>', toc)
+        self.assertIn('href="#a"', toc)
+        self.assertEqual(site_build.render_doc_toc("## A\n\nx"), "")
+
+
 class SiteDedupContractTest(unittest.TestCase):
     def test_retired_docs_page_redirects_and_public_pages_have_unique_metadata(self):
         files = site_build.build(ROOT, use_releases=False)

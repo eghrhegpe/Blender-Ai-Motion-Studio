@@ -20,7 +20,7 @@ MODE_EDIT = "编辑"
 MODE_BOTH = "两用"
 
 # Ordered groups used by the rendered quick reference.
-GROUPS = ("原语", "变换", "选择与模式", "编辑", "修改器", "材质、对象与视图")
+GROUPS = ("原语", "变换", "选择与模式", "编辑", "修改器", "材质配色", "材质、对象与视图")
 
 
 def _cmd(name, group, mode, syntax, defaults, note, expect=""):
@@ -138,17 +138,17 @@ CATALOG = (
     _cmd("SMOOTH", "修改器", MODE_OBJECT, "SMOOTH", "—",
          "右键 → 平滑着色（全部面）；物体模式"),
     _cmd("MIRROR", "修改器", MODE_OBJECT, "MIRROR [X|Y|Z|XY|XZ|YZ|XYZ] [合并阈值]", "默认只开 X、不合并",
-         "MIRROR 0.001 开 X 轴合并；写轴集时用物体局部轴，后接正数阈值"),
+         "Blender 原生默认开合并（0.001 m），不带阈值时须取消勾选「合并」；MIRROR 0.001 开 X 轴合并；写轴集时用物体局部轴，后接正数阈值"),
     _cmd("ARRAY", "修改器", MODE_OBJECT, "ARRAY <X|Y|Z> <数量 2..128> <恒定偏移米>", "无（必填）",
          "原生阵列修改器：固定数量含源件、有符号非零偏移、关相对/物体偏移与合并；APPLY 缩放后才等于世界距离"),
     _cmd("ROUND", "修改器", MODE_OBJECT, "ROUND <宽米> <段数>", "0.08 米 / 4 段",
          "倒角修改器，30° 限角；段 1..8"),
     _cmd("SOLIDIFY", "修改器", MODE_OBJECT, "SOLIDIFY [厚度米]", "0.025",
-         "实体化修改器：厚度 > 0、偏移 0、封边"),
-    _cmd("SOLID", "修改器", MODE_OBJECT, "SOLID <厚度米> [偏移]", "偏移默认 -1",
-         "实体化修改器（旧写法）；厚度 > 0"),
+         "实体化修改器：厚度 > 0、偏移 0（原表面两侧居中）、封边；Blender 原生偏移默认 -1，须改 0"),
+    _cmd("SOLID", "修改器", MODE_OBJECT, "SOLID <厚度米> [偏移]", "偏移默认 -1（与 Blender 原生相同）",
+         "实体化修改器（旧写法）；厚度 > 0；偏移相对表面法线，-1 逆法线、0 居中、+1 顺法线，不必然是向内/外"),
     _cmd("BEVMOD", "修改器", MODE_OBJECT, "BEVMOD <宽米> <段数> <角度>", "无（必填）",
-         "倒角修改器；段 1..12、角度 (0,90]"),
+         "倒角修改器；段 1..12、角度 (0,90]；添加后把宽度/段数改成参数值（原生默认 0.1 / 1 段 / 30°）"),
     _cmd("SUBLEVEL", "修改器", MODE_OBJECT, "SUBLEVEL <1|2|3>", "无（必填）",
          "改已有细分曲面修改器的视图层级；物体模式"),
     _cmd("MODUP", "修改器", MODE_OBJECT, "MODUP", "—",
@@ -158,11 +158,17 @@ CATALOG = (
     _cmd("APPLY", "修改器", MODE_OBJECT, "APPLY", "—",
          "Ctrl+A → 缩放：应用缩放；倒角等修改器前常需要"),
 
-    # ------------------------------------------------------ 材质、对象与视图
-    _cmd("MAT", "材质、对象与视图", MODE_BOTH, "MAT <槽号>", "槽号从 0 起，< 顶层 materials 数（最多 8）",
+    # ------------------------------------------------ 材质配色（新建/设色/指定）
+    _cmd("MATNEW", "材质配色", MODE_BOTH, "MATNEW <槽号>", "槽号必填，< 顶层 materials 数",
+         "材质属性点「新建」，命名为 materials[槽号].name（物体/编辑模式均可）；配 MATCOLOR 设色、MAT 指定"),
+    _cmd("MATCOLOR", "材质配色", MODE_BOTH, "MATCOLOR <槽号>", "槽号必填，< 顶层 materials 数",
+         "点「基础色」→十六进制输入 materials[槽号].color 对应的 #RRGGBB→确认（物体/编辑模式均可）；导出写入 Principled BSDF 基础色"),
+    _cmd("MAT", "材质配色", MODE_BOTH, "MAT <槽号>", "槽号从 0 起，< 顶层 materials 数（最多 8）",
          "给当前选中对象/面指定材质槽"),
-    _cmd("LINKMAT", "材质、对象与视图", MODE_OBJECT, "LINKMAT [槽号]", "默认 1",
+    _cmd("LINKMAT", "材质配色", MODE_OBJECT, "LINKMAT [槽号]", "默认 1",
          "Ctrl+L 关联材质：把当前对象全部分配到指定材质槽"),
+
+    # ------------------------------------------------------ 材质、对象与视图
     _cmd("PICK", "材质、对象与视图", MODE_OBJECT, "PICK <物体名>", "无（必填）",
          "物体模式切换活动物体；后续步骤作用于它"),
     _cmd("WIRE", "材质、对象与视图", MODE_OBJECT, "WIRE", "—",

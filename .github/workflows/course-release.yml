@@ -26,6 +26,11 @@ on:
       version:
         description: "Release version, e.g. V3 or V3.1 (new for this course)"
         required: true
+      source_commit:
+        description: "Optional exact 40-hex master ancestor to build (blank = dispatch commit)"
+        required: false
+        type: string
+        default: ""
       share:
         description: "Also render optional share derivatives"
         type: choice
@@ -41,6 +46,11 @@ on:
         description: "Release version, e.g. V3 or V3.1"
         required: true
         type: string
+      source_commit:
+        description: "Optional exact 40-hex master ancestor to build"
+        required: false
+        type: string
+        default: ""
       share:
         description: "Optional share derivatives"
         required: false
@@ -87,16 +97,26 @@ jobs:
       - name: DETECTED / VALIDATED — resolve Tag or manual inputs
         id: resolve
         shell: bash
+        env:
+          INPUT_COURSE: ${{ inputs.course }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_SHARE: ${{ inputs.share }}
+          INPUT_SOURCE_COMMIT: ${{ inputs.source_commit }}
         run: |
           set -euo pipefail
           REPORT="$RUNNER_TEMP/tag.json"
-          if [ -n "${{ inputs.course }}" ] && [ -n "${{ inputs.version }}" ]; then
-            COURSE="${{ inputs.course }}"
-            VERSION="${{ inputs.version }}"
-            SHARE="${{ inputs.share }}"
+          if [ -n "$INPUT_COURSE" ] && [ -n "$INPUT_VERSION" ]; then
+            COURSE="$INPUT_COURSE"
+            VERSION="$INPUT_VERSION"
+            SHARE="$INPUT_SHARE"
+            SOURCE="${INPUT_SOURCE_COMMIT:-$GITHUB_SHA}"
+            if [[ ! "$SOURCE" =~ ^[0-9a-fA-F]{40}$ ]]; then
+              echo "::error::source_commit must be a full 40-hex commit SHA"
+              exit 1
+            fi
             [ -n "$SHARE" ] || SHARE="none"
             TAG="course-$COURSE-$VERSION"
-            if ! python3 scripts/course_tag.py validate "$TAG" --root . --commit "$GITHUB_SHA" --master-ref refs/remotes/origin/master --json > "$REPORT" 2>&1; then
+            if ! python3 scripts/course_tag.py validate "$TAG" --root . --commit "$SOURCE" --master-ref refs/remotes/origin/master --json > "$REPORT" 2>&1; then
               cat "$REPORT"
               MSG=$(cat "$REPORT")
               echo "::error title=Release tag validation failed::${MSG//$'\n'/ }"
@@ -144,7 +164,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ needs.prepare.outputs.source_commit }}
           clean: false
+
+      - name: Assert checkout source identity
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
 
       - name: Set up Python 3.12 (cache pip wheels)
         uses: actions/setup-python@v5
@@ -326,6 +351,38 @@ jobs:
             releases/${{ env.COURSE }}-${{ env.VERSION }}
           key: course-release-state-v1-${{ steps.identity.outputs.build_id }}
 
+      - name: PINNED — ensure release tag matches built source
+        shell: bash
+        env:
+          EXISTING_RELEASE: ${{ steps.existing.outputs.idempotent }}
+        run: |
+          set -euo pipefail
+          TAG_REF="refs/tags/$TAG"
+          if TAG_REFS=$(git ls-remote --exit-code --tags origin "$TAG_REF" "$TAG_REF^{}"); then
+            :
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then
+              echo "could not query remote tag (exit $status); refusing publication" >&2
+              exit 1
+            fi
+            if [ "$EXISTING_RELEASE" = "true" ] || [ "$GITHUB_EVENT_NAME" = "push" ]; then
+              echo "expected release tag $TAG is missing; refusing to recreate it" >&2
+              exit 1
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" "$SOURCE_COMMIT" -m "Course release $TAG"
+            git push origin "$TAG_REF"
+            TAG_REFS=$(git ls-remote --exit-code --tags origin "$TAG_REF" "$TAG_REF^{}")
+          fi
+          DIRECT=$(printf '%s\n' "$TAG_REFS" | awk -v ref="$TAG_REF" '$2 == ref {print $1}')
+          PEELED=$(printf '%s\n' "$TAG_REFS" | awk -v ref="$TAG_REF^{}" '$2 == ref {print $1}')
+          if [ -z "$DIRECT" ] || [ "${PEELED:-$DIRECT}" != "$SOURCE_COMMIT" ]; then
+            echo "remote tag $TAG does not point at source $SOURCE_COMMIT; refusing publication" >&2
+            exit 1
+          fi
+
       - name: PUBLISHED — upload GitHub Release assets
         if: steps.existing.outputs.idempotent != 'true'
         shell: bash
@@ -337,7 +394,7 @@ jobs:
           fi
           mapfile -t ASSETS < <(find "releases/$COURSE-$VERSION" -maxdepth 1 -type f | sort)
           printf 'uploading %s files to %s\n' "${#ASSETS[@]}" "$TAG"
-          gh release create "$TAG" "${ASSETS[@]}" \
+          gh release create "$TAG" "${ASSETS[@]}" --verify-tag \
             --title "$COURSE $VERSION" \
             --notes "Motion Studio course $COURSE $VERSION — built and packed by .github/workflows/course-release.yml on a GitHub-hosted ubuntu-24.04 runner. Source commit: $SOURCE_COMMIT. BuildID: $BUILD_ID. Download the offline ZIP, unzip it and open index.html. Build inputs are recorded in build-inputs.json."
 

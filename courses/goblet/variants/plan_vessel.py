@@ -267,6 +267,20 @@ def plan(target, contracts, check_teaching=True):
         else:
             raise ValueError(f"chapter {ci + 1}: unknown kind {kind!r}")
 
+    # Optional narration belongs to the target, not to a second hand-edited
+    # lesson. Require complete, unambiguous title coverage when supplied.
+    for ci, (source, generated) in enumerate(zip(target["chapters"], lesson["chapters"]), 1):
+        if "narration" not in source:
+            continue
+        narration = source["narration"]
+        titles = [step["title"] for step in generated["steps"]]
+        if (not isinstance(narration, dict) or len(set(titles)) != len(titles)
+                or set(narration) != set(titles)
+                or any(not isinstance(text, str) or not text.strip() for text in narration.values())):
+            raise ValueError(f"chapter {ci}: narration must cover each unique step title")
+        for step in generated["steps"]:
+            step["narration"] = narration[step["title"]]
+
     # Prose placeholders resolve against the realised ring chain, not the declared
     # targets, so what the lesson says matches what Blender actually builds.
     ctx = {"segments": segments, "rings": len(realized_radii), "wall": thickness}

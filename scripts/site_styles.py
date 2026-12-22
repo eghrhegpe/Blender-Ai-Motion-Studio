@@ -71,7 +71,7 @@ a.anchor{color:var(--faint);margin-left:.4rem;font-weight:400}a.anchor:hover,a.a
 .method-combine{border-left:3px solid var(--lead);background:var(--surface2);color:var(--soft);padding:.3rem .8rem;border-radius:0 .4rem .4rem 0}
 .method-selection table th[scope=row]{min-width:8.5rem}
 @media(max-width:640px){.method-selection table,.method-selection thead,.method-selection tbody,.method-selection tr,.method-selection th,.method-selection td{display:block;width:auto}.method-selection table{overflow:visible;font-size:.95rem}.method-selection thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.method-selection tbody tr{border:1px solid var(--line2);border-radius:.7rem;background:var(--surface);margin:.8rem 0;padding:.5rem .8rem}.method-selection tbody th{background:none;border:0;border-bottom:1px solid var(--line);padding:.15rem 0 .45rem;font-size:1.05rem}.method-selection tbody td{border:0;padding:.3rem 0}.method-selection tbody td::before{content:attr(data-label);display:block;font-size:.78rem;color:var(--muted);font-weight:600;letter-spacing:.03em}.method-selection tbody td:empty{display:none}}
-.eyebrow{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--link);margin:0 0 .4rem}
+.eyebrow{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--link);margin:0 0 .4rem;word-break:keep-all}
 .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:1.6rem;align-items:center;padding:1.4rem 0 1.8rem}
 .hero h1{font-size:clamp(1.8rem,4vw,2.7rem);margin:.2rem 0 .7rem}
 .hero .lede{font-size:1.06rem}
@@ -356,6 +356,14 @@ details.nav-more>summary[aria-current="true"]{color:var(--fg);border-color:var(-
 .doc-page code{overflow-wrap:anywhere}
 .doc-page td,.doc-page th{overflow-wrap:anywhere}
 .doc-page>h1:first-of-type{font-size:clamp(1.75rem,3.4vw,2.3rem);line-height:1.22;letter-spacing:-.01em;margin:.15rem 0 .7rem}
+.doc-toc{margin:.55rem 0 1rem;padding:.45rem .8rem}
+.doc-toc>summary{font-size:.86rem;font-weight:500;color:var(--soft)}
+.doc-toc>summary small{color:var(--muted);font-weight:400}
+.doc-toc-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.1rem 1.2rem;margin:.45rem 0 .2rem;padding:0;list-style:none}
+.doc-toc li{margin:.1rem 0;font-size:.87rem;list-style:none}
+.doc-toc li.toc-h2{font-weight:600}
+.doc-toc li.toc-h3{padding-left:1rem;font-size:.83rem}
+.doc-toc a{font-weight:inherit}
 .table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .table-scroll table{display:table;width:100%;margin:0;overflow:visible}
 .table-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -384,6 +392,14 @@ details.nav-more>summary[aria-current="true"]{color:var(--fg);border-color:var(-
   .table-scroll td[data-label=""]::before{display:none}
   .doc-page pre{white-space:pre-wrap;overflow-wrap:anywhere}
   .doc-page pre code{white-space:pre-wrap}
+  .doc-toc-list{grid-template-columns:minmax(0,1fr)}
+  .doc-page .table-scroll[data-wide]{overflow-x:auto;border:1px solid var(--line2);border-radius:.6rem;background:var(--surface);-webkit-overflow-scrolling:touch}
+  .doc-page .table-scroll[data-wide] table{display:table;width:100%;min-width:calc(var(--cols,3) * 12rem);border-collapse:collapse;border-spacing:0}
+  .doc-page .table-scroll[data-wide] thead{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;display:table-header-group}
+  .doc-page .table-scroll[data-wide] tbody{display:table-row-group}
+  .doc-page .table-scroll[data-wide] tr{display:table-row;border:0;border-radius:0;background:none;padding:0}
+  .doc-page .table-scroll[data-wide] th,.doc-page .table-scroll[data-wide] td{display:table-cell;border:1px solid var(--line);padding:.4rem .55rem;text-align:left!important;min-width:6.5rem;max-width:17rem;vertical-align:top;overflow-wrap:anywhere}
+  .doc-page .table-scroll[data-wide] td::before{display:none}
   .course-card .card-cover.fallback{aspect-ratio:auto;min-height:6.2rem}
 }
 /* ---- Header navigation: inline docs menus, no orphaned pill buttons ---- */
@@ -528,6 +544,8 @@ details.release-old[open]>summary::before{content:"▾"}
 
 """.strip()
 
+
+
 def _learn_tab_css(limit=8):
     active, shown, focus = [], [], []
     for i in range(1, limit + 1):
@@ -546,4 +564,24 @@ def _learn_tab_css(limit=8):
             "@media (max-width:640px){.learn-tabs-nav{gap:.28rem;padding:.25rem}.learn-tabs-nav label{font-size:.83rem;padding:.34rem .55rem}}\n")
 
 
-STYLE = STYLE.rstrip() + _learn_tab_css()
+def _learn_terms_css():
+    return """
+/* ---- Knowledge center: renderer-generated basic-operation demo cards ---- */
+#常用建模术语 .table-scroll:has(img){overflow:visible;margin:.75rem 0 .4rem}
+#常用建模术语 .table-scroll:has(img) table{display:block;width:auto;border:0;margin:0;overflow:visible}
+#常用建模术语 .table-scroll:has(img) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#常用建模术语 .table-scroll:has(img) tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+#常用建模术语 .table-scroll:has(img) tr{display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:.8rem;background:var(--surface);overflow:hidden;margin:0}
+#常用建模术语 .table-scroll:has(img) td{display:block;border:0;padding:0;min-width:0;overflow-wrap:anywhere;text-align:left!important}
+#常用建模术语 .table-scroll:has(img) td::before{display:none}
+#常用建模术语 .table-scroll:has(img) td[data-label="演示"]{order:-1;background:#0d1319;aspect-ratio:16/9;overflow:hidden}
+#常用建模术语 .table-scroll:has(img) td[data-label="演示"] img{width:100%;height:100%;object-fit:cover;border-radius:0;display:block}
+#常用建模术语 .table-scroll:has(img) td[data-label="按键"]{padding:.55rem .8rem 0;font-size:1rem;font-weight:700;color:var(--fg);background:none}
+#常用建模术语 .table-scroll:has(img) td[data-label="在这个项目里的意思"]{padding:.12rem .8rem .7rem;color:var(--soft);font-size:.88rem;line-height:1.55}
+@media (max-width:760px){
+  #常用建模术语 .table-scroll:has(img) tbody{grid-template-columns:minmax(0,1fr)}
+}
+"""
+
+
+STYLE = STYLE.rstrip() + _learn_tab_css() + _learn_terms_css()

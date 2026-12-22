@@ -18,7 +18,7 @@ tags, 404.html, sitemap.xml + robots.txt and "view/edit source on GitHub" footer
 import argparse
 from fnmatch import fnmatch
 from hashlib import sha256
-from html import escape
+from html import escape, unescape
 import json
 import posixpath
 from pathlib import Path
@@ -1112,6 +1112,20 @@ def merge_mirror_entries(release_entries, artifact_entries):
 LEARN_TAB_LIMIT = 8
 
 
+def render_doc_toc(body):
+    """Collapsible on-page TOC derived from h2/h3 headings in a rendered doc."""
+    matches = list(re.finditer(r'<h([23]) id="([^"]+)">(.*?)</h\1>', body, flags=re.S))
+    if len(matches) < 4:
+        return ""
+    items = []
+    for match in matches:
+        level, anchor, label = match.groups()
+        text = unescape(re.sub(r"<[^>]+>", "", label)).strip()
+        items.append(f'<li class="toc-h{level}"><a href="#{escape(anchor, quote=True)}">{escape(text)}</a></li>')
+    return (f'<details class="doc-toc"><summary>本页目录 <small>{len(items)} 节</small></summary>'
+            f'<nav aria-label="本页目录"><ul class="doc-toc-list">{"".join(items)}</ul></nav></details>')
+
+
 def render_learn_tabs(body):
     """Split the learner knowledge-center body into CSS-only tabs (one per h2).
 
@@ -1186,6 +1200,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
         body = md.render(source_text)
         if source == "docs/LEARN.md":
             body = render_learn_tabs(body)
+            toc = ""
+        else:
+            toc = render_doc_toc(body)
         title = plan.titles[out]
         description = None if out in (plan.home_out, "index.html") else _doc_description(plan, source, entry, title, source_text)
         group = _doc_group_title(plan, out)
@@ -1197,7 +1214,7 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                      f'<a href="{escape(rel_url(out, plan.dev_out), quote=True)}">开发者文档</a>'
                      f'{group_span}<code class="doc-source">{escape(source)}</code></nav>')
         pager = "" if out == plan.home_out else doc_pager(plan, index, out)
-        body = f'<div class="doc-page">{crumb}{body}{pager}</div>'
+        body = f'<div class="doc-page">{crumb}{toc}{body}{pager}</div>'
         pages[out] = render_shell(plan, out, title, body, source=source, description=description)
 
     # 2) Course pages + index (after docs so titles are known for nav)

@@ -222,7 +222,7 @@ def build_target(intent, spec, surface, ring_zs, ring_radii):
         "kind": "finish", "title": "细分与实体化",
         "prep": (
             "回到物体模式收尾：先加一级细分曲面把逐圈挤出的折线拉成连续陶瓷曲面，"
-            "再实体化 {wall:.2f} m 向内侧生成真正有一定厚度的杯壁与杯口沿，最后平滑着色。"
+            "再用 {wall:.2f} m 实体化。薄壳法线朝内，负偏移向外加厚，保留原杯腔轮廓；最后平滑着色。"
         ),
         "result": (
             "细分曲面 → 实体化 {wall:.2f} m：杯口保留开放内腔，杯壁与杯底出现约 {wall:.2f} m 的真实厚度，"
@@ -232,7 +232,7 @@ def build_target(intent, spec, surface, ring_zs, ring_radii):
         "offset": float(spec.get("offset", -1)),
         "thickness": float(spec["proportion"]["wall"]),
         "probes": copy.deepcopy(probes["finish"]),
-        "titles": {"sub": "添加一级细分曲面", "solid": "实体化生成内壁", "smooth": "平滑着色"},
+        "titles": {"sub": "添加一级细分曲面", "solid": "实体化向外加厚", "smooth": "平滑着色"},
     })
     return {
         "name": intent["name"], "object": intent["object"], "segments": int(spec["proportion"]["segments"]),

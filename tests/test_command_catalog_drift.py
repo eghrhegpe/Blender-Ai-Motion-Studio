@@ -34,6 +34,8 @@ SYNTHETIC_STEPS = {
     "PS": {"cmd": "PS 0.9 0.3", "title": "PS"},
     "SPLIT": {"cmd": "SPLIT", "title": "SPLIT"},
     "ARRAY": {"cmd": "ARRAY X 2 1", "title": "ARRAY"},
+    "MATNEW": {"cmd": "MATNEW 1", "title": "MATNEW"},
+    "MATCOLOR": {"cmd": "MATCOLOR 1", "title": "MATCOLOR"},
 }
 DEFAULT_PROBES = {
     "BEVEL": (["ADD", "TAB", "ALL", "BEVEL", "EXIT"], ["0.06", "3"]),

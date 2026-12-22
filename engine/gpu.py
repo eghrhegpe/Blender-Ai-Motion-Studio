@@ -254,7 +254,8 @@ def _prepare_scene(rows,right,up,eye,origin,zoom,base,finish,selected,ground,blo
  if palette:m[:min(8,len(palette))]=np.array(palette[:8],'f').reshape(-1,3)
  pal=m.tobytes()
  tt=np.empty((8,3),'f');tt[:]=base
- for j,c in enumerate(tints or []):tt[j]=c
+ # The shader clamps tag-1 to slots 0..7, so scenes with more than 8 objects must not overrun tt.
+ for j,c in enumerate((tints or [])[:8]):tt[j]=c
  tint_bytes=tt.tobytes()
  b=np.zeros((32,4),'f');b[:len(blobs)]=np.array(blobs).reshape(-1,4)
  blob_bytes=b.tobytes()

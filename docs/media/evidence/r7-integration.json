@@ -1,6 +1,6 @@
 {
   "suite": "R7 integrated progressive geometry + practice lab",
-  "generated_at": "2026-12-22T22:01:31+0800",
+  "generated_at": "2026-12-22T22:10:13+0800",
   "payloads": {
     "chair": {
       "baseline": {
@@ -9,9 +9,9 @@
         "brotli": 12707
       },
       "base": {
-        "raw": 32570,
-        "gzip": 6912,
-        "brotli": 5493
+        "raw": 37500,
+        "gzip": 7495,
+        "brotli": 5862
       },
       "chunks": {
         "count": 7,
@@ -52,9 +52,9 @@
         ]
       },
       "base_reduction_pct": {
-        "raw": 69.5,
-        "gzip": 61.7,
-        "brotli": 56.8
+        "raw": 64.9,
+        "gzip": 58.5,
+        "brotli": 53.9
       }
     },
     "goblet": {
@@ -64,9 +64,9 @@
         "brotli": 367358
       },
       "base": {
-        "raw": 382690,
-        "gzip": 98105,
-        "brotli": 63018
+        "raw": 386060,
+        "gzip": 98948,
+        "brotli": 63478
       },
       "chunks": {
         "count": 9,
@@ -115,9 +115,9 @@
         ]
       },
       "base_reduction_pct": {
-        "raw": 89.7,
-        "gzip": 85.8,
-        "brotli": 82.8
+        "raw": 89.6,
+        "gzip": 85.7,
+        "brotli": 82.7
       }
     }
   },
@@ -157,34 +157,34 @@
       "viewport": "desktop",
       "width": 1440,
       "height": 900,
-      "first_interactive_ms": 770.2,
-      "js_heap_used_bytes": 2705664,
-      "dom_nodes": 2283,
+      "first_interactive_ms": 696,
+      "js_heap_used_bytes": 2946144,
+      "dom_nodes": 2415,
       "first_screen_resources": [
         {
           "name": "viewer.css",
-          "decoded": 26353,
-          "transfer": 26653,
-          "duration": 15.100000000093132
+          "decoded": 32335,
+          "transfer": 32635,
+          "duration": 14
         },
         {
           "name": "lesson.data.js",
-          "decoded": 32570,
-          "transfer": 32870,
-          "duration": 24.299999999813735
+          "decoded": 37500,
+          "transfer": 37800,
+          "duration": 24.200000000186265
         },
         {
           "name": "player.js",
-          "decoded": 89582,
-          "transfer": 89882,
-          "duration": 26.700000000186265
+          "decoded": 116069,
+          "transfer": 116369,
+          "duration": 22
         }
       ],
       "initial_object_label": "整体　·　4 件",
       "practice_lab": 1,
       "chapter_chips": 10,
       "steps": 38,
-      "jump_1_to_34_ms": 499.4,
+      "jump_1_to_34_ms": 467.7,
       "jump_1_to_34_object": "靠背　·　目标轮廓",
       "jump_1_to_34_chunks_requested": [
         "chair-chunk-4.js",
@@ -193,7 +193,7 @@
       ],
       "jump_1_to_34_diff_text": "顶点 | 12 → 12 | 0 | 边 | 20 → 20 | 0 | 面 | 20 → 20 | 0",
       "jump_1_to_34_diff_state": "无变化",
-      "cached_jump_back_34_ms": 162.4,
+      "cached_jump_back_34_ms": 158.9,
       "cached_jump_chunks_requested": [],
       "cache_progress": "34 / 38",
       "chapter_click": {
@@ -237,9 +237,9 @@
       "pageerrors": [],
       "ok": true,
       "vs_baseline": {
-        "first_interactive_reduction_pct": 11.5,
-        "heap_reduction_pct": 13.0,
-        "jump_reduction_pct": 5.8
+        "first_interactive_reduction_pct": 20.0,
+        "heap_reduction_pct": 5.3,
+        "jump_reduction_pct": 11.8
       }
     },
     {
@@ -247,34 +247,40 @@
       "viewport": "mobile",
       "width": 390,
       "height": 844,
-      "first_interactive_ms": 444.2,
-      "js_heap_used_bytes": 2719076,
-      "dom_nodes": 2283,
+      "first_interactive_ms": 472.6,
+      "js_heap_used_bytes": 2932992,
+      "dom_nodes": 2415,
       "first_screen_resources": [
         {
           "name": "viewer.css",
-          "decoded": 26353,
-          "transfer": 26653,
-          "duration": 8.799999999813735
+          "decoded": 32335,
+          "transfer": 32635,
+          "duration": 10
         },
         {
           "name": "lesson.data.js",
-          "decoded": 32570,
-          "transfer": 32870,
-          "duration": 15.100000000093132
+          "decoded": 37500,
+          "transfer": 37800,
+          "duration": 11.800000000745058
         },
         {
           "name": "player.js",
-          "decoded": 89582,
-          "transfer": 89882,
-          "duration": 16.299999999813735
+          "decoded": 116069,
+          "transfer": 116369,
+          "duration": 10.100000000558794
+        },
+        {
+          "name": "lesson.mp4",
+          "decoded": 0,
+          "transfer": 300,
+          "duration": 152.20000000018626
         }
       ],
       "initial_object_label": "整体　·　4 件",
       "practice_lab": 1,
       "chapter_chips": 10,
       "steps": 38,
-      "jump_1_to_34_ms": 373.0,
+      "jump_1_to_34_ms": 338.5,
       "jump_1_to_34_object": "靠背　·　目标轮廓",
       "jump_1_to_34_chunks_requested": [
         "chair-chunk-4.js",
@@ -283,7 +289,7 @@
       ],
       "jump_1_to_34_diff_text": "顶点 | 12 → 12 | 0 | 边 | 20 → 20 | 0 | 面 | 20 → 20 | 0",
       "jump_1_to_34_diff_state": "无变化",
-      "cached_jump_back_34_ms": 147.0,
+      "cached_jump_back_34_ms": 146.3,
       "cached_jump_chunks_requested": [],
       "cache_progress": "34 / 38",
       "chapter_click": {
@@ -301,14 +307,14 @@
           "0.1"
         ],
         "state": "可试算",
-        "canvas_before": "a38f6e79521e989f",
-        "canvas_during": "3502a3f081f584c5",
-        "canvas_reset": "293ebd517361aec9",
+        "canvas_before": "333daa795c0480de",
+        "canvas_during": "783e0a3e96f653b7",
+        "canvas_reset": "0daf5d2f88407257",
         "authored_value": "0.1",
         "reset_value": "0.1",
         "changed": true,
         "restored": true,
-        "during_pixel_diff_ratio": 0.2346,
+        "during_pixel_diff_ratio": 0.2347,
         "during_diff_bbox": [
           1,
           18,
@@ -333,9 +339,9 @@
       "pageerrors": [],
       "ok": true,
       "vs_baseline": {
-        "first_interactive_reduction_pct": 42.4,
-        "heap_reduction_pct": 12.4,
-        "jump_reduction_pct": 12.8
+        "first_interactive_reduction_pct": 38.8,
+        "heap_reduction_pct": 5.5,
+        "jump_reduction_pct": 20.9
       }
     },
     {
@@ -343,34 +349,34 @@
       "viewport": "desktop",
       "width": 1440,
       "height": 900,
-      "first_interactive_ms": 579.4,
-      "js_heap_used_bytes": 3833708,
-      "dom_nodes": 2224,
+      "first_interactive_ms": 550.9,
+      "js_heap_used_bytes": 4324412,
+      "dom_nodes": 2316,
       "first_screen_resources": [
         {
           "name": "viewer.css",
-          "decoded": 26353,
-          "transfer": 26653,
-          "duration": 9.700000000186265
+          "decoded": 32335,
+          "transfer": 32635,
+          "duration": 13.300000000745058
         },
         {
           "name": "lesson.data.js",
-          "decoded": 382690,
-          "transfer": 382990,
-          "duration": 25.300000000279397
+          "decoded": 386060,
+          "transfer": 386360,
+          "duration": 26.600000000558794
         },
         {
           "name": "player.js",
-          "decoded": 89582,
-          "transfer": 89882,
-          "duration": 11.399999999906868
+          "decoded": 116069,
+          "transfer": 116369,
+          "duration": 19.90000000037253
         }
       ],
       "initial_object_label": "整体　·　1 件",
       "practice_lab": 1,
       "chapter_chips": 5,
       "steps": 35,
-      "jump_1_to_34_ms": 499.3,
+      "jump_1_to_34_ms": 475.9,
       "jump_1_to_34_object": "高脚花器　·　当前物体",
       "jump_1_to_34_chunks_requested": [
         "goblet-chunk-6.js",
@@ -379,7 +385,7 @@
       ],
       "jump_1_to_34_diff_text": "顶点 | 1601 → 3202 | +1601 | 边 | 3168 → 6400 | +3232 | 面 | 3136 → 6400 | +3264",
       "jump_1_to_34_diff_state": "有变化",
-      "cached_jump_back_34_ms": 179.5,
+      "cached_jump_back_34_ms": 162.9,
       "cached_jump_chunks_requested": [],
       "cache_progress": "34 / 35",
       "chapter_click": {
@@ -422,9 +428,9 @@
       "pageerrors": [],
       "ok": true,
       "vs_baseline": {
-        "first_interactive_reduction_pct": 59.7,
-        "heap_reduction_pct": 76.7,
-        "jump_reduction_pct": -18.6
+        "first_interactive_reduction_pct": 61.6,
+        "heap_reduction_pct": 73.7,
+        "jump_reduction_pct": -13.1
       }
     },
     {
@@ -432,40 +438,34 @@
       "viewport": "mobile",
       "width": 390,
       "height": 844,
-      "first_interactive_ms": 571.2,
-      "js_heap_used_bytes": 3895620,
-      "dom_nodes": 2224,
+      "first_interactive_ms": 595.7,
+      "js_heap_used_bytes": 4316224,
+      "dom_nodes": 2316,
       "first_screen_resources": [
         {
           "name": "viewer.css",
-          "decoded": 26353,
-          "transfer": 26653,
-          "duration": 7.699999999720603
+          "decoded": 32335,
+          "transfer": 32635,
+          "duration": 11.900000000372529
         },
         {
           "name": "lesson.data.js",
-          "decoded": 382690,
-          "transfer": 382990,
-          "duration": 24.199999999720603
+          "decoded": 386060,
+          "transfer": 386360,
+          "duration": 36.39999999944121
         },
         {
           "name": "player.js",
-          "decoded": 89582,
-          "transfer": 89882,
-          "duration": 16.899999999906868
-        },
-        {
-          "name": "lesson.mp4",
-          "decoded": 0,
-          "transfer": 300,
-          "duration": 161.60000000009313
+          "decoded": 116069,
+          "transfer": 116369,
+          "duration": 20.799999999813735
         }
       ],
       "initial_object_label": "整体　·　1 件",
       "practice_lab": 1,
       "chapter_chips": 5,
       "steps": 35,
-      "jump_1_to_34_ms": 435.6,
+      "jump_1_to_34_ms": 504.1,
       "jump_1_to_34_object": "高脚花器　·　当前物体",
       "jump_1_to_34_chunks_requested": [
         "goblet-chunk-6.js",
@@ -474,7 +474,7 @@
       ],
       "jump_1_to_34_diff_text": "顶点 | 1601 → 3202 | +1601 | 边 | 3168 → 6400 | +3232 | 面 | 3136 → 6400 | +3264",
       "jump_1_to_34_diff_state": "有变化",
-      "cached_jump_back_34_ms": 147.5,
+      "cached_jump_back_34_ms": 164.4,
       "cached_jump_chunks_requested": [],
       "cache_progress": "34 / 35",
       "chapter_click": {
@@ -523,9 +523,9 @@
       "pageerrors": [],
       "ok": true,
       "vs_baseline": {
-        "first_interactive_reduction_pct": 48.8,
-        "heap_reduction_pct": 76.0,
-        "jump_reduction_pct": -24.5
+        "first_interactive_reduction_pct": 46.7,
+        "heap_reduction_pct": 73.4,
+        "jump_reduction_pct": -44.0
       }
     }
   ],

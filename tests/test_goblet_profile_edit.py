@@ -45,6 +45,8 @@ def main():
     stock = root / "output/goblet/model.blend"
     assert stock.is_file()
     run(args.blender, VARIANTS / "native_screw.py", root, root / "screw", model=stock)
+    run(args.blender, VARIANTS / "solidify_normal_compat.py", root,
+        root / "normal-compat.json", model=stock)
     run(args.blender, VARIANTS / "native_screw_edit.py", root, root / "stem-wall")
     run(args.blender, VARIANTS / "edit_belly.py", root, root / "belly", model=stock)
     assert COURSE.read_bytes() == original

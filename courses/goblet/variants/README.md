@@ -17,7 +17,7 @@
 | 文件 | 角色 |
 | --- | --- |
 | `plan_vessel.py` | 规划器：读取目标 + 冻结契约，推导每一条 `S` / `G Z` / `E Z` / `S XY` / `SUB` / `SOLID` / `SMOOTH` 指令、底环 `LOOP` 的 `near` 锚点、控制网格章节 `expect` |
-| `vessel_target.json` | 基准目标：正式高脚花器的 13 环剖面与章节文案（不含任何 `cmd` / `steps` / `near` / `expect`） |
+| `vessel_target.json` | 基准目标：正式高脚花器的 13 环剖面、章节文案与按章节内唯一标题匹配的逐步旁白（不含任何 `cmd` / `steps` / `near` / `expect`） |
 | `vessel_target_squat.json` | 变体目标：矮腹高脚花器，13 环比例整体改写，同一套章节骨架 |
 | `vessel_contracts.json` | 冻结契约：`fill` / `finish` 两章的射线命中距离、修改器栈与评估后包围盒，按目标 `name` 索引 |
 | `goblet_parametric.json` | 基准目标生成物，与正式 `courses/goblet/goblet.json` 字段相等 |

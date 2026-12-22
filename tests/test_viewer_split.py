@@ -271,13 +271,17 @@ class SplitViewerTests(unittest.TestCase):
             cli.resolve_course_source = lambda course, version, explicit: (
                 json.dumps({"course": course}).encode(), "test:fixture"
             )
+            original_compile = cli.viewer_split.compile_course_steps
             cli.viewer_split.compile_course_steps = lambda source, course_id: {
                 "chapters": data["chapters"], "steps": source_steps,
             }
-            code = cli.main([
-                "--course", "goblet", "--version", "V3", "--html", str(html),
-                "--media-dir", str(media), "--out", str(out),
-            ])
+            try:
+                code = cli.main([
+                    "--course", "goblet", "--version", "V3", "--html", str(html),
+                    "--media-dir", str(media), "--out", str(out),
+                ])
+            finally:
+                cli.viewer_split.compile_course_steps = original_compile
             self.assertEqual(code, 0)
             manifest = json.loads((out / "manifest.json").read_text(encoding="utf8"))
             self.assertEqual(manifest["external_tools"], {"blender": 0, "ffmpeg": 0})

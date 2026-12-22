@@ -86,7 +86,12 @@ def markdown_lead(text, limit=104):
         if len(cleaned) < 8:
             continue
         if len(cleaned) > limit:
-            cleaned = cleaned[:limit - 1].rstrip() + "…"
+            chunk = cleaned[:limit]
+            cut = max(chunk.rfind(mark) for mark in "。；！？")
+            if cut >= limit // 2:
+                cleaned = chunk[:cut + 1]
+            else:
+                cleaned = cleaned[:limit - 1].rstrip() + "…"
         return cleaned
     return ""
 
@@ -274,7 +279,10 @@ class Markdown:
                 thead = "".join(cell_html("th", c, k) for k, c in enumerate(head))
                 rows = "".join("<tr>" + "".join(cell_html("td", c, k) for k, c in enumerate(row)) + "</tr>"
                                for row in body)
-                out.append(f'<div class="table-scroll" role="region" aria-label="表格" tabindex="0">'
+                has_img = "<img" in thead or "<img" in rows
+                wide = (f' data-wide="1" style="--cols:{len(head)}"'
+                        if len(head) >= 3 and not has_img else "")
+                out.append(f'<div class="table-scroll" role="region" aria-label="表格" tabindex="0"{wide}>'
                            f'<table><thead><tr>{thead}</tr></thead><tbody>{rows}</tbody></table></div>')
                 continue
             if LIST_ITEM.match(line):

@@ -415,6 +415,19 @@ def build_route(spec: FurnitureSpec | None = None) -> dict:
             "center": [0, -spec.drawer_handle_depth / 2, 0], "tol": .001,
             "topology": {"components": 1, "boundaries": 0,
                          "nonmanifold_edges": 0, "self_intersections": 0},
+            # The direct route starts at real dimensions, but still declares the
+            # cavity thickness so a wrong inset/extrude cannot silently pass.
+            "rays": [
+                {"name": f"抽屉底厚 {_cm(spec.drawer_wall)}",
+                 "from": [0, 0, spec.drawer_h / 2 + 0.2], "dir": [0, 0, -1],
+                 "hits": [spec.drawer_h + 0.2 - spec.drawer_wall,
+                          spec.drawer_h + 0.2]},
+                {"name": f"两侧壁各 {_cm(spec.drawer_wall)}",
+                 "from": [-(spec.drawer_w / 2 + 0.2), 0, 0], "dir": [1, 0, 0],
+                 "hits": [0.2, 0.2 + spec.drawer_wall,
+                          0.2 + spec.drawer_w - spec.drawer_wall,
+                          0.2 + spec.drawer_w]},
+            ],
         }},
     })
 

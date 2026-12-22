@@ -19,17 +19,22 @@
         "chair",
         "desk",
         "dual-axis-lamp",
+        "fan-linked",
         "folding-stand",
         "goblet",
         "goblet_cavity",
         "lamp",
+        "louver-array",
+        "louver-copy",
         "mug",
         "paired-support",
         "shelf",
         "tshirt-b",
         "tshirt-b2",
         "tshirt-c",
-        "tshirt-d"
+        "tshirt-d",
+        "umbrella",
+        "umbrella-pleat"
       ]
     },
     {
@@ -42,17 +47,22 @@
         "chair",
         "desk",
         "dual-axis-lamp",
+        "fan-linked",
         "folding-stand",
         "goblet",
         "goblet_cavity",
         "lamp",
+        "louver-array",
+        "louver-copy",
         "mug",
         "paired-support",
         "shelf",
         "tshirt-b",
         "tshirt-b2",
         "tshirt-c",
-        "tshirt-d"
+        "tshirt-d",
+        "umbrella",
+        "umbrella-pleat"
       ]
     },
     {
@@ -62,13 +72,18 @@
       "courses": [
         "bow",
         "chair",
+        "fan-linked",
         "goblet",
         "goblet_cavity",
         "lamp",
+        "louver-array",
+        "louver-copy",
         "tshirt-b",
         "tshirt-b2",
         "tshirt-c",
-        "tshirt-d"
+        "tshirt-d",
+        "umbrella",
+        "umbrella-pleat"
       ]
     },
     {
@@ -91,9 +106,12 @@
         "chair",
         "goblet",
         "lamp",
+        "louver-array",
         "mug",
         "paired-support",
-        "tshirt-d"
+        "tshirt-d",
+        "umbrella",
+        "umbrella-pleat"
       ]
     },
     {
@@ -122,13 +140,16 @@
         "goblet",
         "goblet_cavity",
         "lamp",
+        "louver-array",
         "mug",
         "paired-support",
         "shelf",
         "tshirt-b",
         "tshirt-b2",
         "tshirt-c",
-        "tshirt-d"
+        "tshirt-d",
+        "umbrella",
+        "umbrella-pleat"
       ]
     },
     {
@@ -142,10 +163,13 @@
         "goblet",
         "goblet_cavity",
         "lamp",
+        "louver-array",
         "mug",
         "paired-support",
         "tshirt-b",
-        "tshirt-d"
+        "tshirt-d",
+        "umbrella",
+        "umbrella-pleat"
       ]
     },
     {
@@ -219,7 +243,9 @@
         "tshirt-b",
         "tshirt-b2",
         "tshirt-c",
-        "tshirt-d"
+        "tshirt-d",
+        "umbrella",
+        "umbrella-pleat"
       ]
     }
   ],
@@ -417,9 +443,9 @@
     },
     {
       "id": "desk",
-      "title": "抽屉办公桌",
-      "steps": 64,
-      "chapters": 9,
+      "title": "抽屉办公桌 · 真实尺寸直建",
+      "steps": 57,
+      "chapters": 6,
       "declared": {
         "envelope": [
           "lesson"
@@ -498,6 +524,48 @@
           "envelope",
           "placement",
           "topology"
+        ],
+        "step": [],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "fan-linked",
+      "title": "风扇·关联复制径向阵列",
+      "steps": 33,
+      "chapters": 2,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "symmetry": [
+          "lesson"
+        ]
+      },
+      "missing": [
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "topology",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "placement",
+          "symmetry"
         ],
         "step": [],
         "judgment": [],
@@ -789,6 +857,99 @@
       }
     },
     {
+      "id": "louver-array",
+      "title": "百叶窗·阵列版",
+      "steps": 9,
+      "chapters": 2,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "symmetry": [
+          "lesson"
+        ],
+        "modifier_stack": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ],
+        "self_intersection": [
+          "lesson"
+        ]
+      },
+      "missing": [
+        "profile",
+        "ray_section",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "modifier_stack",
+          "placement",
+          "self_intersection",
+          "symmetry",
+          "topology"
+        ],
+        "step": [],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "louver-copy",
+      "title": "百叶窗·关联复制版",
+      "steps": 19,
+      "chapters": 2,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "symmetry": [
+          "lesson"
+        ]
+      },
+      "missing": [
+        "profile",
+        "modifier_stack",
+        "ray_section",
+        "topology",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "placement",
+          "symmetry"
+        ],
+        "step": [],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
       "id": "mug",
       "title": "一体式马克杯",
       "steps": 55,
@@ -967,7 +1128,7 @@
     {
       "id": "skirt",
       "title": "JK 百褶裙",
-      "steps": 76,
+      "steps": 80,
       "chapters": 9,
       "declared": {
         "selection": [
@@ -1230,10 +1391,120 @@
         ],
         "vessel": []
       }
+    },
+    {
+      "id": "umbrella",
+      "title": "雨伞",
+      "steps": 61,
+      "chapters": 5,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "symmetry": [
+          "lesson"
+        ],
+        "modifier_stack": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ],
+        "self_intersection": [
+          "lesson"
+        ],
+        "selection": [
+          "step"
+        ]
+      },
+      "missing": [
+        "profile",
+        "ray_section",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "modifier_stack",
+          "placement",
+          "self_intersection",
+          "symmetry",
+          "topology"
+        ],
+        "step": [
+          "selection"
+        ],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "umbrella-pleat",
+      "title": "雨伞·褶皱先行",
+      "steps": 23,
+      "chapters": 2,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "symmetry": [
+          "lesson"
+        ],
+        "modifier_stack": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ],
+        "self_intersection": [
+          "lesson"
+        ],
+        "selection": [
+          "step"
+        ]
+      },
+      "missing": [
+        "profile",
+        "ray_section",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "modifier_stack",
+          "placement",
+          "self_intersection",
+          "symmetry",
+          "topology"
+        ],
+        "step": [
+          "selection"
+        ],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
     }
   ],
   "summary": {
-    "courses": 19,
+    "courses": 24,
     "semantics": 15,
     "shared_semantics": [
       "envelope",
@@ -1265,6 +1536,8 @@
     "courses_without_topology_rule": [
       "bow",
       "cup",
+      "fan-linked",
+      "louver-copy",
       "nightstand",
       "skirt"
     ],
@@ -1275,17 +1548,22 @@
         "chair",
         "desk",
         "dual-axis-lamp",
+        "fan-linked",
         "folding-stand",
         "goblet",
         "goblet_cavity",
         "lamp",
+        "louver-array",
+        "louver-copy",
         "mug",
         "paired-support",
         "shelf",
         "tshirt-b",
         "tshirt-b2",
         "tshirt-c",
-        "tshirt-d"
+        "tshirt-d",
+        "umbrella",
+        "umbrella-pleat"
       ],
       "step": [
         "bow",
@@ -1298,7 +1576,9 @@
         "tshirt-b",
         "tshirt-b2",
         "tshirt-c",
-        "tshirt-d"
+        "tshirt-d",
+        "umbrella",
+        "umbrella-pleat"
       ],
       "judgment": [
         "goblet",
@@ -1315,8 +1595,8 @@
       ]
     },
     "layer_coverage": {
-      "lesson": 16,
-      "step": 11,
+      "lesson": 21,
+      "step": 13,
       "judgment": 2,
       "structure": 3,
       "vessel": 2

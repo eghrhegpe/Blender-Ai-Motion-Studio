@@ -130,6 +130,8 @@ class SiteManifestContractTest(SiteBuildCase):
         for name, value in presentation.high_contrast_css_vars("--p-").items():
             self.assertIn(f"{name}:{value}", preview_css)
         self.assertNotIn("<script", preview)
+        self.assertIn('<details class="pres-shot-fold"><summary>真实跟练页实拍（Classroom 主题）</summary>', preview)
+        self.assertIn('<details class="pres-where"><summary>在哪里打开真实跟练页 <small>4 种方式</small></summary>', preview)
 
 
     def test_repo_manifest_receipt_hashes_every_output(self):

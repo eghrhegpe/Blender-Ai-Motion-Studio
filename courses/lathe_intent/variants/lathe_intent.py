@@ -338,21 +338,28 @@ def build_target(surface, title, object_name, ring_zs, ring_radii, name):
         "titles": {"loop": "选中最底部边界环", "fill": "F 填面封住底面", "exit": "返回物体模式"},
         "loop_view": [18, -14], "exit_view": [18, 16],
     })
+    offset = float(surface.intent.get("offset", -1))
+    # The CIRC → E Z → FILL cage has inward-facing normals in the verified
+    # three profiles. Offset is relative to the normal, not the object centre.
+    thickness_note = (
+        "本路线原薄壳法线朝内，偏移 -1 向外增厚并保留原内腔表面"
+        if offset == -1 else "偏移相对于表面法线定义，检查原表面与新增厚度的位置"
+    )
     chapters.append({
         "kind": "finish", "title": "细分与实体化",
         "prep": (
             "回到物体模式收尾：先加一级细分曲面把逐圈挤出的折线拉成连续曲面，"
-            "再实体化 {wall:.2f} m 向内侧生成真正有一定厚度的器壁，最后平滑着色。"
+            "再实体化 {wall:.2f} m 生成器壁：" + thickness_note + "；最后平滑着色。"
         ),
         "result": (
             f"细分曲面 → 实体化 {{wall:.2f}} m：顶部保留开放内腔，器壁与底面出现约 {{wall:.2f}} m 的真实厚度，"
             f"最大半径环在 z={{z{ext}:.2f}} 的半径 {{r{ext}:.3f}} m、总高到 z={{top:.2f}} m，{title}完成。"
         ),
         "subsurf": int(surface.intent.get("subsurf", 1)),
-        "offset": float(surface.intent.get("offset", -1)),
+        "offset": offset,
         "thickness": surface.wall,
         "probes": probes["finish"],
-        "titles": {"sub": "添加一级细分曲面", "solid": "实体化生成内壁", "smooth": "平滑着色"},
+        "titles": {"sub": "添加一级细分曲面", "solid": "实体化生成器壁", "smooth": "平滑着色"},
     })
     meta = {
         "title": title, "number": str(surface.intent.get("number", "10")),

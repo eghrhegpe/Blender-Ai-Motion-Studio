@@ -5,6 +5,7 @@ Split viewers pair the latest player shell with a versioned lesson payload:
 The published video/poster remain untouched; neither Blender nor a video encoder is used.
 """
 from html.parser import HTMLParser
+import expect_contract
 from pathlib import Path
 import hashlib
 import json
@@ -293,6 +294,11 @@ def derive_split(course_id, html_text, source_bytes, viewer_base="../_viewer"):
     if compiled["chapters"] != data["chapters"]:
         raise ValueError("published chapter titles do not match the supplied course source")
     data["geometry"] = _pack_geometry(data["geometry"])
+    try:
+        source = json.loads(source_bytes.decode("utf-8-sig"))
+        data["contract"] = expect_contract.export_contract(source.get("chapters") or [])
+    except (UnicodeDecodeError, ValueError, TypeError):
+        data.pop("contract", None)
     validate_lesson_data(data)
     bundle = player_assets()
     return {

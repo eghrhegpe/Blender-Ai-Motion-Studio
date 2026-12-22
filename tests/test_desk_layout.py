@@ -52,18 +52,18 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--blender',default=blender_command())
     args=ap.parse_args(); source=json.loads(SOURCE.read_text(encoding='utf-8'))
-    faults=[('rear-leg',6,'D Y 0.6','D Y 0.5','Chapter 7 左后桌腿 center'),
-            ('brace-gap',7,'G X -0.175','G X -0.15','Chapter 8 后挡板 center'),
+    faults=[('rear-leg',2,'D Y 0.6','D Y 0.5','Chapter 3 左后桌腿 center'),
+            ('brace-gap',3,'G X -0.175','G X -0.15','Chapter 4 后挡板 center'),
             ('drawer-pull',5,'G Y -0.28','G Y -0.18','Chapter 6 上层抽屉 center'),
-            ('thick-bottom',4,'E Z -0.38','E Z -0.34','Chapter 5 下层抽屉 ray'),
-            ('shallow-cabinet',1,'E Y 1.3','E Y 1.2','Chapter 2 右侧柜体 ray')]
+            ('thick-bottom',4,'E Z -0.19','E Z -0.15','Chapter 5 下层抽屉 ray'),
+            ('shallow-cabinet',1,'E Y 0.65','E Y 0.58','Chapter 2 右侧柜体 ray')]
     with TemporaryDirectory(prefix='desk-layout-') as td:
         root=Path(td); path=root/'control'/SOURCE.name
         out=export(args.blender,path,source); result=check(path)
         assert result.returncode==0,result.stdout+result.stderr
         assembly(out);print('Desk: eight objects, 10 mm drawer gaps, 280 mm pull and support contact OK',flush=True)
         primitive_steps=[s for ch in source['chapters'] for s in ch['steps']]
-        assert len(primitive_steps)==64
+        assert len(primitive_steps)==57
         for label, ci, old, new, message in faults:
             lesson=copy.deepcopy(source); row=next(s for s in lesson['chapters'][ci]['steps'] if s['cmd']==old);row['cmd']=new
             path=root/label/SOURCE.name;mutant_out=export(args.blender,path,lesson)

@@ -248,3 +248,4 @@ const __go=go
 go=async j=>{try{await __ensureStep(j)}catch(e){return}__go(j)}
 const __seek=seekMove
 seekMove=async j=>{try{await __ensureStep(j)}catch(e){return}__seek(j)}
+if(typeof initPracticeWorkbench==="function")initPracticeWorkbench()

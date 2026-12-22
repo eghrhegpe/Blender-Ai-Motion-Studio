@@ -111,6 +111,21 @@ def pure_tests():
         lesson = read_json(LATHE / f"{name}.json")
         assert target["object"] == intent["object"]
         assert planner.plan(target, contracts) == lesson, f"{name}: lesson drifted from planner replay"
+        # Keep the generated direction explanation and the frozen target aligned.
+        rings = [r for chapter in target["chapters"] if chapter["kind"] == "profile"
+                 for r in chapter["rings"]]
+        def regenerated_finish(intent_spec):
+            rebuilt = mod.build_target(mod.ShapeSpec(intent_spec), intent_spec.get("title", intent_spec["object"]),
+                                       intent_spec["object"], [r["z"] for r in rings],
+                                       [r["radius"] for r in rings], name)["chapters"][-1]
+            return rebuilt
+        rebuilt = regenerated_finish(intent)
+        assert rebuilt["prep"] == target["chapters"][-1]["prep"]
+        assert rebuilt["titles"]["solid"] == target["chapters"][-1]["titles"]["solid"]
+        assert "向外增厚" in rebuilt["prep"] and rebuilt["offset"] == -1
+        centered = copy.deepcopy(intent)
+        centered["offset"] = 0
+        assert "向外增厚" not in regenerated_finish(centered)["prep"]
         assert sum(len(ch["steps"]) for ch in lesson["chapters"]) == case["decided"]["steps"]
         assert case["decided"]["ring_count"] == sum(
             1 for ch in target["chapters"] if ch["kind"] == "profile" for _ in ch["rings"])

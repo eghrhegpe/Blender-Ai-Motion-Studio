@@ -19,6 +19,14 @@
 
 真实 Blender 4.3.2 验证：原课和两种变体的柜体、顶板世界几何相同，抽屉均为36V/68E/34F、闭合有向单连通、正体积；左右缝、层间缝均10mm，上下各5mm，下抽背后30mm，上抽拉出140mm。既有行程测试检查141个离散位置，并用射线核查九个内底位置和四壁、拉手尺寸。精确路线与原课四件物体的世界顶点和有向面循环签名（10µm坐标量化）相同；两条变体各自与冻结原生回放逐步签名一致。三类故障（错误开口、抽屉穿柜、底板异常变薄）均被对应检测拒绝。
 
+## 正式替换演练（临时 worktree，未落地）
+
+把 `courses/nightstand/nightstand.json` 换成 42 步直接复用版，旧 48 步版存到 `variants/legacy_48/nightstand.json` 后：
+
+- `studio.py check nightstand` 通过；`test_nightstand_direct.py`、`test_nightstand_linked.py`、`test_nightstand_rotated.py` 通过。`test_nightstand_rotated.py` 增加正式源与 `rotated_route(legacy, exact=False)` 的一致性断言后仍通过；141 个行程位置与 3 类负控保持通过。
+- 同一 worktree 执行 `python tools/semantics_ledger.py --write`、`python scripts/command_quickref.py --write` 后，相关派生文档测试通过。
+- 仍未落地：`course-nightstand-V2` 的 `course_sha256`、线上 48 步成片和离线包都对应旧源；只替换 JSON 会让课程页与跟练视频不一致，必须走新的 `course-nightstand-V3` 发布流程。教学上，正式入门课仍以 48 步原版练习内插/挖腔更合适，42 步版更适合作为进阶复用练习。
+
 ## 复现
 
 在仓库根目录、已安装运行依赖和 Blender 的环境执行：

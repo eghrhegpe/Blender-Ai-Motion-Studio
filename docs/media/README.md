@@ -99,3 +99,14 @@ python docs/media/render_bow_preview.py build/bow-teaser/bow.json docs/media/bow
 ### 第九轮 opt-in add_inset 可播放预览包证据（验证证据）
 
 [查看迁移后的原始记录](evidence/report-inset-r9.md)
+
+## 知识中心基础按键动图
+
+`basic-ops/*.webp` 是知识中心「常用建模术语」里五个基础按键的演示动图：挤出 E、环切 Ctrl+R、内插 I、倒角 Ctrl+B、比例编辑 O。每个动图只截取按键本身那一步：从默认立方体开始，7 帧、每帧 500ms，避免把前置准备步骤和快速步骤流塞进演示；一份微型课程 JSON 经 `engine/export.py` 在 Blender 里真实执行，再用课程同款渲染器 `engine/cut.py` 采样导出，不是界面录屏。生成脚本：
+
+```sh
+xvfb-run -a python3 docs/media/render_basic_ops.py --blender /path/to/blender --out docs/media/basic-ops
+```
+
+可用 `--only extrude` 等参数只重渲染单个演示；脚本内 `DEMOS` 同时是这些微型课件步骤的单一来源。
+

@@ -61,7 +61,9 @@ def viewer_chrome_html(*, title="", start_hint="", rows="", moves_html=""):
     """Viewer header/main chrome shared by offline pages and the split-viewer JS template."""
     return (
         '<header><b>MOTION STUDIO　 /　 BLENDER</b><h1 id="lessonTitle">' + escape(title) +
-        '</h1><button id="settingsToggle" class="settings-toggle" aria-expanded="false" aria-controls="playerSettings">播放设置</button>'
+        '</h1><div class="study-modes" role="group" aria-label="学习模式">' +
+        presentation.study_mode_buttons_html() + '</div>'
+        '<button id="settingsToggle" class="settings-toggle" aria-expanded="false" aria-controls="playerSettings">播放设置</button>'
         '<select id="jump" aria-label="跳转步骤"></select><span id="progress"></span>'
         '<span id="stepStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>\n'
         '<div id="playerSettings" class="settings" role="dialog" aria-label="播放器设置" hidden>\n'
@@ -99,12 +101,14 @@ def viewer_chrome_html(*, title="", start_hint="", rows="", moves_html=""):
         '<div class="key-hud-head"><div class="key-hud-top"><span id="keyHudChapter" class="key-hud-chapter"></span><span id="keyHudMeta" class="key-hud-meta"></span></div>'
         '<strong id="keyHudTitle" class="key-hud-title"></strong></div>'
         '<ol id="keyHudRows" class="key-hud-rows"></ol></section>\n'
-        '</section></div>\n'
+        '</section>'
+        + presentation.practice_workbench_html() + '</div>\n'
         '<input type="range" id="scrub" min="0" step=".001" value="0" aria-label="共享时间轴">\n'
         '<div class="controls"><div class="step-actions" role="group" aria-label="步骤控制">'
         '<button id="prev">上一步</button><button id="replay">重播本步</button><button id="nextstep">下一步</button></div>'
         '<button id="movesToggle" type="button" aria-haspopup="dialog" aria-controls="movesDialog">出招表</button></div>\n'
         '</div>\n'
+        '<nav id="phaseRail" class="phase-rail" aria-label="建模阶段" hidden></nav>\n'
         + moves_html + '\n'
         '<aside>' + rows + '</aside>\n'
         '<footer>空格播放或暂停　·　<span id="startHint">' + escape(start_hint) +
@@ -149,13 +153,16 @@ def viewer_document(*, title, chapters, steps, at, lengths, start_hint, layout_i
         chrome + error + '\n' + body_scripts + '</html>'
     )
 
-def player_runtime_js(*, setup_js, stops_js, total_js, steps_js="[]"):
+def player_runtime_js(*, setup_js, stops_js, total_js, steps_js="[]", chapters_js="[]",
+                      expect_js="({schema:1,supportedTypes:[],chapters:[]})"):
     """The single player boot/runtime source shared by monolithic and split viewers."""
     return (
         "let exercise=null\n" + setup_js + "\n" +
         _read("camera.js") + "\n" + _read("assist.js") + "\n" + _read("viewer.js") + "\n"
         "const list=[...document.querySelectorAll('aside button')],a=document.querySelector('aside'),v=document.querySelector('video')\n"
         "const STEP_META=" + steps_js + "\n"
+        "const CHAPTERS=" + chapters_js + "\n"
+        "const EXPECT_CONTRACT=" + expect_js + "\n"
         "const stops=" + stops_js + "\n"
         "const pace=document.querySelector('#pace')\n"
         "let i=-1,locked=-1,cursor=0\n"
@@ -185,7 +192,7 @@ def player_runtime_js(*, setup_js, stops_js, total_js, steps_js="[]"):
         "const slider=$('scrub')\n"
         "slider.max=" + total_js + "\n"
         "slider.oninput=()=>{v.pause();v.currentTime=+slider.value}\n"
-        + _read("moves.js") + "\n" + _read("keyhud.js") + "\n"
+        + _read("moves.js") + "\n" + _read("keyhud.js") + "\n" + _read("practice.js") + "\n"
         "const PRESENTATION_SPEC=" +
         json.dumps(presentation.preferences_config(), ensure_ascii=False, separators=(",", ":")) + "\n"
         + _read("playback.js") + "\n" + _read("lab.js")
@@ -234,7 +241,8 @@ if(data.preview){try{
 }catch(error){}}''' + geometry_pool.HYDRATE_JS +
              "\nconst VIEWER_CHROME=" + chrome_js + ";\n" + _read("hydrate.js"))
     return "(function(){\n" + player_runtime_js(
-        setup_js=setup, stops_js="data.stops", total_js="data.total", steps_js="data.steps") + "\n})();\n"
+        setup_js=setup, stops_js="data.stops", total_js="data.total", steps_js="data.steps",
+        chapters_js="(data.chapters||[])", expect_js="(data.contract||{schema:1,supportedTypes:[],chapters:[]})") + "\n})();\n"
 
 
 def lesson_data_js(data):
