@@ -458,4 +458,26 @@ header.top details.nav-more>summary::after{content:"▾";margin-left:0;font-size
   .courses-page .group>h2{margin-top:1rem}
 }
 
+
+/* ---- Course page: checklist + release cards (latest version expanded, old versions folded) ---- */
+.checklist{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.35rem}
+.checklist li{position:relative;padding-left:1.55rem}
+.checklist li::before{content:"☐";position:absolute;left:0;top:0;color:var(--muted)}
+.release-stack{display:grid;gap:.6rem;margin-top:.65rem}
+.release-stack .release{border:1px solid var(--line);border-radius:.6rem;padding:.6rem .8rem;background:var(--surface)}
+.release-note{margin:.35rem 0 0}
+.release-head{display:inline-flex;align-items:baseline;gap:.55rem}
+.release-head small{color:var(--muted);font-weight:400}
+.release-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin:.55rem 0 0}
+.release-actions .btn.small{padding:.3rem .7rem;font-size:.84rem}
+.release-more{margin-top:.5rem}
+.release-more>summary{font-size:.82rem;color:var(--muted);font-weight:500}
+.release-more>summary small{font-weight:400}
+.release-extra{display:flex;flex-wrap:wrap;gap:.15rem .75rem;margin:.4rem 0 0;font-size:.82rem}
+details.release-old{padding:.5rem .8rem}
+details.release-old>summary{display:flex;align-items:baseline;gap:.4rem;list-style:none;font-weight:400}
+details.release-old>summary::-webkit-details-marker{display:none}
+details.release-old>summary::before{content:"▸";color:var(--muted);font-size:.8rem}
+details.release-old[open]>summary::before{content:"▾"}
+
 """.strip()

@@ -127,6 +127,31 @@ def describe_probe(probe):
     return "".join(parts).rstrip("；") + "。"
 
 
+
+# Common downloads stay one click away; the rest of a release folder folds into "其余文件".
+RELEASE_PRIMARY = ("离线 ZIP", "打开跟练", "观看成片", "Blender 模型")
+
+
+def _release_version_html(display_version, status, links, primary=False):
+    head = (f'<span class="release-head"><strong>{escape(display_version)}</strong>'
+            f' <small>{escape(status)}</small></span>')
+    ordered = sorted(links, key=lambda item: RELEASE_PRIMARY.index(item[0]) if item[0] in RELEASE_PRIMARY else len(RELEASE_PRIMARY))
+    primary_links = [(label, url) for label, url in ordered if label in RELEASE_PRIMARY]
+    rest = [(label, url) for label, url in ordered if label not in RELEASE_PRIMARY]
+    actions = "".join(
+        f'<a class="btn small{" primary" if label == "离线 ZIP" else ""}" href="{escape(url, quote=True)}">'
+        f'{escape(label)}</a>' for label, url in primary_links)
+    more = ""
+    if rest:
+        extra = "".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>' for label, url in rest)
+        more = (f'<details class="release-more"><summary>其余文件 <small>{len(rest)} 个</small></summary>'
+                f'<p class="release-extra">{extra}</p></details>')
+    body = f'<p class="release-actions">{actions}</p>{more}'
+    if primary:
+        return f'<article class="release release-current">{head}{body}</article>'
+    return f'<details class="release release-old"><summary>{head}</summary>{body}</details>'
+
+
 def render_judgment(info, judgment):
     """Render the expert-layer judgment cards (gate -> signal -> decision -> failure)."""
     probes = judgment.get("probes", {})
@@ -285,8 +310,8 @@ def render_course_page(plan, info, categories, assignments, infos=None):
                      '完成后按检查条件逐项自查。</p>' + "".join(cards) + '</section>')
     parts.append('<details class="course-fold" id="practice-checklist">'
                  '<summary>练习检查清单 <small>4 条自查 · 跟练时对照</small></summary>'
-                 '<p class="small">浏览器回放的是 Blender 生成的课程证据，不读取你本机 Blender 的操作，也不做实时评分；'
-                 '下面是跟练时自查用的静态清单。</p><ul>'
+                 '<p class="small">跟练时逐条对照；浏览器不读取本机 Blender 操作，也不做实时评分。</p>'
+                 '<ul class="checklist">'
                  '<li>每一章的“结果”是否与课程描述一致；</li>'
                  '<li>最终模型的比例、对称与开口方向是否正确；</li>'
                  '<li>是否删除了临时参考物体，并保存了 .blend 文件；</li>'
@@ -294,23 +319,19 @@ def render_course_page(plan, info, categories, assignments, infos=None):
 
     release_html = []
     if online:
-        release_html.append('<p class="small">线上发布：离线 ZIP、成片、模型、校验清单等文件只在这里列一次；'
-                            '下载离线 ZIP 解压后打开 index.html 即可离线跟练。清单见 releases.index.json。</p>')
-        for row in online:
-            links = " ".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>' for label, url in row["links"])
-            release_html.append(f'<div class="release"><strong>{escape(row["version"])}</strong> '
-                                f'<small>{escape(row["status"])}</small><div>{links}</div></div>')
+        release_html.append('<p class="small release-note">线上发布：最新版本可直接下载离线 ZIP 与常用文件，'
+                            '其余文件和历史版本按需展开；离线 ZIP 解压后打开 index.html 即可跟练。</p>')
+        for index, row in enumerate(online):
+            release_html.append(_release_version_html(row["version"], row["status"], row["links"], primary=index == 0))
     if releases:
         ups = "../" * (out.count("/") + 1)
-        release_html.append('<p class="small">本机发布包：来自本机 releases/ 目录，仅在本机打开 _site 时有效；'
-                            '对外分发请用离线 ZIP 或上方线上发布。</p>')
-        for _, version, folder in releases:
+        release_html.append('<p class="small release-note">本机发布包：来自本机 releases/ 目录，仅在本机打开 _site 时有效；'
+                            '对外分发请用上方线上发布。</p>')
+        for index, (_, version, folder) in enumerate(releases):
             entry = library.release_entry(folder, version)
-            links = " ".join(
-                f'<a href="{escape(ups + "releases/" + entry["folder"] + "/" + rel, quote=True)}">{escape(label)}</a>'
-                for rel, label in entry["files"].items())
-            release_html.append(f'<div class="release"><strong>V{escape(version)}</strong> '
-                                f'<small>{escape(entry["status"])}</small><div>{links}</div></div>')
+            links = [(label, ups + "releases/" + entry["folder"] + "/" + rel)
+                     for rel, label in entry["files"].items()]
+            release_html.append(_release_version_html("V" + version, entry["status"], links, primary=index == 0))
     if not release_html:
         release_html.append(f'<p class="small">尚无发布包。本地构建：<code>python studio.py build {escape(cid)}</code>，'
                             f'再 <code>python studio.py pack {escape(cid)} --version V1</code>。</p>')
@@ -321,7 +342,7 @@ def render_course_page(plan, info, categories, assignments, infos=None):
         release_versions.append("本机 " + "/".join("V" + version for _, version, _folder in releases))
     release_note = f' <small>{escape("；".join(release_versions))}</small>' if release_versions else ""
     parts.append(f'<details class="course-fold" id="releases"><summary>课程文件与发布包{release_note}</summary>'
-                 + "".join(release_html) + '</details>')
+                 f'<div class="release-stack">' + "".join(release_html) + '</div></details>')
 
     # Engineering evidence stays complete, but folds after the learning path by default.
     if info.get("judgment"):
