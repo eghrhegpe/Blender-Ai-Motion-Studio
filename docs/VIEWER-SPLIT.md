@@ -36,6 +36,7 @@ window.MOTION_LESSON_DATA = {
 - `geometry[2]` 始终是时间轴 `ir`，两种形式都可被步骤数/起止时间校验直接检查；若旧版展开几何的重复组件可压缩，`derive_split()` 会在写 `lesson.data.js` 前自动转成 4 元组 pool。
 - 旧页若使用 `lesson-geometry-pool`（`engine/geometry_pool.py`），拆分器读取原始池数据而不是先解码再完整写出；浏览器启动时用同一个 `restoreGeometry()` 还原。这样 `skirt` / `bow` / `cup` 的共享网格组件不会在拆分时膨胀。
 - 时间轴 `ir.track` 中每帧重复的 `pose[4]` 选择数组会去重为 `ir.selection_pool` 索引；`restoreGeometry()` 与 Python `decode_pool()` 会还原原始数组并删除临时池键，越界引用报错并显示“课程数据几何池无效。”。
+- 每帧完整顶点快照 `pose[3]` 在更大时自动改为 `ir.vertex_pool`（按使用频次排序的扁平 `x,y,z` 坐标池）+ `ir.vertex_frames`（坐标下标；同顶点数的后续帧只记录 `[位置, 新下标]` 差分并复用上一次同长度行）；`pose[3]` 暂时存帧下标，还原后与旧数据完全一致并删除临时池键。goblet 的 `track[3]` 由 6,078,568 B 降到约 2.90 MB，整份 `lesson.data.js` 由 6,880,926 B 降到 3,699,961 B（−46.2%，gzip 691,456 B 较 676,405 B 增加 2.2%）；chair 因体积不变自动保持原格式。
 - 浏览器启动前检查 schema、标题、章节、步骤、stops、总时长、geometry（3 或 4 元组）以及 `ir.steps.length === steps.length`；不兼容或池引用无效时隐藏 `header/main`，显示明确的错误面板（“播放器与课程数据不兼容”或“课程数据几何池无效。”）。
 - 旧 schema=1 的展开几何数据仍被新播放器接受；`schema=2` 等未知版本明确报错。
 
@@ -46,7 +47,7 @@ window.MOTION_LESSON_DATA = {
 | `engine/viewer_shell.py` | 共享播放器壳：主题/布局/偏好 CSS、HTML 结构、`player_runtime_js()`、带 schema/池校验的 `split_player_js()`、`lesson_data_js()` |
 | `engine/hydrate.js` | split 播放器启动时从共享 `player.js` 内嵌模板铺设 header/main 播放器骨架与错误面板（`hydrateViewerChrome(data)`），再从 `lesson.data.js` 生成 `<aside>` 步骤时间线与出招表章节/行（`hydrateLessonUi(data)`）；`viewer_document(hydrate=True)` 的 HTML 只有 `<header></header><main></main>` 与脚本引用，步骤文案和控制区文案都不在 HTML 里重复存储 |
 | `engine/viewer_split.py` | 从旧 monolithic HTML 提取 geometry/stops/步骤/章节；调用纯 Python `scene.py` 编译历史课程源的 `keys/hints`（不启动 Blender）；`validate_lesson_data()`；`player_assets()` 与 `derive_split()` |
-| `engine/geometry_pool.py` | geometry pool 编码/解码、重复帧选择数组 interning（`compact_selection_pool()`）；`read_stored_geometry()` 保留原始存储形式，供拆分器复用压缩池 |
+| `engine/geometry_pool.py` | geometry pool 编码/解码、重复帧选择数组 interning（`compact_selection_pool()`）、逐帧顶点坐标池/差分压缩（`compact_vertex_pool()`、`validate_vertex_pool()`）；`read_stored_geometry()` 保留原始存储形式，供拆分器复用压缩池 |
 | `scripts/split_viewer.py` | 单课程 CLI：按 `course_sha256` 定位历史课程源（先查当前文件，再 `git log --all`），输出 Pages 风格目录与 `manifest.json` |
 | `scripts/site_build.py` | 生产接入：`practice.split_viewer=true` 时对每个 `ready` 镜像派生 split 页面；任何一步失败自动回退复制原 monolithic HTML，并在 `site-manifest.json` 的 `split` 段记录原因 |
 | `.github/workflows/pages.yml` | `actions/checkout` 使用 `fetch-depth: 0`，以支持按历史 `course_sha256` 查找 Goblet V3 等旧版课程源 |

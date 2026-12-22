@@ -227,6 +227,32 @@ class SplitViewerTests(unittest.TestCase):
                  "keys": "", "at": 0.0, "d": 4.0}], "stops": [], "total": 4.0, "geometry": broken})
             # validator reaches geometry checks after metadata; ensure timeline steps align separately.
 
+    def test_derive_packs_repeated_vertex_frames_and_rejects_bad_refs(self):
+        base = [[i * 0.25, 0.5, -1.0] for i in range(60)]
+        rows = []
+        for i in range(12):
+            row = [list(p) for p in base]
+            row[i % 60] = [0.125, i * 0.5, 1.0]
+            rows.append(row)
+        timeline = {"fps": 30, "length": 120, "steps": [],
+                    "track": [[i, 0, 0, row, [[i], [], []]] for i, row in enumerate(rows)]}
+        pieces = {"Cube-1": [base, [[0, 1]], []]}
+        geometry = [pieces, [], timeline]
+        packed = viewer_split._pack_geometry(geometry)
+        self.assertEqual(len(packed), 4)
+        self.assertIn("vertex_pool", packed[2])
+        self.assertIn("vertex_frames", packed[2])
+        self.assertEqual(len(packed[2]["vertex_frames"]), 12)
+        self.assertLess(len(json.dumps(packed, separators=(",", ":"))),
+                        len(json.dumps(geometry, separators=(",", ":"))))
+        self.assertEqual(geometry_pool.decode_pool(json.loads(json.dumps(packed))), geometry)
+        broken = json.loads(json.dumps(packed))
+        broken[2]["vertex_frames"][0] = [999999]
+        with self.assertRaisesRegex(ValueError, "vertex"):
+            viewer_split.validate_lesson_data({
+                "schema": 1, "title": "示例", "chapters": ["章"], "steps": [{"chapter": 0, "title": "步",
+                 "keys": "", "at": 0.0, "d": 4.0}], "stops": [], "total": 4.0, "geometry": broken})
+
     def test_split_cli_builds_pages_layout_without_touching_media_bytes(self):
         spec = importlib.util.spec_from_file_location("split_viewer_cli", ROOT / "scripts" / "split_viewer.py")
         cli = importlib.util.module_from_spec(spec)

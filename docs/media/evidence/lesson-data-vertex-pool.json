@@ -1,0 +1,43 @@
+{
+  "generated_at": "2026-12-22T21:14:10+08:00",
+  "site_html": {
+    "pages": 53,
+    "html_bytes": 848379,
+    "html_chars": 601254,
+    "cross_page_duplicated_chars": 233118,
+    "cross_page_duplicated_share": 0.3877196658982726
+  },
+  "lesson_payloads": {
+    "chair": {
+      "bytes": 106908,
+      "gzip_bytes": 18040,
+      "vertex_pool_applied": false
+    },
+    "goblet": {
+      "before_bytes": 6880926,
+      "after_bytes": 3699961,
+      "before_gzip_bytes": 676405,
+      "after_gzip_bytes": 691456,
+      "before_track3_chars": 6078568,
+      "after_vertex_pool_and_frames_chars": 2896010,
+      "vertex_pool_scalars": 227250,
+      "vertex_frames": 557,
+      "vertex_frames_delta": 500
+    },
+    "shared_player": {
+      "bytes": 70964,
+      "fingerprint": "0ff700440f47"
+    }
+  },
+  "closure": {
+    "learn_chair": {
+      "after_code_bytes": 248410,
+      "after_referenced_code_bytes": 246008
+    },
+    "learn_goblet": {
+      "after_code_bytes": 3841574,
+      "after_referenced_code_bytes": 3839064
+    }
+  },
+  "notes": "Per-frame pose[3] vertex snapshots are stored as frequency-ordered flat coordinate pool + delta/index frames (ir.vertex_pool / ir.vertex_frames) when smaller; restored losslessly in restoreGeometry() and decode_pool(). Metrics measured after rebasing latest upstream site/viewer changes."
+}

@@ -110,6 +110,7 @@ def validate_lesson_data(data):
                 raise ValueError(f"lesson data packed geometry has invalid piece refs for {name!r}")
     else:
         timeline = geometry[2]
+    geometry_pool.validate_vertex_pool(timeline)
     selection_pool = timeline.get("selection_pool")
     if selection_pool is not None:
         if not isinstance(selection_pool, list) or any(not isinstance(item, list) for item in selection_pool):
@@ -250,7 +251,7 @@ def split_document(data, player_base="."):
 
 
 def _pack_geometry(geometry):
-    """Repack legacy expanded geometry and repeated frame selections when smaller."""
+    """Repack legacy expanded geometry, repeated selections and vertex frames when smaller."""
     if len(geometry) != 3:
         return geometry
     pieces, frames, ir = geometry
@@ -260,15 +261,26 @@ def _pack_geometry(geometry):
     except (TypeError, ValueError):
         return geometry
     if isinstance(ir, dict) and isinstance(ir.get("track"), list):
-        ir_copy = dict(ir)
-        ir_copy["track"] = [list(pose) if isinstance(pose, list) else pose for pose in ir["track"]]
-        if geometry_pool.compact_selection_pool(ir_copy):
+        def attempt(selections, vertices):
+            ir_copy = dict(ir)
+            ir_copy["track"] = [list(pose) if isinstance(pose, list) else pose
+                                for pose in ir["track"]]
+            changed = False
+            if selections and geometry_pool.compact_selection_pool(ir_copy):
+                changed = True
+            if vertices and geometry_pool.compact_vertex_pool(ir_copy):
+                changed = True
+            if not changed:
+                return None
             try:
-                with_selections = geometry_pool.encode_pool(pieces, frames, ir_copy)
+                return geometry_pool.encode_pool(pieces, frames, ir_copy)
             except (TypeError, ValueError):
-                with_selections = None
-            if with_selections is not None and len(with_selections) < len(best):
-                best = with_selections
+                return None
+
+        for selections, vertices in ((True, False), (False, True), (True, True)):
+            packed = attempt(selections, vertices)
+            if packed is not None and len(packed) < len(best):
+                best = packed
     if len(best) >= plain_len:
         return geometry
     return json.loads(best)

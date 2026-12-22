@@ -1,0 +1,269 @@
+{
+  "page": "learn/chair/index.html",
+  "target": {
+    "path": "learn/chair/index.html",
+    "bytes": 2402,
+    "chars": 1973,
+    "lines": 25,
+    "nonempty_lines": 25,
+    "sha256": "14a5685aa85a8130668a6df9edfb5fe5e47f9c1b72d5a8ea494369bbcb488a3e",
+    "style_sha256": "",
+    "sections": {
+      "head_nostyle": {
+        "chars": 903,
+        "share": 0.4576786619361379
+      },
+      "style": {
+        "chars": 0,
+        "share": 0.0
+      },
+      "header": {
+        "chars": 0,
+        "share": 0.0
+      },
+      "main": {
+        "chars": 959,
+        "share": 0.48606183476938675
+      },
+      "footer": {
+        "chars": 0,
+        "share": 0.0
+      }
+    },
+    "section_self_coverage_K24": {
+      "head_nostyle": 0.5182724252491694,
+      "main": 0.14389989572471323
+    }
+  },
+  "self": {
+    "line_duplication": {
+      "nonempty_lines": 25,
+      "distinct_lines": 25,
+      "lines_with_extra_copies": 0,
+      "extra_line_copies": 0,
+      "extra_line_share": 0.0,
+      "examples": []
+    },
+    "ngram_self_coverage": {
+      "16": 0.40750126710593004,
+      "24": 0.30714647744551443,
+      "32": 0.30714647744551443,
+      "48": 0.16725798276735934,
+      "64": 0.16725798276735934,
+      "96": 0.10035478966041561,
+      "128": 0.0
+    },
+    "longest_repeated_substring": {
+      "chars": 99,
+      "sample": "=\"https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/learn/chair/index.html\">\n<meta property=\"og:"
+    }
+  },
+  "cross_page": {
+    "k": 24,
+    "coverage": {
+      "16": 0.974657881398885,
+      "24": 0.9381652306132793,
+      "32": 0.8971109984794728,
+      "48": 0.853522554485555
+    },
+    "unique_chars": 122,
+    "unique_share": 0.06183476938672073,
+    "unique_runs": [
+      {
+        "offset": 256,
+        "chars": 23,
+        "text": "斜背椅 在线跟练：V2 · 38 步 · 10"
+      },
+      {
+        "offset": 630,
+        "chars": 23,
+        "text": "斜背椅 在线跟练：V2 · 38 步 · 10"
+      },
+      {
+        "offset": 1059,
+        "chars": 3,
+        "text": "斜背椅"
+      },
+      {
+        "offset": 1247,
+        "chars": 3,
+        "text": "斜背椅"
+      },
+      {
+        "offset": 1280,
+        "chars": 13,
+        "text": "2 · 38 步 · 10"
+      },
+      {
+        "offset": 1387,
+        "chars": 20,
+        "text": "span>没有下一门在线课程</span"
+      },
+      {
+        "offset": 1603,
+        "chars": 14,
+        "text": "斜背椅 · 当前</span"
+      },
+      {
+        "offset": 1698,
+        "chars": 23,
+        "text": "index.html\" title=\"《斜背椅"
+      }
+    ],
+    "section_coverage": {
+      "head_nostyle": 0.9490586932447398,
+      "style": 1.0,
+      "header": 1.0,
+      "main": 0.9207507820646507,
+      "footer": 1.0
+    },
+    "top_matches": [
+      {
+        "page": "learn/goblet/index.html",
+        "coverage": 0.6943589743589743
+      },
+      {
+        "page": "courses/mug/index.html",
+        "coverage": 0.3933333333333333
+      },
+      {
+        "page": "courses/chair/index.html",
+        "coverage": 0.38769230769230767
+      },
+      {
+        "page": "courses/cup/index.html",
+        "coverage": 0.3830769230769231
+      },
+      {
+        "page": "practice/cup/index.html",
+        "coverage": 0.38256410256410256
+      },
+      {
+        "page": "practice/bow/index.html",
+        "coverage": 0.382051282051282
+      }
+    ]
+  },
+  "inline_style": {
+    "pages": 53,
+    "pages_with_inline_style": 0,
+    "distinct_inline_styles": 0,
+    "largest_style_chars": 0,
+    "largest_style_pages": 0,
+    "largest_style_gzip_bytes": 0,
+    "html_bytes": 848379,
+    "inline_style_bytes": 0,
+    "inline_style_share": 0.0,
+    "html_gzip_bytes": 307724,
+    "externalized_gzip_bytes": 307724,
+    "externalized_gzip_saving_bytes": 0,
+    "externalized_gzip_saving_share": 0.0
+  },
+  "closure": {
+    "files": [
+      {
+        "path": "_viewer/0ff700440f47/player.js",
+        "bytes": 70964,
+        "role": "code",
+        "direct_ref_pages": 2
+      },
+      {
+        "path": "_viewer/0ff700440f47/viewer.css",
+        "bytes": 22385,
+        "role": "code",
+        "direct_ref_pages": 2
+      },
+      {
+        "path": "learn/chair/index.html",
+        "bytes": 2402,
+        "role": "target",
+        "direct_ref_pages": 0
+      },
+      {
+        "path": "practice/chair/index.html",
+        "bytes": 457,
+        "role": "code",
+        "direct_ref_pages": 1
+      },
+      {
+        "path": "practice/chair/lesson.data.js",
+        "bytes": 106908,
+        "role": "code",
+        "direct_ref_pages": 1
+      },
+      {
+        "path": "site.css",
+        "bytes": 45294,
+        "role": "code",
+        "direct_ref_pages": 51
+      }
+    ],
+    "edges": [
+      {
+        "from": "learn/chair/index.html",
+        "to": "practice/chair/index.html",
+        "kind": "document"
+      },
+      {
+        "from": "learn/chair/index.html",
+        "to": "site.css",
+        "kind": "stylesheet"
+      },
+      {
+        "from": "practice/chair/index.html",
+        "to": "practice/chair/lesson.data.js",
+        "kind": "script"
+      },
+      {
+        "from": "practice/chair/index.html",
+        "to": "_viewer/0ff700440f47/player.js",
+        "kind": "script"
+      },
+      {
+        "from": "practice/chair/index.html",
+        "to": "_viewer/0ff700440f47/viewer.css",
+        "kind": "stylesheet"
+      }
+    ],
+    "missing": [],
+    "target_bytes": 2402,
+    "code_bytes": 248410,
+    "referenced_code_bytes": 246008,
+    "referenced_code_share": 0.9903305019926734,
+    "closure_to_target_ratio": 103.4179850124896,
+    "media_bytes": 0,
+    "shared_assets": [
+      {
+        "path": "_viewer/0ff700440f47/player.js",
+        "bytes": 70964,
+        "direct_ref_pages": 2,
+        "logical_bytes": 141928,
+        "saved_bytes": 70964,
+        "saved_share": 0.5
+      },
+      {
+        "path": "_viewer/0ff700440f47/viewer.css",
+        "bytes": 22385,
+        "direct_ref_pages": 2,
+        "logical_bytes": 44770,
+        "saved_bytes": 22385,
+        "saved_share": 0.5
+      },
+      {
+        "path": "site.css",
+        "bytes": 45294,
+        "direct_ref_pages": 51,
+        "logical_bytes": 2309994,
+        "saved_bytes": 2264700,
+        "saved_share": 0.9803921568627451
+      }
+    ]
+  },
+  "semantic": null,
+  "site_wide": {
+    "pages": 53,
+    "html_chars": 601254,
+    "cross_page_duplicated_chars": 233118,
+    "cross_page_duplicated_share": 0.3877196658982726
+  }
+}
