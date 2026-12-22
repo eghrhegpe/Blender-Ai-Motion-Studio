@@ -39,9 +39,9 @@ jobs:
           python scripts/play_mirror.py --index releases.index.json --assets-dir release-assets --fetch
       - name: Build static site
         run: python scripts/site_build.py --no-releases --release-assets release-assets
-      - name: Report asset budget
+      - name: Report and enforce asset budget (warn 850 MB / fail 950 MB)
         if: always()
-        run: python scripts/asset_budget.py --root . --release-assets release-assets --site _site --github-summary
+        run: python scripts/asset_budget.py --root . --release-assets release-assets --site _site --github-summary --warn-pages-mb 850 --max-pages-mb 950 --strict
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

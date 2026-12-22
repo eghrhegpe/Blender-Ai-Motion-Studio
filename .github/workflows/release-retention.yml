@@ -1,0 +1,56 @@
+name: Release retention
+
+# Manual retention planner for old GitHub Release course packages.
+#   workflow_dispatch (apply=false, default): compute keep/prune plan and write Job Summary.
+#   workflow_dispatch (apply=true): delete only planned old Release objects (git tags stay).
+# Never triggered automatically by push; review the dry-run plan first.
+
+on:
+  workflow_dispatch:
+    inputs:
+      keep:
+        description: "Newest versions kept per course"
+        required: true
+        default: "2"
+      apply:
+        description: "Delete planned old Release objects (false = dry run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-retention
+  cancel-in-progress: false
+
+jobs:
+  retention:
+    name: Plan or apply release retention
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch GitHub Releases metadata
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+      - name: Plan or apply retention
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP: ${{ inputs.keep }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          set -euo pipefail
+          ARGS=(--root . --index releases.index.json --releases-json "$RUNNER_TEMP/releases.json" --keep "$KEEP" --github-summary)
+          if [ "$APPLY" = "true" ]; then
+            ARGS+=(--apply)
+          fi
+          python3 scripts/release_retention.py "${ARGS[@]}"
