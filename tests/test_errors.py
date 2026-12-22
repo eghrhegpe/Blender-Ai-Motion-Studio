@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import runpy
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -124,15 +125,28 @@ class CauseExtractionTest(unittest.TestCase):
         )
         self.assertEqual(extract_cause(output), "cleanup failed")
 
-    def test_third_party_custom_exception_without_error_suffix(self):
+    def test_third_party_custom_exception_without_known_suffix(self):
+        # MeshRejected / InvalidTopology do not end in Error/Exception/Failure/etc.;
+        # the structural traceback parser must still accept the final exception line.
         output = (
             "Traceback (most recent call last):\n"
             '  File "engine/export.py", line 3, in <module>\n'
             '  File "site-packages/vendor/solver.py", line 9, in solve\n'
-            "    raise vendor.errors.CustomFailure('mesh 校验失败')\n"
-            "vendor.errors.CustomFailure: mesh 校验失败\n"
+            "    raise vendor.errors.MeshRejected('mesh 校验失败')\n"
+            "vendor.errors.MeshRejected: mesh 校验失败\n"
         )
         self.assertEqual(extract_cause(output), "mesh 校验失败")
+
+    def test_custom_exception_without_known_suffix_or_traceback_uses_fallback_line(self):
+        output = (
+            "vendor.errors.InvalidTopology: non-manifold edge\n"
+            "Error: script failed, file: 'engine/export.py', exiting.\n"
+            "Blender quit\n"
+        )
+        # Without traceback structure we do not invent a suffix rule for arbitrary classes;
+        # the last non-noise line is returned verbatim so the complete class name survives.
+        self.assertEqual(extract_cause(output),
+                         "vendor.errors.InvalidTopology: non-manifold edge")
 
     def test_unicode_long_exception_is_truncated_cleanly(self):
         message = "中文路径 / 模型.obj: " + "错误" * 600
@@ -170,9 +184,57 @@ class CauseExtractionTest(unittest.TestCase):
         )
         joined = "\n".join(extract_warnings(output))
         self.assertIn("WARNING: material slot missing", joined)
-        self.assertIn("DeprecationWarning: bpy.ops is deprecated", joined)
+        self.assertIn("/tmp/tool.py:3: DeprecationWarning: bpy.ops is deprecated", joined)
         self.assertNotIn("Blender 5.2.5", joined)
         self.assertEqual(extract_warnings("Blender 5.2.5 LTS\nInfo: clean\nBlender quit\n"), [])
+
+    def test_warning_excerpt_ignores_ordinary_info_mentions(self):
+        output = (
+            "Blender 5.2.5 LTS\n"
+            "Info: no warning detected\n"
+            "Info: warning count = 0\n"
+            "Info: 0 warnings\n"
+            "Info: done\n"
+            "Blender quit\n"
+        )
+        self.assertEqual(extract_warnings(output), [])
+
+    def test_warning_excerpt_trims_and_bounds_long_mixed_progress_line(self):
+        long_progress = "Info: " + "step progress " * 45
+        long_detail = "Warning: Modifier 'Bevel' has unapplied scale " + "detail " * 90
+        output = (
+            "Blender 5.2.5 LTS\n"
+            + long_progress + long_detail + "\n"
+            "Info: export completed\n"
+            "Blender quit\n"
+        )
+        lines = extract_warnings(output)
+        joined = "\n".join(lines)
+        self.assertIn("Warning: Modifier 'Bevel' has unapplied scale", joined)
+        self.assertNotIn("step progress", joined)
+        self.assertNotIn("Blender 5.2.5", joined)
+        self.assertTrue(lines)
+        self.assertTrue(all(len(line) <= 300 for line in lines), [len(line) for line in lines])
+
+    def test_warning_excerpt_keeps_consecutive_warnings_in_order(self):
+        output = (
+            "Blender 5.2.5 LTS\n"
+            "Info: object 'Cube' created\n"
+            "Warning: first modifier warning\n"
+            "Warning: second modifier warning\n"
+            "Warning: third modifier warning\n"
+            "Info: export completed\n"
+            "Blender quit\n"
+        )
+        lines = extract_warnings(output)
+        joined = "\n".join(lines)
+        first = joined.index("Warning: first modifier warning")
+        second = joined.index("Warning: second modifier warning")
+        third = joined.index("Warning: third modifier warning")
+        self.assertLess(first, second)
+        self.assertLess(second, third)
+        self.assertEqual(joined.count("Warning: second modifier warning"), 1)
+        self.assertNotIn("Blender 5.2.5", joined)
 
     def test_classifies_missing_tool_and_dependency(self):
         code, hint = classify_failure(
@@ -379,6 +441,106 @@ class CliErrorContractTest(unittest.TestCase):
         self.assertEqual((old_release / "sentinel.txt").read_text(encoding="utf-8"), "keep me")
         self.assertFalse((self.root / "build/demo/.lock").exists())
 
+    def corrupting_zip_factory(self, kind):
+        """Return a ZipFile factory that corrupts real written bytes after close."""
+        real_zipfile = zipfile.ZipFile
+
+        def corrupt(path):
+            if kind == "missing":
+                Path(path).unlink()
+                return
+            data = bytearray(Path(path).read_bytes())
+            if kind in ("crc", "encrypted", "zlib"):
+                eocd = data.rfind(b"PK\x05\x06")
+                self.assertGreaterEqual(eocd, 0)
+                cd = struct.unpack_from("<I", data, eocd + 16)[0]
+                found = False
+                while data[cd:cd + 4] == b"PK\x01\x02":
+                    nlen, elen, clen = struct.unpack_from("<HHH", data, cd + 28)
+                    name = bytes(data[cd + 46:cd + 46 + nlen]).decode("utf-8")
+                    if name == "lesson.mp4":
+                        if kind == "crc":
+                            data[cd + 16] ^= 0xFF  # central CRC no longer matches payload
+                        elif kind == "encrypted":
+                            flags = struct.unpack_from("<H", data, cd + 8)[0]
+                            struct.pack_into("<H", data, cd + 8, flags | 1)
+                            local = struct.unpack_from("<I", data, cd + 42)[0]
+                            local_flags = struct.unpack_from("<H", data, local + 6)[0]
+                            struct.pack_into("<H", data, local + 6, local_flags | 1)
+                        else:
+                            local = struct.unpack_from("<I", data, cd + 42)[0]
+                            lnlen, lelen = struct.unpack_from("<HH", data, local + 26)
+                            payload = local + 30 + lnlen + lelen
+                            data[payload] ^= 0xFF  # corrupt deflate stream -> zlib.error
+                        found = True
+                        break
+                    cd += 46 + nlen + elen + clen
+                self.assertTrue(found, "lesson.mp4 missing from generated zip")
+            elif kind == "truncated":
+                data = data[:len(data) // 2]
+            elif kind == "notzip":
+                data = bytearray(b"not a zip archive\n")
+            else:
+                self.fail(f"unknown corruption kind {kind}")
+            Path(path).write_bytes(bytes(data))
+
+        class CorruptingZipFile(real_zipfile):
+            def __exit__(self, *args):
+                result = super().__exit__(*args)
+                if args[0] is None:
+                    corrupt(self.filename)
+                return result
+
+        def factory(*args, **kwargs):
+            mode = args[1] if len(args) > 1 else kwargs.get("mode", "r")
+            if mode in ("w", "x", "a"):
+                return CorruptingZipFile(*args, **kwargs)
+            return real_zipfile(*args, **kwargs)
+
+        return factory
+
+    def test_pack_real_corrupted_zip_bytes_are_artifact_errors_with_logs(self):
+        published = self.seed_packable_build()
+        before = {p.relative_to(published).as_posix(): p.read_bytes()
+                  for p in sorted(published.rglob("*")) if p.is_file()}
+        old_release = self.root / "releases/demo-V1"
+        old_release.mkdir(parents=True)
+        (old_release / "sentinel.txt").write_text("keep me", encoding="utf-8")
+        cases = {
+            "crc": ("lesson.mp4",),
+            "encrypted": ("RuntimeError", "encrypted"),
+            "zlib": ("zlib.error", "decompressing data"),
+            "truncated": ("BadZipFile", "not a zip file"),
+            "notzip": ("BadZipFile", "not a zip file"),
+            "missing": ("FileNotFoundError",),
+        }
+
+        def mock(command, cwd=None, **kwargs):
+            return subprocess.CompletedProcess(command, 0, stdout="")
+
+        for kind, expected in cases.items():
+            with self.subTest(kind=kind):
+                self.stderr = io.StringIO()
+                self.stdout = io.StringIO()
+                with patch("zipfile.ZipFile", new=self.corrupting_zip_factory(kind)):
+                    code = self.cli(["pack", "demo", "--version", "V2"], mock)
+                err = self.stderr.getvalue()
+                self.assertEqual(code, 1, err)
+                self.assertIn("[studio] ERROR [E_ARTIFACT] (pack / demo / stage=zip-verify)", err)
+                self.assertIn("Archive verification failed", err)
+                self.assertIn("LOG: build/demo/studio-error.log", err)
+                log = (self.root / "build/demo/studio-error.log").read_text(encoding="utf-8")
+                self.assertIn("stage: zip-verify\n", log)
+                self.assertIn("command: ", log)
+                for fragment in expected:
+                    self.assertIn(fragment, log, log)
+                self.assertFalse((self.root / "releases/demo-V2").exists())
+                self.assertEqual((old_release / "sentinel.txt").read_text(encoding="utf-8"), "keep me")
+                after = {p.relative_to(published).as_posix(): p.read_bytes()
+                         for p in sorted(published.rglob("*")) if p.is_file()}
+                self.assertEqual(before, after)
+                self.assertFalse((self.root / "build/demo/.lock").exists())
+
     def test_blender_trace_is_summarized_and_logged(self):
         calls = []
 
@@ -496,43 +658,83 @@ class StageCoverageAuditTest(unittest.TestCase):
 
     def extract_run_stage_names(self, tree):
         literal, dynamic, direct = set(), set(), set()
-        for node in ast.walk(tree):
+
+        def fail(node, message):
+            self.fail(f"{message} (line {getattr(node, 'lineno', '?')})")
+
+        def walk(node, function):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for child in node.body:
+                    walk(child, node.name)
+                return
             if isinstance(node, ast.Assign):
                 for target in node.targets:
-                    if (isinstance(target, ast.Name) and target.id == "stage_name"
-                            and isinstance(node.value, ast.JoinedStr)
-                            and node.value.values
-                            and isinstance(node.value.values[0], ast.Constant)
-                            and isinstance(node.value.values[0].value, str)):
-                        dynamic.add(node.value.values[0].value + "*")
-            if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)):
-                continue
-            if node.func.id == "run_stage":
-                first = node.args[0]
-                if isinstance(first, ast.Constant) and isinstance(first.value, str):
-                    literal.add(first.value)
-                elif isinstance(first, ast.BoolOp):
-                    # call() forwards its validated stage/script default; call sites are audited below.
-                    continue
-                elif isinstance(first, ast.Name) and first.id == "stage_name":
-                    continue
-                else:
-                    self.fail(f"unrecognized run_stage stage expression on line {node.lineno}")
-            elif node.func.id == "call":
-                stages = [kw.value.value for kw in node.keywords
-                          if kw.arg == "stage" and isinstance(kw.value, ast.Constant)
-                          and isinstance(kw.value.value, str)]
-                if len(stages) != 1:
-                    self.fail(f"call() on line {node.lineno} must pass a literal stage=")
-                literal.add(stages[0])
-            elif node.func.id in ("studio_error", "StudioError"):
-                code = (node.args[0].value if node.args and isinstance(node.args[0], ast.Constant)
-                        and isinstance(node.args[0].value, str) else None)
-                stage = next((kw.value.value for kw in node.keywords
+                    if isinstance(target, ast.Name) and target.id == "stage_name":
+                        value = node.value
+                        if (isinstance(value, ast.JoinedStr) and value.values
+                                and isinstance(value.values[0], ast.Constant)
+                                and isinstance(value.values[0].value, str)):
+                            dynamic.add(value.values[0].value + "*")
+                        else:
+                            fail(node, "stage_name must be assigned a literal f-string prefix")
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+                name = node.func.id
+                if name == "run_stage":
+                    if not node.args:
+                        fail(node, "run_stage requires a stage argument")
+                    first = node.args[0]
+                    if function == "call":
+                        # call() has exactly one allowed forwarding expression.
+                        if not (isinstance(first, ast.BoolOp) and isinstance(first.op, ast.Or)
+                                and len(first.values) == 2
+                                and [getattr(v, "id", None) for v in first.values] == ["stage", "script"]):
+                            fail(node, "call() may only forward 'stage or script' to run_stage")
+                    elif isinstance(first, ast.Constant) and isinstance(first.value, str):
+                        literal.add(first.value)
+                    elif isinstance(first, ast.Name) and first.id == "stage_name":
+                        pass  # resolved by the audited f-string assignment above
+                    else:
+                        fail(node, "unknown run_stage stage expression; use a literal string or audited stage_name f-string")
+                elif name == "call":
+                    stages = [kw.value.value for kw in node.keywords
                               if kw.arg == "stage" and isinstance(kw.value, ast.Constant)
-                              and isinstance(kw.value.value, str)), None)
-                if code and stage:
-                    direct.add((stage, code))
+                              and isinstance(kw.value.value, str)]
+                    bad_stage = [kw for kw in node.keywords
+                                 if kw.arg == "stage" and not (
+                                     isinstance(kw.value, ast.Constant)
+                                     and isinstance(kw.value.value, str))]
+                    if bad_stage or len(stages) != 1:
+                        fail(node, "call() must pass exactly one literal stage=")
+                    literal.add(stages[0])
+                elif name in ("studio_error", "StudioError"):
+                    code_node = node.args[0] if node.args else None
+                    stage_kw = next((kw for kw in node.keywords if kw.arg == "stage"), None)
+                    if function == "studio_error" and name == "StudioError":
+                        forwarded = (isinstance(code_node, ast.Name) and code_node.id == "code"
+                                     and stage_kw is not None and isinstance(stage_kw.value, ast.Name)
+                                     and stage_kw.value.id == "stage")
+                        if not forwarded:
+                            fail(node, "studio_error wrapper must forward code and stage=stage")
+                    elif function == "run_stage" and name == "studio_error":
+                        code_ok = ((isinstance(code_node, ast.Constant) and isinstance(code_node.value, str))
+                                   or (isinstance(code_node, ast.Name) and code_node.id == "err_code"))
+                        stage_ok = (stage_kw is None or
+                                    (isinstance(stage_kw.value, ast.Name) and stage_kw.value.id == "stage"))
+                        if not (code_ok and stage_ok):
+                            fail(node, "run_stage may only forward its literal/err_code and stage=stage into studio_error")
+                    else:
+                        if not (isinstance(code_node, ast.Constant) and isinstance(code_node.value, str)):
+                            fail(node, "direct StudioError/studio_error needs a literal error code")
+                        if stage_kw is not None:
+                            if not (isinstance(stage_kw.value, ast.Constant)
+                                    and isinstance(stage_kw.value.value, str)):
+                                fail(node, "direct studio_error stage must be a literal string")
+                            direct.add((stage_kw.value.value, code_node.value))
+            for child in ast.iter_child_nodes(node):
+                walk(child, function)
+
+        for child in tree.body:
+            walk(child, None)
         return literal, dynamic, direct
 
     def test_every_real_run_stage_has_classification_contract(self):
@@ -558,6 +760,20 @@ class StageCoverageAuditTest(unittest.TestCase):
                          "direct studio_error()/StudioError stage+code pairs changed; "
                          "update DIRECT_STAGE_CODES and add a failure-path assertion")
         self.assertIn(("zip-verify", "E_ARTIFACT"), direct)
+
+    def test_unknown_dynamic_stage_expressions_cannot_silently_pass_audit(self):
+        bad_sources = {
+            "unknown run_stage name": "def f(dynamic_stage):\n    run_stage(dynamic_stage, [])\n",
+            "boolop outside call": "def f(stage, script):\n    run_stage(stage or script, [])\n",
+            "unknown call stage": "def f():\n    call(work, 'render')\n",
+            "dynamic direct code": "def f(dynamic_code):\n    studio_error(dynamic_code, 'x', stage='pack')\n",
+            "dynamic direct stage": "def f(dynamic_stage):\n    studio_error('E_STATE', 'x', stage=dynamic_stage)\n",
+            "dynamic stage_name assignment": "def f(x):\n    stage_name = x\n    run_stage(stage_name, [])\n",
+            "bad run_stage forwarding": "def run_stage(stage):\n    studio_error('E_STATE', 'x', stage=other)\n",
+        }
+        for label, source in bad_sources.items():
+            with self.subTest(label=label), self.assertRaises(AssertionError):
+                self.extract_run_stage_names(ast.parse(source))
 
 
 class SceneValidationTest(unittest.TestCase):

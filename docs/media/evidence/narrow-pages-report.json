@@ -24,7 +24,6 @@
     "docs/SITE.html",
     "docs/RELEASE-CI.html",
     "CONTRIBUTING.html",
-    "docs/INDEX.html",
     "docs/COMMANDS.html",
     "docs/SOURCES.html",
     "ACCESSIBILITY.html",
@@ -263,10 +262,10 @@
       ],
       "hubHead": true,
       "docCrumb": "",
-      "docCards": 17,
+      "docCards": 16,
       "docGroups": [
         "开发者文档 4 篇",
-        "参考文档 4 篇",
+        "参考文档 3 篇",
         "更多工程档案 9 篇"
       ],
       "learnDocLink": false,
@@ -400,7 +399,7 @@
       "docCrumb": "开发者文档docs/ARCHITECTURE.md",
       "docCards": 0,
       "docGroups": [],
-      "learnDocLink": false,
+      "learnDocLink": true,
       "courseCards": 0,
       "outcomeCards": 0,
       "fallbackHeights": []
@@ -598,9 +597,18 @@
           "sw": 358,
           "cw": 358,
           "bodyDisplay": "grid"
+        },
+        {
+          "sw": 358,
+          "cw": 358,
+          "bodyDisplay": "grid"
         }
       ],
       "tableScroll": [
+        {
+          "sw": 358,
+          "cw": 358
+        },
         {
           "sw": 358,
           "cw": 358
@@ -620,7 +628,7 @@
       ],
       "tdMissing": 0,
       "preOver": 0,
-      "tableWraps": 4,
+      "tableWraps": 5,
       "scripts": 0,
       "imgs": 0,
       "broken": [],
@@ -705,108 +713,6 @@
       "docCards": 0,
       "docGroups": [],
       "learnDocLink": false,
-      "courseCards": 0,
-      "outcomeCards": 0,
-      "fallbackHeights": []
-    },
-    {
-      "width": 390,
-      "path": "docs/INDEX.html",
-      "title": "文档索引与职责边界 · Blender AI Motion Studio",
-      "header": {
-        "rect": {
-          "l": 0,
-          "t": 0,
-          "r": 390,
-          "b": 84
-        },
-        "height": 84,
-        "brand": {
-          "l": 16,
-          "t": 10,
-          "r": 182,
-          "b": 32
-        },
-        "docs": {
-          "l": 257,
-          "t": 8,
-          "r": 374,
-          "b": 37
-        },
-        "primary": {
-          "l": 16,
-          "t": 39,
-          "r": 374,
-          "b": 74
-        },
-        "menus": [
-          {
-            "l": 257,
-            "t": 8,
-            "r": 321,
-            "b": 37
-          },
-          {
-            "l": 323,
-            "t": 8,
-            "r": 374,
-            "b": 37
-          }
-        ],
-        "brandDocsOverlap": false,
-        "brandPrimaryOverlap": false,
-        "centerDelta": 1.5
-      },
-      "cw": 390,
-      "sw": 390,
-      "overflow": 0,
-      "headerH": 84,
-      "overflowEls": [],
-      "tables": [
-        {
-          "sw": 358,
-          "cw": 358,
-          "bodyDisplay": "grid"
-        },
-        {
-          "sw": 358,
-          "cw": 358,
-          "bodyDisplay": "grid"
-        },
-        {
-          "sw": 358,
-          "cw": 358,
-          "bodyDisplay": "grid"
-        }
-      ],
-      "tableScroll": [
-        {
-          "sw": 358,
-          "cw": 358
-        },
-        {
-          "sw": 358,
-          "cw": 358
-        },
-        {
-          "sw": 358,
-          "cw": 358
-        }
-      ],
-      "tdMissing": 0,
-      "preOver": 0,
-      "tableWraps": 3,
-      "scripts": 0,
-      "imgs": 0,
-      "broken": [],
-      "h1": [
-        "文档索引与职责边界"
-      ],
-      "hubHead": false,
-      "docCrumb": "开发者文档/参考docs/INDEX.md",
-      "docCards": 0,
-      "docGroups": [],
-      "learnDocLink": true,
       "courseCards": 0,
       "outcomeCards": 0,
       "fallbackHeights": []
@@ -1497,10 +1403,10 @@
       ],
       "hubHead": true,
       "docCrumb": "",
-      "docCards": 17,
+      "docCards": 16,
       "docGroups": [
         "开发者文档 4 篇",
-        "参考文档 4 篇",
+        "参考文档 3 篇",
         "更多工程档案 9 篇"
       ],
       "learnDocLink": false,
@@ -1634,7 +1540,7 @@
       "docCrumb": "开发者文档docs/ARCHITECTURE.md",
       "docCards": 0,
       "docGroups": [],
-      "learnDocLink": false,
+      "learnDocLink": true,
       "courseCards": 0,
       "outcomeCards": 0,
       "fallbackHeights": []
@@ -1832,9 +1738,18 @@
           "sw": 386,
           "cw": 386,
           "bodyDisplay": "grid"
+        },
+        {
+          "sw": 386,
+          "cw": 386,
+          "bodyDisplay": "grid"
         }
       ],
       "tableScroll": [
+        {
+          "sw": 386,
+          "cw": 386
+        },
         {
           "sw": 386,
           "cw": 386
@@ -1854,7 +1769,7 @@
       ],
       "tdMissing": 0,
       "preOver": 0,
-      "tableWraps": 4,
+      "tableWraps": 5,
       "scripts": 0,
       "imgs": 0,
       "broken": [],
@@ -1939,108 +1854,6 @@
       "docCards": 0,
       "docGroups": [],
       "learnDocLink": false,
-      "courseCards": 0,
-      "outcomeCards": 0,
-      "fallbackHeights": []
-    },
-    {
-      "width": 420,
-      "path": "docs/INDEX.html",
-      "title": "文档索引与职责边界 · Blender AI Motion Studio",
-      "header": {
-        "rect": {
-          "l": 0,
-          "t": 0,
-          "r": 420,
-          "b": 84
-        },
-        "height": 84,
-        "brand": {
-          "l": 17,
-          "t": 10,
-          "r": 182,
-          "b": 32
-        },
-        "docs": {
-          "l": 286,
-          "t": 8,
-          "r": 403,
-          "b": 37
-        },
-        "primary": {
-          "l": 17,
-          "t": 39,
-          "r": 403,
-          "b": 74
-        },
-        "menus": [
-          {
-            "l": 286,
-            "t": 8,
-            "r": 350,
-            "b": 37
-          },
-          {
-            "l": 352,
-            "t": 8,
-            "r": 403,
-            "b": 37
-          }
-        ],
-        "brandDocsOverlap": false,
-        "brandPrimaryOverlap": false,
-        "centerDelta": 1.5
-      },
-      "cw": 420,
-      "sw": 420,
-      "overflow": 0,
-      "headerH": 84,
-      "overflowEls": [],
-      "tables": [
-        {
-          "sw": 386,
-          "cw": 386,
-          "bodyDisplay": "grid"
-        },
-        {
-          "sw": 386,
-          "cw": 386,
-          "bodyDisplay": "grid"
-        },
-        {
-          "sw": 386,
-          "cw": 386,
-          "bodyDisplay": "grid"
-        }
-      ],
-      "tableScroll": [
-        {
-          "sw": 386,
-          "cw": 386
-        },
-        {
-          "sw": 386,
-          "cw": 386
-        },
-        {
-          "sw": 386,
-          "cw": 386
-        }
-      ],
-      "tdMissing": 0,
-      "preOver": 0,
-      "tableWraps": 3,
-      "scripts": 0,
-      "imgs": 0,
-      "broken": [],
-      "h1": [
-        "文档索引与职责边界"
-      ],
-      "hubHead": false,
-      "docCrumb": "开发者文档/参考docs/INDEX.md",
-      "docCards": 0,
-      "docGroups": [],
-      "learnDocLink": true,
       "courseCards": 0,
       "outcomeCards": 0,
       "fallbackHeights": []
@@ -2731,10 +2544,10 @@
       ],
       "hubHead": true,
       "docCrumb": "",
-      "docCards": 17,
+      "docCards": 16,
       "docGroups": [
         "开发者文档 4 篇",
-        "参考文档 4 篇",
+        "参考文档 3 篇",
         "更多工程档案 9 篇"
       ],
       "learnDocLink": false,
@@ -2868,7 +2681,7 @@
       "docCrumb": "开发者文档docs/ARCHITECTURE.md",
       "docCards": 0,
       "docGroups": [],
-      "learnDocLink": false,
+      "learnDocLink": true,
       "courseCards": 0,
       "outcomeCards": 0,
       "fallbackHeights": []
@@ -3066,9 +2879,18 @@
           "sw": 706,
           "cw": 707,
           "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 706,
+          "cw": 707,
+          "bodyDisplay": "table-row-group"
         }
       ],
       "tableScroll": [
+        {
+          "sw": 707,
+          "cw": 707
+        },
         {
           "sw": 707,
           "cw": 707
@@ -3088,7 +2910,7 @@
       ],
       "tdMissing": 0,
       "preOver": 2,
-      "tableWraps": 4,
+      "tableWraps": 5,
       "scripts": 0,
       "imgs": 0,
       "broken": [],
@@ -3173,108 +2995,6 @@
       "docCards": 0,
       "docGroups": [],
       "learnDocLink": false,
-      "courseCards": 0,
-      "outcomeCards": 0,
-      "fallbackHeights": []
-    },
-    {
-      "width": 768,
-      "path": "docs/INDEX.html",
-      "title": "文档索引与职责边界 · Blender AI Motion Studio",
-      "header": {
-        "rect": {
-          "l": 0,
-          "t": 0,
-          "r": 768,
-          "b": 84
-        },
-        "height": 84,
-        "brand": {
-          "l": 31,
-          "t": 10,
-          "r": 196,
-          "b": 32
-        },
-        "docs": {
-          "l": 620,
-          "t": 8,
-          "r": 737,
-          "b": 37
-        },
-        "primary": {
-          "l": 31,
-          "t": 39,
-          "r": 737,
-          "b": 74
-        },
-        "menus": [
-          {
-            "l": 620,
-            "t": 8,
-            "r": 684,
-            "b": 37
-          },
-          {
-            "l": 686,
-            "t": 8,
-            "r": 737,
-            "b": 37
-          }
-        ],
-        "brandDocsOverlap": false,
-        "brandPrimaryOverlap": false,
-        "centerDelta": 1.5
-      },
-      "cw": 768,
-      "sw": 768,
-      "overflow": 0,
-      "headerH": 84,
-      "overflowEls": [],
-      "tables": [
-        {
-          "sw": 706,
-          "cw": 707,
-          "bodyDisplay": "table-row-group"
-        },
-        {
-          "sw": 706,
-          "cw": 707,
-          "bodyDisplay": "table-row-group"
-        },
-        {
-          "sw": 706,
-          "cw": 707,
-          "bodyDisplay": "table-row-group"
-        }
-      ],
-      "tableScroll": [
-        {
-          "sw": 707,
-          "cw": 707
-        },
-        {
-          "sw": 707,
-          "cw": 707
-        },
-        {
-          "sw": 707,
-          "cw": 707
-        }
-      ],
-      "tdMissing": 0,
-      "preOver": 0,
-      "tableWraps": 3,
-      "scripts": 0,
-      "imgs": 0,
-      "broken": [],
-      "h1": [
-        "文档索引与职责边界"
-      ],
-      "hubHead": false,
-      "docCrumb": "开发者文档/参考docs/INDEX.md",
-      "docCards": 0,
-      "docGroups": [],
-      "learnDocLink": true,
       "courseCards": 0,
       "outcomeCards": 0,
       "fallbackHeights": []
@@ -3965,10 +3685,10 @@
       ],
       "hubHead": true,
       "docCrumb": "",
-      "docCards": 17,
+      "docCards": 16,
       "docGroups": [
         "开发者文档 4 篇",
-        "参考文档 4 篇",
+        "参考文档 3 篇",
         "更多工程档案 9 篇"
       ],
       "learnDocLink": false,
@@ -4102,7 +3822,7 @@
       "docCrumb": "开发者文档docs/ARCHITECTURE.md",
       "docCards": 0,
       "docGroups": [],
-      "learnDocLink": false,
+      "learnDocLink": true,
       "courseCards": 0,
       "outcomeCards": 0,
       "fallbackHeights": []
@@ -4300,9 +4020,18 @@
           "sw": 944,
           "cw": 944,
           "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 944,
+          "cw": 944,
+          "bodyDisplay": "table-row-group"
         }
       ],
       "tableScroll": [
+        {
+          "sw": 944,
+          "cw": 944
+        },
         {
           "sw": 944,
           "cw": 944
@@ -4322,7 +4051,7 @@
       ],
       "tdMissing": 0,
       "preOver": 2,
-      "tableWraps": 4,
+      "tableWraps": 5,
       "scripts": 0,
       "imgs": 0,
       "broken": [],
@@ -4407,108 +4136,6 @@
       "docCards": 0,
       "docGroups": [],
       "learnDocLink": false,
-      "courseCards": 0,
-      "outcomeCards": 0,
-      "fallbackHeights": []
-    },
-    {
-      "width": 1024,
-      "path": "docs/INDEX.html",
-      "title": "文档索引与职责边界 · Blender AI Motion Studio",
-      "header": {
-        "rect": {
-          "l": 0,
-          "t": 0,
-          "r": 1024,
-          "b": 61
-        },
-        "height": 61,
-        "brand": {
-          "l": 40,
-          "t": 18,
-          "r": 228,
-          "b": 42
-        },
-        "docs": {
-          "l": 856,
-          "t": 14,
-          "r": 984,
-          "b": 46
-        },
-        "primary": {
-          "l": 242,
-          "t": 14,
-          "r": 842,
-          "b": 47
-        },
-        "menus": [
-          {
-            "l": 856,
-            "t": 14,
-            "r": 927,
-            "b": 46
-          },
-          {
-            "l": 928,
-            "t": 14,
-            "r": 984,
-            "b": 46
-          }
-        ],
-        "brandDocsOverlap": false,
-        "brandPrimaryOverlap": false,
-        "centerDelta": 0
-      },
-      "cw": 1024,
-      "sw": 1024,
-      "overflow": 0,
-      "headerH": 61,
-      "overflowEls": [],
-      "tables": [
-        {
-          "sw": 944,
-          "cw": 944,
-          "bodyDisplay": "table-row-group"
-        },
-        {
-          "sw": 944,
-          "cw": 944,
-          "bodyDisplay": "table-row-group"
-        },
-        {
-          "sw": 944,
-          "cw": 944,
-          "bodyDisplay": "table-row-group"
-        }
-      ],
-      "tableScroll": [
-        {
-          "sw": 944,
-          "cw": 944
-        },
-        {
-          "sw": 944,
-          "cw": 944
-        },
-        {
-          "sw": 944,
-          "cw": 944
-        }
-      ],
-      "tdMissing": 0,
-      "preOver": 0,
-      "tableWraps": 3,
-      "scripts": 0,
-      "imgs": 0,
-      "broken": [],
-      "h1": [
-        "文档索引与职责边界"
-      ],
-      "hubHead": false,
-      "docCrumb": "开发者文档/参考docs/INDEX.md",
-      "docCards": 0,
-      "docGroups": [],
-      "learnDocLink": true,
       "courseCards": 0,
       "outcomeCards": 0,
       "fallbackHeights": []
@@ -5199,10 +4826,10 @@
       ],
       "hubHead": true,
       "docCrumb": "",
-      "docCards": 17,
+      "docCards": 16,
       "docGroups": [
         "开发者文档 4 篇",
-        "参考文档 4 篇",
+        "参考文档 3 篇",
         "更多工程档案 9 篇"
       ],
       "learnDocLink": false,
@@ -5336,7 +4963,7 @@
       "docCrumb": "开发者文档docs/ARCHITECTURE.md",
       "docCards": 0,
       "docGroups": [],
-      "learnDocLink": false,
+      "learnDocLink": true,
       "courseCards": 0,
       "outcomeCards": 0,
       "fallbackHeights": []
@@ -5534,9 +5161,18 @@
           "sw": 1008,
           "cw": 1008,
           "bodyDisplay": "table-row-group"
+        },
+        {
+          "sw": 1008,
+          "cw": 1008,
+          "bodyDisplay": "table-row-group"
         }
       ],
       "tableScroll": [
+        {
+          "sw": 1008,
+          "cw": 1008
+        },
         {
           "sw": 1008,
           "cw": 1008
@@ -5556,7 +5192,7 @@
       ],
       "tdMissing": 0,
       "preOver": 1,
-      "tableWraps": 4,
+      "tableWraps": 5,
       "scripts": 0,
       "imgs": 0,
       "broken": [],
@@ -5641,108 +5277,6 @@
       "docCards": 0,
       "docGroups": [],
       "learnDocLink": false,
-      "courseCards": 0,
-      "outcomeCards": 0,
-      "fallbackHeights": []
-    },
-    {
-      "width": 1280,
-      "path": "docs/INDEX.html",
-      "title": "文档索引与职责边界 · Blender AI Motion Studio",
-      "header": {
-        "rect": {
-          "l": 0,
-          "t": 0,
-          "r": 1280,
-          "b": 61
-        },
-        "height": 61,
-        "brand": {
-          "l": 40,
-          "t": 18,
-          "r": 228,
-          "b": 42
-        },
-        "docs": {
-          "l": 1112,
-          "t": 14,
-          "r": 1240,
-          "b": 46
-        },
-        "primary": {
-          "l": 242,
-          "t": 14,
-          "r": 1098,
-          "b": 47
-        },
-        "menus": [
-          {
-            "l": 1112,
-            "t": 14,
-            "r": 1183,
-            "b": 46
-          },
-          {
-            "l": 1184,
-            "t": 14,
-            "r": 1240,
-            "b": 46
-          }
-        ],
-        "brandDocsOverlap": false,
-        "brandPrimaryOverlap": false,
-        "centerDelta": 0
-      },
-      "cw": 1280,
-      "sw": 1280,
-      "overflow": 0,
-      "headerH": 61,
-      "overflowEls": [],
-      "tables": [
-        {
-          "sw": 1008,
-          "cw": 1008,
-          "bodyDisplay": "table-row-group"
-        },
-        {
-          "sw": 1008,
-          "cw": 1008,
-          "bodyDisplay": "table-row-group"
-        },
-        {
-          "sw": 1008,
-          "cw": 1008,
-          "bodyDisplay": "table-row-group"
-        }
-      ],
-      "tableScroll": [
-        {
-          "sw": 1008,
-          "cw": 1008
-        },
-        {
-          "sw": 1008,
-          "cw": 1008
-        },
-        {
-          "sw": 1008,
-          "cw": 1008
-        }
-      ],
-      "tdMissing": 0,
-      "preOver": 0,
-      "tableWraps": 3,
-      "scripts": 0,
-      "imgs": 0,
-      "broken": [],
-      "h1": [
-        "文档索引与职责边界"
-      ],
-      "hubHead": false,
-      "docCrumb": "开发者文档/参考docs/INDEX.md",
-      "docCards": 0,
-      "docGroups": [],
-      "learnDocLink": true,
       "courseCards": 0,
       "outcomeCards": 0,
       "fallbackHeights": []

@@ -47,7 +47,6 @@ PAGES = (
     "docs/SITE.html",
     "docs/RELEASE-CI.html",
     "CONTRIBUTING.html",
-    "docs/INDEX.html",
     "docs/COMMANDS.html",
     "docs/SOURCES.html",
     "ACCESSIBILITY.html",
@@ -61,7 +60,6 @@ SHOT_PAGES = (
     "docs/RELEASE-CI.html",
     "docs/ARCHITECTURE.html",
     "CONTRIBUTING.html",
-    "docs/INDEX.html",
 )
 
 PROBE = r"""
@@ -193,6 +191,13 @@ def main():
 
     files = site_build.build(root=ROOT, use_releases=False)
     failures = []
+    redirect_html = files.get("docs/INDEX.html", b"").decode("utf-8")
+    sitemap_xml = files.get("sitemap.xml", b"").decode("utf-8")
+    if ('http-equiv="refresh"' not in redirect_html or 'rel="canonical"' not in redirect_html
+            or 'noindex' not in redirect_html or "dev/index.html" not in redirect_html):
+        failures.append("docs/INDEX.html: expected retired-page redirect shell to dev/index.html")
+    if "docs/INDEX.html" in sitemap_xml:
+        failures.append("sitemap.xml: retired page docs/INDEX.html must stay out of sitemap")
     with tempfile.TemporaryDirectory(prefix="narrow-pages-") as tmp:
         site = Path(tmp) / "site"
         for rel, data in files.items():
@@ -278,7 +283,7 @@ def main():
                             if not m["h1"]:
                                 failures.append(f"{prefix}: doc page missing h1")
                             if width <= PHONE_MAX and m["tableWraps"] == 0 and path in (
-                                    "docs/RELEASE-CI.html", "docs/ARCHITECTURE.html", "docs/INDEX.html", "docs/SITE.html"):
+                                    "docs/RELEASE-CI.html", "docs/ARCHITECTURE.html", "docs/SITE.html"):
                                 failures.append(f"{prefix}: expected responsive tables not found")
                         dropdowns = []
                         if path == "dev/index.html":

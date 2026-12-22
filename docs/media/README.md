@@ -48,7 +48,7 @@ python docs/media/render_bow_preview.py build/bow-teaser/bow.json docs/media/bow
 
 ## 开发者 / 参考文档与课程库窄屏改版截图（验证证据）
 
-`docs/media/evidence/narrow-{before,after}-{dev,courses,release-ci,architecture,contributing,index-docs}.webp` 是开发者入口、课程库、参考/开发者文档在 390px 下的整页截图对照（Playwright Chromium，懒加载图片已展开；改版前取自 `origin/master@1b8bb5e` 本地构建），只作验收对照，不被站点页面引用：
+`docs/media/evidence/narrow-{before,after}-{dev,courses,release-ci,architecture,contributing}.webp` 是开发者入口、课程库、参考/开发者文档在 390px 下的整页截图对照（Playwright Chromium，懒加载图片已展开；改版前取自 `origin/master@1b8bb5e` 本地构建），只作验收对照，不被站点页面引用：
 
 | 页面 | 改版前 | 改版后 |
 | --- | --- | --- |
@@ -57,9 +57,8 @@ python docs/media/render_bow_preview.py build/bow-teaser/bow.json docs/media/bow
 | `docs/RELEASE-CI.html` | 整页宽 591px（390px 下横向溢出 201px），表格需内部横滚 246px，3 个代码块被裁切 | 文档页宽 390px 无溢出；表格按行堆叠为带列名的卡片，代码块自动换行 |
 | `docs/ARCHITECTURE.html` | 1 个表格需横滚 131px，1 个 ASCII 流程图被裁切 | 表格堆叠、代码块换行，无页面溢出 |
 | `CONTRIBUTING.html` | 2 个代码块横向被裁切 | 代码块自动换行 |
-| `docs/INDEX.html` | 2 个表格分别需横滚 188px / 117px | 表格堆叠为卡片，无内部横滚 |
 
-完整 14 页 × 390/420/768/1024/1280 与 320–1440 顶栏扫描读数在 `docs/media/evidence/narrow-pages-report.json`（`ok: true`：页面溢出 0、手机端表格横滚 0、代码块裁切 0、菜单越界 0、顶栏品牌/菜单重叠 0）。复现：`python tools/verify_narrow_pages.py --shots DIR --json-out report.json --chromium /usr/local/bin/chromium`。
+完整 13 页 × 390/420/768/1024/1280 与 320–1440 顶栏扫描读数在 `docs/media/evidence/narrow-pages-report.json`（`ok: true`：页面溢出 0、手机端表格横滚 0、代码块裁切 0、菜单越界 0、顶栏品牌/菜单重叠 0；`docs/INDEX.html` 已合并为跳转壳并单独校验不在 sitemap）。复现：`python tools/verify_narrow_pages.py --shots DIR --json-out report.json --chromium /usr/local/bin/chromium`。
 
 顶栏菜单另存 `docs/media/evidence/header-{before,after}-{390,768,1070}.webp`（`courses/goblet/index.html` 首屏，844px 高视口）对照：
 
@@ -92,3 +91,17 @@ python docs/media/render_bow_preview.py build/bow-teaser/bow.json docs/media/bow
 
 - `evidence/layout-square-goblet-step04.webp`、`evidence/layout-square-goblet-step33.webp`：真实 `goblet` 课程 `python3 studio.py build goblet --share square` 的方形短片抽帧（1080×1080，仅缩为 WebP 压缩副本），用于核对 1080×880 舞台 + 200px 文字带的标题、按键、提示与页脚间距；不被站点页面引用。
 - `evidence/theme-preview-{studio,classroom,minimal}.webp`：`python3 tools/theme_preview.py <主题> --out /tmp/theme-preview-<主题>` 生成的 1640×760 合并对照图（紧凑 480×537、方形 1080×1080、竖屏 1080×1920 真实分享渲染帧，示意舞台），用于验证自定义主题只替换视觉 Token、不改变 RenderPlan 布局；不被站点页面引用。
+
+## 页面去重基线与第一轮结果（验证证据）
+
+`tools/audit_site_dedup.py` 对构建产物做页面级去重审计：唯一 `title` / `h1` / `meta description`、旧入口跳转壳与 canonical/sitemap 一致性，并列出正文 token 重合度候选对（只报告，不自动删页）。基线报告 `docs/media/evidence/page-dedup-before.json`，第一轮结果 `docs/media/evidence/page-dedup-report.json`：
+
+| 指标 | 改版前 | 改版后 |
+| --- | --- | --- |
+| 总页面 / 可索引页面 | 39 / 38 | 39（含 1 个跳转壳）/ 37 |
+| 重复 `title` / `h1` | 0 / 0 | 0 / 0 |
+| 重复 `meta description` 组 | 1 组（22 个页面共用全站 tagline） | 0（全部派生唯一描述） |
+| 文档目录入口 | `dev/index.html` 与 `docs/INDEX.html` 两份目录 | 唯一目录 `dev/index.html`；`docs/INDEX.html` 为跳转壳，旧链接可达且不进 sitemap |
+| 正文高重合候选对（containment ≥0.65 且 Jaccard ≥0.35） | 9 对 | 9 对（均为课程详情页的共享模板骨架，保留人工判断） |
+
+复现：`python tools/audit_site_dedup.py --fail-on-duplicates --json-out docs/media/evidence/page-dedup-report.json`；真实浏览器窄屏检查：`python tools/verify_narrow_pages.py --chromium /usr/local/bin/chromium --json-out docs/media/evidence/narrow-pages-report.json`。
