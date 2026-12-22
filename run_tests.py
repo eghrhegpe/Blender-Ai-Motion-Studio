@@ -39,6 +39,7 @@ AUDITS = (
     ("test_docs.py", [sys.executable, "tests/test_docs.py"], "strict_docs"),
     ("test_site_build.py", [sys.executable, "tests/test_site_build.py"], "strict_site"),
     ("test_perf_contract.py", [sys.executable, "tests/test_perf_contract.py"], "strict_perf"),
+    ("test_terminal_render", [sys.executable, "-m", "unittest", "tests.test_terminal_render"], "strict_perf"),
     ("test_perf_verdict", [sys.executable, "-m", "unittest", "tests.test_perf_verdict"], "strict_perf"),
 )
 
@@ -61,6 +62,7 @@ GATES = (
                     "tests.test_auto_intent_mutations",
                     "tests.test_repo_layout", "tests.test_bench_viewer",
                     "tests.test_bench_viewer_geometry", "tests.test_render_dependency",
+                    "tests.test_overlay_plan",
                     "tests.test_method_selection", "tests.test_loop_probe",
                     "tests.test_judgment_cards",
                     "tests.test_theme", "tests.test_preferences", "tests.test_render_plan"]),

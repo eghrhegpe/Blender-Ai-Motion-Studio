@@ -75,8 +75,26 @@ class OverlayCensus(Census):
         self.overlay_role = None
         self.admission_scene = None
         self.admitted_layer = None
+        self.joint = defaultdict(Counter)
+        self.pending = None
+
+    @staticmethod
+    def classify(report, pending):
+        if pending is None:return
+        role, hit, mesh, material, overlays, first_hit = pending
+        suffix = ('zero_overlay' if not overlays else 'multi_overlay' if overlays > 1
+                  else 'single_overlay_exact' if first_hit else 'single_overlay_miss')
+        group = ('rgb_hit:' if hit else 'rgb_miss:') + suffix
+        for counts in (report['all'],report[role]):
+            counts[group] += 1
+            if hit and overlays<=1 and (not overlays or first_hit):
+                counts['scene_builds_skippable'] += 1
+                counts['geometry_draws_skippable'] += int(mesh)
+                counts['material_draws_skippable'] += int(mesh and material)
 
     def start(self,key,role,count,payload,camera,materials):
+        self.classify(self.joint,self.pending)
+        self.pending=[role,key is not None and key==self.previous,bool(count),materials,0,False]
         if self.render_seen:
             self.chains[len(self.depth_history)] += 1
         self.render_seen = True
@@ -114,6 +132,8 @@ class OverlayCensus(Census):
             source=gpu._overlay_payload_key(im,points,edges,faces,sel,mode,crop)
             if source is not None:admitted=(self.admission_scene,source)
         admitted_hit=admitted is not None and admitted==self.admitted_layer
+        self.pending[4] += 1
+        if self.pending[4]==1:self.pending[5]=admitted_hit
         self.admission_scene=None
         self.admitted_layer=admitted
         prior=tuple(self.depth_history)
@@ -153,10 +173,13 @@ class OverlayCensus(Census):
     def summary(self):
         chains=self.chains.copy()
         if self.render_seen:chains[len(self.depth_history)] += 1
+        joint=defaultdict(Counter,{k:v.copy() for k,v in self.joint.items()})
+        self.classify(joint,self.pending)
         overlay_count={k:dict(v) for k,v in sorted(self.count.items())}
         self.overlays=overlay_count.get("all",{}).get("calls",0)
         return {**super().summary(),"overlay_by_role":overlay_count,
                 "overlay_calls_per_render":dict(sorted(chains.items())),
+                "terminal_candidates_by_role":{k:dict(v) for k,v in sorted(joint.items())},
                 "overlay_bytes_are_planned_not_measured":True,
                 "runtime_admission_assumes_cache_enabled":True}
 
@@ -203,7 +226,7 @@ def run(course,track='compute',max_frames=None,overlays=False):
         cut.perf.reset()
         count=round(cut.total*cut.FPS)
         stop=min(count,max_frames) if max_frames is not None else count
-        with patch.object(gpu,'render',sink),patch.object(gpu,'overlay',overlay_sink):
+        with patch.object(gpu,'_TERMINAL_FRAME_ENABLED',False),patch.object(gpu,'render',sink),patch.object(gpu,'overlay',overlay_sink):
             for n in range(stop):
                 census.begin_frame()
                 cut.movie_frame(n)

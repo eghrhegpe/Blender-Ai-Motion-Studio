@@ -216,3 +216,15 @@ LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless LP_NUM_THREADS=2 OPENBLAS_NUM_T
 三个真实轨迹均为一次场景绘制后至多一次 overlay；这是观察结果，不是任意调用者约束。更窄的深度专用键在三门课共增加一次上一条候选，不值得生产化。完整的实际执行仍保留场景深度重建与每次 overlay 绘制；仅首个 overlay 的精确匹配可以复用已裁剪、按既有 Pillow 规则缩放的不可变 RGBA 字节及偏移，合成到本次独立 RGB。后一 overlay 不能复用前一层，因为前一层可能写了共享深度。失效、异常、普通未标明内部复用的调用、不同场景、重置均不继承上一图层。保留原始点坐标精度以覆盖亚 Float32 差异导致的裁剪窗口变化。保守限制场景几何 payload 4 MiB、overlay 输入键预算 1 MiB、单条 RGBA 最大 960×810×4 = 3,110,400 B（不含运行时临时缓冲或驱动资源）。非有限或未覆盖输入走正常路径。可用 `MOTION_STUDIO_OVERLAY_CACHE=0` 禁用；与原 RGB 开关独立。
 
 几何认证缓存使用不可写 bytes 支撑的数组视图，避免拥有数据的只读 ndarray 被重新打开写权限而使旧打包误命中；同时检查可变形状/步幅/类型元数据。仅缓存几何或动态放大镜双消费几何需要冻结副本，普通单消费者动态帧走直接打包。
+
+### 封闭终端场景联合复用（显式可选）
+
+默认仍为 `MOTION_STUDIO_TERMINAL_FRAME=0`。软件 EGL 上的真实冻结裙课重型场景实测有收益（整片 258.16→222.09 s，含音/静音 MP4 各自逐字节一致），小型杯课完整无编码对照反而慢；因此没有按课程、面数、GPU 或材质自动开启的规则。可以在本地显式试用，不要把它列为 CI 默认或跨设备加速承诺：
+
+```sh
+MOTION_STUDIO_TERMINAL_FRAME=1 python studio.py build skirt
+```
+
+PowerShell：`$env:MOTION_STUDIO_TERMINAL_FRAME='1'; python studio.py build skirt`，完成后设为 `'0'` 恢复默认。默认仍走 eager；封闭入口 `render_terminal` 只拥有一个完整视口（零/一条叠加），主视口和放大镜各自独立；完全精确命中时直接使用已有 RGB/RGBA，其余回退普通绘制，不持有待执行深度。`gpu.render`/`gpu.overlay` 的多层叠加仍由普通渲染提供共享深度；终端返回、重置或任何不完整的 Overlay 失败后须重新成功 render，禁止使用无有效代的深度。未验证硬件 GPU 或 Windows 性能。
+
+`gpu.render` / `gpu.overlay` 计数是逻辑请求；`gpu.scene_depth_build`、`gpu.material_pass`、`gpu.overlay_raster` 为实际绘制工作；`gpu.terminal_frame_hit` / `gpu.terminal_overlay_hit` 为零 GL 完成及其联合叠加子集。`perf/bench_render_dependency.py --overlays` 的 `terminal_candidates_by_role` 是计划候选。`perf/bench_render_trace.py COURSE.json --json TRACE.json` 按顺序生成完整未编码 RGB 流及检查点哈希，验证六份冻结输入前后不变；输出仅新建，避免覆盖既有证据。验收详情、测试、风险与完整成片复现见 [R21 实验记录](PERFORMANCE-LOG.md)。

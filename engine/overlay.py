@@ -1,5 +1,5 @@
 from scene import *
-import numpy as np,gpu
+import numpy as np
 from PIL import ImageDraw
 topo=json.loads((out/'topology.json').read_text())
 def editstate(i,q):
@@ -21,12 +21,27 @@ def editstate(i,q):
   if op!='PRE':sel=[[],[],[]]
  if mode=='EDGE':sel=[sel[0],sel[1],[]]
  return mode,points,np.array(rec['e']),rec['f'],sel
-def paint(im,info,i,q,origin,vec):
- op=S[i]['op']
+def render_args(info):
  mode,pts,edges,faces,sel=info
- if op=='CUT' and .09<q<1.12:
-  h=topo[i];gpu.overlay(im,np.array(h['v']),np.array(h['e']),h['f'],h['sel'],'PREVIEW')
- else:gpu.overlay(im,pts,edges,faces,sel,mode)
+ return pts,edges,faces,sel,mode
+
+def main_render_args(i,q,info,done):
+ """The only depth-consuming overlay of the primary viewport, if any."""
+ op=S[i]['op']
+ if info is not None:
+  if op=='CUT' and .09<q<1.12:
+   h=topo[i]
+   return np.array(h['v']),np.array(h['e']),h['f'],h['sel'],'PREVIEW'
+  return render_args(info)
+ rec=topo[i]
+ if not rec:return None
+ if op!='TAB' and (rec.get('mode')!='WIRE' or op=='CIRC' and q<.85):return None
+ # TAB shows the full object selection; finished wire inspection does not.
+ edges=np.array(rec['e'])
+ return np.array(rec['v']),edges,rec['f'],[[],list(range(len(edges))) if op=='TAB' or not done else [],[]],'EDGE'
+
+def paint_inset(im,i,q,origin,vec):
+ op=S[i]['op']
  if op in ('VERT','EDGE') and q>.5:
   from PIL import Image
   center=np.array(origin)+vec(*topo[i]['target'])
