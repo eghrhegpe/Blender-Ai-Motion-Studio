@@ -30,13 +30,15 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 
 给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数、查看器操作和技术约定仍以本文档为准。
 
+**仓库布局：**根目录只保留两个入口脚本：`studio.py`（预览、构建、打包）和 `run_tests.py`（回归测试总入口）。其余代码按职责收拢：`tests/` 放测试与夹具，`scripts/` 放课程库生成器，`perf/` 放性能探针与契约，`engine/` 放执行与渲染引擎，`courses/` 放课程源，`docs/` 放架构与交接文档。
+
 **许可：**项目自有源码按 [MIT](LICENSE) 授权；课程、独立文档、图片、视频等不在本次授权内，见[许可范围](LICENSE-SCOPE.md)。
 
 ## 一、看课与跟练
 
 ### 查看与存放课程
 
-运行 `python course_library.py`，然后双击 `releases/index.html`。课程库按题材分组、组内按步数从少到多排列（≤48 入门、49–70 进阶、≥71 挑战），每个课程再按数字版本列出跟练页、离线 ZIP、可编辑模型和独立回放。题材只记在 `courses/catalog.json`，不挪动课程目录、也不改课程 JSON，已有构建回执不会失效；没登记的课程归到「未分类」。用过 `studio.py pack --dest` 的话，生成索引时也传同一个 `--dest`。增删版本后重新运行；索引和版本子目录一起移动时仍可离线访问。
+运行 `python scripts/course_library.py`，然后双击 `releases/index.html`。课程库按题材分组、组内按步数从少到多排列（≤48 入门、49–70 进阶、≥71 挑战），每个课程再按数字版本列出跟练页、离线 ZIP、可编辑模型和独立回放。题材只记在 `courses/catalog.json`，不挪动课程目录、也不改课程 JSON，已有构建回执不会失效；没登记的课程归到「未分类」。用过 `studio.py pack --dest` 的话，生成索引时也传同一个 `--dest`。增删版本后重新运行；索引和版本子目录一起移动时仍可离线访问。
 
 - `courses/` 是可复现的课程源，随 Git 保存；`courses/catalog.json` 只供课程库分组，不参与构建和回执校验。
 - `build/` 是工作区，日常跟练和分发不要依赖它。
@@ -54,13 +56,13 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 
 Blender 导出几何与拓扑。engine/lesson_ir.py 将整数帧映射到步骤、按键、动作相位和场景时间，snapshot 选择 Blender 快照。视频和 web_track.py 共用该采样器和 film.data。教学插值只影响显示。网页按视频呈现时间查找最近的状态，缺少视频帧回调时按播放时钟估算。片头片尾展示成品，视频转场、指针、材质与相机不绑定到自由观察视图。
 
-构建目录的 lesson.ir.json 含 steps 和稀疏 track。记录按 [起始帧, 从零计的步骤, 快照号, 活动物体世界坐标覆盖或 null, 顶点边面选区] 排列，快照 0 是空场景。页面内嵌轨道和几何库。修改器导致编辑笼与求值网格计数不同时跳过选区。运行 python test_sync.py build/desk/desk.json 对照所有帧的三角形位置和适用选区，浏览器回归见 test_lessons.py --edge。
+构建目录的 lesson.ir.json 含 steps 和稀疏 track。记录按 [起始帧, 从零计的步骤, 快照号, 活动物体世界坐标覆盖或 null, 顶点边面选区] 排列，快照 0 是空场景。页面内嵌轨道和几何库。修改器导致编辑笼与求值网格计数不同时跳过选区。运行 python tests/test_sync.py build/desk/desk.json 对照所有帧的三角形位置和适用选区，浏览器回归见 tests/test_lessons.py --edge。
 
 ### 自动运镜
 
 右侧「自动聚焦」依据 Blender 选区和目标点取景。普通过渡 22 帧，倒角推近 30 帧，退出编辑模式用 36 帧恢复全景和周围物体的不透明度。镜头按视频帧号采样，支持反向定位。启用系统减少动态效果时直接切换机位。
 
-拖动可接管角度，滚轮和右键可调整缩放及平移，双击复位并恢复自动朝向。用办公桌第 24–25、61–64 步检查转场。执行 `python -m pip install --group dev` 后运行 python test_focus.py releases/desk-V19/index.html 可用 Edge 复测镜头和交互。
+拖动可接管角度，滚轮和右键可调整缩放及平移，双击复位并恢复自动朝向。用办公桌第 24–25、61–64 步检查转场。执行 `python -m pip install --group dev` 后运行 python tests/test_focus.py releases/desk-V19/index.html 可用 Edge 复测镜头和交互。
 
 ### 复现这个蝴蝶结
 
@@ -92,7 +94,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 }
 ~~~
 
-运行 python studio.py build block。课程自动发现，无需登记。python test_course.py 在临时目录用这两步测试完整链路和错误处理。
+运行 python studio.py build block。课程自动发现，无需登记。python tests/test_course.py 在临时目录用这两步测试完整链路和错误处理。
 
 ### 命令和显示
 
@@ -126,18 +128,18 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 - `DEL`（X → F）删除当前选中面，删掉挤出端面即可留下开放袖口（示例见 `courses/tshirt-b/tshirt-b.json`、`courses/tshirt-d/tshirt-d.json`）。
 - 章节级 `expect` 写在课程 JSON 的每个章节对象下，以物体名为键，在章节最后一步完成后对 Blender 求值网格（世界坐标，含修改器）检查：`size` / `center` 与 `tol`（默认 0.01 米）校验包围盒尺寸与中心，`symmetric` 列出 `X`/`Y`/`Z`（镜像最近点最大误差不超过 0.005 米），`waist` 用 `across`/`along`/`ratio`/`tol` 校验跨 `across` 轴中央 1% 薄片沿 `along` 轴的跨度比，`notch` 用 `across`/`along`/`depth`/`tol` 校验左右半底部带中线缺口深度，`modifiers` 精确比较按顺序的修改器类型列表（如 `["SUBSURF","SOLIDIFY","BEVEL"]`），`rays` 对求值网格做射线求交（每项含 `from`/`dir`/`hits`，可选 `name`/`tol`；`hits` 为排序去重的正距离列表，`[]` 表示期望不命中），`topology` 是通用拓扑契约，可含 `components`（连通分量数）、`boundaries`（开放边界环数）、`euler`（V−E+F 欧拉示性数）、`nonmanifold_edges`（被超过两个三角面共享的边数）、`degenerate_faces`（面积不大于 1e-12 平方米的三角面数）、`self_intersections`（不共享顶点的三角面相交对数），边界必须由闭合环组成（例如实体化前开放衣身可断言 4 个开口环、实体化后可断言闭合单连通）。修改器栈按步骤写入 `build/<id>/output/<id>/stacks.json`。检查失败会报出章节号、物体名、实际值与期望值；它只校验结果，不增加学员操作，也不改变步骤、按键或暂停点。
 - CUT 从种子边沿四边面的对边扩展，执行一次居中环切。LOOP 沿四价顶点追踪不共享面的相邻边，遇到极点停止。BOUNDARY 从单个选中面切换到边选择，near 指定放大位置。三角面、复杂极点、多面区域和自交情况不保证与交互式 Blender 一致。
-- `PIVOT CURSOR` / `PIVOT MEDIAN` 切换变换轴心点（按键 `. → 3D 游标` / `. → 中点`），影响物体模式与编辑模式的旋转与缩放；`PIVOT CURSOR` 时以 3D 游标为轴心（导出设置 `transform_pivot_point`，无头 Blender 的 `transform.resize/rotate` 额外通过 `center_override` 按游标定位）。顶层可选 `"cursor":[x,y,z]` 指定初始 3D 游标（默认世界原点）；`test_primitives_stress.py` 覆盖原点/非原点游标、物体与编辑模式、对象平移旋转、轴心恢复。
-- `BEND <axis> <angle>` 在物体模式给当前物体添加简易变形（`SIMPLE_DEFORM`，`deform_method='BEND'`）修改器：轴仅接受 `X/Y/Z`，角度为 −360..360 的非零数；按键 `扳手 → 添加修改器 → 简易变形 → 角度 <angle>`。`test_primitives_stress.py` 验证 X/Y/Z 三轴、负角度、连续叠放两次弯曲以及带对象平移旋转的弯曲。
+- `PIVOT CURSOR` / `PIVOT MEDIAN` 切换变换轴心点（按键 `. → 3D 游标` / `. → 中点`），影响物体模式与编辑模式的旋转与缩放；`PIVOT CURSOR` 时以 3D 游标为轴心（导出设置 `transform_pivot_point`，无头 Blender 的 `transform.resize/rotate` 额外通过 `center_override` 按游标定位）。顶层可选 `"cursor":[x,y,z]` 指定初始 3D 游标（默认世界原点）；`tests/test_primitives_stress.py` 覆盖原点/非原点游标、物体与编辑模式、对象平移旋转、轴心恢复。
+- `BEND <axis> <angle>` 在物体模式给当前物体添加简易变形（`SIMPLE_DEFORM`，`deform_method='BEND'`）修改器：轴仅接受 `X/Y/Z`，角度为 −360..360 的非零数；按键 `扳手 → 添加修改器 → 简易变形 → 角度 <angle>`。`tests/test_primitives_stress.py` 验证 X/Y/Z 三轴、负角度、连续叠放两次弯曲以及带对象平移旋转的弯曲。
 - `MODAPPLY` 在物体模式执行 `Ctrl+A → 应用修改器`，按修改器顺序应用当前物体的全部修改器；没有修改器时直接报错，不会静默空转。
 - I 0.1 和 E Z -1.8 分别示范内插和轴向挤出。RAD 紧跟 TOR。CYL 默认 32 边，vertices 可用于变更几何测试，非默认边数不会自动演示 F9。网格变化使用实际 Blender 快照，中间帧采用插值。选区和鼠标根据当前步骤的几何坐标生成。
 - G/S/R 在编辑模式下也可用，只作用于当前选中的顶点/边/环线（如 LOOP 之后 G X 0.3 把环线推远，S Z 1.2 把环线撑高）。物体态快照取修改器求值后的网格，SUB 1..3 添加细分曲面修改器（Ctrl+1/2/3），SMOOTH 对当前物体全部面开启平滑着色（右键 → 平滑着色）。二者只允许在物体模式。示例见 courses/bow/bow.json（蝴蝶结 V2：压扁→居中环切收腰→二级细分→多刀环切撑翼与褶皱→压槽与比例编辑→束带倒角→飘带挤出镜像实体化纵切弯弧→折痕，共 78 步 5 章）。
-- python test_edits.py 测试不同边数、重复切割、单边倒角、无效命令、PIVOT/BEND/MODAPPLY 通用原语，以及步骤/章节 expect 的失败反例（选择数量不符、尺寸实测、不对称、字段非法、连通/边界/欧拉数/退化面/自相交拓扑契约）。python test_primitives_stress.py 覆盖通用原语压力矩阵；python test_tshirt_d.py 校验正式 T 恤 D 的 49 步/240 暂停点、拓扑与原生重放；python test_topology_ops.py 端到端验证 DELETE_FACE / FILL 的网格、拓扑、封闭性与非法用法，以及 chapter expect 的 modifiers / rays 正反例；python test_cage_surface.py 校验修改器形态过渡的最近点网格搜索与参考循环逐字节一致。python test_course.py 测试独立构建与打包。build/<id>/output/<id>/topology.json 按步骤索引记录几何、选区和鼠标目标，stacks.json 记录每步各对象的修改器顺序。
+- python tests/test_edits.py 测试不同边数、重复切割、单边倒角、无效命令、PIVOT/BEND/MODAPPLY 通用原语，以及步骤/章节 expect 的失败反例（选择数量不符、尺寸实测、不对称、字段非法、连通/边界/欧拉数/退化面/自相交拓扑契约）。python tests/test_primitives_stress.py 覆盖通用原语压力矩阵；python tests/test_tshirt_d.py 校验正式 T 恤 D 的 49 步/240 暂停点、拓扑与原生重放；python tests/test_topology_ops.py 端到端验证 DELETE_FACE / FILL 的网格、拓扑、封闭性与非法用法，以及 chapter expect 的 modifiers / rays 正反例；python tests/test_cage_surface.py 对比分格最近点实验与参考循环；当前成片仍走 cage_motion 的生产投影路径。python tests/test_course.py 测试独立构建与打包。build/<id>/output/<id>/topology.json 按步骤索引记录几何、选区和鼠标目标，stacks.json 记录每步各对象的修改器顺序。
 
 ### 进阶建模命令：蝴蝶结案例
 
 蝴蝶结第 8–9 步：选中中央一圈后，沿 Z 收到原高度的 25%，Y 向厚度不变。课程用 `expect.selection_world_span_ratio` 声明这个几何预期，`engine/check.py` 从同一选区的前后快照核对，不从指令反推。如果把 Z 误写成 Y，即使四个顶点全选对，也会报错。
 
-第 64–66 步可用 `python courses/bow/notch_evidence.py <模型输出目录>/topology.json` 查看只读证据：新切出的飘带底边中点、两端顶点和抬升量。它检查编辑网格，不拿镜像、细分后的外观替代选点验证。两处都可用 `python test_bow_intent.py --blender <路径>` 复测正确样本和跑得完却选错轴/顶点的负例。
+第 64–66 步可用 `python courses/bow/notch_evidence.py <模型输出目录>/topology.json` 查看只读证据：新切出的飘带底边中点、两端顶点和抬升量。它检查编辑网格，不拿镜像、细分后的外观替代选点验证。两处都可用 `python tests/test_bow_intent.py --blender <路径>` 复测正确样本和跑得完却选错轴/顶点的负例。
 
 研究用途：[燕尾几何迁移盲测](courses/bow/TRANSFER.md)可选择运行，不属于课程。
 
@@ -199,9 +201,9 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 
 `python studio.py build tshirt-d` 构建正式版 D（49 步 6 章，240 个暂停点，章节步数 9/7/17/11/4/1）：以 C 的通用建模方法为主线——平面按弧长 0.4398 m 定宽、5+4 次环切得到 42 顶点控制网格，`BEND Z 180` + `MODAPPLY` 整体弯成半圆，`S Y 0.571` 压出椭圆纵深，`PIVOT CURSOR` 以世界原点为轴心收出下摆/腰线/肩线/领围后再 `PIVOT MEDIAN`——完整继承 B2 造型：肩线上抬、`E Z 0.016` 连续挤出领边、前领 4+2 点局部 `VERT` 压低成前低后高圆领、肩侧三段 `E X` 挤出并累计下垂的自然垂袖、`DEL` 留袖口、`MIRROR 0.001` 焊接、`SUB 2`、`SMOOTH`、`SOLIDIFY 0.003` 与顶层 `fabric` 材质。禁止逐列搬点和手工中线补偿，无 T 恤专用宏。
 
-- 验收（`test_tshirt_d.py`，已列入 `run_tests.py` 默认门禁）：49 步 / 240 暂停点；数值字面量 31 token / 135 字符；VERT 仅 2 步共 6 点；第 3 章无 `G X`。实体化前 1734v/1664f、1 分量、4 边界环（48+48+24+24 边）、Euler −2；最终 3468v/3472f、1 分量、Euler −4、非流形 0、自相交 0、体积 0.002985 m³、壁厚中位 2.87 mm（p90 2.97 mm）。原生重放与 preview 表面 Hausdorff 1.37e-7 m；D 与 B2 表面 Hausdorff 0.000248 m（0.25 mm，来自 `0.4398/0.571` 三位小数裁剪）。
-- 通用能力：`PIVOT CURSOR|MEDIAN`、`BEND <axis> <angle>`、`MODAPPLY`、顶层可选 `"cursor":[x,y,z]`；`test_primitives_stress.py` 覆盖原点/非原点游标、物体与编辑模式、对象平移旋转、X/Y/Z 三轴、负角度、连续弯曲、轴心恢复与 MODAPPLY 无修改器报错。`FILL` / `DELETE_FACE` 与既有 `DEL` 并存；章节 `expect` 同时支持 `topology`、`modifiers`、`rays`。
-- 完整构建与离线包：`build tshirt-d` 真实渲染 4363 帧、145.4 s H.264/AAC 成片（1440×810，30 fps），`ffmpeg -xerror` 全量解码通过；`pack tshirt-d --version V2` 生成 `releases/tshirt-d-V2/tshirt-d-V2-offline.zip`（9.63 MB），完整解压后 `lesson.mp4` 解码、`verify_web.py`（真实 MP4 `readyState=4`、新原语与 DEL 等 11 个代表步骤 HUD 标题/按键逐项一致、无横向溢出）和 `test_viewer_keyboard.py` 均通过；解压出的 `replay.py` 在全新 Blender 5.2.5 重放 49 步无 `.incomplete`。HUD 截断通过缩短第 2 章缩放标题为「压出 0.16 米椭圆纵深」修复，截图见 `courses/tshirt-d/evidence/web_hud_d.png`。
+- 验收（`tests/test_tshirt_d.py`，已列入 `run_tests.py` 默认门禁）：49 步 / 240 暂停点；数值字面量 31 token / 135 字符；VERT 仅 2 步共 6 点；第 3 章无 `G X`。实体化前 1734v/1664f、1 分量、4 边界环（48+48+24+24 边）、Euler −2；最终 3468v/3472f、1 分量、Euler −4、非流形 0、自相交 0、体积 0.002985 m³、壁厚中位 2.87 mm（p90 2.97 mm）。原生重放与 preview 表面 Hausdorff 1.37e-7 m；D 与 B2 表面 Hausdorff 0.000248 m（0.25 mm，来自 `0.4398/0.571` 三位小数裁剪）。
+- 通用能力：`PIVOT CURSOR|MEDIAN`、`BEND <axis> <angle>`、`MODAPPLY`、顶层可选 `"cursor":[x,y,z]`；`tests/test_primitives_stress.py` 覆盖原点/非原点游标、物体与编辑模式、对象平移旋转、X/Y/Z 三轴、负角度、连续弯曲、轴心恢复与 MODAPPLY 无修改器报错。`FILL` / `DELETE_FACE` 与既有 `DEL` 并存；章节 `expect` 同时支持 `topology`、`modifiers`、`rays`。
+- 完整构建与离线包：`build tshirt-d` 真实渲染 4363 帧、145.4 s H.264/AAC 成片（1440×810，30 fps），`ffmpeg -xerror` 全量解码通过；`pack tshirt-d --version V2` 生成 `releases/tshirt-d-V2/tshirt-d-V2-offline.zip`（9.63 MB），完整解压后 `lesson.mp4` 解码、`verify_web.py`（真实 MP4 `readyState=4`、新原语与 DEL 等 11 个代表步骤 HUD 标题/按键逐项一致、无横向溢出）和 `tests/test_viewer_keyboard.py` 均通过；解压出的 `replay.py` 在全新 Blender 5.2.5 重放 49 步无 `.incomplete`。HUD 截断通过缩短第 2 章缩放标题为「压出 0.16 米椭圆纵深」修复，截图见 `courses/tshirt-d/evidence/web_hud_d.png`。
 - 对照与证据：[courses/tshirt-d/REPORT.md](courses/tshirt-d/REPORT.md)、`courses/tshirt-d/evidence/`（B/B2/C/D 同机位八类视图拼图 `compare_B_B2_C_D_views.png` 与 `compare_B_B2_C_D_details.png`、审计、指标、性能探针、构建/打包/浏览器验证记录）。
 - 复现：`python run_tests.py --keep-going --blender <blender>`；`python studio.py build tshirt-d --blender <blender>`；`python studio.py pack tshirt-d --version V2`；`python courses/tshirt-d/tools/verify_web.py build/tshirt-d/output/tshirt-d/index.html /tmp/webcheck --chromium <chromium>`。
 
@@ -210,7 +212,7 @@ blender -b --factory-startup --python-exit-code 1 --python bow-replay.py -- --ou
 `python studio.py preview goblet` 预览 35 步 5 章的高脚花器正式版（1 个物体，207 个暂停点，37 张预览帧）：32 边开放圆环起底，`E Z` + `S XY` 逐圈挤出杯脚、细梗、杯腹与杯口，`LOOP` 选 32 边底部边界环后 `FILL` 补 1 个 n-gon 封底，再 `SUB 1` → `SOLID 0.02 -1` → `SMOOTH` 得到均匀 20 mm 薄壳。第 1 章 `G Z 0.02` 使求值外底落在 z≈0.001 m；第 4 章用 `expect.modifiers []` 与三条射线验证“杯口开放、杯底封闭、控制网格单层杯壁”，第 5 章用 `expect.modifiers ['SUBSURF','SOLIDIFY']` 与四条射线验证双层底、±X 壁厚与开口到底。
 
 - 几何意图验收与对照记录：[courses/goblet/README.md](courses/goblet/README.md)。`python courses/goblet/vessel_probe.py` 实测：闭合、亏格 0、自相交 0、内底 z≈0.021 m / 外底 z≈0.001 m（腔深 1.839 m）、杯腔容积 891.1 L、径向壁厚 19.9–20.3 mm、最小内外表面距离 13.82 mm、杯脚 15 mm 接触半径 0.46 m、杯脚高差 11.71 mm、13 组控制环 / 8 个语义环匹配。`python courses/goblet/compare_candidates.py` 生成同条件剖面 / 成片 / 证据对照图。
-- `python test_goblet_intent.py` 用真实 Blender 跑 FILL 正例与去掉 `FILL` 的负例，并同时复验保留的 cavity 基线（正例 + 去掉挖腔的实体 + 旧开口管草案）；`run_tests.py` 已列入核心门禁。
+- `python tests/test_goblet_intent.py` 用真实 Blender 跑 FILL 正例与去掉 `FILL` 的负例，并同时复验保留的 cavity 基线（正例 + 去掉挖腔的实体 + 旧开口管草案）；`run_tests.py` 已列入核心门禁。
 - 保留对照：[courses/goblet_cavity](courses/goblet_cavity/README.md) 完整保存 44 步 / 228 暂停点的 cavity 挖腔方案及其探针、证据、负例、高脚杯 / 高脚果盘 / 口沿折痕变体与比例迁移表。两版同条件实测：FILL 用少 20.5% 步骤得到更均匀壁厚、更平杯脚与完整内腔，代价是求值面数约为 cavity 的 1.7 倍（3200 面对 1856 面）。
 
 ### 拓扑编辑课程（courses/lamp 与 courses/goblet）
@@ -232,7 +234,7 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 
 输出包含可编辑的 `model.blend`、逐步几何和选区记录 `mesh.json`、`wire.json`、`topology.json`，以及带实际 Blender 版本和输入摘要的 `replay.json`。如果留下 `.incomplete`，不要使用那份未完成的目录。这个入口验证几何重放，不代替视频、跟练页验收，也不保证对应的 Blender 界面快捷键、选区初始锚点及参数完全等价。
 
-`python test_native_replay.py --blender <路径> --other-blender <第二版路径>` 对照原生导出与独立重放，核对两课的各步几何、选区身份和重新打开成品后的对象；顶点坐标按 5e-6 m 容差做多重集匹配（吸收 Blender 求值约 1 ULP 的浮点抖动），选区和材质计数保持精确，不把顶点索引、三角剖分顺序或 `.blend` 字节作为跨版一致性的标准。
+`python tests/test_native_replay.py --blender <路径> --other-blender <第二版路径>` 对照原生导出与独立重放，核对两课的各步几何、选区身份和重新打开成品后的对象；顶点坐标按 5e-6 m 容差做多重集匹配（吸收 Blender 求值约 1 ULP 的浮点抖动），选区和材质计数保持精确，不把顶点索引、三角剖分顺序或 `.blend` 字节作为跨版一致性的标准。
 
 百褶裙第 6 步的原生对照：以圆环 **+X 顶点为活动顶点**，间隔式弃选的间隔设为一选一跳、偏移设为 **1**。在已核对的两版中，偏移 0 也选 16 点，但选中的恰好是另一半。此结论来自原生操作器实测，不是逐鼠标跟练验收。
 
@@ -261,7 +263,7 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 | 看封面和每步样张 | `python studio.py preview <id>` | 杯课实测 12.8 s（llvmpipe 云主机，Blender 5.2.5） |
 | 正式出成片、跟练页、离线包 | `python studio.py build <id>` 后 `pack` | 高脚花器 44 步 cavity 版历史记录 4 分 27 秒（其中渲染 250.8 s）；裙课 76 步 7,205 帧另一台机器 Blender 4.3.2 记录 9 分 34 秒（优化前 18 分 13 秒） |
 | 追加分享素材 | `build <id> --share` | 约 2.5 分钟；只在需要时开 |
-| 性能回归（不跑整课） | `python test_perf_contract.py` / `python perf_probe.py` | 约 8 s / L0+L1 约 15–18 s（硬预算 ≤60 s） |
+| 性能回归（不跑整课） | `python tests/test_perf_contract.py` / `python perf/perf_probe.py` | 约 8 s / L0+L1 约 15–18 s（硬预算 ≤60 s） |
 
 - 以上数字只用于同一台机器前后对比，不能跨机器、跨 Blender 版本相加；软件光栅下主导是“帧数 × 分辨率”，不是 JSON 解析或模型面数。
 - 裙课当前版（76 步 / 5,717 帧）单独成片阶段实测 226.12 s（不含 Blender 导出、几何校验、网页与打包，见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md) §8）。
@@ -270,7 +272,7 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 
 新构建的离线包包含 `replay.py`、`replay.json` 和 `build-inputs.json`。构建先冻结课程与引擎，再用**同一份**独立脚本驱动 Blender 生成成品。打包不会重新生成回放；课程或引擎有变动、成品与凭据不符，或旧构建没凭据时，先重新 build。静音版仍只放在发布目录，不放进离线 ZIP。
 
-发布过程中如果程序被强制终止，下次对同一课程运行 `preview`、`build` 或 `pack` 时会先恢复。静音版替换前，恢复上一版；替换后，保留整套新版。若仍提示文件被占用，关闭正在打开发布目录或成品的应用后再运行同一命令。可用 `python -m unittest test_publish test_publish_crash` 复现进程终止与二次恢复；测试模拟目录被锁，不等于真实 Windows 或断电验证。
+发布过程中如果程序被强制终止，下次对同一课程运行 `preview`、`build` 或 `pack` 时会先恢复。静音版替换前，恢复上一版；替换后，保留整套新版。若仍提示文件被占用，关闭正在打开发布目录或成品的应用后再运行同一命令。可用 `python -m unittest tests.test_publish tests.test_publish_crash` 复现进程终止与二次恢复；测试模拟目录被锁，不等于真实 Windows 或断电验证。
 
 字体会按平台自动选择：Windows 用微软雅黑，Linux 用 Noto Sans CJK SC（字体合集自动挑简体字面），macOS 用苹方/冬青黑体。OpenGL 在无窗口 Linux 上默认后端失败时会自动回退到 EGL。仍可用 `MOTION_STUDIO_FONT`、`MOTION_STUDIO_FONT_BOLD` 指定中文字体文件，`MOTION_STUDIO_FONT_INDEX` 选字面，`MOTION_STUDIO_GL_BACKEND` 强制 GL 后端。
 
@@ -298,7 +300,7 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 - `manifest.json`：`steps` 记录每步 `gif / webp / vertical`，`merged` 记录合并版的 `gif / webp / vertical` 文件名、字节数、帧数与总时长。`使用说明.txt` 给拿到离线包的人看。
 - 横屏完整课仍是 `lesson.mp4`（1440×810、30fps、H.264 + AAC + faststart，含片头片尾），已满足 B 站开放平台投稿规范（MP4、yuv420 8bit、关键帧 ≤10 秒、音频 ≤320kbps / 48kHz），直接上传即可。
 
-share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta.json（步骤标题、按键、提示、每个 cue 的帧号与行号），只用 ffmpeg 与 Pillow，不创建 OpenGL 上下文。主视频的逐帧渲染、1440×810 契约与页面完全没动；换版式只需改 share.py 里的 compact_frame / vertical_frame；单步与合并版共用同一套 `encode_gif` / `encode_vertical`（传入一段或多段步骤计划）。`python test_share.py` 在临时目录用三步课验证单步与合并版 GIF/WebP/1080×1920 竖屏/清单、pack 收录与两种 `--only` 模式；它属于 `run_tests.py --share` 按需套件（约 2.5 分钟），不占默认套件时间。
+share.py 只读 lesson.mp4、lesson.ir.json 和 page.py 新写出的 lesson.meta.json（步骤标题、按键、提示、每个 cue 的帧号与行号），只用 ffmpeg 与 Pillow，不创建 OpenGL 上下文。主视频的逐帧渲染、1440×810 契约与页面完全没动；换版式只需改 share.py 里的 compact_frame / vertical_frame；单步与合并版共用同一套 `encode_gif` / `encode_vertical`（传入一段或多段步骤计划）。`python tests/test_share.py` 在临时目录用三步课验证单步与合并版 GIF/WebP/1080×1920 竖屏/清单、pack 收录与两种 `--only` 模式；它属于 `run_tests.py --share` 按需套件（约 2.5 分钟），不占默认套件时间。
 
 ### 并发
 
@@ -314,13 +316,13 @@ engine/scene.py 编译脚本，mesh_ops.py 处理拓扑选择，export.py 在 Bl
 
 ### 回归测试
 
-- 跨平台一键入口：`python run_tests.py` 分三层。**核心门禁**默认跑且失败即停：单元测试（发布、课程库、工具链发现）、`test_edits.py`、`test_native_replay.py`、`test_bow_intent.py`、`test_goblet_intent.py`、`test_course.py`。**审计项**默认也跑，但失败只打印 `WARN`、不挡后面的测试：`test_docs.py`、`test_perf_contract.py`、`test_perf_verdict`；加 `--strict`（或各自的 `--strict-docs` / `--strict-perf`）才升级为门禁。**按需套件**只在给开关时运行：`--browser`（两步合成课的浏览器键盘与回放冒烟）、`--full`（`test_lessons.py`：cup、chair、desk、bow 四门课的完整构建）、`--share`（分享素材，约 2.5 分钟）、`--research`（蝴蝶结迁移研究基准）；`--all` 等于发布前全开并升级审计项。可用 `--blender`、`--browser-path` 指定程序路径。
-- `python test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。`python test_toolchain.py` 覆盖 Blender、浏览器、字体与 GL 后端的跨平台发现规则。
-- `python test_docs.py` 是文档区检查（约 0.5 s，不需要 Blender 或浏览器）：检查全部 Markdown 的相对链接与图片、页内锚点、`docs/` 是否链回 README、README 角色入口是否覆盖所有文档，以及文档中提到的脚本入口是否存在。`run_tests.py` 默认把它当审计项（失败只打印 `WARN`，不阻塞后面的引擎与课程套件）；加 `--strict-docs` 或 `--strict` 才作为硬门禁。
-- `python test_perf_contract.py` 是性能哨兵：在合成夹具上校验 `perf/contracts.json` 里的 L0 操作次数契约（上传、全屏绘制、字体加载、历史扫描、快照解析），并主动注入五类性能缺陷验证哨兵确实会失败。`run_tests.py` 默认把它当审计项（失败只警告；`--strict-perf` 或 `--strict` 才当门禁）。`python perf_probe.py` 运行 L0 + 八个带硬时间预算的 L1 探针，详见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
-- `python test_edits.py` 还会重开四步 EXIT 样例，检查对象模式和网格。将指定 Blender 所在目录放到 PATH 开头可切换版本。
-- `python test_lessons.py` 在临时副本内完整构建 cup、chair、desk、bow 四门课（课程源共 9 门，其余课程不在此套件），重开模型并全量解码有声、静音视频。可加 `--blender <exe绝对路径>`。课程变更后复核脚本中的预期步数、暂停点和对象数。
-- 浏览器回归测试先执行 `python -m pip install --group dev`。默认 Windows 驱动系统 Edge（`channel="msedge"`），Linux/macOS 自动寻找系统 Chromium/Chrome/Edge，也可用 `MOTION_STUDIO_BROWSER` 指定可执行文件或 channel；不需要再执行 `playwright install`。`python test_lessons.py --browser`（旧参数 `--edge` 仍可用）检查全部暂停点的顺序与范围，并抽测逐键暂停、下一步、重播、变速及跳至末步播放结束；加 `--existing .` 可只检查当前目录已有的构建结果，跳过重建。同一组依赖还供 `test_focus.py`、`test_transfer.py`、`test_practice.py`、`test_viewer_keyboard.py` 使用，把生成的 `index.html` 路径作为参数。
+- 跨平台一键入口：`python run_tests.py` 分三层。**核心门禁**默认跑且失败即停：单元测试（发布、课程库、工具链发现）、`tests/test_edits.py`、`tests/test_native_replay.py`、`tests/test_bow_intent.py`、`tests/test_goblet_intent.py`、`tests/test_course.py`。**审计项**默认也跑，但失败只打印 `WARN`、不挡后面的测试：`tests/test_docs.py`、`tests/test_perf_contract.py`、`test_perf_verdict`；加 `--strict`（或各自的 `--strict-docs` / `--strict-perf`）才升级为门禁。**按需套件**只在给开关时运行：`--browser`（两步合成课的浏览器键盘与回放冒烟）、`--full`（`tests/test_lessons.py`：cup、chair、desk、bow 四门课的完整构建）、`--share`（分享素材，约 2.5 分钟）、`--research`（蝴蝶结迁移研究基准）；`--all` 等于发布前全开并升级审计项。可用 `--blender`、`--browser-path` 指定程序路径。
+- `python tests/test_publish.py` 用临时目录注入文件占用错误和关键改名后的进程退出，覆盖首次构建与已有成品两种情况。`python tests/test_toolchain.py` 覆盖 Blender、浏览器、字体与 GL 后端的跨平台发现规则。
+- `python tests/test_docs.py` 是文档区检查（约 0.5 s，不需要 Blender 或浏览器）：检查全部 Markdown 的相对链接与图片、页内锚点、`docs/` 是否链回 README、README 角色入口是否覆盖所有文档，以及文档中提到的脚本入口是否存在。`run_tests.py` 默认把它当审计项（失败只打印 `WARN`，不阻塞后面的引擎与课程套件）；加 `--strict-docs` 或 `--strict` 才作为硬门禁。
+- `python tests/test_perf_contract.py` 是性能哨兵：在合成夹具上校验 `perf/contracts.json` 里的 L0 操作次数契约（上传、全屏绘制、字体加载、历史扫描、快照解析），并主动注入五类性能缺陷验证哨兵确实会失败。`run_tests.py` 默认把它当审计项（失败只警告；`--strict-perf` 或 `--strict` 才当门禁）。`python perf/perf_probe.py` 运行 L0 + 八个带硬时间预算的 L1 探针，详见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
+- `python tests/test_edits.py` 还会重开四步 EXIT 样例，检查对象模式和网格。将指定 Blender 所在目录放到 PATH 开头可切换版本。
+- `python tests/test_lessons.py` 在临时副本内完整构建 cup、chair、desk、bow 四门课（课程源共 9 门，其余课程不在此套件），重开模型并全量解码有声、静音视频。可加 `--blender <exe绝对路径>`。课程变更后复核脚本中的预期步数、暂停点和对象数。
+- 浏览器回归测试先执行 `python -m pip install --group dev`。默认 Windows 驱动系统 Edge（`channel="msedge"`），Linux/macOS 自动寻找系统 Chromium/Chrome/Edge，也可用 `MOTION_STUDIO_BROWSER` 指定可执行文件或 channel；不需要再执行 `playwright install`。`python tests/test_lessons.py --browser`（旧参数 `--edge` 仍可用）检查全部暂停点的顺序与范围，并抽测逐键暂停、下一步、重播、变速及跳至末步播放结束；加 `--existing .` 可只检查当前目录已有的构建结果，跳过重建。同一组依赖还供 `tests/test_focus.py`、`tests/test_transfer.py`、`tests/test_practice.py`、`tests/test_viewer_keyboard.py` 使用，把生成的 `index.html` 路径作为参数。
 
 ## 四、项目原则与致谢
 

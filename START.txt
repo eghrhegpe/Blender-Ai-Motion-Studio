@@ -1,7 +1,7 @@
 Motion Studio · 从这里开始
 
-已有课程：运行 python course_library.py，然后打开 releases/index.html。
-换了存放位置：运行 python course_library.py --dest "D:\课程成品"。
+已有课程：运行 python scripts/course_library.py，然后打开 releases/index.html。
+换了存放位置：运行 python scripts/course_library.py --dest "D:\课程成品"。
 可以整目录移动或备份，目录中的相对链接仍可使用；增删版本后重新生成索引。
 
 没有课程包：先看 README.md 的构建方式。

@@ -9,7 +9,7 @@
 ```sh
 mkdir build
 python courses/bow/transfer_benchmark.py make bow-replay-out/topology.json build/bow-probe --seed 441
-python test_bow_transfer.py --blender blender
+python tests/test_bow_transfer.py --blender blender
 ```
 
 20 个夹具都源于这门课的第 63–64 步编辑网格，包括换编号、加宽、转向、组合变动和还没有切出中点的场景。每只夹具出现三次（共 60 题）：传统步骤、等信息普通文字、几何意图卡。三组的任务、网格、束带连接端、目标深度和输出格式完全相同。后两组逐字使用同一组几何说明，句序和标点不变，只在普通段落与分点排版之间切换。用新种子做未见样本，不用这个公开示例种子测训练效果。

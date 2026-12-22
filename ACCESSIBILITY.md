@@ -10,7 +10,7 @@
 - 按键提示、步骤标题尽量用文字说明，关键信息不只靠颜色区分。
 - 生成的离线页面不依赖联网资源。
 
-这些有 `test_viewer_keyboard.py` 等浏览器测试兜底，但**还没有做过独立的 WCAG 2.2 审计**，不敢说已经符合哪一级标准。
+这些有 `tests/test_viewer_keyboard.py` 等浏览器测试兜底，但**还没有做过独立的 WCAG 2.2 审计**，不敢说已经符合哪一级标准。
 
 ## 还不够好的地方
 
@@ -37,7 +37,7 @@
 
 ## 写给贡献者
 
-- 别弄坏现有的键盘和焦点行为；动查看器交互时跑一下 `test_viewer_keyboard.py`，新增快捷键或焦点逻辑补个测试。
+- 别弄坏现有的键盘和焦点行为；动查看器交互时跑一下 `tests/test_viewer_keyboard.py`，新增快捷键或焦点逻辑补个测试。
 - 新增按钮、下拉框、进度条时给个可读名称或状态，别抢原生控件的方向键/空格。
 - 动画和自动镜头继续尊重 `prefers-reduced-motion`。
 - 状态别只靠颜色（当前按键、选中、错误尽量同时有文字或形状区别）。
@@ -51,10 +51,10 @@
 
 Honestly: this is a visual project that teaches modeling through Blender renders and video, and it's not screen-reader friendly today. We'd like to improve it bit by bit — and we'd love to hear where it gets in your way.
 
-**What works today:** the viewer is in Chinese (`lang="zh-CN"`) with readable names/states on controls; playback, step jumps, replay and frame stepping work from the keyboard while focused controls keep their native keys; auto-focus respects `prefers-reduced-motion`; key hints and step titles carry text, not only color; generated pages need no network. Browser checks like `test_viewer_keyboard.py` cover some of this, but **no independent WCAG 2.2 audit has been done**, so we don't claim conformance.
+**What works today:** the viewer is in Chinese (`lang="zh-CN"`) with readable names/states on controls; playback, step jumps, replay and frame stepping work from the keyboard while focused controls keep their native keys; auto-focus respects `prefers-reduced-motion`; key hints and step titles carry text, not only color; generated pages need no network. Browser checks like `tests/test_viewer_keyboard.py` cover some of this, but **no independent WCAG 2.2 audit has been done**, so we don't claim conformance.
 
 **Known gaps:** the 3D canvas/video has no text or tactile equivalent for model changes; rotating/zooming/panning the view still needs a mouse/trackpad; videos have no narration or audio description (only cue sounds); fixed 30fps intro/outro and camera motion don't adapt to reduced-motion; software WebGL is slow; font sizes, contrast and zoom layout aren't systematically verified; automated tests only cover desktop Chromium/Chrome and Edge — Firefox, Safari, mobile and screen readers aren't tested yet.
 
 **Feedback:** open a GitHub issue with `[Accessibility]` in the title, or contact [@eghrhegpe](https://github.com/eghrhegpe) privately. If you can, include browser/OS, assistive tech and version, course/step or page, what you tried and where it broke, and any zoom/reduced-motion/high-contrast settings. It's a one-person project, so replies may take a while.
 
-**For contributors:** keep keyboard and focus behavior intact and run `test_viewer_keyboard.py` when touching viewer interaction; give new controls readable names; keep respecting `prefers-reduced-motion`; don't use color alone for state; update this file in the same PR if behavior changes, and note what you couldn't verify. Upstream issues in Blender, FFmpeg or browsers belong upstream.
+**For contributors:** keep keyboard and focus behavior intact and run `tests/test_viewer_keyboard.py` when touching viewer interaction; give new controls readable names; keep respecting `prefers-reduced-motion`; don't use color alone for state; update this file in the same PR if behavior changes, and note what you couldn't verify. Upstream issues in Blender, FFmpeg or browsers belong upstream.

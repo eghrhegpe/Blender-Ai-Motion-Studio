@@ -85,7 +85,7 @@
 **本轮在 B 分支/主线新增的通用能力（无 T 恤专用建模命令）**
 
 1. 通用拓扑契约 `expect.<object>.topology`：`components`、`boundaries`、`euler`、`nonmanifold_edges`，本轮扩展 `degenerate_faces`、`self_intersections`；在 `engine/check.py` 求值网格上统一计算，`engine/scene.py` 做字段校验。
-2. `engine/topology_math.py`：纯 NumPy 均匀网格宽相 + 17 轴 SAT（含共面边法线）非相邻三角面自相交检测，不新增第三方依赖；`test_edits.py` 增加立方体无相交、空间交叉三角形 1 对、共面分离三角形 0 对，以及非法/负值字段反例。
+2. `engine/topology_math.py`：纯 NumPy 均匀网格宽相 + 17 轴 SAT（含共面边法线）非相邻三角面自相交检测，不新增第三方依赖；`tests/test_edits.py` 增加立方体无相交、空间交叉三角形 1 对、共面分离三角形 0 对，以及非法/负值字段反例。
 3. 原有通用建模原语继续复用：`FACE` 多 `near` + `normal_tol`、`DEL` 删除面、`MIRROR <阈值>` 镜像焊接；本轮没有为 T 恤新增命令。
 
 **后续正式课程仍可继续投入的引擎能力**
@@ -125,7 +125,7 @@
 **改动清单**
 
 - `courses/tshirt-b/tshirt-b.json`：64 步 / 7 章 / 376 暂停点；补第 5 排肩胸过渡（`S XY 0.94`），新增第 5 章「领口前后差」（前领中点 -4.5 cm、两侧 -1.2 cm），`SOLIDIFY 0.002`，第 3–7 章写入拓扑验收期望，同步尺寸/中心/对称期望。
-- `engine/check.py`、`engine/scene.py`、`engine/topology_math.py`、`test_edits.py`、`README.md`：通用拓扑契约扩展退化面与自相交，纯 NumPy 实现与回归测试。
+- `engine/check.py`、`engine/scene.py`、`engine/topology_math.py`、`tests/test_edits.py`、`README.md`：通用拓扑契约扩展退化面与自相交，纯 NumPy 实现与回归测试。
 - `courses/tshirt-b/tools/audit_blend.py`：壁厚统计新增 `within_1_3mm`。
 - `courses/tshirt-b/tools/compose_evidence.py`：可复现生成 A/B 证据图版。
 - `courses/tshirt-b/evidence/*`：按 64 步 / 2 mm / 前领下挖版本刷新截图与审计数据。
@@ -135,8 +135,8 @@
 **测试结果**
 
 - `preview tshirt-b`：`64 steps; 376 pause points; geometry OK`。
-- `python test_edits.py`：通过（含多面选择、删除面、镜像焊接、非法参数、拓扑契约正反例、合成三角面自相交数学测试）。
-- 默认测试套件 `python run_tests.py --keep-going --blender /home/user/blender-5.2.5-linux-x64/blender`：10 项全部 PASS（`test_docs.py`、`test_perf_contract.py`、`test_perf_verdict`、unit tests 70 项、`test_edits.py`、`test_topology_ops.py`、`test_native_replay.py`、`test_bow_intent.py`、`test_goblet_intent.py`、`test_course.py`）。
+- `python tests/test_edits.py`：通过（含多面选择、删除面、镜像焊接、非法参数、拓扑契约正反例、合成三角面自相交数学测试）。
+- 默认测试套件 `python run_tests.py --keep-going --blender /home/user/blender-5.2.5-linux-x64/blender`：10 项全部 PASS（`tests/test_docs.py`、`tests/test_perf_contract.py`、`test_perf_verdict`、unit tests 70 项、`tests/test_edits.py`、`tests/test_topology_ops.py`、`tests/test_native_replay.py`、`tests/test_bow_intent.py`、`tests/test_goblet_intent.py`、`tests/test_course.py`）。
 - 审计：实体化前 `components=1, boundaries=4 (48/48/24/24), euler=-2, nonmanifold=0, self_intersections=0`；实体化后 `components=1, boundaries=0, euler=-4, nonmanifold=0, self_intersections=0`；壁厚中位数 1.89 mm、P90 1.98 mm。
 
 **未解决风险**

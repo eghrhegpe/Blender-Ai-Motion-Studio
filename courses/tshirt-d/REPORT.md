@@ -11,11 +11,11 @@
 - **教学操作量显著优于 B2**：逐列搬点 0、手工中线 `G X` 补偿 0、VERT 仅 2 步（6 个顶点，均有教学塑形价值）；`ALL` 多余全选 0；数值字面量 31 token / 135 字符。
 - **通用能力沉淀**：`PIVOT CURSOR|MEDIAN`、`BEND <axis> <angle>`、`MODAPPLY`、`FACE near` 点击投影、可选顶层 `"cursor":[x,y,z]`、`FILL` / `DELETE_FACE` 与既有 `DEL` 并存、`topology` + `modifiers` + `rays` 章节契约，全部为通用引擎能力，无 T 恤专用宏。
 - **真实交付验证**：完整 `build` 渲染 4363 帧、145.434 s H.264/AAC 成片（1440×810，30 fps）并全量解码通过；离线 `pack V2`（9.63 MB ZIP）完整解压后 MP4 解码、真实浏览器 MP4 `readyState=4`、11 个代表步骤 HUD 逐项核对、键盘/WebGL 契约、独立 `replay.py` 全部通过。
-- **默认测试套件全部 PASS**（3 项审计 + 9 项门禁，含新增 `test_primitives_stress.py` 与 `test_tshirt_d.py`；最终复跑见 `courses/tshirt-d/evidence/tests_default.txt`）。
+- **默认测试套件全部 PASS**（3 项审计 + 9 项门禁，含新增 `tests/test_primitives_stress.py` 与 `tests/test_tshirt_d.py`；最终复跑见 `courses/tshirt-d/evidence/tests_default.txt`）。
 
 ## 2. 四版统一量化对照
 
-数据口径：B 基线取本轮用户指定的干净提交 `1d5b7b2`（57 步 / 334 暂停点；主线后续另有 B 修订版，不混入本轮对照）；B、B2、C 几何与审计来自各自 `evidence/metrics.json` 与 `audit.json`；D 来自最终构建模型 `build/tshirt-d/output/tshirt-d/model.blend` 的 `courses/tshirt-d/evidence/audit.json`、`metrics.json` 与 `test_tshirt_d.py`。
+数据口径：B 基线取本轮用户指定的干净提交 `1d5b7b2`（57 步 / 334 暂停点；主线后续另有 B 修订版，不混入本轮对照）；B、B2、C 几何与审计来自各自 `evidence/metrics.json` 与 `audit.json`；D 来自最终构建模型 `build/tshirt-d/output/tshirt-d/model.blend` 的 `courses/tshirt-d/evidence/audit.json`、`metrics.json` 与 `tests/test_tshirt_d.py`。
 
 | 指标 | B 基线 | B2 造型 | C 方法 | **D 正式版** |
 | --- | --- | --- | --- | --- |
@@ -75,7 +75,7 @@
 | 布料厚度 | B2 3 mm | `MIRROR 0.001 → SUB 2 → SMOOTH → SOLIDIFY 0.003` |
 | 拓扑验收 | contract 分支 | 每章写入 `expect.衣身.topology`；第 3 章起移除 Y 对称，第 5/6 章仅保留 X 对称 |
 
-- D 课程文件：`courses/tshirt-d/tshirt-d.json`；回归契约：`test_tshirt_d.py`（`D contract OK: 49 steps, 240 pauses, 4 openings -> 1 shell, Euler -4, replay Hausdorff 1.365714012990793e-07 m`）；审计工具：`courses/tshirt-d/tools/audit_blend.py`。
+- D 课程文件：`courses/tshirt-d/tshirt-d.json`；回归契约：`tests/test_tshirt_d.py`（`D contract OK: 49 steps, 240 pauses, 4 openings -> 1 shell, Euler -4, replay Hausdorff 1.365714012990793e-07 m`）；审计工具：`courses/tshirt-d/tools/audit_blend.py`。
 - 合并 `origin/master` 时保留双方能力：`DEL`（X→F）与 `FILL`（F）/`DELETE_FACE`（X→仅面）并存；章节 `expect` 同时支持 `topology` 与 `modifiers`/`rays`；`NO_MORPH_OPS` 与 `timeline` 同时包含 `PIVOT/BEND/MODAPPLY/FILL/DELETE_FACE`；`FACE` 保留 `normal_tol`、多 `near` 目标与点击点投影，并采用主线的凸多边形内判定。`courses/catalog.json` 补充 T 恤 B/B2/C/D 课程条目。
 
 ## 5. 三路独立实验产出
@@ -86,7 +86,7 @@
 
 ### B 路：通用原语压力测试（已合入 D 引擎并列入默认门禁）
 
-`test_primitives_stress.py` 通过真实 Blender 导出 + 检查管线覆盖：
+`tests/test_primitives_stress.py` 通过真实 Blender 导出 + 检查管线覆盖：
 
 - 对象模式 / 编辑模式 `PIVOT CURSOR` 与 `PIVOT MEDIAN` 的 `S`/`R`；
 - 非原点游标 `[2,3,4]` 下对象/编辑变换（新增可选顶层课程字段 `"cursor":[x,y,z]`，非法值报错）；
@@ -114,10 +114,10 @@
 | 成片规格 | `build/tshirt-d/output/tshirt-d/lesson.mp4` | H.264 + AAC，1440×810，30 fps，4363 帧，145.434 s，9,055,188 bytes；`ffmpeg -v error -xerror -i ... -f null -` 全量解码通过 |
 | 跟练页 | `build/tshirt-d/output/tshirt-d/index.html` 等 | 49 步、240 暂停点；`lesson.meta.json` 第 13 步标题「压出 0.16 米椭圆纵深」、按键 `S → Y → 0.571 → 回车` |
 | 真实浏览器与 HUD | `courses/tshirt-d/tools/verify_web.py` | 真实 MP4 `readyState=4`、时长 145.43 s、1440×810；`BEND` / `MODAPPLY` / `S Y` / `PIVOT` / 2×`VERT` / `PIVOT MEDIAN` / `FACE` / `DEL` / `MIRROR` / `SOLIDIFY` 11 个代表步骤 HUD 标题与按键逐项一致；所有卡片与 `#current` 横向溢出为 0，截图 `evidence/web_hud_d.png` 显示标题完整不截断 |
-| 键盘/WebGL 契约 | `python test_viewer_keyboard.py <built index.html> --chromium /usr/local/bin/chromium` | `Keyboard ownership and resident WebGL pose OK` |
+| 键盘/WebGL 契约 | `python tests/test_viewer_keyboard.py <built index.html> --chromium /usr/local/bin/chromium` | `Keyboard ownership and resident WebGL pose OK` |
 | 离线打包 | `python studio.py pack tshirt-d --version V2` | `releases/tshirt-d-V2/tshirt-d-V2-offline.zip`（9,631,429 bytes，sha256 `a63ba623335196eecd22f9954b20e9545de404e752609c0b109725d52a716b5f`），内置 `decode-lesson.mp4` / `decode-silent.mp4` 通过 |
 | 离线包解压复验 | 解压到干净目录后运行 | 8 个文件；解压 `lesson.mp4` `ffmpeg -xerror` 全量解码通过；解压 `index.html` 上 `verify_web.py` 与 `test_viewer_keyboard.py` 通过；解压 `replay.py` 在全新 Blender 5.2.5 重放 49 步、exit 0、无 `.incomplete` |
-| 性能探针 | `python perf_probe.py --json courses/tshirt-d/evidence/perf_probe.json` | exit 0，L0 全契约 0 violation，L1 8 个探针全部 ok（最终合并后复跑：P07 50688 行快照净渲染 5.3 ms；P08 `history.scan_steps` 斜率 0.557 与基线一致） |
+| 性能探针 | `python perf/perf_probe.py --json courses/tshirt-d/evidence/perf_probe.json` | exit 0，L0 全契约 0 violation，L1 8 个探针全部 ok（最终合并后复跑：P07 50688 行快照净渲染 5.3 ms；P08 `history.scan_steps` 斜率 0.557 与基线一致） |
 
 构建/打包/浏览器原始记录见 `evidence/build_verify.txt`、`evidence/pack_verify.txt`、`evidence/web_ops_check.txt`、`evidence/viewer_keyboard_check.txt`。
 
@@ -135,13 +135,13 @@
 - `courses/tshirt-d/tools/audit_blend.py`：D 拓扑/厚度/自交/跨对象重叠审计。
 - `courses/tshirt-d/tools/render_compare.py`、`compose_compare.py`：四版同机位八类截图与拼图。
 - `courses/tshirt-d/tools/verify_web.py`：真实构建页面 MP4/HUD/溢出检查与截图。
-- `test_tshirt_d.py`：D 静态预算 + Blender 导出/检查 + 拓扑审计 + 原生重放 Hausdorff 回归契约。
-- `test_primitives_stress.py`：PIVOT/BEND/MODAPPLY 压力测试矩阵。
+- `tests/test_tshirt_d.py`：D 静态预算 + Blender 导出/检查 + 拓扑审计 + 原生重放 Hausdorff 回归契约。
+- `tests/test_primitives_stress.py`：PIVOT/BEND/MODAPPLY 压力测试矩阵。
 - `engine/export.py`、`engine/scene.py`、`engine/mesh_ops.py`、`engine/film.py`、`engine/timeline.py`、`engine/check.py`：合并主线 `FILL`/`DELETE_FACE`、`modifiers`/`rays`/`stacks.json` 与 PIVOT/BEND/MODAPPLY/DEL/fabric/FACE near 能力；对象模式 pivot、`cursor` 字段、MODAPPLY guard。
 - `docs/COURSE-REUSE-AUDIT.md`、`tools/course_reuse_audit.py`、`tools/audit_blend.py`：C 路审计报告与工具。
 - `courses/catalog.json`：登记 tshirt-b / tshirt-b2 / tshirt-c / tshirt-d。
 - `README.md`：补充命令说明（`FILL`/`DELETE_FACE`、`cursor`、`modifiers`/`rays`、pivot/bend 硬化）与正式版 D 小节。
-- `run_tests.py`：把 `test_primitives_stress.py`、`test_tshirt_d.py` 加入默认门禁。
+- `run_tests.py`：把 `tests/test_primitives_stress.py`、`tests/test_tshirt_d.py` 加入默认门禁。
 - `courses/tshirt-d/evidence/`：审计、指标、性能探针、测试/构建/打包/浏览器记录、对照拼图与截图。
 
 ## 9. 复现命令
@@ -149,7 +149,7 @@
 ```bash
 cd /home/user/motion-studio-tshirt-d
 # 1. D 契约与完整默认测试
-/opt/python3.12/bin/python test_tshirt_d.py --blender /home/user/blender-5.2.5-linux-x64/blender
+/opt/python3.12/bin/python tests/test_tshirt_d.py --blender /home/user/blender-5.2.5-linux-x64/blender
 /opt/python3.12/bin/python run_tests.py --keep-going --blender /home/user/blender-5.2.5-linux-x64/blender
 
 # 2. D 完整构建（真实视频渲染）
@@ -166,7 +166,7 @@ ffmpeg -v error -xerror -i build/tshirt-d/output/tshirt-d/lesson.mp4 -f null -
 mkdir -p /tmp/tshirt-d-pack && unzip -q -o releases/tshirt-d-V3/tshirt-d-V3-offline.zip -d /tmp/tshirt-d-pack
 ffmpeg -v error -xerror -i /tmp/tshirt-d-pack/lesson.mp4 -f null -
 /opt/python3.12/bin/python courses/tshirt-d/tools/verify_web.py /tmp/tshirt-d-pack/index.html /tmp/tshirt-d-web --chromium /usr/local/bin/chromium
-/opt/python3.12/bin/python test_viewer_keyboard.py /tmp/tshirt-d-pack/index.html --chromium /usr/local/bin/chromium
+/opt/python3.12/bin/python tests/test_viewer_keyboard.py /tmp/tshirt-d-pack/index.html --chromium /usr/local/bin/chromium
 rm -rf /tmp/tshirt-d-replay && /home/user/blender-5.2.5-linux-x64/blender -b -t 2 --factory-startup \
   --python-exit-code 1 --python /tmp/tshirt-d-pack/replay.py -- --output /tmp/tshirt-d-replay
 
@@ -176,15 +176,15 @@ rm -rf /tmp/tshirt-d-replay && /home/user/blender-5.2.5-linux-x64/blender -b -t 
 /opt/python3.12/bin/python courses/tshirt-d/tools/compose_compare.py /tmp/compare courses/tshirt-d/evidence
 
 # 6. 性能探针
-/opt/python3.12/bin/python perf_probe.py --json courses/tshirt-d/evidence/perf_probe.json
+/opt/python3.12/bin/python perf/perf_probe.py --json courses/tshirt-d/evidence/perf_probe.json
 ```
 
 ## 10. 提交记录
 
 - `77ee16a`：合并最新 `origin/master`（4a2448b）并解决 README/engine 冲突，保留 `DEL`+`FILL`+`DELETE_FACE`、`topology`+`modifiers`/`rays`、fabric/原语能力。
-- `2709b5a`：带入 B 路原语硬化测试 `test_primitives_stress.py`。
+- `2709b5a`：带入 B 路原语硬化测试 `tests/test_primitives_stress.py`。
 - `a3c0fce`：cherry-pick C 路全课程复用审计报告与工具。
-- `5641c82`：把 `test_primitives_stress.py`、`test_tshirt_d.py` 纳入默认测试门禁。
+- `5641c82`：把 `tests/test_primitives_stress.py`、`tests/test_tshirt_d.py` 纳入默认测试门禁。
 - `aeea88f`：`courses/catalog.json` 登记四门 T 恤课程。
 - 更早的 D 课程本体：`5368c2e`（`Add formal T-shirt D course and regression contract`）；B2 `3814d9f` / `23381aa`；C `1cce3bd` / `42c9b06`；contract `2e8c3eb`；B 基线 `1d5b7b2`；B 路 `9a85bdb`；C 路审计原提交 `725570d`。
 - `bd1cf12`：合并最新 `origin/master`（091cd99，含 B 修订、goblet 重组与静态快照常驻 VBO），解决 engine/文档冲突并补回 B 路改动；此后重新完整 build、pack V2、全量浏览器/重放/默认测试复验。

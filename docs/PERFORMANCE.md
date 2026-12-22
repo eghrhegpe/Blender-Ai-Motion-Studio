@@ -2,16 +2,16 @@
 
 [项目首页](../README.md) · [架构边界](ARCHITECTURE.md) · [课程节奏](COURSE-PACING.md) · [性能显微镜](PERFORMANCE.md) · [拓扑原语交接](TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](CLOUD_DEV.md) · [素材出处](SOURCES.md) · [课程工作流](../.agents/skills/motion-studio-course/SKILL.md)
 
-> 本文中的毫秒/秒数是 2026-12-22 云主机（4 核 Linux / 7 GB / llvmpipe）快照，只用于同一台机器上的前后对比。当前数值以 `python perf_probe.py --json` 的输出和 `perf/baseline.json` 为准；回归门禁以 `perf/contracts.json` 的确定性操作次数为准。
+> 本文中的毫秒/秒数是 2026-12-22 云主机（4 核 Linux / 7 GB / llvmpipe）快照，只用于同一台机器上的前后对比。当前数值以 `python perf/perf_probe.py --json` 的输出和 `perf/baseline.json` 为准；回归门禁以 `perf/contracts.json` 的确定性操作次数为准。
 
 这是一套**专门放大架构缺陷的性能测试**，不是缩小版的完整课程测试。
 它由三层组成：
 
 | 层级 | 回答的问题 | 耗时 | 何时跑 | 入口 |
 | --- | --- | --- | --- | --- |
-| **L0 架构契约** | 有没有重复上传、重复绘制、重复加载、全量历史扫描、重复解析快照？ | ~2.5 s（预算 8 s） | 每次默认跑（审计项，不阻断；`--strict-perf`/`--strict` 才阻断） | `python test_perf_contract.py` / `python perf_probe.py --level L0` |
-| **L1 性能探针** | 时间花在像素、几何、镜头、分辨率、叠加层还是步数上？斜率是否异常？ | ~15 s（8 个探针硬预算合计 50 s） | 渲染相关改动 | `python perf_probe.py --level L1` |
-| **L2 真实课程** | 正式课程能否完整构建、画面/视频是否一致？ | 数分钟 | 发布前 | `python run_tests.py --full`（原有 `test_lessons.py`） |
+| **L0 架构契约** | 有没有重复上传、重复绘制、重复加载、全量历史扫描、重复解析快照？ | ~2.5 s（预算 8 s） | 每次默认跑（审计项，不阻断；`--strict-perf`/`--strict` 才阻断） | `python tests/test_perf_contract.py` / `python perf/perf_probe.py --level L0` |
+| **L1 性能探针** | 时间花在像素、几何、镜头、分辨率、叠加层还是步数上？斜率是否异常？ | ~15 s（8 个探针硬预算合计 50 s） | 渲染相关改动 | `python perf/perf_probe.py --level L1` |
+| **L2 真实课程** | 正式课程能否完整构建、画面/视频是否一致？ | 数分钟 | 发布前 | `python run_tests.py --full`（原有 `tests/test_lessons.py`） |
 
 L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上整轮约 **18 s**。
 不要让 L2 承担 L0/L1 的职责。缺失契约、缺失计数或子进程失败不是 L0 通过。单项和整组 L1 都受探针预算约束；已测的墙钟数值不设硬上限门禁，但请求的探针超时、失败或缺结果时，报告保留其状态并以非零退出。
@@ -63,7 +63,7 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 - 跟练页：同一姿态下误选或重复选边只更新反馈，不重建几何。换选区、换回合或切换隔离会按新状态上传。缓存仅保留当前缓冲的对应状态。
 - 测试入口：`python run_tests.py --keep-going` 可在失败后继续报告其他已选的独立套件。任何阻断项失败时仍退出 1；不加此参数时维持原有的首个错误即停止。原生 Blender 回放判据未放宽。
 
-复验：`python test_perf_contract.py`、`python -m unittest test_run_tests`、
+复验：`python tests/test_perf_contract.py`、`python -m unittest tests.test_run_tests`、
 `python run_tests.py --keep-going --strict-perf --browser`（需要 Blender、FFmpeg 和 Chromium/Edge）。这些是操作次数和结果一致性证据，不是整课耗时推算。
 
 ### 1.3 镜头密集课件、转场和盲选
@@ -72,7 +72,7 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 - **片头与片尾转场**：每个课程进程最多保留两张固定锚点画面，窗外不填缓存。真实裙课使用同一份 Blender 快照，5,937 帧拟合轨迹和 30 张代表帧原始 RGB 逐字节一致；这批帧的 GPU 绘制和读回各 36→30，不是整课测速。
 - **盲选**：只有至少 64 条边的盲选点击才先查最近候选；若被遮挡，仍以旧顺序处理其余候选，同距离时保留后者优先。普通悬停不走此分支。杯子历史网格的 Chrome 对照（480 边、508 三角、1,440 个采样位置）选中结果一致；全遮挡不减少三角检查，不据此承诺浏览器尾延迟。
 
-本节回归：`python -m unittest test_camera_track test_perf_contract test_perf_verdict`。
+本节回归：`python -m unittest tests.test_camera_track tests.test_perf_contract tests.test_perf_verdict`。
 浏览器验证：`python run_tests.py --keep-going --strict-perf --browser`。性能比较固定 Blender 快照、机位、分辨率和采样输入；正式发布仍需要完整构建与打包。
 
 ### 1.4 合成、投影与跟练页出件
@@ -82,7 +82,7 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 - **跟练页出件**：同 mesh key、同一个不变的渲染行才复用投影结果。每帧仍读选区，换 key、变形或首个不一致的索引不会借用上一个结果。
 - **原生回放**：保持既有坐标容差，按面边数分别匹配，消除 n 边形的排列穷举。多重集数量与材料类别仍严格对照。
 
-复验：`python -m unittest test_web_track test_native_signature test_perf_contract`；
+复验：`python -m unittest tests.test_web_track tests.test_native_signature tests.test_perf_contract`；
 实物与浏览器：`python run_tests.py --keep-going --strict --browser --research`。
 
 ### 1.5 长课：选区读回、页面几何与构建反馈
@@ -91,7 +91,7 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 - **页面编译**：跟练轨道只需要世界坐标，不再重复为它生成法线、材质、对象编号与阴影信息。继续逐帧核对选区；仅只读快照行可按身份复用。
 - **正式构建**：渲染期间报告已送进编码器的帧数，这不是编码完成帧数。设 `MOTION_STUDIO_RENDER_STATS=1` 可在渲染成功后得到一行 JSON：帧合成（含 OpenGL 等待与读回）、RGB 序列化、管道写入（会含编码器背压）、等待编码器结束、无声视频封装。不要把管道写入耗时当成编码器总耗时。
 
-复验：`python -m unittest test_render_feed test_web_track test_perf_contract test_native_signature`；
+复验：`python -m unittest tests.test_render_feed tests.test_web_track tests.test_perf_contract tests.test_native_signature`；
 正式长课原样复验：`python studio.py build skirt`，完成后 `python studio.py pack skirt --version V<新版本号>`。
 这是固定输入和像素的局部去重，不用不同帧数或重载缓存的构建时间计算提速。
 
@@ -101,7 +101,7 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 - **放大镜**：保留全尺寸几何、材质、深度和原 AO 采样，只在最终显示的 300×270 窗口执行着色及 RGB 读回。每次 RGB 读回从 2,332,800 到 243,000 字节；这不代表整个帧或整课等比例加速。
 - **固定帧草稿**：只改明确属于网页的 CSS、JS 和交互模板不触发 Blender、几何校验。正式构建与打包仍按所有引擎文件校验；草稿键升级后旧缓存首次需重建。
 
-复验：`python -m unittest test_perf_contract test_perf_verdict test_frame_preview test_publish`。
+复验：`python -m unittest tests.test_perf_contract tests.test_perf_verdict tests.test_frame_preview tests.test_publish`。
 
 ### 1.7 长课放大镜与跟练提示
 
@@ -109,7 +109,7 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 - **背景着色**：空背景不参与模型轮廓判定，不取无效材质或轮廓样本。地面、接触阴影、几何区域的 AO、4 次子像素采样均保留。材质和轮廓固定用最近邻、0 级纹理。
 - **跟练页提示**：固定相机下只更新黄色选边的 WebGL 脉冲，不重新布局静止提示；换视角、换姿态、缩放、悬停及练习模式仍响应。真实裙课第 13 步的 12 帧 Chromium 对照：提示重绘 12→0，uniform 位置查询 264→0，GL 绘制 84→84；3 张对照画布 PNG 一致。未以此推出浏览器墙钟收益。
 
-复验：`python -m unittest test_perf_contract test_perf_verdict`；
+复验：`python -m unittest tests.test_perf_contract tests.test_perf_verdict`；
 浏览器：`python run_tests.py --browser`（参见浏览器依赖配置）。
 正式裙课复验使用 `MOTION_STUDIO_RENDER_STATS=1 python studio.py build skirt`、相同 Blender 和 GL 后端；以 FFprobe 核对帧数，不把相机轨迹项数当视频帧数。
 
@@ -117,14 +117,14 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 
 - **一次编译，跨姿态复用**：`viewport.load()` 原先每次姿态变化都把所有物体的三角/边展开进 10 个临时 JS 数组，`flat()` 后再建 `Float32Array`。现在把每个几何 key 的三角/边坐标编译为紧凑 `Float32Array`；把快照里非活动物体（`frames[snap-1]` 除最后一个物体）合并成一份静态层，按快照缓存 4 项 LRU（仅保留最近 4 项，避免裙课累积快照占满内存）。同一快照内发生顶点覆盖、选区/选边/提示变化时，静态层只做 `TypedArray.set` 拷贝，只有活动物体重新分类；上传仍是一次 `gl.bufferData`、字节数和旧实现完全一致。
 - **复用缓冲**：装配用一份只增不减的 `Float32Array` scratch，避免每姿态构造大型临时数组和 `flat()` 造成 GC 抖动。三角面的选区分组按 wire 数据的第 4 项面标签匹配，而不是数组下标；覆盖层（pose 顶点）与基础层几何分别走各自路径。
-- **可观测操作计数**：`viewport.stats` 暴露 `loads / cacheHits / builds / sceneBuilds / sceneHits / uploads / uploadBytes / uploadBytesMax` 以及内存观测 `pieceBytes / sceneBytes / scratchCapacityBytes / evictions / peakCacheBytes`（见 1.10），用于确定性回归；不改变渲染与缓存命中语义（重复姿态仍 0 次上传）。`test_viewer_keyboard.py` 新增 `test_static_scene_reuse`：同一快照两个姿态只编译一次静态层、同 key 重复加载不重建也不上传、画面逐像素一致。
+- **可观测操作计数**：`viewport.stats` 暴露 `loads / cacheHits / builds / sceneBuilds / sceneHits / uploads / uploadBytes / uploadBytesMax` 以及内存观测 `pieceBytes / sceneBytes / scratchCapacityBytes / evictions / peakCacheBytes`（见 1.10），用于确定性回归；不改变渲染与缓存命中语义（重复姿态仍 0 次上传）。`tests/test_viewer_keyboard.py` 新增 `test_static_scene_reuse`：同一快照两个姿态只编译一次静态层、同 key 重复加载不重建也不上传、画面逐像素一致。
 - **实测（同一台云主机、同一 Chromium headless SwiftShader、同一份杯课几何）**：
   - 真实杯课页 179 个 track 姿态 × 2 轮：中位耗时 0.9→0.1 ms，358 次姿态总耗时 284.9→81.8 ms（~3.5×）；单轮 178 次姿态构建只触发 7 次静态场景编译（只有 7 个快照含多个物体；其余单物体快照只重建活动物体）；`uploads=356`、上传字节 `21,939,024 B` 两版完全相同（平均 61,626 B/次，p95/max 98,928 B）。
   - 合成大场景（基于杯课几何复制为 30 个物体、末快照 15,376 三角面）：中位 8→0.3 ms，总耗时 2,214→152 ms（~14.5×）；单轮 178 次构建中 157 次命中已编译静态层；`uploads=356`、上传字节 `209,869,392 B` 完全相同（平均 589,520 B/次）。
   - 口径更正：早期报告把拦截到的 `Float32Array` 浮点元素个数（`5,484,756` / `52,467,348`）误标为“上传字节”；真实字节数是元素数 ×4，与 `viewport.stats.uploadBytes` 的 `total * 4` 一致，即 `21,939,024 B` / `209,869,392 B`。两者相差正好 4×，不是测量漂移。
   - 画面一致性：杯课 12 个代表姿态 × 10 种状态（自动提示/无提示、选边三轮、误选、隔离、线框）共 120 张 canvas 截图逐像素 0 差异；另 44 张遍历截图亦 0 差异。这是浏览器姿态重建的局部对比，不是整课或完整构建测速。
 
-复验：`python -m unittest test_docs`、`python test_viewer_keyboard.py <构建出的 index.html> --chromium <浏览器>`；或 `python run_tests.py --browser` 在临时两步课构建后一起跑。浏览器控制台可直接查看 `viewport.stats` 的累计值。
+复验：`python -m unittest tests.test_docs`、`python tests/test_viewer_keyboard.py <构建出的 index.html> --chromium <浏览器>`；或 `python run_tests.py --browser` 在临时两步课构建后一起跑。浏览器控制台可直接查看 `viewport.stats` 的累计值。
 
 ### 1.9 跟练页内的网格去重
 
@@ -132,7 +132,7 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 
 裙课实测有 77 份模型快照片段，但分别只有 30 份不同的坐标、11 份边和 10 份三角面数组。另有 304 份动态姿态坐标，全部不同，并未池化。共享的数组是只读数据：以后要编辑，请先复制。页面减小不等于成片渲染变快。
 
-复验：`python -m unittest test_geometry_pool test_web_track`；`python studio.py build skirt` 后可断网从解压目录打开 `index.html` 检查拖动、跳步与选边。
+复验：`python -m unittest tests.test_geometry_pool tests.test_web_track`；`python studio.py build skirt` 后可断网从解压目录打开 `index.html` 检查拖动、跳步与选边。
 
 ### 1.10 浏览器确定性性能契约与内存观测（第五轮 A 路）
 
@@ -141,14 +141,14 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
   - `pieceBytes`：已分配进 WeakMap 几何扁平缓存的唯一 `Float32Array` 字节总和（弱引用缓存无法枚举回收，这是保守的累计分配量；与既有 `pieceFlatBytes` 同步）。
   - `sceneBytes`：当前 `sceneCache` 中静态场景层的实时字节总和；LRU 淘汰和 `replacePiece` 清空都会扣回/归零。
   - `scratchCapacityBytes`：装配复用 scratch 的当前容量字节；`peakCacheBytes`：`pieceBytes + sceneBytes + scratchCapacityBytes` 的历史峰值；`evictions`：场景层 LRU 淘汰次数。
-- **确定性契约**（复用 `test_viewer_keyboard.py`，不引入绝对毫秒门禁）：
+- **确定性契约**（复用 `tests/test_viewer_keyboard.py`，不引入绝对毫秒门禁）：
   - 字节口径：`gl.bufferData` 拦截到的 `byteLength` 总和必须等于 `stats.uploadBytes` 增量，且单次最大值等于 `uploadBytesMax`（防止再次把浮点数个数当字节）。
   - 视图操作零重建：缩放、复位、线框开关前后 `builds / uploads / sceneBuilds / sceneHits / evictions` 增量全为 0。
   - LRU 淘汰与冷加载一致：构造 5 个不同静态场景快照，前 4 次只 build 不淘汰，第 5 次淘汰 1 项；返回已淘汰的快照必须重新 `sceneBuilds+1`（不能读脏缓存），且截图与首次加载逐像素一致；每步 `peakCacheBytes >= 当前常驻字节`。
 - **实测（`/tmp/cup_latest.html` = 杯课几何 + 本提交 `engine/viewer.js`，headless SwiftShader）**：
   - 真实杯课 178 次上传：总 `10,969,512 B`，均值 `61,626.5 B`，p50/p95/max 均 `98,928 B`；单轮 7 次 `sceneBuilds`、90 次 `sceneHits`、4 次 LRU `evictions`，`sceneBytes` 峰值控制在 4 个快照内，`peakCacheBytes=641,136 B`（增量口径）。
   - 合成 30 物体 / 17,340 三角面、同一快照 24 个姿态：1 次场景编译 + 23 次命中，但每姿态仍整包上传 `1,456,560 B`（均值/p95/max 相同）；`scratchCapacityBytes=1,357,632 B`、`sceneBytes=1,408,008 B`。这量化了下一步静态 VBO 分离可消除的重复上传。
-- **复验**：`python run_tests.py --browser`（临时两步课执行 `test_viewer_keyboard.py`，含新增 `test_upload_and_memory_contract`、`test_scene_cache_lru_and_memory`）。
+- **复验**：`python run_tests.py --browser`（临时两步课执行 `tests/test_viewer_keyboard.py`，含新增 `test_upload_and_memory_contract`、`test_scene_cache_lru_and_memory`）。
 
 ### 1.11 建模前的查找与选择器
 
@@ -156,7 +156,7 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 - **课程名与 Blender 参数延迟解析**：`studio.py` 不再在 argparse 建表时 glob 全部 `courses/*/*.json`（该机器约 21 ms），也不在 `--help`/`pack`/显式 `--blender` 时解析默认 Blender；正常课程只做一次直接文件检查，非法课程名仍列出可选课程并返回 2。正常 preview 的建模前查找从约 59 ms 降到约 15 ms；端到端仍由 Blender 启动、逐步快照和渲染主导，不能把两者相加当作整课加速。
 - **目标选择器 `nearest`**：一次编辑内的多个 `near` 目标共享同一次包围盒扫描；包围盒改为单趟遍历，顶点/边/面中心直接算标量平方距离，仍保留原顺序与并列时先到优先。80×80 网格合成夹具：单目标顶点 4.4→2.0 ms、边 8.3→6.0 ms、面 4.3→2.3 ms；4 个目标顶点 17.6→4.1 ms（约 4×）。真实 T 恤/裙课的控制笼较小，查找本身仅约 7/13 ms，属于可扩展性整理，不构成端到端提速。
 
-复验：`python -m unittest test_toolchain test_studio_timing test_edits`；`python run_tests.py --keep-going`。
+复验：`python -m unittest tests.test_toolchain tests.test_studio_timing tests.test_edits`；`python run_tests.py --keep-going`。
 
 ### 1.12 静态 VBO 常驻与动态缓冲分离（第五轮 B 路）
 
@@ -164,7 +164,7 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 - **动态缓冲**：`scratch` 与 `dynamicBuffer` 只装活动物体的 10 个绘制分区；同一快照换姿态时不再重复构造或上传静态物体。场景的静态 bounds 仍参与中心/半径计算，保持相机取景不变。
 - **绘制顺序不变**：`plan` 按原分区 k=0..9 生成段列表：bin0 静态三角→活动三角 bin1/2；bin3 先静态边段再动态边段（保持原单缓冲中“静态边在前、活动边在后”的顺序），无实体三角且非线框/练习时仍跳过 bin3；bin6 仍先对全部分段做关闭颜色写入的深度预写，再混合绘制；bin7 静态 ghost 边；bin8/4/9 保持 5 次 pan 偏移描边；bin5 点保持原样。切换 VBO 时重新执行 `vertexAttribPointer`，uniform 查询缓存不受影响。
 - **新增统计**：`staticUploads / staticUploadBytes / dynamicUploads / dynamicUploadBytes / staticGpuBytes / peakStaticGpuBytes`；既有 `uploads / uploadBytes / uploadBytesMax` 统计全部 `gl.bufferData` 调用（冷加载可能为 2 次：静态 VBO + 动态缓冲）。
-- **浏览器回归**：`test_viewer_keyboard.py` 新增 `test_static_vbo_reuse_across_poses`（冷加载静态+动态各 1 次上传，随后同快照换姿态静态上传 0 次、只传动态、画面随姿态变化）；`test_scene_cache_lru_and_memory` 更新为冷快照 2 次上传、LRU 淘汰后重新进入重新上传静态 VBO 且截图一致。
+- **浏览器回归**：`tests/test_viewer_keyboard.py` 新增 `test_static_vbo_reuse_across_poses`（冷加载静态+动态各 1 次上传，随后同快照换姿态静态上传 0 次、只传动态、画面随姿态变化）；`test_scene_cache_lru_and_memory` 更新为冷快照 2 次上传、LRU 淘汰后重新进入重新上传静态 VBO 且截图一致。
 - **实测（同一云主机 headless Chromium SwiftShader）**：
   - 真实杯课 178 个 track 姿态：总上传字节 `8,286,792 B`（旧 10,969,512 B，降低 24.5%），`uploads=185`（7 次多物体快照静态 VBO 共 208,656 B + 178 次动态 8,078,136 B），单次上传均值 44,793.5 B、最大 69,120 B（旧均值 61,626.5 B、最大 98,928 B）。
   - 合成 30 物体 / 17,340 三角面、同一快照 24 姿态：旧版 24 次 × 1,456,560 B = 34,957,440 B；新版 1 次静态 1,408,008 B + 24 次动态 48,552 B = 2,573,256 B（降低 92.6%，13.6×）；热姿态单次上传 48,552 B，是旧版的 1/30；浏览器内姿态耗时中位 4.40→0.50 ms（只作同机参考）。
@@ -179,11 +179,11 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 | `engine/playback.js`、`engine/assist.js`、`engine/viewer.js` | 跟练页运行时：二分查找替代线性扫描、遮挡测试复用投影点列、静态场景层预编译与 scratch 复用；`viewport.stats` 暴露浏览器操作计数（Node/浏览器内等价性已验证）。 |
 | `studio.py` | 阶段编排：`check`/`cut samples`/`page` 通过 `run_track(..., "write"/"read")` 共享同一份相机轨迹；建模前按需解析课程路径和 Blender 路径。 |
 | `engine/toolchain.py`、`engine/mesh_ops.py` | 惰性 Blender 安装位置查找；共享包围盒的选择器查找（见 1.11）。 |
-| `perf_probe.py` | 统一入口：合成夹具生成、L0 场景、L1 八个探针、硬超时子进程、报告输出、契约初始化。L0 各场景开始前调用 `gpu.reset_upload_cache()` 保证冷测；`--init-contracts` 对已达成的整数 target 自动收紧 ceiling。 |
+| `perf/perf_probe.py` | 统一入口：合成夹具生成、L0 场景、L1 八个探针、硬超时子进程、报告输出、契约初始化。L0 各场景开始前调用 `gpu.reset_upload_cache()` 保证冷测；`--init-contracts` 对已达成的整数 target 自动收紧 ceiling。 |
 | `perf/contracts.json` | L0 确定性上限（ratchet 地板）+ 架构目标；由 `--init-contracts` 从实测生成。 |
 | `perf/baseline.json` | 第二轮优化后标定（云主机 4 核 llvmpipe，独占无并发）的完整机器可读报告。 |
-| `test_perf_contract.py` | L0 契约校验 + **五类故障注入 TDD** + page 阶段空转测试 + 预算上限检查，共 9 项（默认回归套件已包含，实测 ~8 s）。 |
-| `test_viewer_keyboard.py` | Playwright 浏览器回归：键盘归属、同姿态零上传、静态场景层复用操作计数（`builds/sceneBuilds/sceneHits/uploads`）与盲选投影等价。 |
+| `tests/test_perf_contract.py` | L0 契约校验 + **五类故障注入 TDD** + page 阶段空转测试 + 预算上限检查，共 9 项（默认回归套件已包含，实测 ~8 s）。 |
+| `tests/test_viewer_keyboard.py` | Playwright 浏览器回归：键盘归属、同姿态零上传、静态场景层复用操作计数（`builds/sceneBuilds/sceneHits/uploads`）与盲选投影等价。 |
 
 主要计数器：`gpu.render`、`gpu.mesh_upload`、`gpu.mat_upload`、`gpu.material_data`、`gpu.fullscreen_draw`、`gpu.readback`、`gpu.overlay`、`gpu.overlay_readback`、`font.load`（仅 lru 未命中时计数）、`snapshot.file_parse`、`film.data/frame/magnifier/cage`、`cut.shot/hero`、`history.scan_steps`、`ir.sample`、`page.verify_shot`。
 
@@ -206,11 +206,11 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 | `font_warm` | — | — | 暖帧 `font.load=0` | 0（已达标） |
 | `snapshot_frames`（全部帧汇总） | — | — | 帧渲染期间 `snapshot.file_parse=0`（仅导入时 1 次） | 0（已达标） |
 
-> 契约中的 ceiling 是确定性 ratchet 地板：只允许持平或下降。优化完成后用 `python perf_probe.py --level L0 --init-contracts` 收紧地板（本轮已执行：`camera_only/magnifier_frame` 的 upload/mat/material 均收紧为 1，`distinct_frames` upload/mat/material=1，`hero_frame` `film.data/history.scan_steps=0`，`static_shot` 首帧 history=3、rest history=0，`magnifier_frame.history.scan_steps=3`），**不允许无说明地抬高 ceiling**。
+> 契约中的 ceiling 是确定性 ratchet 地板：只允许持平或下降。优化完成后用 `python perf/perf_probe.py --level L0 --init-contracts` 收紧地板（本轮已执行：`camera_only/magnifier_frame` 的 upload/mat/material 均收紧为 1，`distinct_frames` upload/mat/material=1，`hero_frame` `film.data/history.scan_steps=0`，`static_shot` 首帧 history=3、rest history=0，`magnifier_frame.history.scan_steps=3`），**不允许无说明地抬高 ceiling**。
 
 ### 故障注入 TDD（证明哨兵真的能抓到退化）
 
-`python test_perf_contract.py` 在真实代码上注入以下五类缺陷，要求 `check_l0()` 对受影响场景报出 violation（否则测试失败）：
+`python tests/test_perf_contract.py` 在真实代码上注入以下五类缺陷，要求 `check_l0()` 对受影响场景报出 violation（否则测试失败）：
 
 | 注入的缺陷 | 模拟方式 | 被哪条契约抓到 |
 | --- | --- | --- |
@@ -253,25 +253,25 @@ L0 + L1 的硬预算上限合计 **58 s**（≤ 60 s 上限），常规机器上
 
 ```sh
 # 0) 无需 Blender/浏览器；任意机器默认离线可用
-python test_perf_contract.py          # L0 契约 + 五类故障注入 + page 空转检查，9 项 ~8 s
-python perf_probe.py --level L0       # 只跑 L0 场景并打印操作次数（~2.5 s）
-python perf_probe.py                  # L0 + 8 个 L1 探针（硬预算 58 s，实测 ~15–18 s）
-python perf_probe.py --json out.json  # 同时保存机器可读报告
-python perf_probe.py --level all --json perf/baseline.json  # 刷新完整基线（独占无并发）
-python perf_probe.py --list           # 列出探针与预算
-python perf_probe.py --probe P05      # 单独跑一个探针（调试用）
-python perf_probe.py --budget-scale 2 # 慢机器上临时把预算 ×2（仅调试，不改契约）
+python tests/test_perf_contract.py          # L0 契约 + 五类故障注入 + page 空转检查，9 项 ~8 s
+python perf/perf_probe.py --level L0       # 只跑 L0 场景并打印操作次数（~2.5 s）
+python perf/perf_probe.py                  # L0 + 8 个 L1 探针（硬预算 58 s，实测 ~15–18 s）
+python perf/perf_probe.py --json out.json  # 同时保存机器可读报告
+python perf/perf_probe.py --level all --json perf/baseline.json  # 刷新完整基线（独占无并发）
+python perf/perf_probe.py --list           # 列出探针与预算
+python perf/perf_probe.py --probe P05      # 单独跑一个探针（调试用）
+python perf/perf_probe.py --budget-scale 2 # 慢机器上临时把预算 ×2（仅调试，不改契约）
 
 # 调试：page 阶段每步重渲染做尺寸断言（默认关闭）
-MOTION_STUDIO_VERIFY_SHOTS=1 python perf_probe.py --level L0
+MOTION_STUDIO_VERIFY_SHOTS=1 python perf/perf_probe.py --level L0
 # 视觉保真抽查（Linux/bash）
 python run_tests.py                   # 默认：审计项（警告不阻断）+ 核心门禁（失败即停）；--strict 升级审计项
-python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练页键盘回归（需先构建）
+python tests/test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练页键盘回归（需先构建）
 ```
 
-- **更新基线（只降不升）**：优化落地后用 `python perf_probe.py --level L0 --init-contracts` 重新生成 `perf/contracts.json`（本轮还会把已达成的整数 target 自动写为 ceiling；缺文件时只能显式初始化；已有契约时不得删除任何旧计数键或抬高上限）。提交时把 `perf/contracts.json` 与 `perf/baseline.json` 一并提交。
-- **新增契约**：在 `engine/*` 的架构关键点加 `perf.inc('名字')`，在 `perf_probe.py` 的 `COUNTER_KEYS`/`ZERO_CEILINGS`/`TARGETS` 登记，并在 `test_perf_contract.py` 加一条故障注入（先证明它能红）。
-- **回归套件**：`python run_tests.py` 把 `test_perf_contract.py` 与 `test_perf_verdict` 列为审计项（默认运行、失败只出 `WARN`；加 `--strict-perf` 或 `--strict` 才当门禁）。`test_share.py` 与 `test_bow_transfer.py` 属于按需套件（`--share` / `--research`），`--all` 用于发布前全开并升级审计项。L2 全量课程仍由 `python run_tests.py --full` 负责。`test_native_replay.py` 的 skirt same-version 偶发求值网格漂移是上游已知问题（已在未修改提交上复现），不属性能改动引入；使用 `--keep-going` 可继续运行已选套件，也可按需单测：`python test_edits.py`、`python test_bow_intent.py`、`python test_bow_transfer.py`、`python test_course.py`、`python test_share.py`、`python test_camera_track.py`、`python test_studio_timing.py`、`python test_frame_preview.py`。
+- **更新基线（只降不升）**：优化落地后用 `python perf/perf_probe.py --level L0 --init-contracts` 重新生成 `perf/contracts.json`（本轮还会把已达成的整数 target 自动写为 ceiling；缺文件时只能显式初始化；已有契约时不得删除任何旧计数键或抬高上限）。提交时把 `perf/contracts.json` 与 `perf/baseline.json` 一并提交。
+- **新增契约**：在 `engine/*` 的架构关键点加 `perf.inc('名字')`，在 `perf/perf_probe.py` 的 `COUNTER_KEYS`/`ZERO_CEILINGS`/`TARGETS` 登记，并在 `tests/test_perf_contract.py` 加一条故障注入（先证明它能红）。
+- **回归套件**：`python run_tests.py` 把 `tests/test_perf_contract.py` 与 `test_perf_verdict` 列为审计项（默认运行、失败只出 `WARN`；加 `--strict-perf` 或 `--strict` 才当门禁）。`tests/test_share.py` 与 `tests/test_bow_transfer.py` 属于按需套件（`--share` / `--research`），`--all` 用于发布前全开并升级审计项。L2 全量课程仍由 `python run_tests.py --full` 负责。`tests/test_native_replay.py` 的 skirt same-version 偶发求值网格漂移是上游已知问题（已在未修改提交上复现），不属性能改动引入；使用 `--keep-going` 可继续运行已选套件，也可按需单测：`python tests/test_edits.py`、`python tests/test_bow_intent.py`、`python tests/test_bow_transfer.py`、`python tests/test_course.py`、`python tests/test_share.py`、`python tests/test_camera_track.py`、`python tests/test_studio_timing.py`、`python tests/test_frame_preview.py`。
 
 ---
 
@@ -279,8 +279,8 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 
 ### 6.1 第一轮：测量/插桩与测试架构
 
-- `test_perf_contract.py`：8 项测试全部通过，~5.5 s；五类故障注入全部被对应契约抓到。
-- `perf_probe.py` 整轮：L0 2.5 s + L1 ~15 s = ~18 s（上限 58 s）。
+- `tests/test_perf_contract.py`：8 项测试全部通过，~5.5 s；五类故障注入全部被对应契约抓到。
+- `perf/perf_probe.py` 整轮：L0 2.5 s + L1 ~15 s = ~18 s（上限 58 s）。
 - 视觉回归：对同一合成夹具渲染 19 张帧（含片头、片尾、逐步时间点、BEVEL 放大镜帧），改动前后 `cut.shot/hero` 像素字节 SHA-256 **完全一致**。
 - 本轮只做测量/插桩与测试架构，**未实施优化**；下一轮优化的确定性入口来自 L0 的债与 L1 数据（见 1.1 与第二轮结果）。
 
@@ -288,9 +288,9 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 
 **契约与探针**
 
-- `python perf_probe.py --level L0 --init-contracts` 重标定 `perf/contracts.json`；`perf_probe.py --level all --json perf/baseline.json` 刷新基线（独占，无并发负载）。
+- `python perf/perf_probe.py --level L0 --init-contracts` 重标定 `perf/contracts.json`；`perf/perf_probe.py --level all --json perf/baseline.json` 刷新基线（独占，无并发负载）。
 - L0 全部确定性 ceiling 通过（2.5 s）：`static_shot` 首帧 render/upload/draw=1、history=3，后续 render/upload/font/film.frame/history=0；`camera_only` render=5 但 mesh/mat/material_data=1；`distinct_frames` render=5、upload/mat/material_data=1、history=15；`hero_frame` render/upload=1、`film.data=0`、history=0；`magnifier_frame` render=2、upload=1、`film.magnifier=1`、history=3、film.data=1。
-- `python test_perf_contract.py`：**9 项全部通过**（~8 s），含五类故障注入与新增 `test_page_stage_skips_verify_renders`。
+- `python tests/test_perf_contract.py`：**9 项全部通过**（~8 s），含五类故障注入与新增 `test_page_stage_skips_verify_renders`。
 
 **视觉与数据逐字节一致性**
 
@@ -302,7 +302,7 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 | cup page 产物 `lesson.ir.json` / `index.html` / `cover.jpg` | 逐文件对比 | 一致 |
 | 跟练页 JS：`lastAtMost` 二分 | 在 cup preview 页对 `ir.steps/ir.track/cues` 6,026 组帧号对比原生 `findLastIndex` | 0 差异 |
 | 跟练页 JS：`occluded` 预投影缓存 | 200 组随机查询点对比旧线性实现（同一随机顶点/三角面/投影） | 0 差异 |
-| 浏览器键盘回归 | `test_viewer_keyboard.py` 跑 2 步 block 课真实构建产物 | 通过 |
+| 浏览器键盘回归 | `tests/test_viewer_keyboard.py` 跑 2 步 block 课真实构建产物 | 通过 |
 
 **真实耗时（cup 课程 21 步 / 61 s / 1828 帧，llvmpipe）**
 
@@ -320,36 +320,47 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 
 **回归测试结果**
 
-- `run_tests.py` 默认套件：unit tests（22 tests, OK）、`test_perf_contract.py`（9 tests, OK）、`test_edits.py`（PASS, 75.1 s）；`test_native_replay.py` 停在已知上游偶发 `AssertionError: ('skirt same-version', 50)`（已在未修改提交上复现）。
-- 其余套件单独跑全部通过：`test_bow_intent.py`、`test_bow_transfer.py`、`test_course.py`（隔离构建/page/package/overwrite/stale/lock/失败构建检查通过）、`test_share.py`（逐步骤 + 合并 GIF/WebP、1080×1920 竖屏、pack 与 `--only` 模式通过）、`test_camera_track.py`（3 tests OK）、`test_studio_timing.py`（3 tests OK）、`test_frame_preview.py`（1 test OK）。
-- 浏览器：`test_viewer_keyboard.py` 通过（2 步 block 课构建产物）；cup preview 页（无 mp4）加载无 JS 报错（`initialized=true, gl=true`，仅 `lesson.mp4` 404 导致 readyState=0）。
+- `run_tests.py` 默认套件：unit tests（22 tests, OK）、`tests/test_perf_contract.py`（9 tests, OK）、`tests/test_edits.py`（PASS, 75.1 s）；`tests/test_native_replay.py` 停在已知上游偶发 `AssertionError: ('skirt same-version', 50)`（已在未修改提交上复现）。
+- 其余套件单独跑全部通过：`tests/test_bow_intent.py`、`tests/test_bow_transfer.py`、`tests/test_course.py`（隔离构建/page/package/overwrite/stale/lock/失败构建检查通过）、`tests/test_share.py`（逐步骤 + 合并 GIF/WebP、1080×1920 竖屏、pack 与 `--only` 模式通过）、`tests/test_camera_track.py`（3 tests OK）、`tests/test_studio_timing.py`（3 tests OK）、`tests/test_frame_preview.py`（1 test OK）。
+- 浏览器：`tests/test_viewer_keyboard.py` 通过（2 步 block 课构建产物）；cup preview 页（无 mp4）加载无 JS 报错（`initialized=true, gl=true`，仅 `lesson.mp4` 404 导致 readyState=0）。
 
 ### 6.3 第三轮微调：fit 轻量路径去冗余扫描
 
 - 改动：`engine/film.py` 的 `_evaluate(surface=False)` 不再执行 fit 结果不需要的逐物体 `pts.min/max`、blob 统计与 `pos.copy()`；`_fit_values` 对单物体避免 `np.vstack` 拷贝。计数器与视觉路径不变。
 - 验证：合成夹具 20 帧像素 SHA-256 与优化前一致；cup `preview` 产物 25 个文件（`.camera-track.npy`、`cup.json`、22 张样张等）逐文件 SHA-256 完全一致；`camera_track write` 0.260→0.188 s（-28%）。
 - `perf/baseline.json` 已在变基到最新 `origin/master` 后独占刷新（第三轮）：P08 净导入 0/26/98/152 ms（墙钟 α 1.63，单样本有噪声；确定性 ops 仍为 `film.data=1/1/1/1`、`history.scan_steps=427/787/1267/1747`、scan slope 0.557）。
-- 变基后复跑：`test_perf_contract.py` 13 项通过、`test_camera_track.py` 6 项通过、`test_perf_verdict.py` 11 项通过；`studio.py preview cup` 25 个产物逐字节一致（含 `.camera-track.npy`）。
-- 回归：`test_perf_contract.py` 11 项通过、`test_perf_verdict`+`test_run_tests` 15 项通过、`test_docs.py` 6 项通过、`test_camera_track.py` 3 项通过、`test_frame_preview.py` 1 项通过、`test_course.py` 通过。`test_native_replay.py` 的已知 `skirt same-version` 漂移仍未纳入本轮改动；`test_focus/practice/transfer` 仍依赖 `build/desk`，本工作区未构建。
+- 变基后复跑：`tests/test_perf_contract.py` 13 项通过、`tests/test_camera_track.py` 6 项通过、`tests/test_perf_verdict.py` 11 项通过；`studio.py preview cup` 25 个产物逐字节一致（含 `.camera-track.npy`）。
+- 回归：`tests/test_perf_contract.py` 11 项通过、`test_perf_verdict`+`test_run_tests` 15 项通过、`tests/test_docs.py` 6 项通过、`tests/test_camera_track.py` 3 项通过、`tests/test_frame_preview.py` 1 项通过、`tests/test_course.py` 通过。`tests/test_native_replay.py` 的已知 `skirt same-version` 漂移仍未纳入本轮改动；`test_focus/practice/transfer` 仍依赖 `build/desk`，本工作区未构建。
 
 ### 6.4 第四轮：跟练页静态场景预编译
 
-- 改动：`engine/viewer.js` 增加按几何 key 的扁平化 `Float32Array` 缓存、按快照静态层缓存（LRU=4）和复用 scratch 装配；`viewport.stats` 提供确定性计数；`test_viewer_keyboard.py` 新增 `test_static_scene_reuse`。
+- 改动：`engine/viewer.js` 增加按几何 key 的扁平化 `Float32Array` 缓存、按快照静态层缓存（LRU=4）和复用 scratch 装配；`viewport.stats` 提供确定性计数；`tests/test_viewer_keyboard.py` 新增 `test_static_scene_reuse`。
 - 验证：杯课 179 姿态 × 2 轮中位 0.9→0.1 ms、总 284.9→81.8 ms；合成 30 物体大场景中位 8→0.3 ms、总 2,214→152 ms；两版上传次数（356）与真实字节数（杯课 21,939,024 B、合成 209,869,392 B）完全相同；120 张交互状态截图逐像素一致。早期文档把浮点元素个数误写成字节，已按 `byteLength` 更正。
-- 复验：`python run_tests.py --browser`（会临时构建两步课并跑 `test_viewer_keyboard.py`），或对任意带 `lesson.mp4` 的完整构建执行 `python test_viewer_keyboard.py <index.html> --chromium <浏览器>`；查看 `viewport.stats` 可核对静态层编译/命中次数。
+- 复验：`python run_tests.py --browser`（会临时构建两步课并跑 `tests/test_viewer_keyboard.py`），或对任意带 `lesson.mp4` 的完整构建执行 `python tests/test_viewer_keyboard.py <index.html> --chromium <浏览器>`；查看 `viewport.stats` 可核对静态层编译/命中次数。
 
 ### 6.5 第五轮 A 路：浏览器性能契约与内存观测
 
-- 改动：`engine/viewer.js` 新增 `uploadBytesMax / pieceBytes / sceneBytes / scratchCapacityBytes / evictions / peakCacheBytes`，LRU 淘汰/清空时同步维护 `sceneBytes`；`test_viewer_keyboard.py` 新增 `test_upload_and_memory_contract`（字节口径 + 视图零重建）和 `test_scene_cache_lru_and_memory`（5 快照淘汰 + 冷加载像素一致 + 峰值账目）。
+- 改动：`engine/viewer.js` 新增 `uploadBytesMax / pieceBytes / sceneBytes / scratchCapacityBytes / evictions / peakCacheBytes`，LRU 淘汰/清空时同步维护 `sceneBytes`；`tests/test_viewer_keyboard.py` 新增 `test_upload_and_memory_contract`（字节口径 + 视图零重建）和 `test_scene_cache_lru_and_memory`（5 快照淘汰 + 冷加载像素一致 + 峰值账目）。
 - 验证：`python3 -c "import run_tests; print(run_tests.browser_smoke())"` 通过（键盘/驻留/静态复用/字节内存契约/LRU/盲选/播放/转移缓存）；杯课 178 次上传字节均值 61,626.5 B、p95/max 98,928 B；合成 24 姿态整包上传 1,456,560 B/次。
 - 结论：P0 先锁住确定性操作计数和真实字节口径，不设绝对毫秒门禁；下一步 B 路再拆静态 VBO。
 
 ### 6.6 第五轮 B 路：静态 VBO 常驻与动态缓冲分离
 
-- 改动：`engine/viewer.js` 将静态场景层拆为按快照懒上传的独立 VBO（三角+边按顶点计数分段），动态分区改走 `dynamicBuffer` 与独立 scratch；`draw()` 改为按原 k=0..9 顺序消费静态/动态分段计划，保留 bin3 混合顺序、bin6 深度预写+透明混合、bin7 ghost 边、bin8/4/9 五遍 pan 描边；新增静态/动态上传与 GPU 字节统计，LRU/清空/上下文丢失释放静态 buffer；`test_viewer_keyboard.py` 新增 `test_static_vbo_reuse_across_poses` 并更新 LRU 计数契约。
+- 改动：`engine/viewer.js` 将静态场景层拆为按快照懒上传的独立 VBO（三角+边按顶点计数分段），动态分区改走 `dynamicBuffer` 与独立 scratch；`draw()` 改为按原 k=0..9 顺序消费静态/动态分段计划，保留 bin3 混合顺序、bin6 深度预写+透明混合、bin7 ghost 边、bin8/4/9 五遍 pan 描边；新增静态/动态上传与 GPU 字节统计，LRU/清空/上下文丢失释放静态 buffer；`tests/test_viewer_keyboard.py` 新增 `test_static_vbo_reuse_across_poses` 并更新 LRU 计数契约。
 - 验证：`python3 run_tests.py --keep-going --strict-perf` 全 PASS；`python3 -c "import run_tests; print(run_tests.browser_smoke())"` 全 PASS；`python3 /tmp/compare_pages.py /tmp/cup_base.html /tmp/cup_b.html` 188 张截图 0 像素差异。
 - 量化：杯课上传字节 10,969,512→8,286,792 B（-24.5%）；合成大场景 34,957,440→2,573,256 B（-92.6%，13.6×），热姿态单次上传 1,456,560→48,552 B（1/30）。
 - 风险：静态 VBO 按 LRU=4 场景数而非字节设限；`scene.tri/edge` CPU 副本仍保留（`sceneBytes` 仍计入）；选区/顶点覆盖仍会重建并重传活动物体动态缓冲（下一路 C 处理）。
+
+### 6.7 第六轮 B 路：`film.cage` 空间分格与逐字节回归
+
+- **改动**：新增 `engine/cage_surface.py` 作为 `film.cage` 的最近面投影实现：目标顶点先按原始字节去重（保留 `-0.0` / NaN payload 区分），再落入均匀网格；每个三角形只在自身 AABB 外扩一格的候选点里求最近点，最近距离仍大于一格的点走全量补算。平局保持最小三角形索引，三角形跨度超过 `SPAN_GUARD_CELLS=4096` 时退回全量候选，防止细长面枚举大量空格。`engine/cage_motion.py::project_surface` 保留作 oracle，逐字节对照。
+- **正确性边界**：发现 NumPy 单行 matvec 与 ≥2 行批量的 FMA/舍入路径相差 1 ULP；因此每次评估批不足两行时复制到两行（仅当调用方原本至少有两个目标顶点），并增加单行候选/单行回退回归。另一处边界是目标点大面积落在网格远处时回退会变慢：预检目标到笼包围盒的距离，若 ≥25% 目标已超出一格（且唯一目标 ≥16），直接执行一次全批基准投影，避免“网格扫描 + 全量回退”双份成本；退化面、零面积面、等距面、连续修改器变形与跨度保护均有字节一致测试。
+- **合成与真实对照**（`python3 bench_cage_surface.py --trials 2 --build-root build --json build/cage-bench.json`；同机 4 核 Linux/Blender 5.2.5，oracle 为原参考循环）：
+  - 真实最大对：高脚花器 `T=6400 / 去重目标 U=3202 / 原始目标 19200`，oracle 32.07 s、旧去重参考 4.57 s、分格 0.601 s（相对旧去重 7.61×，相对原循环 53.4×）；台灯 `T=3328 / U=1666`：8.89 s → 1.37 s → 0.309 s；花器 cavity `T=3712 / U=1858`：10.72 s → 1.65 s → 0.330 s；三者位置与法线均与参考循环逐字节一致。
+  - 分格统计：花器最大对索引构建 6.8 ms、候选测试 324,823 次（占 `T·U=20,492,800` 的 1.6%）、每三角形候选 p50=8 / p90=96 / max=163、回退 0、跨度退回 0、占用网格 1498 个；峰值内存由 `tracemalloc` 计 1.97 MB → 2.87 MB（索引与唯一目标常驻）。
+  - 极端场景：均匀面片 5.08×；密集团簇（目标离笼较远）自适应全批 0.305→0.309 s；细长三角面/多尺度/回退场景与参考一致，耗时与旧参考相当（约 0.97–0.89×，因候选几乎无剪枝或回退主导）；跨度保护极小样本仍正确退回全量。
+- **端到端回归**：在 508daae 基线与 B 工作区各自全新构建 `lamp` / `goblet` / `goblet_cavity` preview，三课 `.camera-track.npy` 逐字节完全一致（maxdiff=0，分别 73,784 / 58,808 / 75,512 字节）；`geometry-check` 5.33→2.73 s、3.99→2.69 s、2.69→2.20 s。Blender 原生导出的 `mesh.json` 行顺序与 llvmpipe 预览 PNG 像素存在既有非确定性，因此不以它们做字节基线；以参考循环输出、相机轨迹和几何测试为准。
+- **复验**：`python3 -m unittest test_cage_surface test_cage_motion`；`python3 bench_cage_surface.py --trials 2 --json build/cage-bench.json`；`python3 run_tests.py --strict --keep-going`。下一步暂不引入 BVH，先用 `stats`（候选分位、回退点、跨度网格数、索引/搜索耗时）监控真实课程；若出现候选数长期高位或回退占比 >25% 的课程，再评估分层结构。
 
 ## 7. 未解决风险与限制
 
@@ -372,7 +383,7 @@ python test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 跟练
 7. **未改的 hero/并行/share 分支**：`hero()` 165 帧仍逐帧完整渲染 3D 动画（渐变与文字是 2D，但 3D 相机/几何逐帧变化，仅缓存 `data(end)` 数据）；多进程渲染（需 `LP_NUM_THREADS=1` + 分帧段 + ffmpeg 拼接，且共享 VM 上易互相抢核）与 `engine/share.py --share` 并行化未实施；share 可选分支仍是 2–3 分钟量级。
 8. **GPU 顶点缓冲高水位**：网格、材质和选区缓冲都按需增长，不再受固定预留值限制。缓冲在进程内不缩小，极端密网格仍受实际内存与显存限制。
 9. **内存/调试开关边界**：`engine/gpu.py` 上传字节缓存与 `engine/film.py` 几何/拟合 LRU（各上限 6 份）会常驻保留最后若干份 payload/几何（约单帧网格量级）；`engine/page.py` 新增 `MOTION_STUDIO_VERIFY_SHOTS=1` 调试开关（默认关闭），仅用于人工复核每步成片尺寸。
-10. **已知前置失败**：`test_native_replay.py` 的 `('skirt same-version', 50)` 为上游偶发求值网格漂移（历史记录见 `ef37d75`，已在无本轮改动的提交上复现），与本轮无关但会阻断 `run_tests.py` 顺序执行后续套件，修复它属于独立问题。
+10. **已知前置失败**：`tests/test_native_replay.py` 的 `('skirt same-version', 50)` 为上游偶发求值网格漂移（历史记录见 `ef37d75`，已在无本轮改动的提交上复现），与本轮无关但会阻断 `run_tests.py` 顺序执行后续套件，修复它属于独立问题。
 
 ## 8. 真实裙课：构建速度和改稿反馈
 
@@ -397,20 +408,20 @@ python studio.py build skirt
 ### 跟练页：复用已展开的网格组件
 
 同一份 76 步裙课快照，离线 Chromium 各跳 76 次：计算包围盒、展开面、展开边均由 77 次降到 30 次，展开数组累计分配 22,431,744 → 6,210,048 字节。该计数不是浏览器峰值内存；GPU 上传次数和字节数不变。
-76 次上传逐次比对均一致，另抽查六张 3D 视口 PNG 全部逐字节一致。常规回归：`python test_viewer_keyboard.py <本地 index.html>` 验证共享与独立拓扑/坐标的上传数据，`python test_transfer_cache.py` 验证换题和换视角的失效边界。
+76 次上传逐次比对均一致，另抽查六张 3D 视口 PNG 全部逐字节一致。常规回归：`python tests/test_viewer_keyboard.py <本地 index.html>` 验证共享与独立拓扑/坐标的上传数据，`python tests/test_transfer_cache.py` 验证换题和换视角的失效边界。
 
 ### 原生导出：减少重复读取求值网格
 
 在 Blender 4.3.2 单线程的同一次裙课导出中，对每份求值网格交替运行旧、新三角行生成逻辑。77 份结果完全相同（66 份三角面、11 份无三角面的快照），读取与组装子阶段 4.210 → 1.860 秒。本次 `mesh.json` 序列化另用 6.773 秒，未改变格式或门禁，不将子阶段收益视为整课加速。
 
-`python -m unittest test_snapshot_rows test_native_signature` 验证读数复用和行顺序；`python studio.py build skirt` 走正式的独立 Blender 重放入口。用 `MOTION_STUDIO_RENDER_STATS=1` 查看成片阶段读数；使用同一冻结快照，前后抽查 12 张裙课原始 RGB 完全一致。
+`python -m unittest tests.test_snapshot_rows tests.test_native_signature` 验证读数复用和行顺序；`python studio.py build skirt` 走正式的独立 Blender 重放入口。用 `MOTION_STUDIO_RENDER_STATS=1` 查看成片阶段读数；使用同一冻结快照，前后抽查 12 张裙课原始 RGB 完全一致。
 
 ### 成片合成：复用操作栏与重复面角投影
 
 - 裙课 5,552 个步骤帧中，右侧操作栏实际绘制 1,438 次；进度条、指针及浮层仍逐帧绘制。固定非均匀视口输入的 528 帧 A/B/B/A 合成对照约 2.69–2.74 → 1.19–1.38 秒，不含三维绘制。独立差分覆盖 5,717 个时间轴帧与 300 次乱序跳帧。指定自定义字体时保留直接绘制。
-- 细分、实体化和倒角的过渡投影只查同字节的 XYZ 一次，按原角点顺序还原，不改距离、精度、法线或平局规则。冻结裙课四个过渡的 13,056 个角点合为 2,240 个查询；最近面投影阶段约 3.07 → 0.52 秒，两个输出数组逐字节一致。另一份真实高脚杯快照的细分过渡为 11,136 → 1,858 个查询，冷投影约 4.29 → 0.59 秒，输出同样逐字节一致。以上不是整课构建计时。
+- 细分、实体化和倒角的过渡投影在测过的常规 float64 行布局下复用同字节的 XYZ 查询，按原角点顺序还原。实际投影公式和平局遍历保持不变；特殊布局及批次见本节末的数值护栏。冻结裙课四个过渡的 13,056 个角点合为 2,240 个查询；最近面投影阶段约 3.07 → 0.52 秒，两个输出数组逐字节一致。另一份真实高脚杯快照的细分过渡为 11,136 → 1,858 个查询，冷投影约 4.29 → 0.59 秒，输出同样逐字节一致。以上不是整课构建计时。
 
-复验：`python -m unittest test_cage_motion test_perf_contract`。真实帧可用 `python studio.py frames skirt --frame 165 2640 2757 2886 3518 5716` 在同一冻结快照上核对 `frames.json` 的 RGB 摘要；不要用两次独立 Blender 求值替代同源差分。
+复验：`python -m unittest tests.test_cage_motion tests.test_perf_contract`。真实帧可用 `python studio.py frames skirt --frame 165 2640 2757 2886 3518 5716` 在同一冻结快照上核对 `frames.json` 的 RGB 摘要；不要用两次独立 Blender 求值替代同源差分。
 
 ### 裙课完整成片同源对照
 
@@ -425,3 +436,11 @@ python studio.py build skirt
 有声、静音 MP4 各自逐字节相同。单轮 A/B 的成片阶段少约 23 秒（9.3%）；不外推到其他机器，也不把随后修复 `python -O` 等待编码器的改动算作提速。
 
 复测用两个独立检出，在同一冻结输出目录串行运行各自的 `engine/render.py skirt.json`，设置 `MOTION_STUDIO_RUN_TRACK=read`、`MOTION_STUDIO_RENDER_STATS=1`。每轮单独保留日志、`lesson.mp4` 和 `silent.mp4`，用 `cmp` 对照，避免第二轮覆盖第一轮。
+
+### 分格投影复核：先保留参考路径
+
+同一 Blender 4.3.2 / NumPy 2.5.4 云端环境，固定灯、FILL 花器、裙课的十个修改器过渡，对去重全扫描与实验分格做单线程 A/B/B/A 比较。实际样本的投影点和法线逐字节一致。最大花器实体化局部约 3.37 → 0.48 秒，台灯倒角约 1.68 → 0.44 秒；这些是冷投影，不是整课加速。
+
+但合成反例已证实：NumPy 的矩阵向量乘法随数据类型、布局和批次变化，可能使近等距面选到另一条法线；实验分格甚至在默认 32 格时也出现过。生产路径不启用分格。不要以新候选作为旧输出的验收真值；以原全批次 `_project_surface` 作参照，运行 `python -m unittest test_cage_motion test_cage_surface`。跨 Windows/BLAS 尚未复测。
+
+本轮在现有主线另行确证了单目标去重、float32 和列优先布局的变化，因此生产去重仅限原生 float64 行优先 XYZ（含普通跨列步幅）且至少两个唯一查询；其他输入直接保留原批次。本机对上述十个实际修改器快照，去重路径与未去重参考的完整投影点、法线也均逐字节一致。

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "ceilings = deterministic ratchet baseline measured on this repo (operation counts, machine-independent). targets = architecture goal. Never raise a ceiling silently; lower it with `python perf_probe.py --init-contracts` after an intentional improvement.",
+  "note": "ceilings = deterministic ratchet baseline measured on this repo (operation counts, machine-independent). targets = architecture goal. Never raise a ceiling silently; lower it with `python perf/perf_probe.py --init-contracts` after an intentional improvement.",
   "scenarios": {
     "static_shot": {
       "frames": 5,
