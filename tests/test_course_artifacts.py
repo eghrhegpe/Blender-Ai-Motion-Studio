@@ -260,7 +260,7 @@ class CourseArtifactsTest(unittest.TestCase):
                     course_artifacts.record(None, "goblet", "V2", folder, "ci-artifacts")
 
 
-    def test_cli_record_roundtrip_and_workflow_has_no_release_dependency(self):
+    def test_cli_record_roundtrip_and_obsolete_self_hosted_workflow_removed(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "out"
             write_files(folder)
@@ -279,14 +279,10 @@ class CourseArtifactsTest(unittest.TestCase):
                                                         "--version", "V2", "--folder", str(folder)]), 0)
             self.assertEqual(manifest_path.read_text(encoding="utf-8"), before)
 
-        workflow = (ROOT / ".github" / "workflows" / "course-artifacts.yml").read_text(encoding="utf-8")
-        self.assertIn("workflow_dispatch:", workflow)
-        self.assertIn("studio.py build", workflow)
-        self.assertIn("scripts/course_artifacts.py record", workflow)
-        self.assertIn("HEAD:ci-artifacts", workflow)
-        self.assertIn("HEAD:master", workflow)
-        self.assertNotIn("gh release create", workflow)
-        self.assertNotIn("releases.index.json", workflow)
+        self.assertFalse(
+            (ROOT / ".github" / "workflows" / "course-artifacts.yml").exists(),
+            "obsolete self-hosted Course artifacts workflow must stay removed from the Actions sidebar",
+        )
 
 
 if __name__ == "__main__":
