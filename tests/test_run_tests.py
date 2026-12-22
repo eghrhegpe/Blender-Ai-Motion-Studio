@@ -3,6 +3,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -14,6 +15,21 @@ import run_tests
 
 
 class RunnerTests(unittest.TestCase):
+    def _change_set(self, paths, base_sha="b" * 40, merge_base="c" * 40, head="a" * 40):
+        return {"requested_base": "base", "base_sha": base_sha,
+                "merge_base": merge_base, "head": head,
+                "changed_files": list(paths)}
+
+    def _snapshot(self, identity="abc", head="a" * 40, dirty=False, digest="0" * 64):
+        return {"head": head, "dirty": dirty,
+                "dirty_files": ["dirty file.py"] if dirty else [],
+                "file_hashes": {"dirty file.py": digest} if dirty else {},
+                "worktree_digest": digest, "identity": identity}
+
+    def _git(self, root, *args):
+        return subprocess.run(["git", *args], cwd=str(root), check=True,
+                              capture_output=True, text=True).stdout.strip()
+
     def exercise(self, args=(), failures=()):
         calls = []
 
@@ -156,39 +172,153 @@ class RunnerTests(unittest.TestCase):
         self.assertTrue(shared["escalated_full_gate"])
         self.assertEqual(shared["labels"], list(run_tests.FULL_LABELS))
 
+        union = run_tests.select_domains(["engine/share.py", "run_tests.py"])
+        self.assertTrue(union["escalated_full_gate"])
+        self.assertIn("test_share.py", union["labels"])
+        self.assertTrue(set(run_tests.FULL_LABELS) <= set(union["labels"]))
+
+        studio = run_tests.select_domains(["studio.py"])
+        self.assertTrue(studio["escalated_full_gate"])
+        for path in ("engine/render.py", "engine/film.py", "engine/page.py"):
+            runtime = run_tests.select_domains([path])
+            self.assertIn("test_native_replay.py", runtime["labels"])
+            self.assertIn("test_course.py", runtime["labels"])
+            self.assertFalse(runtime["escalated_full_gate"])
+        for path in ("engine/viewer.js", "engine/playback.js"):
+            player = run_tests.select_domains([path])
+            self.assertIn("test_course.py", player["labels"])
+            self.assertIn("test_share.py", player["labels"])
+            self.assertFalse(player["escalated_full_gate"])
+        errors = run_tests.select_domains(["engine/errors.py"])
+        self.assertEqual(errors["labels"], ["test_docs.py", "unit tests"])
+
         unknown = run_tests.select_domains(["mystery/new-file.bin"])
         self.assertTrue(unknown["escalated_full_gate"])
         self.assertEqual(unknown["unmatched"], ["mystery/new-file.bin"])
 
     def test_changed_gate_plan_and_execution_with_evidence(self):
-        with patch.object(run_tests, "collect_changed_paths", return_value=["README.md"]):
+        with patch.object(run_tests, "collect_change_set",
+                          return_value=self._change_set(["README.md"])):
             rc, calls, out = self.exercise(("--changed", "base", "--plan"))
         self.assertEqual(rc, 0)
         self.assertEqual(calls, [])
         self.assertIn("Domains: docs", out)
         self.assertIn("Selected suites: test_docs.py", out)
+        self.assertIn("Base SHA: bbbbbbbbbbbb", out)
 
+        snapshot = self._snapshot()
         with tempfile.TemporaryDirectory() as tmp:
             evidence = Path(tmp) / "evidence.json"
-            with patch.object(run_tests, "collect_changed_paths", return_value=["README.md"]):
+            with patch.object(run_tests, "collect_change_set",
+                              return_value=self._change_set(["README.md"])), \
+                    patch.object(run_tests, "source_identity", return_value=snapshot):
                 rc, calls, out = self.exercise(("--changed", "base", "--evidence", str(evidence)))
             self.assertEqual(rc, 0)
             self.assertEqual(calls, [("test_docs.py", True)])
             record = json.loads(evidence.read_text(encoding="utf-8"))
             self.assertEqual(record["mode"], "changed")
-            self.assertEqual(record["base"], "base")
+            self.assertEqual(record["requested_base"], "base")
+            self.assertEqual(record["base_sha"], "b" * 40)
+            self.assertEqual(record["merge_base"], "c" * 40)
+            self.assertEqual(record["head"], snapshot["head"])
             self.assertEqual(record["changed_files"], ["README.md"])
             self.assertEqual(record["domains"], ["docs"])
+            self.assertFalse(record["dirty"])
+            self.assertTrue(record["inputs_stable"])
             self.assertEqual(record["suites"][0]["label"], "test_docs.py")
             self.assertEqual(record["suites"][0]["status"], "pass")
             self.assertEqual(record["result"], "pass")
 
-        with patch.object(run_tests, "collect_changed_paths", return_value=["engine/geometry_math.py"]):
-            rc, calls, out = self.exercise(("--changed", "base", "--keep-going",
-                                             "--evidence", str(Path(tempfile.gettempdir()) / "unused.json")))
-        self.assertEqual(rc, 0)
-        self.assertEqual([label for label, _required in calls], list(run_tests.FULL_LABELS))
-        self.assertIn("Escalated to full default gate", out)
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = Path(tmp) / "full.json"
+            with patch.object(run_tests, "collect_change_set", return_value=self._change_set(
+                    ["engine/share.py", "run_tests.py"])), \
+                    patch.object(run_tests, "source_identity", return_value=snapshot):
+                rc, calls, out = self.exercise(("--changed", "base", "--keep-going",
+                                                 "--evidence", str(evidence)))
+            self.assertEqual(rc, 0)
+            self.assertIn("test_share.py", [label for label, _required in calls])
+            self.assertTrue(set(run_tests.FULL_LABELS) <= {l for l, _r in calls})
+            self.assertIn("specialty suites kept", out)
+            self.assertEqual(json.loads(evidence.read_text(encoding="utf-8"))["result"], "pass")
+
+    def test_changed_gate_no_changes_writes_no_changes_evidence(self):
+        snapshot = self._snapshot(dirty=True, identity="dirty-1")
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = Path(tmp) / "none.json"
+            with patch.object(run_tests, "collect_change_set", return_value=self._change_set([])), \
+                    patch.object(run_tests, "source_identity", return_value=snapshot):
+                rc, calls, out = self.exercise(("--changed", "origin/master", "--evidence", str(evidence)))
+            self.assertEqual(rc, 0)
+            self.assertEqual(calls, [])
+            self.assertIn("nothing to verify", out)
+            record = json.loads(evidence.read_text(encoding="utf-8"))
+            self.assertEqual(record["result"], "no-changes")
+            self.assertEqual(record["changed_files"], [])
+            self.assertEqual(record["suites"], [])
+            self.assertTrue(record["dirty"])
+            self.assertEqual(record["source_identity"], "dirty-1")
+
+    def test_changed_gate_invalidates_evidence_when_inputs_change_mid_run(self):
+        before = self._snapshot(identity="before", head="1" * 40)
+        after = self._snapshot(identity="after", head="2" * 40)
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = Path(tmp) / "changed.json"
+            with patch.object(run_tests, "collect_change_set",
+                              return_value=self._change_set(["README.md"], head="1" * 40)), \
+                    patch.object(run_tests, "source_identity", side_effect=[before, after]):
+                rc, calls, out = self.exercise(("--changed", "base", "--evidence", str(evidence)))
+            self.assertEqual(rc, 1)
+            self.assertEqual(calls, [("test_docs.py", True)])
+            self.assertIn("source inputs changed", out)
+            record = json.loads(evidence.read_text(encoding="utf-8"))
+            self.assertEqual(record["result"], "invalid")
+            self.assertFalse(record["inputs_stable"])
+            self.assertEqual(record["test_start_head"], "1" * 40)
+            self.assertEqual(record["test_end_head"], "2" * 40)
+
+    def test_real_git_repo_detects_untracked_renamed_deleted_and_special_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._git(root, "init", "-q")
+            self._git(root, "config", "user.email", "test@example.com")
+            self._git(root, "config", "user.name", "Test")
+            (root / ".gitignore").write_text("ignored.py\n", encoding="utf-8")
+            (root / "engine").mkdir()
+            (root / "engine" / "base.py").write_text("x = 1\n", encoding="utf-8")
+            (root / "old.py").write_text("y = 1\n", encoding="utf-8")
+            self._git(root, "add", ".")
+            self._git(root, "commit", "-q", "-m", "base")
+            base = self._git(root, "rev-parse", "HEAD")
+
+            self._git(root, "mv", "old.py", "renamed.py")
+            (root / "engine" / "base.py").unlink()
+            (root / "engine" / "new module.py").write_text("z = 1\n", encoding="utf-8")
+            (root / "courses" / "new").mkdir(parents=True)
+            (root / "courses" / "new" / "lesson.json").write_text("{}\n", encoding="utf-8")
+            (root / "engine" / "特殊 文件.py").write_text("w = 1\n", encoding="utf-8")
+            (root / "ignored.py").write_text("ignore me\n", encoding="utf-8")
+
+            change_set = run_tests.collect_change_set(base, root=root)
+            paths = set(change_set["changed_files"])
+            self.assertEqual(change_set["base_sha"], base)
+            self.assertEqual(change_set["merge_base"], base)
+            self.assertEqual(change_set["head"], base)
+            for expected in ("renamed.py", "old.py", "engine/base.py",
+                             "engine/new module.py", "courses/new/lesson.json",
+                             "engine/特殊 文件.py"):
+                self.assertIn(expected, paths)
+            self.assertNotIn("ignored.py", paths)
+            self.assertEqual(run_tests.select_domains(["engine/特殊 文件.py"])["escalated_full_gate"], True)
+
+            first = run_tests.source_identity(root)
+            self.assertTrue(first["dirty"])
+            self.assertIn("engine/new module.py", first["dirty_files"])
+            self.assertEqual(len(first["file_hashes"]["engine/new module.py"]), 64)
+            (root / "engine" / "new module.py").write_text("z = 2\n", encoding="utf-8")
+            second = run_tests.source_identity(root)
+            self.assertNotEqual(first["worktree_digest"], second["worktree_digest"])
+            self.assertNotEqual(first["identity"], second["identity"])
 
     def test_changed_gate_rejects_explicit_profiles(self):
         for flag in ("--fast", "--geometry", "--browser", "--all"):

@@ -11,9 +11,19 @@
     python run_tests.py --geometry    # narrow gate for vessel/geometry changes: pure-Python proof suite only (~15 s)
     python run_tests.py --changed [BASE]  # incremental gate: pick suites from changed-path domains (default BASE: origin/master)
     python run_tests.py --plan        # with --changed: print selected domains/suites without running them
-    python run_tests.py --evidence PATH  # write JSON evidence (SHA, changed files, suites, result, environment)
+    python run_tests.py --evidence PATH  # write JSON evidence (resolved SHAs, inputs, suites, result, environment)
     python run_tests.py --keep-going  # report independent suites after failure; still exit nonzero
     python run_tests.py --blender /path/to/blender --browser-path /path/to/chrome
+
+Change-scoped BASE and evidence rules:
+    - feature branch / dev task: BASE = origin/master (or the frozen SHA from the task start)
+    - single commit: BASE = <sha>^ (its parent)
+    - multi-commit acceptance: BASE = the frozen SHA saved when the round started
+    - mainline integration: BASE = the last verified SHA
+    Evidence records requested_base, resolved base_sha / merge_base, start and end HEAD,
+    dirty/untracked file hashes, source_identity and inputs_stable. result is one of
+    pass | fail | no-changes | invalid. Reuse evidence only when source identity and the
+    relevant diff are unchanged; dirty evidence must not be treated as a clean-commit proof.
 
 Gate responsibilities (three tiers):
     gate    - the core tutorial promise (build, replay, publish). Blocking; stops at first failure unless --keep-going.
@@ -26,6 +36,7 @@ standard install locations), so no test hard-codes a Windows or Linux path.
 """
 import argparse
 import fnmatch
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -120,7 +131,7 @@ DOMAIN_RULES = (
         "engine/geometry_math.py", "engine/geometry_structure.py", "engine/geometry_pool.py",
         "engine/topology_math.py", "engine/lesson_ir.py", "engine/check.py", "engine/export.py",
         "engine/native_replay.py", "engine/scene.py", "engine/mesh_ops.py", "engine/cut.py",
-        "engine/timeline.py", "engine/contract_ledger.py",
+        "engine/timeline.py", "engine/contract_ledger.py", "studio.py",
         "tests/test_edits.py", "tests/test_topology_ops.py", "tests/test_primitives_stress.py",
         "tests/test_native_replay.py", "tests/test_native_signature.py",
         "tests/test_native_calibration.py", "tests/test_course.py",
@@ -131,7 +142,7 @@ DOMAIN_RULES = (
      ("test_docs.py", "test_site_build.py")),
     ("docs", ("*.md", "docs/**"), ("test_docs.py",)),
     ("cli-diagnostics", (
-        "engine/errors.py", "studio.py", "tests/test_errors.py",
+        "engine/errors.py", "tests/test_errors.py",
         "tests/test_studio_cli.py", "tests/test_studio_timing.py"),
      ("test_docs.py", "unit tests")),
     ("geometry-vessel", (
@@ -147,12 +158,17 @@ DOMAIN_RULES = (
         "tests/test_bench_viewer_geometry.py"),
      ("test_docs.py", "test_site_build.py", "unit tests")),
     ("render-share", ("engine/share.py", "tests/test_share.py"), ("unit tests", "test_share.py")),
+    ("render-runtime", (
+        "engine/render.py", "engine/film.py", "engine/page.py"),
+     ("test_docs.py", "unit tests", "test_native_replay.py", "test_course.py")),
+    ("player-runtime", (
+        "engine/viewer.js", "engine/playback.js", "engine/camera.js", "engine/assist.js"),
+     ("test_docs.py", "test_site_build.py", "unit tests", "test_course.py", "test_share.py")),
     ("render-layout", (
         "engine/render_plan.py", "engine/presentation.py", "engine/theme.py", "engine/themes/**",
-        "engine/overlay.py", "engine/op_hud.py", "engine/viewer.css", "engine/viewer.js",
-        "engine/assist.js", "engine/camera.js", "engine/playback.js", "engine/transfer.html",
-        "engine/film.py", "engine/page.py", "engine/render.py", "tests/test_render_plan.py",
-        "tests/test_render_trace.py", "tests/test_render_scope_probe.py", "tests/test_theme.py",
+        "engine/overlay.py", "engine/op_hud.py", "engine/viewer.css", "engine/transfer.html",
+        "tests/test_render_plan.py", "tests/test_render_trace.py",
+        "tests/test_render_scope_probe.py", "tests/test_theme.py",
         "tests/test_theme_preview.py", "tests/test_overlay_plan.py", "tests/test_preferences.py",
         "tests/test_render_dependency.py"),
      ("test_docs.py", "test_site_build.py", "unit tests")),
@@ -206,7 +222,9 @@ def select_domains(paths):
             labels.extend(rule_labels)
     if escalated:
         domains.append("full-gate")
-        return {"domains": domains, "labels": list(FULL_LABELS),
+        # Escalation widens coverage; never drop specialty suites already
+        # selected (e.g. share.py + run_tests.py must keep test_share.py).
+        return {"domains": domains, "labels": _ordered_labels(list(FULL_LABELS) + labels),
                 "escalated_full_gate": True, "unmatched": unmatched}
     return {"domains": domains, "labels": _ordered_labels(labels),
             "escalated_full_gate": False, "unmatched": []}
@@ -220,15 +238,100 @@ def _git_output(root, *args):
     return proc.stdout
 
 
+def _z_paths(output):
+    return [part for part in output.split("\0") if part]
+
+
+def _status_paths(root):
+    """Staged, unstaged, deleted, renamed (both sides), and untracked (non-ignored) paths."""
+    output = _git_output(root, "status", "--porcelain=v1", "-z", "--untracked-files=all")
+    tokens = output.split("\0")
+    paths = []
+    i = 0
+    while i < len(tokens):
+        entry = tokens[i]
+        i += 1
+        if len(entry) < 4:
+            continue
+        code, path = entry[:2], entry[3:]
+        paths.append(path)
+        if code[0] in "RC" or code[1] in "RC":
+            if i < len(tokens) and tokens[i]:
+                paths.append(tokens[i])
+                i += 1
+    return paths
+
+
+def resolve_base(ref, root=ROOT):
+    """Resolve requested BASE to (base_sha, merge_base_sha, head_sha)."""
+    base_sha = _git_output(root, "rev-parse", "--verify", f"{ref}^{{commit}}").strip()
+    head = _git_output(root, "rev-parse", "--verify", "HEAD^{commit}").strip()
+    merge_base = _git_output(root, "merge-base", base_sha, head).strip()
+    return base_sha, merge_base, head
+
+
+def _changed_between(base_sha, head, root=ROOT):
+    output = _git_output(root, "diff", "--name-only", "-z", "--no-renames", base_sha, head)
+    paths = set(_z_paths(output))
+    paths.update(_status_paths(root))
+    return sorted(p for p in paths if p)
+
+
+def collect_change_set(ref, root=ROOT):
+    """Resolve BASE once and collect branch + staged/unstaged/untracked changes."""
+    base_sha, merge_base, head = resolve_base(ref, root)
+    return {
+        "requested_base": ref,
+        "base_sha": base_sha,
+        "merge_base": merge_base,
+        "head": head,
+        "changed_files": _changed_between(merge_base, head, root),
+    }
+
+
 def collect_changed_paths(ref, root=ROOT):
-    """Changed paths in BASE...HEAD plus staged/unstaged worktree changes."""
-    if ".." in ref:
-        paths = set(_git_output(root, "diff", "--name-only", ref).splitlines())
-    else:
-        paths = set(_git_output(root, "diff", "--name-only", f"{ref}...HEAD").splitlines())
-    paths.update(_git_output(root, "diff", "--name-only").splitlines())
-    paths.update(_git_output(root, "diff", "--cached", "--name-only").splitlines())
-    return sorted(p.strip() for p in paths if p.strip())
+    """Changed paths in resolved BASE..HEAD plus dirty/staged/untracked worktree changes."""
+    return collect_change_set(ref, root)["changed_files"]
+
+
+def _hash_file(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def source_identity(root=ROOT):
+    """HEAD + content digest of dirty/untracked files; ignores .gitignored files."""
+    head = _git_value(root, "rev-parse", "HEAD")
+    try:
+        dirty_files = sorted(set(_status_paths(root)))
+    except Exception:
+        dirty_files = []
+    file_hashes = {}
+    for rel in dirty_files:
+        target = Path(root) / rel
+        if target.is_file():
+            file_hashes[rel] = _hash_file(target)
+        elif target.exists():
+            file_hashes[rel] = "non-file"
+        else:
+            file_hashes[rel] = "deleted"
+    digest = hashlib.sha256()
+    for rel in sorted(file_hashes):
+        digest.update(rel.encode("utf-8", "surrogateescape") + b"\0")
+        digest.update(file_hashes[rel].encode("ascii") + b"\n")
+    worktree_digest = digest.hexdigest()
+    dirty = bool(dirty_files)
+    return {
+        "head": head,
+        "dirty": dirty,
+        "dirty_files": dirty_files,
+        "file_hashes": file_hashes,
+        "worktree_digest": worktree_digest,
+        "identity": head if not dirty else f"{head}+dirty:{worktree_digest}",
+    }
 
 
 def build_scope_suites(labels, *, full_gate, strict=False, audit_promotions=None):
@@ -309,6 +412,55 @@ def browser_smoke():
         return run("browser transfer cache smoke", [sys.executable, "tests/test_transfer_cache.py"])
 
 
+def _mode_name(args):
+    if args.changed is not None:
+        return "changed"
+    if args.geometry:
+        return "geometry"
+    if args.fast:
+        return "fast"
+    return "all" if args.all else "default"
+
+
+def _evidence_record(args, blender, changed_info, suites, status, result, source_before, source_after=None):
+    source_before = source_before or {}
+    source_after = source_after if source_after is not None else source_before
+    info = changed_info or {}
+    return {
+        "schema": 1,
+        "command": [str(part) for part in [Path(sys.argv[0]).name, *sys.argv[1:]]],
+        "mode": _mode_name(args),
+        "head": source_before.get("head"),
+        "test_start_head": source_before.get("head"),
+        "test_end_head": source_after.get("head"),
+        "dirty": bool(source_before.get("dirty")),
+        "dirty_files": source_before.get("dirty_files", []),
+        "file_hashes": source_before.get("file_hashes", {}),
+        "worktree_digest": source_before.get("worktree_digest"),
+        "source_identity": source_before.get("identity"),
+        "inputs_stable": source_before.get("identity") == source_after.get("identity"),
+        "requested_base": info.get("requested_base"),
+        "base_sha": info.get("base_sha"),
+        "merge_base": info.get("merge_base"),
+        "changed_files": info.get("changed_files"),
+        "domains": info.get("domains"),
+        "escalated_full_gate": info.get("escalated_full_gate"),
+        "suites": [{
+            "label": label,
+            "command": [str(part) for part in command] if command is not None else None,
+            "required": required,
+            "status": status.get(label, "not-run"),
+        } for label, command, required in suites],
+        "result": result,
+        "environment": {
+            "python": sys.version.split()[0],
+            "platform": sys.platform,
+            "blender": blender if blender is not None else os.environ.get(BLENDER_ENV),
+        },
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--browser", action="store_true", help="include the synthetic browser smoke test")
@@ -363,22 +515,35 @@ def main():
     changed_info = None
     if args.changed is not None:
         try:
-            changed_paths = collect_changed_paths(args.changed, ROOT)
+            change_set = collect_change_set(args.changed, ROOT)
         except RuntimeError as exc:
             parser.error(f"--changed: {exc}")
+        changed_paths = change_set["changed_files"]
         changed_info = select_domains(changed_paths)
-        changed_info["base"] = args.changed
-        changed_info["changed_files"] = changed_paths
-        print(f"Change-scoped gate (base={args.changed}): {len(changed_paths)} changed path(s)", flush=True)
+        changed_info.update({
+            "requested_base": change_set["requested_base"],
+            "base_sha": change_set["base_sha"],
+            "merge_base": change_set["merge_base"],
+            "head": change_set["head"],
+            "changed_files": changed_paths,
+        })
+        print(f"Change-scoped gate (requested base={args.changed}): {len(changed_paths)} changed path(s)", flush=True)
+        print(f"Base SHA: {change_set['base_sha'][:12]} -> merge-base {change_set['merge_base'][:12]}; "
+              f"HEAD {change_set['head'][:12]}")
         if not changed_paths:
             print("No changed paths; nothing to verify.")
+            if args.evidence:
+                snapshot = source_identity(ROOT)
+                record = _evidence_record(args, None, changed_info, [], {}, "no-changes", snapshot)
+                write_evidence(args.evidence, record)
+                print(f"Evidence written (no-changes): {args.evidence}")
             return 0
         print("Domains: " + (", ".join(changed_info["domains"]) or "none"))
         for path in changed_paths:
             print(f"  changed: {path}")
         print("Selected suites: " + ", ".join(changed_info["labels"]))
         if changed_info["escalated_full_gate"]:
-            print("Escalated to full default gate (shared core contract or unmatched path).")
+            print("Escalated to full default gate (shared core contract or unmatched path; specialty suites kept).")
         if args.plan:
             return 0
 
@@ -432,6 +597,7 @@ def main():
             suites.append(("test_bow_transfer.py", [sys.executable, "tests/test_bow_transfer.py"], True))
             suites.append(("test_bow_repair.py", [sys.executable, "tests/test_bow_repair.py"], True))
 
+    source_before = source_identity(ROOT) if args.evidence else None
     results = []
     not_reached = []
     failed = False
@@ -476,39 +642,21 @@ def main():
             skipped.append("test_bow_transfer.py + test_bow_repair.py (--research)")
         if skipped:
             print("Not run (opt-in): " + ", ".join(skipped))
+    source_after = source_identity(ROOT) if args.evidence else source_before
+    inputs_stable = bool(source_before is None
+                         or source_before.get("identity") == source_after.get("identity"))
+    if not inputs_stable:
+        print("WARNING: source inputs changed during the test run; evidence invalidated.")
     if args.evidence:
         status = {label: ("warn" if ok is None else "pass" if ok else "fail")
                   for label, ok in results}
         status.update({label: "not-run" for label in not_reached})
-        record = {
-            "schema": 1,
-            "command": [str(part) for part in [Path(sys.argv[0]).name, *sys.argv[1:]]],
-            "head": _git_value(ROOT, "rev-parse", "HEAD"),
-            "dirty": bool(_git_value(ROOT, "status", "--porcelain")),
-            "mode": ("changed" if args.changed is not None else
-                     "geometry" if args.geometry else "fast" if args.fast else
-                     "all" if args.all else "default"),
-            "base": (changed_info or {}).get("base"),
-            "changed_files": (changed_info or {}).get("changed_files"),
-            "domains": (changed_info or {}).get("domains"),
-            "escalated_full_gate": (changed_info or {}).get("escalated_full_gate"),
-            "suites": [{
-                "label": label,
-                "command": [str(part) for part in command] if command is not None else None,
-                "required": required,
-                "status": status.get(label, "not-run"),
-            } for label, command, required in suites],
-            "result": "fail" if failed else "pass",
-            "environment": {
-                "python": sys.version.split()[0],
-                "platform": sys.platform,
-                "blender": blender if blender is not None else os.environ.get(BLENDER_ENV),
-            },
-            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        }
+        result = "fail" if failed else ("invalid" if not inputs_stable else "pass")
+        record = _evidence_record(args, blender, changed_info, suites, status, result,
+                                  source_before, source_after)
         write_evidence(args.evidence, record)
         print(f"Evidence written: {args.evidence}")
-    return int(failed)
+    return 1 if (failed or not inputs_stable) else 0
 
 
 if __name__ == "__main__":
