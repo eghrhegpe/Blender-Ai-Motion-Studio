@@ -14,7 +14,7 @@ python scripts/site_build.py --release-assets DIR  # 装配已校验的 Release 
 
 用 `python -m http.server 8000 -d _site` 或直接打开 `_site/index.html` 预览；产物全部用相对链接，整个 `_site/` 可以离线拷贝（在线跟练页需要的 `lesson.mp4` 在 ready 时一并复制进 `practice/<id>/`）。
 
-## 六入口信息架构
+## 六入口与界面预览
 
 | 入口 | 输出 | 唯一事实源 |
 | --- | --- | --- |
@@ -22,6 +22,7 @@ python scripts/site_build.py --release-assets DIR  # 装配已校验的 Release 
 | 课程库 | `courses/index.html` | `courses/catalog.json` + 各课程 JSON（自动发现） |
 | 学习路线 | `paths/index.html` | `courses/paths.json`（声明了才生成） |
 | 跟练中心 | `practice/index.html`、`practice/<id>/index.html` | `releases.index.json`（schema 2）+ `--release-assets` 镜像目录 |
+| 界面预览 | `presentation/index.html` | `site.json` 的 `presentation` 声明 + `engine/themes/*.json`（声明了才生成） |
 | 作品实践 | `projects/index.html` | `courses/projects.json`（声明了才生成） |
 | 知识中心 | `learn/index.html` | `docs/LEARN.md`（走普通文档管线，slug 为 `learn/index`） |
 
@@ -40,6 +41,7 @@ python scripts/site_build.py --release-assets DIR  # 装配已校验的 Release 
 | 发布包列表 · 线上 | `releases.index.json`（schema 2） | `releases_index.load_index` 严格校验；链接指向 GitHub Release 资产 |
 | 跟练镜像 | `releases.index.json` 的 `viewer` + `assets` + `--release-assets DIR` | `play_mirror.inspect` 校验 SHA-256 与大小，给出 `ready` / `video_missing` / `unavailable` 三态 |
 | 路线 / 实践 | `courses/paths.json` / `courses/projects.json` | `load_declared_data` 校验 schema 与引用；引用不存在/隐藏课程直接报错 |
+| 界面预览 | `engine/themes/*.json` 的色板与圆角、`site.json.presentation` 的标题/说明/实拍图 | 无脚本 HTML + CSS `:has()` 点选主题与播放设置；主题 CSS 变量现场派生并进入 `site-manifest.json` 输入 |
 | 链接到的本地资源 | 被 Markdown 引用的仓库文件，按原相对路径拷贝 | — |
 | `site-manifest.json` | 所有输入、输出与 `mirror` 状态的 SHA-256 | 无时间戳，重复构建逐字节一致 |
 | `404.html` / `sitemap.xml` / `robots.txt` | 站点首页 / 入口页 / 所有 HTML（不含 404）+ `base_url` | sitemap 覆盖新门户全部页面 |
@@ -62,9 +64,9 @@ python scripts/site_build.py --release-assets DIR  # 装配已校验的 Release 
 | --- | --- |
 | `title` / `lang` | 站点名与 `<html lang>` |
 | `home` | 首页五屏：`eyebrow` / `headline` / `subheadline`、`hero_image` + `hero_alt` + `hero_caption`、`ctas`（`label` + `target` 指入口 slug）、`featured`（课程 id 顺序）、`directions` 与可选 `direction_covers`（分类 id → 课程 id）、`why`、`flow`、`practice_image` + `practice_caption` |
-| `nav` | 顶栏分组；带 `"primary": true` 的组平铺，其余组收进 `<details>`；`items` 填文档 slug 或入口 slug（`index`、`courses`、`paths`、`practice`、`projects`、`learn`、`dev`） |
+| `nav` | 顶栏分组；带 `"primary": true` 的组平铺，其余组收进 `<details>`；`items` 填文档 slug 或入口 slug（`index`、`courses`、`paths`、`practice`、`presentation`、`projects`、`learn`、`dev`） |
 | `docs` | 公开的 Markdown 页面清单（**白名单**）；`slug` 决定输出路径，`nav` 覆盖导航文案 |
-| `courses` / `paths` / `projects` / `practice` / `dev` | 各入口标题、描述与（路线/实践）数据源路径 |
+| `courses` / `paths` / `projects` / `practice` / `presentation` / `dev` | 各入口标题、描述与（路线/实践）数据源路径；`presentation` 可带 `image` / `image_alt` / `image_caption` 实拍图 |
 | `exclude` | 仓库相对路径或通配符；命中目标的链接降级为纯文本、资源不拷贝 |
 | `output` | 默认输出目录，`_site` |
 | `description` / `tagline` | 站点描述（`<meta name="description">` 与 Open Graph） |
@@ -81,7 +83,7 @@ python scripts/site_build.py --release-assets DIR  # 装配已校验的 Release 
 - **深链接与无脚本降级**：章节 `#chapter-<n>`、步骤 `#step-<章>-<步>` 保留；导航下拉、章节折叠都用 `<details>`，禁用脚本也能完整阅读。
 - **方法选型与判断卡**：课程目录旁可放 `courses/<id>/selection.json`（`course_library.load_selection` 校验）。课程页在操作量标签后渲染 `.method-callout` 入口（链接到 `#method-selection`），正文在摘要后渲染四方法对照表（判断顺序、非互斥说明、何时选/何时不选/验收锚点）；课程库卡片保留 `.method-entry` 入口与对比句。宽度 ≤640px 时对照表按 `data-label` 改为纵向卡片（无脚本）。步数、数值输入字符、手动选点由 `selection_stats` / `resolved_selection` 从课程 JSON 实时统计，仓库内无对照课程的方法不列实测数字；`courses/<id>/judgment.json`（`load_judgment` 校验）在方法选型之后、章节之前渲染专家判断卡，`selection.json` / `judgment.json` 都进入 `site-manifest.json` 的 `inputs`。分别由 `tests/test_method_selection.py`、`tests/test_judgment_cards.py` 门禁。
 - **被取代的课程**：`catalog.json` 里旧版标 `status: "baseline"`（或 `"experiment"`）并写 `superseded_by`，课程库与详情页标注「已由 <课程> 取代」且排在正式课之后；中间实验可加 `"hidden": true`。
-- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点、旧契约、首页五屏/六入口/路线/实践/知识中心/开发者页、镜像三态（ready / video_missing / unavailable / 哈希不符）、声明数据校验；`python tests/test_play_mirror.py` 覆盖 `play_mirror.py`；`python tests/test_docs.py` 核对文档白名单与索引。
+- **校验**：`python tests/test_site_build.py` 覆盖确定性、内部链接与锚点、旧契约、首页五屏/六入口/路线/实践/知识中心/开发者页、界面预览（三主题 Token 单源、控件与主题文件校验）、镜像三态（ready / video_missing / unavailable / 哈希不符）、声明数据校验；`python tests/test_play_mirror.py` 覆盖 `play_mirror.py`；`python tests/test_docs.py` 核对文档白名单与索引。
 
 ## 部署与边界
 

@@ -434,10 +434,12 @@ class Plan:
         self.paths_conf = manifest.get("paths")
         self.projects_conf = manifest.get("projects")
         self.practice_conf = manifest.get("practice")
+        self.presentation_conf = manifest.get("presentation")
         self.dev_conf = manifest.get("dev")
         self.paths_out = "paths/index.html" if self.paths_conf else None
         self.projects_out = "projects/index.html" if self.projects_conf else None
         self.practice_out = "practice/index.html" if self.practice_conf else None
+        self.presentation_out = "presentation/index.html" if self.presentation_conf else None
         self.dev_out = "dev/index.html" if self.dev_conf else None
 
         courses_conf = manifest.get("courses") or {}
@@ -473,6 +475,8 @@ class Plan:
             self.page_titles["projects"] = self.projects_conf.get("title") or "作品实践"
         if self.practice_conf:
             self.page_titles["practice"] = self.practice_conf.get("title") or "跟练中心"
+        if self.presentation_conf:
+            self.page_titles["presentation"] = self.presentation_conf.get("title") or "界面预览"
         if self.dev_conf:
             self.page_titles["dev"] = self.dev_conf.get("title") or "开发者文档"
 
@@ -546,7 +550,7 @@ class Plan:
             return self.home_out, self.page_titles["index"]
         if item == self.course_slug or item == f"{self.course_slug}.index" or item == "courses":
             return self.course_index_out, self.page_titles["courses"]
-        for key in ("paths", "projects", "practice", "dev"):
+        for key in ("paths", "projects", "practice", "presentation", "dev"):
             if item == key:
                 out = getattr(self, f"{key}_out")
                 if not out:
@@ -1541,10 +1545,14 @@ def render_practice_index(plan, infos, categories, assignments):
                 f'<p class="links"><a href="{escape(page_href, quote=True)}">查看降级说明</a>'
                 f'<a href="{escape(course_href, quote=True)}">课程详情</a>{link_html}</p></div></article>')
 
-    parts = [f'<h1>{escape(title)}</h1>', art,
-             '<div class="notice"><strong>关于跟练页的边界：</strong>浏览器回放的是 Blender 实际生成的课程证据，'
+    parts = [f'<h1>{escape(title)}</h1>', art]
+    if plan.presentation_out:
+        parts.append(f'<p class="pres-callout"><a class="btn small" href="{escape(rel_url(out, plan.presentation_out), quote=True)}">'
+                     f'预览外观主题与播放设置 →</a> <span class="small">不依赖在线发布，直接在浏览器里查看三套主题与字号、提示、'
+                     f'高对比、单步循环、速度设置的效果。</span></p>')
+    parts.append('<div class="notice"><strong>关于跟练页的边界：</strong>浏览器回放的是 Blender 实际生成的课程证据，'
              '不会读取你本机 Blender 的操作，也不做实时评分；“本步检查”是课程源提示派生的静态对照清单。'
-             '每门课的在线版本都按发布清单记录的 SHA-256 校验后镜像，缺失时明确降级而不是假装完整。</div>']
+             '每门课的在线版本都按发布清单记录的 SHA-256 校验后镜像，缺失时明确降级而不是假装完整。</div>')
     if ready:
         parts.append(f'<h2>在线跟练 <small>{len(ready)} 门</small></h2><div class="play-list">{"".join(ready)}</div>')
     else:
@@ -1631,6 +1639,275 @@ def doc_pager(plan, index, out):
         cells.append(f'<a href="{escape(rel_url(out, next_out), quote=True)}">下一篇：'
                      f'{escape(plan.titles.get(next_out, next_out))} →</a>')
     return f'<nav class="pager" aria-label="上一篇与下一篇">{"".join(cells)}</nav>'
+
+
+PRESENTATION_THEMES = ("studio", "classroom", "minimal")
+PRESENTATION_THEME_ROLES = {"studio": "默认", "classroom": "教室", "minimal": "极简"}
+PRESENTATION_COLOR_KEYS = (
+    "background", "panel", "surface", "primary", "secondary", "text", "accent", "rule",
+    "button", "cap_done", "cap_next", "cap_press", "cap_idle", "cap_underline",
+    "on_accent", "highlight", "highlight_text",
+)
+PRESENTATION_CSS_TOKENS = {
+    "background": "--p-bg", "panel": "--p-panel", "surface": "--p-surface",
+    "primary": "--p-primary", "secondary": "--p-secondary", "text": "--p-text",
+    "accent": "--p-accent", "rule": "--p-rule", "button": "--p-button",
+    "cap_done": "--p-cap-done", "cap_next": "--p-cap-next", "cap_press": "--p-cap-press",
+    "cap_idle": "--p-cap-idle", "cap_underline": "--p-cap-underline",
+    "on_accent": "--p-on-accent", "highlight": "--p-highlight", "highlight_text": "--p-highlight-text",
+}
+PRESENTATION_CSS = r"""
+.pres-callout{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:.8rem 0 1rem}
+.pres-shot{max-width:58rem;margin:1rem 0 1.4rem}
+.pres-shot img{width:100%;border:1px solid var(--line2)}
+.pres-shot figcaption{font-size:.82rem;color:var(--muted);margin-top:.35rem}
+.pres-demo{margin:1.2rem 0 1.8rem;padding:1rem;border:1px solid var(--line2);border-radius:1rem;background:var(--surface2);display:grid;gap:1rem}
+.pres-demo-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem}
+.pres-demo-bar strong{font-size:.95rem}
+.pres-theme-pills{display:flex;flex-wrap:wrap;gap:.4rem}
+.pres-theme-pills label{display:flex;align-items:center;gap:.4rem;border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:.25rem .75rem;cursor:pointer;font-size:.86rem}
+.pres-theme-pills input{accent-color:var(--accent);margin:0}
+.pres-swatch{width:.7rem;height:.7rem;border-radius:50%;display:inline-block;border:2px solid transparent}
+.pres-demo:has(#pres-theme-studio:checked) label[for="pres-theme-studio"],
+.pres-demo:has(#pres-theme-classroom:checked) label[for="pres-theme-classroom"],
+.pres-demo:has(#pres-theme-minimal:checked) label[for="pres-theme-minimal"]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.pres-grid{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(15rem,1fr);gap:1rem;align-items:start}
+.pres-workspace{font-size:15px;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:var(--p-bg);color:var(--p-text);border:1px solid var(--p-rule);border-radius:var(--p-radius);padding:1rem;display:grid;gap:.8rem;min-width:0;transition:background .18s,color .18s,border-color .18s}
+.pres-demo:has(#pres-size-small:checked) .pres-workspace{font-size:13px}
+.pres-demo:has(#pres-size-large:checked) .pres-workspace{font-size:18px}
+.pres-head{display:flex;align-items:center;gap:.7em;flex-wrap:wrap}
+.pres-brand{font:700 .7em Arial,sans-serif;letter-spacing:.12em;color:var(--p-primary)}
+.pres-head h2{font-size:1.4em;line-height:1.2;margin:0;padding:0;border:0;font-family:inherit;color:var(--p-text)}
+.pres-chip{font-size:.8em;background:var(--p-button);border:1px solid var(--p-rule);border-radius:7px;padding:.3em .65em;color:var(--p-text);white-space:nowrap}
+.pres-chip.primary{background:var(--p-primary);color:var(--p-bg);border-color:var(--p-primary)}
+.pres-progress{margin-left:auto;font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;color:var(--p-primary);font-size:1.05em;white-space:nowrap}
+.pres-pair{display:grid;grid-template-columns:1.12fr .88fr;gap:.75em}
+.pres-card{background:var(--p-surface);border:1px solid var(--p-rule);border-radius:calc(var(--p-radius) + 1px);overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.pres-card-head{display:flex;align-items:center;gap:.5em;padding:.55em .9em;font-size:.84em;color:var(--p-secondary)}
+.pres-card-head b{color:var(--p-text);margin-right:auto;font-size:1em}
+.pres-card-head b:before{content:"";display:inline-block;width:.45em;height:.45em;border-radius:50%;background:var(--p-primary);margin-right:.5em;vertical-align:.08em}
+.pres-stage{position:relative;flex:1;display:grid;grid-template-columns:1.05fr .95fr;overflow:hidden;background:radial-gradient(ellipse at 45% 40%,var(--p-surface),var(--p-panel) 78%);min-height:11em}
+.pres-stage-left{padding:7% 6%;display:flex;flex-direction:column;justify-content:center;gap:.5em;min-width:0}
+.pres-stage-kicker{font-size:.66em;letter-spacing:.1em;color:var(--p-primary);font-weight:700}
+.pres-stage-title{font-size:1.75em;line-height:1.12;font-weight:700;color:var(--p-text)}
+.pres-stage-sub{font-size:.74em;color:var(--p-secondary);line-height:1.45}
+.pres-hints{border-left:2px solid var(--p-accent);padding-left:.55em;color:var(--p-secondary);font-size:.76em;line-height:1.45}
+.pres-side{background:var(--p-panel);border-left:1px solid var(--p-rule);padding:7% 8%;display:flex;flex-direction:column;justify-content:center;gap:.5em;min-width:0}
+.pres-side-kicker{font-size:.66em;color:var(--p-primary);letter-spacing:.03em}
+.pres-side h3{font-size:1.2em;line-height:1.25;margin:0 0 .15em;color:var(--p-text);font-family:inherit;display:block;white-space:normal}
+.pres-keyhud{display:grid;gap:.3em}
+.pres-keyrow{display:flex;align-items:center;gap:.5em}
+.pres-key{min-width:4em;text-align:center;border-radius:var(--p-key-radius);padding:.28em .5em;font-family:ui-monospace,monospace;font-size:.82em;font-weight:600;background:var(--p-cap-done);color:var(--p-primary);border:2px solid transparent;white-space:nowrap}
+.pres-key.lit{background:var(--p-accent);color:var(--p-on-accent);border-color:var(--p-cap-press)}
+.pres-keyrow span:last-child{font-size:.72em;color:var(--p-secondary);line-height:1.3}
+.pres-view{flex:1;display:grid;place-items:center;padding:1em;min-height:11em;background:radial-gradient(ellipse at 55% 42%,var(--p-surface),var(--p-panel) 78%)}
+.pres-svg{width:78%;max-width:15em;height:auto;display:block}
+.pres-svg .top{fill:var(--p-accent);opacity:.9}
+.pres-svg .left{fill:var(--p-primary);opacity:.72}
+.pres-svg .right{fill:var(--p-primary);opacity:.4}
+.pres-svg .edge{fill:none;stroke:var(--p-primary);stroke-width:2;stroke-linejoin:round}
+.pres-progressline{height:.35em;border-radius:999px;background:var(--p-rule);overflow:hidden}
+.pres-progressline i{display:block;width:38%;height:100%;background:var(--p-primary)}
+.pres-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.45em;font-size:.82em}
+.pres-bar .grow{margin-left:auto}
+.pres-steps{display:flex;flex-wrap:wrap;gap:.45em;font-size:.8em}
+.pres-step{flex:1 1 9em;min-width:8em;background:var(--p-surface);border:1px solid var(--p-rule);border-radius:calc(var(--p-radius) * .6);padding:.45em .6em}
+.pres-step b{display:block;color:var(--p-text);font-weight:600}
+.pres-step span{color:var(--p-secondary);font-size:.9em}
+.pres-step.active{border-color:var(--p-primary);background:var(--p-highlight);color:var(--p-highlight-text)}
+.pres-step.active span{color:var(--p-highlight-text);opacity:.85}
+.pres-foot{color:var(--p-secondary);font-size:.74em;line-height:1.5;margin:0}
+.pres-loop-on{display:none}
+.pres-demo:has(#pres-loop:checked) .pres-loop-on{display:inline}
+.pres-demo:has(#pres-loop:checked) .pres-loop-off{display:none}
+.pres-rate-v{display:none}
+.pres-demo:has(#pres-rate-05:checked) .pres-rate-v.r05,
+.pres-demo:has(#pres-rate-075:checked) .pres-rate-v.r075,
+.pres-demo:has(#pres-rate-1:checked) .pres-rate-v.r1,
+.pres-demo:has(#pres-rate-125:checked) .pres-rate-v.r125{display:inline}
+.pres-demo:has(#pres-hints:not(:checked)) .pres-hints{display:none}
+.pres-demo:has(#pres-keyhud:not(:checked)) .pres-keyhud{display:none}
+.pres-demo:has(#pres-contrast:checked) .pres-workspace{--p-bg:#05090b;--p-panel:#05090b;--p-surface:#0b1317;--p-primary:#7dffe6;--p-secondary:#e6f2f4;--p-text:#ffffff;--p-accent:#ffd166;--p-rule:#d5e6e9;--p-button:#12303a;--p-cap-done:#16303a;--p-cap-next:#0b1317;--p-cap-press:#7a4a12;--p-cap-idle:#16303a;--p-cap-underline:#ffd166;--p-on-accent:#05090b;--p-highlight:#124246;--p-highlight-text:#ffffff;border-width:2px}
+.pres-settings{background:var(--panel);border:1px solid var(--line2);border-radius:.8rem;padding:.9rem 1rem;display:grid;gap:.75rem;font-size:.9rem}
+.pres-settings h3{margin:0;font-size:1rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.pres-tag{font-size:.72rem;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:.1rem .5rem;font-weight:400;white-space:nowrap}
+.pres-settings fieldset{border:0;margin:0;padding:0;display:grid;gap:.35rem}
+.pres-settings legend{color:var(--muted);font-size:.82rem;margin-bottom:.1rem;padding:0}
+.pres-opts{display:flex;flex-wrap:wrap;gap:.35rem .9rem}
+.pres-opts label{display:flex;align-items:center;gap:.4rem;cursor:pointer;font-size:.88rem}
+.pres-settings input{accent-color:var(--link);width:1rem;height:1rem;margin:0}
+.pres-settings .note{color:var(--muted);font-size:.8rem;line-height:1.55;margin:0}
+.pres-theme-notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.7rem;margin:.8rem 0 1.2rem}
+.pres-theme-notes div{border:1px solid var(--line2);background:var(--surface);border-radius:.7rem;padding:.7rem .85rem}
+.pres-theme-notes dt{font-weight:700;font-size:.95rem}
+.pres-theme-notes dd{margin:.2rem 0 0;color:var(--muted);font-size:.86rem;line-height:1.55}
+@media(max-width:900px){.pres-grid{grid-template-columns:1fr}}
+@media(max-width:680px){.pres-pair{grid-template-columns:1fr}.pres-stage{grid-template-columns:1fr}.pres-side{border-left:0;border-top:1px solid var(--p-rule)}}
+@media print{.pres-demo,.pres-shot{break-inside:avoid}}
+""".strip()
+
+
+def _load_presentation_themes(root):
+    """Read the three declarative theme presets for the script-free site preview."""
+    themes = {}
+    for theme_id in PRESENTATION_THEMES:
+        path = Path(root) / "engine" / "themes" / f"{theme_id}.json"
+        if not path.is_file():
+            raise ValueError(f"presentation preview: missing theme file {path}")
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, ValueError) as error:
+            raise ValueError(f"presentation preview: unreadable theme {theme_id}: {error}") from error
+        if not isinstance(doc, dict) or doc.get("schema") != 1 or doc.get("id") != theme_id:
+            raise ValueError(f"presentation preview: theme {theme_id} must declare schema 1 and matching id")
+        colors = doc.get("colors")
+        if not isinstance(colors, dict):
+            raise ValueError(f"presentation preview: theme {theme_id} colors must be an object")
+        clean_colors = {}
+        for key in PRESENTATION_COLOR_KEYS:
+            value = colors.get(key)
+            if not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+                raise ValueError(f"presentation preview: theme {theme_id} color {key} must be #rrggbb")
+            clean_colors[key] = value
+        shape = doc.get("shape")
+        if not isinstance(shape, dict):
+            raise ValueError(f"presentation preview: theme {theme_id} shape must be an object")
+        radius, key_radius = shape.get("radius"), shape.get("key_radius")
+        if not isinstance(radius, int) or isinstance(radius, bool) or not 0 <= radius <= 64:
+            raise ValueError(f"presentation preview: theme {theme_id} shape.radius must be 0..64")
+        if not isinstance(key_radius, int) or isinstance(key_radius, bool) or not 0 <= key_radius <= 64:
+            raise ValueError(f"presentation preview: theme {theme_id} shape.key_radius must be 0..64")
+        themes[theme_id] = {
+            "label": str(doc.get("label") or theme_id),
+            "description": str(doc.get("description") or ""),
+            "colors": clean_colors,
+            "shape": {"radius": radius, "key_radius": key_radius},
+        }
+    return themes
+
+
+def _presentation_theme_rule(theme):
+    decls = [f"{PRESENTATION_CSS_TOKENS[key]}:{theme['colors'][key]}" for key in PRESENTATION_COLOR_KEYS]
+    decls.append(f"--p-radius:{theme['shape']['radius']}px")
+    decls.append(f"--p-key-radius:{theme['shape']['key_radius']}px")
+    return ";".join(decls)
+
+
+def render_presentation_preview(plan):
+    """Script-free online preview of the Presentation System themes and player preferences."""
+    out = plan.presentation_out
+    conf = plan.presentation_conf
+    title = plan.page_titles["presentation"]
+    themes = _load_presentation_themes(plan.root)
+
+    token_css = [".pres-workspace{" + _presentation_theme_rule(themes["studio"]) + "}"]
+    for theme_id in ("classroom", "minimal"):
+        token_css.append(f".pres-demo:has(#pres-theme-{theme_id}:checked) .pres-workspace{{"
+                         + _presentation_theme_rule(themes[theme_id]) + "}")
+
+    pills = []
+    notes = []
+    for theme_id in PRESENTATION_THEMES:
+        theme = themes[theme_id]
+        colors = theme["colors"]
+        checked = " checked" if theme_id == "studio" else ""
+        label = f'{theme["label"]} · {PRESENTATION_THEME_ROLES[theme_id]}'
+        pills.append(
+            f'<label for="pres-theme-{theme_id}"><input type="radio" id="pres-theme-{theme_id}" name="pres-theme"{checked}>'
+            f'<span class="pres-swatch" style="background:{colors["background"]};border-color:{colors["accent"]}" aria-hidden="true"></span>'
+            f'{escape(label)}</label>')
+        notes.append(f'<div><dt>{escape(theme["label"])} · {PRESENTATION_THEME_ROLES[theme_id]}</dt>'
+                     f'<dd>{escape(theme["description"])}</dd></div>')
+
+    shot = ""
+    if conf.get("image"):
+        src = register_asset(plan, out, conf["image"])
+        caption = conf.get("image_caption") or ""
+        shot = (f'<figure class="pres-shot"><img src="{escape(src, quote=True)}" '
+                f'alt="{escape(conf.get("image_alt") or "跟练页播放设置实拍", quote=True)}" loading="lazy">'
+                f'<figcaption>{escape(caption)}</figcaption></figure>')
+
+    body = f'''<style>
+{''.join(token_css)}
+{PRESENTATION_CSS}
+</style>
+<p class="eyebrow">Motion Studio Presentation System · V1 在线预览</p>
+<h1>{escape(title)}</h1>
+<p class="lede">同一份课程内容，换一个导出主题就换一种视觉语言；在浏览器里还能按自己的习惯调整字号、提示、对比度、单步循环和速度。下面是无脚本的交互预览，点选即可查看效果。</p>
+{shot}
+<section class="pres-demo" aria-label="主题与播放设置交互预览">
+  <div class="pres-demo-bar"><strong>导出主题（制作者偏好）</strong><div class="pres-theme-pills">{''.join(pills)}</div></div>
+  <div class="pres-grid">
+    <div class="pres-workspace">
+      <div class="pres-head"><span class="pres-brand">MOTION STUDIO / BLENDER</span><h2>方块</h2><span class="pres-chip primary">播放设置</span><span class="pres-progress">02 / 03</span></div>
+      <div class="pres-pair">
+        <div class="pres-card">
+          <div class="pres-card-head"><b>操作演示</b><span>0:00 / 0:14 · F 00042</span></div>
+          <div class="pres-stage">
+            <div class="pres-stage-left">
+              <div class="pres-stage-kicker">BLENDER / 建模练习 01</div>
+              <div class="pres-stage-title">方块</div>
+              <div class="pres-stage-sub">从基础几何体开始</div>
+              <div class="pres-hints">当前操作：拉长方块 — 沿 X 轴缩放 1.4 倍，回车确认。</div>
+            </div>
+            <div class="pres-side">
+              <div class="pres-side-kicker">形状 / 拉长方块</div>
+              <h3>拉长方块</h3>
+              <div class="pres-keyhud">
+                <div class="pres-keyrow"><span class="pres-key lit">S</span><span>缩放</span></div>
+                <div class="pres-keyrow"><span class="pres-key">X</span><span>沿 X 轴</span></div>
+                <div class="pres-keyrow"><span class="pres-key">回车</span><span>确认 1.4</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pres-card">
+          <div class="pres-card-head"><b>成品预览</b><span>整体 · 1 件</span></div>
+          <div class="pres-view">
+            <svg class="pres-svg" viewBox="0 0 240 140" role="img" aria-label="三维方块示意">
+              <polygon class="top" points="70,32 168,18 204,44 106,60"/><polygon class="left" points="70,32 106,60 106,118 70,88"/><polygon class="right" points="106,60 204,44 204,102 106,118"/>
+              <polygon class="edge" points="70,32 168,18 204,44 204,102 106,118 70,88"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="pres-progressline" aria-hidden="true"><i></i></div>
+      <div class="pres-bar"><span class="pres-chip">−1 帧</span><span class="pres-chip">+1 帧</span><span class="pres-chip">上一步</span><span class="pres-chip">重播本步</span><span class="pres-chip primary">下一步</span><span class="pres-chip">每步暂停 ▾</span><span class="pres-chip">速度 <span class="pres-rate-v r05">0.5 ×</span><span class="pres-rate-v r075">0.75 ×</span><span class="pres-rate-v r1">1 ×</span><span class="pres-rate-v r125">1.25 ×</span></span><span class="grow">拉长方块 · S → X → 1.4 → 回车</span><span class="pres-loop">单步循环：<span class="pres-loop-on">开</span><span class="pres-loop-off">关</span></span></div>
+      <div class="pres-steps"><span class="pres-step"><b>01 添加方块</b><span>Shift+A → 网格 → 立方体</span></span><span class="pres-step"><b>02 压薄方块</b><span>S → Z → 0.3 → 回车</span></span><span class="pres-step active"><b>03 拉长方块</b><span>S → X → 1.4 → 回车</span></span></div>
+      <p class="pres-foot">空格播放或暂停 · 左右方向键逐帧查看 · 黄色提示目标边，橙色为当前选区 · 此页为界面示意预览，不是视频截图</p>
+    </div>
+    <aside class="pres-settings" aria-label="播放设置预览">
+      <h3>播放设置 <span class="pres-tag">观看者偏好</span></h3>
+      <fieldset><legend>显示字号</legend><div class="pres-opts">
+        <label for="pres-size-small"><input type="radio" name="pres-size" id="pres-size-small"> 小</label>
+        <label for="pres-size-standard"><input type="radio" name="pres-size" id="pres-size-standard" checked> 标准</label>
+        <label for="pres-size-large"><input type="radio" name="pres-size" id="pres-size-large"> 大</label>
+      </div></fieldset>
+      <fieldset><legend>显示选项</legend><div class="pres-opts">
+        <label for="pres-hints"><input type="checkbox" id="pres-hints" checked> 操作提示</label>
+        <label for="pres-keyhud"><input type="checkbox" id="pres-keyhud" checked> 快捷键 HUD</label>
+        <label for="pres-contrast"><input type="checkbox" id="pres-contrast"> 高对比</label>
+        <label for="pres-loop"><input type="checkbox" id="pres-loop"> 单步循环</label>
+      </div></fieldset>
+      <fieldset><legend>播放速度</legend><div class="pres-opts">
+        <label for="pres-rate-05"><input type="radio" name="pres-rate" id="pres-rate-05"> 0.5×</label>
+        <label for="pres-rate-075"><input type="radio" name="pres-rate" id="pres-rate-075"> 0.75×</label>
+        <label for="pres-rate-1"><input type="radio" name="pres-rate" id="pres-rate-1" checked> 1×</label>
+        <label for="pres-rate-125"><input type="radio" name="pres-rate" id="pres-rate-125"> 1.25×</label>
+      </div></fieldset>
+      <p class="note">此页不用脚本，点选即可看外观变化。真实跟练页在右上角「播放设置」中提供同样选项，并把偏好写入浏览器 localStorage（<code>motion-studio:player:v1</code>），不会重新编码视频；导出主题由 <code>--theme</code> 决定。</p>
+    </aside>
+  </div>
+</section>
+<h2>三套导出主题</h2>
+<dl class="pres-theme-notes">{''.join(notes)}</dl>
+<h2>在哪里打开真实跟练页</h2>
+<div class="cards">
+  <article class="card"><h3>在线跟练</h3><p>课程成片发布到 GitHub Release 并登记 <code>releases.index.json</code> 后，会自动镜像到跟练中心；当前清单为空，所以还没有在线课程。</p><p><a href="../practice/index.html">查看跟练中心 →</a></p></article>
+  <article class="card"><h3>本地构建（立刻可看）</h3><p>在仓库根目录运行 <code>python studio.py build block --theme classroom</code>，打开 <code>build/block/output/block/index.html</code>，点右上角「播放设置」。</p></article>
+  <article class="card"><h3>换主题重新导出</h3><p><code>--theme studio|classroom|minimal</code> 或自定义主题 JSON；主视频、GIF/WebP/竖屏和页面 CSS 共用同一份主题 Token。</p><p><a href="../dev/README.html">主题与字体说明 →</a></p></article>
+</div>'''
+    return render_shell(plan, out, title, body, description=conf.get("description"), main_class="wide")
 
 
 def render_404(plan):
@@ -1733,7 +2010,7 @@ def load_manifest(root):
         raise ValueError("site.json: repository must look like owner/name")
     if "home" in data:
         _validate_home(data["home"])
-    for key in ("paths", "projects", "practice", "dev"):
+    for key in ("paths", "projects", "practice", "presentation", "dev"):
         if key not in data:
             continue
         section = data[key]
@@ -1750,6 +2027,15 @@ def load_manifest(root):
             raise ValueError(f"site.json: {key}.title must be a non-empty string")
         if "description" in section and not _is_text(section["description"]):
             raise ValueError(f"site.json: {key}.description must be a non-empty string")
+        if key == "presentation":
+            for field in ("image", "image_alt", "image_caption"):
+                if field in section and not _is_text(section[field]):
+                    raise ValueError(f"site.json: presentation.{field} must be a non-empty string")
+            if "image" in section:
+                clean = normalize(section["image"].strip())
+                if clean.startswith("../") or clean.startswith("/"):
+                    raise ValueError(f"site.json: presentation.image escapes the repository: {section['image']}")
+                section["image"] = clean
     return data
 
 
@@ -1827,6 +2113,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
                     files[f"practice/{cid}/{item['name']}"] = Path(item["path"]).read_bytes()
             else:
                 pages[f"practice/{cid}/index.html"] = render_practice_degraded(plan, info, mirror)
+    if plan.presentation_out:
+        pages[plan.presentation_out] = render_presentation_preview(plan)
     if plan.dev_out:
         pages[plan.dev_out] = render_dev_index(plan)
     pages["404.html"] = render_404(plan)
@@ -1870,6 +2158,14 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None):
         judgment_file = f"courses/{cid}/{library.JUDGMENT_FILE}"
         if (root / judgment_file).is_file():
             inputs[judgment_file] = sha256((root / judgment_file).read_bytes()).hexdigest()
+    if plan.presentation_out:
+        for theme_id in PRESENTATION_THEMES:
+            theme_file = f"engine/themes/{theme_id}.json"
+            if (root / theme_file).is_file():
+                inputs[theme_file] = sha256((root / theme_file).read_bytes()).hexdigest()
+        if plan.presentation_conf.get("image"):
+            image = plan.presentation_conf["image"]
+            inputs[image] = sha256((root / image).read_bytes()).hexdigest()
     online_path = manifest.get("releases_index")
     if online_path and (root / normalize(online_path.strip())).is_file():
         key = normalize(online_path.strip())

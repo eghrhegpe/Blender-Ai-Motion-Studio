@@ -131,19 +131,42 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn(marker, index)
         nav = index[index.index("<nav"):index.index("</nav>")]
         for target in ("index.html", "courses/index.html", "paths/index.html", "practice/index.html",
-                       "projects/index.html", "learn/index.html"):
+                       "presentation/index.html", "projects/index.html", "learn/index.html"):
             self.assertIn(f'href="{target}"', nav)
         self.assertIn('href="dev/index.html"', nav)
         for rel in ("paths/index.html", "projects/index.html", "practice/index.html",
-                    "learn/index.html", "dev/index.html", "dev/README.html",
-                    "docs/media/covers/goblet.webp", "docs/media/practice-view.webp"):
+                    "presentation/index.html", "learn/index.html", "dev/index.html", "dev/README.html",
+                    "docs/media/covers/goblet.webp", "docs/media/practice-view.webp",
+                    "docs/media/presentation-settings.webp"):
             self.assertIn(rel, files, rel)
         manifest = json.loads(files["site-manifest.json"])
-        for key in ("courses/paths.json", "courses/projects.json", "docs/LEARN.md", "site.json"):
+        for key in ("courses/paths.json", "courses/projects.json", "docs/LEARN.md", "site.json",
+                    "engine/themes/studio.json", "engine/themes/classroom.json", "engine/themes/minimal.json",
+                    "docs/media/presentation-settings.webp"):
             self.assertIn(key, manifest["inputs"])
         practice = files["practice/index.html"].decode("utf-8")
         self.assertIn("尚未发布线上跟练", practice)
         self.assertIn('src="../docs/media/practice-view.webp"', practice)
+        self.assertIn('href="../presentation/index.html"', practice)
+        self.assertIn("预览外观主题与播放设置", practice)
+        self.assertIn('href="presentation/index.html"', index)
+        self.assertIn("界面预览", index)
+
+        preview = files["presentation/index.html"].decode("utf-8")
+        studio = json.loads((ROOT / "engine/themes/studio.json").read_text(encoding="utf-8"))
+        classroom = json.loads((ROOT / "engine/themes/classroom.json").read_text(encoding="utf-8"))
+        minimal = json.loads((ROOT / "engine/themes/minimal.json").read_text(encoding="utf-8"))
+        for marker in ("pres-theme-studio", "pres-theme-classroom", "pres-theme-minimal",
+                       "pres-size-small", "pres-size-standard", "pres-size-large",
+                       "pres-hints", "pres-keyhud", "pres-contrast", "pres-loop",
+                       "pres-rate-05", "pres-rate-075", "pres-rate-1", "pres-rate-125",
+                       "motion-studio:player:v1", "界面预览", 'src="../docs/media/presentation-settings.webp"'):
+            self.assertIn(marker, preview)
+        self.assertIn("--p-bg:" + studio["colors"]["background"], preview)
+        self.assertIn("--p-bg:" + classroom["colors"]["background"], preview)
+        self.assertIn("--p-bg:" + minimal["colors"]["background"], preview)
+        self.assertIn("--p-radius:" + str(classroom["shape"]["radius"]) + "px", preview)
+        self.assertNotIn("<script", preview)
 
     def test_repo_manifest_receipt_hashes_every_output(self):
         files = site_build.build(ROOT, use_releases=False)
@@ -786,6 +809,27 @@ class SiteBuildTest(unittest.TestCase):
             self.assertNotEqual(refuse.returncode, 0)
             self.assertIn("refusing to replace", refuse.stderr)
             self.assertEqual((root / "foreign/index.html").read_text(encoding="utf-8"), "my original")
+
+
+class PresentationPreviewThemeTest(unittest.TestCase):
+    def test_theme_presets_are_the_single_source_and_malformed_theme_is_rejected(self):
+        themes = site_build._load_presentation_themes(ROOT)
+        self.assertEqual(tuple(themes), ("studio", "classroom", "minimal"))
+        for theme_id in themes:
+            raw = json.loads((ROOT / "engine/themes" / f"{theme_id}.json").read_text(encoding="utf-8"))
+            self.assertEqual(themes[theme_id]["colors"], raw["colors"])
+            self.assertEqual(themes[theme_id]["shape"], raw["shape"])
+        with tempfile.TemporaryDirectory() as tmp:
+            theme_dir = Path(tmp) / "engine/themes"
+            theme_dir.mkdir(parents=True)
+            for theme_id in ("studio", "classroom", "minimal"):
+                raw = json.loads((ROOT / "engine/themes" / f"{theme_id}.json").read_text(encoding="utf-8"))
+                if theme_id == "classroom":
+                    raw["colors"]["background"] = "not-a-color"
+                (theme_dir / f"{theme_id}.json").write_text(
+                    json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                site_build._load_presentation_themes(tmp)
 
 
 if __name__ == "__main__":

@@ -26,5 +26,6 @@ python docs/media/render_bow_preview.py build/bow-teaser/bow.json docs/media/bow
 | `covers/skirt.webp` | `workbench/skirt-spike/spike_out/spike.jpg` | JK 百褶裙试作渲染 |
 | `covers/bow.webp` | `docs/media/bow-preview.gif` 第 18 帧 | 蝴蝶结真实课程节选画面 |
 | `practice-view.webp` | `courses/tshirt-d/evidence/web_hud_d.png` | 跟练页实拍：左侧演示、右侧同步三维模型、下方时间线与步骤切换 |
+| `presentation-settings.webp` | 本机 Chromium 对 `build/block --theme classroom` 跟练页的实拍截图 | Classroom 主题与右上角「播放设置」入口；裁掉底部留白后压缩至 920px 宽 |
 
 前两张来自不入 Git 的本机发布目录，需要先在本机用 Blender 重新出片才能得到同源原图；其余源文件都在仓库内（`courses/tshirt-b2/evidence/hero.png`、`workbench/skirt-spike/spike_out/spike.jpg`、`docs/media/bow-preview.gif`、`courses/tshirt-d/evidence/web_hud_d.png`）。封面统一按课程 id 命名：`site_build.py` 按 `docs/media/covers/<课程id>.webp` 自动发现，缺封面时退回带分类与标题的 CSS 占位，不需要在 `site.json` 里逐门登记。

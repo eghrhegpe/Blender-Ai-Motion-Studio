@@ -23,6 +23,10 @@
       {
         "label": "浏览课程",
         "target": "courses"
+      },
+      {
+        "label": "界面预览",
+        "target": "presentation"
       }
     ],
     "featured": [
@@ -85,6 +89,7 @@
         "courses",
         "paths",
         "practice",
+        "presentation",
         "projects",
         "learn"
       ]
@@ -191,6 +196,13 @@
   "practice": {
     "title": "跟练中心",
     "description": "直接在线运行 Blender 生成的跟练页：真实几何变化、自由观察、线框与时间线逐帧。"
+  },
+  "presentation": {
+    "title": "界面预览",
+    "description": "在线预览 Studio、Classroom、Minimal 三套导出主题与播放器字号、提示、高对比、单步循环、速度设置。",
+    "image": "docs/media/presentation-settings.webp",
+    "image_alt": "Classroom 主题跟练页实拍，右上角带播放设置按钮",
+    "image_caption": "真实跟练页实拍：Classroom 主题，右上角「播放设置」；下方为可点选的主题与设置示意预览。"
   },
   "dev": {
     "title": "开发者文档",
