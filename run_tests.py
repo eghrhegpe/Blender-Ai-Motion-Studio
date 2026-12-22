@@ -112,6 +112,7 @@ GATES = (
                     "tests.test_zero_rule_round10",
                     "tests.test_zero_rule_round11",
                     "tests.test_zero_rule_round12",
+                    "tests.test_zero_rule_round13",
                     "tests.test_bench_viewer_geometry", "tests.test_render_dependency",
                     "tests.test_render_trace", "tests.test_render_scope_probe",
                     "tests.test_overlay_plan",

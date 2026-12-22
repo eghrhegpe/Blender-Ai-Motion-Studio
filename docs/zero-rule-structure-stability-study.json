@@ -1,0 +1,5346 @@
+{
+  "schema": 1,
+  "purpose": "round-13 independent structure-identity stability study (cross-resolution evidence consistency, region-to-component aggregation, curved-surface bearing evidence)",
+  "training": false,
+  "mode": "shadow",
+  "blocking": false,
+  "production_integration": false,
+  "production_untouched": {
+    "shadow_imports_module": false,
+    "l2_imports_module": false,
+    "l2_changed_this_round": false
+  },
+  "tested_code_sha256": {
+    "engine/zero_rule_structure_stability.py": "98fa2059266cc7c84f3c5a8d67c30c47eb9d1aaf1167ac56cf532c280649f5fc",
+    "scripts/zero_rule_structure_stability_study.py": "33fd297dd29eff6c3ee56afef137679dcc516374211cecb6c54a58bb18908f4c"
+  },
+  "forbidden_token_hits": [],
+  "method": {
+    "S_definition": "2 * same-role spatially matched regions / all regions in both runs",
+    "match": "greedy one-to-one by normalised body-frame centroid distance <= 0.24; no region ID or triangle index compared",
+    "witness_drift": "symmetric nearest-neighbour distance between normalised witness triangle-centroid point sets; overlap within 0.08",
+    "resolutions": [
+      12,
+      14,
+      16,
+      18,
+      20
+    ],
+    "fully_stable_diagnostic": "role_signature_stable AND component_count_stable AND S_pooled >= 0.80 (reporting diagnostic only)",
+    "layers": [
+      "regions",
+      "components",
+      "component_relations"
+    ]
+  },
+  "resolution_stability": {
+    "rows": [
+      {
+        "resolutions": [
+          12,
+          14,
+          16,
+          18,
+          20
+        ],
+        "sampling": "interior",
+        "connectivity": 4,
+        "runs": [
+          {
+            "resolution": 12,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 3,
+            "role_counts": {
+              "bearing_surface": 1,
+              "support_column": 2
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 156,
+            "component_count": 3,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "support_column": 2
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 14,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 3,
+            "role_counts": {
+              "bearing_surface": 1,
+              "support_column": 2
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 210,
+            "component_count": 3,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "support_column": 2
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 16,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 4,
+            "role_counts": {
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 540,
+            "component_count": 4,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 18,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 3,
+            "role_counts": {
+              "bearing_surface": 1,
+              "support_column": 2
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 720,
+            "component_count": 3,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "support_column": 2
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 20,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 4,
+            "role_counts": {
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 894,
+            "component_count": 4,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "merged_region_count": 0
+          }
+        ],
+        "pairs": [
+          {
+            "S": 1.0,
+            "comparable_units": 6,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 3,
+            "witness_drift_mean": 0.10557,
+            "witness_drift_max": 0.17134,
+            "witness_overlap_rate": 0.5208,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0061
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0259
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0259
+              }
+            ],
+            "resolutions": [
+              12,
+              14
+            ]
+          },
+          {
+            "S": 0.8571,
+            "comparable_units": 7,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 4,
+            "witness_drift_mean": 0.22531,
+            "witness_drift_max": 0.27881,
+            "witness_overlap_rate": 0.1458,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0209
+              },
+              {
+                "a_region": 1,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0489
+              },
+              {
+                "a_region": 2,
+                "b_region": 3,
+                "role": "support_column",
+                "center_distance": 0.0489
+              }
+            ],
+            "resolutions": [
+              12,
+              16
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 6,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 3,
+            "witness_drift_mean": 0.09904,
+            "witness_drift_max": 0.27881,
+            "witness_overlap_rate": 0.6458,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0146
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0241
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0241
+              }
+            ],
+            "resolutions": [
+              12,
+              18
+            ]
+          },
+          {
+            "S": 0.8571,
+            "comparable_units": 7,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 4,
+            "witness_drift_mean": 0.17716,
+            "witness_drift_max": 0.27881,
+            "witness_overlap_rate": 0.1875,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0088
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0363
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0363
+              }
+            ],
+            "resolutions": [
+              12,
+              20
+            ]
+          },
+          {
+            "S": 0.8571,
+            "comparable_units": 7,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 4,
+            "witness_drift_mean": 0.2121,
+            "witness_drift_max": 0.27881,
+            "witness_overlap_rate": 0.4792,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0268
+              },
+              {
+                "a_region": 1,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0328
+              },
+              {
+                "a_region": 2,
+                "b_region": 3,
+                "role": "support_column",
+                "center_distance": 0.0328
+              }
+            ],
+            "resolutions": [
+              14,
+              16
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 6,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 3,
+            "witness_drift_mean": 0.20441,
+            "witness_drift_max": 0.27881,
+            "witness_overlap_rate": 0.1875,
+            "matched_pairs": [
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0206
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0206
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0207
+              }
+            ],
+            "resolutions": [
+              14,
+              18
+            ]
+          },
+          {
+            "S": 0.8571,
+            "comparable_units": 7,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 4,
+            "witness_drift_mean": 0.26172,
+            "witness_drift_max": 0.31898,
+            "witness_overlap_rate": 0.2083,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0149
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0175
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0175
+              }
+            ],
+            "resolutions": [
+              14,
+              20
+            ]
+          },
+          {
+            "S": 0.8571,
+            "comparable_units": 7,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 4,
+            "regions_b": 3,
+            "witness_drift_mean": 0.10789,
+            "witness_drift_max": 0.18124,
+            "witness_overlap_rate": 0.5208,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0096
+              },
+              {
+                "a_region": 3,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0255
+              },
+              {
+                "a_region": 2,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0255
+              }
+            ],
+            "resolutions": [
+              16,
+              18
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 8,
+            "consistent_units": 8,
+            "matched_same_role": 4,
+            "role_changes": 0,
+            "regions_a": 4,
+            "regions_b": 4,
+            "witness_drift_mean": 0.07112,
+            "witness_drift_max": 0.11967,
+            "witness_overlap_rate": 0.7188,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0134
+              },
+              {
+                "a_region": 2,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0153
+              },
+              {
+                "a_region": 3,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0153
+              },
+              {
+                "a_region": 1,
+                "b_region": 3,
+                "role": "connector_brace",
+                "center_distance": 0.0198
+              }
+            ],
+            "resolutions": [
+              16,
+              20
+            ]
+          },
+          {
+            "S": 0.8571,
+            "comparable_units": 7,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 4,
+            "witness_drift_mean": 0.07863,
+            "witness_drift_max": 0.1683,
+            "witness_overlap_rate": 0.5,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0058
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0167
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0167
+              }
+            ],
+            "resolutions": [
+              18,
+              20
+            ]
+          }
+        ],
+        "S_pooled": 0.9118,
+        "S_mean": 0.9143,
+        "S_min": 0.8571,
+        "role_signature_distinct": 2,
+        "role_signature_stable": false,
+        "role_change_total": 0,
+        "witness_drift_mean": 0.1543,
+        "witness_overlap_rate": 0.4115,
+        "unresolved_range": [
+          0,
+          0
+        ],
+        "primary_bearing_presence": 5,
+        "component_counts": [
+          3,
+          3,
+          4,
+          3,
+          4
+        ],
+        "component_count_stable": false,
+        "model": "welded_table",
+        "group": "structured_fixtures",
+        "elapsed_ms": 7577.9,
+        "fully_stable_diagnostic": false
+      },
+      {
+        "resolutions": [
+          12,
+          14,
+          16,
+          18,
+          20
+        ],
+        "sampling": "interior",
+        "connectivity": 4,
+        "runs": [
+          {
+            "resolution": 12,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 3,
+            "role_counts": {
+              "column": 2,
+              "unresolved": 1
+            },
+            "unresolved_count": 1,
+            "primary_bearing_region": null,
+            "occupied_cells": 158,
+            "component_count": 3,
+            "component_kind_counts": {
+              "column": 2,
+              "unresolved": 1
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 14,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 3,
+            "role_counts": {
+              "bearing_surface": 1,
+              "support_column": 2
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 214,
+            "component_count": 3,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "support_column": 2
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 16,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 5,
+            "role_counts": {
+              "body": 2,
+              "column": 2,
+              "unresolved": 1
+            },
+            "unresolved_count": 1,
+            "primary_bearing_region": null,
+            "occupied_cells": 534,
+            "component_count": 5,
+            "component_kind_counts": {
+              "body": 2,
+              "column": 2,
+              "unresolved": 1
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 18,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 5,
+            "role_counts": {
+              "bearing_surface": 1,
+              "support_column": 4
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 704,
+            "component_count": 3,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "support_column": 2
+            },
+            "merged_region_count": 2
+          },
+          {
+            "resolution": 20,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 9,
+            "role_counts": {
+              "bearing_surface": 1,
+              "body": 2,
+              "support_column": 6
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 880,
+            "component_count": 5,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "body": 2,
+              "support_column": 2
+            },
+            "merged_region_count": 4
+          }
+        ],
+        "pairs": [
+          {
+            "S": 0.0,
+            "comparable_units": 6,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 3,
+            "regions_a": 3,
+            "regions_b": 3,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              12,
+              14
+            ]
+          },
+          {
+            "S": 0.75,
+            "comparable_units": 8,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 5,
+            "witness_drift_mean": 0.14389,
+            "witness_drift_max": 0.27881,
+            "witness_overlap_rate": 0.375,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "unresolved",
+                "center_distance": 0.024
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "column",
+                "center_distance": 0.1228
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "column",
+                "center_distance": 0.1228
+              }
+            ],
+            "resolutions": [
+              12,
+              16
+            ]
+          },
+          {
+            "S": 0.0,
+            "comparable_units": 8,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 3,
+            "regions_a": 3,
+            "regions_b": 5,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              12,
+              18
+            ]
+          },
+          {
+            "S": 0.0,
+            "comparable_units": 12,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 3,
+            "regions_a": 3,
+            "regions_b": 9,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              12,
+              20
+            ]
+          },
+          {
+            "S": 0.0,
+            "comparable_units": 8,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 3,
+            "regions_a": 3,
+            "regions_b": 5,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              14,
+              16
+            ]
+          },
+          {
+            "S": 0.75,
+            "comparable_units": 8,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 5,
+            "witness_drift_mean": 0.14041,
+            "witness_drift_max": 0.27881,
+            "witness_overlap_rate": 0.4583,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0201
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0995
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0995
+              }
+            ],
+            "resolutions": [
+              14,
+              18
+            ]
+          },
+          {
+            "S": 0.5,
+            "comparable_units": 12,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 9,
+            "witness_drift_mean": 0.11931,
+            "witness_drift_max": 0.27881,
+            "witness_overlap_rate": 0.5625,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0152
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0671
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0671
+              }
+            ],
+            "resolutions": [
+              14,
+              20
+            ]
+          },
+          {
+            "S": 0.0,
+            "comparable_units": 10,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 5,
+            "regions_a": 5,
+            "regions_b": 5,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              16,
+              18
+            ]
+          },
+          {
+            "S": 0.2857,
+            "comparable_units": 14,
+            "consistent_units": 4,
+            "matched_same_role": 2,
+            "role_changes": 3,
+            "regions_a": 5,
+            "regions_b": 9,
+            "witness_drift_mean": 0.047,
+            "witness_drift_max": 0.04852,
+            "witness_overlap_rate": 0.75,
+            "matched_pairs": [
+              {
+                "a_region": 3,
+                "b_region": 7,
+                "role": "body",
+                "center_distance": 0.0234
+              },
+              {
+                "a_region": 4,
+                "b_region": 8,
+                "role": "body",
+                "center_distance": 0.0234
+              }
+            ],
+            "resolutions": [
+              16,
+              20
+            ]
+          },
+          {
+            "S": 0.7143,
+            "comparable_units": 14,
+            "consistent_units": 10,
+            "matched_same_role": 5,
+            "role_changes": 0,
+            "regions_a": 5,
+            "regions_b": 9,
+            "witness_drift_mean": 0.03846,
+            "witness_drift_max": 0.07143,
+            "witness_overlap_rate": 0.7875,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0063
+              },
+              {
+                "a_region": 4,
+                "b_region": 4,
+                "role": "support_column",
+                "center_distance": 0.0231
+              },
+              {
+                "a_region": 3,
+                "b_region": 3,
+                "role": "support_column",
+                "center_distance": 0.0231
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0345
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0345
+              }
+            ],
+            "resolutions": [
+              18,
+              20
+            ]
+          }
+        ],
+        "S_pooled": 0.32,
+        "S_mean": 0.3,
+        "S_min": 0.0,
+        "role_signature_distinct": 5,
+        "role_signature_stable": false,
+        "role_change_total": 20,
+        "witness_drift_mean": 0.09781,
+        "witness_overlap_rate": 0.5867,
+        "unresolved_range": [
+          0,
+          1
+        ],
+        "primary_bearing_presence": 3,
+        "component_counts": [
+          3,
+          3,
+          5,
+          3,
+          5
+        ],
+        "component_count_stable": false,
+        "model": "tilted_columns",
+        "group": "structured_fixtures",
+        "elapsed_ms": 8670.3,
+        "fully_stable_diagnostic": false
+      },
+      {
+        "resolutions": [
+          12,
+          14,
+          16,
+          18,
+          20
+        ],
+        "sampling": "interior",
+        "connectivity": 4,
+        "runs": [
+          {
+            "resolution": 12,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 2,
+            "role_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 124,
+            "component_count": 2,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 1
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 14,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 3,
+            "role_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "reinforcement": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 198,
+            "component_count": 3,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "reinforcement": 1
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 16,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 3,
+            "role_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "reinforcement": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 282,
+            "component_count": 3,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "reinforcement": 1
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 18,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 3,
+            "role_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "reinforcement": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 352,
+            "component_count": 3,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "reinforcement": 1
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 20,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 3,
+            "role_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "reinforcement": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 710,
+            "component_count": 3,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "reinforcement": 1
+            },
+            "merged_region_count": 0
+          }
+        ],
+        "pairs": [
+          {
+            "S": 0.8,
+            "comparable_units": 5,
+            "consistent_units": 4,
+            "matched_same_role": 2,
+            "role_changes": 0,
+            "regions_a": 2,
+            "regions_b": 3,
+            "witness_drift_mean": 0.08665,
+            "witness_drift_max": 0.17329,
+            "witness_overlap_rate": 0.6875,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0147
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "mounted_column",
+                "center_distance": 0.0342
+              }
+            ],
+            "resolutions": [
+              12,
+              14
+            ]
+          },
+          {
+            "S": 0.8,
+            "comparable_units": 5,
+            "consistent_units": 4,
+            "matched_same_role": 2,
+            "role_changes": 0,
+            "regions_a": 2,
+            "regions_b": 3,
+            "witness_drift_mean": 0.14299,
+            "witness_drift_max": 0.24029,
+            "witness_overlap_rate": 0.3125,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0236
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "mounted_column",
+                "center_distance": 0.0255
+              }
+            ],
+            "resolutions": [
+              12,
+              16
+            ]
+          },
+          {
+            "S": 0.8,
+            "comparable_units": 5,
+            "consistent_units": 4,
+            "matched_same_role": 2,
+            "role_changes": 0,
+            "regions_a": 2,
+            "regions_b": 3,
+            "witness_drift_mean": 0.08665,
+            "witness_drift_max": 0.17329,
+            "witness_overlap_rate": 0.6875,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "mounted_column",
+                "center_distance": 0.0139
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0156
+              }
+            ],
+            "resolutions": [
+              12,
+              18
+            ]
+          },
+          {
+            "S": 0.8,
+            "comparable_units": 5,
+            "consistent_units": 4,
+            "matched_same_role": 2,
+            "role_changes": 0,
+            "regions_a": 2,
+            "regions_b": 3,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0119
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "mounted_column",
+                "center_distance": 0.0144
+              }
+            ],
+            "resolutions": [
+              12,
+              20
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 6,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 3,
+            "witness_drift_mean": 0.12049,
+            "witness_drift_max": 0.2554,
+            "witness_overlap_rate": 0.5833,
+            "matched_pairs": [
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "reinforcement",
+                "center_distance": 0.0178
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.032
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "mounted_column",
+                "center_distance": 0.0328
+              }
+            ],
+            "resolutions": [
+              14,
+              16
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 6,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 3,
+            "witness_drift_mean": 0.02012,
+            "witness_drift_max": 0.06036,
+            "witness_overlap_rate": 0.9167,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0183
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "mounted_column",
+                "center_distance": 0.0231
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "reinforcement",
+                "center_distance": 0.028
+              }
+            ],
+            "resolutions": [
+              14,
+              18
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 6,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 3,
+            "witness_drift_mean": 0.08436,
+            "witness_drift_max": 0.17329,
+            "witness_overlap_rate": 0.6667,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0151
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "mounted_column",
+                "center_distance": 0.022
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "reinforcement",
+                "center_distance": 0.033
+              }
+            ],
+            "resolutions": [
+              14,
+              20
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 6,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 3,
+            "witness_drift_mean": 0.10036,
+            "witness_drift_max": 0.2554,
+            "witness_overlap_rate": 0.6667,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0158
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "mounted_column",
+                "center_distance": 0.0163
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "reinforcement",
+                "center_distance": 0.0238
+              }
+            ],
+            "resolutions": [
+              16,
+              18
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 6,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 3,
+            "witness_drift_mean": 0.09756,
+            "witness_drift_max": 0.24029,
+            "witness_overlap_rate": 0.5417,
+            "matched_pairs": [
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "reinforcement",
+                "center_distance": 0.0198
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "mounted_column",
+                "center_distance": 0.0293
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0335
+              }
+            ],
+            "resolutions": [
+              16,
+              20
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 6,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 3,
+            "witness_drift_mean": 0.06,
+            "witness_drift_max": 0.17329,
+            "witness_overlap_rate": 0.7917,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "mounted_column",
+                "center_distance": 0.013
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "reinforcement",
+                "center_distance": 0.0172
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0254
+              }
+            ],
+            "resolutions": [
+              18,
+              20
+            ]
+          }
+        ],
+        "S_pooled": 0.9286,
+        "S_mean": 0.92,
+        "S_min": 0.8,
+        "role_signature_distinct": 2,
+        "role_signature_stable": false,
+        "role_change_total": 0,
+        "witness_drift_mean": 0.07992,
+        "witness_overlap_rate": 0.6854,
+        "unresolved_range": [
+          0,
+          0
+        ],
+        "primary_bearing_presence": 5,
+        "component_counts": [
+          2,
+          3,
+          3,
+          3,
+          3
+        ],
+        "component_count_stable": false,
+        "model": "curved_reinforcement_rib",
+        "group": "structured_fixtures",
+        "elapsed_ms": 8610.8,
+        "fully_stable_diagnostic": false
+      },
+      {
+        "resolutions": [
+          12,
+          14,
+          16,
+          18,
+          20
+        ],
+        "sampling": "interior",
+        "connectivity": 4,
+        "runs": [
+          {
+            "resolution": 12,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 3,
+            "role_counts": {
+              "bearing_surface": 1,
+              "support_column": 2
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 180,
+            "component_count": 3,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "support_column": 2
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 14,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 5,
+            "role_counts": {
+              "bearing_surface": 1,
+              "body": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 298,
+            "component_count": 5,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "body": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 16,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 5,
+            "role_counts": {
+              "bearing_surface": 1,
+              "connector_brace": 2,
+              "support_column": 2
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 370,
+            "component_count": 4,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "merged_region_count": 1
+          },
+          {
+            "resolution": 18,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 5,
+            "role_counts": {
+              "bearing_surface": 1,
+              "connector_brace": 2,
+              "support_column": 2
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 454,
+            "component_count": 4,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "merged_region_count": 1
+          },
+          {
+            "resolution": 20,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 5,
+            "role_counts": {
+              "bearing_surface": 1,
+              "connector_brace": 2,
+              "support_column": 2
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 1062,
+            "component_count": 4,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "merged_region_count": 1
+          }
+        ],
+        "pairs": [
+          {
+            "S": 0.75,
+            "comparable_units": 8,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 5,
+            "witness_drift_mean": 0.05847,
+            "witness_drift_max": 0.1153,
+            "witness_overlap_rate": 0.6667,
+            "matched_pairs": [
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0215
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0215
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0298
+              }
+            ],
+            "resolutions": [
+              12,
+              14
+            ]
+          },
+          {
+            "S": 0.75,
+            "comparable_units": 8,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 5,
+            "witness_drift_mean": 0.14509,
+            "witness_drift_max": 0.23416,
+            "witness_overlap_rate": 0.375,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0104
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0104
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0104
+              }
+            ],
+            "resolutions": [
+              12,
+              16
+            ]
+          },
+          {
+            "S": 0.75,
+            "comparable_units": 8,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 5,
+            "witness_drift_mean": 0.08254,
+            "witness_drift_max": 0.13232,
+            "witness_overlap_rate": 0.4167,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0139
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0417
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0417
+              }
+            ],
+            "resolutions": [
+              12,
+              18
+            ]
+          },
+          {
+            "S": 0.75,
+            "comparable_units": 8,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 5,
+            "witness_drift_mean": 0.07612,
+            "witness_drift_max": 0.15207,
+            "witness_overlap_rate": 0.5833,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0083
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0264
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0264
+              }
+            ],
+            "resolutions": [
+              12,
+              20
+            ]
+          },
+          {
+            "S": 0.8,
+            "comparable_units": 10,
+            "consistent_units": 8,
+            "matched_same_role": 4,
+            "role_changes": 1,
+            "regions_a": 5,
+            "regions_b": 5,
+            "witness_drift_mean": 0.10453,
+            "witness_drift_max": 0.23416,
+            "witness_overlap_rate": 0.5312,
+            "matched_pairs": [
+              {
+                "a_region": 3,
+                "b_region": 3,
+                "role": "connector_brace",
+                "center_distance": 0.0141
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0286
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0286
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0402
+              }
+            ],
+            "resolutions": [
+              14,
+              16
+            ]
+          },
+          {
+            "S": 0.8,
+            "comparable_units": 10,
+            "consistent_units": 8,
+            "matched_same_role": 4,
+            "role_changes": 1,
+            "regions_a": 5,
+            "regions_b": 5,
+            "witness_drift_mean": 0.0378,
+            "witness_drift_max": 0.15119,
+            "witness_overlap_rate": 0.8125,
+            "matched_pairs": [
+              {
+                "a_region": 3,
+                "b_region": 3,
+                "role": "connector_brace",
+                "center_distance": 0.0089
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0159
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0266
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0266
+              }
+            ],
+            "resolutions": [
+              14,
+              18
+            ]
+          },
+          {
+            "S": 0.8,
+            "comparable_units": 10,
+            "consistent_units": 8,
+            "matched_same_role": 4,
+            "role_changes": 1,
+            "regions_a": 5,
+            "regions_b": 5,
+            "witness_drift_mean": 0.11899,
+            "witness_drift_max": 0.3105,
+            "witness_overlap_rate": 0.5625,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.008
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.008
+              },
+              {
+                "a_region": 3,
+                "b_region": 3,
+                "role": "connector_brace",
+                "center_distance": 0.0129
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0214
+              }
+            ],
+            "resolutions": [
+              14,
+              20
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 10,
+            "consistent_units": 10,
+            "matched_same_role": 5,
+            "role_changes": 0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "witness_drift_mean": 0.1216,
+            "witness_drift_max": 0.23416,
+            "witness_overlap_rate": 0.425,
+            "matched_pairs": [
+              {
+                "a_region": 3,
+                "b_region": 3,
+                "role": "connector_brace",
+                "center_distance": 0.0177
+              },
+              {
+                "a_region": 4,
+                "b_region": 4,
+                "role": "connector_brace",
+                "center_distance": 0.0211
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0243
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0429
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0429
+              }
+            ],
+            "resolutions": [
+              16,
+              18
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 10,
+            "consistent_units": 10,
+            "matched_same_role": 5,
+            "role_changes": 0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "witness_drift_mean": 0.15098,
+            "witness_drift_max": 0.3009,
+            "witness_overlap_rate": 0.425,
+            "matched_pairs": [
+              {
+                "a_region": 3,
+                "b_region": 3,
+                "role": "connector_brace",
+                "center_distance": 0.0088
+              },
+              {
+                "a_region": 4,
+                "b_region": 4,
+                "role": "connector_brace",
+                "center_distance": 0.014
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0187
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0313
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0313
+              }
+            ],
+            "resolutions": [
+              16,
+              20
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 10,
+            "consistent_units": 10,
+            "matched_same_role": 5,
+            "role_changes": 0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "witness_drift_mean": 0.06035,
+            "witness_drift_max": 0.16546,
+            "witness_overlap_rate": 0.7,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0056
+              },
+              {
+                "a_region": 4,
+                "b_region": 4,
+                "role": "connector_brace",
+                "center_distance": 0.0088
+              },
+              {
+                "a_region": 3,
+                "b_region": 3,
+                "role": "connector_brace",
+                "center_distance": 0.0115
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "support_column",
+                "center_distance": 0.0186
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "support_column",
+                "center_distance": 0.0186
+              }
+            ],
+            "resolutions": [
+              18,
+              20
+            ]
+          }
+        ],
+        "S_pooled": 0.8478,
+        "S_mean": 0.84,
+        "S_min": 0.75,
+        "role_signature_distinct": 3,
+        "role_signature_stable": false,
+        "role_change_total": 3,
+        "witness_drift_mean": 0.09565,
+        "witness_overlap_rate": 0.5498,
+        "unresolved_range": [
+          0,
+          0
+        ],
+        "primary_bearing_presence": 5,
+        "component_counts": [
+          3,
+          5,
+          4,
+          4,
+          4
+        ],
+        "component_count_stable": false,
+        "model": "segmented_beam",
+        "group": "structured_fixtures",
+        "elapsed_ms": 11044.4,
+        "fully_stable_diagnostic": false
+      },
+      {
+        "resolutions": [
+          12,
+          14,
+          16,
+          18,
+          20
+        ],
+        "sampling": "interior",
+        "connectivity": 4,
+        "runs": [
+          {
+            "resolution": 12,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 3,
+            "role_counts": {
+              "column": 2,
+              "unresolved": 1
+            },
+            "unresolved_count": 1,
+            "primary_bearing_region": null,
+            "occupied_cells": 196,
+            "component_count": 3,
+            "component_kind_counts": {
+              "column": 2,
+              "unresolved": 1
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 14,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 4,
+            "role_counts": {
+              "body": 1,
+              "column": 2,
+              "unresolved": 1
+            },
+            "unresolved_count": 1,
+            "primary_bearing_region": null,
+            "occupied_cells": 266,
+            "component_count": 3,
+            "component_kind_counts": {
+              "column": 2,
+              "curved_shell_assembly": 1
+            },
+            "merged_region_count": 1
+          },
+          {
+            "resolution": 16,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 4,
+            "role_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 2,
+              "mounted_mass": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 1,
+            "occupied_cells": 604,
+            "component_count": 2,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "shell_assembly": 1
+            },
+            "merged_region_count": 2
+          },
+          {
+            "resolution": 18,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 4,
+            "role_counts": {
+              "column": 3,
+              "unresolved": 1
+            },
+            "unresolved_count": 1,
+            "primary_bearing_region": null,
+            "occupied_cells": 801,
+            "component_count": 4,
+            "component_kind_counts": {
+              "column": 3,
+              "unresolved": 1
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 20,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 6,
+            "role_counts": {
+              "auxiliary_attachment": 2,
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 1014,
+            "component_count": 6,
+            "component_kind_counts": {
+              "auxiliary_attachment": 2,
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "merged_region_count": 0
+          }
+        ],
+        "pairs": [
+          {
+            "S": 0.8571,
+            "comparable_units": 7,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 4,
+            "witness_drift_mean": 0.16956,
+            "witness_drift_max": 0.19196,
+            "witness_overlap_rate": 0.3542,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 2,
+                "role": "column",
+                "center_distance": 0.0259
+              },
+              {
+                "a_region": 2,
+                "b_region": 3,
+                "role": "column",
+                "center_distance": 0.0259
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "unresolved",
+                "center_distance": 0.0478
+              }
+            ],
+            "resolutions": [
+              12,
+              14
+            ]
+          },
+          {
+            "S": 0.0,
+            "comparable_units": 7,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 3,
+            "regions_a": 3,
+            "regions_b": 4,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              12,
+              16
+            ]
+          },
+          {
+            "S": 0.8571,
+            "comparable_units": 7,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 4,
+            "witness_drift_mean": 0.13305,
+            "witness_drift_max": 0.38084,
+            "witness_overlap_rate": 0.6458,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 2,
+                "role": "column",
+                "center_distance": 0.0241
+              },
+              {
+                "a_region": 2,
+                "b_region": 3,
+                "role": "column",
+                "center_distance": 0.0241
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "unresolved",
+                "center_distance": 0.0383
+              }
+            ],
+            "resolutions": [
+              12,
+              18
+            ]
+          },
+          {
+            "S": 0.0,
+            "comparable_units": 9,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 3,
+            "regions_a": 3,
+            "regions_b": 6,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              12,
+              20
+            ]
+          },
+          {
+            "S": 0.0,
+            "comparable_units": 8,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 3,
+            "regions_a": 4,
+            "regions_b": 4,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              14,
+              16
+            ]
+          },
+          {
+            "S": 0.75,
+            "comparable_units": 8,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 1,
+            "regions_a": 4,
+            "regions_b": 4,
+            "witness_drift_mean": 0.20441,
+            "witness_drift_max": 0.27881,
+            "witness_overlap_rate": 0.1875,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "unresolved",
+                "center_distance": 0.0117
+              },
+              {
+                "a_region": 3,
+                "b_region": 3,
+                "role": "column",
+                "center_distance": 0.0206
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "column",
+                "center_distance": 0.0206
+              }
+            ],
+            "resolutions": [
+              14,
+              18
+            ]
+          },
+          {
+            "S": 0.0,
+            "comparable_units": 10,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 4,
+            "regions_a": 4,
+            "regions_b": 6,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              14,
+              20
+            ]
+          },
+          {
+            "S": 0.0,
+            "comparable_units": 8,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 3,
+            "regions_a": 4,
+            "regions_b": 4,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              16,
+              18
+            ]
+          },
+          {
+            "S": 0.0,
+            "comparable_units": 10,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 4,
+            "regions_a": 4,
+            "regions_b": 6,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              16,
+              20
+            ]
+          },
+          {
+            "S": 0.0,
+            "comparable_units": 10,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 4,
+            "regions_a": 4,
+            "regions_b": 6,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              18,
+              20
+            ]
+          }
+        ],
+        "S_pooled": 0.2143,
+        "S_mean": 0.2464,
+        "S_min": 0.0,
+        "role_signature_distinct": 5,
+        "role_signature_stable": false,
+        "role_change_total": 25,
+        "witness_drift_mean": 0.16901,
+        "witness_overlap_rate": 0.3958,
+        "unresolved_range": [
+          0,
+          1
+        ],
+        "primary_bearing_presence": 2,
+        "component_counts": [
+          3,
+          3,
+          2,
+          4,
+          6
+        ],
+        "component_count_stable": false,
+        "model": "adjacent_decoration_pair",
+        "group": "structured_fixtures",
+        "elapsed_ms": 10627.4,
+        "fully_stable_diagnostic": false
+      },
+      {
+        "resolutions": [
+          12,
+          14,
+          16,
+          18,
+          20
+        ],
+        "sampling": "hybrid",
+        "connectivity": 8,
+        "runs": [
+          {
+            "resolution": 12,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 5,
+            "role_counts": {
+              "auxiliary_attachment": 1,
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "mounted_mass": 2
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 1,
+            "occupied_cells": 334,
+            "component_count": 3,
+            "component_kind_counts": {
+              "auxiliary_attachment": 1,
+              "bearing_surface": 1,
+              "shell_assembly": 1
+            },
+            "merged_region_count": 2
+          },
+          {
+            "resolution": 14,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 5,
+            "role_counts": {
+              "auxiliary_attachment": 1,
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "mounted_mass": 2
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 1,
+            "occupied_cells": 544,
+            "component_count": 3,
+            "component_kind_counts": {
+              "auxiliary_attachment": 1,
+              "bearing_surface": 1,
+              "shell_assembly": 1
+            },
+            "merged_region_count": 2
+          },
+          {
+            "resolution": 16,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 5,
+            "role_counts": {
+              "auxiliary_attachment": 1,
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "mounted_mass": 2
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 1,
+            "occupied_cells": 738,
+            "component_count": 3,
+            "component_kind_counts": {
+              "auxiliary_attachment": 1,
+              "bearing_surface": 1,
+              "shell_assembly": 1
+            },
+            "merged_region_count": 2
+          },
+          {
+            "resolution": 18,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 5,
+            "role_counts": {
+              "auxiliary_attachment": 1,
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "mounted_mass": 2
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 1,
+            "occupied_cells": 926,
+            "component_count": 3,
+            "component_kind_counts": {
+              "auxiliary_attachment": 1,
+              "bearing_surface": 1,
+              "shell_assembly": 1
+            },
+            "merged_region_count": 2
+          },
+          {
+            "resolution": 20,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 7,
+            "role_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 2,
+              "mounted_mass": 2,
+              "reinforcement": 1,
+              "unresolved": 1
+            },
+            "unresolved_count": 1,
+            "primary_bearing_region": 1,
+            "occupied_cells": 1227,
+            "component_count": 5,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "reinforcement": 1,
+              "shell_assembly": 1,
+              "unresolved": 1
+            },
+            "merged_region_count": 2
+          }
+        ],
+        "pairs": [
+          {
+            "S": 1.0,
+            "comparable_units": 10,
+            "consistent_units": 10,
+            "matched_same_role": 5,
+            "role_changes": 0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "witness_drift_mean": 0.02784,
+            "witness_drift_max": 0.07701,
+            "witness_overlap_rate": 0.9,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.0061
+              },
+              {
+                "a_region": 4,
+                "b_region": 3,
+                "role": "mounted_mass",
+                "center_distance": 0.0128
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "auxiliary_attachment",
+                "center_distance": 0.0221
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "mounted_column",
+                "center_distance": 0.0246
+              },
+              {
+                "a_region": 3,
+                "b_region": 4,
+                "role": "mounted_mass",
+                "center_distance": 0.0299
+              }
+            ],
+            "resolutions": [
+              12,
+              14
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 10,
+            "consistent_units": 10,
+            "matched_same_role": 5,
+            "role_changes": 0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "witness_drift_mean": 0.0249,
+            "witness_drift_max": 0.08233,
+            "witness_overlap_rate": 0.875,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "auxiliary_attachment",
+                "center_distance": 0.0129
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.0221
+              },
+              {
+                "a_region": 3,
+                "b_region": 3,
+                "role": "mounted_mass",
+                "center_distance": 0.0262
+              },
+              {
+                "a_region": 4,
+                "b_region": 4,
+                "role": "mounted_mass",
+                "center_distance": 0.0307
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "mounted_column",
+                "center_distance": 0.0323
+              }
+            ],
+            "resolutions": [
+              12,
+              16
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 10,
+            "consistent_units": 10,
+            "matched_same_role": 5,
+            "role_changes": 0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "witness_drift_mean": 0.03242,
+            "witness_drift_max": 0.08144,
+            "witness_overlap_rate": 0.875,
+            "matched_pairs": [
+              {
+                "a_region": 3,
+                "b_region": 2,
+                "role": "mounted_mass",
+                "center_distance": 0.014
+              },
+              {
+                "a_region": 4,
+                "b_region": 3,
+                "role": "mounted_mass",
+                "center_distance": 0.014
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.018
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "auxiliary_attachment",
+                "center_distance": 0.0265
+              },
+              {
+                "a_region": 2,
+                "b_region": 4,
+                "role": "mounted_column",
+                "center_distance": 0.038
+              }
+            ],
+            "resolutions": [
+              12,
+              18
+            ]
+          },
+          {
+            "S": 0.6667,
+            "comparable_units": 12,
+            "consistent_units": 8,
+            "matched_same_role": 4,
+            "role_changes": 1,
+            "regions_a": 5,
+            "regions_b": 7,
+            "witness_drift_mean": 0.03987,
+            "witness_drift_max": 0.08233,
+            "witness_overlap_rate": 0.8438,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.0105
+              },
+              {
+                "a_region": 4,
+                "b_region": 4,
+                "role": "mounted_mass",
+                "center_distance": 0.0166
+              },
+              {
+                "a_region": 3,
+                "b_region": 3,
+                "role": "mounted_mass",
+                "center_distance": 0.0191
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "mounted_column",
+                "center_distance": 0.0317
+              }
+            ],
+            "resolutions": [
+              12,
+              20
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 10,
+            "consistent_units": 10,
+            "matched_same_role": 5,
+            "role_changes": 0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "witness_drift_mean": 0.03089,
+            "witness_drift_max": 0.0654,
+            "witness_overlap_rate": 0.9,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "auxiliary_attachment",
+                "center_distance": 0.013
+              },
+              {
+                "a_region": 4,
+                "b_region": 3,
+                "role": "mounted_mass",
+                "center_distance": 0.0153
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "mounted_column",
+                "center_distance": 0.0202
+              },
+              {
+                "a_region": 3,
+                "b_region": 4,
+                "role": "mounted_mass",
+                "center_distance": 0.0228
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.0275
+              }
+            ],
+            "resolutions": [
+              14,
+              16
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 10,
+            "consistent_units": 10,
+            "matched_same_role": 5,
+            "role_changes": 0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "witness_drift_mean": 0.04819,
+            "witness_drift_max": 0.11218,
+            "witness_overlap_rate": 0.7,
+            "matched_pairs": [
+              {
+                "a_region": 3,
+                "b_region": 3,
+                "role": "mounted_mass",
+                "center_distance": 0.0158
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.0223
+              },
+              {
+                "a_region": 2,
+                "b_region": 4,
+                "role": "mounted_column",
+                "center_distance": 0.0299
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "auxiliary_attachment",
+                "center_distance": 0.035
+              },
+              {
+                "a_region": 4,
+                "b_region": 2,
+                "role": "mounted_mass",
+                "center_distance": 0.0377
+              }
+            ],
+            "resolutions": [
+              14,
+              18
+            ]
+          },
+          {
+            "S": 0.6667,
+            "comparable_units": 12,
+            "consistent_units": 8,
+            "matched_same_role": 4,
+            "role_changes": 1,
+            "regions_a": 5,
+            "regions_b": 7,
+            "witness_drift_mean": 0.04516,
+            "witness_drift_max": 0.06685,
+            "witness_overlap_rate": 0.8594,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.0152
+              },
+              {
+                "a_region": 3,
+                "b_region": 4,
+                "role": "mounted_mass",
+                "center_distance": 0.0157
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "mounted_column",
+                "center_distance": 0.0245
+              },
+              {
+                "a_region": 4,
+                "b_region": 3,
+                "role": "mounted_mass",
+                "center_distance": 0.0254
+              }
+            ],
+            "resolutions": [
+              14,
+              20
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 10,
+            "consistent_units": 10,
+            "matched_same_role": 5,
+            "role_changes": 0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "witness_drift_mean": 0.02792,
+            "witness_drift_max": 0.07022,
+            "witness_overlap_rate": 0.9,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.008
+              },
+              {
+                "a_region": 4,
+                "b_region": 3,
+                "role": "mounted_mass",
+                "center_distance": 0.0227
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "auxiliary_attachment",
+                "center_distance": 0.0249
+              },
+              {
+                "a_region": 2,
+                "b_region": 4,
+                "role": "mounted_column",
+                "center_distance": 0.0252
+              },
+              {
+                "a_region": 3,
+                "b_region": 2,
+                "role": "mounted_mass",
+                "center_distance": 0.0283
+              }
+            ],
+            "resolutions": [
+              16,
+              18
+            ]
+          },
+          {
+            "S": 0.6667,
+            "comparable_units": 12,
+            "consistent_units": 8,
+            "matched_same_role": 4,
+            "role_changes": 1,
+            "regions_a": 5,
+            "regions_b": 7,
+            "witness_drift_mean": 0.01941,
+            "witness_drift_max": 0.03458,
+            "witness_overlap_rate": 0.9688,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.0125
+              },
+              {
+                "a_region": 3,
+                "b_region": 3,
+                "role": "mounted_mass",
+                "center_distance": 0.0221
+              },
+              {
+                "a_region": 4,
+                "b_region": 4,
+                "role": "mounted_mass",
+                "center_distance": 0.026
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "mounted_column",
+                "center_distance": 0.0267
+              }
+            ],
+            "resolutions": [
+              16,
+              20
+            ]
+          },
+          {
+            "S": 0.6667,
+            "comparable_units": 12,
+            "consistent_units": 8,
+            "matched_same_role": 4,
+            "role_changes": 1,
+            "regions_a": 5,
+            "regions_b": 7,
+            "witness_drift_mean": 0.02306,
+            "witness_drift_max": 0.04543,
+            "witness_overlap_rate": 0.9688,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.0075
+              },
+              {
+                "a_region": 3,
+                "b_region": 4,
+                "role": "mounted_mass",
+                "center_distance": 0.0086
+              },
+              {
+                "a_region": 4,
+                "b_region": 2,
+                "role": "mounted_column",
+                "center_distance": 0.0097
+              },
+              {
+                "a_region": 2,
+                "b_region": 3,
+                "role": "mounted_mass",
+                "center_distance": 0.022
+              }
+            ],
+            "resolutions": [
+              18,
+              20
+            ]
+          }
+        ],
+        "S_pooled": 0.8519,
+        "S_mean": 0.8667,
+        "S_min": 0.6667,
+        "role_signature_distinct": 2,
+        "role_signature_stable": false,
+        "role_change_total": 4,
+        "witness_drift_mean": 0.03197,
+        "witness_overlap_rate": 0.8791,
+        "unresolved_range": [
+          0,
+          1
+        ],
+        "primary_bearing_presence": 5,
+        "component_counts": [
+          3,
+          3,
+          3,
+          3,
+          5
+        ],
+        "component_count_stable": false,
+        "model": "cup",
+        "group": "known_courses",
+        "elapsed_ms": 3652.4,
+        "fully_stable_diagnostic": false
+      },
+      {
+        "resolutions": [
+          12,
+          14,
+          16,
+          18,
+          20
+        ],
+        "sampling": "hybrid",
+        "connectivity": 8,
+        "runs": [
+          {
+            "resolution": 12,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 4,
+            "role_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "mounted_mass": 1,
+              "unresolved": 1
+            },
+            "unresolved_count": 1,
+            "primary_bearing_region": 1,
+            "occupied_cells": 297,
+            "component_count": 2,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "curved_shell_assembly": 1
+            },
+            "merged_region_count": 2
+          },
+          {
+            "resolution": 14,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 11,
+            "role_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "mounted_mass": 2,
+              "unresolved": 7
+            },
+            "unresolved_count": 7,
+            "primary_bearing_region": 1,
+            "occupied_cells": 423,
+            "component_count": 2,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "curved_shell_assembly": 1
+            },
+            "merged_region_count": 9
+          },
+          {
+            "resolution": 16,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 14,
+            "role_counts": {
+              "body": 7,
+              "column": 1,
+              "unresolved": 6
+            },
+            "unresolved_count": 6,
+            "primary_bearing_region": null,
+            "occupied_cells": 569,
+            "component_count": 3,
+            "component_kind_counts": {
+              "column": 1,
+              "curved_shell_assembly": 1,
+              "unresolved": 1
+            },
+            "merged_region_count": 11
+          },
+          {
+            "resolution": 18,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 13,
+            "role_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 4,
+              "mounted_mass": 2,
+              "unresolved": 6
+            },
+            "unresolved_count": 6,
+            "primary_bearing_region": 1,
+            "occupied_cells": 736,
+            "component_count": 2,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "curved_shell_assembly": 1
+            },
+            "merged_region_count": 11
+          },
+          {
+            "resolution": 20,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 13,
+            "role_counts": {
+              "body": 2,
+              "column": 5,
+              "unresolved": 6
+            },
+            "unresolved_count": 6,
+            "primary_bearing_region": null,
+            "occupied_cells": 920,
+            "component_count": 7,
+            "component_kind_counts": {
+              "column": 5,
+              "curved_shell_assembly": 1,
+              "unresolved": 1
+            },
+            "merged_region_count": 6
+          }
+        ],
+        "pairs": [
+          {
+            "S": 0.5333,
+            "comparable_units": 15,
+            "consistent_units": 8,
+            "matched_same_role": 4,
+            "role_changes": 0,
+            "regions_a": 4,
+            "regions_b": 11,
+            "witness_drift_mean": 0.02869,
+            "witness_drift_max": 0.08437,
+            "witness_overlap_rate": 0.9375,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.0101
+              },
+              {
+                "a_region": 2,
+                "b_region": 3,
+                "role": "mounted_column",
+                "center_distance": 0.0205
+              },
+              {
+                "a_region": 3,
+                "b_region": 8,
+                "role": "unresolved",
+                "center_distance": 0.0512
+              },
+              {
+                "a_region": 0,
+                "b_region": 2,
+                "role": "mounted_mass",
+                "center_distance": 0.1725
+              }
+            ],
+            "resolutions": [
+              12,
+              14
+            ]
+          },
+          {
+            "S": 0.1111,
+            "comparable_units": 18,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 3,
+            "regions_a": 4,
+            "regions_b": 14,
+            "witness_drift_mean": 0.2453,
+            "witness_drift_max": 0.2453,
+            "witness_overlap_rate": 0.0,
+            "matched_pairs": [
+              {
+                "a_region": 3,
+                "b_region": 5,
+                "role": "unresolved",
+                "center_distance": 0.2237
+              }
+            ],
+            "resolutions": [
+              12,
+              16
+            ]
+          },
+          {
+            "S": 0.4706,
+            "comparable_units": 17,
+            "consistent_units": 8,
+            "matched_same_role": 4,
+            "role_changes": 0,
+            "regions_a": 4,
+            "regions_b": 13,
+            "witness_drift_mean": 0.13131,
+            "witness_drift_max": 0.30476,
+            "witness_overlap_rate": 0.4375,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.0167
+              },
+              {
+                "a_region": 2,
+                "b_region": 3,
+                "role": "mounted_column",
+                "center_distance": 0.0578
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "mounted_mass",
+                "center_distance": 0.0659
+              },
+              {
+                "a_region": 3,
+                "b_region": 5,
+                "role": "unresolved",
+                "center_distance": 0.1347
+              }
+            ],
+            "resolutions": [
+              12,
+              18
+            ]
+          },
+          {
+            "S": 0.1176,
+            "comparable_units": 17,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 3,
+            "regions_a": 4,
+            "regions_b": 13,
+            "witness_drift_mean": 0.15608,
+            "witness_drift_max": 0.15608,
+            "witness_overlap_rate": 0.0,
+            "matched_pairs": [
+              {
+                "a_region": 3,
+                "b_region": 6,
+                "role": "unresolved",
+                "center_distance": 0.1328
+              }
+            ],
+            "resolutions": [
+              12,
+              20
+            ]
+          },
+          {
+            "S": 0.08,
+            "comparable_units": 25,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 7,
+            "regions_a": 11,
+            "regions_b": 14,
+            "witness_drift_mean": 0.01314,
+            "witness_drift_max": 0.01314,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "unresolved",
+                "center_distance": 0.0216
+              }
+            ],
+            "resolutions": [
+              14,
+              16
+            ]
+          },
+          {
+            "S": 0.5,
+            "comparable_units": 24,
+            "consistent_units": 12,
+            "matched_same_role": 6,
+            "role_changes": 2,
+            "regions_a": 11,
+            "regions_b": 13,
+            "witness_drift_mean": 0.09993,
+            "witness_drift_max": 0.20292,
+            "witness_overlap_rate": 0.4861,
+            "matched_pairs": [
+              {
+                "a_region": 4,
+                "b_region": 4,
+                "role": "unresolved",
+                "center_distance": 0.0067
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.0082
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "mounted_mass",
+                "center_distance": 0.0224
+              },
+              {
+                "a_region": 3,
+                "b_region": 3,
+                "role": "mounted_column",
+                "center_distance": 0.0484
+              },
+              {
+                "a_region": 8,
+                "b_region": 5,
+                "role": "unresolved",
+                "center_distance": 0.1358
+              },
+              {
+                "a_region": 9,
+                "b_region": 6,
+                "role": "unresolved",
+                "center_distance": 0.1424
+              }
+            ],
+            "resolutions": [
+              14,
+              18
+            ]
+          },
+          {
+            "S": 0.3333,
+            "comparable_units": 24,
+            "consistent_units": 8,
+            "matched_same_role": 4,
+            "role_changes": 5,
+            "regions_a": 11,
+            "regions_b": 13,
+            "witness_drift_mean": 0.14113,
+            "witness_drift_max": 0.22354,
+            "witness_overlap_rate": 0.2344,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "unresolved",
+                "center_distance": 0.0198
+              },
+              {
+                "a_region": 8,
+                "b_region": 6,
+                "role": "unresolved",
+                "center_distance": 0.13
+              },
+              {
+                "a_region": 9,
+                "b_region": 4,
+                "role": "unresolved",
+                "center_distance": 0.1657
+              },
+              {
+                "a_region": 4,
+                "b_region": 7,
+                "role": "unresolved",
+                "center_distance": 0.1768
+              }
+            ],
+            "resolutions": [
+              14,
+              20
+            ]
+          },
+          {
+            "S": 0.0741,
+            "comparable_units": 27,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 11,
+            "regions_a": 14,
+            "regions_b": 13,
+            "witness_drift_mean": 0.0133,
+            "witness_drift_max": 0.0133,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 6,
+                "b_region": 7,
+                "role": "unresolved",
+                "center_distance": 0.0457
+              }
+            ],
+            "resolutions": [
+              16,
+              18
+            ]
+          },
+          {
+            "S": 0.4444,
+            "comparable_units": 27,
+            "consistent_units": 12,
+            "matched_same_role": 6,
+            "role_changes": 4,
+            "regions_a": 14,
+            "regions_b": 13,
+            "witness_drift_mean": 0.06828,
+            "witness_drift_max": 0.17045,
+            "witness_overlap_rate": 0.6146,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "unresolved",
+                "center_distance": 0.0036
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "unresolved",
+                "center_distance": 0.021
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "unresolved",
+                "center_distance": 0.0231
+              },
+              {
+                "a_region": 3,
+                "b_region": 3,
+                "role": "column",
+                "center_distance": 0.0234
+              },
+              {
+                "a_region": 12,
+                "b_region": 5,
+                "role": "body",
+                "center_distance": 0.0972
+              },
+              {
+                "a_region": 6,
+                "b_region": 6,
+                "role": "unresolved",
+                "center_distance": 0.2131
+              }
+            ],
+            "resolutions": [
+              16,
+              20
+            ]
+          },
+          {
+            "S": 0.2308,
+            "comparable_units": 26,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 8,
+            "regions_a": 13,
+            "regions_b": 13,
+            "witness_drift_mean": 0.05931,
+            "witness_drift_max": 0.14088,
+            "witness_overlap_rate": 0.625,
+            "matched_pairs": [
+              {
+                "a_region": 5,
+                "b_region": 6,
+                "role": "unresolved",
+                "center_distance": 0.0111
+              },
+              {
+                "a_region": 6,
+                "b_region": 4,
+                "role": "unresolved",
+                "center_distance": 0.0241
+              },
+              {
+                "a_region": 4,
+                "b_region": 7,
+                "role": "unresolved",
+                "center_distance": 0.1769
+              }
+            ],
+            "resolutions": [
+              18,
+              20
+            ]
+          }
+        ],
+        "S_pooled": 0.2818,
+        "S_mean": 0.2895,
+        "S_min": 0.0741,
+        "role_signature_distinct": 5,
+        "role_signature_stable": false,
+        "role_change_total": 43,
+        "witness_drift_mean": 0.09565,
+        "witness_overlap_rate": 0.5335,
+        "unresolved_range": [
+          1,
+          7
+        ],
+        "primary_bearing_presence": 3,
+        "component_counts": [
+          2,
+          2,
+          3,
+          2,
+          7
+        ],
+        "component_count_stable": false,
+        "model": "goblet",
+        "group": "known_courses",
+        "elapsed_ms": 11638.7,
+        "fully_stable_diagnostic": false
+      },
+      {
+        "resolutions": [
+          12,
+          14,
+          16,
+          18,
+          20
+        ],
+        "sampling": "hybrid",
+        "connectivity": 8,
+        "runs": [
+          {
+            "resolution": 12,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 1,
+            "role_counts": {
+              "bearing_surface": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 12,
+            "component_count": 1,
+            "component_kind_counts": {
+              "bearing_surface": 1
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 14,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 1,
+            "role_counts": {
+              "bearing_surface": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 14,
+            "component_count": 1,
+            "component_kind_counts": {
+              "bearing_surface": 1
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 16,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 1,
+            "role_counts": {
+              "bearing_surface": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 64,
+            "component_count": 1,
+            "component_kind_counts": {
+              "bearing_surface": 1
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 18,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 1,
+            "role_counts": {
+              "bearing_surface": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 72,
+            "component_count": 1,
+            "component_kind_counts": {
+              "bearing_surface": 1
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 20,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 1,
+            "role_counts": {
+              "bearing_surface": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 80,
+            "component_count": 1,
+            "component_kind_counts": {
+              "bearing_surface": 1
+            },
+            "merged_region_count": 0
+          }
+        ],
+        "pairs": [
+          {
+            "S": 1.0,
+            "comparable_units": 2,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 0,
+            "regions_a": 1,
+            "regions_b": 1,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0084
+              }
+            ],
+            "resolutions": [
+              12,
+              14
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 2,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 0,
+            "regions_a": 1,
+            "regions_b": 1,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0295
+              }
+            ],
+            "resolutions": [
+              12,
+              16
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 2,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 0,
+            "regions_a": 1,
+            "regions_b": 1,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0196
+              }
+            ],
+            "resolutions": [
+              12,
+              18
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 2,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 0,
+            "regions_a": 1,
+            "regions_b": 1,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0118
+              }
+            ],
+            "resolutions": [
+              12,
+              20
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 2,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 0,
+            "regions_a": 1,
+            "regions_b": 1,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0379
+              }
+            ],
+            "resolutions": [
+              14,
+              16
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 2,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 0,
+            "regions_a": 1,
+            "regions_b": 1,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0281
+              }
+            ],
+            "resolutions": [
+              14,
+              18
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 2,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 0,
+            "regions_a": 1,
+            "regions_b": 1,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0202
+              }
+            ],
+            "resolutions": [
+              14,
+              20
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 2,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 0,
+            "regions_a": 1,
+            "regions_b": 1,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0098
+              }
+            ],
+            "resolutions": [
+              16,
+              18
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 2,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 0,
+            "regions_a": 1,
+            "regions_b": 1,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0177
+              }
+            ],
+            "resolutions": [
+              16,
+              20
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 2,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 0,
+            "regions_a": 1,
+            "regions_b": 1,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0079
+              }
+            ],
+            "resolutions": [
+              18,
+              20
+            ]
+          }
+        ],
+        "S_pooled": 1.0,
+        "S_mean": 1.0,
+        "S_min": 1.0,
+        "role_signature_distinct": 1,
+        "role_signature_stable": true,
+        "role_change_total": 0,
+        "witness_drift_mean": 0.0,
+        "witness_overlap_rate": 1.0,
+        "unresolved_range": [
+          0,
+          0
+        ],
+        "primary_bearing_presence": 5,
+        "component_counts": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "component_count_stable": true,
+        "model": "cable-tray",
+        "group": "unseen_models",
+        "elapsed_ms": 158.9,
+        "fully_stable_diagnostic": true
+      },
+      {
+        "resolutions": [
+          12,
+          14,
+          16,
+          18,
+          20
+        ],
+        "sampling": "hybrid",
+        "connectivity": 8,
+        "runs": [
+          {
+            "resolution": 12,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 3,
+            "role_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "mounted_mass": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 1,
+            "occupied_cells": 309,
+            "component_count": 2,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "shell_assembly": 1
+            },
+            "merged_region_count": 1
+          },
+          {
+            "resolution": 14,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 3,
+            "role_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "mounted_mass": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 523,
+            "component_count": 2,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "shell_assembly": 1
+            },
+            "merged_region_count": 1
+          },
+          {
+            "resolution": 16,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 3,
+            "role_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "mounted_mass": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 1,
+            "occupied_cells": 697,
+            "component_count": 2,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "shell_assembly": 1
+            },
+            "merged_region_count": 1
+          },
+          {
+            "resolution": 18,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 4,
+            "role_counts": {
+              "column": 2,
+              "unresolved": 2
+            },
+            "unresolved_count": 2,
+            "primary_bearing_region": null,
+            "occupied_cells": 881,
+            "component_count": 3,
+            "component_kind_counts": {
+              "column": 1,
+              "unresolved": 2
+            },
+            "merged_region_count": 1
+          },
+          {
+            "resolution": 20,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 4,
+            "role_counts": {
+              "bearing_surface": 1,
+              "mounted_column": 2,
+              "mounted_mass": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 1,
+            "occupied_cells": 1106,
+            "component_count": 2,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "shell_assembly": 1
+            },
+            "merged_region_count": 2
+          }
+        ],
+        "pairs": [
+          {
+            "S": 1.0,
+            "comparable_units": 6,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 3,
+            "witness_drift_mean": 0.0852,
+            "witness_drift_max": 0.25561,
+            "witness_overlap_rate": 0.7083,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 1,
+                "role": "mounted_mass",
+                "center_distance": 0.0257
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "mounted_column",
+                "center_distance": 0.0336
+              },
+              {
+                "a_region": 1,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0843
+              }
+            ],
+            "resolutions": [
+              12,
+              14
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 6,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 3,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "mounted_mass",
+                "center_distance": 0.006
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "mounted_column",
+                "center_distance": 0.0194
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.0886
+              }
+            ],
+            "resolutions": [
+              12,
+              16
+            ]
+          },
+          {
+            "S": 0.0,
+            "comparable_units": 7,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 3,
+            "regions_a": 3,
+            "regions_b": 4,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              12,
+              18
+            ]
+          },
+          {
+            "S": 0.8571,
+            "comparable_units": 7,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 4,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "mounted_mass",
+                "center_distance": 0.0191
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "mounted_column",
+                "center_distance": 0.0269
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.0812
+              }
+            ],
+            "resolutions": [
+              12,
+              20
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 6,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 3,
+            "witness_drift_mean": 0.0852,
+            "witness_drift_max": 0.25561,
+            "witness_overlap_rate": 0.7083,
+            "matched_pairs": [
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "mounted_column",
+                "center_distance": 0.0195
+              },
+              {
+                "a_region": 1,
+                "b_region": 0,
+                "role": "mounted_mass",
+                "center_distance": 0.0213
+              },
+              {
+                "a_region": 0,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.0291
+              }
+            ],
+            "resolutions": [
+              14,
+              16
+            ]
+          },
+          {
+            "S": 0.0,
+            "comparable_units": 7,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 3,
+            "regions_a": 3,
+            "regions_b": 4,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              14,
+              18
+            ]
+          },
+          {
+            "S": 0.8571,
+            "comparable_units": 7,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 4,
+            "witness_drift_mean": 0.0852,
+            "witness_drift_max": 0.25561,
+            "witness_overlap_rate": 0.7083,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 0,
+                "role": "mounted_mass",
+                "center_distance": 0.0071
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "mounted_column",
+                "center_distance": 0.0341
+              },
+              {
+                "a_region": 0,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.0369
+              }
+            ],
+            "resolutions": [
+              14,
+              20
+            ]
+          },
+          {
+            "S": 0.0,
+            "comparable_units": 7,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 3,
+            "regions_a": 3,
+            "regions_b": 4,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              16,
+              18
+            ]
+          },
+          {
+            "S": 0.8571,
+            "comparable_units": 7,
+            "consistent_units": 6,
+            "matched_same_role": 3,
+            "role_changes": 0,
+            "regions_a": 3,
+            "regions_b": 4,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "mounted_mass",
+                "center_distance": 0.015
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "bearing_surface",
+                "center_distance": 0.0154
+              },
+              {
+                "a_region": 2,
+                "b_region": 2,
+                "role": "mounted_column",
+                "center_distance": 0.0211
+              }
+            ],
+            "resolutions": [
+              16,
+              20
+            ]
+          },
+          {
+            "S": 0.0,
+            "comparable_units": 8,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 3,
+            "regions_a": 4,
+            "regions_b": 4,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              18,
+              20
+            ]
+          }
+        ],
+        "S_pooled": 0.5294,
+        "S_mean": 0.5571,
+        "S_min": 0.0,
+        "role_signature_distinct": 3,
+        "role_signature_stable": false,
+        "role_change_total": 12,
+        "witness_drift_mean": 0.0426,
+        "witness_overlap_rate": 0.8542,
+        "unresolved_range": [
+          0,
+          2
+        ],
+        "primary_bearing_presence": 4,
+        "component_counts": [
+          2,
+          2,
+          2,
+          3,
+          2
+        ],
+        "component_count_stable": false,
+        "model": "dual-axis-lamp",
+        "group": "unseen_models",
+        "elapsed_ms": 465.8,
+        "fully_stable_diagnostic": false
+      },
+      {
+        "resolutions": [
+          12,
+          14,
+          16,
+          18,
+          20
+        ],
+        "sampling": "hybrid",
+        "connectivity": 8,
+        "runs": [
+          {
+            "resolution": 12,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 2,
+            "role_counts": {
+              "auxiliary_attachment": 1,
+              "bearing_surface": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 1,
+            "occupied_cells": 252,
+            "component_count": 2,
+            "component_kind_counts": {
+              "auxiliary_attachment": 1,
+              "bearing_surface": 1
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 14,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 2,
+            "role_counts": {
+              "body": 1,
+              "unresolved": 1
+            },
+            "unresolved_count": 1,
+            "primary_bearing_region": null,
+            "occupied_cells": 340,
+            "component_count": 1,
+            "component_kind_counts": {
+              "curved_shell_assembly": 1
+            },
+            "merged_region_count": 1
+          },
+          {
+            "resolution": 16,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 2,
+            "role_counts": {
+              "bearing_surface": 1,
+              "body": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 593,
+            "component_count": 2,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "body": 1
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 18,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 2,
+            "role_counts": {
+              "bearing_surface": 1,
+              "body": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 755,
+            "component_count": 2,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "body": 1
+            },
+            "merged_region_count": 0
+          },
+          {
+            "resolution": 20,
+            "applicability": "geometry_evidence_shadow_probe",
+            "region_count": 2,
+            "role_counts": {
+              "bearing_surface": 1,
+              "body": 1
+            },
+            "unresolved_count": 0,
+            "primary_bearing_region": 0,
+            "occupied_cells": 741,
+            "component_count": 2,
+            "component_kind_counts": {
+              "bearing_surface": 1,
+              "body": 1
+            },
+            "merged_region_count": 0
+          }
+        ],
+        "pairs": [
+          {
+            "S": 0.0,
+            "comparable_units": 4,
+            "consistent_units": 0,
+            "matched_same_role": 0,
+            "role_changes": 2,
+            "regions_a": 2,
+            "regions_b": 2,
+            "witness_drift_mean": null,
+            "witness_drift_max": null,
+            "witness_overlap_rate": null,
+            "matched_pairs": [],
+            "resolutions": [
+              12,
+              14
+            ]
+          },
+          {
+            "S": 0.5,
+            "comparable_units": 4,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 1,
+            "regions_a": 2,
+            "regions_b": 2,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0434
+              }
+            ],
+            "resolutions": [
+              12,
+              16
+            ]
+          },
+          {
+            "S": 0.5,
+            "comparable_units": 4,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 1,
+            "regions_a": 2,
+            "regions_b": 2,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0378
+              }
+            ],
+            "resolutions": [
+              12,
+              18
+            ]
+          },
+          {
+            "S": 0.5,
+            "comparable_units": 4,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 1,
+            "regions_a": 2,
+            "regions_b": 2,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.064
+              }
+            ],
+            "resolutions": [
+              12,
+              20
+            ]
+          },
+          {
+            "S": 0.5,
+            "comparable_units": 4,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 1,
+            "regions_a": 2,
+            "regions_b": 2,
+            "witness_drift_mean": 0.0,
+            "witness_drift_max": 0.0,
+            "witness_overlap_rate": 1.0,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 1,
+                "role": "body",
+                "center_distance": 0.0155
+              }
+            ],
+            "resolutions": [
+              14,
+              16
+            ]
+          },
+          {
+            "S": 0.5,
+            "comparable_units": 4,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 1,
+            "regions_a": 2,
+            "regions_b": 2,
+            "witness_drift_mean": 0.07606,
+            "witness_drift_max": 0.07606,
+            "witness_overlap_rate": 0.6875,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 1,
+                "role": "body",
+                "center_distance": 0.0444
+              }
+            ],
+            "resolutions": [
+              14,
+              18
+            ]
+          },
+          {
+            "S": 0.5,
+            "comparable_units": 4,
+            "consistent_units": 2,
+            "matched_same_role": 1,
+            "role_changes": 1,
+            "regions_a": 2,
+            "regions_b": 2,
+            "witness_drift_mean": 0.17461,
+            "witness_drift_max": 0.17461,
+            "witness_overlap_rate": 0.3125,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 1,
+                "role": "body",
+                "center_distance": 0.029
+              }
+            ],
+            "resolutions": [
+              14,
+              20
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 4,
+            "consistent_units": 4,
+            "matched_same_role": 2,
+            "role_changes": 0,
+            "regions_a": 2,
+            "regions_b": 2,
+            "witness_drift_mean": 0.03803,
+            "witness_drift_max": 0.07606,
+            "witness_overlap_rate": 0.8438,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0166
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "body",
+                "center_distance": 0.0533
+              }
+            ],
+            "resolutions": [
+              16,
+              18
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 4,
+            "consistent_units": 4,
+            "matched_same_role": 2,
+            "role_changes": 0,
+            "regions_a": 2,
+            "regions_b": 2,
+            "witness_drift_mean": 0.0873,
+            "witness_drift_max": 0.17461,
+            "witness_overlap_rate": 0.6562,
+            "matched_pairs": [
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0386
+              },
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "body",
+                "center_distance": 0.0415
+              }
+            ],
+            "resolutions": [
+              16,
+              20
+            ]
+          },
+          {
+            "S": 1.0,
+            "comparable_units": 4,
+            "consistent_units": 4,
+            "matched_same_role": 2,
+            "role_changes": 0,
+            "regions_a": 2,
+            "regions_b": 2,
+            "witness_drift_mean": 0.02354,
+            "witness_drift_max": 0.04707,
+            "witness_overlap_rate": 0.875,
+            "matched_pairs": [
+              {
+                "a_region": 1,
+                "b_region": 1,
+                "role": "body",
+                "center_distance": 0.0239
+              },
+              {
+                "a_region": 0,
+                "b_region": 0,
+                "role": "bearing_surface",
+                "center_distance": 0.0295
+              }
+            ],
+            "resolutions": [
+              18,
+              20
+            ]
+          }
+        ],
+        "S_pooled": 0.6,
+        "S_mean": 0.6,
+        "S_min": 0.0,
+        "role_signature_distinct": 3,
+        "role_signature_stable": false,
+        "role_change_total": 8,
+        "witness_drift_mean": 0.04439,
+        "witness_overlap_rate": 0.8194,
+        "unresolved_range": [
+          0,
+          1
+        ],
+        "primary_bearing_presence": 4,
+        "component_counts": [
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "component_count_stable": false,
+        "model": "folding-stand",
+        "group": "unseen_models",
+        "elapsed_ms": 576.8,
+        "fully_stable_diagnostic": false
+      }
+    ],
+    "group_summary": {
+      "structured_fixtures": {
+        "models": 5,
+        "S_pooled_mean": 0.6445,
+        "S_pooled_min": 0.2143,
+        "role_signature_stable_models": 0,
+        "component_count_stable_models": 0,
+        "fully_stable_models": 0,
+        "role_change_total": 48,
+        "unresolved_models_with_fluctuation": 2
+      },
+      "known_courses": {
+        "models": 2,
+        "S_pooled_mean": 0.5668,
+        "S_pooled_min": 0.2818,
+        "role_signature_stable_models": 0,
+        "component_count_stable_models": 0,
+        "fully_stable_models": 0,
+        "role_change_total": 47,
+        "unresolved_models_with_fluctuation": 2
+      },
+      "unseen_models": {
+        "models": 3,
+        "S_pooled_mean": 0.7098,
+        "S_pooled_min": 0.5294,
+        "role_signature_stable_models": 1,
+        "component_count_stable_models": 1,
+        "fully_stable_models": 1,
+        "role_change_total": 20,
+        "unresolved_models_with_fluctuation": 2
+      }
+    }
+  },
+  "component_aggregation": {
+    "cases": [
+      {
+        "case": "tilted_columns_res20",
+        "resolution": 20,
+        "sampling": "interior",
+        "connectivity": 4,
+        "region_count": 9,
+        "component_count": 5,
+        "merged_region_count": 4,
+        "component_kind_counts": {
+          "bearing_surface": 1,
+          "body": 2,
+          "support_column": 2
+        },
+        "support_regions_absorbed": 6,
+        "witnesses_preserved": true,
+        "preserved_region_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "components": [
+          {
+            "id": 0,
+            "component_kind": "bearing_surface",
+            "role_status": "uniform",
+            "member_region_ids": [
+              0
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 1,
+            "component_kind": "support_column",
+            "role_status": "uniform",
+            "member_region_ids": [
+              1,
+              3,
+              5
+            ],
+            "region_count": 3,
+            "merge_rule": "collinear_adjacent_column_segments",
+            "triangle_witness_count": 24,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 2,
+            "component_kind": "support_column",
+            "role_status": "uniform",
+            "member_region_ids": [
+              2,
+              4,
+              6
+            ],
+            "region_count": 3,
+            "merge_rule": "collinear_adjacent_column_segments",
+            "triangle_witness_count": 24,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 3,
+            "component_kind": "body",
+            "role_status": "uniform",
+            "member_region_ids": [
+              7
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 4,
+            "component_kind": "body",
+            "role_status": "uniform",
+            "member_region_ids": [
+              8
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          }
+        ],
+        "component_relations": [
+          {
+            "a": 0,
+            "b": 1,
+            "relation": "supports",
+            "supporting_region_pairs": 1
+          },
+          {
+            "a": 0,
+            "b": 2,
+            "relation": "supports",
+            "supporting_region_pairs": 1
+          },
+          {
+            "a": 1,
+            "b": 3,
+            "relation": "contact",
+            "supporting_region_pairs": 1
+          },
+          {
+            "a": 2,
+            "b": 4,
+            "relation": "contact",
+            "supporting_region_pairs": 1
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "curved_reinforcement_rib_res16",
+        "resolution": 16,
+        "sampling": "interior",
+        "connectivity": 4,
+        "region_count": 3,
+        "component_count": 3,
+        "merged_region_count": 0,
+        "component_kind_counts": {
+          "bearing_surface": 1,
+          "mounted_column": 1,
+          "reinforcement": 1
+        },
+        "support_regions_absorbed": 0,
+        "witnesses_preserved": true,
+        "preserved_region_ids": [
+          0,
+          1,
+          2
+        ],
+        "components": [
+          {
+            "id": 0,
+            "component_kind": "bearing_surface",
+            "role_status": "uniform",
+            "member_region_ids": [
+              0
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 1,
+            "component_kind": "mounted_column",
+            "role_status": "uniform",
+            "member_region_ids": [
+              1
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 2,
+            "component_kind": "reinforcement",
+            "role_status": "uniform",
+            "member_region_ids": [
+              2
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          }
+        ],
+        "component_relations": [
+          {
+            "a": 0,
+            "b": 1,
+            "relation": "mounted_on",
+            "supporting_region_pairs": 1
+          },
+          {
+            "a": 0,
+            "b": 2,
+            "relation": "reinforces",
+            "supporting_region_pairs": 1
+          },
+          {
+            "a": 1,
+            "b": 2,
+            "relation": "reinforces",
+            "supporting_region_pairs": 1
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "segmented_beam_res16",
+        "resolution": 16,
+        "sampling": "interior",
+        "connectivity": 4,
+        "region_count": 5,
+        "component_count": 4,
+        "merged_region_count": 1,
+        "component_kind_counts": {
+          "bearing_surface": 1,
+          "connector_brace": 1,
+          "support_column": 2
+        },
+        "support_regions_absorbed": 2,
+        "witnesses_preserved": true,
+        "preserved_region_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "components": [
+          {
+            "id": 0,
+            "component_kind": "bearing_surface",
+            "role_status": "uniform",
+            "member_region_ids": [
+              0
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 1,
+            "component_kind": "support_column",
+            "role_status": "uniform",
+            "member_region_ids": [
+              1
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 2,
+            "component_kind": "support_column",
+            "role_status": "uniform",
+            "member_region_ids": [
+              2
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 3,
+            "component_kind": "connector_brace",
+            "role_status": "uniform",
+            "member_region_ids": [
+              3,
+              4
+            ],
+            "region_count": 2,
+            "merge_rule": "collinear_beam_segments_with_gap_tolerance",
+            "triangle_witness_count": 16,
+            "region_witness_coverage_complete": true
+          }
+        ],
+        "component_relations": [
+          {
+            "a": 0,
+            "b": 1,
+            "relation": "supports",
+            "supporting_region_pairs": 1
+          },
+          {
+            "a": 0,
+            "b": 2,
+            "relation": "supports",
+            "supporting_region_pairs": 1
+          },
+          {
+            "a": 1,
+            "b": 3,
+            "relation": "braces",
+            "supporting_region_pairs": 1
+          },
+          {
+            "a": 2,
+            "b": 3,
+            "relation": "braces",
+            "supporting_region_pairs": 1
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "cup_curved_shell_res16",
+        "resolution": 16,
+        "sampling": "hybrid",
+        "connectivity": 8,
+        "region_count": 5,
+        "component_count": 3,
+        "merged_region_count": 2,
+        "component_kind_counts": {
+          "auxiliary_attachment": 1,
+          "bearing_surface": 1,
+          "shell_assembly": 1
+        },
+        "support_regions_absorbed": 0,
+        "witnesses_preserved": true,
+        "preserved_region_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "components": [
+          {
+            "id": 0,
+            "component_kind": "auxiliary_attachment",
+            "role_status": "uniform",
+            "member_region_ids": [
+              0
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 1,
+            "component_kind": "bearing_surface",
+            "role_status": "uniform",
+            "member_region_ids": [
+              1
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 2,
+            "component_kind": "shell_assembly",
+            "role_status": "mixed_roles",
+            "member_region_ids": [
+              2,
+              3,
+              4
+            ],
+            "region_count": 3,
+            "merge_rule": "adjacent_shell_roles",
+            "triangle_witness_count": 24,
+            "region_witness_coverage_complete": true
+          }
+        ],
+        "component_relations": [
+          {
+            "a": 0,
+            "b": 1,
+            "relation": "auxiliary_contact",
+            "supporting_region_pairs": 1
+          },
+          {
+            "a": 0,
+            "b": 2,
+            "relation": "contact",
+            "supporting_region_pairs": 2
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "goblet_curved_shell_res16",
+        "resolution": 16,
+        "sampling": "hybrid",
+        "connectivity": 8,
+        "region_count": 14,
+        "component_count": 3,
+        "merged_region_count": 11,
+        "component_kind_counts": {
+          "column": 1,
+          "curved_shell_assembly": 1,
+          "unresolved": 1
+        },
+        "support_regions_absorbed": 1,
+        "witnesses_preserved": true,
+        "preserved_region_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "components": [
+          {
+            "id": 0,
+            "component_kind": "curved_shell_assembly",
+            "role_status": "partially_unresolved",
+            "member_region_ids": [
+              0,
+              2,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ],
+            "region_count": 12,
+            "merge_rule": "adjacent_shell_with_unresolved_rim",
+            "triangle_witness_count": 83,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 1,
+            "component_kind": "unresolved",
+            "role_status": "uniform",
+            "member_region_ids": [
+              1
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 2,
+            "component_kind": "column",
+            "role_status": "uniform",
+            "member_region_ids": [
+              3
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          }
+        ],
+        "component_relations": [
+          {
+            "a": 0,
+            "b": 2,
+            "relation": "unresolved_contact",
+            "supporting_region_pairs": 1
+          },
+          {
+            "a": 1,
+            "b": 2,
+            "relation": "unresolved_contact",
+            "supporting_region_pairs": 1
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "negative_adjacent_decorations_res20",
+        "resolution": 20,
+        "sampling": "interior",
+        "connectivity": 4,
+        "region_count": 6,
+        "component_count": 6,
+        "merged_region_count": 0,
+        "component_kind_counts": {
+          "auxiliary_attachment": 2,
+          "bearing_surface": 1,
+          "connector_brace": 1,
+          "support_column": 2
+        },
+        "support_regions_absorbed": 2,
+        "witnesses_preserved": true,
+        "preserved_region_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "components": [
+          {
+            "id": 0,
+            "component_kind": "bearing_surface",
+            "role_status": "uniform",
+            "member_region_ids": [
+              0
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 1,
+            "component_kind": "auxiliary_attachment",
+            "role_status": "uniform",
+            "member_region_ids": [
+              1
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 2,
+            "component_kind": "auxiliary_attachment",
+            "role_status": "uniform",
+            "member_region_ids": [
+              2
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 3,
+            "component_kind": "support_column",
+            "role_status": "uniform",
+            "member_region_ids": [
+              3
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 4,
+            "component_kind": "support_column",
+            "role_status": "uniform",
+            "member_region_ids": [
+              4
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          },
+          {
+            "id": 5,
+            "component_kind": "connector_brace",
+            "role_status": "uniform",
+            "member_region_ids": [
+              5
+            ],
+            "region_count": 1,
+            "merge_rule": "single_region",
+            "triangle_witness_count": 8,
+            "region_witness_coverage_complete": true
+          }
+        ],
+        "component_relations": [
+          {
+            "a": 0,
+            "b": 1,
+            "relation": "auxiliary_contact",
+            "supporting_region_pairs": 1
+          },
+          {
+            "a": 0,
+            "b": 2,
+            "relation": "auxiliary_contact",
+            "supporting_region_pairs": 1
+          },
+          {
+            "a": 0,
+            "b": 3,
+            "relation": "supports",
+            "supporting_region_pairs": 1
+          },
+          {
+            "a": 0,
+            "b": 4,
+            "relation": "supports",
+            "supporting_region_pairs": 1
+          },
+          {
+            "a": 1,
+            "b": 2,
+            "relation": "contact",
+            "supporting_region_pairs": 1
+          },
+          {
+            "a": 3,
+            "b": 5,
+            "relation": "braces",
+            "supporting_region_pairs": 1
+          },
+          {
+            "a": 4,
+            "b": 5,
+            "relation": "braces",
+            "supporting_region_pairs": 1
+          }
+        ],
+        "adjacent_aux_components_kept_separate": true,
+        "passed": true
+      }
+    ],
+    "passed": 6,
+    "total": 6
+  },
+  "curved_bearing_evidence": {
+    "cases": [
+      {
+        "case": "smooth_arc_sheet",
+        "evidence_status": "sufficient_for_role_review",
+        "assigned_role": null,
+        "role_decision": "withheld_pending_role_contract",
+        "metrics": {
+          "triangle_count": 244,
+          "total_area": 4.276303,
+          "upward_area_ratio": 0.3718,
+          "normal_pair_count": 30,
+          "smooth_pair_ratio": 1.0,
+          "curved_pair_ratio": 1.0,
+          "upward_normal_spread_deg": 90.0,
+          "upward_patch_count": 1,
+          "largest_upward_patch_ratio": 1.0,
+          "projected_plan_coverage": 0.9375,
+          "grid_step": 0.093284
+        },
+        "reasons": [],
+        "withheld_role": true
+      },
+      {
+        "case": "cup",
+        "evidence_status": "insufficient",
+        "assigned_role": null,
+        "role_decision": "withheld_pending_role_contract",
+        "metrics": {
+          "triangle_count": 1660,
+          "total_area": 31.13283,
+          "upward_area_ratio": 0.1185,
+          "normal_pair_count": 13130,
+          "smooth_pair_ratio": 0.4681,
+          "curved_pair_ratio": 0.4175,
+          "upward_normal_spread_deg": 113.57,
+          "upward_patch_count": 1,
+          "largest_upward_patch_ratio": 1.0,
+          "projected_plan_coverage": 0.5625,
+          "grid_step": 0.190518
+        },
+        "reasons": [
+          "upward_facing_area_below_threshold",
+          "surface_normal_continuity_below_threshold"
+        ],
+        "withheld_role": true
+      },
+      {
+        "case": "goblet",
+        "evidence_status": "insufficient",
+        "assigned_role": null,
+        "role_decision": "withheld_pending_role_contract",
+        "metrics": {
+          "triangle_count": 6400,
+          "total_area": 11.642924,
+          "upward_area_ratio": 0.2809,
+          "normal_pair_count": 103456,
+          "smooth_pair_ratio": 0.6901,
+          "curved_pair_ratio": 0.644,
+          "upward_normal_spread_deg": 124.71,
+          "upward_patch_count": 1,
+          "largest_upward_patch_ratio": 1.0,
+          "projected_plan_coverage": 0.6667,
+          "grid_step": 0.116534
+        },
+        "reasons": [
+          "surface_normal_continuity_below_threshold"
+        ],
+        "withheld_role": true
+      }
+    ],
+    "roles_assigned": 0,
+    "sufficient_for_review": 1,
+    "total": 3
+  },
+  "summary": {
+    "stability_rows": 10,
+    "stability_S_pooled_overall_mean": 0.6486,
+    "fully_stable_models": 1,
+    "component_cases_passed": 6,
+    "component_cases_total": 6,
+    "curved_roles_assigned": 0,
+    "curved_cases_total": 3
+  }
+}
