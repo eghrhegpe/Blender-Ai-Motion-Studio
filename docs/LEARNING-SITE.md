@@ -140,7 +140,8 @@
 
 - **Phase 1A 已实现**：首页五屏（`site.json.home` + catalog/课程源派生）、六入口导航（学习 6 项平铺 + 开发者/参考 `<details>` 分组）、`courses/paths.json`（3 条路线）与 `courses/projects.json`（4 个实践任务）、`docs/LEARN.md` 知识中心、`dev/index.html` 开发者文档总览、课程库卡片化（学习难度词义 + 操作量次要 + 分类锚点）、课程详情分区（学习目标 / 如何开始三入口 / 章节 TOC / 发布包 / 检查清单）、真实渲染封面 6 张、统一设计 Token 与 900/640px 响应式。
 - **Phase 1B 已实现并本地验证**：`releases.index.json` 升至整数 schema 2（`assets{sha256,size}` 覆盖 `files`，`viewer{html,video,poster?}`，schema 1 旧条目仍可读为仅下载）；新增 `scripts/play_mirror.py`（`ready` / `video_missing` / `unavailable` 三态，`--fetch` 下载后二次校验、坏文件删除）；`site_build.py --release-assets` 在 ready 时字节复制 `index.html + lesson.mp4 + cover.jpg` 到 `practice/<id>/`，否则生成明确降级页；`pages.yml` 已接 `play_mirror.py --fetch` 再构建。用本机真实 `goblet-V2` 发布目录（HTML 7.5 MB + 视频 11.2 MB + 封面 143 KB）做过端到端试验：三态页面、SHA-256 校验、浏览器视频 seek/线框/420px 均通过。
-- **未接入 / 后续**：`pages.yml` 暂未加 `actions/cache`（按用户决策：先基准，Release 为权威源）；`course-release.yml` 的磁盘复用（`clean: false`、一致时跳过 build）仍为独立任务，未改；真实 GitHub Release 尚未发布（本机无可用写凭据/自托管 runner 未运行），因此线上 `/practice/` 当前如实显示“尚未发布线上跟练”，不伪称已上线。
+- **Pages 直连课程产物最小实验（2026-12-22，已上线验证）**：新增根清单 `artifacts.index.json`（schema 1）与 `scripts/course_artifacts.py`（缓存逐文件重算 SHA-256、缺失/不符才从声明源拉取并二次校验）；`site_build.py` 优先使用 Pages 课程产物、无需 `releases.index.json` 条目也不伪造 Release 下载链接；`pages.yml` 恢复 `actions/cache` 缓存 → stage/verify → `site_build.py --release-assets` → 部署。goblet-V2 的 3 个 viewer 文件（HTML 7,573,237 B + lesson.mp4 11,201,759 B + cover.jpg 143,403 B，共约 19 MB）经一次性受控传递分支 `ci-artifacts` 提供（不合并进 master）；线上 `/practice/goblet/index.html` 返回 200，HTML 与 MP4 的 SHA-256 与清单一致，真实浏览器实测 103.2 s、36 步、Range seek 至 30 s、线框/单独看切换、420px 无横向溢出；`/practice/` 显示“完整在线跟练 · 资产 SHA-256 校验通过”，课程页出现“打开在线跟练”。Release 归档仍是独立第二出口，尚未发布（无写凭据/runner）。
+- **未接入 / 后续**：`course-release.yml` 的磁盘复用（`clean: false`、一致时跳过 build）仍为独立任务，未改；`ci-artifacts` 只是首次受控传递/缓存未命中的回源通道，等 CI 构建（或自托管构建 + 缓存）接管后可移除 `source` 并删除该分支；`tshirt-d.webp` 仍为 B2 基准渲染替代图。
 - 设计稿中“Phase 2 真实渲染封面”已提前到 Phase 1A 完成（6 张真实封面 + 1 张跟练界面图，来源见 `docs/media/README.md`）；`site-manifest.json` 回执字段名为 `mirror`（记录 `{version, state, reason}`）。
 
 ## 10. 风险与取舍
@@ -148,4 +149,4 @@
 - 放宽“零脚本”契约需要显式白名单与无脚本可读断言，避免为了搜索/进度引入不可控脚本。
 - 跟练页由 `studio.py` 在发版时生成，改其样式或结构需要递增版本号重出 Release；不能在清单里原地覆盖旧 tag。
 - Pages 站点体积与流量受配额约束，视频类资产必须可降级；Hero 大图不直接入库。
-- 新增声明文件必须放在 `courses/` 或 `docs/` 下，保持根目录白名单门禁通过；清单 schema 演进保持向后兼容，旧字段缺失时降级而不是崩溃。
+- 根目录只保留入口脚本与仓库级声明；新增根清单必须同步更新 `tests/test_repo_layout.py` 白名单与 README 布局说明；清单 schema 演进保持向后兼容，旧字段缺失或资产不可达时显式降级而不是崩溃。
