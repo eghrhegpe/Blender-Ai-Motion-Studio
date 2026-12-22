@@ -42,7 +42,7 @@ detail_inset.DetailInsetError: missing inset provenance in shadow report; regene
 
 ### 3.2 Goblet（新构建，带 provenance）
 
-- 新构建回执（合并后最新 HEAD `22ef076`，含闭包守卫与远端课程旁白修正）：`lesson.mp4` 11201952 bytes；`engine` 71 个文件；`course_sha256` 前缀 `f4dd1ac12f63`、运行时 `engine_sha256` 前缀 `a48db6c6144d`、`planner_sha256` 前缀 `78053bbee609`、`pipeline_sha256` 前缀 `5957539d1c58`；开启 `provenance` 的阴影报告触发步骤仍为 `#12 / #14 / #16 / #18`，动作全部 `add_inset`。影子报告、构建回执与预览报告三处身份重算完全一致。
+- 新构建回执（构建时 HEAD `22ef076`（其后 `1e01fa2` 仅 CI workflow 变更），含闭包守卫与远端课程旁白修正）：`lesson.mp4` 11201952 bytes；`engine` 71 个文件；`course_sha256` 前缀 `f4dd1ac12f63`、运行时 `engine_sha256` 前缀 `a48db6c6144d`、`planner_sha256` 前缀 `78053bbee609`、`pipeline_sha256` 前缀 `5957539d1c58`；开启 `provenance` 的阴影报告触发步骤仍为 `#12 / #14 / #16 / #18`，动作全部 `add_inset`。影子报告、构建回执与预览报告三处身份重算完全一致。
 - 全课程预览：35 步 / 2931 帧 / 97.7s；触发 4 步 323 帧。
 - 面板外一致：323/323；面板内变化：323/323；未触发步骤：31/31 分步 MP4 与 plain 字节一致；触发步骤文件全部不同。
 - 合并视频：1080×1080、30fps、H.264/yuv420p + AAC，2931 帧。
@@ -68,7 +68,7 @@ detail_inset.DetailInsetError: missing inset provenance in shadow report; regene
 - 文件级失效：meta / ir / mesh / topology / lesson.mp4 任一变化都会使旧报告被拒绝（单元测试）。
 - 回执级失效：`build-inputs.json` 的 `lesson.mp4` 与实际文件不一致、缺少回执、缺少 provenance、格式错误、同标题不同构建均被拒绝。
 - 运行时身份：当前运行时依赖闭包（10 个 engine 模块）、规划器静态源码闭包（`tools/semantic_inset_shadow.py` + `tools/composition_shadow.py` + 引擎依赖）或 `studio.py` 与报告不一致会被拒绝；无关的 engine 研究模块变化不触发重建。
-- 真实双课程链路：合并后最新 HEAD `22ef076` 上 Goblet 重新构建并刷新影子报告与完整方形预览编码；T-shirt-d 在 `1771bce` 构建，合并后课程源与 engine 闭包未变，重算三处身份仍一致。重算 `build_provenance()` 与影子报告 `provenance`、预览报告 `provenance` 逐字段相等（`engine_sha256` 前缀 `a48db6c6144d`、`planner_sha256` 前缀 `78053bbee609`、`pipeline_sha256` 前缀 `5957539d1c58`；Goblet `course_sha256` 前缀 `f4dd1ac12f63`、T-shirt-d 前缀 `1b931002f037`）。
+- 真实双课程链路：合并后 HEAD `22ef076`（其后 `1e01fa2` 仅 CI workflow 变更）上 Goblet 重新构建并刷新影子报告与完整方形预览编码；T-shirt-d 在 `1771bce` 构建，合并后课程源与 engine 闭包未变，重算三处身份仍一致。重算 `build_provenance()` 与影子报告 `provenance`、预览报告 `provenance` 逐字段相等（`engine_sha256` 前缀 `a48db6c6144d`、`planner_sha256` 前缀 `78053bbee609`、`pipeline_sha256` 前缀 `5957539d1c58`；Goblet `course_sha256` 前缀 `f4dd1ac12f63`、T-shirt-d 前缀 `1b931002f037`）。
 - 失败路径：所有失效测试通过 mock 断言 `subprocess.Popen`、布局预检和编码函数均未调用。
 - 默认生产路径：`studio.py build --share` / `share.build_share` 未修改；Inset 仍为 opt-in。
 
