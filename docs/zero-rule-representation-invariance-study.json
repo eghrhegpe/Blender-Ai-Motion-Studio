@@ -1,0 +1,2774 @@
+{
+  "schema": 1,
+  "purpose": "round-14 independent representation-invariance study (rigid rotation, translation, retriangulation, subdivision, resolution shift, surface-only sampling)",
+  "training": false,
+  "mode": "shadow",
+  "blocking": false,
+  "production_integration": false,
+  "model_discovery": {
+    "mode": "auto",
+    "export_roots": [
+      "/tmp/zero_round4",
+      "/tmp/zero_round8"
+    ],
+    "all_exported_cohorts": {
+      "known_courses": [
+        "bow",
+        "chair",
+        "cup",
+        "desk",
+        "goblet",
+        "lamp",
+        "nightstand",
+        "shelf"
+      ],
+      "unseen_models": [
+        "cable-tray",
+        "dual-axis-lamp",
+        "folding-stand"
+      ]
+    },
+    "study_courses": [
+      "cup",
+      "goblet",
+      "cable-tray",
+      "dual-axis-lamp",
+      "folding-stand"
+    ],
+    "study_cohorts": {
+      "cup": "known_courses",
+      "goblet": "known_courses",
+      "cable-tray": "unseen_models",
+      "dual-axis-lamp": "unseen_models",
+      "folding-stand": "unseen_models"
+    }
+  },
+  "production_untouched": {
+    "shadow_imports_module": false,
+    "l2_imports_module": false,
+    "l2_changed_this_round": false
+  },
+  "tested_code_sha256": {
+    "engine/zero_rule_representation_invariance.py": "8c9c6665e7d69b27b2f628ef1d625a3ba814fe9ee1914b1773853f971c14680a",
+    "engine/zero_rule_geometry_evidence.py": "9b754091cf2ea826a035815804193c967dd655bf3a01141b4e376341cf6ff1bb",
+    "engine/zero_rule_structure_stability.py": "5955a27af27f6d1ea7caa6caa081584038813aa9166b59d96287b1e9f5e3a931",
+    "engine/zero_rule_structure_components.py": "6abd5ea3aed89e888bf006745d06b010c1d790c66c939d00586a8d89fd8d884b",
+    "scripts/zero_rule_representation_invariance_study.py": "db2a55d69f6d950d115d36fbaa898594f1d7682c0cb09b17d0ad65cac1bb8541",
+    "scripts/zero_rule_geometry_fixtures.py": "a5c0b61a1f5f0e1d91a3dfd6ad2902a35f513a820a2579cde666d0f7a3d0d74f",
+    "scripts/zero_rule_study_models.py": "a402c8ed786e16320663a1c97ca0ff11b4d5b8bf326d6d495e4861f91c7cf84d"
+  },
+  "forbidden_token_hits": [],
+  "method": {
+    "baseline": "canonical in-plane frame, resolution=16, sampling=hybrid, connectivity=8",
+    "canonical_frame": "up axis from round-12 frame/up_hint; x = principal direction of area-weighted triangle centroids in plane; sign from normalised skewness; ambiguity recorded",
+    "perturbations": {
+      "rotation": "rx=35deg, ry=28deg, rz=41deg composite rotation with rotated up_hint",
+      "translation": "translate (7.5, -4.25, 3.0)",
+      "retriangulation": "replace each triangle by 3 triangles around centroid",
+      "subdivision": "midpoint 1-to-4 subdivision (same surface, more triangles)",
+      "resolution_shift": "resolution 18 instead of 16",
+      "surface_only": "surface-only sampling instead of hybrid"
+    },
+    "comparison": "round-13 ID-free same-role spatial matching S; witness drift/overlap; role and component signatures",
+    "diagnostic_ambiguity": "in_plane_eigen_tie if (l1-l2)/l1 < 0.02; orientation_sign_weak if |normalised skewness| < 0.02; reporting only",
+    "layers": [
+      "regions",
+      "components"
+    ]
+  },
+  "representation_invariance": {
+    "rows": [
+      {
+        "model": "welded_table",
+        "group": "structured_fixtures",
+        "baseline": {
+          "signature": {
+            "region_count": 4,
+            "roles": {
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "unresolved_count": 0
+          },
+          "component_signature": {
+            "component_count": 4,
+            "component_kinds": {
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            }
+          },
+          "canonical_frame_metrics": {
+            "in_plane_eigen_ratio": 1.0108,
+            "in_plane_axis_margin": 0.0107,
+            "orientation_bias": 0.32655
+          },
+          "ambiguity": {
+            "in_plane_eigen_tie": true,
+            "orientation_sign_weak": false
+          }
+        },
+        "variants": {
+          "rotation": {
+            "S": 1.0,
+            "regions_a": 4,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 4,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": true,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0108,
+              "in_plane_axis_margin": 0.0107,
+              "orientation_bias": 0.32655
+            }
+          },
+          "translation": {
+            "S": 1.0,
+            "regions_a": 4,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 4,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": true,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0108,
+              "in_plane_axis_margin": 0.0107,
+              "orientation_bias": 0.32655
+            }
+          },
+          "retriangulation": {
+            "S": 1.0,
+            "regions_a": 4,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.04967,
+            "witness_overlap_rate": 0.8438,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 4,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": true,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0107,
+              "in_plane_axis_margin": 0.0106,
+              "orientation_bias": 0.32732
+            }
+          },
+          "subdivision": {
+            "S": 1.0,
+            "regions_a": 4,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.08063,
+            "witness_overlap_rate": 0.75,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 4,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": true,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0107,
+              "in_plane_axis_margin": 0.0106,
+              "orientation_bias": 0.32757
+            }
+          },
+          "resolution_shift": {
+            "S": 1.0,
+            "regions_a": 4,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 4,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": true,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0108,
+              "in_plane_axis_margin": 0.0107,
+              "orientation_bias": 0.32655
+            }
+          },
+          "surface_only": {
+            "S": 1.0,
+            "regions_a": 4,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 4,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": true,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0108,
+              "in_plane_axis_margin": 0.0107,
+              "orientation_bias": 0.32655
+            }
+          }
+        },
+        "rotation_old_frame": {
+          "S": 1.0,
+          "regions_a": 4,
+          "regions_b": 4,
+          "role_changes": 0,
+          "role_signature_unchanged": true
+        },
+        "elapsed_ms": 18291.0
+      },
+      {
+        "model": "tilted_support",
+        "group": "structured_fixtures",
+        "baseline": {
+          "signature": {
+            "region_count": 5,
+            "roles": {
+              "bearing_surface": 1,
+              "support_column": 2,
+              "unresolved": 2
+            },
+            "unresolved_count": 2
+          },
+          "component_signature": {
+            "component_count": 5,
+            "component_kinds": {
+              "bearing_surface": 1,
+              "support_column": 2,
+              "unresolved": 2
+            }
+          },
+          "canonical_frame_metrics": {
+            "in_plane_eigen_ratio": 1.0951,
+            "in_plane_axis_margin": 0.0868,
+            "orientation_bias": 0.00137
+          },
+          "ambiguity": {
+            "in_plane_eigen_tie": false,
+            "orientation_sign_weak": true
+          }
+        },
+        "variants": {
+          "rotation": {
+            "S": 1.0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 5,
+              "roles": {
+                "bearing_surface": 1,
+                "support_column": 2,
+                "unresolved": 2
+              },
+              "unresolved_count": 2
+            },
+            "component_signature": {
+              "component_count": 5,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "support_column": 2,
+                "unresolved": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0951,
+              "in_plane_axis_margin": 0.0868,
+              "orientation_bias": 0.00137
+            }
+          },
+          "translation": {
+            "S": 1.0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 5,
+              "roles": {
+                "bearing_surface": 1,
+                "support_column": 2,
+                "unresolved": 2
+              },
+              "unresolved_count": 2
+            },
+            "component_signature": {
+              "component_count": 5,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "support_column": 2,
+                "unresolved": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0951,
+              "in_plane_axis_margin": 0.0868,
+              "orientation_bias": 0.00137
+            }
+          },
+          "retriangulation": {
+            "S": 1.0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "role_changes": 0,
+            "witness_drift_mean": 0.03423,
+            "witness_overlap_rate": 0.875,
+            "signature": {
+              "region_count": 5,
+              "roles": {
+                "bearing_surface": 1,
+                "support_column": 2,
+                "unresolved": 2
+              },
+              "unresolved_count": 2
+            },
+            "component_signature": {
+              "component_count": 5,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "support_column": 2,
+                "unresolved": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.095,
+              "in_plane_axis_margin": 0.0868,
+              "orientation_bias": 0.00076
+            }
+          },
+          "subdivision": {
+            "S": 1.0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "role_changes": 0,
+            "witness_drift_mean": 0.07786,
+            "witness_overlap_rate": 0.775,
+            "signature": {
+              "region_count": 5,
+              "roles": {
+                "bearing_surface": 1,
+                "support_column": 2,
+                "unresolved": 2
+              },
+              "unresolved_count": 2
+            },
+            "component_signature": {
+              "component_count": 5,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "support_column": 2,
+                "unresolved": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.095,
+              "in_plane_axis_margin": 0.0868,
+              "orientation_bias": 0.00034
+            }
+          },
+          "resolution_shift": {
+            "S": 0.4286,
+            "regions_a": 5,
+            "regions_b": 9,
+            "role_changes": 2,
+            "witness_drift_mean": 0.00274,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 9,
+              "roles": {
+                "bearing_surface": 1,
+                "body": 6,
+                "support_column": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 7,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "body": 2,
+                "shell_assembly": 2,
+                "support_column": 2
+              }
+            },
+            "role_signature_unchanged": false,
+            "component_signature_unchanged": false,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0951,
+              "in_plane_axis_margin": 0.0868,
+              "orientation_bias": 0.00137
+            }
+          },
+          "surface_only": {
+            "S": 0.9091,
+            "regions_a": 5,
+            "regions_b": 6,
+            "role_changes": 0,
+            "witness_drift_mean": 0.00557,
+            "witness_overlap_rate": 0.975,
+            "signature": {
+              "region_count": 6,
+              "roles": {
+                "bearing_surface": 1,
+                "support_column": 3,
+                "unresolved": 2
+              },
+              "unresolved_count": 2
+            },
+            "component_signature": {
+              "component_count": 5,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "support_column": 2,
+                "unresolved": 2
+              }
+            },
+            "role_signature_unchanged": false,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0951,
+              "in_plane_axis_margin": 0.0868,
+              "orientation_bias": 0.00137
+            }
+          }
+        },
+        "rotation_old_frame": {
+          "S": 0.6,
+          "regions_a": 5,
+          "regions_b": 5,
+          "role_changes": 0,
+          "role_signature_unchanged": true
+        },
+        "elapsed_ms": 17629.9
+      },
+      {
+        "model": "bracket_rib",
+        "group": "structured_fixtures",
+        "baseline": {
+          "signature": {
+            "region_count": 2,
+            "roles": {
+              "column": 1,
+              "unresolved": 1
+            },
+            "unresolved_count": 1
+          },
+          "component_signature": {
+            "component_count": 2,
+            "component_kinds": {
+              "column": 1,
+              "unresolved": 1
+            }
+          },
+          "canonical_frame_metrics": {
+            "in_plane_eigen_ratio": 1.3013,
+            "in_plane_axis_margin": 0.2315,
+            "orientation_bias": 0.0201
+          },
+          "ambiguity": {
+            "in_plane_eigen_tie": false,
+            "orientation_sign_weak": false
+          }
+        },
+        "variants": {
+          "rotation": {
+            "S": 1.0,
+            "regions_a": 2,
+            "regions_b": 2,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 2,
+              "roles": {
+                "column": 1,
+                "unresolved": 1
+              },
+              "unresolved_count": 1
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "column": 1,
+                "unresolved": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.3013,
+              "in_plane_axis_margin": 0.2315,
+              "orientation_bias": -0.0201
+            }
+          },
+          "translation": {
+            "S": 1.0,
+            "regions_a": 2,
+            "regions_b": 2,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 2,
+              "roles": {
+                "column": 1,
+                "unresolved": 1
+              },
+              "unresolved_count": 1
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "column": 1,
+                "unresolved": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.3013,
+              "in_plane_axis_margin": 0.2315,
+              "orientation_bias": 0.0201
+            }
+          },
+          "retriangulation": {
+            "S": 1.0,
+            "regions_a": 2,
+            "regions_b": 2,
+            "role_changes": 0,
+            "witness_drift_mean": 0.05019,
+            "witness_overlap_rate": 0.8125,
+            "signature": {
+              "region_count": 2,
+              "roles": {
+                "column": 1,
+                "unresolved": 1
+              },
+              "unresolved_count": 1
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "column": 1,
+                "unresolved": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.3012,
+              "in_plane_axis_margin": 0.2315,
+              "orientation_bias": 0.02007
+            }
+          },
+          "subdivision": {
+            "S": 1.0,
+            "regions_a": 2,
+            "regions_b": 2,
+            "role_changes": 0,
+            "witness_drift_mean": 0.1069,
+            "witness_overlap_rate": 0.625,
+            "signature": {
+              "region_count": 2,
+              "roles": {
+                "column": 1,
+                "unresolved": 1
+              },
+              "unresolved_count": 1
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "column": 1,
+                "unresolved": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.3011,
+              "in_plane_axis_margin": 0.2314,
+              "orientation_bias": 0.02005
+            }
+          },
+          "resolution_shift": {
+            "S": 0.0,
+            "regions_a": 2,
+            "regions_b": 3,
+            "role_changes": 2,
+            "witness_drift_mean": null,
+            "witness_overlap_rate": null,
+            "signature": {
+              "region_count": 3,
+              "roles": {
+                "bearing_surface": 1,
+                "mounted_column": 1,
+                "reinforcement": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 3,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "mounted_column": 1,
+                "reinforcement": 1
+              }
+            },
+            "role_signature_unchanged": false,
+            "component_signature_unchanged": false,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.3013,
+              "in_plane_axis_margin": 0.2315,
+              "orientation_bias": 0.0201
+            }
+          },
+          "surface_only": {
+            "S": 0.6667,
+            "regions_a": 2,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.01546,
+            "witness_overlap_rate": 0.875,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "body": 2,
+                "column": 1,
+                "unresolved": 1
+              },
+              "unresolved_count": 1
+            },
+            "component_signature": {
+              "component_count": 4,
+              "component_kinds": {
+                "body": 2,
+                "column": 1,
+                "unresolved": 1
+              }
+            },
+            "role_signature_unchanged": false,
+            "component_signature_unchanged": false,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.3013,
+              "in_plane_axis_margin": 0.2315,
+              "orientation_bias": 0.0201
+            }
+          }
+        },
+        "rotation_old_frame": {
+          "S": 1.0,
+          "regions_a": 3,
+          "regions_b": 3,
+          "role_changes": 0,
+          "role_signature_unchanged": false
+        },
+        "elapsed_ms": 15189.5
+      },
+      {
+        "model": "segmented_beam",
+        "group": "structured_fixtures",
+        "baseline": {
+          "signature": {
+            "region_count": 4,
+            "roles": {
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            },
+            "unresolved_count": 0
+          },
+          "component_signature": {
+            "component_count": 4,
+            "component_kinds": {
+              "bearing_surface": 1,
+              "connector_brace": 1,
+              "support_column": 2
+            }
+          },
+          "canonical_frame_metrics": {
+            "in_plane_eigen_ratio": 1.4953,
+            "in_plane_axis_margin": 0.3312,
+            "orientation_bias": 0.00021
+          },
+          "ambiguity": {
+            "in_plane_eigen_tie": false,
+            "orientation_sign_weak": true
+          }
+        },
+        "variants": {
+          "rotation": {
+            "S": 1.0,
+            "regions_a": 4,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 4,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.4953,
+              "in_plane_axis_margin": 0.3312,
+              "orientation_bias": -0.00021
+            }
+          },
+          "translation": {
+            "S": 1.0,
+            "regions_a": 4,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 4,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.4953,
+              "in_plane_axis_margin": 0.3312,
+              "orientation_bias": 0.00021
+            }
+          },
+          "retriangulation": {
+            "S": 1.0,
+            "regions_a": 4,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0973,
+            "witness_overlap_rate": 0.8125,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 4,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.495,
+              "in_plane_axis_margin": 0.3311,
+              "orientation_bias": 0.00021
+            }
+          },
+          "subdivision": {
+            "S": 1.0,
+            "regions_a": 4,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.13599,
+            "witness_overlap_rate": 0.75,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 4,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.4948,
+              "in_plane_axis_margin": 0.331,
+              "orientation_bias": 0.0002
+            }
+          },
+          "resolution_shift": {
+            "S": 1.0,
+            "regions_a": 4,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 4,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "connector_brace": 1,
+                "support_column": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.4953,
+              "in_plane_axis_margin": 0.3312,
+              "orientation_bias": 0.00021
+            }
+          },
+          "surface_only": {
+            "S": 0.8,
+            "regions_a": 4,
+            "regions_b": 6,
+            "role_changes": 0,
+            "witness_drift_mean": 0.01391,
+            "witness_overlap_rate": 0.9375,
+            "signature": {
+              "region_count": 6,
+              "roles": {
+                "bearing_surface": 1,
+                "body": 2,
+                "connector_brace": 1,
+                "support_column": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 6,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "body": 2,
+                "connector_brace": 1,
+                "support_column": 2
+              }
+            },
+            "role_signature_unchanged": false,
+            "component_signature_unchanged": false,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.4953,
+              "in_plane_axis_margin": 0.3312,
+              "orientation_bias": 0.00021
+            }
+          }
+        },
+        "rotation_old_frame": {
+          "S": 1.0,
+          "regions_a": 4,
+          "regions_b": 4,
+          "role_changes": 0,
+          "role_signature_unchanged": true
+        },
+        "elapsed_ms": 25545.8
+      },
+      {
+        "model": "adjacent_decoration",
+        "group": "structured_fixtures",
+        "baseline": {
+          "signature": {
+            "region_count": 6,
+            "roles": {
+              "body": 2,
+              "column": 2,
+              "unresolved": 2
+            },
+            "unresolved_count": 2
+          },
+          "component_signature": {
+            "component_count": 6,
+            "component_kinds": {
+              "body": 2,
+              "column": 2,
+              "unresolved": 2
+            }
+          },
+          "canonical_frame_metrics": {
+            "in_plane_eigen_ratio": 1.0232,
+            "in_plane_axis_margin": 0.0227,
+            "orientation_bias": 0.1159
+          },
+          "ambiguity": {
+            "in_plane_eigen_tie": false,
+            "orientation_sign_weak": false
+          }
+        },
+        "variants": {
+          "rotation": {
+            "S": 1.0,
+            "regions_a": 6,
+            "regions_b": 6,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 6,
+              "roles": {
+                "body": 2,
+                "column": 2,
+                "unresolved": 2
+              },
+              "unresolved_count": 2
+            },
+            "component_signature": {
+              "component_count": 6,
+              "component_kinds": {
+                "body": 2,
+                "column": 2,
+                "unresolved": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0232,
+              "in_plane_axis_margin": 0.0227,
+              "orientation_bias": 0.1159
+            }
+          },
+          "translation": {
+            "S": 1.0,
+            "regions_a": 6,
+            "regions_b": 6,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 6,
+              "roles": {
+                "body": 2,
+                "column": 2,
+                "unresolved": 2
+              },
+              "unresolved_count": 2
+            },
+            "component_signature": {
+              "component_count": 6,
+              "component_kinds": {
+                "body": 2,
+                "column": 2,
+                "unresolved": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0232,
+              "in_plane_axis_margin": 0.0227,
+              "orientation_bias": 0.1159
+            }
+          },
+          "retriangulation": {
+            "S": 1.0,
+            "regions_a": 6,
+            "regions_b": 6,
+            "role_changes": 0,
+            "witness_drift_mean": 0.04017,
+            "witness_overlap_rate": 0.8646,
+            "signature": {
+              "region_count": 6,
+              "roles": {
+                "body": 2,
+                "column": 2,
+                "unresolved": 2
+              },
+              "unresolved_count": 2
+            },
+            "component_signature": {
+              "component_count": 6,
+              "component_kinds": {
+                "body": 2,
+                "column": 2,
+                "unresolved": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0235,
+              "in_plane_axis_margin": 0.023,
+              "orientation_bias": 0.11561
+            }
+          },
+          "subdivision": {
+            "S": 1.0,
+            "regions_a": 6,
+            "regions_b": 6,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0496,
+            "witness_overlap_rate": 0.8438,
+            "signature": {
+              "region_count": 6,
+              "roles": {
+                "body": 2,
+                "column": 2,
+                "unresolved": 2
+              },
+              "unresolved_count": 2
+            },
+            "component_signature": {
+              "component_count": 6,
+              "component_kinds": {
+                "body": 2,
+                "column": 2,
+                "unresolved": 2
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0238,
+              "in_plane_axis_margin": 0.0232,
+              "orientation_bias": 0.11539
+            }
+          },
+          "resolution_shift": {
+            "S": 0.8,
+            "regions_a": 6,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.00232,
+            "witness_overlap_rate": 0.9844,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "column": 2,
+                "unresolved": 2
+              },
+              "unresolved_count": 2
+            },
+            "component_signature": {
+              "component_count": 4,
+              "component_kinds": {
+                "column": 2,
+                "unresolved": 2
+              }
+            },
+            "role_signature_unchanged": false,
+            "component_signature_unchanged": false,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0232,
+              "in_plane_axis_margin": 0.0227,
+              "orientation_bias": 0.1159
+            }
+          },
+          "surface_only": {
+            "S": 0.9231,
+            "regions_a": 6,
+            "regions_b": 7,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 7,
+              "roles": {
+                "body": 2,
+                "column": 2,
+                "unresolved": 3
+              },
+              "unresolved_count": 3
+            },
+            "component_signature": {
+              "component_count": 7,
+              "component_kinds": {
+                "body": 2,
+                "column": 2,
+                "unresolved": 3
+              }
+            },
+            "role_signature_unchanged": false,
+            "component_signature_unchanged": false,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0232,
+              "in_plane_axis_margin": 0.0227,
+              "orientation_bias": 0.1159
+            }
+          }
+        },
+        "rotation_old_frame": {
+          "S": 0.0,
+          "regions_a": 5,
+          "regions_b": 5,
+          "role_changes": 5,
+          "role_signature_unchanged": false
+        },
+        "elapsed_ms": 20539.9
+      },
+      {
+        "model": "cup",
+        "group": "known_courses",
+        "baseline": {
+          "signature": {
+            "region_count": 5,
+            "roles": {
+              "auxiliary_attachment": 1,
+              "bearing_surface": 1,
+              "mounted_column": 1,
+              "mounted_mass": 2
+            },
+            "unresolved_count": 0
+          },
+          "component_signature": {
+            "component_count": 3,
+            "component_kinds": {
+              "auxiliary_attachment": 1,
+              "bearing_surface": 1,
+              "shell_assembly": 1
+            }
+          },
+          "canonical_frame_metrics": {
+            "in_plane_eigen_ratio": 1.4866,
+            "in_plane_axis_margin": 0.3273,
+            "orientation_bias": -0.19716
+          },
+          "ambiguity": {
+            "in_plane_eigen_tie": false,
+            "orientation_sign_weak": false
+          }
+        },
+        "variants": {
+          "rotation": {
+            "S": 1.0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 5,
+              "roles": {
+                "auxiliary_attachment": 1,
+                "bearing_surface": 1,
+                "mounted_column": 1,
+                "mounted_mass": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 3,
+              "component_kinds": {
+                "auxiliary_attachment": 1,
+                "bearing_surface": 1,
+                "shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.4866,
+              "in_plane_axis_margin": 0.3273,
+              "orientation_bias": 0.19716
+            }
+          },
+          "translation": {
+            "S": 1.0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 5,
+              "roles": {
+                "auxiliary_attachment": 1,
+                "bearing_surface": 1,
+                "mounted_column": 1,
+                "mounted_mass": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 3,
+              "component_kinds": {
+                "auxiliary_attachment": 1,
+                "bearing_surface": 1,
+                "shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.4866,
+              "in_plane_axis_margin": 0.3273,
+              "orientation_bias": -0.19716
+            }
+          },
+          "retriangulation": {
+            "S": 0.6154,
+            "regions_a": 5,
+            "regions_b": 8,
+            "role_changes": 1,
+            "witness_drift_mean": 0.022,
+            "witness_overlap_rate": 0.9219,
+            "signature": {
+              "region_count": 8,
+              "roles": {
+                "bearing_surface": 1,
+                "mounted_column": 3,
+                "mounted_mass": 2,
+                "reinforcement": 1,
+                "unresolved": 1
+              },
+              "unresolved_count": 1
+            },
+            "component_signature": {
+              "component_count": 6,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "mounted_column": 2,
+                "reinforcement": 1,
+                "shell_assembly": 1,
+                "unresolved": 1
+              }
+            },
+            "role_signature_unchanged": false,
+            "component_signature_unchanged": false,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.4632,
+              "in_plane_axis_margin": 0.3165,
+              "orientation_bias": -0.19463
+            }
+          },
+          "subdivision": {
+            "S": 1.0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "role_changes": 0,
+            "witness_drift_mean": 0.04868,
+            "witness_overlap_rate": 0.75,
+            "signature": {
+              "region_count": 5,
+              "roles": {
+                "auxiliary_attachment": 1,
+                "bearing_surface": 1,
+                "mounted_column": 1,
+                "mounted_mass": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 3,
+              "component_kinds": {
+                "auxiliary_attachment": 1,
+                "bearing_surface": 1,
+                "shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.4477,
+              "in_plane_axis_margin": 0.3092,
+              "orientation_bias": -0.19289
+            }
+          },
+          "resolution_shift": {
+            "S": 0.7273,
+            "regions_a": 5,
+            "regions_b": 6,
+            "role_changes": 1,
+            "witness_drift_mean": 0.01419,
+            "witness_overlap_rate": 0.9688,
+            "signature": {
+              "region_count": 6,
+              "roles": {
+                "bearing_surface": 1,
+                "mounted_column": 2,
+                "mounted_mass": 2,
+                "reinforcement": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 4,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "mounted_column": 1,
+                "reinforcement": 1,
+                "shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": false,
+            "component_signature_unchanged": false,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.4866,
+              "in_plane_axis_margin": 0.3273,
+              "orientation_bias": -0.19716
+            }
+          },
+          "surface_only": {
+            "S": 1.0,
+            "regions_a": 5,
+            "regions_b": 5,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 5,
+              "roles": {
+                "auxiliary_attachment": 1,
+                "bearing_surface": 1,
+                "mounted_column": 1,
+                "mounted_mass": 2
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 3,
+              "component_kinds": {
+                "auxiliary_attachment": 1,
+                "bearing_surface": 1,
+                "shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.4866,
+              "in_plane_axis_margin": 0.3273,
+              "orientation_bias": -0.19716
+            }
+          }
+        },
+        "rotation_old_frame": {
+          "S": 1.0,
+          "regions_a": 5,
+          "regions_b": 5,
+          "role_changes": 0,
+          "role_signature_unchanged": true
+        },
+        "elapsed_ms": 6810.4
+      },
+      {
+        "model": "goblet",
+        "group": "known_courses",
+        "baseline": {
+          "signature": {
+            "region_count": 13,
+            "roles": {
+              "body": 8,
+              "unresolved": 5
+            },
+            "unresolved_count": 5
+          },
+          "component_signature": {
+            "component_count": 1,
+            "component_kinds": {
+              "curved_shell_assembly": 1
+            }
+          },
+          "canonical_frame_metrics": {
+            "in_plane_eigen_ratio": 1.0003,
+            "in_plane_axis_margin": 0.0003,
+            "orientation_bias": -0.02949
+          },
+          "ambiguity": {
+            "in_plane_eigen_tie": true,
+            "orientation_sign_weak": false
+          }
+        },
+        "variants": {
+          "rotation": {
+            "S": 1.0,
+            "regions_a": 13,
+            "regions_b": 13,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 13,
+              "roles": {
+                "body": 8,
+                "unresolved": 5
+              },
+              "unresolved_count": 5
+            },
+            "component_signature": {
+              "component_count": 1,
+              "component_kinds": {
+                "curved_shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": true,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0003,
+              "in_plane_axis_margin": 0.0003,
+              "orientation_bias": 0.02949
+            }
+          },
+          "translation": {
+            "S": 1.0,
+            "regions_a": 13,
+            "regions_b": 13,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 13,
+              "roles": {
+                "body": 8,
+                "unresolved": 5
+              },
+              "unresolved_count": 5
+            },
+            "component_signature": {
+              "component_count": 1,
+              "component_kinds": {
+                "curved_shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": true,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0003,
+              "in_plane_axis_margin": 0.0003,
+              "orientation_bias": -0.02949
+            }
+          },
+          "retriangulation": {
+            "S": 0.8889,
+            "regions_a": 13,
+            "regions_b": 14,
+            "role_changes": 1,
+            "witness_drift_mean": 0.01736,
+            "witness_overlap_rate": 0.9792,
+            "signature": {
+              "region_count": 14,
+              "roles": {
+                "body": 7,
+                "unresolved": 7
+              },
+              "unresolved_count": 7
+            },
+            "component_signature": {
+              "component_count": 1,
+              "component_kinds": {
+                "curved_shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": false,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": true,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0003,
+              "in_plane_axis_margin": 0.0003,
+              "orientation_bias": -0.02919
+            }
+          },
+          "subdivision": {
+            "S": 1.0,
+            "regions_a": 13,
+            "regions_b": 13,
+            "role_changes": 0,
+            "witness_drift_mean": 0.02812,
+            "witness_overlap_rate": 0.9519,
+            "signature": {
+              "region_count": 13,
+              "roles": {
+                "body": 8,
+                "unresolved": 5
+              },
+              "unresolved_count": 5
+            },
+            "component_signature": {
+              "component_count": 1,
+              "component_kinds": {
+                "curved_shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": true,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0003,
+              "in_plane_axis_margin": 0.0003,
+              "orientation_bias": -0.02897
+            }
+          },
+          "resolution_shift": {
+            "S": 0.08,
+            "regions_a": 13,
+            "regions_b": 12,
+            "role_changes": 9,
+            "witness_drift_mean": 0.00873,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 12,
+              "roles": {
+                "bearing_surface": 1,
+                "mounted_column": 4,
+                "mounted_mass": 2,
+                "unresolved": 5
+              },
+              "unresolved_count": 5
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "curved_shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": false,
+            "component_signature_unchanged": false,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": true,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0003,
+              "in_plane_axis_margin": 0.0003,
+              "orientation_bias": -0.02949
+            }
+          },
+          "surface_only": {
+            "S": 1.0,
+            "regions_a": 13,
+            "regions_b": 13,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 13,
+              "roles": {
+                "body": 8,
+                "unresolved": 5
+              },
+              "unresolved_count": 5
+            },
+            "component_signature": {
+              "component_count": 1,
+              "component_kinds": {
+                "curved_shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": true,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.0003,
+              "in_plane_axis_margin": 0.0003,
+              "orientation_bias": -0.02949
+            }
+          }
+        },
+        "rotation_old_frame": {
+          "S": 1.0,
+          "regions_a": 14,
+          "regions_b": 14,
+          "role_changes": 0,
+          "role_signature_unchanged": false
+        },
+        "elapsed_ms": 26169.3
+      },
+      {
+        "model": "cable-tray",
+        "group": "unseen_models",
+        "baseline": {
+          "signature": {
+            "region_count": 1,
+            "roles": {
+              "bearing_surface": 1
+            },
+            "unresolved_count": 0
+          },
+          "component_signature": {
+            "component_count": 1,
+            "component_kinds": {
+              "bearing_surface": 1
+            }
+          },
+          "canonical_frame_metrics": {
+            "in_plane_eigen_ratio": 49.7236,
+            "in_plane_axis_margin": 0.9799,
+            "orientation_bias": -0.0
+          },
+          "ambiguity": {
+            "in_plane_eigen_tie": false,
+            "orientation_sign_weak": true
+          }
+        },
+        "variants": {
+          "rotation": {
+            "S": 1.0,
+            "regions_a": 1,
+            "regions_b": 1,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 1,
+              "roles": {
+                "bearing_surface": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 1,
+              "component_kinds": {
+                "bearing_surface": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 49.7236,
+              "in_plane_axis_margin": 0.9799,
+              "orientation_bias": -0.0
+            }
+          },
+          "translation": {
+            "S": 1.0,
+            "regions_a": 1,
+            "regions_b": 1,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 1,
+              "roles": {
+                "bearing_surface": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 1,
+              "component_kinds": {
+                "bearing_surface": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 49.7236,
+              "in_plane_axis_margin": 0.9799,
+              "orientation_bias": -0.0
+            }
+          },
+          "retriangulation": {
+            "S": 1.0,
+            "regions_a": 1,
+            "regions_b": 1,
+            "role_changes": 0,
+            "witness_drift_mean": 0.13372,
+            "witness_overlap_rate": 0.0,
+            "signature": {
+              "region_count": 1,
+              "roles": {
+                "bearing_surface": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 1,
+              "component_kinds": {
+                "bearing_surface": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 87.3734,
+              "in_plane_axis_margin": 0.9886,
+              "orientation_bias": 0.0
+            }
+          },
+          "subdivision": {
+            "S": 1.0,
+            "regions_a": 1,
+            "regions_b": 1,
+            "role_changes": 0,
+            "witness_drift_mean": 0.05616,
+            "witness_overlap_rate": 0.75,
+            "signature": {
+              "region_count": 1,
+              "roles": {
+                "bearing_surface": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 1,
+              "component_kinds": {
+                "bearing_surface": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 111.8468,
+              "in_plane_axis_margin": 0.9911,
+              "orientation_bias": 0.0
+            }
+          },
+          "resolution_shift": {
+            "S": 1.0,
+            "regions_a": 1,
+            "regions_b": 1,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 1,
+              "roles": {
+                "bearing_surface": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 1,
+              "component_kinds": {
+                "bearing_surface": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 49.7236,
+              "in_plane_axis_margin": 0.9799,
+              "orientation_bias": -0.0
+            }
+          },
+          "surface_only": {
+            "S": 1.0,
+            "regions_a": 1,
+            "regions_b": 1,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 1,
+              "roles": {
+                "bearing_surface": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 1,
+              "component_kinds": {
+                "bearing_surface": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": true
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 49.7236,
+              "in_plane_axis_margin": 0.9799,
+              "orientation_bias": -0.0
+            }
+          }
+        },
+        "rotation_old_frame": {
+          "S": 1.0,
+          "regions_a": 1,
+          "regions_b": 1,
+          "role_changes": 0,
+          "role_signature_unchanged": true
+        },
+        "elapsed_ms": 341.2
+      },
+      {
+        "model": "dual-axis-lamp",
+        "group": "unseen_models",
+        "baseline": {
+          "signature": {
+            "region_count": 4,
+            "roles": {
+              "bearing_surface": 1,
+              "mounted_column": 2,
+              "mounted_mass": 1
+            },
+            "unresolved_count": 0
+          },
+          "component_signature": {
+            "component_count": 2,
+            "component_kinds": {
+              "bearing_surface": 1,
+              "shell_assembly": 1
+            }
+          },
+          "canonical_frame_metrics": {
+            "in_plane_eigen_ratio": 1.9878,
+            "in_plane_axis_margin": 0.4969,
+            "orientation_bias": 0.16035
+          },
+          "ambiguity": {
+            "in_plane_eigen_tie": false,
+            "orientation_sign_weak": false
+          }
+        },
+        "variants": {
+          "rotation": {
+            "S": 1.0,
+            "regions_a": 4,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "bearing_surface": 1,
+                "mounted_column": 2,
+                "mounted_mass": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.9878,
+              "in_plane_axis_margin": 0.4969,
+              "orientation_bias": -0.16035
+            }
+          },
+          "translation": {
+            "S": 1.0,
+            "regions_a": 4,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "bearing_surface": 1,
+                "mounted_column": 2,
+                "mounted_mass": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.9878,
+              "in_plane_axis_margin": 0.4969,
+              "orientation_bias": 0.16035
+            }
+          },
+          "retriangulation": {
+            "S": 0.75,
+            "regions_a": 4,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.13463,
+            "witness_overlap_rate": 0.2708,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "bearing_surface": 1,
+                "mounted_column": 2,
+                "mounted_mass": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.7224,
+              "in_plane_axis_margin": 0.4194,
+              "orientation_bias": 0.08468
+            }
+          },
+          "subdivision": {
+            "S": 0.75,
+            "regions_a": 4,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.1756,
+            "witness_overlap_rate": 0.3958,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "bearing_surface": 1,
+                "mounted_column": 2,
+                "mounted_mass": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.6204,
+              "in_plane_axis_margin": 0.3829,
+              "orientation_bias": 0.03938
+            }
+          },
+          "resolution_shift": {
+            "S": 0.8571,
+            "regions_a": 4,
+            "regions_b": 3,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 3,
+              "roles": {
+                "bearing_surface": 1,
+                "mounted_column": 1,
+                "mounted_mass": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": false,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.9878,
+              "in_plane_axis_margin": 0.4969,
+              "orientation_bias": 0.16035
+            }
+          },
+          "surface_only": {
+            "S": 1.0,
+            "regions_a": 4,
+            "regions_b": 4,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 4,
+              "roles": {
+                "bearing_surface": 1,
+                "mounted_column": 2,
+                "mounted_mass": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "shell_assembly": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 1.9878,
+              "in_plane_axis_margin": 0.4969,
+              "orientation_bias": 0.16035
+            }
+          }
+        },
+        "rotation_old_frame": {
+          "S": 1.0,
+          "regions_a": 3,
+          "regions_b": 3,
+          "role_changes": 0,
+          "role_signature_unchanged": false
+        },
+        "elapsed_ms": 749.5
+      },
+      {
+        "model": "folding-stand",
+        "group": "unseen_models",
+        "baseline": {
+          "signature": {
+            "region_count": 2,
+            "roles": {
+              "bearing_surface": 1,
+              "body": 1
+            },
+            "unresolved_count": 0
+          },
+          "component_signature": {
+            "component_count": 2,
+            "component_kinds": {
+              "bearing_surface": 1,
+              "body": 1
+            }
+          },
+          "canonical_frame_metrics": {
+            "in_plane_eigen_ratio": 3.825,
+            "in_plane_axis_margin": 0.7386,
+            "orientation_bias": -2.32633
+          },
+          "ambiguity": {
+            "in_plane_eigen_tie": false,
+            "orientation_sign_weak": false
+          }
+        },
+        "variants": {
+          "rotation": {
+            "S": 1.0,
+            "regions_a": 2,
+            "regions_b": 2,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 2,
+              "roles": {
+                "bearing_surface": 1,
+                "body": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "body": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 3.825,
+              "in_plane_axis_margin": 0.7386,
+              "orientation_bias": -2.32633
+            }
+          },
+          "translation": {
+            "S": 1.0,
+            "regions_a": 2,
+            "regions_b": 2,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 2,
+              "roles": {
+                "bearing_surface": 1,
+                "body": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "body": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 3.825,
+              "in_plane_axis_margin": 0.7386,
+              "orientation_bias": -2.32633
+            }
+          },
+          "retriangulation": {
+            "S": 1.0,
+            "regions_a": 2,
+            "regions_b": 2,
+            "role_changes": 0,
+            "witness_drift_mean": 0.18292,
+            "witness_overlap_rate": 0.1562,
+            "signature": {
+              "region_count": 2,
+              "roles": {
+                "bearing_surface": 1,
+                "body": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "body": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 3.0803,
+              "in_plane_axis_margin": 0.6754,
+              "orientation_bias": -4.10073
+            }
+          },
+          "subdivision": {
+            "S": 1.0,
+            "regions_a": 2,
+            "regions_b": 2,
+            "role_changes": 0,
+            "witness_drift_mean": 0.1763,
+            "witness_overlap_rate": 0.4062,
+            "signature": {
+              "region_count": 2,
+              "roles": {
+                "bearing_surface": 1,
+                "body": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "body": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 2.8045,
+              "in_plane_axis_margin": 0.6434,
+              "orientation_bias": 5.14793
+            }
+          },
+          "resolution_shift": {
+            "S": 1.0,
+            "regions_a": 2,
+            "regions_b": 2,
+            "role_changes": 0,
+            "witness_drift_mean": 0.03803,
+            "witness_overlap_rate": 0.8438,
+            "signature": {
+              "region_count": 2,
+              "roles": {
+                "bearing_surface": 1,
+                "body": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "body": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 3.825,
+              "in_plane_axis_margin": 0.7386,
+              "orientation_bias": -2.32633
+            }
+          },
+          "surface_only": {
+            "S": 1.0,
+            "regions_a": 2,
+            "regions_b": 2,
+            "role_changes": 0,
+            "witness_drift_mean": 0.0,
+            "witness_overlap_rate": 1.0,
+            "signature": {
+              "region_count": 2,
+              "roles": {
+                "bearing_surface": 1,
+                "body": 1
+              },
+              "unresolved_count": 0
+            },
+            "component_signature": {
+              "component_count": 2,
+              "component_kinds": {
+                "bearing_surface": 1,
+                "body": 1
+              }
+            },
+            "role_signature_unchanged": true,
+            "component_signature_unchanged": true,
+            "frame_ambiguity": {
+              "in_plane_eigen_tie": false,
+              "orientation_sign_weak": false
+            },
+            "canonical_frame_metrics": {
+              "in_plane_eigen_ratio": 3.825,
+              "in_plane_axis_margin": 0.7386,
+              "orientation_bias": -2.32633
+            }
+          }
+        },
+        "rotation_old_frame": {
+          "S": 1.0,
+          "regions_a": 2,
+          "regions_b": 2,
+          "role_changes": 0,
+          "role_signature_unchanged": true
+        },
+        "elapsed_ms": 1173.9
+      }
+    ],
+    "summary": {
+      "models": 10,
+      "comparisons_total": 60,
+      "S_mean_all": 0.9199,
+      "by_perturbation": {
+        "rotation": {
+          "S_mean": 1.0,
+          "role_signature_unchanged_models": 10,
+          "component_signature_unchanged_models": 10,
+          "role_change_total": 0
+        },
+        "translation": {
+          "S_mean": 1.0,
+          "role_signature_unchanged_models": 10,
+          "component_signature_unchanged_models": 10,
+          "role_change_total": 0
+        },
+        "retriangulation": {
+          "S_mean": 0.9254,
+          "role_signature_unchanged_models": 8,
+          "component_signature_unchanged_models": 9,
+          "role_change_total": 2
+        },
+        "subdivision": {
+          "S_mean": 0.975,
+          "role_signature_unchanged_models": 10,
+          "component_signature_unchanged_models": 10,
+          "role_change_total": 0
+        },
+        "resolution_shift": {
+          "S_mean": 0.6893,
+          "role_signature_unchanged_models": 4,
+          "component_signature_unchanged_models": 5,
+          "role_change_total": 14
+        },
+        "surface_only": {
+          "S_mean": 0.9299,
+          "role_signature_unchanged_models": 6,
+          "component_signature_unchanged_models": 7,
+          "role_change_total": 0
+        }
+      },
+      "by_group": {
+        "structured_fixtures": {
+          "models": 5,
+          "variants_total": 30,
+          "S_mean": 0.9176,
+          "rotation_S_mean": 1.0,
+          "rigid_translation_S_mean": 1.0,
+          "retriangulation_S_mean": 1.0,
+          "subdivision_S_mean": 1.0,
+          "resolution_shift_S_mean": 0.6457,
+          "surface_only_S_mean": 0.8598,
+          "role_signature_unchanged_ratio": 0.7667
+        },
+        "known_courses": {
+          "models": 2,
+          "variants_total": 12,
+          "S_mean": 0.8593,
+          "rotation_S_mean": 1.0,
+          "rigid_translation_S_mean": 1.0,
+          "retriangulation_S_mean": 0.7521,
+          "subdivision_S_mean": 1.0,
+          "resolution_shift_S_mean": 0.4036,
+          "surface_only_S_mean": 1.0,
+          "role_signature_unchanged_ratio": 0.6667
+        },
+        "unseen_models": {
+          "models": 3,
+          "variants_total": 18,
+          "S_mean": 0.9643,
+          "rotation_S_mean": 1.0,
+          "rigid_translation_S_mean": 1.0,
+          "retriangulation_S_mean": 0.9167,
+          "subdivision_S_mean": 0.9167,
+          "resolution_shift_S_mean": 0.9524,
+          "surface_only_S_mean": 1.0,
+          "role_signature_unchanged_ratio": 0.9444
+        }
+      },
+      "rotation_old_estimator_S_mean": 0.86,
+      "rotation_canonical_frame_S_mean": 1.0,
+      "rotation_canonical_improved_models": 2,
+      "models_with_role_invariant_rotation": 10,
+      "models_with_role_invariant_translation": 10,
+      "models_with_any_canonical_eigen_tie": 2,
+      "models_with_any_canonical_sign_weak": 3
+    }
+  },
+  "summary": {
+    "models": 10,
+    "comparisons_total": 60,
+    "S_mean_all": 0.9199,
+    "by_perturbation": {
+      "rotation": {
+        "S_mean": 1.0,
+        "role_signature_unchanged_models": 10,
+        "component_signature_unchanged_models": 10,
+        "role_change_total": 0
+      },
+      "translation": {
+        "S_mean": 1.0,
+        "role_signature_unchanged_models": 10,
+        "component_signature_unchanged_models": 10,
+        "role_change_total": 0
+      },
+      "retriangulation": {
+        "S_mean": 0.9254,
+        "role_signature_unchanged_models": 8,
+        "component_signature_unchanged_models": 9,
+        "role_change_total": 2
+      },
+      "subdivision": {
+        "S_mean": 0.975,
+        "role_signature_unchanged_models": 10,
+        "component_signature_unchanged_models": 10,
+        "role_change_total": 0
+      },
+      "resolution_shift": {
+        "S_mean": 0.6893,
+        "role_signature_unchanged_models": 4,
+        "component_signature_unchanged_models": 5,
+        "role_change_total": 14
+      },
+      "surface_only": {
+        "S_mean": 0.9299,
+        "role_signature_unchanged_models": 6,
+        "component_signature_unchanged_models": 7,
+        "role_change_total": 0
+      }
+    },
+    "by_group": {
+      "structured_fixtures": {
+        "models": 5,
+        "variants_total": 30,
+        "S_mean": 0.9176,
+        "rotation_S_mean": 1.0,
+        "rigid_translation_S_mean": 1.0,
+        "retriangulation_S_mean": 1.0,
+        "subdivision_S_mean": 1.0,
+        "resolution_shift_S_mean": 0.6457,
+        "surface_only_S_mean": 0.8598,
+        "role_signature_unchanged_ratio": 0.7667
+      },
+      "known_courses": {
+        "models": 2,
+        "variants_total": 12,
+        "S_mean": 0.8593,
+        "rotation_S_mean": 1.0,
+        "rigid_translation_S_mean": 1.0,
+        "retriangulation_S_mean": 0.7521,
+        "subdivision_S_mean": 1.0,
+        "resolution_shift_S_mean": 0.4036,
+        "surface_only_S_mean": 1.0,
+        "role_signature_unchanged_ratio": 0.6667
+      },
+      "unseen_models": {
+        "models": 3,
+        "variants_total": 18,
+        "S_mean": 0.9643,
+        "rotation_S_mean": 1.0,
+        "rigid_translation_S_mean": 1.0,
+        "retriangulation_S_mean": 0.9167,
+        "subdivision_S_mean": 0.9167,
+        "resolution_shift_S_mean": 0.9524,
+        "surface_only_S_mean": 1.0,
+        "role_signature_unchanged_ratio": 0.9444
+      }
+    },
+    "rotation_old_estimator_S_mean": 0.86,
+    "rotation_canonical_frame_S_mean": 1.0,
+    "rotation_canonical_improved_models": 2,
+    "models_with_role_invariant_rotation": 10,
+    "models_with_role_invariant_translation": 10,
+    "models_with_any_canonical_eigen_tie": 2,
+    "models_with_any_canonical_sign_weak": 3
+  }
+}
