@@ -43,8 +43,8 @@ class _LegacyParser(HTMLParser):
             self._in_footer = True
         elif tag == "h1":
             self._capture, self._buffer = "h1", []
-        elif tag == "h3" and self._in_aside:
-            self._capture, self._buffer = "h3", []
+        elif tag in ("h2", "h3") and self._in_aside:
+            self._capture, self._buffer = tag, []
         elif tag == "button" and self._in_aside and "data-at" in attrs and "data-d" in attrs:
             self._step = {"at": float(attrs["data-at"]), "d": float(attrs["data-d"]),
                           "title": "", "keys": "", "chapter": len(self.chapters) - 1}
@@ -59,7 +59,7 @@ class _LegacyParser(HTMLParser):
         elif tag == "h1" and self._capture == "h1":
             self.h1 = "".join(self._buffer).strip()
             self._capture, self._buffer = None, []
-        elif tag == "h3" and self._capture == "h3":
+        elif tag in ("h2", "h3") and self._capture == tag:
             text = "".join(self._buffer).strip()
             self.chapters.append(re.sub(r"^\s*\d+\s*", "", text))
             self._capture, self._buffer = None, []

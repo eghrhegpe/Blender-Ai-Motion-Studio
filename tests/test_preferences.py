@@ -84,24 +84,24 @@ class PlayerPreferencesTests(unittest.TestCase):
         self.assertIn("html.pref-no-key-hud aside small", self.css)
 
     def test_player_semantics_and_focus_management(self):
-        self.assertIn('id="stepStatus" class="sr-only" role="status" aria-live="polite"', self.page)
+        self.assertIn('id="stepStatus" class="sr-only" role="status" aria-live="polite"', self.shell)
         self.assertIn(
             '<canvas id="model" role="application" tabindex="0" aria-label="三维模型视口" '
             'aria-describedby="object help keyboardHelp viewState stepStatus">',
-            self.page,
+            self.shell,
         )
-        self.assertIn('id="keyboardHelp"', self.page)
-        self.assertIn('id="viewState"', self.page)
-        self.assertIn('id="viewStatus" class="sr-only" role="status"', self.page)
+        self.assertIn('id="keyboardHelp"', self.shell)
+        self.assertIn('id="viewState"', self.shell)
+        self.assertIn('id="viewStatus" class="sr-only" role="status"', self.shell)
         self.assertIn(".sr-only{", self.css)
         self.assertIn("canvas:focus-visible{", self.css)
         self.assertIn("canvas.onkeydown", self.viewer_js)
-        self.assertIn("Shift 加方向键平移", self.page)
-        self.assertIn('id="narrationTitle">当前步骤说明</h2>', self.page)
-        self.assertIn('id="stepNarration"', self.page)
-        self.assertIn('id="currentCue"', self.page)
-        self.assertIn('id="announceStep" aria-controls="narrationStatus">播报当前步骤</button>', self.page)
-        self.assertIn('id="narrationStatus" class="sr-only" role="status" aria-live="polite"', self.page)
+        self.assertIn("Shift 加方向键平移", self.shell)
+        self.assertIn('id="narrationTitle">当前步骤说明</h2>', self.shell)
+        self.assertIn('id="stepNarration"', self.shell)
+        self.assertIn('id="currentCue"', self.shell)
+        self.assertIn('id="announceStep" aria-controls="narrationStatus">播报当前步骤</button>', self.shell)
+        self.assertIn('id="narrationStatus" class="sr-only" role="status" aria-live="polite"', self.shell)
         self.assertIn("ir.steps[i].narration||NO_NARRATION", self.js)
         self.assertIn("$('currentCue').textContent=cueText", self.js)
         self.assertIn("$('announceStep').onclick", self.js)
@@ -111,9 +111,9 @@ class PlayerPreferencesTests(unittest.TestCase):
         self.assertIn("settingsClose.focus()", self.js)
         self.assertIn("toggleSettings(false,true)", self.js)
         self.assertNotIn(".blur()", self.js)
-        self.assertNotIn(".blur()", self.page)
-        self.assertIn("<h2>0", self.page)
-        self.assertNotIn("<h3>0", self.page)
+        self.assertNotIn(".blur()", self.shell)
+        self.assertIn("<h2>0", self.shell)
+        self.assertNotIn("<h3>0", self.shell)
         self.assertIn("aside h2{", self.css)
 
     def test_preferences_are_versioned_persisted_and_storage_safe(self):
@@ -183,7 +183,7 @@ class PlayerPreferencesTests(unittest.TestCase):
             self.assertNotIn(removed, self.js, removed)
         # Default and persisted index always fall back to continuous (index 0).
         self.assertIn("pace:PACES.includes(Number(raw.pace))?Number(raw.pace):DEFAULT_PREFS.pace", self.js)
-        self.assertIn("pace.onchange=()=>{prefs.pace=Number(pace.value);resetCue();savePrefs();pace.blur()}", self.js)
+        self.assertIn("pace.onchange=()=>{prefs.pace=Number(pace.value);resetCue();savePrefs()}", self.js)
         self.assertNotIn("selectedIndex=1", self.js)
 
     def test_javascript_syntax_checks_cleanly(self):

@@ -21,6 +21,7 @@
         "goblet",
         "goblet_cavity",
         "lamp",
+        "mug",
         "shelf",
         "tshirt-b",
         "tshirt-b2",
@@ -40,6 +41,7 @@
         "goblet",
         "goblet_cavity",
         "lamp",
+        "mug",
         "shelf",
         "tshirt-b",
         "tshirt-b2",
@@ -81,6 +83,7 @@
         "cable-tray",
         "goblet",
         "lamp",
+        "mug",
         "tshirt-d"
       ]
     },
@@ -106,6 +109,7 @@
         "goblet",
         "goblet_cavity",
         "lamp",
+        "mug",
         "shelf",
         "tshirt-b",
         "tshirt-b2",
@@ -122,6 +126,7 @@
         "goblet",
         "goblet_cavity",
         "lamp",
+        "mug",
         "tshirt-b",
         "tshirt-d"
       ]
@@ -192,6 +197,7 @@
         "cup",
         "goblet",
         "goblet_cavity",
+        "mug",
         "skirt",
         "tshirt-b",
         "tshirt-b2",
@@ -727,6 +733,58 @@
       }
     },
     {
+      "id": "mug",
+      "title": "一体式马克杯",
+      "steps": 55,
+      "chapters": 5,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "modifier_stack": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ],
+        "self_intersection": [
+          "lesson"
+        ],
+        "selection": [
+          "step"
+        ]
+      },
+      "missing": [
+        "symmetry",
+        "profile",
+        "ray_section",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "modifier_stack",
+          "placement",
+          "self_intersection",
+          "topology"
+        ],
+        "step": [
+          "selection"
+        ],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
       "id": "nightstand",
       "title": "双抽床头柜",
       "steps": 48,
@@ -1068,7 +1126,7 @@
     }
   ],
   "summary": {
-    "courses": 17,
+    "courses": 18,
     "semantics": 15,
     "shared_semantics": [
       "envelope",
@@ -1116,6 +1174,7 @@
         "goblet",
         "goblet_cavity",
         "lamp",
+        "mug",
         "shelf",
         "tshirt-b",
         "tshirt-b2",
@@ -1128,6 +1187,7 @@
         "cup",
         "goblet",
         "goblet_cavity",
+        "mug",
         "skirt",
         "tshirt-b",
         "tshirt-b2",
@@ -1149,8 +1209,8 @@
       ]
     },
     "layer_coverage": {
-      "lesson": 12,
-      "step": 10,
+      "lesson": 13,
+      "step": 11,
       "judgment": 2,
       "structure": 3,
       "vessel": 2
