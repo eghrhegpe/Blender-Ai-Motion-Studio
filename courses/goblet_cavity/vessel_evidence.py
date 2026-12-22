@@ -7,9 +7,13 @@ generators; the shared validation logic lives in vessel_evidence_core.py.
 """
 import argparse
 import json
+import sys
 from pathlib import Path
 
-from vessel_evidence_core import validate_vessel
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from engine.vessel_evidence_core import validate_vessel  # noqa: E402
 
 CONTRACT = {
     "rays": {

@@ -1,13 +1,15 @@
-"""Blender probe: measure the evaluated final model of the goblet lesson.
+"""Blender probe: measure the evaluated final model of the goblet FILL lesson.
 
 Open the built model.blend and run with Blender:
 
     blender -b courses/goblet/output/goblet/model.blend --python-exit-code 1 \
         --python courses/goblet/vessel_probe.py -- /tmp/goblet-probe.json
 
-Prints one JSON document between ===VESSEL_PROBE=== markers (and also writes it
-to the optional output path). The probe measures geometry intent, not just mesh
-validity: a closed manifold can still be an open tube that cannot hold water.
+The formal 35-step FILL lesson is a thin shell produced by SUBSURF + SOLIDIFY.
+Its geometry is measured with the same shared ``engine.vessel_geometry`` ruler
+as the cavity baseline: top-ray seed + connected flood partition, face-centre /
+normal-ray / exact triangle-triangle wall distances, single-loop mouth cap and
+mesh volume, plus multi-resolution independent vertical-ray integration.
 """
 import json
 import math
@@ -18,6 +20,12 @@ import bmesh
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from engine import geometry_structure as gs  # noqa: E402
+from engine import vessel_geometry as vg  # noqa: E402
 
 
 def evaluated_object():
@@ -42,16 +50,20 @@ def evaluated_object():
 
 
 def topology(bm):
-    boundary = sum(1 for e in bm.edges if len(e.link_faces) == 1)
+    coords = [tuple(v.co) for v in bm.verts]
+    faces = [tuple(v.index for v in f.verts) for f in bm.faces]
+    t = gs.surface_topology(len(coords), faces)
+    boundary = t["boundary_edges"]
     nonmanifold = sum(1 for e in bm.edges if len(e.link_faces) != 2)
     wire = sum(1 for e in bm.edges if len(e.link_faces) == 0)
-    v, e, f = len(bm.verts), len(bm.edges), len(bm.faces)
-    chi = v - e + f
-    closed = boundary == 0 and nonmanifold == 0
-    genus = (2 - chi) // 2 if closed and (2 - chi) % 2 == 0 else None
-    return {"vertices": v, "edges": e, "faces": f, "euler": chi,
-            "boundary_edges": boundary, "nonmanifold_edges": nonmanifold,
-            "wire_edges": wire, "closed": closed, "genus": genus}
+    closed = t["closed"]
+    oriented = t["orientation_consistent"] if closed else False
+    genus = t["genus"] if (closed and t["connected_components"] == 1 and oriented) else None
+    return {"vertices": t["vertices"], "edges": t["edges"], "faces": t["faces"],
+            "euler": t["euler"], "boundary_edges": boundary,
+            "nonmanifold_edges": nonmanifold, "wire_edges": wire,
+            "connected_components": t["connected_components"],
+            "orientation_consistent": oriented, "closed": closed, "genus": genus}
 
 
 def control_rings(obj):
@@ -73,56 +85,6 @@ def control_rings(obj):
         rings.append({"z": round(z, 4), "r_min": round(min(rs), 4),
                       "r_max": round(max(rs), 4), "vertices": len(group)})
     return rings
-
-
-def wall_and_cavity(bm, inner_faces):
-    """Minimum inner-to-outer surface distance and exact cavity volume."""
-    bm.verts.index_update()
-    bm.faces.index_update()
-    inner_set = set(inner_faces)
-    outer_faces = [f.index for f in bm.faces if f.index not in inner_set]
-    verts = [v.co.copy() for v in bm.verts]
-
-    # Minimum distance from inner surface face centers to the outer surface.
-    outer_polys = [[v.index for v in bm.faces[i].verts] for i in outer_faces]
-    outer_tree = BVHTree.FromPolygons(verts, outer_polys, all_triangles=False)
-    best = None
-    for i in inner_faces:
-        p = bm.faces[i].calc_center_median()
-        loc, _n, _i, d = outer_tree.find_nearest(p)
-        if d is not None and (best is None or d < best[0]):
-            best = (d, tuple(p), tuple(loc))
-    min_wall = None if best is None else {
-        "distance": round(best[0], 5),
-        "inner_point": [round(x, 4) for x in best[1]],
-        "outer_point": [round(x, 4) for x in best[2]]}
-
-    # Exact cavity volume: inner faces + cap over their boundary loop at the mouth.
-    cav = bmesh.new()
-    vmap = {}
-    for i in inner_faces:
-        face = bm.faces[i]
-        nv = []
-        for v in face.verts:
-            if v.index not in vmap:
-                vmap[v.index] = cav.verts.new(v.co.copy())
-            nv.append(vmap[v.index])
-        try:
-            cav.faces.new(nv)
-        except ValueError:
-            pass
-    boundary = [e for e in cav.edges if len(e.link_faces) == 1]
-    if boundary:
-        bmesh.ops.holes_fill(cav, edges=boundary)
-    cav.normal_update()
-    volume = abs(cav.calc_volume(signed=True))
-    cav.free()
-    max_r = max((math.hypot(v.co.x, v.co.y) for v in bm.verts if v.index in
-                 {v.index for f in inner_faces for v in bm.faces[f].verts}), default=0.0)
-    cavity = {"volume_m3": round(volume, 4), "liters": round(volume * 1000, 1),
-              "method": "inner-faces + mouth cap volume", "max_radius_projected": round(max_r, 4)}
-    return {"inner_faces": len(inner_faces), "outer_faces": len(outer_faces),
-            "min_wall": min_wall}, cavity
 
 
 def self_intersections(bm):
@@ -169,21 +131,6 @@ def bottom_profile(bvh, radii):
     return profile
 
 
-def wall_thickness(bvh, heights):
-    table = []
-    for z in heights:
-        outer = hit(bvh, (1.5, 0, z), (-1, 0, 0))
-        if outer is None:
-            table.append({"z": z, "outer_r": None, "inner_r": None, "thickness": None})
-            continue
-        inner = hit(bvh, (outer[0] - 1e-4, 0, z), (-1, 0, 0))
-        ir = None if inner is None or inner[0] <= 0 else inner[0]
-        table.append({"z": z, "outer_r": round(outer[0], 5),
-                      "inner_r": None if ir is None else round(ir, 5),
-                      "thickness": None if ir is None else round(outer[0] - ir, 5)})
-    return table
-
-
 def main():
     obj, bm = evaluated_object()
     bm.verts.ensure_lookup_table()
@@ -191,15 +138,38 @@ def main():
     bm.faces.ensure_lookup_table()
     bvh = BVHTree.FromBMesh(bm, epsilon=0.0)
     coords = [tuple(v.co) for v in bm.verts]
-    zs = [c[2] for c in coords]
+    faces = [[v.index for v in f.verts] for f in bm.faces]
     rs = [math.hypot(c[0], c[1]) for c in coords]
+    zs = [c[2] for c in coords]
     zmin, zmax, rmax = min(zs), max(zs), max(rs)
+    height = zmax - zmin
 
     topo = topology(bm)
     nself, self_sample = self_intersections(bm)
-    ray_hits = rays(bvh, zmax)
 
-    # Contact region: lowest vertices within a vertical tolerance.
+    # Rays: preserve the formal lesson contract keys plus normalised probes.
+    ztop = zmax + height + 0.5
+    ray_hits = {
+        "top_center": hit(bvh, (0, 0, ztop), (0, 0, -1)),
+        "bottom_center": hit(bvh, (0, 0, zmin - 0.5), (0, 0, 1)),
+        "top_r0.30": hit(bvh, (0.30, 0, ztop), (0, 0, -1)),
+        "bottom_r0.30": hit(bvh, (0.30, 0, zmin - 0.5), (0, 0, 1)),
+        "top_r0.05": hit(bvh, (0.05, 0, ztop), (0, 0, -1)),
+        "top_nx0.30": hit(bvh, (-0.30, 0, ztop), (0, 0, -1)),
+        "top_ny0.30": hit(bvh, (0, -0.30, ztop), (0, 0, -1)),
+    }
+    clean = lambda v: (None if v is None else
+                       {"x": round(v[0], 5), "y": round(v[1], 5), "z": round(v[2], 5)})
+    ray_hits = {k: clean(v) for k, v in ray_hits.items()}
+    rays_norm = {}
+    for pct in (0.10, 0.25, 0.50):
+        r = pct * rmax
+        rays_norm[f"top_r{int(pct * 100)}pct"] = clean(hit(bvh, (r, 0, ztop), (0, 0, -1)))
+        rays_norm[f"bottom_r{int(pct * 100)}pct"] = clean(hit(bvh, (r, 0, zmin - 0.5), (0, 0, 1)))
+    r = 0.50 * rmax
+    rays_norm["top_nx50pct"] = clean(hit(bvh, (-r, 0, ztop), (0, 0, -1)))
+    rays_norm["top_ny50pct"] = clean(hit(bvh, (0, -r, ztop), (0, 0, -1)))
+
     contact = {}
     for tol in (0.0005, 0.001, 0.002, 0.003, 0.005, 0.01, 0.015):
         chosen = [(r, z) for r, z in zip(rs, zs) if z <= zmin + tol]
@@ -207,7 +177,11 @@ def main():
             "vertices": len(chosen),
             "max_r": round(max((r for r, _ in chosen), default=0.0), 4),
             "max_z": round(max((z for _, z in chosen), default=0.0), 5)}
-    profile = bottom_profile(bvh, [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.42, 0.44, 0.46, 0.48, 0.5])
+    radii = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.42, 0.44,
+             0.46, 0.48, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9,
+             0.95, 1.0]
+    radii = sorted({round(r, 4) for r in radii if r <= rmax + 1e-6})
+    profile = bottom_profile(bvh, radii)
     zc = profile[0]["z"]
     flat = {}
     for tol in (0.001, 0.002, 0.005, 0.01, 0.015):
@@ -222,33 +196,87 @@ def main():
     else:
         stem_waist = {"min_r": None, "at_z": None, "ratio_to_max_r": None}
 
-    rim_zs = [z for z in zs if z >= zmax - 0.005]
+    # Unified geometry partition: seed at the top-centre hit, flood the interior.
+    seed_face = None
+    if ray_hits.get("top_center") is not None:
+        # Re-cast via the shared triangulated BVH so face ids match its triangulation.
+        tris, owner = vg.triangulate(coords, faces)
+        from engine import geometry_math as gm
+        sh = gm.TriangleBVH(tris).ray_cast((0.0, 0.0, ztop), (0.0, 0.0, -1.0), 1e12)
+        if sh is not None:
+            seed_face = owner[sh[2]]
+    part = vg.classify_vessel(coords, faces, mouth_dir=(0.0, 0.0, 1.0),
+                              ray_origin=(0.0, 0.0, ztop), seed_face=seed_face)
+    inner_ids = sorted(part["inner"])
+    outer_ids = sorted(part["outer"])
+    rim_ids = sorted(part["rim"])
+    inner_comps = vg.subset_components(faces, inner_ids) if inner_ids else []
+    outer_comps = vg.subset_components(faces, outer_ids) if outer_ids else []
+    rim_comps = vg.subset_components(faces, rim_ids) if rim_ids else []
+    loop_info = vg.boundary_loop_info(coords, faces, inner_ids) if inner_ids else {
+        "boundary_edges": 0, "loops": [], "loop_count": 0, "all_closed": True}
+
+    wall = {"inner_faces": len(inner_ids), "outer_faces": len(outer_ids),
+            "face_center_nearest": None, "normal_ray": None, "true_min": None}
+    cavity = {"volume_m3": None, "liters": None, "pre_cap": {"faces": 0},
+              "post_cap": {"closed": False}, "crosscheck_grid": {}, "multi_resolution": []}
+    if inner_ids and outer_ids:
+        wall = vg.wall_metrics(coords, faces, inner_ids, outer_ids)
+        cavity = vg.cavity_metrics(coords, faces, inner_ids,
+                                   grid_sizes=(32, 64, 96, 192), primary_grid=96)
+    wall["radial_distribution"] = []
+    if cavity.get("volume_m3") and ray_hits.get("top_center"):
+        floor_z = ray_hits["top_center"]["z"]
+        zlist = [floor_z + (zmax - floor_z) * f for f in (0.15, 0.30, 0.45, 0.60, 0.75, 0.88)]
+        wall["radial_distribution"] = vg.radial_wall_rows(
+            coords, faces, inner_ids, outer_ids, zlist, x_start=3.0)
+    wall["radial_wall_at_heights"] = vg.radial_wall_rows(
+        coords, faces, inner_ids, outer_ids, [1.15, 1.30, 1.45, 1.60, 1.75, 1.85], x_start=3.0)
+    inner_zs = [math.fsum(coords[v][2] for v in faces[i]) / len(faces[i]) for i in inner_ids]
+    outer_zs = [math.fsum(coords[v][2] for v in faces[i]) / len(faces[i]) for i in outer_ids]
+    wall["classification"] = {
+        "inner_faces": len(inner_ids), "outer_faces": len(outer_ids),
+        "rim_faces": len(rim_ids), "inner_components": len(inner_comps),
+        "outer_components": len(outer_comps), "rim_components": len(rim_comps),
+        "inner_min_z": None if not inner_zs else round(min(inner_zs), 4),
+        "inner_max_z": None if not inner_zs else round(max(inner_zs), 4),
+        "outer_min_z": None if not outer_zs else round(min(outer_zs), 4),
+        "outer_max_z": None if not outer_zs else round(max(outer_zs), 4),
+        "boundary_loops": loop_info["loop_count"],
+        "boundary_loop_detail": loop_info["loops"],
+        "boundary_edges": loop_info["boundary_edges"],
+        "floor_face": part.get("floor_index"),
+        "reason": part.get("reason"),
+        "rim_band_m": part.get("rim_band_m"),
+        "method": part.get("method"),
+    }
+
+    # Control cage rings: keep z-level groups for the formal contract; also run
+    # the shared topological ring extractor for cross-course loop evidence.
     rings = control_rings(obj)
-    inner_faces = []
-    zmax = max(v.co.z for v in bm.verts)
-    for f in bm.faces:
-        c = f.calc_center_median()
-        n = f.normal
-        r = math.hypot(c.x, c.y)
-        radial = Vector((c.x / r, c.y / r, 0.0)) if r > 1e-6 else Vector((0.0, 0.0, 0.0))
-        if (n.dot(radial) < -0.15 or
-                (n.z > 0.5 and n.dot(radial) <= 0.05 and c.z < zmax - 0.03)):
-            inner_faces.append(f.index)
-    wall, cavity = wall_and_cavity(bm, inner_faces)
+    mw = obj.matrix_world
+    cage_verts = [tuple(mw @ v.co) for v in obj.data.vertices]
+    cage_edges = [tuple(e.vertices) for e in obj.data.edges]
+    loops_info = vg.control_cage_loops(cage_verts, cage_edges)
+
     evidence = {
         "object": "高脚花器",
+        "schema": 2,
+        "measurement_engine": "engine.vessel_geometry",
+        "control_loops": loops_info,
         "control_rings": rings,
         "wall": wall,
         "cavity": cavity,
         "evaluated": topo,
         "self_intersections": {"pairs": nself, "sample_face_centers": self_sample},
         "rays": ray_hits,
+        "rays_normalized": rays_norm,
         "bounds": {"z_min": round(zmin, 5), "z_max": round(zmax, 5), "max_radius": round(rmax, 5)},
         "contact": {"lowest_vertex_z": round(zmin, 5), "vertex_bands": contact,
                     "bottom_profile": profile, "flat_contact_radius": flat},
-        "wall_thickness": wall_thickness(bvh, [1.15, 1.30, 1.45, 1.60, 1.75, 1.85]),
+        "wall_thickness": wall["radial_wall_at_heights"],
         "stem_waist": stem_waist,
-        "rim_top_band_vertices": len(rim_zs),
+        "rim_top_band_vertices": len([z for z in zs if z >= zmax - 0.005]),
     }
     bm.free()
     text = json.dumps(evidence, ensure_ascii=False, indent=1)

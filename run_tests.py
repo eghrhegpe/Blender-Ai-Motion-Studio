@@ -49,6 +49,8 @@ GATES = (
                     "tests.test_render_feed", "tests.test_course_lock", "tests.test_geometry_pool",
                     "tests.test_snapshot_rows", "tests.test_cage_motion", "tests.test_cage_surface",
                     "tests.test_intent_mutations", "tests.test_native_calibration",
+                    "tests.test_geometry_math", "tests.test_geometry_structure",
+                    "tests.test_vessel_geometry",
                     "tests.test_repo_layout", "tests.test_bench_viewer",
                     "tests.test_bench_viewer_geometry"]),
     ("test_edits.py", [sys.executable, "tests/test_edits.py"]),

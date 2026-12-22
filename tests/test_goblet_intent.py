@@ -37,14 +37,24 @@ def probe(args, lesson_path, evidence_path, package):
 
 
 def assert_fill_summary(accepted):
-    assert accepted["closed"] and accepted["genus"] == 0 and accepted["euler"] == 2
+    assert accepted["schema"] == 2
+    assert accepted["closed"] and accepted["connected_components"] == 1
+    assert accepted["orientation_consistent"] and accepted["genus"] == 0 and accepted["euler"] == 2
     assert accepted["self_intersections"] == 0
-    assert 0.005 <= accepted["inner_floor_z"] <= 0.04
+    assert 0.005 <= accepted["inner_floor_z"] <= 0.045
     assert -0.005 <= accepted["underside_z"] <= 0.005
     assert accepted["cavity_depth"] > 1.80
     assert 0.70 <= accepted["cavity_volume_m3"] <= 1.05
-    assert 0.010 <= accepted["min_wall_thickness_m"] <= 0.030
-    assert accepted["control_rings"] >= 12
+    assert accepted["cavity_boundary_loops"] == 1 and accepted["cavity_cap_faces"] == 1
+    assert accepted["cavity_crosscheck_rel_diff"] <= 0.02
+    # Same schema-2 ruler as cavity: exact tri-tri is the binding minimum wall.
+    assert 0.008 <= accepted["wall_true_min_m"] <= 0.020
+    assert accepted["wall_true_min_m"] <= accepted["wall_face_center_nearest_m"]
+    assert 0.010 <= accepted["wall_face_center_nearest_m"] <= 0.020
+    assert 0.010 <= accepted["wall_normal_ray_min_m"] <= 0.020
+    assert 0.015 <= accepted["wall_normal_ray_median_m"] <= 0.025
+    assert accepted["control_loops"] >= 13
+    assert accepted["control_loop_order_is_path"] is True
     assert len(accepted["control_profile"]) == 8
     assert accepted["stem_waist_ratio"] <= 0.20
     assert 0.40 <= accepted["foot_flat_radius_15mm"] <= 0.50

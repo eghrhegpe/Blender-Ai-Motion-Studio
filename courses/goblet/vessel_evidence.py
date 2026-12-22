@@ -1,147 +1,74 @@
-"""Validate the thin-shell FILL goblet probe JSON against its geometry intent.
+"""Validate the formal 35-step FILL goblet probe JSON against its geometry intent.
 
     python courses/goblet/vessel_evidence.py /tmp/goblet-fill-probe.json
 
-The formal 35-step lesson makes a single-wall profile, closes its bottom boundary
-with FILL, then uses SUBSURF -> SOLIDIFY for a uniform ~20 mm shell.  A closed
-manifold alone is not enough: the mouth must stay open to the floor and the foot
-must rest on z=0.
+The formal FILL shell (single-wall profile -> FILL bottom -> SUBSURF -> SOLIDIFY)
+is now measured and validated with the same shared schema-2 ruler as the cavity
+baseline (engine.vessel_geometry + engine.vessel_evidence_core).  Course-specific
+design intent lives in CONTRACT: 8 semantic rings, foot flatness, stem waist and
+the designed cavity range.
 """
 import argparse
 import json
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from engine.vessel_evidence_core import validate_vessel  # noqa: E402
+
+CONTRACT = {
+    "rays": {
+        "inner_floor_z": (0.005, 0.045),
+        "underside_z": (-0.005, 0.005),
+        "top_bottom_min_gap_m": 0.012,
+        "cavity_depth_min_m": 1.80,
+        "top_norm_max_rise_m": 0.90,
+        "top_norm_mode": "presence",
+        "bottom_norm_z_slack_m": 0.02,
+    },
+    "wall": {
+        "face_center_m": (0.010, 0.020),
+        "normal_ray_min_m": (0.010, 0.020),
+        "normal_ray_median_m": (0.015, 0.025),
+        "true_min_m": (0.008, 0.020),
+        "radial_distribution_m": (0.015, 0.035),
+        "radial_min_rows": 4,
+    },
+    "cavity": {
+        "volume_m3": (0.70, 1.05),
+        "boundary_loops": 1,
+        "boundary_edges_min": 32,
+        "cap_faces": 1,
+        "crosscheck_rel_diff_max": 0.02,
+        "inner_min_z_m": (0.01, 0.045),
+    },
+    "loops": {
+        "count_min": 13,
+        "graph_is_path": True,
+        "angular_uniform": True,
+        "radial_rel_std_max": 0.02,
+        "semantic": [
+            {"label": "底面", "z": 0.02, "r": 0.55, "tol_z": 0.015, "tol_r": 0.015},
+            {"label": "杯脚肩部", "z": 0.13, "r": 0.37, "tol_z": 0.015, "tol_r": 0.015},
+            {"label": "梗底", "z": 0.26, "r": 0.095, "tol_z": 0.015, "tol_r": 0.015},
+            {"label": "梗中收腰", "z": 0.41, "r": 0.085, "tol_z": 0.015, "tol_r": 0.015},
+            {"label": "梗顶", "z": 0.68, "r": 0.115, "tol_z": 0.015, "tol_r": 0.015},
+            {"label": "下腹", "z": 1.06, "r": 0.40, "tol_z": 0.015, "tol_r": 0.015},
+            {"label": "最大杯腹", "z": 1.28, "r": 0.589, "tol_z": 0.015, "tol_r": 0.015},
+            {"label": "杯口", "z": 1.86, "r": 0.52, "tol_z": 0.015, "tol_r": 0.015},
+        ],
+    },
+    "stem_waist": {"r_m": (0.085, 0.10), "ratio_max": 0.20, "z_m": (0.25, 0.75)},
+    "foot": {"flat_15mm_min_m": 0.40, "flat_2mm_max_m": 0.06,
+             "flat_5mm_max_m": 0.20, "flat_1mm_max_m": 0.06},
+    "overall": {"height_m": (1.82, 1.91), "max_radius_m": (0.56, 0.61)},
+}
 
 
 def check(evidence):
-    topo = evidence["evaluated"]
-    if topo["boundary_edges"] or topo["nonmanifold_edges"] or not topo["closed"]:
-        raise ValueError(
-            f"evaluated mesh is not closed: boundary={topo['boundary_edges']} "
-            f"nonmanifold={topo['nonmanifold_edges']}")
-    if topo["euler"] != 2 or topo["genus"] != 0:
-        raise ValueError(
-            f"evaluated mesh has euler={topo['euler']} genus={topo['genus']}; "
-            "the FILL + SOLIDIFY shell must be a closed genus-0 vessel")
-    if evidence["self_intersections"]["pairs"]:
-        raise ValueError(
-            f"evaluated mesh self-intersects in {evidence['self_intersections']['pairs']} face pairs")
-
-    rays = evidence["rays"]
-    bounds = evidence["bounds"]
-    zmin, zmax = bounds["z_min"], bounds["z_max"]
-    top = rays.get("top_center")
-    bottom = rays.get("bottom_center")
-    if top is None:
-        raise ValueError("top-center ray passed through the vessel: bottom FILL is missing or open")
-    if bottom is None:
-        raise ValueError("bottom-center ray passed through the vessel: the foot is open")
-    if top["z"] > zmax - 1.0:
-        raise ValueError(
-            f"top-center ray hit z={top['z']:.4f} (mouth/rim cap) instead of a deep inner floor")
-    if not 0.005 <= top["z"] <= 0.05:
-        raise ValueError(f"inner floor at z={top['z']:.4f} is outside the designed deep cavity")
-    if bottom["z"] > 0.005 or bottom["z"] < -0.005:
-        raise ValueError(f"foot underside at z={bottom['z']:.4f} does not rest on the ground")
-    if top["z"] - bottom["z"] < 0.012:
-        raise ValueError(
-            f"bottom shell is too thin: inner floor z={top['z']:.4f}, underside z={bottom['z']:.4f}")
-    for key in ("top_r0.30", "top_nx0.30", "top_ny0.30", "top_r0.05"):
-        if rays.get(key) is None:
-            raise ValueError(f"interior downward ray {key} did not hit the bowl: {rays.get(key)}")
-
-    radial = evidence["wall_thickness"]
-    for row in radial:
-        t = row["thickness"]
-        if t is None:
-            raise ValueError(f"no closed wall found at z={row['z']}: {row}")
-        if not 0.015 <= t <= 0.032:
-            raise ValueError(f"wall thickness at z={row['z']} is {t:.4f} m, outside 15-32 mm")
-    wall = evidence.get("wall") or {}
-    min_wall = wall.get("min_wall")
-    if not min_wall:
-        raise ValueError("probe did not classify inner and outer surfaces for wall thickness")
-    if not 0.010 <= min_wall["distance"] <= 0.030:
-        raise ValueError(
-            f"minimum inner-to-outer wall thickness is {min_wall['distance']:.4f} m; "
-            "outside 10-30 mm for the 20 mm shell")
-
-    waist = evidence["stem_waist"]
-    if not 0.05 <= waist["min_r"] <= 0.11 or waist["ratio_to_max_r"] > 0.20:
-        raise ValueError(
-            f"stem waist r={waist['min_r']:.4f} (ratio {waist['ratio_to_max_r']:.3f}) "
-            "is outside the designed pinch")
-
-    contact = evidence["contact"]
-    flat = contact["flat_contact_radius"]
-    if any(flat.get(k) is None for k in ("15mm", "10mm", "5mm", "2mm", "1mm")):
-        raise ValueError(f"foot underside has no measurable contact surface (open bottom): {flat}")
-    if flat["15mm"] < 0.40:
-        raise ValueError(f"foot is not approximately flat: 15 mm tolerance only reaches r={flat['15mm']}")
-    if flat["1mm"] > 0.05:
-        raise ValueError(f"foot unexpectedly flat at 1 mm: r={flat['1mm']}")
-    sag_mm = (contact["vertex_bands"]["15mm"]["max_z"] - contact["lowest_vertex_z"]) * 1000
-    if sag_mm > 15:
-        raise ValueError(f"foot underside sags {sag_mm:.2f} mm across the contact band")
-    if not 1.82 <= zmax <= 1.91 or not 0.56 <= bounds["max_radius"] <= 0.61:
-        raise ValueError(
-            f"overall proportions changed: height={zmax:.4f} max_radius={bounds['max_radius']:.4f}")
-
-    rings = evidence.get("control_rings") or []
-    if len(rings) < 12:
-        raise ValueError(f"control cage is missing rings: found {len(rings)}")
-    ring_z = [r["z"] for r in rings]
-    if any(b <= a for a, b in zip(ring_z, ring_z[1:])):
-        raise ValueError(f"control ring heights are not strictly increasing: {ring_z}")
-    semantic_rings = (
-        ("底面", 0.02, 0.55), ("杯脚肩部", 0.13, 0.37),
-        ("梗底", 0.26, 0.095), ("梗中收腰", 0.41, 0.085), ("梗顶", 0.68, 0.115),
-        ("下腹", 1.06, 0.40), ("最大杯腹", 1.28, 0.589), ("杯口", 1.86, 0.52),
-    )
-    matched = {}
-    profile_z = []
-    for label, z, r in semantic_rings:
-        found = [q for q in rings if abs(q["z"] - z) <= 0.015 and abs(q["r_max"] - r) <= 0.015]
-        if not found:
-            raise ValueError(f"control ring for {label} (z≈{z}, r≈{r}) is missing or moved: {rings}")
-        matched[label] = {"z": found[0]["z"], "r": found[0]["r_max"]}
-        profile_z.append(found[0]["z"])
-    if any(b <= a for a, b in zip(profile_z, profile_z[1:])):
-        raise ValueError(f"outer profile heights are not monotonic: {profile_z}")
-    rim_ring = rings[-1]
-    if abs(rim_ring["z"] - 1.86) > 0.015 or abs(rim_ring["r_max"] - 0.52) > 0.015:
-        raise ValueError(f"rim control ring is outside the designed mouth: {rim_ring}")
-
-    cavity = evidence.get("cavity") or {}
-    volume = cavity.get("volume_m3")
-    if volume is None or not 0.70 <= volume <= 1.05:
-        raise ValueError(f"cavity volume {volume} m³ is outside the designed 700–1050 L vessel")
-    depth = round(zmax - top["z"], 4)
-    if depth < 1.80:
-        raise ValueError(f"cavity depth {depth} m is shallower than the designed 1.80 m")
-    return {
-        "closed": True,
-        "euler": topo["euler"],
-        "genus": topo["genus"],
-        "self_intersections": 0,
-        "inner_floor_z": top["z"],
-        "underside_z": bottom["z"],
-        "cavity_depth": depth,
-        "cavity_volume_m3": volume,
-        "cavity_liters": cavity.get("liters"),
-        "min_wall_thickness_m": min_wall["distance"],
-        "min_wall_where": {"inner": min_wall["inner_point"], "outer": min_wall["outer_point"]},
-        "wall_thickness_radial_m": {str(r["z"]): r["thickness"] for r in radial},
-        "control_rings": len(rings),
-        "control_profile": matched,
-        "stem_waist_r": waist["min_r"],
-        "stem_waist_ratio": waist["ratio_to_max_r"],
-        "foot_flat_radius_15mm": flat["15mm"],
-        "foot_flat_radius_10mm": flat["10mm"],
-        "foot_flat_radius_5mm": flat["5mm"],
-        "foot_flat_radius_2mm": flat["2mm"],
-        "foot_height_sag_mm": round(sag_mm, 2),
-        "overall_m": {"height": zmax, "max_radius": bounds["max_radius"]},
-    }
+    return validate_vessel(evidence, CONTRACT, "goblet_fill")
 
 
 def main():
