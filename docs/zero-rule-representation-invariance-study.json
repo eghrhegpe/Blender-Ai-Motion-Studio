@@ -49,8 +49,8 @@
     "l2_changed_this_round": false
   },
   "tested_code_sha256": {
-    "engine/zero_rule_representation_invariance.py": "e82f2a2d14b9aac38ae686cd4d38dd89ce347943ef6633572650f70ab035f92e",
-    "engine/zero_rule_geometry_evidence.py": "d5d0b17e2bd9a66096e3ed2189e25cf1388835a7d06db9117884b765352c3b14",
+    "engine/zero_rule_representation_invariance.py": "5a131bfe3daea9912c1694af5840964ce50b15a419d0afad4c0008fda0a8f5bd",
+    "engine/zero_rule_geometry_evidence.py": "9a1e4cdd3a6a1745d2c30f45899c125c73aee332c73dfd9fa93a4ad8a098d922",
     "engine/zero_rule_structure_stability.py": "5955a27af27f6d1ea7caa6caa081584038813aa9166b59d96287b1e9f5e3a931",
     "engine/zero_rule_structure_components.py": "6abd5ea3aed89e888bf006745d06b010c1d790c66c939d00586a8d89fd8d884b",
     "scripts/zero_rule_representation_invariance_study.py": "db2a55d69f6d950d115d36fbaa898594f1d7682c0cb09b17d0ad65cac1bb8541",
@@ -2771,5 +2771,5 @@
     "models_with_any_canonical_eigen_tie": 2,
     "models_with_any_canonical_sign_weak": 3
   },
-  "hash_note": "round18 refresh: added opt-in grid_supersample (default 1 keeps prior sampling behavior; existing tests pass)"
+  "hash_note": "round18 refresh: added opt-in grid_supersample (default 1 keeps prior sampling behavior; existing tests pass); round19 refresh: added opt-in role_margin default 0; default behavior unchanged and tests pass"
 }

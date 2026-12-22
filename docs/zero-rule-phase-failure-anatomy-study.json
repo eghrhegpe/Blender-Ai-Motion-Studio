@@ -1,0 +1,1520 @@
+{
+  "schema": 1,
+  "purpose": "round-19 grid-phase failure anatomy and near-threshold role-margin uncertainty audit",
+  "training": false,
+  "mode": "shadow",
+  "blocking": false,
+  "production_integration": false,
+  "model_discovery": {
+    "mode": "auto",
+    "export_roots": [
+      "/tmp/zero_rule_exports"
+    ],
+    "all_exported_cohorts": {
+      "known_courses": [
+        "cup",
+        "goblet"
+      ],
+      "unseen_models": [
+        "cable-tray",
+        "dual-axis-lamp",
+        "folding-stand"
+      ]
+    }
+  },
+  "production_untouched": {
+    "shadow_imports_module": false,
+    "l2_imports_module": false,
+    "l2_changed_this_round": false
+  },
+  "tested_code_sha256": {
+    "engine/zero_rule_geometry_evidence.py": "9a1e4cdd3a6a1745d2c30f45899c125c73aee332c73dfd9fa93a4ad8a098d922",
+    "engine/zero_rule_representation_invariance.py": "5a131bfe3daea9912c1694af5840964ce50b15a419d0afad4c0008fda0a8f5bd",
+    "engine/zero_rule_mesh_expressions.py": "2bb36f5c4c160b81a431cbea08d00f764bcd190c8c7b09ac0c27f238b340f1d2",
+    "engine/zero_rule_multiscale_consensus.py": "a54b2b705a84776195e81516ff0000070b9bc1d99c89c3c62674b540bb9aa2e3",
+    "engine/zero_rule_structure_components.py": "6abd5ea3aed89e888bf006745d06b010c1d790c66c939d00586a8d89fd8d884b",
+    "engine/zero_rule_structure_stability.py": "5955a27af27f6d1ea7caa6caa081584038813aa9166b59d96287b1e9f5e3a931",
+    "scripts/zero_rule_phase_failure_anatomy_study.py": "c933964dd08c3b2e23469807fdebdd4f290d553e9075aca2453b375a5c712314",
+    "scripts/zero_rule_geometry_fixtures.py": "a5c0b61a1f5f0e1d91a3dfd6ad2902a35f513a820a2579cde666d0f7a3d0d74f",
+    "scripts/zero_rule_study_models.py": "a402c8ed786e16320663a1c97ca0ff11b4d5b8bf326d6d495e4861f91c7cf84d"
+  },
+  "forbidden_token_hits": [],
+  "method": {
+    "phase_pairs": "resolution 16/24 x phase 0.0/0.5, canonical frame",
+    "region_matching": "order-independent greedy nearest centroid within 2.5 grid steps",
+    "near_threshold_cutoff": 0.1,
+    "role_margin": "opt-in analyzer parameter; post-hoc frozen-region sweep overwrites near-threshold non-unresolved roles to unresolved with pre_margin_role recorded; confident-only S excludes unresolved"
+  },
+  "phase_anatomy": {
+    "rows": [
+      {
+        "model": "welded_table",
+        "group": "structured_fixtures",
+        "category": "table",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "grid_step": 0.130394,
+            "occupied_cells": [
+              867,
+              682
+            ],
+            "occupancy_delta_ratio": 0.2134,
+            "region_count": [
+              4,
+              4
+            ],
+            "region_count_delta": 0,
+            "role_hist_drift": 0.0,
+            "contact_edge_count": [
+              4,
+              4
+            ],
+            "contact_edge_delta": 0,
+            "component_count": [
+              4,
+              4
+            ],
+            "component_kind_drift": 0.0,
+            "matched_region_pairs": 4,
+            "unmatched_regions": [
+              0,
+              0
+            ],
+            "role_changed_pairs": 0,
+            "role_changed_near_threshold": 0,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.25,
+              "0.1": 0.375,
+              "0.15": 1.0
+            }
+          },
+          {
+            "resolution": 24,
+            "grid_step": 0.086929,
+            "occupied_cells": [
+              1994,
+              2087
+            ],
+            "occupancy_delta_ratio": 0.0446,
+            "region_count": [
+              4,
+              4
+            ],
+            "region_count_delta": 0,
+            "role_hist_drift": 0.0,
+            "contact_edge_count": [
+              4,
+              4
+            ],
+            "contact_edge_delta": 0,
+            "component_count": [
+              4,
+              4
+            ],
+            "component_kind_drift": 0.0,
+            "matched_region_pairs": 4,
+            "unmatched_regions": [
+              0,
+              0
+            ],
+            "role_changed_pairs": 0,
+            "role_changed_near_threshold": 0,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.125,
+              "0.1": 0.25,
+              "0.15": 0.75
+            }
+          }
+        ]
+      },
+      {
+        "model": "tilted_support",
+        "group": "structured_fixtures",
+        "category": "column_support",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "grid_step": 0.125668,
+            "occupied_cells": [
+              897,
+              951
+            ],
+            "occupancy_delta_ratio": 0.0568,
+            "region_count": [
+              5,
+              5
+            ],
+            "region_count_delta": 0,
+            "role_hist_drift": 0.8,
+            "contact_edge_count": [
+              4,
+              4
+            ],
+            "contact_edge_delta": 0,
+            "component_count": [
+              5,
+              5
+            ],
+            "component_kind_drift": 0.8,
+            "matched_region_pairs": 5,
+            "unmatched_regions": [
+              0,
+              0
+            ],
+            "role_changed_pairs": 5,
+            "role_changed_near_threshold": 3,
+            "role_changed_context_or_contact": 2,
+            "role_changed_details": [
+              {
+                "role_a": "support_column",
+                "role_b": "column",
+                "margin_a": 0.0,
+                "margin_b": 0.0101,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.49
+              },
+              {
+                "role_a": "bearing_surface",
+                "role_b": "unresolved",
+                "margin_a": 0.046,
+                "margin_b": 0.0092,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.5
+              },
+              {
+                "role_a": "support_column",
+                "role_b": "column",
+                "margin_a": 0.1111,
+                "margin_b": 0.0101,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.96
+              },
+              {
+                "role_a": "unresolved",
+                "role_b": "body",
+                "margin_a": 0.1111,
+                "margin_b": 0.1111,
+                "near_threshold": false,
+                "centroid_distance_steps": 1.13
+              },
+              {
+                "role_a": "unresolved",
+                "role_b": "body",
+                "margin_a": 0.1111,
+                "margin_b": 0.1111,
+                "near_threshold": false,
+                "centroid_distance_steps": 1.13
+              }
+            ],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.5,
+              "0.1": 0.5,
+              "0.15": 1.0
+            }
+          },
+          {
+            "resolution": 24,
+            "grid_step": 0.083779,
+            "occupied_cells": [
+              2535,
+              2245
+            ],
+            "occupancy_delta_ratio": 0.1144,
+            "region_count": [
+              11,
+              11
+            ],
+            "region_count_delta": 0,
+            "role_hist_drift": 0.3636,
+            "contact_edge_count": [
+              14,
+              14
+            ],
+            "contact_edge_delta": 0,
+            "component_count": [
+              5,
+              8
+            ],
+            "component_kind_drift": 0.1875,
+            "matched_region_pairs": 11,
+            "unmatched_regions": [
+              0,
+              0
+            ],
+            "role_changed_pairs": 5,
+            "role_changed_near_threshold": 4,
+            "role_changed_context_or_contact": 1,
+            "role_changed_details": [
+              {
+                "role_a": "body",
+                "role_b": "unresolved",
+                "margin_a": 0.1111,
+                "margin_b": 0.1667,
+                "near_threshold": false,
+                "centroid_distance_steps": 0.37
+              },
+              {
+                "role_a": "support_column",
+                "role_b": "body",
+                "margin_a": 0.1111,
+                "margin_b": 0.0909,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.5
+              },
+              {
+                "role_a": "support_column",
+                "role_b": "body",
+                "margin_a": 0.1111,
+                "margin_b": 0.0909,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.5
+              },
+              {
+                "role_a": "support_column",
+                "role_b": "unresolved",
+                "margin_a": 0.1111,
+                "margin_b": 0.0909,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.62
+              },
+              {
+                "role_a": "support_column",
+                "role_b": "body",
+                "margin_a": 0.1111,
+                "margin_b": 0.0909,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.71
+              }
+            ],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.0,
+              "0.1": 0.1818,
+              "0.15": 0.9091
+            }
+          }
+        ]
+      },
+      {
+        "model": "bracket_rib",
+        "group": "structured_fixtures",
+        "category": "reinforcement",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "grid_step": 0.150136,
+            "occupied_cells": [
+              593,
+              606
+            ],
+            "occupancy_delta_ratio": 0.0215,
+            "region_count": [
+              2,
+              3
+            ],
+            "region_count_delta": 1,
+            "role_hist_drift": 0.8333,
+            "contact_edge_count": [
+              1,
+              3
+            ],
+            "contact_edge_delta": 2,
+            "component_count": [
+              2,
+              3
+            ],
+            "component_kind_drift": 0.8333,
+            "matched_region_pairs": 2,
+            "unmatched_regions": [
+              0,
+              1
+            ],
+            "role_changed_pairs": 2,
+            "role_changed_near_threshold": 1,
+            "role_changed_context_or_contact": 1,
+            "role_changed_details": [
+              {
+                "role_a": "column",
+                "role_b": "mounted_column",
+                "margin_a": 0.1111,
+                "margin_b": 0.1111,
+                "near_threshold": false,
+                "centroid_distance_steps": 0.71
+              },
+              {
+                "role_a": "unresolved",
+                "role_b": "bearing_surface",
+                "margin_a": 0.25,
+                "margin_b": 0.0363,
+                "near_threshold": true,
+                "centroid_distance_steps": 1.98
+              }
+            ],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.2,
+              "0.1": 0.2,
+              "0.15": 0.8
+            }
+          },
+          {
+            "resolution": 24,
+            "grid_step": 0.100091,
+            "occupied_cells": [
+              1357,
+              1858
+            ],
+            "occupancy_delta_ratio": 0.2696,
+            "region_count": [
+              3,
+              3
+            ],
+            "region_count_delta": 0,
+            "role_hist_drift": 0.0,
+            "contact_edge_count": [
+              3,
+              3
+            ],
+            "contact_edge_delta": 0,
+            "component_count": [
+              3,
+              3
+            ],
+            "component_kind_drift": 0.0,
+            "matched_region_pairs": 3,
+            "unmatched_regions": [
+              0,
+              0
+            ],
+            "role_changed_pairs": 0,
+            "role_changed_near_threshold": 0,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.1667,
+              "0.1": 0.3333,
+              "0.15": 0.8333
+            }
+          }
+        ]
+      },
+      {
+        "model": "segmented_beam",
+        "group": "structured_fixtures",
+        "category": "split_beam",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "grid_step": 0.150135,
+            "occupied_cells": [
+              1064,
+              848
+            ],
+            "occupancy_delta_ratio": 0.203,
+            "region_count": [
+              4,
+              4
+            ],
+            "region_count_delta": 0,
+            "role_hist_drift": 0.0,
+            "contact_edge_count": [
+              4,
+              4
+            ],
+            "contact_edge_delta": 0,
+            "component_count": [
+              4,
+              4
+            ],
+            "component_kind_drift": 0.0,
+            "matched_region_pairs": 4,
+            "unmatched_regions": [
+              0,
+              0
+            ],
+            "role_changed_pairs": 0,
+            "role_changed_near_threshold": 0,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.25,
+              "0.1": 0.25,
+              "0.15": 1.0
+            }
+          },
+          {
+            "resolution": 24,
+            "grid_step": 0.10009,
+            "occupied_cells": [
+              2478,
+              2673
+            ],
+            "occupancy_delta_ratio": 0.073,
+            "region_count": [
+              4,
+              4
+            ],
+            "region_count_delta": 0,
+            "role_hist_drift": 0.0,
+            "contact_edge_count": [
+              4,
+              4
+            ],
+            "contact_edge_delta": 0,
+            "component_count": [
+              4,
+              4
+            ],
+            "component_kind_drift": 0.0,
+            "matched_region_pairs": 4,
+            "unmatched_regions": [
+              0,
+              0
+            ],
+            "role_changed_pairs": 0,
+            "role_changed_near_threshold": 0,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.25,
+              "0.1": 0.25,
+              "0.15": 0.875
+            }
+          }
+        ]
+      },
+      {
+        "model": "adjacent_decoration",
+        "group": "structured_fixtures",
+        "category": "decorations",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "grid_step": 0.164882,
+            "occupied_cells": [
+              496,
+              500
+            ],
+            "occupancy_delta_ratio": 0.008,
+            "region_count": [
+              6,
+              5
+            ],
+            "region_count_delta": -1,
+            "role_hist_drift": 0.75,
+            "contact_edge_count": [
+              6,
+              5
+            ],
+            "contact_edge_delta": 1,
+            "component_count": [
+              6,
+              5
+            ],
+            "component_kind_drift": 0.75,
+            "matched_region_pairs": 4,
+            "unmatched_regions": [
+              2,
+              1
+            ],
+            "role_changed_pairs": 3,
+            "role_changed_near_threshold": 1,
+            "role_changed_context_or_contact": 2,
+            "role_changed_details": [
+              {
+                "role_a": "column",
+                "role_b": "support_column",
+                "margin_a": 0.1112,
+                "margin_b": 0.1111,
+                "near_threshold": false,
+                "centroid_distance_steps": 0.5
+              },
+              {
+                "role_a": "column",
+                "role_b": "support_column",
+                "margin_a": 0.1112,
+                "margin_b": 0.1111,
+                "near_threshold": false,
+                "centroid_distance_steps": 0.5
+              },
+              {
+                "role_a": "unresolved",
+                "role_b": "bearing_surface",
+                "margin_a": 0.0417,
+                "margin_b": 0.038,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.9
+              }
+            ],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.2727,
+              "0.1": 0.4545,
+              "0.15": 0.8182
+            }
+          },
+          {
+            "resolution": 24,
+            "grid_step": 0.109921,
+            "occupied_cells": [
+              1120,
+              1486
+            ],
+            "occupancy_delta_ratio": 0.2463,
+            "region_count": [
+              5,
+              5
+            ],
+            "region_count_delta": 0,
+            "role_hist_drift": 0.0,
+            "contact_edge_count": [
+              5,
+              5
+            ],
+            "contact_edge_delta": 0,
+            "component_count": [
+              5,
+              5
+            ],
+            "component_kind_drift": 0.0,
+            "matched_region_pairs": 5,
+            "unmatched_regions": [
+              0,
+              0
+            ],
+            "role_changed_pairs": 0,
+            "role_changed_near_threshold": 0,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.4,
+              "0.1": 0.4,
+              "0.15": 0.6
+            }
+          }
+        ]
+      },
+      {
+        "model": "curved_arc",
+        "group": "structured_fixtures",
+        "category": "curved_strip",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "grid_step": 0.187502,
+            "occupied_cells": [
+              74,
+              80
+            ],
+            "occupancy_delta_ratio": 0.075,
+            "region_count": [
+              1,
+              1
+            ],
+            "region_count_delta": 0,
+            "role_hist_drift": 0.0,
+            "contact_edge_count": [
+              0,
+              0
+            ],
+            "contact_edge_delta": 0,
+            "component_count": [
+              1,
+              1
+            ],
+            "component_kind_drift": 0.0,
+            "matched_region_pairs": 1,
+            "unmatched_regions": [
+              0,
+              0
+            ],
+            "role_changed_pairs": 0,
+            "role_changed_near_threshold": 0,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 1.0,
+              "0.1": 1.0,
+              "0.15": 1.0
+            }
+          },
+          {
+            "resolution": 24,
+            "grid_step": 0.125001,
+            "occupied_cells": [
+              135,
+              216
+            ],
+            "occupancy_delta_ratio": 0.375,
+            "region_count": [
+              1,
+              1
+            ],
+            "region_count_delta": 0,
+            "role_hist_drift": 0.0,
+            "contact_edge_count": [
+              0,
+              0
+            ],
+            "contact_edge_delta": 0,
+            "component_count": [
+              1,
+              1
+            ],
+            "component_kind_drift": 0.0,
+            "matched_region_pairs": 1,
+            "unmatched_regions": [
+              0,
+              0
+            ],
+            "role_changed_pairs": 0,
+            "role_changed_near_threshold": 0,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.5,
+              "0.1": 1.0,
+              "0.15": 1.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "smooth_arc_sheet",
+        "group": "structured_fixtures",
+        "category": "smooth_ribbon",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "grid_step": 0.093778,
+            "occupied_cells": [
+              386,
+              410
+            ],
+            "occupancy_delta_ratio": 0.0585,
+            "region_count": [
+              2,
+              2
+            ],
+            "region_count_delta": 0,
+            "role_hist_drift": 0.5,
+            "contact_edge_count": [
+              1,
+              1
+            ],
+            "contact_edge_delta": 0,
+            "component_count": [
+              1,
+              2
+            ],
+            "component_kind_drift": 0.75,
+            "matched_region_pairs": 2,
+            "unmatched_regions": [
+              0,
+              0
+            ],
+            "role_changed_pairs": 1,
+            "role_changed_near_threshold": 1,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [
+              {
+                "role_a": "body",
+                "role_b": "unresolved",
+                "margin_a": 0.0186,
+                "margin_b": 0.0477,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.31
+              }
+            ],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.5,
+              "0.1": 0.5,
+              "0.15": 0.5
+            }
+          },
+          {
+            "resolution": 24,
+            "grid_step": 0.062518,
+            "occupied_cells": [
+              1023,
+              1073
+            ],
+            "occupancy_delta_ratio": 0.0466,
+            "region_count": [
+              2,
+              3
+            ],
+            "region_count_delta": 1,
+            "role_hist_drift": 0.1667,
+            "contact_edge_count": [
+              1,
+              2
+            ],
+            "contact_edge_delta": 1,
+            "component_count": [
+              2,
+              1
+            ],
+            "component_kind_drift": 0.75,
+            "matched_region_pairs": 2,
+            "unmatched_regions": [
+              0,
+              1
+            ],
+            "role_changed_pairs": 0,
+            "role_changed_near_threshold": 0,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.0,
+              "0.1": 0.0,
+              "0.15": 0.4
+            }
+          }
+        ]
+      },
+      {
+        "model": "cup",
+        "group": "known_courses",
+        "category": "vessel_shell",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "grid_step": 0.19625,
+            "occupied_cells": [
+              718,
+              770
+            ],
+            "occupancy_delta_ratio": 0.0675,
+            "region_count": [
+              5,
+              6
+            ],
+            "region_count_delta": 1,
+            "role_hist_drift": 0.25,
+            "contact_edge_count": [
+              5,
+              6
+            ],
+            "contact_edge_delta": 1,
+            "component_count": [
+              3,
+              4
+            ],
+            "component_kind_drift": 0.375,
+            "matched_region_pairs": 5,
+            "unmatched_regions": [
+              0,
+              1
+            ],
+            "role_changed_pairs": 1,
+            "role_changed_near_threshold": 1,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [
+              {
+                "role_a": "auxiliary_attachment",
+                "role_b": "reinforcement",
+                "margin_a": 0.1526,
+                "margin_b": 0.0744,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.7
+              }
+            ],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.1818,
+              "0.1": 0.2727,
+              "0.15": 0.6364
+            }
+          },
+          {
+            "resolution": 24,
+            "grid_step": 0.130833,
+            "occupied_cells": [
+              1805,
+              1987
+            ],
+            "occupancy_delta_ratio": 0.0916,
+            "region_count": [
+              8,
+              6
+            ],
+            "region_count_delta": -2,
+            "role_hist_drift": 0.125,
+            "contact_edge_count": [
+              8,
+              6
+            ],
+            "contact_edge_delta": 2,
+            "component_count": [
+              6,
+              3
+            ],
+            "component_kind_drift": 0.25,
+            "matched_region_pairs": 5,
+            "unmatched_regions": [
+              3,
+              1
+            ],
+            "role_changed_pairs": 0,
+            "role_changed_near_threshold": 0,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.0714,
+              "0.1": 0.2143,
+              "0.15": 0.5714
+            }
+          }
+        ]
+      },
+      {
+        "model": "goblet",
+        "group": "known_courses",
+        "category": "curved_vessel",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "grid_step": 0.116551,
+            "occupied_cells": [
+              567,
+              650
+            ],
+            "occupancy_delta_ratio": 0.1277,
+            "region_count": [
+              13,
+              11
+            ],
+            "region_count_delta": -2,
+            "role_hist_drift": 0.5385,
+            "contact_edge_count": [
+              12,
+              10
+            ],
+            "contact_edge_delta": 2,
+            "component_count": [
+              1,
+              3
+            ],
+            "component_kind_drift": 0.3333,
+            "matched_region_pairs": 10,
+            "unmatched_regions": [
+              3,
+              1
+            ],
+            "role_changed_pairs": 10,
+            "role_changed_near_threshold": 7,
+            "role_changed_context_or_contact": 3,
+            "role_changed_details": [
+              {
+                "role_a": "unresolved",
+                "role_b": "bearing_surface",
+                "margin_a": 0.0,
+                "margin_b": 0.0606,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.36
+              },
+              {
+                "role_a": "unresolved",
+                "role_b": "mounted_column",
+                "margin_a": 0.3182,
+                "margin_b": 0.1111,
+                "near_threshold": false,
+                "centroid_distance_steps": 0.61
+              },
+              {
+                "role_a": "body",
+                "role_b": "unresolved",
+                "margin_a": 0.1111,
+                "margin_b": 0.0909,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.71
+              },
+              {
+                "role_a": "unresolved",
+                "role_b": "mounted_mass",
+                "margin_a": 0.3086,
+                "margin_b": 0.447,
+                "near_threshold": false,
+                "centroid_distance_steps": 1.19
+              },
+              {
+                "role_a": "body",
+                "role_b": "unresolved",
+                "margin_a": 0.0909,
+                "margin_b": 0.375,
+                "near_threshold": true,
+                "centroid_distance_steps": 1.33
+              },
+              {
+                "role_a": "body",
+                "role_b": "unresolved",
+                "margin_a": 0.0909,
+                "margin_b": 0.0741,
+                "near_threshold": true,
+                "centroid_distance_steps": 1.61
+              },
+              {
+                "role_a": "body",
+                "role_b": "unresolved",
+                "margin_a": 0.0909,
+                "margin_b": 0.0186,
+                "near_threshold": true,
+                "centroid_distance_steps": 1.62
+              },
+              {
+                "role_a": "unresolved",
+                "role_b": "mounted_column",
+                "margin_a": 0.2592,
+                "margin_b": 0.1111,
+                "near_threshold": false,
+                "centroid_distance_steps": 1.75
+              }
+            ],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.1667,
+              "0.1": 0.5,
+              "0.15": 0.75
+            }
+          },
+          {
+            "resolution": 24,
+            "grid_step": 0.077701,
+            "occupied_cells": [
+              1386,
+              1448
+            ],
+            "occupancy_delta_ratio": 0.0428,
+            "region_count": [
+              24,
+              30
+            ],
+            "region_count_delta": 6,
+            "role_hist_drift": 0.1,
+            "contact_edge_count": [
+              32,
+              51
+            ],
+            "contact_edge_delta": 19,
+            "component_count": [
+              6,
+              8
+            ],
+            "component_kind_drift": 0.125,
+            "matched_region_pairs": 17,
+            "unmatched_regions": [
+              7,
+              13
+            ],
+            "role_changed_pairs": 7,
+            "role_changed_near_threshold": 7,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [
+              {
+                "role_a": "unresolved",
+                "role_b": "column",
+                "margin_a": 0.0909,
+                "margin_b": 0.0227,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.24
+              },
+              {
+                "role_a": "body",
+                "role_b": "column",
+                "margin_a": 0.0909,
+                "margin_b": 0.1111,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.87
+              },
+              {
+                "role_a": "body",
+                "role_b": "column",
+                "margin_a": 0.0909,
+                "margin_b": 0.1111,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.87
+              },
+              {
+                "role_a": "unresolved",
+                "role_b": "column",
+                "margin_a": 0.2444,
+                "margin_b": 0.0053,
+                "near_threshold": true,
+                "centroid_distance_steps": 1.18
+              },
+              {
+                "role_a": "unresolved",
+                "role_b": "column",
+                "margin_a": 0.2444,
+                "margin_b": 0.0053,
+                "near_threshold": true,
+                "centroid_distance_steps": 1.18
+              },
+              {
+                "role_a": "unresolved",
+                "role_b": "body",
+                "margin_a": 0.3182,
+                "margin_b": 0.0909,
+                "near_threshold": true,
+                "centroid_distance_steps": 1.51
+              },
+              {
+                "role_a": "unresolved",
+                "role_b": "body",
+                "margin_a": 0.3182,
+                "margin_b": 0.0186,
+                "near_threshold": true,
+                "centroid_distance_steps": 2.48
+              }
+            ],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.1481,
+              "0.1": 0.3519,
+              "0.15": 0.6296
+            }
+          }
+        ]
+      },
+      {
+        "model": "cable-tray",
+        "group": "unseen_models",
+        "category": "thin_shell_tray",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "grid_step": 0.011259,
+            "occupied_cells": [
+              64,
+              68
+            ],
+            "occupancy_delta_ratio": 0.0588,
+            "region_count": [
+              1,
+              1
+            ],
+            "region_count_delta": 0,
+            "role_hist_drift": 0.0,
+            "contact_edge_count": [
+              0,
+              0
+            ],
+            "contact_edge_delta": 0,
+            "component_count": [
+              1,
+              1
+            ],
+            "component_kind_drift": 0.0,
+            "matched_region_pairs": 1,
+            "unmatched_regions": [
+              0,
+              0
+            ],
+            "role_changed_pairs": 0,
+            "role_changed_near_threshold": 0,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.0,
+              "0.1": 0.0,
+              "0.15": 1.0
+            }
+          },
+          {
+            "resolution": 24,
+            "grid_step": 0.007506,
+            "occupied_cells": [
+              96,
+              207
+            ],
+            "occupancy_delta_ratio": 0.5362,
+            "region_count": [
+              1,
+              1
+            ],
+            "region_count_delta": 0,
+            "role_hist_drift": 0.0,
+            "contact_edge_count": [
+              0,
+              0
+            ],
+            "contact_edge_delta": 0,
+            "component_count": [
+              1,
+              1
+            ],
+            "component_kind_drift": 0.0,
+            "matched_region_pairs": 1,
+            "unmatched_regions": [
+              0,
+              0
+            ],
+            "role_changed_pairs": 0,
+            "role_changed_near_threshold": 0,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.5,
+              "0.1": 0.5,
+              "0.15": 1.0
+            }
+          }
+        ]
+      },
+      {
+        "model": "dual-axis-lamp",
+        "group": "unseen_models",
+        "category": "lamp_assembly",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "grid_step": 0.026562,
+            "occupied_cells": [
+              567,
+              576
+            ],
+            "occupancy_delta_ratio": 0.0156,
+            "region_count": [
+              4,
+              5
+            ],
+            "region_count_delta": 1,
+            "role_hist_drift": 0.1,
+            "contact_edge_count": [
+              4,
+              5
+            ],
+            "contact_edge_delta": 1,
+            "component_count": [
+              2,
+              2
+            ],
+            "component_kind_drift": 0.0,
+            "matched_region_pairs": 3,
+            "unmatched_regions": [
+              1,
+              2
+            ],
+            "role_changed_pairs": 0,
+            "role_changed_near_threshold": 0,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.2222,
+              "0.1": 0.2222,
+              "0.15": 0.8889
+            }
+          },
+          {
+            "resolution": 24,
+            "grid_step": 0.017708,
+            "occupied_cells": [
+              1385,
+              1640
+            ],
+            "occupancy_delta_ratio": 0.1555,
+            "region_count": [
+              5,
+              6
+            ],
+            "region_count_delta": 1,
+            "role_hist_drift": 0.9167,
+            "contact_edge_count": [
+              5,
+              7
+            ],
+            "contact_edge_delta": 2,
+            "component_count": [
+              4,
+              2
+            ],
+            "component_kind_drift": 0.75,
+            "matched_region_pairs": 4,
+            "unmatched_regions": [
+              1,
+              2
+            ],
+            "role_changed_pairs": 4,
+            "role_changed_near_threshold": 2,
+            "role_changed_context_or_contact": 2,
+            "role_changed_details": [
+              {
+                "role_a": "unresolved",
+                "role_b": "mounted_mass",
+                "margin_a": 0.0974,
+                "margin_b": 0.1032,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.06
+              },
+              {
+                "role_a": "unresolved",
+                "role_b": "bearing_surface",
+                "margin_a": 0.3006,
+                "margin_b": 0.036,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.09
+              },
+              {
+                "role_a": "column",
+                "role_b": "mounted_column",
+                "margin_a": 0.1786,
+                "margin_b": 0.1843,
+                "near_threshold": false,
+                "centroid_distance_steps": 0.27
+              },
+              {
+                "role_a": "body",
+                "role_b": "mounted_column",
+                "margin_a": 0.1111,
+                "margin_b": 0.1111,
+                "near_threshold": false,
+                "centroid_distance_steps": 1.66
+              }
+            ],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.0909,
+              "0.1": 0.2727,
+              "0.15": 0.7273
+            }
+          }
+        ]
+      },
+      {
+        "model": "folding-stand",
+        "group": "unseen_models",
+        "category": "articulated_stand",
+        "by_resolution": [
+          {
+            "resolution": 16,
+            "grid_step": 0.03375,
+            "occupied_cells": [
+              593,
+              529
+            ],
+            "occupancy_delta_ratio": 0.1079,
+            "region_count": [
+              2,
+              2
+            ],
+            "region_count_delta": 0,
+            "role_hist_drift": 0.0,
+            "contact_edge_count": [
+              1,
+              1
+            ],
+            "contact_edge_delta": 0,
+            "component_count": [
+              2,
+              2
+            ],
+            "component_kind_drift": 0.0,
+            "matched_region_pairs": 2,
+            "unmatched_regions": [
+              0,
+              0
+            ],
+            "role_changed_pairs": 0,
+            "role_changed_near_threshold": 0,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.0,
+              "0.1": 0.0,
+              "0.15": 0.5
+            }
+          },
+          {
+            "resolution": 24,
+            "grid_step": 0.0225,
+            "occupied_cells": [
+              1326,
+              1819
+            ],
+            "occupancy_delta_ratio": 0.271,
+            "region_count": [
+              2,
+              2
+            ],
+            "region_count_delta": 0,
+            "role_hist_drift": 0.5,
+            "contact_edge_count": [
+              1,
+              1
+            ],
+            "contact_edge_delta": 0,
+            "component_count": [
+              1,
+              2
+            ],
+            "component_kind_drift": 0.75,
+            "matched_region_pairs": 2,
+            "unmatched_regions": [
+              0,
+              0
+            ],
+            "role_changed_pairs": 1,
+            "role_changed_near_threshold": 1,
+            "role_changed_context_or_contact": 0,
+            "role_changed_details": [
+              {
+                "role_a": "unresolved",
+                "role_b": "bearing_surface",
+                "margin_a": 0.0612,
+                "margin_b": 0.2229,
+                "near_threshold": true,
+                "centroid_distance_steps": 0.54
+              }
+            ],
+            "near_threshold_fraction_by_cutoff": {
+              "0.05": 0.0,
+              "0.1": 0.25,
+              "0.15": 0.75
+            }
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "models": 12,
+      "resolution_pairs": 24,
+      "resolutions": [
+        16,
+        24
+      ],
+      "phases": [
+        0.0,
+        0.5
+      ],
+      "mean_occupancy_delta_ratio": 0.1367,
+      "mean_region_role_hist_drift": 0.2477,
+      "mean_region_count_delta_abs": 0.6667,
+      "mean_contact_edge_delta": 1.2917,
+      "mean_component_kind_drift": 0.2773,
+      "corr_occupancy_vs_role_drift": -0.3026,
+      "corr_occupancy_vs_component_kind_drift": -0.322,
+      "matched_region_pairs_total": 102,
+      "unmatched_regions_total": [
+        17,
+        23
+      ],
+      "role_changed_pairs_total": 39,
+      "role_changed_near_threshold_total": 28,
+      "role_changed_context_or_contact_total": 11,
+      "near_threshold_fraction_by_cutoff": {
+        "0.05": 0.2415,
+        "0.1": 0.3449,
+        "0.15": 0.7891
+      },
+      "margin_sweep_S": {
+        "0.0": 0.6918,
+        "0.05": 0.6116,
+        "0.1": 0.6527,
+        "0.15": 0.811
+      },
+      "margin_sweep_unresolved_ratio": {
+        "0.0": 0.2506,
+        "0.05": 0.406,
+        "0.1": 0.4652,
+        "0.15": 0.889
+      },
+      "margin_sweep_confident_only_S": {
+        "0.0": 0.6012,
+        "0.05": 0.4597,
+        "0.1": 0.4756,
+        "0.15": 0.2222
+      },
+      "total_elapsed_ms": 89209.1
+    }
+  },
+  "role_margin_sweep": {
+    "rows": [
+      {
+        "role_margin": 0.0,
+        "phase_S_mean": 0.6918,
+        "phase_S_pair_count": 24,
+        "unresolved_ratio_mean": 0.2506,
+        "confident_region_count_mean": 3.79,
+        "confident_only_S_mean": 0.6012,
+        "confident_only_pairs_evaluable": 22
+      },
+      {
+        "role_margin": 0.05,
+        "phase_S_mean": 0.6116,
+        "phase_S_pair_count": 24,
+        "unresolved_ratio_mean": 0.406,
+        "confident_region_count_mean": 3.04,
+        "confident_only_S_mean": 0.4597,
+        "confident_only_pairs_evaluable": 21
+      },
+      {
+        "role_margin": 0.1,
+        "phase_S_mean": 0.6527,
+        "phase_S_pair_count": 24,
+        "unresolved_ratio_mean": 0.4652,
+        "confident_region_count_mean": 2.54,
+        "confident_only_S_mean": 0.4756,
+        "confident_only_pairs_evaluable": 21
+      },
+      {
+        "role_margin": 0.15,
+        "phase_S_mean": 0.811,
+        "phase_S_pair_count": 24,
+        "unresolved_ratio_mean": 0.889,
+        "confident_region_count_mean": 0.5,
+        "confident_only_S_mean": 0.2222,
+        "confident_only_pairs_evaluable": 12
+      }
+    ]
+  },
+  "summary": {
+    "models": 12,
+    "resolution_pairs": 24,
+    "resolutions": [
+      16,
+      24
+    ],
+    "phases": [
+      0.0,
+      0.5
+    ],
+    "mean_occupancy_delta_ratio": 0.1367,
+    "mean_region_role_hist_drift": 0.2477,
+    "mean_region_count_delta_abs": 0.6667,
+    "mean_contact_edge_delta": 1.2917,
+    "mean_component_kind_drift": 0.2773,
+    "corr_occupancy_vs_role_drift": -0.3026,
+    "corr_occupancy_vs_component_kind_drift": -0.322,
+    "matched_region_pairs_total": 102,
+    "unmatched_regions_total": [
+      17,
+      23
+    ],
+    "role_changed_pairs_total": 39,
+    "role_changed_near_threshold_total": 28,
+    "role_changed_context_or_contact_total": 11,
+    "near_threshold_fraction_by_cutoff": {
+      "0.05": 0.2415,
+      "0.1": 0.3449,
+      "0.15": 0.7891
+    },
+    "margin_sweep_S": {
+      "0.0": 0.6918,
+      "0.05": 0.6116,
+      "0.1": 0.6527,
+      "0.15": 0.811
+    },
+    "margin_sweep_unresolved_ratio": {
+      "0.0": 0.2506,
+      "0.05": 0.406,
+      "0.1": 0.4652,
+      "0.15": 0.889
+    },
+    "margin_sweep_confident_only_S": {
+      "0.0": 0.6012,
+      "0.05": 0.4597,
+      "0.1": 0.4756,
+      "0.15": 0.2222
+    },
+    "total_elapsed_ms": 89209.1
+  }
+}

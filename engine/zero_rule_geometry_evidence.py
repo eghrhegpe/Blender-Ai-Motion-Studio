@@ -384,6 +384,41 @@ def _primary_and_roles(regions, occ, shared):
     return primary, by_id
 
 
+def _role_threshold_margin(r):
+    """Relative distance of region metrics to discrete shape thresholds.
+
+    Returns the minimum relative margin across the slab aspect, column aspect,
+    low-fill and slab-fill-override boundaries.  It is a diagnostic/uncertainty
+    quantity, not a tuned classification threshold.
+    """
+    sz = r.get("size") or [0.0, 0.0, 0.0]
+    max_h = max(float(sz[0]), float(sz[1]))
+    aspect = float(sz[2]) / max_h if max_h > 1e-12 else 0.0
+    fill = float(r.get("bbox_fill_ratio") or 0.0)
+    return min(
+        abs(aspect - SLAB_ASPECT_MAX) / SLAB_ASPECT_MAX,
+        abs(aspect - COLUMN_ASPECT_MIN) / COLUMN_ASPECT_MIN,
+        abs(fill - NONBOX_FILL_MAX) / NONBOX_FILL_MAX,
+        abs(fill - 0.5) / 0.5,
+    )
+
+
+def _apply_role_margin(by_id, role_margin):
+    """Opt-in uncertainty: near-threshold roles become explicit unresolved."""
+    if role_margin <= 0:
+        return 0
+    changed = 0
+    for r in by_id.values():
+        if r["role"] == "unresolved":
+            continue
+        if _role_threshold_margin(r) <= role_margin:
+            r["pre_margin_role"] = r["role"]
+            r["role"] = "unresolved"
+            r["unresolved_reason"] = "near_geometric_decision_threshold"
+            changed += 1
+    return changed
+
+
 def _relations(by_id, shared):
     out = []
     for (a, b), faces in sorted(shared.items()):
@@ -441,7 +476,8 @@ def _tri_witnesses(parts, occ, cell_region, max_per_region=8):
 
 def analyze_geometry_evidence(parts, resolution=20, sampling="hybrid", connectivity=8,
                               estimate_frame=True, body_axes=None, up_hint=(0, 0, 1),
-                              grid_phase=(0.0, 0.0, 0.0), grid_supersample=1):
+                              grid_phase=(0.0, 0.0, 0.0), grid_supersample=1,
+                              role_margin=0.0):
     """Shadow-only multi-evidence geometry probe (never integrated into L2)."""
     if isinstance(parts, dict):
         parts = [parts]
@@ -474,6 +510,7 @@ def analyze_geometry_evidence(parts, resolution=20, sampling="hybrid", connectiv
         regions.append(r)
     cell_region, shared = _contact_graph(regions)
     primary, by_id = _primary_and_roles(regions, occ, shared)
+    margin_changed = _apply_role_margin(by_id, role_margin)
     relations = _relations(by_id, shared)
     witnesses = _tri_witnesses(local_parts, occ, cell_region)
     dims = occ["dims"]; step = occ["step"]
@@ -522,7 +559,7 @@ def analyze_geometry_evidence(parts, resolution=20, sampling="hybrid", connectiv
             "unresolved_reason": r.get("unresolved_reason"),
         }
     public = [{k: v for k, v in r.items() if k != "cells"} for r in regions]
-    return {
+    result = {
         "schema": 2, "mode": "shadow", "blocking": False,
         "integrated_into_zero_rule_l2": False,
         "applicability": "geometry_evidence_shadow_probe",
@@ -537,3 +574,7 @@ def analyze_geometry_evidence(parts, resolution=20, sampling="hybrid", connectiv
         "relations": relations,
         "witnesses": {str(k): v for k, v in sorted(witnesses.items())},
     }
+    if role_margin > 0:
+        result["role_margin"] = {"value": round(float(role_margin), 4),
+                                 "changed_regions": margin_changed}
+    return result
