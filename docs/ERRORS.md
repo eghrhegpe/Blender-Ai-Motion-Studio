@@ -33,6 +33,7 @@
 | `E_DEPENDENCY` | 2（启动前预检）或 1（阶段内发现） | 缺 Python 运行时包（`numpy` / `Pillow` / `moderngl`） | 启动预检或 `geometry-check` 等 | `python -m pip install --group runtime`（`pip >= 25.1`），再重试；`pack` 不需要它们 |
 | `E_TOOL` | 1 | 外部程序缺失或无法启动（Blender / ffmpeg / node） | `blender-export`、`render`、`page`、`cut`、`pack` 解码 | 安装对应工具、确认在 PATH，或用 `--blender <exe>` / `MOTION_STUDIO_BLENDER=<path>` 指定 |
 | `E_COURSE` | 1 | 课程 JSON 写错、步骤非法、几何契约不满足 | `blender-export`、`draft-blender-export`、`geometry-check`、`draft-geometry-check`、`freeze-replay`、`native-replay` | 按报错里的 `step N` / `Chapter N` / 坐标或尺寸差异改课程，语法见 [COMMANDS.md](COMMANDS.md) |
+| `E_LAYOUT` | 1 | 课程标题、按键或提示在目标分享版式中超出可用区域，或竖屏按键/提示与页脚碰撞 | `layout-preflight`、`share` 预检 | 按报错里的步骤/帧号运行 `python engine/layout_preflight.py courses/<id>/<id>.json --only all` 定位；缩短标题/提示、减少按键或调整主题字号后重试 |
 | `E_STAGE` | 1 | 引擎执行期失败或当前环境不适合渲染（如 OpenGL/显示、渲染、网页生成、分享素材、视频合成） | `preview-frames`、`draft-frames`、`render`、`page`、`share`、`cut`、其他 | 先看 `LOG:` 里的完整 traceback；若是课程刚改过，先重跑 `preview`；OpenGL 报错换有可用 GPU/显示的环境 |
 | `E_STATE` | 1 | 运行状态冲突：同名发布版本已存在、构建回执过期、引擎在草稿期间变化，或另一 `studio.py` 正占用课程锁 | `pack`、`frames`、锁等待 | 按 `HINT`：换一个 `--version`、重新 `build`，或等另一个运行结束（不要并发写同一课程） |
 | `E_ARTIFACT` | 1 | 构建产物与回执不一致、视频解码失败、ZIP 校验失败 | `decode-lesson.mp4`、`decode-silent.mp4`、`zip-verify`、`pack` | 不要手改 `build/`；重新 `python studio.py build <id>` 后再打包 |

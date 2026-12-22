@@ -1,0 +1,366 @@
+{
+ "goblet": {
+  "title": "高脚花器",
+  "steps": 35,
+  "state_samples": 277,
+  "issues": {
+   "square": 0,
+   "vertical": 0,
+   "compact": 0
+  },
+  "issue_details": {
+   "square": [],
+   "vertical": [],
+   "compact": []
+  },
+  "vertical": {
+   "max_rows": 1,
+   "key_bottom": 1371,
+   "hint_bottom": 1439.7,
+   "min_fonts": {
+    "sq_title": 38,
+    "sq_key": 32,
+    "sq_hint": 26,
+    "v_hint": 46
+   }
+  }
+ },
+ "tshirt-d": {
+  "title": "短袖 T 恤",
+  "steps": 49,
+  "state_samples": 338,
+  "issues": {
+   "square": 0,
+   "vertical": 0,
+   "compact": 0
+  },
+  "issue_details": {
+   "square": [],
+   "vertical": [],
+   "compact": []
+  },
+  "vertical": {
+   "max_rows": 2,
+   "key_bottom": 1485,
+   "hint_bottom": 1553.7,
+   "min_fonts": {
+    "sq_title": 38,
+    "sq_key": 32,
+    "sq_hint": 26,
+    "v_hint": 44
+   }
+  }
+ },
+ "skirt": {
+  "title": "JK 百褶裙",
+  "steps": 76,
+  "state_samples": 379,
+  "issues": {
+   "square": 0,
+   "vertical": 0,
+   "compact": 0
+  },
+  "issue_details": {
+   "square": [],
+   "vertical": [],
+   "compact": []
+  },
+  "vertical": {
+   "max_rows": 1,
+   "key_bottom": 1371,
+   "hint_bottom": 1439.7,
+   "min_fonts": {
+    "sq_title": 38,
+    "sq_key": 32,
+    "sq_hint": 26,
+    "v_hint": 40
+   }
+  }
+ },
+ "bow": {
+  "title": "蝴蝶结",
+  "steps": 78,
+  "state_samples": 444,
+  "issues": {
+   "square": 0,
+   "vertical": 0,
+   "compact": 0
+  },
+  "issue_details": {
+   "square": [],
+   "vertical": [],
+   "compact": []
+  },
+  "vertical": {
+   "max_rows": 1,
+   "key_bottom": 1371,
+   "hint_bottom": 1439.7,
+   "min_fonts": {
+    "sq_title": 38,
+    "sq_key": 32,
+    "sq_hint": 26,
+    "v_hint": 40
+   }
+  }
+ },
+ "lamp": {
+  "title": "蘑菇台灯",
+  "steps": 44,
+  "state_samples": 284,
+  "issues": {
+   "square": 0,
+   "vertical": 0,
+   "compact": 0
+  },
+  "issue_details": {
+   "square": [],
+   "vertical": [],
+   "compact": []
+  },
+  "vertical": {
+   "max_rows": 1,
+   "key_bottom": 1371,
+   "hint_bottom": 1439.7,
+   "min_fonts": {
+    "sq_title": 38,
+    "sq_key": 32,
+    "sq_hint": 26,
+    "v_hint": 46
+   }
+  }
+ },
+ "chair": {
+  "title": "斜背椅",
+  "steps": 37,
+  "state_samples": 220,
+  "issues": {
+   "square": 0,
+   "vertical": 0,
+   "compact": 0
+  },
+  "issue_details": {
+   "square": [],
+   "vertical": [],
+   "compact": []
+  },
+  "vertical": {
+   "max_rows": 1,
+   "key_bottom": 1371,
+   "hint_bottom": 1439.7,
+   "min_fonts": {
+    "sq_title": 38,
+    "sq_key": 32,
+    "sq_hint": 26,
+    "v_hint": 46
+   }
+  }
+ },
+ "desk": {
+  "title": "抽屉办公桌",
+  "steps": 64,
+  "state_samples": 455,
+  "issues": {
+   "square": 0,
+   "vertical": 0,
+   "compact": 0
+  },
+  "issue_details": {
+   "square": [],
+   "vertical": [],
+   "compact": []
+  },
+  "vertical": {
+   "max_rows": 1,
+   "key_bottom": 1371,
+   "hint_bottom": 1439.7,
+   "min_fonts": {
+    "sq_title": 38,
+    "sq_key": 32,
+    "sq_hint": 26,
+    "v_hint": 46
+   }
+  }
+ },
+ "cup": {
+  "title": "陶瓷杯",
+  "steps": 21,
+  "state_samples": 121,
+  "issues": {
+   "square": 0,
+   "vertical": 0,
+   "compact": 0
+  },
+  "issue_details": {
+   "square": [],
+   "vertical": [],
+   "compact": []
+  },
+  "vertical": {
+   "max_rows": 1,
+   "key_bottom": 1371,
+   "hint_bottom": 1439.7,
+   "min_fonts": {
+    "sq_title": 38,
+    "sq_key": 32,
+    "sq_hint": 26,
+    "v_hint": 46
+   }
+  }
+ },
+ "nightstand": {
+  "title": "双抽床头柜",
+  "steps": 48,
+  "state_samples": 321,
+  "issues": {
+   "square": 0,
+   "vertical": 0,
+   "compact": 0
+  },
+  "issue_details": {
+   "square": [],
+   "vertical": [],
+   "compact": []
+  },
+  "vertical": {
+   "max_rows": 1,
+   "key_bottom": 1371,
+   "hint_bottom": 1439.7,
+   "min_fonts": {
+    "sq_title": 38,
+    "sq_key": 32,
+    "sq_hint": 26,
+    "v_hint": 46
+   }
+  }
+ },
+ "shelf": {
+  "title": "三层开放书架",
+  "steps": 31,
+  "state_samples": 221,
+  "issues": {
+   "square": 0,
+   "vertical": 0,
+   "compact": 0
+  },
+  "issue_details": {
+   "square": [],
+   "vertical": [],
+   "compact": []
+  },
+  "vertical": {
+   "max_rows": 1,
+   "key_bottom": 1371,
+   "hint_bottom": 1439.7,
+   "min_fonts": {
+    "sq_title": 38,
+    "sq_key": 32,
+    "sq_hint": 26,
+    "v_hint": 46
+   }
+  }
+ },
+ "tshirt-b": {
+  "title": "短袖 T 恤",
+  "steps": 64,
+  "state_samples": 504,
+  "issues": {
+   "square": 0,
+   "vertical": 0,
+   "compact": 0
+  },
+  "issue_details": {
+   "square": [],
+   "vertical": [],
+   "compact": []
+  },
+  "vertical": {
+   "max_rows": 1,
+   "key_bottom": 1371,
+   "hint_bottom": 1439.7,
+   "min_fonts": {
+    "sq_title": 38,
+    "sq_key": 32,
+    "sq_hint": 26,
+    "v_hint": 46
+   }
+  }
+ },
+ "tshirt-b2": {
+  "title": "短袖 T 恤",
+  "steps": 64,
+  "state_samples": 510,
+  "issues": {
+   "square": 0,
+   "vertical": 0,
+   "compact": 0
+  },
+  "issue_details": {
+   "square": [],
+   "vertical": [],
+   "compact": []
+  },
+  "vertical": {
+   "max_rows": 1,
+   "key_bottom": 1371,
+   "hint_bottom": 1439.7,
+   "min_fonts": {
+    "sq_title": 38,
+    "sq_key": 32,
+    "sq_hint": 26,
+    "v_hint": 44
+   }
+  }
+ },
+ "tshirt-c": {
+  "title": "短袖 T 恤",
+  "steps": 42,
+  "state_samples": 272,
+  "issues": {
+   "square": 0,
+   "vertical": 0,
+   "compact": 0
+  },
+  "issue_details": {
+   "square": [],
+   "vertical": [],
+   "compact": []
+  },
+  "vertical": {
+   "max_rows": 2,
+   "key_bottom": 1485,
+   "hint_bottom": 1553.7,
+   "min_fonts": {
+    "sq_title": 38,
+    "sq_key": 32,
+    "sq_hint": 26,
+    "v_hint": 46
+   }
+  }
+ },
+ "goblet_cavity": {
+  "title": "高脚花器",
+  "steps": 44,
+  "state_samples": 316,
+  "issues": {
+   "square": 0,
+   "vertical": 0,
+   "compact": 0
+  },
+  "issue_details": {
+   "square": [],
+   "vertical": [],
+   "compact": []
+  },
+  "vertical": {
+   "max_rows": 1,
+   "key_bottom": 1371,
+   "hint_bottom": 1439.7,
+   "min_fonts": {
+    "sq_title": 38,
+    "sq_key": 32,
+    "sq_hint": 26,
+    "v_hint": 46
+   }
+  }
+ }
+}

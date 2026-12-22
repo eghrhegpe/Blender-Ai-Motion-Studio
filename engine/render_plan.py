@@ -621,6 +621,10 @@ def compact_layout(step, local, total, width=SHARE_GIF_WIDTH, geo=None,
     avail = w - 2 * pad - counter_width - 12 * k
     title_size = _fit_actual_font(title_text, 22 * k, 8 * k, avail, measure, pixel_size, True, 1)
     title_width = measure(title_text, title_size, True)
+    if title_width > avail + 1e-6:
+        raise LayoutError(
+            f"P1 region 'title_row' does not fit at minimum title size: "
+            f"{title_width:g}px > {avail:g}px; layout infeasible")
 
     cy = stage_h + pad + title_h + gap
     key_size = 18 * k
@@ -644,6 +648,11 @@ def compact_layout(step, local, total, width=SHARE_GIF_WIDTH, geo=None,
         if state == "active":
             active_hint = hint
         x += cw_key
+    usable = w - 2 * pad
+    if x - pad > usable + 0.5:
+        raise LayoutError(
+            f"P1 region 'key_row' does not fit at minimum key size: "
+            f"{x - pad:g}px > {usable:g}px; layout infeasible")
 
     hy = cy + cap_h + gap2 + hint_h / 2
     hint = None
@@ -652,6 +661,10 @@ def compact_layout(step, local, total, width=SHARE_GIF_WIDTH, geo=None,
                                      measure, pixel_size, False, 1)
         hint = TextSlot(active_hint, pad, hy, hint_size, False, "lm",
                         measure(active_hint, hint_size, False))
+        if hint.width > usable + 1e-6:
+            raise LayoutError(
+                f"P2 region 'hint_row' does not fit at minimum hint size: "
+                f"{hint.width:g}px > {usable:g}px; layout infeasible")
 
     regions = {
         "stage": _box_region([0, 0, w, stage_h], "P0", "主视频 960×810 视口裁切缩放的模型舞台",
@@ -704,6 +717,10 @@ def vertical_layout(step, local, total, meta, stage_width=SHARE_VERT_WIDTH,
     title_size = _fit_actual_font(title_text, 68, 40, usable, measure, pixel_size, True, 2)
     title = TextSlot(title_text, left, title_y, title_size, True, "lm",
                      measure(title_text, title_size, True))
+    if title.width > usable + 1e-6:
+        raise LayoutError(
+            f"P1 region 'step_title' does not fit at minimum title size: "
+            f"{title.width:g}px > {usable:g}px; layout infeasible")
     keys_start = stage_bottom + 128
 
     states = key_states(step, local)
@@ -714,6 +731,10 @@ def vertical_layout(step, local, total, meta, stage_width=SHARE_VERT_WIDTH,
     active_hint = None
     for key, state, hint in states:
         cw = max(cap_h * 1.05, measure(key, key_size, True) + 40)
+        if cw > usable + 1e-6:
+            raise LayoutError(
+                f"P1 region 'key_grid' key {key!r} is wider than the usable row: "
+                f"{cw:g}px > {usable:g}px; layout infeasible")
         if x > left and x + cw > left + usable:
             x = left
             key_y += cap_h + row_gap
@@ -728,12 +749,25 @@ def vertical_layout(step, local, total, meta, stage_width=SHARE_VERT_WIDTH,
         hint_size = _fit_actual_font(active_hint, 46, 28, usable, measure, pixel_size, True, 2)
         hint = TextSlot(active_hint, left, y, hint_size, True, "lm",
                         measure(active_hint, hint_size, True))
+        if hint.width > usable + 1e-6:
+            raise LayoutError(
+                f"P2 region 'active_hint' does not fit at minimum hint size: "
+                f"{hint.width:g}px > {usable:g}px; layout infeasible")
     footer = TextSlot("材质为效果预览 · 工程保留白模", left, 1610, 28, False, "lm",
                       measure("材质为效果预览 · 工程保留白模", 28, False))
 
     key_grid_w = usable
     key_grid_h = max(1, max((kb.y + kb.height for kb in keys), default=keys_start) - keys_start)
     hint_h = 46
+    footer_top = 1596
+    key_bottom = max((kb.y + kb.height for kb in keys), default=keys_start)
+    hint_bottom = (hint.y + hint_h / 2) if hint else 0
+    if key_bottom > footer_top + 1e-6:
+        raise LayoutError(
+            f"P1 region 'key_grid' collides with footer: key bottom {key_bottom:g}px > footer top {footer_top}px")
+    if hint_bottom > footer_top + 1e-6:
+        raise LayoutError(
+            f"P2 region 'active_hint' collides with footer: hint bottom {hint_bottom:g}px > footer top {footer_top}px")
     regions = {
         "stage": _box_region([0, stage_top, stage_width, stage_height], "P0",
                              "主视频裁切舞台（1080×911）",
@@ -786,10 +820,15 @@ def square_layout(step, local, total, meta, stage_width=SHARE_SQUARE_WIDTH,
     progress_fill = (left, 886, fill_w, 4)
 
     title_text = step["title"]
-    title_size = _fit_actual_font(title_text, 38, 24, usable - counter.width - 18,
+    title_avail = usable - counter.width - 18
+    title_size = _fit_actual_font(title_text, 38, 24, title_avail,
                                   measure, pixel_size, True, 1)
     title = TextSlot(title_text, left, 948, title_size, True, "lm",
                      measure(title_text, title_size, True))
+    if title.width > title_avail + 1e-6:
+        raise LayoutError(
+            f"P1 region 'title_row' does not fit at minimum title size: "
+            f"{title.width:g}px > {title_avail:g}px; layout infeasible")
 
     states = key_states(step, local)
     cap_h, gap = 56, 16
@@ -824,6 +863,10 @@ def square_layout(step, local, total, meta, stage_width=SHARE_SQUARE_WIDTH,
                                      measure, pixel_size, True, 1)
         hint = TextSlot(active_hint, left, 1042, hint_size, True, "lm",
                         measure(active_hint, hint_size, True))
+        if hint.width > usable + 1e-6:
+            raise LayoutError(
+                f"P2 region 'hint_row' does not fit at minimum hint size: "
+                f"{hint.width:g}px > {usable:g}px; layout infeasible")
     footer = TextSlot("材质为效果预览 · 工程保留白模", left, 1068, 18, False, "lm",
                       measure("材质为效果预览 · 工程保留白模", 18, False))
 

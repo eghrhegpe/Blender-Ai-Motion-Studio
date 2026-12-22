@@ -324,6 +324,17 @@ def build(action):
             call(work, "cut", "samples", camera_track="read", stage="preview-frames")
         return
 
+    if args.share:
+        preflight_env = os.environ.copy()
+        preflight_env.pop("MOTION_STUDIO_RUN_TRACK", None)
+        if THEME_SPEC:
+            preflight_env["MOTION_STUDIO_THEME"] = THEME_SPEC
+        else:
+            preflight_env.pop("MOTION_STUDIO_THEME", None)
+        with timed("layout-preflight"):
+            run_stage("layout-preflight",
+                      [sys.executable, root/"engine/layout_preflight.py", course.name, "--only", args.share],
+                      cwd=work, env=preflight_env, log_dir=work)
     engine = work/"engine"
     shutil.copytree(root/"engine", engine, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     source_digest = digest(course)

@@ -200,6 +200,20 @@ python3 tools/layout_audit.py check
 python3 tools/theme_preview.py studio
 python3 tools/theme_preview.py path/to/my-theme.json --out build/theme-preview/my-theme
 
+# 渲染前布局预检（无需 Blender；发现越界/状态碰撞直接非零退出）
+python3 engine/layout_preflight.py courses/skirt/skirt.json --only square
+python3 engine/layout_preflight.py courses/goblet/goblet.json --only all
+python3 tools/layout_survey.py --json docs/media/evidence/layout-survey-14-courses.json
+python3 -m unittest tests.test_layout_preflight -v
+
+# 分享编码成本分解（真实 goblet 一步 + 2 步旧/新批处理对照，约 20s）
+python3 tools/share_profile.py --course-dir build/goblet/output/goblet --json /tmp/share-profile.json
+python3 -m unittest tests.test_share_batch -v        # 合成视频批处理等价性，约 5s
+
+# 教学语义构图影子实验（只读，不写生产目录）
+python3 tools/composition_shadow.py --course-dir build/goblet/output/goblet --json /tmp/shadow-goblet.json
+python3 -m unittest tests.test_composition_shadow -v
+
 # 方形分享端到端（三步合成课 + pack，约 3 分钟）
 python3 tests/test_share.py
 python3 studio.py build goblet --share square
@@ -229,4 +243,55 @@ python3 tools/layout_audit.py collect \
 - **阶段 B（已完成）**：`master_shell_plan` / `hero_layout` / `lesson_panel_layout` / `op_hud_layout` / `compact_layout` / `vertical_layout` 接入 `cut.py`、`op_hud.py`、`share.py`；共享按键内容派生；分享三主题 12 张夹具与主视频三门课程 16 帧像素逐字节一致。
 - **阶段 C（已完成）**：`render_plan.web_layout_*` 提供响应式网页布局令牌与 CSS 变量；`page.py` 注入 `<style id="layout-plan">` 与布局指纹；`viewer.css` 消费 `--layout-*`；播放器 JS / Three.js 交互未改；三档视口盒模型与改造前 0 差异。
 - **阶段 D（已完成）**：新增独立 1:1 方形分享构图（`share_square`，1080×1080 / 舞台 1080×880 / 200px 文字带）、`square_frame` / `encode_square` / `--share square` 管线和 `layout_audit.share_square_spec` 基线；真实 goblet 35 步方形构建、`test_share` 编解码与 `--only` 隔离通过；新增 `tools/theme_preview.py` 离线预览自定义主题（三端真实分享帧 + 对照图 + 无脚本 HTML）。
-- **仍未统一（阶段 D 遗留风险）**：Web 的真实响应式仍由浏览器 CSS 媒体查询执行，`ResolvedPlan` 对网页是「令牌 + 断点 + 静态 fallback 区域」契约而非运行时布局引擎；`cut.py` 的 5 个操作弹窗仍是分支内硬编码矩形；`min_size` 尚未接入各渲染器缩字循环的硬下限；竖屏多行按键挤压固定页脚仍无碰撞检测；方形按键行在最小字号仍放不下时直接报 `LayoutError` 而非自动换行/隐藏低优先级内容，超长按键组合会拒绝出片；主视频区域级/语义布局差异的自动黄金检查尚未接入 CI；`share.py`（含方形）仍有意裁剪主视频舞台而非独立三维渲染；`theme_preview.py` 使用示意舞台与分享渲染器，不验证完整课程构建后的 Three.js 网页播放器或 16:9 主视频，需用 `studio.py preview/build --theme <JSON>` 做最终验收。
+- **仍未统一（阶段 D 遗留风险，按「架构收口」处理）**：Web 的真实响应式仍由浏览器 CSS 媒体查询执行，`ResolvedPlan` 对网页是「令牌 + 断点 + 静态 fallback 区域」契约而非运行时布局引擎；`cut.py` 的 5 个操作弹窗仍是分支内硬编码矩形（仅在真实造成不一致时再迁移）；方形按键行在最小字号仍放不下时直接报 `LayoutError` 而非自动换行/隐藏低优先级内容。阶段 D 指出的「缩字无硬下限 / 竖屏挤压页脚无检测」已由 8.1 的布局预检与硬失败校验关闭；分享双路重复解码由 8.2 关闭。主视频区域级/语义布局差异的自动黄金检查尚未接入 CI；`share.py`（含方形）仍有意裁剪主视频舞台而非独立三维渲染；`theme_preview.py` 使用示意舞台与分享渲染器，不验证完整课程构建后的 Three.js 网页播放器或 16:9 主视频，需用 `studio.py preview/build --theme <JSON>` 做最终验收。
+
+## 8. 阶段 D 之后：生产质量补齐（不开启阶段 E 架构扩张）
+
+### 8.1 布局失败前置检测与竖屏碰撞硬校验（P0）
+
+- **`engine/layout_preflight.py`**（纯标准库 + `render_plan`）：`compile_meta()` 把课程 JSON 复制到临时目录后以子进程导入 `scene` / `timeline`，编译出与 `page.py` 相同的标题、章节、步骤、按键、提示、帧数与 cue 帧号，不启动 Blender、不写课程输出目录；`preflight()` 对每步在 `{0, length-1, 每个 cue frame}` 采样，按 `--only` 映射检查 compact（GIF）/ vertical / square 布局。任何硬越界、竖屏页脚碰撞都会以 `LayoutError` 抛出首个失败步骤的 index、标题、local 帧和成片帧号。CLI：`python engine/layout_preflight.py courses/<id>/<id>.json --only all`（也支持 `--theme` / `MOTION_STUDIO_THEME`）。
+- **接入**：`studio.py build --share` 在复制 engine 与启动 Blender 之前运行预检；`share.py` 在创建 `share/` 与启动任何 ffmpeg 之前再次预检；`engine/errors.py` 将 `layout-preflight` / `LayoutError` 归为 `E_LAYOUT` 并给出预检命令提示。`tests/test_layout_preflight.py` 用真实 `studio.py` 子进程证明坏课程会在 `blender-export` 之前被拒绝。
+- **硬校验语义**：`render_plan.compact_layout` 标题到最小字号仍超宽、按键行在最小字号仍超出 `usable`、hint 超宽均抛 `LayoutError`；`vertical_layout` 标题/单键/hint 超可用宽度，`key_bottom` 或 `hint_bottom` 超过固定页脚顶 `1596` 抛 `LayoutError`；`square_layout` 标题在最小字号仍超出 `usable - counter.width - 18`、hint 超宽、按键行在 18px 下限仍超出抛 `LayoutError`。不再静默缩到不可读或覆盖页脚。
+- **14 门真实课程布局普查**（`tools/layout_survey.py`；每步在起点/终点/cue 帧检查三版式；完整结果见 [`media/evidence/layout-survey-14-courses.json`](media/evidence/layout-survey-14-courses.json)）：`goblet`(35步)、`tshirt-d`(49)、`skirt`(76)、`bow`(78)、`lamp`(44)、`chair`(37)、`desk`(64)、`cup`(21)、`nightstand`(48)、`shelf`(31)、`tshirt-b`(64)、`tshirt-b2`(64)、`tshirt-c`(42)、`goblet_cavity`(44) 全部 **0 越界**（共 4,662 个状态样本，`tools/layout_survey.py` 全量运行 10.0s）。竖屏最多 2 行按键（`tshirt-d`、`tshirt-c`）；2 行时 `key_bottom=1485`、`hint_bottom=1554`，距页脚顶 `1596` 仍余 **42px**；其余课程单行 `key_bottom=1371`、`hint_bottom=1440`。真实 `skirt` 构建日志中 `layout-preflight` 76 步 379 状态样本耗时 **0.76s**。
+
+### 8.2 分享编码性能普查与单次解码双路输出（P1）
+
+`tools/share_profile.py` 在真实 `goblet` 第 6 步（100 帧源、compact 40 帧、1080 级舞台）分离阶段成本，并做「旧：每步单路 + 合并单路（两遍解码/合成）」对「新：单次解码/合成喂单步与合并双路」的 2 步实测；单次样本墙钟，只用于定位，不是统计门禁。完整报告：[`media/evidence/share-profile-goblet.json`](media/evidence/share-profile-goblet.json)。
+
+| 版式 | 解码 s/100f | 合成 s/100f | 管道写 I/O s | 编码总墙钟 s（估算纯编码） | 全课重复解码+合成估算 | 2步旧→新 s | 加速比 / 墙钟下降 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| compact | 0.213 (40f) | 0.106 | 0.016 | 0.171 (0.155) | 9.34s | 2.477→1.798 | 1.38× / −27.4% |
+| vertical | 0.944 | 0.909 | 0.488 | 1.125 (0.637) | 54.33s | 5.713→3.922 | 1.46× / −31.4% |
+| square | 0.883 | 0.587 | 0.332 | 0.593 (0.261) | 43.08s | 3.672→2.459 | 1.49× / −33.0% |
+
+- 结论：编码仍是最大头（H.264 双路输出与 GIF palette/WebP 仍需各编一次，无法省掉）；旧管线对每帧重复做两遍解码与布局合成，`goblet` 全课估算可省 **~106.8s** 的重复解码+合成工作，2 步真实子集墙钟下降 27–33%。
+- 实现：`share.py` 新增 `encode_gif_with_merged` / `encode_vertical_with_merged` / `encode_square_with_merged`，每次 `_stage_frames` 解码并合成一帧后同时写入「当前步骤编码器」与「常驻合并编码器」，每格式只解码/合成一遍；旧的 `encode_gif` / `encode_vertical` / `encode_square` 单组 API 保留。另修复合并版 manifest 误写最后一步文件名的 bug（`square` 分支 `path.name` → `full_path.name`）。
+- 等价性：`tests/test_share_batch.py`（合成 1440×810 测试视频，约 5s）断言每格式 `_stage_frames` 调用次数=步数（合并版复用帧），GIF/WebP 与旧单路输出**逐字节一致**，竖屏/方形与旧单路输出**解码后视频与音频流 MD5 完全一致**；真实 `goblet` 前两步对照同样通过，方形 2 步旧 4.334s→新 2.709s，GIF/WebP 字节一致。
+
+### 8.3 真实课程全量方形验证（P1）
+
+- **`tshirt-d`（49 步 / 4198 帧）**：复用已有真实成片输入运行新方形批处理，耗时 **70.22s** 生成 49 条 `square/step-NN.mp4` + `square/full.mp4`（6.38 MB / 4198 帧 / 139.934s）；全量 `ffprobe` 校验每条 H.264 1080×1080 30/1 yuv420p + AAC 48kHz、帧数等于 `lesson.meta.json` 的 `length`、清单字节数一致，首步/末步/合并版 `ffmpeg -xerror` 解码通过，0 异常。
+- **`skirt`（76 步 / 5552 帧）**：真实完整构建 `python3 studio.py build skirt --share square` 成功，总墙钟 **429.47s**（`layout-preflight` 0.76s → `freeze-replay` 0.11s → `blender-export` 13.55s → `geometry-check` 13.41s → `render` 283.54s / 5717 帧喂入编码器 → `page` 10.39s → `share` 103.95s）；生成 76 条 `square/step-NN.mp4` + `square/full.mp4`，合并版 **8,807,050 bytes / 5552 帧 / 185.067s**。全量 `ffprobe` 校验 77 个文件全部 H.264 1080×1080 30/1 yuv420p + AAC 48kHz、每步帧数等于 `lesson.meta.json` 的 `length`（合计 5552）、清单字节数一致；首步/末步/合并版 `ffmpeg -xerror` 解码 0 异常。证据：[`media/evidence/skirt-square-validation.json`](media/evidence/skirt-square-validation.json)。
+- **`goblet`（35 步 / 2931 帧）**：阶段 D 已生成方形全套并校验；本轮新增预检与三版式普查仍 0 越界。
+
+### 8.4 教学语义驱动构图影子实验（不修改生产路径）
+
+`tools/composition_shadow.py` 只读 `lesson.ir.json` / `mesh.json` / `topology.json` / `lesson.meta.json`，按 `focus.label` 选择教学区域（`操作区域/目标轮廓/倒角细节` 取 `topology.sel[0]` 对应顶点；其余步骤取整物体），复用主视频的正交视角与主舞台 fit 近似投影到当前 compact/vertical/square 舞台，统计教学区域点的可见比例、裁切与尺寸占比（阈值：<阶段短边 12% 记为过小，>2% 点出界记为裁切）；语义影子目标把候选区域重新居中并填到舞台短边 62%。它不修改任何生产渲染/布局代码，也不调用 GPU。
+
+| 课程 | 版式 | 当前可见均值/最小 | 裁切步 | 过小步 | 全步尺寸中位 | 局部步骤尺寸中位（局部步数/过小） | 候选步 | 候选原尺寸中位 → 目标 0.62 | 全填充所需缩放中位 |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| goblet (35) | compact | 1.000/1.000 | 0 | 4 | 0.307 | 0.281（13 / 4） | 4 | 0.059→0.62 | ×10.65 |
+| goblet (35) | vertical | 1.000/1.000 | 0 | 4 | 0.307 | 0.281（13 / 4） | 4 | 0.059→0.62 | ×10.65 |
+| goblet (35) | square | 1.000/1.000 | 0 | 4 | 0.318 | 0.291（13 / 4） | 4 | 0.061→0.62 | ×10.29 |
+| tshirt-d (49) | compact | 1.000/1.000 | 0 | 3 | 0.624 | 0.175（13 / 3） | 3 | 0.043→0.62 | ×14.27 |
+| tshirt-d (49) | vertical | 1.000/1.000 | 0 | 3 | 0.624 | 0.176（13 / 3） | 3 | 0.043→0.62 | ×14.26 |
+| tshirt-d (49) | square | 1.000/1.000 | 0 | 3 | 0.646 | 0.182（13 / 3） | 3 | 0.045→0.62 | ×13.78 |
+| skirt (76) | compact | 1.000/1.000 | 0 | 4 | 0.624 | 0.414（16 / 4） | 4 | 0.090→0.62 | ×6.93 |
+| skirt (76) | vertical | 1.000/1.000 | 0 | 4 | 0.624 | 0.414（16 / 4） | 4 | 0.090→0.62 | ×6.92 |
+| skirt (76) | square | 1.000/1.000 | 0 | 4 | 0.646 | 0.428（16 / 4） | 4 | 0.093→0.62 | ×6.68 |
+
+完整逐步结果：[`media/evidence/composition-shadow-goblet.json`](media/evidence/composition-shadow-goblet.json)、[`media/evidence/composition-shadow-tshirt-d.json`](media/evidence/composition-shadow-tshirt-d.json)、[`media/evidence/composition-shadow-skirt.json`](media/evidence/composition-shadow-skirt.json)。
+
+- **单顶点目标口径**：`skirt` 有 4 步是「点选单个顶点」（`topology.sel[0]` 仅 1 个 index），单点包围盒为 0×0、无法计算尺寸，首版影子报告因此出现了 ×251–564 的失真假象。现已把单顶点选区的度量扩展为 **1-ring 邻接顶点邻域**（用 `topology.e` 求邻居；记录 `teaching_selected_points` 与 `teaching_expanded_to_neighbor_ring`，`teaching_point_count` 为邻域点数），并加入合成测试；多顶点选区保持原样。
+- **发现**：(1) 按该投影近似，当前主视频 fit（790×505 安全框）加方形只裁上下 14px，教学区域点**零裁切**，这三门课的当前风险不是「被裁掉」而是「局部目标太小」；(2) `goblet`/`tshirt-d`/`skirt` 全步尺寸中位分别 0.31/0.62/0.62，整物体步骤足够大，但 4/3/4 个局部操作步骤选中区域仅占阶段短边 4–9%，确实过小；(3) 无上限语义重构图需要 7–14× 缩放，会丢失整物体上下文，因此不应直接替换生产管线；下一步影子方向应是**有上限的轻量重构（如 ≤2–3× 或局部放大镜/inset）+ 像素级遮挡检查**，而不是全幅猛推。
+- **局限（未验证）**：正交投影为离线近似（未读实际逐帧 GPU 相机轨迹），按步骤终态采样、未计 HUD/指针遮挡与深度遮挡，点集而非像素分割，也未证明跨画幅复用同一几何/GPU 资源；因此仅作为候选筛选与量化基线，不能替代真实抽帧审阅。

@@ -414,7 +414,7 @@ class PhaseBLayoutFunctionTests(unittest.TestCase):
         self.assertEqual(layout.hint.text, "目标比例 1.4")
         self.assertLessEqual(layout.hint.font_size, 16.0)
         # A very long title shrinks to the 8*k floor and the row still fits its region.
-        long_step = dict(step, title="非常长的课程步骤标题" * 8)
+        long_step = dict(step, title="非常长的课程步骤标题" * 6)
         shrunk = render_plan.compact_layout(long_step, 22, 35, 480, measure=self._measure)
         self.assertGreaterEqual(shrunk.title.font_size, 8.0)
         self.assertLess(shrunk.title.font_size, layout.title.font_size)
@@ -452,7 +452,7 @@ class PhaseBLayoutFunctionTests(unittest.TestCase):
         self.assertEqual(layout.footer.text, "材质为效果预览 · 工程保留白模")
         self.assertEqual(layout.footer.y, 1068)
         # Long title shrinks down to the 24px floor rather than overflowing.
-        shrunk = render_plan.square_layout(dict(indexed, title="很长的方形步骤标题" * 8), 20, 35, meta,
+        shrunk = render_plan.square_layout(dict(indexed, title="很长的方形步骤标题" * 5), 20, 35, meta,
                                            measure=self._measure)
         self.assertGreaterEqual(shrunk.title.font_size, 24.0)
         self.assertLess(shrunk.title.font_size, layout.title.font_size)
@@ -465,10 +465,37 @@ class PhaseBLayoutFunctionTests(unittest.TestCase):
                      hints=["x"] * 32, cues=[])
         with self.assertRaises(render_plan.LayoutError):
             render_plan.square_layout(crowd, 0, 35, meta, measure=self._measure)
+        # Title and hint that still overflow at their minimum sizes are also hard failures.
+        with self.assertRaises(render_plan.LayoutError) as caught:
+            render_plan.square_layout(dict(step, title="超长标题" * 40), 0, 35, meta, measure=self._measure)
+        self.assertIn("title_row", str(caught.exception))
+        with self.assertRaises(render_plan.LayoutError) as caught:
+            render_plan.square_layout(dict(step, hints=["超长提示" * 80, "b", "c", "d"], cues=[[0, 0, "x"]]),
+                                      0, 35, meta, measure=self._measure)
+        self.assertIn("hint_row", str(caught.exception))
+
+    def test_vertical_collision_and_overflow_are_hard_layout_errors(self):
+        meta = dict(title="测试课程", chapters=["形状", "细节"], fps=30)
+        base = dict(index=0, chapter=0, title="拉长方块", op="S",
+                    keys="S → X → 1.4 → Enter", hints=["缩放", "沿 X 轴", "目标比例", "确认"],
+                    start=0, length=60, cues=[[0, 0, "缩放"]])
+        # 4+ rows of keys push the key grid into the fixed footer.
+        keys = ["A"] * 36 + ["Enter"]
+        crowd = dict(base, keys=" → ".join(keys), hints=["提示"] * len(keys), cues=[[0, 0, "提示"]])
+        with self.assertRaises(render_plan.LayoutError) as caught:
+            render_plan.vertical_layout(crowd, 0, 3, meta, measure=self._measure)
+        self.assertIn("collides with footer", str(caught.exception))
+        with self.assertRaises(render_plan.LayoutError) as caught:
+            render_plan.vertical_layout(dict(base, title="超长标题" * 40), 0, 3, meta, measure=self._measure)
+        self.assertIn("step_title", str(caught.exception))
+        with self.assertRaises(render_plan.LayoutError) as caught:
+            render_plan.vertical_layout(dict(base, hints=["超长提示" * 80, "b", "c", "d"],
+                                             cues=[[0, 0, "x"]]), 0, 3, meta, measure=self._measure)
+        self.assertIn("active_hint", str(caught.exception))
 
     def test_vertical_layout_wraps_keys_and_keeps_footer_fixed(self):
         keys = ["A"] * 10 + ["Enter"]
-        step = dict(index=4, chapter=1, title="很长的竖屏步骤标题" * 4, op="S",
+        step = dict(index=4, chapter=1, title="很长的竖屏步骤标题" * 3, op="S",
                     keys=" → ".join(keys), hints=[f"提示 {i}" for i in range(len(keys))],
                     start=0, length=60,
                     cues=[[0, 0, "提示 0"], [10, 2, "提示 2"]])

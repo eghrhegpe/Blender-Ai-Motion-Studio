@@ -557,3 +557,13 @@ MOTION_STUDIO_TERMINAL_FRAME=1 python /path/to/repo/perf/bench_render_trace.py c
 花器额外 Q-D-D-Q 4.553/4.471/4.390/4.270 s（中位 −0.42%，进程 CPU +1.13%）；未稳定复现首轮窗口改善。Q 在杯/裙相对于两个 D 均值仅 −1.50%/−1.01%，杯和裙 RGB `read_into` 提交/Buffer.read 取回累计 3726.5/11.5、2864.4/20.4 ms，软件 GL 的等待大部分已发生在提交调用中。不是独立 GPU 时间或物理 GPU 结论。P 需要两槽 14,774,400 B，未减少实际读回字节/次数。见 [Khronos PBO 文档](https://wikis.khronos.org/opengl/Pixel_Buffer_Object)，PBO 不保证异步收益。
 
 实验分支六项真实 EGL/容量/失败回归通过，三路独立复审后加固实际已分配容量、完整 crop、RGBA 格式、两槽释放和异常原样传播。同一裙三窗270帧再次复验，完整操作字典及RGB同一。实验分支 fast 334 核心、文档与站点通过。**停止当前软件 GL 的 PBO 整课实验，不改生产，不扩大 LRU。** 物理 GPU 或新的不同负载出现时才采用同样测试协议独立复测。无整片 PBO 编码、硬件 GPU 或 Windows 性能结论。上一轮 R21 可选优化保持不变。
+
+### R24：RenderPlan 收口后的分享编码普查与布局预检（不扩张架构）
+
+阶段 D 收口后按质量优先级补齐：`engine/layout_preflight.py` 在渲染前用临时目录子进程编译 `scene/timeline` 同源步骤元数据，逐步骤起点/终点/cue 帧检查 compact/vertical/square 布局；`render_plan` 增加标题/按键/提示硬越界和竖屏页脚碰撞 `LayoutError`；`studio.py build --share` 在 Blender 前调用，`share.py` 在 ffmpeg 前再校验，`errors.py` 报 `E_LAYOUT`。14 门真实课程三版式普查 0 越界（4,662 个状态样本，`tools/layout_survey.py` 10.0s；证据 `docs/media/evidence/layout-survey-14-courses.json`）；竖屏最多 2 行按键（tshirt-d/tshirt-c），`key_bottom=1485`、`hint_bottom=1554`，距页脚顶 1596 余 42px；真实 skirt 76 步/379 样本预检 0.76s。
+
+分享编码成本用 `tools/share_profile.py` 在真实 goblet 第 6 步（100 源帧，compact 40 帧）分离（单次样本墙钟，仅定位非门禁）：compact 解码 0.213s / 合成 0.106s / 管道 0.016s / 编码 0.171s；vertical 0.944 / 0.909 / 0.488 / 1.125；square 0.883 / 0.587 / 0.332 / 0.593。旧管线每格式「逐步+合并」两遍解码/合成，全课重复工作量估算 compact 9.3s、vertical 54.3s、square 43.1s，合计 ~106.8s。改为 `encode_*_with_merged` 单次解码/合成同时喂单步与合并编码器（保留旧单组 API）；真实 goblet 前两步旧→新：gif 2.477→1.798s（−27.4%）、vertical 5.713→3.922s（−31.4%）、square 3.672→2.459s（−33.0%）；GIF/WebP 逐字节一致，MP4 解码流 MD5 一致（`tests/test_share_batch.py` 5s 合成视频回归）。报告 JSON：`docs/media/evidence/share-profile-goblet.json`。
+
+真实课程全量方形验证：`tshirt-d` 49 步/4198 帧复用成片输入 70.22s 完成，帧数/编码/字节/解码全通过；`skirt` 完整构建 429.47s（预检 0.76s、Blender 导出 13.55s、几何 13.41s、主视频渲染 283.54s、页面 10.39s、方形分享 103.95s），76 步/5552 帧 + `full.mp4`（8,807,050 bytes / 185.067s），77 个文件全部 1080×1080 30fps H.264 yuv420p + AAC 48kHz、帧数=meta length、字节=manifest、解码 0 异常（证据 `docs/media/evidence/skirt-square-validation.json`）。
+
+只读构图影子 `tools/composition_shadow.py` 复用主视频正交 fit 近似与 topology 选中语义，量化当前 master-crop 与 62% 语义重构图：goblet 35 步 / tshirt-d 49 步 / skirt 76 步在当前三版式教学点可见率均 1.000、0 裁切；局部选中步骤尺寸中位 0.281/0.175/0.414，过小步分别 4/3/4（<0.12 短边），候选原尺寸中位 0.059/0.043/0.090，全填充需 ×10.65/×14.27/×6.93，说明不能直接全幅猛推，下一步应做有上限重构/放大镜 inset 与像素遮挡验证。skirt 的单顶点选区（4 步）改为 1-ring 邻接顶点邻域度量，修复单点 0×0 包围盒导致的 ×251–564 失真假象。局限：离线正交近似、终态采样、点集、未计 HUD/深度遮挡。证据：`docs/media/evidence/composition-shadow-{goblet,tshirt-d,skirt}.json`。
