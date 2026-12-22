@@ -159,10 +159,10 @@ CATALOG = (
          "Ctrl+A → 缩放：应用缩放；倒角等修改器前常需要"),
 
     # ------------------------------------------------ 材质配色（新建/设色/指定）
-    _cmd("MATNEW", "材质配色", MODE_OBJECT, "MATNEW <槽号>", "槽号必填，< 顶层 materials 数",
-         "在材质属性点「新建」，命名为 materials[槽号].name；配 MATCOLOR 设色、MAT 指定"),
-    _cmd("MATCOLOR", "材质配色", MODE_OBJECT, "MATCOLOR <槽号>", "槽号必填，< 顶层 materials 数",
-         "点「基础色」→十六进制输入 materials[槽号].color 对应的 #RRGGBB→确认；导出写入 Principled BSDF 基础色"),
+    _cmd("MATNEW", "材质配色", MODE_BOTH, "MATNEW <槽号>", "槽号必填，< 顶层 materials 数",
+         "材质属性点「新建」，命名为 materials[槽号].name（物体/编辑模式均可）；配 MATCOLOR 设色、MAT 指定"),
+    _cmd("MATCOLOR", "材质配色", MODE_BOTH, "MATCOLOR <槽号>", "槽号必填，< 顶层 materials 数",
+         "点「基础色」→十六进制输入 materials[槽号].color 对应的 #RRGGBB→确认（物体/编辑模式均可）；导出写入 Principled BSDF 基础色"),
     _cmd("MAT", "材质配色", MODE_BOTH, "MAT <槽号>", "槽号从 0 起，< 顶层 materials 数（最多 8）",
          "给当前选中对象/面指定材质槽"),
     _cmd("LINKMAT", "材质配色", MODE_OBJECT, "LINKMAT [槽号]", "默认 1",

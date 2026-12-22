@@ -435,7 +435,7 @@ for i,step in enumerate(S):
  step['in_edit']=editing or op=='TAB'
  if (op in edit_ops and op!='TAB')!=editing and op not in free:
   raise ValueError(f'Check edit mode before {op} (step {i+1}: {step["title"]})')
- if op in ('PICK','WIRE','SOLID','SUB','SMOOTH','SUBLEVEL','BEVMOD','LINKMAT','APPLY','BEND','MODAPPLY','MATNEW','MATCOLOR') and editing:
+ if op in ('PICK','WIRE','SOLID','SUB','SMOOTH','SUBLEVEL','BEVMOD','LINKMAT','APPLY','BEND','MODAPPLY') and editing:
   raise ValueError(f'{op} needs Object Mode (step {i+1}: {step["title"]})')
  if op=='TAB':editing=True
  if op in ('EXIT','SPLIT'):editing=False

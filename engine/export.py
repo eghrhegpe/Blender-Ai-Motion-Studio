@@ -136,15 +136,15 @@ for i,st in enumerate(S):
   obs.remove(target[0]);obs.append(target[0]);target[0].select_set(True)
   bpy.context.view_layer.objects.active=target[0]
  elif op=='WIRE':topology[i]=obj_record(obs[-1])
- elif op=='MATNEW':
-  add_slots(obs[-1],int(args[0]))
- elif op=='MATCOLOR':
+ elif op in ('MATNEW','MATCOLOR'):
   k=int(args[0]);add_slots(obs[-1],k)
-  mat=obs[-1].data.materials[k]
-  mat.diffuse_color=tuple(materials[k]['color'])+(1,)
-  mat.use_nodes=True
-  bsdf=mat.node_tree.nodes.get('Principled BSDF')
-  if bsdf:bsdf.inputs['Base Color'].default_value=tuple(materials[k]['color'])+(1,)
+  if op=='MATCOLOR':
+   mat=obs[-1].data.materials[k]
+   mat.diffuse_color=tuple(materials[k]['color'])+(1,)
+   mat.use_nodes=True
+   bsdf=mat.node_tree.nodes.get('Principled BSDF')
+   if bsdf:bsdf.inputs['Base Color'].default_value=tuple(materials[k]['color'])+(1,)
+  if in_edit:topology[i]=edit(obs[-1],st,topology[i-1])
  elif op=='MAT' and not in_edit:
   slot=int(args[0]);add_slots(obs[-1],slot)
   for p in obs[-1].data.polygons:p.material_index=slot

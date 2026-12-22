@@ -55,7 +55,7 @@ def edit_rotation_points(i,u):
 
 def editstate(i,q):
  op=S[i]['op']
- if op in ('PICK','WIRE','SPLIT','LINKMAT','SUBLEVEL','MATNEW','MATCOLOR'):return
+ if op in ('PICK','WIRE','SPLIT','LINKMAT','SUBLEVEL'):return
  if op=='TAB' and q<.15 or op=='EXIT' and q>.15:return
  threshold={'VERT':.55,'EDGE':.55,'FACE':.55,'PRE':.55,'CUT':1.12,'BOUNDARY':.55,
             'LOOP':.55,'CLEAR':.25,'EXIT':2,'BEVEL':.48,'I':.48,'E':.48,'S':.48,

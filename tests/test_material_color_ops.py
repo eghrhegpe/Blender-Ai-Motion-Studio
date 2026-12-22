@@ -73,18 +73,21 @@ class MaterialColorOpsTest(unittest.TestCase):
                 out = compile_steps([{"cmd": "ADD", "title": "a"}, {"cmd": cmd + " 0", "title": "t"}], materials=None)
                 self.assertIsInstance(out, str)
 
-    def test_object_mode_only(self):
-        for cmd in ("MATNEW 1", "MATCOLOR 1"):
+    def test_both_modes_allow_new_and_color(self):
+        for cmd in ("MATNEW 1", "MATCOLOR 1", "MAT 1"):
             with self.subTest(cmd=cmd):
-                out = compile_steps([
+                object_out = compile_steps([{"cmd": "ADD", "title": "a"}, {"cmd": cmd, "title": "t"}])
+                edit_out = compile_steps([
                     {"cmd": "ADD", "title": "a"},
                     {"cmd": "TAB", "title": "tab"},
                     {"cmd": "ALL", "title": "all"},
                     {"cmd": cmd, "title": "t"},
                     {"cmd": "EXIT", "title": "exit"},
                 ])
-                self.assertIsInstance(out, str)
-                self.assertIn("needs Object Mode", out)
+                self.assertNotIsInstance(object_out, str)
+                self.assertNotIsInstance(edit_out, str)
+                self.assertEqual(edit_out[3]["op"], cmd.split()[0])
+                self.assertTrue(edit_out[3]["in_edit"])
 
     def test_custom_hints_keep_cue_count(self):
         out = compile_steps([

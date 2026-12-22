@@ -324,7 +324,7 @@ def main():
         p.error(f"Blender not found: pass --blender or set {BLENDER_ENV}")
     with tempfile.TemporaryDirectory(prefix="native-replay-") as tmp:
         base = Path(tmp)
-        for name, steps in (("cup", 21), ("skirt", 76)):
+        for name, steps in (("cup", 21), ("skirt", 80)):
             source = ROOT / "courses" / name / (name + ".json")
             old = base / "reference"
             old.mkdir(exist_ok=True)
@@ -372,7 +372,7 @@ def main():
         fail = invoke(args.blender, script, "--output", empty, cwd=base)
         assert fail.returncode != 0 and "step 2" in fail.stdout, fail.stdout
         assert not empty.exists()
-    print("cup (21), skirt (76): standalone parity, no overwrite, unsupported step rejection")
+    print("cup (21), skirt (80): standalone parity, no overwrite, unsupported step rejection")
 
 
 if __name__ == "__main__":
