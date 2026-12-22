@@ -1,6 +1,6 @@
 # T 恤方案 B2：造型优化对照报告
 
-> **历史快照**：记录 B2 阶段造型对照；当前正式版是 [T 恤正式版 D 报告](../tshirt-d/REPORT.md)，文中“C 尚未合并”等状态已被 D 取代。
+> **历史快照**：记录 B2 阶段造型对照；当前正式版是 [T 恤正式版 D 报告](../tshirt-d/REPORT.md)，文中“C 尚未合并”等状态已被 D 取代。课程源仍在仓库但不进学员课程库（`catalog.json` 中 `hidden: true`）。
 
 > 独立分支 `course-tshirt-b2`，基于 `course-tshirt-contract`（含通用 `topology` 验收契约与最新 `origin/master` 7d5ec5d 引擎优化）。基线 B 保留在 `course-tshirt-b`；A 仅作结构错误对照，不再优化。C 在独立分支 `course-tshirt-c` 验证方法优化。
 
