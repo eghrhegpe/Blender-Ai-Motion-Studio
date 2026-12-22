@@ -14,7 +14,7 @@ class MoveListTests(unittest.TestCase):
         steps = [
             {"chapter": 0, "title": "添加圆环起底", "keys": "Shift+A → 网格 → 圆环",
              "hints": ["打开添加菜单", "展开网格", "选圆环"]},
-            {"chapter": 0, "title": "<b>压扁</b>", "keys": "S → Z → 0.3 → 回车",
+            {"chapter": 0, "title": "<b>压扁</b>", "keys": "S → Z → 0.3 → Enter",
              "hints": ["缩放", "选择 Z 轴", "输入 0.3", "确认"]},
             {"chapter": 1, "title": "挤出", "keys": "E → Z → 0.05 → 回车",
              "hints": ["挤出", "沿 Z 轴", "确认"]},
@@ -33,6 +33,8 @@ class MoveListTests(unittest.TestCase):
             self.assertIn(f'data-step="{index}"', html)
         self.assertIn("<kbd>Shift+A</kbd><i>→</i><kbd>网格</kbd><i>→</i><kbd>圆环</kbd>", html)
         self.assertIn("打开添加菜单 → 展开网格 → 选圆环", html)
+        self.assertIn("<kbd>0.3</kbd><i>→</i><kbd>回车</kbd>", html)
+        self.assertNotIn("<kbd>Enter</kbd>", html)
         self.assertIn("&lt;b&gt;压扁&lt;/b&gt;", html)
         self.assertNotIn("<b>压扁</b>", html)
 

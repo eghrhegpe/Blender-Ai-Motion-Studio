@@ -153,7 +153,7 @@ def moves_dialog_html(steps, chapters):
     for chapter, (title, members) in enumerate(zip(titles, grouped)):
         rows = []
         for index, step in members:
-            tokens = [token.strip() for token in str(step.get("keys", "")).split("→") if token.strip()]
+            tokens = [token.strip().replace("Enter", "回车") for token in str(step.get("keys", "")).split("→") if token.strip()]
             keys_html = "<i>→</i>".join(f"<kbd>{escape(token)}</kbd>" for token in tokens)
             hints = [str(hint) for hint in (step.get("hints") or []) if str(hint).strip()]
             hints_html = (f'<span class="move-hints">{escape(" → ".join(hints))}</span>'
