@@ -382,6 +382,14 @@ python tests/test_viewer_keyboard.py build/cup/preview/output/cup/index.html  # 
 - 量化：杯课总上传字节 8,286,792→874,266 B（-89.4%），较第四轮基线 -92.0%；合成大场景 2,573,256→1,509,412 B（-41.3%），较第四轮基线 -95.7%；杯课静态场景编译 7→1。
 - 结论：P1 选区零坐标上传已落地（选区/反馈只改索引，隔离/线框可 0 上传）；P2 跨快照静态层与池化顶点复用已落地。离线绘制计划与按字节静态缓存预算仍属后续。
 
+### 6.9 第七轮 C 路：原生重放浮点标定与几何意图变异测试
+
+- **原生重放验收契约**：旧 `signature()` 先把坐标 `round(..., 5)` 再按 Counter 精确比较，`1e-7 m` 的浮点抖动跨过十进制舍入边界会放大成 `1e-5 m` 的伪差异（见 `skirt same-version`）。新实现保留离散字段精确比较（顶点/边/面/三角数量、面度数分布、边度数分布、连通分量、选择重数、修改器栈与 `stacks.json` 字节），仅对原始顶点/边/面坐标、选择点与 target 坐标做容差比较；`TOLERANCE = 5e-7 m`，`tests/test_native_signature.py` 先锁住“离散字段拒绝、超容差拒绝、修改器顺序拒绝、stacks 精确比较”。
+- **实测标定**（`python3 scripts/calibrate_native_replay.py --runs 3 --json build/topology-report/native-calibration.json`，Blender 5.2.5 LTS，同一门课 3 次独立原生回放，两两对比）：`cup` 2 组对比共 2,880 匹配点，坐标最大漂移 0；`skirt` 2 组对比共 18,816 匹配点，最大漂移 `3.332e-8 m`；合计 21,696 匹配点，target 最大 `4.912e-9 m`，变换漂移 0，离散不匹配 0，未匹配点 0，`stacks.json` 逐字节一致、签名全一致。`5e-7` 约为观测最大值的 15.0 倍，同时比旧 `5e-6` 紧 10 倍；`tests/test_native_replay.py` 真实通过（67.4 s）。
+- **几何意图变异测试**：`scripts/intent_mutations.py` 在真实 Blender 导出与 `engine/check.py` 上构造 10 个错误变体（台灯 5：封底、删 `MODUP` 错序、删灯罩 `BEVMOD`、灯罩上移 0.10 m、壁厚 0.025→0.002 m；花器 5：删 `FILL`、删 `SOLID`、删 `SUB`、底环上移、杯口缩放 1.036→0.80）。两门正式课原始模型控制组均 `geometry OK`；错误变体 **10/10 拒绝（100%）**，无导出失败或存活变体。实际首先拦截层：`size` 5、`center` 2、`modifiers` 1、`rays` 2（部分变体会先被外层尺寸/中心契约拦下，属于纵深防御；指定层的正反例另由 `expect.modifiers`/`expect.rays` 单元与 `test_goblet_intent.py` 保证）。并行补充的 `tests/test_goblet_mutations.py` 另对 cavity 探针证据与模型做 19 个变异，全部 19/19 拒绝。
+- **全量严格门禁**（提交 `1b0717f` 合入后 `python3 run_tests.py --strict --keep-going`）：12 个套件全 PASS（总 549.3 s），包含新增 `test_goblet_mutations.py`（63.7 s）、`test_goblet_variants.py`（31.8 s）、`test_native_replay.py`（67.4 s）与 unit tests（8.9 s，含 `test_intent_mutations`/`test_native_calibration`）；此前失败的 `skirt same-version` 已修复。
+- **真实成片与离线包复验**（同一台 4 核 Linux / llvmpipe，Blender 5.2.5 LTS）：`python3 studio.py build lamp` 178 s（render 165.25 s，geometry-check 3.20 s，44 步/196 暂停点）与 `build goblet` 147 s（render 133.37 s，geometry-check 3.11 s，35 步/207 暂停点）均成功；`preview` 复核 geometry-check 2.94 s/2.82 s、preview-frames 8.67 s/6.91 s。`pack lamp --version V1`（8 s）与 `pack goblet --version V2`（6 s）生成离线包；完整解压后校验 9 条 SHA-256、`ffprobe` 1440×810/h264/yuv420p/30 fps/AAC（`silent.mp4` 无音轨）、`ffmpeg -v error -xerror` 全片解码、Chromium 146 实际网页回放（`tests/test_lessons.py::playback`，44 步/196 cues 与 35 步/207 cues，无 pageerror/失败请求）及解压包内 `replay.py` 独立原生重放（44/35 步，Blender 5.2.5 LTS，无 `.incomplete`）全部通过；成片时长 133.67 s / 103.20 s，离线包 13.18 MB / 12.14 MB。
+
 ## 7. 未解决风险与限制
 
 **想再提速，先看约束能松到哪：**
