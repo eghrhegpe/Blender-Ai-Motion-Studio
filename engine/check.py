@@ -49,9 +49,9 @@ def ray_hits(verts,tris,origin,direction):
         if not out or abs(float(x)-out[-1])>1e-5:out.append(float(x))
     return out
 
-def mirror_error(points,axis):
-    """Largest distance from a mirrored point to the nearest original point."""
-    q=points.copy();q[:,axis]*=-1
+def mirror_error(points,axis,about=0.):
+    """Largest distance from a point mirrored about axis=about to the nearest original point."""
+    q=points.copy();q[:,axis]=2*about-q[:,axis]
     worst=0.
     for s in range(0,len(q),128):
         d=q[s:s+128,None,:]-points[None,:,:]
@@ -134,10 +134,11 @@ def check_chapter(c,index):
         if 'center' in spec and np.any(np.abs(center-np.array(spec['center'],float))>tol):
             raise ValueError(f'Chapter {c+1} {name} center {np.round(center,4).tolist()} != expected {spec["center"]} (tol {tol})')
         if 'symmetric' in spec:
+            about=spec.get('about',[0,0,0])
             for ax in spec['symmetric']:
-                err=mirror_error(w,'XYZ'.index(ax))
+                i='XYZ'.index(ax);err=mirror_error(w,i,about[i])
                 if err>0.005:
-                    raise ValueError(f'Chapter {c+1} {name} not symmetric about {ax}=0: max mirror error {err:.4f} m')
+                    raise ValueError(f'Chapter {c+1} {name} not symmetric about {ax}={about[i]:g}: max mirror error {err:.4f} m')
         if 'waist' in spec:
             q=spec['waist'];a='XYZ'.index(q['across']);b='XYZ'.index(q['along'])
             band=np.abs(w[:,a]-center[a])<=0.01*size[a]
@@ -153,15 +154,26 @@ def check_chapter(c,index):
         if 'notch' in spec:
             q=spec['notch'];a='XYZ'.index(q['across']);b='XYZ'.index(q['along']);tolq=q.get('tol',0.02)
             depths=[]
-            for mask in (w[:,a]<center[a],w[:,a]>=center[a]):
-                half=w[mask]
-                if not len(half):raise ValueError(f'Chapter {c+1} {name} notch: half is empty')
-                low=half[:,b].min();high=half[:,b].max()
-                slab=half[half[:,b]<=low+0.2*(high-low)]
-                alo,ahi=slab[:,a].min(),slab[:,a].max();mid=(alo+ahi)/2
-                if ahi-alo<=0:raise ValueError(f'Chapter {c+1} {name} notch: empty bottom slab')
-                middle=slab[np.abs(slab[:,a]-mid)<=0.1*(ahi-alo)]
+            if 'center' in q:
+                # One-sided ribbon: read the notch at an explicit bottom centre instead of mirror halves.
+                split=float(q['center'])
+                low=float(w[:,b].min());high=float(w[:,b].max())
+                slab=w[w[:,b]<=low+0.2*(high-low)]
+                span=float(slab[:,a].max()-slab[:,a].min()) if len(slab) else 0.0
+                if span<=0:raise ValueError(f'Chapter {c+1} {name} notch: empty bottom slab')
+                middle=slab[np.abs(slab[:,a]-split)<=0.03*span]
+                if not len(middle):raise ValueError(f'Chapter {c+1} {name} notch: no vertices near center {split:g}')
                 depths.append(float(middle[:,b].min()-low))
+            else:
+                for mask in (w[:,a]<center[a],w[:,a]>=center[a]):
+                    half=w[mask]
+                    if not len(half):raise ValueError(f'Chapter {c+1} {name} notch: half is empty')
+                    low=half[:,b].min();high=half[:,b].max()
+                    slab=half[half[:,b]<=low+0.2*(high-low)]
+                    alo,ahi=slab[:,a].min(),slab[:,a].max();mid=(alo+ahi)/2
+                    if ahi-alo<=0:raise ValueError(f'Chapter {c+1} {name} notch: empty bottom slab')
+                    middle=slab[np.abs(slab[:,a]-mid)<=0.1*(ahi-alo)]
+                    depths.append(float(middle[:,b].min()-low))
             if any(abs(d-q['depth'])>tolq for d in depths):
                 raise ValueError(f'Chapter {c+1} {name} notch depth {[round(d,4) for d in depths]} != expected {q["depth"]} (tol {tolq})')
 
