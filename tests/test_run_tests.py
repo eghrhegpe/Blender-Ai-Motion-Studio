@@ -152,7 +152,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(docs["labels"], ["test_docs.py"])
         self.assertFalse(docs["escalated_full_gate"])
 
-        site = run_tests.select_domains(["scripts/site_build.py"])
+        site = run_tests.select_domains(["scripts/site_build.py", "scripts/site_markdown.py"])
         self.assertEqual(site["labels"], ["test_docs.py", "test_site_build.py"])
 
         geometry_test = run_tests.select_domains(["tests/test_vessel_stress_generalization.py"])

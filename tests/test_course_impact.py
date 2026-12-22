@@ -35,6 +35,11 @@ class ImpactTest(unittest.TestCase):
         self.assertIn("Fast CI does not execute Blender gates", course_impact.render_summary(report))
 
 
+    def test_markdown_renderer_only_affects_site(self):
+        report = course_impact.classify(ROOT, ["scripts/site_markdown.py"])
+        self.assertTrue(report["site_changed"])
+        self.assertEqual(report["production_courses"], [])
+
     def test_catalog_sidecar_changes_site_not_blender_production(self):
         report = course_impact.classify(ROOT, ["courses/goblet/catalog-entry.json"])
         self.assertTrue(report["site_changed"])

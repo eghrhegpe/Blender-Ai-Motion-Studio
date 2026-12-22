@@ -31,6 +31,7 @@ SITE_EXACT = {
     "courses/paths.json",
     "courses/projects.json",
     "scripts/site_build.py",
+    "scripts/site_markdown.py",
     "scripts/course_catalog.py",
     "scripts/course_library.py",
     "scripts/mirror_budget.py",

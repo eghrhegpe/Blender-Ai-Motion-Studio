@@ -39,7 +39,7 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 | 输出 | 唯一事实源 | 复用的现有逻辑 |
 | --- | --- | --- |
 | 首页五屏 | `site.json.home` + catalog + 课程源 + `projects.json` | 标题/步骤数/分类/封面/发布状态全部派生；顶栏主按钮直达课程库；首页只做精选与直接开始时不再铺方向卡、能力卡或四步流程 |
-| 文档页 `*.html` | `site.json.docs` 指向的 Markdown | `slug()` 与 `test_docs.py` 的 GitHub 锚点规则一致；链接与 `#锚点` 改写到输出布局 |
+| 文档页 `*.html` | `site.json.docs` 指向的 Markdown | `scripts/site_markdown.py` 单一纯渲染器，站点生成器仅传入链接解析； `slug()` 与 `test_docs.py` 的 GitHub 锚点规则一致；链接与 `#锚点` 改写到输出布局 |
 | 课程库 `courses/index.html` | 类别定义 + `courses/<id>/catalog-entry.json` + `courses/<id>/<id>.json` + `courses/paths.json` | `course_library.load_catalog` / `difficulty` / `source_meta`；唯一课程总目录：头部一行标题 + 课程/题材/在线数量 + 内联 CTA，顶部路线只保留路线名、难度与课程顺序（三条路线说明合并为一个折叠项），难度筛选、题材锚点与「难度说明」折叠项同一工具栏；卡片展示学习难度词义、操作量降为次要工程指标 |
 | 课程详情 `courses/<id>/index.html` | 同名课程 JSON + 清单 + 镜像状态；可选 `courses/<id>/selection.json` 方法选型、`courses/<id>/judgment.json` 专家判断卡；`courses/projects.json` 中指向该课的任务；`paths.json` 的路线邻接 | 桌面宽屏（≥1000px）为双栏：左栏吸顶课程概览（面包屑、标题、难度/步数/章数标签、摘要、唯一主操作按钮、成品封面、路线上一门/下一门），右栏为唯一学习主列：课程章节（不再有重复的「学习目标」里程碑；第一章展开真实步骤与结果，其余章折叠为单行标题，`result`/`prep` 只在展开后的正文出现一次）→ 独立实践（目标→检查条件）→ 默认折叠的练习检查清单 → 默认折叠的「课程文件与发布包」唯一文件清单 → 默认折叠的工程验证记录（完整专家判断卡）。主操作按钮就是学习者唯一入口：`ready` 时顶部直接打开播放器壳 `learn/<id>/index.html`；镜像受限时进入自身降级说明页 `practice/<id>/index.html`；没有跟练时跳到文件清单。离线 ZIP、成片、模型与回放只在 `#releases` 列一次，不再保留底部「开始学习」三卡。手机单栏顺序为概览→章节→独立实践→检查清单→文件清单。方法选型操作量由 `course_library.selection_stats` 实时统计，坏文件直接报错 |
 | 跟练中心 `practice/index.html` | 镜像状态 + 可见课程源 + `site.json.practice.mirror_budget_mb`（当前 850 MB）+ `practice.split_viewer`（当前开启） | 只列 `ready` 且未超出镜像预算的课程（链接到 `learn/<id>/index.html`）；按学习路径顺序优先纳入预算，预算外的已发布课程不复制 viewer 资产进 Pages，生成“仅提供 Release 下载”的降级页；不列未发布或降级课程进入跟练中心 |
