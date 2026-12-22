@@ -1120,7 +1120,7 @@ def render_doc_toc(body):
         text = unescape(re.sub(r"<[^>]+>", "", label)).strip()
         items.append(f'<li class="toc-h{level}"><a href="#{escape(anchor, quote=True)}">{escape(text)}</a></li>')
     return (f'<details class="doc-toc"><summary>本页目录 <small>{len(items)} 节</small></summary>'
-            f'<nav aria-label="本页目录"><ol>{"".join(items)}</ol></nav></details>')
+            f'<nav aria-label="本页目录"><ul class="doc-toc-list">{"".join(items)}</ul></nav></details>')
 
 
 def render_learn_tabs(body):
