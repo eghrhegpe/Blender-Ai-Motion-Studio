@@ -22,6 +22,7 @@ document.addEventListener('keydown',e=>{
  e.preventDefault();stepFrame(e.key==='ArrowRight'?1:-1)
 })
 function present(f){
+ if(typeof wbGuardPlayback==='function'&&wbGuardPlayback(f))return
  if(f===displayed)return
  displayed=f
  canvas.dataset.frame=f

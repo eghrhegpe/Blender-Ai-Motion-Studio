@@ -4,7 +4,7 @@ const wbRoot=document.documentElement
 const wbEl=document.getElementById('practiceWorkbench')
 const wb$=id=>document.getElementById(id)
 const STUDY_MODE_KEY='motion-studio:study-mode',PRACTICE_STEP_KEY='motion-studio:practice-step'
-let practice=null,phaseItems=[],practiceBound=false
+let practice=null,phaseItems=[],practiceBound=false,wbActivationEpoch=0
 const wbFactCache=new Map()
 
 function wbEsc(value){
@@ -272,8 +272,8 @@ function wbNamedVerts(pose,name){
 function wbContractFor(step){
  const contract=typeof EXPECT_CONTRACT!=='undefined'?EXPECT_CONTRACT:null
  if(!contract||!Array.isArray(contract.chapters))return null
- const info=wbInfo(step)
- return contract.chapters.find(c=>c.chapter===info.chapterIndex)||null
+ // Chapter names are presentation text and need not be unique.
+ return contract.chapters.find(c=>Number.isInteger(c.firstStep)&&Number.isInteger(c.lastStep)&&step>=c.firstStep&&step<=c.lastStep)||null
 }
 function wbBounds(verts){
  const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity]
@@ -281,9 +281,11 @@ function wbBounds(verts){
  return {lo,hi,size:hi.map((v,k)=>v-lo[k]),center:lo.map((v,k)=>(v+hi[k])/2)}
 }
 function wbMirrorError(verts,axis,about){
- const n=verts.length,stride=n>700?Math.ceil(n/700):1
+ const n=verts.length
+ // Never let a skipped vertex certify symmetry. Keep UI work bounded.
+ if(n>700||!n)return null
  let worst=0
- for(let i=0;i<n;i+=stride){
+ for(let i=0;i<n;i++){
   const p=verts[i],qx=axis===0?2*about-p[0]:p[0],qy=axis===1?2*about-p[1]:p[1],qz=axis===2?2*about-p[2]:p[2]
   let best=Infinity
   for(let j=0;j<n;j++){
@@ -294,51 +296,92 @@ function wbMirrorError(verts,axis,about){
  }
  return Math.sqrt(worst)
 }
+// World-space snapshots are rounded to 7 decimal places at export. The
+// resulting size/center and mirrored-distance uncertainty is <= 2e-7 m;
+// defer the narrow ambiguous band instead of relaxing Blender's tolerance.
+function wbToleranceState(error,tol){
+ if(!Number.isFinite(error)||!Number.isFinite(tol)||tol<=0)return 'build'
+ const margin=2e-7
+ if(error<tol-margin)return 'ok'
+ if(error>tol+margin)return 'bad'
+ return 'build'
+}
 function wbCheckContract(contract,pose){
  const results=[]
+ const delegated=(check,reason='前端未复刻')=>({state:'build',text:check.label+'：需 Blender 端校验（'+reason+'）'})
+ const validTriple=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)
  for(const target of contract.targets||[]){
   const verts=wbNamedVerts(pose,target.object)
   for(const check of target.checks||[]){
    if(check.support!=='browser'){
-    results.push({state:'build',text:check.label+'：需 Blender 端校验（前端未复刻）'})
+    results.push(delegated(check))
     continue
    }
    if(!verts||!verts.length){
     results.push({state:'bad',text:check.label+'：未找到对象 “'+target.object+'”'})
     continue
    }
+   if(!verts.every(validTriple)){
+    results.push(delegated(check,'几何数据不完整'))
+    continue
+   }
    if(check.type==='size'||check.type==='center'){
     const b=wbBounds(verts),got=check.type==='size'?b.size:b.center
     const want=check.expected,tol=check.tol??0.01
-    const ok=got.every((v,k)=>Math.abs(v-want[k])<=tol+1e-6)
+    if(!validTriple(want)){results.push(delegated(check,'目标数据不完整'));continue}
+    const state=wbToleranceState(Math.max(...got.map((v,k)=>Math.abs(v-want[k]))),tol)
+    if(state==='build'){results.push(delegated(check,'接近容差边界或容差无效'));continue}
     const label=check.type==='size'?'尺寸':'中心'
-    const unit=check.type==='size'?' m':' m'
     const fmt=arr=>arr.map(v=>wbNum(v)).join(' × ')
-    results.push({state:ok?'ok':'bad',
-     text:ok?(label+' ✓ '+fmt(got)+unit):(label+' ✗ 当前 '+fmt(got)+unit+'，目标 '+fmt(want)+unit+'（容差 '+wbNum(tol,tol<.001?5:3)+'）')})
+    results.push({state,text:state==='ok'?(label+' ✓ '+fmt(got)+' m'):(label+' ✗ 当前 '+fmt(got)+' m，目标 '+fmt(want)+' m（容差 '+wbNum(tol,tol<.001?5:3)+'）')})
    }else if(check.type==='symmetric'){
-    let worst=0
-    for(const axis of check.axes||[]){
-     const k='XYZ'.indexOf(String(axis).toUpperCase())
-     if(k<0)continue
-     worst=Math.max(worst,wbMirrorError(verts,k,(check.about||[0,0,0])[k]||0))
+    if(verts.length>700){results.push(delegated(check,'超过 700 顶点，禁止抽样判通过'));continue}
+    const axes=check.axes,about=check.about??[0,0,0]
+    if(!Array.isArray(axes)||!axes.length||!validTriple(about)||axes.some(a=>!['X','Y','Z'].includes(a))){
+     results.push(delegated(check,'对称目标数据不完整'));continue
     }
-    const tol=check.tol??0.005,ok=worst<=tol+1e-6
-    results.push({state:ok?'ok':'bad',
-     text:ok?(check.label+' ✓ '+(check.axes||[]).join('/')+' 轴最大偏差 '+wbNum(worst,4)+' m'):
-      (check.label+' ✗ '+(check.axes||[]).join('/')+' 轴最大镜像偏差 '+wbNum(worst,4)+' m（上限 '+wbNum(tol)+' m）')})
+    let worst=0
+    for(const axis of axes){
+     const k='XYZ'.indexOf(axis)
+     worst=Math.max(worst,wbMirrorError(verts,k,about[k]))
+    }
+    const tol=check.tol??0.005,state=wbToleranceState(worst,tol)
+    if(state==='build'){results.push(delegated(check,'接近容差边界或容差无效'));continue}
+    results.push({state,text:state==='ok'?(check.label+' ✓ '+axes.join('/')+' 轴最大偏差 '+wbNum(worst,4)+' m'):
+      (check.label+' ✗ '+axes.join('/')+' 轴最大镜像偏差 '+wbNum(worst,4)+' m（上限 '+wbNum(tol)+' m）')})
    }else{
-    results.push({state:'build',text:check.label+'：需 Blender 端校验（前端未复刻）'})
+    results.push(delegated(check))
    }
   }
  }
  return results
 }
 function wbClearContract(){
- const list=wb$('wbContractList'),state=wb$('wbContractState'),note=wb$('wbContractNote')
+ const list=wb$('wbContractList'),state=wb$('wbContractState'),note=wb$('wbContractNote'),btn=wb$('wbVerifyChapter')
  if(list)list.replaceChildren()
- if(state)state.textContent='验收当前 3D 造型'
- if(note)note.textContent='按本章 expect 目标检查当前造型；前端未复刻的检查会标注“需 Blender 端校验”。'
+ const contract=practice&&wbContractFor(practice.step)
+ if(practice?.loading){
+  if(btn)btn.textContent='对照章末造型'
+  if(state)state.textContent=practice.loadFailed?'课程几何未载入':'正在加载课程几何'
+  if(note)note.textContent=practice.loadFailed?'加载失败；请刷新页面重试，或选择其他步骤。':'等待当前步及操作前几何分块；旧画面暂留，不对照。'
+  return
+ }
+ const lab=!!wbLabPose
+ const ready=contract&&practice.finished&&practice.step===contract.lastStep
+ if(btn)btn.textContent=lab?'试调对照章末目标':'对照章末造型'
+ if(!contract){
+  if(state)state.textContent='暂无验收项'
+  if(note)note.textContent='本章没有可用的 expect 目标；可对照本步几何变化。'
+ }else if(lab){
+  if(state)state.textContent='参数实验 · 非验收'
+  if(note)note.textContent='与章末目标作试调对照；当前变体未经过 Blender 校验。'
+ }else if(ready){
+  if(state)state.textContent='章末快照待对照'
+  if(note)note.textContent='浏览器仅对照课程快照的可验项；不代表你的 Blender 模型已验收。'
+ }else{
+  if(state)state.textContent='尚未完成章末'
+  if(note)note.textContent='完成本章最后一步后才对照章末目标；中间步骤不是成品。'
+ }
 }
 let wbLabPose=null
 function wbCurrentPose(){
@@ -376,34 +419,40 @@ function wbApplyLab(value){
  const range=wb$('wbLabRange');if(range&&Number(range.value)!==t)range.value=String(t)
  const valueEl=wb$('wbLabValue')
  if(valueEl)valueEl.textContent=Math.abs(t-1)<1e-6?'标准值 100%':'参数 ×'+t.toFixed(2)
- wbClearContract()
  const after=practice.lab.after
  if(Math.abs(t-1)<1e-6){
   wbLabPose=null
+  wbClearContract()
   wbRestoreStandardPose(practice.step)
   return
  }
  const {bv,av}=practice.lab
  const verts=bv.map((p,i)=>p.map((x,k)=>x+(av[i][k]-x)*t))
  wbLabPose={frame:after.frame,override:verts,key:after.key}
+ wbClearContract()
  if(typeof show==='function')show(practice.step+1,[0,practice.step,after.frame,verts,after.selections||0])
 }
 function wbVerifyCurrent(){
  if(!practice)return
  const list=wb$('wbContractList'),state=wb$('wbContractState'),note=wb$('wbContractNote')
- const contract=wbContractFor(practice.step)
- if(!contract||!contract.targets||!contract.targets.length){
-  if(state)state.textContent='暂无验收项'
-  if(note)note.textContent='本章没有声明 expect 目标；可在「完成后应该看到」对照本步几何变化。'
-  if(list)list.replaceChildren()
+ const contract=wbContractFor(practice.step),lab=!!wbLabPose
+ wbClearContract()
+ if(practice.loading||!contract||!contract.targets||!contract.targets.length)return
+ // A regular step is not eligible merely because its geometry happens to
+ // resemble the chapter end. Parameter experiments are explicitly diagnostic.
+ if(!lab&&(!practice.finished||practice.step!==contract.lastStep))return
+ const pose=wbCurrentPose()
+ if(!pose?.frame||(!lab&&(pose.frame!==contract.lastStep+1||pose.override))){
+  if(state)state.textContent='章末快照未确认'
+  if(note)note.textContent='当前回放不是可确认的章末求值快照；需 Blender 端校验。'
   return
  }
- const results=wbCheckContract(contract,wbCurrentPose())
+ const results=wbCheckContract(contract,pose)
  const failed=results.filter(r=>r.state==='bad').length,passed=results.filter(r=>r.state==='ok').length,delegated=results.filter(r=>r.state==='build').length
  if(list){
   list.replaceChildren()
   for(const item of results.filter(r=>r.state!=='build')){
-   const li=document.createElement('li');li.className=item.state;li.textContent=item.text;list.appendChild(li)
+   const li=document.createElement('li');li.className=lab?'build':item.state;li.textContent=lab?item.text.replace(' ✓ ',' 当前符合 ').replace(' ✗ ',' 当前偏差 '):item.text;list.appendChild(li)
   }
   const buildItems=results.filter(r=>r.state==='build')
   if(buildItems.length){
@@ -416,12 +465,35 @@ function wbVerifyCurrent(){
    list.appendChild(li)
   }
  }
- const parts=[passed+' 项通过']
- if(failed)parts.push(failed+' 项未达标')
+ const parts=[]
+ if(passed)parts.push(passed+(lab?' 项当前符合':' 项浏览器通过'))
+ if(failed)parts.push(failed+(lab?' 项当前有偏差':' 项未达标'))
  if(delegated)parts.push(delegated+' 项需 Blender 端校验')
- if(state)state.textContent=parts.join(' · ')
- if(note)note.textContent=failed?'当前 3D 造型与第 '+(contract.chapter+1)+' 章 “'+contract.title+'” 的目标仍有偏差。':
-  '当前 3D 造型通过前端可验的章节目标'+(delegated?'；其余 '+delegated+' 项由 Blender 构建端校验。':'。')
+ if(state)state.textContent=(lab?'试调对照 · ':'')+(parts.join(' · ')||'暂无可验项')
+ if(note){
+  if(lab)note.textContent='参数实验不是正式验收；当前变体未经过 Blender 校验。'
+  else if(!passed&&!failed)note.textContent='没有可由浏览器判定的项目，需要 Blender 端校验。'
+  else note.textContent=(failed?'课程章末快照有偏差。':'课程章末快照通过前端可验项。')+
+   (delegated?'其余 '+delegated+' 项需 Blender 端校验。':'')+'不代表你的 Blender 模型已验收。'
+ }
+}
+// A delayed video callback must not replace the experimental geometry while
+// keeping wbLabPose as the verifier's data source. Outside the practice-owned
+// frame, return to watching and invalidate the playback cache.
+function wbGuardPlayback(f){
+ if(!practice)return false
+ if(practice.loading)return true
+ const s=ir.steps[practice.step]
+ if(!s)return false
+ const expected=clampFrame(s.start+(practice.finished?s.length-1:0))
+ const actual=frameAt(v.currentTime)
+ if(v.paused&&(actual===expected||v.readyState===0)){
+  if(f!==expected||wbLabPose)return true
+  return false
+ }
+ exitPractice()
+ displayed=-1;previousPose=undefined
+ return false
 }
 function wbApplyGhost(){
  if(!viewport)return
@@ -494,7 +566,7 @@ function renderPractice(){
 function wbResetForStep(step){
  const tokens=wbTokens(step)
  wbLabPose=null
- practice={step,tokens,pos:0,char:0,hint:false,wrong:'',justOk:false,finished:false,lab:null}
+ practice={step,tokens,pos:0,char:0,hint:false,wrong:'',justOk:false,finished:false,lab:null,loading:false}
  wbClearContract()
 }
 function wbSeekStepStart(step){
@@ -507,10 +579,43 @@ function wbSeekStepStart(step){
 }
 function activatePracticeStep(step){
  if(!(step>=0&&step<list.length))return
+ const epoch=++wbActivationEpoch
  wbResetForStep(step)
- wbSeekStepStart(step)
- wbApplyGhost()
- renderPractice()
+ const start=()=>{
+  if(epoch!==wbActivationEpoch||!practice||practice.step!==step)return
+  practice.loading=false
+  wbClearContract()
+  wbSeekStepStart(step)
+  wbApplyGhost()
+  renderPractice()
+ }
+ // R7 split playback may only have chunk 0 and the final preview loaded.
+ // Reuse its loader; a prior frame and the current frame are both needed
+ // for a meaningful before/after comparison and parameter experiment.
+ const steps=step>0?[step-1,step]:[step]
+ const needs=typeof __chunkState!=='undefined'&&__chunkState&&
+  steps.some(j=>!__chunkState.loaded.has(__chunkForStep(j)))
+ if(!needs){start();return}
+ practice.loading=true
+ v.pause()
+ if(viewport)viewport.setGhost(null)
+ for(const id of ['wbDelta','practiceRail','wbContractList'])wb$(id)?.replaceChildren()
+ const lab=wb$('wbLab');if(lab)lab.hidden=true
+ const manual=wb$('practiceManual'),next=wb$('practiceNext')
+ if(manual)manual.hidden=true
+ if(next)next.hidden=true
+ const meta=wb$('wbMeta'),title=wb$('wbTitle'),prompt=wb$('practicePrompt')
+ if(meta)meta.textContent=wbPad(step+1)+' / '+wbPad(list.length)+' 步'
+ if(title)title.textContent=wbInfo(step).title
+ if(prompt)prompt.textContent='正在加载当前步及操作前几何…'
+ for(const id of ['wbResult','wbNarration','practiceActionCount','practiceFeedback']){const el=wb$(id);if(el)el.textContent=''}
+ wbClearContract()
+ Promise.all(steps.map(j=>__ensureStep(j))).then(start).catch(()=>{
+  if(epoch!==wbActivationEpoch||!practice||practice.step!==step)return
+  practice.loadFailed=true
+  if(prompt)prompt.textContent='几何加载失败，请刷新页面重试，或选择其他步骤。'
+  wbClearContract()
+ })
 }
 function startPracticeStep(step){
  if(!(step>=0&&step<list.length))return
@@ -520,23 +625,31 @@ function startPracticeStep(step){
 }
 function applyPracticeModeUi(mode){
  const next=mode==='practice'?'practice':'watch'
+ const changed=wbRoot.dataset.studyMode!==next
  wbRoot.dataset.studyMode=next
+ // The watch-only R7 lab must not leave a second vertex override active.
+ if(changed&&viewport?.setTrial)viewport.setTrial(null)
+ if(changed&&typeof labSync==='function')labSync(i)
  document.querySelectorAll('button[data-study-mode]').forEach(b=>
   b.setAttribute('aria-pressed',String(b.dataset.studyMode===next)))
  if(wbEl)wbEl.hidden=next!=='practice'
  try{localStorage.setItem(STUDY_MODE_KEY,next)}catch{}
 }
 function exitPractice(){
+ ++wbActivationEpoch
+ const step=practice?.step,hadLab=!!wbLabPose
  applyPracticeModeUi('watch')
  practice=null;wbLabPose=null
+ if(hadLab&&step!=null)wbRestoreStandardPose(step)
  if(wbEl)wbEl.hidden=true
  if(viewport)viewport.setGhost(null)
  wbSyncPhase()
 }
 function finishPractice(){
- if(!practice)return
+ if(!practice||practice.loading)return
  practice.finished=true;practice.wrong='';practice.justOk=true
  practice.lab=null;wbLabPose=null
+ wbClearContract()
  const s=ir.steps[practice.step]
  v.pause()
  const f=Math.max(0,Math.min(ir.length-1,s.start+s.length-1))
@@ -545,7 +658,7 @@ function finishPractice(){
  renderPractice()
 }
 function advancePractice(){
- if(!practice||practice.finished)return
+ if(!practice||practice.loading||practice.finished)return
  practice.pos++;practice.char=0;practice.hint=false;practice.wrong='';practice.justOk=true
  if(practice.pos>=practice.tokens.length)finishPractice()
  else renderPractice()
@@ -574,7 +687,7 @@ function practiceMismatch(spec,e){
  return '请先完成当前动作，再继续。'
 }
 function practiceKey(e){
- if(wbRoot.dataset.studyMode!=='practice'||!practice||e.isComposing||e.key==='Escape'||practice.finished)return
+ if(wbRoot.dataset.studyMode!=='practice'||!practice||e.isComposing||e.key==='Escape'||practice.loading||practice.finished)return
  if(document.querySelector('dialog[open]'))return
  const target=e.target
  if(target&&target.closest&&target.closest('input,select,textarea,[contenteditable="true"]'))return

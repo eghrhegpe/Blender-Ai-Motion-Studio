@@ -303,3 +303,6 @@ html[data-study-mode="practice"] #phaseRail{display:flex;gap:10px;overflow-x:aut
  html[data-view-layout="both"] .pair{width:min(100%,calc((100vh - 238px) * 2.9 + var(--layout-pair-gap,16px)))}
  html[data-view-layout="demo"] .pair,html[data-view-layout="model"] .pair{width:min(100%,calc((100vh - 238px) * 1.7778))}
 }
+
+/* Watch lab and integrated practice cannot both own the geometry override. */
+html[data-study-mode="practice"] #practiceLab{display:none}
