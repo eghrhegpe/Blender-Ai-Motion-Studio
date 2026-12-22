@@ -3,15 +3,15 @@
  "provenance": {
   "schema": "inset-provenance-v2",
   "course_sha256": "1b931002f03768bd941aba05f4b6b590b3aa48d9876e874955d2031b9272664f",
-  "engine_sha256": "b0bba752922ce32da678de0a6700cd3eb4f7ee2b2d1405e2d61d374eba4b0244",
+  "engine_sha256": "a48db6c6144dd6916d8eb1286ea7f61dcd9e52fbc26fb73d9e1d797d1c72b477",
   "planner_sha256": "78053bbee6096cee2bc28890d54e3e85e3b1dc0740dbd08b9966863cb9b07322",
   "pipeline_sha256": "5957539d1c5826455e9aaded0b931f548eb5ee2bda1af9122c0d49ac59cb238d",
   "files": {
    "lesson.meta.json": "a5584e283539598e4e5d3ef2c199eda24a7763dc234d3dd7b7d5394479e4d5de",
-   "lesson.ir.json": "41b69135798d5f28c3287fb3587d78c5708692fba3e8533c57e11bb3464d75bc",
-   "mesh.json": "c36a04e3c03cb63fa829181f25fe84ef7b43de5d11b0dfb3cac0faf29979bb3c",
-   "topology.json": "945ece951446a49e8f469280c4826b7480b4365043bf73ade4809e7fa0ed8ec5",
-   "lesson.mp4": "1f1c2a2b2f22cdc75e206bff0df26ea24a1a5bc7b7e7615f2919a14338143c7b"
+   "lesson.ir.json": "6ed725c218d87807c572dea03d28e1bdcfbdcdfe18a61f9da10b46e54c5d421b",
+   "mesh.json": "84e0d107106c4594f638743d71514e43857e89b84c0f967cea366090e3363b26",
+   "topology.json": "7f5ea756b3be80890858c856a3d27813ab19325bfb7e5fe875902cc2c8d4229c",
+   "lesson.mp4": "376ba1a720350d1be7fc9219eb27dab4c60ab86192bfe875aeec845c9484aa27"
   }
  },
  "course": "tshirt-d",

@@ -22,7 +22,7 @@
 - 修改 `tools/semantic_inset_shadow.py`：`analyze_course()` 输出顶层 `provenance`。
 - 修改 `tools/inset_course_preview.py`：编码前 provenance 门禁；证据 JSON 记录 `provenance` 与 `validation.provenance_verified`；默认影子报告改为 `semantic-inset-goblet-provenance.json`。
 - 修改 `tools/inset_production_preview.py`：单步入口同样在编码前核验 provenance 与运行时身份。
-- 新增 `tests/test_inset_provenance.py`（17 项）：覆盖文件变化、回执不一致、缺少/畸形 provenance、同标题不同来源、runtime 依赖闭包范围、无关 engine 文件不误伤、渲染依赖变化被拒、规划器源码变化被拒、静态闭包禁止动态/相对导入以防 AST 漏检、共享门禁与影子报告自动探测，以及失败时 ffmpeg/布局预检均未启动。
+- 新增 `tests/test_inset_provenance.py`（20 项）：覆盖文件变化、回执不一致、缺少/畸形 provenance、同标题不同来源、runtime 依赖闭包范围、无关 engine 文件不误伤、渲染依赖变化被拒、规划器源码变化被拒、静态闭包禁止动态/相对导入以防 AST 漏检（含 tools/ 规划器依赖的反事实注入与包限定导入发现）、共享门禁与影子报告自动探测，以及失败时 ffmpeg/布局预检均未启动。
 - 修改 `tests/test_semantic_inset_shadow.py`：夹具提供 `build-inputs.json`，断言报告携带 provenance。
 - 不修改 `run_tests.py`：测试由仓库的模块元数据/约定自动发现，未加特殊指令即为普通 fast unit 测试；同样不修改 `docs/INDEX.md`、`docs/RENDER-PLAN.md`、`docs/PERFORMANCE-LOG.md`，详细证据只放在本自动发现报告。
 - 新增 `docs/media/evidence/semantic-inset-goblet-provenance.json`、`docs/media/evidence/semantic-inset-tshirt-d-provenance.json`：带来源身份的新影子报告（历史报告保留不动）。
@@ -42,24 +42,24 @@ detail_inset.DetailInsetError: missing inset provenance in shadow report; regene
 
 ### 3.2 Goblet（新构建，带 provenance）
 
-- 新构建回执：`lesson.mp4` 11,199,507 bytes；`engine` 65 个文件；开启 `provenance` 的阴影报告触发步骤仍为 `#12 / #14 / #16 / #18`，动作全部 `add_inset`。
+- 新构建回执（HEAD `1771bce`，master 基线 `04d0f85` + 闭包守卫）：`lesson.mp4` 11200357 bytes；`engine` 71 个文件；`course_sha256` 前缀 `dde213a1668d`、运行时 `engine_sha256` 前缀 `a48db6c6144d`、`planner_sha256` 前缀 `78053bbee609`、`pipeline_sha256` 前缀 `5957539d1c58`；开启 `provenance` 的阴影报告触发步骤仍为 `#12 / #14 / #16 / #18`，动作全部 `add_inset`。影子报告、构建回执与预览报告三处身份重算完全一致。
 - 全课程预览：35 步 / 2931 帧 / 97.7s；触发 4 步 323 帧。
 - 面板外一致：323/323；面板内变化：323/323；未触发步骤：31/31 分步 MP4 与 plain 字节一致；触发步骤文件全部不同。
 - 合并视频：1080×1080、30fps、H.264/yuv420p + AAC，2931 帧。
-- 同轮墙钟（最新构建重建，共享云主机）：plain 48.529s → inset 48.004s（-0.524s / -1.08%）；逐帧叠加总计 614.7ms（中位 1.714ms，P95 3.023ms）；源窗读取总计 25.3ms；额外 GPU 场景渲染 0。负墙钟差来自同机并发负载波动，不应作为单次硬门禁。
+- 同轮墙钟（最新构建重建，共享云主机）：plain 47.997s → inset 49.138s（+1.142s / +2.379%）；逐帧叠加总计 608.4ms（中位 1.677ms，P95 3.337ms）；源窗读取总计 80.0ms；额外 GPU 场景渲染 0。正墙钟差来自同机并发负载波动，不进入 5% 硬门禁。
 - 证据：`docs/media/evidence/inset-course-preview-goblet-square-provenance.json`。
 
 ### 3.3 T-shirt-d #27（第二门真实课程）
 
-- 新构建：49 步 / 240 暂停点；方形完整输出 4198 帧 / 139.933s / 1080×1080 / 30fps / H.264/yuv420p + AAC。
+- 新构建（同一 HEAD `1771bce`）：`course_sha256` 前缀 `1b931002f037`，运行时 `engine_sha256` 前缀 `a48db6c6144d`、`planner_sha256` 前缀 `78053bbee609`、`pipeline_sha256` 前缀 `5957539d1c58`；49 步 / 240 暂停点；方形完整输出 4198 帧 / 139.933s / 1080×1080 / 30fps / H.264/yuv420p + AAC。影子报告、构建回执与预览报告三处身份重算完全一致。
 - 影子报告触发 `#27 / #29 / #31`：`#27` 为 `add_inset`（沿领口挤出简洁领边，93 帧，源窗 `[218.69, 128.71, 98.65]`，倍率 `×2.379`，placement `(603.0, 61.9, 264)`）；`#29/#31` 仍为 `replace_builtin_detail` 并拒绝准入。
 - 全课程预览只选 `#27`：面板外 93/93 帧一致；面板内 93/93 帧变化；未触发步骤 48/48 分步 MP4 与 plain 字节一致；触发步骤文件不同；完整视频探针帧数/音频/编码通过。
-- 同轮墙钟（最新构建重建，共享云主机）：plain 67.261s → inset 66.886s（-0.375s / -0.558%）；逐帧叠加总计 177.6ms（中位 1.746ms，P95 2.823ms）；源窗读取总计 3.1ms；额外 GPU 场景渲染 0。逐帧叠加成本仍是稳定可复现的增量。
+- 同轮墙钟（最新构建重建，共享云主机）：plain 65.304s → inset 65.485s（+0.181s / +0.277%）；逐帧叠加总计 166.0ms（中位 1.670ms，P95 2.732ms）；源窗读取总计 2.1ms；额外 GPU 场景渲染 0。逐帧叠加成本仍是稳定可复现的增量。
 - 证据：`docs/media/evidence/inset-course-preview-tshirt-d-square-provenance.json`。
 
 ### 3.4 墙钟测量结论
 
-同一共享云主机上跨多次构建观察到 `wall_delta_percent` 在 `-4.1%`～`+12.1%` 之间波动（最新一次为 Goblet `-1.08%`、T-shirt-d `-0.558%`）；而同轮逐帧叠加总耗时稳定（Goblet 约 0.61s，T-shirt-d 约 0.18s），读取等待也仅在毫秒级。说明共享云主机上的整课墙钟差主要被并行编码负载噪声淹没（约 ±2–3s 波动），不能把单次 5% 当作已证明的稳定门禁；生产性能以目标机器/隔离环境复测为准。
+同一共享云主机上跨多次构建观察到 `wall_delta_percent` 在 `-4.1%`～`+12.1%` 之间波动（最新一次为 Goblet `+2.379%`、T-shirt-d `+0.277%`）；而同轮逐帧叠加总耗时稳定（Goblet 约 0.61s，T-shirt-d 约 0.17s），读取等待也仅在毫秒级。说明共享云主机上的整课墙钟差主要被并行编码负载噪声淹没（约 ±2–3s 波动），不能把单次 5% 当作已证明的稳定门禁；生产性能以目标机器/隔离环境复测为准。
 
 ## 4. 已验证 / 未验证边界
 
@@ -68,7 +68,7 @@ detail_inset.DetailInsetError: missing inset provenance in shadow report; regene
 - 文件级失效：meta / ir / mesh / topology / lesson.mp4 任一变化都会使旧报告被拒绝（单元测试）。
 - 回执级失效：`build-inputs.json` 的 `lesson.mp4` 与实际文件不一致、缺少回执、缺少 provenance、格式错误、同标题不同构建均被拒绝。
 - 运行时身份：当前运行时依赖闭包（10 个 engine 模块）、规划器静态源码闭包（`tools/semantic_inset_shadow.py` + `tools/composition_shadow.py` + 引擎依赖）或 `studio.py` 与报告不一致会被拒绝；无关的 engine 研究模块变化不触发重建。
-- 真实双课程链路：Goblet 与 T-shirt-d 在包含 planner 身份的 `e6bae2d` 上重新构建、生成带 provenance 的影子报告并走完完整方形预览编码（`engine_sha256` 前缀 `b0bba752922c`、`planner_sha256` 前缀 `78053bbee609`）。其后主线 `6dfba87` 系列又修改了 `engine/scene.py` 与 `engine/export.py`（关联复制），按 fail-closed 设计，这两份旧构建在当前 HEAD 上会被判 stale，需要再次重建课程后才能继续预览。
+- 真实双课程链路：Goblet 与 T-shirt-d 在最新 HEAD `1771bce`（master 基线 `04d0f85` + 闭包守卫）上重新构建、生成带 provenance 的影子报告并走完完整方形预览编码；重算 `build_provenance()` 与影子报告 `provenance`、预览报告 `provenance` 三处逐字段一致（`engine_sha256` 前缀 `a48db6c6144d`、`planner_sha256` 前缀 `78053bbee609`、`pipeline_sha256` 前缀 `5957539d1c58`）。
 - 失败路径：所有失效测试通过 mock 断言 `subprocess.Popen`、布局预检和编码函数均未调用。
 - 默认生产路径：`studio.py build --share` / `share.build_share` 未修改；Inset 仍为 opt-in。
 
@@ -78,7 +78,7 @@ detail_inset.DetailInsetError: missing inset provenance in shadow report; regene
 - 面板复用 960×810 主视频像素，仅显示放大，没有原生高分辨率细节。
 - 共享云主机整课墙钟差观察范围 -4.1%～+12.1%，而逐帧叠加总耗时稳定（Goblet 约 0.61s、T-shirt-d 约 0.18s）；5% 不是硬门禁，需在目标机器/隔离环境复测墙钟。
 - `replacement_1ring` / `replace_builtin_detail` 仍等待 `film.py` / `overlay.py` 绘制阶段条件化，不在本轮范围。
-- provenance 的运行时身份绑定到预览/编码入口的 AST 探测依赖闭包（当前 10 个模块）、规划器 `tools/semantic_inset_shadow.py` 的双命名空间 import 闭包与 `studio.py`；新增运行时入口需要把入口名加入 `RUNTIME_ENGINE_ROOTS`。AST 闭包仍不覆盖动态导入，已加守卫测试禁止当前闭包内出现 `__import__` / `importlib.import_module` / 相对导入；如未来引入动态导入，必须先升级身份机制。`build-inputs.json` 仍记录完整 65 个 engine 文件供 `studio.py` 构建回执使用。
+- provenance 的运行时身份绑定到预览/编码入口的 AST 探测依赖闭包（当前 10 个模块）、规划器 `tools/semantic_inset_shadow.py` 的双命名空间 import 闭包（含 `tools/composition_shadow.py` 与 engine 闭包）与 `studio.py`；新增运行时入口需要把入口名加入 `RUNTIME_ENGINE_ROOTS`。`static_import_violations()` 守卫覆盖 planner 与 runtime 两个闭包，禁止 `__import__` / `importlib.import_module` / 相对导入，并有反事实测试与 `import tools.helper` / `from tools.helper import X` 包限定导入发现测试；如未来引入动态导入，必须先升级身份机制。`build-inputs.json` 仍记录完整 71 个 engine 文件供 `studio.py` 构建回执使用。
 - `build-inputs.json` 的完整生成契约仍依赖 `studio.py`；本轮只读复用，不改变回执格式。
 
 ## 5. 复现
