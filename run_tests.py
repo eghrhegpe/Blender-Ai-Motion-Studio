@@ -108,7 +108,8 @@ GATES = (
                     "tests.test_judgment_cards",
                     "tests.test_theme", "tests.test_theme_preview", "tests.test_preferences", "tests.test_render_plan",
                     "tests.test_layout_preflight", "tests.test_share_batch", "tests.test_composition_shadow",
-                    "tests.test_errors", "tests.test_studio_cli", "tests.test_studio_timing"]),
+                    "tests.test_errors", "tests.test_studio_cli", "tests.test_studio_timing",
+                    "tests.test_teaching_numbers"]),
     ("test_edits.py", [sys.executable, "tests/test_edits.py"]),
     ("test_topology_ops.py", [sys.executable, "tests/test_topology_ops.py"]),
     ("test_primitives_stress.py", [sys.executable, "tests/test_primitives_stress.py"]),
@@ -121,6 +122,7 @@ GATES = (
     ("test_goblet_mutations.py", [sys.executable, "tests/test_goblet_mutations.py"]),
     ("test_goblet_variants.py", [sys.executable, "tests/test_goblet_variants.py"]),
     ("test_goblet_parametric.py", [sys.executable, "tests/test_goblet_parametric.py"]),
+    ("test_goblet_intent_plan.py", [sys.executable, "tests/test_goblet_intent_plan.py"]),
     ("test_course.py", [sys.executable, "tests/test_course.py"]),
 )
 
@@ -154,10 +156,12 @@ DOMAIN_RULES = (
      ("test_docs.py", "unit tests")),
     ("geometry-vessel", (
         "engine/vessel_geometry.py", "engine/vessel_probe.py", "engine/vessel_evidence_core.py",
-        "engine/geometry_intent.py", "courses/goblet/vessel_probe.py",
+        "engine/geometry_intent.py", "engine/teaching_numbers.py", "tests/test_teaching_numbers.py",
+        "courses/goblet/vessel_probe.py",
         "courses/goblet_cavity/vessel_probe.py", "scripts/geo_generalization_*.py"),
      ("test_docs.py", "test_site_build.py", "unit tests", "test_goblet_intent.py",
-      "test_goblet_mutations.py", "test_goblet_variants.py", "test_goblet_parametric.py")),
+      "test_goblet_mutations.py", "test_goblet_variants.py", "test_goblet_parametric.py",
+      "test_goblet_intent_plan.py")),
     ("geometry-fast", (
         "tests/synthetic_vessels.py", "tests/test_geometry_*.py", "tests/test_vessel_*.py",
         "tests/test_auto_intent_mutations.py", "tests/test_intent_mutations.py",
@@ -182,7 +186,7 @@ DOMAIN_RULES = (
     ("course-goblet", (
         "courses/goblet/**", "courses/goblet_cavity/**", "tests/test_goblet_*.py"),
      ("test_docs.py", "unit tests", "test_goblet_intent.py", "test_goblet_mutations.py",
-      "test_goblet_variants.py", "test_goblet_parametric.py")),
+      "test_goblet_variants.py", "test_goblet_parametric.py", "test_goblet_intent_plan.py")),
     ("course-bow", (
         "courses/bow/**", "tests/test_bow_intent.py", "tests/test_bow_variants.py",
         "tests/test_bow_composite.py"),
