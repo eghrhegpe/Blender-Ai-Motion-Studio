@@ -123,6 +123,47 @@ class PerfContractTest(unittest.TestCase):
         finally:
             gpu.reset_upload_cache()
 
+    def test_certified_rows_are_immutable_snapshots(self):
+        import numpy as np
+        gpu=self.gpu
+        for dtype in ('f','d'):
+            for order in ('C','F'):
+                source=np.array([[0,1,2,3,4,5,6,7],[8,9,10,11,12,13,14,15]],dtype=dtype,order=order)
+                source.setflags(write=False)
+                frozen=gpu._certify_rows([source])
+                gpu.reset_upload_cache()
+                original=gpu._pack_rows(frozen,True)
+                with self.assertRaises(ValueError):
+                    frozen[0].setflags(write=True)
+                with self.assertRaises(ValueError):
+                    frozen[0].base.setflags(write=True)
+                source.setflags(write=True)
+                source[0,0]=123
+                source[0,7]=2
+                source.setflags(write=False)
+                self.assertIs(gpu._pack_rows(frozen,True),original)
+                self.assertEqual(float(frozen[0][0,0]),0)
+                recertified=gpu._certify_rows([source])
+                self.assertEqual(gpu._pack_rows(recertified,True),gpu._pack_rows([source],True))
+                self.assertNotEqual(gpu._pack_rows(recertified,True),original)
+        gpu.reset_upload_cache()
+
+    def test_immutable_backing_does_not_freeze_numpy_metadata(self):
+        import numpy as np
+        gpu=self.gpu
+        source=np.arange(16,dtype='d').reshape(2,8).copy()
+        source.setflags(write=False)
+        frozen=gpu._certify_rows([source])
+        try:
+            gpu.reset_upload_cache()
+            old=gpu._pack_rows(frozen,True)
+            frozen[0].shape=(1,16)
+            updated=gpu._pack_rows(frozen,True)
+            self.assertEqual(updated,gpu._pack_rows(list(frozen),True))
+            self.assertNotEqual(old,updated)
+        finally:
+            gpu.reset_upload_cache()
+
     def test_readonly_alias_is_not_a_frozen_geometry_owner(self):
         import numpy as np
         gpu=self.gpu
@@ -174,6 +215,141 @@ class PerfContractTest(unittest.TestCase):
             self.assertEqual(self.perf.get("gpu.fullscreen_cache_hit"),2)
             self.assertEqual(self.perf.get("gpu.fullscreen_draw"),1)
             self.assertEqual(self.perf.get("gpu.readback"),1)
+        finally:
+            gpu.reset_upload_cache()
+
+    def test_exact_overlay_layer_reuse_keeps_depth_and_base_ownership(self):
+        import numpy as np
+        from PIL import Image
+        gpu=self.gpu
+        basis=((1.,0.,0.),(0.,1.,0.),(0.,0.,1.))
+        def draw(reuse=True):
+            gpu.render([], *basis, (480,405),180,(.3,.4,.5),0,0,1,[],reuse_live=reuse)
+        points=np.array([[-.7,0,1],[.7,0,1]],dtype='d')
+        back=points.copy();back[:,2]=0
+        edges=np.array([[0,1]])
+        def overlay(im,p=points,crop=None):
+            gpu.overlay(im,p,edges,[],[[],[0],[]],'EDGE',crop=crop)
+            return im.tobytes()
+        def base(color=(100,100,100)):
+            return Image.new('RGB',gpu.out.size,color)
+        try:
+            # Oracle: two uncached prior depth states. The near overlay writes depth.
+            gpu.reset_upload_cache()
+            draw(False);expected=overlay(base())
+            hidden=overlay(base(),back)
+            draw(False);visible=overlay(base(),back)
+            self.assertNotEqual(hidden,visible)
+            draw(False);other=overlay(base((20,40,60)))
+            # Exact same independently regenerated scene and overlay, different base.
+            gpu.reset_upload_cache();self.perf.reset()
+            draw();first=overlay(base())
+            draw();second=overlay(base((20,40,60)))
+            self.assertEqual(first,expected)
+            self.assertEqual(second,other)
+            self.assertEqual(self.perf.get("gpu.overlay_cache_hit"),1)
+            self.assertEqual(self.perf.get("gpu.overlay_readback"),1)
+            self.assertEqual(self.perf.get("gpu.overlay"),2)
+            # A second overlay on same depth generation is not eligible; hit must
+            # still perform original depth writes for this following operation.
+            self.assertEqual(overlay(base(),back),hidden)
+            self.assertEqual(self.perf.get("gpu.overlay_readback"),2)
+            # Changing source array in-place cannot reuse old RGBA.
+            draw();overlay(base())
+            points[:,0]+=.1
+            draw();got=overlay(base())
+            draw(False);self.assertEqual(overlay(base()),got)
+            self.assertEqual(self.perf.get("gpu.overlay_cache_hit"),1)
+        finally:
+            gpu.reset_upload_cache()
+
+    def test_overlay_cache_exact_crop_and_failure_boundaries(self):
+        import numpy as np
+        from PIL import Image
+        gpu=self.gpu
+        basis=((1.,0.,0.),(0.,1.,0.),(0.,0.,1.))
+        points=np.array([[.0,0,0],[.6,0,0]],dtype='d')
+        edges=np.array([[0,1]])
+        def render():
+            return gpu.render([], *basis,(480,405),180,(.3,.4,.5),0,0,1,[],reuse_live=True)
+        def overlay(crop,sel=None):
+            im=render()
+            gpu.overlay(im,points,edges,[],[[],[0] if sel is None else sel,[]],"EDGE",crop=crop)
+            return im.tobytes()
+        try:
+            gpu.reset_upload_cache();self.perf.reset()
+            a=(390,350,520,450);b=(400,350,530,450)
+            first=overlay(a)
+            self.assertEqual(first,overlay(a))
+            self.assertEqual(self.perf.get("gpu.overlay_cache_hit"),1)
+            self.assertNotEqual(first,overlay(b))
+            self.assertEqual(self.perf.get("gpu.overlay_cache_hit"),1)
+            self.assertEqual(self.perf.get("gpu.overlay_readback"),2)
+            # Selection mutates exact content, even within same object.
+            sel=[0]
+            previous=overlay(b,sel)
+            sel.clear()
+            self.assertNotEqual(previous,overlay(b,sel))
+            count=self.perf.get("gpu.overlay_cache_hit")
+            # An invalid/failed overlay must clear eligibility, even if next
+            # successful render and overlay would otherwise be identical.
+            with self.assertRaises(ValueError):
+                overlay((-1,0,20,20),sel)
+            overlay(b,sel)
+            self.assertEqual(self.perf.get("gpu.overlay_cache_hit"),count)
+            gpu.reset_upload_cache()
+            overlay(b,sel)
+            self.assertEqual(self.perf.get("gpu.overlay_cache_hit"),count)
+        finally:
+            gpu.reset_upload_cache()
+
+    def test_overlay_float32_draw_equivalence_is_not_a_crop_identity(self):
+        import numpy as np
+        gpu=self.gpu
+        basis=((1.,0.,0.),(0.,1.,0.),(0.,0.,1.))
+        a=np.array([[100-1e-8,0,0],[110-1e-8,1,0]],dtype='d')
+        b=np.array([[100+1e-8,0,0],[110+1e-8,1,0]],dtype='d')
+        edges=np.array([[0,1]])
+        self.assertEqual(a.astype('f').tobytes(),b.astype('f').tobytes())
+        def draw(points):
+            im=gpu.render([], *basis,(400,300),1,(.3,.4,.5),0,0,1,[],reuse_live=True)
+            window=gpu._overlay_window(im,points)
+            gpu.overlay(im,points,edges,[],[[],[0],[]],"EDGE")
+            return window
+        try:
+            gpu.reset_upload_cache();self.perf.reset()
+            first=draw(a)
+            second=draw(b)
+            self.assertNotEqual(first,second)
+            self.assertEqual(self.perf.get("gpu.overlay_cache_hit"),0)
+            self.assertEqual(self.perf.get("gpu.overlay_readback"),2)
+        finally:
+            gpu.reset_upload_cache()
+
+    def test_overlay_cache_independent_of_color_and_disabled_by_budget(self):
+        import numpy as np
+        gpu=self.gpu
+        points=np.array([[-.5,0,0],[.5,0,0]],dtype='d')
+        edges=np.array([[0,1]])
+        def draw():
+            im=gpu.render([], *pp.camera_basis(0),(480,405),180,(.3,.4,.5),0,0,1,[],reuse_live=True)
+            gpu.overlay(im,points,edges,[],[[],[0],[]],"EDGE")
+            return im.tobytes()
+        try:
+            with patch.object(gpu,"_COLOR_CACHE_ENABLED",False):
+                gpu.reset_upload_cache();self.perf.reset()
+                oracle=draw()
+                self.assertEqual(oracle,draw())
+                self.assertEqual(self.perf.get("gpu.fullscreen_draw"),2)
+                self.assertEqual(self.perf.get("gpu.overlay_cache_hit"),1)
+                self.assertEqual(self.perf.get("gpu.overlay_readback"),1)
+            for attr,value in (("_OVERLAY_CACHE_ENABLED",False),("_OVERLAY_KEY_LIMIT",0),("_OVERLAY_SCENE_LIMIT",-1)):
+                with patch.object(gpu,attr,value):
+                    gpu.reset_upload_cache();self.perf.reset()
+                    self.assertEqual(oracle,draw())
+                    self.assertEqual(oracle,draw())
+                    self.assertEqual(self.perf.get("gpu.overlay_cache_hit"),0)
+                    self.assertEqual(self.perf.get("gpu.overlay_readback"),2)
         finally:
             gpu.reset_upload_cache()
 

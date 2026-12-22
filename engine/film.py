@@ -210,9 +210,9 @@ def layout(t,a):
 def frame(t,view=None):
  perf.inc('film.frame')
  i,q,a,blobs,objects=data(t);op=S[i]['op'];r=S[i]['chapter'];done=t>=end
- # The main camera and the magnifier consume the same owned evaluated rows.
- # A dynamic frame is private to this call; certify its lifetime here too.
- if not isinstance(a,gpu._FrozenRows):
+ # Freeze dynamic rows only when a second consumer can reuse packing.
+ magnifier_target=overlay.topo[i]['target'] if op in ('LOOP','BOUNDARY','BEVEL','CLEAR') else None
+ if magnifier_target and not isinstance(a,gpu._FrozenRows):
   for row in a:row.setflags(write=False)
   a=gpu._certify_rows(a)
  right,up,eye,zoom,close,origin,vec=layout(t if view is None else view,a)
@@ -232,8 +232,8 @@ def frame(t,view=None):
    gpu.overlay(im,np.array(rec['v']),np.array(rec['e']),rec['f'],[[],list(range(len(rec['e']))),[]],'EDGE')
   elif rec and rec.get('mode')=='WIRE' and not (op=='CIRC' and q<.85):
    gpu.overlay(im,np.array(rec['v']),np.array(rec['e']),rec['f'],[[],list(range(len(rec['e']))) if not done else [],[]],'EDGE')
- if op in ('LOOP','BOUNDARY','BEVEL','CLEAR') and overlay.topo[i]['target']:
-  target=np.array(overlay.topo[i]['target'])
+ if magnifier_target:
+  target=np.array(magnifier_target)
   off=np.array(vec(*target));scale=6
   perf.inc('film.magnifier')
   crop=(330,270,630,540)

@@ -205,3 +205,14 @@ LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless LP_NUM_THREADS=2 OPENBLAS_NUM_T
 8. **GPU 顶点缓冲高水位**：网格、材质和选区缓冲都按需增长，不再受固定预留值限制。缓冲在进程内不缩小，极端密网格仍受实际内存与显存限制。
 9. **内存/调试开关边界**：`engine/gpu.py` 上传字节缓存与 `engine/film.py` 几何/拟合 LRU（各上限 6 份）会常驻保留最后若干份 payload/几何（约单帧网格量级）；`engine/page.py` 新增 `MOTION_STUDIO_VERIFY_SHOTS=1` 调试开关（默认关闭），仅用于人工复核每步成片尺寸。
 10. **已知前置失败**：`tests/test_native_replay.py` 的 `('skirt same-version', 50)` 为上游偶发求值网格漂移（历史记录见 `ef37d75`，已在无本轮改动的提交上复现），与本轮无关但会阻断 `run_tests.py` 顺序执行后续套件，修复它属于独立问题。
+
+### Overlay 图层依赖（不复用深度）
+
+`python perf/bench_render_dependency.py path/to/skirt/skirt.json --track read --overlays --json build/skirt-overlay-dependency.json`
+在原有整课依赖普查中增加选区输入、完整场景键、覆盖层顺序、现有裁剪读回字节数，以及默认开启单条缓存时的入场限制计数（忽略环境中的关闭开关，仍估算机会）。诊断不绘制 GL，不将候选等同实测传输或耗时。每门课独立进程；`--track read` 仅用于事先核验的同一冻结快照。
+
+实测普查与完整成片对照见 [性能实验记录](PERFORMANCE-LOG.md#overlay-图层完整课程实验)。
+
+三个真实轨迹均为一次场景绘制后至多一次 overlay；这是观察结果，不是任意调用者约束。更窄的深度专用键在三门课共增加一次上一条候选，不值得生产化。完整的实际执行仍保留场景深度重建与每次 overlay 绘制；仅首个 overlay 的精确匹配可以复用已裁剪、按既有 Pillow 规则缩放的不可变 RGBA 字节及偏移，合成到本次独立 RGB。后一 overlay 不能复用前一层，因为前一层可能写了共享深度。失效、异常、普通未标明内部复用的调用、不同场景、重置均不继承上一图层。保留原始点坐标精度以覆盖亚 Float32 差异导致的裁剪窗口变化。保守限制场景几何 payload 4 MiB、overlay 输入键预算 1 MiB、单条 RGBA 最大 960×810×4 = 3,110,400 B（不含运行时临时缓冲或驱动资源）。非有限或未覆盖输入走正常路径。可用 `MOTION_STUDIO_OVERLAY_CACHE=0` 禁用；与原 RGB 开关独立。
+
+几何认证缓存使用不可写 bytes 支撑的数组视图，避免拥有数据的只读 ndarray 被重新打开写权限而使旧打包误命中；同时检查可变形状/步幅/类型元数据。仅缓存几何或动态放大镜双消费几何需要冻结副本，普通单消费者动态帧走直接打包。
