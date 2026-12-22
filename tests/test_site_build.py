@@ -117,7 +117,9 @@ class SiteBuildTest(unittest.TestCase):
             self.assertEqual(inputs, ("courses/alpha/projects.json", "courses/beta/projects.json"))
             self.assertTrue(all("order" not in row for row in data["projects"]))
             legacy = {"schema": 1, "projects": [a]}
-            self.assertEqual(course_projects.assemble(root, legacy), (legacy, ()))
+            for mixed in (legacy, central | {"discover_course_projects": False}):
+                with self.assertRaisesRegex(ValueError, "course-local fragments require discovery"):
+                    course_projects.assemble(root, mixed)
             with self.assertRaises(ValueError):
                 course_projects.assemble(root, central | {"projects": [a]})
             for broken in (b | {"id":"task-z"},b | {"course":"alpha"},b | {"order":True}):
@@ -128,6 +130,9 @@ class SiteBuildTest(unittest.TestCase):
             (base/"catalog.json").write_text(json.dumps({"schema":1,"courses":{"beta":{"hidden":True}}}))
             with self.assertRaises(ValueError):
                 course_projects.assemble(root,central)
+            alpha.unlink()
+            beta.unlink()
+            self.assertEqual(course_projects.assemble(root, legacy), (legacy, ()))
 
 
     # -- repository-level contracts ---------------------------------------
