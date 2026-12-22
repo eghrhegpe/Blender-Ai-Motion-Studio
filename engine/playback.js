@@ -112,7 +112,7 @@ function loadPrefs(){
 prefs=loadPrefs()
 function savePrefs(){try{localStorage.setItem(PREFS_KEY,JSON.stringify(prefs))}catch{}}
 pace.onchange=()=>{prefs.pace=Number(pace.value);resetCue();savePrefs()}
-const rateSelect=$('rate'),settingsRate=$('settingsRate')
+const rateSelect=$('rate')
 function applyPrefs(){
  const root=document.documentElement
  root.dataset.uiSize=prefs.uiSize
@@ -126,7 +126,6 @@ function applyPrefs(){
  document.querySelectorAll('button[data-ui-size]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.uiSize===prefs.uiSize)))
  v.playbackRate=prefs.rate
  if(rateSelect)rateSelect.value=String(prefs.rate)
- if(settingsRate)settingsRate.value=String(prefs.rate)
  pace.value=String(prefs.pace)
 }
 function setRate(value){
@@ -137,7 +136,6 @@ function setRate(value){
  savePrefs()
 }
 if(rateSelect)rateSelect.onchange=()=>setRate(rateSelect.value)
-if(settingsRate)settingsRate.onchange=()=>setRate(settingsRate.value)
 document.querySelectorAll('button[data-ui-size]').forEach(b=>b.onclick=()=>{
  prefs.uiSize=b.dataset.uiSize;applyPrefs();savePrefs()
 })
@@ -162,6 +160,11 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!settingsPanel.hidden){e.preventDefault();toggleSettings(false,true)}
 })
+const viewMenu=$('viewMenu')
+if(viewMenu){
+ document.addEventListener('click',e=>{if(viewMenu.open&&!viewMenu.contains(e.target))viewMenu.open=false})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewMenu.open)viewMenu.open=false})
+}
 applyPrefs()
 $('announceStep').onclick=()=>{
  const description=i<0?'当前还没有开始播放。':'第 '+(i+1)+' 步，共 '+list.length+' 步：'+

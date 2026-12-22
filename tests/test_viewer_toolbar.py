@@ -1,0 +1,59 @@
+"""Viewer chrome budget: keep primary rows scannable by tucking secondary controls into popovers."""
+from pathlib import Path
+import re
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+ENGINE = ROOT / "engine"
+sys.path.insert(0, str(ENGINE))
+import viewer_shell  # noqa: E402
+
+
+def _sample_document():
+    return viewer_shell.viewer_document(
+        title="测试",
+        chapters=[{"title": "起形"}],
+        steps=[{"chapter": 0, "title": "挤出", "keys": "E → Z → 0.1 → 回车", "hints": ["挤出", "确认"]}],
+        at=[0], lengths=[10], start_hint="从空场景开始", layout_id="test",
+        layout_fp="0123456789abcdef")
+
+
+class ViewerToolbarTests(unittest.TestCase):
+    def test_secondary_3d_actions_live_in_one_view_popover(self):
+        doc = _sample_document()
+        match = re.search(r'<details[^>]*id="viewMenu"[^>]*>(.*?)</details>', doc, re.S)
+        self.assertIsNotNone(match, "secondary 3D controls should sit behind a single view menu")
+        panel = match.group(1)
+        self.assertIn("<summary>视图</summary>", panel)
+        for ident in ("focusMode", "before", "after", "isolate", "wire", "home"):
+            self.assertIn(f'id="{ident}"', panel, ident)
+        # The always-visible 3D bar only keeps its state label and the single 视图 trigger.
+        marker = doc.index('<details id="viewMenu"')
+        bar_start = doc.rindex('<div class="bar">', 0, marker)
+        outside = doc[bar_start:marker]
+        self.assertNotIn("<button", outside)
+        self.assertIn('id="stateLabel"', outside)
+
+    def test_pace_and_rate_live_in_settings_not_transport_row(self):
+        doc = _sample_document()
+        controls = re.search(r'<div class="controls">(.*?)</div>', doc, re.S).group(1)
+        self.assertNotIn('id="pace"', controls)
+        self.assertNotIn('id="rate"', controls)
+        self.assertNotIn('aria-label="播放节奏"', controls)
+        settings = doc[doc.index('<div id="playerSettings"'):doc.index('<dialog id="movesDialog"')]
+        self.assertIn('id="pace"', settings)
+        self.assertIn('id="rate"', settings)
+        self.assertIn('aria-label="播放节奏"', settings)
+
+    def test_secondary_controls_are_still_keyboard_and_mouse_reachable(self):
+        css = (ENGINE / "viewer.css").read_text(encoding="utf8")
+        for token in (".view-menu", ".view-menu-panel", ".step-readout"):
+            self.assertIn(token, css, token)
+        shelf = (ENGINE / "playback.js").read_text(encoding="utf8")
+        for ident in ("focusMode", "before", "after", "isolate", "wire", "home", "backFrame", "forwardFrame"):
+            self.assertIn(ident, (ENGINE / "viewer.js").read_text(encoding="utf8") + shelf, ident)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

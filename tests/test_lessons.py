@@ -22,15 +22,24 @@ def playback(browser, html, count, cues):
     assert page.locator("aside button").count() == count
     assert page.evaluate("""n => stops.length === n && stops.every((x,k) =>
         x > (stops[k-1] || 0) && x < v.duration)""", cues)
+    def open_settings():
+        if not page.locator("#playerSettings").is_visible():
+            page.click("#settingsToggle")
+    open_settings()
     page.select_option("#pace", index=2)
+    page.click("#settingsClose")
     page.locator("aside button").first.click()
     page.wait_for_function("v.paused && !v.seeking && v.currentTime >= stops[0]")
     assert page.evaluate("v.currentTime < stops[0]+0.3 && v.videoWidth===1440")
+    open_settings()
     page.select_option("#pace", index=1)
+    page.click("#settingsClose")
     page.click("#nextstep")
     page.wait_for_function("i===1 && v.paused && !v.seeking && locked===1")
+    open_settings()
     page.select_option("#pace", index=0)
-    page.select_option("#rate", value=".75")
+    page.select_option("#rate", value="0.75")
+    page.click("#settingsClose")
     page.click("#replay")
     page.wait_for_function("i===1 && !v.paused && !v.seeking && v.playbackRate===.75")
     page.locator("aside button").last.click()
@@ -38,6 +47,7 @@ def playback(browser, html, count, cues):
     page.wait_for_function("v.ended")
     # Seek backwards through the shared time base, including the final step.
     page.wait_for_function("initialized && gl")
+    page.click("#viewMenu summary")
     page.click("#wire")
     for n in reversed(range(count)):
         page.evaluate("n=>{slider.value=+list[n].dataset.at+.1; slider.oninput()}", n)

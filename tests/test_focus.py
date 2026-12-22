@@ -86,13 +86,17 @@ with sync_playwright() as pw:
     seek(10575)
     assert page.evaluate("canvas.dataset.focus==='倒角细节'")
     initial = picture()
-    page.click('#focusMode')
+    def view_control(selector):
+        if not page.locator('#viewMenu').evaluate('d => d.open'):
+            page.click('#viewMenu summary')
+        page.click(selector)
+    view_control('#focusMode')
     assert picture() != initial
-    page.click('#focusMode')
+    view_control('#focusMode')
     assert picture() == initial
-    page.click('#isolate')
+    view_control('#isolate')
     assert picture() != initial
-    page.click('#isolate')
+    view_control('#isolate')
     page.locator('#model').hover()
     page.mouse.down()
     page.mouse.move(1150, 260, steps=5)
@@ -105,7 +109,7 @@ with sync_playwright() as pw:
     page.click('#backFrame')
     page.wait_for_function('!v.seeking && displayed===10575')
     assert picture() == rotated
-    page.click('#home')
+    view_control('#home')
     assert picture() == initial
     assert not errors, errors
     browser.close()

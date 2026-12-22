@@ -19,7 +19,9 @@ def test_keyboard(page, html):
     page.wait_for_function("!v.seeking && displayed === ir.steps[0].start + 5")
     frame = page.evaluate("displayed")
 
+    page.click("#viewMenu summary")
     wire = page.locator("#wire")
+    assert wire.is_visible()
     current = wire.get_attribute("aria-pressed")
     wire.focus()
     page.keyboard.press("Space")

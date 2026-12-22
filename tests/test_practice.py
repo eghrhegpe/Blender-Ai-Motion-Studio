@@ -32,12 +32,14 @@ with sync_playwright() as pw:
     assert not page.locator("#movesDialog").evaluate("d => d.open")
     assert page.evaluate("pace.selectedIndex") == 0
 
-    # Choosing an opt-in pause rhythm persists through the shared viewer preference object.
+    # Choosing an opt-in pause rhythm lives in 播放设置 and persists through the shared preference object.
+    page.click("#settingsToggle")
     page.select_option("#pace", index=1)
     assert page.evaluate("JSON.parse(localStorage.getItem(PRESENTATION_SPEC.storageKey)).pace") == 1
     page.reload()
     page.wait_for_function("v.readyState >= 1")
     assert page.evaluate("pace.selectedIndex") == 1
+    page.click("#settingsToggle")
     page.select_option("#pace", index=0)
     assert page.evaluate("JSON.parse(localStorage.getItem(PRESENTATION_SPEC.storageKey)).pace") == 0
 

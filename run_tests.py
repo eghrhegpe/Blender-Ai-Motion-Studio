@@ -117,7 +117,7 @@ GATES = (
                     "tests.test_method_selection", "tests.test_loop_probe",
                     "tests.test_judgment_cards",
                     "tests.test_theme", "tests.test_theme_preview", "tests.test_preferences", "tests.test_render_plan",
-                    "tests.test_moves", "tests.test_viewer_split",
+                    "tests.test_moves", "tests.test_viewer_toolbar", "tests.test_viewer_split",
                     "tests.test_layout_preflight", "tests.test_share_batch", "tests.test_composition_shadow",
                     "tests.test_semantic_inset_shadow",
                     "tests.test_semantic_inset_counterfactual",
