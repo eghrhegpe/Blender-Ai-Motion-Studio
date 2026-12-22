@@ -77,7 +77,8 @@ Pages 工作流本身不跑 Blender：托管 runner 没有 Blender 与 OpenGL �
 
 - `artifacts.index.json`（schema 1）由 `scripts/course_artifacts.py` 校验；条目记录 `source` 与每个 viewer 文件的 `sha256`/`size`，不要求存在同名 Release。
 - `pages.yml`：恢复 `release-assets/` 缓存 → `course_artifacts.py stage --git-fetch`（缓存逐个重算 SHA-256，缺失/不符才回源）→ `verify` → `site_build.py --release-assets` 把 ready 资产原样复制进 `_site/practice/<course>/` 并随 Pages Artifact 一次部署。
-- 首次迁移的**受控传递**：当前最小实验把 `goblet-V2` 的三个 viewer 文件（约 19 MB）一次性推送到临时分支 `ci-artifacts`，`artifacts.index.json` 的 `source` 指向它；该分支只作传递/回源通道，不合并进 master。首次 Pages 构建成功后 `actions/cache` 会保存 `release-assets/`，之后命中缓存且校验通过时不再 `git fetch`。后续由 CI 构建（或自托管构建 + 缓存）接管后，可移除 `source` 并删除该分支。
+- 首次迁移的**受控传递**：`goblet-V2` 的三个 viewer 文件（约 19 MB）先通过一次性临时分支 `ci-artifacts` 传至 CI（不合并进 master）；首次 Pages 构建把 `release-assets/` 写入 `actions/cache` 后，**该分支已于 2026-12-22 删除**（P0 缓存独立部署实验通过：删除分支后 Pages workflow #36 成功，缓存 `lastAccessedAt` 更新，线上三个文件 SHA-256 全部一致；随后 #38 再次确认恢复后在线可播放）。
+- 冷缓存（缓存未命中/被驱逐）行为已实测：临时变更 `artifacts.index.json` 使缓存键失配（等价于缓存被驱逐，源分支已不存在），Pages workflow #37 仍部署成功，但 `/practice/goblet/index.html` 变成“在线跟练未就绪”降级页、`lesson.mp4` 返回 404、跟练中心显示“镜像未就绪 · 降级”，不会伪装完整跟练；撤销变更后 workflow #38 命中暖缓存恢复 ready。`artifacts.index.json` 当前仍保留 `source: git-branch/ci-artifacts` 作为已失效的冷回源声明，**不要随意修改该文件**：缓存键是 `hash(artifacts.index.json)` 整体哈希，任何改动都会让所有课程资产缓存同时失效（后续应改为按课程/构建身份分键）。
 - 缓存键为 `pages-course-assets-v1-${{ hashFiles('artifacts.index.json') }}`；缓存仅加速，命中仍逐文件校验 SHA-256；丢失时回到 `source`，`source` 也不可达则页面明确降级。
 - Pages 容量预算：GitHub Pages 建议站点 ≤1 GB（推荐单文件 <100 MB、仓库/发布包尽量小）；当前 goblet-V2 三个 viewer 文件共约 19 MB。未来按课程重要性与站点体积预算决定纳入哪些课程，超出预算时显式降级而不是悄悄丢文件。
 

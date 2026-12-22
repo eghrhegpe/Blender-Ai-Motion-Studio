@@ -95,7 +95,7 @@ python scripts/course_artifacts.py verify --manifest artifacts.index.json --asse
 - `scripts/course_artifacts.py stage` 先对 `release-assets/<tag>/` 里的缓存文件逐个重算哈希，只有缺失或不符的文件才从 `source` 获取；`--git-fetch` 仅在有缺失时才 `git fetch` 指定分支。抓取结果二次校验后原子写入，坏文件删除。
 - `scripts/course_artifacts.py verify` 只读复核；`--strict` 有非 ready 即退出 1。`site_build.py --release-assets` 读取该清单驱动镜像，不需要 `releases.index.json` 有对应条目，也不会伪造 Release 下载链接。
 - 同一课程存在多条产物时取最新版本；与 `releases.index.json` 同时存在时，Pages 产物优先。
-- 缓存（`actions/cache` 保存 `release-assets/`）只是加速：键随 `artifacts.index.json` 哈希变化，命中后仍逐文件校验 SHA-256；损坏或过期时自动回到 `source` 恢复。源不可达则进入明确降级页，不阻断其余页面部署。
+- 缓存（`actions/cache` 保存 `release-assets/`）只是加速：键随 `artifacts.index.json` 哈希变化，命中后仍逐文件校验 SHA-256；损坏或过期时自动回到 `source` 恢复。2026-12-22 的 P0 实验已删除临时 `ci-artifacts` 分支，暖缓存独立部署通过；冷缓存（键失配/无源）会生成明确降级页而不阻断其余页面部署。注意当前缓存键是整份 `artifacts.index.json` 的哈希，改动清单任意字符都会让全部课程资产同时缓存失效。
 
 ## 声明文件 `site.json`
 
