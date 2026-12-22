@@ -325,7 +325,8 @@ def _load_probes(probes):
                 raise ValueError(f"judgment.json: {where}.loops must be a non-empty list")
             names = set()
             for sig in loops:
-                if not isinstance(sig, dict) or set(sig) - {"name", "edges", "count", "span", "center", "tol"}:
+                if not isinstance(sig, dict) or set(sig) - {"name", "edges", "count", "span", "center", "tol",
+                                                              "normal", "twist"}:
                     raise ValueError(f"judgment.json: {where}.loops has invalid fields")
                 if not _selection_text(sig.get("name")) or sig["name"] in names:
                     raise ValueError(f"judgment.json: {where}.loops needs unique non-empty names")
@@ -340,6 +341,28 @@ def _load_probes(probes):
                 if "center" in sig:
                     _axis_map(sig["center"], f"{where}.loops[{sig['name']}].center")
                 _positive(sig.get("tol"), f"{where}.loops[{sig['name']}].tol")
+                if "normal" in sig:
+                    normal = sig["normal"]
+                    if not isinstance(normal, dict) or set(normal) - {"X", "Y", "Z", "tol"} \
+                            or not (set(normal) & {"X", "Y", "Z"}) or "tol" not in normal:
+                        raise ValueError(f"judgment.json: {where}.loops[{sig['name']}].normal needs X/Y/Z and tol")
+                    for axis in ("X", "Y", "Z"):
+                        if axis in normal:
+                            number = normal[axis]
+                            if isinstance(number, bool) or not isinstance(number, (int, float)) \
+                                    or not math.isfinite(number) or abs(number) > 1.0 + 1e-9:
+                                raise ValueError(f"judgment.json: {where}.loops[{sig['name']}].normal.{axis} "
+                                                 "must be a finite unit-vector component")
+                    _positive(normal["tol"], f"{where}.loops[{sig['name']}].normal.tol")
+                if "twist" in sig:
+                    twist = sig["twist"]
+                    if not isinstance(twist, dict) or set(twist) != {"ref", "deg", "tol"}:
+                        raise ValueError(f"judgment.json: {where}.loops[{sig['name']}].twist needs ref, deg and tol")
+                    _axis_name(twist["ref"], f"{where}.loops[{sig['name']}].twist.ref")
+                    if isinstance(twist["deg"], bool) or not isinstance(twist["deg"], (int, float)) \
+                            or not math.isfinite(twist["deg"]):
+                        raise ValueError(f"judgment.json: {where}.loops[{sig['name']}].twist.deg must be finite")
+                    _positive(twist["tol"], f"{where}.loops[{sig['name']}].twist.tol")
         if "waist" in probe:
             waist = probe["waist"]
             if not isinstance(waist, dict) or set(waist) != {"across", "band", "hem_below", "along", "ratio", "tol"}:

@@ -5,7 +5,9 @@ reads the evaluated snapshots written by ``engine/export.py`` and measures what
 the chapter contract does not see:
 
   * ``loops``       boundary-loop signatures: edge count, X/Y/Z span, center,
-                    number of matching loops (e.g. two 24-edge cuff openings);
+                    oriented loop-plane normal, in-plane principal-axis twist
+                    (angle modulo 180 degrees), number of matching loops (e.g.
+                    left and right 24-edge cuff openings checked separately);
   * ``components``  connected components of the evaluated triangles (weld check);
   * ``seam``        vertices inside a thin band on the mirror axis (weld density);
   * ``waist``       narrowest cross-section width in a height band divided by the
@@ -63,50 +65,120 @@ def world_points(entry, wire):
 
 
 def boundary_loops(points, tris):
-    """Closed boundary loops of a triangle mesh with spans and centers.
+    """Closed boundary loops with spans, centers and oriented plane normals.
 
-    Uses the same triangle-edge incidence rule as engine/check.py's topology_stats
-    (a boundary edge is used by exactly one triangle), so loop counts agree with
-    the lesson contract's topology.boundaries. Raises ValueError when the
-    boundary is not a set of closed loops (pinched / open boundary).
+    Boundary edges are those used by exactly one triangle (same incidence rule
+    as engine/check.py's topology_stats, so loop counts agree with the lesson
+    contract). Loops are walked in triangle winding order: the Newell normal of
+    that walk flips when the opening / winding is reversed, and its sign
+    distinguishes two opposite openings of the same shape (e.g. left vs right
+    cuff). ``ring`` keeps the ordered world points for ``loop_twist``. Raises
+    ValueError when the boundary is pinched / open / inconsistently oriented.
     """
     incidence = {}
+    directed = {}
     for tri in tris:
         a, b, c = tri[0], tri[1], tri[2]
-        for edge in ((a, b), (b, c), (c, a)):
-            edge = (edge[0], edge[1]) if edge[0] < edge[1] else (edge[1], edge[0])
+        for u, v in ((a, b), (b, c), (c, a)):
+            edge = (u, v) if u < v else (v, u)
             incidence[edge] = incidence.get(edge, 0) + 1
+            directed.setdefault(edge, []).append((u, v))
     boundary = [edge for edge, count in incidence.items() if count == 1]
-    adjacency = {}
+    nxt, incoming = {}, {}
     for edge in boundary:
-        adjacency.setdefault(edge[0], []).append(edge)
-        adjacency.setdefault(edge[1], []).append(edge)
-    if any(len(edges) != 2 for edges in adjacency.values()):
+        u, v = directed[edge][0]
+        if u in nxt or v in incoming:
+            raise ValueError("boundary is not consistently oriented")
+        nxt[u] = v
+        incoming[v] = u
+    if set(nxt) != set(incoming):
         raise ValueError("boundary is not a set of closed loops")
     seen, loops = set(), []
     for edge in boundary:
-        if edge in seen:
+        start = directed[edge][0][0]
+        if start in seen:
             continue
-        stack, edges = [edge], []
-        seen.add(edge)
-        while stack:
-            cur = stack.pop()
-            edges.append(cur)
-            for vertex in cur:
-                for nxt in adjacency[vertex]:
-                    if nxt not in seen:
-                        seen.add(nxt)
-                        stack.append(nxt)
-        vertices = sorted({v for e in edges for v in e})
+        seq, cur = [], start
+        while cur not in seen:
+            seen.add(cur)
+            seq.append(cur)
+            cur = nxt[cur]
+        if cur != start:
+            raise ValueError("boundary is not a set of closed loops")
+        ring = [points[v] for v in seq]
         spans, centers = {}, {}
         for axis, name in enumerate(AXES):
-            values = [points[v][axis] for v in vertices]
+            values = [p[axis] for p in ring]
             spans[name] = max(values) - min(values)
             centers[name] = (max(values) + min(values)) / 2
             if not math.isfinite(spans[name]) or not math.isfinite(centers[name]):
                 raise ValueError("non-finite boundary loop geometry")
-        loops.append({"edges": len(edges), "verts": len(vertices), "span": spans, "center": centers})
+        nx = ny = nz = 0.0
+        for i in range(len(ring)):
+            x1, y1, z1 = ring[i]
+            x2, y2, z2 = ring[(i + 1) % len(ring)]
+            nx += (y1 - y2) * (z1 + z2)
+            ny += (z1 - z2) * (x1 + x2)
+            nz += (x1 - x2) * (y1 + y2)
+        length = math.sqrt(nx * nx + ny * ny + nz * nz)
+        if not math.isfinite(length) or length <= 1e-12:
+            raise ValueError("degenerate boundary loop (zero area)")
+        normal = {"X": nx / length, "Y": ny / length, "Z": nz / length}
+        if any(not math.isfinite(normal[a]) for a in AXES):
+            raise ValueError("non-finite boundary loop normal")
+        loops.append({"edges": len(seq), "verts": len(seq), "span": spans,
+                      "center": centers, "normal": normal, "ring": ring})
     return sorted(loops, key=lambda loop: (loop["edges"], round(loop["span"]["X"], 6), round(loop["span"]["Z"], 6)))
+
+
+def loop_twist(loop, ref="Y"):
+    """In-plane principal-axis angle of a loop, in [-90, 90) degrees.
+
+    Frame: ``u`` is the world reference axis projected into the loop plane and
+    ``v = normal x u``. The covariance of the ordered ring points in (u, v)
+    gives the principal axis; the returned angle is measured from ``u``. The
+    sign follows the loop's oriented normal, so callers compare modulo 180
+    degrees. Raises ValueError when the loop is isotropic in-plane (no principal
+    axis), degenerate, or ``ref`` is parallel to the loop normal.
+    """
+    if ref not in AXES:
+        raise ValueError(f"twist reference must be X, Y or Z, got {ref!r}")
+    normal = [loop["normal"][a] for a in AXES]
+    ring = loop["ring"]
+    if not ring:
+        raise ValueError("empty loop ring")
+    r = [1.0 if a == ref else 0.0 for a in AXES]
+    d = sum(r[i] * normal[i] for i in range(3))
+    u = [r[i] - d * normal[i] for i in range(3)]
+    ul = math.sqrt(sum(x * x for x in u))
+    if not math.isfinite(ul) or ul <= 1e-9:
+        raise ValueError(f"reference axis {ref} is parallel to loop normal")
+    u = [x / ul for x in u]
+    v = [normal[1] * u[2] - normal[2] * u[1],
+         normal[2] * u[0] - normal[0] * u[2],
+         normal[0] * u[1] - normal[1] * u[0]]
+    n = len(ring)
+    mean = [sum(p[k] for p in ring) / n for k in range(3)]
+    caa = cbb = cab = 0.0
+    for p in ring:
+        q = [p[k] - mean[k] for k in range(3)]
+        a = sum(q[i] * u[i] for i in range(3))
+        b = sum(q[i] * v[i] for i in range(3))
+        caa += a * a
+        cbb += b * b
+        cab += a * b
+    caa /= n
+    cbb /= n
+    cab /= n
+    if not all(math.isfinite(x) for x in (caa, cbb, cab)):
+        raise ValueError("non-finite loop covariance")
+    spread = math.hypot(caa - cbb, 2.0 * cab)
+    if spread <= 1e-9 * max(caa, cbb, 1e-30):
+        raise ValueError("loop shape is isotropic in-plane; principal axis is undefined")
+    angle = 0.5 * math.degrees(math.atan2(2.0 * cab, caa - cbb))
+    if not math.isfinite(angle):
+        raise ValueError("non-finite loop twist")
+    return angle
 
 
 def connected_components(tris):
@@ -213,6 +285,39 @@ def _within(value, target, tol):
     return tol >= 0 and abs(value - target) <= tol
 
 
+def _fmt_vec(vec):
+    return "(" + ",".join(f"{vec[a]:+.3f}" for a in AXES) + ")"
+
+
+def _angle_diff(a, b):
+    """Smallest difference modulo 180 degrees, in [0, 90]."""
+    return abs(((a - b + 90.0) % 180.0) - 90.0)
+
+
+def _loop_semantics(loop, sig):
+    """Reasons why ``loop`` violates a signature's optional normal / twist fields."""
+    problems = []
+    if "normal" in sig:
+        spec = sig["normal"]
+        tol = spec["tol"]
+        got = loop["normal"]
+        wrong = [a for a in AXES if a in spec and not _within(got[a], spec[a], tol)]
+        if wrong:
+            expected = "(" + ",".join(f"{spec[a]:+.3f}" if a in spec else "*" for a in AXES) + ")"
+            problems.append(f"normal {_fmt_vec(got)} differs from expected {expected} +/- {tol}")
+    if "twist" in sig:
+        spec = sig["twist"]
+        try:
+            angle = loop_twist(loop, spec["ref"])
+        except ValueError as exc:
+            problems.append(f"twist unavailable: {exc}")
+        else:
+            if not _within(_angle_diff(angle, spec["deg"]), 0.0, spec["tol"]):
+                problems.append(f"in-plane twist {angle:.1f} deg (expected {spec['deg']} +/- "
+                                f"{spec['tol']} deg, ref {spec['ref']})")
+    return problems
+
+
 def evaluate_probe(wire, snaps, lesson, probe):
     """Fail-closed wrapper: malformed or missing data can never pass a probe."""
     try:
@@ -261,7 +366,7 @@ def _evaluate_probe(wire, snaps, lesson, probe):
             for sig in probe["loops"]:
                 tol = sig["tol"]
                 name = sig.get("name", f"{sig['edges']}-edge")
-                fits = []
+                fits, rejected = [], []
                 for li, loop in enumerate(loops):
                     if li in claimed or loop["edges"] != sig["edges"]:
                         continue
@@ -269,18 +374,33 @@ def _evaluate_probe(wire, snaps, lesson, probe):
                         continue
                     if any(not _within(loop["center"][ax], value, tol) for ax, value in sig.get("center", {}).items()):
                         continue
-                    fits.append(li)
+                    problems = _loop_semantics(loop, sig)
+                    if problems:
+                        rejected.append((loop, problems))
+                    else:
+                        fits.append(li)
                 want = sig.get("count", 1)
                 if len(fits) == want:
                     claimed.update(fits)
-                    sample = loops[fits[0]]["span"] if fits else {}
-                    parts.append(f"{name}: {len(fits)}x{sig['edges']}-edge OK ({_fmt_span(sample)})")
+                    sample = loops[fits[0]]
+                    detail = _fmt_span(sample["span"])
+                    if "normal" in sig:
+                        detail += f"; normal {_fmt_vec(sample['normal'])}"
+                    if "twist" in sig:
+                        try:
+                            detail += f"; twist {loop_twist(sample, sig['twist']['ref']):.1f} deg"
+                        except ValueError as exc:
+                            detail += f"; twist unavailable: {exc}"
+                    parts.append(f"{name}: {len(fits)}x{sig['edges']}-edge OK ({detail})")
                 else:
                     ok = False
                     same = [(loop["edges"], _fmt_span(loop["span"])) for loop in loops if loop["edges"] == sig["edges"]]
                     parts.append(f"{name}: expected {want} loop(s) of {sig['edges']} edges "
                                  f"matching {sig.get('span', {})} +/- {tol}, found {len(fits)} "
                                  f"(same-edge loops: {same})")
+                    for loop, problems in rejected:
+                        parts.append(f"{name} shape-matched loop {_fmt_span(loop['span'])} rejected: "
+                                     + "; ".join(problems))
             leftovers = [loops[i]["edges"] for i in range(len(loops)) if i not in claimed]
             if leftovers:
                 ok = False

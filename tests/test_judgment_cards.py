@@ -4,7 +4,9 @@ Answers the critique "专业知识没有转化为学习能力": the expert layer
 watch the signal -> act -> diagnose failures) is a structured sidecar beside the
 lesson, not prose. Round 3: the probe layer is reused by a second, structurally
 different course (goblet) by declaration only, combined faults are tested, and
-the verdict vocabulary keeps three outcomes strictly apart:
+the verdict vocabulary keeps three outcomes strictly apart. Round 4 adds loop
+direction semantics (oriented plane normal, in-plane principal-axis twist, and
+left/right cuffs checked as separate loop signatures):
 
     caught / survived / inconclusive
 
@@ -141,6 +143,13 @@ class LoaderTests(unittest.TestCase):
         self.assert_bad(lambda d: p(d)["loops"][0].update(span={"W": 1.0}))
         self.assert_bad(lambda d: p(d)["loops"][0].update(center={"X": "big"}))
         self.assert_bad(lambda d: p(d)["loops"][1].update(name=p(d)["loops"][0]["name"]))
+        cuff = lambda d: p(d)["loops"][2]          # 右袖口: direction semantics
+        self.assert_bad(lambda d: cuff(d)["normal"].pop("tol"))
+        self.assert_bad(lambda d: cuff(d)["normal"].update(Y=1.5))       # not a unit-vector component
+        self.assert_bad(lambda d: cuff(d)["normal"].update(extra=0.1))
+        self.assert_bad(lambda d: cuff(d)["twist"].update(ref="W"))
+        self.assert_bad(lambda d: cuff(d)["twist"].pop("tol"))
+        self.assert_bad(lambda d: cuff(d)["twist"].update(deg="north"))
         self.assert_bad(lambda d: p(d)["waist"].update(across="Z", along="Z"))
         self.assert_bad(lambda d: p(d)["waist"].update(band=[0.35, 0.15]))
         self.assert_bad(lambda d: p(d)["waist"].pop("hem_below"))
@@ -161,6 +170,10 @@ class LoaderTests(unittest.TestCase):
         self.assert_bad(lambda d: p(d)["waist"].update(ratio=float("nan")))
         self.assert_bad(lambda d: p(d)["waist"].update(band=[0.15, float("nan")]))
         self.assert_bad(lambda d: p(d)["waist"].update(hem_below=float("nan")))
+        self.assert_bad(lambda d: d["probes"]["openings-after-weld"]["loops"][2]["normal"].update(X=float("nan")))
+        self.assert_bad(lambda d: d["probes"]["openings-after-weld"]["loops"][2]["normal"].update(tol=float("inf")))
+        self.assert_bad(lambda d: d["probes"]["openings-after-weld"]["loops"][2]["twist"].update(deg=float("nan")))
+        self.assert_bad(lambda d: d["probes"]["openings-after-weld"]["loops"][2]["twist"].update(tol=float("inf")))
         self.assert_bad(lambda d: d["probes"]["shell-thickness"]["thickness"].update(median=float("inf")))
 
     def test_coverage_counts_chapters_with_cards(self):
@@ -168,7 +181,7 @@ class LoaderTests(unittest.TestCase):
         judgment = library.load_judgment(COURSES, "tshirt-d")
         coverage = library.judgment_coverage(data, judgment)
         self.assertEqual(coverage, {"chapters": 6, "cards": 4, "covered": 4,
-                                    "coverage": round(4 / 6, 4), "mutants": 12})
+                                    "coverage": round(4 / 6, 4), "mutants": 15})
         self.assertEqual(library.judgment_coverage(data, None)["coverage"], 0.0)
         goblet_cov = library.judgment_coverage(goblet_data(), library.load_judgment(COURSES, "goblet"))
         self.assertEqual(goblet_cov, {"chapters": 5, "cards": 1, "covered": 1, "coverage": 0.2, "mutants": 2})
@@ -213,7 +226,7 @@ class WiringTests(unittest.TestCase):
             declared = [f["mutant"] for c in judgment["cards"] for f in c["failures"]]
             self.assertEqual(len(declared), len(set(declared)))
             self.assertEqual(set(declared), set(registry))
-        self.assertEqual(len(self.registry), 12)
+        self.assertEqual(len(self.registry), 15)
         self.assertEqual(set(self.goblet_registry), {"goblet-neck-not-pinched", "goblet-mouth-not-flared"})
         # T-shirt cards and survey candidates are disjoint; goblet has its own registry.
         self.assertTrue(set(self.survey).isdisjoint(self.registry))
@@ -238,6 +251,7 @@ class WiringTests(unittest.TestCase):
             "tshirt-wide-collar": 3, "tshirt-flat-collar": 3, "tshirt-narrow-hem": 3,
             "tshirt-no-waist": 3, "tshirt-no-shoulder-lift": 3,
             "tshirt-cuff-closed": 4, "tshirt-half-sleeve": 4, "tshirt-no-sleeve-taper": 4,
+            "tshirt-cuff-twist": 4, "tshirt-cuff-inverted": 4, "tshirt-cuff-tilt": 4,
             "tshirt-mirror-unwelded": 5, "tshirt-mirror-missing": 5,
             "tshirt-thin-shell": 6, "tshirt-thick-shell": 6,
             "ch1-short-plane": 1, "ch1-fewer-arc-cuts": 1, "ch1-fewer-row-cuts": 1,
@@ -283,6 +297,15 @@ class WiringTests(unittest.TestCase):
         self.assertNotIn("DEL", [s["cmd"] for s in lesson["chapters"][3]["steps"]])
         self.assertEqual([s["cmd"] for s in lesson["chapters"][3]["steps"]],
                          [s["cmd"] for s in base["chapters"][3]["steps"] if s["cmd"] != "DEL"])
+
+        for mid, cmd in (("tshirt-cuff-twist", "R X 90"), ("tshirt-cuff-inverted", "R Y 180"),
+                         ("tshirt-cuff-tilt", "R Y 8")):
+            lesson = copy.deepcopy(base); m[mid]["mutate"](lesson)
+            cmds = [s["cmd"] for s in lesson["chapters"][3]["steps"]]
+            self.assertIn(cmd, cmds, mid)
+            self.assertEqual(cmds.index(cmd), cmds.index("S YZ 0.96") + 1, mid)
+            self.assertEqual(cmds[-1], "DEL", mid)
+            self.assertNotIn(cmd, [s["cmd"] for s in base["chapters"][3]["steps"]], mid)
 
         lesson = copy.deepcopy(base); m["tshirt-half-sleeve"]["mutate"](lesson)
         face = lesson["chapters"][3]["steps"][0]
@@ -491,13 +514,14 @@ class EvidenceAndSiteTests(unittest.TestCase):
         self.assertEqual(sorted(m for m, r in records.items() if r["caught_by"] == "contract"),
                          ["tshirt-cuff-closed", "tshirt-mirror-missing", "tshirt-mirror-unwelded"])
         self.assertEqual(sorted(m for m, r in records.items() if r["caught_by"] == "probe"),
-                         ["tshirt-flat-collar", "tshirt-half-sleeve", "tshirt-narrow-hem", "tshirt-no-shoulder-lift",
+                         ["tshirt-cuff-inverted", "tshirt-cuff-tilt", "tshirt-cuff-twist",
+                          "tshirt-flat-collar", "tshirt-half-sleeve", "tshirt-narrow-hem", "tshirt-no-shoulder-lift",
                           "tshirt-no-sleeve-taper", "tshirt-no-waist", "tshirt-thick-shell", "tshirt-thin-shell",
                           "tshirt-wide-collar"])
         self.assertEqual(sorted(m for m, r in records.items() if r["probe_failed"]), sorted(records))
         self.assertEqual((self.evidence["summary"]["caught_by_contract"],
                           self.evidence["summary"]["caught_by_probe"],
-                          self.evidence["summary"]["probe_failed_total"]), (3, 9, 12))
+                          self.evidence["summary"]["probe_failed_total"]), (3, 12, 15))
         # Combined: two caught by probe only, two also rejected by the contract; both layers fire on all four.
         self.assertEqual(sorted(m for m, r in combined.items() if r["caught_by"] == "probe"),
                          ["combo-half-sleeve-no-taper", "combo-wide-flat-collar"])
@@ -532,6 +556,15 @@ class EvidenceAndSiteTests(unittest.TestCase):
                 self.assertIn("median thickness 0.0010 m", rec["probe_message"])
             if rec["mutant"] == "tshirt-thick-shell":
                 self.assertIn("median thickness 0.0080 m", rec["probe_message"])
+            if rec["mutant"] == "tshirt-cuff-twist":
+                self.assertIn("in-plane twist", rec["probe_message"])
+                self.assertIn("expected 90.0 +/- 15.0 deg, ref Y", rec["probe_message"])
+            if rec["mutant"] == "tshirt-cuff-inverted":
+                self.assertIn("normal (+0.996", rec["probe_message"])
+                self.assertIn("differs from expected (-0.996", rec["probe_message"])
+            if rec["mutant"] == "tshirt-cuff-tilt":
+                self.assertIn("normal (-0.999", rec["probe_message"])
+                self.assertIn("differs from expected (-0.996", rec["probe_message"])
 
     def test_recorded_survey_is_honest_about_inconclusive(self):
         survey = self.survey
@@ -605,7 +638,10 @@ class EvidenceAndSiteTests(unittest.TestCase):
                 self.assertIn(site_build.escape(row["repair"]), page)
         self.assertIn("连通分量须为 1", page)
         self.assertIn("领口 48 边环 × 1", page)
-        self.assertIn("袖口 24 边环 × 2", page)
+        self.assertIn("右袖口 24 边环 × 1", page)
+        self.assertIn("左袖口 24 边环 × 1", page)
+        self.assertIn("有向法线", page)
+        self.assertIn("面内主轴相对 Y 轴 90.0° ± 15.0°", page)
         self.assertIn("scripts/judgment_gate.py", page)
         self.assertIn("scripts/loop_probe.py", page)
         # Goblet renders the same block from its own declaration.
@@ -630,6 +666,12 @@ class EvidenceAndSiteTests(unittest.TestCase):
                 if "loops" in probe:
                     for sig in probe["loops"]:
                         self.assertIn(f'{sig["name"]} {sig["edges"]} 边环', text)
+                        if "normal" in sig:
+                            self.assertIn(f'有向法线 (', text)
+                            self.assertIn(f'± {sig["normal"]["tol"]}', text)
+                        if "twist" in sig:
+                            self.assertIn(f'面内主轴相对 {sig["twist"]["ref"]} 轴 {sig["twist"]["deg"]}° '
+                                          f'± {sig["twist"]["tol"]}°', text)
                 if "thickness" in probe:
                     self.assertIn(f'中位数 = {probe["thickness"]["median"]}', text)
 

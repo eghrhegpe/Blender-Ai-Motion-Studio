@@ -1503,8 +1503,16 @@ def describe_probe(probe):
         rows = []
         for sig in probe["loops"]:
             span = " × ".join(str(sig["span"][a]) for a in ("X", "Y", "Z"))
+            extra = ""
+            if "normal" in sig:
+                n = sig["normal"]
+                vec = "(" + ", ".join(str(n[a]) for a in ("X", "Y", "Z") if a in n) + ")"
+                extra += f'，有向法线 {vec} ± {n["tol"]}'
+            if "twist" in sig:
+                tw = sig["twist"]
+                extra += f'，面内主轴相对 {tw["ref"]} 轴 {tw["deg"]}° ± {tw["tol"]}°'
             rows.append(f'{escape(sig["name"])} {sig["edges"]} 边环 × {sig.get("count", 1)}'
-                        f'（跨度 {span} 米 ± {sig["tol"]}）')
+                        f'（跨度 {span} 米 ± {sig["tol"]}{extra}）')
         parts.append("边界环须为 " + "、".join(rows) + "，且不得有未认领的环；")
     if "waist" in probe:
         waist = probe["waist"]
