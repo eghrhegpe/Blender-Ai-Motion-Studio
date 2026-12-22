@@ -1,10 +1,15 @@
 name: Course production
 
-# Incremental, opt-in course production planner:
+# One workflow entry for incremental/batch course production:
 #   workflow_dispatch (execute=false, default): dry-run plan only; writes Job Summary.
-#   workflow_dispatch (execute=true): for each planned course, create the annotated tag at HEAD
-#   and dispatch the existing course-release.yml workflow_dispatch on that tag.
-# The workflow is deliberately not push-triggered yet: run a dry-run first and review the plan.
+#   workflow_dispatch (execute=true): plan -> create tags -> matrix release -> Pages once.
+#   push tag batch-release-<base>: CLI/API-free batch trigger, e.g.
+#       git tag -a batch-release-1d709d7 -m "batch"
+#       git push origin batch-release-1d709d7
+#   GitHub suppresses push events when more than 3 tags are pushed in one push, so never
+#   bulk-push course-*-V* tags. This workflow creates the course tags with GITHUB_TOKEN
+#   (which does not re-trigger tag workflows) and calls course-release.yml as a reusable
+#   workflow in one run, with at most two Blender releases in parallel and one Pages refresh.
 
 on:
   workflow_dispatch:
@@ -14,9 +19,12 @@ on:
         required: false
         default: ""
       execute:
-        description: "Actually create tags and dispatch course-release (false = dry run)"
+        description: "Actually create tags and run releases (false = dry run)"
         type: boolean
         default: false
+  push:
+    tags:
+      - "batch-release-*"
 
 permissions:
   contents: write
@@ -28,7 +36,7 @@ concurrency:
 
 jobs:
   plan:
-    name: Plan incremental production
+    name: Plan batch production
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -45,55 +53,93 @@ jobs:
         id: plan
         env:
           INPUT_BASE: ${{ inputs.base }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
-          BASE="${INPUT_BASE:-HEAD~1}"
+          BASE="${INPUT_BASE:-}"
+          if [ -z "$BASE" ] && [ "$EVENT_NAME" = "push" ]; then
+            BASE="${REF_NAME#batch-release-}"
+          fi
           if [ -z "$BASE" ] || ! git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null; then
             BASE="HEAD~1"
           fi
           python3 scripts/course_production.py --root . --base "$BASE" --head HEAD \
             --github-summary --github-output
 
-  produce:
-    name: Produce ${{ matrix.course }} ${{ matrix.version }}
+  tag:
+    name: Create batch release tags
     needs: plan
-    if: ${{ inputs.execute == true && needs.plan.outputs.count != '0' }}
+    if: ${{ (github.event_name == 'push' || inputs.execute == true) && needs.plan.outputs.count != '0' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    concurrency:
-      group: course-production-${{ matrix.course }}
-      cancel-in-progress: false
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Create annotated tag and dispatch course release
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate and push annotated tags without duplicate runs
+        shell: bash
+        env:
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin +refs/heads/master:refs/remotes/origin/master
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 - <<'PY' > "$RUNNER_TEMP/tags.txt"
+          import json, os
+          for item in json.loads(os.environ["MATRIX"])["include"]:
+              print(f"course-{item['course']}-{item['version']}")
+          PY
+          while IFS= read -r TAG; do
+            [ -n "$TAG" ] || continue
+            if git ls-remote --tags origin "refs/tags/$TAG" | grep -q .; then
+              echo "tag $TAG already exists; refusing duplicate automatic release" >&2
+              exit 1
+            fi
+            python3 scripts/course_tag.py validate "$TAG" --root . --commit HEAD \
+              --master-ref refs/remotes/origin/master --json
+            git tag -a "$TAG" -m "Batch course release $TAG"
+          done < "$RUNNER_TEMP/tags.txt"
+          while IFS= read -r TAG; do
+            [ -n "$TAG" ] || continue
+            git push origin "refs/tags/$TAG"
+          done < "$RUNNER_TEMP/tags.txt"
+
+  release:
+    name: Release ${{ matrix.course }} ${{ matrix.version }}
+    needs: [plan, tag]
+    if: ${{ (github.event_name == 'push' || inputs.execute == true) && needs.plan.outputs.count != '0' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    permissions:
+      contents: write
+      actions: write
+    uses: ./.github/workflows/course-release.yml
+    with:
+      course: ${{ matrix.course }}
+      version: ${{ matrix.version }}
+      share: none
+      dispatch_pages: "false"
+
+  refresh-pages:
+    name: Refresh Pages once after batch
+    needs: [plan, tag, release]
+    if: ${{ always() && (github.event_name == 'push' || inputs.execute == true) && needs.plan.outputs.count != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch Pages rebuild once
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          COURSE: ${{ matrix.course }}
-          VERSION: ${{ matrix.version }}
         run: |
           set -euo pipefail
-          TAG="course-$COURSE-$VERSION"
-          if git ls-remote --tags origin "refs/tags/$TAG" | grep -q .; then
-            echo "tag $TAG already exists; refusing duplicate automatic release" >&2
-            exit 1
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG" -m "Automatic course production $TAG"
-          git push origin "refs/tags/$TAG"
-          gh workflow run course-release.yml --ref "$TAG" \
-            -f course="$COURSE" -f version="$VERSION" -f share=none
-          {
-            echo "### Dispatched $TAG"
-            echo ""
-            echo "- Tag pushed at \`$(git rev-parse HEAD)\`"
-            echo "- course-release.yml dispatched on tag \`$TAG\`"
-          } >> "$GITHUB_STEP_SUMMARY"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/dispatches" -f ref=master
+          echo "dispatched pages.yml once after batch"
