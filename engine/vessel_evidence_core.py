@@ -56,27 +56,46 @@ def profile_corridor_problems(loops, anchors, corridor):
     order; the curve is a shape-preserving PCHIP through those anchors, and each
     interior loop's radius must stay within ``rel_tol`` of the interpolated profile.
     """
-    rel_tol = float(corridor["rel_tol"])
-    min_radius = float(corridor.get("min_radius_m", 1e-6))
+    def _num(value):
+        return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+    if not isinstance(corridor, dict):
+        return ["profile corridor must be a mapping"]
+    rel_tol = corridor.get("rel_tol")
+    min_radius = corridor.get("min_radius_m", 1e-6)
+    if not _num(rel_tol) or rel_tol <= 0:
+        return [f"invalid profile corridor tolerance: rel_tol={rel_tol!r}"]
+    if not _num(min_radius) or min_radius <= 0:
+        return [f"invalid profile corridor min_radius_m={min_radius!r}"]
+    rel_tol = float(rel_tol)
+    min_radius = float(min_radius)
+    for anchor in anchors:
+        if len(anchor) != 3 or not all(_num(x) for x in anchor):
+            return [f"non-finite semantic anchor for profile corridor: {anchor!r}"]
     ordered = sorted(anchors, key=lambda item: item[0])
     if len(ordered) < 2:
         return []
-    zs = [a[1] for a in ordered]
-    rs = [a[2] for a in ordered]
+    zs = [float(a[1]) for a in ordered]
+    rs = [float(a[2]) for a in ordered]
     if any(b <= a for a, b in zip(zs, zs[1:])):
         return ["semantic anchors are not ordered by increasing z for profile corridor"]
     anchor_orders = {a[0] for a in ordered}
     slopes = _pchip_slopes(zs, rs)
     problems = []
     for q in sorted(loops, key=lambda item: item["order_index"]):
-        oi = q["order_index"]
+        oi = q.get("order_index")
+        z = q.get("z")
+        radius = q.get("r_mean")
+        if not _num(oi) or not _num(z) or not _num(radius):
+            problems.append(f"non-finite control loop skipped: order_index={oi!r} z={z!r} r={radius!r}")
+            continue
         if oi <= ordered[0][0] or oi >= ordered[-1][0] or oi in anchor_orders:
             continue
-        predicted = _pchip_eval(zs, rs, slopes, q["z"])
-        relative = abs(q["r_mean"] - predicted) / max(abs(predicted), min_radius)
-        if relative > rel_tol + 1e-12:
+        predicted = _pchip_eval(zs, rs, slopes, float(z))
+        relative = abs(float(radius) - predicted) / max(abs(predicted), min_radius)
+        if not math.isfinite(relative) or relative > rel_tol + 1e-12:
             problems.append(
-                f"control loop z={q['z']:.3f} r={q['r_mean']:.4f} deviates from semantic "
+                f"control loop z={z:.3f} r={radius:.4f} deviates from semantic "
                 f"profile corridor: interpolated {predicted:.4f}, rel={relative:.1%} > {rel_tol:.0%}")
     return problems
 

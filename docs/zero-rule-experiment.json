@@ -1,0 +1,2958 @@
+{
+  "schema": 1,
+  "generated_by": "scripts/zero_rule_experiment.py",
+  "frozen_base": "cc276e165571e5208ef171008b1ebee1a11c5999",
+  "manifest_sha256": "ee8796a980d4be3a2dbae383d8f60322260a7c4c4c054f6f251202adf3f4aa66",
+  "mode": "shadow",
+  "analyzer_sources": [
+    "engine/zero_rule_l1.py",
+    "engine/zero_rule_l2.py"
+  ],
+  "metrics": {
+    "legacy_regression": {
+      "set": "docs/novel-defects.json",
+      "caught": 9,
+      "valid": 10,
+      "survived": [
+        "chair-seat-thickness"
+      ],
+      "note": "legacy 10-defect regression set kept separate from blind score"
+    },
+    "blind_defect_catch_rate": {
+      "caught": 6,
+      "total": 6,
+      "rate": 1.0,
+      "by_course": {
+        "chair": {
+          "blind_caught": 2,
+          "blind_total": 2,
+          "legal_false_positive": 0,
+          "legal_total": 2
+        },
+        "desk": {
+          "blind_caught": 2,
+          "blind_total": 2,
+          "legal_false_positive": 0,
+          "legal_total": 2
+        },
+        "nightstand": {
+          "blind_caught": 2,
+          "blind_total": 2,
+          "legal_false_positive": 0,
+          "legal_total": 2
+        }
+      }
+    },
+    "legal_variant_false_positive_rate": {
+      "false_positive": 0,
+      "total": 6,
+      "rate": 0.0
+    },
+    "control_false_positive_rate": {
+      "false_positive": 0,
+      "total": 3,
+      "rate": 0.0
+    },
+    "zero_declaration_coverage": {
+      "covered_pairs": 18,
+      "total_pairs": 18,
+      "rate": 1.0,
+      "by_course": {
+        "chair": {
+          "base_geometry_health": true,
+          "local_thickness": true,
+          "bearing_surface": true,
+          "support_structure": true,
+          "part_connection": true,
+          "grounding": true
+        },
+        "desk": {
+          "base_geometry_health": true,
+          "local_thickness": true,
+          "bearing_surface": true,
+          "support_structure": true,
+          "part_connection": true,
+          "grounding": true
+        },
+        "nightstand": {
+          "base_geometry_health": true,
+          "local_thickness": true,
+          "bearing_surface": true,
+          "support_structure": true,
+          "part_connection": true,
+          "grounding": true
+        }
+      },
+      "courses_with_any_relation": 3,
+      "total_courses": 3
+    },
+    "cross_course_transfer": {
+      "by_relation_course_count": {
+        "base_geometry_health": 3,
+        "local_thickness": 3,
+        "bearing_surface": 3,
+        "support_structure": 3,
+        "part_connection": 3,
+        "grounding": 3
+      },
+      "relation_transfer_rate": {
+        "base_geometry_health": 1.0,
+        "local_thickness": 1.0,
+        "bearing_surface": 1.0,
+        "support_structure": 1.0,
+        "part_connection": 1.0,
+        "grounding": 1.0
+      },
+      "average": 1.0,
+      "course_specific_branches": 0,
+      "forbidden_tokens_found": []
+    },
+    "runtime_ms_per_model": {
+      "mean": 0.3093,
+      "max": 0.4456,
+      "models": 15
+    }
+  },
+  "detector_source_audit": {
+    "files": [
+      "engine/zero_rule_l1.py",
+      "engine/zero_rule_l2.py"
+    ],
+    "forbidden_tokens": [
+      "chair",
+      "desk",
+      "nightstand",
+      "坐面",
+      "桌面",
+      "顶板",
+      "椅腿",
+      "柜体",
+      "抽屉"
+    ],
+    "tokens_found": [],
+    "note": "detector sees anonymous parts; manifest applies named geometry edits outside detector"
+  },
+  "pchip_boundary_research": {
+    "non_monotone_profile": "accepted (goblet rim dip/flare control passes)",
+    "different_control_density": "accepted (sparse/dense synthetic rings on same anchors pass)",
+    "fewer_than_two_anchors": "no-op (returns no problem; cannot define corridor)",
+    "non_finite_loop_or_anchor": "rejected with explicit message",
+    "invalid_tolerance_or_min_radius": "rejected with explicit message",
+    "promotion_decision": "stay opt-in per contract; do not make default for all vessels",
+    "test_entry": "python3 -m unittest tests.test_vessel_evidence_core"
+  },
+  "controls": [
+    {
+      "id": "chair-control",
+      "course": "chair",
+      "operations": [],
+      "failed_codes": [],
+      "flagged_names_by_code": {
+        "bearing_surface": [
+          "坐面"
+        ],
+        "support_structure": [
+          "椅腿右后",
+          "椅腿左后",
+          "椅腿左前",
+          "椅腿右前"
+        ]
+      },
+      "suggestions": [
+        {
+          "code": "base_geometry_health",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.95,
+          "uncertainty": [
+            "finite/degenerate checks only; does not prove manifoldness"
+          ],
+          "evidence": {
+            "parts": 6,
+            "bad_parts": []
+          },
+          "parts": ""
+        },
+        {
+          "code": "local_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.78,
+          "uncertainty": [
+            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_aspect": 0.1,
+            "min_aspect_part": "part_1",
+            "threshold": 0.02,
+            "parts": [
+              {
+                "part": "part_1",
+                "aspect": 0.1,
+                "size": [
+                  2.0,
+                  2.0,
+                  0.2
+                ]
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "bearing_surface",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.88,
+          "uncertainty": [
+            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+          ],
+          "evidence": {
+            "candidates": [
+              {
+                "part": "part_1",
+                "area": 4.0,
+                "thickness": 0.2,
+                "top_z": 1.2
+              }
+            ],
+            "selected": "part_1",
+            "selected_thickness": 0.2
+          },
+          "parts": "part_1"
+        },
+        {
+          "code": "support_structure",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.84,
+          "uncertainty": [
+            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+          ],
+          "evidence": {
+            "bearing": "part_1",
+            "ground_z": -0.0,
+            "ground_tolerance": 0.050854,
+            "supports": [
+              {
+                "part": "part_2",
+                "bottom_z": -0.0,
+                "top_z": 1.0
+              },
+              {
+                "part": "part_3",
+                "bottom_z": -0.0,
+                "top_z": 1.0
+              },
+              {
+                "part": "part_4",
+                "bottom_z": -0.0,
+                "top_z": 1.0
+              },
+              {
+                "part": "part_5",
+                "bottom_z": -0.0,
+                "top_z": 1.0
+              }
+            ]
+          },
+          "parts": "part_2,part_3,part_4,part_5"
+        },
+        {
+          "code": "grounding",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.86,
+          "uncertainty": [
+            "checks support box bottoms only; does not inspect local foot faces"
+          ],
+          "evidence": {
+            "ground_z": -0.0,
+            "tolerance": 0.050854,
+            "max_bottom_deviation": 0.0,
+            "supports": [
+              "part_2",
+              "part_3",
+              "part_4",
+              "part_5"
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "part_connection",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.8,
+          "uncertainty": [
+            "AABB distance only; oblique/curved contact and internal joints are approximated"
+          ],
+          "evidence": {
+            "bearing": "part_1",
+            "contact_tolerance": 0.025427,
+            "gaps": [
+              {
+                "support": "part_2",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_3",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_4",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_5",
+                "gap_m": 0.0,
+                "touches": true
+              }
+            ],
+            "disconnected_supports": []
+          },
+          "parts": ""
+        }
+      ],
+      "elapsed_ms": 0.3168,
+      "false_positive": false
+    },
+    {
+      "id": "desk-control",
+      "course": "desk",
+      "operations": [],
+      "failed_codes": [],
+      "flagged_names_by_code": {
+        "bearing_surface": [
+          "桌面"
+        ],
+        "support_structure": [
+          "右侧柜体",
+          "左前桌腿",
+          "左后桌腿"
+        ]
+      },
+      "suggestions": [
+        {
+          "code": "base_geometry_health",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.95,
+          "uncertainty": [
+            "finite/degenerate checks only; does not prove manifoldness"
+          ],
+          "evidence": {
+            "parts": 8,
+            "bad_parts": []
+          },
+          "parts": ""
+        },
+        {
+          "code": "local_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.78,
+          "uncertainty": [
+            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_aspect": 0.025,
+            "min_aspect_part": "part_8",
+            "threshold": 0.02,
+            "parts": [
+              {
+                "part": "part_5",
+                "aspect": 0.08333,
+                "size": [
+                  0.06,
+                  0.06,
+                  0.719999
+                ]
+              },
+              {
+                "part": "part_6",
+                "aspect": 0.08333,
+                "size": [
+                  0.06,
+                  0.06,
+                  0.719999
+                ]
+              },
+              {
+                "part": "part_7",
+                "aspect": 0.0303,
+                "size": [
+                  0.99,
+                  0.03,
+                  0.3
+                ]
+              },
+              {
+                "part": "part_8",
+                "aspect": 0.025,
+                "size": [
+                  1.6,
+                  0.76,
+                  0.04
+                ]
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "bearing_surface",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.88,
+          "uncertainty": [
+            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+          ],
+          "evidence": {
+            "candidates": [
+              {
+                "part": "part_8",
+                "area": 1.216,
+                "thickness": 0.04,
+                "top_z": 0.76
+              }
+            ],
+            "selected": "part_8",
+            "selected_thickness": 0.04
+          },
+          "parts": "part_8"
+        },
+        {
+          "code": "support_structure",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.84,
+          "uncertainty": [
+            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+          ],
+          "evidence": {
+            "bearing": "part_8",
+            "ground_z": 0.0,
+            "ground_tolerance": 0.0152,
+            "supports": [
+              {
+                "part": "part_1",
+                "bottom_z": 0.0,
+                "top_z": 0.72
+              },
+              {
+                "part": "part_5",
+                "bottom_z": 0.0,
+                "top_z": 0.72
+              },
+              {
+                "part": "part_6",
+                "bottom_z": 0.0,
+                "top_z": 0.72
+              }
+            ]
+          },
+          "parts": "part_1,part_5,part_6"
+        },
+        {
+          "code": "grounding",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.86,
+          "uncertainty": [
+            "checks support box bottoms only; does not inspect local foot faces"
+          ],
+          "evidence": {
+            "ground_z": 0.0,
+            "tolerance": 0.0152,
+            "max_bottom_deviation": 0.0,
+            "supports": [
+              "part_1",
+              "part_5",
+              "part_6"
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "part_connection",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.8,
+          "uncertainty": [
+            "AABB distance only; oblique/curved contact and internal joints are approximated"
+          ],
+          "evidence": {
+            "bearing": "part_8",
+            "contact_tolerance": 0.016,
+            "gaps": [
+              {
+                "support": "part_1",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_5",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_6",
+                "gap_m": 0.0,
+                "touches": true
+              }
+            ],
+            "disconnected_supports": []
+          },
+          "parts": ""
+        }
+      ],
+      "elapsed_ms": 0.4021,
+      "false_positive": false
+    },
+    {
+      "id": "nightstand-control",
+      "course": "nightstand",
+      "operations": [],
+      "failed_codes": [],
+      "flagged_names_by_code": {
+        "bearing_surface": [
+          "顶板"
+        ],
+        "support_structure": [
+          "柜体"
+        ]
+      },
+      "suggestions": [
+        {
+          "code": "base_geometry_health",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.95,
+          "uncertainty": [
+            "finite/degenerate checks only; does not prove manifoldness"
+          ],
+          "evidence": {
+            "parts": 4,
+            "bad_parts": []
+          },
+          "parts": ""
+        },
+        {
+          "code": "local_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.78,
+          "uncertainty": [
+            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_aspect": 0.08333,
+            "min_aspect_part": "part_4",
+            "threshold": 0.02,
+            "parts": [
+              {
+                "part": "part_4",
+                "aspect": 0.08333,
+                "size": [
+                  0.48,
+                  0.44,
+                  0.04
+                ]
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "bearing_surface",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.88,
+          "uncertainty": [
+            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+          ],
+          "evidence": {
+            "candidates": [
+              {
+                "part": "part_4",
+                "area": 0.2112,
+                "thickness": 0.04,
+                "top_z": 0.54
+              }
+            ],
+            "selected": "part_4",
+            "selected_thickness": 0.04
+          },
+          "parts": "part_4"
+        },
+        {
+          "code": "support_structure",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.84,
+          "uncertainty": [
+            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+          ],
+          "evidence": {
+            "bearing": "part_4",
+            "ground_z": 0.0,
+            "ground_tolerance": 0.0108,
+            "supports": [
+              {
+                "part": "part_1",
+                "bottom_z": 0.0,
+                "top_z": 0.5
+              }
+            ]
+          },
+          "parts": "part_1"
+        },
+        {
+          "code": "grounding",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.86,
+          "uncertainty": [
+            "checks support box bottoms only; does not inspect local foot faces"
+          ],
+          "evidence": {
+            "ground_z": 0.0,
+            "tolerance": 0.0108,
+            "max_bottom_deviation": 0.0,
+            "supports": [
+              "part_1"
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "part_connection",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.8,
+          "uncertainty": [
+            "AABB distance only; oblique/curved contact and internal joints are approximated"
+          ],
+          "evidence": {
+            "bearing": "part_4",
+            "contact_tolerance": 0.00605,
+            "gaps": [
+              {
+                "support": "part_1",
+                "gap_m": 0.0,
+                "touches": true
+              }
+            ],
+            "disconnected_supports": []
+          },
+          "parts": ""
+        }
+      ],
+      "elapsed_ms": 0.268,
+      "false_positive": false
+    }
+  ],
+  "legal_variants": [
+    {
+      "id": "chair-style-wider-seat",
+      "course": "chair",
+      "operations": [
+        {
+          "op": "scale_part_xy_center",
+          "part": "坐面",
+          "factor": 1.06
+        }
+      ],
+      "failed_codes": [],
+      "flagged_names_by_code": {
+        "bearing_surface": [
+          "坐面"
+        ],
+        "support_structure": [
+          "椅腿右后",
+          "椅腿左后",
+          "椅腿左前",
+          "椅腿右前"
+        ]
+      },
+      "suggestions": [
+        {
+          "code": "base_geometry_health",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.95,
+          "uncertainty": [
+            "finite/degenerate checks only; does not prove manifoldness"
+          ],
+          "evidence": {
+            "parts": 6,
+            "bad_parts": []
+          },
+          "parts": ""
+        },
+        {
+          "code": "local_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.78,
+          "uncertainty": [
+            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_aspect": 0.09434,
+            "min_aspect_part": "part_1",
+            "threshold": 0.02,
+            "parts": [
+              {
+                "part": "part_1",
+                "aspect": 0.09434,
+                "size": [
+                  2.12,
+                  2.12,
+                  0.2
+                ]
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "bearing_surface",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.88,
+          "uncertainty": [
+            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+          ],
+          "evidence": {
+            "candidates": [
+              {
+                "part": "part_1",
+                "area": 4.4944,
+                "thickness": 0.2,
+                "top_z": 1.2
+              }
+            ],
+            "selected": "part_1",
+            "selected_thickness": 0.2
+          },
+          "parts": "part_1"
+        },
+        {
+          "code": "support_structure",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.84,
+          "uncertainty": [
+            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+          ],
+          "evidence": {
+            "bearing": "part_1",
+            "ground_z": -0.0,
+            "ground_tolerance": 0.050854,
+            "supports": [
+              {
+                "part": "part_2",
+                "bottom_z": -0.0,
+                "top_z": 1.0
+              },
+              {
+                "part": "part_3",
+                "bottom_z": -0.0,
+                "top_z": 1.0
+              },
+              {
+                "part": "part_4",
+                "bottom_z": -0.0,
+                "top_z": 1.0
+              },
+              {
+                "part": "part_5",
+                "bottom_z": -0.0,
+                "top_z": 1.0
+              }
+            ]
+          },
+          "parts": "part_2,part_3,part_4,part_5"
+        },
+        {
+          "code": "grounding",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.86,
+          "uncertainty": [
+            "checks support box bottoms only; does not inspect local foot faces"
+          ],
+          "evidence": {
+            "ground_z": -0.0,
+            "tolerance": 0.050854,
+            "max_bottom_deviation": 0.0,
+            "supports": [
+              "part_2",
+              "part_3",
+              "part_4",
+              "part_5"
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "part_connection",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.8,
+          "uncertainty": [
+            "AABB distance only; oblique/curved contact and internal joints are approximated"
+          ],
+          "evidence": {
+            "bearing": "part_1",
+            "contact_tolerance": 0.025427,
+            "gaps": [
+              {
+                "support": "part_2",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_3",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_4",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_5",
+                "gap_m": 0.0,
+                "touches": true
+              }
+            ],
+            "disconnected_supports": []
+          },
+          "parts": ""
+        }
+      ],
+      "elapsed_ms": 0.2247,
+      "false_positive": false
+    },
+    {
+      "id": "chair-uniform-0.9",
+      "course": "chair",
+      "operations": [
+        {
+          "op": "scale_all",
+          "factor": 0.9
+        }
+      ],
+      "failed_codes": [],
+      "flagged_names_by_code": {
+        "bearing_surface": [
+          "坐面"
+        ],
+        "support_structure": [
+          "椅腿右后",
+          "椅腿左后",
+          "椅腿左前",
+          "椅腿右前"
+        ]
+      },
+      "suggestions": [
+        {
+          "code": "base_geometry_health",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.95,
+          "uncertainty": [
+            "finite/degenerate checks only; does not prove manifoldness"
+          ],
+          "evidence": {
+            "parts": 6,
+            "bad_parts": []
+          },
+          "parts": ""
+        },
+        {
+          "code": "local_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.78,
+          "uncertainty": [
+            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_aspect": 0.1,
+            "min_aspect_part": "part_1",
+            "threshold": 0.02,
+            "parts": [
+              {
+                "part": "part_1",
+                "aspect": 0.1,
+                "size": [
+                  1.8,
+                  1.8,
+                  0.18
+                ]
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "bearing_surface",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.88,
+          "uncertainty": [
+            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+          ],
+          "evidence": {
+            "candidates": [
+              {
+                "part": "part_1",
+                "area": 3.24,
+                "thickness": 0.18,
+                "top_z": 1.08
+              }
+            ],
+            "selected": "part_1",
+            "selected_thickness": 0.18
+          },
+          "parts": "part_1"
+        },
+        {
+          "code": "support_structure",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.84,
+          "uncertainty": [
+            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+          ],
+          "evidence": {
+            "bearing": "part_1",
+            "ground_z": -0.0,
+            "ground_tolerance": 0.045769,
+            "supports": [
+              {
+                "part": "part_2",
+                "bottom_z": -0.0,
+                "top_z": 0.9
+              },
+              {
+                "part": "part_3",
+                "bottom_z": -0.0,
+                "top_z": 0.9
+              },
+              {
+                "part": "part_4",
+                "bottom_z": -0.0,
+                "top_z": 0.9
+              },
+              {
+                "part": "part_5",
+                "bottom_z": -0.0,
+                "top_z": 0.9
+              }
+            ]
+          },
+          "parts": "part_2,part_3,part_4,part_5"
+        },
+        {
+          "code": "grounding",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.86,
+          "uncertainty": [
+            "checks support box bottoms only; does not inspect local foot faces"
+          ],
+          "evidence": {
+            "ground_z": -0.0,
+            "tolerance": 0.045769,
+            "max_bottom_deviation": 0.0,
+            "supports": [
+              "part_2",
+              "part_3",
+              "part_4",
+              "part_5"
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "part_connection",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.8,
+          "uncertainty": [
+            "AABB distance only; oblique/curved contact and internal joints are approximated"
+          ],
+          "evidence": {
+            "bearing": "part_1",
+            "contact_tolerance": 0.022884,
+            "gaps": [
+              {
+                "support": "part_2",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_3",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_4",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_5",
+                "gap_m": 0.0,
+                "touches": true
+              }
+            ],
+            "disconnected_supports": []
+          },
+          "parts": ""
+        }
+      ],
+      "elapsed_ms": 0.2687,
+      "false_positive": false
+    },
+    {
+      "id": "desk-style-wider-top",
+      "course": "desk",
+      "operations": [
+        {
+          "op": "scale_part_xy_center",
+          "part": "桌面",
+          "factor": 1.06
+        }
+      ],
+      "failed_codes": [],
+      "flagged_names_by_code": {
+        "bearing_surface": [
+          "桌面"
+        ],
+        "support_structure": [
+          "右侧柜体",
+          "左前桌腿",
+          "左后桌腿"
+        ]
+      },
+      "suggestions": [
+        {
+          "code": "base_geometry_health",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.95,
+          "uncertainty": [
+            "finite/degenerate checks only; does not prove manifoldness"
+          ],
+          "evidence": {
+            "parts": 8,
+            "bad_parts": []
+          },
+          "parts": ""
+        },
+        {
+          "code": "local_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.78,
+          "uncertainty": [
+            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_aspect": 0.02358,
+            "min_aspect_part": "part_8",
+            "threshold": 0.02,
+            "parts": [
+              {
+                "part": "part_5",
+                "aspect": 0.08333,
+                "size": [
+                  0.06,
+                  0.06,
+                  0.719999
+                ]
+              },
+              {
+                "part": "part_6",
+                "aspect": 0.08333,
+                "size": [
+                  0.06,
+                  0.06,
+                  0.719999
+                ]
+              },
+              {
+                "part": "part_7",
+                "aspect": 0.0303,
+                "size": [
+                  0.99,
+                  0.03,
+                  0.3
+                ]
+              },
+              {
+                "part": "part_8",
+                "aspect": 0.02358,
+                "size": [
+                  1.696,
+                  0.8056,
+                  0.04
+                ]
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "bearing_surface",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.88,
+          "uncertainty": [
+            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+          ],
+          "evidence": {
+            "candidates": [
+              {
+                "part": "part_8",
+                "area": 1.3663,
+                "thickness": 0.04,
+                "top_z": 0.76
+              }
+            ],
+            "selected": "part_8",
+            "selected_thickness": 0.04
+          },
+          "parts": "part_8"
+        },
+        {
+          "code": "support_structure",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.84,
+          "uncertainty": [
+            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+          ],
+          "evidence": {
+            "bearing": "part_8",
+            "ground_z": 0.0,
+            "ground_tolerance": 0.0152,
+            "supports": [
+              {
+                "part": "part_1",
+                "bottom_z": 0.0,
+                "top_z": 0.72
+              },
+              {
+                "part": "part_5",
+                "bottom_z": 0.0,
+                "top_z": 0.72
+              },
+              {
+                "part": "part_6",
+                "bottom_z": 0.0,
+                "top_z": 0.72
+              }
+            ]
+          },
+          "parts": "part_1,part_5,part_6"
+        },
+        {
+          "code": "grounding",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.86,
+          "uncertainty": [
+            "checks support box bottoms only; does not inspect local foot faces"
+          ],
+          "evidence": {
+            "ground_z": 0.0,
+            "tolerance": 0.0152,
+            "max_bottom_deviation": 0.0,
+            "supports": [
+              "part_1",
+              "part_5",
+              "part_6"
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "part_connection",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.8,
+          "uncertainty": [
+            "AABB distance only; oblique/curved contact and internal joints are approximated"
+          ],
+          "evidence": {
+            "bearing": "part_8",
+            "contact_tolerance": 0.01696,
+            "gaps": [
+              {
+                "support": "part_1",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_5",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_6",
+                "gap_m": 0.0,
+                "touches": true
+              }
+            ],
+            "disconnected_supports": []
+          },
+          "parts": ""
+        }
+      ],
+      "elapsed_ms": 0.427,
+      "false_positive": false
+    },
+    {
+      "id": "desk-uniform-0.9",
+      "course": "desk",
+      "operations": [
+        {
+          "op": "scale_all",
+          "factor": 0.9
+        }
+      ],
+      "failed_codes": [],
+      "flagged_names_by_code": {
+        "bearing_surface": [
+          "桌面"
+        ],
+        "support_structure": [
+          "右侧柜体",
+          "左前桌腿",
+          "左后桌腿"
+        ]
+      },
+      "suggestions": [
+        {
+          "code": "base_geometry_health",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.95,
+          "uncertainty": [
+            "finite/degenerate checks only; does not prove manifoldness"
+          ],
+          "evidence": {
+            "parts": 8,
+            "bad_parts": []
+          },
+          "parts": ""
+        },
+        {
+          "code": "local_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.78,
+          "uncertainty": [
+            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_aspect": 0.025,
+            "min_aspect_part": "part_8",
+            "threshold": 0.02,
+            "parts": [
+              {
+                "part": "part_5",
+                "aspect": 0.08333,
+                "size": [
+                  0.054,
+                  0.054,
+                  0.647999
+                ]
+              },
+              {
+                "part": "part_6",
+                "aspect": 0.08333,
+                "size": [
+                  0.054,
+                  0.054,
+                  0.647999
+                ]
+              },
+              {
+                "part": "part_7",
+                "aspect": 0.0303,
+                "size": [
+                  0.891,
+                  0.027,
+                  0.27
+                ]
+              },
+              {
+                "part": "part_8",
+                "aspect": 0.025,
+                "size": [
+                  1.44,
+                  0.684,
+                  0.036
+                ]
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "bearing_surface",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.88,
+          "uncertainty": [
+            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+          ],
+          "evidence": {
+            "candidates": [
+              {
+                "part": "part_8",
+                "area": 0.985,
+                "thickness": 0.036,
+                "top_z": 0.684
+              }
+            ],
+            "selected": "part_8",
+            "selected_thickness": 0.036
+          },
+          "parts": "part_8"
+        },
+        {
+          "code": "support_structure",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.84,
+          "uncertainty": [
+            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+          ],
+          "evidence": {
+            "bearing": "part_8",
+            "ground_z": 0.0,
+            "ground_tolerance": 0.01368,
+            "supports": [
+              {
+                "part": "part_1",
+                "bottom_z": 0.0,
+                "top_z": 0.648
+              },
+              {
+                "part": "part_5",
+                "bottom_z": 0.0,
+                "top_z": 0.648
+              },
+              {
+                "part": "part_6",
+                "bottom_z": 0.0,
+                "top_z": 0.648
+              }
+            ]
+          },
+          "parts": "part_1,part_5,part_6"
+        },
+        {
+          "code": "grounding",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.86,
+          "uncertainty": [
+            "checks support box bottoms only; does not inspect local foot faces"
+          ],
+          "evidence": {
+            "ground_z": 0.0,
+            "tolerance": 0.01368,
+            "max_bottom_deviation": 0.0,
+            "supports": [
+              "part_1",
+              "part_5",
+              "part_6"
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "part_connection",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.8,
+          "uncertainty": [
+            "AABB distance only; oblique/curved contact and internal joints are approximated"
+          ],
+          "evidence": {
+            "bearing": "part_8",
+            "contact_tolerance": 0.0144,
+            "gaps": [
+              {
+                "support": "part_1",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_5",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_6",
+                "gap_m": 0.0,
+                "touches": true
+              }
+            ],
+            "disconnected_supports": []
+          },
+          "parts": ""
+        }
+      ],
+      "elapsed_ms": 0.3913,
+      "false_positive": false
+    },
+    {
+      "id": "nightstand-style-wider-top",
+      "course": "nightstand",
+      "operations": [
+        {
+          "op": "scale_part_xy_center",
+          "part": "顶板",
+          "factor": 1.08
+        }
+      ],
+      "failed_codes": [],
+      "flagged_names_by_code": {
+        "bearing_surface": [
+          "顶板"
+        ],
+        "support_structure": [
+          "柜体"
+        ]
+      },
+      "suggestions": [
+        {
+          "code": "base_geometry_health",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.95,
+          "uncertainty": [
+            "finite/degenerate checks only; does not prove manifoldness"
+          ],
+          "evidence": {
+            "parts": 4,
+            "bad_parts": []
+          },
+          "parts": ""
+        },
+        {
+          "code": "local_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.78,
+          "uncertainty": [
+            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_aspect": 0.07716,
+            "min_aspect_part": "part_4",
+            "threshold": 0.02,
+            "parts": [
+              {
+                "part": "part_4",
+                "aspect": 0.07716,
+                "size": [
+                  0.5184,
+                  0.4752,
+                  0.04
+                ]
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "bearing_surface",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.88,
+          "uncertainty": [
+            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+          ],
+          "evidence": {
+            "candidates": [
+              {
+                "part": "part_4",
+                "area": 0.2463,
+                "thickness": 0.04,
+                "top_z": 0.54
+              }
+            ],
+            "selected": "part_4",
+            "selected_thickness": 0.04
+          },
+          "parts": "part_4"
+        },
+        {
+          "code": "support_structure",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.84,
+          "uncertainty": [
+            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+          ],
+          "evidence": {
+            "bearing": "part_4",
+            "ground_z": 0.0,
+            "ground_tolerance": 0.0108,
+            "supports": [
+              {
+                "part": "part_1",
+                "bottom_z": 0.0,
+                "top_z": 0.5
+              }
+            ]
+          },
+          "parts": "part_1"
+        },
+        {
+          "code": "grounding",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.86,
+          "uncertainty": [
+            "checks support box bottoms only; does not inspect local foot faces"
+          ],
+          "evidence": {
+            "ground_z": 0.0,
+            "tolerance": 0.0108,
+            "max_bottom_deviation": 0.0,
+            "supports": [
+              "part_1"
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "part_connection",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.8,
+          "uncertainty": [
+            "AABB distance only; oblique/curved contact and internal joints are approximated"
+          ],
+          "evidence": {
+            "bearing": "part_4",
+            "contact_tolerance": 0.006226,
+            "gaps": [
+              {
+                "support": "part_1",
+                "gap_m": 0.0,
+                "touches": true
+              }
+            ],
+            "disconnected_supports": []
+          },
+          "parts": ""
+        }
+      ],
+      "elapsed_ms": 0.2475,
+      "false_positive": false
+    },
+    {
+      "id": "nightstand-uniform-0.9",
+      "course": "nightstand",
+      "operations": [
+        {
+          "op": "scale_all",
+          "factor": 0.9
+        }
+      ],
+      "failed_codes": [],
+      "flagged_names_by_code": {
+        "bearing_surface": [
+          "顶板"
+        ],
+        "support_structure": [
+          "柜体"
+        ]
+      },
+      "suggestions": [
+        {
+          "code": "base_geometry_health",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.95,
+          "uncertainty": [
+            "finite/degenerate checks only; does not prove manifoldness"
+          ],
+          "evidence": {
+            "parts": 4,
+            "bad_parts": []
+          },
+          "parts": ""
+        },
+        {
+          "code": "local_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.78,
+          "uncertainty": [
+            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_aspect": 0.08333,
+            "min_aspect_part": "part_4",
+            "threshold": 0.02,
+            "parts": [
+              {
+                "part": "part_4",
+                "aspect": 0.08333,
+                "size": [
+                  0.432,
+                  0.396,
+                  0.036
+                ]
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "bearing_surface",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.88,
+          "uncertainty": [
+            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+          ],
+          "evidence": {
+            "candidates": [
+              {
+                "part": "part_4",
+                "area": 0.1711,
+                "thickness": 0.036,
+                "top_z": 0.486
+              }
+            ],
+            "selected": "part_4",
+            "selected_thickness": 0.036
+          },
+          "parts": "part_4"
+        },
+        {
+          "code": "support_structure",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.84,
+          "uncertainty": [
+            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+          ],
+          "evidence": {
+            "bearing": "part_4",
+            "ground_z": 0.0,
+            "ground_tolerance": 0.00972,
+            "supports": [
+              {
+                "part": "part_1",
+                "bottom_z": 0.0,
+                "top_z": 0.45
+              }
+            ]
+          },
+          "parts": "part_1"
+        },
+        {
+          "code": "grounding",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.86,
+          "uncertainty": [
+            "checks support box bottoms only; does not inspect local foot faces"
+          ],
+          "evidence": {
+            "ground_z": 0.0,
+            "tolerance": 0.00972,
+            "max_bottom_deviation": 0.0,
+            "supports": [
+              "part_1"
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "part_connection",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.8,
+          "uncertainty": [
+            "AABB distance only; oblique/curved contact and internal joints are approximated"
+          ],
+          "evidence": {
+            "bearing": "part_4",
+            "contact_tolerance": 0.005445,
+            "gaps": [
+              {
+                "support": "part_1",
+                "gap_m": 0.0,
+                "touches": true
+              }
+            ],
+            "disconnected_supports": []
+          },
+          "parts": ""
+        }
+      ],
+      "elapsed_ms": 0.2436,
+      "false_positive": false
+    }
+  ],
+  "blind_defects": [
+    {
+      "id": "chair-thin-seat",
+      "course": "chair",
+      "operations": [
+        {
+          "op": "scale_part_z_from_bottom",
+          "part": "坐面",
+          "factor": 0.075
+        }
+      ],
+      "failed_codes": [
+        "local_thickness"
+      ],
+      "flagged_names_by_code": {
+        "local_thickness": [
+          "坐面"
+        ],
+        "bearing_surface": [
+          "坐面"
+        ],
+        "support_structure": [
+          "椅腿右后",
+          "椅腿左后",
+          "椅腿左前",
+          "椅腿右前"
+        ]
+      },
+      "suggestions": [
+        {
+          "code": "base_geometry_health",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.95,
+          "uncertainty": [
+            "finite/degenerate checks only; does not prove manifoldness"
+          ],
+          "evidence": {
+            "parts": 6,
+            "bad_parts": []
+          },
+          "parts": ""
+        },
+        {
+          "code": "local_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": false,
+          "confidence": 0.78,
+          "uncertainty": [
+            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+          ],
+          "evidence": {
+            "thin_parts": [
+              "part_1"
+            ],
+            "min_aspect": 0.0075,
+            "min_aspect_part": "part_1",
+            "threshold": 0.02,
+            "parts": [
+              {
+                "part": "part_1",
+                "aspect": 0.0075,
+                "size": [
+                  2.0,
+                  2.0,
+                  0.015
+                ]
+              }
+            ]
+          },
+          "parts": "part_1"
+        },
+        {
+          "code": "bearing_surface",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.88,
+          "uncertainty": [
+            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+          ],
+          "evidence": {
+            "candidates": [
+              {
+                "part": "part_1",
+                "area": 4.0,
+                "thickness": 0.015,
+                "top_z": 1.015
+              }
+            ],
+            "selected": "part_1",
+            "selected_thickness": 0.015
+          },
+          "parts": "part_1"
+        },
+        {
+          "code": "support_structure",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.84,
+          "uncertainty": [
+            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+          ],
+          "evidence": {
+            "bearing": "part_1",
+            "ground_z": -0.0,
+            "ground_tolerance": 0.050854,
+            "supports": [
+              {
+                "part": "part_2",
+                "bottom_z": -0.0,
+                "top_z": 1.0
+              },
+              {
+                "part": "part_3",
+                "bottom_z": -0.0,
+                "top_z": 1.0
+              },
+              {
+                "part": "part_4",
+                "bottom_z": -0.0,
+                "top_z": 1.0
+              },
+              {
+                "part": "part_5",
+                "bottom_z": -0.0,
+                "top_z": 1.0
+              }
+            ]
+          },
+          "parts": "part_2,part_3,part_4,part_5"
+        },
+        {
+          "code": "grounding",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.86,
+          "uncertainty": [
+            "checks support box bottoms only; does not inspect local foot faces"
+          ],
+          "evidence": {
+            "ground_z": -0.0,
+            "tolerance": 0.050854,
+            "max_bottom_deviation": 0.0,
+            "supports": [
+              "part_2",
+              "part_3",
+              "part_4",
+              "part_5"
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "part_connection",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.8,
+          "uncertainty": [
+            "AABB distance only; oblique/curved contact and internal joints are approximated"
+          ],
+          "evidence": {
+            "bearing": "part_1",
+            "contact_tolerance": 0.025427,
+            "gaps": [
+              {
+                "support": "part_2",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_3",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_4",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_5",
+                "gap_m": 0.0,
+                "touches": true
+              }
+            ],
+            "disconnected_supports": []
+          },
+          "parts": ""
+        }
+      ],
+      "elapsed_ms": 0.2289,
+      "expected_family": "local_thickness",
+      "caught": true
+    },
+    {
+      "id": "chair-leg-detached",
+      "course": "chair",
+      "operations": [
+        {
+          "op": "translate_part",
+          "part": "椅腿右后",
+          "delta": [
+            0.4,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "failed_codes": [
+        "part_connection"
+      ],
+      "flagged_names_by_code": {
+        "bearing_surface": [
+          "坐面"
+        ],
+        "support_structure": [
+          "椅腿右后",
+          "椅腿左后",
+          "椅腿左前",
+          "椅腿右前"
+        ],
+        "part_connection": [
+          "椅腿右后"
+        ]
+      },
+      "suggestions": [
+        {
+          "code": "base_geometry_health",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.95,
+          "uncertainty": [
+            "finite/degenerate checks only; does not prove manifoldness"
+          ],
+          "evidence": {
+            "parts": 6,
+            "bad_parts": []
+          },
+          "parts": ""
+        },
+        {
+          "code": "local_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.78,
+          "uncertainty": [
+            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_aspect": 0.1,
+            "min_aspect_part": "part_1",
+            "threshold": 0.02,
+            "parts": [
+              {
+                "part": "part_1",
+                "aspect": 0.1,
+                "size": [
+                  2.0,
+                  2.0,
+                  0.2
+                ]
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "bearing_surface",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.88,
+          "uncertainty": [
+            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+          ],
+          "evidence": {
+            "candidates": [
+              {
+                "part": "part_1",
+                "area": 4.0,
+                "thickness": 0.2,
+                "top_z": 1.2
+              }
+            ],
+            "selected": "part_1",
+            "selected_thickness": 0.2
+          },
+          "parts": "part_1"
+        },
+        {
+          "code": "support_structure",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.84,
+          "uncertainty": [
+            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+          ],
+          "evidence": {
+            "bearing": "part_1",
+            "ground_z": -0.0,
+            "ground_tolerance": 0.050854,
+            "supports": [
+              {
+                "part": "part_2",
+                "bottom_z": -0.0,
+                "top_z": 1.0
+              },
+              {
+                "part": "part_3",
+                "bottom_z": -0.0,
+                "top_z": 1.0
+              },
+              {
+                "part": "part_4",
+                "bottom_z": -0.0,
+                "top_z": 1.0
+              },
+              {
+                "part": "part_5",
+                "bottom_z": -0.0,
+                "top_z": 1.0
+              }
+            ]
+          },
+          "parts": "part_2,part_3,part_4,part_5"
+        },
+        {
+          "code": "grounding",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.86,
+          "uncertainty": [
+            "checks support box bottoms only; does not inspect local foot faces"
+          ],
+          "evidence": {
+            "ground_z": -0.0,
+            "tolerance": 0.050854,
+            "max_bottom_deviation": 0.0,
+            "supports": [
+              "part_2",
+              "part_3",
+              "part_4",
+              "part_5"
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "part_connection",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": false,
+          "confidence": 0.8,
+          "uncertainty": [
+            "AABB distance only; oblique/curved contact and internal joints are approximated"
+          ],
+          "evidence": {
+            "bearing": "part_1",
+            "contact_tolerance": 0.025427,
+            "gaps": [
+              {
+                "support": "part_2",
+                "gap_m": 0.1,
+                "touches": false
+              },
+              {
+                "support": "part_3",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_4",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_5",
+                "gap_m": 0.0,
+                "touches": true
+              }
+            ],
+            "disconnected_supports": [
+              "part_2"
+            ]
+          },
+          "parts": "part_2"
+        }
+      ],
+      "elapsed_ms": 0.2101,
+      "expected_family": "part_connection",
+      "caught": true
+    },
+    {
+      "id": "desk-thin-top",
+      "course": "desk",
+      "operations": [
+        {
+          "op": "scale_part_z_from_bottom",
+          "part": "桌面",
+          "factor": 0.15
+        }
+      ],
+      "failed_codes": [
+        "local_thickness"
+      ],
+      "flagged_names_by_code": {
+        "local_thickness": [
+          "桌面"
+        ],
+        "bearing_surface": [
+          "桌面"
+        ],
+        "support_structure": [
+          "右侧柜体",
+          "左前桌腿",
+          "左后桌腿"
+        ]
+      },
+      "suggestions": [
+        {
+          "code": "base_geometry_health",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.95,
+          "uncertainty": [
+            "finite/degenerate checks only; does not prove manifoldness"
+          ],
+          "evidence": {
+            "parts": 8,
+            "bad_parts": []
+          },
+          "parts": ""
+        },
+        {
+          "code": "local_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": false,
+          "confidence": 0.78,
+          "uncertainty": [
+            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+          ],
+          "evidence": {
+            "thin_parts": [
+              "part_8"
+            ],
+            "min_aspect": 0.00375,
+            "min_aspect_part": "part_8",
+            "threshold": 0.02,
+            "parts": [
+              {
+                "part": "part_5",
+                "aspect": 0.08333,
+                "size": [
+                  0.06,
+                  0.06,
+                  0.719999
+                ]
+              },
+              {
+                "part": "part_6",
+                "aspect": 0.08333,
+                "size": [
+                  0.06,
+                  0.06,
+                  0.719999
+                ]
+              },
+              {
+                "part": "part_7",
+                "aspect": 0.0303,
+                "size": [
+                  0.99,
+                  0.03,
+                  0.3
+                ]
+              },
+              {
+                "part": "part_8",
+                "aspect": 0.00375,
+                "size": [
+                  1.6,
+                  0.76,
+                  0.006
+                ]
+              }
+            ]
+          },
+          "parts": "part_8"
+        },
+        {
+          "code": "bearing_surface",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.88,
+          "uncertainty": [
+            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+          ],
+          "evidence": {
+            "candidates": [
+              {
+                "part": "part_8",
+                "area": 1.216,
+                "thickness": 0.006,
+                "top_z": 0.726
+              }
+            ],
+            "selected": "part_8",
+            "selected_thickness": 0.006
+          },
+          "parts": "part_8"
+        },
+        {
+          "code": "support_structure",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.84,
+          "uncertainty": [
+            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+          ],
+          "evidence": {
+            "bearing": "part_8",
+            "ground_z": 0.0,
+            "ground_tolerance": 0.01452,
+            "supports": [
+              {
+                "part": "part_1",
+                "bottom_z": 0.0,
+                "top_z": 0.72
+              },
+              {
+                "part": "part_5",
+                "bottom_z": 0.0,
+                "top_z": 0.72
+              },
+              {
+                "part": "part_6",
+                "bottom_z": 0.0,
+                "top_z": 0.72
+              }
+            ]
+          },
+          "parts": "part_1,part_5,part_6"
+        },
+        {
+          "code": "grounding",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.86,
+          "uncertainty": [
+            "checks support box bottoms only; does not inspect local foot faces"
+          ],
+          "evidence": {
+            "ground_z": 0.0,
+            "tolerance": 0.01452,
+            "max_bottom_deviation": 0.0,
+            "supports": [
+              "part_1",
+              "part_5",
+              "part_6"
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "part_connection",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.8,
+          "uncertainty": [
+            "AABB distance only; oblique/curved contact and internal joints are approximated"
+          ],
+          "evidence": {
+            "bearing": "part_8",
+            "contact_tolerance": 0.016,
+            "gaps": [
+              {
+                "support": "part_1",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_5",
+                "gap_m": 0.0,
+                "touches": true
+              },
+              {
+                "support": "part_6",
+                "gap_m": 0.0,
+                "touches": true
+              }
+            ],
+            "disconnected_supports": []
+          },
+          "parts": ""
+        }
+      ],
+      "elapsed_ms": 0.4104,
+      "expected_family": "local_thickness",
+      "caught": true
+    },
+    {
+      "id": "desk-floating-top",
+      "course": "desk",
+      "operations": [
+        {
+          "op": "translate_part",
+          "part": "桌面",
+          "delta": [
+            0.0,
+            0.0,
+            0.08
+          ]
+        }
+      ],
+      "failed_codes": [
+        "part_connection"
+      ],
+      "flagged_names_by_code": {
+        "bearing_surface": [
+          "桌面"
+        ],
+        "support_structure": [
+          "右侧柜体",
+          "左前桌腿",
+          "左后桌腿"
+        ],
+        "part_connection": [
+          "右侧柜体",
+          "左前桌腿",
+          "左后桌腿"
+        ]
+      },
+      "suggestions": [
+        {
+          "code": "base_geometry_health",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.95,
+          "uncertainty": [
+            "finite/degenerate checks only; does not prove manifoldness"
+          ],
+          "evidence": {
+            "parts": 8,
+            "bad_parts": []
+          },
+          "parts": ""
+        },
+        {
+          "code": "local_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.78,
+          "uncertainty": [
+            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_aspect": 0.025,
+            "min_aspect_part": "part_8",
+            "threshold": 0.02,
+            "parts": [
+              {
+                "part": "part_5",
+                "aspect": 0.08333,
+                "size": [
+                  0.06,
+                  0.06,
+                  0.719999
+                ]
+              },
+              {
+                "part": "part_6",
+                "aspect": 0.08333,
+                "size": [
+                  0.06,
+                  0.06,
+                  0.719999
+                ]
+              },
+              {
+                "part": "part_7",
+                "aspect": 0.0303,
+                "size": [
+                  0.99,
+                  0.03,
+                  0.3
+                ]
+              },
+              {
+                "part": "part_8",
+                "aspect": 0.025,
+                "size": [
+                  1.6,
+                  0.76,
+                  0.04
+                ]
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "bearing_surface",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.88,
+          "uncertainty": [
+            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+          ],
+          "evidence": {
+            "candidates": [
+              {
+                "part": "part_8",
+                "area": 1.216,
+                "thickness": 0.04,
+                "top_z": 0.84
+              }
+            ],
+            "selected": "part_8",
+            "selected_thickness": 0.04
+          },
+          "parts": "part_8"
+        },
+        {
+          "code": "support_structure",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.84,
+          "uncertainty": [
+            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+          ],
+          "evidence": {
+            "bearing": "part_8",
+            "ground_z": 0.0,
+            "ground_tolerance": 0.0168,
+            "supports": [
+              {
+                "part": "part_1",
+                "bottom_z": 0.0,
+                "top_z": 0.72
+              },
+              {
+                "part": "part_5",
+                "bottom_z": 0.0,
+                "top_z": 0.72
+              },
+              {
+                "part": "part_6",
+                "bottom_z": 0.0,
+                "top_z": 0.72
+              }
+            ]
+          },
+          "parts": "part_1,part_5,part_6"
+        },
+        {
+          "code": "grounding",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.86,
+          "uncertainty": [
+            "checks support box bottoms only; does not inspect local foot faces"
+          ],
+          "evidence": {
+            "ground_z": 0.0,
+            "tolerance": 0.0168,
+            "max_bottom_deviation": 0.0,
+            "supports": [
+              "part_1",
+              "part_5",
+              "part_6"
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "part_connection",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": false,
+          "confidence": 0.8,
+          "uncertainty": [
+            "AABB distance only; oblique/curved contact and internal joints are approximated"
+          ],
+          "evidence": {
+            "bearing": "part_8",
+            "contact_tolerance": 0.016,
+            "gaps": [
+              {
+                "support": "part_1",
+                "gap_m": 0.08,
+                "touches": false
+              },
+              {
+                "support": "part_5",
+                "gap_m": 0.08,
+                "touches": false
+              },
+              {
+                "support": "part_6",
+                "gap_m": 0.08,
+                "touches": false
+              }
+            ],
+            "disconnected_supports": [
+              "part_1",
+              "part_5",
+              "part_6"
+            ]
+          },
+          "parts": "part_1,part_5,part_6"
+        }
+      ],
+      "elapsed_ms": 0.4456,
+      "expected_family": "part_connection",
+      "caught": true
+    },
+    {
+      "id": "nightstand-thin-top",
+      "course": "nightstand",
+      "operations": [
+        {
+          "op": "scale_part_z_from_bottom",
+          "part": "顶板",
+          "factor": 0.15
+        }
+      ],
+      "failed_codes": [
+        "local_thickness"
+      ],
+      "flagged_names_by_code": {
+        "local_thickness": [
+          "顶板"
+        ],
+        "bearing_surface": [
+          "顶板"
+        ],
+        "support_structure": [
+          "柜体"
+        ]
+      },
+      "suggestions": [
+        {
+          "code": "base_geometry_health",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.95,
+          "uncertainty": [
+            "finite/degenerate checks only; does not prove manifoldness"
+          ],
+          "evidence": {
+            "parts": 4,
+            "bad_parts": []
+          },
+          "parts": ""
+        },
+        {
+          "code": "local_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": false,
+          "confidence": 0.78,
+          "uncertainty": [
+            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+          ],
+          "evidence": {
+            "thin_parts": [
+              "part_4"
+            ],
+            "min_aspect": 0.0125,
+            "min_aspect_part": "part_4",
+            "threshold": 0.02,
+            "parts": [
+              {
+                "part": "part_4",
+                "aspect": 0.0125,
+                "size": [
+                  0.48,
+                  0.44,
+                  0.006
+                ]
+              }
+            ]
+          },
+          "parts": "part_4"
+        },
+        {
+          "code": "bearing_surface",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.88,
+          "uncertainty": [
+            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+          ],
+          "evidence": {
+            "candidates": [
+              {
+                "part": "part_4",
+                "area": 0.2112,
+                "thickness": 0.006,
+                "top_z": 0.506
+              }
+            ],
+            "selected": "part_4",
+            "selected_thickness": 0.006
+          },
+          "parts": "part_4"
+        },
+        {
+          "code": "support_structure",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.84,
+          "uncertainty": [
+            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+          ],
+          "evidence": {
+            "bearing": "part_4",
+            "ground_z": 0.0,
+            "ground_tolerance": 0.01012,
+            "supports": [
+              {
+                "part": "part_1",
+                "bottom_z": 0.0,
+                "top_z": 0.5
+              }
+            ]
+          },
+          "parts": "part_1"
+        },
+        {
+          "code": "grounding",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.86,
+          "uncertainty": [
+            "checks support box bottoms only; does not inspect local foot faces"
+          ],
+          "evidence": {
+            "ground_z": 0.0,
+            "tolerance": 0.01012,
+            "max_bottom_deviation": 0.0,
+            "supports": [
+              "part_1"
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "part_connection",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.8,
+          "uncertainty": [
+            "AABB distance only; oblique/curved contact and internal joints are approximated"
+          ],
+          "evidence": {
+            "bearing": "part_4",
+            "contact_tolerance": 0.00605,
+            "gaps": [
+              {
+                "support": "part_1",
+                "gap_m": 0.0,
+                "touches": true
+              }
+            ],
+            "disconnected_supports": []
+          },
+          "parts": ""
+        }
+      ],
+      "elapsed_ms": 0.2972,
+      "expected_family": "local_thickness",
+      "caught": true
+    },
+    {
+      "id": "nightstand-floating-top",
+      "course": "nightstand",
+      "operations": [
+        {
+          "op": "translate_part",
+          "part": "顶板",
+          "delta": [
+            0.0,
+            0.0,
+            0.06
+          ]
+        }
+      ],
+      "failed_codes": [
+        "part_connection"
+      ],
+      "flagged_names_by_code": {
+        "bearing_surface": [
+          "顶板"
+        ],
+        "support_structure": [
+          "柜体"
+        ],
+        "part_connection": [
+          "柜体"
+        ]
+      },
+      "suggestions": [
+        {
+          "code": "base_geometry_health",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.95,
+          "uncertainty": [
+            "finite/degenerate checks only; does not prove manifoldness"
+          ],
+          "evidence": {
+            "parts": 4,
+            "bad_parts": []
+          },
+          "parts": ""
+        },
+        {
+          "code": "local_thickness",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.78,
+          "uncertainty": [
+            "uses bbox aspect as a scale-free thickness proxy; local bevels not measured"
+          ],
+          "evidence": {
+            "thin_parts": [],
+            "min_aspect": 0.08333,
+            "min_aspect_part": "part_4",
+            "threshold": 0.02,
+            "parts": [
+              {
+                "part": "part_4",
+                "aspect": 0.08333,
+                "size": [
+                  0.48,
+                  0.44,
+                  0.04
+                ]
+              }
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "bearing_surface",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.88,
+          "uncertainty": [
+            "horizontal plate heuristic (thin Z vs largest XY); multi-plate scenes need ranking"
+          ],
+          "evidence": {
+            "candidates": [
+              {
+                "part": "part_4",
+                "area": 0.2112,
+                "thickness": 0.04,
+                "top_z": 0.6
+              }
+            ],
+            "selected": "part_4",
+            "selected_thickness": 0.04
+          },
+          "parts": "part_4"
+        },
+        {
+          "code": "support_structure",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.84,
+          "uncertainty": [
+            "ground contact + non-bearing heuristic; hidden internal supports may be missed"
+          ],
+          "evidence": {
+            "bearing": "part_4",
+            "ground_z": 0.0,
+            "ground_tolerance": 0.012,
+            "supports": [
+              {
+                "part": "part_1",
+                "bottom_z": 0.0,
+                "top_z": 0.5
+              }
+            ]
+          },
+          "parts": "part_1"
+        },
+        {
+          "code": "grounding",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": true,
+          "confidence": 0.86,
+          "uncertainty": [
+            "checks support box bottoms only; does not inspect local foot faces"
+          ],
+          "evidence": {
+            "ground_z": 0.0,
+            "tolerance": 0.012,
+            "max_bottom_deviation": 0.0,
+            "supports": [
+              "part_1"
+            ]
+          },
+          "parts": ""
+        },
+        {
+          "code": "part_connection",
+          "mode": "shadow",
+          "blocking": false,
+          "ok": false,
+          "confidence": 0.8,
+          "uncertainty": [
+            "AABB distance only; oblique/curved contact and internal joints are approximated"
+          ],
+          "evidence": {
+            "bearing": "part_4",
+            "contact_tolerance": 0.00605,
+            "gaps": [
+              {
+                "support": "part_1",
+                "gap_m": 0.06,
+                "touches": false
+              }
+            ],
+            "disconnected_supports": [
+              "part_1"
+            ]
+          },
+          "parts": "part_1"
+        }
+      ],
+      "elapsed_ms": 0.2571,
+      "expected_family": "part_connection",
+      "caught": true
+    }
+  ],
+  "reproduce": {
+    "experiment": "python3 scripts/zero_rule_experiment.py --write",
+    "detector": "python3 scripts/zero_rule_shadow.py --output-dir <exported-course-output>",
+    "pchip_boundary": "python3 -m unittest tests.test_vessel_evidence_core"
+  }
+}

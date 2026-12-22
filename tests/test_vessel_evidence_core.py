@@ -58,3 +58,39 @@ class VesselEvidenceCoreTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ProfileCorridorBoundaryTests(unittest.TestCase):
+    def test_non_monotone_profile_and_different_density_pass(self):
+        from tests.test_vessel_evidence_core import profile
+        loops, semantic = profile()
+        # Existing goblet profile is non-monotone near the rim (dip then flare).
+        self.assertEqual(vec.profile_corridor_problems(loops, semantic, {"rel_tol": 0.15}), [])
+        # Sparse vs dense: drop or duplicate interior rings on the same anchors.
+        sparse = [q for q in loops if q["order_index"] in {0, 2, 3, 4, 5, 7, 9, 12, 1, 6}]
+        dense = list(loops) + [dict(loops[6], id=99, order_index=6.5, z=0.80, r_mean=0.1700),
+                               dict(loops[10], id=98, order_index=10.5, z=1.70, r_mean=0.5120)]
+        self.assertEqual(vec.profile_corridor_problems(sparse, semantic, {"rel_tol": 0.15}), [])
+        self.assertEqual(vec.profile_corridor_problems(dense, semantic, {"rel_tol": 0.15}), [])
+
+    def test_less_than_two_anchors_is_noop(self):
+        loops, semantic = profile()
+        self.assertEqual(vec.profile_corridor_problems(loops, semantic[:1], {"rel_tol": 0.15}), [])
+
+    def test_non_finite_inputs_and_invalid_tolerances_are_rejected(self):
+        loops, semantic = profile()
+        nan_loops = [dict(q) for q in loops]
+        nan_loops[6]["r_mean"] = float("nan")
+        probs = vec.profile_corridor_problems(nan_loops, semantic, {"rel_tol": 0.15})
+        self.assertEqual(len(probs), 1)
+        self.assertIn("non-finite control loop", probs[0])
+        bad_anchor = list(semantic)
+        bad_anchor[2] = (2, float("inf"), 0.37)
+        self.assertIn("non-finite semantic anchor",
+                      vec.profile_corridor_problems(loops, bad_anchor, {"rel_tol": 0.15})[0])
+        self.assertIn("invalid profile corridor tolerance",
+                      vec.profile_corridor_problems(loops, semantic, {"rel_tol": 0})[0])
+        self.assertIn("invalid profile corridor tolerance",
+                      vec.profile_corridor_problems(loops, semantic, {"rel_tol": float("nan")})[0])
+        self.assertIn("min_radius_m",
+                      vec.profile_corridor_problems(loops, semantic, {"rel_tol": 0.15, "min_radius_m": -1})[0])

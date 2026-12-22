@@ -78,6 +78,8 @@ studio.py build / pack → 带凭据的成品和独立 Blender 回放
 
 - `scripts/course_structure_probe.py` 在结构探针中记录修改器参数（`SUBSURF` 级别、`SOLIDIFY` 厚度/偏移、`BEVEL` 宽度/段数/限角、`MIRROR` 合并阈值、`SIMPLE_DEFORM` 角度）；`engine/geometry_intent.py` 支持结构契约的可选 `modifier_params` 字段，按参数区间或枚举值校验，现有结构契约已为 lamp / tshirt-d / goblet 声明参数区间。
 - `engine/vessel_evidence_core.py` 提供可选的 `loops.profile_corridor`：以已匹配语义环为锚点做保形 PCHIP 插值，要求语义环之间的中间控制环雷达半径落在相对容差内；`courses/goblet/vessel_evidence.py` 启用 `rel_tol=0.15`。
+- 零规则课程（chair / desk / nightstand）影子语义实验：`engine/zero_rule_l1.py` 与 `engine/zero_rule_l2.py` 仅从匿名世界空间部件提取基础健康、局部厚度、承载面、支撑、接触、接地建议，输出 `mode=shadow`、置信度与不确定原因，不阻断构建；入口 `scripts/zero_rule_shadow.py`，盲测评估 `scripts/zero_rule_experiment.py`，结果见 `docs/zero-rule-experiment.md`。
+- PCHIP 轮廓走廊边界：对非有限坐标/锚点、非法容差和 `min_radius_m` 显式拒绝；合法非单调轮廓与不同控制环密度可通过；仍保持按契约可选启用，不设为所有器皿默认规则。
 
 ## 外部参考：只借鉴边界，不引入依赖
 

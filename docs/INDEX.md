@@ -39,6 +39,7 @@
 | [COURSE-REUSE-AUDIT.md](COURSE-REUSE-AUDIT.md) | 历史快照（`e2c13db`） | 当时 7 门课程的复用审计与契约缺口；新增课程未纳入 |
 | [SEMANTICS-LEDGER.md](SEMANTICS-LEDGER.md) | 当前事实源 | 跨 14 门课程的 15 类几何语义台账：课程 JSON `expect`、判断卡探针、结构契约、器皿契约各覆盖什么、哪些语义仅单课程；由 `tools/semantics_ledger.py --write` 生成 |
 | [NOVEL-DEFECT-BENCH.md](NOVEL-DEFECT-BENCH.md) | 当前事实源 | 未见过结构缺陷基线：现有验收层对未登记缺陷族的真实 Blender 拦截/存活矩阵与盲区 |
+| [zero-rule-experiment.md](zero-rule-experiment.md) | 当前事实源 | 零规则课程影子语义实验：chair / desk / nightstand 的盲测缺陷、合法变体误报、零声明覆盖率与 PCHIP 边界 |
 | [courses/tshirt-d/REPORT.md](../courses/tshirt-d/REPORT.md) | 当前事实源 | T 恤正式版 D：49 步方案、拓扑验收、构建/打包/浏览器/原生重放结果 |
 | [courses/tshirt-b/REPORT.md](../courses/tshirt-b/REPORT.md) | 历史快照 | T 恤 A/B 方案对照、静态审核核验与连续拓扑证据 |
 | [courses/tshirt-b2/REPORT.md](../courses/tshirt-b2/REPORT.md) | 历史快照 | T 恤方案 B2 造型优化（前低后高领、垂袖、`fabric` 材质） |

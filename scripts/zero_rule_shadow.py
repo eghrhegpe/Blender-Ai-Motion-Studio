@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Emit shadow-mode zero-rule semantic proposals for an exported course.
+
+    python3 scripts/zero_rule_shadow.py --output-dir courses/chair/output/chair
+
+Reads wire.json + mesh.json (world-space evaluated meshes), strips object
+names before analysis, and prints L1/L2 suggestions with evidence, confidence
+and uncertainty.  Always non-blocking: ``mode=shadow``, ``blocking=false``.
+"""
+import argparse
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "engine"))
+from engine import zero_rule_l1 as zl1  # noqa: E402
+from engine import zero_rule_l2 as zl2  # noqa: E402
+
+
+def _rot(euler):
+    x, y, z = euler
+    cx, sx = math.cos(x), math.sin(x)
+    cy, sy = math.cos(y), math.sin(y)
+    cz, sz = math.cos(z), math.sin(z)
+    rx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+    ry = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
+    rz = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
+    return rz @ ry @ rx
+
+
+def load_output_parts(output_dir):
+    """World-space parts from an exported course (wire.json + mesh.json)."""
+    wire = json.loads((Path(output_dir) / "wire.json").read_text(encoding="utf-8"))
+    _meshes, snaps = json.loads((Path(output_dir) / "mesh.json").read_text(encoding="utf-8"))
+    parts = []
+    for key, loc, rot, scale, name in snaps[-1]:
+        verts = (np.array(wire[key][0], float) * np.array(scale, float)[None, :] @ _rot(rot).T
+                 + np.array(loc, float)[None, :])
+        tris = [[int(t[0]), int(t[1]), int(t[2])] for t in wire[key][2]]
+        parts.append({"name": name, "vertices": verts.tolist(), "triangles": tris})
+    return parts
+
+
+def analyze_parts(parts):
+    """Run the name-free analyzer on parts (object names are not passed through)."""
+    anonymous = [{"vertices": p["vertices"], "triangles": p["triangles"]} for p in parts]
+    t0 = time.perf_counter()
+    l1 = zl1.analyze_l1(anonymous)
+    l2 = zl2.analyze_l2(l1["metrics"])
+    return {
+        "schema": 1, "mode": "shadow", "blocking": False,
+        "parts": len(parts),
+        "suggestions": l1["suggestions"] + l2["suggestions"],
+        "metrics": l1["metrics"],
+        "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 4),
+    }
+
+
+def analyze_output_dir(output_dir):
+    return analyze_parts(load_output_parts(output_dir))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--output-dir", action="append", required=True)
+    ap.add_argument("--json", help="optional output path for the full result")
+    args = ap.parse_args()
+    results = [analyze_output_dir(d) for d in args.output_dir]
+    payload = results[0] if len(results) == 1 else results
+    text = json.dumps(payload, ensure_ascii=False, indent=1)
+    if args.json:
+        Path(args.json).write_text(text + "\n", encoding="utf-8")
+    print(text)
+
+
+if __name__ == "__main__":
+    main()
