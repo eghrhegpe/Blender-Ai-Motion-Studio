@@ -47,3 +47,4 @@
 | [BODY-GT-E3.md](../BODY-GT-E3.md) | 实验记录（2026-12-23） | E3 拓扑迁移：风格化 SDF 腿为目标，Anny 四边面腿拓扑做 SDF 残差+ARAP 约束拟合；对照 6 参数 phenotype（IoU .90/.85、残差 4.74mm）；迁移后 IoU .979/.968、残差 0.815mm、同拓扑同顶点顺序、40° 屈膝 0 翻转；足部 32 翻转源于 SDF 无脚趾 |
 | [BODY-GT-E1-CROSS.md](../BODY-GT-E1-CROSS.md) | 实验记录（2026-12-23） | E1 交叉靶：上一会话失败的四参数目标 × 可微 ICP-Chamfer × 随机初值；中性/随机 400 步 6/7 恢复（L2 0.007–0.033），random_1 需 1200 步（0.014）；原 m² 路线 7/7 补偿，RMS mm 变体 2/7；归因优化器+损失缩放+对应关系 |
 | [BODY-GT-E5-INDEPENDENT-SOCK.md](../BODY-GT-E5-INDEPENDENT-SOCK.md) | 实验记录（2026-12-23） | E5 独立过膝袜筒（截面法向偏移封闭带厚度）+ 三种独立权重转移 + 三角级穿插验收：surface_interp 静态/动态 0 相交 0 自交、最差间隙 0.26 mm；B 旧袜+E4 人体 5.7/12.2 mm 穿入；D 与靴筒未做 |
+| [F1-ASSEMBLY-CONTRACT.md](../F1-ASSEMBLY-CONTRACT.md) | 当前事实源（2026-12-23） | F1 跨物体装配契约：章节 relations 表面距离测量、正式课程关系、16mm 负控、BVH 性能与复现命令 |

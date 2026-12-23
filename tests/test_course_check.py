@@ -10,6 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
+sys.path.insert(0, str(ROOT / "scripts"))
 import course_check  # noqa: E402
 
 
@@ -148,6 +149,25 @@ class CourseCheckTest(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("PICK 副件 找不到对象", result.stdout)
             self.assertIn("主体", result.stdout)
+
+    def test_chapter_relations_schema_and_missing_object_are_static_errors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(tmp)
+            course = base_course()
+            course["chapters"][0]["relations"] = [{"objects": ["主体", "幽灵"], "type": "contact", "tol": 0.001}]
+            write_course(root, course)
+            result = run_check(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("relations 引用了不存在的对象", result.stdout)
+            self.assertIn("幽灵", result.stdout)
+            course = base_course()
+            course["chapters"][0]["steps"].append({"cmd": "ADD", "title": "加副件", "object": "副件"})
+            course["chapters"][0]["relations"] = [{"objects": ["主体", "副件"], "type": "contact"}]
+            write_course(root, course)
+            result = run_check(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("第 1 章写法错误", result.stdout)
+            self.assertIn("tol", result.stdout)
 
     def test_duplicate_name_and_colors_are_warnings_not_failures(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,0 +1,826 @@
+{
+  "schema": 1,
+  "feature": "F1 chapter assembly relations (surface distance: contact / gap / clearance)",
+  "metric": "surface_distance; no solid-penetration or load-bearing claim",
+  "courses": {
+    "nightstand": {
+      "declared_relations": 3,
+      "measured": {
+        "relation_count": 3,
+        "passed": 3,
+        "failed": 0,
+        "measure_seconds": 0.06991,
+        "candidates_total": 1803,
+        "raw_tri_pairs_total": 10256,
+        "bvh_nodes_per_object_max": 31,
+        "rows": [
+          {
+            "chapter": 6,
+            "objects": [
+              "下层抽屉",
+              "上层抽屉"
+            ],
+            "type": "gap",
+            "distance": 0.010000035166740417,
+            "expected": {
+              "min": 0.009,
+              "max": 0.011
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 870,
+            "raw_tri_pairs": 4624,
+            "triangles": [
+              68,
+              68
+            ],
+            "bvh_nodes": [
+              31,
+              31
+            ]
+          },
+          {
+            "chapter": 7,
+            "objects": [
+              "柜体",
+              "顶板"
+            ],
+            "type": "contact",
+            "distance": 0.0,
+            "expected": {
+              "tol": 0.001
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 63,
+            "raw_tri_pairs": 1008,
+            "triangles": [
+              28,
+              36
+            ],
+            "bvh_nodes": [
+              15,
+              15
+            ]
+          },
+          {
+            "chapter": 7,
+            "objects": [
+              "下层抽屉",
+              "上层抽屉"
+            ],
+            "type": "gap",
+            "distance": 0.010000035166740417,
+            "expected": {
+              "min": 0.009,
+              "max": 0.011
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 870,
+            "raw_tri_pairs": 4624,
+            "triangles": [
+              68,
+              68
+            ],
+            "bvh_nodes": [
+              31,
+              31
+            ]
+          }
+        ]
+      },
+      "contract_ledger": {
+        "total": 93,
+        "passed": 93,
+        "failed": 0,
+        "ok": true,
+        "failed_by_chapter": [],
+        "failed_contracts": []
+      },
+      "check_new": {
+        "seconds": 1.2441,
+        "returncode": 0
+      },
+      "check_baseline_ignores_relations": {
+        "seconds": 1.0922,
+        "returncode": 0
+      }
+    },
+    "chair": {
+      "declared_relations": 3,
+      "measured": {
+        "relation_count": 3,
+        "passed": 3,
+        "failed": 0,
+        "measure_seconds": 0.01837,
+        "candidates_total": 454,
+        "raw_tri_pairs_total": 4400,
+        "bvh_nodes_per_object_max": 23,
+        "rows": [
+          {
+            "chapter": 10,
+            "objects": [
+              "坐面",
+              "椅腿前排"
+            ],
+            "type": "contact",
+            "distance": 0.0,
+            "expected": {
+              "tol": 0.001
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 66,
+            "raw_tri_pairs": 1056,
+            "triangles": [
+              44,
+              24
+            ],
+            "bvh_nodes": [
+              15,
+              7
+            ]
+          },
+          {
+            "chapter": 10,
+            "objects": [
+              "坐面",
+              "椅腿后排"
+            ],
+            "type": "contact",
+            "distance": 0.0,
+            "expected": {
+              "tol": 0.001
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 66,
+            "raw_tri_pairs": 1056,
+            "triangles": [
+              44,
+              24
+            ],
+            "bvh_nodes": [
+              15,
+              7
+            ]
+          },
+          {
+            "chapter": 10,
+            "objects": [
+              "坐面",
+              "靠背"
+            ],
+            "type": "contact",
+            "distance": 0.0,
+            "expected": {
+              "tol": 0.001
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 322,
+            "raw_tri_pairs": 2288,
+            "triangles": [
+              44,
+              52
+            ],
+            "bvh_nodes": [
+              15,
+              23
+            ]
+          }
+        ]
+      },
+      "contract_ledger": {
+        "total": 41,
+        "passed": 41,
+        "failed": 0,
+        "ok": true,
+        "failed_by_chapter": [],
+        "failed_contracts": []
+      },
+      "check_new": {
+        "seconds": 1.0856,
+        "returncode": 0
+      },
+      "check_baseline_ignores_relations": {
+        "seconds": 1.0509,
+        "returncode": 0
+      }
+    },
+    "desk": {
+      "declared_relations": 5,
+      "measured": {
+        "relation_count": 5,
+        "passed": 5,
+        "failed": 0,
+        "measure_seconds": 0.19816,
+        "candidates_total": 5049,
+        "raw_tri_pairs_total": 14960,
+        "bvh_nodes_per_object_max": 31,
+        "rows": [
+          {
+            "chapter": 6,
+            "objects": [
+              "右侧柜体",
+              "下层抽屉"
+            ],
+            "type": "gap",
+            "distance": 0.004999980330467224,
+            "expected": {
+              "min": 0.004,
+              "max": 0.006
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 1476,
+            "raw_tri_pairs": 1904,
+            "triangles": [
+              68,
+              28
+            ],
+            "bvh_nodes": [
+              31,
+              15
+            ]
+          },
+          {
+            "chapter": 6,
+            "objects": [
+              "右侧柜体",
+              "中层抽屉"
+            ],
+            "type": "gap",
+            "distance": 0.010000020265579224,
+            "expected": {
+              "min": 0.009,
+              "max": 0.011
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 1452,
+            "raw_tri_pairs": 1904,
+            "triangles": [
+              68,
+              28
+            ],
+            "bvh_nodes": [
+              31,
+              15
+            ]
+          },
+          {
+            "chapter": 6,
+            "objects": [
+              "右侧柜体",
+              "上层抽屉"
+            ],
+            "type": "gap",
+            "distance": 0.00499996542930603,
+            "expected": {
+              "min": 0.004,
+              "max": 0.006
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 1079,
+            "raw_tri_pairs": 1904,
+            "triangles": [
+              68,
+              28
+            ],
+            "bvh_nodes": [
+              31,
+              15
+            ]
+          },
+          {
+            "chapter": 6,
+            "objects": [
+              "下层抽屉",
+              "中层抽屉"
+            ],
+            "type": "gap",
+            "distance": 0.009999975562095642,
+            "expected": {
+              "min": 0.009,
+              "max": 0.011
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 64,
+            "raw_tri_pairs": 4624,
+            "triangles": [
+              68,
+              68
+            ],
+            "bvh_nodes": [
+              31,
+              31
+            ]
+          },
+          {
+            "chapter": 6,
+            "objects": [
+              "中层抽屉",
+              "上层抽屉"
+            ],
+            "type": "gap",
+            "distance": 0.009999990463256836,
+            "expected": {
+              "min": 0.009,
+              "max": 0.011
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 978,
+            "raw_tri_pairs": 4624,
+            "triangles": [
+              68,
+              68
+            ],
+            "bvh_nodes": [
+              31,
+              31
+            ]
+          }
+        ]
+      },
+      "contract_ledger": {
+        "total": 32,
+        "passed": 32,
+        "failed": 0,
+        "ok": true,
+        "failed_by_chapter": [],
+        "failed_contracts": []
+      },
+      "check_new": {
+        "seconds": 1.38,
+        "returncode": 0
+      },
+      "check_baseline_ignores_relations": {
+        "seconds": 1.1703,
+        "returncode": 0
+      }
+    },
+    "lamp": {
+      "declared_relations": 4,
+      "measured": {
+        "relation_count": 4,
+        "passed": 4,
+        "failed": 0,
+        "measure_seconds": 0.62594,
+        "candidates_total": 15225,
+        "raw_tri_pairs_total": 861744,
+        "bvh_nodes_per_object_max": 1535,
+        "rows": [
+          {
+            "chapter": 5,
+            "objects": [
+              "底座",
+              "立柱"
+            ],
+            "type": "contact",
+            "distance": 3.725290298461914e-09,
+            "expected": {
+              "tol": 0.002
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 4357,
+            "raw_tri_pairs": 193040,
+            "triangles": [
+              508,
+              380
+            ],
+            "bvh_nodes": [
+              255,
+              127
+            ]
+          },
+          {
+            "chapter": 5,
+            "objects": [
+              "立柱",
+              "扩散片"
+            ],
+            "type": "contact",
+            "distance": 0.0,
+            "expected": {
+              "tol": 0.002
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 4821,
+            "raw_tri_pairs": 193040,
+            "triangles": [
+              508,
+              380
+            ],
+            "bvh_nodes": [
+              255,
+              127
+            ]
+          },
+          {
+            "chapter": 5,
+            "objects": [
+              "扩散片",
+              "灯罩内支撑"
+            ],
+            "type": "contact",
+            "distance": 0.0,
+            "expected": {
+              "tol": 0.002
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 1769,
+            "raw_tri_pairs": 62992,
+            "triangles": [
+              508,
+              124
+            ],
+            "bvh_nodes": [
+              255,
+              63
+            ]
+          },
+          {
+            "chapter": 5,
+            "objects": [
+              "灯罩内支撑",
+              "灯罩"
+            ],
+            "type": "contact",
+            "distance": 0.0,
+            "expected": {
+              "tol": 0.002
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 4278,
+            "raw_tri_pairs": 412672,
+            "triangles": [
+              3328,
+              124
+            ],
+            "bvh_nodes": [
+              1535,
+              63
+            ]
+          }
+        ]
+      },
+      "contract_ledger": {
+        "total": 34,
+        "passed": 34,
+        "failed": 0,
+        "ok": true,
+        "failed_by_chapter": [],
+        "failed_contracts": []
+      },
+      "check_new": {
+        "seconds": 3.2755,
+        "returncode": 0
+      },
+      "check_baseline_ignores_relations": {
+        "seconds": 2.6836,
+        "returncode": 0
+      }
+    },
+    "umbrella-structural": {
+      "declared_relations": 6,
+      "measured": {
+        "relation_count": 6,
+        "passed": 6,
+        "failed": 0,
+        "measure_seconds": 1.15843,
+        "candidates_total": 28326,
+        "raw_tri_pairs_total": 3554336,
+        "bvh_nodes_per_object_max": 5631,
+        "rows": [
+          {
+            "chapter": 3,
+            "objects": [
+              "伞杆",
+              "握把"
+            ],
+            "type": "contact",
+            "distance": 0.0,
+            "expected": {
+              "tol": 0.002
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 1110,
+            "raw_tri_pairs": 142848,
+            "triangles": [
+              124,
+              1152
+            ],
+            "bvh_nodes": [
+              63,
+              511
+            ]
+          },
+          {
+            "chapter": 4,
+            "objects": [
+              "伞杆",
+              "伞尖"
+            ],
+            "type": "contact",
+            "distance": 0.0,
+            "expected": {
+              "tol": 0.002
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 417,
+            "raw_tri_pairs": 15376,
+            "triangles": [
+              124,
+              124
+            ],
+            "bvh_nodes": [
+              63,
+              63
+            ]
+          },
+          {
+            "chapter": 5,
+            "objects": [
+              "伞杆",
+              "握把"
+            ],
+            "type": "contact",
+            "distance": 0.0,
+            "expected": {
+              "tol": 0.002
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 1110,
+            "raw_tri_pairs": 142848,
+            "triangles": [
+              124,
+              1152
+            ],
+            "bvh_nodes": [
+              63,
+              511
+            ]
+          },
+          {
+            "chapter": 5,
+            "objects": [
+              "伞杆",
+              "伞尖"
+            ],
+            "type": "contact",
+            "distance": 0.0,
+            "expected": {
+              "tol": 0.002
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 417,
+            "raw_tri_pairs": 15376,
+            "triangles": [
+              124,
+              124
+            ],
+            "bvh_nodes": [
+              63,
+              63
+            ]
+          },
+          {
+            "chapter": 5,
+            "objects": [
+              "伞杆",
+              "伞面"
+            ],
+            "type": "contact",
+            "distance": 0.0,
+            "expected": {
+              "tol": 0.002
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 13863,
+            "raw_tri_pairs": 1618944,
+            "triangles": [
+              124,
+              13056
+            ],
+            "bvh_nodes": [
+              63,
+              5631
+            ]
+          },
+          {
+            "chapter": 5,
+            "objects": [
+              "伞尖",
+              "伞面"
+            ],
+            "type": "contact",
+            "distance": 0.0,
+            "expected": {
+              "tol": 0.002
+            },
+            "ok": true,
+            "metric": "surface_distance",
+            "message": "",
+            "candidates": 11409,
+            "raw_tri_pairs": 1618944,
+            "triangles": [
+              124,
+              13056
+            ],
+            "bvh_nodes": [
+              63,
+              5631
+            ]
+          }
+        ]
+      },
+      "contract_ledger": {
+        "total": 32,
+        "passed": 32,
+        "failed": 0,
+        "ok": true,
+        "failed_by_chapter": [],
+        "failed_contracts": []
+      },
+      "check_new": {
+        "seconds": 7.686,
+        "returncode": 0
+      },
+      "check_baseline_ignores_relations": {
+        "seconds": 6.3962,
+        "returncode": 0
+      }
+    },
+    "folding-stand": {
+      "declared_relations": 0,
+      "measured": {
+        "relation_count": 0,
+        "passed": 0,
+        "failed": 0,
+        "measure_seconds": 0.0,
+        "candidates_total": 0,
+        "raw_tri_pairs_total": 0,
+        "bvh_nodes_per_object_max": 0,
+        "rows": []
+      },
+      "contract_ledger": {
+        "total": 72,
+        "passed": 72,
+        "failed": 0,
+        "ok": true,
+        "failed_by_chapter": [],
+        "failed_contracts": []
+      },
+      "check_new": {
+        "seconds": 1.4133,
+        "returncode": 0
+      },
+      "check_baseline_ignores_relations": {
+        "seconds": 1.066,
+        "returncode": 0
+      }
+    }
+  },
+  "negative_controls": {
+    "folding_stand_hinge_base": {
+      "chapter": 5,
+      "objects": [
+        "Hinge",
+        "Base"
+      ],
+      "type": "contact",
+      "distance": 0.01599996371090337,
+      "expected": {
+        "tol": 0.001
+      },
+      "ok": false,
+      "metric": "surface_distance",
+      "message": "Chapter 5 relations: relation Hinge <-> Base contact: surface distance 0.016000 m (16.00 mm) > tol 0.001000 m (1.00 mm)",
+      "candidates": 276,
+      "raw_tri_pairs": 1488,
+      "triangles": [
+        12,
+        124
+      ],
+      "bvh_nodes": [
+        3,
+        63
+      ]
+    },
+    "chair_leg_shifted_16mm": {
+      "relations": [
+        {
+          "chapter": 10,
+          "objects": [
+            "坐面",
+            "椅腿前排"
+          ],
+          "type": "contact",
+          "distance": 0.015999880790710463,
+          "expected": {
+            "tol": 0.001
+          },
+          "ok": false,
+          "metric": "surface_distance",
+          "message": "Chapter 10 relations: relation 坐面 <-> 椅腿前排 contact: surface distance 0.016000 m (16.00 mm) > tol 0.001000 m (1.00 mm)",
+          "candidates": 66,
+          "raw_tri_pairs": 1056,
+          "triangles": [
+            44,
+            24
+          ],
+          "bvh_nodes": [
+            15,
+            7
+          ]
+        },
+        {
+          "chapter": 10,
+          "objects": [
+            "坐面",
+            "椅腿后排"
+          ],
+          "type": "contact",
+          "distance": 0.0,
+          "expected": {
+            "tol": 0.001
+          },
+          "ok": true,
+          "metric": "surface_distance",
+          "message": "",
+          "candidates": 66,
+          "raw_tri_pairs": 1056,
+          "triangles": [
+            44,
+            24
+          ],
+          "bvh_nodes": [
+            15,
+            7
+          ]
+        },
+        {
+          "chapter": 10,
+          "objects": [
+            "坐面",
+            "靠背"
+          ],
+          "type": "contact",
+          "distance": 0.0,
+          "expected": {
+            "tol": 0.001
+          },
+          "ok": true,
+          "metric": "surface_distance",
+          "message": "",
+          "candidates": 322,
+          "raw_tri_pairs": 2288,
+          "triangles": [
+            44,
+            52
+          ],
+          "bvh_nodes": [
+            15,
+            23
+          ]
+        }
+      ],
+      "failed": 1,
+      "intercepted": true
+    }
+  }
+}

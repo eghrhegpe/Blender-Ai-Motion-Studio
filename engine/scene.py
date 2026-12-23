@@ -479,6 +479,13 @@ for c,ch in enumerate(R):
      if 'at' in sub and not number(sub['at']):raise ValueError('waist.at must be a number')
  except ValueError as exc:
   raise ValueError(f'Invalid chapter {c+1} expect: {exc}') from exc
+for c,ch in enumerate(R):
+ if isinstance(ch,dict) and 'relations' in ch:
+  from assembly_contract import validate_relations
+  try:
+   validate_relations(ch.get('relations'))
+  except ValueError as exc:
+   raise ValueError(f'Invalid chapter {c+1} relations: {exc}') from exc
 for r,ch in enumerate(R):
  if not isinstance(ch,dict):
   raise ValueError(f'Invalid chapter {r+1}: each chapter must be an object')

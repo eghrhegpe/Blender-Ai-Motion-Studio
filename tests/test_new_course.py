@@ -21,7 +21,7 @@ def make_root(tmp):
     root = Path(tmp)
     (root / "engine").mkdir()
     shutil.copy2(ROOT / "studio.py", root)
-    for name in ("toolchain.py", "course_lock.py", "errors.py", "scene.py"):
+    for name in ("toolchain.py", "course_lock.py", "errors.py", "scene.py", "assembly_contract.py"):
         shutil.copy2(ROOT / "engine" / name, root / "engine" / name)
     (root / "courses").mkdir()
     (root / "courses" / "catalog.json").write_text(json.dumps({

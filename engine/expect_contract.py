@@ -6,8 +6,16 @@ the viewer and tests, and marks which checks the browser can evaluate directly
 from baked world-space snapshots.  Unsupported checks are reported as delegated
 to the Blender/build verifier, never silently passed.
 """
+from assembly_contract import validate_relations
+
 SCHEMA = 1
 BROWSER_TYPES = ("size", "center", "symmetric")
+
+_RELATION_LABELS = {
+    "contact": "接触关系",
+    "gap": "预留间隙",
+    "clearance": "安全间隙",
+}
 
 _LABELS = {
     "size": "整体尺寸",
@@ -33,6 +41,31 @@ _TOPOLOGY_LABELS = {
 
 def _browser_ok(kind, frame):
     return frame is None and kind in BROWSER_TYPES
+
+
+def _relation_label(relation):
+    a, b = relation.get("objects", ["?", "?"])
+    kind = relation.get("type", "relation")
+    return f"{_RELATION_LABELS.get(kind, kind)} · {a} ↔ {b}"
+
+
+def _relation_checks(relations):
+    if not relations:
+        return []
+    validate_relations(relations)
+    checks = []
+    for relation in relations:
+        item = {
+            "type": relation["type"],
+            "label": _relation_label(relation),
+            "support": "build",
+            "objects": list(relation["objects"]),
+        }
+        for key in ("tol", "min", "max"):
+            if key in relation:
+                item[key] = float(relation[key])
+        checks.append(item)
+    return checks
 
 
 def _target_checks(spec):
@@ -91,25 +124,31 @@ def export_contract(chapters):
         first, last = step_cursor, step_cursor + max(count, 1) - 1
         step_cursor += count
         expect = chapter.get("expect")
-        if not isinstance(expect, dict) or not expect:
+        relations = chapter.get("relations")
+        if (not isinstance(expect, dict) or not expect) and not relations:
             continue
         targets = []
-        for name, spec in expect.items():
-            if not isinstance(spec, dict):
-                continue
-            targets.append({
-                "object": str(name),
-                "frame": spec.get("frame"),
-                "checks": _target_checks(spec),
-            })
-        if targets:
-            out.append({
+        if isinstance(expect, dict):
+            for name, spec in expect.items():
+                if not isinstance(spec, dict):
+                    continue
+                targets.append({
+                    "object": str(name),
+                    "frame": spec.get("frame"),
+                    "checks": _target_checks(spec),
+                })
+        relation_checks = _relation_checks(relations)
+        if targets or relation_checks:
+            item = {
                 "chapter": index,
                 "title": str(chapter.get("title", "")),
                 "firstStep": first,
                 "lastStep": last,
                 "targets": targets,
-            })
+            }
+            if relation_checks:
+                item["relations"] = relation_checks
+            out.append(item)
     return {
         "schema": SCHEMA,
         "supportedTypes": list(BROWSER_TYPES),

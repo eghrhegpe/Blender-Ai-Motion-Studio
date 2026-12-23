@@ -41,7 +41,8 @@ class SemanticsLedgerTest(unittest.TestCase):
         self.assertEqual(summary["semantics"], len(self.built["semantics"]))
         self.assertEqual([row["id"] for row in self.built["semantics"]], [
             "envelope", "placement", "symmetry", "profile", "modifier_stack", "ray_section", "topology",
-            "self_intersection", "opening_loop", "seam", "shell", "cavity", "control_cage", "contact", "selection"])
+            "self_intersection", "opening_loop", "seam", "shell", "cavity", "control_cage", "contact",
+            "assembly", "selection"])
         self.assertEqual(summary["uncovered_semantics"], [])
         self.assertEqual(summary["single_course_semantics"], {"seam": ["tshirt-d"]})
         self.assertEqual(len(summary["shared_semantics"]),
@@ -66,14 +67,16 @@ class SemanticsLedgerTest(unittest.TestCase):
         summary = self.built["summary"]
         # Exact lists come from the data; the baseline courses below must stay
         # visible as unconstrained, and a newly added course must not be dropped.
-        self.assertLessEqual({"cup", "nightstand", "skirt"},
+        self.assertLessEqual({"cup", "skirt"},
                              set(summary["courses_without_lesson_expect"]))
-        self.assertLessEqual({"bow", "cup", "nightstand", "skirt"},
+        self.assertLessEqual({"bow", "cup", "skirt"},
                              set(summary["courses_without_topology_rule"]))
         lesson_less = sorted(cid for cid, row in self.by_id.items()
                              if not row["layers"].get("lesson"))
         self.assertEqual(summary["courses_without_lesson_expect"], lesson_less)
-        self.assertEqual(self.by_id["nightstand"]["declared"], {})
+        nightstand = self.by_id["nightstand"]["declared"]
+        for semantic in ("envelope", "placement", "topology", "assembly"):
+            self.assertEqual(nightstand[semantic], ["lesson"])
         desk=self.by_id["desk"]["declared"]
         for semantic in ("envelope", "placement", "ray_section", "topology", "self_intersection"):
             self.assertEqual(desk[semantic], ["lesson"])
