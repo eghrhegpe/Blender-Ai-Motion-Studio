@@ -30,3 +30,6 @@ workbench/body-gt/out/
 workbench/bedroom/out/
 workbench/body-gt/__pycache__/
 /dist/
+
+# probe by-product: a workbench script that writes a relative out/ when run from the root
+/out/
