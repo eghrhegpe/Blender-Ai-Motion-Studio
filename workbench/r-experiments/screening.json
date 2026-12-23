@@ -1,232 +1,416 @@
 {
-  "schema": "r-screening/v1",
-  "generated_at_utc": "2026-12-23",
-  "method": "每个候选都做了 git clone --depth 1（真实仓库、提交、LICENSE 文件逐字核对），并在本机 Linux 云主机上实际执行可运行性探针；未核实项一律写 null/unknown，不推测版本号或许可证。",
-  "machine": {
-    "os": "linux (x64, headless cloud VM)",
-    "blender": "5.2.5 LTS (build 2026-11-24), /home/user/bin/blender",
-    "python": "3.12.11 (/opt/python3.12/bin/python3)",
-    "node": "v22.24.0 (/opt/nodejs/22/bin/node), npm 10.9.9",
-    "uv": "/usr/local/bin/uv",
-    "chromium": "/usr/local/bin/chromium",
-    "gpu": "none (nvidia-smi not found)",
-    "network": "github.com / extensions.blender.org reachable from shell"
+ "schema": "r-screening/v2",
+ "generated_at_utc": "2026-12-23",
+ "note": "R1-R5 screening. d0f8d63 (r-screening/v1) split: old R2 -> R2a (CC0 VRM direct import, measured in round4) + R2b (VRoid Studio native authoring on Windows/macOS, deferred_env); added R4a (MPFB community assets ceiling, P1) and R5 (external character + Motion Studio knowledge, P1).",
+ "machine": {
+  "os": "linux (x64, headless cloud VM)",
+  "blender": "5.2.5 LTS (build 2026-11-24), /home/user/bin/blender",
+  "python": "3.12.11 (/opt/python3.12/bin/python3)",
+  "node": "v22.24.0 (/opt/nodejs/22/bin/node), npm 10.9.9",
+  "uv": "/usr/local/bin/uv",
+  "chromium": "/usr/local/bin/chromium",
+  "gpu": "none (nvidia-smi not found)",
+  "network": "github.com / extensions.blender.org reachable from shell"
+ },
+ "routes": {
+  "R1": {
+   "name": "Humanoit",
+   "existence": {
+    "verified": true,
+    "repo_url": "https://github.com/azakhary/humanoit",
+    "homepage": "https://humanoit3d.org",
+    "commit_checked": "ab8ca9cfab35c1709d89a0311c297e76a0df8811",
+    "commit_date": "2026-12-22",
+    "version_seen": "package.json name=humanoit-editor version=1.2.0",
+    "clone_size_mb": 57
+   },
+   "license": {
+    "open_source": true,
+    "code_spdx": "MIT",
+    "code_text_seen": "LICENSE: MIT License, Copyright (c) 2026 Avetis Zakharyan and Humanoit contributors",
+    "exclusions": "LICENSES.md: MIT 仅覆盖原创代码/文档/Companion 与 3 张 Soft Porcelain v1 贴图；models/data/artwork/media 与第三方资产各自适用其条款（本地角色数据来自 Epic/MetaHuman，需接受 Unreal Engine EULA；Momentum Human Rig Apache-2.0；BodyParts3D CC-BY-4.0；SAFE-Hair 仅内部非商用研究）",
+    "clean_for_local_eval": "conditional: 需接受 Epic 游戏 EULA 才能下载本地角色数据；不得代签"
+   },
+   "local_requirements": {
+    "interface": "桌面 Chrome/Edge 浏览器编辑器 + Node.js >= 22.12 + Humanoit Companion 原生助手",
+    "needs_gui": "浏览器；MCP 自动化需要已打开并配对的编辑器标签页（mcp/ 目录）",
+    "needs_account": "本地预览不需要 AI 账号；Nano Banana/Tripo 生成才需要外部账号与付费",
+    "closed_client": false,
+    "needs_gpu": false,
+    "offline_after_setup": true,
+    "first_setup_needs_network": "是：setup:local 从 humanoit.dev 下载约 83 MB 角色数据（manifest + sha256 校验）"
+   },
+   "local_evidence": {
+    "npm_ci": "exit 0（Linux / Node 22.24.0）",
+    "npm_run_test_public": "334 pass, 0 fail, 9 skipped, 34.7 s（不需要角色数据）",
+    "character_generation_run": "未执行：setup:local 要求先接受 Epic 的 Unreal Engine EULA（publisher terms），本轮不代用户签署；因此无 GLB/网格产出",
+    "asset_download_size_mb": 83
+   },
+   "offline_install": "partial（代码依赖可装、公开测试通过；角色数据下载需 EULA + 联网）",
+   "headless_automatable": "limited/unknown（未找到无浏览器 CLI；MCP 需配对已开编辑器的会话）",
+   "api_cost": "0（本地预览）；Tripo/Nano Banana 可选付费",
+   "verdict": "defer_manual_confirm",
+   "reasons": [
+    "代码在 Linux + Node 22 上安装成功，公开测试 334/334 通过，并非纸面候选。",
+    "真正的角色生成需要 MetaHuman 衍生资产（Epic EULA，~83 MB）且自动化面是浏览器 + MCP 配对；需人工确认 EULA 并决定是否值得投入浏览器自动化。",
+    "许可证是 MIT 但资产被排除，导出物的条款取决于第三方资产，合规需逐项核对。"
+   ],
+   "unknowns": [
+    "headless Chromium 下 MCP 配对能否稳定完成一次 New Project + Export GLB（未测）",
+    "MetaHuman 资产派生出的导出模型再分发条款（需法务/用户确认 EULA）"
+   ],
+   "priority": "P1",
+   "status": "deferred"
   },
-  "routes": {
-    "R1": {
-      "name": "Humanoit",
-      "existence": {
-        "verified": true,
-        "repo_url": "https://github.com/azakhary/humanoit",
-        "homepage": "https://humanoit3d.org",
-        "commit_checked": "ab8ca9cfab35c1709d89a0311c297e76a0df8811",
-        "commit_date": "2026-12-22",
-        "version_seen": "package.json name=humanoit-editor version=1.2.0",
-        "clone_size_mb": 57
-      },
-      "license": {
-        "open_source": true,
-        "code_spdx": "MIT",
-        "code_text_seen": "LICENSE: MIT License, Copyright (c) 2026 Avetis Zakharyan and Humanoit contributors",
-        "exclusions": "LICENSES.md: MIT 仅覆盖原创代码/文档/Companion 与 3 张 Soft Porcelain v1 贴图；models/data/artwork/media 与第三方资产各自适用其条款（本地角色数据来自 Epic/MetaHuman，需接受 Unreal Engine EULA；Momentum Human Rig Apache-2.0；BodyParts3D CC-BY-4.0；SAFE-Hair 仅内部非商用研究）",
-        "clean_for_local_eval": "conditional: 需接受 Epic 游戏 EULA 才能下载本地角色数据；不得代签"
-      },
-      "local_requirements": {
-        "interface": "桌面 Chrome/Edge 浏览器编辑器 + Node.js >= 22.12 + Humanoit Companion 原生助手",
-        "needs_gui": "浏览器；MCP 自动化需要已打开并配对的编辑器标签页（mcp/ 目录）",
-        "needs_account": "本地预览不需要 AI 账号；Nano Banana/Tripo 生成才需要外部账号与付费",
-        "closed_client": false,
-        "needs_gpu": false,
-        "offline_after_setup": true,
-        "first_setup_needs_network": "是：setup:local 从 humanoit.dev 下载约 83 MB 角色数据（manifest + sha256 校验）"
-      },
-      "local_evidence": {
-        "npm_ci": "exit 0（Linux / Node 22.24.0）",
-        "npm_run_test_public": "334 pass, 0 fail, 9 skipped, 34.7 s（不需要角色数据）",
-        "character_generation_run": "未执行：setup:local 要求先接受 Epic 的 Unreal Engine EULA（publisher terms），本轮不代用户签署；因此无 GLB/网格产出",
-        "asset_download_size_mb": 83
-      },
-      "offline_install": "partial（代码依赖可装、公开测试通过；角色数据下载需 EULA + 联网）",
-      "headless_automatable": "limited/unknown（未找到无浏览器 CLI；MCP 需配对已开编辑器的会话）",
-      "api_cost": "0（本地预览）；Tripo/Nano Banana 可选付费",
-      "verdict": "defer_manual_confirm",
-      "reasons": [
-        "代码在 Linux + Node 22 上安装成功，公开测试 334/334 通过，并非纸面候选。",
-        "真正的角色生成需要 MetaHuman 衍生资产（Epic EULA，~83 MB）且自动化面是浏览器 + MCP 配对；需人工确认 EULA 并决定是否值得投入浏览器自动化。",
-        "许可证是 MIT 但资产被排除，导出物的条款取决于第三方资产，合规需逐项核对。"
-      ],
-      "unknowns": [
-        "headless Chromium 下 MCP 配对能否稳定完成一次 New Project + Export GLB（未测）",
-        "MetaHuman 资产派生出的导出模型再分发条款（需法务/用户确认 EULA）"
-      ]
+  "R2a": {
+   "name": "CC0 anime VRM direct import into Blender (no VRoid Studio install, no lochara generation)",
+   "priority": "P0",
+   "status": "measured",
+   "existence": {
+    "verified": true,
+    "assets": {
+     "Base_Female.vrm": {
+      "title": "Base_Female",
+      "author": "VRoid project (VRoid Studio 0.14 early export)",
+      "zip_url": "https://opengameart.org/sites/default/files/base_female.zip",
+      "zip_sha256": "bf2717cff70b40a278df56e137dbb699c6499551096fa4c005e9aeca1de68eb3",
+      "vrm_sha256": "1995f174f6c8f2211f3c56c9e5fe4f9daf27ee5e648f129479582a259238149b",
+      "bytes": 16323872,
+      "vrm_meta_licenseName": "CC0",
+      "contents": "anime schoolgirl: face + Body (skin, shirt+vest, orange bow tie, pleated skirt, knee-high socks, loafers); 83 bones; no full hairstyle (HairBack cap only)"
+     },
+     "HairSample_Female.vrm": {
+      "title": "HairSample_Female",
+      "author": "VRoid project (VRoid Studio 0.14 early export)",
+      "zip_url": "https://opengameart.org/sites/default/files/hairsample_female.zip",
+      "zip_sha256": "e00fc6618d37e03c501025a34fe599a0f0c9a3d2260415c26b194197def5bbe4",
+      "vrm_sha256": "d9ef39f04e54b3684d31a8db47efe4c2537b80f1bc15dedce3ae3d1d2acebda2",
+      "bytes": 17954972,
+      "vrm_meta_licenseName": "CC0",
+      "contents": "hair donor: twintail + cat ears with 16 HairJoint physics bones (Hair001 object); 119 bones total"
+     }
     },
-    "R2": {
-      "name": "VRoid Studio + lochara",
-      "existence": {
-        "verified": true,
-        "components": {
-          "VRoid Studio": {
-            "homepage": "https://vroid.com/en/studio",
-            "repo_url": null,
-            "open_source": false,
-            "version_seen": "v2.18.0（官网下载链接 VRoidStudio-v2.18.0-win.exe / -mac.dmg）",
-            "license": "pixiv 专有免费软件；VRoid Studio Guidelines/ToU：导出模型可商用可编辑，禁止再分发软件，禁止用 VRoid 衍生资产做角色生成应用（需 pixiv 另行授权）"
-          },
-          "lochara": {
-            "repo_url": "https://github.com/ANonABento/lochara",
-            "commit_checked": "c0e1dd6d58e3adf43929edb1ff3e49ca9a360ec5",
-            "commit_date": "2026-11-11",
-            "version_seen": "README status Early (0.1)",
-            "license": "MIT (LICENSE: Copyright (c) 2026 Kevin Jiang)",
-            "clone_size_mb": 21
-          }
-        }
-      },
-      "license": {
-        "open_source": "partial（lochara MIT；VRoid Studio 闭源专有）",
-        "code_spdx": "MIT (lochara only)",
-        "constraints": "VRoid Studio 导出物可商用，但不得再分发软件或做成角色生成器产品；lochara 依赖的 FLUX/AssetFurnace 模型许可见各路引擎 README"
-      },
-      "local_requirements": {
-        "VRoid_Studio_os": "官方仅 Windows 8.1/10/11、macOS 11、iPadOS 15+（官网系统要求）；无 Linux 版本",
-        "VRoid_Studio_needs_gui": true,
-        "lochara_deps": "uv（本机有）、Blender 4.2+（README：tested on 5.2；本机 5.2.5）、Node 18+（本机 22.24）",
-        "generation_gpu": "README：Works on an Apple Silicon Mac；图片/3D 步骤依赖 Apple-Silicon 或 NVIDIA 构建的模型；本机无 GPU",
-        "needs_build_engines": "mflux（Apple Silicon）、AssetFurnace（约 1–2 GB Python 包）、可选 13.9 GB 权重引擎（hunyuan_xiong 等）",
-        "base_model": "任意已绑定 VRM/GLB（VRoid Studio 或 opengameart 的 CC0 VRoid 示例底座）"
-      },
-      "local_evidence": {
-        "lochara_doctor": "Blender ok (/home/user/bin/blender)；npx ok；mflux 缺失（Apple Silicon）；AssetFurnace 未安装；VRoid Studio 缺失",
-        "lochara_engines": "AssetFurnace is not installed（需 lochara setup，约 1–2 GB）",
-        "VRoid_Studio_run": "未执行：本机 Linux 无官方安装包，且为闭源 GUI 应用"
-      },
-      "offline_install": "VRoid Studio: 否（无 Linux 版）；lochara CLI: 是（uv 可在本机运行 doctor）",
-      "headless_automatable": "端到端否（VRoid Studio 需 GUI；图像→3D 需 Apple Silicon/NVIDIA）；仅 build/check/export 可用 Blender 无头执行（需外部提供 VRM 底座）",
-      "api_cost": "0（本地 lochara；若走云端 Charakuru/Tripo 另计）",
-      "verdict": "defer_partial_subroute",
-      "reasons": [
-        "VRoid Studio 是闭源 GUI 且官方不支持 Linux，无法在本机端到端运行；它又是 R2 设计底座的核心。",
-        "lochara MIT、CLI 可用（doctor 已在本机通过 Blender/npx 检查），build/check/export 子步骤有 Linux 可行性；但图片与 3D 生成依赖 Apple Silicon/NVIDIA，本机无 GPU。",
-        "如要验证 R2，可降级为“外部提供 CC0 VRM 底座 → lochara build/check/export”，不含 VRoid 设计步骤与生成步骤。"
-      ],
-      "unknowns": [
-        "lochara 在 Linux CPU 上对真实 VRM 底座 render/check 的稳定性（未跑过完整 build）",
-        "opengameart CC0 VRoid 示例底座的可下载性与条款（未下载）"
-      ]
-    },
-    "R3": {
-      "name": "CXP Character Forge",
-      "existence": {
-        "verified": true,
-        "repo_url": "https://github.com/CXP-2024/cxp-character-forge",
-        "commit_checked": "db9f7a2318a350a0c8542790fe3af7e338f72b93",
-        "commit_date": "2026-11-06",
-        "version_seen": "无版本号；SKILL.md + references/ + scripts/（AI agent skill 流程，不是独立软件）",
-        "clone_size_mb": 1.5
-      },
-      "license": {
-        "open_source": "否（仓库无 LICENSE/COPYING 文件）",
-        "code_spdx": null,
-        "detail": "README/SKILL 未见授权声明；THIRD_PARTY_NOTICES.md 写明上游 tripo.py 截至 2026-10-23 未声明许可证、本仓库不为上游内容授予额外许可；无许可证默认保留全部权利",
-        "asset_terms": "Tripo 生成服务、Houdini、mmd_tools、Charakuru 等各自条款"
-      },
-      "local_requirements": {
-        "interface": "Claude Code / Codex 的 agent skill（Markdown 流程 + 少量脚本），不是可直接调用的生成器",
-        "needs_account": "需要 Tripo 兼容代理和自己密钥（tp_live_...，云服务，按量计费）",
-        "needs_closed_services": "Tripo 云生成（模型与重贴图）、Houdini Indie（Vellum 布料/头发解算授权）",
-        "needs_gpu": "本地生成/渲染非必需但 Houdini 解算与多视角重画依赖较重；主要算力在云端 Tripo",
-        "other": "Blender 5.2 + mmd_tools、Node 22+ + VRM Add-on + Charakuru、Python 3.10+"
-      },
-      "local_evidence": {
-        "cloned": "成功（1.5 MB）",
-        "bootstrap_run": "未执行：无本机可离线完成的生成步骤；bootstrap 仅安装依赖骨架",
-        "tripo_dry_run": "未执行：无密钥/无代理配置"
-      },
-      "offline_install": "否（核心生成在 Tripo 云端，需密钥与付费；Houdini 需商业授权）",
-      "headless_automatable": "否（流程为 agent 逐步决策 + 人工环节；且依赖云服务）",
-      "api_cost": ">0（Tripo 按任务计费，费用不固定）",
-      "verdict": "reject",
-      "reasons": [
-        "不是可离线安装运行的软件，而是依赖付费云 API（Tripo）+ 商业软件（Houdini）的 agent 流程文档。",
-        "仓库无许可证，不能作为可复用代码资产纳入本仓库。",
-        "与“本机离线可自动化、统一 JSON 验收”的 R 系列前提根本冲突。"
-      ],
-      "unknowns": [
-        "Tripo 代理的单次成本与稳定性（未消费额度，未测）"
-      ]
-    },
-    "R4": {
-      "name": "MPFB + Blender 原生",
-      "existence": {
-        "verified": true,
-        "repo_url": "https://github.com/makehumancommunity/mpfb2",
-        "extension_listing": "https://extensions.blender.org/add-ons/mpfb/",
-        "commit_checked": "30c159e4632ce72a6c0c6ec9650987cf432608cc",
-        "commit_date": "2026-12-20",
-        "version_seen": "Blender Extensions API: v2.0.18, blender_version_min 4.2.0, max null, archive_size 45956992, license SPDX:GPL-3.0-or-later",
-        "archive_url": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
-        "archive_sha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
-        "clone_size_mb": 108
-      },
-      "license": {
-        "open_source": true,
-        "code_spdx": "GPL-3.0-or-later",
-        "code_text_seen": "LICENSE.CODE.md: GNU GENERAL PUBLIC LICENSE Version 3",
-        "assets_spdx": "CC0-1.0",
-        "assets_text_seen": "LICENSE.ASSETS.md: Creative Commons CC0 1.0 Universal",
-        "export_terms": "MakeHuman/MPFB 资产为 CC0；第三方 asset pack 单独条款（本轮未装）"
-      },
-      "local_requirements": {
-        "interface": "Blender 扩展（无头 bpy.ops.mpfb.* 可直接脚本调用）",
-        "needs_gui": false,
-        "needs_account": false,
-        "closed_client": false,
-        "needs_gpu": false,
-        "offline_after_install": true,
-        "blender_min": "4.2.0（extension listing）；本机 5.2.5 实装运行成功"
-      },
-      "local_evidence": {
-        "offline_install": "blender --command extension install-file -r user_default -e mpfb-2.0.18.zip → 成功，MPFB initialization has finished",
-        "create_human": "FINISHED, 0.687 s, 19,158 v / 18,486 quads（再经 MASK 隐藏 5,778 辅助点 → 13,380 可见）",
-        "add_standard_rig": "FINISHED, 0.353 s, 137 bones",
-        "export_glb": "FINISHED, 1.057 s, 4,845,552 bytes; GLB re-import: 1 mesh + 137-bone skin",
-        "export_obj": "FINISHED, 0.032 s",
-        "total_script_s": 5.541,
-        "probe": "workbench/r-experiments/run_mpfb_mvp.py"
-      },
-      "offline_install": "是（下载 zip 后完全离线安装与运行）",
-      "headless_automatable": "是（bpy.ops.mpfb.create_human / add_standard_rig，无 GUI/账号/GPU）",
-      "api_cost": "0（GPL/CC0 本地）",
-      "verdict": "enter_actual_run",
-      "reasons": [
-        "唯一在本机离线装好并真正跑出可编辑网格 + 137 骨绑定 + GLB/OBJ 的路线；许可证清晰（GPLv3 代码 / CC0 资产）。",
-        "无头自动化成本极低（默认体 1.04 s 生成绑定，整脚本 5.6 s），适合做 R 系列标尺。",
-        "限制：默认体是写实人体而非二次元 JK；服饰/头发/五官资产不在核心包内，需另配。"
-      ],
-      "unknowns": [
-        "二次元风格化人体与 JK 服饰资产（MPFB 核心包不含；需社区 asset pack，条款与质量未核）",
-        "Blender 5.2.5 下 Rigify/IK 等高级绑定算子未逐一测（standard rig 已通过）"
-      ]
+    "mirror_page": "https://opengameart.org/content/vroid-studio-cc0-models",
+    "license_faq": "https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use",
+    "note": "Both files carry licenseName=CC0 in their embedded VRM meta; the pixiv VRoid FAQ lists Base models and HairSample_Female as CC0 licensed; OpenGameArt page license field is CC0. Files downloaded 2026-12-23 from the OpenGameArt mirror."
+   },
+   "license": {
+    "open_source": true,
+    "code_spdx": null,
+    "assets_spdx": "CC0-1.0",
+    "text_seen": "Base_Female.vrm and HairSample_Female.vrm VRM meta: licenseName='CC0', allowedUserName='Everyone', commercialUssageName='Allow', modification/redistribution allow via VRoid Hub license URL; VRoid FAQ: 'The VRoid Studio models listed below are CC0 licensed' incl. Base models + HairSample_Female",
+    "export_terms": "CC0: no attribution required, modification and redistribution allowed",
+    "clean_for_local_eval": "yes (CC0 data, no account/EULA)"
+   },
+   "local_requirements": {
+    "interface": "Blender + VRM add-on (extensions.blender.org 'vrm' 4.10.7) bpy.ops.import_scene.vrm, headless",
+    "vrm_addon": "vrm 4.10.7, zip sha256 7ff779e615dba3d67ca1f095d4011f4c9af3653f2c1ea9224cda25fc835e90ff, blender_version_min 4.2.0 / max 5.4.0, SPDX MIT + GPL-3.0-or-later",
+    "needs_gui": false,
+    "needs_account": false,
+    "needs_gpu": false,
+    "offline_after_download": true,
+    "network_used": "one-time: opengameart.org model zips + extensions.blender.org add-on zip"
+   },
+   "local_evidence": {
+    "round4_acceptance": "build/round4/r2a-cc0-jk-girl.json (r-acceptance/v1)",
+    "outputs": "build/round4/jk-girl-cc0.blend 18,313,190 B; jk-girl-cc0.glb 13,355,712 B; renders/jk-girl_{front,right,back,left,face}.png",
+    "assembly": "Base_Female + Hair001 transplanted: head delta -0.03432 m; 16 HairJoint bones added; 394 HairBack faces removed; bones 83 -> 99; reopen check OK (Armature, Body, Face, Hair001; 99 bones)",
+    "topology": "19,654 v / 26,794 f (all triangles, quad_ratio 0.0); nonmanifold 0; degenerate 36 (Hair001); boundary 11,576; BVH self-overlap pairs Body 1307 / Face 1155 / Hair 22111 (layered VRoid design: clothes over under-body, eye layers over face, hair cards)",
+    "uv": "Body 182 islands / overlap 0.952 / flipped 0.024 / stretch_p95 2.759 / 2K density 1995.9 px/m; Face 35 islands / overlap 0.963; Hair 264 islands / overlap 1.0 / stretch_p95 4.10 (VRoid mirrored & shared-UV atlases)",
+    "weights": "unweighted 0; max influences 4; >4 influences 0.0%; weight sums 1.0; Body mean 2.442; Face max 1; Hair mean 1.296 (87 bone groups incl. 16 HairJoint)",
+    "shape_keys": "56 expression shape keys on Face; 12 skirt bones; 16 hair physics bones",
+    "pose": "Body only: hip 25deg max 2.0818/p99 1.0816; knee -45deg 1.8702/1.0039; ankle 15deg 1.1971/1.0032; combined 2.0818/1.1263; rest self-pairs 1307",
+    "three_layer_precondition": "NOT met: socks/shoes/skirt/tops/tie are material slots inside one Body mesh; no separate sock or boot objects",
+    "timing_s": "total script 36.4 (import base 10.9, import hair 12.5, export GLB 1.8, probes 2.4, renders 7.0, reopen check 0.9); 0 manual interventions, 0 USD"
+   },
+   "offline_install": "是（下载 add-on zip 与 VRM zip 后完全离线安装与导入）",
+   "headless_automatable": "是（blender -b -P workbench/r-experiments/run_r2a_vrm.py，0 人工干预）",
+   "verdict": "enter_actual_run",
+   "reasons": [
+    "两件资产 VRM meta 自带 CC0 + pixiv FAQ + OpenGameArt 三重许可一致，无账号/EULA/闭源客户端。",
+    "本机离线安装 VRM add-on 4.10.7 后无头导入成功（36 s 全流程），产出可编辑 .blend/.glb + 5 张多视角 Workbench 渲染 + r-acceptance/v1 体检 JSON。",
+    "组合后是单一可编辑二次元 JK 少女：双马尾+猫耳头发、五官、衬衫+背心、蝴蝶结、百褶裙、过膝袜、乐福鞋；权重全部 ≤4 影响且归一。"
+   ],
+   "unknowns": [
+    "鞋是乐福鞋不是短靴；袜/鞋/裙/上衣与其他身体共用 Body 网格（按材质槽），三层动态穿模前提不成立。",
+    "VRoid 0.14 早期资产：三角面、UV 镜像重叠（重叠比 0.95–1.0）、Hair001 36 个退化面；对烘焙/重拓扑不友好。",
+    "耳朵为猫耳造型，是否算目标 JK 少女风格需创作验收判定。"
+   ]
+  },
+  "R2b": {
+   "name": "VRoid Studio native authoring on Windows/macOS + AI/GUI automation (with lochara CLI)",
+   "priority": "P0 (when a Windows/macOS desktop is available)",
+   "status": "deferred",
+   "existence": {
+    "verified": true,
+    "components": {
+     "VRoid Studio": {
+      "homepage": "https://vroid.com/en/studio",
+      "repo_url": null,
+      "open_source": false,
+      "version_seen": "v2.18.0（官网下载链接 VRoidStudio-v2.18.0-win.exe / -mac.dmg）",
+      "license": "pixiv 专有免费软件；VRoid Studio Guidelines/ToU：导出模型可商用可编辑，禁止再分发软件，禁止用 VRoid 衍生资产做角色生成应用（需 pixiv 另行授权）"
+     },
+     "lochara": {
+      "repo_url": "https://github.com/ANonABento/lochara",
+      "commit_checked": "c0e1dd6d58e3adf43929edb1ff3e49ca9a360ec5",
+      "commit_date": "2026-11-11",
+      "version_seen": "README status Early (0.1)",
+      "license": "MIT (LICENSE: Copyright (c) 2026 Kevin Jiang)",
+      "clone_size_mb": 21
+     }
     }
+   },
+   "license": {
+    "open_source": "partial（lochara MIT；VRoid Studio 闭源专有）",
+    "code_spdx": "MIT (lochara only)",
+    "constraints": "VRoid Studio 导出物可商用，但不得再分发软件或做成角色生成器产品；lochara 依赖的 FLUX/AssetFurnace 模型许可见各路引擎 README"
+   },
+   "local_requirements": {
+    "VRoid_Studio_os": "官方仅 Windows 8.1/10/11、macOS 11、iPadOS 15+（官网系统要求）；无 Linux 版本",
+    "VRoid_Studio_needs_gui": true,
+    "lochara_deps": "uv（本机有）、Blender 4.2+（README：tested on 5.2；本机 5.2.5）、Node 18+（本机 22.24）",
+    "generation_gpu": "README：Works on an Apple Silicon Mac；图片/3D 步骤依赖 Apple-Silicon 或 NVIDIA 构建的模型；本机无 GPU",
+    "needs_build_engines": "mflux（Apple Silicon）、AssetFurnace（约 1–2 GB Python 包）、可选 13.9 GB 权重引擎（hunyuan_xiong 等）",
+    "base_model": "任意已绑定 VRM/GLB（VRoid Studio 或 opengameart 的 CC0 VRoid 示例底座）"
+   },
+   "local_evidence": {
+    "lochara_doctor": "Blender ok (/home/user/bin/blender)；npx ok；mflux 缺失（Apple Silicon）；AssetFurnace 未安装；VRoid Studio 缺失",
+    "lochara_engines": "AssetFurnace is not installed（需 lochara setup，约 1–2 GB）",
+    "VRoid_Studio_run": "未执行：本机 Linux 无官方安装包，且为闭源 GUI 应用",
+    "why_deferred": "当前只有 Linux 无 GPU 云主机：VRoid Studio 无 Linux 版且为闭源 GUI；lochara 生成步骤需 Apple Silicon 或 NVIDIA。留作具备 Windows/macOS 桌面时的 P0 主路线。"
+   },
+   "offline_install": "VRoid Studio: 否（无 Linux 版）；lochara CLI: 是（uv 可在本机运行 doctor）",
+   "headless_automatable": "端到端否（VRoid Studio 需 GUI；图像→3D 需 Apple Silicon/NVIDIA）；仅 build/check/export 可用 Blender 无头执行（需外部提供 VRM 底座）",
+   "verdict": "deferred_env",
+   "reasons": [
+    "VRoid Studio 是闭源 GUI 且官方不支持 Linux，当前 Linux CPU 环境无法端到端运行（R2b 的创造力核心在 VRoid 编辑器内）。",
+    "lochara MIT、CLI 可用（doctor 已在本机通过 Blender/npx 检查），build/check/export 在 Linux 可跑；图片/3D 生成依赖 Apple Silicon/NVIDIA。",
+    "与 R2a 的分工：R2a 解决「今天在线 Linux 上拿到可编辑二次元角色」，R2b 解决「在 Windows/macOS 上真正制作与批量自动化」。"
+   ],
+   "unknowns": [
+    "lochara 在 Linux CPU 上对真实 VRM 底座 render/check 的稳定性（未跑过完整 build）",
+    "opengameart CC0 VRoid 示例底座的可下载性与条款（未下载）"
+   ]
   },
-  "r0_baseline": {
-    "name": "Motion Studio 自研基线",
-    "acceptance_json": "build/round3/r0-baseline.json（由 workbench/r-experiments/build_r0_baseline.py 从 round2 数据合成）",
-    "note": "不是候选路线，作为统一验收标尺；无单一可编辑二次元 JK 角色。"
+  "R3": {
+   "name": "CXP Character Forge",
+   "existence": {
+    "verified": true,
+    "repo_url": "https://github.com/CXP-2024/cxp-character-forge",
+    "commit_checked": "db9f7a2318a350a0c8542790fe3af7e338f72b93",
+    "commit_date": "2026-11-06",
+    "version_seen": "无版本号；SKILL.md + references/ + scripts/（AI agent skill 流程，不是独立软件）",
+    "clone_size_mb": 1.5
+   },
+   "license": {
+    "open_source": "否（仓库无 LICENSE/COPYING 文件）",
+    "code_spdx": null,
+    "detail": "README/SKILL 未见授权声明；THIRD_PARTY_NOTICES.md 写明上游 tripo.py 截至 2026-10-23 未声明许可证、本仓库不为上游内容授予额外许可；无许可证默认保留全部权利",
+    "asset_terms": "Tripo 生成服务、Houdini、mmd_tools、Charakuru 等各自条款"
+   },
+   "local_requirements": {
+    "interface": "Claude Code / Codex 的 agent skill（Markdown 流程 + 少量脚本），不是可直接调用的生成器",
+    "needs_account": "需要 Tripo 兼容代理和自己密钥（tp_live_...，云服务，按量计费）",
+    "needs_closed_services": "Tripo 云生成（模型与重贴图）、Houdini Indie（Vellum 布料/头发解算授权）",
+    "needs_gpu": "本地生成/渲染非必需但 Houdini 解算与多视角重画依赖较重；主要算力在云端 Tripo",
+    "other": "Blender 5.2 + mmd_tools、Node 22+ + VRM Add-on + Charakuru、Python 3.10+"
+   },
+   "local_evidence": {
+    "cloned": "成功（1.5 MB）",
+    "bootstrap_run": "未执行：无本机可离线完成的生成步骤；bootstrap 仅安装依赖骨架",
+    "tripo_dry_run": "未执行：无密钥/无代理配置"
+   },
+   "offline_install": "否（核心生成在 Tripo 云端，需密钥与付费；Houdini 需商业授权）",
+   "headless_automatable": "否（流程为 agent 逐步决策 + 人工环节；且依赖云服务）",
+   "api_cost": ">0（Tripo 按任务计费，费用不固定）",
+   "verdict": "reject",
+   "reasons": [
+    "不是可离线安装运行的软件，而是依赖付费云 API（Tripo）+ 商业软件（Houdini）的 agent 流程文档。",
+    "仓库无许可证，不能作为可复用代码资产纳入本仓库。",
+    "与“本机离线可自动化、统一 JSON 验收”的 R 系列前提根本冲突。"
+   ],
+   "unknowns": [
+    "Tripo 代理的单次成本与稳定性（未消费额度，未测）"
+   ],
+   "status": "rejected",
+   "priority": null
   },
-  "decisions": {
-    "enter_actual_run": [
-      "R4"
-    ],
-    "defer_manual_confirm": [
-      "R1"
-    ],
-    "defer_partial_subroute": [
-      "R2"
-    ],
-    "reject": [
-      "R3"
-    ],
-    "rationale": "R4 是唯一“离线安装 + 无头自动化 + 许可证清晰 + 已实际跑出结果”的路线；R1 代码可用但角色数据需接受 Epic EULA 且自动化靠浏览器/MCP，留待人工确认；R2 的 VRoid Studio 无 Linux 版且生成步骤需 GPU，只保留 lochara 的 build/check/export 子路线；R3 依赖付费云 API 与商业软件且无许可证，直接淘汰。"
+  "R4": {
+   "name": "MPFB + Blender 原生",
+   "existence": {
+    "verified": true,
+    "repo_url": "https://github.com/makehumancommunity/mpfb2",
+    "extension_listing": "https://extensions.blender.org/add-ons/mpfb/",
+    "commit_checked": "30c159e4632ce72a6c0c6ec9650987cf432608cc",
+    "commit_date": "2026-12-20",
+    "version_seen": "Blender Extensions API: v2.0.18, blender_version_min 4.2.0, max null, archive_size 45956992, license SPDX:GPL-3.0-or-later",
+    "archive_url": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+    "archive_sha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+    "clone_size_mb": 108
+   },
+   "license": {
+    "open_source": true,
+    "code_spdx": "GPL-3.0-or-later",
+    "code_text_seen": "LICENSE.CODE.md: GNU GENERAL PUBLIC LICENSE Version 3",
+    "assets_spdx": "CC0-1.0",
+    "assets_text_seen": "LICENSE.ASSETS.md: Creative Commons CC0 1.0 Universal",
+    "export_terms": "MakeHuman/MPFB 资产为 CC0；第三方 asset pack 单独条款（本轮未装）"
+   },
+   "local_requirements": {
+    "interface": "Blender 扩展（无头 bpy.ops.mpfb.* 可直接脚本调用）",
+    "needs_gui": false,
+    "needs_account": false,
+    "closed_client": false,
+    "needs_gpu": false,
+    "offline_after_install": true,
+    "blender_min": "4.2.0（extension listing）；本机 5.2.5 实装运行成功"
+   },
+   "local_evidence": {
+    "offline_install": "blender --command extension install-file -r user_default -e mpfb-2.0.18.zip → 成功，MPFB initialization has finished",
+    "create_human": "FINISHED, 0.687 s, 19,158 v / 18,486 quads（再经 MASK 隐藏 5,778 辅助点 → 13,380 可见）",
+    "add_standard_rig": "FINISHED, 0.353 s, 137 bones",
+    "export_glb": "FINISHED, 1.057 s, 4,845,552 bytes; GLB re-import: 1 mesh + 137-bone skin",
+    "export_obj": "FINISHED, 0.032 s",
+    "total_script_s": 5.541,
+    "probe": "workbench/r-experiments/run_mpfb_mvp.py"
+   },
+   "offline_install": "是（下载 zip 后完全离线安装与运行）",
+   "headless_automatable": "是（bpy.ops.mpfb.create_human / add_standard_rig，无 GUI/账号/GPU）",
+   "api_cost": "0（GPL/CC0 本地）",
+   "verdict": "enter_actual_run",
+   "reasons": [
+    "唯一在本机离线装好并真正跑出可编辑网格 + 137 骨绑定 + GLB/OBJ 的路线；许可证清晰（GPLv3 代码 / CC0 资产）。",
+    "无头自动化成本极低（默认体 1.04 s 生成绑定，整脚本 5.6 s），适合做 R 系列标尺。",
+    "限制：默认体是写实人体而非二次元 JK；服饰/头发/五官资产不在核心包内，需另配。"
+   ],
+   "unknowns": [
+    "二次元风格化人体与 JK 服饰资产（MPFB 核心包不含；需社区 asset pack，条款与质量未核）",
+    "Blender 5.2.5 下 Rigify/IK 等高级绑定算子未逐一测（standard rig 已通过）"
+   ],
+   "priority": "P1",
+   "status": "measured"
+  },
+  "R4a": {
+   "name": "MPFB community asset ceiling (anime/JK outfits, hair, socks, boots on the MPFB body)",
+   "priority": "P1",
+   "status": "planned",
+   "existence": {
+    "verified": true,
+    "components": {
+     "mpfb2": {
+      "repo_url": "https://github.com/makehumancommunity/mpfb2",
+      "commit_checked": "30c159e4632ce72a6c0c6ec9650987cf432608cc",
+      "extension_listing": "https://extensions.blender.org/add-ons/mpfb/",
+      "version_seen": "v2.0.18"
+     }
+    }
+   },
+   "license": {
+    "open_source": true,
+    "code_spdx": "GPL-3.0-or-later",
+    "assets_spdx": "CC0-1.0 (MPFB core assets)",
+    "third_party_assets": "community asset packs have their own licenses - not checked yet"
+   },
+   "local_requirements": {
+    "interface": "Blender 5.2.5 + MPFB 2.0.18 (already installed offline in round3)",
+    "assets_needed": "community asset pack for hair/clothes (availability, size, license TO CHECK before use)",
+    "needs_gui": false,
+    "needs_account": "depends on pack source",
+    "needs_gpu": false,
+    "offline_after_download": true
+   },
+   "local_evidence": {
+    "round3_baseline": "build/round3/r4-mpfb-mvp.json: default realistic human, 19,158 v / 18,486 quads, 137 bones, quad_ratio 1.0, 444 UV islands",
+    "core_pack_check": "MPFB 2.0.18 core: default human + standard rig only; no anime style, no JK outfit/socks/boots verified in this round",
+    "asset_pack_attempted": false
+   },
+   "offline_install": "是（MPFB 已离线装好；asset pack 未下载）",
+   "headless_automatable": "是（bpy.ops.mpfb.*；asset 接入方式未测）",
+   "verdict": "backlog",
+   "reasons": [
+    "MPFB 是当前唯一已验证离线、无头、四边面拓扑的人体基座（R4）。",
+    "R4a 检验其上限：接入社区资产后的二次元 JK 达到什么程度；在核对 asset pack 许可与体积之前不进入实际运行。"
+   ],
+   "unknowns": [
+    "社区 asset pack 的具体清单、许可与体积未核",
+    "Blender 5.2.5 下 asset 加载与骨骼适配未测"
+   ]
+  },
+  "R5": {
+   "name": "External mature character + Motion Studio modelling knowledge (replace/overlay one garment part)",
+   "priority": "P1",
+   "status": "planned",
+   "existence": {
+    "verified": true,
+    "components": {
+     "motion_studio_repo": {
+      "repo_url": "github-motion-studio:eghrhegpe/Blender-Ai-Motion-Studio.git",
+      "commit_checked": "d0f8d632dc575ffa43d1e8936d667d5f06691ee3"
+     },
+     "bow_course": {
+      "path": "courses/bow/bow.json",
+      "steps": 78,
+      "chapters": 5
+     },
+     "base_character_from_r2a": {
+      "path": "build/round4/jk-girl-cc0.blend"
+     }
+    }
+   },
+   "license": {
+    "open_source": true,
+    "code_spdx": "MIT (repo)",
+    "assets": "CC0 (R2a character); Motion Studio course output is repo MIT",
+    "export_terms": "unchanged from repo licence"
+   },
+   "local_requirements": {
+    "interface": "Blender headless workbench script; Motion Studio engine has 0 import/export verbs so glue cannot live in engine/",
+    "needs_gui": false,
+    "needs_account": false,
+    "needs_gpu": false,
+    "offline_after_download": true
+   },
+   "local_evidence": {
+    "round4_minimal": "build/round4/r5-bow-transfer.json; build/round4/r5-jk-girl-ms-bow.blend; renders/r5-ms-bow_{front,right,threequarter,bow_closeup}.png",
+    "course_artifact": "python3 studio.py preview bow -> build/bow/preview/output/bow/model.blend; after baking BEVEL/SUBSURF/MIRROR/SOLIDIFY and join: 1,854 v / 1,846 f, quad_ratio 1.0, nonmanifold 0, boundary 0, degenerate 0",
+    "fit": "uniform scale 0.0438 to VRM tie width 0.1303 m; placed bbox x -0.0654..0.0648, z 1.2444..1.3298; 1 manual fit step",
+    "replace": "deleted 214 VRM Accessory_Tie polys from Body; added MS_Bow skinned 100% to J_Bip_C_UpperChest (same bone as VRM tie)",
+    "checks": "cross-object BVH pairs bow-vs-Body 172 (rest, bow back touches vest); under UpperChest +15deg: all bow vertices move (max 37.2 mm), edge stretch 0.99983..1.00012, cross pairs stay 172",
+    "timing_s": "8.3 total (bow preview build ~25 s extra once); 0 USD",
+    "engine_gap": "engine/command_catalog.py: 0 import/export/open/save verbs out of 68 -> external VRM cannot enter a Motion Studio course session; no parametric binding of course bow to a host body"
+   },
+   "offline_install": "是（课程产物与 VRM 均本地）",
+   "headless_automatable": "部分（workbench 脚本全自动；engine 内不可导入外部 VRM，拟合参数仍需 1 步手工设定）",
+   "verdict": "backlog",
+   "reasons": [
+    "已做最小验证：Motion Studio bow 课程产物可以替换 VRM 角色的蝴蝶结并随胸骨刚性运动（完整 8.3 s、0 成本）。",
+    "但引擎无导入动词、课程部件无参数化绑定：袜/靴替换仍需先按材质槽拆分 Body 并人工拟合，故列为 P1 待做而不是可直接推进。"
+   ],
+   "unknowns": [
+    "袜 / 靴替换未做（VRM 袜/鞋在 Body 网格内，需先按材质槽拆分对象并重新绑定）",
+    "自动拟合与参数化绑定的方案未定"
+   ]
   }
+ },
+ "decisions": {
+  "enter_actual_run": [
+   "R2a",
+   "R4"
+  ],
+  "deferred_env": [
+   "R2b"
+  ],
+  "defer_manual_confirm": [
+   "R1"
+  ],
+  "reject": [
+   "R3"
+  ],
+  "backlog": [
+   "R4a",
+   "R5"
+  ],
+  "rationale": "R2a（CC0 二次元 VRM 直接导入）取代旧的 R2 部分子路线成为当前环境 P0 并已在 round4 实跑出可编辑 JK 少女；R4（MPFB）仍是离线四边面人体基座；R2b 需要 Windows/macOS 桌面，记为 deferred_env；R1 待用户确认 Epic EULA；R3 无许可证且依赖付费云 API/Houdini，淘汰；R4a 与 R5 是 P1 待做。"
+ }
 }

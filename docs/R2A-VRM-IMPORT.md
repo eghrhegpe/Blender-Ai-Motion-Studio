@@ -1,0 +1,128 @@
+# R2a：CC0 二次元 VRM 离线导入与 JK 少女组装实验
+
+> 状态：实验记录（2026-12-23）。对应路线 **R2a**（现成 CC0 二次元 VRM 直接导入 Blender，不装 VRoid、不跑 lochara 生成模块），本轮由 Linux CPU 云主机无头完成。
+>
+> 证据：`workbench/r-experiments/screening.json`（R2a 条）、`build/round4/r2a-cc0-jk-girl.json`（`r-acceptance/v1`，ignored）、`build/round4/r5-bow-transfer.json`（R5 最小验证，ignored）。脚本：`workbench/r-experiments/run_r2a_vrm.py`、`workbench/r-experiments/run_r5_bow_transfer.py`。
+
+## 1. 结论先行
+
+- **技术验收：部分通过（可交付）**。`build/round4/jk-girl-cc0.blend`（18,313,190 B）可打开、可改网格/骨/形态键，重开验证通过（Armature + Body + Face + Hair001，99 骨）；GLB 导出 13,355,712 B；Workbench 多视角渲染 5 张。权重全部 ≤4 影响、归一化、无未加权顶点。
+- **创作验收：待人工评价**。渲染里是一个完整的二次元 JK 少女（双马尾 + 猫耳、五官、衬衫 + 背心、橙色领结、百褶裙、过膝袜、乐福鞋）；按第 5 节清单做人工 1–5 档打分，本轮不建自动审美评分。
+- **两条硬缺口**：① 鞋是乐福鞋不是短靴；② 袜/鞋/裙/上衣/蝴蝶结都在同一个多材质 `Body` 网格里（不是独立对象），因此三层动态穿模（人体–袜 / 袜–靴 / 靴自交）前提不成立、未测。
+- **R5 最小验证已顺手做完**：Motion Studio `bow` 课程产物替换了角色的蝴蝶结（删 214 面、装 1,846 面四边面蝴蝶结、绑 `J_Bip_C_UpperChest`、随胸骨刚性运动），详见第 7 节。
+- **耗时/成本**：R2a 全流程 36.4 s、0 人工干预、0 API 成本；R5 8.3 s。
+
+## 2. 环境与版本
+
+| 项 | 值 |
+| --- | --- |
+| 机器 | Linux x64 云主机，无 GPU（`nvidia-smi` 不存在） |
+| Blender | 5.2.5 LTS（build 2026-11-24，`/home/user/bin/blender`） |
+| VRM add-on | `vrm` 4.10.7，来自 extensions.blender.org，zip sha256 `7ff779e615dba3d67ca1f095d4011f4c9af3653f2c1ea9224cda25fc835e90ff`，Blender 4.2.0–5.4.0，SPDX MIT + GPL-3.0-or-later |
+| 角色底模 | `Base_Female.vrm`（zip sha256 `bf2717cff70b40a278df56e137dbb699c6499551096fa4c005e9aeca1de68eb3`，VRM sha256 `1995f174f6c8f2211f3c56c9e5fe4f9daf27ee5e648f129479582a259238149b`，16,323,872 B） |
+| 头发供体 | `HairSample_Female.vrm`（zip sha256 `e00fc6618d37e03c501025a34fe599a0f0c9a3d2260415c26b194197def5bbe4`，VRM sha256 `d9ef39f04e54b3684d31a8db47efe4c2537b80f1bc15dedce3ae3d1d2acebda2`，17,954,972 B） |
+| 来源 | OpenGameArt 镜像 `https://opengameart.org/content/vroid-studio-cc0-models`（`base_female.zip`、`hairsample_female.zip`）；pixiv VRoid FAQ `https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use` |
+| 许可证 | **CC0 1.0**：两文件 VRM meta `licenseName=CC0`、`allowedUserName=Everyone`、可商用/可改/可再分发；VRoid FAQ 的 CC0 列表含 Base models 与 HairSample_Female；OpenGameArt 页面 License 字段 CC0。无账号、无 EULA、无闭源客户端 |
+| 本地缓存 | `/home/user/sockboots-data/r-screen/vrm/{base_female,hairsample_female}/`、`/home/user/sockboots-data/r-screen/dl/vrm-4.10.7.zip` |
+
+## 3. 复现命令
+
+```bash
+cd /home/user/motion-studio-sockboots
+
+# 0) 一次性：离线安装 VRM add-on（不要在脚本里调用 --factory-startup / read_factory_settings，否则扩展不加载）
+/home/user/bin/blender --command extension install-file -r user_default -e \
+  /home/user/sockboots-data/r-screen/dl/vrm-4.10.7.zip
+
+# 1) R2a：导入 Base_Female + HairSample_Female → 移植头发 → 体检 → 渲染
+/home/user/bin/blender -b -P workbench/r-experiments/run_r2a_vrm.py -- \
+  --bf-vrm /home/user/sockboots-data/r-screen/vrm/base_female/Base_Female.vrm \
+  --hf-vrm /home/user/sockboots-data/r-screen/vrm/hairsample_female/HairSample_Female.vrm \
+  --out build/round4/r2a-cc0-jk-girl.json --workdir build/round4
+
+# 2) R5：构建 bow 课程产物并替换蝴蝶结
+python3 studio.py preview bow
+/home/user/bin/blender -b -P workbench/r-experiments/run_r5_bow_transfer.py -- \
+  --base build/round4/jk-girl-cc0.blend --bow build/bow/preview/output/bow/model.blend \
+  --blend-out build/round4/r5-jk-girl-ms-bow.blend \
+  --json-out build/round4/r5-bow-transfer.json --render-dir build/round4/renders
+
+# 3) 校验
+python3 tools/r_screen.py --screening workbench/r-experiments/screening.json \
+  --acceptance workbench/r-experiments/acceptance_template.json \
+  --acceptance build/round4/r2a-cc0-jk-girl.json --check-local
+```
+
+产出（均在 ignored 的 `build/round4/`）：`jk-girl-cc0.blend`、`jk-girl-cc0.glb`、`renders/jk-girl_{front,right,back,left,face}.png`、`r2a-cc0-jk-girl.json`、`r5-jk-girl-ms-bow.blend`、`r5-bow-transfer.json`、`renders/r5-ms-bow_{front,right,threequarter,bow_closeup}.png`。
+
+## 4. 技术验收表（R2a vs R0 / R4）
+
+| 指标 | R2a（本实验） | R0（自研基线） | R4（MPFB） |
+| --- | --- | --- | --- |
+| 可编辑网格 | 是：`.blend` 重开 OK（Body/Face/Hair001 + Armature），GLB 13.4 MB | 是（课程 JSON 重放） | 是（`.blend`/`.glb`/`.obj`） |
+| 顶点 / 面 | 19,654 / 26,794 | 648 / 603 | 19,158 / 18,486 |
+| 四边占比 | **0.0**（全三角） | 0.9818 | **1.0** |
+| 非流形 / 退化 | 0 / 36（Hair001） | 0 / 0 | 0 / 0 |
+| 自交（BVH 对数） | Body 1307 + Face 1155 + Hair 22111 = 24,573（设计性分层） | 0 | 32（眼球/睫毛区） |
+| UV | Body 182 岛 / 重叠 0.952 / 翻面 0.024 / stretch_p95 2.76 / 2K 密度 1995.9；Face 35 岛 / 重叠 0.963；Hair 264 岛 / 重叠 1.0 / stretch_p95 4.10 | 无 UV（仅 smart-project 对照） | 444 岛 / 重叠 0 / 翻面 0 / stretch_p95 11.99 / 2K 1062.7 |
+| 骨数 | 99（83 基础 + 16 `HairJoint` 发骨；裙 12 根 `J_Sec_*Skirt` 骨） | 104（Anny） | 137 |
+| 未加权顶点 | 0 | —（以 C 路报告为准） | 0 |
+| 最大影响 / >4 占比 | 4 / **0.0%** | — | 8 / 20.54% |
+| 权重和 | 1.0（Body 平均 2.442、Hair 平均 1.296、Face 1） | — | 0.9998–1.0 |
+| 形态键 / 表情 | Face 56 个表情形态键 | 0 | 11（体型） |
+| 姿态测试 | 髋 25° max 2.0818 / p99 1.0816；膝 −45° 1.8702 / 1.0039；踝 15° 1.1971 / 1.0032；组合 2.0818 / 1.1263 | 逐姿态见 C 路报告 | 髋 1.754 / 膝 1.505 / 踝 1.224 / 组合 1.754 |
+| 三层动态穿模 | **未测**：袜/鞋/裙/上衣/蝴蝶结是 `Body` 材质槽，无独立袜/靴对象 | 有（D 路 worst_table） | 未测（无服饰） |
+| 耗时 | 36.4 s（导入 10.9+12.5、导出 1.8、探针 2.4、渲染 7.0、重开 0.9） | B 130.76 s / D 111.5 s | 5.35 s |
+| 人工干预 / API 成本 | 0 次 / 0 USD | 0 / 0 | 0 / 0 |
+| 生成后可修改性 | 可改网格/材质槽/骨/形态键；无参数化“重生成某部件” | 课程步进可重放 | 可改网格/骨/形态键 |
+| 许可证 | CC0 1.0 | 仓库 MIT + Anny Apache/CC0 | 代码 GPLv3 / 资产 CC0 |
+
+组装事实：头骨高差 −0.03432 m（两资产头部形状一致、身高不同），16 根 `HairJoint` 骨随头发迁入，`Body` 中 394 个原 `HairBack` 面被删除以免露出底发；骨 83→99。
+
+`Body` 材质槽分布：Body_SKIN 7,732 面（z 0.016–1.595）、Tops 2,066 面（z 0.890–1.369）、Accessory_Tie 214 面（z 1.244–1.319）、Bottoms 700 面（z 0.722–1.051，含裙与袜）、Shoes 540 面（z −0.0002–0.090）。**没有独立袜/靴对象**是三层穿模的第一缺口。
+
+## 5. 创作验收记录（待人工打分）
+
+多视角 Workbench 渲染（`build/round4/renders/`，720×1080 或 900×900，STUDIO 光 / TEXTURE 色）：
+
+| 视角 | 文件 | 观察 |
+| --- | --- | --- |
+| front | `jk-girl_front.png` | 双马尾 + 猫耳、白衬衫短袖 + 藏青背心 + 橙色蝴蝶结、藏青百褶裙、黑色过膝袜、黑色乐福鞋；T-pose |
+| right | `jk-girl_right.png` | 侧面发片贴合头部，裙摆与袜筒轮廓干净，鞋跟低 |
+| back | `jk-girl_back.png` | 后脑发片完整，无底发外露；背心/裙/袜背面连续 |
+| left | `jk-girl_left.png` | 与右侧对称 |
+| face | `jk-girl_face.png` | 刘海/侧发/猫耳清晰，领结层次正常；**眼睛虹膜/高光在 Workbench 下显示灰白**（Workbench 不支持 MToon 透明/遮罩混合，贴图与几何本身完好） |
+
+人工评价档（1–5，待用户填）：二次元风格 __；辨识度 __；脸型/眼睛/发型还原 __；上衣轮廓 __；百褶裙轮廓 __；长袜 __；短靴（缺，乐福鞋）__；多视角一致性 __。
+
+## 6. 人工干预与成本台账
+
+| 步骤 | 人工操作 | 耗时 |
+| --- | --- | --- |
+| 找资产并核对许可 | 人工选源（OpenGameArt 镜像 + VRoid FAQ + VRM meta 三处一致） | 一次性，不计入自动流程 |
+| 下载 zip / add-on zip | 无（脚本 curl） | 一次性 |
+| 导入、移植头发、探针、渲染、保存 | **0 次人工干预** | 36.4 s |
+| R5 蝴蝶结拟合 | 1 个手工设定参数（统一缩放 + 平移，由 bbox 算术给出） | 8.3 s（+ ~25 s 构建 bow 预览） |
+| API 成本 | 0 USD | — |
+
+## 7. 失败与限制
+
+1. **鞋不是短靴**：当前是乐福鞋；目标任务的短靴需另找资产或自建。
+2. **服饰不独立**：袜/鞋/裙/上衣/蝴蝶结都是 `Body` 的材质槽，三层穿模无法直接测；需按材质槽拆成独立对象并重新绑定权重。
+3. **全三角网格 + VRoid 镜像/共享 UV**：UV 重叠比 0.95–1.0、翻面 2.4%、stretch_p95 2.76–4.10；对烘焙/重拓扑不友好（卡通渲染本身没问题）。
+4. **自交数大是设计性的**：衣服盖在内层身体上、眼睛各层叠在脸上、发片相互重叠；不是破面，但精确穿模口径下会全部计数。
+5. **无行走动画**：只有骨骼与姿态测试，没有 12 帧行走；核心验收任务第 7 项未做。
+6. **头发物理只有骨与权重**：16 根 `HairJoint` 已迁入并带权重，未配 Blender 弹簧/物理约束。
+7. **Workbench 下眼睛灰白**：MToon 混合模式不被 Workbench 支持，需要 EEVEE 或渲染器才能看到正常眼睛；非资产缺陷。
+8. **资产为 VRoid 0.14 早期导出**：无 `.vroid` 工程，不可用现代 VRoid 重新参数化编辑。
+9. **R5 仅做了蝴蝶结**：袜/靴替换未做（先要拆 Body）；课程产物无纹理、无 UV 展开；绑定是 100% 刚性权重，不适合布料。
+
+## 8. 下一步与停止判断
+
+对照路线图第 7 节：R2a 未触发任何项目级停做条件（许可证 CC0、可交付物真实存在、非重复实现、36 s 成本低），**继续作为 P0**。
+
+下一步（按核心验收任务优先级）：
+1. 按材质槽拆分 `Body` → 人体 / 上衣 / 裙 / 袜 / 鞋 五个独立对象并继承权重（解锁三层穿模与第 5、6 项核心验收任务）。
+2. 制作/替换短靴（复用 R0 boot 课程或 B 路鞋楦经验），补齐「短靴」。
+3. 加 12 帧行走动画（复用 D 路行走角表），跑三层穿模最坏帧 + 多视角渲染。
+4. 创作验收：请用户按第 5 节给 1–5 档评分并决定是否保留猫耳、眼睛是否需换 EEVEE 出图。

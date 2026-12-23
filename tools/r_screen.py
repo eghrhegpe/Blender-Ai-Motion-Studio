@@ -27,24 +27,29 @@ import subprocess
 import sys
 from pathlib import Path
 
-SCHEMA_SCREENING = "r-screening/v1"
+SCHEMA_SCREENING = "r-screening/v2"
 SCHEMA_ACCEPTANCE = "r-acceptance/v1"
 SCREENING_PATH = Path("workbench/r-experiments/screening.json")
 TEMPLATE_PATH = Path("workbench/r-experiments/acceptance_template.json")
 
-ROUTES = ("R1", "R2", "R3", "R4")
-VERDICTS = (
-    "enter_actual_run",
-    "defer_manual_confirm",
-    "defer_partial_subroute",
-    "reject",
-)
-DECISION_KEYS = {
-    "enter_actual_run": "enter_actual_run",
-    "defer_manual_confirm": "defer_manual_confirm",
-    "defer_partial_subroute": "defer_partial_subroute",
-    "reject": "reject",
+# Screening route ids (R0 is the in-house baseline and is not a candidate, so
+# it is not screened here; docs/ROADMAP-R-EXPERIMENTS.md must still cover R0-R5).
+ROUTES = ("R1", "R2a", "R2b", "R3", "R4", "R4a", "R5")
+# verdict -> allowed `status` values.  A route's verdict and status must agree.
+VERDICT_STATUSES = {
+    "enter_actual_run": ("measured",),
+    "deferred_env": ("deferred",),
+    "defer_manual_confirm": ("deferred",),
+    "defer_partial_subroute": ("deferred",),
+    "reject": ("rejected",),
+    "backlog": ("planned",),
 }
+STATUS_VERDICTS = {}
+for _v, _ss in VERDICT_STATUSES.items():
+    for _s in _ss:
+        STATUS_VERDICTS.setdefault(_s, set()).add(_v)
+VERDICTS = tuple(VERDICT_STATUSES)
+DECISION_KEYS = tuple(VERDICT_STATUSES)
 ACCEPTANCE_TOP_KEYS = (
     "schema", "route", "route_name", "tool", "character", "outputs",
     "topology", "uv", "skin_weights", "pose_test",
@@ -52,6 +57,7 @@ ACCEPTANCE_TOP_KEYS = (
     "post_gen_editability", "limitations",
 )
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
 # ---------------------------------------------------------------------------
@@ -61,8 +67,56 @@ def _nonempty_str(v):
     return isinstance(v, str) and bool(v.strip())
 
 
+def _check_commit(where, value, errs):
+    if not (isinstance(value, str) and HEX40.match(value)):
+        errs.append(f"{where} must be a 40-hex commit sha, got {value!r}")
+
+
+def _check_existence(where, ex, errs):
+    if not isinstance(ex, dict):
+        errs.append(f"{where}.existence must be an object")
+        return
+    if not isinstance(ex.get("verified"), bool):
+        errs.append(f"{where}.existence.verified must be bool")
+        return
+    if not ex["verified"]:
+        return
+    repo_urls, commits = [], []
+    if _nonempty_str(ex.get("repo_url")):
+        repo_urls.append("repo_url")
+        commits.append(("repo_url", ex.get("commit_checked")))
+    assets = ex.get("assets")
+    if isinstance(assets, dict):
+        for name, a in assets.items():
+            if isinstance(a, dict):
+                sha = a.get("vrm_sha256") or a.get("zip_sha256") or a.get("sha256")
+                if "vrm_sha256" in a and not (isinstance(a["vrm_sha256"], str) and HEX64.match(a["vrm_sha256"])):
+                    errs.append(f"{where}.existence.assets.{name}.vrm_sha256 must be a 64-hex sha256")
+    elif "assets" in ex:
+        errs.append(f"{where}.existence.assets must be an object")
+    comps = ex.get("components")
+    if isinstance(comps, dict):
+        for name, c in comps.items():
+            if isinstance(c, dict) and _nonempty_str(c.get("repo_url")):
+                repo_urls.append(f"components.{name}")
+                commits.append((f"components.{name}", c.get("commit_checked")))
+    elif "components" in ex:
+        errs.append(f"{where}.existence.components must be an object")
+    if not (repo_urls or isinstance(assets, dict) and assets or isinstance(comps, dict) and comps):
+        errs.append(f"{where}.existence: verified route needs repo_url, components or assets")
+    for label, commit in commits:
+        _check_commit(f"{where}.existence.{label}.commit_checked" if label != "repo_url"
+                      else f"{where}.existence.commit_checked", commit, errs)
+
+
 def validate_screening(doc):
-    """Return a list of human-readable error strings (empty == valid)."""
+    """Return a list of human-readable error strings (empty == valid).
+
+    Only structural invariants are checked here - never a frozen decision list.
+    Routes may change verdict as evidence arrives; what must hold is that every
+    route carries its evidence fields and that verdict, status and the
+    ``decisions`` buckets agree with each other.
+    """
     errs = []
     if not isinstance(doc, dict):
         return ["screening: top level must be an object"]
@@ -91,47 +145,31 @@ def validate_screening(doc):
         if not isinstance(r, dict):
             errs.append(f"{where} must be an object")
             continue
-        if not _nonempty_str(r.get("name")):
-            errs.append(f"{where}.name missing")
-        ex = r.get("existence")
-        if not isinstance(ex, dict):
-            errs.append(f"{where}.existence must be an object")
-        else:
-            if not isinstance(ex.get("verified"), bool):
-                errs.append(f"{where}.existence.verified must be bool")
-            if ex.get("verified"):
-                has_repo = _nonempty_str(ex.get("repo_url"))
-                has_components = isinstance(ex.get("components"), dict) and ex["components"]
-                if not (has_repo or has_components):
-                    errs.append(f"{where}.existence: verified route needs repo_url or components")
-                commits = []
-                if "commit_checked" in ex:
-                    commits.append(ex.get("commit_checked"))
-                if isinstance(ex.get("components"), dict):
-                    commits += [c.get("commit_checked") for c in ex["components"].values()
-                                if isinstance(c, dict) and c.get("commit_checked")]
-                if not commits:
-                    errs.append(f"{where}.existence.commit_checked (or components.*.commit_checked) missing")
-                for commit in commits:
-                    if not (isinstance(commit, str) and HEX40.match(commit)):
-                        errs.append(f"{where}.existence.commit_checked must be a 40-hex commit sha, got {commit!r}")
+        for key in ("name", "offline_install", "headless_automatable"):
+            if not _nonempty_str(r.get(key)):
+                errs.append(f"{where}.{key} must be a non-empty string")
+        if "priority" in r and r["priority"] is not None and not _nonempty_str(r["priority"]):
+            errs.append(f"{where}.priority must be a non-empty string or null")
+        status = r.get("status")
+        if status not in STATUS_VERDICTS:
+            errs.append(f"{where}.status {status!r} not in {tuple(STATUS_VERDICTS)}")
+        verdict = r.get("verdict")
+        if verdict not in VERDICTS:
+            errs.append(f"{where}.verdict {verdict!r} not in {VERDICTS}")
+        elif status in STATUS_VERDICTS and verdict not in STATUS_VERDICTS[status]:
+            errs.append(f"{where}: verdict {verdict!r} inconsistent with status {status!r}")
+        _check_existence(where, r.get("existence"), errs)
         lic = r.get("license")
         if not isinstance(lic, dict):
             errs.append(f"{where}.license must be an object")
         else:
             if "open_source" not in lic:
                 errs.append(f"{where}.license.open_source missing")
-            if "code_spdx" not in lic:
+            if "code_spdx" not in lic and "assets_spdx" not in lic:
                 errs.append(f"{where}.license.code_spdx missing (null allowed when unknown)")
         for key in ("local_requirements", "local_evidence"):
             if not isinstance(r.get(key), dict) or not r[key]:
-                errs.append(f"{where}.{key} must be a non-empty object")
-        for key in ("offline_install", "headless_automatable"):
-            if not _nonempty_str(r.get(key)):
-                errs.append(f"{where}.{key} must be a non-empty string")
-        verdict = r.get("verdict")
-        if verdict not in VERDICTS:
-            errs.append(f"{where}.verdict {verdict!r} not in {VERDICTS}")
+                errs.append(f"{where}.{key} must be a non-empty object (evidence required for every route)")
         reasons = r.get("reasons")
         if not (isinstance(reasons, list) and reasons and all(_nonempty_str(x) for x in reasons)):
             errs.append(f"{where}.reasons must be a non-empty list of strings")
@@ -143,22 +181,25 @@ def validate_screening(doc):
         errs.append("screening: decisions must be an object")
     else:
         for k in DECISION_KEYS:
-            if not isinstance(dec.get(k), list):
+            if k in dec and not isinstance(dec.get(k), list):
                 errs.append(f"screening: decisions.{k} must be a list")
-        for rid in ROUTES:
-            if rid not in routes:
-                continue
-            verdict = routes[rid].get("verdict")
-            bucket = DECISION_KEYS.get(verdict)
-            if bucket and isinstance(dec.get(bucket), list) and rid not in dec[bucket]:
-                errs.append(f"screening: route {rid} has verdict {verdict} but is not in decisions.{bucket}")
-        seen = []
+        for k in dec:
+            if k != "rationale" and k not in DECISION_KEYS:
+                errs.append(f"screening: unknown decisions bucket {k!r}")
+        listed = []
         for k in DECISION_KEYS:
-            if isinstance(dec.get(k), list):
-                seen.extend(dec[k])
-        for rid in set(seen):
-            if seen.count(rid) > 1:
+            for rid in dec.get(k, []) if isinstance(dec.get(k), list) else []:
+                listed.append(rid)
+                if rid not in routes:
+                    errs.append(f"screening: decisions.{k} lists unknown route {rid!r}")
+                elif routes[rid].get("verdict") != k:
+                    errs.append(f"screening: decisions.{k} lists {rid} but its verdict is {routes[rid].get('verdict')!r}")
+        for rid in set(listed):
+            if listed.count(rid) > 1:
                 errs.append(f"screening: route {rid} listed in more than one decision bucket")
+        for rid in ROUTES:
+            if rid in routes and routes[rid].get("verdict") in VERDICTS and rid not in listed:
+                errs.append(f"screening: route {rid} (verdict {routes[rid]['verdict']!r}) missing from decisions")
     return errs
 
 

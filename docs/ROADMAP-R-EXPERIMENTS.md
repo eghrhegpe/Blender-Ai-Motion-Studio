@@ -1,16 +1,18 @@
 # R 系列：方向性收敛与外部能力替代实验路线图
 
-> 状态：实验记录（2026-12-23）。本文是 R 系列（外部角色生成能力替代实验）的路线图、筛选结论与统一验收口径，不含 engine/ 业务改动。
+> 状态：实验记录与路线图（2026-12-23 修订版，含 R0 基线对照与 round4 R2a/R5 结果）。本文是 R 系列（外部角色生成能力替代实验）的路线图、筛选结论、双轨验收口径与治理上限，不含 engine/ 业务改动。
 >
-> 证据：`workbench/r-experiments/screening.json`（源码/许可证筛选）、`workbench/r-experiments/acceptance_template.json`（统一验收 JSON 模板）、`tools/r_screen.py`（纯标准库校验器）。实跑产物在 ignored 的 `build/round3/`（`r0-baseline.json`、`r4-mpfb-mvp.json`、`r4-mpfb/`）。
+> 证据：`workbench/r-experiments/screening.json`（r-screening/v2 源码/许可证筛选）、`workbench/r-experiments/acceptance_template.json`（r-acceptance/v1 模板）、`tools/r_screen.py`（纯标准库校验器）。实跑产物在 ignored 的 `build/round3/`（`r0-baseline.json`、`r4-mpfb-mvp.json`）与 `build/round4/`（`r2a-cc0-jk-girl.json`、`jk-girl-cc0.blend`、`r5-bow-transfer.json`）。R2a 详细报告见 [R2A-VRM-IMPORT.md](R2A-VRM-IMPORT.md)。
 
 ## 0. 一页结论
 
-- **R1–R4 的筛选是真做了的**：4 个候选仓库全部 `git clone --depth 1` 到 `/home/user/sockboots-data/r-screen/repos/` 并逐项核对 `LICENSE`/`README`/commit；本机（Linux 云主机，无 GPU，Blender 5.2.5 LTS，Node 22.24，Python 3.12.11）能装能跑的当场跑。
-- **只有 R4（MPFB 2.0.18 + Blender 5.2.5 原生）同时满足「离线安装 + 无头自动化 + 许可证清晰 + 本机跑出结果」**，进入实际运行：0 人工干预、0 API 成本，默认人体 0.78 s 生成+绑定、整脚本 5.35 s，得到 19,158 v / 18,486 全四边面 + 137 骨绑定 + GLB/OBJ。
-- **R1 留待人工确认**（代码 MIT 且 Linux 能跑 334/334 公开测试，但角色数据需接受 Epic Unreal Engine EULA，自动化靠浏览器+MCP）；**R2 只保留降级子路线**（VRoid Studio 无 Linux 版且需 GUI；lochara 可在本机跑 build/check/export，但生成步骤需 Apple Silicon/NVIDIA）；**R3 直接淘汰**（无 LICENSE，且是依赖付费 Tripo 云 API + Houdini 的 agent 流程，不是软件）。
-- **R4 离 R 系列目标角色仍有明确缺口**：默认体是写实成人而非二次元 JK 少女，无头发/五官/上衣/百褶裙/袜/靴资产，因此 R4 当前只证明「生成 + 绑定 + 导出 + 体检」管线可行，不能宣布任务完成。
-- **R2 降级子路线已按用户 B 优先授权实跑**（2026-12-23，详见 `docs/R2-VROID-CC0-EDITABILITY.md`）：CC0 VRoid `AvatarSample_E.vrm` → lochara 0.1 build/check → Blender 5.2.5 + VRM Add-on 4.10.5；0 GPU / 0 API / 0 人工，`new+build+Cycles 四视图` 23.1 s，GLB 0.56 MB / 18,271 v / 26,007 tris / 156 骨 / 16 材质；源 VRM 41 形态键 + 31 spring / 76 joint / 28 collider，5/5 局部编辑（发色、服色、删眉、表情、腿姿）导出回读持久。缺口：无 VRoid Studio GUI 设计步骤、非定制 JK、GLB 纯三角面（quad_ratio 0）、45,506 求值自交、UV 图集复用、无 12 帧行走/三层穿模。
+- **验收改为双轨**：技术验收（拓扑/UV/权重/动态穿模/骨骼表情/可编辑/导出重开，落在 `r-acceptance/v1` JSON）+ 创作验收（二次元风格、辨识度、脸型眼睛发型还原、服饰轮廓还原、多视角视觉一致性，用固定参考图 + 多视角渲染 + 人工评价，**不建自动审美评分系统**）。不再说“只看 JSON、不看截图好不好看”。
+- **round4 已真正产出可交付的二次元角色（R2a）**：两件 CC0 资产（VRoid `Base_Female.vrm` + `HairSample_Female.vrm` 的头发）经 VRM add-on 4.10.7 离线导入、移植发型、合成单一可编辑 JK 少女：`build/round4/jk-girl-cc0.blend`（18.3 MB）+ `.glb`（13.4 MB）+ 5 张多视角 Workbench 渲染 + `r-acceptance/v1` 体检 JSON；全流程 36.4 s、0 人工干预、0 API 成本。
+- **R5 最小验证已跑通**：Motion Studio `bow` 课程产物（78 步）替换了 VRM 角色自带的蝴蝶结（删 214 面），统一缩放到 0.0438 倍、绑定到同一根 `J_Bip_C_UpperChest` 骨，胸骨转 15° 时全体随动（最大位移 37.2 mm、边长比 0.99983–1.00012）。
+- **路线重排**：R2a（现成 CC0 二次元 VRM 直接导入）= 当前环境 P0 且已实测；R2b（Windows/macOS 上 VRoid 原生制作与 AI/GUI 自动化）= deferred_env（P0，换机器再做）；R4a（MPFB 社区资产上限）= P1；R5（外部角色 + Motion Studio 知识）= P1；R1 待人工确认 EULA；R3 淘汰；R4 保留为离线四边面人体基座。
+- **上游并行线（fa3e6d1）已跑 R2 降级子路线**：CC0 VRoid `AvatarSample_E.vrm` → lochara 0.1 build/check → Blender 5.2.5 + VRM Add-on；0 GPU / 0 API / 0 人工，23.1 s 出角色 GLB（18,271 v / 26,007 tris / 156 骨 / 16 材质 / 41 源形态键 / 31 spring），源 VRM 5/5 局部编辑往返持久；详见 [R2-VROID-CC0-EDITABILITY.md](R2-VROID-CC0-EDITABILITY.md)。缺口：GLB 纯三角面（quad_ratio 0）、45,506 自交、UV 图集复用；该样本内嵌 meta 为 `licenseName=Other`（OpenGameArt 页标 CC0），再分发前需按页面与文件双重复核。它归入 R2b 的降级子路线，与本轮 R2a（直接导入 + 发型移植）互补。
+- **R2a 的两个硬缺口**：鞋是乐福鞋不是短靴；袜/鞋/裙/上衣/蝴蝶结都在同一个多材质 `Body` 网格里（没有独立袜/靴对象），三层动态穿模前提不成立。
+- **互补而非竞争**：MPFB 是人体解剖/拓扑基准（四边面、137 骨、无头 5 s）；VRoid 代表二次元创作效率（现成角色、表情、发骨）；Anny 是独立人体参考（104 骨、Apache/CC0，仅参考不入库）。三者关系是互补，不互相替代。
 
 ## 1. 四条路线处置决议与冻结清单（a）
 
@@ -27,13 +29,15 @@
 
 ## 2. 职责边界表（b）
 
-| 能力 | 复用（直接拿来） | 竞争性实验（外部路线 vs 自研，用同一 JSON 打分） | 保留自研（不外移） |
+| 能力 | 复用（直接拿来） | 竞争性实验（外部路线 vs 自研，双轨验收） | 保留自研（不外移） |
 | --- | --- | --- | --- |
-| 人体基座 | — | R4 MPFB / R1 Humanoit / R2 VRoid 底座 | Anny 仅作参考数据（不入库） |
-| 头发/五官/上衣/百褶裙 | — | R1–R4 各自的资产或参数化能力 | 课程式部件建模（仅袜/靴已有） |
-| 骨骼与行走 | Blender 原生 armature + 现有行走帧表 | R4 standard rig vs R0 自研 104 骨 | 课程步进重放引擎、D 路行走角表 |
-| 拓扑/UV/权重/姿态体检 | C 路探针口径（`workbench/r-experiments/acceptance_probes.py` 与 round2 探针口径对齐） | 各路线用同一 `r-acceptance/v1` 打分 | 探针本身、精确穿模谓词、负控 |
-| 三层动态穿模（人体–袜 / 袜–靴 / 靴自交） | C 路/D 路 worst-table 口径 | 外部路线的动态穿模（若其产出有服饰） | 三角级精确相交与最坏帧统计 |
+| 二次元角色本体 | R2a CC0 VRM（头发/五官/上衣/裙/袜/鞋现成）；R2b VRoid 编辑器；R1 Humanoit | R2a vs R2b vs R1 vs R4a，按同一 JSON + 同一套渲染视角打分 | 课程式部件建模（袜/靴/裙/蝴蝶结课程） |
+| 人体基座 | R4 MPFB（四边面/解剖基准）；Anny（独立参考） | R4 / R4a vs MPFB 社区资产 | 课程重放引擎、D 路行走角表 |
+| 服饰部件（袜/靴/蝴蝶结/裙） | R2a 资产自带材质槽；R5 接入课程产物 | R5：Motion Studio 课程产物换上外部角色 | 课程步进重放引擎、精确穿模探针 |
+| 骨骼与行走 | Blender 原生 armature；VRM 发骨/裙骨；MPFB 137 骨 | 各路线骨数/权重/姿态拉伸同口径对比 | 课程步进重放、行走帧表 |
+| 拓扑/UV/权重/姿态体检 | C 路探针口径（`workbench/r-experiments/acceptance_probes.py`） | 各路线同一 `r-acceptance/v1` | 探针本身、精确穿模谓词、负控 |
+| 三层动态穿模 | C 路/D 路 worst-table 口径 | 外部角色（先决条件：独立袜/靴对象） | 三角级精确相交与最坏帧统计 |
+| 视觉验收 | 固定参考图 + 多视角 Workbench 渲染 + 人工评价 | 每条路线出同一组视角图，人工并排看 | 多视角渲染脚本（不做自动审美评分） |
 | 许可证与来源登记 | `LICENSE-SCOPE.md` 风格 | 每条路线逐项登记（代码/资产/导出物） | 本仓库的来源与授权登记义务 |
 | 外部调用封装 | — | — | 只允许 `workbench/r-experiments/` 下的脚本，不进 engine/ |
 
@@ -41,28 +45,55 @@
 
 ## 3. R 系列统一任务定义（c）
 
-**同一个任务，所有路线跑同一份**：生成一个**可编辑的二次元 JK 少女角色**——含头发、五官、上衣、百褶裙、长袜、短靴六类部件，并带一套**骨骼行走**动作（至少 12 帧、含髋/膝/踝屈伸）。
+**同一个任务，所有路线跑同一份**：产出一个**可编辑的二次元 JK 少女角色**——含头发、五官、上衣、百褶裙、长袜、短靴六类部件，并带一套**骨骼行走**动作（至少 12 帧、含髋/膝/踝屈伸）。
 
-| 编号 | 路线 | 形态 |
-| --- | --- | --- |
-| **R0** | Motion Studio 自研基线 | 现有课程产物（袜 59 步 + 靴 117 步 + 裙 85 步）+ Anny 真实人体 + E5-D 袜/靴筒 + D 路套装行走 |
-| **R1** | Humanoit | MIT 开源桌面编辑器（浏览器）+ MCP，本地角色数据需 Epic EULA |
-| **R2** | VRoid Studio + lochara | VRoid Studio 闭源 GUI 导出 VRM/GLB → lochara CLI build/check/export |
-| **R3** | CXP Character Forge | Claude Code/Codex 的 agent skill 流程（Tripo 云 API + Houdini + Blender/VRM） |
-| **R4** | MPFB + Blender 原生 | Blender 扩展 2.0.18，无头 `bpy.ops.mpfb.*` 生成人体/绑定，原生脚本导出 |
+| 编号 | 路线 | 优先级 | 状态 | 形态 |
+| --- | --- | --- | --- | --- |
+| **R0** | Motion Studio 自研基线 | 对照 | 已测（round2/3） | 课程产物（袜 59 步 + 靴 117 步 + 裙 85 步）+ Anny 真实人体 + E5-D 袜/靴筒 + D 路套装行走 |
+| **R1** | Humanoit | P1 | deferred（待确认 Epic EULA） | MIT 开源桌面编辑器（浏览器）+ MCP，角色数据来自 MetaHuman 衍生资产 |
+| **R2a** | 现成 CC0 二次元 VRM 直接导入 Blender | **P0** | **已测（round4）** | 不装 VRoid、不跑 lochara 生成模块；直接导入许可明确的 VRM，用 VRM add-on + Blender 原生编辑 |
+| **R2b** | Windows/macOS 上 VRoid Studio 原生制作与 AI/GUI 自动化 | **P0（换机器）** | deferred_env（降级子路线已跑，见 R2-VROID-CC0-EDITABILITY.md） | VRoid Studio 闭源 GUI 制作 → VRM/GLB → lochara CLI build/check/export / GUI 自动化；本机已用 `AvatarSample_E.vrm` 跑通 lochara build/check/export 与 VRM 编辑往返 |
+| **R3** | CXP Character Forge | — | 淘汰 | Claude Code/Codex 的 agent skill 流程（Tripo 云 API + Houdini + Blender/VRM） |
+| **R4** | MPFB + Blender 原生 | P1 | 已测（round3） | Blender 扩展 2.0.18，无头 `bpy.ops.mpfb.*` 生成四边面人体/绑定 |
+| **R4a** | MPFB 社区资产上限 | P1 | 待做 | MPFB 人体 + 社区发/衣/袜/靴资产，看能否接近二次元 JK 目标 |
+| **R5** | 外部角色 + Motion Studio 建模知识 | P1 | 最小验证已做（round4） | 在同一成熟二次元角色上替换/叠加课程产物（蝴蝶结/百褶裙/袜/靴），检验建模知识跨人体迁移 |
 
-统一评分只看第 4 节的 JSON，不看截图好不好看、不看代码行数、不看步数。
+**互补关系**：MPFB 回答「人体解剖与四边面拓扑能做到什么标准」；VRoid（R2a 的现成 VRM 与 R2b 的原生制作）回答「二次元角色创作效率与风格上限」；Anny 回答「独立于两者的真实人体比例/权重参考」。三者不是三选一的竞争对手，而是同一管线里可组合的三块：R2a 角色 + C 路穿模探针 + 课程部件（R5）已经实际组合过一次。
+
+### 3.1 双轨验收
+
+| 验收轨 | 内容 | 载体 | 判定方式 |
+| --- | --- | --- | --- |
+| **技术验收** | 可编辑网格、四边拓扑占比、非流形/退化/自交、UV 岛数/重叠/翻面/拉伸、骨权重与姿态测试、三层动态穿模（人体–袜 / 袜–靴 / 靴自交）、骨数与形态键/表情、导出重开、耗时、人工干预、API 成本、可修改性、许可证 | `r-acceptance/v1` JSON（第 4 节字段） | 数值对照 R0/R4 基线；硬门槛（可编辑、导出重开、许可证）缺一不可 |
+| **创作验收** | 二次元风格、辨识度、脸型/眼睛/发型还原、服饰轮廓还原（上衣/百褶裙/长袜/短靴）、多视角视觉一致性 | 固定参考图 + 每路线同一组多视角 Workbench 渲染（front/right/back/left + 近景） + 人工评价记录 | 人工并排看渲染与参考图，按 1–5 档逐项打分并写一句理由；**不建自动审美评分系统**，不把审美做成脚本分数 |
+
+两条轨都过才算「任务达成」；技术全绿但创作不达标 → 标为部分；创作像但技术有硬伤（无权重/不可编辑）→ 也只能标部分。
+
+### 3.2 核心验收任务
+
+真正的“可修改角色”不是看静态图，而是给已有角色连续做下面 8 件事（每步记录是否可做、用了什么操作、耗时）：
+
+| 序号 | 修改任务 | 验收点 | 当前状态（R2a 角色） |
+| --- | --- | --- | --- |
+| 1 | 刘海缩短 15% | 能选中刘海发片并沿长度方向可逆缩放/裁切 | 未执行；`Hair001` 是独立对象但未按刘海/侧发/后发分组，编辑模式可选，无参数 |
+| 2 | 左侧加一束头发 | 能复制/新建发束并绑定到 `HairJoint` 骨 | 未执行；需手工复制发片 + 权重 |
+| 3 | 裙子加长 5 cm | 裙摆能整体拉长且跟随裙骨/腿骨 | 未执行；裙在 `Body` 材质槽 `Bottoms` 内，可编辑模式可选但无参数 |
+| 4 | 蝴蝶结换不对称款 | 旧蝴蝶结可删除、新蝴蝶结可绑定并随胸骨运动 | 已最小验证（R5：删 214 面 + 装课程蝴蝶结 + UpperChest 绑定） |
+| 5 | 短袜换过膝袜 | 袜与鞋是独立对象/可单独替换 | 未通过：袜与鞋是 `Body` 材质槽，不是独立对象 |
+| 6 | 乐福鞋换短靴 | 鞋是独立对象/可单独替换 | 未通过：同第 5 项；且当前鞋为乐福鞋 |
+| 7 | 修改后播放行走 | 角色有可播放的行走动画（≥12 帧，髋/膝/踝） | 未做：R2a 角色没有动画，只有骨骼与姿态测试 |
+| 8 | 撤销一次修改 | 修改可回退（.blend 版本/编辑历史/参数化步骤） | 部分：Blender 原生 undo + 另存版本可回退；无参数化步骤历史 |
 
 ## 4. 统一验收 JSON 模板字段（d）
 
-模板文件：`workbench/r-experiments/acceptance_template.json`（`schema: r-acceptance/v1`），校验器 `tools/r_screen.py`。
+模板文件：`workbench/r-experiments/acceptance_template.json`（`schema: r-acceptance/v1`），校验器 `tools/r_screen.py`。JSON 只承载**技术验收**；创作验收走第 3.1 节的渲染 + 人工评价。
 
 | 顶层字段 | 含义 |
 | --- | --- |
 | `schema` / `route` / `route_name` / `generated_at_utc` | 版本、路线编号、工具与版本、生成时间 |
 | `tool` | 工具、是否离线、`api_cost_usd`（美元）、`man_interventions`（人工干预次数） |
 | `character` | 原型、与目标匹配度（`target_match`）、形态键等角色属性 |
-| `outputs` | `editable_mesh`（是否可编辑网格）、产物文件与字节数、GLB 回读结果 |
+| `outputs` | `editable_mesh`（是否可编辑网格）、产物文件与字节数、导出重开结果 |
 | `topology.base` | 顶点/面/四边/三角/N 边、`quad_ratio`（四边占比）、非流形边、边界边、退化面、孤立点 |
 | `topology.evaluated` | 修改器求值后的三角数与**自交对数**、包围盒 |
 | `uv` | `uv_layer`、岛数 `islands`、重叠面积比、翻面比例、拉伸 p95、2K 下密度 px/m（中位/p5/p95） |
@@ -74,115 +105,151 @@
 | `license` | 代码/资产/导出物许可证逐项登记，未知写 `null` |
 | `limitations` | 诚实列出未覆盖或失败项 |
 
-度量口径（与 C 路/D 路探针一致，不重新发明）：四边占比 = quads / faces（基础网格）；自交 = 修改器求值后三角面 BVH overlap 对数；UV 探针用 512 光栅估重叠、2048 目标分辨率估密度；姿态测试绕骨点头部世界轴旋转并只统计可见组（MPFB 的 `body` 组，隐藏 MASK 辅助点）；穿模最坏帧取逐帧精确三角谓词的最大值。
+度量口径（与 C 路/D 路探针一致，不重新发明）：四边占比 = quads / faces（基础网格）；自交 = 修改器求值后三角面 BVH overlap 对数；UV 探针用 512 光栅估重叠、2048 目标分辨率估密度；姿态测试绕骨点头部世界轴旋转；穿模最坏帧取逐帧精确三角谓词的最大值。多网格角色（R2a 的 Body/Face/Hair001）把各网格分别放在 `per_mesh` 嵌套键里，顶层聚合值可写 `null` 并在 `note` 说明——R2a 未暴露需要新增顶层 schema 的缺口，因此模板与 schema 保持 `r-acceptance/v1` 不变。
 
 ## 5. 源码与许可证筛选结果（真做，不纸面）
 
-完整字段与证据见 `workbench/r-experiments/screening.json`。摘要：
+完整字段与证据见 `workbench/r-experiments/screening.json`（schema `r-screening/v2`：旧 R2 拆成 R2a/R2b，新增 R4a、R5）。摘要：
 
-| 路线 | 仓库/来源（commit） | 许可证 | 本机可获取性 | 本机实跑 | 决议 |
+| 路线 | 仓库/来源 | 许可证 | 本机可获取性 | 本机实跑 | 决议 |
 | --- | --- | --- | --- | --- | --- |
-| **R1** Humanoit | `github.com/azakhary/humanoit` @ `ab8ca9cf` | MIT（代码/文档/Companion/3 张 Soft Porcelain 贴图）；models/artwork 排除 | Node ≥ 22.12 + 桌面 Chrome/Edge + Companion；`setup:local` 需联网 ~83 MB 并**接受 Epic Unreal Engine EULA**（未代签） | `npm ci` 成功；`npm run test:public` 334 pass / 0 fail / 9 skipped / 34.7 s | `defer_manual_confirm` |
-| **R2** VRoid Studio + lochara | VRoid 官网 v2.18.0；`github.com/ANonABento/lochara` @ `c0e1dd6d` | VRoid 闭源专有（可商用导出，禁止再分发软件/做生成器产品）；lochara MIT；CC0 样本 VRM 额外登记内嵌 `Other/Everyone/Allow` | VRoid 仅 Windows/macOS/iPadOS（无 Linux、需 GUI）；lochara CLI 可跑，生成依赖 Apple Silicon 或 NVIDIA；**降级子路线已用 CC0 样本在 Linux 无 GPU 跑通** | `lochara doctor`：Blender ok、npx ok；mflux 缺、AssetFurnace 未装、VRoid Studio 缺；降级实跑 0.954+13.896+8.268 s，5/5 编辑回读 | `defer_partial_subroute`（子路线实跑，见 R2 报告） |
-| **R3** CXP Character Forge | `github.com/CXP-2024/cxp-character-forge` @ `db9f7a23` | **无 LICENSE 文件**；THIRD_PARTY_NOTICES 写明上游 tripo.py 未声明许可 | Claude Code/Codex 的 agent skill 流程；需 Tripo 兼容代理+自有密钥（付费云 API）、Houdini Indie、Blender 5.2+mmd_tools、Node 22+VRM Add-on+Charakuru | 仅克隆（1.5 MB）；无离线可跑步骤，未消费 API 额度 | `reject` |
-| **R4** MPFB + Blender 原生 | `github.com/makehumancommunity/mpfb2` @ `30c159e4`；extensions.blender.org v2.0.18（zip 45,956,992 B，sha256 `c075b3e9…` 已核） | 代码 GPL-3.0-or-later；资产 CC0-1.0（导出物 CC0；第三方 pack 另计） | 离线 zip 安装到 Blender 用户扩展；`blender_version_min 4.2.0`，实测 5.2.5 可用；无 GUI/账号/GPU | 安装成功；`create_human` 0.498 s → 19,158 v / 18,486 四边面；`add_standard_rig` 0.281 s → 137 骨；GLB 1.059 s / 4.85 MB；探针总计 5.35 s | `enter_actual_run` |
+| **R1** Humanoit | `github.com/azakhary/humanoit` @ `ab8ca9cf` | MIT（代码/文档/Companion/3 张贴图）；models/artwork 排除 | Node ≥ 22.12 + 桌面 Chrome/Edge + Companion；`setup:local` 需接受 Epic Unreal Engine EULA（未代签） | `npm ci` 成功；`npm run test:public` 334 pass / 0 fail / 9 skipped | `defer_manual_confirm`（P1） |
+| **R2a** CC0 二次元 VRM 直接导入 | `Base_Female.vrm`（zip sha256 `bf2717cf…`，VRM `1995f174…`）+ `HairSample_Female.vrm`（zip `e00fc661…`，VRM `d9ef39f0…`），OpenGameArt CC0 镜像 | **CC0**（两文件 VRM meta `licenseName=CC0` + VRoid FAQ + OpenGameArt 页面） | VRM add-on 4.10.7（extensions.blender.org，sha256 `7ff779e6…`，Blender 4.2–5.4）离线安装；无 GUI/账号/GPU | round4 实跑：导入+合成 36.4 s；19,654 v / 26,794 f；99 骨；56 形态键；`.blend` 18.3 MB + `.glb` 13.4 MB + 5 张渲染 | `enter_actual_run`（P0，已测） |
+| **R2b** VRoid Studio 原生制作 | VRoid 官网 v2.18.0（闭源）；`github.com/ANonABento/lochara` @ `c0e1dd6d`（MIT） | VRoid 闭源专有（可商用导出，禁止再分发软件/做生成器产品）；lochara MIT | VRoid 仅 Windows/macOS/iPadOS（无 Linux、需 GUI）；lochara 生成需 Apple Silicon 或 NVIDIA | `lochara doctor`：Blender ok、npx ok；mflux 缺、AssetFurnace 未装、VRoid Studio 缺 | `deferred_env`（P0 换机器） |
+| **R2b 降级子路线**（上游 fa3e6d1） | `AvatarSample_E.vrm`（OpenGameArt CC0 页；内嵌 meta `licenseName=Other`，需双重复核）→ lochara @ `c0e1dd6d`（MIT） | 见左；VRM Add-on MIT/GPL | Linux 无 GPU 可跑：lochara build/check + Blender Cycles 渲染 + VRM 编辑往返 | 23.1 s；GLB 0.56 MB / 18,271 v / 26,007 tris / 156 骨 / 16 材质 / 2 命名形态键；45,506 自交、UV 重叠 0.969；5/5 编辑回读 | 子路线实跑（归属 R2b） |
+| **R3** CXP Character Forge | `github.com/CXP-2024/cxp-character-forge` @ `db9f7a23` | **无 LICENSE 文件**；上游 tripo.py 未声明许可 | agent skill 流程；需付费 Tripo 云 API + Houdini Indie + Blender/VRM 插件 | 仅克隆（1.5 MB）；未消费 API 额度 | `reject` |
+| **R4** MPFB + Blender 原生 | `github.com/makehumancommunity/mpfb2` @ `30c159e4`；extensions.blender.org v2.0.18（zip sha256 `c075b3e9…`） | 代码 GPL-3.0-or-later；核心资产 CC0-1.0 | 离线 zip 安装到 Blender 用户扩展；无 GUI/账号/GPU | `create_human` 0.498 s → 19,158 v / 18,486 四边面；137 骨；整脚本 5.35 s | `enter_actual_run`（P1，round3 已测） |
+| **R4a** MPFB 社区资产上限 | 同 R4（mpfb2）；社区 asset pack 未下载 | 核心同 R4；社区 pack 条款**未核** | 需先核对 asset pack 清单/体积/许可 | 未执行；核心包仅默认写实人体 | `backlog`（P1） |
+| **R5** 外部角色 + Motion Studio 知识 | 仓库 @ `d0f8d63`；`courses/bow/bow.json`（78 步）；`build/round4/jk-girl-cc0.blend` | 仓库 MIT；角色 CC0；课程产物仓库 MIT | Blender 无头脚本；engine 无导入动词 | round4 最小验证：课程蝴蝶结 1,854 v / 1,846 四边面，缩放 0.0438，替换 214 面，随胸骨刚性运动，8.3 s | `backlog`（P1，最小验证已做） |
 
-关键坑（复现时最容易踩）：`blender --command extension install-file -r user_default -e <zip>` 之后**不要**用 `--factory-startup` 跑脚本，否则用户级扩展不加载；MPFB 的头部选择组（`body` 等 265 个顶点组里仅 113 个与骨骼同名）会污染权重统计，权重指标必须只数骨名组；MASK 修饰器把 19,158 顶点中的 5,778 个辅助点隐藏，可见为 13,380。
+关键坑（复现时最容易踩）：`blender --command extension install-file -r user_default -e <zip>` 之后**不要**用 `--factory-startup` 或 `read_factory_settings` 跑脚本，否则用户级扩展（MPFB/VRM）不加载；VRM add-on 在 `blender -b` 下须直接 `bpy.ops.import_scene.vrm(filepath=...)`；MPFB 的头部选择组会污染权重统计，权重指标必须只数骨名组；VRoid 资产的 `Body` 网格 `matrix_world` 含 180° 绕 Z 旋转（局部坐标 y 为正、世界坐标前沿在 −Y）。
 
-### 5.1 R4 最小生成实跑结果（`build/round3/r4-mpfb-mvp.json`）
-
-| 指标 | 数值 |
-| --- | --- |
-| 产出 | 可编辑 `.blend`（2,137,786 B）+ `.glb`（4,845,552 B）+ `.obj`（1,900,885 B）；GLB 回读 1 mesh + 137 骨 skin |
-| 拓扑 | 19,158 v / 18,486 f，**quad_ratio = 1.0**，非流形 0、退化 0、边界 784；求值后 26,756 tris |
-| 自交 | **32 对**（rest 即存在，位于眼球/睫毛区；四个姿态恒定 32） |
-| UV | `UVMap`，444 岛，重叠 0、翻面 0、stretch_p5/p50/p95 = 1.05 / 1.42 / 11.99；2K 密度中位 1062.7 px/m（p5 88.7 / p95 2492.4） |
-| 权重 | 137 骨、未加权 0、平均 2.898 影响、最大 8、**>4 影响占 20.54%（3935/19158）**、权重和 0.9998–1.0 |
-| 姿态测试（`body` 组 13,380 顶点） | 髋 25°：max 1.754 / p99 1.0066；膝 −45°：1.505 / 1.0；踝 15°：1.224 / 1.0005；组合：1.754 / 1.0465；自交恒 32 |
-| 三层穿模 | 未测（默认体无服饰，`human_sock/sock_boot/boot_self_intersection` 均为 `null`） |
-| 耗时 | 脚本总计 5.351 s（其中探针 2.885 s，UV 探针 2.331 s）；Blender 进程墙钟约 15 s |
-| 成本/干预 | API 0.0 USD；人工干预 0 次 |
-| 可修改性 | 11 个形态键、137 骨、`UVMap`；可改网格/骨/形态键，但无「重新生成某一部位」的参数化 UI 流程 |
-| 许可证 | 代码 GPL-3.0-or-later；核心资产/导出物 CC0 |
-
-### 5.2 R0 自研基线（`build/round3/r0-baseline.json`，复用 round2 数据）
+### 5.1 R2a 实跑结果（`build/round4/r2a-cc0-jk-girl.json`）
 
 | 指标 | 数值 |
 | --- | --- |
-| 拓扑 | sock-loop + boot-sole 合计 648 v / 603 f（592 quad、8 tri、3 ngon），quad_ratio 0.9818，非流形 0、退化 0、边界 48；求值后 13,068 tris，自交 0 |
-| UV | 课程产物本身**无 UV 层**；C 路 smart-project 2K 对照：袜 3456 岛 / 重叠 6.3e-5 / 翻面 0 / stretch_p95 1.40；靴 4 件 stretch_p95 1.19–1.53 |
-| 权重/姿态 | 104 骨（Anny）；E5-D DQS + 局部平滑 k=4，逐姿态数字以 C 路报告为准（本轮未按 R4 口径重算） |
-| 三层穿模（D 路 worst_table） | 人体–袜 0 对 / 0 mm（rest）；袜–靴 walk_02 **523 对 / 48.45 mm**；靴自交 0（rest）；人体–裙 walk_08 13 对 / 0.285 mm；人体–B 鞋面 walk_08 147 对 / 14.358 mm；靴筒–B 鞋面 ankle 接口 1171 对 / 29.962 mm |
-| 耗时 | B 路脚→袜→鞋楦→短靴 130.76 s；D 路套装行走 111.5 s；教学步数 59/117/85（非自动生成耗时） |
-| 成本/干预 | API 0.0 USD；人工干预 0 次（自动化重放） |
-| 缺口 | 没有单一可编辑二次元 JK 少女角色：缺头发、五官、上衣与统一绑定；课程产物无 UV |
+| 产出 | `build/round4/jk-girl-cc0.blend`（18,313,190 B）+ `jk-girl-cc0.glb`（13,355,712 B）+ `renders/jk-girl_{front,right,back,left,face}.png` |
+| 组装 | `Base_Female`（脸+身体+制服）+ `Hair001`（双马尾+猫耳，16 根 `HairJoint` 骨）；头骨高差 −0.03432 m；删 394 个 `HairBack` 面；骨 83→99；重开验证通过（Armature/Body/Face/Hair001，99 骨） |
+| 拓扑 | 19,654 v / 26,794 f，**全三角（quad_ratio 0.0）**，非流形 0、退化 36（Hair001）、边界 11,576、孤立点 0 |
+| 自交 | Body 1307 / Face 1155 / Hair 22111 对（设计性分层：衣服盖在内层身体上、眼睛各层叠在脸上、发片重叠；分槽明细在 JSON `self_intersection_breakdown`） |
+| UV | Body 182 岛 / 重叠 0.952 / 翻面 0.024 / stretch_p95 2.759 / 2K 密度 1995.9 px/m；Face 35 岛 / 重叠 0.963 / stretch_p95 3.96；Hair 264 岛 / 重叠 1.0 / stretch_p95 4.10（VRoid 镜像与共享图集 UV，烘焙不友好） |
+| 权重 | 未加权 0、最大影响 4、**>4 影响 0.0%**、权重和 1.0；Body 平均 2.442；Face 最大 1；Hair 平均 1.296（含 16 根发骨） |
+| 表情/骨 | Face 56 个表情形态键；99 骨 = 83 基础 + 16 发骨；裙 12 根 `J_Sec_*Skirt` 骨 |
+| 姿态（仅 Body） | 髋 25° max 2.0818 / p99 1.0816；膝 −45° 1.8702 / 1.0039；踝 15° 1.1971 / 1.0032；组合 2.0818 / 1.1263；rest 自交 1307 |
+| 三层穿模 | 未测：**前提不成立**——袜/鞋/裙/上衣/蝴蝶结都是 `Body` 的材质槽（`Shoes` 540 面 z 0–0.09 m），没有独立袜/靴对象 |
+| 耗时 | 总脚本 36.4 s（导入 base 10.9 s、导入 hair 12.5 s、导出 GLB 1.8 s、探针 2.4 s、渲染 7.0 s、重开 0.9 s）；API 0 USD；人工干预 0 次 |
+| 许可证 | 两件资产 CC0 1.0 |
 
-**R4 vs R0 一句话对照**：R4 赢在「单角色可编辑 + 四边拓扑 + 自带 UV + 绑定快」；R0 赢在「已有袜/靴/裙产物且穿模可精确量化」。两者都还没有目标那个带头发/五官/上衣的二次元 JK 角色。
+### 5.2 R5 最小验证（`build/round4/r5-bow-transfer.json`）
+
+| 指标 | 数值 |
+| --- | --- |
+| 课程产物 | `python3 studio.py preview bow` → `build/bow/preview/output/bow/model.blend`；烘焙 BEVEL/SUBSURF/MIRROR/SOLIDIFY 并合并后 1,854 v / 1,846 f，quad_ratio 1.0，非流形 0、边界 0、退化 0，自交 212 对（蝴蝶结自身层叠） |
+| 拟合 | 统一缩放 0.0438（对齐 VRM 原蝴蝶结宽 0.1303 m）；落位 bbox x −0.0654…0.0648、y −0.0836…−0.0660、z 1.2444…1.3298；人工拟合 1 步 |
+| 替换 | 删除 `Body` 中 `Accessory_Tie` 214 面；`MS_Bow` 100% 权重绑到 `J_Bip_C_UpperChest`（与原蝴蝶结同一根骨） |
+| 检查 | 蝴蝶结–身体跨对象相交 172 对（rest；背面贴背心）；胸骨 +15°：全体随动（最大位移 37.2 mm）、边长比 0.99983–1.00012、跨对象相交仍 172 对 |
+| 耗时 | 8.3 s（另需一次 ~25 s 的 `studio.py preview bow`）；0 USD |
+| 引擎缺口 | `engine/command_catalog.py` 68 个动词中 import/export/open/save = **0**；外部 VRM 无法进入引擎课程会话；课程蝴蝶结没有参数化宿主绑定 |
+
+### 5.3 R0 与 R4 基线（round3，保持有效）
+
+- **R0（`build/round3/r0-baseline.json`）**：sock-loop + boot-sole 648 v / 603 f（quad 592、tri 8、ngon 3，quad_ratio 0.9818），非流形/退化/自交 0；无 UV（仅 smart-project 对照）；D 路 worst_table：人体–袜 0、袜–靴 walk_02 523 对 / 48.45 mm、靴自交 0、人体–裙 13 对 / 0.285 mm、人体–B 鞋面 147 对 / 14.358 mm、靴筒–B 鞋面 1171 对 / 29.962 mm；B 路 130.76 s、D 路 111.5 s。
+- **R4（`build/round3/r4-mpfb-mvp.json`）**：19,158 v / 18,486 全四边面，quad_ratio 1.0，非流形/退化 0，自交 32；UV `UVMap` 444 岛、重叠 0、翻面 0、stretch_p95 11.99、2K 密度 1062.7 px/m；137 骨、>4 影响 20.54%、权重和 0.9998–1.0；姿态 髋 25° 1.754、膝 −45° 1.505、踝 15° 1.224；总脚本 5.351 s。
+
+**三方一句话对照**：R4 赢在四边面/解剖标准与速度；R2a 赢在二次元完成度与现成服饰/表情；R0 赢在已有课程产物与精确穿模数字。三者缺陷也互补：R4 无二次元与服饰；R2a 全三角、服饰不独立、无动画；R0 无单一角色与 UV。
 
 ## 6. 实验报告结构（e）
 
-以后每跑一条 R 路线（或 R4 的下一阶段），报告一律按下面 7 节写，文件名 `docs/R-<路线>-<主题>.md` 并登记 `docs/index.d/evidence.md`：
+以后每跑一条 R 路线（或 R 的下一阶段），报告一律按下面 8 节写，文件名 `docs/R-<路线>-<主题>.md` 并登记 `docs/index.d/evidence.md`：
 
-1. **结论先行**：是否满足统一任务定义；通过/部分/失败；相对 R0 和上一条外部路线的差异。
+1. **结论先行**：是否满足统一任务定义；技术验收/创作验收分别通过/部分/失败；相对 R0、R2a、R4 的差异。
 2. **环境与版本**：OS、Blender、Python、Node、GPU、扩展版本与 sha256、仓库 commit、许可证原文位置。
 3. **复现命令**：从干净机器到产出 JSON 的最短命令序列（含离线安装步骤与坑）。
-4. **统一验收表**：`r-acceptance/v1` 各字段的实测值 + 与 R0 对照列；缺项写 `null` 并说明原因。
-5. **人工干预与成本台账**：每一步需要人做什么（接受 EULA、登录、点按钮）、耗时、API 费用。
-6. **失败与限制**：诚实列出未测项、已知穿模/自交/权重问题、与目标角色的差距。
-7. **下一步与停止判断**：对照第 7 节停止条件，说明继续/暂停/淘汰。
+4. **技术验收表**：`r-acceptance/v1` 各字段实测值 + 与 R0/R4 对照列；缺项写 `null` 并说明原因。
+5. **创作验收记录**：固定参考图说明、多视角渲染清单、人工逐项打分与一句理由。
+6. **人工干预与成本台账**：每一步需要人做什么、耗时、API 费用。
+7. **失败与限制**：未测项、已知穿模/自交/权重问题、与目标角色的差距。
+8. **下一步与停止判断**：对照第 8 节，说明继续/暂停/淘汰。
 
 ## 7. 停止条件（f）
 
-任一路线出现以下任一情况即**停止投入**（记录为结论，不再迭代）：
+### 7.1 当前 Linux CPU 实验环境的筛选条件（只用于当前环境排序，不等于淘汰）
 
-1. **许可证不可接受**：代码无许可证、或资产/导出物要求用户签署本轮无法代签的协议且用户未确认（R1 卡在这一条，R3 卡在无许可证）。
-2. **本机不可离线自动化**：安装后仍需 GUI 点击、账号登录或闭源客户端才能出结果（R2 的 VRoid Studio 卡在这一条）。
-3. **持续依赖付费云 API 或 GPU**：CPU 离线跑不出最小生成，或单次成本超过预设预算（本轮未设预算上限，默认 0 付费）。
-4. **连最小生成都过不了**：`create_human` 级的最小步骤无法在 60 s 内产出可打开的可编辑网格/绑定。
-5. **体检连续两轮劣于 R0 且无改进路径**：四边占比、非流形、自交、UV、权重五项中三项以上稳定差于基线，且一轮迭代后没有改善。
-6. **人工干预 > 3 次/次生成**：自动化收益被人工操作吃掉。
-7. **重复实现等价能力**：外部路线要的正是本仓库保留自研的部分（课程重放/精确穿模探针），且没有新增信息量。
+下面几条**只描述本轮这台 Linux CPU 云主机**能按什么顺序先做什么，不是项目级判决；换到有 GPU、Windows/macOS 桌面或付费预算的环境时可以重新排。
 
-**本轮停止判断**：R3 触发第 1、2、3 条 → 淘汰；R1 触发第 1 条待用户确认 → 暂停；R2 触发第 2、3 条 → 只留降级子路线；R4 未触发任何一条 → 进入下一阶段（补二次元资产与服饰，再跑三层穿模）。
+1. **离线可安装**：需要联网账号、闭源桌面客户端或 EULA 才能拿到核心数据的，排在后面（R1 待确认、R2b 换机器）。
+2. **无头可自动化**：当前环境没有 GPU（`nvidia-smi` 不存在）、只有 Linux；依赖 GUI 或 Apple Silicon/NVIDIA 生成的排在后面（R2b 的生成步骤）。
+3. **单次最小步骤 ≤ 60 s**：本机快测口径，用于快速筛选，不是永久性能红线（R2a 导入 36 s、R4 5 s 达标）。
+4. **人工干预 ≤ 3 次/次生成**：同上，只用于当前环境排序。
 
-## 8. 未决问题（需人决定）
+### 7.2 项目级永久决策（按完整任务总成本评估）
 
-- **R1**：是否接受 Epic Unreal Engine EULA 并允许下载 ~83 MB 角色数据；是否愿意为浏览器+MCP 配一次桌面 Chrome 自动化。接受才进入实际运行。
-- **R2**：✅ 已按用户 B 优先授权单开并实跑降级子实验「外部 CC0 VRM 底座 → lochara build/check/export → VRM 编辑往返」（不含 VRoid 设计步骤与生成步骤）；结果见 `docs/R2-VROID-CC0-EDITABILITY.md`。完整 R2 仍缺 VRoid Studio GUI 设计步骤。
-- **R4 下一阶段**：二次元风格化人体与 JK 服饰资产从哪来（MPFB 核心包不含；社区 asset pack 的许可与质量未核）。
+任一路线触发以下情况才进入项目级停做/淘汰，并记录结论：
 
-## 9. 复现方式
+1. **许可证不可接受**：代码无许可证，或资产/导出物要求 EULA/账号且用户明确不接受（R3 无 LICENSE → 淘汰；R1 卡在 Epic EULA，等用户确认）。
+2. **无法产出可交付物**：跑不出可编辑网格/可打开 `.blend`/可导出格式，或产出无法重开。
+3. **已实现能力重复**：外部路线只是重造本仓库保留自研的课程重放/穿模探针，且不提供新信息量。
+4. **完整任务总成本持续不划算**：按「耗时 + 人工干预 + 产物成熟度（离可交付还差多少）」合计评估——不是单看速度，也不是单看单次成本；外部路线若总成本明显高于自研且成熟度无优势，则停做。
+5. **连续两轮核心任务做不了**：第 3.2 节核心验收任务里超过一半连续两轮无法完成，且没有可行改进路径。
+6. **环境不满足不等于淘汰**：本机没有 GPU / 不是 Windows 只是「当前环境做不了」，改记为 deferred_env，等有对应环境再评估（R2b 即此例）。
+
+**本轮判断**：R2a 实测通过（P0 已交付）；R2b 记 deferred_env（等 Windows/macOS）；R3 永久淘汰（许可证）；R1 待用户确认 EULA；R4/R4a/R5 继续作为 P1 互补路线（R4 已测，R4a 待核资产许可，R5 最小验证已做）。
+
+## 8. 治理上限
+
+- **不新增 R 系列治理框架**：沿用现有 `screening.json` + `acceptance_template.json` + `tools/r_screen.py` + 本路线图 + `docs/index.d/evidence.md` 登记，不新建流程/看板/评分系统。
+- **不扩验收 schema**（`r-acceptance/v1` 顶层字段不变），除非真实资产暴露必要缺口并在此记录；R2a/R5 的多网格与附件数据放在嵌套 `per_mesh` / 伴随 JSON，没有改顶层 schema。
+- **不以测试数当进展指标**：测试只守门禁；进展看第 3.2 节核心验收任务完成数、可交付物（`.blend`/`.vrm`/`.glb`）、多视角渲染与实测数字。
+- **优先交付可打开的真实产物**：`.blend` / `.vrm` / 多视角渲染 / 动画，优先于再写文档。
+
+## 9. 未决问题（需人决定）
+
+- **R1**：是否接受 Epic Unreal Engine EULA 并允许下载 ~83 MB 角色数据；是否愿意为浏览器+MCP 配一次桌面 Chrome 自动化。
+- **R2b**：是否有 Windows/macOS 桌面可用；是否要把 R2b 排到那台机器上跑 VRoid 原生制作 + lochara。降级子路线（只跑 lochara build/check/export + VRM 编辑）已由上游实跑，见 [R2-VROID-CC0-EDITABILITY.md](R2-VROID-CC0-EDITABILITY.md)。
+- **R4a**：MPFB 社区 asset pack 的清单/许可/体积待核，是否值得投入。
+- **R2a 缺口**：是否要（a）按材质槽把 `Body` 拆成人体/上衣/裙/袜/鞋独立对象并重新绑定；（b）找/做短靴替换乐福鞋；（c）做行走动画。
+
+## 10. 复现方式
 
 ```bash
 # 1) 校验筛选与验收 JSON（纯标准库，不依赖 Blender）
 python3 tools/r_screen.py \
   --acceptance workbench/r-experiments/acceptance_template.json \
-  --acceptance-dir build/round3 --check-local
+  --acceptance build/round4/r2a-cc0-jk-girl.json --check-local
+python3 -m unittest tests.test_r_screen
 
-# 2) 重算 R0 基线（读 build/round2 与 build/probe 的既有证据）
-python3 workbench/r-experiments/build_r0_baseline.py \
-  --round2 build/round2 --probe build/probe --out build/round3/r0-baseline.json
+# 2) 离线安装 VRM add-on（一次性；zip 见 screening.json R2a 的 sha256）
+/home/user/bin/blender --command extension install-file -r user_default -e \
+  /home/user/sockboots-data/r-screen/dl/vrm-4.10.7.zip
 
-# 3) 重跑 R4 MPFB 最小生成（需先离线安装 MPFB 2.0.18 到 Blender 用户扩展；不要加 --factory-startup）
-/home/user/bin/blender -b -P workbench/r-experiments/run_mpfb_mvp.py -- \
-  --out build/round3/r4-mpfb-mvp.json --workdir build/round3/r4-mpfb
+# 3) 重跑 R2a：合成 CC0 JK 少女 + 体检 + 多视角渲染
+/home/user/bin/blender -b -P workbench/r-experiments/run_r2a_vrm.py -- \
+  --bf-vrm /home/user/sockboots-data/r-screen/vrm/base_female/Base_Female.vrm \
+  --hf-vrm /home/user/sockboots-data/r-screen/vrm/hairsample_female/HairSample_Female.vrm \
+  --out build/round4/r2a-cc0-jk-girl.json --workdir build/round4
 
-# 4) R2 降级子路线（CC0 VRoid 样本 + lochara + VRM Add-on；需本地缓存与扩展）
+# 4) R5：构建 bow 课程产物并替换 VRM 蝴蝶结
+python3 studio.py preview bow
+/home/user/bin/blender -b -P workbench/r-experiments/run_r5_bow_transfer.py -- \
+  --base build/round4/jk-girl-cc0.blend \
+  --bow build/bow/preview/output/bow/model.blend \
+  --blend-out build/round4/r5-jk-girl-ms-bow.blend \
+  --json-out build/round4/r5-bow-transfer.json \
+  --render-dir build/round4/renders
+
+# 5) 重算 R0 / 重跑 R4（round3）
+python3 workbench/r-experiments/build_r0_baseline.py --round2 build/round2 --probe build/probe --out build/round3/r0-baseline.json
+/home/user/bin/blender -b -P workbench/r-experiments/run_mpfb_mvp.py -- --out build/round3/r4-mpfb-mvp.json --workdir build/round3/r4-mpfb
+
+# 5b) 上游 R2 降级子路线（lochara + CC0 VRoid 样本；已实跑，见 R2-VROID-CC0-EDITABILITY.md）
 python3 workbench/r-experiments/run_vroid_cc0_probe.py \
   --lochara-repo /home/user/sockboots-data/r-screen/repos/lochara \
   --vrm /home/user/sockboots-data/r-screen/repos/lochara/vendor/vroid/avatarsample_e/AvatarSample_E.vrm \
   --workdir build/round3/r2-vroid-cc0 --out build/round3/r2-vroid-cc0/r2-vroid-cc0.json \
   --evidence-dir docs/media/evidence/r2-vroid
 
-# 5) 回归门禁
-python3 -m unittest tests.test_r2_vroid_cc0 tests.test_r_screen tests.test_docs
+# 6) 回归门禁
 python3 scripts/doc_contract.py --check
+python3 -m unittest tests.test_r_screen tests.test_docs
 python3 run_tests.py --fast
-```
-
-离线安装 MPFB（一次性，需要 zip 已缓存）：
-
-```bash
-/home/user/bin/blender --command extension install-file -r user_default -e \
-  /home/user/sockboots-data/r-screen/dl/mpfb-2.0.18.zip
 ```

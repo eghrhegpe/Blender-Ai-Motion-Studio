@@ -57,6 +57,7 @@
 | [BODY-CHARACTER01-ASSEMBLY.md](../BODY-CHARACTER01-ASSEMBLY.md) | 实验记录（2026-12-23） | 原生下半身组装、独立袜筒 DQS、反复适配漂移与上身摆位负控 |
 | [F2-ASSEMBLY-REPAIR.md](../F2-ASSEMBLY-REPAIR.md) | 当前事实源（2026-12-23） | F2 装配契约驱动资产修复：三路线量化对照、folding-stand 轴座、spiral/fan 几何修复、负控与语义台账核查 |
 | [SOCKBOOT-WEARABLE-SET.md](../SOCKBOOT-WEARABLE-SET.md) | 实验记录（2026-12-23） | D 路可穿戴套装：Anny 人体 + E5-D 过膝袜/靴筒(DQS) + B 短靴 + JK 裙，12 帧真实骨骼行走、9 张截图、逐帧三层精确穿模与踝接口 1171 对未清风险 |
-| [ROADMAP-R-EXPERIMENTS.md](../ROADMAP-R-EXPERIMENTS.md) | 实验记录（2026-12-23） | R 系列方向性收敛与外部能力替代：A/B/D 冻结、C 扩验收；R1–R4 真源码/许可证筛选（R4 MPFB 2.0.18 离线无头实跑 1.0 四边/137 骨/5.35 s，R1 待 EULA、R2 降级、R3 淘汰）；r-acceptance/v1 统一验收与 R0/R4 对照 |
+| [ROADMAP-R-EXPERIMENTS.md](../ROADMAP-R-EXPERIMENTS.md) | 实验记录（2026-12-23） | R 系列方向性收敛与外部能力替代：A/B/D 冻结、C 扩验收；双轨验收（技术 JSON + 创作人工评价）、核心验收任务 8 步、停止条件分层与治理上限；screening v2 把 R2 拆为 R2a（CC0 VRM 直接导入，P0 已测）/R2b（VRoid 原生，deferred_env），新增 R4a/R5（P1）；MPFB/VRoid/Anny 互补 |
+| [R2A-VRM-IMPORT.md](../R2A-VRM-IMPORT.md) | 实验记录（2026-12-23） | R2a CC0 二次元 VRM 直接导入：Base_Female + HairSample_Female 合成 JK 少女（19,654 v / 26,794 f 全三角、99 骨、56 表情、权重≤4 且全归一、CC0）；.blend/.glb + 5 张 Workbench 渲染 + r-acceptance/v1；缺口：袜/鞋非独立对象、乐福鞋非短靴；附 R5 课程蝴蝶结替换最小验证 |
 | [GATE-PERF.md](../GATE-PERF.md) | 当前事实源（2026-12-23） | 门禁性能优化：A 并行/ B 内容寻址缓存 / C Blender 启动评估、4-worker 冷门禁 9.13min 与热缓存 6s、未达目标与风险 |
 | [R2-VROID-CC0-EDITABILITY.md](../R2-VROID-CC0-EDITABILITY.md) | 实验记录（2026-12-23） | R2 降级子路线实跑：CC0 VRoid AvatarSample E → lochara 0.1 build/check → Blender 5.2.5 VRM Add-on 4.10.5；0 GPU/0 API/0 人工，首个角色 23.1 s、VRM 5/5 局部编辑往返持久、156 骨/41 形态键/31 spring；GLB 纯三角面/45,506 自交/UV 图集复用，非完整 MakerMark |
