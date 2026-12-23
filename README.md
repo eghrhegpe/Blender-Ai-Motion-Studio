@@ -141,6 +141,14 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 
 ## 三、构建、发布与维护
 
+### 一键环境安装
+
+换到新机器时，在仓库根目录运行（Windows、macOS、Linux 通用，只需 Python 3.12+）：
+
+    python scripts/install_env.py
+
+脚本会检查 Python 版本、自动安装 `pyproject.toml` 的 runtime 依赖（pip 不支持 `--group` 时回退到固定版本包），并检测 Blender、FFmpeg/ffprobe 与中文字体；缺失项会按当前平台打印下载地址和安装命令（Blender 不自动下载，按提示安装后把路径加入 PATH 或设置 `MOTION_STUDIO_BLENDER` 即可）。常用选项：`--check-only` 只体检不安装，`--dev` 额外安装 playwright，`--json` 输出机器可读结果。退出码 0 表示环境就绪，1 表示仍有缺失项。
+
 ### 构建与打包课程
 在项目根目录运行，支持 Windows、macOS 与无窗口 Linux。需要 Python 3.12+、Blender 5.2、中文字体（Windows 微软雅黑；Linux Noto Sans CJK SC；macOS 苹方/冬青黑体）、OpenGL 3.3、FFmpeg、Node.js。默认依次从环境变量 `MOTION_STUDIO_BLENDER`、PATH、标准安装位置寻找 Blender，也可用 `--blender` 指定 exe 或命令。Python 依赖声明在 `pyproject.toml` 的 `[dependency-groups]` 中（PEP 735，`pip >= 25.1` 支持 `--group`）：`runtime` 是运行、构建与打包课程所需，`dev` 在其上追加浏览器回归测试用的 Playwright。云主机（Linux）的固定位置、环境清单与复现步骤见 [docs/CLOUD_DEV.md](docs/CLOUD_DEV.md)。
 
