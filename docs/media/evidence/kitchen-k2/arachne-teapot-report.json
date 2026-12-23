@@ -1,0 +1,664 @@
+{
+  "arachne_commit": "98fadbc2e0644cb3e0315d434a4040a67e03001e",
+  "blender": "4.3.2",
+  "node": "24.24.0",
+  "rust": "1.100.1",
+  "source_sha256": "6d06cb0723934644702cadf5c5d584467e9980f101bbf90a9392d599cece4172",
+  "geometry": {
+    "original": [
+      {
+        "node": 0,
+        "primitive": 0,
+        "name": "Walnut grip",
+        "material": "Honey walnut knob",
+        "triangles": 1020,
+        "error": "需要带 UV 的三角网格，形态键或压缩扩展请先转换为可编辑副本"
+      },
+      {
+        "node": 1,
+        "primitive": 0,
+        "name": "Independent locating lid",
+        "material": "Sage celadon glaze",
+        "triangles": 3068,
+        "error": "需要带 UV 的三角网格，形态键或压缩扩展请先转换为可编辑副本"
+      },
+      {
+        "node": 2,
+        "primitive": 0,
+        "name": "Teapot ceramic body",
+        "material": "Warm ivory porcelain",
+        "triangles": 20038,
+        "error": "需要带 UV 的三角网格，形态键或压缩扩展请先转换为可编辑副本"
+      },
+      {
+        "node": 2,
+        "primitive": 1,
+        "name": "Teapot ceramic body",
+        "material": "Sage celadon glaze",
+        "triangles": 2304,
+        "error": "需要带 UV 的三角网格，形态键或压缩扩展请先转换为可编辑副本"
+      }
+    ],
+    "uv": [
+      {
+        "node": 0,
+        "primitive": 0,
+        "name": "Teapot ceramic body evaluated UV",
+        "material": "Warm ivory porcelain",
+        "triangles": 20038,
+        "error": "选区含非流形边或相反的面绕序"
+      },
+      {
+        "node": 0,
+        "primitive": 1,
+        "name": "Teapot ceramic body evaluated UV",
+        "material": "Sage celadon glaze",
+        "triangles": 2304,
+        "editFaces": {
+          "3": 2304
+        },
+        "boundary": 384
+      },
+      {
+        "node": 1,
+        "primitive": 0,
+        "name": "Independent locating lid evaluated UV",
+        "material": "Sage celadon glaze",
+        "triangles": 3068,
+        "editFaces": {
+          "3": 3068
+        },
+        "boundary": 0
+      },
+      {
+        "node": 2,
+        "primitive": 0,
+        "name": "Walnut grip evaluated UV",
+        "material": "Honey walnut knob",
+        "triangles": 1020,
+        "editFaces": {
+          "3": 1020
+        },
+        "boundary": 0
+      }
+    ],
+    "op": {
+      "type": "autoQuad",
+      "node": 1,
+      "primitive": 0,
+      "targetFaces": 0,
+      "curvature": 0,
+      "protect": true,
+      "symmetry": false
+    },
+    "quadMs": 234.67233800000002,
+    "quad": [
+      {
+        "node": 0,
+        "primitive": 0,
+        "name": "Teapot ceramic body evaluated UV",
+        "material": "Warm ivory porcelain",
+        "triangles": 20038,
+        "error": "选区含非流形边或相反的面绕序"
+      },
+      {
+        "node": 0,
+        "primitive": 1,
+        "name": "Teapot ceramic body evaluated UV",
+        "material": "Sage celadon glaze",
+        "triangles": 2304,
+        "editFaces": {
+          "3": 2304
+        },
+        "boundary": 384
+      },
+      {
+        "node": 1,
+        "primitive": 0,
+        "name": "Independent locating lid evaluated UV",
+        "material": "Sage celadon glaze",
+        "triangles": 3068,
+        "editFaces": {
+          "3": 3068
+        },
+        "boundary": 0
+      },
+      {
+        "node": 2,
+        "primitive": 0,
+        "name": "Walnut grip evaluated UV",
+        "material": "Honey walnut knob",
+        "triangles": 1020,
+        "editFaces": {
+          "3": 1020
+        },
+        "boundary": 0
+      },
+      {
+        "node": 3,
+        "primitive": 0,
+        "name": "自动四边面 3",
+        "material": "自动四边面 3 材质",
+        "triangles": 12400,
+        "editFaces": {
+          "4": 6200
+        },
+        "boundary": 0
+      }
+    ],
+    "history": [
+      {
+        "type": "autoQuad",
+        "node": 1,
+        "primitive": 0,
+        "uniqueMaterial": false,
+        "uvLayout": 2,
+        "output": 3,
+        "targetFaces": 0,
+        "curvature": 0,
+        "protect": true,
+        "symmetry": false,
+        "nodeName": "Independent locating lid evaluated UV"
+      }
+    ],
+    "inputUnchanged": true
+  },
+  "roundtrip": {
+    "native": {
+      "Teapot ceramic body": {
+        "vertices": 11169,
+        "faces": {
+          "4": 10558,
+          "7": 21,
+          "3": 32,
+          "8": 17,
+          "6": 16,
+          "9": 5,
+          "10": 9,
+          "96": 2,
+          "146": 1,
+          "50": 1,
+          "5": 96,
+          "75": 1,
+          "77": 1
+        },
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "dimensions_mm": [
+          240.10329693555832,
+          126.95999443531036,
+          115.18560349941254
+        ]
+      },
+      "Independent locating lid": {
+        "vertices": 1536,
+        "faces": {
+          "4": 1440,
+          "96": 2
+        },
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "dimensions_mm": [
+          88.32000195980072,
+          88.32000195980072,
+          20.240001380443573
+        ]
+      },
+      "Walnut grip": {
+        "vertices": 512,
+        "faces": {
+          "4": 448,
+          "64": 2
+        },
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "dimensions_mm": [
+          22.08000048995018,
+          22.08000048995018,
+          10.580003261566162
+        ]
+      }
+    },
+    "imports": {
+      "original": [
+        {
+          "name": "Independent locating lid.001",
+          "vertices": 1632,
+          "faces": {
+            "3": 3068
+          },
+          "boundary_edges": 192,
+          "nonmanifold_edges": 0,
+          "dimensions_mm": [
+            88.32000195980072,
+            88.32000195980072,
+            20.240001380443573
+          ],
+          "materials": [
+            "Sage celadon glaze.001"
+          ],
+          "nearest_vertex_surface_error": {
+            "a_to_b_mm": 0.0,
+            "b_to_a_mm": 0.0
+          }
+        },
+        {
+          "name": "Walnut grip.001",
+          "vertices": 576,
+          "faces": {
+            "3": 1020
+          },
+          "boundary_edges": 128,
+          "nonmanifold_edges": 0,
+          "dimensions_mm": [
+            22.08000048995018,
+            22.08000048995018,
+            10.580003261566162
+          ],
+          "materials": [
+            "Honey walnut knob.001"
+          ],
+          "nearest_vertex_surface_error": {
+            "a_to_b_mm": 0.0,
+            "b_to_a_mm": 0.0
+          }
+        },
+        {
+          "name": "Teapot ceramic body.001",
+          "vertices": 11893,
+          "faces": {
+            "3": 22342
+          },
+          "boundary_edges": 1448,
+          "nonmanifold_edges": 0,
+          "dimensions_mm": [
+            240.10329693555832,
+            126.95999443531036,
+            115.18560349941254
+          ],
+          "materials": [
+            "Warm ivory porcelain.001",
+            "Sage celadon glaze.001"
+          ],
+          "nearest_vertex_surface_error": {
+            "a_to_b_mm": 0.0,
+            "b_to_a_mm": 0.0
+          }
+        }
+      ],
+      "uv": [
+        {
+          "name": "Teapot ceramic body evaluated UV",
+          "vertices": 13827,
+          "faces": {
+            "3": 22342
+          },
+          "boundary_edges": 5180,
+          "nonmanifold_edges": 0,
+          "dimensions_mm": [
+            240.10329693555832,
+            126.95999443531036,
+            115.18560349941254
+          ],
+          "materials": [
+            "Warm ivory porcelain.001",
+            "Sage celadon glaze.001"
+          ],
+          "nearest_vertex_surface_error": {
+            "a_to_b_mm": 0.0,
+            "b_to_a_mm": 0.0
+          }
+        },
+        {
+          "name": "Independent locating lid evaluated UV",
+          "vertices": 2240,
+          "faces": {
+            "3": 3068
+          },
+          "boundary_edges": 1384,
+          "nonmanifold_edges": 0,
+          "dimensions_mm": [
+            88.32000195980072,
+            88.32000195980072,
+            20.240001380443573
+          ],
+          "materials": [
+            "Sage celadon glaze.001"
+          ],
+          "nearest_vertex_surface_error": {
+            "a_to_b_mm": 0.0,
+            "b_to_a_mm": 0.0
+          }
+        },
+        {
+          "name": "Walnut grip evaluated UV",
+          "vertices": 720,
+          "faces": {
+            "3": 1020
+          },
+          "boundary_edges": 408,
+          "nonmanifold_edges": 0,
+          "dimensions_mm": [
+            22.08000048995018,
+            22.08000048995018,
+            10.580003261566162
+          ],
+          "materials": [
+            "Honey walnut knob.001"
+          ],
+          "nearest_vertex_surface_error": {
+            "a_to_b_mm": 0.0,
+            "b_to_a_mm": 0.0
+          }
+        }
+      ],
+      "arachne-quad": [
+        {
+          "name": "Teapot ceramic body evaluated UV",
+          "vertices": 13827,
+          "faces": {
+            "3": 22342
+          },
+          "boundary_edges": 5180,
+          "nonmanifold_edges": 0,
+          "dimensions_mm": [
+            240.10329693555832,
+            126.95999443531036,
+            115.18560349941254
+          ],
+          "materials": [
+            "Warm ivory porcelain.001",
+            "Sage celadon glaze.001"
+          ],
+          "nearest_vertex_surface_error": {
+            "a_to_b_mm": 0.0,
+            "b_to_a_mm": 0.0
+          }
+        },
+        {
+          "name": "Independent locating lid evaluated UV",
+          "vertices": 9204,
+          "faces": {
+            "3": 3068
+          },
+          "boundary_edges": 9204,
+          "nonmanifold_edges": 0,
+          "dimensions_mm": [
+            88.32000195980072,
+            88.32000195980072,
+            20.240001380443573
+          ],
+          "materials": [
+            "Sage celadon glaze.001"
+          ],
+          "nearest_vertex_surface_error": {
+            "a_to_b_mm": 0.0,
+            "b_to_a_mm": 0.0
+          }
+        },
+        {
+          "name": "Walnut grip evaluated UV",
+          "vertices": 720,
+          "faces": {
+            "3": 1020
+          },
+          "boundary_edges": 408,
+          "nonmanifold_edges": 0,
+          "dimensions_mm": [
+            22.08000048995018,
+            22.08000048995018,
+            10.580003261566162
+          ],
+          "materials": [
+            "Honey walnut knob.001"
+          ],
+          "nearest_vertex_surface_error": {
+            "a_to_b_mm": 0.0,
+            "b_to_a_mm": 0.0
+          }
+        },
+        {
+          "name": "自动四边面 3",
+          "vertices": 24800,
+          "faces": {
+            "3": 12400
+          },
+          "boundary_edges": 24800,
+          "nonmanifold_edges": 0,
+          "dimensions_mm": [
+            88.32000568509102,
+            88.32000195980072,
+            20.240001380443573
+          ],
+          "materials": [
+            "自动四边面 3 材质"
+          ],
+          "nearest_vertex_surface_error": {
+            "a_to_b_mm": 101.56799852848053,
+            "b_to_a_mm": 101.56800597906113
+          }
+        }
+      ]
+    },
+    "aligned_lid_vertex_surface_error_mm": {
+      "a_to_b_mm": 1.1175870895385742e-05,
+      "b_to_a_mm": 3.9803147444672504e-05
+    }
+  },
+  "import_merge_and_0p1um_weld": [
+    {
+      "glb": "original",
+      "name": "Independent locating lid",
+      "import_merge": {
+        "v": 1632,
+        "f": 3068,
+        "boundary": 192,
+        "nonmanifold": 192
+      },
+      "very_small_weld": {
+        "v": 1536,
+        "f": 3068,
+        "boundary": 0,
+        "nonmanifold": 0
+      }
+    },
+    {
+      "glb": "original",
+      "name": "Walnut grip",
+      "import_merge": {
+        "v": 576,
+        "f": 1020,
+        "boundary": 128,
+        "nonmanifold": 128
+      },
+      "very_small_weld": {
+        "v": 512,
+        "f": 1020,
+        "boundary": 0,
+        "nonmanifold": 0
+      }
+    },
+    {
+      "glb": "original",
+      "name": "Teapot ceramic body",
+      "import_merge": {
+        "v": 11509,
+        "f": 22342,
+        "boundary": 680,
+        "nonmanifold": 680
+      },
+      "very_small_weld": {
+        "v": 11129,
+        "f": 22261,
+        "boundary": 2,
+        "nonmanifold": 3
+      }
+    },
+    {
+      "glb": "uv",
+      "name": "Teapot ceramic body evaluated UV",
+      "import_merge": {
+        "v": 11509,
+        "f": 22342,
+        "boundary": 680,
+        "nonmanifold": 680
+      },
+      "very_small_weld": {
+        "v": 11129,
+        "f": 22261,
+        "boundary": 2,
+        "nonmanifold": 3
+      }
+    },
+    {
+      "glb": "uv",
+      "name": "Independent locating lid evaluated UV",
+      "import_merge": {
+        "v": 1632,
+        "f": 3068,
+        "boundary": 192,
+        "nonmanifold": 192
+      },
+      "very_small_weld": {
+        "v": 1536,
+        "f": 3068,
+        "boundary": 0,
+        "nonmanifold": 0
+      }
+    },
+    {
+      "glb": "uv",
+      "name": "Walnut grip evaluated UV",
+      "import_merge": {
+        "v": 576,
+        "f": 1020,
+        "boundary": 128,
+        "nonmanifold": 128
+      },
+      "very_small_weld": {
+        "v": 512,
+        "f": 1020,
+        "boundary": 0,
+        "nonmanifold": 0
+      }
+    },
+    {
+      "glb": "arachne-quad",
+      "name": "Teapot ceramic body evaluated UV",
+      "import_merge": {
+        "v": 11509,
+        "f": 22342,
+        "boundary": 680,
+        "nonmanifold": 680
+      },
+      "very_small_weld": {
+        "v": 11129,
+        "f": 22261,
+        "boundary": 2,
+        "nonmanifold": 3
+      }
+    },
+    {
+      "glb": "arachne-quad",
+      "name": "Independent locating lid evaluated UV",
+      "import_merge": {
+        "v": 1632,
+        "f": 3068,
+        "boundary": 192,
+        "nonmanifold": 192
+      },
+      "very_small_weld": {
+        "v": 1536,
+        "f": 3068,
+        "boundary": 0,
+        "nonmanifold": 0
+      }
+    },
+    {
+      "glb": "arachne-quad",
+      "name": "Walnut grip evaluated UV",
+      "import_merge": {
+        "v": 576,
+        "f": 1020,
+        "boundary": 128,
+        "nonmanifold": 128
+      },
+      "very_small_weld": {
+        "v": 512,
+        "f": 1020,
+        "boundary": 0,
+        "nonmanifold": 0
+      }
+    },
+    {
+      "glb": "arachne-quad",
+      "name": "自动四边面 3",
+      "import_merge": {
+        "v": 8986,
+        "f": 12400,
+        "boundary": 10496,
+        "nonmanifold": 10496
+      },
+      "very_small_weld": {
+        "v": 6202,
+        "f": 12400,
+        "boundary": 0,
+        "nonmanifold": 0
+      }
+    }
+  ],
+  "paint": {
+    "linux_source_compile_s": 322,
+    "open_s": 0.753,
+    "fill_s": [
+      0.006,
+      0.009
+    ],
+    "preview_1024_s": 2.548,
+    "arcd_reopen_s": 0.642,
+    "reopen_layers": [
+      {
+        "name": "Petrol blue porcelain glaze",
+        "color": "#456B85",
+        "values": {
+          "color": "#456B85",
+          "metallic": 0,
+          "roughness": 0.28
+        },
+        "mask": null
+      },
+      {
+        "name": "Lighter convex glaze",
+        "color": "#AFC8CB",
+        "values": {
+          "color": "#AFC8CB",
+          "metallic": 0,
+          "roughness": 0.36
+        },
+        "mask": {
+          "base": null,
+          "effects": 1,
+          "enabled": true,
+          "image": null,
+          "strokes": 0
+        }
+      }
+    ],
+    "stale_revision_exit": 4,
+    "stale_revision_code": "conflict",
+    "preview_sha256": "c46740e4e67cb411fa0bbd7e6f7c2ae9842f6e3d20f2c6b18db2386c7b3f985f",
+    "reopened_preview_sha256": "c46740e4e67cb411fa0bbd7e6f7c2ae9842f6e3d20f2c6b18db2386c7b3f985f",
+    "archive_model_bin_identical": true,
+    "archive_geometry_metadata_identical": true,
+    "archive_bytes": 402528,
+    "raw_glb_open_error": "未找到可绘制的 UV，请检查 TEXCOORD_0 是否缺失或已退化",
+    "render": "Blender Cycles 640x500,64samples, same lights and camera; paint color/roughness maps from Arachne CLI applied to UV GLB Blender copy, not Arachne native GLB export"
+  },
+  "limitations": [
+    "No live desktop export GLB run; no VRM or deforming character test",
+    "Smart UV from Blender on evaluated copy, source has no UV",
+    "AutoQuad duplicates shell 1.15 widths sideways by design; aligned for comparison",
+    "Mesh boundary counts include split normals, UV/material seams. 0.1um welding changes triangle topology and body remains nonmanifold.",
+    "No generalized performance claim from one prop"
+  ]
+}

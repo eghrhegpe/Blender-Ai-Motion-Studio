@@ -105,3 +105,34 @@ blender -b -t 2 --python-exit-code 1 -P workbench/kitchen-assembly/place_teapot.
 ```
 
 教学是可选出口。本轮没有把已有 .blend 事后转写成任意快捷键故事。真正可传承的知识是闭合外体并集、独立空腔差集、穿通扫掠、可拆盖定位与真实空间验证；未来如果有人确实要跟学，再将这些语义整理为课程。
+
+## Arachne 静态茶壶竞争实验（独立工具，未集成）
+
+Arachne 固定 [98fadbc](https://github.com/AvroraCL/arachne/commit/98fadbc2e0644cb3e0315d434a4040a67e03001e)，GPL-3.0-only，Linux x64 从源码构建（Rust 1.100.1 / Node 24.24.0 / Blender 4.3.2）；未复制第三方实现、未添加生产依赖。冷构建 Rust 322s。原茶壶源稿无 UV，真实 Arachne CLI `project open` 明确拒绝；先对**已求值副本**做 Blender Smart UV，再执行正式命令。
+
+![原生、三角交换与 Arachne 重建壶盖实际对照](media/evidence/kitchen-k2/arachne-shape-comparison.webp)
+
+- 原生壶盖有 1,440 四边面 + 2 个封盖多边形；GLB 为 3,068 三角。调用 Arachne 源码 `evaluateMesh(autoQuad)` 约 0.24s，生成独立 6,200 四边面副本（GLB 12,400 三角；其私有 face groups 保留四边面）。工具主动将副本向 X 移动 1.15 倍宽度，图中移回原位并复用源材料；对齐后双向顶点到表面最大误差 <0.00004mm。普通 Blender GLB 导入无法读回四边面语义。原始 GLB 默认导入壶身有 1,448 条边界边（法线/UV/材质拆点，不是可见洞）；merge_vertices 后 680，0.1µm 焊接后仍有 3 条非流形边（含 2 条边界）。独立新壶盖 0.1µm 焊接可恢复闭合，但不恢复原来的边环。不能使用交换网格替代原生源稿。
+
+![Arachne 实际双图层涂装，导入贴图到 Blender 的同灯光成片](media/evidence/kitchen-k2/arachne-paint-comparison.webp)
+
+- 真实 CLI 打开 UV 副本 0.753s，新增蓝釉底色和凸边浅色釉层分别 0.006/0.009s；1024² 颜色贴图 2.548s。原生 `.arcd` 402,528B，重开 0.642s，两个图层、颜色、遮罩保留，颜色贴图 SHA-256 逐字节相等。过期修订负控退出 4 / conflict。归档的源 GLB 二进制以及访问器、网格、节点等字段与输入一致。对原 UV 副本使用 Arachne 输出的 color/roughness 贴图在 Blender 渲染；没有调用需要工作台进程的 Arachne GLB 最终交付接口。不能将该结果外推到 VRM、动画、MToon、完整无损 `.blend` 往返或复杂美术工作。
+
+[实测记录](media/evidence/kitchen-k2/arachne-teapot-report.json)。复现（先生成上一节茶壶，另克隆 Arachne，保持隔离）：
+
+```bash
+# Arachne: clone, checkout 98fadbc2e0644cb3e0315d434a4040a67e03001e, npm --prefix workbench/console ci --ignore-scripts
+# 从 Arachne 仓库内执行 cargo build --locked --release -p arachne-cli -p arachne_paint，manifest 在 workbench/console/native-paint/Cargo.toml。
+blender -b /tmp/teapot-new/breakfast-teapot.blend -t 2 --python-exit-code 1 -P workbench/kitchen-assembly/arachne_teapot_geometry.py -- /tmp/tea-exchange
+node workbench/kitchen-assembly/arachne_teapot_quad.mjs /path/to/arachne /tmp/tea-exchange
+blender -b /tmp/teapot-new/breakfast-teapot.blend -t 2 --python-exit-code 1 -P workbench/kitchen-assembly/arachne_teapot_roundtrip.py -- /tmp/tea-exchange
+# 在临时目录，使用 Arachne 编译出的 CLI；将 ID 替换成 project open 返回的 project。
+arachne --json --data-dir /tmp/tea-paint project open /tmp/tea-exchange/uv.glb --material 0
+arachne --json --data-dir /tmp/tea-paint --project ID material fill --slot 'Warm ivory porcelain' --layer 'Petrol blue porcelain glaze' --color '#456B85' --roughness .28 --if-revision 0
+arachne --json --data-dir /tmp/tea-paint --project ID material fill --slot 'Warm ivory porcelain' --layer 'Lighter convex glaze' --color '#AFC8CB' --roughness .36 --edge-width 2 --if-revision 1
+arachne --json --data-dir /tmp/tea-paint --project ID material preview --slot 'Warm ivory porcelain' --channel color --size 1024 --output /tmp/tea-exchange/paint-color.png
+arachne --json --data-dir /tmp/tea-paint --project ID material preview --slot 'Warm ivory porcelain' --channel roughness --size 1024 --output /tmp/tea-exchange/paint-roughness.png
+arachne --json --data-dir /tmp/tea-paint --project ID project save --output /tmp/tea-exchange/teapot-paint.arcd
+```
+
+决策：Arachne 已适合独立静态涂装和高层非破坏性编辑参考；优先把贴图结果挂回源资产或专用 UV 副本，而不是替换主资产和教学引擎。仅当有真实作品需要时重复使用，不建立额外的适配平台。
