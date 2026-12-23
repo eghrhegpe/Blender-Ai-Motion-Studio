@@ -1,0 +1,65 @@
+{
+  "sock": "E5-D derived 6.0mm static target (8960v/8960q), driven by Surface Deform to PSD body",
+  "poses": {
+    "0": {
+      "min_clearance_mm": 6.022,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 0,
+      "tris_total": 17920,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 0,
+      "max_edge_stretch": 1.0,
+      "min_edge_stretch": 1.0
+    },
+    "30": {
+      "min_clearance_mm": 6.121,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 0,
+      "tris_total": 17920,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 0,
+      "max_edge_stretch": 1.342,
+      "min_edge_stretch": 0.674
+    },
+    "60": {
+      "min_clearance_mm": 6.033,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 0,
+      "tris_total": 17920,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 0,
+      "max_edge_stretch": 1.584,
+      "min_edge_stretch": 0.324
+    },
+    "90": {
+      "min_clearance_mm": 5.108,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 0,
+      "tris_total": 17920,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 145,
+      "max_edge_stretch": 1.581,
+      "min_edge_stretch": 0.085
+    },
+    "120": {
+      "min_clearance_mm": -8.998,
+      "max_penetration_mm": 8.998,
+      "penetrating_samples": 154,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 173,
+      "tris_total": 17920,
+      "triangle_intersections_sock_body": 254,
+      "sock_self_intersections": 743,
+      "max_edge_stretch": 3.422,
+      "min_edge_stretch": 0.075
+    }
+  }
+}
