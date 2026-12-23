@@ -13,36 +13,37 @@
   "outer": 40,
   "inner": 10,
   "lr": 0.05,
-  "loss": "one-way candidate->target mean distance (mm), ICP nearest refresh",
+  "loss": "ICP-style one-way candidate->target RMS distance (mm): sqrt(mean_i ||p_i-q_i||^2); nearest refreshed every 10 steps",
+  "precond": "none",
   "targets": {
     "T1_height": {
       "hidden": {
         "height": 0.62
       },
       "theta": [
-        0.4979,
-        0.4962,
-        0.5103,
-        0.5075,
-        0.6229,
-        0.4856
+        0.4982,
+        0.4963,
+        0.5098,
+        0.5072,
+        0.6227,
+        0.4851
       ],
       "param_abs_err": {
-        "gender": 0.0021,
-        "age": 0.0038,
-        "muscle": 0.0103,
-        "weight": 0.0075,
-        "height": 0.0029,
-        "proportions": 0.0144
+        "gender": 0.0018,
+        "age": 0.0037,
+        "muscle": 0.0098,
+        "weight": 0.0072,
+        "height": 0.0027,
+        "proportions": 0.0149
       },
       "param_l2_err": 0.0199,
       "evals": 400,
       "final_metrics": {
         "iou_mean": 0.99537,
-        "chamfer_mm": 2.746,
-        "v_l2_mm": 0.777
+        "chamfer_mm": 2.751,
+        "v_l2_mm": 0.826
       },
-      "seconds": 29.6
+      "seconds": 53.1
     },
     "T2_weight_muscle": {
       "hidden": {
@@ -50,29 +51,29 @@
         "muscle": 0.66
       },
       "theta": [
-        0.5007,
-        0.4971,
-        0.6598,
-        0.6743,
         0.5022,
-        0.5005
+        0.5,
+        0.6494,
+        0.6671,
+        0.5006,
+        0.4986
       ],
       "param_abs_err": {
-        "gender": 0.0007,
-        "age": 0.0029,
-        "muscle": 0.0002,
-        "weight": 0.0057,
-        "height": 0.0022,
-        "proportions": 0.0005
+        "gender": 0.0022,
+        "age": 0.0,
+        "muscle": 0.0106,
+        "weight": 0.0129,
+        "height": 0.0006,
+        "proportions": 0.0014
       },
-      "param_l2_err": 0.0068,
+      "param_l2_err": 0.0169,
       "evals": 400,
       "final_metrics": {
-        "iou_mean": 0.99429,
-        "chamfer_mm": 2.593,
-        "v_l2_mm": 0.635
+        "iou_mean": 0.99644,
+        "chamfer_mm": 2.574,
+        "v_l2_mm": 0.177
       },
-      "seconds": 16.8
+      "seconds": 57.5
     },
     "T3_mixed": {
       "hidden": {
@@ -82,30 +83,30 @@
         "proportions": 0.56
       },
       "theta": [
-        0.5032,
-        0.5015,
-        0.6377,
-        0.6096,
-        0.6008,
-        0.5735
+        0.5059,
+        0.4994,
+        0.6371,
+        0.608,
+        0.6001,
+        0.5723
       ],
       "param_abs_err": {
-        "gender": 0.0032,
-        "age": 0.0015,
-        "muscle": 0.0023,
-        "weight": 0.0104,
-        "height": 0.0008,
-        "proportions": 0.0135
+        "gender": 0.0059,
+        "age": 0.0006,
+        "muscle": 0.0029,
+        "weight": 0.012,
+        "height": 0.0001,
+        "proportions": 0.0123
       },
-      "param_l2_err": 0.0175,
+      "param_l2_err": 0.0184,
       "evals": 400,
       "final_metrics": {
-        "iou_mean": 0.99055,
-        "chamfer_mm": 2.707,
-        "v_l2_mm": 0.899
+        "iou_mean": 0.99271,
+        "chamfer_mm": 2.702,
+        "v_l2_mm": 0.68
       },
-      "seconds": 9.4
+      "seconds": 63.8
     }
   },
-  "wall_s": 58.9
+  "wall_s": 179.9
 }

@@ -91,6 +91,7 @@ def svd_report(forward, params, label, step=0.01):
     mjn = mj / np.maximum(m_col_norm, 1e-12)
     _, msn, mvtn = np.linalg.svd(mjn, full_matrices=False)
     m_raw_norm = mj * 1000.0
+    _, ms_raw, _ = np.linalg.svd(mj, full_matrices=False)   # 原始量体 Jacobian 的真实奇异值
     u, s, vt = np.linalg.svd(j, full_matrices=False)
     rms_mm_per_unit = s / np.sqrt(n_vert) * 1000.0          # vertex-RMS mm for ||dtheta|| = 1
     rms_mm_per_0p1 = rms_mm_per_unit * 0.1                  # same for ||dtheta|| = 0.1
@@ -131,8 +132,14 @@ def svd_report(forward, params, label, step=0.01):
         "normalized_singular_values": [round(float(x), 4) for x in sn],
         "normalized_condition_number": round(float(sn[0] / max(sn[-1], 1e-12)), 2),
         "normalized_modes": [{"k": k + 1, "sigma_hat": round(float(sn[k]), 4),
-                              "loadings": {lab: round(float(vtn[k, i]), 3) for i, lab in enumerate(LABELS)}}
+                              "loadings": {lab: round(float(vtn[k, i]), 3) for i, lab in enumerate(LABELS)},
+                              "original_param_loadings": _to_original_params(vtn[k], col_norm)}
                              for k in range(len(sn))],
+        "weakest_direction_normalized_params": {lab: round(float(vtn[-1, i]), 4)
+                                                 for i, lab in enumerate(LABELS)},
+        "weakest_direction_original_params": _to_original_params(vtn[-1], col_norm),
+        "cos_with_e1_absolute_error_direction": round(float(abs(np.dot(
+            _vec(_to_original_params(vtn[-1], col_norm)), _vec(E1_ABSOLUTE_ERROR)))), 4),
         "modes": modes,
         "measurements_mm_per_unit": m_raw_norm.tolist(),
         "measurement_names": measurement_names(),
@@ -141,8 +148,27 @@ def svd_report(forward, params, label, step=0.01):
         "measurement_normalized_singular_values": [round(float(x), 4) for x in msn],
         "measurement_normalized_condition_number": round(float(msn[0] / max(msn[-1], 1e-12)), 2),
         "measurement_weakest_right_vector": {lab: round(float(mvtn[-1, i]), 3) for i, lab in enumerate(LABELS)},
-        "measurement_condition_number_raw": round(float(m_col_norm.max() / max(m_col_norm.min(), 1e-12)), 1),
+        "measurement_condition_number_raw": round(float(ms_raw[0] / max(ms_raw[-1], 1e-12)), 2),
+        "measurement_col_sensitivity_ratio": round(float(m_col_norm.max() / max(m_col_norm.min(), 1e-12)), 1),
     }
+
+
+# E1 绝对口径补偿解相对真值的参数误差向量 [gender, age, muscle, weight, height, proportions]，
+# 来自 docs/media/evidence/body-gt/e1_param_recovery.json:routes.absolute.param_error
+E1_ABSOLUTE_ERROR = [0.0225, 0.054, 0.1481, -0.3194, -0.0696, -0.0801]
+
+
+def _vec(loadings):
+    v = np.asarray(list(loadings.values()) if isinstance(loadings, dict)
+                   else loadings, dtype=np.float64)
+    return v / max(float(np.linalg.norm(v)), 1e-12)
+
+
+def _to_original_params(v_hat, col_norm):
+    """归一化参数坐标的右奇异向量 v_hat 属于 J_hat = J D^{-1} 的坐标系；真实参数扰动为 D^{-1} v_hat。"""
+    v = np.asarray(v_hat, dtype=np.float64) / np.maximum(col_norm, 1e-12)
+    v = v / max(float(np.linalg.norm(v)), 1e-12)
+    return {lab: round(float(x), 4) for lab, x in zip(LABELS, v)}
 
 
 _REST_CACHE = {}

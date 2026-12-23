@@ -10,9 +10,11 @@ phenotype parameters (gender, age, muscle, weight, height, proportions):
             Powell (derivative-free).
     oracle  mean per-vertex L2 distance (mm); only possible because the target
             is an Anny body with the same topology.  Optimised by Adam through
-            autograd.  If even this cannot recover the hidden parameters, the
-            mapping theta -> shape is not identifiable (compensation), not an
-            optimizer failure.
+            autograd.  NOTE (review P1-05): oracle failure does NOT prove the
+            mapping is non-identifiable.  Vertex correspondence gives richer
+            observations, not a guarantee that a non-convex optimiser finds the
+            global optimum; a failed oracle only means this optimiser setup
+            failed to recover the parameters.
 
 Silhouette IoU (front/left/top, res 128) and per-vertex L2 are reported at the
 final point for every method, but only the stated loss drives the optimizer.

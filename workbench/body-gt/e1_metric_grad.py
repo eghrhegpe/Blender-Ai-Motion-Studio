@@ -1,10 +1,23 @@
-"""E1 follow-up: differentiable one-way Chamfer (ICP-style) to separate optimizer weakness from non-identifiability.
+"""E1 follow-up: differentiable one-way ICP-style RMS surface distance to separate optimizer weakness from non-identifiability.
+
+NOTE on loss (review P1-02): the loss is the RMS of distances between fixed
+corresponding sample points, L = sqrt(mean_i ||p_i - q_i||^2) (mm), NOT the mean
+Euclidean distance.  Nearest correspondences are refreshed every 10 Adam steps
+(ICP), so it is an ICP-style one-way candidate->target RMS surface distance.
+Earlier text called it "mean distance": that wording was wrong.
 
 Powell on sampled Chamfer left T1/T3 on compensating parameter sets.  Is that the
 optimizer or the loss?  Here the same metric (surface-to-surface Chamfer) is made
 differentiable: 3,000 fixed area-weighted barycentric samples on the candidate
 mesh are matched to the nearest point of a 40k-point target cloud; the nearest
-indices are refreshed every 10 Adam steps (classic ICP).  Everything else (targets,
+indices are refreshed every 10 Adam steps (classic ICP).
+
+Preconditioning (review P1-01):
+  --precond none     Adam directly on theta (original behaviour; no column scaling).
+  --precond colnorm  reparameterise theta = 0.5 + u / c, where c_j is the vertex-RMS
+                     displacement (mm/unit) of column j at the start point, then Adam
+                     on u.  A step of size LR in u moves every parameter's surface by
+                     the same RMS, i.e. explicit Jacobian column normalisation.  Everything else (targets,
 start, evaluation metrics) is identical to e1_param_blind.py.
 
 Usage:
@@ -34,6 +47,9 @@ LR = 0.05
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=HERE / "out" / "e1")
+    ap.add_argument("--precond", choices=("none", "colnorm"), default="none")
+    ap.add_argument("--tag", default="")
+    ap.add_argument("--lr", type=float, default=LR)
     args = ap.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -55,8 +71,9 @@ def main():
     w_t = torch.tensor(w, dtype=torch.float32)
 
     report = {"labels": e1.LABELS, "start": e1.START, "cand_points": CAND_POINTS,
-              "target_cloud": TARGET_CLOUD, "outer": OUTER, "inner": INNER, "lr": LR,
-              "loss": "one-way candidate->target mean distance (mm), ICP nearest refresh", "targets": {}}
+              "target_cloud": TARGET_CLOUD, "outer": OUTER, "inner": INNER, "lr": args.lr,
+              "loss": "ICP-style one-way candidate->target RMS distance (mm): sqrt(mean_i ||p_i-q_i||^2); nearest refreshed every 10 steps",
+              "precond": args.precond, "targets": {}}
     t0 = time.time()
     for tname, hidden in e1.TARGETS.items():
         target_theta = np.full(len(e1.LABELS), e1.START)
@@ -67,27 +84,51 @@ def main():
         cloud = e1.bm.sample_surface(target_verts, tris, TARGET_CLOUD, np.random.default_rng(5))
         cloud_tree = cKDTree(cloud)
 
-        th = torch.tensor(np.full(len(e1.LABELS), e1.START), requires_grad=True)
-        opt = torch.optim.Adam([th], lr=LR)
+        if args.precond == "colnorm":
+            # finite-difference column norms (mm RMS per unit param) at the start point
+            c = np.zeros(len(e1.LABELS))
+            for j in range(len(e1.LABELS)):
+                hi = np.full(len(e1.LABELS), e1.START); lo = hi.copy()
+                hi[j] += 0.01; lo[j] -= 0.01
+                dv = (body.batch(hi)[0] - body.batch(lo)[0]) / 0.02
+                c[j] = np.sqrt((dv ** 2).sum(axis=1).mean()) * 1000.0
+            c_ref = float(np.exp(np.mean(np.log(c))))          # geometric mean -> u is in ~param units
+            scale = c_ref / c                                    # dtheta_j = u_j * scale_j
+            c_t = torch.tensor(c, dtype=torch.float32)
+            scale_t = torch.tensor(scale, dtype=torch.float32)
+            report["precond_column_rms_mm_per_unit"] = {k: round(float(v), 3) for k, v in zip(e1.LABELS, c)}
+            report["precond_ref_mm_per_unit"] = round(c_ref, 3)
+            u = torch.zeros(len(e1.LABELS), requires_grad=True)
+            opt = torch.optim.Adam([u], lr=args.lr)
+            def get_theta():
+                return (e1.START + u * scale_t).clamp(0.05, 0.95)
+        else:
+            th = torch.tensor(np.full(len(e1.LABELS), e1.START), requires_grad=True)
+            opt = torch.optim.Adam([th], lr=args.lr)
+            def get_theta():
+                return th
         t1 = time.time()
         steps = 0
         for outer in range(OUTER):
             with torch.no_grad():
-                v_np = body.batch(th.detach().numpy())[0]
+                v_np = body.batch(get_theta().detach().numpy())[0]
                 pts_np = (v_np[t_idx] * w[:, :, None]).sum(axis=1)
                 idx = cloud_tree.query(pts_np)[1]
             tgt = torch.tensor(cloud[idx], dtype=torch.float32)
             for _ in range(INNER):
                 opt.zero_grad()
-                v = body.verts_t(th)
+                v = body.verts_t(get_theta())
                 pts = (v[t_idx_t] * w_t[:, :, None]).sum(dim=1)
                 loss = ((pts - tgt) ** 2).sum(dim=1).mean().sqrt() * 1000.0
                 loss.backward()
                 opt.step()
                 steps += 1
                 with torch.no_grad():
-                    th.clamp_(0.05, 0.95)
-        theta = th.detach().numpy().astype(np.float64)
+                    if args.precond == "none":
+                        th.clamp_(0.05, 0.95)
+                    else:
+                        u.clamp_(-(0.45 / scale_t), 0.45 / scale_t)
+        theta = get_theta().detach().numpy().astype(np.float64)
         final = scorer.metrics(body.batch(theta)[0])
         err = np.abs(theta - target_theta)
         report["targets"][tname] = {
@@ -103,9 +144,10 @@ def main():
               f"| theta={np.round(theta, 3).tolist()} | paramL2={np.linalg.norm(theta - target_theta):.4f}",
               flush=True)
     report["wall_s"] = round(time.time() - t0, 1)
-    (out / "e1_metric_grad_report.json").write_text(
+    fname = "e1_metric_grad_report.json" if not args.tag else f"e1_metric_grad_{args.tag}_report.json"
+    (out / fname).write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print("wall", report["wall_s"], "s; wrote", out / "e1_metric_grad_report.json")
+    print("wall", report["wall_s"], "s; wrote", out / fname)
 
 
 if __name__ == "__main__":

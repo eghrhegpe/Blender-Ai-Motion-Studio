@@ -1,0 +1,38 @@
+{
+  "forward_model_equivalence": {
+    "neutral": {
+      "max_abs_diff_m": 0.0,
+      "rms_diff_mm": 0.0
+    },
+    "e1_hidden": {
+      "max_abs_diff_m": 0.0,
+      "rms_diff_mm": 0.0
+    },
+    "t3": {
+      "max_abs_diff_m": 0.0,
+      "rms_diff_mm": 0.0
+    }
+  },
+  "identity_vertices_vs_rest_vertices": {
+    "max_abs_component_m": 0.054899,
+    "max_vertex_dist_mm": 55.518,
+    "mean_vertex_dist_mm": 47.319,
+    "moved_gt_1mm_vertices": 13718
+  },
+  "e1_target_offsets_from_0p5": {
+    "T1_height": {
+      "height": 0.12
+    },
+    "T2_weight_muscle": {
+      "weight": 0.18,
+      "muscle": 0.16
+    },
+    "T3_mixed": {
+      "height": 0.1,
+      "weight": 0.12,
+      "muscle": 0.14,
+      "proportions": 0.06
+    }
+  },
+  "rest_bone_count": 104
+}

@@ -30,10 +30,13 @@ for p in (str(ROOT), str(HERE)):
 import anny  # noqa: E402
 from e1_param_recovery import make_forward  # noqa: E402
 
-# 中性素体的解剖地标（来自 Anny rest_bone_heads，见 docs/BODY-GT-E4-DIRECT-CONTROLS.md）
-Z_CROTCH = -0.10
-Z_KNEE = -0.35
-Z_ANKLE = -0.749
+# 中性素体的解剖地标（单位 m）。注意：本脚本网格是 Anny identity-pose `vertices`，它相对
+# bind-time `rest_vertices` 整体平移 z −0.0458 m（同形，脚底落地差；见 e1_contract_check.json）。
+# 骨架地标 rest knee=−0.3501 / ankle=−0.7486 换到 identity 坐标后为 −0.3959 / −0.7944。
+Z_SHIFT_IDENTITY_VS_REST = -0.0458
+Z_CROTCH = -0.10          # rest −0.0542（upperleg02 头高 / 裆部表面）
+Z_KNEE = -0.3959          # rest −0.3501 (lowerleg01)
+Z_ANKLE = -0.7944         # rest −0.7486 (foot)
 SHOULDER_BAND = (0.36, 0.58)
 
 # 三个控制的标称幅度（同时用于量体变化与 Jacobian 点）

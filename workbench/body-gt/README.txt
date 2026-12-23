@@ -57,3 +57,10 @@ E4 网格空间直接语义控制（2026-12-23，分支 exp/body-e4-direct-contr
   复跑：python workbench/body-gt/e4_direct_controls.py --out workbench/body-gt/out
   要点：其余 14 个量体变化 <0.01mm；3 列余弦=单位阵、归一化 cond 1.0（区域互不重叠）；
         单位控制量灵敏度仍差 64×（leg_len 311 vs calf_girth 4.9 mm RMS）；骨骼/权重/姿态变形与自相交未验。
+
+审查修复（2026-12-23，详见 docs/BODY-REVIEW-FIXES-2026-12-23.md）
+  e1_contract_check.py      两套 E1 前向模型逐顶点等价核对 + identity vertices vs rest_vertices 平移量 + 目标偏移
+  e4_rest_binding.py        rest 空间 leg_len +5% 形变 + 34 根后代骨骼重定位 + 独立 NumPy LBS（供 Blender 对照）
+  blender_e4_lbs_check.py   Blender 原生 Armature 对照 E4 新绑定（rest/膝屈40/髋摆30/组合），数值一致性 ≤0.0005 mm
+  e1_metric_grad.py         新增 --precond colnorm / --lr / --tag：显式列归一化重参数化（结论：仅 T2 改善，T1/T3 变差）
+  重跑：python workbench/body-gt/e1_jacobian_svd.py; python workbench/body-gt/e1_metric_grad.py --precond colnorm --lr 0.01 --tag colnorm_lr01

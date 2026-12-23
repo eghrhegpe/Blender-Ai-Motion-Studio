@@ -43,3 +43,4 @@
 | [BODY-GT-JACOBIAN-SVD.md](../BODY-GT-JACOBIAN-SVD.md) | 实验记录（2026-12-23） | Anny phenotype Jacobian SVD：灵敏度差 66×、归一化后 σ_min 0.082-0.092（age-height 对消）、有效自由度 4-5/6、17 维粗量体坐标不更良态 |
 | [BODY-GT-E1-OPTIMIZER.md](../BODY-GT-E1-OPTIMIZER.md) | 实验记录（2026-12-22） | E1 优化器对照：仅用表面几何（可微 ICP Chamfer / 采样 Chamfer Powell / IoU+Chamfer Powell / 顶点 L2 oracle）恢复隐藏 phenotype 参数；可微 Chamfer 3/3 到 L2 0.007–0.020，Powell 停在补偿解；度量新增 --bands 分带 |
 | [BODY-GT-E4-DIRECT-CONTROLS.md](../BODY-GT-E4-DIRECT-CONTROLS.md) | 实验记录（2026-12-23） | E4 网格空间直接语义控制：腿长/小腿围/肩宽三个保拓扑形变场，18 个量体零泄漏、顶点 Jacobian 正交 cond 1.0、灵敏度差 64×、绑定姿态未验 |
+| [BODY-REVIEW-FIXES-2026-12-23.md](../BODY-REVIEW-FIXES-2026-12-23.md) | 实验记录（2026-12-23） | 代码审查修复：SVD 弱方向换回原始参数空间（weight 主导）、量体真实条件数、列归一化预条件重跑（未一致改善）、E4 rest 空间骨骼重定位 + Blender LBS 0.0005 mm 数值一致；Route C 真人与关节变形质量仍未做 |

@@ -1,0 +1,121 @@
+{
+  "labels": [
+    "gender",
+    "age",
+    "muscle",
+    "weight",
+    "height",
+    "proportions"
+  ],
+  "start": 0.5,
+  "cand_points": 3000,
+  "target_cloud": 40000,
+  "outer": 40,
+  "inner": 10,
+  "lr": 0.003,
+  "loss": "ICP-style one-way candidate->target RMS distance (mm): sqrt(mean_i ||p_i-q_i||^2); nearest refreshed every 10 steps",
+  "precond": "colnorm",
+  "targets": {
+    "T1_height": {
+      "hidden": {
+        "height": 0.62
+      },
+      "theta": [
+        0.5665,
+        0.5407,
+        0.525,
+        0.4341,
+        0.5771,
+        0.4948
+      ],
+      "param_abs_err": {
+        "gender": 0.0665,
+        "age": 0.0407,
+        "muscle": 0.025,
+        "weight": 0.0659,
+        "height": 0.0429,
+        "proportions": 0.0052
+      },
+      "param_l2_err": 0.1137,
+      "evals": 400,
+      "final_metrics": {
+        "iou_mean": 0.97848,
+        "chamfer_mm": 2.958,
+        "v_l2_mm": 2.557
+      },
+      "seconds": 60.1
+    },
+    "T2_weight_muscle": {
+      "hidden": {
+        "weight": 0.68,
+        "muscle": 0.66
+      },
+      "theta": [
+        0.5,
+        0.5,
+        0.6606,
+        0.6752,
+        0.5008,
+        0.4974
+      ],
+      "param_abs_err": {
+        "gender": 0.0,
+        "age": 0.0,
+        "muscle": 0.0006,
+        "weight": 0.0048,
+        "height": 0.0008,
+        "proportions": 0.0026
+      },
+      "param_l2_err": 0.0056,
+      "evals": 400,
+      "final_metrics": {
+        "iou_mean": 0.99791,
+        "chamfer_mm": 2.578,
+        "v_l2_mm": 0.308
+      },
+      "seconds": 53.5
+    },
+    "T3_mixed": {
+      "hidden": {
+        "height": 0.6,
+        "weight": 0.62,
+        "muscle": 0.64,
+        "proportions": 0.56
+      },
+      "theta": [
+        0.5442,
+        0.5318,
+        0.6526,
+        0.5658,
+        0.5649,
+        0.561
+      ],
+      "param_abs_err": {
+        "gender": 0.0442,
+        "age": 0.0318,
+        "muscle": 0.0126,
+        "weight": 0.0542,
+        "height": 0.0351,
+        "proportions": 0.001
+      },
+      "param_l2_err": 0.0854,
+      "evals": 400,
+      "final_metrics": {
+        "iou_mean": 0.98333,
+        "chamfer_mm": 2.886,
+        "v_l2_mm": 1.964
+      },
+      "seconds": 61.7
+    }
+  },
+  "precond_column_rms_mm_per_unit": {
+    "gender": 70.656,
+    "age": 490.231,
+    "muscle": 8.472,
+    "weight": 7.4,
+    "height": 384.744,
+    "proportions": 31.381
+  },
+  "precond_ref_mm_per_unit": 54.504,
+  "wall_s": 180.9
+}
