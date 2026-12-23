@@ -160,6 +160,72 @@ def strand_mesh(name, a0, phi0, a1, z_tip, width, bulge=0.05, curl=0.16, thick=0
 
 
 
+def catmull(pts, n):
+    """Sample a Catmull-Rom spline through `pts` (Vector list) with n points."""
+    pts = [pts[0] - (pts[1] - pts[0])] + list(pts) + [pts[-1] + (pts[-1] - pts[-2])]
+    out = []
+    for i in range(n):
+        t = i / (n - 1) * (len(pts) - 3)
+        k = min(int(t), len(pts) - 4)
+        u = t - k
+        p0, p1, p2, p3 = pts[k], pts[k + 1], pts[k + 2], pts[k + 3]
+        out.append(0.5 * ((2 * p1) + (-p0 + p2) * u
+                          + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u
+                          + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u))
+    return out
+
+
+def tube_mesh(name, pts, width, thick=0.009, segs=26, nring=6, tip_start=0.55,
+              tip_sharp=0.12, root_taper=0.0, uv_shift=0.0, up=Vector((0.0, 0.0, 1.0))):
+    """Sweep a lens cross-section along an arbitrary centreline (a tail, a lock, an ahoge).
+
+    strand_mesh can only follow the scalp; this one takes the points, so a ponytail or a
+    flying strand can leave the head.
+    """
+    centers = catmull([Vector(p) for p in pts], segs)
+    verts, faces = [], []
+    for i, p in enumerate(centers):
+        s = i / (segs - 1)
+        t = (centers[min(i + 1, segs - 1)] - centers[max(i - 1, 0)])
+        t = t.normalized() if t.length > 1e-9 else Vector((0, 0, -1))
+        b = t.cross(up)
+        b = b.normalized() if b.length > 1e-6 else Vector((1, 0, 0))
+        n = b.cross(t).normalized()
+        w = width * (1.0 - root_taper * (1.0 - s))
+        if s > tip_start:
+            w *= max(tip_sharp, (1 - (s - tip_start) / (1 - tip_start)) ** 0.9)
+        th = thick * (1.0 - 0.7 * max(0.0, (s - tip_start) / (1 - tip_start)) ** 0.8)
+        ring = []
+        for k in range(nring):
+            u = k / (nring - 1) * 2 - 1
+            ring.append(p + b * (u * w * 0.5) + n * (w * 0.20 * (1 - u * u) + th * 0.5))
+        for k in range(nring):
+            u = 1 - k / (nring - 1) * 2
+            ring.append(p + b * (u * w * 0.5) + n * (w * 0.20 * (1 - u * u) - th * 0.5))
+        verts.extend(ring)
+        base = len(verts) - 2 * nring
+        if i:
+            prev = base - 2 * nring
+            for k in range(2 * nring):
+                k2 = (k + 1) % (2 * nring)
+                faces.append((prev + k, prev + k2, base + k2, base + k))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(v) for v in verts], [], faces)
+    me.update()
+    uv = me.uv_layers.new(name="UVMap")
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            vi = me.loops[li].vertex_index
+            j = vi % (2 * nring)
+            uu = (j / (nring - 1)) if j < nring else 1 - (j - nring) / (nring - 1)
+            vv = (vi // (2 * nring)) / (segs - 1)
+            uv.data[li].uv = (uu, min(0.999, vv * 0.9 + uv_shift))
+        poly.use_smooth = True
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
 def hair_texture(name="HairPinkTex", base=(0.99, 0.66, 0.75), w=256, h=512):
     img = bpy.data.images.new(name, w, h, alpha=True)
     v = np.linspace(0, 1, h)[:, None]

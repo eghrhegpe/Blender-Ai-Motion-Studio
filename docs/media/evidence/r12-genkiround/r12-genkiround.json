@@ -1,0 +1,152 @@
+{
+  "schema": "r12-genkiround/v1",
+  "generated_at_utc": "2026-12-23T15:28:37Z",
+  "hair": {
+    "style": "side_ponytail",
+    "shell_rings": [
+      144,
+      30
+    ],
+    "shells": 2,
+    "strands": 15,
+    "tails": 5,
+    "tie": "HairTie",
+    "ahoge": "Ahoge",
+    "generator": "workbench/r-experiments/character_hair.py + tube_mesh",
+    "vertices": 13336,
+    "bbox_m": [
+      [
+        -0.1244,
+        -0.1207,
+        1.169
+      ],
+      [
+        0.2099,
+        0.1411,
+        1.6939
+      ]
+    ],
+    "tip_z_mm": 1169.0,
+    "material": "GenkiRound_Hair",
+    "texture": "HairChestnutTex",
+    "modifier": [
+      "SOLIDIFY",
+      "NODES"
+    ]
+  },
+  "face": {
+    "materials": [
+      "F00_000_00_FaceMouth_00_FACE",
+      "F00_000_00_EyeWhite_00_EYE",
+      "F00_000_00_FaceEyeline_00_FACE",
+      "F00_000_00_FaceEyelash_00_FACE",
+      "F00_000_00_FaceBrow_00_FACE",
+      "GenkiRound_Iris",
+      "F00_000_00_EyeHighlight_00_EYE",
+      "F00_000_00_Face_00_SKIN",
+      "F00_000_00_EyeExtra_01_EYE"
+    ],
+    "shape_keys": 57
+  },
+  "outfit": {
+    "F00_001_01_Tops_01_CLOTH": {
+      "material": "GenkiRound_Tops",
+      "lit": [
+        1.35,
+        1.28,
+        1.05
+      ],
+      "texture_tint": [
+        250,
+        238,
+        210
+      ]
+    },
+    "F00_001_01_Bottoms_01_CLOTH": {
+      "material": "GenkiRound_Skirt",
+      "lit": [
+        1.15,
+        0.72,
+        0.58
+      ],
+      "texture_tint": [
+        198,
+        124,
+        98
+      ]
+    },
+    "F00_001_01_Accessory_Tie_01_CLOTH": {
+      "material": "GenkiRound_Ribbon",
+      "lit": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "texture_tint": [
+        222,
+        150,
+        62
+      ]
+    }
+  },
+  "stance": {
+    "arms_down_deg": 62.0,
+    "elbow_deg": 8.0,
+    "head_yaw_deg": 4.0,
+    "head_roll_deg": -3.0
+  },
+  "renders": {
+    "body": [
+      "build/round8/r12-genkiround/renders/front.png",
+      "build/round8/r12-genkiround/renders/three_quarter.png",
+      "build/round8/r12-genkiround/renders/side.png",
+      "build/round8/r12-genkiround/renders/back.png"
+    ],
+    "head": [
+      "build/round8/r12-genkiround/renders/head_front.png",
+      "build/round8/r12-genkiround/renders/head_three_quarter.png",
+      "build/round8/r12-genkiround/renders/head_side.png",
+      "build/round8/r12-genkiround/renders/head_back.png"
+    ],
+    "closeup": "build/round8/r12-genkiround/renders/face_closeup.png",
+    "detail": [
+      "build/round8/r12-genkiround/renders/tail_detail.png",
+      "build/round8/r12-genkiround/renders/tail_side_detail.png"
+    ]
+  },
+  "animation": {
+    "keys": [
+      1,
+      7,
+      13,
+      19,
+      25
+    ],
+    "fps": 12,
+    "yaw_peak_deg": 7.0,
+    "mp4": "docs/media/evidence/r12-genkiround/r12-idle.mp4",
+    "frames_dir": "build/round8/r12-genkiround/anim",
+    "mp4_bytes": 29722
+  },
+  "outputs": {
+    "GenkiRound.blend": 20685653,
+    "GenkiRound.glb": 11683064,
+    "GenkiRound.vrm": 20531208
+  },
+  "vrm_ok": true,
+  "vrm_error": "",
+  "seconds": 127.58,
+  "limitations": [
+    "The tail is five swept tubes with a fat ring at the gather point; it has no strands, no twist and no gravity sim.",
+    "Tail and ahoge are rigidly bound to the head bone, so they follow head turns but cannot swing.",
+    "The short-cut shell is the same lofted curtain as the bob, only with a 70 mm drop; it is a cap, not a cut.",
+    "Outfit is MToon factors on the template meshes; no new garment geometry.",
+    "Idle is a 2 s head/arm clip encoded to mp4, not inside the VRM, no runtime check."
+  ],
+  "sheets": [
+    "docs/media/evidence/r12-genkiround/r12-views.png",
+    "docs/media/evidence/r12-genkiround/r12-head.png",
+    "docs/media/evidence/r12-genkiround/r12-before-after.png",
+    "docs/media/evidence/r12-genkiround/r12-closeup.png"
+  ]
+}
