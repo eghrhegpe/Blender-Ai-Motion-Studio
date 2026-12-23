@@ -52,3 +52,4 @@
 | [BODY-FOOT-LAST-EXPERIMENT.md](../BODY-FOOT-LAST-EXPERIMENT.md) | 实验记录（2026-12-23） | B 路实验 D：Anny 真实脚→袜壳→可复用鞋楦（五趾合并包络、高跟 pitch）→短靴/低帮派生；3 体型×左右脚，非流形/退化/自交/三角相交/内点全 0 |
 | [SOCKBOOT-RELIABILITY.md](../SOCKBOOT-RELIABILITY.md) | 实验记录（2026-12-23） | C 路工程可靠性：Cursor Pivot 根因（几何正确、修 G 引导）、UV 2K 探针、Anny 权重 E0–E3 与三层精确穿模/动态步态/四类负控、门禁排序口径 |
 | [BODY-CHARACTER-EDIT-EXPERIMENT.md](../BODY-CHARACTER-EDIT-EXPERIMENT.md) | 实验记录（2026-12-23） | 成熟角色创建参考与 E4 原生滑块、袜片联动、Action 重开对照 |
+| [BODY-GT-E6-FULLBODY.md](../BODY-GT-E6-FULLBODY.md) | 实验记录（2026-12-23） | E6 完整人体局部拟合无切割：A 0翻转/1.18mm、腿外0位移/边界0；B足部低ARAP 8翻转；C 语义预形变 3翻转/1.61mm/极端面18未胜A；极端四边面与Blender原生LBS+细分验证（趾根2个>90°翘曲）；E5袜筒静态0穿插、膝90 178穿插80自交动态失败 |
