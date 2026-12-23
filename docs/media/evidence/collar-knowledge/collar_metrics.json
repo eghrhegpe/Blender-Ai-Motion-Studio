@@ -1,0 +1,1922 @@
+{
+ "schema": "collar-knowledge/v1",
+ "generated_at_utc": "2026-12-23T12:26:38Z",
+ "character": "/home/user/motion-studio-sockboots/build/round5/jk-girl-unified.blend",
+ "collar_line": {
+  "z0": 1.326,
+  "n": 24,
+  "clearance_mm": 6.0,
+  "radial_bias_mm": 0.0,
+  "clamp_mm": [
+   50.0,
+   78.0
+  ],
+  "front_dip_mm": 5.0,
+  "band_mm": 2.0,
+  "band_up_mm": 13.0,
+  "samples": 72,
+  "window": true,
+  "r_min_mm": 56.0,
+  "r_max_mm": 75.42,
+  "surface_samples": 72
+ },
+ "assets": {
+  "collar_shirt": {
+   "topology": {
+    "vertices": 7106,
+    "edges": 14240,
+    "faces": 7136,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "components": 1,
+    "volume_cm3": 17.3525
+   },
+   "self_intersections": {
+    "pairs_exact": 0,
+    "truncated": false
+   },
+   "section": {
+    "rows": [
+     {
+      "angle_deg": 0.0,
+      "verts": 611,
+      "z_span_mm": 18.6,
+      "r_span_mm": 30.65
+     },
+     {
+      "angle_deg": 30.0,
+      "verts": 627,
+      "z_span_mm": 14.71,
+      "r_span_mm": 22.35
+     },
+     {
+      "angle_deg": 150.0,
+      "verts": 632,
+      "z_span_mm": 14.71,
+      "r_span_mm": 22.52
+     },
+     {
+      "angle_deg": 180.0,
+      "verts": 617,
+      "z_span_mm": 18.65,
+      "r_span_mm": 30.61
+     },
+     {
+      "angle_deg": 210.0,
+      "verts": 554,
+      "z_span_mm": 18.89,
+      "r_span_mm": 30.34
+     },
+     {
+      "angle_deg": 240.0,
+      "verts": 517,
+      "z_span_mm": 18.89,
+      "r_span_mm": 29.74
+     },
+     {
+      "angle_deg": 270.0,
+      "verts": 515,
+      "z_span_mm": 18.89,
+      "r_span_mm": 27.61
+     },
+     {
+      "angle_deg": 300.0,
+      "verts": 508,
+      "z_span_mm": 18.89,
+      "r_span_mm": 29.63
+     },
+     {
+      "angle_deg": 330.0,
+      "verts": 555,
+      "z_span_mm": 18.89,
+      "r_span_mm": 30.21
+     }
+    ],
+    "stand_span_mm_mean": 17.9,
+    "stand_span_mm_min": 14.71,
+    "fall_reach_mm_mean": 28.18,
+    "fall_reach_mm_min": 22.35
+   },
+   "spec_geometry": {
+    "stand_mm": 12.0,
+    "fold_mm": 7.0,
+    "fall_mm": 26.0,
+    "drop_mm": 18.0,
+    "thickness_mm": 1.4,
+    "fold_angle_deg": 131.3
+   },
+   "extents": {
+    "z_span_mm": 18.89,
+    "r_span_mm": 39.84,
+    "bbox_min": [
+     -0.0931,
+     -0.0607,
+     1.3192
+    ],
+    "bbox_max": [
+     0.0937,
+     0.082,
+     1.3381
+    ]
+   },
+   "fit": {
+    "Tops": {
+     "exact_pairs": 8,
+     "min_mm": 0.003,
+     "mean_mm": 13.741,
+     "exact_outside_root": {
+      "pairs_exact": 0,
+      "trimmed_triangles": 12878,
+      "kept_triangles": 1330,
+      "root_zone_mm": 22.799999999999997
+     }
+    },
+    "Body": {
+     "exact_pairs": 0,
+     "min_mm": 4.335,
+     "mean_mm": 26.514,
+     "exact_outside_root": {
+      "pairs_exact": 0,
+      "trimmed_triangles": 12878,
+      "kept_triangles": 1330,
+      "root_zone_mm": 22.799999999999997
+     }
+    },
+    "Face": {
+     "exact_pairs": 0,
+     "min_mm": 42.606,
+     "mean_mm": 69.703,
+     "exact_outside_root": {
+      "pairs_exact": 0,
+      "trimmed_triangles": 12878,
+      "kept_triangles": 1330,
+      "root_zone_mm": 22.799999999999997
+     }
+    },
+    "Hair": {
+     "exact_pairs": 0,
+     "min_mm": 27.874,
+     "mean_mm": 43.225,
+     "exact_outside_root": {
+      "pairs_exact": 0,
+      "trimmed_triangles": 12878,
+      "kept_triangles": 1330,
+      "root_zone_mm": 22.799999999999997
+     }
+    }
+   },
+   "curve_structure": {
+    "object_type": "CURVE",
+    "data_type": "Curve",
+    "spline_type": "BEZIER",
+    "control_points": 14,
+    "resolution_u": 16,
+    "twist_mode": "MINIMUM",
+    "bevel_mode": "OBJECT",
+    "bevel_object": "Collar_Shirt_Profile",
+    "use_fill_caps": true,
+    "modifiers": [],
+    "cyclic_centerline": false,
+    "editable_curve": true,
+    "all_edits_non_destructive": true,
+    "materials": [
+     "MK_Collar_CottonWhite"
+    ],
+    "radius_keys": [
+     0.55,
+     0.72,
+     0.88,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.88,
+     0.72,
+     0.55
+    ],
+    "tilt_deg_keys": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "handles": [
+     [
+      [
+       0.05095,
+       -0.05095,
+       1.3251
+      ],
+      [
+       0.04576,
+       -0.05666,
+       1.32486
+      ],
+      [
+       0.05614,
+       -0.04525,
+       1.32533
+      ]
+     ],
+     [
+      [
+       0.06653,
+       -0.03384,
+       1.3258
+      ],
+      [
+       0.0633,
+       -0.0405,
+       1.32566
+      ],
+      [
+       0.06975,
+       -0.02718,
+       1.32595
+      ]
+     ],
+     [
+      [
+       0.0703,
+       -0.01099,
+       1.32597
+      ],
+      [
+       0.07081,
+       -0.0185,
+       1.32594
+      ],
+      [
+       0.0698,
+       -0.00348,
+       1.32601
+      ]
+     ],
+     [
+      [
+       0.06348,
+       0.0112,
+       1.326
+      ],
+      [
+       0.06657,
+       0.0041,
+       1.32599
+      ],
+      [
+       0.06039,
+       0.0183,
+       1.326
+      ]
+     ],
+     [
+      [
+       0.05176,
+       0.03161,
+       1.326
+      ],
+      [
+       0.05664,
+       0.0256,
+       1.326
+      ],
+      [
+       0.04688,
+       0.03763,
+       1.326
+      ]
+     ],
+     [
+      [
+       0.03418,
+       0.04729,
+       1.326
+      ],
+      [
+       0.04078,
+       0.0435,
+       1.326
+      ],
+      [
+       0.02758,
+       0.05109,
+       1.326
+      ]
+     ],
+     [
+      [
+       0.01216,
+       0.0544,
+       1.326
+      ],
+      [
+       0.01973,
+       0.05319,
+       1.326
+      ],
+      [
+       0.00459,
+       0.0556,
+       1.326
+      ]
+     ],
+     [
+      [
+       -0.01124,
+       0.05452,
+       1.326
+      ],
+      [
+       -0.00365,
+       0.05567,
+       1.326
+      ],
+      [
+       -0.01882,
+       0.05337,
+       1.326
+      ]
+     ],
+     [
+      [
+       -0.03335,
+       0.04751,
+       1.326
+      ],
+      [
+       -0.02673,
+       0.05129,
+       1.326
+      ],
+      [
+       -0.03996,
+       0.04372,
+       1.326
+      ]
+     ],
+     [
+      [
+       -0.05093,
+       0.03183,
+       1.326
+      ],
+      [
+       -0.04603,
+       0.03783,
+       1.326
+      ],
+      [
+       -0.05584,
+       0.02583,
+       1.326
+      ]
+     ],
+     [
+      [
+       -0.06278,
+       0.01152,
+       1.326
+      ],
+      [
+       -0.05964,
+       0.01859,
+       1.326
+      ],
+      [
+       -0.06592,
+       0.00444,
+       1.32599
+      ]
+     ],
+     [
+      [
+       -0.06975,
+       -0.01064,
+       1.32597
+      ],
+      [
+       -0.06919,
+       -0.00313,
+       1.32601
+      ],
+      [
+       -0.07032,
+       -0.01815,
+       1.32594
+      ]
+     ],
+     [
+      [
+       -0.06618,
+       -0.03352,
+       1.3258
+      ],
+      [
+       -0.06935,
+       -0.02684,
+       1.32595
+      ],
+      [
+       -0.06301,
+       -0.0402,
+       1.32566
+      ]
+     ],
+     [
+      [
+       -0.05074,
+       -0.05074,
+       1.3251
+      ],
+      [
+       -0.05589,
+       -0.045,
+       1.32533
+      ],
+      [
+       -0.0456,
+       -0.05648,
+       1.32486
+      ]
+     ]
+    ]
+   },
+   "non_destructive": {
+    "curve_editable": true,
+    "mesh_with_live_modifiers": false,
+    "cyclic_centerline": false,
+    "modifiers": [],
+    "profile_object": "Collar_Shirt_Profile",
+    "data_applied": false
+   },
+   "spec": {
+    "section": {
+     "stand_mm": 12.0,
+     "fold_mm": 7.0,
+     "fall_mm": 26.0,
+     "drop_mm": 18.0,
+     "thickness_mm": 1.4,
+     "clearance_mm": 6.0
+    },
+    "lean_deg": 12.0,
+    "cyclic": false,
+    "front_gap_deg": 72.0,
+    "radius_profile": [
+     0.55,
+     0.72,
+     0.88,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.88,
+     0.72,
+     0.55
+    ],
+    "tilt_deg": 0.0,
+    "material": "cotton_white",
+    "role": "shirt collar: stand + roll + fall, open at the placket"
+   },
+   "gates": {
+    "closed_manifold": true,
+    "boundary_edges": true,
+    "nonmanifold_edges": true,
+    "self_intersections": true,
+    "stand_ok": true,
+    "fall_ok": true,
+    "fold_angle_ok": true,
+    "fit_ok": true,
+    "non_destructive_ok": true
+   },
+   "collar_line": {
+    "z0": 1.326,
+    "n": 24,
+    "clearance_mm": 6.0,
+    "radial_bias_mm": 0.0,
+    "clamp_mm": [
+     50.0,
+     78.0
+    ],
+    "front_dip_mm": 5.0,
+    "band_mm": 2.0,
+    "band_up_mm": 13.0,
+    "samples": 72,
+    "window": true,
+    "r_min_mm": 56.0,
+    "r_max_mm": 75.42,
+    "surface_samples": 72
+   }
+  },
+  "collar_sailor": {
+   "topology": {
+    "vertices": 7106,
+    "edges": 14240,
+    "faces": 7136,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "components": 1,
+    "volume_cm3": 24.8621
+   },
+   "self_intersections": {
+    "pairs_exact": 0,
+    "truncated": false
+   },
+   "section": {
+    "rows": [
+     {
+      "angle_deg": 0.0,
+      "verts": 607,
+      "z_span_mm": 12.49,
+      "r_span_mm": 35.71
+     },
+     {
+      "angle_deg": 30.0,
+      "verts": 626,
+      "z_span_mm": 9.61,
+      "r_span_mm": 26.42
+     },
+     {
+      "angle_deg": 150.0,
+      "verts": 631,
+      "z_span_mm": 9.61,
+      "r_span_mm": 26.59
+     },
+     {
+      "angle_deg": 180.0,
+      "verts": 613,
+      "z_span_mm": 12.49,
+      "r_span_mm": 35.7
+     },
+     {
+      "angle_deg": 210.0,
+      "verts": 556,
+      "z_span_mm": 16.59,
+      "r_span_mm": 45.66
+     },
+     {
+      "angle_deg": 240.0,
+      "verts": 514,
+      "z_span_mm": 16.59,
+      "r_span_mm": 47.4
+     },
+     {
+      "angle_deg": 270.0,
+      "verts": 520,
+      "z_span_mm": 16.59,
+      "r_span_mm": 45.23
+     },
+     {
+      "angle_deg": 300.0,
+      "verts": 511,
+      "z_span_mm": 16.59,
+      "r_span_mm": 47.18
+     },
+     {
+      "angle_deg": 330.0,
+      "verts": 555,
+      "z_span_mm": 16.59,
+      "r_span_mm": 45.6
+     }
+    ],
+    "stand_span_mm_mean": 14.13,
+    "stand_span_mm_min": 9.61,
+    "fall_reach_mm_mean": 39.5,
+    "fall_reach_mm_min": 26.42
+   },
+   "spec_geometry": {
+    "stand_mm": 9.0,
+    "fold_mm": 6.0,
+    "fall_mm": 34.0,
+    "drop_mm": 12.0,
+    "thickness_mm": 1.4,
+    "fold_angle_deg": 110.7
+   },
+   "extents": {
+    "z_span_mm": 16.59,
+    "r_span_mm": 49.97,
+    "bbox_min": [
+     -0.0986,
+     -0.0625,
+     1.3212
+    ],
+    "bbox_max": [
+     0.0992,
+     0.0994,
+     1.3378
+    ]
+   },
+   "fit": {
+    "Tops": {
+     "exact_pairs": 8,
+     "min_mm": 0.003,
+     "mean_mm": 15.158,
+     "exact_outside_root": {
+      "pairs_exact": 0,
+      "trimmed_triangles": 10615,
+      "kept_triangles": 3593,
+      "root_zone_mm": 20.35
+     }
+    },
+    "Body": {
+     "exact_pairs": 0,
+     "min_mm": 4.308,
+     "mean_mm": 27.899,
+     "exact_outside_root": {
+      "pairs_exact": 0,
+      "trimmed_triangles": 10615,
+      "kept_triangles": 3593,
+      "root_zone_mm": 20.35
+     }
+    },
+    "Face": {
+     "exact_pairs": 0,
+     "min_mm": 44.275,
+     "mean_mm": 71.648,
+     "exact_outside_root": {
+      "pairs_exact": 0,
+      "trimmed_triangles": 10615,
+      "kept_triangles": 3593,
+      "root_zone_mm": 20.35
+     }
+    },
+    "Hair": {
+     "exact_pairs": 0,
+     "min_mm": 30.617,
+     "mean_mm": 44.604,
+     "exact_outside_root": {
+      "pairs_exact": 0,
+      "trimmed_triangles": 10615,
+      "kept_triangles": 3593,
+      "root_zone_mm": 20.35
+     }
+    }
+   },
+   "curve_structure": {
+    "object_type": "CURVE",
+    "data_type": "Curve",
+    "spline_type": "BEZIER",
+    "control_points": 14,
+    "resolution_u": 16,
+    "twist_mode": "MINIMUM",
+    "bevel_mode": "OBJECT",
+    "bevel_object": "Collar_Sailor_Profile",
+    "use_fill_caps": true,
+    "modifiers": [],
+    "cyclic_centerline": false,
+    "editable_curve": true,
+    "all_edits_non_destructive": true,
+    "materials": [
+     "MK_Collar_NavyWool"
+    ],
+    "radius_keys": [
+     0.5,
+     0.66,
+     0.84,
+     0.98,
+     1.28,
+     1.28,
+     1.28,
+     1.28,
+     1.28,
+     1.28,
+     0.98,
+     0.84,
+     0.66,
+     0.5
+    ],
+    "tilt_deg_keys": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "handles": [
+     [
+      [
+       0.05095,
+       -0.05095,
+       1.3251
+      ],
+      [
+       0.04576,
+       -0.05666,
+       1.32486
+      ],
+      [
+       0.05614,
+       -0.04525,
+       1.32533
+      ]
+     ],
+     [
+      [
+       0.06653,
+       -0.03384,
+       1.3258
+      ],
+      [
+       0.0633,
+       -0.0405,
+       1.32566
+      ],
+      [
+       0.06975,
+       -0.02718,
+       1.32595
+      ]
+     ],
+     [
+      [
+       0.0703,
+       -0.01099,
+       1.32597
+      ],
+      [
+       0.07081,
+       -0.0185,
+       1.32594
+      ],
+      [
+       0.0698,
+       -0.00348,
+       1.32601
+      ]
+     ],
+     [
+      [
+       0.06348,
+       0.0112,
+       1.326
+      ],
+      [
+       0.06657,
+       0.0041,
+       1.32599
+      ],
+      [
+       0.06039,
+       0.0183,
+       1.326
+      ]
+     ],
+     [
+      [
+       0.05176,
+       0.03161,
+       1.326
+      ],
+      [
+       0.05664,
+       0.0256,
+       1.326
+      ],
+      [
+       0.04688,
+       0.03763,
+       1.326
+      ]
+     ],
+     [
+      [
+       0.03418,
+       0.04729,
+       1.326
+      ],
+      [
+       0.04078,
+       0.0435,
+       1.326
+      ],
+      [
+       0.02758,
+       0.05109,
+       1.326
+      ]
+     ],
+     [
+      [
+       0.01216,
+       0.0544,
+       1.326
+      ],
+      [
+       0.01973,
+       0.05319,
+       1.326
+      ],
+      [
+       0.00459,
+       0.0556,
+       1.326
+      ]
+     ],
+     [
+      [
+       -0.01124,
+       0.05452,
+       1.326
+      ],
+      [
+       -0.00365,
+       0.05567,
+       1.326
+      ],
+      [
+       -0.01882,
+       0.05337,
+       1.326
+      ]
+     ],
+     [
+      [
+       -0.03335,
+       0.04751,
+       1.326
+      ],
+      [
+       -0.02673,
+       0.05129,
+       1.326
+      ],
+      [
+       -0.03996,
+       0.04372,
+       1.326
+      ]
+     ],
+     [
+      [
+       -0.05093,
+       0.03183,
+       1.326
+      ],
+      [
+       -0.04603,
+       0.03783,
+       1.326
+      ],
+      [
+       -0.05584,
+       0.02583,
+       1.326
+      ]
+     ],
+     [
+      [
+       -0.06278,
+       0.01152,
+       1.326
+      ],
+      [
+       -0.05964,
+       0.01859,
+       1.326
+      ],
+      [
+       -0.06592,
+       0.00444,
+       1.32599
+      ]
+     ],
+     [
+      [
+       -0.06975,
+       -0.01064,
+       1.32597
+      ],
+      [
+       -0.06919,
+       -0.00313,
+       1.32601
+      ],
+      [
+       -0.07032,
+       -0.01815,
+       1.32594
+      ]
+     ],
+     [
+      [
+       -0.06618,
+       -0.03352,
+       1.3258
+      ],
+      [
+       -0.06935,
+       -0.02684,
+       1.32595
+      ],
+      [
+       -0.06301,
+       -0.0402,
+       1.32566
+      ]
+     ],
+     [
+      [
+       -0.05074,
+       -0.05074,
+       1.3251
+      ],
+      [
+       -0.05589,
+       -0.045,
+       1.32533
+      ],
+      [
+       -0.0456,
+       -0.05648,
+       1.32486
+      ]
+     ]
+    ]
+   },
+   "non_destructive": {
+    "curve_editable": true,
+    "mesh_with_live_modifiers": false,
+    "cyclic_centerline": false,
+    "modifiers": [],
+    "profile_object": "Collar_Sailor_Profile",
+    "data_applied": false
+   },
+   "spec": {
+    "section": {
+     "stand_mm": 9.0,
+     "fold_mm": 6.0,
+     "fall_mm": 34.0,
+     "drop_mm": 12.0,
+     "thickness_mm": 1.4,
+     "clearance_mm": 7.0
+    },
+    "lean_deg": 16.0,
+    "cyclic": false,
+    "front_gap_deg": 72.0,
+    "radius_profile": [
+     0.5,
+     0.66,
+     0.84,
+     0.98,
+     1.28,
+     1.28,
+     1.28,
+     1.28,
+     1.28,
+     1.28,
+     0.98,
+     0.84,
+     0.66,
+     0.5
+    ],
+    "tilt_deg": 0.0,
+    "material": "navy_wool",
+    "role": "sailor flap: same section, wider/flatter fall at the back"
+   },
+   "gates": {
+    "closed_manifold": true,
+    "boundary_edges": true,
+    "nonmanifold_edges": true,
+    "self_intersections": true,
+    "stand_ok": true,
+    "fall_ok": true,
+    "fold_angle_ok": true,
+    "fit_ok": true,
+    "non_destructive_ok": true
+   },
+   "collar_line": {
+    "z0": 1.326,
+    "n": 24,
+    "clearance_mm": 6.0,
+    "radial_bias_mm": 0.0,
+    "clamp_mm": [
+     50.0,
+     78.0
+    ],
+    "front_dip_mm": 5.0,
+    "band_mm": 2.0,
+    "band_up_mm": 13.0,
+    "samples": 72,
+    "window": true,
+    "r_min_mm": 56.0,
+    "r_max_mm": 75.42,
+    "surface_samples": 72
+   }
+  },
+  "cuff_sleeve": {
+   "topology": {
+    "vertices": 6528,
+    "edges": 13056,
+    "faces": 6528,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 0,
+    "genus_total": 1.0,
+    "components": 1,
+    "volume_cm3": 12.3316
+   },
+   "self_intersections": {
+    "pairs_exact": 0,
+    "truncated": false
+   },
+   "section": {
+    "rows": [
+     {
+      "angle_deg": 0.0,
+      "verts": 374,
+      "z_span_mm": 10.02,
+      "r_span_mm": 15.06
+     },
+     {
+      "angle_deg": 30.0,
+      "verts": 374,
+      "z_span_mm": 10.02,
+      "r_span_mm": 15.07
+     },
+     {
+      "angle_deg": 60.0,
+      "verts": 374,
+      "z_span_mm": 10.02,
+      "r_span_mm": 15.07
+     },
+     {
+      "angle_deg": 90.0,
+      "verts": 374,
+      "z_span_mm": 10.02,
+      "r_span_mm": 15.06
+     },
+     {
+      "angle_deg": 120.0,
+      "verts": 374,
+      "z_span_mm": 10.02,
+      "r_span_mm": 15.07
+     },
+     {
+      "angle_deg": 150.0,
+      "verts": 374,
+      "z_span_mm": 10.02,
+      "r_span_mm": 15.07
+     },
+     {
+      "angle_deg": 180.0,
+      "verts": 374,
+      "z_span_mm": 10.02,
+      "r_span_mm": 15.06
+     },
+     {
+      "angle_deg": 210.0,
+      "verts": 374,
+      "z_span_mm": 10.02,
+      "r_span_mm": 15.07
+     },
+     {
+      "angle_deg": 240.0,
+      "verts": 413,
+      "z_span_mm": 10.02,
+      "r_span_mm": 16.32
+     },
+     {
+      "angle_deg": 270.0,
+      "verts": 383,
+      "z_span_mm": 10.02,
+      "r_span_mm": 16.87
+     },
+     {
+      "angle_deg": 300.0,
+      "verts": 374,
+      "z_span_mm": 10.02,
+      "r_span_mm": 15.07
+     },
+     {
+      "angle_deg": 330.0,
+      "verts": 374,
+      "z_span_mm": 10.02,
+      "r_span_mm": 15.07
+     }
+    ],
+    "stand_span_mm_mean": 10.02,
+    "stand_span_mm_min": 10.02,
+    "fall_reach_mm_mean": 15.32,
+    "fall_reach_mm_min": 15.06
+   },
+   "spec_geometry": {
+    "stand_mm": 10.0,
+    "fold_mm": 5.0,
+    "fall_mm": 14.0,
+    "drop_mm": 7.0,
+    "thickness_mm": 1.2,
+    "fold_angle_deg": 126.0
+   },
+   "extents": {
+    "z_span_mm": 154.87,
+    "r_span_mm": 20.74,
+    "bbox_min": [
+     0.2049,
+     -0.0774,
+     1.1796
+    ],
+    "bbox_max": [
+     0.2149,
+     0.078,
+     1.3344
+    ]
+   },
+   "fit": {
+    "Tops": {
+     "exact_pairs": 0,
+     "min_mm": 2.95,
+     "mean_mm": 14.203,
+     "exact_outside_root": {
+      "pairs_exact": 0,
+      "trimmed_triangles": 9518,
+      "kept_triangles": 3538,
+      "root_zone_mm": 14.5
+     }
+    },
+    "Body": {
+     "exact_pairs": 0,
+     "min_mm": 25.015,
+     "mean_mm": 36.504,
+     "exact_outside_root": {
+      "pairs_exact": 0,
+      "trimmed_triangles": 9518,
+      "kept_triangles": 3538,
+      "root_zone_mm": 14.5
+     }
+    },
+    "Face": {
+     "exact_pairs": 0,
+     "min_mm": 139.386,
+     "mean_mm": 202.623,
+     "exact_outside_root": {
+      "pairs_exact": 0,
+      "trimmed_triangles": 9518,
+      "kept_triangles": 3538,
+      "root_zone_mm": 14.5
+     }
+    },
+    "Hair": {
+     "exact_pairs": 0,
+     "min_mm": 24.324,
+     "mean_mm": 78.39,
+     "exact_outside_root": {
+      "pairs_exact": 0,
+      "trimmed_triangles": 9518,
+      "kept_triangles": 3538,
+      "root_zone_mm": 14.5
+     }
+    }
+   },
+   "curve_structure": {
+    "object_type": "CURVE",
+    "data_type": "Curve",
+    "spline_type": "BEZIER",
+    "control_points": 16,
+    "resolution_u": 12,
+    "twist_mode": "MINIMUM",
+    "bevel_mode": "OBJECT",
+    "bevel_object": "Cuff_Sleeve_Profile",
+    "use_fill_caps": true,
+    "modifiers": [],
+    "cyclic_centerline": true,
+    "editable_curve": true,
+    "all_edits_non_destructive": true,
+    "materials": [
+     "MK_Collar_CottonWhite"
+    ],
+    "radius_keys": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "tilt_deg_keys": [
+     90.0,
+     90.0,
+     90.0,
+     90.0,
+     90.0,
+     90.0,
+     90.0,
+     90.0,
+     90.0,
+     90.0,
+     90.0,
+     90.0,
+     90.0,
+     90.0,
+     90.0,
+     90.0
+    ],
+    "handles": [
+     [
+      [
+       0.205,
+       0.063,
+       1.257
+      ],
+      [
+       0.205,
+       0.0646,
+       1.24896
+      ],
+      [
+       0.205,
+       0.0614,
+       1.26504
+      ]
+     ],
+     [
+      [
+       0.205,
+       0.0582,
+       1.28111
+      ],
+      [
+       0.205,
+       0.06128,
+       1.27368
+      ],
+      [
+       0.205,
+       0.05513,
+       1.28853
+      ]
+     ],
+     [
+      [
+       0.205,
+       0.04455,
+       1.30155
+      ],
+      [
+       0.205,
+       0.05023,
+       1.29587
+      ],
+      [
+       0.205,
+       0.03887,
+       1.30723
+      ]
+     ],
+     [
+      [
+       0.205,
+       0.02411,
+       1.3152
+      ],
+      [
+       0.205,
+       0.03153,
+       1.31213
+      ],
+      [
+       0.205,
+       0.01668,
+       1.31828
+      ]
+     ],
+     [
+      [
+       0.205,
+       0.0,
+       1.32
+      ],
+      [
+       0.205,
+       0.00804,
+       1.32
+      ],
+      [
+       0.205,
+       -0.00804,
+       1.32
+      ]
+     ],
+     [
+      [
+       0.205,
+       -0.02411,
+       1.3152
+      ],
+      [
+       0.205,
+       -0.01668,
+       1.31828
+      ],
+      [
+       0.205,
+       -0.03153,
+       1.31213
+      ]
+     ],
+     [
+      [
+       0.205,
+       -0.04455,
+       1.30155
+      ],
+      [
+       0.205,
+       -0.03887,
+       1.30723
+      ],
+      [
+       0.205,
+       -0.05023,
+       1.29587
+      ]
+     ],
+     [
+      [
+       0.205,
+       -0.0582,
+       1.28111
+      ],
+      [
+       0.205,
+       -0.05513,
+       1.28853
+      ],
+      [
+       0.205,
+       -0.06128,
+       1.27368
+      ]
+     ],
+     [
+      [
+       0.205,
+       -0.063,
+       1.257
+      ],
+      [
+       0.205,
+       -0.063,
+       1.26504
+      ],
+      [
+       0.205,
+       -0.063,
+       1.24896
+      ]
+     ],
+     [
+      [
+       0.205,
+       -0.0582,
+       1.23289
+      ],
+      [
+       0.205,
+       -0.06128,
+       1.24032
+      ],
+      [
+       0.205,
+       -0.05513,
+       1.22547
+      ]
+     ],
+     [
+      [
+       0.205,
+       -0.04455,
+       1.21245
+      ],
+      [
+       0.205,
+       -0.05023,
+       1.21813
+      ],
+      [
+       0.205,
+       -0.03887,
+       1.20677
+      ]
+     ],
+     [
+      [
+       0.205,
+       -0.02411,
+       1.1988
+      ],
+      [
+       0.205,
+       -0.03153,
+       1.20187
+      ],
+      [
+       0.205,
+       -0.01668,
+       1.19572
+      ]
+     ],
+     [
+      [
+       0.205,
+       -0.0,
+       1.194
+      ],
+      [
+       0.205,
+       -0.00804,
+       1.194
+      ],
+      [
+       0.205,
+       0.00804,
+       1.194
+      ]
+     ],
+     [
+      [
+       0.205,
+       0.02411,
+       1.1988
+      ],
+      [
+       0.205,
+       0.01668,
+       1.19572
+      ],
+      [
+       0.205,
+       0.03153,
+       1.20187
+      ]
+     ],
+     [
+      [
+       0.205,
+       0.04455,
+       1.21245
+      ],
+      [
+       0.205,
+       0.03887,
+       1.20677
+      ],
+      [
+       0.205,
+       0.05023,
+       1.21813
+      ]
+     ],
+     [
+      [
+       0.205,
+       0.0582,
+       1.23289
+      ],
+      [
+       0.205,
+       0.05365,
+       1.22608
+      ],
+      [
+       0.205,
+       0.06276,
+       1.2397
+      ]
+     ]
+    ]
+   },
+   "non_destructive": {
+    "curve_editable": true,
+    "mesh_with_live_modifiers": false,
+    "cyclic_centerline": true,
+    "modifiers": [],
+    "profile_object": "Cuff_Sleeve_Profile",
+    "data_applied": false
+   },
+   "spec": {
+    "section": {
+     "stand_mm": 10.0,
+     "fold_mm": 5.0,
+     "fall_mm": 14.0,
+     "drop_mm": 7.0,
+     "thickness_mm": 1.2,
+     "clearance_mm": 0.0
+    },
+    "lean_deg": 8.0,
+    "cyclic": true,
+    "front_gap_deg": null,
+    "radius_profile": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "tilt_deg": 90.0,
+    "material": "cotton_white",
+    "role": "turned sleeve cuff: same section, reference frame is the arm axis"
+   },
+   "gates": {
+    "closed_manifold": true,
+    "boundary_edges": true,
+    "nonmanifold_edges": true,
+    "self_intersections": true,
+    "stand_ok": true,
+    "fall_ok": true,
+    "fold_angle_ok": true,
+    "fit_ok": true,
+    "non_destructive_ok": true
+   },
+   "collar_line": {
+    "z0": 1.326,
+    "n": 24,
+    "clearance_mm": 6.0,
+    "radial_bias_mm": 0.0,
+    "clamp_mm": [
+     50.0,
+     78.0
+    ],
+    "front_dip_mm": 5.0,
+    "band_mm": 2.0,
+    "band_up_mm": 13.0,
+    "samples": 72,
+    "window": true,
+    "r_min_mm": 56.0,
+    "r_max_mm": 75.42,
+    "surface_samples": 72
+   }
+  }
+ },
+ "negatives": {
+  "NC_FlatStand": {
+   "expectation": "stand too low -> no standing band",
+   "fails": [
+    "self_intersections",
+    "stand_ok",
+    "fit_ok"
+   ],
+   "gates": {
+    "closed_manifold": true,
+    "boundary_edges": true,
+    "nonmanifold_edges": true,
+    "self_intersections": false,
+    "stand_ok": false,
+    "fall_ok": true,
+    "fold_angle_ok": true,
+    "fit_ok": false,
+    "non_destructive_ok": true
+   },
+   "metrics": {
+    "vertices": 7106,
+    "edges": 14240,
+    "faces": 7136,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "components": 1,
+    "volume_cm3": 6.9282
+   },
+   "self_intersections": 8,
+   "fit": {
+    "Tops": [
+     8,
+     8
+    ],
+    "Body": [
+     0,
+     0
+    ],
+    "Face": [
+     0,
+     0
+    ],
+    "Hair": [
+     0,
+     0
+    ]
+   },
+   "stand_span_mm_min": 5.4,
+   "spec": {
+    "section": {
+     "stand_mm": 1.5,
+     "fold_mm": 2.0,
+     "fall_mm": 18.0,
+     "drop_mm": 6.0,
+     "thickness_mm": 1.2,
+     "clearance_mm": 6.0
+    },
+    "clearance_mm": 6.0
+   }
+  },
+  "NC_SunkCollar": {
+   "expectation": "collar line pushed into the garment",
+   "fails": [
+    "fit_ok"
+   ],
+   "gates": {
+    "closed_manifold": true,
+    "boundary_edges": true,
+    "nonmanifold_edges": true,
+    "self_intersections": true,
+    "stand_ok": true,
+    "fall_ok": true,
+    "fold_angle_ok": true,
+    "fit_ok": false,
+    "non_destructive_ok": true
+   },
+   "metrics": {
+    "vertices": 7106,
+    "edges": 14240,
+    "faces": 7136,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "components": 1,
+    "volume_cm3": 13.1997
+   },
+   "self_intersections": 0,
+   "fit": {
+    "Tops": [
+     8,
+     8
+    ],
+    "Body": [
+     0,
+     0
+    ],
+    "Face": [
+     0,
+     0
+    ],
+    "Hair": [
+     0,
+     0
+    ]
+   },
+   "stand_span_mm_min": 10.11,
+   "spec": {
+    "section": {
+     "stand_mm": 12.0,
+     "fold_mm": 7.0,
+     "fall_mm": 22.0,
+     "drop_mm": 9.0,
+     "thickness_mm": 1.4,
+     "clearance_mm": -9.0
+    },
+    "clearance_mm": -9.0
+   }
+  },
+  "NC_Overfold": {
+   "expectation": "fall curled back through the stand",
+   "fails": [
+    "self_intersections",
+    "fold_angle_ok"
+   ],
+   "gates": {
+    "closed_manifold": true,
+    "boundary_edges": true,
+    "nonmanifold_edges": true,
+    "self_intersections": false,
+    "stand_ok": true,
+    "fall_ok": true,
+    "fold_angle_ok": false,
+    "fit_ok": true,
+    "non_destructive_ok": true
+   },
+   "metrics": {
+    "vertices": 7106,
+    "edges": 14246,
+    "faces": 7140,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 0,
+    "genus_total": 1.0,
+    "components": 1,
+    "volume_cm3": 13.5462
+   },
+   "self_intersections": 8,
+   "fit": {
+    "Tops": [
+     8,
+     0
+    ],
+    "Body": [
+     0,
+     0
+    ],
+    "Face": [
+     0,
+     0
+    ],
+    "Hair": [
+     0,
+     0
+    ]
+   },
+   "stand_span_mm_min": 19.37,
+   "spec": {
+    "section": {
+     "stand_mm": 12.0,
+     "fold_mm": 9.0,
+     "fall_mm": 20.0,
+     "drop_mm": -12.0,
+     "thickness_mm": 1.4,
+     "clearance_mm": 6.0
+    },
+    "clearance_mm": 6.0
+   }
+  },
+  "NC_OpenSheet": {
+   "expectation": "open section -> sheet with boundary, no closed volume",
+   "fails": [
+    "closed_manifold",
+    "boundary_edges"
+   ],
+   "gates": {
+    "closed_manifold": false,
+    "boundary_edges": false,
+    "nonmanifold_edges": true,
+    "self_intersections": true,
+    "stand_ok": true,
+    "fall_ok": true,
+    "fold_angle_ok": true,
+    "fit_ok": true,
+    "non_destructive_ok": true
+   },
+   "metrics": {
+    "vertices": 3553,
+    "edges": 6910,
+    "faces": 3358,
+    "boundary_edges": 418,
+    "nonmanifold_edges": 0,
+    "closed_manifold": false,
+    "euler_characteristic": 1,
+    "genus_total": null,
+    "components": 1,
+    "volume_cm3": 3112.536
+   },
+   "self_intersections": 0,
+   "fit": {
+    "Tops": [
+     8,
+     0
+    ],
+    "Body": [
+     0,
+     0
+    ],
+    "Face": [
+     0,
+     0
+    ],
+    "Hair": [
+     0,
+     0
+    ]
+   },
+   "stand_span_mm_min": 9.47,
+   "spec": {
+    "section": {
+     "stand_mm": 12.0,
+     "fold_mm": 7.0,
+     "fall_mm": 22.0,
+     "drop_mm": 9.0,
+     "thickness_mm": 1.4,
+     "clearance_mm": 6.0
+    },
+    "clearance_mm": 6.0
+   }
+  }
+ },
+ "human_route": {
+  "object": "Collar_HumanRoute",
+  "op_route": [
+   "mesh.primitive_circle_add(vertices=24, fill_type='NOTHING')",
+   "vertex snap to measured mean neck radius/height",
+   "mesh.delete(ONLY_FACE)",
+   "mesh.extrude_edges_move(+stand)",
+   "transform.resize(1.05)",
+   "mesh.extrude_edges_move(-(stand+0.55*fall))",
+   "SOLIDIFY(thickness, apply=False)"
+  ],
+  "collar_sheet": {
+   "vertices": 72,
+   "edges": 120,
+   "faces": 48,
+   "boundary_edges": 48
+  },
+  "evaluated_shell": {
+   "vertices": 144,
+   "edges": 288,
+   "faces": 144,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "closed_manifold": true,
+   "euler_characteristic": 0,
+   "genus_total": 1.0,
+   "components": 1,
+   "volume_cm3": 16.7527
+  },
+  "self_intersections": 0,
+  "section": {
+   "rows": [],
+   "stand_span_mm_mean": 0.0,
+   "stand_span_mm_min": 0.0,
+   "fall_reach_mm_mean": 0.0,
+   "fall_reach_mm_min": 0.0
+  },
+  "radius_used_mm": 65.46,
+  "max_radius_deviation_mm": 9.97,
+  "fit": {
+   "Tops": [
+    8,
+    0,
+    0.17
+   ],
+   "Body": [
+    8,
+    0,
+    0.428
+   ],
+   "Face": [
+    0,
+    0,
+    17.312
+   ],
+   "Hair": [
+    0,
+    0,
+    31.388
+   ]
+  },
+  "non_destructive": {
+   "curve_editable": false,
+   "mesh_with_live_modifiers": true,
+   "cyclic_centerline": null,
+   "modifiers": [
+    "SOLIDIFY"
+   ],
+   "profile_object": null,
+   "data_applied": false
+  }
+ }
+}

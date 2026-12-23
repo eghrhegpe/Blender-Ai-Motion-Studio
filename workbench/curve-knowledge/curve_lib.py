@@ -252,7 +252,8 @@ def get_curve_to_mesh_nodegroup(profile_obj, material):
 # --------------------------------------------------------------------------- #
 def build_curve_sweep(name, coll, mat, *, points, width_mm, thickness_mm, profile="ribbon",
                       radius_keys=None, tilt_deg_keys=None, resolution_u=12, route="curve",
-                      profile_cyclic=True, profiles_coll=None):
+                      profile_cyclic=True, profiles_coll=None, cyclic=False,
+                      profile_object=None):
     """Create an editable Curve asset with non-destructive sweep.
 
     points: control points in local coordinates (metres).
@@ -271,8 +272,11 @@ def build_curve_sweep(name, coll, mat, *, points, width_mm, thickness_mm, profil
             profiles_coll = bpy.data.collections.new("MK_Curve_Profiles")
             bpy.context.scene.collection.children.link(profiles_coll)
             profiles_coll.hide_render = True
-    prof = make_profile_object(f"{name}_Profile", profiles_coll, profile, width_mm * MM,
-                               thickness_mm * MM, cyclic=profile_cyclic)
+    if profile_object is not None:
+        prof = profile_object
+    else:
+        prof = make_profile_object(f"{name}_Profile", profiles_coll, profile, width_mm * MM,
+                                   thickness_mm * MM, cyclic=profile_cyclic)
 
     cu = bpy.data.curves.new(f"{name}_Curve", "CURVE")
     cu.dimensions = "3D"
@@ -303,6 +307,8 @@ def build_curve_sweep(name, coll, mat, *, points, width_mm, thickness_mm, profil
         bp.radius = float(radius_keys[i])
         bp.tilt = math.radians(float(tilt_deg_keys[i]))
     sp.use_smooth = True
+    if cyclic:
+        sp.use_cyclic_u = True
     cu.materials.append(mat)
 
     ob = bpy.data.objects.new(name, cu)
@@ -315,6 +321,7 @@ def build_curve_sweep(name, coll, mat, *, points, width_mm, thickness_mm, profil
         "tilt_deg_keys": [float(t) for t in tilt_deg_keys],
         "resolution_u": resolution_u, "route": route,
         "profile_object": prof.name, "profile_cyclic": profile_cyclic,
+        "cyclic_centerline": cyclic,
     })
     if route == "gn":
         ng = get_curve_to_mesh_nodegroup(prof, mat)
@@ -423,6 +430,7 @@ def curve_structure(obj):
         "modifiers": [{"name": m.name, "type": m.type,
                        "node_group": m.node_group.name if getattr(m, "node_group", None) else None}
                       for m in obj.modifiers],
+        "cyclic_centerline": bool(sp.use_cyclic_u),
         "editable_curve": True,
         "all_edits_non_destructive": True,
         "materials": [m.name for m in cu.materials if m],

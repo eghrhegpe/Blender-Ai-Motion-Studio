@@ -1,0 +1,81 @@
+{
+ "schema": "collar-knowledge-worn-renders/v1",
+ "generated_at_utc": "2026-12-23T12:23:22Z",
+ "engine": "BLENDER_EEVEE",
+ "taa_render_samples": 24,
+ "shots": [
+  {
+   "name": "w01_worn_front34",
+   "file": "w01_worn_front34.png",
+   "frame": 1,
+   "az_deg": 30,
+   "el_deg": 8,
+   "res": [
+    900,
+    1000
+   ],
+   "seconds": 18.62
+  },
+  {
+   "name": "w02_worn_side",
+   "file": "w02_worn_side.png",
+   "frame": 1,
+   "az_deg": 84,
+   "el_deg": 6,
+   "res": [
+    900,
+    1000
+   ],
+   "seconds": 19.73
+  },
+  {
+   "name": "w03_worn_back34",
+   "file": "w03_worn_back34.png",
+   "frame": 1,
+   "az_deg": 152,
+   "el_deg": 14,
+   "res": [
+    900,
+    1000
+   ],
+   "seconds": 19.75
+  },
+  {
+   "name": "w04_walk_f13_front34",
+   "file": "w04_walk_f13_front34.png",
+   "frame": 13,
+   "az_deg": 32,
+   "el_deg": 8,
+   "res": [
+    900,
+    1000
+   ],
+   "seconds": 21.78
+  },
+  {
+   "name": "w05_walk_f25_front34",
+   "file": "w05_walk_f25_front34.png",
+   "frame": 25,
+   "az_deg": 32,
+   "el_deg": 8,
+   "res": [
+    900,
+    1000
+   ],
+   "seconds": 21.01
+  },
+  {
+   "name": "w06_walk_f13_side",
+   "file": "w06_walk_f13_side.png",
+   "frame": 13,
+   "az_deg": 84,
+   "el_deg": 6,
+   "res": [
+    900,
+    1000
+   ],
+   "seconds": 20.05
+  }
+ ],
+ "total_seconds": 120.94
+}

@@ -1,0 +1,166 @@
+{
+ "schema": "collar-knowledge-renders/v1",
+ "generated_at_utc": "2026-12-23T12:37:48Z",
+ "engine": "BLENDER_EEVEE",
+ "taa_render_samples": 24,
+ "shots": [
+  {
+   "name": "01_shirt_front",
+   "file": "01_shirt_front.png",
+   "collection": "MK_Collar_Assets",
+   "objects": [
+    "Collar_Shirt"
+   ],
+   "az_deg": 4,
+   "el_deg": 6,
+   "res": [
+    900,
+    900
+   ],
+   "seconds": 40.73
+  },
+  {
+   "name": "02_shirt_front34",
+   "file": "02_shirt_front34.png",
+   "collection": "MK_Collar_Assets",
+   "objects": [
+    "Collar_Shirt"
+   ],
+   "az_deg": 34,
+   "el_deg": 10,
+   "res": [
+    900,
+    900
+   ],
+   "seconds": 42.34
+  },
+  {
+   "name": "03_shirt_side",
+   "file": "03_shirt_side.png",
+   "collection": "MK_Collar_Assets",
+   "objects": [
+    "Collar_Shirt"
+   ],
+   "az_deg": 86,
+   "el_deg": 6,
+   "res": [
+    900,
+    900
+   ],
+   "seconds": 34.14
+  },
+  {
+   "name": "04_shirt_back34",
+   "file": "04_shirt_back34.png",
+   "collection": "MK_Collar_Assets",
+   "objects": [
+    "Collar_Shirt"
+   ],
+   "az_deg": 148,
+   "el_deg": 14,
+   "res": [
+    900,
+    900
+   ],
+   "seconds": 41.35
+  },
+  {
+   "name": "05_sailor_front34",
+   "file": "05_sailor_front34.png",
+   "collection": "MK_Collar_Assets",
+   "objects": [
+    "Collar_Sailor"
+   ],
+   "az_deg": 30,
+   "el_deg": 8,
+   "res": [
+    900,
+    900
+   ],
+   "seconds": 40.92
+  },
+  {
+   "name": "06_sailor_back34",
+   "file": "06_sailor_back34.png",
+   "collection": "MK_Collar_Assets",
+   "objects": [
+    "Collar_Sailor"
+   ],
+   "az_deg": 152,
+   "el_deg": 16,
+   "res": [
+    900,
+    900
+   ],
+   "seconds": 40.37
+  },
+  {
+   "name": "07_cuff_sleeve",
+   "file": "07_cuff_sleeve.png",
+   "collection": "MK_Collar_Assets",
+   "objects": [
+    "Cuff_Sleeve"
+   ],
+   "az_deg": 62,
+   "el_deg": 12,
+   "res": [
+    900,
+    900
+   ],
+   "seconds": 32.85
+  },
+  {
+   "name": "08_human_route",
+   "file": "08_human_route.png",
+   "collection": "MK_Collar_HumanRoute",
+   "objects": [],
+   "az_deg": 30,
+   "el_deg": 8,
+   "res": [
+    900,
+    900
+   ],
+   "seconds": 39.32
+  },
+  {
+   "name": "09_negatives",
+   "file": "09_negatives.png",
+   "collection": "MK_Collar_NegativeControls",
+   "objects": [],
+   "az_deg": 26,
+   "el_deg": 26,
+   "res": [
+    1200,
+    700
+   ],
+   "seconds": 11.16
+  },
+  {
+   "name": "10_wire_shirt_front34",
+   "file": "10_wire_shirt_front34.png",
+   "collection": "MK_Collar_Assets",
+   "wireframe": true,
+   "az_deg": 40,
+   "el_deg": 10,
+   "res": [
+    1000,
+    900
+   ],
+   "seconds": 49.26
+  },
+  {
+   "name": "11_wire_sailor_back34",
+   "file": "11_wire_sailor_back34.png",
+   "collection": "MK_Collar_Assets",
+   "wireframe": true,
+   "az_deg": 150,
+   "el_deg": 16,
+   "res": [
+    1000,
+    900
+   ],
+   "seconds": 45.96
+  }
+ ],
+ "total_seconds": 418.4
+}
