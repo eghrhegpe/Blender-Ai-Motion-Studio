@@ -73,6 +73,37 @@ class DraftShapeTest(unittest.TestCase):
         unit = next(c for c in self.course["chapters"] if c["title"].startswith("unit"))
         self.assertEqual([s["cmd"] for s in unit["steps"]], ["ADD"])
 
+    def test_repeated_parts_become_shift_d_copies(self):
+        legs = self.course["chapters"][0]
+        dups = [st for st in legs["steps"] if st["cmd"].startswith("D ")]
+        self.assertEqual(len(dups), 1)                       # 2 legs = 1 taught + 1 copy
+        self.assertEqual(dups[0]["cmd"], "D X 1.46")         # single axis, signed delta
+        self.assertEqual(dups[0]["object"], "leg_1")         # the copy carries its own name
+        self.assertEqual(dups[0].get("name"), None)          # 'name' is not the DSL key
+        self.assertEqual(self.course["source"]["taught_parts"], 2)
+
+    def test_no_dedupe_gives_every_part_its_own_add(self):
+        course, _ = draft.draft(self.blocking, dedupe=False)
+        self.assertEqual(course["source"]["duplicated_parts"], 0)
+        self.assertEqual(course["source"]["taught_parts"], 3)
+        self.assertEqual(sum(1 for c in course["chapters"] for st in c["steps"]
+                             if st["cmd"] == "ADD"), 3)
+
+    def test_dedupe_cuts_steps(self):
+        full = sum(len(c["steps"]) for c in draft.draft(self.blocking, dedupe=False)[0]["chapters"])
+        cut = sum(len(c["steps"]) for c in self.course["chapters"])
+        self.assertLess(cut, full)
+
+    def test_axis_path_snakes_a_rectangle(self):
+        # 4 corners: the greedy path must never need a diagonal move
+        locs = [(-1.0, -1.0, 0.0), (-1.0, 1.0, 0.0), (1.0, 1.0, 0.0), (1.0, -1.0, 0.0)]
+        path = draft.axis_path(locs)
+        self.assertEqual(len(path), 4)
+        for a, b in zip(path, path[1:]):
+            moved = [k for k in range(3) if abs(locs[a][k] - locs[b][k]) > 1e-9]
+            self.assertEqual(len(moved), 1)
+        self.assertEqual(draft.axis_path([(0, 0, 0), (1, 1, 0)]), [])   # diagonal only -> []
+
     def test_round_trip_is_json(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "c.json"

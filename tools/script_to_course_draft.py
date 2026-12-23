@@ -39,6 +39,36 @@ def group_of(name):
     return "_".join(parts)
 
 
+def axis_path(locs, tol=1e-6):
+    """Order duplicates so each copy is one single-axis move away from the previous one.
+
+    Greedy nearest-single-axis neighbour: 4 legs on a rectangle come out as a snake
+    (−X→+Y→+X→−Y) instead of three diagonal jumps, which is what a person would do with
+    Shift+D.  Returns [] when some instance has no single-axis neighbour (diagonal-only
+    layouts fall back to a full ADD).
+    """
+    left = list(range(1, len(locs)))
+    order, cur = [0], 0
+    while left:
+        pick, axis = None, None
+        for i in left:
+            diff = [round(locs[i][k] - locs[cur][k], 6) for k in range(3)]
+            moving = [k for k, d in enumerate(diff) if abs(d) > tol]
+            if len(moving) == 1:
+                pick, axis = i, moving[0]
+                break
+        if pick is None:
+            return []
+        order.append(pick); left.remove(pick); cur = pick
+    return order
+
+
+def dup_step(name, size, prev, loc):
+    axis = next(k for k in range(3) if abs(loc[k] - prev[k]) > 1e-9)
+    delta = round(loc[axis] - prev[axis], 6)
+    return {"cmd": f"D {'XYZ'[axis]} {delta:g}", "title": f"复制出{name}", "object": name}
+
+
 def steps_for(name, size, loc):
     steps = [{"cmd": "ADD", "title": f"添加{name}", "object": name}]
     scaled = False
@@ -62,7 +92,7 @@ def contract_for(size, loc):
             "topology": {"components": 1, "boundaries": 0, "euler": 2, "nonmanifold_edges": 0}}
 
 
-def draft(blocking):
+def draft(blocking, dedupe=True):
     boxes = [p for p in blocking["parts"] if p["kind"] == "box"]
     skipped = [p["name"] for p in blocking["parts"] if p["kind"] != "box"]
     chapters, order = {}, []
@@ -72,9 +102,30 @@ def draft(blocking):
             chapters[key] = {"title": f"{key}（块面）", "prep": "空场景，物体模式。",
                              "result": f"{key} 的块面尺寸与位置就位。", "steps": [], "expect": {}}
             order.append(key)
+        chapters[key].setdefault("_instances", []).append(part)
+    taught = duplicated = 0
+    for key in order:
         chapter = chapters[key]
-        chapter["steps"] += steps_for(part["name"], part["size"], part["loc"])
-        chapter["expect"][part["name"]] = contract_for(part["size"], part["loc"])
+        by_size = {}
+        for part in chapter.pop("_instances"):
+            by_size.setdefault(tuple(part["size"]), []).append(part)
+        for size, parts in by_size.items():
+            path = axis_path([p["loc"] for p in parts]) if dedupe and len(parts) > 1 else []
+            if not path:                                   # diagonal-only: teach every copy
+                for part in parts:
+                    chapter["steps"] += steps_for(part["name"], part["size"], part["loc"])
+                    chapter["expect"][part["name"]] = contract_for(part["size"], part["loc"])
+                taught += len(parts)
+                continue
+            first = parts[0]
+            chapter["steps"] += steps_for(first["name"], first["size"], first["loc"])
+            chapter["expect"][first["name"]] = contract_for(first["size"], first["loc"])
+            taught += 1
+            for pos, i in enumerate(path[1:], start=1):      # Shift+D: one axis per copy
+                part, prev = parts[i], parts[path[pos - 1]]
+                chapter["steps"].append(dup_step(part["name"], size, prev["loc"], part["loc"]))
+                chapter["expect"][part["name"]] = contract_for(part["size"], part["loc"])
+                duplicated += 1
     for key in order:
         chapters[key]["title"] = f"{key}（{len(chapters[key]['expect'])} 件块面）"
     course = {
@@ -86,7 +137,8 @@ def draft(blocking):
         "view": [30, 22],
         "color": [0.86, 0.60, 0.36],
         "chapters": [chapters[key] for key in order],
-        "source": {"script": blocking["script"], "skipped": skipped,
+        "source": {"script": blocking["script"], "skipped": skipped, "dedupe": dedupe,
+                   "taught_parts": taught, "duplicated_parts": duplicated,
                    "generated_by": "tools/script_to_course_draft.py"},
     }
     return course, skipped
@@ -131,11 +183,13 @@ def main():
     ap.add_argument("blocking", help="scene_blocking_probe.py output")
     ap.add_argument("--out", default="build/draft/course.json")
     ap.add_argument("--verify", action="store_true", help="export through engine/export.py and diff")
+    ap.add_argument("--no-dedupe", action="store_true",
+                    help="give every part its own ADD (one part = 7 steps) instead of Shift+D copies")
     ap.add_argument("--report", help="write the verification report here (JSON)")
     args = ap.parse_args()
 
     blocking = json.loads(Path(args.blocking).read_text(encoding="utf-8"))
-    course, skipped = draft(blocking)
+    course, skipped = draft(blocking, dedupe=not args.no_dedupe)
     out = Path(args.out)
     if not out.is_absolute():
         out = ROOT / out
@@ -145,6 +199,8 @@ def main():
     steps = sum(len(c["steps"]) for c in course["chapters"])
     print(json.dumps({"draft": str(out.relative_to(ROOT)), "chapters": len(course["chapters"]),
                       "parts": sum(len(c["expect"]) for c in course["chapters"]),
+                      "taught": course["source"]["taught_parts"],
+                      "duplicated": course["source"]["duplicated_parts"],
                       "steps": steps, "skipped": skipped}, ensure_ascii=False))
 
     if args.verify:
