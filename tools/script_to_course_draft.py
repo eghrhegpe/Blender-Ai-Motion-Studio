@@ -178,9 +178,31 @@ def verify(course_path, workdir):
             "pass": worst <= 0.001, "rows": rows, "output": str(out.relative_to(ROOT))}
 
 
+def record(script, module=None):
+    """Run the Blender probe and return the recorded blocking path."""
+    sys.path.insert(0, str(ROOT / "engine"))
+    from toolchain import blender_command  # noqa: E402
+
+    script_path = ROOT / script if not Path(script).is_absolute() else Path(script)
+    dest = ROOT / "build" / "draft" / "blocking" / f"{script_path.stem}.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [blender_command(), "-b", "--factory-startup", "--python-exit-code", "1", "-t", "4",
+           "--python", str(ROOT / "tools" / "scene_blocking_probe.py"), "--",
+           str(script_path), str(dest)]
+    if module:
+        cmd += ["--module", str(ROOT / module)]
+    run = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    if run.returncode != 0 or not dest.exists():
+        raise SystemExit(f"probe failed:\n{(run.stderr or run.stdout)[-1200:]}")
+    return dest
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("blocking", help="scene_blocking_probe.py output")
+    ap.add_argument("blocking", nargs="?", help="scene_blocking_probe.py output")
+    ap.add_argument("--from", dest="script",
+                    help="run the probe on this workbench script first (one command, no argv traps)")
+    ap.add_argument("--module", help="shared module exposing box/plane (default: bedroom bed_common)")
     ap.add_argument("--out", default="build/draft/course.json")
     ap.add_argument("--verify", action="store_true", help="export through engine/export.py and diff")
     ap.add_argument("--no-dedupe", action="store_true",
@@ -188,6 +210,11 @@ def main():
     ap.add_argument("--report", help="write the verification report here (JSON)")
     args = ap.parse_args()
 
+    if args.script:
+        blocking_path = record(args.script, args.module)
+        args.blocking = str(blocking_path)
+    if not args.blocking:
+        ap.error("give a blocking.json or --from <script.py>")
     blocking = json.loads(Path(args.blocking).read_text(encoding="utf-8"))
     course, skipped = draft(blocking, dedupe=not args.no_dedupe)
     out = Path(args.out)

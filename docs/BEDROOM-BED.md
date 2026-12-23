@@ -184,16 +184,23 @@ blender -b --factory-startup --python-exit-code 1 -t 4 \
 
 步数是否"太多"要按同类课比，不能按单物体课比：单物体课 31–73 步（台灯 31 / 椅子 38 / 床头柜 48 / 水龙头 73），而同期落地的场景课 `study-scene` 是 **22 章 / 183 步 / 21 物体 = 8.7 步/件**；草案是 **202 步 / 28 件 = 7.2 步/件**，密度与它同级（−17%）。所以"步数爆表"不成立（这一条先前写错，已按 `study-scene` 实测更正）；真正的差距是**每一步都是机械变换**，没有教学分工与叙事，也不含倒角/细分/材质。
 
-用法（两步，都在仓内跑）：
+用法（一条命令，实测 **4 s**：探针 + 生成 + 引擎导出 + 逐件比对）：
+
+```bash
+python3 tools/script_to_course_draft.py --from workbench/bedroom/bed_build.py \
+  --out build/draft/bed-dedupe.json --verify --report build/draft/bed-dedupe-verify.json
+```
+
+也可以拆成两步（`--module` 指到任何暴露 `box/plane/shoot` 的共享模块，默认 `workbench/bedroom/bed_common.py`）：
 
 ```bash
 blender -b --factory-startup --python-exit-code 1 -t 4 \
   --python tools/scene_blocking_probe.py -- workbench/bedroom/bed_build.py \
-  workbench/bedroom/out/blocking.json
-
-python3 tools/script_to_course_draft.py workbench/bedroom/out/blocking.json \
-  --out build/draft/bed-blocking.json --verify --report build/draft/bed-blocking-verify.json
+  build/draft/blocking/bed_build.json
+python3 tools/script_to_course_draft.py build/draft/blocking/bed_build.json --verify
 ```
+
+证据落盘：`docs/media/evidence/bedroom/course-draft.json`（草案本身）与 `course-draft-verify.json`（28 件逐件误差 + pass）。
 
 `tests/test_script_to_course_draft.py`（7 项）锁住映射规则，并直接从 `engine/command_catalog.py` 读 `ADD` 的边长，防止「2 m 立方体」这个假设在两处各写一遍后漂移。
 

@@ -139,6 +139,20 @@ class BedroomDocTest(unittest.TestCase):
             self.assertIn(rel, text)
             self.assertTrue((ROOT / "docs" / rel).exists(), rel)
 
+    def test_draft_numbers_match_the_committed_draft(self):
+        draft = load("course-draft.json")
+        verify = load("course-draft-verify.json")
+        steps = sum(len(c["steps"]) for c in draft["chapters"])
+        self.assertEqual(steps, 72)                          # 202 before dedupe
+        self.assertEqual(draft["source"]["taught_parts"], 7)
+        self.assertEqual(draft["source"]["duplicated_parts"], 21)
+        self.assertEqual(verify["parts"], 28)
+        self.assertEqual(verify["worst_error_m"], 0.0)
+        self.assertTrue(verify["pass"])
+        text = DOC.read_text(encoding="utf-8")
+        for phrase in ("72 步", "202 步", "0.00000 m"):
+            self.assertIn(phrase, text, phrase)
+
     def test_scripts_are_present(self):
         for name in ("bed_common.py", "bed_build.py", "bed_pillow_lanes.py",
                      "bed_duvet_lanes.py", "bedroom_scene.py", "bedroom_final.py"):

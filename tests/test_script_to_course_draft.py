@@ -12,6 +12,7 @@ by hand; these tests lock the mapping rules that must not drift:
 """
 import json
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -103,6 +104,31 @@ class DraftShapeTest(unittest.TestCase):
             moved = [k for k in range(3) if abs(locs[a][k] - locs[b][k]) > 1e-9]
             self.assertEqual(len(moved), 1)
         self.assertEqual(draft.axis_path([(0, 0, 0), (1, 1, 0)]), [])   # diagonal only -> []
+
+    def test_one_command_runner_builds_the_probe_call(self):
+        seen = {}
+
+        class Done:
+            returncode = 0
+            stdout = stderr = ""
+
+        def fake_run(cmd, cwd=None, capture_output=None, text=None):
+            seen["cmd"] = cmd
+            dest = Path(cmd[cmd.index("--") + 2])
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(json.dumps({"script": "x.py", "parts": []}), encoding="utf-8")
+            return Done()
+
+        real = subprocess.run
+        subprocess.run = fake_run
+        try:
+            out = draft.record("workbench/bedroom/bed_build.py", "workbench/bedroom/bed_common.py")
+        finally:
+            subprocess.run = real
+        cmd = seen["cmd"]
+        self.assertIn("scene_blocking_probe.py", " ".join(cmd))
+        self.assertIn("--module", cmd)
+        self.assertTrue(str(out).endswith("bed_build.json"))
 
     def test_round_trip_is_json(self):
         with tempfile.TemporaryDirectory() as tmp:
