@@ -1,0 +1,674 @@
+{
+  "schema": "v06-integrated-performance/v1",
+  "source_hashes": {
+    "trajectory": "10cff1dee939a542843c0583a56a3a2c4cca3d60df74c7fab8b28036c6863bef",
+    "waist": "20a7f6b9d1f1203c03f983b24364be5dbc539444324f88aed165eaa39da1e14a",
+    "placement": "2609afdcd49c45cf68b450e9827c232b402387b6e146648854c7f932374766aa"
+  },
+  "scope": "4s FK step-stress then settle/wave; no claim of grounded walking",
+  "face": {
+    "source_body_action": "V06 source trajectory retarget",
+    "source_body_sha": "f57f73a4962dbc086aa4c96d931c3a9dd03e58bbf53f596026ea5e6248239ef3",
+    "body_action": "V06 • Body + head and gaze",
+    "face_action": "V06 • Smile with blink",
+    "source_face_action": null,
+    "source_body_preserved": true,
+    "face_coordinate_signature": "8849fe6585fd13348320184c0269dc916e71615a1ba9033990de0595c392233b",
+    "face_key_count": 57,
+    "retimed_copy": false,
+    "body_copy_hold_max_error": 0.0,
+    "decomposition": {
+      "joy_component_max_error_mm": 0.0002384185791015625,
+      "blink_moved_vertices_gt_1mm": 587,
+      "naive_extra_vs_blink_on_blink_region_mm": 9.746997567996985,
+      "split_extra_vs_blink_on_blink_region_mm": 0.14278589898174485,
+      "mouth_joy_blend_preserved_mm": 0.0,
+      "native_joy_eye_delta_mm": 14.995380873841517,
+      "native_blink_delta_mm": 32.012425343028596
+    },
+    "frames": [
+      1,
+      96
+    ],
+    "fps": 24
+  },
+  "star_rest": {
+    "parts": [
+      "Star_Body",
+      "Star_EnamelInlay",
+      "Star_CenterStud",
+      "Star_ClipBladeUpper",
+      "Star_ClipBladeLower",
+      "Star_ClipHinge",
+      "Star_MountPad"
+    ],
+    "rest_counts": {
+      "Star_Body": {
+        "V03 Layered Hair": 0,
+        "Face": 0,
+        "Body": 0
+      },
+      "Star_EnamelInlay": {
+        "V03 Layered Hair": 0,
+        "Face": 0,
+        "Body": 0
+      },
+      "Star_CenterStud": {
+        "V03 Layered Hair": 0,
+        "Face": 0,
+        "Body": 0
+      },
+      "Star_ClipBladeUpper": {
+        "V03 Layered Hair": 0,
+        "Face": 0,
+        "Body": 0
+      },
+      "Star_ClipBladeLower": {
+        "V03 Layered Hair": 0,
+        "Face": 0,
+        "Body": 0
+      },
+      "Star_ClipHinge": {
+        "V03 Layered Hair": 0,
+        "Face": 0,
+        "Body": 0
+      },
+      "Star_MountPad": {
+        "V03 Layered Hair": 0,
+        "Face": 0,
+        "Body": 0
+      }
+    }
+  },
+  "frames": [
+    {
+      "frame": 1,
+      "star_pairs": {
+        "Star_Body": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_EnamelInlay": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_CenterStud": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeUpper": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeLower": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipHinge": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_MountPad": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        }
+      },
+      "skin_skirt": 73,
+      "skin_boot_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0
+      }
+    },
+    {
+      "frame": 11,
+      "star_pairs": {
+        "Star_Body": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_EnamelInlay": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_CenterStud": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeUpper": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeLower": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipHinge": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_MountPad": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        }
+      },
+      "skin_skirt": 73,
+      "skin_boot_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0
+      }
+    },
+    {
+      "frame": 17,
+      "star_pairs": {
+        "Star_Body": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_EnamelInlay": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_CenterStud": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeUpper": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeLower": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipHinge": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_MountPad": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        }
+      },
+      "skin_skirt": 73,
+      "skin_boot_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0
+      }
+    },
+    {
+      "frame": 32,
+      "star_pairs": {
+        "Star_Body": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_EnamelInlay": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_CenterStud": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeUpper": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeLower": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipHinge": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_MountPad": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        }
+      },
+      "skin_skirt": 73,
+      "skin_boot_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0
+      }
+    },
+    {
+      "frame": 42,
+      "star_pairs": {
+        "Star_Body": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_EnamelInlay": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_CenterStud": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeUpper": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeLower": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipHinge": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_MountPad": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        }
+      },
+      "skin_skirt": 73,
+      "skin_boot_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0
+      }
+    },
+    {
+      "frame": 48,
+      "star_pairs": {
+        "Star_Body": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_EnamelInlay": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_CenterStud": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeUpper": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeLower": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipHinge": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_MountPad": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        }
+      },
+      "skin_skirt": 73,
+      "skin_boot_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0
+      }
+    },
+    {
+      "frame": 58,
+      "star_pairs": {
+        "Star_Body": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_EnamelInlay": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_CenterStud": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeUpper": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeLower": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipHinge": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_MountPad": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        }
+      },
+      "skin_skirt": 73,
+      "skin_boot_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0
+      }
+    },
+    {
+      "frame": 66,
+      "star_pairs": {
+        "Star_Body": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_EnamelInlay": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_CenterStud": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeUpper": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeLower": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipHinge": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_MountPad": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        }
+      },
+      "skin_skirt": 73,
+      "skin_boot_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0
+      }
+    },
+    {
+      "frame": 74,
+      "star_pairs": {
+        "Star_Body": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_EnamelInlay": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_CenterStud": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeUpper": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeLower": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipHinge": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_MountPad": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        }
+      },
+      "skin_skirt": 73,
+      "skin_boot_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0
+      }
+    },
+    {
+      "frame": 75,
+      "star_pairs": {
+        "Star_Body": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_EnamelInlay": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_CenterStud": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeUpper": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeLower": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipHinge": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_MountPad": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        }
+      },
+      "skin_skirt": 73,
+      "skin_boot_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0
+      }
+    },
+    {
+      "frame": 82,
+      "star_pairs": {
+        "Star_Body": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_EnamelInlay": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_CenterStud": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeUpper": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeLower": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipHinge": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_MountPad": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        }
+      },
+      "skin_skirt": 73,
+      "skin_boot_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0
+      }
+    },
+    {
+      "frame": 90,
+      "star_pairs": {
+        "Star_Body": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_EnamelInlay": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_CenterStud": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeUpper": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeLower": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipHinge": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_MountPad": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        }
+      },
+      "skin_skirt": 73,
+      "skin_boot_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0
+      }
+    },
+    {
+      "frame": 96,
+      "star_pairs": {
+        "Star_Body": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_EnamelInlay": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_CenterStud": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeUpper": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipBladeLower": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_ClipHinge": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        },
+        "Star_MountPad": {
+          "Face": 0,
+          "Body": 0,
+          "V03 Layered Hair": 0
+        }
+      },
+      "skin_skirt": 73,
+      "skin_boot_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0
+      }
+    }
+  ],
+  "max_sole_mm_vs_retarget_then_hold": 0.0,
+  "old_actions_unchanged": true,
+  "face_shapes_unchanged": true,
+  "reopen_max_mm": 0.0
+}

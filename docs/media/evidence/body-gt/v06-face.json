@@ -1,0 +1,121 @@
+{
+  "source_body_action": "V06 source trajectory retarget",
+  "source_body_sha": "f57f73a4962dbc086aa4c96d931c3a9dd03e58bbf53f596026ea5e6248239ef3",
+  "body_action": "V06 • Body + head and gaze",
+  "face_action": "V06 • Smile with blink",
+  "source_face_action": null,
+  "source_body_preserved": true,
+  "face_coordinate_signature": "8849fe6585fd13348320184c0269dc916e71615a1ba9033990de0595c392233b",
+  "face_key_count": 57,
+  "retimed_copy": false,
+  "body_copy_hold_max_error": 0.0,
+  "decomposition": {
+    "joy_component_max_error_mm": 0.0002384185791015625,
+    "blink_moved_vertices_gt_1mm": 587,
+    "naive_extra_vs_blink_on_blink_region_mm": 9.746997567996985,
+    "split_extra_vs_blink_on_blink_region_mm": 0.14278589898174485,
+    "mouth_joy_blend_preserved_mm": 0.0,
+    "native_joy_eye_delta_mm": 14.995380873841517,
+    "native_blink_delta_mm": 32.012425343028596
+  },
+  "frames": [
+    1,
+    96
+  ],
+  "fps": 24,
+  "source_sha": "d223de71ea3ef7bb0cf7b2e6080c95f0719f8081f0783355c26962c73ea95e5e",
+  "blender": "4.3.2",
+  "samples": {
+    "1": {
+      "weights": {
+        "8": 0.0,
+        "13": 0.0,
+        "17": 0.0,
+        "31": 0.0
+      },
+      "expression_max_mm": 0.0,
+      "head_rotation_deg": 0.0,
+      "eye_rotation_deg": 0.0
+    },
+    "11": {
+      "weights": {
+        "8": 0.0,
+        "13": 1.0,
+        "17": 0.0,
+        "31": 0.0
+      },
+      "expression_max_mm": 32.012400145813494,
+      "head_rotation_deg": 1.5771502300677702,
+      "eye_rotation_deg": 2.9999652922065208
+    },
+    "16": {
+      "weights": {
+        "8": 0.08124999701976776,
+        "13": 0.0,
+        "17": 0.08124999701976776,
+        "31": 0.08124999701976776
+      },
+      "expression_max_mm": 2.1342077649775044,
+      "head_rotation_deg": 7.279727461747249,
+      "eye_rotation_deg": 2.9999652922065208
+    },
+    "32": {
+      "weights": {
+        "8": 0.6299999952316284,
+        "13": 0.0,
+        "17": 0.6299999952316284,
+        "31": 0.6299999952316284
+      },
+      "expression_max_mm": 16.54847753057868,
+      "head_rotation_deg": 9.715938971701261,
+      "eye_rotation_deg": 2.935609115412545
+    },
+    "42": {
+      "weights": {
+        "8": 0.6375231742858887,
+        "13": 1.0,
+        "17": 0.0,
+        "31": 0.6375231742858887
+      },
+      "expression_max_mm": 32.01244721032416,
+      "head_rotation_deg": 5.912365851706186,
+      "eye_rotation_deg": 1.4992981330823782
+    },
+    "56": {
+      "weights": {
+        "8": 0.6499999761581421,
+        "13": 0.0,
+        "17": 0.6499999761581421,
+        "31": 0.6499999761581421
+      },
+      "expression_max_mm": 17.073860498646496,
+      "head_rotation_deg": 3.847528375511869,
+      "eye_rotation_deg": 2.687840374732336
+    },
+    "75": {
+      "weights": {
+        "8": 0.42087462544441223,
+        "13": 1.0,
+        "17": 0.0,
+        "31": 0.42087462544441223
+      },
+      "expression_max_mm": 32.01251436370601,
+      "head_rotation_deg": 6.698729799717985,
+      "eye_rotation_deg": 1.999901587094536
+    },
+    "96": {
+      "weights": {
+        "8": 0.0,
+        "13": 0.0,
+        "17": 0.0,
+        "31": 0.0
+      },
+      "expression_max_mm": 0.0,
+      "head_rotation_deg": 0.0,
+      "eye_rotation_deg": 0.0
+    }
+  },
+  "reopen_max_mm": 0.0,
+  "reopen_source_body_preserved": true,
+  "source_unchanged": true
+}

@@ -1,0 +1,194 @@
+{
+  "source_sha256": "8ec17fe56a82977db3ca2e2229c9d603167cc3f19237da8f7f69e876d8cfade1",
+  "source_unchanged": true,
+  "builder_sha256": "480d6d3824b5bf0fc1883165fb52758ac724b94094fc2902aa9a7406c9e5e2fd",
+  "mk_lib_sha256": "ad5710eb1c548fb7b41f1717622ca2efd6523bfba13861b0f194bbbeee058768",
+  "blender": "4.3.2",
+  "parts": [
+    {
+      "name": "Star_Body",
+      "vertices": 240,
+      "faces": 242
+    },
+    {
+      "name": "Star_EnamelInlay",
+      "vertices": 140,
+      "faces": 132
+    },
+    {
+      "name": "Star_CenterStud",
+      "vertices": 266,
+      "faces": 288
+    },
+    {
+      "name": "Star_ClipBladeUpper",
+      "vertices": 116,
+      "faces": 114
+    },
+    {
+      "name": "Star_ClipBladeLower",
+      "vertices": 116,
+      "faces": 114
+    },
+    {
+      "name": "Star_ClipHinge",
+      "vertices": 40,
+      "faces": 22
+    },
+    {
+      "name": "Star_MountPad",
+      "vertices": 48,
+      "faces": 26
+    }
+  ],
+  "candidates_clear": 34,
+  "placement": {
+    "target_ray_x_z_m": [
+      -0.085,
+      1.52
+    ],
+    "surface_hit": [
+      -0.08500000089406967,
+      0.059959352016448975,
+      1.5199999809265137
+    ],
+    "origin": [
+      -0.08713949150460518,
+      0.06133297942905654,
+      1.5203500271202284
+    ],
+    "normal": [
+      -0.8336293414557778,
+      0.535219042205117,
+      0.136391707684314
+    ],
+    "normal_mix": 0.3,
+    "clearance_setting_mm": 0.3,
+    "rest_lowerblade_hinge_min_sample_mm": 0.10740608558990061
+  },
+  "poses": {
+    "0": {
+      "exact_pairs": {
+        "Star_Body": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_EnamelInlay": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_CenterStud": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_ClipBladeUpper": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_ClipBladeLower": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_ClipHinge": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_MountPad": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        }
+      },
+      "rigid_follow_max_coordinate_error_mm": 3.807257009658116e-07
+    },
+    "-30": {
+      "exact_pairs": {
+        "Star_Body": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_EnamelInlay": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_CenterStud": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_ClipBladeUpper": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_ClipBladeLower": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_ClipHinge": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_MountPad": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        }
+      },
+      "rigid_follow_max_coordinate_error_mm": 7.783027153318578e-06
+    },
+    "30": {
+      "exact_pairs": {
+        "Star_Body": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_EnamelInlay": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_CenterStud": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_ClipBladeUpper": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_ClipBladeLower": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_ClipHinge": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        },
+        "Star_MountPad": {
+          "V03 Layered Hair": 0,
+          "Face": 0,
+          "Body": 0
+        }
+      },
+      "rigid_follow_max_coordinate_error_mm": 9.051985092045634e-06
+    }
+  },
+  "original_mesh_fingerprints_equal": true,
+  "original_action_name": "V02 short boot motion probe",
+  "saved_reopen_max_coordinate_error_mm": 0.0
+}

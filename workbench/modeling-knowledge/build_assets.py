@@ -48,7 +48,6 @@ def place_mesh_center(obj, target):
 
 UNIFIED = Path("/home/user/motion-studio-sockboots/build/round5/jk-girl-unified.blend")
 OUT = Path("/home/user/motion-studio-sockboots/build/modeling-knowledge")
-OUT.mkdir(parents=True, exist_ok=True)
 T0 = time.time()
 
 
@@ -572,6 +571,7 @@ def build_negative_controls(coll, mats):
 # main
 # --------------------------------------------------------------------------- #
 def main():
+    OUT.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=str(UNIFIED))
     scn = bpy.context.scene
     # All fitting/validation in this script is rest-pose geometry; the wear script

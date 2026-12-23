@@ -1,0 +1,2336 @@
+{
+  "schema": "v06-native-trajectory/v1",
+  "blender": "4.3.2",
+  "source_sha": "138498284b142dfea67b9e888fa49bb6c521082f0ba7ba8b5b8893a330127781",
+  "edited_sha": "8ec17fe56a82977db3ca2e2229c9d603167cc3f19237da8f7f69e876d8cfade1",
+  "scope": "48-frame FK stress trajectory, not ground contact or real gait",
+  "old_action_preserved": true,
+  "mesh_contracts_preserved": true,
+  "face_keys_preserved": true,
+  "rest_length_mm": {
+    "L": [
+      332.0717496914591,
+      436.0782571719407
+    ],
+    "R": [
+      332.07170585342357,
+      436.07817438939753
+    ]
+  },
+  "rejected": [],
+  "transient_max_translation_mm": 0.0008969048612783472,
+  "transient_max_scale_error": 2.0265579223632812e-06,
+  "max_length_residual_mm": 0.0011735446638350133,
+  "frames": [
+    {
+      "frame": 1,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 0.00011920928955078125,
+            "sole_mm": 2.3283064365386963e-07,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.8095026025548577
+          },
+          "retarget": {
+            "ankle_mm": 0.0004353332864639623,
+            "sole_mm": 0.053133299605473715,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.8063243478536606
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 5.9633741503887334e-05,
+            "sole_mm": 2.3283064365386963e-07,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.8096030689775944
+          },
+          "retarget": {
+            "ankle_mm": 0.0015319291030225308,
+            "sole_mm": 0.05384785501658269,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.8082124879583716
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 2,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 0.0082002304838754,
+            "sole_mm": 0.008203089237213135,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.799898105673492
+          },
+          "retarget": {
+            "ankle_mm": 0.0004338004180195819,
+            "sole_mm": 0.053027607909914856,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.8055415712296963
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 5.9633741503887334e-05,
+            "sole_mm": 7.450580596923828e-06,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.7054040217772126
+          },
+          "retarget": {
+            "ankle_mm": 0.0015617021657050618,
+            "sole_mm": 0.05385173852865838,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.7069217283278704
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 3,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 0.06473629390130578,
+            "sole_mm": 0.0647455522462602,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.8008702900260687
+          },
+          "retarget": {
+            "ankle_mm": 0.0004929362907384922,
+            "sole_mm": 0.052255291404104606,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.8099999288097024
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 5.9633741503887334e-05,
+            "sole_mm": 7.450580596923828e-06,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.2347514275461435
+          },
+          "retarget": {
+            "ankle_mm": 0.0015025959688778929,
+            "sole_mm": 0.05380801564071516,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.2362217530608177
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 4,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 0.21364177518099361,
+            "sole_mm": 0.2136426236013439,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.8587420927360654
+          },
+          "retarget": {
+            "ankle_mm": 0.0004041596614519169,
+            "sole_mm": 0.05024326222125134,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.8602742347866297
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 0.00014901161193847656,
+            "sole_mm": 8.948454372185702e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 0.20236754789948463
+          },
+          "retarget": {
+            "ankle_mm": 0.001532380855408095,
+            "sole_mm": 0.05382319654904497,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 0.20377477630972862
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 5,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 0.49063475651319777,
+            "sole_mm": 0.4906364045577724,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.9862223416566849
+          },
+          "retarget": {
+            "ankle_mm": 0.00043439584513414156,
+            "sole_mm": 0.0466380617336617,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.9837594591081142
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 8.940696716308594e-05,
+            "sole_mm": 3.5390257835388184e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -1.4988912735134363
+          },
+          "retarget": {
+            "ankle_mm": 0.0015332862236330203,
+            "sole_mm": 0.05382710752565502,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -1.4974246732890606
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 6,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 0.9197501089699045,
+            "sole_mm": 0.9197499269066065,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 2.004404552280903
+          },
+          "retarget": {
+            "ankle_mm": 0.0004945559642465895,
+            "sole_mm": 0.04232153872870215,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 2.007181756198406
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 0.00014901161193847656,
+            "sole_mm": 9.528663428447144e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -3.8522123359143734
+          },
+          "retarget": {
+            "ankle_mm": 0.0015636858879170782,
+            "sole_mm": 0.05386628384680719,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -3.8508116267621517
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 7,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 1.510762527424487,
+            "sole_mm": 1.5107637107201772,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.8722137901932001
+          },
+          "retarget": {
+            "ankle_mm": 0.00046573951183369864,
+            "sole_mm": 0.04067557299602309,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.8804703140631318
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 6.006850114687196e-05,
+            "sole_mm": 1.4901161193847656e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -6.700111087411642
+          },
+          "retarget": {
+            "ankle_mm": 0.0015655485386759183,
+            "sole_mm": 0.0538463521589306,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -6.6985939629375935
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 8,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 2.257702929153105,
+            "sole_mm": 2.2577056288977446,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.7531353514641523
+          },
+          "retarget": {
+            "ankle_mm": 0.0004693311384647124,
+            "sole_mm": 0.04623004090713707,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.772143179550767
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 8.971687092477303e-05,
+            "sole_mm": 3.5390257835388184e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -9.755978360772133
+          },
+          "retarget": {
+            "ankle_mm": 0.0014810969046599968,
+            "sole_mm": 0.053796173736282156,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -9.754588827490807
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 9,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 3.1385031227022187,
+            "sole_mm": 3.138499872801591,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.7488086596131325
+          },
+          "retarget": {
+            "ankle_mm": 0.0004691056184576282,
+            "sole_mm": 0.06040045818320229,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.7858034698292613
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 2.9802322387695312e-05,
+            "sole_mm": 3.5390257835388184e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -12.649629265069962
+          },
+          "retarget": {
+            "ankle_mm": 0.0015447517140233507,
+            "sole_mm": 0.05386587059218621,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -12.648120522499084
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 10,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 4.1160434839249245,
+            "sole_mm": 4.11603975990535,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.9536172039806843
+          },
+          "retarget": {
+            "ankle_mm": 0.0004488936165390035,
+            "sole_mm": 0.0807488296580004,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 2.0176367834210396
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 1.4901161193847656e-05,
+            "sole_mm": 6.146728992462158e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -15.001172199845314
+          },
+          "retarget": {
+            "ankle_mm": 0.0015245497374807963,
+            "sole_mm": 0.053837064594639744,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -14.999650418758392
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 11,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 5.140438648629712,
+            "sole_mm": 5.140438105504751,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 2.414088696241379
+          },
+          "retarget": {
+            "ankle_mm": 0.00044641740822594226,
+            "sole_mm": 0.10441837946205014,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 2.5143208913505077
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 9.064022496787041e-05,
+            "sole_mm": 4.626714567979507e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -16.506388783454895
+          },
+          "retarget": {
+            "ankle_mm": 0.001409105520672906,
+            "sole_mm": 0.053783502347773106,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -16.50506816804409
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 12,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 6.152578192817331,
+            "sole_mm": 6.152571717983109,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 3.094683401286602
+          },
+          "retarget": {
+            "ankle_mm": 0.0005010757797169797,
+            "sole_mm": 0.12901149131121972,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 3.23842978104949
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 2.9802322387695312e-05,
+            "sole_mm": 5.3986593521684004e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -17.01306365430355
+          },
+          "retarget": {
+            "ankle_mm": 0.0015085769933336796,
+            "sole_mm": 0.053831954500946584,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -17.011577263474464
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 13,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 7.088444657795139,
+            "sole_mm": 7.088435849197408,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 3.8598752580583096
+          },
+          "retarget": {
+            "ankle_mm": 0.00044579231573642114,
+            "sole_mm": 0.15247871484098988,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 4.05108230188489
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 9.064022496787041e-05,
+            "sole_mm": 4.725386679162937e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -16.562189906835556
+          },
+          "retarget": {
+            "ankle_mm": 0.001570111533038389,
+            "sole_mm": 0.05389670607787309,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -16.560737043619156
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 14,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 7.883834599630832,
+            "sole_mm": 7.883827175066327,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 4.485277459025383
+          },
+          "retarget": {
+            "ankle_mm": 0.0003548339009284973,
+            "sole_mm": 0.17277317203482773,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 4.722271114587784
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 6.155189738369846e-05,
+            "sole_mm": 3.161013638317052e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -15.380661934614182
+          },
+          "retarget": {
+            "ankle_mm": 0.0015163762013725253,
+            "sole_mm": 0.05386130161028391,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -15.379242599010468
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 15,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 8.47884922509613,
+            "sole_mm": 8.478838096615698,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 4.695977084338665
+          },
+          "retarget": {
+            "ankle_mm": 0.0003546872056327604,
+            "sole_mm": 0.1882585160467451,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 4.9703530967235565
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 3.3527612686157227e-05,
+            "sole_mm": 3.91155481338501e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -13.819091022014618
+          },
+          "retarget": {
+            "ankle_mm": 0.001581577688775265,
+            "sole_mm": 0.053886092897437086,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -13.81758227944374
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 16,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 8.821813181755726,
+            "sole_mm": 8.821799852273912,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 4.22818586230278
+          },
+          "retarget": {
+            "ankle_mm": 0.00035443646071374826,
+            "sole_mm": 0.1972918847187224,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 4.525436088442802
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 8.940696716308594e-05,
+            "sole_mm": 6.0643332437052226e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -12.249130755662918
+          },
+          "retarget": {
+            "ankle_mm": 0.0015327928642552315,
+            "sole_mm": 0.0538556230469814,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -12.24777102470398
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 17,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 8.87248521466904,
+            "sole_mm": 8.872470062601106,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 2.9001636430621147
+          },
+          "retarget": {
+            "ankle_mm": 0.00035484734496294676,
+            "sole_mm": 0.1986325487553033,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 3.200916573405266
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 9.064022496787041e-05,
+            "sole_mm": 5.4016709327697754e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -10.944709181785583
+          },
+          "retarget": {
+            "ankle_mm": 0.0014954013153624676,
+            "sole_mm": 0.05385580742030433,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -10.943345725536346
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 18,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 8.604460090142876,
+            "sole_mm": 8.604448906519162,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 0.6777457892894745
+          },
+          "retarget": {
+            "ankle_mm": 0.0004169091277013615,
+            "sole_mm": 0.19162191361409195,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 0.9603472426533699
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 8.948454372185702e-05,
+            "sole_mm": 5.578614447963214e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -9.978391230106354
+          },
+          "retarget": {
+            "ankle_mm": 0.001581143284031759,
+            "sole_mm": 0.05390044004831704,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -9.976917877793312
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 19,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 8.006988892796635,
+            "sole_mm": 8.006977757536127,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -2.286069095134735
+          },
+          "retarget": {
+            "ankle_mm": 0.00039146690694045794,
+            "sole_mm": 0.17605332104162347,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -2.041580155491829
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 0.0001201947465904182,
+            "sole_mm": 6.191719375027217e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -9.163131937384605
+          },
+          "retarget": {
+            "ankle_mm": 0.0015487219570303754,
+            "sole_mm": 0.053876295726097874,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -9.161720052361488
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 20,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 7.086408169739993,
+            "sole_mm": 7.086390983376469,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -5.645236000418663
+          },
+          "retarget": {
+            "ankle_mm": 0.0003861126815933204,
+            "sole_mm": 0.15240221646636848,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -5.4540857672691345
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 5.9604644775390625e-05,
+            "sole_mm": 3.182889426245365e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -8.059924468398094
+          },
+          "retarget": {
+            "ankle_mm": 0.001580893118061335,
+            "sole_mm": 0.053859770585509024,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -8.058443665504456
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 21,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 5.867046916101223,
+            "sole_mm": 5.867031384064176,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -8.899437263607979
+          },
+          "retarget": {
+            "ankle_mm": 0.0003836506451052574,
+            "sole_mm": 0.12190842952871576,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -8.768776431679726
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 2.9802322387695312e-05,
+            "sole_mm": 4.485843546238652e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -6.0550435446202755
+          },
+          "retarget": {
+            "ankle_mm": 0.0015900488617736368,
+            "sole_mm": 0.05390148836254697,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -6.053499411791563
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 22,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 4.39123459950047,
+            "sole_mm": 4.391223421611887,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -11.470632627606392
+          },
+          "retarget": {
+            "ankle_mm": 0.0004705566638786785,
+            "sole_mm": 0.0869329287968828,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -11.397767812013626
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 3.332000937312528e-05,
+            "sole_mm": 4.626714567979507e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -2.4956665001809597
+          },
+          "retarget": {
+            "ankle_mm": 0.0015486502689707159,
+            "sole_mm": 0.05386842682819739,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -2.494143322110176
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 23,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 2.7180031689353457,
+            "sole_mm": 2.71799633346046,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -12.806342914700508
+          },
+          "retarget": {
+            "ankle_mm": 0.0004921896626029534,
+            "sole_mm": 0.05293198001403259,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -12.778814882040024
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 6.006850114687196e-05,
+            "sole_mm": 2.9802322387695312e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 3.1471934635192156
+          },
+          "retarget": {
+            "ankle_mm": 0.0016293493100840845,
+            "sole_mm": 0.0538829783280747,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 3.148770658299327
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 24,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 0.9201973533638246,
+            "sole_mm": 0.9201969196325918,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -12.489084154367447
+          },
+          "retarget": {
+            "ankle_mm": 0.0004346832760186959,
+            "sole_mm": 0.04236412326074989,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -12.486206367611885
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 3.0719530773294425e-05,
+            "sole_mm": 3.332000937312528e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 0.9794149082154036
+          },
+          "retarget": {
+            "ankle_mm": 0.0015034950431789475,
+            "sole_mm": 0.05385341322820452,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 0.9974095737561584
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 25,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 8.940696716308594e-05,
+            "sole_mm": 3.4750314814607865e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -15.813613310456276
+          },
+          "retarget": {
+            "ankle_mm": 0.00046530352200441525,
+            "sole_mm": 0.05312436055850518,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -15.81399142742157
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 0.9201932072667345,
+            "sole_mm": 0.9201934157517737,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -0.6966402288526297
+          },
+          "retarget": {
+            "ankle_mm": 0.001531471553806608,
+            "sole_mm": 0.042843626337343704,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -0.6861849687993526
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 26,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 2.9802322387695312e-05,
+            "sole_mm": 9.956008206973052e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -21.89641259610653
+          },
+          "retarget": {
+            "ankle_mm": 0.0005361312722416526,
+            "sole_mm": 0.05309938641067691,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -21.89691551029682
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 2.717997273637651,
+            "sole_mm": 2.718012789649673,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 2.246448304504156
+          },
+          "retarget": {
+            "ankle_mm": 0.0015928262722786862,
+            "sole_mm": 0.05253174051344884,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 2.2610221058130264
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 27,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 3.332000937312528e-05,
+            "sole_mm": 9.424321830774485e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -25.073589757084846
+          },
+          "retarget": {
+            "ankle_mm": 0.0003971935193318677,
+            "sole_mm": 0.05316552917658046,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -25.07397159934044
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 4.391222429655235,
+            "sole_mm": 4.391225318698381,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 6.400424521416426
+          },
+          "retarget": {
+            "ankle_mm": 0.001504579218585217,
+            "sole_mm": 0.08624282637314655,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 6.438963580876589
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 28,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 3.003425057343598e-05,
+            "sole_mm": 9.499490261077881e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -25.82678198814392
+          },
+          "retarget": {
+            "ankle_mm": 0.0005465395729271563,
+            "sole_mm": 0.05308636250874897,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -25.827310979366302
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 5.867030686779102,
+            "sole_mm": 5.867039467380593,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 10.810419917106628
+          },
+          "retarget": {
+            "ankle_mm": 0.0015359268445022283,
+            "sole_mm": 0.12114204751635822,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 10.92451997101307
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 29,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 5.9604644775390625e-05,
+            "sole_mm": 6.8690959045983e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -24.897411465644836
+          },
+          "retarget": {
+            "ankle_mm": 0.00045364492216058206,
+            "sole_mm": 0.053182465192666936,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -24.897810071706772
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 7.086375961893344,
+            "sole_mm": 7.086388593464573,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 14.256279915571213
+          },
+          "retarget": {
+            "ankle_mm": 0.001507871072654729,
+            "sole_mm": 0.15153989066274967,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 14.449285343289375
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 30,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 6.664001874625056e-05,
+            "sole_mm": 6.8690959045983e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -23.102354258298874
+          },
+          "retarget": {
+            "ankle_mm": 0.0004679207820175213,
+            "sole_mm": 0.05311411025096069,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -23.1027789413929
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 8.006964807533345,
+            "sole_mm": 8.006974076696933,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 14.703813940286636
+          },
+          "retarget": {
+            "ankle_mm": 0.0014224329660434832,
+            "sole_mm": 0.17521674529944592,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 14.949994161725044
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 31,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 4.214684851089403e-05,
+            "sole_mm": 0.00010133885226201596,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -21.1583711206913
+          },
+          "retarget": {
+            "ankle_mm": 0.000500077730254824,
+            "sole_mm": 0.05310290409919893,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -21.158866584300995
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 8.604437552940283,
+            "sole_mm": 8.604446898437315,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 14.598406851291656
+          },
+          "retarget": {
+            "ankle_mm": 0.001428682827793662,
+            "sole_mm": 0.19083794233182264,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 14.882799237966537
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 32,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 9.064022496787041e-05,
+            "sole_mm": 4.712160915387242e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -19.552558660507202
+          },
+          "retarget": {
+            "ankle_mm": 0.0005254112247307295,
+            "sole_mm": 0.05304084287223027,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -19.55297589302063
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 8.872467977076122,
+            "sole_mm": 8.8724774456872,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 13.725437223911285
+          },
+          "retarget": {
+            "ankle_mm": 0.0014561599995555146,
+            "sole_mm": 0.19785635022673925,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 14.027904719114304
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 33,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 4.214684851089403e-05,
+            "sole_mm": 9.778443536465383e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -18.484625965356827
+          },
+          "retarget": {
+            "ankle_mm": 0.00046055196108000254,
+            "sole_mm": 0.053077183422146956,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -18.485065549612045
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 8.821786821176389,
+            "sole_mm": 8.821800001267464,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 12.055052444338799
+          },
+          "retarget": {
+            "ankle_mm": 0.001404869465831501,
+            "sole_mm": 0.1966187344945889,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 12.354012578725815
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 34,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 3.332000937312528e-05,
+            "sole_mm": 9.424321830774485e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -17.88364350795746
+          },
+          "retarget": {
+            "ankle_mm": 0.0004280194818591306,
+            "sole_mm": 0.05309478737703354,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -17.88404956459999
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 8.478821230126814,
+            "sole_mm": 8.478834452504673,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 9.733729064464569
+          },
+          "retarget": {
+            "ankle_mm": 0.0014408219424446966,
+            "sole_mm": 0.1875971449064527,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 10.009925812482834
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 35,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 6.143906154658885e-05,
+            "sole_mm": 6.332993507385254e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -17.485976219177246
+          },
+          "retarget": {
+            "ankle_mm": 0.0004898296371283634,
+            "sole_mm": 0.05308053084383047,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -17.486397176980972
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 7.883814186977223,
+            "sole_mm": 7.88382529062861,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 7.040325552225113
+          },
+          "retarget": {
+            "ankle_mm": 0.001490494421160206,
+            "sole_mm": 0.1720507902867993,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 7.27918092161417
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 36,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 3.332000937312528e-05,
+            "sole_mm": 9.12696123123169e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -16.949139535427094
+          },
+          "retarget": {
+            "ankle_mm": 0.00044914087274973197,
+            "sole_mm": 0.05308621676741433,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -16.949525102972984
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 7.088419091514204,
+            "sole_mm": 7.088435497626938,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 4.317219834774733
+          },
+          "retarget": {
+            "ankle_mm": 0.0015326822326471338,
+            "sole_mm": 0.15171803611781193,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 4.510285798460245
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 37,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 9.071674691055656e-05,
+            "sole_mm": 4.214684851089403e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -15.96861332654953
+          },
+          "retarget": {
+            "ankle_mm": 0.0004779563422577775,
+            "sole_mm": 0.05310920091772003,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -15.96900075674057
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 6.152560501538403,
+            "sole_mm": 6.152576926405647,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.894964836537838
+          },
+          "retarget": {
+            "ankle_mm": 0.0015808975072791713,
+            "sole_mm": 0.12824018577854923,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 2.0406958647072315
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 38,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 8.940696716308594e-05,
+            "sole_mm": 4.214684851089403e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -14.3679678440094
+          },
+          "retarget": {
+            "ankle_mm": 0.0004458691628123009,
+            "sole_mm": 0.053136820121222346,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -14.368303120136261
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 5.140423977080993,
+            "sole_mm": 5.140438105504751,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 0.027057714760303497
+          },
+          "retarget": {
+            "ankle_mm": 0.0014900334622137599,
+            "sole_mm": 0.10375644733134487,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 0.12904172763228416
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 39,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 2.9802322387695312e-05,
+            "sole_mm": 9.778443536465383e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -12.144645676016808
+          },
+          "retarget": {
+            "ankle_mm": 0.0004448096455519043,
+            "sole_mm": 0.053161652481580744,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -12.145044282078743
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 4.116027651535593,
+            "sole_mm": 4.11604162150822,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -1.152335200458765
+          },
+          "retarget": {
+            "ankle_mm": 0.001458364320977031,
+            "sole_mm": 0.08020416981161058,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -1.086450181901455
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 40,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 2.9802322387695312e-05,
+            "sole_mm": 9.685754776000977e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -9.461963549256325
+          },
+          "retarget": {
+            "ankle_mm": 0.0005062147290145694,
+            "sole_mm": 0.053180701816232245,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -9.462431073188782
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 3.1384949617689966,
+            "sole_mm": 3.13850126018976,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -1.6385794151574373
+          },
+          "retarget": {
+            "ankle_mm": 0.0015116429799163721,
+            "sole_mm": 0.059977274804481916,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -1.5996524598449469
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 41,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 8.940696716308594e-05,
+            "sole_mm": 3.668985441996196e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -6.598934065550566
+          },
+          "retarget": {
+            "ankle_mm": 0.0004641538300267613,
+            "sole_mm": 0.05316793578430102,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -6.599282380193472
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 2.257695807164241,
+            "sole_mm": 2.257701904741478,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -1.5386661980301142
+          },
+          "retarget": {
+            "ankle_mm": 0.0015072436617210804,
+            "sole_mm": 0.04609450430029021,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -1.5178574249148369
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 42,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 3.725290298461914e-06,
+            "sole_mm": 0.00012014061212539673,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -3.8741272874176502
+          },
+          "retarget": {
+            "ankle_mm": 0.00046452741859195673,
+            "sole_mm": 0.05316680890059222,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -3.8745449855923653
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 1.5107603226515431,
+            "sole_mm": 1.510768115267231,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -1.030987361446023
+          },
+          "retarget": {
+            "ankle_mm": 0.0015047371661625559,
+            "sole_mm": 0.040895917405303725,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -1.0208329185843468
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 43,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 3.003425057343598e-05,
+            "sole_mm": 8.994889939329137e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -1.5671695582568645
+          },
+          "retarget": {
+            "ankle_mm": 0.0004633907754264354,
+            "sole_mm": 0.053153585723432185,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -1.5675497706979513
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 0.9197439068969493,
+            "sole_mm": 0.9197645856522446,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -0.3173346631228924
+          },
+          "retarget": {
+            "ankle_mm": 0.001502437796201785,
+            "sole_mm": 0.042822669325641,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": -0.3127194941043854
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 44,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 8.948454372185702e-05,
+            "sole_mm": 3.009200961371112e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 0.14259526506066322
+          },
+          "retarget": {
+            "ankle_mm": 0.00043317614078970147,
+            "sole_mm": 0.05318578141376132,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 0.1422938657924533
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 0.4906325680229317,
+            "sole_mm": 0.4906364045577724,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 0.42000284884124994
+          },
+          "retarget": {
+            "ankle_mm": 0.001560874407628197,
+            "sole_mm": 0.04727137581461134,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 0.42241206392645836
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 45,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 2.9860473315941913e-05,
+            "sole_mm": 9.324867278337479e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.2070455122739077
+          },
+          "retarget": {
+            "ankle_mm": 0.00046271644697261566,
+            "sole_mm": 0.05316628785481045,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.2066334020346403
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 0.2136435380502872,
+            "sole_mm": 0.21364914261441012,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.047509373165667
+          },
+          "retarget": {
+            "ankle_mm": 0.00156063099658638,
+            "sole_mm": 0.050940698138585476,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.049121841788292
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 46,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 8.940696716308594e-05,
+            "sole_mm": 3.527384251356125e-05,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.7075241776183248
+          },
+          "retarget": {
+            "ankle_mm": 0.00043273139513766787,
+            "sole_mm": 0.05318550490630905,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.7072131158784032
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 0.06473809480667114,
+            "sole_mm": 0.06474557282323222,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.4925922732800245
+          },
+          "retarget": {
+            "ankle_mm": 0.0015309311525743882,
+            "sole_mm": 0.052995834999100426,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.4941415283828974
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 47,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 0.00011920928955078125,
+            "sole_mm": 3.725290298461914e-06,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.8152400152757764
+          },
+          "retarget": {
+            "ankle_mm": 0.0004921508915533301,
+            "sole_mm": 0.05316053739975846,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.8124758498743176
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 0.008201443185687194,
+            "sole_mm": 0.008210539817810059,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.7382234800606966
+          },
+          "retarget": {
+            "ankle_mm": 0.0015601018078180242,
+            "sole_mm": 0.0537620829080729,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.7397558549419045
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    },
+    {
+      "frame": 48,
+      "sides": {
+        "L": {
+          "direct": {
+            "ankle_mm": 0.00011920928955078125,
+            "sole_mm": 2.3283064365386963e-07,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.8095026025548577
+          },
+          "retarget": {
+            "ankle_mm": 0.00040283550275978204,
+            "sole_mm": 0.05319431168894817,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.806349027901888
+          }
+        },
+        "R": {
+          "direct": {
+            "ankle_mm": 5.9633741503887334e-05,
+            "sole_mm": 2.3283064365386963e-07,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.8096030689775944
+          },
+          "retarget": {
+            "ankle_mm": 0.0015299200787105194,
+            "sole_mm": 0.053881762213931705,
+            "foot_deg": 0.0,
+            "toe_deg": 0.0,
+            "min_sole_z_mm": 1.8082151655107737
+          }
+        }
+      },
+      "direct_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "retarget_pairs": {
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "Skirt": 72
+      },
+      "source_face_pair_sets_equal": true
+    }
+  ],
+  "max_direct_ankle_mm": 8.87248521466904,
+  "max_retarget_ankle_mm": 0.0016293493100840845,
+  "max_retarget_sole_mm": 0.1986325487553033,
+  "max_retarget_foot_deg": 0.0,
+  "max_retarget_toe_deg": 0.0,
+  "reopen_max_sole_mm": 0.0
+}

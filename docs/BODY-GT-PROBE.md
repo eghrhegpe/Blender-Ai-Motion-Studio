@@ -585,3 +585,112 @@ python -m unittest tests.test_vroid_knee_field tests.test_local_proportion_field
 ```
 
 [完整实测 JSON](media/evidence/body-gt/v05-vroid-knee.json)。
+
+## V06：同一可编辑角色的衣件、动作空间与表情合成（2026-12-23）
+
+以 V03、V05 冻结文件为输入，先独立验证四条能力再组合。所有检查均为
+真实 Blender 4.3.2，不把几何轨迹压力样片当成正式着地步态。没有换头、
+新骨架或自定义播放器；保留原 Action 和面部 57 形态键，生成新原生 Action。
+
+### 1. 体型改变后保留动作空间意图
+
+V05 固定高度、重分配大腿/小腿后直接复用 V02 FK 压力 Action，原生
+48 帧真实踝点最大偏差 8.8725mm；外底原 cap 40 个同身份顶点相对
+V03 同样偏离。V02 并非正常走路，原脚底本来就有入地，不把原轨迹
+当作地面真值。此轮目标是只恢复原来动作的空间意图。沿用 rigcheck-tools
+两骨解析式思路，但明确拒绝内、外不可达边界与退化弯曲平面，不静默钳制；
+VRoid 的实际关节头构成骨段，不用人工骨尾长度。按源膝平面选解，最小旋转
+对齐两骨，然后恢复足和脚趾方向。仅向独立复制的 Action 写旋转键。
+
+| 实测 48 帧 | 原 Action 直接复用 | V06 重定位 |
+|---|---:|---:|
+| 最大踝误差 | 8.8725mm | 0.00163mm |
+| 最大外底误差 | 8.8725mm | 0.19863mm |
+| 目标拒绝次数 | 不适用 | 0 / 96 |
+| 皮肤对双靴/裙交面数量、源面集合 | 基线 | 全48帧相同 |
+| 重新打开、乱序帧最大外底误差 | — | 0mm |
+
+外底残差大于踝残差：靴子混合了小腿等权重，恢复足骨姿态并不等于
+刚性鞋底完全等价；实测仍低于 1mm。两骨与实际脚底方向的结果是本
+资产的轨迹重定位，不代表已经修完 R6 原有 6.2/10.4mm 滑步，也未证明
+IK 足底接触或任意骨架可用。下一阶段才是显式 stance / swing 的真实
+Mesh2Motion 步态及世界空间接触约束。
+
+![V06 原生外底轨迹误差曲线](media/evidence/body-gt/v06-motion.webp)
+
+### 2. 可穿戴体型不是把所有服装重新投影到皮肤
+
+对 V05 同一腰截面 497.522→522.398mm（+5%），比较四组；13 个原动作
+采样帧、固定源三角、UV/权重/形态键及原 Action 保持。局部三角锚点是
+参考 MPFB 对应关系的独立竞争路线，不直接引入上游实现。
+
+| 原生路线 | 上衣 / 裙交面 | 新交面上衣 / 裙 |
+|---|---:|---:|
+| 原版 | 335 / 72 | 0 / 0 |
+| 皮肤变化、衣件不动（负控） | 345 / 120 | 10 / 52 |
+| **身体衣件同场** | 335 / 73 | 0 / 1 |
+| 固定皮肤三角锚点位移 | 335 / 74 | 0–2 / 4 |
+
+冻结衣件在真实正侧图出现可见肤色小孔；同场与锚点都消除了该处。
+同场更简单，新增的一对在原裙上缘（裙片 z1.0349–1.0439m），没有
+观察到可见穿出。保留该限制，不为了数字清零破坏衣服造型。原始裙
+72 对集中在 20 个旧源面，当前未证明深度/可见性。优选同场原生 Body/Skirt
+重开 0mm；其他附件不动。制作期可按条件决定衣件保持尺寸、同场或局部
+适配，而不必将每次身体修改升级成全身服装求解。
+
+![原生腰部四路线正侧对照](media/evidence/body-gt/v06-waist.webp)
+
+### 3. 原生形态键语义组合，而非再造控制器
+
+V04 源映射中的 Joy=target_3 在同一 V05 实际顶点上可分为
+target_8 眉、target_17 眼、target_31 嘴，最大总和残差 0.000238mm；
+不是根据编号猜表情。全眨眼时直接叠加 Joy=.65，实际眨眼影响区额外位移
+9.747mm；只抑制眼笑后 0.143mm，同时保持嘴笑。不能把位移削减当作
+眼睑拓扑闭合或无自交证明。两个真实近景有明确表情/闭眼外观。
+三次眨眼、自然进入微笑和小幅转头，实际眼骨独立移动 244 个虹膜/高光
+顶点，最大 3.129mm。已有 57 形态键坐标不变，脸另有原生可编辑 Action，
+无需运行自定义表情系统。
+
+![原生微笑与微笑中眨眼](media/evidence/body-gt/v06-face.webp)
+
+### 4. 星形小饰品与四秒作品集成
+
+复用 9862969 的七件星形发夹建模函数（仅将生成器目录初始化移入 main，
+使其可直接 import，不复制几何）；V05 对真实外层发卡做射线候选，34
+个无交候选，选定贴发位置。静态/ ±30° yaw 63 组发夹与 Hair/Face/Body
+精确相交全0，刀片最小取样间隙 0.107mm（不是全连续面间距），头骨刚性
+绑定重开 0mm。原始素材报告的 Round5 结果不能外推，V05 本轮实测。
+
+在 V06 trajectory 原生文件上移植仅 Body/Skirt 同场坐标及裙形态键，
+复用独立脸部 Action、V04 已验证的挥手曲线和原生发夹。24fps、96帧：
+前 48 帧是源 FK 轨迹压力动作，后 48 帧保持末姿态并挥手、表情和视线。
+全 96 帧双靴外底相对独立重定位/末帧保持均 0mm；13 个 Pose 采样帧
+7×3×13=273 组发夹–Hair/Face/Body 相交为0，双靴皮肤交面0，原裙
+腰部73对（含同场新增1对）保留；7次乱序重开场景多个实际网格最大差0mm。
+本实验未测全身自交、饰品内部/任意帧、真实脚底滑动、布料物理或 VRM 导出。
+原 Action 与面部坐标签名均保留。
+
+![V06 实际 Blender Cycles 第66帧，星形发夹与挥手](media/evidence/body-gt/v06-performance.webp)
+
+复现（V03/V05 SHA 与 M2、V05 证据一致，使用空输出目录，Blender 4.3.2）：
+
+```sh
+blender -b -P workbench/body-gt/probe_vroid_action_retarget.py -- --source VRoid-Character-V03.blend --edited V05-knee-protected.blend --out v06-motion
+blender -b -P workbench/body-gt/probe_vroid_waist_wardrobe.py -- --repo . --base V05-knee-protected.blend --out v06-waist
+blender -b -P workbench/body-gt/probe_vroid_star.py -- --repo . --base V05-knee-protected.blend --out v06-star
+blender -b -P workbench/body-gt/vroid_face_performance.py -- --base v06-motion/V06-trajectory.blend --hold-body --out v06-face.blend --report v06-face.json --render-dir v06-face-pics
+blender -b -P workbench/body-gt/assemble_vroid_performance.py -- --trajectory v06-motion/V06-trajectory.blend --waist v06-waist/V06-waist-same-field.blend --placement v06-star/v06-star.json --out v06-combined
+blender -b -P workbench/body-gt/check_vroid_performance_parity.py -- --source v06-motion/V06-trajectory.blend --edited v06-combined/V06-character-performance.blend --report v06-parity.json
+blender -b -P workbench/body-gt/render_vroid_integrated.py -- --base v06-combined/V06-character-performance.blend --out v06-frames
+ffmpeg -framerate 24 -i v06-frames/f%03d.png -c:v libx264 -pix_fmt yuv420p v06-performance.mp4
+python workbench/body-gt/render_vroid_trajectory_audit.py --report v06-motion/motion.json --out v06-motion.webp
+python workbench/body-gt/compose_vroid_waist_panel.py --input v06-waist --output v06-waist.webp
+python -m unittest tests.test_vroid_retarget_math tests.test_vroid_knee_field tests.test_local_proportion_fields tests.test_body_anthropometry tests.test_anny_wholebody
+```
+
+实测记录：[动作](media/evidence/body-gt/v06-motion.json)、
+[服装](media/evidence/body-gt/v06-waist.json)、[表情](media/evidence/body-gt/v06-face.json)、
+[发夹](media/evidence/body-gt/v06-star.json)、[组合](media/evidence/body-gt/v06-performance.json)、
+[独立腿/眼部检查](media/evidence/body-gt/v06-face-parity.json)。发夹报告中的 builder
+SHA 属于首次实验；改为 import-safe 后重新执行原生生成探针，选择同一
+位置、同一候选数与0重开误差。新生成二进制模型和视频不提交仓库。

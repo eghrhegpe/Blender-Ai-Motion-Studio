@@ -1,0 +1,268 @@
+{
+  "source_sha256": "8ec17fe56a82977db3ca2e2229c9d603167cc3f19237da8f7f69e876d8cfade1",
+  "blender": "4.3.2",
+  "frame_samples": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21,
+    25,
+    29,
+    33,
+    37,
+    41,
+    45,
+    48
+  ],
+  "source_unchanged": true,
+  "routes": {
+    "original": {
+      "waist_m": 0.4975215179739404,
+      "base_m": 0.4975215179739404,
+      "amplitude": 0,
+      "band_m": [
+        0.9097321629524231,
+        1.0650227348912846,
+        1.153131251335144
+      ],
+      "max_object_change_mm": {
+        "V02.Boot.L": 0.0,
+        "V02.Boot.R": 0.0,
+        "Face": 0.0,
+        "Body": 0.0,
+        "Skirt": 0.0,
+        "V03 Layered Hair": 0.0,
+        "V03 Bow · 飘带": 0.0,
+        "V03 Bow · 蝴蝶结": 0.0,
+        "V03 Bow · 束带": 0.0,
+        "V03 Buckle L": 0.0,
+        "V03 Buckle R": 0.0,
+        "V03 Belt L": 0.0,
+        "V03 Belt R": 0.0
+      },
+      "map_counts": {},
+      "frame_summary": {
+        "shirt": {
+          "tri_pairs": [
+            335,
+            335
+          ],
+          "new_fixed_tri_pairs": [
+            0,
+            0
+          ],
+          "source_poly_pairs": [
+            335,
+            335
+          ]
+        },
+        "skirt": {
+          "tri_pairs": [
+            72,
+            72
+          ],
+          "new_fixed_tri_pairs": [
+            0,
+            0
+          ],
+          "source_poly_pairs": [
+            72,
+            72
+          ]
+        }
+      }
+    },
+    "unchanged_cloth": {
+      "waist_m": 0.5223975827029892,
+      "base_m": 0.4975215179739404,
+      "amplitude": -0.0514087200164795,
+      "band_m": [
+        0.9097321629524231,
+        1.0650227348912846,
+        1.153131251335144
+      ],
+      "max_object_change_mm": {
+        "V02.Boot.L": 0.0,
+        "V02.Boot.R": 0.0,
+        "Face": 0.0,
+        "Body": 4.568844329168284,
+        "Skirt": 0.0,
+        "V03 Layered Hair": 0.0,
+        "V03 Bow · 飘带": 0.0,
+        "V03 Bow · 蝴蝶结": 0.0,
+        "V03 Bow · 束带": 0.0,
+        "V03 Buckle L": 0.0,
+        "V03 Buckle R": 0.0,
+        "V03 Belt L": 0.0,
+        "V03 Belt R": 0.0
+      },
+      "map_counts": {},
+      "frame_summary": {
+        "shirt": {
+          "tri_pairs": [
+            345,
+            345
+          ],
+          "new_fixed_tri_pairs": [
+            10,
+            10
+          ],
+          "source_poly_pairs": [
+            345,
+            345
+          ]
+        },
+        "skirt": {
+          "tri_pairs": [
+            120,
+            120
+          ],
+          "new_fixed_tri_pairs": [
+            52,
+            52
+          ],
+          "source_poly_pairs": [
+            120,
+            120
+          ]
+        }
+      }
+    },
+    "same_field": {
+      "waist_m": 0.5223975827029892,
+      "base_m": 0.4975215179739404,
+      "amplitude": -0.0514087200164795,
+      "band_m": [
+        0.9097321629524231,
+        1.0650227348912846,
+        1.153131251335144
+      ],
+      "max_object_change_mm": {
+        "V02.Boot.L": 0.0,
+        "V02.Boot.R": 0.0,
+        "Face": 0.0,
+        "Body": 6.583273082450231,
+        "Skirt": 4.823222826726886,
+        "V03 Layered Hair": 0.0,
+        "V03 Bow · 飘带": 0.0,
+        "V03 Bow · 蝴蝶结": 0.0,
+        "V03 Bow · 束带": 0.0,
+        "V03 Buckle L": 0.0,
+        "V03 Buckle R": 0.0,
+        "V03 Belt L": 0.0,
+        "V03 Belt R": 0.0
+      },
+      "map_counts": {},
+      "reopen_max_mm": 0.0,
+      "frame_summary": {
+        "shirt": {
+          "tri_pairs": [
+            335,
+            335
+          ],
+          "new_fixed_tri_pairs": [
+            0,
+            0
+          ],
+          "source_poly_pairs": [
+            335,
+            335
+          ]
+        },
+        "skirt": {
+          "tri_pairs": [
+            73,
+            73
+          ],
+          "new_fixed_tri_pairs": [
+            1,
+            1
+          ],
+          "source_poly_pairs": [
+            73,
+            73
+          ]
+        }
+      }
+    },
+    "anchor_offset": {
+      "waist_m": 0.5223975827029892,
+      "base_m": 0.4975215179739404,
+      "amplitude": -0.0514087200164795,
+      "band_m": [
+        0.9097321629524231,
+        1.0650227348912846,
+        1.153131251335144
+      ],
+      "max_object_change_mm": {
+        "V02.Boot.L": 0.0,
+        "V02.Boot.R": 0.0,
+        "Face": 0.0,
+        "Body": 4.568844329168284,
+        "Skirt": 4.432901846672596,
+        "V03 Layered Hair": 0.0,
+        "V03 Bow · 飘带": 0.0,
+        "V03 Bow · 蝴蝶结": 0.0,
+        "V03 Bow · 束带": 0.0,
+        "V03 Buckle L": 0.0,
+        "V03 Buckle R": 0.0,
+        "V03 Belt L": 0.0,
+        "V03 Belt R": 0.0
+      },
+      "map_counts": {
+        "shirt": 239,
+        "skirt": 342
+      },
+      "reopen_max_mm": 0.0,
+      "frame_summary": {
+        "shirt": {
+          "tri_pairs": [
+            335,
+            335
+          ],
+          "new_fixed_tri_pairs": [
+            0,
+            2
+          ],
+          "source_poly_pairs": [
+            335,
+            335
+          ]
+        },
+        "skirt": {
+          "tri_pairs": [
+            74,
+            74
+          ],
+          "new_fixed_tri_pairs": [
+            4,
+            4
+          ],
+          "source_poly_pairs": [
+            74,
+            74
+          ]
+        }
+      }
+    }
+  },
+  "same_field_f13_new_eval_tri_pair": {
+    "pair": [
+      627,
+      1
+    ],
+    "skin_z_range_m": [
+      1.0274738073349,
+      1.0487124919891357
+    ],
+    "skirt_z_range_m": [
+      1.0349441766738892,
+      1.0439099073410034
+    ],
+    "identity": "secondary audit with evaluated triangle sequence; not source polygon ID"
+  },
+  "visual": "At frame 13, clothes unchanged +5% waist has visible pale skin poke-through at front and side; same field and anchor offset lack this visible spot from both sampled views. Original skirt contact is not visibly exposed from the two views.",
+  "limits": "Only 13 sample frames of original V05 action, no additional torso stress poses; pair counts not penetration depth or full clearance. Same field skirt adds 1 candidate in the waist seam zone; not claiming zero collision. Offset is interpolated skin displacement of a frozen triangle projection, not direct surface deform or dynamically updated closest point."
+}
