@@ -7,6 +7,8 @@
 | 文档 | 状态 | 职责 |
 | --- | --- | --- |
 | [FURNITURE-SCALE-AUDIT.md](../FURNITURE-SCALE-AUDIT.md) | 当前事实源 | 家具资产尺度审计：原生实测外廓、单位/整体缩放/结构比例三分归因（chair 必须改结构、lamp 可等比）、装配距离契约的穿透盲区 |
+| [kitchen/README.md](../../workbench/kitchen/README.md) | 实验记录 | 日式现代厨房场景第一阶段：全房间可编辑 .blend、三套 Scene（白模/日景/夜景）与概念布局 |
+| [sink-tutorial.md](../../workbench/kitchen/sink-tutorial.md) | 实验记录 | 水槽建模教程：圆角盆腔、排水孔与 1.2 mm 钢板厚度的原生 Blender 操作步骤 |
 | [CURVE-KNOWLEDGE.md](../CURVE-KNOWLEDGE.md) | 研究资料 | L5 飘带 / L6 二次元发束的空间曲线与自由曲面知识专项：原生 Curve 中心线+截面 profile、扭转/收尖/自交门禁与统一 JK 穿戴实测 |
 | [zero-rule-experiment.md](../zero-rule-experiment.md) | 当前事实源 | 零规则课程影子语义实验：chair / desk / nightstand 的盲测缺陷、合法变体误报、零声明覆盖率与 PCHIP 边界 |
 | [zero-rule-stress.md](../zero-rule-stress.md) | 当前事实源 | 零规则通用语义压力实验：几何/表示不变性、反事实连续变化与不确定性边界 |
