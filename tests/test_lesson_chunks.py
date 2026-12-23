@@ -127,6 +127,48 @@ class LessonChunksTests(unittest.TestCase):
         self.assertNotIn("</script>", js)
         self.assertIn("window.MOTION_LESSON_CHUNKS[1]=", js)
 
+    def test_explicit_abc_strategies_and_auto_thresholds(self):
+        data = _lesson()
+        kw = dict(chunk_steps=2, min_split_bytes=0, min_split_steps=0)
+        a = lesson_chunks.plan_chunks(data, strategy="A", **kw)
+        self.assertEqual(a["report"]["strategy"], "single")
+        self.assertEqual(a["report"]["chunk_count"], 1)
+        self.assertTrue(a["chunks"][0]["embedded"])
+
+        b = lesson_chunks.plan_chunks(data, strategy="B", **kw)
+        self.assertEqual(b["report"]["strategy"], "chapter")
+        self.assertEqual([c["steps"] for c in b["chunks"]], [[0, 3], [3, 6]])
+
+        c = lesson_chunks.plan_chunks(data, strategy="C", **kw)
+        self.assertEqual(c["report"]["strategy"], "chunked")
+        self.assertEqual([c["steps"] for c in c["chunks"]], [[0, 2], [2, 4], [4, 6]])
+
+        single = lesson_chunks.plan_chunks(data, strategy="auto", single_max_bytes=10 ** 9, **kw)
+        self.assertEqual(single["report"]["strategy"], "single")
+        chapter = lesson_chunks.plan_chunks(data, strategy="auto", single_max_bytes=1,
+                                            chapter_max_bytes=10 ** 9, **kw)
+        self.assertEqual(chapter["report"]["strategy"], "chapter")
+        chunked = lesson_chunks.plan_chunks(data, strategy="auto", single_max_bytes=1,
+                                            chapter_max_bytes=1, **kw)
+        self.assertEqual(chunked["report"]["strategy"], "chunked")
+
+    def test_schema2_policy_id_and_chunk_wrapper_reject_mismatch(self):
+        data = _lesson()
+        plan = _force_split(data, strategy="C")
+        base = plan["base"]
+        self.assertEqual(base["schema"], 2)
+        pid = base["chunk_policy"]["id"]
+        self.assertEqual(len(pid), 12)
+        self.assertEqual(plan["report"]["policy_id"], pid)
+        self.assertEqual(base["chunk_policy"]["kind"], "r7-progressive")
+        self.assertEqual(base["chunk_policy"]["timeout_ms"], lesson_chunks.DEFAULT_CHUNK_TIMEOUT_MS)
+        body = lesson_chunks.chunk_js(1, {"payload": "x"}, policy_id=pid)
+        self.assertIn('"id":"%s"' % pid, body)
+        self.assertIn('window.MOTION_LESSON_CHUNKS[1]=', body)
+        same = lesson_chunks.plan_chunks(_lesson(), strategy="C",
+                                          chunk_steps=2, min_split_bytes=0, min_split_steps=0)
+        self.assertEqual(same["base"]["chunk_policy"]["id"], pid)
+
 
 if __name__ == "__main__":
     unittest.main()

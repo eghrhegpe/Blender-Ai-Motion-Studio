@@ -69,8 +69,9 @@ class R8ConvergenceContractTests(unittest.TestCase):
 
     def test_chunk_miss_counter_is_live(self):
         block = self.playback[self.playback.index("function __loadChunk("):self.playback.index("function __ensureStep(")]
-        self.assertIn("__chunkState.stats.misses++", block)
-        self.assertLess(block.index("__chunkState.stats.misses++"), block.index("const c=__chunks[i]"))
+        token = "__chunkState.stats.misses++" if "__chunkState.stats.misses++" in block else "st.stats.misses++"
+        self.assertIn(token, block)
+        self.assertLess(block.index(token), block.index("const c=__chunks[i]"))
 
 
 if __name__ == "__main__":

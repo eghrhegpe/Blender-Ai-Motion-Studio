@@ -24,6 +24,10 @@ document.addEventListener('keydown',e=>{
 })
 function present(f){
  if(typeof wbGuardPlayback==='function'&&wbGuardPlayback(f))return
+ // R8 deterministic contract: never commit a frame whose geometry chunk has
+ // not arrived. Pause the video, label the wait explicitly, and commit the
+ // frame atomically once the matching chunk is ready.
+ if(__chunkHook&&!__chunkHook.ready(f)){__chunkHook.wait(f);return}
  if(f===displayed)return
  displayed=f
  canvas.dataset.frame=f
@@ -31,12 +35,11 @@ function present(f){
  $('clock').textContent='F '+String(f).padStart(5,'0')
  const index=lastAtMost(ir.steps,f,s=>s.start)
  const step=ir.steps[index],ending=step&&f>=step.start+step.length
- if(index>=0&&__chunkHook)__chunkHook.onStep(index)
  let pose=index<0||ending?null:ir.track[lastAtMost(ir.track,f,p=>p[0])]
- if(__chunkHook)pose=__chunkHook.pose(index,pose)
  const cue=step?step.cues[lastAtMost(step.cues,f-step.start,c=>c[0])]:undefined
  if(typeof updateKeyHud==='function')updateKeyHud(index,step,cue,f,ending)
  $('stateLabel').textContent=index<0?'成品预览':ending?'建模完成':'同步 3D'
+ if(__chunkHook)__chunkHook.committed(f,index)
  if(pose!==previousPose||!initialized||index!==i){
    show(index,pose)
    previousPose=pose
@@ -172,126 +175,362 @@ if(viewMenu){
 }
 applyPrefs()
 
-// R7-A 渐进加载：按步骤分块按需拉取几何（清单为空时整段不生效，离线 monolithic 不受影响）。
+// R8 deterministic playback contract: geometry chunks are requested from the
+// playhead, and a frame is committed only when its chunk is loaded and valid.
+// While a chunk is missing the video pauses, the 3D view keeps its last valid
+// frame and an explicit overlay explains the wait or failure. (Offline
+// monolithic viewers have no chunk manifest and stay on the original path.)
 const __chunks=(typeof data!=='undefined'&&Array.isArray(data.chunks))?data.chunks:[]
+const __chunkPolicy=((typeof data!=='undefined'&&data.chunk_policy)||{})
 const __chunkState=__chunks.length?{
-  loaded:new Set(),cache:new Map(),pending:new Map(),retry:new Map(),
-  cap:(data.chunk_policy&&data.chunk_policy.cache_cap)||4,
-  stats:{loads:0,hits:0,misses:0,evictions:0,prefetch:0,errors:0}
+  loaded:new Set(),pending:new Map(),retry:new Map(),failures:new Map(),tries:new Map(),
+  owners:new Map(),pieceRefs:new Map(),lru:[],
+  cap:Math.max(1,+__chunkPolicy.cache_cap||4),
+  timeout:Math.max(1000,+__chunkPolicy.timeout_ms||8000),
+  retryDelay:Math.max(300,+__chunkPolicy.retry_ms||1500),
+  stats:{loads:0,hits:0,misses:0,prefetch:0,errors:0,timeouts:0,evictions:0,waits:0,wait_ms:0,retries:0},
+  waiting:null,desiredFrame:-1,desiredStep:-1,resumeOnReady:false,waitStarted:0,
+  policyId:String(__chunkPolicy.id||'')
 }:null
-if(__chunkState)__chunks.forEach(c=>{if(c.embedded)__chunkState.loaded.add(c.index)})
+if(__chunkState){
+  __chunks.forEach(c=>{if(c.embedded)__chunkState.loaded.add(c.index)})
+  // Pieces present at boot (embedded opening chunk + final preview snapshot) are
+  // base references and are never unloaded.
+  for(const k of Object.keys(geometry[0]||{}))__chunkState.pieceRefs.set(k,1)
+  window.__MOTION_CHUNK_DIAG__=()=>({
+    policy:{...__chunkPolicy},
+    loaded:[...__chunkState.loaded].sort((a,b)=>a-b),
+    pending:[...__chunkState.pending.keys()],
+    owners:Object.fromEntries([...__chunkState.owners].map(([i,o])=>[i,{steps:o.steps,frames:o.frames,pieces:o.pieces.length}])),
+    waiting:__chunkState.waiting?{f:__chunkState.waiting.f,j:__chunkState.waiting.j,ci:__chunkState.waiting.ci,kind:__chunkState.waiting.kind}:null,
+    desiredFrame:__chunkState.desiredFrame,desiredStep:__chunkState.desiredStep,
+    resumeOnReady:__chunkState.resumeOnReady,
+    stats:{...__chunkState.stats},
+    residentPieces:Object.keys(geometry[0]||{}).length,
+    residentFrames:(geometry[1]||[]).reduce((n,r)=>n+(r?1:0),0),
+    residentTrack:(geometry[2].track||[]).length,
+    viewer:(typeof viewport!=='undefined'&&viewport&&viewport.stats)?{...viewport.stats}:null
+  })
+}
 function __chunkForStep(j){
   if(!__chunks.length)return -1
   for(const c of __chunks)if(j>=c.steps[0]&&j<c.steps[1])return c.index
   return __chunks.length-1
 }
+function __chunkStepOfFrame(f){return lastAtMost(ir.steps,f,s=>s.start)}
+function __chunkRange(i){
+  const c=__chunks[i]||{},s=c.steps||[]
+  if(s.length!==2)return '第 '+(i+1)+' 块'
+  return s[0]+1===s[1]?'第 '+(s[0]+1)+' 步':'第 '+(s[0]+1)+'–'+s[1]+' 步'
+}
+function __chunkReadyForFrame(f){
+  if(!__chunkState)return true
+  const j=__chunkStepOfFrame(f)
+  if(j<0)return true
+  const ci=__chunkForStep(j)
+  return ci<0||__chunkState.loaded.has(ci)
+}
 function __mergeChunk(index,decoded){
-  const cp=geometry[0],cf=geometry[1],ir=geometry[2]
+  if(!Array.isArray(decoded)||decoded.length<3)throw new Error('chunk payload shape')
   const [cPieces,cFrames,cIr]=decoded
+  if(!cPieces||typeof cPieces!=='object'||!Array.isArray(cFrames)||!cIr||typeof cIr!=='object')throw new Error('chunk payload shape')
+  const cp=geometry[0],cf=geometry[1],irg=geometry[2]
   const chunk=__chunks[index]||{}
-  for(const [k,row] of Object.entries(cPieces||{}))if(!(k in cp))cp[k]=row
+  const expectFrames=Array.isArray(chunk.frames)?chunk.frames[1]-chunk.frames[0]:cFrames.length
+  if(cFrames.length!==expectFrames)throw new Error(__chunkRange(index)+'几何损坏，请刷新页面重试。')
+  const incoming=(Array.isArray(cIr.track))?cIr.track:[]
+  const s0=Array.isArray(chunk.steps)?chunk.steps[0]:-1
+  const s1=Array.isArray(chunk.steps)?chunk.steps[1]:-1
+  if(s0>=0&&incoming.some(p=>!Array.isArray(p)||!(p[1]>=s0&&p[1]<s1)))
+    throw new Error(__chunkRange(index)+'几何损坏，请刷新页面重试。')
+  for(const [k,row] of Object.entries(cPieces))if(!(k in cp))cp[k]=row
   // Keep global frame indexes stable: a chunk covers [s0,s1) and its frames
   // must land at those exact positions so pose[2]-1 works after random seeks.
   const f0=Array.isArray(chunk.frames)?chunk.frames[0]:cf.length
-  ;(cFrames||[]).forEach((r,k)=>{cf[f0+k]=r})
-  const incoming=(cIr&&Array.isArray(cIr.track))?cIr.track:[]
+  cFrames.forEach((r,k)=>{cf[f0+k]=r})
   if(incoming.length){
     const byFrame=new Map()
-    for(const pose of ir.track||[])if(Array.isArray(pose))byFrame.set(pose[0],pose)
+    for(const pose of irg.track||[])if(Array.isArray(pose))byFrame.set(pose[0],pose)
     for(const pose of incoming)if(Array.isArray(pose))byFrame.set(pose[0],pose)
-    ir.track=[...byFrame.values()].sort((a,b)=>a[0]-b[0])
+    irg.track=[...byFrame.values()].sort((a,b)=>a[0]-b[0])
+  }
+  return Object.keys(cPieces)
+}
+function __decodeChunk(i,payload){
+  const dataPayload=(payload&&typeof payload==='object'&&!Array.isArray(payload)&&'payload'in payload)?payload.payload:payload
+  if(payload&&typeof payload==='object'&&!Array.isArray(payload)&&payload.id&&__chunkState.policyId&&payload.id!==__chunkState.policyId)
+    throw Object.assign(new Error(__chunkRange(i)+'几何版本不匹配，请刷新页面重试。'),{kind:'version'})
+  if(!dataPayload)throw Object.assign(new Error(__chunkRange(i)+'几何数据缺失，请刷新页面重试。'),{kind:'missing'})
+  try{return restoreGeometry(dataPayload)}
+  catch(e){throw Object.assign(new Error(__chunkRange(i)+'几何损坏，请刷新页面重试。'),{kind:'corrupt'})}
+}
+function __chunkUnload(i){
+  const st=__chunkState,owner=st&&st.owners.get(i)
+  if(!owner)return
+  const cf=geometry[1],last=cf.length-1
+  for(let k=owner.frames[0];k<owner.frames[1];k++)if(k!==last)cf[k]=undefined
+  const s0=owner.steps[0],s1=owner.steps[1]
+  geometry[2].track=(geometry[2].track||[]).filter(p=>!(Array.isArray(p)&&p[1]>=s0&&p[1]<s1))
+  for(const name of owner.pieces){
+    const n=(st.pieceRefs.get(name)||0)-1
+    if(n<=0){st.pieceRefs.delete(name);delete geometry[0][name]}
+    else st.pieceRefs.set(name,n)
+  }
+  st.loaded.delete(i);st.owners.delete(i);st.lru=st.lru.filter(x=>x!==i)
+  st.stats.evictions++
+  try{if(typeof window.__viewerDropGeometryCache==='function')window.__viewerDropGeometryCache()}catch(e){}
+}
+function __chunkProtected(){
+  const p=new Set()
+  const add=ci=>{if(ci>=0&&ci<__chunks.length){p.add(ci);if(ci-1>=0)p.add(ci-1);if(ci+1<__chunks.length)p.add(ci+1)}}
+  if(__chunkState.waiting)add(__chunkState.waiting.ci)
+  const f=displayed>=0?displayed:frameAt(v.currentTime)
+  const j=__chunkStepOfFrame(f)
+  if(j>=0)add(__chunkForStep(j))
+  // The final frame row holds the boot preview snapshot; keep its chunk resident.
+  if(ir.steps.length)add(__chunkForStep(ir.steps.length-1))
+  return p
+}
+function __chunkEvict(){
+  const st=__chunkState
+  if(!st)return
+  // Practice/lab read arbitrary frame rows synchronously; keep every loaded
+  // chunk resident while the workbench is active.
+  if((document.documentElement.dataset.studyMode||'')==='practice')return
+  const embedded=__chunks.reduce((n,c)=>n+(c.embedded?1:0),0)
+  if(st.loaded.size-embedded<=st.cap)return
+  const prot=__chunkProtected()
+  for(const i of [...st.lru]){
+    if(st.loaded.size-embedded<=st.cap)break
+    if(__chunks[i].embedded||prot.has(i)||!st.loaded.has(i))continue
+    __chunkUnload(i)
   }
 }
 function __loadChunk(i,prefetch){
-  if(!__chunkState)return Promise.resolve()
-  if(__chunkState.loaded.has(i)){__chunkState.stats.hits++;return Promise.resolve()}
-  if(__chunkState.pending.has(i))return __chunkState.pending.get(i)
-  __chunkState.stats.misses++
+  const st=__chunkState
+  if(!st)return Promise.resolve()
+  if(st.loaded.has(i)){st.stats.hits++;return Promise.resolve()}
+  if(st.pending.has(i))return st.pending.get(i)
+  st.stats.misses++
   const c=__chunks[i]
   const promise=new Promise((resolve,reject)=>{
-    const s=document.createElement('script');s.src=c.file
-    let done=false
-    const fail=m=>{if(done)return;done=true;__chunkState.stats.errors++;__chunkState.pending.delete(i);__chunkState.retry.set(i,Date.now());if(s.parentNode)s.parentNode.removeChild(s);reject(new Error(m))}
-    s.onload=()=>{
+    let done=false,timer=null,s=null
+    const cleanup=()=>{if(timer){clearTimeout(timer);timer=null}if(s&&s.parentNode)s.parentNode.removeChild(s);s=null}
+    const finishFail=(message,kind)=>{
+      if(done)return
+      done=true;cleanup()
+      st.stats.errors++;if(kind==='timeout')st.stats.timeouts++
+      // A failed/damaged payload must never poison later retries: drop it so
+      // the next attempt fetches and executes a fresh script.
+      try{delete window.MOTION_LESSON_CHUNKS[i]}catch(e){}
+      st.pending.delete(i);st.retry.set(i,Date.now())
+      st.failures.set(i,{message,kind,at:Date.now()})
+      reject(Object.assign(new Error(message),{kind}))
+    }
+    const finishOk=()=>{
       if(done)return
       const payload=window.MOTION_LESSON_CHUNKS&&window.MOTION_LESSON_CHUNKS[i]
-      if(!payload){fail(__chunkRange(i)+'几何数据缺失，请刷新页面重试。');return}
-      let decoded
-      try{decoded=restoreGeometry(payload)}catch(e){fail(__chunkRange(i)+'几何损坏，请刷新页面重试。');return}
-      __mergeChunk(i,decoded)
-      __chunkState.loaded.add(i);__chunkState.stats.loads++
-      if(prefetch)__chunkState.stats.prefetch++
-      __chunkState.cache.set(i,decoded)
-      while(__chunkState.cache.size>__chunkState.cap){
-        const old=__chunkState.cache.keys().next().value
-        __chunkState.cache.delete(old);__chunkState.stats.evictions++
+      let pieces
+      try{
+        const decoded=__decodeChunk(i,payload)
+        pieces=__mergeChunk(i,decoded)
+      }catch(e){
+        finishFail(e&&e.message?e.message:__chunkRange(i)+'几何损坏，请刷新页面重试。',e&&e.kind||'corrupt')
+        return
       }
-      __chunkState.pending.delete(i);__chunkState.retry.delete(i)
-      try{if(typeof document!=='undefined')document.dispatchEvent(new CustomEvent('lesson-chunk-loaded',{detail:{index:i}}))}catch{}
+      done=true;cleanup()
+      // Release the raw global payload after merging: keeping window.MOTION_LESSON_CHUNKS
+      // alive would double resident memory for every loaded chunk.
+      try{delete window.MOTION_LESSON_CHUNKS[i]}catch(e){}
+      st.loaded.add(i)
+      st.owners.set(i,{steps:(c.steps||[]).slice(),frames:(c.frames||[]).slice(),pieces})
+      for(const k of pieces)st.pieceRefs.set(k,(st.pieceRefs.get(k)||0)+1)
+      st.stats.loads++;if(prefetch)st.stats.prefetch++
+      st.pending.delete(i);st.retry.delete(i);st.failures.delete(i)
+      st.lru=st.lru.filter(x=>x!==i);st.lru.push(i)
+      try{__chunkEvict()}catch(e){}
+      try{if(typeof document!=='undefined')document.dispatchEvent(new CustomEvent('lesson-chunk-loaded',{detail:{index:i}}))}catch(e){}
       resolve()
     }
-    s.onerror=()=>fail(__chunkRange(i)+'几何加载失败，请检查网络后重试。')
+    // A timed-out script may still arrive late; consume the delivered payload.
+    if(window.MOTION_LESSON_CHUNKS&&window.MOTION_LESSON_CHUNKS[i]){Promise.resolve().then(finishOk);return}
+    s=document.createElement('script');s.async=true
+    const tries=st.tries.get(i)||0
+    if(tries>0)st.stats.retries++
+    st.tries.set(i,tries+1)
+    const baseSrc=String(c.file||'')
+    s.src=baseSrc+(tries>0?(baseSrc.includes('?')?'&':'?')+'retry='+tries:'')
+    s.onload=finishOk
+    s.onerror=()=>finishFail(__chunkRange(i)+'几何加载失败，请检查网络后重试。','network')
+    timer=setTimeout(()=>finishFail(__chunkRange(i)+'几何加载超时，请检查网络后重试。','timeout'),st.timeout)
     document.head.appendChild(s)
   })
-  __chunkState.pending.set(i,promise)
+  st.pending.set(i,promise)
   return promise
 }
+function __prefetchNeighbors(ci){
+  const st=__chunkState
+  if(!st)return
+  for(const n of [ci+1,ci-1]){
+    if(n<0||n>=__chunks.length||__chunks[n].embedded)continue
+    if(st.loaded.has(n)||st.pending.has(n))continue
+    __loadChunk(n,true).catch(()=>{})
+  }
+}
 function __ensureStep(j){
-  if(!__chunkState)return Promise.resolve()
+  const st=__chunkState
+  if(!st)return Promise.resolve()
   const i=__chunkForStep(j)
-  if(i<0||__chunkState.loaded.has(i))return Promise.resolve()
-  return __loadChunk(i,false).then(()=>{
-    [i-1,i+1].forEach(n=>{if(n>=0&&n<__chunks.length&&!__chunkState.loaded.has(n))
-      __loadChunk(n,true).catch(()=>{})})
-  }).catch(err=>{
-    const help=$('help'),st=$('stepStatus')
-    if(help)help.textContent=err.message
-    if(st)st.textContent=err.message
-    throw err
-  })
+  if(i<0||st.loaded.has(i))return Promise.resolve()
+  const p=st.pending.get(i)||__loadChunk(i,false)
+  return p.then(()=>{__prefetchNeighbors(i)})
 }
-// Playback-driven loading: continuous playback, native timeline scrubbing and
-// keyboard frame stepping all update the step from the full metadata table, so
-// they must request the matching geometry chunk too. Without this the synced 3D
-// stays frozen on the embedded first chunk while camera/cues move on.
-const __HELP_DEFAULT=($('help')&&$('help').textContent)||''
-let __chunkNotice=false
-function __chunkRange(i){
- const c=__chunks[i]||{},s=c.steps||[]
- if(s.length!==2)return '第 '+(i+1)+' 块'
- return s[0]+1===s[1]?'第 '+(s[0]+1)+' 步':'第 '+(s[0]+1)+'–'+s[1]+' 步'
+// ---- explicit wait/error overlay (never pretend the 3D view is in sync) ----
+let __waitEl=null,__waitTitle=null,__waitDetail=null,__waitRetry=null
+function __chunkUiInit(){
+  const stage=document.querySelector('.stage')
+  if(!stage)return null
+  const el=document.createElement('div')
+  el.id='chunkWait'
+  el.setAttribute('role','status')
+  el.setAttribute('aria-live','polite')
+  el.style.cssText='position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:rgba(8,16,20,.82);color:#e8f4f5;font:14px/1.6 system-ui,-apple-system,sans-serif;text-align:center;z-index:6'
+  const title=document.createElement('strong')
+  title.style.cssText='font-size:15px;font-weight:600'
+  const detail=document.createElement('span')
+  detail.style.cssText='font-size:12px;color:#a8c6cc;max-width:32em'
+  const retry=document.createElement('button')
+  retry.type='button';retry.id='chunkRetry';retry.textContent='重试'
+  retry.style.cssText='display:none;padding:6px 16px;border:1px solid #4fd1c5;border-radius:8px;background:#12313a;color:#e8f4f5;cursor:pointer;font:inherit'
+  retry.onclick=()=>__chunkRetryClick()
+  el.append(title,detail,retry)
+  stage.appendChild(el)
+  __waitEl=el;__waitTitle=title;__waitDetail=detail;__waitRetry=retry
+  return el
 }
-function __chunkLoaded(j){
- const ci=__chunkState?__chunkForStep(j):-1
- return ci<0||!__chunkState||__chunkState.loaded.has(ci)
+function __waitShow(kind,title,detail,showRetry){
+  const el=__waitEl||__chunkUiInit()
+  if(el){el.style.display='flex';el.dataset.kind=kind;__waitTitle.textContent=title;__waitDetail.textContent=detail||'';__waitRetry.style.display=showRetry?'inline-block':'none'}
+  const label=$('stateLabel')
+  if(label){label.textContent=kind==='loading'?'等待几何':'几何加载失败';label.dataset.chunkWait='1'}
+}
+function __waitHide(){
+  if(__waitEl)__waitEl.style.display='none'
+  const label=$('stateLabel')
+  if(label&&label.dataset.chunkWait){delete label.dataset.chunkWait;label.textContent='同步 3D'}
+}
+function __scheduleChunkRetry(w){
+  if(!__chunkState||w._timer)return
+  const delays=[__chunkState.retryDelay,3000,5000]
+  const tries=w.tries||0
+  const delay=delays[Math.min(tries,delays.length-1)]
+  w.tries=tries+1
+  w._timer=setTimeout(()=>{
+    w._timer=null
+    if(!__chunkState||__chunkState.waiting!==w)return
+    __chunkState.retry.delete(w.ci)
+    __chunkRequestCurrent()
+  },delay)
+}
+function __chunkRequestCurrent(){
+  const st=__chunkState,w=st&&st.waiting
+  if(!w)return
+  const ci=w.ci
+  if(st.loaded.has(ci)){__onChunkReady(ci);return}
+  if(st.pending.has(ci)){
+    st.pending.get(ci).then(()=>__onChunkReady(ci),err=>__onChunkFailed(ci,err))
+    return
+  }
+  if(st.failures.has(ci)&&Date.now()-(st.retry.get(ci)||0)<st.retryDelay){
+    __scheduleChunkRetry(w);return
+  }
+  __loadChunk(ci,false).then(()=>__onChunkReady(ci),err=>__onChunkFailed(ci,err))
+}
+function __onChunkFailed(ci,err){
+  const st=__chunkState,w=st&&st.waiting
+  if(!w||w.ci!==ci)return
+  w.kind='error'
+  const retryInfo=w.tries?'自动重试 '+w.tries+' 次后仍失败，继续重试中…':'即将自动重试…'
+  __waitShow('error',err&&err.message?err.message:__chunkRange(ci)+'几何加载失败，请检查网络后重试。',retryInfo+'（也可点击重试或刷新页面）',true)
+  __scheduleChunkRetry(w)
+}
+function __chunkRetryClick(){
+  const st=__chunkState,w=st&&st.waiting
+  if(!w)return
+  if(w._timer){clearTimeout(w._timer);w._timer=null}
+  st.retry.delete(w.ci);w.kind='loading'
+  __waitShow('loading','正在载入'+__chunkRange(w.ci)+'几何…','',false)
+  __chunkRequestCurrent()
 }
 function __chunkRefresh(){
- previousPose=undefined;displayed=-1
- present(frameAt(v.currentTime))
+  previousPose=undefined;displayed=-1
+  present(frameAt(v.currentTime))
 }
-function __chunkOnStep(j){
- if(j<0||!__chunkState)return
- const ci=__chunkForStep(j),help=$('help')
- if(ci<0||__chunkState.loaded.has(ci)){
-  if(__chunkNotice&&help){help.textContent=__HELP_DEFAULT;__chunkNotice=false}
-  return
- }
- if(__chunkState.pending.has(ci))return
- if(Date.now()-(__chunkState.retry.get(ci)||0)<1500)return
- if(help){help.textContent='正在载入'+__chunkRange(ci)+'几何…';__chunkNotice=true}
- __ensureStep(j).then(()=>{
-  if(!__chunkState.loaded.has(ci))return
-  if(__chunkNotice&&help){help.textContent=__HELP_DEFAULT;__chunkNotice=false}
-  __chunkRefresh()
- }).catch(()=>{
-  __chunkNotice=true
-  setTimeout(()=>{if(lastAtMost(ir.steps,displayed,s=>s.start)===j)__chunkOnStep(j)},1600)
- })
+function __onChunkReady(ci){
+  const st=__chunkState
+  if(!st)return
+  const w=st.waiting
+  if(w&&w.ci===ci){
+    if(w._timer)clearTimeout(w._timer)
+    st.waiting=null
+    st.stats.wait_ms+=(Date.now()-st.waitStarted)
+    __waitHide()
+    __chunkRefresh()
+    if(st.resumeOnReady&&!st.waiting&&v.paused&&typeof playVideo==='function'){
+      st.resumeOnReady=false;delete v.dataset.r8AutoPaused;playVideo()
+    }
+    return
+  }
+  // A prefetched chunk finished while the user sits paused on a frame that
+  // needed it: commit that frame now (pending completion always refreshes).
+  if(!w&&displayed>=0){
+    const f=frameAt(v.currentTime)
+    if(__chunkReadyForFrame(f)&&__chunkStepOfFrame(f)!==__chunkStepOfFrame(displayed))__chunkRefresh()
+  }
 }
-__chunkHook={pose:(j,pose)=>__chunkLoaded(j)?pose:null,onStep:__chunkOnStep}
-if(displayed>=0)__chunkOnStep(lastAtMost(ir.steps,displayed,s=>s.start))
-const __go=go
-go=async j=>{try{await __ensureStep(j)}catch(e){return}__go(j)}
-const __seek=seekMove
-seekMove=async j=>{try{await __ensureStep(j)}catch(e){return}__seek(j)}
+function __chunkWait(f){
+  const st=__chunkState
+  if(!st)return
+  const j=__chunkStepOfFrame(f)
+  if(j<0)return
+  const ci=__chunkForStep(j)
+  st.desiredFrame=f;st.desiredStep=j
+  const w=st.waiting
+  if(w&&w.ci===ci){
+    w.f=f;w.j=j
+    return
+  }
+  if(w&&w._timer)clearTimeout(w._timer)
+  const wasWaiting=!!w
+  st.waiting={f,j,ci,since:Date.now(),kind:'loading',tries:0,_timer:null}
+  if(!wasWaiting){st.stats.waits++;st.waitStarted=Date.now()}
+  if(!v.paused){st.resumeOnReady=true;v.dataset.r8AutoPaused='1';v.pause()}
+  const follow=st.resumeOnReady?'视频已暂停，载入完成后自动继续':'载入完成后显示同步 3D'
+  __waitShow('loading','正在载入'+__chunkRange(ci)+'几何…',follow,false)
+  __chunkRequestCurrent()
+}
+function __chunkCommitted(f,index){
+  const st=__chunkState
+  if(!st)return
+  st.desiredFrame=f;st.desiredStep=index
+  if(st.waiting){
+    if(st.waiting._timer)clearTimeout(st.waiting._timer)
+    st.waiting=null;st.resumeOnReady=false;delete v.dataset.r8AutoPaused
+    st.stats.wait_ms+=(Date.now()-st.waitStarted)
+    __waitHide()
+  }
+  if(index>=0){
+    const ci=__chunkForStep(index)
+    if(ci>=0&&st.loaded.has(ci))__prefetchNeighbors(ci)
+  }
+}
+if(__chunkState){
+  __chunkHook={
+    ready:f=>__chunkReadyForFrame(f),
+    wait:f=>__chunkWait(f),
+    committed:(f,index)=>__chunkCommitted(f,index)
+  }
+  // Boot frame (already rendered from the embedded chunk) starts neighbor prefetch.
+  if(displayed>=0)__chunkCommitted(displayed,__chunkStepOfFrame(displayed))
+}
 if(typeof initPracticeWorkbench==="function")initPracticeWorkbench()

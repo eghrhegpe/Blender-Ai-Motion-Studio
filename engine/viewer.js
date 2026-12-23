@@ -689,5 +689,17 @@ const viewport=gl&&(()=>{
  initGpu()
  reset()
  function setTrial(verts){trialVerts=verts||null;if(frame)load(...frame)}
- return {load,travel,reset,replacePiece,setGhost,stats,setTrial}
+ // R8 chunk unloading: drop GPU buffers/static scenes that may reference
+ // geometry rows being released, then rebuild the current (resident) frame.
+ function dropGeometryCache(){
+  buffered=null;staticPart=null;batches=[];plan=[]
+  for(const entry of baseCache)if(entry.buffer)gl.deleteBuffer(entry.buffer)
+  baseCache.length=0;stats.vertexCacheBytes=0
+  for(const scene of sceneCache.values())if(scene.buffer){gl.deleteBuffer(scene.buffer);scene.buffer=null;scene.gpuBytes=0}
+  sceneCache.clear();stats.staticGpuBytes=0;stats.sceneBytes=0
+  if(overrideBuffer){gl.deleteBuffer(overrideBuffer);overrideBuffer=null;overrideVerts=null}
+  if(frame&&canDraw())load(...frame)
+ }
+ window.__viewerDropGeometryCache=dropGeometryCache
+ return {load,travel,reset,replacePiece,setGhost,stats,setTrial,dropGeometryCache}
 })()

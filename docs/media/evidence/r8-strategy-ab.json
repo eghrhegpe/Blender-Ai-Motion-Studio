@@ -1,0 +1,508 @@
+{
+  "generated_at": "2026-12-23T10:36:07+0800",
+  "results": {
+    "mug": {
+      "A": {
+        "strategy": "single",
+        "steps": 55,
+        "chunks": 1,
+        "data_bytes": 7766353,
+        "external_chunk_bytes_total": 6981188,
+        "max_chunk_bytes": 6981188,
+        "load_ready_ms": 4489.7,
+        "ready_bytes": 7766353,
+        "jumps": [
+          {
+            "step": 7,
+            "ms": 662.6,
+            "bytes_so_far": 7766353
+          },
+          {
+            "step": 19,
+            "ms": 241.8,
+            "bytes_so_far": 7766353
+          },
+          {
+            "step": 29,
+            "ms": 421.8,
+            "bytes_so_far": 7766353
+          },
+          {
+            "step": 41,
+            "ms": 297.1,
+            "bytes_so_far": 7766353
+          },
+          {
+            "step": 54,
+            "ms": 216.1,
+            "bytes_so_far": 7766353
+          }
+        ],
+        "jump_total_ms": 1839.4,
+        "max_jump_ms": 662.6,
+        "bytes_after_journey": 7766353,
+        "chunks_loaded": [],
+        "heap_mb": 36.63,
+        "player_stats": {
+          "loads": 0,
+          "hits": 0,
+          "misses": 0,
+          "prefetch": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "evictions": 0,
+          "waits": 0,
+          "wait_ms": 0,
+          "retries": 0
+        },
+        "pageerrors": []
+      },
+      "B": {
+        "strategy": "chapter",
+        "steps": 55,
+        "chunks": 5,
+        "data_bytes": 1117242,
+        "external_chunk_bytes_total": 6489428,
+        "max_chunk_bytes": 5057646,
+        "load_ready_ms": 3585.7,
+        "ready_bytes": 1384493,
+        "jumps": [
+          {
+            "step": 7,
+            "ms": 416.8,
+            "bytes_so_far": 1384493
+          },
+          {
+            "step": 19,
+            "ms": 252.1,
+            "bytes_so_far": 2161928
+          },
+          {
+            "step": 29,
+            "ms": 401.5,
+            "bytes_so_far": 2231374
+          },
+          {
+            "step": 41,
+            "ms": 345.7,
+            "bytes_so_far": 2231374
+          },
+          {
+            "step": 54,
+            "ms": 881.9,
+            "bytes_so_far": 7289020
+          }
+        ],
+        "jump_total_ms": 2298.0,
+        "max_jump_ms": 881.9,
+        "bytes_after_journey": 7289020,
+        "chunks_loaded": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "heap_mb": 28.07,
+        "player_stats": {
+          "loads": 4,
+          "hits": 0,
+          "misses": 4,
+          "prefetch": 3,
+          "errors": 0,
+          "timeouts": 0,
+          "evictions": 0,
+          "waits": 1,
+          "wait_ms": 612,
+          "retries": 0
+        },
+        "pageerrors": []
+      },
+      "C": {
+        "strategy": "chunked",
+        "steps": 55,
+        "chunks": 13,
+        "data_bytes": 880961,
+        "external_chunk_bytes_total": 7419560,
+        "max_chunk_bytes": 5057301,
+        "load_ready_ms": 3321.0,
+        "ready_bytes": 1014667,
+        "jumps": [
+          {
+            "step": 7,
+            "ms": 426.2,
+            "bytes_so_far": 1166138
+          },
+          {
+            "step": 19,
+            "ms": 328.9,
+            "bytes_so_far": 1610781
+          },
+          {
+            "step": 29,
+            "ms": 421.6,
+            "bytes_so_far": 1822702
+          },
+          {
+            "step": 41,
+            "ms": 329.4,
+            "bytes_so_far": 2229117
+          },
+          {
+            "step": 54,
+            "ms": 895.2,
+            "bytes_so_far": 8096387
+          }
+        ],
+        "jump_total_ms": 2401.3,
+        "max_jump_ms": 895.2,
+        "bytes_after_journey": 8096387,
+        "chunks_loaded": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          10,
+          11,
+          12
+        ],
+        "heap_mb": 29.76,
+        "player_stats": {
+          "loads": 10,
+          "hits": 0,
+          "misses": 10,
+          "prefetch": 7,
+          "errors": 0,
+          "timeouts": 0,
+          "evictions": 6,
+          "waits": 3,
+          "wait_ms": 728,
+          "retries": 0
+        },
+        "pageerrors": []
+      }
+    },
+    "tshirt-d": {
+      "A": {
+        "strategy": "single",
+        "steps": 49,
+        "chunks": 1,
+        "data_bytes": 2155037,
+        "external_chunk_bytes_total": 1801576,
+        "max_chunk_bytes": 1801576,
+        "load_ready_ms": 3374.7,
+        "ready_bytes": 2155037,
+        "jumps": [
+          {
+            "step": 8,
+            "ms": 406.1,
+            "bytes_so_far": 2155037
+          },
+          {
+            "step": 21,
+            "ms": 293.0,
+            "bytes_so_far": 2155037
+          },
+          {
+            "step": 33,
+            "ms": 316.4,
+            "bytes_so_far": 2155037
+          },
+          {
+            "step": 46,
+            "ms": 302.6,
+            "bytes_so_far": 2155037
+          }
+        ],
+        "jump_total_ms": 1318.1,
+        "max_jump_ms": 406.1,
+        "bytes_after_journey": 2155037,
+        "chunks_loaded": [],
+        "heap_mb": 11.69,
+        "player_stats": {
+          "loads": 0,
+          "hits": 0,
+          "misses": 0,
+          "prefetch": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "evictions": 0,
+          "waits": 0,
+          "wait_ms": 0,
+          "retries": 0
+        },
+        "pageerrors": []
+      },
+      "B": {
+        "strategy": "chapter",
+        "steps": 49,
+        "chunks": 6,
+        "data_bytes": 388889,
+        "external_chunk_bytes_total": 1696161,
+        "max_chunk_bytes": 1127721,
+        "load_ready_ms": 3429.1,
+        "ready_bytes": 475889,
+        "jumps": [
+          {
+            "step": 8,
+            "ms": 427.8,
+            "bytes_so_far": 475889
+          },
+          {
+            "step": 21,
+            "ms": 211.0,
+            "bytes_so_far": 600985
+          },
+          {
+            "step": 33,
+            "ms": 216.2,
+            "bytes_so_far": 600985
+          },
+          {
+            "step": 46,
+            "ms": 453.1,
+            "bytes_so_far": 2064553
+          }
+        ],
+        "jump_total_ms": 1308.1,
+        "max_jump_ms": 453.1,
+        "bytes_after_journey": 2064553,
+        "chunks_loaded": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "heap_mb": 9.98,
+        "player_stats": {
+          "loads": 5,
+          "hits": 0,
+          "misses": 5,
+          "prefetch": 3,
+          "errors": 0,
+          "timeouts": 0,
+          "evictions": 1,
+          "waits": 2,
+          "wait_ms": 151,
+          "retries": 0
+        },
+        "pageerrors": []
+      },
+      "C": {
+        "strategy": "chunked",
+        "steps": 49,
+        "chunks": 12,
+        "data_bytes": 384507,
+        "external_chunk_bytes_total": 1854451,
+        "max_chunk_bytes": 1113888,
+        "load_ready_ms": 3376.4,
+        "ready_bytes": 415895,
+        "jumps": [
+          {
+            "step": 8,
+            "ms": 521.1,
+            "bytes_so_far": 477613
+          },
+          {
+            "step": 21,
+            "ms": 398.3,
+            "bytes_so_far": 536042
+          },
+          {
+            "step": 33,
+            "ms": 294.2,
+            "bytes_so_far": 595362
+          },
+          {
+            "step": 46,
+            "ms": 430.2,
+            "bytes_so_far": 1732398
+          }
+        ],
+        "jump_total_ms": 1643.8,
+        "max_jump_ms": 521.1,
+        "bytes_after_journey": 1732398,
+        "chunks_loaded": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "heap_mb": 8.58,
+        "player_stats": {
+          "loads": 9,
+          "hits": 0,
+          "misses": 9,
+          "prefetch": 6,
+          "errors": 0,
+          "timeouts": 0,
+          "evictions": 5,
+          "waits": 3,
+          "wait_ms": 172,
+          "retries": 0
+        },
+        "pageerrors": []
+      }
+    },
+    "chair": {
+      "A": {
+        "strategy": "single",
+        "steps": 38,
+        "chunks": 1,
+        "data_bytes": 116755,
+        "external_chunk_bytes_total": 97518,
+        "max_chunk_bytes": 97518,
+        "load_ready_ms": 3390.8,
+        "ready_bytes": 116755,
+        "jumps": [
+          {
+            "step": 10,
+            "ms": 221.6,
+            "bytes_so_far": 116755
+          },
+          {
+            "step": 21,
+            "ms": 417.4,
+            "bytes_so_far": 116755
+          },
+          {
+            "step": 38,
+            "ms": 199.6,
+            "bytes_so_far": 116755
+          }
+        ],
+        "jump_total_ms": 838.6,
+        "max_jump_ms": 417.4,
+        "bytes_after_journey": 116755,
+        "chunks_loaded": [],
+        "heap_mb": 4.98,
+        "player_stats": {
+          "loads": 0,
+          "hits": 0,
+          "misses": 0,
+          "prefetch": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "evictions": 0,
+          "waits": 0,
+          "wait_ms": 0,
+          "retries": 0
+        },
+        "pageerrors": []
+      },
+      "B": {
+        "strategy": "chapter",
+        "steps": 38,
+        "chunks": 10,
+        "data_bytes": 37813,
+        "external_chunk_bytes_total": 114789,
+        "max_chunk_bytes": 21793,
+        "load_ready_ms": 3120.9,
+        "ready_bytes": 53012,
+        "jumps": [
+          {
+            "step": 10,
+            "ms": 210.8,
+            "bytes_so_far": 65106
+          },
+          {
+            "step": 21,
+            "ms": 614.4,
+            "bytes_so_far": 84401
+          },
+          {
+            "step": 38,
+            "ms": 207.5,
+            "bytes_so_far": 123353
+          }
+        ],
+        "jump_total_ms": 1032.7,
+        "max_jump_ms": 614.4,
+        "bytes_after_journey": 123353,
+        "chunks_loaded": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          8,
+          9
+        ],
+        "heap_mb": 4.62,
+        "player_stats": {
+          "loads": 7,
+          "hits": 0,
+          "misses": 7,
+          "prefetch": 5,
+          "errors": 0,
+          "timeouts": 0,
+          "evictions": 3,
+          "waits": 2,
+          "wait_ms": 62,
+          "retries": 0
+        },
+        "pageerrors": []
+      },
+      "C": {
+        "strategy": "chunked",
+        "steps": 38,
+        "chunks": 7,
+        "data_bytes": 37754,
+        "external_chunk_bytes_total": 108820,
+        "max_chunk_bytes": 20449,
+        "load_ready_ms": 3085.2,
+        "ready_bytes": 51474,
+        "jumps": [
+          {
+            "step": 10,
+            "ms": 260.2,
+            "bytes_so_far": 63160
+          },
+          {
+            "step": 21,
+            "ms": 537.8,
+            "bytes_so_far": 99938
+          },
+          {
+            "step": 38,
+            "ms": 230.3,
+            "bytes_so_far": 138663
+          }
+        ],
+        "jump_total_ms": 1028.3,
+        "max_jump_ms": 537.8,
+        "bytes_after_journey": 138663,
+        "chunks_loaded": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "heap_mb": 4.79,
+        "player_stats": {
+          "loads": 6,
+          "hits": 0,
+          "misses": 6,
+          "prefetch": 4,
+          "errors": 0,
+          "timeouts": 0,
+          "evictions": 2,
+          "waits": 2,
+          "wait_ms": 53,
+          "retries": 0
+        },
+        "pageerrors": []
+      }
+    }
+  }
+}

@@ -1281,8 +1281,9 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                         split_reports[cid] = {"state": "fallback", "reason": reason[:300]}
                         mirror["player_state"] = "fallback"
                     else:
-                        chunk_plan = lesson_chunks.plan_chunks(derived["data"])
+                        chunk_plan = lesson_chunks.plan_chunks(derived["data"], strategy="auto")
                         base = chunk_plan["base"]
+                        policy_id = chunk_plan["report"]["policy_id"]
                         derived["data"] = base
                         derived["data_js"] = viewer_shell.lesson_data_js(base)
                         mirror["published"] = {"steps": len(base["steps"]),
@@ -1294,11 +1295,13 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                             # on-demand chunks need an external script.
                             if chunk.get("embedded"):
                                 continue
-                            fname = f"{cid}-chunk-{chunk['index']}.js"
+                            # Policy-id in the path makes every chunk immutable per build:
+                            # a cached newer/older player can never mix mismatched geometry.
+                            fname = f"{cid}-{policy_id}-chunk-{chunk['index']}.js"
                             chunk["file"] = f"chunks/{fname}"
                             base["chunks"][chunk["index"]]["file"] = chunk["file"]
                             files[f"practice/{cid}/chunks/{fname}"] = (
-                                lesson_chunks.chunk_js(chunk["index"], chunk["payload"]).encode("utf-8"))
+                                lesson_chunks.chunk_js(chunk["index"], chunk["payload"], policy_id).encode("utf-8"))
                         data_js = viewer_shell.lesson_data_js(base).encode("utf-8")
                         files[f"practice/{cid}/lesson.data.js"] = data_js
                         for role, filename in (("css", "viewer.css"), ("js", "player.js")):
@@ -1320,6 +1323,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
                             "steps": len(base["steps"]),
                             "chunks": chunk_plan["report"]["chunk_count"],
                             "single": chunk_plan["report"]["single"],
+                            "strategy": chunk_plan["report"]["strategy"],
+                            "policy_id": policy_id,
                             "base_bytes": chunk_plan["report"]["base_bytes"],
                             "chunk_bytes": chunk_plan["report"]["chunk_bytes"],
                         }
