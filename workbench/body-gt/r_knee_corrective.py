@@ -49,6 +49,10 @@ def args_from_blender() -> argparse.Namespace:
     p.add_argument("--front-only", action="store_true",
                    help="restrict the corrective to the anterior/outer knee (E8's mask), leaving the "
                         "popliteal fold untouched")
+    p.add_argument("--preserve-volume", action="store_true",
+                   help="Armature modifier 'Preserve Volume' = dual-quaternion skinning (native checkbox)")
+    p.add_argument("--subdivide", type=int, default=0,
+                   help="apply N levels of Catmull-Clark on the body before measuring (adds knee loops)")
     p.add_argument("--smooth-delta", type=int, default=0,
                    help="Laplacian passes over the key delta inside the band (smooths a blocky corrective)")
     p.add_argument("--feather", type=float, default=0.0,
@@ -127,6 +131,25 @@ def smooth_field(delta: np.ndarray, verts: np.ndarray, tris: np.ndarray, passes:
     return field[verts]
 
 
+def densify(body, levels: int) -> None:
+    """Add real edge loops with a Catmull-Clark subdivision, applied to the cage.
+
+    R11 concluded the 60-deg collapse is topology-limited (140 verts in the knee band) rather
+    than mask-limited, so the honest next step is geometry: subdivide and then author the same
+    corrective on the denser cage. Subdivision also interpolates the vertex groups, so the
+    knee mask survives.
+    """
+    mod = body.modifiers.new("Densify", "SUBSURF")
+    mod.subdivision_type = "CATMULL_CLARK"
+    mod.levels = levels
+    mod.render_levels = levels
+    mod.use_limit_surface = False
+    bpy.context.view_layer.update()
+    with bpy.context.temp_override(object=body, active_object=body, selected_objects=[body]):
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    bpy.context.view_layer.update()
+
+
 def to_space(points, M) -> np.ndarray:
     """(n,3) world points -> the space of matrix M (armature space lives behind a mirrored world)."""
     M = np.asarray(M, dtype=np.float64)
@@ -198,6 +221,17 @@ def main() -> int:
             specs.append((float(f), int(i)))
 
     arm, body = base.pick()
+    verts_before = len(body.data.vertices)
+    if a.subdivide > 0:
+        densify(body, a.subdivide)
+    den = {"levels": a.subdivide, "verts_before": verts_before, "verts_after": len(body.data.vertices)}
+    dqs = {"preserve_volume": False}
+    if a.preserve_volume:
+        for mod in body.modifiers:
+            if mod.type == "ARMATURE":
+                mod.use_deform_preserve_volume = True
+                dqs["preserve_volume"] = True
+        dqs["modifier"] = next((m.name for m in body.modifiers if m.type == "ARMATURE"), None)
     drift = clear_pose(arm)
     print(f"[r11] armature={arm.name} body={body.name} verts={len(body.data.vertices)} drift={drift*1000:.4f}mm")
 
@@ -306,6 +340,8 @@ def main() -> int:
     report = {
         "schema": "r11-knee-corrective/v1",
         "mask": {"front_only": bool(a.front_only), "feather": a.feather},
+        "densify": den,
+        "skinning": dqs,
         "asset": {"blend": bpy.data.filepath, "armature": arm.name, "body": body.name,
                   "verts": int(len(body.data.vertices)), "tris_in_band": int(band.sum()),
                   "band_verts": int(len(band_verts)), "band_half_height_m": a.band},
@@ -325,8 +361,18 @@ def main() -> int:
     # composed: every authored angle at once (a 60-deg key must not be steering the 120-deg pose —
     # the peak ramp already fades it out, which is what keeps the 90/120 rows identical to baseline)
     if len(candidates) > 1:
+        # one key per authored angle: stacking every factor variant would triple the correction
+        best_per_angle = {}
+        for tag in candidates:
+            angle = tag.split("_")[0]
+            row = report["methods"][tag].get(str(int(float(angle[1:]))))
+            if row is None:
+                continue
+            if angle not in best_per_angle or row["s2_min"] > report["methods"][best_per_angle[angle]][str(int(float(angle[1:])))]["s2_min"]:
+                best_per_angle[angle] = tag
+        report["combo_keys"] = sorted(best_per_angle.values())
         report["methods"]["combo"] = measure(
-            lambda deg: {t: weight_at(t, deg) for t in candidates if weight_at(t, deg) > 0.0})
+            lambda deg: {t: weight_at(t, deg) for t in report["combo_keys"] if weight_at(t, deg) > 0.0})
 
     b = report["methods"]["baseline"]
     print("[r11] baseline " + " ".join(f"{k}:s2min={v['s2_min']}/si={v['knee_band_self_intersections']}"

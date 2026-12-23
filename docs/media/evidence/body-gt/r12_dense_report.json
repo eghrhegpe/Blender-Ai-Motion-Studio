@@ -1,0 +1,233 @@
+{
+  "schema": "r11-knee-corrective/v1",
+  "mask": {
+    "front_only": false,
+    "feather": 0.0
+  },
+  "densify": {
+    "levels": 1,
+    "verts_before": 4648,
+    "verts_after": 24718
+  },
+  "asset": {
+    "blend": "/home/user/motion-studio-sockboots/build/round5/jk-girl-unified.blend",
+    "armature": "Armature",
+    "body": "Body",
+    "verts": 24718,
+    "tris_in_band": 1401,
+    "band_verts": 758,
+    "band_half_height_m": 0.075
+  },
+  "hinge": {
+    "knee": [
+      0.056602,
+      0.004054,
+      0.517588
+    ],
+    "axis": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "flex_sign": 1.0,
+    "authored_angle_deg": [
+      60.0,
+      90.0
+    ],
+    "ramp": "peak"
+  },
+  "pose_reset": {
+    "max_bone_drift_mm": 6e-05,
+    "band_side_sign": 1.0
+  },
+  "methods": {
+    "baseline": {
+      "0": {
+        "s2_min": 1.0,
+        "s2_p05": 1.0,
+        "s2_lt03": 0.0,
+        "s1_max": 1.0,
+        "s1_p95": 1.0,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 0
+      },
+      "30": {
+        "s2_min": 0.329,
+        "s2_p05": 0.568,
+        "s2_lt03": 0.0,
+        "s1_max": 1.365,
+        "s1_p95": 1.23,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 0
+      },
+      "60": {
+        "s2_min": 0.024,
+        "s2_p05": 0.37,
+        "s2_lt03": 0.036,
+        "s1_max": 1.656,
+        "s1_p95": 1.392,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 44
+      },
+      "90": {
+        "s2_min": 0.044,
+        "s2_p05": 0.419,
+        "s2_lt03": 0.024,
+        "s1_max": 1.844,
+        "s1_p95": 1.487,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 99
+      },
+      "120": {
+        "s2_min": 0.087,
+        "s2_p05": 0.44,
+        "s2_lt03": 0.017,
+        "s1_max": 2.057,
+        "s1_p95": 1.594,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 93
+      }
+    },
+    "a60_f0.9_i10": {
+      "0": {
+        "s2_min": 1.0,
+        "s2_p05": 1.0,
+        "s2_lt03": 0.0,
+        "s1_max": 1.0,
+        "s1_p95": 1.0,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 0
+      },
+      "30": {
+        "s2_min": 0.329,
+        "s2_p05": 0.568,
+        "s2_lt03": 0.0,
+        "s1_max": 1.365,
+        "s1_p95": 1.23,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 0
+      },
+      "60": {
+        "s2_min": 0.328,
+        "s2_p05": 0.651,
+        "s2_lt03": 0.0,
+        "s1_max": 2.247,
+        "s1_p95": 1.948,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 22
+      },
+      "90": {
+        "s2_min": 0.044,
+        "s2_p05": 0.419,
+        "s2_lt03": 0.024,
+        "s1_max": 1.844,
+        "s1_p95": 1.487,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 99
+      },
+      "120": {
+        "s2_min": 0.087,
+        "s2_p05": 0.44,
+        "s2_lt03": 0.017,
+        "s1_max": 2.057,
+        "s1_p95": 1.594,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 93
+      }
+    },
+    "a90_f0.9_i10": {
+      "0": {
+        "s2_min": 1.0,
+        "s2_p05": 1.0,
+        "s2_lt03": 0.0,
+        "s1_max": 1.0,
+        "s1_p95": 1.0,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 0
+      },
+      "30": {
+        "s2_min": 0.329,
+        "s2_p05": 0.568,
+        "s2_lt03": 0.0,
+        "s1_max": 1.365,
+        "s1_p95": 1.23,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 0
+      },
+      "60": {
+        "s2_min": 0.024,
+        "s2_p05": 0.37,
+        "s2_lt03": 0.036,
+        "s1_max": 1.656,
+        "s1_p95": 1.392,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 44
+      },
+      "90": {
+        "s2_min": 0.038,
+        "s2_p05": 0.512,
+        "s2_lt03": 0.016,
+        "s1_max": 3.187,
+        "s1_p95": 2.673,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 124
+      },
+      "120": {
+        "s2_min": 0.087,
+        "s2_p05": 0.44,
+        "s2_lt03": 0.017,
+        "s1_max": 2.057,
+        "s1_p95": 1.594,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 93
+      }
+    },
+    "combo": {
+      "0": {
+        "s2_min": 1.0,
+        "s2_p05": 1.0,
+        "s2_lt03": 0.0,
+        "s1_max": 1.0,
+        "s1_p95": 1.0,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 0
+      },
+      "30": {
+        "s2_min": 0.329,
+        "s2_p05": 0.568,
+        "s2_lt03": 0.0,
+        "s1_max": 1.365,
+        "s1_p95": 1.23,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 0
+      },
+      "60": {
+        "s2_min": 0.328,
+        "s2_p05": 0.651,
+        "s2_lt03": 0.0,
+        "s1_max": 2.247,
+        "s1_p95": 1.948,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 22
+      },
+      "90": {
+        "s2_min": 0.038,
+        "s2_p05": 0.512,
+        "s2_lt03": 0.016,
+        "s1_max": 3.187,
+        "s1_p95": 2.673,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 124
+      },
+      "120": {
+        "s2_min": 0.087,
+        "s2_p05": 0.44,
+        "s2_lt03": 0.017,
+        "s1_max": 2.057,
+        "s1_p95": 1.594,
+        "tris_in_band": 1401,
+        "knee_band_self_intersections": 93
+      }
+    }
+  }
+}
