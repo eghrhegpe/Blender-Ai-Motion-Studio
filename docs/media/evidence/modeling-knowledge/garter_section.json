@@ -1,0 +1,30 @@
+{
+ "garter_axis": "Z (character rest A-pose/T-pose; faces -Y; left leg +X)",
+ "garter_mid_height_m": 0.66,
+ "skin_gap_mm": 2.0,
+ "leather_width_mm": 20.0,
+ "leather_thickness_mm": 1.8,
+ "section_center_uv_m": [
+  0.06667049531083907,
+  0.0011351708777844955
+ ],
+ "row_heights_mm": [
+  -10.0,
+  -7.5,
+  -5.0,
+  -2.5,
+  0.0,
+  2.5,
+  5.0,
+  7.5,
+  10.0
+ ],
+ "skin_circumference_mm": 361.32,
+ "skin_inner_radius_min_mm": 50.73,
+ "skin_inner_radius_max_mm": 63.18,
+ "skin_inner_radius_mean_mm": 57.05,
+ "radial_variation_pct": 21.83,
+ "section_taper_mean_mm": 2.79,
+ "ref_table_r75_inner_circumference_mm": 483.8,
+ "ref_table_r75_volume_cm3": 17.62
+}

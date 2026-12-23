@@ -1,0 +1,310 @@
+{
+ "schema": "modeling-knowledge-renders/v1",
+ "generated_at_utc": "2026-12-23T09:46:24Z",
+ "engine": "BLENDER_EEVEE",
+ "taa_render_samples": 32,
+ "shots": [
+  {
+   "name": "01_star_hairclip_top",
+   "file": "01_star_hairclip_top.png",
+   "collections": [
+    "MK_Asset_StarHairClip"
+   ],
+   "az_deg": 0,
+   "el_deg": 89,
+   "res": [
+    900,
+    700
+   ],
+   "seconds": 6.45
+  },
+  {
+   "name": "01_star_hairclip_34",
+   "file": "01_star_hairclip_34.png",
+   "collections": [
+    "MK_Asset_StarHairClip"
+   ],
+   "az_deg": 28,
+   "el_deg": 48,
+   "res": [
+    900,
+    700
+   ],
+   "seconds": 10.75
+  },
+  {
+   "name": "01_star_hairclip_side",
+   "file": "01_star_hairclip_side.png",
+   "collections": [
+    "MK_Asset_StarHairClip"
+   ],
+   "az_deg": 90,
+   "el_deg": 4,
+   "res": [
+    900,
+    700
+   ],
+   "seconds": 9.08
+  },
+  {
+   "name": "02_hollow_buckle_top",
+   "file": "02_hollow_buckle_top.png",
+   "collections": [
+    "MK_Asset_HollowBuckle"
+   ],
+   "az_deg": 0,
+   "el_deg": 89,
+   "res": [
+    800,
+    900
+   ],
+   "seconds": 11.19
+  },
+  {
+   "name": "02_hollow_buckle_34",
+   "file": "02_hollow_buckle_34.png",
+   "collections": [
+    "MK_Asset_HollowBuckle"
+   ],
+   "az_deg": 32,
+   "el_deg": 52,
+   "res": [
+    800,
+    900
+   ],
+   "seconds": 11.6
+  },
+  {
+   "name": "02_hollow_buckle_side",
+   "file": "02_hollow_buckle_side.png",
+   "collections": [
+    "MK_Asset_HollowBuckle"
+   ],
+   "az_deg": 90,
+   "el_deg": 2,
+   "res": [
+    900,
+    500
+   ],
+   "seconds": 8.11
+  },
+  {
+   "name": "03_leather_garter_front",
+   "file": "03_leather_garter_front.png",
+   "collections": [
+    "MK_Asset_LeatherGarter"
+   ],
+   "az_deg": 0,
+   "el_deg": 12,
+   "res": [
+    900,
+    900
+   ],
+   "seconds": 7.73
+  },
+  {
+   "name": "03_leather_garter_34",
+   "file": "03_leather_garter_34.png",
+   "collections": [
+    "MK_Asset_LeatherGarter"
+   ],
+   "az_deg": 35,
+   "el_deg": 22,
+   "res": [
+    900,
+    900
+   ],
+   "seconds": 12.32
+  },
+  {
+   "name": "03_leather_garter_side",
+   "file": "03_leather_garter_side.png",
+   "collections": [
+    "MK_Asset_LeatherGarter"
+   ],
+   "az_deg": 90,
+   "el_deg": 10,
+   "res": [
+    900,
+    900
+   ],
+   "seconds": 13.17
+  },
+  {
+   "name": "04_buckled_garter_front",
+   "file": "04_buckled_garter_front.png",
+   "collections": [
+    "MK_Asset_BuckledGarter"
+   ],
+   "az_deg": 0,
+   "el_deg": 15,
+   "res": [
+    1000,
+    900
+   ],
+   "seconds": 13.03
+  },
+  {
+   "name": "04_buckled_garter_buckle",
+   "file": "04_buckled_garter_buckle.png",
+   "collections": [
+    "MK_Asset_BuckledGarter"
+   ],
+   "az_deg": -42,
+   "el_deg": 18,
+   "res": [
+    1000,
+    900
+   ],
+   "seconds": 13.49
+  },
+  {
+   "name": "04_buckled_garter_side",
+   "file": "04_buckled_garter_side.png",
+   "collections": [
+    "MK_Asset_BuckledGarter"
+   ],
+   "az_deg": -90,
+   "el_deg": 12,
+   "res": [
+    1000,
+    900
+   ],
+   "seconds": 13.98
+  },
+  {
+   "name": "04_buckled_garter_back",
+   "file": "04_buckled_garter_back.png",
+   "collections": [
+    "MK_Asset_BuckledGarter"
+   ],
+   "az_deg": 180,
+   "el_deg": 15,
+   "res": [
+    1000,
+    900
+   ],
+   "seconds": 13.0
+  },
+  {
+   "name": "05_compare_proc_vs_human_front",
+   "file": "05_compare_proc_vs_human_front.png",
+   "collections": [
+    "MK_Asset_LeatherGarter",
+    "MK_Route_Compare_HumanOps"
+   ],
+   "az_deg": 0,
+   "el_deg": 18,
+   "res": [
+    1100,
+    800
+   ],
+   "seconds": 5.95
+  },
+  {
+   "name": "05b_compare_buckle_proc_vs_human",
+   "file": "05b_compare_buckle_proc_vs_human.png",
+   "collections": [
+    "MK_Asset_HollowBuckle",
+    "MK_Route_Compare_HumanOps"
+   ],
+   "az_deg": 0,
+   "el_deg": 62,
+   "res": [
+    1100,
+    650
+   ],
+   "seconds": 3.5
+  },
+  {
+   "name": "05c_compare_star_proc_vs_human",
+   "file": "05c_compare_star_proc_vs_human.png",
+   "collections": [
+    "MK_Asset_StarHairClip",
+    "MK_Route_Compare_HumanOps"
+   ],
+   "az_deg": 0,
+   "el_deg": 72,
+   "res": [
+    1100,
+    650
+   ],
+   "seconds": 4.02
+  },
+  {
+   "name": "06_negative_controls",
+   "file": "06_negative_controls.png",
+   "collections": [
+    "MK_Negative_Controls"
+   ],
+   "az_deg": 0,
+   "el_deg": 32,
+   "res": [
+    1100,
+    750
+   ],
+   "seconds": 6.14
+  },
+  {
+   "name": "07_wire_buckle",
+   "file": "07_wire_buckle.png",
+   "collections": [
+    "MK_Asset_HollowBuckle"
+   ],
+   "wireframe": true,
+   "az_deg": 0,
+   "el_deg": 89,
+   "res": [
+    900,
+    900
+   ],
+   "seconds": 11.57
+  },
+  {
+   "name": "07_wire_garter_34",
+   "file": "07_wire_garter_34.png",
+   "collections": [
+    "MK_Asset_LeatherGarter"
+   ],
+   "wireframe": true,
+   "az_deg": 35,
+   "el_deg": 22,
+   "res": [
+    900,
+    900
+   ],
+   "seconds": 14.29
+  },
+  {
+   "name": "07_wire_buckled_34",
+   "file": "07_wire_buckled_34.png",
+   "collections": [
+    "MK_Asset_BuckledGarter"
+   ],
+   "wireframe": true,
+   "az_deg": -42,
+   "el_deg": 20,
+   "res": [
+    1000,
+    900
+   ],
+   "seconds": 15.16
+  },
+  {
+   "name": "07_wire_star_top",
+   "file": "07_wire_star_top.png",
+   "collections": [
+    "MK_Asset_StarHairClip"
+   ],
+   "wireframe": true,
+   "az_deg": 0,
+   "el_deg": 89,
+   "res": [
+    900,
+    700
+   ],
+   "seconds": 9.73
+  }
+ ],
+ "total_seconds": 214.26
+}

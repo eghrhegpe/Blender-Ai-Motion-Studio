@@ -1,0 +1,478 @@
+{
+ "schema": "modeling-knowledge-transfer/v1",
+ "generated_at_utc": "2026-12-23T09:54:45Z",
+ "source_character": "/home/user/motion-studio-sockboots/build/round5/jk-girl-unified.blend",
+ "method": "same SectionContour + build_leather_band; only targets/plane/width/thickness/gap/composition changed",
+ "outputs": {
+  "blend": "/home/user/motion-studio-sockboots/build/modeling-knowledge/modeling-knowledge-transfer.blend",
+  "collections": [
+   "MK_Transfer_Bracelet",
+   "MK_Transfer_Choker",
+   "MK_Transfer_Belt"
+  ]
+ },
+ "objects": {
+  "bracelet": [
+   "Transfer_Bracelet_Band",
+   "Transfer_Bracelet_StarCharm",
+   "Transfer_Bracelet_Stitch"
+  ],
+  "choker": [
+   "Transfer_Choker_Band",
+   "Transfer_Choker_StarPendant"
+  ],
+  "belt": [
+   "Transfer_Belt_Band",
+   "Transfer_Belt_BuckleFrame",
+   "Transfer_Belt_Prong"
+  ]
+ },
+ "results": {
+  "bracelet": {
+   "source_bone": "J_Bip_L_LowerArm",
+   "station": 0.62,
+   "origin_m": [
+    0.459847,
+    -0.006813,
+    1.262645
+   ],
+   "parameters": {
+    "width_mm": 14.0,
+    "thickness_mm": 1.4,
+    "nominal_gap_mm": 1.5,
+    "construction_gap_mm": 2.3,
+    "n_theta": 180,
+    "rows": 7
+   },
+   "band_metrics": {
+    "vertices": 4680,
+    "edges": 14040,
+    "triangles": 9360,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 0,
+    "genus_total": 1.0,
+    "signed_volume_m3": 3.1225938417624643e-06,
+    "volume_cm3": 3.1225938417624644,
+    "bbox_world": {
+     "min": [
+      0.4507439136505127,
+      -0.033681418746709824,
+      1.2386611700057983
+     ],
+     "max": [
+      0.46927279233932495,
+      0.023717762902379036,
+      1.287371277809143
+     ],
+     "size_mm": [
+      18.528878688812256,
+      57.39918164908886,
+      48.71010780334473
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   },
+   "charm_metrics": {
+    "vertices": 140,
+    "edges": 414,
+    "triangles": 276,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 1.0254201598069932e-07,
+    "volume_cm3": 0.10254201598069931,
+    "bbox_world": {
+     "min": [
+      0.45152547955513,
+      -0.03621184080839157,
+      1.2557224035263062
+     ],
+     "max": [
+      0.46492522954940796,
+      -0.03365093842148781,
+      1.2698040008544922
+     ],
+     "size_mm": [
+      13.399749994277954,
+      2.560902386903763,
+      14.081597328186035
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   },
+   "band_vs_body_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   },
+   "band_vs_body_min_distance": {
+    "min_mm": 1.929601770825684,
+    "mean_mm": 3.1884708542786697,
+    "p05_mm": 2.2592890774831176,
+    "p95_mm": 4.078648914583027,
+    "max_mm": 4.284325055778027,
+    "sampled_points": 4680
+   },
+   "stitch_vs_body_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   },
+   "charm_vs_body_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   },
+   "band_vs_charm_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   }
+  },
+  "choker": {
+   "parameters": {
+    "width_mm": 8.0,
+    "thickness_mm": 1.4,
+    "nominal_gap_mm": 1.5,
+    "construction_gap_mm": 4.0,
+    "n_theta": 220,
+    "rows": 7,
+    "targets": [
+     "Body",
+     "Tops"
+    ],
+    "origin_m": [
+     0.0,
+     0.0,
+     1.347
+    ],
+    "section_center_uv_m": [
+     -0.00026,
+     0.01549
+    ]
+   },
+   "band_metrics": {
+    "vertices": 5720,
+    "edges": 17160,
+    "triangles": 11440,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 0,
+    "genus_total": 1.0,
+    "signed_volume_m3": 3.562953249313654e-06,
+    "volume_cm3": 3.562953249313654,
+    "bbox_world": {
+     "min": [
+      -0.05039091780781746,
+      -0.03053673356771469,
+      1.3427330255508423
+     ],
+     "max": [
+      0.04987997189164162,
+      0.061949487775564194,
+      1.3518102169036865
+     ],
+     "size_mm": [
+      100.27088969945908,
+      92.48622134327888,
+      9.077191352844238
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   },
+   "pendant_metrics": {
+    "vertices": 140,
+    "edges": 414,
+    "triangles": 276,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 9.654568829165614e-08,
+    "volume_cm3": 0.09654568829165615,
+    "bbox_world": {
+     "min": [
+      -0.006808505393564701,
+      -0.03225645050406456,
+      1.3414256572723389
+     ],
+     "max": [
+      0.00629759207367897,
+      -0.030756447464227676,
+      1.353890299797058
+     ],
+     "size_mm": [
+      13.106097467243671,
+      1.5000030398368835,
+      12.464642524719238
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   },
+   "band_vs_body_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   },
+   "band_vs_face_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   },
+   "band_vs_tops_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   },
+   "band_vs_hair_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   },
+   "band_vs_body_min_distance": {
+    "min_mm": 3.2098961528390646,
+    "mean_mm": 13.097368176681334,
+    "p05_mm": 4.839838715270162,
+    "p95_mm": 18.354592472314835,
+    "max_mm": 19.991600885987282,
+    "sampled_points": 5720
+   },
+   "band_vs_face_min_distance": {
+    "min_mm": 13.702930882573128,
+    "mean_mm": 48.69998696266667,
+    "p05_mm": 17.817126400768757,
+    "p95_mm": 86.4024966955185,
+    "max_mm": 92.40137785673141,
+    "sampled_points": 5720
+   },
+   "band_vs_tops_min_distance": {
+    "min_mm": 1.8998222658410668,
+    "mean_mm": 6.604114558931987,
+    "p05_mm": 3.2877596328034997,
+    "p95_mm": 18.300317972898483,
+    "max_mm": 26.146594434976578,
+    "sampled_points": 5720
+   },
+   "pendant_vs_body_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   },
+   "pendant_vs_face_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   },
+   "pendant_vs_tops_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   }
+  },
+  "belt": {
+   "parameters": {
+    "width_mm": 28.0,
+    "thickness_mm": 2.2,
+    "nominal_gap_mm": 2.0,
+    "construction_gap_mm": 4.0,
+    "closed_loop": true,
+    "frame_scale": 1.15,
+    "frame_back_clearance_mm": 3.0,
+    "n_theta": 220,
+    "rows": 9,
+    "origin_m": [
+     0.0,
+     0.004,
+     1.005
+    ],
+    "section_center_uv_m": [
+     0.00017,
+     -0.02156
+    ]
+   },
+   "band_metrics": {
+    "vertices": 6600,
+    "edges": 19800,
+    "triangles": 13200,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 0,
+    "genus_total": 1.0,
+    "signed_volume_m3": 5.7667659144405766e-05,
+    "volume_cm3": 57.66765914440577,
+    "bbox_world": {
+     "min": [
+      -0.1454562544822693,
+      -0.1349090039730072,
+      0.9910942912101746
+     ],
+     "max": [
+      0.14591556787490845,
+      0.104464590549469,
+      1.0204906463623047
+     ],
+     "size_mm": [
+      291.37182235717773,
+      239.3735945224762,
+      29.396355152130127
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   },
+   "frame_metrics": {
+    "vertices": 448,
+    "edges": 1344,
+    "triangles": 896,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 0,
+    "genus_total": 1.0,
+    "signed_volume_m3": 1.5364921916648658e-06,
+    "volume_cm3": 1.5364921916648657,
+    "bbox_world": {
+     "min": [
+      -0.01371048390865326,
+      -0.14192767441272736,
+      0.9884668588638306
+     ],
+     "max": [
+      0.01390321645885706,
+      -0.13072709739208221,
+      1.0236672163009644
+     ],
+     "size_mm": [
+      27.61370036751032,
+      11.200577020645142,
+      35.20035743713379
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   },
+   "prong_metrics": {
+    "vertices": 40,
+    "edges": 114,
+    "triangles": 76,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 3.914931152982799e-08,
+    "volume_cm3": 0.039149311529827986,
+    "bbox_world": {
+     "min": [
+      -0.009682944044470787,
+      -0.13672123849391937,
+      1.0071989297866821
+     ],
+     "max": [
+      0.009875118732452393,
+      -0.13501907885074615,
+      1.008829116821289
+     ],
+     "size_mm": [
+      19.55806277692318,
+      1.7021596431732178,
+      1.6301870346069336
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   },
+   "band_vs_body_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   },
+   "band_vs_tops_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   },
+   "band_vs_skirt_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   },
+   "band_vs_min_distances_mm": {
+    "body": 12.971451506018639,
+    "tops": 2.574467333033681,
+    "skirt": 6.3927355222404
+   },
+   "band_vs_frame_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   },
+   "frame_vs_body_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   },
+   "frame_vs_tops_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   },
+   "frame_vs_skirt_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   }
+  }
+ },
+ "total_seconds": 2.5
+}

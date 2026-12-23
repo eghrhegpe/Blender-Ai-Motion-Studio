@@ -1,0 +1,1670 @@
+{
+ "schema": "modeling-knowledge-assets/v1",
+ "blender": "5.2.5 LTS",
+ "source_character": "/home/user/motion-studio-sockboots/build/round5/jk-girl-unified.blend",
+ "section": {
+  "garter_axis": "Z (character rest A-pose/T-pose; faces -Y; left leg +X)",
+  "garter_mid_height_m": 0.66,
+  "skin_gap_mm": 2.0,
+  "leather_width_mm": 20.0,
+  "leather_thickness_mm": 1.8,
+  "section_center_uv_m": [
+   0.06667049531083907,
+   0.0011351708777844955
+  ],
+  "row_heights_mm": [
+   -10.0,
+   -7.5,
+   -5.0,
+   -2.5,
+   0.0,
+   2.5,
+   5.0,
+   7.5,
+   10.0
+  ],
+  "skin_circumference_mm": 361.32,
+  "skin_inner_radius_min_mm": 50.73,
+  "skin_inner_radius_max_mm": 63.18,
+  "skin_inner_radius_mean_mm": 57.05,
+  "radial_variation_pct": 21.83,
+  "section_taper_mean_mm": 2.79,
+  "ref_table_r75_inner_circumference_mm": 483.8,
+  "ref_table_r75_volume_cm3": 17.62
+ },
+ "star_hair_clip": {
+  "parameters": {
+   "outer_r_mm": 16.0,
+   "inner_r_mm": 7.2,
+   "thickness_mm": 2.6,
+   "inlay_scale": 0.7,
+   "inlay_height_mm": 0.55,
+   "clip_length_mm": 30.0,
+   "clip_width_mm": 4.8
+  },
+  "parts": {
+   "Star_Body": {
+    "vertices": 240,
+    "edges": 714,
+    "triangles": 476,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 8.626092232111668e-07,
+    "volume_cm3": 0.8626092232111668,
+    "bbox_world": {
+     "min": [
+      -0.015006979927420616,
+      -0.012790889479219913,
+      0.0
+     ],
+     "max": [
+      0.015006979927420616,
+      0.015754081308841705,
+      0.0026000000070780516
+     ],
+     "size_mm": [
+      30.013959854841232,
+      28.54497078806162,
+      2.6000000070780516
+     ]
+    }
+   },
+   "Star_EnamelInlay": {
+    "vertices": 140,
+    "edges": 414,
+    "triangles": 276,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 8.724798921455521e-08,
+    "volume_cm3": 0.0872479892145552,
+    "bbox_world": {
+     "min": [
+      -0.010558661073446274,
+      -0.008981733582913876,
+      0.0024500000290572643
+     ],
+     "max": [
+      0.010558661073446274,
+      0.011102033779025078,
+      0.003000000026077032
+     ],
+     "size_mm": [
+      21.117322146892548,
+      20.083767361938953,
+      0.5499999970197678
+     ]
+    }
+   },
+   "Star_CenterStud": {
+    "vertices": 266,
+    "edges": 792,
+    "triangles": 528,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 8.337025664908648e-09,
+    "volume_cm3": 0.008337025664908649,
+    "bbox_world": {
+     "min": [
+      -0.0015499999281018972,
+      -0.0015499999281018972,
+      0.0021674998570233583
+     ],
+     "max": [
+      0.0015499999281018972,
+      0.0015499999281018972,
+      0.0038725000340491533
+     ],
+     "size_mm": [
+      3.0999998562037945,
+      3.0999998562037945,
+      1.705000177025795
+     ]
+    }
+   },
+   "Star_ClipBladeUpper": {
+    "vertices": 116,
+    "edges": 342,
+    "triangles": 228,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 9.367942755481978e-08,
+    "volume_cm3": 0.09367942755481978,
+    "bbox_world": {
+     "min": [
+      -0.002400000113993883,
+      -0.017613375559449196,
+      -0.0008949999464675784
+     ],
+     "max": [
+      0.002400000113993883,
+      0.012601012364029884,
+      0.0002664770872797817
+     ],
+     "size_mm": [
+      4.800000227987766,
+      30.21438792347908,
+      1.16147703374736
+     ]
+    }
+   },
+   "Star_ClipBladeLower": {
+    "vertices": 116,
+    "edges": 342,
+    "triangles": 228,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 9.367943063446477e-08,
+    "volume_cm3": 0.09367943063446478,
+    "bbox_world": {
+     "min": [
+      -0.002400000113993883,
+      -0.017613375559449196,
+      -0.002266477094963193
+     ],
+     "max": [
+      0.002400000113993883,
+      0.012601012364029884,
+      -0.0011050000321120024
+     ],
+     "size_mm": [
+      4.800000227987766,
+      30.21438792347908,
+      1.1614770628511906
+     ]
+    }
+   },
+   "Star_ClipHinge": {
+    "vertices": 40,
+    "edges": 114,
+    "triangles": 76,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 9.776306972836015e-09,
+    "volume_cm3": 0.009776306972836015,
+    "bbox_world": {
+     "min": [
+      -0.0026000000070780516,
+      -0.011579999700188637,
+      -0.0017800000496208668
+     ],
+     "max": [
+      0.0026000000070780516,
+      -0.01001999992877245,
+      -0.00022000000171829015
+     ],
+     "size_mm": [
+      5.200000014156103,
+      1.5599997714161873,
+      1.5600000479025766
+     ]
+    }
+   },
+   "Star_MountPad": {
+    "vertices": 48,
+    "edges": 138,
+    "triangles": 92,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 1.1802148565643925e-08,
+    "volume_cm3": 0.011802148565643924,
+    "bbox_world": {
+     "min": [
+      -0.0020000000949949026,
+      -0.001500000013038516,
+      -0.0006350000039674342
+     ],
+     "max": [
+      0.0020000000949949026,
+      0.0024999999441206455,
+      0.0003150000120513141
+     ],
+     "size_mm": [
+      4.000000189989805,
+      3.9999999571591616,
+      0.9500000160187483
+     ]
+    }
+   }
+  },
+  "main_star_analytic_volume_cm3": 0.8803,
+  "main_star_measured_volume_cm3": 0.8626,
+  "main_star_volume_error_pct": -2.01,
+  "through_holes_expected": 0,
+  "cross_part_checks": {
+   "Star_EnamelInlay__VS__Star_Body": {
+    "pairs_exact": 20,
+    "pairs_bvh_overlap": 74,
+    "examples": [
+     [
+      49,
+      472
+     ],
+     [
+      48,
+      472
+     ],
+     [
+      127,
+      472
+     ],
+     [
+      126,
+      472
+     ],
+     [
+      126,
+      475
+     ]
+    ],
+    "truncated": true
+   },
+   "Star_CenterStud__VS__Star_EnamelInlay": {
+    "pairs_exact": 20,
+    "pairs_bvh_overlap": 100,
+    "examples": [
+     [
+      49,
+      275
+     ],
+     [
+      48,
+      275
+     ],
+     [
+      42,
+      275
+     ],
+     [
+      43,
+      275
+     ],
+     [
+      62,
+      249
+     ]
+    ],
+    "truncated": true
+   },
+   "Star_MountPad__VS__Star_Body": {
+    "pairs_exact": 20,
+    "pairs_bvh_overlap": 48,
+    "examples": [
+     [
+      15,
+      449
+     ],
+     [
+      14,
+      449
+     ],
+     [
+      13,
+      449
+     ],
+     [
+      11,
+      449
+     ],
+     [
+      12,
+      449
+     ]
+    ],
+    "truncated": true
+   },
+   "Star_MountPad__VS__Star_ClipBladeUpper": {
+    "pairs_exact": 20,
+    "pairs_bvh_overlap": 50,
+    "examples": [
+     [
+      15,
+      216
+     ],
+     [
+      14,
+      216
+     ],
+     [
+      13,
+      216
+     ],
+     [
+      11,
+      216
+     ],
+     [
+      12,
+      216
+     ]
+    ],
+    "truncated": true
+   },
+   "Star_ClipHinge__VS__Star_ClipBladeUpper": {
+    "pairs_exact": 20,
+    "pairs_bvh_overlap": 84,
+    "examples": [
+     [
+      9,
+      208
+     ],
+     [
+      9,
+      209
+     ],
+     [
+      9,
+      123
+     ],
+     [
+      9,
+      125
+     ],
+     [
+      8,
+      124
+     ]
+    ],
+    "truncated": true
+   },
+   "Star_ClipHinge__VS__Star_ClipBladeLower": {
+    "pairs_exact": 20,
+    "pairs_bvh_overlap": 84,
+    "examples": [
+     [
+      31,
+      116
+     ],
+     [
+      31,
+      205
+     ],
+     [
+      31,
+      117
+     ],
+     [
+      30,
+      204
+     ],
+     [
+      30,
+      115
+     ]
+    ],
+    "truncated": true
+   }
+  },
+  "human_route": {
+   "ops": [
+    "Mesh > Circle (10 vertices, NGON fill)",
+    "Edit: alternate vertex select (5 valleys)",
+    "S (cursor pivot) scale valleys",
+    "E extrude region +2.6 mm",
+    "Ctrl+B bevel modifier 0.55 mm / 3 seg",
+    "same route for 0.55 mm enamel inlay (0.18 mm bevel)"
+   ],
+   "build_seconds": 0.077,
+   "body_metrics": {
+    "vertices": 240,
+    "edges": 714,
+    "triangles": 476,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 8.628368307193522e-07,
+    "volume_cm3": 0.8628368307193521,
+    "bbox_world": {
+     "min": [
+      -0.014933482743799686,
+      -0.012795706279575825,
+      0.0
+     ],
+     "max": [
+      0.014933482743799686,
+      0.015665628015995026,
+      0.0026000000070780516
+     ],
+     "size_mm": [
+      29.866965487599373,
+      28.46133429557085,
+      2.6000000070780516
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   },
+   "inlay_metrics": {
+    "vertices": 240,
+    "edges": 714,
+    "triangles": 476,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 8.73604674314516e-08,
+    "volume_cm3": 0.0873604674314516,
+    "bbox_world": {
+     "min": [
+      -0.010558255016803741,
+      -0.009013301692903042,
+      0.0024500000290572643
+     ],
+     "max": [
+      0.010558255016803741,
+      0.011090066283941269,
+      0.003000000026077032
+     ],
+     "size_mm": [
+      21.116510033607483,
+      20.10336797684431,
+      0.5499999970197678
+     ]
+    }
+   }
+  },
+  "tip_peak_outer_radius_mm": 15.75,
+  "min_radius_mm": 6.56
+ },
+ "hollow_buckle": {
+  "parameters": {
+   "outer_mm": [
+    24.0,
+    31.0
+   ],
+   "bar_mm": 4.0,
+   "inner_mm": [
+    16.0,
+    23.0
+   ],
+   "thickness_mm": 2.9,
+   "corner_radius_mm": [
+    5.0,
+    2.0
+   ],
+   "bevel_mm": 0.55
+  },
+  "metrics": {
+   "vertices": 448,
+   "edges": 1344,
+   "triangles": 896,
+   "components": 1,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "closed_manifold": true,
+   "euler_characteristic": 0,
+   "genus_total": 1.0,
+   "signed_volume_m3": 1.0102679155474076e-06,
+   "volume_cm3": 1.0102679155474077,
+   "bbox_world": {
+    "min": [
+     -0.012000000104308128,
+     -0.01549999974668026,
+     0.0
+    ],
+    "max": [
+     0.012000000104308128,
+     0.01549999974668026,
+     0.002899999963119626
+    ],
+    "size_mm": [
+     24.000000208616257,
+     30.99999949336052,
+     2.899999963119626
+    ]
+   },
+   "self_intersections": {
+    "pairs_exact": 0,
+    "truncated": false
+   }
+  },
+  "hole_rays": [
+   {
+    "xy_mm": [
+     0,
+     0
+    ],
+    "hits": 0
+   },
+   {
+    "xy_mm": [
+     3.0,
+     0
+    ],
+    "hits": 0
+   },
+   {
+    "xy_mm": [
+     -3.0,
+     0
+    ],
+    "hits": 0
+   },
+   {
+    "xy_mm": [
+     0,
+     5.0
+    ],
+    "hits": 0
+   }
+  ],
+  "bar_rays": [
+   {
+    "xy_mm": [
+     10.0,
+     0
+    ],
+    "hits": 2
+   },
+   {
+    "xy_mm": [
+     -10.0,
+     0
+    ],
+    "hits": 2
+   },
+   {
+    "xy_mm": [
+     0,
+     13.0
+    ],
+    "hits": 2
+   },
+   {
+    "xy_mm": [
+     0,
+     -13.0
+    ],
+    "hits": 2
+   }
+  ],
+  "human_route": {
+   "ops": [
+    "Add > Mesh > Plane",
+    "Sx/Sy = 24/31 mm, apply scale",
+    "Edit: select face; I inset 4.0 mm (even offset)",
+    "Delete inset centre face",
+    "E extrude region +2.9 mm",
+    "Ctrl+B bevel 0.45 mm / 2 seg"
+   ],
+   "build_seconds": 0.032,
+   "metrics": {
+    "vertices": 112,
+    "edges": 336,
+    "triangles": 224,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 0,
+    "genus_total": 1.0,
+    "signed_volume_m3": 1.0680757411259354e-06,
+    "volume_cm3": 1.0680757411259354,
+    "bbox_world": {
+     "min": [
+      -0.012000000104308128,
+      -0.01549999974668026,
+      0.0
+     ],
+     "max": [
+      0.012000000104308128,
+      0.01549999974668026,
+      0.002899999963119626
+     ],
+     "size_mm": [
+      24.000000208616257,
+      30.99999949336052,
+      2.899999963119626
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   },
+   "hole_rays": [
+    {
+     "xy_mm": [
+      0,
+      0
+     ],
+     "hits": 0
+    },
+    {
+     "xy_mm": [
+      3.0,
+      0
+     ],
+     "hits": 0
+    },
+    {
+     "xy_mm": [
+      -3.0,
+      0
+     ],
+     "hits": 0
+    },
+    {
+     "xy_mm": [
+      0,
+      5.0
+     ],
+     "hits": 0
+    }
+   ]
+  }
+ },
+ "negative_controls": {
+  "fake_buckle_solid": {
+   "metrics": {
+    "vertices": 224,
+    "edges": 666,
+    "triangles": 444,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 2.0775750993554305e-06,
+    "volume_cm3": 2.0775750993554305,
+    "bbox_world": {
+     "min": [
+      -0.012000000104308128,
+      -0.01549999974668026,
+      0.0
+     ],
+     "max": [
+      0.012000000104308128,
+      0.01549999974668026,
+      0.002899999963119626
+     ],
+     "size_mm": [
+      24.000000208616257,
+      30.99999949336052,
+      2.899999963119626
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   },
+   "hole_rays_center": [
+    {
+     "xy_mm": [
+      0,
+      0
+     ],
+     "hits": 2
+    }
+   ],
+   "hole_rays_full": [
+    {
+     "xy_mm": [
+      0,
+      0
+     ],
+     "hits": 2
+    },
+    {
+     "xy_mm": [
+      3.0,
+      0
+     ],
+     "hits": 2
+    },
+    {
+     "xy_mm": [
+      -3.0,
+      0
+     ],
+     "hits": 2
+    },
+    {
+     "xy_mm": [
+      0,
+      5.0
+     ],
+     "hits": 2
+    }
+   ]
+  },
+  "blind_pocket": {
+   "metrics": {
+    "vertices": 64,
+    "edges": 186,
+    "triangles": 124,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 1.8351725353237623e-06,
+    "volume_cm3": 1.8351725353237622,
+    "bbox_world": {
+     "min": [
+      -0.012000000104308128,
+      -0.01549999974668026,
+      0.0
+     ],
+     "max": [
+      0.012000000104308128,
+      0.01549999974668026,
+      0.002899999963119626
+     ],
+     "size_mm": [
+      24.000000208616257,
+      30.99999949336052,
+      2.899999963119626
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   },
+   "hole_rays_center": [
+    {
+     "xy_mm": [
+      0,
+      0
+     ],
+     "hits": 3
+    }
+   ],
+   "hole_rays_full": [
+    {
+     "xy_mm": [
+      0,
+      0
+     ],
+     "hits": 3
+    },
+    {
+     "xy_mm": [
+      3.0,
+      0
+     ],
+     "hits": 2
+    },
+    {
+     "xy_mm": [
+      -3.0,
+      0
+     ],
+     "hits": 2
+    },
+    {
+     "xy_mm": [
+      0,
+      5.0
+     ],
+     "hits": 2
+    }
+   ]
+  },
+  "zero_thickness_sheet": {
+   "metrics": {
+    "vertices": 128,
+    "edges": 256,
+    "triangles": 128,
+    "components": 1,
+    "boundary_edges": 128,
+    "nonmanifold_edges": 0,
+    "closed_manifold": false,
+    "euler_characteristic": 0,
+    "genus_total": null,
+    "signed_volume_m3": 0.00012650733136961544,
+    "volume_cm3": 126.50733136961544,
+    "bbox_world": {
+     "min": [
+      -0.054999999701976776,
+      -0.054999999701976776,
+      0.6100000143051147
+     ],
+     "max": [
+      0.054999999701976776,
+      0.054999999701976776,
+      0.6299999952316284
+     ],
+     "size_mm": [
+      109.99999940395355,
+      109.99999940395355,
+      19.999980926513672
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   }
+  },
+  "inward_offset_garter": {
+   "metrics": {
+    "vertices": 3120,
+    "edges": 9360,
+    "triangles": 6240,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 0,
+    "genus_total": 1.0,
+    "signed_volume_m3": 1.240739829630603e-05,
+    "volume_cm3": 12.407398296306031,
+    "bbox_world": {
+     "min": [
+      0.01713005267083645,
+      -0.06131162866950035,
+      0.6496312618255615
+     ],
+     "max": [
+      0.12297198176383972,
+      0.06014755368232727,
+      0.669998288154602
+     ],
+     "size_mm": [
+      105.84192909300327,
+      121.45918235182762,
+      20.367026329040527
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   },
+   "band_vs_body_exact": {
+    "pairs_exact": 20,
+    "pairs_bvh_overlap": 292,
+    "examples": [
+     [
+      3748,
+      2657
+     ],
+     [
+      3749,
+      2657
+     ],
+     [
+      3744,
+      2657
+     ],
+     [
+      3746,
+      2657
+     ],
+     [
+      3745,
+      2657
+     ]
+    ],
+    "truncated": true
+   },
+   "surface_min_distance_to_body": {
+    "min_mm": 0.00014600097131278744,
+    "mean_mm": 1.811126974383047,
+    "p05_mm": 0.14142460931907408,
+    "p95_mm": 3.766057139728218,
+    "max_mm": 5.456351209431887,
+    "sampled_points": 3120
+   }
+  }
+ },
+ "leather_garter": {
+  "parameters": {
+   "skin_gap_nominal_mm": 2.0,
+   "construction_gap_with_sampling_safety_mm": 4.2,
+   "width_mm": 20.0,
+   "thickness_mm": 1.8,
+   "bevel_mm": 0.38,
+   "row_count": 9,
+   "n_theta": 200,
+   "angular_smooth_sigma_bins": 20.0,
+   "angular_dilation_bins": 10.0
+  },
+  "metrics": {
+   "vertices": 6000,
+   "edges": 18000,
+   "triangles": 12000,
+   "components": 1,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "closed_manifold": true,
+   "euler_characteristic": 0,
+   "genus_total": 1.0,
+   "signed_volume_m3": 1.4288526234307762e-05,
+   "volume_cm3": 14.288526234307762,
+   "bbox_world": {
+    "min": [
+     0.008930357173085213,
+     -0.06950994580984116,
+     0.6496310234069824
+    ],
+    "max": [
+     0.13117624819278717,
+     0.06834207475185394,
+     0.6699983477592468
+    ],
+    "size_mm": [
+     122.24589101970196,
+     137.8520205616951,
+     20.367324352264404
+    ]
+   },
+   "self_intersections": {
+    "pairs_exact": 0,
+    "truncated": false
+   }
+  },
+  "stitch_metrics": {
+   "vertices": 1536,
+   "edges": 3456,
+   "triangles": 2304,
+   "components": 192,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "closed_manifold": true,
+   "euler_characteristic": 384,
+   "genus_total": 0.0,
+   "signed_volume_m3": 8.13122823985472e-08,
+   "volume_cm3": 0.0813122823985472,
+   "bbox_world": {
+    "min": [
+     0.008487558923661709,
+     -0.06958454102277756,
+     0.6535249948501587
+    ],
+    "max": [
+     0.13092206418514252,
+     0.06858279556035995,
+     0.6664749979972839
+    ],
+    "size_mm": [
+     122.43450526148081,
+     138.1673365831375,
+     12.950003147125244
+    ]
+   }
+  },
+  "inner_perimeter_mm": 387.71,
+  "outer_perimeter_mm": 399.02,
+  "equivalent_inner_radius_mm": 61.71,
+  "circle_formula_volume_cm3": 14.161,
+  "measured_volume_cm3": 14.289,
+  "volume_vs_circle_formula_pct": 0.9,
+  "inner_gap_samples_mm": {
+   "count": 3240,
+   "min": 2.093,
+   "p05": 3.617,
+   "mean": 5.327,
+   "p95": 6.618,
+   "max": 7.019
+  },
+  "band_vs_body_exact": {
+   "pairs_exact": 0,
+   "pairs_bvh_overlap": 0,
+   "examples": [],
+   "truncated": false
+  },
+  "stitch_vs_body_exact": {
+   "pairs_exact": 0,
+   "pairs_bvh_overlap": 0,
+   "examples": [],
+   "truncated": false
+  },
+  "surface_min_distance_to_body": {
+   "min_mm": 2.088735578581691,
+   "mean_mm": 6.218210119133195,
+   "p05_mm": 4.076087079010904,
+   "p95_mm": 8.217558497563004,
+   "max_mm": 8.807756006717682,
+   "sampled_points": 6000
+  },
+  "human_route": {
+   "ops": [
+    "Add > Mesh > Circle (64 vertices, no fill)",
+    "Edit: Sx/Sy to measured bounding ellipse (semi axes 64.4 / 72.3 mm), E extrude Z 20 mm",
+    "Object: Solidify inward 1.8 mm (offset -1)",
+    "Bevel modifier 0.38 mm / 3 seg"
+   ],
+   "build_seconds": 0.059,
+   "semi_axes_mm": [
+    64.35,
+    72.33
+   ],
+   "metrics": {
+    "vertices": 1024,
+    "edges": 3072,
+    "triangles": 2048,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 0,
+    "genus_total": 1.0,
+    "signed_volume_m3": 1.5200257557327515e-05,
+    "volume_cm3": 15.200257557327514,
+    "bbox_world": {
+     "min": [
+      0.002319231629371643,
+      -0.07119464874267578,
+      0.6499999761581421
+     ],
+     "max": [
+      0.13102175295352936,
+      0.07346498966217041,
+      0.6699999570846558
+     ],
+     "size_mm": [
+      128.70252132415771,
+      144.6596384048462,
+      19.999980926513672
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   },
+   "inner_gap_samples_mm": {
+    "min": 3.101,
+    "mean": 10.257,
+    "max": 15.39
+   },
+   "band_vs_body_exact": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false
+   },
+   "gap_variation_ratio": 4.96
+  },
+  "procedural_gap_variation_ratio": 3.35
+ },
+ "buckled_human_route": {
+  "summary": "L4 manual route = L3 human ellipse band + L2 inset/extruded hollow frame + manually wrapped tail with 3 Boolean holes; not auto-assembled/rigidly aligned because manual ellipse and buckle transforms drift across the non-circular thigh.",
+  "ops": [
+   "Reuse HumanRoute_EllipseGarter (Circle64 -> SX/SY ellipse -> E extrude -> Solidify inward -> Bevel)",
+   "Reuse HumanRoute_BuckleFrame (Plane -> Inset 4mm -> delete centre -> E extrude 2.9mm -> Bevel)",
+   "New tail: subdivided plane strip 38x20mm -> wrap on ellipse at theta=-60deg -> offset trial",
+   "Join 3 cylinder cutters -> Exact Boolean Difference -> Bevel 0.22mm"
+  ],
+  "build_seconds": 0.159,
+  "tail_offset_trial_mm": 0.8,
+  "tail_metrics": {
+   "vertices": 1172,
+   "edges": 3528,
+   "triangles": 2352,
+   "components": 1,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "closed_manifold": true,
+   "euler_characteristic": -4,
+   "genus_total": 3.0,
+   "signed_volume_m3": 1.2885864006713774e-06,
+   "volume_cm3": 1.2885864006713774,
+   "bbox_world": {
+    "min": [
+     0.09248596429824829,
+     -0.06763195246458054,
+     0.6499999761581421
+    ],
+    "max": [
+     0.12155991792678833,
+     -0.04070938006043434,
+     0.6700000166893005
+    ],
+    "size_mm": [
+     29.07395362854004,
+     26.922572404146194,
+     20.000040531158447
+    ]
+   },
+   "self_intersections": {
+    "pairs_exact": 0,
+    "truncated": false
+   }
+  },
+  "tail_vs_ellipse_band_exact": {
+   "pairs_exact": 0,
+   "pairs_bvh_overlap": 0,
+   "examples": [],
+   "truncated": false
+  },
+  "tail_hole_rays": [
+   {
+    "hole": "engaged",
+    "center_hits": 0,
+    "solid_control_hits": 2
+   },
+   {
+    "hole": "middle",
+    "center_hits": 0,
+    "solid_control_hits": 2
+   },
+   {
+    "hole": "outer",
+    "center_hits": 0,
+    "solid_control_hits": 2
+   }
+  ],
+  "shared_components": [
+   "HumanRoute_EllipseGarter",
+   "HumanRoute_BuckleFrame",
+   "HumanRoute_BuckledTail"
+  ]
+ },
+ "buckled_garter": {
+  "parameters": {
+   "buckle_theta_deg": -59.99999999999999,
+   "buckle_outer_t_mm": 24.0,
+   "buckle_outer_v_mm": 31.0,
+   "frame_bar_mm": 4.0,
+   "frame_thickness_mm": 2.9,
+   "frame_back_clearance_mm": 5.2,
+   "band_gap_mm": 16.0,
+   "band_width_mm": 20.0,
+   "band_thickness_mm": 1.8,
+   "band_skin_gap_nominal_mm": 2.0,
+   "band_construction_gap_mm": 4.2,
+   "tail_length_mm": 38.0,
+   "tail_width_mm": 20.0,
+   "tail_holes_s_mm": [
+    0.0,
+    6.5,
+    13.0
+   ],
+   "hole_diameter_mm": 2.7,
+   "tail_band_clearance_mm": 0.8
+  },
+  "parts": {
+   "band": {
+    "name": "BuckledGarter_Band",
+    "vertices": 5548,
+    "edges": 16638,
+    "triangles": 11092,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 1.3629116169170823e-05,
+    "volume_cm3": 13.629116169170823,
+    "bbox_world": {
+     "min": [
+      0.00892988033592701,
+      -0.06952300667762756,
+      0.6496310830116272
+     ],
+     "max": [
+      0.13117586076259613,
+      0.06834717094898224,
+      0.669998288154602
+     ],
+     "size_mm": [
+      122.24598042666912,
+      137.8701776266098,
+      20.367205142974854
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   },
+   "stitch": {
+    "name": "BuckledGarter_BandStitch",
+    "vertices": 1312,
+    "edges": 2952,
+    "triangles": 1968,
+    "components": 164,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 328,
+    "genus_total": 0.0,
+    "signed_volume_m3": 6.945420988186183e-08,
+    "volume_cm3": 0.06945420988186182,
+    "bbox_world": {
+     "min": [
+      0.008489921689033508,
+      -0.06958457827568054,
+      0.6535249948501587
+     ],
+     "max": [
+      0.13091744482517242,
+      0.0685838982462883,
+      0.6664749979972839
+     ],
+     "size_mm": [
+      122.42752313613892,
+      138.16847652196884,
+      12.950003147125244
+     ]
+    }
+   },
+   "frame": {
+    "name": "BuckledGarter_Frame",
+    "vertices": 448,
+    "edges": 1344,
+    "triangles": 896,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 0,
+    "genus_total": 1.0,
+    "signed_volume_m3": 1.0102683739826972e-06,
+    "volume_cm3": 1.0102683739826972,
+    "bbox_world": {
+     "min": [
+      0.09337624162435532,
+      -0.06834807991981506,
+      0.6445000171661377
+     ],
+     "max": [
+      0.1140361800789833,
+      -0.052287179976701736,
+      0.6755000352859497
+     ],
+     "size_mm": [
+      20.65993845462799,
+      16.060899943113327,
+      31.00001811981201
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   },
+   "hinge": {
+    "name": "BuckledGarter_Hinge",
+    "vertices": 48,
+    "edges": 138,
+    "triangles": 92,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 1.681818908774874e-08,
+    "volume_cm3": 0.016818189087748743,
+    "bbox_world": {
+     "min": [
+      0.09597577154636383,
+      -0.0662132129073143,
+      0.6570000052452087
+     ],
+     "max": [
+      0.09786496311426163,
+      -0.0643240213394165,
+      0.6630000472068787
+     ],
+     "size_mm": [
+      1.8891915678977966,
+      1.8891915678977966,
+      6.000041961669922
+     ]
+    }
+   },
+   "prong": {
+    "name": "BuckledGarter_Prong",
+    "vertices": 100,
+    "edges": 294,
+    "triangles": 196,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": 2,
+    "genus_total": 0.0,
+    "signed_volume_m3": 2.077251064454495e-08,
+    "volume_cm3": 0.02077251064454495,
+    "bbox_world": {
+     "min": [
+      0.09728767722845078,
+      -0.06527264416217804,
+      0.6592200398445129
+     ],
+     "max": [
+      0.11036428809165955,
+      -0.05530873313546181,
+      0.6607800126075745
+     ],
+     "size_mm": [
+      13.07661086320877,
+      9.963911026716232,
+      1.5599727630615234
+     ]
+    }
+   },
+   "tail": {
+    "name": "BuckledGarter_Tail",
+    "vertices": 1244,
+    "edges": 3744,
+    "triangles": 2496,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "closed_manifold": true,
+    "euler_characteristic": -4,
+    "genus_total": 3.0,
+    "signed_volume_m3": 1.2699269959273676e-06,
+    "volume_cm3": 1.2699269959273676,
+    "bbox_world": {
+     "min": [
+      0.09326009452342987,
+      -0.06246325746178627,
+      0.6499999761581421
+     ],
+     "max": [
+      0.1227242574095726,
+      -0.03366389498114586,
+      0.6700000166893005
+     ],
+     "size_mm": [
+      29.46416288614273,
+      28.79936248064041,
+      20.000040531158447
+     ]
+    },
+    "self_intersections": {
+     "pairs_exact": 0,
+     "truncated": false
+    }
+   }
+  },
+  "hole_rays": [
+   {
+    "hole": "engaged",
+    "s_mm": 0.0,
+    "center_hits": 0,
+    "solid_control_hits": 2
+   },
+   {
+    "hole": "middle",
+    "s_mm": 6.5,
+    "center_hits": 0,
+    "solid_control_hits": 2
+   },
+   {
+    "hole": "outer",
+    "s_mm": 13.0,
+    "center_hits": 0,
+    "solid_control_hits": 2
+   }
+  ],
+  "cross_part_intersections": {
+   "band__VS__stitch": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false,
+    "intentional_joint": false
+   },
+   "band__VS__frame": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false,
+    "intentional_joint": false
+   },
+   "band__VS__hinge": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false,
+    "intentional_joint": false
+   },
+   "band__VS__prong": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false,
+    "intentional_joint": false
+   },
+   "band__VS__tail": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false,
+    "intentional_joint": false
+   },
+   "stitch__VS__frame": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false,
+    "intentional_joint": false
+   },
+   "stitch__VS__hinge": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false,
+    "intentional_joint": false
+   },
+   "stitch__VS__prong": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false,
+    "intentional_joint": false
+   },
+   "stitch__VS__tail": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false,
+    "intentional_joint": false
+   },
+   "frame__VS__hinge": {
+    "pairs_exact": 20,
+    "pairs_bvh_overlap": 20,
+    "examples": [
+     [
+      868,
+      32
+     ],
+     [
+      868,
+      33
+     ],
+     [
+      868,
+      78
+     ],
+     [
+      868,
+      91
+     ],
+     [
+      868,
+      90
+     ]
+    ],
+    "truncated": true,
+    "intentional_joint": true
+   },
+   "frame__VS__prong": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false,
+    "intentional_joint": false
+   },
+   "frame__VS__tail": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false,
+    "intentional_joint": false
+   },
+   "hinge__VS__prong": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false,
+    "intentional_joint": false
+   },
+   "hinge__VS__tail": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false,
+    "intentional_joint": false
+   },
+   "prong__VS__tail": {
+    "pairs_exact": 0,
+    "pairs_bvh_overlap": 0,
+    "examples": [],
+    "truncated": false,
+    "intentional_joint": false
+   }
+  },
+  "body_checks": {
+   "band": {
+    "exact": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "examples": [],
+     "truncated": false
+    },
+    "min_distance": {
+     "min_mm": 2.1244825329631567,
+     "mean_mm": 6.240559273171786,
+     "p05_mm": 4.066169378347695,
+     "p95_mm": 8.219055272638796,
+     "max_mm": 8.804244920611382,
+     "sampled_points": 5548
+    }
+   },
+   "stitch": {
+    "exact": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "examples": [],
+     "truncated": false
+    },
+    "min_distance": {
+     "min_mm": 4.092476796358824,
+     "mean_mm": 7.480356575021089,
+     "p05_mm": 5.679361545480788,
+     "p95_mm": 8.86965412646532,
+     "max_mm": 9.285789914429188,
+     "sampled_points": 1312
+    }
+   },
+   "frame": {
+    "exact": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "examples": [],
+     "truncated": false
+    },
+    "min_distance": {
+     "min_mm": 8.304543793201447,
+     "mean_mm": 14.174600849011247,
+     "p05_mm": 9.44351414218545,
+     "p95_mm": 18.821451906114813,
+     "max_mm": 19.32380720973015,
+     "sampled_points": 448
+    }
+   },
+   "hinge": {
+    "exact": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "examples": [],
+     "truncated": false
+    },
+    "min_distance": {
+     "min_mm": 12.958290055394173,
+     "mean_mm": 14.552466901174435,
+     "p05_mm": 13.021974451839924,
+     "p95_mm": 16.0829552449286,
+     "max_mm": 16.146650537848473,
+     "sampled_points": 48
+    }
+   },
+   "prong": {
+    "exact": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "examples": [],
+     "truncated": false
+    },
+    "min_distance": {
+     "min_mm": 12.026315554976463,
+     "mean_mm": 13.53648904711008,
+     "p05_mm": 12.257014913484454,
+     "p95_mm": 14.798386767506598,
+     "max_mm": 15.035764314234257,
+     "sampled_points": 100
+    }
+   },
+   "tail": {
+    "exact": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "examples": [],
+     "truncated": false
+    },
+    "min_distance": {
+     "min_mm": 6.819430273026228,
+     "mean_mm": 8.583522068974458,
+     "p05_mm": 7.08427254576236,
+     "p95_mm": 10.014030802994967,
+     "max_mm": 10.292134247720242,
+     "sampled_points": 1244
+    }
+   }
+  },
+  "prong_axis_vs_engaged_hole_projection_error_mm": 0.0,
+  "prong_axis_radial_height_above_hole_center_mm": 1.7,
+  "frame_plane": {
+   "normal_deg": -60.0,
+   "band_outer_radius_mm": 65.13
+  }
+ }
+}

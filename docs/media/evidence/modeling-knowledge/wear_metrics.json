@@ -1,0 +1,844 @@
+{
+ "schema": "modeling-knowledge-wear/v1",
+ "generated_at_utc": "2026-12-23T09:31:12Z",
+ "source_character": "/home/user/motion-studio-sockboots/build/round5/jk-girl-unified.blend",
+ "assets_blend": "/home/user/motion-studio-sockboots/build/modeling-knowledge/modeling-knowledge-assets.blend",
+ "output": {
+  "blend": "/home/user/motion-studio-sockboots/build/modeling-knowledge/modeling-knowledge-worn.blend",
+  "collection": "MK_Wearable_On_Character",
+  "objects": [
+   "BuckledGarter_Band",
+   "BuckledGarter_BandStitch",
+   "BuckledGarter_Frame",
+   "BuckledGarter_Hinge",
+   "BuckledGarter_Prong",
+   "BuckledGarter_Tail",
+   "LeatherGarter_Band",
+   "LeatherGarter_Stitch",
+   "Star_Body",
+   "Star_CenterStud",
+   "Star_ClipBladeLower",
+   "Star_ClipBladeUpper",
+   "Star_ClipHinge",
+   "Star_EnamelInlay",
+   "Star_MountPad"
+  ]
+ },
+ "binding": {
+  "LeatherGarter_Band": "transfer_body_nearest_triangle",
+  "LeatherGarter_Stitch": "transfer_body_nearest_triangle",
+  "BuckledGarter_Band": "transfer_body_nearest_triangle",
+  "BuckledGarter_BandStitch": "transfer_body_nearest_triangle",
+  "BuckledGarter_Tail": "transfer_body_nearest_triangle",
+  "BuckledGarter_Frame": {
+   "rigid": {
+    "J_Bip_L_UpperLeg": 0.9900000002232403,
+    "J_Bip_L_LowerLeg": 0.0051684971964355295,
+    "J_Bip_C_Hips": 0.004831502580324193
+   }
+  },
+  "BuckledGarter_Hinge": {
+   "rigid": {
+    "J_Bip_L_UpperLeg": 0.9900000002232403,
+    "J_Bip_L_LowerLeg": 0.0051684971964355295,
+    "J_Bip_C_Hips": 0.004831502580324193
+   }
+  },
+  "BuckledGarter_Prong": {
+   "rigid": {
+    "J_Bip_L_UpperLeg": 0.9900000002232403,
+    "J_Bip_L_LowerLeg": 0.0051684971964355295,
+    "J_Bip_C_Hips": 0.004831502580324193
+   }
+  },
+  "Star_Body": {
+   "rigid": {
+    "J_Bip_C_Head": 1.0
+   }
+  },
+  "Star_EnamelInlay": {
+   "rigid": {
+    "J_Bip_C_Head": 1.0
+   }
+  },
+  "Star_CenterStud": {
+   "rigid": {
+    "J_Bip_C_Head": 1.0
+   }
+  },
+  "Star_ClipBladeUpper": {
+   "rigid": {
+    "J_Bip_C_Head": 1.0
+   }
+  },
+  "Star_ClipBladeLower": {
+   "rigid": {
+    "J_Bip_C_Head": 1.0
+   }
+  },
+  "Star_ClipHinge": {
+   "rigid": {
+    "J_Bip_C_Head": 1.0
+   }
+  },
+  "Star_MountPad": {
+   "rigid": {
+    "J_Bip_C_Head": 1.0
+   }
+  }
+ },
+ "star_placement": {
+  "surface_point_mm": [
+   80.28,
+   -66.22,
+   1534.17
+  ],
+  "outward_normal": [
+   0.4707,
+   -0.8785,
+   0.0817
+  ],
+  "surface_hit_distance_mm": 6.106,
+  "clip_back_clearance_mm": 3.2,
+  "local_zmin_mm": -2.266,
+  "placed_origin_mm": [
+   82.85,
+   -71.02,
+   1534.61
+  ]
+ },
+ "preservation": {
+  "body_triangles_raw": 7732,
+  "hair_triangles_raw": 12384,
+  "rig_bones": 99,
+  "action_name": "Walk_M2M_Female_CC0",
+  "action_frame_range": [
+   1,
+   34
+  ],
+  "scene_range_fps": [
+   1,
+   34,
+   24
+  ],
+  "tested_frames": [
+   1,
+   5,
+   9,
+   13,
+   17,
+   21,
+   25,
+   29,
+   33,
+   34
+  ]
+ },
+ "walk": [
+  {
+   "frame": 1,
+   "parts": {
+    "LeatherGarter_Band": {
+     "body_min_distance": {
+      "min_mm": 2.123,
+      "mean_mm": 6.223,
+      "max_mm": 8.837,
+      "sampled_points": 6000
+     }
+    },
+    "LeatherGarter_Stitch": {
+     "body_min_distance": {
+      "min_mm": 4.132,
+      "mean_mm": 7.479,
+      "max_mm": 9.313,
+      "sampled_points": 1536
+     }
+    },
+    "BuckledGarter_Band": {
+     "body_min_distance": {
+      "min_mm": 2.16,
+      "mean_mm": 6.246,
+      "max_mm": 8.833,
+      "sampled_points": 5548
+     }
+    },
+    "BuckledGarter_BandStitch": {
+     "body_min_distance": {
+      "min_mm": 4.123,
+      "mean_mm": 7.485,
+      "max_mm": 9.312,
+      "sampled_points": 1312
+     }
+    },
+    "BuckledGarter_Frame": {
+     "body_min_distance": {
+      "min_mm": 8.334,
+      "mean_mm": 14.19,
+      "max_mm": 19.373,
+      "sampled_points": 448
+     }
+    },
+    "BuckledGarter_Hinge": {
+     "body_min_distance": {
+      "min_mm": 12.968,
+      "mean_mm": 14.569,
+      "max_mm": 16.17,
+      "sampled_points": 48
+     }
+    },
+    "BuckledGarter_Prong": {
+     "body_min_distance": {
+      "min_mm": 12.049,
+      "mean_mm": 13.553,
+      "max_mm": 15.054,
+      "sampled_points": 100
+     }
+    },
+    "BuckledGarter_Tail": {
+     "body_min_distance": {
+      "min_mm": 6.837,
+      "mean_mm": 8.6,
+      "max_mm": 10.308,
+      "sampled_points": 1244
+     }
+    },
+    "Star_Body": {
+     "hair_min_distance": {
+      "min_mm": 1.384,
+      "mean_mm": 6.447,
+      "max_mm": 13.872,
+      "sampled_points": 240
+     }
+    },
+    "Star_EnamelInlay": {
+     "hair_min_distance": {
+      "min_mm": 5.565,
+      "mean_mm": 7.662,
+      "max_mm": 11.281,
+      "sampled_points": 140
+     }
+    },
+    "Star_CenterStud": {
+     "hair_min_distance": {
+      "min_mm": 6.892,
+      "mean_mm": 7.744,
+      "max_mm": 8.595,
+      "sampled_points": 266
+     }
+    },
+    "Star_ClipBladeUpper": {
+     "hair_min_distance": {
+      "min_mm": 3.694,
+      "mean_mm": 4.507,
+      "max_mm": 5.332,
+      "sampled_points": 116
+     }
+    },
+    "Star_ClipBladeLower": {
+     "hair_min_distance": {
+      "min_mm": 2.48,
+      "mean_mm": 3.29,
+      "max_mm": 4.206,
+      "sampled_points": 116
+     }
+    },
+    "Star_ClipHinge": {
+     "hair_min_distance": {
+      "min_mm": 2.989,
+      "mean_mm": 3.921,
+      "max_mm": 4.853,
+      "sampled_points": 40
+     }
+    },
+    "Star_MountPad": {
+     "hair_min_distance": {
+      "min_mm": 3.993,
+      "mean_mm": 4.561,
+      "max_mm": 5.126,
+      "sampled_points": 48
+     }
+    }
+   },
+   "garter_vs_body_exact": {
+    "LeatherGarter_Band": 0,
+    "LeatherGarter_Stitch": 0,
+    "BuckledGarter_Band": 0,
+    "BuckledGarter_BandStitch": 0,
+    "BuckledGarter_Frame": 0,
+    "BuckledGarter_Hinge": 0,
+    "BuckledGarter_Prong": 0,
+    "BuckledGarter_Tail": 0
+   },
+   "star_vs_hair_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "star_vs_body_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "cross_part_exact": {
+    "BuckledGarter_Band__VS__BuckledGarter_Frame": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_BandStitch": 0,
+    "BuckledGarter_BandStitch__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Hinge__VS__BuckledGarter_Prong": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Prong": 0
+   },
+   "metal_group_max_pair_distance_drift_mm": 0.0
+  },
+  {
+   "frame": 5,
+   "parts": {},
+   "garter_vs_body_exact": {
+    "LeatherGarter_Band": 0,
+    "LeatherGarter_Stitch": 0,
+    "BuckledGarter_Band": 0,
+    "BuckledGarter_BandStitch": 0,
+    "BuckledGarter_Frame": 0,
+    "BuckledGarter_Hinge": 0,
+    "BuckledGarter_Prong": 0,
+    "BuckledGarter_Tail": 0
+   },
+   "star_vs_hair_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "star_vs_body_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "cross_part_exact": {
+    "BuckledGarter_Band__VS__BuckledGarter_Frame": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_BandStitch": 0,
+    "BuckledGarter_BandStitch__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Hinge__VS__BuckledGarter_Prong": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Prong": 0
+   },
+   "metal_group_max_pair_distance_drift_mm": 0.00189
+  },
+  {
+   "frame": 9,
+   "parts": {},
+   "garter_vs_body_exact": {
+    "LeatherGarter_Band": 0,
+    "LeatherGarter_Stitch": 0,
+    "BuckledGarter_Band": 0,
+    "BuckledGarter_BandStitch": 0,
+    "BuckledGarter_Frame": 0,
+    "BuckledGarter_Hinge": 0,
+    "BuckledGarter_Prong": 0,
+    "BuckledGarter_Tail": 0
+   },
+   "star_vs_hair_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "star_vs_body_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "cross_part_exact": {
+    "BuckledGarter_Band__VS__BuckledGarter_Frame": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_BandStitch": 0,
+    "BuckledGarter_BandStitch__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Hinge__VS__BuckledGarter_Prong": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Prong": 0
+   },
+   "metal_group_max_pair_distance_drift_mm": 0.00464
+  },
+  {
+   "frame": 13,
+   "parts": {},
+   "garter_vs_body_exact": {
+    "LeatherGarter_Band": 0,
+    "LeatherGarter_Stitch": 0,
+    "BuckledGarter_Band": 0,
+    "BuckledGarter_BandStitch": 0,
+    "BuckledGarter_Frame": 0,
+    "BuckledGarter_Hinge": 0,
+    "BuckledGarter_Prong": 0,
+    "BuckledGarter_Tail": 0
+   },
+   "star_vs_hair_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "star_vs_body_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "cross_part_exact": {
+    "BuckledGarter_Band__VS__BuckledGarter_Frame": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_BandStitch": 0,
+    "BuckledGarter_BandStitch__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Hinge__VS__BuckledGarter_Prong": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Prong": 0
+   },
+   "metal_group_max_pair_distance_drift_mm": 0.00331
+  },
+  {
+   "frame": 17,
+   "parts": {},
+   "garter_vs_body_exact": {
+    "LeatherGarter_Band": 0,
+    "LeatherGarter_Stitch": 0,
+    "BuckledGarter_Band": 0,
+    "BuckledGarter_BandStitch": 0,
+    "BuckledGarter_Frame": 0,
+    "BuckledGarter_Hinge": 0,
+    "BuckledGarter_Prong": 0,
+    "BuckledGarter_Tail": 0
+   },
+   "star_vs_hair_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "star_vs_body_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "cross_part_exact": {
+    "BuckledGarter_Band__VS__BuckledGarter_Frame": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_BandStitch": 0,
+    "BuckledGarter_BandStitch__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Hinge__VS__BuckledGarter_Prong": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Prong": 0
+   },
+   "metal_group_max_pair_distance_drift_mm": 0.00096
+  },
+  {
+   "frame": 21,
+   "parts": {},
+   "garter_vs_body_exact": {
+    "LeatherGarter_Band": 0,
+    "LeatherGarter_Stitch": 0,
+    "BuckledGarter_Band": 0,
+    "BuckledGarter_BandStitch": 0,
+    "BuckledGarter_Frame": 0,
+    "BuckledGarter_Hinge": 0,
+    "BuckledGarter_Prong": 0,
+    "BuckledGarter_Tail": 0
+   },
+   "star_vs_hair_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "star_vs_body_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "cross_part_exact": {
+    "BuckledGarter_Band__VS__BuckledGarter_Frame": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_BandStitch": 0,
+    "BuckledGarter_BandStitch__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Hinge__VS__BuckledGarter_Prong": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Prong": 0
+   },
+   "metal_group_max_pair_distance_drift_mm": 0.00097
+  },
+  {
+   "frame": 25,
+   "parts": {},
+   "garter_vs_body_exact": {
+    "LeatherGarter_Band": 0,
+    "LeatherGarter_Stitch": 0,
+    "BuckledGarter_Band": 0,
+    "BuckledGarter_BandStitch": 0,
+    "BuckledGarter_Frame": 0,
+    "BuckledGarter_Hinge": 0,
+    "BuckledGarter_Prong": 0,
+    "BuckledGarter_Tail": 0
+   },
+   "star_vs_hair_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "star_vs_body_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "cross_part_exact": {
+    "BuckledGarter_Band__VS__BuckledGarter_Frame": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_BandStitch": 0,
+    "BuckledGarter_BandStitch__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Hinge__VS__BuckledGarter_Prong": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Prong": 0
+   },
+   "metal_group_max_pair_distance_drift_mm": 0.00369
+  },
+  {
+   "frame": 29,
+   "parts": {},
+   "garter_vs_body_exact": {
+    "LeatherGarter_Band": 0,
+    "LeatherGarter_Stitch": 0,
+    "BuckledGarter_Band": 0,
+    "BuckledGarter_BandStitch": 0,
+    "BuckledGarter_Frame": 0,
+    "BuckledGarter_Hinge": 0,
+    "BuckledGarter_Prong": 0,
+    "BuckledGarter_Tail": 0
+   },
+   "star_vs_hair_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "star_vs_body_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "cross_part_exact": {
+    "BuckledGarter_Band__VS__BuckledGarter_Frame": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_BandStitch": 0,
+    "BuckledGarter_BandStitch__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Hinge__VS__BuckledGarter_Prong": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Prong": 0
+   },
+   "metal_group_max_pair_distance_drift_mm": 0.00171
+  },
+  {
+   "frame": 33,
+   "parts": {},
+   "garter_vs_body_exact": {
+    "LeatherGarter_Band": 0,
+    "LeatherGarter_Stitch": 0,
+    "BuckledGarter_Band": 0,
+    "BuckledGarter_BandStitch": 0,
+    "BuckledGarter_Frame": 0,
+    "BuckledGarter_Hinge": 0,
+    "BuckledGarter_Prong": 0,
+    "BuckledGarter_Tail": 0
+   },
+   "star_vs_hair_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "star_vs_body_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "cross_part_exact": {
+    "BuckledGarter_Band__VS__BuckledGarter_Frame": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_BandStitch": 0,
+    "BuckledGarter_BandStitch__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Hinge__VS__BuckledGarter_Prong": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Prong": 0
+   },
+   "metal_group_max_pair_distance_drift_mm": 8e-05
+  },
+  {
+   "frame": 34,
+   "parts": {},
+   "garter_vs_body_exact": {
+    "LeatherGarter_Band": 0,
+    "LeatherGarter_Stitch": 0,
+    "BuckledGarter_Band": 0,
+    "BuckledGarter_BandStitch": 0,
+    "BuckledGarter_Frame": 0,
+    "BuckledGarter_Hinge": 0,
+    "BuckledGarter_Prong": 0,
+    "BuckledGarter_Tail": 0
+   },
+   "star_vs_hair_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "star_vs_body_exact": {
+    "Star_Body": 0,
+    "Star_EnamelInlay": 0,
+    "Star_CenterStud": 0,
+    "Star_ClipBladeUpper": 0,
+    "Star_ClipBladeLower": 0,
+    "Star_ClipHinge": 0,
+    "Star_MountPad": 0
+   },
+   "cross_part_exact": {
+    "BuckledGarter_Band__VS__BuckledGarter_Frame": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Band__VS__BuckledGarter_BandStitch": 0,
+    "BuckledGarter_BandStitch__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Tail": 0,
+    "BuckledGarter_Hinge__VS__BuckledGarter_Prong": 0,
+    "BuckledGarter_Frame__VS__BuckledGarter_Prong": 0
+   },
+   "metal_group_max_pair_distance_drift_mm": 0.0
+  }
+ ],
+ "rest_reference": {
+  "frame": 1,
+  "parts": {
+   "LeatherGarter_Band": {
+    "body_min_distance": {
+     "min_mm": 2.123,
+     "mean_mm": 6.223,
+     "max_mm": 8.837,
+     "sampled_points": 6000
+    }
+   },
+   "LeatherGarter_Stitch": {
+    "body_min_distance": {
+     "min_mm": 4.132,
+     "mean_mm": 7.479,
+     "max_mm": 9.313,
+     "sampled_points": 1536
+    }
+   },
+   "BuckledGarter_Band": {
+    "body_min_distance": {
+     "min_mm": 2.16,
+     "mean_mm": 6.246,
+     "max_mm": 8.833,
+     "sampled_points": 5548
+    }
+   },
+   "BuckledGarter_BandStitch": {
+    "body_min_distance": {
+     "min_mm": 4.123,
+     "mean_mm": 7.485,
+     "max_mm": 9.312,
+     "sampled_points": 1312
+    }
+   },
+   "BuckledGarter_Frame": {
+    "body_min_distance": {
+     "min_mm": 8.334,
+     "mean_mm": 14.19,
+     "max_mm": 19.373,
+     "sampled_points": 448
+    }
+   },
+   "BuckledGarter_Hinge": {
+    "body_min_distance": {
+     "min_mm": 12.968,
+     "mean_mm": 14.569,
+     "max_mm": 16.17,
+     "sampled_points": 48
+    }
+   },
+   "BuckledGarter_Prong": {
+    "body_min_distance": {
+     "min_mm": 12.049,
+     "mean_mm": 13.553,
+     "max_mm": 15.054,
+     "sampled_points": 100
+    }
+   },
+   "BuckledGarter_Tail": {
+    "body_min_distance": {
+     "min_mm": 6.837,
+     "mean_mm": 8.6,
+     "max_mm": 10.308,
+     "sampled_points": 1244
+    }
+   },
+   "Star_Body": {
+    "hair_min_distance": {
+     "min_mm": 1.384,
+     "mean_mm": 6.447,
+     "max_mm": 13.872,
+     "sampled_points": 240
+    }
+   },
+   "Star_EnamelInlay": {
+    "hair_min_distance": {
+     "min_mm": 5.565,
+     "mean_mm": 7.662,
+     "max_mm": 11.281,
+     "sampled_points": 140
+    }
+   },
+   "Star_CenterStud": {
+    "hair_min_distance": {
+     "min_mm": 6.892,
+     "mean_mm": 7.744,
+     "max_mm": 8.595,
+     "sampled_points": 266
+    }
+   },
+   "Star_ClipBladeUpper": {
+    "hair_min_distance": {
+     "min_mm": 3.694,
+     "mean_mm": 4.507,
+     "max_mm": 5.332,
+     "sampled_points": 116
+    }
+   },
+   "Star_ClipBladeLower": {
+    "hair_min_distance": {
+     "min_mm": 2.48,
+     "mean_mm": 3.29,
+     "max_mm": 4.206,
+     "sampled_points": 116
+    }
+   },
+   "Star_ClipHinge": {
+    "hair_min_distance": {
+     "min_mm": 2.989,
+     "mean_mm": 3.921,
+     "max_mm": 4.853,
+     "sampled_points": 40
+    }
+   },
+   "Star_MountPad": {
+    "hair_min_distance": {
+     "min_mm": 3.993,
+     "mean_mm": 4.561,
+     "max_mm": 5.126,
+     "sampled_points": 48
+    }
+   }
+  },
+  "garter_vs_body_exact": {
+   "LeatherGarter_Band": 0,
+   "LeatherGarter_Stitch": 0,
+   "BuckledGarter_Band": 0,
+   "BuckledGarter_BandStitch": 0,
+   "BuckledGarter_Frame": 0,
+   "BuckledGarter_Hinge": 0,
+   "BuckledGarter_Prong": 0,
+   "BuckledGarter_Tail": 0
+  },
+  "star_vs_hair_exact": {
+   "Star_Body": 0,
+   "Star_EnamelInlay": 0,
+   "Star_CenterStud": 0,
+   "Star_ClipBladeUpper": 0,
+   "Star_ClipBladeLower": 0,
+   "Star_ClipHinge": 0,
+   "Star_MountPad": 0
+  },
+  "star_vs_body_exact": {
+   "Star_Body": 0,
+   "Star_EnamelInlay": 0,
+   "Star_CenterStud": 0,
+   "Star_ClipBladeUpper": 0,
+   "Star_ClipBladeLower": 0,
+   "Star_ClipHinge": 0,
+   "Star_MountPad": 0
+  },
+  "cross_part_exact": {
+   "BuckledGarter_Band__VS__BuckledGarter_Frame": 0,
+   "BuckledGarter_Band__VS__BuckledGarter_Tail": 0,
+   "BuckledGarter_Band__VS__BuckledGarter_BandStitch": 0,
+   "BuckledGarter_BandStitch__VS__BuckledGarter_Tail": 0,
+   "BuckledGarter_Frame__VS__BuckledGarter_Tail": 0,
+   "BuckledGarter_Hinge__VS__BuckledGarter_Prong": 0,
+   "BuckledGarter_Frame__VS__BuckledGarter_Prong": 0
+  },
+  "metal_group_max_pair_distance_drift_mm": 0.0
+ },
+ "total_seconds": 5.72
+}

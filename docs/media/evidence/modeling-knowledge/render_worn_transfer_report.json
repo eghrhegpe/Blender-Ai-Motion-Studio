@@ -1,0 +1,119 @@
+{
+  "schema": "modeling-knowledge-worn-transfer-renders/v1",
+  "generated_at_utc": "2026-12-23T09:55:32Z",
+  "engine": "BLENDER_EEVEE",
+  "taa_render_samples": 16,
+  "shots": [
+    {
+      "name": "12_worn_character_front",
+      "file": "12_worn_character_front.png",
+      "az_deg": 18,
+      "el_deg": 4,
+      "res": [
+        850,
+        1150
+      ],
+      "seconds": 19.57
+    },
+    {
+      "name": "13_worn_thigh_garters_rest",
+      "file": "13_worn_thigh_garters_rest.png",
+      "az_deg": 35,
+      "el_deg": 10,
+      "res": [
+        950,
+        850
+      ],
+      "seconds": 21.45
+    },
+    {
+      "name": "14_worn_hairclip_rest",
+      "file": "14_worn_hairclip_rest.png",
+      "az_deg": 12,
+      "el_deg": 6,
+      "res": [
+        900,
+        800
+      ],
+      "seconds": 27.29
+    },
+    {
+      "name": "15_worn_walk25_front",
+      "file": "15_worn_walk25_front.png",
+      "az_deg": 22,
+      "el_deg": 4,
+      "res": [
+        850,
+        1150
+      ],
+      "seconds": 20.01
+    },
+    {
+      "name": "16_worn_walk25_thigh",
+      "file": "16_worn_walk25_thigh.png",
+      "az_deg": 35,
+      "el_deg": 8,
+      "res": [
+        950,
+        850
+      ],
+      "seconds": 20.67
+    },
+    {
+      "name": "08_transfer_bracelet",
+      "file": "08_transfer_bracelet.png",
+      "az_deg": 20,
+      "el_deg": 14,
+      "res": [
+        950,
+        800
+      ],
+      "seconds": 11.89
+    },
+    {
+      "name": "08b_transfer_bracelet_close",
+      "file": "08b_transfer_bracelet_close.png",
+      "az_deg": 20,
+      "el_deg": 18,
+      "res": [
+        900,
+        800
+      ],
+      "seconds": 13.28
+    },
+    {
+      "name": "09_transfer_choker",
+      "file": "09_transfer_choker.png",
+      "az_deg": 14,
+      "el_deg": 6,
+      "res": [
+        900,
+        900
+      ],
+      "seconds": 28.56
+    },
+    {
+      "name": "10_transfer_belt",
+      "file": "10_transfer_belt.png",
+      "az_deg": 0,
+      "el_deg": 5,
+      "res": [
+        900,
+        900
+      ],
+      "seconds": 23.13
+    },
+    {
+      "name": "11_transfer_belt_34",
+      "file": "11_transfer_belt_34.png",
+      "az_deg": 36,
+      "el_deg": 14,
+      "res": [
+        950,
+        850
+      ],
+      "seconds": 21.59
+    }
+  ],
+  "total_seconds": 178.88
+}
