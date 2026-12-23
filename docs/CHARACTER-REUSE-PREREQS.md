@@ -169,8 +169,8 @@ python3 scripts/check_character_inputs.py --stamp    # 只有它能写 docs/medi
 | 层 | 提交了什么 | 换机器后还剩什么 |
 | --- | --- | --- |
 | 方法 | 共享库 `character_hair.py` + 3 个 probe（各 ~500 行）+ 4 个输入指纹 | 能读、能改、能对着报告重做；需要自备 4 个 `.blend` |
-| 数值 | `docs/media/evidence/r1x-*/r1x-*.json`（顶点数、发梢高度、键数、VRM 状态、耗时） | 结论可核对，且被 31 项测试钉住；不含可执行资产 |
-| 门禁 | 72 项 unittest、`doc_contract --check`、`studio.py check`、`courses/hair-bob` | 全部在裸克隆上绿——这是"提交"最硬的价值：**别人不用信任我，跑一遍就知道文档有没有漂** |
+| 数值 | `docs/media/evidence/r1x-*/r1x-*.json`（顶点数、发梢高度、键数、VRM 状态、耗时） | 结论可核对，且被 33 项测试钉住（r9 9 项 + r10 10 项 + r11 7 项 + r12 7 项）；不含可执行资产 |
+| 门禁 | 81 项 unittest、`doc_contract --check`、`studio.py check`、`courses/hair-bob` | 全部在裸克隆上绿——这是"提交"最硬的价值：**别人不用信任我，跑一遍就知道文档有没有漂** |
 
 一句话：**提交保证的是"方法可读、数值可核、门禁可跑"，不保证"资产可再生"。** 后者要 74 MB 二进制（4 个输入）+ 每角色 ~33 MB 的 glb/vrm，`/build/` 被忽略是体积与许可的选择，不是遗漏。
 
