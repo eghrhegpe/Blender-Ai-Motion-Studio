@@ -138,3 +138,72 @@ python -m unittest tests.test_body_metrics
 
 `workbench/body-gt/out/` 已加入 `.gitignore`（OBJ / 叠图 / 中间 JSON 可重生成）；归档证据在 `docs/media/evidence/body-gt/`。
 运行环境：Linux 云主机，4 核 CPU、7 GB 内存、无 GPU；Blender 5.2.5 LTS；Python 3.12.11；torch 2.16.0+cpu；anny 0.6.2。
+## M1：量体闭环与骨架同步（2026-12-23）
+
+先读尺寸，再生成。E4 已有固定中性顶点索引的宽/深和凸包围度探针；
+本轮复用 `foot_last_lib.section_segments`，不将凸包、体素占据或包围盒误称真实围度。
+从 VRoid V03 的 Body/Face 皮肤材质槽、MPFB 2.0.18 的 MASK 求值后静止人体、
+Anny 0.6.2 的 rest_vertices 和 rest_bone_heads/tails 读取相同米制口径。
+骨骼使用语义关节中心之间的距离，不用 Blender 的显示骨长替代解剖尺寸。
+
+![真实网格投影、关节链及腰截面](media/evidence/body-gt/body-anthropometry.webp)
+
+| 来源（真实实例，非人口均值） | 皮肤身高 cm | 腰截面 proxy cm | 肩关节跨度 cm | 左臂长（肩→肘→腕）cm | 腕→中指末端代理 cm | 左腿长（髋→膝→踝）cm |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| VRoid V03 | 157.92 | 49.79 | 21.74 | 43.36 | 15.10 | 76.81 |
+| MPFB default | 165.94 | 69.57 | 34.00 | 48.05 | 18.50 | 80.20 |
+| Anny baseline | 173.36 | 72.50 | 34.36 | 50.89 | 19.39 | 84.65 |
+
+围度定义：骨盆中心至上胸中心的 25–90% 区间采样 14 个水平截面，
+闭合且包围躯干中心的唯一轮廓才累计折线长度；拒绝开链、分叉、
+多重包围轮廓、越界索引，不自动补洞。三个最小截面均不在区间端点。
+这是可复现的腰线代理，并非 ISO 人体测量地标；Anny 官方固定顶点腰路径
+基线为 75.20 cm，与水平代理 72.50 cm 相差 2.70 cm，两者不得混用。
+肩关节跨度不等于外侧肩宽，手端也是源骨末端代理；VRoid 两头骨源语义、
+Anny/MPFB 默认姿态并非统一 T-pose，不比较水平臂展或宣称临床准确。
+当前仅验证给定可靠语义骨架的模型；未知扫描、开面、错单位、错姿态、截面
+自身交叉等仍需额外校验，不能声称通用测量器。
+
+**同族逆向盲测**：固定 age/gender/muscle，只调整 height/weight/proportions。
+隐藏目标尺寸从另一个 Anny 实例生成，优化器只收到三项数值（身高、
+Anny 官方腰路径、左臂关节链长），不读取目标顶点或隐藏参数。
+
+| 项目 | 起始 cm | 目标 cm | 拟合 cm |
+| --- | ---: | ---: | ---: |
+| 身高 | 173.363 | 190.248 | 190.248 |
+| 官方腰路径 | 75.200 | 82.798 | 82.798 |
+| 左臂关节链 | 50.887 | 56.218 | 56.218 |
+
+误差 <0.001 mm 是同模型数值恢复，不是外部人体测量精度。
+独立顶点 RMS 约 0.0013 mm。用现有 Blender binding helper 重建拟合后的 163 骨、
+真实源权重与局部轴，原生静止、左肘 local-X 35°、左膝 local-X 40° 三个姿态
+与 Anny LBS 求值最大误差均 <0.0006 mm；重新打开保存的膝姿态仍 <0.0006 mm。
+两个非静态源姿态分别产生约 280/380 mm 顶点位移。
+163 骨显示长度复用真实源长度；初次使用固定短显示骨时报 1.36e-5 矩阵误差，
+单独为该探针设置 5e-5 矩阵容差，原 helper 默认阈值不变，实际网格误差仍严查 10µm。
+姿态仅证明原生蒙皮数值一致，未证明肌肉形变正确或全身无穿插。
+
+**跨族负结果**：使用完全相同的水平断面代理拟合 VRoid 三尺寸，不拿官方
+腰路径与 VRoid 水平截面混比。固定其他参数、边界 [.15,.85] 后结果为
+154.11 cm / 62.16 cm / 44.80 cm，腰围代理还差 +12.37 cm；
+作为未优化的外部检验，肩关节跨度 33.62 vs 21.74 cm，相差 11.88 cm。
+这仅证明本次三参数、给定起点与边界不足，不能推断全部 Anny 形状空间无解。
+与其继续调权重，不如研究语义局部形变、关节回定位和保拓扑编辑。
+
+[真实原始读数、截面点列与原生求值报告](media/evidence/body-gt/body-anthropometry.json)。
+外部参考：[Anny Anthropometry](https://github.com/naver/anny/blob/main/src/anny/anthropometry.py)、
+[MPFB RigService](https://github.com/makehumancommunity/mpfb2/blob/master/docs/services/rigservice.md)。
+复现（独立研究环境，Anny 0.6.2 / CPU torch、NumPy、SciPy、Matplotlib；
+Blender 4.3.2，MPFB 2.0.18 扩展已安装；不将研究依赖加入生产环境）：
+
+```sh
+blender -b -P workbench/body-gt/export_measurement_bodies.py -- --vroid VRoid-Character-V03.blend --out vroid.npz
+blender -b -P workbench/body-gt/export_measurement_bodies.py -- --mpfb --out mpfb.npz
+python workbench/body-gt/run_anthropometry_probe.py --vroid vroid.npz --mpfb mpfb.npz --out measure-out
+blender -b -P workbench/body-gt/check_measurement_binding.py -- --input measure-out/fit-bind.npz --out native-out
+python workbench/body-gt/render_measurement_witness.py --vroid vroid.npz --mpfb mpfb.npz --results measure-out --out witness.png
+python tests/test_body_anthropometry.py
+```
+
+原始 V03 交付文件 SHA 在导出脚本中固定；MPFB 官方档案的哈希同 screening.json。
+没有把人体模型、研究依赖、生成 .blend 或原始 npz 入库。

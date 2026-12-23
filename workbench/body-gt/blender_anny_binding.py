@@ -14,7 +14,7 @@ import numpy as np
 from mathutils import Matrix
 
 
-def build(data,shape):
+def build(data,shape, *, matrix_tolerance=3e-6):
     vertices=data[f"{shape}_rest_vertices"]
     faces=data["faces"]
     names=data["bone_labels"].tolist()
@@ -41,7 +41,7 @@ def build(data,shape):
             rigdata.edit_bones[names[i]].parent=rigdata.edit_bones[names[k]]
     bpy.ops.object.mode_set(mode="OBJECT")
     err=max(float(np.max(np.abs(np.array(rigdata.bones[n].matrix_local)-r))) for n,r in zip(names,rest))
-    if err>3e-6:
+    if err>matrix_tolerance:
         raise RuntimeError(f"rest bone matrix mismatch {err:g}")
     for n in names: body.vertex_groups.new(name=n)
     for i,(ids,ws) in enumerate(zip(indices,weights,strict=True)):
