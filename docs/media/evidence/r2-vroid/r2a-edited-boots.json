@@ -1,0 +1,737 @@
+{
+ "schema": "r2a-boots-transfer/v1",
+ "generated_at_utc": "2026-12-23T07:10:48Z",
+ "blender": "5.2.5 LTS",
+ "elapsed_s": 5.35,
+ "inputs": {
+  "base": "jk-girl-edited.blend",
+  "base_sha256": "6152cade1cb41d70827cf74d8b2a80e1445c29105031a3e681aca5f180736a97",
+  "boots": "Character-V02.blend",
+  "boots_sha256": "6bf808119e7ba4cebe55e76158be32b8b47e2367dd6c2e981f277b052c3df5aa",
+  "boot_course": "model.blend",
+  "boot_course_sha256": "8330db85de22d3156717b1517023bca6aef228900b48213861b704f0efdc8685"
+ },
+ "output": {
+  "blend": "jk-girl-edited-boots.blend",
+  "blend_sha256": "13ab2ebd74a1820477a0af558a9ae29370d06ef0ae6ed3d28a090e6a95a7bfa4"
+ },
+ "coordinate_alignment": {
+  "transform": "Rz(180 deg) on boot object world matrix; V02 local mesh unchanged",
+  "rest_error_mm": {
+   "L": 0.0001196282384370829,
+   "R": 4.9620300874017326e-05
+  },
+  "shared_leg_bones": {
+   "L": [
+    "J_Bip_L_Foot",
+    "J_Bip_L_ToeBase",
+    "J_Bip_L_LowerLeg"
+   ],
+   "R": [
+    "J_Bip_R_Foot",
+    "J_Bip_R_ToeBase",
+    "J_Bip_R_LowerLeg"
+   ]
+  }
+ },
+ "weights": {
+  "L": {
+   "vertices": 1480,
+   "faces": 1442,
+   "bones": [
+    "J_Bip_L_Foot",
+    "J_Bip_L_LowerLeg",
+    "J_Bip_L_ToeBase"
+   ],
+   "max_influences": 3,
+   "max_weight_sum_error": 2.9802322387695312e-08
+  },
+  "R": {
+   "vertices": 1480,
+   "faces": 1442,
+   "bones": [
+    "J_Bip_R_Foot",
+    "J_Bip_R_LowerLeg",
+    "J_Bip_R_ToeBase"
+   ],
+   "max_influences": 3,
+   "max_weight_sum_error": 3.096647560596466e-08
+  }
+ },
+ "objects": {
+  "R2a.Boot.L": {
+   "vertices": 1480,
+   "faces": 1442,
+   "materials": [
+    "V02 Leather",
+    "V02 Sole",
+    "V02 Cuff"
+   ],
+   "parent": "Armature",
+   "modifiers": [
+    "ARMATURE"
+   ],
+   "matrix_world_rotation": "Rz(180deg)"
+  },
+  "R2a.Boot.R": {
+   "vertices": 1480,
+   "faces": 1442,
+   "materials": [
+    "V02 Leather",
+    "V02 Sole",
+    "V02 Cuff"
+   ],
+   "parent": "Armature",
+   "modifiers": [
+    "ARMATURE"
+   ],
+   "matrix_world_rotation": "Rz(180deg)"
+  },
+  "R2a.Belt.L": {
+   "vertices": 160,
+   "faces": 160,
+   "materials": [
+    "V03 Tonal leather belt"
+   ],
+   "parent": "Armature",
+   "modifiers": [
+    "ARMATURE"
+   ],
+   "matrix_world_rotation": "identity"
+  },
+  "R2a.Belt.R": {
+   "vertices": 160,
+   "faces": 160,
+   "materials": [
+    "V03 Tonal leather belt"
+   ],
+   "parent": "Armature",
+   "modifiers": [
+    "ARMATURE"
+   ],
+   "matrix_world_rotation": "identity"
+  },
+  "R2a.Buckle.L": {
+   "vertices": 56,
+   "faces": 108,
+   "materials": [
+    "M_Boot_Buckle"
+   ],
+   "parent": "Armature",
+   "modifiers": [
+    "ARMATURE"
+   ],
+   "matrix_world_rotation": "identity"
+  },
+  "R2a.Buckle.R": {
+   "vertices": 56,
+   "faces": 108,
+   "materials": [
+    "M_Boot_Buckle"
+   ],
+   "parent": "Armature",
+   "modifiers": [
+    "ARMATURE"
+   ],
+   "matrix_world_rotation": "identity"
+  }
+ },
+ "preservation": {
+  "objects_unchanged": {
+   "Part_Body": true,
+   "Part_Tops": true,
+   "Part_Skirt": true,
+   "Part_Bow_Asym": true,
+   "Hair001": true,
+   "Face": true
+  },
+  "old_shoes_unchanged": true,
+  "rig_bones_unchanged": true,
+  "actions_preserved": true,
+  "walk_active": true,
+  "walk_pose_identical": true,
+  "walk_pose_hash_before": "0489b380265497d59b5aa73aafa92be9aeab5395a5b65a6be2a7b6d61d9468b6",
+  "walk_pose_hash_after": "1a910b6d0fec8c29fd931add49972376bd02384254520534a0bc08846fbd1253",
+  "walk_pose_max_abs_delta": 1.4901161193847656e-06,
+  "scene_range_fps_unchanged": true,
+  "shape_keys": {
+   "Face": {
+    "count": 57,
+    "names": [
+     "Basis",
+     "Face.M_F00_000_00_Fcl_ALL_Neutral",
+     "Face.M_F00_000_00_Fcl_ALL_Angry",
+     "Face.M_F00_000_00_Fcl_ALL_Fun",
+     "Face.M_F00_000_00_Fcl_ALL_Joy",
+     "Face.M_F00_000_00_Fcl_ALL_Sorrow",
+     "Face.M_F00_000_00_Fcl_ALL_Surprised",
+     "Face.M_F00_000_00_Fcl_BRW_Angry",
+     "Face.M_F00_000_00_Fcl_BRW_Fun",
+     "Face.M_F00_000_00_Fcl_BRW_Joy",
+     "Face.M_F00_000_00_Fcl_BRW_Sorrow",
+     "Face.M_F00_000_00_Fcl_BRW_Surprised",
+     "Face.M_F00_000_00_Fcl_EYE_Natural",
+     "Face.M_F00_000_00_Fcl_EYE_Angry",
+     "Face.M_F00_000_00_Fcl_EYE_Close",
+     "Face.M_F00_000_00_Fcl_EYE_Close_R",
+     "Face.M_F00_000_00_Fcl_EYE_Close_L",
+     "Face.M_F00_000_00_Fcl_Eye_Fun",
+     "Face.M_F00_000_00_Fcl_EYE_Joy",
+     "Face.M_F00_000_00_Fcl_EYE_Joy_R",
+     "Face.M_F00_000_00_Fcl_EYE_Joy_L",
+     "Face.M_F00_000_00_Fcl_EYE_Sorrow",
+     "Face.M_F00_000_00_Fcl_EYE_Surprised",
+     "Face.M_F00_000_00_Fcl_EYE_Spread",
+     "Face.M_F00_000_00_Fcl_EYE_Iris_Hide",
+     "Face.M_F00_000_00_Fcl_EYE_Highlight_Hide",
+     "Face.M_F00_000_00_Fcl_EYE_Extra",
+     "Face.M_F00_000_00_Fcl_MTH_Up",
+     "Face.M_F00_000_00_Fcl_MTH_Down",
+     "Face.M_F00_000_00_Fcl_MTH_Angry",
+     "Face.M_F00_000_00_Fcl_MTH_Neutral",
+     "Face.M_F00_000_00_Fcl_MTH_Fun",
+     "Face.M_F00_000_00_Fcl_MTH_Joy",
+     "Face.M_F00_000_00_Fcl_MTH_Sorrow",
+     "Face.M_F00_000_00_Fcl_MTH_Surprised",
+     "Face.M_F00_000_00_Fcl_MTH_SkinFung",
+     "Face.M_F00_000_00_Fcl_MTH_SkinFung_R",
+     "Face.M_F00_000_00_Fcl_MTH_SkinFung_L",
+     "Face.M_F00_000_00_Fcl_MTH_A",
+     "Face.M_F00_000_00_Fcl_MTH_I",
+     "Face.M_F00_000_00_Fcl_MTH_U",
+     "Face.M_F00_000_00_Fcl_MTH_E",
+     "Face.M_F00_000_00_Fcl_MTH_O",
+     "Face.M_F00_000_00_Fcl_HA_Hide",
+     "Face.M_F00_000_00_Fcl_HA_Fung1",
+     "Face.M_F00_000_00_Fcl_HA_Fung1_Low",
+     "Face.M_F00_000_00_Fcl_HA_Fung1_Up",
+     "Face.M_F00_000_00_Fcl_HA_Fung2",
+     "Face.M_F00_000_00_Fcl_HA_Fung2_Low",
+     "Face.M_F00_000_00_Fcl_HA_Fung2_Up",
+     "Face.M_F00_000_00_Fcl_HA_Fung3",
+     "Face.M_F00_000_00_Fcl_HA_Fung3_Up",
+     "Face.M_F00_000_00_Fcl_HA_Fung3_Low",
+     "Face.M_F00_000_00_Fcl_HA_Short",
+     "Face.M_F00_000_00_Fcl_HA_Short_Up",
+     "Face.M_F00_000_00_Fcl_HA_Short_Low",
+     "EyeExtra_01.M_F00_000_00_EyeExtra_On"
+    ]
+   },
+   "Hair001": {
+    "count": 2,
+    "names": [
+     "Basis",
+     "Bangs_Shorten_15pct"
+    ]
+   },
+   "Part_Skirt": {
+    "count": 2,
+    "names": [
+     "Basis",
+     "Hem_Lengthen_50mm"
+    ]
+   }
+  },
+  "old_shoes_excluded_collection": true
+ },
+ "rest": {
+  "skin_tops": 335,
+  "skin_skirt": 72,
+  "boot_pair": 0,
+  "boot_L_skin": 0,
+  "boot_L_skirt": 0,
+  "boot_R_skin": 0,
+  "boot_R_skirt": 0,
+  "belt_skin": 0,
+  "belt_skirt": 0,
+  "belt_boot": 619,
+  "buckle_skin": 0,
+  "buckle_skirt": 0,
+  "buckle_boot": 18,
+  "buckle_belt": 72,
+  "hair_face": 579,
+  "bow_skin": 42,
+  "boot_self_nonadjacent": {
+   "L": 0,
+   "R": 0
+  },
+  "boot_L_self": 0,
+  "boot_R_self": 0
+ },
+ "rest_sole_min_z_m": {
+  "L": 0.0018094821134582162,
+  "R": 0.0018095915438607335
+ },
+ "baseline_original_shoe_min_z_m_walk": -0.00474129430949688,
+ "action": {
+  "name": "Walk_12f",
+  "frame_range": [
+   1.0,
+   13.0
+  ],
+  "tested_frames": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ]
+ },
+ "walk": [
+  {
+   "frame": 1,
+   "skin_tops": 335,
+   "skin_skirt": 72,
+   "boot_pair": 0,
+   "boot_L_skin": 0,
+   "boot_L_skirt": 0,
+   "boot_R_skin": 0,
+   "boot_R_skirt": 0,
+   "belt_skin": 0,
+   "belt_skirt": 0,
+   "belt_boot": 671,
+   "buckle_skin": 0,
+   "buckle_skirt": 0,
+   "buckle_boot": 18,
+   "buckle_belt": 72,
+   "hair_face": 579,
+   "bow_skin": 42,
+   "boot_L_self": 0,
+   "boot_R_self": 0
+  },
+  {
+   "frame": 2,
+   "skin_tops": 335,
+   "skin_skirt": 72,
+   "boot_pair": 0,
+   "boot_L_skin": 0,
+   "boot_L_skirt": 0,
+   "boot_R_skin": 0,
+   "boot_R_skirt": 0,
+   "belt_skin": 0,
+   "belt_skirt": 0,
+   "belt_boot": 674,
+   "buckle_skin": 0,
+   "buckle_skirt": 0,
+   "buckle_boot": 18,
+   "buckle_belt": 72,
+   "hair_face": 579,
+   "bow_skin": 42,
+   "boot_L_self": 0,
+   "boot_R_self": 0
+  },
+  {
+   "frame": 3,
+   "skin_tops": 335,
+   "skin_skirt": 72,
+   "boot_pair": 0,
+   "boot_L_skin": 0,
+   "boot_L_skirt": 0,
+   "boot_R_skin": 0,
+   "boot_R_skirt": 0,
+   "belt_skin": 0,
+   "belt_skirt": 0,
+   "belt_boot": 674,
+   "buckle_skin": 0,
+   "buckle_skirt": 0,
+   "buckle_boot": 18,
+   "buckle_belt": 72,
+   "hair_face": 579,
+   "bow_skin": 42,
+   "boot_L_self": 0,
+   "boot_R_self": 0
+  },
+  {
+   "frame": 4,
+   "skin_tops": 335,
+   "skin_skirt": 72,
+   "boot_pair": 0,
+   "boot_L_skin": 0,
+   "boot_L_skirt": 0,
+   "boot_R_skin": 0,
+   "boot_R_skirt": 0,
+   "belt_skin": 0,
+   "belt_skirt": 0,
+   "belt_boot": 663,
+   "buckle_skin": 0,
+   "buckle_skirt": 0,
+   "buckle_boot": 18,
+   "buckle_belt": 72,
+   "hair_face": 579,
+   "bow_skin": 42,
+   "boot_L_self": 0,
+   "boot_R_self": 0
+  },
+  {
+   "frame": 5,
+   "skin_tops": 335,
+   "skin_skirt": 72,
+   "boot_pair": 0,
+   "boot_L_skin": 0,
+   "boot_L_skirt": 0,
+   "boot_R_skin": 0,
+   "boot_R_skirt": 0,
+   "belt_skin": 0,
+   "belt_skirt": 0,
+   "belt_boot": 677,
+   "buckle_skin": 0,
+   "buckle_skirt": 0,
+   "buckle_boot": 18,
+   "buckle_belt": 72,
+   "hair_face": 579,
+   "bow_skin": 42,
+   "boot_L_self": 0,
+   "boot_R_self": 0
+  },
+  {
+   "frame": 6,
+   "skin_tops": 335,
+   "skin_skirt": 72,
+   "boot_pair": 0,
+   "boot_L_skin": 0,
+   "boot_L_skirt": 0,
+   "boot_R_skin": 0,
+   "boot_R_skirt": 0,
+   "belt_skin": 0,
+   "belt_skirt": 0,
+   "belt_boot": 683,
+   "buckle_skin": 0,
+   "buckle_skirt": 0,
+   "buckle_boot": 18,
+   "buckle_belt": 72,
+   "hair_face": 579,
+   "bow_skin": 42,
+   "boot_L_self": 0,
+   "boot_R_self": 0
+  },
+  {
+   "frame": 7,
+   "skin_tops": 335,
+   "skin_skirt": 72,
+   "boot_pair": 0,
+   "boot_L_skin": 0,
+   "boot_L_skirt": 0,
+   "boot_R_skin": 0,
+   "boot_R_skirt": 0,
+   "belt_skin": 0,
+   "belt_skirt": 0,
+   "belt_boot": 682,
+   "buckle_skin": 0,
+   "buckle_skirt": 0,
+   "buckle_boot": 16,
+   "buckle_belt": 72,
+   "hair_face": 579,
+   "bow_skin": 42,
+   "boot_L_self": 0,
+   "boot_R_self": 0
+  },
+  {
+   "frame": 8,
+   "skin_tops": 335,
+   "skin_skirt": 72,
+   "boot_pair": 0,
+   "boot_L_skin": 0,
+   "boot_L_skirt": 0,
+   "boot_R_skin": 0,
+   "boot_R_skirt": 0,
+   "belt_skin": 0,
+   "belt_skirt": 0,
+   "belt_boot": 679,
+   "buckle_skin": 0,
+   "buckle_skirt": 0,
+   "buckle_boot": 18,
+   "buckle_belt": 72,
+   "hair_face": 579,
+   "bow_skin": 42,
+   "boot_L_self": 0,
+   "boot_R_self": 0
+  },
+  {
+   "frame": 9,
+   "skin_tops": 335,
+   "skin_skirt": 72,
+   "boot_pair": 0,
+   "boot_L_skin": 0,
+   "boot_L_skirt": 0,
+   "boot_R_skin": 0,
+   "boot_R_skirt": 0,
+   "belt_skin": 0,
+   "belt_skirt": 0,
+   "belt_boot": 676,
+   "buckle_skin": 0,
+   "buckle_skirt": 0,
+   "buckle_boot": 18,
+   "buckle_belt": 72,
+   "hair_face": 579,
+   "bow_skin": 42,
+   "boot_L_self": 0,
+   "boot_R_self": 0
+  },
+  {
+   "frame": 10,
+   "skin_tops": 335,
+   "skin_skirt": 72,
+   "boot_pair": 0,
+   "boot_L_skin": 0,
+   "boot_L_skirt": 0,
+   "boot_R_skin": 0,
+   "boot_R_skirt": 0,
+   "belt_skin": 0,
+   "belt_skirt": 0,
+   "belt_boot": 672,
+   "buckle_skin": 0,
+   "buckle_skirt": 0,
+   "buckle_boot": 18,
+   "buckle_belt": 72,
+   "hair_face": 579,
+   "bow_skin": 42,
+   "boot_L_self": 0,
+   "boot_R_self": 0
+  },
+  {
+   "frame": 11,
+   "skin_tops": 335,
+   "skin_skirt": 72,
+   "boot_pair": 0,
+   "boot_L_skin": 0,
+   "boot_L_skirt": 0,
+   "boot_R_skin": 0,
+   "boot_R_skirt": 0,
+   "belt_skin": 0,
+   "belt_skirt": 0,
+   "belt_boot": 680,
+   "buckle_skin": 0,
+   "buckle_skirt": 0,
+   "buckle_boot": 18,
+   "buckle_belt": 72,
+   "hair_face": 579,
+   "bow_skin": 42,
+   "boot_L_self": 0,
+   "boot_R_self": 0
+  },
+  {
+   "frame": 12,
+   "skin_tops": 335,
+   "skin_skirt": 72,
+   "boot_pair": 0,
+   "boot_L_skin": 0,
+   "boot_L_skirt": 0,
+   "boot_R_skin": 0,
+   "boot_R_skirt": 0,
+   "belt_skin": 0,
+   "belt_skirt": 0,
+   "belt_boot": 675,
+   "buckle_skin": 0,
+   "buckle_skirt": 0,
+   "buckle_boot": 18,
+   "buckle_belt": 72,
+   "hair_face": 579,
+   "bow_skin": 42,
+   "boot_L_self": 0,
+   "boot_R_self": 0
+  }
+ ],
+ "baseline_contacts": {
+  "note": "Pre-existing R2a layer contacts (hair/face, bow/skin, skin/tops, skin/skirt); preserved meshes are bit-identical to base. Not caused by boot transfer.",
+  "rest": {
+   "skin_tops": 335,
+   "skin_skirt": 72,
+   "hair_face": 579,
+   "bow_skin": 42
+  },
+  "walk_max": {
+   "skin_tops": 335,
+   "skin_skirt": 72,
+   "hair_face": 579,
+   "bow_skin": 42
+  }
+ },
+ "hardware_seating": {
+  "note": "Intentional belt/buckle contact with the boot shell; same convention as V03 (assertions exclude these and require zero skin/skirt contact).",
+  "rest": {
+   "belt_boot": 619,
+   "buckle_boot": 18,
+   "buckle_belt": 72
+  },
+  "walk_max": {
+   "belt_boot": 683,
+   "buckle_boot": 18,
+   "buckle_belt": 72
+  }
+ },
+ "walk_summary": {
+  "new_contact_free": true,
+  "max_boot_motion_mm": {
+   "R2a.Boot.L": 488.5791368692065,
+   "R2a.Boot.R": 531.3154121360637
+  },
+  "max_boot_edge_change_mm": {
+   "R2a.Boot.L": 4.112141978987276,
+   "R2a.Boot.R": 4.215147233347261
+  },
+  "min_boot_z_m": {
+   "R2a.Boot.L": -0.0031992034055292606,
+   "R2a.Boot.R": -0.0031990366987884045
+  },
+  "sole_edge_stretch": {
+   "R2a.Boot.L": {
+    "edge_count": 160,
+    "min_ratio": 0.992709172163271,
+    "max_ratio": 1.0881603648070317,
+    "max_frame_abs_p95": 0.06746692198161612
+   },
+   "R2a.Boot.R": {
+    "edge_count": 160,
+    "min_ratio": 0.9209614584549112,
+    "max_ratio": 1.0093526231149645,
+    "max_frame_abs_p95": 0.061551571302832196
+   }
+  }
+ },
+ "reopen": {
+  "verified": true,
+  "objects": {
+   "R2a.Boot.L": {
+    "vertices": 1480,
+    "faces": 1442,
+    "loops": 5840,
+    "materials": [
+     "V02 Leather",
+     "V02 Sole",
+     "V02 Cuff"
+    ],
+    "vertex_groups": [
+     "J_Bip_L_Foot",
+     "J_Bip_L_ToeBase",
+     "J_Bip_L_LowerLeg"
+    ],
+    "modifiers": [
+     [
+      "ARMATURE",
+      "Armature"
+     ]
+    ],
+    "parent": "Armature",
+    "mesh_hash": "14f3dd20013a119e4c35d6d6fdc6aa18a2df8a43ed7581fa43046294f02cbb4d:174b369d5ef71bd535f0f467add6f54db996fe770043f3a488bf92e778a0283d:174b369d5ef71bd535f0f467add6f54db996fe770043f3a488bf92e778a0283d:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855:7804f534587e0deb300ef1c43430c35d5ba42dddb2342232620875da5547847f",
+    "shape_keys": null
+   },
+   "R2a.Boot.R": {
+    "vertices": 1480,
+    "faces": 1442,
+    "loops": 5840,
+    "materials": [
+     "V02 Leather",
+     "V02 Sole",
+     "V02 Cuff"
+    ],
+    "vertex_groups": [
+     "J_Bip_R_Foot",
+     "J_Bip_R_ToeBase",
+     "J_Bip_R_LowerLeg"
+    ],
+    "modifiers": [
+     [
+      "ARMATURE",
+      "Armature"
+     ]
+    ],
+    "parent": "Armature",
+    "mesh_hash": "122f4d06c6c7a7cba0f12fa034ab0de2153a1c430351183886736c139d8e5bc0:174b369d5ef71bd535f0f467add6f54db996fe770043f3a488bf92e778a0283d:174b369d5ef71bd535f0f467add6f54db996fe770043f3a488bf92e778a0283d:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855:f412a84e4b4476564e3238bffe32e6e3721353f69c87194c8dee9a2ec1173fe3",
+    "shape_keys": null
+   },
+   "R2a.Belt.L": {
+    "vertices": 160,
+    "faces": 160,
+    "loops": 640,
+    "materials": [
+     "V03 Tonal leather belt"
+    ],
+    "vertex_groups": [
+     "J_Bip_L_LowerLeg",
+     "J_Bip_L_Foot"
+    ],
+    "modifiers": [
+     [
+      "ARMATURE",
+      "Armature"
+     ]
+    ],
+    "parent": "Armature",
+    "mesh_hash": "fc0d32c5e20eeba20caae07f0bf94344c2ca34d10131fd95d78ed53e2e095e97:d84faef2319ddab1158d5225f16e7366dc33235a567bee65b33ff372e41e4816:d84faef2319ddab1158d5225f16e7366dc33235a567bee65b33ff372e41e4816:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855:e932551aef18e913e2c66885f8eb81b1f7cad5a7c8c768d174c1764ad75fb14e",
+    "shape_keys": null
+   },
+   "R2a.Belt.R": {
+    "vertices": 160,
+    "faces": 160,
+    "loops": 640,
+    "materials": [
+     "V03 Tonal leather belt"
+    ],
+    "vertex_groups": [
+     "J_Bip_R_LowerLeg",
+     "J_Bip_R_Foot"
+    ],
+    "modifiers": [
+     [
+      "ARMATURE",
+      "Armature"
+     ]
+    ],
+    "parent": "Armature",
+    "mesh_hash": "c07574e9f2a1de7b9396f02b59e6026f6b282edb40216fc20bff9317a11c0758:d84faef2319ddab1158d5225f16e7366dc33235a567bee65b33ff372e41e4816:d84faef2319ddab1158d5225f16e7366dc33235a567bee65b33ff372e41e4816:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855:067bb6d225d33a15810b10922338847ae68b90f3d28be95b1b1cb49e1bb665ad",
+    "shape_keys": null
+   },
+   "R2a.Buckle.L": {
+    "vertices": 56,
+    "faces": 108,
+    "loops": 324,
+    "materials": [
+     "M_Boot_Buckle"
+    ],
+    "vertex_groups": [
+     "J_Bip_L_LowerLeg",
+     "J_Bip_L_Foot"
+    ],
+    "modifiers": [
+     [
+      "ARMATURE",
+      "Armature"
+     ]
+    ],
+    "parent": "Armature",
+    "mesh_hash": "c599c0f0577dd0610d8649a21cd561785d253ed6c23b7d88eaa87568d1efb202:4c99f4f98854c0f39b7bff139dcd28407718ba01959be621a28943a305d9d228:4c99f4f98854c0f39b7bff139dcd28407718ba01959be621a28943a305d9d228:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855:a2a6ebde0c67adbfaf7a0d406af3405b856b5e939c10e89042a52dbc9b96e298",
+    "shape_keys": null
+   },
+   "R2a.Buckle.R": {
+    "vertices": 56,
+    "faces": 108,
+    "loops": 324,
+    "materials": [
+     "M_Boot_Buckle"
+    ],
+    "vertex_groups": [
+     "J_Bip_R_LowerLeg",
+     "J_Bip_R_Foot"
+    ],
+    "modifiers": [
+     [
+      "ARMATURE",
+      "Armature"
+     ]
+    ],
+    "parent": "Armature",
+    "mesh_hash": "ecdfd86777eb2f19d425998d9ee043b4edaea9266fce004b58773991dbd5cf1b:84478fba2fcc351fcd0bd6f3349e5c925dccaee512b7b3a03e2e9ab28c94aba5:84478fba2fcc351fcd0bd6f3349e5c925dccaee512b7b3a03e2e9ab28c94aba5:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855:63da968d4411f8e3a0601cde39d7686234b80148c3ede87b5fb591c99862f79a",
+    "shape_keys": null
+   }
+  },
+  "old_shoes_collection_excluded": true
+ },
+ "scope": "Exact triangle-triangle surface intersections (not penetration depth) on R2a's existing 12-frame Walk_12f (frames 1-12) plus rest pose. Boots attach through the R2a armature; no changes to hair, bow, shape keys, textures, rig or other clothing."
+}

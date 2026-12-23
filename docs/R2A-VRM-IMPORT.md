@@ -11,6 +11,7 @@
 - **第二轮时的两条硬缺口（第三轮已部分解决）**：① 鞋是乐福鞋不是短靴（第三轮已并入 V02 短靴）；② 袜是腿皮肤贴图（`Bottoms` 槽只有裙，没有袜几何），第三轮用纹理遮罩延展为过膝外观，仍非独立袜几何，所以「袜–靴」独立网格穿模层仍不成立。第二轮原文：本轮已用 Blender 原生 `separate(type='MATERIAL')` 把 `Body` 拆成 `Part_Body / Part_Tops / Part_Skirt / Part_Shoes / Part_Tie` 五个独立对象（UV、顶点组、权重、材质槽、Armature 修改器全部保留，见 §15），并确认服装下面是完整人体（44 个连通壳、7,732 面，无 Body Mask，见 §15）。
 - **本轮新增（2026-12-23 第二轮）**：精确三角谓词重算自交（24,560 对，其中真实同壳自交仅 25 对，见 §13）；MToon + EEVEE 出 5 视角正确二次元外观（橙瞳/高光/发丝高光，见 §14）；刘海缩短 15%、裙长 +5 cm、参数化不对称蝴蝶结（`bow_asym` 变体重放，不是缩放烘焙网格）、12 帧行走动画 + 逐帧动态穿模审计（见 §16）。
 - **第三轮（2026-12-23 收口统一角色）**：自交分类改为客观命名（`near_contact_candidate` / `inter_component_intersection` / `intra_component_intersection`，读数仍 24,560）；V02 短靴并入 R2a，交付一个统一可编辑角色 `build/round5/jk-girl-unified.blend`（Body/Face/Hair/Hair_Strand_L/Tops/Skirt/Bow_Asym/Boot_L/Boot_R + Armature，含刘海/裙长 shape key 与 `Walk_M2M_Female_CC0`）；过膝袜用 V01 纹理遮罩模板扩展（248,066 texel，3.318 s），新增左侧发束（42 v / 38 f）；VRM 导出 17,445,332 B 并重导入 99 骨/57 形态键通过；`boot-sole` 课程靴直接适配负结果（单侧最少 133 对皮肤交面）未采用，详见 §19–§20。
+- **并行验证分支（§21，未并入统一文件）**：在 round4 编辑基线 `jk-girl-edited.blend` 上独立合入 V02 短靴 + V03 课程饰带/扣件，输出 `build/round4/jk-girl-edited-boots.blend`；rest + `Walk_12f` 12 帧中靴–皮肤/裙/自交、饰带–皮肤/裙、扣件–皮肤/裙全 0，既有对象指纹逐位不变；不把该 12 帧结论外推到 round5 的 M2M 34 帧步态。
 - **R5 最小验证已顺手做完**：Motion Studio `bow` 课程产物替换了角色的蝴蝶结（删 214 面、装 1,846 面四边面蝴蝶结、绑 `J_Bip_C_UpperChest`、随胸骨刚性运动），详见第 7 节。
 - **耗时/成本**：R2a 全流程 36.4 s、0 人工干预、0 API 成本；R5 8.3 s。
 
@@ -160,8 +161,8 @@ VRM Add-on 4.10.7 给 `Body/Face/Hair001` 保留了 **23 个 `VRM Add-on MToon 1
 
 ## 7. 失败与限制
 
-1. **鞋不是短靴**：当前是乐福鞋；目标任务的短靴需另找资产或自建。
-2. **服饰已可独立**：`Body` 已按材质槽原生拆成 5 个对象（§15）；但**袜不是几何**（腿部皮肤贴图），所以三层穿模的「人体–袜 / 袜–靴」两层在这个资产上仍无法按独立网格测；鞋虽独立（540 面，30 壳）但仍是乐福鞋、未替换为短靴（V02 在原始底模 + 独立脚本上完成，见 §11）。
+1. **短靴已并入统一角色**：`build/round5/jk-girl-unified.blend` 用 V02 短靴替换乐福鞋，旧鞋在排除集合（§19.1）；`boot-sole` 课程靴壳直接适配为负结果（§19.2），未被采用。并行分支 §21 只在 V02 短靴上叠加课程饰带/扣件并做 12 帧逐帧精确穿模，未并入统一文件。
+2. **服饰已可独立，但袜仍不是几何**：`Body` 已按材质槽原生拆成 5 个对象（§15）；第三轮过膝袜是纹理遮罩延展（§19.3），没有独立袜网格，因此三层穿模的「人体–袜 / 袜–靴」独立网格层仍不成立。
 3. **全三角网格 + VRoid 镜像/共享 UV**：UV 重叠比 0.95–1.0、翻面 2.4%、stretch_p95 2.76–4.10；对烘焙/重拓扑不友好（卡通渲染本身没问题）。
 4. **自交读数要客观分层**：精确三角谓词（排除共享顶点邻接）下 24,560 对中 24,515 对是跨连通壳相交（`inter_component_intersection`）、25 对是同壳相交（`intra_component_intersection`，全在 Body：Body_SKIN–Body_SKIN 20 + Tops–Tops 5）、20 对是近接触候选（≤0.5 mm）。分类只描述几何，不自动推断“合理设计/真实穿透”。
 5. **行走动画已做但很简**：`Walk_12f` 12 帧/24 fps 只给 10 根腿/臂骨设绕世界 X 的旋转关键帧（key 1/4/7/10/13），无 root motion、无髋部起伏、无裙骨/发骨弹簧物理；因此动态穿模只代表该简化步态（§16）。
@@ -175,9 +176,9 @@ VRM Add-on 4.10.7 给 `Body/Face/Hair001` 保留了 **23 个 `VRM Add-on MToon 1
 对照路线图第 7 节：R2a 未触发任何项目级停做条件（许可证 CC0、可交付物真实存在、非重复实现、36 s 成本低），**继续作为 P0**。
 
 下一步（按核心验收任务优先级）：
-1. ~~按材质槽拆分 Body~~ **已完成**（§15，5 个独立对象，UV/权重/材质槽/Armature 全保留）；**仍缺**：把腿部皮肤贴图上的袜外观替换为真实过膝袜网格（需重绘腿纹理或加独立袜壳）。
-2. **制作/替换短靴到 R2a 成品**：V02 已在原始底模上完成短靴壳与 48 帧动作（§11），但尚未合并进带移植发型/不对称领结的 `jk-girl-edited.blend`；这是下一轮最明确的缺口。
-3. ~~加 12 帧行走动画~~ **已完成**（§16，12 帧 + 逐帧穿模）；下一步可用 V01/V02 的 48 帧动作或加髋部起伏/裙骨跟随。
+1. ~~按材质槽拆分 Body~~ **已完成**（§15）；~~过膝袜外观~~ 已用纹理遮罩延展完成（§19.3，**仍是纹理级**）；**仍缺**：独立过膝袜网格与袜–靴独立层穿模验收。
+2. ~~制作/替换短靴到 R2a 成品~~ **已完成**（§19.1 统一角色合入 V02 短靴；§21 并行分支额外验证课程饰带/扣件与 12 帧零新接触）；`boot-sole` 课程靴壳直接适配为负结果（§19.2），不重做 foot-last 算法。
+3. ~~加 12 帧行走动画~~ **已完成**（§16）；第三轮已用 CC0 Mesh2Motion 重定向为 34 帧 `Walk_M2M_Female_CC0`（§20），**仍缺**该 34 帧步态的逐帧自动穿模统计、脚底 IK 与裙/发物理。
 4. 创作验收：请用户按第 5 / 5.1 节给 1–5 档评分（MToon+EEVEE 图为准），决定是否保留猫耳/白蝴蝶结。
 
 ## 9. 后续：并非所有服装都能按材质拆出独立网格
@@ -404,8 +405,8 @@ blender -b VRoid-Character-V03.blend -t 4 --python-exit-code 1 \
 | 左侧加一束头发 | **未做** | 仅做刘海缩短（二选一任务项） |
 | 裙子加长 5 cm | **成功**（可逆 shape key `Hem_Lengthen_50mm`） | Part_Skirt z 0.7215–1.051 → 下摆最低 0.6715 m（−50.0 mm）；163 顶点移动，最大位移 50.0 mm；z_hem+20mm 以下全量、+80mm 以上 0，腰带不动；`skirt_before.png` vs `skirt_after.png` 可见裙摆变长 |
 | 参数化不对称蝴蝶结 | **成功**（新形态由参数重放生成） | 不用对称 bow 烘焙网格拉形；用 `courses/bow/variants/bow_asym.json`（同一参数化 RibbonSpec 骨架，左 4 段 280 mm 深缺口 / 右 2 段 60 mm 浅缺口）经 `engine/native_replay.py` 在 `--factory-startup` 重放 4 s 生成 `build/bow-asym-native/model.blend`（112 步）→ `run_r5_bow_transfer.py`：1,854 v / 1,846 全四边面、非流形/边界/退化 0、缩放 0.0438、替换 `Part_Tie`（删 214 面/215 顶点）→ `Part_Bow_Asym` 绑 `J_Bip_C_UpperChest`；左右半幅 z 高 100.7 vs 70.2 mm（差 30.5 mm，轮廓明显不对称）；rest/posed 跨对象交面 133/133 |
-| 短袜换过膝袜 | **失败/未做（资产缺口）** | 袜是 `Part_Body` 的皮肤贴图（腿 z 0.10–0.72 深色 UV 区域），`Part_Skirt` 只含裙（700 面，z 0.7215–1.051），没有可替换的袜几何；需重绘腿皮肤或另建独立过膝袜壳 |
-| 乐福鞋换短靴 | **未在 R2a 成品上做（上游已在原始底模上完成 V02）** | 本资产 `Part_Shoes` 540 面可独立替换；但把 §11 V02 短靴（1,480 v / 1,442 面/只）移植到带移植发型/不对称领结的 R2a 角色需重做足部接触与权重转移，本轮未做，不宣称完成 |
+| 短袜换过膝袜 | **第二轮未做；第三轮纹理级完成（§19.3）** | 原袜是 `Part_Body` 皮肤贴图；第三轮用 V01 纹理遮罩把 z 0.435–0.665 m 延展为过膝外观（248,066 texel），仍非独立袜几何 |
+| 乐福鞋换短靴 | **第三轮已完成（§19.1；并行分支 §21 追加硬件与审计）** | `build/round5/jk-girl-unified.blend` 合入 V02 短靴（1,480 v / 1,442 面/只），乐福鞋入排除集合；§21 在 round4 基线上额外合入课程饰带/扣件并逐帧精确验零新接触 |
 | 修改后播放行走 | **成功（简化 12 帧）** | 动作 `Walk_12f`：24 fps、scene 1–12、关键帧 1/4/7/10/13（13=1 闭环）；10 根骨（上/下腿、脚、上/下臂）绕世界 X 旋转；Workbench front/right 4 帧 ×2 视角 + MToon EEVEE right 4 帧（`renders/creative/walk_f0{1,4,7,10}_*.png`、`renders/creative/mtoon/walk_f0{1,4,7,10}_right.png`） |
 | 撤销一次修改 | **只能“值/键级可逆”** | 三个修改全部是可逆 shape key / 独立对象：刘海、裙长 key value 置 0 即恢复；蝴蝶结隐藏 `Part_Bow_Asym` 并恢复备份 `Part_Tie` 即可（原文件 `jk-girl-cc0.blend` 未被改）；无 Blender undo 栈快照步骤，不宣称“一键撤销任意编辑” |
 
@@ -486,7 +487,7 @@ python tests/test_vroid_expression_bindings.py
 | `Boot_L` / `Boot_R` | 各 1,480/1,442 | V02 短靴，3 材质（Leather/Sole/Cuff），无未加权、最大 3 影响、权重和误差 0，Armature 修改器 + parent=Armature |
 | `Face` | 2,054/3,158 | 56 个表情形态键（+Basis） |
 
-靴子静态 bbox 世界坐标：`Boot_L` x 0.00504–0.09395、y −0.13993–0.08176、z 0.00181–0.214 m；`Boot_R` x −0.09446–−0.00555、同 y/z。`J_Bip_L_Foot` 绕 X 25° 时 Boot_L 最大位移 60.23 mm（靴随骨骼运动）。统一文件 15,234,034 B（加发束/过膝袜后 18,071,308 B），重开可见网格 9 个、活动 Action `Walk_M2M_Female_CC0`，保存耗时 1.018 s（合并）/ 4.707 s（加发束与袜子）。
+靴子静态 bbox 世界坐标：`Boot_L` x 0.00504–0.09395、y −0.13993–0.08176、z 0.00181–0.214 m；`Boot_R` x −0.09446–−0.00555、同 y/z。`J_Bip_L_Foot` 绕 X 25° 时 Boot_L 最大位移 60.23 mm（靴随骨骼运动）。统一文件 15,234,034 B（加发束/过膝袜后 18,071,308 B），重开可见网格 9 个、活动 Action `Walk_M2M_Female_CC0`，保存耗时 1.018 s（合并）/ 4.707 s（加发束与袜子）。课程饰带/扣件在 V02 靴壳上的附加与逐帧精确穿模验证见 §21（round4 并行分支，尚未写入本统一文件）。
 
 ### 19.2 `boot-sole` 课程短靴向该角色的迁移（负结果，未采用）
 
@@ -541,3 +542,53 @@ blender -b build/round5/jk-girl-unified.blend --python-exit-code 1 -P workbench/
 - **发束制作**：Hair Cards 通常按 alpha 发片叠层、按厚块/细束/飞发分层；本资产 264 个发片壳解释了大量跨壳相交，新增发束用封闭椭圆截面更易验证权重与法线，后续可改成 alpha 卡片减少面数。
 - **动画重定向**：VRMA 适合 VRM humanoid 直接互换；FBX（Mixamo）需要 rest/轴向对齐与 IK 烘焙；本轮证明 world rest-delta 在 T-pose 同轴 humanoid 上无需 IK 控制即可 ~0.5 s 得到可看的 34 帧步行，但不能替代脚底着地 IK 与手指/表情层。
 
+
+
+## 21. R2a 短靴硬件与逐帧验证并行分支（V02 靴壳 + 课程饰带/扣件）
+
+§19.1 已把 V02 短靴合入统一角色；本节记录同一时段在 round4 编辑基线（`jk-girl-edited.blend` + `Walk_12f`，尚未改名/加袜/换 M2M 步态）上的独立并行分支：额外给 V02 靴壳装上课程饰带/扣件，并用精确三角谓词逐帧审计。输入 `build/round4/jk-girl-edited.blend`、`build/Character-V02.blend` 与 `build/boot-sole-native/model.blend` 的 `Boot_Buckle` 几何；脚本 `workbench/r-experiments/r2a_boots_transfer.py` 输出 `build/round4/jk-girl-edited-boots.blend`、`build/round4/r2a-boots.json`（5.35 s，Blender 5.2.5 LTS，无头 CPU）；MToon 8 视角用 `render_r2a_boots_mtoon.py`（79.37 s，含宿主 3×3 中值滤波）。本分支不覆盖 `jk-girl-edited.blend`，也不替代统一角色 `jk-girl-unified.blend`。
+
+与 §19.2 的边界：§19.2 证明的是直接迁移 `boot-sole` 的 **Upper/Sole/Heel 靴壳**会产生最少 133 对皮肤交面；本分支的靴壳始终是已验收的 V02 靴壳，只从 `boot-sole` 取 **扣件 `Boot_Buckle`** 的三角几何（缩放到 0.85 后拟合到靴壳外侧），饰带由 V02 靴壳外环截面生成。两者不矛盾。
+
+坐标与绑定：V02 面向 +Y，R2a 面向 −Y；给靴对象设 `matrix_world = Rz(180°)`，保留 V02 本地网格、UV、3 材质槽与权重，只把 Armature 修改器指向 R2a 99 骨 `Armature`。实测配准误差 0.00012 / 0.00005 mm（左/右），直接复用同名 `J_Bip_{L,R}_{Foot,ToeBase,LowerLeg}` 6 根骨。每只靴 1,480 v / 1,442 f、最大 3 影响、权重和误差 ≤3.1e-8；课程饰带每侧 160 v / 160 f，扣件每侧 56 v / 108 f，均由靴壳最近三角插值权重绑定。原 `Part_Shoes` 移入 `R2a_Original_Shoes_Excluded` 并排除视图层，原网格指纹不变，可逆恢复。
+
+**保留性验证（保存重开后逐项比较）**
+
+| 项目 | 结果 |
+| --- | --- |
+| 既有对象网格/权重/UV/形态键指纹 | `Part_Body / Part_Tops / Part_Skirt / Part_Bow_Asym / Hair001 / Face` 全部逐位相同；原乐福鞋指纹相同 |
+| 形态键 | `Face` 57 blocks（Basis + 56 表情）；`Hair001` `Bangs_Shorten_15pct`；`Part_Skirt` `Hem_Lengthen_50mm` |
+| 骨架与动作 | 99 骨名字不变；活动动作仍为 `Walk_12f`（range 1–13，scene 1–12，24 fps）；12 帧全骨姿态矩阵最大差 1.49e-6 |
+| 靴/饰带/扣件 | 6 个新对象均以 `Armature` 为父级并有 ARMATURE 修改器；靴材质仍为 `V02 Leather / V02 Sole / V02 Cuff` |
+
+**逐帧精确三角表面相交**（rest + `Walk_12f` 12 帧；BVH 候选 + `triangles_intersect` 精确谓词）
+
+| 检测项 | rest | 12 帧最大 | 判定 |
+| --- | ---: | ---: | --- |
+| 左/右靴 – `Part_Body` 皮肤 | 0 / 0 | 0 / 0 | 通过 |
+| 左/右靴 – `Part_Skirt` | 0 / 0 | 0 / 0 | 通过 |
+| 双靴互交 / 左、右靴非邻接自交 | 0 / 0、0 | 0 / 0、0 | 通过 |
+| 饰带 – 皮肤 / 裙 | 0 / 0 | 0 / 0 | 通过 |
+| 扣件 – 皮肤 / 裙 | 0 / 0 | 0 / 0 | 通过 |
+| 饰带 – 靴壳（有意贴合） | 619 | 683 | 硬件接触，非缺陷 |
+| 扣件 – 靴壳 / 饰带（有意贴合） | 18 / 72 | 18 / 72 | 硬件接触，非缺陷 |
+| 既有基线（皮肤–上衣 / 皮肤–裙 / 发–脸 / 蝴蝶结–皮肤） | 335 / 72 / 579 / 42 | 同左 | 未改变，不归因于短靴 |
+
+动作实测：双靴最大位移 488.58 / 531.32 mm，边长最大变化 4.11 / 4.22 mm，鞋底 160 条边比例 0.993–1.088（左）/0.921–1.009（右），p95 绝对变化 ≤6.75%。静止鞋底最低 z=1.81 mm；行走中最低 z=−3.20 mm，优于原乐福鞋同动作基线 −4.74 mm（不宣称地面接触求解）。
+
+![R2a 短靴与课程饰带/扣件：靴 4 视角、2 帧行走与全身（真实 Blender MToon + EEVEE 渲染）](media/evidence/r2-vroid/r2a-edited-boots.webp)
+
+[逐帧与指纹证据](media/evidence/r2-vroid/r2a-edited-boots.json)。复现：先按 §3 生成 `jk-girl-edited.blend` 与 `build/Character-V02.blend`，再运行：
+
+```bash
+/home/user/bin/blender -b -t 2 --factory-startup --python-exit-code 1 \
+  -P workbench/r-experiments/r2a_boots_transfer.py -- \
+  --base build/round4/jk-girl-edited.blend --boots build/Character-V02.blend \
+  --boot-course build/boot-sole-native/model.blend \
+  --out build/round4/jk-girl-edited-boots.blend --report build/round4/r2a-boots.json
+/home/user/bin/blender -b build/round4/jk-girl-edited-boots.blend \
+  -P workbench/r-experiments/render_r2a_boots_mtoon.py -- \
+  --out-dir build/round4/renders/boots/mtoon_raw --json build/round4/r2a-boots-mtoon.json
+```
+
+局限：仍是 round4 的 12 帧简化步态；**未对 round5 统一角色的 34 帧 `Walk_M2M_Female_CC0` 做逐帧穿模统计**，不能把本节零接触外推到 M2M 步态；袜筒仍是皮肤贴图；饰带/扣件与靴壳有意接触；未验证布料/发丝物理或动态鞋带。原始资产与生成 .blend 不入 Git 仓库。
