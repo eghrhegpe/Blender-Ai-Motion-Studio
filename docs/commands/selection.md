@@ -17,7 +17,7 @@
 | `PG` | 编辑 | `PG <轴> <米> <半径米>`；无（必填，位移非零、半径 > 0） | 比例编辑移动（Smooth 衰减，半径米）；先选顶点；O 开启，滚轮调半径 | — | skirt |
 | `PS` | 编辑 | `PS <倍率> <半径米>`；无（必填，> 0） | 比例编辑等比缩放（Smooth 衰减，半径米）；O 开启，滚轮调半径 | — | — |
 | `PIVOT` | 两用 | `PIVOT CURSOR\|MEDIAN`；默认 MEDIAN（中点） | 切换轴心点；CURSOR 以顶层 cursor（默认原点）为轴心，影响旋转与缩放 | — | dual-axis-lamp, fan-linked |
-| `SPIN` | 编辑 | `SPIN <角度°> <段数> <中心X> <中心Y> <中心Z> <轴X\|Y\|Z>`；角度 -360..360 且非零；段数 1..128；中心按物体局部坐标；只扫掠当前选中截面 | 调用 Blender 原生 Spin；Use Duplicates 与 Auto Merge 关闭，生成连续网格 | — | — |
+| `SPIN` | 编辑 | `SPIN <角度°> <段数> <中心X> <中心Y> <中心Z> <轴X\|Y\|Z>`；角度 -360..360 且非零；段数 1..128；中心按物体局部坐标；只扫掠当前选中截面 | 调用 Blender 原生 Spin；Use Duplicates 与 Auto Merge 关闭，生成连续网格 | — | tap |
 | `BEND` | 物体 | `BEND <轴> <角度>`；轴 X/Y/Z，角度 -360..360 且非零 | 追加简易变形（SIMPLE_DEFORM / BEND）修改器；可连续叠放 | — | tshirt-c, tshirt-d |
 | `TAB` | 物体 | `TAB`；— | 进入编辑模式；编辑命令必须夹在 TAB 与 EXIT 之间 | — | bow, skirt |
 | `EXIT` | 编辑 | `EXIT`；— | 退出编辑回到物体模式；课程结束时不能仍在编辑模式 | — | bow, skirt |

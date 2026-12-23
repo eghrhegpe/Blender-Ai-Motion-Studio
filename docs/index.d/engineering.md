@@ -7,6 +7,7 @@
 | 文档 | 状态 | 职责 |
 | --- | --- | --- |
 | [ARCHITECTURE.md](../ARCHITECTURE.md) | 当前事实源 | 引擎分层、模块边界、课程源与产物边界、引擎分层门禁读数 |
+| [NATIVE-OP-INTEGRATION-POINTS.md](../NATIVE-OP-INTEGRATION-POINTS.md) | 当前事实源 | Blender 原生操作接入点清单（SPIN 实测）：7 个引擎接入点、哪些可派生、何时才值得抽象 |
 | [CONVERGENCE-AUDIT-2026-12-22.md](../CONVERGENCE-AUDIT-2026-12-22.md) | 变更交接快照 | 引擎分层审计（runtime/tooling/test_only/research）与 worktree/分支只读盘点：工具、门禁测试、读数与未做事项 |
 | [DEPENDENCY-COOPERATION-AUDIT.md](../DEPENDENCY-COOPERATION-AUDIT.md) | 实验记录（2026-12-23） | 依赖协同与双轨分歧审计：真实 import/声明矩阵、几何独立裁判（Trimesh/SciPy/MeshLab）、Three.js 体积与 Chromium 探针、pytest 兼容性、MPFB2 能力核对与自研四问退出台账 |
 | [RENDER-PLAN.md](../RENDER-PLAN.md) | 当前手册 | RenderPlan 布局契约、阶段 A 三端布局事实普查、阶段 B 主视频/分享接入、阶段 C WebAdapter 布局契约与像素/盒模型等价证据、阶段 D 1:1 方形独立构图与自定义主题预览、黄金帧基线、优先级与复现命令 |

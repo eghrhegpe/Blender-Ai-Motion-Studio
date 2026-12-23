@@ -6,6 +6,7 @@
 
 | 文档 | 状态 | 职责 |
 | --- | --- | --- |
+| [CURVE-KNOWLEDGE.md](../CURVE-KNOWLEDGE.md) | 研究资料 | L5 飘带 / L6 二次元发束的空间曲线与自由曲面知识专项：原生 Curve 中心线+截面 profile、扭转/收尖/自交门禁与统一 JK 穿戴实测 |
 | [zero-rule-experiment.md](../zero-rule-experiment.md) | 当前事实源 | 零规则课程影子语义实验：chair / desk / nightstand 的盲测缺陷、合法变体误报、零声明覆盖率与 PCHIP 边界 |
 | [zero-rule-stress.md](../zero-rule-stress.md) | 当前事实源 | 零规则通用语义压力实验：几何/表示不变性、反事实连续变化与不确定性边界 |
 | [zero-rule-topology-stress.md](../zero-rule-topology-stress.md) | 当前事实源 | 零规则第三轮压力实验：实体关系（接触/浅穿透/深嵌入/间隙）、非凸壁厚与结构角色 |

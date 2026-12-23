@@ -18,40 +18,40 @@
 
 ## 语义 × 课程矩阵
 
-| 语义 | boot-sole | bow | cable-tray | chair | cup | desk | dual-axis-lamp | fan-linked | folding-stand | goblet | goblet_cavity | lamp | louver-array | louver-copy | mug | nightstand | paired-support | shelf | skirt | sock-loop | tshirt-b | tshirt-b2 | tshirt-c | tshirt-d | umbrella | umbrella-pleat | 课程数 |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
-| 尺寸包络 `envelope` | · | L | L | L | · | L | L | L | L | LCV | LV | LC | L | L | L | L | L | L | · | · | L | L | L | LC | L | L | 22 |
-| 中心定位 `placement` | · | L | L | L | · | L | L | L | L | L | L | L | L | L | L | L | L | L | · | · | L | L | L | L | L | L | 22 |
-| 镜像对称 `symmetry` | · | L | · | L | · | · | · | L | · | LC | L | LC | L | L | · | · | · | · | · | · | L | L | L | LC | L | L | 14 |
-| 轮廓比例 `profile` | · | L | · | · | · | · | · | · | · | JV | V | · | · | · | · | · | · | · | · | · | · | · | · | J | · | · | 4 |
-| 修改器栈 `modifier_stack` | · | · | L | L | · | · | · | · | · | LC | · | LC | L | · | L | · | L | · | · | L | · | · | · | C | L | L | 11 |
-| 射线截面 `ray_section` | · | · | L | · | · | L | · | · | · | LV | V | L | · | · | · | · | L | · | · | · | · | · | · | · | · | · | 6 |
-| 闭合与流形拓扑 `topology` | · | · | L | L | · | L | L | · | L | CV | V | LC | L | · | L | L | L | L | · | L | L | L | L | LJC | L | L | 20 |
-| 自相交 `self_intersection` | · | · | L | L | · | L | · | · | · | CV | V | C | L | · | L | · | L | · | · | L | L | · | · | C | L | L | 14 |
-| 开口环签名 `opening_loop` | · | · | · | · | · | · | · | · | · | JC | · | C | · | · | · | · | · | · | · | · | · | · | · | JC | · | · | 3 |
-| 焊缝密度 `seam` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | J | · | · | 1 |
-| 薄壳壁厚 `shell` | · | · | · | · | · | · | · | · | · | CV | V | C | · | · | · | · | · | · | · | · | · | · | · | JC | · | · | 4 |
-| 空腔容积 `cavity` | · | · | · | · | · | · | · | · | · | V | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 2 |
-| 控制笼与语义环 `control_cage` | · | · | · | · | · | · | · | · | · | V | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 2 |
-| 落地接触 `contact` | · | · | · | · | · | · | · | · | · | V | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 2 |
-| 装配表面关系 `assembly` | · | · | · | L | · | L | · | L | L | · | · | L | · | · | · | L | · | · | · | · | · | · | · | · | · | · | 6 |
-| 步骤选择意图 `selection` | S | S | S | · | S | · | · | · | · | S | S | · | · | · | S | · | · | · | S | S | S | S | S | S | S | S | 15 |
+| 语义 | boot-sole | bow | cable-tray | chair | cup | desk | dual-axis-lamp | fan-linked | folding-stand | goblet | goblet_cavity | lamp | louver-array | louver-copy | mug | nightstand | paired-support | shelf | skirt | sock-loop | tap | tshirt-b | tshirt-b2 | tshirt-c | tshirt-d | umbrella | umbrella-pleat | 课程数 |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
+| 尺寸包络 `envelope` | · | L | L | L | · | L | L | L | L | LCV | LV | LC | L | L | L | L | L | L | · | · | L | L | L | L | LC | L | L | 23 |
+| 中心定位 `placement` | · | L | L | L | · | L | L | L | L | L | L | L | L | L | L | L | L | L | · | · | L | L | L | L | L | L | L | 23 |
+| 镜像对称 `symmetry` | · | L | · | L | · | · | · | L | · | LC | L | LC | L | L | · | · | · | · | · | · | · | L | L | L | LC | L | L | 14 |
+| 轮廓比例 `profile` | · | L | · | · | · | · | · | · | · | JV | V | · | · | · | · | · | · | · | · | · | · | · | · | · | J | · | · | 4 |
+| 修改器栈 `modifier_stack` | · | · | L | L | · | · | · | · | · | LC | · | LC | L | · | L | · | L | · | · | L | L | · | · | · | C | L | L | 12 |
+| 射线截面 `ray_section` | · | · | L | · | · | L | · | · | · | LV | V | L | · | · | · | · | L | · | · | · | · | · | · | · | · | · | · | 6 |
+| 闭合与流形拓扑 `topology` | · | · | L | L | · | L | L | · | L | CV | V | LC | L | · | L | L | L | L | · | L | L | L | L | L | LJC | L | L | 21 |
+| 自相交 `self_intersection` | · | · | L | L | · | L | · | · | · | CV | V | C | L | · | L | · | L | · | · | L | L | L | · | · | C | L | L | 15 |
+| 开口环签名 `opening_loop` | · | · | · | · | · | · | · | · | · | JC | · | C | · | · | · | · | · | · | · | · | · | · | · | · | JC | · | · | 3 |
+| 焊缝密度 `seam` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | J | · | · | 1 |
+| 薄壳壁厚 `shell` | · | · | · | · | · | · | · | · | · | CV | V | C | · | · | · | · | · | · | · | · | · | · | · | · | JC | · | · | 4 |
+| 空腔容积 `cavity` | · | · | · | · | · | · | · | · | · | V | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 2 |
+| 控制笼与语义环 `control_cage` | · | · | · | · | · | · | · | · | · | V | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 2 |
+| 落地接触 `contact` | · | · | · | · | · | · | · | · | · | V | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 2 |
+| 装配表面关系 `assembly` | · | · | · | L | · | L | · | L | L | · | · | L | · | · | · | L | · | · | · | · | · | · | · | · | · | · | · | 6 |
+| 步骤选择意图 `selection` | S | S | S | · | S | · | · | · | · | S | S | · | · | · | S | · | · | · | S | S | S | S | S | S | S | S | S | 16 |
 
-共 26 门课程、16 类语义；跨课程共享（≥2 门课程出现同类语义，业务字段与阈值不一定相同）15 类，单课程语义 1 类，未覆盖 0 类。
+共 27 门课程、16 类语义；跨课程共享（≥2 门课程出现同类语义，业务字段与阈值不一定相同）15 类，单课程语义 1 类，未覆盖 0 类。
 
 ## 分层覆盖
 
 | 声明层 | 覆盖课程数 | 课程 |
 | --- | ---: | --- |
-| 章节 expect / relations `lesson` | 23 | bow、cable-tray、chair、desk、dual-axis-lamp、fan-linked、folding-stand、goblet、goblet_cavity、lamp、louver-array、louver-copy、mug、nightstand、paired-support、shelf、sock-loop、tshirt-b、tshirt-b2、tshirt-c、tshirt-d、umbrella、umbrella-pleat |
-| 步骤 expect `step` | 15 | boot-sole、bow、cable-tray、cup、goblet、goblet_cavity、mug、skirt、sock-loop、tshirt-b、tshirt-b2、tshirt-c、tshirt-d、umbrella、umbrella-pleat |
+| 章节 expect / relations `lesson` | 24 | bow、cable-tray、chair、desk、dual-axis-lamp、fan-linked、folding-stand、goblet、goblet_cavity、lamp、louver-array、louver-copy、mug、nightstand、paired-support、shelf、sock-loop、tap、tshirt-b、tshirt-b2、tshirt-c、tshirt-d、umbrella、umbrella-pleat |
+| 步骤 expect `step` | 16 | boot-sole、bow、cable-tray、cup、goblet、goblet_cavity、mug、skirt、sock-loop、tap、tshirt-b、tshirt-b2、tshirt-c、tshirt-d、umbrella、umbrella-pleat |
 | 判断卡探针 `judgment` | 2 | goblet、tshirt-d |
 | 结构契约 `structure` | 3 | goblet、lamp、tshirt-d |
 | 器皿契约 `vessel` | 2 | goblet、goblet_cavity |
 
 ## 共享与缺口
 
-- **跨课程共享**：`envelope`（22 门）、`placement`（22 门）、`symmetry`（14 门）、`profile`（4 门）、`modifier_stack`（11 门）、`ray_section`（6 门）、`topology`（20 门）、`self_intersection`（14 门）、`opening_loop`（3 门）、`shell`（4 门）、`cavity`（2 门）、`control_cage`（2 门）、`contact`（2 门）、`assembly`（6 门）、`selection`（15 门）。
+- **跨课程共享**：`envelope`（23 门）、`placement`（23 门）、`symmetry`（14 门）、`profile`（4 门）、`modifier_stack`（12 门）、`ray_section`（6 门）、`topology`（21 门）、`self_intersection`（15 门）、`opening_loop`（3 门）、`shell`（4 门）、`cavity`（2 门）、`control_cage`（2 门）、`contact`（2 门）、`assembly`（6 门）、`selection`（16 门）。
 - **单课程语义**：`seam`（仅 tshirt-d）。
 - **未覆盖**：无。
 - **没有任何章节级 `expect` 的课程**：boot-sole、cup、skirt。
@@ -81,6 +81,7 @@
 | shelf | 31 | 6 | 3 | 0 | 0 | 0 | 0 |
 | skirt | 85 | 9 | 0 | 1 | 0 | 0 | 0 |
 | sock-loop | 59 | 7 | 3 | 1 | 0 | 0 | 0 |
+| tap | 73 | 5 | 5 | 1 | 0 | 0 | 0 |
 | tshirt-b | 64 | 7 | 5 | 1 | 0 | 0 | 0 |
 | tshirt-b2 | 64 | 6 | 4 | 1 | 0 | 0 | 0 |
 | tshirt-c | 42 | 6 | 4 | 1 | 0 | 0 | 0 |

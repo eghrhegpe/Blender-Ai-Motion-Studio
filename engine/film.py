@@ -131,7 +131,7 @@ def _edit_rotation_surface(i,key):
  if not np.allclose(world,end[ids],atol=1e-6,rtol=1e-7):return None
  return ids
 
-NO_MORPH_OPS=('ARRAY','ADD','CYL','TOR','CIRC','CRAD','APPLY','PLANE','FILL','DELETE_FACE','BRIDGE','PIVOT','MODAPPLY')
+NO_MORPH_OPS=('ARRAY','ADD','CYL','TOR','CIRC','CRAD','APPLY','PLANE','FILL','DELETE_FACE','BRIDGE','PIVOT','MODAPPLY','SPIN')  # SPIN: one snapshot per step, no usable vertex correspondence; frame cache keys on snapshot index
 _GEO_CACHE=OrderedDict()
 _FIT_CACHE=OrderedDict()
 _GEO_CACHE_MAX=6

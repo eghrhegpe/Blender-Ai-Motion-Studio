@@ -36,6 +36,11 @@ def snapshot(i, q):
         return i + int(q >= 1.12)
     if op in ('I', 'E', 'BEVEL', 'PS', 'SOFT', 'TS', 'PG', 'CREASE', 'FILL', 'DELETE_FACE', 'BRIDGE') or (op == 'S' and S[i]['in_edit']):
         return i + int(q >= .48)
+    if op == 'SPIN':
+        # Blender captures one snapshot per step, so the sweep itself has no intermediate geometry:
+        # keep the starting profile on screen for the whole key sequence and commit the swept result
+        # at 85% (same threshold the primitives use), otherwise the view jumps to the finished tube at q=0.
+        return i + int(q >= .85)
     if op == 'ARRAY':
         return i + int(q >= 1.15)  # all fixed-count/offset controls have been set
     if op in ('APPLY', 'MIRROR', 'SOLIDIFY', 'ROUND', 'MODUP', 'ECREASE', 'VCREASE'):

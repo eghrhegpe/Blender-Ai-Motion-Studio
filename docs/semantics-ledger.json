@@ -30,6 +30,7 @@
         "nightstand",
         "paired-support",
         "shelf",
+        "tap",
         "tshirt-b",
         "tshirt-b2",
         "tshirt-c",
@@ -59,6 +60,7 @@
         "nightstand",
         "paired-support",
         "shelf",
+        "tap",
         "tshirt-b",
         "tshirt-b2",
         "tshirt-c",
@@ -112,6 +114,7 @@
         "mug",
         "paired-support",
         "sock-loop",
+        "tap",
         "tshirt-d",
         "umbrella",
         "umbrella-pleat"
@@ -149,6 +152,7 @@
         "paired-support",
         "shelf",
         "sock-loop",
+        "tap",
         "tshirt-b",
         "tshirt-b2",
         "tshirt-c",
@@ -172,6 +176,7 @@
         "mug",
         "paired-support",
         "sock-loop",
+        "tap",
         "tshirt-b",
         "tshirt-d",
         "umbrella",
@@ -261,6 +266,7 @@
         "mug",
         "skirt",
         "sock-loop",
+        "tap",
         "tshirt-b",
         "tshirt-b2",
         "tshirt-c",
@@ -1314,6 +1320,59 @@
       }
     },
     {
+      "id": "tap",
+      "title": "弯管式单柄水龙头",
+      "steps": 73,
+      "chapters": 5,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "modifier_stack": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ],
+        "self_intersection": [
+          "lesson"
+        ],
+        "selection": [
+          "step"
+        ]
+      },
+      "missing": [
+        "symmetry",
+        "profile",
+        "ray_section",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "assembly"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "modifier_stack",
+          "placement",
+          "self_intersection",
+          "topology"
+        ],
+        "step": [
+          "selection"
+        ],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
       "id": "tshirt-b",
       "title": "短袖 T 恤",
       "steps": 64,
@@ -1662,7 +1721,7 @@
     }
   ],
   "summary": {
-    "courses": 26,
+    "courses": 27,
     "semantics": 16,
     "shared_semantics": [
       "envelope",
@@ -1719,6 +1778,7 @@
         "paired-support",
         "shelf",
         "sock-loop",
+        "tap",
         "tshirt-b",
         "tshirt-b2",
         "tshirt-c",
@@ -1736,6 +1796,7 @@
         "mug",
         "skirt",
         "sock-loop",
+        "tap",
         "tshirt-b",
         "tshirt-b2",
         "tshirt-c",
@@ -1758,8 +1819,8 @@
       ]
     },
     "layer_coverage": {
-      "lesson": 23,
-      "step": 15,
+      "lesson": 24,
+      "step": 16,
       "judgment": 2,
       "structure": 3,
       "vessel": 2
