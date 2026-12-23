@@ -204,6 +204,13 @@
 - **F2 VRM 三预设**：仅 `Face_00_SKIN`（780 v）加 3 个可叠加形态键 `FacePreset_Oval` / `SharpV` / `RoundYouth`；KD 距离保护使非皮肤顶点位移 **0.000 mm**，原有 57 形态键、Joy/Surprised 坐标哈希、材质、贴图、拓扑全不变。下颌宽 119.95→111.31 / 100.75 / 128.82 mm；眼→下巴高 92.09→92.55 / 95.31 / 88.40 mm；3/4 视角初版 RoundYouth 因脸颊外扩过大与侧鬓交面出黑边，改为下颌+下脸缩短+前向体积后修正。
 - **F3**：跨拓扑形变迁移未实现，本轮验证了语义/量级可迁移、顶点数组不可直接复制；总 **42.032 s**、0 API、0 人工，导出 MPFB/VRM `.blend` 与 `.glb`。限制：只做脸形轮廓，不含鼻/眼/唇重设计；未做 VRM 往返；表情叠加未动画回放。报告：[FACE-SHAPING.md](FACE-SHAPING.md)。
 
+### 5.9 面部语义滑块与眼型控制（2026-12-23）
+
+- **独立滑块**：在 CC0 VRM `Face` 上加 7 个脸型键（JawWidth/ChinWidth/CheekOut/CheekForward/Height/TempleWidth/ChinForward）+ 4 个眼型键（EyeWidth/EyeHeight/EyeSpacing/EyeTilt），共 68 键（含原 57 + Basis）；预设改为键值组合，组合与上一轮直接公式最大差 **0.0 mm**。
+- **眼型**：眼复合体 778 v（EyeWhite/Eyeline/Eyelash/EyeIris/EyeHighlight/EyeExtra）+ 18 mm 欧氏衰减周围皮肤；BigRound / SharpCat / WideDroop 各移动 1,014 v，最大 6.94 / 7.63 / 6.21 mm；嘴唇、眉毛、远皮肤位移 0.000 mm；单眼包围盒宽高比 83.51/49.48 → 93.54/56.90（BigRound）、89.36/44.45（SharpCat）、81.01/55.22（WideDroop），内间距 21.02→14.74/15.86/27.69 mm。
+- **表情组合**：Before/SharpV/RoundYouth × Neutral/Joy 0.8/Surprised 0.8/Blink 1.0 共 12 张，无明显撕裂，当前幅度无需修正键。
+- **修正与回读**：`topology_unchanged` 改为顶点/面/边哈希；皮肤独占顶点（0 共享边界）；MPFB 保留 24 个预设键；GLB/VRM 回读 68 键全部新键+原表情存在；总 111.277 s。限制：眼衰减为欧氏距离非曲面 Dijkstra，眉毛未跟随，无动画/运行时绑定测试。报告：[FACE-SLIDERS.md](FACE-SLIDERS.md)。
+
 ## 6. 实验报告结构（e）
 
 以后每跑一条 R 路线（或 R 的下一阶段），报告一律按下面 8 节写，文件名 `docs/R-<路线>-<主题>.md` 并登记 `docs/index.d/evidence.md`：

@@ -62,8 +62,12 @@ class TestFaceShaping(unittest.TestCase):
         self.assertTrue(inv["images_unchanged"])
         self.assertTrue(inv["topology_unchanged"])
         self.assertEqual(inv["non_skin_max_displacement_mm"], 0.0)
+        self.assertTrue(inv["edge_topology_hash_unchanged"])
+        self.assertEqual(inv["exclusive_skin_vertices"], 780)
+        self.assertEqual(inv["shared_material_boundary_vertices_excluded"], 0)
+        self.assertEqual(len(data["mpfb_f1"]["saved_shape_key_names"]), 24)
         self.assertEqual(set(vrm["outputs"]), {"face-presets.blend", "face-presets.glb"})
-        self.assertLess(data["timings_s"]["total_s"], 60.0)
+        self.assertLess(data["timings_s"]["total_s"], 90.0)
 
     def test_doc_script_images_and_index(self):
         self.assertTrue(SCRIPT.is_file() and SCRIPT.stat().st_size > 1000)

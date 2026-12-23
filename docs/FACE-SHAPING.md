@@ -145,3 +145,12 @@ python3 scripts/doc_contract.py --check
 - MPFB 2 代码 GPLv3 + 核心资产 CC0 说明 — https://irendering.net/exploring-new-plugin-mpfb-2-for-rendering-in-blender/
 - Blender 形态键基础（Shape Keys，相对键/绝对值由 Blender 原生求值）— https://docs.blender.org/manual/en/latest/animation/shape_keys/shape_keys_and_basics.html
 - 上一轮发束与亮度改色记录（含 VRoid/MakeHuman 背景）— `docs/HAIR-STRAND-STYLING.md`、`docs/VRM-TEMPLATE-ECOSYSTEM.md`
+
+## 7. 后续修正（2026-12-23）
+
+源码审核后已修正并重跑（详见 [FACE-SLIDERS.md](FACE-SLIDERS.md) §4）：
+
+- `topology_unchanged` 从恒真的面数自比较改为顶点数+面数+边连接哈希三重比较（`edge_topology_hash_unchanged=true`）；
+- 可编辑皮肤顶点改为仅隶属 `Face_00_SKIN` 的独占顶点，材质共享边界顶点排除并计数（本资产 780 独占 / 0 共享边界）；
+- MPFB 预设 target 键保留到保存之后，`mpfb-face-presets.blend` 含全部 24 个预设键（保存前 value 归零）；
+- 修正后几何读数不变：下颌宽 111.31 / 100.75 / 128.82 mm，最大位移 5.11 / 11.00 / 9.30 mm；重跑总耗时 59.1 s。

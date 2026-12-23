@@ -214,35 +214,43 @@ def run_mpfb_part(workdir: Path, evidence_dir: Path, t_start: float, timings: di
     timings["mpfb_render_before_s"] = round(time.perf_counter() - t0, 3)
     mpfb_presets = {}
     preset_paths = {"Before": base_paths}
+    all_preset_keys = {}
     for pname, specs in MPFB_PRESETS.items():
-        keys = []
+        all_preset_keys[pname] = []
         for rel, w in specs:
-            k = TargetService.load_target(human, str(MPFB_TARGETS / f"{rel}.target.gz"), weight=w,
+            k = TargetService.load_target(human, str(MPFB_TARGETS / f"{rel}.target.gz"), weight=0.0,
                                           name=f"preset_{pname}_{rel.replace('/', '_')}")
-            keys.append(k)
+            all_preset_keys[pname].append((k, w))
+    for pname, specs in MPFB_PRESETS.items():
+        for other, entries in all_preset_keys.items():
+            for k, w in entries:
+                k.value = w if other == pname else 0.0
         bpy.context.view_layer.update()
         t0 = time.perf_counter()
         paths = render_face_views(cam, workdir / "renders-mpfb", f"mpfb_{pname}", 1.55, 0.43)
         timings[f"mpfb_render_{pname}_s"] = round(time.perf_counter() - t0, 3)
         preset_paths[pname] = paths
         arr_local = base_local.copy()
-        for k in keys:
+        for k, w in all_preset_keys[pname]:
             karr = np.array([tuple(d.co) for d in k.data], dtype=np.float64)
             arr_local += float(k.value) * (karr - base_local)
         d = np.linalg.norm(arr_local - base_local, axis=1)
-        arr = arr_local
         moved = d > 1e-7
         mpfb_presets[pname] = {
             "targets": [{"target": rel, "weight": w} for rel, w in specs],
+            "saved_shape_keys": [k.name for k, _ in all_preset_keys[pname]],
             "moved_vertices": int(moved.sum()),
             "max_displacement_mm": round(float(d.max() * 1000.0), 2),
             "mean_displacement_moved_mm": round(float(d[moved].mean() * 1000.0), 2) if moved.any() else 0.0,
-            "bbox_min_m": arr.min(0).round(4).tolist(),
-            "bbox_max_m": arr.max(0).round(4).tolist(),
+            "bbox_min_m": arr_local.min(0).round(4).tolist(),
+            "bbox_max_m": arr_local.max(0).round(4).tolist(),
         }
-        for k in keys:
-            human.shape_key_remove(k)
-        bpy.context.view_layer.update()
+    for entries in all_preset_keys.values():
+        for k, _ in entries:
+            k.value = 0.0
+    bpy.context.view_layer.update()
+    # snapshot keys present in the saved MPFB asset
+    mpfb_saved_shape_keys = [k.name for k in human.data.shape_keys.key_blocks]
 
     sheet = evidence_dir / "mpfb-face-targets-presets.png"
     compose_face_sheet(
@@ -262,6 +270,7 @@ def run_mpfb_part(workdir: Path, evidence_dir: Path, t_start: float, timings: di
         "primitive_targets": prim,
         "presets": mpfb_presets,
         "contact_sheet": str(sheet),
+        "saved_shape_key_names": mpfb_saved_shape_keys,
         "outputs": {p.name: {"bytes": p.stat().st_size, "sha256": sha256(p)} for p in (blend, glb)},
         "license": "MPFB code GPL-3.0-or-later; core targets/assets CC0 (LICENSE.ASSETS.md)",
     }
@@ -286,10 +295,18 @@ def face_landmarks(face):
     assert iris_slots and mouth_slots and skin_slots
     iris = W[slot_vertex_ids(me, iris_slots[0])]
     mouth = W[slot_vertex_ids(me, mouth_slots[0])]
-    skin_ids = slot_vertex_ids(me, skin_slots[0])
+    # Exclusive skin vertices: a vertex touching any non-skin polygon is NOT editable.
+    v2slots = [set() for _ in range(len(me.vertices))]
+    for poly in me.polygons:
+        for vi in poly.vertices:
+            v2slots[vi].add(poly.material_index)
+    skin_slot = skin_slots[0]
+    skin_ids = [vi for vi, slots in enumerate(v2slots) if slots == {skin_slot}]
+    shared_boundary_ids = [vi for vi, slots in enumerate(v2slots) if skin_slot in slots and len(slots) > 1]
     skin = W[skin_ids]
     eye_c = iris.mean(0); mouth_c = mouth.mean(0)
     return {"W": W, "skin_ids": skin_ids, "skin_slots": skin_slots,
+            "shared_boundary_ids": shared_boundary_ids,
             "eye_center": eye_c, "mouth_center": mouth_c,
             "chin_z": float(skin[:, 2].min()), "skin_bbox": [skin.min(0), skin.max(0)]}
 
@@ -374,6 +391,8 @@ def run_vrm_part(a, workdir: Path, evidence_dir: Path, t_start: float, timings: 
     orig_materials = vrm_material_slots(face)
     orig_image_names = sorted(i.name for i in bpy.data.images)
     orig_keys = [k.name for k in me.shape_keys.key_blocks] if me.shape_keys else ["Basis"]
+    orig_vcount, orig_pcount = len(me.vertices), len(me.polygons)
+    orig_edge_hash = hashlib.sha256(np.array([tuple(e.vertices) for e in me.edges], dtype=np.int32).tobytes()).hexdigest()
     orig_expr_snapshot = {}
     if me.shape_keys:
         for k in me.shape_keys.key_blocks:
@@ -447,7 +466,11 @@ def run_vrm_part(a, workdir: Path, evidence_dir: Path, t_start: float, timings: 
         "materials_unchanged": vrm_material_slots(face) == orig_materials,
         "images_unchanged": sorted(i.name for i in bpy.data.images) == orig_image_names,
         "non_skin_max_displacement_mm": max(p["max_displacement_non_skin_mm"] for p in presets.values()),
-        "topology_unchanged": len(me.vertices) == len(W0) and len(me.polygons) == len(me.polygons),
+        "topology_unchanged": (len(me.vertices) == orig_vcount and len(me.polygons) == orig_pcount
+                               and hashlib.sha256(np.array([tuple(e.vertices) for e in me.edges], dtype=np.int32).tobytes()).hexdigest() == orig_edge_hash),
+        "edge_topology_hash_unchanged": hashlib.sha256(np.array([tuple(e.vertices) for e in me.edges], dtype=np.int32).tobytes()).hexdigest() == orig_edge_hash,
+        "shared_material_boundary_vertices_excluded": len(lm["shared_boundary_ids"]),
+        "exclusive_skin_vertices": len(masks["skin_ids"]),
     }
 
     # render pixel deltas
@@ -466,7 +489,7 @@ def run_vrm_part(a, workdir: Path, evidence_dir: Path, t_start: float, timings: 
     return {
         "landmarks_world_m": {"eye_center": lm["eye_center"].round(4).tolist(), "mouth_center": lm["mouth_center"].round(4).tolist(),
                               "chin_z": round(lm["chin_z"], 4), "eye_z": round(eye_z, 4)},
-        "mask_stats": {"skin_vertices": len(masks["skin_ids"]), "protected_weight_lt_0_1": int((masks["protect"] < 0.1).sum()),
+        "mask_stats": {"exclusive_skin_vertices": len(masks["skin_ids"]), "shared_material_boundary_vertices_excluded": len(lm["shared_boundary_ids"]), "protected_weight_lt_0_1": int((masks["protect"] < 0.1).sum()),
                        "front_skin_weight_gt_0_5": int((masks["base_w"] > 0.5).sum())},
         "base_metrics": base_metrics,
         "presets": presets,
