@@ -198,6 +198,12 @@
 - **行走视频**：逐帧最低靴底 z 由均值 23.4 mm（峰值 54.3 mm）贴地归零，地面网格以 0.995 m/s 后移，接触段残余滑步 R 6.2 / L 10.4 mm；33 帧 24 fps 固定侧视+斜视 mp4/gif（`renders/walk_side.mp4`、`walk_oblique.mp4`、`walk_side_by_side.mp4`、`walk_side.gif`）；手指无关节动画、无脚底 IK/裙发物理。
 - **成本**：润色 4.8 s，静态 6 视角 59 s/组，行走两视角 ≈168 s/组；0 API/0 人工。来源（VRoid 发束 guide、鞋靴分片/沿条工艺、CC0 许可页）与复现命令见 [R2A-VRM-IMPORT.md](R2A-VRM-IMPORT.md) §22。
 
+### 5.8 脸型研究：MPFB 形态资产实跑 + VRM 三脸型预设（2026-12-23）
+
+- **F1 MPFB 实跑**：19,158 v / 18,486 四边面人体上加载 15 个 CC0 target；`head-oval` 2,143v/15.87mm、`head-diamond` 645v/22.42mm、`l-cheek-volume-incr` 210v/9.46mm、`chin-width-decr` 142v/5.11mm、`chin-prominent-incr` 116v/11.9mm。三套预设 Oval/SharpV/RoundYouth 分别移动 2,381 / 834 / 2,283 v，直观可见头脸轮廓差异。
+- **F2 VRM 三预设**：仅 `Face_00_SKIN`（780 v）加 3 个可叠加形态键 `FacePreset_Oval` / `SharpV` / `RoundYouth`；KD 距离保护使非皮肤顶点位移 **0.000 mm**，原有 57 形态键、Joy/Surprised 坐标哈希、材质、贴图、拓扑全不变。下颌宽 119.95→111.31 / 100.75 / 128.82 mm；眼→下巴高 92.09→92.55 / 95.31 / 88.40 mm；3/4 视角初版 RoundYouth 因脸颊外扩过大与侧鬓交面出黑边，改为下颌+下脸缩短+前向体积后修正。
+- **F3**：跨拓扑形变迁移未实现，本轮验证了语义/量级可迁移、顶点数组不可直接复制；总 **42.032 s**、0 API、0 人工，导出 MPFB/VRM `.blend` 与 `.glb`。限制：只做脸形轮廓，不含鼻/眼/唇重设计；未做 VRM 往返；表情叠加未动画回放。报告：[FACE-SHAPING.md](FACE-SHAPING.md)。
+
 ## 6. 实验报告结构（e）
 
 以后每跑一条 R 路线（或 R 的下一阶段），报告一律按下面 8 节写，文件名 `docs/R-<路线>-<主题>.md` 并登记 `docs/index.d/evidence.md`：

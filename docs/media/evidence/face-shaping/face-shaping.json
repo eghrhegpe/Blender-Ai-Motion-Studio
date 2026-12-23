@@ -1,0 +1,579 @@
+{
+  "schema": "face-shaping/v1",
+  "generated_at_utc": "2026-12-23T10:00:42Z",
+  "route": "L1-L3-face-shaping",
+  "source": {
+    "vrm_blend": "build/round4/jk-girl-cc0.blend",
+    "sha256": "706863690eb8ee7cddce39dc3195bbcb011e97f3f2692241d76b52737ccbd2a1"
+  },
+  "mpfb_f1": {
+    "human_vertices": 19158,
+    "human_faces": 18486,
+    "base_bbox_m": [
+      [
+        -0.4973,
+        -0.3256,
+        -0.0271
+      ],
+      [
+        0.4973,
+        0.1103,
+        1.6674
+      ]
+    ],
+    "primitive_targets": {
+      "head/head-oval": {
+        "moved_vertices": 2143,
+        "max_displacement_mm": 15.87,
+        "mean_displacement_moved_mm": 6.52,
+        "moved_bbox_delta_mm_min": [
+          318.63,
+          167.66,
+          1311.41
+        ],
+        "moved_bbox_delta_mm_max": [
+          -367.27,
+          -53.28,
+          0.0
+        ]
+      },
+      "head/head-round": {
+        "moved_vertices": 1974,
+        "max_displacement_mm": 12.3,
+        "mean_displacement_moved_mm": 6.11,
+        "moved_bbox_delta_mm_min": [
+          318.63,
+          165.86,
+          1311.41
+        ],
+        "moved_bbox_delta_mm_max": [
+          -387.14,
+          -56.41,
+          -0.54
+        ]
+      },
+      "head/head-diamond": {
+        "moved_vertices": 645,
+        "max_displacement_mm": 22.42,
+        "mean_displacement_moved_mm": 4.17,
+        "moved_bbox_delta_mm_min": [
+          406.67,
+          179.2,
+          1466.4
+        ],
+        "moved_bbox_delta_mm_max": [
+          -406.67,
+          -64.47,
+          0.0
+        ]
+      },
+      "head/head-square": {
+        "moved_vertices": 648,
+        "max_displacement_mm": 11.03,
+        "mean_displacement_moved_mm": 3.28,
+        "moved_bbox_delta_mm_min": [
+          418.74,
+          165.86,
+          1458.85
+        ],
+        "moved_bbox_delta_mm_max": [
+          -418.74,
+          -75.12,
+          0.0
+        ]
+      },
+      "cheek/l-cheek-volume-incr": {
+        "moved_vertices": 210,
+        "max_displacement_mm": 9.46,
+        "mean_displacement_moved_mm": 1.96,
+        "moved_bbox_delta_mm_min": [
+          512.41,
+          174.92,
+          1478.3
+        ],
+        "moved_bbox_delta_mm_max": [
+          -427.88,
+          -180.01,
+          -128.71
+        ]
+      },
+      "cheek/l-cheek-volume-decr": {
+        "moved_vertices": 152,
+        "max_displacement_mm": 6.92,
+        "mean_displacement_moved_mm": 1.31,
+        "moved_bbox_delta_mm_min": [
+          518.53,
+          177.93,
+          1476.48
+        ],
+        "moved_bbox_delta_mm_max": [
+          -429.36,
+          -192.95,
+          -141.52
+        ]
+      },
+      "cheek/l-cheek-bones-incr": {
+        "moved_vertices": 59,
+        "max_displacement_mm": 8.1,
+        "mean_displacement_moved_mm": 2.53,
+        "moved_bbox_delta_mm_min": [
+          541.28,
+          190.92,
+          1517.29
+        ],
+        "moved_bbox_delta_mm_max": [
+          -429.36,
+          -194.87,
+          -121.47
+        ]
+      },
+      "chin/chin-width-incr": {
+        "moved_vertices": 198,
+        "max_displacement_mm": 11.9,
+        "mean_displacement_moved_mm": 3.42,
+        "moved_bbox_delta_mm_min": [
+          447.48,
+          176.18,
+          1461.63
+        ],
+        "moved_bbox_delta_mm_max": [
+          -447.48,
+          -215.33,
+          -189.23
+        ]
+      },
+      "chin/chin-width-decr": {
+        "moved_vertices": 142,
+        "max_displacement_mm": 5.11,
+        "mean_displacement_moved_mm": 1.7,
+        "moved_bbox_delta_mm_min": [
+          451.7,
+          175.74,
+          838.01
+        ],
+        "moved_bbox_delta_mm_max": [
+          -451.7,
+          -220.35,
+          -191.98
+        ]
+      },
+      "chin/chin-height-incr": {
+        "moved_vertices": 555,
+        "max_displacement_mm": 20.5,
+        "mean_displacement_moved_mm": 14.47,
+        "moved_bbox_delta_mm_min": [
+          436.6,
+          175.32,
+          1407.98
+        ],
+        "moved_bbox_delta_mm_max": [
+          -436.6,
+          -110.22,
+          -172.51
+        ]
+      },
+      "chin/chin-height-decr": {
+        "moved_vertices": 265,
+        "max_displacement_mm": 9.9,
+        "mean_displacement_moved_mm": 5.48,
+        "moved_bbox_delta_mm_min": [
+          437.51,
+          169.99,
+          1460.23
+        ],
+        "moved_bbox_delta_mm_max": [
+          -437.51,
+          -180.97,
+          -177.26
+        ]
+      },
+      "chin/chin-prominent-incr": {
+        "moved_vertices": 116,
+        "max_displacement_mm": 11.9,
+        "mean_displacement_moved_mm": 6.93,
+        "moved_bbox_delta_mm_min": [
+          465.48,
+          175.32,
+          1460.23
+        ],
+        "moved_bbox_delta_mm_max": [
+          -465.48,
+          -229.05,
+          -197.25
+        ]
+      },
+      "chin/chin-prominent-decr": {
+        "moved_vertices": 188,
+        "max_displacement_mm": 9.1,
+        "mean_displacement_moved_mm": 4.56,
+        "moved_bbox_delta_mm_min": [
+          452.81,
+          174.03,
+          1460.23
+        ],
+        "moved_bbox_delta_mm_max": [
+          -452.81,
+          -212.73,
+          -195.28
+        ]
+      },
+      "forehead/forehead-temple-incr": {
+        "moved_vertices": 334,
+        "max_displacement_mm": 6.5,
+        "mean_displacement_moved_mm": 1.61,
+        "moved_bbox_delta_mm_min": [
+          318.63,
+          180.87,
+          1311.41
+        ],
+        "moved_bbox_delta_mm_max": [
+          -393.8,
+          -113.84,
+          -53.42
+        ]
+      },
+      "forehead/forehead-temple-decr": {
+        "moved_vertices": 90,
+        "max_displacement_mm": 8.1,
+        "mean_displacement_moved_mm": 2.59,
+        "moved_bbox_delta_mm_min": [
+          423.33,
+          204.31,
+          1573.08
+        ],
+        "moved_bbox_delta_mm_max": [
+          -423.33,
+          -173.03,
+          -66.62
+        ]
+      }
+    },
+    "presets": {
+      "Oval": {
+        "targets": [
+          {
+            "target": "head/head-oval",
+            "weight": 1.0
+          },
+          {
+            "target": "chin/chin-width-decr",
+            "weight": 0.5
+          },
+          {
+            "target": "cheek/l-cheek-volume-incr",
+            "weight": 0.3
+          },
+          {
+            "target": "cheek/r-cheek-volume-incr",
+            "weight": 0.3
+          }
+        ],
+        "moved_vertices": 2381,
+        "max_displacement_mm": 15.87,
+        "mean_displacement_moved_mm": 5.99,
+        "bbox_min_m": [
+          -0.4973,
+          -0.3256,
+          -0.0271
+        ],
+        "bbox_max_m": [
+          0.4973,
+          0.1103,
+          1.6832
+        ]
+      },
+      "SharpV": {
+        "targets": [
+          {
+            "target": "head/head-diamond",
+            "weight": 1.0
+          },
+          {
+            "target": "chin/chin-width-decr",
+            "weight": 1.0
+          },
+          {
+            "target": "cheek/l-cheek-bones-incr",
+            "weight": 0.6
+          },
+          {
+            "target": "cheek/r-cheek-bones-incr",
+            "weight": 0.6
+          },
+          {
+            "target": "chin/chin-prominent-incr",
+            "weight": 0.4
+          }
+        ],
+        "moved_vertices": 834,
+        "max_displacement_mm": 22.42,
+        "mean_displacement_moved_mm": 3.95,
+        "bbox_min_m": [
+          -0.4973,
+          -0.3256,
+          -0.0271
+        ],
+        "bbox_max_m": [
+          0.4973,
+          0.1103,
+          1.6717
+        ]
+      },
+      "RoundYouth": {
+        "targets": [
+          {
+            "target": "head/head-round",
+            "weight": 1.0
+          },
+          {
+            "target": "cheek/l-cheek-volume-incr",
+            "weight": 0.8
+          },
+          {
+            "target": "cheek/r-cheek-volume-incr",
+            "weight": 0.8
+          },
+          {
+            "target": "chin/chin-height-decr",
+            "weight": 0.5
+          }
+        ],
+        "moved_vertices": 2283,
+        "max_displacement_mm": 12.3,
+        "mean_displacement_moved_mm": 5.79,
+        "bbox_min_m": [
+          -0.4973,
+          -0.3256,
+          -0.0271
+        ],
+        "bbox_max_m": [
+          0.4973,
+          0.1103,
+          1.6674
+        ]
+      }
+    },
+    "contact_sheet": "docs/media/evidence/face-shaping/mpfb-face-targets-presets.png",
+    "outputs": {
+      "mpfb-face-presets.blend": {
+        "bytes": 1828218,
+        "sha256": "7d01281cf4659b606701871eed0cfaefa226f69755b6c90f33f81dce40da4b70"
+      },
+      "mpfb-face-presets.glb": {
+        "bytes": 5132548,
+        "sha256": "c4ab9f987427e37bdfe4dd8cf3c5a3aef25b387a364a6fa4ead81aad1b9faab1"
+      }
+    },
+    "license": "MPFB code GPL-3.0-or-later; core targets/assets CC0 (LICENSE.ASSETS.md)"
+  },
+  "vrm_f2": {
+    "landmarks_world_m": {
+      "eye_center": [
+        -0.0003,
+        -0.0722,
+        1.4465
+      ],
+      "mouth_center": [
+        -0.0003,
+        -0.073,
+        1.3896
+      ],
+      "chin_z": 1.3544,
+      "eye_z": 1.4465
+    },
+    "mask_stats": {
+      "skin_vertices": 780,
+      "protected_weight_lt_0_1": 214,
+      "front_skin_weight_gt_0_5": 255
+    },
+    "base_metrics": {
+      "skin_bbox_m": [
+        [
+          -0.1085,
+          -0.1066,
+          1.3544
+        ],
+        [
+          0.108,
+          0.0412,
+          1.5865
+        ]
+      ],
+      "face_height_eye_to_chin_mm": 92.09,
+      "upper_cheek_width_mm": 149.83,
+      "jaw_width_mm": 119.95,
+      "lower_chin_width_mm": 72.95
+    },
+    "presets": {
+      "Oval": {
+        "shape_key": "FacePreset_Oval",
+        "params": {
+          "jaw_scale": -0.1,
+          "chin_scale": -0.065,
+          "cheek_out_m": 0.004,
+          "cheek_forward_m": 0.004,
+          "height_delta": 0.005,
+          "temple_scale": -0.012,
+          "chin_forward_m": 0.001
+        },
+        "moved_vertices": 367,
+        "max_displacement_mm": 5.11,
+        "max_displacement_non_skin_mm": 0.0,
+        "max_displacement_near_features_mm": 0.0139,
+        "metrics": {
+          "skin_bbox_m": [
+            [
+              -0.1085,
+              -0.1067,
+              1.3539
+            ],
+            [
+              0.108,
+              0.0412,
+              1.5865
+            ]
+          ],
+          "face_height_eye_to_chin_mm": 92.55,
+          "upper_cheek_width_mm": 143.6,
+          "jaw_width_mm": 111.31,
+          "lower_chin_width_mm": 68.82
+        }
+      },
+      "SharpV": {
+        "shape_key": "FacePreset_SharpV",
+        "params": {
+          "jaw_scale": -0.16,
+          "chin_scale": -0.12,
+          "cheek_out_m": 0.0,
+          "cheek_forward_m": 0.001,
+          "height_delta": 0.035,
+          "temple_scale": -0.015,
+          "chin_forward_m": 0.004
+        },
+        "moved_vertices": 361,
+        "max_displacement_mm": 11.0,
+        "max_displacement_non_skin_mm": 0.0,
+        "max_displacement_near_features_mm": 0.0203,
+        "metrics": {
+          "skin_bbox_m": [
+            [
+              -0.1085,
+              -0.1066,
+              1.3512
+            ],
+            [
+              0.108,
+              0.0412,
+              1.5865
+            ]
+          ],
+          "face_height_eye_to_chin_mm": 95.31,
+          "upper_cheek_width_mm": 134.93,
+          "jaw_width_mm": 100.75,
+          "lower_chin_width_mm": 65.11
+        }
+      },
+      "RoundYouth": {
+        "shape_key": "FacePreset_RoundYouth",
+        "params": {
+          "jaw_scale": 0.06,
+          "chin_scale": 0.03,
+          "cheek_out_m": 0.002,
+          "cheek_forward_m": 0.008,
+          "height_delta": -0.04,
+          "temple_scale": 0.006,
+          "chin_forward_m": -0.002
+        },
+        "moved_vertices": 369,
+        "max_displacement_mm": 9.3,
+        "max_displacement_non_skin_mm": 0.0,
+        "max_displacement_near_features_mm": 0.0312,
+        "metrics": {
+          "skin_bbox_m": [
+            [
+              -0.1085,
+              -0.1068,
+              1.3581
+            ],
+            [
+              0.108,
+              0.0412,
+              1.5865
+            ]
+          ],
+          "face_height_eye_to_chin_mm": 88.4,
+          "upper_cheek_width_mm": 156.96,
+          "jaw_width_mm": 128.82,
+          "lower_chin_width_mm": 76.12
+        }
+      }
+    },
+    "invariants": {
+      "orig_shape_key_count_including_basis": 57,
+      "new_shape_key_count_including_basis": 60,
+      "orig_keys_preserved": true,
+      "existing_expression_keys_intact": {
+        "Basis": true,
+        "Face.M_F00_000_00_Fcl_ALL_Joy": true,
+        "Face.M_F00_000_00_Fcl_ALL_Surprised": true
+      },
+      "materials_unchanged": true,
+      "images_unchanged": true,
+      "non_skin_max_displacement_mm": 0.0,
+      "topology_unchanged": true
+    },
+    "render_deltas": {
+      "Oval": {
+        "front_changed_px_gt_0_004": 2426,
+        "front_mean_abs_diff": 0.00082
+      },
+      "SharpV": {
+        "front_changed_px_gt_0_004": 7739,
+        "front_mean_abs_diff": 0.00149
+      },
+      "RoundYouth": {
+        "front_changed_px_gt_0_004": 6470,
+        "front_mean_abs_diff": 0.00109
+      }
+    },
+    "contact_sheet": "docs/media/evidence/face-shaping/face-shaping-before-presets.png",
+    "outputs": {
+      "face-presets.blend": {
+        "bytes": 15685713,
+        "sha256": "b8e4e302d9fc04a0720672f1b359e8f69d384becef756f782ff4d1333d3f039e"
+      },
+      "face-presets.glb": {
+        "bytes": 13425884,
+        "sha256": "b6a36938686966d99588262e059b9f7b2a83f407cd09dc72876a82c529d51b88"
+      }
+    }
+  },
+  "timings_s": {
+    "mpfb_create_human_s": 0.497,
+    "mpfb_render_before_s": 3.778,
+    "mpfb_render_Oval_s": 3.63,
+    "mpfb_render_SharpV_s": 3.504,
+    "mpfb_render_RoundYouth_s": 3.6,
+    "vrm_render_before_s": 5.579,
+    "vrm_render_Oval_s": 5.045,
+    "vrm_render_SharpV_s": 4.976,
+    "vrm_render_RoundYouth_s": 4.963,
+    "vrm_save_blend_s": 0.298,
+    "vrm_export_glb_s": 1.62,
+    "total_s": 42.032
+  },
+  "tool": {
+    "blender": "5.2.5 LTS",
+    "mpfb": "2.0.18",
+    "vrm_addon": "4.10.7",
+    "api_cost_usd": 0.0,
+    "man_interventions": 0
+  },
+  "limitations": [
+    "F1 MPFB targets are MakeHuman's own topology and cannot be copied as vertex deltas to VRM (different topology/art proportions); they are used as semantic knowledge + numeric reference.",
+    "F2 edits only Face skin vertices; eyes, eyelids, lashes, brows, lips, mouth, EyeIris/Highlight/EyeExtra and all 57 existing expression morphs are frozen (edge-adjacent skin fades via proportional mask).",
+    "F2 presets are not wired to VRoid facial sliders and no new face-generation model; they are 3 additive Blender shape keys on this CC0 template.",
+    "Metrics are rest-pose geometric proxies in m; no expression blend test, no head-turn/wind, no VRM round-trip reimport in this run.",
+    "MPFB renders are clay untextured; they show target effects on MakeHuman topology, not final anime art quality."
+  ]
+}
