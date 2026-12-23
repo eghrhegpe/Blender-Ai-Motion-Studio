@@ -1,0 +1,2314 @@
+{
+  "schema": "v05-vroid-knee-rebalance/v1",
+  "source_sha": "138498284b142dfea67b9e888fa49bb6c521082f0ba7ba8b5b8893a330127781",
+  "blender": "4.3.2",
+  "frames": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21,
+    25,
+    29,
+    33,
+    37,
+    41,
+    45,
+    48
+  ],
+  "variants": {
+    "baseline": {
+      "field_anchors_m": [
+        0.10294502973556519,
+        0.5175882875919342,
+        0.8697782754898071
+      ],
+      "requested_knee_shift_mm": 0.0,
+      "edited_vertices": {
+        "Body": 0,
+        "Face": 0,
+        "Skirt": 0,
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "V03 Belt L": 0,
+        "V03 Belt R": 0,
+        "V03 Bow \u00b7 \u675f\u5e26": 0,
+        "V03 Bow \u00b7 \u8774\u8776\u7ed3": 0,
+        "V03 Bow \u00b7 \u98d8\u5e26": 0,
+        "V03 Buckle L": 0,
+        "V03 Buckle R": 0,
+        "V03 Layered Hair": 0
+      },
+      "mesh_contracts_identical": true,
+      "moved_pivots": [],
+      "length_mm": {
+        "L": {
+          "thigh": 352.82925914272084,
+          "shin": 415.31262243587844
+        },
+        "R": {
+          "thigh": 352.8292217402459,
+          "shin": 415.3125420630554
+        }
+      },
+      "height_delta_mm": 0.0,
+      "face_rest_max_mm": 0.0,
+      "face_keys_identical": true,
+      "action_identical": true,
+      "frames": {
+        "1": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 1.0,
+          "knee_edge_ratio_p95": 1.0,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "5": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 1.0,
+          "knee_edge_ratio_p95": 1.0,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "9": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 1.0,
+          "knee_edge_ratio_p95": 1.0,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "13": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 1.0,
+          "knee_edge_ratio_p95": 1.0,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "17": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 1.0,
+          "knee_edge_ratio_p95": 1.0,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "21": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 1.0,
+          "knee_edge_ratio_p95": 1.0,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "25": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 1.0,
+          "knee_edge_ratio_p95": 1.0,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "29": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 1.0,
+          "knee_edge_ratio_p95": 1.0,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "33": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 1.0,
+          "knee_edge_ratio_p95": 1.0,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "37": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 1.0,
+          "knee_edge_ratio_p95": 1.0,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "41": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 1.0,
+          "knee_edge_ratio_p95": 1.0,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "45": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 1.0,
+          "knee_edge_ratio_p95": 1.0,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "48": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 1.0,
+          "knee_edge_ratio_p95": 1.0,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        }
+      },
+      "head_pose": {
+        "-30": 0.0,
+        "30": 0.0
+      },
+      "head_test_key": "target_0",
+      "coincident_neck_gap_mm": {
+        "-30": 0.00035762786865234375,
+        "30": 0.00035762786865234375
+      },
+      "stress": {
+        "60": {
+          "knee_edge_ratio_p05": 1.0,
+          "knee_edge_ratio_p95": 1.0,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "90": {
+          "knee_edge_ratio_p05": 1.0,
+          "knee_edge_ratio_p95": 1.0,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "new_pair_ids": 0
+            }
+          }
+        }
+      }
+    },
+    "linear": {
+      "field_anchors_m": [
+        0.10294502973556519,
+        0.5175882875919342,
+        0.8697782754898071
+      ],
+      "requested_knee_shift_mm": 20.797550609977122,
+      "edited_vertices": {
+        "Body": 905,
+        "Face": 0,
+        "Skirt": 300,
+        "V02.Boot.L": 640,
+        "V02.Boot.R": 640,
+        "V03 Belt L": 160,
+        "V03 Belt R": 160,
+        "V03 Bow \u00b7 \u675f\u5e26": 0,
+        "V03 Bow \u00b7 \u8774\u8776\u7ed3": 0,
+        "V03 Bow \u00b7 \u98d8\u5e26": 0,
+        "V03 Buckle L": 56,
+        "V03 Buckle R": 56,
+        "V03 Layered Hair": 0
+      },
+      "mesh_contracts_identical": true,
+      "moved_pivots": [
+        "J_Sec_L_SkirtBack",
+        "J_Sec_L_SkirtBack_end",
+        "J_Sec_L_SkirtFront",
+        "J_Sec_L_SkirtFront_end",
+        "J_Sec_L_SkirtSide",
+        "J_Sec_L_SkirtSide_end",
+        "J_Bip_L_LowerLeg",
+        "J_Sec_R_SkirtBack",
+        "J_Sec_R_SkirtBack_end",
+        "J_Sec_R_SkirtFront",
+        "J_Sec_R_SkirtFront_end",
+        "J_Sec_R_SkirtSide",
+        "J_Sec_R_SkirtSide_end",
+        "J_Bip_R_LowerLeg"
+      ],
+      "length_mm": {
+        "L": {
+          "thigh": 332.071746371814,
+          "shin": 436.0782536258486
+        },
+        "R": {
+          "thigh": 332.07171036436387,
+          "shin": 436.07816395525396
+        }
+      },
+      "height_delta_mm": 0.0,
+      "face_rest_max_mm": 0.0,
+      "face_keys_identical": true,
+      "action_identical": true,
+      "frames": {
+        "1": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.942261721758916,
+          "knee_edge_ratio_p95": 1.0483244753122358,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "5": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9421729496362925,
+          "knee_edge_ratio_p95": 1.0483280841679723,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "9": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9418761974435929,
+          "knee_edge_ratio_p95": 1.0483440161483457,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "13": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9417104564986244,
+          "knee_edge_ratio_p95": 1.0483976202168,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "17": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9417132032799366,
+          "knee_edge_ratio_p95": 1.0483260196650364,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "21": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9417964953052703,
+          "knee_edge_ratio_p95": 1.04840607091449,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "25": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9420613142893141,
+          "knee_edge_ratio_p95": 1.048330314593809,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "29": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.941711454863633,
+          "knee_edge_ratio_p95": 1.048398164319882,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "33": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9417091596333441,
+          "knee_edge_ratio_p95": 1.0483255024541127,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "37": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9417572220407747,
+          "knee_edge_ratio_p95": 1.048404328951888,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "41": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9419313288721529,
+          "knee_edge_ratio_p95": 1.0483243466465118,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "45": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9422079540175877,
+          "knee_edge_ratio_p95": 1.048326517597293,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "48": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.942261721758916,
+          "knee_edge_ratio_p95": 1.0483244753122358,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        }
+      },
+      "head_pose": {
+        "-30": 0.0,
+        "30": 0.0
+      },
+      "head_test_key": "target_0",
+      "coincident_neck_gap_mm": {
+        "-30": 0.00035762786865234375,
+        "30": 0.00035762786865234375
+      },
+      "stress": {
+        "60": {
+          "knee_edge_ratio_p05": 0.942375253178029,
+          "knee_edge_ratio_p95": 1.0502369128531652,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "90": {
+          "knee_edge_ratio_p05": 0.9428119143565307,
+          "knee_edge_ratio_p95": 1.0500182217435734,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "new_pair_ids": 0
+            }
+          }
+        }
+      }
+    },
+    "smooth": {
+      "field_anchors_m": [
+        0.10294502973556519,
+        0.5175882875919342,
+        0.8697782754898071
+      ],
+      "requested_knee_shift_mm": 20.797550609977122,
+      "edited_vertices": {
+        "Body": 905,
+        "Face": 0,
+        "Skirt": 300,
+        "V02.Boot.L": 640,
+        "V02.Boot.R": 640,
+        "V03 Belt L": 160,
+        "V03 Belt R": 160,
+        "V03 Bow \u00b7 \u675f\u5e26": 0,
+        "V03 Bow \u00b7 \u8774\u8776\u7ed3": 0,
+        "V03 Bow \u00b7 \u98d8\u5e26": 0,
+        "V03 Buckle L": 56,
+        "V03 Buckle R": 56,
+        "V03 Layered Hair": 0
+      },
+      "mesh_contracts_identical": true,
+      "moved_pivots": [
+        "J_Sec_L_SkirtBack",
+        "J_Sec_L_SkirtBack_end",
+        "J_Sec_L_SkirtFront",
+        "J_Sec_L_SkirtFront_end",
+        "J_Sec_L_SkirtSide",
+        "J_Sec_L_SkirtSide_end",
+        "J_Bip_L_LowerLeg",
+        "J_Sec_R_SkirtBack",
+        "J_Sec_R_SkirtBack_end",
+        "J_Sec_R_SkirtFront",
+        "J_Sec_R_SkirtFront_end",
+        "J_Sec_R_SkirtSide",
+        "J_Sec_R_SkirtSide_end",
+        "J_Bip_R_LowerLeg"
+      ],
+      "length_mm": {
+        "L": {
+          "thigh": 332.071746371814,
+          "shin": 436.0782536258486
+        },
+        "R": {
+          "thigh": 332.07171036436387,
+          "shin": 436.0781713949439
+        }
+      },
+      "height_delta_mm": 0.0,
+      "face_rest_max_mm": 0.0,
+      "face_keys_identical": true,
+      "action_identical": true,
+      "frames": {
+        "1": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9533249548451307,
+          "knee_edge_ratio_p95": 1.0398456710389372,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "5": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9532815299402347,
+          "knee_edge_ratio_p95": 1.039841790519436,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "9": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9530956057210982,
+          "knee_edge_ratio_p95": 1.0398172810826591,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "13": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9532534633803093,
+          "knee_edge_ratio_p95": 1.0397675151132113,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "17": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9530715544351397,
+          "knee_edge_ratio_p95": 1.039741057536935,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "21": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.95321948613129,
+          "knee_edge_ratio_p95": 1.0397846625875005,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "25": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9532428701150815,
+          "knee_edge_ratio_p95": 1.039838532030402,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "29": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9532512118977764,
+          "knee_edge_ratio_p95": 1.0397684967574101,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "33": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.953073029489612,
+          "knee_edge_ratio_p95": 1.0397425366896962,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "37": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9532349431497676,
+          "knee_edge_ratio_p95": 1.0397813445353277,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "41": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9531416325995636,
+          "knee_edge_ratio_p95": 1.0398261178897459,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "45": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9533040856606013,
+          "knee_edge_ratio_p95": 1.0398445237157659,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "48": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9533249548451307,
+          "knee_edge_ratio_p95": 1.0398456710389372,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        }
+      },
+      "head_pose": {
+        "-30": 0.0,
+        "30": 0.0
+      },
+      "head_test_key": "target_0",
+      "coincident_neck_gap_mm": {
+        "-30": 0.00035762786865234375,
+        "30": 0.00035762786865234375
+      },
+      "stress": {
+        "60": {
+          "knee_edge_ratio_p05": 0.9564517073501533,
+          "knee_edge_ratio_p95": 1.0399168645603556,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "90": {
+          "knee_edge_ratio_p05": 0.9584035080076881,
+          "knee_edge_ratio_p95": 1.0396785649030058,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "new_pair_ids": 0
+            }
+          }
+        }
+      }
+    },
+    "protected": {
+      "field_anchors_m": [
+        0.21400000154972076,
+        0.5175882875919342,
+        0.7214673161506653
+      ],
+      "requested_knee_shift_mm": 20.797550609977122,
+      "edited_vertices": {
+        "Body": 466,
+        "Face": 0,
+        "Skirt": 0,
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "V03 Belt L": 0,
+        "V03 Belt R": 0,
+        "V03 Bow \u00b7 \u675f\u5e26": 0,
+        "V03 Bow \u00b7 \u8774\u8776\u7ed3": 0,
+        "V03 Bow \u00b7 \u98d8\u5e26": 0,
+        "V03 Buckle L": 0,
+        "V03 Buckle R": 0,
+        "V03 Layered Hair": 0
+      },
+      "mesh_contracts_identical": true,
+      "moved_pivots": [
+        "J_Bip_L_LowerLeg",
+        "J_Bip_R_LowerLeg"
+      ],
+      "length_mm": {
+        "L": {
+          "thigh": 332.071746371814,
+          "shin": 436.0782536258486
+        },
+        "R": {
+          "thigh": 332.07171036436387,
+          "shin": 436.0781713949439
+        }
+      },
+      "height_delta_mm": 0.0,
+      "face_rest_max_mm": 0.0,
+      "face_keys_identical": true,
+      "action_identical": true,
+      "frames": {
+        "1": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8816122048818552,
+          "knee_edge_ratio_p95": 1.067325834135227,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "5": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8814997524164072,
+          "knee_edge_ratio_p95": 1.0673196180476798,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "9": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8810147958857059,
+          "knee_edge_ratio_p95": 1.0672778009186057,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "13": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8805230363734198,
+          "knee_edge_ratio_p95": 1.0671948216764409,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "17": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8801994597921936,
+          "knee_edge_ratio_p95": 1.0671680963030736,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "21": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8808779847783661,
+          "knee_edge_ratio_p95": 1.0672236860199993,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "25": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8814054021825252,
+          "knee_edge_ratio_p95": 1.0673134221028011,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "29": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8805240809162079,
+          "knee_edge_ratio_p95": 1.0671952654523187,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "33": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8804037998372152,
+          "knee_edge_ratio_p95": 1.0671683024446024,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "37": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8806420847235576,
+          "knee_edge_ratio_p95": 1.0672169047725557,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "41": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8811498714181869,
+          "knee_edge_ratio_p95": 1.067292662445485,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "45": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8815639182503072,
+          "knee_edge_ratio_p95": 1.067323070776822,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "48": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8816122048818552,
+          "knee_edge_ratio_p95": 1.067325834135227,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        }
+      },
+      "head_pose": {
+        "-30": 0.0,
+        "30": 0.0
+      },
+      "head_test_key": "target_0",
+      "coincident_neck_gap_mm": {
+        "-30": 0.00035762786865234375,
+        "30": 0.00035762786865234375
+      },
+      "stress": {
+        "60": {
+          "knee_edge_ratio_p05": 0.8881109128497189,
+          "knee_edge_ratio_p95": 1.0674702183042561,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "90": {
+          "knee_edge_ratio_p05": 0.8930787425804374,
+          "knee_edge_ratio_p95": 1.0671148585052714,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "new_pair_ids": 0
+            }
+          }
+        }
+      },
+      "reopen_body_max_mm": 0.0
+    },
+    "protected_ramp": {
+      "field_anchors_m": [
+        0.21400000154972076,
+        0.5175882875919342,
+        0.7214673161506653
+      ],
+      "requested_knee_shift_mm": 20.797550609977122,
+      "edited_vertices": {
+        "Body": 466,
+        "Face": 0,
+        "Skirt": 0,
+        "V02.Boot.L": 0,
+        "V02.Boot.R": 0,
+        "V03 Belt L": 0,
+        "V03 Belt R": 0,
+        "V03 Bow \u00b7 \u675f\u5e26": 0,
+        "V03 Bow \u00b7 \u8774\u8776\u7ed3": 0,
+        "V03 Bow \u00b7 \u98d8\u5e26": 0,
+        "V03 Buckle L": 0,
+        "V03 Buckle R": 0,
+        "V03 Layered Hair": 0
+      },
+      "mesh_contracts_identical": true,
+      "moved_pivots": [
+        "J_Bip_L_LowerLeg",
+        "J_Bip_R_LowerLeg"
+      ],
+      "length_mm": {
+        "L": {
+          "thigh": 332.071746371814,
+          "shin": 436.0782536258486
+        },
+        "R": {
+          "thigh": 332.07171036436387,
+          "shin": 436.0781713949439
+        }
+      },
+      "height_delta_mm": 0.0,
+      "face_rest_max_mm": 0.0,
+      "face_keys_identical": true,
+      "action_identical": true,
+      "frames": {
+        "1": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8819813888776756,
+          "knee_edge_ratio_p95": 1.0735608528962801,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "5": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8819634363602539,
+          "knee_edge_ratio_p95": 1.073560494750353,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "9": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.881859716257442,
+          "knee_edge_ratio_p95": 1.0735596438477972,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "13": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8812758846333337,
+          "knee_edge_ratio_p95": 1.0735568172859395,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "17": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8812397214340607,
+          "knee_edge_ratio_p95": 1.0735557397374935,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "21": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8815300687397318,
+          "knee_edge_ratio_p95": 1.0735583725334918,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "25": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8819470794156551,
+          "knee_edge_ratio_p95": 1.0735603364656796,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "29": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8812746007352279,
+          "knee_edge_ratio_p95": 1.073556324316649,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "33": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8812341816160856,
+          "knee_edge_ratio_p95": 1.0735554791336337,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "37": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8815248258674385,
+          "knee_edge_ratio_p95": 1.0735574806734087,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "41": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8819082006289087,
+          "knee_edge_ratio_p95": 1.0735603141473686,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "45": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8819852013971459,
+          "knee_edge_ratio_p95": 1.0735610128550475,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "48": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.8819813888776756,
+          "knee_edge_ratio_p95": 1.0735608528962801,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        }
+      },
+      "head_pose": {
+        "-30": 0.0,
+        "30": 0.0
+      },
+      "head_test_key": "target_0",
+      "coincident_neck_gap_mm": {
+        "-30": 0.00035762786865234375,
+        "30": 0.00035762786865234375
+      },
+      "stress": {
+        "60": {
+          "knee_edge_ratio_p05": 0.8846716548036216,
+          "knee_edge_ratio_p95": 1.0735289622729562,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "90": {
+          "knee_edge_ratio_p05": 0.8878423852305526,
+          "knee_edge_ratio_p95": 1.0732875473345596,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "new_pair_ids": 0
+            }
+          }
+        }
+      },
+      "reopen_body_max_mm": 0.0
+    },
+    "stale": {
+      "field_anchors_m": [
+        0.10294502973556519,
+        0.5175882875919342,
+        0.8697782754898071
+      ],
+      "requested_knee_shift_mm": 20.797550609977122,
+      "edited_vertices": {
+        "Body": 905,
+        "Face": 0,
+        "Skirt": 300,
+        "V02.Boot.L": 640,
+        "V02.Boot.R": 640,
+        "V03 Belt L": 160,
+        "V03 Belt R": 160,
+        "V03 Bow \u00b7 \u675f\u5e26": 0,
+        "V03 Bow \u00b7 \u8774\u8776\u7ed3": 0,
+        "V03 Bow \u00b7 \u98d8\u5e26": 0,
+        "V03 Buckle L": 56,
+        "V03 Buckle R": 56,
+        "V03 Layered Hair": 0
+      },
+      "mesh_contracts_identical": true,
+      "moved_pivots": [],
+      "length_mm": {
+        "L": {
+          "thigh": 352.82925914272084,
+          "shin": 415.31262243587844
+        },
+        "R": {
+          "thigh": 352.8292217402459,
+          "shin": 415.3125420630554
+        }
+      },
+      "height_delta_mm": 0.0,
+      "face_rest_max_mm": 0.0,
+      "face_keys_identical": true,
+      "action_identical": true,
+      "frames": {
+        "1": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.942261721758916,
+          "knee_edge_ratio_p95": 1.0483244753122358,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "5": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9419427779054,
+          "knee_edge_ratio_p95": 1.0482912576095822,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "9": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9415202761421343,
+          "knee_edge_ratio_p95": 1.047511007833061,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "13": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.941524188890186,
+          "knee_edge_ratio_p95": 1.0472804653777392,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "17": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9418082415414212,
+          "knee_edge_ratio_p95": 1.0471661558055219,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "21": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9414227426088368,
+          "knee_edge_ratio_p95": 1.0473002432984546,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "25": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9419003118263668,
+          "knee_edge_ratio_p95": 1.0482033168968101,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "29": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9415224458505248,
+          "knee_edge_ratio_p95": 1.0472793729109522,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "33": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9418048058445773,
+          "knee_edge_ratio_p95": 1.047175757465909,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "37": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9414953129292991,
+          "knee_edge_ratio_p95": 1.0472357890841584,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "41": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.9416219619809206,
+          "knee_edge_ratio_p95": 1.04806597383245,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "45": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.941946827317687,
+          "knee_edge_ratio_p95": 1.048313030414177,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "48": {
+          "face_max_mm_vs_baseline": 0.0,
+          "knee_edge_ratio_p05": 0.942261721758916,
+          "knee_edge_ratio_p95": 1.0483244753122358,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "delta": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "delta": 0,
+              "new_pair_ids": 0
+            }
+          }
+        }
+      },
+      "head_pose": {
+        "-30": 0.0,
+        "30": 0.0
+      },
+      "head_test_key": "target_0",
+      "coincident_neck_gap_mm": {
+        "-30": 0.00035762786865234375,
+        "30": 0.00035762786865234375
+      },
+      "stress": {
+        "60": {
+          "knee_edge_ratio_p05": 0.9494609597426685,
+          "knee_edge_ratio_p95": 1.1638635646708035,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "new_pair_ids": 0
+            }
+          }
+        },
+        "90": {
+          "knee_edge_ratio_p05": 0.9097458226518568,
+          "knee_edge_ratio_p95": 1.2660297967227354,
+          "pairs": {
+            "V02.Boot.L": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "V02.Boot.R": {
+              "total": 0,
+              "new_pair_ids": 0
+            },
+            "Skirt": {
+              "total": 72,
+              "new_pair_ids": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "neck_rest": {
+    "body_samples": 180,
+    "face_samples": 328,
+    "coincident_0_01mm": 13,
+    "nearest_mm_p50": 49.09537546336651,
+    "nearest_mm_max": 84.76825803518295,
+    "coincident_weight_l1_max": 0.0,
+    "note": "vertex proximity only; not surface weld or proof of watertightness"
+  },
+  "source_unchanged": true
+}

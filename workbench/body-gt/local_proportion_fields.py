@@ -30,3 +30,28 @@ def shoulder(v,mid_x,half_span,z_shoulder,fraction):
     w*=smoothstep((z-(z_shoulder-.12))/.06)*smoothstep(((z_shoulder+.13)-z)/.05)
     q[:,0]-=np.sign(dx)*half_span*fraction*w
     return q,w
+
+def knee_shift(z, low, knee, high, delta, *, smooth=True, rounding=None):
+    """Fixed-height knee pivot redistribution on an upright authored T rest.
+
+    A shared monotone Z map changes the knee without moving the anchors.
+    For a smoothstep, max slope magnitude is 1.5 times the linear slope.
+    Reject any request beyond that monotonicity bound, not silently clamp it.
+    """
+    if rounding is not None and (not smooth or not 0<rounding<.5):
+        raise ValueError("rounded ramp requires 0 < rounding < .5")
+    gradient=1/(1-rounding) if rounding is not None else (1.5 if smooth else 1)
+    if (not np.isfinite([low,knee,high,delta]).all() or
+            not low<knee<high or
+            abs(delta)*gradient>=min(knee-low,high-knee)):
+        raise ValueError("invalid or nonmonotone knee field")
+    z=np.asarray(z,dtype=float)
+    t=np.where(z<=knee,(z-low)/(knee-low),(high-z)/(high-knee))
+    t=np.clip(t,0,1)
+    if rounding is not None:
+        e=rounding
+        w=np.where(t<e,t*t/(2*e*(1-e)),
+                   np.where(t>1-e,1-(1-t)**2/(2*e*(1-e)),(t-e/2)/(1-e)))
+    else:
+        w=smoothstep(t) if smooth else t
+    return z+delta*w

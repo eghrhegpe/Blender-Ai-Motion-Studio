@@ -518,3 +518,70 @@ blender -b -P workbench/body-gt/render_anny_head_native.py -- --input m5-out/who
 python workbench/body-gt/compose_anny_head_panel.py --renders m5-renders --out m5-head.webp
 python tests/test_anny_wholebody.py
 ```
+
+## V05：保留成熟二次元母版，重新分配膝位置（2026-12-23）
+
+M5 量体数值研究已足以证明原生参数的价值和局限。V05 不换头、不重建
+骨架、不新增角色；从同一 V03 SHA 出发，利用原有 99 骨、皮肤权重、
+57 个面部形态键及原生 48 帧 Action，比较固定身高的小腿 +5% 造形路径。
+这是体型编辑研究，不是新的通用人体生成器。Blender 4.3.2 实际执行。
+
+**空间约束。** 用双侧真实 hip/knee/ankle 关节头的高度，固定踝、髋和
+地面，只重新分配大腿/小腿；按左侧关节间欧氏距离精确计算膝升高量
+（20.8mm）。对世界 Z 应用同一单调连续映射，保留 X/Y，变形带外严格恒等。
+骨架只平移 rest 关节头及其原有骨尾（VRoid 尾不代表解剖下一关节），
+保持局部朝向；不使用 pose 缩放。Blender [Edit Mode 说明](https://docs.blender.org/manual/en/latest/animation/armatures/bones/editing/introduction.html)
+明确 rest 编辑会改变随后姿态，因此必须实测已有动作。
+保留原始文件，已排除的备份网格不改；新文件内备份不再是原骨架的动态参考。
+
+| 路线 | 左大腿 / 小腿 (mm) | 修改 Body 顶点 | 修改其他可见网格 | 90° 屈膝边长相对原版 p05 / p95 |
+|---|---:|---:|---|---:|
+| 原版 | 352.829 / 415.313 | 0 | 0 | 1 / 1 |
+| 全区线性 | 332.072 / 436.078 | 905 | 裙、靴、带、扣 | .943 / 1.050 |
+| 全区 smoothstep | 332.072 / 436.078 | 905 | 同上 | .958 / 1.040 |
+| 保护服装 smoothstep | 332.072 / 436.078 | 466 | 0 | .893 / 1.067 |
+| 保护服装圆角线性 | 332.072 / 436.078 | 466 | 0 | .888 / 1.073 |
+| 线性网格、骨架不变（负控） | 352.829 / 415.313 | 905 | 裙、靴、带、扣 | .910 / 1.266 |
+
+保护服装路线以实际靴的最高点 .214m 和裙的最低点 .72147m 之间为
+支撑区，所有裙、靴、带、扣、上衣等（上衣在 Body 内但在支撑区外）
+保持原始休息几何。不将服装一概当作身体皮肤。圆角线性采用
+积分梯形的一阶导连续窗，导数上界为 1/(1−.18)，低于 smoothstep 的
+1.5；理论梯度下降 DID NOT 改善本角色的动态边长分位数，不能按理论
+速度/梯度宣布优胜。若优先保持服装资产，推荐保护服装 smoothstep；
+若只关注局部边长，宽支撑 smoothstep 更温和。两者是不同创作约束，
+并非越多缓存或参数越好。
+
+**真实动画与身份。** 同样的源 Action 13 个采样帧（1、5、…、45、48），
+左右靴相对皮肤精确三角面相交均为零；裙原有 72 对交叉/帧仍然存在，
+所有方案合计 936 对，与基线面 ID 一致，没有消除原有问题。
+独立双膝 60°/90° world X 压力姿态也未增加三者相交对。
+这些是检测采样，不是全帧/所有动作/全配饰无穿模证明；边长相对原版
+不是绝对形变质量或自相交检查。动作曲线不变不意味着步态脚底接触不变，
+下一步应验证脚底约束和 IK 重新适配，而不是继续增加膝形变函数。
+
+面部原始几何、57 个形态键坐标、动作曲线、网格拓扑/UV/材质槽/权重
+契约不变；头部 ±30° yaw 与面部首个非 Basis 形态键 0.7 的
+实际 Blender 顶点与基线一致。真实 Body/Face 下颈带邻近筛选发现
+13 个 0.01mm 内重合顶点，权重 L1 差 0；在上述两个头部压力姿态中
+这 13 对最大间距 .000358mm。只是源模型重合点证据，不代表整条接口
+焊合、法线连续或任意姿态无缝。保护路线保存/重开后 Body 第13帧顶点
+一致（0mm），保留独立原生 Blender 文件。
+
+![V05 实际 Blender Cycles 同尺度对照：原版、保护服装小腿 +5%，休息与第13帧](media/evidence/body-gt/v05-vroid-knee.webp)
+
+**下一阶段设计价值排序：** 1）把真实服装保护区/接触锚点用作形变约束，
+有必要才重做对应衣件；2）对体型后的动作脚底、重心及动态关节做约束
+重定位，不仅复制曲线；3）已有面部形态键是高价值可编辑身份，优先
+继续保留；4）只在原生控制确有瓶颈时研究跨拓扑换头。无需另建角色平台。
+
+复现（母版 SHA 同 M2；新输出目录，实际模型资产仍单独保存）：
+
+```sh
+blender -b -P workbench/body-gt/probe_vroid_knee_rebalance.py -- --base VRoid-Character-V03.blend --out v05-out
+blender -b -P workbench/body-gt/render_vroid_knee_rebalance.py -- --base VRoid-Character-V03.blend --edited v05-out/V05-knee-protected.blend --out v05-pics
+python workbench/body-gt/compose_vroid_knee_panel.py --renders v05-pics --out v05.webp
+python -m unittest tests.test_vroid_knee_field tests.test_local_proportion_fields tests.test_body_anthropometry tests.test_anny_wholebody
+```
+
+[完整实测 JSON](media/evidence/body-gt/v05-vroid-knee.json)。
