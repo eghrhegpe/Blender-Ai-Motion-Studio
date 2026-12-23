@@ -45,7 +45,7 @@ def main():
         data = dict(title="圆环顶点数", chapters=[
             dict(title="16 顶点且 CRAD 继承", steps=tube("Ring16A", None, {"vertices": 16}, {})),
             dict(title="24 顶点且 CRAD 覆盖为 12", steps=tube("Ring24", 0.5, {"vertices": 24}, {"vertices": 12})),
-            dict(title="默认 32", steps=[step("CIRC", object="RingDef"), step("G X 1.0"), step("TAB"),
+            dict(title="默认 32", steps=[step("CIRC", object="RingDef"), step("G X 1.0"), step("S 0.5"), step("APPLY"), step("R Z 20"), step("TAB"),
                                       step("ALL"), step("E Z 0.05"), step("EXIT")]),
         ])
         path = tmp / "circle_vertices" / "circle_vertices.json"
@@ -61,7 +61,7 @@ def main():
         out = path.parent / "output" / "circle_vertices"
         topo = json.loads((out / "topology.json").read_text(encoding="utf-8"))
         # chapter 1: 0 CIRC, 1 CRAD (6 steps) ; chapter 2: 6 CIRC, 7 CRAD (7 steps) ; chapter 3: 13 CIRC
-        expected = {0: 16, 1: 16, 6: 24, 7: 12, 13: 32}
+        expected = {0: 16, 1: 16, 6: 24, 7: 12, 8: 12, 13: 32, 14: 32, 15: 32, 16: 32, 17: 32}
         for idx, count in expected.items():
             rec = topo[idx]
             assert rec and rec.get("mode") == "WIRE", (idx, rec and rec.get("mode"))

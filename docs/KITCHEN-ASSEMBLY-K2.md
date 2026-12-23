@@ -51,3 +51,27 @@ blender -b -t 4 --python-exit-code 1 -P workbench/kitchen-assembly/morning_kitch
 python studio.py build breakfast-tray
 blender -b -t 2 --python-exit-code 1 -P workbench/kitchen-assembly/place_breakfast_tray.py -- --kitchen /tmp/k2-result/morning-kitchen.blend --tray build/breakfast-tray/output/breakfast-tray/model.blend --out /tmp/k2-breakfast
 ```
+
+### 已生成教程的实际检测（V01 → V02）
+
+使用已交付的 97.9 秒 / 2,937 帧 V01 视频及其离线包，不重新渲染。软件解码环境下实测（非跨机器承诺）：六个成品 SHA-256 校验 0.011 s、ZIP CRC 0.022 s、ffprobe 0.134 s、整片解码 1.734 s、降采样整片黑帧扫描 4.095 s（均三次中位数）。片头、3 章末和片尾的五张实际视频帧抽取 0.905 s（两次中位）；28 步各一帧 5.240 s（一次）。图像抽取时间不包括 AI 阅读和语义判断。
+
+- 将 SOLID 厚度改为 3.6mm、底面升高 10mm、取消盆底填充：原生 Blender 均实际执行成功，几何检查分别以外廓、中心、边界环失败（0.85–1.12 s）；改错材质颜色、把 1.2mm 标题写成 8mm 均未被几何门禁捕获。
+- 对**有效编码**视频插入 19.4–19.8s 全黑段：完整解码仍通过，五图和每步各一图均未采到；整片 blackdetect 发现 19.4–19.833s。结构有效不等于教学画面无缺陷。
+- 逐步抽查 V01 还发现物体模式圆环在第 2–4 步缩放、应用缩放、移动时丢失（几何检查已绿）。修正只为无面、无修改器的活动网格保存真实线边，渲染复用同一已计算的世界坐标；不是新建检测器或更改模型。真实修改前后 28 个快照对象/变换一致，双向最近顶点误差 ≤0.00000012mm、1µm 量化三角集合一致；独立重建有浮点微差，不能宣称全部序列化字节相同。
+
+复核方法（先构建，再检查实际 MP4 和抽取指定时间，源课程几何用既有 preview）：
+
+```bash
+python studio.py preview breakfast-tray
+python studio.py frames breakfast-tray --frame 255 346 439
+ffprobe -v error -show_streams -show_format build/breakfast-tray/output/breakfast-tray/lesson.mp4
+ffmpeg -v error -xerror -i build/breakfast-tray/output/breakfast-tray/lesson.mp4 -f null -
+ffmpeg -hide_banner -i build/breakfast-tray/output/breakfast-tray/lesson.mp4 -an -vf 'scale=360:202,blackdetect=d=0.1:pix_th=0.10' -f null -
+```
+
+反馈分层：工程过程中使用原生几何检查和逐步图；最终成片应再验文件完整性、可解码、整片异常及每步画面。不能把黑帧扫描或截图通过当作完整语义/美术验收。渲染成本 75.19s 是 V01 历史实测，并非这次成品审查成本。
+
+V02 已实际重新生成 2,937 帧视频并完整解码（有声 1.80s、静音 1.39s），ZIP 校验 0.04s。下面是两版实际编码后同帧，不是示意图。只在左侧模型视口内统计橙色像素，三帧从 0/0/24 变为 861/957/932，确认圆环恢复可见（像素颜色计数不等价于一般几何准确率）。
+
+![V01 与 V02 的第 2–4 步实际同帧比对](media/evidence/kitchen-k2/breakfast-tray-wire-before-after.webp)

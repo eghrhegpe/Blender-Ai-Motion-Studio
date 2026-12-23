@@ -355,7 +355,7 @@ def frame(t,view=None):
  edit=info is not None
  selected=0 if done or edit else len(a)
  fabric=L.get('material')=='fabric'
- main_overlay=overlay.main_render_args(i,q,info,done)
+ main_overlay=overlay.main_render_args(i,q,info,done,a[-1] if a else None)
  im=gpu.render_terminal(a,right,up,eye,origin,zoom,base,finish,selected,1,blobs,tints,mats,
                         fabric=fabric,overlay_args=main_overlay)
  if edit:overlay.paint_inset(im,i,q,origin,vec)

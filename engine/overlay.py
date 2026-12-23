@@ -77,7 +77,7 @@ def render_args(info):
  mode,pts,edges,faces,sel=info
  return pts,edges,faces,sel,mode
 
-def main_render_args(i,q,info,done):
+def main_render_args(i,q,info,done,world_rows=None):
  """The only depth-consuming overlay of the primary viewport, if any."""
  op=S[i]['op']
  if info is not None:
@@ -90,7 +90,16 @@ def main_render_args(i,q,info,done):
  if op!='TAB' and (rec.get('mode')!='WIRE' or op=='CIRC' and q<.85):return None
  # TAB shows the full object selection; finished wire inspection does not.
  edges=np.array(rec['e'])
- return np.array(rec['v']),edges,rec['f'],[[],list(range(len(edges))) if op=='TAB' or not done else [],[]],'EDGE'
+ points=np.array(rec['v'])
+ if op in ('S','G','R','APPLY') and world_rows is not None:
+  # render_rows expands a face-less mesh into three copies of each vertex.
+  # Use the exact same interpolated world positions as the viewport/camera.
+  # Do not substitute static endpoint positions during a transform.
+  rows=np.asarray(world_rows)
+  if rows.shape[0] != 3*len(points) or rows.ndim != 2 or rows.shape[1]<3:
+   raise ValueError('wire overlay does not match evaluated vertex rows')
+  points=rows[::3,:3]
+ return points,edges,rec['f'],[[],list(range(len(edges))) if op=='TAB' or not done else [],[]],'EDGE'
 
 def paint_inset(im,i,q,origin,vec):
  op=S[i]['op']

@@ -221,6 +221,11 @@ for i,st in enumerate(S):
    # 纯视角步骤沿用上一步的显示记录，但不带 origins，避免重播一次上一步的 morph
    topology[i]={k:v for k,v in topology[i-1].items() if k not in ('origins','triangles')}
   elif not st['in_edit'] and op in ('CIRC','CRAD'):topology[i]=wire_record(obs[-1])
+  elif (not in_edit and op in ('S','G','R','APPLY') and obs
+        and not obs[-1].data.polygons and not obs[-1].modifiers):
+   # Face-less object transforms still need edge topology for video. The
+   # evaluated renderer rows carry their animated vertex positions.
+   topology[i]=wire_record(obs[-1])
  if op=='R':print('rotation',list(obs[-1].rotation_euler))
 # 材质槽：第 7 列写入面材质索引，GPU 单独一趟读取（最多 8 个槽，见 scene.py 校验）
 for ob in obs:

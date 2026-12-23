@@ -53,6 +53,19 @@ class OverlayPlanTest(unittest.TestCase):
         self.overlay.topo[0] = None
         self.assertIsNone(self.overlay.main_render_args(0, 1, None, False))
 
+    def test_object_wire_transform_uses_interpolated_world_positions(self):
+        rows = np.repeat(np.array([[2., 3., 4., 0.], [5., 6., 7., 0.]]), 3, axis=0)
+        for op in ('S', 'G', 'R', 'APPLY'):
+            with self.subTest(op=op):
+                self.overlay.S[0]['op'] = op
+                args = self.overlay.main_render_args(0, .7, None, False, rows)
+                np.testing.assert_array_equal(args[0], rows[::3,:3])
+                np.testing.assert_array_equal(args[1], [[0, 1]])
+                self.assertEqual(args[3], [[], [0], []])
+                self.assertEqual(args[-1], 'EDGE')
+        with self.assertRaisesRegex(ValueError, 'wire overlay'):
+            self.overlay.main_render_args(0, 1., None, False, rows[:3])
+
     def test_inset_reads_composited_view_and_preserves_threshold(self):
         im = Image.new("RGB", (960, 810), (15, 25, 35))
         im.paste((43, 222, 74), (438, 368, 502, 432))
