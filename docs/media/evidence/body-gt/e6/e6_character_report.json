@@ -1,0 +1,107 @@
+{
+  "objects": {
+    "sockR": {
+      "quads": 8344,
+      "verts": 8290,
+      "materials": [
+        0,
+        1
+      ]
+    },
+    "sockL": {
+      "quads": 8344,
+      "verts": 8290,
+      "materials": [
+        0,
+        1
+      ]
+    },
+    "bootR": {
+      "quads": 5632,
+      "verts": 5632,
+      "materials": [
+        0,
+        2
+      ]
+    },
+    "bootL": {
+      "quads": 5632,
+      "verts": 5632,
+      "materials": [
+        0,
+        2
+      ]
+    },
+    "skirt": {
+      "quads": 1248,
+      "verts": 1344,
+      "materials": [
+        0,
+        1
+      ]
+    }
+  },
+  "boot_info": {
+    "R": {
+      "rings": 44,
+      "segments": 64,
+      "target_static_inner_min_mm": 13.0,
+      "geo_inner_mm": 13.9,
+      "geo_outer_mm": 16.4,
+      "wall_thickness_mm": 2.5,
+      "achieved_static_min_clearance_mm": 12.974,
+      "z_range": [
+        -0.7683,
+        -0.3949
+      ],
+      "vertices": 5632,
+      "quads": 5632,
+      "watertight": true,
+      "volume_cm3": 363.58
+    },
+    "L": {
+      "rings": 44,
+      "segments": 64,
+      "target_static_inner_min_mm": 13.0,
+      "geo_inner_mm": 13.9,
+      "geo_outer_mm": 16.4,
+      "wall_thickness_mm": 2.5,
+      "achieved_static_min_clearance_mm": 12.974,
+      "z_range": [
+        -0.7683,
+        -0.3949
+      ],
+      "vertices": 5632,
+      "quads": 5632,
+      "watertight": true,
+      "volume_cm3": 363.58
+    }
+  },
+  "skirt_info": {
+    "rings": 14,
+    "theta": 96,
+    "quads": 1248,
+    "pleats": 24,
+    "z_waist": 0.145,
+    "z_hem": -0.115
+  },
+  "pose": [
+    [
+      "upperleg01.R",
+      "x",
+      30.0
+    ],
+    [
+      "lowerleg01.R",
+      "x",
+      40.0
+    ],
+    [
+      "foot.R",
+      "x",
+      20.0
+    ]
+  ],
+  "elapsed_s": 36.6,
+  "scope": "visual character demo: full sock (E6) both legs, boot shafts (E5-D tube), procedural JK pleated skirt; skirt has no clearance acceptance"
+}

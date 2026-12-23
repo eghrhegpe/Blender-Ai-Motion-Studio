@@ -1,0 +1,17 @@
+{
+  "eval_vs_stored_mm": {
+    "sockR": 0.001,
+    "sockL": 0.0,
+    "bootR": 0.001,
+    "bootL": 0.0,
+    "skirt": 0.261
+  },
+  "shots": [
+    "e6_character_full.png",
+    "e6_character_outfit.png",
+    "e6_character_back.png"
+  ],
+  "samples": 40,
+  "res": 900,
+  "note": "E6 character demo render (body E4 + full socks both legs + boot shafts + procedural pleated skirt); left leg rest, right leg hip30/knee40/ankle20"
+}

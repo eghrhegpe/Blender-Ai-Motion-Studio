@@ -1,0 +1,4520 @@
+{
+  "grid": {
+    "hip": [
+      0,
+      30,
+      60
+    ],
+    "flex": [
+      0,
+      20,
+      40,
+      60,
+      90
+    ],
+    "ankle": [
+      -30,
+      -15,
+      0,
+      15,
+      30
+    ],
+    "n_per_body": 75
+  },
+  "bodies": {
+    "neutral": {
+      "phenotype": {
+        "weight": 0.5
+      },
+      "sock_triangles": 4864,
+      "sock_static_dense_min_mm": 3.998
+    },
+    "slim": {
+      "phenotype": {
+        "weight": 0.25
+      },
+      "sock_triangles": 4864,
+      "sock_static_dense_min_mm": 3.977
+    },
+    "heavy": {
+      "phenotype": {
+        "weight": 0.75
+      },
+      "sock_triangles": 4864,
+      "sock_static_dense_min_mm": 3.998
+    }
+  },
+  "coarse": {
+    "neutral": [
+      {
+        "hip": 0,
+        "flex": 0,
+        "ankle": -30,
+        "dense_min_clearance_mm": 2.63,
+        "penetrating_samples": 0,
+        "blind": true
+      },
+      {
+        "hip": 0,
+        "flex": 0,
+        "ankle": -15,
+        "dense_min_clearance_mm": 3.998,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 0,
+        "ankle": 0,
+        "dense_min_clearance_mm": 3.998,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 0,
+        "ankle": 15,
+        "dense_min_clearance_mm": 3.865,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 0,
+        "ankle": 30,
+        "dense_min_clearance_mm": 3.189,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 20,
+        "ankle": -30,
+        "dense_min_clearance_mm": 0.859,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 20,
+        "ankle": -15,
+        "dense_min_clearance_mm": 0.772,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 20,
+        "ankle": 0,
+        "dense_min_clearance_mm": 0.683,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 20,
+        "ankle": 15,
+        "dense_min_clearance_mm": 0.595,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 20,
+        "ankle": 30,
+        "dense_min_clearance_mm": 0.507,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 40,
+        "ankle": -30,
+        "dense_min_clearance_mm": -2.859,
+        "penetrating_samples": 40,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 40,
+        "ankle": -15,
+        "dense_min_clearance_mm": -2.946,
+        "penetrating_samples": 42,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 40,
+        "ankle": 0,
+        "dense_min_clearance_mm": -3.034,
+        "penetrating_samples": 45,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 40,
+        "ankle": 15,
+        "dense_min_clearance_mm": -3.122,
+        "penetrating_samples": 45,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 40,
+        "ankle": 30,
+        "dense_min_clearance_mm": -3.209,
+        "penetrating_samples": 47,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 60,
+        "ankle": -30,
+        "dense_min_clearance_mm": -7.398,
+        "penetrating_samples": 198,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 60,
+        "ankle": -15,
+        "dense_min_clearance_mm": -7.43,
+        "penetrating_samples": 199,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 60,
+        "ankle": 0,
+        "dense_min_clearance_mm": -7.463,
+        "penetrating_samples": 203,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 60,
+        "ankle": 15,
+        "dense_min_clearance_mm": -7.496,
+        "penetrating_samples": 203,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 60,
+        "ankle": 30,
+        "dense_min_clearance_mm": -7.528,
+        "penetrating_samples": 204,
+        "blind": true
+      },
+      {
+        "hip": 0,
+        "flex": 90,
+        "ankle": -30,
+        "dense_min_clearance_mm": -15.079,
+        "penetrating_samples": 442,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 90,
+        "ankle": -15,
+        "dense_min_clearance_mm": -15.099,
+        "penetrating_samples": 442,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 90,
+        "ankle": 0,
+        "dense_min_clearance_mm": -15.12,
+        "penetrating_samples": 442,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 90,
+        "ankle": 15,
+        "dense_min_clearance_mm": -15.14,
+        "penetrating_samples": 442,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 90,
+        "ankle": 30,
+        "dense_min_clearance_mm": -15.161,
+        "penetrating_samples": 445,
+        "blind": true
+      },
+      {
+        "hip": 30,
+        "flex": 0,
+        "ankle": -30,
+        "dense_min_clearance_mm": 2.63,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 0,
+        "ankle": -15,
+        "dense_min_clearance_mm": 3.998,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 0,
+        "ankle": 0,
+        "dense_min_clearance_mm": 3.998,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 0,
+        "ankle": 15,
+        "dense_min_clearance_mm": 3.865,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 0,
+        "ankle": 30,
+        "dense_min_clearance_mm": 3.189,
+        "penetrating_samples": 0,
+        "blind": true
+      },
+      {
+        "hip": 30,
+        "flex": 20,
+        "ankle": -30,
+        "dense_min_clearance_mm": 0.859,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 20,
+        "ankle": -15,
+        "dense_min_clearance_mm": 0.772,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 20,
+        "ankle": 0,
+        "dense_min_clearance_mm": 0.683,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 20,
+        "ankle": 15,
+        "dense_min_clearance_mm": 0.595,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 20,
+        "ankle": 30,
+        "dense_min_clearance_mm": 0.507,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 40,
+        "ankle": -30,
+        "dense_min_clearance_mm": -2.859,
+        "penetrating_samples": 40,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 40,
+        "ankle": -15,
+        "dense_min_clearance_mm": -2.946,
+        "penetrating_samples": 42,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 40,
+        "ankle": 0,
+        "dense_min_clearance_mm": -3.034,
+        "penetrating_samples": 45,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 40,
+        "ankle": 15,
+        "dense_min_clearance_mm": -3.122,
+        "penetrating_samples": 45,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 40,
+        "ankle": 30,
+        "dense_min_clearance_mm": -3.209,
+        "penetrating_samples": 47,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 60,
+        "ankle": -30,
+        "dense_min_clearance_mm": -7.398,
+        "penetrating_samples": 198,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 60,
+        "ankle": -15,
+        "dense_min_clearance_mm": -7.43,
+        "penetrating_samples": 199,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 60,
+        "ankle": 0,
+        "dense_min_clearance_mm": -7.463,
+        "penetrating_samples": 203,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 60,
+        "ankle": 15,
+        "dense_min_clearance_mm": -7.496,
+        "penetrating_samples": 203,
+        "blind": true
+      },
+      {
+        "hip": 30,
+        "flex": 60,
+        "ankle": 30,
+        "dense_min_clearance_mm": -7.528,
+        "penetrating_samples": 204,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 90,
+        "ankle": -30,
+        "dense_min_clearance_mm": -15.079,
+        "penetrating_samples": 442,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 90,
+        "ankle": -15,
+        "dense_min_clearance_mm": -15.099,
+        "penetrating_samples": 442,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 90,
+        "ankle": 0,
+        "dense_min_clearance_mm": -15.12,
+        "penetrating_samples": 442,
+        "blind": true
+      },
+      {
+        "hip": 30,
+        "flex": 90,
+        "ankle": 15,
+        "dense_min_clearance_mm": -15.14,
+        "penetrating_samples": 442,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 90,
+        "ankle": 30,
+        "dense_min_clearance_mm": -15.161,
+        "penetrating_samples": 445,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 0,
+        "ankle": -30,
+        "dense_min_clearance_mm": 2.63,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 0,
+        "ankle": -15,
+        "dense_min_clearance_mm": 3.998,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 0,
+        "ankle": 0,
+        "dense_min_clearance_mm": 3.998,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 0,
+        "ankle": 15,
+        "dense_min_clearance_mm": 3.865,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 0,
+        "ankle": 30,
+        "dense_min_clearance_mm": 3.189,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 20,
+        "ankle": -30,
+        "dense_min_clearance_mm": 0.859,
+        "penetrating_samples": 0,
+        "blind": true
+      },
+      {
+        "hip": 60,
+        "flex": 20,
+        "ankle": -15,
+        "dense_min_clearance_mm": 0.772,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 20,
+        "ankle": 0,
+        "dense_min_clearance_mm": 0.683,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 20,
+        "ankle": 15,
+        "dense_min_clearance_mm": 0.595,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 20,
+        "ankle": 30,
+        "dense_min_clearance_mm": 0.507,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 40,
+        "ankle": -30,
+        "dense_min_clearance_mm": -2.859,
+        "penetrating_samples": 40,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 40,
+        "ankle": -15,
+        "dense_min_clearance_mm": -2.946,
+        "penetrating_samples": 42,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 40,
+        "ankle": 0,
+        "dense_min_clearance_mm": -3.034,
+        "penetrating_samples": 45,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 40,
+        "ankle": 15,
+        "dense_min_clearance_mm": -3.122,
+        "penetrating_samples": 45,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 40,
+        "ankle": 30,
+        "dense_min_clearance_mm": -3.209,
+        "penetrating_samples": 47,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 60,
+        "ankle": -30,
+        "dense_min_clearance_mm": -7.398,
+        "penetrating_samples": 198,
+        "blind": true
+      },
+      {
+        "hip": 60,
+        "flex": 60,
+        "ankle": -15,
+        "dense_min_clearance_mm": -7.43,
+        "penetrating_samples": 199,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 60,
+        "ankle": 0,
+        "dense_min_clearance_mm": -7.463,
+        "penetrating_samples": 203,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 60,
+        "ankle": 15,
+        "dense_min_clearance_mm": -7.496,
+        "penetrating_samples": 203,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 60,
+        "ankle": 30,
+        "dense_min_clearance_mm": -7.528,
+        "penetrating_samples": 204,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 90,
+        "ankle": -30,
+        "dense_min_clearance_mm": -15.079,
+        "penetrating_samples": 442,
+        "blind": true
+      },
+      {
+        "hip": 60,
+        "flex": 90,
+        "ankle": -15,
+        "dense_min_clearance_mm": -15.099,
+        "penetrating_samples": 442,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 90,
+        "ankle": 0,
+        "dense_min_clearance_mm": -15.12,
+        "penetrating_samples": 442,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 90,
+        "ankle": 15,
+        "dense_min_clearance_mm": -15.14,
+        "penetrating_samples": 442,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 90,
+        "ankle": 30,
+        "dense_min_clearance_mm": -15.161,
+        "penetrating_samples": 445,
+        "blind": true
+      }
+    ],
+    "slim": [
+      {
+        "hip": 0,
+        "flex": 0,
+        "ankle": -30,
+        "dense_min_clearance_mm": 2.801,
+        "penetrating_samples": 0,
+        "blind": true
+      },
+      {
+        "hip": 0,
+        "flex": 0,
+        "ankle": -15,
+        "dense_min_clearance_mm": 3.977,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 0,
+        "ankle": 0,
+        "dense_min_clearance_mm": 3.977,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 0,
+        "ankle": 15,
+        "dense_min_clearance_mm": 3.875,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 0,
+        "ankle": 30,
+        "dense_min_clearance_mm": 3.54,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 20,
+        "ankle": -30,
+        "dense_min_clearance_mm": 0.673,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 20,
+        "ankle": -15,
+        "dense_min_clearance_mm": 0.592,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 20,
+        "ankle": 0,
+        "dense_min_clearance_mm": 0.51,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 20,
+        "ankle": 15,
+        "dense_min_clearance_mm": 0.427,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 20,
+        "ankle": 30,
+        "dense_min_clearance_mm": 0.346,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 40,
+        "ankle": -30,
+        "dense_min_clearance_mm": -3.142,
+        "penetrating_samples": 47,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 40,
+        "ankle": -15,
+        "dense_min_clearance_mm": -3.228,
+        "penetrating_samples": 50,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 40,
+        "ankle": 0,
+        "dense_min_clearance_mm": -3.315,
+        "penetrating_samples": 57,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 40,
+        "ankle": 15,
+        "dense_min_clearance_mm": -3.402,
+        "penetrating_samples": 57,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 40,
+        "ankle": 30,
+        "dense_min_clearance_mm": -3.488,
+        "penetrating_samples": 57,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 60,
+        "ankle": -30,
+        "dense_min_clearance_mm": -7.61,
+        "penetrating_samples": 216,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 60,
+        "ankle": -15,
+        "dense_min_clearance_mm": -7.638,
+        "penetrating_samples": 216,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 60,
+        "ankle": 0,
+        "dense_min_clearance_mm": -7.667,
+        "penetrating_samples": 217,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 60,
+        "ankle": 15,
+        "dense_min_clearance_mm": -7.695,
+        "penetrating_samples": 217,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 60,
+        "ankle": 30,
+        "dense_min_clearance_mm": -7.723,
+        "penetrating_samples": 217,
+        "blind": true
+      },
+      {
+        "hip": 0,
+        "flex": 90,
+        "ankle": -30,
+        "dense_min_clearance_mm": -15.112,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 90,
+        "ankle": -15,
+        "dense_min_clearance_mm": -15.138,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 90,
+        "ankle": 0,
+        "dense_min_clearance_mm": -15.164,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 90,
+        "ankle": 15,
+        "dense_min_clearance_mm": -15.191,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 90,
+        "ankle": 30,
+        "dense_min_clearance_mm": -15.217,
+        "penetrating_samples": 452,
+        "blind": true
+      },
+      {
+        "hip": 30,
+        "flex": 0,
+        "ankle": -30,
+        "dense_min_clearance_mm": 2.801,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 0,
+        "ankle": -15,
+        "dense_min_clearance_mm": 3.977,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 0,
+        "ankle": 0,
+        "dense_min_clearance_mm": 3.977,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 0,
+        "ankle": 15,
+        "dense_min_clearance_mm": 3.875,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 0,
+        "ankle": 30,
+        "dense_min_clearance_mm": 3.54,
+        "penetrating_samples": 0,
+        "blind": true
+      },
+      {
+        "hip": 30,
+        "flex": 20,
+        "ankle": -30,
+        "dense_min_clearance_mm": 0.673,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 20,
+        "ankle": -15,
+        "dense_min_clearance_mm": 0.592,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 20,
+        "ankle": 0,
+        "dense_min_clearance_mm": 0.51,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 20,
+        "ankle": 15,
+        "dense_min_clearance_mm": 0.427,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 20,
+        "ankle": 30,
+        "dense_min_clearance_mm": 0.346,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 40,
+        "ankle": -30,
+        "dense_min_clearance_mm": -3.142,
+        "penetrating_samples": 47,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 40,
+        "ankle": -15,
+        "dense_min_clearance_mm": -3.228,
+        "penetrating_samples": 50,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 40,
+        "ankle": 0,
+        "dense_min_clearance_mm": -3.315,
+        "penetrating_samples": 57,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 40,
+        "ankle": 15,
+        "dense_min_clearance_mm": -3.402,
+        "penetrating_samples": 57,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 40,
+        "ankle": 30,
+        "dense_min_clearance_mm": -3.488,
+        "penetrating_samples": 57,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 60,
+        "ankle": -30,
+        "dense_min_clearance_mm": -7.61,
+        "penetrating_samples": 216,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 60,
+        "ankle": -15,
+        "dense_min_clearance_mm": -7.638,
+        "penetrating_samples": 216,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 60,
+        "ankle": 0,
+        "dense_min_clearance_mm": -7.667,
+        "penetrating_samples": 217,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 60,
+        "ankle": 15,
+        "dense_min_clearance_mm": -7.695,
+        "penetrating_samples": 217,
+        "blind": true
+      },
+      {
+        "hip": 30,
+        "flex": 60,
+        "ankle": 30,
+        "dense_min_clearance_mm": -7.723,
+        "penetrating_samples": 217,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 90,
+        "ankle": -30,
+        "dense_min_clearance_mm": -15.112,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 90,
+        "ankle": -15,
+        "dense_min_clearance_mm": -15.138,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 90,
+        "ankle": 0,
+        "dense_min_clearance_mm": -15.164,
+        "penetrating_samples": 450,
+        "blind": true
+      },
+      {
+        "hip": 30,
+        "flex": 90,
+        "ankle": 15,
+        "dense_min_clearance_mm": -15.191,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 90,
+        "ankle": 30,
+        "dense_min_clearance_mm": -15.217,
+        "penetrating_samples": 452,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 0,
+        "ankle": -30,
+        "dense_min_clearance_mm": 2.801,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 0,
+        "ankle": -15,
+        "dense_min_clearance_mm": 3.977,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 0,
+        "ankle": 0,
+        "dense_min_clearance_mm": 3.977,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 0,
+        "ankle": 15,
+        "dense_min_clearance_mm": 3.875,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 0,
+        "ankle": 30,
+        "dense_min_clearance_mm": 3.54,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 20,
+        "ankle": -30,
+        "dense_min_clearance_mm": 0.673,
+        "penetrating_samples": 0,
+        "blind": true
+      },
+      {
+        "hip": 60,
+        "flex": 20,
+        "ankle": -15,
+        "dense_min_clearance_mm": 0.592,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 20,
+        "ankle": 0,
+        "dense_min_clearance_mm": 0.51,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 20,
+        "ankle": 15,
+        "dense_min_clearance_mm": 0.427,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 20,
+        "ankle": 30,
+        "dense_min_clearance_mm": 0.346,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 40,
+        "ankle": -30,
+        "dense_min_clearance_mm": -3.142,
+        "penetrating_samples": 47,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 40,
+        "ankle": -15,
+        "dense_min_clearance_mm": -3.228,
+        "penetrating_samples": 50,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 40,
+        "ankle": 0,
+        "dense_min_clearance_mm": -3.315,
+        "penetrating_samples": 57,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 40,
+        "ankle": 15,
+        "dense_min_clearance_mm": -3.402,
+        "penetrating_samples": 57,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 40,
+        "ankle": 30,
+        "dense_min_clearance_mm": -3.488,
+        "penetrating_samples": 57,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 60,
+        "ankle": -30,
+        "dense_min_clearance_mm": -7.61,
+        "penetrating_samples": 216,
+        "blind": true
+      },
+      {
+        "hip": 60,
+        "flex": 60,
+        "ankle": -15,
+        "dense_min_clearance_mm": -7.638,
+        "penetrating_samples": 216,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 60,
+        "ankle": 0,
+        "dense_min_clearance_mm": -7.667,
+        "penetrating_samples": 217,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 60,
+        "ankle": 15,
+        "dense_min_clearance_mm": -7.695,
+        "penetrating_samples": 217,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 60,
+        "ankle": 30,
+        "dense_min_clearance_mm": -7.723,
+        "penetrating_samples": 217,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 90,
+        "ankle": -30,
+        "dense_min_clearance_mm": -15.112,
+        "penetrating_samples": 450,
+        "blind": true
+      },
+      {
+        "hip": 60,
+        "flex": 90,
+        "ankle": -15,
+        "dense_min_clearance_mm": -15.138,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 90,
+        "ankle": 0,
+        "dense_min_clearance_mm": -15.164,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 90,
+        "ankle": 15,
+        "dense_min_clearance_mm": -15.191,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 90,
+        "ankle": 30,
+        "dense_min_clearance_mm": -15.217,
+        "penetrating_samples": 452,
+        "blind": true
+      }
+    ],
+    "heavy": [
+      {
+        "hip": 0,
+        "flex": 0,
+        "ankle": -30,
+        "dense_min_clearance_mm": 2.63,
+        "penetrating_samples": 0,
+        "blind": true
+      },
+      {
+        "hip": 0,
+        "flex": 0,
+        "ankle": -15,
+        "dense_min_clearance_mm": 3.998,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 0,
+        "ankle": 0,
+        "dense_min_clearance_mm": 3.998,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 0,
+        "ankle": 15,
+        "dense_min_clearance_mm": 3.865,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 0,
+        "ankle": 30,
+        "dense_min_clearance_mm": 3.154,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 20,
+        "ankle": -30,
+        "dense_min_clearance_mm": 0.722,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 20,
+        "ankle": -15,
+        "dense_min_clearance_mm": 0.636,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 20,
+        "ankle": 0,
+        "dense_min_clearance_mm": 0.548,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 20,
+        "ankle": 15,
+        "dense_min_clearance_mm": 0.459,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 20,
+        "ankle": 30,
+        "dense_min_clearance_mm": 0.373,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 40,
+        "ankle": -30,
+        "dense_min_clearance_mm": -3.058,
+        "penetrating_samples": 44,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 40,
+        "ankle": -15,
+        "dense_min_clearance_mm": -3.144,
+        "penetrating_samples": 45,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 40,
+        "ankle": 0,
+        "dense_min_clearance_mm": -3.232,
+        "penetrating_samples": 45,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 40,
+        "ankle": 15,
+        "dense_min_clearance_mm": -3.32,
+        "penetrating_samples": 48,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 40,
+        "ankle": 30,
+        "dense_min_clearance_mm": -3.406,
+        "penetrating_samples": 50,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 60,
+        "ankle": -30,
+        "dense_min_clearance_mm": -7.77,
+        "penetrating_samples": 217,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 60,
+        "ankle": -15,
+        "dense_min_clearance_mm": -7.802,
+        "penetrating_samples": 218,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 60,
+        "ankle": 0,
+        "dense_min_clearance_mm": -7.835,
+        "penetrating_samples": 220,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 60,
+        "ankle": 15,
+        "dense_min_clearance_mm": -7.868,
+        "penetrating_samples": 220,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 60,
+        "ankle": 30,
+        "dense_min_clearance_mm": -7.9,
+        "penetrating_samples": 222,
+        "blind": true
+      },
+      {
+        "hip": 0,
+        "flex": 90,
+        "ankle": -30,
+        "dense_min_clearance_mm": -15.496,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 90,
+        "ankle": -15,
+        "dense_min_clearance_mm": -15.515,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 90,
+        "ankle": 0,
+        "dense_min_clearance_mm": -15.536,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 90,
+        "ankle": 15,
+        "dense_min_clearance_mm": -15.557,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 0,
+        "flex": 90,
+        "ankle": 30,
+        "dense_min_clearance_mm": -15.577,
+        "penetrating_samples": 454,
+        "blind": true
+      },
+      {
+        "hip": 30,
+        "flex": 0,
+        "ankle": -30,
+        "dense_min_clearance_mm": 2.63,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 0,
+        "ankle": -15,
+        "dense_min_clearance_mm": 3.998,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 0,
+        "ankle": 0,
+        "dense_min_clearance_mm": 3.998,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 0,
+        "ankle": 15,
+        "dense_min_clearance_mm": 3.865,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 0,
+        "ankle": 30,
+        "dense_min_clearance_mm": 3.154,
+        "penetrating_samples": 0,
+        "blind": true
+      },
+      {
+        "hip": 30,
+        "flex": 20,
+        "ankle": -30,
+        "dense_min_clearance_mm": 0.722,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 20,
+        "ankle": -15,
+        "dense_min_clearance_mm": 0.636,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 20,
+        "ankle": 0,
+        "dense_min_clearance_mm": 0.548,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 20,
+        "ankle": 15,
+        "dense_min_clearance_mm": 0.459,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 20,
+        "ankle": 30,
+        "dense_min_clearance_mm": 0.373,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 40,
+        "ankle": -30,
+        "dense_min_clearance_mm": -3.058,
+        "penetrating_samples": 44,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 40,
+        "ankle": -15,
+        "dense_min_clearance_mm": -3.144,
+        "penetrating_samples": 45,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 40,
+        "ankle": 0,
+        "dense_min_clearance_mm": -3.232,
+        "penetrating_samples": 45,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 40,
+        "ankle": 15,
+        "dense_min_clearance_mm": -3.32,
+        "penetrating_samples": 48,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 40,
+        "ankle": 30,
+        "dense_min_clearance_mm": -3.406,
+        "penetrating_samples": 50,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 60,
+        "ankle": -30,
+        "dense_min_clearance_mm": -7.77,
+        "penetrating_samples": 217,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 60,
+        "ankle": -15,
+        "dense_min_clearance_mm": -7.802,
+        "penetrating_samples": 218,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 60,
+        "ankle": 0,
+        "dense_min_clearance_mm": -7.835,
+        "penetrating_samples": 220,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 60,
+        "ankle": 15,
+        "dense_min_clearance_mm": -7.868,
+        "penetrating_samples": 220,
+        "blind": true
+      },
+      {
+        "hip": 30,
+        "flex": 60,
+        "ankle": 30,
+        "dense_min_clearance_mm": -7.9,
+        "penetrating_samples": 222,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 90,
+        "ankle": -30,
+        "dense_min_clearance_mm": -15.496,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 90,
+        "ankle": -15,
+        "dense_min_clearance_mm": -15.515,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 90,
+        "ankle": 0,
+        "dense_min_clearance_mm": -15.536,
+        "penetrating_samples": 450,
+        "blind": true
+      },
+      {
+        "hip": 30,
+        "flex": 90,
+        "ankle": 15,
+        "dense_min_clearance_mm": -15.557,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 30,
+        "flex": 90,
+        "ankle": 30,
+        "dense_min_clearance_mm": -15.577,
+        "penetrating_samples": 454,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 0,
+        "ankle": -30,
+        "dense_min_clearance_mm": 2.63,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 0,
+        "ankle": -15,
+        "dense_min_clearance_mm": 3.998,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 0,
+        "ankle": 0,
+        "dense_min_clearance_mm": 3.998,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 0,
+        "ankle": 15,
+        "dense_min_clearance_mm": 3.865,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 0,
+        "ankle": 30,
+        "dense_min_clearance_mm": 3.154,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 20,
+        "ankle": -30,
+        "dense_min_clearance_mm": 0.722,
+        "penetrating_samples": 0,
+        "blind": true
+      },
+      {
+        "hip": 60,
+        "flex": 20,
+        "ankle": -15,
+        "dense_min_clearance_mm": 0.636,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 20,
+        "ankle": 0,
+        "dense_min_clearance_mm": 0.548,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 20,
+        "ankle": 15,
+        "dense_min_clearance_mm": 0.459,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 20,
+        "ankle": 30,
+        "dense_min_clearance_mm": 0.373,
+        "penetrating_samples": 0,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 40,
+        "ankle": -30,
+        "dense_min_clearance_mm": -3.058,
+        "penetrating_samples": 44,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 40,
+        "ankle": -15,
+        "dense_min_clearance_mm": -3.144,
+        "penetrating_samples": 45,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 40,
+        "ankle": 0,
+        "dense_min_clearance_mm": -3.232,
+        "penetrating_samples": 45,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 40,
+        "ankle": 15,
+        "dense_min_clearance_mm": -3.32,
+        "penetrating_samples": 48,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 40,
+        "ankle": 30,
+        "dense_min_clearance_mm": -3.406,
+        "penetrating_samples": 50,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 60,
+        "ankle": -30,
+        "dense_min_clearance_mm": -7.77,
+        "penetrating_samples": 217,
+        "blind": true
+      },
+      {
+        "hip": 60,
+        "flex": 60,
+        "ankle": -15,
+        "dense_min_clearance_mm": -7.802,
+        "penetrating_samples": 218,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 60,
+        "ankle": 0,
+        "dense_min_clearance_mm": -7.835,
+        "penetrating_samples": 220,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 60,
+        "ankle": 15,
+        "dense_min_clearance_mm": -7.868,
+        "penetrating_samples": 220,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 60,
+        "ankle": 30,
+        "dense_min_clearance_mm": -7.9,
+        "penetrating_samples": 222,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 90,
+        "ankle": -30,
+        "dense_min_clearance_mm": -15.496,
+        "penetrating_samples": 450,
+        "blind": true
+      },
+      {
+        "hip": 60,
+        "flex": 90,
+        "ankle": -15,
+        "dense_min_clearance_mm": -15.515,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 90,
+        "ankle": 0,
+        "dense_min_clearance_mm": -15.536,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 90,
+        "ankle": 15,
+        "dense_min_clearance_mm": -15.557,
+        "penetrating_samples": 450,
+        "blind": false
+      },
+      {
+        "hip": 60,
+        "flex": 90,
+        "ankle": 30,
+        "dense_min_clearance_mm": -15.577,
+        "penetrating_samples": 454,
+        "blind": true
+      }
+    ]
+  },
+  "selected": {
+    "neutral": {
+      "blind": [
+        [
+          0,
+          0,
+          -30
+        ],
+        [
+          0,
+          60,
+          30
+        ],
+        [
+          0,
+          90,
+          30
+        ],
+        [
+          30,
+          0,
+          30
+        ],
+        [
+          30,
+          60,
+          15
+        ],
+        [
+          30,
+          90,
+          0
+        ],
+        [
+          60,
+          20,
+          -30
+        ],
+        [
+          60,
+          60,
+          -30
+        ],
+        [
+          60,
+          90,
+          -30
+        ],
+        [
+          60,
+          90,
+          30
+        ]
+      ],
+      "riskiest_nonblind": [
+        [
+          30,
+          90,
+          30
+        ],
+        [
+          0,
+          90,
+          15
+        ],
+        [
+          30,
+          90,
+          15
+        ],
+        [
+          60,
+          90,
+          15
+        ],
+        [
+          0,
+          90,
+          0
+        ],
+        [
+          60,
+          90,
+          0
+        ]
+      ]
+    },
+    "slim": {
+      "blind": [
+        [
+          0,
+          0,
+          -30
+        ],
+        [
+          0,
+          60,
+          30
+        ],
+        [
+          0,
+          90,
+          30
+        ],
+        [
+          30,
+          0,
+          30
+        ],
+        [
+          30,
+          60,
+          15
+        ],
+        [
+          30,
+          90,
+          0
+        ],
+        [
+          60,
+          20,
+          -30
+        ],
+        [
+          60,
+          60,
+          -30
+        ],
+        [
+          60,
+          90,
+          -30
+        ],
+        [
+          60,
+          90,
+          30
+        ]
+      ],
+      "riskiest_nonblind": [
+        [
+          30,
+          90,
+          30
+        ],
+        [
+          0,
+          90,
+          15
+        ],
+        [
+          30,
+          90,
+          15
+        ],
+        [
+          60,
+          90,
+          15
+        ],
+        [
+          0,
+          90,
+          0
+        ],
+        [
+          60,
+          90,
+          0
+        ]
+      ]
+    },
+    "heavy": {
+      "blind": [
+        [
+          0,
+          0,
+          -30
+        ],
+        [
+          0,
+          60,
+          30
+        ],
+        [
+          0,
+          90,
+          30
+        ],
+        [
+          30,
+          0,
+          30
+        ],
+        [
+          30,
+          60,
+          15
+        ],
+        [
+          30,
+          90,
+          0
+        ],
+        [
+          60,
+          20,
+          -30
+        ],
+        [
+          60,
+          60,
+          -30
+        ],
+        [
+          60,
+          90,
+          -30
+        ],
+        [
+          60,
+          90,
+          30
+        ]
+      ],
+      "riskiest_nonblind": [
+        [
+          30,
+          90,
+          30
+        ],
+        [
+          0,
+          90,
+          15
+        ],
+        [
+          30,
+          90,
+          15
+        ],
+        [
+          60,
+          90,
+          15
+        ],
+        [
+          0,
+          90,
+          0
+        ],
+        [
+          60,
+          90,
+          0
+        ]
+      ]
+    }
+  },
+  "exact": [
+    {
+      "min_clearance_mm": 2.63,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 7,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 119,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.832,
+          1.064
+        ],
+        "circumferential_stretch_all": [
+          0.417,
+          1.729
+        ],
+        "longitudinal_stretch_knee_band": [
+          1.0,
+          1.0
+        ],
+        "circumferential_stretch_knee_band": [
+          1.0,
+          1.0
+        ],
+        "shear_change_deg_all": {
+          "mean": 1.52,
+          "p95": 7.79,
+          "max": 32.18
+        },
+        "bend_change_deg_all": {
+          "mean": 17.04,
+          "p95": 31.74,
+          "max": 178.44
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.729,
+        "min_edge_stretch": 0.417,
+        "knee_band_max_edge_stretch": 1.001,
+        "knee_band_min_edge_stretch": 1.0
+      },
+      "volume_cm3": 490.67,
+      "body": "neutral",
+      "hip": 0,
+      "flex": 0,
+      "ankle": -30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -7.528,
+      "max_penetration_mm": 7.528,
+      "penetrating_samples": 204,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 164,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 210,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.931,
+          1.252
+        ],
+        "circumferential_stretch_all": [
+          0.351,
+          2.084
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.931,
+          1.049
+        ],
+        "circumferential_stretch_knee_band": [
+          0.558,
+          1.299
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.74,
+          "p95": 12.45,
+          "max": 39.73
+        },
+        "bend_change_deg_all": {
+          "mean": 55.59,
+          "p95": 89.89,
+          "max": 172.52
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 2.084,
+        "min_edge_stretch": 0.351,
+        "knee_band_max_edge_stretch": 1.328,
+        "knee_band_min_edge_stretch": 0.558
+      },
+      "volume_cm3": 488.35,
+      "body": "neutral",
+      "hip": 0,
+      "flex": 60,
+      "ankle": 30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -15.161,
+      "max_penetration_mm": 15.161,
+      "penetrating_samples": 445,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 229,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.898,
+          1.378
+        ],
+        "circumferential_stretch_all": [
+          0.33,
+          2.084
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.898,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.33,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 3.41,
+          "p95": 15.93,
+          "max": 41.9
+        },
+        "bend_change_deg_all": {
+          "mean": 73.08,
+          "p95": 119.58,
+          "max": 170.51
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 2.084,
+        "min_edge_stretch": 0.33,
+        "knee_band_max_edge_stretch": 1.495,
+        "knee_band_min_edge_stretch": 0.33
+      },
+      "volume_cm3": 484.31,
+      "body": "neutral",
+      "hip": 0,
+      "flex": 90,
+      "ankle": 30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": 3.189,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 0,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.937,
+          1.171
+        ],
+        "circumferential_stretch_all": [
+          0.351,
+          2.084
+        ],
+        "longitudinal_stretch_knee_band": [
+          1.0,
+          1.0
+        ],
+        "circumferential_stretch_knee_band": [
+          1.0,
+          1.0
+        ],
+        "shear_change_deg_all": {
+          "mean": 1.45,
+          "p95": 6.61,
+          "max": 39.73
+        },
+        "bend_change_deg_all": {
+          "mean": 36.14,
+          "p95": 59.93,
+          "max": 167.95
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 2.084,
+        "min_edge_stretch": 0.351,
+        "knee_band_max_edge_stretch": 1.0,
+        "knee_band_min_edge_stretch": 0.999
+      },
+      "volume_cm3": 492.91,
+      "body": "neutral",
+      "hip": 30,
+      "flex": 0,
+      "ankle": 30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -7.496,
+      "max_penetration_mm": 7.496,
+      "penetrating_samples": 203,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 162,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 208,
+      "sock_self_intersections": 9,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.931,
+          1.25
+        ],
+        "circumferential_stretch_all": [
+          0.558,
+          1.53
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.931,
+          1.049
+        ],
+        "circumferential_stretch_knee_band": [
+          0.558,
+          1.299
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.06,
+          "p95": 10.04,
+          "max": 28.89
+        },
+        "bend_change_deg_all": {
+          "mean": 66.16,
+          "p95": 104.67,
+          "max": 173.84
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.53,
+        "min_edge_stretch": 0.558,
+        "knee_band_max_edge_stretch": 1.328,
+        "knee_band_min_edge_stretch": 0.558
+      },
+      "volume_cm3": 487.82,
+      "body": "neutral",
+      "hip": 30,
+      "flex": 60,
+      "ankle": 15,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -15.12,
+      "max_penetration_mm": 15.12,
+      "penetrating_samples": 442,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 227,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 26,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.898,
+          1.377
+        ],
+        "circumferential_stretch_all": [
+          0.33,
+          1.494
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.898,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.33,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.06,
+          "p95": 14.29,
+          "max": 42.04
+        },
+        "bend_change_deg_all": {
+          "mean": 76.57,
+          "p95": 119.82,
+          "max": 165.63
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.494,
+        "min_edge_stretch": 0.33,
+        "knee_band_max_edge_stretch": 1.494,
+        "knee_band_min_edge_stretch": 0.33
+      },
+      "volume_cm3": 483.1,
+      "body": "neutral",
+      "hip": 30,
+      "flex": 90,
+      "ankle": 0,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": 0.859,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 26,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 119,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.832,
+          1.081
+        ],
+        "circumferential_stretch_all": [
+          0.417,
+          1.729
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.976,
+          1.012
+        ],
+        "circumferential_stretch_knee_band": [
+          0.856,
+          1.099
+        ],
+        "shear_change_deg_all": {
+          "mean": 1.98,
+          "p95": 8.14,
+          "max": 32.18
+        },
+        "bend_change_deg_all": {
+          "mean": 42.32,
+          "p95": 78.59,
+          "max": 166.04
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.729,
+        "min_edge_stretch": 0.417,
+        "knee_band_max_edge_stretch": 1.11,
+        "knee_band_min_edge_stretch": 0.856
+      },
+      "volume_cm3": 489.55,
+      "body": "neutral",
+      "hip": 60,
+      "flex": 20,
+      "ankle": -30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -7.398,
+      "max_penetration_mm": 7.398,
+      "penetrating_samples": 198,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 163,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 208,
+      "sock_self_intersections": 119,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.832,
+          1.246
+        ],
+        "circumferential_stretch_all": [
+          0.417,
+          1.729
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.931,
+          1.049
+        ],
+        "circumferential_stretch_knee_band": [
+          0.558,
+          1.298
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.9,
+          "p95": 13.56,
+          "max": 32.18
+        },
+        "bend_change_deg_all": {
+          "mean": 66.21,
+          "p95": 115.56,
+          "max": 163.98
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.729,
+        "min_edge_stretch": 0.417,
+        "knee_band_max_edge_stretch": 1.327,
+        "knee_band_min_edge_stretch": 0.558
+      },
+      "volume_cm3": 485.79,
+      "body": "neutral",
+      "hip": 60,
+      "flex": 60,
+      "ankle": -30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -15.079,
+      "max_penetration_mm": 15.079,
+      "penetrating_samples": 442,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 231,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 119,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.832,
+          1.376
+        ],
+        "circumferential_stretch_all": [
+          0.33,
+          1.729
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.898,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.33,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 3.58,
+          "p95": 16.68,
+          "max": 42.18
+        },
+        "bend_change_deg_all": {
+          "mean": 81.85,
+          "p95": 136.18,
+          "max": 171.01
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.729,
+        "min_edge_stretch": 0.33,
+        "knee_band_max_edge_stretch": 1.493,
+        "knee_band_min_edge_stretch": 0.33
+      },
+      "volume_cm3": 481.6,
+      "body": "neutral",
+      "hip": 60,
+      "flex": 90,
+      "ankle": -30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -15.161,
+      "max_penetration_mm": 15.161,
+      "penetrating_samples": 445,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 229,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.898,
+          1.378
+        ],
+        "circumferential_stretch_all": [
+          0.33,
+          2.084
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.898,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.33,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 3.41,
+          "p95": 15.93,
+          "max": 41.9
+        },
+        "bend_change_deg_all": {
+          "mean": 96.06,
+          "p95": 167.31,
+          "max": 179.97
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 2.084,
+        "min_edge_stretch": 0.33,
+        "knee_band_max_edge_stretch": 1.495,
+        "knee_band_min_edge_stretch": 0.33
+      },
+      "volume_cm3": 484.31,
+      "body": "neutral",
+      "hip": 60,
+      "flex": 90,
+      "ankle": 30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -15.161,
+      "max_penetration_mm": 15.161,
+      "penetrating_samples": 445,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 229,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.898,
+          1.378
+        ],
+        "circumferential_stretch_all": [
+          0.33,
+          2.084
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.898,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.33,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 3.41,
+          "p95": 15.93,
+          "max": 41.9
+        },
+        "bend_change_deg_all": {
+          "mean": 86.88,
+          "p95": 147.53,
+          "max": 171.67
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 2.084,
+        "min_edge_stretch": 0.33,
+        "knee_band_max_edge_stretch": 1.495,
+        "knee_band_min_edge_stretch": 0.33
+      },
+      "volume_cm3": 484.31,
+      "body": "neutral",
+      "hip": 30,
+      "flex": 90,
+      "ankle": 30,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": -15.14,
+      "max_penetration_mm": 15.14,
+      "penetrating_samples": 442,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 227,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 9,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.898,
+          1.377
+        ],
+        "circumferential_stretch_all": [
+          0.33,
+          1.53
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.898,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.33,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.73,
+          "p95": 14.56,
+          "max": 41.97
+        },
+        "bend_change_deg_all": {
+          "mean": 66.85,
+          "p95": 104.84,
+          "max": 169.08
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.53,
+        "min_edge_stretch": 0.33,
+        "knee_band_max_edge_stretch": 1.494,
+        "knee_band_min_edge_stretch": 0.33
+      },
+      "volume_cm3": 483.74,
+      "body": "neutral",
+      "hip": 0,
+      "flex": 90,
+      "ankle": 15,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": -15.14,
+      "max_penetration_mm": 15.14,
+      "penetrating_samples": 442,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 227,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 9,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.898,
+          1.377
+        ],
+        "circumferential_stretch_all": [
+          0.33,
+          1.53
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.898,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.33,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.73,
+          "p95": 14.56,
+          "max": 41.97
+        },
+        "bend_change_deg_all": {
+          "mean": 81.99,
+          "p95": 133.78,
+          "max": 172.52
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.53,
+        "min_edge_stretch": 0.33,
+        "knee_band_max_edge_stretch": 1.494,
+        "knee_band_min_edge_stretch": 0.33
+      },
+      "volume_cm3": 483.74,
+      "body": "neutral",
+      "hip": 30,
+      "flex": 90,
+      "ankle": 15,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": -15.14,
+      "max_penetration_mm": 15.14,
+      "penetrating_samples": 442,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 227,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 9,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.898,
+          1.377
+        ],
+        "circumferential_stretch_all": [
+          0.33,
+          1.53
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.898,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.33,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.73,
+          "p95": 14.56,
+          "max": 41.97
+        },
+        "bend_change_deg_all": {
+          "mean": 94.12,
+          "p95": 160.46,
+          "max": 175.77
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.53,
+        "min_edge_stretch": 0.33,
+        "knee_band_max_edge_stretch": 1.494,
+        "knee_band_min_edge_stretch": 0.33
+      },
+      "volume_cm3": 483.74,
+      "body": "neutral",
+      "hip": 60,
+      "flex": 90,
+      "ankle": 15,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": -15.12,
+      "max_penetration_mm": 15.12,
+      "penetrating_samples": 442,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 227,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 26,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.898,
+          1.377
+        ],
+        "circumferential_stretch_all": [
+          0.33,
+          1.494
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.898,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.33,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.06,
+          "p95": 14.29,
+          "max": 42.04
+        },
+        "bend_change_deg_all": {
+          "mean": 60.47,
+          "p95": 90.0,
+          "max": 169.08
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.494,
+        "min_edge_stretch": 0.33,
+        "knee_band_max_edge_stretch": 1.494,
+        "knee_band_min_edge_stretch": 0.33
+      },
+      "volume_cm3": 483.1,
+      "body": "neutral",
+      "hip": 0,
+      "flex": 90,
+      "ankle": 0,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": -15.12,
+      "max_penetration_mm": 15.12,
+      "penetrating_samples": 442,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 227,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 26,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.898,
+          1.377
+        ],
+        "circumferential_stretch_all": [
+          0.33,
+          1.494
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.898,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.33,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.06,
+          "p95": 14.29,
+          "max": 42.04
+        },
+        "bend_change_deg_all": {
+          "mean": 90.59,
+          "p95": 148.73,
+          "max": 170.5
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.494,
+        "min_edge_stretch": 0.33,
+        "knee_band_max_edge_stretch": 1.494,
+        "knee_band_min_edge_stretch": 0.33
+      },
+      "volume_cm3": 483.1,
+      "body": "neutral",
+      "hip": 60,
+      "flex": 90,
+      "ankle": 0,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": 2.801,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 4,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 102,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.841,
+          1.063
+        ],
+        "circumferential_stretch_all": [
+          0.395,
+          1.724
+        ],
+        "longitudinal_stretch_knee_band": [
+          1.0,
+          1.0
+        ],
+        "circumferential_stretch_knee_band": [
+          1.0,
+          1.0
+        ],
+        "shear_change_deg_all": {
+          "mean": 1.53,
+          "p95": 8.01,
+          "max": 36.35
+        },
+        "bend_change_deg_all": {
+          "mean": 17.04,
+          "p95": 31.93,
+          "max": 173.4
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.724,
+        "min_edge_stretch": 0.395,
+        "knee_band_max_edge_stretch": 1.001,
+        "knee_band_min_edge_stretch": 1.0
+      },
+      "volume_cm3": 481.2,
+      "body": "slim",
+      "hip": 0,
+      "flex": 0,
+      "ankle": -30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -7.723,
+      "max_penetration_mm": 7.723,
+      "penetrating_samples": 217,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 177,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 218,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.93,
+          1.257
+        ],
+        "circumferential_stretch_all": [
+          0.352,
+          1.934
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.93,
+          1.048
+        ],
+        "circumferential_stretch_knee_band": [
+          0.566,
+          1.278
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.78,
+          "p95": 12.54,
+          "max": 39.71
+        },
+        "bend_change_deg_all": {
+          "mean": 55.65,
+          "p95": 89.75,
+          "max": 165.87
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 2.123,
+        "min_edge_stretch": 0.352,
+        "knee_band_max_edge_stretch": 1.318,
+        "knee_band_min_edge_stretch": 0.566
+      },
+      "volume_cm3": 482.54,
+      "body": "slim",
+      "hip": 0,
+      "flex": 60,
+      "ankle": 30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -15.217,
+      "max_penetration_mm": 15.217,
+      "penetrating_samples": 452,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 229,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 304,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.895,
+          1.383
+        ],
+        "circumferential_stretch_all": [
+          0.342,
+          1.934
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.895,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.342,
+          1.418
+        ],
+        "shear_change_deg_all": {
+          "mean": 3.46,
+          "p95": 16.68,
+          "max": 41.92
+        },
+        "bend_change_deg_all": {
+          "mean": 73.3,
+          "p95": 119.56,
+          "max": 175.58
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 2.123,
+        "min_edge_stretch": 0.342,
+        "knee_band_max_edge_stretch": 1.481,
+        "knee_band_min_edge_stretch": 0.342
+      },
+      "volume_cm3": 479.83,
+      "body": "slim",
+      "hip": 0,
+      "flex": 90,
+      "ankle": 30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": 3.54,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 0,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.938,
+          1.162
+        ],
+        "circumferential_stretch_all": [
+          0.352,
+          1.934
+        ],
+        "longitudinal_stretch_knee_band": [
+          1.0,
+          1.0
+        ],
+        "circumferential_stretch_knee_band": [
+          1.0,
+          1.0
+        ],
+        "shear_change_deg_all": {
+          "mean": 1.46,
+          "p95": 6.57,
+          "max": 39.71
+        },
+        "bend_change_deg_all": {
+          "mean": 36.03,
+          "p95": 59.87,
+          "max": 93.31
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 2.123,
+        "min_edge_stretch": 0.352,
+        "knee_band_max_edge_stretch": 1.0,
+        "knee_band_min_edge_stretch": 0.999
+      },
+      "volume_cm3": 484.38,
+      "body": "slim",
+      "hip": 30,
+      "flex": 0,
+      "ankle": 30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -7.695,
+      "max_penetration_mm": 7.695,
+      "penetrating_samples": 217,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 174,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 218,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.93,
+          1.255
+        ],
+        "circumferential_stretch_all": [
+          0.566,
+          1.458
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.93,
+          1.048
+        ],
+        "circumferential_stretch_knee_band": [
+          0.566,
+          1.278
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.09,
+          "p95": 9.99,
+          "max": 28.89
+        },
+        "bend_change_deg_all": {
+          "mean": 66.17,
+          "p95": 104.56,
+          "max": 158.2
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.518,
+        "min_edge_stretch": 0.566,
+        "knee_band_max_edge_stretch": 1.318,
+        "knee_band_min_edge_stretch": 0.566
+      },
+      "volume_cm3": 481.77,
+      "body": "slim",
+      "hip": 30,
+      "flex": 60,
+      "ankle": 15,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -15.164,
+      "max_penetration_mm": 15.164,
+      "penetrating_samples": 450,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 228,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 10,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.895,
+          1.383
+        ],
+        "circumferential_stretch_all": [
+          0.342,
+          1.48
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.895,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.342,
+          1.418
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.1,
+          "p95": 14.49,
+          "max": 42.06
+        },
+        "bend_change_deg_all": {
+          "mean": 77.03,
+          "p95": 119.87,
+          "max": 176.08
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.48,
+        "min_edge_stretch": 0.342,
+        "knee_band_max_edge_stretch": 1.48,
+        "knee_band_min_edge_stretch": 0.342
+      },
+      "volume_cm3": 478.12,
+      "body": "slim",
+      "hip": 30,
+      "flex": 90,
+      "ankle": 0,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": 0.673,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 28,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 102,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.841,
+          1.083
+        ],
+        "circumferential_stretch_all": [
+          0.395,
+          1.724
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.976,
+          1.012
+        ],
+        "circumferential_stretch_knee_band": [
+          0.858,
+          1.092
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.0,
+          "p95": 8.17,
+          "max": 36.35
+        },
+        "bend_change_deg_all": {
+          "mean": 42.09,
+          "p95": 79.37,
+          "max": 155.74
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.724,
+        "min_edge_stretch": 0.395,
+        "knee_band_max_edge_stretch": 1.106,
+        "knee_band_min_edge_stretch": 0.858
+      },
+      "volume_cm3": 480.97,
+      "body": "slim",
+      "hip": 60,
+      "flex": 20,
+      "ankle": -30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -7.61,
+      "max_penetration_mm": 7.61,
+      "penetrating_samples": 216,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 174,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 210,
+      "sock_self_intersections": 102,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.841,
+          1.251
+        ],
+        "circumferential_stretch_all": [
+          0.395,
+          1.724
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.93,
+          1.048
+        ],
+        "circumferential_stretch_knee_band": [
+          0.566,
+          1.278
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.94,
+          "p95": 13.54,
+          "max": 36.35
+        },
+        "bend_change_deg_all": {
+          "mean": 66.36,
+          "p95": 117.31,
+          "max": 162.89
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.724,
+        "min_edge_stretch": 0.395,
+        "knee_band_max_edge_stretch": 1.317,
+        "knee_band_min_edge_stretch": 0.566
+      },
+      "volume_cm3": 479.0,
+      "body": "slim",
+      "hip": 60,
+      "flex": 60,
+      "ankle": -30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -15.112,
+      "max_penetration_mm": 15.112,
+      "penetrating_samples": 450,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 229,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 102,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.841,
+          1.382
+        ],
+        "circumferential_stretch_all": [
+          0.342,
+          1.724
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.895,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.342,
+          1.418
+        ],
+        "shear_change_deg_all": {
+          "mean": 3.63,
+          "p95": 17.2,
+          "max": 42.2
+        },
+        "bend_change_deg_all": {
+          "mean": 82.29,
+          "p95": 141.35,
+          "max": 172.67
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.724,
+        "min_edge_stretch": 0.342,
+        "knee_band_max_edge_stretch": 1.479,
+        "knee_band_min_edge_stretch": 0.342
+      },
+      "volume_cm3": 476.11,
+      "body": "slim",
+      "hip": 60,
+      "flex": 90,
+      "ankle": -30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -15.217,
+      "max_penetration_mm": 15.217,
+      "penetrating_samples": 452,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 229,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 304,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.895,
+          1.383
+        ],
+        "circumferential_stretch_all": [
+          0.342,
+          1.934
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.895,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.342,
+          1.418
+        ],
+        "shear_change_deg_all": {
+          "mean": 3.46,
+          "p95": 16.68,
+          "max": 41.92
+        },
+        "bend_change_deg_all": {
+          "mean": 96.31,
+          "p95": 168.0,
+          "max": 179.88
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 2.123,
+        "min_edge_stretch": 0.342,
+        "knee_band_max_edge_stretch": 1.481,
+        "knee_band_min_edge_stretch": 0.342
+      },
+      "volume_cm3": 479.83,
+      "body": "slim",
+      "hip": 60,
+      "flex": 90,
+      "ankle": 30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -15.217,
+      "max_penetration_mm": 15.217,
+      "penetrating_samples": 452,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 229,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 304,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.895,
+          1.383
+        ],
+        "circumferential_stretch_all": [
+          0.342,
+          1.934
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.895,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.342,
+          1.418
+        ],
+        "shear_change_deg_all": {
+          "mean": 3.46,
+          "p95": 16.68,
+          "max": 41.92
+        },
+        "bend_change_deg_all": {
+          "mean": 87.12,
+          "p95": 148.12,
+          "max": 176.1
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 2.123,
+        "min_edge_stretch": 0.342,
+        "knee_band_max_edge_stretch": 1.481,
+        "knee_band_min_edge_stretch": 0.342
+      },
+      "volume_cm3": 479.83,
+      "body": "slim",
+      "hip": 30,
+      "flex": 90,
+      "ankle": 30,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": -15.191,
+      "max_penetration_mm": 15.191,
+      "penetrating_samples": 450,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 229,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 306,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.895,
+          1.383
+        ],
+        "circumferential_stretch_all": [
+          0.342,
+          1.48
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.895,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.342,
+          1.418
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.77,
+          "p95": 14.74,
+          "max": 41.99
+        },
+        "bend_change_deg_all": {
+          "mean": 67.08,
+          "p95": 104.84,
+          "max": 175.58
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.518,
+        "min_edge_stretch": 0.342,
+        "knee_band_max_edge_stretch": 1.48,
+        "knee_band_min_edge_stretch": 0.342
+      },
+      "volume_cm3": 479.02,
+      "body": "slim",
+      "hip": 0,
+      "flex": 90,
+      "ankle": 15,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": -15.191,
+      "max_penetration_mm": 15.191,
+      "penetrating_samples": 450,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 229,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 306,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.895,
+          1.383
+        ],
+        "circumferential_stretch_all": [
+          0.342,
+          1.48
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.895,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.342,
+          1.418
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.77,
+          "p95": 14.74,
+          "max": 41.99
+        },
+        "bend_change_deg_all": {
+          "mean": 82.29,
+          "p95": 134.07,
+          "max": 176.09
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.518,
+        "min_edge_stretch": 0.342,
+        "knee_band_max_edge_stretch": 1.48,
+        "knee_band_min_edge_stretch": 0.342
+      },
+      "volume_cm3": 479.02,
+      "body": "slim",
+      "hip": 30,
+      "flex": 90,
+      "ankle": 15,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": -15.191,
+      "max_penetration_mm": 15.191,
+      "penetrating_samples": 450,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 229,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 306,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.895,
+          1.383
+        ],
+        "circumferential_stretch_all": [
+          0.342,
+          1.48
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.895,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.342,
+          1.418
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.77,
+          "p95": 14.74,
+          "max": 41.99
+        },
+        "bend_change_deg_all": {
+          "mean": 94.44,
+          "p95": 161.12,
+          "max": 172.69
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.518,
+        "min_edge_stretch": 0.342,
+        "knee_band_max_edge_stretch": 1.48,
+        "knee_band_min_edge_stretch": 0.342
+      },
+      "volume_cm3": 479.02,
+      "body": "slim",
+      "hip": 60,
+      "flex": 90,
+      "ankle": 15,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": -15.164,
+      "max_penetration_mm": 15.164,
+      "penetrating_samples": 450,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 228,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 10,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.895,
+          1.383
+        ],
+        "circumferential_stretch_all": [
+          0.342,
+          1.48
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.895,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.342,
+          1.418
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.1,
+          "p95": 14.49,
+          "max": 42.06
+        },
+        "bend_change_deg_all": {
+          "mean": 60.85,
+          "p95": 89.99,
+          "max": 175.59
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.48,
+        "min_edge_stretch": 0.342,
+        "knee_band_max_edge_stretch": 1.48,
+        "knee_band_min_edge_stretch": 0.342
+      },
+      "volume_cm3": 478.12,
+      "body": "slim",
+      "hip": 0,
+      "flex": 90,
+      "ankle": 0,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": -15.164,
+      "max_penetration_mm": 15.164,
+      "penetrating_samples": 450,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 228,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 10,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.895,
+          1.383
+        ],
+        "circumferential_stretch_all": [
+          0.342,
+          1.48
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.895,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.342,
+          1.418
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.1,
+          "p95": 14.49,
+          "max": 42.06
+        },
+        "bend_change_deg_all": {
+          "mean": 91.07,
+          "p95": 149.2,
+          "max": 172.68
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.48,
+        "min_edge_stretch": 0.342,
+        "knee_band_max_edge_stretch": 1.48,
+        "knee_band_min_edge_stretch": 0.342
+      },
+      "volume_cm3": 478.12,
+      "body": "slim",
+      "hip": 60,
+      "flex": 90,
+      "ankle": 0,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": 2.63,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 7,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 119,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.832,
+          1.064
+        ],
+        "circumferential_stretch_all": [
+          0.417,
+          1.729
+        ],
+        "longitudinal_stretch_knee_band": [
+          1.0,
+          1.0
+        ],
+        "circumferential_stretch_knee_band": [
+          1.0,
+          1.0
+        ],
+        "shear_change_deg_all": {
+          "mean": 1.52,
+          "p95": 7.79,
+          "max": 32.18
+        },
+        "bend_change_deg_all": {
+          "mean": 17.02,
+          "p95": 31.47,
+          "max": 176.2
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.729,
+        "min_edge_stretch": 0.417,
+        "knee_band_max_edge_stretch": 1.001,
+        "knee_band_min_edge_stretch": 1.0
+      },
+      "volume_cm3": 494.77,
+      "body": "heavy",
+      "hip": 0,
+      "flex": 0,
+      "ankle": -30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -7.9,
+      "max_penetration_mm": 7.9,
+      "penetrating_samples": 222,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 171,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 224,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.93,
+          1.242
+        ],
+        "circumferential_stretch_all": [
+          0.351,
+          2.084
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.93,
+          1.048
+        ],
+        "circumferential_stretch_knee_band": [
+          0.554,
+          1.298
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.73,
+          "p95": 12.21,
+          "max": 39.73
+        },
+        "bend_change_deg_all": {
+          "mean": 55.5,
+          "p95": 89.88,
+          "max": 169.15
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 2.084,
+        "min_edge_stretch": 0.351,
+        "knee_band_max_edge_stretch": 1.327,
+        "knee_band_min_edge_stretch": 0.554
+      },
+      "volume_cm3": 492.76,
+      "body": "heavy",
+      "hip": 0,
+      "flex": 60,
+      "ankle": 30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -15.577,
+      "max_penetration_mm": 15.577,
+      "penetrating_samples": 454,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 233,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 302,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.896,
+          1.368
+        ],
+        "circumferential_stretch_all": [
+          0.325,
+          2.084
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.896,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.325,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 3.39,
+          "p95": 15.57,
+          "max": 41.28
+        },
+        "bend_change_deg_all": {
+          "mean": 72.85,
+          "p95": 119.58,
+          "max": 170.51
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 2.084,
+        "min_edge_stretch": 0.325,
+        "knee_band_max_edge_stretch": 1.493,
+        "knee_band_min_edge_stretch": 0.325
+      },
+      "volume_cm3": 488.7,
+      "body": "heavy",
+      "hip": 0,
+      "flex": 90,
+      "ankle": 30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": 3.154,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 0,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.937,
+          1.171
+        ],
+        "circumferential_stretch_all": [
+          0.351,
+          2.084
+        ],
+        "longitudinal_stretch_knee_band": [
+          1.0,
+          1.0
+        ],
+        "circumferential_stretch_knee_band": [
+          1.0,
+          1.0
+        ],
+        "shear_change_deg_all": {
+          "mean": 1.45,
+          "p95": 6.61,
+          "max": 39.73
+        },
+        "bend_change_deg_all": {
+          "mean": 36.16,
+          "p95": 59.93,
+          "max": 167.95
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 2.084,
+        "min_edge_stretch": 0.351,
+        "knee_band_max_edge_stretch": 1.0,
+        "knee_band_min_edge_stretch": 0.999
+      },
+      "volume_cm3": 497.31,
+      "body": "heavy",
+      "hip": 30,
+      "flex": 0,
+      "ankle": 30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -7.868,
+      "max_penetration_mm": 7.868,
+      "penetrating_samples": 220,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 169,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 224,
+      "sock_self_intersections": 9,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.93,
+          1.24
+        ],
+        "circumferential_stretch_all": [
+          0.554,
+          1.53
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.93,
+          1.048
+        ],
+        "circumferential_stretch_knee_band": [
+          0.554,
+          1.298
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.04,
+          "p95": 9.92,
+          "max": 28.5
+        },
+        "bend_change_deg_all": {
+          "mean": 66.09,
+          "p95": 104.46,
+          "max": 168.99
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.53,
+        "min_edge_stretch": 0.554,
+        "knee_band_max_edge_stretch": 1.327,
+        "knee_band_min_edge_stretch": 0.554
+      },
+      "volume_cm3": 492.16,
+      "body": "heavy",
+      "hip": 30,
+      "flex": 60,
+      "ankle": 15,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -15.536,
+      "max_penetration_mm": 15.536,
+      "penetrating_samples": 450,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 233,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 26,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.896,
+          1.367
+        ],
+        "circumferential_stretch_all": [
+          0.325,
+          1.493
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.896,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.325,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.04,
+          "p95": 14.4,
+          "max": 41.42
+        },
+        "bend_change_deg_all": {
+          "mean": 76.35,
+          "p95": 119.81,
+          "max": 157.83
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.493,
+        "min_edge_stretch": 0.325,
+        "knee_band_max_edge_stretch": 1.493,
+        "knee_band_min_edge_stretch": 0.325
+      },
+      "volume_cm3": 487.34,
+      "body": "heavy",
+      "hip": 30,
+      "flex": 90,
+      "ankle": 0,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": 0.722,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 30,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 119,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.832,
+          1.078
+        ],
+        "circumferential_stretch_all": [
+          0.417,
+          1.729
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.976,
+          1.012
+        ],
+        "circumferential_stretch_knee_band": [
+          0.854,
+          1.099
+        ],
+        "shear_change_deg_all": {
+          "mean": 1.98,
+          "p95": 8.14,
+          "max": 32.18
+        },
+        "bend_change_deg_all": {
+          "mean": 42.27,
+          "p95": 78.56,
+          "max": 165.78
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.729,
+        "min_edge_stretch": 0.417,
+        "knee_band_max_edge_stretch": 1.109,
+        "knee_band_min_edge_stretch": 0.854
+      },
+      "volume_cm3": 493.66,
+      "body": "heavy",
+      "hip": 60,
+      "flex": 20,
+      "ankle": -30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -7.77,
+      "max_penetration_mm": 7.77,
+      "penetrating_samples": 217,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 170,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 220,
+      "sock_self_intersections": 119,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.832,
+          1.239
+        ],
+        "circumferential_stretch_all": [
+          0.417,
+          1.729
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.93,
+          1.048
+        ],
+        "circumferential_stretch_knee_band": [
+          0.554,
+          1.298
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.89,
+          "p95": 13.49,
+          "max": 32.18
+        },
+        "bend_change_deg_all": {
+          "mean": 66.25,
+          "p95": 116.54,
+          "max": 163.98
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.729,
+        "min_edge_stretch": 0.417,
+        "knee_band_max_edge_stretch": 1.327,
+        "knee_band_min_edge_stretch": 0.554
+      },
+      "volume_cm3": 489.9,
+      "body": "heavy",
+      "hip": 60,
+      "flex": 60,
+      "ankle": -30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -15.496,
+      "max_penetration_mm": 15.496,
+      "penetrating_samples": 450,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 237,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 298,
+      "sock_self_intersections": 119,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.832,
+          1.367
+        ],
+        "circumferential_stretch_all": [
+          0.325,
+          1.729
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.896,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.325,
+          1.448
+        ],
+        "shear_change_deg_all": {
+          "mean": 3.56,
+          "p95": 16.48,
+          "max": 41.55
+        },
+        "bend_change_deg_all": {
+          "mean": 81.64,
+          "p95": 136.75,
+          "max": 166.65
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.729,
+        "min_edge_stretch": 0.325,
+        "knee_band_max_edge_stretch": 1.492,
+        "knee_band_min_edge_stretch": 0.325
+      },
+      "volume_cm3": 485.69,
+      "body": "heavy",
+      "hip": 60,
+      "flex": 90,
+      "ankle": -30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -15.577,
+      "max_penetration_mm": 15.577,
+      "penetrating_samples": 454,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 233,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 302,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.896,
+          1.368
+        ],
+        "circumferential_stretch_all": [
+          0.325,
+          2.084
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.896,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.325,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 3.39,
+          "p95": 15.57,
+          "max": 41.28
+        },
+        "bend_change_deg_all": {
+          "mean": 95.87,
+          "p95": 167.14,
+          "max": 179.97
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 2.084,
+        "min_edge_stretch": 0.325,
+        "knee_band_max_edge_stretch": 1.493,
+        "knee_band_min_edge_stretch": 0.325
+      },
+      "volume_cm3": 488.7,
+      "body": "heavy",
+      "hip": 60,
+      "flex": 90,
+      "ankle": 30,
+      "blind": true
+    },
+    {
+      "min_clearance_mm": -15.577,
+      "max_penetration_mm": 15.577,
+      "penetrating_samples": 454,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 233,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 302,
+      "sock_self_intersections": 5,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.896,
+          1.368
+        ],
+        "circumferential_stretch_all": [
+          0.325,
+          2.084
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.896,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.325,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 3.39,
+          "p95": 15.57,
+          "max": 41.28
+        },
+        "bend_change_deg_all": {
+          "mean": 86.65,
+          "p95": 147.06,
+          "max": 171.67
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 2.084,
+        "min_edge_stretch": 0.325,
+        "knee_band_max_edge_stretch": 1.493,
+        "knee_band_min_edge_stretch": 0.325
+      },
+      "volume_cm3": 488.7,
+      "body": "heavy",
+      "hip": 30,
+      "flex": 90,
+      "ankle": 30,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": -15.557,
+      "max_penetration_mm": 15.557,
+      "penetrating_samples": 450,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 233,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 9,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.896,
+          1.368
+        ],
+        "circumferential_stretch_all": [
+          0.325,
+          1.53
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.896,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.325,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.71,
+          "p95": 14.45,
+          "max": 41.35
+        },
+        "bend_change_deg_all": {
+          "mean": 66.62,
+          "p95": 104.82,
+          "max": 168.99
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.53,
+        "min_edge_stretch": 0.325,
+        "knee_band_max_edge_stretch": 1.493,
+        "knee_band_min_edge_stretch": 0.325
+      },
+      "volume_cm3": 488.06,
+      "body": "heavy",
+      "hip": 0,
+      "flex": 90,
+      "ankle": 15,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": -15.557,
+      "max_penetration_mm": 15.557,
+      "penetrating_samples": 450,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 233,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 9,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.896,
+          1.368
+        ],
+        "circumferential_stretch_all": [
+          0.325,
+          1.53
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.896,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.325,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.71,
+          "p95": 14.45,
+          "max": 41.35
+        },
+        "bend_change_deg_all": {
+          "mean": 81.76,
+          "p95": 133.75,
+          "max": 172.52
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.53,
+        "min_edge_stretch": 0.325,
+        "knee_band_max_edge_stretch": 1.493,
+        "knee_band_min_edge_stretch": 0.325
+      },
+      "volume_cm3": 488.06,
+      "body": "heavy",
+      "hip": 30,
+      "flex": 90,
+      "ankle": 15,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": -15.557,
+      "max_penetration_mm": 15.557,
+      "penetrating_samples": 450,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 233,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 9,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.896,
+          1.368
+        ],
+        "circumferential_stretch_all": [
+          0.325,
+          1.53
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.896,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.325,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.71,
+          "p95": 14.45,
+          "max": 41.35
+        },
+        "bend_change_deg_all": {
+          "mean": 93.93,
+          "p95": 160.31,
+          "max": 175.77
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.53,
+        "min_edge_stretch": 0.325,
+        "knee_band_max_edge_stretch": 1.493,
+        "knee_band_min_edge_stretch": 0.325
+      },
+      "volume_cm3": 488.06,
+      "body": "heavy",
+      "hip": 60,
+      "flex": 90,
+      "ankle": 15,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": -15.536,
+      "max_penetration_mm": 15.536,
+      "penetrating_samples": 450,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 233,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 26,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.896,
+          1.367
+        ],
+        "circumferential_stretch_all": [
+          0.325,
+          1.493
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.896,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.325,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.04,
+          "p95": 14.4,
+          "max": 41.42
+        },
+        "bend_change_deg_all": {
+          "mean": 60.24,
+          "p95": 89.99,
+          "max": 145.12
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.493,
+        "min_edge_stretch": 0.325,
+        "knee_band_max_edge_stretch": 1.493,
+        "knee_band_min_edge_stretch": 0.325
+      },
+      "volume_cm3": 487.34,
+      "body": "heavy",
+      "hip": 0,
+      "flex": 90,
+      "ankle": 0,
+      "blind": false
+    },
+    {
+      "min_clearance_mm": -15.536,
+      "max_penetration_mm": 15.536,
+      "penetrating_samples": 450,
+      "samples_total": 19456,
+      "tris_clearance_lt_3mm": 233,
+      "tris_total": 4864,
+      "triangle_intersections_sock_body": 296,
+      "sock_self_intersections": 26,
+      "aniso": {
+        "longitudinal_stretch_all": [
+          0.896,
+          1.367
+        ],
+        "circumferential_stretch_all": [
+          0.325,
+          1.493
+        ],
+        "longitudinal_stretch_knee_band": [
+          0.896,
+          1.09
+        ],
+        "circumferential_stretch_knee_band": [
+          0.325,
+          1.449
+        ],
+        "shear_change_deg_all": {
+          "mean": 2.04,
+          "p95": 14.4,
+          "max": 41.42
+        },
+        "bend_change_deg_all": {
+          "mean": 90.4,
+          "p95": 149.05,
+          "max": 165.85
+        }
+      },
+      "edge": {
+        "max_edge_stretch": 1.493,
+        "min_edge_stretch": 0.325,
+        "knee_band_max_edge_stretch": 1.493,
+        "knee_band_min_edge_stretch": 0.325
+      },
+      "volume_cm3": 487.34,
+      "body": "heavy",
+      "hip": 60,
+      "flex": 90,
+      "ankle": 0,
+      "blind": false
+    }
+  ],
+  "skinning": "body LBS; sock surface_interp weights + Laplacian k=4 + DQS (D4); no corrective yet",
+  "blind_definition": "10 poses per body never used in any weight/geometry construction (Laplacian smoothing is pose-agnostic), reported separately from the 6 lowest-clearance non-blind poses",
+  "elapsed_s": 282.7
+}

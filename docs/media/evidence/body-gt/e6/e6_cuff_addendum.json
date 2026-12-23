@@ -1,0 +1,12 @@
+{
+  "cuff_dominant_bone": "upperleg02.R",
+  "cuff_dominant_weight": 0.939,
+  "cuff_bone_local_drift_mm": 1.14,
+  "cuff_bone_head_distance_rest_mm": 212.01,
+  "cuff_bone_head_distance_posed_mm": 212.36,
+  "cuff_bone_head_distance_change_mm": 0.35,
+  "sock_ymin": -0.19985,
+  "body_foot_ymin": -0.19277,
+  "toe_cover_beyond_tip_mm": 7.08,
+  "note": "cuff drift numbers computed from an earlier run with the same D2 pose; toe fields synced to the final toe-cap geometry"
+}

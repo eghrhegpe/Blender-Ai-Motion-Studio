@@ -1,0 +1,969 @@
+{
+  "variants": {
+    "ref_26_12_36_56": {
+      "geometry": {
+        "stations": 73,
+        "ns": 56,
+        "triangles": 16352,
+        "quads": 8176,
+        "vertices": 8176,
+        "vertices_single_layer": 4088,
+        "watertight": true,
+        "volume_cm3": 479.42,
+        "feedback_passes": 6,
+        "feedback": [
+          {
+            "pass": 0,
+            "quads_min_clearance_mm": 1.378,
+            "max_deficit_mm": 2.672
+          },
+          {
+            "pass": 1,
+            "quads_min_clearance_mm": 2.883,
+            "max_deficit_mm": 1.167
+          },
+          {
+            "pass": 2,
+            "quads_min_clearance_mm": 3.93,
+            "max_deficit_mm": 0.12
+          },
+          {
+            "pass": 3,
+            "quads_min_clearance_mm": 3.955,
+            "max_deficit_mm": 0.095
+          },
+          {
+            "pass": 4,
+            "quads_min_clearance_mm": 3.996,
+            "max_deficit_mm": 0.054
+          },
+          {
+            "pass": 5,
+            "quads_min_clearance_mm": 4.026,
+            "max_deficit_mm": 0.024
+          }
+        ],
+        "rings_raised": 53,
+        "max_extra_mm": 3.839,
+        "adaptive": false,
+        "base_inner_target_mm": 5.0,
+        "wall_mm": 2.0,
+        "target_static_mm": 4.0,
+        "dense_min_after_build_mm": 4.026,
+        "geo": {
+          "fx": -0.1915,
+          "fy0": -0.1939,
+          "fz": -0.828,
+          "ztop": -0.2649,
+          "z1": -0.768,
+          "y1": -0.0076
+        },
+        "build_elapsed_s": 22.8
+      },
+      "static_dense": {
+        "min_clearance_mm": 4.026,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 65408,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 16352
+      },
+      "dynamic_D4_DQS_k4": {
+        "min_clearance_mm": 4.008,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 65408,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 16352,
+        "inner_wall_min_dense_clearance_mm": 4.008,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "sock_volume_cm3": 479.59,
+        "max_edge_stretch": 1.785,
+        "min_edge_stretch": 0.421,
+        "knee_band_max_edge_stretch": 1.343,
+        "knee_band_min_edge_stretch": 0.646,
+        "aniso": {
+          "longitudinal_stretch_all": [
+            0.944,
+            1.26
+          ],
+          "circumferential_stretch_all": [
+            0.421,
+            1.785
+          ],
+          "longitudinal_stretch_knee_band": [
+            0.944,
+            1.241
+          ],
+          "circumferential_stretch_knee_band": [
+            0.646,
+            1.276
+          ],
+          "shear_change_deg_all": {
+            "mean": 1.59,
+            "p95": 7.85,
+            "max": 32.35
+          },
+          "bend_change_deg_all": {
+            "mean": 57.8,
+            "p95": 89.98,
+            "max": 177.04
+          }
+        },
+        "pre_corrective": {
+          "dense_min_clearance_mm": 0.388,
+          "penetrating_samples": 0
+        },
+        "corrective": {
+          "rounds": 7,
+          "dense_min_history_mm": [
+            0.388,
+            3.85,
+            3.892,
+            3.928,
+            3.959,
+            3.985,
+            4.008
+          ],
+          "backtracks": 0,
+          "max_vertex_push_mm": 4.0
+        },
+        "max_vertex_push_mm": 4.0
+      },
+      "elapsed_s": 82.9
+    },
+    "uniform_mid_20_6_22_40": {
+      "geometry": {
+        "stations": 47,
+        "ns": 40,
+        "triangles": 7520,
+        "quads": 3760,
+        "vertices": 3760,
+        "vertices_single_layer": 1880,
+        "watertight": true,
+        "volume_cm3": 484.13,
+        "feedback_passes": 6,
+        "feedback": [
+          {
+            "pass": 0,
+            "quads_min_clearance_mm": -2.389,
+            "max_deficit_mm": 6.439
+          },
+          {
+            "pass": 1,
+            "quads_min_clearance_mm": 2.06,
+            "max_deficit_mm": 1.99
+          },
+          {
+            "pass": 2,
+            "quads_min_clearance_mm": 4.05,
+            "max_deficit_mm": 0.0
+          },
+          {
+            "pass": 3,
+            "quads_min_clearance_mm": 4.05,
+            "max_deficit_mm": 0.0
+          },
+          {
+            "pass": 4,
+            "quads_min_clearance_mm": 4.05,
+            "max_deficit_mm": 0.0
+          },
+          {
+            "pass": 5,
+            "quads_min_clearance_mm": 4.05,
+            "max_deficit_mm": 0.0
+          }
+        ],
+        "rings_raised": 44,
+        "max_extra_mm": 5.99,
+        "adaptive": false,
+        "base_inner_target_mm": 5.0,
+        "wall_mm": 2.0,
+        "target_static_mm": 4.0,
+        "dense_min_after_build_mm": 4.05,
+        "geo": {
+          "fx": -0.1915,
+          "fy0": -0.1939,
+          "fz": -0.828,
+          "ztop": -0.2649,
+          "z1": -0.768,
+          "y1": -0.0076
+        },
+        "build_elapsed_s": 10.6
+      },
+      "static_dense": {
+        "min_clearance_mm": 4.05,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 30080,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 7520
+      },
+      "dynamic_D4_DQS_k4": {
+        "min_clearance_mm": 4.008,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 30080,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 7520,
+        "inner_wall_min_dense_clearance_mm": 4.008,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 64,
+        "sock_volume_cm3": 484.71,
+        "max_edge_stretch": 1.801,
+        "min_edge_stretch": 0.206,
+        "knee_band_max_edge_stretch": 1.263,
+        "knee_band_min_edge_stretch": 0.645,
+        "aniso": {
+          "longitudinal_stretch_all": [
+            0.952,
+            1.222
+          ],
+          "circumferential_stretch_all": [
+            0.206,
+            1.801
+          ],
+          "longitudinal_stretch_knee_band": [
+            0.952,
+            1.218
+          ],
+          "circumferential_stretch_knee_band": [
+            0.645,
+            1.263
+          ],
+          "shear_change_deg_all": {
+            "mean": 1.82,
+            "p95": 7.31,
+            "max": 46.5
+          },
+          "bend_change_deg_all": {
+            "mean": 57.13,
+            "p95": 89.87,
+            "max": 164.31
+          }
+        },
+        "pre_corrective": {
+          "dense_min_clearance_mm": -1.045,
+          "penetrating_samples": 11
+        },
+        "corrective": {
+          "rounds": 14,
+          "dense_min_history_mm": [
+            -1.045,
+            2.871,
+            3.268,
+            3.454,
+            3.58,
+            3.672,
+            3.746,
+            3.805,
+            3.853,
+            3.894,
+            3.929,
+            3.96,
+            3.986,
+            4.008
+          ],
+          "backtracks": 0,
+          "max_vertex_push_mm": 5.236
+        },
+        "max_vertex_push_mm": 5.236
+      },
+      "elapsed_s": 47.7
+    },
+    "uniform_low_16_5_18_32": {
+      "geometry": {
+        "stations": 38,
+        "ns": 32,
+        "triangles": 4864,
+        "quads": 2432,
+        "vertices": 2432,
+        "vertices_single_layer": 1216,
+        "watertight": true,
+        "volume_cm3": 490.48,
+        "feedback_passes": 6,
+        "feedback": [
+          {
+            "pass": 0,
+            "quads_min_clearance_mm": -1.835,
+            "max_deficit_mm": 5.885
+          },
+          {
+            "pass": 1,
+            "quads_min_clearance_mm": 1.986,
+            "max_deficit_mm": 2.064
+          },
+          {
+            "pass": 2,
+            "quads_min_clearance_mm": 3.877,
+            "max_deficit_mm": 0.173
+          },
+          {
+            "pass": 3,
+            "quads_min_clearance_mm": 3.907,
+            "max_deficit_mm": 0.143
+          },
+          {
+            "pass": 4,
+            "quads_min_clearance_mm": 3.94,
+            "max_deficit_mm": 0.11
+          },
+          {
+            "pass": 5,
+            "quads_min_clearance_mm": 3.998,
+            "max_deficit_mm": 0.052
+          }
+        ],
+        "rings_raised": 38,
+        "max_extra_mm": 5.922,
+        "adaptive": false,
+        "base_inner_target_mm": 5.0,
+        "wall_mm": 2.0,
+        "target_static_mm": 4.0,
+        "dense_min_after_build_mm": 3.998,
+        "geo": {
+          "fx": -0.1915,
+          "fy0": -0.1939,
+          "fz": -0.828,
+          "ztop": -0.2649,
+          "z1": -0.768,
+          "y1": -0.0076
+        },
+        "build_elapsed_s": 6.8
+      },
+      "static_dense": {
+        "min_clearance_mm": 3.998,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 19456,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 4864
+      },
+      "dynamic_D4_DQS_k4": {
+        "min_clearance_mm": 4.015,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 19456,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 4864,
+        "inner_wall_min_dense_clearance_mm": 4.015,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 48,
+        "sock_volume_cm3": 490.3,
+        "max_edge_stretch": 1.49,
+        "min_edge_stretch": 0.422,
+        "knee_band_max_edge_stretch": 1.247,
+        "knee_band_min_edge_stretch": 0.669,
+        "aniso": {
+          "longitudinal_stretch_all": [
+            0.957,
+            1.213
+          ],
+          "circumferential_stretch_all": [
+            0.422,
+            1.49
+          ],
+          "longitudinal_stretch_knee_band": [
+            0.957,
+            1.117
+          ],
+          "circumferential_stretch_knee_band": [
+            0.669,
+            1.212
+          ],
+          "shear_change_deg_all": {
+            "mean": 1.89,
+            "p95": 7.54,
+            "max": 33.71
+          },
+          "bend_change_deg_all": {
+            "mean": 56.53,
+            "p95": 89.5,
+            "max": 168.84
+          }
+        },
+        "pre_corrective": {
+          "dense_min_clearance_mm": -1.461,
+          "penetrating_samples": 25
+        },
+        "corrective": {
+          "rounds": 14,
+          "dense_min_history_mm": [
+            -1.461,
+            1.679,
+            3.41,
+            3.54,
+            3.638,
+            3.716,
+            3.779,
+            3.83,
+            3.873,
+            3.91,
+            3.942,
+            3.97,
+            3.995,
+            4.015
+          ],
+          "backtracks": 0,
+          "max_vertex_push_mm": 6.677
+        },
+        "max_vertex_push_mm": 6.677
+      },
+      "elapsed_s": 31.4
+    },
+    "uniform_min_13_4_15_26": {
+      "geometry": {
+        "stations": 31,
+        "ns": 26,
+        "triangles": 3224,
+        "quads": 1612,
+        "vertices": 1612,
+        "vertices_single_layer": 806,
+        "watertight": true,
+        "volume_cm3": 493.77,
+        "feedback_passes": 6,
+        "feedback": [
+          {
+            "pass": 0,
+            "quads_min_clearance_mm": -7.949,
+            "max_deficit_mm": 11.999
+          },
+          {
+            "pass": 1,
+            "quads_min_clearance_mm": -3.384,
+            "max_deficit_mm": 7.434
+          },
+          {
+            "pass": 2,
+            "quads_min_clearance_mm": 0.978,
+            "max_deficit_mm": 3.072
+          },
+          {
+            "pass": 3,
+            "quads_min_clearance_mm": 4.044,
+            "max_deficit_mm": 0.006
+          },
+          {
+            "pass": 4,
+            "quads_min_clearance_mm": 4.048,
+            "max_deficit_mm": 0.002
+          },
+          {
+            "pass": 5,
+            "quads_min_clearance_mm": 4.049,
+            "max_deficit_mm": 0.001
+          }
+        ],
+        "rings_raised": 31,
+        "max_extra_mm": 11.072,
+        "adaptive": false,
+        "base_inner_target_mm": 5.0,
+        "wall_mm": 2.0,
+        "target_static_mm": 4.0,
+        "dense_min_after_build_mm": 4.049,
+        "geo": {
+          "fx": -0.1915,
+          "fy0": -0.1939,
+          "fz": -0.828,
+          "ztop": -0.2649,
+          "z1": -0.768,
+          "y1": -0.0076
+        },
+        "build_elapsed_s": 4.6
+      },
+      "static_dense": {
+        "min_clearance_mm": 4.049,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 12896,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 3224
+      },
+      "dynamic_D4_DQS_k4": {
+        "min_clearance_mm": -4.645,
+        "max_penetration_mm": 4.645,
+        "penetrating_samples": 42,
+        "samples_total": 12896,
+        "tris_clearance_lt_3mm": 51,
+        "tris_total": 3224,
+        "inner_wall_min_dense_clearance_mm": -4.645,
+        "triangle_intersections_sock_body": 68,
+        "sock_self_intersections": 120,
+        "sock_volume_cm3": 492.15,
+        "max_edge_stretch": 1.281,
+        "min_edge_stretch": 0.522,
+        "knee_band_max_edge_stretch": 1.229,
+        "knee_band_min_edge_stretch": 0.719,
+        "aniso": {
+          "longitudinal_stretch_all": [
+            0.968,
+            1.16
+          ],
+          "circumferential_stretch_all": [
+            0.522,
+            1.281
+          ],
+          "longitudinal_stretch_knee_band": [
+            0.968,
+            1.077
+          ],
+          "circumferential_stretch_knee_band": [
+            0.719,
+            1.201
+          ],
+          "shear_change_deg_all": {
+            "mean": 1.91,
+            "p95": 7.46,
+            "max": 19.22
+          },
+          "bend_change_deg_all": {
+            "mean": 56.46,
+            "p95": 89.93,
+            "max": 163.38
+          }
+        },
+        "pre_corrective": {
+          "dense_min_clearance_mm": -2.92,
+          "penetrating_samples": 45
+        },
+        "corrective": {
+          "rounds": 3,
+          "dense_min_history_mm": [
+            -2.92,
+            -3.682,
+            -4.645
+          ],
+          "backtracks": 10,
+          "max_vertex_push_mm": 2.0
+        },
+        "max_vertex_push_mm": 2.0
+      },
+      "elapsed_s": 18.1
+    },
+    "adaptive_mid_20_6_22_40": {
+      "geometry": {
+        "stations": 47,
+        "ns": 40,
+        "triangles": 7520,
+        "quads": 3760,
+        "vertices": 3760,
+        "vertices_single_layer": 1880,
+        "watertight": true,
+        "volume_cm3": 484.03,
+        "feedback_passes": 6,
+        "feedback": [
+          {
+            "pass": 0,
+            "quads_min_clearance_mm": -2.389,
+            "max_deficit_mm": 6.439
+          },
+          {
+            "pass": 1,
+            "quads_min_clearance_mm": 2.06,
+            "max_deficit_mm": 1.99
+          },
+          {
+            "pass": 2,
+            "quads_min_clearance_mm": 4.05,
+            "max_deficit_mm": 0.0
+          },
+          {
+            "pass": 3,
+            "quads_min_clearance_mm": 4.05,
+            "max_deficit_mm": 0.0
+          },
+          {
+            "pass": 4,
+            "quads_min_clearance_mm": 4.05,
+            "max_deficit_mm": 0.0
+          },
+          {
+            "pass": 5,
+            "quads_min_clearance_mm": 4.05,
+            "max_deficit_mm": 0.0
+          }
+        ],
+        "rings_raised": 47,
+        "max_extra_mm": 5.99,
+        "adaptive": true,
+        "base_inner_target_mm": 5.0,
+        "wall_mm": 2.0,
+        "target_static_mm": 4.0,
+        "dense_min_after_build_mm": 4.05,
+        "geo": {
+          "fx": -0.1915,
+          "fy0": -0.1939,
+          "fz": -0.828,
+          "ztop": -0.2649,
+          "z1": -0.768,
+          "y1": -0.0076
+        },
+        "build_elapsed_s": 10.2
+      },
+      "static_dense": {
+        "min_clearance_mm": 4.05,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 30080,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 7520
+      },
+      "dynamic_D4_DQS_k4": {
+        "min_clearance_mm": 4.015,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 30080,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 7520,
+        "inner_wall_min_dense_clearance_mm": 4.015,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 64,
+        "sock_volume_cm3": 485.83,
+        "max_edge_stretch": 1.521,
+        "min_edge_stretch": 0.199,
+        "knee_band_max_edge_stretch": 1.279,
+        "knee_band_min_edge_stretch": 0.642,
+        "aniso": {
+          "longitudinal_stretch_all": [
+            0.956,
+            1.219
+          ],
+          "circumferential_stretch_all": [
+            0.199,
+            1.521
+          ],
+          "longitudinal_stretch_knee_band": [
+            0.956,
+            1.219
+          ],
+          "circumferential_stretch_knee_band": [
+            0.642,
+            1.279
+          ],
+          "shear_change_deg_all": {
+            "mean": 1.88,
+            "p95": 7.67,
+            "max": 54.35
+          },
+          "bend_change_deg_all": {
+            "mean": 55.92,
+            "p95": 89.96,
+            "max": 160.77
+          }
+        },
+        "pre_corrective": {
+          "dense_min_clearance_mm": 0.233,
+          "penetrating_samples": 0
+        },
+        "corrective": {
+          "rounds": 7,
+          "dense_min_history_mm": [
+            0.233,
+            3.774,
+            3.865,
+            3.925,
+            3.964,
+            3.993,
+            4.015
+          ],
+          "backtracks": 0,
+          "max_vertex_push_mm": 4.0
+        },
+        "max_vertex_push_mm": 4.0
+      },
+      "elapsed_s": 37.9
+    },
+    "adaptive_low_16_5_18_32": {
+      "geometry": {
+        "stations": 38,
+        "ns": 32,
+        "triangles": 4864,
+        "quads": 2432,
+        "vertices": 2432,
+        "vertices_single_layer": 1216,
+        "watertight": true,
+        "volume_cm3": 493.04,
+        "feedback_passes": 6,
+        "feedback": [
+          {
+            "pass": 0,
+            "quads_min_clearance_mm": -1.835,
+            "max_deficit_mm": 5.885
+          },
+          {
+            "pass": 1,
+            "quads_min_clearance_mm": 1.954,
+            "max_deficit_mm": 2.096
+          },
+          {
+            "pass": 2,
+            "quads_min_clearance_mm": 3.928,
+            "max_deficit_mm": 0.122
+          },
+          {
+            "pass": 3,
+            "quads_min_clearance_mm": 3.956,
+            "max_deficit_mm": 0.094
+          },
+          {
+            "pass": 4,
+            "quads_min_clearance_mm": 3.981,
+            "max_deficit_mm": 0.069
+          },
+          {
+            "pass": 5,
+            "quads_min_clearance_mm": 4.036,
+            "max_deficit_mm": 0.014
+          }
+        ],
+        "rings_raised": 38,
+        "max_extra_mm": 6.096,
+        "adaptive": true,
+        "base_inner_target_mm": 5.0,
+        "wall_mm": 2.0,
+        "target_static_mm": 4.0,
+        "dense_min_after_build_mm": 4.036,
+        "geo": {
+          "fx": -0.1915,
+          "fy0": -0.1939,
+          "fz": -0.828,
+          "ztop": -0.2649,
+          "z1": -0.768,
+          "y1": -0.0076
+        },
+        "build_elapsed_s": 6.8
+      },
+      "static_dense": {
+        "min_clearance_mm": 4.036,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 19456,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 4864
+      },
+      "dynamic_D4_DQS_k4": {
+        "min_clearance_mm": 4.012,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 19456,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 4864,
+        "inner_wall_min_dense_clearance_mm": 4.012,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 48,
+        "sock_volume_cm3": 497.77,
+        "max_edge_stretch": 1.489,
+        "min_edge_stretch": 0.394,
+        "knee_band_max_edge_stretch": 1.255,
+        "knee_band_min_edge_stretch": 0.622,
+        "aniso": {
+          "longitudinal_stretch_all": [
+            0.959,
+            1.175
+          ],
+          "circumferential_stretch_all": [
+            0.394,
+            1.489
+          ],
+          "longitudinal_stretch_knee_band": [
+            0.959,
+            1.163
+          ],
+          "circumferential_stretch_knee_band": [
+            0.622,
+            1.255
+          ],
+          "shear_change_deg_all": {
+            "mean": 1.89,
+            "p95": 8.31,
+            "max": 37.14
+          },
+          "bend_change_deg_all": {
+            "mean": 54.78,
+            "p95": 89.86,
+            "max": 163.67
+          }
+        },
+        "pre_corrective": {
+          "dense_min_clearance_mm": -0.751,
+          "penetrating_samples": 12
+        },
+        "corrective": {
+          "rounds": 12,
+          "dense_min_history_mm": [
+            -0.751,
+            2.999,
+            3.515,
+            3.718,
+            3.775,
+            3.825,
+            3.868,
+            3.906,
+            3.938,
+            3.966,
+            3.991,
+            4.012
+          ],
+          "backtracks": 0,
+          "max_vertex_push_mm": 5.218
+        },
+        "max_vertex_push_mm": 5.218
+      },
+      "elapsed_s": 29.7
+    },
+    "adaptive_min_13_4_15_26": {
+      "geometry": {
+        "stations": 31,
+        "ns": 26,
+        "triangles": 3224,
+        "quads": 1612,
+        "vertices": 1612,
+        "vertices_single_layer": 806,
+        "watertight": true,
+        "volume_cm3": 494.12,
+        "feedback_passes": 6,
+        "feedback": [
+          {
+            "pass": 0,
+            "quads_min_clearance_mm": -7.949,
+            "max_deficit_mm": 11.999
+          },
+          {
+            "pass": 1,
+            "quads_min_clearance_mm": -3.384,
+            "max_deficit_mm": 7.434
+          },
+          {
+            "pass": 2,
+            "quads_min_clearance_mm": 0.978,
+            "max_deficit_mm": 3.072
+          },
+          {
+            "pass": 3,
+            "quads_min_clearance_mm": 3.808,
+            "max_deficit_mm": 0.242
+          },
+          {
+            "pass": 4,
+            "quads_min_clearance_mm": 3.869,
+            "max_deficit_mm": 0.181
+          },
+          {
+            "pass": 5,
+            "quads_min_clearance_mm": 3.919,
+            "max_deficit_mm": 0.131
+          }
+        ],
+        "rings_raised": 31,
+        "max_extra_mm": 11.072,
+        "adaptive": true,
+        "base_inner_target_mm": 5.0,
+        "wall_mm": 2.0,
+        "target_static_mm": 4.0,
+        "dense_min_after_build_mm": 3.919,
+        "geo": {
+          "fx": -0.1915,
+          "fy0": -0.1939,
+          "fz": -0.828,
+          "ztop": -0.2649,
+          "z1": -0.768,
+          "y1": -0.0076
+        },
+        "build_elapsed_s": 5.3
+      },
+      "static_dense": {
+        "min_clearance_mm": 3.919,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 12896,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 3224
+      },
+      "dynamic_D4_DQS_k4": {
+        "min_clearance_mm": 3.949,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 12896,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 3224,
+        "inner_wall_min_dense_clearance_mm": 3.949,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 120,
+        "sock_volume_cm3": 500.66,
+        "max_edge_stretch": 1.291,
+        "min_edge_stretch": 0.496,
+        "knee_band_max_edge_stretch": 1.233,
+        "knee_band_min_edge_stretch": 0.644,
+        "aniso": {
+          "longitudinal_stretch_all": [
+            0.968,
+            1.176
+          ],
+          "circumferential_stretch_all": [
+            0.496,
+            1.291
+          ],
+          "longitudinal_stretch_knee_band": [
+            0.968,
+            1.061
+          ],
+          "circumferential_stretch_knee_band": [
+            0.644,
+            1.213
+          ],
+          "shear_change_deg_all": {
+            "mean": 1.81,
+            "p95": 7.76,
+            "max": 18.25
+          },
+          "bend_change_deg_all": {
+            "mean": 53.95,
+            "p95": 89.79,
+            "max": 166.88
+          }
+        },
+        "pre_corrective": {
+          "dense_min_clearance_mm": -2.013,
+          "penetrating_samples": 24
+        },
+        "corrective": {
+          "rounds": 24,
+          "dense_min_history_mm": [
+            -2.013,
+            -0.012,
+            3.188,
+            3.264,
+            3.332,
+            3.394,
+            3.45,
+            3.5,
+            3.546,
+            3.587,
+            3.624,
+            3.659,
+            3.692,
+            3.722,
+            3.751,
+            3.777,
+            3.802,
+            3.825,
+            3.847,
+            3.867,
+            3.886,
+            3.903,
+            3.92,
+            3.935
+          ],
+          "backtracks": 0,
+          "max_vertex_push_mm": 6.399
+        },
+        "max_vertex_push_mm": 6.399
+      },
+      "elapsed_s": 29.4
+    }
+  },
+  "elapsed_s": 280.6,
+  "note": "all variants rebuilt from the same E4 body with identical base inner target (5.0 mm) + wall 2 mm + local per-ring feedback to dense static target 4.0 mm; DQS k=4 weights"
+}

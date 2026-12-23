@@ -1,0 +1,46 @@
+{
+  "blender": "5.2.5 LTS",
+  "rest_matrix_max_abs_error": 1.2218952178955078e-06,
+  "pose_matrix_max_abs_error": 1.579523086714385e-06,
+  "sock_preserve_volume_OFF_vs_numpy_LBS": {
+    "max_mm": 0.001,
+    "mean_mm": 0.0002
+  },
+  "sock_preserve_volume_ON_vs_numpy_DQS": {
+    "max_mm": 0.0012,
+    "mean_mm": 0.0002
+  },
+  "negative_control_DQS_vs_LBS_mm": {
+    "max_mm": 4.0815,
+    "mean_mm": 0.2997
+  },
+  "negative_control_LBS_eval_vs_rest_mm": {
+    "max_mm": 882.1329,
+    "mean_mm": 643.5251
+  },
+  "body_eval_vs_numpy_body_dyn_mm": {
+    "max_mm": 0.0089,
+    "mean_mm": 0.0001
+  },
+  "uv": {
+    "quads": 8232,
+    "cap_tris": 112,
+    "uv_finite": true,
+    "uv_degenerate_quads": 0,
+    "uv_degenerate_cap_tris": 0,
+    "uv_area_sum": 2.3491,
+    "uv_u_range": [
+      0.0,
+      1.0
+    ],
+    "uv_v_range": [
+      0.0,
+      1.0
+    ],
+    "seam_quads": 146
+  },
+  "renders": [
+    "e6_blender_posed.png",
+    "e6_blender_rest.png"
+  ]
+}

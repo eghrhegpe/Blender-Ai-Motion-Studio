@@ -94,3 +94,18 @@ E5-D 姿态优化权重 + 间隙达标 + 靴筒泛化（2026-12-23，见 docs/BO
                              结果：设计档（静态目标 4.0 mm）D 组 静态 3.97 / 动态 3.02 mm、0 三角穿插、0 自交、拉伸 1.79/0.53；
                              贴体档（2.5 mm）动态 1.79 mm；C0（LBS k=0）动态 2.69 mm + 5 自交 + 拉伸 2.87/0.39；
                              靴筒 D 组 静态 3.97 / 动态 4.18 mm、0/0、拉伸 1.84/0.61
+
+E6 全袜系统（2026-12-23，结论见 docs/BODY-GT-E6-SOCK-SYSTEM.md；证据 docs/media/evidence/body-gt/e6/）
+  e6_sock_system.py          连续局部坐标系全袜（竖直段+踝弧+Y 截面脚掌+袜尖封口站；逐环局部间隙反馈；自适应/均匀环分布）+
+                             权重平滑 k 扫描 + DQS + 姿态矫正（内外壁成对推挤，稠密采样反馈）+ 稠密/精确三角验收 +
+                             内部 3D 拉伸（经/纬/剪切/法线转角/壁厚/袜口）；--phase fullsock|density|sweep|sweep_corrective|all
+                             复跑：python3 workbench/body-gt/e6_sock_system.py --phase fullsock --out workbench/body-gt/out/e6
+                             （fullsock ~7 min；density ~5 min；sweep 3 体型×75 姿态 + 48 精确 ~5 min；sweep_corrective ~5 min）
+  e6_blender_sock.py         Blender 5.2.5 原生校验：E4 rest/pose 骨架 + 袜 Armature 修改器 Preserve Volume OFF/ON
+                             对比 NumPy LBS/DQS（0.001 / 0.0012 mm，负控 4.08 mm）+ 柱面 per-loop UV 统计 + Cycles 渲染
+                             blender -b -t 4 --factory-startup --python-exit-code 1 -P workbench/body-gt/e6_blender_sock.py -- \
+                                 --npz workbench/body-gt/out/e6/e6_fullsock.npz --out workbench/body-gt/out/e6/blender --render --samples 20 --res 840
+  e6_character_demo.py       角色演示装配：双侧全袜（左袜镜像+骨列 .R↔.L）+ 双侧 E5-D 靴筒 + 程序化 JK 百褶裙（96×14，24 褶）
+  e6_blender_character.py    Cycles 渲染角色（全身/服装近景/背面）；输入 out/e6/char/e6_character.npz，输出 3 张 PNG
+  负结果（勿重复踩坑）：4,864 三角袜 + 姿态矫正可在 flex≤20° 达 4 mm 但产生 48 自交；flex≥40–60° 推挤矫正直接失效
+                         （−7.5…−15.6 mm、200–300 对穿插）；3,224 三角档不合格；全袜参考档仍 16,576 三角（未达 ≤4,096 目标）
