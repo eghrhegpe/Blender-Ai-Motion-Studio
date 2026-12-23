@@ -105,5 +105,30 @@ class StructuralSelectionSyntaxTest(unittest.TestCase):
                     compile_rows(['CIRC|{"vertices": %s}' % json.dumps(bad)])
 
 
+class NativeSpinSyntaxTest(unittest.TestCase):
+    def test_spin_compiles_native_operation_parameters(self):
+        step = compile_rows(['TAB', 'SPIN 180 24 0.09 0 0.22 Y', 'EXIT'])[2]
+        self.assertEqual(step['op'], 'SPIN')
+        self.assertEqual(step['args'], ['180', '24', '0.09', '0', '0.22', 'Y'])
+        self.assertEqual(len(step['keys'].split(' → ')), len(step['hints']))
+        self.assertIn('关闭 Use Duplicates', step['keys'])
+
+    def test_spin_rejects_unsafe_or_ambiguous_values(self):
+        for cmd in (
+            'SPIN 0 24 0.09 0 0.22 Y', 'SPIN 361 24 0.09 0 0.22 Y',
+            'SPIN 180 0 0.09 0 0.22 Y', 'SPIN 180 129 0.09 0 0.22 Y',
+            'SPIN 180 24 nan 0 0.22 Y', 'SPIN 180 24 0.09 0 0.22 W',
+            'SPIN 180 24 0.09 0 0.22', 'SPIN 180 24 0.09 0 0.22 Y extra',
+        ):
+            with self.subTest(cmd=cmd):
+                with self.assertRaises(ValueError):
+                    compile_rows(['TAB', cmd, 'EXIT'])
+
+    def test_spin_catalog_documents_local_coordinates(self):
+        row = catalog.BY_NAME['SPIN']
+        self.assertIn('中心按物体局部坐标', row['defaults'])
+        self.assertIn('Blender 原生 Spin', row['note'])
+
+
 if __name__ == '__main__':
     unittest.main()

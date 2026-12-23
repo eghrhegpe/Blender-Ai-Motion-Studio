@@ -42,6 +42,11 @@ def phase(fraction):
 def plan(step):
     op = step['op']
     keys = step['keys'].split(' → ')
+    if op == 'SPIN':
+        phases = (.08, .18, .30, .42, .54, .66, .78, .90, 1.0)
+        return [Cue(LEAD + i * KEY_GAP, i, key,
+                    1.88 if key == 'Enter' else .12 + 1.45 * progress)
+                for i, (key, progress) in enumerate(zip(keys, phases))]
     if op == 'CHECKER':
         if step['args']:
             return [Cue(8,0,keys[0],.1), Cue(40,1,keys[1],.56), Cue(86,2,keys[2],.95),

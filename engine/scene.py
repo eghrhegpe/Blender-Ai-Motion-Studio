@@ -47,6 +47,7 @@ presets={
  'FADD':('Shift+Alt+左键',['按住 Shift+Alt 单击另一排，加选整圈']),
  'DESEL':('Alt+A 取消全选',['按 Alt+A 取消全选','顶点全部取消选中'])}
 edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT','CUT'})|{'BEVEL','I','E','PS','SPLIT','CUT','ECREASE','VCREASE','SOFT','TS','CREASE','PG','DUPE','SEP','DESEL','DEL','FILL','DELETE_FACE','BRIDGE'}
+edit_ops.add('SPIN')
 materials=L.get('materials',[])
 if len(materials)>8:raise ValueError('At most 8 materials')
 for m in materials:
@@ -265,6 +266,20 @@ def compile_step(row,r):
   if len(args)!=2 or args[0] not in ('X','Y','Z') or not re.fullmatch(r'-?[0-9]+(?:[.][0-9]+)?',args[1]) or not -360<=float(args[1])<=360 or float(args[1])==0:raise ValueError('invalid command or arguments: '+cmd)
   keys=['扳手','添加修改器','简易变形','角度 '+args[1]]
   hints=hints or ['打开修改器面板','点击「添加修改器」','选简易变形，模式选弯曲','变形轴 '+args[0]+'，角度 '+args[1]+'°']
+ elif op=='SPIN':
+  number_re=r'-?[0-9]+(?:[.][0-9]+)?'
+  if (len(args)!=6 or not re.fullmatch(number_re,args[0]) or not -360<=float(args[0])<=360 or float(args[0])==0
+      or not args[1].isascii() or not args[1].isdigit() or not 1<=int(args[1])<=128
+      or any(not re.fullmatch(number_re,x) or not math.isfinite(float(x)) for x in args[2:5])
+      or args[5] not in ('X','Y','Z')):
+   raise ValueError('invalid command or arguments: '+cmd)
+  args=[args[0],str(int(args[1])),*args[2:]]
+  center='('+', '.join(args[2:5])+')'
+  keys=['F3','Spin','F9','Angle '+args[0]+'°','Steps '+args[1],
+        'Center '+center,'Axis '+args[5],'关闭 Use Duplicates','Enter']
+  hints=hints or ['打开搜索框','输入 Spin','设置上一步操作参数','角度 '+args[0]+'°',
+                  '分段数 '+args[1],'中心 '+center,'旋转轴 '+args[5],
+                  '关闭 Use Duplicates，生成连续四边面','确认旋转挤出']
  elif op=='MODAPPLY':
   if args:raise ValueError('invalid command or arguments: '+cmd)
   keys=['Ctrl+A','应用修改器']
@@ -397,7 +412,7 @@ def compile_step(row,r):
 def duration(op):return {"CUT":3.2,"LOOP":2.6,"BEVEL":4,"CLEAR":2.4,"SUB":2.6,"SMOOTH":2.6,
  "ARRAY":3.2,"PS":3.2,"SPLIT":3.8,"SOLID":3.2,"MAT":2.8,"MATPROP":3.2,"PICK":2.4,"WIRE":3.2,
  "TS":2.8,"CREASE":2.8,"PG":3.4,"RING":2.6,"FLOOP":2.6,"FADD":2.6,"DUPE":2.8,"SEP":3.8,
- "SUBLEVEL":2.4,"BEVMOD":3.2,"LINKMAT":2.6,"DEL":2.6,"FILL":2.8,"DELETE_FACE":2.8,"BRIDGE":2.8,"PIVOT":2.4,"BEND":3.0,"MODAPPLY":2.8}.get(op,2)
+ "SUBLEVEL":2.4,"BEVMOD":3.2,"LINKMAT":2.6,"DEL":2.6,"FILL":2.8,"DELETE_FACE":2.8,"BRIDGE":2.8,"PIVOT":2.4,"BEND":3.0,"SPIN":4.4,"MODAPPLY":2.8}.get(op,2)
 def number(v):return not isinstance(v,bool) and isinstance(v,(int,float)) and math.isfinite(v)
 def vector3(v):return isinstance(v,list) and len(v)==3 and all(number(x) for x in v)
 def axis(v):return isinstance(v,str) and v in ('X','Y','Z')

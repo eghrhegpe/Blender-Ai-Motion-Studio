@@ -322,6 +322,15 @@ def edit(ob,step,previous):
     if op=='E':
         delta=Vector([float(args[1]) if k==args[0] else 0 for k in 'XYZ'])
         mesh.extrude_region_move(TRANSFORM_OT_translate={'value':tuple(delta)})
+    if op=='SPIN':
+        selected=[v for v in bm.verts if v.select]
+        if not selected:raise ValueError('Select a profile ring before SPIN')
+        focus=world@(sum((v.co for v in selected),Vector())/len(selected))
+        axis=Vector([1.0 if k==args[5] else 0.0 for k in 'XYZ'])
+        result=bpy.ops.mesh.spin(steps=int(args[1]),angle=math.radians(float(args[0])),
+                                 center=tuple(float(x) for x in args[2:5]),axis=axis,
+                                 dupli=False,use_auto_merge=False)
+        if result!={'FINISHED'}:raise ValueError('Blender Spin did not finish')
     if op in ('G','S','R'):
         val=float(args[-1]);axis=args[0] if len(args)>1 else None
         pivot=bpy.context.scene.cursor.location.copy() if bpy.context.scene.tool_settings.transform_pivot_point=='CURSOR' else None

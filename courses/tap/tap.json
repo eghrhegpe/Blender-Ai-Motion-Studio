@@ -1,0 +1,472 @@
+{
+  "title": "弯管式单柄水龙头",
+  "number": "26",
+  "subtitle": "让圆形截面沿空间圆弧连续转向",
+  "closing": "圆环扫掠成弯管，薄壳封边成出水口",
+  "summary": "底座阀体 · 原生 Spin 扫掠 · 薄壁出水管 · 独立起泡器与控制柄",
+  "color": [
+    0.72,
+    0.76,
+    0.8
+  ],
+  "material": "metal",
+  "view": [
+    24,
+    20
+  ],
+  "hero": [
+    -32,
+    22,
+    18
+  ],
+  "materials": [
+    {
+      "name": "未指定",
+      "color": [
+        0.12,
+        0.17,
+        0.28
+      ]
+    },
+    {
+      "name": "M_Chrome",
+      "color": [
+        0.72,
+        0.76,
+        0.8
+      ],
+      "roughness": 0.3,
+      "metallic": 1.0
+    },
+    {
+      "name": "M_Aerator",
+      "color": [
+        0.16,
+        0.18,
+        0.2
+      ],
+      "roughness": 0.55,
+      "metallic": 0.8
+    }
+  ],
+  "chapters": [
+    {
+      "title": "底座与阀体",
+      "prep": "使用米制单位，Z 轴向上。圆柱默认半径 1 m、深度 2 m；缩放后先应用比例，再加小倒角，避免倒角宽度受非均匀物体缩放影响。底座半径 28 mm、厚 8 mm；阀体半径 21 mm、高 110 mm，中心位于 z=63 mm。",
+      "result": "底座和阀体是两个独立圆柱，底座底面位于 z=0；两者边缘都有小圆角，方便后续选取和分配材质。",
+      "expect": {
+        "底座": {
+          "size": [
+            0.056,
+            0.056,
+            0.008
+          ],
+          "center": [
+            0,
+            0,
+            0.004
+          ],
+          "tol": 0.001,
+          "modifiers": [
+            "BEVEL"
+          ]
+        },
+        "阀体": {
+          "size": [
+            0.042,
+            0.042,
+            0.11
+          ],
+          "center": [
+            0,
+            0,
+            0.063
+          ],
+          "tol": 0.001,
+          "modifiers": [
+            "BEVEL"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "cmd": "CYL",
+          "title": "添加六十四边底座圆柱",
+          "object": "底座",
+          "vertices": 64,
+          "narration": "先用较密的圆柱轮廓做底座，半径与厚度都按米输入。"
+        },
+        {
+          "cmd": "S XY 0.028",
+          "title": "缩放底座半径到 28 mm"
+        },
+        {
+          "cmd": "S Z 0.004",
+          "title": "压薄到底座厚 8 mm"
+        },
+        {
+          "cmd": "G Z 0.004",
+          "title": "把底面放到 z=0"
+        },
+        {
+          "cmd": "APPLY",
+          "title": "应用底座比例"
+        },
+        {
+          "cmd": "ROUND 0.001 3",
+          "title": "给底座边缘加 1 mm 圆角"
+        },
+        {
+          "cmd": "SMOOTH",
+          "title": "平滑底座着色"
+        },
+        {
+          "cmd": "CYL",
+          "title": "添加六十四边阀体圆柱",
+          "object": "阀体",
+          "vertices": 64
+        },
+        {
+          "cmd": "S XY 0.021",
+          "title": "缩放阀体半径到 21 mm"
+        },
+        {
+          "cmd": "S Z 0.055",
+          "title": "压到阀体高度 110 mm"
+        },
+        {
+          "cmd": "G Z 0.063",
+          "title": "抬高阀体中心到 63 mm"
+        },
+        {
+          "cmd": "APPLY",
+          "title": "应用阀体比例"
+        },
+        {
+          "cmd": "ROUND 0.0015 3",
+          "title": "给阀体边缘加 1.5 mm 圆角"
+        },
+        {
+          "cmd": "SMOOTH",
+          "title": "平滑阀体着色"
+        }
+      ]
+    },
+    {
+      "title": "出水管：圆环沿圆弧扫掠",
+      "prep": "出水管由一个圆形截面连续扫掠而成，不用圆柱和球体拼弯头。半径 12 mm 的 32 点圆环先从 z=110 mm 挤到 z=220 mm；物体原点保持在世界原点，因此 Spin 的中心按物体局部坐标解释 (0.09, 0, 0.22)。绕 +Y 轴转 −180°、分 24 段，圆环中心从 (0,0,0.22) 到 (0.18,0,0.22)，然后向下挤出 40 mm。Spin 关闭重复复制和自动合并，截面与中心线一起转向。",
+      "result": "出水管为连续弯管：直管上升到 z=220 mm，经过向上拱起的 180° 圆弧转向，在 x=180 mm 处朝下延伸到 z=180 mm。Solidify 向内生成 1.5 mm 壁厚并封住两端的环形边；本章断言求值网格只有一个连通分量且没有开放边界、非流形边或自交。",
+      "expect": {
+        "出水管": {
+          "modifiers": [
+            "SOLIDIFY"
+          ],
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "orientation_conflicts": 0,
+            "self_intersections": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "cmd": "CIRC",
+          "title": "添加 32 点开放圆环",
+          "object": "出水管",
+          "vertices": 32,
+          "narration": "圆环只有边，没有端盖；后续挤出会沿这条边界生长出管壁。"
+        },
+        {
+          "cmd": "CRAD 0.012",
+          "title": "把截面半径设为 12 mm"
+        },
+        {
+          "cmd": "TAB",
+          "title": "进入编辑模式"
+        },
+        {
+          "cmd": "ALL",
+          "title": "选中整个圆环"
+        },
+        {
+          "cmd": "G Z 0.110",
+          "title": "把圆环移到 z=110 mm"
+        },
+        {
+          "cmd": "E Z 0.110",
+          "title": "向上挤出 110 mm 直管"
+        },
+        {
+          "cmd": "SPIN -180 24 0.09 0 0.22 Y",
+          "title": "绕 Y 轴 Spin −180°，分 24 段",
+          "narration": "旋转中心是 (90, 0, 220) mm，轴为 +Y。旋转后截面位置和朝向同时变化，终点在 x=180 mm、z=220 mm，截面法线朝下。"
+        },
+        {
+          "cmd": "EDGE",
+          "title": "选中最上方开放边界环",
+          "where": "boundary-top",
+          "expect": {
+            "edges": 32
+          }
+        },
+        {
+          "cmd": "E Z -0.040",
+          "title": "向下挤出 40 mm 出水口"
+        },
+        {
+          "cmd": "EXIT",
+          "title": "退出编辑模式并检查走向",
+          "view": [
+            32,
+            18
+          ]
+        },
+        {
+          "cmd": "SOLID 0.0015 -1",
+          "title": "向内加 1.5 mm 管壁并封边"
+        },
+        {
+          "cmd": "SMOOTH",
+          "title": "平滑弯管着色"
+        }
+      ]
+    },
+    {
+      "title": "起泡器：独立薄壁套筒",
+      "prep": "起泡器不是堵在出水口上的实心圆柱。用开放圆环做外轮廓，向下挤出 10 mm，再以 1 mm 的 Solidify 生成套筒壁。套筒中心与出水管中心对齐在 x=180 mm，靠 10 mm 的长度与出水管末端重叠装配。",
+      "result": "出水口下方有一段独立、带封边的环形套筒，保留可见的中空开口；套筒外缘有 0.3 mm 倒角。",
+      "expect": {
+        "起泡器": {
+          "modifiers": [
+            "SOLIDIFY",
+            "BEVEL"
+          ],
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "orientation_conflicts": 0,
+            "self_intersections": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "cmd": "CIRC",
+          "title": "添加起泡器开放圆环",
+          "object": "起泡器",
+          "vertices": 32
+        },
+        {
+          "cmd": "CRAD 0.0125",
+          "title": "把外半径设为 12.5 mm"
+        },
+        {
+          "cmd": "G X 0.180",
+          "title": "对齐出水口中心 x=180 mm"
+        },
+        {
+          "cmd": "G Z 0.184",
+          "title": "把套筒上沿放到 z=184 mm"
+        },
+        {
+          "cmd": "TAB",
+          "title": "进入编辑模式"
+        },
+        {
+          "cmd": "E Z -0.010",
+          "title": "向下挤出 10 mm 套筒"
+        },
+        {
+          "cmd": "EXIT",
+          "title": "退出编辑模式"
+        },
+        {
+          "cmd": "SOLID 0.001 -1",
+          "title": "向内加 1 mm 壁厚并封边"
+        },
+        {
+          "cmd": "ROUND 0.0003 3",
+          "title": "给套筒边缘加 0.3 mm 圆角"
+        },
+        {
+          "cmd": "SMOOTH",
+          "title": "平滑起泡器着色"
+        }
+      ]
+    },
+    {
+      "title": "侧面控制轴与拨杆",
+      "prep": "控制件保持独立物体，便于装配和材质调整。控制轴沿 Y 轴指向水龙头侧面，中心约在 y=-28 mm、z=80 mm；拨杆为 10 mm 方截面、56 mm 高的圆角长方体，位于轴体外侧。",
+      "result": "阀体侧面有短圆柱控制轴和竖直圆角拨杆，两个部件独立且与阀体相交少量以避免装配缝隙。",
+      "steps": [
+        {
+          "cmd": "CYL",
+          "title": "添加控制轴圆柱",
+          "object": "控制轴",
+          "vertices": 48
+        },
+        {
+          "cmd": "S XY 0.012",
+          "title": "缩放控制轴半径到 12 mm"
+        },
+        {
+          "cmd": "S Z 0.012",
+          "title": "缩放控制轴长度到 24 mm"
+        },
+        {
+          "cmd": "APPLY",
+          "title": "应用控制轴比例"
+        },
+        {
+          "cmd": "R X 90",
+          "title": "把控制轴旋转到 Y 方向"
+        },
+        {
+          "cmd": "G Y -0.028",
+          "title": "把控制轴移到阀体侧面"
+        },
+        {
+          "cmd": "G Z 0.080",
+          "title": "把控制轴中心设在 z=80 mm"
+        },
+        {
+          "cmd": "ROUND 0.001 3",
+          "title": "给控制轴加 1 mm 圆角"
+        },
+        {
+          "cmd": "SMOOTH",
+          "title": "平滑控制轴着色"
+        },
+        {
+          "cmd": "ADD",
+          "title": "添加拨杆方坯",
+          "object": "拨杆"
+        },
+        {
+          "cmd": "S X 0.005",
+          "title": "拨杆宽度设为 10 mm"
+        },
+        {
+          "cmd": "S Y 0.005",
+          "title": "拨杆厚度设为 10 mm"
+        },
+        {
+          "cmd": "S Z 0.028",
+          "title": "拨杆高度设为 56 mm"
+        },
+        {
+          "cmd": "APPLY",
+          "title": "应用拨杆比例"
+        },
+        {
+          "cmd": "ROUND 0.003 4",
+          "title": "给拨杆加 3 mm 四段圆角"
+        },
+        {
+          "cmd": "G Y -0.040",
+          "title": "把拨杆放到控制轴外端"
+        },
+        {
+          "cmd": "G Z 0.100",
+          "title": "调整拨杆高度"
+        },
+        {
+          "cmd": "SMOOTH",
+          "title": "平滑拨杆着色"
+        }
+      ]
+    },
+    {
+      "title": "金属材质与整体检查",
+      "prep": "给五个主要金属部件分配同一套金属材质，再给起泡器分配深色金属材质。Metallic=1、Roughness=0.30 是本教程的外观设置，不表示实测产品参数。",
+      "result": "底座、阀体、出水管、控制轴与拨杆使用拉丝铬色；起泡器使用较暗的金属色。各物体仍可单独编辑。",
+      "steps": [
+        {
+          "cmd": "PICK 底座",
+          "title": "选择底座"
+        },
+        {
+          "cmd": "MATNEW M_Chrome",
+          "title": "创建铬色材质"
+        },
+        {
+          "cmd": "MATCOLOR M_Chrome",
+          "title": "设置铬色基础色"
+        },
+        {
+          "cmd": "MATPROP M_Chrome",
+          "title": "设置金属度 1 与粗糙度 0.30"
+        },
+        {
+          "cmd": "MAT M_Chrome",
+          "title": "把铬色指定给底座"
+        },
+        {
+          "cmd": "PICK 阀体",
+          "title": "选择阀体"
+        },
+        {
+          "cmd": "MAT M_Chrome",
+          "title": "把铬色指定给阀体"
+        },
+        {
+          "cmd": "PICK 出水管",
+          "title": "选择出水管"
+        },
+        {
+          "cmd": "MAT M_Chrome",
+          "title": "把铬色指定给出水管"
+        },
+        {
+          "cmd": "PICK 控制轴",
+          "title": "选择控制轴"
+        },
+        {
+          "cmd": "MAT M_Chrome",
+          "title": "把铬色指定给控制轴"
+        },
+        {
+          "cmd": "PICK 拨杆",
+          "title": "选择拨杆"
+        },
+        {
+          "cmd": "MAT M_Chrome",
+          "title": "把铬色指定给拨杆"
+        },
+        {
+          "cmd": "PICK 起泡器",
+          "title": "选择起泡器"
+        },
+        {
+          "cmd": "MATNEW M_Aerator",
+          "title": "创建深色金属材质"
+        },
+        {
+          "cmd": "MATCOLOR M_Aerator",
+          "title": "设置深色基础色"
+        },
+        {
+          "cmd": "MATPROP M_Aerator",
+          "title": "设置起泡器金属度与粗糙度"
+        },
+        {
+          "cmd": "MAT M_Aerator",
+          "title": "把深色金属指定给起泡器"
+        },
+        {
+          "cmd": "PICK 阀体",
+          "title": "回到阀体检查整体装配",
+          "view": [
+            32,
+            24
+          ]
+        }
+      ]
+    }
+  ]
+}

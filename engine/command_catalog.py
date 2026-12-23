@@ -84,6 +84,9 @@ CATALOG = (
          "比例编辑等比缩放（Smooth 衰减，半径米）；O 开启，滚轮调半径"),
     _cmd("PIVOT", "变换", MODE_BOTH, "PIVOT CURSOR|MEDIAN", "默认 MEDIAN（中点）",
          "切换轴心点；CURSOR 以顶层 cursor（默认原点）为轴心，影响旋转与缩放"),
+    _cmd("SPIN", "变换", MODE_EDIT, "SPIN <角度°> <段数> <中心X> <中心Y> <中心Z> <轴X|Y|Z>",
+         "角度 -360..360 且非零；段数 1..128；中心按物体局部坐标；只扫掠当前选中截面",
+         "调用 Blender 原生 Spin；Use Duplicates 与 Auto Merge 关闭，生成连续网格"),
     _cmd("BEND", "变换", MODE_OBJECT, "BEND <轴> <角度>", "轴 X/Y/Z，角度 -360..360 且非零",
          "追加简易变形（SIMPLE_DEFORM / BEND）修改器；可连续叠放"),
 

@@ -29,9 +29,9 @@ def guide_steps(steps, topo, pieces, frames):
         area = list(points)
         if i and op in ('S','R','D','G','RAD','CRAD','SUB'):
             area += pieces[frames[i-1][-1][0]][0]
-        if rec and rec['sel'][0] and op in ('FACE','EDGE','BOUNDARY','LOOP','VERT','I','E','CUT'):
+        if rec and rec['sel'][0] and op in ('FACE','EDGE','BOUNDARY','LOOP','VERT','I','E','SPIN','CUT'):
             selected = [rec['v'][j] for j in rec['sel'][0]]
-            if op in ('I','E') and previous:
+            if op in ('I','E','SPIN') and previous:
                 selected += [previous['v'][j] for j in previous['sel'][0]]
             center, radius = bounds(selected)
             radius = max(radius, bounds(area)[1]*.09)
