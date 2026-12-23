@@ -236,3 +236,49 @@ blender -b --factory-startup --python-exit-code 1 \
 ```
 
 [逐帧与原生保存证据](media/evidence/r2-vroid/v02-short-boots.json) · [旧课靴负控](media/evidence/r2-vroid/v02-course-fit-negative.json)。本轮仍是原始 VRoid 技术底模，不是带移植发型的最终 R2a；鞋材质/鞋面装饰、极端动作、袜边纹理过滤及动态裙装仍有可扩展空间。原始资产与生成 .blend 不入 Git 仓库。
+
+### 12. V03：把现有课程能力组合成真正的角色
+
+以已交付的 V02 原生角色为输入（SHA-256
+`63bee10488b9d0eb4ed7e3edcf9699a1cd7ca3b882c501a2f44cde18507e45ad`），
+不重建人体、裙、靴壳和动作。复用 R2a CC0 HairSample_Female 的猫耳双马尾，
+以及正式 bow 78 步、boot-sole 117 步的 Blender 原生回放成品。
+仅移除对应旧发帽 394 面、旧领结 214 面；剩余皮肤和上衣 9,798 面的
+顶点坐标、UV、权重签名相同。Face 原生 Basis + 56 个形态键保留。
+领结三件保留课程修改器，统一按胸骨绑定；深青色领结、棕靴同色系皮带与金色扣件
+使课程本身成为可复用部件。鞋扣、饰带是独立网格，以鞋壳的实际最近三角
+插值权重，而不是绑定单根脚骨。
+
+[真实多视角渲染](media/evidence/r2-vroid/v03-character-art.webp) ·
+[逐帧原生测量](media/evidence/r2-vroid/v03-character-art.json)
+
+- 原始发型供体发–脸 660 对、发–身体 455 对；移植后静态分别为 660、482，
+  局部头骨旋转 15° 后发–身体 509 对。发根、头皮和发片本身存在相交，
+  这些读数并非穿入深度，不能声称全部无害。真实渲染没有观察到明显脸部穿出；
+  未迁移 VRM spring-bone 物理或 MToon 扩展行为。
+- 初次领结摆位虽然正面好看，但结背与衣物最小顶点距离约 24.35 mm。
+  将整体下移 18 mm、后移 9 mm 并俯倾 30°，实际结背与衣物接触，翼部
+  距离约 1.97 mm；结和飘带与衣物仍有交面，需要视作接触与遮挡证据而非生产级无穿插认证。
+  上胸骨局部 X 15° 的真实运行中，领结运动约 25–31 mm，最大边长变化 <0.001 mm，
+  无皮肤交面。
+- 48 帧原生腿部动作中，饰带/扣件对皮肤与裙的精确表面相交均为零；
+  扣件与饰带、鞋壳有意相接，并非独立浮空物。裙的 72 对皮肤交面
+  见证位于 Z≈1.026–1.066 m 的腰线部位；保持原长度、不做全局膨胀。
+- 实际 Blender 4.3.2 保存重开，原 48 帧 Action 保留；肖像照降肩仅用于展示，
+  不改变保存的动作和默认休息姿态。此轮不宣称完整走路、布料碰撞、物理发丝或跨版本验证。
+  成品 .blend 独立交付，仓库只保留构建脚本和可检验证据。
+
+复现（需 V02 实际交付文件、上文固定 SHA 的 HairSample_Female.vrm，不需要 VRM 插件）：
+
+```sh
+python engine/native_replay.py courses/bow/bow.json --out /tmp/v03-bow.py
+python engine/native_replay.py courses/boot-sole/boot-sole.json --out /tmp/v03-boot.py
+blender -b --python-exit-code 1 -P /tmp/v03-bow.py -- --output /tmp/v03-bow
+blender -b --python-exit-code 1 -P /tmp/v03-boot.py -- --output /tmp/v03-boot
+blender -b --python-exit-code 1 -P workbench/r-experiments/probe_vroid_character_art.py -- \
+  --base VRoid-Character-V02.blend --hair HairSample_Female.vrm \
+  --bow /tmp/v03-bow/model.blend --boot /tmp/v03-boot/model.blend \
+  --out VRoid-Character-V03.blend --report v03-character-art.json
+blender -b VRoid-Character-V03.blend -t 4 --python-exit-code 1 \
+  -P workbench/r-experiments/render_v03_character_art.py -- --out /tmp/v03-renders
+```

@@ -94,6 +94,22 @@ class R2VroidEvidenceTest(unittest.TestCase):
                            max(r["skin_skirt"] for r in report["states"]["original"]))
         self.assertLess(max(report["reopen_max_mm"].values()), .01)
 
+    def test_v03_archived_art_evidence_keeps_action_and_limits(self):
+        # Evidence consistency only; the native experiment is documented separately.
+        report = json.loads((EVIDENCE / "v03-character-art.json").read_text(encoding="utf-8"))
+        self.assertTrue(report["reopen"])
+        self.assertEqual(report["hair"]["added_bones"], 16)
+        self.assertEqual(report["face_shape_keys"], 57)
+        self.assertEqual(report["skin_shirt_signature"][1], 9798)
+        self.assertEqual([r["frame"] for r in report["rows"]], list(range(1, 49)))
+        for r in report["rows"]:
+            for key in ("belt_skin", "belt_skirt", "buckle_skin", "buckle_skirt"):
+                self.assertEqual(r[key], [0, 0])
+            self.assertEqual(r["bow_skin"], 0)
+            self.assertEqual(r["hair_face"], report["hair"]["donor_face_pairs"])
+        self.assertLess(max(report["bow_attachment"]["edge_error_mm"].values()), .001)
+        self.assertTrue((EVIDENCE / "v03-character-art.webp").is_file())
+
     def test_visual_and_docs_registered(self):
         self.assertTrue(CONTACT.is_file())
         self.assertGreater(CONTACT.stat().st_size, 10000)

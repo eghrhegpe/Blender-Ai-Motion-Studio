@@ -1,0 +1,2228 @@
+{
+  "schema": "v03-character-art/v1",
+  "base_sha": "63bee10488b9d0eb4ed7e3edcf9699a1cd7ca3b882c501a2f44cde18507e45ad",
+  "blend_sha": "138498284b142dfea67b9e888fa49bb6c521082f0ba7ba8b5b8893a330127781",
+  "blender": "4.3.2",
+  "hair": {
+    "donor_sha": "d9ef39f04e54b3684d31a8db47efe4c2537b80f1bc15dedce3ae3d1d2acebda2",
+    "offset_m": [
+      -8.244765922427177e-05,
+      -6.812438368797302e-05,
+      -0.034317731857299805
+    ],
+    "added_bones": 16,
+    "weighted_bones": 10,
+    "removed_cap_faces": 394,
+    "donor_face_pairs": 660,
+    "donor_body_pairs": 455
+  },
+  "bow": {
+    "source_model_sha": "6ce09cd859e8d52df1dd5273c2872d64f068ba6525aebb4d1b79f6a2bfc8ea42",
+    "scale": 0.04378538111225018,
+    "tilt_x_deg": 30,
+    "target_m": [
+      0.00025547295808792114,
+      0.08349776059389115,
+      1.2691276316642761
+    ],
+    "bone": "J_Bip_C_UpperChest",
+    "removed_tie_faces": 214,
+    "parts": [
+      {
+        "name": "V03 Bow · 飘带",
+        "modifiers": [
+          "MIRROR",
+          "SUBSURF",
+          "SOLIDIFY",
+          "ARMATURE"
+        ]
+      },
+      {
+        "name": "V03 Bow · 蝴蝶结",
+        "modifiers": [
+          "SUBSURF",
+          "ARMATURE"
+        ]
+      },
+      {
+        "name": "V03 Bow · 束带",
+        "modifiers": [
+          "BEVEL",
+          "ARMATURE"
+        ]
+      }
+    ]
+  },
+  "bow_attachment": {
+    "rest": {
+      "V03 Bow · 飘带": {
+        "body_pairs": 104,
+        "skin_pairs": 0,
+        "min_vertex_to_body_mm": 0.004168844498053659
+      },
+      "V03 Bow · 蝴蝶结": {
+        "body_pairs": 0,
+        "skin_pairs": 0,
+        "min_vertex_to_body_mm": 1.9726015161722898
+      },
+      "V03 Bow · 束带": {
+        "body_pairs": 29,
+        "skin_pairs": 0,
+        "min_vertex_to_body_mm": 0.04456601163838059
+      }
+    },
+    "upper_chest_15_deg_local_x": {
+      "V03 Bow · 飘带": {
+        "body_pairs": 104,
+        "skin_pairs": 0,
+        "min_vertex_to_body_mm": 0.004248524874128634
+      },
+      "V03 Bow · 蝴蝶结": {
+        "body_pairs": 0,
+        "skin_pairs": 0,
+        "min_vertex_to_body_mm": 1.9725898746401072
+      },
+      "V03 Bow · 束带": {
+        "body_pairs": 29,
+        "skin_pairs": 0,
+        "min_vertex_to_body_mm": 0.04456219176063314
+      }
+    },
+    "movement_mm": {
+      "V03 Bow · 飘带": 25.621283358617493,
+      "V03 Bow · 蝴蝶结": 30.844642148693655,
+      "V03 Bow · 束带": 30.213991213486263
+    },
+    "edge_error_mm": {
+      "V03 Bow · 飘带": 0.0003108304733046019,
+      "V03 Bow · 蝴蝶结": 0.00033180551662964283,
+      "V03 Bow · 束带": 0.00031339799430769866
+    }
+  },
+  "boot_course_sha": "563a83b62a1726642c59d141f7f466e51c9113f03e171154896ed198aa2dd06b",
+  "rows": [
+    {
+      "frame": 1,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 2,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 3,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 4,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 5,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 6,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 7,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 8,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 9,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 10,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 11,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 12,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 13,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 14,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 15,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 16,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 17,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 18,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 19,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 20,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 21,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 22,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 23,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 24,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 25,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 26,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        30,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 27,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        30,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 28,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        30,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 29,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        30,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 30,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        30,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 31,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        30,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 32,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        30,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 33,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        30,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 34,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        30,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 35,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 36,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 37,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 38,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 39,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 40,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 41,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 42,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 43,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 44,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 45,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 46,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 47,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    },
+    {
+      "frame": 48,
+      "hair_face": 660,
+      "hair_body": 482,
+      "bow_skin": 0,
+      "bow_hair": 0,
+      "buckle_skin": [
+        0,
+        0
+      ],
+      "buckle_boot": [
+        10,
+        8
+      ],
+      "buckle_skirt": [
+        0,
+        0
+      ],
+      "belt_skin": [
+        0,
+        0
+      ],
+      "belt_skirt": [
+        0,
+        0
+      ],
+      "buckle_belt": [
+        32,
+        32
+      ],
+      "skin_skirt": 72,
+      "skin_skirt_witness_bbox_m": [
+        [
+          -0.08948078999916713,
+          -0.0196087999890248,
+          1.0259900093078613
+        ],
+        [
+          0.08999171108007431,
+          0.11362711836894353,
+          1.0655529101689656
+        ]
+      ]
+    }
+  ],
+  "head_pose": {
+    "max_hair_motion_mm": 51.766408894987165,
+    "hair_face_pairs": 660,
+    "hair_body_pairs": 509
+  },
+  "reopen": true,
+  "skin_shirt_signature": [
+    "54b6542a886b82b031ff3f76b192075a426b050e1bb118559e7a555f637ef7bb",
+    9798
+  ],
+  "face_shape_keys": 57
+}
