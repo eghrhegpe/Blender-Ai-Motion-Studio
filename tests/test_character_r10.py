@@ -29,9 +29,11 @@ class TestSweetOvalR10(unittest.TestCase):
         hair = self.data["hair"]
         self.assertEqual(hair["style"], "bob")
         self.assertEqual(hair["shell_rings"], [144, 30])
-        self.assertGreaterEqual(hair["strands"], 19)
+        self.assertEqual(hair["shells"], 2, "inner shell gives the bob depth")
+        self.assertGreaterEqual(hair["strands"], 27)
+        self.assertEqual(hair["clip"], "HairClip")
         # R9's bob was 6762 verts of shortened template cards; the generated bob is a new mesh
-        self.assertGreater(hair["vertices"], 7000)
+        self.assertGreater(hair["vertices"], 12000)
         self.assertIn("SOLIDIFY", hair["modifier"])
         # a jaw-length bob: tips below the chin line (1.354 m) but above the shoulder
         self.assertGreater(hair["tip_z_mm"], 1300)
@@ -53,14 +55,25 @@ class TestSweetOvalR10(unittest.TestCase):
         self.assertGreaterEqual(stance["arms_down_deg"], 50.0)
         self.assertNotEqual(stance["head_yaw_deg"], 0.0)
 
+    def test_idle_animation(self):
+        anim = self.data["animation"]
+        self.assertEqual(anim["fps"], 12)
+        self.assertEqual(anim["keys"], [1, 7, 13, 19, 25])
+        self.assertGreaterEqual(anim["yaw_peak_deg"], 5.0)
+        # 13 frames at 420x660 do not fit in 9 KB; a one-frame mp4 means the sequence broke
+        self.assertGreater(anim["mp4_bytes"], 20000)
+
     def test_renders_and_sheets_exist(self):
         for name in ("r10-views.png", "r10-head.png", "r10-before-after.png",
-                     "r10-closeup.png", "r10-course.png"):
+                     "r10-closeup.png", "r10-course.png", "r10-hair-detail.png"):
             self.assertGreater((EVIDENCE_DIR / name).stat().st_size, 0, name)
 
     def test_script_has_no_shade_texture_on_hair_but_keeps_it_on_cloth(self):
         src = SCRIPT.read_text(encoding="utf-8")
         self.assertIn("unlink_shade_tex=True", src)   # hair
+        self.assertIn("def hair_clip", src)
+        self.assertIn("def idle_animation", src)
+        self.assertIn("HairUnder", src)
         self.assertIn("unlink_shade_tex=False", src)  # cloth
 
     def test_course_uses_only_native_commands(self):

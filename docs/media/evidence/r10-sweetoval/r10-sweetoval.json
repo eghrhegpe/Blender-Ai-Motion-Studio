@@ -1,27 +1,29 @@
 {
   "schema": "r10-sweetoval/v1",
-  "generated_at_utc": "2026-12-23T13:07:26Z",
+  "generated_at_utc": "2026-12-23T13:50:26Z",
   "hair": {
     "style": "bob",
     "shell_rings": [
       144,
       30
     ],
-    "strands": 19,
-    "vertices": 7770,
+    "shells": 2,
+    "strands": 27,
+    "clip": "HairClip",
+    "vertices": 13560,
     "bbox_m": [
       [
-        -0.1263,
-        -0.1313,
-        1.3337
+        -0.1273,
+        -0.1257,
+        1.3265
       ],
       [
-        0.1263,
-        0.1459,
-        1.6069
+        0.1273,
+        0.1414,
+        1.6064
       ]
     ],
-    "tip_z_mm": 1333.7,
+    "tip_z_mm": 1326.5,
     "material": "SweetOval_Hair",
     "texture": "HairPinkTex",
     "modifier": [
@@ -99,26 +101,46 @@
       "build/round8/r10-sweetoval/renders/head_side.png",
       "build/round8/r10-sweetoval/renders/head_back.png"
     ],
-    "closeup": "build/round8/r10-sweetoval/renders/face_closeup.png"
+    "closeup": "build/round8/r10-sweetoval/renders/face_closeup.png",
+    "detail": [
+      "build/round8/r10-sweetoval/renders/hair_back_detail.png",
+      "build/round8/r10-sweetoval/renders/hair_side_detail.png"
+    ]
+  },
+  "animation": {
+    "keys": [
+      1,
+      7,
+      13,
+      19,
+      25
+    ],
+    "fps": 12,
+    "yaw_peak_deg": 7.0,
+    "mp4": "docs/media/evidence/r10-sweetoval/r10-idle.mp4",
+    "frames_dir": "build/round8/r10-sweetoval/anim",
+    "mp4_bytes": 28868
   },
   "outputs": {
-    "SweetOval.blend": 20460354,
-    "SweetOval.glb": 11180668,
-    "SweetOval.vrm": 19427012
+    "SweetOval.blend": 20785433,
+    "SweetOval.glb": 14044984,
+    "SweetOval.vrm": 23127964
   },
   "vrm_ok": true,
   "vrm_error": "",
-  "seconds": 69.32,
+  "seconds": 156.75,
   "limitations": [
     "Hair is generated from one lofted shell plus 13 pointed strands; it is not a sculpted asset and has no per-strand editability beyond the parameters in this script.",
     "Iris keeps the template texture (pupil, rim, highlight) with a hue shift; no new iris art was drawn.",
     "Outfit changes are MToon factors + luminance tints on the template textures, not new garment geometry.",
-    "Stance is a static pose on the existing rig; no animation and no VRM runtime check."
+    "The idle is keyed on the existing rig (head + arms only) and encoded to mp4; it is not inside the exported VRM and no VRM runtime check was run.",
+    "One pearl clip is the only new non-hair geometry; the outfit is still texture/factor work on the template meshes."
   ],
   "sheets": [
     "docs/media/evidence/r10-sweetoval/r10-views.png",
     "docs/media/evidence/r10-sweetoval/r10-head.png",
     "docs/media/evidence/r10-sweetoval/r10-before-after.png",
-    "docs/media/evidence/r10-sweetoval/r10-closeup.png"
+    "docs/media/evidence/r10-sweetoval/r10-closeup.png",
+    "docs/media/evidence/r10-sweetoval/r10-hair-detail.png"
   ]
 }

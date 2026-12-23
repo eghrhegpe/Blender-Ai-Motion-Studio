@@ -36,7 +36,7 @@ from mathutils import Matrix, Vector
 
 # ------------------------------------------------------------------ head frame
 HEAD_C = Vector((0.0, 0.004, 1.472))
-RX, RY, RZ = 0.1100, 0.1220, 0.1320
+RX, RY, RZ = 0.1090, 0.1180, 0.1315
 HEAD_BONE = "J_Bip_C_Head"
 
 
@@ -59,17 +59,19 @@ def drop_len(a_deg):
     if x < 45:
         return 0.022 + 0.002 * math.sin(math.radians(a_deg * 4))
     t = min(1.0, (x - 45) / 40.0)
-    return 0.022 + (0.112 - 0.022) * (t ** 0.7) + 0.006 * math.sin(math.radians(a_deg * 3.0))
+    return (0.022 + (0.112 - 0.022) * (t ** 0.7) + 0.009 * math.sin(math.radians(a_deg * 3.0))
+            + 0.005 * math.sin(math.radians(a_deg * 7.0 + 40.0)))
 
 
 # ------------------------------------------------------------------ geometry
-def shell_mesh(name="HairShell", a_res=144, v_res=30, f=1.03, split=0.52):
+def shell_mesh(name="HairShell", a_res=144, v_res=30, f=1.03, split=0.52,
+               drop_scale=1.0, hairline_bias=0.0):
     verts, faces = [], []
     for i in range(v_res):
         s = i / (v_res - 1)
         for j in range(a_res + 1):
             a = 360.0 * j / a_res
-            phi_h = hairline_phi(a)
+            phi_h = hairline_phi(a) + hairline_bias
             if s <= split:
                 t = s / split
                 t = t * t * (3 - 2 * t)
@@ -78,9 +80,9 @@ def shell_mesh(name="HairShell", a_res=144, v_res=30, f=1.03, split=0.52):
                 u = (s - split) / (1 - split)
                 H = ellip(a, phi_h, f)
                 rad = Vector((H.x - HEAD_C.x, H.y - HEAD_C.y, 0.0))
-                grow = 1.0 + 0.05 * math.sin(math.pi * u) - 0.09 * u * u
+                grow = 1.0 + 0.022 * math.sin(math.pi * u) - 0.075 * u * u
                 p = Vector((HEAD_C.x + rad.x * grow, HEAD_C.y + rad.y * grow,
-                            H.z - drop_len(a) * (u ** 0.95)))
+                            H.z - drop_len(a) * drop_scale * (u ** 0.95)))
             verts.append(tuple(p))
     for i in range(v_res - 1):
         for j in range(a_res):
@@ -140,6 +142,8 @@ def strand_mesh(name, a0, phi0, a1, z_tip, width, bulge=0.05, curl=0.16, thick=0
         if s > tip_start:
             w *= max(tip_sharp, (1 - (s - tip_start) / (1 - tip_start)) ** 0.9)
         th = thick * (0.6 + 0.4 * math.sin(math.pi * min(s * 1.05, 1.0)))
+        if s > tip_start:
+            th *= max(0.12, (1 - (s - tip_start) / (1 - tip_start)) ** 0.8)
         ring = []
         for k in range(nring):
             u = k / (nring - 1) * 2 - 1
@@ -177,32 +181,44 @@ DETAIL = [dict(a0=a * 0.9, phi0=26, a1=a, z_tip=1.396, width=0.052, lift=1.03,
 DETAIL += [dict(a0=a * 0.8, phi0=34, a1=a, z_tip=1.410, width=0.046, lift=1.032,
                 bulge=0.0, curl=0.12, tip_sharp=0.08, tip_start=0.34)
            for a in (-72, -60, 60, 72)]
-BANGS = [dict(a0=a * 0.72, phi0=36, a1=a + 4, z_tip=tip, width=0.078, lift=1.05,
-              bulge=0.02, curl=0.05, twist=6.0, tip_sharp=0.30, tip_start=0.70)
-         for a, tip in ((-52, 1.514), (-31, 1.522), (-9, 1.508),
-                        (13, 1.520), (35, 1.510), (51, 1.516))]
-BANGS += [dict(a0=a * 0.72, phi0=38, a1=a + 6, z_tip=tip, width=0.034, lift=1.06,
-               bulge=0.03, curl=0.03, twist=7.0, tip_sharp=0.14, tip_start=0.5)
-          for a, tip in ((-21, 1.494), (6, 1.490))]
+BANGS = [dict(a0=a * 0.72, phi0=44, a1=a + 4, z_tip=tip, width=0.082, lift=1.024,
+              bulge=0.02, curl=0.05, twist=6.0, tip_sharp=0.18, tip_start=0.62)
+         for a, tip in ((-52, 1.492), (-31, 1.500), (-9, 1.486),
+                        (13, 1.498), (35, 1.488), (51, 1.494))]
+BANGS += [dict(a0=a * 0.72, phi0=46, a1=a + 6, z_tip=tip, width=0.036, lift=1.028,
+               bulge=0.03, curl=0.03, twist=7.0, tip_sharp=0.10, tip_start=0.5)
+          for a, tip in ((-21, 1.470), (6, 1.466))]
+
+
+# inner tier: shorter, darker locks tucked under the curtain so the silhouette has depth
+INNER = [dict(a0=a * 0.86, phi0=44, a1=a, z_tip=z, width=0.058, lift=1.008,
+              bulge=0.03, curl=0.10, tip_sharp=0.10, tip_start=0.42)
+         for a, z in ((-160, 1.408), (-128, 1.402), (-96, 1.412), (-64, 1.404),
+                      (64, 1.406), (96, 1.410), (128, 1.400), (160, 1.406))]
 
 
 def build_hair():
     objs = [shell_mesh()]
+    inner_shell = shell_mesh(name="HairUnder", f=1.008, drop_scale=0.72, hairline_bias=6.0)
     for i, p in enumerate(DETAIL + BANGS):
         p = dict(p)
         p["uv_shift"] = ((i * 0.41) % 0.14) - 0.07
         objs.append(strand_mesh(f"Lock{i:02d}", **p))
-    return objs
+    for i, p in enumerate(INNER):
+        p = dict(p)
+        p["uv_shift"] = 0.12
+        objs.append(strand_mesh(f"Under{i:02d}", **p))
+    return objs, inner_shell
 
 
 # ------------------------------------------------------------------ textures
-def hair_texture(name="HairPinkTex", base=(0.95, 0.58, 0.69), w=256, h=512):
+def hair_texture(name="HairPinkTex", base=(0.99, 0.66, 0.75), w=256, h=512):
     img = bpy.data.images.new(name, w, h, alpha=True)
     v = np.linspace(0, 1, h)[:, None]
     u = np.linspace(0, 1, w)[None, :]
     centre = 0.46 + 0.02 * np.sin(u * math.pi * 4) + 0.012 * np.sin(u * math.pi * 11 + 0.7)
     band = 0.05 + 0.30 * np.exp(-((v - centre) ** 2) / (2 * 0.045 ** 2))
-    ramp = 0.40 + 0.26 * np.sin(np.pi * np.clip(v * 1.05, 0, 1)) ** 0.8
+    ramp = 0.44 + 0.28 * np.sin(np.pi * np.clip(v * 1.05, 0, 1)) ** 0.8
     root = -0.10 * np.clip(1 - v / 0.18, 0, 1)
     streak = (1 + 0.055 * np.sin(u * math.pi * 46) + 0.035 * np.sin(u * math.pi * 103 + 1.1)
               + 0.02 * np.sin(u * math.pi * 211 + 2.3))
@@ -297,6 +313,84 @@ def natural_stance(arm):
 
 
 # ------------------------------------------------------------------ render
+def _action_fcurves(action):
+    """Blender 5 slotted actions have no .fcurves; walk layers/strips/channelbags instead."""
+    fcurves = list(getattr(action, "fcurves", []) or [])
+    for layer in getattr(action, "layers", []):
+        for strip in getattr(layer, "strips", []):
+            for bag in getattr(strip, "channelbags", []):
+                fcurves.extend(bag.fcurves)
+    return fcurves
+
+
+def hair_clip(name="HairClip", side=-1.0, a_deg=46.0, phi=80.0):
+    """A small pearl clip lying flat on the temple: two thin slabs, the only new non-hair geometry."""
+    import bmesh
+    surf = ellip(a_deg * side, phi, 1.03)
+    n = Vector(((surf.x - HEAD_C.x) / RX ** 2, (surf.y - HEAD_C.y) / RY ** 2,
+                (surf.z - HEAD_C.z) / RZ ** 2)).normalized()
+    up = Vector((0.0, 0.0, 1.0))
+    x_ax = up.cross(n).normalized()
+    z_ax = n.cross(x_ax).normalized()
+    basis = Matrix((x_ax, n, z_ax)).transposed().to_4x4()
+    place = Matrix.Translation(surf + n * 0.008) @ basis @ Matrix.Rotation(math.radians(14.0), 4, "Y")
+
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    for i, (w, h, d, tilt) in enumerate(((0.032, 0.0075, 0.0055, 10.0), (0.028, 0.0065, 0.0050, -8.0))):
+        res = bmesh.ops.create_cube(bm, size=1.0)
+        for v in res["verts"]:
+            v.co.x *= w
+            v.co.y *= d
+            v.co.z *= h
+        rot = Matrix.Rotation(math.radians(tilt), 4, "X")
+        for v in res["verts"]:
+            v.co = rot @ (v.co + Vector((0.0, 0.0, (i - 0.5) * 0.0075)))
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True)
+    bmesh.ops.transform(bm, matrix=place, verts=bm.verts)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    sub = ob.modifiers.new("Subsurf", "SUBSURF")
+    sub.levels = 2
+    sub.render_levels = 2
+    return ob
+
+
+def idle_animation(arm, keys=((1, 0.0, 0.0, 0.0), (7, 7.0, 1.0, 1.4), (13, 0.0, -0.6, 0.0),
+                              (19, -5.0, 0.8, -1.0), (25, 0.0, 0.0, 0.0))):
+    """A 2-second idle: head yaw/roll plus a little arm sway, keyed on top of the stance."""
+    head = arm.pose.bones[HEAD_BONE]
+    base_head = head.matrix_basis.copy()
+    arms = {b: arm.pose.bones[b].matrix_basis.copy()
+            for b in ("J_Bip_L_UpperArm", "J_Bip_R_UpperArm")}
+    sc = bpy.context.scene
+    sc.render.fps = 12
+    sc.frame_start, sc.frame_end = 1, 25
+    for f, yaw, roll, sway in keys:
+        sc.frame_set(f)
+        head.matrix_basis = base_head
+        for b, m in arms.items():
+            arm.pose.bones[b].matrix_basis = m
+        bpy.context.view_layer.update()
+        if yaw:
+            rotate_bone(arm, HEAD_BONE, "Z", yaw)
+        if roll:
+            rotate_bone(arm, HEAD_BONE, "Y", roll)
+        if sway:
+            rotate_bone(arm, "J_Bip_L_UpperArm", "X", sway)
+            rotate_bone(arm, "J_Bip_R_UpperArm", "X", -sway)
+        head.keyframe_insert("rotation_euler", frame=f)
+        for b in arms:
+            arm.pose.bones[b].keyframe_insert("rotation_quaternion", frame=f)
+    for fc in _action_fcurves(arm.animation_data.action):
+        for kp in fc.keyframe_points:
+            kp.interpolation = "BEZIER"
+    return {"keys": [k[0] for k in keys], "fps": 12,
+            "yaw_peak_deg": max(abs(k[1]) for k in keys)}
+
+
 def setup_render(res=(520, 700), samples=24):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
@@ -375,6 +469,10 @@ def compose_sheets(renders, evidence, prev_renders=None):
                          [["R9 front", "R9 head", "R10 front", "R10 head"]], (300, 470)))
     out.append(sheet([[load(renders / "face_closeup.png", (520, 520))]],
                      evidence / "r10-closeup.png", [["face close-up"]], (520, 520)))
+    det = [k for k in ("hair_back_detail", "hair_side_detail") if (renders / f"{k}.png").exists()]
+    if det:
+        out.append(sheet([[load(renders / f"{k}.png", (480, 480)) for k in det]],
+                         evidence / "r10-hair-detail.png", [det], (480, 480)))
     return out
 
 
@@ -384,6 +482,7 @@ def main():
     ap.add_argument("--workdir", type=Path, default=Path("build/round8/r10-sweetoval"))
     ap.add_argument("--evidence-dir", type=Path, default=Path("docs/media/evidence/r10-sweetoval"))
     ap.add_argument("--out", type=Path, default=Path("build/round8/r10-sweetoval/r10-sweetoval.json"))
+    ap.add_argument("--skip-anim", action="store_true")
     a = ap.parse_args(argv)
     a.workdir.mkdir(parents=True, exist_ok=True)
     a.evidence_dir.mkdir(parents=True, exist_ok=True)
@@ -398,7 +497,20 @@ def main():
     old = bpy.data.objects.get("Hair001")
     if old:
         bpy.data.objects.remove(old, do_unlink=True)
-    objs = build_hair()
+    objs, inner_shell = build_hair()
+    hair_mat = style_material(bpy.data.materials["F00_000_Hair_00_HAIR_01"], "SweetOval_Hair",
+                              lit=(1.0, 0.95, 0.97), shade=(0.48, 0.16, 0.26),
+                              shift=0.02, toony=0.65, image=hair_texture(),
+                              unlink_shade_tex=True)
+    under_mat = style_material(bpy.data.materials["F00_000_Hair_00_HAIR_01"], "SweetOval_HairUnder",
+                               lit=(0.74, 0.62, 0.66), shade=(0.26, 0.07, 0.13),
+                               shift=-0.10, toony=0.9,
+                               image=hair_texture(name="HairUnderTex", base=(0.70, 0.36, 0.44)),
+                               unlink_shade_tex=True)
+    for o in objs:
+        o.data.materials.append(hair_mat)
+    inner_shell.data.materials.append(under_mat)
+    objs.append(inner_shell)
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
         o.select_set(True)
@@ -406,12 +518,6 @@ def main():
     bpy.ops.object.join()
     hair = bpy.context.view_layer.objects.active
     hair.name = "Hair001"
-    hair.data.materials.clear()
-    hair_mat = style_material(bpy.data.materials["F00_000_Hair_00_HAIR_01"], "SweetOval_Hair",
-                              lit=(1.0, 0.95, 0.97), shade=(0.48, 0.16, 0.26),
-                              shift=0.02, toony=0.65, image=hair_texture(),
-                              unlink_shade_tex=True)
-    hair.data.materials.append(hair_mat)
     hair.vertex_groups.new(name=HEAD_BONE).add(range(len(hair.data.vertices)), 1.0, "REPLACE")
     solid = hair.modifiers.new("Solidify", "SOLIDIFY")
     solid.thickness = 0.006
@@ -450,6 +556,16 @@ def main():
                 body.data.materials[body.data.materials.find(src_name)] = mat
                 break
 
+    # ---- 3b. one pearl clip on the temple (the only new non-hair geometry)
+    clip = hair_clip()
+    clip_mat = style_material(bpy.data.materials["F00_001_01_Tops_01_CLOTH"], "SweetOval_Clip",
+                              lit=(1.0, 0.99, 0.97), shade=(0.82, 0.76, 0.78),
+                              shift=0.1, toony=0.5, unlink_shade_tex=True)
+    clip.data.materials.append(clip_mat)
+    clip.vertex_groups.new(name=HEAD_BONE).add(range(len(clip.data.vertices)), 1.0, "REPLACE")
+    md = clip.modifiers.new("Armature", "ARMATURE")
+    md.object = arm
+
     # ---- 4. stance
     natural_stance(arm)
 
@@ -474,6 +590,12 @@ def main():
     head_paths = {k: shoot(cam, out / f"{k}.png", loc, tgt, osc, 520, 620)
                   for k, (loc, tgt, osc) in head_shots.items()}
     close = shoot(cam, out / "face_closeup.png", (0, -1.4, 1.50), (0, 0, 1.495), 0.30, 560, 560)
+    detail = {
+        "hair_back_detail": ((0.9, 1.9, 1.56), (0, 0.02, 1.47), 0.40),
+        "hair_side_detail": ((1.9, 0.3, 1.52), (0.02, 0, 1.47), 0.40),
+    }
+    detail_paths = {k: shoot(cam, out / f"{k}.png", loc, tgt, osc, 480, 480)
+                    for k, (loc, tgt, osc) in detail.items()}
 
     # ---- 6. assets
     cdir = a.workdir
@@ -488,6 +610,22 @@ def main():
     except Exception as exc:  # noqa: BLE001
         vrm_ok, vrm_err = False, f"{type(exc).__name__}: {exc}"
 
+    # ---- 7. idle animation (after the static assets so .blend/.glb/.vrm stay pose-only)
+    anim_dir = cdir / "anim"
+    anim_dir.mkdir(exist_ok=True)
+    anim = {"skipped": True} if a.skip_anim else idle_animation(arm)
+    anim_frames = []
+    for idx, f in enumerate(([] if a.skip_anim else range(1, 26, 2)), start=1):
+        bpy.context.scene.frame_set(f)
+        anim_frames.append(str(shoot(cam, anim_dir / f"frame-{idx:02d}.png",
+                                     (0, -3.0, 1.02), (0, 0, 1.02), 1.75, 420, 660)))
+    mp4 = a.evidence_dir / "r10-idle.mp4"
+    if not a.skip_anim:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "6",
+                        "-i", str(anim_dir / "frame-%02d.png"), "-vf", "scale=420:660",
+                        "-pix_fmt", "yuv420p", str(mp4)], check=True)
+    bpy.context.scene.frame_set(1)
+
     hw = np.array([tuple(hair.matrix_world @ v.co) for v in hair.data.vertices])
     doc = {
         "schema": "r10-sweetoval/v1",
@@ -495,7 +633,9 @@ def main():
         "hair": {
             "style": "bob",
             "shell_rings": [144, 30],
-            "strands": len(DETAIL + BANGS),
+            "shells": 2,
+            "strands": len(DETAIL + BANGS + INNER),
+            "clip": "HairClip",
             "vertices": len(hair.data.vertices),
             "bbox_m": [hw.min(0).round(4).tolist(), hw.max(0).round(4).tolist()],
             "tip_z_mm": round(float(hw[:, 2].min()) * 1000, 1),
@@ -510,7 +650,9 @@ def main():
         "outfit": {k: {"material": v[0], "tint": v[1], "floor_gamma": v[2]} for k, v in outfit.items()},
         "stance": {"arms_down_deg": 62.0, "elbow_deg": 8.0, "head_yaw_deg": 4.0, "head_roll_deg": -3.0},
         "renders": {"body": [str(v) for v in body_paths.values()], "head": [str(v) for v in head_paths.values()],
-                    "closeup": str(close)},
+                    "closeup": str(close), "detail": [str(v) for v in detail_paths.values()]},
+        "animation": {**anim, "mp4": str(mp4), "frames_dir": str(anim_dir),
+                      "mp4_bytes": mp4.stat().st_size if mp4.exists() else 0},
         "outputs": {p.name: p.stat().st_size for p in (blend, glb, vrm) if p.exists()},
         "vrm_ok": vrm_ok, "vrm_error": vrm_err,
         "seconds": round(time.perf_counter() - t0, 2),
@@ -518,7 +660,8 @@ def main():
             "Hair is generated from one lofted shell plus 13 pointed strands; it is not a sculpted asset and has no per-strand editability beyond the parameters in this script.",
             "Iris keeps the template texture (pupil, rim, highlight) with a hue shift; no new iris art was drawn.",
             "Outfit changes are MToon factors + luminance tints on the template textures, not new garment geometry.",
-            "Stance is a static pose on the existing rig; no animation and no VRM runtime check.",
+            "The idle is keyed on the existing rig (head + arms only) and encoded to mp4; it is not inside the exported VRM and no VRM runtime check was run.",
+            "One pearl clip is the only new non-hair geometry; the outfit is still texture/factor work on the template meshes.",
         ],
     }
     prev = Path("build/round7/r9-characters/renders/SweetOval")
