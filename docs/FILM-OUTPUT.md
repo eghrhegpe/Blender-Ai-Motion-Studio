@@ -87,7 +87,29 @@ MOTION_STUDIO_FILM_SEGMENTS=1 python3 studio.py build study-scene   # 首跑建�
 3. **帧率 30 → 24**：屏幕录制类内容观感几乎无损，帧数 −20%，但要先让时间轴支持 24 fps，别为此改契约。
 4. **段落并行**：4 核已被 llvmpipe 吃到 2.8 核，整片并行上限约 1.4×，优先级最低；真要做也就把 22 段丢进 `xargs -P2`。
 
-## 7. 复现
+## 7. 按章分集：从段缓存直接出三集
+
+段缓存里每章是一个独立的无音 mp4，cue 音轨是整片一条。`tools/chapter_episodes.py` 按帧数均衡分组（不切章）、从 cue 切出对应区间、`-c copy` 拼接，**没有重渲一帧**：
+
+| 集 | 章 | 帧数 | 时长 | 体积 |
+| --- | --- | --- | --- | --- |
+| EP1 | 1–6 | 4 667 | 2:36 | 14.2 MB |
+| EP2 | 7–16 | 4 965 | 2:46 | 13.7 MB |
+| EP3 | 17–22 | 5 168 | 2:52 | 14.5 MB |
+
+![分集首尾帧：切点全部落在章边界](media/evidence/furniture/study-scene-episodes.webp)
+
+- **切点落在章边界**：三集首尾帧分别是开场卡 / 办公桌 60/183 · 抽屉 / 靠背横档 122/183 · 竖档 / 收尾卡，没有半句被切断的口播。
+- **无丢帧**：三集帧数合计 14 800 = 整片帧数，音轨按 `start/30` 从同一条 cue 切，不重新生成。
+- **产出 6.6 s**：三次 `-c copy` 拼接 + AAC 封装，对比整片重渲 499.8 s。
+- 想要 6 集就是 `--count 6`，切点自动重新选；单集时长与章节长度的关系由 `episodes.json` 记录。
+
+```bash
+MOTION_STUDIO_FILM_SEGMENTS=1 python3 studio.py build study-scene   # 1) 建段缓存
+python3 tools/chapter_episodes.py study-scene --count 3              # 2) 切集，输出 build/study-scene/episodes/
+```
+
+## 8. 复现
 
 ```bash
 # 成本拆分
@@ -99,7 +121,7 @@ for v in 0 1048576; do MOTION_STUDIO_PIPE_BYTES=$v MOTION_STUDIO_RENDER_STATS=1 
 MOTION_STUDIO_ENCODER_OVERLAP=0 MOTION_STUDIO_RENDER_STATS=1 python3 studio.py build cable-tray
 ```
 
-## 8. 边界
+## 9. 边界
 
 - 数据来自本机：4 核 CPU、无 GPU、`llvmpipe (LLVM 15.0.7, 256 bits)`。有 GPU 时渲染会更快，但编码重叠的结论不变。
 - 帧数 14 800 ≠ 课程标称 11 889：成片含片头与章间过渡，实际帧数是 `round(total*30)`。
