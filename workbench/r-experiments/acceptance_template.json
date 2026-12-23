@@ -1,0 +1,101 @@
+{
+  "schema": "r-acceptance/v1",
+  "route": "R?",
+  "route_name": "",
+  "generated_at_utc": "",
+  "template_notes": {
+    "outputs.editable_mesh": "bool：导出物是否为可继续编辑的网格（可被 Blender 打开并改点/权重）",
+    "topology.base.quad_ratio": "四边面占比 = quads / faces（基础网格）",
+    "topology.base.nonmanifold_edges / degenerate_faces": "非流形边数 / 退化面数（面积 < 1e-10）",
+    "topology.evaluated.self_intersection_pairs": "修改器栈求值后的三角面自相交对数（BVH overlap）",
+    "uv.islands / overlap_area_ratio / flipped_fraction / stretch_p95 / density_px_per_m_median": "现有 UV 层：UV 岛数 / 光栅重叠面积比 / 翻面比例 / 拉伸 p95 / 2K 下单面密度中位数 px/m（缺 UV 时 uv_layer=null）",
+    "skin_weights.max_influences / over4_fraction / weight_sum_* / unweighted_vertices": "只统计与骨骼同名的顶点组；权重和是否归一化",
+    "pose_test.<pose>.edge_stretch_max / p99 / self_intersection_pairs": "绕骨点头部的世界轴旋转后边拉伸比、穿入/自交情况",
+    "three_layer_penetration.human_sock": "人体–袜：{frame, intersections, depth_mm} 或 null（无服饰/未测要写 note）",
+    "three_layer_penetration.sock_boot": "袜–靴：同上",
+    "three_layer_penetration.boot_self_intersection": "靴自相交：同上（无靴则 null + note）",
+    "timing_s": "各阶段秒数（生成/绑定/导出/探针），键名自由",
+    "tool.man_interventions": "自动化流程中需要人工干预的次数",
+    "tool.api_cost_usd": "外部付费 API 成本（美元）",
+    "license": "代码与资产许可证，逐项写 SPDX 或原文要点；未知写 null",
+    "post_gen_editability": "生成后局部可修改性评估（对象数、形态键、骨、UV、可编辑步骤等）",
+    "limitations": "诚实列出未覆盖或失败项"
+  },
+  "tool": {
+    "blender": null,
+    "engine": null,
+    "offline": null,
+    "automatic": null,
+    "api_cost_usd": null,
+    "man_interventions": null
+  },
+  "character": {
+    "archetype": null,
+    "target_match": null
+  },
+  "outputs": {
+    "editable_mesh": null,
+    "files": {},
+    "glb_round_trip": null
+  },
+  "topology": {
+    "base": {
+      "verts": null,
+      "faces": null,
+      "tris": null,
+      "quads": null,
+      "ngons": null,
+      "quad_ratio": null,
+      "nonmanifold_edges": null,
+      "boundary_edges": null,
+      "degenerate_faces": null
+    },
+    "evaluated": {
+      "tris": null,
+      "self_intersection_pairs": null,
+      "bbox_min": null,
+      "bbox_max": null
+    }
+  },
+  "uv": {
+    "uv_layer": null,
+    "islands": null,
+    "overlap_area_ratio": null,
+    "flipped_fraction": null,
+    "stretch_p95": null,
+    "density_px_per_m_median": null
+  },
+  "skin_weights": {
+    "armature_bones": null,
+    "vertices": null,
+    "unweighted_vertices": null,
+    "max_influences": null,
+    "mean_influences": null,
+    "over4_fraction": null,
+    "weight_sum_min": null,
+    "weight_sum_max": null
+  },
+  "pose_test": {
+    "note": "至少 1 个姿态：{bone: deg} + edge_stretch_max/p99 + self_intersection_pairs"
+  },
+  "three_layer_penetration": {
+    "human_sock": null,
+    "sock_boot": null,
+    "boot_self_intersection": null,
+    "note": "每项 = {frame, intersections, depth_mm} 或 null + 原因"
+  },
+  "timing_s": {},
+  "post_gen_editability": {
+    "objects": null,
+    "shape_keys": null,
+    "armature_bones": null,
+    "uv_layers": null,
+    "notes": null
+  },
+  "license": {
+    "code": null,
+    "assets": null,
+    "export_terms": null
+  },
+  "limitations": []
+}
