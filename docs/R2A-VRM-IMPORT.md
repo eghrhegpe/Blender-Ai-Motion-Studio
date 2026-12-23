@@ -6,9 +6,10 @@
 
 ## 1. 结论先行
 
-- **技术验收：部分通过（可交付）**。`build/round4/jk-girl-cc0.blend`（18,313,190 B）可打开、可改网格/骨/形态键，重开验证通过（Armature + Body + Face + Hair001，99 骨）；GLB 导出 13,355,712 B；Workbench 多视角渲染 5 张。权重全部 ≤4 影响、归一化、无未加权顶点。
+- **技术验收：部分通过（可交付）**。`build/round4/jk-girl-cc0.blend`（18,313,432 B）可打开、可改网格/骨/形态键，重开验证通过（Armature + Body + Face + Hair001，99 骨）；GLB 导出 13,355,712 B；Workbench 多视角渲染 5 张。权重全部 ≤4 影响、归一化、无未加权顶点。
 - **创作验收：待人工评价**。渲染里是一个完整的二次元 JK 少女（双马尾 + 猫耳、五官、衬衫 + 背心、橙色领结、百褶裙、过膝袜、乐福鞋）；按第 5 节清单做人工 1–5 档打分，本轮不建自动审美评分。
-- **两条硬缺口**：① 鞋是乐福鞋不是短靴；② 袜/鞋/裙/上衣/蝴蝶结都在同一个多材质 `Body` 网格里（不是独立对象），因此三层动态穿模（人体–袜 / 袜–靴 / 靴自交）前提不成立、未测。
+- **两条硬缺口**：① 鞋是乐福鞋不是短靴；② 袜是腿皮肤贴图（`Bottoms` 槽只有裙，没有袜几何），所以「袜–靴」层仍不成立。本轮已用 Blender 原生 `separate(type='MATERIAL')` 把 `Body` 拆成 `Part_Body / Part_Tops / Part_Skirt / Part_Shoes / Part_Tie` 五个独立对象（UV、顶点组、权重、材质槽、Armature 修改器全部保留，见 §15），并确认服装下面是完整人体（44 个连通壳、7,732 面，无 Body Mask，见 §15）。
+- **本轮新增（2026-12-23 第二轮）**：精确三角谓词重算自交（24,560 对，其中真实同壳自交仅 25 对，见 §13）；MToon + EEVEE 出 5 视角正确二次元外观（橙瞳/高光/发丝高光，见 §14）；刘海缩短 15%、裙长 +5 cm、参数化不对称蝴蝶结（`bow_asym` 变体重放，不是缩放烘焙网格）、12 帧行走动画 + 逐帧动态穿模审计（见 §16）。
 - **R5 最小验证已顺手做完**：Motion Studio `bow` 课程产物替换了角色的蝴蝶结（删 214 面、装 1,846 面四边面蝴蝶结、绑 `J_Bip_C_UpperChest`、随胸骨刚性运动），详见第 7 节。
 - **耗时/成本**：R2a 全流程 36.4 s、0 人工干预、0 API 成本；R5 8.3 s。
 
@@ -47,23 +48,54 @@ python3 studio.py preview bow
   --blend-out build/round4/r5-jk-girl-ms-bow.blend \
   --json-out build/round4/r5-bow-transfer.json --render-dir build/round4/renders
 
-# 3) 校验
+# 2b) R5b：参数化不对称蝴蝶结（bow_asym 变体，真实重放骨架 → 新形态）
+cp courses/bow/variants/bow_asym.json build/bow-asym.json
+python3 engine/native_replay.py build/bow-asym.json --out build/bow-asym-replay.py
+/home/user/bin/blender -b --factory-startup --python-exit-code 1 -P build/bow-asym-replay.py -- --output build/bow-asym-native
+/home/user/bin/blender -b -P workbench/r-experiments/run_r5_bow_transfer.py -- \
+  --base build/round4/jk-girl-cc0.blend --bow build/bow-asym-native/model.blend \
+  --blend-out build/round4/r5b-jk-girl-bow-asym.blend \
+  --json-out build/round4/r5b-bow-asym-transfer.json \
+  --render-dir build/round4/renders/r5b-asym \
+  --bow-label "courses/bow/variants/bow_asym.json" \
+  --bow-artifact-label "build/bow-asym-native/model.blend (native_replay)"
+
+# 3) MToon + EEVEE 真实二次元观感（5 视角；宿主 PIL 3x3 中值滤波去软件 GL 亚像素采样斑点）
+/home/user/bin/blender -b build/round4/jk-girl-cc0.blend -P workbench/r-experiments/render_r2a_mtoon.py -- \
+  --out-dir build/round4/renders/mtoon_raw --json build/round4/r2a-mtoon-render.json
+
+# 4) 原生按材质槽拆分 Body（5 个独立对象；校验 UV/权重/材质槽/Armature）
+/home/user/bin/blender -b build/round4/jk-girl-cc0.blend -P workbench/r-experiments/partition_r2a_parts.py -- \
+  --blend-out build/round4/jk-girl-parts.blend --json build/round4/r2a-partition.json \
+  --render-dir build/round4/renders/partition
+
+# 5) 创作任务：刘海缩短 15% / 裙长 +5 cm / 装不对称蝴蝶结 / 12 帧行走 + 逐帧穿模
+/home/user/bin/blender -b -P workbench/r-experiments/r2a_creative_edits.py -- \
+  --base build/round4/jk-girl-parts.blend --bow-blend build/round4/r5b-jk-girl-bow-asym.blend \
+  --blend-out build/round4/jk-girl-edited.blend --json build/round4/r2a-creative.json \
+  --render-dir build/round4/renders/creative
+
+# 6) 修改后角色的 MToon + EEVEE 观感与行走帧
+/home/user/bin/blender -b build/round4/jk-girl-edited.blend -P workbench/r-experiments/render_r2a_edited_mtoon.py -- \
+  --out-dir build/round4/renders/creative/mtoon_raw --json build/round4/r2a-creative-mtoon.json
+
+# 7) 校验
 python3 tools/r_screen.py --screening workbench/r-experiments/screening.json \
   --acceptance workbench/r-experiments/acceptance_template.json \
   --acceptance build/round4/r2a-cc0-jk-girl.json --check-local
 ```
 
-产出（均在 ignored 的 `build/round4/`）：`jk-girl-cc0.blend`、`jk-girl-cc0.glb`、`renders/jk-girl_{front,right,back,left,face}.png`、`r2a-cc0-jk-girl.json`、`r5-jk-girl-ms-bow.blend`、`r5-bow-transfer.json`、`renders/r5-ms-bow_{front,right,threequarter,bow_closeup}.png`。
+产出（均在 ignored 的 `build/round4/`）：`jk-girl-cc0.blend`（18,313,432 B）、`jk-girl-cc0.glb`、`renders/jk-girl_*.png`、`renders/mtoon/jk-girl-mtoon_*.png`、`r2a-cc0-jk-girl.json`、`r2a-mtoon-render.json`、`r5-jk-girl-ms-bow.blend`、`r5-bow-transfer.json`、`renders/r5-ms-bow_*.png`、`r5b-jk-girl-bow-asym.blend`、`r5b-bow-asym-transfer.json`、`renders/r5b-asym/*.png`、`jk-girl-parts.blend`、`r2a-partition.json`、`renders/partition/*.png`、`jk-girl-edited.blend`、`r2a-creative.json`、`r2a-creative-mtoon.json`、`renders/creative/**`。
 
 ## 4. 技术验收表（R2a vs R0 / R4）
 
 | 指标 | R2a（本实验） | R0（自研基线） | R4（MPFB） |
 | --- | --- | --- | --- |
-| 可编辑网格 | 是：`.blend` 重开 OK（Body/Face/Hair001 + Armature），GLB 13.4 MB | 是（课程 JSON 重放） | 是（`.blend`/`.glb`/`.obj`） |
+| 可编辑网格 | 是：`.blend` 重开 OK（Body/Face/Hair001 + Armature），GLB 13.4 MB；**已按材质槽原生拆成 5 个独立对象**（`Part_Body/Tops/Skirt/Shoes/Tie`，checks 11/11 true） | 是（课程 JSON 重放） | 是（`.blend`/`.glb`/`.obj`） |
 | 顶点 / 面 | 19,654 / 26,794 | 648 / 603 | 19,158 / 18,486 |
 | 四边占比 | **0.0**（全三角） | 0.9818 | **1.0** |
 | 非流形 / 退化 | 0 / 36（Hair001） | 0 / 0 | 0 / 0 |
-| 自交（BVH 对数） | Body 1307 + Face 1155 + Hair 22111 = 24,573（设计性分层） | 0 | 32（眼球/睫毛区） |
+| 自交（精确三角谓词，排除共享顶点邻接） | **24,560 对**：`normal_contact` 20 + `design_layering` 24,515 + `true_penetration` 25（Body 1,313 = 1,288 层叠 + 25 同壳真穿透；Face 1,162 = 1,154 层叠 + 8 接触；Hair 22,085 = 22,073 层叠 + 12 接触）。旧 BVH AABB 数 24,573 保留在 per-mesh `self_intersection_pairs_bvh_overlap` | 0 | 32（眼球/睫毛区） |
 | UV | Body 182 岛 / 重叠 0.952 / 翻面 0.024 / stretch_p95 2.76 / 2K 密度 1995.9；Face 35 岛 / 重叠 0.963；Hair 264 岛 / 重叠 1.0 / stretch_p95 4.10 | 无 UV（仅 smart-project 对照） | 444 岛 / 重叠 0 / 翻面 0 / stretch_p95 11.99 / 2K 1062.7 |
 | 骨数 | 99（83 基础 + 16 `HairJoint` 发骨；裙 12 根 `J_Sec_*Skirt` 骨） | 104（Anny） | 137 |
 | 未加权顶点 | 0 | —（以 C 路报告为准） | 0 |
@@ -93,6 +125,21 @@ python3 tools/r_screen.py --screening workbench/r-experiments/screening.json \
 | left | `jk-girl_left.png` | 与右侧对称 |
 | face | `jk-girl_face.png` | 刘海/侧发/猫耳清晰，领结层次正常；**眼睛虹膜/高光在 Workbench 下显示灰白**（Workbench 不支持 MToon 透明/遮罩混合，贴图与几何本身完好） |
 
+### 5.1 MToon + EEVEE：正确的二次元外观
+
+VRM Add-on 4.10.7 给 `Body/Face/Hair001` 保留了 **23 个 `VRM Add-on MToon 1.0` 材质组**与 **6 个 `MToon Outline` geometry-nodes 修改器**。用 Blender 5.2.5 EEVEE（`BLENDER_EEVEE`，16 TAA samples，世界背景 0.83/0.86/0.90×0.75，单 Sun 2.6）直接渲染这些 MToon 组：
+
+| 视角 | 文件（`build/round4/renders/mtoon/`） | 观察 |
+| --- | --- | --- |
+| front | `jk-girl-mtoon_front.png` | 橙棕色虹膜与高光、肤色、发丝高光、白衬衫/藏青背心/橙领结、黑袜与乐福鞋全部正确；二次元平涂 + 暗色描边 |
+| right / left | `jk-girl-mtoon_right.png`、`jk-girl-mtoon_left.png` | 侧脸轮廓、双马尾层次、裙褶与袜筒连续 |
+| back | `jk-girl-mtoon_back.png` | 后脑发片完整、无底发外露；领口/裙/袜/鞋背面正常（颈后有细碎皮肤/发尖间隙，属原模型壳间隙，未修） |
+| face | `jk-girl-mtoon_face.png`（600×600） | 眼睛不再是灰白：橙色虹膜 + 白色高光 + 睫毛/眼线分层清晰；猫耳内粉、刘海发丝高光可见 |
+
+- 耗时：5 视角合计 **71.12 s**（front 13.3 / right 11.9 / back 12.6 / left 12.3 / face 21.0 s），无 GPU。
+- 渲染限制（如实记录）：EEVEE 在无 GPU 的软件 GL 下对亚像素 UV 细碎三角出现 1–2 px 亮斑（同一材质换成 Emission-only 仍出现、换纯色/检查贴图消失、Workbench 同机同贴图无斑点），判定为 EEVEE 在该后端的纹理 LOD 采样斑点；后处理只做 **PIL 3×3 中值滤波** 抑制，不做调色/磨皮/审美评分。原始图在 `build/round4/renders/mtoon_raw/`。
+- 证据 JSON：`build/round4/r2a-mtoon-render.json`（`schema: r2a-mtoon-render/v1`；`mtoon_materials=23`、`mtoon_outline_modifiers=6`、`engine=BLENDER_EEVEE`、samples=16）。
+
 人工评价档（1–5，待用户填）：二次元风格 __；辨识度 __；脸型/眼睛/发型还原 __；上衣轮廓 __；百褶裙轮廓 __；长袜 __；短靴（缺，乐福鞋）__；多视角一致性 __。
 
 ## 6. 人工干预与成本台账
@@ -101,31 +148,36 @@ python3 tools/r_screen.py --screening workbench/r-experiments/screening.json \
 | --- | --- | --- |
 | 找资产并核对许可 | 人工选源（OpenGameArt 镜像 + VRoid FAQ + VRM meta 三处一致） | 一次性，不计入自动流程 |
 | 下载 zip / add-on zip | 无（脚本 curl） | 一次性 |
-| 导入、移植头发、探针、渲染、保存 | **0 次人工干预** | 36.4 s |
-| R5 蝴蝶结拟合 | 1 个手工设定参数（统一缩放 + 平移，由 bbox 算术给出） | 8.3 s（+ ~25 s 构建 bow 预览） |
+| 导入、移植头发、探针、渲染、保存 | **0 次人工干预** | 36.4 s（精确自交重算后 37.4 s） |
+| R5 蝴蝶结拟合 | 1 个手工设定参数（统一缩放 + 平移，由 bbox 算术给出） | 8.3 s（+ ~25 s 构建 bow 预览）；重算后 8.6 s |
+| R5b 不对称蝴蝶结（`bow_asym`） | 0 次人工干预（参数由 `RibbonSpec` 变体给出；仍只有统一缩放/平移手工拟合） | 8.8 s + 原生重放 ~4 s |
+| MToon + EEVEE 5 视角 | 0 次人工干预（加一步宿主中值滤波） | 71.1 s |
+| Body 原生按材质槽拆分 + 校验 + 2 张渲染 | 0 次人工干预 | 5.8 s |
+| 创作任务（刘海/裙长/不对称领结/12 帧行走/穿模/10 张 Workbench 渲染） | 0 次人工干预 | 13.5 s |
+| 修改后角色 MToon + EEVEE（6 张：正面/脸/4 行走帧） | 0 次人工干预 | 64.2 s |
 | API 成本 | 0 USD | — |
 
 ## 7. 失败与限制
 
 1. **鞋不是短靴**：当前是乐福鞋；目标任务的短靴需另找资产或自建。
-2. **服饰不独立**：袜/鞋/裙/上衣/蝴蝶结都是 `Body` 的材质槽，三层穿模无法直接测；需按材质槽拆成独立对象并重新绑定权重。
+2. **服饰已可独立**：`Body` 已按材质槽原生拆成 5 个对象（§15）；但**袜不是几何**（腿部皮肤贴图），所以三层穿模的「人体–袜 / 袜–靴」两层在这个资产上仍无法按独立网格测；鞋虽独立（540 面，30 壳）但仍是乐福鞋、未替换为短靴（V02 在原始底模 + 独立脚本上完成，见 §11）。
 3. **全三角网格 + VRoid 镜像/共享 UV**：UV 重叠比 0.95–1.0、翻面 2.4%、stretch_p95 2.76–4.10；对烘焙/重拓扑不友好（卡通渲染本身没问题）。
-4. **自交数大是设计性的**：衣服盖在内层身体上、眼睛各层叠在脸上、发片相互重叠；不是破面，但精确穿模口径下会全部计数。
-5. **无行走动画**：只有骨骼与姿态测试，没有 12 帧行走；核心验收任务第 7 项未做。
+4. **自交要分层看**：精确三角谓词（排除共享顶点邻接）下 24,560 对里 24,515 对是不同连通壳之间的设计层叠（衣服盖身体、眼睛叠层、发片），**真实同壳穿透只有 25 对**（全在 `Body`：Body_SKIN–Body_SKIN 20 对 + Tops–Tops 5 对）；`normal_contact` 20 对（≤0.5 mm）。
+5. **行走动画已做但很简**：`Walk_12f` 12 帧/24 fps 只给 10 根腿/臂骨设绕世界 X 的旋转关键帧（key 1/4/7/10/13），无 root motion、无髋部起伏、无裙骨/发骨弹簧物理；因此动态穿模只代表该简化步态（§16）。
 6. **头发物理只有骨与权重**：16 根 `HairJoint` 已迁入并带权重，未配 Blender 弹簧/物理约束。
-7. **Workbench 下眼睛灰白**：MToon 混合模式不被 Workbench 支持，需要 EEVEE 或渲染器才能看到正常眼睛；非资产缺陷。
+7. **Workbench 下眼睛灰白已由 MToon + EEVEE 解决**：EEVEE 渲染 MToon 组后虹膜/高光/发丝高光正确（§5.1）；软件 GL 下的 1–2 px 采样斑点用 3×3 中值滤波抑制。
 8. **资产为 VRoid 0.14 早期导出**：无 `.vroid` 工程，不可用现代 VRoid 重新参数化编辑。
-9. **R5 仅做了蝴蝶结**：袜/靴替换未做（先要拆 Body）；课程产物无纹理、无 UV 展开；绑定是 100% 刚性权重，不适合布料。
+9. **R5/R5b 仍是配饰级替换**：对称+不对称蝴蝶结都做了；课程产物无纹理、无 UV 展开；绑定是 100% 刚性权重，不适合布料；不对称款由 `bow_asym.json` 重新重放生成（左 4 段深缺口/右 2 段浅缺口，实测左右半幅高度 100.7 mm vs 70.2 mm，差 30.5 mm），**不是**从对称烘焙网格直接拉形。
 
 ## 8. 下一步与停止判断
 
 对照路线图第 7 节：R2a 未触发任何项目级停做条件（许可证 CC0、可交付物真实存在、非重复实现、36 s 成本低），**继续作为 P0**。
 
 下一步（按核心验收任务优先级）：
-1. 按材质槽拆分 `Body` → 人体 / 上衣 / 裙 / 袜 / 鞋 五个独立对象并继承权重（解锁三层穿模与第 5、6 项核心验收任务）。
-2. 制作/替换短靴（复用 R0 boot 课程或 B 路鞋楦经验），补齐「短靴」。
-3. 加 12 帧行走动画（复用 D 路行走角表），跑三层穿模最坏帧 + 多视角渲染。
-4. 创作验收：请用户按第 5 节给 1–5 档评分并决定是否保留猫耳、眼睛是否需换 EEVEE 出图。
+1. ~~按材质槽拆分 Body~~ **已完成**（§15，5 个独立对象，UV/权重/材质槽/Armature 全保留）；**仍缺**：把腿部皮肤贴图上的袜外观替换为真实过膝袜网格（需重绘腿纹理或加独立袜壳）。
+2. **制作/替换短靴到 R2a 成品**：V02 已在原始底模上完成短靴壳与 48 帧动作（§11），但尚未合并进带移植发型/不对称领结的 `jk-girl-edited.blend`；这是下一轮最明确的缺口。
+3. ~~加 12 帧行走动画~~ **已完成**（§16，12 帧 + 逐帧穿模）；下一步可用 V01/V02 的 48 帧动作或加髋部起伏/裙骨跟随。
+4. 创作验收：请用户按第 5 / 5.1 节给 1–5 档评分（MToon+EEVEE 图为准），决定是否保留猫耳/白蝴蝶结。
 
 ## 9. 后续：并非所有服装都能按材质拆出独立网格
 
@@ -282,3 +334,97 @@ blender -b --python-exit-code 1 -P workbench/r-experiments/probe_vroid_character
 blender -b VRoid-Character-V03.blend -t 4 --python-exit-code 1 \
   -P workbench/r-experiments/render_v03_character_art.py -- --out /tmp/v03-renders
 ```
+
+
+## 13. 证据口径修订（2026-12-23 第二轮）：精确三角自交 & 跨对象去重
+
+### 13.1 `run_r2a_vrm.py::self_intersection_breakdown()` 精确化
+
+旧口径把 BVH AABB overlap 当成自交（只排除了 `a == b`），会把共享顶点/边的正常邻接面、AABB 重叠但三角不相交的面全算进去。新口径：
+
+1. 基础网格 bmesh 三角化 → 每条 BVH overlap 候选先剔除**共享任一顶点**（含共享边）的邻接面；
+2. 用 `engine.geometry_math.triangles_intersect` 做**精确三角-三角相交判断**（不是 AABB）；
+3. 逐对计算穿透深度代理 = 两三角形顶点到对方三角形最近点距离的最大值（`closest_point_on_tri`），并按三类归因：
+   - `normal_contact`：深度 ≤ 0.5 mm（壳与壳刚好贴合/接触）；
+   - `design_layering`：两个三角形属于**不同边连通壳**（VRoid 多层壳：衣服盖身体、眼睛叠层、发片重叠、指甲壳等）；
+   - `true_penetration`：两个三角形属于**同一个边连通壳**（连续曲面自折叠，真正的自穿透候选）。
+
+| 网格 | 连通壳数 | 旧 BVH AABB 对数 | 邻接剔除 | 精确自交对 | normal_contact | design_layering | true_penetration | 深度 p50 / max |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Body | 182 | 1,307 | 4 | **1,313** | 0 | 1,288 | **25**（Body_SKIN 20 + Tops 5） | 20.63 / 144.00 mm |
+| Face | 35 | 1,155 | 4 | **1,162** | 8 | 1,154 | 0 | 5.22 / 18.89 mm |
+| Hair001 | 264 | 22,111 | 0 | **22,085** | 12 | 22,073 | 0 | 11.27 / 94.03 mm |
+| 合计 | 481 | 24,573 | 8 | **24,560** | **20** | **24,515** | **25** | — |
+
+- 基础网格 BVH 原始重叠对：Body 1,319 / Face 1,166 / Hair 22,107；剔除共享顶点邻接 4 / 4 / 0 后为 1,315 / 1,162 / 22,107；其中 Body 有 2 对 AABB 相交但精确三角不相交，最终 1,313 / 1,162 / 22,085。旧探针（`probes.topology_metrics` 在求值网格上的 AABB overlap）为 1,307 / 1,155 / 22,111，合计 24,573；两者差值是基础网格 vs 求值网格与精确谓词差异，旧值保留在 per-mesh `self_intersection_pairs_bvh_overlap`。
+- 体检 JSON 的 `topology.evaluated.self_intersection_pairs` 改为精确总数（24,560），旧 AABB 数保留在每网格 `self_intersection_pairs_bvh_overlap`；新增 `topology.self_intersection_summary`（总数 + 三类计数 + 口径）和每网格 breakdown 的 `categories / caliber / depth_stats / true_penetration_by_slot_pair`。
+- 精确审计耗时 0.655 s（Body 1,313 对、Face 1,162 对、Hair 22,085 对，无 GPU）。
+- **解读**：24,560 对里 99.82% 是设计层叠/接触；真正同一连续曲面自穿插只有 Body 的 25 对（皮肤 20 + 上衣 5），不是破面级缺陷。复杂壳间“深度”不能当穿透深度看（衣服与体内皮肤本来就隔着几厘米），所以只用于 `normal_contact` 阈值判定，不用于给层叠打分。
+
+### 13.2 `run_r5_bow_transfer.py::cross_pairs()` 命名空间修复
+
+旧实现 `{(min(x, y), max(x, y)) for x, y in ta.overlap(tb)}` 把对象 A 的三角索引与对象 B 的三角索引混在同一个整数空间里归一成无序对，例如 A#5–B#9 与 A#9–B#5 会被误并成一对。改为保序 `{(x, y) for x, y in ta.overlap(tb)}`：`x` 永远是 bow 索引、`y` 永远是 body 索引。
+
+- 对称蝴蝶结 R5：`cross_object_intersection_pairs_rest = 172`，UpperChest +15° 姿态 `cross_intersection_pairs_posed = 172`（修复后数值不变，说明该样本恰好没有可被错误归一合并的交叉对；但口径现在可证正确）。
+- 不对称蝴蝶结 R5b：rest = 133，posed = 133。
+- `.blend` 大小笔误：重跑 R2a 后 `jk-girl-cc0.blend` 实际为 **18,313,432 B**（不是旧文档里的 18,313,190 B，也不是更早误写的 1,831,311 B）。R5 复现命令已补齐 `python3 studio.py preview bow` 与完整参数（§3）。
+
+## 14. MToon + EEVEE 真实二次元观感
+
+见 §5.1。关键事实：`23` 个 MToon 材质组、`6` 个 MToon Outline 修改器；EEVEE 16 samples、5 视角共 71.1 s；橙瞳高光正常；软件 GL 亚像素采样斑点在宿主侧用 3×3 中值滤波抑制。证据：`build/round4/r2a-mtoon-render.json`、`build/round4/renders/mtoon/`。
+
+## 15. Body 原生按材质槽分离（`partition_r2a_parts.py`）
+
+用 Blender 原生 `bpy.ops.mesh.separate(type='MATERIAL')` 在 `jk-girl-cc0.blend` 上拆分 `Body`（不重焊、不重绑、不改材质），耗时 5.8 s（拆分 0.145 s、校验+2 张 Workbench 渲染 3.66 s、保存 0.60 s），重开验证通过。输出 `build/round4/jk-girl-parts.blend`、`build/round4/r2a-partition.json`、`build/round4/renders/partition/parts_{front,skin_only_front}.png`。
+
+| 对象 | 材质 | 顶点 | 面 | 连通壳 | 世界 z 范围 (m) | UV | 顶点组 | Armature 修改器 |
+| --- | --- | ---: | ---: | ---: | --- | --- | --- | --- |
+| `Part_Body` | Body_SKIN | 4,648 | 7,732 | 44 | 0.0158–1.595 | 有 | 全保留 | 有 |
+| `Part_Tops` | Tops | 1,425 | 2,066 | 22 | 0.8899–1.3691 | 有 | 全保留 | 有 |
+| `Part_Skirt` | Bottoms | 742 | 700 | 61 | 0.7215–1.0510 | 有 | 全保留 | 有 |
+| `Part_Shoes` | Shoes | 542 | 540 | 30 | −0.0002–0.0896 | 有 | 全保留 | 有 |
+| `Part_Tie` | Accessory_Tie | 215 | 214 | 25 | 1.2438–1.3185 | 有 | 全保留 | 有 |
+| 合计 | — | 7,572 | 11,252 | 182 | — | — | — | — |
+
+校验 11/11 通过：
+- 顶点/面总数守恒（7,572 / 11,252）、权重和守恒（7,572.0）、权重条目守恒（18,493）、UV 坐标和守恒（33,376.8892，误差 ≤1e-3）；
+- 每个部件都有 UV 层、保留全部顶点组（99 骨同名组）、保留指向同一 Armature 的 ARMATURE 修改器、未加权 0、最大影响 ≤4、单材质槽、顶点集合是原 Body 顶点的子集。
+
+**服装下面是否存在完整人体**：是。`Part_Body` 是完整 44 壳人体皮肤（z 0.0158–1.595 m），含被上衣覆盖区 5,096 面（z 0.89–1.37）与腿部 1,090 面（z 0.12–0.72）；场景里**没有 Body Mask 对象、也没有 mask modifier**（VRoid 稳定版本来用 Skin Mask 贴图在服装层遮皮肤，本资产未带该遮罩数据，只有皮肤贴图本身）；`parts_skin_only_front.png` 隐藏服装后可见完整人体 + 内衣/袜/鞋纹理。
+
+## 16. 实际创作任务结果（`r2a_creative_edits.py` → `jk-girl-edited.blend`）
+
+输入 `jk-girl-parts.blend`，输出 `build/round4/jk-girl-edited.blend`、`build/round4/r2a-creative.json`、`build/round4/renders/creative/**`、MToon 版 `build/round4/r2a-creative-mtoon.json` + `renders/creative/mtoon/**`。总耗时 13.5 s（创作）+ 64.2 s（修改后 MToon 6 张）。
+
+| 核心任务 | 结果 | 关键实测 |
+| --- | --- | --- |
+| 刘海缩短 15% | **成功**（可逆 shape key `Bangs_Shorten_15pct`） | Hair001 264 壳中选中前刘海 20 壳（y_min<−0.075、z_min<1.47、z_max>1.55）；移动 1,373 顶点；各壳自身 z 向顶部压缩 0.85，最大发梢上移 35.28 mm；前刘海壳高 148.8–235.2 mm；`face_before.png` vs `face_after_bangs.png` 可见额头/眉毛露出更多 |
+| 左侧加一束头发 | **未做** | 仅做刘海缩短（二选一任务项） |
+| 裙子加长 5 cm | **成功**（可逆 shape key `Hem_Lengthen_50mm`） | Part_Skirt z 0.7215–1.051 → 下摆最低 0.6715 m（−50.0 mm）；163 顶点移动，最大位移 50.0 mm；z_hem+20mm 以下全量、+80mm 以上 0，腰带不动；`skirt_before.png` vs `skirt_after.png` 可见裙摆变长 |
+| 参数化不对称蝴蝶结 | **成功**（新形态由参数重放生成） | 不用对称 bow 烘焙网格拉形；用 `courses/bow/variants/bow_asym.json`（同一参数化 RibbonSpec 骨架，左 4 段 280 mm 深缺口 / 右 2 段 60 mm 浅缺口）经 `engine/native_replay.py` 在 `--factory-startup` 重放 4 s 生成 `build/bow-asym-native/model.blend`（112 步）→ `run_r5_bow_transfer.py`：1,854 v / 1,846 全四边面、非流形/边界/退化 0、缩放 0.0438、替换 `Part_Tie`（删 214 面/215 顶点）→ `Part_Bow_Asym` 绑 `J_Bip_C_UpperChest`；左右半幅 z 高 100.7 vs 70.2 mm（差 30.5 mm，轮廓明显不对称）；rest/posed 跨对象交面 133/133 |
+| 短袜换过膝袜 | **失败/未做（资产缺口）** | 袜是 `Part_Body` 的皮肤贴图（腿 z 0.10–0.72 深色 UV 区域），`Part_Skirt` 只含裙（700 面，z 0.7215–1.051），没有可替换的袜几何；需重绘腿皮肤或另建独立过膝袜壳 |
+| 乐福鞋换短靴 | **未在 R2a 成品上做（上游已在原始底模上完成 V02）** | 本资产 `Part_Shoes` 540 面可独立替换；但把 §11 V02 短靴（1,480 v / 1,442 面/只）移植到带移植发型/不对称领结的 R2a 角色需重做足部接触与权重转移，本轮未做，不宣称完成 |
+| 修改后播放行走 | **成功（简化 12 帧）** | 动作 `Walk_12f`：24 fps、scene 1–12、关键帧 1/4/7/10/13（13=1 闭环）；10 根骨（上/下腿、脚、上/下臂）绕世界 X 旋转；Workbench front/right 4 帧 ×2 视角 + MToon EEVEE right 4 帧（`renders/creative/walk_f0{1,4,7,10}_*.png`、`renders/creative/mtoon/walk_f0{1,4,7,10}_right.png`） |
+| 撤销一次修改 | **只能“值/键级可逆”** | 三个修改全部是可逆 shape key / 独立对象：刘海、裙长 key value 置 0 即恢复；蝴蝶结隐藏 `Part_Bow_Asym` 并恢复备份 `Part_Tie` 即可（原文件 `jk-girl-cc0.blend` 未被改）；无 Blender undo 栈快照步骤，不宣称“一键撤销任意编辑” |
+
+**12 帧动态穿模审计**（修改后的角色，真实 depsgraph 求值三角面；BVH 候选 + 精确 `triangles_intersect`；有序对去重）：
+
+| 对象对 | rest | 12 帧 min–max | 均值 |
+| --- | ---: | ---: | ---: |
+| Part_Body – Part_Skirt | 72 | 72–72 | 72.0 |
+| Part_Body – Part_Tops | 335 | 335–335 | 335.0 |
+| Part_Body – Part_Shoes | 132 | 132–134 | 133.3 |
+| Part_Skirt – Part_Tops | 154 | 150–154 | 152.2 |
+| Part_Skirt – Part_Shoes | 0 | 0–0 | 0.0 |
+| Part_Bow_Asym – Part_Tops | 88 | 88–88 | 88.0 |
+
+局限：裙骨/发骨未随动，裙在行走时基本静止（仅随髋/腿权重微动），所以裙–腿交面数 72 不随帧变；这是“简化步态下的表面相交计数”，不是视觉可接受性判断。MToon 行走图未见明显破面/飞点。
+
+## 17. 行业参考（轻量调研）
+
+- **VRM / glTF 运行时网格是三角索引缓冲**：VRM 建立在 glTF 2.0 上；glTF primitive 以三角形列出（索引或非索引），VRM 的材质是 MToon（卡通着色扩展）。所以“运行时三角网格 vs 作者编辑网格”是管线两端：VRoid 端用四边/曲面 + 骨架参数编辑，导出 VRM/GLB 后是三角面 + 16-bit index 等运行时表示，回到 Blender 可编辑的是这份三角网格，不是原始参数化工程。来源：https://www.loc.gov/preservation/digital/formats/fdd/fdd000564.shtml 、https://raw.githubusercontent.com/KhronosGroup/glTF/main/specification/2.0/Specification.adoc 、https://vrm.dev/univrm/export/vrm_size/
+- **MToon**：VRM 的卡通 shader，含主色/阴影色、Rim（MatCap 类）、Emission、Outline（Width Mode：None / WorldCoordinates / ScreenCoordinates，Color Mode：FixedColor / MixedLighting），还支持 UV 滚动/旋转动画参数与 parametric rim。来源：https://vrm.dev/univrm/shaders/shader_mtoon 、https://vrm.dev/en/univrm/shaders/shader_mtoon/ 、http://raw.githubusercontent.com/pixiv/three-vrm/dev/packages/three-vrm-materials-mtoon/examples/models/cube.gltf
+- **Skin Mask / Body Mask**：VRoid 的“Skin Mask”是贴在服装层的一张黑白遮罩（UV 上涂黑处皮肤透明），人体纹理本身保留；稳定版把它从“每套衣服删皮肤贴图”改成服装层 mask。本资产导入 Blender 后没有该 mask 对象，人体完整。来源：https://vroid.pixiv.help/hc/en-us/articles/4405516267033-How-to-use-Skin-Masks
+- **Hair Cards**：实时二次元/游戏头发通常由多层 alpha 贴图发片（hair cards）叠成，按厚发块/细发束/飞发分层放置；这解释了本资产 Hairstyle 的 264 个独立发片壳、22,073 对设计层叠相交，以及“剪短刘海=按发片壳做局部形变”的可行性。来源：https://gamesartist.co.uk/curly-hair-character-breakdown-thomas-sykutera/ 、https://80.lv/articles/004adk-005cg-cgma-student-project-voluminous-hair/ 、https://dev.epicgames.com/community/learning/tutorials/Kp2e/unreal-engine-metahuman-hair-card-generator
+- **UV 镜像/图集复用**：VRoid 把身体/服装/发片放进共享 2K 图集（本资产 Body 182 UV 岛、重叠 0.952–1.0），是“按材质槽/图集复用”的典型结果；好处是一张图驱动多层，代价是烘焙/重拓扑/换装时容易串色与重叠，换独立袜/靴要新 UV 图集。可参考 hair atlas 制作实践（颜色/Alpha/Normal/Depth/Root-Tip/ID 分图）。来源：https://www.strayspark.studio/blog/blender-hair-grooming-to-unreal-engine-pipeline-2026
+- **Garment Fitting**：换装业界常见两条路：(a) 对目标体做非破坏形变/重拟合（Outfit Refit / Wretch AutoFit：保留 UV/顶点顺序/权重，用 body 拟合形变键，消除静止穿模）；(b) 研究路线用骨局部映射混合 + 细节保持损失（LoBoFit，单层服装约 1 分钟 / RTX 5090）或布料解算收下摆（DrapeFix，VRoid 样例裙摆降 32.5 mm）。对本案的含义：短靴/过膝袜换装应是“独立壳 + 拟合/权重 + 去穿模”，不是缩放现有服饰。来源：https://superhivemarket.com/products/outfit-refit 、https://wretch3d.com/wretch_autofit/ 、https://www.blendernation.com/2026/11/25/outfit-refit-2-0-and-drapefix-fit-outfits-to-any-avatar-then-give-them-a-real-cloth-drape/ 、https://arxiv.org/pdf/2605.07450v1

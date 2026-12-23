@@ -34,6 +34,9 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 import acceptance_probes as probes  # noqa: E402
 
 MESHES_ORDER = ("Body", "Face", "Hair001")
@@ -122,28 +125,141 @@ def material_slot_ranges(obj):
     return out
 
 
+CONTACT_EPS_M = 0.0005  # 0.5 mm: touching shells counted as normal contact
+
+
+def _tri_depth_m(a, b):
+    """Penetration proxy: max vertex-to-other-triangle distance (metres)."""
+    from mathutils.geometry import closest_point_on_tri
+    best = 0.0
+    for t1, t2 in ((a, b), (b, a)):
+        for p in t1:
+            q = closest_point_on_tri(p, *t2)
+            d = (q - p).length
+            if d > best:
+                best = d
+    return best
+
+
 def self_intersection_breakdown(obj):
-    """Base-mesh BVH self-overlap pairs grouped by material-slot pair."""
+    """Exact triangle-triangle self-intersection audit on the base mesh.
+
+    Caliber (2026-12-23 revision):
+    * Candidate pairs come from a BVH overlap; pairs that share any vertex
+      (normal edge/vertex adjacency) are excluded before the exact predicate.
+    * ``engine.geometry_math.triangles_intersect`` decides the pair (not just
+      AABB overlap), so touching-but-disjoint and coplanar-disjoint face pairs
+      are dropped.
+    * Every exact pair is classified:
+        - ``normal_contact``     max vertex-to-other-triangle distance <= 0.5 mm
+        - ``design_layering``    triangles live in different edge-connected
+                                 components (separate shells: clothes over
+                                 body, eye layers, hair cards, nails)
+        - ``true_penetration``   triangles live in the SAME connected component
+                                 (a continuous surface folds through itself)
+    """
     from collections import Counter
+    from mathutils.bvhtree import BVHTree
+    from mathutils.geometry import closest_point_on_tri  # noqa: F401
+    from engine.geometry_math import triangles_intersect
+
     me = obj.data
     bm = bmesh.new()
     bm.from_mesh(me)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
     bm.faces.ensure_lookup_table()
-    tree = probes.BVHTree.FromBMesh(bm)
-    pairs = set()
-    for a, b in tree.overlap(tree):
-        if a != b:
-            pairs.add((min(a, b), max(a, b)))
+    bm.verts.ensure_lookup_table()
+    # edge-connected face components (shells)
+    comp = [-1] * len(bm.faces)
+    n_comp = 0
+    for f in bm.faces:
+        if comp[f.index] >= 0:
+            continue
+        stack = [f]
+        comp[f.index] = n_comp
+        while stack:
+            cur = stack.pop()
+            for e in cur.edges:
+                for nb in e.link_faces:
+                    if comp[nb.index] < 0:
+                        comp[nb.index] = n_comp
+                        stack.append(nb)
+        n_comp += 1
+    verts = [v.co.copy() for v in bm.verts]
+    tris = [[v.index for v in f.verts] for f in bm.faces]
     mats = [s.material.name if s.material else str(i) for i, s in enumerate(obj.material_slots)]
-    by = Counter()
-    for a, b in pairs:
-        ma = bm.faces[a].material_index
-        mb = bm.faces[b].material_index
-        by[tuple(sorted((mats[ma], mats[mb])))] += 1
+    fmat = [f.material_index for f in bm.faces]
+    fcomp = comp[:]
+    n_faces = len(tris)
     bm.free()
+
+    tree = BVHTree.FromPolygons(verts, tris, all_triangles=True)
+    raw = tree.overlap(tree)
+    adjacency_skipped = 0
+    bvh_candidates = 0
+    cats = Counter()
+    by = Counter()
+    true_by = Counter()
+    depths = []
+    for a, b in raw:
+        if a >= b:
+            continue
+        if set(tris[a]) & set(tris[b]):
+            adjacency_skipped += 1
+            continue
+        bvh_candidates += 1
+        va = [verts[k] for k in tris[a]]
+        vb = [verts[k] for k in tris[b]]
+        if not triangles_intersect(va, vb):
+            continue
+        d = _tri_depth_m(va, vb)
+        depths.append(d)
+        if d <= CONTACT_EPS_M:
+            cat = "normal_contact"
+        elif fcomp[a] == fcomp[b]:
+            cat = "true_penetration"
+        else:
+            cat = "design_layering"
+        cats[cat] += 1
+        ma, mb = fmat[a], fmat[b]
+        by[tuple(sorted((mats[ma], mats[mb])))] += 1
+        if cat == "true_penetration":
+            true_by[tuple(sorted((mats[ma], mats[mb])))] += 1
+
+    total = sum(cats.values())
+    d_sorted = sorted(depths)
+    depth_stats = {}
+    if d_sorted:
+        n = len(d_sorted)
+        depth_stats = {
+            "min_mm": round(d_sorted[0] * 1000, 3),
+            "p50_mm": round(d_sorted[n // 2] * 1000, 3),
+            "p90_mm": round(d_sorted[int(n * 0.9)] * 1000, 3),
+            "p99_mm": round(d_sorted[int(n * 0.99)] * 1000, 3),
+            "max_mm": round(d_sorted[-1] * 1000, 3),
+        }
     return {
-        "pairs": len(pairs),
-        "by_slot_pair": [{"materials": list(k), "pairs": v} for k, v in by.most_common(10)],
+        "pairs": total,
+        "categories": {
+            "normal_contact": cats.get("normal_contact", 0),
+            "design_layering": cats.get("design_layering", 0),
+            "true_penetration": cats.get("true_penetration", 0),
+        },
+        "caliber": {
+            "predicate": "engine.geometry_math.triangles_intersect on BVH candidates",
+            "adjacency_excluded": "shared vertex (includes shared edge)",
+            "contact_eps_mm": CONTACT_EPS_M * 1000,
+            "classification": "normal_contact: depth<=eps; design_layering: different edge-connected component; true_penetration: same component",
+            "depth_metric": "max vertex-to-other-triangle distance (closest point on triangle)",
+        },
+        "raw_bvh_overlap_pairs": len(raw) // 2,
+        "adjacency_skipped": adjacency_skipped,
+        "bvh_candidates": bvh_candidates,
+        "triangles": n_faces,
+        "components": n_comp,
+        "depth_stats": depth_stats,
+        "by_slot_pair": [{"materials": list(k), "pairs": v} for k, v in by.most_common(12)],
+        "true_penetration_by_slot_pair": [{"materials": list(k), "pairs": v} for k, v in true_by.most_common(12)],
     }
 
 
@@ -297,6 +413,10 @@ def main():
     timings["probe_topology_s"] = round(time.perf_counter() - t0, 3)
     t0 = time.perf_counter()
     breakdown = {n: self_intersection_breakdown(bpy.data.objects[n]) for n in MESHES_ORDER}
+    bvh_selfint = {n: topo[n]["evaluated"]["self_intersection_pairs"] for n in MESHES_ORDER}
+    for n in MESHES_ORDER:
+        topo[n]["evaluated"]["self_intersection_pairs_bvh_overlap"] = bvh_selfint[n]
+        topo[n]["evaluated"]["self_intersection_pairs"] = breakdown[n]["pairs"]
     timings["probe_selfint_breakdown_s"] = round(time.perf_counter() - t0, 3)
     t0 = time.perf_counter()
     for name in MESHES_ORDER:
@@ -373,6 +493,10 @@ def main():
             agg[k] += b[k]
         agg["eval_tris"] += e["tris"]
         agg["self_intersection_pairs"] += e["self_intersection_pairs"]
+    cat_tot = {"normal_contact": 0, "design_layering": 0, "true_penetration": 0}
+    for name in MESHES_ORDER:
+        for k in cat_tot:
+            cat_tot[k] += breakdown[name]["categories"][k]
     agg["quad_ratio"] = round(agg["quads"] / agg["faces"], 6) if agg["faces"] else None
     agg["tri_ratio"] = round((agg["tris"] + 2 * agg["ngons"]) / agg["faces"], 6) if agg["faces"] else None
 
@@ -427,13 +551,21 @@ def main():
             "base": {k: agg[k] for k in ("verts", "faces", "tris", "quads", "ngons", "quad_ratio", "tri_ratio",
                                          "nonmanifold_edges", "boundary_edges", "degenerate_faces", "loose_verts")},
             "evaluated": {"tris": agg["eval_tris"], "self_intersection_pairs": agg["self_intersection_pairs"]},
+            "self_intersection_summary": {
+                "total_exact_pairs": agg["self_intersection_pairs"],
+                "categories": cat_tot,
+                "caliber": "exact tri-tri predicate (engine.geometry_math.triangles_intersect), shared-vertex adjacency excluded; "
+                           "normal_contact depth<=0.5mm; design_layering = different connected component; "
+                           "true_penetration = same connected component",
+            },
             "per_mesh": {n: {"base": topo[n]["base"], "evaluated": topo[n]["evaluated"],
                              "materials": topo[n]["materials"]} for n in MESHES_ORDER},
             "non_armature_modifiers_disabled_for_probe": mod_report,
             "self_intersection_breakdown": breakdown,
-            "scope_note": "Body + Face + Hair001 combined; self-intersection is per-object BVH overlap summed (no cross-object pairs). "
-                          "Breakdown groups base-mesh pairs by material slots: VRoid layers (eye iris/highlight over face, "
-                          "clothes over the under-body skin, hair cards) overlap by design in the toon-render workflow.",
+            "scope_note": "Body + Face + Hair001 combined; self-intersection is per-object exact triangle-triangle pairs summed "
+                          "(no cross-object pairs, shared-vertex adjacency excluded). Reported self_intersection_pairs counts "
+                          "exact pairs; old BVH AABB-overlap sums are kept per mesh as self_intersection_pairs_bvh_overlap. "
+                          "Each exact pair is classified normal_contact / design_layering / true_penetration in per-mesh breakdown.",
         },
         "uv": {
             "uv_layer": "UVMap",

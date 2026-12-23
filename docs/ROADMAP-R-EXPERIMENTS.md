@@ -8,10 +8,11 @@
 
 - **验收改为双轨**：技术验收（拓扑/UV/权重/动态穿模/骨骼表情/可编辑/导出重开，落在 `r-acceptance/v1` JSON）+ 创作验收（二次元风格、辨识度、脸型眼睛发型还原、服饰轮廓还原、多视角视觉一致性，用固定参考图 + 多视角渲染 + 人工评价，**不建自动审美评分系统**）。不再说“只看 JSON、不看截图好不好看”。
 - **round4 已真正产出可交付的二次元角色（R2a）**：两件 CC0 资产（VRoid `Base_Female.vrm` + `HairSample_Female.vrm` 的头发）经 VRM add-on 4.10.7 离线导入、移植发型、合成单一可编辑 JK 少女：`build/round4/jk-girl-cc0.blend`（18.3 MB）+ `.glb`（13.4 MB）+ 5 张多视角 Workbench 渲染 + `r-acceptance/v1` 体检 JSON；全流程 36.4 s、0 人工干预、0 API 成本。
-- **R5 最小验证已跑通**：Motion Studio `bow` 课程产物（78 步）替换了 VRM 角色自带的蝴蝶结（删 214 面），统一缩放到 0.0438 倍、绑定到同一根 `J_Bip_C_UpperChest` 骨，胸骨转 15° 时全体随动（最大位移 37.2 mm、边长比 0.99983–1.00012）。
+- **R5 最小验证已跑通 + R5b 参数化不对称蝴蝶结**：Motion Studio `bow` 课程产物（78 步）替换了 VRM 角色自带的蝴蝶结（删 214 面），统一缩放到 0.0438 倍、绑定到同一根 `J_Bip_C_UpperChest` 骨，胸骨转 15° 时全体随动（最大位移 37.2 mm、边长比 0.99983–1.00012）；另用 `courses/bow/variants/bow_asym.json`（同一参数化 RibbonSpec 骨架，左 4 段/右 2 段）重放生成新形态（不是缩放烘焙网格），实测左右半幅高 100.7 vs 70.2 mm。跨对象交面按有序 `(idx_a, idx_b)` 计数（修复旧 `min/max` 命名空间混用）：对称 172/172（rest/+15°），不对称 133/133。
+- **第二轮真实编辑与创作（2026-12-23）**：`Body` 已用 Blender 原生 `separate(type='MATERIAL')` 拆成 5 个独立对象（UV/顶点组/权重/材质槽/Armature 全保留，11/11 校验）；MToon+EEVEE 出 5 视角正确二次元外观（橙瞳/高光，71.1 s）；可逆 shape key 刘海缩短 15%（1,373 顶点，最大 35.28 mm）与裙长 +5 cm（163 顶点，最大 50.0 mm）；`Walk_12f` 12 帧/24 fps 行走动画 + 逐帧精确穿模审计。详见 `docs/R2A-VRM-IMPORT.md` §13–17。
 - **路线重排**：R2a（现成 CC0 二次元 VRM 直接导入）= 当前环境 P0 且已实测；R2b（Windows/macOS 上 VRoid 原生制作与 AI/GUI 自动化）= deferred_env（P0，换机器再做）；R4a（MPFB 社区资产上限）= P1；R5（外部角色 + Motion Studio 知识）= P1；R1 待人工确认 EULA；R3 淘汰；R4 保留为离线四边面人体基座。
 - **上游并行线（fa3e6d1）已跑 R2 降级子路线**：CC0 VRoid `AvatarSample_E.vrm` → lochara 0.1 build/check → Blender 5.2.5 + VRM Add-on；0 GPU / 0 API / 0 人工，23.1 s 出角色 GLB（18,271 v / 26,007 tris / 156 骨 / 16 材质 / 41 源形态键 / 31 spring），源 VRM 5/5 局部编辑往返持久；详见 [R2-VROID-CC0-EDITABILITY.md](R2-VROID-CC0-EDITABILITY.md)。缺口：GLB 纯三角面（quad_ratio 0）、45,506 自交、UV 图集复用；该样本内嵌 meta 为 `licenseName=Other`（OpenGameArt 页标 CC0），再分发前需按页面与文件双重复核。它归入 R2b 的降级子路线，与本轮 R2a（直接导入 + 发型移植）互补。
-- **R2a 的两个硬缺口**：鞋是乐福鞋不是短靴；袜/鞋/裙/上衣/蝴蝶结都在同一个多材质 `Body` 网格里（没有独立袜/靴对象），三层动态穿模前提不成立。
+- **R2a 剩余缺口**：服饰已可原生拆成 `Part_Body/Tops/Skirt/Shoes/Tie` 五个对象；但**袜是腿皮肤贴图**（`Bottoms` 槽只有裙，无袜几何），鞋虽是独立 540 面对象却仍是乐福鞋；V02 短靴已在原始底模（§11）完成但尚未移植到带发型/不对称领结的 R2a 成品；三层穿模的「袜–靴」层在该资产上仍不成立。
 - **互补而非竞争**：MPFB 是人体解剖/拓扑基准（四边面、137 骨、无头 5 s）；VRoid 代表二次元创作效率（现成角色、表情、发骨）；Anny 是独立人体参考（104 骨、Apache/CC0，仅参考不入库）。三者关系是互补，不互相替代。
 
 ## 1. 四条路线处置决议与冻结清单（a）
@@ -128,16 +129,19 @@
 
 | 指标 | 数值 |
 | --- | --- |
-| 产出 | `build/round4/jk-girl-cc0.blend`（18,313,190 B）+ `jk-girl-cc0.glb`（13,355,712 B）+ `renders/jk-girl_{front,right,back,left,face}.png` |
+| 产出 | `build/round4/jk-girl-cc0.blend`（**18,313,432 B**）+ `jk-girl-cc0.glb`（13,355,712 B）+ `renders/jk-girl_*.png` + `renders/mtoon/jk-girl-mtoon_*.png` + `jk-girl-parts.blend` + `jk-girl-edited.blend` |
 | 组装 | `Base_Female`（脸+身体+制服）+ `Hair001`（双马尾+猫耳，16 根 `HairJoint` 骨）；头骨高差 −0.03432 m；删 394 个 `HairBack` 面；骨 83→99；重开验证通过（Armature/Body/Face/Hair001，99 骨） |
 | 拓扑 | 19,654 v / 26,794 f，**全三角（quad_ratio 0.0）**，非流形 0、退化 36（Hair001）、边界 11,576、孤立点 0 |
-| 自交 | Body 1307 / Face 1155 / Hair 22111 对（设计性分层：衣服盖在内层身体上、眼睛各层叠在脸上、发片重叠；分槽明细在 JSON `self_intersection_breakdown`） |
+| 自交（精确三角谓词，排除共享顶点邻接） | **24,560 对** = `normal_contact` 20 + `design_layering` 24,515 + `true_penetration` 25（Body 1,313=1,288+25【Body_SKIN 20+Tops 5】；Face 1,162=1,154+8；Hair 22,085=22,073+12）；旧探针 AABB 数 24,573 保留在 `self_intersection_pairs_bvh_overlap` |
+| 原生拆分 | `bpy.ops.mesh.separate(type='MATERIAL')` → `Part_Body`(4,648v/7,732f) / `Part_Tops`(1,425/2,066) / `Part_Skirt`(742/700) / `Part_Shoes`(542/540) / `Part_Tie`(215/214)；11/11 校验（顶点/面/权重和 7,572.0/条目 18,493/UV 和 33,376.8892 守恒；UV、99 顶点组、单材质槽、ARMATURE 修改器保留）；无 Body Mask，服装下为完整 44 壳人体（5,096 上衣覆盖区面 + 1,090 腿部面） |
+| MToon + EEVEE | 23 个 MToon 材质组 + 6 个 Outline 修改器；5 视角 71.1 s（480×720×4 + 600×600 face）；橙瞳/高光/发丝高光正确；软件 GL 1–2 px 采样斑点用 3×3 中值滤波抑制 |
+| 创作任务 | 刘海 −15%（`Bangs_Shorten_15pct`，20 前刘海壳/1,373 顶点/最大 35.28 mm）；裙 +5 cm（`Hem_Lengthen_50mm`，163 顶点/50.0 mm，下摆 0.7215→0.6715 m）；不对称蝴蝶结 `Part_Bow_Asym`；`Walk_12f` 12 帧/24fps（10 骨，key 1/4/7/10/13）；逐帧穿模：Body–Skirt 72、Body–Tops 335、Body–Shoes 132–134、Skirt–Tops 150–154、Skirt–Shoes 0、Bow–Tops 88 |
 | UV | Body 182 岛 / 重叠 0.952 / 翻面 0.024 / stretch_p95 2.759 / 2K 密度 1995.9 px/m；Face 35 岛 / 重叠 0.963 / stretch_p95 3.96；Hair 264 岛 / 重叠 1.0 / stretch_p95 4.10（VRoid 镜像与共享图集 UV，烘焙不友好） |
 | 权重 | 未加权 0、最大影响 4、**>4 影响 0.0%**、权重和 1.0；Body 平均 2.442；Face 最大 1；Hair 平均 1.296（含 16 根发骨） |
 | 表情/骨 | Face 56 个表情形态键；99 骨 = 83 基础 + 16 发骨；裙 12 根 `J_Sec_*Skirt` 骨 |
 | 姿态（仅 Body） | 髋 25° max 2.0818 / p99 1.0816；膝 −45° 1.8702 / 1.0039；踝 15° 1.1971 / 1.0032；组合 2.0818 / 1.1263；rest 自交 1307 |
-| 三层穿模 | 未测：**前提不成立**——袜/鞋/裙/上衣/蝴蝶结都是 `Body` 的材质槽（`Shoes` 540 面 z 0–0.09 m），没有独立袜/靴对象 |
-| 耗时 | 总脚本 36.4 s（导入 base 10.9 s、导入 hair 12.5 s、导出 GLB 1.8 s、探针 2.4 s、渲染 7.0 s、重开 0.9 s）；API 0 USD；人工干预 0 次 |
+| 三层穿模 | 人体–裙 / 人体–上衣 / 人体–鞋 已在 12 帧行走上逐帧测（见上）；**人体–袜 / 袜–靴 仍不成立**：袜是皮肤贴图（Bottoms 槽只有裙 700 面），V02 短靴尚未并入 R2a 成品 |
+| 耗时 | 总脚本 37.4 s（导入 base 10.9 s、导入 hair 12.4 s、导出 GLB 2.1 s、探针 3.2 s（含精确自交 0.66 s）、渲染 7.0 s、重开 1.0 s）；另 MToon 71.1 s、拆分 5.8 s、创作 13.5 s、修改后 MToon 64.2 s；API 0 USD；人工干预 0 次 |
 | 许可证 | 两件资产 CC0 1.0 |
 
 ### 5.2 R5 最小验证（`build/round4/r5-bow-transfer.json`）
@@ -150,6 +154,8 @@
 | 检查 | 蝴蝶结–身体跨对象相交 172 对（rest；背面贴背心）；胸骨 +15°：全体随动（最大位移 37.2 mm）、边长比 0.99983–1.00012、跨对象相交仍 172 对 |
 | 耗时 | 8.3 s（另需一次 ~25 s 的 `studio.py preview bow`）；0 USD |
 | 引擎缺口 | `engine/command_catalog.py` 68 个动词中 import/export/open/save = **0**；外部 VRM 无法进入引擎课程会话；课程蝴蝶结没有参数化宿主绑定 |
+
+**R5b 参数化不对称变体（`build/round4/r5b-bow-asym-transfer.json`）**：`courses/bow/variants/bow_asym.json`（112 步，无 MIRROR；左 4 段 280 mm 深缺口、右 2 段 60 mm 浅缺口）→ `engine/native_replay.py` 原生重放 4 s → `build/bow-asym-native/model.blend` → R5 脚本替换：1,854 v / 1,846 全四边面，缩放 0.0438，删 `Part_Tie` 214 面，绑 `J_Bip_C_UpperChest`；左右半幅高 100.7 mm vs 70.2 mm（差 30.5 mm）；跨对象交面 rest/posed = 133/133；总耗时 8.8 s。该变体由参数化骨架重新生成几何，**不是**缩放/拉形对称烘焙网格。
 
 ### 5.3 R0 与 R4 基线（round3，保持有效）
 
@@ -243,6 +249,34 @@ python3 studio.py preview bow
   --blend-out build/round4/r5-jk-girl-ms-bow.blend \
   --json-out build/round4/r5-bow-transfer.json \
   --render-dir build/round4/renders
+
+# 4b) R5b：参数化不对称蝴蝶结（bow_asym 变体原生重放 → 替换）
+cp courses/bow/variants/bow_asym.json build/bow-asym.json
+python3 engine/native_replay.py build/bow-asym.json --out build/bow-asym-replay.py
+/home/user/bin/blender -b --factory-startup --python-exit-code 1 -P build/bow-asym-replay.py -- --output build/bow-asym-native
+/home/user/bin/blender -b -P workbench/r-experiments/run_r5_bow_transfer.py -- \
+  --base build/round4/jk-girl-cc0.blend --bow build/bow-asym-native/model.blend \
+  --blend-out build/round4/r5b-jk-girl-bow-asym.blend --json-out build/round4/r5b-bow-asym-transfer.json \
+  --render-dir build/round4/renders/r5b-asym \
+  --bow-label "courses/bow/variants/bow_asym.json" --bow-artifact-label "build/bow-asym-native/model.blend (native_replay)"
+
+# 4c) MToon + EEVEE 5 视角（宿主侧对图做 3x3 中值滤波去软件 GL 亚像素采样斑点）
+/home/user/bin/blender -b build/round4/jk-girl-cc0.blend -P workbench/r-experiments/render_r2a_mtoon.py -- \
+  --out-dir build/round4/renders/mtoon_raw --json build/round4/r2a-mtoon-render.json
+
+# 4d) Body 原生按材质槽拆分 + 校验 + 2 张渲染
+/home/user/bin/blender -b build/round4/jk-girl-cc0.blend -P workbench/r-experiments/partition_r2a_parts.py -- \
+  --blend-out build/round4/jk-girl-parts.blend --json build/round4/r2a-partition.json --render-dir build/round4/renders/partition
+
+# 4e) 创作任务：刘海 -15% / 裙 +5 cm / 不对称蝴蝶结 / 12 帧行走 + 逐帧精确穿模
+/home/user/bin/blender -b -P workbench/r-experiments/r2a_creative_edits.py -- \
+  --base build/round4/jk-girl-parts.blend --bow-blend build/round4/r5b-jk-girl-bow-asym.blend \
+  --blend-out build/round4/jk-girl-edited.blend --json build/round4/r2a-creative.json \
+  --render-dir build/round4/renders/creative
+
+# 4f) 修改后角色的 MToon + EEVEE（正面/脸/4 行走帧；同样 3x3 中值滤波）
+/home/user/bin/blender -b build/round4/jk-girl-edited.blend -P workbench/r-experiments/render_r2a_edited_mtoon.py -- \
+  --out-dir build/round4/renders/creative/mtoon_raw --json build/round4/r2a-creative-mtoon.json
 
 # 5) 重算 R0 / 重跑 R4（round3）
 python3 workbench/r-experiments/build_r0_baseline.py --round2 build/round2 --probe build/probe --out build/round3/r0-baseline.json

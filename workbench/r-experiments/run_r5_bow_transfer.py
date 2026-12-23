@@ -82,8 +82,14 @@ def triangulated_tree(obj):
 
 
 def cross_pairs(a, b):
+    """Unique cross-object intersect pairs.
+
+    Indices of ``a`` and ``b`` are separate namespaces: keep the ordered
+    ``(idx_a, idx_b)`` tuple.  (An earlier revision collapsed them through
+    ``(min, max)`` which could merge distinct pairs, e.g. (5, 9) with (9, 5).)
+    """
     ta, tb = triangulated_tree(a), triangulated_tree(b)
-    return len({(min(x, y), max(x, y)) for x, y in ta.overlap(tb)})
+    return len({(x, y) for x, y in ta.overlap(tb)})
 
 
 def render(scn, outdir, prefix):
@@ -134,6 +140,8 @@ def main():
     ap.add_argument("--blend-out", required=True)
     ap.add_argument("--json-out", required=True)
     ap.add_argument("--render-dir", required=True)
+    ap.add_argument("--bow-label", default="courses/bow/bow.json (78 steps, 5 chapters)")
+    ap.add_argument("--bow-artifact-label", default="build/bow/preview/output/bow/model.blend (via `python3 studio.py preview bow`)")
     a = ap.parse_args(argv)
     timings = {}
     t_all = time.perf_counter()
@@ -238,6 +246,17 @@ def main():
     timings["probe_bow_topology_s"] = round(time.perf_counter() - t0, 3)
     t0 = time.perf_counter()
     bow_w = probes.weight_metrics(bow, arm)
+    # geometric asymmetry of the placed bow: compare left/right half silhouettes
+    lv = [bow.matrix_world @ v.co for v in bow.data.vertices if (bow.matrix_world @ v.co).x < 0]
+    rv = [bow.matrix_world @ v.co for v in bow.data.vertices if (bow.matrix_world @ v.co).x >= 0]
+    asym = {
+        "left_verts": len(lv), "right_verts": len(rv),
+        "left_z_height_m": round(max(p.z for p in lv) - min(p.z for p in lv), 4) if lv else None,
+        "right_z_height_m": round(max(p.z for p in rv) - min(p.z for p in rv), 4) if rv else None,
+        "left_x_span_m": round(max(p.x for p in lv) - min(p.x for p in lv), 4) if lv else None,
+        "right_x_span_m": round(max(p.x for p in rv) - min(p.x for p in rv), 4) if rv else None,
+    }
+    asym["height_delta_m"] = round(abs((asym["left_z_height_m"] or 0) - (asym["right_z_height_m"] or 0)), 4)
     timings["probe_bow_weights_s"] = round(time.perf_counter() - t0, 3)
     t0 = time.perf_counter()
     rest_cross = cross_pairs(bow, body)
@@ -299,13 +318,14 @@ def main():
         "task": "R5 minimal - replace the VRM girl's bow tie with Motion Studio bow course artifact",
         "base_character": "build/round4/jk-girl-cc0.blend (R2a CC0 anime JK girl)",
         "incoming_part": {
-            "course": "courses/bow/bow.json (78 steps, 5 chapters)",
-            "artifact": "build/bow/preview/output/bow/model.blend (via `python3 studio.py preview bow`)",
+            "course": a.bow_label,
+            "artifact": a.bow_artifact_label,
             "objects_before_join": parts,
         },
         "vrm_tie_replaced": {**tie, "removed_body_polys": removed},
         "fit": fit,
         "bow_topology": bow_topo,
+        "bow_asymmetry": asym,
         "bow_weights": bow_w,
         "cross_object_intersection_pairs_rest": rest_cross,
         "rigid_follow": rigid,
