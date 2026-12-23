@@ -76,3 +76,5 @@
 | [FACE-CHARACTERS.md](../FACE-CHARACTERS.md) | 实验记录（2026-12-23） | 三角色：13 键（7 脸型+4 眼型+2 眉毛）组合出 SweetOval/CoolSharp/GenkiRound；下颌 100.8/111.3/128.8 mm、眼高 44.5/56.9/55.2 mm、眼距 15.9/14.7/27.7 mm；欧氏 6-20 vs 2-18 相关 0.99/最大差 1.92 mm，Dijkstra 相关 0.81/94 顶点/6.52 mm；转头 18°+眨眼、歪头 12°+微笑可动画；滑块范围显式覆盖负值、原生求值最大误差 0.0003 mm；GLB/VRM 回读 70 键；63.3 s |
 
 | [KITCHEN-ASSEMBLY-K1.md](../KITCHEN-ASSEMBLY-K1.md) | 实验记录 | 水槽地柜，真实龙头回放、原位加宽、接触与门板扫掠采样 |
+
+| [KITCHEN-ASSEMBLY-K2.md](../KITCHEN-ASSEMBLY-K2.md) | 实验记录 | 晨光厨房，L 形装配、局部轴改宽、门轴冲突负控与实际成片 |

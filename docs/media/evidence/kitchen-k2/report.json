@@ -1,0 +1,166 @@
+{
+  "blender": "4.3.2",
+  "sink_source_sha256": "3d2990f8607d568cbb391934cf44aedc624da7eaa328dbe36614cfd3095a0bd3",
+  "course_replays": {
+    "chair": {
+      "schema": 1,
+      "blender": "4.3.2",
+      "steps": 38,
+      "course": "chair",
+      "inputs_sha256": {
+        "scene.py": "d014cb14239a9e0a9976450ffbdcebb27508c0e1c9adfc527d58de863049c5d4",
+        "mesh_ops.py": "c4aa179fc137683aa3d407c34d8a4764157b74d2bb686845c6f325c7918d57cf",
+        "snapshot_rows.py": "de4258c2ce1ceacfd877eb7ca145bea9a3b82ab7f11c84409abc1a95da34bcea",
+        "geometry_math.py": "4f3473b628e025bcd77d0da72e9adeefaa1f6e9148a7ce4e98325e9a491d6c61",
+        "assembly_contract.py": "15ef568f5d4c52ba6000e3e3308e9e9791d7c0016df34dedcdea06f2d3295f8a",
+        "export.py": "bac3dec8ba13e3390dbb4b4003af7960b9242be5b31a14b3536e56e2ede85782",
+        "chair.json": "1e93f472b40db4a3acfdc321e42f3bcb35316055680877a4cd8c1cde9945b26c"
+      }
+    },
+    "cup": {
+      "schema": 1,
+      "blender": "4.3.2",
+      "steps": 21,
+      "course": "cup",
+      "inputs_sha256": {
+        "scene.py": "d014cb14239a9e0a9976450ffbdcebb27508c0e1c9adfc527d58de863049c5d4",
+        "mesh_ops.py": "c4aa179fc137683aa3d407c34d8a4764157b74d2bb686845c6f325c7918d57cf",
+        "snapshot_rows.py": "de4258c2ce1ceacfd877eb7ca145bea9a3b82ab7f11c84409abc1a95da34bcea",
+        "geometry_math.py": "4f3473b628e025bcd77d0da72e9adeefaa1f6e9148a7ce4e98325e9a491d6c61",
+        "assembly_contract.py": "15ef568f5d4c52ba6000e3e3308e9e9791d7c0016df34dedcdea06f2d3295f8a",
+        "export.py": "bac3dec8ba13e3390dbb4b4003af7960b9242be5b31a14b3536e56e2ede85782",
+        "cup.json": "5add2296b6ee4154b9a8f1b544b964899055b0eaa84ebd3e67b0324a24aa0a6d"
+      }
+    },
+    "goblet": {
+      "schema": 1,
+      "blender": "4.3.2",
+      "steps": 35,
+      "course": "goblet",
+      "inputs_sha256": {
+        "scene.py": "d014cb14239a9e0a9976450ffbdcebb27508c0e1c9adfc527d58de863049c5d4",
+        "mesh_ops.py": "c4aa179fc137683aa3d407c34d8a4764157b74d2bb686845c6f325c7918d57cf",
+        "snapshot_rows.py": "de4258c2ce1ceacfd877eb7ca145bea9a3b82ab7f11c84409abc1a95da34bcea",
+        "geometry_math.py": "4f3473b628e025bcd77d0da72e9adeefaa1f6e9148a7ce4e98325e9a491d6c61",
+        "assembly_contract.py": "15ef568f5d4c52ba6000e3e3308e9e9791d7c0016df34dedcdea06f2d3295f8a",
+        "export.py": "bac3dec8ba13e3390dbb4b4003af7960b9242be5b31a14b3536e56e2ede85782",
+        "goblet.json": "9c3736dfc0c6de02b625ca64d258247d1628ab27d23a3ef29735726b87e98896"
+      }
+    }
+  },
+  "room_m": [
+    4.2,
+    3.8,
+    2.7
+  ],
+  "asset_meshes": {
+    "sink_fixed": 8,
+    "chair": 4,
+    "cups": 2,
+    "goblet": 1
+  },
+  "fixed_sink_local_hashes": {
+    "\u5e95\u5ea7": "d9ccee9d61797a6a181aa5ae09d73803c71c06f85a4f0c62ffd28ce2f7f3b303",
+    "\u9600\u4f53": "c08230f7a1a9483dea0b0db454b93660232292b1aa7701cfb8a0f77d3301fb64",
+    "\u51fa\u6c34\u7ba1": "cee44a33e605d64fe073034c4fb62c2d8cdf1b28b000b8041e44989fd2b2b2e4",
+    "\u8d77\u6ce1\u5668": "67562baef129effb0a65d68645a5ceb23fd12655f04c513ef88c4e8be1d4d91a",
+    "\u63a7\u5236\u8f74": "84f13c057da8d64d0d536537337e88e602efa455bd01c9e7af4720260c0c445d",
+    "\u62e8\u6746": "fe9551b4623bf99441fc53d6de5db7b2aebeb400167c61565fdc0de7dea918a2",
+    "Sink with drain opening": "523d97020184a634bfaf1f21807a22b5b43f9bbd2147bde5ba258837e6cf8162",
+    "Drain tailpiece": "870e5777f570ecfd67a7f5324f09c14ada8fc85493a9ffcf2915419abddc7033"
+  },
+  "rotated_drawer_bounds_before": [
+    [
+      1.4449999332427979,
+      0.5,
+      0.11000001430511475
+    ],
+    [
+      2.0450000762939453,
+      1.25,
+      0.8700000047683716
+    ]
+  ],
+  "rotated_drawer_bounds_after": [
+    [
+      1.4449999332427979,
+      0.3500000238418579,
+      0.11000001430511475
+    ],
+    [
+      2.0450000762939453,
+      1.25,
+      0.8700000047683716
+    ]
+  ],
+  "anchor_error_m": 0.0,
+  "support_contact": {
+    "chapter": null,
+    "objects": [
+      "Return drawers/Side L",
+      "Worktop return"
+    ],
+    "type": "contact",
+    "distance": 0.0,
+    "expected": {
+      "tol": 0.0002
+    },
+    "ok": true,
+    "metric": "surface_distance",
+    "message": "",
+    "candidates": 312,
+    "raw_tri_pairs": 2256,
+    "triangles": [
+      12,
+      188
+    ],
+    "bvh_nodes": [
+      3,
+      63
+    ]
+  },
+  "negative_contact_wrong": {
+    "chapter": null,
+    "objects": [
+      "Return drawers/Side L",
+      "Worktop return"
+    ],
+    "type": "contact",
+    "distance": 0.0,
+    "expected": {
+      "tol": 0.0002
+    },
+    "ok": true,
+    "metric": "surface_distance",
+    "message": "",
+    "candidates": 312,
+    "raw_tri_pairs": 2256,
+    "triangles": [
+      12,
+      188
+    ],
+    "bvh_nodes": [
+      3,
+      63
+    ]
+  },
+  "negative_interface_overlap_m": 0.009999990463256836,
+  "normal_interface_overlap_m": 0.0,
+  "table_to_return_counter_horizontal_gap_m": 1.7600001096725464,
+  "linked_four_chairs": true,
+  "mesh_objects": 224,
+  "closed_door_max_change_m": 0.0,
+  "layout_audit": {
+    "counter_joint_gaps_mm": [
+      0.9999275207519531,
+      0.9999275207519531,
+      1.999974250793457
+    ],
+    "chair_table_and_pair_overlap": 0,
+    "independent_sink_door_pose_pairs": 16,
+    "max_door_overlap_fixed": 0,
+    "max_door_overlap_old_pivot": 201
+  },
+  "reopen_sink_hashes_equal": true,
+  "reopen_layout_equal": true
+}
