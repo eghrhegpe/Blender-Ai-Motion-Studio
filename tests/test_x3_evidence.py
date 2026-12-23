@@ -30,10 +30,13 @@ class TestX3Evidence(unittest.TestCase):
         ops = [o["op"] for o in self.a["ops_log"]]
         for k in ("outline(40 rays)", "extrude sidewall", "extrude shaft", "support loop", "sole"):
             self.assertTrue(any(k in o for o in ops), k)
-        # A2 polish: densified outline/dome and real ankle opening (deleted faces > 0)
-        self.assertGreaterEqual(self.a["base"]["verts"], 400)
-        self.assertTrue(any("delete 23 faces" in o["bmesh"] for o in self.a["ops_log"]))
-        self.assertGreaterEqual(len(ops), 7)
+        # A2/A3 polish: densified outline/dome, real ankle opening, closed heel block, parameter material zones
+        self.assertGreaterEqual(self.a["base"]["verts"], 500)
+        blob = " ".join(o["op"] + " " + o["bmesh"] for o in self.a["ops_log"]).lower()
+        for k in ("delete 23 faces", "heel prism", "toe narrowing", "toe cap", "heel counter"):
+            self.assertIn(k, blob, k)
+        self.assertGreaterEqual(len(ops), 9)
+        self.assertEqual(self.a["evaluated_modifier_check"]["nonmanifold_edges"], 0)
 
     def test_lane_b_fixes_x2_bugs(self):
         fixes = " ".join(self.b["x2_bugs_fixed"]).lower()
@@ -51,8 +54,9 @@ class TestX3Evidence(unittest.TestCase):
             self.assertGreater(g["median_clearance_mm"], 0.0)
             p = lane["pose_gap_D4"]
             self.assertLess(p["outside_count"], g["covered_sock_verts"] * 0.1)
-        # A2 polish: op-based lane now within ~1 mm max penetration, at a fraction of lane B's evaluated faces
+        # A2/A3 polish: op-based lane within ~1 mm max penetration in rest AND D4 pose, at a fraction of lane B's evaluated faces
         self.assertLess(self.a["static_gap_vs_rest_sock"]["max_penetration_mm"], 2.0)
+        self.assertLess(self.a["pose_gap_D4"]["max_penetration_mm"], 2.0)
         self.assertLess(self.a["evaluated"]["faces"] * 3, self.b["evaluated"]["faces"])
 
     def test_lane_c_mature_asset(self):

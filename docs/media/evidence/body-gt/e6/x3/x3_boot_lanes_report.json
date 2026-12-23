@@ -10,31 +10,31 @@
   "lanes": {
    "A": {
     "base": {
-     "verts": 487,
-     "faces": 478,
-     "edges": 964,
+     "verts": 523,
+     "faces": 498,
+     "edges": 1018,
      "boundary_edges": 20,
      "nonmanifold_edges": 0
     },
     "evaluated": {
-     "verts": 20626,
-     "faces": 20624,
-     "edges": 41248,
+     "verts": 22806,
+     "faces": 22800,
+     "edges": 45600,
      "boundary_edges": 0,
      "nonmanifold_edges": 0
     },
     "evaluated_modifier_check": {
-     "verts": 20626,
-     "faces": 20624,
+     "verts": 22806,
+     "faces": 22800,
      "boundary_edges": 0,
      "nonmanifold_edges": 0,
-     "components": 1,
-     "volume_cm3": 431.49
+     "components": 3,
+     "volume_cm3": 449.25
     },
     "ops_log": [
      {
-      "op": "plane->loop-cut->outline(40 rays)",
-      "keys": "Add Plane; Ctrl+R x9; G/S vertices",
+      "op": "plane->loop-cut->outline(40 rays) + toe narrowing",
+      "keys": "Add Plane; Ctrl+R x9; G/S vertices (toe toward centreline)",
       "bmesh": "verts.new + faces.new (footprint ngon, +3 mm last allowance)"
      },
      {
@@ -66,14 +66,24 @@
       "op": "extrude sole down + cap",
       "keys": "E Z -0.015; F cap",
       "bmesh": "duplicate bottom ring -15 mm, side quads, bottom cap; floor = insole ngon"
+     },
+     {
+      "op": "extrude heel block (heel lift)",
+      "keys": "select rear sole verts; E Z -0.010; S 0.96; F top & bottom caps",
+      "bmesh": "rear sole arc 7 verts -> resampled 18-pt CLOSED heel prism (10 mm lift)"
+     },
+     {
+      "op": "assign toe cap / heel counter faces by parameter t",
+      "keys": "face select by t; Assign Material Slot",
+      "bmesh": "face-centre t zones over dome+sidewall: toe cap 46 faces (t>0.82), heel counter 5 faces (t<0.10, z<zb+180 mm)"
      }
     ],
     "static_gap_vs_rest_sock": {
      "covered_sock_verts": 3696,
-     "outside_count": 119,
-     "max_penetration_mm": 0.976,
-     "min_clearance_mm": -0.976,
-     "median_clearance_mm": 8.28,
+     "outside_count": 116,
+     "max_penetration_mm": 0.981,
+     "min_clearance_mm": -0.981,
+     "median_clearance_mm": 7.932,
      "note": "signed gap = dot(v - nearest_outer_surface, outward_normal) with global orientation check (flip if normals point inward); positive signed = sock outside the boot outer surface; clearance = -signed"
     },
     "static_gap_scope": {
@@ -82,10 +92,10 @@
     },
     "pose_gap_D4": {
      "covered_sock_verts": 3696,
-     "outside_count": 120,
-     "max_penetration_mm": 1.025,
-     "min_clearance_mm": -1.025,
-     "median_clearance_mm": 8.351,
+     "outside_count": 114,
+     "max_penetration_mm": 1.028,
+     "min_clearance_mm": -1.028,
+     "median_clearance_mm": 8.075,
      "note": "signed gap = dot(v - nearest_outer_surface, outward_normal) with global orientation check (flip if normals point inward); positive signed = sock outside the boot outer surface; clearance = -signed"
     }
    },

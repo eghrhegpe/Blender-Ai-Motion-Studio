@@ -92,9 +92,10 @@ def boundary_loop(bm):
     adj = {v: [] for v in vs}
     for e in be:
         a, b = e.verts; adj[a].append(b); adj[b].append(a)
-    start = next(iter(vs)); loop = [start]; prev = None; cur = start
+    vkey = lambda v: (round(v.co.x, 6), round(v.co.y, 6), round(v.co.z, 6))
+    start = min(vs, key=vkey); loop = [start]; prev = None; cur = start   # deterministic start/walk (no set-order dependence)
     while True:
-        nxt = [n for n in adj[cur] if n is not prev]
+        nxt = sorted([n for n in adj[cur] if n is not prev], key=vkey)
         if not nxt: break
         n = nxt[0]
         if n is start: break
@@ -165,8 +166,16 @@ def build_lane_a(M, P, clay):
         proj = rel @ d; perp = np.abs(rel[:, 0] * (-d[1]) + rel[:, 1] * d[0])
         r = proj[perp < 0.012].max() + 0.003
         pts.append((cy[0] + r * d[0], cy[1] + r * d[1], zb))
+    # [A3] toe narrowing: G/S toe vertices toward centreline (t > 0.80), up to 12% narrower at the tip
+    _ts = np.array(P["t"]); _cx = np.array(P["cx"])
+    for i, (px, py, pz) in enumerate(pts):
+        tt = float(np.clip((P["heel_y"] - py) / (P["heel_y"] - P["toe_y"]), 0, 1))
+        if tt > 0.80:
+            sx = 1.0 - 0.12 * ((tt - 0.80) / 0.20) ** 1.5
+            cxl = float(np.interp(tt, _ts, _cx))
+            pts[i] = (cxl + (px - cxl) * sx, py, pz)
     vs = [bm.verts.new(p) for p in pts]; bm.faces.new(vs)
-    ops_log.append({"op": "plane->loop-cut->outline(40 rays)", "keys": "Add Plane; Ctrl+R x9; G/S vertices", "bmesh": "verts.new + faces.new (footprint ngon, +3 mm last allowance)"})
+    ops_log.append({"op": "plane->loop-cut->outline(40 rays) + toe narrowing", "keys": "Add Plane; Ctrl+R x9; G/S vertices (toe toward centreline)", "bmesh": "verts.new + faces.new (footprint ngon, +3 mm last allowance)"})
     # [A2] extrude up sidewall 50 mm + taper 0.95 (vamp low shell)
     bm.normal_update()
     top = bmesh.ops.extrude_face_region(bm, geom=bm.faces[:])
@@ -230,11 +239,41 @@ def build_lane_a(M, P, clay):
             j = (i + 1) % len(low); f = bm.faces.new((low[i], low[j], bot1[j], bot1[i])); f.material_index = 1
         fcap = bm.faces.new(list(reversed(bot1))); fcap.material_index = 1   # exterior bottom (Solidify inward gives the lining/cavity floor)
         ops_log.append({"op": "extrude sole down + cap", "keys": "E Z -0.015; F cap", "bmesh": "duplicate bottom ring -15 mm, side quads, bottom cap; floor = insole ngon"})
+        # [A3] heel block: resample the rear sole arc (y > heel_y - 100 mm) to 18 points, build a CLOSED prism (top+mid+bottom rings + caps), 10 mm heel lift
+        hcut = P["heel_y"] - 0.100
+        hpts = [(v.co.x, v.co.y) for v in low if v.co.y > hcut]
+        if len(hpts) >= 3:
+            hcx0 = sum(q[0] for q in hpts) / len(hpts); hcy0 = sum(q[1] for q in hpts) / len(hpts)
+            hpts.sort(key=lambda q: math.atan2(q[1] - hcy0, q[0] - hcx0))
+            NH = 18; hres = []
+            m = len(hpts)
+            for k in range(NH):
+                u = k / NH * m; i0 = int(math.floor(u)) % m; i1 = (i0 + 1) % m; fr = u - math.floor(u)
+                hres.append((hpts[i0][0] * (1 - fr) + hpts[i1][0] * fr, hpts[i0][1] * (1 - fr) + hpts[i1][1] * fr))
+            hcx = sum(q[0] for q in hres) / NH; hcy = sum(q[1] for q in hres) / NH
+            r_top = [bm.verts.new((q[0], q[1], zb - 0.0145)) for q in hres]
+            r_bot = [bm.verts.new((hcx + (q[0] - hcx) * 0.96, hcy + (q[1] - hcy) * 0.96, zb - 0.025)) for q in hres]
+            f_top = bm.faces.new(list(reversed(r_top))); f_top.material_index = 1
+            f_bot = bm.faces.new(r_bot); f_bot.material_index = 1
+            for i in range(NH):
+                j = (i + 1) % NH; f = bm.faces.new((r_top[i], r_top[j], r_bot[j], r_bot[i])); f.material_index = 1
+            ops_log.append({"op": "extrude heel block (heel lift)", "keys": "select rear sole verts; E Z -0.010; S 0.96; F top & bottom caps", "bmesh": f"rear sole arc {len(hpts)} verts -> resampled {NH}-pt CLOSED heel prism (10 mm lift)"})
     else:
         ops_log.append({"op": "sole skipped (bottom ring not found)", "keys": "-", "bmesh": "-"})
+    # [A3] face-centre parameter material zones over the WHOLE upper (dome + sidewall): toe bumper (t>0.82) + heel counter (t<0.10, above sole)
+    _nz = 0; _nh = 0
+    for f in bm.faces:
+        if f.material_index == 1: continue
+        c = f.calc_center_median(); tt = float(np.clip((P["heel_y"] - c.y) / (P["heel_y"] - P["toe_y"]), 0, 1))
+        if tt > 0.82 and c.z > zb + 0.002:
+            f.material_index = 2; _nz += 1
+        elif tt < 0.10 and zb - 0.002 < c.z < zb + 0.180:   # heel counter only: rear lower quarter, not the whole shaft back
+            f.material_index = 3; _nh += 1
+    ops_log.append({"op": "assign toe cap / heel counter faces by parameter t", "keys": "face select by t; Assign Material Slot", "bmesh": f"face-centre t zones over dome+sidewall: toe cap {_nz} faces (t>0.82), heel counter {_nh} faces (t<0.10, z<zb+180 mm)"})
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     me = bpy.data.meshes.new("laneA_boot"); bm.to_mesh(me); bm.free(); me.update()
-    me.materials.append(clay); me.materials.append(mat("A_sole", (0.08, 0.08, 0.09), 0.7))
+    for m_ in (clay, mat("A_sole", (0.08, 0.08, 0.09), 0.7), mat("A_toecap", (0.22, 0.13, 0.08), 0.45), mat("A_heelcounter", (0.36, 0.33, 0.30), 0.5)):
+        me.materials.append(m_)
     for p in me.polygons: p.use_smooth = True
     ob = bpy.data.objects.new("laneA_boot", me); bpy.context.scene.collection.objects.link(ob)
     return ob, ops_log
