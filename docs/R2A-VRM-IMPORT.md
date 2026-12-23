@@ -428,3 +428,43 @@ blender -b VRoid-Character-V03.blend -t 4 --python-exit-code 1 \
 - **Hair Cards**：实时二次元/游戏头发通常由多层 alpha 贴图发片（hair cards）叠成，按厚发块/细发束/飞发分层放置；这解释了本资产 Hairstyle 的 264 个独立发片壳、22,073 对设计层叠相交，以及“剪短刘海=按发片壳做局部形变”的可行性。来源：https://gamesartist.co.uk/curly-hair-character-breakdown-thomas-sykutera/ 、https://80.lv/articles/004adk-005cg-cgma-student-project-voluminous-hair/ 、https://dev.epicgames.com/community/learning/tutorials/Kp2e/unreal-engine-metahuman-hair-card-generator
 - **UV 镜像/图集复用**：VRoid 把身体/服装/发片放进共享 2K 图集（本资产 Body 182 UV 岛、重叠 0.952–1.0），是“按材质槽/图集复用”的典型结果；好处是一张图驱动多层，代价是烘焙/重拓扑/换装时容易串色与重叠，换独立袜/靴要新 UV 图集。可参考 hair atlas 制作实践（颜色/Alpha/Normal/Depth/Root-Tip/ID 分图）。来源：https://www.strayspark.studio/blog/blender-hair-grooming-to-unreal-engine-pipeline-2026
 - **Garment Fitting**：换装业界常见两条路：(a) 对目标体做非破坏形变/重拟合（Outfit Refit / Wretch AutoFit：保留 UV/顶点顺序/权重，用 body 拟合形变键，消除静止穿模）；(b) 研究路线用骨局部映射混合 + 细节保持损失（LoBoFit，单层服装约 1 分钟 / RTX 5090）或布料解算收下摆（DrapeFix，VRoid 样例裙摆降 32.5 mm）。对本案的含义：短靴/过膝袜换装应是“独立壳 + 拟合/权重 + 去穿模”，不是缩放现有服饰。来源：https://superhivemarket.com/products/outfit-refit 、https://wretch3d.com/wretch_autofit/ 、https://www.blendernation.com/2026/11/25/outfit-refit-2-0-and-drapefix-fit-outfits-to-any-avatar-then-give-them-a-real-cloth-drape/ 、https://arxiv.org/pdf/2605.07450v1
+
+## 18. V04 角色表演：原生表情与双马尾挥手
+
+基于 §12 的准确 V03 原生交付文件（SHA-256
+`138498284b142dfea67b9e888fa49bb6c521082f0ba7ba8b5b8893a330127781`），
+不创建新框架、新角色或 VRM 物理系统。原始 CC0 Base_Female 的 VRM0
+blendShapeMaster 提供语义；独立 glTF 导入的全部 57 个形态键（含 Basis）
+坐标签名与 V03 完全相同。这比仅按数字猜测表情可靠。
+
+- 14 个单目标、100% 权重的 VRM clip 显示真实名称及原 target 编号；
+  Extra 是组合 clip，保留原绑定元数据，不冒充一个形态键。
+- 原生 24 fps、96 帧 Action：自然站姿、两次眨眼、微笑、转头、挥手、
+  双马尾轻微延迟摆动、回到站姿。保留原 48 帧靴子 Action 及曲线签名。
+- 独立同姿态对照：Blink 与 Joy 形变最大位移分别约 32.01 / 15.24 mm；
+  将两条马尾骨链的动作归零，头姿态不变时发片相差 15.24 mm。
+- 8 个抽样帧重开后的 Face、Hair、Body 与领结求值坐标完全一致。
+  8 帧领结与皮肤精确三角交面均为零；原皮肤/上衣 9798 面签名未变。
+  9 根新增 HairJoint 有实际权重，另有头骨组；不等于 16 根全部加权。
+  发脸/发衣交面仍有设计层叠及其他未分类接触，不作全局无穿插声明。
+- 两个挥手姿态比较：首次手掌侧向且画面裁手；改用更竖直的肘部和
+  前臂转动并放宽构图后掌面可见。未验证通用动作重定向、发骨物理、
+  复杂走跑、全帧自交或其它 Blender 版本。
+
+真实 Cycles [动作与表情对照](media/evidence/r2-vroid/v04-performance.webp)；
+[抽样与复开原始数据](media/evidence/r2-vroid/v04-performance.json)。
+原生 .blend 在交付时保留第 24 帧非默认状态。重新打开后按 Space 播放，
+Dope Sheet 的 Action Editor / Shape Key Editor 可以独立修改。源 VRM
+来自 §2 的固定哈希档案；表达语义参考
+[VRM0 BlendShape](https://vrm.dev/en/univrm/blendshape/univrm_blendshape/)。
+使用 Blender 4.3.2 重新生成（输出必须是新文件）：
+
+```sh
+blender -b -P workbench/r-experiments/probe_vroid_performance.py -- \
+  --base VRoid-Character-V03.blend --source Base_Female.vrm \
+  --out VRoid-Character-V04.blend --report v04-performance.json
+blender -b VRoid-Character-V04.blend -P workbench/r-experiments/render_v04_performance.py -- --out preview
+blender -b VRoid-Character-V04.blend -P workbench/r-experiments/render_v04_performance.py -- --out clip --clip
+ffmpeg -framerate 24 -i clip/frame_%03d.png -c:v libx264 -pix_fmt yuv420p greeting.mp4
+python tests/test_vroid_expression_bindings.py
+```

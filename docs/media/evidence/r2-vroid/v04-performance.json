@@ -1,0 +1,118 @@
+{
+  "schema": "v04-character-performance/v1",
+  "base_sha": "138498284b142dfea67b9e888fa49bb6c521082f0ba7ba8b5b8893a330127781",
+  "vrm_sha": "1995f174f6c8f2211f3c56c9e5fe4f9daf27ee5e648f129479582a259238149b",
+  "blender": "4.3.2",
+  "blend_sha": "15bb4c34f3dc251e47c4208c43cf93e01da2be07397a0ef0846dc98207e2b2b3",
+  "original_face_signature": "8849fe6585fd13348320184c0269dc916e71615a1ba9033990de0595c392233b",
+  "renamed_indices": {
+    "0": "Neutral (target_0)",
+    "37": "A (target_37)",
+    "38": "I (target_38)",
+    "39": "U (target_39)",
+    "40": "E (target_40)",
+    "41": "O (target_41)",
+    "13": "Blink (target_13)",
+    "15": "Blink_L (target_15)",
+    "14": "Blink_R (target_14)",
+    "1": "Angry (target_1)",
+    "2": "Fun (target_2)",
+    "3": "Joy (target_3)",
+    "4": "Sorrow (target_4)",
+    "5": "Surprised (target_5)"
+  },
+  "face_keys": 57,
+  "old_action_sha": "81b5e3bad542fb0154bbb878a3cd7d5f51f330c07489ea0e12650efc23aa0318",
+  "old_action_preserved": true,
+  "hair_joint_weighted": 9,
+  "hair_roots": [
+    "HairJoint-e7d28e69-662e-4477-aab0-b5306c3d289e",
+    "HairJoint-bdda9c05-5e10-4c8a-abe5-be7e2c14be93"
+  ],
+  "independent_hair_motion_mm": 15.236636456103755,
+  "expression_motion_mm": {
+    "Blink (target_13)": 32.01242533927958,
+    "Joy (target_3)": 15.235029285713207
+  },
+  "reopen_max_coordinate_error_m": 0.0,
+  "frames": 96,
+  "fps": 24,
+  "rows": [
+    {
+      "frame": 1,
+      "blink": 0.0,
+      "joy": 0.0,
+      "hair_face_pairs": 660,
+      "hair_body_pairs": 455,
+      "bow_skin_pairs": 0,
+      "hair_movement_mm": 0.0
+    },
+    {
+      "frame": 10,
+      "blink": 1.0,
+      "joy": 0.0,
+      "hair_face_pairs": 583,
+      "hair_body_pairs": 455,
+      "bow_skin_pairs": 0,
+      "hair_movement_mm": 18.97395445269025
+    },
+    {
+      "frame": 24,
+      "blink": 0.0,
+      "joy": 0.5799999833106995,
+      "hair_face_pairs": 644,
+      "hair_body_pairs": 471,
+      "bow_skin_pairs": 0,
+      "hair_movement_mm": 50.32393522634944
+    },
+    {
+      "frame": 36,
+      "blink": 0.0,
+      "joy": 0.64124995470047,
+      "hair_face_pairs": 675,
+      "hair_body_pairs": 477,
+      "bow_skin_pairs": 0,
+      "hair_movement_mm": 27.441778785890328
+    },
+    {
+      "frame": 48,
+      "blink": 0.0,
+      "joy": 0.6499999761581421,
+      "hair_face_pairs": 660,
+      "hair_body_pairs": 479,
+      "bow_skin_pairs": 0,
+      "hair_movement_mm": 26.680089321416798
+    },
+    {
+      "frame": 56,
+      "blink": 1.0,
+      "joy": 0.0,
+      "hair_face_pairs": 583,
+      "hair_body_pairs": 454,
+      "bow_skin_pairs": 0,
+      "hair_movement_mm": 8.060000905919825
+    },
+    {
+      "frame": 72,
+      "blink": 0.0,
+      "joy": 0.5284152030944824,
+      "hair_face_pairs": 645,
+      "hair_body_pairs": 469,
+      "bow_skin_pairs": 0,
+      "hair_movement_mm": 7.62518593539406
+    },
+    {
+      "frame": 96,
+      "blink": 0.0,
+      "joy": 0.0,
+      "hair_face_pairs": 660,
+      "hair_body_pairs": 455,
+      "bow_skin_pairs": 0,
+      "hair_movement_mm": 0.0
+    }
+  ],
+  "skin_shirt_signature": [
+    "54b6542a886b82b031ff3f76b192075a426b050e1bb118559e7a555f637ef7bb",
+    9798
+  ]
+}
