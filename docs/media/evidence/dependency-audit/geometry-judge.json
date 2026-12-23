@@ -118,11 +118,11 @@
     "max_distance_error": 2.220446049250313e-16,
     "distance_mismatches": [],
     "boolean_mismatches": [],
-    "gm_seconds": 0.006913223000765356,
-    "oracle_seconds": 1.0411842839989731,
-    "gm_us_per_pair": 86.41528750956695,
-    "oracle_ms_per_pair": 13.014803549987164,
-    "speedup_gm_vs_oracle": 150.60765201465432,
+    "gm_seconds": 0.006976543999371643,
+    "oracle_seconds": 1.029887937000467,
+    "gm_us_per_pair": 87.20679999214553,
+    "oracle_ms_per_pair": 12.873599212505837,
+    "speedup_gm_vs_oracle": 147.62150673646235,
     "intersect_count": 8,
     "meshlab": {
       "judge_positive": 8,
@@ -141,6 +141,6 @@
     "distance_error": 0.0,
     "candidates": 32,
     "pruned_nodes": 2,
-    "bvh_seconds": 0.0014629540000896668
+    "bvh_seconds": 0.0013888670000596903
   }
 }

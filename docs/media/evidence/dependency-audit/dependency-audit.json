@@ -1,32 +1,32 @@
 {
   "schema": 1,
   "python": {
-    "python_files": 613,
+    "python_files": 624,
     "parse_failures": [],
     "areas": {
       "tests": {
-        "files": 224,
-        "lines": 34514
+        "files": 226,
+        "lines": 34635
       },
       "scripts": {
         "files": 69,
         "lines": 23814
       },
       "courses": {
-        "files": 120,
-        "lines": 20301
+        "files": 123,
+        "lines": 20674
       },
       "engine": {
         "files": 68,
-        "lines": 19085
+        "lines": 19098
+      },
+      "workbench": {
+        "files": 78,
+        "lines": 13317
       },
       "tools": {
         "files": 46,
         "lines": 12980
-      },
-      "workbench": {
-        "files": 72,
-        "lines": 12485
       },
       "releases": {
         "files": 3,
@@ -48,42 +48,42 @@
     "external": {
       "numpy": {
         "module": "numpy",
-        "files": 189,
+        "files": 198,
         "areas": {
-          "courses": 42,
+          "courses": 45,
           "engine": 23,
           "perf": 4,
           "scripts": 21,
-          "tests": 46,
+          "tests": 47,
           "tools": 9,
-          "workbench": 44
+          "workbench": 49
         },
         "blender_bundled": false
       },
       "bpy": {
         "module": "bpy",
-        "files": 97,
+        "files": 101,
         "areas": {
-          "courses": 56,
+          "courses": 58,
           "engine": 3,
           "releases": 3,
           "scripts": 2,
           "tests": 1,
           "tools": 3,
-          "workbench": 29
+          "workbench": 31
         },
         "blender_bundled": true
       },
       "mathutils": {
         "module": "mathutils",
-        "files": 67,
+        "files": 71,
         "areas": {
-          "courses": 37,
+          "courses": 39,
           "engine": 3,
           "scripts": 2,
           "tests": 1,
           "tools": 2,
-          "workbench": 22
+          "workbench": 24
         },
         "blender_bundled": true
       },
@@ -114,6 +114,16 @@
         },
         "blender_bundled": true
       },
+      "torch": {
+        "module": "torch",
+        "files": 26,
+        "areas": {
+          "tests": 1,
+          "tools": 3,
+          "workbench": 22
+        },
+        "blender_bundled": false
+      },
       "playwright": {
         "module": "playwright",
         "files": 24,
@@ -125,41 +135,31 @@
         },
         "blender_bundled": false
       },
-      "torch": {
-        "module": "torch",
-        "files": 24,
-        "areas": {
-          "tests": 1,
-          "tools": 3,
-          "workbench": 20
-        },
-        "blender_bundled": false
-      },
       "anny": {
         "module": "anny",
-        "files": 19,
+        "files": 21,
         "areas": {
           "tools": 1,
-          "workbench": 18
+          "workbench": 20
         },
         "blender_bundled": false
       },
       "trimesh": {
         "module": "trimesh",
-        "files": 12,
+        "files": 15,
         "areas": {
           "tests": 1,
           "tools": 4,
-          "workbench": 7
+          "workbench": 10
         },
         "blender_bundled": false
       },
       "scipy": {
         "module": "scipy",
-        "files": 11,
+        "files": 12,
         "areas": {
           "tools": 2,
-          "workbench": 9
+          "workbench": 10
         },
         "blender_bundled": false
       },
@@ -256,20 +256,20 @@
       "workbench/body-gt/probe_character_upper_staging.py",
       "workbench/wearable-set/assemble_walk.py"
     ],
-    "local_module_names": 631
+    "local_module_names": 642
   },
   "external_dependencies": [
     {
       "module": "numpy",
-      "files": 189,
+      "files": 198,
       "areas": {
-        "courses": 42,
+        "courses": 45,
         "engine": 23,
         "perf": 4,
         "scripts": 21,
-        "tests": 46,
+        "tests": 47,
         "tools": 9,
-        "workbench": 44
+        "workbench": 49
       },
       "blender_bundled": false,
       "distribution": "numpy",
@@ -281,15 +281,15 @@
     },
     {
       "module": "bpy",
-      "files": 97,
+      "files": 101,
       "areas": {
-        "courses": 56,
+        "courses": 58,
         "engine": 3,
         "releases": 3,
         "scripts": 2,
         "tests": 1,
         "tools": 3,
-        "workbench": 29
+        "workbench": 31
       },
       "blender_bundled": true,
       "distribution": "bpy",
@@ -299,14 +299,14 @@
     },
     {
       "module": "mathutils",
-      "files": 67,
+      "files": 71,
       "areas": {
-        "courses": 37,
+        "courses": 39,
         "engine": 3,
         "scripts": 2,
         "tests": 1,
         "tools": 2,
-        "workbench": 22
+        "workbench": 24
       },
       "blender_bundled": true,
       "distribution": "mathutils",
@@ -352,6 +352,20 @@
       "installed_version": null
     },
     {
+      "module": "torch",
+      "files": 26,
+      "areas": {
+        "tests": 1,
+        "tools": 3,
+        "workbench": 22
+      },
+      "blender_bundled": false,
+      "distribution": "torch",
+      "declared_groups": [],
+      "included_by": [],
+      "installed_version": "2.16.0+cpu"
+    },
+    {
       "module": "playwright",
       "files": 24,
       "areas": {
@@ -369,25 +383,11 @@
       "installed_version": "1.66.0"
     },
     {
-      "module": "torch",
-      "files": 24,
-      "areas": {
-        "tests": 1,
-        "tools": 3,
-        "workbench": 20
-      },
-      "blender_bundled": false,
-      "distribution": "torch",
-      "declared_groups": [],
-      "included_by": [],
-      "installed_version": "2.16.0+cpu"
-    },
-    {
       "module": "anny",
-      "files": 19,
+      "files": 21,
       "areas": {
         "tools": 1,
-        "workbench": 18
+        "workbench": 20
       },
       "blender_bundled": false,
       "distribution": "anny",
@@ -397,11 +397,11 @@
     },
     {
       "module": "trimesh",
-      "files": 12,
+      "files": 15,
       "areas": {
         "tests": 1,
         "tools": 4,
-        "workbench": 7
+        "workbench": 10
       },
       "blender_bundled": false,
       "distribution": "trimesh",
@@ -413,10 +413,10 @@
     },
     {
       "module": "scipy",
-      "files": 11,
+      "files": 12,
       "areas": {
         "tools": 2,
-        "workbench": 9
+        "workbench": 10
       },
       "blender_bundled": false,
       "distribution": "scipy",
@@ -657,8 +657,8 @@
       {
         "path": "engine/native_replay.py",
         "exists": true,
-        "lines": 101,
-        "bytes": 4340
+        "lines": 114,
+        "bytes": 4908
       },
       {
         "path": "engine/export.py",

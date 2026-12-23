@@ -19,9 +19,9 @@
     "gzip_bytes": 48457
   },
   "probe": {
-    "loadMs": 173.80000000004657,
-    "renderMs": 33.800000000046566,
-    "totalMs": 269.5,
+    "loadMs": 180.10000000009313,
+    "renderMs": 28.199999999953434,
+    "totalMs": 265.4000000001397,
     "calls": 1,
     "triangles": 180,
     "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
@@ -31,12 +31,12 @@
         675006
       ],
       [
-        "three.core.js",
-        1500994
-      ],
-      [
         "favicon.ico",
         335
+      ],
+      [
+        "three.core.js",
+        1500994
       ]
     ]
   },

@@ -6,10 +6,10 @@
 
 ## 0. 结论先行
 
-1. **项目不是“闭门造车”**：Blender 执行层健康（`export.py` 走 `bpy` 求值 depsgraph，`native_replay.py` 直接打包同一份冻结执行源码）；HTML/JS 与 3D 渲染之外的大部分数值/测试能力已使用成熟生态（NumPy 189 文件、Pillow 44、Playwright 24、Trimesh 12、SciPy 11、Anny 19、PyTorch 24 等）。
+1. **项目不是“闭门造车”**：Blender 执行层健康（`export.py` 走 `bpy` 求值 depsgraph，`native_replay.py` 直接打包同一份冻结执行源码）；HTML/JS 与 3D 渲染之外的大部分数值/测试能力已使用成熟生态（NumPy 198 文件、Pillow 44、Playwright 24、Trimesh 15、SciPy 12、Anny 21、PyTorch 26 等）。
 2. **真正需要警惕的自研面只有两块**：`engine/geometry_math.py`（696 行，纯 Python，30 个引用文件）与浏览器自研 JS（10 文件 2,865 行 / 130.7 KB raw，零 npm/CDN）。本次实测结论都是 **保留为主，加独立裁判/复核触发条件**，不是替换。
 3. **路线 A 实测**：用 Trimesh 点-三角最近点 + SciPy 边优化构造独立距离 oracle，80 对随机三角 + 9 个边界样例上 `geometry_math` 距离最大误差 `2.22e-16`、0 个距离/相交不一致；BVH 8×8 查询与独立 oracle 误差 0。MeshLab 自相交过滤在横穿样本上与 gm 80/80 一致，但对共面重叠、顶点接触、退化三角 4 类接触全部漏报——**不能把 MeshLab 单独当作接触裁判**，这是裁判自身的适用边界，不是 gm 错误。
-4. **路线 B 实测**：几何替换后端（Trimesh/SciPy 组合）比自研慢 **150.6 倍**且无即用低层 API；Three.js 0.188.0 渲染探针可跑，但打包体 2,125 KB raw / 420.5 KB gzip，是当前全部 engine JS 的 **16.3 倍 raw / 8.9 倍 gzip**，且替代不了 R8 的 536 行播放状态机；pytest 能收集/运行现有 unittest 测试，但裸 pytest 不提供变更域规划、分层指令与证据 JSON。
+4. **路线 B 实测**：几何替换后端（Trimesh/SciPy 组合）比自研慢 **约 148 倍**且无即用低层 API；Three.js 0.188.0 渲染探针可跑，但打包体 2,125 KB raw / 420.5 KB gzip，是当前全部 engine JS 的 **16.3 倍 raw / 8.9 倍 gzip**，且替代不了 R8 的 536 行播放状态机；pytest 能收集/运行现有 unittest 测试，但裸 pytest 不提供变更域规划、分层指令与证据 JSON。
 5. **路线 C 实测结论**：现成人体参考已由 `docs/BODY-CHARACTER-EDIT-EXPERIMENT.md` 做过公开能力调研，但**对照未实跑**；最值得优先做的小实验是 **MPFB2 CC0 核心 target delta 作为 E4 直接语义形变的独立语义裁判**（GPLv3 代码不捆绑，仅外部环境/数据对照）。Three.js/three-mesh-bvh 留作未来拾取/高级渲染触发项，不现在引入。
 6. **建立退出机制**：`docs/dependency-exit-register.json` 已把 5 个核心自研面按四问登记，并由 `tools/dependency_cooperation_audit.py --check` 强制校验路径、证据与字段完整；缺失或漂移会直接失败。
 
@@ -26,18 +26,18 @@
 
 ## 2. 依赖地形：实际 import 与声明
 
-扫描结果：613 个 Python 文件，AST 解析失败 0；主要区域行数：tests 34.5k、scripts 23.8k、courses 20.3k、engine 19.1k、workbench 12.5k、tools 13.0k。
+扫描结果：624 个 Python 文件，AST 解析失败 0；主要区域行数：tests 34.6k、scripts 23.8k、courses 20.7k、engine 19.1k、workbench 13.3k、tools 13.0k。
 
 | 外部模块 | 引用文件数（含审计工具） | 分布（主要） | pyproject 声明 | 本机版本 |
 |---|---:|---|---|---:|
-| numpy | 189 | engine 23、workbench 44、courses 42、tests 46、scripts 21 | runtime | 2.5.4 |
-| bpy / mathutils / bmesh | 97 / 67 / 34 | courses、workbench、engine 3 等 | Blender 内置，非 pip | — |
+| numpy | 198 | engine 23、workbench 49、courses 45、tests 47、scripts 21 | runtime | 2.5.4 |
+| bpy / mathutils / bmesh | 101 / 71 / 34 | courses、workbench、engine 3 等 | Blender 内置，非 pip | — |
 | PIL | 44 | engine 8、tests 11、tools 12 等 | runtime（Pillow） | 13.0.0 |
 | playwright | 24 | tools 13、tests 8 等 | dev | 1.66.0 |
-| torch | 24 | workbench 20、tools 3、tests 1 | **UNDECLARED**（pyproject 注释要求 CPU Torch 手动官方源安装） | 2.16.0+cpu |
-| anny | 19 | workbench 18、tools 1 | **UNDECLARED** | 0.6.2 |
-| trimesh | 12 | workbench 7、tools 4、tests 1 | body-sdf | 5.2.2（声明 5.2.6） |
-| scipy | 11 | workbench 9、tools 2 | body-sdf | 1.17.1（声明 1.17.0） |
+| torch | 26 | workbench 22、tools 3、tests 1 | **UNDECLARED**（pyproject 注释要求 CPU Torch 手动官方源安装） | 2.16.0+cpu |
+| anny | 21 | workbench 20、tools 1 | **UNDECLARED** | 0.6.2 |
+| trimesh | 15 | workbench 10、tools 4、tests 1 | body-sdf | 5.2.2（声明 5.2.6） |
+| scipy | 12 | workbench 10、tools 2 | body-sdf | 1.17.1（声明 1.17.0） |
 | matplotlib / mpl_toolkits | 7 / 3 | scripts/courses/workbench | **UNDECLARED** | 3.11.0 |
 | brotli | 2 | tools | **UNDECLARED** | 1.2.1 |
 | scikit-image | 2 | tools | body-sdf | 0.26.0 |
@@ -76,9 +76,9 @@
 | 点-三角随机查询 | 200，最大误差 0.0，0 不一致 |
 | 随机三角对（80 对）最大距离误差 | 2.22e-16 |
 | 距离不一致 / 相交布尔不一致 | 0 / 0 |
-| 自研单对耗时 / 独立 oracle 耗时 | 86.4 µs / 13.015 ms（gm 快 150.6×） |
+| 自研单对耗时 / 独立 oracle 耗时 | 87.2 µs / 12.874 ms（gm 快 147.6×） |
 | MeshLab 随机横穿裁判一致 | 80/80（8 个正例，0 个 ml+gm-，0 个 ml-gm+） |
-| BVH 8×8 查询（64 对） vs 独立 oracle | 误差 0.0，candidates 32/64，pruned_nodes 2，耗时 1.46 ms |
+| BVH 8×8 查询（64 对） vs 独立 oracle | 误差 0.0，candidates 32/64，pruned_nodes 2，耗时 1.39 ms |
 
 Crafted 负控（节选，完整见 `geometry-judge.json`）：
 
@@ -98,13 +98,13 @@ Crafted 负控（节选，完整见 `geometry-judge.json`）：
 
 ### B1 几何后端
 
-- Trimesh 当前没有直接的两两三角距离 API；本次裁判把 Trimesh 最近点 + SciPy 优化组合起来才得到 oracle，实测 13.0ms/对 vs gm 86.4µs/对（150.6× 慢）；Trimesh 4.6MB、SciPy 104MB 已安装体积，PyMeshLab 还占 281MB（仅审计需要）。
+- Trimesh 当前没有直接的两两三角距离 API；本次裁判把 Trimesh 最近点 + SciPy 优化组合起来才得到 oracle，实测 12.874ms/对 vs gm 87.2µs/对（147.6× 慢）；Trimesh 4.6MB、SciPy 104MB 已安装体积，PyMeshLab 还占 281MB（仅审计需要）。
 - 若把 `geometry_math` 换成 Trimesh/SciPy：删掉 696 行，但失去零第三方依赖/原生回放可冻结性，速度数量级下降，且仍要保留独立裁判证明等价。**结论：不替换。**
 
 ### B2 浏览器渲染（Three.js）
 
 - 包：`three@0.188.0`，本地实测 build ES modules `three.module.js` 675,006 B + `three.core.js` 1,500,994 B = **2,125 KB raw / 420.5 KB gzip**；当前全部 engine JS **130.7 KB raw / 47.3 KB gzip**（16.3× raw / 8.9× gzip）。
-- 真实 Chromium（WebGL 2.0，headless）探针：加载 173.8 ms、首帧渲染 33.8 ms、1 draw call / 180 三角；说明 Three.js 在本机可运行，不是“不能跑”，而是**当前窄 Viewer 引入它没有净收益**。
+- 真实 Chromium（WebGL 2.0，headless）探针：加载 180.1 ms、首帧渲染 28.2 ms、1 draw call / 180 三角；说明 Three.js 在本机可运行，不是“不能跑”，而是**当前窄 Viewer 引入它没有净收益**。
 - 结构原因：Three.js 可以替换 `viewer.js` 的底层 GL/着色器/缓冲区管理（705 行中的一部分），但不会替换 `playback.js` 的 536 行 R8 原子帧/超时/缓存状态机，也不能替代 13 场景故障注入；还要引入 npm/打包链并增加首屏载荷。**结论：保留 R8 基线；只有出现 PBR/glTF/拾取/阴影等真实需求且预算允许约 420KB gzip 时再评估，优先先评估 MIT 的 `three-mesh-bvh` 做拾取/空间查询。**
 
 ### B3 测试调度器（pytest）
@@ -193,7 +193,7 @@ python3 run_tests.py --fast
 
 ### 测试结果
 
-- `python3 -m unittest tests.test_dependency_cooperation_audit -v`：10 项全部通过（8.9s）。
+- `python3 -m unittest tests.test_dependency_cooperation_audit -v`：10 项全部通过（约 9s）。
 - `python3 tools/dependency_cooperation_audit.py --check`：通过（退出台账 5 模块，JS 第三方 0，外链 0）。
 - `python3 tools/geometry_judge_bench.py --pairs 80 --seed 20261223`：通过；随机距离/布尔不一致 0，点-三角最大误差 0，BVH 误差 0。
 - `python3 tools/three_viewer_probe.py`：Chromium WebGL 2.0 探针通过（1 draw call / 180 三角）。
