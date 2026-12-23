@@ -9,6 +9,7 @@
 | [FURNITURE-SCALE-AUDIT.md](../FURNITURE-SCALE-AUDIT.md) | 当前事实源 | 家具资产尺度审计：原生实测外廓、单位/整体缩放/结构比例三分归因（chair 必须改结构、lamp 可等比）、装配距离契约的穿透盲区 |
 | [kitchen/README.md](../../workbench/kitchen/README.md) | 实验记录 | 日式现代厨房场景第一阶段：全房间可编辑 .blend、三套 Scene（白模/日景/夜景）与概念布局 |
 | [sink-tutorial.md](../../workbench/kitchen/sink-tutorial.md) | 实验记录 | 水槽建模教程：圆角盆腔、排水孔与 1.2 mm 钢板厚度的原生 Blender 操作步骤 |
+| [COLLAR-KNOWLEDGE.md](../COLLAR-KNOWLEDGE.md) | 研究资料 | L7 折叠领与翻边知识专项：折叠截面（立领/翻折/翻领面）沿实测领线扫掠、根部承载区穿透语义、开放前襟 vs 闭合环拓扑、换参考帧的袖口迁移、4 个负控与统一 JK 穿戴实测 |
 | [CURVE-KNOWLEDGE.md](../CURVE-KNOWLEDGE.md) | 研究资料 | L5 飘带 / L6 二次元发束的空间曲线与自由曲面知识专项：原生 Curve 中心线+截面 profile、扭转/收尖/自交门禁与统一 JK 穿戴实测 |
 | [BEDROOM-BED.md](../BEDROOM-BED.md) | 实验记录 | 卧室系列 01：真实尺度双人床（排骨架/床头板）+ 枕头三路与被子两路软体对照 + 与已发布床头柜/台灯的同框装配契约；Bed 05 收尾（被子烘焙/放样/缝边、程序化木纹与织物）与「脚本转教程」可行性 |
 | [zero-rule-experiment.md](../zero-rule-experiment.md) | 当前事实源 | 零规则课程影子语义实验：chair / desk / nightstand 的盲测缺陷、合法变体误报、零声明覆盖率与 PCHIP 边界 |
