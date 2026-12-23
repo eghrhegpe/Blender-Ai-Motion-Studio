@@ -2,7 +2,7 @@
 
 > 状态：实验记录与路线图（2026-12-23 修订版，含 R0 基线对照与 round4 R2a/R5 结果）。本文是 R 系列（外部角色生成能力替代实验）的路线图、筛选结论、双轨验收口径与治理上限，不含 engine/ 业务改动。
 >
-> 证据：`workbench/r-experiments/screening.json`（r-screening/v2 源码/许可证筛选）、`workbench/r-experiments/acceptance_template.json`（r-acceptance/v1 模板）、`tools/r_screen.py`（纯标准库校验器）。实跑产物在 ignored 的 `build/round3/`（`r0-baseline.json`、`r4-mpfb-mvp.json`）与 `build/round4/`（`r2a-cc0-jk-girl.json`、`jk-girl-cc0.blend`、`r5-bow-transfer.json`）。R2a 详细报告见 [R2A-VRM-IMPORT.md](R2A-VRM-IMPORT.md)。
+> 证据：`workbench/r-experiments/screening.json`（r-screening/v2 源码/许可证筛选）、`workbench/r-experiments/acceptance_template.json`（r-acceptance/v1 模板）、`tools/r_screen.py`（纯标准库校验器）。实跑产物在 ignored 的 `build/round3/`（`r0-baseline.json`、`r4-mpfb-mvp.json`）、`build/round4/`（`r2a-cc0-jk-girl.json`、`jk-girl-cc0.blend`、`r5-bow-transfer.json`）与 `build/round5/`（`jk-girl-unified.blend`、`r2a-unified.json`、`r2a-r3-edits.json`、`r2a-vrm-roundtrip.json`、`r2a-walk-retarget.json`、`renders/final/`）。R2a 详细报告见 [R2A-VRM-IMPORT.md](R2A-VRM-IMPORT.md)。
 
 ## 0. 一页结论
 
@@ -12,7 +12,7 @@
 - **第二轮真实编辑与创作（2026-12-23）**：`Body` 已用 Blender 原生 `separate(type='MATERIAL')` 拆成 5 个独立对象（UV/顶点组/权重/材质槽/Armature 全保留，11/11 校验）；MToon+EEVEE 出 5 视角正确二次元外观（橙瞳/高光，71.1 s）；可逆 shape key 刘海缩短 15%（1,373 顶点，最大 35.28 mm）与裙长 +5 cm（163 顶点，最大 50.0 mm）；`Walk_12f` 12 帧/24 fps 行走动画 + 逐帧精确穿模审计。详见 `docs/R2A-VRM-IMPORT.md` §13–17。
 - **路线重排**：R2a（现成 CC0 二次元 VRM 直接导入）= 当前环境 P0 且已实测；R2b（Windows/macOS 上 VRoid 原生制作与 AI/GUI 自动化）= deferred_env（P0，换机器再做）；R4a（MPFB 社区资产上限）= P1；R5（外部角色 + Motion Studio 知识）= P1；R1 待人工确认 EULA；R3 淘汰；R4 保留为离线四边面人体基座。
 - **上游并行线（fa3e6d1）已跑 R2 降级子路线**：CC0 VRoid `AvatarSample_E.vrm` → lochara 0.1 build/check → Blender 5.2.5 + VRM Add-on；0 GPU / 0 API / 0 人工，23.1 s 出角色 GLB（18,271 v / 26,007 tris / 156 骨 / 16 材质 / 41 源形态键 / 31 spring），源 VRM 5/5 局部编辑往返持久；详见 [R2-VROID-CC0-EDITABILITY.md](R2-VROID-CC0-EDITABILITY.md)。缺口：GLB 纯三角面（quad_ratio 0）、45,506 自交、UV 图集复用；该样本内嵌 meta 为 `licenseName=Other`（OpenGameArt 页标 CC0），再分发前需按页面与文件双重复核。它归入 R2b 的降级子路线，与本轮 R2a（直接导入 + 发型移植）互补。
-- **R2a 剩余缺口**：服饰已可原生拆成 `Part_Body/Tops/Skirt/Shoes/Tie` 五个对象；但**袜是腿皮肤贴图**（`Bottoms` 槽只有裙，无袜几何），鞋虽是独立 540 面对象却仍是乐福鞋；V02 短靴已在原始底模（§11）完成但尚未移植到带发型/不对称领结的 R2a 成品；三层穿模的「袜–靴」层在该资产上仍不成立。
+- **round5 统一角色（第三轮）**：R2a 成品 + V02 短靴合并为 `build/round5/jk-girl-unified.blend`（Body/Face/Hair/Hair_Strand_L/Tops/Skirt/Bow_Asym/Boot_L/Boot_R + 99 骨 Armature，18.07 MB）；过膝袜用 V01 纹理遮罩延展（248,066 texel / 3.3 s），新增左侧发束 42 v/38 f，`Walk_M2M_Female_CC0`（Mesh2Motion CC0，34 帧/20 关节/0.476 s 重定向）替换 12 帧手摆；VRM 导出 17.45 MB 重导入通过（99 骨、57 形态键）；`boot-sole` 课程靴直接适配负结果（单侧最少 133 对皮肤交面），短靴沿用 V02 成品。剩余缺口：袜仍是贴图级（无独立袜网格），boot-sole 课程参数未能在该角色上 0 穿模。
 - **互补而非竞争**：MPFB 是人体解剖/拓扑基准（四边面、137 骨、无头 5 s）；VRoid 代表二次元创作效率（现成角色、表情、发骨）；Anny 是独立人体参考（104 骨、Apache/CC0，仅参考不入库）。三者关系是互补，不互相替代。
 
 ## 1. 四条路线处置决议与冻结清单（a）
@@ -82,7 +82,7 @@
 | 4 | 蝴蝶结换不对称款 | 旧蝴蝶结可删除、新蝴蝶结可绑定并随胸骨运动 | 已最小验证（R5：删 214 面 + 装课程蝴蝶结 + UpperChest 绑定） |
 | 5 | 短袜换过膝袜 | 袜与鞋是独立对象/可单独替换 | 未通过：袜与鞋是 `Body` 材质槽，不是独立对象 |
 | 6 | 乐福鞋换短靴 | 鞋是独立对象/可单独替换 | 未通过：同第 5 项；且当前鞋为乐福鞋 |
-| 7 | 修改后播放行走 | 角色有可播放的行走动画（≥12 帧，髋/膝/踝） | 未做：R2a 角色没有动画，只有骨骼与姿态测试 |
+| 7 | 修改后播放行走 | 角色有可播放的行走动画（≥12 帧，髋/膝/踝） | 已完成：`Walk_M2M_Female_CC0` 34 帧（Mesh2Motion CC0 重定向，20 关节），并有 12 帧手摆基线（第三轮替换） |
 | 8 | 撤销一次修改 | 修改可回退（.blend 版本/编辑历史/参数化步骤） | 部分：Blender 原生 undo + 另存版本可回退；无参数化步骤历史 |
 
 ## 4. 统一验收 JSON 模板字段（d）
@@ -132,7 +132,7 @@
 | 产出 | `build/round4/jk-girl-cc0.blend`（**18,313,432 B**）+ `jk-girl-cc0.glb`（13,355,712 B）+ `renders/jk-girl_*.png` + `renders/mtoon/jk-girl-mtoon_*.png` + `jk-girl-parts.blend` + `jk-girl-edited.blend` |
 | 组装 | `Base_Female`（脸+身体+制服）+ `Hair001`（双马尾+猫耳，16 根 `HairJoint` 骨）；头骨高差 −0.03432 m；删 394 个 `HairBack` 面；骨 83→99；重开验证通过（Armature/Body/Face/Hair001，99 骨） |
 | 拓扑 | 19,654 v / 26,794 f，**全三角（quad_ratio 0.0）**，非流形 0、退化 36（Hair001）、边界 11,576、孤立点 0 |
-| 自交（精确三角谓词，排除共享顶点邻接） | **24,560 对** = `normal_contact` 20 + `design_layering` 24,515 + `true_penetration` 25（Body 1,313=1,288+25【Body_SKIN 20+Tops 5】；Face 1,162=1,154+8；Hair 22,085=22,073+12）；旧探针 AABB 数 24,573 保留在 `self_intersection_pairs_bvh_overlap` |
+| 自交（精确三角谓词，排除共享顶点邻接） | **24,560 对** = `near_contact_candidate` 20 + `inter_component_intersection` 24,515 + `intra_component_intersection` 25（Body 1,313=1,288+25【Body_SKIN 20+Tops 5】；Face 1,162=1,154+8；Hair 22,085=22,073+12）；旧探针 AABB 数 24,573 保留在 `self_intersection_pairs_bvh_overlap` |
 | 原生拆分 | `bpy.ops.mesh.separate(type='MATERIAL')` → `Part_Body`(4,648v/7,732f) / `Part_Tops`(1,425/2,066) / `Part_Skirt`(742/700) / `Part_Shoes`(542/540) / `Part_Tie`(215/214)；11/11 校验（顶点/面/权重和 7,572.0/条目 18,493/UV 和 33,376.8892 守恒；UV、99 顶点组、单材质槽、ARMATURE 修改器保留）；无 Body Mask，服装下为完整 44 壳人体（5,096 上衣覆盖区面 + 1,090 腿部面） |
 | MToon + EEVEE | 23 个 MToon 材质组 + 6 个 Outline 修改器；5 视角 71.1 s（480×720×4 + 600×600 face）；橙瞳/高光/发丝高光正确；软件 GL 1–2 px 采样斑点用 3×3 中值滤波抑制 |
 | 创作任务 | 刘海 −15%（`Bangs_Shorten_15pct`，20 前刘海壳/1,373 顶点/最大 35.28 mm）；裙 +5 cm（`Hem_Lengthen_50mm`，163 顶点/50.0 mm，下摆 0.7215→0.6715 m）；不对称蝴蝶结 `Part_Bow_Asym`；`Walk_12f` 12 帧/24fps（10 骨，key 1/4/7/10/13）；逐帧穿模：Body–Skirt 72、Body–Tops 335、Body–Shoes 132–134、Skirt–Tops 150–154、Skirt–Shoes 0、Bow–Tops 88 |
@@ -171,6 +171,17 @@
 - **生态筛选**：MPFB 2.0.18 做写实人体/四边面基准（5.35 s）；Character Factory（Apache-2.0）需 36.4 GB 权重 + NVIDIA 12–24 GB；HairDeck（Apache-2.0）需 CUDA/MPS；HairMesh（GPL-3.0+）适合作人工修刘海；M3 CharacterStudio / GarmentCode 仅作后续参考。当前默认仍是模板编辑，不建新编辑器。
 - 详表、来源与复现：见 [VRM-TEMPLATE-ECOSYSTEM.md](VRM-TEMPLATE-ECOSYSTEM.md)。
 
+### 5.5 第三轮：统一角色、P0 知识迁移与成熟动画（2026-12-23，`build/round5/`）
+
+- **语义修正**：`run_r2a_vrm.py` 自交分类改为客观命名 `near_contact_candidate` / `inter_component_intersection` / `intra_component_intersection`，不再由跨壳/同壳推断“合理设计层叠/真实穿透”；精确读数保持 24,560（20 / 24,515 / 25），深度代理不变；重跑后 `r2a-cc0-jk-girl.json` 已更新。
+- **统一角色**：`merge_r2a_unified.py` 把 V02 短靴（各 1,480 v/1,442 f、3 材质、最大 3 影响、无未加权）旋转 180° 并入 R2a，乐福鞋进排除集合；`jk-girl-unified.blend` 15,234,034 B（加发束/过膝袜后 18,071,308 B），重开 9 可见网格 + 99 骨 Armature，`J_Bip_L_Foot` 25° 靴位移 60.23 mm。
+- **靴迁移**：`boot-sole` 课程产物直接叠加 796/93/97 对皮肤交面（Upper/Sole/Heel），单侧缩放扫描后最少 133 对 → **负结果未采用**；交付靴沿用 V02。（V02 本身基于课程 foot-last 截面/环连接原语，48 帧 0 穿模。）
+- **过膝袜**：课程 `sock-loop` 为镜像 0.4 m 脚筒（224 v/209 f），不适配大腿；E6 自研单只 16,576 三角、精确验证 36–55 s/姿态、低面数失败；采用 V01 纹理遮罩模板延展 z 0.435–0.665 m（532 目标面、248,066 texel、3.318 s、0 共享 UV texel、alpha/遮罩外不变）→ 视觉过膝、无独立袜几何。
+- **发束**：`Hair_Strand_L` 42 v/38 f，7 站×6 边椭圆截面、Head 100% 权重，新增独立网格（非参数修改）。
+- **动画**：Mesh2Motion CC0 `Walk_Female`（`mesh2motion-assets` LICENSE=CC0 1.0，0–33 帧/24 fps/147 骨控制架/T-pose）→ 34 帧、20 关节 world rest-delta 重定向（0.476 s，髋平移峰值 82.95 mm）；Mixamo 需账号登录未用，VRMA Add-on 支持导入/导出但本轮未取到 VRMA 文件。
+- **VRM 往返**：导出 17,445,332 B（operator FINISHED，含一条 exporter 材质日志异常），新进程重导入 11.22 s：99 骨、9 网格、unweighted=0、Face 57 形态键（含 Basis）、23 材质、24 图像；靴无 UV。
+- **渲染**：`build/round5/renders/final/unified_{front,right,back,left,face,boots}.png` 与 `walk_m2m_f{01,06,12,18,24,30}_right.png`（MToon + EEVEE，PIL 3×3 中值滤波）；记录 `r2a-final-render.json`。
+
 ## 6. 实验报告结构（e）
 
 以后每跑一条 R 路线（或 R 的下一阶段），报告一律按下面 8 节写，文件名 `docs/R-<路线>-<主题>.md` 并登记 `docs/index.d/evidence.md`：
@@ -206,7 +217,7 @@
 5. **连续两轮核心任务做不了**：第 3.2 节核心验收任务里超过一半连续两轮无法完成，且没有可行改进路径。
 6. **环境不满足不等于淘汰**：本机没有 GPU / 不是 Windows 只是「当前环境做不了」，改记为 deferred_env，等有对应环境再评估（R2b 即此例）。
 
-**本轮判断**：R2a 实测通过（P0 已交付）；R2b 记 deferred_env（等 Windows/macOS）；R3 永久淘汰（许可证）；R1 待用户确认 EULA；R4/R4a/R5 继续作为 P1 互补路线（R4 已测，R4a 待核资产许可，R5 最小验证已做）。
+**本轮判断**：R2a 成为角色创作主线（第三轮已收口统一角色 + 成熟动画 + VRM 往返）；R2b 记 deferred_env（等 Windows/macOS）；R3 永久淘汰（许可证）；R1 待用户确认 EULA；E 系列退为按需调用的几何研究线（E6 仅作袜方案对照基线）；R5 参数化 bow 已验证，boot-sole 课程靴迁移负结果待后续。
 
 ## 8. 治理上限
 
@@ -220,7 +231,7 @@
 - **R1**：是否接受 Epic Unreal Engine EULA 并允许下载 ~83 MB 角色数据；是否愿意为浏览器+MCP 配一次桌面 Chrome 自动化。
 - **R2b**：是否有 Windows/macOS 桌面可用；是否要把 R2b 排到那台机器上跑 VRoid 原生制作 + lochara。降级子路线（只跑 lochara build/check/export + VRM 编辑）已由上游实跑，见 [R2-VROID-CC0-EDITABILITY.md](R2-VROID-CC0-EDITABILITY.md)。
 - **R4a**：MPFB 社区 asset pack 的清单/许可/体积待核，是否值得投入。
-- **R2a 缺口**：是否要（a）按材质槽把 `Body` 拆成人体/上衣/裙/袜/鞋独立对象并重新绑定；（b）找/做短靴替换乐福鞋；（c）做行走动画。
+- **R2a 缺口（第三轮后）**：已完成材质槽拆分、V02 短靴并入、成熟走路重定向与 VRM 往返；(a) 独立袜网格（当前为纹理遮罩过膝袜）；(b) `boot-sole` 课程靴 0 穿模适配；(c) 面部/手指/裙发物理动画层；(d) V02 靴无 UV 与 Principled 材质。
 
 ## 10. 复现方式
 
@@ -288,6 +299,35 @@ python3 workbench/r-experiments/run_vroid_cc0_probe.py \
   --vrm /home/user/sockboots-data/r-screen/repos/lochara/vendor/vroid/avatarsample_e/AvatarSample_E.vrm \
   --workdir build/round3/r2-vroid-cc0 --out build/round3/r2-vroid-cc0/r2-vroid-cc0.json \
   --evidence-dir docs/media/evidence/r2-vroid
+
+# 5c) 第三轮：统一角色（需先有 V01/V02 原生 .blend；V02 复现见 R2A-VRM-IMPORT.md §11）
+/home/user/bin/blender -b -t 2 --factory-startup --python-exit-code 1 \
+  -P workbench/r-experiments/probe_vroid_reversible_outfit.py -- \
+  --source /home/user/sockboots-data/r-screen/vrm/base_female/Base_Female.vrm \
+  --blend build/Character-V01.blend --report build/v01-report.json --preview-dir build/v01-preview
+/home/user/bin/blender -b -t 2 --factory-startup --python-exit-code 1 \
+  -P workbench/r-experiments/probe_vroid_short_boots.py -- \
+  --source build/Character-V01.blend --out build/Character-V02.blend \
+  --report build/v02-report.json --preview-dir build/v02-preview
+/home/user/bin/blender -b --factory-startup --python-exit-code 1 -P workbench/r-experiments/merge_r2a_unified.py -- \
+  --base build/round4/jk-girl-edited.blend --boots build/Character-V02.blend \
+  --out build/round5/jk-girl-unified.blend --report build/round5/r2a-unified.json
+/home/user/bin/blender -b build/round5/jk-girl-unified.blend --python-exit-code 1 -P workbench/r-experiments/r2a_r3_edits.py -- \
+  --out build/round5/jk-girl-unified.blend --report build/round5/r2a-r3-edits.json
+# CC0 Mesh2Motion walk（CC0-1.0；见 R2A-VRM-IMPORT.md §19）
+git clone --depth 1 --filter=blob:none --no-checkout https://github.com/Mesh2Motion/mesh2motion-assets.git build/round5/assets/m2m-assets
+cd build/round5/assets/m2m-assets && git checkout HEAD -- rigs/human/locomotion/animation-human-walk-female.blend && cd -
+/home/user/bin/blender -b build/round5/jk-girl-unified.blend --python-exit-code 1 \
+  -P workbench/r-experiments/retarget_m2m_walk.py -- \
+  --source build/round5/assets/m2m-assets/rigs/human/locomotion/animation-human-walk-female.blend \
+  --out build/round5/jk-girl-unified.blend --report build/round5/r2a-walk-retarget.json
+/home/user/bin/blender -b build/round5/jk-girl-unified.blend --python-exit-code 1 \
+  -P workbench/r-experiments/vrm_roundtrip_r2a.py -- \
+  --out-vrm build/round5/jk-girl-unified.vrm --report build/round5/r2a-vrm-roundtrip.json
+/home/user/bin/blender -b build/round5/jk-girl-unified.blend \
+  -P workbench/r-experiments/render_r2a_unified.py -- \
+  --out-dir build/round5/renders/final_raw --json build/round5/r2a-final-render.json
+# 宿主 3x3 中值滤波（PIL）→ build/round5/renders/final/
 
 # 6) 回归门禁
 python3 scripts/doc_contract.py --check

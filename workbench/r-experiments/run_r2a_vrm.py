@@ -151,11 +151,11 @@ def self_intersection_breakdown(obj):
       AABB overlap), so touching-but-disjoint and coplanar-disjoint face pairs
       are dropped.
     * Every exact pair is classified:
-        - ``normal_contact``     max vertex-to-other-triangle distance <= 0.5 mm
-        - ``design_layering``    triangles live in different edge-connected
+        - ``near_contact_candidate``     max vertex-to-other-triangle distance <= 0.5 mm
+        - ``inter_component_intersection``    triangles live in different edge-connected
                                  components (separate shells: clothes over
                                  body, eye layers, hair cards, nails)
-        - ``true_penetration``   triangles live in the SAME connected component
+        - ``intra_component_intersection``   triangles live in the SAME connected component
                                  (a continuous surface folds through itself)
     """
     from collections import Counter
@@ -215,15 +215,15 @@ def self_intersection_breakdown(obj):
         d = _tri_depth_m(va, vb)
         depths.append(d)
         if d <= CONTACT_EPS_M:
-            cat = "normal_contact"
+            cat = "near_contact_candidate"
         elif fcomp[a] == fcomp[b]:
-            cat = "true_penetration"
+            cat = "intra_component_intersection"
         else:
-            cat = "design_layering"
+            cat = "inter_component_intersection"
         cats[cat] += 1
         ma, mb = fmat[a], fmat[b]
         by[tuple(sorted((mats[ma], mats[mb])))] += 1
-        if cat == "true_penetration":
+        if cat == "intra_component_intersection":
             true_by[tuple(sorted((mats[ma], mats[mb])))] += 1
 
     total = sum(cats.values())
@@ -241,15 +241,15 @@ def self_intersection_breakdown(obj):
     return {
         "pairs": total,
         "categories": {
-            "normal_contact": cats.get("normal_contact", 0),
-            "design_layering": cats.get("design_layering", 0),
-            "true_penetration": cats.get("true_penetration", 0),
+            "near_contact_candidate": cats.get("near_contact_candidate", 0),
+            "inter_component_intersection": cats.get("inter_component_intersection", 0),
+            "intra_component_intersection": cats.get("intra_component_intersection", 0),
         },
         "caliber": {
             "predicate": "engine.geometry_math.triangles_intersect on BVH candidates",
             "adjacency_excluded": "shared vertex (includes shared edge)",
             "contact_eps_mm": CONTACT_EPS_M * 1000,
-            "classification": "normal_contact: depth<=eps; design_layering: different edge-connected component; true_penetration: same component",
+            "classification": "near_contact_candidate: depth<=eps; inter_component_intersection: different edge-connected component; intra_component_intersection: same component",
             "depth_metric": "max vertex-to-other-triangle distance (closest point on triangle)",
         },
         "raw_bvh_overlap_pairs": len(raw) // 2,
@@ -259,7 +259,7 @@ def self_intersection_breakdown(obj):
         "components": n_comp,
         "depth_stats": depth_stats,
         "by_slot_pair": [{"materials": list(k), "pairs": v} for k, v in by.most_common(12)],
-        "true_penetration_by_slot_pair": [{"materials": list(k), "pairs": v} for k, v in true_by.most_common(12)],
+        "intra_component_by_slot_pair": [{"materials": list(k), "pairs": v} for k, v in true_by.most_common(12)],
     }
 
 
@@ -493,7 +493,7 @@ def main():
             agg[k] += b[k]
         agg["eval_tris"] += e["tris"]
         agg["self_intersection_pairs"] += e["self_intersection_pairs"]
-    cat_tot = {"normal_contact": 0, "design_layering": 0, "true_penetration": 0}
+    cat_tot = {"near_contact_candidate": 0, "inter_component_intersection": 0, "intra_component_intersection": 0}
     for name in MESHES_ORDER:
         for k in cat_tot:
             cat_tot[k] += breakdown[name]["categories"][k]
@@ -555,8 +555,8 @@ def main():
                 "total_exact_pairs": agg["self_intersection_pairs"],
                 "categories": cat_tot,
                 "caliber": "exact tri-tri predicate (engine.geometry_math.triangles_intersect), shared-vertex adjacency excluded; "
-                           "normal_contact depth<=0.5mm; design_layering = different connected component; "
-                           "true_penetration = same connected component",
+                           "near_contact_candidate depth<=0.5mm; inter_component_intersection = different connected component; "
+                           "intra_component_intersection = same connected component",
             },
             "per_mesh": {n: {"base": topo[n]["base"], "evaluated": topo[n]["evaluated"],
                              "materials": topo[n]["materials"]} for n in MESHES_ORDER},
@@ -565,7 +565,7 @@ def main():
             "scope_note": "Body + Face + Hair001 combined; self-intersection is per-object exact triangle-triangle pairs summed "
                           "(no cross-object pairs, shared-vertex adjacency excluded). Reported self_intersection_pairs counts "
                           "exact pairs; old BVH AABB-overlap sums are kept per mesh as self_intersection_pairs_bvh_overlap. "
-                          "Each exact pair is classified normal_contact / design_layering / true_penetration in per-mesh breakdown.",
+                          "Each exact pair is classified near_contact_candidate / inter_component_intersection / intra_component_intersection in per-mesh breakdown.",
         },
         "uv": {
             "uv_layer": "UVMap",
