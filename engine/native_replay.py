@@ -7,6 +7,19 @@ from pprint import pformat
 import re
 
 SOURCES = ("scene.py", "mesh_ops.py", "snapshot_rows.py", "geometry_math.py", "assembly_contract.py", "export.py")
+def expected_input_hashes(course: Path):
+    """Current full source contract, shared by replay receipt consumers.
+
+    Missing/changed dependencies invalidate a previously exported replay.
+    Keep this derived from SOURCES so new engine dependencies cannot silently
+    invalidate every consumer's separate hard-coded list.
+    """
+    engine = Path(__file__).resolve().parent
+    hashes = {name: hashlib.sha256((engine/name).read_bytes()).hexdigest() for name in SOURCES}
+    hashes[course.name] = hashlib.sha256(course.read_bytes()).hexdigest()
+    return hashes
+
+
 RUNTIME = '''
 def main():
     import argparse

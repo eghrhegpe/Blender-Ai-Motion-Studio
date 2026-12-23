@@ -31,9 +31,9 @@ def main():
     if json.loads((a.reference.parent/"report.json").read_text())["reference_sha256"]!=ref_sha:
         p.error("reference receipt mismatch")
     receipt=json.loads((a.baseline.parent/"replay.json").read_text())
-    sources={name:HERE.parents[2]/"engine"/name for name in ("scene.py","mesh_ops.py","snapshot_rows.py","export.py")}
-    sources["skirt.json"]=HERE.parent/"skirt.json"
-    if receipt.get("course")!="skirt" or receipt.get("blender")!=bpy.app.version_string or receipt.get("inputs_sha256")!={k:sha(v) for k,v in sources.items()}:
+    from engine.native_replay import expected_input_hashes
+    expected=expected_input_hashes(HERE.parent/"skirt.json")
+    if receipt.get("course")!="skirt" or receipt.get("blender")!=bpy.app.version_string or receipt.get("inputs_sha256")!=expected:
         p.error("baseline replay receipt mismatch")
     a.out.mkdir(parents=True,exist_ok=False)
     report={"schema":1,"reference_sha256":ref_sha,"baseline_sha256":baseline_sha,

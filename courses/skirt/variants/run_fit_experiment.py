@@ -32,11 +32,8 @@ def main():
     # Verify it against the current checkout before accepting a baseline.
     receipt = json.loads((source.parent / "replay.json").read_text(encoding="utf-8"))
     repo = HERE.parents[2]
-    inputs = {name: repo / "engine" / name for name in
-              ("scene.py", "mesh_ops.py", "snapshot_rows.py", "export.py")}
-    inputs["skirt.json"] = HERE.parent / "skirt.json"
-    expected = {name: hashlib.sha256(path.read_bytes()).hexdigest()
-                for name, path in inputs.items()}
+    from engine.native_replay import expected_input_hashes
+    expected = expected_input_hashes(HERE.parent / "skirt.json")
     if (receipt.get("schema") != 1 or receipt.get("course") != "skirt"
             or receipt.get("steps") != 85 or receipt.get("inputs_sha256") != expected
             or receipt.get("blender") != bpy.app.version_string):

@@ -21,16 +21,17 @@ from fit_pose_probe import _surface
 CONTROL="calf_girth"
 
 
-def linked_key(obj, rig, target):
-    obj.shape_key_add(name="Basis")
-    key=obj.shape_key_add(name="Calf +8%")
+def linked_key(obj, rig, target, *, control=CONTROL, label="Calf +8%"):
+    if obj.data.shape_keys is None:
+        obj.shape_key_add(name="Basis")
+    key=obj.shape_key_add(name=label)
     key.data.foreach_set("co",np.asarray(target,dtype=np.float32).ravel())
     driver=key.driver_add("value").driver
     driver.type="AVERAGE"
     var=driver.variables.new()
     var.name="amount"; var.type="SINGLE_PROP"
     var.targets[0].id=rig
-    var.targets[0].data_path=f'["{CONTROL}"]'
+    var.targets[0].data_path=f'["{control}"]'
     return key
 
 

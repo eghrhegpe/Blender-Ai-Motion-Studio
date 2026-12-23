@@ -95,9 +95,9 @@ def main():
         p.error("expected neutral, same-side-tested tube with opposite-side control")
     replay=json.loads((a.baseline.parent/"replay.json").read_text())
     root=HERE.parents[1]
-    sources={name:root/"engine"/name for name in ("scene.py","mesh_ops.py","snapshot_rows.py","export.py")}
-    sources["skirt.json"]=root/"courses/skirt/skirt.json"
-    if replay.get("course")!="skirt" or replay.get("blender")!=bpy.app.version_string or replay.get("inputs_sha256")!={k:sha(v) for k,v in sources.items()}:
+    from engine.native_replay import expected_input_hashes
+    expected=expected_input_hashes(root/"courses/skirt/skirt.json")
+    if replay.get("course")!="skirt" or replay.get("blender")!=bpy.app.version_string or replay.get("inputs_sha256")!=expected:
         p.error("skirt replay receipt mismatch")
     a.out.mkdir(parents=True,exist_ok=False)
     with np.load(a.reference,allow_pickle=False) as ref, np.load(a.tube_dir/"body.npz",allow_pickle=False) as tube_body, np.load(a.tube_dir/"sock.npz",allow_pickle=False) as tube:

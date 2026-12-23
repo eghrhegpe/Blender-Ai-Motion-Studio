@@ -131,10 +131,10 @@ def experiment(a):
         raise ValueError("reference receipt mismatch")
     replay=json.loads((a.baseline.parent/"replay.json").read_text())
     here=Path(__file__).resolve().parent
-    srcs={n:here.parents[2]/"engine"/n for n in ("scene.py","mesh_ops.py","snapshot_rows.py","export.py")}
-    srcs["skirt.json"]=here.parent/"skirt.json"
+    from engine.native_replay import expected_input_hashes
+    expected=expected_input_hashes(here.parent/"skirt.json")
     if (replay.get("course")!="skirt" or replay.get("blender")!=bpy.app.version_string
-            or replay.get("inputs_sha256")!={k:sha(v) for k,v in srcs.items()}):
+            or replay.get("inputs_sha256")!=expected):
         raise ValueError("baseline replay receipt mismatch")
     names, parents, labels = (data[k].tolist() for k in ("bone_labels","bone_parents","pose_labels"))
     faces = data["faces"].tolist()

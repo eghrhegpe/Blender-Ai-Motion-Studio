@@ -70,11 +70,11 @@ def main():
         p.error("reference hash mismatch")
     baseline_receipt=json.loads((args.baseline.parent/"replay.json").read_text())
     root=HERE.parents[2]
-    inputs={name:root/"engine"/name for name in ("scene.py","mesh_ops.py","snapshot_rows.py","export.py")}
-    inputs["skirt.json"]=HERE.parent/"skirt.json"
+    from engine.native_replay import expected_input_hashes
+    expected=expected_input_hashes(HERE.parent/"skirt.json")
     if (baseline_receipt.get("course")!="skirt" or baseline_receipt.get("steps")!=85
             or baseline_receipt.get("blender")!=bpy.app.version_string
-            or baseline_receipt.get("inputs_sha256")!={n:sha(q) for n,q in inputs.items()}):
+            or baseline_receipt.get("inputs_sha256")!=expected):
         p.error("baseline replay source receipt mismatch")
     args.out.mkdir(parents=True)
     data=np.load(args.reference,allow_pickle=False)

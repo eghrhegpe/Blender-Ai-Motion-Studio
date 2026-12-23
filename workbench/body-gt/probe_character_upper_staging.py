@@ -69,9 +69,9 @@ def identity(ob):
 
 def check_receipt(path,course):
     receipt=json.loads((path.parent/"replay.json").read_text())
-    sources={name:ROOT/"engine"/name for name in ("scene.py","mesh_ops.py","snapshot_rows.py","export.py")}
-    sources[course+".json"]=ROOT/"courses"/course/(course+".json")
-    if receipt.get("course")!=course or receipt.get("blender")!=bpy.app.version_string or receipt.get("inputs_sha256")!={k:sha(v) for k,v in sources.items()}:
+    from engine.native_replay import expected_input_hashes
+    expected=expected_input_hashes(ROOT/"courses"/course/(course+".json"))
+    if receipt.get("course")!=course or receipt.get("blender")!=bpy.app.version_string or receipt.get("inputs_sha256")!=expected:
         raise ValueError(("replay receipt mismatch",course))
 
 

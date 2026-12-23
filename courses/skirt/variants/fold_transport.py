@@ -103,10 +103,15 @@ def sector_masks(grid):
     return np.asarray(masks)
 
 
-def local_detail_error(rest, deformed, grid):
-    """Frame-invariant error against original high-pass detail, millimetres."""
+def ring_detail_errors(rest, deformed, grid):
+    """Frame-invariant high-pass detail error by original ring, millimetres."""
     r,p=np.asarray(rest)[grid],np.asarray(deformed)[grid]
     er,ep=_smooth(r),_smooth(p)
     a=np.einsum('...ji,...j->...i',_frames(er),r-er)
     b=np.einsum('...ji,...j->...i',_frames(ep),p-ep)
-    return float(np.sqrt(np.mean(np.sum((a[-1]-b[-1])**2,axis=-1)))*1000)
+    return np.sqrt(np.mean(np.sum((a-b)**2,axis=-1),axis=1))*1000
+
+
+def local_detail_error(rest, deformed, grid):
+    """Original hem-only detail error; keep its measurement contract."""
+    return float(ring_detail_errors(rest,deformed,grid)[-1])
