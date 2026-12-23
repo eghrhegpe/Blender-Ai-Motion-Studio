@@ -49,7 +49,7 @@
 
 MPFB 三预设视觉对照（Clay 无贴图，仅用于看形态）：
 
-![MPFB 三套脸型预设对照：Before / Oval / SharpV / RoundYouth，正面 / 3/4 / 侧面](media/evidence/face-shaping/mpfb-face-targets-presets.png)
+（MPFB 三套脸型预设对照 Before / Oval / SharpV / RoundYouth 的 PNG 未纳入仓库，数值见 `media/evidence/face-shaping/face-shaping.json`。）
 
 ## 2. F2：在 CC0 VRM 模板上制作三种脸型形态键
 
@@ -93,7 +93,7 @@ MPFB 三预设视觉对照（Clay 无贴图，仅用于看形态）：
 
 VRM 三预设对照（正面 / 3/4 / 侧面，原材质与灯光）：
 
-![CC0 VRM 脸型预设对照：Before / Oval / SharpV / RoundYouth，正面 / 3/4 / 侧面](media/evidence/face-shaping/face-shaping-before-presets.png)
+（CC0 VRM 脸型预设对照 Before / Oval / SharpV / RoundYouth 的 PNG 未纳入仓库，数值见 `media/evidence/face-shaping/face-shaping.json`。）
 
 ## 3. F3 为什么不直接做跨拓扑迁移
 
