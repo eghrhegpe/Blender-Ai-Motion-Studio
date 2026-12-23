@@ -122,3 +122,7 @@ for c in chair lamp desk; do mkdir -p $c && cp ../../courses/$c/$c.json $c/; \
 ```
 
 脚本位于 `build/scale-lab/`（`build/` 被 `.gitignore` 忽略，属于一次性实验目录；需要长期保留时再移到 `workbench/`）。
+
+## 7. 下一步：把椅子放进房间
+
+单件尺度成立之后，五个课程资产已经能在原生 Append 下装配成书房角（桌 1.60×0.76×0.76 + 书房椅 + 书架 + 台灯 + 理线夹，膝空间 0.24、膝深 0.45、靠背↔桌沿 0.03）——见 [STUDY-CORNER.md](STUDY-CORNER.md) 与 [四视角证据](media/evidence/furniture/study-corner.webp)。装配过程未新增任何引擎命令，也未改动课程 DSL。
