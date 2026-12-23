@@ -307,3 +307,56 @@ python workbench/body-gt/probe_anny_local_targets.py --source /path/to/anny --ou
 python tests/test_body_anthropometry.py
 python tests/test_local_proportion_fields.py
 ```
+
+## M3：原生局部量体控制的可达范围（2026-12-23）
+
+Anny 0.6.2，makehuman rig、anny（三角）拓扑、LBS，固定 M1 phenotype。
+四个局部参数明确限制在 [-1,1]，正反方向分别实际评估，优化器只观察原生
+腰路径、肩关节中心跨度、双侧平均上下臂关节距离和原生身高（单位 m）。
+这些不是临床量体定义：特别是肩关节距离不等于体表肩宽，
+native waist path 不等于水平截面；基线 75.200cm vs 72.503cm。
+
+| 单控制端点 | -1 实际变化 | +1 实际变化 |
+|---|---:|---:|
+| 腰路径 | -98.07mm | +102.04mm |
+| 肩关节跨度 | -26.80mm | +49.80mm |
+| 上臂关节距离 | -48.40mm | +69.62mm |
+| 前臂关节距离 | -44.63mm | +64.50mm |
+
+尽管 M2 观察到目标位移共享顶点，M3 的四个读取量相当解耦：
+肩 -1 造成上臂距离约 -0.07mm，其他非目标读数在本轮精度下基本不变。
+不能据此声称所有表面几何或其他 phenotype 也解耦。
+
+固定臂长/身高的腰肩缩小目标：
+
+| 请求 | 实际腰路径 | 实际肩关节跨度 | 最大目标残差 |
+|---|---:|---:|---:|
+| 基线 | 75.20cm | 34.36cm | -- |
+| -5% | 71.44cm | 32.64cm | <0.001mm |
+| -10% | 67.68cm | 31.68cm | 7.56mm |
+| -20% | 65.39cm | 31.68cm | 52.33mm |
+
+后两项失败：减小肩宽先耗尽 -1，20% 腰也触及 -1；
+不允许通过越界外推报告成功。独立混合目标腰/肩 -5%、上臂 +7%、
+前臂 -5% 得到 71.44/32.64/28.99/22.61cm，身高保持 173.36cm；
+五个目标最大残差约 0.000027mm。该结果的 163 骨以 Blender 4.3.2
+原生 Armature/LBS 重建，rest、独立肘35°、膝40°、肩局部 X -60°
+及保存重开顶点最大偏差 0.000521mm。它证明源 LBS 复现，
+**不是**证明动态造型无穿插/符合美术标准，更不代表 VRoid 极端比例可达。
+
+![M3 同尺度真实投影及骨架见证](media/evidence/body-gt/m3-anny-local-fit.webp)
+
+完整端点矩阵、目标残差与原生重验见
+[M3 report](media/evidence/body-gt/m3-anny-local-fit.json)。
+下一步优先以多个 phenotype 及真实风格参考定义可达域，然后才判断是否需
+引入局部模板/约束，不在课程引擎中新增人体生成器。
+
+复现（Python 环境另装 Anny 0.6.2、CPU PyTorch、NumPy、SciPy、Matplotlib；
+可设置 ANNY_CACHE_DIR 到可写目录；首次模型缓存构建不计入求解）：
+
+```sh
+python workbench/body-gt/probe_anny_local_fit.py --out m3-out
+blender -b -P workbench/body-gt/check_measurement_binding.py -- --input m3-out/fit-bind.npz --out m3-out/bind
+python workbench/body-gt/render_anny_local_fit.py --results m3-out --out m3.webp
+python tests/test_anny_local_fit.py
+```

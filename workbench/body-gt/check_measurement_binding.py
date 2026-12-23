@@ -28,7 +28,9 @@ def main():
     err2=max(float(np.max(np.abs(np.array(rig.data.bones[n].matrix_local)-m))) for n,m in zip(names,rest))
     assert err2<5e-5
     rows={}
-    for key,target,expected in zip(("rest","left_elbow35_localX","left_knee40_localX"),data["fitted_pose_bone_poses"],data["fitted_pose_vertices"]):
+    labels=data["pose_labels"].tolist() if "pose_labels" in data else ["rest","left_elbow35_localX","left_knee40_localX"]
+    assert labels[0]=="rest" and len(set(labels))==len(labels)
+    for key,target,expected in zip(labels,data["fitted_pose_bone_poses"],data["fitted_pose_vertices"],strict=True):
         matrix_error=pose(rig,names,parent,rest,target);row=measured(body,expected);row["bone_matrix_max_abs_error"]=matrix_error
         row["source_pose_displacement_max_m"]=float(np.linalg.norm(expected-data["fitted_rest_vertices"],axis=1).max())
         if key!="rest":assert row["source_pose_displacement_max_m"]>.02
