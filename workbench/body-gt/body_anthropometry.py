@@ -49,6 +49,33 @@ def section_loops(segments, tolerance=1e-5):
         loops.append(np.asarray([nodes[i] for i in path]))
     return loops,invalid
 
+def _cross2(a,b):
+    return a[...,0]*b[...,1]-a[...,1]*b[...,0]
+
+def _center_on_boundary(loop,point,tol=1e-9):
+    q=np.roll(loop,-1,axis=0);d=q-loop;p=np.asarray(point)-loop
+    u=np.clip(np.sum(p*d,axis=1)/np.sum(d*d,axis=1),0,1)
+    return bool(np.any(np.linalg.norm(p-u[:,None]*d,axis=1)<=tol))
+
+def _simple_loop(loop,tol=1e-9):
+    n=len(loop);q=np.roll(loop,-1,axis=0);edge=q-loop
+    prev=np.roll(loop,1,axis=0)-loop
+    if np.any((np.abs(_cross2(prev,edge))<=tol*np.maximum(np.linalg.norm(prev,axis=1),np.linalg.norm(edge,axis=1))) & (np.sum(prev*edge,axis=1)>0)):
+        return False
+    lo=np.minimum(loop,q);hi=np.maximum(loop,q)
+    for i in range(n-2):
+        ids=np.arange(i+2,n-(i==0))
+        ids=ids[np.all(hi[ids]+tol>=lo[i],axis=1)&np.all(lo[ids]-tol<=hi[i],axis=1)]
+        if not len(ids):continue
+        a,b=loop[i],q[i];c,d=loop[ids],q[ids]
+        ab=b-a;cd=d-c
+        x,y=_cross2(ab,c-a),_cross2(ab,d-a)
+        z,w=_cross2(cd,a-c),_cross2(cd,b-c)
+        t=tol*np.linalg.norm(ab);s=tol*np.linalg.norm(cd,axis=1)
+        if np.any(~(((x>t)&(y>t))|((x<-t)&(y<-t))|((z>s)&(w>s))|((z<-s)&(w<-s)))):
+            return False
+    return True
+
 def contains(loop, point):
     p=np.asarray(point); q=np.roll(loop,-1,axis=0)
     cross=(loop[:,1]>p[1])!=(q[:,1]>p[1])
@@ -64,8 +91,12 @@ def measure_section(v,f,z,center):
         raise ValueError("expected finite indexed metre triangles and a 2D centre")
     # A plane exactly through mesh vertices can have ambiguous coplanar edges.
     # Displace at most a tenth of a micron and record the actual level.
-    while np.any(np.abs(v[:,2]-z)<1e-9):
-        z+=1e-7
+    original_z=z
+    for candidate in (z,z+1e-7,z-1e-7):
+        if not np.any(np.abs(v[:,2]-candidate)<1e-9):
+            z=candidate;break
+    else:
+        return {"status":"ambiguous_coplanar_plane","plane_z_m":float(original_z),"closed_loops":0,"invalid_components":0,"length_m":None}
     heights=v[f,2]
     crossing=f[(heights.min(axis=1)<z)&(heights.max(axis=1)>z)]
     segments=section_segments(v,crossing,z)
@@ -77,6 +108,10 @@ def measure_section(v,f,z,center):
     # establish the outer skin contour. Fail closed.
     if invalid:
         result["status"]="open_or_branched_section"
+    elif any(not _simple_loop(p) for p in loops):
+        result["status"]="self_intersecting_section"
+    elif any(_center_on_boundary(p,center) for p in loops):
+        result["status"]="center_on_boundary"
     if result["status"]=="ok":
         p=enclosed[0]
         result.update(length_m=float(np.linalg.norm(p-np.roll(p,1,axis=0),axis=1).sum()),

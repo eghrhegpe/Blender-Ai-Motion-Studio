@@ -1,0 +1,1277 @@
+{
+  "schema": "m2-vroid-proportions/v1",
+  "source_sha": "138498284b142dfea67b9e888fa49bb6c521082f0ba7ba8b5b8893a330127781",
+  "blender": "4.3.2",
+  "waist_scan": [
+    {
+      "n": 14,
+      "z": 1.069784626364708,
+      "girth": 0.49788728509583957
+    },
+    {
+      "n": 28,
+      "z": 1.0665512432654698,
+      "girth": 0.497546754315685
+    },
+    {
+      "n": 56,
+      "z": 1.0650227348912846,
+      "girth": 0.4975215179739404
+    }
+  ],
+  "refined_waist_z_m": 1.0643349061229013,
+  "fixed_waist_m": 0.49751533469852466,
+  "fixed_upper_torso_plane_m": 1.213131251335144,
+  "upper_torso_width_proxy_m": 0.23647402746483875,
+  "rigid_skin_point_counts": {
+    "L": 947,
+    "R": 947
+  },
+  "variants": {
+    "baseline": {
+      "waist_fraction": 0.0,
+      "shoulder_fraction": 0.0,
+      "rig_sync": true,
+      "waist_m": 0.49751533469852466,
+      "waist_error_mm": 0.0,
+      "upper_torso_width_proxy_m": 0.23647402746483875,
+      "shoulder_joint_span_m": 0.2173606380820277,
+      "arm_delta_mm": {
+        "L": 0.0,
+        "R": 0.0
+      },
+      "height_delta_mm": 0.0,
+      "max_rest_axis_delta": 0.0,
+      "poses": {
+        "rest": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 1.0,
+          "shoulder_region_edge_ratio_max": 1.0,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 391,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "T_down45": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 1.0,
+          "shoulder_region_edge_ratio_max": 1.0,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "T_down90": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 1.0,
+          "shoulder_region_edge_ratio_max": 1.0,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 702,
+          "skin_skirt_pairs": 184,
+          "skin_shirt_pairs": 826,
+          "skin_shirt_waist_pairs": 257
+        },
+        "down45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 1.0,
+          "shoulder_region_edge_ratio_max": 1.0,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 397,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "up45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 1.0,
+          "shoulder_region_edge_ratio_max": 1.0,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "up90_elbow60": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 1.0,
+          "shoulder_region_edge_ratio_max": 1.0,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 391,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 417,
+          "skin_shirt_waist_pairs": 48
+        }
+      }
+    },
+    "waist10": {
+      "waist_fraction": 0.1,
+      "shoulder_fraction": 0.0,
+      "rig_sync": true,
+      "waist_m": 0.447763914117679,
+      "waist_error_mm": 0.00011288900680916925,
+      "upper_torso_width_proxy_m": 0.23647402746483875,
+      "shoulder_joint_span_m": 0.2173606380820277,
+      "arm_delta_mm": {
+        "L": 0.0,
+        "R": 0.0
+      },
+      "height_delta_mm": 0.0,
+      "max_rest_axis_delta": 0.0,
+      "poses": {
+        "rest": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 0.9955736580740127,
+          "shoulder_region_edge_ratio_max": 1.0129886167478876,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 390,
+          "skin_skirt_pairs": 73,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "T_down45": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 0.9973878297126192,
+          "shoulder_region_edge_ratio_max": 1.0129886167478876,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "T_down90": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 0.9966865539883731,
+          "shoulder_region_edge_ratio_max": 1.0129886167478876,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 683,
+          "skin_skirt_pairs": 185,
+          "skin_shirt_pairs": 834,
+          "skin_shirt_waist_pairs": 265
+        },
+        "down45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 0.9973878297126192,
+          "shoulder_region_edge_ratio_max": 1.0129886167478876,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 397,
+          "skin_skirt_pairs": 73,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "up45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 0.9920815753699532,
+          "shoulder_region_edge_ratio_max": 1.014935899522291,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "up90_elbow60": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 0.9892469930272764,
+          "shoulder_region_edge_ratio_max": 1.0136879651264343,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 391,
+          "skin_skirt_pairs": 73,
+          "skin_shirt_pairs": 413,
+          "skin_shirt_waist_pairs": 48
+        }
+      }
+    },
+    "waist20": {
+      "waist_fraction": 0.2,
+      "shoulder_fraction": 0.0,
+      "rig_sync": true,
+      "waist_m": 0.3980125219945849,
+      "waist_error_mm": 0.0002542357651624805,
+      "upper_torso_width_proxy_m": 0.23647402746483875,
+      "shoulder_joint_span_m": 0.2173606380820277,
+      "arm_delta_mm": {
+        "L": 0.0,
+        "R": 0.0
+      },
+      "height_delta_mm": 0.0,
+      "max_rest_axis_delta": 0.0,
+      "poses": {
+        "rest": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 0.9934304618475122,
+          "shoulder_region_edge_ratio_max": 1.0267027508085165,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 392,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "T_down45": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 0.9954214060792417,
+          "shoulder_region_edge_ratio_max": 1.0267027508085165,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "T_down90": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 0.9939481024174532,
+          "shoulder_region_edge_ratio_max": 1.0267027508085165,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 666,
+          "skin_skirt_pairs": 184,
+          "skin_shirt_pairs": 842,
+          "skin_shirt_waist_pairs": 273
+        },
+        "down45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 0.9954214060792417,
+          "shoulder_region_edge_ratio_max": 1.0267027508085165,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 397,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "up45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 0.9864349838430476,
+          "shoulder_region_edge_ratio_max": 1.0313785982777368,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "up90_elbow60": {
+          "rigid_arm_p95_error_mm": 0.0,
+          "shoulder_region_edge_ratio_p95": 1.0,
+          "shoulder_region_edge_ratio_min": 0.9809494008912515,
+          "shoulder_region_edge_ratio_max": 1.0285762876683024,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 391,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 409,
+          "skin_shirt_waist_pairs": 48
+        }
+      }
+    },
+    "shoulder10": {
+      "waist_fraction": 0.0,
+      "shoulder_fraction": 0.1,
+      "rig_sync": true,
+      "waist_m": 0.49751533469852466,
+      "waist_error_mm": 0.0,
+      "upper_torso_width_proxy_m": 0.2228125871950632,
+      "shoulder_joint_span_m": 0.1956245675683025,
+      "arm_delta_mm": {
+        "L": 2.2258977327993534e-05,
+        "R": 2.225898343422017e-05
+      },
+      "height_delta_mm": 0.0,
+      "max_rest_axis_delta": 0.0,
+      "poses": {
+        "rest": {
+          "rigid_arm_p95_error_mm": 1.909006830386918e-05,
+          "shoulder_region_edge_ratio_p95": 1.0023998144746746,
+          "shoulder_region_edge_ratio_min": 0.841320196653967,
+          "shoulder_region_edge_ratio_max": 1.0214115187237947,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 395,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "T_down45": {
+          "rigid_arm_p95_error_mm": 0.00015574475977604203,
+          "shoulder_region_edge_ratio_p95": 1.007952674675816,
+          "shoulder_region_edge_ratio_min": 0.7799109660682544,
+          "shoulder_region_edge_ratio_max": 1.0257376931859077,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "T_down90": {
+          "rigid_arm_p95_error_mm": 0.00012593537526671184,
+          "shoulder_region_edge_ratio_p95": 1.016290266070042,
+          "shoulder_region_edge_ratio_min": 0.7711205442091683,
+          "shoulder_region_edge_ratio_max": 1.1887315839886923,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 696,
+          "skin_skirt_pairs": 168,
+          "skin_shirt_pairs": 875,
+          "skin_shirt_waist_pairs": 274
+        },
+        "down45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00019781291484867458,
+          "shoulder_region_edge_ratio_p95": 1.007952674675816,
+          "shoulder_region_edge_ratio_min": 0.7799109660682544,
+          "shoulder_region_edge_ratio_max": 1.0257376931859077,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 400,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "up45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00018493393158517968,
+          "shoulder_region_edge_ratio_p95": 1.005936716663953,
+          "shoulder_region_edge_ratio_min": 0.7674643057642417,
+          "shoulder_region_edge_ratio_max": 1.050305348043036,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "up90_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00015473234407832812,
+          "shoulder_region_edge_ratio_p95": 1.0080928705133663,
+          "shoulder_region_edge_ratio_min": 0.39727797393338793,
+          "shoulder_region_edge_ratio_max": 1.0611496175425355,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 4,
+          "skin_self_candidate_pairs": 441,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 493,
+          "skin_shirt_waist_pairs": 48
+        }
+      }
+    },
+    "shoulder20": {
+      "waist_fraction": 0.0,
+      "shoulder_fraction": 0.2,
+      "rig_sync": true,
+      "waist_m": 0.49751533469852466,
+      "waist_error_mm": 0.0,
+      "upper_torso_width_proxy_m": 0.2091511469252876,
+      "shoulder_joint_span_m": 0.17388851195573843,
+      "arm_delta_mm": {
+        "L": -2.2258977272482383e-05,
+        "R": -2.225898343422017e-05
+      },
+      "height_delta_mm": 0.0,
+      "max_rest_axis_delta": 0.0,
+      "poses": {
+        "rest": {
+          "rigid_arm_p95_error_mm": 2.1686821546202814e-05,
+          "shoulder_region_edge_ratio_p95": 1.0064736043341005,
+          "shoulder_region_edge_ratio_min": 0.6828861355057058,
+          "shoulder_region_edge_ratio_max": 1.050137967460249,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 399,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "T_down45": {
+          "rigid_arm_p95_error_mm": 0.00015720725059578666,
+          "shoulder_region_edge_ratio_p95": 1.0175058883508616,
+          "shoulder_region_edge_ratio_min": 0.5842614071781221,
+          "shoulder_region_edge_ratio_max": 1.0529350531856245,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 4
+        },
+        "T_down90": {
+          "rigid_arm_p95_error_mm": 0.0001442440689709963,
+          "shoulder_region_edge_ratio_p95": 1.0394738301468256,
+          "shoulder_region_edge_ratio_min": 0.606328916704014,
+          "shoulder_region_edge_ratio_max": 1.4013603804933157,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 12,
+          "skin_self_candidate_pairs": 695,
+          "skin_skirt_pairs": 164,
+          "skin_shirt_pairs": 778,
+          "skin_shirt_waist_pairs": 181
+        },
+        "down45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00016812743178519965,
+          "shoulder_region_edge_ratio_p95": 1.0175058883508616,
+          "shoulder_region_edge_ratio_min": 0.5842614071781221,
+          "shoulder_region_edge_ratio_max": 1.0529350531856245,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 4,
+          "skin_self_candidate_pairs": 397,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "up45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00016996634435154773,
+          "shoulder_region_edge_ratio_p95": 1.0124135620297599,
+          "shoulder_region_edge_ratio_min": 0.5354628563804293,
+          "shoulder_region_edge_ratio_max": 1.101795605788588,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 26
+        },
+        "up90_elbow60": {
+          "rigid_arm_p95_error_mm": 0.0002672682257878444,
+          "shoulder_region_edge_ratio_p95": 1.0177230681009632,
+          "shoulder_region_edge_ratio_min": 0.3179166000543334,
+          "shoulder_region_edge_ratio_max": 1.4304825610861336,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 36,
+          "skin_self_candidate_pairs": 478,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 589,
+          "skin_shirt_waist_pairs": 48
+        }
+      }
+    },
+    "combo10": {
+      "waist_fraction": 0.1,
+      "shoulder_fraction": 0.1,
+      "rig_sync": true,
+      "waist_m": 0.447763914117679,
+      "waist_error_mm": 0.00011288900680916925,
+      "upper_torso_width_proxy_m": 0.2228125871950632,
+      "shoulder_joint_span_m": 0.1956245675683025,
+      "arm_delta_mm": {
+        "L": 2.2258977327993534e-05,
+        "R": 2.225898343422017e-05
+      },
+      "height_delta_mm": 0.0,
+      "max_rest_axis_delta": 0.0,
+      "poses": {
+        "rest": {
+          "rigid_arm_p95_error_mm": 1.909006830386918e-05,
+          "shoulder_region_edge_ratio_p95": 1.0033568567675246,
+          "shoulder_region_edge_ratio_min": 0.841320196653967,
+          "shoulder_region_edge_ratio_max": 1.0214115187237947,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 394,
+          "skin_skirt_pairs": 73,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "T_down45": {
+          "rigid_arm_p95_error_mm": 0.00015574475977604203,
+          "shoulder_region_edge_ratio_p95": 1.0080365689301938,
+          "shoulder_region_edge_ratio_min": 0.7799109660682544,
+          "shoulder_region_edge_ratio_max": 1.0257376931859077,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "T_down90": {
+          "rigid_arm_p95_error_mm": 0.00012593537526671184,
+          "shoulder_region_edge_ratio_p95": 1.016290266070042,
+          "shoulder_region_edge_ratio_min": 0.7711205442091683,
+          "shoulder_region_edge_ratio_max": 1.1887315839886923,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 701,
+          "skin_skirt_pairs": 169,
+          "skin_shirt_pairs": 872,
+          "skin_shirt_waist_pairs": 271
+        },
+        "down45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00019781291484867458,
+          "shoulder_region_edge_ratio_p95": 1.0080365689301938,
+          "shoulder_region_edge_ratio_min": 0.7799109660682544,
+          "shoulder_region_edge_ratio_max": 1.0257376931859077,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 399,
+          "skin_skirt_pairs": 73,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "up45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00018493393158517968,
+          "shoulder_region_edge_ratio_p95": 1.0072028294159867,
+          "shoulder_region_edge_ratio_min": 0.7674643057642417,
+          "shoulder_region_edge_ratio_max": 1.050305348043036,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "up90_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00015473234407832812,
+          "shoulder_region_edge_ratio_p95": 1.00893380362337,
+          "shoulder_region_edge_ratio_min": 0.39727797393338793,
+          "shoulder_region_edge_ratio_max": 1.0611496175425355,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 4,
+          "skin_self_candidate_pairs": 440,
+          "skin_skirt_pairs": 73,
+          "skin_shirt_pairs": 493,
+          "skin_shirt_waist_pairs": 48
+        }
+      }
+    },
+    "combo20": {
+      "waist_fraction": 0.2,
+      "shoulder_fraction": 0.2,
+      "rig_sync": true,
+      "waist_m": 0.3980125219945849,
+      "waist_error_mm": 0.0002542357651624805,
+      "upper_torso_width_proxy_m": 0.2091511469252876,
+      "shoulder_joint_span_m": 0.17388851195573843,
+      "arm_delta_mm": {
+        "L": -2.2258977272482383e-05,
+        "R": -2.225898343422017e-05
+      },
+      "height_delta_mm": 0.0,
+      "max_rest_axis_delta": 0.0,
+      "poses": {
+        "rest": {
+          "rigid_arm_p95_error_mm": 2.1686821546202814e-05,
+          "shoulder_region_edge_ratio_p95": 1.007754438719929,
+          "shoulder_region_edge_ratio_min": 0.6828861355057058,
+          "shoulder_region_edge_ratio_max": 1.050137967460249,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 399,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "T_down45": {
+          "rigid_arm_p95_error_mm": 0.00015720725059578666,
+          "shoulder_region_edge_ratio_p95": 1.0180683354412061,
+          "shoulder_region_edge_ratio_min": 0.5842614071781221,
+          "shoulder_region_edge_ratio_max": 1.0529350531856245,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 4
+        },
+        "T_down90": {
+          "rigid_arm_p95_error_mm": 0.0001442440689709963,
+          "shoulder_region_edge_ratio_p95": 1.0394738301468256,
+          "shoulder_region_edge_ratio_min": 0.606328916704014,
+          "shoulder_region_edge_ratio_max": 1.4013603804933157,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 12,
+          "skin_self_candidate_pairs": 710,
+          "skin_skirt_pairs": 164,
+          "skin_shirt_pairs": 872,
+          "skin_shirt_waist_pairs": 275
+        },
+        "down45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00016812743178519965,
+          "shoulder_region_edge_ratio_p95": 1.0180683354412061,
+          "shoulder_region_edge_ratio_min": 0.5842614071781221,
+          "shoulder_region_edge_ratio_max": 1.0529350531856245,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 4,
+          "skin_self_candidate_pairs": 398,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "up45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00016996634435154773,
+          "shoulder_region_edge_ratio_p95": 1.014652288895657,
+          "shoulder_region_edge_ratio_min": 0.5354628563804293,
+          "shoulder_region_edge_ratio_max": 1.101795605788588,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 26
+        },
+        "up90_elbow60": {
+          "rigid_arm_p95_error_mm": 0.0002672682257878444,
+          "shoulder_region_edge_ratio_p95": 1.01847269022993,
+          "shoulder_region_edge_ratio_min": 0.3179166000543334,
+          "shoulder_region_edge_ratio_max": 1.4304825610861336,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 36,
+          "skin_self_candidate_pairs": 478,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 589,
+          "skin_shirt_waist_pairs": 48
+        }
+      }
+    },
+    "stale20": {
+      "waist_fraction": 0.0,
+      "shoulder_fraction": 0.2,
+      "rig_sync": false,
+      "waist_m": 0.49751533469852466,
+      "waist_error_mm": 0.0,
+      "upper_torso_width_proxy_m": 0.2091511469252876,
+      "shoulder_joint_span_m": 0.2173606380820277,
+      "arm_delta_mm": {
+        "L": 0.0,
+        "R": 0.0
+      },
+      "height_delta_mm": 0.0,
+      "max_rest_axis_delta": 0.0,
+      "poses": {
+        "rest": {
+          "rigid_arm_p95_error_mm": 2.1606683730385212e-05,
+          "shoulder_region_edge_ratio_p95": 1.0064736043341005,
+          "shoulder_region_edge_ratio_min": 0.6828861355057058,
+          "shoulder_region_edge_ratio_max": 1.050137967460249,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 398,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "T_down45": {
+          "rigid_arm_p95_error_mm": 16.63613828329908,
+          "shoulder_region_edge_ratio_p95": 1.0250811065163394,
+          "shoulder_region_edge_ratio_min": 0.6381512010379649,
+          "shoulder_region_edge_ratio_max": 1.5784699435734577,
+          "shoulder_edges_gt1_5": 2,
+          "shoulder_edges_lt0_66": 2
+        },
+        "T_down90": {
+          "rigid_arm_p95_error_mm": 30.73949365530204,
+          "shoulder_region_edge_ratio_p95": 1.0516365853530911,
+          "shoulder_region_edge_ratio_min": 0.5402922803334769,
+          "shoulder_region_edge_ratio_max": 2.704879708428731,
+          "shoulder_edges_gt1_5": 8,
+          "shoulder_edges_lt0_66": 20,
+          "skin_self_candidate_pairs": 702,
+          "skin_skirt_pairs": 178,
+          "skin_shirt_pairs": 832,
+          "skin_shirt_waist_pairs": 265
+        },
+        "down45_elbow60": {
+          "rigid_arm_p95_error_mm": 24.715180990577625,
+          "shoulder_region_edge_ratio_p95": 1.0272984493425625,
+          "shoulder_region_edge_ratio_min": 0.6381512010379649,
+          "shoulder_region_edge_ratio_max": 1.5784699435734577,
+          "shoulder_edges_gt1_5": 2,
+          "shoulder_edges_lt0_66": 2,
+          "skin_self_candidate_pairs": 398,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 331,
+          "skin_shirt_waist_pairs": 48
+        },
+        "up45_elbow60": {
+          "rigid_arm_p95_error_mm": 24.71515829197999,
+          "shoulder_region_edge_ratio_p95": 1.0178866329487346,
+          "shoulder_region_edge_ratio_min": 0.6350635995075371,
+          "shoulder_region_edge_ratio_max": 1.073531520717,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 6
+        },
+        "up90_elbow60": {
+          "rigid_arm_p95_error_mm": 30.73948576945274,
+          "shoulder_region_edge_ratio_p95": 1.0251841885140276,
+          "shoulder_region_edge_ratio_min": 0.31358887246655254,
+          "shoulder_region_edge_ratio_max": 1.8758702598256205,
+          "shoulder_edges_gt1_5": 4,
+          "shoulder_edges_lt0_66": 14,
+          "skin_self_candidate_pairs": 398,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 517,
+          "skin_shirt_waist_pairs": 48
+        }
+      }
+    },
+    "bone_only20": {
+      "waist_fraction": 0.0,
+      "shoulder_fraction": 0.2,
+      "rig_sync": true,
+      "waist_m": 0.49751533469852466,
+      "waist_error_mm": 0.0,
+      "upper_torso_width_proxy_m": 0.23647402746483875,
+      "shoulder_joint_span_m": 0.17388851195573843,
+      "arm_delta_mm": {
+        "L": -2.2258977272482383e-05,
+        "R": -2.225898343422017e-05
+      },
+      "height_delta_mm": 0.0,
+      "max_rest_axis_delta": 0.0,
+      "poses": {
+        "rest": {
+          "rigid_arm_p95_error_mm": 21.736063808202825,
+          "shoulder_region_edge_ratio_p95": 1.0000003091889043,
+          "shoulder_region_edge_ratio_min": 0.9999985526831009,
+          "shoulder_region_edge_ratio_max": 1.0000011470012828,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 396,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "T_down45": {
+          "rigid_arm_p95_error_mm": 21.73614709662476,
+          "shoulder_region_edge_ratio_p95": 1.06826097883363,
+          "shoulder_region_edge_ratio_min": 0.42833165338410906,
+          "shoulder_region_edge_ratio_max": 1.1717417060427506,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 8
+        },
+        "T_down90": {
+          "rigid_arm_p95_error_mm": 21.73620462417757,
+          "shoulder_region_edge_ratio_p95": 1.1748413323397768,
+          "shoulder_region_edge_ratio_min": 0.4770526175402179,
+          "shoulder_region_edge_ratio_max": 1.6742702368152744,
+          "shoulder_edges_gt1_5": 12,
+          "shoulder_edges_lt0_66": 10,
+          "skin_self_candidate_pairs": 690,
+          "skin_skirt_pairs": 170,
+          "skin_shirt_pairs": 788,
+          "skin_shirt_waist_pairs": 205
+        },
+        "down45_elbow60": {
+          "rigid_arm_p95_error_mm": 21.73614163606463,
+          "shoulder_region_edge_ratio_p95": 1.06826097883363,
+          "shoulder_region_edge_ratio_min": 0.42833165338410906,
+          "shoulder_region_edge_ratio_max": 1.1717417060427506,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 8,
+          "skin_self_candidate_pairs": 399,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 339,
+          "skin_shirt_waist_pairs": 48
+        },
+        "up45_elbow60": {
+          "rigid_arm_p95_error_mm": 21.736146372151914,
+          "shoulder_region_edge_ratio_p95": 1.0514902122759278,
+          "shoulder_region_edge_ratio_min": 0.8556640270141121,
+          "shoulder_region_edge_ratio_max": 1.1763903918142617,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "up90_elbow60": {
+          "rigid_arm_p95_error_mm": 21.736108057868577,
+          "shoulder_region_edge_ratio_p95": 1.1082497465066636,
+          "shoulder_region_edge_ratio_min": 0.491566629161372,
+          "shoulder_region_edge_ratio_max": 2.165791666581739,
+          "shoulder_edges_gt1_5": 8,
+          "shoulder_edges_lt0_66": 6,
+          "skin_self_candidate_pairs": 442,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 493,
+          "skin_shirt_waist_pairs": 48
+        }
+      }
+    },
+    "weight10": {
+      "waist_fraction": 0.0,
+      "shoulder_fraction": 0.1,
+      "rig_sync": true,
+      "waist_m": 0.49751533469852466,
+      "waist_error_mm": 0.0,
+      "upper_torso_width_proxy_m": 0.22722328890424673,
+      "shoulder_joint_span_m": 0.1956245675683025,
+      "arm_delta_mm": {
+        "L": 2.2258977327993534e-05,
+        "R": 2.225898343422017e-05
+      },
+      "height_delta_mm": 0.0,
+      "max_rest_axis_delta": 0.0,
+      "poses": {
+        "rest": {
+          "rigid_arm_p95_error_mm": 1.909006830386918e-05,
+          "shoulder_region_edge_ratio_p95": 1.0020179531337163,
+          "shoulder_region_edge_ratio_min": 0.8326792156606985,
+          "shoulder_region_edge_ratio_max": 1.0315518909733112,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 396,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "T_down45": {
+          "rigid_arm_p95_error_mm": 0.00015574475977604203,
+          "shoulder_region_edge_ratio_p95": 1.0054143420865869,
+          "shoulder_region_edge_ratio_min": 0.70598750649053,
+          "shoulder_region_edge_ratio_max": 1.030177884881159,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "T_down90": {
+          "rigid_arm_p95_error_mm": 0.00012593537526671184,
+          "shoulder_region_edge_ratio_p95": 1.0133314130282711,
+          "shoulder_region_edge_ratio_min": 0.7985481244096607,
+          "shoulder_region_edge_ratio_max": 1.3056219981166282,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 698,
+          "skin_skirt_pairs": 168,
+          "skin_shirt_pairs": 863,
+          "skin_shirt_waist_pairs": 276
+        },
+        "down45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00019781291484867458,
+          "shoulder_region_edge_ratio_p95": 1.0054143420865869,
+          "shoulder_region_edge_ratio_min": 0.70598750649053,
+          "shoulder_region_edge_ratio_max": 1.030177884881159,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 401,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "up45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00018493393158517968,
+          "shoulder_region_edge_ratio_p95": 1.0057523162553252,
+          "shoulder_region_edge_ratio_min": 0.7573425194018553,
+          "shoulder_region_edge_ratio_max": 1.0474623211727154,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "up90_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00015473234407832812,
+          "shoulder_region_edge_ratio_p95": 1.0085690201628594,
+          "shoulder_region_edge_ratio_min": 0.3789079832296148,
+          "shoulder_region_edge_ratio_max": 1.100072531245863,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 4,
+          "skin_self_candidate_pairs": 454,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 473,
+          "skin_shirt_waist_pairs": 48
+        }
+      }
+    },
+    "weight20": {
+      "waist_fraction": 0.0,
+      "shoulder_fraction": 0.2,
+      "rig_sync": true,
+      "waist_m": 0.49751533469852466,
+      "waist_error_mm": 0.0,
+      "upper_torso_width_proxy_m": 0.21847072977859294,
+      "shoulder_joint_span_m": 0.17388851195573843,
+      "arm_delta_mm": {
+        "L": -2.2258977272482383e-05,
+        "R": -2.225898343422017e-05
+      },
+      "height_delta_mm": 0.0,
+      "max_rest_axis_delta": 0.0,
+      "poses": {
+        "rest": {
+          "rigid_arm_p95_error_mm": 2.1686821546202814e-05,
+          "shoulder_region_edge_ratio_p95": 1.0046992670217385,
+          "shoulder_region_edge_ratio_min": 0.6892351803100295,
+          "shoulder_region_edge_ratio_max": 1.0656949645941263,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 397,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "T_down45": {
+          "rigid_arm_p95_error_mm": 0.00015720725059578666,
+          "shoulder_region_edge_ratio_p95": 1.0120831207511833,
+          "shoulder_region_edge_ratio_min": 0.6272597969699003,
+          "shoulder_region_edge_ratio_max": 1.250262383373679,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 6
+        },
+        "T_down90": {
+          "rigid_arm_p95_error_mm": 0.0001442440689709963,
+          "shoulder_region_edge_ratio_p95": 1.0316209213643528,
+          "shoulder_region_edge_ratio_min": 0.6298471650070631,
+          "shoulder_region_edge_ratio_max": 1.616547022462146,
+          "shoulder_edges_gt1_5": 4,
+          "shoulder_edges_lt0_66": 4,
+          "skin_self_candidate_pairs": 697,
+          "skin_skirt_pairs": 164,
+          "skin_shirt_pairs": 770,
+          "skin_shirt_waist_pairs": 181
+        },
+        "down45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00016812743178519965,
+          "shoulder_region_edge_ratio_p95": 1.0120831207511833,
+          "shoulder_region_edge_ratio_min": 0.6272597969699003,
+          "shoulder_region_edge_ratio_max": 1.250262383373679,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 6,
+          "skin_self_candidate_pairs": 407,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "up45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00016996634435154773,
+          "shoulder_region_edge_ratio_p95": 1.0121930293043182,
+          "shoulder_region_edge_ratio_min": 0.542919634253697,
+          "shoulder_region_edge_ratio_max": 1.0972268148914925,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 10
+        },
+        "up90_elbow60": {
+          "rigid_arm_p95_error_mm": 0.0002672682257878444,
+          "shoulder_region_edge_ratio_p95": 1.0176944684370683,
+          "shoulder_region_edge_ratio_min": 0.27375245932160164,
+          "shoulder_region_edge_ratio_max": 1.6875218653445736,
+          "shoulder_edges_gt1_5": 2,
+          "shoulder_edges_lt0_66": 30,
+          "skin_self_candidate_pairs": 473,
+          "skin_skirt_pairs": 72,
+          "skin_shirt_pairs": 541,
+          "skin_shirt_waist_pairs": 48
+        }
+      }
+    },
+    "combo10_ease": {
+      "waist_fraction": 0.1,
+      "shoulder_fraction": 0.1,
+      "rig_sync": true,
+      "waist_m": 0.447763914117679,
+      "waist_error_mm": 0.00011288900680916925,
+      "upper_torso_width_proxy_m": 0.2228125871950632,
+      "shoulder_joint_span_m": 0.1956245675683025,
+      "arm_delta_mm": {
+        "L": 2.2258977327993534e-05,
+        "R": 2.225898343422017e-05
+      },
+      "height_delta_mm": 0.0,
+      "max_rest_axis_delta": 0.0,
+      "poses": {
+        "rest": {
+          "rigid_arm_p95_error_mm": 1.909006830386918e-05,
+          "shoulder_region_edge_ratio_p95": 1.0033568567675246,
+          "shoulder_region_edge_ratio_min": 0.841320196653967,
+          "shoulder_region_edge_ratio_max": 1.0214115187237947,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 394,
+          "skin_skirt_pairs": 73,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "T_down45": {
+          "rigid_arm_p95_error_mm": 0.00015574475977604203,
+          "shoulder_region_edge_ratio_p95": 1.0080365689301938,
+          "shoulder_region_edge_ratio_min": 0.7799109660682544,
+          "shoulder_region_edge_ratio_max": 1.0257376931859077,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "T_down90": {
+          "rigid_arm_p95_error_mm": 0.00012593537526671184,
+          "shoulder_region_edge_ratio_p95": 1.016290266070042,
+          "shoulder_region_edge_ratio_min": 0.7711205442091683,
+          "shoulder_region_edge_ratio_max": 1.1887315839886923,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 701,
+          "skin_skirt_pairs": 169,
+          "skin_shirt_pairs": 872,
+          "skin_shirt_waist_pairs": 271
+        },
+        "down45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00019781291484867458,
+          "shoulder_region_edge_ratio_p95": 1.0080365689301938,
+          "shoulder_region_edge_ratio_min": 0.7799109660682544,
+          "shoulder_region_edge_ratio_max": 1.0257376931859077,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 399,
+          "skin_skirt_pairs": 73,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "up45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00018493393158517968,
+          "shoulder_region_edge_ratio_p95": 1.0072028294159867,
+          "shoulder_region_edge_ratio_min": 0.7674643057642417,
+          "shoulder_region_edge_ratio_max": 1.050305348043036,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "up90_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00015473234407832812,
+          "shoulder_region_edge_ratio_p95": 1.00893380362337,
+          "shoulder_region_edge_ratio_min": 0.39727797393338793,
+          "shoulder_region_edge_ratio_max": 1.0611496175425355,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 4,
+          "skin_self_candidate_pairs": 440,
+          "skin_skirt_pairs": 73,
+          "skin_shirt_pairs": 493,
+          "skin_shirt_waist_pairs": 48
+        }
+      }
+    },
+    "combo10_loose": {
+      "waist_fraction": 0.1,
+      "shoulder_fraction": 0.1,
+      "rig_sync": true,
+      "waist_m": 0.447763914117679,
+      "waist_error_mm": 0.00011288900680916925,
+      "upper_torso_width_proxy_m": 0.2228125871950632,
+      "shoulder_joint_span_m": 0.1956245675683025,
+      "arm_delta_mm": {
+        "L": 2.2258977327993534e-05,
+        "R": 2.225898343422017e-05
+      },
+      "height_delta_mm": 0.0,
+      "max_rest_axis_delta": 0.0,
+      "poses": {
+        "rest": {
+          "rigid_arm_p95_error_mm": 1.909006830386918e-05,
+          "shoulder_region_edge_ratio_p95": 1.0033568567675246,
+          "shoulder_region_edge_ratio_min": 0.841320196653967,
+          "shoulder_region_edge_ratio_max": 1.0214115187237947,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 394,
+          "skin_skirt_pairs": 73,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "T_down45": {
+          "rigid_arm_p95_error_mm": 0.00015574475977604203,
+          "shoulder_region_edge_ratio_p95": 1.0080365689301938,
+          "shoulder_region_edge_ratio_min": 0.7799109660682544,
+          "shoulder_region_edge_ratio_max": 1.0257376931859077,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "T_down90": {
+          "rigid_arm_p95_error_mm": 0.00012593537526671184,
+          "shoulder_region_edge_ratio_p95": 1.016290266070042,
+          "shoulder_region_edge_ratio_min": 0.7711205442091683,
+          "shoulder_region_edge_ratio_max": 1.1887315839886923,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 701,
+          "skin_skirt_pairs": 169,
+          "skin_shirt_pairs": 871,
+          "skin_shirt_waist_pairs": 270
+        },
+        "down45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00019781291484867458,
+          "shoulder_region_edge_ratio_p95": 1.0080365689301938,
+          "shoulder_region_edge_ratio_min": 0.7799109660682544,
+          "shoulder_region_edge_ratio_max": 1.0257376931859077,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 399,
+          "skin_skirt_pairs": 73,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "up45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00018493393158517968,
+          "shoulder_region_edge_ratio_p95": 1.0072028294159867,
+          "shoulder_region_edge_ratio_min": 0.7674643057642417,
+          "shoulder_region_edge_ratio_max": 1.050305348043036,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "up90_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00015473234407832812,
+          "shoulder_region_edge_ratio_p95": 1.00893380362337,
+          "shoulder_region_edge_ratio_min": 0.39727797393338793,
+          "shoulder_region_edge_ratio_max": 1.0611496175425355,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 4,
+          "skin_self_candidate_pairs": 440,
+          "skin_skirt_pairs": 73,
+          "skin_shirt_pairs": 493,
+          "skin_shirt_waist_pairs": 48
+        }
+      }
+    },
+    "combo10_cloth_fixed": {
+      "waist_fraction": 0.1,
+      "shoulder_fraction": 0.1,
+      "rig_sync": true,
+      "waist_m": 0.447763914117679,
+      "waist_error_mm": 0.00011288900680916925,
+      "upper_torso_width_proxy_m": 0.2228125871950632,
+      "shoulder_joint_span_m": 0.1956245675683025,
+      "arm_delta_mm": {
+        "L": 2.2258977327993534e-05,
+        "R": 2.225898343422017e-05
+      },
+      "height_delta_mm": 0.0,
+      "max_rest_axis_delta": 0.0,
+      "poses": {
+        "rest": {
+          "rigid_arm_p95_error_mm": 1.909006830386918e-05,
+          "shoulder_region_edge_ratio_p95": 1.0033568567675246,
+          "shoulder_region_edge_ratio_min": 0.841320196653967,
+          "shoulder_region_edge_ratio_max": 1.0214115187237947,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 394,
+          "skin_skirt_pairs": 73,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "T_down45": {
+          "rigid_arm_p95_error_mm": 0.00015574475977604203,
+          "shoulder_region_edge_ratio_p95": 1.0080365689301938,
+          "shoulder_region_edge_ratio_min": 0.7799109660682544,
+          "shoulder_region_edge_ratio_max": 1.0257376931859077,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "T_down90": {
+          "rigid_arm_p95_error_mm": 0.00012593537526671184,
+          "shoulder_region_edge_ratio_p95": 1.016290266070042,
+          "shoulder_region_edge_ratio_min": 0.7711205442091683,
+          "shoulder_region_edge_ratio_max": 1.1887315839886923,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 701,
+          "skin_skirt_pairs": 169,
+          "skin_shirt_pairs": 875,
+          "skin_shirt_waist_pairs": 274
+        },
+        "down45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00019781291484867458,
+          "shoulder_region_edge_ratio_p95": 1.0080365689301938,
+          "shoulder_region_edge_ratio_min": 0.7799109660682544,
+          "shoulder_region_edge_ratio_max": 1.0257376931859077,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0,
+          "skin_self_candidate_pairs": 399,
+          "skin_skirt_pairs": 73,
+          "skin_shirt_pairs": 335,
+          "skin_shirt_waist_pairs": 48
+        },
+        "up45_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00018493393158517968,
+          "shoulder_region_edge_ratio_p95": 1.0072028294159867,
+          "shoulder_region_edge_ratio_min": 0.7674643057642417,
+          "shoulder_region_edge_ratio_max": 1.050305348043036,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 0
+        },
+        "up90_elbow60": {
+          "rigid_arm_p95_error_mm": 0.00015473234407832812,
+          "shoulder_region_edge_ratio_p95": 1.00893380362337,
+          "shoulder_region_edge_ratio_min": 0.39727797393338793,
+          "shoulder_region_edge_ratio_max": 1.0611496175425355,
+          "shoulder_edges_gt1_5": 0,
+          "shoulder_edges_lt0_66": 4,
+          "skin_self_candidate_pairs": 440,
+          "skin_skirt_pairs": 73,
+          "skin_shirt_pairs": 493,
+          "skin_shirt_waist_pairs": 48
+        }
+      }
+    }
+  },
+  "waist_amplitudes": {
+    "0.0": 0.0,
+    "0.1": 0.10277423858642576,
+    "0.2": 0.2056039810180664
+  },
+  "stale_control_error_mm": 30.73949365530204,
+  "source_unchanged": true,
+  "reopen": {
+    "combo10": {
+      "skin_rest_max_m": 1.1920928955078125e-07,
+      "key_zero_waist_m": 0.49751533565335904,
+      "key_return_max_m": 0.0,
+      "scope": "rest geometry/waist key reopened; not production avatar"
+    },
+    "combo10_ease": {
+      "skin_rest_max_m": 1.1920928955078125e-07,
+      "key_zero_waist_m": 0.49751533565335904,
+      "key_return_max_m": 0.0,
+      "scope": "rest geometry/waist key reopened; not production avatar"
+    },
+    "combo10_loose": {
+      "skin_rest_max_m": 1.1920928955078125e-07,
+      "key_zero_waist_m": 0.49751533565335904,
+      "key_return_max_m": 0.0,
+      "scope": "rest geometry/waist key reopened; not production avatar"
+    },
+    "combo10_cloth_fixed": {
+      "skin_rest_max_m": 1.1920928955078125e-07,
+      "key_zero_waist_m": 0.49751533565335904,
+      "key_return_max_m": 0.0,
+      "scope": "rest geometry/waist key reopened; not production avatar"
+    }
+  },
+  "selected_trial": {
+    "name": "combo10_loose",
+    "blend_sha256": "7c3411622c8501e9ddac7f414a92232f305be414f0830cf82d88dd090687b9ac",
+    "note": "waist key is editable; shoulder is baked native rig/mesh trial; extreme up90 compression still present"
+  },
+  "upstream_target_probe": {
+    "source_commit": "8f35dc2df1c4062fd2fae86734f9705de50c0c2b",
+    "asset_hashes": {
+      "src/anny/data/mpfb2/3dobjs/base.obj": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+      "src/anny/anthropometry.py": "e529e0e9961444dd7b1a31569e3e70c0f2ded02b6a5423ef0641eb779456d3f3",
+      "src/anny/data/mpfb2/targets/torso/measure-waist-circ-incr.target.gz": "dcbca91a872f64c9015ecc3473a6769e2ccbb2ad551dce1a7692d277a88d39a1",
+      "src/anny/data/mpfb2/targets/torso/measure-waist-circ-decr.target.gz": "be10c1d44a229f1faf302f7d51f45a0146e70a1912d3f9022c0ce5a3761ebb88",
+      "src/anny/data/mpfb2/targets/torso/measure-shoulder-dist-incr.target.gz": "d9508362063fee6f697bee2d7204cb6a799d9711fb2436f93f781242a104494f",
+      "src/anny/data/mpfb2/targets/torso/measure-shoulder-dist-decr.target.gz": "6eef8cfafd4021579645565040f14113b5156d6c1d9069d39c76b732527a1709",
+      "src/anny/data/mpfb2/targets/arms/measure-upperarm-length-incr.target.gz": "72890d3448778f6d25e3c9abd540582ad36598a832c28fd0b1e16073b1b3f962",
+      "src/anny/data/mpfb2/targets/arms/measure-upperarm-length-decr.target.gz": "8f9b7a3494ce54b7560c10cf2ae5b350752a56c6918e28230b9035d43b139afc",
+      "src/anny/data/mpfb2/targets/arms/measure-lowerarm-length-incr.target.gz": "d725e5b7a35dad30a2a68fae52ea0efad72ed8ac77b186409a2cdc59d3e2368d",
+      "src/anny/data/mpfb2/targets/arms/measure-lowerarm-length-decr.target.gz": "c2ebdaf38b9fedc6db399039d95303adc6bc7614f007416f4ace0b573ecfd4c2"
+    },
+    "raw_vertex_count": 19158,
+    "waist_path_count": 46,
+    "scope": "raw base and authored displacements including helpers; not full Anny inference",
+    "targets": {
+      "waist": {
+        "positive_nonzero_vertices": 1423,
+        "negative_nonzero_vertices": 1423,
+        "opposite_residual_fraction": 0.0
+      },
+      "shoulder": {
+        "positive_nonzero_vertices": 5560,
+        "negative_nonzero_vertices": 5878,
+        "opposite_residual_fraction": 0.45729289178115834
+      },
+      "upperarm": {
+        "positive_nonzero_vertices": 4944,
+        "negative_nonzero_vertices": 4938,
+        "opposite_residual_fraction": 0.3042361130370181
+      },
+      "forearm": {
+        "positive_nonzero_vertices": 4086,
+        "negative_nonzero_vertices": 4220,
+        "opposite_residual_fraction": 0.3394895240345855
+      }
+    },
+    "positive_pairs": {
+      "waist_shoulder": {
+        "common_vertices": 18,
+        "cosine": 7.230864693702742e-06
+      },
+      "waist_upperarm": {
+        "common_vertices": 0,
+        "cosine": 0.0
+      },
+      "waist_forearm": {
+        "common_vertices": 0,
+        "cosine": 0.0
+      },
+      "shoulder_upperarm": {
+        "common_vertices": 4944,
+        "cosine": 0.6727650039726638
+      },
+      "shoulder_forearm": {
+        "common_vertices": 4086,
+        "cosine": 0.27995674494657674
+      },
+      "upperarm_forearm": {
+        "common_vertices": 4086,
+        "cosine": 0.5303319137989077
+      }
+    },
+    "raw_waist_cm": {
+      "-1": 65.21724593185743,
+      "-0.5": 70.16283761126007,
+      "0": 75.21613530101826,
+      "0.5": 80.35432023094258,
+      "1": 85.56102605698032
+    }
+  }
+}

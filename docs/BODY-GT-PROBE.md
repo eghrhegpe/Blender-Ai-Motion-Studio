@@ -207,3 +207,103 @@ python tests/test_body_anthropometry.py
 
 原始 V03 交付文件 SHA 在导出脚本中固定；MPFB 官方档案的哈希同 screening.json。
 没有把人体模型、研究依赖、生成 .blend 或原始 npz 入库。
+
+## M2：局部比例、骨架同步及服装松量（2026-12-23）
+
+三路独立核查后选用既有 VRoid V03 进行真实造形实验；不生成新角色，
+不把人体关节跨度冒充标准肩峰外缘宽度。源码 `body_anthropometry.py`
+增加三类红→绿反例：闭环自身二维交叉、中心落在边界、截面微扰累计
+超过 ±0.1µm（原 while）。单环也须为简单轮廓，不自动补洞。
+多个独立闭环互穿及未知扫描人体的解剖定位仍待独立验证。
+固定源腰线 14/28/56 层 + 局部 21 次复采：49.789 → 49.755 →
+49.752 → 49.752 cm，位置从 106.98 cm 收敛到 106.43 cm（模型世界 Z）。
+优化期间冻结这一切面；不是 ISO 腰围地标。
+
+### VRoid 真实 Blender 4.3.2 对照
+
+复用 M1 的截面、V03 的绑定与皮肤/衣物接触裁判。腰部对独立截面宽深
+用 C1 平滑缩放，二分校正三角面插值实际围度：10/20% 目标对应场幅
+10.277/20.560%，不是直接设置比例。肩部在 T-rest 的肩带内局部平滑
+横移，整个 UpperArm 后代骨链 head+tail 等量平移并保留原骨滚转和权重。
+该 VRoid 骨尾朝 +Z，不能擅自当作解剖下一关节重定向。
+
+| 试验（源 V03 同哈希） | 固定腰线 cm | 肩关节跨度 cm | 固定上躯干截面宽 cm |
+| --- | ---: | ---: | ---: |
+| 原始 | 49.752 | 21.736 | 23.647 |
+| 腰 −10% | 44.776 | 21.736 | 23.647 |
+| 腰 −20% | 39.801 | 21.736 | 23.647 |
+| 肩 −10% | 49.752 | 19.562 | 22.281 |
+| 肩 −20% | 49.752 | 17.389 | 20.915 |
+| 组合 −10% | 44.776 | 19.562 | 22.281 |
+| 只移皮肤、骨不变 −20%（负控） | 49.752 | 21.736 | 20.915 |
+| 只移骨、皮肤不变 −20%（负控） | 49.752 | 17.389 | 23.647 |
+
+上躯干宽指固定水平面（源肩关节高度下60mm）的皮肤宽，不是解剖肩峰宽。
+两个负控证明骨架位置改变不等于表面比例改变。高度保持原值，肩→肘→腕
+长度变化 <0.002mm；实际 1,894 个全臂链且处于形变平台的皮肤点在
+静态、T-pose 下放45/90°、下放45°+屈肘60°、上举45/90°+屈肘60°
+六种姿态中以源同姿态的刚体位移为独立裁判。同步时所有 P95
+误差 <0.0003mm，不同步的 20% 窄肩在下放90° 达 30.739mm。
+这只是刚性区对照，不证明腋下混合区变形质量或临床解剖正确。
+
+局部混合区比较同姿态皮肤三角边（原始边长 >0.3mm）：
+
+| 方案 | 最差长度比 | 最大长度比 | 任一姿态最多边 <0.66 / >1.50 |
+| --- | ---: | ---: | ---: |
+| 平滑 −10% | 0.397 | 1.189 | 4 / 0 |
+| 按臂链权重 −10% | 0.379 | 1.306 | 4 / 0 |
+| 平滑 −20% | 0.318 | 1.430 | 36 / 0 |
+| 按臂链权重 −20% | 0.274 | 1.688 | 30 / 4 |
+| 不同步 −20% | 0.314 | 2.705 | 20 / 8 |
+
+平滑不是所有指标都占优。10% 在前五个姿态未触发阈值，第六个极端上举
+仍有4条边过度压缩；20% 不推荐。C 路另独立按臂链权重测试 ±10%/+20%
+同样证明刚性区同步必要，但混合区可能同时拉伸/压缩，属于负结果。
+现有源网格原始存在复杂层叠；本轮保存的是相交候选计数而非全身零交面证明。
+
+### 视觉证据比数字更重要
+
+![M2 具体衣物松量对照，真实 Cycles](media/evidence/body-gt/m2-vroid-proportions.webp)
+
+原始 / 上衣与人体同幅收腰 / 上衣 0.4 倍 / 0.1 倍 / 0 倍形变幅。
+人体始终保持 −10% 腰目标和 −10% 肩目标。直接同幅收腰出现清晰深色
+折叠；0.4 倍仅残留小点，0.1 倍在已渲染的正侧面和屈肘画面
+未见原大折叠，0 倍也可保留衣物外形。不是自动服装拟合：原裙、鞋、领结
+未重做，未证明全姿态无穿插。静态 skin/shirt 总交面对数（335）和腰区
+对数（48）在各候选相同，说明总数不能单独判断该局部视觉缺陷。
+
+选择 0.1 倍上衣场的**实验**文件，腰部 Native Shape Key 置零恢复
+49.752cm 原截面，再置1逐点恢复；重开与源试算皮肤坐标最大误差
+约 0.00012mm。肩关节/网格改动烘在隔离副本，不是同一个 shape key，
+不能直接将独立骨架复位而假装已完整撤销。源 V03 文件 SHA 保持不变。
+
+### B 路核对上游 Anny 局部控制，不重造基础形态
+
+[Anny 源码](https://github.com/naver/anny/tree/8f35dc2df1c4062fd2fae86734f9705de50c0c2b)
+默认 M1 调用未启用 local_changes；存在 measure-waist-circ-incr、
+measure-shoulder-dist-incr、measure-upperarm-length-incr、
+measure-lowerarm-length-incr（以及各自 decr）。复核真实上游压缩 target
+及原始 MPFB base.obj（含 helper 顶点，非完整 Anny 求值）：
+
+- 46 个官方原始腰路径点，腰控制 −1/−0.5/0/+0.5/+1 的围度
+  65.217/70.163/75.216/80.354/85.561 cm。这不是其他 phenotype 的能力上限。
+- 正向腰与肩形变共同非零18顶点，位移余弦约0.00000723；腰和上下臂
+  无共同非零顶点。肩与上臂共同非零4944顶点，余弦0.673；肩与前臂0.280。
+- 肩正负 target 的相加残差/较大范数45.73%，上臂30.42%，前臂33.95%，
+  不能把正向幅度简单取负当另一种形态。几何方向相关不等效于量体参数相关。
+  未来优先测试原生 local_changes 联合反求与 bone regressor，而非先研发新生成器。
+
+[完整测量、姿态读数、绑定复开、上游哈希及参考](media/evidence/body-gt/m2-vroid-proportions.json)。
+独立参考：[MakeHuman joint helpers](https://static.makehumancommunity.org/mpfb/docs/assets/basemesh_and_helpers.html)、
+[MPFB rig refit](https://github.com/makehumancommunity/mpfb2/blob/master/docs/services/rigservice.md)、
+[Anny 局部参数](https://naver.github.io/anny/build/shape_parameterization.html)。
+复现（Blender 4.3.2，源 V03 SHA 固定，输出新目录；上游源码自行 checkout 固定 SHA）：
+
+```sh
+blender -b -P workbench/body-gt/probe_vroid_proportions.py -- --base VRoid-Character-V03.blend --out m2-out
+blender -b VRoid-Character-V03.blend -P workbench/body-gt/render_vroid_proportions.py -- --out before
+blender -b m2-out/M2-VRoid-combo10_loose.blend -P workbench/body-gt/render_vroid_proportions.py -- --out after --check m2-out --variant combo10_loose
+python workbench/body-gt/probe_anny_local_targets.py --source /path/to/anny --out anny-local-targets.json
+python tests/test_body_anthropometry.py
+python tests/test_local_proportion_fields.py
+```
