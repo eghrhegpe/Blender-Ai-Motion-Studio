@@ -1,0 +1,42 @@
+{
+  "mpfb": {
+    "verts": 19158,
+    "body_verts": 13380,
+    "bones": 137,
+    "anterior_sign": -1.0,
+    "flex_world_x_sign": 1.0,
+    "corrective_smooth_operator": "mpfb.add_corrective_smooth"
+  },
+  "rows": {
+    "mpfb_rest": {
+      "deg": 0,
+      "ankle_y_m": -0.0224,
+      "ankle_moves_posterior": true
+    },
+    "mpfb_old_-90": {
+      "deg": -90,
+      "ankle_y_m": -0.4426,
+      "ankle_moves_posterior": false
+    },
+    "mpfb_flex_+90": {
+      "deg": 90,
+      "ankle_y_m": 0.3679,
+      "ankle_moves_posterior": true
+    },
+    "mpfb_flex_+120": {
+      "deg": 120,
+      "ankle_y_m": 0.3062,
+      "ankle_moves_posterior": true
+    },
+    "mpfb_cs_flex_+90": {
+      "deg": 90,
+      "ankle_y_m": 0.3679,
+      "ankle_moves_posterior": true
+    },
+    "mpfb_cs_flex_+120": {
+      "deg": 120,
+      "ankle_y_m": 0.3062,
+      "ankle_moves_posterior": true
+    }
+  }
+}

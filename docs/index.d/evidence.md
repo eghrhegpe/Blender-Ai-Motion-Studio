@@ -54,6 +54,7 @@
 | [BODY-CHARACTER-EDIT-EXPERIMENT.md](../BODY-CHARACTER-EDIT-EXPERIMENT.md) | 实验记录（2026-12-23） | 成熟角色创建参考与 E4 原生滑块、袜片联动、Action 重开对照 |
 | [BODY-GT-E6-FULLBODY.md](../BODY-GT-E6-FULLBODY.md) | 实验记录（2026-12-23） | E6 完整人体局部拟合无切割：A 0翻转/1.18mm、腿外0位移/边界0；B足部低ARAP 8翻转；C 语义预形变 3翻转/1.61mm/极端面18未胜A；极端四边面与Blender原生LBS+细分验证（趾根2个>90°翘曲）；E5袜筒静态0穿插、膝90 178穿插80自交动态失败 |
 | [BODY-GT-E7-KNEE.md](../BODY-GT-E7-KNEE.md) | 实验记录（2026-12-23） | E7 膝部变形质量（含姿态方向审计）：旧 E7 写死 world X=-angle 为过伸已作废，Anny 原生 local-bone +X 确认屈膝；正确屈膝下原 Anny/E6 90° s2_min .059/.066；DQS oracle 0.0003mm；CS 60°好/90°折叠；helper 90° s2_min .277 但外膝 s1_max 2.858；PSD helper@90+LBS@120 回退；SurfaceDeform 袜筒 60°自交324、120°穿入-9.19mm |
+| [BODY-GT-E8-KNEE-TARGET.md](../BODY-GT-E8-KNEE-TARGET.md) | 实验记录（2026-12-23） | E8 膝部目标形态与袜筒变量隔离：MPFB 2.0.18 可无头运行但无默认膝部姿势修正；Blender 原生膝前/外 mask Corrective Smooth 做 T2 120° 目标（90° s2_min .066→.191、s1_max 2.352→1.581，120° s1_max 2.594→1.824），`e8_hero.blend` 可编辑连续屈膝；袜筒 gap/厚度/SD 拆分：gap 决定低角度穿体、wall 影响高角度应变、SD 把 60° 失败从穿体 38 改为自交 125，所有 gap 90° 仍自交 248–511 |
 | [BODY-CHARACTER02-CONTROLS.md](../BODY-CHARACTER02-CONTROLS.md) | 实验记录（2026-12-23） | 独立腰围与裙长、真实袜筒形态键、原生髋驱动、上身局部拟合负控 |
 | [BODY-CHARACTER01-ASSEMBLY.md](../BODY-CHARACTER01-ASSEMBLY.md) | 实验记录（2026-12-23） | 原生下半身组装、独立袜筒 DQS、反复适配漂移与上身摆位负控 |
 | [F2-ASSEMBLY-REPAIR.md](../F2-ASSEMBLY-REPAIR.md) | 当前事实源（2026-12-23） | F2 装配契约驱动资产修复：三路线量化对照、folding-stand 轴座、spiral/fan 几何修复、负控与语义台账核查 |

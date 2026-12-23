@@ -1,0 +1,792 @@
+{
+  "schema": "e8-sock-sweep/v1",
+  "flex_world_x_deg_sign": 1.0,
+  "anterior_sign_y": -1.0,
+  "body": "E6 stylized body; sock E5-D builder; skin=LBS with surface_interp + Laplacian k=4",
+  "configs": {
+    "gap0.5_wall2": {
+      "sweep": "gap",
+      "gap_mm": 0.5,
+      "wall_mm": 2.0,
+      "info": {
+        "rings": 56,
+        "segments": 80,
+        "target_static_inner_min_mm": 0.5,
+        "geo_inner_mm": 1.61,
+        "geo_outer_mm": 3.61,
+        "wall_thickness_mm": 2.0,
+        "achieved_static_min_clearance_mm": 0.521,
+        "z_range": [
+          -0.7758,
+          -0.2962
+        ],
+        "vertices": 8960,
+        "quads": 8960,
+        "watertight": true,
+        "volume_cm3": 292.04,
+        "clearance_passes": [
+          {
+            "pass": 0,
+            "geo_inner_mm": 1.5,
+            "geo_outer_mm": 3.5,
+            "static_min_clearance_mm": 0.406
+          },
+          {
+            "pass": 1,
+            "geo_inner_mm": 1.61,
+            "geo_outer_mm": 3.61,
+            "static_min_clearance_mm": 0.521
+          }
+        ]
+      },
+      "poses": {
+        "0": {
+          "min_clearance_mm": 0.521,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 9151,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.0,
+          "min_edge_stretch": 1.0
+        },
+        "30": {
+          "min_clearance_mm": -0.25,
+          "max_penetration_mm": 0.25,
+          "penetrating_samples": 14,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 9527,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 44,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.396,
+          "min_edge_stretch": 0.691
+        },
+        "60": {
+          "min_clearance_mm": -1.532,
+          "max_penetration_mm": 1.532,
+          "penetrating_samples": 404,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 9933,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 374,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.725,
+          "min_edge_stretch": 0.393
+        },
+        "90": {
+          "min_clearance_mm": -2.277,
+          "max_penetration_mm": 2.277,
+          "penetrating_samples": 1183,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 10215,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 948,
+          "sock_self_intersections": 248,
+          "max_edge_stretch": 1.951,
+          "min_edge_stretch": 0.238
+        },
+        "120": {
+          "min_clearance_mm": -3.461,
+          "max_penetration_mm": 3.461,
+          "penetrating_samples": 1925,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 10569,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 1654,
+          "sock_self_intersections": 837,
+          "max_edge_stretch": 2.159,
+          "min_edge_stretch": 0.144
+        }
+      }
+    },
+    "gap1_wall2": {
+      "sweep": "gap",
+      "gap_mm": 1.0,
+      "wall_mm": 2.0,
+      "info": {
+        "rings": 56,
+        "segments": 80,
+        "target_static_inner_min_mm": 1.0,
+        "geo_inner_mm": 2.11,
+        "geo_outer_mm": 4.11,
+        "wall_thickness_mm": 2.0,
+        "achieved_static_min_clearance_mm": 1.021,
+        "z_range": [
+          -0.7758,
+          -0.2962
+        ],
+        "vertices": 8960,
+        "quads": 8960,
+        "watertight": true,
+        "volume_cm3": 295.15,
+        "clearance_passes": [
+          {
+            "pass": 0,
+            "geo_inner_mm": 2.0,
+            "geo_outer_mm": 4.0,
+            "static_min_clearance_mm": 0.911
+          },
+          {
+            "pass": 1,
+            "geo_inner_mm": 2.11,
+            "geo_outer_mm": 4.11,
+            "static_min_clearance_mm": 1.021
+          }
+        ]
+      },
+      "poses": {
+        "0": {
+          "min_clearance_mm": 1.021,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 8986,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.0,
+          "min_edge_stretch": 1.0
+        },
+        "30": {
+          "min_clearance_mm": 0.189,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 9055,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.389,
+          "min_edge_stretch": 0.689
+        },
+        "60": {
+          "min_clearance_mm": -1.18,
+          "max_penetration_mm": 1.18,
+          "penetrating_samples": 120,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 9423,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 188,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.712,
+          "min_edge_stretch": 0.392
+        },
+        "90": {
+          "min_clearance_mm": -2.452,
+          "max_penetration_mm": 2.452,
+          "penetrating_samples": 810,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 9646,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 770,
+          "sock_self_intersections": 260,
+          "max_edge_stretch": 1.953,
+          "min_edge_stretch": 0.235
+        },
+        "120": {
+          "min_clearance_mm": -3.91,
+          "max_penetration_mm": 3.91,
+          "penetrating_samples": 1659,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 10064,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 1440,
+          "sock_self_intersections": 843,
+          "max_edge_stretch": 2.16,
+          "min_edge_stretch": 0.142
+        }
+      }
+    },
+    "gap2_wall0.5": {
+      "sweep": "wall",
+      "gap_mm": 2.0,
+      "wall_mm": 0.5,
+      "info": {
+        "rings": 56,
+        "segments": 80,
+        "target_static_inner_min_mm": 2.0,
+        "geo_inner_mm": 3.09,
+        "geo_outer_mm": 3.59,
+        "wall_thickness_mm": 0.5,
+        "achieved_static_min_clearance_mm": 2.021,
+        "z_range": [
+          -0.7758,
+          -0.2962
+        ],
+        "vertices": 8960,
+        "quads": 8960,
+        "watertight": true,
+        "volume_cm3": 74.15,
+        "clearance_passes": [
+          {
+            "pass": 0,
+            "geo_inner_mm": 3.0,
+            "geo_outer_mm": 3.5,
+            "static_min_clearance_mm": 1.926
+          },
+          {
+            "pass": 1,
+            "geo_inner_mm": 3.09,
+            "geo_outer_mm": 3.59,
+            "static_min_clearance_mm": 2.021
+          }
+        ]
+      },
+      "poses": {
+        "0": {
+          "min_clearance_mm": 2.021,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 2245,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.0,
+          "min_edge_stretch": 1.0
+        },
+        "30": {
+          "min_clearance_mm": 1.164,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 3284,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.374,
+          "min_edge_stretch": 0.691
+        },
+        "60": {
+          "min_clearance_mm": -0.395,
+          "max_penetration_mm": 0.395,
+          "penetrating_samples": 15,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 3979,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 56,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.682,
+          "min_edge_stretch": 0.393
+        },
+        "90": {
+          "min_clearance_mm": -2.268,
+          "max_penetration_mm": 2.268,
+          "penetrating_samples": 617,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 4470,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 604,
+          "sock_self_intersections": 309,
+          "max_edge_stretch": 1.951,
+          "min_edge_stretch": 0.238
+        },
+        "120": {
+          "min_clearance_mm": -3.453,
+          "max_penetration_mm": 3.453,
+          "penetrating_samples": 1464,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 5073,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 1248,
+          "sock_self_intersections": 876,
+          "max_edge_stretch": 2.159,
+          "min_edge_stretch": 0.144
+        }
+      }
+    },
+    "gap2_wall1": {
+      "sweep": "wall",
+      "gap_mm": 2.0,
+      "wall_mm": 1.0,
+      "info": {
+        "rings": 56,
+        "segments": 80,
+        "target_static_inner_min_mm": 2.0,
+        "geo_inner_mm": 3.09,
+        "geo_outer_mm": 4.09,
+        "wall_thickness_mm": 1.0,
+        "achieved_static_min_clearance_mm": 2.021,
+        "z_range": [
+          -0.7758,
+          -0.2962
+        ],
+        "vertices": 8960,
+        "quads": 8960,
+        "watertight": true,
+        "volume_cm3": 149.09,
+        "clearance_passes": [
+          {
+            "pass": 0,
+            "geo_inner_mm": 3.0,
+            "geo_outer_mm": 4.0,
+            "static_min_clearance_mm": 1.926
+          },
+          {
+            "pass": 1,
+            "geo_inner_mm": 3.09,
+            "geo_outer_mm": 4.09,
+            "static_min_clearance_mm": 2.021
+          }
+        ]
+      },
+      "poses": {
+        "0": {
+          "min_clearance_mm": 2.021,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 2203,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.0,
+          "min_edge_stretch": 1.0
+        },
+        "30": {
+          "min_clearance_mm": 1.164,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 2952,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.374,
+          "min_edge_stretch": 0.689
+        },
+        "60": {
+          "min_clearance_mm": -0.395,
+          "max_penetration_mm": 0.395,
+          "penetrating_samples": 15,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 3653,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 38,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.682,
+          "min_edge_stretch": 0.392
+        },
+        "90": {
+          "min_clearance_mm": -2.449,
+          "max_penetration_mm": 2.449,
+          "penetrating_samples": 567,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 4105,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 552,
+          "sock_self_intersections": 302,
+          "max_edge_stretch": 1.953,
+          "min_edge_stretch": 0.235
+        },
+        "120": {
+          "min_clearance_mm": -3.901,
+          "max_penetration_mm": 3.901,
+          "penetrating_samples": 1485,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 4728,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 1188,
+          "sock_self_intersections": 864,
+          "max_edge_stretch": 2.159,
+          "min_edge_stretch": 0.142
+        }
+      }
+    },
+    "gap2_wall2": {
+      "sweep": "gap",
+      "gap_mm": 2.0,
+      "wall_mm": 2.0,
+      "info": {
+        "rings": 56,
+        "segments": 80,
+        "target_static_inner_min_mm": 2.0,
+        "geo_inner_mm": 3.09,
+        "geo_outer_mm": 5.09,
+        "wall_thickness_mm": 2.0,
+        "achieved_static_min_clearance_mm": 2.021,
+        "z_range": [
+          -0.7758,
+          -0.2962
+        ],
+        "vertices": 8960,
+        "quads": 8960,
+        "watertight": true,
+        "volume_cm3": 301.33,
+        "clearance_passes": [
+          {
+            "pass": 0,
+            "geo_inner_mm": 3.0,
+            "geo_outer_mm": 5.0,
+            "static_min_clearance_mm": 1.926
+          },
+          {
+            "pass": 1,
+            "geo_inner_mm": 3.09,
+            "geo_outer_mm": 5.09,
+            "static_min_clearance_mm": 2.021
+          }
+        ]
+      },
+      "poses": {
+        "0": {
+          "min_clearance_mm": 2.021,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 2203,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.0,
+          "min_edge_stretch": 1.0
+        },
+        "30": {
+          "min_clearance_mm": 1.164,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 2848,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.374,
+          "min_edge_stretch": 0.685
+        },
+        "60": {
+          "min_clearance_mm": -0.395,
+          "max_penetration_mm": 0.395,
+          "penetrating_samples": 15,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 3343,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 38,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.682,
+          "min_edge_stretch": 0.389
+        },
+        "90": {
+          "min_clearance_mm": -2.86,
+          "max_penetration_mm": 2.86,
+          "penetrating_samples": 561,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 3846,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 504,
+          "sock_self_intersections": 303,
+          "max_edge_stretch": 1.948,
+          "min_edge_stretch": 0.228
+        },
+        "120": {
+          "min_clearance_mm": -4.909,
+          "max_penetration_mm": 4.909,
+          "penetrating_samples": 1559,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 4484,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 1098,
+          "sock_self_intersections": 856,
+          "max_edge_stretch": 2.156,
+          "min_edge_stretch": 0.137
+        }
+      }
+    },
+    "gap2_wall4": {
+      "sweep": "wall",
+      "gap_mm": 2.0,
+      "wall_mm": 4.0,
+      "info": {
+        "rings": 56,
+        "segments": 80,
+        "target_static_inner_min_mm": 2.0,
+        "geo_inner_mm": 3.09,
+        "geo_outer_mm": 7.09,
+        "wall_thickness_mm": 4.0,
+        "achieved_static_min_clearance_mm": 2.021,
+        "z_range": [
+          -0.7758,
+          -0.2962
+        ],
+        "vertices": 8960,
+        "quads": 8960,
+        "watertight": true,
+        "volume_cm3": 615.27,
+        "clearance_passes": [
+          {
+            "pass": 0,
+            "geo_inner_mm": 3.0,
+            "geo_outer_mm": 7.0,
+            "static_min_clearance_mm": 1.926
+          },
+          {
+            "pass": 1,
+            "geo_inner_mm": 3.09,
+            "geo_outer_mm": 7.09,
+            "static_min_clearance_mm": 2.021
+          }
+        ]
+      },
+      "poses": {
+        "0": {
+          "min_clearance_mm": 2.021,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 2203,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.0,
+          "min_edge_stretch": 1.0
+        },
+        "30": {
+          "min_clearance_mm": 1.164,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 2848,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.374,
+          "min_edge_stretch": 0.675
+        },
+        "60": {
+          "min_clearance_mm": -0.395,
+          "max_penetration_mm": 0.395,
+          "penetrating_samples": 15,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 3134,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 38,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.682,
+          "min_edge_stretch": 0.374
+        },
+        "90": {
+          "min_clearance_mm": -4.397,
+          "max_penetration_mm": 4.397,
+          "penetrating_samples": 560,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 3623,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 486,
+          "sock_self_intersections": 340,
+          "max_edge_stretch": 1.956,
+          "min_edge_stretch": 0.211
+        },
+        "120": {
+          "min_clearance_mm": -6.898,
+          "max_penetration_mm": 6.898,
+          "penetrating_samples": 1683,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 4233,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 1010,
+          "sock_self_intersections": 826,
+          "max_edge_stretch": 2.156,
+          "min_edge_stretch": 0.129
+        }
+      }
+    },
+    "gap4_wall2": {
+      "sweep": "gap",
+      "gap_mm": 4.0,
+      "wall_mm": 2.0,
+      "info": {
+        "rings": 56,
+        "segments": 80,
+        "target_static_inner_min_mm": 4.0,
+        "geo_inner_mm": 5.09,
+        "geo_outer_mm": 7.09,
+        "wall_thickness_mm": 2.0,
+        "achieved_static_min_clearance_mm": 4.017,
+        "z_range": [
+          -0.7758,
+          -0.2962
+        ],
+        "vertices": 8960,
+        "quads": 8960,
+        "watertight": true,
+        "volume_cm3": 313.94,
+        "clearance_passes": [
+          {
+            "pass": 0,
+            "geo_inner_mm": 5.0,
+            "geo_outer_mm": 7.0,
+            "static_min_clearance_mm": 3.926
+          },
+          {
+            "pass": 1,
+            "geo_inner_mm": 5.09,
+            "geo_outer_mm": 7.09,
+            "static_min_clearance_mm": 4.017
+          }
+        ]
+      },
+      "poses": {
+        "0": {
+          "min_clearance_mm": 4.017,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 0,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.0,
+          "min_edge_stretch": 1.0
+        },
+        "30": {
+          "min_clearance_mm": 3.041,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 0,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.342,
+          "min_edge_stretch": 0.675
+        },
+        "60": {
+          "min_clearance_mm": 0.786,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 237,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.663,
+          "min_edge_stretch": 0.374
+        },
+        "90": {
+          "min_clearance_mm": -4.397,
+          "max_penetration_mm": 4.397,
+          "penetrating_samples": 473,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 797,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 350,
+          "sock_self_intersections": 419,
+          "max_edge_stretch": 1.956,
+          "min_edge_stretch": 0.211
+        },
+        "120": {
+          "min_clearance_mm": -6.898,
+          "max_penetration_mm": 6.898,
+          "penetrating_samples": 1781,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 1518,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 808,
+          "sock_self_intersections": 844,
+          "max_edge_stretch": 2.153,
+          "min_edge_stretch": 0.129
+        }
+      }
+    },
+    "gap6_wall2": {
+      "sweep": "gap",
+      "gap_mm": 6.0,
+      "wall_mm": 2.0,
+      "info": {
+        "rings": 56,
+        "segments": 80,
+        "target_static_inner_min_mm": 6.0,
+        "geo_inner_mm": 7.13,
+        "geo_outer_mm": 9.13,
+        "wall_thickness_mm": 2.0,
+        "achieved_static_min_clearance_mm": 6.022,
+        "z_range": [
+          -0.7758,
+          -0.2962
+        ],
+        "vertices": 8960,
+        "quads": 8960,
+        "watertight": true,
+        "volume_cm3": 326.82,
+        "clearance_passes": [
+          {
+            "pass": 0,
+            "geo_inner_mm": 7.0,
+            "geo_outer_mm": 9.0,
+            "static_min_clearance_mm": 5.89
+          },
+          {
+            "pass": 1,
+            "geo_inner_mm": 7.13,
+            "geo_outer_mm": 9.13,
+            "static_min_clearance_mm": 6.022
+          }
+        ]
+      },
+      "poses": {
+        "0": {
+          "min_clearance_mm": 6.022,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 0,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.0,
+          "min_edge_stretch": 1.0
+        },
+        "30": {
+          "min_clearance_mm": 4.929,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 0,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.323,
+          "min_edge_stretch": 0.665
+        },
+        "60": {
+          "min_clearance_mm": 1.842,
+          "max_penetration_mm": 0.0,
+          "penetrating_samples": 0,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 13,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "max_edge_stretch": 1.674,
+          "min_edge_stretch": 0.353
+        },
+        "90": {
+          "min_clearance_mm": -5.191,
+          "max_penetration_mm": 5.191,
+          "penetrating_samples": 481,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 535,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 310,
+          "sock_self_intersections": 511,
+          "max_edge_stretch": 1.967,
+          "min_edge_stretch": 0.197
+        },
+        "120": {
+          "min_clearance_mm": -8.907,
+          "max_penetration_mm": 8.907,
+          "penetrating_samples": 1993,
+          "samples_total": 71680,
+          "tris_clearance_lt_3mm": 1205,
+          "tris_total": 17920,
+          "triangle_intersections_sock_body": 700,
+          "sock_self_intersections": 844,
+          "max_edge_stretch": 2.163,
+          "min_edge_stretch": 0.117
+        }
+      }
+    }
+  }
+}

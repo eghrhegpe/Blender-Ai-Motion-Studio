@@ -1,0 +1,66 @@
+{
+  "sock": "E8 gap2_wall2 (gap 2mm, wall 2mm) SurfaceDeform on T2 target body",
+  "body": "E6 body + E8_Knee120_T2 shape key (Blender-native masked CS)",
+  "poses": {
+    "0": {
+      "min_clearance_mm": 2.021,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 2203,
+      "tris_total": 17920,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 0,
+      "max_edge_stretch": 1.0,
+      "min_edge_stretch": 1.0
+    },
+    "30": {
+      "min_clearance_mm": 1.865,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 2460,
+      "tris_total": 17920,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 0,
+      "max_edge_stretch": 1.35,
+      "min_edge_stretch": 0.597
+    },
+    "60": {
+      "min_clearance_mm": 0.842,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 2757,
+      "tris_total": 17920,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 116,
+      "max_edge_stretch": 1.505,
+      "min_edge_stretch": 0.233
+    },
+    "90": {
+      "min_clearance_mm": -4.93,
+      "max_penetration_mm": 4.93,
+      "penetrating_samples": 739,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 3324,
+      "tris_total": 17920,
+      "triangle_intersections_sock_body": 432,
+      "sock_self_intersections": 650,
+      "max_edge_stretch": 1.538,
+      "min_edge_stretch": 0.062
+    },
+    "120": {
+      "min_clearance_mm": -5.346,
+      "max_penetration_mm": 5.346,
+      "penetrating_samples": 1168,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 3671,
+      "tris_total": 17920,
+      "triangle_intersections_sock_body": 694,
+      "sock_self_intersections": 834,
+      "max_edge_stretch": 1.705,
+      "min_edge_stretch": 0.136
+    }
+  }
+}
