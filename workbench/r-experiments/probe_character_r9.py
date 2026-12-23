@@ -37,6 +37,7 @@ if str(HERE) not in sys.path:
 import probe_face_shaping as F  # noqa: E402
 import probe_face_sliders as S  # noqa: E402
 import probe_face_characters as C  # noqa: E402
+import rig_semantics as R  # noqa: E402
 
 CHARACTERS = {
     # face/eye/brow values come from the validated R6 presets
@@ -64,6 +65,10 @@ def args():
     p.add_argument("--workdir", type=Path, default=Path("build/round7/r9-characters"))
     p.add_argument("--evidence-dir", type=Path, default=Path("docs/media/evidence/r9-characters"))
     p.add_argument("--out", type=Path, default=Path("build/round7/r9-characters/r9-characters.json"))
+    p.add_argument("--only", action="append", default=None,
+                   help="build only these characters (repeatable); default: all three")
+    p.add_argument("--skip-evidence", action="store_true",
+                   help="skip renders/contact sheets/performance clip (fast portability check)")
     return p.parse_args(argv)
 
 
@@ -400,12 +405,42 @@ def main():
     results = {}; reimports = {}
     masks_by_char = {}
     previews = {}
+    rig_report = {}
+    names = a.only or list(CHARACTERS)
+    unknown = [n for n in names if n not in CHARACTERS]
+    if unknown:
+        raise SystemExit(f"unknown character(s) {unknown}; known: {list(CHARACTERS)}")
 
-    for cname, cfg in CHARACTERS.items():
+    for cname in names:
+        cfg = CHARACTERS[cname]
         t_char = time.perf_counter()
         bpy.ops.wm.open_mainfile(filepath=str(a.vrm))
-        face = bpy.data.objects["Face"]; hair = bpy.data.objects["Hair001"]
-        body = bpy.data.objects["Body"]; arm = bpy.data.objects["Armature"]
+        # resolve by structure, not by literal name: the same rig family ships both
+        # `Hair001` (round4 template) and `Hair` + `Hair_Strand_L` (unified template).
+        rig = R.resolve(R.describe_objects(bpy.data.objects))
+        print("RIG", cname, json.dumps({k: rig[k] for k in ("face", "hair", "body", "armature")}))
+        ob = bpy.data.objects
+        face = ob[rig["face"]]; hair = ob[rig["hair"]]
+        body = ob[rig["body"]]; arm = ob[rig["armature"]]
+        rig_report[cname] = {k: rig[k] for k in ("face", "hair", "body", "armature", "confidence")}
+        rig_report[cname]["notes"] = rig["notes"]
+        # some templates are saved mid-pose (the unified one is): clear it, or every
+        # evaluated vertex carries the armature's leftover rotation and the identity check
+        # reports a constant offset that has nothing to do with the face edit.
+        for armo in [o for o in bpy.data.objects if o.type == "ARMATURE"]:
+            armo.animation_data_clear()
+            for pbone in armo.pose.bones:
+                pbone.matrix_basis.identity()
+        bpy.context.view_layer.update()
+        # measure the mesh we actually edit: a template may sit behind a Geometry-Nodes
+        # deformer (the unified template's Face does), which would otherwise show up as a
+        # phantom "identity error" between raw vertices and the evaluated mesh.
+        muted = []
+        for mod in list(face.modifiers):
+            if mod.type != "ARMATURE" and mod.show_viewport:
+                mod.show_viewport = False; muted.append(mod.name)
+        rig_report[cname]["muted_modifiers"] = muted
+        rig_report[cname]["materials"] = {k: v for k, v in R.materials_by_role(R.describe_objects(bpy.data.objects), rig).items() if k != "all"}
         W0 = S.world_verts(face)
         lm = F.face_landmarks(face); masks = F.build_face_masks(face, lm)
         eg = S.build_eye_groups(face, W0, lm)
@@ -476,20 +511,27 @@ def main():
                         "bbox_m": [hW.min(0).round(4).tolist(), hW.max(0).round(4).tolist()]}
 
         # --- renders
-        cam = setup_camera()
+        if a.skip_evidence:
+            cam = None
+        else:
+            cam = setup_camera()
         outdir = a.workdir / "renders" / cname; outdir.mkdir(parents=True, exist_ok=True)
-        face_paths = F.render_face_views(cam, outdir, f"{cname}_face", 1.46, 0.36)
-        face_paths["closeup"] = S.render_closeup(cam, outdir / f"{cname}_face_closeup.png")
-        body_paths = body_views(cam, outdir, cname)
-        sil_paths = silhouette_views(cam, outdir, f"{cname}_sil")
-        masks_by_char[cname] = {k: mask_of(v) for k, v in sil_paths.items()}
+        if a.skip_evidence:
+            face_paths, body_paths, sil_paths = {}, {}, {}
+            masks_by_char[cname] = {}
+        else:
+            face_paths = F.render_face_views(cam, outdir, f"{cname}_face", 1.46, 0.36)
+            face_paths["closeup"] = S.render_closeup(cam, outdir / f"{cname}_face_closeup.png")
+            body_paths = body_views(cam, outdir, cname)
+            sil_paths = silhouette_views(cam, outdir, f"{cname}_sil")
+            masks_by_char[cname] = {k: mask_of(v) for k, v in sil_paths.items()}
 
         # --- animation (facial performance + head turn)
         arm.animation_data_create()
         head = arm.pose.bones["J_Bip_C_Head"]; head.rotation_mode = "XYZ"
         keys = face.data.shape_keys.key_blocks
         blink = keys[EXPR["Blink"][0]]; joy = keys[EXPR["Joy"][0]]
-        for fr, (label, yaw, bl) in ANIM.items():
+        for fr, (label, yaw, bl) in ({} if a.skip_evidence else ANIM).items():
             head.rotation_euler = (0.0, math.radians(yaw), 0.0)
             blink.value = bl
             joy.value = 0.7 if label.startswith("smile") else 0.0
@@ -498,16 +540,18 @@ def main():
             joy.keyframe_insert("value", frame=fr)
         sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, 24
         anim_dir = outdir / "anim"; anim_dir.mkdir(exist_ok=True)
-        cam.location = Vector((0.0, -4.0, 0.95)); cam.data.ortho_scale = 1.25
-        cam.rotation_euler = (Vector((0.0, 0.0, 0.95)) - cam.location).to_track_quat("-Z", "Y").to_euler()
-        for fr in range(1, 25):
+        if not a.skip_evidence:
+            cam.location = Vector((0.0, -4.0, 0.95)); cam.data.ortho_scale = 1.25
+            cam.rotation_euler = (Vector((0.0, 0.0, 0.95)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+        for fr in range(1, 25) if not a.skip_evidence else ():
             sc.frame_set(fr)
             shoot(cam, anim_dir / f"{cname}_f{fr:02d}.png", (0.0, -4.0, 0.95), (0.0, 0.0, 0.95), 1.25, 300, 400)
         sc.frame_set(1)
         mp4 = a.evidence_dir / f"{cname}-performance.mp4"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "12",
-                        "-i", str(anim_dir / f"{cname}_f%02d.png"),
-                        "-vf", "scale=300:400", "-pix_fmt", "yuv420p", str(mp4)], check=True)
+        if not a.skip_evidence:
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "12",
+                            "-i", str(anim_dir / f"{cname}_f%02d.png"),
+                            "-vf", "scale=300:400", "-pix_fmt", "yuv420p", str(mp4)], check=True)
         previews[cname] = {"face": face_paths, "body": body_paths}
 
         # --- save assets
@@ -532,14 +576,13 @@ def main():
             "identity_basis_error_mm": round(ident_err, 6), "expression_error_mm": expr_err,
             "shape_key_count_including_basis": len(face.data.shape_keys.key_blocks),
             "outputs": {p.name: p.stat().st_size for p in (blend, glb, vrm) if p.exists()},
-            "vrm_ok": vrm_ok, "seconds": round(time.perf_counter() - t_char, 2),
+            "vrm_ok": vrm_ok, "rig": rig_report[cname], "seconds": round(time.perf_counter() - t_char, 2),
         }
         reimports[cname] = {"glb": reimport(glb, W_char), "vrm": reimport(vrm, W_char) if vrm_ok else {"ok": False}}
 
     timings["total_s"] = round(time.perf_counter() - t_start, 3)
     # silhouette comparison
     sil = {}
-    names = list(CHARACTERS)
     for i in range(len(names)):
         for j in range(i + 1, len(names)):
             for view in ("front", "side"):
@@ -549,6 +592,7 @@ def main():
                                                             "diff_px": int((A ^ B).sum())}
     doc = {
         "schema": "r9-characters/v1",
+        "template": str(a.vrm), "characters_built": names,
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "characters": results, "silhouette": sil, "reimport": reimports, "timings_s": timings,
         "tool": {"blender": bpy.app.version_string, "vrm_addon": "4.10.7", "api_cost_usd": 0.0},
@@ -559,7 +603,9 @@ def main():
         ],
     }
     try:
-        doc["sheets"] = compose_sheets(a.workdir / "renders", a.evidence_dir, list(CHARACTERS))
+        if a.skip_evidence:
+            raise RuntimeError("evidence skipped")
+        doc["sheets"] = compose_sheets(a.workdir / "renders", a.evidence_dir, names)
     except Exception as exc:  # noqa: BLE001
         doc["sheets_error"] = f"{type(exc).__name__}: {exc}"
     a.out.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -568,6 +614,7 @@ def main():
                            "expr_err": v["expression_error_mm"], "jaw": v["face"]["jaw_width_mm"],
                            "hair": v["hair_style"], "hair_verts": v["hair_metrics"]["vertices"],
                            "seconds": v["seconds"]} for k, v in results.items()},
+        "rig": {k: {s: v[s] for s in ("face", "hair", "body", "armature")} for k, v in rig_report.items()},
         "silhouette": sil, "reimport": reimports, "timings": timings}, ensure_ascii=False))
 
 

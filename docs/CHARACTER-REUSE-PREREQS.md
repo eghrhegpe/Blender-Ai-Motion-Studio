@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | `tools/character_asset_inventory.py` | 仅 Python 标准库 | 在纯克隆上扫出 9 个 `.blend`、**0 个 VRM/GLB、0 个带头资产** | ✅ 直接可用 |
 | `workbench/body-gt/r_knee_baseline.py` | Blender 5.x + 角色 `.blend` | 资产改名换路径后，五档读数与仓库内**逐位相同** | ✅ 可用（自带资产） |
-| `workbench/r-experiments/probe_character_r9.py` | Blender + 模板 `.blend`（+ VRM 插件用于导出 VRM） | 72.8 s 生成 3 个角色；GLB 57 键、三个表情回读通过；`--factory-startup` 下 **不出 VRM** | ⚠️ 可用但绑模板 |
+| `workbench/r-experiments/probe_character_r9.py` | Blender + 模板 `.blend`（+ VRM 插件用于导出 VRM） | 72.8 s 生成 3 个角色；GLB 57 键、三个表情回读通过；`--factory-startup` 下 **不出 VRM**；**换 unified 模板也跑通**（151.1 s 含渲染，数字与 round4 逐项相同） | ✅ 可用（需自带模板） |
 | `workbench/r-experiments/probe_face_*.py`、`run_mpfb_mvp.py` | 额外插件（MPFB 在 `user_default` 扩展目录） | 未在模拟环境验证 | ⚠️ 插件依赖 |
 
 ## 1. 怎么模拟"另一台云端"
@@ -60,7 +60,7 @@ blender -b --factory-startup --python workbench/r-experiments/probe_character_r9
 
 **两个硬条件：**
 
-1. **必须自带模板**。模板（`jk-girl-cc0.blend`，18 MB）不在版本控制里。R9 还写死了对象名 `Face` / `Hair001` / `Body` / `Armature`，所以它只接受这一族模板；换成 `jk-girl-unified.blend`（对象叫 `Hair`）会直接 KeyError。
+1. **必须自带模板**（已缓解，2026-12-23）。模板（`jk-girl-cc0.blend`，18 MB）不在版本控制里，这条无法靠代码解决。但"只认 `Face`/`Hair001`/`Body`/`Armature` 四个名字"的限制已经去掉：新增 `workbench/r-experiments/rig_semantics.py` 按结构解析槽位，`jk-girl-unified.blend`（头发叫 `Hair`，另有 `Hair_Strand_L`、`Bow_Asym`、`Boot_L/R`）现已跑通，三个角色与 round4 逐项相同（颌宽 111.31/100.75/128.82、头发顶点 6762/10028/8679、57 键、身份误差 0.000179 mm）。换模板时另有两个坑：模板若停在姿态里，身份误差会假性读成 98.51 mm（清姿态后归零）；面部若挂 Geometry Nodes 描边，测量前要屏蔽非 ARMATURE 修改器。
 2. **VRM 需要插件，`--factory-startup` 下没有**。实测里 GLB 正常、`.vrm` 一个都没产出，脚本如实写 `vrm.ok=false` 而不是假装成功。要去 VRM，得用普通 `blender -b`（本机装了 `io_scene_vrm` 4.10.7）。
 
 ## 4. 要在新云端真正"生成一个可用角色"，需要准备
@@ -72,6 +72,21 @@ blender -b --factory-startup --python workbench/r-experiments/probe_character_r9
 | VRM 插件 4.10.7 | 只有导出/回读 VRM 时需要；不要加 `--factory-startup` |
 | 磁盘 | 每个角色 ≈18 MB blend + 13 MB glb + 20 MB vrm；3 个角色约 150 MB |
 | 内存 | 本轮 4,648 v 角色峰值很低；Anny 那侧（13,718 v + 面罩）在 8 GB 机器上需避免并发 4 个几何检查 |
+
+## 4.5 换模板实测（2026-12-23）
+
+```bash
+blender -b <template.blend> -t 2 --python-exit-code 1 -P workbench/r-experiments/probe_character_r9.py -- \
+  --vrm <template.blend> --workdir out --evidence-dir ev --out r9.json [--only SweetOval] [--skip-evidence]
+```
+
+| 角色 | 颌宽 round4 / unified | 头发顶点 | 形态键 | 身份误差 | VRM |
+| --- | --- | --- | --- | --- | --- |
+| SweetOval | 111.31 / 111.31 | 6762 / 6762 | 57 / 57 | 0.000179 mm | 19 材质 |
+| CoolSharp | 100.75 / 100.75 | 10028 / 10028 | 57 / 57 | 0.000179 mm | ok |
+| GenkiRound | 128.82 / 128.82 | 8679 / 8679 | 57 / 57 | 0.000179 mm | ok |
+
+`--only` / `--skip-evidence` 是这次新加的两个开关：前者只跑指定角色，后者跳过渲染/拼图/表演片段，用来做快速可移植性验证（单角色 13 s）。
 
 ## 5. 边界（别过度承诺）
 

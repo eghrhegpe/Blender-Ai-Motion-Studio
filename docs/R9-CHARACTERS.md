@@ -181,3 +181,28 @@ cd /home/user/motion-studio
 3. **每角色一张 shade 贴图**：找回头发层次，去掉第 7 节第 2 条的取舍。
 4. **闭眼/张嘴的逐角色几何审查**：三种眼型下量化眼睑闭合的缝隙与穿插，必要时加 1–2 个局部 corrective key。
 5. **独立运行时验证**：three-vrm 里加载三个 VRM，跑同一段表演，截图对照 Blender 内结果。
+
+## 10. 模板可替换（2026-12-23 追加）
+
+脚本原来写死 `bpy.data.objects["Hair001"]`，只认 round4 那一套命名。同一族的 unified 模板把头发对象叫 `Hair`（旁边还有 `Hair_Strand_L` 42 顶点、`Bow_Asym`、`Boot_L/R`），一换模板就 KeyError。
+
+现在改成按结构解析（`workbench/r-experiments/rig_semantics.py`，纯 Python 可单测）：脸 = 带 ≥10 个形态键的网格、头发 = 名字含 hair 且顶点最多（排除 strand）、身体 = 最大蒙皮网格、骨架 = 拥有最多子网格的 ARMATURE。解析结果写进产物 JSON 的 `rig` 字段，换模板时可追溯选了什么。
+
+两个模板跑同一套参数，数字逐项相同：
+
+| 角色 | 颌宽 round4 / unified | 头发顶点 round4 / unified | 形态键 | 身份误差 |
+| --- | --- | --- | --- | --- |
+| SweetOval | 111.31 / 111.31 | 6762 / 6762 | 57 / 57 | 0.000179 mm |
+| CoolSharp | 100.75 / 100.75 | 10028 / 10028 | 57 / 57 | 0.000179 mm |
+| GenkiRound | 128.82 / 128.82 | 8679 / 8679 | 57 / 57 | 0.000179 mm |
+
+unified 全流程 **151.1 s**（含渲染与拼图），round4 单角色无渲染 **13.2 s**。
+
+证据：`docs/media/evidence/r9-characters/r9-lineup-unified-template.png`（unified 模板下三个角色的拼图）、`r9-unified-template.json`（完整读数，含 `rig` 解析结果与 `muted_modifiers`）。
+
+踩到两个只有换模板才会暴露的坑，都已修：
+
+1. **模板文件停在姿态里**。unified 打开时骨骼带着上一轮动作，未清姿态时"身份误差"读成 **98.51 mm** 且三个表情完全相同——那是残余旋转，不是脸的问题。清 `animation_data` + `matrix_basis.identity()` 后回到 0.000179 mm。这条与 R10 膝部基线踩的是同一个坑。
+2. **模板面部挂着 Geometry Nodes 描边修改器**（`MToon Outline (..._Face_00_SKIN)`）。测量前屏蔽非 ARMATURE 修改器，否则"原始顶点 vs 求值顶点"会被描边壳撑开。屏蔽记录在 `rig.muted_modifiers`。
+
+一个仍有噪声的地方：unified 导出 VRM 时导出器打了 12 条 `ValueError: too many values to unpack`（round4 是 0 条），但导出继续、产物 19 个材质（round4 17 个，多出袜子/靴子两个材质）、回读 57 键与三个表情全部通过——是导出器对这批材质的告警，不是丢数据。详情见 `docs/CHARACTER-REUSE-PREREQS.md`。
