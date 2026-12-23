@@ -360,3 +360,92 @@ blender -b -P workbench/body-gt/check_measurement_binding.py -- --input m3-out/f
 python workbench/body-gt/render_anny_local_fit.py --results m3-out --out m3.webp
 python tests/test_anny_local_fit.py
 ```
+
+## M4：跨 phenotype 可达域及同身高风格对照（2026-12-23）
+
+使用 M1 实际 VRoid V03 的冻结量体报告（同一个 14 平面水平腰截面代理，
+不是 Anny 原生腰路径）；Anny 0.6.2 固定 gender=.65、age=.6、muscle=.5，
+对 height/weight/proportions 各取 0.15/0.5/0.85，合计 27 个基础体型，
+每个体型一次批量推理基线 + 四个局部控制各 ±0.5/±1，共 459 个实际评估。
+局部参数范围沿用 [−1,1]。全局范围 [0.15,0.85] 是本次研究约束；并非
+模型数学极限。[Anny 官方文档](https://naver.github.io/anny/build/shape_parameterization.html)
+明确支持批量求值，也提醒大局部形变可能产生不合理网格。
+
+### 1. 已测得的局部原语跨体型稳定性
+
+| 局部维度 | 27 体型 −1 的实测区间 (mm) | +1 的实测区间 (mm) |
+|---|---:|---:|
+| 原生腰路径 | −99.61…−96.11 | +100.75…+103.38 |
+| 肩关节跨度 | −26.80…−26.80 | +49.80…+49.80 |
+| 上臂关节长度 | −48.41…−48.37 | +69.58…+69.64 |
+| 前臂关节长度 | −44.78…−44.31 | +64.22…+64.67 |
+
+以 ±0.5 的差构成局部 4×4 响应矩阵（同为 mm 单位），条件数 2.577–2.649，
+最大非对角读数 0.034mm / 参数单位。所有单控制采样的原生身高变化为 0。
+这支持复用四个成熟原语，但不证明任意组合的表面形态/动画质量、所有人体
+参数或整个连续空间也具有这些性质。
+
+### 2. 真实参考约束比普通加权拟合更重要
+
+目标身高 157.915cm、腰截面 49.789cm、肩关节跨度 21.736cm，
+双侧平均上/前臂 21.925/21.430cm。容差分别为 10/5/5/5/5mm。
+腿与手只作留出读数，未纳入目标。A（3 全局）与 B（3 全局+4 局部）
+都从两个起点进行带边界正规化最小二乘，记录停止状态、活跃边界及误差。
+最小二乘最好的 A/B 实际分别把身高缩短 144.20/80.20mm，显然不是
+设计目标；即使 B 的上下臂目标接近，不能把严重缩矮称为风格拟合成功。
+因此补做等身高 A/B 与 C（B+两个现有 torso-scale-horiz/depth 控制）
+对照；用实际 skin height 验证高度参数插值的结果。
+
+同身高三路线结果（所选为两起点中目标 RMS 较低者，mm，正数为过大）：
+
+| 路线 | 身高误差 | 腰截面误差 | 肩关节跨度误差 | 上臂/前臂误差 |
+|---|---:|---:|---:|---:|
+| A 全局 | <0.001 | +134.04 | +123.71 | +24.24 / +2.24 |
+| B 全局 + 4 局部 | <0.001 | +63.05 | +75.23 | +0.41 / −0.095 |
+| C B + 躯干宽深 | <0.001 | −0.045 | +0.339 | +0.007 / +0.087 |
+
+两次 C 起点均找到五项目标误差小于 1mm 的实际解（最大 0.339/0.900mm），
+尽管都达到 16 次函数求值上限，不能声称最优。**原生控制组合能突破 M3 的
+缩肩上限**，不必先手写局部形变。C 的 torso-scale-horiz 约 −0.946，
+肩控制约 −1，腰控制约 −0.878；同时留下大腿 +6.25mm、小腿 −28.84mm、
+手关节到中指端 +33.44mm 的未拟合误差。图中 C 躯干侧缘明显趋直，
+说明尺寸目标满足不等于二次元轮廓/体表质量满足；头身比、胸背/腰臀
+过渡、手脚形态及衣物适配均未验证。
+
+![M4 等身高原生拟合，真实剪影和八项误差](media/evidence/body-gt/m4-anny-height-fit.webp)
+
+### 3. 真实骨架复现与独立局部应变
+
+选中 C 的原生 163 骨及权重导入 Blender 4.3.2。rest、肘 local X 90°、
+膝 world X 90°（根据 E7 解剖方向核对，确认踝向后移动）、
+肩 local X −60° 和重开验证，顶点最大差 0.000413mm。
+肘/肩局部轴为固定压力测试，不宣称特定解剖动作。
+用以休息态关节中心为球心、半径 75mm 的三角面直接测局部主伸缩率，
+对照相同 global 参数、全部局部参数归零（区域按各自的真实关节中心选取；
+不是严格相同三角面 ID 的差分）。
+
+| C 样本 | 肩 s2 p05 | 肩 s1 p95 | 膝 s2 p05 | 肘 s2 p05 |
+|---|---:|---:|---:|---:|
+| 同 global、无局部 | .3061 | 1.6322 | .3561 | .4508 |
+| 拟合 C | .3262 | 1.8640 | .3561 | .4539 |
+
+肩部局部压缩没有整体加重，但高分位伸长上升约 14%，仍有 4.11% 邻域
+三角面 s2<.3（对照 5.10%）。膝/肘同样存在压缩，不可因 Blender
+源值复现就认为没有塌陷/穿插。本轮没有执行视觉动态近景、全身自交、
+DQS 或 PSD 替代比较；这些应与真实角色创作目标联动，不继续纯数值优化。
+
+完整证据：[459 采样和 A/B](media/evidence/body-gt/m4-anny-reachability.json)、
+[同身高三路线、局部应变和原生复验](media/evidence/body-gt/m4-anny-height-fit.json)。
+参考 M4 提议的跨体型和留出量体设计，实际执行后得到与初始假设不同的结论。
+
+复现同 M3 环境：
+
+```sh
+python workbench/body-gt/probe_anny_reachability.py --out m4-out
+python workbench/body-gt/probe_anny_height_control.py --results m4-out
+# 可单独复用既有拟合结果，只重跑原生关节压力测试
+python workbench/body-gt/probe_anny_height_control.py --results m4-out --quality-only
+blender -b -P workbench/body-gt/check_measurement_binding.py -- --input m4-out/height-fit-bind.npz --out m4-out/bind
+python workbench/body-gt/render_anny_reachability.py --results m4-out --out m4.webp
+python tests/test_anny_reachability.py
+```
