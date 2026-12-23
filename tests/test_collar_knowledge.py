@@ -140,7 +140,7 @@ class CollarKnowledgeAssetsTest(unittest.TestCase):
         self.assertIn("closed_manifold", neg["NC_OpenSheet"]["fails"])
 
     def test_wear_rest_and_walk(self):
-        self.assertEqual(self.w["schema"], "collar-knowledge-wear/v2")
+        self.assertEqual(self.w["schema"], "collar-knowledge-wear/v3")
         self.assertIn("BONE", self.w["binding"])
         for key in ("collar_shirt", "collar_sailor"):
             rest = self.w["rest"][key]
@@ -153,7 +153,7 @@ class CollarKnowledgeAssetsTest(unittest.TestCase):
             for key in ("collar_shirt", "collar_sailor"):
                 objs = f["objects"][key]
                 for tgt, n in objs.items():
-                    if tgt == "Tops":
+                    if tgt in ("Tops", "body_attribution"):
                         continue  # root contact on the vest is design intent
                     self.assertEqual(n, 0, (key, f["frame"], tgt))
 
@@ -166,6 +166,23 @@ class CollarKnowledgeAssetsTest(unittest.TestCase):
         self.assertTrue(lim["walk_contact_pairs"])
         self.assertEqual(self.w["rest"]["cuff_sleeve"]["exact_outside_root"]["Tops"], 0)
         self.assertGreater(self.w["rest"]["cuff_sleeve"]["min_body_mm"], 1.0)
+
+    def test_body_gate_uses_attribution_not_raw_pairs(self):
+        # the host garment already clips the body, so Body contacts are split into
+        # inherited / attributed; only attributed ones can fail a gate
+        self.assertIn("inherited", self.w["root_policy"])
+        self.assertGreater(self.w["host_body_contacts"], 100)
+        for f in self.w["walk"]:
+            self.assertIn("host_body_contacts", f)   # rebuilt per frame, not reused from REST
+            for key in ("collar_shirt", "collar_sailor"):
+                a = f["objects"][key]["body_attribution"]
+                self.assertEqual(a["attributed"], 0, (key, f["frame"]))
+        cuff = [f["objects"]["cuff_sleeve"]["body_attribution"]["attributed"]
+                for f in self.w["walk"]]
+        # the cuff is genuinely at fault: its ring cuts the torso wall, which the vest
+        # never touches, so this must NOT be written off as inherited
+        self.assertGreater(max(cuff), 100)
+        self.assertIn(0, cuff)
 
     def test_skinned_copy_pipeline_and_ab_verdict(self):
         # the master -> skinned-copy pipeline is real: weights land on the arm bones,

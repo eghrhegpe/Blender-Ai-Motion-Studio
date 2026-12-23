@@ -382,7 +382,7 @@ def root_zone_from_spec(spec, margin_mm=3.0):
 
 
 def audit_collar(ob, spec, targets=("Tops", "Body", "Face", "Hair"), limit=8,
-                 loop_points=None, root_zone_mm=None, frame=None):
+                 loop_points=None, root_zone_mm=None, frame=None, body_host=None):
     if root_zone_mm is None:
         root_zone_mm = root_zone_from_spec(spec)
     mesh = cl.welded_eval_mesh(ob)
@@ -416,6 +416,8 @@ def audit_collar(ob, spec, targets=("Tops", "Body", "Face", "Hair"), limit=8,
         if loop_points is not None:
             entry["exact_outside_root"] = exact_outside_root(
                 ob, t, loop_points, zone_mm=root_zone_mm, limit=limit)
+        if nm == "Body" and body_host is not None:
+            entry["attribution"] = body_contact_attribution(ob, t, body_host, limit=limit)
         fit[nm] = entry
     ext = {
         "z_span_mm": round(float(coords[:, 2].max() - coords[:, 2].min()) / MM, 2),
@@ -457,6 +459,60 @@ def audit_collar(ob, spec, targets=("Tops", "Body", "Face", "Hair"), limit=8,
     }
 
 
+def host_body_triangle_set(host, body):
+    """Indices of body triangles that already intersect the host garment."""
+    vh, th = mk.evaluated_geometry(host)
+    vb, tb = mk.evaluated_geometry(body)
+    bh, bb = mk.bvh_from(vh, th), mk.bvh_from(vb, tb)
+    out = set()
+    for hi, bi in bh.overlap(bb):
+        if mk.triangles_intersect(vh[th[hi]], vb[tb[bi]]):
+            out.add(int(bi))
+    return out
+
+
+def attribute_with_set(accessory, body, host_body, host_name="host", limit=500):
+    va, ta = mk.evaluated_geometry(accessory)
+    vb, tb = mk.evaluated_geometry(body)
+    ba, bb = mk.bvh_from(va, ta), mk.bvh_from(vb, tb)
+    inherited, attributed, examples = 0, 0, []
+    for ai, bi in ba.overlap(bb):
+        if not mk.triangles_intersect(va[ta[ai]], vb[tb[bi]]):
+            continue
+        if int(bi) in host_body:
+            inherited += 1
+        else:
+            attributed += 1
+            if len(examples) < 5:
+                examples.append({"accessory_tri": int(ai), "body_tri": int(bi),
+                                 "at": [round(float(x), 3) for x in vb[tb[bi]].mean(0)]})
+        if inherited + attributed >= limit:
+            break
+    return {"pairs_total": inherited + attributed, "inherited": inherited,
+            "attributed": attributed, "attributed_examples": examples,
+            "host_body_contacts": len(host_body), "host": host_name,
+            "truncated": inherited + attributed >= limit}
+
+
+def body_contact_attribution(accessory, body, host, limit=500, host_body=None):
+    """Split `accessory` x `body` contacts into inherited and attributed ones.
+
+    The host garment is not clean against the body (docs/GARMENT-FIT.md: `Tops` has 6
+    outer-surface penetrations among 335 contacts), so an accessory sitting on the host
+    is hit by the same body triangles the host already has.  Counting those against the
+    accessory is a measurement artefact, not a modelling error.
+
+      inherited  : that body triangle also intersects the host garment
+      attributed : it does not -- the accessory's own fault
+
+    Pass `host_body` (from `host_body_triangle_set`) when measuring many frames, so the
+    host set is built once.
+    """
+    if host_body is None:
+        host_body = host_body_triangle_set(host, body)
+    return attribute_with_set(accessory, body, host_body, host_name=host.name, limit=limit)
+
+
 def collar_gates(m, *, min_stand_mm=8.0, min_fall_mm=14.0, min_clearance_mm=1.0):
     """Collars rest on the garment at the root, so penetration is judged outside that
     load-bearing band; Body / Face / Hair must never be penetrated at all."""
@@ -469,6 +525,12 @@ def collar_gates(m, *, min_stand_mm=8.0, min_fall_mm=14.0, min_clearance_mm=1.0)
             fit_ok = False
         if nm == "Tops":
             continue  # root contact with the host garment is the documented design intent
+        if nm == "Body" and "attribution" in v:
+            # the host garment already clips the body; only contacts the host does NOT
+            # also have are the accessory's own fault (docs/GARMENT-FIT.md)
+            if v["attribution"]["attributed"] != 0:
+                fit_ok = False
+            continue
         if v["exact_pairs"] != 0 or (v["min_mm"] is not None and v["min_mm"] < min_clearance_mm):
             fit_ok = False
     return {

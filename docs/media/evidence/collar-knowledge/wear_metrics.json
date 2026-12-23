@@ -1,8 +1,8 @@
 {
- "schema": "collar-knowledge-wear/v2",
- "generated_at_utc": "2026-12-23T14:45:01Z",
+ "schema": "collar-knowledge-wear/v3",
+ "generated_at_utc": "2026-12-23T16:26:05Z",
  "binding": "collars: rigid BONE parent to J_Bip_C_Chest; cuff: rigid BONE parent to J_Bip_L_UpperArm (shipped), plus a skinned mesh copy baked from the Curve master",
- "root_policy": "root band (collar line + stand*1.15 + 3 mm) may touch Tops by design; everything outside must stay clear, Body/Face/Hair must be clear entirely",
+ "root_policy": "root band (collar line + stand*1.15 + 3 mm) may touch Tops by design; everything outside must stay clear; Body contacts are split into inherited (the body triangle also cuts Tops) vs attributed (it does not) and only attributed ones fail the gate -- see docs/GARMENT-FIT.md",
  "rest": {
   "collar_shirt": {
    "object": "Collar_Shirt",
@@ -962,7 +962,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "collar_sailor": {
      "Tops": 0,
@@ -970,7 +974,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "cuff_sleeve": {
      "Tops": 12,
@@ -978,9 +986,14 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 162,
+      "inherited": 0
+     }
     }
-   }
+   },
+   "host_body_contacts": 246
   },
   {
    "frame": 5,
@@ -991,7 +1004,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "collar_sailor": {
      "Tops": 0,
@@ -999,7 +1016,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "cuff_sleeve": {
      "Tops": 53,
@@ -1007,9 +1028,14 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 149,
+      "inherited": 29
+     }
     }
-   }
+   },
+   "host_body_contacts": 251
   },
   {
    "frame": 9,
@@ -1020,7 +1046,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "collar_sailor": {
      "Tops": 0,
@@ -1028,7 +1058,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "cuff_sleeve": {
      "Tops": 26,
@@ -1036,9 +1070,14 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 150,
+      "inherited": 0
+     }
     }
-   }
+   },
+   "host_body_contacts": 340
   },
   {
    "frame": 13,
@@ -1049,7 +1088,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "collar_sailor": {
      "Tops": 0,
@@ -1057,7 +1100,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "cuff_sleeve": {
      "Tops": 15,
@@ -1065,9 +1112,14 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 165,
+      "inherited": 9
+     }
     }
-   }
+   },
+   "host_body_contacts": 256
   },
   {
    "frame": 17,
@@ -1078,7 +1130,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "collar_sailor": {
      "Tops": 0,
@@ -1086,7 +1142,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "cuff_sleeve": {
      "Tops": 20,
@@ -1094,9 +1154,14 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     }
-   }
+   },
+   "host_body_contacts": 240
   },
   {
    "frame": 21,
@@ -1107,7 +1172,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "collar_sailor": {
      "Tops": 0,
@@ -1115,7 +1184,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "cuff_sleeve": {
      "Tops": 25,
@@ -1123,9 +1196,14 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 278,
+      "inherited": 0
+     }
     }
-   }
+   },
+   "host_body_contacts": 245
   },
   {
    "frame": 25,
@@ -1136,7 +1214,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "collar_sailor": {
      "Tops": 0,
@@ -1144,7 +1226,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "cuff_sleeve": {
      "Tops": 68,
@@ -1152,9 +1238,14 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 149,
+      "inherited": 11
+     }
     }
-   }
+   },
+   "host_body_contacts": 336
   },
   {
    "frame": 29,
@@ -1165,7 +1256,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "collar_sailor": {
      "Tops": 0,
@@ -1173,7 +1268,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "cuff_sleeve": {
      "Tops": 85,
@@ -1181,9 +1280,14 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 172,
+      "inherited": 0
+     }
     }
-   }
+   },
+   "host_body_contacts": 285
   },
   {
    "frame": 33,
@@ -1194,7 +1298,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "collar_sailor": {
      "Tops": 0,
@@ -1202,7 +1310,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "cuff_sleeve": {
      "Tops": 12,
@@ -1210,9 +1322,14 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 158,
+      "inherited": 0
+     }
     }
-   }
+   },
+   "host_body_contacts": 250
   },
   {
    "frame": 34,
@@ -1223,7 +1340,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "collar_sailor": {
      "Tops": 0,
@@ -1231,7 +1352,11 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 0,
+      "inherited": 0
+     }
     },
     "cuff_sleeve": {
      "Tops": 12,
@@ -1239,9 +1364,14 @@
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
-     "self": 0
+     "self": 0,
+     "body_attribution": {
+      "attributed": 162,
+      "inherited": 0
+     }
     }
-   }
+   },
+   "host_body_contacts": 246
   }
  ],
  "skinning": {
@@ -1261,6 +1391,36 @@
   "modifiers": [
    "ARMATURE"
   ]
+ },
+ "host_body_contacts": 164,
+ "rest_attribution": {
+  "collar_shirt": {
+   "pairs_total": 0,
+   "inherited": 0,
+   "attributed": 0,
+   "attributed_examples": [],
+   "host_body_contacts": 164,
+   "host": "Tops",
+   "truncated": false
+  },
+  "collar_sailor": {
+   "pairs_total": 0,
+   "inherited": 0,
+   "attributed": 0,
+   "attributed_examples": [],
+   "host_body_contacts": 164,
+   "host": "Tops",
+   "truncated": false
+  },
+  "cuff_sleeve": {
+   "pairs_total": 0,
+   "inherited": 0,
+   "attributed": 0,
+   "attributed_examples": [],
+   "host_body_contacts": 164,
+   "host": "Tops",
+   "truncated": false
+  }
  },
  "walk_all_clear": false,
  "skinning_ab": {
@@ -1333,23 +1493,63 @@
    "walk_contact_pairs": {
     "1:Body": 66,
     "1:Tops": 12,
+    "1:body_attribution": {
+     "attributed": 162,
+     "inherited": 0
+    },
     "5:Body": 45,
     "5:Tops": 53,
+    "5:body_attribution": {
+     "attributed": 149,
+     "inherited": 29
+    },
     "9:Body": 6,
     "9:Tops": 26,
+    "9:body_attribution": {
+     "attributed": 150,
+     "inherited": 0
+    },
     "13:Body": 22,
     "13:Tops": 15,
+    "13:body_attribution": {
+     "attributed": 165,
+     "inherited": 9
+    },
     "17:Tops": 20,
+    "17:body_attribution": {
+     "attributed": 0,
+     "inherited": 0
+    },
     "21:Body": 63,
     "21:Tops": 25,
+    "21:body_attribution": {
+     "attributed": 278,
+     "inherited": 0
+    },
     "25:Body": 3,
     "25:Tops": 68,
+    "25:body_attribution": {
+     "attributed": 149,
+     "inherited": 11
+    },
     "29:Body": 4,
     "29:Tops": 85,
+    "29:body_attribution": {
+     "attributed": 172,
+     "inherited": 0
+    },
     "33:Body": 64,
     "33:Tops": 12,
+    "33:body_attribution": {
+     "attributed": 158,
+     "inherited": 0
+    },
     "34:Body": 66,
-    "34:Tops": 12
+    "34:Tops": 12,
+    "34:body_attribution": {
+     "attributed": 162,
+     "inherited": 0
+    }
    },
    "next_step": "fit the cuff against the *posed* sleeve and make it part of the sleeve surface (offset shell), not an independent ring; the same applies to an L8 boot shaft, which must also be skinned"
   }

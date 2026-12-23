@@ -124,7 +124,8 @@ def build_one(key, coll, mats, loop, info, profiles_coll):
     bpy.context.view_layer.update()
     frame = (dict(center=CUFF_CENTER, up=CUFF_AXIS) if sp["kind"] == "closed_circle"
              else dict(center=(0.0, 0.0, COLLAR_Z0), up=(0.0, 0.0, 1.0)))
-    metrics = clb.audit_collar(ob, sec, loop_points=pts, frame=frame)
+    metrics = clb.audit_collar(ob, sec, loop_points=pts, frame=frame,
+                               body_host=bpy.data.objects.get("Tops"))
     metrics["spec"] = {"section": sec, "lean_deg": sp["lean_deg"], "cyclic": cyclic,
                        "front_gap_deg": FRONT_GAP_DEG if sp["kind"] == "open" else None,
                        "radius_profile": sp["radius_profile"], "tilt_deg": sp.get("tilt_deg", 0.0),
@@ -195,7 +196,8 @@ def build_negatives(loop, coll, mats, profiles_coll):
                                   resolution_u=16, lean_deg=c["lean_deg"], cyclic=c["cyclic"],
                                   profiles_coll=profiles_coll, profile_object=prof, **sec)
         bpy.context.view_layer.update()
-        m = clb.audit_collar(ob, sec, loop_points=c["pts"])
+        m = clb.audit_collar(ob, sec, loop_points=c["pts"],
+                             body_host=bpy.data.objects.get("Tops"))
         g = clb.collar_gates(m)
         ob.location = offsets[idx % len(offsets)]  # contact-sheet layout for one evidence shot
         bpy.context.view_layer.update()
@@ -265,7 +267,8 @@ def build_human_route(loop, coll, mats):
              "boundary_edges": sum(1 for e in ob.data.edges if len(e.vertices) == 2 and
                                    sum(1 for p in ob.data.polygons if e.key[0] in p.vertices and
                                        e.key[1] in p.vertices) == 1)}
-    m = clb.audit_collar(ob, dict(sec, clearance_mm=COLLAR_CLEARANCE_MM), loop_points=loop)
+    m = clb.audit_collar(ob, dict(sec, clearance_mm=COLLAR_CLEARANCE_MM), loop_points=loop,
+                         body_host=bpy.data.objects.get("Tops"))
     dev = float(np.max(np.abs(r_meas - r_mean))) * 1000.0
     info = {"object": ob.name,
             "op_route": ["mesh.primitive_circle_add(vertices=24, fill_type='NOTHING')",

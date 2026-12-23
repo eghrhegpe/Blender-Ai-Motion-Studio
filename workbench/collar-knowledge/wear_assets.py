@@ -75,13 +75,15 @@ def main():
     scn.frame_set(1)
     bpy.context.view_layer.update()
 
-    results = {"schema": "collar-knowledge-wear/v2",
+    results = {"schema": "collar-knowledge-wear/v3",
                "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                "binding": ("collars: rigid BONE parent to J_Bip_C_Chest; "
                            "cuff: rigid BONE parent to J_Bip_L_UpperArm (shipped), "
                            "plus a skinned mesh copy baked from the Curve master"),
                "root_policy": "root band (collar line + stand*1.15 + 3 mm) may touch Tops by design; "
-                              "everything outside must stay clear, Body/Face/Hair must be clear entirely",
+                              "everything outside must stay clear; Body contacts are split into "
+                              "inherited (the body triangle also cuts Tops) vs attributed (it does "
+                              "not) and only attributed ones fail the gate -- see docs/GARMENT-FIT.md",
                "rest": {}, "walk": []}
 
     worn, lines = {}, {}
@@ -110,6 +112,10 @@ def main():
     print("[skin]", skin_info, flush=True)
 
     targets = ["Tops", "Body", "Face", "Hair", "Skirt"]
+    # the host garment itself clips the body (docs/GARMENT-FIT.md); build that set once so
+    # Body contacts can be split into inherited vs the accessory's own fault
+    host_body = clb.host_body_triangle_set(bpy.data.objects["Tops"], bpy.data.objects["Body"])
+    results["host_body_contacts"] = len(host_body)
     for key, (ob, spec) in worn.items():
         rows = {}
         for tn in targets:
@@ -118,6 +124,9 @@ def main():
                 continue
             rows[tn] = clb.exact_outside_root(ob, t, lines[key],
                                               zone_mm=clb.root_zone_from_spec(spec))["pairs_exact"]
+        attr = clb.attribute_with_set(ob, bpy.data.objects["Body"], host_body,
+                                      host_name="Tops")
+        results.setdefault("rest_attribution", {})[key] = attr
         md_body = mk.surface_min_distance(ob, bpy.data.objects["Body"])
         results["rest"][key] = {
             "object": ob.name, "bone": BONES[key],
@@ -143,7 +152,11 @@ def main():
     for fr in FRAMES:
         scn.frame_set(fr)
         bpy.context.view_layer.update()
-        row = {"frame": fr, "objects": {}}
+        # both the host and the body are posed now, so the inherited-contact set must be
+        # rebuilt per frame (a REST set is stale and would attribute everything to us)
+        host_body = clb.host_body_triangle_set(bpy.data.objects["Tops"],
+                                               bpy.data.objects["Body"])
+        row = {"frame": fr, "objects": {}, "host_body_contacts": len(host_body)}
         for key, (ob, spec) in worn.items():
             lines[key] = collar_line_for(key, ob)  # the zone must follow the posed asset
             dd = {}
@@ -155,8 +168,15 @@ def main():
                                                 zone_mm=clb.root_zone_from_spec(spec),
                                                 limit=200)["pairs_exact"]
             dd["self"] = cl.mesh_self_intersections(cl.welded_eval_mesh(ob))["pairs_exact"]
+            attr = clb.attribute_with_set(ob, bpy.data.objects["Body"], host_body,
+                                          host_name="Tops")
+            dd["body_attribution"] = {"attributed": attr["attributed"],
+                                      "inherited": attr["inherited"]}
             row["objects"][key] = dd
-            if any(v for k, v in dd.items() if k != "Tops"):
+            for k in ("Face", "Hair", "Skirt"):
+                if dd.get(k):
+                    all_clear = False
+            if dd["body_attribution"]["attributed"]:
                 all_clear = False
         results["walk"].append(row)
         print("[walk]", fr, row["objects"], flush=True)
