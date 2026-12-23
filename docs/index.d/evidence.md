@@ -83,5 +83,6 @@
 | [KITCHEN-ASSEMBLY-K1.md](../KITCHEN-ASSEMBLY-K1.md) | 实验记录 | 水槽地柜，真实龙头回放、原位加宽、接触与门板扫掠采样 |
 
 | [KITCHEN-ASSEMBLY-K2.md](../KITCHEN-ASSEMBLY-K2.md) | 实验记录 | 晨光厨房，L 形装配、局部轴改宽、门轴冲突负控与实际成片 |
+| [headless-comparison/README.md](../../workbench/headless-comparison/README.md) | 实验记录 | 同一水槽三路线，原生几何、外部录制、按需多视角及缺陷负控 |
 | [R9-CHARACTERS.md](../R9-CHARACTERS.md) | 实验记录（2026-12-23） | R9 三角色独立交付：身份位移烘焙进 Basis + 全部键（70→57 键，rest 误差 0.000179 mm、Joy/Surprised/Blink ≤0.000226 mm），GLB/VRM 回读均 57 键、rest 包围盒偏差 0；发型重组成 bob 6762 v / long 10028 v / side 8679 v（含 Bezier 呆毛），发色粉/藏青/暖栗、虹膜紫/灰蓝/翠绿；改色需亮度重建 + MToon Shade Color（仅改 Base Color 无效）；去色轮廓 IoU 0.924–0.971、躯干重合差异全在发区；24 帧转头 15°+眨眼+微笑 mp4；179.9 s |
 | [STUDY-CORNER.md](../STUDY-CORNER.md) | 实验记录（2026-12-23） | S1 书房角：desk/study-chair/shelf/dual-axis-lamp/cable-tray 五件课程资产原生 Append 装配，膝空间 0.240、膝深 0.450、靠背↔桌沿 0.030、架↔桌 0.120、椅×桌零冲突；发现桌侧柜顶层抽屉拉出 0.275 m 卡在大腿高度（该侧不可坐）与「整件 bbox ≠ 部件 bbox」的度量陷阱 |

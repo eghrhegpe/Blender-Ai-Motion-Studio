@@ -1,0 +1,814 @@
+{
+  "base_commit": "7e3c305543ef9df0b072aae49a5e59b989414881",
+  "blender": "4.3.2",
+  "shared_environment": true,
+  "A": {
+    "preview_export_s": 2.65,
+    "preview_check_s": 1.71,
+    "preview_frames_s": 7.43,
+    "preview_wall_s": 11.897,
+    "build_export_s": 2.17,
+    "build_check_s": 1.45,
+    "build_render_s": 119.7,
+    "build_page_s": 2.52,
+    "build_wall_s": 126.013,
+    "pack_wall_s": 7.214,
+    "steps": 38,
+    "pause_points": 236,
+    "frames": 3477
+  },
+  "B": {
+    "cold_wall_s": 2.412,
+    "metrics": {
+      "blender": "4.3.2",
+      "cage": {
+        "vertices": 572,
+        "faces": 520,
+        "edges": 1092
+      },
+      "solidify": {
+        "thickness": 0.0012000000569969416,
+        "offset": -1.0
+      },
+      "checkpoints": {
+        "rim": {
+          "vertices": 104,
+          "faces": 52,
+          "edges": 156,
+          "boundary_edges": 104,
+          "nonmanifold_including_boundary": 104,
+          "euler": 0,
+          "mins": [
+            -0.2800000011920929,
+            -0.22499999403953552,
+            0.8999999761581421
+          ],
+          "maxs": [
+            0.2800000011920929,
+            0.22499999403953552,
+            0.8999999761581421
+          ],
+          "size": [
+            0.5600000023841858,
+            0.44999998807907104,
+            0.0
+          ]
+        },
+        "bowl": {
+          "vertices": 364,
+          "faces": 312,
+          "edges": 676,
+          "boundary_edges": 104,
+          "nonmanifold_including_boundary": 104,
+          "euler": 0,
+          "mins": [
+            -0.2800000011920929,
+            -0.22499999403953552,
+            0.7199999690055847
+          ],
+          "maxs": [
+            0.2800000011920929,
+            0.22499999403953552,
+            0.8999999761581421
+          ],
+          "size": [
+            0.5600000023841858,
+            0.44999998807907104,
+            0.18000000715255737
+          ]
+        },
+        "drain": {
+          "vertices": 572,
+          "faces": 520,
+          "edges": 1092,
+          "boundary_edges": 104,
+          "nonmanifold_including_boundary": 104,
+          "euler": 0,
+          "mins": [
+            -0.2800000011920929,
+            -0.22499999403953552,
+            0.7099999785423279
+          ],
+          "maxs": [
+            0.2800000011920929,
+            0.22499999403953552,
+            0.8999999761581421
+          ],
+          "size": [
+            0.5600000023841858,
+            0.44999998807907104,
+            0.1899999976158142
+          ]
+        },
+        "solid": {
+          "vertices": 1144,
+          "faces": 1144,
+          "edges": 2288,
+          "boundary_edges": 0,
+          "nonmanifold_including_boundary": 0,
+          "euler": 0,
+          "mins": [
+            -0.2800000011920929,
+            -0.22499999403953552,
+            0.7088068127632141
+          ],
+          "maxs": [
+            0.2800000011920929,
+            0.22499999403953552,
+            0.8999999761581421
+          ],
+          "size": [
+            0.5600000023841858,
+            0.44999998807907104,
+            0.19119316339492798
+          ]
+        }
+      },
+      "drain": {
+        "verts": 52,
+        "radius_min": 0.04501847061101614,
+        "radius_max": 0.045018477722366335,
+        "diameter": 0.09003695019203099,
+        "angular_max_gap_deg": 13.58813131548667,
+        "center_ray_clear": true
+      },
+      "timing": {
+        "rim_evaluation": 0.001169,
+        "rim": 0.00477,
+        "bowl_evaluation": 0.004009,
+        "bowl": 0.008015,
+        "drain_evaluation": 0.001386,
+        "drain": 0.009797,
+        "solid_evaluation": 0.003527,
+        "solid": 0.006548,
+        "ray_check": 0.003827,
+        "model_elapsed_before_save": 0.032983,
+        "save": 0.000704
+      },
+      "total_seconds": 0.033704,
+      "object": "ABC_Native_Sink",
+      "collection": "ABC_Native_Sink"
+    },
+    "reopen_comparison": {
+      "A": {
+        "object": "水槽",
+        "cage_count": 572,
+        "eval_count": 1144,
+        "face_count": 1144,
+        "reopen_and_evaluate_s": 0.010040713000080359
+      },
+      "B": {
+        "object": "ABC_Native_Sink",
+        "cage_count": 572,
+        "eval_count": 1144,
+        "face_count": 1144,
+        "reopen_and_evaluate_s": 0.013369051999916337
+      },
+      "cage": {
+        "max_a_to_b": 6.664001972467304e-08,
+        "max_b_to_a": 6.664001972467304e-08,
+        "rms_a_to_b": 2.4554197017169943e-08,
+        "rms_b_to_a": 2.4554197017169943e-08
+      },
+      "evaluated": {
+        "max_a_to_b": 6.664001972467304e-08,
+        "max_b_to_a": 6.664001972467304e-08,
+        "rms_a_to_b": 2.4607728644316606e-08,
+        "rms_b_to_a": 2.4607728644316606e-08
+      },
+      "world_face_coordinate_signature_1um_equal": false,
+      "vertex_map_one_to_one": true,
+      "mapped_face_connectivity_equal": true,
+      "saved_B_mesh_objects": [
+        "ABC_Native_Sink"
+      ]
+    }
+  },
+  "common_faults": {
+    "baseline": {
+      "open_s": 0.0050563950001105695,
+      "inspect_s": 0.2344224910000321,
+      "object": "水槽",
+      "mesh_count": 1,
+      "size_mm": [
+        559.999942779541,
+        450.0000476837158,
+        191.19316339492798
+      ],
+      "center_mm": [
+        0.0,
+        0.0,
+        804.4033944606781
+      ],
+      "modifiers": [
+        [
+          "SOLIDIFY",
+          0.0012000000569969416
+        ]
+      ],
+      "topology": {
+        "vertices": 1144,
+        "edges": 2288,
+        "faces": 1144,
+        "euler": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_conflicts": 0,
+        "self_intersections": 0
+      },
+      "drain_hit": null,
+      "rear_hit": [
+        0.0,
+        0.21799999475479126,
+        0.8999999761581421
+      ],
+      "front_hit": [
+        0.0,
+        -0.21799999475479126,
+        0.8999999761581421
+      ],
+      "cross_triangle_pairs": 0,
+      "checks": {
+        "size": true,
+        "center": true,
+        "topology": true,
+        "bore_open": true,
+        "rear_flange": true,
+        "no_crossed_surfaces": true
+      }
+    },
+    "thickness": {
+      "open_s": 0.004524495000168827,
+      "inspect_s": 0.1763754539999809,
+      "object": "水槽",
+      "mesh_count": 1,
+      "size_mm": [
+        559.999942779541,
+        450.0000476837158,
+        193.57949495315552
+      ],
+      "center_mm": [
+        0.0,
+        0.0,
+        803.2102286815643
+      ],
+      "modifiers": [
+        [
+          "SOLIDIFY",
+          0.003599999938160181
+        ]
+      ],
+      "topology": {
+        "vertices": 1144,
+        "edges": 2288,
+        "faces": 1144,
+        "euler": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_conflicts": 0,
+        "self_intersections": 0
+      },
+      "drain_hit": null,
+      "rear_hit": [
+        0.0,
+        0.21799999475479126,
+        0.8999999761581421
+      ],
+      "front_hit": [
+        0.0,
+        -0.21799999475479126,
+        0.8999999761581421
+      ],
+      "cross_triangle_pairs": 0,
+      "checks": {
+        "size": false,
+        "center": false,
+        "topology": true,
+        "bore_open": true,
+        "rear_flange": true,
+        "no_crossed_surfaces": true
+      }
+    },
+    "floating": {
+      "open_s": 0.004974632000084966,
+      "inspect_s": 0.26665080099996885,
+      "object": "水槽",
+      "mesh_count": 1,
+      "size_mm": [
+        559.999942779541,
+        450.0000476837158,
+        191.19316339492798
+      ],
+      "center_mm": [
+        0.0,
+        0.0,
+        814.4033849239349
+      ],
+      "modifiers": [
+        [
+          "SOLIDIFY",
+          0.0012000000569969416
+        ]
+      ],
+      "topology": {
+        "vertices": 1144,
+        "edges": 2288,
+        "faces": 1144,
+        "euler": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_conflicts": 0,
+        "self_intersections": 0
+      },
+      "drain_hit": null,
+      "rear_hit": [
+        0.0,
+        0.21799999475479126,
+        0.9099999666213989
+      ],
+      "front_hit": [
+        0.0,
+        -0.21799999475479126,
+        0.9099999666213989
+      ],
+      "cross_triangle_pairs": 0,
+      "checks": {
+        "size": true,
+        "center": false,
+        "topology": true,
+        "bore_open": true,
+        "rear_flange": false,
+        "no_crossed_surfaces": true
+      }
+    },
+    "underside_collision": {
+      "open_s": 0.0066202919999795995,
+      "inspect_s": 0.24704917300005036,
+      "object": "水槽",
+      "mesh_count": 2,
+      "size_mm": [
+        559.999942779541,
+        450.0000476837158,
+        191.19316339492798
+      ],
+      "center_mm": [
+        0.0,
+        0.0,
+        804.4033944606781
+      ],
+      "modifiers": [
+        [
+          "SOLIDIFY",
+          0.0012000000569969416
+        ]
+      ],
+      "topology": {
+        "vertices": 1144,
+        "edges": 2288,
+        "faces": 1144,
+        "euler": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_conflicts": 0,
+        "self_intersections": 0
+      },
+      "drain_hit": null,
+      "rear_hit": [
+        0.0,
+        0.21799999475479126,
+        0.8999999761581421
+      ],
+      "front_hit": [
+        0.0,
+        -0.21799999475479126,
+        0.8999999761581421
+      ],
+      "cross_triangle_pairs": 11,
+      "checks": {
+        "size": true,
+        "center": true,
+        "topology": true,
+        "bore_open": true,
+        "rear_flange": true,
+        "no_crossed_surfaces": false
+      }
+    },
+    "missing_rear": {
+      "open_s": 0.005829158999858919,
+      "inspect_s": 0.2427262169999267,
+      "object": "水槽",
+      "mesh_count": 1,
+      "size_mm": [
+        559.999942779541,
+        430.53242564201355,
+        191.19316339492798
+      ],
+      "center_mm": [
+        0.0,
+        -9.733811020851135,
+        804.4033944606781
+      ],
+      "modifiers": [
+        [
+          "SOLIDIFY",
+          0.0012000000569969416
+        ]
+      ],
+      "topology": {
+        "vertices": 1088,
+        "edges": 2176,
+        "faces": 1088,
+        "euler": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_conflicts": 0,
+        "self_intersections": 0
+      },
+      "drain_hit": null,
+      "rear_hit": null,
+      "front_hit": [
+        0.0,
+        -0.21799999475479126,
+        0.8999999761581421
+      ],
+      "cross_triangle_pairs": 0,
+      "checks": {
+        "size": false,
+        "center": false,
+        "topology": true,
+        "bore_open": true,
+        "rear_flange": false,
+        "no_crossed_surfaces": true
+      }
+    }
+  },
+  "workbench_views": {
+    "baseline": {
+      "duration": 5.2484075039999425,
+      "renders": {
+        "isometric": 4.3172206899998855,
+        "rear": 0.6771108189998358,
+        "underside": 0.2460705619998862
+      }
+    },
+    "thickness": {
+      "duration": 0.6853162580000571,
+      "renders": {
+        "isometric": 0.2267574310001237,
+        "rear": 0.22332895199997438,
+        "underside": 0.2291531399998803
+      }
+    },
+    "floating": {
+      "duration": 0.679195271000026,
+      "renders": {
+        "isometric": 0.2123279279999224,
+        "rear": 0.21039637900003072,
+        "underside": 0.24960828799999035
+      }
+    },
+    "underside_collision": {
+      "duration": 0.5720309910000196,
+      "renders": {
+        "isometric": 0.24447906099999273,
+        "rear": 0.1519462559999738,
+        "underside": 0.16921287299987853
+      }
+    },
+    "missing_rear": {
+      "duration": 0.6749088640001446,
+      "renders": {
+        "isometric": 0.16755318900004568,
+        "rear": 0.31997457600004964,
+        "underside": 0.18061001599994597
+      }
+    }
+  },
+  "blind_visual": {
+    "elapsed_approx_s": 9,
+    "rear_missing": "identified with high confidence",
+    "thickness": "not identified",
+    "collision": "visible anomaly high confidence; cause uncertain",
+    "floating": "suspected upshift medium-high confidence, absolute level not measured"
+  },
+  "replay": {
+    "commit": "7b0474409ebd8c0e6c5f3bbae45391d5f983413e",
+    "license": "GPL-3.0-or-later",
+    "official_smoke_test": "fails at exact edge digest",
+    "default": {
+      "events": 19,
+      "operators": 0,
+      "checkpoints": 12,
+      "bytes": 30639,
+      "compressed_embedded_bytes": 2990,
+      "repairs": 11,
+      "replay_ms": 6.5
+    },
+    "explicit_undo": {
+      "events": 30,
+      "operators": 7,
+      "checkpoints": 12,
+      "bytes": 38028,
+      "compressed_embedded_bytes": 4014,
+      "repairs": 7,
+      "replay_ms": 8.4
+    },
+    "native_ops_replay_only": "unfaithful final geometry",
+    "converted_prefix": [
+      "PLANE",
+      "S X 0.280",
+      "S Y 0.225",
+      "G Z 0.900"
+    ],
+    "rejected_next": "APPLY missing RNA properties"
+  },
+  "mcp": {
+    "commit": "fe5ccc3fd87d7de90e015d40f99c7a8bae5ea9d0",
+    "license": "MIT",
+    "rust": "1.89.0",
+    "release_compile_s": 50.86,
+    "total_install_compile_s": 141,
+    "socket_transport": "blocked by environment AF_UNIX permission; not end-to-end MCP",
+    "job_wall_s": 2.179,
+    "job_inner_s": 0.018383,
+    "obs_call_count": 30,
+    "obs_total_wall_s": 5.693,
+    "obs": [
+      {
+        "label": "baseline_open",
+        "op": "file",
+        "seconds": 0.005275686000004498,
+        "request_utf8_bytes": 84,
+        "response_utf8_bytes": 105,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "baseline_info",
+        "op": "scene_info",
+        "seconds": 0.001134298999886596,
+        "request_utf8_bytes": 49,
+        "response_utf8_bytes": 938,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "baseline_check",
+        "op": "mesh_check",
+        "seconds": 0.0022144859999571054,
+        "request_utf8_bytes": 49,
+        "response_utf8_bytes": 378,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "baseline_cage_check",
+        "op": "mesh_check",
+        "seconds": 0.0012912849999793252,
+        "request_utf8_bytes": 50,
+        "response_utf8_bytes": 337,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "baseline_render",
+        "op": "render_views",
+        "seconds": 2.997463983999978,
+        "request_utf8_bytes": 177,
+        "response_utf8_bytes": 699,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "baseline_save_copy",
+        "op": "file",
+        "seconds": 0.0007545460000528692,
+        "request_utf8_bytes": 100,
+        "response_utf8_bytes": 105,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "baseline_reopen",
+        "op": "file",
+        "seconds": 0.006583295999917027,
+        "request_utf8_bytes": 95,
+        "response_utf8_bytes": 116,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "baseline_reopen_info",
+        "op": "scene_info",
+        "seconds": 0.0007434399999510788,
+        "request_utf8_bytes": 49,
+        "response_utf8_bytes": 949,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "baseline_reopen_check",
+        "op": "mesh_check",
+        "seconds": 0.004173205999904894,
+        "request_utf8_bytes": 49,
+        "response_utf8_bytes": 378,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "baseline_original_restore",
+        "op": "file",
+        "seconds": 0.008549027000071874,
+        "request_utf8_bytes": 84,
+        "response_utf8_bytes": 105,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "thickness_open",
+        "op": "file",
+        "seconds": 0.008159459000125935,
+        "request_utf8_bytes": 85,
+        "response_utf8_bytes": 106,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "thickness_info",
+        "op": "scene_info",
+        "seconds": 0.0007543060000898549,
+        "request_utf8_bytes": 49,
+        "response_utf8_bytes": 939,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "thickness_check",
+        "op": "mesh_check",
+        "seconds": 0.003622836999966239,
+        "request_utf8_bytes": 49,
+        "response_utf8_bytes": 378,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "thickness_cage_check",
+        "op": "mesh_check",
+        "seconds": 0.00327589500011527,
+        "request_utf8_bytes": 50,
+        "response_utf8_bytes": 337,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "floating_open",
+        "op": "file",
+        "seconds": 0.007154246000027342,
+        "request_utf8_bytes": 84,
+        "response_utf8_bytes": 105,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "floating_info",
+        "op": "scene_info",
+        "seconds": 0.0017147929997918254,
+        "request_utf8_bytes": 49,
+        "response_utf8_bytes": 940,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "floating_check",
+        "op": "mesh_check",
+        "seconds": 0.0031224330000441114,
+        "request_utf8_bytes": 49,
+        "response_utf8_bytes": 378,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "floating_cage_check",
+        "op": "mesh_check",
+        "seconds": 0.0012741089999508404,
+        "request_utf8_bytes": 50,
+        "response_utf8_bytes": 337,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "underside_collision_open",
+        "op": "file",
+        "seconds": 0.005396246999907817,
+        "request_utf8_bytes": 95,
+        "response_utf8_bytes": 116,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "underside_collision_info",
+        "op": "scene_info",
+        "seconds": 0.0009645220000038535,
+        "request_utf8_bytes": 49,
+        "response_utf8_bytes": 1268,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "underside_collision_check",
+        "op": "mesh_check",
+        "seconds": 0.005023947999916345,
+        "request_utf8_bytes": 49,
+        "response_utf8_bytes": 695,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "underside_collision_cage_check",
+        "op": "mesh_check",
+        "seconds": 0.0017923289999544068,
+        "request_utf8_bytes": 50,
+        "response_utf8_bytes": 654,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "missing_rear_open",
+        "op": "file",
+        "seconds": 0.00525150999988,
+        "request_utf8_bytes": 88,
+        "response_utf8_bytes": 109,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "missing_rear_info",
+        "op": "scene_info",
+        "seconds": 0.0012025309999899036,
+        "request_utf8_bytes": 49,
+        "response_utf8_bytes": 947,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "missing_rear_check",
+        "op": "mesh_check",
+        "seconds": 0.0030401090000395925,
+        "request_utf8_bytes": 49,
+        "response_utf8_bytes": 378,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "missing_rear_cage_check",
+        "op": "mesh_check",
+        "seconds": 0.0012138290001075802,
+        "request_utf8_bytes": 50,
+        "response_utf8_bytes": 336,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "missing_rear_render",
+        "op": "render_views",
+        "seconds": 0.37967330800006494,
+        "request_utf8_bytes": 181,
+        "response_utf8_bytes": 717,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "native_job_open",
+        "op": "file",
+        "seconds": 0.004688822999924014,
+        "request_utf8_bytes": 92,
+        "response_utf8_bytes": 113,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "native_job_info",
+        "op": "scene_info",
+        "seconds": 0.000790151000046535,
+        "request_utf8_bytes": 49,
+        "response_utf8_bytes": 1039,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "native_job_check",
+        "op": "mesh_check",
+        "seconds": 0.002179582999815466,
+        "request_utf8_bytes": 49,
+        "response_utf8_bytes": 385,
+        "ok": true,
+        "error": null
+      }
+    ],
+    "common_defect_specific_flags": 0,
+    "contact_sheet_bytes": [
+      34400,
+      33908
+    ]
+  }
+}

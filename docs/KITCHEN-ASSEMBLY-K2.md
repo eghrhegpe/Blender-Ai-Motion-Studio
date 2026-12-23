@@ -75,3 +75,7 @@ ffmpeg -hide_banner -i build/breakfast-tray/output/breakfast-tray/lesson.mp4 -an
 V02 已实际重新生成 2,937 帧视频并完整解码（有声 1.80s、静音 1.39s），ZIP 校验 0.04s。下面是两版实际编码后同帧，不是示意图。只在左侧模型视口内统计橙色像素，三帧从 0/0/24 变为 861/957/932，确认圆环恢复可见（像素颜色计数不等价于一般几何准确率）。
 
 ![V01 与 V02 的第 2–4 步实际同帧比对](media/evidence/kitchen-k2/breakfast-tray-wire-before-after.webp)
+
+## 无头生产工具竞争实验
+
+[同一真实水槽的 A/B/C 独立实验和复现脚本](../workbench/headless-comparison/README.md) 比较现有正式教程、直接 bpy/bmesh、Blender Replay 与 blender-mcp。发现原生建模只占很少时间；通用网格检查无法取代领域判据；后者的低成本多视角有实际价值，但当前环境未证实 MCP 传输且 Replay 无头事件覆盖不完整。保留正式教学执行链，后续按实际创作任务选择快速观察路径，不新增 DSL 或强制外部依赖。
