@@ -1,0 +1,328 @@
+{
+  "schema": "hair-strand-styling/v1",
+  "generated_at_utc": "2026-12-23T08:33:48Z",
+  "route": "L2-L3-hair-strand-styling",
+  "source": {
+    "file": "build/round4/jk-girl-cc0.blend",
+    "sha256": "706863690eb8ee7cddce39dc3195bbcb011e97f3f2692241d76b52737ccbd2a1"
+  },
+  "landmarks_world_m": {
+    "face_bbox_center": [
+      -0.0003,
+      -0.0327,
+      1.4705
+    ],
+    "eye_iris_center": [
+      -0.0003,
+      -0.0722,
+      1.4465
+    ],
+    "front_dir": [
+      -0.0,
+      -1.0,
+      0.0
+    ]
+  },
+  "hair_topology": {
+    "mesh_components": 264,
+    "cards": 160,
+    "single_ring_or_degenerate_components": 104,
+    "verts": 10028,
+    "faces": 12384,
+    "description": "264 disconnected mesh components; 160 have >=2 UV-V rings and are edited as UV-flow ribbon cards (V=1 root -> V=0 tip; 3-vertex rings in this asset); the remaining 104 tiny 4-vertex components collapse to <2 UV-V rings and are left untouched",
+    "ring_count_histogram": {
+      "9": 4,
+      "12": 2,
+      "13": 7,
+      "14": 19,
+      "15": 27,
+      "16": 25,
+      "17": 10,
+      "18": 10,
+      "19": 2,
+      "20": 2,
+      "21": 2,
+      "22": 6,
+      "24": 2,
+      "25": 2,
+      "29": 6,
+      "30": 4,
+      "31": 4,
+      "32": 14,
+      "34": 5,
+      "35": 6,
+      "36": 1
+    },
+    "bangs_selected_cards": 28,
+    "bangs_selected_vertices": 2160,
+    "bangs_selection_rule": "tip in front of face center by >2 cm, root above iris by >4 cm, tip below root, tip lower than iris+3 cm; cards with >=9 verts"
+  },
+  "controls": {
+    "BangsLength-15pct": {
+      "summary": {
+        "mean_length_ratio": 0.8496,
+        "mean_width_ratio": 1.0,
+        "mean_thickness_ratio": 0.9935,
+        "max_vertex_displacement_m": 0.0469,
+        "max_displacement_on_unselected_vertices": 0.0,
+        "selected_cards_length_m_before_after": [
+          0.2435,
+          0.2069
+        ]
+      }
+    },
+    "BangsWidth+20pct": {
+      "summary": {
+        "mean_length_ratio": 1.0,
+        "mean_width_ratio": 1.2,
+        "mean_thickness_ratio": 1.0,
+        "max_vertex_displacement_m": 0.00534,
+        "max_displacement_on_unselected_vertices": 0.0,
+        "selected_cards_length_m_before_after": [
+          0.2435,
+          0.2435
+        ]
+      }
+    },
+    "BangsCurl-10deg": {
+      "summary": {
+        "mean_length_ratio": 1.0074,
+        "mean_width_ratio": 1.0,
+        "mean_thickness_ratio": 0.9955,
+        "max_vertex_displacement_m": 0.04162,
+        "max_displacement_on_unselected_vertices": 0.0,
+        "selected_cards_length_m_before_after": [
+          0.2435,
+          0.2454
+        ]
+      }
+    }
+  },
+  "combined": {
+    "shape_values": {
+      "BangsLength-15pct": 1.0,
+      "BangsWidth+20pct": 1.0,
+      "BangsCurl-10deg": 1.0
+    },
+    "selected_mean_length_ratio": 0.8589,
+    "selected_mean_width_ratio": 1.1999,
+    "selected_mean_thickness_ratio": 0.9861
+  },
+  "old_baseline": {
+    "bangs": {
+      "shape_key": "OldBangsUniform85",
+      "selected_components": 28,
+      "selected_vertices": 1890
+    },
+    "tints": {
+      "hair_slot_0": {
+        "factors": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "mean_rgb_before": [
+          0.137,
+          0.1133,
+          0.1616
+        ],
+        "mean_rgb_after": [
+          0.5459,
+          0.4533,
+          0.6382
+        ],
+        "clipped_pixels_pct": 4.7337,
+        "luminance_correlation": 0.9991
+      },
+      "hair_slot_1": {
+        "factors": [
+          0.9206,
+          0.935,
+          1.1238
+        ],
+        "mean_rgb_before": [
+          0.8907,
+          0.8342,
+          0.8454
+        ],
+        "mean_rgb_after": [
+          0.82,
+          0.78,
+          0.9441
+        ],
+        "clipped_pixels_pct": 21.8182,
+        "luminance_correlation": 0.99987
+      }
+    }
+  },
+  "recolor": {
+    "old_naive": {
+      "hair_slot_0": {
+        "factors": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "mean_rgb_before": [
+          0.137,
+          0.1133,
+          0.1616
+        ],
+        "mean_rgb_after": [
+          0.5459,
+          0.4533,
+          0.6382
+        ],
+        "clipped_pixels_pct": 4.7337,
+        "luminance_correlation": 0.9991
+      },
+      "hair_slot_1": {
+        "factors": [
+          0.9206,
+          0.935,
+          1.1238
+        ],
+        "mean_rgb_before": [
+          0.8907,
+          0.8342,
+          0.8454
+        ],
+        "mean_rgb_after": [
+          0.82,
+          0.78,
+          0.9441
+        ],
+        "clipped_pixels_pct": 21.8182,
+        "luminance_correlation": 0.99987
+      }
+    },
+    "new_luminance_aware": {
+      "hair_slot_0": {
+        "slot": 0,
+        "image": "F00_000_Hair_00_01",
+        "target_rgb": [
+          0.78,
+          0.7,
+          0.95
+        ],
+        "gamma": 0.8,
+        "mean_luminance_before": 0.1218,
+        "target_luminance": 0.7351,
+        "mean_rgb_before": [
+          0.137,
+          0.1133,
+          0.1616
+        ],
+        "mean_rgb_after": [
+          0.7608,
+          0.6897,
+          0.8877
+        ],
+        "mean_luminance_after": 0.7191,
+        "luminance_correlation": 0.95731,
+        "luminance_p5_before": 0.0801,
+        "luminance_p95_before": 0.1857,
+        "luminance_p5_after": 0.5256,
+        "luminance_p95_after": 0.9755,
+        "highlight_rolloff_knee": 0.94,
+        "rolloff_pixels_pct": 44.2162,
+        "clipped_pixels_pct": 0.0,
+        "alpha_preserved": true
+      },
+      "hair_slot_1": {
+        "slot": 1,
+        "image": "F00_000_Hair_00_02",
+        "target_rgb": [
+          0.9,
+          0.87,
+          0.98
+        ],
+        "gamma": 1.0,
+        "mean_luminance_before": 0.847,
+        "target_luminance": 0.8843,
+        "mean_rgb_before": [
+          0.8907,
+          0.8342,
+          0.8454
+        ],
+        "mean_rgb_after": [
+          0.898,
+          0.8697,
+          0.9559
+        ],
+        "mean_luminance_after": 0.882,
+        "luminance_correlation": 0.99882,
+        "luminance_p5_before": 0.7578,
+        "luminance_p95_before": 0.9274,
+        "luminance_p5_after": 0.7912,
+        "luminance_p95_after": 0.9582,
+        "highlight_rolloff_knee": 0.94,
+        "rolloff_pixels_pct": 73.2645,
+        "clipped_pixels_pct": 0.0,
+        "alpha_preserved": true
+      }
+    }
+  },
+  "render_deltas": {
+    "full": {
+      "old_vs_before_changed_px": 8327,
+      "new_vs_before_changed_px": 8321,
+      "new_vs_old_changed_px": 7922,
+      "resolution": [
+        480,
+        640
+      ]
+    },
+    "face": {
+      "old_vs_before_changed_px": 56583,
+      "new_vs_before_changed_px": 56577,
+      "new_vs_old_changed_px": 53595,
+      "resolution": [
+        480,
+        480
+      ]
+    },
+    "three_quarter": {
+      "old_vs_before_changed_px": 47451,
+      "new_vs_before_changed_px": 47548,
+      "new_vs_old_changed_px": 45500,
+      "resolution": [
+        480,
+        480
+      ]
+    }
+  },
+  "contact_sheet": "docs/media/evidence/hair-styling/hair-styling-before-old-new.png",
+  "outputs": {
+    "hair-styled.blend": {
+      "bytes": 16373697,
+      "sha256": "45f52e09ab4fa124c1a79f79c84b4f61b4880283ad11130d0d050e64655bd053"
+    },
+    "hair-styled.glb": {
+      "bytes": 13543072,
+      "sha256": "687c1b63b951b6d8b23efbe20325ab78642aa7866c3f7ec2bac850ffaa6cf6eb"
+    }
+  },
+  "timings_s": {
+    "render_before_s": 5.106,
+    "render_old_s": 4.784,
+    "render_new_s": 4.669,
+    "save_blend_s": 0.376,
+    "export_glb_s": 2.177,
+    "total_s": 23.254
+  },
+  "tool": {
+    "blender": "5.2.5 LTS",
+    "vrm_addon": "4.10.7",
+    "api_cost_usd": 0.0,
+    "man_interventions": 0
+  },
+  "limitations": [
+    "Card edits only: no new hair cards, no scalp coverage planning, no hairline redesign; selected bangs are 28 UV-flow cards in this CC0 asset.",
+    "Length uses the card's centerline arc length from UV V flow; width scales lateral ring offsets; curl rotates rings rigidly around the root lateral axis. Combining three additive shape keys is linearised.",
+    "Thickness is a geometric proxy (cross-section deviation along ring normal), not volumetric hair thickness; cards have 3-vertex rings.",
+    "Bangs selection uses Face/EyeIris landmark geometry, but still assumes this asset's front-hair layout; other hairstyles need threshold review.",
+    "Luminance recolor operates in Blender's image working RGB space (not a full OCIO/OKLab colour-managed pipeline); target chroma and gamma are per-slot parameters.",
+    "No rig animation/dynamic collision test; static rest-pose renders and geometry invariants only."
+  ]
+}

@@ -182,6 +182,13 @@
 - **VRM 往返**：导出 17,445,332 B（operator FINISHED，含一条 exporter 材质日志异常），新进程重导入 11.22 s：99 骨、9 网格、unweighted=0、Face 57 形态键（含 Basis）、23 材质、24 图像；靴无 UV。
 - **渲染**：`build/round5/renders/final/unified_{front,right,back,left,face,boots}.png` 与 `walk_m2m_f{01,06,12,18,24,30}_right.png`（MToon + EEVEE，PIL 3×3 中值滤波）；记录 `r2a-final-render.json`。
 
+### 5.6 发束专业造型小实验（2026-12-23）
+
+- **修正 R3 两个硬伤**：旧法「整卡向发根缩 0.85」会连宽度/厚度一起缩；旧改色按均值比 × clamp 4，暗底达不到目标且高光硬截断。改按发卡 UV 流向拆环带（`Hair001` 264 组件 / 160 张多环 UV-flow 发卡），用 Face/EyeIris 相对几何选 28 张刘海卡 / 2,160 v。
+- **独立参数对照**：`BangsLength-15pct` 长度 0.8496×（宽 1.0000、厚 0.9935）；`BangsWidth+20pct` 宽 1.2000×（长 1.0000、厚 1.0000）；`BangsCurl-10deg` 曲率 -10°（长 1.0074、宽 1.0000、厚 0.9955）；未选中顶点位移 0，三者=1 组合长 0.8589 / 宽 1.1999 / 厚 0.9861。
+- **亮度改色**：旧法 Hair_01 硬截断 4.73%、Hair_02 21.82%；新法 Gamma+目标色度+高光软压缩，两张图均 **0% 硬截断**，Hair_02 亮度相关 0.9988、Hair_01 0.9573；输出 23.254 s / 0 API / 0 人工，视觉对照旧刘海缺口/尖刺→新连续齐刘海。
+- 限制：仅编辑 28 张已有刘海卡，不新建发束/发际线；静态 rest 姿态；厚度为 3 顶点环的几何代理。报告与复现：[HAIR-STRAND-STYLING.md](HAIR-STRAND-STYLING.md)。
+
 ## 6. 实验报告结构（e）
 
 以后每跑一条 R 路线（或 R 的下一阶段），报告一律按下面 8 节写，文件名 `docs/R-<路线>-<主题>.md` 并登记 `docs/index.d/evidence.md`：

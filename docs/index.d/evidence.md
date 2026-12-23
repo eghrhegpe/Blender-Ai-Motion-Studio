@@ -66,3 +66,4 @@
 | [VRM-TEMPLATE-ECOSYSTEM.md](../VRM-TEMPLATE-ECOSYSTEM.md) | 实验记录（2026-12-23） | VRoid 自动化/VRM 模板编辑生态调查：4 个非官方 MCP（Windows/Wine 2.14.0）、VRM 保留/丢失边界、开源生成/头发/服装项目筛选；CC0 VRM 模板 7 项 Blender Python 编辑 25.8 s、0 API、VRM 回读保留 99 骨与 2 自定义形态键，刘海启发式非生产级 |
 | [BODY-GT-X1-NATIVE-WORKFLOW.md](../BODY-GT-X1-NATIVE-WORKFLOW.md) | 实验记录（2026-12-23，探索） | X1 成熟服装流程对照（30 min）：单层袜+Solidify 与 E6 双层同拓扑（外壁 0.0012 mm）；裙改躯干主导权重+静止 Shrinkwrap 外侧 4 mm，穿出射线 128→49；靴=靴筒+袜壳派生鞋面（包脚，袜尖仍小穿出）；D/E 未跑 |
 | [BODY-GT-X2-ARTIST-BOOT.md](../BODY-GT-X2-ARTIST-BOOT.md) | 实验记录（2026-12-23，探索） | X2 美术师式靴子参数化探针：鞋楦(脚实测+余量)+鞋面(超椭圆放样)+鞋头帽/后跟围条面板+外底/后跟块+沿条+靴筒+靴口滚边+Subsurf，6 参数变体换高筒厚底靴；未绑定未姿态测试 |
+| [HAIR-STRAND-STYLING.md](../HAIR-STRAND-STYLING.md) | 实验记录（2026-12-23） | 发束专业造型小实验：Hair001 264 组件/160 环带发卡，Face/EyeIris 相对几何选 28 刘海卡；独立形态键长度 0.8496×（宽1.0/厚0.9935）、宽1.2×（长1.0）、卷10°；亮度改色 0% 硬截断 vs 旧法 4.73%/21.82%；23.25 s、0 API，视觉对照旧缺口/新齐刘海 |
