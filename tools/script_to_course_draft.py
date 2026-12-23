@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Turn a workbench script's box blocking into a draft course and prove it with the engine.
+
+Half of the "script -> tutorial" question is mechanical: every ``C.box(name, size, loc)``
+is one ADD (2 m cube) + three per-axis S + APPLY + three G, and the numbers the draft
+should promise are exactly the numbers the script already used.  This tool writes that
+draft, then re-exports it through ``engine/export.py`` and reports the per-part deviation,
+so the conversion is verified by geometry instead of by eye.
+
+What it deliberately does not do: bevels, subdivision, cloth, materials, camera work or
+any narration.  Those are not DSL verbs; they stay human work.
+
+Usage:
+  # 1) record the blocking (Blender)
+  blender -b --factory-startup --python-exit-code 1 -t 4 \
+    --python tools/scene_blocking_probe.py -- workbench/bedroom/bed_build.py \
+    workbench/bedroom/out/blocking.json
+  # 2) draft + verify
+  python3 tools/script_to_course_draft.py workbench/bedroom/out/blocking.json \
+    --out build/draft/bed-blocking.json --verify
+"""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CUBE = 2.0
+
+
+def group_of(name):
+    """leg_-1_-1 -> leg, slat_00 -> slat: drop trailing index tokens."""
+    parts = name.split("_")
+    while len(parts) > 1 and re.fullmatch(r"[+-]?\d+", parts[-1]):
+        parts.pop()
+    return "_".join(parts)
+
+
+def steps_for(name, size, loc):
+    steps = [{"cmd": "ADD", "title": f"添加{name}", "object": name}]
+    scaled = False
+    for axis, extent in zip("XYZ", size):
+        factor = round(extent / CUBE, 6)
+        if abs(factor - 1.0) > 1e-9:
+            steps.append({"cmd": f"S {axis} {factor:g}", "title": f"{name} 沿 {axis} 缩到 {extent:g} m"})
+            scaled = True
+    if scaled:
+        steps.append({"cmd": "APPLY", "title": f"应用{name}的缩放"})
+    for axis, value in zip("XYZ", loc):
+        if abs(value) > 1e-9:
+            steps.append({"cmd": f"G {axis} {value:g}", "title": f"{name} 沿 {axis} 移到 {value:g} m"})
+    return steps
+
+
+def contract_for(size, loc):
+    return {"size": [round(v, 4) for v in size],
+            "center": [round(v, 4) for v in loc],
+            "tol": 0.001,
+            "topology": {"components": 1, "boundaries": 0, "euler": 2, "nonmanifold_edges": 0}}
+
+
+def draft(blocking):
+    boxes = [p for p in blocking["parts"] if p["kind"] == "box"]
+    skipped = [p["name"] for p in blocking["parts"] if p["kind"] != "box"]
+    chapters, order = {}, []
+    for part in boxes:
+        key = group_of(part["name"])
+        if key not in chapters:
+            chapters[key] = {"title": f"{key}（块面）", "prep": "空场景，物体模式。",
+                             "result": f"{key} 的块面尺寸与位置就位。", "steps": [], "expect": {}}
+            order.append(key)
+        chapter = chapters[key]
+        chapter["steps"] += steps_for(part["name"], part["size"], part["loc"])
+        chapter["expect"][part["name"]] = contract_for(part["size"], part["loc"])
+    for key in order:
+        chapters[key]["title"] = f"{key}（{len(chapters[key]['expect'])} 件块面）"
+    course = {
+        "title": f"{Path(blocking['script']).stem} 块面草案",
+        "number": "D1",
+        "subtitle": "由工作台脚本自动生成的几何骨架",
+        "closing": "块面草案导出完成",
+        "summary": "此草案只含 ADD/S/APPLY/G，用于几何比对；倒角、细分与材质需人工补。",
+        "view": [30, 22],
+        "color": [0.86, 0.60, 0.36],
+        "chapters": [chapters[key] for key in order],
+        "source": {"script": blocking["script"], "skipped": skipped,
+                   "generated_by": "tools/script_to_course_draft.py"},
+    }
+    return course, skipped
+
+
+def verify(course_path, workdir):
+    """Export the draft with the real engine and diff every part's bbox."""
+    sys.path.insert(0, str(ROOT / "engine"))
+    from toolchain import blender_command  # noqa: E402
+    from contract_ledger import evaluated_snap  # noqa: E402
+
+    workdir.mkdir(parents=True, exist_ok=True)
+    target = workdir / course_path.name
+    shutil.copy2(course_path, target)
+    cmd = [blender_command(), "-b", "--factory-startup", "--python-exit-code", "1",
+           "-t", "4", "--python", str(ROOT / "engine" / "export.py"), "--", target.name]
+    run = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True)
+    if run.returncode != 0:
+        return {"ok": False, "error": (run.stderr or run.stdout)[-1500:]}
+    out = workdir / "output" / target.stem
+    wire = json.loads((out / "wire.json").read_text(encoding="utf-8"))
+    snaps = json.loads((out / "mesh.json").read_text(encoding="utf-8"))[1][-1]
+    measured = evaluated_snap(snaps, wire)
+    course = json.loads(course_path.read_text(encoding="utf-8"))
+    rows, worst = [], 0.0
+    for chapter in course["chapters"]:
+        for name, want in chapter["expect"].items():
+            verts, _tris = measured[name]
+            lo, hi = verts.min(0), verts.max(0)
+            size = [round(float(v), 4) for v in (hi - lo)]
+            center = [round(float(v), 4) for v in ((hi + lo) / 2)]
+            err = max(max(abs(a - b) for a, b in zip(size, want["size"])),
+                      max(abs(a - b) for a, b in zip(center, want["center"])))
+            worst = max(worst, err)
+            rows.append({"name": name, "size": size, "center": center, "error_m": round(err, 5)})
+    return {"ok": True, "parts": len(rows), "worst_error_m": round(worst, 5),
+            "pass": worst <= 0.001, "rows": rows, "output": str(out.relative_to(ROOT))}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("blocking", help="scene_blocking_probe.py output")
+    ap.add_argument("--out", default="build/draft/course.json")
+    ap.add_argument("--verify", action="store_true", help="export through engine/export.py and diff")
+    ap.add_argument("--report", help="write the verification report here (JSON)")
+    args = ap.parse_args()
+
+    blocking = json.loads(Path(args.blocking).read_text(encoding="utf-8"))
+    course, skipped = draft(blocking)
+    out = Path(args.out)
+    if not out.is_absolute():
+        out = ROOT / out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(course, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    steps = sum(len(c["steps"]) for c in course["chapters"])
+    print(json.dumps({"draft": str(out.relative_to(ROOT)), "chapters": len(course["chapters"]),
+                      "parts": sum(len(c["expect"]) for c in course["chapters"]),
+                      "steps": steps, "skipped": skipped}, ensure_ascii=False))
+
+    if args.verify:
+        report = verify(out, ROOT / "build" / "draft" / "_verify")
+        if args.report:
+            (ROOT / args.report).parent.mkdir(parents=True, exist_ok=True)
+            (ROOT / args.report).write_text(json.dumps(report, ensure_ascii=False, indent=1),
+                                            encoding="utf-8")
+        print(json.dumps({k: v for k, v in report.items() if k != "rows"}, ensure_ascii=False))
+        if not report.get("ok") or not report.get("pass"):
+            sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

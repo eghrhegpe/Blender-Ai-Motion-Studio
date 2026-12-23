@@ -159,4 +159,31 @@ blender -b --factory-startup --python-exit-code 1 -t 4 \
 
 价值判断：这套东西省的是**尺寸誊抄与回归**（当前每次改尺寸都要人工同步文档、证据、课程三份数字），不省**教学表达**。建议先只做“`expect` 自动填充 + 偏差报告”这一半——它不生成课程，也能立刻止住三处数字漂移；完整草案生成等真的要把卧室转课程时再做。
 
+### 10.1 已做出原型，并在床架上量过（`tools/scene_blocking_probe.py` + `tools/script_to_course_draft.py`）
+
+不能只停留在判断，所以把「几何一半」真做出来了：探针给 `bed_common` 打补丁后**跑一遍原脚本**（循环、常量照常求值，不靠 AST 猜），录下每次 `C.box` 的尺寸与位置；生成器把它们翻成 `ADD / S / APPLY / G`，再用**真引擎** `engine/export.py` 导出、按物体比 bbox。
+
+| 读数 | 值 |
+| --- | --- |
+| 录音到的构件 | 28 个 box（+1 个 Floor 平面，跳过：平面不能作首步） |
+| 生成章节 / 步数 | 7 章 / **202 步**（28 件 → 每件 7.2 步，`ADD` 是 2 m 立方体所致） |
+| 逐件 bbox 最大误差 | **0.00000 m**（28/28 全过，`--verify` 判定 pass） |
+| 整体包围盒 | 草案 1.620 × 2.195 × 0.970 = 成品 **1.620 × 2.195 × 0.970** |
+| 顶点覆盖 | 草案 1,414 v vs 成品 12,486 v（**11.3%**） |
+
+也就是说：**块面骨架 100% 可自动生成并可自证；倒角、Subsurf、被子的 Cloth、材质这些占 89% 顶点和全部观感的部分，仍然是人写。** 202 步/28 件也说明它只能当**规范草案（含 `expect`）**用，不能直接当课程——真实课程要把 7 步压成 1–2 步的可教动作。
+
+用法（两步，都在仓内跑）：
+
+```bash
+blender -b --factory-startup --python-exit-code 1 -t 4 \
+  --python tools/scene_blocking_probe.py -- workbench/bedroom/bed_build.py \
+  workbench/bedroom/out/blocking.json
+
+python3 tools/script_to_course_draft.py workbench/bedroom/out/blocking.json \
+  --out build/draft/bed-blocking.json --verify --report build/draft/bed-blocking-verify.json
+```
+
+`tests/test_script_to_course_draft.py`（7 项）锁住映射规则，并直接从 `engine/command_catalog.py` 读 `ADD` 的边长，防止「2 m 立方体」这个假设在两处各写一遍后漂移。
+
 本线到此收口：不新增 Cloth DSL、不做布料参数扫描、不做人体坐床、不强制转正式课程。
