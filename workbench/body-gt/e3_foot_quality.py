@@ -192,65 +192,9 @@ def extra_quad_metrics(v_new, quads, rest_v):
 
 
 def self_intersections(v, tris, grid=0.02, max_report=400, eps=2e-5):
-    """Non-adjacent triangle pairs with > eps penetration (vectorised SAT test).
-
-    eps (0.02 mm) keeps shared-position seam / touching triangles out.  The fan
-    triangulation itself is not counted because pairs sharing a vertex are skipped.
-    """
-    pts = v[tris]
-    lo, hi = pts.min(1), pts.max(1)
-    cells = np.floor((pts.mean(1) - pts.min()) / grid).astype(int)
-    buckets = {}
-    for i, c in enumerate(map(tuple, cells)):
-        buckets.setdefault(c, []).append(i)
-    offsets = [(0, 0, 0)]
-    for dx in (-1, 0, 1):
-        for dy in (-1, 0, 1):
-            for dz in (-1, 0, 1):
-                if (dx, dy, dz) > (0, 0, 0):
-                    offsets.append((dx, dy, dz))
-    pairs = []
-    tri_sets = [set(map(int, t)) for t in tris]
-    for key, ka in buckets.items():
-        for dx, dy, dz in offsets:
-            kb = buckets.get((key[0] + dx, key[1] + dy, key[2] + dz))
-            if not kb:
-                continue
-            for a in ka:
-                for b in kb:
-                    if b <= a:
-                        continue
-                    if len(tri_sets[a] & tri_sets[b]) > 0:
-                        continue
-                    if np.any(hi[a] < lo[b] + eps) or np.any(hi[b] < lo[a] + eps):
-                        continue
-                    pairs.append((a, b))
-    if not pairs:
-        return {"self_intersections": 0, "self_intersection_pairs": []}
-    ia = np.array([p[0] for p in pairs])
-    ib = np.array([p[1] for p in pairs])
-    P, Q = pts[ia], pts[ib]
-    axes = [np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]),
-            np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0])]
-    for i in range(3):
-        ei = P[:, (i + 1) % 3] - P[:, i]
-        for j in range(3):
-            ej = Q[:, (j + 1) % 3] - Q[:, j]
-            axes.append(np.cross(ei, ej))
-    alive = np.ones(len(P), dtype=bool)
-    for a in axes:
-        n = np.linalg.norm(a, axis=1)
-        valid = n > 1e-12
-        an = a / np.maximum(n, 1e-12)[:, None]
-        pp = np.einsum("mij,mj->mi", P, an)
-        qq = np.einsum("mij,mj->mi", Q, an)
-        overlap = np.minimum(pp.max(1), qq.max(1)) - np.maximum(pp.min(1), qq.min(1))
-        alive &= (~valid) | (overlap > eps)
-        if not alive.any():
-            break
-    idx = np.where(alive)[0]
-    hits = [(int(ia[k]), int(ib[k])) for k in idx]
-    return {"self_intersections": int(len(hits)), "self_intersection_pairs": hits[:max_report]}
+    """Delegate to tri_intersect (exact edge-triangle) so every probe shares one predicate."""
+    from tri_intersect import self_intersections as _impl
+    return _impl(v, tris, grid=grid, max_report=max_report)
 
 
 def ring_metrics(v_rest, v_new, quads):

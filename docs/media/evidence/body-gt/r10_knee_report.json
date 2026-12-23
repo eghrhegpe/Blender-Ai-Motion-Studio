@@ -1,0 +1,110 @@
+{
+  "schema": "r10-knee-baseline/v1",
+  "asset": {
+    "blend": "/home/user/motion-studio-sockboots/build/round5/jk-girl-unified.blend",
+    "armature": "Armature",
+    "body": "Body",
+    "verts": 4648,
+    "polys": 7732,
+    "bones": 99,
+    "tris_in_band": 230,
+    "band_half_height_m": 0.075
+  },
+  "hinge": {
+    "axis": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "anterior": [
+      0.0,
+      -0.183885,
+      -0.982948
+    ],
+    "up": [
+      -0.0,
+      0.982948,
+      -0.183885
+    ],
+    "knee": [
+      0.056602,
+      0.004054,
+      0.517588
+    ],
+    "flex_sign": 1.0
+  },
+  "sign_test": {
+    "+1": {
+      "posterior_m": 0.0575,
+      "dz_m": 0.0322,
+      "moved": 0.1442
+    },
+    "-1": {
+      "posterior_m": -0.0089,
+      "dz_m": 0.0178,
+      "moved": 0.1442
+    }
+  },
+  "pose_reset": {
+    "max_bone_drift_mm": 6e-05,
+    "cleared_action": true,
+    "band_side_sign": 1.0
+  },
+  "poses": {
+    "0": {
+      "s2_min": 1.0,
+      "s2_p05": 1.0,
+      "s2_lt03": 0.0,
+      "s1_max": 1.0,
+      "s1_p95": 1.0,
+      "tris_in_band": 230,
+      "knee_band_self_intersections": 0,
+      "ankle_posterior_m": 0.0,
+      "ankle_dz_m": 0.0
+    },
+    "30": {
+      "s2_min": 0.391,
+      "s2_p05": 0.578,
+      "s2_lt03": 0.0,
+      "s1_max": 1.323,
+      "s1_p95": 1.245,
+      "tris_in_band": 230,
+      "knee_band_self_intersections": 0,
+      "ankle_posterior_m": 0.1026,
+      "ankle_dz_m": 0.0661
+    },
+    "60": {
+      "s2_min": 0.028,
+      "s2_p05": 0.335,
+      "s2_lt03": 0.039,
+      "s1_max": 1.577,
+      "s1_p95": 1.425,
+      "tris_in_band": 230,
+      "knee_band_self_intersections": 0,
+      "ankle_posterior_m": 0.2859,
+      "ankle_dz_m": 0.2257
+    },
+    "90": {
+      "s2_min": 0.163,
+      "s2_p05": 0.413,
+      "s2_lt03": 0.022,
+      "s1_max": 1.734,
+      "s1_p95": 1.511,
+      "tris_in_band": 230,
+      "knee_band_self_intersections": 36,
+      "ankle_posterior_m": 0.5007,
+      "ankle_dz_m": 0.4358
+    },
+    "120": {
+      "s2_min": 0.186,
+      "s2_p05": 0.422,
+      "s2_lt03": 0.022,
+      "s1_max": 1.782,
+      "s1_p95": 1.565,
+      "tris_in_band": 230,
+      "knee_band_self_intersections": 30,
+      "ankle_posterior_m": 0.6896,
+      "ankle_dz_m": 0.6403
+    }
+  }
+}

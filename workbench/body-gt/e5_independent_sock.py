@@ -300,21 +300,9 @@ def intersect_pairs(Ta, Tb, max_pairs_report=50):
 
 
 def self_intersections(T, tri_vertex_sets, max_pairs_report=50):
-    c = T.mean(1)
-    r = np.linalg.norm(T - c[:, None], axis=2).max(1)
-    rmax = r.max()
-    tree = cKDTree(c)
-    tmin, tmax = aabb(T)
-    count = 0
-    for i in range(len(T)):
-        for j in tree.query_ball_point(c[i], r[i] + rmax):
-            if j <= i: continue
-            if r[i] + r[j] < np.linalg.norm(c[i] - c[j]): continue
-            if np.any(tmax[i] < tmin[j]) or np.any(tmax[j] < tmin[i]): continue
-            if tri_vertex_sets[i] & tri_vertex_sets[j]: continue   # 相邻三角共享顶点不算
-            if tri_tri(T[i], T[j]):
-                count += 1
-    return count
+    """Delegate to tri_intersect so every probe shares one exact predicate."""
+    from tri_intersect import pairs_from_tris
+    return len(pairs_from_tris(np.asarray(T, dtype=np.float64), tri_vertex_sets))
 
 
 def dense_samples(v, tris):
