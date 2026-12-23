@@ -82,7 +82,7 @@
 
 ## 4.1 门禁结果
 
-- Fast gate：`python3 run_tests.py --fast` → **939/939 PASS**（132.300 s）。
+- Fast gate：变基前干净提交 `1d3f8f2` 上 **939/939 PASS**（132.300 s）；变基到最新 `origin/master`（`ec0a23b`）后的最终提交上 **987/987 PASS**（130.643 s）。
 - 定向测试：`tests.test_folding_stand`、`test_assembly_runtime`、`test_expect_contract`、`test_semantics_ledger`、`test_course_check`、`test_docs` 等通过；`tests/test_capability_runtime.py` 在修复原生回放打包后 8 项能力检查 + 3 门课 native replay parity 全通过。
 - 变更域 Blender 门禁（干净提交 `1d3f8f2f33b128702bbe96a87aeda079ede322d5`，基线 `281bf09c573a9aed975fd8f029c936045435ee62`）：
 
@@ -93,7 +93,7 @@ python3 run_tests.py --changed 281bf09c573a9aed975fd8f029c936045435ee62 \
 cp /tmp/f2-changed-evidence.json docs/evidence/assembly-repair/changed-gate-evidence.json
 ```
 
-结果：**39/39 suites PASS**，`result=pass`、`inputs_stable=true`、`clean_commit_evidence=true`、`escalated_full_gate=true`；证据见 [changed-gate-evidence.json](evidence/assembly-repair/changed-gate-evidence.json)。三个原本因 F1 relations 失败的历史对照套件（`test_chair_mirror`、`test_desk_layout`、`test_lamp_assembly`）已在本提交中修正并复跑通过。
+结果：**39/39 suites PASS**，`result=pass`、`inputs_stable=true`、`clean_commit_evidence=true`、`escalated_full_gate=true`；证据见 [changed-gate-evidence.json](evidence/assembly-repair/changed-gate-evidence.json)。三个原本因 F1 relations 失败的历史对照套件（`test_chair_mirror`、`test_desk_layout`、`test_lamp_assembly`）已在该提交中修正并复跑通过。变基到 `ec0a23b` 时仅合并 `docs/index.d/evidence.md` 的索引行冲突，随后在最终提交上重跑 fast gate（987/987）确认纯 Python 契约。
 
 ## 5. 复现命令
 
