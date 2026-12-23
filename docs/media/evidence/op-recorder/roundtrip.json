@@ -1,5 +1,5 @@
 {
- "measured_on": "Blender 5.2.5 LTS, headless background sessions",
+ "measured_on": "Blender 5.2.5 LTS; background sessions and one xvfb GUI session",
  "probe_history_api": {
   "wm_operators_len": {
    "background_after_8_ops": 0,
@@ -14,11 +14,29 @@
   "edit_mode_stale_count": {"subdivide_number_cuts_2": {"verts_read_in_edit_mode": 8, "verts_after_mode_set_object": 56, "faces": 54}},
   "idname_py_shape": "object.select_all"
  },
- "roundtrip": {
-  "session": ["object.select_all", "object.delete", "mesh.primitive_cube_add", "object.mode_set", "mesh.select_all", "mesh.subdivide", "mesh.bevel", "object.mode_set", "object.modifier_add(SOLIDIFY)", "object.modifier_apply", "object.modifier_add(ARRAY)", "object.shade_flat", "object.mode_set"],
+ "measurement_traps": {
+  "hash_equality_too_strict": {"first_false_mismatch_at": "object.transform_apply", "actual_max_delta_m": 1.3e-08, "verdict": "float noise; accept with bbox tolerance 1e-06 m"},
+  "json_tuple_to_list": {"modifier_stack_compare": "[('SOLIDIFY','Solidify')] != [['SOLIDIFY','Solidify']]", "verdict": "normalize before comparing"},
+  "bbox_needs_view_layer_update": true,
+  "vector_props_skipped": {"property": "relative_offset_displace", "recorded": 1.1, "replayed": 1.0, "bbox_error_m": 0.2, "verdict": "capture array_length > 0 numeric props"}
+ },
+ "roundtrip_probe_session": {
   "steps": 13,
-  "ops_only": {"per_step_matched": "9/13", "first_divergence": "object.modifier_apply", "final": "DIFFERENT", "want": "97e5f6bafdbb7fb9", "got": "c65158f3e3ac7c29"},
-  "ops_plus_property_state": {"per_step_matched": "13/13", "final": "IDENTICAL"}
+  "ops_only": {"per_step_matched": "11/13", "first_divergence": "object.modifier_apply", "final": "DIFFERENT", "max_delta_m": 1.2000000476837158},
+  "ops_plus_property_state": {"per_step_matched": "13/13", "final": "IDENTICAL", "max_delta_m": 0.0}
+ },
+ "vertical_slice_freehand_mug": {
+  "session": ["select_all", "delete", "cylinder_add", "mode_set EDIT", "select_all", "inset", "extrude_region_move", "select_all DESELECT", "mode_set OBJECT", "torus_add", "transform_apply", "select_all", "join", "origin_set", "shade_smooth", "modifier_add SUBSURF", "modifier_add BEVEL", "modifier_apply", "transform_apply", "mode_set OBJECT"],
+  "operator_calls": 20,
+  "mapped_to_vocabulary": 17,
+  "step_coverage": 0.85,
+  "unmapped": ["object.delete", "object.join", "object.origin_set"],
+  "unmapped_class": "object-level assembly only, no modelling op missing",
+  "silent_edits": 3,
+  "silent_foldable": 3,
+  "silent_unfoldable": 0,
+  "replay": {"per_step_matched": "20/20", "final": "IDENTICAL", "max_delta_m": 0.0},
+  "mesh": {"verts": 1952, "faces": 1892}
  },
  "lesson_census": {"courses": 55, "chapters": 219, "steps": 1847, "distinct_cmd_tokens": 68, "steps_with_human_title": 1847}
 }
