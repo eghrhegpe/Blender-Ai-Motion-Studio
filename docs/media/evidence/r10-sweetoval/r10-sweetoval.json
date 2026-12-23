@@ -1,0 +1,124 @@
+{
+  "schema": "r10-sweetoval/v1",
+  "generated_at_utc": "2026-12-23T13:07:26Z",
+  "hair": {
+    "style": "bob",
+    "shell_rings": [
+      144,
+      30
+    ],
+    "strands": 19,
+    "vertices": 7770,
+    "bbox_m": [
+      [
+        -0.1263,
+        -0.1313,
+        1.3337
+      ],
+      [
+        0.1263,
+        0.1459,
+        1.6069
+      ]
+    ],
+    "tip_z_mm": 1333.7,
+    "material": "SweetOval_Hair",
+    "texture": "HairPinkTex",
+    "modifier": [
+      "SOLIDIFY"
+    ]
+  },
+  "face": {
+    "materials": [
+      "F00_000_00_FaceMouth_00_FACE",
+      "F00_000_00_EyeWhite_00_EYE",
+      "F00_000_00_FaceEyeline_00_FACE",
+      "F00_000_00_FaceEyelash_00_FACE",
+      "F00_000_00_FaceBrow_00_FACE",
+      "SweetOval_Iris",
+      "F00_000_00_EyeHighlight_00_EYE",
+      "F00_000_00_Face_00_SKIN",
+      "F00_000_00_EyeExtra_01_EYE"
+    ],
+    "shape_keys": 57
+  },
+  "outfit": {
+    "F00_001_01_Tops_01_CLOTH": {
+      "material": "SweetOval_Tops",
+      "tint": [
+        200,
+        124,
+        144
+      ],
+      "floor_gamma": [
+        0.18,
+        1.0
+      ]
+    },
+    "F00_001_01_Bottoms_01_CLOTH": {
+      "material": "SweetOval_Skirt",
+      "tint": [
+        118,
+        96,
+        130
+      ],
+      "floor_gamma": [
+        0.2,
+        0.95
+      ]
+    },
+    "F00_001_01_Accessory_Tie_01_CLOTH": {
+      "material": "SweetOval_Ribbon",
+      "tint": [
+        214,
+        96,
+        128
+      ],
+      "floor_gamma": [
+        0.25,
+        1.0
+      ]
+    }
+  },
+  "stance": {
+    "arms_down_deg": 62.0,
+    "elbow_deg": 8.0,
+    "head_yaw_deg": 4.0,
+    "head_roll_deg": -3.0
+  },
+  "renders": {
+    "body": [
+      "build/round8/r10-sweetoval/renders/front.png",
+      "build/round8/r10-sweetoval/renders/three_quarter.png",
+      "build/round8/r10-sweetoval/renders/side.png",
+      "build/round8/r10-sweetoval/renders/back.png"
+    ],
+    "head": [
+      "build/round8/r10-sweetoval/renders/head_front.png",
+      "build/round8/r10-sweetoval/renders/head_three_quarter.png",
+      "build/round8/r10-sweetoval/renders/head_side.png",
+      "build/round8/r10-sweetoval/renders/head_back.png"
+    ],
+    "closeup": "build/round8/r10-sweetoval/renders/face_closeup.png"
+  },
+  "outputs": {
+    "SweetOval.blend": 20460354,
+    "SweetOval.glb": 11180668,
+    "SweetOval.vrm": 19427012
+  },
+  "vrm_ok": true,
+  "vrm_error": "",
+  "seconds": 69.32,
+  "limitations": [
+    "Hair is generated from one lofted shell plus 13 pointed strands; it is not a sculpted asset and has no per-strand editability beyond the parameters in this script.",
+    "Iris keeps the template texture (pupil, rim, highlight) with a hue shift; no new iris art was drawn.",
+    "Outfit changes are MToon factors + luminance tints on the template textures, not new garment geometry.",
+    "Stance is a static pose on the existing rig; no animation and no VRM runtime check."
+  ],
+  "sheets": [
+    "docs/media/evidence/r10-sweetoval/r10-views.png",
+    "docs/media/evidence/r10-sweetoval/r10-head.png",
+    "docs/media/evidence/r10-sweetoval/r10-before-after.png",
+    "docs/media/evidence/r10-sweetoval/r10-closeup.png"
+  ]
+}
