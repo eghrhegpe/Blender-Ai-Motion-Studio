@@ -1,0 +1,193 @@
+{
+  "schema": "e9-sock-slack-sweep/v1",
+  "tag": "gap2_wall2",
+  "solver": "rest-space posterior knee ease along vertex normal",
+  "slack_field": "sigmoid(posterior/0.02)*exp(-((z-knee_z)/0.055)^2)",
+  "amps": {
+    "0": {
+      "0": {
+        "min_clearance_mm": 2.021,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.0,
+        "min_edge_stretch": 1.0
+      },
+      "30": {
+        "min_clearance_mm": 1.164,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.374,
+        "min_edge_stretch": 0.685
+      },
+      "60": {
+        "min_clearance_mm": -0.395,
+        "triangle_intersections_sock_body": 38,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.682,
+        "min_edge_stretch": 0.389
+      },
+      "90": {
+        "min_clearance_mm": -2.86,
+        "triangle_intersections_sock_body": 504,
+        "sock_self_intersections": 303,
+        "max_edge_stretch": 1.948,
+        "min_edge_stretch": 0.228
+      },
+      "120": {
+        "min_clearance_mm": -4.909,
+        "triangle_intersections_sock_body": 1098,
+        "sock_self_intersections": 856,
+        "max_edge_stretch": 2.156,
+        "min_edge_stretch": 0.137
+      }
+    },
+    "1": {
+      "0": {
+        "min_clearance_mm": 2.022,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.0,
+        "min_edge_stretch": 1.0
+      },
+      "30": {
+        "min_clearance_mm": 1.469,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.374,
+        "min_edge_stretch": 0.68
+      },
+      "60": {
+        "min_clearance_mm": -0.171,
+        "triangle_intersections_sock_body": 10,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.682,
+        "min_edge_stretch": 0.378
+      },
+      "90": {
+        "min_clearance_mm": -3.097,
+        "triangle_intersections_sock_body": 458,
+        "sock_self_intersections": 330,
+        "max_edge_stretch": 1.949,
+        "min_edge_stretch": 0.224
+      },
+      "120": {
+        "min_clearance_mm": -5.0,
+        "triangle_intersections_sock_body": 1000,
+        "sock_self_intersections": 861,
+        "max_edge_stretch": 2.157,
+        "min_edge_stretch": 0.138
+      }
+    },
+    "2": {
+      "0": {
+        "min_clearance_mm": 2.022,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.0,
+        "min_edge_stretch": 1.0
+      },
+      "30": {
+        "min_clearance_mm": 1.704,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.373,
+        "min_edge_stretch": 0.675
+      },
+      "60": {
+        "min_clearance_mm": 0.114,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.681,
+        "min_edge_stretch": 0.367
+      },
+      "90": {
+        "min_clearance_mm": -4.104,
+        "triangle_intersections_sock_body": 402,
+        "sock_self_intersections": 378,
+        "max_edge_stretch": 1.95,
+        "min_edge_stretch": 0.22
+      },
+      "120": {
+        "min_clearance_mm": -5.02,
+        "triangle_intersections_sock_body": 920,
+        "sock_self_intersections": 868,
+        "max_edge_stretch": 2.158,
+        "min_edge_stretch": 0.136
+      }
+    },
+    "3": {
+      "0": {
+        "min_clearance_mm": 2.022,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.0,
+        "min_edge_stretch": 1.0
+      },
+      "30": {
+        "min_clearance_mm": 1.796,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.373,
+        "min_edge_stretch": 0.668
+      },
+      "60": {
+        "min_clearance_mm": 0.394,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.68,
+        "min_edge_stretch": 0.355
+      },
+      "90": {
+        "min_clearance_mm": -4.389,
+        "triangle_intersections_sock_body": 360,
+        "sock_self_intersections": 449,
+        "max_edge_stretch": 1.95,
+        "min_edge_stretch": 0.218
+      },
+      "120": {
+        "min_clearance_mm": -5.644,
+        "triangle_intersections_sock_body": 850,
+        "sock_self_intersections": 879,
+        "max_edge_stretch": 2.158,
+        "min_edge_stretch": 0.134
+      }
+    },
+    "4": {
+      "0": {
+        "min_clearance_mm": 2.023,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.0,
+        "min_edge_stretch": 1.0
+      },
+      "30": {
+        "min_clearance_mm": 1.888,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.373,
+        "min_edge_stretch": 0.662
+      },
+      "60": {
+        "min_clearance_mm": 0.673,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.68,
+        "min_edge_stretch": 0.343
+      },
+      "90": {
+        "min_clearance_mm": -4.653,
+        "triangle_intersections_sock_body": 328,
+        "sock_self_intersections": 478,
+        "max_edge_stretch": 1.951,
+        "min_edge_stretch": 0.215
+      },
+      "120": {
+        "min_clearance_mm": -6.228,
+        "triangle_intersections_sock_body": 810,
+        "sock_self_intersections": 873,
+        "max_edge_stretch": 2.159,
+        "min_edge_stretch": 0.133
+      }
+    }
+  }
+}

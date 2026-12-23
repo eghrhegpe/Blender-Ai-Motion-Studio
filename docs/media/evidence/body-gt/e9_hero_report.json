@@ -1,0 +1,66 @@
+{
+  "sock": "E8 gap2_wall2_ease2 (gap 2mm, wall 2mm) SurfaceDeform on T2 target body",
+  "body": "E6 body + E8_Knee120_T2 shape key (Blender-native masked CS)",
+  "poses": {
+    "0": {
+      "min_clearance_mm": 2.022,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 1512,
+      "tris_total": 17920,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 0,
+      "max_edge_stretch": 1.0,
+      "min_edge_stretch": 1.0
+    },
+    "30": {
+      "min_clearance_mm": 2.022,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 1580,
+      "tris_total": 17920,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 0,
+      "max_edge_stretch": 1.352,
+      "min_edge_stretch": 0.562
+    },
+    "60": {
+      "min_clearance_mm": 0.933,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 1734,
+      "tris_total": 17920,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 198,
+      "max_edge_stretch": 1.583,
+      "min_edge_stretch": 0.109
+    },
+    "90": {
+      "min_clearance_mm": -6.642,
+      "max_penetration_mm": 6.642,
+      "penetrating_samples": 1030,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 2336,
+      "tris_total": 17920,
+      "triangle_intersections_sock_body": 452,
+      "sock_self_intersections": 741,
+      "max_edge_stretch": 1.757,
+      "min_edge_stretch": 0.107
+    },
+    "120": {
+      "min_clearance_mm": -6.867,
+      "max_penetration_mm": 6.867,
+      "penetrating_samples": 1254,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 2628,
+      "tris_total": 17920,
+      "triangle_intersections_sock_body": 676,
+      "sock_self_intersections": 863,
+      "max_edge_stretch": 1.763,
+      "min_edge_stretch": 0.062
+    }
+  }
+}
