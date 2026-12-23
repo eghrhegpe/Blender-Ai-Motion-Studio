@@ -1,0 +1,478 @@
+{
+  "blender": "4.3.2",
+  "tap_sha256": "333db06e3490dea2d2aeef4908805a3ee7fbb0b0547013521bc444ee5eaaf9ab",
+  "cases": [
+    {
+      "width_m": 0.9,
+      "carcass_thickness_m": 0.018,
+      "worktop_thickness_m": 0.04,
+      "measured_bounds": {
+        "left": [
+          [
+            -0.45000001788139343,
+            -0.30000001192092896,
+            0.11000001430511475
+          ],
+          [
+            -0.4320000112056732,
+            0.30000001192092896,
+            0.8700000047683716
+          ]
+        ],
+        "right": [
+          [
+            0.4320000112056732,
+            -0.30000001192092896,
+            0.11000001430511475
+          ],
+          [
+            0.45000001788139343,
+            0.30000001192092896,
+            0.8700000047683716
+          ]
+        ],
+        "bottom": [
+          [
+            -0.4320000112056732,
+            -0.30000001192092896,
+            0.10999999940395355
+          ],
+          [
+            0.4320000112056732,
+            0.30000001192092896,
+            0.12800000607967377
+          ]
+        ],
+        "back": [
+          [
+            -0.4320000112056732,
+            0.28200000524520874,
+            0.12800002098083496
+          ],
+          [
+            0.4320000112056732,
+            0.30000001192092896,
+            0.8700000047683716
+          ]
+        ],
+        "counter": [
+          [
+            -0.4699999988079071,
+            -0.32499998807907104,
+            0.8700000047683716
+          ],
+          [
+            0.4699999988079071,
+            0.32499998807907104,
+            0.9100000262260437
+          ]
+        ],
+        "sink": [
+          [
+            -0.3089999854564667,
+            -0.257999986410141,
+            0.718999981880188
+          ],
+          [
+            0.3089999854564667,
+            0.17800000309944153,
+            0.9129999876022339
+          ]
+        ],
+        "drain": [
+          [
+            -0.025291770696640015,
+            -0.057328421622514725,
+            0.2800000011920929
+          ],
+          [
+            0.025291770696640015,
+            -0.02267157845199108,
+            0.722000002861023
+          ]
+        ]
+      },
+      "cutout_control_sha256": "c2dc5a430433c7549f5343ababa4f2b7cbf2d4c6e2156a6e11395272ac56797e",
+      "relations": [
+        {
+          "chapter": null,
+          "objects": [
+            "\u5e95\u5ea7",
+            "Quartz worktop"
+          ],
+          "type": "contact",
+          "distance": 0.0,
+          "expected": {
+            "tol": 0.0002
+          },
+          "ok": true,
+          "metric": "surface_distance",
+          "message": "",
+          "candidates": 10741,
+          "raw_tri_pairs": 1175040,
+          "triangles": [
+            1152,
+            1020
+          ],
+          "bvh_nodes": [
+            511,
+            511
+          ]
+        },
+        {
+          "chapter": null,
+          "objects": [
+            "Sink with drain opening",
+            "Quartz worktop"
+          ],
+          "type": "contact",
+          "distance": 0.0,
+          "expected": {
+            "tol": 0.0002
+          },
+          "ok": true,
+          "metric": "surface_distance",
+          "message": "",
+          "candidates": 3604,
+          "raw_tri_pairs": 829440,
+          "triangles": [
+            1152,
+            720
+          ],
+          "bvh_nodes": [
+            511,
+            255
+          ]
+        },
+        {
+          "chapter": null,
+          "objects": [
+            "Sink with drain opening",
+            "Drain tailpiece"
+          ],
+          "type": "contact",
+          "distance": 0.0,
+          "expected": {
+            "tol": 0.0005
+          },
+          "ok": true,
+          "metric": "surface_distance",
+          "message": "",
+          "candidates": 2024,
+          "raw_tri_pairs": 207360,
+          "triangles": [
+            288,
+            720
+          ],
+          "bvh_nodes": [
+            127,
+            255
+          ]
+        },
+        {
+          "chapter": null,
+          "objects": [
+            "Carcass left",
+            "Quartz worktop"
+          ],
+          "type": "contact",
+          "distance": 0.0,
+          "expected": {
+            "tol": 0.0002
+          },
+          "ok": true,
+          "metric": "surface_distance",
+          "message": "",
+          "candidates": 486,
+          "raw_tri_pairs": 13824,
+          "triangles": [
+            12,
+            1152
+          ],
+          "bvh_nodes": [
+            3,
+            511
+          ]
+        }
+      ],
+      "door_samples": 20,
+      "max_door_overlap_pairs": 0,
+      "outlet_xy": [
+        -7.450580596923828e-09,
+        0.05499999411404133
+      ],
+      "fixed_hashes": {
+        "\u5e95\u5ea7": "a79c84abb9ee0b0c862ad546c474ab7fe6154ad43d987ac87d3d594237895d52",
+        "\u9600\u4f53": "4a21061b20b6b51a61af4695fbd9de9157a3066fd6b62c8c71d8be1953a49b3e",
+        "\u51fa\u6c34\u7ba1": "1d2340eb9d7383184df4355f3f82162aa315a8c11703c1cede60a1284264ad4e",
+        "\u8d77\u6ce1\u5668": "3d2f7751eb04173390d6879dd8ceb770c0145cbaeae35001a5727d6dd225ee54",
+        "\u63a7\u5236\u8f74": "d33eec34f7808a6ecbc26ddf33571dc2df4d3f4d1fa5a08d12b1d8ae145fe6ca",
+        "\u62e8\u6746": "297859d1b78a966724266caa919715f4c676ef49f34318d2b99a81c45979b551",
+        "Sink with drain opening": "2bb536414378bf4aebae4d4e9c568e630bb339965b2908638277e670843bef31",
+        "Drain tailpiece": "a74421195c71a8a71de9a1baffc6b3768e3e8da7cfa4395865d43355b1cd1601"
+      },
+      "floating_tap_negative_mm": 12.000024318695068,
+      "native_objects": [
+        "Carcass back",
+        "Carcass bottom",
+        "Carcass left",
+        "Carcass right",
+        "Door L",
+        "Door R",
+        "Drain tailpiece",
+        "Oak splashback",
+        "Pull L",
+        "Pull R",
+        "Quartz worktop",
+        "Recessed plinth",
+        "Sink with drain opening",
+        "Stage floor",
+        "Stage wall",
+        "\u51fa\u6c34\u7ba1",
+        "\u5e95\u5ea7",
+        "\u62e8\u6746",
+        "\u63a7\u5236\u8f74",
+        "\u8d77\u6ce1\u5668",
+        "\u9600\u4f53"
+      ],
+      "reopen_hashes_match": true,
+      "reopen_assembly_pass": true
+    },
+    {
+      "width_m": 1.05,
+      "carcass_thickness_m": 0.018,
+      "worktop_thickness_m": 0.04,
+      "measured_bounds": {
+        "left": [
+          [
+            -0.5250000357627869,
+            -0.30000001192092896,
+            0.11000001430511475
+          ],
+          [
+            -0.5070000290870667,
+            0.30000001192092896,
+            0.8700000047683716
+          ]
+        ],
+        "right": [
+          [
+            0.5070000290870667,
+            -0.30000001192092896,
+            0.11000001430511475
+          ],
+          [
+            0.5250000357627869,
+            0.30000001192092896,
+            0.8700000047683716
+          ]
+        ],
+        "bottom": [
+          [
+            -0.5070000290870667,
+            -0.30000001192092896,
+            0.10999999940395355
+          ],
+          [
+            0.5070000290870667,
+            0.30000001192092896,
+            0.12800000607967377
+          ]
+        ],
+        "back": [
+          [
+            -0.5070000290870667,
+            0.28200000524520874,
+            0.12800002098083496
+          ],
+          [
+            0.5070000290870667,
+            0.30000001192092896,
+            0.8700000047683716
+          ]
+        ],
+        "counter": [
+          [
+            -0.5450000166893005,
+            -0.32499998807907104,
+            0.8700000047683716
+          ],
+          [
+            0.5450000166893005,
+            0.32499998807907104,
+            0.9100000262260437
+          ]
+        ],
+        "sink": [
+          [
+            -0.3089999854564667,
+            -0.257999986410141,
+            0.718999981880188
+          ],
+          [
+            0.3089999854564667,
+            0.17800000309944153,
+            0.9129999876022339
+          ]
+        ],
+        "drain": [
+          [
+            -0.025291770696640015,
+            -0.057328421622514725,
+            0.2800000011920929
+          ],
+          [
+            0.025291770696640015,
+            -0.02267157845199108,
+            0.722000002861023
+          ]
+        ]
+      },
+      "cutout_control_sha256": "c2dc5a430433c7549f5343ababa4f2b7cbf2d4c6e2156a6e11395272ac56797e",
+      "relations": [
+        {
+          "chapter": null,
+          "objects": [
+            "\u5e95\u5ea7",
+            "Quartz worktop"
+          ],
+          "type": "contact",
+          "distance": 0.0,
+          "expected": {
+            "tol": 0.0002
+          },
+          "ok": true,
+          "metric": "surface_distance",
+          "message": "",
+          "candidates": 10843,
+          "raw_tri_pairs": 1175040,
+          "triangles": [
+            1152,
+            1020
+          ],
+          "bvh_nodes": [
+            511,
+            511
+          ]
+        },
+        {
+          "chapter": null,
+          "objects": [
+            "Sink with drain opening",
+            "Quartz worktop"
+          ],
+          "type": "contact",
+          "distance": 0.0,
+          "expected": {
+            "tol": 0.0002
+          },
+          "ok": true,
+          "metric": "surface_distance",
+          "message": "",
+          "candidates": 2512,
+          "raw_tri_pairs": 829440,
+          "triangles": [
+            1152,
+            720
+          ],
+          "bvh_nodes": [
+            511,
+            255
+          ]
+        },
+        {
+          "chapter": null,
+          "objects": [
+            "Sink with drain opening",
+            "Drain tailpiece"
+          ],
+          "type": "contact",
+          "distance": 0.0,
+          "expected": {
+            "tol": 0.0005
+          },
+          "ok": true,
+          "metric": "surface_distance",
+          "message": "",
+          "candidates": 2024,
+          "raw_tri_pairs": 207360,
+          "triangles": [
+            288,
+            720
+          ],
+          "bvh_nodes": [
+            127,
+            255
+          ]
+        },
+        {
+          "chapter": null,
+          "objects": [
+            "Carcass left",
+            "Quartz worktop"
+          ],
+          "type": "contact",
+          "distance": 0.0,
+          "expected": {
+            "tol": 0.0002
+          },
+          "ok": true,
+          "metric": "surface_distance",
+          "message": "",
+          "candidates": 378,
+          "raw_tri_pairs": 13824,
+          "triangles": [
+            12,
+            1152
+          ],
+          "bvh_nodes": [
+            3,
+            511
+          ]
+        }
+      ],
+      "door_samples": 20,
+      "max_door_overlap_pairs": 0,
+      "outlet_xy": [
+        -7.450580596923828e-09,
+        0.05499999411404133
+      ],
+      "fixed_hashes": {
+        "\u5e95\u5ea7": "a79c84abb9ee0b0c862ad546c474ab7fe6154ad43d987ac87d3d594237895d52",
+        "\u9600\u4f53": "4a21061b20b6b51a61af4695fbd9de9157a3066fd6b62c8c71d8be1953a49b3e",
+        "\u51fa\u6c34\u7ba1": "1d2340eb9d7383184df4355f3f82162aa315a8c11703c1cede60a1284264ad4e",
+        "\u8d77\u6ce1\u5668": "3d2f7751eb04173390d6879dd8ceb770c0145cbaeae35001a5727d6dd225ee54",
+        "\u63a7\u5236\u8f74": "d33eec34f7808a6ecbc26ddf33571dc2df4d3f4d1fa5a08d12b1d8ae145fe6ca",
+        "\u62e8\u6746": "297859d1b78a966724266caa919715f4c676ef49f34318d2b99a81c45979b551",
+        "Sink with drain opening": "2bb536414378bf4aebae4d4e9c568e630bb339965b2908638277e670843bef31",
+        "Drain tailpiece": "a74421195c71a8a71de9a1baffc6b3768e3e8da7cfa4395865d43355b1cd1601"
+      },
+      "floating_tap_negative_mm": 12.000024318695068,
+      "native_objects": [
+        "Carcass back",
+        "Carcass bottom",
+        "Carcass left",
+        "Carcass right",
+        "Door L",
+        "Door R",
+        "Drain tailpiece",
+        "Oak splashback",
+        "Pull L",
+        "Pull R",
+        "Quartz worktop",
+        "Recessed plinth",
+        "Sink with drain opening",
+        "Stage floor",
+        "Stage wall",
+        "\u51fa\u6c34\u7ba1",
+        "\u5e95\u5ea7",
+        "\u62e8\u6746",
+        "\u63a7\u5236\u8f74",
+        "\u8d77\u6ce1\u5668",
+        "\u9600\u4f53"
+      ],
+      "reopen_hashes_match": true,
+      "reopen_assembly_pass": true
+    }
+  ]
+}

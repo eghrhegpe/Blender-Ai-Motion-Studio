@@ -74,3 +74,5 @@
 | [MODELING-KNOWLEDGE.md](../MODELING-KNOWLEDGE.md) | 实验记录（2026-12-23） | 基础三维建模知识专项：星形发卡/镂空金属扣等四件可穿戴资产的几何验证、试穿与知识迁移证据 |
 | [FACE-SLIDERS.md](../FACE-SLIDERS.md) | 实验记录（2026-12-23） | 7 脸型键 + 4 眼型键；原始 v1 预设数据未验证 Blender 滑块范围；独立 V06 原生复核修正截断，六预设/27 组合/存档重开求值一致，BigRound 与眨眼的交叉项仍为试验。原 R2a GLB/VRM 重新导出待验证 |
 | [FACE-CHARACTERS.md](../FACE-CHARACTERS.md) | 实验记录（2026-12-23） | 三角色：13 键（7 脸型+4 眼型+2 眉毛）组合出 SweetOval/CoolSharp/GenkiRound；下颌 100.8/111.3/128.8 mm、眼高 44.5/56.9/55.2 mm、眼距 15.9/14.7/27.7 mm；欧氏 6-20 vs 2-18 相关 0.99/最大差 1.92 mm，Dijkstra 相关 0.81/94 顶点/6.52 mm；转头 18°+眨眼、歪头 12°+微笑可动画；滑块范围显式覆盖负值、原生求值最大误差 0.0003 mm；GLB/VRM 回读 70 键；63.3 s |
+
+| [KITCHEN-ASSEMBLY-K1.md](../KITCHEN-ASSEMBLY-K1.md) | 实验记录 | 水槽地柜，真实龙头回放、原位加宽、接触与门板扫掠采样 |
