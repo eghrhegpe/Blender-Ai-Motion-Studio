@@ -12,17 +12,17 @@
 | `R` | 两用 | `R <轴> <度>`；轴 X/Y/Z | 正负号按右手定则；非原点轴心用顶层 cursor + PIVOT CURSOR | — | mug, fan-linked |
 | `D` | 物体 | `D <轴> <米>`；默认复制并移动（Shift+D） | linked:true 走 Alt+D 关联复制（共用 mesh）；仅布尔值且只能写在 D 上 | — | louver-copy, fan-linked |
 | `I` | 编辑 | `I <宽度米>`；无（必填） | 内插面：先选中目标面 | — | desk, nightstand |
-| `E` | 编辑 | `E <轴> <米>`；无（必填），米值可负 | 挤出选中面/边；负值向内 | — | boot-sole, sock-loop |
+| `E` | 编辑 | `E <轴> <米>`；无（必填），米值可负 | 挤出选中面/边；负值向内 | — | boot-sole, goblet |
 | `SOFT` | 编辑 | `SOFT S <轴> <倍率> <半径米>`；无（必填，倍率与半径 > 0） | 比例编辑缩放（原生 Smooth 衰减，半径米；O 开启后缩放，滚轮调半径，默认 1.0 m） | — | bow |
 | `PG` | 编辑 | `PG <轴> <米> <半径米>`；无（必填，位移非零、半径 > 0） | 比例编辑移动（Smooth 衰减，半径米）；先选顶点；O 开启，滚轮调半径 | — | skirt |
 | `PS` | 编辑 | `PS <倍率> <半径米>`；无（必填，> 0） | 比例编辑等比缩放（Smooth 衰减，半径米）；O 开启，滚轮调半径 | — | — |
 | `PIVOT` | 两用 | `PIVOT CURSOR\|MEDIAN`；默认 MEDIAN（中点） | 切换轴心点；CURSOR 以顶层 cursor（默认原点）为轴心，影响旋转与缩放 | — | dual-axis-lamp, fan-linked |
 | `BEND` | 物体 | `BEND <轴> <角度>`；轴 X/Y/Z，角度 -360..360 且非零 | 追加简易变形（SIMPLE_DEFORM / BEND）修改器；可连续叠放 | — | tshirt-c, tshirt-d |
-| `TAB` | 物体 | `TAB`；— | 进入编辑模式；编辑命令必须夹在 TAB 与 EXIT 之间 | — | boot-sole, bow |
-| `EXIT` | 编辑 | `EXIT`；— | 退出编辑回到物体模式；课程结束时不能仍在编辑模式 | — | boot-sole, bow |
+| `TAB` | 物体 | `TAB`；— | 进入编辑模式；编辑命令必须夹在 TAB 与 EXIT 之间 | — | bow, skirt |
+| `EXIT` | 编辑 | `EXIT`；— | 退出编辑回到物体模式；课程结束时不能仍在编辑模式 | — | bow, skirt |
 | `PRE` | 编辑 | `PRE`；— | 切到边选择并取消全选 | — | bow, chair |
 | `VMODE` | 编辑 | `VMODE`；— | 切到顶点选择模式 | — | skirt, umbrella |
-| `ALL` | 编辑 | `ALL`；— | 全选当前模式下的元素 | — | boot-sole, bow |
+| `ALL` | 编辑 | `ALL`；— | 全选当前模式下的元素 | — | bow, paired-support |
 | `DESEL` | 编辑 | `DESEL`；— | 仅取消全选并保持当前模式 | — | skirt |
 | `CLEAR` | 编辑 | `CLEAR`；— | 取消选择，检查布线 | — | chair, desk |
 | `CHECKER` | 编辑 | `CHECKER [步长]`；默认 2；显式步长 2..32 | 按极角隔点保留；带步长需完整闭合等分环，F9 改数量/偏移核对相位 | verts | skirt, umbrella |
