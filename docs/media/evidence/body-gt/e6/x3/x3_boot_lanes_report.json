@@ -1,0 +1,489 @@
+{
+ "meta": {
+  "experiment": "X3 boot modeling lanes A/B/C",
+  "body": "E6 right foot (sockR rest outer wall cloud)",
+  "pose": "D4 right hip 30 / knee 40 / ankle 20",
+  "x2_frozen": "docs/media/evidence/body-gt/e6/x2 (commit 2329bcd)",
+  "scale_note": "lane C asset is a VRoid (small-proportion) shoe; 167.4 mm length vs E6 foot 258.4 mm — not worn on E6"
+ },
+ "ab": {
+  "lanes": {
+   "A": {
+    "base": {
+     "verts": 226,
+     "faces": 221,
+     "edges": 446,
+     "boundary_edges": 12,
+     "nonmanifold_edges": 0
+    },
+    "evaluated": {
+     "verts": 11050,
+     "faces": 11048,
+     "edges": 22096,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0
+    },
+    "evaluated_modifier_check": {
+     "verts": 11050,
+     "faces": 11048,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "components": 1,
+     "volume_cm3": 423.7
+    },
+    "ops_log": [
+     {
+      "op": "plane->loop-cut->outline(24 rays)",
+      "keys": "Add Plane; Ctrl+R x5; G/S vertices",
+      "bmesh": "verts.new + faces.new (footprint ngon, +3 mm last allowance)"
+     },
+     {
+      "op": "extrude sidewall",
+      "keys": "E Z 0.05; S 0.95",
+      "bmesh": "extrude_face_region + scale about centroid"
+     },
+     {
+      "op": "fill top (Grid Fill equivalent) + dome by profile",
+      "keys": "X face; Grid Fill; G Z proportional edit",
+      "bmesh": "concentric ring fill from 24-edge boundary + measured-profile dome (5 rings)"
+     },
+     {
+      "op": "delete ankle faces",
+      "keys": "face select over ankle; X > Faces",
+      "bmesh": "delete 8 faces"
+     },
+     {
+      "op": "support loop at ankle",
+      "keys": "Ctrl+B 0.004, 2 segments",
+      "bmesh": "bevel(boundary edges)"
+     },
+     {
+      "op": "extrude shaft up from ankle opening",
+      "keys": "E Z steps + S per ring",
+      "bmesh": "bridge boundary loop -> calf rings (morph)"
+     },
+     {
+      "op": "extrude sole down + cap",
+      "keys": "E Z -0.015; F cap",
+      "bmesh": "duplicate bottom ring -15 mm, side quads, bottom cap; floor = insole ngon"
+     }
+    ],
+    "static_gap_vs_rest_sock": {
+     "covered_sock_verts": 3696,
+     "outside_count": 160,
+     "max_penetration_mm": 9.111,
+     "min_clearance_mm": -9.111,
+     "median_clearance_mm": 7.304,
+     "note": "signed gap = dot(v - nearest_outer_surface, outward_normal) with global orientation check (flip if normals point inward); positive signed = sock outside the boot outer surface; clearance = -signed"
+    },
+    "static_gap_scope": {
+     "covered_sock_verts": 3696,
+     "z_above_m": -0.3762
+    },
+    "pose_gap_D4": {
+     "covered_sock_verts": 3696,
+     "outside_count": 148,
+     "max_penetration_mm": 9.114,
+     "min_clearance_mm": -9.114,
+     "median_clearance_mm": 7.499,
+     "note": "signed gap = dot(v - nearest_outer_surface, outward_normal) with global orientation check (flip if normals point inward); positive signed = sock outside the boot outer surface; clearance = -signed"
+    }
+   },
+   "B": {
+    "base": {
+     "verts": 3420,
+     "faces": 3327,
+     "edges": 6740,
+     "boundary_edges": 52,
+     "nonmanifold_edges": 0
+    },
+    "evaluated": {
+     "verts": 108270,
+     "faces": 108256,
+     "edges": 216512,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0
+    },
+    "evaluated_modifier_check": {
+     "verts": 108270,
+     "faces": 108256,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "components": 9,
+     "volume_cm3": 712.71
+    },
+    "corrections": {
+     "ankle_hole_faces_deleted": 123,
+     "last_body_removed": true
+    },
+    "x2_bugs_fixed": [
+     "material zone assigned by face-centroid t (not face index; X2 mis-assigned the heel back band)",
+     "last is a reference: ankle cap faces deleted -> open cavity + continuous extruded shaft (no closed last solid, no inserted shaft tube)",
+     "landmarks/widths/top/calf measured from body cloud (measure_foot -> last_from_measure); only artist allowances are constants"
+    ],
+    "static_gap_vs_rest_sock": {
+     "covered_sock_verts": 3696,
+     "outside_count": 113,
+     "max_penetration_mm": 0.999,
+     "min_clearance_mm": -0.999,
+     "median_clearance_mm": 3.983,
+     "note": "signed gap = dot(v - nearest_outer_surface, outward_normal) with global orientation check (flip if normals point inward); positive signed = sock outside the boot outer surface; clearance = -signed"
+    },
+    "static_gap_scope": {
+     "covered_sock_verts": 3696,
+     "z_above_m": -0.3762
+    },
+    "pose_gap_D4": {
+     "covered_sock_verts": 3696,
+     "outside_count": 108,
+     "max_penetration_mm": 0.999,
+     "min_clearance_mm": -0.999,
+     "median_clearance_mm": 4.018,
+     "note": "signed gap = dot(v - nearest_outer_surface, outward_normal) with global orientation check (flip if normals point inward); positive signed = sock outside the boot outer surface; clearance = -signed"
+    }
+   }
+  },
+  "common": {
+   "body": "E6 right foot (e6_character.npz sockR rest outer wall)",
+   "pose": "D4 right hip 30 / knee 40 / ankle 20"
+  },
+  "measured_foot": {
+   "toe_y": -0.19785333359241486,
+   "heel_y": 0.06053728364697465,
+   "foot_len": 0.2583906172393895,
+   "floor_z": -0.86616194692271,
+   "ankle": [
+    -0.17861038649879224,
+    -0.004322339663178338,
+    0.034710604873347414,
+    0.04772039715514557
+   ],
+   "fr": [
+    0.02,
+    0.06,
+    0.1,
+    0.13999999999999999,
+    0.18,
+    0.22,
+    0.26,
+    0.30000000000000004,
+    0.34,
+    0.38,
+    0.42000000000000004,
+    0.46,
+    0.5,
+    0.54,
+    0.5800000000000001,
+    0.62,
+    0.66,
+    0.7000000000000001,
+    0.74,
+    0.78,
+    0.8200000000000001,
+    0.86,
+    0.9,
+    0.9400000000000001,
+    0.98
+   ],
+   "w": [
+    0.0699,
+    0.0814,
+    0.0952,
+    0.1054,
+    0.1123,
+    0.1123,
+    0.1083,
+    0.1085,
+    0.1081,
+    0.1075,
+    0.1052,
+    0.1011,
+    0.0964,
+    0.0933,
+    0.0892,
+    0.0881,
+    0.086,
+    0.0836,
+    0.0833,
+    0.0812,
+    0.0779,
+    0.0731,
+    0.068,
+    0.0568,
+    0.0484
+   ],
+   "cx": [
+    -0.1691,
+    -0.1734,
+    -0.1795,
+    -0.1826,
+    -0.1821,
+    -0.1821,
+    -0.1819,
+    -0.1828,
+    -0.1837,
+    -0.184,
+    -0.1851,
+    -0.1856,
+    -0.186,
+    -0.1861,
+    -0.1856,
+    -0.1845,
+    -0.1834,
+    -0.1826,
+    -0.1827,
+    -0.1828,
+    -0.1826,
+    -0.1829,
+    -0.1816,
+    -0.1817,
+    -0.1814
+   ],
+   "ztop": [
+    -0.8283,
+    -0.8246,
+    -0.8203,
+    -0.8156,
+    -0.8085,
+    -0.8085,
+    -0.8054,
+    -0.7994,
+    -0.7941,
+    -0.7879,
+    -0.7813,
+    -0.7736,
+    -0.7601,
+    -0.7369,
+    -0.7199,
+    -0.7199,
+    -0.7199,
+    -0.7199,
+    -0.7199,
+    -0.7199,
+    -0.7199,
+    -0.7199,
+    -0.7199,
+    -0.7199,
+    -0.7199
+   ],
+   "calf": [
+    {
+     "z": -0.7162,
+     "cx": -0.1782,
+     "cy": -0.0048,
+     "rx": 0.0367,
+     "ry": 0.0494
+    },
+    {
+     "z": -0.6362,
+     "cx": -0.1723,
+     "cy": -0.0065,
+     "rx": 0.0463,
+     "ry": 0.0509
+    },
+    {
+     "z": -0.5362,
+     "cx": -0.1603,
+     "cy": -0.011,
+     "rx": 0.0615,
+     "ry": 0.0616
+    },
+    {
+     "z": -0.4462,
+     "cx": -0.15,
+     "cy": -0.0211,
+     "rx": 0.0596,
+     "ry": 0.0631
+    },
+    {
+     "z": -0.3762,
+     "cx": -0.1357,
+     "cy": -0.0389,
+     "rx": 0.0632,
+     "ry": 0.0681
+    }
+   ]
+  },
+  "last_params": {
+   "heel_y": 0.06653728364697466,
+   "toe_y": -0.20785333359241487,
+   "last_len_mm": 274.4,
+   "allowances_mm": {
+    "toe": 10,
+    "heel": 6,
+    "width_ease": 4,
+    "ankle_clear": 6,
+    "toe_box": 13,
+    "toe_spring": 11
+   },
+   "shaft": [
+    {
+     "z": -0.7162,
+     "cx": -0.1782,
+     "cy": -0.0048,
+     "rx": 0.0427,
+     "ry": 0.0554
+    },
+    {
+     "z": -0.6362,
+     "cx": -0.1723,
+     "cy": -0.0065,
+     "rx": 0.0523,
+     "ry": 0.0569
+    },
+    {
+     "z": -0.5362,
+     "cx": -0.1603,
+     "cy": -0.011,
+     "rx": 0.0675,
+     "ry": 0.06760000000000001
+    },
+    {
+     "z": -0.4462,
+     "cx": -0.15,
+     "cy": -0.0211,
+     "rx": 0.0656,
+     "ry": 0.06910000000000001
+    },
+    {
+     "z": -0.3762,
+     "cx": -0.1357,
+     "cy": -0.0389,
+     "rx": 0.06920000000000001,
+     "ry": 0.0741
+    }
+   ]
+  },
+  "shots_static": {
+   "A": [
+    "A_boot_34.png",
+    "A_boot_side.png",
+    "A_boot_front.png",
+    "A_boot_wire.png",
+    "A_boot_section.png",
+    "A_boot_section_with_sock.png"
+   ],
+   "B": [
+    "B_boot_34.png",
+    "B_boot_side.png",
+    "B_boot_front.png",
+    "B_boot_wire.png",
+    "B_boot_section.png",
+    "B_boot_section_with_sock.png"
+   ]
+  }
+ },
+ "c": {
+  "source": "AvatarSample_E (VRoid, CC0) via lochara r2-vroid-cc0.raw.glb",
+  "material_slot": "F00_002_01_Shoes_01_CLOTH",
+  "components_verts": [
+   176,
+   176,
+   42,
+   42,
+   20,
+   20
+  ],
+  "total_verts": 476,
+  "total_faces": 724,
+  "tris": 724,
+  "quads": 0,
+  "ngons": 0,
+  "quad_ratio": 0.0,
+  "edges": 1194,
+  "boundary_edges": 216,
+  "nonmanifold_edges": 0,
+  "uv_layers": [
+   "UVMap"
+  ],
+  "vertex_groups": 156,
+  "influences_hist": {
+   "1": 172,
+   "2": 278,
+   "3": 26
+  },
+  "bone_examples": [
+   "J_Sec_L_LowerLeg",
+   "LeftFoot",
+   "LeftLeg",
+   "RightFoot",
+   "RightLeg"
+  ],
+  "shoe_components": [
+   {
+    "comp": 0,
+    "verts": 176,
+    "bbox_min": [
+     -0.0756,
+     -0.0684,
+     0.0315
+    ],
+    "bbox_max": [
+     -0.0089,
+     0.099,
+     0.1405
+    ],
+    "size_mm": [
+     66.7,
+     167.4,
+     109.0
+    ]
+   },
+   {
+    "comp": 1,
+    "verts": 176,
+    "bbox_min": [
+     0.0094,
+     -0.0684,
+     0.0315
+    ],
+    "bbox_max": [
+     0.0761,
+     0.099,
+     0.1405
+    ],
+    "size_mm": [
+     66.7,
+     167.4,
+     109.0
+    ]
+   }
+  ],
+  "components_per_side": {
+   "left": [
+    176,
+    42,
+    20
+   ],
+   "right": [
+    176,
+    42,
+    20
+   ]
+  },
+  "side_bbox_mm": {
+   "left": {
+    "size": [
+     66.7,
+     167.4,
+     139.7
+    ],
+    "z": [
+     0.0008,
+     0.1405
+    ]
+   },
+   "right": {
+    "size": [
+     66.7,
+     167.4,
+     139.7
+    ],
+    "z": [
+     0.0008,
+     0.1405
+    ]
+   }
+  }
+ }
+}

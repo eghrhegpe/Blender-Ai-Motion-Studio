@@ -114,3 +114,11 @@ E6 全袜系统（2026-12-23，结论见 docs/BODY-GT-E6-SOCK-SYSTEM.md；证据
                                  --npz workbench/body-gt/out/e6/char/e6_character.npz --out workbench/body-gt/out/e6/x1 --render
   x2_artist_boot.py          X2 美术师结构靴子探针：鞋楦/鞋面分区/外底/沿条/靴筒/靴口 6 分区参数化生成（from E6 右脚地标），渲染 5 视图（--variant 多一只高筒厚底靴）
                              blender -b -t 4 --factory-startup --python-exit-code 1 -P workbench/body-gt/x2_artist_boot.py -- --out workbench/body-gt/out/e6/x2 --render --variant
+
+  x3_common.py               X3 共用：渲染/灯光/相机/线框副本/剖面副本(bmesh bisect)/网格统计
+  x3_lanes_ab.py             X3 A 传统挤出 + B 修正参数化 两路靴子：实测脚→楦→构建→静态/线框/剖面渲染→绑袜权重 D4 姿态→单表面间隙探针
+                             blender -b -t 4 --factory-startup --python-exit-code 1 -P workbench/body-gt/x3_lanes_ab.py -- --npz workbench/body-gt/out/e6/char/e6_character.npz --out workbench/body-gt/out/e6/x3 --render
+  x3_lane_c_import.py        X3 C 路：CC0 VRoid GLB → out/e6/x3/C/vrm_e.blend（VRM add-on 不可用时走 gltf）
+  x3_lane_c_asset.py         X3 C 路：按材质槽 F00_002_01_Shoes_01_CLOTH 拆出两只鞋 → C/c_shoes.blend + c_asset_stats.json
+  x3_lane_c_render.py        X3 C 路渲染：右脚黏土三视图/线框/剖面/原贴图
+  x3_pack_evidence.py        X3 证据打包：png→webp + X2/A/B/C 拼版 + 合并 x3_boot_lanes_report.json → docs/media/evidence/body-gt/e6/x3/
