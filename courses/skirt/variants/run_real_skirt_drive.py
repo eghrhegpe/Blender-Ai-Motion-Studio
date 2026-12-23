@@ -78,6 +78,12 @@ def main():
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--views",action="store_true")
     p.add_argument("--routes",nargs="+",default=["static","bone"],choices=["static","bone","corrective","cloth"])
+    p.add_argument("--cloth-bending",type=float,default=.25,
+                   help="Angular bending stiffness for the independent cloth experiment")
+    p.add_argument("--cloth-teacher",action="store_true",
+                   help="Save local garment-only world-space cages for all frames")
+    p.add_argument("--cloth-no-negative",action="store_true",
+                   help="Skip the already established no-collider negative control")
     a=p.parse_args(sys.argv[sys.argv.index("--")+1:])
     a.reference=a.reference.resolve(strict=True); a.baseline=a.baseline.resolve(strict=True)
     reference_sha=sha(a.reference)
