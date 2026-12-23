@@ -55,6 +55,34 @@ def pick(armature_hint="J_Bip_L_LowerLeg"):
     return arm, body
 
 
+def hinge_from_skeleton(arm):
+    """Anatomical flexion hinge, derived from bones only (no world-axis assumption)."""
+    bones = arm.data.bones
+    L = {k: np.array(bones[f"J_Bip_L_{k}"].head_local, dtype=np.float64)
+         for k in ("UpperLeg", "LowerLeg", "Foot", "ToeBase")}
+    R = {k: np.array(bones[f"J_Bip_R_{k}"].head_local, dtype=np.float64) for k in ("UpperLeg", "Foot")}
+    lateral = L["UpperLeg"] - R["UpperLeg"]
+    lateral /= np.linalg.norm(lateral)
+    anterior = L["ToeBase"] - L["LowerLeg"]
+    anterior -= lateral * float(anterior @ lateral)
+    anterior /= np.linalg.norm(anterior)
+    up = np.cross(lateral, anterior)
+    up /= np.linalg.norm(up)
+    return {"knee": L["LowerLeg"], "lateral": lateral, "anterior": anterior, "up": up,
+            "L": L, "R": R}
+
+
+def apply_flex(arm, hinge, deg: float) -> None:
+    """Rotate the lower leg about the hinge by `deg` (sign already resolved)."""
+    pb = arm.pose.bones["J_Bip_L_LowerLeg"]
+    pb.rotation_mode = "QUATERNION"
+    knee = hinge["knee"]
+    m = (Matrix.Translation(Vector(knee)) @ Matrix.Rotation(np.radians(deg), 4, Vector(hinge["lateral"]))
+         @ Matrix.Translation(-Vector(knee)))
+    pb.matrix = m @ pb.bone.matrix_local
+    bpy.context.view_layer.update()
+
+
 def world_verts(obj) -> tuple[np.ndarray, np.ndarray]:
     """Deformed world-space vertices and triangle indices of the evaluated mesh."""
     dg = bpy.context.evaluated_depsgraph_get()
@@ -123,28 +151,11 @@ def main() -> int:
     print(f"[r10] max bone drift after clearing pose = {drift*1000:.4f} mm")
 
     bones = arm.data.bones
-    L = {k: np.array(bones[f"J_Bip_L_{k}"].head_local, dtype=np.float64)
-         for k in ("UpperLeg", "LowerLeg", "Foot", "ToeBase")}
-    R = {k: np.array(bones[f"J_Bip_R_{k}"].head_local, dtype=np.float64) for k in ("UpperLeg", "Foot")}
-    knee = L["LowerLeg"]
-
-    lateral = L["UpperLeg"] - R["UpperLeg"]
-    lateral /= np.linalg.norm(lateral)
-    anterior = L["ToeBase"] - L["LowerLeg"]
-    anterior -= lateral * float(anterior @ lateral)
-    anterior /= np.linalg.norm(anterior)
-    up = np.cross(lateral, anterior)
-    up /= np.linalg.norm(up)
-
-    pb = arm.pose.bones["J_Bip_L_LowerLeg"]
-    pb.rotation_mode = "QUATERNION"
+    hinge = hinge_from_skeleton(arm)
+    knee, lateral, anterior, up = hinge["knee"], hinge["lateral"], hinge["anterior"], hinge["up"]
 
     def apply(deg: float) -> None:
-        bpy.context.view_layer.update()
-        m = (Matrix.Translation(Vector(knee)) @ Matrix.Rotation(np.radians(deg), 4, Vector(lateral))
-             @ Matrix.Translation(-Vector(knee)))
-        pb.matrix = m @ pb.bone.matrix_local
-        bpy.context.view_layer.update()
+        apply_flex(arm, hinge, deg)
 
     # Which sign of hinge rotation actually flexes? The ankle must travel posterior and rise.
     def ankle_now() -> np.ndarray:
@@ -205,7 +216,7 @@ def main() -> int:
     return 0
 
 
-def render_shots(arm, body, knee, side, out, angles, flex_sign, res, apply):
+def render_shots(arm, body, knee, side, out, angles, flex_sign, res, apply, prefix="r10_knee", before_shot=None):
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_WORKBENCH"
     scene.display.shading.light = "STUDIO"
@@ -227,9 +238,11 @@ def render_shots(arm, body, knee, side, out, angles, flex_sign, res, apply):
     views = {"side": (1.0 * side, -0.06, 0.02), "inner": (-0.55 * side, -0.75, 0.25)}
     for deg in angles:
         apply(flex_sign * deg)
+        if before_shot is not None:
+            before_shot(deg)
         for name, direction in views.items():
             look_at(cam, target, 0.95, direction)
-            scene.render.filepath = str(out / f"r10_knee_{int(deg)}_{name}.png")
+            scene.render.filepath = str(out / f"{prefix}_{int(deg)}_{name}.png")
             bpy.ops.render.render(write_still=True)
     apply(0.0)
 
