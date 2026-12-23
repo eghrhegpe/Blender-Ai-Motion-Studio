@@ -1,0 +1,196 @@
+{
+ "schema": "curve-knowledge-renders/v1",
+ "generated_at_utc": "2026-12-23T10:53:14Z",
+ "engine": "BLENDER_EEVEE",
+ "taa_render_samples": 24,
+ "shots": [
+  {
+   "name": "01_ribbon_streamer_34",
+   "file": "01_ribbon_streamer_34.png",
+   "collections": [
+    "MK_Curve_RibbonStreamer"
+   ],
+   "az_deg": 30,
+   "el_deg": 16,
+   "res": [
+    900,
+    1120
+   ],
+   "seconds": 7.03
+  },
+  {
+   "name": "02_ribbon_bowtail_34",
+   "file": "02_ribbon_bowtail_34.png",
+   "collections": [
+    "MK_Curve_RibbonBowTail"
+   ],
+   "az_deg": 30,
+   "el_deg": 18,
+   "res": [
+    900,
+    1000
+   ],
+   "seconds": 8.46
+  },
+  {
+   "name": "03_ribbon_scarf_34",
+   "file": "03_ribbon_scarf_34.png",
+   "collections": [
+    "MK_Curve_RibbonScarfTail"
+   ],
+   "az_deg": 28,
+   "el_deg": 18,
+   "res": [
+    950,
+    1120
+   ],
+   "seconds": 10.91
+  },
+  {
+   "name": "04_hairlock_s_34",
+   "file": "04_hairlock_s_34.png",
+   "collections": [
+    "MK_Curve_HairLockS"
+   ],
+   "az_deg": 32,
+   "el_deg": 12,
+   "res": [
+    900,
+    1120
+   ],
+   "seconds": 9.45
+  },
+  {
+   "name": "04b_hairlock_s_front",
+   "file": "04b_hairlock_s_front.png",
+   "collections": [
+    "MK_Curve_HairLockS"
+   ],
+   "az_deg": 0,
+   "el_deg": 5,
+   "res": [
+    900,
+    1120
+   ],
+   "seconds": 8.98
+  },
+  {
+   "name": "05_hairlock_bang_34",
+   "file": "05_hairlock_bang_34.png",
+   "collections": [
+    "MK_Curve_HairLockBang"
+   ],
+   "az_deg": 26,
+   "el_deg": 14,
+   "res": [
+    900,
+    900
+   ],
+   "seconds": 7.44
+  },
+  {
+   "name": "06_ornament_horn_34",
+   "file": "06_ornament_horn_34.png",
+   "collections": [
+    "MK_Curve_OrnamentHorn"
+   ],
+   "az_deg": 26,
+   "el_deg": 20,
+   "res": [
+    950,
+    850
+   ],
+   "seconds": 10.02
+  },
+  {
+   "name": "07_compare_ribbon_proc_vs_human",
+   "file": "07_compare_ribbon_proc_vs_human.png",
+   "collections": [
+    "MK_Curve_RibbonStreamer",
+    "MK_Curve_HumanRoute"
+   ],
+   "az_deg": 0,
+   "el_deg": 10,
+   "res": [
+    1200,
+    900
+   ],
+   "seconds": 7.44
+  },
+  {
+   "name": "08_compare_hairlock_proc_vs_human",
+   "file": "08_compare_hairlock_proc_vs_human.png",
+   "collections": [
+    "MK_Curve_HairLockS",
+    "MK_Curve_HumanRoute"
+   ],
+   "az_deg": 0,
+   "el_deg": 8,
+   "res": [
+    1200,
+    900
+   ],
+   "seconds": 7.81
+  },
+  {
+   "name": "09_gn_vs_bevel_ribbon",
+   "file": "09_gn_vs_bevel_ribbon.png",
+   "collections": [
+    "MK_Curve_RibbonStreamer",
+    "MK_Curve_GNCompare"
+   ],
+   "az_deg": 0,
+   "el_deg": 10,
+   "res": [
+    1200,
+    900
+   ],
+   "seconds": 8.3
+  },
+  {
+   "name": "10_negative_controls",
+   "file": "10_negative_controls.png",
+   "collections": [
+    "MK_Curve_NegativeControls"
+   ],
+   "az_deg": 0,
+   "el_deg": 26,
+   "res": [
+    1100,
+    850
+   ],
+   "seconds": 8.19
+  },
+  {
+   "name": "11_wire_ribbon_34",
+   "file": "11_wire_ribbon_34.png",
+   "collections": [
+    "MK_Curve_RibbonStreamer"
+   ],
+   "wireframe": true,
+   "az_deg": 30,
+   "el_deg": 14,
+   "res": [
+    950,
+    1120
+   ],
+   "seconds": 9.98
+  },
+  {
+   "name": "12_wire_hairlock_34",
+   "file": "12_wire_hairlock_34.png",
+   "collections": [
+    "MK_Curve_HairLockS"
+   ],
+   "wireframe": true,
+   "az_deg": 30,
+   "el_deg": 12,
+   "res": [
+    950,
+    1120
+   ],
+   "seconds": 8.86
+  }
+ ],
+ "total_seconds": 118.93
+}

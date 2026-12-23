@@ -1,0 +1,64 @@
+{
+ "schema": "curve-knowledge-worn-renders/v1",
+ "generated_at_utc": "2026-12-23T10:57:40Z",
+ "engine": "BLENDER_EEVEE",
+ "taa_render_samples": 16,
+ "shots": [
+  {
+   "name": "12_worn_curve_front",
+   "file": "12_worn_curve_front.png",
+   "az_deg": 22,
+   "el_deg": 5,
+   "res": [
+    850,
+    1150
+   ],
+   "seconds": 14.23
+  },
+  {
+   "name": "13_worn_head_s_ahoge",
+   "file": "13_worn_head_s_ahoge.png",
+   "az_deg": 18,
+   "el_deg": 6,
+   "res": [
+    950,
+    950
+   ],
+   "seconds": 16.89
+  },
+  {
+   "name": "14_worn_head_side",
+   "file": "14_worn_head_side.png",
+   "az_deg": 72,
+   "el_deg": 6,
+   "res": [
+    950,
+    950
+   ],
+   "seconds": 15.63
+  },
+  {
+   "name": "15_worn_ribbon_back34",
+   "file": "15_worn_ribbon_back34.png",
+   "az_deg": 148,
+   "el_deg": 12,
+   "res": [
+    1050,
+    900
+   ],
+   "seconds": 19.38
+  },
+  {
+   "name": "16_worn_walk25_curve",
+   "file": "16_worn_walk25_curve.png",
+   "az_deg": 24,
+   "el_deg": 5,
+   "res": [
+    850,
+    1150
+   ],
+   "seconds": 14.61
+  }
+ ],
+ "total_seconds": 80.9
+}

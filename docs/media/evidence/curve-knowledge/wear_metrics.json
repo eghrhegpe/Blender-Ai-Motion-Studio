@@ -1,0 +1,868 @@
+{
+ "schema": "curve-knowledge-wear/v1",
+ "generated_at_utc": "2026-12-23T10:56:05Z",
+ "binding": "Curve object parented to Armature bone J_Bip_C_Head (BONE parent, non-destructive)",
+ "root_insertion_policy": "Root cap intentionally inserted 3.5-7 mm into Hair; exact vs Hair is zero outside root exclusion sphere.",
+ "anchors": {
+  "hairlock_s_strand": {
+   "object": "HairLock_Worn_S_Worn_Strand",
+   "role": "L6 S-shaped ahoge / 3D hair lock",
+   "hair_surface_hit_m": [
+    0.012000000104308128,
+    -0.012000000104308128,
+    1.6061177253723145
+   ],
+   "hair_surface_normal": [
+    0.0951923280954361,
+    -0.2621239423751831,
+    0.960327684879303
+   ],
+   "root_world_m": [
+    0.011333653703331947,
+    -0.010165131650865078,
+    1.599395513534546
+   ],
+   "insert_mm": 7.0,
+   "root_exclude_mm": 30.0,
+   "scale": 0.74,
+   "root_tangent_world": [
+    0.2207851835852316,
+    -0.06021414097779044,
+    0.9734619458076121
+   ],
+   "face_normal_used": [
+    -0.01331855692647716,
+    -0.9981854823760496,
+    -0.05872272826674021
+   ],
+   "curve_structure": {
+    "object_type": "CURVE",
+    "data_type": "Curve",
+    "spline_type": "BEZIER",
+    "control_points": 6,
+    "resolution_u": 16,
+    "twist_mode": "MINIMUM",
+    "bevel_mode": "OBJECT",
+    "bevel_object": "HairLock_Worn_S_Worn_Strand_Profile",
+    "use_fill_caps": true,
+    "modifiers": [],
+    "editable_curve": true,
+    "all_edits_non_destructive": true,
+    "materials": [
+     "MK_HairLavenderInk"
+    ],
+    "radius_keys": [
+     0.92,
+     1.0,
+     0.86,
+     0.64,
+     0.38,
+     0.08
+    ],
+    "tilt_deg_keys": [
+     0.0,
+     15.0,
+     35.0,
+     60.0,
+     85.0,
+     105.0
+    ],
+    "handles": [
+     [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       -0.00733,
+       0.004,
+       0.01667
+      ],
+      [
+       0.00733,
+       -0.004,
+       -0.01667
+      ]
+     ],
+     [
+      [
+       0.022,
+       -0.012,
+       -0.05
+      ],
+      [
+       0.016,
+       -0.01467,
+       -0.03333
+      ],
+      [
+       0.028,
+       -0.00933,
+       -0.06667
+      ]
+     ],
+     [
+      [
+       0.036,
+       0.016,
+       -0.1
+      ],
+      [
+       0.03867,
+       0.00767,
+       -0.0825
+      ],
+      [
+       0.03333,
+       0.02433,
+       -0.1175
+      ]
+     ],
+     [
+      [
+       0.006,
+       0.038,
+       -0.155
+      ],
+      [
+       0.01633,
+       0.03667,
+       -0.1375
+      ],
+      [
+       -0.00433,
+       0.03933,
+       -0.1725
+      ]
+     ],
+     [
+      [
+       -0.026,
+       0.024,
+       -0.205
+      ],
+      [
+       -0.02167,
+       0.032,
+       -0.19
+      ],
+      [
+       -0.03033,
+       0.016,
+       -0.22
+      ]
+     ],
+     [
+      [
+       -0.02,
+       -0.01,
+       -0.245
+      ],
+      [
+       -0.022,
+       0.00133,
+       -0.23167
+      ],
+      [
+       -0.018,
+       -0.02133,
+       -0.25833
+      ]
+     ]
+    ]
+   },
+   "spec": {
+    "name": "HairLock_S_Strand",
+    "coll": "MK_Curve_HairLockS",
+    "mat": "hair",
+    "level": "L6",
+    "role": "core",
+    "width_mm": 26.0,
+    "thickness_mm": 9.0,
+    "profile": "leaf",
+    "radius_keys": [
+     0.92,
+     1.0,
+     0.86,
+     0.64,
+     0.38,
+     0.08
+    ],
+    "tilt_deg_keys": [
+     0,
+     15,
+     35,
+     60,
+     85,
+     105
+    ],
+    "resolution_u": 16,
+    "route": "curve"
+   }
+  },
+  "ribbon_streamer": {
+   "object": "Ribbon_Worn_Streamer",
+   "role": "L5 satin ribbon streamer tied to left side hair",
+   "hair_surface_hit_m": [
+    0.05999999865889549,
+    0.09575772285461426,
+    1.559999942779541
+   ],
+   "hair_surface_normal": [
+    0.5747801065444946,
+    0.7639284729957581,
+    0.29332756996154785
+   ],
+   "root_world_m": [
+    0.057700879871845245,
+    0.09270200878381729,
+    1.5588268041610718
+   ],
+   "insert_mm": 4.0,
+   "root_exclude_mm": 28.0,
+   "scale": 0.95,
+   "root_tangent_world": [
+    0.568219416759265,
+    0.640538251619535,
+    -0.5165631061447863
+   ],
+   "face_normal_used": [
+    0.2639278619024458,
+    0.45272164227049994,
+    0.8516954845081104
+   ],
+   "curve_structure": {
+    "object_type": "CURVE",
+    "data_type": "Curve",
+    "spline_type": "BEZIER",
+    "control_points": 6,
+    "resolution_u": 16,
+    "twist_mode": "MINIMUM",
+    "bevel_mode": "OBJECT",
+    "bevel_object": "Ribbon_Worn_Streamer_Profile",
+    "use_fill_caps": true,
+    "modifiers": [],
+    "editable_curve": true,
+    "all_edits_non_destructive": true,
+    "materials": [
+     "MK_Satin_Crimson"
+    ],
+    "radius_keys": [
+     0.82,
+     1.0,
+     0.92,
+     1.0,
+     0.78,
+     0.18
+    ],
+    "tilt_deg_keys": [
+     0.0,
+     25.0,
+     65.0,
+     105.0,
+     140.0,
+     170.0
+    ],
+    "handles": [
+     [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       -0.014,
+       -0.005,
+       0.01667
+      ],
+      [
+       0.014,
+       0.005,
+       -0.01667
+      ]
+     ],
+     [
+      [
+       0.042,
+       0.015,
+       -0.05
+      ],
+      [
+       0.037,
+       0.01,
+       -0.03167
+      ],
+      [
+       0.047,
+       0.02,
+       -0.06833
+      ]
+     ],
+     [
+      [
+       0.03,
+       0.03,
+       -0.11
+      ],
+      [
+       0.04167,
+       0.02417,
+       -0.09
+      ],
+      [
+       0.01833,
+       0.03583,
+       -0.13
+      ]
+     ],
+     [
+      [
+       -0.028,
+       0.05,
+       -0.17
+      ],
+      [
+       -0.0155,
+       0.04583,
+       -0.14917
+      ],
+      [
+       -0.0405,
+       0.05417,
+       -0.19083
+      ]
+     ],
+     [
+      [
+       -0.045,
+       0.055,
+       -0.235
+      ],
+      [
+       -0.05233,
+       0.057,
+       -0.2125
+      ],
+      [
+       -0.03767,
+       0.053,
+       -0.2575
+      ]
+     ],
+     [
+      [
+       0.016,
+       0.038,
+       -0.305
+      ],
+      [
+       -0.00433,
+       0.04367,
+       -0.28167
+      ],
+      [
+       0.03633,
+       0.03233,
+       -0.32833
+      ]
+     ]
+    ]
+   },
+   "spec": {
+    "name": "Ribbon_Streamer",
+    "coll": "MK_Curve_RibbonStreamer",
+    "mat": "ribbon",
+    "level": "L5",
+    "role": "core",
+    "width_mm": 38.0,
+    "thickness_mm": 1.8,
+    "profile": "ribbon",
+    "radius_keys": [
+     0.82,
+     1.0,
+     0.92,
+     1.0,
+     0.78,
+     0.18
+    ],
+    "tilt_deg_keys": [
+     0,
+     25,
+     65,
+     105,
+     140,
+     170
+    ],
+    "resolution_u": 16,
+    "route": "curve"
+   }
+  }
+ },
+ "rest": {
+  "hairlock_s_strand": {
+   "full_exact": {
+    "Hair": {
+     "pairs_exact": 20,
+     "pairs_bvh_overlap": 131,
+     "examples": [
+      [
+       292,
+       6245
+      ],
+      [
+       295,
+       6245
+      ],
+      [
+       236,
+       6243
+      ],
+      [
+       293,
+       6270
+      ],
+      [
+       293,
+       6245
+      ]
+     ],
+     "truncated": true
+    },
+    "Body": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "examples": [],
+     "truncated": false
+    },
+    "Face": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "examples": [],
+     "truncated": false
+    },
+    "Tops": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "examples": [],
+     "truncated": false
+    },
+    "Skirt": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "examples": [],
+     "truncated": false
+    },
+    "Hair_Strand_L": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "examples": [],
+     "truncated": false
+    }
+   },
+   "outside_root_exact": {
+    "Hair": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "trimmed_triangles": 3304,
+     "truncated": false
+    },
+    "Body": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "trimmed_triangles": 3304,
+     "truncated": false
+    },
+    "Face": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "trimmed_triangles": 3304,
+     "truncated": false
+    },
+    "Tops": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "trimmed_triangles": 3304,
+     "truncated": false
+    },
+    "Skirt": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "trimmed_triangles": 3304,
+     "truncated": false
+    },
+    "Hair_Strand_L": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "trimmed_triangles": 3304,
+     "truncated": false
+    }
+   },
+   "outside_root_min_dist": {
+    "Hair": {
+     "min_mm": 0.06166084494907409,
+     "mean_mm": 77.04036996447432,
+     "sampled_points": 1992
+    },
+    "Body": {
+     "min_mm": 5.717018619179726,
+     "mean_mm": 101.41325748575119,
+     "sampled_points": 1992
+    },
+    "Face": {
+     "min_mm": 23.073667660355568,
+     "mean_mm": 109.64783709907687,
+     "sampled_points": 1992
+    },
+    "Tops": {
+     "min_mm": 235.1006269454956,
+     "mean_mm": 328.5487495796628,
+     "sampled_points": 1992
+    },
+    "Skirt": {
+     "min_mm": 547.6768016815186,
+     "mean_mm": 640.3567040241866,
+     "sampled_points": 1992
+    },
+    "Hair_Strand_L": {
+     "min_mm": 80.6463360786438,
+     "mean_mm": 132.43801115701595,
+     "sampled_points": 1992
+    }
+   },
+   "self_intersections": {
+    "pairs_exact": 0,
+    "truncated": false
+   },
+   "root_inside_sphere_vertices": 278
+  },
+  "ribbon_streamer": {
+   "full_exact": {
+    "Hair": {
+     "pairs_exact": 20,
+     "pairs_bvh_overlap": 213,
+     "examples": [
+      [
+       32,
+       5642
+      ],
+      [
+       32,
+       5565
+      ],
+      [
+       34,
+       5642
+      ],
+      [
+       34,
+       5565
+      ],
+      [
+       33,
+       5642
+      ]
+     ],
+     "truncated": true
+    },
+    "Body": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "examples": [],
+     "truncated": false
+    },
+    "Face": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "examples": [],
+     "truncated": false
+    },
+    "Tops": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "examples": [],
+     "truncated": false
+    },
+    "Skirt": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "examples": [],
+     "truncated": false
+    },
+    "Hair_Strand_L": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "examples": [],
+     "truncated": false
+    }
+   },
+   "outside_root_exact": {
+    "Hair": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "trimmed_triangles": 3552,
+     "truncated": false
+    },
+    "Body": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "trimmed_triangles": 3552,
+     "truncated": false
+    },
+    "Face": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "trimmed_triangles": 3552,
+     "truncated": false
+    },
+    "Tops": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "trimmed_triangles": 3552,
+     "truncated": false
+    },
+    "Skirt": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "trimmed_triangles": 3552,
+     "truncated": false
+    },
+    "Hair_Strand_L": {
+     "pairs_exact": 0,
+     "pairs_bvh_overlap": 0,
+     "trimmed_triangles": 3552,
+     "truncated": false
+    }
+   },
+   "outside_root_min_dist": {
+    "Hair": {
+     "min_mm": 0.032196418032981455,
+     "mean_mm": 110.58780592463653,
+     "sampled_points": 1992
+    },
+    "Body": {
+     "min_mm": 2.526140073314309,
+     "mean_mm": 140.55350159966278,
+     "sampled_points": 1992
+    },
+    "Face": {
+     "min_mm": 95.52289545536041,
+     "mean_mm": 185.62100216162852,
+     "sampled_points": 1992
+    },
+    "Tops": {
+     "min_mm": 187.02031672000885,
+     "mean_mm": 252.82076765674665,
+     "sampled_points": 1992
+    },
+    "Skirt": {
+     "min_mm": 493.56600642204285,
+     "mean_mm": 514.9989133049925,
+     "sampled_points": 1992
+    },
+    "Hair_Strand_L": {
+     "min_mm": 143.23309063911438,
+     "mean_mm": 260.2009844543585,
+     "sampled_points": 1992
+    }
+   },
+   "self_intersections": {
+    "pairs_exact": 0,
+    "truncated": false
+   },
+   "root_inside_sphere_vertices": 154
+  }
+ },
+ "walk": [
+  {
+   "frame": 1,
+   "objects": {
+    "hairlock_s_strand": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    },
+    "ribbon_streamer": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    }
+   }
+  },
+  {
+   "frame": 5,
+   "objects": {
+    "hairlock_s_strand": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    },
+    "ribbon_streamer": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    }
+   }
+  },
+  {
+   "frame": 9,
+   "objects": {
+    "hairlock_s_strand": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    },
+    "ribbon_streamer": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    }
+   }
+  },
+  {
+   "frame": 13,
+   "objects": {
+    "hairlock_s_strand": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    },
+    "ribbon_streamer": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    }
+   }
+  },
+  {
+   "frame": 17,
+   "objects": {
+    "hairlock_s_strand": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    },
+    "ribbon_streamer": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    }
+   }
+  },
+  {
+   "frame": 21,
+   "objects": {
+    "hairlock_s_strand": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    },
+    "ribbon_streamer": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    }
+   }
+  },
+  {
+   "frame": 25,
+   "objects": {
+    "hairlock_s_strand": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    },
+    "ribbon_streamer": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    }
+   }
+  },
+  {
+   "frame": 29,
+   "objects": {
+    "hairlock_s_strand": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    },
+    "ribbon_streamer": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    }
+   }
+  },
+  {
+   "frame": 33,
+   "objects": {
+    "hairlock_s_strand": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    },
+    "ribbon_streamer": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    }
+   }
+  },
+  {
+   "frame": 34,
+   "objects": {
+    "hairlock_s_strand": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    },
+    "ribbon_streamer": {
+     "Hair": 0,
+     "Body": 0,
+     "Skirt": 0,
+     "Tops": 0,
+     "worn_cross": 0
+    }
+   }
+  }
+ ]
+}
