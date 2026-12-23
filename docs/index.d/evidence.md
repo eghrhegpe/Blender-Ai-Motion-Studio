@@ -9,6 +9,7 @@
 | [FURNITURE-SCALE-AUDIT.md](../FURNITURE-SCALE-AUDIT.md) | 当前事实源 | 家具资产尺度审计：原生实测外廓、单位/整体缩放/结构比例三分归因（chair 必须改结构、lamp 可等比）、装配距离契约的穿透盲区 |
 | [kitchen/README.md](../../workbench/kitchen/README.md) | 实验记录 | 日式现代厨房场景第一阶段：全房间可编辑 .blend、三套 Scene（白模/日景/夜景）与概念布局 |
 | [sink-tutorial.md](../../workbench/kitchen/sink-tutorial.md) | 实验记录 | 水槽建模教程：圆角盆腔、排水孔与 1.2 mm 钢板厚度的原生 Blender 操作步骤 |
+| [INPUT-FORMAT-NOTES.md](../INPUT-FORMAT-NOTES.md) | 研究资料（观点记录，未验证） | 第三方观点：三视图一致性差、不适合 AI 360° 理解，建议改用环绕视频 + 正面图；记录其采集方法、与本项目管线的边界，以及要变成可验证结论所需的三组读数 |
 | [COLLAR-KNOWLEDGE.md](../COLLAR-KNOWLEDGE.md) | 研究资料 | L7 折叠领与翻边知识专项：折叠截面（立领/翻折/翻领面）沿实测领线扫掠、根部承载区穿透语义、开放前襟 vs 闭合环拓扑、换参考帧的袖口迁移、4 个负控与统一 JK 穿戴实测 |
 | [GARMENT-FIT.md](../GARMENT-FIT.md) | 研究资料 | 基础 JK 服装贴合体检：把 407 对服装×身体相交按「开口穿越 / 内衬层 / 外表面穿透」三分类，证明 335 对里只有 6 对是缺陷，并据此改写配件门禁口径 |
 | [CURVE-KNOWLEDGE.md](../CURVE-KNOWLEDGE.md) | 研究资料 | L5 飘带 / L6 二次元发束的空间曲线与自由曲面知识专项：原生 Curve 中心线+截面 profile、扭转/收尖/自交门禁与统一 JK 穿戴实测 |
