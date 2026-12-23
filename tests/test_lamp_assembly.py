@@ -122,6 +122,11 @@ def main():
             # contract. Only the assembly oracle should reject it.
             chapter["expect"][SUPPORT]["size"][2] = half*2
             chapter["expect"][SUPPORT]["center"][2] = center
+            # Keep this mutant's check self-consistent on isolated shape only;
+            # the independent assembly oracle below must reject the connector.
+            # (F1 formal relations separately reject the same bad connector.)
+            for ch in lesson["chapters"]:
+                ch.pop("relations", None)
             _, mutant = export_check(args.blender, root/label, lesson)
             try:
                 assembly(snapshots(mutant)[-1])
