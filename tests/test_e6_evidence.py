@@ -1,4 +1,4 @@
-# test-suite: unit evidence order=46
+# test-suite: unit order=46
 """E6 evidence contract: full sock, density ablation, Blender native check (archived JSONs in docs/media/evidence/body-gt/e6/)."""
 import json
 import unittest
