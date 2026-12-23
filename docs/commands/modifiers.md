@@ -9,7 +9,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `SUB` | 物体 | `SUB [1\|2\|3]`；2 | 细分曲面修改器（Ctrl+1/2/3）；物体模式 | — | bow, boot-sole |
 | `SMOOTH` | 物体 | `SMOOTH`；— | 右键 → 平滑着色（全部面）；物体模式 | — | tap, lamp |
-| `MIRROR` | 物体 | `MIRROR [X\|Y\|Z\|XY\|XZ\|YZ\|XYZ] [合并阈值]`；默认只开 X、不合并 | 原生默认合并 0.001 m，不带阈值须取消合并；MIRROR 0.001 开 X 合并；轴集用局部轴+正阈值 | — | boot-sole, bow |
+| `MIRROR` | 物体 | `MIRROR [X\|Y\|Z\|XY\|XZ\|YZ\|XYZ] [合并阈值]`；默认只开 X、不合并 | 原生默认合并 0.001 m，不带阈值须取消合并；MIRROR 0.001 开 X 合并；轴集用局部轴+正阈值 | — | boot-sole, study-chair |
 | `ARRAY` | 物体 | `ARRAY [RADIAL\|SPIRAL] <X\|Y\|Z> <数量 2..128> <偏移\|每级角> [升高]`；无（必填） | 线性=恒定偏移；RADIAL/SPIRAL=物体偏移(Object Offset)+空物体轴心；APPLY 后才等世界距离 | — | louver-array |
 | `ROUND` | 物体 | `ROUND <宽米> <段数>`；0.08 米 / 4 段 | 倒角修改器，30° 限角；段 1..8 | — | tap, lamp |
 | `SOLIDIFY` | 物体 | `SOLIDIFY [厚度米]`；0.025 | 实体化：厚度>0、偏移 0、封边；原生偏移默认 -1，须改 0 | — | bow, tshirt-b |

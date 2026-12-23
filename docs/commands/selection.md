@@ -8,7 +8,7 @@
 | 命令 | 模式 | 写法 · 默认 | 要点 | 步骤 expect | 例（课程） |
 | --- | --- | --- | --- | --- | --- |
 | `G` | 两用 | `G <轴> <米>`；轴 X/Y/Z | 负值反向；编辑模式只移动当前选区；落地用 G Z 高度/2 | — | tshirt-b2, tshirt-b |
-| `S` | 两用 | `S <倍率>  或  S <轴\|XY\|XZ\|YZ> <倍率>`；倍率 > 0 | 物体等比/沿轴缩放（轴心为原点）；编辑缩放选中点/环；倒角前先 APPLY | selection_world_span_ratio | boot-sole, sock-loop |
+| `S` | 两用 | `S <倍率>  或  S <轴\|XY\|XZ\|YZ> <倍率>`；倍率 > 0 | 物体等比/沿轴缩放（轴心为原点）；编辑缩放选中点/环；倒角前先 APPLY | selection_world_span_ratio | boot-sole, study-chair |
 | `R` | 两用 | `R <轴> <度>`；轴 X/Y/Z | 正负号按右手定则；非原点轴心用顶层 cursor + PIVOT CURSOR | — | mug, fan-linked |
 | `D` | 物体 | `D <轴> <米>`；默认复制并移动（Shift+D） | linked:true 走 Alt+D 关联复制（共用 mesh）；仅布尔值且只能写在 D 上 | — | louver-copy, fan-linked |
 | `I` | 编辑 | `I <宽度米>`；无（必填） | 内插面：先选中目标面 | — | desk, nightstand |
@@ -19,8 +19,8 @@
 | `PIVOT` | 两用 | `PIVOT CURSOR\|MEDIAN`；默认 MEDIAN（中点） | 切换轴心点；CURSOR 以顶层 cursor（默认原点）为轴心，影响旋转与缩放 | — | dual-axis-lamp, fan-linked |
 | `SPIN` | 编辑 | `SPIN <角度°> <段数> <中心X> <中心Y> <中心Z> <轴X\|Y\|Z>`；角度 -360..360 且非零；段数 1..128；中心按物体局部坐标；只扫掠当前选中截面 | 调用 Blender 原生 Spin；Use Duplicates 与 Auto Merge 关闭，生成连续网格 | — | tap |
 | `BEND` | 物体 | `BEND <轴> <角度>`；轴 X/Y/Z，角度 -360..360 且非零 | 追加简易变形（SIMPLE_DEFORM / BEND）修改器；可连续叠放 | — | tshirt-c, tshirt-d |
-| `TAB` | 物体 | `TAB`；— | 进入编辑模式；编辑命令必须夹在 TAB 与 EXIT 之间 | — | bow, skirt |
-| `EXIT` | 编辑 | `EXIT`；— | 退出编辑回到物体模式；课程结束时不能仍在编辑模式 | — | bow, skirt |
+| `TAB` | 物体 | `TAB`；— | 进入编辑模式；编辑命令必须夹在 TAB 与 EXIT 之间 | — | study-chair, bow |
+| `EXIT` | 编辑 | `EXIT`；— | 退出编辑回到物体模式；课程结束时不能仍在编辑模式 | — | study-chair, bow |
 | `PRE` | 编辑 | `PRE`；— | 切到边选择并取消全选 | — | bow, chair |
 | `VMODE` | 编辑 | `VMODE`；— | 切到顶点选择模式 | — | skirt, umbrella |
 | `ALL` | 编辑 | `ALL`；— | 全选当前模式下的元素 | — | bow, paired-support |
