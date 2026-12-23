@@ -33,6 +33,7 @@
         "shelf",
         "sink",
         "study-chair",
+        "study-scene",
         "tap",
         "tshirt-b",
         "tshirt-b2",
@@ -66,6 +67,7 @@
         "shelf",
         "sink",
         "study-chair",
+        "study-scene",
         "tap",
         "tshirt-b",
         "tshirt-b2",
@@ -124,6 +126,7 @@
         "sink",
         "sock-loop",
         "study-chair",
+        "study-scene",
         "tap",
         "tshirt-d",
         "umbrella",
@@ -167,6 +170,7 @@
         "sink",
         "sock-loop",
         "study-chair",
+        "study-scene",
         "tap",
         "tshirt-b",
         "tshirt-b2",
@@ -193,6 +197,7 @@
         "paired-support",
         "sink",
         "sock-loop",
+        "study-scene",
         "tap",
         "tshirt-b",
         "tshirt-d",
@@ -1499,6 +1504,55 @@
       }
     },
     {
+      "id": "study-scene",
+      "title": "书房角 · 从零搭一间",
+      "steps": 183,
+      "chapters": 22,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "modifier_stack": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ],
+        "self_intersection": [
+          "lesson"
+        ]
+      },
+      "missing": [
+        "symmetry",
+        "profile",
+        "ray_section",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "assembly",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "modifier_stack",
+          "placement",
+          "self_intersection",
+          "topology"
+        ],
+        "step": [],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
       "id": "tap",
       "title": "弯管式单柄水龙头",
       "steps": 73,
@@ -1900,7 +1954,7 @@
     }
   ],
   "summary": {
-    "courses": 30,
+    "courses": 31,
     "semantics": 16,
     "shared_semantics": [
       "envelope",
@@ -1960,6 +2014,7 @@
         "sink",
         "sock-loop",
         "study-chair",
+        "study-scene",
         "tap",
         "tshirt-b",
         "tshirt-b2",
@@ -2002,7 +2057,7 @@
       ]
     },
     "layer_coverage": {
-      "lesson": 27,
+      "lesson": 28,
       "step": 17,
       "judgment": 2,
       "structure": 3,

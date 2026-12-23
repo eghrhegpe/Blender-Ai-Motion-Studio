@@ -18,32 +18,32 @@
 
 ## 语义 × 课程矩阵
 
-| 语义 | boot-sole | bow | breakfast-tray | cable-tray | chair | cup | desk | dual-axis-lamp | fan-linked | folding-stand | goblet | goblet_cavity | lamp | louver-array | louver-copy | mug | nightstand | paired-support | shelf | sink | skirt | sock-loop | study-chair | tap | tshirt-b | tshirt-b2 | tshirt-c | tshirt-d | umbrella | umbrella-pleat | 课程数 |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
-| 尺寸包络 `envelope` | · | L | L | L | L | · | L | L | L | L | LCV | LV | LC | L | L | L | L | L | L | L | · | · | L | L | L | L | L | LC | L | L | 26 |
-| 中心定位 `placement` | · | L | L | L | L | · | L | L | L | L | L | L | L | L | L | L | L | L | L | L | · | · | L | L | L | L | L | L | L | L | 26 |
-| 镜像对称 `symmetry` | · | L | · | · | L | · | · | · | L | · | LC | L | LC | L | L | · | · | · | · | · | · | · | L | · | L | L | L | LC | L | L | 15 |
-| 轮廓比例 `profile` | · | L | · | · | · | · | · | · | · | · | JV | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | J | · | · | 4 |
-| 修改器栈 `modifier_stack` | · | · | L | L | L | · | · | · | · | · | LC | · | LC | L | · | L | · | L | · | L | · | L | L | L | · | · | · | C | L | L | 15 |
-| 射线截面 `ray_section` | · | · | L | L | · | · | L | · | · | · | LV | V | L | · | · | · | · | L | · | L | · | · | · | · | · | · | · | · | · | · | 8 |
-| 闭合与流形拓扑 `topology` | · | · | L | L | L | · | L | L | · | L | CV | V | LC | L | · | L | L | L | L | L | · | L | L | L | L | L | L | LJC | L | L | 24 |
-| 自相交 `self_intersection` | · | · | L | L | L | · | L | · | · | · | CV | V | C | L | · | L | · | L | · | L | · | L | · | L | L | · | · | C | L | L | 17 |
-| 开口环签名 `opening_loop` | · | · | · | · | · | · | · | · | · | · | JC | · | C | · | · | · | · | · | · | · | · | · | · | · | · | · | · | JC | · | · | 3 |
-| 焊缝密度 `seam` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | J | · | · | 1 |
-| 薄壳壁厚 `shell` | · | · | · | · | · | · | · | · | · | · | CV | V | C | · | · | · | · | · | · | · | · | · | · | · | · | · | · | JC | · | · | 4 |
-| 空腔容积 `cavity` | · | · | · | · | · | · | · | · | · | · | V | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 2 |
-| 控制笼与语义环 `control_cage` | · | · | · | · | · | · | · | · | · | · | V | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 2 |
-| 落地接触 `contact` | · | · | · | · | · | · | · | · | · | · | V | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 2 |
-| 装配表面关系 `assembly` | · | · | · | · | L | · | L | · | L | L | · | · | L | · | · | · | L | · | · | · | · | · | L | · | · | · | · | · | · | · | 7 |
-| 步骤选择意图 `selection` | S | S | · | S | · | S | · | · | · | · | S | S | · | · | · | S | · | · | · | S | S | S | · | S | S | S | S | S | S | S | 17 |
+| 语义 | boot-sole | bow | breakfast-tray | cable-tray | chair | cup | desk | dual-axis-lamp | fan-linked | folding-stand | goblet | goblet_cavity | lamp | louver-array | louver-copy | mug | nightstand | paired-support | shelf | sink | skirt | sock-loop | study-chair | study-scene | tap | tshirt-b | tshirt-b2 | tshirt-c | tshirt-d | umbrella | umbrella-pleat | 课程数 |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
+| 尺寸包络 `envelope` | · | L | L | L | L | · | L | L | L | L | LCV | LV | LC | L | L | L | L | L | L | L | · | · | L | L | L | L | L | L | LC | L | L | 27 |
+| 中心定位 `placement` | · | L | L | L | L | · | L | L | L | L | L | L | L | L | L | L | L | L | L | L | · | · | L | L | L | L | L | L | L | L | L | 27 |
+| 镜像对称 `symmetry` | · | L | · | · | L | · | · | · | L | · | LC | L | LC | L | L | · | · | · | · | · | · | · | L | · | · | L | L | L | LC | L | L | 15 |
+| 轮廓比例 `profile` | · | L | · | · | · | · | · | · | · | · | JV | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | J | · | · | 4 |
+| 修改器栈 `modifier_stack` | · | · | L | L | L | · | · | · | · | · | LC | · | LC | L | · | L | · | L | · | L | · | L | L | L | L | · | · | · | C | L | L | 16 |
+| 射线截面 `ray_section` | · | · | L | L | · | · | L | · | · | · | LV | V | L | · | · | · | · | L | · | L | · | · | · | · | · | · | · | · | · | · | · | 8 |
+| 闭合与流形拓扑 `topology` | · | · | L | L | L | · | L | L | · | L | CV | V | LC | L | · | L | L | L | L | L | · | L | L | L | L | L | L | L | LJC | L | L | 25 |
+| 自相交 `self_intersection` | · | · | L | L | L | · | L | · | · | · | CV | V | C | L | · | L | · | L | · | L | · | L | · | L | L | L | · | · | C | L | L | 18 |
+| 开口环签名 `opening_loop` | · | · | · | · | · | · | · | · | · | · | JC | · | C | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | JC | · | · | 3 |
+| 焊缝密度 `seam` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | J | · | · | 1 |
+| 薄壳壁厚 `shell` | · | · | · | · | · | · | · | · | · | · | CV | V | C | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | JC | · | · | 4 |
+| 空腔容积 `cavity` | · | · | · | · | · | · | · | · | · | · | V | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 2 |
+| 控制笼与语义环 `control_cage` | · | · | · | · | · | · | · | · | · | · | V | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 2 |
+| 落地接触 `contact` | · | · | · | · | · | · | · | · | · | · | V | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 2 |
+| 装配表面关系 `assembly` | · | · | · | · | L | · | L | · | L | L | · | · | L | · | · | · | L | · | · | · | · | · | L | · | · | · | · | · | · | · | · | 7 |
+| 步骤选择意图 `selection` | S | S | · | S | · | S | · | · | · | · | S | S | · | · | · | S | · | · | · | S | S | S | · | · | S | S | S | S | S | S | S | 17 |
 
-共 30 门课程、16 类语义；跨课程共享（≥2 门课程出现同类语义，业务字段与阈值不一定相同）15 类，单课程语义 1 类，未覆盖 0 类。
+共 31 门课程、16 类语义；跨课程共享（≥2 门课程出现同类语义，业务字段与阈值不一定相同）15 类，单课程语义 1 类，未覆盖 0 类。
 
 ## 分层覆盖
 
 | 声明层 | 覆盖课程数 | 课程 |
 | --- | ---: | --- |
-| 章节 expect / relations `lesson` | 27 | bow、breakfast-tray、cable-tray、chair、desk、dual-axis-lamp、fan-linked、folding-stand、goblet、goblet_cavity、lamp、louver-array、louver-copy、mug、nightstand、paired-support、shelf、sink、sock-loop、study-chair、tap、tshirt-b、tshirt-b2、tshirt-c、tshirt-d、umbrella、umbrella-pleat |
+| 章节 expect / relations `lesson` | 28 | bow、breakfast-tray、cable-tray、chair、desk、dual-axis-lamp、fan-linked、folding-stand、goblet、goblet_cavity、lamp、louver-array、louver-copy、mug、nightstand、paired-support、shelf、sink、sock-loop、study-chair、study-scene、tap、tshirt-b、tshirt-b2、tshirt-c、tshirt-d、umbrella、umbrella-pleat |
 | 步骤 expect `step` | 17 | boot-sole、bow、cable-tray、cup、goblet、goblet_cavity、mug、sink、skirt、sock-loop、tap、tshirt-b、tshirt-b2、tshirt-c、tshirt-d、umbrella、umbrella-pleat |
 | 判断卡探针 `judgment` | 2 | goblet、tshirt-d |
 | 结构契约 `structure` | 3 | goblet、lamp、tshirt-d |
@@ -51,7 +51,7 @@
 
 ## 共享与缺口
 
-- **跨课程共享**：`envelope`（26 门）、`placement`（26 门）、`symmetry`（15 门）、`profile`（4 门）、`modifier_stack`（15 门）、`ray_section`（8 门）、`topology`（24 门）、`self_intersection`（17 门）、`opening_loop`（3 门）、`shell`（4 门）、`cavity`（2 门）、`control_cage`（2 门）、`contact`（2 门）、`assembly`（7 门）、`selection`（17 门）。
+- **跨课程共享**：`envelope`（27 门）、`placement`（27 门）、`symmetry`（15 门）、`profile`（4 门）、`modifier_stack`（16 门）、`ray_section`（8 门）、`topology`（25 门）、`self_intersection`（18 门）、`opening_loop`（3 门）、`shell`（4 门）、`cavity`（2 门）、`control_cage`（2 门）、`contact`（2 门）、`assembly`（7 门）、`selection`（17 门）。
 - **单课程语义**：`seam`（仅 tshirt-d）。
 - **未覆盖**：无。
 - **没有任何章节级 `expect` 的课程**：boot-sole、cup、skirt。
@@ -84,6 +84,7 @@
 | skirt | 85 | 9 | 0 | 1 | 0 | 0 | 0 |
 | sock-loop | 59 | 7 | 3 | 1 | 0 | 0 | 0 |
 | study-chair | 82 | 14 | 6 | 0 | 0 | 0 | 0 |
+| study-scene | 183 | 22 | 5 | 0 | 0 | 0 | 0 |
 | tap | 73 | 5 | 5 | 1 | 0 | 0 | 0 |
 | tshirt-b | 64 | 7 | 5 | 1 | 0 | 0 | 0 |
 | tshirt-b2 | 64 | 6 | 4 | 1 | 0 | 0 | 0 |
