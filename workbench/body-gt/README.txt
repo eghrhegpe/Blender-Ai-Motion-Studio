@@ -112,3 +112,5 @@ E6 全袜系统（2026-12-23，结论见 docs/BODY-GT-E6-SOCK-SYSTEM.md；证据
   x_blender_native_probe.py  X1 成熟流程对照（30 min）：同场景渲染 E6 基线 vs 原生方案（单层袜+Solidify / 躯干主导裙权重+静止贴合 / 靴筒+袜壳派生鞋面+鞋底）
                              blender -b -t 4 --factory-startup --python-exit-code 1 -P workbench/body-gt/x_blender_native_probe.py -- \
                                  --npz workbench/body-gt/out/e6/char/e6_character.npz --out workbench/body-gt/out/e6/x1 --render
+  x2_artist_boot.py          X2 美术师结构靴子探针：鞋楦/鞋面分区/外底/沿条/靴筒/靴口 6 分区参数化生成（from E6 右脚地标），渲染 5 视图（--variant 多一只高筒厚底靴）
+                             blender -b -t 4 --factory-startup --python-exit-code 1 -P workbench/body-gt/x2_artist_boot.py -- --out workbench/body-gt/out/e6/x2 --render --variant

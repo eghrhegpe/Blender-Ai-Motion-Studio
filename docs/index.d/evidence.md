@@ -65,3 +65,4 @@
 | [BODY-GT-E6-SOCK-SYSTEM.md](../BODY-GT-E6-SOCK-SYSTEM.md) | 实验记录（2026-12-23） | E6 全袜（连续局部坐标系 74 站×56 段，含脚跟/脚背/袜尖，16,576 三角）+ 逐环局部间隙反馈 + 权重 k 扫描/DQS/姿态矫正（D2C 4.01 mm、0/0）+ 低面数消融（4.8k 可达但 48 自交，3.2k 不合格）+ 3 体型×75 姿态扫描（flex≥40° 失效）+ Blender Preserve Volume≡DQS 0.0012 mm + JK 裙/袜/靴筒角色渲染 |
 | [VRM-TEMPLATE-ECOSYSTEM.md](../VRM-TEMPLATE-ECOSYSTEM.md) | 实验记录（2026-12-23） | VRoid 自动化/VRM 模板编辑生态调查：4 个非官方 MCP（Windows/Wine 2.14.0）、VRM 保留/丢失边界、开源生成/头发/服装项目筛选；CC0 VRM 模板 7 项 Blender Python 编辑 25.8 s、0 API、VRM 回读保留 99 骨与 2 自定义形态键，刘海启发式非生产级 |
 | [BODY-GT-X1-NATIVE-WORKFLOW.md](../BODY-GT-X1-NATIVE-WORKFLOW.md) | 实验记录（2026-12-23，探索） | X1 成熟服装流程对照（30 min）：单层袜+Solidify 与 E6 双层同拓扑（外壁 0.0012 mm）；裙改躯干主导权重+静止 Shrinkwrap 外侧 4 mm，穿出射线 128→49；靴=靴筒+袜壳派生鞋面（包脚，袜尖仍小穿出）；D/E 未跑 |
+| [BODY-GT-X2-ARTIST-BOOT.md](../BODY-GT-X2-ARTIST-BOOT.md) | 实验记录（2026-12-23，探索） | X2 美术师式靴子参数化探针：鞋楦(脚实测+余量)+鞋面(超椭圆放样)+鞋头帽/后跟围条面板+外底/后跟块+沿条+靴筒+靴口滚边+Subsurf，6 参数变体换高筒厚底靴；未绑定未姿态测试 |
