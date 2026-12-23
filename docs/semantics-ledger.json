@@ -15,6 +15,7 @@
       "description": "物体/整体包围盒尺寸与上限",
       "courses": [
         "bow",
+        "breakfast-tray",
         "cable-tray",
         "chair",
         "desk",
@@ -47,6 +48,7 @@
       "description": "包围盒中心与平移位置",
       "courses": [
         "bow",
+        "breakfast-tray",
         "cable-tray",
         "chair",
         "desk",
@@ -111,6 +113,7 @@
       "label": "修改器栈",
       "description": "按顺序的修改器类型列表",
       "courses": [
+        "breakfast-tray",
         "cable-tray",
         "chair",
         "goblet",
@@ -132,6 +135,7 @@
       "label": "射线截面",
       "description": "沿指定射线的命中距离列表（净空/壁厚/开口）",
       "courses": [
+        "breakfast-tray",
         "cable-tray",
         "desk",
         "goblet",
@@ -146,6 +150,7 @@
       "label": "闭合与流形拓扑",
       "description": "连通分量、边界环数、Euler、非流形边、亏格/闭合",
       "courses": [
+        "breakfast-tray",
         "cable-tray",
         "chair",
         "desk",
@@ -176,6 +181,7 @@
       "label": "自相交",
       "description": "非相邻三角面相交对数",
       "courses": [
+        "breakfast-tray",
         "cable-tray",
         "chair",
         "desk",
@@ -372,6 +378,58 @@
         "step": [
           "selection"
         ],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
+      "id": "breakfast-tray",
+      "title": "椭圆早餐托盘",
+      "steps": 28,
+      "chapters": 3,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "modifier_stack": [
+          "lesson"
+        ],
+        "ray_section": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ],
+        "self_intersection": [
+          "lesson"
+        ]
+      },
+      "missing": [
+        "symmetry",
+        "profile",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "assembly",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [
+          "envelope",
+          "modifier_stack",
+          "placement",
+          "ray_section",
+          "self_intersection",
+          "topology"
+        ],
+        "step": [],
         "judgment": [],
         "structure": [],
         "vessel": []
@@ -1842,7 +1900,7 @@
     }
   ],
   "summary": {
-    "courses": 29,
+    "courses": 30,
     "semantics": 16,
     "shared_semantics": [
       "envelope",
@@ -1883,6 +1941,7 @@
     "layer_courses": {
       "lesson": [
         "bow",
+        "breakfast-tray",
         "cable-tray",
         "chair",
         "desk",
@@ -1943,7 +2002,7 @@
       ]
     },
     "layer_coverage": {
-      "lesson": 26,
+      "lesson": 27,
       "step": 17,
       "judgment": 2,
       "structure": 3,

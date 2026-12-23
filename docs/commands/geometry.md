@@ -17,7 +17,7 @@
 | `CUT` | 编辑 | `CUT [n]  或 步骤字段 cuts: 1..5`；默认 1 刀居中；CUT n 可 1..6 | 需 axis + near（种子边，归一化）；一次切多圈；半径/高度按世界坐标 | edges, radius, height | bow, goblet_cavity |
 | `BEVEL` | 编辑 | `BEVEL <宽米> <段数> [VERT]`；0.06 米 / 3 段 | 单位缩放（先 APPLY）；默认选边 Ctrl+B；VERT 选顶点 Ctrl+Shift+B；段 1..12，宽度须适合邻边 | — | boot-sole, chair |
 | `SUBDIVIDE` | 编辑 | `SUBDIVIDE <切割数>`；— | 选边，右键细分，F9 切割数 1..32；原生无平滑位移 | — | sink |
-| `FILL` | 编辑 | `FILL`；— | 把选中单条闭合边界环填成 n-gon；顶点/边数不变、面数+1 | — | boot-sole, goblet |
+| `FILL` | 编辑 | `FILL`；— | 把选中单条闭合边界环填成 n-gon；顶点/边数不变、面数+1 | — | boot-sole, breakfast-tray |
 | `DELETE_FACE` | 编辑 | `DELETE_FACE`；— | 只删选中面留边环，转边模式选剩余边界环；公共边清理 | — | mug, lamp |
 | `DEL` | 编辑 | `DEL`；— | 删除当前选中面，留下开放口（袖口） | — | tshirt-b, tshirt-b2 |
 | `BRIDGE` | 编辑 | `BRIDGE`；— | 桥接恰好两组等边数闭合边界环；新增面数=环长；绕序冲突先翻转，再报错 | — | mug |

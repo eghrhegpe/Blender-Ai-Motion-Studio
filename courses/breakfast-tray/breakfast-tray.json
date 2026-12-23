@@ -1,0 +1,264 @@
+{
+  "title": "椭圆早餐托盘",
+  "number": "29",
+  "subtitle": "均匀圆环复用 · 椭圆浅壁",
+  "closing": "完整浅盆 · 圆润翻边",
+  "summary": "圆形剖面 · 先压椭圆再实体化",
+  "color": [
+    0.64,
+    0.68,
+    0.72
+  ],
+  "material": "metal",
+  "view": [
+    30,
+    39
+  ],
+  "hero": [
+    -25,
+    35,
+    52
+  ],
+  "materials": [
+    {
+      "name": "未指定",
+      "color": [
+        0.14,
+        0.18,
+        0.22
+      ]
+    },
+    {
+      "name": "M_Satin",
+      "color": [
+        0.69,
+        0.72,
+        0.74
+      ],
+      "roughness": 0.3,
+      "metallic": 0.83
+    }
+  ],
+  "chapters": [
+    {
+      "title": "圆润翻边",
+      "prep": "从64点无面圆环开始，以统一真实尺寸做三个短剖面转折。",
+      "result": "外侧最大直径约320mm，翻边连续且无硬角。",
+      "steps": [
+        {
+          "cmd": "CIRC",
+          "title": "添加 64 点圆环",
+          "vertices": 64,
+          "object": "早餐托盘",
+          "narration": "均匀圆环比仅在四角密集的圆角矩形更适合圆形/椭圆形截面。"
+        },
+        {
+          "cmd": "S 0.156",
+          "title": "外唇起始半径 156 mm"
+        },
+        {
+          "cmd": "APPLY",
+          "title": "应用缩放",
+          "narration": "让原生挤出高度与后续厚度以真实米制计算。"
+        },
+        {
+          "cmd": "G Z 0.023",
+          "title": "把外缘下沿放在 23 mm 高度"
+        },
+        {
+          "cmd": "TAB",
+          "title": "编辑模式 · 选中整圈"
+        },
+        {
+          "cmd": "E Z 0.004",
+          "title": "向上挤出翻边"
+        },
+        {
+          "cmd": "S XY 1.02564",
+          "title": "外侧半径达到 160 mm"
+        },
+        {
+          "cmd": "E Z 0.003",
+          "title": "沿圆弧转向内侧"
+        },
+        {
+          "cmd": "S XY 0.98125",
+          "title": "收回至 157 mm"
+        },
+        {
+          "cmd": "E Z -0.002",
+          "title": "翻边内侧向下过渡"
+        },
+        {
+          "cmd": "S XY 0.97452",
+          "title": "收成约 153 mm"
+        }
+      ],
+      "expect": {
+        "早餐托盘": {
+          "topology": {
+            "components": 1,
+            "boundaries": 2,
+            "euler": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0
+          }
+        }
+      }
+    },
+    {
+      "title": "浅盆与椭圆",
+      "prep": "沿整圈挤出、缩小，封闭平坦盆底。将圆轮廓在编辑模式内改为椭圆。",
+      "result": "平坦盆底、浅壁和翻边为连续曲面。",
+      "steps": [
+        {
+          "cmd": "E Z -0.005",
+          "title": "浅壁向下 5 mm"
+        },
+        {
+          "cmd": "S XY 0.98039",
+          "title": "收成约 150 mm"
+        },
+        {
+          "cmd": "E Z -0.012",
+          "title": "向下挤出浅盆壁"
+        },
+        {
+          "cmd": "S XY 0.92667",
+          "title": "收成约 139 mm"
+        },
+        {
+          "cmd": "E Z -0.009",
+          "title": "盆底过渡至 z=2 mm"
+        },
+        {
+          "cmd": "S XY 0.92086",
+          "title": "收成约 128 mm"
+        },
+        {
+          "cmd": "FILL",
+          "title": "填充平坦盆底",
+          "narration": "底面封闭，保留外缘边界供薄壁修改器封边。"
+        },
+        {
+          "cmd": "ALL",
+          "title": "选中整体控制笼"
+        },
+        {
+          "cmd": "S Y 0.6875",
+          "title": "将圆形改为 320×220 mm 椭圆",
+          "narration": "编辑模式中压缩轮廓，厚度尚未生成，避免一起压薄壁厚。"
+        }
+      ],
+      "expect": {
+        "早餐托盘": {
+          "size": [
+            0.32,
+            0.22,
+            0.028
+          ],
+          "center": [
+            0,
+            0,
+            0.016
+          ],
+          "tol": 0.0005,
+          "topology": {
+            "components": 1,
+            "boundaries": 1,
+            "euler": 1,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0
+          }
+        }
+      }
+    },
+    {
+      "title": "薄壁与金属",
+      "prep": "原生实体化，保留外缘封边，再指定金属材质。",
+      "result": "可编辑椭圆早餐托盘，适合直接放入室内场景。",
+      "steps": [
+        {
+          "cmd": "EXIT",
+          "title": "返回物体模式"
+        },
+        {
+          "cmd": "SOLID 0.0012 -1",
+          "title": "原生实体化 1.2 mm"
+        },
+        {
+          "cmd": "G Z -0.002",
+          "title": "托盘底面放到 z=0",
+          "narration": "把真实底面归零，便于直接摆到另一件模型的台面上。"
+        },
+        {
+          "cmd": "SMOOTH",
+          "title": "平滑着色观察翻边"
+        },
+        {
+          "cmd": "MATNEW M_Satin",
+          "title": "新建拉丝银色材质"
+        },
+        {
+          "cmd": "MATCOLOR M_Satin",
+          "title": "设置银灰基色"
+        },
+        {
+          "cmd": "MATPROP M_Satin",
+          "title": "设置金属度与柔和粗糙度"
+        },
+        {
+          "cmd": "MAT M_Satin",
+          "title": "指定到托盘"
+        }
+      ],
+      "expect": {
+        "早餐托盘": {
+          "size": [
+            0.3224,
+            0.2224,
+            0.02918
+          ],
+          "center": [
+            0,
+            0,
+            0.01459
+          ],
+          "tol": 0.0005,
+          "modifiers": [
+            "SOLIDIFY"
+          ],
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "self_intersections": 0,
+            "orientation_conflicts": 0
+          },
+          "rays": [
+            {
+              "name": "盆底双面厚度",
+              "from": [
+                0,
+                0,
+                0.1
+              ],
+              "dir": [
+                0,
+                0,
+                -1
+              ],
+              "hits": [
+                0.0989,
+                0.1
+              ],
+              "tol": 0.0003
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

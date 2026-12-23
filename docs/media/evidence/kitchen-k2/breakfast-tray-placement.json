@@ -1,0 +1,8 @@
+{
+  "tray_source_sha256": "f4f6f7b3ec9da99dd3a3fa3ed6b2143b72a8b34f77917e85ddbd2b63ce2da1b6",
+  "kitchen_source_sha256": "975769e0eb3847b2f0009dbb5cf1981a7df9cb45ca387d65778b356c41b8b3b1",
+  "rigid_reuse_vertex_error_m": 1.3328003749250113e-07,
+  "tray_table_gap_m": 0.0,
+  "cup_support_gap_m": 0.0,
+  "source_vertex_count": 896
+}
