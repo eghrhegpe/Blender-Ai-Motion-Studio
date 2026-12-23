@@ -28,7 +28,7 @@ Motion Studio 把 AI 编写的建模步骤做成可复现的 Blender 跟练课�
 | 改引擎、渲染或测试 | [架构边界](docs/ARCHITECTURE.md) · [RenderPlan 布局契约与阶段 A/B/C/D 进展](docs/RENDER-PLAN.md) · [性能显微镜（性能哨兵）与复现](docs/PERFORMANCE.md) · [报错与诊断](docs/ERRORS.md) · [回归测试](#回归测试) · [贡献指南](.github/CONTRIBUTING.md) |
 | 发布、维护与交接 | [课程节奏与成片记录](docs/COURSE-PACING.md) · [拓扑原语交接](docs/TOPOLOGY_OPS_HANDOFF.md) · [云主机交接](docs/CLOUD_DEV.md) · [素材出处](docs/SOURCES.md) · [静态站](docs/SITE.md) · [线上构建与发布](docs/RELEASE-CI.md) · [许可范围](docs/LICENSE-SCOPE.md) · [教学门户设计基线](docs/LEARNING-SITE.md) |
 | 找任何文档 | [文档索引与职责边界](docs/INDEX.md)：每份文档的职责、状态与事实源；写文档或搬文件前先查这里 |
-| 看人体素体研究实验 | [E3 质量验收](docs/BODY-GT-E3-QUALITY.md) · [E3 拓扑迁移](docs/BODY-GT-E3.md) · [E1 交叉靶](docs/BODY-GT-E1-CROSS.md)（均未接入引擎/课程） |
+| 看人体素体研究实验 | [E6 完整人体×袜筒](docs/BODY-GT-E6-FULLBODY.md) · [E5 独立袜筒](docs/BODY-GT-E5-INDEPENDENT-SOCK.md) · [E3 质量验收](docs/BODY-GT-E3-QUALITY.md) · [E3 拓扑迁移](docs/BODY-GT-E3.md) · [E1 交叉靶](docs/BODY-GT-E1-CROSS.md)（均未接入引擎/课程） |
 
 给 AI 编写、验证或交付课程时，可使用仓库里的 [课程工作流 Skill](.agents/skills/motion-studio-course/SKILL.md)。命令参数以 [命令参考](docs/COMMANDS.md) 为准；查看器操作、引擎边界与发布约定仍以 README 与 [架构边界](docs/ARCHITECTURE.md) 为准。
 
@@ -140,6 +140,14 @@ blender --background --factory-startup --python-exit-code 1 --python cup-replay.
 百褶裙第 6 步的原生对照：以圆环 **+X 顶点为活动顶点**，间隔式弃选的间隔设为一选一跳、偏移设为 **1**。在已核对的两版中，偏移 0 也选 16 点，但选中的恰好是另一半。此结论来自原生操作器实测，不是逐鼠标跟练验收。
 
 ## 三、构建、发布与维护
+
+### 一键环境安装
+
+换到新机器时，在仓库根目录运行（Windows、macOS、Linux 通用，只需 Python 3.12+）：
+
+    python scripts/install_env.py
+
+脚本会检查 Python 版本、自动安装 `pyproject.toml` 的 runtime 依赖（pip 不支持 `--group` 时回退到固定版本包），并检测 Blender、FFmpeg/ffprobe 与中文字体；缺失项会按当前平台打印下载地址和安装命令（Blender 不自动下载，按提示安装后把路径加入 PATH 或设置 `MOTION_STUDIO_BLENDER` 即可）。常用选项：`--check-only` 只体检不安装，`--dev` 额外安装 playwright，`--json` 输出机器可读结果。退出码 0 表示环境就绪，1 表示仍有缺失项。
 
 ### 构建与打包课程
 在项目根目录运行，支持 Windows、macOS 与无窗口 Linux。需要 Python 3.12+、Blender 5.2、中文字体（Windows 微软雅黑；Linux Noto Sans CJK SC；macOS 苹方/冬青黑体）、OpenGL 3.3、FFmpeg、Node.js。默认依次从环境变量 `MOTION_STUDIO_BLENDER`、PATH、标准安装位置寻找 Blender，也可用 `--blender` 指定 exe 或命令。Python 依赖声明在 `pyproject.toml` 的 `[dependency-groups]` 中（PEP 735，`pip >= 25.1` 支持 `--group`）：`runtime` 是运行、构建与打包课程所需，`dev` 在其上追加浏览器回归测试用的 Playwright。云主机（Linux）的固定位置、环境清单与复现步骤见 [docs/CLOUD_DEV.md](docs/CLOUD_DEV.md)。

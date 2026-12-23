@@ -79,10 +79,39 @@ class _LegacyParser(HTMLParser):
             self.footer += data
 
 
+def _validate_chunk_manifest(data):
+    """Schema 2 split payloads must carry a complete, content-addressed chunk manifest."""
+    chunks = data.get("chunks")
+    steps = data.get("steps") if isinstance(data.get("steps"), list) else []
+    if not isinstance(chunks, list) or not chunks:
+        raise ValueError("schema=2 lesson data needs a non-empty chunks list")
+    policy = data.get("chunk_policy")
+    if not isinstance(policy, dict) or policy.get("kind") != "r7-progressive" or not policy.get("id"):
+        raise ValueError("schema=2 lesson data needs a valid chunk_policy")
+    nxt = 0
+    for index, chunk in enumerate(chunks):
+        if not isinstance(chunk, dict) or chunk.get("index") != index:
+            raise ValueError("chunk manifest indexes must be contiguous")
+        span = chunk.get("steps")
+        if not isinstance(span, list) or len(span) != 2 or span != [nxt, span[1]] or span[1] <= nxt:
+            raise ValueError("chunk manifest step ranges must be contiguous")
+        if span[1] > len(steps):
+            raise ValueError("chunk manifest step range exceeds lesson steps")
+        if not chunk.get("embedded") and not (isinstance(chunk.get("file"), str) and chunk["file"]):
+            raise ValueError("external chunk manifest entries need a file path")
+        if chunk.get("embedded") and index != 0:
+            raise ValueError("only the opening chunk may be embedded")
+        nxt = span[1]
+    if nxt != len(steps):
+        raise ValueError("chunk manifest must cover every lesson step")
+
+
 def validate_lesson_data(data):
     """Pure-Python mirror of the browser's schema guard; raises ValueError with a clear reason."""
-    if not isinstance(data, dict) or data.get("schema") != SCHEMA:
-        raise ValueError("lesson data needs schema=1")
+    if not isinstance(data, dict) or data.get("schema") not in (SCHEMA, 2):
+        raise ValueError("lesson data needs schema=1 or 2")
+    if data.get("schema") == 2:
+        _validate_chunk_manifest(data)
     if not isinstance(data.get("title"), str) or not data["title"].strip():
         raise ValueError("lesson data needs a non-empty title")
     chapters = data.get("chapters")

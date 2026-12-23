@@ -76,8 +76,10 @@ def main():
             else:
                 assert label in ('thick-bottom','shallow-cabinet'), label
             strict=check(path);assert strict.returncode and message in strict.stdout+strict.stderr,(label,strict.stdout,strict.stderr)
-            # Same real exported snapshot, only remove assertions as in the historical course.
-            for ch in lesson['chapters']:ch.pop('expect',None)
+            # Same real exported snapshot; remove both current assertion layers
+            # (object expect and F1 relations) to model the historical course.
+            for ch in lesson['chapters']:
+                ch.pop('expect',None);ch.pop('relations',None)
             path.write_text(json.dumps(lesson,ensure_ascii=False),encoding='utf-8')
             weak=check(path);assert weak.returncode==0,(label,weak.stdout,weak.stderr)
             print(f'{label}: old geometry OK, declared contract rejects',flush=True)

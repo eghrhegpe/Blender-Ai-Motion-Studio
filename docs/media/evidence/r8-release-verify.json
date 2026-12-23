@@ -1,0 +1,108 @@
+{
+  "generated_at": "2026-12-23T10:50:44+0800",
+  "base": "https://eghrhegpe.github.io/Blender-Ai-Motion-Studio",
+  "stage3_deploy": {
+    "courses": {
+      "mug": {
+        "expected_fingerprint": "7cf872a3a1a9",
+        "policy_id": "0d18c29267b7",
+        "index_status": 200,
+        "fingerprint": "7cf872a3a1a9",
+        "player_status": 200,
+        "lesson_data_status": 200,
+        "lesson_data_sha256": "1c7f7d23dd6274691797b3603835c7e35bd07ec7f74ae11f0333f51fce967e82",
+        "lesson_data_match": true,
+        "chunks_checked": 12,
+        "chunks_total": 13
+      },
+      "tshirt-d": {
+        "expected_fingerprint": "7cf872a3a1a9",
+        "policy_id": "f360903c0b12",
+        "index_status": 200,
+        "fingerprint": "7cf872a3a1a9",
+        "player_status": 200,
+        "lesson_data_status": 200,
+        "lesson_data_sha256": "84efae487a2f0be7a34c4c5bd93f981700b0910ddcc70b6da7b2440850d34b95",
+        "lesson_data_match": true,
+        "chunks_checked": 5,
+        "chunks_total": 6
+      },
+      "chair": {
+        "expected_fingerprint": "7cf872a3a1a9",
+        "policy_id": "cfbaed5bd6b2",
+        "index_status": 200,
+        "fingerprint": "7cf872a3a1a9",
+        "player_status": 200,
+        "lesson_data_status": 200,
+        "lesson_data_sha256": "96e44685432ed4f8759c9b946d9a1456ab31efee64a805048516daf9b813631d",
+        "lesson_data_match": true,
+        "chunks_checked": 0,
+        "chunks_total": 1
+      }
+    },
+    "ok": true
+  },
+  "stage4_online_ux": {
+    "ok": true,
+    "online": {
+      "target_frame": 2477,
+      "state": {
+        "t": 82.472565,
+        "paused": true,
+        "frame": 2477,
+        "progress": "29 / 55",
+        "stateLabel": "同步 3D",
+        "obj": "马克杯　·　操作区域",
+        "wait": false,
+        "diag": {
+          "loaded": [
+            0,
+            2,
+            3,
+            4,
+            5
+          ],
+          "stats": {
+            "loads": 5,
+            "hits": 0,
+            "misses": 5,
+            "prefetch": 5,
+            "errors": 0,
+            "timeouts": 0,
+            "evictions": 1,
+            "waits": 0,
+            "wait_ms": 0,
+            "retries": 0
+          },
+          "policy": "0d18c29267b7"
+        }
+      },
+      "chunk_requests": 5,
+      "chunk_http_bad": 0,
+      "page_errors": []
+    },
+    "offline_baseline": {
+      "state": {
+        "frame": 2477,
+        "progress": "29 / 55",
+        "stateLabel": "同步 3D",
+        "obj": "马克杯　·　操作区域"
+      },
+      "screenshot": "docs/media/evidence/r8-release-verify/offline-mug-step29-canvas.png"
+    },
+    "screenshot_diff": {
+      "mean_abs_diff": 0.0,
+      "changed_pixel_ratio": 0.0,
+      "size": [
+        470,
+        396
+      ]
+    },
+    "screenshots": {
+      "online_canvas": "docs/media/evidence/r8-release-verify/online-mug-step29-canvas.png",
+      "online_full": "docs/media/evidence/r8-release-verify/online-mug-step29-full.png",
+      "offline_canvas": "docs/media/evidence/r8-release-verify/offline-mug-step29-canvas.png",
+      "offline_full": "docs/media/evidence/r8-release-verify/offline-mug-step29-full.png"
+    }
+  }
+}

@@ -34,7 +34,7 @@
 | 空腔容积 `cavity` | · | · | · | · | · | · | · | · | · | V | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 2 |
 | 控制笼与语义环 `control_cage` | · | · | · | · | · | · | · | · | · | V | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 2 |
 | 落地接触 `contact` | · | · | · | · | · | · | · | · | · | V | V | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 2 |
-| 装配表面关系 `assembly` | · | · | · | L | · | L | · | · | · | · | · | L | · | · | · | L | · | · | · | · | · | · | · | · | · | · | 4 |
+| 装配表面关系 `assembly` | · | · | · | L | · | L | · | L | L | · | · | L | · | · | · | L | · | · | · | · | · | · | · | · | · | · | 6 |
 | 步骤选择意图 `selection` | S | S | S | · | S | · | · | · | · | S | S | · | · | · | S | · | · | · | S | S | S | S | S | S | S | S | 15 |
 
 共 26 门课程、16 类语义；跨课程共享（≥2 门课程出现同类语义，业务字段与阈值不一定相同）15 类，单课程语义 1 类，未覆盖 0 类。
@@ -51,7 +51,7 @@
 
 ## 共享与缺口
 
-- **跨课程共享**：`envelope`（22 门）、`placement`（22 门）、`symmetry`（14 门）、`profile`（4 门）、`modifier_stack`（11 门）、`ray_section`（6 门）、`topology`（20 门）、`self_intersection`（14 门）、`opening_loop`（3 门）、`shell`（4 门）、`cavity`（2 门）、`control_cage`（2 门）、`contact`（2 门）、`assembly`（4 门）、`selection`（15 门）。
+- **跨课程共享**：`envelope`（22 门）、`placement`（22 门）、`symmetry`（14 门）、`profile`（4 门）、`modifier_stack`（11 门）、`ray_section`（6 门）、`topology`（20 门）、`self_intersection`（14 门）、`opening_loop`（3 门）、`shell`（4 门）、`cavity`（2 门）、`control_cage`（2 门）、`contact`（2 门）、`assembly`（6 门）、`selection`（15 门）。
 - **单课程语义**：`seam`（仅 tshirt-d）。
 - **未覆盖**：无。
 - **没有任何章节级 `expect` 的课程**：boot-sole、cup、skirt。
@@ -68,8 +68,8 @@
 | cup | 21 | 6 | 0 | 1 | 0 | 0 | 0 |
 | desk | 57 | 6 | 6 | 0 | 0 | 0 | 0 |
 | dual-axis-lamp | 31 | 6 | 3 | 0 | 0 | 0 | 0 |
-| fan-linked | 33 | 2 | 3 | 0 | 0 | 0 | 0 |
-| folding-stand | 24 | 5 | 3 | 0 | 0 | 0 | 0 |
+| fan-linked | 33 | 2 | 4 | 0 | 0 | 0 | 0 |
+| folding-stand | 29 | 5 | 4 | 0 | 0 | 0 | 0 |
 | goblet | 35 | 5 | 5 | 1 | 2 | 7 | 9 |
 | goblet_cavity | 44 | 5 | 3 | 1 | 0 | 0 | 9 |
 | lamp | 48 | 5 | 7 | 0 | 0 | 7 | 0 |

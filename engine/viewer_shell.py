@@ -215,8 +215,25 @@ function viewerFail(message){
  box.hidden=false
  for(const el of document.querySelectorAll('header,main'))el.hidden=true
 }
+function chunkManifestProblem(d){
+ const cs=d.chunks
+ if(d.schema!==2){if(cs!==undefined&&!Array.isArray(cs))return '课程分块清单无效。';return ''}
+ if(!Array.isArray(cs)||!cs.length)return '课程分块清单缺失。'
+ let next=0
+ for(let k=0;k<cs.length;k++){
+  const c=cs[k]
+  if(!c||c.index!==k||!Array.isArray(c.steps)||c.steps.length!==2||c.steps[0]!==next||c.steps[1]<=c.steps[0]||c.steps[1]>d.steps.length)
+   return '课程分块清单与步骤不一致。'
+  if(!c.embedded&&(typeof c.file!=='string'||!c.file))return '课程分块文件缺失。'
+  if(c.embedded&&k>=1)return '课程分块嵌入规则无效。'
+  next=c.steps[1]
+ }
+ if(next!==d.steps.length)return '课程分块未覆盖全部步骤。'
+ if(!d.chunk_policy||d.chunk_policy.kind!=='r7-progressive'||!d.chunk_policy.id)return '课程分块策略版本不兼容。'
+ return ''
+}
 function lessonProblem(d){
- if(!d||typeof d!=='object'||d.schema!==1)return '课程数据版本与当前播放器不兼容（需要 schema=1）。'
+ if(!d||typeof d!=='object'||(d.schema!==1&&d.schema!==2))return '课程数据版本与当前播放器不兼容（需要 schema=1 或 2）。'
  if(typeof d.title!=='string'||!d.title.trim())return '课程数据缺少标题。'
  if(!Array.isArray(d.chapters)||!d.chapters.length)return '课程数据缺少章节。'
  if(!Array.isArray(d.steps)||!d.steps.length)return '课程数据缺少步骤。'
@@ -229,7 +246,7 @@ function lessonProblem(d){
   return '课程步骤数或时间轴与当前播放器不兼容。'
  return ''
 }
-const problem=lessonProblem(data)
+const problem=lessonProblem(data)||chunkManifestProblem(data)
 if(problem){viewerFail(problem);return}
 let geometry
 try{geometry=data.geometry.length===4?restoreGeometry(data.geometry):data.geometry}

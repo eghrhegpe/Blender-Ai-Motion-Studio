@@ -18,6 +18,7 @@ lesson geometry):
     pool  : piece vertex/edge/triangle rows referenced by refs
 """
 from copy import deepcopy
+import hashlib
 import json
 
 import geometry_pool
@@ -32,6 +33,17 @@ CHUNK_CACHE_CAP = 4  # decoded chunk payloads retained in the browser cache
 EMBEDDED_CHUNKS = 1  # opening chunk(s) inline in lesson.data.js
 
 SCHEMA_MARKER = "r7-progressive"
+CHUNK_SCHEMA = 2  # cached schema=1 split players reject this explicitly instead of hiding chunks
+
+# R8 strategy thresholds (packed full-geometry bytes). Tuned from the browser
+# A/B/C benchmark recorded in docs/R8-PLAYER-RELIABILITY.md:
+#   A single embedded payload  <= single_max_bytes
+#   B chapter-granular chunks  <= chapter_max_bytes
+#   C step-range chunks        >  chapter_max_bytes (or single huge chapter)
+DEFAULT_SINGLE_MAX_BYTES = 1_500_000
+DEFAULT_CHAPTER_MAX_BYTES = 6_000_000
+DEFAULT_CHUNK_TIMEOUT_MS = 8000
+DEFAULT_CHUNK_RETRY_MS = 1500
 
 
 def _decode_expanded(data):
@@ -140,8 +152,18 @@ def _preview_payload(pieces, frames, ir):
                                  ensure_ascii=False))
 
 
+def _chapter_of(data, step_index):
+    steps = data.get("steps") or []
+    if isinstance(steps, list) and 0 <= step_index < len(steps) and isinstance(steps[step_index], dict):
+        return steps[step_index].get("chapter", 0)
+    return 0
+
+
 def plan_chunks(data, chunk_steps=DEFAULT_CHUNK_STEPS, max_chunk_bytes=DEFAULT_CHUNK_TARGET_BYTES,
-                min_split_bytes=DEFAULT_MIN_SPLIT_BYTES, min_split_steps=DEFAULT_MIN_SPLIT_STEPS):
+                min_split_bytes=DEFAULT_MIN_SPLIT_BYTES, min_split_steps=DEFAULT_MIN_SPLIT_STEPS,
+                strategy=None, single_max_bytes=DEFAULT_SINGLE_MAX_BYTES,
+                chapter_max_bytes=DEFAULT_CHAPTER_MAX_BYTES,
+                timeout_ms=DEFAULT_CHUNK_TIMEOUT_MS, retry_ms=DEFAULT_CHUNK_RETRY_MS):
     """Split a validated payload into base + chunks.
 
     Small lessons (<= ``min_split_steps`` steps or a packed single-step-range
@@ -164,14 +186,43 @@ def plan_chunks(data, chunk_steps=DEFAULT_CHUNK_STEPS, max_chunk_bytes=DEFAULT_C
     def packed_bytes(payload):
         return len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
 
-    single = step_count <= min_split_steps
-    full_geometry_bytes = None
-    if not single:
-        whole = _build_chunk(pieces, frames, ir, (0, step_count), track)
-        full_geometry_bytes = packed_bytes(whole["payload"])
-        single = full_geometry_bytes < min_split_bytes
-    if single:
+    whole = _build_chunk(pieces, frames, ir, (0, step_count), track)
+    full_geometry_bytes = packed_bytes(whole["payload"])
+    single = step_count <= min_split_steps or full_geometry_bytes < min_split_bytes
+    if strategy is None:
+        mode = "single" if single else "chunked"
+    else:
+        want = str(strategy).strip().lower()
+        if want in ("a", "single"):
+            mode = "single"
+        elif want in ("b", "chapter"):
+            mode = "chapter"
+        elif want in ("c", "chunked", "chunks"):
+            mode = "chunked"
+        elif want == "auto":
+            if single or step_count <= min_split_steps or full_geometry_bytes < min_split_bytes \
+                    or full_geometry_bytes <= single_max_bytes:
+                mode = "single"
+            else:
+                chapters = {step.get("chapter", 0) for step in data.get("steps", [])}
+                mode = "chapter" if full_geometry_bytes <= chapter_max_bytes and len(chapters) > 1 else "chunked"
+        elif want.startswith("chapter") and want.endswith("steps"):
+            # Diagnostic compatibility; not used by auto.
+            mode = "chunked"
+        else:
+            raise ValueError(f"chunk plan: unknown strategy {strategy!r}")
+    if mode == "single":
         groups = [((0, step_count), track)]
+    elif mode == "chapter":
+        groups = []
+        start = 0
+        for step_index in range(1, step_count + 1):
+            boundary = step_index == step_count or (
+                _chapter_of(data, step_index) != _chapter_of(data, step_index - 1))
+            if boundary:
+                group_track = [pose for pose in track if isinstance(pose, list) and start <= pose[1] < step_index]
+                groups.append(((start, step_index), group_track))
+                start = step_index
     else:
         groups = _split_groups(pieces, frames, ir, track, chunk_steps, max_chunk_bytes)
 
@@ -202,8 +253,18 @@ def plan_chunks(data, chunk_steps=DEFAULT_CHUNK_STEPS, max_chunk_bytes=DEFAULT_C
         }
         for c in chunks
     ]
+    # Content-addressed policy id: chunk file names carry it, so a browser that
+    # cached an older build's chunk can never mix it with a newer lesson.data.js.
+    digest = hashlib.sha256()
+    for c in chunks:
+        digest.update(json.dumps(c["payload"], ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+        digest.update(json.dumps(c["steps"], separators=(",", ":")).encode("utf-8"))
+    policy_id = digest.hexdigest()[:12]
+    base["schema"] = CHUNK_SCHEMA
     base["chunk_policy"] = {
         "kind": SCHEMA_MARKER,
+        "id": policy_id,
+        "strategy": mode,
         "chunk_steps": chunk_steps,
         "max_chunk_bytes": max_chunk_bytes,
         "cache_cap": CHUNK_CACHE_CAP,
@@ -212,6 +273,10 @@ def plan_chunks(data, chunk_steps=DEFAULT_CHUNK_STEPS, max_chunk_bytes=DEFAULT_C
         "single": len(chunks) == 1,
         "min_split_bytes": min_split_bytes,
         "min_split_steps": min_split_steps,
+        "single_max_bytes": single_max_bytes,
+        "chapter_max_bytes": chapter_max_bytes,
+        "timeout_ms": timeout_ms,
+        "retry_ms": retry_ms,
     }
 
     _reconstruction_matches(base, chunks, pieces, frames, ir)
@@ -221,6 +286,8 @@ def plan_chunks(data, chunk_steps=DEFAULT_CHUNK_STEPS, max_chunk_bytes=DEFAULT_C
     report = {
         "chunk_count": len(chunks),
         "single": len(chunks) == 1,
+        "strategy": mode,
+        "policy_id": policy_id,
         "base_bytes": base_bytes,
         "chunk_bytes": chunk_bytes,
         "max_chunk_bytes": max((packed_bytes(c["payload"]) for c in chunks), default=0),
@@ -265,9 +332,16 @@ def _reconstruction_matches(base, chunks, pieces, frames, ir):
         raise ValueError("chunk reconstruction: track poses do not match the original geometry")
 
 
-def chunk_js(index, payload):
-    """Serialize one chunk as an external JS file matching lesson.data.js quoting."""
+def chunk_js(index, payload, policy_id=None):
+    """Serialize one chunk as an external JS file matching lesson.data.js quoting.
+
+    With ``policy_id`` the payload is wrapped as ``{id, payload}`` so the player
+    can reject a chunk served from a different build even if its URL was cached.
+    """
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     body = body.replace("<", "\\u003c")
+    if policy_id is not None:
+        pid = json.dumps(str(policy_id))
+        body = '{"id":' + pid + ',"payload":' + body + '}'
     return ("window.MOTION_LESSON_CHUNKS=window.MOTION_LESSON_CHUNKS||{};\n"
             f"window.MOTION_LESSON_CHUNKS[{index}]={body};\n")

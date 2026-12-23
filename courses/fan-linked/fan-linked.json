@@ -291,6 +291,24 @@
           "title": "轴心恢复中点",
           "narration": "把变换轴心点切回默认的中点，结束复制。"
         }
+      ],
+      "relations": [
+        {
+          "objects": [
+            "轮毂",
+            "扇叶"
+          ],
+          "type": "contact",
+          "tol": 0.001
+        },
+        {
+          "objects": [
+            "轮毂",
+            "扇叶04"
+          ],
+          "type": "contact",
+          "tol": 0.001
+        }
       ]
     }
   ]

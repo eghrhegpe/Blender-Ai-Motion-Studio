@@ -102,8 +102,8 @@
     },
     {
       "title": "做一根可见的轴",
-      "prep": "圆柱先移到侧边缩小；把圆柱长方向从 Z 转到 X。",
-      "result": "圆柱中心回到游标，标出真正的旋转轴线；这里不建轴座与紧固件。",
+      "prep": "圆柱先移到侧边缩小；把圆柱长方向从 Z 转到 X。最后在轴下添加一个 12×1.6×1.6 厘米的轴座块，承接底座与轴之间的 16 毫米间隙。",
+      "result": "圆柱中心回到游标，标出真正的旋转轴线；轴座垫在底座与轴之间，把轴接到 3.6 厘米厚的底座上（实验性支撑，非承载设计）。",
       "expect": {
         "Base": {
           "size": [
@@ -134,6 +134,25 @@
             0,
             -0.23,
             0.06
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "轴座": {
+          "size": [
+            0.12,
+            0.016,
+            0.016
+          ],
+          "center": [
+            0,
+            -0.23,
+            0.044
           ],
           "tol": 0.001,
           "topology": {
@@ -173,6 +192,45 @@
         {
           "cmd": "SMOOTH",
           "title": "平滑圆柱表面"
+        },
+        {
+          "cmd": "ADD",
+          "title": "在轴下添加轴座坯",
+          "object": "轴座"
+        },
+        {
+          "cmd": "S X 0.06",
+          "title": "轴座宽 12 厘米"
+        },
+        {
+          "cmd": "S Y 0.008",
+          "title": "轴座深 1.6 厘米"
+        },
+        {
+          "cmd": "S Z 0.008",
+          "title": "轴座厚 1.6 厘米"
+        },
+        {
+          "cmd": "G Z -0.016",
+          "title": "轴座落在底座与铰轴之间"
+        }
+      ],
+      "relations": [
+        {
+          "objects": [
+            "Base",
+            "轴座"
+          ],
+          "type": "contact",
+          "tol": 0.001
+        },
+        {
+          "objects": [
+            "轴座",
+            "Hinge"
+          ],
+          "type": "contact",
+          "tol": 0.001
         }
       ]
     },
@@ -255,6 +313,25 @@
               ]
             ]
           },
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "轴座": {
+          "size": [
+            0.12,
+            0.016,
+            0.016
+          ],
+          "center": [
+            0,
+            -0.23,
+            0.044
+          ],
+          "tol": 0.001,
           "topology": {
             "components": 1,
             "boundaries": 0,
@@ -380,6 +457,25 @@
             "euler": 2,
             "nonmanifold_edges": 0
           }
+        },
+        "轴座": {
+          "size": [
+            0.12,
+            0.016,
+            0.016
+          ],
+          "center": [
+            0,
+            -0.23,
+            0.044
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
         }
       },
       "steps": [
@@ -478,6 +574,25 @@
             "euler": 2,
             "nonmanifold_edges": 0
           }
+        },
+        "轴座": {
+          "size": [
+            0.12,
+            0.016,
+            0.016
+          ],
+          "center": [
+            0,
+            -0.23,
+            0.044
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
         }
       },
       "steps": [
@@ -488,6 +603,32 @@
         {
           "cmd": "PIVOT MEDIAN",
           "title": "恢复中点轴心"
+        }
+      ],
+      "relations": [
+        {
+          "objects": [
+            "Base",
+            "轴座"
+          ],
+          "type": "contact",
+          "tol": 0.001
+        },
+        {
+          "objects": [
+            "轴座",
+            "Hinge"
+          ],
+          "type": "contact",
+          "tol": 0.001
+        },
+        {
+          "objects": [
+            "Hinge",
+            "Panel"
+          ],
+          "type": "contact",
+          "tol": 0.001
         }
       ]
     }

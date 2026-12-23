@@ -113,9 +113,13 @@ class SplitViewerTests(unittest.TestCase):
         good = lesson_payload()
         viewer_split.validate_lesson_data(good)
         broken = json.loads(json.dumps(good))
-        broken["schema"] = 2
-        with self.assertRaisesRegex(ValueError, "schema=1"):
+        broken["schema"] = 9
+        with self.assertRaisesRegex(ValueError, "schema=1 or 2"):
             viewer_split.validate_lesson_data(broken)
+        chunked = json.loads(json.dumps(good))
+        chunked["schema"] = 2
+        with self.assertRaisesRegex(ValueError, "chunks list"):
+            viewer_split.validate_lesson_data(chunked)
         for mutate, pattern in (
             (lambda d: d.update(total=0), "positive total"),
             (lambda d: d["steps"].append(dict(d["steps"][1], index=2)), "timeline steps"),
@@ -196,7 +200,8 @@ class SplitViewerTests(unittest.TestCase):
         js = viewer_shell.split_player_js()
         self.assertIn("--", css)
         self.assertIn("const data=window.MOTION_LESSON_DATA", js)
-        self.assertIn("schema!==1", js)
+        self.assertIn("d.schema!==1&&d.schema!==2", js)
+        self.assertIn("chunkManifestProblem", js)
         out = viewer_shell.lesson_data_js({"schema": 1, "title": "</script><x>"})
         self.assertTrue(out.startswith("window.MOTION_LESSON_DATA="))
         self.assertNotIn("</script>", out)

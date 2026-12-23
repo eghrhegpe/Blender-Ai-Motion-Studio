@@ -19,6 +19,10 @@ def independent_route(source):
     formal linked/mirror route needs explicit review before recomparing it.
     """
     course = copy.deepcopy(source)
+    # Historical control drops the current four-name leg layout; F1 assembly
+    # relations describe 椅腿前排/后排 and do not apply to this variant.
+    for chapter in course['chapters']:
+        chapter.pop('relations', None)
     chapters = course['chapters']
     legacy = json.loads(Path(__file__).with_name('legacy_legs.json').read_text(encoding='utf-8'))['chapters']
     def cmds(rows):

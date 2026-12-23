@@ -1,0 +1,1648 @@
+{
+  "scope": "E6 full-body local stylization (right/+X leg only, z<=-0.13 full weight, fade to -0.03 to neutral torso); research only",
+  "model": {
+    "vertices": 13718,
+    "quads": 13710,
+    "bones": 104
+  },
+  "target": {
+    "name": "template",
+    "mesh_vertices": 74150,
+    "mesh_tris": 148296
+  },
+  "predeform": {
+    "profile": [
+      {
+        "z": -0.22,
+        "sx": 0.9594367334859827,
+        "sy": 0.9092128004927899,
+        "dx": 0.001085184639777137,
+        "dy": -0.0008057480411593626,
+        "cx": 0.10941497132731322,
+        "cy": -0.03548710059376449
+      },
+      {
+        "z": -0.3,
+        "sx": 0.8931925068350672,
+        "sy": 0.8206002718873426,
+        "dx": 0.0030936303650558605,
+        "dy": 0.0031781530465279165,
+        "cx": 0.11700243651947914,
+        "cy": -0.03539697376197415
+      },
+      {
+        "z": -0.4,
+        "sx": 0.8993905368460268,
+        "sy": 0.8209640159036383,
+        "dx": 0.0028808550522940457,
+        "dy": 0.0044259610850571965,
+        "cx": 0.13025124672819585,
+        "cy": -0.026894840517589128
+      },
+      {
+        "z": -0.5,
+        "sx": 1.031333139469721,
+        "sy": 0.9921768505702045,
+        "dx": 0.005776454508516299,
+        "dy": 0.002359077359695781,
+        "cx": 0.15140045393970905,
+        "cy": -0.0009310624272010695
+      },
+      {
+        "z": -0.57,
+        "sx": 1.0810315847180858,
+        "sy": 1.0172451681374397,
+        "dx": 0.0018852906512009937,
+        "dy": 0.003146318908749276,
+        "cx": 0.15877792774820193,
+        "cy": 0.003092951666846644
+      },
+      {
+        "z": -0.64,
+        "sx": 0.9758537074507733,
+        "sy": 0.8680592118172498,
+        "dx": -0.004460962652158285,
+        "dy": 0.0002867642288845035,
+        "cx": 0.1673508272375596,
+        "cy": 0.004624539223337172
+      },
+      {
+        "z": -0.7,
+        "sx": 0.8677371283027044,
+        "sy": 0.6769061632322605,
+        "dx": -0.00117699461555687,
+        "dy": -0.0007169270920691501,
+        "cx": 0.1721813619417552,
+        "cy": 0.0066031568729793405
+      },
+      {
+        "z": -0.755,
+        "sx": 0.8405849821282418,
+        "sy": 0.6,
+        "dx": 0.0035659045896968,
+        "dy": 0.006393522786441067,
+        "cx": 0.17438116597552833,
+        "cy": 0.004698424081261112
+      }
+    ],
+    "pre_flips": 0,
+    "pre_sdf_residual": {
+      "mean_mm": 9.264,
+      "p95_mm": 29.481,
+      "max_mm": 49.912,
+      "frac_within_2mm": 0.1989,
+      "frac_within_5mm": 0.4264
+    },
+    "pre_max_disp_mm": 54.36
+  },
+  "variants": {
+    "A_arap11": {
+      "fit": {
+        "trace": [
+          {
+            "outer": 1,
+            "step": 20,
+            "data_mm": 1.343,
+            "arap_rms_mm": 1.5952,
+            "seconds": 0.2
+          },
+          {
+            "outer": 10,
+            "step": 200,
+            "data_mm": 1.0318,
+            "arap_rms_mm": 1.1212,
+            "seconds": 1.5
+          },
+          {
+            "outer": 20,
+            "step": 400,
+            "data_mm": 1.026,
+            "arap_rms_mm": 1.1188,
+            "seconds": 3.3
+          },
+          {
+            "outer": 30,
+            "step": 600,
+            "data_mm": 1.0256,
+            "arap_rms_mm": 1.119,
+            "seconds": 4.7
+          },
+          {
+            "outer": 40,
+            "step": 800,
+            "data_mm": 1.0255,
+            "arap_rms_mm": 1.1191,
+            "seconds": 6.2
+          },
+          {
+            "outer": 50,
+            "step": 1000,
+            "data_mm": 1.0254,
+            "arap_rms_mm": 1.1191,
+            "seconds": 7.7
+          }
+        ],
+        "active_vertices": 1710,
+        "data_vertices": 1680,
+        "active_edges_undirected": 3439,
+        "seconds": 7.7,
+        "lambda_arap": 1.1,
+        "foot_alpha": 1.0,
+        "outer": 50,
+        "inner": 20,
+        "lr": 0.002
+      },
+      "geometry": {
+        "flip_regions": {
+          "flipped_tris": 0,
+          "severe_flipped_tris": 0,
+          "normal_rotation_dot_p01": 0.899,
+          "normal_rotation_dot_median": 0.9986,
+          "flipped_tris_shaft": 0,
+          "tris_shaft": 1115,
+          "flipped_tris_foot": 0,
+          "tris_foot": 2119,
+          "flipped_tris_toes": 0,
+          "tris_toes": 976,
+          "flipped_tris_forefoot": 0,
+          "tris_forefoot": 831,
+          "flipped_tris_midfoot": 0,
+          "tris_midfoot": 138,
+          "flipped_tris_heel": 0,
+          "tris_heel": 174
+        },
+        "sdf_surface_residual": {
+          "mean_mm": 1.176,
+          "p95_mm": 3.914,
+          "max_mm": 22.245,
+          "frac_within_2mm": 0.8591,
+          "frac_within_5mm": 0.9675
+        },
+        "foot": {
+          "regions": {
+            "foot": {
+              "cand_pts": 2251,
+              "sdf_res_mean_mm": 1.702,
+              "sdf_res_p95_mm": 5.36,
+              "sdf_res_max_mm": 9.742,
+              "target_to_cand_mean_mm": 4.025,
+              "target_to_cand_p95_mm": 9.13
+            },
+            "toes": {
+              "cand_pts": 377,
+              "sdf_res_mean_mm": 0.65,
+              "sdf_res_p95_mm": 1.597,
+              "sdf_res_max_mm": 1.964,
+              "target_to_cand_mean_mm": 2.806,
+              "target_to_cand_p95_mm": 5.095
+            },
+            "forefoot": {
+              "cand_pts": 827,
+              "sdf_res_mean_mm": 1.827,
+              "sdf_res_p95_mm": 5.547,
+              "sdf_res_max_mm": 7.713,
+              "target_to_cand_mean_mm": 4.359,
+              "target_to_cand_p95_mm": 10.656
+            },
+            "midfoot_arch": {
+              "cand_pts": 504,
+              "sdf_res_mean_mm": 1.928,
+              "sdf_res_p95_mm": 5.348,
+              "sdf_res_max_mm": 7.98,
+              "target_to_cand_mean_mm": 4.294,
+              "target_to_cand_p95_mm": 9.4
+            },
+            "heel": {
+              "cand_pts": 543,
+              "sdf_res_mean_mm": 2.03,
+              "sdf_res_p95_mm": 6.238,
+              "sdf_res_max_mm": 9.742,
+              "target_to_cand_mean_mm": 4.0,
+              "target_to_cand_p95_mm": 8.61
+            }
+          },
+          "target_extents": {
+            "foot_length_mm": 246.69,
+            "foot_x_range_mm": 94.02,
+            "toe_tip_y_mm": -189.9,
+            "heel_back_y_mm": 56.79,
+            "foot_z_top_mm": -780.21,
+            "ball_width_mm": 94.02,
+            "ball_zmin_mm": -866.0,
+            "arch_width_mm": 75.61,
+            "arch_zmin_mm": -861.99,
+            "heel_width_mm": 62.05,
+            "heel_zmin_mm": -866.0
+          },
+          "cand_extents": {
+            "foot_length_mm": 245.85,
+            "foot_x_range_mm": 90.53,
+            "toe_tip_y_mm": -189.94,
+            "heel_back_y_mm": 55.91,
+            "foot_z_top_mm": -780.12,
+            "ball_width_mm": 87.81,
+            "ball_zmin_mm": -866.18,
+            "arch_width_mm": 71.32,
+            "arch_zmin_mm": -861.2,
+            "heel_width_mm": 58.2,
+            "heel_zmin_mm": -865.66
+          }
+        },
+        "foot_silhouette": {
+          "foot_iou_front": 0.9447,
+          "foot_iou_side": 0.9027
+        },
+        "silhouette": {
+          "iou_front": 0.9571,
+          "width_mae_mm_front": 2.25,
+          "target_widths_mm": {
+            "-0.1": 165.0,
+            "-0.2": 138.0,
+            "-0.3": 109.5,
+            "-0.4": 96.0,
+            "-0.45": 102.0,
+            "-0.5": 115.5,
+            "-0.6": 103.5,
+            "-0.7": 54.0,
+            "-0.78": 45.0,
+            "-0.83": 72.0
+          },
+          "candidate_widths_mm": {
+            "-0.1": 160.5,
+            "-0.2": 138.0,
+            "-0.3": 111.0,
+            "-0.4": 96.0,
+            "-0.45": 102.0,
+            "-0.5": 112.5,
+            "-0.6": 100.5,
+            "-0.7": 55.5,
+            "-0.78": 51.0,
+            "-0.83": 69.0
+          },
+          "iou_side": 0.944,
+          "width_mae_mm_side": 5.55
+        },
+        "quad_quality": {
+          "tris": 3234,
+          "zero_area_tris": 0,
+          "tri_aspect_p50": 2.135,
+          "tri_aspect_p95": 5.111,
+          "quad_area_m2_median": 8.699e-05,
+          "edge_len_ratio_min": 0.3907,
+          "edge_len_ratio_p05": 0.7695,
+          "edge_len_ratio_p50": 0.9884,
+          "edge_len_ratio_p95": 1.1565,
+          "edge_len_ratio_max": 1.679,
+          "quad_area_ratio_min": 0.405,
+          "quad_area_ratio_p05": 0.6946,
+          "quad_area_ratio_p50": 0.9307,
+          "quad_area_ratio_p95": 1.234,
+          "quad_area_ratio_max": 1.815
+        },
+        "extra_quad_quality": {
+          "quad_edge_aspect_p50": 2.124,
+          "quad_edge_aspect_p95": 5.874,
+          "quad_edge_aspect_max": 24.338,
+          "quad_edge_aspect_gt4": 240,
+          "diagonal_ratio_p05": 0.66,
+          "diagonal_ratio_p50": 0.887,
+          "warp_deg_p50": 4.5,
+          "warp_deg_p95": 23.22,
+          "warp_deg_max": 141.79,
+          "rest_warp_deg_p50": 4.75,
+          "rest_warp_deg_p95": 24.44
+        },
+        "jacobian": {
+          "s1_p05": 0.9286,
+          "s1_p50": 1.0249,
+          "s1_p95": 1.2773,
+          "s2_p05": 0.6421,
+          "s2_p50": 0.9011,
+          "s2_min": 0.2435,
+          "anisotropy_p50": 1.169,
+          "anisotropy_p95": 1.567,
+          "anisotropy_max": 3.991
+        },
+        "self_intersection_leg": {
+          "self_intersections": 0,
+          "self_intersection_pairs": []
+        },
+        "cut_ring": {
+          "ring_vertices": 34,
+          "rest_perimeter_mm": 724.76,
+          "new_perimeter_mm": 722.45,
+          "perimeter_ratio": 0.9968,
+          "new_z_range_mm": 55.587,
+          "rest_z_range_mm": 56.756,
+          "rest_z_min_mm": -109.92,
+          "rest_z_max_mm": -53.16,
+          "new_z_mean_minus_cut_mm": -23.286,
+          "new_plane_rms_mm": 12.429,
+          "rest_plane_rms_mm": 12.539,
+          "edge_len_ratio_min": 0.97,
+          "edge_len_ratio_p05": 0.9722,
+          "edge_len_ratio_p50": 0.9917,
+          "edge_len_ratio_max": 1.0387,
+          "local_edge_cv_new": 0.3028,
+          "local_edge_cv_rest": 0.2976,
+          "radial_std_mm_new": 16.68,
+          "radial_std_mm_rest": 16.868,
+          "xy_area_ratio": 0.998,
+          "centroid_shift_mm": 1.687
+        },
+        "topology_leg": {
+          "vertices_used": 1635,
+          "quads": 1617,
+          "edges": 3251,
+          "boundary_edges": 34,
+          "nonmanifold_edges": 0
+        }
+      },
+      "fullbody": {
+        "topology_full": {
+          "vertices_used": 13718,
+          "quads": 13710,
+          "edges": 27420,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0
+        },
+        "moved_vertices": 1710,
+        "moved_fraction": 0.1247,
+        "outside_leg_max_disp_mm": 0.0,
+        "thigh_above_0_max_disp_mm": 0.0,
+        "transition_band": {
+          "z": [
+            -0.16,
+            -0.03
+          ],
+          "edges": 681,
+          "edge_ratio_p05": 0.969,
+          "edge_ratio_max": 1.147,
+          "max_disp_mm": 13.24,
+          "top_face_flips": 0
+        },
+        "boundary_edges_after": 0,
+        "self_intersection_full": {
+          "self_intersections": 0,
+          "self_intersection_pairs": []
+        },
+        "extreme_quads": {
+          "leg_extreme_quads": 11,
+          "neutral_leg_extreme_quads": 4,
+          "new_vs_neutral_leg_extreme": 7,
+          "by_region": {
+            "forefoot": 7,
+            "shin": 2,
+            "toes": 2
+          },
+          "criteria": {
+            "warp_gt90": 2,
+            "aspect_gt10": 29,
+            "area_ratio_lt0.25": 0,
+            "s2_lt0.1": 0
+          },
+          "max_warp_deg": 141.79,
+          "max_aspect": 24.34,
+          "min_area_ratio": 0.382,
+          "min_s2": 0.2435
+        }
+      },
+      "extreme_quads_full": {
+        "label": "A_arap11",
+        "quads_total": 13710,
+        "leg_extreme_quads": 11,
+        "neutral_leg_extreme_quads": 4,
+        "new_vs_neutral_leg_extreme": 7,
+        "by_region": {
+          "forefoot": 7,
+          "shin": 2,
+          "toes": 2
+        },
+        "criteria": {
+          "warp_gt90": 2,
+          "aspect_gt10": 29,
+          "area_ratio_lt0.25": 0,
+          "s2_lt0.1": 0
+        },
+        "max_warp_deg": 141.79,
+        "max_aspect": 24.34,
+        "min_area_ratio": 0.382,
+        "min_s2": 0.2435,
+        "indices": [
+          11067,
+          11074,
+          12203,
+          12204,
+          12254,
+          12257,
+          12275,
+          12276,
+          12440,
+          12672,
+          13058
+        ],
+        "centroids_rest_mm": [
+          [
+            167.6,
+            -32.4,
+            -709.2
+          ],
+          [
+            161.7,
+            -30.8,
+            -709.4
+          ],
+          [
+            195.8,
+            -158.6,
+            -847.7
+          ],
+          [
+            197.0,
+            -161.0,
+            -847.8
+          ],
+          [
+            208.7,
+            -127.9,
+            -854.7
+          ],
+          [
+            208.2,
+            -127.7,
+            -847.1
+          ],
+          [
+            207.1,
+            -127.2,
+            -846.2
+          ],
+          [
+            207.4,
+            -127.8,
+            -854.7
+          ],
+          [
+            209.3,
+            -125.1,
+            -841.0
+          ],
+          [
+            176.5,
+            -143.4,
+            -845.9
+          ],
+          [
+            217.3,
+            -139.8,
+            -859.3
+          ]
+        ]
+      }
+    },
+    "B_foot02": {
+      "fit": {
+        "trace": [
+          {
+            "outer": 1,
+            "step": 20,
+            "data_mm": 1.5027,
+            "arap_rms_mm": 1.5356,
+            "seconds": 0.1
+          },
+          {
+            "outer": 10,
+            "step": 200,
+            "data_mm": 1.1236,
+            "arap_rms_mm": 1.1575,
+            "seconds": 1.4
+          },
+          {
+            "outer": 20,
+            "step": 400,
+            "data_mm": 1.1045,
+            "arap_rms_mm": 1.1677,
+            "seconds": 2.9
+          },
+          {
+            "outer": 30,
+            "step": 600,
+            "data_mm": 1.0994,
+            "arap_rms_mm": 1.1715,
+            "seconds": 4.4
+          },
+          {
+            "outer": 40,
+            "step": 800,
+            "data_mm": 1.0984,
+            "arap_rms_mm": 1.1723,
+            "seconds": 6.0
+          },
+          {
+            "outer": 50,
+            "step": 1000,
+            "data_mm": 1.0982,
+            "arap_rms_mm": 1.1724,
+            "seconds": 7.4
+          }
+        ],
+        "active_vertices": 1710,
+        "data_vertices": 1680,
+        "active_edges_undirected": 3439,
+        "seconds": 7.4,
+        "lambda_arap": 1.1,
+        "foot_alpha": 0.2,
+        "outer": 50,
+        "inner": 20,
+        "lr": 0.002
+      },
+      "geometry": {
+        "flip_regions": {
+          "flipped_tris": 8,
+          "severe_flipped_tris": 7,
+          "normal_rotation_dot_p01": 0.747,
+          "normal_rotation_dot_median": 0.998,
+          "flipped_tris_shaft": 0,
+          "tris_shaft": 1115,
+          "flipped_tris_foot": 8,
+          "tris_foot": 2119,
+          "flipped_tris_toes": 1,
+          "tris_toes": 976,
+          "flipped_tris_forefoot": 7,
+          "tris_forefoot": 831,
+          "flipped_tris_midfoot": 0,
+          "tris_midfoot": 138,
+          "flipped_tris_heel": 0,
+          "tris_heel": 174
+        },
+        "sdf_surface_residual": {
+          "mean_mm": 1.512,
+          "p95_mm": 4.806,
+          "max_mm": 23.592,
+          "frac_within_2mm": 0.7725,
+          "frac_within_5mm": 0.9534
+        },
+        "foot": {
+          "regions": {
+            "foot": {
+              "cand_pts": 2200,
+              "sdf_res_mean_mm": 1.465,
+              "sdf_res_p95_mm": 4.838,
+              "sdf_res_max_mm": 9.184,
+              "target_to_cand_mean_mm": 3.818,
+              "target_to_cand_p95_mm": 8.797
+            },
+            "toes": {
+              "cand_pts": 377,
+              "sdf_res_mean_mm": 0.441,
+              "sdf_res_p95_mm": 1.138,
+              "sdf_res_max_mm": 1.491,
+              "target_to_cand_mean_mm": 2.581,
+              "target_to_cand_p95_mm": 4.732
+            },
+            "forefoot": {
+              "cand_pts": 796,
+              "sdf_res_mean_mm": 1.474,
+              "sdf_res_p95_mm": 4.786,
+              "sdf_res_max_mm": 5.979,
+              "target_to_cand_mean_mm": 3.975,
+              "target_to_cand_p95_mm": 8.792
+            },
+            "midfoot_arch": {
+              "cand_pts": 500,
+              "sdf_res_mean_mm": 1.761,
+              "sdf_res_p95_mm": 5.185,
+              "sdf_res_max_mm": 9.184,
+              "target_to_cand_mean_mm": 4.441,
+              "target_to_cand_p95_mm": 11.768
+            },
+            "heel": {
+              "cand_pts": 527,
+              "sdf_res_mean_mm": 1.902,
+              "sdf_res_p95_mm": 5.608,
+              "sdf_res_max_mm": 8.722,
+              "target_to_cand_mean_mm": 3.717,
+              "target_to_cand_p95_mm": 8.238
+            }
+          },
+          "target_extents": {
+            "foot_length_mm": 246.69,
+            "foot_x_range_mm": 94.02,
+            "toe_tip_y_mm": -189.9,
+            "heel_back_y_mm": 56.79,
+            "foot_z_top_mm": -780.21,
+            "ball_width_mm": 94.02,
+            "ball_zmin_mm": -866.0,
+            "arch_width_mm": 75.61,
+            "arch_zmin_mm": -861.99,
+            "heel_width_mm": 62.05,
+            "heel_zmin_mm": -866.0
+          },
+          "cand_extents": {
+            "foot_length_mm": 246.2,
+            "foot_x_range_mm": 90.87,
+            "toe_tip_y_mm": -189.9,
+            "heel_back_y_mm": 56.29,
+            "foot_z_top_mm": -780.08,
+            "ball_width_mm": 89.56,
+            "ball_zmin_mm": -866.1,
+            "arch_width_mm": 72.21,
+            "arch_zmin_mm": -861.13,
+            "heel_width_mm": 57.65,
+            "heel_zmin_mm": -865.84
+          }
+        },
+        "foot_silhouette": {
+          "foot_iou_front": 0.9435,
+          "foot_iou_side": 0.9079
+        },
+        "silhouette": {
+          "iou_front": 0.9506,
+          "width_mae_mm_front": 2.85,
+          "target_widths_mm": {
+            "-0.1": 165.0,
+            "-0.2": 138.0,
+            "-0.3": 109.5,
+            "-0.4": 96.0,
+            "-0.45": 102.0,
+            "-0.5": 115.5,
+            "-0.6": 103.5,
+            "-0.7": 54.0,
+            "-0.78": 45.0,
+            "-0.83": 72.0
+          },
+          "candidate_widths_mm": {
+            "-0.1": 163.5,
+            "-0.2": 138.0,
+            "-0.3": 111.0,
+            "-0.4": 96.0,
+            "-0.45": 100.5,
+            "-0.5": 112.5,
+            "-0.6": 100.5,
+            "-0.7": 58.5,
+            "-0.78": 54.0,
+            "-0.83": 67.5
+          },
+          "iou_side": 0.9294,
+          "width_mae_mm_side": 7.2
+        },
+        "quad_quality": {
+          "tris": 3234,
+          "zero_area_tris": 0,
+          "tri_aspect_p50": 2.149,
+          "tri_aspect_p95": 5.588,
+          "quad_area_m2_median": 8.694e-05,
+          "edge_len_ratio_min": 0.051,
+          "edge_len_ratio_p05": 0.691,
+          "edge_len_ratio_p50": 0.9885,
+          "edge_len_ratio_p95": 1.1875,
+          "edge_len_ratio_max": 1.7875,
+          "quad_area_ratio_min": 0.1139,
+          "quad_area_ratio_p05": 0.5691,
+          "quad_area_ratio_p50": 0.9297,
+          "quad_area_ratio_p95": 1.284,
+          "quad_area_ratio_max": 1.9656
+        },
+        "extra_quad_quality": {
+          "quad_edge_aspect_p50": 2.155,
+          "quad_edge_aspect_p95": 6.321,
+          "quad_edge_aspect_max": 78.088,
+          "quad_edge_aspect_gt4": 264,
+          "diagonal_ratio_p05": 0.636,
+          "diagonal_ratio_p50": 0.883,
+          "warp_deg_p50": 4.54,
+          "warp_deg_p95": 25.92,
+          "warp_deg_max": 175.73,
+          "rest_warp_deg_p50": 4.75,
+          "rest_warp_deg_p95": 24.44
+        },
+        "jacobian": {
+          "s1_p05": 0.9018,
+          "s1_p50": 1.0266,
+          "s1_p95": 1.3209,
+          "s2_p05": 0.5202,
+          "s2_p50": 0.8967,
+          "s2_min": 0.0266,
+          "anisotropy_p50": 1.179,
+          "anisotropy_p95": 1.897,
+          "anisotropy_max": 35.435
+        },
+        "self_intersection_leg": {
+          "self_intersections": 0,
+          "self_intersection_pairs": []
+        },
+        "cut_ring": {
+          "ring_vertices": 34,
+          "rest_perimeter_mm": 724.76,
+          "new_perimeter_mm": 723.35,
+          "perimeter_ratio": 0.998,
+          "new_z_range_mm": 55.803,
+          "rest_z_range_mm": 56.756,
+          "rest_z_min_mm": -109.92,
+          "rest_z_max_mm": -53.16,
+          "new_z_mean_minus_cut_mm": -23.406,
+          "new_plane_rms_mm": 12.403,
+          "rest_plane_rms_mm": 12.539,
+          "edge_len_ratio_min": 0.9707,
+          "edge_len_ratio_p05": 0.9791,
+          "edge_len_ratio_p50": 0.9935,
+          "edge_len_ratio_max": 1.0323,
+          "local_edge_cv_new": 0.3016,
+          "local_edge_cv_rest": 0.2976,
+          "radial_std_mm_new": 16.745,
+          "radial_std_mm_rest": 16.868,
+          "xy_area_ratio": 1.0006,
+          "centroid_shift_mm": 1.02
+        },
+        "topology_leg": {
+          "vertices_used": 1635,
+          "quads": 1617,
+          "edges": 3251,
+          "boundary_edges": 34,
+          "nonmanifold_edges": 0
+        }
+      },
+      "fullbody": {
+        "topology_full": {
+          "vertices_used": 13718,
+          "quads": 13710,
+          "edges": 27420,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0
+        },
+        "moved_vertices": 1710,
+        "moved_fraction": 0.1247,
+        "outside_leg_max_disp_mm": 0.0,
+        "thigh_above_0_max_disp_mm": 0.0,
+        "transition_band": {
+          "z": [
+            -0.16,
+            -0.03
+          ],
+          "edges": 681,
+          "edge_ratio_p05": 0.969,
+          "edge_ratio_max": 1.091,
+          "max_disp_mm": 11.57,
+          "top_face_flips": 0
+        },
+        "boundary_edges_after": 0,
+        "self_intersection_full": {
+          "self_intersections": 0,
+          "self_intersection_pairs": []
+        },
+        "extreme_quads": {
+          "leg_extreme_quads": 42,
+          "neutral_leg_extreme_quads": 4,
+          "new_vs_neutral_leg_extreme": 39,
+          "by_region": {
+            "forefoot": 33,
+            "midfoot": 1,
+            "thigh_or_other": 1,
+            "toes": 7
+          },
+          "criteria": {
+            "warp_gt90": 9,
+            "aspect_gt10": 54,
+            "area_ratio_lt0.25": 8,
+            "s2_lt0.1": 2
+          },
+          "max_warp_deg": 175.73,
+          "max_aspect": 78.09,
+          "min_area_ratio": 0.115,
+          "min_s2": 0.0266
+        }
+      },
+      "extreme_quads_full": {
+        "label": "B_foot02",
+        "quads_total": 13710,
+        "leg_extreme_quads": 42,
+        "neutral_leg_extreme_quads": 4,
+        "new_vs_neutral_leg_extreme": 39,
+        "by_region": {
+          "forefoot": 33,
+          "midfoot": 1,
+          "thigh_or_other": 1,
+          "toes": 7
+        },
+        "criteria": {
+          "warp_gt90": 9,
+          "aspect_gt10": 54,
+          "area_ratio_lt0.25": 8,
+          "s2_lt0.1": 2
+        },
+        "max_warp_deg": 175.73,
+        "max_aspect": 78.09,
+        "min_area_ratio": 0.115,
+        "min_s2": 0.0266,
+        "indices": [
+          12144,
+          12203,
+          12204,
+          12206,
+          12225,
+          12257,
+          12275,
+          12276,
+          12327,
+          12440,
+          12469,
+          12622,
+          12672,
+          12855,
+          12871,
+          12935,
+          12943,
+          12945,
+          12949,
+          12950,
+          12956,
+          12961,
+          12969,
+          12970,
+          12991,
+          13001,
+          13002,
+          13003,
+          13004,
+          13017,
+          13021,
+          13024,
+          13025,
+          13035,
+          13046,
+          13047,
+          13050,
+          13058,
+          13062,
+          13064,
+          13215,
+          13282
+        ],
+        "centroids_rest_mm": [
+          [
+            188.7,
+            -173.8,
+            -848.4
+          ],
+          [
+            195.8,
+            -158.6,
+            -847.7
+          ],
+          [
+            197.0,
+            -161.0,
+            -847.8
+          ],
+          [
+            197.5,
+            -161.7,
+            -847.9
+          ],
+          [
+            206.7,
+            -144.7,
+            -857.2
+          ],
+          [
+            208.2,
+            -127.7,
+            -847.1
+          ],
+          [
+            207.1,
+            -127.2,
+            -846.2
+          ],
+          [
+            207.4,
+            -127.8,
+            -854.7
+          ],
+          [
+            215.9,
+            -57.5,
+            -855.4
+          ],
+          [
+            209.3,
+            -125.1,
+            -841.0
+          ],
+          [
+            194.3,
+            -158.9,
+            -851.6
+          ],
+          [
+            215.0,
+            -85.5,
+            -861.9
+          ],
+          [
+            176.5,
+            -143.4,
+            -845.9
+          ],
+          [
+            198.8,
+            -158.6,
+            -845.5
+          ],
+          [
+            203.7,
+            -144.6,
+            -860.1
+          ],
+          [
+            218.5,
+            -143.5,
+            -847.9
+          ],
+          [
+            208.2,
+            -142.1,
+            -854.7
+          ],
+          [
+            209.8,
+            -144.7,
+            -848.8
+          ],
+          [
+            209.6,
+            -143.4,
+            -848.2
+          ],
+          [
+            211.1,
+            -147.0,
+            -849.5
+          ],
+          [
+            220.3,
+            -144.8,
+            -853.3
+          ],
+          [
+            210.3,
+            -141.2,
+            -858.3
+          ],
+          [
+            220.1,
+            -134.4,
+            -854.4
+          ],
+          [
+            221.8,
+            -135.8,
+            -851.0
+          ],
+          [
+            208.1,
+            -141.3,
+            -850.7
+          ],
+          [
+            207.9,
+            -143.0,
+            -851.2
+          ],
+          [
+            208.3,
+            -140.6,
+            -854.7
+          ],
+          [
+            210.4,
+            -140.0,
+            -858.4
+          ],
+          [
+            213.6,
+            -139.5,
+            -860.4
+          ],
+          [
+            220.2,
+            -140.6,
+            -856.5
+          ],
+          [
+            215.5,
+            -144.3,
+            -846.9
+          ],
+          [
+            212.4,
+            -145.5,
+            -849.1
+          ],
+          [
+            212.5,
+            -146.0,
+            -849.2
+          ],
+          [
+            217.2,
+            -141.0,
+            -859.3
+          ],
+          [
+            212.4,
+            -144.4,
+            -847.1
+          ],
+          [
+            215.1,
+            -145.3,
+            -848.9
+          ],
+          [
+            215.7,
+            -143.6,
+            -846.5
+          ],
+          [
+            217.3,
+            -139.8,
+            -859.3
+          ],
+          [
+            215.0,
+            -145.8,
+            -849.1
+          ],
+          [
+            213.4,
+            -140.6,
+            -860.3
+          ],
+          [
+            195.0,
+            -161.2,
+            -850.7
+          ],
+          [
+            155.9,
+            -92.8,
+            -195.6
+          ]
+        ]
+      }
+    },
+    "C_predeform": {
+      "fit": {
+        "trace": [
+          {
+            "outer": 1,
+            "step": 20,
+            "data_mm": 1.323,
+            "arap_rms_mm": 2.199,
+            "seconds": 0.1
+          },
+          {
+            "outer": 10,
+            "step": 200,
+            "data_mm": 0.9808,
+            "arap_rms_mm": 1.454,
+            "seconds": 1.7
+          },
+          {
+            "outer": 20,
+            "step": 400,
+            "data_mm": 0.9674,
+            "arap_rms_mm": 1.4601,
+            "seconds": 3.1
+          },
+          {
+            "outer": 30,
+            "step": 600,
+            "data_mm": 0.9679,
+            "arap_rms_mm": 1.4593,
+            "seconds": 4.6
+          },
+          {
+            "outer": 40,
+            "step": 800,
+            "data_mm": 0.9678,
+            "arap_rms_mm": 1.4594,
+            "seconds": 6.2
+          },
+          {
+            "outer": 50,
+            "step": 1000,
+            "data_mm": 0.9676,
+            "arap_rms_mm": 1.4595,
+            "seconds": 7.7
+          }
+        ],
+        "active_vertices": 1710,
+        "data_vertices": 1680,
+        "active_edges_undirected": 3439,
+        "seconds": 7.7,
+        "lambda_arap": 1.1,
+        "foot_alpha": 1.0,
+        "outer": 50,
+        "inner": 20,
+        "lr": 0.002
+      },
+      "geometry": {
+        "flip_regions": {
+          "flipped_tris": 3,
+          "severe_flipped_tris": 0,
+          "normal_rotation_dot_p01": 0.865,
+          "normal_rotation_dot_median": 0.9981,
+          "flipped_tris_shaft": 1,
+          "tris_shaft": 1115,
+          "flipped_tris_foot": 2,
+          "tris_foot": 2119,
+          "flipped_tris_toes": 0,
+          "tris_toes": 976,
+          "flipped_tris_forefoot": 2,
+          "tris_forefoot": 831,
+          "flipped_tris_midfoot": 0,
+          "tris_midfoot": 138,
+          "flipped_tris_heel": 0,
+          "tris_heel": 174
+        },
+        "sdf_surface_residual": {
+          "mean_mm": 1.605,
+          "p95_mm": 6.434,
+          "max_mm": 20.724,
+          "frac_within_2mm": 0.7855,
+          "frac_within_5mm": 0.918
+        },
+        "foot": {
+          "regions": {
+            "foot": {
+              "cand_pts": 2322,
+              "sdf_res_mean_mm": 1.544,
+              "sdf_res_p95_mm": 4.964,
+              "sdf_res_max_mm": 9.128,
+              "target_to_cand_mean_mm": 3.914,
+              "target_to_cand_p95_mm": 8.723
+            },
+            "toes": {
+              "cand_pts": 397,
+              "sdf_res_mean_mm": 0.558,
+              "sdf_res_p95_mm": 1.388,
+              "sdf_res_max_mm": 1.582,
+              "target_to_cand_mean_mm": 2.698,
+              "target_to_cand_p95_mm": 5.24
+            },
+            "forefoot": {
+              "cand_pts": 846,
+              "sdf_res_mean_mm": 1.728,
+              "sdf_res_p95_mm": 5.559,
+              "sdf_res_max_mm": 7.52,
+              "target_to_cand_mean_mm": 4.302,
+              "target_to_cand_p95_mm": 9.713
+            },
+            "midfoot_arch": {
+              "cand_pts": 510,
+              "sdf_res_mean_mm": 1.845,
+              "sdf_res_p95_mm": 5.155,
+              "sdf_res_max_mm": 9.128,
+              "target_to_cand_mean_mm": 4.297,
+              "target_to_cand_p95_mm": 8.758
+            },
+            "heel": {
+              "cand_pts": 569,
+              "sdf_res_mean_mm": 1.687,
+              "sdf_res_p95_mm": 4.428,
+              "sdf_res_max_mm": 8.579,
+              "target_to_cand_mean_mm": 3.704,
+              "target_to_cand_p95_mm": 7.833
+            }
+          },
+          "target_extents": {
+            "foot_length_mm": 246.69,
+            "foot_x_range_mm": 94.02,
+            "toe_tip_y_mm": -189.9,
+            "heel_back_y_mm": 56.79,
+            "foot_z_top_mm": -780.21,
+            "ball_width_mm": 94.02,
+            "ball_zmin_mm": -866.0,
+            "arch_width_mm": 75.61,
+            "arch_zmin_mm": -861.99,
+            "heel_width_mm": 62.05,
+            "heel_zmin_mm": -866.0
+          },
+          "cand_extents": {
+            "foot_length_mm": 245.68,
+            "foot_x_range_mm": 90.72,
+            "toe_tip_y_mm": -189.96,
+            "heel_back_y_mm": 55.72,
+            "foot_z_top_mm": -780.51,
+            "ball_width_mm": 88.35,
+            "ball_zmin_mm": -866.18,
+            "arch_width_mm": 71.36,
+            "arch_zmin_mm": -861.24,
+            "heel_width_mm": 57.79,
+            "heel_zmin_mm": -865.7
+          }
+        },
+        "foot_silhouette": {
+          "foot_iou_front": 0.9472,
+          "foot_iou_side": 0.9091
+        },
+        "silhouette": {
+          "iou_front": 0.9478,
+          "width_mae_mm_front": 3.15,
+          "target_widths_mm": {
+            "-0.1": 165.0,
+            "-0.2": 138.0,
+            "-0.3": 109.5,
+            "-0.4": 96.0,
+            "-0.45": 102.0,
+            "-0.5": 115.5,
+            "-0.6": 103.5,
+            "-0.7": 54.0,
+            "-0.78": 45.0,
+            "-0.83": 72.0
+          },
+          "candidate_widths_mm": {
+            "-0.1": 160.5,
+            "-0.2": 136.5,
+            "-0.3": 109.5,
+            "-0.4": 94.5,
+            "-0.45": 99.0,
+            "-0.5": 108.0,
+            "-0.6": 100.5,
+            "-0.7": 54.0,
+            "-0.78": 54.0,
+            "-0.83": 70.5
+          },
+          "iou_side": 0.9307,
+          "width_mae_mm_side": 5.25
+        },
+        "quad_quality": {
+          "tris": 3234,
+          "zero_area_tris": 0,
+          "tri_aspect_p50": 2.16,
+          "tri_aspect_p95": 5.407,
+          "quad_area_m2_median": 8.506e-05,
+          "edge_len_ratio_min": 0.2728,
+          "edge_len_ratio_p05": 0.7244,
+          "edge_len_ratio_p50": 0.9772,
+          "edge_len_ratio_p95": 1.1659,
+          "edge_len_ratio_max": 1.7361,
+          "quad_area_ratio_min": 0.3317,
+          "quad_area_ratio_p05": 0.6363,
+          "quad_area_ratio_p50": 0.9082,
+          "quad_area_ratio_p95": 1.2315,
+          "quad_area_ratio_max": 1.8418
+        },
+        "extra_quad_quality": {
+          "quad_edge_aspect_p50": 2.152,
+          "quad_edge_aspect_p95": 6.086,
+          "quad_edge_aspect_max": 25.235,
+          "quad_edge_aspect_gt4": 262,
+          "diagonal_ratio_p05": 0.652,
+          "diagonal_ratio_p50": 0.887,
+          "warp_deg_p50": 4.39,
+          "warp_deg_p95": 25.23,
+          "warp_deg_max": 168.75,
+          "rest_warp_deg_p50": 4.75,
+          "rest_warp_deg_p95": 24.44
+        },
+        "jacobian": {
+          "s1_p05": 0.9163,
+          "s1_p50": 1.03,
+          "s1_p95": 1.3035,
+          "s2_p05": 0.5889,
+          "s2_p50": 0.8715,
+          "s2_min": 0.2122,
+          "anisotropy_p50": 1.212,
+          "anisotropy_p95": 1.75,
+          "anisotropy_max": 4.619
+        },
+        "self_intersection_leg": {
+          "self_intersections": 0,
+          "self_intersection_pairs": []
+        },
+        "cut_ring": {
+          "ring_vertices": 34,
+          "rest_perimeter_mm": 724.76,
+          "new_perimeter_mm": 718.66,
+          "perimeter_ratio": 0.9916,
+          "new_z_range_mm": 55.692,
+          "rest_z_range_mm": 56.756,
+          "rest_z_min_mm": -109.92,
+          "rest_z_max_mm": -53.16,
+          "new_z_mean_minus_cut_mm": -25.458,
+          "new_plane_rms_mm": 13.325,
+          "rest_plane_rms_mm": 12.539,
+          "edge_len_ratio_min": 0.943,
+          "edge_len_ratio_p05": 0.9459,
+          "edge_len_ratio_p50": 0.9922,
+          "edge_len_ratio_max": 1.1301,
+          "local_edge_cv_new": 0.3018,
+          "local_edge_cv_rest": 0.2976,
+          "radial_std_mm_new": 16.841,
+          "radial_std_mm_rest": 16.868,
+          "xy_area_ratio": 0.9736,
+          "centroid_shift_mm": 3.027
+        },
+        "topology_leg": {
+          "vertices_used": 1635,
+          "quads": 1617,
+          "edges": 3251,
+          "boundary_edges": 34,
+          "nonmanifold_edges": 0
+        }
+      },
+      "fullbody": {
+        "topology_full": {
+          "vertices_used": 13718,
+          "quads": 13710,
+          "edges": 27420,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0
+        },
+        "moved_vertices": 1710,
+        "moved_fraction": 0.1247,
+        "outside_leg_max_disp_mm": 0.0,
+        "thigh_above_0_max_disp_mm": 0.0,
+        "transition_band": {
+          "z": [
+            -0.16,
+            -0.03
+          ],
+          "edges": 681,
+          "edge_ratio_p05": 0.94,
+          "edge_ratio_max": 1.247,
+          "max_disp_mm": 15.88,
+          "top_face_flips": 0
+        },
+        "boundary_edges_after": 0,
+        "self_intersection_full": {
+          "self_intersections": 0,
+          "self_intersection_pairs": []
+        },
+        "extreme_quads": {
+          "leg_extreme_quads": 18,
+          "neutral_leg_extreme_quads": 4,
+          "new_vs_neutral_leg_extreme": 15,
+          "by_region": {
+            "forefoot": 10,
+            "shin": 5,
+            "toes": 3
+          },
+          "criteria": {
+            "warp_gt90": 4,
+            "aspect_gt10": 34,
+            "area_ratio_lt0.25": 0,
+            "s2_lt0.1": 0
+          },
+          "max_warp_deg": 168.75,
+          "max_aspect": 25.23,
+          "min_area_ratio": 0.262,
+          "min_s2": 0.2122
+        }
+      },
+      "extreme_quads_full": {
+        "label": "C_predeform",
+        "quads_total": 13710,
+        "leg_extreme_quads": 18,
+        "neutral_leg_extreme_quads": 4,
+        "new_vs_neutral_leg_extreme": 15,
+        "by_region": {
+          "forefoot": 10,
+          "shin": 5,
+          "toes": 3
+        },
+        "criteria": {
+          "warp_gt90": 4,
+          "aspect_gt10": 34,
+          "area_ratio_lt0.25": 0,
+          "s2_lt0.1": 0
+        },
+        "max_warp_deg": 168.75,
+        "max_aspect": 25.23,
+        "min_area_ratio": 0.262,
+        "min_s2": 0.2122,
+        "indices": [
+          11081,
+          12203,
+          12204,
+          12257,
+          12275,
+          12276,
+          12296,
+          12300,
+          12395,
+          12440,
+          12627,
+          12672,
+          12855,
+          12945,
+          13017,
+          13035,
+          13047,
+          13058
+        ],
+        "centroids_rest_mm": [
+          [
+            189.9,
+            -25.0,
+            -741.4
+          ],
+          [
+            195.8,
+            -158.6,
+            -847.7
+          ],
+          [
+            197.0,
+            -161.0,
+            -847.8
+          ],
+          [
+            208.2,
+            -127.7,
+            -847.1
+          ],
+          [
+            207.1,
+            -127.2,
+            -846.2
+          ],
+          [
+            207.4,
+            -127.8,
+            -854.7
+          ],
+          [
+            167.6,
+            -39.7,
+            -761.2
+          ],
+          [
+            191.1,
+            -28.0,
+            -765.4
+          ],
+          [
+            172.6,
+            -39.6,
+            -762.3
+          ],
+          [
+            209.3,
+            -125.1,
+            -841.0
+          ],
+          [
+            162.8,
+            -38.0,
+            -759.7
+          ],
+          [
+            176.5,
+            -143.4,
+            -845.9
+          ],
+          [
+            198.8,
+            -158.6,
+            -845.5
+          ],
+          [
+            209.8,
+            -144.7,
+            -848.8
+          ],
+          [
+            220.2,
+            -140.6,
+            -856.5
+          ],
+          [
+            217.2,
+            -141.0,
+            -859.3
+          ],
+          [
+            215.1,
+            -145.3,
+            -848.9
+          ],
+          [
+            217.3,
+            -139.8,
+            -859.3
+          ]
+        ]
+      }
+    }
+  },
+  "best": "A_arap11",
+  "wall_s": 149.6,
+  "blender_native": {
+    "engine": "CYCLES_CPU",
+    "subdivision_level": 1,
+    "native_lbs": true,
+    "py_vs_blender_knee_max_mm": 0.0003,
+    "py_vs_blender_combo_max_mm": 0.0087,
+    "subdivided_counts": {
+      "verts": 54848,
+      "polys": 54840
+    },
+    "renders": [
+      "e6_native_fullbody.png",
+      "e6_native_foot_extreme.png",
+      "e6_native_toe_extreme.png",
+      "e6_native_foot_plain.png",
+      "e6_native_knee90_extreme.png",
+      "e6_native_knee90_plain.png",
+      "e6_native_combo_plain.png"
+    ],
+    "seconds": 21.3,
+    "exit_code": 0
+  },
+  "sock": {
+    "sock_vertices": 5120,
+    "sock_quads": 5120,
+    "sock_watertight": true,
+    "sock_volume_cm3": 290.66,
+    "z_range": [
+      -0.7758,
+      -0.2962
+    ],
+    "weight_method": "surface_interp",
+    "poses": {
+      "static": {
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "worst_signed_clearance_mm": -1.129,
+        "max_penetration_mm": 0.0,
+        "samples_inside": 0,
+        "samples_total": 46080,
+        "min_signed_mm": -5.017,
+        "timing": {
+          "pen": 1.0,
+          "cross": 3.8,
+          "self": 5.4
+        },
+        "cuff_signed_dist_mean_mm": -4.41,
+        "cuff_signed_dist_max_mm": -4.23,
+        "seconds": 10.3
+      },
+      "knee_60": {
+        "triangle_intersections_sock_body": 60,
+        "sock_self_intersections": 0,
+        "worst_signed_clearance_mm": 1.353,
+        "max_penetration_mm": 1.353,
+        "samples_inside": 20,
+        "samples_total": 46080,
+        "min_signed_mm": -5.424,
+        "timing": {
+          "pen": 1.0,
+          "cross": 4.8,
+          "self": 5.6
+        },
+        "cuff_signed_dist_mean_mm": -4.37,
+        "cuff_signed_dist_max_mm": -3.91,
+        "seconds": 11.4
+      },
+      "knee_90": {
+        "triangle_intersections_sock_body": 178,
+        "sock_self_intersections": 80,
+        "worst_signed_clearance_mm": 1.954,
+        "max_penetration_mm": 1.954,
+        "samples_inside": 85,
+        "samples_total": 46080,
+        "min_signed_mm": -5.343,
+        "timing": {
+          "pen": 0.9,
+          "cross": 4.1,
+          "self": 6.7
+        },
+        "cuff_signed_dist_mean_mm": -4.35,
+        "cuff_signed_dist_max_mm": -3.78,
+        "seconds": 11.8
+      },
+      "combo_hip30_knee60_ankle20": {
+        "triangle_intersections_sock_body": 60,
+        "sock_self_intersections": 0,
+        "worst_signed_clearance_mm": 1.353,
+        "max_penetration_mm": 1.353,
+        "samples_inside": 20,
+        "samples_total": 46080,
+        "min_signed_mm": -5.69,
+        "timing": {
+          "pen": 1.0,
+          "cross": 4.2,
+          "self": 6.0
+        },
+        "cuff_signed_dist_mean_mm": -4.37,
+        "cuff_signed_dist_max_mm": -3.91,
+        "seconds": 11.3
+      }
+    },
+    "seconds": 47.9
+  }
+}
