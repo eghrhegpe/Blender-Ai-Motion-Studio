@@ -186,4 +186,12 @@ python3 tools/script_to_course_draft.py workbench/bedroom/out/blocking.json \
 
 `tests/test_script_to_course_draft.py`（7 项）锁住映射规则，并直接从 `engine/command_catalog.py` 读 `ADD` 的边长，防止「2 m 立方体」这个假设在两处各写一遍后漂移。
 
+### 10.2 材质提到共享库（`workbench/materials.py`）
+
+`wood()` / `fabric()` 原来写在 `bedroom_final.py` 里，等于在「每件作品都要重抄一遍材质」的老账上再加一笔。现已提到 `workbench/materials.py`，场景改为 `from materials import fabric, wood`：本文件 **−66 行 / +2 行**。
+
+重构不改变画面，是量过的：同一份脚本在 `--quick` 下渲染两次 RMSE = **0**（Cycles 在本机确定性可复现），提到共享库前后同条件对照 RMSE = **0.000**；`bedroom_final.json` 逐字段相同。
+
+仍未迁移：`workbench/` 下另有 **18 处** `def mat(name, rgb, rough…)`（body-gt 11 处、randoseru / r-experiments / student-study-corner 等），每条 4 行、签名略有差异；它们是别线的实验证据脚本，不在本线范围内，先记账不动。
+
 本线到此收口：不新增 Cloth DSL、不做布料参数扫描、不做人体坐床、不强制转正式课程。
