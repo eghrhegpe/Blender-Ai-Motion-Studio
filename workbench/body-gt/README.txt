@@ -64,3 +64,18 @@ E4 网格空间直接语义控制（2026-12-23，分支 exp/body-e4-direct-contr
   blender_e4_lbs_check.py   Blender 原生 Armature 对照 E4 新绑定（rest/膝屈40/髋摆30/组合），数值一致性 ≤0.0005 mm
   e1_metric_grad.py         新增 --precond colnorm / --lr / --tag：显式列归一化重参数化（结论：仅 T2 改善，T1/T3 变差）
   重跑：python workbench/body-gt/e1_jacobian_svd.py; python workbench/body-gt/e1_metric_grad.py --precond colnorm --lr 0.01 --tag colnorm_lr01
+
+E1 交叉靶 + E3 拓扑迁移（2026-12-23，分支 feat/body-gt-e3；结论见 docs/BODY-GT-E1-CROSS.md 与 docs/BODY-GT-E3.md）
+  e1_cross_target.py    把上一会话失败的 4 参数隐藏目标（height .68/weight .64/muscle .62/proportions .66）交给：
+                        vertex_mse_m2_exact（原样复现 m² MSE 补偿解）/ rms_mm_adam（仅把损失改写成 mm RMS）/ icp_chamfer（可微 ICP Chamfer）；
+                        起点 neutral + 6 个随机初值；写 out/e1/e1_cross_report.json。
+                        复跑：python workbench/body-gt/e1_cross_target.py --out workbench/body-gt/out/e1 --random-runs 6
+                        加长版本：python workbench/body-gt/e1_cross_target.py --out workbench/body-gt/out/e1_1200 --outer 120 --routes icp_chamfer
+  e3_topology_transfer.py SDF 造形（C 拟合 Anny 腿 + 风格化 踝/小腿/膝）→ marching cubes 目标；
+                        路线1 6 参数 phenotype ICP 拟合对照；路线2 保持 Anny 腿 1635 顶点/1617 四边面，SDF 残差+ARAP 约束拟合；
+                        质量（ARAP 局部旋转翻转、边长/面积比例、轴段/足部分区）+ 40° 屈膝 LBS 冒烟；
+                        写 out/e3/e3_report.json + 三份 OBJ + e3_compare.png + e3_wireframe.png（约 60 s CPU）。
+                        复跑：python workbench/body-gt/e3_topology_transfer.py --out workbench/body-gt/out/e3
+  注意：Anny 默认坐标 +X 侧的骨骼链名是 *.L（上/下/脚 .L）；BODY-SDF 里按 x>0.01 叫「右腿」是按视图叫法，指同一块网格。
+  E3 关键发现：6 参数 phenotype 只能到 IoU .90/.85、SDF 残差 4.74 mm；拓扑迁移到 IoU .979/.968、残差 0.815 mm（93% ≤2mm）、
+              同拓扑同顶点顺序、40° 屈膝 0 翻转；足部 32 个翻转来自 SDF 椭球脚没有脚趾，轴段 0 翻转。

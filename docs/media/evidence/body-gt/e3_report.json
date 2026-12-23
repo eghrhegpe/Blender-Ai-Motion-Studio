@@ -1,0 +1,663 @@
+{
+  "scope": "research experiment on Anny right leg (z<-0.05, x>0.01); no engine/course integration",
+  "source_leg": {
+    "vertices_used": 1635,
+    "quads": 1617,
+    "edges": 3251,
+    "boundary_edges": 34,
+    "nonmanifold_edges": 0
+  },
+  "source_vertices": 1635,
+  "target_sdf": {
+    "sdf_fit_iters": 400,
+    "fitted_params": {
+      "hip_x": 0.08343,
+      "hip_y": -0.01005,
+      "hip_z": -0.02795,
+      "hip_r": 0.09237,
+      "knee_x": 0.11231,
+      "knee_y": -0.03805,
+      "knee_z": -0.23125,
+      "knee_r": 0.0643,
+      "ankle_x": 0.18304,
+      "ankle_y": 0.0149,
+      "ankle_z": -0.79389,
+      "ankle_r": 0.02897,
+      "calf_x": 0.16214,
+      "calf_y": 0.01235,
+      "calf_z": -0.54379,
+      "calf_rx": 0.04414,
+      "calf_ry": 0.04226,
+      "calf_rz": 0.11,
+      "foot_x": 0.17553,
+      "foot_y": -0.06859,
+      "foot_z": -0.83688,
+      "foot_rx": 0.04555,
+      "foot_ry": 0.11,
+      "foot_rz": 0.02724,
+      "foot_pitch": -0.27981
+    },
+    "style_multipliers": {
+      "ankle_r": 0.7,
+      "calf_rx": 1.28,
+      "calf_ry": 1.16,
+      "calf_rz": 1.08,
+      "knee_r": 0.9
+    },
+    "styled_params": {
+      "hip_x": 0.08343,
+      "hip_y": -0.01005,
+      "hip_z": -0.02795,
+      "hip_r": 0.09237,
+      "knee_x": 0.11231,
+      "knee_y": -0.03805,
+      "knee_z": -0.23125,
+      "knee_r": 0.05787,
+      "ankle_x": 0.18304,
+      "ankle_y": 0.0149,
+      "ankle_z": -0.79389,
+      "ankle_r": 0.02028,
+      "calf_x": 0.16214,
+      "calf_y": 0.01235,
+      "calf_z": -0.54379,
+      "calf_rx": 0.0565,
+      "calf_ry": 0.04902,
+      "calf_rz": 0.11,
+      "foot_x": 0.17553,
+      "foot_y": -0.06859,
+      "foot_z": -0.83688,
+      "foot_rx": 0.04555,
+      "foot_ry": 0.11,
+      "foot_rz": 0.02724,
+      "foot_pitch": -0.27981
+    },
+    "clip_z_m": -0.05,
+    "voxel_m": 0.0025,
+    "mesh_vertices": 71208,
+    "mesh_tris": 142412,
+    "seconds": 8.7
+  },
+  "bounds": {
+    "bounds": {
+      "front": [
+        -0.020941770571649556,
+        0.24022379204327649,
+        -0.8809992971474113,
+        -0.034999999051708156
+      ],
+      "side": [
+        -0.20483707742957735,
+        0.10726037057861658,
+        -0.8809992971474113,
+        -0.034999999051708156
+      ]
+    },
+    "res": 0.0015
+  },
+  "route1_phenotype": {
+    "starts": [
+      {
+        "start": "neutral",
+        "init_theta": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        "theta": [
+          0.3027,
+          0.4748,
+          0.2813,
+          0.3538,
+          0.4937,
+          0.2769
+        ],
+        "final_icp_mm": 7.448,
+        "seconds": 12.0,
+        "geometry": {
+          "silhouette": {
+            "iou_front": 0.9031,
+            "width_mae_mm_front": 6.9,
+            "target_widths_mm": {
+              "-0.1": 163.5,
+              "-0.2": 136.5,
+              "-0.3": 109.5,
+              "-0.4": 94.5,
+              "-0.45": 100.5,
+              "-0.5": 114.0,
+              "-0.6": 102.0,
+              "-0.7": 52.5,
+              "-0.78": 42.0,
+              "-0.83": 82.5
+            },
+            "candidate_widths_mm": {
+              "-0.1": 154.5,
+              "-0.2": 136.5,
+              "-0.3": 114.0,
+              "-0.4": 99.0,
+              "-0.45": 99.0,
+              "-0.5": 108.0,
+              "-0.6": 88.5,
+              "-0.7": 58.5,
+              "-0.78": 61.5,
+              "-0.83": 78.0
+            },
+            "iou_side": 0.8447,
+            "width_mae_mm_side": 15.3
+          },
+          "chamfer": {
+            "chamfer_mean_mm": 6.827,
+            "chamfer_p95_mm": 18.404
+          },
+          "sdf_surface_residual": {
+            "mean_mm": 4.92,
+            "p95_mm": 12.795,
+            "max_mm": 31.56,
+            "frac_within_2mm": 0.2589,
+            "frac_within_5mm": 0.6048
+          },
+          "quad_quality": {
+            "tris": 3234,
+            "zero_area_tris": 0,
+            "tri_aspect_p50": 2.005,
+            "tri_aspect_p95": 4.326,
+            "quad_area_m2_median": 9.268e-05,
+            "edge_len_ratio_min": 0.7654,
+            "edge_len_ratio_p05": 0.9113,
+            "edge_len_ratio_p50": 0.9893,
+            "edge_len_ratio_p95": 1.0649,
+            "edge_len_ratio_max": 1.2517,
+            "quad_area_ratio_min": 0.7814,
+            "quad_area_ratio_p05": 0.89,
+            "quad_area_ratio_p50": 0.9771,
+            "quad_area_ratio_p95": 1.0693,
+            "quad_area_ratio_max": 1.1699
+          },
+          "regional": {
+            "orientation_flips": {
+              "flipped_tris": 0,
+              "severe_flipped_tris": 0,
+              "normal_rotation_dot_p01": 0.993,
+              "normal_rotation_dot_median": 0.9998,
+              "flipped_tris_shaft": 0,
+              "tris_shaft": 1115,
+              "flipped_tris_foot": 0,
+              "tris_foot": 2119
+            },
+            "shaft": {
+              "edges": 1131,
+              "edge_len_ratio_p05": 0.9207,
+              "edge_len_ratio_p50": 0.9798,
+              "edge_len_ratio_min": 0.859,
+              "frac_edges_shrunk_below_0.7": 0.0
+            },
+            "foot": {
+              "edges": 2120,
+              "edge_len_ratio_p05": 0.9042,
+              "edge_len_ratio_p50": 0.9942,
+              "edge_len_ratio_min": 0.7654,
+              "frac_edges_shrunk_below_0.7": 0.0
+            }
+          },
+          "topology": {
+            "vertices_used": 1635,
+            "quads": 1617,
+            "edges": 3251,
+            "boundary_edges": 34,
+            "nonmanifold_edges": 0
+          }
+        }
+      },
+      {
+        "start": "random_0",
+        "init_theta": [
+          0.6363,
+          0.5479,
+          0.4038,
+          0.3014,
+          0.7026,
+          0.765
+        ],
+        "theta": [
+          0.3207,
+          0.4813,
+          0.3021,
+          0.3538,
+          0.4786,
+          0.2507
+        ],
+        "final_icp_mm": 7.376,
+        "seconds": 12.1,
+        "geometry": {
+          "silhouette": {
+            "iou_front": 0.898,
+            "width_mae_mm_front": 7.2,
+            "target_widths_mm": {
+              "-0.1": 163.5,
+              "-0.2": 136.5,
+              "-0.3": 109.5,
+              "-0.4": 94.5,
+              "-0.45": 100.5,
+              "-0.5": 114.0,
+              "-0.6": 102.0,
+              "-0.7": 52.5,
+              "-0.78": 42.0,
+              "-0.83": 82.5
+            },
+            "candidate_widths_mm": {
+              "-0.1": 153.0,
+              "-0.2": 136.5,
+              "-0.3": 112.5,
+              "-0.4": 100.5,
+              "-0.45": 99.0,
+              "-0.5": 106.5,
+              "-0.6": 87.0,
+              "-0.7": 58.5,
+              "-0.78": 63.0,
+              "-0.83": 84.0
+            },
+            "iou_side": 0.844,
+            "width_mae_mm_side": 15.45
+          },
+          "chamfer": {
+            "chamfer_mean_mm": 6.84,
+            "chamfer_p95_mm": 18.659
+          },
+          "sdf_surface_residual": {
+            "mean_mm": 4.98,
+            "p95_mm": 12.903,
+            "max_mm": 32.927,
+            "frac_within_2mm": 0.2635,
+            "frac_within_5mm": 0.6055
+          },
+          "quad_quality": {
+            "tris": 3234,
+            "zero_area_tris": 0,
+            "tri_aspect_p50": 2.003,
+            "tri_aspect_p95": 4.316,
+            "quad_area_m2_median": 9.197e-05,
+            "edge_len_ratio_min": 0.7809,
+            "edge_len_ratio_p05": 0.9118,
+            "edge_len_ratio_p50": 0.984,
+            "edge_len_ratio_p95": 1.0538,
+            "edge_len_ratio_max": 1.2219,
+            "quad_area_ratio_min": 0.7881,
+            "quad_area_ratio_p05": 0.8869,
+            "quad_area_ratio_p50": 0.9668,
+            "quad_area_ratio_p95": 1.0517,
+            "quad_area_ratio_max": 1.1402
+          },
+          "regional": {
+            "orientation_flips": {
+              "flipped_tris": 0,
+              "severe_flipped_tris": 0,
+              "normal_rotation_dot_p01": 0.994,
+              "normal_rotation_dot_median": 0.9998,
+              "flipped_tris_shaft": 0,
+              "tris_shaft": 1115,
+              "flipped_tris_foot": 0,
+              "tris_foot": 2119
+            },
+            "shaft": {
+              "edges": 1131,
+              "edge_len_ratio_p05": 0.9194,
+              "edge_len_ratio_p50": 0.9756,
+              "edge_len_ratio_min": 0.866,
+              "frac_edges_shrunk_below_0.7": 0.0
+            },
+            "foot": {
+              "edges": 2120,
+              "edge_len_ratio_p05": 0.9064,
+              "edge_len_ratio_p50": 0.9877,
+              "edge_len_ratio_min": 0.7809,
+              "frac_edges_shrunk_below_0.7": 0.0
+            }
+          },
+          "topology": {
+            "vertices_used": 1635,
+            "quads": 1617,
+            "edges": 3251,
+            "boundary_edges": 34,
+            "nonmanifold_edges": 0
+          }
+        }
+      },
+      {
+        "start": "random_1",
+        "init_theta": [
+          0.4206,
+          0.2602,
+          0.3781,
+          0.8415,
+          0.8075,
+          0.6865
+        ],
+        "theta": [
+          0.2265,
+          0.4204,
+          0.1122,
+          0.398,
+          0.5514,
+          0.2855
+        ],
+        "final_icp_mm": 7.201,
+        "seconds": 12.5,
+        "geometry": {
+          "silhouette": {
+            "iou_front": 0.8996,
+            "width_mae_mm_front": 6.75,
+            "target_widths_mm": {
+              "-0.1": 163.5,
+              "-0.2": 136.5,
+              "-0.3": 109.5,
+              "-0.4": 94.5,
+              "-0.45": 100.5,
+              "-0.5": 114.0,
+              "-0.6": 102.0,
+              "-0.7": 52.5,
+              "-0.78": 42.0,
+              "-0.83": 82.5
+            },
+            "candidate_widths_mm": {
+              "-0.1": 154.5,
+              "-0.2": 135.0,
+              "-0.3": 112.5,
+              "-0.4": 99.0,
+              "-0.45": 99.0,
+              "-0.5": 106.5,
+              "-0.6": 90.0,
+              "-0.7": 60.0,
+              "-0.78": 61.5,
+              "-0.83": 81.0
+            },
+            "iou_side": 0.8455,
+            "width_mae_mm_side": 14.7
+          },
+          "chamfer": {
+            "chamfer_mean_mm": 6.848,
+            "chamfer_p95_mm": 19.091
+          },
+          "sdf_surface_residual": {
+            "mean_mm": 4.74,
+            "p95_mm": 12.389,
+            "max_mm": 31.573,
+            "frac_within_2mm": 0.2839,
+            "frac_within_5mm": 0.6321
+          },
+          "quad_quality": {
+            "tris": 3234,
+            "zero_area_tris": 0,
+            "tri_aspect_p50": 2.019,
+            "tri_aspect_p95": 4.368,
+            "quad_area_m2_median": 9.122e-05,
+            "edge_len_ratio_min": 0.6751,
+            "edge_len_ratio_p05": 0.8819,
+            "edge_len_ratio_p50": 0.987,
+            "edge_len_ratio_p95": 1.0835,
+            "edge_len_ratio_max": 1.3318,
+            "quad_area_ratio_min": 0.7079,
+            "quad_area_ratio_p05": 0.8562,
+            "quad_area_ratio_p50": 0.972,
+            "quad_area_ratio_p95": 1.0952,
+            "quad_area_ratio_max": 1.2305
+          },
+          "regional": {
+            "orientation_flips": {
+              "flipped_tris": 0,
+              "severe_flipped_tris": 0,
+              "normal_rotation_dot_p01": 0.987,
+              "normal_rotation_dot_median": 0.9997,
+              "flipped_tris_shaft": 0,
+              "tris_shaft": 1115,
+              "flipped_tris_foot": 0,
+              "tris_foot": 2119
+            },
+            "shaft": {
+              "edges": 1131,
+              "edge_len_ratio_p05": 0.901,
+              "edge_len_ratio_p50": 0.978,
+              "edge_len_ratio_min": 0.7416,
+              "frac_edges_shrunk_below_0.7": 0.0
+            },
+            "foot": {
+              "edges": 2120,
+              "edge_len_ratio_p05": 0.8692,
+              "edge_len_ratio_p50": 0.9923,
+              "edge_len_ratio_min": 0.6751,
+              "frac_edges_shrunk_below_0.7": 0.0014
+            }
+          },
+          "topology": {
+            "vertices_used": 1635,
+            "quads": 1617,
+            "edges": 3251,
+            "boundary_edges": 34,
+            "nonmanifold_edges": 0
+          }
+        }
+      }
+    ],
+    "best": "random_1"
+  },
+  "route2_transfer": {
+    "outer": 50,
+    "inner": 20,
+    "lr": 0.002,
+    "lambda_arap": 1.0,
+    "seconds": 5.4,
+    "trace": [
+      {
+        "outer": 1,
+        "step": 20,
+        "data_mm": 1.5396,
+        "arap_rms_mm": 2.5708,
+        "loss": 4.1105,
+        "lr": 0.001998,
+        "seconds": 0.1
+      },
+      {
+        "outer": 10,
+        "step": 200,
+        "data_mm": 0.995,
+        "arap_rms_mm": 1.6764,
+        "loss": 2.6714,
+        "lr": 0.001828,
+        "seconds": 1.1
+      },
+      {
+        "outer": 20,
+        "step": 400,
+        "data_mm": 0.9864,
+        "arap_rms_mm": 1.6576,
+        "loss": 2.644,
+        "lr": 0.001378,
+        "seconds": 2.1
+      },
+      {
+        "outer": 30,
+        "step": 600,
+        "data_mm": 0.9838,
+        "arap_rms_mm": 1.6543,
+        "loss": 2.6381,
+        "lr": 0.000822,
+        "seconds": 3.2
+      },
+      {
+        "outer": 40,
+        "step": 800,
+        "data_mm": 0.9821,
+        "arap_rms_mm": 1.6523,
+        "loss": 2.6344,
+        "lr": 0.000372,
+        "seconds": 4.3
+      },
+      {
+        "outer": 50,
+        "step": 1000,
+        "data_mm": 0.9814,
+        "arap_rms_mm": 1.6486,
+        "loss": 2.63,
+        "lr": 0.0002,
+        "seconds": 5.4
+      }
+    ],
+    "geometry": {
+      "silhouette": {
+        "iou_front": 0.9786,
+        "width_mae_mm_front": 0.75,
+        "target_widths_mm": {
+          "-0.1": 163.5,
+          "-0.2": 136.5,
+          "-0.3": 109.5,
+          "-0.4": 94.5,
+          "-0.45": 100.5,
+          "-0.5": 114.0,
+          "-0.6": 102.0,
+          "-0.7": 52.5,
+          "-0.78": 42.0,
+          "-0.83": 82.5
+        },
+        "candidate_widths_mm": {
+          "-0.1": 163.5,
+          "-0.2": 136.5,
+          "-0.3": 109.5,
+          "-0.4": 94.5,
+          "-0.45": 100.5,
+          "-0.5": 112.5,
+          "-0.6": 99.0,
+          "-0.7": 54.0,
+          "-0.78": 43.5,
+          "-0.83": 82.5
+        },
+        "iou_side": 0.968,
+        "width_mae_mm_side": 3.6
+      },
+      "chamfer": {
+        "chamfer_mean_mm": 3.203,
+        "chamfer_p95_mm": 6.829
+      },
+      "sdf_surface_residual": {
+        "mean_mm": 0.815,
+        "p95_mm": 2.285,
+        "max_mm": 18.647,
+        "frac_within_2mm": 0.9325,
+        "frac_within_5mm": 0.986
+      },
+      "quad_quality": {
+        "tris": 3234,
+        "zero_area_tris": 0,
+        "tri_aspect_p50": 2.123,
+        "tri_aspect_p95": 5.577,
+        "quad_area_m2_median": 7.85e-05,
+        "edge_len_ratio_min": 0.1673,
+        "edge_len_ratio_p05": 0.6712,
+        "edge_len_ratio_p50": 0.9637,
+        "edge_len_ratio_p95": 1.1356,
+        "edge_len_ratio_max": 1.6036,
+        "quad_area_ratio_min": 0.1597,
+        "quad_area_ratio_p05": 0.5261,
+        "quad_area_ratio_p50": 0.8927,
+        "quad_area_ratio_p95": 1.1154,
+        "quad_area_ratio_max": 1.7932
+      },
+      "regional": {
+        "orientation_flips": {
+          "flipped_tris": 32,
+          "severe_flipped_tris": 27,
+          "normal_rotation_dot_p01": 0.044,
+          "normal_rotation_dot_median": 0.9971,
+          "flipped_tris_shaft": 0,
+          "tris_shaft": 1115,
+          "flipped_tris_foot": 32,
+          "tris_foot": 2119
+        },
+        "shaft": {
+          "edges": 1131,
+          "edge_len_ratio_p05": 0.774,
+          "edge_len_ratio_p50": 1.0072,
+          "edge_len_ratio_min": 0.3719,
+          "frac_edges_shrunk_below_0.7": 0.0239
+        },
+        "foot": {
+          "edges": 2120,
+          "edge_len_ratio_p05": 0.6196,
+          "edge_len_ratio_p50": 0.9418,
+          "edge_len_ratio_min": 0.1673,
+          "frac_edges_shrunk_below_0.7": 0.0778
+        }
+      },
+      "topology": {
+        "vertices_used": 1635,
+        "quads": 1617,
+        "edges": 3251,
+        "boundary_edges": 34,
+        "nonmanifold_edges": 0
+      }
+    }
+  },
+  "rig_smoke": {
+    "angle_deg": 40.0,
+    "meshed_chain": [
+      "upperleg01.L",
+      "lowerleg01.L",
+      "foot.L"
+    ],
+    "mesh_side": "+X",
+    "neutral_leg": {
+      "tris": 3234,
+      "zero_area_tris": 0,
+      "tri_aspect_p50": 1.981,
+      "tri_aspect_p95": 4.169,
+      "quad_area_m2_median": 9.285e-05,
+      "edge_len_ratio_min": 0.5256,
+      "edge_len_ratio_p05": 0.9924,
+      "edge_len_ratio_p50": 1.0,
+      "edge_len_ratio_p95": 1.0017,
+      "edge_len_ratio_max": 1.5129,
+      "quad_area_ratio_min": 0.6158,
+      "quad_area_ratio_p05": 0.9911,
+      "quad_area_ratio_p50": 1.0,
+      "quad_area_ratio_p95": 1.0108,
+      "quad_area_ratio_max": 1.4242,
+      "label": "neutral_leg",
+      "orientation": {
+        "flipped_tris": 0,
+        "severe_flipped_tris": 0,
+        "normal_rotation_dot_p01": 0.995,
+        "normal_rotation_dot_median": 1.0
+      },
+      "moved_vertex_mean_mm": 227.201,
+      "moved_vertex_max_mm": 336.332
+    },
+    "transferred_leg": {
+      "tris": 3234,
+      "zero_area_tris": 0,
+      "tri_aspect_p50": 2.125,
+      "tri_aspect_p95": 5.577,
+      "quad_area_m2_median": 7.85e-05,
+      "edge_len_ratio_min": 0.4495,
+      "edge_len_ratio_p05": 0.9947,
+      "edge_len_ratio_p50": 1.0,
+      "edge_len_ratio_p95": 1.0029,
+      "edge_len_ratio_max": 1.429,
+      "quad_area_ratio_min": 0.597,
+      "quad_area_ratio_p05": 0.9911,
+      "quad_area_ratio_p50": 1.0,
+      "quad_area_ratio_p95": 1.0099,
+      "quad_area_ratio_max": 1.3543,
+      "label": "transferred_leg",
+      "orientation": {
+        "flipped_tris": 0,
+        "severe_flipped_tris": 0,
+        "normal_rotation_dot_p01": 0.994,
+        "normal_rotation_dot_median": 1.0
+      },
+      "moved_vertex_mean_mm": 224.026,
+      "moved_vertex_max_mm": 325.57,
+      "identity_transform_max_err_mm": 0.0
+    }
+  },
+  "wall_s": 61.5
+}
