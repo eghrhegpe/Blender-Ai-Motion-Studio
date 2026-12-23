@@ -71,8 +71,29 @@
 - `tests/test_folding_stand.py`：姿态对象集合加入 `轴座`，断言轴座尺寸/中心，并检查闭合/45°/竖直姿态下轴座不漂移。
 - `tests/test_capability_runtime.py`：采用扩轮毂方案后，恢复叶片外沿/半径断言（不把扇叶改短）。
 - **原生回放打包修复（F1 遗留）**：`tests/test_capability_runtime.py` 的 fan 原生回放在干净 Blender 临时目录报 `ModuleNotFoundError: assembly_contract`。`engine/native_replay.py::SOURCES` 原只打包 `scene.py`/`mesh_ops.py`/`snapshot_rows.py`/`export.py`；已补入 `geometry_math.py` 与 `assembly_contract.py`，并在 `tests/test_assembly_contract.py` 加打包清单护栏。修复后 `fan-radial-array`、`fan-shared-edit` 与 `umbrella-structural` 原生回放 parity 全部通过。
-- 证据快照：`before/*.json` 4 份 + `shots/before/*.png` 5 张；修复后正式 preview 截图 `shots/after/*.png` 5 张（folding `frame-30`、spiral `frame-17`、fan-linked `frame-34`、fan-radial-array `frame-18`、fan-shared-edit `frame-38`）。
+- 证据快照：`before/*.json` 4 份 + `shots/before/*.png` 5 张；修复后正式 preview 截图 `shots/after/*.png` 5 张（folding `frame-30`、spiral `frame-17`、fan-linked `frame-34`、fan-radial-array `frame-18`、fan-shared-edit `frame-38`）。修复前后并排对照：
+  - [folding-stand](evidence/assembly-repair/shots/before/folding-stand.png) → [after](evidence/assembly-repair/shots/after/folding-stand.png)
+  - [spiral-stair](evidence/assembly-repair/shots/before/spiral-stair.png) → [after](evidence/assembly-repair/shots/after/spiral-stair.png)
+  - [fan-radial-array](evidence/assembly-repair/shots/before/fan-radial-array.png) → [after](evidence/assembly-repair/shots/after/fan-radial-array.png)
+  - [fan-shared-edit](evidence/assembly-repair/shots/before/fan-shared-edit.png) → [after](evidence/assembly-repair/shots/after/fan-shared-edit.png)
+  - [fan-linked](evidence/assembly-repair/shots/before/fan-linked.png) → [after](evidence/assembly-repair/shots/after/fan-linked.png)（几何未变，仅补正式关系）
+- **历史对照夹具兼容**：F1 把正式关系写入 chair/desk/lamp 后，三个既有对照测试的派生课程仍保留旧对象名/旧几何：`courses/chair/variants/mirror_route.py` 的历史四腿控制路线移除当前 relations；`tests/test_desk_layout.py` 的 weak 历史路径同时移除 `expect` 与 `relations`；`tests/test_lamp_assembly.py` 的 short/pierced 只看独立装配 oracle 的 mutant 移除 relations。三项均复跑通过，正式课程的 relations 校验不变。
 - **semantics-ledger 核查**：`umbrella-structural` 不是漏统计。`courses/manifest.json` 的 26 门课列表不含它（也不含 `spiral-stair`、`fan-radial-array`、`fan-shared-edit` 等隐藏实验目录），`scripts/course_catalog.py::source_paths()` 只按 manifest 发现课程，`tests/test_course_inputs.py` 也断言目录清单与 manifest 一致。台账按 manifest 口径生成；F2 重生成后 assembly 课程从 4 门增至 **6 门**（`chair`、`desk`、`fan-linked`、`folding-stand`、`lamp`、`nightstand`），隐藏实验课仍可经真实 preview 验证但不进入台账课程列。未改 ledger 代码。
+
+## 4.1 门禁结果
+
+- Fast gate：`python3 run_tests.py --fast` → **939/939 PASS**（132.300 s）。
+- 定向测试：`tests.test_folding_stand`、`test_assembly_runtime`、`test_expect_contract`、`test_semantics_ledger`、`test_course_check`、`test_docs` 等通过；`tests/test_capability_runtime.py` 在修复原生回放打包后 8 项能力检查 + 3 门课 native replay parity 全通过。
+- 变更域 Blender 门禁（干净提交 `1d3f8f2f33b128702bbe96a87aeda079ede322d5`，基线 `281bf09c573a9aed975fd8f029c936045435ee62`）：
+
+```bash
+python3 run_tests.py --changed 281bf09c573a9aed975fd8f029c936045435ee62 \
+  --blender /home/user/bin/blender --keep-going \
+  --evidence /tmp/f2-changed-evidence.json
+cp /tmp/f2-changed-evidence.json docs/evidence/assembly-repair/changed-gate-evidence.json
+```
+
+结果：**39/39 suites PASS**，`result=pass`、`inputs_stable=true`、`clean_commit_evidence=true`、`escalated_full_gate=true`；证据见 [changed-gate-evidence.json](evidence/assembly-repair/changed-gate-evidence.json)。三个原本因 F1 relations 失败的历史对照套件（`test_chair_mirror`、`test_desk_layout`、`test_lamp_assembly`）已在本提交中修正并复跑通过。
 
 ## 5. 复现命令
 

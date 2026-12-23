@@ -1,0 +1,570 @@
+{
+  "schema": 1,
+  "command": [
+    "run_tests.py",
+    "--changed",
+    "281bf09c573a9aed975fd8f029c936045435ee62",
+    "--blender",
+    "/home/user/bin/blender",
+    "--keep-going",
+    "--evidence",
+    "/tmp/f2-changed-evidence.json"
+  ],
+  "mode": "changed",
+  "head": "1d3f8f2f33b128702bbe96a87aeda079ede322d5",
+  "test_start_head": "1d3f8f2f33b128702bbe96a87aeda079ede322d5",
+  "test_end_head": "1d3f8f2f33b128702bbe96a87aeda079ede322d5",
+  "dirty": false,
+  "dirty_files": [],
+  "file_hashes": {},
+  "worktree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "source_identity": "1d3f8f2f33b128702bbe96a87aeda079ede322d5",
+  "inputs_stable": true,
+  "source_error_start": null,
+  "source_error_end": null,
+  "clean_commit_evidence": true,
+  "requested_base": "281bf09c573a9aed975fd8f029c936045435ee62",
+  "base_sha": "281bf09c573a9aed975fd8f029c936045435ee62",
+  "merge_base": "281bf09c573a9aed975fd8f029c936045435ee62",
+  "selected_head": "1d3f8f2f33b128702bbe96a87aeda079ede322d5",
+  "changed_files": [
+    "courses/chair/variants/mirror_route.py",
+    "courses/fan-linked/fan-linked.json",
+    "courses/fan-radial-array/fan-radial-array.json",
+    "courses/fan-shared-edit/fan-shared-edit.json",
+    "courses/folding-stand/README.md",
+    "courses/folding-stand/folding-stand.json",
+    "courses/spiral-stair/spiral-stair.json",
+    "docs/F2-ASSEMBLY-REPAIR.md",
+    "docs/SEMANTICS-LEDGER.md",
+    "docs/evidence/assembly-repair/before/fan-radial-array.json",
+    "docs/evidence/assembly-repair/before/fan-shared-edit.json",
+    "docs/evidence/assembly-repair/before/folding-stand.json",
+    "docs/evidence/assembly-repair/before/spiral-stair.json",
+    "docs/evidence/assembly-repair/route-comparison.json",
+    "docs/index.d/evidence.md",
+    "docs/semantics-ledger.json",
+    "engine/native_replay.py",
+    "tests/test_assembly_contract.py",
+    "tests/test_assembly_runtime.py",
+    "tests/test_desk_layout.py",
+    "tests/test_folding_stand.py",
+    "tests/test_lamp_assembly.py",
+    "tools/f2_repair_experiment.py"
+  ],
+  "domains": [
+    "course-chair-mirror",
+    "course-generic",
+    "docs",
+    "course-folding-stand",
+    "shared-core",
+    "course-desk-layout",
+    "course-lamp-assembly",
+    "full-gate"
+  ],
+  "retired_course_gates": [],
+  "escalated_full_gate": true,
+  "suites": [
+    {
+      "label": "test_docs.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_docs.py"
+      ],
+      "required": false,
+      "status": "pass"
+    },
+    {
+      "label": "test_site_build.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_site_build.py"
+      ],
+      "required": false,
+      "status": "pass"
+    },
+    {
+      "label": "test_perf_contract.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_perf_contract.py"
+      ],
+      "required": false,
+      "status": "pass"
+    },
+    {
+      "label": "test_terminal_render",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "-m",
+        "unittest",
+        "tests.test_terminal_render"
+      ],
+      "required": false,
+      "status": "pass"
+    },
+    {
+      "label": "test_perf_verdict",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "-m",
+        "unittest",
+        "tests.test_perf_verdict"
+      ],
+      "required": false,
+      "status": "pass"
+    },
+    {
+      "label": "unit tests",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "-m",
+        "unittest",
+        "tests.test_publish",
+        "tests.test_publish_crash",
+        "tests.test_course_library",
+        "tests.test_releases_index",
+        "tests.test_release_check",
+        "tests.test_play_mirror",
+        "tests.test_course_artifacts",
+        "tests.test_course_tag",
+        "tests.test_build_identity",
+        "tests.test_course_impact",
+        "tests.test_course_production",
+        "tests.test_course_release_workflow",
+        "tests.test_asset_budget",
+        "tests.test_release_retention",
+        "tests.test_asset_scale_report",
+        "tests.test_mirror_budget",
+        "tests.test_cache_retention",
+        "tests.test_pages_imports",
+        "tests.test_toolchain",
+        "tests.test_run_tests",
+        "tests.test_camera_track",
+        "tests.test_native_signature",
+        "tests.test_web_track",
+        "tests.test_render_feed",
+        "tests.test_course_lock",
+        "tests.test_geometry_pool",
+        "tests.test_snapshot_rows",
+        "tests.test_cage_motion",
+        "tests.test_cage_surface",
+        "tests.test_intent_mutations",
+        "tests.test_native_calibration",
+        "tests.test_geometry_math",
+        "tests.test_geometry_clearance",
+        "tests.test_geometry_structure",
+        "tests.test_vessel_geometry",
+        "tests.test_vessel_rim_generalization",
+        "tests.test_vessel_stress_generalization",
+        "tests.test_geometry_intent",
+        "tests.test_auto_intent_mutations",
+        "tests.test_repo_layout",
+        "tests.test_dependency_boundary",
+        "tests.test_tool_convergence",
+        "tests.test_bench_viewer",
+        "tests.test_engine_layering",
+        "tests.test_semantics_ledger",
+        "tests.test_worktree_audit",
+        "tests.test_body_metrics",
+        "tests.test_novel_defect_bench",
+        "tests.test_vessel_evidence_core",
+        "tests.test_zero_rule_l1",
+        "tests.test_zero_rule_l2",
+        "tests.test_zero_rule_experiment",
+        "tests.test_zero_rule_stress",
+        "tests.test_zero_rule_topology",
+        "tests.test_zero_rule_round4",
+        "tests.test_zero_rule_round5",
+        "tests.test_zero_rule_round6",
+        "tests.test_zero_rule_round7",
+        "tests.test_zero_rule_round8",
+        "tests.test_zero_rule_round9",
+        "tests.test_zero_rule_round10",
+        "tests.test_zero_rule_round11",
+        "tests.test_zero_rule_round12",
+        "tests.test_zero_rule_round13",
+        "tests.test_bench_viewer_geometry",
+        "tests.test_zero_rule_round14",
+        "tests.test_geometry_codec",
+        "tests.test_render_dependency",
+        "tests.test_zero_rule_round15",
+        "tests.test_render_trace",
+        "tests.test_zero_rule_round16",
+        "tests.test_render_scope_probe",
+        "tests.test_zero_rule_round17",
+        "tests.test_overlay_plan",
+        "tests.test_zero_rule_round18",
+        "tests.test_method_selection",
+        "tests.test_zero_rule_round19",
+        "tests.test_loop_probe",
+        "tests.test_zero_rule_round20",
+        "tests.test_judgment_cards",
+        "tests.test_zero_rule_round21",
+        "tests.test_theme",
+        "tests.test_theme_preview",
+        "tests.test_preferences",
+        "tests.test_render_plan",
+        "tests.test_moves",
+        "tests.test_expect_contract",
+        "tests.test_viewer_toolbar",
+        "tests.test_key_hud",
+        "tests.test_practice_workbench_contract",
+        "tests.test_viewer_split",
+        "tests.test_layout_preflight",
+        "tests.test_lesson_chunks",
+        "tests.test_practice_lab",
+        "tests.test_command_docs_layers",
+        "tests.test_share_batch",
+        "tests.test_composition_shadow",
+        "tests.test_material_lab",
+        "tests.test_semantic_inset_shadow",
+        "tests.test_semantic_inset_counterfactual",
+        "tests.test_semantic_inset_clip_ab",
+        "tests.test_detail_inset",
+        "tests.test_inset_course_preview",
+        "tests.test_errors",
+        "tests.test_studio_cli",
+        "tests.test_studio_timing",
+        "tests.test_teaching_numbers",
+        "tests.test_view_layout",
+        "tests.test_screen_dedupe",
+        "tests.test_anny_reference_contract",
+        "tests.test_assembly_contract",
+        "tests.test_audit_code_dup",
+        "tests.test_body_sdf_boundary",
+        "tests.test_capability_syntax",
+        "tests.test_checker_stride",
+        "tests.test_command_catalog_drift",
+        "tests.test_command_quickref",
+        "tests.test_course_check",
+        "tests.test_course_inputs",
+        "tests.test_doc_contract",
+        "tests.test_editor_hints",
+        "tests.test_furniture_route",
+        "tests.test_inset_provenance",
+        "tests.test_linked_step",
+        "tests.test_material_color_ops",
+        "tests.test_modifier_hints",
+        "tests.test_new_course",
+        "tests.test_practice_verifier_runtime",
+        "tests.test_r8_convergence",
+        "tests.test_rad_view_feedback",
+        "tests.test_real_skirt_rig",
+        "tests.test_sampling_certificate_counterfactual",
+        "tests.test_sampling_contract_study",
+        "tests.test_sampling_endpoint_audit",
+        "tests.test_sampling_provenance",
+        "tests.test_site_course_actions",
+        "tests.test_site_suite_discovery",
+        "tests.test_zero_rule_study_shared"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_edits.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_edits.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_topology_ops.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_topology_ops.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_bridge.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_bridge.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_form_quality.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_form_quality.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_mug_mutations.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_mug_mutations.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_primitives_stress.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_primitives_stress.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_folding_stand.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_folding_stand.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_dual_axis_lamp.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_dual_axis_lamp.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_cable_tray.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_cable_tray.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_paired_support.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_paired_support.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_chair_mirror.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_chair_mirror.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_shelf_array.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_shelf_array.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_tshirt_d.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_tshirt_d.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_desk_layout.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_desk_layout.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_cup_attachment.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_cup_attachment.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_lamp_assembly.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_lamp_assembly.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_native_replay.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_native_replay.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_bow_intent.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_bow_intent.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_bow_variants.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_bow_variants.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_bow_composite.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_bow_composite.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_goblet_intent.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_goblet_intent.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_capability_runtime.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_capability_runtime.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_goblet_mutations.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_goblet_mutations.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_goblet_variants.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_goblet_variants.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_goblet_parametric.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_goblet_parametric.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_goblet_intent_plan.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_goblet_intent_plan.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_lathe_generalization.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_lathe_generalization.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_feedback_stability.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_feedback_stability.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_feedback_trust.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_feedback_trust.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_expressiveness_audit.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_expressiveness_audit.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_assembly_runtime.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_assembly_runtime.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_circle_vertices.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_circle_vertices.py"
+      ],
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "label": "test_course.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_course.py"
+      ],
+      "required": true,
+      "status": "pass"
+    }
+  ],
+  "result": "pass",
+  "environment": {
+    "python": "3.12.11",
+    "platform": "linux",
+    "blender": "/home/user/bin/blender"
+  },
+  "timestamp": "2026-12-23T03:00:47Z"
+}
