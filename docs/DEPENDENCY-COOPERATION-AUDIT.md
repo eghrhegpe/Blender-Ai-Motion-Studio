@@ -198,7 +198,7 @@ python3 run_tests.py --fast
 - `python3 tools/geometry_judge_bench.py --pairs 80 --seed 20261223`：通过；随机距离/布尔不一致 0，点-三角最大误差 0，BVH 误差 0。
 - `python3 tools/three_viewer_probe.py`：Chromium WebGL 2.0 探针通过（1 draw call / 180 三角）。
 - pytest 兼容探针：16 passed, 30 subtests passed, 1.29s。
-- 快速门禁 `python3 run_tests.py --fast`：见本轮最终验证记录（新增 10 项后应全部 PASS；若并发推送导致基线变化，以本轮最终日志为准）。
+- 快速门禁 `python3 run_tests.py --fast`（变基到 `adec271` 后的最终提交）：**1006 项全部 PASS，211.8s**（unit tests 217.4s；本地临时日志 `/tmp/r9_fast_final.log`）。
 
 ### 未解决风险
 
