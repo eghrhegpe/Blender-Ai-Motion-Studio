@@ -1,0 +1,24 @@
+{
+ "measured_on": "Blender 5.2.5 LTS, headless background sessions",
+ "probe_history_api": {
+  "wm_operators_len": {
+   "background_after_8_ops": 0,
+   "gui_xvfb_after_8_ops": 0,
+   "gui_after_redraw_timer": 0,
+   "gui_temp_override_view3d": 0
+  },
+  "wm_operator_properties_last_after_explicit_call": {},
+  "wm_operator_properties_last_after_write": {
+   "MESH_OT_bevel": {"offset": 0.010999999940395355, "segments": 5}
+  },
+  "edit_mode_stale_count": {"subdivide_number_cuts_2": {"verts_read_in_edit_mode": 8, "verts_after_mode_set_object": 56, "faces": 54}},
+  "idname_py_shape": "object.select_all"
+ },
+ "roundtrip": {
+  "session": ["object.select_all", "object.delete", "mesh.primitive_cube_add", "object.mode_set", "mesh.select_all", "mesh.subdivide", "mesh.bevel", "object.mode_set", "object.modifier_add(SOLIDIFY)", "object.modifier_apply", "object.modifier_add(ARRAY)", "object.shade_flat", "object.mode_set"],
+  "steps": 13,
+  "ops_only": {"per_step_matched": "9/13", "first_divergence": "object.modifier_apply", "final": "DIFFERENT", "want": "97e5f6bafdbb7fb9", "got": "c65158f3e3ac7c29"},
+  "ops_plus_property_state": {"per_step_matched": "13/13", "final": "IDENTICAL"}
+ },
+ "lesson_census": {"courses": 55, "chapters": 219, "steps": 1847, "distinct_cmd_tokens": 68, "steps_with_human_title": 1847}
+}
