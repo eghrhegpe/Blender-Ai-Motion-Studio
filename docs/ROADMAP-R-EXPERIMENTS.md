@@ -10,6 +10,7 @@
 - **只有 R4（MPFB 2.0.18 + Blender 5.2.5 原生）同时满足「离线安装 + 无头自动化 + 许可证清晰 + 本机跑出结果」**，进入实际运行：0 人工干预、0 API 成本，默认人体 0.78 s 生成+绑定、整脚本 5.35 s，得到 19,158 v / 18,486 全四边面 + 137 骨绑定 + GLB/OBJ。
 - **R1 留待人工确认**（代码 MIT 且 Linux 能跑 334/334 公开测试，但角色数据需接受 Epic Unreal Engine EULA，自动化靠浏览器+MCP）；**R2 只保留降级子路线**（VRoid Studio 无 Linux 版且需 GUI；lochara 可在本机跑 build/check/export，但生成步骤需 Apple Silicon/NVIDIA）；**R3 直接淘汰**（无 LICENSE，且是依赖付费 Tripo 云 API + Houdini 的 agent 流程，不是软件）。
 - **R4 离 R 系列目标角色仍有明确缺口**：默认体是写实成人而非二次元 JK 少女，无头发/五官/上衣/百褶裙/袜/靴资产，因此 R4 当前只证明「生成 + 绑定 + 导出 + 体检」管线可行，不能宣布任务完成。
+- **R2 降级子路线已按用户 B 优先授权实跑**（2026-12-23，详见 `docs/R2-VROID-CC0-EDITABILITY.md`）：CC0 VRoid `AvatarSample_E.vrm` → lochara 0.1 build/check → Blender 5.2.5 + VRM Add-on 4.10.5；0 GPU / 0 API / 0 人工，`new+build+Cycles 四视图` 23.1 s，GLB 0.56 MB / 18,271 v / 26,007 tris / 156 骨 / 16 材质；源 VRM 41 形态键 + 31 spring / 76 joint / 28 collider，5/5 局部编辑（发色、服色、删眉、表情、腿姿）导出回读持久。缺口：无 VRoid Studio GUI 设计步骤、非定制 JK、GLB 纯三角面（quad_ratio 0）、45,506 求值自交、UV 图集复用、无 12 帧行走/三层穿模。
 
 ## 1. 四条路线处置决议与冻结清单（a）
 
@@ -82,7 +83,7 @@
 | 路线 | 仓库/来源（commit） | 许可证 | 本机可获取性 | 本机实跑 | 决议 |
 | --- | --- | --- | --- | --- | --- |
 | **R1** Humanoit | `github.com/azakhary/humanoit` @ `ab8ca9cf` | MIT（代码/文档/Companion/3 张 Soft Porcelain 贴图）；models/artwork 排除 | Node ≥ 22.12 + 桌面 Chrome/Edge + Companion；`setup:local` 需联网 ~83 MB 并**接受 Epic Unreal Engine EULA**（未代签） | `npm ci` 成功；`npm run test:public` 334 pass / 0 fail / 9 skipped / 34.7 s | `defer_manual_confirm` |
-| **R2** VRoid Studio + lochara | VRoid 官网 v2.18.0；`github.com/ANonABento/lochara` @ `c0e1dd6d` | VRoid 闭源专有（可商用导出，禁止再分发软件/做生成器产品）；lochara MIT | VRoid 仅 Windows/macOS/iPadOS（无 Linux、需 GUI）；lochara CLI 可跑，生成依赖 Apple Silicon 或 NVIDIA | `lochara doctor`：Blender ok、npx ok；mflux 缺、AssetFurnace 未装、VRoid Studio 缺 | `defer_partial_subroute` |
+| **R2** VRoid Studio + lochara | VRoid 官网 v2.18.0；`github.com/ANonABento/lochara` @ `c0e1dd6d` | VRoid 闭源专有（可商用导出，禁止再分发软件/做生成器产品）；lochara MIT；CC0 样本 VRM 额外登记内嵌 `Other/Everyone/Allow` | VRoid 仅 Windows/macOS/iPadOS（无 Linux、需 GUI）；lochara CLI 可跑，生成依赖 Apple Silicon 或 NVIDIA；**降级子路线已用 CC0 样本在 Linux 无 GPU 跑通** | `lochara doctor`：Blender ok、npx ok；mflux 缺、AssetFurnace 未装、VRoid Studio 缺；降级实跑 0.954+13.896+8.268 s，5/5 编辑回读 | `defer_partial_subroute`（子路线实跑，见 R2 报告） |
 | **R3** CXP Character Forge | `github.com/CXP-2024/cxp-character-forge` @ `db9f7a23` | **无 LICENSE 文件**；THIRD_PARTY_NOTICES 写明上游 tripo.py 未声明许可 | Claude Code/Codex 的 agent skill 流程；需 Tripo 兼容代理+自有密钥（付费云 API）、Houdini Indie、Blender 5.2+mmd_tools、Node 22+VRM Add-on+Charakuru | 仅克隆（1.5 MB）；无离线可跑步骤，未消费 API 额度 | `reject` |
 | **R4** MPFB + Blender 原生 | `github.com/makehumancommunity/mpfb2` @ `30c159e4`；extensions.blender.org v2.0.18（zip 45,956,992 B，sha256 `c075b3e9…` 已核） | 代码 GPL-3.0-or-later；资产 CC0-1.0（导出物 CC0；第三方 pack 另计） | 离线 zip 安装到 Blender 用户扩展；`blender_version_min 4.2.0`，实测 5.2.5 可用；无 GUI/账号/GPU | 安装成功；`create_human` 0.498 s → 19,158 v / 18,486 四边面；`add_standard_rig` 0.281 s → 137 骨；GLB 1.059 s / 4.85 MB；探针总计 5.35 s | `enter_actual_run` |
 
@@ -147,7 +148,7 @@
 ## 8. 未决问题（需人决定）
 
 - **R1**：是否接受 Epic Unreal Engine EULA 并允许下载 ~83 MB 角色数据；是否愿意为浏览器+MCP 配一次桌面 Chrome 自动化。接受才进入实际运行。
-- **R2**：是否单开降级子实验「外部 CC0 VRM 底座 → lochara build/check/export」（不含 VRoid 设计步骤与生成步骤）。
+- **R2**：✅ 已按用户 B 优先授权单开并实跑降级子实验「外部 CC0 VRM 底座 → lochara build/check/export → VRM 编辑往返」（不含 VRoid 设计步骤与生成步骤）；结果见 `docs/R2-VROID-CC0-EDITABILITY.md`。完整 R2 仍缺 VRoid Studio GUI 设计步骤。
 - **R4 下一阶段**：二次元风格化人体与 JK 服饰资产从哪来（MPFB 核心包不含；社区 asset pack 的许可与质量未核）。
 
 ## 9. 复现方式
@@ -166,8 +167,15 @@ python3 workbench/r-experiments/build_r0_baseline.py \
 /home/user/bin/blender -b -P workbench/r-experiments/run_mpfb_mvp.py -- \
   --out build/round3/r4-mpfb-mvp.json --workdir build/round3/r4-mpfb
 
-# 4) 回归门禁
-python3 -m unittest tests.test_r_screen tests.test_docs
+# 4) R2 降级子路线（CC0 VRoid 样本 + lochara + VRM Add-on；需本地缓存与扩展）
+python3 workbench/r-experiments/run_vroid_cc0_probe.py \
+  --lochara-repo /home/user/sockboots-data/r-screen/repos/lochara \
+  --vrm /home/user/sockboots-data/r-screen/repos/lochara/vendor/vroid/avatarsample_e/AvatarSample_E.vrm \
+  --workdir build/round3/r2-vroid-cc0 --out build/round3/r2-vroid-cc0/r2-vroid-cc0.json \
+  --evidence-dir docs/media/evidence/r2-vroid
+
+# 5) 回归门禁
+python3 -m unittest tests.test_r2_vroid_cc0 tests.test_r_screen tests.test_docs
 python3 scripts/doc_contract.py --check
 python3 run_tests.py --fast
 ```

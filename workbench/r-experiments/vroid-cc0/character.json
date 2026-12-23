@@ -1,0 +1,29 @@
+{
+  "name": "jk-cc0",
+  "about": "AI-authored styling recipe on the CC0 VRoid AvatarSample E base. R2 downgraded-subroute probe: Mixamo bone names, blink/happy eye morphs, blue hair tint. Not a finished bespoke JK character.",
+  "base": {
+    "file": "assets/AvatarSample_E.vrm",
+    "source": "https://opengameart.org/content/vroid-studio-cc0-models (avatarsample_e.zip)",
+    "licence": "CC0"
+  },
+  "style": {
+    "bones": "mixamo",
+    "morphs": {
+      "detect": "vroid-eyes",
+      "keep": ["blink", "happy"]
+    },
+    "materials": [
+      {"match": "HAIR", "tint": [0.30, 0.48, 1.0]}
+    ]
+  },
+  "parts": [],
+  "output": {
+    "textureSize": 1024,
+    "maxBytes": 3000000
+  },
+  "contract": {
+    "bones": ["Head", "RightHand", "LeftHandIndex1"],
+    "morphs": ["blink", "happy"]
+  },
+  "export": []
+}

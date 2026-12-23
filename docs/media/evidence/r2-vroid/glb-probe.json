@@ -1,0 +1,724 @@
+{
+  "schema": "r-acceptance/v1-partial/glb-probe/v1",
+  "source_glb": "/home/user/sockboots-data/r-screen/repos/lochara/characters/r2-vroid-cc0/build/r2-vroid-cc0.glb",
+  "source_glb_bytes": 561036,
+  "blender_version": "5.2.5 LTS",
+  "topology": {
+    "base": {
+      "verts": 18271,
+      "faces": 26007,
+      "tris": 26007,
+      "quads": 0,
+      "ngons": 0,
+      "nonmanifold_edges": 0,
+      "boundary_edges": 9899,
+      "degenerate_faces": 0,
+      "loose_verts": 0,
+      "quad_ratio": 0.0,
+      "tri_ratio": 1.0
+    },
+    "evaluated": {
+      "tris": 26007,
+      "self_intersection_pairs": 45506,
+      "bbox_min": [
+        -0.5799,
+        -0.2304,
+        0.0008
+      ],
+      "bbox_max": [
+        0.5804,
+        0.1901,
+        1.4132
+      ],
+      "volume_m3_sum": 0.13716012,
+      "self_intersection_by_mesh": {
+        "Body": 912,
+        "Face": 1356,
+        "Hair001": 43238
+      }
+    },
+    "per_mesh": {
+      "Body": {
+        "base": {
+          "verts": 6945,
+          "faces": 11373,
+          "tris": 11373,
+          "quads": 0,
+          "ngons": 0,
+          "nonmanifold_edges": 0,
+          "boundary_edges": 2367,
+          "degenerate_faces": 0,
+          "loose_verts": 0,
+          "quad_ratio": 0.0,
+          "tri_ratio": 1.0
+        },
+        "evaluated": {
+          "tris": 11373,
+          "self_intersection_pairs": 912,
+          "bbox_min": [
+            -0.5799,
+            -0.2304,
+            0.0008
+          ],
+          "bbox_max": [
+            0.5804,
+            0.1901,
+            1.387
+          ],
+          "volume_m3": 0.09826334
+        },
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "F00_002_02_Body_00_SKIN",
+          "F00_002_01_Onepice_01_CLOTH",
+          "F00_002_01_Shoes_01_CLOTH",
+          "F00_000_HairBack_00_HAIR"
+        ]
+      },
+      "Face": {
+        "base": {
+          "verts": 2084,
+          "faces": 3122,
+          "tris": 3122,
+          "quads": 0,
+          "ngons": 0,
+          "nonmanifold_edges": 0,
+          "boundary_edges": 994,
+          "degenerate_faces": 0,
+          "loose_verts": 0,
+          "quad_ratio": 0.0,
+          "tri_ratio": 1.0
+        },
+        "evaluated": {
+          "tris": 3122,
+          "self_intersection_pairs": 1356,
+          "bbox_min": [
+            -0.0967,
+            -0.035,
+            1.1647
+          ],
+          "bbox_max": [
+            0.0972,
+            0.0992,
+            1.3767
+          ],
+          "volume_m3": 0.00036833
+        },
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "F00_000_00_FaceMouth_00_FACE",
+          "F00_000_00_EyeWhite_00_EYE",
+          "F00_000_00_FaceEyeline_00_FACE",
+          "F00_000_00_FaceEyelash_00_FACE",
+          "F00_000_00_FaceBrow_00_FACE",
+          "F00_000_00_EyeIris_00_EYE",
+          "F00_000_00_EyeHighlight_00_EYE",
+          "F00_000_00_Face_00_SKIN",
+          "F00_000_00_EyeExtra_01_EYE"
+        ]
+      },
+      "Hair001": {
+        "base": {
+          "verts": 9242,
+          "faces": 11512,
+          "tris": 11512,
+          "quads": 0,
+          "ngons": 0,
+          "nonmanifold_edges": 0,
+          "boundary_edges": 6538,
+          "degenerate_faces": 0,
+          "loose_verts": 0,
+          "quad_ratio": 0.0,
+          "tri_ratio": 1.0
+        },
+        "evaluated": {
+          "tris": 11512,
+          "self_intersection_pairs": 43238,
+          "bbox_min": [
+            -0.1499,
+            -0.1425,
+            1.1553
+          ],
+          "bbox_max": [
+            0.1483,
+            0.1113,
+            1.4132
+          ],
+          "volume_m3": 0.03852845
+        },
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "F00_000_Hair_00_HAIR_01",
+          "F00_000_Hair_00_HAIR_02",
+          "F00_000_Hair_00_HAIR_03"
+        ]
+      }
+    }
+  },
+  "uv": {
+    "uv_layer": "UVMap",
+    "islands": 347,
+    "overlap_area_ratio": 0.53336613,
+    "overlap_area_ratio_all_materials_raw": 0.96933042,
+    "flipped_fraction": 0.018687,
+    "stretch_p95": 3.9614,
+    "density_px_per_m_median": 7743.4,
+    "aggregation": "overlap_area_ratio = UV-triangle-weighted per-material overlap (VRoid meshes reuse 0..1 across several separately textured materials, so cross-material overlap is expected); islands summed; stretch_p95 = max over meshes; flipped_fraction & density = UV-triangle-weighted; raw per-mesh + per-material tables below",
+    "per_mesh": {
+      "Body": {
+        "uv_layer": "UVMap",
+        "resolution": 2048,
+        "raster": 512,
+        "islands": 78,
+        "uv_triangles": 11373,
+        "uv_bbox_area": 0.977641,
+        "uv_area_sum": 3.238821,
+        "coverage_ratio": 0.943344,
+        "overlap_area_ratio": 0.93704608,
+        "flipped_faces": 398,
+        "flipped_fraction": 0.034995,
+        "stretch_p5": 1.0155,
+        "stretch_p50": 1.2295,
+        "stretch_p95": 3.26,
+        "density_px_per_m_median": 2178.7,
+        "density_px_per_m_p5": 1318.4,
+        "density_px_per_m_p95": 7102.7,
+        "overlap_by_material": {
+          "F00_000_HairBack_00_HAIR": {
+            "uv_triangles": 393,
+            "covered_pixels": 141285,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_002_01_Onepice_01_CLOTH": {
+            "uv_triangles": 2108,
+            "covered_pixels": 190008,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_002_01_Shoes_01_CLOTH": {
+            "uv_triangles": 724,
+            "covered_pixels": 154069,
+            "overlap_pixels": 154069,
+            "overlap_area_ratio": 1.0
+          },
+          "F00_002_02_Body_00_SKIN": {
+            "uv_triangles": 8148,
+            "covered_pixels": 209488,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "_weighted_overlap_area_ratio": 0.22172987
+        }
+      },
+      "Face": {
+        "uv_layer": "UVMap",
+        "resolution": 2048,
+        "raster": 512,
+        "islands": 52,
+        "uv_triangles": 3122,
+        "uv_bbox_area": 1.0,
+        "uv_area_sum": 5.809918,
+        "coverage_ratio": 1.0,
+        "overlap_area_ratio": 0.9624939,
+        "flipped_faces": 88,
+        "flipped_fraction": 0.028187,
+        "stretch_p5": 1.0326,
+        "stretch_p50": 1.6514,
+        "stretch_p95": 3.819,
+        "density_px_per_m_median": 18637.8,
+        "density_px_per_m_p5": 4880.2,
+        "density_px_per_m_p95": 32695.1,
+        "overlap_by_material": {
+          "F00_000_00_EyeExtra_01_EYE": {
+            "uv_triangles": 64,
+            "covered_pixels": 262144,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_000_00_EyeHighlight_00_EYE": {
+            "uv_triangles": 192,
+            "covered_pixels": 80480,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_000_00_EyeIris_00_EYE": {
+            "uv_triangles": 192,
+            "covered_pixels": 80584,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_000_00_EyeWhite_00_EYE": {
+            "uv_triangles": 96,
+            "covered_pixels": 146340,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_000_00_FaceBrow_00_FACE": {
+            "uv_triangles": 158,
+            "covered_pixels": 201468,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_000_00_FaceEyelash_00_FACE": {
+            "uv_triangles": 224,
+            "covered_pixels": 130886,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_000_00_FaceEyeline_00_FACE": {
+            "uv_triangles": 382,
+            "covered_pixels": 188670,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_000_00_FaceMouth_00_FACE": {
+            "uv_triangles": 494,
+            "covered_pixels": 176363,
+            "overlap_pixels": 36530,
+            "overlap_area_ratio": 0.20712961
+          },
+          "F00_000_00_Face_00_SKIN": {
+            "uv_triangles": 1320,
+            "covered_pixels": 220209,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "_weighted_overlap_area_ratio": 0.02456386
+        }
+      },
+      "Hair001": {
+        "uv_layer": "UVMap",
+        "resolution": 2048,
+        "raster": 512,
+        "islands": 217,
+        "uv_triangles": 11512,
+        "uv_bbox_area": 0.479881,
+        "uv_area_sum": 13.195375,
+        "coverage_ratio": 0.413441,
+        "overlap_area_ratio": 0.96933042,
+        "flipped_faces": 0,
+        "flipped_fraction": 0.0,
+        "stretch_p5": 1.0268,
+        "stretch_p50": 1.3336,
+        "stretch_p95": 3.9614,
+        "density_px_per_m_median": 10286.4,
+        "density_px_per_m_p5": 4435.4,
+        "density_px_per_m_p95": 22431.1,
+        "overlap_by_material": {
+          "F00_000_Hair_00_HAIR_01": {
+            "uv_triangles": 6588,
+            "covered_pixels": 55156,
+            "overlap_pixels": 55156,
+            "overlap_area_ratio": 1.0
+          },
+          "F00_000_Hair_00_HAIR_02": {
+            "uv_triangles": 3590,
+            "covered_pixels": 51718,
+            "overlap_pixels": 51718,
+            "overlap_area_ratio": 1.0
+          },
+          "F00_000_Hair_00_HAIR_03": {
+            "uv_triangles": 1334,
+            "covered_pixels": 53121,
+            "overlap_pixels": 49797,
+            "overlap_area_ratio": 0.93742588
+          },
+          "_weighted_overlap_area_ratio": 0.97922435
+        }
+      }
+    }
+  },
+  "skin_weights": {
+    "armature_bones": 156,
+    "vertices": 18271,
+    "unweighted_vertices": 0,
+    "max_influences": 4,
+    "mean_influences": 1.738,
+    "over4_fraction": 0.0,
+    "weight_sum_min": 1.0,
+    "weight_sum_max": 1.0,
+    "per_mesh": {
+      "Body": {
+        "vertex_groups": 156,
+        "bone_weight_groups": 156,
+        "non_bone_groups": 0,
+        "armature_bones": 156,
+        "armature_modifier": true,
+        "vertices": 6945,
+        "unweighted_vertices": 0,
+        "max_influences": 4,
+        "mean_influences": 2.435,
+        "over4_influences": 0,
+        "over4_fraction": 0.0,
+        "weight_sum_min": 1.0,
+        "weight_sum_max": 1.0,
+        "weight_sum_median": 1.0
+      },
+      "Face": {
+        "vertex_groups": 156,
+        "bone_weight_groups": 156,
+        "non_bone_groups": 0,
+        "armature_bones": 156,
+        "armature_modifier": true,
+        "vertices": 2084,
+        "unweighted_vertices": 0,
+        "max_influences": 3,
+        "mean_influences": 1.04,
+        "over4_influences": 0,
+        "over4_fraction": 0.0,
+        "weight_sum_min": 1.0,
+        "weight_sum_max": 1.0,
+        "weight_sum_median": 1.0
+      },
+      "Hair001": {
+        "vertex_groups": 156,
+        "bone_weight_groups": 156,
+        "non_bone_groups": 0,
+        "armature_bones": 156,
+        "armature_modifier": true,
+        "vertices": 9242,
+        "unweighted_vertices": 0,
+        "max_influences": 2,
+        "mean_influences": 1.372,
+        "over4_influences": 0,
+        "over4_fraction": 0.0,
+        "weight_sum_min": 1.0,
+        "weight_sum_max": 1.0,
+        "weight_sum_median": 1.0
+      }
+    },
+    "note": "only vertex groups whose name matches an armature bone are counted; 156 armature bones include VRoid secondary/skirt helper bones"
+  },
+  "pose_test": {
+    "source_glb": "/home/user/sockboots-data/r-screen/repos/lochara/characters/r2-vroid-cc0/build/r2-vroid-cc0.raw.glb",
+    "pose_source": "/home/user/sockboots-data/r-screen/repos/lochara/characters/r2-vroid-cc0/build/r2-vroid-cc0.raw.glb",
+    "optimized_glb_rest_bone_head_z": -7.868,
+    "optimized_glb_mesh_bbox_z": [
+      0.0008,
+      1.4132
+    ],
+    "raw_glb_rest_bone_head_z": 0.744,
+    "rest_space_mismatch_in_optimized_glb": true,
+    "rest": {
+      "self_intersection_pairs": 45424,
+      "by_mesh": {
+        "Body": 752,
+        "Face": 1301,
+        "Hair001": 43371
+      }
+    },
+    "poses": {
+      "hip_flex_L_25": {
+        "bones_deg": {
+          "LeftUpLeg": 25
+        },
+        "edge_stretch_max": 1.5304,
+        "edge_stretch_p99": 1.0404,
+        "edge_stretch_min": 0.3128,
+        "self_intersection_pairs": 45424,
+        "self_intersection_by_mesh": {
+          "Body": 752,
+          "Face": 1301,
+          "Hair001": 43371
+        },
+        "max_vertex_displacement_m": 0.3228,
+        "moved_vertex_fraction_any_mesh": 0.2003,
+        "per_mesh": {
+          "Body": {
+            "bones_deg": {
+              "LeftUpLeg": 25
+            },
+            "max_vertex_displacement_m": 0.3228,
+            "moved_vertex_fraction": 0.2003,
+            "edge_stretch_max": 1.5304,
+            "edge_stretch_p99": 1.0404,
+            "edge_stretch_min": 0.3128,
+            "self_intersection_pairs": 752
+          },
+          "Face": {
+            "bones_deg": {
+              "LeftUpLeg": 25
+            },
+            "max_vertex_displacement_m": 0.0,
+            "moved_vertex_fraction": 0.0,
+            "edge_stretch_max": 1.0,
+            "edge_stretch_p99": 1.0,
+            "edge_stretch_min": 1.0,
+            "self_intersection_pairs": 1301
+          },
+          "Hair001": {
+            "bones_deg": {
+              "LeftUpLeg": 25
+            },
+            "max_vertex_displacement_m": 0.0,
+            "moved_vertex_fraction": 0.0,
+            "edge_stretch_max": 1.0,
+            "edge_stretch_p99": 1.0,
+            "edge_stretch_min": 1.0,
+            "self_intersection_pairs": 43371
+          }
+        }
+      },
+      "knee_flex_L_-45": {
+        "bones_deg": {
+          "LeftLeg": -45
+        },
+        "edge_stretch_max": 1.3627,
+        "edge_stretch_p99": 1.0068,
+        "edge_stretch_min": 0.3811,
+        "self_intersection_pairs": 45425,
+        "self_intersection_by_mesh": {
+          "Body": 753,
+          "Face": 1301,
+          "Hair001": 43371
+        },
+        "max_vertex_displacement_m": 0.345,
+        "moved_vertex_fraction_any_mesh": 0.1512,
+        "per_mesh": {
+          "Body": {
+            "bones_deg": {
+              "LeftLeg": -45
+            },
+            "max_vertex_displacement_m": 0.345,
+            "moved_vertex_fraction": 0.1512,
+            "edge_stretch_max": 1.3627,
+            "edge_stretch_p99": 1.0068,
+            "edge_stretch_min": 0.3811,
+            "self_intersection_pairs": 753
+          },
+          "Face": {
+            "bones_deg": {
+              "LeftLeg": -45
+            },
+            "max_vertex_displacement_m": 0.0,
+            "moved_vertex_fraction": 0.0,
+            "edge_stretch_max": 1.0,
+            "edge_stretch_p99": 1.0,
+            "edge_stretch_min": 1.0,
+            "self_intersection_pairs": 1301
+          },
+          "Hair001": {
+            "bones_deg": {
+              "LeftLeg": -45
+            },
+            "max_vertex_displacement_m": 0.0,
+            "moved_vertex_fraction": 0.0,
+            "edge_stretch_max": 1.0,
+            "edge_stretch_p99": 1.0,
+            "edge_stretch_min": 1.0,
+            "self_intersection_pairs": 43371
+          }
+        }
+      },
+      "ankle_L_15": {
+        "bones_deg": {
+          "LeftFoot": 15
+        },
+        "edge_stretch_max": 1.1917,
+        "edge_stretch_p99": 1.032,
+        "edge_stretch_min": 0.7692,
+        "self_intersection_pairs": 45426,
+        "self_intersection_by_mesh": {
+          "Body": 754,
+          "Face": 1301,
+          "Hair001": 43371
+        },
+        "max_vertex_displacement_m": 0.0406,
+        "moved_vertex_fraction_any_mesh": 0.122,
+        "per_mesh": {
+          "Body": {
+            "bones_deg": {
+              "LeftFoot": 15
+            },
+            "max_vertex_displacement_m": 0.0406,
+            "moved_vertex_fraction": 0.122,
+            "edge_stretch_max": 1.1917,
+            "edge_stretch_p99": 1.032,
+            "edge_stretch_min": 0.7692,
+            "self_intersection_pairs": 754
+          },
+          "Face": {
+            "bones_deg": {
+              "LeftFoot": 15
+            },
+            "max_vertex_displacement_m": 0.0,
+            "moved_vertex_fraction": 0.0,
+            "edge_stretch_max": 1.0,
+            "edge_stretch_p99": 1.0,
+            "edge_stretch_min": 1.0,
+            "self_intersection_pairs": 1301
+          },
+          "Hair001": {
+            "bones_deg": {
+              "LeftFoot": 15
+            },
+            "max_vertex_displacement_m": 0.0,
+            "moved_vertex_fraction": 0.0,
+            "edge_stretch_max": 1.0,
+            "edge_stretch_p99": 1.0,
+            "edge_stretch_min": 1.0,
+            "self_intersection_pairs": 43371
+          }
+        }
+      },
+      "combined_walk_L": {
+        "bones_deg": {
+          "LeftUpLeg": 25,
+          "LeftLeg": -45,
+          "LeftFoot": 15
+        },
+        "edge_stretch_max": 1.5304,
+        "edge_stretch_p99": 1.0798,
+        "edge_stretch_min": 0.3128,
+        "self_intersection_pairs": 45425,
+        "self_intersection_by_mesh": {
+          "Body": 753,
+          "Face": 1301,
+          "Hair001": 43371
+        },
+        "max_vertex_displacement_m": 0.1348,
+        "moved_vertex_fraction_any_mesh": 0.2003,
+        "per_mesh": {
+          "Body": {
+            "bones_deg": {
+              "LeftUpLeg": 25,
+              "LeftLeg": -45,
+              "LeftFoot": 15
+            },
+            "max_vertex_displacement_m": 0.1348,
+            "moved_vertex_fraction": 0.2003,
+            "edge_stretch_max": 1.5304,
+            "edge_stretch_p99": 1.0798,
+            "edge_stretch_min": 0.3128,
+            "self_intersection_pairs": 753
+          },
+          "Face": {
+            "bones_deg": {
+              "LeftUpLeg": 25,
+              "LeftLeg": -45,
+              "LeftFoot": 15
+            },
+            "max_vertex_displacement_m": 0.0,
+            "moved_vertex_fraction": 0.0,
+            "edge_stretch_max": 1.0,
+            "edge_stretch_p99": 1.0,
+            "edge_stretch_min": 1.0,
+            "self_intersection_pairs": 1301
+          },
+          "Hair001": {
+            "bones_deg": {
+              "LeftUpLeg": 25,
+              "LeftLeg": -45,
+              "LeftFoot": 15
+            },
+            "max_vertex_displacement_m": 0.0,
+            "moved_vertex_fraction": 0.0,
+            "edge_stretch_max": 1.0,
+            "edge_stretch_p99": 1.0,
+            "edge_stretch_min": 1.0,
+            "self_intersection_pairs": 43371
+          }
+        }
+      }
+    },
+    "note": "each pose rotates named bones about world X at the bone head with ARMATURE-only deformation; edge_ratio = deformed/rest edge length; self-intersection is per-mesh BVH overlap (face/body/hair are not tested against each other here). If the optimised GLB is quantised into bind space, pose numbers come from the unoptimised raw GLB (same skeleton/weights) and rest_space_mismatch_in_optimized_glb is true."
+  },
+  "post_gen_editability": {
+    "objects": 4,
+    "mesh_objects": [
+      "Body",
+      "Face",
+      "Hair001"
+    ],
+    "shape_keys": 2,
+    "shape_key_names": {
+      "Face": [
+        "happy",
+        "blink"
+      ]
+    },
+    "armature_bones": 156,
+    "uv_layers": {
+      "Body": [
+        "UVMap"
+      ],
+      "Face": [
+        "UVMap"
+      ],
+      "Hair001": [
+        "UVMap"
+      ]
+    },
+    "materials": {
+      "Body": [
+        "F00_002_02_Body_00_SKIN",
+        "F00_002_01_Onepice_01_CLOTH",
+        "F00_002_01_Shoes_01_CLOTH",
+        "F00_000_HairBack_00_HAIR"
+      ],
+      "Face": [
+        "F00_000_00_FaceMouth_00_FACE",
+        "F00_000_00_EyeWhite_00_EYE",
+        "F00_000_00_FaceEyeline_00_FACE",
+        "F00_000_00_FaceEyelash_00_FACE",
+        "F00_000_00_FaceBrow_00_FACE",
+        "F00_000_00_EyeIris_00_EYE",
+        "F00_000_00_EyeHighlight_00_EYE",
+        "F00_000_00_Face_00_SKIN",
+        "F00_000_00_EyeExtra_01_EYE"
+      ],
+      "Hair001": [
+        "F00_000_Hair_00_HAIR_01",
+        "F00_000_Hair_00_HAIR_02",
+        "F00_000_Hair_00_HAIR_03"
+      ]
+    },
+    "image_count": 16,
+    "bone_names_sample": [
+      "Hips",
+      "J_Sec_L_SkirtSide1",
+      "J_Sec_L_SkirtSide2",
+      "J_Sec_L_SkirtSide2_end",
+      "J_Sec_R_SkirtSide1",
+      "J_Sec_R_SkirtSide2",
+      "J_Sec_R_SkirtSide2_end",
+      "LeftUpLeg",
+      "J_Sec_L_SkirtBack1",
+      "J_Sec_L_SkirtBack2",
+      "J_Sec_L_SkirtBack2_end",
+      "J_Sec_L_SkirtFront1",
+      "J_Sec_L_SkirtFront2",
+      "J_Sec_L_SkirtFront2_end",
+      "LeftLeg",
+      "LeftFoot",
+      "J_Sec_R_SkirtBack1",
+      "J_Sec_R_SkirtBack2",
+      "J_Sec_R_SkirtBack2_end",
+      "J_Sec_R_SkirtFront1",
+      "J_Sec_R_SkirtFront2",
+      "J_Sec_R_SkirtFront2_end",
+      "LeftHandIndex1",
+      "Head",
+      "RightHand"
+    ],
+    "note": "GLB carries 2 named face morphs (blink/happy) after the lochara keep filter; 39 other source-VRM morphs were removed by the recipe. VRM-only spring data is not carried through lochara (documented in character-format.md)."
+  },
+  "import_helpers_excluded": [
+    "Icosphere"
+  ],
+  "timing_s": {
+    "import_glb_s": 0.34,
+    "probe_topology_s": 0.224,
+    "probe_uv_s": 3.343,
+    "probe_weights_s": 0.038,
+    "probe_pose_s": 1.655,
+    "total_probe_s": 5.627
+  }
+}

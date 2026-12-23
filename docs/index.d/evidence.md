@@ -59,3 +59,4 @@
 | [SOCKBOOT-WEARABLE-SET.md](../SOCKBOOT-WEARABLE-SET.md) | 实验记录（2026-12-23） | D 路可穿戴套装：Anny 人体 + E5-D 过膝袜/靴筒(DQS) + B 短靴 + JK 裙，12 帧真实骨骼行走、9 张截图、逐帧三层精确穿模与踝接口 1171 对未清风险 |
 | [ROADMAP-R-EXPERIMENTS.md](../ROADMAP-R-EXPERIMENTS.md) | 实验记录（2026-12-23） | R 系列方向性收敛与外部能力替代：A/B/D 冻结、C 扩验收；R1–R4 真源码/许可证筛选（R4 MPFB 2.0.18 离线无头实跑 1.0 四边/137 骨/5.35 s，R1 待 EULA、R2 降级、R3 淘汰）；r-acceptance/v1 统一验收与 R0/R4 对照 |
 | [GATE-PERF.md](../GATE-PERF.md) | 当前事实源（2026-12-23） | 门禁性能优化：A 并行/ B 内容寻址缓存 / C Blender 启动评估、4-worker 冷门禁 9.13min 与热缓存 6s、未达目标与风险 |
+| [R2-VROID-CC0-EDITABILITY.md](../R2-VROID-CC0-EDITABILITY.md) | 实验记录（2026-12-23） | R2 降级子路线实跑：CC0 VRoid AvatarSample E → lochara 0.1 build/check → Blender 5.2.5 VRM Add-on 4.10.5；0 GPU/0 API/0 人工，首个角色 23.1 s、VRM 5/5 局部编辑往返持久、156 骨/41 形态键/31 spring；GLB 纯三角面/45,506 自交/UV 图集复用，非完整 MakerMark |

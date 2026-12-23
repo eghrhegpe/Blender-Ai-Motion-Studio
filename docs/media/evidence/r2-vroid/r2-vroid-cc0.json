@@ -1,0 +1,1045 @@
+{
+  "schema": "r-acceptance/v1",
+  "route": "R2",
+  "route_name": "R2 downgraded subroute: CC0 VRoid AvatarSample E -> lochara 0.1 build/check -> Blender 5.2.5 + VRM Add-on 4.10.5 editability probe",
+  "generated_at_utc": "2026-12-23T04:16:36Z",
+  "tool": {
+    "blender": "5.2.5 LTS",
+    "engine": "lochara (Blender glTF style/build/optimise via gltf-transform) + VRM Add-on for Blender 4.10.5",
+    "lochara_commit": "c0e1dd6d (screened in workbench/r-experiments/screening.json)",
+    "vroid_studio_used": false,
+    "vroid_studio_limitation": "no Linux version and no GUI in this VM; the VRoid design stage is NOT reproduced",
+    "offline": true,
+    "automatic": true,
+    "api_cost_usd": 0.0,
+    "man_interventions": 0
+  },
+  "character": {
+    "archetype": "CC0 VRoid AvatarSample E ('ビビ', anime female base: bob hair, face, green/white dress, brown boots)",
+    "target_match": "partial prototype: full rigged anime base with hair/face/outfit/41 face shape keys/31 springs in source VRM; styled recipe makes blue hair + Mixamo bones + blink/happy GLB. NOT a bespoke JK pleated skirt/socks/boots character and no VRoid Studio design run.",
+    "source_vrm_meta": {
+      "bytes": 17936516,
+      "gltf_version": 2,
+      "extensions_used": [
+        "KHR_materials_unlit",
+        "VRM"
+      ],
+      "extension_keys": [
+        "VRM"
+      ],
+      "nodes": 161,
+      "meshes": 3,
+      "materials": 16,
+      "images": 28,
+      "textures": 28,
+      "vrm_spec": "VRM0",
+      "meta_title": "ビビ",
+      "humanoid_bones": 54,
+      "blend_shape_groups": 15,
+      "secondary_bone_groups": 22,
+      "collider_groups": 12
+    },
+    "shape_keys": 2,
+    "source_vrm_shape_keys": 41,
+    "source_vrm_humanoid_bones": 54,
+    "materials": 16,
+    "physics": {
+      "springs": 31,
+      "spring_joints": 76,
+      "colliders": 28,
+      "collider_groups": 12
+    },
+    "costume_note": "AvatarSample E carries a dress + boots (16 materials), not the R-series JK uniform target; no parts are generated (mflux/AssetFurnace absent on this CPU VM)."
+  },
+  "outputs": {
+    "editable_mesh": true,
+    "files": {
+      "source_vrm": "/home/user/sockboots-data/r-screen/repos/lochara/vendor/vroid/avatarsample_e/AvatarSample_E.vrm",
+      "styled_glb": "/home/user/sockboots-data/r-screen/repos/lochara/characters/r2-vroid-cc0/build/r2-vroid-cc0.glb",
+      "raw_glb": "/home/user/sockboots-data/r-screen/repos/lochara/characters/r2-vroid-cc0/build/r2-vroid-cc0.raw.glb",
+      "edited_vrm": "/home/user/motion-studio/build/round3/r2-vroid-cc0/vrm-edit/jk-cc0-edited.vrm",
+      "contact_sheet": "/home/user/motion-studio/build/round3/r2-vroid-cc0/contact-sheet.png",
+      "recipe": "/home/user/sockboots-data/r-screen/repos/lochara/characters/r2-vroid-cc0/character.json",
+      "glb_probe_json": "/home/user/motion-studio/build/round3/r2-vroid-cc0/glb-probe.json",
+      "vrm_edit_probe_json": "/home/user/motion-studio/build/round3/r2-vroid-cc0/vrm-edit-probe.json"
+    },
+    "file_bytes": {
+      "source_vrm": 17936516,
+      "styled_glb": 561036,
+      "raw_glb": 9572012,
+      "edited_vrm": 16826360,
+      "contact_sheet": 883698
+    },
+    "file_hashes_sha256": {
+      "source_vrm": "aea824cc43a95dd022a57d460ed901534a45fc2ac195f26ffc4d0d5beb0d7911",
+      "styled_glb": "0b6cf104fd92151ca07b482d189e48eaaadc2150e298619bbdc2d700717a87c8",
+      "raw_glb": "a218a050f750237ccca4bdba2434c78f0d785978d10eb41c7224278808d3f202",
+      "edited_vrm": "79937292c18d0ecef3ddd60b2b12caebae81524f4d5cab5428951932fe620310",
+      "contact_sheet": "de0b469901e58abbe52296ad90fe9aa24169478ca0fe0fedeb8fd360145c049a"
+    },
+    "cc0_archive": {
+      "url": "https://opengameart.org/sites/default/files/avatarsample_e.zip",
+      "sha256": "3b6808e241102221625380d3e5d6911efb5cd484f290bfa16955e1b65856b6b1",
+      "bytes": 14959110,
+      "source_page": "https://opengameart.org/content/vroid-studio-cc0-models"
+    },
+    "glb_round_trip": {
+      "opened_in_blender": true,
+      "imported_meshes": [
+        "Body",
+        "Face",
+        "Hair001"
+      ],
+      "gltf_meshes_in_file": 3,
+      "blender_version": "5.2.5 LTS",
+      "import_helpers_excluded": [
+        "Icosphere"
+      ]
+    }
+  },
+  "topology": {
+    "base": {
+      "verts": 18271,
+      "faces": 26007,
+      "tris": 26007,
+      "quads": 0,
+      "ngons": 0,
+      "nonmanifold_edges": 0,
+      "boundary_edges": 9899,
+      "degenerate_faces": 0,
+      "loose_verts": 0,
+      "quad_ratio": 0.0,
+      "tri_ratio": 1.0
+    },
+    "evaluated": {
+      "tris": 26007,
+      "self_intersection_pairs": 45506,
+      "bbox_min": [
+        -0.5799,
+        -0.2304,
+        0.0008
+      ],
+      "bbox_max": [
+        0.5804,
+        0.1901,
+        1.4132
+      ],
+      "volume_m3_sum": 0.13716012,
+      "self_intersection_by_mesh": {
+        "Body": 912,
+        "Face": 1356,
+        "Hair001": 43238
+      }
+    },
+    "per_mesh": {
+      "Body": {
+        "base": {
+          "verts": 6945,
+          "faces": 11373,
+          "tris": 11373,
+          "quads": 0,
+          "ngons": 0,
+          "nonmanifold_edges": 0,
+          "boundary_edges": 2367,
+          "degenerate_faces": 0,
+          "loose_verts": 0,
+          "quad_ratio": 0.0,
+          "tri_ratio": 1.0
+        },
+        "evaluated": {
+          "tris": 11373,
+          "self_intersection_pairs": 912,
+          "bbox_min": [
+            -0.5799,
+            -0.2304,
+            0.0008
+          ],
+          "bbox_max": [
+            0.5804,
+            0.1901,
+            1.387
+          ],
+          "volume_m3": 0.09826334
+        },
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "F00_002_02_Body_00_SKIN",
+          "F00_002_01_Onepice_01_CLOTH",
+          "F00_002_01_Shoes_01_CLOTH",
+          "F00_000_HairBack_00_HAIR"
+        ]
+      },
+      "Face": {
+        "base": {
+          "verts": 2084,
+          "faces": 3122,
+          "tris": 3122,
+          "quads": 0,
+          "ngons": 0,
+          "nonmanifold_edges": 0,
+          "boundary_edges": 994,
+          "degenerate_faces": 0,
+          "loose_verts": 0,
+          "quad_ratio": 0.0,
+          "tri_ratio": 1.0
+        },
+        "evaluated": {
+          "tris": 3122,
+          "self_intersection_pairs": 1356,
+          "bbox_min": [
+            -0.0967,
+            -0.035,
+            1.1647
+          ],
+          "bbox_max": [
+            0.0972,
+            0.0992,
+            1.3767
+          ],
+          "volume_m3": 0.00036833
+        },
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "F00_000_00_FaceMouth_00_FACE",
+          "F00_000_00_EyeWhite_00_EYE",
+          "F00_000_00_FaceEyeline_00_FACE",
+          "F00_000_00_FaceEyelash_00_FACE",
+          "F00_000_00_FaceBrow_00_FACE",
+          "F00_000_00_EyeIris_00_EYE",
+          "F00_000_00_EyeHighlight_00_EYE",
+          "F00_000_00_Face_00_SKIN",
+          "F00_000_00_EyeExtra_01_EYE"
+        ]
+      },
+      "Hair001": {
+        "base": {
+          "verts": 9242,
+          "faces": 11512,
+          "tris": 11512,
+          "quads": 0,
+          "ngons": 0,
+          "nonmanifold_edges": 0,
+          "boundary_edges": 6538,
+          "degenerate_faces": 0,
+          "loose_verts": 0,
+          "quad_ratio": 0.0,
+          "tri_ratio": 1.0
+        },
+        "evaluated": {
+          "tris": 11512,
+          "self_intersection_pairs": 43238,
+          "bbox_min": [
+            -0.1499,
+            -0.1425,
+            1.1553
+          ],
+          "bbox_max": [
+            0.1483,
+            0.1113,
+            1.4132
+          ],
+          "volume_m3": 0.03852845
+        },
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "F00_000_Hair_00_HAIR_01",
+          "F00_000_Hair_00_HAIR_02",
+          "F00_000_Hair_00_HAIR_03"
+        ]
+      }
+    }
+  },
+  "uv": {
+    "uv_layer": "UVMap",
+    "islands": 347,
+    "overlap_area_ratio": 0.53336613,
+    "overlap_area_ratio_all_materials_raw": 0.96933042,
+    "flipped_fraction": 0.018687,
+    "stretch_p95": 3.9614,
+    "density_px_per_m_median": 7743.4,
+    "aggregation": "overlap_area_ratio = UV-triangle-weighted per-material overlap (VRoid meshes reuse 0..1 across several separately textured materials, so cross-material overlap is expected); islands summed; stretch_p95 = max over meshes; flipped_fraction & density = UV-triangle-weighted; raw per-mesh + per-material tables below",
+    "per_mesh": {
+      "Body": {
+        "uv_layer": "UVMap",
+        "resolution": 2048,
+        "raster": 512,
+        "islands": 78,
+        "uv_triangles": 11373,
+        "uv_bbox_area": 0.977641,
+        "uv_area_sum": 3.238821,
+        "coverage_ratio": 0.943344,
+        "overlap_area_ratio": 0.93704608,
+        "flipped_faces": 398,
+        "flipped_fraction": 0.034995,
+        "stretch_p5": 1.0155,
+        "stretch_p50": 1.2295,
+        "stretch_p95": 3.26,
+        "density_px_per_m_median": 2178.7,
+        "density_px_per_m_p5": 1318.4,
+        "density_px_per_m_p95": 7102.7,
+        "overlap_by_material": {
+          "F00_000_HairBack_00_HAIR": {
+            "uv_triangles": 393,
+            "covered_pixels": 141285,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_002_01_Onepice_01_CLOTH": {
+            "uv_triangles": 2108,
+            "covered_pixels": 190008,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_002_01_Shoes_01_CLOTH": {
+            "uv_triangles": 724,
+            "covered_pixels": 154069,
+            "overlap_pixels": 154069,
+            "overlap_area_ratio": 1.0
+          },
+          "F00_002_02_Body_00_SKIN": {
+            "uv_triangles": 8148,
+            "covered_pixels": 209488,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "_weighted_overlap_area_ratio": 0.22172987
+        }
+      },
+      "Face": {
+        "uv_layer": "UVMap",
+        "resolution": 2048,
+        "raster": 512,
+        "islands": 52,
+        "uv_triangles": 3122,
+        "uv_bbox_area": 1.0,
+        "uv_area_sum": 5.809918,
+        "coverage_ratio": 1.0,
+        "overlap_area_ratio": 0.9624939,
+        "flipped_faces": 88,
+        "flipped_fraction": 0.028187,
+        "stretch_p5": 1.0326,
+        "stretch_p50": 1.6514,
+        "stretch_p95": 3.819,
+        "density_px_per_m_median": 18637.8,
+        "density_px_per_m_p5": 4880.2,
+        "density_px_per_m_p95": 32695.1,
+        "overlap_by_material": {
+          "F00_000_00_EyeExtra_01_EYE": {
+            "uv_triangles": 64,
+            "covered_pixels": 262144,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_000_00_EyeHighlight_00_EYE": {
+            "uv_triangles": 192,
+            "covered_pixels": 80480,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_000_00_EyeIris_00_EYE": {
+            "uv_triangles": 192,
+            "covered_pixels": 80584,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_000_00_EyeWhite_00_EYE": {
+            "uv_triangles": 96,
+            "covered_pixels": 146340,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_000_00_FaceBrow_00_FACE": {
+            "uv_triangles": 158,
+            "covered_pixels": 201468,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_000_00_FaceEyelash_00_FACE": {
+            "uv_triangles": 224,
+            "covered_pixels": 130886,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_000_00_FaceEyeline_00_FACE": {
+            "uv_triangles": 382,
+            "covered_pixels": 188670,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "F00_000_00_FaceMouth_00_FACE": {
+            "uv_triangles": 494,
+            "covered_pixels": 176363,
+            "overlap_pixels": 36530,
+            "overlap_area_ratio": 0.20712961
+          },
+          "F00_000_00_Face_00_SKIN": {
+            "uv_triangles": 1320,
+            "covered_pixels": 220209,
+            "overlap_pixels": 0,
+            "overlap_area_ratio": 0.0
+          },
+          "_weighted_overlap_area_ratio": 0.02456386
+        }
+      },
+      "Hair001": {
+        "uv_layer": "UVMap",
+        "resolution": 2048,
+        "raster": 512,
+        "islands": 217,
+        "uv_triangles": 11512,
+        "uv_bbox_area": 0.479881,
+        "uv_area_sum": 13.195375,
+        "coverage_ratio": 0.413441,
+        "overlap_area_ratio": 0.96933042,
+        "flipped_faces": 0,
+        "flipped_fraction": 0.0,
+        "stretch_p5": 1.0268,
+        "stretch_p50": 1.3336,
+        "stretch_p95": 3.9614,
+        "density_px_per_m_median": 10286.4,
+        "density_px_per_m_p5": 4435.4,
+        "density_px_per_m_p95": 22431.1,
+        "overlap_by_material": {
+          "F00_000_Hair_00_HAIR_01": {
+            "uv_triangles": 6588,
+            "covered_pixels": 55156,
+            "overlap_pixels": 55156,
+            "overlap_area_ratio": 1.0
+          },
+          "F00_000_Hair_00_HAIR_02": {
+            "uv_triangles": 3590,
+            "covered_pixels": 51718,
+            "overlap_pixels": 51718,
+            "overlap_area_ratio": 1.0
+          },
+          "F00_000_Hair_00_HAIR_03": {
+            "uv_triangles": 1334,
+            "covered_pixels": 53121,
+            "overlap_pixels": 49797,
+            "overlap_area_ratio": 0.93742588
+          },
+          "_weighted_overlap_area_ratio": 0.97922435
+        }
+      }
+    }
+  },
+  "skin_weights": {
+    "armature_bones": 156,
+    "vertices": 18271,
+    "unweighted_vertices": 0,
+    "max_influences": 4,
+    "mean_influences": 1.738,
+    "over4_fraction": 0.0,
+    "weight_sum_min": 1.0,
+    "weight_sum_max": 1.0,
+    "per_mesh": {
+      "Body": {
+        "vertex_groups": 156,
+        "bone_weight_groups": 156,
+        "non_bone_groups": 0,
+        "armature_bones": 156,
+        "armature_modifier": true,
+        "vertices": 6945,
+        "unweighted_vertices": 0,
+        "max_influences": 4,
+        "mean_influences": 2.435,
+        "over4_influences": 0,
+        "over4_fraction": 0.0,
+        "weight_sum_min": 1.0,
+        "weight_sum_max": 1.0,
+        "weight_sum_median": 1.0
+      },
+      "Face": {
+        "vertex_groups": 156,
+        "bone_weight_groups": 156,
+        "non_bone_groups": 0,
+        "armature_bones": 156,
+        "armature_modifier": true,
+        "vertices": 2084,
+        "unweighted_vertices": 0,
+        "max_influences": 3,
+        "mean_influences": 1.04,
+        "over4_influences": 0,
+        "over4_fraction": 0.0,
+        "weight_sum_min": 1.0,
+        "weight_sum_max": 1.0,
+        "weight_sum_median": 1.0
+      },
+      "Hair001": {
+        "vertex_groups": 156,
+        "bone_weight_groups": 156,
+        "non_bone_groups": 0,
+        "armature_bones": 156,
+        "armature_modifier": true,
+        "vertices": 9242,
+        "unweighted_vertices": 0,
+        "max_influences": 2,
+        "mean_influences": 1.372,
+        "over4_influences": 0,
+        "over4_fraction": 0.0,
+        "weight_sum_min": 1.0,
+        "weight_sum_max": 1.0,
+        "weight_sum_median": 1.0
+      }
+    },
+    "note": "only vertex groups whose name matches an armature bone are counted; 156 armature bones include VRoid secondary/skirt helper bones"
+  },
+  "pose_test": {
+    "source_glb": "/home/user/sockboots-data/r-screen/repos/lochara/characters/r2-vroid-cc0/build/r2-vroid-cc0.raw.glb",
+    "pose_source": "/home/user/sockboots-data/r-screen/repos/lochara/characters/r2-vroid-cc0/build/r2-vroid-cc0.raw.glb",
+    "optimized_glb_rest_bone_head_z": -7.868,
+    "optimized_glb_mesh_bbox_z": [
+      0.0008,
+      1.4132
+    ],
+    "raw_glb_rest_bone_head_z": 0.744,
+    "rest_space_mismatch_in_optimized_glb": true,
+    "rest": {
+      "self_intersection_pairs": 45424,
+      "by_mesh": {
+        "Body": 752,
+        "Face": 1301,
+        "Hair001": 43371
+      }
+    },
+    "poses": {
+      "hip_flex_L_25": {
+        "bones_deg": {
+          "LeftUpLeg": 25
+        },
+        "edge_stretch_max": 1.5304,
+        "edge_stretch_p99": 1.0404,
+        "edge_stretch_min": 0.3128,
+        "self_intersection_pairs": 45424,
+        "self_intersection_by_mesh": {
+          "Body": 752,
+          "Face": 1301,
+          "Hair001": 43371
+        },
+        "max_vertex_displacement_m": 0.3228,
+        "moved_vertex_fraction_any_mesh": 0.2003,
+        "per_mesh": {
+          "Body": {
+            "bones_deg": {
+              "LeftUpLeg": 25
+            },
+            "max_vertex_displacement_m": 0.3228,
+            "moved_vertex_fraction": 0.2003,
+            "edge_stretch_max": 1.5304,
+            "edge_stretch_p99": 1.0404,
+            "edge_stretch_min": 0.3128,
+            "self_intersection_pairs": 752
+          },
+          "Face": {
+            "bones_deg": {
+              "LeftUpLeg": 25
+            },
+            "max_vertex_displacement_m": 0.0,
+            "moved_vertex_fraction": 0.0,
+            "edge_stretch_max": 1.0,
+            "edge_stretch_p99": 1.0,
+            "edge_stretch_min": 1.0,
+            "self_intersection_pairs": 1301
+          },
+          "Hair001": {
+            "bones_deg": {
+              "LeftUpLeg": 25
+            },
+            "max_vertex_displacement_m": 0.0,
+            "moved_vertex_fraction": 0.0,
+            "edge_stretch_max": 1.0,
+            "edge_stretch_p99": 1.0,
+            "edge_stretch_min": 1.0,
+            "self_intersection_pairs": 43371
+          }
+        }
+      },
+      "knee_flex_L_-45": {
+        "bones_deg": {
+          "LeftLeg": -45
+        },
+        "edge_stretch_max": 1.3627,
+        "edge_stretch_p99": 1.0068,
+        "edge_stretch_min": 0.3811,
+        "self_intersection_pairs": 45425,
+        "self_intersection_by_mesh": {
+          "Body": 753,
+          "Face": 1301,
+          "Hair001": 43371
+        },
+        "max_vertex_displacement_m": 0.345,
+        "moved_vertex_fraction_any_mesh": 0.1512,
+        "per_mesh": {
+          "Body": {
+            "bones_deg": {
+              "LeftLeg": -45
+            },
+            "max_vertex_displacement_m": 0.345,
+            "moved_vertex_fraction": 0.1512,
+            "edge_stretch_max": 1.3627,
+            "edge_stretch_p99": 1.0068,
+            "edge_stretch_min": 0.3811,
+            "self_intersection_pairs": 753
+          },
+          "Face": {
+            "bones_deg": {
+              "LeftLeg": -45
+            },
+            "max_vertex_displacement_m": 0.0,
+            "moved_vertex_fraction": 0.0,
+            "edge_stretch_max": 1.0,
+            "edge_stretch_p99": 1.0,
+            "edge_stretch_min": 1.0,
+            "self_intersection_pairs": 1301
+          },
+          "Hair001": {
+            "bones_deg": {
+              "LeftLeg": -45
+            },
+            "max_vertex_displacement_m": 0.0,
+            "moved_vertex_fraction": 0.0,
+            "edge_stretch_max": 1.0,
+            "edge_stretch_p99": 1.0,
+            "edge_stretch_min": 1.0,
+            "self_intersection_pairs": 43371
+          }
+        }
+      },
+      "ankle_L_15": {
+        "bones_deg": {
+          "LeftFoot": 15
+        },
+        "edge_stretch_max": 1.1917,
+        "edge_stretch_p99": 1.032,
+        "edge_stretch_min": 0.7692,
+        "self_intersection_pairs": 45426,
+        "self_intersection_by_mesh": {
+          "Body": 754,
+          "Face": 1301,
+          "Hair001": 43371
+        },
+        "max_vertex_displacement_m": 0.0406,
+        "moved_vertex_fraction_any_mesh": 0.122,
+        "per_mesh": {
+          "Body": {
+            "bones_deg": {
+              "LeftFoot": 15
+            },
+            "max_vertex_displacement_m": 0.0406,
+            "moved_vertex_fraction": 0.122,
+            "edge_stretch_max": 1.1917,
+            "edge_stretch_p99": 1.032,
+            "edge_stretch_min": 0.7692,
+            "self_intersection_pairs": 754
+          },
+          "Face": {
+            "bones_deg": {
+              "LeftFoot": 15
+            },
+            "max_vertex_displacement_m": 0.0,
+            "moved_vertex_fraction": 0.0,
+            "edge_stretch_max": 1.0,
+            "edge_stretch_p99": 1.0,
+            "edge_stretch_min": 1.0,
+            "self_intersection_pairs": 1301
+          },
+          "Hair001": {
+            "bones_deg": {
+              "LeftFoot": 15
+            },
+            "max_vertex_displacement_m": 0.0,
+            "moved_vertex_fraction": 0.0,
+            "edge_stretch_max": 1.0,
+            "edge_stretch_p99": 1.0,
+            "edge_stretch_min": 1.0,
+            "self_intersection_pairs": 43371
+          }
+        }
+      },
+      "combined_walk_L": {
+        "bones_deg": {
+          "LeftUpLeg": 25,
+          "LeftLeg": -45,
+          "LeftFoot": 15
+        },
+        "edge_stretch_max": 1.5304,
+        "edge_stretch_p99": 1.0798,
+        "edge_stretch_min": 0.3128,
+        "self_intersection_pairs": 45425,
+        "self_intersection_by_mesh": {
+          "Body": 753,
+          "Face": 1301,
+          "Hair001": 43371
+        },
+        "max_vertex_displacement_m": 0.1348,
+        "moved_vertex_fraction_any_mesh": 0.2003,
+        "per_mesh": {
+          "Body": {
+            "bones_deg": {
+              "LeftUpLeg": 25,
+              "LeftLeg": -45,
+              "LeftFoot": 15
+            },
+            "max_vertex_displacement_m": 0.1348,
+            "moved_vertex_fraction": 0.2003,
+            "edge_stretch_max": 1.5304,
+            "edge_stretch_p99": 1.0798,
+            "edge_stretch_min": 0.3128,
+            "self_intersection_pairs": 753
+          },
+          "Face": {
+            "bones_deg": {
+              "LeftUpLeg": 25,
+              "LeftLeg": -45,
+              "LeftFoot": 15
+            },
+            "max_vertex_displacement_m": 0.0,
+            "moved_vertex_fraction": 0.0,
+            "edge_stretch_max": 1.0,
+            "edge_stretch_p99": 1.0,
+            "edge_stretch_min": 1.0,
+            "self_intersection_pairs": 1301
+          },
+          "Hair001": {
+            "bones_deg": {
+              "LeftUpLeg": 25,
+              "LeftLeg": -45,
+              "LeftFoot": 15
+            },
+            "max_vertex_displacement_m": 0.0,
+            "moved_vertex_fraction": 0.0,
+            "edge_stretch_max": 1.0,
+            "edge_stretch_p99": 1.0,
+            "edge_stretch_min": 1.0,
+            "self_intersection_pairs": 43371
+          }
+        }
+      }
+    },
+    "note": "each pose rotates named bones about world X at the bone head with ARMATURE-only deformation; edge_ratio = deformed/rest edge length; self-intersection is per-mesh BVH overlap (face/body/hair are not tested against each other here). If the optimised GLB is quantised into bind space, pose numbers come from the unoptimised raw GLB (same skeleton/weights) and rest_space_mismatch_in_optimized_glb is true."
+  },
+  "three_layer_penetration": {
+    "human_sock": null,
+    "sock_boot": null,
+    "boot_self_intersection": null,
+    "note": "AvatarSample E has an integrated dress + boots, no separate sock/boot shells and no 12-frame walk animation; three-layer dynamic penetration is not applicable / not measured in this R2 editability MVP."
+  },
+  "timing_s": {
+    "lochara_new_s": 0.954,
+    "lochara_build_s": 13.896,
+    "render_contact_sheet_s": 8.268,
+    "glb_probe_process_s": 8.148,
+    "vrm_edit_probe_process_s": 40.452,
+    "import_glb_s": 0.34,
+    "probe_topology_s": 0.224,
+    "probe_uv_s": 3.343,
+    "probe_weights_s": 0.038,
+    "probe_pose_s": 1.655,
+    "total_probe_s": 5.627,
+    "vrm_import_vrm_s": 14.343,
+    "vrm_edit_hair_s": 0.54,
+    "vrm_edit_outfit_s": 1.876,
+    "vrm_edit_brow_s": 0.016,
+    "vrm_edit_expression_s": 0.013,
+    "vrm_edit_rig_s": 0.04,
+    "vrm_export_vrm_s": 3.556,
+    "vrm_reimport_edited_vrm_s": 11.419,
+    "vrm_verify_reimport_s": 0.318,
+    "vrm_total_edit_probe_s": 32.424,
+    "total_orchestrator_s": 71.777,
+    "first_character_pipeline_s": 23.118,
+    "archive_download_previously_measured_s": 29.5
+  },
+  "post_gen_editability": {
+    "objects": 4,
+    "shape_keys": 2,
+    "armature_bones": 156,
+    "uv_layers": {
+      "Body": [
+        "UVMap"
+      ],
+      "Face": [
+        "UVMap"
+      ],
+      "Hair001": [
+        "UVMap"
+      ]
+    },
+    "glb_notes": "GLB carries 2 named face morphs (blink/happy) after the lochara keep filter; 39 other source-VRM morphs were removed by the recipe. VRM-only spring data is not carried through lochara (documented in character-format.md).",
+    "source_vrm_edit_probe": {
+      "source_header": {
+        "bytes": 17936516,
+        "gltf_version": 2,
+        "extensions_used": [
+          "KHR_materials_unlit",
+          "VRM"
+        ],
+        "extension_keys": [
+          "VRM"
+        ],
+        "nodes": 161,
+        "meshes": 3,
+        "materials": 16,
+        "images": 28,
+        "textures": 28,
+        "vrm_spec": "VRM0",
+        "meta_title": "ビビ",
+        "humanoid_bones": 54,
+        "blend_shape_groups": 15,
+        "secondary_bone_groups": 22,
+        "collider_groups": 12
+      },
+      "baseline": {
+        "mesh_vertices": {
+          "Body": 7244,
+          "Face": 2148,
+          "Hair001": 9351
+        },
+        "mesh_faces": {
+          "Body": 11880,
+          "Face": 3150,
+          "Hair001": 11676
+        },
+        "shape_keys": {
+          "Body": 0,
+          "Face": 42,
+          "Hair001": 0
+        },
+        "armature_bones": 156,
+        "spring": {
+          "springs": 31,
+          "spring_joints": 76,
+          "colliders": 28,
+          "collider_groups": 12,
+          "humanoid_slots": 55,
+          "humanoid_slots_nonempty": 55
+        }
+      },
+      "edits": {
+        "hair_tint": {
+          "F00_000_Hair_00_01": {
+            "mean_rgb_before": [
+              0.85625,
+              0.80291,
+              0.82634
+            ],
+            "mean_rgb_after": [
+              0.25796,
+              0.44196,
+              0.94521
+            ],
+            "changed_pixel_fraction": 1.0
+          },
+          "F00_000_Hair_00_02": {
+            "mean_rgb_before": [
+              0.89601,
+              0.84346,
+              0.86622
+            ],
+            "mean_rgb_after": [
+              0.26996,
+              0.46438,
+              0.97917
+            ],
+            "changed_pixel_fraction": 1.0
+          },
+          "F00_000_Hair_00_03": {
+            "mean_rgb_before": [
+              0.83065,
+              0.4441,
+              0.48524
+            ],
+            "mean_rgb_after": [
+              0.2498,
+              0.24487,
+              0.60654
+            ],
+            "changed_pixel_fraction": 1.0
+          }
+        },
+        "outfit_tint": {
+          "F00_002_Onepiece_01": {
+            "mean_rgb_before": [
+              0.51285,
+              0.52199,
+              0.3996
+            ],
+            "mean_rgb_after": [
+              0.1136,
+              0.14553,
+              0.2205
+            ],
+            "changed_pixel_fraction": 0.6391
+          }
+        },
+        "brow_removal": {
+          "material_index": 4,
+          "material": "F00_000_00_FaceBrow_00_FACE",
+          "faces_before": 3150,
+          "faces_removed": 160,
+          "faces_after": 2990,
+          "shape_keys_after": 42
+        },
+        "expression_drive": {
+          "shape_key": "Face.M_F00_000_00_Fcl_ALL_Joy",
+          "max_vertex_displacement_m": 0.0238,
+          "moved_vertex_fraction": 0.6215,
+          "vertex_count": 2024
+        },
+        "rig_pose_drive": {
+          "bones_deg": {
+            "J_Bip_L_UpperLeg": 25,
+            "J_Bip_L_LowerLeg": -45
+          },
+          "max_vertex_displacement_m": 0.1314,
+          "moved_vertex_fraction": 0.2003
+        }
+      },
+      "export_vrm_bytes": 16826360,
+      "roundtrip_header": {
+        "bytes": 16826360,
+        "gltf_version": 2,
+        "extensions_used": [
+          "KHR_materials_unlit",
+          "VRM"
+        ],
+        "extension_keys": [
+          "VRM"
+        ],
+        "nodes": 159,
+        "meshes": 3,
+        "materials": 16,
+        "images": 27,
+        "textures": 27,
+        "vrm_spec": "VRM0",
+        "meta_title": "ビビ",
+        "humanoid_bones": 54,
+        "blend_shape_groups": 15,
+        "secondary_bone_groups": 22,
+        "collider_groups": 12
+      },
+      "roundtrip_counts": {
+        "mesh_vertices": {
+          "Body": 7245,
+          "Face": 2026,
+          "Hair001": 9445
+        },
+        "mesh_faces": {
+          "Body": 11880,
+          "Face": 2990,
+          "Hair001": 11676
+        },
+        "shape_keys": {
+          "Body": 0,
+          "Face": 42,
+          "Hair001": 0
+        },
+        "armature_bones": 156,
+        "spring": {
+          "springs": 31,
+          "spring_joints": 76,
+          "colliders": 28,
+          "collider_groups": 12,
+          "humanoid_slots": 55,
+          "humanoid_slots_nonempty": 55
+        }
+      },
+      "verification": {
+        "hair_mean_rgb_after_reimport": {
+          "F00_000_Hair_00_01": {
+            "mean_rgb": [
+              0.25796,
+              0.44196,
+              0.94521
+            ]
+          },
+          "F00_000_Hair_00_02": {
+            "mean_rgb": [
+              0.26996,
+              0.46438,
+              0.97917
+            ]
+          },
+          "F00_000_Hair_00_03": {
+            "mean_rgb": [
+              0.2498,
+              0.24487,
+              0.60654
+            ]
+          }
+        },
+        "outfit_mean_rgb_after_reimport": {
+          "F00_002_Onepiece_01": {
+            "mean_rgb": [
+              0.1136,
+              0.14553,
+              0.2205
+            ]
+          }
+        },
+        "brow_faces_remaining": 0,
+        "expression_drive_after_reimport": {
+          "shape_key": "Face.M_F00_000_00_Fcl_ALL_Joy",
+          "max_vertex_displacement_m": 0.0238,
+          "moved_vertex_fraction": 0.6219,
+          "vertex_count": 2026
+        },
+        "rig_pose_drive_after_reimport": {
+          "bones_deg": {
+            "J_Bip_L_UpperLeg": 25,
+            "J_Bip_L_LowerLeg": -45
+          },
+          "max_vertex_displacement_m": 0.1314,
+          "moved_vertex_fraction": 0.2003
+        },
+        "shape_keys_preserved": true,
+        "armature_bones_preserved": true,
+        "spring_counts_preserved": true
+      },
+      "editability_success": {
+        "hair_recolor": true,
+        "outfit_recolor": true,
+        "brow_removal": true,
+        "expression_drive": true,
+        "rig_pose": true,
+        "physics_metadata_preserved": true
+      }
+    },
+    "notes": "GLB: 3 meshes + armature, 2 named face morphs, 156 bones (54 Mixamo-renamed humanoid + skirt/spring helpers), UVMap per mesh; no spring physics in GLB (lochara documents VRM-only data is dropped). Source VRM edited & round-tripped through VRM Add-on with texture/face/expression/rig edits verified after reimport; spring/collider counts preserved. No parameterised 'regenerate one body part' UI was tested."
+  },
+  "license": {
+    "code": "lochara MIT (github.com/ANonABento/lochara @ c0e1dd6d); VRM Add-on for Blender 4.10.5 MIT/GPL-3.0-or-later; Blender GPL",
+    "assets": "AvatarSample E from opengameart.org/content/vroid-studio-cc0-models (page declares CC0); embedded VRM meta says title='ビビ', author='VRoidプロジェクト', licenseName='Other', allowedUserName='Everyone', commercialUssageName='Allow' — retain attribution/terms check before redistribution",
+    "export_terms": "CC0 sample asset; lochara MIT; no VRoid Studio proprietary client used; exported GLB/VRM inherit underlying asset terms",
+    "vroid_studio": "proprietary, not installed/used; restriction on redistributing client or offering character-generation product noted in screening"
+  },
+  "limitations": [
+    "B-route downgrade only: VRoid Studio (Windows/macOS GUI) is absent on Linux, so the VRoid design stage and any GPT->VRoid GUI control are NOT reproduced. The run starts from a CC0 VRoid-produced VRM and reproduces the downstream lochara build/check/export + Blender VRM editability half.",
+    "Character is the shipped CC0 prototype ('ビビ': bob hair, green/white dress, boots), not a bespoke JK uniform with pleated skirt, knee socks and short boots; no outfit replacement/creation was performed (mflux/AssetFurnace unavailable: no Apple Silicon/NVIDIA GPU).",
+    "GLB base is triangulated (quad_ratio 0.0) with 9,899 boundary edges and 45,424 rest self-intersection pairs (43,371 in layered hair, 1,301 face, 752 body); BVH overlap counts layered shells and is not alpha-aware, not a claim of visible holes. Hair UV atlases intentionally overlap (per-material overlap ~0.98; total UV area 13.2x atlas).",
+    "The optimised GLB is quantised into skin bind space: Blender imports LeftUpLeg rest head at z=-7.868 while mesh bbox z=0..1.413. Shared pose probe is therefore run on the unoptimised raw GLB (same skeleton/weights, aligned bone heads); optimised-GLB topology/UV/weights are measured on the delivered file.",
+    "lochara default render (Eevee) hung >180 s on this headless no-GPU VM even under xvfb; the 4-view evidence sheet uses CPU Cycles instead. lochara build also drops VRM-only data (spring bones/physics, 39 of 41 face morphs when keep=[blink,happy]); those remain editable only on the source VRM path.",
+    "No 12-frame walk animation, no cloth/spring runtime simulation, no 3-layer dynamic penetration, no human aesthetic review, no outfit-replacement test, and no 'idea->satisfied character' timing: 0 human interventions refers to scripted pipeline execution, not end-user design approval."
+  ],
+  "notes": {
+    "scope": "R2 downgraded subroute actual run, answering whether external CC0 VRoid base + lochara + VRM Add-on gives an editable anime character; it is not full MakerMark reproduction.",
+    "new_metrics_requested_by_user": {
+      "first_complete_character_time_s": 23.118,
+      "human_interventions": 0,
+      "multi_view_visual": "/home/user/motion-studio/build/round3/r2-vroid-cc0/contact-sheet.png",
+      "local_edit_success_rate": "5/5 attempted edits (hair tint, outfit tint, brow removal, expression drive, rig pose) persisted after VRM export/reimport",
+      "outfit_replacement_success_rate": "not tested (no replacement outfit asset / generator on this machine)",
+      "rig_expression_physics": "54 humanoid bones, 156 total armature bones, 41 face shape keys, 31 springs/76 joints/28 colliders in source VRM; preserved after VRM round-trip",
+      "dynamic_penetration_and_uv": "UV measured; three-layer dynamic penetration null (no layered sock/boot or walk clip)",
+      "new_self_written_code": "4 workbench scripts 1217 lines + recipe 28 + static test 91 + doc 169 = 1505 lines added; 0 lines under engine/ (workbench experiment only)",
+      "license_and_distribution": "CC0 sample per OpenGameArt; embedded VRM meta says Other/Everyone/Allow; check before redistribution",
+      "idea_to_satisfied_character_total_time": "not measurable in this scripted prototype run; requires a user-facing design/edit loop and human satisfaction checkpoint"
+    }
+  }
+}
