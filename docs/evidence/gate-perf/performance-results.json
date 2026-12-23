@@ -1,0 +1,597 @@
+{
+  "schema": 1,
+  "commit": "2e2c56c29773cf7a6c7e0bd53ef04b2aff079774",
+  "environment": {
+    "cpu_count": 4,
+    "memory_gb": 8,
+    "platform": "Linux (云主机)",
+    "python": "3.12.11",
+    "blender": "5.2.5 LTS (hash 5f2fd03c4701)",
+    "psutil": "7.2.2",
+    "note": "/usr/bin/time unavailable; wall/cpu via resource.getrusage(RUSAGE_CHILDREN), peak RSS and process tree via psutil sampling."
+  },
+  "baseline": {
+    "f2_fast_gate": {
+      "wall_sec": 130.643,
+      "tests": 987,
+      "source": "F2 report"
+    },
+    "f2_changed_gate": {
+      "suites": 39,
+      "suite_time_sum_sec": 1754.9,
+      "source": "/tmp/f2-changed2.log (historical log; not a same-machine wall measurement)"
+    },
+    "historical_full_gate_wall_sec": [
+      900,
+      960
+    ],
+    "historical_note": "用户给出的历史完整冷启动门禁约 15–16 分钟（900–960 s）。"
+  },
+  "fast_gate_parallel": {
+    "1": {
+      "workers": 1,
+      "cmd": [
+        "python3",
+        "run_tests.py",
+        "--fast",
+        "--jobs",
+        "1"
+      ],
+      "rc": 0,
+      "wall_sec": 133.76,
+      "cpu_sec": 122.74,
+      "cpu_percent": 91.8,
+      "peak_rss_mb": 512.5,
+      "user_sec": 114.4,
+      "sys_sec": 8.35
+    },
+    "2": {
+      "workers": 2,
+      "cmd": [
+        "python3",
+        "run_tests.py",
+        "--fast",
+        "--jobs",
+        "2"
+      ],
+      "rc": 0,
+      "wall_sec": 71.22,
+      "cpu_sec": 120.07,
+      "cpu_percent": 168.6,
+      "peak_rss_mb": 569.5,
+      "user_sec": 111.77,
+      "sys_sec": 8.3
+    },
+    "4": {
+      "workers": 4,
+      "cmd": [
+        "python3",
+        "run_tests.py",
+        "--fast",
+        "--jobs",
+        "4"
+      ],
+      "rc": 0,
+      "wall_sec": 38.43,
+      "cpu_sec": 122.34,
+      "cpu_percent": 318.4,
+      "peak_rss_mb": 689.9,
+      "user_sec": 113.25,
+      "sys_sec": 9.09
+    },
+    "8": {
+      "workers": 8,
+      "cmd": [
+        "python3",
+        "run_tests.py",
+        "--fast",
+        "--jobs",
+        "8"
+      ],
+      "rc": 0,
+      "wall_sec": 40.58,
+      "cpu_sec": 126.23,
+      "cpu_percent": 311.1,
+      "peak_rss_mb": 633.5,
+      "user_sec": 116.53,
+      "sys_sec": 9.7
+    }
+  },
+  "fast_gate_cache": {
+    "cold": {
+      "cmd": [
+        "python3",
+        "run_tests.py",
+        "--fast",
+        "--jobs",
+        "4"
+      ],
+      "rc": 0,
+      "wall_sec": 42.66,
+      "cpu_sec": 125.11,
+      "cpu_percent": 293.3,
+      "peak_rss_mb": 678.0,
+      "user_sec": 116.68,
+      "sys_sec": 8.44
+    },
+    "warm": {
+      "cmd": [
+        "python3",
+        "run_tests.py",
+        "--fast",
+        "--jobs",
+        "4"
+      ],
+      "rc": 0,
+      "wall_sec": 3.53,
+      "cpu_sec": 3.03,
+      "cpu_percent": 85.8,
+      "peak_rss_mb": 27.0,
+      "user_sec": 2.94,
+      "sys_sec": 0.08
+    },
+    "warm_hit_modules": 148,
+    "total_modules": 148,
+    "single_test_edit": {
+      "cmd": [
+        "python3",
+        "run_tests.py",
+        "--fast",
+        "--jobs",
+        "4"
+      ],
+      "rc": 0,
+      "wall_sec": 4.53,
+      "cpu_sec": 3.61,
+      "cpu_percent": 79.7,
+      "peak_rss_mb": 41.3,
+      "user_sec": 3.36,
+      "sys_sec": 0.25,
+      "module_hits": 147,
+      "module_misses": 1,
+      "ran_module_sec": 0.7,
+      "note": "临时在 tests/test_gate_perf.py 追加一行注释后运行 --fast，随后原样恢复；未提交。"
+    }
+  },
+  "blender_parallel_subset_4_suites": {
+    "1": {
+      "workers": 1,
+      "jobs": 1,
+      "labels": [
+        "test_cable_tray.py",
+        "test_paired_support.py",
+        "test_desk_layout.py",
+        "test_lamp_assembly.py"
+      ],
+      "results": {
+        "test_cable_tray.py": true,
+        "test_paired_support.py": true,
+        "test_desk_layout.py": true,
+        "test_lamp_assembly.py": true
+      },
+      "wall_sec": 141.32,
+      "cpu_sec": 64.75,
+      "cpu_percent": 45.8,
+      "peak_rss_mb": 378.8
+    },
+    "2": {
+      "workers": 2,
+      "jobs": 2,
+      "labels": [
+        "test_cable_tray.py",
+        "test_paired_support.py",
+        "test_desk_layout.py",
+        "test_lamp_assembly.py"
+      ],
+      "results": {
+        "test_cable_tray.py": true,
+        "test_paired_support.py": true,
+        "test_desk_layout.py": true,
+        "test_lamp_assembly.py": true
+      },
+      "wall_sec": 70.7,
+      "cpu_sec": 64.65,
+      "cpu_percent": 91.4,
+      "peak_rss_mb": 641.1
+    },
+    "4": {
+      "workers": 4,
+      "jobs": 4,
+      "labels": [
+        "test_cable_tray.py",
+        "test_paired_support.py",
+        "test_desk_layout.py",
+        "test_lamp_assembly.py"
+      ],
+      "results": {
+        "test_cable_tray.py": true,
+        "test_paired_support.py": true,
+        "test_desk_layout.py": true,
+        "test_lamp_assembly.py": true
+      },
+      "wall_sec": 37.56,
+      "cpu_sec": 62.64,
+      "cpu_percent": 166.8,
+      "peak_rss_mb": 1242.8
+    }
+  },
+  "blender_parallel_subset_4_suites_labels": [
+    "test_cable_tray.py",
+    "test_paired_support.py",
+    "test_desk_layout.py",
+    "test_lamp_assembly.py"
+  ],
+  "blender_parallel_subset_8_suites": {
+    "4": {
+      "workers": 4,
+      "jobs": 4,
+      "labels": [
+        "test_folding_stand.py",
+        "test_dual_axis_lamp.py",
+        "test_cable_tray.py",
+        "test_paired_support.py",
+        "test_desk_layout.py",
+        "test_lamp_assembly.py",
+        "test_cup_attachment.py",
+        "test_tshirt_d.py"
+      ],
+      "results": {
+        "test_folding_stand.py": true,
+        "test_dual_axis_lamp.py": true,
+        "test_cable_tray.py": true,
+        "test_paired_support.py": true,
+        "test_desk_layout.py": true,
+        "test_lamp_assembly.py": true,
+        "test_cup_attachment.py": true,
+        "test_tshirt_d.py": true
+      },
+      "wall_sec": 55.22,
+      "cpu_sec": 87.71,
+      "cpu_percent": 158.8,
+      "peak_rss_mb": 1208.8
+    },
+    "8": {
+      "workers": 8,
+      "jobs": 8,
+      "labels": [
+        "test_folding_stand.py",
+        "test_dual_axis_lamp.py",
+        "test_cable_tray.py",
+        "test_paired_support.py",
+        "test_desk_layout.py",
+        "test_lamp_assembly.py",
+        "test_cup_attachment.py",
+        "test_tshirt_d.py"
+      ],
+      "results": {
+        "test_folding_stand.py": true,
+        "test_dual_axis_lamp.py": true,
+        "test_cable_tray.py": true,
+        "test_paired_support.py": true,
+        "test_desk_layout.py": true,
+        "test_lamp_assembly.py": true,
+        "test_cup_attachment.py": true,
+        "test_tshirt_d.py": true
+      },
+      "wall_sec": 44.01,
+      "cpu_sec": 85.75,
+      "cpu_percent": 194.9,
+      "peak_rss_mb": 2228.4
+    }
+  },
+  "blender_parallel_subset_8_suites_labels": [
+    "test_folding_stand.py",
+    "test_dual_axis_lamp.py",
+    "test_cable_tray.py",
+    "test_paired_support.py",
+    "test_desk_layout.py",
+    "test_lamp_assembly.py",
+    "test_cup_attachment.py",
+    "test_tshirt_d.py"
+  ],
+  "full_gate_cold": {
+    "cmd": [
+      "python3",
+      "run_tests.py",
+      "--changed",
+      "origin/master",
+      "--keep-going",
+      "--jobs",
+      "4",
+      "--evidence",
+      "/tmp/gate-perf-final-evidence.json"
+    ],
+    "rc": 0,
+    "wall_sec": 547.73,
+    "cpu_sec": 1084.35,
+    "cpu_percent": 198.0,
+    "peak_rss_mb": 1894.7,
+    "blender_launches_sampled": 270,
+    "blender_by_category": {
+      "version": 1,
+      "background": 269
+    },
+    "blender_max_concurrent": 4,
+    "suites": 40,
+    "suite_time_sum_sec": 2102.1,
+    "clean_commit_evidence": true,
+    "inputs_stable": true,
+    "cache": {
+      "enabled": true,
+      "hits": 0,
+      "misses": 40
+    },
+    "suite_times": [
+      {
+        "label": "test_docs.py",
+        "sec": 1.2
+      },
+      {
+        "label": "test_site_build.py",
+        "sec": 5.1
+      },
+      {
+        "label": "test_perf_contract.py",
+        "sec": 36.5
+      },
+      {
+        "label": "test_terminal_render",
+        "sec": 5.1
+      },
+      {
+        "label": "test_perf_verdict",
+        "sec": 0.8
+      },
+      {
+        "label": "unit tests",
+        "sec": 153.3
+      },
+      {
+        "label": "test_edits.py",
+        "sec": 201.5
+      },
+      {
+        "label": "test_topology_ops.py",
+        "sec": 100.5
+      },
+      {
+        "label": "test_bridge.py",
+        "sec": 3.5
+      },
+      {
+        "label": "test_form_quality.py",
+        "sec": 0.5
+      },
+      {
+        "label": "test_mug_mutations.py",
+        "sec": 43.6
+      },
+      {
+        "label": "test_primitives_stress.py",
+        "sec": 33.9
+      },
+      {
+        "label": "test_folding_stand.py",
+        "sec": 18.8
+      },
+      {
+        "label": "test_dual_axis_lamp.py",
+        "sec": 10.1
+      },
+      {
+        "label": "test_cable_tray.py",
+        "sec": 37.0
+      },
+      {
+        "label": "test_paired_support.py",
+        "sec": 36.2
+      },
+      {
+        "label": "test_chair_mirror.py",
+        "sec": 196.4
+      },
+      {
+        "label": "test_shelf_array.py",
+        "sec": 111.2
+      },
+      {
+        "label": "test_tshirt_d.py",
+        "sec": 16.0
+      },
+      {
+        "label": "test_desk_layout.py",
+        "sec": 34.6
+      },
+      {
+        "label": "test_cup_attachment.py",
+        "sec": 15.7
+      },
+      {
+        "label": "test_lamp_assembly.py",
+        "sec": 33.6
+      },
+      {
+        "label": "test_native_replay.py",
+        "sec": 118.7
+      },
+      {
+        "label": "test_bow_intent.py",
+        "sec": 21.4
+      },
+      {
+        "label": "test_bow_variants.py",
+        "sec": 89.6
+      },
+      {
+        "label": "test_bow_composite.py",
+        "sec": 107.7
+      },
+      {
+        "label": "test_goblet_intent.py",
+        "sec": 138.1
+      },
+      {
+        "label": "test_capability_runtime.py",
+        "sec": 97.1
+      },
+      {
+        "label": "test_goblet_mutations.py",
+        "sec": 186.2
+      },
+      {
+        "label": "test_goblet_variants.py",
+        "sec": 52.1
+      },
+      {
+        "label": "test_goblet_parametric.py",
+        "sec": 33.9
+      },
+      {
+        "label": "test_goblet_intent_plan.py",
+        "sec": 8.0
+      },
+      {
+        "label": "test_lathe_generalization.py",
+        "sec": 20.3
+      },
+      {
+        "label": "test_feedback_stability.py",
+        "sec": 12.2
+      },
+      {
+        "label": "test_feedback_trust.py",
+        "sec": 0.5
+      },
+      {
+        "label": "test_cursor_pivot_exact.py",
+        "sec": 9.1
+      },
+      {
+        "label": "test_expressiveness_audit.py",
+        "sec": 0.6
+      },
+      {
+        "label": "test_assembly_runtime.py",
+        "sec": 44.7
+      },
+      {
+        "label": "test_circle_vertices.py",
+        "sec": 4.9
+      },
+      {
+        "label": "test_course.py",
+        "sec": 61.9
+      }
+    ]
+  },
+  "full_gate_warm": {
+    "cmd": [
+      "python3",
+      "run_tests.py",
+      "--changed",
+      "origin/master",
+      "--keep-going",
+      "--jobs",
+      "4",
+      "--evidence",
+      "/tmp/gate-perf-final-warm-evidence.json"
+    ],
+    "rc": 0,
+    "wall_sec": 5.99,
+    "cpu_sec": 3.88,
+    "cpu_percent": 64.9,
+    "peak_rss_mb": 78.9,
+    "blender_launches_sampled": 1,
+    "blender_by_category": {
+      "version": 1
+    },
+    "blender_max_concurrent": 1,
+    "suites": 40,
+    "clean_commit_evidence": true,
+    "inputs_stable": true,
+    "cache": {
+      "enabled": true,
+      "hits": 40,
+      "misses": 0
+    },
+    "unit_module_hits": 148
+  },
+  "c_blender_process_reuse": {
+    "full_gate_sampled_launches": 270,
+    "by_category": {
+      "version": 1,
+      "background": 269
+    },
+    "max_concurrent": 4,
+    "startup_median_sec": {
+      "version": 0.399,
+      "background_factory_startup": 2.982,
+      "background_default": 11.635
+    },
+    "estimated_startup_process_sec_at_factory_median": 802.2,
+    "decision": "deferred_not_implemented",
+    "reason": "269 次后台 Blender 启动（中位 2.98 s）是冷门禁主要成本；但测试广泛依赖独立进程/临时目录隔离，常驻 worker 需要重写调用与严格状态污染验证，且不可变中间产物在控制/变异测试中不能安全复用；本轮不做高风险通用框架。"
+  },
+  "targets": {
+    "fast_gate_131_to_30_sec": {
+      "achieved": false,
+      "measured_no_cache_4_workers_sec": 38.43,
+      "measured_cache_warm_sec": 3.53,
+      "note": "4 核冷跑 38.4 s（3.4×）；热缓存 3.5 s 超过目标；冷跑 30 s 受 4 核 CPU 上限（318% CPU）限制，8 worker 回退到 40.6 s。"
+    },
+    "full_gate_16min_to_4min": {
+      "achieved": false,
+      "measured_cold_wall_sec": 547.73,
+      "measured_cold_wall_min": 9.13,
+      "measured_warm_sec": 5.99,
+      "note": "冷跑 9.13 min（相对历史 15–16 min 约 1.6–1.8×）；热缓存 6.0 s；4 min 冷目标需要 C（Blender 进程/启动复用）进一步突破。"
+    },
+    "daily_hot_change_10_60_sec": {
+      "achieved": true,
+      "single_test_edit_sec": 4.53,
+      "unit_test_file_edit_hits": "147/148 modules hit",
+      "full_gate_warm_sec": 5.99
+    }
+  },
+  "measured_code_commit": "36a177c61b48cad01d693aa31f5ebe6453dbf6bc",
+  "final_code_commit": "2e2c56c29773cf7a6c7e0bd53ef04b2aff079774",
+  "final_rebased_tree": {
+    "base": "d0f8d63",
+    "unit_modules": 150,
+    "fast_gate_no_cache_4_workers": {
+      "wall_sec": 45.13,
+      "cpu_percent": 277.7,
+      "peak_rss_mb": 728.2,
+      "source": "/tmp/final2-fast-j4.log"
+    },
+    "fast_gate_warm": {
+      "wall_sec": 3.52,
+      "cpu_percent": 86.6,
+      "peak_rss_mb": 27.0,
+      "unit_module_hits": 150,
+      "unit_module_total": 150,
+      "source": "/tmp/final2-fast-warm.log"
+    },
+    "incremental_changed_gate": {
+      "wall_sec": 122.93,
+      "suites": 40,
+      "cache": {
+        "enabled": true,
+        "hits": 33,
+        "misses": 7
+      },
+      "clean_commit_evidence": true,
+      "inputs_stable": true,
+      "nonhit_suites": [
+        "test_docs.py",
+        "test_site_build.py",
+        "test_perf_contract.py",
+        "test_perf_verdict",
+        "unit tests",
+        "test_tshirt_d.py",
+        "test_assembly_runtime.py"
+      ]
+    }
+  },
+  "notes": "Cold full-gate and 148-module fast-gate table measurements were taken at pre-rebase commit 36a177c (base fde6c15). After rebasing onto d0f8d63 (upstream adds 2 unit modules + docs/tools), final code commit is 2e2c56c29773cf7a6c7e0bd53ef04b2aff079774; rebased incremental gate and fast cold/warm were re-measured on the final tree and all PASS."
+}

@@ -1,0 +1,1736 @@
+{
+  "schema": 1,
+  "command": [
+    "run_tests.py",
+    "--changed",
+    "origin/master",
+    "--keep-going",
+    "--jobs",
+    "4",
+    "--evidence",
+    "/tmp/gate-perf-final-evidence.json"
+  ],
+  "mode": "changed",
+  "head": "36a177c61b48cad01d693aa31f5ebe6453dbf6bc",
+  "test_start_head": "36a177c61b48cad01d693aa31f5ebe6453dbf6bc",
+  "test_end_head": "36a177c61b48cad01d693aa31f5ebe6453dbf6bc",
+  "dirty": false,
+  "dirty_files": [],
+  "file_hashes": {},
+  "worktree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "source_identity": "36a177c61b48cad01d693aa31f5ebe6453dbf6bc",
+  "inputs_stable": true,
+  "source_error_start": null,
+  "source_error_end": null,
+  "clean_commit_evidence": true,
+  "requested_base": "origin/master",
+  "base_sha": "d0f8d632dc575ffa43d1e8936d667d5f06691ee3",
+  "merge_base": "fde6c15e0cd5d4a7169d03f93c34e409d5772ebf",
+  "selected_head": "36a177c61b48cad01d693aa31f5ebe6453dbf6bc",
+  "changed_files": [
+    "run_tests.py",
+    "tests/runner/cache.py",
+    "tests/test_gate_perf.py"
+  ],
+  "domains": [
+    "shared-core",
+    "full-gate"
+  ],
+  "retired_course_gates": [],
+  "escalated_full_gate": true,
+  "cache": {
+    "enabled": true,
+    "hits": 0,
+    "misses": 40
+  },
+  "suites": [
+    {
+      "label": "test_docs.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_docs.py"
+      ],
+      "required": false,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "43fc678388d3a29c10486a0fc0c7f950ae1c7df990acf5afb62ab7163e41c0a8",
+        "dependencies_digest": "43fc678388d3a29c10486a0fc0c7f950ae1c7df990acf5afb62ab7163e41c0a8",
+        "dependencies_count": 985,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_site_build.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_site_build.py"
+      ],
+      "required": false,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "b484c53576167e6024c065d8191793f2860075559db6d9af6e392dc50546db70",
+        "dependencies_digest": "b484c53576167e6024c065d8191793f2860075559db6d9af6e392dc50546db70",
+        "dependencies_count": 987,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_perf_contract.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_perf_contract.py"
+      ],
+      "required": false,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "d02ce5d61bbf2fab5d740a0b5e52f0b43f9d9d674df4b15b54acfa8f553a4b38",
+        "dependencies_digest": "d02ce5d61bbf2fab5d740a0b5e52f0b43f9d9d674df4b15b54acfa8f553a4b38",
+        "dependencies_count": 993,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_terminal_render",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "-m",
+        "unittest",
+        "tests.test_terminal_render"
+      ],
+      "required": false,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "bef94f479aef2dff5dfe3e43436cec40a6d74efc4510e42617f3731e70e92f03",
+        "dependencies_digest": "bef94f479aef2dff5dfe3e43436cec40a6d74efc4510e42617f3731e70e92f03",
+        "dependencies_count": 166,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_perf_verdict",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "-m",
+        "unittest",
+        "tests.test_perf_verdict"
+      ],
+      "required": false,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "172000ccec3bfa1403427f5f93cfbd4e057dfaf1e64bda57230c3c831165d30f",
+        "dependencies_digest": "172000ccec3bfa1403427f5f93cfbd4e057dfaf1e64bda57230c3c831165d30f",
+        "dependencies_count": 993,
+        "stored": true
+      }
+    },
+    {
+      "label": "unit tests",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "-m",
+        "unittest",
+        "tests.test_publish",
+        "tests.test_publish_crash",
+        "tests.test_course_library",
+        "tests.test_releases_index",
+        "tests.test_release_check",
+        "tests.test_play_mirror",
+        "tests.test_course_artifacts",
+        "tests.test_course_tag",
+        "tests.test_build_identity",
+        "tests.test_course_impact",
+        "tests.test_course_production",
+        "tests.test_course_release_workflow",
+        "tests.test_asset_budget",
+        "tests.test_release_retention",
+        "tests.test_asset_scale_report",
+        "tests.test_mirror_budget",
+        "tests.test_cache_retention",
+        "tests.test_pages_imports",
+        "tests.test_toolchain",
+        "tests.test_run_tests",
+        "tests.test_camera_track",
+        "tests.test_native_signature",
+        "tests.test_web_track",
+        "tests.test_render_feed",
+        "tests.test_course_lock",
+        "tests.test_geometry_pool",
+        "tests.test_snapshot_rows",
+        "tests.test_cage_motion",
+        "tests.test_cage_surface",
+        "tests.test_intent_mutations",
+        "tests.test_native_calibration",
+        "tests.test_geometry_math",
+        "tests.test_geometry_clearance",
+        "tests.test_geometry_structure",
+        "tests.test_vessel_geometry",
+        "tests.test_vessel_rim_generalization",
+        "tests.test_vessel_stress_generalization",
+        "tests.test_geometry_intent",
+        "tests.test_auto_intent_mutations",
+        "tests.test_repo_layout",
+        "tests.test_dependency_boundary",
+        "tests.test_install_env",
+        "tests.test_tool_convergence",
+        "tests.test_bench_viewer",
+        "tests.test_engine_layering",
+        "tests.test_semantics_ledger",
+        "tests.test_worktree_audit",
+        "tests.test_body_metrics",
+        "tests.test_novel_defect_bench",
+        "tests.test_body_e6_report",
+        "tests.test_vessel_evidence_core",
+        "tests.test_zero_rule_l1",
+        "tests.test_zero_rule_l2",
+        "tests.test_zero_rule_experiment",
+        "tests.test_zero_rule_stress",
+        "tests.test_zero_rule_topology",
+        "tests.test_zero_rule_round4",
+        "tests.test_zero_rule_round5",
+        "tests.test_zero_rule_round6",
+        "tests.test_zero_rule_round7",
+        "tests.test_zero_rule_round8",
+        "tests.test_zero_rule_round9",
+        "tests.test_zero_rule_round10",
+        "tests.test_zero_rule_round11",
+        "tests.test_zero_rule_round12",
+        "tests.test_zero_rule_round13",
+        "tests.test_bench_viewer_geometry",
+        "tests.test_zero_rule_round14",
+        "tests.test_geometry_codec",
+        "tests.test_render_dependency",
+        "tests.test_zero_rule_round15",
+        "tests.test_render_trace",
+        "tests.test_zero_rule_round16",
+        "tests.test_render_scope_probe",
+        "tests.test_zero_rule_round17",
+        "tests.test_overlay_plan",
+        "tests.test_zero_rule_round18",
+        "tests.test_method_selection",
+        "tests.test_zero_rule_round19",
+        "tests.test_loop_probe",
+        "tests.test_zero_rule_round20",
+        "tests.test_judgment_cards",
+        "tests.test_zero_rule_round21",
+        "tests.test_theme",
+        "tests.test_theme_preview",
+        "tests.test_preferences",
+        "tests.test_render_plan",
+        "tests.test_moves",
+        "tests.test_expect_contract",
+        "tests.test_viewer_toolbar",
+        "tests.test_key_hud",
+        "tests.test_practice_workbench_contract",
+        "tests.test_viewer_split",
+        "tests.test_layout_preflight",
+        "tests.test_lesson_chunks",
+        "tests.test_practice_lab",
+        "tests.test_command_docs_layers",
+        "tests.test_share_batch",
+        "tests.test_composition_shadow",
+        "tests.test_material_lab",
+        "tests.test_semantic_inset_shadow",
+        "tests.test_semantic_inset_counterfactual",
+        "tests.test_semantic_inset_clip_ab",
+        "tests.test_detail_inset",
+        "tests.test_inset_course_preview",
+        "tests.test_errors",
+        "tests.test_studio_cli",
+        "tests.test_studio_timing",
+        "tests.test_teaching_numbers",
+        "tests.test_view_layout",
+        "tests.test_screen_dedupe",
+        "tests.test_anny_reference_contract",
+        "tests.test_assembly_contract",
+        "tests.test_audit_code_dup",
+        "tests.test_body_sdf_boundary",
+        "tests.test_capability_syntax",
+        "tests.test_checker_stride",
+        "tests.test_chunk_playback_sync",
+        "tests.test_cloth_shape_metrics",
+        "tests.test_command_catalog_drift",
+        "tests.test_command_quickref",
+        "tests.test_course_check",
+        "tests.test_course_inputs",
+        "tests.test_doc_contract",
+        "tests.test_editor_hints",
+        "tests.test_fold_transport",
+        "tests.test_foot_last_lib",
+        "tests.test_furniture_route",
+        "tests.test_gate_perf",
+        "tests.test_inset_provenance",
+        "tests.test_linked_step",
+        "tests.test_material_color_ops",
+        "tests.test_modifier_hints",
+        "tests.test_new_course",
+        "tests.test_practice_verifier_runtime",
+        "tests.test_r8_convergence",
+        "tests.test_rad_view_feedback",
+        "tests.test_real_skirt_rig",
+        "tests.test_replay_receipt_sources",
+        "tests.test_sampling_certificate_counterfactual",
+        "tests.test_sampling_contract_study",
+        "tests.test_sampling_endpoint_audit",
+        "tests.test_sampling_provenance",
+        "tests.test_site_course_actions",
+        "tests.test_site_suite_discovery",
+        "tests.test_skirt_rotation_fit",
+        "tests.test_waist_edit_geometry",
+        "tests.test_zero_rule_study_shared"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "hits": 0,
+        "misses": 148,
+        "modules": {
+          "tests.test_publish": {
+            "status": "miss",
+            "key": "1d5feede51b35a6d65a31e1d450eb3d5ff5996e14d0e181ff0ba27d273f94bc2",
+            "dependencies_digest": "1d5feede51b35a6d65a31e1d450eb3d5ff5996e14d0e181ff0ba27d273f94bc2",
+            "dependencies_count": 165
+          },
+          "tests.test_publish_crash": {
+            "status": "miss",
+            "key": "df3a4413c0d8374d3c04185b4fa69f933476d7ea3091bfd63226c7c9a79670b3",
+            "dependencies_digest": "df3a4413c0d8374d3c04185b4fa69f933476d7ea3091bfd63226c7c9a79670b3",
+            "dependencies_count": 165
+          },
+          "tests.test_course_library": {
+            "status": "miss",
+            "key": "3c94c7dcad00cc1d6098106d97ade0aa8a6e321f877646f831fce2e042e8a783",
+            "dependencies_digest": "3c94c7dcad00cc1d6098106d97ade0aa8a6e321f877646f831fce2e042e8a783",
+            "dependencies_count": 984
+          },
+          "tests.test_releases_index": {
+            "status": "miss",
+            "key": "887c5a85623ecb7247b4eabb0978bc8220cbfa10ebd2c65ab1e3656ffc98a2c5",
+            "dependencies_digest": "887c5a85623ecb7247b4eabb0978bc8220cbfa10ebd2c65ab1e3656ffc98a2c5",
+            "dependencies_count": 202
+          },
+          "tests.test_release_check": {
+            "status": "miss",
+            "key": "432a0f64a59ff06d659ceb5976575644acd8ee870ceee1f73a3fdfa0917bf560",
+            "dependencies_digest": "432a0f64a59ff06d659ceb5976575644acd8ee870ceee1f73a3fdfa0917bf560",
+            "dependencies_count": 552
+          },
+          "tests.test_play_mirror": {
+            "status": "miss",
+            "key": "aa2e7c754473781c8070b078e551f6835f7af1ae00ac0743eb006645123a62b8",
+            "dependencies_digest": "aa2e7c754473781c8070b078e551f6835f7af1ae00ac0743eb006645123a62b8",
+            "dependencies_count": 553
+          },
+          "tests.test_course_artifacts": {
+            "status": "miss",
+            "key": "6912d74df85f65bbff1702fb3079a60fd97472c697a720349ebe966d76adab33",
+            "dependencies_digest": "6912d74df85f65bbff1702fb3079a60fd97472c697a720349ebe966d76adab33",
+            "dependencies_count": 554
+          },
+          "tests.test_course_tag": {
+            "status": "miss",
+            "key": "db9a4a6fbc3527257c08506bb62da93c5715005e2b500cb22fbf0babd522840c",
+            "dependencies_digest": "db9a4a6fbc3527257c08506bb62da93c5715005e2b500cb22fbf0babd522840c",
+            "dependencies_count": 266
+          },
+          "tests.test_build_identity": {
+            "status": "miss",
+            "key": "8d8c58ebeb9767c49c33ead39a0180c5970fa0a1a727f435a2591430c012dee3",
+            "dependencies_digest": "8d8c58ebeb9767c49c33ead39a0180c5970fa0a1a727f435a2591430c012dee3",
+            "dependencies_count": 552
+          },
+          "tests.test_course_impact": {
+            "status": "miss",
+            "key": "35a6089d60bbe6106d75730d4de4ad9a3dbf3bb34578e210c183d5ba664f1241",
+            "dependencies_digest": "35a6089d60bbe6106d75730d4de4ad9a3dbf3bb34578e210c183d5ba664f1241",
+            "dependencies_count": 1028
+          },
+          "tests.test_course_production": {
+            "status": "miss",
+            "key": "8d4767566b98987fb04c756d1aaa7b9cc6457165615d587165d80411e5f58306",
+            "dependencies_digest": "8d4767566b98987fb04c756d1aaa7b9cc6457165615d587165d80411e5f58306",
+            "dependencies_count": 984
+          },
+          "tests.test_course_release_workflow": {
+            "status": "miss",
+            "key": "120b141f55fcc0c3c1cd0edea1f30f54c8eee89880f6184e9edaf6a4814322b6",
+            "dependencies_digest": "120b141f55fcc0c3c1cd0edea1f30f54c8eee89880f6184e9edaf6a4814322b6",
+            "dependencies_count": 194
+          },
+          "tests.test_asset_budget": {
+            "status": "miss",
+            "key": "bc3a211d60b931f2bc1405d7648b9d52080fd2bc0e74e851dc8d3b240e007a56",
+            "dependencies_digest": "bc3a211d60b931f2bc1405d7648b9d52080fd2bc0e74e851dc8d3b240e007a56",
+            "dependencies_count": 983
+          },
+          "tests.test_release_retention": {
+            "status": "miss",
+            "key": "78720f5bd78dd78b39478582d9eed56d3c138c8ebd0c5d4ccdc48b135c48fb53",
+            "dependencies_digest": "78720f5bd78dd78b39478582d9eed56d3c138c8ebd0c5d4ccdc48b135c48fb53",
+            "dependencies_count": 194
+          },
+          "tests.test_asset_scale_report": {
+            "status": "miss",
+            "key": "29743aa21af82c985486953b6fee58dac7b9eedea06560e002d0a7b2e82a2d3b",
+            "dependencies_digest": "29743aa21af82c985486953b6fee58dac7b9eedea06560e002d0a7b2e82a2d3b",
+            "dependencies_count": 553
+          },
+          "tests.test_mirror_budget": {
+            "status": "miss",
+            "key": "14e04faa386defcacdc065d5590db7fc9592dfd7dbbaf2dd09f0de52dd9ebedf",
+            "dependencies_digest": "14e04faa386defcacdc065d5590db7fc9592dfd7dbbaf2dd09f0de52dd9ebedf",
+            "dependencies_count": 553
+          },
+          "tests.test_cache_retention": {
+            "status": "miss",
+            "key": "1f607618255d4f6eb8eb9e142ba05e968b361bf2946accfe5f425b832518d8d8",
+            "dependencies_digest": "1f607618255d4f6eb8eb9e142ba05e968b361bf2946accfe5f425b832518d8d8",
+            "dependencies_count": 165
+          },
+          "tests.test_pages_imports": {
+            "status": "miss",
+            "key": "0074b61805719cd56efa34b53c5c818743d4460a348e612979c059084be6edf2",
+            "dependencies_digest": "0074b61805719cd56efa34b53c5c818743d4460a348e612979c059084be6edf2",
+            "dependencies_count": 165
+          },
+          "tests.test_toolchain": {
+            "status": "miss",
+            "key": "22d60ee37fb0f1626f0c707ed01199e1e94258837c74658dd6b11d54f21534b4",
+            "dependencies_digest": "22d60ee37fb0f1626f0c707ed01199e1e94258837c74658dd6b11d54f21534b4",
+            "dependencies_count": 165
+          },
+          "tests.test_run_tests": {
+            "status": "miss",
+            "key": "3c5013701c6649a1bdae1c2707dc649f09c1a00cbd9e2c0437e32dfb4232f8a8",
+            "dependencies_digest": "3c5013701c6649a1bdae1c2707dc649f09c1a00cbd9e2c0437e32dfb4232f8a8",
+            "dependencies_count": 1144
+          },
+          "tests.test_camera_track": {
+            "status": "miss",
+            "key": "751ac608d31be1e1cf1a2ee4d239f494394788f42645b5520146464153c9e7fa",
+            "dependencies_digest": "751ac608d31be1e1cf1a2ee4d239f494394788f42645b5520146464153c9e7fa",
+            "dependencies_count": 165
+          },
+          "tests.test_native_signature": {
+            "status": "miss",
+            "key": "c0bfd60d117ab90bf6329d5da8ecb1ebbab1dfcc3ff99891ca59d708a63de88b",
+            "dependencies_digest": "c0bfd60d117ab90bf6329d5da8ecb1ebbab1dfcc3ff99891ca59d708a63de88b",
+            "dependencies_count": 553
+          },
+          "tests.test_web_track": {
+            "status": "miss",
+            "key": "fe7545c7cb451777471b704c0c9d677670f1f86585acd145323272142915282a",
+            "dependencies_digest": "fe7545c7cb451777471b704c0c9d677670f1f86585acd145323272142915282a",
+            "dependencies_count": 165
+          },
+          "tests.test_render_feed": {
+            "status": "miss",
+            "key": "840e59e3acf5095b7555877bdddf5563c85c8f6cdd762c28b9bf6870d182cbd3",
+            "dependencies_digest": "840e59e3acf5095b7555877bdddf5563c85c8f6cdd762c28b9bf6870d182cbd3",
+            "dependencies_count": 165
+          },
+          "tests.test_course_lock": {
+            "status": "miss",
+            "key": "48a432dc72dda96728ade7972e4a8cbe5afcd431b49a0d756b1e6e1c520b65b1",
+            "dependencies_digest": "48a432dc72dda96728ade7972e4a8cbe5afcd431b49a0d756b1e6e1c520b65b1",
+            "dependencies_count": 165
+          },
+          "tests.test_geometry_pool": {
+            "status": "miss",
+            "key": "8a41c12a657974c5fac344ffbb42f6f831ecbacb461c90cf9e2bbeb4032f1ddd",
+            "dependencies_digest": "8a41c12a657974c5fac344ffbb42f6f831ecbacb461c90cf9e2bbeb4032f1ddd",
+            "dependencies_count": 165
+          },
+          "tests.test_snapshot_rows": {
+            "status": "miss",
+            "key": "acb73c8914384ae3ba6e2eccec13fc7af17dc769ec4326b65ca315335ab27116",
+            "dependencies_digest": "acb73c8914384ae3ba6e2eccec13fc7af17dc769ec4326b65ca315335ab27116",
+            "dependencies_count": 165
+          },
+          "tests.test_cage_motion": {
+            "status": "miss",
+            "key": "bc709381ae62ff11c6dd2893b78600703116545f043a944a68fd7555a353f77b",
+            "dependencies_digest": "bc709381ae62ff11c6dd2893b78600703116545f043a944a68fd7555a353f77b",
+            "dependencies_count": 165
+          },
+          "tests.test_cage_surface": {
+            "status": "miss",
+            "key": "4011ac420e9423fa1b7cb9d63aaa197fa7fe7d34860037507b127549c82b7f09",
+            "dependencies_digest": "4011ac420e9423fa1b7cb9d63aaa197fa7fe7d34860037507b127549c82b7f09",
+            "dependencies_count": 165
+          },
+          "tests.test_intent_mutations": {
+            "status": "miss",
+            "key": "2aba63446715ebaff58fce9c59403b4784b8397ee08f7f69c28c84be63a80422",
+            "dependencies_digest": "2aba63446715ebaff58fce9c59403b4784b8397ee08f7f69c28c84be63a80422",
+            "dependencies_count": 200
+          },
+          "tests.test_native_calibration": {
+            "status": "miss",
+            "key": "52e1db3dbd8b425715bcf8508f01164ce6c74c8ebf78befbcfbf4f96817d65e4",
+            "dependencies_digest": "52e1db3dbd8b425715bcf8508f01164ce6c74c8ebf78befbcfbf4f96817d65e4",
+            "dependencies_count": 165
+          },
+          "tests.test_geometry_math": {
+            "status": "miss",
+            "key": "b2f90557be71e7762c6d0b6e7f3aee35a43abdefe6b3a193a5949da8ce959916",
+            "dependencies_digest": "b2f90557be71e7762c6d0b6e7f3aee35a43abdefe6b3a193a5949da8ce959916",
+            "dependencies_count": 165
+          },
+          "tests.test_geometry_clearance": {
+            "status": "miss",
+            "key": "53a04ccb0d03820b6950ba9a3d2af6c1330fa00e95fff1aee06c134ce33ae5ae",
+            "dependencies_digest": "53a04ccb0d03820b6950ba9a3d2af6c1330fa00e95fff1aee06c134ce33ae5ae",
+            "dependencies_count": 165
+          },
+          "tests.test_geometry_structure": {
+            "status": "miss",
+            "key": "07fbbbd590f9a6479e360835018623d91bac6ab86c1943b5844792da40513387",
+            "dependencies_digest": "07fbbbd590f9a6479e360835018623d91bac6ab86c1943b5844792da40513387",
+            "dependencies_count": 171
+          },
+          "tests.test_vessel_geometry": {
+            "status": "miss",
+            "key": "16c5ec9c95fef1c104207181622aee139275e085673c183b8ec5aed74be85604",
+            "dependencies_digest": "16c5ec9c95fef1c104207181622aee139275e085673c183b8ec5aed74be85604",
+            "dependencies_count": 200
+          },
+          "tests.test_vessel_rim_generalization": {
+            "status": "miss",
+            "key": "09121ec873e5e1e1191d422c996876748b0c7eed9ab637928ae344a1ecaf4397",
+            "dependencies_digest": "09121ec873e5e1e1191d422c996876748b0c7eed9ab637928ae344a1ecaf4397",
+            "dependencies_count": 201
+          },
+          "tests.test_vessel_stress_generalization": {
+            "status": "miss",
+            "key": "2f190b1e361739f0579c99081eebe53860baa8736a1e5fd8f664d763f5f544e5",
+            "dependencies_digest": "2f190b1e361739f0579c99081eebe53860baa8736a1e5fd8f664d763f5f544e5",
+            "dependencies_count": 201
+          },
+          "tests.test_geometry_intent": {
+            "status": "miss",
+            "key": "70a0d450fb0eba5b33333c16f28708bc74edf9482c41a51ef60679c6bc99b331",
+            "dependencies_digest": "70a0d450fb0eba5b33333c16f28708bc74edf9482c41a51ef60679c6bc99b331",
+            "dependencies_count": 171
+          },
+          "tests.test_auto_intent_mutations": {
+            "status": "miss",
+            "key": "40d05e6e3b59153d4d9722f3de4a2de6fee70dea6fd4727ac083cef422e0d6c4",
+            "dependencies_digest": "40d05e6e3b59153d4d9722f3de4a2de6fee70dea6fd4727ac083cef422e0d6c4",
+            "dependencies_count": 552
+          },
+          "tests.test_repo_layout": {
+            "status": "miss",
+            "key": "c41d83ce0ae8f3cffd79eaad1d9d776fd9ab7d11545694b769a6dedabf54b3f8",
+            "dependencies_digest": "c41d83ce0ae8f3cffd79eaad1d9d776fd9ab7d11545694b769a6dedabf54b3f8",
+            "dependencies_count": 1037
+          },
+          "tests.test_dependency_boundary": {
+            "status": "miss",
+            "key": "4f53f8236df35192402488805b0db2fa3bdc503411b06cd5e00883d16ee3d24a",
+            "dependencies_digest": "4f53f8236df35192402488805b0db2fa3bdc503411b06cd5e00883d16ee3d24a",
+            "dependencies_count": 596
+          },
+          "tests.test_install_env": {
+            "status": "miss",
+            "key": "70dc727644c4b43388f416e6a7354d1b3f8883a95ba693b64dd201f76e1222a4",
+            "dependencies_digest": "70dc727644c4b43388f416e6a7354d1b3f8883a95ba693b64dd201f76e1222a4",
+            "dependencies_count": 165
+          },
+          "tests.test_tool_convergence": {
+            "status": "miss",
+            "key": "239549be4e31a3d78bf772faf74ed0cbf3d850b7736dde994f954d9438842826",
+            "dependencies_digest": "239549be4e31a3d78bf772faf74ed0cbf3d850b7736dde994f954d9438842826",
+            "dependencies_count": 596
+          },
+          "tests.test_bench_viewer": {
+            "status": "miss",
+            "key": "d43876adc579984c1aaf7e907b2bde9235af3aa2a6d365fd20809c511c6ee449",
+            "dependencies_digest": "d43876adc579984c1aaf7e907b2bde9235af3aa2a6d365fd20809c511c6ee449",
+            "dependencies_count": 166
+          },
+          "tests.test_engine_layering": {
+            "status": "miss",
+            "key": "b9821ac7e4fe197c7fffa8afa26892b1bd750331779250ad83d938a30d517c1f",
+            "dependencies_digest": "b9821ac7e4fe197c7fffa8afa26892b1bd750331779250ad83d938a30d517c1f",
+            "dependencies_count": 703
+          },
+          "tests.test_semantics_ledger": {
+            "status": "miss",
+            "key": "6407f4dc9595d484ad28f2613d8f82873fe3965190a5b273cc72b801e66ee8a9",
+            "dependencies_digest": "6407f4dc9595d484ad28f2613d8f82873fe3965190a5b273cc72b801e66ee8a9",
+            "dependencies_count": 1027
+          },
+          "tests.test_worktree_audit": {
+            "status": "miss",
+            "key": "302a9d16148d579f335a909d084b746716a174c746efa10061fda3f90a37b2aa",
+            "dependencies_digest": "302a9d16148d579f335a909d084b746716a174c746efa10061fda3f90a37b2aa",
+            "dependencies_count": 209
+          },
+          "tests.test_body_metrics": {
+            "status": "miss",
+            "key": "2066a70f4f96c2f7c1ca7e31af824a71d2c38dafeae5c7f34444e07aa68262f9",
+            "dependencies_digest": "2066a70f4f96c2f7c1ca7e31af824a71d2c38dafeae5c7f34444e07aa68262f9",
+            "dependencies_count": 316
+          },
+          "tests.test_novel_defect_bench": {
+            "status": "miss",
+            "key": "6e4e06b07725fac25506fcaab785d09eabcd8055369ef8a71840e097b3285189",
+            "dependencies_digest": "6e4e06b07725fac25506fcaab785d09eabcd8055369ef8a71840e097b3285189",
+            "dependencies_count": 983
+          },
+          "tests.test_body_e6_report": {
+            "status": "miss",
+            "key": "4bc3f02755135f7704f93cd3e8bd3e17c726b73526e2f76ea89d9126b85fc84f",
+            "dependencies_digest": "4bc3f02755135f7704f93cd3e8bd3e17c726b73526e2f76ea89d9126b85fc84f",
+            "dependencies_count": 165
+          },
+          "tests.test_vessel_evidence_core": {
+            "status": "miss",
+            "key": "48376e1f6e95ad42e8a301950ad700e5f0efecab74050ddcad624ec65535dd68",
+            "dependencies_digest": "48376e1f6e95ad42e8a301950ad700e5f0efecab74050ddcad624ec65535dd68",
+            "dependencies_count": 194
+          },
+          "tests.test_zero_rule_l1": {
+            "status": "miss",
+            "key": "e9f8d24d0b467a4bcbe947400300e9a2ae3b4856a70fb0c738742fed14e5519d",
+            "dependencies_digest": "e9f8d24d0b467a4bcbe947400300e9a2ae3b4856a70fb0c738742fed14e5519d",
+            "dependencies_count": 165
+          },
+          "tests.test_zero_rule_l2": {
+            "status": "miss",
+            "key": "2d3fff240fb945e1f18dcd2dc2ce72f5a9ff615e33eae12810d0a41aef726369",
+            "dependencies_digest": "2d3fff240fb945e1f18dcd2dc2ce72f5a9ff615e33eae12810d0a41aef726369",
+            "dependencies_count": 171
+          },
+          "tests.test_zero_rule_experiment": {
+            "status": "miss",
+            "key": "a54ca3f1fc80d2c46edaf10966d2b803dd5710c81fc8572053a359c603e17d63",
+            "dependencies_digest": "a54ca3f1fc80d2c46edaf10966d2b803dd5710c81fc8572053a359c603e17d63",
+            "dependencies_count": 983
+          },
+          "tests.test_zero_rule_stress": {
+            "status": "miss",
+            "key": "b54e35974b1d5eac4d9dbec118f6905c27b17623274c0714f513ecd367b0c1b9",
+            "dependencies_digest": "b54e35974b1d5eac4d9dbec118f6905c27b17623274c0714f513ecd367b0c1b9",
+            "dependencies_count": 983
+          },
+          "tests.test_zero_rule_topology": {
+            "status": "miss",
+            "key": "f4065589377b336ee5fe6b2b79f4b547d4a775096710370ca811e904d40c2ed7",
+            "dependencies_digest": "f4065589377b336ee5fe6b2b79f4b547d4a775096710370ca811e904d40c2ed7",
+            "dependencies_count": 983
+          },
+          "tests.test_zero_rule_round4": {
+            "status": "miss",
+            "key": "6b9340eecb4efec07b9a3fc2127dec0ee0b834a3dd2823cccdfbeebe676a3256",
+            "dependencies_digest": "6b9340eecb4efec07b9a3fc2127dec0ee0b834a3dd2823cccdfbeebe676a3256",
+            "dependencies_count": 983
+          },
+          "tests.test_zero_rule_round5": {
+            "status": "miss",
+            "key": "0d72a94d0329363fa35509c4402507d608a886089689f0d036ec9bcd34bca993",
+            "dependencies_digest": "0d72a94d0329363fa35509c4402507d608a886089689f0d036ec9bcd34bca993",
+            "dependencies_count": 983
+          },
+          "tests.test_zero_rule_round6": {
+            "status": "miss",
+            "key": "6cfa79029793168cce7195a2f3bf8038668ea91dc4d41a64573f48a120eee8c0",
+            "dependencies_digest": "6cfa79029793168cce7195a2f3bf8038668ea91dc4d41a64573f48a120eee8c0",
+            "dependencies_count": 983
+          },
+          "tests.test_zero_rule_round7": {
+            "status": "miss",
+            "key": "0731d5a138367de12fe8fb886d345c31e4de49f1bf2aa6f82960f029b24bfefc",
+            "dependencies_digest": "0731d5a138367de12fe8fb886d345c31e4de49f1bf2aa6f82960f029b24bfefc",
+            "dependencies_count": 983
+          },
+          "tests.test_zero_rule_round8": {
+            "status": "miss",
+            "key": "db352539f32619566964e6b4394ebdd2cf62fb8c25520cddf8b6bcb688b0676d",
+            "dependencies_digest": "db352539f32619566964e6b4394ebdd2cf62fb8c25520cddf8b6bcb688b0676d",
+            "dependencies_count": 983
+          },
+          "tests.test_zero_rule_round9": {
+            "status": "miss",
+            "key": "1160cf62823a5b08be5dd6a4a8f8807c80b5ac7f1bbd4c6dd082c11a5fef9367",
+            "dependencies_digest": "1160cf62823a5b08be5dd6a4a8f8807c80b5ac7f1bbd4c6dd082c11a5fef9367",
+            "dependencies_count": 983
+          },
+          "tests.test_zero_rule_round10": {
+            "status": "miss",
+            "key": "8ba233160c6ed044cd675701258c87dcab7c88441680fd3369a7ed6c6602087f",
+            "dependencies_digest": "8ba233160c6ed044cd675701258c87dcab7c88441680fd3369a7ed6c6602087f",
+            "dependencies_count": 983
+          },
+          "tests.test_zero_rule_round11": {
+            "status": "miss",
+            "key": "27b1bc62986ae76b977bba6ad73a306dd0d0c33a35ebb8aba00162d13d442ad6",
+            "dependencies_digest": "27b1bc62986ae76b977bba6ad73a306dd0d0c33a35ebb8aba00162d13d442ad6",
+            "dependencies_count": 983
+          },
+          "tests.test_zero_rule_round12": {
+            "status": "miss",
+            "key": "930c60003c7842ee997e354ada0b57acfd8806fb5832b3eb131135dae2958981",
+            "dependencies_digest": "930c60003c7842ee997e354ada0b57acfd8806fb5832b3eb131135dae2958981",
+            "dependencies_count": 983
+          },
+          "tests.test_zero_rule_round13": {
+            "status": "miss",
+            "key": "c3cd134fbe555ee3715d16fefc8b64116a76b165850e29c365fb6098973a0027",
+            "dependencies_digest": "c3cd134fbe555ee3715d16fefc8b64116a76b165850e29c365fb6098973a0027",
+            "dependencies_count": 983
+          },
+          "tests.test_bench_viewer_geometry": {
+            "status": "miss",
+            "key": "2b91bdac691e6c4f5390abfc298f8bff716ab878c9605d31e36710dcd165fb1e",
+            "dependencies_digest": "2b91bdac691e6c4f5390abfc298f8bff716ab878c9605d31e36710dcd165fb1e",
+            "dependencies_count": 183
+          },
+          "tests.test_zero_rule_round14": {
+            "status": "miss",
+            "key": "afce26dddd90b0906bf511dc376755da4997eeabf3d40dbb090b5e810d632925",
+            "dependencies_digest": "afce26dddd90b0906bf511dc376755da4997eeabf3d40dbb090b5e810d632925",
+            "dependencies_count": 983
+          },
+          "tests.test_geometry_codec": {
+            "status": "miss",
+            "key": "24a074e44fc37c2e4e1499bdaa49166fda379ee51bbebad099de32c3eec61181",
+            "dependencies_digest": "24a074e44fc37c2e4e1499bdaa49166fda379ee51bbebad099de32c3eec61181",
+            "dependencies_count": 238
+          },
+          "tests.test_render_dependency": {
+            "status": "miss",
+            "key": "1d5b8c374701480856221f45e2a912f28fec10a682aab4dd7682ccf138201761",
+            "dependencies_digest": "1d5b8c374701480856221f45e2a912f28fec10a682aab4dd7682ccf138201761",
+            "dependencies_count": 167
+          },
+          "tests.test_zero_rule_round15": {
+            "status": "miss",
+            "key": "c70749f27d43f132d5ab9d129fa0b669d06857c461db1b2e6fc84487e5a8b9d5",
+            "dependencies_digest": "c70749f27d43f132d5ab9d129fa0b669d06857c461db1b2e6fc84487e5a8b9d5",
+            "dependencies_count": 983
+          },
+          "tests.test_render_trace": {
+            "status": "miss",
+            "key": "0bab2e9c34a648cb6a3d9d3365e8701d68d5e1dcd1f7dea29221120263e496fc",
+            "dependencies_digest": "0bab2e9c34a648cb6a3d9d3365e8701d68d5e1dcd1f7dea29221120263e496fc",
+            "dependencies_count": 555
+          },
+          "tests.test_zero_rule_round16": {
+            "status": "miss",
+            "key": "875ce57ec58a8887fc39aa922dd13a6231692a7b20dd0aa0fd73d9536103ed75",
+            "dependencies_digest": "875ce57ec58a8887fc39aa922dd13a6231692a7b20dd0aa0fd73d9536103ed75",
+            "dependencies_count": 983
+          },
+          "tests.test_render_scope_probe": {
+            "status": "miss",
+            "key": "a2f31792697b02992b4b1b0fa53653e09391cadd61bcf38ad22790cc931fc34d",
+            "dependencies_digest": "a2f31792697b02992b4b1b0fa53653e09391cadd61bcf38ad22790cc931fc34d",
+            "dependencies_count": 166
+          },
+          "tests.test_zero_rule_round17": {
+            "status": "miss",
+            "key": "0c7c186fe972a52631fb1e585f6301740f2759f22c93ad59eaaebbdb7b77661c",
+            "dependencies_digest": "0c7c186fe972a52631fb1e585f6301740f2759f22c93ad59eaaebbdb7b77661c",
+            "dependencies_count": 983
+          },
+          "tests.test_overlay_plan": {
+            "status": "miss",
+            "key": "db5ce1a74d1f2da733781b8abfd022d224e03b3e9fe69389d3fed10fb176fbde",
+            "dependencies_digest": "db5ce1a74d1f2da733781b8abfd022d224e03b3e9fe69389d3fed10fb176fbde",
+            "dependencies_count": 165
+          },
+          "tests.test_zero_rule_round18": {
+            "status": "miss",
+            "key": "5656a173c9cf42ee52f54257db095ce85101aefefed36082b1f503267270b28f",
+            "dependencies_digest": "5656a173c9cf42ee52f54257db095ce85101aefefed36082b1f503267270b28f",
+            "dependencies_count": 983
+          },
+          "tests.test_method_selection": {
+            "status": "miss",
+            "key": "7449150df5323fa236154accdaa2b2758c618994b7f1dbfa38ed6ff7c59f79b3",
+            "dependencies_digest": "7449150df5323fa236154accdaa2b2758c618994b7f1dbfa38ed6ff7c59f79b3",
+            "dependencies_count": 984
+          },
+          "tests.test_zero_rule_round19": {
+            "status": "miss",
+            "key": "e33a1b952b496d6a4c60160e20a7cb0dd76907349b9ace12d5ef5e0402e73f79",
+            "dependencies_digest": "e33a1b952b496d6a4c60160e20a7cb0dd76907349b9ace12d5ef5e0402e73f79",
+            "dependencies_count": 983
+          },
+          "tests.test_loop_probe": {
+            "status": "miss",
+            "key": "c361d05ff7ced5f25230067381de9c2b2df367df541907fbaa84a8d0b2742b9a",
+            "dependencies_digest": "c361d05ff7ced5f25230067381de9c2b2df367df541907fbaa84a8d0b2742b9a",
+            "dependencies_count": 165
+          },
+          "tests.test_zero_rule_round20": {
+            "status": "miss",
+            "key": "a6686d8a48574d618e8b6da0ed23bc91c56860a186c8ba8075bbe7da0576e26a",
+            "dependencies_digest": "a6686d8a48574d618e8b6da0ed23bc91c56860a186c8ba8075bbe7da0576e26a",
+            "dependencies_count": 983
+          },
+          "tests.test_judgment_cards": {
+            "status": "miss",
+            "key": "7ac5383549b7a55a1174bb6640b23eb54464f0cafbeec09fe0d67e34ddb8e8ae",
+            "dependencies_digest": "7ac5383549b7a55a1174bb6640b23eb54464f0cafbeec09fe0d67e34ddb8e8ae",
+            "dependencies_count": 984
+          },
+          "tests.test_zero_rule_round21": {
+            "status": "miss",
+            "key": "82361de9e142ca510a97dc276bd0e3b7bedccc130063fcbf223af5ba0be70f92",
+            "dependencies_digest": "82361de9e142ca510a97dc276bd0e3b7bedccc130063fcbf223af5ba0be70f92",
+            "dependencies_count": 983
+          },
+          "tests.test_theme": {
+            "status": "miss",
+            "key": "c384df006a86cdcf508d9dff45a3d0be8993a22cff502a1d6f26d6c871c5e2ae",
+            "dependencies_digest": "c384df006a86cdcf508d9dff45a3d0be8993a22cff502a1d6f26d6c871c5e2ae",
+            "dependencies_count": 203
+          },
+          "tests.test_theme_preview": {
+            "status": "miss",
+            "key": "3897da5f43193cd9549e2a7ae1e03e07538e8afc1fcc6117e0d892799bef0bd3",
+            "dependencies_digest": "3897da5f43193cd9549e2a7ae1e03e07538e8afc1fcc6117e0d892799bef0bd3",
+            "dependencies_count": 247
+          },
+          "tests.test_preferences": {
+            "status": "miss",
+            "key": "0d28b168d35c3364ce55ea362e4392670d581cdfabfe67264096b27f5d7000e8",
+            "dependencies_digest": "0d28b168d35c3364ce55ea362e4392670d581cdfabfe67264096b27f5d7000e8",
+            "dependencies_count": 165
+          },
+          "tests.test_render_plan": {
+            "status": "miss",
+            "key": "506393c20cca5c9f288949ecaad21e09b27ae77365b04081f20969beb46291ca",
+            "dependencies_digest": "506393c20cca5c9f288949ecaad21e09b27ae77365b04081f20969beb46291ca",
+            "dependencies_count": 984
+          },
+          "tests.test_moves": {
+            "status": "miss",
+            "key": "fb06fd8f675b188fc5836e6f4ede1589e7414e4c5f53f191282c6542b06d4f16",
+            "dependencies_digest": "fb06fd8f675b188fc5836e6f4ede1589e7414e4c5f53f191282c6542b06d4f16",
+            "dependencies_count": 165
+          },
+          "tests.test_expect_contract": {
+            "status": "miss",
+            "key": "8130e9a373865fb8efb38cb807eae4e374be0b17ca40e5b543eaf6265697c3ac",
+            "dependencies_digest": "8130e9a373865fb8efb38cb807eae4e374be0b17ca40e5b543eaf6265697c3ac",
+            "dependencies_count": 552
+          },
+          "tests.test_viewer_toolbar": {
+            "status": "miss",
+            "key": "a85a0fba123635fd8aa55a82471da7d4182d17bd018de70990381d93b3f1f48b",
+            "dependencies_digest": "a85a0fba123635fd8aa55a82471da7d4182d17bd018de70990381d93b3f1f48b",
+            "dependencies_count": 174
+          },
+          "tests.test_key_hud": {
+            "status": "miss",
+            "key": "fde8265409da96944a2669ea35d27781ceee3d41e936d22b468656f5251283db",
+            "dependencies_digest": "fde8265409da96944a2669ea35d27781ceee3d41e936d22b468656f5251283db",
+            "dependencies_count": 165
+          },
+          "tests.test_practice_workbench_contract": {
+            "status": "miss",
+            "key": "0e713017d321b33297ab390d7811d65ae4ba30c924e642814c11027145f7a3a9",
+            "dependencies_digest": "0e713017d321b33297ab390d7811d65ae4ba30c924e642814c11027145f7a3a9",
+            "dependencies_count": 165
+          },
+          "tests.test_viewer_split": {
+            "status": "miss",
+            "key": "0d1ada93b25abe2f30e7da07389f3282c8fc2217d558fec778e9085737036f08",
+            "dependencies_digest": "0d1ada93b25abe2f30e7da07389f3282c8fc2217d558fec778e9085737036f08",
+            "dependencies_count": 194
+          },
+          "tests.test_layout_preflight": {
+            "status": "miss",
+            "key": "0025ee853837629ced7de3390fe1bc4d2c70b0613d9457a2d7b070620dbe0f77",
+            "dependencies_digest": "0025ee853837629ced7de3390fe1bc4d2c70b0613d9457a2d7b070620dbe0f77",
+            "dependencies_count": 983
+          },
+          "tests.test_lesson_chunks": {
+            "status": "miss",
+            "key": "15e08229d9d7ece5cf510db71b9ccd11f59cf009bd2fa9dee38a5b97f1b2ab75",
+            "dependencies_digest": "15e08229d9d7ece5cf510db71b9ccd11f59cf009bd2fa9dee38a5b97f1b2ab75",
+            "dependencies_count": 659
+          },
+          "tests.test_practice_lab": {
+            "status": "miss",
+            "key": "2e94a1fcae44576825a6821f2a9becb017b7b84a9bc1f63659c201d01708af8b",
+            "dependencies_digest": "2e94a1fcae44576825a6821f2a9becb017b7b84a9bc1f63659c201d01708af8b",
+            "dependencies_count": 208
+          },
+          "tests.test_command_docs_layers": {
+            "status": "miss",
+            "key": "d79d3dd28706b1f5e53417383425fee46367bcedecb0054953d232c51092d1fe",
+            "dependencies_digest": "d79d3dd28706b1f5e53417383425fee46367bcedecb0054953d232c51092d1fe",
+            "dependencies_count": 1027
+          },
+          "tests.test_share_batch": {
+            "status": "miss",
+            "key": "bf1f4cc8a88f77729b8f36a04fc52efc85426867aa0cd405dafb13d15dde14e4",
+            "dependencies_digest": "bf1f4cc8a88f77729b8f36a04fc52efc85426867aa0cd405dafb13d15dde14e4",
+            "dependencies_count": 203
+          },
+          "tests.test_composition_shadow": {
+            "status": "miss",
+            "key": "9ef5620cf52e36a468a1630ab6b6e2ac2fe28644ff1f1739ac8f0e93c7162318",
+            "dependencies_digest": "9ef5620cf52e36a468a1630ab6b6e2ac2fe28644ff1f1739ac8f0e93c7162318",
+            "dependencies_count": 195
+          },
+          "tests.test_material_lab": {
+            "status": "miss",
+            "key": "dad476fd8c8c6aeef8b976d9001d9a3b798e9c063d72b4842f3e4d5e8c07a7bd",
+            "dependencies_digest": "dad476fd8c8c6aeef8b976d9001d9a3b798e9c063d72b4842f3e4d5e8c07a7bd",
+            "dependencies_count": 213
+          },
+          "tests.test_semantic_inset_shadow": {
+            "status": "miss",
+            "key": "716ba1de0819bbb0c61f2f349f6877203806a3a68a6660a731f4847bb5b44cfd",
+            "dependencies_digest": "716ba1de0819bbb0c61f2f349f6877203806a3a68a6660a731f4847bb5b44cfd",
+            "dependencies_count": 247
+          },
+          "tests.test_semantic_inset_counterfactual": {
+            "status": "miss",
+            "key": "cf47a3713b2d4df16164c86f16d12a1e2d83129ed6c6bb3c7e99863f9bd9064a",
+            "dependencies_digest": "cf47a3713b2d4df16164c86f16d12a1e2d83129ed6c6bb3c7e99863f9bd9064a",
+            "dependencies_count": 596
+          },
+          "tests.test_semantic_inset_clip_ab": {
+            "status": "miss",
+            "key": "6f1f68e623b1d69e588e53e1635d9d75186be540a09a1e7c21082d90be08a59e",
+            "dependencies_digest": "6f1f68e623b1d69e588e53e1635d9d75186be540a09a1e7c21082d90be08a59e",
+            "dependencies_count": 1027
+          },
+          "tests.test_detail_inset": {
+            "status": "miss",
+            "key": "4308e4ab89d8a0f312428c2c5f875ba7f0acefebf3d2af6f5820f6b31eb86543",
+            "dependencies_digest": "4308e4ab89d8a0f312428c2c5f875ba7f0acefebf3d2af6f5820f6b31eb86543",
+            "dependencies_count": 1027
+          },
+          "tests.test_inset_course_preview": {
+            "status": "miss",
+            "key": "626167010f2694e70734c4c4312aaca8bb19a0519928a83169cde89f8185a376",
+            "dependencies_digest": "626167010f2694e70734c4c4312aaca8bb19a0519928a83169cde89f8185a376",
+            "dependencies_count": 1027
+          },
+          "tests.test_errors": {
+            "status": "miss",
+            "key": "20ed135dae2833347ec74d0a46e377f8940b7840ab869b2309dc22c25b34ffdb",
+            "dependencies_digest": "20ed135dae2833347ec74d0a46e377f8940b7840ab869b2309dc22c25b34ffdb",
+            "dependencies_count": 659
+          },
+          "tests.test_studio_cli": {
+            "status": "miss",
+            "key": "6e16c74377551653cb4d1105fdb193ab8343821c71efbda716df63e5043c5701",
+            "dependencies_digest": "6e16c74377551653cb4d1105fdb193ab8343821c71efbda716df63e5043c5701",
+            "dependencies_count": 552
+          },
+          "tests.test_studio_timing": {
+            "status": "miss",
+            "key": "f8f014b367e1c2a460d0789c44c498fbe50304c6fc634509a4d735caece09b03",
+            "dependencies_digest": "f8f014b367e1c2a460d0789c44c498fbe50304c6fc634509a4d735caece09b03",
+            "dependencies_count": 165
+          },
+          "tests.test_teaching_numbers": {
+            "status": "miss",
+            "key": "b96c961217b1077f70c4e2508e2d87b9e420ee324d43892699a5786ece5edc52",
+            "dependencies_digest": "b96c961217b1077f70c4e2508e2d87b9e420ee324d43892699a5786ece5edc52",
+            "dependencies_count": 194
+          },
+          "tests.test_view_layout": {
+            "status": "miss",
+            "key": "931378fcf258e9f8e963ab42cd483c1378d29fad769517c554d26f0856943ccc",
+            "dependencies_digest": "931378fcf258e9f8e963ab42cd483c1378d29fad769517c554d26f0856943ccc",
+            "dependencies_count": 165
+          },
+          "tests.test_screen_dedupe": {
+            "status": "miss",
+            "key": "74ea52c8c6b54f2d46c8dacce867d2160ea13eadc09772bbbb405c847db4aa8a",
+            "dependencies_digest": "74ea52c8c6b54f2d46c8dacce867d2160ea13eadc09772bbbb405c847db4aa8a",
+            "dependencies_count": 165
+          },
+          "tests.test_anny_reference_contract": {
+            "status": "miss",
+            "key": "ec85eea6751ce6834217ee3fcaae62bab8bb6952c202d7d7b545606410613078",
+            "dependencies_digest": "ec85eea6751ce6834217ee3fcaae62bab8bb6952c202d7d7b545606410613078",
+            "dependencies_count": 272
+          },
+          "tests.test_assembly_contract": {
+            "status": "miss",
+            "key": "34b3ef7d7b671e5eb53accafd1c3bfe15b53a90dbcc1f99200b9af7dc080a831",
+            "dependencies_digest": "34b3ef7d7b671e5eb53accafd1c3bfe15b53a90dbcc1f99200b9af7dc080a831",
+            "dependencies_count": 165
+          },
+          "tests.test_audit_code_dup": {
+            "status": "miss",
+            "key": "a73b2722419c81dd8e0818832f07ef8425c9fd08d6e891d6c1ded0bef4655afa",
+            "dependencies_digest": "a73b2722419c81dd8e0818832f07ef8425c9fd08d6e891d6c1ded0bef4655afa",
+            "dependencies_count": 709
+          },
+          "tests.test_body_sdf_boundary": {
+            "status": "miss",
+            "key": "f0cf6a16e6c087aedd6a48e5316914ba2e9617c8b3689a082b173c7fca4411ee",
+            "dependencies_digest": "f0cf6a16e6c087aedd6a48e5316914ba2e9617c8b3689a082b173c7fca4411ee",
+            "dependencies_count": 1144
+          },
+          "tests.test_capability_syntax": {
+            "status": "miss",
+            "key": "ac47fb860cba441c6ceaa2f0a87f130a5380088bc60e5f853340afa3f3825a0d",
+            "dependencies_digest": "ac47fb860cba441c6ceaa2f0a87f130a5380088bc60e5f853340afa3f3825a0d",
+            "dependencies_count": 703
+          },
+          "tests.test_checker_stride": {
+            "status": "miss",
+            "key": "d76f1cf0ea338e4564448cfc69e676999cfb569302fd7dec25fa633f6f3255ba",
+            "dependencies_digest": "d76f1cf0ea338e4564448cfc69e676999cfb569302fd7dec25fa633f6f3255ba",
+            "dependencies_count": 166
+          },
+          "tests.test_chunk_playback_sync": {
+            "status": "miss",
+            "key": "bec65e64242bbfec3c582b0a3cc2a0380e406daeaeb5c2f70136149c970c3434",
+            "dependencies_digest": "bec65e64242bbfec3c582b0a3cc2a0380e406daeaeb5c2f70136149c970c3434",
+            "dependencies_count": 209
+          },
+          "tests.test_cloth_shape_metrics": {
+            "status": "miss",
+            "key": "270974044d779763c03dbcc669401ca2254a07a46b3146620873c84d31152c0a",
+            "dependencies_digest": "270974044d779763c03dbcc669401ca2254a07a46b3146620873c84d31152c0a",
+            "dependencies_count": 213
+          },
+          "tests.test_command_catalog_drift": {
+            "status": "miss",
+            "key": "2a8951483c73a05ac7c54ab247b7b8d92528dbe3b6526a44f9a21306d42ad2f4",
+            "dependencies_digest": "2a8951483c73a05ac7c54ab247b7b8d92528dbe3b6526a44f9a21306d42ad2f4",
+            "dependencies_count": 1027
+          },
+          "tests.test_command_quickref": {
+            "status": "miss",
+            "key": "75f672f5c554cfe6476a3effd9b610fbdb9b23809095d780aa63780e572a71bc",
+            "dependencies_digest": "75f672f5c554cfe6476a3effd9b610fbdb9b23809095d780aa63780e572a71bc",
+            "dependencies_count": 1027
+          },
+          "tests.test_course_check": {
+            "status": "miss",
+            "key": "de2348938c8510e43c54e7b61c36d7b7953f5f39f70fad475070c1ec71b082e8",
+            "dependencies_digest": "de2348938c8510e43c54e7b61c36d7b7953f5f39f70fad475070c1ec71b082e8",
+            "dependencies_count": 1027
+          },
+          "tests.test_course_inputs": {
+            "status": "miss",
+            "key": "6d636df89be7f84f7b8653e2ce24b401199986e708d8d93a882aa52f31b2c1fb",
+            "dependencies_digest": "6d636df89be7f84f7b8653e2ce24b401199986e708d8d93a882aa52f31b2c1fb",
+            "dependencies_count": 1027
+          },
+          "tests.test_doc_contract": {
+            "status": "miss",
+            "key": "5b885676b7d96ec283eb0d4cabc2c89422177b0871d2b88972de2d9b65d7ef14",
+            "dependencies_digest": "5b885676b7d96ec283eb0d4cabc2c89422177b0871d2b88972de2d9b65d7ef14",
+            "dependencies_count": 1027
+          },
+          "tests.test_editor_hints": {
+            "status": "miss",
+            "key": "5f230a546958565c7bb364775f9ea9724c8c78ef738ba86ac175dbc78d1401e6",
+            "dependencies_digest": "5f230a546958565c7bb364775f9ea9724c8c78ef738ba86ac175dbc78d1401e6",
+            "dependencies_count": 165
+          },
+          "tests.test_fold_transport": {
+            "status": "miss",
+            "key": "811fcb255a0ca72651c83630e8440249b83a8398881f505fffc0bcb25cca5b59",
+            "dependencies_digest": "811fcb255a0ca72651c83630e8440249b83a8398881f505fffc0bcb25cca5b59",
+            "dependencies_count": 213
+          },
+          "tests.test_foot_last_lib": {
+            "status": "miss",
+            "key": "14b0d02442d5b2365aac882c64fbf9bd426a87e8daed2985d4e7be07ca5f95b7",
+            "dependencies_digest": "14b0d02442d5b2365aac882c64fbf9bd426a87e8daed2985d4e7be07ca5f95b7",
+            "dependencies_count": 166
+          },
+          "tests.test_furniture_route": {
+            "status": "miss",
+            "key": "166bf7ec0d23b67324afd70937ee2f931fee22a74caab99a40a5efb273b34816",
+            "dependencies_digest": "166bf7ec0d23b67324afd70937ee2f931fee22a74caab99a40a5efb273b34816",
+            "dependencies_count": 192
+          },
+          "tests.test_gate_perf": {
+            "status": "miss",
+            "key": "0e654cb876de276badaf982b1da2852185510dbb2627ef72c62eac8fca999130",
+            "dependencies_digest": "0e654cb876de276badaf982b1da2852185510dbb2627ef72c62eac8fca999130",
+            "dependencies_count": 1144
+          },
+          "tests.test_inset_provenance": {
+            "status": "miss",
+            "key": "25495c33ebad19578350f6f9a0a9b7e01a31c95f0ae10d6e2c98979238d61730",
+            "dependencies_digest": "25495c33ebad19578350f6f9a0a9b7e01a31c95f0ae10d6e2c98979238d61730",
+            "dependencies_count": 1027
+          },
+          "tests.test_linked_step": {
+            "status": "miss",
+            "key": "f25b5052463d13fab48b51d0869fbcbafe803112e908aea4a28f166715cd071c",
+            "dependencies_digest": "f25b5052463d13fab48b51d0869fbcbafe803112e908aea4a28f166715cd071c",
+            "dependencies_count": 165
+          },
+          "tests.test_material_color_ops": {
+            "status": "miss",
+            "key": "816410049800ba956b14b431537eb2eea8fbbb4ad2a75c95cd722063134a6a77",
+            "dependencies_digest": "816410049800ba956b14b431537eb2eea8fbbb4ad2a75c95cd722063134a6a77",
+            "dependencies_count": 165
+          },
+          "tests.test_modifier_hints": {
+            "status": "miss",
+            "key": "26675eb5d51dd51938531acd1d10bb06e17983924b5133b44542658aa7140da9",
+            "dependencies_digest": "26675eb5d51dd51938531acd1d10bb06e17983924b5133b44542658aa7140da9",
+            "dependencies_count": 165
+          },
+          "tests.test_new_course": {
+            "status": "miss",
+            "key": "3f3bee7eaf9e060d89dd4f10244874cd60046608445520f06a5b240b3d99732b",
+            "dependencies_digest": "3f3bee7eaf9e060d89dd4f10244874cd60046608445520f06a5b240b3d99732b",
+            "dependencies_count": 552
+          },
+          "tests.test_practice_verifier_runtime": {
+            "status": "miss",
+            "key": "9dc3686d94277990635d459bb8c90acaa120592684a46f4fb536b28238e863d0",
+            "dependencies_digest": "9dc3686d94277990635d459bb8c90acaa120592684a46f4fb536b28238e863d0",
+            "dependencies_count": 165
+          },
+          "tests.test_r8_convergence": {
+            "status": "miss",
+            "key": "e3bb5e7c0c47b5f68bc811812a3a6f1f55e9b11877073a9582c576886318dd35",
+            "dependencies_digest": "e3bb5e7c0c47b5f68bc811812a3a6f1f55e9b11877073a9582c576886318dd35",
+            "dependencies_count": 165
+          },
+          "tests.test_rad_view_feedback": {
+            "status": "miss",
+            "key": "56015fbb6f2a63aef9245d36d9ec7fe640296f722af945a4df28d5f9e0e1502e",
+            "dependencies_digest": "56015fbb6f2a63aef9245d36d9ec7fe640296f722af945a4df28d5f9e0e1502e",
+            "dependencies_count": 165
+          },
+          "tests.test_real_skirt_rig": {
+            "status": "miss",
+            "key": "9025cb98a9e445d448686f8e34d5c2633e060a338b73493e3eae6cbe6d27bf0d",
+            "dependencies_digest": "9025cb98a9e445d448686f8e34d5c2633e060a338b73493e3eae6cbe6d27bf0d",
+            "dependencies_count": 213
+          },
+          "tests.test_replay_receipt_sources": {
+            "status": "miss",
+            "key": "0b149010ffb8797aa2ceca9f03468fb211bd08835772e9152c16d40f46f59aa6",
+            "dependencies_digest": "0b149010ffb8797aa2ceca9f03468fb211bd08835772e9152c16d40f46f59aa6",
+            "dependencies_count": 213
+          },
+          "tests.test_sampling_certificate_counterfactual": {
+            "status": "miss",
+            "key": "e1bc1a32f7071bd70eea1bd2d94f4b829378074b5e2e1dcfbbba676352ed0611",
+            "dependencies_digest": "e1bc1a32f7071bd70eea1bd2d94f4b829378074b5e2e1dcfbbba676352ed0611",
+            "dependencies_count": 552
+          },
+          "tests.test_sampling_contract_study": {
+            "status": "miss",
+            "key": "dcd05dc4ae3593e396285575385daaf4024b6c4ad771712a3d337893be4ff500",
+            "dependencies_digest": "dcd05dc4ae3593e396285575385daaf4024b6c4ad771712a3d337893be4ff500",
+            "dependencies_count": 552
+          },
+          "tests.test_sampling_endpoint_audit": {
+            "status": "miss",
+            "key": "e33efc01056d23e3b28300d3da4d457403b244091baa49f7e95ca7c19f0c631f",
+            "dependencies_digest": "e33efc01056d23e3b28300d3da4d457403b244091baa49f7e95ca7c19f0c631f",
+            "dependencies_count": 552
+          },
+          "tests.test_sampling_provenance": {
+            "status": "miss",
+            "key": "09ccc942ed639bfc269d1b3943b017d38519ad31cff337b646df8b0de5846848",
+            "dependencies_digest": "09ccc942ed639bfc269d1b3943b017d38519ad31cff337b646df8b0de5846848",
+            "dependencies_count": 552
+          },
+          "tests.test_site_course_actions": {
+            "status": "miss",
+            "key": "7d64d743a3c1461023d87a6b5be7dad5d0607e4fc524183cd270f67b9e3e2236",
+            "dependencies_digest": "7d64d743a3c1461023d87a6b5be7dad5d0607e4fc524183cd270f67b9e3e2236",
+            "dependencies_count": 984
+          },
+          "tests.test_site_suite_discovery": {
+            "status": "miss",
+            "key": "32d7e744735b0e0f3e087e5d0363e5d307f1436ab747adb39cdd4f077afde7a4",
+            "dependencies_digest": "32d7e744735b0e0f3e087e5d0363e5d307f1436ab747adb39cdd4f077afde7a4",
+            "dependencies_count": 1148
+          },
+          "tests.test_skirt_rotation_fit": {
+            "status": "miss",
+            "key": "d14c621f18bda74e441810e630d1534402ca31083dde3a7c6028fcf3a97af7b3",
+            "dependencies_digest": "d14c621f18bda74e441810e630d1534402ca31083dde3a7c6028fcf3a97af7b3",
+            "dependencies_count": 213
+          },
+          "tests.test_waist_edit_geometry": {
+            "status": "miss",
+            "key": "0a9262a98619443b41253458e531af8f1a65c0f7a1c678d2ad758109784b5108",
+            "dependencies_digest": "0a9262a98619443b41253458e531af8f1a65c0f7a1c678d2ad758109784b5108",
+            "dependencies_count": 213
+          },
+          "tests.test_zero_rule_study_shared": {
+            "status": "miss",
+            "key": "61ec56f7f646f89fb595b33f4ae6e4eef17e21fb04bf5316860d632cf8cebc81",
+            "dependencies_digest": "61ec56f7f646f89fb595b33f4ae6e4eef17e21fb04bf5316860d632cf8cebc81",
+            "dependencies_count": 983
+          }
+        }
+      }
+    },
+    {
+      "label": "test_edits.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_edits.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "fc823d9f51d093a9f9a54d959bc498289efe75b7e3b997f4cd5187a285350cbd",
+        "dependencies_digest": "fc823d9f51d093a9f9a54d959bc498289efe75b7e3b997f4cd5187a285350cbd",
+        "dependencies_count": 165,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_topology_ops.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_topology_ops.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "38d61d8926174d27aec9202f2d45163135dd6ce1357eec612a45a6b7cff8becc",
+        "dependencies_digest": "38d61d8926174d27aec9202f2d45163135dd6ce1357eec612a45a6b7cff8becc",
+        "dependencies_count": 165,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_bridge.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_bridge.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "2488ca780951c0d5ee845c1f4a329d7d8225bf55ed72573e2fa7c3a6f7dbb4da",
+        "dependencies_digest": "2488ca780951c0d5ee845c1f4a329d7d8225bf55ed72573e2fa7c3a6f7dbb4da",
+        "dependencies_count": 165,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_form_quality.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_form_quality.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "f4e6ba1cd51784d7c51dd4ddaf2709d9eae19529e28569f25b3014585164596f",
+        "dependencies_digest": "f4e6ba1cd51784d7c51dd4ddaf2709d9eae19529e28569f25b3014585164596f",
+        "dependencies_count": 165,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_mug_mutations.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_mug_mutations.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "352388932cb9a07306569abca4cd4fe0e216c0c3245ce2157d23f4394dd33722",
+        "dependencies_digest": "352388932cb9a07306569abca4cd4fe0e216c0c3245ce2157d23f4394dd33722",
+        "dependencies_count": 172,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_primitives_stress.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_primitives_stress.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "fda34578a5bc6b88a926a21491f0571d87a85b3108fef08551e33ce123d2edd8",
+        "dependencies_digest": "fda34578a5bc6b88a926a21491f0571d87a85b3108fef08551e33ce123d2edd8",
+        "dependencies_count": 165,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_folding_stand.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_folding_stand.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "0bc98e4ca6f212820eb47fb6265de1d3e48c138d5cbbde934d388ac3326ff804",
+        "dependencies_digest": "0bc98e4ca6f212820eb47fb6265de1d3e48c138d5cbbde934d388ac3326ff804",
+        "dependencies_count": 170,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_dual_axis_lamp.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_dual_axis_lamp.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "33769325c706b8cda996a7a8e0606397701d2f0cdec14fb5f42951e9eed4b545",
+        "dependencies_digest": "33769325c706b8cda996a7a8e0606397701d2f0cdec14fb5f42951e9eed4b545",
+        "dependencies_count": 177,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_cable_tray.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_cable_tray.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "7a0bae17fa13b8c19891db6279fbf9dce34bb64697b01134fa1096b94ee6a37b",
+        "dependencies_digest": "7a0bae17fa13b8c19891db6279fbf9dce34bb64697b01134fa1096b94ee6a37b",
+        "dependencies_count": 176,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_paired_support.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_paired_support.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "aa5196bcedd22f548eddf2368a1bf07528d8440c80674c8767de4a14dc416275",
+        "dependencies_digest": "aa5196bcedd22f548eddf2368a1bf07528d8440c80674c8767de4a14dc416275",
+        "dependencies_count": 177,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_chair_mirror.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_chair_mirror.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "75d0545eb8b07eda0f616405543194091ccce07393aea51fdf4b8e5cc456475c",
+        "dependencies_digest": "75d0545eb8b07eda0f616405543194091ccce07393aea51fdf4b8e5cc456475c",
+        "dependencies_count": 555,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_shelf_array.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_shelf_array.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "69eddf9ed4296ff67deb85fe8aca83e02eaa59e4ee4445abf63a9e0257a588c4",
+        "dependencies_digest": "69eddf9ed4296ff67deb85fe8aca83e02eaa59e4ee4445abf63a9e0257a588c4",
+        "dependencies_count": 555,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_tshirt_d.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_tshirt_d.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "890895b13839aefde6044057ba7bb2251e4271d900e799c2187b97dcd0833df2",
+        "dependencies_digest": "890895b13839aefde6044057ba7bb2251e4271d900e799c2187b97dcd0833df2",
+        "dependencies_count": 241,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_desk_layout.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_desk_layout.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "8b3e399fcb7606d7a9d0df2a18fc4fec279870b50806962a6d774be93a4c4dec",
+        "dependencies_digest": "8b3e399fcb7606d7a9d0df2a18fc4fec279870b50806962a6d774be93a4c4dec",
+        "dependencies_count": 554,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_cup_attachment.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_cup_attachment.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "4c7400222bf3162c2a6f0f4076cdda624d9e244b42873be554fbeea4edd4b19b",
+        "dependencies_digest": "4c7400222bf3162c2a6f0f4076cdda624d9e244b42873be554fbeea4edd4b19b",
+        "dependencies_count": 554,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_lamp_assembly.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_lamp_assembly.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "f833e8fd7dcaed3557ddbd66c34343afa7a0ec9a7ae24167e8f69010b323474a",
+        "dependencies_digest": "f833e8fd7dcaed3557ddbd66c34343afa7a0ec9a7ae24167e8f69010b323474a",
+        "dependencies_count": 554,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_native_replay.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_native_replay.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "177a1b34f2f712d182c19d6263905cc2459ea1d5ea88efbdb9a042edbddb4d49",
+        "dependencies_digest": "177a1b34f2f712d182c19d6263905cc2459ea1d5ea88efbdb9a042edbddb4d49",
+        "dependencies_count": 552,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_bow_intent.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_bow_intent.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "fa984b7a3a940047b6c0da8725c6037233f6346e8e25c7ba4022d42d0183aaa8",
+        "dependencies_digest": "fa984b7a3a940047b6c0da8725c6037233f6346e8e25c7ba4022d42d0183aaa8",
+        "dependencies_count": 188,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_bow_variants.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_bow_variants.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "cd2c944f7b8f173680e1b4e83e44bb61b356fd6e002fce70fc8953e20fa1e38e",
+        "dependencies_digest": "cd2c944f7b8f173680e1b4e83e44bb61b356fd6e002fce70fc8953e20fa1e38e",
+        "dependencies_count": 553,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_bow_composite.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_bow_composite.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "01426405ebf1af7c6886e276c1c68d48d1732f3aba46358dbe23045564465960",
+        "dependencies_digest": "01426405ebf1af7c6886e276c1c68d48d1732f3aba46358dbe23045564465960",
+        "dependencies_count": 554,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_goblet_intent.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_goblet_intent.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "5cb6d6f23c22e7e25e8368ccabdafe8481a7f14922e9798d0489c775a71afed3",
+        "dependencies_digest": "5cb6d6f23c22e7e25e8368ccabdafe8481a7f14922e9798d0489c775a71afed3",
+        "dependencies_count": 211,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_capability_runtime.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_capability_runtime.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "85843d5d4110711834c9541203b9c079a41ad59bd8f0b482ecaf92bc4f4301b6",
+        "dependencies_digest": "85843d5d4110711834c9541203b9c079a41ad59bd8f0b482ecaf92bc4f4301b6",
+        "dependencies_count": 553,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_goblet_mutations.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_goblet_mutations.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "1238207ce091872808b833f3ae91a998cd7325d954b135b9962bbb4f776d3cac",
+        "dependencies_digest": "1238207ce091872808b833f3ae91a998cd7325d954b135b9962bbb4f776d3cac",
+        "dependencies_count": 211,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_goblet_variants.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_goblet_variants.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "6399c4156a61817fdf290c0c898366a044419109df19a1e4899f2f0a8b9f26d7",
+        "dependencies_digest": "6399c4156a61817fdf290c0c898366a044419109df19a1e4899f2f0a8b9f26d7",
+        "dependencies_count": 553,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_goblet_parametric.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_goblet_parametric.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "3faa5b0e3c90a0b6c40cc554b54b8a8294c13ea04f830d7f938654f02dd9e812",
+        "dependencies_digest": "3faa5b0e3c90a0b6c40cc554b54b8a8294c13ea04f830d7f938654f02dd9e812",
+        "dependencies_count": 194,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_goblet_intent_plan.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_goblet_intent_plan.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "0530f82d295ef1f3c864133c586087169cffe54affac4db88782e75e4b90a95c",
+        "dependencies_digest": "0530f82d295ef1f3c864133c586087169cffe54affac4db88782e75e4b90a95c",
+        "dependencies_count": 194,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_lathe_generalization.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_lathe_generalization.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "70273bf04e014c7971da338346682f14415db14a0648bd7b79ef9731d223ce7a",
+        "dependencies_digest": "70273bf04e014c7971da338346682f14415db14a0648bd7b79ef9731d223ce7a",
+        "dependencies_count": 207,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_feedback_stability.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_feedback_stability.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "31c01627d0a1744dd7381df8c2c70d2798ea010c66da1894a5fb6d088038d3f4",
+        "dependencies_digest": "31c01627d0a1744dd7381df8c2c70d2798ea010c66da1894a5fb6d088038d3f4",
+        "dependencies_count": 207,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_feedback_trust.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_feedback_trust.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "7daefe17a632fbbdf9c39e356afbc9a8df253ac562985dfe2f0d2944fe1edd10",
+        "dependencies_digest": "7daefe17a632fbbdf9c39e356afbc9a8df253ac562985dfe2f0d2944fe1edd10",
+        "dependencies_count": 207,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_cursor_pivot_exact.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_cursor_pivot_exact.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "f72caf5f97e16bedf3fc7d0795f40efeb4429e0bb446ff8366f577f84dc8fa11",
+        "dependencies_digest": "f72caf5f97e16bedf3fc7d0795f40efeb4429e0bb446ff8366f577f84dc8fa11",
+        "dependencies_count": 165,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_expressiveness_audit.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_expressiveness_audit.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "4f727daced9143d6e68caea3cfdccda089dbf3c07aad470a1e42cc92bb72c70e",
+        "dependencies_digest": "4f727daced9143d6e68caea3cfdccda089dbf3c07aad470a1e42cc92bb72c70e",
+        "dependencies_count": 207,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_assembly_runtime.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_assembly_runtime.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "b09b4ebac7fc423bfc3bbd8d45966b36ed83483b7b39c5bea34da6e5974c2303",
+        "dependencies_digest": "b09b4ebac7fc423bfc3bbd8d45966b36ed83483b7b39c5bea34da6e5974c2303",
+        "dependencies_count": 674,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_circle_vertices.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_circle_vertices.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "87baf0a01b7f3ea61202c384e5dd5a28654667b43e166f2868d5819e5d7e80c7",
+        "dependencies_digest": "87baf0a01b7f3ea61202c384e5dd5a28654667b43e166f2868d5819e5d7e80c7",
+        "dependencies_count": 165,
+        "stored": true
+      }
+    },
+    {
+      "label": "test_course.py",
+      "command": [
+        "/opt/python3.12/bin/python3",
+        "tests/test_course.py"
+      ],
+      "required": true,
+      "status": "pass",
+      "cache": {
+        "status": "miss",
+        "key": "979e58bcef209b8480066487fab2e91079607a1f5f45a3494e9b947b05b89568",
+        "dependencies_digest": "979e58bcef209b8480066487fab2e91079607a1f5f45a3494e9b947b05b89568",
+        "dependencies_count": 165,
+        "stored": true
+      }
+    }
+  ],
+  "result": "pass",
+  "environment": {
+    "python": "3.12.11",
+    "platform": "linux",
+    "blender": "/home/user/bin/blender"
+  },
+  "timestamp": "2026-12-23T04:13:02Z"
+}

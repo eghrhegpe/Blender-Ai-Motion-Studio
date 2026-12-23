@@ -58,3 +58,4 @@
 | [F2-ASSEMBLY-REPAIR.md](../F2-ASSEMBLY-REPAIR.md) | 当前事实源（2026-12-23） | F2 装配契约驱动资产修复：三路线量化对照、folding-stand 轴座、spiral/fan 几何修复、负控与语义台账核查 |
 | [SOCKBOOT-WEARABLE-SET.md](../SOCKBOOT-WEARABLE-SET.md) | 实验记录（2026-12-23） | D 路可穿戴套装：Anny 人体 + E5-D 过膝袜/靴筒(DQS) + B 短靴 + JK 裙，12 帧真实骨骼行走、9 张截图、逐帧三层精确穿模与踝接口 1171 对未清风险 |
 | [ROADMAP-R-EXPERIMENTS.md](../ROADMAP-R-EXPERIMENTS.md) | 实验记录（2026-12-23） | R 系列方向性收敛与外部能力替代：A/B/D 冻结、C 扩验收；R1–R4 真源码/许可证筛选（R4 MPFB 2.0.18 离线无头实跑 1.0 四边/137 骨/5.35 s，R1 待 EULA、R2 降级、R3 淘汰）；r-acceptance/v1 统一验收与 R0/R4 对照 |
+| [GATE-PERF.md](../GATE-PERF.md) | 当前事实源（2026-12-23） | 门禁性能优化：A 并行/ B 内容寻址缓存 / C Blender 启动评估、4-worker 冷门禁 9.13min 与热缓存 6s、未达目标与风险 |
