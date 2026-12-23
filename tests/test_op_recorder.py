@@ -108,6 +108,75 @@ class MapperTest(unittest.TestCase):
         self.assertEqual(rep["step_coverage"], 1.0)
 
 
+class TraceToLessonTest(unittest.TestCase):
+    """The converter is pure Python, so the closed-loop grammar can be tested here."""
+
+    def setUp(self):
+        import trace_to_lesson
+        self.t2l = trace_to_lesson
+
+    def _step(self, sid, **kw):
+        kw.setdefault("kwargs", {})
+        return {"id": sid, **kw}
+
+    def test_primitive_keeps_vertex_count(self):
+        row = self.t2l.step_to_cmd(self._step("mesh.primitive_cylinder_add", kwargs={"vertices": 32}))
+        self.assertEqual((row["cmd"], row["vertices"]), ("CYL", 32))
+
+    def test_inset_and_extrude_carry_numbers(self):
+        inset = self.t2l.step_to_cmd(self._step("mesh.inset", kwargs={"thickness": 0.25}))
+        self.assertEqual(inset["cmd"], "I 0.25")
+        ext = self.t2l.step_to_cmd(self._step("mesh.extrude_region_move",
+                                             kwargs={"TRANSFORM_OT_translate": {"value": [0.0, 0.0, -1.6]}}))
+        self.assertEqual(ext["cmd"], "E Z -1.6")
+
+    def test_unmappable_is_a_hard_error_not_a_drop(self):
+        with self.assertRaises(ValueError):
+            self.t2l.step_to_cmd(self._step("object.join"))
+
+    def test_redundant_mode_calls_are_dropped_with_state(self):
+        steps = [self._step("mesh.primitive_cylinder_add", kwargs={"vertices": 32}),
+                 self._step("object.mode_set", kwargs={"mode": "OBJECT"}),
+                 self._step("object.mode_set", kwargs={"mode": "EDIT"}),
+                 self._step("object.mode_set", kwargs={"mode": "OBJECT"}),
+                 self._step("object.mode_set", kwargs={"mode": "OBJECT"})]
+        body, dropped = self.t2l.strip_prep(steps)
+        kept, redundant = self.t2l.drop_redundant_modes(body)
+        self.assertEqual([r["cmd"] for _, r in kept], ["CYL", "TAB", "EXIT"])
+        self.assertEqual(redundant, 2)
+
+    def test_lesson_shape_is_replayable(self):
+        payload = {"steps": [self._step("object.select_all", kwargs={"action": "SELECT"}),
+                             self._step("object.delete"),
+                             self._step("mesh.primitive_cylinder_add", kwargs={"vertices": 32}),
+                             self._step("object.shade_smooth")]}
+        lesson = self.t2l.lesson_from_trace(payload)
+        chap = lesson["chapters"][0]
+        self.assertEqual(len(chap["steps"]), 2)
+        self.assertTrue(all(s["title"].strip() and s["cmd"] for s in chap["steps"]))
+        self.assertNotIn("_dropped", lesson)
+
+
+class ClosedLoopEvidenceTest(unittest.TestCase):
+    def test_recorded_session_becomes_a_matching_lesson(self):
+        loop = load()["closed_loop"]
+        self.assertEqual((loop["recorded_calls"], loop["lesson_steps"]), (12, 9))
+        self.assertEqual(loop["geometry"]["bbox_delta_m"], 0.0)
+        self.assertEqual(loop["geometry"]["recorded"], loop["geometry"]["replayed"])
+
+    def test_conversion_losses_are_named(self):
+        loop = load()["closed_loop"]
+        self.assertEqual(loop["dropped_prep_steps"] + loop["dropped_redundant_mode_calls"] +
+                         loop["lesson_steps"], loop["recorded_calls"],
+                         "every recorded call is either kept as a step or dropped for a named reason")
+        self.assertEqual(loop["synthesized_titles"], loop["lesson_steps"])
+
+    def test_negative_case_does_not_drop_silently(self):
+        neg = load()["closed_loop"]["negative_case"]
+        self.assertIn("object.join", neg["result"])
+        self.assertFalse(neg["silent_drop"])
+
+
 class DocTest(unittest.TestCase):
     def setUp(self):
         self.doc = DOC.read_text(encoding="utf-8")
@@ -127,7 +196,8 @@ class DocTest(unittest.TestCase):
         self.assertIn("1e-6 m", self.doc)
 
     def test_spike_stays_out_of_the_engine(self):
-        for name in ("recorder.py", "roundtrip.py", "freehand.py", "vocab_map.py"):
+        for name in ("recorder.py", "roundtrip.py", "freehand.py", "vocab_map.py",
+                     "body_session.py", "trace_to_lesson.py"):
             self.assertTrue((WB / name).is_file(), name)
         for name in ("recorder.py", "vocab_map.py"):
             src = (WB / name).read_text(encoding="utf-8")

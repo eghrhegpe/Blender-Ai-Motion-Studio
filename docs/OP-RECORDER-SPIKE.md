@@ -86,16 +86,24 @@
 所以插件的位置是**采集前端**，不是教程作者。`export.py` 里"68 个指令 → `bpy.ops`"的编译器仍是后端，
 录制器的输出应当反着喂回同一个契约，而不是另立一套。
 
-## 7. 下一步：把 trace 接进 native_replay 的契约
+## 7. 闭环：录制 → 课程 JSON → 引擎原生重放
 
-垂直切片的下一步不是做界面，是把 `vocab_map.report()` 的输出写成 `native_replay` 吃的 JSON 形态：
+上一版这里是"下一步"，现在跑通了（`workbench/op-recorder/trace_to_lesson.py` + `body_session.py`）：
 
-1. 用 `freehand.py` 那类真实会话产 trace；
-2. `vocab_map` 映射出 68 词表步骤，折叠静默编辑进 cmd 参数；
-3. 交给 `engine/native_replay.py` 重放，与同一会话直接重放的几何对拍；
-4. 判据沿用本文 §3 的容差口径（结构 + 1e-6 m）。
+| 环节 | 读数 |
+| --- | --- |
+| 录制会话 | 12 次调用（圆柱 → 进编辑 → 全选 → 内插 0.25 → 挤出 −1.6 → 取消全选 → 出编辑 → 平滑 → 细分 1 → 出编辑） |
+| 转成课程 | **9 步**（丢弃开头清场景 2 步 + 冗余模式切换 1 步） |
+| 引擎重放 | `native_replay` 产出 `model.blend` + 5 份证据 JSON |
+| 几何对拍 | **388 顶点 / 384 面 = 388 / 384，bbox 差 0.0 m** |
 
-只有这一步通了，"录制 → 课程"才算闭环；代价是装配类动作要么补进契约，要么在映射时显式报错，不能静默丢。
+转换过程中必须补的三件事，恰好都是 trace 里没有的信息：
+
+1. **环境准备 vs 教学内容。** 开头 `select_all + delete` 是"清场景"，课程本来就从空场景开始，删掉 2 步。
+2. **模式状态。** 引擎拒绝"不在编辑模式时 EXIT"；trace 里两次 `mode_set(OBJECT)` 有一次是空操作，必须靠重建模式状态才能删掉。
+3. **每步标题。** 9 步标题全部是占位符 `第 N 步：<cmd>`——这正是 §6 说的"录不出来的那一半"，全量课程里这一栏是 1847 条人写的句子。
+
+负例同样重要：拿含 `object.join` 的自由杯子会话去转，转换器**显式报错** `step object.join has no vocabulary command`，不静默丢步。丢一步的课程比转不出来的课程危险得多。
 
 ## 8. 风险
 
@@ -115,4 +123,10 @@
 /home/user/bin/blender -b --factory-startup -noaudio --python workbench/op-recorder/roundtrip.py -- --replay /tmp/mug.json --state
 # 纯 Python 复核覆盖率（不需要 Blender）
 python3 workbench/op-recorder/vocab_map.py /tmp/mug.json
+# 闭环：录制 → 课程 JSON → 引擎原生重放 → 几何对拍（输出目录必须不存在）
+/home/user/bin/blender -b --factory-startup -noaudio --python workbench/op-recorder/body_session.py -- record /tmp/body.json
+python3 workbench/op-recorder/trace_to_lesson.py /tmp/body.json /tmp/body-lesson.json   # 课程名须为 ASCII 字母数字连字符
+python3 engine/native_replay.py /tmp/body-lesson.json --out /tmp/replay-body.py
+/home/user/bin/blender -b --factory-startup -noaudio --python-exit-code 1 --python /tmp/replay-body.py -- --output /tmp/out-body
+/home/user/bin/blender -b --factory-startup -noaudio --python workbench/op-recorder/body_session.py -- compare /tmp/body.json /tmp/out-body/model.blend
 ```
