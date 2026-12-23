@@ -4,7 +4,7 @@
 
 结论：能。五个课程（desk / study-chair / shelf / dual-axis-lamp / cable-tray）以 `bpy.data.libraries.load`（Append 等价）原样导入，未改任何网格、未加任何 `IMPORT`/`PLACE` 命令、未动课程 DSL。8 项装配度量全部通过。
 
-![书房角四视角与度量](../media/evidence/furniture/study-corner.webp)
+![书房角四视角与度量](media/evidence/furniture/study-corner.webp)
 
 ## 1. 布局与度量
 
