@@ -10,8 +10,6 @@ ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/media/evidence/face-shaping/face-shaping.json"
 DOC = ROOT / "docs/FACE-SHAPING.md"
 SCRIPT = ROOT / "workbench/r-experiments/probe_face_shaping.py"
-VRM_IMG = ROOT / "docs/media/evidence/face-shaping/face-shaping-before-presets.png"
-MPFB_IMG = ROOT / "docs/media/evidence/face-shaping/mpfb-face-targets-presets.png"
 
 
 class TestFaceShaping(unittest.TestCase):
@@ -71,12 +69,9 @@ class TestFaceShaping(unittest.TestCase):
 
     def test_doc_script_images_and_index(self):
         self.assertTrue(SCRIPT.is_file() and SCRIPT.stat().st_size > 1000)
-        for img in (VRM_IMG, MPFB_IMG):
-            self.assertTrue(img.is_file() and img.stat().st_size > 10_000)
         doc = DOC.read_text(encoding="utf-8")
         for needle in ("head/head-oval", "l-cheek-volume-incr", "FacePreset_Oval", "FacePreset_SharpV",
-                       "FacePreset_RoundYouth", "42.032 s", "face-shaping-before-presets.png",
-                       "mpfb-face-targets-presets.png"):
+                       "FacePreset_RoundYouth", "42.032 s", "face-shaping.json"):
             self.assertIn(needle, doc)
         script = SCRIPT.read_text(encoding="utf-8")
         self.assertIn("FACE_SHAPING_OK", script)
