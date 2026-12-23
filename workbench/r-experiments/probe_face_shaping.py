@@ -30,7 +30,6 @@ from pathlib import Path
 import bpy
 import numpy as np
 from mathutils import Vector, kdtree
-from PIL import Image, ImageDraw
 
 MPFB_ROOT = Path("/home/user/.config/blender/5.2/extensions/user_default/mpfb")
 MPFB_TARGETS = MPFB_ROOT / "data/targets"
@@ -148,6 +147,7 @@ def render_face_views(cam, outdir: Path, tag: str, target_z=1.45, ortho=0.36):
 
 
 def compose_face_sheet(cols, rows, out_path: Path, cell=360):
+    from PIL import Image, ImageDraw
     pad, lh = 10, 30
     sheet_w = len(cols) * cell + (len(cols) + 1) * pad
     sheet_h = pad + len(rows) * (cell + lh + pad)
@@ -474,6 +474,7 @@ def run_vrm_part(a, workdir: Path, evidence_dir: Path, t_start: float, timings: 
     }
 
     # render pixel deltas
+    from PIL import Image
     a0 = np.asarray(Image.open(base_paths["front"]).convert("RGB"), dtype=np.float32) / 255.0
     deltas = {}
     for pname in VRM_TARGETS_SPEC:

@@ -1,0 +1,276 @@
+{
+  "schema": "native-face-slider-audit/v1",
+  "source_sha256": "9fe4bf72a55993b4d9f81b913cd66637d14f885c72253e3f59b477d591ba115e",
+  "blender": "4.3.2",
+  "vertices": 2054,
+  "original_keys": 57,
+  "total_keys": 68,
+  "original_key_coordinates_unchanged": true,
+  "neutral_max_error_mm": 4.6566128730773926e-07,
+  "presets": {
+    "Oval": {
+      "clamped_parameters": {
+        "FaceJawWidth": [
+          -1.0,
+          0.0
+        ],
+        "FaceChinWidth": [
+          -0.65,
+          0.0
+        ],
+        "FaceTempleWidth": [
+          -0.12,
+          0.0
+        ]
+      },
+      "old_vs_intended_max_mm": 6.84414355564413,
+      "fixed_vs_intended_max_mm": 6.258576871794344e-05,
+      "old_jaw_mm": 123.3,
+      "fixed_jaw_mm": 111.31,
+      "old_eye": {
+        "left_eye_bbox_w_mm": 83.51,
+        "left_eye_bbox_h_mm": 49.48,
+        "right_eye_bbox_w_mm": 83.51,
+        "right_eye_bbox_h_mm": 49.48,
+        "inner_gap_mm": 21.02,
+        "eye_white_total_w_mm": 133.97,
+        "eye_white_total_h_mm": 33.95
+      },
+      "fixed_eye": {
+        "left_eye_bbox_w_mm": 83.51,
+        "left_eye_bbox_h_mm": 49.48,
+        "right_eye_bbox_w_mm": 83.51,
+        "right_eye_bbox_h_mm": 49.48,
+        "inner_gap_mm": 21.02,
+        "eye_white_total_w_mm": 133.97,
+        "eye_white_total_h_mm": 33.95
+      }
+    },
+    "SharpV": {
+      "clamped_parameters": {
+        "FaceJawWidth": [
+          -1.6,
+          0.0
+        ],
+        "FaceChinWidth": [
+          -1.2,
+          0.0
+        ],
+        "FaceTempleWidth": [
+          -0.15,
+          0.0
+        ]
+      },
+      "old_vs_intended_max_mm": 10.950634183437764,
+      "fixed_vs_intended_max_mm": 7.504499297969358e-05,
+      "old_jaw_mm": 119.95,
+      "fixed_jaw_mm": 100.75,
+      "old_eye": {
+        "left_eye_bbox_w_mm": 83.51,
+        "left_eye_bbox_h_mm": 49.48,
+        "right_eye_bbox_w_mm": 83.51,
+        "right_eye_bbox_h_mm": 49.48,
+        "inner_gap_mm": 21.02,
+        "eye_white_total_w_mm": 133.97,
+        "eye_white_total_h_mm": 33.95
+      },
+      "fixed_eye": {
+        "left_eye_bbox_w_mm": 83.51,
+        "left_eye_bbox_h_mm": 49.48,
+        "right_eye_bbox_w_mm": 83.51,
+        "right_eye_bbox_h_mm": 49.48,
+        "inner_gap_mm": 21.02,
+        "eye_white_total_w_mm": 133.97,
+        "eye_white_total_h_mm": 33.95
+      }
+    },
+    "RoundYouth": {
+      "clamped_parameters": {
+        "FaceHeight": [
+          -0.4,
+          0.0
+        ],
+        "FaceChinForward": [
+          -0.2,
+          0.0
+        ]
+      },
+      "old_vs_intended_max_mm": 4.191458098760535,
+      "fixed_vs_intended_max_mm": 7.170443160038532e-05,
+      "old_jaw_mm": 128.82,
+      "fixed_jaw_mm": 128.82,
+      "old_eye": {
+        "left_eye_bbox_w_mm": 83.51,
+        "left_eye_bbox_h_mm": 49.48,
+        "right_eye_bbox_w_mm": 83.51,
+        "right_eye_bbox_h_mm": 49.48,
+        "inner_gap_mm": 21.02,
+        "eye_white_total_w_mm": 133.97,
+        "eye_white_total_h_mm": 33.95
+      },
+      "fixed_eye": {
+        "left_eye_bbox_w_mm": 83.51,
+        "left_eye_bbox_h_mm": 49.48,
+        "right_eye_bbox_w_mm": 83.51,
+        "right_eye_bbox_h_mm": 49.48,
+        "inner_gap_mm": 21.02,
+        "eye_white_total_w_mm": 133.97,
+        "eye_white_total_h_mm": 33.95
+      }
+    },
+    "BigRound": {
+      "clamped_parameters": {
+        "EyeWidth": [
+          1.2,
+          1.0
+        ],
+        "EyeHeight": [
+          1.5,
+          1.0
+        ]
+      },
+      "old_vs_intended_max_mm": 1.3907098891972933,
+      "fixed_vs_intended_max_mm": 0.00014690369726364197,
+      "old_jaw_mm": 119.95,
+      "fixed_jaw_mm": 119.95,
+      "old_eye": {
+        "left_eye_bbox_w_mm": 91.87,
+        "left_eye_bbox_h_mm": 54.43,
+        "right_eye_bbox_w_mm": 91.87,
+        "right_eye_bbox_h_mm": 54.43,
+        "inner_gap_mm": 15.99,
+        "eye_white_total_w_mm": 140.24,
+        "eye_white_total_h_mm": 37.34
+      },
+      "fixed_eye": {
+        "left_eye_bbox_w_mm": 93.54,
+        "left_eye_bbox_h_mm": 56.9,
+        "right_eye_bbox_w_mm": 93.54,
+        "right_eye_bbox_h_mm": 56.9,
+        "inner_gap_mm": 14.74,
+        "eye_white_total_w_mm": 141.25,
+        "eye_white_total_h_mm": 39.04
+      }
+    },
+    "SharpCat": {
+      "clamped_parameters": {
+        "EyeHeight": [
+          -0.8,
+          0.0
+        ],
+        "EyeSpacing": [
+          -0.2,
+          0.0
+        ]
+      },
+      "old_vs_intended_max_mm": 2.2104815775253477,
+      "fixed_vs_intended_max_mm": 0.0001680608708514889,
+      "old_jaw_mm": 119.95,
+      "fixed_jaw_mm": 119.95,
+      "old_eye": {
+        "left_eye_bbox_w_mm": 89.36,
+        "left_eye_bbox_h_mm": 48.13,
+        "right_eye_bbox_w_mm": 89.36,
+        "right_eye_bbox_h_mm": 48.13,
+        "inner_gap_mm": 16.66,
+        "eye_white_total_w_mm": 137.52,
+        "eye_white_total_h_mm": 32.31
+      },
+      "fixed_eye": {
+        "left_eye_bbox_w_mm": 89.36,
+        "left_eye_bbox_h_mm": 44.45,
+        "right_eye_bbox_w_mm": 89.36,
+        "right_eye_bbox_h_mm": 44.45,
+        "inner_gap_mm": 15.86,
+        "eye_white_total_w_mm": 136.72,
+        "eye_white_total_h_mm": 29.59
+      }
+    },
+    "WideDroop": {
+      "clamped_parameters": {
+        "EyeWidth": [
+          -0.3,
+          0.0
+        ],
+        "EyeSpacing": [
+          1.2,
+          1.0
+        ],
+        "EyeTilt": [
+          -0.7,
+          0.0
+        ]
+      },
+      "old_vs_intended_max_mm": 6.567171082636596,
+      "fixed_vs_intended_max_mm": 0.0001618936006744102,
+      "old_jaw_mm": 119.95,
+      "fixed_jaw_mm": 119.95,
+      "old_eye": {
+        "left_eye_bbox_w_mm": 83.51,
+        "left_eye_bbox_h_mm": 51.96,
+        "right_eye_bbox_w_mm": 83.51,
+        "right_eye_bbox_h_mm": 51.96,
+        "inner_gap_mm": 25.02,
+        "eye_white_total_w_mm": 137.97,
+        "eye_white_total_h_mm": 35.64
+      },
+      "fixed_eye": {
+        "left_eye_bbox_w_mm": 81.01,
+        "left_eye_bbox_h_mm": 55.22,
+        "right_eye_bbox_w_mm": 81.01,
+        "right_eye_bbox_h_mm": 55.22,
+        "inner_gap_mm": 27.69,
+        "eye_white_total_w_mm": 137.25,
+        "eye_white_total_h_mm": 37.08
+      }
+    }
+  },
+  "combined_face_eye_expression_max_error_mm": {
+    "Oval/BigRound/Neutral": 0.000163481587077716,
+    "Oval/BigRound/Joy": 0.00023575464452574857,
+    "Oval/BigRound/Blink": 0.000163481587077716,
+    "Oval/SharpCat/Neutral": 0.0001743806403261858,
+    "Oval/SharpCat/Joy": 0.00021882223769141736,
+    "Oval/SharpCat/Blink": 0.0001743806403261858,
+    "Oval/WideDroop/Neutral": 0.0001644418715164745,
+    "Oval/WideDroop/Joy": 0.0002109076674401832,
+    "Oval/WideDroop/Blink": 0.0001644418715164745,
+    "SharpV/BigRound/Neutral": 0.0001831651525250504,
+    "SharpV/BigRound/Joy": 0.000213017640644631,
+    "SharpV/BigRound/Blink": 0.00017794177717600065,
+    "SharpV/SharpCat/Neutral": 0.00016861666055000316,
+    "SharpV/SharpCat/Joy": 0.00021882223769141736,
+    "SharpV/SharpCat/Blink": 0.00016861666055000316,
+    "SharpV/WideDroop/Neutral": 0.0001620489288223465,
+    "SharpV/WideDroop/Joy": 0.0002109076674401832,
+    "SharpV/WideDroop/Blink": 0.0001620489288223465,
+    "RoundYouth/BigRound/Neutral": 0.00018198664739706928,
+    "RoundYouth/BigRound/Joy": 0.00020927275368219913,
+    "RoundYouth/BigRound/Blink": 0.00018198664739706928,
+    "RoundYouth/SharpCat/Neutral": 0.00017180776206597367,
+    "RoundYouth/SharpCat/Joy": 0.00021882223769141736,
+    "RoundYouth/SharpCat/Blink": 0.00017180776206597367,
+    "RoundYouth/WideDroop/Neutral": 0.00018929203070570805,
+    "RoundYouth/WideDroop/Joy": 0.0002109076674401832,
+    "RoundYouth/WideDroop/Blink": 0.00018929203070570805
+  },
+  "reopened_max_error_mm": {
+    "BigRound": 0.00014690369726364197,
+    "SharpCat": 0.0001680608708514889,
+    "WideDroop": 0.0001618936006744102,
+    "Oval": 6.258576871794344e-05,
+    "SharpV": 7.504499297969358e-05,
+    "RoundYouth": 7.170443160038532e-05,
+    "Neutral": 4.6566128730773926e-07
+  },
+  "experimental_biground_blink_composition": {
+    "native_evaluated_max_diff_mm": 0.00019591395324323232,
+    "max_corrective_mm": 4.797797127476315,
+    "retained_in_blend": false
+  },
+  "limitations": [
+    "Pinned V06 rest test, not exact R2a output or animated performance.",
+    "Vertex equality proves commanded geometry, not eyelid contact or artistic quality.",
+    "No GLB/VRM runtime expression binding or signed-slider range portability verified."
+  ]
+}

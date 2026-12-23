@@ -77,6 +77,21 @@ class TestFaceSliders(unittest.TestCase):
             self.assertTrue(all(r["missing_original_expressions_sample"].values()))
         self.assertLess(data["timings_s"]["total_s"], 180.0)
 
+    def test_independent_native_audit(self):
+        report = json.loads((EVIDENCE.parent / "native-audit.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["schema"], "native-face-slider-audit/v1")
+        self.assertEqual(report["vertices"], 2054)
+        self.assertEqual(report["total_keys"], 68)
+        self.assertTrue(report["original_key_coordinates_unchanged"])
+        self.assertGreater(report["presets"]["SharpV"]["old_vs_intended_max_mm"], 10)
+        self.assertAlmostEqual(report["presets"]["SharpV"]["fixed_jaw_mm"], 100.75, places=2)
+        for preset in report["presets"].values():
+            self.assertLess(preset["fixed_vs_intended_max_mm"], .005)
+        self.assertEqual(len(report["combined_face_eye_expression_max_error_mm"]), 27)
+        self.assertLess(max(report["combined_face_eye_expression_max_error_mm"].values()), .005)
+        self.assertLess(max(report["reopened_max_error_mm"].values()), .005)
+        self.assertTrue((EVIDENCE.parent / "native-before-after.webp").is_file())
+
     def test_doc_script_images_and_index(self):
         self.assertTrue(SCRIPT.is_file() and SCRIPT.stat().st_size > 2000)
         for img in (IMG_FACE, IMG_EYE, IMG_EXPR):

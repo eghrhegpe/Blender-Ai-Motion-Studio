@@ -27,7 +27,6 @@ from pathlib import Path
 import bpy
 import numpy as np
 from mathutils import Vector, kdtree
-from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
@@ -90,15 +89,56 @@ def vertex_slots(me):
     return v2s
 
 
+def slider_bounds(name):
+    # Include every authored preset and a neutral/positive unit endpoint.
+    vals = [p.get(name, 0.0) for p in (*FACE_PRESETS.values(), *EYE_PRESETS.values())]
+    return min(0.0, *vals), max(1.0, *vals)
+
+
 def set_key_values(face, values):
-    for k in face.data.shape_keys.key_blocks:
+    keys = face.data.shape_keys.key_blocks
+    missing = set(values) - {k.name for k in keys if k.name != "Basis"}
+    if missing:
+        raise ValueError(f"Unknown shape key(s): {sorted(missing)}")
+    for k in keys:
         if k.name != "Basis":
-            k.value = float(values.get(k.name, 0.0))
+            requested = float(values.get(k.name, 0.0))
+            if not math.isfinite(requested):
+                raise ValueError(f"Non-finite shape key value: {k.name}")
+            k.value = requested
+            # Blender clamps assignments to the slider range. Never report a
+            # NumPy preset if the native scene received a different value.
+            if abs(k.value - requested) > 1e-6:
+                raise ValueError(f"{k.name}: requested {requested}, Blender retained {k.value}")
+
+
+def evaluated_world_verts(face):
+    bpy.context.view_layer.update()
+    evaluated = face.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh = evaluated.to_mesh()
+    try:
+        return np.array([tuple(evaluated.matrix_world @ v.co) for v in mesh.vertices], dtype=np.float64)
+    finally:
+        evaluated.to_mesh_clear()
+
+
+def check_native_preset(face, values, expected, tolerance_mm=0.005):
+    set_key_values(face, values)
+    actual = evaluated_world_verts(face)
+    if actual.shape != expected.shape:
+        raise ValueError(f"Evaluated vertex identity/count changed: {actual.shape} vs {expected.shape}")
+    error_mm = float(np.linalg.norm(actual - expected, axis=1).max() * 1000.0)
+    if not math.isfinite(error_mm) or error_mm > tolerance_mm:
+        raise ValueError(f"Native preset differs from intended geometry: {error_mm:.6f} mm")
+    return actual, error_mm
 
 
 def add_key(face, name, W_new):
     mwi = face.matrix_world.inverted()
+    if name in face.data.shape_keys.key_blocks:
+        raise ValueError(f"Shape key already exists: {name}")
     key = face.shape_key_add(name=name, from_mix=False)
+    key.slider_min, key.slider_max = slider_bounds(name)
     for vi in range(len(W_new)):
         key.data[vi].co = mwi @ Vector(W_new[vi].tolist())
     key.value = 0.0
@@ -275,7 +315,10 @@ def main():
     t_start = time.perf_counter(); timings = {}
     t0 = time.perf_counter(); bpy.ops.wm.open_mainfile(filepath=str(a.vrm)); timings["open_vrm_s"] = round(time.perf_counter() - t0, 3)
     face = bpy.data.objects["Face"]; me = face.data; mwi = face.matrix_world.inverted()
+    set_key_values(face, {})
     W0 = world_verts(face)
+    # This study uses a neutral rest mesh. Fail if pose/modifiers alter it.
+    _, neutral_error = check_native_preset(face, {}, W0)
     lm = F.face_landmarks(face)
     masks = F.build_face_masks(face, lm)
     eg = build_eye_groups(face, W0, lm)
@@ -326,6 +369,7 @@ def main():
             "chin_forward_m": pvals["FaceChinForward"] * abs(FACE_KEY_UNITS["FaceChinForward"][1]),
         }
         W_direct = F.apply_vrm_preset(W0, masks, params)
+        W_native, native_error = check_native_preset(face, pvals, W_combo)
         lin_diff = float(np.abs(W_combo - W_direct).max() * 1000.0)
         face_preset_W[pname] = W_combo
         d = np.linalg.norm(W_combo - W0, axis=1)
@@ -334,7 +378,8 @@ def main():
             "moved_vertices": int((d > 1e-7).sum()),
             "max_displacement_mm": round(float(d.max() * 1000.0), 2),
             "linear_vs_direct_preset_max_diff_mm": round(lin_diff, 6),
-            "metrics": F.face_metrics(W_combo, masks["skin_ids"], eye_z),
+            "native_evaluated_max_diff_mm": round(native_error, 6),
+            "metrics": F.face_metrics(W_native, masks["skin_ids"], eye_z),
         }
 
     # eye presets metrics
@@ -344,6 +389,7 @@ def main():
         We = W0.copy()
         for name, val in pvals.items():
             We += val * edel[name]
+        W_native, native_error = check_native_preset(face, pvals, We)
         d = np.linalg.norm(We - W0, axis=1)
         eye_preset_results[pname] = {
             "shape_key_values": pvals,
@@ -351,7 +397,8 @@ def main():
             "max_displacement_mm": round(float(d.max() * 1000.0), 2),
             "mouth_brow_max_displacement_mm": round(float(d[np.concatenate([eg["mouth_ids"], eg["brow_ids"]])].max() * 1000.0), 6),
             "far_skin_max_displacement_mm": round(float(d[far_skin_ids].max() * 1000.0), 6) if len(far_skin_ids) else 0.0,
-            "metrics": eye_metrics(We, eg),
+            "native_evaluated_max_diff_mm": round(native_error, 6),
+            "metrics": eye_metrics(W_native, eg),
         }
 
     # ---------- render setup
@@ -412,6 +459,10 @@ def main():
     # invariants measured before reopening scenes
     final_keys = [k.name for k in me.shape_keys.key_blocks]
     invariants = {
+        "neutral_evaluated_max_diff_mm": round(neutral_error, 6),
+        "native_slider_ranges": {name: [float(me.shape_keys.key_blocks[name].slider_min),
+                                         float(me.shape_keys.key_blocks[name].slider_max)]
+                                  for name in all_delta},
         "orig_shape_key_count_including_basis": len(orig_keys),
         "new_shape_key_count_including_basis": len(final_keys),
         "added_keys": list(FACE_KEY_UNITS) + list(EYE_KEY_UNITS),
