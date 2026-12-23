@@ -10,7 +10,7 @@ face morph targets, a skeleton and VRM metadata.
 
 Run:
     python3 tools/character_asset_inventory.py --out docs/media/evidence/character-assets/inventory.json
-    python3 tools/character_asset_inventory.py --root /home/user --root /data --max-depth 6
+    python3 tools/character_asset_inventory.py --root ~ --root /data --max-depth 6
 
 Pure Python: glTF/GLB/VRM is parsed from the container header, no Blender needed.
 `.blend` files are recorded by size/sha256 only (marked requires_blender) because
