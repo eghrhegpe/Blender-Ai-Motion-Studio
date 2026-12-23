@@ -51,3 +51,4 @@
 | [BODY-GT-E3-QUALITY.md](../BODY-GT-E3-QUALITY.md) | 实验记录（2026-12-23） | E3 质量验收：足部三目标（椭球 32 翻转 / 加五趾 54 / 独立模板 0，模板前掌仍窄 6.1mm）；E3.2 质量扩展（模板 p95 长宽比 5.94、翘曲 23.5°、Jacobian p95 1.62、自交 0）；截断环阶梯审计与探针压塌边；E3.3 膝 40/60/90、踝四向、组合姿态全部 0 翻转 0 自交 |
 | [BODY-FOOT-LAST-EXPERIMENT.md](../BODY-FOOT-LAST-EXPERIMENT.md) | 实验记录（2026-12-23） | B 路实验 D：Anny 真实脚→袜壳→可复用鞋楦（五趾合并包络、高跟 pitch）→短靴/低帮派生；3 体型×左右脚，非流形/退化/自交/三角相交/内点全 0 |
 | [SOCKBOOT-RELIABILITY.md](../SOCKBOOT-RELIABILITY.md) | 实验记录（2026-12-23） | C 路工程可靠性：Cursor Pivot 根因（几何正确、修 G 引导）、UV 2K 探针、Anny 权重 E0–E3 与三层精确穿模/动态步态/四类负控、门禁排序口径 |
+| [BODY-CHARACTER-EDIT-EXPERIMENT.md](../BODY-CHARACTER-EDIT-EXPERIMENT.md) | 实验记录（2026-12-23） | 成熟角色创建参考与 E4 原生滑块、袜片联动、Action 重开对照 |
