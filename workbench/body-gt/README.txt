@@ -109,3 +109,6 @@ E6 全袜系统（2026-12-23，结论见 docs/BODY-GT-E6-SOCK-SYSTEM.md；证据
   e6_blender_character.py    Cycles 渲染角色（全身/服装近景/背面）；输入 out/e6/char/e6_character.npz，输出 3 张 PNG
   负结果（勿重复踩坑）：4,864 三角袜 + 姿态矫正可在 flex≤20° 达 4 mm 但产生 48 自交；flex≥40–60° 推挤矫正直接失效
                          （−7.5…−15.6 mm、200–300 对穿插）；3,224 三角档不合格；全袜参考档仍 16,576 三角（未达 ≤4,096 目标）
+  x_blender_native_probe.py  X1 成熟流程对照（30 min）：同场景渲染 E6 基线 vs 原生方案（单层袜+Solidify / 躯干主导裙权重+静止贴合 / 靴筒+袜壳派生鞋面+鞋底）
+                             blender -b -t 4 --factory-startup --python-exit-code 1 -P workbench/body-gt/x_blender_native_probe.py -- \
+                                 --npz workbench/body-gt/out/e6/char/e6_character.npz --out workbench/body-gt/out/e6/x1 --render

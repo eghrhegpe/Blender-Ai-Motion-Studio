@@ -1,0 +1,109 @@
+{
+  "route_B_sock": {
+    "sockR": {
+      "E6_verts": 8290,
+      "E6_faces": 8344,
+      "single_verts": 4145,
+      "single_faces": 4144,
+      "modifier_eval_verts": 8290,
+      "modifier_eval_faces": 8344,
+      "outer_wall_err_vs_E6_mm": 0.0012,
+      "solidify_mm": 2.0
+    },
+    "sockL": {
+      "E6_verts": 8290,
+      "E6_faces": 8344,
+      "single_verts": 4145,
+      "single_faces": 4144,
+      "modifier_eval_verts": 8290,
+      "modifier_eval_faces": 8344,
+      "outer_wall_err_vs_E6_mm": 0.0003,
+      "solidify_mm": 2.0
+    }
+  },
+  "route_C_skirt": {
+    "rest_fit": {
+      "method": "ray from axis on rest body (Shrinkwrap OUTSIDE equivalent)",
+      "margin_mm": 4.0,
+      "verts_pushed": 98,
+      "max_push_mm": 12.19,
+      "axis_xy": [
+        -0.0007,
+        -0.0394
+      ]
+    },
+    "weights": "torso-dominant; leg_share 0 at waist -> 0.45 at hem (smoothstep t 0.25..0.90); left/right leg = tanh(x/0.05) cross-fade; lowerleg/foot x0.40; top-8",
+    "solidify_mm": 1.5,
+    "leg_share_at_t": {
+      "0.00": 0.0,
+      "0.20": 0.0,
+      "0.40": 0.061,
+      "0.60": 0.251,
+      "0.80": 0.421,
+      "1.00": 0.45
+    }
+  },
+  "route_C2_boot": {
+    "bootR": {
+      "shaft_z": [
+        -0.7683,
+        -0.3949
+      ],
+      "shoe_cut_z": -0.7233,
+      "shoe_verts": 2969,
+      "shoe_faces": 2968,
+      "smooth_iter": 10,
+      "shrinkwrap_margin_mm": 4.0,
+      "verts_pushed": 2969,
+      "solidify_mm": 2.0,
+      "offset": "outward",
+      "sole_faces": 1095,
+      "sole_mm": 12.0
+    },
+    "bootL": {
+      "shaft_z": [
+        -0.7683,
+        -0.3949
+      ],
+      "shoe_cut_z": -0.7233,
+      "shoe_verts": 2969,
+      "shoe_faces": 2968,
+      "smooth_iter": 10,
+      "shrinkwrap_margin_mm": 4.0,
+      "verts_pushed": 2969,
+      "solidify_mm": 2.0,
+      "offset": "outward",
+      "sole_faces": 1105,
+      "sole_mm": 12.0
+    }
+  },
+  "skirt_pokes": {
+    "body_verts_in_band": 534,
+    "E6_baseline_poke": 128,
+    "native_C_poke": 49
+  },
+  "shots": [
+    "x1_back_native.png",
+    "x1_front_native.png",
+    "x1_boots_native.png",
+    "x1_hem_native.png"
+  ],
+  "samples": 24,
+  "res": 720,
+  "objects_eval_counts": {
+    "Body": 27420,
+    "e6_sockR": 8344,
+    "e6_sockL": 8344,
+    "e6_bootR": 5632,
+    "e6_bootL": 5632,
+    "e6_skirt": 1248,
+    "sockR_single": 4144,
+    "sockL_single": 4144,
+    "skirt_v2": 1248,
+    "bootR_shoe": 2968,
+    "bootR_sole": 1095,
+    "bootL_shoe": 2968,
+    "bootL_sole": 1105,
+    "Floor": 1
+  }
+}
