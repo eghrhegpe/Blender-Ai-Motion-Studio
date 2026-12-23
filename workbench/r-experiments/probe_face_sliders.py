@@ -314,7 +314,12 @@ def main():
     a.evidence_dir.mkdir(parents=True, exist_ok=True)
     t_start = time.perf_counter(); timings = {}
     t0 = time.perf_counter(); bpy.ops.wm.open_mainfile(filepath=str(a.vrm)); timings["open_vrm_s"] = round(time.perf_counter() - t0, 3)
-    face = bpy.data.objects["Face"]; me = face.data; mwi = face.matrix_world.inverted()
+    import rig_semantics as RIG  # local module; a renamed template still resolves
+    RIG.neutralise_pose([o for o in bpy.data.objects if o.type == "ARMATURE"])
+    bpy.context.view_layer.update()
+    face = bpy.data.objects[RIG.resolve_bpy(bpy.data.objects, need_hair=False)["face"]]
+    RIG.mute_deformers(face)
+    me = face.data; mwi = face.matrix_world.inverted()
     set_key_values(face, {})
     W0 = world_verts(face)
     # This study uses a neutral rest mesh. Fail if pose/modifiers alter it.

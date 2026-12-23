@@ -1,0 +1,530 @@
+{
+  "schema": "face-characters/v1",
+  "generated_at_utc": "2026-12-23T15:46:47Z",
+  "route": "L2-L3-face-characters-from-sliders",
+  "source": {
+    "blend": "/home/user/motion-studio-sockboots/build/round5/jk-girl-unified.blend",
+    "sha256": "286b41abfb558f3a8989a30648dece74b2e60acc739e7aec1f510588ee2a73fe"
+  },
+  "characters": {
+    "SweetOval": {
+      "values": {
+        "FaceJawWidth": -1.0,
+        "FaceChinWidth": -0.65,
+        "FaceCheekOut": 0.4,
+        "FaceCheekForward": 0.4,
+        "FaceHeight": 0.05,
+        "FaceTempleWidth": -0.12,
+        "FaceChinForward": 0.1,
+        "EyeWidth": 1.2,
+        "EyeHeight": 1.5,
+        "EyeSpacing": 0.3,
+        "EyeTilt": 0.0,
+        "BrowHeight": 0.4,
+        "BrowSpacing": 0.3
+      },
+      "moved_vertices": 1385,
+      "max_displacement_mm": 6.94,
+      "mouth_max_mm": 0.0,
+      "face": {
+        "skin_bbox_m": [
+          [
+            -0.1085,
+            -0.1067,
+            1.3539
+          ],
+          [
+            0.108,
+            0.0412,
+            1.5865
+          ]
+        ],
+        "face_height_eye_to_chin_mm": 92.55,
+        "upper_cheek_width_mm": 143.6,
+        "jaw_width_mm": 111.31,
+        "lower_chin_width_mm": 68.82
+      },
+      "eye": {
+        "left_eye_bbox_w_mm": 93.54,
+        "left_eye_bbox_h_mm": 56.9,
+        "right_eye_bbox_w_mm": 93.54,
+        "right_eye_bbox_h_mm": 56.9,
+        "inner_gap_mm": 14.74,
+        "eye_white_total_w_mm": 141.25,
+        "eye_white_total_h_mm": 39.04
+      },
+      "brow": {
+        "brow_center_z_mm": 1484.94,
+        "brow_inner_gap_mm": 36.59,
+        "brow_span_mm": 161.69,
+        "brow_band_h_mm": 35.84
+      },
+      "native_eval_error_mm": 0.000258
+    },
+    "CoolSharp": {
+      "values": {
+        "FaceJawWidth": -1.6,
+        "FaceChinWidth": -1.2,
+        "FaceCheekOut": 0.0,
+        "FaceCheekForward": 0.1,
+        "FaceHeight": 0.35,
+        "FaceTempleWidth": -0.15,
+        "FaceChinForward": 0.4,
+        "EyeWidth": 0.7,
+        "EyeHeight": -0.8,
+        "EyeSpacing": -0.2,
+        "EyeTilt": 0.8,
+        "BrowHeight": -0.2,
+        "BrowSpacing": -0.3
+      },
+      "moved_vertices": 1381,
+      "max_displacement_mm": 10.99,
+      "mouth_max_mm": 0.0,
+      "face": {
+        "skin_bbox_m": [
+          [
+            -0.1085,
+            -0.1066,
+            1.3512
+          ],
+          [
+            0.108,
+            0.0412,
+            1.5865
+          ]
+        ],
+        "face_height_eye_to_chin_mm": 95.31,
+        "upper_cheek_width_mm": 134.93,
+        "jaw_width_mm": 100.75,
+        "lower_chin_width_mm": 65.11
+      },
+      "eye": {
+        "left_eye_bbox_w_mm": 89.36,
+        "left_eye_bbox_h_mm": 44.45,
+        "right_eye_bbox_w_mm": 89.36,
+        "right_eye_bbox_h_mm": 44.45,
+        "inner_gap_mm": 15.86,
+        "eye_white_total_w_mm": 136.72,
+        "eye_white_total_h_mm": 29.59
+      },
+      "brow": {
+        "brow_center_z_mm": 1482.54,
+        "brow_inner_gap_mm": 34.19,
+        "brow_span_mm": 159.29,
+        "brow_band_h_mm": 35.84
+      },
+      "native_eval_error_mm": 0.000281
+    },
+    "GenkiRound": {
+      "values": {
+        "FaceJawWidth": 0.6,
+        "FaceChinWidth": 0.3,
+        "FaceCheekOut": 0.2,
+        "FaceCheekForward": 0.8,
+        "FaceHeight": -0.4,
+        "FaceTempleWidth": 0.06,
+        "FaceChinForward": -0.2,
+        "EyeWidth": -0.3,
+        "EyeHeight": 0.5,
+        "EyeSpacing": 1.2,
+        "EyeTilt": -0.7,
+        "BrowHeight": 0.7,
+        "BrowSpacing": 0.6
+      },
+      "moved_vertices": 1387,
+      "max_displacement_mm": 10.47,
+      "mouth_max_mm": 0.0,
+      "face": {
+        "skin_bbox_m": [
+          [
+            -0.1085,
+            -0.1068,
+            1.3581
+          ],
+          [
+            0.108,
+            0.0412,
+            1.5865
+          ]
+        ],
+        "face_height_eye_to_chin_mm": 88.4,
+        "upper_cheek_width_mm": 156.96,
+        "jaw_width_mm": 128.82,
+        "lower_chin_width_mm": 76.12
+      },
+      "eye": {
+        "left_eye_bbox_w_mm": 81.01,
+        "left_eye_bbox_h_mm": 55.22,
+        "right_eye_bbox_w_mm": 81.01,
+        "right_eye_bbox_h_mm": 55.22,
+        "inner_gap_mm": 27.69,
+        "eye_white_total_w_mm": 137.25,
+        "eye_white_total_h_mm": 37.08
+      },
+      "brow": {
+        "brow_center_z_mm": 1486.14,
+        "brow_inner_gap_mm": 37.79,
+        "brow_span_mm": 162.89,
+        "brow_band_h_mm": 35.84
+      },
+      "native_eval_error_mm": 0.00028
+    }
+  },
+  "base": {
+    "face": {
+      "skin_bbox_m": [
+        [
+          -0.1085,
+          -0.1066,
+          1.3544
+        ],
+        [
+          0.108,
+          0.0412,
+          1.5865
+        ]
+      ],
+      "face_height_eye_to_chin_mm": 92.09,
+      "upper_cheek_width_mm": 149.83,
+      "jaw_width_mm": 119.95,
+      "lower_chin_width_mm": 72.95
+    },
+    "eye": {
+      "left_eye_bbox_w_mm": 83.51,
+      "left_eye_bbox_h_mm": 49.48,
+      "right_eye_bbox_w_mm": 83.51,
+      "right_eye_bbox_h_mm": 49.48,
+      "inner_gap_mm": 21.02,
+      "eye_white_total_w_mm": 133.97,
+      "eye_white_total_h_mm": 33.95
+    },
+    "brow": {
+      "brow_center_z_mm": 1483.34,
+      "brow_inner_gap_mm": 35.39,
+      "brow_span_mm": 160.49,
+      "brow_band_h_mm": 35.84
+    }
+  },
+  "key_checks": {
+    "FaceJawWidth": {
+      "max_mm_at_1": 6.84,
+      "mouth_mm": 0.0,
+      "brow_mm": 0.0,
+      "non_skin_mm": 0.0
+    },
+    "FaceChinWidth": {
+      "max_mm_at_1": 1.29,
+      "mouth_mm": 0.0,
+      "brow_mm": 0.0,
+      "non_skin_mm": 0.0
+    },
+    "FaceCheekOut": {
+      "max_mm_at_1": 9.99,
+      "mouth_mm": 0.0,
+      "brow_mm": 0.0,
+      "non_skin_mm": 0.0
+    },
+    "FaceCheekForward": {
+      "max_mm_at_1": 9.99,
+      "mouth_mm": 0.0,
+      "brow_mm": 0.0,
+      "non_skin_mm": 0.0
+    },
+    "FaceHeight": {
+      "max_mm_at_1": 9.21,
+      "mouth_mm": 0.0,
+      "brow_mm": 0.0,
+      "non_skin_mm": 0.0
+    },
+    "FaceTempleWidth": {
+      "max_mm_at_1": 8.26,
+      "mouth_mm": 0.0,
+      "brow_mm": 0.0,
+      "non_skin_mm": 0.0
+    },
+    "FaceChinForward": {
+      "max_mm_at_1": 10.0,
+      "mouth_mm": 0.0,
+      "brow_mm": 0.0,
+      "non_skin_mm": 0.0
+    },
+    "EyeWidth": {
+      "max_mm_at_1": 5.24,
+      "mouth_mm": 0.0,
+      "brow_mm": 0.0,
+      "non_skin_mm": 0.0
+    },
+    "EyeHeight": {
+      "max_mm_at_1": 3.19,
+      "mouth_mm": 0.0,
+      "brow_mm": 0.0,
+      "non_skin_mm": 0.0
+    },
+    "EyeSpacing": {
+      "max_mm_at_1": 2.0,
+      "mouth_mm": 0.0,
+      "brow_mm": 0.0,
+      "non_skin_mm": 0.0
+    },
+    "EyeTilt": {
+      "max_mm_at_1": 10.21,
+      "mouth_mm": 0.0,
+      "brow_mm": 0.0,
+      "non_skin_mm": 0.0
+    },
+    "BrowHeight": {
+      "max_mm_at_1": 4.0,
+      "mouth_mm": 0.0,
+      "brow_mm": 4.0,
+      "non_skin_mm": 0.0
+    },
+    "BrowSpacing": {
+      "max_mm_at_1": 2.0,
+      "mouth_mm": 0.0,
+      "brow_mm": 2.0,
+      "non_skin_mm": 0.0
+    }
+  },
+  "brow_key_units": {
+    "BrowHeight": 0.004,
+    "BrowSpacing": 0.002
+  },
+  "euclidean_vs_geodesic": {
+    "seeds": {
+      "left": 47,
+      "right": 47
+    },
+    "variants": {
+      "euclid_2_18": {
+        "weight_corr_vs_2_18": 1.0,
+        "weight_max_abs_diff": 0.0,
+        "skin_vertices_weight_diff_gt_0_3": 0,
+        "biground_skin_max_disp_diff_vs_2_18_mm": 0.0,
+        "biground_skin_mean_disp_diff_vs_2_18_mm": 0.0,
+        "biground_mouth_brow_max_mm": 0.0,
+        "max_weight_on_mouth_skin": 0.0
+      },
+      "euclid_6_20": {
+        "weight_corr_vs_2_18": 0.9898,
+        "weight_max_abs_diff": 0.6015,
+        "skin_vertices_weight_diff_gt_0_3": 6,
+        "biground_skin_max_disp_diff_vs_2_18_mm": 1.918,
+        "biground_skin_mean_disp_diff_vs_2_18_mm": 0.077,
+        "biground_mouth_brow_max_mm": 0.0,
+        "max_weight_on_mouth_skin": 0.0
+      },
+      "geodesic_4_25": {
+        "weight_corr_vs_2_18": 0.8141,
+        "weight_max_abs_diff": 1.8114,
+        "skin_vertices_weight_diff_gt_0_3": 94,
+        "biground_skin_max_disp_diff_vs_2_18_mm": 6.523,
+        "biground_skin_mean_disp_diff_vs_2_18_mm": 0.517,
+        "biground_mouth_brow_max_mm": 0.0,
+        "max_weight_on_mouth_skin": 0.0
+      }
+    }
+  },
+  "invariants": {
+    "orig_shape_key_count_including_basis": 57,
+    "new_shape_key_count_including_basis": 70,
+    "added_keys": [
+      "FaceJawWidth",
+      "FaceChinWidth",
+      "FaceCheekOut",
+      "FaceCheekForward",
+      "FaceHeight",
+      "FaceTempleWidth",
+      "FaceChinForward",
+      "EyeWidth",
+      "EyeHeight",
+      "EyeSpacing",
+      "EyeTilt",
+      "BrowHeight",
+      "BrowSpacing"
+    ],
+    "orig_keys_preserved": true,
+    "new_keys_have_vertex_data": {
+      "FaceJawWidth": true,
+      "FaceChinWidth": true,
+      "FaceCheekOut": true,
+      "FaceCheekForward": true,
+      "FaceHeight": true,
+      "FaceTempleWidth": true,
+      "FaceChinForward": true,
+      "EyeWidth": true,
+      "EyeHeight": true,
+      "EyeSpacing": true,
+      "EyeTilt": true,
+      "BrowHeight": true,
+      "BrowSpacing": true
+    },
+    "face_keys_non_skin_max_displacement_mm": 0.0,
+    "eye_keys_mouth_brow_max_displacement_mm": 0.0,
+    "brow_keys_eye_mouth_max_displacement_mm": 0.0,
+    "materials_unchanged": true,
+    "images_unchanged": true,
+    "topology_unchanged": true,
+    "exclusive_skin_vertices": 780,
+    "eye_component_vertices": 778,
+    "brow_vertices": 110,
+    "mouth_vertices": 386,
+    "armature_bones": 99,
+    "slider_bounds": {
+      "FaceJawWidth": [
+        -1.6,
+        1.0
+      ],
+      "FaceChinWidth": [
+        -1.2,
+        1.0
+      ],
+      "FaceCheekOut": [
+        0.0,
+        1.0
+      ],
+      "FaceCheekForward": [
+        0.0,
+        1.0
+      ],
+      "FaceHeight": [
+        -0.4,
+        1.0
+      ],
+      "FaceTempleWidth": [
+        -0.15,
+        1.0
+      ],
+      "FaceChinForward": [
+        -0.2,
+        1.0
+      ],
+      "EyeWidth": [
+        -0.3,
+        1.2
+      ],
+      "EyeHeight": [
+        -0.8,
+        1.5
+      ],
+      "EyeSpacing": [
+        -0.2,
+        1.2
+      ],
+      "EyeTilt": [
+        -0.7,
+        1.0
+      ],
+      "BrowHeight": [
+        -0.2,
+        1.0
+      ],
+      "BrowSpacing": [
+        -0.3,
+        1.0
+      ]
+    },
+    "character_values_within_slider_bounds": true,
+    "native_preset_max_error_mm": 0.000281,
+    "all_new_key_values_zero_at_save": true
+  },
+  "reimport": {
+    "glb": {
+      "kind": "glb",
+      "ok": true,
+      "seconds": 0.43,
+      "mesh": "Face",
+      "shape_key_count_including_basis": 70,
+      "wanted_present": {
+        "FaceJawWidth": true,
+        "FaceChinWidth": true,
+        "FaceCheekOut": true,
+        "FaceCheekForward": true,
+        "FaceHeight": true,
+        "FaceTempleWidth": true,
+        "FaceChinForward": true,
+        "EyeWidth": true,
+        "EyeHeight": true,
+        "EyeSpacing": true,
+        "EyeTilt": true,
+        "BrowHeight": true,
+        "BrowSpacing": true
+      },
+      "all_wanted_present": true,
+      "nonzero_values_at_import": {},
+      "original_expression_sample": {
+        "Face.M_F00_000_00_Fcl_ALL_Joy": true,
+        "Face.M_F00_000_00_Fcl_ALL_Surprised": true,
+        "Face.M_F00_000_00_Fcl_EYE_Close": true
+      }
+    },
+    "vrm": {
+      "kind": "vrm",
+      "ok": true,
+      "seconds": 7.84,
+      "mesh": "Face",
+      "shape_key_count_including_basis": 70,
+      "wanted_present": {
+        "FaceJawWidth": true,
+        "FaceChinWidth": true,
+        "FaceCheekOut": true,
+        "FaceCheekForward": true,
+        "FaceHeight": true,
+        "FaceTempleWidth": true,
+        "FaceChinForward": true,
+        "EyeWidth": true,
+        "EyeHeight": true,
+        "EyeSpacing": true,
+        "EyeTilt": true,
+        "BrowHeight": true,
+        "BrowSpacing": true
+      },
+      "all_wanted_present": true,
+      "nonzero_values_at_import": {},
+      "original_expression_sample": {
+        "Face.M_F00_000_00_Fcl_ALL_Joy": true,
+        "Face.M_F00_000_00_Fcl_ALL_Surprised": true,
+        "Face.M_F00_000_00_Fcl_EYE_Close": true
+      }
+    }
+  },
+  "contact_sheets": {
+    "characters": "/tmp/faceuni/ch/ev/character-presets.png",
+    "animation": "/tmp/faceuni/ch/ev/character-animation.png"
+  },
+  "outputs": {
+    "face-characters.blend": {
+      "bytes": 18037067,
+      "sha256": "d0f617e9ad302375fdd515c4c73a3474880f8f11c17d2ef983a2f0a9e0e3f9df"
+    },
+    "face-characters.glb": {
+      "bytes": 13759972,
+      "sha256": "d613cd6be6583a6d00db91060c8e7f8fd525446d2d0b6332eabe3fee8c1bc1eb"
+    },
+    "face-characters.vrm": {
+      "bytes": 18094808,
+      "sha256": "8ef7a753b6152694464f1383f98d50a668cc940d58ff08027dba7ad4fae6a17f"
+    }
+  },
+  "timings_s": {
+    "open_s": 0.626,
+    "geodesic_s": 0.02,
+    "render_s": 41.171,
+    "save_blend_s": 0.234,
+    "export_glb_s": 1.639,
+    "export_vrm_s": 5.891,
+    "total_s": 58.241
+  },
+  "tool": {
+    "blender": "5.2.5 LTS",
+    "vrm_addon": "4.10.7",
+    "api_cost_usd": 0.0,
+    "man_interventions": 0
+  },
+  "limitations": [
+    "Character presets are key-value combinations of 13 native shape keys, not separate baked meshes; eyeball rotation (EyeLook) is untouched.",
+    "Eye/brow falloff is distance based; brows translate as rigid cards (no skin-follow), which is standard for anime brow cards but visible at large BrowHeight.",
+    "Animation proof is 3 static frames per character (head turn/tilt + blink/joy), not a full VRM animation clip or runtime expression binding test.",
+    "EyeWhite/Eyeline are flat cards: eye width beyond ~+0.8 units exposes the white card's straight inner edge as a small white wedge in the eye closeup. Fixing it needs eyeline/white geometry edits, not slider tuning.",
+    "No nose/lip sliders; face silhouette still uses the original template proportions."
+  ]
+}

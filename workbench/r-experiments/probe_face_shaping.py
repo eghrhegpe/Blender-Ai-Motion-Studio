@@ -381,8 +381,12 @@ def apply_vrm_preset(W, masks, params):
 
 def run_vrm_part(a, workdir: Path, evidence_dir: Path, t_start: float, timings: dict):
     bpy.ops.wm.open_mainfile(filepath=str(a.vrm))
+    import rig_semantics as RIG  # local module; resolves slots by structure, not by name
+    RIG.neutralise_pose([o for o in bpy.data.objects if o.type == "ARMATURE"])
+    bpy.context.view_layer.update()
     cam = setup_render(target_z=1.46, ortho=0.36)
-    face = bpy.data.objects["Face"]
+    face = bpy.data.objects[RIG.resolve_bpy(bpy.data.objects, need_hair=False)["face"]]
+    RIG.mute_deformers(face)
     me = face.data
     mwi = face.matrix_world.inverted()
     lm = face_landmarks(face)

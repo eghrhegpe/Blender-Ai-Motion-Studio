@@ -427,18 +427,12 @@ def main():
         # some templates are saved mid-pose (the unified one is): clear it, or every
         # evaluated vertex carries the armature's leftover rotation and the identity check
         # reports a constant offset that has nothing to do with the face edit.
-        for armo in [o for o in bpy.data.objects if o.type == "ARMATURE"]:
-            armo.animation_data_clear()
-            for pbone in armo.pose.bones:
-                pbone.matrix_basis.identity()
+        R.neutralise_pose([o for o in bpy.data.objects if o.type == "ARMATURE"])
         bpy.context.view_layer.update()
         # measure the mesh we actually edit: a template may sit behind a Geometry-Nodes
         # deformer (the unified template's Face does), which would otherwise show up as a
         # phantom "identity error" between raw vertices and the evaluated mesh.
-        muted = []
-        for mod in list(face.modifiers):
-            if mod.type != "ARMATURE" and mod.show_viewport:
-                mod.show_viewport = False; muted.append(mod.name)
+        muted = R.mute_deformers(face)
         rig_report[cname]["muted_modifiers"] = muted
         rig_report[cname]["materials"] = {k: v for k, v in R.materials_by_role(R.describe_objects(bpy.data.objects), rig).items() if k != "all"}
         W0 = S.world_verts(face)

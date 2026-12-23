@@ -192,7 +192,13 @@ def main():
     t_start = time.perf_counter(); timings = {}
     t0 = time.perf_counter(); bpy.ops.wm.open_mainfile(filepath=str(a.vrm)); timings["open_s"] = round(time.perf_counter() - t0, 3)
 
-    face = bpy.data.objects["Face"]; me = face.data; arm = bpy.data.objects["Armature"]
+    import rig_semantics as RIG  # local module; a renamed template still resolves
+    RIG.neutralise_pose([o for o in bpy.data.objects if o.type == "ARMATURE"])
+    bpy.context.view_layer.update()
+    rig = RIG.resolve_bpy(bpy.data.objects, need_hair=False)
+    face = bpy.data.objects[rig["face"]]; arm = bpy.data.objects[rig["armature"]]
+    RIG.mute_deformers(face)
+    me = face.data
     W0 = S.world_verts(face)
     lm = F.face_landmarks(face)
     masks = F.build_face_masks(face, lm)

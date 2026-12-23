@@ -205,4 +205,6 @@ unified 全流程 **151.1 s**（含渲染与拼图），round4 单角色无渲�
 1. **模板文件停在姿态里**。unified 打开时骨骼带着上一轮动作，未清姿态时"身份误差"读成 **98.51 mm** 且三个表情完全相同——那是残余旋转，不是脸的问题。清 `animation_data` + `matrix_basis.identity()` 后回到 0.000179 mm。这条与 R10 膝部基线踩的是同一个坑。
 2. **模板面部挂着 Geometry Nodes 描边修改器**（`MToon Outline (..._Face_00_SKIN)`）。测量前屏蔽非 ARMATURE 修改器，否则"原始顶点 vs 求值顶点"会被描边壳撑开。屏蔽记录在 `rig.muted_modifiers`。
 
+同一条解析也接进了 `probe_face_shaping.py` / `probe_face_sliders.py` / `probe_face_characters.py`（它们原来同样写死 `Face`），unified 下三个角色的面部指标与 round4 记录 **0 项数值差异**，见 `docs/CHARACTER-REUSE-PREREQS.md` 第 4.6 节。
+
 一个仍有噪声的地方：unified 导出 VRM 时导出器打了 12 条 `ValueError: too many values to unpack`（round4 是 0 条），但导出继续、产物 19 个材质（round4 17 个，多出袜子/靴子两个材质）、回读 57 键与三个表情全部通过——是导出器对这批材质的告警，不是丢数据。详情见 `docs/CHARACTER-REUSE-PREREQS.md`。

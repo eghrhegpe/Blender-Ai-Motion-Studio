@@ -154,6 +154,39 @@ def resolve(descriptors, need_hair: bool = True) -> dict:
     }
 
 
+def resolve_bpy(objects, need_hair: bool = True) -> dict:
+    """Convenience for Blender scripts: resolve straight from `bpy.data.objects`."""
+    return resolve(describe_objects(objects), need_hair=need_hair)
+
+
+def neutralise_pose(armatures) -> int:
+    """Clear leftover action + basis transforms on every armature.
+
+    Templates are routinely saved mid-pose. Everything downstream compares a raw rest mesh
+    with an evaluated one, so a leftover rotation shows up as a phantom offset (the unified
+    template read 98.51 mm until this ran). Returns how many armatures were reset.
+    """
+    changed = 0
+    for arm in armatures:
+        if getattr(arm, "animation_data", None):
+            arm.animation_data_clear()
+        for pbone in getattr(arm, "pose", None).bones if getattr(arm, "pose", None) else ():
+            pbone.matrix_basis.identity()
+        changed += 1
+    return changed
+
+
+def mute_deformers(obj, keep=("ARMATURE",)) -> list:
+    """Hide non-skin modifiers (an MToon outline is a Geometry-Nodes modifier that inflates
+    the evaluated mesh). Returns the muted names so the report can record them."""
+    muted = []
+    for mod in list(getattr(obj, "modifiers", [])):
+        if mod.type not in keep and mod.show_viewport:
+            mod.show_viewport = False
+            muted.append(mod.name)
+    return muted
+
+
 def materials_by_role(descriptors, rig: dict) -> dict:
     """Which material sits on which slot — lets a variant template run with missing materials."""
     out = {"face": [], "hair": [], "body": [], "all": sorted({n for d in descriptors for n in d.get("mats") or []})}

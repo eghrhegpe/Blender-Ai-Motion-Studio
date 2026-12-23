@@ -88,6 +88,22 @@ blender -b <template.blend> -t 2 --python-exit-code 1 -P workbench/r-experiments
 
 `--only` / `--skip-evidence` 是这次新加的两个开关：前者只跑指定角色，后者跳过渲染/拼图/表演片段，用来做快速可移植性验证（单角色 13 s）。
 
+## 4.6 三个面部脚本也接上了解析（2026-12-23）
+
+`probe_face_shaping.py` / `probe_face_sliders.py` / `probe_face_characters.py` 原来都直接 `bpy.data.objects["Face"]`。现在统一走 `rig_semantics.resolve_bpy()`，并且先调 `neutralise_pose()`（清残留姿态）+ `mute_deformers()`（屏蔽 MToon 描边几何节点）再做测量——这两步是换模板能跑通的前提，不是可选项。
+
+unified 模板实跑，结果与 round4 原记录**逐项相同**：
+
+| 检查 | round4 | unified |
+| --- | --- | --- |
+| 面部形态键 57 → 68（新增 11 个滑块），原键全部保留 | ✅ | ✅ |
+| 皮肤独占顶点 / 眼 / 眉 / 嘴顶点数 | 780 / 778 / 110 / 386 | 780 / 778 / 110 / 386 |
+| 材质、贴图、拓扑未变 | ✅ | ✅ |
+| 三个角色的面部指标（面/眼/眉 + 位移量） | 基线 | **0 项数值差异** |
+| 中性求值误差 `neutral_evaluated_max_diff_mm` | — | 0.000119 mm |
+
+证据：`docs/media/evidence/face-sliders/face-sliders-unified-template.json`、`docs/media/evidence/face-characters/face-characters-unified-template.json`；守护测试 `tests/test_rig_semantics.py::CrossTemplateEquivalenceTest`（纯 Python，逐个数值比对两份记录）。
+
 ## 5. 边界（别过度承诺）
 
 - 这些脚本**不是**"一条命令从零造角色"：它们做的是"在已有模板上做受控编辑 + 量化验收"。没有模板就什么也生成不了，这是许可与资产策略问题，不是脚本问题。
