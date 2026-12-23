@@ -21,6 +21,30 @@
 基准，因此当前并不宣称 BAMS 优于它们。MPFB MCP 是尤其重要的对照，
 即使“跨体型与姿态验收”也不是独创能力。
 
+## 能力与许可边界
+
+已核对上游公开说明（未执行同条件外部基准）。
+
+- [MPFB MCP 的服装验收](https://github.com/makehumancommunity/mpfb-mcp/blob/master/README.md#authoring-a-mesh-asset) 已包含跨体型/姿态换装和未遮罩面交对量测；重拟合保留当前姿态不等于证明旧 Action 全帧一致。此工具不承担通用建模、展 UV 或权重绘制。插件 [MPFB](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md) 代码 GPL-3.0-or-later、官方核心素材 CC0；[MCP](https://github.com/makehumancommunity/mpfb-mcp/blob/master/LICENSE) 为 GPL-3.0。仅以独立环境对照，不捆绑代码、依赖或素材；外部服装逐件确认许可。
+- [AI Character Studio](https://github.com/houyu998/ai-character-studio) 已演示体型修改后衣物随动（Cloth + Surface Deform）；公开仓库区分可运行的素体阶段、模块和后续工作流说明。[MIT 许可](https://github.com/houyu998/ai-character-studio/blob/main/LICENSE) 与 [UMA MIT 许可](https://github.com/umasteeringgroup/UMA/blob/master/LICENSE) 均不自动覆盖独立安装组件和第三方衣柜。
+- [VRoid 样例许可](https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use) 按资产核对；[MetaHuman](https://www.metahuman.com/license) 遵循 Unreal Engine 许可；[Charakuru 许可](https://github.com/nanocle/Charakuru/blob/main/LICENSE) 限制二次分发和集成。仅参考其交互及生产流程，不导入随附素材或源码。
+
+## 外部可比较任务与停止条件
+
+不要拿不同拓扑的人体的原始交面数进行排名。屏幕滑块不是标准物理单位，
+记录实际量体变化、姿态、软件和素材版本。对照未实跑，以下是验收计划。
+
+| 任务 | MPFB 外部对照 | BAMS 对照 | 证据 |
+| --- | --- | --- | --- |
+| 小腿变化与袜口 | 冻结独立场景、已确权服装；同量级局部调整及重拟合，没有对应控制则标不可比 | E4 0/0.5/1 与 E5-D 独立袜；旧袜负控 | 相对各自基线的袜口/膝地标、厚度、内点、未知、未遮罩交面及有符号间隙 |
+| 保存编辑与动作 | 当前姿态保留与旧 Action 重放分开，重开检查关键帧，不支持则标明 | 同一原生 .blend 保存、重开、往返属性及未见动作 | 角色与部件身份、重建范围、关键帧、反复编辑漂移 |
+| 设计保持 | 正常重贴流程及所需人工补救 | 只为无法满足的原创服装结构约束继续研发 | 腰/袜口尺寸、裙褶身份、鞋楦轮廓、厚度；不能以整体膨胀或隐藏面作为清碰通过 |
+
+成熟系统不要求单一通用适配器。角色分四种职责：身体 rest 造型、服装 fit
+适配、动作 pose、局部 correction。身体、衣物设计、动画和修正分别可编辑。
+优先复用 Blender 原生数据结构，保留课程 JSON 设计来源，报告 JSON 只记录
+身份、结果和失效条件。若简单重贴/端点形态键已达实际要求，就不新增求解器。
+
 ## 首次接口验证
 
 一个在 Blender 自定义属性中可见、AI 也可设置的 `calf_girth`，
@@ -70,3 +94,5 @@ blender -b -t 2 --factory-startup --python-exit-code 1 \
   袜片 0.158μm；7 个合成驱动/保存重开的控制也通过。
 - 仍需 E5-D 独立袜/靴、腰臀尺寸与裙片局部避让、全帧未见动作，
   以及 MPFB 同规格基线。若简单映射已达标，则不新增求解器或捏人平台。
+
+后续：[Character01 原生下半身组装、重复编辑与独立袜筒实验](BODY-CHARACTER01-ASSEMBLY.md)。

@@ -13,3 +13,5 @@
 | 项目灵感 | [AI All-Round Bench](https://github.com/Wendystar0628/AI-All-Round-Bench)和 [README 原始演示链接](../README.md#灵感来源)。 | 灵感引用不等于复制或授权；以后若纳入外部代码、题面或素材，逐项记入。 |
 
 Blender、FFmpeg 及 [Python 依赖](../pyproject.toml)按各自项目的许可使用。Manim 在独立参考目录中只读查看，本仓库未因此引入其代码、素材或依赖。
+
+角色创建、捏脸与服装适配参考的公开实现和许可边界，统一见 [可编辑角色研究](BODY-CHARACTER-EDIT-EXPERIMENT.md)。外部项目只做对照；不把其代码或模型自动纳入本仓的 MIT 许可。

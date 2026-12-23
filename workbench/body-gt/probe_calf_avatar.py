@@ -103,6 +103,49 @@ def stage(a, ref, data, blend):
     return body,rig,sock
 
 
+def verify_edit_roundtrip(body, rig, sock, blend):
+    """Persist a changed slider + action, then repeat absolute edits without drift."""
+    def state(value, frame):
+        rig[CONTROL]=value
+        rig.update_tag(); bpy.context.scene.frame_set(frame); bpy.context.view_layer.update()
+        return skin_snapshot(body)[0],skin_snapshot(sock)[0]
+
+    def identity():
+        return {
+            obj.name: (len(obj.data.vertices),len(obj.data.polygons),
+                       tuple(m.type for m in obj.modifiers),
+                       tuple(k.name for k in obj.data.shape_keys.key_blocks),
+                       len(obj.data.shape_keys.animation_data.drivers))
+            for obj in (body,sock)
+        }
+
+    def action_identity():
+        action=rig.animation_data.action
+        return (action.name,tuple(float(x) for x in action.frame_range),len(rig.data.bones))
+
+    edited=state(.5,30)
+    sig=identity(); action_sig=action_identity()
+    bpy.ops.wm.save_as_mainfile(filepath=str(blend))
+    bpy.ops.wm.open_mainfile(filepath=str(blend))
+    body=bpy.data.objects["AnnyBody"]; rig=bpy.data.objects["AnnyArmature"]; sock=bpy.data.objects["E4SockPatch"]
+    if rig[CONTROL]!=.5 or bpy.context.scene.frame_current!=30 or identity()!=sig or action_identity()!=action_sig:
+        raise ValueError("edited scene state did not persist")
+    got=skin_snapshot(body)[0],skin_snapshot(sock)[0]
+    reopened=max(float(np.linalg.norm(a-b,axis=1).max()) for a,b in zip(edited,got,strict=True))
+    if reopened>1e-6:
+        raise ValueError("edited .blend round-trip drift")
+    baseline=state(0.,1)
+    largest=0.
+    for _ in range(10):
+        state(1.,30)
+        current=state(0.,1)
+        largest=max(largest,*(float(np.linalg.norm(a-b,axis=1).max()) for a,b in zip(baseline,current,strict=True)))
+    if largest>1e-6 or identity()!=sig or action_identity()!=action_sig:
+        raise ValueError("repeated absolute edits changed mesh or Action identity")
+    return body,rig,sock,{"nondefault_control":.5,"frame":30,"reopen_error_m":reopened,
+                          "cycles":10,"return_max_m":largest,"object_action_identity_preserved":True}
+
+
 def evidence_view(out, body, sock, target):
     scene=bpy.context.scene
     scene.render.engine="BLENDER_WORKBENCH"
@@ -151,6 +194,8 @@ def evaluate(ref,data,body,rig,sock,views=None):
              "stale":oracle.measure(surface_from_quads(data["stale_expected"][i],data["sock_faces"])),
              "refitted":oracle.measure(surface_from_quads(data["fitted_expected"][level,i],data["sock_faces"])),
              "linear_vs_refit_max_mm":float(np.linalg.norm(s-data["fitted_expected"][level,i],axis=1).max()*1000)}
+        if not row["linked"]["clear_on_measured_samples"] or not row["refitted"]["clear_on_measured_samples"]:
+            raise ValueError(("linked or refitted E4 patch regressed",frame,value,row))
         rows.append(row)
         print(frame,value,row["linked"]["inside_vertices"],row["linked"]["intersecting_triangles"],
               row["stale"]["inside_vertices"],row["stale"]["intersecting_triangles"],flush=True)
@@ -172,6 +217,8 @@ def evaluate(ref,data,body,rig,sock,views=None):
     for field in ("inside_vertices","intersecting_triangles","unknown_vertices","contact_vertices"):
         if disconnected[field]!=comparison[field]:
             raise ValueError(("native disconnected clearance mismatch",field,disconnected,comparison))
+    if disconnected["inside_vertices"]<=0 or disconnected["intersecting_triangles"]<=0:
+        raise ValueError("real disconnected garment no longer catches the stale fit")
     if views is not None:
         evidence_view(views/"stale.png",body,sock,target)
     return rows,disconnected
@@ -233,13 +280,15 @@ def main():
         with TemporaryDirectory(prefix="calf-native-") as temp:
             blend=a.out/"PRIVATE-calf-avatar.blend" if a.keep_local_blend else Path(temp)/"avatar.blend"
             body,rig,sock=stage(a,ref,data,blend.resolve())
+            edited=a.out/"PRIVATE-calf-avatar-edited.blend" if a.keep_local_blend else Path(temp)/"edited.blend"
+            body,rig,sock,roundtrip=verify_edit_roundtrip(body,rig,sock,edited.resolve())
             rows,disconnected=evaluate(ref,data,body,rig,sock,a.out if a.views else None)
     if (sha(a.reference),sha(a.slider_data))!=(ref_sha,data_sha):
         raise ValueError("frozen inputs changed")
     (a.out/"report.json").write_text(json.dumps({"blender":bpy.app.version_string,
         "reference_sha256":ref_sha,"slider_data_sha256":data_sha,
         "scope":"E4 offset patch; no independent sock, no bone rest edit; sampled poses only",
-        "frames":rows,"disconnected_driver":disconnected},indent=2,allow_nan=False)+"\n")
+        "frames":rows,"disconnected_driver":disconnected,"edited_roundtrip":roundtrip},indent=2,allow_nan=False)+"\n")
 
 
 if __name__=="__main__":
