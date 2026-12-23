@@ -1,0 +1,35 @@
+{
+  "spec": {
+    "duvet_m": [
+      2.0,
+      2.3
+    ],
+    "mattress_top": 0.505
+  },
+  "cloth": {
+    "verts": 4590,
+    "faces": 4588,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "seconds": 20.7,
+    "size_m": [
+      1.774,
+      2.192,
+      0.486
+    ],
+    "drop_below_top": 0.291
+  },
+  "param": {
+    "verts": 33666,
+    "faces": 33664,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "seconds": 0.03,
+    "size_m": [
+      1.989,
+      2.296,
+      0.272
+    ],
+    "drop_below_top": 0.244
+  }
+}

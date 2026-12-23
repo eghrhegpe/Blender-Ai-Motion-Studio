@@ -1,0 +1,60 @@
+{
+  "bed_frame": {
+    "min": [
+      -0.81,
+      -1.05,
+      0.0
+    ],
+    "max": [
+      0.81,
+      1.145,
+      0.97
+    ]
+  },
+  "duvet": {
+    "min": [
+      -0.89,
+      -1.163,
+      0.227
+    ],
+    "max": [
+      0.862,
+      1.098,
+      0.55
+    ]
+  },
+  "nightstand": {
+    "min": [
+      0.9,
+      0.165,
+      0.0
+    ],
+    "max": [
+      1.38,
+      0.77,
+      0.54
+    ]
+  },
+  "lamp": {
+    "min": [
+      0.94,
+      0.44,
+      0.54
+    ],
+    "max": [
+      1.29,
+      0.803,
+      0.917
+    ]
+  },
+  "gap_frame_to_nightstand_m": 0.09,
+  "gap_duvet_to_nightstand_m": 0.0382,
+  "lamp_base_minus_nightstand_top_m": 0.0,
+  "nightstand_top_vs_mattress_top_m": 0.035,
+  "pass": {
+    "nightstand_clears_frame": true,
+    "nightstand_clears_duvet": true,
+    "lamp_sits_on_nightstand": true,
+    "nightstand_near_mattress_height": true
+  }
+}

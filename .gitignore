@@ -27,4 +27,5 @@ workbench/mug-v2/mutants/*/shots/
 
 # body-gt 探针临时产物（OBJ / 叠图，可重生成）
 workbench/body-gt/out/
+workbench/bedroom/out/
 workbench/body-gt/__pycache__/

@@ -1,0 +1,216 @@
+{
+  "parts": {
+    "leg_LF": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "leg_LB": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "leg_RF": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "leg_RB": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "side_rail_L": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "side_rail_R": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "end_rail_F": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "end_rail_B": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "slat_00": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "slat_01": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "slat_02": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "slat_03": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "slat_04": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "slat_05": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "slat_06": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "slat_07": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "slat_08": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "slat_09": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "slat_10": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "slat_11": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "slat_12": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "slat_13": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "slat_14": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "slat_15": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "headboard": {
+      "verts": 96,
+      "faces": 98,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "head_still_-1": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "head_still_1": {
+      "verts": 56,
+      "faces": 54,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "head_cap": {
+      "verts": 96,
+      "faces": 98,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "mattress": {
+      "verts": 2402,
+      "faces": 2400,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "pillow_0": {
+      "verts": 4218,
+      "faces": 4032,
+      "boundary_edges": 368,
+      "nonmanifold_edges": 0
+    },
+    "pillow_1": {
+      "verts": 4218,
+      "faces": 4032,
+      "boundary_edges": 368,
+      "nonmanifold_edges": 0
+    }
+  },
+  "bbox": {
+    "min": [
+      -0.81,
+      -1.05,
+      0.0
+    ],
+    "max": [
+      0.81,
+      1.145,
+      0.97
+    ],
+    "size": [
+      1.62,
+      2.195,
+      0.97
+    ]
+  },
+  "mattress_top": 0.505,
+  "rail_top": 0.3,
+  "slat_count": 16,
+  "totals": {
+    "verts": 12486,
+    "faces": 12064,
+    "boundary_edges": 736,
+    "nonmanifold_edges": 0
+  }
+}

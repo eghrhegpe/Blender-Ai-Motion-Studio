@@ -1,0 +1,44 @@
+{
+  "A_hand_subdiv": {
+    "verts": 16226,
+    "faces": 16224,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "lane": "A_hand_subdiv",
+    "seconds": 0.01,
+    "size_m": [
+      0.65,
+      0.4,
+      0.1404
+    ],
+    "height_above_top": 0.1189
+  },
+  "B_cloth_pressure": {
+    "verts": 488,
+    "faces": 486,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "lane": "B_cloth_pressure",
+    "seconds": 1.14,
+    "size_m": [
+      0.5597,
+      0.3354,
+      0.2189
+    ],
+    "height_above_top": 0.2532
+  },
+  "C_parametric": {
+    "verts": 16498,
+    "faces": 16128,
+    "boundary_edges": 736,
+    "nonmanifold_edges": 0,
+    "lane": "C_parametric",
+    "seconds": 0.03,
+    "size_m": [
+      0.65,
+      0.4,
+      0.176
+    ],
+    "height_above_top": 0.176
+  }
+}
