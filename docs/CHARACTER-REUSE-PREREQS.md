@@ -110,3 +110,74 @@ unified 模板实跑，结果与 round4 原记录**逐项相同**：
 - 膝部测量脚本只测**左膝膝带 230 个三角**，不含服装、脸、头发；换资产拓扑后绝对值不可比。
 - `probe_face_shaping.py` 依赖 MPFB 扩展装在本机 `user_default`，新云端要另装，未验证。
 - 确定性只对**同一 Blender 版本 + 同一模板**成立；跨版本（4.3 → 5.2）的形态键数值未回归。
+## 6. R10–R12 实测：三个角色美术管线在裸克隆上能复现多少
+
+R9 的实测只覆盖"生成三个角色"。R10–R12 换了新的入口——每个角色一个 probe，输入是 **R9 的产物**而不是模板。这一节在 `git archive HEAD` 出来的裸克隆（121 MB，无 `build/`）里重测了一次。
+
+| 入口 | 裸克隆实测 | 判定 |
+| --- | --- | --- |
+| `python3 -m unittest tests.test_character_r10 r11 r12` | 24 项 0.002 s 全绿 | ✅ 但见下面第 2 条 |
+| `python3 studio.py check hair-bob` | `4 chapters, 16 steps, 10 commands` | ✅ 纯静态，不需要 Blender |
+| `docs/R10..R12` + `docs/media/evidence/*` | 报告、四视图、对照图、mp4、json 全在 | ✅ 结论可看、可核 |
+| `blender -b build/round7/r9-characters/SweetOval/SweetOval.blend -P probe_character_r10...` | 5 s 后 `Cannot read file ... .blend: No such file or directory`，Blender 退出码 **1**，一个文件都不产出 | ❌ 输入缺失 |
+
+四个输入（都在 `/build/`，被 `.gitignore` 第 13 行整体忽略）：
+
+| 角色 | 文件 | 体积 | sha256 前 16 位 |
+| --- | --- | ---: | --- |
+| 模板 | `build/round4/jk-girl-cc0.blend` | 18.3 MB | `706863690eb8ee7c` |
+| SweetOval | `build/round7/r9-characters/SweetOval/SweetOval.blend` | 18.7 MB | `e0d820b7a228ef25` |
+| CoolSharp | `build/round7/r9-characters/CoolSharp/CoolSharp.blend` | 18.4 MB | `da468ab8d19efe54` |
+| GenkiRound | `build/round7/r9-characters/GenkiRound/GenkiRound.blend` | 18.6 MB | `708045ca77c72bfd` |
+
+### 1. 失败点比 R9 更深一层
+
+R9 只缺模板。R10–R12 缺的是 **R9 的产物**，也就是链条变成 `模板 → R9（3 资产）→ R10/R11/R12`，**中间那一环也不在仓库里**。所以"只靠本项目"要复现一个新的粉色 bob，实际需要：模板 + 跑一次 R9（72.8 s）+ 再跑 R10（约 100 s）。少任何一环，probe 都会在 Blender 打开文件的阶段死掉。
+
+裸克隆里 `probe_character_r10` 的失败表现在日志第 ~40 行、被 MPFB 的初始化刷屏埋住，退出码是 1 但看不清原因——这是加 `scripts/check_character_inputs.py` 的直接动机：
+
+```bash
+python3 scripts/check_character_inputs.py            # 8 行表格，缺什么、怎么补
+python3 scripts/check_character_inputs.py --json     # 机器可读
+python3 scripts/check_character_inputs.py --stamp    # 只有它能写 docs/media/evidence/character-inputs.json
+```
+
+裸克隆上的输出（实测）：
+
+```
+ missing              build/round4/jk-girl-cc0.blend  rebuild: CC0 JK base, imported once from the round-4 kit
+ ...
+4 of 8 not reproducible here: docs, evidence, tests and `studio.py check` still work, the probes need the inputs above
+```
+
+它比体积更重要的用途是**认字节**：sha256 对不上会报 `mismatch` 而不是"跑出另一套图还看不出来"。同一模板 + 同一 Blender 下三个角色的渲染是确定性的（R11 抽库时 13560 v / 1326.5 mm 零变化可作旁证），换一个 18 MB 的近似模板就不保证了。
+
+### 2. 24 项测试绿，不等于"能重建"
+
+这几项测试读的是**已经提交的** `docs/media/evidence/r1x-*.json`，不是新跑出来的结果。所以它们证明的是"报告里的数字与证据一致"，**不证明"证据能由当前脚本再生成一次"**。脚本被改坏、证据留在原地，测试照样全绿——这是本轮之前真实存在的盲区。
+
+新加的 `tests/test_character_repro.py` 只能堵住其中一半，且必须是便宜的一半（不拉 Blender）：
+
+- probe 的 sha256 与 manifest 记录不符 → 报 `drift`，测试红，提示"改了脚本就重跑再 `--stamp`"；
+- 四个输入各有一条 rebuild 说明，空说明直接失败（没有重建路径的输入是死路）；
+- 每个 probe 的 docstring 必须写明 `blender -b <asset>` 与 `--skip-anim`，否则别人不知道复现成本能压到 60 s。
+
+**堵不住的那一半照实说**：没有任何检查能证明"这些数字当初确实由这个脚本产出"，除非再跑一次并逐位比对。这是证据式交付的固有上限，不是漏做。
+
+### 3. 提交的意义（按可验证性分三层）
+
+| 层 | 提交了什么 | 换机器后还剩什么 |
+| --- | --- | --- |
+| 方法 | 共享库 `character_hair.py` + 3 个 probe（各 ~500 行）+ 4 个输入指纹 | 能读、能改、能对着报告重做；需要自备 4 个 `.blend` |
+| 数值 | `docs/media/evidence/r1x-*/r1x-*.json`（顶点数、发梢高度、键数、VRM 状态、耗时） | 结论可核对，且被 31 项测试钉住；不含可执行资产 |
+| 门禁 | 72 项 unittest、`doc_contract --check`、`studio.py check`、`courses/hair-bob` | 全部在裸克隆上绿——这是"提交"最硬的价值：**别人不用信任我，跑一遍就知道文档有没有漂** |
+
+一句话：**提交保证的是"方法可读、数值可核、门禁可跑"，不保证"资产可再生"。** 后者要 74 MB 二进制（4 个输入）+ 每角色 ~33 MB 的 glb/vrm，`/build/` 被忽略是体积与许可的选择，不是遗漏。
+
+### 4. 如果要把资产也算进"可复现"
+
+三条路，按代价排序：
+
+1. **GitHub Release 附件**（推荐）：把 4 个输入打成一个 `character-inputs-2026-12.tar.zst`（约 40 MB，压缩后）挂在 release 上，`check_character_inputs.py` 加 `--fetch <url>`。仓库仍然只有文本，另一台机器一条命令补齐。
+2. **Git LFS**：把这 4 个 `.blend` 纳入 LFS。代价是每个 clone 都要拉 74 MB，且 LFS 配额会被渲染产物继续吃掉。
+3. **不提交，只写生成链**：接受"必须自备 CC0 模板 + 跑 R9"这个前提（现状）。文档已把这条链写清，但没有校验过"换一台机器真的能从模板造出同 sha256 的 R9 资产"——跨机器浮点差异未测，这一条仍是估计。
