@@ -64,7 +64,6 @@
 | [BODY-GT-E9-KNEE-EASE.md](../BODY-GT-E9-KNEE-EASE.md) | 实验记录（2026-12-23） | E9 骨架推导屈膝轴 + 袜筒膝窝余量：由左右髋连线推导 lateral hinge（本 rig `[1,0,0]`、与 world X 踝点差 0.000mm，可迁移到旋转/摆髋角色）；后膝 0–4mm 余量在 60° 把间隙 −0.395→+0.114mm、相交 38→0，但 90° 反而 −2.86→−4.10mm、自交 303→378；90°/120° 折叠对 gap/wall/ease/SD 全部不敏感（90° 248–672、120° 799–883）；含内表面法向朝内必修 4556/8960 的方法学坑 |
 | [CHARACTER-ASSET-INVENTORY.md](../CHARACTER-ASSET-INVENTORY.md) | 证据快照（2026-12-23） | 人物资产盘点：本仓库只跟踪 7 个 `.blend`（全是课程/道具，无角色头）；本机扫描 2,178 个模型（9.55 GiB，104 VRM / 149 GLB / 1,896 blend），34 个带面部形态键、197 个带骨架；R9 三角色 9 个产物字节数与旧记账逐字节一致（各 99 关节、`Face.baked` 形态键）；`tools/character_asset_inventory.py` 可复跑 |
 | [BODY-R10-KNEE-BASELINE.md](../BODY-R10-KNEE-BASELINE.md) | 实验记录（2026-12-23） | R10 R 线（VRoid 99 骨 `jk-girl-unified`，Body 4,648 v）膝部基线：骨架推导铰链轴 `[1,0,0]`、清零保存姿态漂移 0.00006mm、20° 踝后移 57.5mm/抬升 32.2mm 定符号；60° `s2_min 0.028`（3.9% 三角 <0.3）、90°/120° 膝带自交 **36/30 对**、120° `s1_max 1.782`（Anny 2.594）；自交判定抽到 `tri_intersect.py` 并修掉 E3 体素 SAT 漏报（E9 hero 60° 复算 198 不变） |
-| [student study corner README](../../workbench/student-study-corner/README.md) | 实验记录（2026-12-23，探索） | 放学后学生房角（无角色）：书包挂墙钉、眼镜置架、笔记本摊开，含房间/窗/桌椅/灯/书/铅笔/杯子与 append 的眼鏡和书包集合；比例与陈设研究，非成品角色环境 |
 | [BODY-CHARACTER02-CONTROLS.md](../BODY-CHARACTER02-CONTROLS.md) | 实验记录（2026-12-23） | 独立腰围与裙长、真实袜筒形态键、原生髋驱动、上身局部拟合负控 |
 | [BODY-CHARACTER01-ASSEMBLY.md](../BODY-CHARACTER01-ASSEMBLY.md) | 实验记录（2026-12-23） | 原生下半身组装、独立袜筒 DQS、反复适配漂移与上身摆位负控 |
 | [F2-ASSEMBLY-REPAIR.md](../F2-ASSEMBLY-REPAIR.md) | 当前事实源（2026-12-23） | F2 装配契约驱动资产修复：三路线量化对照、folding-stand 轴座、spiral/fan 几何修复、负控与语义台账核查 |
