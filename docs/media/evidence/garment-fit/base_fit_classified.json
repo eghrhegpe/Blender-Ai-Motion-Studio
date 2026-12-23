@@ -1,0 +1,164 @@
+{
+ "schema": "jk-base-fit-classified/v1",
+ "generated_at_utc": "2026-12-23T15:46:18Z",
+ "character": "jk-girl-unified.blend",
+ "pose": "REST",
+ "method": "exact triangle intersection + distance from body tri centroid to nearest garment boundary edge",
+ "garments": {
+  "Tops": {
+   "pairs_total": 335,
+   "truncated": false,
+   "opening_crossing": 233,
+   "interior_intersection": 102,
+   "interior_inner_layer": 96,
+   "interior_outer_surface": 6,
+   "opening_threshold_mm": 12.0,
+   "boundary_segments": 740,
+   "interior_clusters": [
+    {
+     "at": [
+      -0.03,
+      0.0,
+      1.32
+     ],
+     "pairs": 10
+    },
+    {
+     "at": [
+      0.03,
+      0.0,
+      1.32
+     ],
+     "pairs": 10
+    },
+    {
+     "at": [
+      -0.03,
+      -0.03,
+      1.29
+     ],
+     "pairs": 6
+    },
+    {
+     "at": [
+      0.0,
+      -0.03,
+      1.29
+     ],
+     "pairs": 6
+    },
+    {
+     "at": [
+      -0.21,
+      0.0,
+      1.29
+     ],
+     "pairs": 6
+    },
+    {
+     "at": [
+      0.21,
+      0.0,
+      1.29
+     ],
+     "pairs": 6
+    },
+    {
+     "at": [
+      -0.03,
+      0.03,
+      1.35
+     ],
+     "pairs": 4
+    },
+    {
+     "at": [
+      0.03,
+      0.03,
+      1.35
+     ],
+     "pairs": 4
+    }
+   ],
+   "dist_p05_mm": 1.759
+  },
+  "Skirt": {
+   "pairs_total": 72,
+   "truncated": false,
+   "opening_crossing": 50,
+   "interior_intersection": 22,
+   "interior_inner_layer": 8,
+   "interior_outer_surface": 14,
+   "opening_threshold_mm": 12.0,
+   "boundary_segments": 662,
+   "interior_clusters": [
+    {
+     "at": [
+      0.09,
+      -0.03,
+      1.02
+     ],
+     "pairs": 2
+    },
+    {
+     "at": [
+      0.06,
+      0.0,
+      1.02
+     ],
+     "pairs": 2
+    },
+    {
+     "at": [
+      0.09,
+      -0.06,
+      1.02
+     ],
+     "pairs": 2
+    },
+    {
+     "at": [
+      0.03,
+      0.03,
+      1.08
+     ],
+     "pairs": 2
+    },
+    {
+     "at": [
+      0.0,
+      0.03,
+      1.08
+     ],
+     "pairs": 2
+    },
+    {
+     "at": [
+      -0.03,
+      0.03,
+      1.08
+     ],
+     "pairs": 2
+    },
+    {
+     "at": [
+      -0.09,
+      -0.03,
+      1.02
+     ],
+     "pairs": 2
+    },
+    {
+     "at": [
+      -0.06,
+      0.0,
+      1.02
+     ],
+     "pairs": 2
+    }
+   ],
+   "dist_p05_mm": 3.029
+  }
+ },
+ "verdict": "124 interior intersections: 104 on inner-facing layers (normal opposes the body normal), 20 on outer-facing surface"
+}
