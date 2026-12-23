@@ -193,5 +193,12 @@ class EnforceTests(unittest.TestCase):
         self.assertFalse(ac.validate_number(math.inf))
 
 
+    def test_native_replay_bundle_includes_assembly_contract(self):
+        sys.path.insert(0, str(ROOT / "engine"))
+        from native_replay import SOURCES
+        self.assertIn("geometry_math.py", SOURCES)
+        self.assertIn("assembly_contract.py", SOURCES)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

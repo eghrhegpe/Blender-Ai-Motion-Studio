@@ -56,18 +56,19 @@ def pose_failures(poses):
     closed, half, opened = poses
     failures = set()
     for pos, name in zip(poses, ('closed', 'half-open', 'open'), strict=True):
-        assert set(pos) == {'Base', 'Hinge', 'Panel'} and all(pos.values()), name
+        assert set(pos) == {'Base', 'Hinge', 'Panel', '轴座'} and all(pos.values()), name
     for name, center, size in (
         ('Base', (0., 0., .018), (.36, .54, .036)),
         ('Panel', (0., -.032, .06), (.30, .38, .020)),
         ('Hinge', HINGE, (.34, .016, .016)),
+        ('轴座', (0., -.23, .044), (.12, .016, .016)),
     ):
         for coords, c, s in zip(zip(*closed[name]), center, size, strict=True):
             lo, hi = min(coords), max(coords)
             if abs((hi + lo) / 2 - c) > TOL or abs(hi - lo - s) > TOL:
                 failures.add((f'{name} closed placement', 0))
     for degrees, pos in ((45, half), (90, opened)):
-        for name in ('Base', 'Hinge'):
+        for name in ('Base', 'Hinge', '轴座'):
             if different(closed[name], pos[name]):
                 failures.add((f'{name} drift', degrees))
         expected = []

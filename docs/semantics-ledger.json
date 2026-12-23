@@ -241,6 +241,8 @@
       "courses": [
         "chair",
         "desk",
+        "fan-linked",
+        "folding-stand",
         "lamp",
         "nightstand"
       ]
@@ -613,6 +615,9 @@
         ],
         "symmetry": [
           "lesson"
+        ],
+        "assembly": [
+          "lesson"
         ]
       },
       "missing": [
@@ -627,11 +632,11 @@
         "cavity",
         "control_cage",
         "contact",
-        "assembly",
         "selection"
       ],
       "layers": {
         "lesson": [
+          "assembly",
           "envelope",
           "placement",
           "symmetry"
@@ -645,7 +650,7 @@
     {
       "id": "folding-stand",
       "title": "折叠支架·轴心实验",
-      "steps": 24,
+      "steps": 29,
       "chapters": 5,
       "declared": {
         "envelope": [
@@ -655,6 +660,9 @@
           "lesson"
         ],
         "topology": [
+          "lesson"
+        ],
+        "assembly": [
           "lesson"
         ]
       },
@@ -670,11 +678,11 @@
         "cavity",
         "control_cage",
         "contact",
-        "assembly",
         "selection"
       ],
       "layers": {
         "lesson": [
+          "assembly",
           "envelope",
           "placement",
           "topology"

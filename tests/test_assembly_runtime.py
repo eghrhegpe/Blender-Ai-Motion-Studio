@@ -88,6 +88,25 @@ class AssemblyRuntimeTests(unittest.TestCase):
             result = run_course(root, "arrayed", course)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_preserved_before_spiral_and_fan_models_fail_at_40_and_80mm(self):
+        cases = [
+            ("spiral-stair", ["中柱", "台阶"], "40.00 mm"),
+            ("fan-radial-array", ["轮毂", "扇叶"], "80.00 mm"),
+            ("fan-shared-edit", ["轮毂", "扇叶"], "80.00 mm"),
+        ]
+        with tempfile.TemporaryDirectory(prefix="assembly-before-") as root:
+            for cid, pair, needle in cases:
+                with self.subTest(course=cid):
+                    source = copy.deepcopy(json.loads(
+                        (ROOT / "docs/evidence/assembly-repair/before" / f"{cid}.json").read_text(encoding="utf8")))
+                    source["chapters"][-1]["relations"] = [
+                        {"objects": pair, "type": "contact", "tol": 0.001}]
+                    result = run_course(root, cid, source)
+                    output = result.stdout + result.stderr
+                    self.assertNotEqual(result.returncode, 0, output)
+                    self.assertIn(needle, output)
+                    self.assertIn("relations", output)
+
     def test_formal_chair_leg_shifted_down_16mm_is_caught_by_new_gate(self):
         source = copy.deepcopy(json.loads(
             (ROOT / "courses/chair/chair.json").read_text(encoding="utf8")))
@@ -104,7 +123,7 @@ class AssemblyRuntimeTests(unittest.TestCase):
 
     def test_formal_folding_stand_exposes_16mm_float_when_contact_is_declared(self):
         source = copy.deepcopy(json.loads(
-            (ROOT / "courses/folding-stand/folding-stand.json").read_text(encoding="utf8")))
+            (ROOT / "docs/evidence/assembly-repair/before/folding-stand.json").read_text(encoding="utf8")))
         source["chapters"][-1]["relations"] = [
             {"objects": ["Hinge", "Base"], "type": "contact", "tol": 0.001}]
         with tempfile.TemporaryDirectory(prefix="assembly-folding-") as root:
