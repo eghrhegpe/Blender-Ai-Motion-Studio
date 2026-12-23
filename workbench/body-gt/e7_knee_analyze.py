@@ -17,6 +17,9 @@ quads = data["quads"].astype(np.int64); W = data["W"].astype(np.float64); Q = da
 meta = json.load(open(E6 / "e6_blender_meta.json", encoding="utf-8"))
 names = meta["names"]; parent = np.array(meta["parents"])
 KNEE = names.index("lowerleg01.L"); knee_h = Q[KNEE, :3, 3]
+FT = names.index("foot.L")
+TOE_Y = float(np.mean([Q[names.index(n), 1, 3] for n in names if n.startswith("toe") and n.endswith(".L")]))
+ANTERIOR_SIGN = float(np.sign(TOE_Y - Q[FT, 1, 3])); FLEX_SIGN = -ANTERIOR_SIGN
 ev = np.load(OUT / "e7_eval.npz")
 tris = e3.fan_tris(quads); tc = vb[tris].mean(1)
 band = (np.abs(tc[:, 2] - knee_h[2]) < 0.075) & (tc[:, 0] > 0.02)
@@ -52,7 +55,7 @@ for vn in ["orig_lbs", "orig_dqs", "e6_lbs", "e6_dqs", "e6_cs", "e6_helper"]:
     print(vn, {k: (v["s2_min"], v["s2_p05"], v["s1_max"], v["s2_lt03"]) for k, v in res[vn].items()})
 
 # DQS oracle check: numpy custom DQS vs Blender native Preserve Volume at 90
-Wp = q.build_pose(Q, [2, 4, 6], parent, [(4, "x", -90.0)])
+Wp = q.build_pose(Q, [2, 4, 6], parent, [(4, "x", FLEX_SIGN * 90.0)])
 W_norm = W / np.maximum(W.sum(1, keepdims=True), 1e-12)
 py_dqs = e5d.dqs(vb, Q, Wp, W_norm)
 nat_dqs = ev["e6_dqs__90"].astype(np.float64)
@@ -60,7 +63,7 @@ diff = np.linalg.norm(py_dqs - nat_dqs, axis=1) * 1000
 dqs_oracle = dict(max_mm=round(float(diff.max()), 4), mean_mm=round(float(diff.mean()), 4), p95_mm=round(float(np.percentile(diff, 95)), 4))
 print("DQS native vs numpy@90", dqs_oracle)
 # LBS oracle check E6
-py_lbs = q.build_pose(Q, [2, 4, 6], parent, [(4, "x", -90.0)])
+py_lbs = q.build_pose(Q, [2, 4, 6], parent, [(4, "x", FLEX_SIGN * 90.0)])
 T = Wp @ np.linalg.inv(Q)
 import e6_fullbody_stylized as e6
 lbs = e6.lbs_dense(vb, T, W_norm)
@@ -68,7 +71,7 @@ diff2 = np.linalg.norm(lbs - ev["e6_lbs__90"].astype(np.float64), axis=1) * 1000
 lbs_oracle = dict(max_mm=round(float(diff2.max()), 4), mean_mm=round(float(diff2.mean()), 4))
 print("LBS native vs numpy@90", lbs_oracle)
 
-report = {"angles": [0, 30, 60, 90, 120], "knee_band": "|z-knee_z|<0.075, x>0.02", "variants": res,
+report = {"flex_world_x_deg_sign": FLEX_SIGN, "anterior_sign_y": ANTERIOR_SIGN, "angles": [0, 30, 60, 90, 120], "knee_band": "|z-knee_z|<0.075, x>0.02", "variants": res,
           "dqs_native_vs_numpy_knee90": dqs_oracle, "lbs_native_vs_numpy_knee90": lbs_oracle}
 (OUT / "e7_knee_report.json").write_text(json.dumps(report, indent=2))
 print("wrote", OUT / "e7_knee_report.json")

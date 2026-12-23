@@ -1,0 +1,94 @@
+{
+  "schema": "e7-pose-anatomy-audit-blender/v1",
+  "coordinate_frame": {
+    "anterior_sign_y": -1.0,
+    "flex_world_x_deg_sign": 1.0,
+    "note": "camera at +X; image left = anterior (-Y), image right = posterior (+Y)"
+  },
+  "landmark_vertex_indices": {
+    "patella_anterior": 11180,
+    "popliteal_posterior": 11227
+  },
+  "rows": {
+    "native_ext90": {
+      "label": "Anny native local-bone X=-90",
+      "ankle_dy_m": -0.4013,
+      "ankle_layer": "anterior",
+      "is_anatomical_flexion": false,
+      "knee_posterior_gap_y_m": 0.0707,
+      "ankle_z_m": -0.4243,
+      "knee_z_m": -0.3962,
+      "patella_pos": [
+        0.1126,
+        -0.0796,
+        -0.365
+      ],
+      "popliteal_pos": [
+        0.1327,
+        -0.0089,
+        -0.4362
+      ]
+    },
+    "native_flex90": {
+      "label": "Anny native local-bone X=+90",
+      "ankle_dy_m": 0.4013,
+      "ankle_layer": "posterior",
+      "is_anatomical_flexion": true,
+      "knee_posterior_gap_y_m": 0.092,
+      "ankle_z_m": -0.3683,
+      "knee_z_m": -0.3962,
+      "patella_pos": [
+        0.1136,
+        -0.0855,
+        -0.376
+      ],
+      "popliteal_pos": [
+        0.1262,
+        0.0065,
+        -0.3674
+      ]
+    },
+    "blender_ext90": {
+      "label": "Blender FK world X=-90 (old E7 sign)",
+      "ankle_dy_m": -0.3996,
+      "ankle_layer": "anterior",
+      "is_anatomical_flexion": false,
+      "knee_posterior_gap_y_m": 0.071,
+      "ankle_z_m": -0.4242,
+      "knee_z_m": -0.3962,
+      "patella_pos": [
+        0.1128,
+        -0.0799,
+        -0.3646
+      ],
+      "popliteal_pos": [
+        0.1303,
+        -0.0089,
+        -0.4365
+      ],
+      "native_same_angle_max_mm": 60.124,
+      "native_same_angle_mean_mm": 4.484
+    },
+    "blender_flex90": {
+      "label": "Blender FK world X=+90 (anatomical flexion)",
+      "ankle_dy_m": 0.3996,
+      "ankle_layer": "posterior",
+      "is_anatomical_flexion": true,
+      "knee_posterior_gap_y_m": 0.0914,
+      "ankle_z_m": -0.3682,
+      "knee_z_m": -0.3962,
+      "patella_pos": [
+        0.1128,
+        -0.0851,
+        -0.3758
+      ],
+      "popliteal_pos": [
+        0.1303,
+        0.0063,
+        -0.3673
+      ],
+      "native_same_angle_max_mm": 49.975,
+      "native_same_angle_mean_mm": 2.871
+    }
+  }
+}

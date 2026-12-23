@@ -25,6 +25,14 @@ names = meta["names"]
 parents = meta["parents"]
 KNEE = names.index("lowerleg01.L")
 knee_h = Q[KNEE, :3, 3].copy()
+# Anatomical sign: anterior is the direction from ankle to toes; knee flexion moves
+# the ankle POSTERIORLY. In this Anny source frame anterior is -Y, so world Rx(+deg).
+FT = names.index("foot.L")
+TOE_Y = float(np.mean([Q[names.index(n), 1, 3] for n in names if n.startswith("toe") and n.endswith(".L")]))
+ANTERIOR_SIGN = float(np.sign(TOE_Y - Q[FT, 1, 3]))
+FLEX_SIGN = -ANTERIOR_SIGN
+assert ANTERIOR_SIGN != 0.0
+print("anatomy audit: anterior_sign", ANTERIOR_SIGN, "flex_world_x_sign", FLEX_SIGN, flush=True)
 UP = [names.index("upperleg01.L"), names.index("upperleg02.L")]
 LO = [i for i, n in enumerate(names) if n.endswith(".L") and (
     n.startswith("lowerleg") or n == "foot.L" or n.startswith("toe"))]
@@ -128,8 +136,8 @@ add_light("Rim", (0.3, 1.6, 0.8), 85, 2.0, (0.95, 0.97, 1.0))
 cam_data = bpy.data.cameras.new("Cam"); cam = bpy.data.objects.new("Cam", cam_data)
 scene.collection.objects.link(cam); scene.camera = cam
 cam_data.lens = 52
-cam.location = (0.95, -0.75, -0.40)
-cam.rotation_euler = (Vector((0.16, -0.10, -0.44)) - Vector(cam.location)).to_track_quat("-Z", "Y").to_euler()
+cam.location = (1.35, -0.45, -0.42)
+cam.rotation_euler = (Vector((0.14, 0.02, -0.45)) - Vector(cam.location)).to_track_quat("-Z", "Y").to_euler()
 
 def clear_pose():
     for pb in arm_obj.pose.bones:
@@ -139,13 +147,13 @@ def clear_pose():
 def apply_pose(angle):
     clear_pose()
     nm = "lowerleg01.L"
-    R = Matrix.Rotation(math.radians(-float(angle)), 3, "X")
+    R = Matrix.Rotation(math.radians(FLEX_SIGN * float(angle)), 3, "X")
     M = arm.bones[nm].matrix_local.to_3x3()
     Rloc = M.inverted() @ R @ M
     pb = arm_obj.pose.bones[nm]; pb.rotation_mode = "QUATERNION"
     pb.rotation_quaternion = Rloc.to_quaternion()
     # helper bone: C_half about knee head in armature space (upperleg stays rest in these probes)
-    C = Matrix.Translation(Vector(knee_h)) @ Matrix.Rotation(math.radians(-float(angle) / 2.0), 4, "X") @ Matrix.Translation(-Vector(knee_h))
+    C = Matrix.Translation(Vector(knee_h)) @ Matrix.Rotation(math.radians(FLEX_SIGN * float(angle) / 2.0), 4, "X") @ Matrix.Translation(-Vector(knee_h))
     ph = arm_obj.pose.bones["knee_helper.L"]
     ph.matrix = C @ arm.bones["knee_helper.L"].matrix_local
     bpy.context.view_layer.update()

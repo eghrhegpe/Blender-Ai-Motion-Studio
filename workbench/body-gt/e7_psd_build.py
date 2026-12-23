@@ -1,7 +1,9 @@
 """E7-C: build knee-angle-driven pose-space corrective shape keys for E6 body.
 
-Key1 (90deg): inverse-skinned delta from Blender native Corrective Smooth target.
-Key2 (120deg): inverse-skinned delta from knee-helper target.
+Corrected flexion (world Rx +deg in this Anny source frame).
+Key1 (90deg): inverse-skinned delta from knee-helper target (best corrected-flexion 90 shape).
+Key2 (120deg): inverse-skinned delta from E6 LBS baseline (best available corrected-flexion 120 shape;
+Corrective Smooth / helper / DQS all fold or over-stretch at 120 in this weight setup).
 Outputs out/e7/e7_psd_keys.npz and e7_psd_report.json.
 """
 import json, sys
@@ -20,11 +22,14 @@ vb = data["v_best"].astype(np.float64); quads = data["quads"].astype(np.int64)
 W = data["W"].astype(np.float64); W /= np.maximum(W.sum(1, keepdims=True), 1e-12)
 Q = data["Q"].astype(np.float64); meta = json.load(open(E6 / "e6_blender_meta.json", encoding="utf-8"))
 parent = np.array(meta["parents"]); kz = Q[4, 2, 3]
+names = meta["names"]; FT = names.index("foot.L")
+TOE_Y = float(np.mean([Q[names.index(n), 1, 3] for n in names if n.startswith("toe") and n.endswith(".L")]))
+ANTERIOR_SIGN = float(np.sign(TOE_Y - Q[FT, 1, 3])); FLEX_SIGN = -ANTERIOR_SIGN
 ev = np.load(OUT / "e7_eval.npz")
 tris = e3.fan_tris(quads); tc = vb[tris].mean(1); band = (np.abs(tc[:, 2] - kz) < 0.075) & (tc[:, 0] > 0.02)
 
 def pose_T(ang):
-    Wp = q.build_pose(Q, [2, 4, 6], parent, [(4, "x", -float(ang))])
+    Wp = q.build_pose(Q, [2, 4, 6], parent, [(4, "x", FLEX_SIGN * float(ang))])
     return Wp @ np.linalg.inv(Q)
 def lbs(vv, T): return e6.lbs_dense(vv, T, W)
 def inv_apply(target, base, T):
@@ -42,10 +47,10 @@ def metrics(vp):
                 s1_p95=round(float(np.percentile(b, 95)), 3))
 
 T90 = pose_T(90); T120 = pose_T(120)
-D1 = inv_apply(ev["e6_cs__90"].astype(np.float64), lbs(vb, T90), T90)
-D2 = inv_apply(ev["e6_helper__120"].astype(np.float64), lbs(vb, T120), T120)
+D1 = inv_apply(ev["e6_helper__90"].astype(np.float64), lbs(vb, T90), T90)
+D2 = inv_apply(ev["e6_lbs__120"].astype(np.float64), lbs(vb, T120), T120)
 np.savez_compressed(OUT / "e7_psd_keys.npz", D1=D1.astype(np.float32), D2=D2.astype(np.float32))
-report = {"route": "PSD dual key: D1 from Corrective Smooth@90, D2 from helper@120",
+report = {"route": "PSD dual key (corrected flexion): D1 from helper@90, D2 from E6 LBS@120", "flex_world_x_deg_sign": FLEX_SIGN,
           "delta_max_mm": [round(float(np.linalg.norm(D1, axis=1).max() * 1000), 1), round(float(np.linalg.norm(D2, axis=1).max() * 1000), 1)],
           "delta_mean_mm": [round(float(np.linalg.norm(D1, axis=1).mean() * 1000), 2), round(float(np.linalg.norm(D2, axis=1).mean() * 1000), 2)],
           "poses": {}}

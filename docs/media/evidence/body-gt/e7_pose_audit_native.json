@@ -1,0 +1,34 @@
+{
+  "schema": "e7-pose-anatomy-audit/v1",
+  "coordinate_frame": {
+    "anterior_is_negative_y": true,
+    "toe_y_minus_ankle_y_m": -0.1466,
+    "anterior_sign": -1.0,
+    "flex_world_x_deg_sign": 1.0
+  },
+  "anny_native_local_bone": {
+    "ext90": {
+      "local_x_deg": -90.0,
+      "ankle_dy_m": -0.4293,
+      "ankle_dz_m": 0.3715,
+      "ankle_moves_posterior": false,
+      "native_bone_pose_ankle": [
+        0.13359999656677246,
+        -0.42879998683929443,
+        -0.4242999851703644
+      ]
+    },
+    "flex90": {
+      "local_x_deg": 90.0,
+      "ankle_dy_m": 0.3733,
+      "ankle_dz_m": 0.4275,
+      "ankle_moves_posterior": true,
+      "native_bone_pose_ankle": [
+        0.13079999387264252,
+        0.37380000948905945,
+        -0.3682999908924103
+      ]
+    }
+  },
+  "interpretation": "Anny native local-bone +X rotation moves ankle posteriorly (flexion); -X moves it anteriorly (hyperextension)."
+}

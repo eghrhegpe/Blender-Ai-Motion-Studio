@@ -98,11 +98,14 @@ add_light("Rim", (0.3, 1.6, 0.8), 85, 2.0, (0.95, 0.97, 1.0))
 cd = bpy.data.cameras.new("Cam"); cam = bpy.data.objects.new("Cam", cd); scene.collection.objects.link(cam); scene.camera = cam
 
 KN = "lowerleg01.L"; Rloc3 = arm.bones[KN].matrix_local.to_3x3()
+FT = names.index("foot.L")
+TOE_Y = float(np.mean([Q[names.index(n), 1, 3] for n in names if n.startswith("toe") and n.endswith(".L")]))
+ANTERIOR_SIGN = float(np.sign(TOE_Y - Q[FT, 1, 3])); FLEX_SIGN = -ANTERIOR_SIGN
 
 def set_pose(ang):
     for pb in arm_obj.pose.bones:
         pb.rotation_mode = "QUATERNION"; pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
-    R = Matrix.Rotation(math.radians(-float(ang)), 3, "X"); Rloc = Rloc3.inverted() @ R @ Rloc3
+    R = Matrix.Rotation(math.radians(FLEX_SIGN * float(ang)), 3, "X"); Rloc = Rloc3.inverted() @ R @ Rloc3
     arm_obj.pose.bones[KN].rotation_quaternion = Rloc.to_quaternion()
     if ang <= 90:
         x = ang / 90.0; w1 = x * x * (3 - 2 * x); w2 = 0.0
@@ -131,7 +134,7 @@ np.savez_compressed(os.path.join(out, "e7_hero_eval.npz"), **evals)
 # still renders: side closeup + inner 3/4, bare & sock
 def set_cam(view):
     if view == "side":
-        cd.lens = 52; cam.location = (0.95, -0.75, -0.40); tgt = (0.16, -0.10, -0.44)
+        cd.lens = 52; cam.location = (1.35, -0.45, -0.40); tgt = (0.14, 0.02, -0.45)
     else:
         cd.lens = 52; cam.location = (0.45, -0.95, -0.36); tgt = (0.12, -0.08, -0.44)
     cam.rotation_euler = (Vector(tgt) - Vector(cam.location)).to_track_quat("-Z", "Y").to_euler()
