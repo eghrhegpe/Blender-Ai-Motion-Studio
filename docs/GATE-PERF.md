@@ -178,10 +178,45 @@ rm -rf "$HOME/.cache/motion-studio/test-gate"   # 或自定义 cache dir
 
 1. **冷目标未全达**：4 核机器 fast gate 冷跑 38.4 s（距 30 s 差 8.4 s，CPU 已 318%）；完整冷门禁 9.13 min（距 4 min 差 5.1 min）。前者受核数上限，后者受 269 次 Blender 启动限制；需要 8+ 核或 C 路线进一步突破。
 2. **缓存依赖是保守超集**：改 `engine/`、`scripts/`、`tests/runner/` 或 runner 引用的文档会使大量/全部模块失效；改课程 JSON 会使引用该课程的模块/套件失效，引用通用课程清单的测试会依赖全部课程。安全但命中率会下降。
-3. **依赖闭包假设**：若测试通过运行时拼接路径读取未在源码中出现的资产，键可能未覆盖；当前测试已按源码引用补齐 `courses/docs/tools/workbench/perf/site.json` 并覆盖显式导入；未发现漏键，但这是非沙箱缓存的固有限制。后续若要更严格可在测试执行时用文件读取追踪做审计，而不是放宽缓存。
+3. **依赖闭包假设**：若测试通过运行时拼接路径读取未在源码中出现的资产，键可能未覆盖；已通过负控确认该残余风险（见第九节）。当前测试已按源码引用补齐 `courses/docs/tools/workbench/perf/site.json` 并覆盖显式导入；这是非沙箱缓存的固有限制。第三方 Python 包签名基于 `sys.path` 下 `.dist-info`/`.egg-info` 目录名（版本）；原地修改包源码但不改版本号、或没有元数据目录的临时模块不会换键，需清缓存或 `--no-cache`。发布级或生成物参与验收时使用 `--no-cache`。
 4. **缓存无自动清理**：按内容寻址持续累积 JSON，当前无 LRU/容量上限；需手动删目录或后续加简单保留策略（避免新增治理 CLI，可在 runner 内做上限清理，但本轮未做）。
 5. **跨机器/跨路径复用有限**：键绑定 Python 版本/平台/解释器路径、结果相关环境白名单、Blender 路径/版本；不同安装路径或版本会 miss（安全）。
-6. **clean evidence 与缓存命中**：clean commit 上若全部命中缓存，`clean_commit_evidence=true`，但逐项 `stored_source_identity` 会指出原始通过证据的来源（可能来自 dirty 但内容哈希一致的运行）；证据可追溯，但若规范要求“必须本次执行”需加 `--no-cache`。
+6. **clean evidence 与缓存命中**：clean commit 上若全部命中缓存，`clean_commit_evidence=true`，但逐项 `stored_source_identity` 会指出原始通过证据的来源（可能来自 dirty 但内容哈希一致的运行）；v2 证据另含 `evidence_origin`、`executed_this_run`、`tests_executed_this_run` 区分复用与本次执行。若规范要求“必须本次执行”需加 `--no-cache`。
 7. **顶层并行语义**：`--keep-going` 才启用顶层套件并行；默认 fail-fast 仍按顺序停止（unit 内部仍可分片并行）。browser smoke 暂不参与并行，避免浏览器/临时构建互相干扰。
 8. **C 未实现**：常驻 Blender worker 的状态污染和测试改造风险未验证；仅完成量化评估。后续若做，需独立隔离验证与负控，不并入本轮。
 9. **平台覆盖**：仅在 Linux 4 核/8 GB 实测；Windows/macOS 仅代码路径使用跨平台 API（`os.replace`、`Path`），未实机跑全量。
+
+## 九、轻量缓存正确性复核（2026-12-23，基线 `c77c0c5`）
+
+复核只做一次故障注入验证，不重跑完整实验，不扩大门禁体系。结果提交见本次复核提交。
+
+### 发现与最小修复
+
+| 风险 | 复核结果 | 最小修复 |
+|---|---|---|
+| unittest 因环境不足 skip 后被当作成功缓存 | 确认：临时夹具首次 `skipped=1` 写入 PASS，条件满足后不再执行；项目内 `tests/test_r_screen.py` 当前也因缺 `build/round3` 输出 skip | 缓存 schema 升为 `v2`；unit 分片通过 `unittest.TextTestResult.addSkip` 结构化探测（不解析混合日志），整套件解析末尾 `skipped=N`；有 skip 不写缓存，并在证据中标记 `cacheable=false`、`skip_reason`；旧 v1 缓存自然失效 |
+| 第三方 Python 包升级但解释器版本不变 | 确认：临时 `probe_dep` 1.0→2.0 后旧键仍命中 | 缓存键环境签名新增 `python_packages`（`sys.path` 内 `.dist-info`/`.egg-info` 元数据摘要）；升级立即换键 |
+| 缓存证据与实际执行证据混淆 | 原 `clean_commit_evidence=true` 全命中缓存时无法直接看出是否本次执行 | 每项缓存事件新增 `evidence`（`reused_cache`/`executed`）与 `executed_this_run`；顶层新增 `evidence_origin`（`reused_cache`/`mixed`/`executed`）、`tests_executed_this_run`、`cache.{reused,executed,module_hits,module_misses,uncacheable}` |
+| 运行时动态拼接路径读取未入静态闭包 | 确认残余：临时夹具 `data/value.txt` 运行时拼接路径变更后仍命中旧 PASS | 本轮不引入文件读取追踪框架；作为已知边界记录，发布级/生成物参与验收时使用 `--no-cache` |
+
+### 三项真实负控（隔离临时夹具，真实子进程执行）
+
+| 场景 | 修复前 | 修复后 |
+|---|---|---|
+| skip 条件解除后本应失败的测试 | 缓存命中，测试未执行 | 重新执行并失败，未写缓存；首次跳过时 `pending=0` |
+| 第三方包 1.0→2.0 后本应失败的测试 | 缓存命中，测试未执行 | 键变化，重新执行并失败 |
+| 运行时拼接路径对应的文件内容变化 | 缓存命中，测试未执行 | 仍缓存命中（见残余风险；未为单场景写特判） |
+
+证据文件：`docs/evidence/gate-perf/cache-correctness-review.json`。
+
+### 回归验证
+
+```bash
+MOTION_STUDIO_TEST_CACHE=0 python3 -m unittest tests.test_gate_perf tests.test_run_tests
+```
+
+结果为 `44 tests OK`（新增 4 个测试方法：skip 不缓存并可重跑、整套 unittest skip 不缓存、包元数据升级换键、缓存/执行证据区分）。
+
+真实 Fast gate（`--fast --jobs 4`）验证：冷跑 152 模块全 PASS（56.0 s）；热跑 151/152 模块命中、`tests.test_r_screen` 因 skip 每次重跑（3.3 s），证据 `evidence_origin=mixed`、`tests_executed_this_run=true`、`cache.module_hits=151`、`cache.module_misses=1`、`cache.uncacheable=1`。
+
+**复核结论**：已确认并修复两项会导致错误缓存命中的实际缺陷（skip 命中、第三方包升级漏键），并补齐证据语义区分；动态读取路径仍是非沙箱缓存的固有边界。日常增量可继续使用默认缓存；重要发布或生成物参与验收时使用 `--no-cache`。本轮不继续扩展性能优化或常驻 Blender worker。

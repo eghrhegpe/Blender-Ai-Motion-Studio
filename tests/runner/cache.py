@@ -3,9 +3,11 @@
 The cache is deliberately conservative: a key binds the suite command, runner
 and helper files, every Python import reachable from the suite's test files,
 all engine/script files, referenced course directories, documentation inputs
-where referenced, and the Python/Blender/environment signature.  Unknown or
-unavailable inputs fall back to a rerun; failed or warning suites are never
-stored.  Cache entries only hold pass evidence and include their provenance.
+where referenced, installed Python package metadata, and the
+Python/Blender/environment signature.  Unknown or unavailable inputs fall back
+to a rerun; failed or warning suites, and unittest modules with skipped tests,
+are never stored.  Cache entries only hold executed-pass evidence and include
+their provenance.
 """
 from __future__ import annotations
 
@@ -19,7 +21,7 @@ import re
 import subprocess
 import sys
 
-CACHE_SCHEMA = "v1"
+CACHE_SCHEMA = "v2"
 ENV_DISABLE = "MOTION_STUDIO_TEST_CACHE"
 ENV_DIR = "MOTION_STUDIO_TEST_CACHE_DIR"
 VOLATILE_ENV = {
@@ -292,6 +294,23 @@ def _blender_signature(blender, version_output):
             "version": version_output or "unavailable"}
 
 
+@lru_cache(maxsize=8)
+def _installed_packages_digest(sys_path):
+    """Fingerprint installed Python package metadata without importing packages."""
+    names = []
+    for entry in sys_path:
+        if not entry or not os.path.isdir(entry):
+            continue
+        try:
+            with os.scandir(entry) as items:
+                for item in items:
+                    if item.name.endswith((".dist-info", ".egg-info")):
+                        names.append(item.name)
+        except OSError:
+            continue
+    return _sha_bytes("\n".join(sorted(names)).encode("utf-8"))
+
+
 def _environment_signature(env, sys_extra):
     clean = {}
     for key, value in sorted(env.items()):
@@ -300,7 +319,9 @@ def _environment_signature(env, sys_extra):
         if key in ENV_KEYS or key.startswith(ENV_PREFIXES):
             clean[key] = value
     payload = {"python": sys.version.split()[0], "implementation": sys.implementation.name,
-               "platform": sys.platform, "env": clean}
+               "platform": sys.platform,
+               "python_packages": _installed_packages_digest(tuple(sys.path)),
+               "env": clean}
     payload.update(sys_extra or {})
     return payload
 
@@ -365,6 +386,8 @@ def lookup(key, label=None, command=None, root=None):
         return None
     if entry.get("schema") != CACHE_SCHEMA or entry.get("key") != key or entry.get("status") != "pass":
         return None
+    if entry.get("execution_evidence") != "executed_pass" or entry.get("tests_skipped") != 0:
+        return None
     if label is not None and entry.get("label") != label:
         return None
     if command is not None and entry.get("command") != [str(part) for part in command]:
@@ -383,6 +406,8 @@ def store(provenance, elapsed, source_identity=None, root=None, timestamp=None):
         "label": provenance.get("label"),
         "command": provenance.get("command"),
         "status": "pass",
+        "execution_evidence": "executed_pass",
+        "tests_skipped": 0,
         "elapsed": round(float(elapsed), 3),
         "stored_at": timestamp or __import__("time").strftime("%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()),
         "source_identity": source_identity,

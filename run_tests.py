@@ -570,6 +570,37 @@ def _unit_parts(command):
     return parts[:marker + 2], modules
 
 
+_UNITTEST_SKIP_SUMMARY_RE = re.compile(r"\bOK\s+\([^)]*\bskipped=(\d+)")
+_UNITTEST_SKIP_WRAPPER = """\
+import json, os, sys, unittest
+out = os.environ.get("GATE_SKIP_PROBE")
+class Result(unittest.TextTestResult):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.skipped_ids = []
+    def addSkip(self, test, reason):
+        self.skipped_ids.append(test.id())
+        super().addSkip(test, reason)
+runner = unittest.TextTestRunner(resultclass=Result)
+result = runner.run(unittest.defaultTestLoader.loadTestsFromNames(sys.argv[1:]))
+if out:
+    with open(out, "w", encoding="utf-8") as handle:
+        json.dump(sorted(result.skipped_ids), handle)
+raise SystemExit(0 if result.wasSuccessful() else 1)
+"""
+
+
+def _is_unittest_command(command):
+    parts = [str(part) for part in command or []]
+    return any(parts[i] == "-m" and i + 1 < len(parts) and parts[i + 1] == "unittest"
+               for i in range(len(parts) - 1))
+
+
+def _unittest_skipped_count(output):
+    matches = list(_UNITTEST_SKIP_SUMMARY_RE.finditer(output or ""))
+    return int(matches[-1].group(1)) if matches else 0
+
+
 def _distribute(items, workers):
     count = max(1, min(workers, len(items)))
     return [chunk for chunk in ([items[i::count] for i in range(count)]) if chunk]
@@ -585,12 +616,35 @@ def _unit_chunks(command, workers):
     return prefix, _distribute(modules, workers)
 
 
-def _run_unit_chunks(label, command, cwd, workers, prefix, chunks):
+def _run_unit_chunks(label, command, cwd, workers, prefix, chunks, parse_skips=False):
     def one(index, modules):
         started = time.time()
-        proc = subprocess.run([*prefix, *modules], cwd=cwd, capture_output=True,
+        probe_path = None
+        env = None
+        if parse_skips:
+            fd, probe_path = tempfile.mkstemp(prefix="gate-skips-", suffix=".json")
+            os.close(fd)
+            env = dict(os.environ)
+            env["GATE_SKIP_PROBE"] = probe_path
+            cmd = [str(prefix[0]), "-c", _UNITTEST_SKIP_WRAPPER, *modules]
+        else:
+            cmd = [*prefix, *modules]
+        proc = subprocess.run(cmd, cwd=cwd, capture_output=True, env=env,
                               text=True, encoding="utf-8", errors="replace")
-        return index, proc.returncode, proc.stdout, proc.stderr, time.time() - started
+        elapsed = time.time() - started
+        skipped = None
+        if parse_skips and proc.returncode == 0:
+            try:
+                raw = Path(probe_path).read_text(encoding="utf-8")
+                skipped = json.loads(raw) if raw.strip() else None
+            except (OSError, ValueError):
+                skipped = None
+            finally:
+                try:
+                    os.unlink(probe_path)
+                except OSError:
+                    pass
+        return index, proc.returncode, proc.stdout, proc.stderr, elapsed, skipped
 
     results = [None] * len(chunks)
     with ThreadPoolExecutor(max_workers=len(chunks), thread_name_prefix="unit-chunk") as pool:
@@ -598,7 +652,8 @@ def _run_unit_chunks(label, command, cwd, workers, prefix, chunks):
         for future in as_completed(futures):
             result = future.result()
             results[result[0]] = result
-    for index, code, out, err, elapsed in results:
+    skip_map = {}
+    for index, code, out, err, elapsed, skipped in results:
         with _PRINT_LOCK:
             print(f"=== unit chunk {index + 1}/{len(chunks)}: "
                   f"{'PASS' if code == 0 else f'FAIL (exit {code})'} in {elapsed:.1f}s "
@@ -609,7 +664,27 @@ def _run_unit_chunks(label, command, cwd, workers, prefix, chunks):
             if err:
                 sys.stderr.write(err)
                 sys.stderr.flush()
-    return all(result[1] == 0 for result in results)
+        if parse_skips and code == 0:
+            if not isinstance(skipped, list):
+                # Fail closed when the skip probe cannot report a reliable result.
+                skip_map.update({module: "unittest skip status unavailable"
+                                 for module in chunks[index]})
+            elif skipped:
+                attributed = {}
+                unattributed = []
+                for test_id in skipped:
+                    module = next((name for name in chunks[index]
+                                   if test_id == name or test_id.startswith(name + ".")), None)
+                    if module:
+                        attributed[module] = "unittest skipped"
+                    else:
+                        unattributed.append(test_id)
+                if unattributed:
+                    skip_map.update({module: "unittest skipped (unattributed)"
+                                     for module in chunks[index]})
+                else:
+                    skip_map.update(attributed)
+    return all(result[1] == 0 for result in results), skip_map
 
 
 def _run_unit_cached(label, command, cwd, started):
@@ -631,6 +706,9 @@ def _run_unit_cached(label, command, cwd, started):
         if entry:
             hits[module] = {
                 "status": "hit",
+                "evidence": "reused_cache",
+                "executed_this_run": False,
+                "tests_skipped": entry.get("tests_skipped", 0),
                 "key": provenance["key"],
                 "stored_at": entry.get("stored_at"),
                 "stored_source_identity": entry.get("source_identity"),
@@ -642,9 +720,12 @@ def _run_unit_cached(label, command, cwd, started):
             pending.append((module, module_label, module_command, provenance))
     module_state = dict(hits)
     for module in misses:
-        module_state[module] = {"status": "miss"}
-    event = {"status": "hit" if not misses else "miss", "hits": len(hits),
-             "misses": len(misses), "modules": module_state}
+        module_state[module] = {"status": "miss", "evidence": "executed",
+                                "executed_this_run": True}
+    event = {"status": "hit" if not misses else "miss",
+             "evidence": "reused_cache" if not misses else "executed",
+             "executed_this_run": bool(misses),
+             "hits": len(hits), "misses": len(misses), "modules": module_state}
     with _CACHE_LOCK:
         _CACHE_EVENTS[label] = event
     if not misses:
@@ -657,18 +738,34 @@ def _run_unit_cached(label, command, cwd, started):
               f"{len(misses)} to run", flush=True)
     workers = 1 if _TOP_LEVEL_PARALLEL else _RUN_WORKERS
     chunks = _distribute(misses, workers)
-    ok = _run_unit_chunks(label, command, cwd, workers, prefix, chunks)
+    ok, skip_map = _run_unit_chunks(label, command, cwd, workers, prefix, chunks, parse_skips=True)
     if ok:
+        uncacheable = {module: skip_map[module] for module in misses if module in skip_map}
+        if uncacheable:
+            with _PRINT_LOCK:
+                print(f"=== {label}: skipped tests in {len(uncacheable)} module(s); "
+                      f"success evidence not cached: {', '.join(sorted(uncacheable))}", flush=True)
         with _CACHE_LOCK:
             for module, module_label, module_command, provenance in pending:
-                if provenance and provenance.get("key"):
+                entry_state = {
+                    "status": "miss",
+                    "evidence": "executed",
+                    "executed_this_run": True,
+                    "key": provenance.get("key") if provenance else None,
+                    "dependencies_digest": provenance.get("dependencies_digest") if provenance else None,
+                    "dependencies_count": provenance.get("dependencies_count") if provenance else None,
+                }
+                if module in uncacheable:
+                    entry_state.update({"cacheable": False,
+                                        "skip_reason": uncacheable[module]})
+                    module_state[module] = entry_state
+                elif provenance and provenance.get("key"):
+                    entry_state["cacheable"] = True
                     _PENDING_CACHE.append((module_label, provenance, 0.0))
-                    module_state[module] = {
-                        "status": "miss",
-                        "key": provenance["key"],
-                        "dependencies_digest": provenance.get("dependencies_digest"),
-                        "dependencies_count": provenance.get("dependencies_count"),
-                    }
+                    module_state[module] = entry_state
+        event["cacheable"] = not uncacheable
+        if uncacheable:
+            event["uncacheable_modules"] = sorted(uncacheable)
     return ok
 
 
@@ -695,6 +792,9 @@ def run(label, command, cwd=ROOT, required=True):
                 elapsed = time.time() - started
                 info = {
                     "status": "hit",
+                    "evidence": "reused_cache",
+                    "executed_this_run": False,
+                    "tests_skipped": entry.get("tests_skipped", 0),
                     "key": provenance["key"],
                     "stored_at": entry.get("stored_at"),
                     "stored_source_identity": entry.get("source_identity"),
@@ -709,14 +809,29 @@ def run(label, command, cwd=ROOT, required=True):
                 return True
     unit_workers = 1 if _TOP_LEVEL_PARALLEL else _RUN_WORKERS
     prefix_chunks = _unit_chunks(command, unit_workers) if label == "unit tests" and unit_workers > 1 else None
+    unittest_suite = _is_unittest_command(command)
+    suite_output = ""
     if prefix_chunks:
         prefix, chunks = prefix_chunks
-        ok = _run_unit_chunks(label, command, cwd, _RUN_WORKERS, prefix, chunks)
+        ok, _ = _run_unit_chunks(label, command, cwd, _RUN_WORKERS, prefix, chunks)
         code = 0 if ok else 1
     elif _TOP_LEVEL_PARALLEL and command is not None:
         proc = subprocess.run([str(part) for part in command], cwd=cwd, capture_output=True,
                               text=True, encoding="utf-8", errors="replace")
         code = proc.returncode
+        suite_output = (proc.stdout or "") + (proc.stderr or "")
+        with _PRINT_LOCK:
+            if proc.stdout:
+                sys.stdout.write(proc.stdout)
+                sys.stdout.flush()
+            if proc.stderr:
+                sys.stderr.write(proc.stderr)
+                sys.stderr.flush()
+    elif unittest_suite and _CACHE_ENABLED and command is not None:
+        proc = subprocess.run([str(part) for part in command], cwd=cwd, capture_output=True,
+                              text=True, encoding="utf-8", errors="replace")
+        code = proc.returncode
+        suite_output = (proc.stdout or "") + (proc.stderr or "")
         with _PRINT_LOCK:
             if proc.stdout:
                 sys.stdout.write(proc.stdout)
@@ -735,14 +850,27 @@ def run(label, command, cwd=ROOT, required=True):
     with _PRINT_LOCK:
         print(f"=== {label}: {'PASS' if ok else f'FAIL (exit {code})'} in {elapsed:.1f}s", flush=True)
     if ok and _CACHE_ENABLED and provenance and provenance.get("key"):
+        skipped_count = _unittest_skipped_count(suite_output) if unittest_suite else 0
+        event = {
+            "status": "miss",
+            "evidence": "executed",
+            "executed_this_run": True,
+            "key": provenance["key"],
+            "dependencies_digest": provenance.get("dependencies_digest"),
+            "dependencies_count": provenance.get("dependencies_count"),
+        }
+        if skipped_count:
+            event.update({"cacheable": False, "skip_reason": "unittest skipped",
+                          "tests_skipped": skipped_count})
+            with _PRINT_LOCK:
+                print(f"=== {label}: {skipped_count} test(s) skipped; success evidence not cached",
+                      flush=True)
+        else:
+            event["cacheable"] = True
+            with _CACHE_LOCK:
+                _PENDING_CACHE.append((label, provenance, elapsed))
         with _CACHE_LOCK:
-            _PENDING_CACHE.append((label, provenance, elapsed))
-            _CACHE_EVENTS[label] = {
-                "status": "miss",
-                "key": provenance["key"],
-                "dependencies_digest": provenance.get("dependencies_digest"),
-                "dependencies_count": provenance.get("dependencies_count"),
-            }
+            _CACHE_EVENTS[label] = event
     return ok
 
 def browser_smoke():
@@ -804,6 +932,16 @@ def _evidence_record(args, blender, changed_info, suites, status, result, source
     source_before = source_before or {}
     source_after = source_after if source_after is not None else source_before
     info = changed_info or {}
+    cache_events = list(_CACHE_EVENTS.values())
+    module_hits = sum(event.get("hits", 0) for event in cache_events if "modules" in event)
+    module_misses = sum(event.get("misses", 0) for event in cache_events if "modules" in event)
+    suite_hits = sum(1 for event in cache_events if event.get("status") == "hit")
+    suite_misses = sum(1 for event in cache_events if event.get("status") == "miss")
+    any_reuse = bool(suite_hits or module_hits)
+    any_executed = bool(suite_misses or module_misses)
+    evidence_origin = ("reused_cache" if any_reuse and not any_executed else
+                       "executed" if any_executed and not any_reuse else
+                       "mixed" if any_reuse and any_executed else "none")
     return {
         "schema": 1,
         "command": [str(part) for part in [Path(sys.argv[0]).name, *sys.argv[1:]]],
@@ -832,9 +970,18 @@ def _evidence_record(args, blender, changed_info, suites, status, result, source
         "escalated_full_gate": info.get("escalated_full_gate"),
         "cache": {
             "enabled": bool(_CACHE_ENABLED),
-            "hits": sum(1 for event in _CACHE_EVENTS.values() if event.get("status") == "hit"),
-            "misses": sum(1 for event in _CACHE_EVENTS.values() if event.get("status") == "miss"),
+            "hits": suite_hits,
+            "misses": suite_misses,
+            "reused": suite_hits,
+            "executed": suite_misses,
+            "module_hits": module_hits,
+            "module_misses": module_misses,
+            "uncacheable": sum(1 for event in cache_events
+                               if event.get("cacheable") is False),
         },
+        "evidence_origin": evidence_origin,
+        "tests_executed_this_run": any(event.get("executed_this_run")
+                                       for event in cache_events),
         "suites": [{
             "label": label,
             "command": [str(part) for part in command] if command is not None else None,

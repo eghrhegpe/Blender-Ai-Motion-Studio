@@ -164,6 +164,118 @@ class GateCacheTests(unittest.TestCase):
             self.assertFalse(run_tests.run("unit tests", command, cwd=self.root))
         self.assertEqual(run_tests._PENDING_CACHE, [])
 
+    def test_skipped_tests_are_never_cached_and_rerun_when_enabled(self):
+        run_tests.ROOT = self.root
+        run_tests._CACHE_ENABLED = True
+        run_tests._CACHE_MANIFEST = None
+        run_tests._CACHE_HASHES = {}
+        run_tests._CACHE_EVENTS = {}
+        run_tests._PENDING_CACHE = []
+        run_tests._RUN_WORKERS = 2
+        marker = self.root / "ran.txt"
+        test_path = self.root / "tests" / "test_skip.py"
+        test_path.write_text(
+            "# test-suite: unit\nimport os, unittest\nfrom pathlib import Path\n"
+            "class T(unittest.TestCase):\n"
+            "    @unittest.skipUnless(os.environ.get('GATE_CACHE_PROBE'), 'optional tool absent')\n"
+            "    def test_needs_tool(self):\n"
+            "        Path('ran.txt').write_text('yes')\n", encoding="utf-8")
+        command = [sys.executable, "-m", "unittest", "tests.test_skip"]
+        os.environ.pop("GATE_CACHE_PROBE", None)
+        self.assertTrue(run_tests.run("unit tests", command, cwd=self.root))
+        self.assertFalse(marker.exists())
+        self.assertEqual(run_tests._PENDING_CACHE, [])
+        event = run_tests._CACHE_EVENTS["unit tests"]
+        self.assertFalse(event["cacheable"])
+        self.assertEqual(event["uncacheable_modules"], ["tests.test_skip"])
+        state = event["modules"]["tests.test_skip"]
+        self.assertFalse(state["cacheable"])
+        self.assertEqual(state["skip_reason"], "unittest skipped")
+        # Once the skip condition clears, the test must execute again instead of
+        # reusing a cached "pass" from the skipped run.
+        os.environ["GATE_CACHE_PROBE"] = "1"
+        try:
+            run_tests._CACHE_MANIFEST = None
+            run_tests._CACHE_HASHES = {}
+            run_tests._PENDING_CACHE = []
+            self.assertTrue(run_tests.run("unit tests", command, cwd=self.root))
+            self.assertTrue(marker.exists())
+            self.assertEqual(len(run_tests._PENDING_CACHE), 1)
+        finally:
+            os.environ.pop("GATE_CACHE_PROBE", None)
+
+    def test_whole_unittest_suite_with_skips_is_not_cached(self):
+        run_tests.ROOT = self.root
+        run_tests._CACHE_ENABLED = True
+        run_tests._CACHE_MANIFEST = None
+        run_tests._CACHE_HASHES = {}
+        run_tests._CACHE_EVENTS = {}
+        run_tests._PENDING_CACHE = []
+        (self.root / "tests" / "test_site_skip.py").write_text(
+            "# test-suite: unit\nimport unittest\nclass T(unittest.TestCase):\n"
+            "    @unittest.skip('not available')\n"
+            "    def test_skip(self): pass\n", encoding="utf-8")
+        command = [sys.executable, "-m", "unittest", "tests.test_site_skip"]
+        self.assertTrue(run_tests.run("site unit tests", command, cwd=self.root))
+        self.assertEqual(run_tests._PENDING_CACHE, [])
+        event = run_tests._CACHE_EVENTS["site unit tests"]
+        self.assertFalse(event["cacheable"])
+        self.assertEqual(event["tests_skipped"], 1)
+
+    def test_installed_package_metadata_upgrade_changes_key(self):
+        site = Path(self._tmp.name) / "site-packages"
+        site.mkdir()
+        dist = site / "probe_dep-1.0.dist-info"
+        dist.mkdir()
+        sys.path.insert(0, str(site))
+        cache._installed_packages_digest.cache_clear()
+        try:
+            before = self.key_for()
+            dist.rename(site / "probe_dep-2.0.dist-info")
+            cache._installed_packages_digest.cache_clear()
+            after = self.key_for()
+        finally:
+            sys.path.remove(str(site))
+            cache._installed_packages_digest.cache_clear()
+        self.assertNotEqual(before["environment"]["python_packages"],
+                            after["environment"]["python_packages"])
+        self.assertNotEqual(before["key"], after["key"])
+
+    def test_evidence_distinguishes_reused_cache_from_executed_tests(self):
+        from types import SimpleNamespace
+        args = SimpleNamespace(changed=None, geometry=False, fast=True, all=False)
+        run_tests._CACHE_EVENTS = {"unit tests": {
+            "status": "hit", "evidence": "reused_cache", "executed_this_run": False}}
+        hit = run_tests._evidence_record(args, None, {}, [("unit tests", ["x"], True)],
+                                         {"unit tests": "pass"}, "pass", {"dirty": False})
+        self.assertEqual(hit["evidence_origin"], "reused_cache")
+        self.assertFalse(hit["tests_executed_this_run"])
+        self.assertEqual(hit["cache"]["reused"], 1)
+        self.assertEqual(hit["cache"]["executed"], 0)
+        run_tests._CACHE_EVENTS = {
+            "unit tests": {"status": "hit", "evidence": "reused_cache", "executed_this_run": False},
+            "lamp.py": {"status": "miss", "evidence": "executed", "executed_this_run": True,
+                        "cacheable": True},
+        }
+        mixed = run_tests._evidence_record(args, None, {}, [("unit tests", ["x"], True),
+                                                              ("lamp.py", ["y"], True)],
+                                             {"unit tests": "pass", "lamp.py": "pass"}, "pass",
+                                             {"dirty": False})
+        self.assertEqual(mixed["evidence_origin"], "mixed")
+        self.assertTrue(mixed["tests_executed_this_run"])
+        self.assertEqual(mixed["cache"]["reused"], 1)
+        self.assertEqual(mixed["cache"]["executed"], 1)
+        # A partially cached unit suite is mixed even though the suite event is a miss.
+        run_tests._CACHE_EVENTS = {"unit tests": {
+            "status": "miss", "hits": 151, "misses": 1, "executed_this_run": True,
+            "modules": {}}}
+        partial = run_tests._evidence_record(args, None, {}, [("unit tests", ["x"], True)],
+                                             {"unit tests": "pass"}, "pass", {"dirty": False})
+        self.assertEqual(partial["evidence_origin"], "mixed")
+        self.assertTrue(partial["tests_executed_this_run"])
+        self.assertEqual(partial["cache"]["module_hits"], 151)
+        self.assertEqual(partial["cache"]["module_misses"], 1)
+
     def test_parallel_unit_modules_preserve_results_and_are_balanced(self):
         self.assertEqual(run_tests._parse_jobs("auto"), max(1, min(4, os.cpu_count() or 1)))
         self.assertEqual(run_tests._parse_jobs("2"), 2)

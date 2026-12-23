@@ -1,0 +1,288 @@
+{
+  "baseline": "c77c0c5",
+  "reviewed_at": "2026-12-23T06:15:00Z",
+  "cache_schema": "v2",
+  "method": "temporary git-less fixture repo; run_tests.run with isolated MOTION_STUDIO_TEST_CACHE_DIR; each probe changes only an input that should force a miss and checks whether the test subprocess executes",
+  "before_fix": {
+    "skip": {
+      "first_ok": true,
+      "first_events": {
+        "unit tests": {
+          "status": "miss",
+          "hits": 0,
+          "misses": 1,
+          "modules": {
+            "tests.test_skip": {
+              "status": "miss",
+              "key": "8f0dc5d43447e3a1edf4d7793ab23a4d7a4cb5c1f3457a08a21dca84f76d9b5c",
+              "dependencies_digest": "8f0dc5d43447e3a1edf4d7793ab23a4d7a4cb5c1f3457a08a21dca84f76d9b5c",
+              "dependencies_count": 2
+            }
+          }
+        }
+      },
+      "second_ok_after_condition_enabled": true,
+      "second_executed": false,
+      "second_events": {
+        "unit tests": {
+          "status": "hit",
+          "hits": 1,
+          "misses": 0,
+          "modules": {
+            "tests.test_skip": {
+              "status": "hit",
+              "key": "8f0dc5d43447e3a1edf4d7793ab23a4d7a4cb5c1f3457a08a21dca84f76d9b5c",
+              "stored_at": "2026-12-23T06:10:49Z",
+              "stored_source_identity": "probe",
+              "dependencies_digest": "8f0dc5d43447e3a1edf4d7793ab23a4d7a4cb5c1f3457a08a21dca84f76d9b5c",
+              "dependencies_count": 2
+            }
+          }
+        }
+      },
+      "would_fail_if_executed": true
+    },
+    "third_party": {
+      "first_ok": true,
+      "first_events": {
+        "unit tests": {
+          "status": "miss",
+          "hits": 0,
+          "misses": 1,
+          "modules": {
+            "tests.test_dep": {
+              "status": "miss",
+              "key": "7ea57dc623da99b7fde3169ea16a061f0fa9001f3f85048742f09a85be4c7c06",
+              "dependencies_digest": "7ea57dc623da99b7fde3169ea16a061f0fa9001f3f85048742f09a85be4c7c06",
+              "dependencies_count": 2
+            }
+          }
+        }
+      },
+      "second_ok_after_upgrade_to_failing": true,
+      "second_executed": false,
+      "second_events": {
+        "unit tests": {
+          "status": "hit",
+          "hits": 1,
+          "misses": 0,
+          "modules": {
+            "tests.test_dep": {
+              "status": "hit",
+              "key": "7ea57dc623da99b7fde3169ea16a061f0fa9001f3f85048742f09a85be4c7c06",
+              "stored_at": "2026-12-23T06:10:49Z",
+              "stored_source_identity": "probe",
+              "dependencies_digest": "7ea57dc623da99b7fde3169ea16a061f0fa9001f3f85048742f09a85be4c7c06",
+              "dependencies_count": 2
+            }
+          }
+        }
+      },
+      "would_fail_if_executed": true
+    },
+    "dynamic_file": {
+      "first_ok": true,
+      "first_events": {
+        "unit tests": {
+          "status": "miss",
+          "hits": 0,
+          "misses": 1,
+          "modules": {
+            "tests.test_dyn": {
+              "status": "miss",
+              "key": "8dd0e4e472bde0eacc3555f419b439b78a9e5667dd376c38d10fd274870c6e45",
+              "dependencies_digest": "8dd0e4e472bde0eacc3555f419b439b78a9e5667dd376c38d10fd274870c6e45",
+              "dependencies_count": 2
+            }
+          }
+        }
+      },
+      "second_ok_after_failing_input_change": true,
+      "second_executed": false,
+      "second_events": {
+        "unit tests": {
+          "status": "hit",
+          "hits": 1,
+          "misses": 0,
+          "modules": {
+            "tests.test_dyn": {
+              "status": "hit",
+              "key": "8dd0e4e472bde0eacc3555f419b439b78a9e5667dd376c38d10fd274870c6e45",
+              "stored_at": "2026-12-23T06:10:49Z",
+              "stored_source_identity": "probe",
+              "dependencies_digest": "8dd0e4e472bde0eacc3555f419b439b78a9e5667dd376c38d10fd274870c6e45",
+              "dependencies_count": 2
+            }
+          }
+        }
+      },
+      "would_fail_if_executed": true
+    }
+  },
+  "after_fix": {
+    "skip": {
+      "first_ok": true,
+      "first_events": {
+        "unit tests": {
+          "status": "miss",
+          "hits": 0,
+          "misses": 1,
+          "modules": {
+            "tests.test_skip": {
+              "status": "miss",
+              "evidence": "executed",
+              "executed_this_run": true,
+              "key": "dc561fd80932418e143e6784ceb898eb28591c7300ad1f60751aa17e3894509e",
+              "dependencies_digest": "dc561fd80932418e143e6784ceb898eb28591c7300ad1f60751aa17e3894509e",
+              "dependencies_count": 2,
+              "cacheable": false,
+              "skip_reason": "unittest skipped"
+            }
+          },
+          "cacheable": false,
+          "uncacheable_modules": [
+            "tests.test_skip"
+          ]
+        }
+      },
+      "first_pending_cache_entries": 0,
+      "second_ok_after_condition_enabled": false,
+      "second_executed": true,
+      "second_events": {
+        "unit tests": {
+          "status": "miss",
+          "hits": 0,
+          "misses": 1,
+          "modules": {
+            "tests.test_skip": {
+              "status": "miss",
+              "evidence": "executed",
+              "executed_this_run": true
+            }
+          }
+        }
+      },
+      "would_fail_if_executed": true
+    },
+    "third_party": {
+      "first_ok": true,
+      "first_events": {
+        "unit tests": {
+          "status": "miss",
+          "hits": 0,
+          "misses": 1,
+          "modules": {
+            "tests.test_dep": {
+              "status": "miss",
+              "evidence": "executed",
+              "executed_this_run": true,
+              "key": "64c1fa2263ddf89650fda9a3a6796b7f9d9cfd1b01f3cc1be5b6a41b5cb03ade",
+              "dependencies_digest": "64c1fa2263ddf89650fda9a3a6796b7f9d9cfd1b01f3cc1be5b6a41b5cb03ade",
+              "dependencies_count": 2,
+              "cacheable": true
+            }
+          },
+          "cacheable": true
+        }
+      },
+      "second_ok_after_upgrade_to_failing": false,
+      "second_executed": true,
+      "second_events": {
+        "unit tests": {
+          "status": "miss",
+          "hits": 0,
+          "misses": 1,
+          "modules": {
+            "tests.test_dep": {
+              "status": "miss",
+              "evidence": "executed",
+              "executed_this_run": true
+            }
+          }
+        }
+      },
+      "would_fail_if_executed": true
+    },
+    "dynamic_file": {
+      "first_ok": true,
+      "first_events": {
+        "unit tests": {
+          "status": "miss",
+          "hits": 0,
+          "misses": 1,
+          "modules": {
+            "tests.test_dyn": {
+              "status": "miss",
+              "evidence": "executed",
+              "executed_this_run": true,
+              "key": "20bc7e4ef70d12faf315701dbeae337ac42166d72393158682f9df8e2d9c2980",
+              "dependencies_digest": "20bc7e4ef70d12faf315701dbeae337ac42166d72393158682f9df8e2d9c2980",
+              "dependencies_count": 2,
+              "cacheable": true
+            }
+          },
+          "cacheable": true
+        }
+      },
+      "second_ok_after_failing_input_change": true,
+      "second_executed": false,
+      "second_events": {
+        "unit tests": {
+          "status": "hit",
+          "hits": 1,
+          "misses": 0,
+          "modules": {
+            "tests.test_dyn": {
+              "status": "hit",
+              "evidence": "reused_cache",
+              "executed_this_run": false,
+              "tests_skipped": 0,
+              "key": "20bc7e4ef70d12faf315701dbeae337ac42166d72393158682f9df8e2d9c2980",
+              "stored_at": "2026-12-23T06:15:05Z",
+              "stored_source_identity": "probe",
+              "dependencies_digest": "20bc7e4ef70d12faf315701dbeae337ac42166d72393158682f9df8e2d9c2980",
+              "dependencies_count": 2
+            }
+          }
+        }
+      },
+      "would_fail_if_executed": true
+    }
+  },
+  "residual": {
+    "dynamic_runtime_paths": "Synthetic runtime-constructed repo file read still hits a stale cache entry; static closure has no runtime file-read tracing. Existing tests are not fully traced, so use --no-cache for release gates when generated build/release artifacts are inputs."
+  },
+  "fast_gate_validation": {
+    "command": "MOTION_STUDIO_TEST_CACHE_DIR=<dir> python3 run_tests.py --fast --jobs 4 --evidence <path>",
+    "cold": {
+      "result": "pass",
+      "duration_s": 56.0,
+      "cache": {
+        "hits": 0,
+        "misses": 1,
+        "module_hits": 0,
+        "module_misses": 152,
+        "uncacheable": 1
+      },
+      "evidence_origin": "executed",
+      "tests_executed_this_run": true
+    },
+    "warm": {
+      "result": "pass",
+      "duration_s": 3.3,
+      "cache": {
+        "hits": 0,
+        "misses": 1,
+        "module_hits": 151,
+        "module_misses": 1,
+        "uncacheable": 1
+      },
+      "evidence_origin": "mixed",
+      "tests_executed_this_run": true,
+      "noncached_modules": [
+        "tests.test_r_screen"
+      ]
+    },
+    "note": "current snapshot 152 unit modules; tests.test_r_screen has 1 skipped test because build/round3 and build/round4 outputs are absent"
+  }
+}
