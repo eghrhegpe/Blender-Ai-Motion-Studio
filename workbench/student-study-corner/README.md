@@ -1,6 +1,6 @@
 # After school · student study corner
 
-A small, character-free Japanese student room corner built around the existing BAMS randoseru and glasses assets. The bag hangs from a wall peg; the glasses sit on a small stand beside an open notebook.
+A small, character-free Japanese student room corner built around the existing BAMS randoseru and glasses assets. The bag hangs from a wall peg; the glasses sit on a small stand beside an open case and notebook.
 
 The scene includes the editable room corner, window, desk, chair, lamp, books, notebook, pencils, mug, and the appended eyewear and randoseru collections. It is intended as a proportion and staging study, not a finished character environment.
 

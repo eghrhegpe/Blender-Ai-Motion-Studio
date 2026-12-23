@@ -52,6 +52,8 @@ LAMP_SHADE=mat('Lamp shade · warm enamel',(.78,.59,.30),.32,.2)
 WARM=mat('Lamp bulb · warm glow',(1,.71,.35),.28,0,(1,.55,.23))
 PENCIL=mat('Pencils · ochre',(.76,.40,.095),.32)
 MUG=mat('Cup · celadon',(.33,.49,.40),.28)
+CASE=mat('Spectacle case · muted blue leather',(.14,.25,.34),.38)
+CASE_LINING=mat('Spectacle case · soft lining',(.37,.42,.40),.85)
 
 def cube(name,loc,dims,material,coll,bevel=0,seg=3):
     bpy.ops.mesh.primitive_cube_add(size=1,location=loc); o=bpy.context.object; o.name=name
@@ -179,6 +181,13 @@ cylinder('Tea mug · celadon body',(.52,-.10,.76),(.52,-.10,.865),.047,MUG,STUDY
 cylinder('Tea mug · tea surface',(.52,-.10,.864),(.52,-.10,.866),.035,OAK_EDGE,STUDY,32)
 curve('Tea mug · handle',[(.56,-.10,.845),(.61,-.10,.845),(.622,-.10,.81),(.61,-.10,.78),(.56,-.10,.78)],.008,MUG,STUDY)
 
+# Open spectacle case, beside a small stand that keeps the open glasses visible.
+cube('Spectacle case · lower shell',(.25,-.13,.779),(.18,.09,.032),CASE,STUDY,.012,4)
+cube('Spectacle case · velvet well',(.25,-.13,.797),(.15,.064,.009),CASE_LINING,STUDY,.015,4)
+cube('Spectacle case · open lid',(.25,-.075,.835),(.18,.014,.092),CASE,STUDY,.010,4)
+cube('Spectacle case · lid lining',(.25,-.084,.835),(.153,.006,.068),CASE_LINING,STUDY,.012,4)
+for x in (.19,.25,.31):
+    cylinder('Spectacle case · hinge',(x,-.071,.792),(x+.022,-.071,.792),.0045,METAL,STUDY,16)
 # Discreet spectacle stand: low wood base and two brass cradle arms.
 cube('Spectacle stand · wood base',(.26,.15,.779),(.19,.09,.035),OAK_LIGHT,STUDY,.012,4)
 for x in (.22,.30):
