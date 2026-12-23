@@ -449,3 +449,72 @@ blender -b -P workbench/body-gt/check_measurement_binding.py -- --input m4-out/h
 python workbench/body-gt/render_anny_reachability.py --results m4-out --out m4.webp
 python tests/test_anny_reachability.py
 ```
+
+## M5：全身八项目标与真实头部/体表差异（2026-12-23）
+
+重新取得 SHA 固定的原生 VRoid V03，Blender 4.3.2 导出与 M1 相同的
+Body/Face 皮肤材质槽、关节坐标，确认八项共享目标重算一致（<0.1µm）。
+从 M4 C 解出发，复用 Anny 0.6.2 原生大腿/小腿长度、左右手整体缩放、
+手指长度控制（左右绑定为同一参数），并保留原生身高插值的实际输出核对。
+7 个新增控制组 ±1 端点共 15 样本；腿长控制在身高固定时影响上身和腰围，
+不能直接叠加。D 拟合 M1 八项；E 在 D 基础上再拟合三个头部与两个腰部
+代理（13 项），各拟合一次，限制 22 次函数求值、原生局部 [-1,1]，
+轻量参数偏移正则 .04。不是全局最优证明。
+
+| 实测相对 V03 误差（mm） | M4 C | M5 D | M5 E |
+|---|---:|---:|---:|
+| 八项最大绝对误差 | 33.443 | 0.00226 | 6.562 |
+| 头关节到头顶 | −62.696 | −65.043 | −32.355 |
+| 头顶12%高度带横向宽度 | −50.169 | −53.081 | −20.341 |
+| 头顶12%高度带前后深度 | −17.740 | −21.292 | −1.216 |
+| 腰截面宽 | +14.047 | +7.942 | −2.020 |
+| 腰截面深 | −19.840 | −14.594 | −2.099 |
+
+D 达成真实皮肤身高、腰截面围度、肩关节跨度、双侧平均上/前臂、大/小腿
+及中指端手长八项，每项均远小于声明容差。手整体/手指控制组合保留自由度，
+未验证真实掌宽、腕宽、单指长度。E 的头部纵、横轴参数均近 +1，
+但头部三个代理其中两项仍差逾 20mm，且大/小腿分别短 6.45/6.56mm，
+牺牲先前合格项。**D 是尺寸目标可行样本，E 是形状探索负结果；E 不替换 D。**
+头关节到头顶是骨架/几何代理而非下颌到头顶的头高，不保证两个母版同解剖定位。
+头顶 12% 的宽深是真实无头发皮肤网格包围盒，不代表完整头宽/深。
+
+![M5 实际全身正侧不同比例（A/T 休息姿态尚未统一）](media/evidence/body-gt/m5-anny-wholebody.webp)
+
+![M5 实际 Blender Cycles 相同米制镜头头颈对照](media/evidence/body-gt/m5-anny-head-native.webp)
+
+灰模面板取实际皮肤槽，V03 黑色眼眶来自未纳入眼球、虹膜等独立材质，
+不表示角色原始模型缺眼。Anny 的头部 E 比 D 更长更宽，但仍明显继承较真实
+的人类五官和头颈比例；这不是通过 8 个骨架尺寸就可以转换成的风格。
+
+### 体表、动态质量仍有自由度与代价
+
+复用 M1 的实际闭合截面原语，在 pelvis→chest 七个相对位置测真实宽/深、
+围度、面积；三模型 21/21 截面均有效。E 腰线两维误差约 2mm，但
+相对位置 0.85 的厚度 V03 17.40→E 21.90cm，0.95 的厚度 18.03→23.41cm；
+腰臀区 0.10 的宽度 25.60→28.89cm。仅匹配腰线不是匹配整条曲线。
+
+固定 D 的关节邻域三角面 ID 比较 D/E（另记录各自身关节 75mm 邻域）：
+肩 local X −60° 的 s1 p95 2.089→1.935，s2 p05 .338→.363；
+膝（真实踝后移的 world X 90°）s2 p05 .404→.382、严重压缩比例均约
+3.56%；肘 local X 90° s1 p95 1.807→1.832。主伸缩率不检测自交或翻转，
+不代表生产合格。E 原生 163 骨实际 Blender LBS 静态、三姿态、保存重开，
+最大源坐标误差 .000392mm。23 项专项单测通过。
+
+下一阶段更值得尝试保留成熟头部与身体拓扑、骨架协同的方式，或先做
+固定 D 的服装适配与真实动作验证；尚未证明全部上游头脸或体表控制都无法
+覆盖 VRoid 风格，不建议没有真实创作需求就开放数百个局部参数。
+
+[完整证据](media/evidence/body-gt/m5-anny-wholebody.json)。复现同 M3/M4 环境
+及源 V03 SHA；以下均用独立目录，不修改原模型：
+
+```sh
+blender -b -P workbench/body-gt/export_measurement_bodies.py -- --vroid VRoid-Character-V03.blend --out vroid.npz
+python workbench/body-gt/probe_anny_wholebody.py --m4 m4-out/height-fit.json --reference vroid.npz --out m5-out
+python workbench/body-gt/probe_anny_wholebody.py --m4 m4-out/height-fit.json --reference vroid.npz --out m5-out --quality-only
+blender -b -P workbench/body-gt/check_measurement_binding.py -- --input m5-out/fit-bind.npz --out m5-out/bind
+python workbench/body-gt/probe_anny_body_profile.py --vroid vroid.npz --m4 m4-out/height-fit-bind.npz --m5 m5-out/fit-bind.npz --out m5-out/profile.json
+python workbench/body-gt/render_anny_wholebody.py --results m5-out --out m5.webp
+blender -b -P workbench/body-gt/render_anny_head_native.py -- --input m5-out/wholebody-meshes.npz --out m5-renders
+python workbench/body-gt/compose_anny_head_panel.py --renders m5-renders --out m5-head.webp
+python tests/test_anny_wholebody.py
+```
