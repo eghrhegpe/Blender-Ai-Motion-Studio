@@ -30,6 +30,7 @@
         "nightstand",
         "paired-support",
         "shelf",
+        "study-chair",
         "tap",
         "tshirt-b",
         "tshirt-b2",
@@ -60,6 +61,7 @@
         "nightstand",
         "paired-support",
         "shelf",
+        "study-chair",
         "tap",
         "tshirt-b",
         "tshirt-b2",
@@ -82,6 +84,7 @@
         "lamp",
         "louver-array",
         "louver-copy",
+        "study-chair",
         "tshirt-b",
         "tshirt-b2",
         "tshirt-c",
@@ -114,6 +117,7 @@
         "mug",
         "paired-support",
         "sock-loop",
+        "study-chair",
         "tap",
         "tshirt-d",
         "umbrella",
@@ -152,6 +156,7 @@
         "paired-support",
         "shelf",
         "sock-loop",
+        "study-chair",
         "tap",
         "tshirt-b",
         "tshirt-b2",
@@ -249,7 +254,8 @@
         "fan-linked",
         "folding-stand",
         "lamp",
-        "nightstand"
+        "nightstand",
+        "study-chair"
       ]
     },
     {
@@ -1320,6 +1326,58 @@
       }
     },
     {
+      "id": "study-chair",
+      "title": "书房椅 · 真实尺度",
+      "steps": 40,
+      "chapters": 10,
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "symmetry": [
+          "lesson"
+        ],
+        "modifier_stack": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ],
+        "assembly": [
+          "lesson"
+        ]
+      },
+      "missing": [
+        "profile",
+        "ray_section",
+        "self_intersection",
+        "opening_loop",
+        "seam",
+        "shell",
+        "cavity",
+        "control_cage",
+        "contact",
+        "selection"
+      ],
+      "layers": {
+        "lesson": [
+          "assembly",
+          "envelope",
+          "modifier_stack",
+          "placement",
+          "symmetry",
+          "topology"
+        ],
+        "step": [],
+        "judgment": [],
+        "structure": [],
+        "vessel": []
+      }
+    },
+    {
       "id": "tap",
       "title": "弯管式单柄水龙头",
       "steps": 73,
@@ -1721,7 +1779,7 @@
     }
   ],
   "summary": {
-    "courses": 27,
+    "courses": 28,
     "semantics": 16,
     "shared_semantics": [
       "envelope",
@@ -1778,6 +1836,7 @@
         "paired-support",
         "shelf",
         "sock-loop",
+        "study-chair",
         "tap",
         "tshirt-b",
         "tshirt-b2",
@@ -1819,7 +1878,7 @@
       ]
     },
     "layer_coverage": {
-      "lesson": 24,
+      "lesson": 25,
       "step": 16,
       "judgment": 2,
       "structure": 3,
