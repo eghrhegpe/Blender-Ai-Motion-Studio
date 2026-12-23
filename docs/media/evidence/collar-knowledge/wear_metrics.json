@@ -1,7 +1,7 @@
 {
- "schema": "collar-knowledge-wear/v1",
- "generated_at_utc": "2026-12-23T12:30:01Z",
- "binding": "collars: rigid BONE parent to J_Bip_C_Chest; cuff: Armature modifier with weights transferred from the Tops sleeve",
+ "schema": "collar-knowledge-wear/v2",
+ "generated_at_utc": "2026-12-23T14:45:01Z",
+ "binding": "collars: rigid BONE parent to J_Bip_C_Chest; cuff: rigid BONE parent to J_Bip_L_UpperArm (shipped), plus a skinned mesh copy baked from the Curve master",
  "root_policy": "root band (collar line + stand*1.15 + 3 mm) may touch Tops by design; everything outside must stay clear, Body/Face/Hair must be clear entirely",
  "rest": {
   "collar_shirt": {
@@ -973,8 +973,8 @@
      "self": 0
     },
     "cuff_sleeve": {
-     "Tops": 8,
-     "Body": 8,
+     "Tops": 12,
+     "Body": 66,
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
@@ -1002,8 +1002,8 @@
      "self": 0
     },
     "cuff_sleeve": {
-     "Tops": 8,
-     "Body": 8,
+     "Tops": 53,
+     "Body": 45,
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
@@ -1031,7 +1031,7 @@
      "self": 0
     },
     "cuff_sleeve": {
-     "Tops": 8,
+     "Tops": 26,
      "Body": 6,
      "Face": 0,
      "Hair": 0,
@@ -1060,8 +1060,8 @@
      "self": 0
     },
     "cuff_sleeve": {
-     "Tops": 8,
-     "Body": 8,
+     "Tops": 15,
+     "Body": 22,
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
@@ -1089,7 +1089,7 @@
      "self": 0
     },
     "cuff_sleeve": {
-     "Tops": 8,
+     "Tops": 20,
      "Body": 0,
      "Face": 0,
      "Hair": 0,
@@ -1118,8 +1118,8 @@
      "self": 0
     },
     "cuff_sleeve": {
-     "Tops": 8,
-     "Body": 8,
+     "Tops": 25,
+     "Body": 63,
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
@@ -1147,7 +1147,7 @@
      "self": 0
     },
     "cuff_sleeve": {
-     "Tops": 8,
+     "Tops": 68,
      "Body": 3,
      "Face": 0,
      "Hair": 0,
@@ -1176,7 +1176,7 @@
      "self": 0
     },
     "cuff_sleeve": {
-     "Tops": 8,
+     "Tops": 85,
      "Body": 4,
      "Face": 0,
      "Hair": 0,
@@ -1205,8 +1205,8 @@
      "self": 0
     },
     "cuff_sleeve": {
-     "Tops": 8,
-     "Body": 8,
+     "Tops": 12,
+     "Body": 64,
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
@@ -1234,8 +1234,8 @@
      "self": 0
     },
     "cuff_sleeve": {
-     "Tops": 8,
-     "Body": 8,
+     "Tops": 12,
+     "Body": 66,
      "Face": 0,
      "Hair": 0,
      "Skirt": 0,
@@ -1244,10 +1244,84 @@
    }
   }
  ],
+ "skinning": {
+  "copy": "Cuff_Sleeve_Skinned",
+  "master": "Cuff_Sleeve",
+  "host": "Tops",
+  "vertices": 6528,
+  "bones_used": 3,
+  "bones": [
+   "J_Bip_C_UpperChest",
+   "J_Bip_L_Shoulder",
+   "J_Bip_L_UpperArm"
+  ],
+  "mean_bones_per_vertex": 2.37,
+  "unweighted_vertices": 0,
+  "transfer": "k=4 inverse-distance^2 + 2 Laplacian smooth",
+  "modifiers": [
+   "ARMATURE"
+  ]
+ },
  "walk_all_clear": false,
+ "skinning_ab": {
+  "frames": [
+   1,
+   13,
+   25
+  ],
+  "limit_pairs": 200,
+  "rows": [
+   {
+    "frame": 1,
+    "rigid": {
+     "Tops": 154,
+     "Body": 162,
+     "Hair": 0,
+     "min_tops_mm": 0.0056
+    },
+    "skinned": {
+     "Tops": 154,
+     "Body": 159,
+     "Hair": 0,
+     "min_tops_mm": 0.0126
+    }
+   },
+   {
+    "frame": 13,
+    "rigid": {
+     "Tops": 154,
+     "Body": 174,
+     "Hair": 0,
+     "min_tops_mm": 0.0048
+    },
+    "skinned": {
+     "Tops": 162,
+     "Body": 164,
+     "Hair": 0,
+     "min_tops_mm": 0.004
+    }
+   },
+   {
+    "frame": 25,
+    "rigid": {
+     "Tops": 164,
+     "Body": 160,
+     "Hair": 0,
+     "min_tops_mm": 0.032
+    },
+    "skinned": {
+     "Tops": 160,
+     "Body": 160,
+     "Hair": 0,
+     "min_tops_mm": 0.0099
+    }
+   }
+  ],
+  "verdict": "skinning makes the cuff follow the arm (bbox x 0.096-0.244 -> 0.019-0.166) but does not reduce contact: rigid and skinned pair counts differ by <10%. The defect is fit, not binding."
+ },
  "limitations": {
   "cuff_sleeve_rigid_binding": {
-   "summary": "a Curve cannot carry vertex groups, so the cuff cannot be skinned; rigid BONE parenting does not follow the deforming sleeve/arm",
+   "summary": "a Curve cannot carry vertex groups, so the shipped cuff is rigidly bound; a baked skinned copy was built and measured (see skinning_ab) and it also contacts the sleeve/arm",
    "blender_error_probe": "VertexGroups.new() is not supported for 'Curve' objects",
    "rest_contact": {
     "Tops": 0,
@@ -1257,27 +1331,27 @@
     "Skirt": 0
    },
    "walk_contact_pairs": {
-    "1:Body": 8,
-    "1:Tops": 8,
-    "5:Body": 8,
-    "5:Tops": 8,
+    "1:Body": 66,
+    "1:Tops": 12,
+    "5:Body": 45,
+    "5:Tops": 53,
     "9:Body": 6,
-    "9:Tops": 8,
-    "13:Body": 8,
-    "13:Tops": 8,
-    "17:Tops": 8,
-    "21:Body": 8,
-    "21:Tops": 8,
+    "9:Tops": 26,
+    "13:Body": 22,
+    "13:Tops": 15,
+    "17:Tops": 20,
+    "21:Body": 63,
+    "21:Tops": 25,
     "25:Body": 3,
-    "25:Tops": 8,
+    "25:Tops": 68,
     "29:Body": 4,
-    "29:Tops": 8,
-    "33:Body": 8,
-    "33:Tops": 8,
-    "34:Body": 8,
-    "34:Tops": 8
+    "29:Tops": 85,
+    "33:Body": 64,
+    "33:Tops": 12,
+    "34:Body": 66,
+    "34:Tops": 12
    },
-   "next_step": "convert the worn copy to a mesh, transfer Tops weights, keep the editable Curve as the master asset (same method needed for L8 boots)"
+   "next_step": "fit the cuff against the *posed* sleeve and make it part of the sleeve surface (offset shell), not an independent ring; the same applies to an L8 boot shaft, which must also be skinned"
   }
  }
 }

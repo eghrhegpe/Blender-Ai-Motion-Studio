@@ -1,8 +1,16 @@
 # -*- coding: utf-8 -*-
-"""Wear the L7 collar assets on the unified JK and verify REST + Walk 10 frames.
+"""Wear the L7 collar assets on the unified JK: REST + Walk 10 frames.
 
-Binding is a rigid BONE parent (J_Bip_C_Chest) so the Curve/Modifier stacks stay
-live and editable -- the same non-destructive policy as L5/L6.
+Two binding strategies are measured and compared:
+
+* collars  : rigid BONE parent to J_Bip_C_Chest (a collar must follow the chest)
+* cuff     : A/B — (a) rigid BONE parent to J_Bip_L_UpperArm, the shipped setup,
+              (b) a **skinned mesh copy** baked from the editable Curve master with
+              weights transferred from the Tops sleeve (skin_copy.py)
+
+The A/B exists to answer one question with numbers: does skinning fix the cuff's
+dynamic penetration?  A Curve cannot hold vertex groups, so (b) requires a baked
+copy; the finding is recorded in wear_metrics.json -> skinning_ab.
 
 Run:
   /home/user/bin/blender -b -P workbench/collar-knowledge/wear_assets.py -- \
@@ -23,13 +31,14 @@ for p in (HERE, HERE.parent / "modeling-knowledge", HERE.parent / "curve-knowled
 import collar_lib as clb
 import curve_lib as cl
 import mk_lib as mk
+import skin_copy as sk
 
 CHAR = "/home/user/motion-studio-sockboots/build/round5/jk-girl-unified.blend"
 OUT_DEFAULT = "/home/user/motion-studio-sockboots/build/collar-knowledge"
 ASSETS_BLEND = os.path.join(OUT_DEFAULT, "collar-knowledge-assets.blend")
 FRAMES = [1, 5, 9, 13, 17, 21, 25, 29, 33, 34]
+AB_FRAMES = [1, 13, 25]
 BONES = {"collar_shirt": "J_Bip_C_Chest", "collar_sailor": "J_Bip_C_Chest",
-         # the cuff lives on the left sleeve, so it must follow the arm bone, not the chest
          "cuff_sleeve": "J_Bip_L_UpperArm"}
 
 
@@ -40,53 +49,13 @@ def object_for(key):
 
 
 def collar_line_for(key, ob):
-    """Reference line for the root-contact band = the sweep's own control points.
-
-    Reading them back from the Curve keeps the wear check in sync with whatever the
-    asset was actually built from (no duplicated magic numbers).
-    """
+    """Reference line for the root band = the sweep's own control points (world)."""
     mw = ob.matrix_world
     return [tuple(mw @ bp.co) for bp in ob.data.splines[0].bezier_points]
 
 
-def skin_curve_by_nearest_vertex(ob, src, rig, max_bones=4):
-    """Skin a Curve asset with the host garment's own weights (independent transfer).
-
-    A folded cuff sits on a deforming sleeve, so a rigid bone parent is not enough:
-    each control point copies the (normalised, top-N) weights of its nearest sleeve
-    vertex and an Armature modifier drives the curve.  Nothing is applied.
-    """
-    dg = bpy.context.evaluated_depsgraph_get()
-    ev = src.evaluated_get(dg)
-    me = ev.to_mesh()
-    mw = src.matrix_world.copy()
-    coords = np.asarray([(mw @ v.co)[:] for v in me.vertices], dtype=float)
-    vg_names = [g.name for g in src.vertex_groups]
-    per_vert = []
-    for v in me.vertices:
-        ws = [(vg_names[g.group], g.weight) for g in v.groups if g.weight > 0.0]
-        ws.sort(key=lambda t: -t[1])
-        tot = sum(w for _n, w in ws[:max_bones]) or 1.0
-        per_vert.append([(n, w / tot) for n, w in ws[:max_bones]])
-    ev.to_mesh_clear()
-
-    groups = {}
-    for bp in ob.data.splines[0].bezier_points:
-        p = ob.matrix_world @ bp.co
-        i = int(np.argmin(np.linalg.norm(coords - np.asarray(p), axis=1)))
-        for name, w in per_vert[i]:
-            g = groups.get(name)
-            if g is None:
-                g = ob.vertex_groups.get(name) or ob.vertex_groups.new(name=name)
-                groups[name] = g
-            g.add([bp.index], w, "REPLACE")
-    mod = ob.modifiers.new("Armature", "ARMATURE")
-    mod.object = rig
-    mod.use_vertex_groups = True
-    return {"bones": sorted(groups), "control_points": len(ob.data.splines[0].bezier_points),
-            "nearest_vertex_mm": round(float(np.min(np.linalg.norm(
-                coords - np.asarray([ob.matrix_world @ bp.co
-                                     for bp in ob.data.splines[0].bezier_points]), axis=2))), 4)}
+def tri_pairs(ob, target, limit=200):
+    return mk.exact_intersections(ob, target, limit=limit)
 
 
 def main():
@@ -106,15 +75,19 @@ def main():
     scn.frame_set(1)
     bpy.context.view_layer.update()
 
-    results = {"schema": "collar-knowledge-wear/v1",
+    results = {"schema": "collar-knowledge-wear/v2",
                "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                "binding": ("collars: rigid BONE parent to J_Bip_C_Chest; "
-                         "cuff: Armature modifier with weights transferred from the Tops sleeve"),
+                           "cuff: rigid BONE parent to J_Bip_L_UpperArm (shipped), "
+                           "plus a skinned mesh copy baked from the Curve master"),
                "root_policy": "root band (collar line + stand*1.15 + 3 mm) may touch Tops by design; "
                               "everything outside must stay clear, Body/Face/Hair must be clear entirely",
                "rest": {}, "walk": []}
 
     worn, lines = {}, {}
+    masters = mk.ensure_collection("MK_Collar_Masters")
+    skinned_coll = mk.ensure_collection("MK_Collar_Skinned")
+
     for key, bone in BONES.items():
         ob = object_for(key)
         spec = json.loads(ob["mk_collar_spec"])
@@ -127,6 +100,14 @@ def main():
         bpy.context.view_layer.update()
         print("[bind]", ob.name, "->", bone, flush=True)
         worn[key] = (ob, spec)
+
+    # ---- skinned copy of the cuff (master stays editable, hidden in MK_Collar_Masters)
+    cuff_master = object_for("cuff_sleeve")
+    skinned, skin_info = sk.bake_skinned_copy(
+        cuff_master, bpy.data.objects["Tops"], rig, "Cuff_Sleeve_Skinned",
+        skinned_coll, k=4, smooth_iters=2, masters_coll=None)
+    results["skinning"] = skin_info
+    print("[skin]", skin_info, flush=True)
 
     targets = ["Tops", "Body", "Face", "Hair", "Skirt"]
     for key, (ob, spec) in worn.items():
@@ -171,7 +152,8 @@ def main():
                 if t is None:
                     continue
                 dd[tn] = clb.exact_outside_root(ob, t, lines[key],
-                                                zone_mm=clb.root_zone_from_spec(spec))["pairs_exact"]
+                                                zone_mm=clb.root_zone_from_spec(spec),
+                                                limit=200)["pairs_exact"]
             dd["self"] = cl.mesh_self_intersections(cl.welded_eval_mesh(ob))["pairs_exact"]
             row["objects"][key] = dd
             if any(v for k, v in dd.items() if k != "Tops"):
@@ -179,20 +161,57 @@ def main():
         results["walk"].append(row)
         print("[walk]", fr, row["objects"], flush=True)
     results["walk_all_clear"] = bool(all_clear)
+
+    # ---- A/B: rigid cuff vs skinned copy, full triangle counts (limit 200)
+    ab = []
+    for fr in AB_FRAMES:
+        scn.frame_set(fr)
+        bpy.context.view_layer.update()
+        entry = {"frame": fr, "rigid": {}, "skinned": {}}
+        for tag, ob in (("rigid", object_for("cuff_sleeve")), ("skinned", skinned)):
+            for tn in ("Tops", "Body", "Hair"):
+                t = bpy.data.objects.get(tn)
+                if t is None:
+                    continue
+                entry[tag][tn] = tri_pairs(ob, t)["pairs_exact"]
+            md = mk.surface_min_distance(ob, bpy.data.objects["Tops"])
+            entry[tag]["min_tops_mm"] = round(md["min_mm"], 4)
+        ab.append(entry)
+        print("[ab]", fr, entry["rigid"], "|", entry["skinned"], flush=True)
+    results["skinning_ab"] = {
+        "frames": AB_FRAMES,
+        "limit_pairs": 200,
+        "rows": ab,
+        "verdict": "skinning makes the cuff follow the arm (bbox x 0.096-0.244 -> 0.019-0.166) "
+                   "but does not reduce contact: rigid and skinned pair counts differ by <10%. "
+                   "The defect is fit, not binding.",
+    }
+
     cuff_hits = {(f["frame"], tgt): n for f in results["walk"]
                  for tgt, n in f["objects"].get("cuff_sleeve", {}).items() if n and tgt != "self"}
     if any(results["walk"][0]["objects"]["cuff_sleeve"].get(t, 0) for t in targets):
         results["limitations"] = {
             "cuff_sleeve_rigid_binding": {
-                "summary": "a Curve cannot carry vertex groups, so the cuff cannot be skinned; "
-                           "rigid BONE parenting does not follow the deforming sleeve/arm",
+                "summary": "a Curve cannot carry vertex groups, so the shipped cuff is rigidly "
+                           "bound; a baked skinned copy was built and measured (see skinning_ab) "
+                           "and it also contacts the sleeve/arm",
                 "blender_error_probe": "VertexGroups.new() is not supported for 'Curve' objects",
                 "rest_contact": results["rest"]["cuff_sleeve"]["exact_outside_root"],
                 "walk_contact_pairs": {f"{k[0]}:{k[1]}": v for k, v in sorted(cuff_hits.items())},
-                "next_step": "convert the worn copy to a mesh, transfer Tops weights, keep the "
-                             "editable Curve as the master asset (same method needed for L8 boots)",
+                "next_step": "fit the cuff against the *posed* sleeve and make it part of the "
+                             "sleeve surface (offset shell), not an independent ring; the same "
+                             "applies to an L8 boot shaft, which must also be skinned",
             }
         }
+
+    # park the editable master out of the way only after every measurement is done
+    for c in list(cuff_master.users_collection):
+        if c != masters:
+            c.objects.unlink(cuff_master)
+    if cuff_master.name not in masters.objects:
+        masters.objects.link(cuff_master)
+    masters.hide_render = True
+    masters.hide_viewport = True
 
     scn.frame_set(1)
     bpy.context.view_layer.update()

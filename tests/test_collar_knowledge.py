@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EV = ROOT / "docs" / "media" / "evidence" / "collar-knowledge"
 WB = ROOT / "workbench" / "collar-knowledge"
 DOC = ROOT / "docs" / "COLLAR-KNOWLEDGE.md"
-SCRIPTS = ("collar_lib.py", "build_assets.py", "wear_assets.py",
+SCRIPTS = ("collar_lib.py", "build_assets.py", "wear_assets.py", "skin_copy.py",
            "render_assets.py", "render_worn.py")
 ASSET_IMAGES = (
     "01_shirt_front.webp", "02_shirt_front34.webp", "03_shirt_side.webp",
@@ -140,7 +140,7 @@ class CollarKnowledgeAssetsTest(unittest.TestCase):
         self.assertIn("closed_manifold", neg["NC_OpenSheet"]["fails"])
 
     def test_wear_rest_and_walk(self):
-        self.assertEqual(self.w["schema"], "collar-knowledge-wear/v1")
+        self.assertEqual(self.w["schema"], "collar-knowledge-wear/v2")
         self.assertIn("BONE", self.w["binding"])
         for key in ("collar_shirt", "collar_sailor"):
             rest = self.w["rest"][key]
@@ -166,6 +166,26 @@ class CollarKnowledgeAssetsTest(unittest.TestCase):
         self.assertTrue(lim["walk_contact_pairs"])
         self.assertEqual(self.w["rest"]["cuff_sleeve"]["exact_outside_root"]["Tops"], 0)
         self.assertGreater(self.w["rest"]["cuff_sleeve"]["min_body_mm"], 1.0)
+
+    def test_skinned_copy_pipeline_and_ab_verdict(self):
+        # the master -> skinned-copy pipeline is real: weights land on the arm bones,
+        # nothing is left unweighted, and the A/B against the rigid bind is recorded
+        sk = self.w["skinning"]
+        self.assertGreater(sk["vertices"], 1000)
+        self.assertEqual(sk["unweighted_vertices"], 0)
+        self.assertEqual(sk["bones_used"], len(sk["bones"]))
+        self.assertIn("J_Bip_L_UpperArm", sk["bones"])
+        self.assertTrue(sk["modifiers"] == ["ARMATURE"])
+        ab = self.w["skinning_ab"]
+        self.assertEqual(ab["limit_pairs"], 200)
+        self.assertEqual(len(ab["rows"]), 3)
+        for row in ab["rows"]:
+            # skinning did not fix the fit: both bindings stay in contact
+            self.assertGreater(row["rigid"]["Tops"], 100)
+            self.assertGreater(row["skinned"]["Tops"], 100)
+            ratio = row["skinned"]["Tops"] / row["rigid"]["Tops"]
+            self.assertTrue(0.8 <= ratio <= 1.25, (row["frame"], ratio))
+        self.assertIn("fit, not binding", ab["verdict"])
 
 
 class CollarKnowledgeDeliveryTest(unittest.TestCase):
