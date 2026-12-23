@@ -33,3 +33,12 @@
 | 真实袜子 A/B/C/D | `e4_sock_experiment.py`：B（旧袜+E4 人体）静态 73 点穿入/最大 5.03 mm、动态 75 点/4.92 mm、袜口相对新膝上移 14.7 mm；A/C/D 静态 0 穿入（3 mm 间隙）；D 动态 0 穿入但属构造必然（共享源权重），非真实独立绑定 |
 
 **仍缺**：独立建模/独立权重转移的袜子或靴筒 + 屈膝/踝穿插；裙子 clearance 锚点同步与重测；关节变形质量（塌陷/体积/自相交）。
+## 三轮审查（E5 起点）：修复与新增实验
+
+| 项 | 处理 |
+| --- | --- |
+| 袜子穿入只测顶点 | 新增 `e5_independent_sock.py`：袜-人三角-三角相交（AABB/KDTree 预筛 + 边-三角 Möller–Trumbore）、袜自交、稠密采样（顶点+边中点+面心+重心）`worst_signed_clearance_mm`；`e4_sock_experiment.py` 的 `min_clearance_mm` 已改名 `worst_signed_clearance_mm` 并标注 vertex-only |
+| 袜片边界人为截断 | E5-A 改为 `trimesh.section` 截面环 → 真外法线偏移（外 4.5 / 内 2.5 mm）→ 64 环×40 段封闭带厚度过膝袜筒（watertight，5120 顶点）；不再由高度筛选截断面片 |
+| 独立权重转移 | E5-B 比较 nearest_bone / surface_interp / volume_weights；surface_interp 静态/动态均 0 相交 0 自交（动态最差间隙 −0.262 mm，体积 −1.5%），nearest_bone 动态 617 相交 361 自交，volume_weights 815 相交 9.59 mm 穿入 |
+| leg_len 边界连续性 | `e4_leg_boundary_check.py`：z≥z_c 位移严格 0；跨边界三角 108 个面积比 ≤1.049、法线角 ≤1.19°、翻转 0；双腿无连接边、内侧间隙 7.608 mm 不变；全体翻转 0 |
+| 验收目标诚实对照 | 静态/动态三角穿插 0 ✓（surface_interp）；自交 0 ✓；原拓扑不变 ✓；最小间隙 3 mm ✗（0.26 mm）；膝周无明显塌陷未证（max 边拉伸 2.435×）；D 姿态优化未做；靴筒未做 |

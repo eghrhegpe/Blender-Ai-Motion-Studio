@@ -33,13 +33,13 @@
       "static": {
         "inside_vertices": 0,
         "max_penetration_mm": 0.0,
-        "min_clearance_mm": null,
+        "worst_signed_clearance_mm": -2.941,
         "min_signed_mm": -3.0
       },
       "dynamic": {
         "inside_vertices": 0,
         "max_penetration_mm": 0.0,
-        "min_clearance_mm": null,
+        "worst_signed_clearance_mm": -2.505,
         "min_signed_mm": -3.0
       },
       "sock_cuff_z_vs_knee_mm": -29.6
@@ -48,13 +48,13 @@
       "static": {
         "inside_vertices": 73,
         "max_penetration_mm": 5.026,
-        "min_clearance_mm": -5.026,
+        "worst_signed_clearance_mm": 5.026,
         "min_signed_mm": -10.511
       },
       "dynamic": {
         "inside_vertices": 75,
         "max_penetration_mm": 4.917,
-        "min_clearance_mm": -4.917,
+        "worst_signed_clearance_mm": 4.917,
         "min_signed_mm": -16.943
       },
       "sock_cuff_z_vs_knee_mm": -14.9,
@@ -64,7 +64,7 @@
       "static": {
         "inside_vertices": 0,
         "max_penetration_mm": 0.0,
-        "min_clearance_mm": null,
+        "worst_signed_clearance_mm": -2.944,
         "min_signed_mm": -3.0
       },
       "sock_cuff_z_vs_knee_mm": -29.9
@@ -73,13 +73,13 @@
       "static": {
         "inside_vertices": 0,
         "max_penetration_mm": 0.0,
-        "min_clearance_mm": null,
+        "worst_signed_clearance_mm": -2.944,
         "min_signed_mm": -3.0
       },
       "dynamic": {
         "inside_vertices": 0,
         "max_penetration_mm": 0.0,
-        "min_clearance_mm": null,
+        "worst_signed_clearance_mm": -2.525,
         "min_signed_mm": -3.0
       },
       "sock_cuff_z_vs_knee_mm": -29.9

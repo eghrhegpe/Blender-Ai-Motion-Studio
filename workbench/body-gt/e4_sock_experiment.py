@@ -72,8 +72,10 @@ def clearance(body_v, body_quads, sock_v):
     m = trimesh.Trimesh(body_v, tris_of(body_quads), process=False)
     # trimesh signed_distance: 正值 = 点在网格内部
     sd = trimesh.proximity.signed_distance(m, sock_v) * 1000.0   # +inside, mm
+    # 约定：signed_distance 正 = 在人体内部；worst_signed_clearance_mm > 0 即穿入深度（mm），< 0 为最薄间隙。
+    # 注意本函数只采样袜顶点（vertex-only），不是完整三角碰撞；完整验收见 e5_independent_sock.py。
     return {"inside_vertices": int((sd > 0.0).sum()), "max_penetration_mm": round(float(max(sd.max(), 0.0)), 3),
-            "min_clearance_mm": round(float(-sd.max()), 3) if (sd > 0).any() else None,
+            "worst_signed_clearance_mm": round(float(sd.max()), 3),
             "min_signed_mm": round(float(sd.min()), 3)}
 
 

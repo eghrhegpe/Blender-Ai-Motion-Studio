@@ -80,3 +80,9 @@ E1 交叉靶 + E3 拓扑迁移（2026-12-23，分支 feat/body-gt-e3；结论见
   E3 关键发现：6 参数 phenotype 只能到 IoU .90/.85、SDF 残差 4.74 mm；拓扑迁移到 IoU .979/.968、残差 0.815 mm（93% ≤2mm）、
               同拓扑同顶点顺序、40° 屈膝 0 翻转；足部 32 个翻转来自 SDF 椭球脚没有脚趾，轴段 0 翻转。
   e4_sock_experiment.py      A/B/C/D 袜片适配实验：小腿表面 offset patch 袜（3 mm），同侧右髋30/膝40/踝20 LBS，trimesh signed_distance 穿入统计
+
+E5 独立服装适配（2026-12-23，结论见 docs/BODY-GT-E5-INDEPENDENT-SOCK.md）
+  e5_independent_sock.py     E5-A 截面法向偏移封闭过膝袜筒（64 环×40 段，4.5/2.5 mm 壁厚 2 mm）+ E5-B 三种独立权重转移
+                             （nearest_bone / surface_interp / volume_weights）+ E5-C 三角相交/自交/稠密采样间隙/体积/袜口；写 out/e5/e5_report.json（~208 s）
+                             结果：C(surface_interp) 静态/动态均 0 三角相交、0 自交，动态最差间隙 −0.262 mm；B 旧袜+新人体 1206/1037 相交
+  e4_leg_boundary_check.py   leg_len z 阈值边界的几何连续性（跨边界三角面积/法线、跨边拉伸、双腿间隙、翻转）；写 out/e4_leg_boundary_check.json
