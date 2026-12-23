@@ -50,3 +50,10 @@ E1 补充：只用几何度量的优化器对照（2026-12-22，分支 feat/body
          非光滑 IoU 不适合直接喂无导数 Powell，改用可微 Chamfer 或换优化器。
   度量新增：tools/body_metrics.py --bands N（默认 5）给按参考 Z 等分的 z_bands 局部 Chamfer，
             --align bbox = 形态/比例口径，--align none = 资产适配（绝对尺寸）口径；单测 tests/test_body_metrics.py 现 11 例。
+
+E4 网格空间直接语义控制（2026-12-23，分支 exp/body-e4-direct-controls；结论见 docs/BODY-GT-E4-DIRECT-CONTROLS.md）
+  e4_direct_controls.py  固定 Anny 中性素体，构造 leg_len(+5%)/calf_girth(+8%)/shoulder_width(+6%) 三个保拓扑形变场，
+                         输出 18 个量体的变化矩阵（泄漏检查）、网格健康、顶点/量体 Jacobian（列余弦与 SVD）；写 out/e4_direct_controls.json。
+  复跑：python workbench/body-gt/e4_direct_controls.py --out workbench/body-gt/out
+  要点：其余 14 个量体变化 <0.01mm；3 列余弦=单位阵、归一化 cond 1.0（区域互不重叠）；
+        单位控制量灵敏度仍差 64×（leg_len 311 vs calf_girth 4.9 mm RMS）；骨骼/权重/姿态变形与自相交未验。
