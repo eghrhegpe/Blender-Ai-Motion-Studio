@@ -85,7 +85,7 @@ def make_shell():
     outer0=rounded_rect(w,d,r); outer1=rounded_rect(w*.995,d*.995,r*.98)
     inner1=rounded_rect(w-2*t,d-2*t,max(.012,r-t)); inner0=rounded_rect(w-2*t,d-2*t,max(.012,r-t))
     n=len(outer0); verts=[]
-    rings=[(outer0,.012),(outer1,h),(inner1,h-.003),(inner0,.035)]
+    rings=[(outer0,0.0),(outer1,h),(inner1,h-.003),(inner0,t)]
     for loop,z in rings: verts.extend((x,y,z) for x,y in loop)
     faces=[]; mats=[]
     # outer walls, rim, inner walls; winding is corrected by mesh normals below
@@ -94,8 +94,9 @@ def make_shell():
         faces.append((i,j,n+j,n+i)); mats.append(0)
         faces.append((n+i,n+j,2*n+j,2*n+i)); mats.append(1)
         faces.append((2*n+j,2*n+i,3*n+i,3*n+j)); mats.append(1)
-        faces.append((3*n+j,3*n+i,i,j)); mats.append(0)
-    # cavity floor is the one cap; top remains open
+    # Close the exterior underside and cavity floor independently. Joining both
+    # caps through an annulus would give the inner-bottom loop three incident faces.
+    faces.append(tuple(reversed(range(n)))); mats.append(0)
     faces.append(tuple(3*n+i for i in range(n))); mats.append(1)
     me=bpy.data.meshes.new('Open rounded rectangular shell · ring loft'); me.from_pydata(verts,[],faces); me.materials.append(LEATHER); me.materials.append(LINING); me.update()
     bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(me);bm.free();me.update()

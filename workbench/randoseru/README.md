@@ -10,6 +10,8 @@ A first-pass editable Japanese schoolbag concept, built in Blender 4.3.2 as a pr
 
 The main shell is modeled at 260 × 200 × 340 mm with a 4 mm wall. It has a real open mouth and interior floor, separate lining/divider, side pockets, a connected L-shaped flap, independent lock parts, piping, handle, support pads, and strap pieces.
 
+Topology follow-up: the exterior underside and cavity floor are now separate caps with a 4 mm floor slab; the previous annulus that gave the inner-bottom loop three incident faces was removed. Blender 4.3.2 adjacency inspection reports 0 boundary edges, 0 wire edges, 0 edges with more than two incident faces, and a maximum of two incident faces per edge. The shell bounds measure 260 × 200 × 340 mm.
+
 ## Production notes
 
 This workspace did not contain the project's original character `.blend`, so the fit image uses a neutral 1.60 m mannequin proxy. The backpack is positioned at 1:1 size against it; the image is a proportion check, not a character integration result.
