@@ -79,3 +79,29 @@ V02 已实际重新生成 2,937 帧视频并完整解码（有声 1.80s、静音
 ## 无头生产工具竞争实验
 
 [同一真实水槽的 A/B/C 独立实验和复现脚本](../workbench/headless-comparison/README.md) 比较现有正式教程、直接 bpy/bmesh、Blender Replay 与 blender-mcp。发现原生建模只占很少时间；通用网格检查无法取代领域判据；后者的低成本多视角有实际价值，但当前环境未证实 MCP 传输且 Replay 无头事件覆盖不完整。保留正式教学执行链，后续按实际创作任务选择快速观察路径，不新增 DSL 或强制外部依赖。
+
+## 创作优先：早餐茶壶
+
+![象牙白瓷、青釉盖与胡桃木把钮的茶壶实渲染](media/evidence/kitchen-k2/teapot-hero.webp)
+
+![实际三视角：壶盖独立抬起、空腔、出水口](media/evidence/kitchen-k2/teapot-geometry.webp)
+
+![茶壶连同既有金属托盘、杯子、花器直接进入晨光厨房](media/evidence/kitchen-k2/breakfast-tea.webp)
+
+本次不用教学流程限制创作。独立原生 Python 脚本复用 Goblet 截面与腔体几何知识、Mug 环形把手、Tap 曲线扫掠和 K1/K2 装配验证思想，不复制已有资产几何、不新增引擎命令或第二 DSL。Blender 4.3.2 原生 Exact Boolean 离散实体并集及差集生成壶身，四个操作数保持隐藏、可重新编辑；壶盖独立，木钮是壶盖的孩子。原生求值物体侧向外廓约 240.1 × 127.0 × 115.2mm（壶身与盖；含木钮总高约 115.92mm），设计内腔到 Z=80.96mm 的截面体积估计约 726mL，**不是实测装水容量、真实流体模拟或食品安全证明**。
+
+- 壶身 11,169 求值顶点、10,760 面，Euler -2，非流形/边界边 0。三件可见部件的非相邻三角面相交均 0；壶身 Boolean 输出仍有 54 个面积 < 10⁻¹²m² 的微小三角面（不声称规整四边面）。独立、可选 Weld 0.1µm 试验减少至 9 个，最大双向顶点差约 0.000017mm，未应用到交付以保持渲染网格精确同源；后续低模拓扑整理可视实际出口需求做。
+- 壶嘴从内腔到出口的整条中心折线在真实求值网格中零命中，最小中心线间隙约 6.43mm；关闭内孔布尔差集的实际负控命中 2 次。壶口中心射线可进入内腔，壶盖与壶身 BVH 三角表面重叠候选数为 0；壶盖抬高65mm，钮同步误差约 0.0000024mm。这里验证通道及可编辑动作，不保证任意姿态密封或倾倒行为。
+- 原生建模和上述检查约 1.32s（进程内，不含构思、Blender 冷启动、后续布光）。三次低成本预览 1.54/0.94/0.86s；实际产品 Cycles 图 32.91s、餐桌图 68.44s。渲染使用 CPU 且本构建无 OIDN，存在可见噪声；未为更漂亮的数字降低画质冒称提速。
+- 原 K2 真实餐桌追加原生茶壶集合，不重建茶壶。静止摆放约 1.05s，茶壶底与台面高度差 0；与其他桌面物件的世界 AABB 已分离（没有重叠候选），不等于全室或连续运动碰撞证明。放置、重开逐件实际匹配误差 0mm。产品和厨房图取自壶盖父子关系修正前闭合模型；独立重开签名证明全部可见产品网格、228 件场景可见网格及材料槽名称逐字节一致，所以修正仅影响编辑交互，不改变闭合图像。
+
+[实测完整读数](media/evidence/kitchen-k2/teapot-report.json)。路径不是预制建模器，仅为一个可追溯创作样件。
+
+```bash
+blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/kitchen-assembly/teapot_study.py -- --out /tmp/teapot-new --preview --hero
+blender -b -t 2 --python-exit-code 1 -P workbench/kitchen-assembly/audit_teapot.py -- --model /tmp/teapot-new/breakfast-teapot.blend
+# 前置：已按 K2 及早餐托盘章节生成 morning-kitchen-tray.blend。
+blender -b -t 2 --python-exit-code 1 -P workbench/kitchen-assembly/place_teapot.py -- --kitchen /tmp/tray-place/morning-kitchen-tray.blend --teapot /tmp/teapot-new/breakfast-teapot.blend --out /tmp/k2-tea
+```
+
+教学是可选出口。本轮没有把已有 .blend 事后转写成任意快捷键故事。真正可传承的知识是闭合外体并集、独立空腔差集、穿通扫掠、可拆盖定位与真实空间验证；未来如果有人确实要跟学，再将这些语义整理为课程。

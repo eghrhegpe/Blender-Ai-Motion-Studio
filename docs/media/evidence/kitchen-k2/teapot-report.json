@@ -1,0 +1,149 @@
+{
+  "body": {
+    "verts": 11169,
+    "edges": 21931,
+    "faces": 10760,
+    "euler": -2,
+    "nonmanifold": 0,
+    "boundary": 0,
+    "volume_m3": 0.00020411995969849103
+  },
+  "lid": {
+    "verts": 1536,
+    "edges": 2976,
+    "faces": 1442,
+    "euler": 2,
+    "nonmanifold": 0,
+    "boundary": 0,
+    "volume_m3": 4.670555411930235e-05
+  },
+  "body_lid_bvh_overlap_candidates": 0,
+  "spout_centerline_intersection_count": 0,
+  "unbored_negative_control_intersection_count": 2,
+  "mouth_centerline_intersection_count": 0,
+  "minimum_centerline_surface_clearance_mm": 6.432230584323406,
+  "designed_cavity_below_fill_plane_ml": 726.489711847133,
+  "fill_plane_mm": 80.96000000000001,
+  "bounds_mm": [
+    [
+      -108.2395389676094,
+      -63.47999721765518,
+      0.0
+    ],
+    [
+      131.8637579679489,
+      63.47999721765518,
+      115.18560349941254
+    ]
+  ],
+  "lid_lift_mm": 65.0,
+  "grip_follow_error_mm": 2.384185793236071e-06,
+  "native_build_geometry_and_checks_s": 1.3241648679999685,
+  "body_lid_nominal_seating_clearance_axial_mm": 0.18400000000000002,
+  "material": "ivory porcelain / celadon / walnut",
+  "source_knowledge": [
+    "Goblet profile and hollow cavity",
+    "Mug native handle and ring topology",
+    "Tap curved sweep",
+    "K1/K2 rigid placement and contact checks"
+  ],
+  "placement": {
+    "kitchen_source_sha256": "4e81c989e56e39dbaa3bfee67e164af10244106213c1497425f7d2a90358b150",
+    "teapot_source_sha256": "6d06cb0723934644702cadf5c5d584467e9980f101bbf90a9392d599cece4172",
+    "bounds_m": [
+      [
+        -0.8410817384719849,
+        -0.9884800314903259,
+        0.7680000066757202
+      ],
+      [
+        -0.630456805229187,
+        -0.85305255651474,
+        0.8839200139045715
+      ]
+    ],
+    "support_gap_m": 0.0,
+    "rigid_vertex_match": {
+      "Teapot ceramic body": {
+        "vertices": [
+          11169,
+          11169
+        ],
+        "triangles": [
+          22342,
+          22342
+        ],
+        "two_way_vertex_error_m": 0.0
+      },
+      "Independent locating lid": {
+        "vertices": [
+          1536,
+          1536
+        ],
+        "triangles": [
+          3068,
+          3068
+        ],
+        "two_way_vertex_error_m": 0.0
+      },
+      "Walnut grip": {
+        "vertices": [
+          512,
+          512
+        ],
+        "triangles": [
+          1020,
+          1020
+        ],
+        "two_way_vertex_error_m": 0.0
+      }
+    },
+    "nearby_cross_triangle_pairs": {},
+    "placement_seconds": 1.0463854439999523,
+    "reopen_vertex_error_m": {
+      "Teapot ceramic body": 0.0,
+      "Independent locating lid": 0.0,
+      "Walnut grip": 0.0
+    }
+  },
+  "image_source_mesh_verification": {
+    "hero_closed_signature_equal": true,
+    "kitchen_visible_mesh_and_material_signature_equal": true,
+    "kitchen_visible_meshes": 228,
+    "tri_audit": {
+      "Teapot ceramic body": {
+        "degenerate_triangles_below_1e_12m2": 54,
+        "nonadjacent_surface_intersections": 0,
+        "seconds": 0.05266827099995908
+      },
+      "Independent locating lid": {
+        "degenerate_triangles_below_1e_12m2": 0,
+        "nonadjacent_surface_intersections": 0,
+        "seconds": 0.010217957000008937
+      },
+      "Walnut grip": {
+        "degenerate_triangles_below_1e_12m2": 0,
+        "nonadjacent_surface_intersections": 0,
+        "seconds": 0.003175294000016038
+      }
+    }
+  },
+  "hero_render_seconds": 32.91,
+  "room_render_seconds": 68.44493859100004,
+  "geometry_preview_seconds": [
+    1.54,
+    0.94,
+    0.86
+  ],
+  "weld_optional_experiment": {
+    "threshold_m": 1e-07,
+    "before_triangles": 22342,
+    "after_triangles": 22262,
+    "tiny_before": 54,
+    "tiny_after": 9,
+    "max_two_way_vertex_delta_mm": 1.666e-05,
+    "nonmanifold": 0,
+    "self_cross": 0,
+    "applied_to_delivered_asset": false
+  }
+}
