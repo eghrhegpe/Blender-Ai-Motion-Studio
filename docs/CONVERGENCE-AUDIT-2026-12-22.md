@@ -68,3 +68,29 @@ python3 run_tests.py --fast
 - **老 5 门正式课（bow/cup/goblet/skirt/nightstand）拓扑契约仍为 0**：本轮未回填课程 JSON。
 - **`docs/media` 19MB 证据仍在 git**：未迁 LFS / Release 附件。
 - 分层口径依赖 `studio.py` 里的阶段入口字面量：新增阶段若既不是 `call(..., "name")` 也不在 `SUBPROCESS_STAGES`，门禁不会感知；新增子进程阶段时请同步 `tools/engine_layers_audit.py` 顶部常量（有测试兜底 `export`/`layout_preflight` 两个字面量必须仍在 `studio.py`）。
+
+## 清理结果（2026-12-23 收口）
+
+> 只清理 **2026-12-22 18:00 前**收尾的老一批；12-22 晚间的 R7/R8 实验线（`exp/r7-*`、`exp/r8-converge`）与 12-23 的 body / sock / 角色分支、主工作树一律未动。
+
+**裁决结论（上节 12 条 active）**：全部已被主分支的后续实现取代或本就是 rebase 前备份，先存档再删除——分支头打 `archive/2026-12-22/<分支名>` 标签并推送到 origin，审计时可用 `git branch <name> archive/2026-12-22/<name>` 完整找回。
+
+| 分支 | 裁决依据 |
+| --- | --- |
+| `backup/goblet-closure`、`backup/ia-before-rebase`、`backup/site-actions-pre-rebase`、`backup/split-plan-f7f6f03` | rebase 前备份，后继已合入 master |
+| `ci-artifacts` | 孤儿提交，提交信息自标 “not merged to master” 的 CI 传输引导 |
+| `course-lamp`（+2） | `courses/lamp/` 已在 master 重写并转为 formal |
+| `course-lamp-del`（+5） | 隔离验证，报告自述“不是正式课程分支”；主分支无 `courses/lamp-del/` |
+| `course-tshirt`（+1） | 计划 A 草稿，已由 `tshirt-b/b2/c/d`（d 为 formal）取代 |
+| `engine-primitives-hardening`（+1） | 压测已迁入 `tests/test_primitives_stress.py` 并随主分支演进 |
+| `goblet-hardening-a/b/c`（+1/+2/+3） | 已由主分支 `vessel_evidence.py` / `test_goblet_mutations.py` 等后续收敛取代 |
+
+**实测变更**
+
+- 移除 37 个老工作树（`/home/user/motion-studio-*` 中 12-22 18:00 前提交且干净者）+ `git worktree prune` 清掉 8 个 /tmp 失效注册：worktree 71 → 25。
+- 删除 59 条老本地分支（上述 12 条 + 47 条已合并/已吸收）；本地分支 100 → 40。
+- 删除 4 条旧远端分支（`ci-artifacts`、`course-lamp`、`course-lamp-del`、`course-tshirt`）；远端非 master 分支剩 6 条（`exp/r7-codec`、4 条 12-22 白天的 `experiment/*`、12-22 深夜的 `feat/body-gt-probe`）。
+- 2 条 stash 先导出补丁（`cleanup-archive/stash-*.patch`，在发起会话的工作区）并打 `archive/2026-12-22/stash-01-course-design-polish`、`archive/2026-12-22/stash-02-split-plan` 标签，再 drop。
+- 归档标签共 61 个：`git tag -l 'archive/2026-12-22/*'`。
+
+**未动（留给对应会话）**：`exp/r7-*`、`exp/r8-converge`（另一会话的 worktree）、12-22 晚间与 12-23 的 body / sock / 角色 / 密度等分支与工作树、主工作树 `/home/user/motion-studio`。上节“未执行任何清理”的表述为 12-22 当晚快照，以本节为准。
