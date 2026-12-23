@@ -39,20 +39,35 @@ with tempfile.TemporaryDirectory(prefix='motion-studio-render-') as temp:
   w.setparams((1,2,hz,0,'NONE',''));w.writeframes((audio*48000).clip(-32000,32000).astype('<i2').tobytes())
  lesson=local/'lesson.mp4'
  cue_sha256=hashlib.sha256(cue.read_bytes()).hexdigest()
+ if os.environ.get('MOTION_STUDIO_CUE'):
+  # A segmented render muxes one shared cue track at the end, so keep it outside the temp dir.
+  publish(cue,Path(os.environ['MOTION_STUDIO_CUE']))
  hash_path=os.environ.get('MOTION_STUDIO_FRAME_HASHES')
  frame_hashes=[] if hash_path else None
  preset,crf=encode_profile()
- cmd=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1440x810','-r','30','-i','-',
-      '-i',str(cue),'-c:v','libx264','-preset',preset,'-crf',f'{crf:g}','-pix_fmt','yuv420p',
-      '-c:a','aac','-b:a','160k','-movflags','+faststart',str(lesson)]
- count=round(total*30)
+ # MOTION_STUDIO_FRAME_RANGE="A:B" renders one silent segment (the encoder settings stay
+ # identical to a full render so the pieces concat with -c copy).
+ frame_range=os.environ.get('MOTION_STUDIO_FRAME_RANGE')
+ start,stop=0,round(total*30)
+ if frame_range:
+  start,stop=(int(x) for x in frame_range.split(':'))
+ def source(n):return movie_frame(n+start)
+ if frame_range:
+  cmd=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1440x810','-r','30','-i','-',
+       '-an','-c:v','libx264','-preset',preset,'-crf',f'{crf:g}','-pix_fmt','yuv420p',str(lesson)]
+ else:
+  cmd=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1440x810','-r','30','-i','-',
+       '-i',str(cue),'-c:v','libx264','-preset',preset,'-crf',f'{crf:g}','-pix_fmt','yuv420p',
+       '-c:a','aac','-b:a','160k','-movflags','+faststart',str(lesson)]
+ count=stop-start
+ if count<=0:raise SystemExit(f'Empty frame range {frame_range!r}')
  stats={} if os.environ.get("MOTION_STUDIO_RENDER_STATS")=="1" else None
  if stats is not None:stats["encode"]={'preset':preset,'crf':crf}
  if stats is not None:
   perf.reset()
   viewport_before=viewport.cache_info()
  # Default on after full-course equivalence/timing gates; =0 falls back to sync. GL remains on this thread.
- feed_encoder(cmd,movie_frame,count,
+ feed_encoder(cmd,source,count,
              lambda done: print(f"[render] {done}/{count} frames fed",file=sys.stderr,flush=True),
              stats=stats,overlap=encoder_overlap_enabled(),
              frame_hashes=frame_hashes)
@@ -70,6 +85,15 @@ with tempfile.TemporaryDirectory(prefix='motion-studio-render-') as temp:
   stats['viewport_cache']={k:getattr(viewport_after,k)-getattr(viewport_before,k)
                            for k in ('hits','misses')}
   start_remux=time.perf_counter()
+ if frame_range:
+  target=os.environ.get('MOTION_STUDIO_SEGMENT_OUT')
+  if not target:raise SystemExit('MOTION_STUDIO_FRAME_RANGE needs MOTION_STUDIO_SEGMENT_OUT')
+  publish(lesson,Path(target))
+  if stats is not None:
+   stats.update(frames=count,cue_sha256=cue_sha256,renderer=gpu.ctx.info.get("GL_RENDERER"),
+                segment=[start,stop])
+   print("[render-stats] "+json.dumps(stats,sort_keys=True),file=sys.stderr,flush=True)
+  raise SystemExit(0)
  silent=local/'silent.mp4'
  subprocess.run(['ffmpeg','-v','error','-y','-i',str(lesson),'-c:v','copy','-an','-movflags','+faststart',str(silent)],check=True)
  publish(lesson,Path('output')/src.stem/'lesson.mp4')

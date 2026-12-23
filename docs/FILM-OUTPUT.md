@@ -1,6 +1,6 @@
 # 成片输出成本：一次被自己证伪的成本拆解
 
-**状态**：实验记录（2026-12-23）。场景课已经把「一门课 = 一间房」跑通，接下来的真问题是**成片要花多久、花在哪**。本轮原打算「把编码换成更快档位来省时间」，实测后有三个假设被证伪，留下了可复现的读数与两个默认安全的旋钮。
+**状态**：实验记录（2026-12-24）。场景课已经把「一门课 = 一间房」跑通，接下来的真问题是**成片要花多久、花在哪**。本轮原打算「把编码换成更快档位来省时间」，实测有三个假设被证伪；真正的解法是**按章分段缓存**——现在改一章只重渲一章，14 800 帧的场景课从 500 s 降到 42.5 s。
 
 ![每帧成本拆分与编码档位实测](media/evidence/furniture/film-output-budget.webp)
 
@@ -44,27 +44,51 @@ python3 studio.py build study-scene --encode fast  # 快审：快 8%，体积 2.
 MOTION_STUDIO_PIPE_BYTES=0 python3 studio.py build study-scene   # 回到 64 KiB 管道做对照
 ```
 
-## 4. 真正的省法还没做
+## 4. 章节分段缓存（本轮已实现）
+
+`MOTION_STUDIO_FILM_SEGMENTS=1` 把整片按章切段：每段用 `MOTION_STUDIO_FRAME_RANGE` 单独渲染成无声 mp4，全部完成后 `-c copy` 拼接、再与共享 cue 轨合成。每段的 key 覆盖**该章及其之前所有章节的内容 + 引擎哈希 + 主题 + 编码参数**，所以改第 k 章只失效 k 及以后，永不失效之前。
+
+| 场景 | 整片单次 | 分段首跑 | 无改动重跑 | 改末章 |
+| --- | --- | --- | --- | --- |
+| `cable-tray`（1 208 帧 / 4 章） | 39.3 s | 43.9 s（+12%） | **2.4 s**（16×） | 16.7 s（2.4×） |
+| `study-scene`（14 800 帧 / 22 章） | 499.8 s | 563.9 s（+13%） | **6.6 s**（75×） | **42.5 s**（11.8×） |
+
+三次读数说明三件事：
+
+1. **画面完全等价**。`cable-tray` 分段与整片的逐帧 RGB 指纹 **1208/1208 完全一致**（`MOTION_STUDIO_FRAME_HASHES` 对齐比对），切章不改任何一帧。
+2. **首跑要付 12–13% 的启动税**：22 段就是 22 次进程启动 + 加载课程状态，一次性的；之后都走缓存。
+3. **迭代成本从「整片」降到「一章」**：改末章 42.5 s vs 500 s。章越长省得越少，`study-scene` 每章 84–1 325 帧（中位 799），所以最坏情况约 45 s。
+
+缓存落在 `build/<course>/film-segments/<key16>/`，`segments.json` 记录每段的帧区间、key 与命中情况。副产品：**每段本身就是一章 mp4**，所以「按章切 B 站分集」不需要二次渲染，直接从缓存取。
+
+```bash
+MOTION_STUDIO_FILM_SEGMENTS=1 python3 studio.py build study-scene   # 首跑建缓存，再跑命中
+```
+
+## 5. 还没做的省法
 
 排名按「收益 ÷ 改动风险」：
 
-1. **章节级分段缓存**（最大收益）。现在改一章要重跑整片 8 分钟。按章切段，每段 key = 该章及其之前所有步骤的状态哈希 + 引擎哈希 + 主题，改末尾一章就只重渲该章（约 20–40 s）。这要动 `render.py` 的出片契约与 `silent.mp4` 拼接，是结构改动，留作下一轮。
-2. **HUD 静态层缓存**。标题栏、键位图、页脚每帧重画一遍；缓存成贴图可省掉一部分 PIL 合成，估计能砍 3–6 ms/帧。
-3. **读回减量**。14800 帧读回 8.3 GB 颜色 + 2.2 GB 叠加层；内部分辨率与 HUD 分层后可以减少。
-4. **帧率 30 → 24**：屏幕录制类内容观感几乎无损，帧数 −20%，但要先让时间轴支持 24 fps，别为此改契约。
+1. **HUD 静态层缓存**。标题栏、键位图、页脚每帧重画一遍；缓存成贴图可省掉一部分 PIL 合成，估计能砍 3–6 ms/帧。
+2. **读回减量**。14800 帧读回 8.3 GB 颜色 + 2.2 GB 叠加层；内部分辨率与 HUD 分层后可以减少。
+3. **帧率 30 → 24**：屏幕录制类内容观感几乎无损，帧数 −20%，但要先让时间轴支持 24 fps，别为此改契约。
+4. **段落并行**：4 核已被 llvmpipe 吃到 2.8 核，整片并行上限约 1.4×，优先级最低；真要做也就把 22 段丢进 `xargs -P2`。
 
-## 5. 复现
+## 6. 复现
 
 ```bash
 # 成本拆分
 MOTION_STUDIO_RENDER_STATS=1 python3 studio.py build study-scene 2>&1 | grep -o '"frame_s":[^,]*\|"pipe_write_s":[^,]*'
+# 分段缓存：首跑建段，再跑全命中，改一章只重渲该章
+time MOTION_STUDIO_FILM_SEGMENTS=1 python3 studio.py build study-scene
 # 三种管道设置（cable-tray，约 38 s 一轮）
 for v in 0 1048576; do MOTION_STUDIO_PIPE_BYTES=$v MOTION_STUDIO_RENDER_STATS=1 python3 studio.py build cable-tray; done
 MOTION_STUDIO_ENCODER_OVERLAP=0 MOTION_STUDIO_RENDER_STATS=1 python3 studio.py build cable-tray
 ```
 
-## 6. 边界
+## 7. 边界
 
 - 数据来自本机：4 核 CPU、无 GPU、`llvmpipe (LLVM 15.0.7, 256 bits)`。有 GPU 时渲染会更快，但编码重叠的结论不变。
 - 帧数 14 800 ≠ 课程标称 11 889：成片含片头与章间过渡，实际帧数是 `round(total*30)`。
 - `--encode` 只影响交付视频的编码参数，不改几何、时间轴与 `built.sha256`。
+- 分段模式默认关闭；开启后成片字节与整片单次编码不完全相同（每段各自以 IDR 开头），但**解码后的每一帧一致**，已用 1208 帧逐帧指纹验证。

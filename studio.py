@@ -286,7 +286,8 @@ def run_stage(stage, command, *, log_dir, cwd=None, env=None, tool=None):
         print(output, end="" if output.endswith("\n") else "\n")
 
 
-def call(work, script, *extra, engine=None, camera_track=None, stage=None, log_dir=None):
+def call(work, script, *extra, engine=None, camera_track=None, stage=None, log_dir=None,
+         extra_env=None):
     engine = engine or root/"engine"
     env = os.environ.copy()
     env.pop("MOTION_STUDIO_RUN_TRACK", None)
@@ -300,6 +301,7 @@ def call(work, script, *extra, engine=None, camera_track=None, stage=None, log_d
         env["MOTION_STUDIO_ENCODE"] = ENCODE
     else:
         env.pop("MOTION_STUDIO_ENCODE", None)
+    env.update(extra_env or {})
     run_stage(stage or script, [sys.executable, engine/(script+".py"), args.course+".json", *extra],
               cwd=work, env=env, log_dir=log_dir or work)
 
@@ -446,8 +448,14 @@ def build(action):
                   cwd=work, log_dir=work, tool="Blender")
     with timed("geometry-check"):
         call(work, "check", engine=engine, camera_track="write", stage="geometry-check")
-    with timed("render"):
-        call(work, "render", engine=engine, camera_track="read", stage="render")
+    if os.environ.get("MOTION_STUDIO_FILM_SEGMENTS") == "1":
+        # Chapter-segment render: reuses every unchanged chapter from build/<course>/film-segments.
+        with timed("render"):
+            call(work, "film_segments", engine=engine, camera_track="read", stage="render",
+                 extra_env={"MOTION_STUDIO_SEGMENT_CACHE": str(base/"film-segments")})
+    else:
+        with timed("render"):
+            call(work, "render", engine=engine, camera_track="read", stage="render")
     with timed("page"):
         call(work, "page", engine=engine, camera_track="read", stage="page")
     if args.share:
