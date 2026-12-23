@@ -258,7 +258,7 @@
     {
       "id": "boot-sole",
       "title": "短靴 · 鞋底轮廓生长与分件",
-      "steps": 142,
+      "steps": 117,
       "chapters": 6,
       "declared": {
         "selection": [
@@ -1205,7 +1205,7 @@
     {
       "id": "sock-loop",
       "title": "过膝袜 · 连续边环挤出",
-      "steps": 74,
+      "steps": 59,
       "chapters": 7,
       "declared": {
         "modifier_stack": [
