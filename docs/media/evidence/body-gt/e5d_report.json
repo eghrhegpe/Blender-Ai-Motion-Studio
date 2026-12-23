@@ -1,0 +1,279 @@
+{
+  "delta_leg": 0.05,
+  "pose": [
+    [
+      "upperleg01.R",
+      "x",
+      30.0
+    ],
+    [
+      "lowerleg01.R",
+      "x",
+      40.0
+    ],
+    [
+      "foot.R",
+      "x",
+      20.0
+    ]
+  ],
+  "knee_e4": -0.3649,
+  "ankle_e4": -0.7833,
+  "clearance_convention": "min_clearance_mm: positive = gap to body, negative = penetration (E5 worst_signed_clearance_mm is the negation)",
+  "groups": {
+    "sock_tight": {
+      "static": {
+        "min_clearance_mm": 2.47,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 71680,
+        "tris_clearance_lt_3mm": 18,
+        "tris_total": 17920,
+        "inner_wall_min_clearance_mm": 2.47,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.0,
+        "min_edge_stretch": 1.0,
+        "knee_band_max_edge_stretch": 1.0,
+        "knee_band_min_edge_stretch": 1.0,
+        "sock_volume_cm3": 340.09,
+        "triangles": 17920
+      },
+      "dynamic_D4_DQS_k4": {
+        "min_clearance_mm": 1.793,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 71680,
+        "tris_clearance_lt_3mm": 168,
+        "tris_total": 17920,
+        "inner_wall_min_clearance_mm": 1.793,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.749,
+        "min_edge_stretch": 0.53,
+        "knee_band_max_edge_stretch": 1.465,
+        "knee_band_min_edge_stretch": 0.562,
+        "sock_volume_cm3": 340.1,
+        "weights": "DQS smooth k=4"
+      },
+      "info": {
+        "rings": 56,
+        "segments": 80,
+        "target_static_inner_min_mm": 2.5,
+        "geo_inner_mm": 3.74,
+        "geo_outer_mm": 5.74,
+        "wall_thickness_mm": 2.0,
+        "achieved_static_min_clearance_mm": 2.47,
+        "z_range": [
+          -0.7633,
+          -0.2649
+        ],
+        "vertices": 8960,
+        "quads": 8960,
+        "watertight": true,
+        "volume_cm3": 340.09,
+        "clearance_passes": [
+          {
+            "pass": 0,
+            "geo_inner_mm": 3.5,
+            "geo_outer_mm": 5.5,
+            "static_min_clearance_mm": 2.2
+          },
+          {
+            "pass": 1,
+            "geo_inner_mm": 3.82,
+            "geo_outer_mm": 5.82,
+            "static_min_clearance_mm": 2.558
+          },
+          {
+            "pass": 2,
+            "geo_inner_mm": 3.74,
+            "geo_outer_mm": 5.74,
+            "static_min_clearance_mm": 2.47
+          }
+        ]
+      },
+      "elapsed_s": 36.5
+    },
+    "sock_design": {
+      "static": {
+        "min_clearance_mm": 3.972,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 71680,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 17920,
+        "inner_wall_min_clearance_mm": 3.972,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.0,
+        "min_edge_stretch": 1.0,
+        "knee_band_max_edge_stretch": 1.0,
+        "knee_band_min_edge_stretch": 1.0,
+        "sock_volume_cm3": 348.67,
+        "triangles": 17920
+      },
+      "dynamic_C0_LBS_k0": {
+        "min_clearance_mm": 2.691,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 71680,
+        "tris_clearance_lt_3mm": 5,
+        "tris_total": 17920,
+        "inner_wall_min_clearance_mm": 2.691,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 5,
+        "max_edge_stretch": 2.871,
+        "min_edge_stretch": 0.385,
+        "knee_band_max_edge_stretch": 1.937,
+        "knee_band_min_edge_stretch": 0.385,
+        "sock_volume_cm3": 343.86,
+        "weights": "LBS surface_interp(k=0)"
+      },
+      "dynamic_D4_DQS_k4": {
+        "min_clearance_mm": 3.02,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 71680,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 17920,
+        "inner_wall_min_clearance_mm": 3.02,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.791,
+        "min_edge_stretch": 0.531,
+        "knee_band_max_edge_stretch": 1.468,
+        "knee_band_min_edge_stretch": 0.554,
+        "sock_volume_cm3": 348.51,
+        "weights": "DQS smooth k=4"
+      },
+      "info": {
+        "rings": 56,
+        "segments": 80,
+        "target_static_inner_min_mm": 4.0,
+        "geo_inner_mm": 5.08,
+        "geo_outer_mm": 7.08,
+        "wall_thickness_mm": 2.0,
+        "achieved_static_min_clearance_mm": 3.972,
+        "z_range": [
+          -0.7633,
+          -0.2649
+        ],
+        "vertices": 8960,
+        "quads": 8960,
+        "watertight": true,
+        "volume_cm3": 348.67,
+        "clearance_passes": [
+          {
+            "pass": 0,
+            "geo_inner_mm": 5.0,
+            "geo_outer_mm": 7.0,
+            "static_min_clearance_mm": 3.887
+          },
+          {
+            "pass": 1,
+            "geo_inner_mm": 5.13,
+            "geo_outer_mm": 7.13,
+            "static_min_clearance_mm": 4.037
+          },
+          {
+            "pass": 2,
+            "geo_inner_mm": 5.08,
+            "geo_outer_mm": 7.08,
+            "static_min_clearance_mm": 3.972
+          }
+        ]
+      },
+      "elapsed_s": 51.9
+    },
+    "boot_shaft": {
+      "static": {
+        "min_clearance_mm": 3.97,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 45056,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 11264,
+        "inner_wall_min_clearance_mm": 3.97,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.0,
+        "min_edge_stretch": 1.0,
+        "knee_band_max_edge_stretch": 1.0,
+        "knee_band_min_edge_stretch": 1.0,
+        "sock_volume_cm3": 249.4,
+        "triangles": 11264
+      },
+      "dynamic_D4_DQS_k4": {
+        "min_clearance_mm": 4.179,
+        "max_penetration_mm": 0.0,
+        "penetrating_samples": 0,
+        "samples_total": 45056,
+        "tris_clearance_lt_3mm": 0,
+        "tris_total": 11264,
+        "inner_wall_min_clearance_mm": 4.179,
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.838,
+        "min_edge_stretch": 0.608,
+        "knee_band_max_edge_stretch": 1.838,
+        "knee_band_min_edge_stretch": 0.623,
+        "sock_volume_cm3": 253.73,
+        "weights": "DQS smooth k=4"
+      },
+      "info": {
+        "rings": 44,
+        "segments": 64,
+        "target_static_inner_min_mm": 4.0,
+        "geo_inner_mm": 5.6,
+        "geo_outer_mm": 7.6,
+        "wall_thickness_mm": 2.0,
+        "achieved_static_min_clearance_mm": 3.97,
+        "z_range": [
+          -0.7683,
+          -0.3949
+        ],
+        "vertices": 5632,
+        "quads": 5632,
+        "watertight": true,
+        "volume_cm3": 249.4,
+        "clearance_passes": [
+          {
+            "pass": 0,
+            "geo_inner_mm": 5.0,
+            "geo_outer_mm": 7.0,
+            "static_min_clearance_mm": 3.268
+          },
+          {
+            "pass": 1,
+            "geo_inner_mm": 5.75,
+            "geo_outer_mm": 7.75,
+            "static_min_clearance_mm": 4.153
+          },
+          {
+            "pass": 2,
+            "geo_inner_mm": 5.58,
+            "geo_outer_mm": 7.58,
+            "static_min_clearance_mm": 3.949
+          },
+          {
+            "pass": 3,
+            "geo_inner_mm": 5.65,
+            "geo_outer_mm": 7.65,
+            "static_min_clearance_mm": 4.033
+          },
+          {
+            "pass": 4,
+            "geo_inner_mm": 5.6,
+            "geo_outer_mm": 7.6,
+            "static_min_clearance_mm": 3.97
+          }
+        ]
+      },
+      "elapsed_s": 20.0
+    }
+  },
+  "dqs_single_bone_check": "single-bone DQS vs LBS max abs diff 3.9e-13 mm (verified in dev diag)",
+  "scope": "E5-D: dense-sample clearance enforcement, D group (Laplacian weight smoothing + DQS), tight vs design clearance, boot-shaft transfer; body stays LBS; no cloth sim; no Blender render",
+  "wall_s": 149.1
+}

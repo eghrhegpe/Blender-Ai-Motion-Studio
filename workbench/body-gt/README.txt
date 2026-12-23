@@ -86,3 +86,11 @@ E5 独立服装适配（2026-12-23，结论见 docs/BODY-GT-E5-INDEPENDENT-SOCK.
                              （nearest_bone / surface_interp / volume_weights）+ E5-C 三角相交/自交/稠密采样间隙/体积/袜口；写 out/e5/e5_report.json（~208 s）
                              结果：C(surface_interp) 静态/动态均 0 三角相交、0 自交，动态最差间隙 −0.262 mm；B 旧袜+新人体 1206/1037 相交
   e4_leg_boundary_check.py   leg_len z 阈值边界的几何连续性（跨边界三角面积/法线、跨边拉伸、双腿间隙、翻转）；写 out/e4_leg_boundary_check.json
+
+E5-D 姿态优化权重 + 间隙达标 + 靴筒泛化（2026-12-23，见 docs/BODY-GT-E5-INDEPENDENT-SOCK.md §7）
+  e5d_pose_optimized.py      真 3D 距离环点（56 环×80 段 / 靴筒 44×64，壁厚 2 mm，静态间隙目标反馈收敛）+
+                             D 组权重（surface_interp → Laplacian 平滑 4 轮 + DQS 双四元数蒙皮）+
+                             三角穿插/自交/稠密间隙/拉伸/体积验收 + z-buffer 渲染；写 out/e5d/e5_report.json、e5d_views.webp（~160 s）
+                             结果：设计档（静态目标 4.0 mm）D 组 静态 3.97 / 动态 3.02 mm、0 三角穿插、0 自交、拉伸 1.79/0.53；
+                             贴体档（2.5 mm）动态 1.79 mm；C0（LBS k=0）动态 2.69 mm + 5 自交 + 拉伸 2.87/0.39；
+                             靴筒 D 组 静态 3.97 / 动态 4.18 mm、0/0、拉伸 1.84/0.61

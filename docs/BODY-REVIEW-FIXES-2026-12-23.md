@@ -42,3 +42,13 @@
 | 独立权重转移 | E5-B 比较 nearest_bone / surface_interp / volume_weights；surface_interp 静态/动态均 0 相交 0 自交（动态最差间隙 −0.262 mm，体积 −1.5%），nearest_bone 动态 617 相交 361 自交，volume_weights 815 相交 9.59 mm 穿入 |
 | leg_len 边界连续性 | `e4_leg_boundary_check.py`：z≥z_c 位移严格 0；跨边界三角 108 个面积比 ≤1.049、法线角 ≤1.19°、翻转 0；双腿无连接边、内侧间隙 7.608 mm 不变；全体翻转 0 |
 | 验收目标诚实对照 | 静态/动态三角穿插 0 ✓（surface_interp）；自交 0 ✓；原拓扑不变 ✓；最小间隙 3 mm ✗（0.26 mm）；膝周无明显塌陷未证（max 边拉伸 2.435×）；D 姿态优化未做；靴筒未做 |
+
+## 四轮续（E5-D）：补齐遗留四项
+
+| 审查遗留 | 处理与结果 |
+| --- | --- |
+| D 组姿态优化权重未做 | `e5d_pose_optimized.py`：D = surface_interp + 袜筒网格 Laplacian 平滑 4 轮（λ=0.5）+ DQS 双四元数蒙皮（单骨与 LBS 差 3.9e-13 mm）。设计档动态：C0(LBS k=0) 2.69 mm / 5 自交 / 拉伸 2.87–0.39 → D 3.02 mm / 0 自交 / 1.79–0.53 |
+| 最小间隙未达 3 mm | 间隙改动为「正=间隙、负=穿入」；真 3D 距离环点（80 段）+ 目标静态间隙反馈收敛（补偿三角内部弦切 0.7–1.3 mm）。设计档静态 3.97 mm、动态 3.02 mm（≥3.0，余量 0.02 mm）；贴体档静态 2.47 → 动态 1.79（贴体与 3 mm 互斥） |
+| 膝周变形质量 | 定量：膝带 ±6 cm 拉伸 1.47/0.55、体积 −0.05%、0 自交；视觉：`docs/media/evidence/body-gt/e5d_views.webp`（静态/动态 × 正面/侧面/膝部特写，z-buffer 渲染，非 Blender） |
+| 靴筒泛化 | 同一 `build_tube/transfer_weights/smooth_weights/dqs/eval_state` 换 z 区间（踝上 15 mm → 膝下 30 mm）与环/段数：静态 3.97 / 动态 4.18 mm、0 穿插 0 自交、拉伸 1.84/0.61 |
+| 仍未做 | 袜口弹性收束/袜尖、布料模拟、与裙子 clearance 共用工具（`waist_z=.1/leg_z=-.1` 仍硬编码）、Blender 最终渲染 |
