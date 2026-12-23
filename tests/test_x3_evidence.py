@@ -28,9 +28,11 @@ class TestX3Evidence(unittest.TestCase):
         self.assertEqual(self.a["base"]["nonmanifold_edges"], 0)
         self.assertEqual(self.a["evaluated"]["nonmanifold_edges"], 0)
         ops = [o["op"] for o in self.a["ops_log"]]
-        for k in ("outline", "extrude sidewall", "extrude shaft", "support loop", "sole"):
+        for k in ("outline(40 rays)", "extrude sidewall", "extrude shaft", "support loop", "sole"):
             self.assertTrue(any(k in o for o in ops), k)
-        # body-driven dome, real ankle opening (not 0 faces), blended to measured calf rings via extrude_shaft
+        # A2 polish: densified outline/dome and real ankle opening (deleted faces > 0)
+        self.assertGreaterEqual(self.a["base"]["verts"], 400)
+        self.assertTrue(any("delete 23 faces" in o["bmesh"] for o in self.a["ops_log"]))
         self.assertGreaterEqual(len(ops), 7)
 
     def test_lane_b_fixes_x2_bugs(self):
@@ -49,8 +51,9 @@ class TestX3Evidence(unittest.TestCase):
             self.assertGreater(g["median_clearance_mm"], 0.0)
             p = lane["pose_gap_D4"]
             self.assertLess(p["outside_count"], g["covered_sock_verts"] * 0.1)
-        # corrected parametric lane keeps tighter clearance than op-based prototype
-        self.assertLess(self.b["static_gap_vs_rest_sock"]["max_penetration_mm"], self.a["static_gap_vs_rest_sock"]["max_penetration_mm"])
+        # A2 polish: op-based lane now within ~1 mm max penetration, at a fraction of lane B's evaluated faces
+        self.assertLess(self.a["static_gap_vs_rest_sock"]["max_penetration_mm"], 2.0)
+        self.assertLess(self.a["evaluated"]["faces"] * 3, self.b["evaluated"]["faces"])
 
     def test_lane_c_mature_asset(self):
         self.assertEqual(self.c["total_verts"], 476)

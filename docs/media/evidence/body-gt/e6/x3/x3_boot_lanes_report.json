@@ -10,31 +10,31 @@
   "lanes": {
    "A": {
     "base": {
-     "verts": 226,
-     "faces": 221,
-     "edges": 446,
-     "boundary_edges": 12,
+     "verts": 487,
+     "faces": 478,
+     "edges": 964,
+     "boundary_edges": 20,
      "nonmanifold_edges": 0
     },
     "evaluated": {
-     "verts": 11050,
-     "faces": 11048,
-     "edges": 22096,
+     "verts": 20626,
+     "faces": 20624,
+     "edges": 41248,
      "boundary_edges": 0,
      "nonmanifold_edges": 0
     },
     "evaluated_modifier_check": {
-     "verts": 11050,
-     "faces": 11048,
+     "verts": 20626,
+     "faces": 20624,
      "boundary_edges": 0,
      "nonmanifold_edges": 0,
      "components": 1,
-     "volume_cm3": 423.7
+     "volume_cm3": 431.49
     },
     "ops_log": [
      {
-      "op": "plane->loop-cut->outline(24 rays)",
-      "keys": "Add Plane; Ctrl+R x5; G/S vertices",
+      "op": "plane->loop-cut->outline(40 rays)",
+      "keys": "Add Plane; Ctrl+R x9; G/S vertices",
       "bmesh": "verts.new + faces.new (footprint ngon, +3 mm last allowance)"
      },
      {
@@ -45,12 +45,12 @@
      {
       "op": "fill top (Grid Fill equivalent) + dome by profile",
       "keys": "X face; Grid Fill; G Z proportional edit",
-      "bmesh": "concentric ring fill from 24-edge boundary + measured-profile dome (5 rings)"
+      "bmesh": "concentric ring fill from 40-edge boundary + measured-profile dome (8 rings, +10 mm clearance)"
      },
      {
       "op": "delete ankle faces",
       "keys": "face select over ankle; X > Faces",
-      "bmesh": "delete 8 faces"
+      "bmesh": "delete 23 faces"
      },
      {
       "op": "support loop at ankle",
@@ -70,10 +70,10 @@
     ],
     "static_gap_vs_rest_sock": {
      "covered_sock_verts": 3696,
-     "outside_count": 160,
-     "max_penetration_mm": 9.111,
-     "min_clearance_mm": -9.111,
-     "median_clearance_mm": 7.304,
+     "outside_count": 119,
+     "max_penetration_mm": 0.976,
+     "min_clearance_mm": -0.976,
+     "median_clearance_mm": 8.28,
      "note": "signed gap = dot(v - nearest_outer_surface, outward_normal) with global orientation check (flip if normals point inward); positive signed = sock outside the boot outer surface; clearance = -signed"
     },
     "static_gap_scope": {
@@ -82,10 +82,10 @@
     },
     "pose_gap_D4": {
      "covered_sock_verts": 3696,
-     "outside_count": 148,
-     "max_penetration_mm": 9.114,
-     "min_clearance_mm": -9.114,
-     "median_clearance_mm": 7.499,
+     "outside_count": 120,
+     "max_penetration_mm": 1.025,
+     "min_clearance_mm": -1.025,
+     "median_clearance_mm": 8.351,
      "note": "signed gap = dot(v - nearest_outer_surface, outward_normal) with global orientation check (flip if normals point inward); positive signed = sock outside the boot outer surface; clearance = -signed"
     }
    },

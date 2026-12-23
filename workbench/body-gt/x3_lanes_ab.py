@@ -106,6 +106,10 @@ def boundary_loop(bm):
 def extrude_shaft(bm, loop, rings, mat_index=0):
     """Bridge ordered boundary loop -> sequence of target rings (each list of (x,y,z)), morphing xy from the loop start."""
     n = len(loop); start = np.array([[v.co.x, v.co.y] for v in loop])
+    # orient the loop CCW (same winding as ring_ellipse) so the bridge has no twisted seam
+    area2 = float(np.sum(start[:, 0] * np.roll(start[:, 1], -1) - np.roll(start[:, 0], -1) * start[:, 1]))
+    if area2 < 0:
+        loop = list(reversed(loop)); start = start[::-1]
     th = np.arctan2(start[:, 1] - start[:, 1].mean(), start[:, 0] - start[:, 0].mean())
     prev_v = loop; new_faces = []
     for k, ring in enumerate(rings):
@@ -136,9 +140,9 @@ def ring_ellipse(cx, cy, rx, ry, z, n=24, p=2.2):
     return np.stack([cx + rx * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** (2 / p), cy + ry * np.sign(np.sin(a)) * np.abs(np.sin(a)) ** (2 / p), np.full(n, z)], axis=1)
 
 
-def boot_rings(P):
+def boot_rings(P, n=24):
     sh = P["shaft"]; out = []
-    for s, c in zip(sh, sh): out.append(ring_ellipse(s["cx"], s["cy"], s["rx"], s["ry"], s["z"]))
+    for c in sh: out.append(ring_ellipse(c["cx"], c["cy"], c["rx"], c["ry"], c["z"], n=n))
     return out
 
 
@@ -148,20 +152,21 @@ def build_lane_a(M, P, clay):
     V = None
     bm = bmesh.new()
     zb = P["last_bottom_z"]
-    # 1) footprint plane under the foot: radial max outline (24 rays) + 3 mm last allowance
+    # 1) footprint plane under the foot: radial max outline (40 rays, A2 polish) + 3 mm last allowance
     bm_ = bmesh.new() if False else None
     # [A1] add plane / loop cuts -> foot-shaped sole outline (from rest sock cloud below floor+30 mm)
     base = M["_V"]
     fl = base[(base[:, 2] < zb + 0.030)]
     cy = np.array([fl[:, 0].mean(), fl[:, 1].mean()])
-    ang = np.linspace(0, 2 * math.pi, 24, endpoint=False); pts = []
+    NA = 40
+    ang = np.linspace(0, 2 * math.pi, NA, endpoint=False); pts = []
     for a in ang:
         d = np.array([math.cos(a), math.sin(a)]); rel = fl[:, :2] - cy
         proj = rel @ d; perp = np.abs(rel[:, 0] * (-d[1]) + rel[:, 1] * d[0])
         r = proj[perp < 0.012].max() + 0.003
         pts.append((cy[0] + r * d[0], cy[1] + r * d[1], zb))
     vs = [bm.verts.new(p) for p in pts]; bm.faces.new(vs)
-    ops_log.append({"op": "plane->loop-cut->outline(24 rays)", "keys": "Add Plane; Ctrl+R x5; G/S vertices", "bmesh": "verts.new + faces.new (footprint ngon, +3 mm last allowance)"})
+    ops_log.append({"op": "plane->loop-cut->outline(40 rays)", "keys": "Add Plane; Ctrl+R x9; G/S vertices", "bmesh": "verts.new + faces.new (footprint ngon, +3 mm last allowance)"})
     # [A2] extrude up sidewall 50 mm + taper 0.95 (vamp low shell)
     bm.normal_update()
     top = bmesh.ops.extrude_face_region(bm, geom=bm.faces[:])
@@ -171,7 +176,7 @@ def build_lane_a(M, P, clay):
         e.co.x = cy[0] + (e.co.x - cy[0]) * 0.95; e.co.y = cy[1] + (e.co.y - cy[1]) * 0.95
     ops_log.append({"op": "extrude sidewall", "keys": "E Z 0.05; S 0.95", "bmesh": "extrude_face_region + scale about centroid"})
     # [A3] delete cap, grid-fill, dome by profile (instep ridge)
-    cap = [f for f in bm.faces if len(f.verts) == 24 and abs(f.calc_center_median().z - (zb + 0.050)) < 1e-5][0]   # extruded TOP cap only
+    cap = [f for f in bm.faces if len(f.verts) == NA and abs(f.calc_center_median().z - (zb + 0.050)) < 1e-5][0]   # extruded TOP cap only
     bm.faces.remove(cap)
     ts = np.array(P["t"]); topz = np.array(P["top_measured"])   # lane A: dome follows measured instep/toe profile
     loop, _ = boundary_loop(bm)
@@ -180,22 +185,23 @@ def build_lane_a(M, P, clay):
     def top_at(yq):
         tt = float(np.clip((P["heel_y"] - yq) / (P["heel_y"] - P["toe_y"]), 0, 1))
         return float(np.interp(tt, ts, topz))
-    NSUB = 5; prev = list(loop); dome_all = []
+    NSUB = 8; DOMECLR = 0.010   # A2: denser dome rings + 10 mm clearance over measured instep/toe (subsurf shrinks convex dome inward)
+    prev = list(loop); dome_all = []
     for k in range(1, NSUB):
         f = 1.0 - k / NSUB
         ring = []
         for v in loop:
             qx = cxy[0] + (v.co.x - cxy[0]) * f; qy = cxy[1] + (v.co.y - cxy[1]) * f
-            qz = zb0 + (max(top_at(qy) + 0.005, zb0 + 0.004) - zb0) * (1.0 - f ** 3.5)
+            qz = zb0 + (max(top_at(qy) + DOMECLR, zb0 + 0.004) - zb0) * (1.0 - f ** 3.5)
             ring.append(bm.verts.new((qx, qy, qz)))
         for i in range(len(loop)):
             j = (i + 1) % len(loop)
             dome_all.append(bm.faces.new((prev[i], prev[j], ring[j], ring[i])))
         prev = ring
-    vc = bm.verts.new((cxy[0], cxy[1], max(top_at(cxy[1]) + 0.005, zb0 + 0.004)))
+    vc = bm.verts.new((cxy[0], cxy[1], max(top_at(cxy[1]) + DOMECLR, zb0 + 0.004)))
     for i in range(len(prev)):
         dome_all.append(bm.faces.new((prev[i], prev[(i + 1) % len(prev)], vc)))
-    ops_log.append({"op": "fill top (Grid Fill equivalent) + dome by profile", "keys": "X face; Grid Fill; G Z proportional edit", "bmesh": "concentric ring fill from 24-edge boundary + measured-profile dome (5 rings)"})
+    ops_log.append({"op": "fill top (Grid Fill equivalent) + dome by profile", "keys": "X face; Grid Fill; G Z proportional edit", "bmesh": "concentric ring fill from 40-edge boundary + measured-profile dome (8 rings, +10 mm clearance)"})
     # [A4] select ankle faces -> delete (opening), bevel boundary = support loop
     an = M["ankle"]; ax, ay, arx, ary = an
     t_an = (P["heel_y"] - ay) / (P["heel_y"] - P["toe_y"])
@@ -208,7 +214,7 @@ def build_lane_a(M, P, clay):
     ops_log.append({"op": "delete ankle faces", "keys": "face select over ankle; X > Faces", "bmesh": f"delete {len(dele)} faces"})
     ops_log.append({"op": "support loop at ankle", "keys": "Ctrl+B 0.004, 2 segments", "bmesh": "bevel(boundary edges)"})
     # [A5] extrude ankle boundary up -> shaft (EZ + S ..., morph to measured calf rings + 6 mm)
-    rings = boot_rings(P)
+    rings = boot_rings(P, n=len(loop))
     topv = extrude_shaft(bm, loop, rings)
     ops_log.append({"op": "extrude shaft up from ankle opening", "keys": "E Z steps + S per ring", "bmesh": "bridge boundary loop -> calf rings (morph)"})
     # [A6] sole: duplicate bottom outline downward 15 mm + connect + cap (EZ -0.015) & close cavity floor
