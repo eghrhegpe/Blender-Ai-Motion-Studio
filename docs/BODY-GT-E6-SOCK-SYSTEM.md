@@ -29,7 +29,7 @@
 - 中心线：`z_top = knee1 + 0.10` → `z1 = fz + R`（R=60 mm）竖直段（环法向 −z）；8…12 站四分之一圆弧把法向从 −z 转到 −y（脚跟转向）；脚掌段在 y 平面（法向 −y）从 `y1 − R` 到 `fy0 + 8 mm`；最后一站放在 `fy0 − 4 mm`（越过脚趾尖）。
 - 每一站的环心 = 该平面与身体的**截面环质心**（取离预测中心最近的环；`section_center`），因此脚掌段环心随脚型沿 x/z 漂移，而不是固定轴。
 - 环向 56 段（参考档），径向沿 56 条从环心出发的射线用 `closest_point` 不动点迭代求半径，让每条射线末端的真 3D 距离 = 目标（外层 = 内层目标 + 壁厚 2 mm）。
-- 拓扑：外壁 + 内壁 + 袜口环形封边（56 个四边面）+ 袜尖锥/平面帽（外扇 56 + 内扇 56 = 112 三角，两个顶点：外盖顶点在环平面沿足轴前凸 2 mm，内腔顶点在环平面内）；`trimesh.is_watertight = True`、所有边恰为 2 面、欧拉数 1（实心），体积 485.42 cm³。
+- 拓扑：外壁 + 内壁 + 袜口环形封边（56 个四边面）+ 袜尖锥/平面帽（外扇 56 + 内扇 56 = 112 三角，两个顶点：外盖顶点在环平面沿足轴前凸 2 mm，内腔顶点在环平面内）；`trimesh.is_watertight = True`、所有边恰为 2 面、闭合表面的欧拉示性数 2（由 8,290 顶点、16,632 边、8,344 面计算；不是实体欧拉数），体积 485.42 cm³。
 - 参考档：**74 站 × 56 段**，单层 4,144 顶点，双层 8,288 顶点 + 2 帽顶点 = 8,290，四边面 8,232，帽三角 112，总三角 **16,576**。
 
 **袜尖（三次迭代，经验教训记录）**：
@@ -168,6 +168,8 @@ E5-D 用「整体抬升几何偏移」补弦切；全袜里弦切集中在少数
 
 `e6_character_demo.py`（NumPy 装配）→ `e6_blender_character.py`（Blender 渲染）。这是**演示级**，不是验收：裙与靴筒没有做过间隙/自交门禁。
 
+**后续复核**：本节原始 WebP/JSON 来自 `66e142f` 的渲染脚本，人体当时开启 Preserve Volume（DQS），与离线 LBS 人体口径不一致；原报告没有人体逐顶点对照。现修为人体 LBS、衣物 DQS，新生成的 NPZ 记录 `body_S`（完整权重 LBS 参考），原生报告单独记录人体误差；旧 NPZ 缺少参考时记录 null。旧图不冒充已重渲染或清碰证据。可直接以 `--no-render --save-blend` 获得原生可编辑场景，不启动视频/图片渲染。真实体型的修正 Shape Key、Action 和最终碰撞仍待验证；当前新增 Blender 两骨合成测试仅覆盖模式、存档重开和编辑，不代表全袜通过。
+
 | 部件 | 来源 | 网格 |
 | --- | --- | --- |
 | 身体 | Anny E4（腿长 +5%）LBS | 13,718 顶点 / 27,420 三角 |
@@ -215,6 +217,12 @@ python3 workbench/body-gt/e6_character_demo.py --out workbench/body-gt/out/e6/ch
 /home/user/blender-5.2.5-linux-x64/blender -b -t 4 --factory-startup --python-exit-code 1 \
   -P workbench/body-gt/e6_blender_character.py -- \
   --npz workbench/body-gt/out/e6/char/e6_character.npz --out workbench/body-gt/out/e6/char --samples 40 --res 900
+
+# 不渲染，直接输出独立可编辑 .blend（目标文件必须尚不存在）
+blender -b --factory-startup --python-exit-code 1 -P workbench/body-gt/e6_blender_character.py -- \
+  --npz workbench/body-gt/out/e6/char/e6_character.npz --out workbench/body-gt/out/e6/char \
+  --no-render --save-blend workbench/body-gt/out/e6/char/character.blend
+python3 tests/test_e6_character_native.py
 
 # 证据契约测试
 python3 -m pytest tests/test_e6_evidence.py -q

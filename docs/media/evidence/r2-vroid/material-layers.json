@@ -1,0 +1,550 @@
+{
+  "materials": {
+    "F00_001_01_Body_00_SKIN": {
+      "faces": 7732,
+      "raw_boundary_edges": 1480,
+      "coincident_components": [
+        {
+          "faces": 7186,
+          "vertex_indices": 4186,
+          "positional_boundary_edges": 26,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            -0.69038,
+            -0.09452,
+            0.01581
+          ],
+          "bbox_max_m": [
+            0.69089,
+            0.12847,
+            1.41042
+          ]
+        },
+        {
+          "faces": 226,
+          "vertex_indices": 142,
+          "positional_boundary_edges": 36,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            -0.09208,
+            -0.1165,
+            1.39442
+          ],
+          "bbox_max_m": [
+            0.09259,
+            0.03851,
+            1.59496
+          ]
+        },
+        {
+          "faces": 32,
+          "vertex_indices": 32,
+          "positional_boundary_edges": 0,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            -0.6109,
+            0.09357,
+            1.24623
+          ],
+          "bbox_max_m": [
+            -0.60246,
+            0.10117,
+            1.25376
+          ]
+        },
+        {
+          "faces": 32,
+          "vertex_indices": 32,
+          "positional_boundary_edges": 0,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            -0.68191,
+            0.0397,
+            1.26584
+          ],
+          "bbox_max_m": [
+            -0.66943,
+            0.04655,
+            1.26885
+          ]
+        },
+        {
+          "faces": 32,
+          "vertex_indices": 32,
+          "positional_boundary_edges": 0,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            -0.69174,
+            0.01842,
+            1.26578
+          ],
+          "bbox_max_m": [
+            -0.67938,
+            0.02535,
+            1.26856
+          ]
+        },
+        {
+          "faces": 32,
+          "vertex_indices": 32,
+          "positional_boundary_edges": 0,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            -0.68293,
+            -0.00069,
+            1.27107
+          ],
+          "bbox_max_m": [
+            -0.67013,
+            0.00569,
+            1.27342
+          ]
+        },
+        {
+          "faces": 32,
+          "vertex_indices": 32,
+          "positional_boundary_edges": 0,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            -0.67272,
+            -0.01739,
+            1.26624
+          ],
+          "bbox_max_m": [
+            -0.66071,
+            -0.01184,
+            1.26863
+          ]
+        },
+        {
+          "faces": 32,
+          "vertex_indices": 32,
+          "positional_boundary_edges": 0,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            0.60296,
+            0.09359,
+            1.24628
+          ],
+          "bbox_max_m": [
+            0.61139,
+            0.10119,
+            1.25381
+          ]
+        },
+        {
+          "faces": 32,
+          "vertex_indices": 32,
+          "positional_boundary_edges": 0,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            0.66994,
+            0.0397,
+            1.26584
+          ],
+          "bbox_max_m": [
+            0.68242,
+            0.04655,
+            1.26885
+          ]
+        },
+        {
+          "faces": 32,
+          "vertex_indices": 32,
+          "positional_boundary_edges": 0,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            0.67989,
+            0.01842,
+            1.26578
+          ],
+          "bbox_max_m": [
+            0.69225,
+            0.02535,
+            1.26857
+          ]
+        },
+        {
+          "faces": 32,
+          "vertex_indices": 32,
+          "positional_boundary_edges": 0,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            0.67065,
+            -0.00069,
+            1.27107
+          ],
+          "bbox_max_m": [
+            0.68344,
+            0.00569,
+            1.27342
+          ]
+        },
+        {
+          "faces": 32,
+          "vertex_indices": 32,
+          "positional_boundary_edges": 0,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            0.66122,
+            -0.01739,
+            1.26624
+          ],
+          "bbox_max_m": [
+            0.67324,
+            -0.01184,
+            1.26864
+          ]
+        }
+      ]
+    },
+    "F00_001_01_Tops_01_CLOTH": {
+      "faces": 2066,
+      "raw_boundary_edges": 740,
+      "coincident_components": [
+        {
+          "faces": 2066,
+          "vertex_indices": 1425,
+          "positional_boundary_edges": 0,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            -0.25875,
+            -0.10648,
+            0.88992
+          ],
+          "bbox_max_m": [
+            0.25926,
+            0.13795,
+            1.36906
+          ]
+        }
+      ]
+    },
+    "F00_001_01_Accessory_Tie_01_CLOTH": {
+      "faces": 214,
+      "raw_boundary_edges": 166,
+      "coincident_components": [
+        {
+          "faces": 136,
+          "vertex_indices": 110,
+          "positional_boundary_edges": 0,
+          "positional_edges_gt_2": 1,
+          "bbox_min_m": [
+            -0.06488,
+            0.04805,
+            1.26816
+          ],
+          "bbox_max_m": [
+            0.06539,
+            0.09151,
+            1.31846
+          ]
+        },
+        {
+          "faces": 48,
+          "vertex_indices": 75,
+          "positional_boundary_edges": 0,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            -0.01143,
+            0.04893,
+            1.28415
+          ],
+          "bbox_max_m": [
+            0.01194,
+            0.07449,
+            1.31143
+          ]
+        },
+        {
+          "faces": 15,
+          "vertex_indices": 15,
+          "positional_boundary_edges": 13,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            -0.04282,
+            0.05746,
+            1.24379
+          ],
+          "bbox_max_m": [
+            -0.00111,
+            0.0935,
+            1.29833
+          ]
+        },
+        {
+          "faces": 15,
+          "vertex_indices": 15,
+          "positional_boundary_edges": 13,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            0.00162,
+            0.05746,
+            1.24379
+          ],
+          "bbox_max_m": [
+            0.04333,
+            0.0935,
+            1.29833
+          ]
+        }
+      ]
+    },
+    "F00_001_01_Bottoms_01_CLOTH": {
+      "faces": 700,
+      "raw_boundary_edges": 662,
+      "coincident_components": [
+        {
+          "faces": 700,
+          "vertex_indices": 742,
+          "positional_boundary_edges": 60,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            -0.199,
+            -0.15042,
+            0.72147
+          ],
+          "bbox_max_m": [
+            0.19492,
+            0.13742,
+            1.05098
+          ]
+        }
+      ]
+    },
+    "F00_001_01_Shoes_01_CLOTH": {
+      "faces": 540,
+      "raw_boundary_edges": 492,
+      "coincident_components": [
+        {
+          "faces": 270,
+          "vertex_indices": 271,
+          "positional_boundary_edges": 0,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            -0.09405,
+            -0.08002,
+            -0.00018
+          ],
+          "bbox_max_m": [
+            -0.00566,
+            0.13824,
+            0.08964
+          ]
+        },
+        {
+          "faces": 270,
+          "vertex_indices": 271,
+          "positional_boundary_edges": 0,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            0.00617,
+            -0.08002,
+            -0.00018
+          ],
+          "bbox_max_m": [
+            0.09456,
+            0.13824,
+            0.08964
+          ]
+        }
+      ]
+    },
+    "F00_000_HairBack_00_HAIR": {
+      "faces": 394,
+      "raw_boundary_edges": 54,
+      "coincident_components": [
+        {
+          "faces": 394,
+          "vertex_indices": 225,
+          "positional_boundary_edges": 54,
+          "positional_edges_gt_2": 0,
+          "bbox_min_m": [
+            -0.09737,
+            -0.1188,
+            1.35482
+          ],
+          "bbox_max_m": [
+            0.09788,
+            0.09302,
+            1.59763
+          ]
+        }
+      ]
+    }
+  },
+  "shared_raw_edges": {},
+  "shared_positional_edges": {},
+  "source_sha256": "1995f174f6c8f2211f3c56c9e5fe4f9daf27ee5e648f129479582a259238149b",
+  "blender": "4.3.2",
+  "mesh": "Body",
+  "vertex_count": 7797,
+  "face_count": 11646,
+  "positional_grid_m": 1e-06,
+  "skin_texture_face_centroids": {
+    "image": "F00_001_01_Body_00",
+    "size": [
+      2048,
+      2048
+    ],
+    "bands": [
+      {
+        "z_range_m": [
+          0.1,
+          0.25
+        ],
+        "face_centroids": 354,
+        "median_image_rgba": [
+          0.22,
+          0.184,
+          0.192,
+          1.0
+        ],
+        "all_rgb_lt_0_25": 354,
+        "alpha_gt_0_95": 354
+      },
+      {
+        "z_range_m": [
+          0.25,
+          0.4
+        ],
+        "face_centroids": 180,
+        "median_image_rgba": [
+          0.22,
+          0.184,
+          0.188,
+          1.0
+        ],
+        "all_rgb_lt_0_25": 180,
+        "alpha_gt_0_95": 180
+      },
+      {
+        "z_range_m": [
+          0.4,
+          0.55
+        ],
+        "face_centroids": 398,
+        "median_image_rgba": [
+          0.953,
+          0.78,
+          0.682,
+          1.0
+        ],
+        "all_rgb_lt_0_25": 60,
+        "alpha_gt_0_95": 398
+      },
+      {
+        "z_range_m": [
+          0.55,
+          0.65
+        ],
+        "face_centroids": 194,
+        "median_image_rgba": [
+          0.957,
+          0.788,
+          0.69,
+          1.0
+        ],
+        "all_rgb_lt_0_25": 0,
+        "alpha_gt_0_95": 194
+      },
+      {
+        "z_range_m": [
+          0.65,
+          0.72
+        ],
+        "face_centroids": 96,
+        "median_image_rgba": [
+          0.953,
+          0.8,
+          0.702,
+          1.0
+        ],
+        "all_rgb_lt_0_25": 0,
+        "alpha_gt_0_95": 96
+      },
+      {
+        "z_range_m": [
+          0.72,
+          0.85
+        ],
+        "face_centroids": 296,
+        "median_image_rgba": [
+          0.941,
+          0.808,
+          0.745,
+          1.0
+        ],
+        "all_rgb_lt_0_25": 0,
+        "alpha_gt_0_95": 296
+      }
+    ]
+  },
+  "skin_crossing_triangles_by_z_m": {
+    "0.025": 146,
+    "0.050": 82,
+    "0.075": 68,
+    "0.100": 76,
+    "0.125": 58,
+    "0.150": 56,
+    "0.175": 52,
+    "0.200": 52,
+    "0.225": 48,
+    "0.250": 54,
+    "0.275": 48,
+    "0.300": 48,
+    "0.325": 48,
+    "0.350": 48,
+    "0.375": 52,
+    "0.400": 48,
+    "0.425": 48,
+    "0.450": 48,
+    "0.475": 52,
+    "0.500": 64,
+    "0.525": 62,
+    "0.550": 58,
+    "0.575": 48,
+    "0.600": 48,
+    "0.625": 48,
+    "0.650": 48,
+    "0.675": 48,
+    "0.700": 48,
+    "0.725": 48,
+    "0.750": 52,
+    "0.775": 54,
+    "0.800": 56,
+    "0.825": 82,
+    "0.850": 62,
+    "0.875": 58,
+    "0.900": 54,
+    "0.925": 58,
+    "0.950": 58,
+    "0.975": 58,
+    "1.000": 52,
+    "1.025": 50,
+    "1.050": 54,
+    "1.075": 48,
+    "1.100": 52,
+    "1.125": 48,
+    "1.150": 94,
+    "1.175": 130,
+    "1.200": 98,
+    "1.225": 82,
+    "1.250": 404,
+    "1.275": 343,
+    "1.300": 96,
+    "1.325": 38,
+    "1.350": 28,
+    "1.375": 22,
+    "1.400": 20,
+    "1.425": 20,
+    "1.450": 24,
+    "1.475": 30,
+    "1.500": 28,
+    "1.525": 28,
+    "1.550": 28,
+    "1.575": 26,
+    "1.600": 0
+  },
+  "scope": "read-only base-pose topology, not collision or clothing segmentation"
+}

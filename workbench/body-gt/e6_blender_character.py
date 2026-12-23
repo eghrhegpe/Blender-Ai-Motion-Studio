@@ -4,6 +4,7 @@ armature deformation with Preserve Volume = dual quaternion).
 
 Run: blender -b -t 4 --factory-startup --python-exit-code 1 -P workbench/body-gt/e6_blender_character.py -- \
         --npz workbench/body-gt/out/e6/char/e6_character.npz --out workbench/body-gt/out/e6/char
+Use --no-render --save-blend PATH for an editable local scene without Cycles rendering.
 """
 import argparse
 import json
@@ -64,7 +65,13 @@ def main():
     argv = sys.argv[sys.argv.index("--") + 1:]
     ap = argparse.ArgumentParser(); ap.add_argument("--npz", type=Path, required=True); ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--samples", type=int, default=48); ap.add_argument("--res", type=int, default=960)
+    ap.add_argument("--no-render", action="store_true")
+    ap.add_argument("--save-blend", type=Path, help="Save the native editable scene (new file only)")
     args = ap.parse_args(argv); args.out.mkdir(parents=True, exist_ok=True)
+    if args.save_blend is not None:
+        args.save_blend = args.save_blend.resolve()
+        if args.save_blend.suffix.lower() != ".blend" or args.save_blend.exists():
+            ap.error("--save-blend must be a new .blend file")
     z = np.load(args.npz, allow_pickle=True)
     names = z["names"].tolist(); parent = z["parents"].tolist(); rest = z["rest"]; pose = z["pose"]
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -90,7 +97,7 @@ def main():
          "skirt": mat("SkirtNavy", (0.03, 0.045, 0.14), 0.85), "floor": mat("Floor", (0.55, 0.57, 0.61), 0.9)}
     errs = {}
     V = z["body_v"]; F = z["body_tris"]
-    # body posed reference not stored in character npz -> build without check
+    # Match E6's measured LBS body; garment DQS is independent.
     me = bpy.data.meshes.new("Body"); me.from_pydata(V.tolist(), [], F.tolist()); me.update(); me.materials.append(M["skin"])
     body = bpy.data.objects.new("Body", me); bpy.context.collection.objects.link(body)
     ids, ws = z["body_w_idx"], z["body_w_val"]
@@ -101,7 +108,16 @@ def main():
         for j, w in zip(ids[i], ws[i], strict=True):
             if w > 1e-5 and int(j) >= 0:
                 body.vertex_groups[names[int(j)]].add([i], float(w), "REPLACE")
-    mod = body.modifiers.new("Armature", "ARMATURE"); mod.object = rig; mod.use_deform_preserve_volume = True
+    mod = body.modifiers.new("Armature", "ARMATURE"); mod.object = rig
+    mod.use_deform_preserve_volume = False; mod.use_vertex_groups = True; mod.use_bone_envelopes = False
+    body_err = None
+    if "body_S" in z:
+        dg = bpy.context.evaluated_depsgraph_get(); eo = body.evaluated_get(dg); em = eo.to_mesh()
+        try:
+            ev = np.asarray([tuple(eo.matrix_world @ v.co) for v in em.vertices])
+            body_err = float(np.linalg.norm(ev - z["body_S"], axis=1).max() * 1000)
+        finally:
+            eo.to_mesh_clear()
     spec = {"sockR": [M["sock"], M["white"], M["sock"]], "sockL": [M["sock"], M["white"], M["sock"]],
             "bootR": [M["boot"], M["white"], M["lining"]], "bootL": [M["boot"], M["white"], M["lining"]],
             "skirt": [M["skirt"], M["white"], M["skirt"]]}
@@ -124,10 +140,20 @@ def main():
     shots = [("e6_character_full.png", Vector((0.0, 0.0, -0.03)), Vector((1.7, -4.0, 0.25)), 1.92),
              ("e6_character_outfit.png", Vector((-0.02, 0.0, -0.20)), Vector((1.8, -4.0, 0.18)), 1.18),
              ("e6_character_back.png", Vector((-0.02, 0.0, -0.20)), Vector((-1.8, 4.0, 0.18)), 1.18)]
-    for fn, ctr, loc, scale in shots:
+    if args.save_blend is not None:
+        # Select an inspectable initial composition, even when skipping renders.
+        _, ctr, loc, scale = shots[0]
+        cam_d.ortho_scale = scale; cam.location = ctr + loc
+        cam.rotation_euler = (ctr - cam.location).to_track_quat("-Z", "Y").to_euler()
+        args.save_blend.parent.mkdir(parents=True, exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=str(args.save_blend))
+    for fn, ctr, loc, scale in ([] if args.no_render else shots):
         cam_d.ortho_scale = scale; cam.location = ctr + loc; cam.rotation_euler = (ctr - cam.location).to_track_quat("-Z", "Y").to_euler()
         scn.render.filepath = str(args.out / fn); bpy.ops.render.render(write_still=True)
-    rep = {"eval_vs_stored_mm": errs, "shots": [s[0] for s in shots], "samples": args.samples, "res": args.res,
+    rep = {"eval_vs_stored_mm": errs, "body_skin": "LBS",
+           "garment_skin": "DQS", "body_eval_vs_stored_mm": body_err,
+           "blend": str(args.save_blend) if args.save_blend else None,
+           "shots": [] if args.no_render else [s[0] for s in shots], "samples": args.samples, "res": args.res,
            "note": "E6 character demo render (body E4 + full socks both legs + boot shafts + procedural pleated skirt); left leg rest, right leg hip30/knee40/ankle20"}
     (args.out / "e6_character_blender.json").write_text(json.dumps(rep, indent=2) + "\n")
 

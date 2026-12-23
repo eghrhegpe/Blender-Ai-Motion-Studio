@@ -126,3 +126,31 @@ python3 tools/r_screen.py --screening workbench/r-experiments/screening.json \
 2. 制作/替换短靴（复用 R0 boot 课程或 B 路鞋楦经验），补齐「短靴」。
 3. 加 12 帧行走动画（复用 D 路行走角表），跑三层穿模最坏帧 + 多视角渲染。
 4. 创作验收：请用户按第 5 节给 1–5 档评分并决定是否保留猫耳、眼睛是否需换 EEVEE 出图。
+
+## 9. 后续：并非所有服装都能按材质拆出独立网格
+
+用 SHA-256 与 §2 一致的原始 `Base_Female.vrm`，在 Blender 4.3.2 的内置 glTF 导入器中独立复验（不改原文件，不依赖 VRM 扩展）。`Body` 的六个材质共 11,646 个面；位置按 1µm 网格分组仅用于诊断 UV 接缝，不实际焊接，也不证明水密。
+
+| 材质 | 面数 | 同材质位置边连通分量 | 结论 |
+| --- | ---: | ---: | --- |
+| Tops | 2,066 | 1 | 原生上衣分区可作为替换候选 |
+| Accessory_Tie | 214 | 4 | 与已有 R5 领结替换路径一致 |
+| Bottoms | 700 | 1 | 全部位于 Z=0.72147–1.05098m，仅裙区；不能从这个槽拆出袜筒 |
+| Shoes | 540 | 2 | 左右各 270 面且位置边计数闭合，可先评估鞋型 |
+| Body_SKIN | 7,732 | 12 | 主体 7,186 面有 26 条位置边界，不能宣称人体水密 |
+
+材质之间无共用原始索引边，也没有 1µm 位置网格下的共边；但不是无穿插证明。0.10–0.40m 的 534 个人体皮肤材质面 UV 中心采样全部取到深色（RGB 各通道 <0.25、alpha >0.95）；0.55–0.72m 的 290 个面全部不满足深色条件，颜色近肤色。结合裙槽高度，这表明现有深色袜外观来自皮肤纹理，不是独立袜网格。皮肤截面在 0.025–1.575m 的全部抽样高度均有三角形横截，但尚不可据此证明遮挡下人体完整。
+
+**创作决策**：不对 Bottoms 执行盲目按材质拆袜。先使用独立鞋/上衣/裙分区做可逆替换；需要真实袜几何时，先处理底模原袜纹理，再外加独立袜网格。原 UV、材质、骨骼保持原始备份。无需另造角色文件格式。
+
+复现（原始 VRM/纹理不入库）：
+
+```bash
+blender -b --factory-startup --python-exit-code 1 \
+  -P workbench/r-experiments/probe_vroid_material_layers.py -- \
+  --vrm /path/to/Base_Female.vrm --out build/round4/material-layers.json
+blender -b --factory-startup --python-exit-code 1 \
+  -P workbench/r-experiments/probe_vroid_material_layers.py -- --self-test
+```
+
+[实际测量](media/evidence/r2-vroid/material-layers.json) 仅为原始底模静态材质/拓扑/纹理诊断，不是 R2a 组装后的动态碰撞、纹理重绘或拆分成衣验收。

@@ -138,6 +138,7 @@ def main():
     # --- pack all objects to npz (top-4 weights per object)
     save = {"body_v": v1, "body_tris": tris, "rest": rest, "pose": pose, "names": np.array(names), "parents": np.array(parents)}
     bidx, bw = topk(Wb, 12); save["body_w_idx"] = bidx; save["body_w_val"] = bw
+    save["body_S"] = e5.lbs_dense(v1, rest, pose, Wb)
     objs = {"sockR": sockR, "sockL": sockL, "bootR": boots["R"], "bootL": boots["L"], "skirt": skirt}
     for k, o in objs.items():
         idx, w = topk(o["W"], 8)
