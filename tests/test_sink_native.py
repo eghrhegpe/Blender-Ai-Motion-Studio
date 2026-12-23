@@ -1,4 +1,4 @@
-# test-suite: blender order=29
+# test-suite: blender order=26
 """Native sink reference: real vertex bevel, open drain, signed thickness and replay."""
 import json
 import subprocess
