@@ -1,0 +1,127 @@
+{
+ "generated_by": "tools/script_to_course_draft.py",
+ "rows": [
+  {
+   "script": "workbench/bedroom/bed_build.py",
+   "steps": 79,
+   "objects": 35,
+   "captured_objects": 29,
+   "scene_verts": 13879,
+   "captured_verts": 1652,
+   "fraction": 0.119,
+   "deliverable_fraction": 0.1323,
+   "gap": {
+    "helper": [
+     "hb_section (64 v)",
+     "mattress_section (1285 v)",
+     "rail_section (40 v)"
+    ],
+    "box_shaped": [],
+    "procedural": [
+     "mattress (2402 v)",
+     "pillow_0 (4218 v)",
+     "pillow_1 (4218 v)"
+    ]
+   }
+  },
+  {
+   "script": "workbench/bedroom/bed_pillow_lanes.py",
+   "steps": 10,
+   "objects": 10,
+   "captured_objects": 4,
+   "scene_verts": 50102,
+   "captured_verts": 292,
+   "fraction": 0.0058,
+   "deliverable_fraction": 0.0088,
+   "gap": {
+    "helper": [
+     "pillow_A_sec (8333 v)",
+     "pillow_B_sec (280 v)",
+     "pillow_C_sec (8353 v)"
+    ],
+    "box_shaped": [],
+    "procedural": [
+     "pillow_A (16226 v)",
+     "pillow_B (488 v)",
+     "pillow_C (16130 v)"
+    ]
+   }
+  },
+  {
+   "script": "workbench/bedroom/bed_duvet_lanes.py",
+   "steps": 27,
+   "objects": 5,
+   "captured_objects": 4,
+   "scene_verts": 43684,
+   "captured_verts": 10018,
+   "fraction": 0.2293,
+   "deliverable_fraction": 0.2293,
+   "gap": {
+    "helper": [],
+    "box_shaped": [],
+    "procedural": [
+     "duvet_param (33666 v)"
+    ]
+   }
+  },
+  {
+   "script": "workbench/bedroom/bedroom_scene.py",
+   "steps": 76,
+   "objects": 39,
+   "captured_objects": 28,
+   "scene_verts": 25844,
+   "captured_verts": 1548,
+   "fraction": 0.0599,
+   "deliverable_fraction": 0.0599,
+   "gap": {
+    "helper": [],
+    "box_shaped": [
+     "DeskBase (8 v)",
+     "Stem (8 v)"
+    ],
+    "procedural": [
+     "LampHead (8 v)",
+     "duvet (4590 v)",
+     "mattress (2402 v)",
+     "pillow_0 (8586 v)",
+     "pillow_1 (8586 v)",
+     "上层抽屉 (36 v)",
+     "下层抽屉 (36 v)",
+     "柜体 (16 v)",
+     "顶板 (20 v)"
+    ]
+   }
+  },
+  {
+   "script": "workbench/bedroom/bedroom_final.py",
+   "steps": 86,
+   "objects": 45,
+   "captured_objects": 31,
+   "scene_verts": 39650,
+   "captured_verts": 1664,
+   "fraction": 0.042,
+   "deliverable_fraction": 0.042,
+   "gap": {
+    "helper": [],
+    "box_shaped": [
+     "DeskBase (8 v)",
+     "Stem (8 v)"
+    ],
+    "procedural": [
+     "LampHead (8 v)",
+     "duvet (18354 v)",
+     "duvet_hem (188 v)",
+     "mattress (2402 v)",
+     "pillow_0 (8322 v)",
+     "pillow_0_seam (133 v)",
+     "pillow_1 (8322 v)",
+     "pillow_1_seam (133 v)",
+     "上层抽屉 (36 v)",
+     "下层抽屉 (36 v)",
+     "柜体 (16 v)",
+     "顶板 (20 v)"
+    ]
+   }
+  }
+ ]
+}

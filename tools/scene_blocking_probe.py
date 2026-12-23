@@ -14,6 +14,7 @@ Usage:
     [--module workbench/bedroom/bed_common.py]
 """
 import importlib.util
+import re
 import json
 import runpy
 import sys
@@ -68,8 +69,82 @@ sys.path.insert(0, str(SCRIPT.parent))
 sys.argv = [str(SCRIPT), str(SCRIPT_OUT)]
 runpy.run_path(str(SCRIPT), run_name="__main__")
 
+# ---------------------------------------------------------------- coverage
+# Anything the script built without going through C.box/C.plane is invisible to us:
+# bmesh primitives, curves, cloth, imported beds.  Say how much of the scene that is,
+# so a draft can never look complete while teaching half a bed.
+def _verts(ob):
+    """Evaluated vertex count: the base mesh of a bevelled box is still 8 verts, and
+    comparing that against a finished 56-vert leg would understate what we captured."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = ob.evaluated_get(dg)
+    if ob.type == "MESH":
+        me = ev.to_mesh()
+        n = len(me.vertices)
+        ev.to_mesh_clear()
+        return n
+    if ob.type == "CURVE":
+        return sum(len(s.bezier_points) + len(s.points) for s in ob.data.splines)
+    return 0
+
+
+def _is_plain_box(ob):
+    """8 verts, 6 quads, every vert on a bbox corner == what ADD+S+G can rebuild exactly.
+    Such an object outside C.box means its module is not patched (or it came from another
+    course's .blend), which is a fixable coverage hole - unlike bmesh/cloth work."""
+    if ob.type != "MESH":
+        return False
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = ob.evaluated_get(dg)
+    me = ev.to_mesh()
+    try:
+        if len(me.vertices) != 8 or len(me.polygons) != 6:
+            return False
+        if not all(len(p.vertices) == 4 for p in me.polygons):
+            return False
+        xs = [v.co.x for v in me.vertices]
+        ys = [v.co.y for v in me.vertices]
+        zs = [v.co.z for v in me.vertices]
+        corners = {(x, y, z) for x in (min(xs), max(xs)) for y in (min(ys), max(ys))
+                   for z in (min(zs), max(zs))}
+        got = {(round(v.co.x, 6), round(v.co.y, 6), round(v.co.z, 6)) for v in me.vertices}
+        return got == {(round(x, 6), round(y, 6), round(z, 6)) for x, y, z in corners}
+    finally:
+        ev.to_mesh_clear()
+
+
+def _kind(ob):
+    if re.search(r"_(section|sec)$", ob.name):
+        return "helper"
+    if _is_plain_box(ob):
+        return "box_shaped"
+    return "procedural"
+
+
+recorded = {b["name"] for b in blocks}
+scene = []
+for ob in sorted(bpy.data.objects, key=lambda o: o.name):
+    if ob.type not in {"MESH", "CURVE"}:
+        continue                      # lights, camera, empties are not geometry
+    scene.append({"name": ob.name, "type": ob.type, "verts": _verts(ob),
+                  "recorded": ob.name in recorded})
+total_v = sum(s["verts"] for s in scene)
+kept_v = sum(s["verts"] for s in scene if s["recorded"])
+coverage = {
+    "objects": len(scene),
+    "captured_objects": sum(1 for s in scene if s["recorded"]),
+    "scene_verts": total_v,
+    "captured_verts": kept_v,
+    "uncovered": [{"name": s["name"], "type": s["type"], "verts": s["verts"],
+                   "kind": None if s["recorded"] else _kind(bpy.data.objects[s["name"]])}
+                  for s in scene if not s["recorded"]],
+}
+
 DEST.parent.mkdir(parents=True, exist_ok=True)
 DEST.write_text(json.dumps({"script": str(SCRIPT.relative_to(ROOT)),
-                            "module": str(MODULE.relative_to(ROOT)), "parts": blocks}, indent=1),
+                            "module": str(MODULE.relative_to(ROOT)),
+                            "coverage": coverage, "parts": blocks}, indent=1),
                 encoding="utf-8")
-print(json.dumps({"recorded": len(blocks), "dest": str(DEST)}))
+print(json.dumps({"recorded": len(blocks), "dest": str(DEST),
+                  "coverage": f"{coverage['captured_objects']}/{coverage['objects']} objects, "
+                              f"{kept_v}/{total_v} verts"}))

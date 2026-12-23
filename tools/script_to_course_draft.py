@@ -101,6 +101,42 @@ def finish_steps(part, bevel=None, sub=0):
     return steps
 
 
+HELPER_RE = re.compile(r"_(section|sec)$")
+
+
+def coverage_of(blocking):
+    """How much of the scene the draft actually teaches.
+
+    Without this a draft is silently a fragment: the bed's blocking is 29 objects but the
+    mattress and both pillows are bmesh/cloth work the probe cannot see, so "28 parts,
+    0.00000 m" would read as a complete course.  ``*_section`` objects are the scripts'
+    own diagnostic cross-sections, so they are also reported separately rather than
+    pretending to be deliverable geometry.
+    """
+    cov = blocking.get("coverage")
+    if not cov:
+        return {"objects": None, "captured_objects": None, "scene_verts": None,
+                "captured_verts": None, "fraction": None, "deliverable_fraction": None,
+                "uncovered": [], "note": "blocking has no coverage block (old probe output)"}
+    buckets = {"helper": [], "box_shaped": [], "procedural": []}
+    for u in cov["uncovered"]:
+        buckets.setdefault(u.get("kind") or "procedural", []).append(u)
+    helpers = buckets["helper"] or [u for u in cov["uncovered"] if HELPER_RE.search(u["name"])]
+    helper_v = sum(u["verts"] for u in helpers)
+    deliverable = cov["scene_verts"] - helper_v
+    return {
+        "objects": cov["objects"],
+        "captured_objects": cov["captured_objects"],
+        "scene_verts": cov["scene_verts"],
+        "captured_verts": cov["captured_verts"],
+        "fraction": round(cov["captured_verts"] / cov["scene_verts"], 4) if cov["scene_verts"] else None,
+        "deliverable_fraction": round(cov["captured_verts"] / deliverable, 4) if deliverable else None,
+        "helper_verts": helper_v,
+        "uncovered": cov["uncovered"],
+        "gap": {k: [f"{u['name']} ({u['verts']} v)" for u in v] for k, v in buckets.items()},
+    }
+
+
 def contract_for(size, loc):
     return {"size": [round(v, 4) for v in size],
             "center": [round(v, 4) for v in loc],
@@ -151,10 +187,11 @@ def draft(blocking, dedupe=True, bevel=None, sub=0):
         "number": "D1",
         "subtitle": "由工作台脚本自动生成的几何骨架",
         "closing": "块面草案导出完成",
-        "summary": "此草案只含 ADD/S/APPLY/G，用于几何比对；倒角、细分与材质需人工补。",
+        "summary": "此草案含 ADD/S/APPLY/G 与按脚本参数复刻的倒角；软体与材质需人工补。",
         "view": [30, 22],
         "color": [0.86, 0.60, 0.36],
         "chapters": [chapters[key] for key in order],
+        "coverage": coverage_of(blocking),
         "source": {"script": blocking["script"], "skipped": skipped, "dedupe": dedupe,
                    "finish": {"bevel": bevel, "sub": sub},
                    "taught_parts": taught, "duplicated_parts": duplicated,
@@ -251,6 +288,14 @@ def main():
                       "taught": course["source"]["taught_parts"],
                       "duplicated": course["source"]["duplicated_parts"],
                       "steps": steps, "skipped": skipped}, ensure_ascii=False))
+    cov = course["coverage"]
+    if cov["fraction"] is not None:
+        print(json.dumps({"coverage": f"{cov['captured_objects']}/{cov['objects']} objects, "
+                                       f"{cov['captured_verts']}/{cov['scene_verts']} verts "
+                                       f"({cov['fraction'] * 100:.1f}%)",
+                          "deliverable": f"{cov['deliverable_fraction'] * 100:.1f}%",
+                          "gap": {k: v for k, v in cov["gap"].items() if v}},
+                         ensure_ascii=False))
 
     if args.verify:
         report = verify(out, ROOT / "build" / "draft" / "_verify")

@@ -168,6 +168,20 @@ class BedroomDocTest(unittest.TestCase):
         for phrase in ("1,648", "79"):
             self.assertIn(phrase, text, phrase)
 
+    def test_draft_coverage_is_declared(self):
+        cov = load("course-draft-coverage.json")["rows"]
+        by = {r["script"].split("/")[-1]: r for r in cov}
+        self.assertEqual(len(cov), 5)
+        bed = by["bed_build.py"]
+        self.assertEqual((bed["captured_objects"], bed["objects"]), (29, 35))
+        self.assertEqual((bed["captured_verts"], bed["scene_verts"]), (1652, 13879))
+        self.assertAlmostEqual(bed["fraction"], 0.119, places=3)
+        self.assertEqual(sorted(bed["gap"]["helper"]),
+                         ["hb_section (64 v)", "mattress_section (1285 v)", "rail_section (40 v)"])
+        self.assertIn("mattress (2402 v)", bed["gap"]["procedural"])
+        # a soft-body-only script must not look teachable
+        self.assertLess(by["bed_pillow_lanes.py"]["fraction"], 0.01)
+
     def test_scripts_are_present(self):
         for name in ("bed_common.py", "bed_build.py", "bed_pillow_lanes.py",
                      "bed_duvet_lanes.py", "bedroom_scene.py", "bedroom_final.py"):

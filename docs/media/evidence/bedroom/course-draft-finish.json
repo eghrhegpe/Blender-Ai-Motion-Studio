@@ -3,7 +3,7 @@
  "number": "D1",
  "subtitle": "由工作台脚本自动生成的几何骨架",
  "closing": "块面草案导出完成",
- "summary": "此草案只含 ADD/S/APPLY/G，用于几何比对；倒角、细分与材质需人工补。",
+ "summary": "此草案含 ADD/S/APPLY/G 与按脚本参数复刻的倒角；软体与材质需人工补。",
  "view": [
   30,
   22
@@ -954,6 +954,66 @@
    }
   }
  ],
+ "coverage": {
+  "objects": 35,
+  "captured_objects": 29,
+  "scene_verts": 13879,
+  "captured_verts": 1652,
+  "fraction": 0.119,
+  "deliverable_fraction": 0.1323,
+  "helper_verts": 1389,
+  "uncovered": [
+   {
+    "name": "hb_section",
+    "type": "MESH",
+    "verts": 64,
+    "kind": "helper"
+   },
+   {
+    "name": "mattress",
+    "type": "MESH",
+    "verts": 2402,
+    "kind": "procedural"
+   },
+   {
+    "name": "mattress_section",
+    "type": "MESH",
+    "verts": 1285,
+    "kind": "helper"
+   },
+   {
+    "name": "pillow_0",
+    "type": "MESH",
+    "verts": 4218,
+    "kind": "procedural"
+   },
+   {
+    "name": "pillow_1",
+    "type": "MESH",
+    "verts": 4218,
+    "kind": "procedural"
+   },
+   {
+    "name": "rail_section",
+    "type": "MESH",
+    "verts": 40,
+    "kind": "helper"
+   }
+  ],
+  "gap": {
+   "helper": [
+    "hb_section (64 v)",
+    "mattress_section (1285 v)",
+    "rail_section (40 v)"
+   ],
+   "box_shaped": [],
+   "procedural": [
+    "mattress (2402 v)",
+    "pillow_0 (4218 v)",
+    "pillow_1 (4218 v)"
+   ]
+  }
+ },
  "source": {
   "script": "workbench/bedroom/bed_build.py",
   "skipped": [

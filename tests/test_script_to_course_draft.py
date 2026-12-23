@@ -149,6 +149,26 @@ class DraftShapeTest(unittest.TestCase):
         self.assertIn("BEVMOD 0.004 3 40", cmds)
         self.assertIn("SUB 1", cmds)
 
+    def test_coverage_is_reported_not_implied(self):
+        blocking = {"script": "x.py", "coverage": {
+            "objects": 4, "captured_objects": 2, "scene_verts": 1000, "captured_verts": 100,
+            "uncovered": [{"name": "duvet", "type": "MESH", "verts": 400, "kind": "procedural"},
+                          {"name": "rail_sec", "type": "MESH", "verts": 500, "kind": "helper"}]},
+            "parts": [{"kind": "box", "name": "a", "size": [1, 1, 1], "loc": [0, 0, 0],
+                       "finish": {"bevel": 0.0, "segments": 2, "subsurf": 0}}]}
+        course, _ = draft.draft(blocking)
+        cov = course["coverage"]
+        self.assertEqual(cov["objects"], 4)
+        self.assertEqual(cov["captured_objects"], 2)
+        self.assertAlmostEqual(cov["fraction"], 0.1)
+        self.assertAlmostEqual(cov["deliverable_fraction"], 0.2)   # 500 v are diagnostic sections
+        self.assertEqual(cov["gap"]["procedural"], ["duvet (400 v)"])
+        self.assertEqual(cov["gap"]["helper"], ["rail_sec (500 v)"])
+
+    def test_a_blocking_without_coverage_says_so(self):
+        course, _ = draft.draft({"script": "x.py", "parts": []})
+        self.assertIn("no coverage", course["coverage"]["note"])
+
     def test_round_trip_is_json(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "c.json"
