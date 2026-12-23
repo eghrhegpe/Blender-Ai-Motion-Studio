@@ -8,7 +8,7 @@ import sys
 import tempfile
 import wave
 from pathlib import Path
-from render_feed import encoder_overlap_enabled, feed_encoder
+from render_feed import encode_profile, encoder_overlap_enabled, feed_encoder
 hz=48000
 audio=np.zeros(round(total*hz));rng=np.random.default_rng(17)
 def put(t,s):
@@ -41,11 +41,13 @@ with tempfile.TemporaryDirectory(prefix='motion-studio-render-') as temp:
  cue_sha256=hashlib.sha256(cue.read_bytes()).hexdigest()
  hash_path=os.environ.get('MOTION_STUDIO_FRAME_HASHES')
  frame_hashes=[] if hash_path else None
+ preset,crf=encode_profile()
  cmd=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1440x810','-r','30','-i','-',
-      '-i',str(cue),'-c:v','libx264','-preset','veryfast','-crf','15','-pix_fmt','yuv420p',
+      '-i',str(cue),'-c:v','libx264','-preset',preset,'-crf',f'{crf:g}','-pix_fmt','yuv420p',
       '-c:a','aac','-b:a','160k','-movflags','+faststart',str(lesson)]
  count=round(total*30)
  stats={} if os.environ.get("MOTION_STUDIO_RENDER_STATS")=="1" else None
+ if stats is not None:stats["encode"]={'preset':preset,'crf':crf}
  if stats is not None:
   perf.reset()
   viewport_before=viewport.cache_info()

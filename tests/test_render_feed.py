@@ -1,6 +1,7 @@
 # test-suite: unit order=23
 """Frame-feed diagnostics are independent of Blender and FFmpeg processes."""
 import io
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -246,6 +247,34 @@ class RenderFeedTest(unittest.TestCase):
         self.assertTrue(render_feed.encoder_overlap_enabled({}))
         self.assertTrue(render_feed.encoder_overlap_enabled({"MOTION_STUDIO_ENCODER_OVERLAP": "1"}))
         self.assertFalse(render_feed.encoder_overlap_enabled({"MOTION_STUDIO_ENCODER_OVERLAP": "0"}))
+
+
+    def test_encode_profile_defaults_to_final_and_switches_on_request(self):
+        self.assertEqual(render_feed.encode_profile({}), ("veryfast", 15))
+        self.assertEqual(render_feed.encode_profile({"MOTION_STUDIO_ENCODE": "fast"}), ("ultrafast", 18))
+        # An unknown profile must not fail a render; it falls back to final.
+        self.assertEqual(render_feed.encode_profile({"MOTION_STUDIO_ENCODE": "wat"}), ("veryfast", 15))
+
+
+    def test_encode_profile_allows_single_value_overrides(self):
+        self.assertEqual(render_feed.encode_profile({"MOTION_STUDIO_ENCODE": "fast",
+                                                     "MOTION_STUDIO_ENCODE_CRF": "21"}), ("ultrafast", 21.0))
+        self.assertEqual(render_feed.encode_profile({"MOTION_STUDIO_ENCODE_PRESET": "medium"}), ("medium", 15))
+        # A non-numeric CRF is ignored instead of raising mid-render.
+        self.assertEqual(render_feed.encode_profile({"MOTION_STUDIO_ENCODE_CRF": "x"}), ("veryfast", 15))
+
+
+    def test_widen_pipe_is_best_effort_and_opt_out(self):
+        read_fd, write_fd = os.pipe()
+        try:
+            with os.fdopen(write_fd, "wb", buffering=0) as pipe:
+                self.assertEqual(render_feed.widen_pipe(pipe, {"MOTION_STUDIO_PIPE_BYTES": "0"}), 0)
+                # Linux grants at most /proc/sys/fs/pipe-max-size; either a positive size
+                # or 0 (unsupported) is acceptable, but it must never raise.
+                self.assertGreaterEqual(render_feed.widen_pipe(pipe, {"MOTION_STUDIO_PIPE_BYTES": str(1 << 20)}), 0)
+                self.assertGreaterEqual(render_feed.widen_pipe(pipe, {"MOTION_STUDIO_PIPE_BYTES": "x"}), 0)
+        finally:
+            os.close(read_fd)
 
 
 if __name__ == "__main__":

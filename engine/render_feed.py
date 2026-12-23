@@ -14,6 +14,31 @@ def encoder_overlap_enabled(environ=None):
     return env.get("MOTION_STUDIO_ENCODER_OVERLAP", "1") != "0"
 
 
+ENCODE_PROFILES = {
+    # name: (x264 preset, crf) — measured on a 4-core CPU-only host
+    "final": ("veryfast", 15),
+    "fast": ("ultrafast", 18),
+}
+
+
+def encode_profile(environ=None):
+    """Return (preset, crf) for the current film; MOTION_STUDIO_ENCODE names a profile.
+
+    Both values may be overridden individually with MOTION_STUDIO_ENCODE_PRESET and
+    MOTION_STUDIO_ENCODE_CRF, which win over the profile. Unknown profile names or a
+    non-numeric CRF are ignored rather than failing the render.
+    """
+    env = os.environ if environ is None else environ
+    name = env.get("MOTION_STUDIO_ENCODE", "final").strip().lower()
+    preset, crf = ENCODE_PROFILES.get(name, ENCODE_PROFILES["final"])
+    preset = env.get("MOTION_STUDIO_ENCODE_PRESET", "").strip() or preset
+    try:
+        crf = float(env.get("MOTION_STUDIO_ENCODE_CRF", ""))
+    except ValueError:
+        pass
+    return preset, crf
+
+
 def _hash_frame(raw, hashes, stats):
     if hashes is None:
         return
@@ -96,10 +121,38 @@ def _feed_overlapped(make_frame, count, pipe, progress, writer, stats, interval=
         finish()
 
 
+_F_SETPIPE_SZ = 1031
+
+
+def widen_pipe(stream, environ=None):
+    """Ask the kernel for a larger pipe buffer, best effort; return the granted size in bytes.
+
+    Linux pipes default to 64 KiB, so a 3.5 MB RGB frame arrives at the encoder as ~56
+    separate writes. MOTION_STUDIO_PIPE_BYTES sets the request (default 1 MiB); 0 keeps the
+    default. Platforms without F_SETPIPE_SZ, or a lower /proc/sys/fs/pipe-max-size, keep
+    whatever the kernel allows instead of failing the render.
+    """
+    env = os.environ if environ is None else environ
+    try:
+        size = int(env.get("MOTION_STUDIO_PIPE_BYTES", str(1 << 20)))
+    except ValueError:
+        size = 1 << 20
+    if size <= 0:
+        return 0
+    try:
+        import fcntl
+        return fcntl.fcntl(stream.fileno(), _F_SETPIPE_SZ, size)
+    except (ImportError, OSError, TypeError, ValueError, AttributeError):
+        return 0
+
+
 def feed_encoder(command, make_frame, count, progress, *, stats=None, overlap=False,
                  frame_hashes=None):
     """Feed, close and reap one encoder before its output can be consumed."""
     process = subprocess.Popen(command, stdin=subprocess.PIPE)
+    pipe_bytes = widen_pipe(process.stdin)
+    if stats is not None:
+        stats["pipe_bytes"] = pipe_bytes
     writer = None
     try:
         if overlap:

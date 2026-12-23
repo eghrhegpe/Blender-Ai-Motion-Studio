@@ -17,6 +17,8 @@ cli.add_argument("--blender")
 cli.add_argument("--share", nargs="?", const="all", choices=["all","gif","vertical","square"],
                  help="build only: also render share derivatives (GIF/WebP strips, 1080x1920 vertical clips, 1080x1080 square clips)")
 cli.add_argument("--theme", help="preview/frames/build: presentation theme preset (studio, classroom, minimal) or theme JSON path")
+cli.add_argument("--encode", choices=["final","fast"],
+                 help="build only: x264 profile for lesson.mp4 — final = veryfast/crf15, fast = ultrafast/crf18 (bigger file, shorter wall time)")
 args = cli.parse_args()
 
 
@@ -146,6 +148,10 @@ if args.version is not None and args.action!="pack":
 if args.blender is not None and args.action=="pack":
     usage_error("--blender only applies to preview, frames or build",
                 hint="Pack does not start Blender; remove --blender.")
+ENCODE=args.encode
+if ENCODE and args.action!="build":
+    usage_error("--encode only applies to build",
+                hint="Run: python studio.py build <course> --encode fast.")
 THEME_SPEC=None
 if args.theme:
     try:
@@ -290,6 +296,10 @@ def call(work, script, *extra, engine=None, camera_track=None, stage=None, log_d
         env["MOTION_STUDIO_THEME"] = THEME_SPEC
     else:
         env.pop("MOTION_STUDIO_THEME", None)
+    if ENCODE:
+        env["MOTION_STUDIO_ENCODE"] = ENCODE
+    else:
+        env.pop("MOTION_STUDIO_ENCODE", None)
     run_stage(stage or script, [sys.executable, engine/(script+".py"), args.course+".json", *extra],
               cwd=work, env=env, log_dir=log_dir or work)
 
