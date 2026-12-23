@@ -216,7 +216,11 @@
 - **13 键组合**：7 脸型 + 4 眼型 + 2 新增眉毛键（`BrowHeight` 4 mm/单位、`BrowSpacing` 2 mm/单位，仅 110 个眉毛顶点）→ 70 键含 Basis；三个角色 SweetOval / CoolSharp / GenkiRound 各移动 1,381–1,387 顶点，最大 6.94 / 10.99 / 10.47 mm，嘴唇 0.000 mm。
 - **辨识度**：下颌 111.31 / 100.75 / 128.82 mm（基线 119.95），眼高 56.90 / 44.45 / 55.22 mm，内眼角间距 14.74 / 15.86 / 27.69 mm（基线 21.02），眉高 1484.94 / 1482.54 / 1486.14 mm——三个方向参数不重叠。
 - **权重对照**：欧氏 6–20 mm vs 2–18 mm 权重相关 0.9898、6 顶点差 >0.3、BigRound 位移最大差 1.92 mm；网格 Dijkstra 4–25 mm 相关 0.8141、94 顶点、6.52 mm（均值 0.52 mm），嘴唇权重三种方案均为 0 → 继续用欧氏。
-- **可动画**：`J_Bip_C_Head` 转头 18°/歪头 12° + `Eye_Close 0.7` / `ALL_Joy 0.6`，4 列 × 3 行使三个角色正常闭合与微笑；GLB 0.53 s / VRM 10.32 s 回读均 70 键；总 63.494 s。限制：眼白卡片内角在眼宽 >+0.8 时露出直边、眉毛为刚体卡片、动画仅静帧。报告：[FACE-CHARACTERS.md](FACE-CHARACTERS.md)。
+- **可动画**：`J_Bip_C_Head` 转头 18°/歪头 12° + `Eye_Close 0.7` / `ALL_Joy 0.6`，4 列 × 3 行使三个角色正常闭合与微笑；滑块范围显式覆盖所有负值预设（FaceJawWidth −1.6…1.0、EyeHeight −0.8…1.5），逐角色原生求值最大误差 0.000281 mm；GLB 0.50 s / VRM 10.09 s 回读均 70 键；总 63.335 s。限制：眼白卡片内角在眼宽 >+0.8 时露出直边、眉毛为刚体卡片、动画仅静帧。报告：[FACE-CHARACTERS.md](FACE-CHARACTERS.md)。
+
+### 5.11 空间曲线与立体发束知识（2026-12-23，并行线）
+
+- L5 飘带 / L6 二次元立体发束全部走 Blender 原生 `Curve` 中心线 + 截面 profile（`twist_mode='MINIMUM'`，未 Apply）；6 件资产 `closed_manifold` 且自交 0，GN 与原生 Bevel 体积差 1.4×10⁻⁵ %，统一 JK 上 Rest + Walk 10 帧根外交集 0。报告：[CURVE-KNOWLEDGE.md](CURVE-KNOWLEDGE.md)。
 
 ## 6. 实验报告结构（e）
 

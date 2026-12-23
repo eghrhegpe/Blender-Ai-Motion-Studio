@@ -1,6 +1,6 @@
 {
   "schema": "face-characters/v1",
-  "generated_at_utc": "2026-12-23T11:17:40Z",
+  "generated_at_utc": "2026-12-23T11:20:59Z",
   "route": "L2-L3-face-characters-from-sliders",
   "source": {
     "blend": "build/round4/jk-girl-cc0.blend",
@@ -58,7 +58,8 @@
         "brow_inner_gap_mm": 36.59,
         "brow_span_mm": 161.69,
         "brow_band_h_mm": 35.84
-      }
+      },
+      "native_eval_error_mm": 0.000258
     },
     "CoolSharp": {
       "values": {
@@ -111,7 +112,8 @@
         "brow_inner_gap_mm": 34.19,
         "brow_span_mm": 159.29,
         "brow_band_h_mm": 35.84
-      }
+      },
+      "native_eval_error_mm": 0.000281
     },
     "GenkiRound": {
       "values": {
@@ -164,7 +166,8 @@
         "brow_inner_gap_mm": 37.79,
         "brow_span_mm": 162.89,
         "brow_band_h_mm": 35.84
-      }
+      },
+      "native_eval_error_mm": 0.00028
     }
   },
   "base": {
@@ -366,13 +369,69 @@
     "brow_vertices": 110,
     "mouth_vertices": 386,
     "armature_bones": 99,
+    "slider_bounds": {
+      "FaceJawWidth": [
+        -1.6,
+        1.0
+      ],
+      "FaceChinWidth": [
+        -1.2,
+        1.0
+      ],
+      "FaceCheekOut": [
+        0.0,
+        1.0
+      ],
+      "FaceCheekForward": [
+        0.0,
+        1.0
+      ],
+      "FaceHeight": [
+        -0.4,
+        1.0
+      ],
+      "FaceTempleWidth": [
+        -0.15,
+        1.0
+      ],
+      "FaceChinForward": [
+        -0.2,
+        1.0
+      ],
+      "EyeWidth": [
+        -0.3,
+        1.2
+      ],
+      "EyeHeight": [
+        -0.8,
+        1.5
+      ],
+      "EyeSpacing": [
+        -0.2,
+        1.2
+      ],
+      "EyeTilt": [
+        -0.7,
+        1.0
+      ],
+      "BrowHeight": [
+        -0.2,
+        1.0
+      ],
+      "BrowSpacing": [
+        -0.3,
+        1.0
+      ]
+    },
+    "character_values_within_slider_bounds": true,
+    "native_preset_max_error_mm": 0.000281,
     "all_new_key_values_zero_at_save": true
   },
   "reimport": {
     "glb": {
       "kind": "glb",
       "ok": true,
-      "seconds": 0.53,
+      "seconds": 0.5,
       "mesh": "Face",
       "shape_key_count_including_basis": 70,
       "wanted_present": {
@@ -401,7 +460,7 @@
     "vrm": {
       "kind": "vrm",
       "ok": true,
-      "seconds": 10.32,
+      "seconds": 10.09,
       "mesh": "Face",
       "shape_key_count_including_basis": 70,
       "wanted_present": {
@@ -434,8 +493,8 @@
   },
   "outputs": {
     "face-characters.blend": {
-      "bytes": 15696349,
-      "sha256": "663c4e8d2089d625559ffe79b323fbcd536c78d166731fa38776200a9af39399"
+      "bytes": 15696282,
+      "sha256": "aabe7fe236d85d67ec62fc1c2bb20b9a27f0110747282c0aa71e14a735817628"
     },
     "face-characters.glb": {
       "bytes": 13648704,
@@ -447,13 +506,13 @@
     }
   },
   "timings_s": {
-    "open_s": 0.763,
-    "geodesic_s": 0.019,
-    "render_s": 42.341,
-    "save_blend_s": 0.336,
-    "export_glb_s": 2.171,
-    "export_vrm_s": 6.483,
-    "total_s": 63.494
+    "open_s": 0.718,
+    "geodesic_s": 0.02,
+    "render_s": 42.457,
+    "save_blend_s": 0.307,
+    "export_glb_s": 2.223,
+    "export_vrm_s": 6.452,
+    "total_s": 63.335
   },
   "tool": {
     "blender": "5.2.5 LTS",

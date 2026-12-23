@@ -59,6 +59,24 @@ def args():
     return p.parse_args(argv)
 
 
+def key_bounds(name):
+    """Slider range big enough for every authored preset AND every character value."""
+    vals = [p.get(name, 0.0) for p in (*S.FACE_PRESETS.values(), *S.EYE_PRESETS.values(), *CHARACTERS.values())]
+    return min(0.0, *vals), max(1.0, *vals)
+
+
+def add_key(face, name, W_new, bounds):
+    if name in face.data.shape_keys.key_blocks:
+        raise ValueError(f"Shape key already exists: {name}")
+    key = face.shape_key_add(name=name, from_mix=False)
+    key.slider_min, key.slider_max = bounds
+    mwi = face.matrix_world.inverted()
+    for vi in range(len(W_new)):
+        key.data[vi].co = mwi @ Vector(W_new[vi].tolist())
+    key.value = 0.0
+    return key
+
+
 def brow_key_deltas(W0, eg):
     ids = np.array(eg["brow_ids"])
     deltas = {}
@@ -210,8 +228,9 @@ def main():
     wL2, wR2 = ew(eg["eye_left"]), ew(eg["eye_right"])
     edel = eye_deltas_with(W0, eg, wL2, wR2)
     bdel = brow_key_deltas(W0, eg)
+    bounds = {n: key_bounds(n) for n in list(fdel) + list(edel) + list(bdel)}
     for name, d in {**fdel, **edel, **bdel}.items():
-        S.add_key(face, name, W0 + d)
+        add_key(face, name, W0 + d, bounds[name])
     added = list(fdel) + list(edel) + list(bdel)
 
     key_checks = {n: {"max_mm_at_1": round(float(np.linalg.norm(d, axis=1).max() * 1000.0), 2),
@@ -223,11 +242,14 @@ def main():
     # ---- 3 character presets
     base = {"face": F.face_metrics(W0, masks["skin_ids"], eye_z), "eye": S.eye_metrics(W0, eg), "brow": brow_metrics(W0, eg)}
     chars = {}
+    native_errors = {}
     for cname, vals in CHARACTERS.items():
         d = np.zeros_like(W0)
         for kn, kv in vals.items():
             d += kv * {**fdel, **edel, **bdel}[kn]
         W = W0 + d
+        _, native_err = S.check_native_preset(face, vals, W)
+        native_errors[cname] = round(native_err, 6)
         dn = np.linalg.norm(d, axis=1)
         chars[cname] = {
             "values": vals,
@@ -237,6 +259,7 @@ def main():
             "face": F.face_metrics(W, masks["skin_ids"], eye_z),
             "eye": S.eye_metrics(W, eg),
             "brow": brow_metrics(W, eg),
+            "native_eval_error_mm": native_errors[cname],
         }
 
     # ---- falloff study: euclid 2-18 (previous round) vs euclid 6-20 (refined) vs skin geodesic 4-25
@@ -334,6 +357,11 @@ def main():
         "eye_component_vertices": int(len(eg["eye_ids"])),
         "brow_vertices": int(len(eg["brow_ids"])), "mouth_vertices": int(len(eg["mouth_ids"])),
         "armature_bones": len(arm.data.bones),
+        "slider_bounds": {k: [round(v[0], 3), round(v[1], 3)] for k, v in bounds.items()},
+        "character_values_within_slider_bounds": all(
+            bounds[k][0] - 1e-9 <= v <= bounds[k][1] + 1e-9
+            for vals in CHARACTERS.values() for k, v in vals.items()),
+        "native_preset_max_error_mm": round(max(native_errors.values()), 6),
         "all_new_key_values_zero_at_save": all(abs(k.value) < 1e-9 for k in me.shape_keys.key_blocks if k.name != "Basis"),
     }
 

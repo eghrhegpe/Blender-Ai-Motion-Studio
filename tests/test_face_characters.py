@@ -38,6 +38,13 @@ class TestFaceCharacters(unittest.TestCase):
         self.assertEqual(d["invariants"]["eye_keys_mouth_brow_max_displacement_mm"], 0.0)
         self.assertEqual(d["invariants"]["brow_keys_eye_mouth_max_displacement_mm"], 0.0)
         self.assertEqual(d["invariants"]["armature_bones"], 99)
+        self.assertEqual(len(d["invariants"]["slider_bounds"]), 13)
+        self.assertTrue(d["invariants"]["character_values_within_slider_bounds"])
+        self.assertLess(d["invariants"]["native_preset_max_error_mm"], 0.01)
+        sb = d["invariants"]["slider_bounds"]
+        self.assertLessEqual(sb["FaceJawWidth"][0], -1.6)
+        self.assertLessEqual(sb["EyeHeight"][0], -0.8)
+        self.assertLessEqual(sb["BrowHeight"][0], -0.2)
 
     def test_characters_are_distinct(self):
         chars = self.data["characters"]
@@ -98,7 +105,7 @@ class TestFaceCharacters(unittest.TestCase):
         doc = DOC.read_text(encoding="utf-8")
         for needle in ("BrowHeight", "BrowSpacing", "SweetOval", "CoolSharp", "GenkiRound",
                        "111.31", "128.82", "27.69", "0.9898", "6.52 mm", "70（含 Basis）",
-                       "63.494 s", "character-presets.png", "character-animation.png"):
+                       "63.335 s", "0.000281 mm", "slider_min", "character-presets.png", "character-animation.png"):
             self.assertIn(needle, doc)
         script = SCRIPT.read_text(encoding="utf-8")
         self.assertIn("FACE_CHARACTERS_OK", script)

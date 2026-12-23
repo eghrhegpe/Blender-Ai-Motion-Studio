@@ -7,6 +7,7 @@
 ## 0. 结论
 
 - **13 个原生形态键**（7 脸型 + 4 眼型 + 2 眉毛）落在同一个 `Face` 网格上，总键数 57 → **70（含 Basis）**，原 57 个键（含 `Joy` / `Surprised` / `Eye_Close`）全部保留，保存时新增键 value 全为 0。
+- **滑块范围已显式设定并逐角色原生复核**：每个键的 `slider_min/slider_max` 覆盖全部预设与角色值（例如 `FaceJawWidth` −1.6…1.0、`EyeHeight` −0.8…1.5、`BrowHeight` −0.2…1.0）；三个角色的 13 个值全部落在范围内，用 evaluated mesh 逐角色比对原生求值与目标几何，最大误差 **0.000281 mm**。这一步不能省：Blender 形态键默认滑块范围是 0–1，负值会被**静默截断**，上一轮 v1 的负值预设就踩过这个坑（`native-audit.json`）。
 - **3 个角色预设都是键值组合，不是新资产**：SweetOval / CoolSharp / GenkiRound 各移动 **1,381–1,387 / 2,054** 个顶点，最大位移 6.94 / 10.99 / 10.47 mm，嘴唇位移 **0.000 mm**。
 - **三个角色在几何上确实不同**：
 
@@ -26,7 +27,7 @@
 - **欧氏 vs 曲面权重已量化**：把眼周皮肤权重从「2–18 mm 欧氏」换成「6–20 mm 欧氏」，权重相关 0.9898、仅 6 个顶点变化超过 0.3、BigRound 皮肤位移最大差 **1.92 mm**；换成「4–25 mm 网格边图 Dijkstra」，相关降到 0.8141、94 个顶点变化、位移最大差 **6.52 mm**（均值 0.52 mm），差异集中在眼睑/鼻侧一圈。三种方案的嘴唇权重都是 **0**。
 - **可动画已验证**：在 99 骨骼的 Armature 上做「转头 18° + 眨眼 0.7」「歪头 12° + 微笑 0.6」，三个角色 12 张渲染全部正常，没有眼睑撕裂、嘴角拉裂或虹膜脱框。
 - **导出与回读**：`face-characters.{blend,glb,vrm}` 导出成功；新场景回读 GLB（0.53 s）与 VRM（10.32 s）均为 **70 个形态键**，13 个新键全部存在，原表情键存在，导入时非零值只有 Basis。
-- 总实跑 **63.494 s**（24 张角色/动画渲染 + 3 格式导出 + GLB/VRM 回读），0 API、0 人工。
+- 总实跑 **63.335 s**（24 张角色/动画渲染 + 3 格式导出 + GLB/VRM 回读），0 API、0 人工。
 
 ## 1. 三个角色预设
 
@@ -51,6 +52,21 @@
 正面 / 3/4 / 侧面 / 眼部特写：
 
 ![三个角色预设：Before / SweetOval / CoolSharp / GenkiRound，正面 / 3-4 / 侧面 / 眼部特写](media/evidence/face-characters/character-presets.png)
+
+### 1.1 可编辑性证明：滑块范围 + 原生求值
+
+| 键 | slider_min | slider_max | 键 | slider_min | slider_max |
+| --- | ---: | ---: | --- | ---: | ---: |
+| FaceJawWidth | −1.6 | 1.0 | EyeWidth | −0.3 | 1.2 |
+| FaceChinWidth | −1.2 | 1.0 | EyeHeight | −0.8 | 1.5 |
+| FaceCheekOut | 0.0 | 1.0 | EyeSpacing | −0.2 | 1.2 |
+| FaceCheekForward | 0.0 | 1.0 | EyeTilt | −0.7 | 1.0 |
+| FaceHeight | −0.4 | 1.0 | BrowHeight | −0.2 | 1.0 |
+| FaceTempleWidth | −0.15 | 1.0 | BrowSpacing | −0.3 | 1.0 |
+| FaceChinForward | −0.2 | 1.0 | | | |
+
+- 每个角色都把 13 个值写进 Blender，读回 evaluated mesh 与「离线预期的顶点」比较：最大 0.000281 mm。也就是说 **JSON 里写的角色，和你在 Blender 面板里拖出来的是同一个东西**。
+- 若把范围留成默认 0–1，CoolSharp 的 `FaceJawWidth = −1.6`、`EyeHeight = −0.8` 会被截断成 0，角色直接退化成 Before——这类"看起来设了、实际没生效"的问题只有靠原生求值复核才能发现。
 
 ## 2. 可动画验证（骨骼姿态 + 表情叠加）
 
