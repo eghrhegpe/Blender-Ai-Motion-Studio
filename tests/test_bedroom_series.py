@@ -53,14 +53,22 @@ class SoftBodyLaneTest(unittest.TestCase):
     def test_three_pillow_lanes_share_a_footprint(self):
         self.assertEqual(set(self.pillow), {"A_hand_subdiv", "B_cloth_pressure", "C_parametric"})
         for lane in self.pillow.values():
-            # cloth tension shrinks the footprint (~14% per side); hand/parametric keep the nominal size
-            self.assertLessEqual(abs(lane["size_m"][0] - 0.65), 0.12)
-            self.assertLessEqual(abs(lane["size_m"][1] - 0.40), 0.10)
+            # all three lanes now start from the nominal 0.65 x 0.40 patch: no lane may shrink
+            self.assertLessEqual(abs(lane["size_m"][0] - 0.65), 0.02)
+            self.assertLessEqual(abs(lane["size_m"][1] - 0.40), 0.03)
 
-    def test_cloth_lane_is_the_one_that_shrinks(self):
-        widths = {k: v["size_m"][0] for k, v in self.pillow.items()}
-        self.assertLess(widths["B_cloth_pressure"], widths["C_parametric"])
-        self.assertLess(widths["B_cloth_pressure"], widths["A_hand_subdiv"])
+    def test_cloth_lane_inflates_instead_of_shrinking(self):
+        # the earlier "cloth tension shrinks the pillow 14%" reading was wrong: that lane simply
+        # started from a mesh already scaled by 0.84/0.78.  With the nominal patch it bulges.
+        self.assertGreater(self.pillow["B_cloth_pressure"]["height_above_top"],
+                           self.pillow["C_parametric"]["height_above_top"])
+        self.assertGreater(self.pillow["B_cloth_pressure"]["size_m"][2],
+                           self.pillow["C_parametric"]["size_m"][2])
+
+    def test_parametric_pillow_is_welded_shut(self):
+        # two independent sheets sharing coincident rim vertices used to leave 368 open edges
+        for lane in self.pillow.values():
+            self.assertEqual(lane["boundary_edges"], 0)
 
     def test_parametric_is_the_fast_lane(self):
         self.assertLess(self.pillow["C_parametric"]["seconds"], self.pillow["B_cloth_pressure"]["seconds"])
@@ -98,6 +106,29 @@ class BedroomAssemblyTest(unittest.TestCase):
         self.assertAlmostEqual(ns["max"][2], 0.54, places=2)                  # its published top
 
 
+class BedroomFinalTest(unittest.TestCase):
+    """Bed 05: the duvet is baked, thick, and clear of the nightstand."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.final = load("bedroom_final.json")
+
+    def test_duvet_is_baked_not_simulated(self):
+        self.assertTrue(self.final["duvet_baked"])
+        self.assertEqual(self.final["duvet_stats"]["boundary_edges"], 0)
+        self.assertEqual(self.final["duvet_stats"]["nonmanifold_edges"], 0)
+
+    def test_duvet_collides_with_mattress_and_both_pillows(self):
+        self.assertEqual(sorted(self.final["collision_objects"]),
+                         ["mattress", "pillow_col_0", "pillow_col_1"])
+
+    def test_duvet_clears_the_nightstand(self):
+        self.assertGreaterEqual(self.final["gap_duvet_to_nightstand_m"], 0.01)
+
+    def test_loft_is_positive(self):
+        self.assertGreaterEqual(self.final["loft_m"], 0.03)
+
+
 class BedroomDocTest(unittest.TestCase):
     def test_doc_registered_and_images_exist(self):
         self.assertTrue(DOC.exists())
@@ -110,7 +141,7 @@ class BedroomDocTest(unittest.TestCase):
 
     def test_scripts_are_present(self):
         for name in ("bed_common.py", "bed_build.py", "bed_pillow_lanes.py",
-                     "bed_duvet_lanes.py", "bedroom_scene.py"):
+                     "bed_duvet_lanes.py", "bedroom_scene.py", "bedroom_final.py"):
             self.assertTrue((ROOT / "workbench" / "bedroom" / name).exists(), name)
 
 

@@ -59,30 +59,29 @@ me = bpy.data.meshes.new("pillow_B")
 bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
 bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=8, use_grid_fill=True)
 for v in bm.verts:
-    v.co.x *= PW * 0.84; v.co.y *= PL * 0.78; v.co.z *= 0.035
+    v.co.x *= PW; v.co.y *= PL; v.co.z *= 0.035
 bm.to_mesh(me); bm.free()
 B = bpy.data.objects.new("pillow_B", me); bpy.context.scene.collection.objects.link(B)
 B.location = (0, 0, TOP + 0.10)
 me.materials.append(cotton)
 cl = B.modifiers.new("Cloth", "CLOTH")
 cl.settings.quality = 8
-cl.settings.mass = 0.06
+cl.settings.mass = 0.25
 cl.settings.tension_stiffness = 8
 cl.settings.compression_stiffness = 8
 cl.settings.shear_stiffness = 5
 cl.settings.bending_stiffness = 2.0
 cl.settings.use_pressure = True
-cl.settings.uniform_pressure_force = 80.0
-cl.settings.use_pressure_volume = True
-cl.settings.target_volume = 0.045
-cl.point_cache.frame_end = 75
+cl.settings.uniform_pressure_force = 18.0
+cl.settings.use_pressure_volume = False
+cl.point_cache.frame_end = 110
 for ob in (B, bpy.data.objects["stand_1"]):
     cm = ob.modifiers.new("Collision", "COLLISION")
     cm.settings.cloth_friction = 40
 scn = bpy.context.scene
-scn.frame_start, scn.frame_end = 1, 75
+scn.frame_start, scn.frame_end = 1, 110
 scn.frame_set(1)
-for f in range(2, 76):
+for f in range(2, 111):
     scn.frame_set(f)
 bpy.context.view_layer.update()
 tB = time.perf_counter() - t0
@@ -106,6 +105,12 @@ for side in (1, -1):
             quad = (a, a + 1, a + nu + 2, a + nu + 1)
             faces.append(quad if side > 0 else tuple(reversed(quad)))
 meC = bpy.data.meshes.new("pillow_C"); meC.from_pydata(verts, [], faces); meC.update()
+# the two shells are generated separately: their rim rings coincide exactly (h=0 on the boundary),
+# so welding them is the whole fix - no new pillow algorithm needed
+bwm = bmesh.new(); bwm.from_mesh(meC)
+bmesh.ops.remove_doubles(bwm, verts=bwm.verts[:], dist=1e-5)
+bmesh.ops.recalc_face_normals(bwm, faces=bwm.faces[:])
+bwm.to_mesh(meC); bwm.free(); meC.update()
 Cm = bpy.data.objects.new("pillow_C", meC); bpy.context.scene.collection.objects.link(Cm)
 Cm.location = (0.85, 0, TOP + 0.088)
 sm = Cm.modifiers.new("Subsurf", "SUBSURF"); sm.levels = 1; sm.render_levels = 2

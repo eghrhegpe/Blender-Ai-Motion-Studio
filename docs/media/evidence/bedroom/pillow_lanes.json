@@ -19,24 +19,24 @@
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "lane": "B_cloth_pressure",
-    "seconds": 1.14,
+    "seconds": 1.24,
     "size_m": [
-      0.5597,
-      0.3354,
-      0.2189
+      0.648,
+      0.3806,
+      0.2056
     ],
-    "height_above_top": 0.2532
+    "height_above_top": 0.2378
   },
   "C_parametric": {
-    "verts": 16498,
+    "verts": 16130,
     "faces": 16128,
-    "boundary_edges": 736,
+    "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "lane": "C_parametric",
-    "seconds": 0.03,
+    "seconds": 0.04,
     "size_m": [
-      0.65,
-      0.4,
+      0.6453,
+      0.3955,
       0.176
     ],
     "height_above_top": 0.176
