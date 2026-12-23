@@ -189,6 +189,15 @@
 - **亮度改色**：旧法 Hair_01 硬截断 4.73%、Hair_02 21.82%；新法 Gamma+目标色度+高光软压缩，两张图均 **0% 硬截断**，Hair_02 亮度相关 0.9988、Hair_01 0.9573；输出 23.254 s / 0 API / 0 人工，视觉对照旧刘海缺口/尖刺→新连续齐刘海。
 - 限制：仅编辑 28 张已有刘海卡，不新建发束/发际线；静态 rest 姿态；厚度为 3 顶点环的几何代理。报告与复现：[HAIR-STRAND-STYLING.md](HAIR-STRAND-STYLING.md)。
 
+### 5.7 R6：实际作品观感改善（2026-12-23，`build/round6/`）
+
+- **基线保护**：`build/round5/jk-girl-unified.blend` 未改；新增 `build/round6/jk-girl-polished.blend` 17,834,554 B，仅局部重做发束/鞋靴/袜材质，未改人体/骨架/动画/检测框架。
+- **过膝袜根因**：旧 R3 只对 532 个带内面单像素栅格（UV 碎片/边界/旧袜上沿漏刷成白缝、纵缝、膝横线）+ 只换 BaseColor 未同步 ShadeMultiply（原肤图泄漏）+ Body MToon 的 `Matcap_Rim` factor=1 在膝/胫不规则法线上放大白点；新 `clean_socks` 对全腿脚 1,876 面 2× 超采样重绘（1,004,058 texel、2.763 s、保护 240 共享 texel），同时替换 BaseColor/ShadeMultiply 并把 Body MatCap Factor 清零 → 对照渲染白斑/接缝消失（`renders/compare/sock_rootcause.png`、`compare_legs.png`）。
+- **发束**：删除棕色带，重建 3 束扁椭圆锥形黑发片（160 v/142 f、复用原 Hair MToon 材质/UV patch、Head 100%），`compare_face.png` 与双马尾同色同高光。
+- **短靴**：V02 鞋面 + `Boot_L/R_Trim`（≈650 v/410 f/侧）分层外底/沿条/后跟/靴口/双环带+铜扣/鞋带/鞋头帽，深咖皮革+橡胶底，明显区别于单色雨靴；仍非重做楦型/未测 trim 穿模。
+- **行走视频**：逐帧最低靴底 z 由均值 23.4 mm（峰值 54.3 mm）贴地归零，地面网格以 0.995 m/s 后移，接触段残余滑步 R 6.2 / L 10.4 mm；33 帧 24 fps 固定侧视+斜视 mp4/gif（`renders/walk_side.mp4`、`walk_oblique.mp4`、`walk_side_by_side.mp4`、`walk_side.gif`）；手指无关节动画、无脚底 IK/裙发物理。
+- **成本**：润色 4.8 s，静态 6 视角 59 s/组，行走两视角 ≈168 s/组；0 API/0 人工。来源（VRoid 发束 guide、鞋靴分片/沿条工艺、CC0 许可页）与复现命令见 [R2A-VRM-IMPORT.md](R2A-VRM-IMPORT.md) §22。
+
 ## 6. 实验报告结构（e）
 
 以后每跑一条 R 路线（或 R 的下一阶段），报告一律按下面 8 节写，文件名 `docs/R-<路线>-<主题>.md` 并登记 `docs/index.d/evidence.md`：
@@ -238,7 +247,7 @@
 - **R1**：是否接受 Epic Unreal Engine EULA 并允许下载 ~83 MB 角色数据；是否愿意为浏览器+MCP 配一次桌面 Chrome 自动化。
 - **R2b**：是否有 Windows/macOS 桌面可用；是否要把 R2b 排到那台机器上跑 VRoid 原生制作 + lochara。降级子路线（只跑 lochara build/check/export + VRM 编辑）已由上游实跑，见 [R2-VROID-CC0-EDITABILITY.md](R2-VROID-CC0-EDITABILITY.md)。
 - **R4a**：MPFB 社区 asset pack 的清单/许可/体积待核，是否值得投入。
-- **R2a 缺口（第三轮后）**：已完成材质槽拆分、V02 短靴并入、成熟走路重定向与 VRM 往返；(a) 独立袜网格（当前为纹理遮罩过膝袜）；(b) `boot-sole` 课程靴壳 0 穿模适配（仅 `Boot_Buckle` 扣件几何被 §21 并行分支复用，靴壳仍用 V02）；(c) 面部/手指/裙发物理动画层；(d) V02 靴无 UV 与 Principled 材质；(e) M2M 34 帧步态的逐帧自动穿模统计与 §21 饰带/扣件并入统一文件。
+- **R2a 缺口（第三轮+R6 后）**：已完成材质槽拆分、V02 短靴并入、成熟走路重定向与 VRM 往返、R6 观感润色（黑发多束、分层短靴、干净袜材质、地面网格行走视频）；仍缺 (a) 独立袜网格（当前为纹理重绘过膝袜）；(b) `boot-sole` 课程靴壳 0 穿模适配（仅 `Boot_Buckle` 扣件几何被 §21 并行分支复用，靴壳仍用 V02）；(c) 面部/手指/裙发物理动画层与脚底 IK；(d) V02/R6 靴与 trim 无 UV、R6 VRM 往返未测；(e) M2M 34 帧步态逐帧自动穿模统计、R6 trim 穿模量化、§21 饰带/扣件并入统一文件。
 
 ## 10. 复现方式
 
@@ -335,6 +344,22 @@ cd build/round5/assets/m2m-assets && git checkout HEAD -- rigs/human/locomotion/
   -P workbench/r-experiments/render_r2a_unified.py -- \
   --out-dir build/round5/renders/final_raw --json build/round5/r2a-final-render.json
 # 宿主 3x3 中值滤波（PIL）→ build/round5/renders/final/
+
+# 5d) R6：观感润色 + 前后对照渲染 + 地面网格行走视频（详见 R2A-VRM-IMPORT.md §21）
+/home/user/bin/blender -b build/round5/jk-girl-unified.blend --python-exit-code 1 \
+  -P workbench/r-experiments/polish_r3_character.py -- \
+  --out build/round6/jk-girl-polished.blend --report build/round6/r2a-polish.json
+/home/user/bin/blender -b build/round6/jk-girl-polished.blend -P workbench/r-experiments/render_r6_polish.py -- \
+  --out-dir build/round6/renders/static_raw --json build/round6/r2a-polish-render.json --samples 12
+/home/user/bin/blender -b build/round5/jk-girl-unified.blend -P workbench/r-experiments/render_r6_polish.py -- \
+  --out-dir build/round6/renders/before_raw --json build/round6/r2a-polish-render-before.json --samples 12
+python3 build/walk_analysis.py && python3 build/plan_walk.py
+for V in side oblique; do /home/user/bin/blender -b build/round6/jk-girl-polished.blend \
+  -P workbench/r-experiments/render_walk_r6.py -- --view $V \
+  --out-dir build/round6/renders/walk_frames_$V --samples 4; done
+ffmpeg -y -framerate 24 -start_number 1 -i build/round6/renders/walk_frames_side/f%02d.png \
+  -c:v libx264 -pix_fmt yuv420p -crf 18 build/round6/renders/walk_side.mp4
+# 宿主 PIL 3x3 中值滤波与 before/after 拼图见 build/round6/renders/compare/
 
 # 6) 回归门禁
 python3 scripts/doc_contract.py --check
