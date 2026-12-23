@@ -48,6 +48,7 @@ presets={
  'DESEL':('Alt+A 取消全选',['按 Alt+A 取消全选','顶点全部取消选中'])}
 edit_ops=(set(presets)-{'APPLY','RAD','TOP','FRONT','CUT'})|{'BEVEL','I','E','PS','SPLIT','CUT','ECREASE','VCREASE','SOFT','TS','CREASE','PG','DUPE','SEP','DESEL','DEL','FILL','DELETE_FACE','BRIDGE'}
 edit_ops.add('SPIN')
+edit_ops.add('SUBDIVIDE')
 materials=L.get('materials',[])
 if len(materials)>8:raise ValueError('At most 8 materials')
 for m in materials:
@@ -174,11 +175,19 @@ def compile_step(row,r):
   keys=presets[op][0].split()
   hints=hints or presets[op][1]
  elif op=='BEVEL':
-  width,n=args or ['0.06','3']
-  if not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',width) or float(width)<=0 or not 1<=int(n)<=12:raise ValueError('invalid command or arguments: '+cmd)
-  args=[width,n]
-  keys=['Ctrl+B',n+'段',width,'Enter']
-  hints=hints or ['启动倒角','移动鼠标并滚动到 '+n+' 段','宽度 '+width+' 米','确认']
+  vertex=len(args)==3 and args[2]=='VERT'
+  if vertex and 'axis' in row:raise ValueError('axis is not valid for BEVEL VERT')
+  if len(args) not in (0,2) and not vertex:raise ValueError('invalid command or arguments: '+cmd)
+  width,n=(args[:2] if args else ['0.06','3'])
+  if not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',width) or not math.isfinite(float(width)) or float(width)<=0 or not n.isdigit() or not 1<=int(n)<=12:raise ValueError('invalid command or arguments: '+cmd)
+  args=[width,n]+(['VERT'] if vertex else [])
+  keys=['Ctrl+Shift+B' if vertex else 'Ctrl+B',n+'段',width,'Enter']
+  hints=hints or ['启动顶点倒角' if vertex else '启动倒角','移动鼠标并滚动到 '+n+' 段','宽度 '+width+' 米','确认']
+ elif op=='SUBDIVIDE':
+  if len(args)!=1 or not args[0].isdigit() or not 1<=int(args[0])<=32:raise ValueError('invalid command or arguments: '+cmd)
+  n=args[0]
+  keys=['右键','细分','F9','切割 '+n+' 次']
+  hints=hints or ['当前选择目标边','选细分（Subdivide）','打开调整上一步操作','Number of Cuts = '+n]
  elif op=='SUB':
   n=args[0] if args else '2'
   if len(args)>1 or n not in ('1','2','3'):raise ValueError('invalid command or arguments: '+cmd)

@@ -213,7 +213,7 @@ for i,st in enumerate(S):
  if op in ('EXIT','SPLIT'):in_edit=False
  if op in ('ADD','CIRC','CRAD','CYL','TOR','RAD','D','SEG','PLANE'):
   ob=bpy.context.object;ob.name=st['name'] or (prior if op in ('RAD','SEG','CRAD') else ob.name);obs.append(ob)
- shared_touched = op in ('E','SPIN','I','BEVEL','TS','CREASE','ECREASE','VCREASE','PG','PS','SOFT','DUPE','DEL','FILL','DELETE_FACE','BRIDGE','SPLIT','SEP','SMOOTH','MAT','LINKMAT','MATNEW','MATCOLOR','MATPROP','APPLY','MODAPPLY','TAB','EXIT') or (in_edit and op in ('G','S','R','MAT'))
+ shared_touched = op in ('E','SPIN','I','BEVEL','SUBDIVIDE','TS','CREASE','ECREASE','VCREASE','PG','PS','SOFT','DUPE','DEL','FILL','DELETE_FACE','BRIDGE','SPLIT','SEP','SMOOTH','MAT','LINKMAT','MATNEW','MATCOLOR','MATPROP','APPLY','MODAPPLY','TAB','EXIT') or (in_edit and op in ('G','S','R','MAT'))
  bpy.context.view_layer.update();snap({obs[-1]} if obs else (),shared=shared_touched or bool(obs and obs[-1].data.users>1))
  stacks.append([[ob.name,[m.type for m in ob.modifiers]] for ob in obs])
  if topology[i] is None:

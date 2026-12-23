@@ -276,13 +276,33 @@ def edit(ob,step,previous):
         mesh.select_mode(type='EDGE')
         if set(e for e in bm.edges if e.select)!=set(perimeter):raise ValueError('Selection conversion failed')
     if op=='BEVEL':
-        selected=[e for e in bm.edges if e.select]
-        if not selected:raise ValueError('Select edges before BEVEL')
+        vertex=len(args)==3 and args[2]=='VERT'
         if max(abs(s-1) for s in ob.scale)>1e-5:raise ValueError('Use APPLY before bevel')
-        focus=world@center(nearest(bm,selected,step)) if step['near'] or not previous.get('target') else Vector(previous['target'])
-        before=len(bm.faces)
-        mesh.bevel(offset=float(args[0]),segments=int(args[1]),profile=.5,affect='EDGES')
-        if len(bm.faces)<=before:raise ValueError('Bevel produced no faces')
+        if vertex:
+            if not bpy.context.tool_settings.mesh_select_mode[0]:raise ValueError('Select vertex mode before BEVEL VERT')
+            selected=[v for v in bm.verts if v.select]
+            if not selected:raise ValueError('Select vertices before BEVEL VERT')
+            focus=world@nearest(bm,selected,step).co
+            before=len(bm.verts)
+            mesh.bevel(offset=float(args[0]),segments=int(args[1]),profile=.5,affect='VERTICES')
+            if len(bm.verts)<=before:raise ValueError('Vertex bevel produced no vertices')
+        else:
+            selected=[e for e in bm.edges if e.select]
+            if not selected:raise ValueError('Select edges before BEVEL')
+            focus=world@center(nearest(bm,selected,step)) if step['near'] or not previous.get('target') else Vector(previous['target'])
+            before=len(bm.faces)
+            mesh.bevel(offset=float(args[0]),segments=int(args[1]),profile=.5,affect='EDGES')
+            if len(bm.faces)<=before:raise ValueError('Bevel produced no faces')
+    if op=='SUBDIVIDE':
+        if not bpy.context.tool_settings.mesh_select_mode[1]:raise ValueError('Select edge mode before SUBDIVIDE')
+        picked=[e for e in bm.edges if e.select]
+        if not picked:raise ValueError('Select edges before SUBDIVIDE')
+        focus=world@center(picked[0])
+        before=len(bm.verts)
+        bmesh.update_edit_mesh(ob.data)
+        mesh.subdivide(number_cuts=int(args[0]),smoothness=0.0)
+        bm=bmesh.from_edit_mesh(ob.data)
+        if len(bm.verts)<=before:raise ValueError('SUBDIVIDE produced no vertices')
     if op=='CLEAR' and previous.get('target'):focus=Vector(previous['target'])
     if op=='CHECKER':
         # 间隔式弃选：按绕中心的极角排序后每 n 个留 1 个（默认 n=2，交替保留）

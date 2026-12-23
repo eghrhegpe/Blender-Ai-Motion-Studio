@@ -32,6 +32,8 @@ def snapshot(i, q):
     op = S[i]['op']
     if op in ('ADD', 'CYL', 'TOR', 'SEG', 'CIRC', 'PLANE'):
         return i + int(q >= .85)
+    if op == 'SUBDIVIDE':
+        return i + int(q >= .85)
     if op == 'CUT':
         return i + int(q >= 1.12)
     if op in ('I', 'E', 'BEVEL', 'PS', 'SOFT', 'TS', 'PG', 'CREASE', 'FILL', 'DELETE_FACE', 'BRIDGE') or (op == 'S' and S[i]['in_edit']):

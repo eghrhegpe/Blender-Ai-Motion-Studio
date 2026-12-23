@@ -1,0 +1,336 @@
+{
+  "title": "圆角嵌入式水槽",
+  "number": "27",
+  "subtitle": "矩形翻边到圆形排水孔",
+  "closing": "圆角翻边 · 通孔薄壁",
+  "summary": "52 点盆口 · 顶点倒角 · 贯通薄壁",
+  "color": [
+    0.72,
+    0.76,
+    0.8
+  ],
+  "material": "metal",
+  "view": [
+    35,
+    35
+  ],
+  "hero": [
+    -30,
+    35,
+    45
+  ],
+  "chapters": [
+    {
+      "title": "圆角翻边",
+      "prep": "米制，尺寸 560 × 450 mm，台面高 900 mm。应用比例；四角各倒角3段，再给4条长直边各补9点，防止 To Sphere 后留下四条长弦。",
+      "result": "形成具有 52 点外环与内环的安装翻边，中心开口。",
+      "steps": [
+        {
+          "cmd": "PLANE",
+          "title": "添加水槽盆口平面",
+          "object": "水槽"
+        },
+        {
+          "cmd": "S X 0.280",
+          "title": "设外沿宽度 560 mm"
+        },
+        {
+          "cmd": "S Y 0.225",
+          "title": "设外沿深度 450 mm"
+        },
+        {
+          "cmd": "G Z 0.900",
+          "title": "放到台面高度 900 mm"
+        },
+        {
+          "cmd": "APPLY",
+          "title": "应用比例后再倒角"
+        },
+        {
+          "cmd": "TAB",
+          "title": "进入编辑模式"
+        },
+        {
+          "cmd": "BEVEL 0.025 3 VERT",
+          "title": "四角顶点倒角 · 3 段",
+          "near": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "cmd": "EDGE",
+          "title": "选中四条长直边",
+          "near": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              -1,
+              0,
+              0
+            ]
+          ],
+          "expect": {
+            "edges": 4
+          }
+        },
+        {
+          "cmd": "SUBDIVIDE 9",
+          "title": "每条长边细分 9 刀 · 共 52 点"
+        },
+        {
+          "cmd": "ALL",
+          "title": "选中盆口完整面"
+        },
+        {
+          "cmd": "I 0.014",
+          "title": "内插 14 mm 安装翻边"
+        },
+        {
+          "cmd": "DELETE_FACE",
+          "title": "仅删中央面保留翻边"
+        }
+      ],
+      "expect": {
+        "水槽": {
+          "topology": {
+            "components": 1,
+            "boundaries": 2,
+            "euler": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "orientation_conflicts": 0
+          },
+          "size": [
+            0.56,
+            0.45,
+            0
+          ],
+          "center": [
+            0,
+            0,
+            0.9
+          ],
+          "tol": 0.0002
+        }
+      }
+    },
+    {
+      "title": "挤出盆壁",
+      "prep": "只选中央开放边环，保持中值点枢轴；S Shift+Z 只缩放 XY 平面。",
+      "result": "五段四边面形成由宽到窄的盆壁与盆底过渡。",
+      "steps": [
+        {
+          "cmd": "E Z -0.045",
+          "title": "盆口收进 · 向下挤出"
+        },
+        {
+          "cmd": "S XY 0.929",
+          "title": "盆口收进 · 平面收拢"
+        },
+        {
+          "cmd": "E Z -0.075",
+          "title": "主要斜壁 · 向下挤出"
+        },
+        {
+          "cmd": "S XY 0.85",
+          "title": "主要斜壁 · 平面收拢"
+        },
+        {
+          "cmd": "E Z -0.045",
+          "title": "盆底外围 · 向下挤出"
+        },
+        {
+          "cmd": "S XY 0.82",
+          "title": "盆底外围 · 平面收拢"
+        },
+        {
+          "cmd": "E Z -0.012",
+          "title": "缓和过渡 · 向下挤出"
+        },
+        {
+          "cmd": "S XY 0.80",
+          "title": "缓和过渡 · 平面收拢"
+        },
+        {
+          "cmd": "E Z -0.003",
+          "title": "到达圆化起点 · 向下挤出"
+        },
+        {
+          "cmd": "S XY 0.80",
+          "title": "到达圆化起点 · 平面收拢"
+        }
+      ],
+      "expect": {
+        "水槽": {
+          "topology": {
+            "components": 1,
+            "boundaries": 2,
+            "euler": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "orientation_conflicts": 0
+          }
+        }
+      }
+    },
+    {
+      "title": "圆形排水孔",
+      "prep": "所有挤出环保持 52 点，逐级提高 To Sphere 系数。",
+      "result": "最后一环完全圆化，中心不封面，保持贯通排水孔。",
+      "steps": [
+        {
+          "cmd": "TS 0.20",
+          "title": "初步圆化盆底"
+        },
+        {
+          "cmd": "E Z -0.002",
+          "title": "继续挤出排水口过渡"
+        },
+        {
+          "cmd": "S XY 0.90",
+          "title": "缩小排水口轮廓"
+        },
+        {
+          "cmd": "TS 0.35",
+          "title": "逐渐向圆形过渡"
+        },
+        {
+          "cmd": "E Z -0.002",
+          "title": "继续挤出排水口过渡"
+        },
+        {
+          "cmd": "S XY 0.90",
+          "title": "缩小排水口轮廓"
+        },
+        {
+          "cmd": "TS 0.55",
+          "title": "逐渐向圆形过渡"
+        },
+        {
+          "cmd": "E Z -0.002",
+          "title": "继续挤出排水口过渡"
+        },
+        {
+          "cmd": "S XY 0.85",
+          "title": "缩小排水口轮廓"
+        },
+        {
+          "cmd": "TS 0.80",
+          "title": "逐渐向圆形过渡"
+        },
+        {
+          "cmd": "E Z -0.004",
+          "title": "继续挤出排水口过渡"
+        },
+        {
+          "cmd": "S XY 0.551",
+          "title": "收至约 90 mm 排水口"
+        },
+        {
+          "cmd": "TS 1.00",
+          "title": "逐渐向圆形过渡"
+        }
+      ],
+      "expect": {
+        "水槽": {
+          "topology": {
+            "components": 1,
+            "boundaries": 2,
+            "euler": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "orientation_conflicts": 0
+          },
+          "size": [
+            0.56,
+            0.45,
+            0.19
+          ],
+          "center": [
+            0,
+            0,
+            0.805
+          ],
+          "tol": 0.0003
+        }
+      }
+    },
+    {
+      "title": "薄壁成品",
+      "prep": "退出编辑模式，用原生 Solidify；相对法线偏移 -1，封边但中心仍贯通。",
+      "result": "可编辑薄壁不锈钢水槽；安装翻边、盆腔和贯通排水孔同时保留。",
+      "steps": [
+        {
+          "cmd": "EXIT",
+          "title": "回到物体模式"
+        },
+        {
+          "cmd": "SOLID 0.0012 -1",
+          "title": "实体化 1.2 mm 薄壁"
+        },
+        {
+          "cmd": "SMOOTH",
+          "title": "平滑着色观察反光"
+        }
+      ],
+      "expect": {
+        "水槽": {
+          "size": [
+            0.56,
+            0.45,
+            0.1912
+          ],
+          "center": [
+            0,
+            0,
+            0.8044
+          ],
+          "tol": 0.0005,
+          "modifiers": [
+            "SOLIDIFY"
+          ],
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "orientation_conflicts": 0,
+            "self_intersections": 0
+          },
+          "rays": [
+            {
+              "name": "排水孔保持贯通",
+              "from": [
+                0,
+                0,
+                1.0
+              ],
+              "dir": [
+                0,
+                0,
+                -1
+              ],
+              "hits": []
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -303,7 +303,7 @@ for i, row in enumerate(events):
     if op=='SPLIT':
         from overlay import topo
         assert len(snaps[i+1])==len(snaps[i])+1 and len(topo[i]['f'])<len(topo[i-1]['f'])
-    if op in ('CUT','BOUNDARY','LOOP','VERT','EDGE','RING','FLOOP','FADD','DUPE','SEP','TS','PG','CREASE','BEVEL','I','E','FILL','DELETE_FACE','BRIDGE') or (op in ('S','PS') and S[i]['in_edit']):
+    if op in ('CUT','BOUNDARY','LOOP','VERT','EDGE','RING','FLOOP','FADD','DUPE','SEP','TS','PG','CREASE','BEVEL','SUBDIVIDE','I','E','FILL','DELETE_FACE','BRIDGE') or (op in ('S','PS') and S[i]['in_edit']):
         from overlay import topo,editstate
         rec=topo[i]
         if op in ('RING','FLOOP','FADD'):
@@ -364,8 +364,11 @@ for i, row in enumerate(events):
             assert len(rec['v'])==len(topo[i-1]['v'])
         if op=='BOUNDARY':
             assert len(rec['sel'][1])==len(topo[i-1]['f'][topo[i-1]['sel'][2][0]])
+        if op=='SUBDIVIDE':
+            assert len(rec['v'])>len(topo[i-1]['v']) and len(rec['e'])>len(topo[i-1]['e'])
         if op=='BEVEL':
-            assert len(rec['f'])>len(topo[i-1]['f'])
+            key='v' if S[i]['args'][-1]=='VERT' else 'f'
+            assert len(rec[key])>len(topo[i-1][key])
         if 'origins' in rec:
             points=np.array(rec['v'])[rec['triangles']]
             rows_now=data(starts[i]+duration(op)*.95)[2][-1][:,:3]

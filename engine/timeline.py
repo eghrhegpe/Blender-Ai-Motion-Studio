@@ -107,7 +107,7 @@ def plan(step):
         'PIVOT': [(8,.1),(44,.56)],
         'BEND': [(6,.1),(38,.4),(70,.68),(96,.9)],
         'MODAPPLY': [(10,.3),(50,.7)],
-        'FILL': [(10,.56)], 'DELETE_FACE': [(6,.1),(40,.56)], 'BRIDGE': [(6,.1),(40,.56)]
+        'SUBDIVIDE': [(6,.1),(42,.5),(78,.72),(117,1.35)], 'FILL': [(10,.56)], 'DELETE_FACE': [(6,.1),(40,.56)], 'BRIDGE': [(6,.1),(40,.56)]
     }.get(op, [(6,.1),(51,.56)])
     assert len(keys)==len(schedule)
     return [Cue(f,j,keys[j],q) for j,(f,q) in enumerate(schedule)]

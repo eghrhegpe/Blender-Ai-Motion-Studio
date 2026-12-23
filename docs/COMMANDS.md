@@ -31,7 +31,8 @@
 ]
 ~~~
 
-- TAB 至 EXIT 作用在当前物体，可在一节课中反复使用。APPLY 在物体模式下应用缩放。BEVEL 参数为米和段数，要求单位缩放、有效的边选择，宽度由作者根据相邻面间距决定。
+- TAB 至 EXIT 作用在当前物体，可在一节课中反复使用。APPLY 在物体模式下应用缩放。BEVEL 参数为米和段数，要求单位缩放；默认有效边选择（Ctrl+B），尾部可选 VERT 表示顶点模式与顶点选择（Ctrl+Shift+B），宽度由作者根据相邻边长及面间距决定。
+- `SUBDIVIDE <切割数>`：编辑模式选中边，右键细分（Subdivide），F9 设置 Number of Cuts（1..32）；仅调用 Blender 原生选边细分，不进行平滑位移。适用于给长边补点，避免与短边的密度失配。
 - **所有**带 near 的选择器（VERT、EDGE、FACE、BOUNDARY、CUT、LOOP、RING、FLOOP、FADD）都使用当前网格的局部包围盒归一化坐标 [-1,1]，最小值、中心、最大值依次为 -1、0、1；`engine/scene.py` 会直接拒绝任一分量超出 [-1,1] 的值。`courses/cup/cup.json` 里 CUT 的 `near:[0.382683,-0.92388,0]` 不是局部真实坐标：初始圆柱半径为 1，归一化坐标在 x/y 上恰好与实际坐标数值重合。VERT 取最近顶点，EDGE 取中点最近的边，可用 axis 限定平行方向。FACE 按局部有向法线筛选（默认阈值 0.999，可用 normal_tol 设为 0–1 之间的值以选中曲面侧片），缺少 near 时选最外面的面；FACE 写 near 时，点击点落在该面平面内映射点（位于凸多边形内时采用），用于绕开立柱等遮挡选目标面。VERT、EDGE、FACE 的 near 还可传坐标数组，按多个目标做 Shift 加选（如整列顶点或相邻面片）。near 尽量对准目标边中点，避免等距。检查器会从相机方向检测鼠标落点是否被三角面遮住。步骤级 `expect` 可在 `CUT`（`edges` 校验新选中边数，`radius` 与 `height` 校验世界坐标下距 Z 轴的半径和切线高度）、`LOOP` / `EDGE`（`edges` 校验选中边数）、`VERT`（`verts` 校验选中顶点数）以及编辑模式 `S`（`selection_world_span_ratio` 校验同一选区沿世界轴的跨度比）上声明；数量或比例不符时检查器直接报出第几步、期望值与实际值，见 `courses/bow/bow.json` 与 `cup.json`。
 - `FILL`（F）把选中的单条闭合边界环填成一个 n-gon，要求编辑模式、选中边全部是边界边且每个顶点恰好连接两条选中边；顶点与边数量不变、面数 +1。`DELETE_FACE`（X → 仅面）只删除选中面并保留顶点与边界边，随后切到边选择模式并选中留下的边界环；多面选区中只被这些面共享的公共边会一并删除，避免留下悬空边（例如连续两片杯壁与杯把封口），`tests/test_topology_ops.py` 与 `courses/mug/mug.json` 覆盖该行为。`BRIDGE`（Ctrl+E → 桥接循环边）把恰好两条闭合边界环、等边数的两组边桥接成连续拓扑：要求编辑模式、选区去重后恰好两组边界环且边数相等，新增面数与环长一致；桥接后做绕序一致性校验，冲突时先整体翻转新增面，仍冲突则直接报错（`BRIDGE produced a non-orientable surface`）——桥接前须让末端环转回面对目标，否则会得到不可定向曲面（克莱因瓶式杯把）。以上三个原语都只允许编辑模式，失败时直接报错，不猜测选区。示例见 `courses/lamp/lamp.json`（删底面开口）、`courses/goblet/goblet.json`（F 封底）与 `courses/mug/mug.json`（六边环双面删除后桥接成一体杯把）。
 - `DEL`（X → F）删除当前选中面，删掉挤出端面即可留下开放袖口（示例见 `courses/tshirt-b/tshirt-b.json`、`courses/tshirt-d/tshirt-d.json`）。

@@ -3,7 +3,7 @@
 [项目首页](../../README.md) · [命令入口](../COMMAND-QUICKREF.md) · [写课入口](../FIRST-PASS.md)
 
 > 当前事实源 · 从 `engine/command_catalog.py` 生成，勿手改。适用：从空场景起形、挤出/倒角/环切/桥接等几何编辑。
-> 需要完整契约与示例可运行 `python3 scripts/command_quickref.py --show <命令>`；共 20 个命令。
+> 需要完整契约与示例可运行 `python3 scripts/command_quickref.py --show <命令>`；共 21 个命令。
 
 | 命令 | 模式 | 写法 · 默认 | 要点 | 步骤 expect | 例（课程） |
 | --- | --- | --- | --- | --- | --- |
@@ -15,7 +15,8 @@
 | `RAD` | 物体 | `RAD [半径米]`；不带参数 = 次半径 0.2 m | 必须紧跟 TOR（F9 上一步面板）；可带正数半径，如 RAD 0.015 做细管圆环 | — | cup |
 | `CRAD` | 物体 | `CRAD <半径米>`；无（必填，> 0） | 紧跟 CIRC（F9 面板）；`vertices` 缺省继承 CIRC | — | tap, boot-sole |
 | `CUT` | 编辑 | `CUT [n]  或 步骤字段 cuts: 1..5`；默认 1 刀居中；CUT n 可 1..6 | 需 axis + near（种子边，归一化）；一次切多圈；半径/高度按世界坐标 | edges, radius, height | bow, goblet_cavity |
-| `BEVEL` | 编辑 | `BEVEL <宽米> <段数>`；0.06 米 / 3 段 | 需单位缩放（先 APPLY）且选中边；宽<相邻面间距一半；段 1..12；Ctrl+B 滚轮分段 | — | boot-sole, chair |
+| `BEVEL` | 编辑 | `BEVEL <宽米> <段数> [VERT]`；0.06 米 / 3 段 | 单位缩放（先 APPLY）；默认选边 Ctrl+B；VERT 选顶点 Ctrl+Shift+B；段 1..12，宽度须适合邻边 | — | boot-sole, chair |
+| `SUBDIVIDE` | 编辑 | `SUBDIVIDE <切割数>`；— | 选边，右键细分，F9 切割数 1..32；原生无平滑位移 | — | sink |
 | `FILL` | 编辑 | `FILL`；— | 把选中单条闭合边界环填成 n-gon；顶点/边数不变、面数+1 | — | boot-sole, goblet |
 | `DELETE_FACE` | 编辑 | `DELETE_FACE`；— | 只删选中面留边环，转边模式选剩余边界环；公共边清理 | — | mug, lamp |
 | `DEL` | 编辑 | `DEL`；— | 删除当前选中面，留下开放口（袖口） | — | tshirt-b, tshirt-b2 |
@@ -26,4 +27,4 @@
 | `ECREASE` | 编辑 | `ECREASE [权重 0..1]`；1 | Shift+E 给选中边写 crease_edge 折痕 | — | bow |
 | `VCREASE` | 编辑 | `VCREASE [权重 0..1]`；1 | F3 顶点折痕：给选中点写 crease_vert | — | bow |
 | `CREASE` | 编辑 | `CREASE <权重 0..1>`；无（必填） | 边折痕权重（Shift+E），与 ECREASE 同义但必须带参数 | — | skirt, umbrella |
-| `TS` | 编辑 | `TS <系数 0..1>`；无（必填） | Shift+Alt+S To Sphere 球形化 | — | skirt, umbrella-pleat |
+| `TS` | 编辑 | `TS <系数 0..1>`；无（必填） | Shift+Alt+S To Sphere 球形化 | — | sink, skirt |

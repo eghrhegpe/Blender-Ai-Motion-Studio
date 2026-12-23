@@ -127,8 +127,10 @@ CATALOG = (
     # ---------------------------------------------------------------- 编辑
     _cmd("CUT", "编辑", MODE_EDIT, "CUT [n]  或 步骤字段 cuts: 1..5", "默认 1 刀居中；CUT n 可 1..6",
          "需 axis + near（种子边，归一化）；一次切多圈；半径/高度按世界坐标", "edges, radius, height"),
-    _cmd("BEVEL", "编辑", MODE_EDIT, "BEVEL <宽米> <段数>", "0.06 米 / 3 段",
-         "需单位缩放（先 APPLY）且选中边；宽<相邻面间距一半；段 1..12；Ctrl+B 滚轮分段"),
+    _cmd("BEVEL", "编辑", MODE_EDIT, "BEVEL <宽米> <段数> [VERT]", "0.06 米 / 3 段",
+         "单位缩放（先 APPLY）；默认选边 Ctrl+B；VERT 选顶点 Ctrl+Shift+B；段 1..12，宽度须适合邻边"),
+    _cmd("SUBDIVIDE", "编辑", MODE_EDIT, "SUBDIVIDE <切割数>", "—",
+         "选边，右键细分，F9 切割数 1..32；原生无平滑位移"),
     _cmd("FILL", "编辑", MODE_EDIT, "FILL", "—",
          "把选中单条闭合边界环填成 n-gon；顶点/边数不变、面数+1"),
     _cmd("DELETE_FACE", "编辑", MODE_EDIT, "DELETE_FACE", "—",

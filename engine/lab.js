@@ -140,7 +140,7 @@ const stepCount=ir.steps.length
 
  // ---- parameter trial ----
  const UNSAFE={E:'挤出',BEVEL:'倒角',FILL:'填面',APPLY:'应用变换',MIRROR:'镜像',SOLID:'实体化',SMOOTH:'平滑',
-  SUB:'细分',LOOP:'环切',CUT:'切割',FACE:'选面',CIRC:'新建圆环',ADD:'新建几何体',CYL:'新建圆柱',
+  SUB:'细分',SUBDIVIDE:'细分选边',LOOP:'环切',CUT:'切割',FACE:'选面',CIRC:'新建圆环',ADD:'新建几何体',CYL:'新建圆柱',
   PLANE:'新建平面',SEG:'新建线段',TAB:'模式切换',EXIT:'退出编辑',CLEAR:'清除选择',BOUNDARY:'边界选择',
   PRE:'预选',D:'删除几何体',ARRAY:'阵列',PS:'曲面化',SOFT:'软化',TS:'三角化',PG:'透视',
   CREASE:'折痕',VCREASE:'顶点折痕',ECREASE:'边折痕',DELETE_FACE:'删除面',BRIDGE:'桥接',MODUP:'修改器',ROUND:'倒圆'}
