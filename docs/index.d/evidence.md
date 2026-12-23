@@ -62,3 +62,4 @@
 | [GATE-PERF.md](../GATE-PERF.md) | 当前事实源（2026-12-23） | 门禁性能优化：A 并行/ B 内容寻址缓存 / C Blender 启动评估、4-worker 冷门禁 9.13min 与热缓存 6s、未达目标与风险 |
 | [R2-VROID-CC0-EDITABILITY.md](../R2-VROID-CC0-EDITABILITY.md) | 实验记录（2026-12-23） | R2 降级子路线实跑：CC0 VRoid AvatarSample E → lochara 0.1 build/check → Blender 5.2.5 VRM Add-on 4.10.5；0 GPU/0 API/0 人工，首个角色 23.1 s、VRM 5/5 局部编辑往返持久、156 骨/41 形态键/31 spring；GLB 纯三角面/45,506 自交/UV 图集复用，非完整 MakerMark |
 | [BODY-GT-E6-SOCK-SYSTEM.md](../BODY-GT-E6-SOCK-SYSTEM.md) | 实验记录（2026-12-23） | E6 全袜（连续局部坐标系 74 站×56 段，含脚跟/脚背/袜尖，16,576 三角）+ 逐环局部间隙反馈 + 权重 k 扫描/DQS/姿态矫正（D2C 4.01 mm、0/0）+ 低面数消融（4.8k 可达但 48 自交，3.2k 不合格）+ 3 体型×75 姿态扫描（flex≥40° 失效）+ Blender Preserve Volume≡DQS 0.0012 mm + JK 裙/袜/靴筒角色渲染 |
+| [VRM-TEMPLATE-ECOSYSTEM.md](../VRM-TEMPLATE-ECOSYSTEM.md) | 实验记录（2026-12-23） | VRoid 自动化/VRM 模板编辑生态调查：4 个非官方 MCP（Windows/Wine 2.14.0）、VRM 保留/丢失边界、开源生成/头发/服装项目筛选；CC0 VRM 模板 7 项 Blender Python 编辑 25.8 s、0 API、VRM 回读保留 99 骨与 2 自定义形态键，刘海启发式非生产级 |

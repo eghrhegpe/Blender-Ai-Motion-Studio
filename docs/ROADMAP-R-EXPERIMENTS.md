@@ -158,6 +158,13 @@
 
 **三方一句话对照**：R4 赢在四边面/解剖标准与速度；R2a 赢在二次元完成度与现成服饰/表情；R0 赢在已有课程产物与精确穿模数字。三者缺陷也互补：R4 无二次元与服饰；R2a 全三角、服饰不独立、无动画；R0 无单一角色与 UV。
 
+### 5.4 R3 模板编辑与外部生态调查（2026-12-23）
+
+- **自动化调查**：VRoid Studio 无官方 CLI/API，VRM 不能回 VRoid 编辑，`.vroid` 为私有 ZIP；但已有 4 个 MIT 非官方 MCP（BepInEx/Frida 内部 API 或截图 OCR），均绑定 Windows/Wine + VRoid Studio 2.14.0 左右，不是当前 Linux 无头服务器依赖。官方 Guidelines 明确 VRoid 提供内容非 CC0、且禁止拿它做生成器应用。
+- **模板编辑实跑**：在 R2a CC0 `jk-girl-cc0.blend` 上用 `probe_vrm_template_personalize.py` 做 7 项编辑（暖肤、青绿虹膜、Joy 0.65、银紫发色、刘海缩 15%、裙摆 −20 mm、珊瑚领带）：总 **25.766 s**、0 API、0 人工；`.blend/.glb/.vrm` 均导出；VRM 回读 99 骨、57 面部形态键 + `BangsShort15`/`SkirtHem-20mm`、5 张改色图 packed；但 Joy 当前值回读为 0，顶点因拆分 +131、面数不变，刘海几何启发式出现缺口，非生产级。
+- **生态筛选**：MPFB 2.0.18 做写实人体/四边面基准（5.35 s）；Character Factory（Apache-2.0）需 36.4 GB 权重 + NVIDIA 12–24 GB；HairDeck（Apache-2.0）需 CUDA/MPS；HairMesh（GPL-3.0+）适合作人工修刘海；M3 CharacterStudio / GarmentCode 仅作后续参考。当前默认仍是模板编辑，不建新编辑器。
+- 详表、来源与复现：见 [VRM-TEMPLATE-ECOSYSTEM.md](VRM-TEMPLATE-ECOSYSTEM.md)。
+
 ## 6. 实验报告结构（e）
 
 以后每跑一条 R 路线（或 R 的下一阶段），报告一律按下面 8 节写，文件名 `docs/R-<路线>-<主题>.md` 并登记 `docs/index.d/evidence.md`：

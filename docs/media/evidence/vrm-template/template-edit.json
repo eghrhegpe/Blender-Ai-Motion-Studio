@@ -1,0 +1,489 @@
+{
+  "schema": "template-personalization/v1",
+  "generated_at_utc": "2026-12-23T06:18:16Z",
+  "route": "R3-template-edit",
+  "source": {
+    "file": "build/round4/jk-girl-cc0.blend",
+    "sha256": "706863690eb8ee7cddce39dc3195bbcb011e97f3f2692241d76b52737ccbd2a1"
+  },
+  "brief": {
+    "skin": "warmer (RGB x 1.035/0.985/0.945)",
+    "iris": "teal",
+    "expression": "Joy 0.65",
+    "hair": "silver-lilac, bangs 15% shorter",
+    "outfit": "pleated hem 20 mm shorter, coral necktie",
+    "deliverables": [
+      ".blend",
+      ".glb",
+      ".vrm"
+    ]
+  },
+  "edits": {
+    "body_skin": {
+      "object": "Body",
+      "slot": 0,
+      "from_material": "F00_001_01_Body_00_SKIN",
+      "to_material": "R3 Skin (warmer)",
+      "image_size": [
+        2048,
+        2048
+      ],
+      "source_image": "F00_001_01_Body_00",
+      "edited_image": "R3 Skin (warmer) image",
+      "factors": [
+        1.035,
+        0.985,
+        0.945
+      ],
+      "mean_rgb_before": [
+        0.8348,
+        0.6766,
+        0.6114
+      ],
+      "mean_rgb_after": [
+        0.8511,
+        0.6687,
+        0.5774
+      ],
+      "changed_pixels": 4194304,
+      "alpha_preserved": true
+    },
+    "iris": {
+      "object": "Face",
+      "slot": 5,
+      "from_material": "F00_000_00_EyeIris_00_EYE",
+      "to_material": "R3 EyeIris (teal)",
+      "image_size": [
+        1024,
+        512
+      ],
+      "source_image": "F00_000_00_EyeIris_00",
+      "edited_image": "R3 EyeIris (teal) image",
+      "factors": [
+        0.408,
+        2.9098,
+        3.1062
+      ],
+      "mean_rgb_before": [
+        0.3186,
+        0.1925,
+        0.2028
+      ],
+      "mean_rgb_after": [
+        0.1302,
+        0.5302,
+        0.5909
+      ],
+      "changed_pixels": 524142,
+      "alpha_preserved": true
+    },
+    "necktie": {
+      "object": "Body",
+      "slot": 2,
+      "from_material": "F00_001_01_Accessory_Tie_01_CLOTH",
+      "to_material": "R3 Accessory_Tie (coral)",
+      "image_size": [
+        256,
+        256
+      ],
+      "source_image": "F00_001_01_Accessory_Tie_01",
+      "edited_image": "R3 Accessory_Tie (coral) image",
+      "factors": [
+        1.1656,
+        1.7078,
+        4.0
+      ],
+      "mean_rgb_before": [
+        0.7721,
+        0.1757,
+        0.0872
+      ],
+      "mean_rgb_after": [
+        0.8946,
+        0.3001,
+        0.3487
+      ],
+      "changed_pixels": 65536,
+      "alpha_preserved": true
+    },
+    "hair_0": {
+      "object": "Hair001",
+      "slot": 0,
+      "from_material": "F00_000_Hair_00_HAIR_01",
+      "to_material": "R3 Hair_01 (silver-lilac)",
+      "image_size": [
+        512,
+        1024
+      ],
+      "source_image": "F00_000_Hair_00_01",
+      "edited_image": "R3 Hair_01 (silver-lilac) image",
+      "factors": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "mean_rgb_before": [
+        0.1368,
+        0.1129,
+        0.1616
+      ],
+      "mean_rgb_after": [
+        0.5453,
+        0.4518,
+        0.6384
+      ],
+      "changed_pixels": 524288,
+      "alpha_preserved": true
+    },
+    "hair_1": {
+      "object": "Hair001",
+      "slot": 1,
+      "from_material": "F00_000_Hair_00_HAIR_02",
+      "to_material": "R3 Hair_02 (silver-lilac)",
+      "image_size": [
+        512,
+        1024
+      ],
+      "source_image": "F00_000_Hair_00_02",
+      "edited_image": "R3 Hair_02 (silver-lilac) image",
+      "factors": [
+        0.922,
+        0.9359,
+        1.1253
+      ],
+      "mean_rgb_before": [
+        0.8893,
+        0.8334,
+        0.8442
+      ],
+      "mean_rgb_after": [
+        0.8212,
+        0.7805,
+        0.9455
+      ],
+      "changed_pixels": 524288,
+      "alpha_preserved": true
+    },
+    "hair_bangs": {
+      "shape_key": "BangsShort15",
+      "total_hair_components": 264,
+      "selected_components": 28,
+      "selected_vertices": 1890,
+      "scale_toward_root": 0.85,
+      "max_vertex_displacement_m": 0.03805,
+      "value": 1.0
+    },
+    "skirt_hem": {
+      "shape_key": "SkirtHem-20mm",
+      "material_slot": 3,
+      "hem_vertices": 742,
+      "moved_vertices": 240,
+      "z_range_before_m": [
+        0.7215,
+        1.051
+      ],
+      "max_displacement_m": 0.02,
+      "value": 1.0
+    },
+    "expression": {
+      "shape_key": "Face.M_F00_000_00_Fcl_ALL_Joy",
+      "value": 0.65
+    }
+  },
+  "baseline": {
+    "mesh_invariants": {
+      "Body": {
+        "verts": 7572,
+        "faces": 11252,
+        "editable": true,
+        "uv_layers": 1,
+        "shape_keys": 0,
+        "material_slots": 6,
+        "vertex_groups": 83
+      },
+      "Face": {
+        "verts": 2054,
+        "faces": 3158,
+        "editable": true,
+        "uv_layers": 1,
+        "shape_keys": 57,
+        "material_slots": 9,
+        "vertex_groups": 83
+      },
+      "Hair001": {
+        "verts": 10028,
+        "faces": 12384,
+        "editable": true,
+        "uv_layers": 1,
+        "shape_keys": 0,
+        "material_slots": 2,
+        "vertex_groups": 119
+      },
+      "armature_bones": 99
+    },
+    "base_color_means": {
+      "Hair001:0": [
+        0.1368,
+        0.1129,
+        0.1616
+      ],
+      "Hair001:1": [
+        0.8893,
+        0.8334,
+        0.8442
+      ],
+      "Face:5": [
+        0.3186,
+        0.1925,
+        0.2028
+      ],
+      "Body:0": [
+        0.8348,
+        0.6766,
+        0.6114
+      ],
+      "Body:2": [
+        0.7721,
+        0.1757,
+        0.0872
+      ]
+    }
+  },
+  "after_edit": {
+    "mesh_invariants": {
+      "Body": {
+        "verts": 7572,
+        "faces": 11252,
+        "editable": true,
+        "uv_layers": 1,
+        "shape_keys": 2,
+        "material_slots": 6,
+        "vertex_groups": 83
+      },
+      "Face": {
+        "verts": 2054,
+        "faces": 3158,
+        "editable": true,
+        "uv_layers": 1,
+        "shape_keys": 57,
+        "material_slots": 9,
+        "vertex_groups": 83
+      },
+      "Hair001": {
+        "verts": 10028,
+        "faces": 12384,
+        "editable": true,
+        "uv_layers": 1,
+        "shape_keys": 2,
+        "material_slots": 2,
+        "vertex_groups": 119
+      },
+      "armature_bones": 99
+    },
+    "material_means": {
+      "Hair001:0": [
+        0.5453,
+        0.4518,
+        0.6384
+      ],
+      "Hair001:1": [
+        0.8203,
+        0.78,
+        0.9439
+      ],
+      "Face:5": [
+        0.13,
+        0.5306,
+        0.5909
+      ],
+      "Body:0": [
+        0.8509,
+        0.6685,
+        0.5771
+      ],
+      "Body:2": [
+        0.8947,
+        0.3,
+        0.3487
+      ]
+    },
+    "nonzero_shape_keys": {
+      "Body": {
+        "Basis": 1.0,
+        "SkirtHem-20mm": 1.0
+      },
+      "Face": {
+        "Basis": 1.0,
+        "Face.M_F00_000_00_Fcl_ALL_Joy": 0.65
+      },
+      "Hair001": {
+        "Basis": 1.0,
+        "BangsShort15": 1.0
+      }
+    }
+  },
+  "topology_unchanged": {
+    "Body": true,
+    "Face": true,
+    "Hair001": true
+  },
+  "render_deltas": {
+    "full": {
+      "resolution": [
+        480,
+        640
+      ],
+      "changed_pixels": 27321,
+      "max_channel_delta": 0.9059,
+      "mean_channel_delta": 0.0131
+    },
+    "face": {
+      "resolution": [
+        480,
+        480
+      ],
+      "changed_pixels": 69652,
+      "max_channel_delta": 0.9922,
+      "mean_channel_delta": 0.1
+    }
+  },
+  "contact_sheet": "docs/media/evidence/vrm-template/template-edit-before-after.png",
+  "outputs": {
+    "personalized.blend": {
+      "bytes": 19633328,
+      "sha256": "c3afbcbcca71c95ee9c13ad03c2c69000d3ab9084534d4f8786c12417de570e9"
+    },
+    "personalized.glb": {
+      "bytes": 13367748,
+      "sha256": "5856e7512640df1f815f21e75092c4a3108466e4be1ce9159d612f8a6300f539"
+    },
+    "personalized.vrm": {
+      "bytes": 18262724,
+      "sha256": "2dbebb0adf711b2085a80aaba0c9ac867d9d725cca9cb7845efb31d762febab3"
+    }
+  },
+  "vrm_reimport": {
+    "attempted": true,
+    "import_s": 11.136,
+    "mesh_names": [
+      "Body",
+      "Face",
+      "Hair001"
+    ],
+    "mesh_counts": {
+      "Body": {
+        "verts": 7600,
+        "faces": 11252
+      },
+      "Face": {
+        "verts": 2055,
+        "faces": 3158
+      },
+      "Hair001": {
+        "verts": 10130,
+        "faces": 12384
+      }
+    },
+    "armature_bones": 99,
+    "shape_keys": {
+      "Body": 2,
+      "Face": 57,
+      "Hair001": 2
+    },
+    "custom_shape_keys_present": {
+      "BangsShort15": true,
+      "SkirtHem-20mm": true
+    },
+    "material_slots": {
+      "Body": [
+        "R3 Skin (warmer)",
+        "F00_001_01_Tops_01_CLOTH",
+        "R3 Accessory_Tie (coral)",
+        "F00_001_01_Bottoms_01_CLOTH",
+        "F00_001_01_Shoes_01_CLOTH"
+      ],
+      "Face": [
+        "F00_000_00_FaceMouth_00_FACE",
+        "F00_000_00_EyeWhite_00_EYE",
+        "F00_000_00_FaceEyeline_00_FACE",
+        "F00_000_00_FaceEyelash_00_FACE",
+        "F00_000_00_FaceBrow_00_FACE",
+        "R3 EyeIris (teal)",
+        "F00_000_00_EyeHighlight_00_EYE",
+        "F00_000_00_Face_00_SKIN",
+        "F00_000_00_EyeExtra_01_EYE"
+      ],
+      "Hair001": [
+        "R3 Hair_01 (silver-lilac)",
+        "R3 Hair_02 (silver-lilac)"
+      ]
+    },
+    "tinted_textures": {
+      "R3 Accessory_Tie (coral) image": {
+        "packed": true,
+        "mean_rgb": [
+          0.8947,
+          0.3,
+          0.3487
+        ]
+      },
+      "R3 EyeIris (teal) image": {
+        "packed": true,
+        "mean_rgb": [
+          0.13,
+          0.5306,
+          0.5909
+        ]
+      },
+      "R3 Hair_01 (silver-lilac) image": {
+        "packed": true,
+        "mean_rgb": [
+          0.5453,
+          0.4518,
+          0.6384
+        ]
+      },
+      "R3 Hair_02 (silver-lilac) image": {
+        "packed": true,
+        "mean_rgb": [
+          0.8203,
+          0.78,
+          0.9439
+        ]
+      },
+      "R3 Skin (warmer) image": {
+        "packed": true,
+        "mean_rgb": [
+          0.8509,
+          0.6685,
+          0.5771
+        ]
+      }
+    },
+    "joy_values_after_reimport": {
+      "Face.M_F00_000_00_Fcl_ALL_Joy": 0.0
+    }
+  },
+  "timings_s": {
+    "render_before_s": 1.903,
+    "render_after_s": 1.743,
+    "save_blend_s": 0.357,
+    "export_glb_s": 1.889,
+    "export_vrm_s": 5.673,
+    "vrm_reimport_probe_s": 11.502,
+    "total_s": 25.766
+  },
+  "tool": {
+    "blender": "5.2.5 LTS",
+    "vrm_addon": "4.10.7",
+    "api_cost_usd": 0.0,
+    "man_interventions": 0
+  },
+  "limitations": [
+    "Template is the CC0 VRoid 0.14 Base_Female + HairSample_Female (already assembled by R2a); no VRoid Studio GUI design step.",
+    "Texture tint is whole-slot mean-preserving multiplication, not a per-texel semantic mask; it demonstrates editability, not production color grading.",
+    "Bangs selection is a geometric heuristic (front, high components, shrink toward top 10% Z root); inspect the rendered sheet before reuse on other assets.",
+    "Skirt hem shape key is only tested at rest; dynamic collisions are out of scope for this small experiment.",
+    "VRM is an export/runtime format: whether custom unregistered shape keys survive depends on VRM exporter/version (see vrm_reimport)."
+  ]
+}
