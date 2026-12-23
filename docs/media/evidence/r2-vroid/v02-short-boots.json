@@ -1,0 +1,276 @@
+{
+  "source_sha256": "c4e673c9d422038284fc29f539415c3cb9f7565cd782d26e578ce52f7993a270",
+  "blender": "4.3.2",
+  "variants": [
+    {
+      "side": "L",
+      "static_trials": [
+        {
+          "extra_mm": 3.0,
+          "surface_pairs": 0,
+          "self_pairs": 0
+        },
+        {
+          "extra_mm": 6.0,
+          "surface_pairs": 0,
+          "self_pairs": 0
+        },
+        {
+          "extra_mm": 0,
+          "surface_pairs": 7,
+          "self_pairs": 0
+        }
+      ],
+      "selected_extra_mm": 3.0,
+      "floor_m": 0.01180950990319252,
+      "ground_m": 0.0018095099031925199,
+      "ring_count": 18,
+      "closed_edge_incidence_2": true,
+      "surface_euler": 2,
+      "cavity_vertex_samples": 312,
+      "cavity_outside_vertices": 0,
+      "cavity_min_edge_margin_mm": 0.2628636863841983,
+      "source_footprint_mm": [
+        88.38969096541405,
+        218.25259923934937
+      ],
+      "boot_footprint_mm": [
+        88.91197471795081,
+        221.68889873418036
+      ]
+    },
+    {
+      "side": "R",
+      "static_trials": [
+        {
+          "extra_mm": 0,
+          "surface_pairs": 0,
+          "self_pairs": 0
+        },
+        {
+          "extra_mm": 3.0,
+          "surface_pairs": 0,
+          "self_pairs": 0
+        },
+        {
+          "extra_mm": 6.0,
+          "surface_pairs": 0,
+          "self_pairs": 0
+        }
+      ],
+      "selected_extra_mm": 0,
+      "floor_m": 0.011809603035449982,
+      "ground_m": 0.0018096030354499814,
+      "ring_count": 18,
+      "closed_edge_incidence_2": true,
+      "surface_euler": 2,
+      "cavity_vertex_samples": 312,
+      "cavity_outside_vertices": 0,
+      "cavity_min_edge_margin_mm": 0.0024432132752787764,
+      "source_footprint_mm": [
+        88.38978223502636,
+        218.25261414051056
+      ],
+      "boot_footprint_mm": [
+        88.91207467542078,
+        218.9285455596613
+      ]
+    }
+  ],
+  "weights": {
+    "V02.Boot.L": {
+      "vertices": 1480,
+      "faces": 1442,
+      "max_influences": 3,
+      "max_weight_sum_error": 2.9802322387695312e-08
+    },
+    "V02.Boot.R": {
+      "vertices": 1480,
+      "faces": 1442,
+      "max_influences": 3,
+      "max_weight_sum_error": 3.096647560596466e-08
+    }
+  },
+  "pose_motion_max_mm": {
+    "Body": 227.3350440115021,
+    "V02.Boot.L": 235.08052559824517,
+    "V02.Boot.R": 224.3081711327872
+  },
+  "reopen_max_mm": {
+    "Body": 0.0,
+    "Skirt": 0.0,
+    "V02.Boot.L": 0.0,
+    "V02.Boot.R": 0.0
+  },
+  "original_shoes_restored": true,
+  "source_unchanged": true,
+  "scope": "surface intersection pairs, not penetration depth or walking IK. Skin is not assumed watertight.",
+  "boot_surface_checks_pass": true,
+  "skirt_baseline_unchanged": true,
+  "sole_edge_stretch": {
+    "V02.Boot.L": {
+      "edge_count": 160,
+      "min_ratio": 0.9615655368318493,
+      "max_ratio": 1.0416435189466913,
+      "max_frame_abs_p95": 0.034446394372690516
+    },
+    "V02.Boot.R": {
+      "edge_count": 160,
+      "min_ratio": 0.978705098124247,
+      "max_ratio": 1.0416435577054268,
+      "max_frame_abs_p95": 0.030863083426841045
+    }
+  },
+  "states": {
+    "original": [
+      {"frame":1,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.064101,0.044187],[-0.020421,0.03321,0.087278]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.064101,0.044186],[0.06908,0.03321,0.087278]]},
+      {"frame":2,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.064086,0.044197],[-0.020421,0.033236,0.087295]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.064288,0.044173],[0.06908,0.033,0.087248]]},
+      {"frame":3,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.064008,0.044228],[-0.020421,0.033343,0.087339]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.065553,0.044127],[0.06908,0.03163,0.08712]]},
+      {"frame":4,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.063818,0.044282],[-0.020421,0.033566,0.087397]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.068868,0.044049],[0.06908,0.028077,0.086856]]},
+      {"frame":5,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":68,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.067309,0.04438],[-0.020421,0.033929,0.087478]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.075013,0.043975],[0.06908,0.021516,0.086456]]},
+      {"frame":6,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":68,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.066789,0.04457],[-0.020421,0.034443,0.087617]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.084508,0.043995],[0.06908,0.011411,0.085985]]},
+      {"frame":7,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":68,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.066081,0.04494],[-0.020421,0.035102,0.08789]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.097547,0.044259],[0.06908,-0.002165,0.085577]]},
+      {"frame":8,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":68,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.065192,0.045601],[-0.020421,0.035885,0.088401]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.113973,0.044965],[0.06908,-0.019316,0.087422]]},
+      {"frame":9,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":68,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.064148,0.046674],[-0.020421,0.036755,0.089266]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.133269,0.045868],[0.06908,-0.039535,0.090782]]},
+      {"frame":10,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":68,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.062994,0.048243],[-0.020421,0.037655,0.09057]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.154595,0.047226],[0.06908,-0.061966,0.095045]]},
+      {"frame":11,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":68,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.061793,0.050321],[-0.020421,0.038522,0.09233]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.17684,0.049405],[0.06908,-0.085451,0.100116]]},
+      {"frame":12,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":68,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.060619,0.052811],[-0.020421,0.039438,0.09544]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.198713,0.052323],[0.06908,-0.108354,0.10573]]},
+      {"frame":13,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":68,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.059551,0.055497],[-0.020421,0.04022,0.099158]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.21884,0.055708],[0.06908,-0.129019,0.111446]]},
+      {"frame":14,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":68,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.058667,0.058055],[-0.020421,0.040777,0.102705]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.235866,0.059126],[0.06908,-0.146519,0.116679]]},
+      {"frame":15,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":68,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.058037,0.060103],[-0.020421,0.041058,0.10564]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.248547,0.062051],[0.06908,-0.159515,0.120776]]},
+      {"frame":16,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":68,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.057719,0.061268],[-0.020421,0.04103,0.107535]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.255818,0.06397],[0.06908,-0.166865,0.123118]]},
+      {"frame":17,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":68,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.057757,0.061102],[-0.020421,0.040674,0.108059]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.256845,0.064499],[0.06908,-0.167693,0.123239]]},
+      {"frame":18,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":68,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.05818,0.059669],[-0.020421,0.039986,0.107051]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.251061,0.063491],[0.06908,-0.16144,0.120925]]},
+      {"frame":19,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":68,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.059,0.05711],[-0.020421,0.038975,0.104572]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.238199,0.061099],[0.06908,-0.147903,0.116281]]},
+      {"frame":20,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":68,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.060212,0.053739],[-0.020421,0.03766,0.100913]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.218324,0.057777],[0.06908,-0.126883,0.109745]]},
+      {"frame":21,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.058127,0.050041],[-0.020421,0.036078,0.094848]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.191873,0.054218],[0.06908,-0.098546,0.10204]]},
+      {"frame":22,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.059966,0.046605],[-0.020421,0.034282,0.090453]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.163352,0.050904],[0.06908,-0.064513,0.095704]]},
+      {"frame":23,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.062006,0.043888],[-0.020421,0.032351,0.086598]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.126709,0.047781],[0.06908,-0.025974,0.090222]]},
+      {"frame":24,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.064135,0.042294],[-0.020421,0.030382,0.083799]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.087086,0.046524],[0.06908,0.015885,0.090731]]},
+      {"frame":25,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.085437,0.042089],[-0.020421,0.008293,0.085151]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.065686,0.04685],[0.06908,0.038088,0.091661]]},
+      {"frame":26,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.124787,0.042687],[-0.020421,-0.03303,0.091005]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.063654,0.048173],[0.06908,0.039793,0.09255]]},
+      {"frame":27,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.161156,0.045313],[-0.020421,-0.071157,0.098187]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.061756,0.050651],[0.06908,0.041264,0.094555]]},
+      {"frame":28,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.193017,0.0493],[-0.020421,-0.103931,0.1059]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.060095,0.053833],[0.06908,0.042422,0.097247]]},
+      {"frame":29,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.219177,0.053798],[-0.020421,-0.130948,0.113228]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.05875,0.057156],[0.06908,0.043217,0.100085]]},
+      {"frame":30,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.238821,0.057948],[-0.020421,-0.151246,0.119297]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.057771,0.060052],[0.06908,0.043636,0.102526]]},
+      {"frame":31,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.251514,0.061043],[-0.020421,-0.164284,0.123418]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.057182,0.062054],[0.06908,0.043693,0.10452]]},
+      {"frame":32,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.257177,0.062643],[-0.020421,-0.169942,0.125185]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.056985,0.062871],[0.06908,0.043496,0.106085]]},
+      {"frame":33,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.256061,0.062621],[-0.020421,-0.168486,0.124524]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.057161,0.062428],[0.06908,0.043068,0.106108]]},
+      {"frame":34,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.248715,0.061155],[-0.020421,-0.160536,0.121676]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.057676,0.060853],[0.06908,0.042361,0.104725]]},
+      {"frame":35,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.235961,0.058647],[-0.020421,-0.147017,0.117132]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.058482,0.058439],[0.06908,0.04143,0.102244]]},
+      {"frame":36,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.218859,0.055617],[-0.020421,-0.129104,0.111527]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.059518,0.055566],[0.06908,0.040335,0.099076]]},
+      {"frame":37,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.198654,0.05258],[-0.020421,-0.108145,0.105524]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.060709,0.052626],[0.06908,0.039141,0.095653]]},
+      {"frame":38,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.176707,0.049952],[-0.020421,-0.08475,0.099712]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.061975,0.049946],[0.06908,0.037917,0.092352]]},
+      {"frame":39,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.154403,0.047982],[-0.020421,-0.0611,0.09453]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.063234,0.047748],[0.06908,0.036731,0.089572]]},
+      {"frame":40,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.13304,0.046737],[-0.020421,-0.038637,0.090233]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.064412,0.046126],[0.06908,0.035676,0.08818]]},
+      {"frame":41,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.113733,0.045426],[-0.020421,-0.018485,0.0869]],"Shoe.posX_skin":68,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.065452,0.045063],[0.06908,0.034853,0.087349]]},
+      {"frame":42,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.097323,0.044693],[-0.020421,-0.001464,0.086489]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.062511,0.04446],[0.06908,0.034202,0.086963]]},
+      {"frame":43,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.084321,0.04436],[-0.020421,0.012125,0.086718]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.063162,0.044184],[0.06908,0.03373,0.086878]]},
+      {"frame":44,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.074876,0.044245],[-0.020421,0.02203,0.086981]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.06362,0.044102],[0.06908,0.033424,0.086952]]},
+      {"frame":45,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.068782,0.044217],[-0.020421,0.028386,0.087176]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.063904,0.044112],[0.06908,0.03326,0.087077]]},
+      {"frame":46,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.065512,0.044207],[-0.020421,0.031774,0.087271]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.064049,0.044148],[0.06908,0.0332,0.087188]]},
+      {"frame":47,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.064277,0.044194],[-0.020421,0.033037,0.087287]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.064097,0.044176],[0.06908,0.033199,0.087256]]},
+      {"frame":48,"skin_skirt":72,"shoe_pair":0,"Shoe.negX_skin":66,"Shoe.negX_skirt":0,"Shoe.negX_witness_bbox_m":[[-0.06857,-0.064101,0.044187],[-0.020421,0.03321,0.087278]],"Shoe.posX_skin":66,"Shoe.posX_skirt":0,"Shoe.posX_witness_bbox_m":[[0.02093,-0.064101,0.044186],[0.06908,0.03321,0.087278]]}
+    ],
+    "boots": [
+      {"frame":1,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":2,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":3,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":4,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":5,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":6,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":7,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":8,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":9,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":10,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":11,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":12,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":13,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":14,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":15,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":16,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":17,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":18,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":19,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":20,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":21,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":22,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":23,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":24,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":25,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":26,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":27,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":28,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":29,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":30,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":31,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":32,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":33,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":34,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":35,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":36,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":37,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":38,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":39,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":40,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":41,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":42,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":43,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":44,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":45,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":46,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":47,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":48,"skin_skirt":72,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0}
+    ],
+    "combined": [
+      {"frame":1,"skin_skirt":180,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":2,"skin_skirt":180,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":3,"skin_skirt":180,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":4,"skin_skirt":182,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":5,"skin_skirt":182,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":6,"skin_skirt":182,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":7,"skin_skirt":178,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":8,"skin_skirt":174,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":9,"skin_skirt":172,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":10,"skin_skirt":172,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":11,"skin_skirt":172,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":12,"skin_skirt":168,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":13,"skin_skirt":168,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":14,"skin_skirt":168,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":15,"skin_skirt":168,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":16,"skin_skirt":168,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":17,"skin_skirt":164,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":18,"skin_skirt":168,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":19,"skin_skirt":168,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":20,"skin_skirt":168,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":21,"skin_skirt":170,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":22,"skin_skirt":172,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":23,"skin_skirt":174,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":24,"skin_skirt":182,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":25,"skin_skirt":178,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":26,"skin_skirt":180,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":27,"skin_skirt":180,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":28,"skin_skirt":182,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":29,"skin_skirt":176,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":30,"skin_skirt":175,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":31,"skin_skirt":177,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":32,"skin_skirt":177,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":33,"skin_skirt":177,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":34,"skin_skirt":177,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":35,"skin_skirt":175,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":36,"skin_skirt":176,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":37,"skin_skirt":182,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":38,"skin_skirt":182,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":39,"skin_skirt":180,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":40,"skin_skirt":180,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":41,"skin_skirt":180,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":42,"skin_skirt":178,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":43,"skin_skirt":178,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":44,"skin_skirt":178,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":45,"skin_skirt":178,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":46,"skin_skirt":180,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":47,"skin_skirt":180,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0},
+      {"frame":48,"skin_skirt":180,"shoe_pair":0,"V02.Boot.L_skin":0,"V02.Boot.L_skirt":0,"V02.Boot.L_self_nonadjacent":0,"V02.Boot.R_skin":0,"V02.Boot.R_skirt":0,"V02.Boot.R_self_nonadjacent":0}
+    ]
+  }
+}

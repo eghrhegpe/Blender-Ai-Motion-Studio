@@ -77,6 +77,23 @@ class R2VroidEvidenceTest(unittest.TestCase):
         self.assertEqual(doc["post_gen_editability"]["source_vrm_edit_probe"]["verification"], ep["verification"])
         self.assertTrue(all(doc["post_gen_editability"]["source_vrm_edit_probe"]["editability_success"].values()))
 
+    def test_v02_archived_boot_evidence_keeps_skirt_limit(self):
+        # Archived evidence consistency, not another Blender runtime test.
+        report = json.loads((EVIDENCE / "v02-short-boots.json").read_text(encoding="utf-8"))
+        self.assertTrue(report["boot_surface_checks_pass"])
+        self.assertTrue(report["skirt_baseline_unchanged"])
+        self.assertTrue(report["original_shoes_restored"])
+        for name, rows in report["states"].items():
+            self.assertEqual([r["frame"] for r in rows], list(range(1, 49)))
+            if name != "original":
+                self.assertTrue(all(r["shoe_pair"] == 0 for r in rows))
+                for side in ("L", "R"):
+                    for metric in ("skin", "skirt", "self_nonadjacent"):
+                        self.assertTrue(all(r[f"V02.Boot.{side}_{metric}"] == 0 for r in rows))
+        self.assertGreater(max(r["skin_skirt"] for r in report["states"]["combined"]),
+                           max(r["skin_skirt"] for r in report["states"]["original"]))
+        self.assertLess(max(report["reopen_max_mm"].values()), .01)
+
     def test_visual_and_docs_registered(self):
         self.assertTrue(CONTACT.is_file())
         self.assertGreater(CONTACT.stat().st_size, 10000)

@@ -184,3 +184,55 @@ blender -b -t 2 --factory-startup --python-exit-code 1 \
 打开生成的 .blend，选择 Skirt > Object Data > Shape Keys > Hem +35mm；选择 Body > Custom Properties > SockTint（0 原色、1 蓝绿色）。两者初始为0，均无需脚本即可编辑。鞋为独立网格但尚未替换鞋型。原始备份和编辑副本不用同时显示；材质仅复制本次编辑的皮肤和新图像，裙鞋原材质仍共享，后续材质编辑应先复制。该遮罩是针对这一个资产的 UV 与颜色证据，不是通用袜分割器；没有移除原袜、重建裸腿肤色、改变袜长，也未验收新裙长在动态动作中的碰撞。保留 E6 独立全袜研究，不将它作为角色创作交付的前置条件。
 
 [真实测量 JSON](media/evidence/r2-vroid/v01-reversible-outfit.json)；原始 VRM、纹理及生成 .blend 不入 Git 仓库。
+
+## 11. V02：完整短靴替换与48帧原生动作验收
+
+直接打开 V01 已交付文件（SHA-256 `c4e673c9d422038284fc29f539415c3cb9f7565cd782d26e578ce52f7993a270`），Blender 4.3.2 实测。原鞋仍在排除的 Collection，可切换回原鞋；新鞋材质独立，身体、现有裙袜、骨架及原始备份保留。没有将源角色换成新的底模。
+
+设计路线：先冻住原鞋 88.39×218.25mm 的脚印；使用已存在的 foot-last 几何原语（水平截面、角向包络、环连接），在原鞋脚印和实际足/踝截面间局部过渡。内外壳、鞋底、内底、袜口边均连接成一个闭合鞋壳；每只 1,480 顶点/1,442 面、所有边恰两邻面、表面 Euler=2，鞋底和鞋帮分材质，仍为原生可编辑网格。不强行使用历史 117 步课程靴：原生重放后两组粗对齐在 +X 侧产生 530/340 对鞋面–皮肤交面，后一方案还有7对鞋底交面，记为负控，不泛化为课程鞋全部不可用。
+
+| 指标 | 左 | 右 |
+|---|---:|---:|
+| 原鞋脚印 W×L (mm) | 88.39×218.25 | 88.39×218.25 |
+| 新靴脚印 W×L (mm) | 88.91×221.69 | 88.91×218.93 |
+| 初选后局部额外余量 | 3mm | 0mm |
+| 静态腔内人体采样顶点 / 腔外 | 312 / 0 | 312 / 0 |
+| 静态水平内环最小边界余量 | 0.263mm | 0.0024mm |
+| 原生权重每点最大影响数 | 3 | 3 |
+| 动作中160条鞋底边长比范围 | 0.962–1.042 | 0.979–1.042 |
+
+右脚的静态余量非常接近零，这不是生产级安全距离。内腔采样只是固定静姿的局部截面见证；VRoid 皮肤不假定水密，不报告闭体穿入深度。
+
+原生48帧、24fps，非 IK 着地走路，仅站姿→跨步探针→回零。精确三角相交谓词复用 engine.geometry_math，Blender BVH 候选；按真实 depsgraph 三角化表面评估。三套设计状态合计144帧：
+
+| 观测最大相交对/帧 | 原鞋、原裙 | 新靴、原裙 | 新靴、长裙+35mm |
+|---|---:|---:|---:|
+| 左/右鞋–人体皮肤 | 68 / 68 | 0 / 0 | 0 / 0 |
+| 左/右鞋–裙 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 左/右新靴非邻接自交 | 未测 | 0 / 0 | 0 / 0 |
+| 双鞋互交 | 0 | 0 | 0 |
+| 人体–裙 | 72 | 72 | 182 |
+
+注意原裙本身仍有72对交面；加长使交面上升至182，因此正式研究产物默认保留原裙长（编辑键仍可用），不宣称整套清碰。新靴在两组新靴48帧动作范围内没有检测到交面或非邻接自交，且双靴实测运动最大235.08/224.31mm，人体227.34mm；不是只测试静态。真实非默认裙长0.6、袜色0.7、第11帧存档重开、乱序跳帧后4件逐点误差均0mm。原鞋恢复也经过原生坐标对照。暂不扩张通用适配器或独立几何袜。
+
+![V02 原鞋、新短靴及侧面（真实 Blender 渲染）](media/evidence/r2-vroid/v02-boot-comparison.webp)
+
+![V02 第13帧动作（真实 Blender 渲染）](media/evidence/r2-vroid/v02-motion.webp)
+
+复现（先由 §10 生成 V01 原生工程，或用已交付的确切文件）：
+
+```bash
+blender -b -t 2 --factory-startup --python-exit-code 1 \
+  -P workbench/r-experiments/probe_vroid_short_boots.py -- \
+  --source build/Character-V01.blend --out build/Character-V02.blend \
+  --report build/v02-report.json --preview-dir build/v02-preview
+
+python3 engine/native_replay.py courses/boot-sole/boot-sole.json --out build/boot-replay.py
+blender -b --factory-startup --python-exit-code 1 -P build/boot-replay.py -- --output build/boot-course
+blender -b --factory-startup --python-exit-code 1 \
+  -P workbench/r-experiments/probe_vroid_course_boot_fit.py -- \
+  --source build/Character-V01.blend --boot-sole build/boot-course/model.blend \
+  --report build/v02-course-fit.json
+```
+
+[逐帧与原生保存证据](media/evidence/r2-vroid/v02-short-boots.json) · [旧课靴负控](media/evidence/r2-vroid/v02-course-fit-negative.json)。本轮仍是原始 VRoid 技术底模，不是带移植发型的最终 R2a；鞋材质/鞋面装饰、极端动作、袜边纹理过滤及动态裙装仍有可扩展空间。原始资产与生成 .blend 不入 Git 仓库。

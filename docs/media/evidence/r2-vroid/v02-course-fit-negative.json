@@ -1,0 +1,124 @@
+{
+  "source_sha256": "c4e673c9d422038284fc29f539415c3cb9f7565cd782d26e578ce52f7993a270",
+  "course_boot_sha256": "563a83b62a1726642c59d141f7f466e51c9113f03e171154896ed198aa2dd06b",
+  "blender": "4.3.2",
+  "trials": [
+    {
+      "width_scale": 1.04,
+      "z_shift_mm": 0.0,
+      "parts": {
+        "Boot_Upper": {
+          "skin_surface_pairs": 530,
+          "bbox_min_m": [
+            0.000408,
+            -0.09209,
+            0.011469
+          ],
+          "bbox_max_m": [
+            0.093112,
+            0.133717,
+            0.212834
+          ]
+        },
+        "Boot_Sole": {
+          "skin_surface_pairs": 0,
+          "bbox_min_m": [
+            0.000485,
+            -0.08,
+            -0.009556
+          ],
+          "bbox_max_m": [
+            0.093036,
+            0.14,
+            0.016814
+          ]
+        },
+        "Boot_Heel": {
+          "skin_surface_pairs": 0,
+          "bbox_min_m": [
+            0.01764,
+            -0.08,
+            -0.008
+          ],
+          "bbox_max_m": [
+            0.07588,
+            -0.024,
+            0.012
+          ]
+        },
+        "Boot_Buckle": {
+          "skin_surface_pairs": 0,
+          "bbox_min_m": [
+            0.08212,
+            -0.053,
+            0.121023
+          ],
+          "bbox_max_m": [
+            0.08836,
+            -0.031,
+            0.148813
+          ]
+        }
+      }
+    },
+    {
+      "width_scale": 1.15,
+      "z_shift_mm": 5.0,
+      "parts": {
+        "Boot_Upper": {
+          "skin_surface_pairs": 340,
+          "bbox_min_m": [
+            -0.004336,
+            -0.09209,
+            0.016469
+          ],
+          "bbox_max_m": [
+            0.097856,
+            0.133717,
+            0.217834
+          ]
+        },
+        "Boot_Sole": {
+          "skin_surface_pairs": 7,
+          "bbox_min_m": [
+            -0.00441,
+            -0.08,
+            -0.004556
+          ],
+          "bbox_max_m": [
+            0.097931,
+            0.14,
+            0.021814
+          ]
+        },
+        "Boot_Heel": {
+          "skin_surface_pairs": 0,
+          "bbox_min_m": [
+            0.01456,
+            -0.08,
+            -0.003
+          ],
+          "bbox_max_m": [
+            0.07896,
+            -0.024,
+            0.017
+          ]
+        },
+        "Boot_Buckle": {
+          "skin_surface_pairs": 0,
+          "bbox_min_m": [
+            0.08586,
+            -0.053,
+            0.126023
+          ],
+          "bbox_max_m": [
+            0.09276,
+            -0.031,
+            0.153813
+          ]
+        }
+      }
+    }
+  ],
+  "scope": "positive-X side only; two coarse affine/pitch alignment trials, not proof all course-derived fits fail"
+}
