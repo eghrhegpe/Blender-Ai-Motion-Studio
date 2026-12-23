@@ -1,0 +1,716 @@
+{
+  "schema": 1,
+  "python": {
+    "python_files": 613,
+    "parse_failures": [],
+    "areas": {
+      "tests": {
+        "files": 224,
+        "lines": 34514
+      },
+      "scripts": {
+        "files": 69,
+        "lines": 23814
+      },
+      "courses": {
+        "files": 120,
+        "lines": 20301
+      },
+      "engine": {
+        "files": 68,
+        "lines": 19085
+      },
+      "tools": {
+        "files": 46,
+        "lines": 12980
+      },
+      "workbench": {
+        "files": 72,
+        "lines": 12485
+      },
+      "releases": {
+        "files": 3,
+        "lines": 3062
+      },
+      "perf": {
+        "files": 7,
+        "lines": 2205
+      },
+      "root": {
+        "files": 2,
+        "lines": 1543
+      },
+      "docs": {
+        "files": 2,
+        "lines": 262
+      }
+    },
+    "external": {
+      "numpy": {
+        "module": "numpy",
+        "files": 189,
+        "areas": {
+          "courses": 42,
+          "engine": 23,
+          "perf": 4,
+          "scripts": 21,
+          "tests": 46,
+          "tools": 9,
+          "workbench": 44
+        },
+        "blender_bundled": false
+      },
+      "bpy": {
+        "module": "bpy",
+        "files": 97,
+        "areas": {
+          "courses": 56,
+          "engine": 3,
+          "releases": 3,
+          "scripts": 2,
+          "tests": 1,
+          "tools": 3,
+          "workbench": 29
+        },
+        "blender_bundled": true
+      },
+      "mathutils": {
+        "module": "mathutils",
+        "files": 67,
+        "areas": {
+          "courses": 37,
+          "engine": 3,
+          "scripts": 2,
+          "tests": 1,
+          "tools": 2,
+          "workbench": 22
+        },
+        "blender_bundled": true
+      },
+      "PIL": {
+        "module": "PIL",
+        "files": 44,
+        "areas": {
+          "courses": 5,
+          "docs": 1,
+          "engine": 8,
+          "perf": 3,
+          "tests": 11,
+          "tools": 12,
+          "workbench": 4
+        },
+        "blender_bundled": false
+      },
+      "bmesh": {
+        "module": "bmesh",
+        "files": 34,
+        "areas": {
+          "courses": 12,
+          "engine": 3,
+          "scripts": 1,
+          "tests": 1,
+          "tools": 2,
+          "workbench": 15
+        },
+        "blender_bundled": true
+      },
+      "playwright": {
+        "module": "playwright",
+        "files": 24,
+        "areas": {
+          "courses": 2,
+          "perf": 1,
+          "tests": 8,
+          "tools": 13
+        },
+        "blender_bundled": false
+      },
+      "torch": {
+        "module": "torch",
+        "files": 24,
+        "areas": {
+          "tests": 1,
+          "tools": 3,
+          "workbench": 20
+        },
+        "blender_bundled": false
+      },
+      "anny": {
+        "module": "anny",
+        "files": 19,
+        "areas": {
+          "tools": 1,
+          "workbench": 18
+        },
+        "blender_bundled": false
+      },
+      "trimesh": {
+        "module": "trimesh",
+        "files": 12,
+        "areas": {
+          "tests": 1,
+          "tools": 4,
+          "workbench": 7
+        },
+        "blender_bundled": false
+      },
+      "scipy": {
+        "module": "scipy",
+        "files": 11,
+        "areas": {
+          "tools": 2,
+          "workbench": 9
+        },
+        "blender_bundled": false
+      },
+      "matplotlib": {
+        "module": "matplotlib",
+        "files": 7,
+        "areas": {
+          "courses": 1,
+          "scripts": 2,
+          "tools": 1,
+          "workbench": 3
+        },
+        "blender_bundled": false
+      },
+      "mpl_toolkits": {
+        "module": "mpl_toolkits",
+        "files": 3,
+        "areas": {
+          "courses": 1,
+          "scripts": 2
+        },
+        "blender_bundled": false
+      },
+      "brotli": {
+        "module": "brotli",
+        "files": 2,
+        "areas": {
+          "tools": 2
+        },
+        "blender_bundled": false
+      },
+      "skimage": {
+        "module": "skimage",
+        "files": 2,
+        "areas": {
+          "tools": 2
+        },
+        "blender_bundled": false
+      },
+      "cv2": {
+        "module": "cv2",
+        "files": 1,
+        "areas": {
+          "tools": 1
+        },
+        "blender_bundled": false
+      },
+      "moderngl": {
+        "module": "moderngl",
+        "files": 1,
+        "areas": {
+          "engine": 1
+        },
+        "blender_bundled": false
+      },
+      "pymeshlab": {
+        "module": "pymeshlab",
+        "files": 1,
+        "areas": {
+          "tools": 1
+        },
+        "blender_bundled": false
+      }
+    },
+    "geometry_math_importers": [
+      "courses/skirt/variants/fit_pose_probe.py",
+      "courses/skirt/variants/probe_real_body_oracle.py",
+      "courses/skirt/variants/real_body_clearance.py",
+      "courses/sock-loop/tools/anny_skin_collision_probe.py",
+      "engine/assembly_contract.py",
+      "engine/geometry_intent.py",
+      "engine/vessel_geometry.py",
+      "engine/zero_rule_geometry_evidence.py",
+      "engine/zero_rule_internal_structure.py",
+      "engine/zero_rule_l1.py",
+      "engine/zero_rule_l2.py",
+      "engine/zero_rule_mesh_expressions.py",
+      "engine/zero_rule_solid.py",
+      "scripts/geo_generalization_bench.py",
+      "scripts/zero_rule_blind_stress.py",
+      "scripts/zero_rule_identity_stress.py",
+      "scripts/zero_rule_stress.py",
+      "scripts/zero_rule_structure_fix_stress.py",
+      "tests/synthetic_vessels.py",
+      "tests/test_cup_attachment.py",
+      "tests/test_geometry_math.py",
+      "tests/test_lamp_assembly.py",
+      "tests/test_vessel_stress_generalization.py",
+      "tests/test_zero_rule_round5.py",
+      "tools/body_metrics.py",
+      "tools/geometry_judge_bench.py",
+      "workbench/body-gt/foot_last/foot_last_pipeline.py",
+      "workbench/body-gt/probe_character01_assembly.py",
+      "workbench/body-gt/probe_character_upper_staging.py",
+      "workbench/wearable-set/assemble_walk.py"
+    ],
+    "local_module_names": 631
+  },
+  "external_dependencies": [
+    {
+      "module": "numpy",
+      "files": 189,
+      "areas": {
+        "courses": 42,
+        "engine": 23,
+        "perf": 4,
+        "scripts": 21,
+        "tests": 46,
+        "tools": 9,
+        "workbench": 44
+      },
+      "blender_bundled": false,
+      "distribution": "numpy",
+      "declared_groups": [
+        "runtime"
+      ],
+      "included_by": [],
+      "installed_version": "2.5.4"
+    },
+    {
+      "module": "bpy",
+      "files": 97,
+      "areas": {
+        "courses": 56,
+        "engine": 3,
+        "releases": 3,
+        "scripts": 2,
+        "tests": 1,
+        "tools": 3,
+        "workbench": 29
+      },
+      "blender_bundled": true,
+      "distribution": "bpy",
+      "declared_groups": [],
+      "included_by": [],
+      "installed_version": null
+    },
+    {
+      "module": "mathutils",
+      "files": 67,
+      "areas": {
+        "courses": 37,
+        "engine": 3,
+        "scripts": 2,
+        "tests": 1,
+        "tools": 2,
+        "workbench": 22
+      },
+      "blender_bundled": true,
+      "distribution": "mathutils",
+      "declared_groups": [],
+      "included_by": [],
+      "installed_version": null
+    },
+    {
+      "module": "PIL",
+      "files": 44,
+      "areas": {
+        "courses": 5,
+        "docs": 1,
+        "engine": 8,
+        "perf": 3,
+        "tests": 11,
+        "tools": 12,
+        "workbench": 4
+      },
+      "blender_bundled": false,
+      "distribution": "Pillow",
+      "declared_groups": [
+        "runtime"
+      ],
+      "included_by": [],
+      "installed_version": "13.0.0"
+    },
+    {
+      "module": "bmesh",
+      "files": 34,
+      "areas": {
+        "courses": 12,
+        "engine": 3,
+        "scripts": 1,
+        "tests": 1,
+        "tools": 2,
+        "workbench": 15
+      },
+      "blender_bundled": true,
+      "distribution": "bmesh",
+      "declared_groups": [],
+      "included_by": [],
+      "installed_version": null
+    },
+    {
+      "module": "playwright",
+      "files": 24,
+      "areas": {
+        "courses": 2,
+        "perf": 1,
+        "tests": 8,
+        "tools": 13
+      },
+      "blender_bundled": false,
+      "distribution": "playwright",
+      "declared_groups": [
+        "dev"
+      ],
+      "included_by": [],
+      "installed_version": "1.66.0"
+    },
+    {
+      "module": "torch",
+      "files": 24,
+      "areas": {
+        "tests": 1,
+        "tools": 3,
+        "workbench": 20
+      },
+      "blender_bundled": false,
+      "distribution": "torch",
+      "declared_groups": [],
+      "included_by": [],
+      "installed_version": "2.16.0+cpu"
+    },
+    {
+      "module": "anny",
+      "files": 19,
+      "areas": {
+        "tools": 1,
+        "workbench": 18
+      },
+      "blender_bundled": false,
+      "distribution": "anny",
+      "declared_groups": [],
+      "included_by": [],
+      "installed_version": "0.6.2"
+    },
+    {
+      "module": "trimesh",
+      "files": 12,
+      "areas": {
+        "tests": 1,
+        "tools": 4,
+        "workbench": 7
+      },
+      "blender_bundled": false,
+      "distribution": "trimesh",
+      "declared_groups": [
+        "body-sdf"
+      ],
+      "included_by": [],
+      "installed_version": "5.2.2"
+    },
+    {
+      "module": "scipy",
+      "files": 11,
+      "areas": {
+        "tools": 2,
+        "workbench": 9
+      },
+      "blender_bundled": false,
+      "distribution": "scipy",
+      "declared_groups": [
+        "body-sdf"
+      ],
+      "included_by": [],
+      "installed_version": "1.17.1"
+    },
+    {
+      "module": "matplotlib",
+      "files": 7,
+      "areas": {
+        "courses": 1,
+        "scripts": 2,
+        "tools": 1,
+        "workbench": 3
+      },
+      "blender_bundled": false,
+      "distribution": "matplotlib",
+      "declared_groups": [],
+      "included_by": [],
+      "installed_version": "3.11.0"
+    },
+    {
+      "module": "mpl_toolkits",
+      "files": 3,
+      "areas": {
+        "courses": 1,
+        "scripts": 2
+      },
+      "blender_bundled": false,
+      "distribution": "matplotlib",
+      "declared_groups": [],
+      "included_by": [],
+      "installed_version": "3.11.0"
+    },
+    {
+      "module": "brotli",
+      "files": 2,
+      "areas": {
+        "tools": 2
+      },
+      "blender_bundled": false,
+      "distribution": "Brotli",
+      "declared_groups": [],
+      "included_by": [],
+      "installed_version": "1.2.1"
+    },
+    {
+      "module": "skimage",
+      "files": 2,
+      "areas": {
+        "tools": 2
+      },
+      "blender_bundled": false,
+      "distribution": "scikit-image",
+      "declared_groups": [
+        "body-sdf"
+      ],
+      "included_by": [],
+      "installed_version": "0.26.0"
+    },
+    {
+      "module": "cv2",
+      "files": 1,
+      "areas": {
+        "tools": 1
+      },
+      "blender_bundled": false,
+      "distribution": "opencv-python-headless",
+      "declared_groups": [],
+      "included_by": [],
+      "installed_version": "4.11.0.86"
+    },
+    {
+      "module": "moderngl",
+      "files": 1,
+      "areas": {
+        "engine": 1
+      },
+      "blender_bundled": false,
+      "distribution": "moderngl",
+      "declared_groups": [
+        "runtime"
+      ],
+      "included_by": [],
+      "installed_version": "5.13.0"
+    },
+    {
+      "module": "pymeshlab",
+      "files": 1,
+      "areas": {
+        "tools": 1
+      },
+      "blender_bundled": false,
+      "distribution": "pymeshlab",
+      "declared_groups": [],
+      "included_by": [],
+      "installed_version": "2025.7.post1"
+    }
+  ],
+  "javascript": {
+    "files": [
+      {
+        "path": "engine/assist.js",
+        "lines": 106,
+        "bytes": 4290
+      },
+      {
+        "path": "engine/camera.js",
+        "lines": 17,
+        "bytes": 780
+      },
+      {
+        "path": "engine/hydrate.js",
+        "lines": 72,
+        "bytes": 3660
+      },
+      {
+        "path": "engine/keyhud.js",
+        "lines": 91,
+        "bytes": 4747
+      },
+      {
+        "path": "engine/lab.js",
+        "lines": 269,
+        "bytes": 15787
+      },
+      {
+        "path": "engine/matlab.js",
+        "lines": 245,
+        "bytes": 11836
+      },
+      {
+        "path": "engine/moves.js",
+        "lines": 57,
+        "bytes": 2081
+      },
+      {
+        "path": "engine/playback.js",
+        "lines": 536,
+        "bytes": 24439
+      },
+      {
+        "path": "engine/practice.js",
+        "lines": 767,
+        "bytes": 35915
+      },
+      {
+        "path": "engine/viewer.js",
+        "lines": 705,
+        "bytes": 30303
+      }
+    ],
+    "total_lines": 2865,
+    "total_bytes": 133838,
+    "package_json": false,
+    "node_modules": false,
+    "third_party_specifiers": [],
+    "urls": []
+  },
+  "watched": {
+    "geometry_kernel": [
+      {
+        "path": "engine/geometry_math.py",
+        "exists": true,
+        "lines": 696,
+        "bytes": 24393
+      }
+    ],
+    "browser_viewer": [
+      {
+        "path": "engine/viewer.js",
+        "exists": true,
+        "lines": 705,
+        "bytes": 30303,
+        "gl_calls": [
+          "attachShader",
+          "bindBuffer",
+          "blendFunc",
+          "blendFuncSeparate",
+          "bufferData",
+          "clear",
+          "colorMask",
+          "compileShader",
+          "createBuffer",
+          "createProgram",
+          "createShader",
+          "deleteBuffer",
+          "deleteProgram",
+          "depthFunc",
+          "depthMask",
+          "disable",
+          "drawArrays",
+          "drawElements",
+          "enable",
+          "enableVertexAttribArray",
+          "getProgramInfoLog",
+          "getProgramParameter",
+          "getShaderInfoLog",
+          "getShaderParameter",
+          "getUniformLocation",
+          "isContextLost",
+          "linkProgram",
+          "polygonOffset",
+          "shaderSource",
+          "uniform1f",
+          "uniform1i",
+          "uniform2f",
+          "uniform2fv",
+          "uniform3f",
+          "uniform3fv",
+          "useProgram",
+          "vertexAttribPointer",
+          "viewport"
+        ],
+        "gl_call_count": 93
+      },
+      {
+        "path": "engine/playback.js",
+        "exists": true,
+        "lines": 536,
+        "bytes": 24439,
+        "gl_calls": [],
+        "gl_call_count": 0
+      },
+      {
+        "path": "engine/practice.js",
+        "exists": true,
+        "lines": 767,
+        "bytes": 35915,
+        "gl_calls": [],
+        "gl_call_count": 0
+      }
+    ],
+    "native_replay": [
+      {
+        "path": "engine/native_replay.py",
+        "exists": true,
+        "lines": 101,
+        "bytes": 4340
+      },
+      {
+        "path": "engine/export.py",
+        "exists": true,
+        "lines": 237,
+        "bytes": 13295
+      }
+    ],
+    "test_scheduler": [
+      {
+        "path": "run_tests.py",
+        "exists": true,
+        "lines": 850,
+        "bytes": 42780
+      }
+    ],
+    "body_direct_controls": [
+      {
+        "path": "workbench/body-gt/e4_direct_controls.py",
+        "exists": true,
+        "lines": 263,
+        "bytes": 13631
+      },
+      {
+        "path": "tools/body_sdf/sdf.py",
+        "exists": true,
+        "lines": 141,
+        "bytes": 5585
+      }
+    ]
+  },
+  "declared_groups": {
+    "moderngl": [
+      "runtime"
+    ],
+    "numpy": [
+      "runtime"
+    ],
+    "pillow": [
+      "runtime"
+    ],
+    "playwright": [
+      "dev"
+    ],
+    "scikit-image": [
+      "body-sdf"
+    ],
+    "scipy": [
+      "body-sdf"
+    ],
+    "trimesh": [
+      "body-sdf"
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "seed": 20261223,
+  "pairs": 80,
+  "oracles": {
+    "point_triangle": "trimesh.triangles.closest_point",
+    "triangle_distance": "trimesh closest_point + scipy bounded Brent over 6 edges; segments for degenerates",
+    "transverse_intersection": "pymeshlab compute_selection_by_self_intersections_per_face"
+  },
+  "point_triangle": {
+    "random_queries": 200,
+    "max_distance_error": 0.0,
+    "mismatches_over_1e-9": []
+  },
+  "crafted": [
+    {
+      "name": "cross_edge_face",
+      "gm_distance": 0.0,
+      "gm_kind": "intersect",
+      "gm_intersects": true,
+      "oracle_distance": 0.0,
+      "oracle_intersects": true,
+      "distance_error": 0.0,
+      "clean_transverse": true,
+      "meshlab_self_intersection": true
+    },
+    {
+      "name": "coplanar_overlap",
+      "gm_distance": 0.0,
+      "gm_kind": "coplanar_overlap",
+      "gm_intersects": true,
+      "oracle_distance": 0.0,
+      "oracle_intersects": true,
+      "distance_error": 0.0,
+      "clean_transverse": false,
+      "meshlab_self_intersection": false
+    },
+    {
+      "name": "coplanar_disjoint",
+      "gm_distance": 2.1213203435596424,
+      "gm_kind": "vertex_face",
+      "gm_intersects": false,
+      "oracle_distance": 2.1213203435596424,
+      "oracle_intersects": false,
+      "distance_error": 0.0,
+      "clean_transverse": false,
+      "meshlab_self_intersection": false
+    },
+    {
+      "name": "vertex_touch_nonplanar",
+      "gm_distance": 0.0,
+      "gm_kind": "intersect",
+      "gm_intersects": true,
+      "oracle_distance": 0.0,
+      "oracle_intersects": true,
+      "distance_error": 0.0,
+      "clean_transverse": false,
+      "meshlab_self_intersection": false
+    },
+    {
+      "name": "parallel_gap",
+      "gm_distance": 0.5,
+      "gm_kind": "vertex_face",
+      "gm_intersects": false,
+      "oracle_distance": 0.5,
+      "oracle_intersects": false,
+      "distance_error": 0.0,
+      "clean_transverse": false,
+      "meshlab_self_intersection": false
+    },
+    {
+      "name": "disjoint_corner",
+      "gm_distance": 1.0,
+      "gm_kind": "vertex_face",
+      "gm_intersects": false,
+      "oracle_distance": 1.0,
+      "oracle_intersects": false,
+      "distance_error": 0.0,
+      "clean_transverse": false,
+      "meshlab_self_intersection": false
+    },
+    {
+      "name": "near_miss_1e-5",
+      "gm_distance": 1e-05,
+      "gm_kind": "vertex_face",
+      "gm_intersects": false,
+      "oracle_distance": 1e-05,
+      "oracle_intersects": false,
+      "distance_error": 0.0,
+      "clean_transverse": false,
+      "meshlab_self_intersection": false
+    },
+    {
+      "name": "degenerate_point_on_face",
+      "gm_distance": 0.0,
+      "gm_kind": "degenerate",
+      "gm_intersects": true,
+      "oracle_distance": 0.0,
+      "oracle_intersects": true,
+      "distance_error": 0.0,
+      "clean_transverse": false,
+      "meshlab_self_intersection": false
+    },
+    {
+      "name": "degenerate_segment_cross_face",
+      "gm_distance": 0.0,
+      "gm_kind": "degenerate",
+      "gm_intersects": true,
+      "oracle_distance": 0.0,
+      "oracle_intersects": true,
+      "distance_error": 0.0,
+      "clean_transverse": false,
+      "meshlab_self_intersection": false
+    }
+  ],
+  "random_pairs": {
+    "count": 80,
+    "max_distance_error": 2.220446049250313e-16,
+    "distance_mismatches": [],
+    "boolean_mismatches": [],
+    "gm_seconds": 0.006913223000765356,
+    "oracle_seconds": 1.0411842839989731,
+    "gm_us_per_pair": 86.41528750956695,
+    "oracle_ms_per_pair": 13.014803549987164,
+    "speedup_gm_vs_oracle": 150.60765201465432,
+    "intersect_count": 8,
+    "meshlab": {
+      "judge_positive": 8,
+      "agreement": 80,
+      "meshlab_positive_gm_negative": 0,
+      "meshlab_negative_gm_positive": 0,
+      "gm_positive_meshlab_negative_examples": []
+    }
+  },
+  "bvh_patch": {
+    "triangles_a": 8,
+    "triangles_b": 8,
+    "pair_queries": 64,
+    "bvh_distance": 1.6004061984383842,
+    "oracle_min_distance": 1.6004061984383842,
+    "distance_error": 0.0,
+    "candidates": 32,
+    "pruned_nodes": 2,
+    "bvh_seconds": 0.0014629540000896668
+  }
+}

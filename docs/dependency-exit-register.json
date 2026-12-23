@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "reviewed": "2026-12-23",
+  "rule": "每个重要自研模块必须回答四问：成熟生态是否已解决、自研不可替代能力、独立正确性裁判、未来替换/退出成本；并给出复核触发条件。",
+  "modules": [
+    {
+      "id": "geometry_kernel",
+      "layer": "engine/tooling",
+      "paths": ["engine/geometry_math.py"],
+      "external_alternatives": ["Trimesh closest_point + SciPy minimize_scalar", "PyMeshLab self-intersection filter", "CGAL/libigl exact kernels"],
+      "external_solved": "Trimesh/PyMeshLab 可覆盖部分点-三角形/网格自相交查询，但没有低层两两三角精确距离的即用接口；MeshLab 自相交过滤器漏报共面重叠、顶点接触和退化三角形。",
+      "unique_value": "纯 Python、零第三方运行时依赖，同一份源码可冻进 Blender 原生回放；含退化/共面契约；单对距离 86.4us，比独立数值裁判快约 150 倍。",
+      "independent_judge": "tools/geometry_judge_bench.py：Trimesh 点-三角 + SciPy 边优化独立距离 oracle；80 对随机 + 9 个边界样例误差 <=2.22e-16，MeshLab 随机 80/80 一致但 crafted 漏报 4 类非横穿接触。",
+      "exit_cost": "高：替换会引入 Trimesh/SciPy/PyMeshLab 重依赖并丧失纯 Python/速度优势；保留内核，只把外部库留在审计裁判层。",
+      "decision": "keep_and_audit",
+      "revisit_triggers": ["需要布尔运算/鲁棒谓词/大面积网格修复时评估 CGAL/libigl", "新增接触判定在数万对以上成为瓶颈时评估向量化/Trimesh 后端的真实基准", "连续两次审计出现 gm 与 oracle 不一致"],
+      "evidence": ["docs/media/evidence/dependency-audit/geometry-judge.json"]
+    },
+    {
+      "id": "browser_viewer",
+      "layer": "browser_runtime",
+      "paths": ["engine/viewer.js", "engine/playback.js", "engine/practice.js"],
+      "external_alternatives": ["Three.js 0.188.0", "three-mesh-bvh（拾取/空间查询，MIT）"],
+      "external_solved": "Three.js 负责 WebGL 上下文/着色器/缓冲区/相机/数学库；但 R8 的分块原子提交、超时、A/B/C 策略、等待层和练习判分不是渲染库职责，仍须自研或改造。",
+      "unique_value": "R8 确定性播放契约与课程练习工作台紧耦合：视频帧、几何块、选区、镜头、提示同帧提交；零 npm/CDN 静态站点。",
+      "independent_judge": "R8 13 场景 Chromium 故障注入门禁 + 同帧 canvas 像素比较（既有证据）；新探针 tools/three_viewer_probe.py 实测 Three.js 包 2,125 KB raw / 420.5 KB gzip，当前全部 engine JS 130.7 KB raw / 47.3 KB gzip；真实 Chromium 加载 173.8ms、首帧 33.8ms、180 三角 1 draw call。",
+      "exit_cost": "中高：替换渲染层需 npm/打包链并增加约 8.9 倍 JS gzip 载荷；只替换 viewer.js 705 行不会消除 playback.js 536 行 R8 状态机，且必须重跑 13 场景门禁。",
+      "decision": "keep_r8_baseline_probe_only",
+      "revisit_triggers": ["需要 PBR/glTF/拾取/阴影/高级相机交互且自研成本超过 Three.js 增量载荷时", "viewer.js 超过 1,000 行或 WebGL 手写调用持续增长", "移动端首屏预算提升到可容纳 ~420KB gzip 时"],
+      "evidence": ["docs/media/evidence/dependency-audit/three-probe.json", "docs/R8-PLAYER-RELIABILITY.md"]
+    },
+    {
+      "id": "native_replay",
+      "layer": "engine/runtime",
+      "paths": ["engine/native_replay.py", "engine/export.py"],
+      "external_alternatives": ["Blender bpy/bmesh/mathutils evaluated depsgraph（已采用）"],
+      "external_solved": "是：Blender 原生执行与求值网格；本仓库只保留步骤录制/冻结源码打包，没有第二套建模内核。",
+      "unique_value": "把同一份冻结执行源码与课程 JSON 打进 Blender 后台进程，保证成品与原生回放同源。",
+      "independent_judge": "tests/test_native_replay.py / test_native_signature.py / test_native_calibration.py（既有）；export.py 调用 evaluated_depsgraph_get + to_mesh + calc_loop_triangles。",
+      "exit_cost": "低；禁止再实现第二套建模语义。",
+      "decision": "keep_as_is",
+      "revisit_triggers": ["Blender 版本升级导致原生输出变化", "需要引入新的修改器/几何节点求值语义时先加原生回放负控"],
+      "evidence": ["docs/ARCHITECTURE.md"]
+    },
+    {
+      "id": "test_scheduler",
+      "layer": "tooling",
+      "paths": ["run_tests.py", "tests/runner/registry.py"],
+      "external_alternatives": ["pytest 9.2.0", "pytest-xdist", "Bazel"],
+      "external_solved": "pytest 可直接收集并运行现有 unittest 风格测试（实测 16 项 1.29s，30 subtests 通过）；但 suite 分层指令、变更域映射、证据 JSON 与 Blender/浏览器可选层是仓库特有能力，裸 pytest 不提供。",
+      "unique_value": "无需中央测试清单，`--changed` 变更域到 suite 规划 3.9s；分 tier（gate/audit/opt-in）与证据输入稳定性字段；fail-closed 未知声明。",
+      "independent_judge": "pytest 兼容探针：tests/test_geometry_math.py + tests/test_lesson_chunks.py 16 passed；完整 `pytest --collect-only tests` 90s 内未完成。",
+      "exit_cost": "中：pytest 作为执行器可替换，但需把 tests/runner 的域映射/证据/分层迁成 pytest 插件；当前自研 1015 行（run_tests 850 + runner 6 文件 165）有明确收益，不做纯迁移。",
+      "decision": "keep_hybrid",
+      "revisit_triggers": ["自研调度/证据代码超过 1,500 行或域规则频繁误报", "测试规模使串行 --fast 门禁超过 6 分钟时评估 pytest-xdist 兼容层", "pytest 插件生态提供开箱即用的变更域+证据契约"],
+      "evidence": ["tests/runner/registry.py"]
+    },
+    {
+      "id": "body_direct_controls",
+      "layer": "workbench_experiment",
+      "paths": ["workbench/body-gt/e4_direct_controls.py", "tools/body_sdf/sdf.py"],
+      "external_alternatives": ["MPFB2 2.0.18 MakeTarget/MakeClothes（GPLv3 代码 / CC0 核心素材）", "Anny 0.6.2 参数化素体（已采用）", "VRoid/UMA/MetaHuman（仅交互/许可参考）"],
+      "external_solved": "部分：MPFB2 有成熟 target（形态键 delta）、三点重心服装映射、MakeWeight 与改体型自动重拟合；但没有本项目直接语义场（腿长/小腿围/肩宽）的保拓扑契约与量体泄漏矩阵。",
+      "unique_value": "在固定 13,718 顶点 Anny 素体上直接定义保拓扑语义形变场，并举证量体泄漏/骨架重定位/LBS；不与 Anny phenotype 盲拟合绑定。",
+      "independent_judge": "现有 E4 量体泄漏矩阵与 Blender/NumPy LBS 对照；尚未执行 MPFB2 target 独立对照（docs/BODY-CHARACTER-EDIT-EXPERIMENT.md 已列计划但未实跑）。",
+      "exit_cost": "中：MPFB2 代码 GPLv3 不能直接捆绑；核心素材 CC0 可作独立外部对照；若只需通用捏人/换装则优先复用 MPFB2，自研仅保留课程语义与验收契约。",
+      "decision": "prototype_external_target_oracle",
+      "revisit_triggers": ["二次元角色课程需要脸/发/服装库而非仅身体语义时，优先评估 MPFB2 素材与 MakeTarget 数据", "E4 控制量继续扩展导致窗口重叠/泄漏高于阈值时，用 MPFB2 target delta 做独立语义裁判", "自研 SDF/形态求解器维护成本超过外部适配器时"],
+      "evidence": ["docs/BODY-CHARACTER-EDIT-EXPERIMENT.md", "docs/BODY-GT-E4-DIRECT-CONTROLS.md"]
+    }
+  ]
+}

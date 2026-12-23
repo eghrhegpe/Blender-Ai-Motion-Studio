@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "three_dir": "/tmp/three_probe/package",
+  "package": [
+    {
+      "file": "three.module.js",
+      "raw_bytes": 675006,
+      "gzip_bytes": 134007
+    },
+    {
+      "file": "three.core.js",
+      "raw_bytes": 1500994,
+      "gzip_bytes": 296625
+    }
+  ],
+  "current_engine_js": {
+    "files": 10,
+    "raw_bytes": 133838,
+    "gzip_bytes": 48457
+  },
+  "probe": {
+    "loadMs": 173.80000000004657,
+    "renderMs": 33.800000000046566,
+    "totalMs": 269.5,
+    "calls": 1,
+    "triangles": 180,
+    "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "resources": [
+      [
+        "three.module.js",
+        675006
+      ],
+      [
+        "three.core.js",
+        1500994
+      ],
+      [
+        "favicon.ico",
+        335
+      ]
+    ]
+  },
+  "page_errors": []
+}
