@@ -30,7 +30,7 @@ def _median_rotation_radial(i):
 
 def guide_center(i,rows):
  pivot=_cursor_pivots[i]
- if pivot is not None and S[i]['op'] in ('R','S'):return pivot
+ if pivot is not None and S[i]['op'] in ('G','R','S'):return pivot
  if S[i]['op']=='R' and not S[i]['in_edit']:return np.array(snaps[i][-1][1])
  return (rows[-1][:,:3].min(0)+rows[-1][:,:3].max(0))/2
 
