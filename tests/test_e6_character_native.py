@@ -1,4 +1,4 @@
-# test-suite: blender order=28
+# test-suite: blender order=26
 """Real Blender synthetic test: LBS body, DQS garments, editable save/reopen.
 
 No Anny dependency or rendering; this tests native mode semantics, not clearance.
