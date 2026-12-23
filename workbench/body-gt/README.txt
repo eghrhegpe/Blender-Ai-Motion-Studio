@@ -79,3 +79,4 @@ E1 交叉靶 + E3 拓扑迁移（2026-12-23，分支 feat/body-gt-e3；结论见
   注意：Anny 默认坐标 +X 侧的骨骼链名是 *.L（上/下/脚 .L）；BODY-SDF 里按 x>0.01 叫「右腿」是按视图叫法，指同一块网格。
   E3 关键发现：6 参数 phenotype 只能到 IoU .90/.85、SDF 残差 4.74 mm；拓扑迁移到 IoU .979/.968、残差 0.815 mm（93% ≤2mm）、
               同拓扑同顶点顺序、40° 屈膝 0 翻转；足部 32 个翻转来自 SDF 椭球脚没有脚趾，轴段 0 翻转。
+  e4_sock_experiment.py      A/B/C/D 袜片适配实验：小腿表面 offset patch 袜（3 mm），同侧右髋30/膝40/踝20 LBS，trimesh signed_distance 穿入统计

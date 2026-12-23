@@ -17,7 +17,91 @@
     "max_abs_component_m": 0.054899,
     "max_vertex_dist_mm": 55.518,
     "mean_vertex_dist_mm": 47.319,
-    "moved_gt_1mm_vertices": 13718
+    "moved_gt_1mm_vertices": 13718,
+    "best_fit_rigid_residual_mm": {
+      "mean": 4.561,
+      "max": 11.45,
+      "p99": 10.546,
+      "vertices_gt_1mm": 13621
+    },
+    "best_fit_rigid_R": [
+      [
+        1.0,
+        1e-05,
+        7e-05
+      ],
+      [
+        -1e-05,
+        0.99999,
+        0.00439
+      ],
+      [
+        -7e-05,
+        -0.00439,
+        0.99999
+      ]
+    ],
+    "best_fit_rigid_t": [
+      4e-05,
+      0.00744,
+      -0.04693
+    ],
+    "posed_bone_landmarks_from_bone_poses": {
+      "upperleg02.R": {
+        "rest_z": -0.0542,
+        "identity_pose_z": -0.1,
+        "identity_pose_xyz": [
+          -0.1008,
+          -0.0225,
+          -0.1
+        ]
+      },
+      "lowerleg01.R": {
+        "rest_z": -0.3501,
+        "identity_pose_z": -0.3962,
+        "identity_pose_xyz": [
+          -0.1332,
+          -0.0275,
+          -0.3962
+        ]
+      },
+      "foot.R": {
+        "rest_z": -0.7486,
+        "identity_pose_z": -0.7958,
+        "identity_pose_xyz": [
+          -0.1704,
+          0.0005,
+          -0.7958
+        ]
+      },
+      "toe1-1.R": {
+        "rest_z": -0.7912,
+        "identity_pose_z": -0.8383,
+        "identity_pose_xyz": [
+          -0.1436,
+          -0.1361,
+          -0.8383
+        ]
+      },
+      "head": {
+        "rest_z": 0.6567,
+        "identity_pose_z": 0.6093,
+        "identity_pose_xyz": [
+          0.0001,
+          -0.0298,
+          0.6093
+        ]
+      },
+      "shoulder01.R": {
+        "rest_z": 0.5106,
+        "identity_pose_z": 0.4653,
+        "identity_pose_xyz": [
+          -0.1013,
+          -0.02,
+          0.4653
+        ]
+      }
+    }
   },
   "e1_target_offsets_from_0p5": {
     "T1_height": {

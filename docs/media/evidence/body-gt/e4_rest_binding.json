@@ -16,56 +16,33 @@
         "after": 1.6644
       }
     },
-    "moved_bones": {
-      "count": 34,
-      "total": 104,
-      "names": [
-        "lowerleg01.L",
-        "lowerleg02.L",
-        "foot.L",
-        "toe1-1.L",
-        "toe1-2.L",
-        "toe2-1.L",
-        "toe2-2.L",
-        "toe2-3.L",
-        "toe3-1.L",
-        "toe3-2.L",
-        "toe3-3.L",
-        "toe4-1.L",
-        "toe4-2.L",
-        "toe4-3.L",
-        "toe5-1.L",
-        "toe5-2.L",
-        "toe5-3.L",
-        "lowerleg01.R",
-        "lowerleg02.R",
-        "foot.R",
-        "toe1-1.R",
-        "toe1-2.R",
-        "toe2-1.R",
-        "toe2-2.R",
-        "toe2-3.R",
-        "toe3-1.R",
-        "toe3-2.R",
-        "toe3-3.R",
-        "toe4-1.R",
-        "toe4-2.R",
-        "toe4-3.R",
-        "toe5-1.R",
-        "toe5-2.R",
-        "toe5-3.R"
-      ]
+    "leg_hierarchy": {
+      "leg_bones": 38,
+      "moved_bones": 34,
+      "total_bones": 104,
+      "unmoved_leg_bones": [
+        "upperleg01.L",
+        "upperleg02.L",
+        "upperleg01.R",
+        "upperleg02.R"
+      ],
+      "boundary_edges_to_static_parent": [
+        {
+          "bone": "lowerleg01.L",
+          "parent": "upperleg02.L"
+        },
+        {
+          "bone": "lowerleg01.R",
+          "parent": "upperleg02.R"
+        }
+      ],
+      "assertions_passed": true
     },
-    "boundary_edges_to_static_parent": [
-      {
-        "bone": "lowerleg01.L",
-        "parent": "upperleg02.L"
-      },
-      {
-        "bone": "lowerleg01.R",
-        "parent": "upperleg02.R"
-      }
-    ],
+    "bone_axis_angle_change_deg": {
+      "max": 1.165,
+      "bone": "foot.R",
+      "note": "旋转部分保持原样；非均匀 Z 拉伸下倾斜骨段的理想朝向会变，此处仅量化偏差"
+    },
     "rest_lbs_identity_max_mm": 3.8e-05,
     "mesh_health_before": {
       "min_tri_area_mm2": 0.0718,
@@ -90,20 +67,20 @@
         "mean_mm": 8.614755567567147e-05,
         "pose_matrix_max_abs_error": 1.3113021850585938e-06
       },
-      "knee_bend_R_40": {
+      "right_knee40": {
         "max_mm": 0.0004915860294263298,
         "mean_mm": 8.607592076291487e-05,
         "pose_matrix_max_abs_error": 1.3113021850585938e-06
       },
-      "hip_swing_L_30": {
+      "left_hip30": {
         "max_mm": 0.0004287887222051365,
         "mean_mm": 9.191119686009885e-05,
         "pose_matrix_max_abs_error": 1.3113021850585938e-06
       },
-      "hip_and_knee": {
-        "max_mm": 0.0004915860294263298,
-        "mean_mm": 9.183956194734226e-05,
-        "pose_matrix_max_abs_error": 1.3113021850585938e-06
+      "right_chain_hip30_knee40_ankle20": {
+        "max_mm": 0.0005829321369651358,
+        "mean_mm": 0.00010039243735592625,
+        "pose_matrix_max_abs_error": 1.579523086714385e-06
       }
     },
     "wrong_pose_control_max_mm": 349.77519683245947,

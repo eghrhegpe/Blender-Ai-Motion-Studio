@@ -6,9 +6,9 @@
       4
     ],
     "height_m": 1.6252,
-    "crotch_z": -0.1,
-    "knee_z": -0.3959,
-    "ankle_z": -0.7944,
+    "crotch_z": -0.10002915561199188,
+    "knee_z": -0.3961681723594665,
+    "ankle_z": -0.7957881689071654,
     "shoulder_band": [
       0.36,
       0.58
@@ -29,7 +29,7 @@
     "total_height": 1625.2,
     "leg_length": 765.98,
     "knee_z": -395.06,
-    "ankle_z": -796.02,
+    "ankle_z": -796.6,
     "pelvis_z": 48.33,
     "head_top_z": 759.2,
     "head_height": 197.51,
@@ -66,7 +66,7 @@
           "delta_pct": -3.73
         },
         "ankle_z": {
-          "delta_mm": -34.8,
+          "delta_mm": -34.83,
           "delta_pct": -4.37
         },
         "pelvis_z": {
@@ -134,10 +134,10 @@
     },
     "calf_girth": {
       "nominal_delta": 0.08,
-      "moved_vertices": 546,
-      "moved_fraction": 0.0398,
+      "moved_vertices": 552,
+      "moved_fraction": 0.0402,
       "max_displacement_mm": 4.91,
-      "mean_displacement_moved_mm": 1.04,
+      "mean_displacement_moved_mm": 1.03,
       "measurement_changes": {
         "total_height": {
           "delta_mm": 0.0,
@@ -200,12 +200,12 @@
           "delta_pct": 0.0
         },
         "calf_girth_R": {
-          "delta_mm": 19.9,
-          "delta_pct": 5.74
+          "delta_mm": 19.72,
+          "delta_pct": 5.69
         },
         "ankle_girth_R": {
-          "delta_mm": 0.27,
-          "delta_pct": 0.12
+          "delta_mm": 0.29,
+          "delta_pct": 0.13
         },
         "foot_length": {
           "delta_mm": 0.0,
@@ -344,10 +344,10 @@
       14.29,
       4.26
     ],
-    "raw_condition_number": 73.05,
+    "raw_condition_number": 73.11,
     "measurement_col_norm_mm_per_unit": {
-      "leg_len": 1319.53,
-      "calf_girth": 251.07,
+      "leg_len": 1319.84,
+      "calf_girth": 248.89,
       "shoulder_width": 305.47
     },
     "measurement_normalized_singular_values": [

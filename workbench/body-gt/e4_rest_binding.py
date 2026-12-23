@@ -90,41 +90,75 @@ def main():
     m = v0[:, 2] < z_c
     v_new[m, 2] = z_c + (v0[m, 2] - z_c) * (1.0 + args.delta)
 
-    # 2) 骨骼重定位：所有 head z < z_c 的骨骼（含膝、踝、脚、脚趾等全部后代）
-    moved_bones = [i for i in range(len(names)) if heads0[i, 2] < z_c]
+    # 2) 骨骼语义范围：先按骨架层级取双腿（upperleg01 的整棵后代子树），再做空间映射
+    leg_roots = [names.index("upperleg01.R"), names.index("upperleg01.L")]
+    leg_set = sorted(set(leg_roots + descendants(leg_roots[0], parents) + descendants(leg_roots[1], parents)))
+    leg_set_lookup = set(leg_set)
+    moved_expected = {i for i in leg_set if heads0[i, 2] < z_c}
+    unmoved_leg = sorted(leg_set_lookup - moved_expected)
+
     rest_new = rest0.copy()
-    for i in moved_bones:
-        rest_new[i, 2, 3] = z_c + (heads0[i, 2] - z_c) * (1.0 + args.delta)
-    # 父链自洽检查：被移动骨骼的父也必须被移动，或父为边界骨（upperleg02）
+    for i in leg_set:
+        if heads0[i, 2] < z_c:
+            rest_new[i, 2, 3] = z_c + (heads0[i, 2] - z_c) * (1.0 + args.delta)
+    moved_bones = [i for i in range(len(names)) if float(np.abs(rest_new[i, :3, 3] - rest0[i, :3, 3]).max()) > 1e-12]
+    moved_set = set(moved_bones)
+    # 断言：语义范围与移动范围一致，且父链边界只能是预期的大腿上段（upperleg02）
+    assert moved_set == moved_expected, f"moved set mismatch: {sorted(moved_set ^ moved_expected)}"
+    non_leg_moved = [names[i] for i in moved_bones if i not in leg_set_lookup]
+    assert not non_leg_moved, f"non-leg bones moved: {non_leg_moved}"
     boundary = []
     for i in moved_bones:
         p = parents[i]
-        if p >= 0 and p != i and p not in moved_bones:
+        if p >= 0 and p != i and p not in moved_set:
             boundary.append({"bone": names[i], "parent": names[p]})
-    # 反向：未移动骨不能有被移动祖先的兄弟子骨等 —— 只记录
+    bad_boundary = [b for b in boundary if b["parent"] not in ("upperleg02.L", "upperleg02.R")]
+    assert not bad_boundary, f"unexpected boundary parents: {bad_boundary}"
+    must_move = [names.index(n) for n in ("lowerleg01.R", "lowerleg01.L", "foot.R", "foot.L")]
+    must_move += [i for i, n in enumerate(names) if n.startswith("toe") and i in leg_set_lookup]
+    assert all(i in moved_set for i in must_move), "lowerleg/foot/toe descendants not fully covered"
+
+    # 骨骼朝向变化：原旋转部分保留，对倾斜骨段用仿射线性部分映射后量方向夹角
+    axis_angle = []
+    S = np.diag([1.0, 1.0, 1.0 + args.delta])
+    for i in moved_bones:
+        d0 = rest0[i, :3, 1] / max(np.linalg.norm(rest0[i, :3, 1]), 1e-12)
+        d1 = S @ d0
+        d1 = d1 / np.linalg.norm(d1)
+        ang = float(np.degrees(np.arccos(np.clip(np.dot(d0, d1), -1.0, 1.0))))
+        axis_angle.append((ang, names[i]))
+    axis_angle.sort(reverse=True)
+
     knee_z_new = float(rest_new[knee, 2, 3])
     ankle_z_new = float(rest_new[ankle, 2, 3])
 
     # 3) 姿态目标
-    def bend(rest, bone_idx, axis, deg):
-        tgt = rest.copy()
+    def bend_inplace(tgt, bone_idx, axis, deg):
         t = np.radians(deg)
-        c, s = np.cos(t), np.sin(t)
+        c, s_ = np.cos(t), np.sin(t)
         if axis == "x":
-            R = np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+            R = np.array([[1, 0, 0], [0, c, -s_], [0, s_, c]])
         else:
-            R = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
-        h = rest[bone_idx, :3, 3]
+            R = np.array([[c, 0, s_], [0, 1, 0], [-s_, 0, c]])
+        h = tgt[bone_idx, :3, 3]
         C = np.eye(4); C[:3, :3] = R; C[:3, 3] = h - R @ h
         idx = [bone_idx] + descendants(bone_idx, parents)
-        tgt[idx] = C @ rest[idx]
+        tgt[idx] = C @ tgt[idx]
         return tgt
 
+    def chain(rotations):
+        tgt = rest_new.copy()
+        for bone_idx, axis, deg in rotations:
+            bend_inplace(tgt, bone_idx, axis, deg)
+        return tgt
+
+    ankle = names.index("foot.R")
     poses = {
         "rest_after_retarget": rest_new.copy(),
-        "knee_bend_R_40": bend(rest_new, knee, "x", 40.0),
-        "hip_swing_L_30": bend(rest_new, hip_l, "x", 30.0),
-        "hip_and_knee": bend(bend(rest_new, hip_l, "x", 30.0), knee, "x", 40.0),
+        "right_knee40": chain([(knee, "x", 40.0)]),
+        "left_hip30": chain([(hip_l, "x", 30.0)]),
+        # 同一条腿的父子链组合：右髋 30° → 右膝 40° → 右踝 20°
+        "right_chain_hip30_knee40_ankle20": chain([(hip_r, "x", 30.0), (knee, "x", 40.0), (ankle, "x", 20.0)]),
     }
     pose_verts = {k: lbs(v_new, rest_new, t, weights, indices) for k, t in poses.items()}
 
@@ -152,9 +186,12 @@ def main():
             "total_height": {"before": round(float(v0[:, 2].max() - v0[:, 2].min()), 4),
                              "after": round(float(v_new[:, 2].max() - v_new[:, 2].min()), 4)},
         },
-        "moved_bones": {"count": len(moved_bones), "total": len(names),
-                        "names": [names[i] for i in moved_bones][:40]},
-        "boundary_edges_to_static_parent": boundary,
+        "leg_hierarchy": {"leg_bones": len(leg_set), "moved_bones": len(moved_bones), "total_bones": len(names),
+                          "unmoved_leg_bones": [names[i] for i in unmoved_leg],
+                          "boundary_edges_to_static_parent": boundary,
+                          "assertions_passed": True},
+        "bone_axis_angle_change_deg": {"max": round(axis_angle[0][0], 3), "bone": axis_angle[0][1],
+                                       "note": "旋转部分保持原样；非均匀 Z 拉伸下倾斜骨段的理想朝向会变，此处仅量化偏差"},
         "rest_lbs_identity_max_mm": round(float(np.abs(pose_verts["rest_after_retarget"] - v_new).max() * 1000), 6),
         "mesh_health_before": health(v0), "mesh_health_after": health(v_new),
         "clearance_anchor_note": {
@@ -166,7 +203,8 @@ def main():
     (out / "numpy_lbs_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({k: report[k] for k in ("z_crotch_rest", "landmarks_m", "rest_lbs_identity_max_mm",
                                              "mesh_health_before", "mesh_health_after")}, indent=2))
-    print("moved bones:", len(moved_bones), "boundary parents:", boundary[:4])
+    print("leg bones:", len(leg_set), "moved:", len(moved_bones), "boundary:", boundary[:4])
+    print("max bone axis angle change:", round(axis_angle[0][0], 3), axis_angle[0][1])
 
 
 if __name__ == "__main__":

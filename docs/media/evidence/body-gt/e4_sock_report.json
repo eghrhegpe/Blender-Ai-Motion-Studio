@@ -1,0 +1,95 @@
+{
+  "delta_leg": 0.05,
+  "sock_offset_mm": 3.0,
+  "sock_A_vertices": 227,
+  "sock_A_faces": 204,
+  "sock_D_vertices": 230,
+  "sock_D_faces": 208,
+  "landmarks_m": {
+    "knee_orig": -0.35006165504455566,
+    "ankle_orig": -0.7485818862915039,
+    "knee_e4": -0.3649,
+    "ankle_e4": -0.7833
+  },
+  "pose": [
+    [
+      "upperleg01.R",
+      "x",
+      30.0
+    ],
+    [
+      "lowerleg01.R",
+      "x",
+      40.0
+    ],
+    [
+      "foot.R",
+      "x",
+      20.0
+    ]
+  ],
+  "groups": {
+    "A_orig_body_orig_sock": {
+      "static": {
+        "inside_vertices": 0,
+        "max_penetration_mm": 0.0,
+        "min_clearance_mm": null,
+        "min_signed_mm": -3.0
+      },
+      "dynamic": {
+        "inside_vertices": 0,
+        "max_penetration_mm": 0.0,
+        "min_clearance_mm": null,
+        "min_signed_mm": -3.0
+      },
+      "sock_cuff_z_vs_knee_mm": -29.6
+    },
+    "B_e4_body_orig_sock": {
+      "static": {
+        "inside_vertices": 73,
+        "max_penetration_mm": 5.026,
+        "min_clearance_mm": -5.026,
+        "min_signed_mm": -10.511
+      },
+      "dynamic": {
+        "inside_vertices": 75,
+        "max_penetration_mm": 4.917,
+        "min_clearance_mm": -4.917,
+        "min_signed_mm": -16.943
+      },
+      "sock_cuff_z_vs_knee_mm": -14.9,
+      "sock_cuff_z_original_anatomy_mm": -29.6
+    },
+    "C_e4_body_rederived_sock_static": {
+      "static": {
+        "inside_vertices": 0,
+        "max_penetration_mm": 0.0,
+        "min_clearance_mm": null,
+        "min_signed_mm": -3.0
+      },
+      "sock_cuff_z_vs_knee_mm": -29.9
+    },
+    "D_e4_body_rederived_bound_sock": {
+      "static": {
+        "inside_vertices": 0,
+        "max_penetration_mm": 0.0,
+        "min_clearance_mm": null,
+        "min_signed_mm": -3.0
+      },
+      "dynamic": {
+        "inside_vertices": 0,
+        "max_penetration_mm": 0.0,
+        "min_clearance_mm": null,
+        "min_signed_mm": -3.0
+      },
+      "sock_cuff_z_vs_knee_mm": -29.9
+    }
+  },
+  "pose_sanity_max_body_displacement_mm": {
+    "orig_body": 799.9,
+    "e4_body": 829.4,
+    "orig_sock_A": 566.7,
+    "e4_sock_D": 591.8
+  },
+  "scope": "offset patch sock (not closed tube), source-vertex weights copy, trimesh signed_distance; interface/contrast probe only"
+}

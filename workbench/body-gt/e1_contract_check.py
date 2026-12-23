@@ -66,11 +66,33 @@ def main():
         v_rest = out_a["rest_vertices"][0].numpy().astype(np.float64)
         heads = out_a["rest_bone_heads"][0].numpy().astype(np.float64)
     d = np.linalg.norm(v_id - v_rest, axis=1)
+    # 最佳刚体拟合（Kabsch）：identity = R @ rest + t；残差说明两者不是严格刚体平移
+    rc = v_rest - v_rest.mean(0); vc = v_id - v_id.mean(0)
+    U, S, Vt = np.linalg.svd(rc.T @ vc)
+    R = Vt.T @ np.diag([1, 1, np.sign(np.linalg.det(Vt.T @ U.T))]) @ U.T
+    t = v_id.mean(0) - R @ v_rest.mean(0)
+    res = np.linalg.norm(v_id - ((R @ v_rest.T).T + t), axis=1)
+    names = list(model_a.bone_labels)
+    rest_m = out_a["rest_bone_poses"][0].numpy().astype(np.float64)
+    posed_m = out_a["bone_poses"][0].numpy().astype(np.float64)
+    posed_heads = {}
+    for bn in ("upperleg02.R", "lowerleg01.R", "foot.R", "toe1-1.R", "head", "shoulder01.R"):
+        i = names.index(bn)
+        h = (posed_m[i] @ np.linalg.inv(rest_m[i]) @ np.r_[rest_m[i, :3, 3], 1.0])[:3]
+        posed_heads[bn] = {"rest_z": round(float(rest_m[i, 2, 3]), 4), "identity_pose_z": round(float(h[2]), 4),
+                           "identity_pose_xyz": [round(float(x), 4) for x in h]}
     rest_diff = {
         "max_abs_component_m": round(float(np.abs(v_id - v_rest).max()), 6),
         "max_vertex_dist_mm": round(float(d.max() * 1000.0), 3),
         "mean_vertex_dist_mm": round(float(d.mean() * 1000.0), 3),
         "moved_gt_1mm_vertices": int((d > 0.001).sum()),
+        "best_fit_rigid_residual_mm": {"mean": round(float(res.mean() * 1000.0), 3),
+                                        "max": round(float(res.max() * 1000.0), 3),
+                                        "p99": round(float(np.percentile(res, 99) * 1000.0), 3),
+                                        "vertices_gt_1mm": int((res > 0.001).sum())},
+        "best_fit_rigid_R": [[round(float(x), 5) for x in row] for row in R],
+        "best_fit_rigid_t": [round(float(x), 5) for x in t],
+        "posed_bone_landmarks_from_bone_poses": posed_heads,
     }
 
     t_offsets = {k: {p: round(v - 0.5, 3) for p, v in h.items()} for k, h in e1.TARGETS.items()}
