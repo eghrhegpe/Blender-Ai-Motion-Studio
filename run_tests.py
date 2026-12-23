@@ -50,6 +50,7 @@ Tool lookup goes through engine/toolchain.py (PATH -> MOTION_STUDIO_BLENDER / MO
 standard install locations), so no test hard-codes a Windows or Linux path.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import json
 import os
@@ -59,6 +60,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 ROOT = Path(__file__).resolve().parent
@@ -67,6 +69,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 from toolchain import BLENDER_ENV, BROWSER_ENV, find_blender, browser_launch_options
 from scripts.course_gates import MANIFEST, PHASES, discover_course_gates, retired_course_gates
 from tests.runner.registry import load_registry, path_matches
+from tests.runner import cache as suite_cache
 
 # Test scheduling is discovery-driven.  Ordinary fast tests need no central registration;
 # special tiers (Blender/browser/slow/audit/opt-in) carry a directive comment at the top of
@@ -75,6 +78,20 @@ SUITE_DIRECTIVE_RE = re.compile(r"^\s*#\s*test-suite:\s*(.+?)\s*$")
 SUITE_DIRECTIVE_MAX_LINES = 40
 AUDIT_FLAGS = {"strict_docs", "strict_site", "strict_perf"}
 OPT_IN_FLAGS = {"full", "share", "research"}
+
+# Runtime scheduler/cache state, configured once by main().
+_RUN_WORKERS = 1
+_CACHE_ENABLED = False
+_CACHE_MANIFEST = None
+_CACHE_HASHES = {}
+_CACHE_EVENTS = {}
+_PENDING_CACHE = []
+_CACHE_LOCK = threading.Lock()
+_CACHE_KEY_LOCK = threading.Lock()
+_PRINT_LOCK = threading.Lock()
+_RESOLVED_BLENDER = None
+_BLENDER_VERSION = None
+_BLENDER_VERSION_CHECKED = False
 
 
 def _suite_directive(path):
@@ -493,19 +510,240 @@ def write_evidence(path, record):
         json.dump(record, handle, ensure_ascii=True, indent=2)
 
 
+_TOP_LEVEL_PARALLEL = False
+
+
+def _suite_uses_blender(label):
+    base = label.split("::", 1)[0]
+    return base not in ({"unit tests", "site unit tests", "geometry proof tests"}
+                        | {row[0] for row in AUDITS})
+
+
+def _cache_blender_signature():
+    global _BLENDER_VERSION, _BLENDER_VERSION_CHECKED
+    if not _BLENDER_VERSION_CHECKED:
+        _BLENDER_VERSION_CHECKED = True
+        if _RESOLVED_BLENDER:
+            try:
+                proc = subprocess.run([str(_RESOLVED_BLENDER), "--version"], capture_output=True,
+                                      text=True, errors="replace", timeout=15)
+                lines = (proc.stdout or proc.stderr or "").strip().splitlines()
+                _BLENDER_VERSION = lines[0] if lines else "unknown"
+            except (OSError, subprocess.SubprocessError):
+                _BLENDER_VERSION = "unavailable"
+    return _RESOLVED_BLENDER, _BLENDER_VERSION
+
+
+def _suite_cache_provenance(label, command, cwd):
+    global _CACHE_MANIFEST
+    if not _CACHE_ENABLED:
+        return None
+    with _CACHE_KEY_LOCK:
+        if _CACHE_MANIFEST is None:
+            _CACHE_MANIFEST = suite_cache.manifest_paths(ROOT)
+        if _suite_uses_blender(label):
+            blender, version = _cache_blender_signature()
+        else:
+            # Pure-Python suites are defined as not probing Blender; ambient
+            # Blender configuration, if set, still binds through the env filter.
+            blender, version = None, "not-probed"
+        try:
+            return suite_cache.build_key(label, command, cwd, manifest=_CACHE_MANIFEST,
+                                         hashes=_CACHE_HASHES, env=os.environ,
+                                         blender=blender, blender_version=version)
+        except Exception:
+            # Cache is an optimization only; unknown inputs always fall back to a rerun.
+            return None
+
+
+def _unit_parts(command):
+    try:
+        marker = [str(part) for part in command].index("-m")
+    except ValueError:
+        return None
+    parts = [str(part) for part in command]
+    if marker + 1 >= len(parts) or parts[marker + 1] != "unittest":
+        return None
+    modules = parts[marker + 2:]
+    if not modules or not all(part.startswith("tests.") for part in modules):
+        return None
+    return parts[:marker + 2], modules
+
+
+def _distribute(items, workers):
+    count = max(1, min(workers, len(items)))
+    return [chunk for chunk in ([items[i::count] for i in range(count)]) if chunk]
+
+
+def _unit_chunks(command, workers):
+    parsed = _unit_parts(command)
+    if not parsed:
+        return None
+    prefix, modules = parsed
+    if len(modules) < 2:
+        return None
+    return prefix, _distribute(modules, workers)
+
+
+def _run_unit_chunks(label, command, cwd, workers, prefix, chunks):
+    def one(index, modules):
+        started = time.time()
+        proc = subprocess.run([*prefix, *modules], cwd=cwd, capture_output=True,
+                              text=True, encoding="utf-8", errors="replace")
+        return index, proc.returncode, proc.stdout, proc.stderr, time.time() - started
+
+    results = [None] * len(chunks)
+    with ThreadPoolExecutor(max_workers=len(chunks), thread_name_prefix="unit-chunk") as pool:
+        futures = {pool.submit(one, i, chunk): i for i, chunk in enumerate(chunks)}
+        for future in as_completed(futures):
+            result = future.result()
+            results[result[0]] = result
+    for index, code, out, err, elapsed in results:
+        with _PRINT_LOCK:
+            print(f"=== unit chunk {index + 1}/{len(chunks)}: "
+                  f"{'PASS' if code == 0 else f'FAIL (exit {code})'} in {elapsed:.1f}s "
+                  f"({len(chunks[index])} modules)", flush=True)
+            if out:
+                sys.stdout.write(out)
+                sys.stdout.flush()
+            if err:
+                sys.stderr.write(err)
+                sys.stderr.flush()
+    return all(result[1] == 0 for result in results)
+
+
+def _run_unit_cached(label, command, cwd, started):
+    """Cache unit modules individually, then run only misses in parallel chunks."""
+    parsed = _unit_parts(command)
+    if not parsed:
+        return None
+    prefix, modules = parsed
+    hits = {}
+    pending = []
+    misses = []
+    for module in modules:
+        module_label = f"{label}::{module}"
+        module_command = [*prefix, module]
+        provenance = _suite_cache_provenance(module_label, module_command, cwd)
+        entry = None
+        if provenance and provenance.get("key"):
+            entry = suite_cache.lookup(provenance["key"], module_label, module_command)
+        if entry:
+            hits[module] = {
+                "status": "hit",
+                "key": provenance["key"],
+                "stored_at": entry.get("stored_at"),
+                "stored_source_identity": entry.get("source_identity"),
+                "dependencies_digest": provenance.get("dependencies_digest"),
+                "dependencies_count": provenance.get("dependencies_count"),
+            }
+        else:
+            misses.append(module)
+            pending.append((module, module_label, module_command, provenance))
+    module_state = dict(hits)
+    for module in misses:
+        module_state[module] = {"status": "miss"}
+    event = {"status": "hit" if not misses else "miss", "hits": len(hits),
+             "misses": len(misses), "modules": module_state}
+    with _CACHE_LOCK:
+        _CACHE_EVENTS[label] = event
+    if not misses:
+        with _PRINT_LOCK:
+            print(f"=== {label}: CACHE HIT {len(hits)}/{len(modules)} modules in "
+                  f"{time.time() - started:.1f}s", flush=True)
+        return True
+    with _PRINT_LOCK:
+        print(f"=== {label}: module cache {len(hits)}/{len(modules)} hit, "
+              f"{len(misses)} to run", flush=True)
+    workers = 1 if _TOP_LEVEL_PARALLEL else _RUN_WORKERS
+    chunks = _distribute(misses, workers)
+    ok = _run_unit_chunks(label, command, cwd, workers, prefix, chunks)
+    if ok:
+        with _CACHE_LOCK:
+            for module, module_label, module_command, provenance in pending:
+                if provenance and provenance.get("key"):
+                    _PENDING_CACHE.append((module_label, provenance, 0.0))
+                    module_state[module] = {
+                        "status": "miss",
+                        "key": provenance["key"],
+                        "dependencies_digest": provenance.get("dependencies_digest"),
+                        "dependencies_count": provenance.get("dependencies_count"),
+                    }
+    return ok
+
+
 def run(label, command, cwd=ROOT, required=True):
-    """Run one suite. Advisory runs (required=False) return None on failure instead of False."""
-    print(f"\n=== {label}: {' '.join(map(str, command))}", flush=True)
+    """Run one suite; optional content-cache hit and unit-module chunk parallelism."""
     started = time.time()
-    code = subprocess.run([str(part) for part in command], cwd=cwd).returncode
+    with _PRINT_LOCK:
+        print(f"\n=== {label}: {' '.join(map(str, command))}", flush=True)
+    if _CACHE_ENABLED and label == "unit tests" and command is not None:
+        cached_result = _run_unit_cached(label, command, cwd, started)
+        if cached_result is not None:
+            elapsed = time.time() - started
+            with _PRINT_LOCK:
+                print(f"=== {label}: {'PASS' if cached_result else 'FAIL'} in {elapsed:.1f}s", flush=True)
+            if not cached_result and not required:
+                return None
+            return cached_result
+    provenance = None
+    if _CACHE_ENABLED and command is not None:
+        provenance = _suite_cache_provenance(label, command, cwd)
+        if provenance and provenance.get("key"):
+            entry = suite_cache.lookup(provenance["key"], label, command)
+            if entry:
+                elapsed = time.time() - started
+                info = {
+                    "status": "hit",
+                    "key": provenance["key"],
+                    "stored_at": entry.get("stored_at"),
+                    "stored_source_identity": entry.get("source_identity"),
+                    "dependencies_digest": provenance.get("dependencies_digest"),
+                    "dependencies_count": provenance.get("dependencies_count"),
+                }
+                with _CACHE_LOCK:
+                    _CACHE_EVENTS[label] = info
+                with _PRINT_LOCK:
+                    print(f"=== {label}: CACHE HIT in {elapsed:.1f}s "
+                          f"(key={provenance['key'][:12]})", flush=True)
+                return True
+    unit_workers = 1 if _TOP_LEVEL_PARALLEL else _RUN_WORKERS
+    prefix_chunks = _unit_chunks(command, unit_workers) if label == "unit tests" and unit_workers > 1 else None
+    if prefix_chunks:
+        prefix, chunks = prefix_chunks
+        ok = _run_unit_chunks(label, command, cwd, _RUN_WORKERS, prefix, chunks)
+        code = 0 if ok else 1
+    elif _TOP_LEVEL_PARALLEL and command is not None:
+        proc = subprocess.run([str(part) for part in command], cwd=cwd, capture_output=True,
+                              text=True, encoding="utf-8", errors="replace")
+        code = proc.returncode
+        with _PRINT_LOCK:
+            if proc.stdout:
+                sys.stdout.write(proc.stdout)
+                sys.stdout.flush()
+            if proc.stderr:
+                sys.stderr.write(proc.stderr)
+                sys.stderr.flush()
+    else:
+        code = subprocess.run([str(part) for part in command], cwd=cwd).returncode
     elapsed = time.time() - started
     ok = code == 0
     if not ok and not required:
-        print(f"=== {label}: ADVISORY (exit {code}) in {elapsed:.1f}s — not blocking", flush=True)
+        with _PRINT_LOCK:
+            print(f"=== {label}: ADVISORY (exit {code}) in {elapsed:.1f}s — not blocking", flush=True)
         return None
-    print(f"=== {label}: {'PASS' if ok else f'FAIL (exit {code})'} in {elapsed:.1f}s", flush=True)
+    with _PRINT_LOCK:
+        print(f"=== {label}: {'PASS' if ok else f'FAIL (exit {code})'} in {elapsed:.1f}s", flush=True)
+    if ok and _CACHE_ENABLED and provenance and provenance.get("key"):
+        with _CACHE_LOCK:
+            _PENDING_CACHE.append((label, provenance, elapsed))
+            _CACHE_EVENTS[label] = {
+                "status": "miss",
+                "key": provenance["key"],
+                "dependencies_digest": provenance.get("dependencies_digest"),
+                "dependencies_count": provenance.get("dependencies_count"),
+            }
     return ok
-
 
 def browser_smoke():
     """Build a two-step lesson in a temp dir and check keyboard + playback assertions in a browser."""
@@ -538,6 +776,18 @@ def browser_smoke():
         if not run("browser playback smoke", [sys.executable, "-c", probe, ROOT / "tests", html.parent]):
             return False
         return run("browser transfer cache smoke", [sys.executable, "tests/test_transfer_cache.py"])
+
+
+def _parse_jobs(value):
+    if str(value).strip().lower() == "auto":
+        return max(1, min(4, os.cpu_count() or 1))
+    try:
+        workers = int(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("--jobs must be a positive integer or 'auto'") from exc
+    if workers < 1:
+        raise ValueError("--jobs must be >= 1")
+    return workers
 
 
 def _mode_name(args):
@@ -580,11 +830,17 @@ def _evidence_record(args, blender, changed_info, suites, status, result, source
         "domains": info.get("domains"),
         "retired_course_gates": info.get("retired_course_gates", []),
         "escalated_full_gate": info.get("escalated_full_gate"),
+        "cache": {
+            "enabled": bool(_CACHE_ENABLED),
+            "hits": sum(1 for event in _CACHE_EVENTS.values() if event.get("status") == "hit"),
+            "misses": sum(1 for event in _CACHE_EVENTS.values() if event.get("status") == "miss"),
+        },
         "suites": [{
             "label": label,
             "command": [str(part) for part in command] if command is not None else None,
             "required": required,
             "status": status.get(label, "not-run"),
+            **({"cache": _CACHE_EVENTS[label]} if label in _CACHE_EVENTS else {}),
         } for label, command, required in suites],
         "result": result,
         "environment": {
@@ -626,6 +882,10 @@ def main():
     parser.add_argument("--browser-path", help=f"browser executable or channel (sets {BROWSER_ENV} for children)")
     parser.add_argument("--keep-going", action="store_true",
                         help="run other requested suites after failure without changing the exit status")
+    parser.add_argument("--jobs", default="auto", metavar="N|auto",
+                        help="worker count for independent suites and unit-test chunks (default: auto, up to 4)")
+    parser.add_argument("--no-cache", action="store_true",
+                        help="disable content-addressed success evidence cache")
     args = parser.parse_args()
     if args.plan and args.changed is None:
         parser.error("--plan requires --changed")
@@ -651,9 +911,31 @@ def main():
     if args.browser_path:
         os.environ[BROWSER_ENV] = args.browser_path
 
+    global _RUN_WORKERS, _CACHE_ENABLED, _CACHE_MANIFEST, _CACHE_HASHES
+    global _CACHE_EVENTS, _PENDING_CACHE, _RESOLVED_BLENDER, _BLENDER_VERSION
+    global _BLENDER_VERSION_CHECKED, _TOP_LEVEL_PARALLEL
+    try:
+        _RUN_WORKERS = _parse_jobs(args.jobs)
+    except ValueError as exc:
+        parser.error(str(exc))
+    _CACHE_MANIFEST = None
+    _CACHE_HASHES = {}
+    _CACHE_EVENTS = {}
+    _PENDING_CACHE = []
+    _RESOLVED_BLENDER = None
+    _BLENDER_VERSION = None
+    _BLENDER_VERSION_CHECKED = False
+    _TOP_LEVEL_PARALLEL = False
+
     changed_info = None
     check_source = args.changed is not None or bool(args.evidence)
     source_before = capture_source(ROOT) if check_source else None
+    cache_before = None
+    _CACHE_ENABLED = False
+    if suite_cache.enabled() and not args.no_cache and not args.plan:
+        cache_before = source_before if check_source else capture_source(ROOT)
+        if cache_before and not cache_before.get("source_error"):
+            _CACHE_ENABLED = True
 
     def invalid_source(reason, after, suites=()):
         print(f"ERROR: {reason}; evidence invalidated.", file=sys.stderr)
@@ -737,6 +1019,7 @@ def main():
         pass
     else:
         blender = find_blender()
+        _RESOLVED_BLENDER = blender
         print("Blender:", blender or "NOT FOUND (pass --blender or set " + BLENDER_ENV + ")")
         if args.browser or args.full:
             try:
@@ -789,15 +1072,36 @@ def main():
     results = []
     not_reached = []
     failed = False
+    workers = min(_RUN_WORKERS, max(1, len(suites)))
+    parallel_suites = (args.keep_going and workers > 1 and len(suites) > 1
+                       and all(command is not None for _, command, _ in suites))
     # Only top-level suites are independent. The browser smoke still needs
     # its small course build to succeed before running its browser assertions.
-    for label, command, required in suites:
-        if failed and not args.keep_going:
-            not_reached.append(label)
-            continue
-        ok = browser_smoke() if command is None else run(label, command, required=required)
-        results.append((label, ok))
-        failed |= ok is False
+    if parallel_suites:
+        print(f"Parallel suites: {workers} workers", flush=True)
+        _TOP_LEVEL_PARALLEL = True
+        try:
+            def execute(item):
+                label, command, required = item
+                return browser_smoke() if command is None else run(label, command, required=required)
+
+            by_index = {}
+            with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="suite") as pool:
+                futures = {pool.submit(execute, item): index for index, item in enumerate(suites)}
+                for future in as_completed(futures):
+                    by_index[futures[future]] = future.result()
+            results = [(suites[i][0], by_index[i]) for i in range(len(suites))]
+            failed = any(ok is False for _, ok in results)
+        finally:
+            _TOP_LEVEL_PARALLEL = False
+    else:
+        for label, command, required in suites:
+            if failed and not args.keep_going:
+                not_reached.append(label)
+                continue
+            ok = browser_smoke() if command is None else run(label, command, required=required)
+            results.append((label, ok))
+            failed |= ok is False
 
     print("\n==== summary ====")
     for label, ok in results:
@@ -834,6 +1138,29 @@ def main():
     inputs_stable = not check_source or source_matches(source_before, source_after)
     if not inputs_stable:
         print("WARNING: source inputs changed during the test run; evidence invalidated.")
+    if _CACHE_ENABLED and _PENDING_CACHE:
+        if check_source:
+            cache_stable = inputs_stable
+            cache_source = (source_after or {}).get("identity")
+        else:
+            cache_after = capture_source(ROOT)
+            cache_stable = source_matches(cache_before, cache_after)
+            cache_source = cache_after.get("identity") if cache_after else None
+        with _CACHE_LOCK:
+            pending = list(_PENDING_CACHE)
+        for label, provenance, elapsed in pending:
+            if not cache_stable:
+                _CACHE_EVENTS[label] = dict(_CACHE_EVENTS.get(label, {}), stored=False,
+                                            reason="source changed during run")
+                continue
+            try:
+                suite_cache.store(provenance, elapsed, source_identity=cache_source)
+                _CACHE_EVENTS[label] = dict(_CACHE_EVENTS.get(label, {}), stored=True)
+            except OSError:
+                _CACHE_EVENTS[label] = dict(_CACHE_EVENTS.get(label, {}), stored=False,
+                                            reason="cache write failed")
+        if not cache_stable:
+            print("Cache writes skipped: source changed during run.", flush=True)
     if args.evidence:
         status = {label: ("warn" if ok is None else "pass" if ok else "fail")
                   for label, ok in results}

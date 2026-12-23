@@ -1,0 +1,399 @@
+"""Content-addressed success evidence cache for run_tests.py.
+
+The cache is deliberately conservative: a key binds the suite command, runner
+and helper files, every Python import reachable from the suite's test files,
+all engine/script files, referenced course directories, documentation inputs
+where referenced, and the Python/Blender/environment signature.  Unknown or
+unavailable inputs fall back to a rerun; failed or warning suites are never
+stored.  Cache entries only hold pass evidence and include their provenance.
+"""
+from __future__ import annotations
+
+import ast
+from functools import lru_cache
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+CACHE_SCHEMA = "v1"
+ENV_DISABLE = "MOTION_STUDIO_TEST_CACHE"
+ENV_DIR = "MOTION_STUDIO_TEST_CACHE_DIR"
+VOLATILE_ENV = {
+    "PWD", "OLDPWD", "SHLVL", "_", "TERM", "COLUMNS", "LINES", "RANDOM",
+    "SECONDS", "TMPDIR", "TMP", "TEMP", "MOTION_STUDIO_TEST_CACHE",
+    "MOTION_STUDIO_TEST_CACHE_DIR", "MOTION_STUDIO_TEST_JOBS",
+}
+# Only result-relevant configuration participates in the key.  Desktop/session
+# secrets and shell bookkeeping change every invocation and must never poison
+# cache hits; they also cannot affect the headless test contracts.
+ENV_KEYS = {
+    "PATH", "PYTHONPATH", "PYTHONHASHSEED", "PYTHONIOENCODING", "PYTHONNOUSERSITE",
+    "PYTHONUTF8", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "VIRTUAL_ENV", "CONDA_PREFIX",
+}
+ENV_PREFIXES = ("MOTION_STUDIO_", "BLENDER", "BROWSER", "PLAYWRIGHT", "PUPPETEER")
+COURSE_RE = re.compile(r"courses/([A-Za-z0-9][A-Za-z0-9_-]*)")
+GENERIC_COURSE_RE = re.compile(r"[\"']courses[\"']|courses/manifest\.json|course_catalog")
+
+
+def enabled(env=None):
+    env = os.environ if env is None else env
+    return str(env.get(ENV_DISABLE, "1")).strip().lower() not in {"0", "false", "off", "no"}
+
+
+def cache_root(env=None):
+    env = os.environ if env is None else env
+    explicit = env.get(ENV_DIR)
+    if explicit:
+        return Path(explicit).expanduser()
+    if sys.platform == "win32":
+        base = env.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
+        return Path(base) / "motion-studio" / "test-gate"
+    base = env.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
+    return Path(base) / "motion-studio" / "test-gate"
+
+
+def _sha_bytes(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _sha_file(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def manifest_paths(root):
+    root = Path(root)
+    try:
+        proc = subprocess.run(
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            cwd=str(root), capture_output=True, timeout=20)
+        if proc.returncode == 0:
+            paths = {os.fsdecode(x) for x in proc.stdout.split(b"\0") if x}
+            return sorted(paths)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    # Fallback for non-git fixtures: walk working tree, skip generated/cache dirs.
+    skip = {".git", "build", "releases", "_site", "__pycache__", ".venv"}
+    found = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in skip]
+        for name in filenames:
+            found.append((Path(dirpath) / name).relative_to(root).as_posix())
+    return sorted(found)
+
+
+def _local_modules(root, manifest):
+    """Map dotted and bare import names to every matching local source file."""
+    root = Path(root)
+    mapping = {}
+    for rel in manifest:
+        if not rel.endswith(".py") or rel.startswith("courses/"):
+            continue
+        module = rel[:-3].replace("/", ".")
+        mapping.setdefault(module, set()).add(rel)
+        stem = Path(rel).stem
+        if rel.startswith(("engine/", "tests/", "scripts/", "tools/", "perf/", "workbench/")):
+            mapping.setdefault(stem, set()).add(rel)
+    return mapping
+
+
+def _test_files(label, command, root):
+    root = Path(root)
+    found = []
+    for arg in command:
+        text = str(arg)
+        path = None
+        if text.startswith("tests/") and text.endswith(".py"):
+            path = root / text
+        elif re.fullmatch(r"tests\.[A-Za-z0-9_]+", text):
+            path = root / (text.replace(".", "/") + ".py")
+        if path and path.is_file():
+            found.append(path.relative_to(root).as_posix())
+    return sorted(set(found))
+
+
+@lru_cache(maxsize=4096)
+def _read_cached(path_str, mtime_ns, size):
+    try:
+        return Path(path_str).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def _read_text(path):
+    try:
+        st = path.stat()
+    except OSError:
+        return None
+    return _read_cached(str(path), st.st_mtime_ns, st.st_size)
+
+
+@lru_cache(maxsize=4096)
+def _parse_imports_cached(path_str, root_str, mtime_ns, size):
+    path = Path(path_str)
+    root = Path(root_str)
+    text = _read_cached(path_str, mtime_ns, size)
+    if text is None:
+        return ()
+    try:
+        tree = ast.parse(text, filename=path_str)
+    except (SyntaxError, ValueError):
+        return ()
+    names = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.extend(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            module = node.module or ""
+            if node.level:
+                pkg_parts = list(path.relative_to(root).with_suffix("").parts[:-node.level])
+                if module:
+                    pkg_parts.extend(module.split("."))
+                module = ".".join(pkg_parts)
+            names.append(module)
+            names.extend(f"{module}.{alias.name}" if module else alias.name
+                         for alias in node.names if alias.name != "*")
+    return tuple(names)
+
+
+def _imports(path, root):
+    try:
+        st = path.stat()
+    except OSError:
+        return []
+    return list(_parse_imports_cached(str(path), str(root), st.st_mtime_ns, st.st_size))
+
+
+def _closure(test_files, root, manifest):
+    root = Path(root)
+    module_map = _local_modules(root, manifest)
+    queue = list(test_files)
+    seen = set()
+    while queue:
+        rel = queue.pop()
+        if rel in seen:
+            continue
+        seen.add(rel)
+        path = root / rel
+        if not path.is_file():
+            continue
+        for name in _imports(path, root):
+            if not name:
+                continue
+            candidates = set(module_map.get(name, ()))
+            parent = name.rsplit(".", 1)[0] if "." in name else ""
+            if parent:
+                candidates.update(module_map.get(parent, ()))
+            for candidate in sorted(candidates):
+                if candidate not in seen:
+                    queue.append(candidate)
+    return sorted(seen)
+
+
+def _selected_files(label, command, root, manifest):
+    root = Path(root)
+    explicit = set()
+    tests = _test_files(label, command, root)
+    closure = _closure(tests, root, manifest)
+    explicit.update(tests)
+    explicit.update(closure)
+
+    # Runner and all engine/script contracts are shared production inputs.
+    explicit.add("studio.py")
+    explicit.add("run_tests.py")
+    for rel in manifest:
+        if rel.startswith(("engine/", "scripts/", "tests/runner/")):
+            explicit.add(rel)
+        if rel in ("pyproject.toml", "setup.cfg", "pytest.ini", "requirements.txt"):
+            explicit.add(rel)
+
+    course_dirs = {Path(rel).parts[1] for rel in manifest
+                   if rel.startswith("courses/") and len(Path(rel).parts) >= 3}
+    manifest_set = set(manifest)
+    id_pattern = None
+    if course_dirs:
+        ids = sorted(course_dirs, key=len, reverse=True)
+        id_pattern = re.compile(r"(?<![A-Za-z0-9_-])(" + "|".join(re.escape(i) for i in ids)
+                                + r")(?![A-Za-z0-9_-])")
+    referenced = set()
+    exact_courses = set()
+    referenced_dirs = set()
+    include_docs = False
+    include_site = label in {"test_site_build.py", "site unit tests"}
+    all_courses = False
+    texts = []
+    for rel in sorted(set(closure) | set(tests)):
+        path = root / rel
+        text = _read_text(path)
+        if text is None:
+            continue
+        texts.append(text)
+        for match in COURSE_RE.findall(text):
+            if match in course_dirs:
+                referenced.add(match)
+            elif f"courses/{match}" in manifest_set:
+                exact_courses.add(f"courses/{match}")
+        if id_pattern is not None:
+            referenced.update(id_pattern.findall(text))
+        for part in Path(rel).parts[:2]:
+            if rel.startswith("courses/") and part in course_dirs:
+                referenced.add(part)
+        if GENERIC_COURSE_RE.search(text):
+            all_courses = True
+        for prefix in ("tools/", "workbench/", "perf/", "docs/"):
+            if prefix in text:
+                referenced_dirs.add(prefix)
+                if prefix == "docs/":
+                    include_docs = True
+        if "docs_index" in text or rel.endswith("test_docs.py"):
+            include_docs = True
+        if "site.json" in text:
+            include_site = True
+        for root_file in ("AGENTS.md", "README.md", "pyproject.toml", "requirements.txt"):
+            if root_file in text:
+                exact_courses.add(root_file)
+    if label == "test_docs.py":
+        include_docs = True
+    if include_docs:
+        referenced_dirs.add("docs/")
+        for rel in manifest:
+            if rel.endswith(".md"):
+                explicit.add(rel)
+    if all_courses:
+        referenced = course_dirs
+    for cid in sorted(referenced):
+        for rel in manifest:
+            if rel.startswith(f"courses/{cid}/"):
+                explicit.add(rel)
+    for rel in sorted(exact_courses):
+        if rel in manifest_set:
+            explicit.add(rel)
+    for prefix in sorted(referenced_dirs):
+        for rel in manifest:
+            if rel.startswith(prefix):
+                explicit.add(rel)
+    explicit.add("courses/manifest.json")
+    if include_site and "site.json" in manifest_set:
+        explicit.add("site.json")
+    # Keep only files present in the manifest (tracked or untracked, incl. deletions).
+    roots = {rel for rel in explicit if rel in manifest_set}
+    return sorted(roots)
+
+
+def _blender_signature(blender, version_output):
+    return {"executable": str(blender) if blender else "missing",
+            "version": version_output or "unavailable"}
+
+
+def _environment_signature(env, sys_extra):
+    clean = {}
+    for key, value in sorted(env.items()):
+        if key in VOLATILE_ENV:
+            continue
+        if key in ENV_KEYS or key.startswith(ENV_PREFIXES):
+            clean[key] = value
+    payload = {"python": sys.version.split()[0], "implementation": sys.implementation.name,
+               "platform": sys.platform, "env": clean}
+    payload.update(sys_extra or {})
+    return payload
+
+
+def build_key(label, command, root, *, manifest=None, hashes=None, env=None,
+              blender=None, blender_version=None):
+    """Return provenance and content key for one suite run.
+
+    ``hashes`` is an optional shared path->sha256 cache so multiple suites in a
+    single run hash each file at most once.  Missing files are bound as
+    ``"missing"``; unreadable files fail closed by returning ``key=None``.
+    """
+    root = Path(root).resolve()
+    env = os.environ if env is None else env
+    manifest = manifest_paths(root) if manifest is None else manifest
+    if hashes is None:
+        hashes = {}
+    dependencies = _selected_files(label, command, root, manifest)
+    dep_hashes = {}
+    try:
+        for rel in dependencies:
+            if rel not in hashes:
+                target = root / rel
+                hashes[rel] = _sha_file(target) if target.is_file() else "missing"
+            dep_hashes[rel] = hashes[rel]
+    except OSError:
+        return {"key": None, "error": "dependency hash unavailable", "label": label}
+    command_sig = [str(part) for part in command]
+    environment = _environment_signature(env, {
+        "blender": _blender_signature(blender, blender_version),
+    })
+    payload = {
+        "schema": CACHE_SCHEMA,
+        "label": label,
+        "command": command_sig,
+        "dependencies": dep_hashes,
+        "environment": environment,
+    }
+    canonical = json.dumps(payload, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+    key = _sha_bytes(canonical.encode("utf-8"))
+    return {"key": key, "label": label, "command": command_sig,
+            "dependencies_digest": _sha_bytes(canonical.encode("utf-8")),
+            "dependencies_count": len(dep_hashes),
+            "environment": environment,
+            "dependencies": dep_hashes}
+
+
+def entry_path(key, root=None):
+    return cache_root(root) / CACHE_SCHEMA / key[:2] / f"{key}.json"
+
+
+def lookup(key, label=None, command=None, root=None):
+    """Return verified pass provenance for ``key`` or None.  Any corruption/mismatch misses."""
+    if not key:
+        return None
+    path = entry_path(key, root)
+    try:
+        entry = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(entry, dict):
+        return None
+    if entry.get("schema") != CACHE_SCHEMA or entry.get("key") != key or entry.get("status") != "pass":
+        return None
+    if label is not None and entry.get("label") != label:
+        return None
+    if command is not None and entry.get("command") != [str(part) for part in command]:
+        return None
+    return entry
+
+
+def store(provenance, elapsed, source_identity=None, root=None, timestamp=None):
+    """Atomically store pass evidence; failures never call this."""
+    key = provenance.get("key")
+    if not key:
+        return None
+    entry = {
+        "schema": CACHE_SCHEMA,
+        "key": key,
+        "label": provenance.get("label"),
+        "command": provenance.get("command"),
+        "status": "pass",
+        "elapsed": round(float(elapsed), 3),
+        "stored_at": timestamp or __import__("time").strftime("%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()),
+        "source_identity": source_identity,
+        "dependencies_digest": provenance.get("dependencies_digest"),
+        "dependencies_count": provenance.get("dependencies_count"),
+        "environment": provenance.get("environment"),
+        "dependencies": provenance.get("dependencies"),
+    }
+    path = entry_path(key, root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(entry, ensure_ascii=True, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+    return entry
