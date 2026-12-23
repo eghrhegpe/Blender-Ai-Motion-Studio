@@ -1,0 +1,179 @@
+{
+  "scope": "E6-D: E5-D true-3D-offset sock + dense clearance 4.0mm + Laplacian smooth k=4 + DQS on E6 stylized complete body (+X/.L leg); C0=LBS+surface_interp baseline",
+  "body": {
+    "vertices": 13718,
+    "quads": 13710,
+    "volume_cm3": 50208.47,
+    "chain": [
+      "upperleg01.L",
+      "lowerleg01.L",
+      "foot.L"
+    ]
+  },
+  "sock": {
+    "rings": 56,
+    "segments": 80,
+    "target_static_inner_min_mm": 4.0,
+    "geo_inner_mm": 5.09,
+    "geo_outer_mm": 7.09,
+    "wall_thickness_mm": 2.0,
+    "achieved_static_min_clearance_mm": 4.017,
+    "z_range": [
+      -0.7758,
+      -0.2962
+    ],
+    "vertices": 8960,
+    "quads": 8960,
+    "watertight": true,
+    "volume_cm3": 313.94,
+    "clearance_passes": [
+      {
+        "pass": 0,
+        "geo_inner_mm": 5.0,
+        "geo_outer_mm": 7.0,
+        "static_min_clearance_mm": 3.926
+      },
+      {
+        "pass": 1,
+        "geo_inner_mm": 5.09,
+        "geo_outer_mm": 7.09,
+        "static_min_clearance_mm": 4.017
+      }
+    ]
+  },
+  "weights": {
+    "method": "surface_interp + Laplacian smooth",
+    "smooth_k": 4,
+    "lam": 0.5,
+    "skin": "DQS",
+    "baseline": "LBS k=0"
+  },
+  "poses": {
+    "static": {
+      "min_clearance_mm": 4.017,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 0,
+      "tris_total": 17920,
+      "inner_wall_min_clearance_mm": 4.017,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 0,
+      "max_edge_stretch": 1.0,
+      "min_edge_stretch": 1.0,
+      "knee_band_max_edge_stretch": 1.0,
+      "knee_band_min_edge_stretch": 1.0,
+      "sock_volume_cm3": 313.94,
+      "eval_seconds": 17.4
+    },
+    "knee_60": {
+      "C0_LBS_k0": {
+        "min_clearance_mm": -0.59,
+        "max_penetration_mm": 0.59,
+        "penetrating_samples": 2,
+        "samples_total": 71680,
+        "tris_clearance_lt_3mm": 160,
+        "tris_total": 17920,
+        "inner_wall_min_clearance_mm": -0.59,
+        "triangle_intersections_sock_body": 14,
+        "sock_self_intersections": 30,
+        "max_edge_stretch": 1.874,
+        "min_edge_stretch": 0.135,
+        "knee_band_max_edge_stretch": 1.874,
+        "knee_band_min_edge_stretch": 0.135,
+        "sock_volume_cm3": 307.01,
+        "eval_seconds": 19.3
+      },
+      "D4_DQS_k4": {
+        "min_clearance_mm": -1.584,
+        "max_penetration_mm": 1.584,
+        "penetrating_samples": 238,
+        "samples_total": 71680,
+        "tris_clearance_lt_3mm": 406,
+        "tris_total": 17920,
+        "inner_wall_min_clearance_mm": -1.584,
+        "triangle_intersections_sock_body": 152,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.648,
+        "min_edge_stretch": 0.357,
+        "knee_band_max_edge_stretch": 1.648,
+        "knee_band_min_edge_stretch": 0.408,
+        "sock_volume_cm3": 315.28,
+        "eval_seconds": 18.6
+      }
+    },
+    "knee_90": {
+      "C0_LBS_k0": {
+        "min_clearance_mm": -1.112,
+        "max_penetration_mm": 1.112,
+        "penetrating_samples": 51,
+        "samples_total": 71680,
+        "tris_clearance_lt_3mm": 401,
+        "tris_total": 17920,
+        "inner_wall_min_clearance_mm": -1.112,
+        "triangle_intersections_sock_body": 134,
+        "sock_self_intersections": 154,
+        "max_edge_stretch": 2.248,
+        "min_edge_stretch": 0.235,
+        "knee_band_max_edge_stretch": 2.248,
+        "knee_band_min_edge_stretch": 0.235,
+        "sock_volume_cm3": 299.05,
+        "eval_seconds": 20.3
+      },
+      "D4_DQS_k4": {
+        "min_clearance_mm": -10.732,
+        "max_penetration_mm": 10.732,
+        "penetrating_samples": 1786,
+        "samples_total": 71680,
+        "tris_clearance_lt_3mm": 786,
+        "tris_total": 17920,
+        "inner_wall_min_clearance_mm": -10.732,
+        "triangle_intersections_sock_body": 346,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.995,
+        "min_edge_stretch": 0.235,
+        "knee_band_max_edge_stretch": 1.995,
+        "knee_band_min_edge_stretch": 0.261,
+        "sock_volume_cm3": 315.78,
+        "eval_seconds": 18.7
+      }
+    },
+    "combo_hip30_knee60_ankle20": {
+      "C0_LBS_k0": {
+        "min_clearance_mm": -0.59,
+        "max_penetration_mm": 0.59,
+        "penetrating_samples": 2,
+        "samples_total": 71680,
+        "tris_clearance_lt_3mm": 160,
+        "tris_total": 17920,
+        "inner_wall_min_clearance_mm": -0.59,
+        "triangle_intersections_sock_body": 14,
+        "sock_self_intersections": 59,
+        "max_edge_stretch": 1.874,
+        "min_edge_stretch": 0.111,
+        "knee_band_max_edge_stretch": 1.874,
+        "knee_band_min_edge_stretch": 0.135,
+        "sock_volume_cm3": 306.08,
+        "eval_seconds": 18.3
+      },
+      "D4_DQS_k4": {
+        "min_clearance_mm": -1.584,
+        "max_penetration_mm": 1.584,
+        "penetrating_samples": 238,
+        "samples_total": 71680,
+        "tris_clearance_lt_3mm": 406,
+        "tris_total": 17920,
+        "inner_wall_min_clearance_mm": -1.584,
+        "triangle_intersections_sock_body": 152,
+        "sock_self_intersections": 0,
+        "max_edge_stretch": 1.648,
+        "min_edge_stretch": 0.357,
+        "knee_band_max_edge_stretch": 1.648,
+        "knee_band_min_edge_stretch": 0.408,
+        "sock_volume_cm3": 314.55,
+        "eval_seconds": 16.9
+      }
+    }
+  },
+  "wall_s": 163.5
+}

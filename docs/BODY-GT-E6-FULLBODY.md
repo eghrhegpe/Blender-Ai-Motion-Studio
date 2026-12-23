@@ -13,6 +13,7 @@
 2. **A/B/C 三方案里 A（原始 Anny + 全局 ARAP λ=1.1）仍最好。** B 把足部 ARAP 降到 0.2：翻转 8（7 severe），腿区极端四边面 42，SDF 均值反而从 1.176 升到 1.512 mm——直接放松 ARAP 确实会把折痕和极端面放回来。C 先按目标截面外接框预形变再拟合：预形变本身 0 翻转但 SDF 残差 `9.264 mm`，最终 `3 翻转（0 severe）`、SDF `1.605 mm`、腿区极端四边面 `18`，没有赢过 A。原因是中性 Anny 脚本来就接近目标尺寸（前掌 93.98 vs 94.02 mm、脚长 246.72 vs 246.69 mm、脚跟 65.17 vs 62.05 mm），A 的前掌变窄来自踝/小腿收窄沿 ARAP 的耦合；简单截面外接框预形变反而制造了截面形状误差。
 3. **补齐了自交检测盲区，脚趾根部仍有真实局部折叠。** 新的极端四边面表（翘曲>90° / 长宽比>10 / 面积比<0.25 / 局部 s2<0.1）显示：A 腿区极端四边面 **11 个**（中性腿基线 4 个，新增 7 个；前掌 7、小腿 2、脚趾 2），最大翘曲 `141.79°`；B 为 42 个、最大翘曲 `175.73°`；C 为 `12` 个。Blender 原生 Armature（LBS）+ Subdivision level 1 下 Python 与 Blender 顶点最大差仅为膝 90° `0.0003 mm` / 组合 `0.0087 mm`；膝 90° 实体着色侧视没有红面、轮廓连续，但**脚趾根部有 2 个 >90° 翘曲的窄红四边面**（细分后部分被平滑，视觉与 SAT 都漏掉同一四边面内部折叠）。所以“0 翻转、0 自交”仍不足以保证无局部折叠，后续应把极端四边面作为硬门禁。
 4. **同一个风格化完整人体能生成并静态穿上袜筒，但动态（屈膝）不合格。** 在 A 人体上生成 5,120 顶点 / 5,120 四边面 watertight 过膝袜筒（`surface_interp` 权重）：静态 0 穿插 / 0 自交 / 最差有符号间隙 `−1.129 mm`（无内部采样点）；膝 60° 60 穿插、膝 90° 178 穿插 + 80 自交（最差 `+1.954 mm`）、组合姿态 60 穿插。**静态适配通过，动态适配失败**——权重随人体表面插值，屈膝时袜筒在膝窝被压穿/起褶，不能按“已适配”交付。
+5. **接入远端 E5-D 后：中性人体结论不能直接迁移；改用 LBS + 权重平滑 + 6.0mm 静态构建档后，四姿态全部通过三角级验收。** E5-D 派生袜筒（8,960v / 8,960q watertight）在 E6 人体上：DQS + smooth k4（4.0mm 档）膝 90° 穿入 `−10.73 mm`、346 对三角穿插（自交 0）；换 LBS + smooth k4、构建档提到 `6.0mm` 后 static `+6.022`、knee_60 `+1.032`、knee_90 `+0.203`、combo `+1.032` mm 最小间隙，**四姿态 0 穿插 / 0 自交**，最大边长拉伸 `1.682`（膝 90°）。这是首个在 E6 风格化腿上四姿态全过的袜筒配置；代价是静态间隙 6mm（比 4mm 设计档宽松 2mm），贴体度与视觉自然度见 §4.1 与拼图。
 
 ## 1. 完整网格局部拟合（无切割）
 
@@ -84,6 +85,29 @@
 
 ![E6 风格化完整人体穿袜筒三姿态：静态、膝 90°、髋膝踝组合（橙色为袜筒）](media/evidence/body-gt/e6_sock_panel.webp)
 
+### 4.1 接入远端 E5-D（DQS/Laplacian）与 LBS 对照
+
+rebase 到上游 `cba2946` 后，按 `docs/BODY-GT-E5-INDEPENDENT-SOCK.md` §7.3–7.5 的 E5-D 方案（Laplacian 权重平滑 `k=4, λ=0.5` + DQS）在 E6 A 人体上复验。新袜筒由 `e6_sock_e5d.py` 生成：`e6.section_loop_plus` + 真 3D 最近点不动点的 `_true_offset_rings_plus`、`build_tube_plus`（2mm 壁厚、`nr=56`、`ns=80`，按目标静态间隙做 2 轮补正），8,960 顶点 / 8,960 四边面 watertight，z `[-775.8, -296.2] mm`。权重用 E5 `surface_interp` 后做 E5-D `smooth_weights(W,F,4,0.5)`；间隙口径改为 E5-D `clearance_stats`（每个三角 4 个内点，共 71,680 采样；**正=离体间隙，负=穿入**，与 §4 旧表符号相反），身体三角取近腿裁剪，自交用全部袜筒三角。
+
+| 配置（静态构建档） | 蒙皮 / 权重 | static 最小间隙 / 穿插 / 自交 | knee_60 | knee_90 | combo（髋30+膝60+踝20） | 判定 |
+| --- | --- | --- | --- | --- | --- | --- |
+| C0（4.0mm，313.94 cm³） | LBS + `surface_interp` k0 | +4.017 / 0 / 0 | −0.590 / 14 / 30 | −1.112 / 134 / 154 | −0.590 / 14 / 59 | 失败 |
+| D4（4.0mm，313.94 cm³） | **DQS** + smooth k4 | +4.017 / 0 / 0 | −1.584 / 152 / 0 | **−10.732 / 346 / 0** | −1.584 / 152 / 0 | 失败（90° 灾难性穿入） |
+| LBS k4（4.0mm） | LBS + smooth k4 | +4.017 / 0 / 0 | −0.352 / 48 / 0 | −1.068 / 66 / 0 | −0.352 / 48 / 0 | 失败（间隙不足） |
+| LBS k4（5.5mm，323.66 cm³） | LBS + smooth k4 | +5.519 / 0 / 0 | +0.648 / 0 / 0 | −0.172 / 22 / 0 | +0.648 / 0 / 0 | knee90 差 0.17mm |
+| **LBS k4（6.0mm，326.82 cm³）** | **LBS + smooth k4** | **+6.022 / 0 / 0** | **+1.032 / 0 / 0** | **+0.203 / 0 / 0** | **+1.032 / 0 / 0** | **四姿态通过** |
+
+每格为 `min_clearance_mm / triangle_intersections_sock_body / sock_self_intersections`。边长拉伸（max/min，袜筒网格边）：LBS k4 4.0mm 膝 60 `1.502/0.400`、膝 90 `1.654/0.235`；5.5mm 膝 60 `1.517/0.409`、膝 90 `1.675/0.236`；6.0mm 膝 60 `1.522/0.420`、膝 90 `1.682/0.239`（膝 90 最小拉伸 0.239 是内膝压缩，未造成自交）。对比 C0 4.0mm 膝 60 `1.874/0.135`、膝 90 `2.248/0.235`：**权重平滑 k4 把最大拉伸从 2.25 压到 1.65–1.68，并消除全部袜筒自交；真正的瓶颈从“自交/拉伸”变成“静态构建间隙不够”。**
+
+关键判断：
+
+- **E5-D 的 DQS 结论不能直接迁移到 E6 风格化腿。** 上游 E5-D 只在膝 40° 以内的 30/40/20 组合验证（中性人体动态 3.02mm）；E6 要求膝 60°/90°，同一套 DQS+smooth k4 在 60° 已穿入 1.58mm，90° 穿入 10.73mm、346 对交叉——DQS 把相邻骨骼旋转混合后在大屈曲角下失去体积/折入，比 LBS 更差（自交仍为 0，说明平滑本身有效，问题在 DQS）。未单骨 sweep 定位根因，先记作负结果。
+- **LBS + smooth k4 是当前可用配置。** 4.0mm 档失败只差间隙；5.5mm 档 knee60 与 combo 已通过、knee90 差 0.172mm/22 对交叉；6.0mm 档四姿态全过（最紧是 knee_90 +0.203mm）。monotonic：4.0→5.5→6.0 的 knee90 最小间隙 −1.068→−0.172→+0.203，未出现新的自交（始终 0），拉伸略增但可控。
+- **代价与边界**：6.0mm 静态间隙使袜筒比原设计 4mm 宽松 2mm（体积 313.94→326.82 cm³），静态外观更像宽松过膝袜而非紧贴压缩袜；膝 90° 最大拉伸 1.682、最小 0.239，内膝有压缩褶皱但无自交/穿插。仍只验证了 4 个离散姿态（不是连续帧/动画），且只验 E6 A 人体右腿。
+- 复现：`e6_sock_e5d.py` → `out/e6/sock_e5d_report.json`（C0/D4）；`e6_sock_lbs_k4.py --target-mm 6.0 --k 4` → `out/e6/sock_e5d_lbs_target6.0_report.json`；Blender 图 `e6_sock_e5d_blender.py`（D4/C0 失败基线）与 `e6_sock_lbs_blender.py`（LBS k4 通过版 5 图）。归档：`docs/media/evidence/body-gt/sock_e5d_report.json`、`sock_e5d_lbs_k4.json`、`sock_e5d_lbs_target5.5_report.json`、`sock_e5d_lbs_target6.0_report.json`。
+
+![E6-D 袜筒对比：上排 LBS+smooth k4 6.0mm 四姿态通过；下排 4.0mm 基线（D4 static、C0 knee90 白色皮肤穿出、D4 knee90 膝部穿插、D4 combo）](media/evidence/body-gt/e6_sock_e5d_panel.webp)
+
 ## 5. 复现
 
 仓库根目录：
@@ -95,6 +119,15 @@ python3 workbench/body-gt/e6_fullbody_stylized.py --out workbench/body-gt/out/e6
 python3 workbench/body-gt/e6_fullbody_stylized.py --out workbench/body-gt/out/e6 --skip-blender --skip-sock
 # 2) 袜筒三姿态渲染（依赖上一步的 out/e6/e6_best_body_v.npy；调用 e6_sock_blender.py）
 python3 workbench/body-gt/e6_sock_render.py
+
+# 2b) E6-D 袜筒对照（依赖 out/e6/e6_best_body_v.npy）
+#   D4(DQS)/C0(LBS) 4.0mm 报告；LBS+smooth k4 通过版（默认 6.0mm；可选 --target-mm 5.5）
+python3 workbench/body-gt/e6_sock_e5d.py --out workbench/body-gt/out/e6
+python3 workbench/body-gt/e6_sock_lbs_k4.py --target-mm 6.0 --k 4
+#   Blender 渲染：D4/C0 失败基线 4 图 + LBS k4 通过版 5 图
+blender -b --python workbench/body-gt/e6_sock_e5d_blender.py -- workbench/body-gt/out/e6
+blender -b --python workbench/body-gt/e6_sock_lbs_blender.py -- \
+  workbench/body-gt/out/e6 e6_sock_lbs_target6.0 e6_sock_lbs60
 
 # 3) 归档报告与回归测试
 python3 -m unittest tests.test_body_e6_report tests.test_docs tests.test_body_metrics \
@@ -109,6 +142,7 @@ python3 -m unittest tests.test_body_e6_report tests.test_docs tests.test_body_me
 
 1. **脚趾根部内部折叠**：A 仍有 2 个翘曲 >90° 四边面（3–4 / 4–5 趾缝），SAT 不计同四边面内部折叠；需要局部靶面重采样/修形或接受“细分后外观可读”，但生产验收应加极端面硬门禁。
 2. **前掌/脚跟仍偏窄**：A 前掌 −6.21 mm、脚跟 −3.85 mm；C 的截面预形变未解决，下一版需换成真正的平滑语义预形变或局部参考形变，而非 bbox 缩放。
-3. **袜筒动态失败**：knee_60/90 穿插与 knee_90 自交未修；需要专用袜筒蒙皮/膝部余量/后解算，不是本轮已交付能力。
+3. **袜筒动态已找到可用档，但不是设计档贴体度**：6.0mm 静态构建档 + LBS + 权重平滑 k4 四姿态通过；代价是比 4mm 设计档宽松 2mm，且 DQS 在膝 60°/90° 失效的根因未做单骨 sweep；未做连续帧/动画与衣物自交（中间帧）验收；换人体比例或袜长需重新扫档。
+3b. **E5-D 对照的适用范围**：上游 E5-D 的中性人体动态结论（30/40/20，DQS）不能外推到 E6 风格化腿的 60°/90°；E6-D 通过配置是 LBS 而非 DQS，二者不可混称“已接入 E5-D DQS”。
 4. **完整人体只完成右腿风格化**：其余身体仍为中性 Anny；左右腿对称风格化、骨盆过渡美化、鞋/衣适配均未做。
 5. **度量边界**：间隙值已与 E5 静态核对等价，但仅静态单点验证；Blender 视觉为单相机、20 samples，未做多视角/动画帧序列验收；未跑全量 `run_tests.py` 浏览器/引擎课程测试（只跑文档与人体相关单测）。

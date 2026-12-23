@@ -1,0 +1,38 @@
+{
+  "knee_60": {
+    "min_clearance_mm": -0.352,
+    "max_penetration_mm": 0.352,
+    "penetrating_samples": 9,
+    "samples_total": 71680,
+    "tris_clearance_lt_3mm": 220,
+    "tris_total": 17920,
+    "triangle_intersections_sock_body": 48,
+    "sock_self_intersections": 0,
+    "max_edge_stretch": 1.502,
+    "min_edge_stretch": 0.4
+  },
+  "knee_90": {
+    "min_clearance_mm": -1.068,
+    "max_penetration_mm": 1.068,
+    "penetrating_samples": 27,
+    "samples_total": 71680,
+    "tris_clearance_lt_3mm": 469,
+    "tris_total": 17920,
+    "triangle_intersections_sock_body": 66,
+    "sock_self_intersections": 0,
+    "max_edge_stretch": 1.654,
+    "min_edge_stretch": 0.235
+  },
+  "combo": {
+    "min_clearance_mm": -0.352,
+    "max_penetration_mm": 0.352,
+    "penetrating_samples": 9,
+    "samples_total": 71680,
+    "tris_clearance_lt_3mm": 220,
+    "tris_total": 17920,
+    "triangle_intersections_sock_body": 48,
+    "sock_self_intersections": 0,
+    "max_edge_stretch": 1.502,
+    "min_edge_stretch": 0.4
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "static": {
+    "min_clearance_mm": 5.519,
+    "max_penetration_mm": 0.0,
+    "penetrating_samples": 0,
+    "samples_total": 71680,
+    "tris_clearance_lt_3mm": 0,
+    "tris_total": 17920,
+    "inner_wall_min_clearance_mm": 5.519,
+    "triangle_intersections_sock_body": 0,
+    "sock_self_intersections": 0,
+    "max_edge_stretch": 1.0,
+    "min_edge_stretch": 1.0
+  },
+  "info": {
+    "rings": 56,
+    "segments": 80,
+    "target_static_inner_min_mm": 5.5,
+    "geo_inner_mm": 6.63,
+    "geo_outer_mm": 8.63,
+    "wall_thickness_mm": 2.0,
+    "achieved_static_min_clearance_mm": 5.519,
+    "z_range": [
+      -0.7758,
+      -0.2962
+    ],
+    "vertices": 8960,
+    "quads": 8960,
+    "watertight": true,
+    "volume_cm3": 323.66,
+    "clearance_passes": [
+      {
+        "pass": 0,
+        "geo_inner_mm": 6.5,
+        "geo_outer_mm": 8.5,
+        "static_min_clearance_mm": 5.389
+      },
+      {
+        "pass": 1,
+        "geo_inner_mm": 6.63,
+        "geo_outer_mm": 8.63,
+        "static_min_clearance_mm": 5.519
+      }
+    ]
+  },
+  "target_mm": 5.5,
+  "skin": "LBS",
+  "smooth_k": 4,
+  "poses": {
+    "knee_60": {
+      "min_clearance_mm": 0.648,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 96,
+      "tris_total": 17920,
+      "inner_wall_min_clearance_mm": 0.648,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 0,
+      "max_edge_stretch": 1.517,
+      "min_edge_stretch": 0.409
+    },
+    "knee_90": {
+      "min_clearance_mm": -0.172,
+      "max_penetration_mm": 0.172,
+      "penetrating_samples": 6,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 271,
+      "tris_total": 17920,
+      "inner_wall_min_clearance_mm": -0.172,
+      "triangle_intersections_sock_body": 22,
+      "sock_self_intersections": 0,
+      "max_edge_stretch": 1.675,
+      "min_edge_stretch": 0.236
+    },
+    "combo_hip30_knee60_ankle20": {
+      "min_clearance_mm": 0.648,
+      "max_penetration_mm": 0.0,
+      "penetrating_samples": 0,
+      "samples_total": 71680,
+      "tris_clearance_lt_3mm": 96,
+      "tris_total": 17920,
+      "inner_wall_min_clearance_mm": 0.648,
+      "triangle_intersections_sock_body": 0,
+      "sock_self_intersections": 0,
+      "max_edge_stretch": 1.517,
+      "min_edge_stretch": 0.409
+    }
+  }
+}

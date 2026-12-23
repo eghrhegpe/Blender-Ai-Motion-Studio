@@ -74,5 +74,55 @@ class BodyE6ReportTests(unittest.TestCase):
         self.assertGreater(poses["combo_hip30_knee60_ankle20"]["triangle_intersections_sock_body"], 0)
 
 
+class BodyE6SockE5DTests(unittest.TestCase):
+    """E6-D: E5-D derived sock on the stylized full body (DQS/C0 fail, LBS+k4 6.0mm pass)."""
+
+    @classmethod
+    def setUpClass(cls):
+        ev = ROOT / "docs" / "media" / "evidence" / "body-gt"
+        cls.c0d4 = json.loads((ev / "sock_e5d_report.json").read_text(encoding="utf-8"))
+        cls.lbs60 = json.loads((ev / "sock_e5d_lbs_target6.0_report.json").read_text(encoding="utf-8"))
+        cls.lbs55 = json.loads((ev / "sock_e5d_lbs_target5.5_report.json").read_text(encoding="utf-8"))
+        cls.lbs40 = json.loads((ev / "sock_e5d_lbs_k4.json").read_text(encoding="utf-8"))
+
+    def test_dqs_negative_result_at_knee90(self):
+        poses = self.c0d4["poses"]
+        st = poses["static"]
+        self.assertEqual(st["sock_self_intersections"], 0)
+        self.assertEqual(st["triangle_intersections_sock_body"], 0)
+        self.assertGreater(st["min_clearance_mm"], 3.5)
+        k90 = poses["knee_90"]["D4_DQS_k4"]
+        self.assertLess(k90["min_clearance_mm"], -5.0)
+        self.assertGreater(k90["triangle_intersections_sock_body"], 200)
+        self.assertEqual(k90["sock_self_intersections"], 0)
+        self.assertGreater(poses["knee_90"]["C0_LBS_k0"]["sock_self_intersections"], 0)
+
+    def test_lbs_smooth_k4_6mm_passes_all_poses(self):
+        r = self.lbs60
+        self.assertEqual((r["skin"], r["smooth_k"]), ("LBS", 4))
+        self.assertEqual(r["target_mm"], 6.0)
+        self.assertEqual(r["static"]["triangle_intersections_sock_body"], 0)
+        self.assertEqual(r["static"]["sock_self_intersections"], 0)
+        self.assertGreater(r["static"]["min_clearance_mm"], 5.95)
+        for p in ("knee_60", "knee_90", "combo_hip30_knee60_ankle20"):
+            pose = r["poses"][p]
+            self.assertGreater(pose["min_clearance_mm"], 0.0, p)
+            self.assertEqual(pose["triangle_intersections_sock_body"], 0, p)
+            self.assertEqual(pose["sock_self_intersections"], 0, p)
+            self.assertLess(pose["max_edge_stretch"], 1.75, p)
+
+    def test_clearance_target_monotonic_knee90(self):
+        vals = [self.lbs40["knee_90"]["min_clearance_mm"],
+                self.lbs55["poses"]["knee_90"]["min_clearance_mm"],
+                self.lbs60["poses"]["knee_90"]["min_clearance_mm"]]
+        self.assertLess(vals[0], vals[1])
+        self.assertLess(vals[1], vals[2])
+        self.assertLess(vals[1], 0.0)
+        self.assertGreater(vals[2], 0.0)
+        self.assertEqual(self.lbs40["knee_90"]["sock_self_intersections"], 0)
+        for r in (self.lbs55, self.lbs60):
+            self.assertEqual(r["poses"]["knee_90"]["sock_self_intersections"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
