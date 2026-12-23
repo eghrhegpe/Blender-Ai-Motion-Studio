@@ -1,5 +1,7 @@
 # Sock/Boot C 路工程可靠性报告
 
+> 实验记录（2026-12-23）· 基线 `origin/master` `5a1e5df`；分支 `exp/sock-c`。后续 E5-D 在 `f010aad` 追加了姿态优化权重与靴筒泛化，结论以该文为准。
+
 分支：`exp/sock-c`（基于 `origin/master` `5a1e5df`）。  
 数据：`/home/user/sockboots-data/anny-reference/anny_reference.npz`（只读，不入库）。  
 本报告只覆盖 C 路：Cursor Pivot、UV、骨权重/动态穿模、负控、门禁口径。A/B 路课程 JSON 与其他 worktree 未修改。

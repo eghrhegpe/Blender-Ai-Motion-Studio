@@ -49,3 +49,5 @@
 | [BODY-GT-E5-INDEPENDENT-SOCK.md](../BODY-GT-E5-INDEPENDENT-SOCK.md) | 实验记录（2026-12-23） | E5 独立过膝袜筒 + 三种独立权重转移 + 三角级穿插验收（surface_interp 0 相交 0 自交、间隙 0.26 mm；B 旧袜 5.7/12.2 mm）；§7 E5-D：D 组（Laplacian 权重平滑 + DQS）设计档 静态 3.97 / 动态 3.02 mm、0 相交 0 自交、拉伸 1.79/0.53，靴筒泛化 动态 4.18 mm；贴体档动态 1.79 mm |
 | [F1-ASSEMBLY-CONTRACT.md](../F1-ASSEMBLY-CONTRACT.md) | 当前事实源（2026-12-23） | F1 跨物体装配契约：章节 relations 表面距离测量、正式课程关系、16mm 负控、BVH 性能与复现命令 |
 | [BODY-GT-E3-QUALITY.md](../BODY-GT-E3-QUALITY.md) | 实验记录（2026-12-23） | E3 质量验收：足部三目标（椭球 32 翻转 / 加五趾 54 / 独立模板 0，模板前掌仍窄 6.1mm）；E3.2 质量扩展（模板 p95 长宽比 5.94、翘曲 23.5°、Jacobian p95 1.62、自交 0）；截断环阶梯审计与探针压塌边；E3.3 膝 40/60/90、踝四向、组合姿态全部 0 翻转 0 自交 |
+| [BODY-FOOT-LAST-EXPERIMENT.md](../BODY-FOOT-LAST-EXPERIMENT.md) | 实验记录（2026-12-23） | B 路实验 D：Anny 真实脚→袜壳→可复用鞋楦（五趾合并包络、高跟 pitch）→短靴/低帮派生；3 体型×左右脚，非流形/退化/自交/三角相交/内点全 0 |
+| [SOCKBOOT-RELIABILITY.md](../SOCKBOOT-RELIABILITY.md) | 实验记录（2026-12-23） | C 路工程可靠性：Cursor Pivot 根因（几何正确、修 G 引导）、UV 2K 探针、Anny 权重 E0–E3 与三层精确穿模/动态步态/四类负控、门禁排序口径 |

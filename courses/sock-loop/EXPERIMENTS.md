@@ -1,5 +1,8 @@
 # 三路建模实验记录（袜子 · 靴子 · 人体衍生探针）
 
+> 后续（2026-12-23）：A 路把课程优化为袜子 59 步 / 靴子 117 步，见 [ROUTE-OPT.md](ROUTE-OPT.md)；B 路真实人体鞋楦见 [BODY-FOOT-LAST-EXPERIMENT.md](../../docs/BODY-FOOT-LAST-EXPERIMENT.md)；C 路可靠性见 [SOCKBOOT-RELIABILITY.md](../../docs/SOCKBOOT-RELIABILITY.md)。本文件保留 f0d2dcd 基线口径的旧数字。
+
+
 > 状态：实验记录。两门隐藏实验课已通过 `studio.py check`、`studio.py preview`、Blender 原生重放与五视角截图；
 > 路线 C 为**引擎外** Blender 探针，不对应课程 JSON。定量表由 `courses/sock-loop/tools/compare_routes.py`
 > 从课程 JSON 与 `build/probe/` 探针产物实测生成，不手填。
