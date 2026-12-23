@@ -221,6 +221,17 @@ class BaseAvatarBaselineTest(unittest.TestCase):
         self.assertIn("base vest clips the body", b["verdict"])
 
 
+class CollarLoopRejectionTest(unittest.TestCase):
+    def test_fitted_loop_is_documented_as_rejected(self):
+        # a measured, non-circular ring was tried (collar_lib.limb_ring_loop) and made the
+        # fit far worse; the doc must keep that negative result next to the shipped circle
+        doc = DOC.read_text(encoding="utf-8")
+        for needle in ("实测贴合环", "limb_ring_loop", "扫掠坐标架", "200（截断）"):
+            self.assertIn(needle, doc)
+        lib = (WB / "collar_lib.py").read_text(encoding="utf-8")
+        self.assertIn("def limb_ring_loop", lib)
+
+
 class CollarKnowledgeDeliveryTest(unittest.TestCase):
     def test_scripts_doc_json_and_images_exist(self):
         for s in SCRIPTS:

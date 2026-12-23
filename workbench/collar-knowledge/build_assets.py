@@ -45,7 +45,7 @@ COLLAR_CLEARANCE_MM = 6.0
 FRONT_GAP_DEG = 72.0
 CUFF_CENTER = (0.205, 0.0, 1.257)
 CUFF_AXIS = (1.0, 0.0, 0.0)
-CUFF_RADIUS_MM = 63.0
+CUFF_RADIUS_MM = 63.0      # kept only as the nominal radius reported in the doc
 CUFF_TILT_DEG = 90.0
 
 SPECS = {
@@ -111,7 +111,13 @@ def build_one(key, coll, mats, loop, info, profiles_coll):
         pts = clb.open_front(loop, gap_deg=FRONT_GAP_DEG, resample=len(sp["radius_profile"]))
         cyclic = False
     else:
-        pts = clb.circle_loop(CUFF_CENTER, CUFF_AXIS, CUFF_RADIUS_MM, n=len(sp["radius_profile"]))
+        # NOTE: a *fitted* (non-circular) loop was tried and rejected -- see
+        # docs/COLLAR-KNOWLEDGE.md 8.3.  On a path whose radius varies by ~20 mm the sweep
+        # frame rotates, so the fold's fall side dives into the sleeve: 200 pairs at REST
+        # vs 0 for the plain circle.  The circle stays as the shipped reference frame.
+        pts = clb.circle_loop(CUFF_CENTER, CUFF_AXIS, CUFF_RADIUS_MM,
+                              n=len(sp["radius_profile"]))
+        cuff_loop_info = None
         cyclic = True
     tilts = [sp.get("tilt_deg", 0.0)] * len(pts)
     ob, prof = clb.build_collar(sp["name"], coll, mats[sp["mat"]], loop_points=pts,
@@ -124,9 +130,10 @@ def build_one(key, coll, mats, loop, info, profiles_coll):
     bpy.context.view_layer.update()
     frame = (dict(center=CUFF_CENTER, up=CUFF_AXIS) if sp["kind"] == "closed_circle"
              else dict(center=(0.0, 0.0, COLLAR_Z0), up=(0.0, 0.0, 1.0)))
-    metrics = clb.audit_collar(ob, sec, loop_points=pts, frame=frame,
+    metrics = clb.audit_collar(ob, sec, loop_points=pts, frame=frame, limit=200,
                                body_host=bpy.data.objects.get("Tops"))
     metrics["spec"] = {"section": sec, "lean_deg": sp["lean_deg"], "cyclic": cyclic,
+                       "loop_info": (cuff_loop_info if sp["kind"] == "closed_circle" else None),
                        "front_gap_deg": FRONT_GAP_DEG if sp["kind"] == "open" else None,
                        "radius_profile": sp["radius_profile"], "tilt_deg": sp.get("tilt_deg", 0.0),
                        "material": sp["mat"], "role": sp["role"]}

@@ -1,6 +1,6 @@
 {
  "schema": "collar-knowledge-wear/v3",
- "generated_at_utc": "2026-12-23T16:26:05Z",
+ "generated_at_utc": "2026-12-23T16:29:41Z",
  "binding": "collars: rigid BONE parent to J_Bip_C_Chest; cuff: rigid BONE parent to J_Bip_L_UpperArm (shipped), plus a skinned mesh copy baked from the Curve master",
  "root_policy": "root band (collar line + stand*1.15 + 3 mm) may touch Tops by design; everything outside must stay clear; Body contacts are split into inherited (the body triangle also cuts Tops) vs attributed (it does not) and only attributed ones fail the gate -- see docs/GARMENT-FIT.md",
  "rest": {

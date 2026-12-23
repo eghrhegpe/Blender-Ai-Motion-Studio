@@ -200,6 +200,68 @@ def ring_loop(z0, n=20, clearance_mm=3.0, clamp_mm=(50.0, 78.0), front_dip_mm=5.
     return pts, info
 
 
+def limb_ring_loop(center, axis, n=20, clearance_mm=4.0, samples=72, band_mm=6.0,
+                   host="Tops", rmax=0.16, window=True):
+    """Closed loop around a limb axis, fitted to the *measured* sleeve radius.
+
+    A circle of one radius cannot hug a puffy sleeve: too big and its inner arc cuts the
+    torso, too small and it sinks into the sleeve.  So each control point takes the sleeve
+    radius along its own direction (window-max over neighbouring samples, same guard as
+    `ring_loop`) and adds the clearance.
+    """
+    c = np.asarray(center, dtype=float)
+    ax = np.asarray(axis, dtype=float)
+    ax = ax / np.linalg.norm(ax)
+    helper = np.array([0.0, 0.0, 1.0]) if abs(ax[2]) < 0.9 else np.array([1.0, 0.0, 0.0])
+    u = np.cross(ax, helper)
+    u /= np.linalg.norm(u)
+    v = np.cross(ax, u)
+
+    host_ob = bpy.data.objects.get(host)
+    vh, th = mk.evaluated_geometry(host_ob)
+    tree = mk.bvh_from(vh, th)
+
+    def cast(ang):
+        d = math.cos(ang) * u + math.sin(ang) * v
+        best = None
+        for dz in np.linspace(-band_mm * MM, band_mm * MM, 5):
+            origin = c + ax * float(dz) + d * 0.002
+            loc, nrm, idx, dist = tree.ray_cast(Vector(origin), Vector(d), rmax)
+            if loc is None:
+                continue
+            r = float((np.asarray(loc) - c) @ d)
+            if best is None or r > best:
+                best = r
+        return best
+
+    angs = [2.0 * math.pi * k / samples for k in range(samples)]
+    surf = np.asarray([cast(a) if cast(a) is not None else np.nan for a in angs], dtype=float)
+    idx = np.arange(samples)
+    good = ~np.isnan(surf)
+    if good.sum() < samples * 0.6:
+        raise RuntimeError("sleeve sampling failed: not enough host hits")
+    surf = np.interp(idx, idx[good], surf[good], period=samples)
+
+    pts = []
+    half = samples / (2.0 * n)
+    for k in range(n):
+        a = 2.0 * math.pi * k / n
+        cc = k * samples / n
+        if window:
+            js = [int(round(cc + t)) % samples for t in np.arange(-half, half + 0.5, 1.0)]
+            r = float(np.max(surf[js]))
+        else:
+            r = float(np.interp(cc, idx, surf, period=samples))
+        r += clearance_mm * MM
+        p = c + (math.cos(a) * u + math.sin(a) * v) * r
+        pts.append((float(p[0]), float(p[1]), float(p[2])))
+    info = {"clearance_mm": clearance_mm, "samples": samples, "n": n, "band_mm": band_mm,
+            "r_min_mm": round(float(np.min(surf)) / MM, 2),
+            "r_max_mm": round(float(np.max(surf)) / MM, 2),
+            "host": host, "window": window}
+    return pts, info
+
+
 def open_front(loop_points, gap_deg=68.0, resample=None):
     """Cut the front arc out of a closed loop -> an open collar path with two ends.
 
