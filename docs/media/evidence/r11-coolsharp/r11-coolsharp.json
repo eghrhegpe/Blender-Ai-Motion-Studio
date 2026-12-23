@@ -1,0 +1,149 @@
+{
+  "schema": "r11-coolsharp/v1",
+  "generated_at_utc": "2026-12-23T14:52:15Z",
+  "hair": {
+    "style": "long_straight",
+    "shell_rings": [
+      144,
+      30
+    ],
+    "shells": 2,
+    "strands": 26,
+    "vertices": 13380,
+    "bbox_m": [
+      [
+        -0.1286,
+        -0.1191,
+        1.031
+      ],
+      [
+        0.1286,
+        0.1442,
+        1.6064
+      ]
+    ],
+    "tip_z_mm": 1031.0,
+    "material": "CoolSharp_Hair",
+    "texture": "HairNavyTex",
+    "modifier": [
+      "SOLIDIFY"
+    ],
+    "generator": "workbench/r-experiments/character_hair.py"
+  },
+  "face": {
+    "materials": [
+      "F00_000_00_FaceMouth_00_FACE",
+      "F00_000_00_EyeWhite_00_EYE",
+      "F00_000_00_FaceEyeline_00_FACE",
+      "F00_000_00_FaceEyelash_00_FACE",
+      "F00_000_00_FaceBrow_00_FACE",
+      "CoolSharp_Iris",
+      "F00_000_00_EyeHighlight_00_EYE",
+      "F00_000_00_Face_00_SKIN",
+      "F00_000_00_EyeExtra_01_EYE"
+    ],
+    "shape_keys": 57
+  },
+  "outfit": {
+    "F00_001_01_Tops_01_CLOTH": {
+      "material": "CoolSharp_Tops",
+      "tint": [
+        0.58,
+        0.62,
+        0.7
+      ],
+      "floor_gamma": [
+        120,
+        126,
+        140
+      ]
+    },
+    "F00_001_01_Bottoms_01_CLOTH": {
+      "material": "CoolSharp_Skirt",
+      "tint": [
+        0.44,
+        0.48,
+        0.6
+      ],
+      "floor_gamma": [
+        86,
+        96,
+        118
+      ]
+    },
+    "F00_001_01_Accessory_Tie_01_CLOTH": {
+      "material": "CoolSharp_Ribbon",
+      "tint": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "floor_gamma": [
+        214,
+        78,
+        62
+      ]
+    }
+  },
+  "stance": {
+    "arms_down_deg": 62.0,
+    "elbow_deg": 8.0,
+    "head_yaw_deg": 4.0,
+    "head_roll_deg": -3.0
+  },
+  "renders": {
+    "body": [
+      "build/round8/r11-coolsharp/renders/front.png",
+      "build/round8/r11-coolsharp/renders/three_quarter.png",
+      "build/round8/r11-coolsharp/renders/side.png",
+      "build/round8/r11-coolsharp/renders/back.png"
+    ],
+    "head": [
+      "build/round8/r11-coolsharp/renders/head_front.png",
+      "build/round8/r11-coolsharp/renders/head_three_quarter.png",
+      "build/round8/r11-coolsharp/renders/head_side.png",
+      "build/round8/r11-coolsharp/renders/head_back.png"
+    ],
+    "closeup": "build/round8/r11-coolsharp/renders/face_closeup.png",
+    "detail": [
+      "build/round8/r11-coolsharp/renders/hair_back_detail.png",
+      "build/round8/r11-coolsharp/renders/hair_side_detail.png"
+    ]
+  },
+  "animation": {
+    "keys": [
+      1,
+      7,
+      13,
+      19,
+      25
+    ],
+    "fps": 12,
+    "yaw_peak_deg": 7.0,
+    "mp4": "docs/media/evidence/r11-coolsharp/r11-idle.mp4",
+    "frames_dir": "build/round8/r11-coolsharp/anim",
+    "mp4_bytes": 29615
+  },
+  "outputs": {
+    "CoolSharp.blend": 19598986,
+    "CoolSharp.glb": 10831912,
+    "CoolSharp.vrm": 19585288
+  },
+  "vrm_ok": true,
+  "vrm_error": "",
+  "seconds": 113.21,
+  "limitations": [
+    "Long hair is the same lofted shell + lock generator as R10 with its own profile; no sculpting, no per-strand hair curves.",
+    "The straight fall is one shell, so it has no shoulder collision and will intersect the back of the blazer at the collar.",
+    "Iris is a low-compression hue shift of the template texture; no new iris art.",
+    "Outfit is MToon factors + luminance tints on the template meshes, no new garment geometry.",
+    "The idle is keyed on the existing rig and encoded to mp4; it is not inside the exported VRM and no runtime check was run."
+  ],
+  "sheets": [
+    "docs/media/evidence/r11-coolsharp/r11-views.png",
+    "docs/media/evidence/r11-coolsharp/r11-head.png",
+    "docs/media/evidence/r11-coolsharp/r11-before-after.png",
+    "docs/media/evidence/r11-coolsharp/r11-closeup.png",
+    "docs/media/evidence/r11-coolsharp/r11-hair-detail.png"
+  ]
+}

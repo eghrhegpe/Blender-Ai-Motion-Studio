@@ -71,8 +71,11 @@ class TestSweetOvalR10(unittest.TestCase):
     def test_script_has_no_shade_texture_on_hair_but_keeps_it_on_cloth(self):
         src = SCRIPT.read_text(encoding="utf-8")
         self.assertIn("unlink_shade_tex=True", src)   # hair
-        self.assertIn("def hair_clip", src)
-        self.assertIn("def idle_animation", src)
+        # geometry helpers live in the shared library now; the probe only holds the look
+        lib = (ROOT / "workbench/r-experiments/character_hair.py").read_text(encoding="utf-8")
+        self.assertIn("def hair_clip", lib)
+        self.assertIn("def idle_animation", lib)
+        self.assertIn("from character_hair import", src)
         self.assertIn("HairUnder", src)
         self.assertIn("unlink_shade_tex=False", src)  # cloth
 
