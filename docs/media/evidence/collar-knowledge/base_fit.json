@@ -1,0 +1,72 @@
+{
+ "schema": "jk-base-fit/v1",
+ "generated_at_utc": "2026-12-23T15:12:41Z",
+ "character": "jk-girl-unified.blend",
+ "pose": "REST",
+ "q": "does the base clothing already clip the body?",
+ "pairs": {
+  "Tops_vs_Body": {
+   "pairs_exact": 335,
+   "truncated": false,
+   "min_mm": 0.0092,
+   "p05_mm": 3.258,
+   "p95_mm": 36.531
+  },
+  "Tops_vs_Hair": {
+   "pairs_exact": 27,
+   "truncated": false,
+   "min_mm": 2.9875,
+   "p05_mm": 16.939,
+   "p95_mm": 367.655
+  },
+  "Tops_self": {
+   "pairs_exact": 0,
+   "truncated": false
+  },
+  "Skirt_vs_Body": {
+   "pairs_exact": 72,
+   "truncated": false,
+   "min_mm": 3.1597,
+   "p05_mm": 5.787,
+   "p95_mm": 64.668
+  },
+  "Skirt_vs_Hair": {
+   "pairs_exact": 0,
+   "truncated": false,
+   "min_mm": 247.8354,
+   "p05_mm": 271.927,
+   "p95_mm": 619.2
+  },
+  "Skirt_self": {
+   "pairs_exact": 0,
+   "truncated": false
+  }
+ },
+ "topology": {
+  "Tops": {
+   "vertices": 1425,
+   "edges": 3469,
+   "triangles": 2066,
+   "components": 22,
+   "boundary_edges": 740,
+   "nonmanifold_edges": 0,
+   "closed_manifold": false,
+   "euler_characteristic": 22,
+   "signed_volume_m3": 0.017,
+   "volume_cm3": 17473.111
+  },
+  "Skirt": {
+   "vertices": 742,
+   "edges": 1381,
+   "triangles": 700,
+   "components": 61,
+   "boundary_edges": 662,
+   "nonmanifold_edges": 0,
+   "closed_manifold": false,
+   "euler_characteristic": 61,
+   "signed_volume_m3": 0.039,
+   "volume_cm3": 39102.242
+  }
+ },
+ "verdict": "base vest clips the body in 335 triangle pairs at REST (min 0.0092 mm): any accessory fitted on the vest inherits this, so accessory-vs-Body gates are meaningless until the base garment is fixed (push the vest out / shrinkwrap it onto the body)."
+}

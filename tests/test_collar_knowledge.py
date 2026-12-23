@@ -14,7 +14,7 @@ EV = ROOT / "docs" / "media" / "evidence" / "collar-knowledge"
 WB = ROOT / "workbench" / "collar-knowledge"
 DOC = ROOT / "docs" / "COLLAR-KNOWLEDGE.md"
 SCRIPTS = ("collar_lib.py", "build_assets.py", "wear_assets.py", "skin_copy.py",
-           "render_assets.py", "render_worn.py")
+           "probe_base_fit.py", "render_assets.py", "render_worn.py")
 ASSET_IMAGES = (
     "01_shirt_front.webp", "02_shirt_front34.webp", "03_shirt_side.webp",
     "04_shirt_back34.webp", "05_sailor_front34.webp", "06_sailor_back34.webp",
@@ -188,6 +188,22 @@ class CollarKnowledgeAssetsTest(unittest.TestCase):
         self.assertIn("fit, not binding", ab["verdict"])
 
 
+class BaseAvatarBaselineTest(unittest.TestCase):
+    def test_base_clothing_already_clips_the_body(self):
+        # the finding that explains every "Body" contact: the base vest itself clips
+        b = load("base_fit.json")
+        self.assertEqual(b["schema"], "jk-base-fit/v1")
+        self.assertEqual(b["pose"], "REST")
+        tops = b["pairs"]["Tops_vs_Body"]
+        self.assertFalse(tops["truncated"])
+        self.assertGreater(tops["pairs_exact"], 100)
+        self.assertLess(tops["min_mm"], 0.1)
+        self.assertFalse(b["topology"]["Tops"]["closed_manifold"])
+        self.assertGreater(b["topology"]["Tops"]["boundary_edges"], 500)
+        self.assertGreater(b["pairs"]["Skirt_vs_Body"]["pairs_exact"], 50)
+        self.assertIn("base vest clips the body", b["verdict"])
+
+
 class CollarKnowledgeDeliveryTest(unittest.TestCase):
     def test_scripts_doc_json_and_images_exist(self):
         for s in SCRIPTS:
@@ -197,7 +213,7 @@ class CollarKnowledgeDeliveryTest(unittest.TestCase):
         doc = DOC.read_text(encoding="utf-8")
         for needle in ("L7", "stand", "fall", "根部承载区", "tilt", "Walk"):
             self.assertIn(needle, doc)
-        for j in ("collar_metrics.json", "wear_metrics.json",
+        for j in ("collar_metrics.json", "wear_metrics.json", "base_fit.json",
                   "render_report.json", "render_worn_report.json"):
             self.assertTrue((EV / j).is_file(), j)
         for img in ASSET_IMAGES + WORN_IMAGES:
