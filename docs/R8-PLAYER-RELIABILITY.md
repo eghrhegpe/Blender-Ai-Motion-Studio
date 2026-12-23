@@ -89,12 +89,12 @@ R8 交付指标对应：错误同步画面 0、异步旧请求覆盖 0、永久 
 
 ## 6. 四阶段发布验收
 
-1. **构建正确**：本地夹具构建 3 门课程（mug/chunked/13 块、tshirt-d/chapter/6 块、chair/single/1 块）全部通过 schema2 清单校验；相关单测 35 passed；完整 `run_tests.py --fast` 见提交前日志与 CI。
+1. **构建正确**：本地夹具构建 3 门课程（mug/chunked/13 块、tshirt-d/chapter/6 块、chair/single/1 块）全部通过 schema2 清单校验；相关单测 35 passed；`run_tests.py --fast` 共 **981 项测试全部 PASS**（254.5s，E8 修正旧静态断言后复跑，日志：unit tests: PASS）。
 2. **本地浏览器正确**：§4 的 13 场景门禁全部通过（`docs/media/evidence/r8-player-gate.json`）。
 3. **线上部署正确**：`tools/r8_release_verify.py` 检查线上 `practice/<cid>/index.html` 引用指纹 == 本地指纹、`lesson.data.js` 与所有外部 chunk 的 SHA-256 与本地构建一致、HTTP 200。
 4. **线上用户体验正确**：同一脚本新开浏览器不点击任何步骤按钮，从 0 连续播放到 mug 第 29 步，暂停截图 canvas，与离线夹具在相同 `dataset.frame` 的基准截图逐像素比较。
 
-> 第 3/4 阶段结果在推送到 `origin/master` 并等待 Pages 部署后写入 `docs/media/evidence/r8-release-verify.json`（见文末“上线验收结果”）。
+> 第 3/4 阶段结果已写入 `docs/media/evidence/r8-release-verify.json`（见 §9）。
 
 ## 7. 复现命令（明天照抄即可）
 
@@ -149,4 +149,13 @@ python3 run_tests.py --fast
 
 ## 9. 上线验收结果
 
-（推送并等待 Pages 部署后由 `tools/r8_release_verify.py` 填写，见 `docs/media/evidence/r8-release-verify.json`。）
+推送到 `origin/master`（commit `e84d1bf`，基于 `7ffece7`）后 Pages 构建部署，线上 `practice/mug/index.html` 指纹更新为 **`7cf872a3a1a9`**（旧缓存指纹 `9b77ea3a2ff8`）。`tools/r8_release_verify.py` 结果（证据 `docs/media/evidence/r8-release-verify.json`）：
+
+- **阶段 3 部署校验通过**：mug / tshirt-d / chair 三门课程 `index.html` 引用的 player 指纹均为 `7cf872a3a1a9`；`_viewer/7cf872a3a1a9/player.js` HTTP 200；`lesson.data.js` 与本地确定性构建逐字节 SHA-256 一致；外部 chunk 逐一校验（mug 12 个、tshirt-d 5 个、chair 0 个）全部 HTTP 200 且 SHA-256 一致；manifest 的 schema=2 与 `policy_id` 一致（mug `0d18c29267b7`）。
+- **阶段 4 线上体验通过**：新开 Chromium 上下文打开线上 mug 页面，**不点击任何步骤按钮**，从 `currentTime=0` 连续播放（6× 速度，仅用于缩短验收等待）到第 29 步，出现 `29 / 55`、`同步 3D`、`马克杯　·　操作区域`，无等待覆盖层；暂停时 `dataset.frame=2477`，`loaded=[0,2,3,4,5]`，5 次 chunk 请求全 200，0 页面错误、0 超时/重试，等待统计 `waits=0`。离线夹具按同一 `frame=2477` 渲染基准截图，两张 3D canvas 图像（470×396）逐像素比较：`mean_abs_diff=0.0`、`changed_pixel_ratio=0.0`。
+- 截图证据：`docs/media/evidence/r8-release-verify/online-mug-step29-full.png`、`online-mug-step29-canvas.png`、`offline-mug-step29-full.png`、`offline-mug-step29-canvas.png`。
+
+### 仍未解决 / 需知晓
+
+- 课程视频强切点相对步骤标注存在 0–10 帧滞后（§5），属于视频/标注层而非播放器提交层；若用户要求视频画面切点与 3D 完全齐平，需要后续重编码课程。
+- 首次从旧版本升级时，浏览器若仍缓存旧 `player.js`（只认 schema1），会看到“播放器与课程数据不兼容”错误并提示刷新；刷新一次后进入新指纹即正常。
