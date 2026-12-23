@@ -222,6 +222,15 @@
 
 - L5 飘带 / L6 二次元立体发束全部走 Blender 原生 `Curve` 中心线 + 截面 profile（`twist_mode='MINIMUM'`，未 Apply）；6 件资产 `closed_manifold` 且自交 0，GN 与原生 Bevel 体积差 1.4×10⁻⁵ %，统一 JK 上 Rest + Walk 10 帧根外交集 0。报告：[CURVE-KNOWLEDGE.md](CURVE-KNOWLEDGE.md)。
 
+### 5.12 三个独立可编辑角色（R9，2026-12-23）
+
+- **独立资产**：`face-characters` 交付物保存前会 `set_key_values(face, {})` 清零，本质是「支持三套预设的母版」。R9 改为 `bake_delta_into_basis`：身份位移同时加到 Basis 与所有其它键（局部坐标），相对 delta 不变 → 删掉 13 个中间键，每角色 **57 键（含 Basis）**；rest 误差 **0.000179 mm**，Joy 0.000221 / Surprised 0.000226 / Blink 0.000179 mm。GLB 0.43–0.67 s、VRM 10.6–11.5 s 回读均 57 键、表情键齐全、`rest_bbox_delta_mm = 0`。
+- **发型**：`Hair001` 10028 v / 264 岛，按岛分组后重组成 bob（删尾部、前侧发 0.72×，6762 v / 214 岛）、long（尾部 1.55×、收窄 0.50×、后推 0.075 m，10028 v）、side（尾部 1.45×、删 −X 侧、Bezier 曲线呆毛 `bevel 0.012` 收尖后 join 并绑 `J_Bip_C_Head`，8679 v / 245 岛）。发梢最低点 1362.6 / 1123.2 / 1152.1 mm。
+- **配色踩坑与修正**：第一版取材质第一个 `TEX_IMAGE`（实际是 spe/rim 图）且只改 Base Color → 发色几乎不变；MToon 的 `Shade Color Texture` 在本资产近全黑，是压制色相的主因。改为「亮度重建贴图（`floor 0.62`、`γ 0.5`）+ 断开 Shade Color Texture + 设 Shade Color 因子 0.55×target + Shading Shift −0.05 / Toony 0.85」后，粉 / 藏青 / 暖栗与紫 / 灰蓝 / 翠绿虹膜成立；代价是头发光照层次变平。
+- **轮廓**：去色灰模 alpha IoU SweetOval vs CoolSharp 0.9239/0.9301、vs GenkiRound 0.9549/0.9710、CoolSharp vs GenkiRound 0.9495/0.9471 → 躯干完全共用，差异集中在发区，身材/服装/站姿贡献 0，是下一轮首选投入点。
+- **表演**：24 帧 / 12 fps，转头 15°（f5–f11）→ 眨眼 1.0（f8）→ 微笑 0.7（f15–f19）→ 回正；每角色一段 mp4。无肢体动作：模板与 unified 文件均无可用 Action。
+- **成本**：单次全流程 **182.3 s**、0 API、0 人工。限制见报告第 7 节（发型为重组非雕刻、头发变平、表情兼容仅数值验证、未在独立 VRM 运行时验证）。报告：[R9-CHARACTERS.md](R9-CHARACTERS.md)。
+
 ## 6. 实验报告结构（e）
 
 以后每跑一条 R 路线（或 R 的下一阶段），报告一律按下面 8 节写，文件名 `docs/R-<路线>-<主题>.md` 并登记 `docs/index.d/evidence.md`：
