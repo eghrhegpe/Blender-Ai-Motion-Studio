@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "tools/semantics_ledger.py",
   "sources": {
-    "lesson": "章节 expect",
+    "lesson": "章节 expect / relations",
     "step": "步骤 expect",
     "judgment": "判断卡探针",
     "structure": "结构契约",
@@ -27,6 +27,7 @@
         "louver-array",
         "louver-copy",
         "mug",
+        "nightstand",
         "paired-support",
         "shelf",
         "tshirt-b",
@@ -55,6 +56,7 @@
         "louver-array",
         "louver-copy",
         "mug",
+        "nightstand",
         "paired-support",
         "shelf",
         "tshirt-b",
@@ -143,6 +145,7 @@
         "lamp",
         "louver-array",
         "mug",
+        "nightstand",
         "paired-support",
         "shelf",
         "sock-loop",
@@ -232,6 +235,17 @@
       ]
     },
     {
+      "id": "assembly",
+      "label": "装配表面关系",
+      "description": "同章对象表面最小距离：contact 接触 / gap 预期间隙 / clearance 安全间隙",
+      "courses": [
+        "chair",
+        "desk",
+        "lamp",
+        "nightstand"
+      ]
+    },
+    {
       "id": "selection",
       "label": "步骤选择意图",
       "description": "步骤完成时选中的边/点/面数量、环半径/高度与选区跨度比",
@@ -279,7 +293,8 @@
         "shell",
         "cavity",
         "control_cage",
-        "contact"
+        "contact",
+        "assembly"
       ],
       "layers": {
         "lesson": [],
@@ -323,7 +338,8 @@
         "shell",
         "cavity",
         "control_cage",
-        "contact"
+        "contact",
+        "assembly"
       ],
       "layers": {
         "lesson": [
@@ -376,7 +392,8 @@
         "shell",
         "cavity",
         "control_cage",
-        "contact"
+        "contact",
+        "assembly"
       ],
       "layers": {
         "lesson": [
@@ -418,6 +435,9 @@
         ],
         "self_intersection": [
           "lesson"
+        ],
+        "assembly": [
+          "lesson"
         ]
       },
       "missing": [
@@ -433,6 +453,7 @@
       ],
       "layers": {
         "lesson": [
+          "assembly",
           "envelope",
           "modifier_stack",
           "placement",
@@ -470,7 +491,8 @@
         "shell",
         "cavity",
         "control_cage",
-        "contact"
+        "contact",
+        "assembly"
       ],
       "layers": {
         "lesson": [],
@@ -502,6 +524,9 @@
         ],
         "self_intersection": [
           "lesson"
+        ],
+        "assembly": [
+          "lesson"
         ]
       },
       "missing": [
@@ -518,6 +543,7 @@
       ],
       "layers": {
         "lesson": [
+          "assembly",
           "envelope",
           "placement",
           "ray_section",
@@ -558,6 +584,7 @@
         "cavity",
         "control_cage",
         "contact",
+        "assembly",
         "selection"
       ],
       "layers": {
@@ -600,6 +627,7 @@
         "cavity",
         "control_cage",
         "contact",
+        "assembly",
         "selection"
       ],
       "layers": {
@@ -642,6 +670,7 @@
         "cavity",
         "control_cage",
         "contact",
+        "assembly",
         "selection"
       ],
       "layers": {
@@ -716,7 +745,8 @@
         ]
       },
       "missing": [
-        "seam"
+        "seam",
+        "assembly"
       ],
       "layers": {
         "lesson": [
@@ -802,7 +832,8 @@
       "missing": [
         "modifier_stack",
         "opening_loop",
-        "seam"
+        "seam",
+        "assembly"
       ],
       "layers": {
         "lesson": [
@@ -864,6 +895,9 @@
         ],
         "shell": [
           "structure"
+        ],
+        "assembly": [
+          "lesson"
         ]
       },
       "missing": [
@@ -876,6 +910,7 @@
       ],
       "layers": {
         "lesson": [
+          "assembly",
           "envelope",
           "modifier_stack",
           "placement",
@@ -931,6 +966,7 @@
         "cavity",
         "control_cage",
         "contact",
+        "assembly",
         "selection"
       ],
       "layers": {
@@ -976,6 +1012,7 @@
         "cavity",
         "control_cage",
         "contact",
+        "assembly",
         "selection"
       ],
       "layers": {
@@ -1024,7 +1061,8 @@
         "shell",
         "cavity",
         "control_cage",
-        "contact"
+        "contact",
+        "assembly"
       ],
       "layers": {
         "lesson": [
@@ -1047,15 +1085,25 @@
       "title": "双抽床头柜",
       "steps": 48,
       "chapters": 7,
-      "declared": {},
+      "declared": {
+        "envelope": [
+          "lesson"
+        ],
+        "placement": [
+          "lesson"
+        ],
+        "topology": [
+          "lesson"
+        ],
+        "assembly": [
+          "lesson"
+        ]
+      },
       "missing": [
-        "envelope",
-        "placement",
         "symmetry",
         "profile",
         "modifier_stack",
         "ray_section",
-        "topology",
         "self_intersection",
         "opening_loop",
         "seam",
@@ -1066,7 +1114,12 @@
         "selection"
       ],
       "layers": {
-        "lesson": [],
+        "lesson": [
+          "assembly",
+          "envelope",
+          "placement",
+          "topology"
+        ],
         "step": [],
         "judgment": [],
         "structure": [],
@@ -1107,6 +1160,7 @@
         "cavity",
         "control_cage",
         "contact",
+        "assembly",
         "selection"
       ],
       "layers": {
@@ -1152,6 +1206,7 @@
         "cavity",
         "control_cage",
         "contact",
+        "assembly",
         "selection"
       ],
       "layers": {
@@ -1190,7 +1245,8 @@
         "shell",
         "cavity",
         "control_cage",
-        "contact"
+        "contact",
+        "assembly"
       ],
       "layers": {
         "lesson": [],
@@ -1232,7 +1288,8 @@
         "shell",
         "cavity",
         "control_cage",
-        "contact"
+        "contact",
+        "assembly"
       ],
       "layers": {
         "lesson": [
@@ -1282,7 +1339,8 @@
         "shell",
         "cavity",
         "control_cage",
-        "contact"
+        "contact",
+        "assembly"
       ],
       "layers": {
         "lesson": [
@@ -1332,7 +1390,8 @@
         "shell",
         "cavity",
         "control_cage",
-        "contact"
+        "contact",
+        "assembly"
       ],
       "layers": {
         "lesson": [
@@ -1381,7 +1440,8 @@
         "shell",
         "cavity",
         "control_cage",
-        "contact"
+        "contact",
+        "assembly"
       ],
       "layers": {
         "lesson": [
@@ -1448,7 +1508,8 @@
         "ray_section",
         "cavity",
         "control_cage",
-        "contact"
+        "contact",
+        "assembly"
       ],
       "layers": {
         "lesson": [
@@ -1515,7 +1576,8 @@
         "shell",
         "cavity",
         "control_cage",
-        "contact"
+        "contact",
+        "assembly"
       ],
       "layers": {
         "lesson": [
@@ -1570,7 +1632,8 @@
         "shell",
         "cavity",
         "control_cage",
-        "contact"
+        "contact",
+        "assembly"
       ],
       "layers": {
         "lesson": [
@@ -1592,7 +1655,7 @@
   ],
   "summary": {
     "courses": 26,
-    "semantics": 15,
+    "semantics": 16,
     "shared_semantics": [
       "envelope",
       "placement",
@@ -1607,6 +1670,7 @@
       "cavity",
       "control_cage",
       "contact",
+      "assembly",
       "selection"
     ],
     "single_course_semantics": {
@@ -1618,7 +1682,6 @@
     "courses_without_lesson_expect": [
       "boot-sole",
       "cup",
-      "nightstand",
       "skirt"
     ],
     "courses_without_topology_rule": [
@@ -1627,7 +1690,6 @@
       "cup",
       "fan-linked",
       "louver-copy",
-      "nightstand",
       "skirt"
     ],
     "layer_courses": {
@@ -1645,6 +1707,7 @@
         "louver-array",
         "louver-copy",
         "mug",
+        "nightstand",
         "paired-support",
         "shelf",
         "sock-loop",
@@ -1687,7 +1750,7 @@
       ]
     },
     "layer_coverage": {
-      "lesson": 22,
+      "lesson": 23,
       "step": 15,
       "judgment": 2,
       "structure": 3,

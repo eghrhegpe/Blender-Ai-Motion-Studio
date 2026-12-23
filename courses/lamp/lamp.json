@@ -521,6 +521,40 @@
             -8
           ]
         }
+      ],
+      "relations": [
+        {
+          "objects": [
+            "底座",
+            "立柱"
+          ],
+          "type": "contact",
+          "tol": 0.002
+        },
+        {
+          "objects": [
+            "立柱",
+            "扩散片"
+          ],
+          "type": "contact",
+          "tol": 0.002
+        },
+        {
+          "objects": [
+            "扩散片",
+            "灯罩内支撑"
+          ],
+          "type": "contact",
+          "tol": 0.002
+        },
+        {
+          "objects": [
+            "灯罩内支撑",
+            "灯罩"
+          ],
+          "type": "contact",
+          "tol": 0.002
+        }
       ]
     }
   ]

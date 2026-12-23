@@ -26,7 +26,7 @@ ICP 式最近点刷新，Adam）3/3 恢复到参数 L2 0.007–0.020（IoU 0.991
 | --- | --- | --- | --- |
 | metric（Powell） | 对称 Chamfer，60k 采样/侧、3k 查询，cKDTree；自比底噪 2.56 mm | Powell 无导数，maxfev 800 | 332–778 |
 | composite（Powell） | `100·(1−IoU均值) + Chamfer_mm`，IoU 为 front/left/top @128 | Powell，maxfev 600 | 298–600 |
-| metric_grad（可微 Chamfer） | 单向 candidate→target 距离（3,000 固定重心采样点，每 10 步刷新最近点索引，ICP 式） | Adam，400 步，lr 0.05 | 400 |
+| metric_grad（可微 ICP-RMS） | 单向 candidate→target 距离，损失为固定对应点的 **RMS** `sqrt(mean ||p_i−q_i||²)`（不是平均欧氏距离）；3,000 固定重心采样点，每 10 步刷新最近点索引 | Adam，400 步，lr 0.05 | 400 |
 | oracle（同拓扑对照） | 顶点对应 L2（mm）——只有同拓扑 Anny 目标才有 | Adam，600 步，lr 0.08 | 600 |
 
 - **评价**：恢复后参数与隐藏参数的 L2 误差、最终三点/分带诊断（IoU 均值@128、对称 Chamfer mm、顶点 L2 mm）。
@@ -101,3 +101,38 @@ python -m unittest tests.test_body_metrics        # 11 项单测（含 z_bands 3
 ```
 
 输出在 `workbench/body-gt/out/e1/`（不入库）；归档 JSON 在 `docs/media/evidence/body-gt/e1*_report.json`。
+
+## 7. 审查修正（2026-12-23）
+
+**P1-02 损失命名**：`e1_metric_grad.py` 的 loss 是 `((pts - tgt)**2).sum(dim=1).mean().sqrt()` —— 固定对应点的 **RMS 距离**，
+不是平均欧氏距离；RMS 对大残差更敏感，且对应关系每 10 步才刷新。准确名称：**ICP 式单向 candidate→target RMS 表面距离**。
+因此不能据此断言“普通 Chamfer 比逐顶点 MSE 更适合参数恢复”，只能说这个损失+Adam 在三个目标上成功。
+重跑（`e1_metric_grad_report.json`）复现值：T1/T2/T3 参数 L2 = 0.0199 / 0.0169 / 0.0184（与归档 0.020 / 0.007 / 0.018 的差别在浮点/线程非确定性量级）。
+
+**P1-01 列归一化并未实现，补做后也不支持“归一化会更好”**：
+- 原实现：直接对 6 维 θ 做 Adam(lr=0.05)，无列归一化/预条件/重参数化（SVD 的归一化分析只属于 SVD 实验）。
+- 补做：`--precond colnorm`，θ = 0.5 + u·(c_ref/c_j)，c_j 为起点处顶点的 RMS mm/单位参数，c_ref 为几何均值；Adam 优化 u。
+
+| precond / lr | T1 参数 L2 | T2 参数 L2 | T3 参数 L2 | 备注 |
+| --- | ---: | ---: | ---: | --- |
+| none / 0.05 | 0.0199 | 0.0169 | 0.0184 | 原实现 |
+| colnorm / 0.05 | 0.466 | 0.301 | 0.317 | 弱列步长放大后 muscle 推到上界 0.95 |
+| colnorm / 0.01 | 0.0559 | **0.0055** | 0.0431 | T2 改善，T1/T3 变差 |
+| colnorm / 0.003 | 0.114 | 0.0056 | 0.0854 | 同上 |
+
+结论：在这套 ICP-RMS + Adam + 400 步预算下，显式列归一化预条件**没有一致改善**（只改善 T2 weight/muscle 弱对）；
+“列归一化能否改善恢复”仍未验证为正向，需配合学习率调度/更多步数/LM 再测。证据：`e1_metric_grad_colnorm*_report.json`。
+
+**P1-04 前向模型与实验变量**：`e1_param_recovery.py` 用 `anny.Anny(topology="anny-quads")` + 显式 identity pose + sigmoid 参数化 + 逐顶点 MSE；
+`e1_param_blind.py`/`e1_metric_grad.py` 用 `Anny(local_changes="default", facial_actions="all", topology="anny-quads", rig="anny")`
++ 不传 pose + clamp。已数值核对（`e1_contract_check.py`，`e1_contract_check.json`）：两者在 neutral / e1_hidden / T3 三点
+逐顶点 **max abs diff = 0.0**，说明两套配置的前向函数等价。但两套实验的目标、预算、损失、参数化（sigmoid vs clamp）仍不同；
+特别是 E1 原实验的隐藏目标（h .68 / w .64 / m .62 / p .66）**没有在 OPTIMIZER 的三个目标里复测**，严格同目标 MSE vs ICP-RMS 对照仍缺。
+另：T2 相对 0.5 的偏移是 **weight +0.18、muscle +0.16**（非“三个目标偏移均 ≤0.12”）。
+
+**P1-05 oracle 判定**：`e1_param_blind.py` 文件头原写“若 oracle 也无法恢复则为不可辨识而非优化器失败”——不成立；
+顶点对应只提供更充分的观测，不保证非凸优化找到全局最优。已改为“oracle 失败只说明该优化配置未恢复成功”。
+
+**新发现（坐标口径）**：`e1_contract_check.json` 显示 Anny identity-pose `vertices` 与 bind-time `rest_vertices`
+并非同一坐标（13,718 顶点全部移动，均值 47.3 mm、最大 55.5 mm，基本是 z 方向 45.8 mm 整体平移）；E4 静态量体用的是前者，
+而绑定资产要用后者。E4 里把 rest 骨架地标的膝/踝直接当 identity 网格坐标使用导致窗口偏 45.8 mm，已在 E4 脚本/文档中修正重跑。

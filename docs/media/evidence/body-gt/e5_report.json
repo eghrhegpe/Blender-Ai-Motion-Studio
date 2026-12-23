@@ -1,0 +1,180 @@
+{
+  "delta_leg": 0.05,
+  "sock_offset_outer_mm": 4.5,
+  "sock_thickness_mm": 2.0,
+  "rings": 64,
+  "segments": 40,
+  "over_knee_m": 0.1,
+  "sock_orig": {
+    "vertices": 5120,
+    "quads": 5120,
+    "watertight": true,
+    "volume_cm3": 314.03,
+    "z_range": [
+      -0.7286,
+      -0.2501
+    ]
+  },
+  "sock_new": {
+    "vertices": 5120,
+    "quads": 5120,
+    "watertight": true,
+    "volume_cm3": 326.17,
+    "z_range": [
+      -0.7633,
+      -0.2648
+    ]
+  },
+  "landmarks": {
+    "knee_orig": -0.3501,
+    "ankle_orig": -0.7486,
+    "knee_e4": -0.3649,
+    "ankle_e4": -0.7833
+  },
+  "pose": [
+    [
+      "upperleg01.R",
+      "x",
+      30.0
+    ],
+    [
+      "lowerleg01.R",
+      "x",
+      40.0
+    ],
+    [
+      "foot.R",
+      "x",
+      20.0
+    ]
+  ],
+  "groups": {
+    "A_orig_body_orig_sock": {
+      "static": {
+        "triangle_intersections_sock_body": 0,
+        "sock_self_intersections": 0,
+        "worst_signed_clearance_mm": -0.723,
+        "max_penetration_mm": 0.0,
+        "samples_inside": 0,
+        "samples_total": 46080,
+        "min_signed_mm": -5.522
+      },
+      "dynamic": {
+        "triangle_intersections_sock_body": 8,
+        "sock_self_intersections": 0,
+        "worst_signed_clearance_mm": 0.075,
+        "max_penetration_mm": 0.075,
+        "samples_inside": 3,
+        "samples_total": 46080,
+        "min_signed_mm": -5.606
+      },
+      "sock_volume_cm3": 314.03,
+      "dynamic_sock_volume_cm3": 309.61
+    },
+    "B_e4_body_orig_sock": {
+      "static": {
+        "triangle_intersections_sock_body": 1206,
+        "sock_self_intersections": 0,
+        "worst_signed_clearance_mm": 5.711,
+        "max_penetration_mm": 5.711,
+        "samples_inside": 10362,
+        "samples_total": 46080,
+        "min_signed_mm": -14.861
+      },
+      "dynamic": {
+        "triangle_intersections_sock_body": 1037,
+        "sock_self_intersections": 0,
+        "worst_signed_clearance_mm": 12.156,
+        "max_penetration_mm": 12.156,
+        "samples_inside": 15031,
+        "samples_total": 46080,
+        "min_signed_mm": -20.018
+      },
+      "cuff_signed_dist_vs_orig_body_mean_mm": -4.46,
+      "cuff_signed_dist_vs_e4_body_mean_mm": -3.18,
+      "cuff_vs_new_knee_mm": 114.8
+    },
+    "C_e4_body_independent_sock": {
+      "nearest_bone": {
+        "static": {
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "worst_signed_clearance_mm": -0.616,
+          "max_penetration_mm": 0.0,
+          "samples_inside": 0,
+          "samples_total": 46080,
+          "min_signed_mm": -5.339
+        },
+        "dynamic": {
+          "triangle_intersections_sock_body": 617,
+          "sock_self_intersections": 361,
+          "worst_signed_clearance_mm": 7.76,
+          "max_penetration_mm": 7.76,
+          "samples_inside": 1885,
+          "samples_total": 46080,
+          "min_signed_mm": -17.542
+        },
+        "max_edge_stretch": 10.367,
+        "min_edge_stretch": 0.42,
+        "sock_volume_cm3": 326.17,
+        "dynamic_sock_volume_cm3": 325.76,
+        "dynamic_cuff_signed_dist_mean_mm": -4.25,
+        "dynamic_cuff_signed_dist_max_mm": -3.02
+      },
+      "surface_interp": {
+        "static": {
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "worst_signed_clearance_mm": -0.616,
+          "max_penetration_mm": 0.0,
+          "samples_inside": 0,
+          "samples_total": 46080,
+          "min_signed_mm": -5.339
+        },
+        "dynamic": {
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "worst_signed_clearance_mm": -0.262,
+          "max_penetration_mm": 0.0,
+          "samples_inside": 0,
+          "samples_total": 46080,
+          "min_signed_mm": -6.125
+        },
+        "max_edge_stretch": 2.435,
+        "min_edge_stretch": 0.346,
+        "sock_volume_cm3": 326.17,
+        "dynamic_sock_volume_cm3": 321.33,
+        "dynamic_cuff_signed_dist_mean_mm": -4.48,
+        "dynamic_cuff_signed_dist_max_mm": -4.3
+      },
+      "volume_weights": {
+        "static": {
+          "triangle_intersections_sock_body": 0,
+          "sock_self_intersections": 0,
+          "worst_signed_clearance_mm": -0.616,
+          "max_penetration_mm": 0.0,
+          "samples_inside": 0,
+          "samples_total": 46080,
+          "min_signed_mm": -5.339
+        },
+        "dynamic": {
+          "triangle_intersections_sock_body": 815,
+          "sock_self_intersections": 0,
+          "worst_signed_clearance_mm": 9.591,
+          "max_penetration_mm": 9.591,
+          "samples_inside": 5063,
+          "samples_total": 46080,
+          "min_signed_mm": -12.59
+        },
+        "max_edge_stretch": 1.644,
+        "min_edge_stretch": 0.707,
+        "sock_volume_cm3": 326.17,
+        "dynamic_sock_volume_cm3": 308.64,
+        "dynamic_cuff_signed_dist_mean_mm": -5.15,
+        "dynamic_cuff_signed_dist_max_mm": 1.18
+      }
+    }
+  },
+  "wall_s": 208.0,
+  "scope": "independent tube sock from body sections + independent weight transfer; triangle intersection via edge-tri; no cloth sim; D (pose-optimized weights) not included"
+}

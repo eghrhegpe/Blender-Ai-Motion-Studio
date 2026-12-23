@@ -27,7 +27,7 @@ PRIMITIVE_OBJECTS = {"ADD": "Cube", "CYL": "Cylinder", "TOR": "Torus",
                      "CIRC": "Circle", "PLANE": "Plane"}
 NAME_TAKERS = set(PRIMITIVE_OBJECTS) | {"D", "SEP", "SPLIT"}
 STEP_ERROR = re.compile(r"^Invalid step (\d+) \(chapter (\d+)\): (.*)$")
-CHAPTER_ERROR = re.compile(r"^Invalid chapter (\d+)(?: expect)?: (.*)$")
+CHAPTER_ERROR = re.compile(r"^Invalid chapter (\d+)(?: (expect|relations))?: (.*)$")
 MODE_EDIT = re.compile(r"^Check edit mode before ([A-Z][A-Z0-9_]*) \(step (\d+): (.*)\)$")
 MODE_OBJECT = re.compile(r"^([A-Z][A-Z0-9_]*) needs Object Mode \(step (\d+): (.*)\)$")
 FINISH_EXIT = re.compile(r"^Finish with EXIT \(step (\d+): (.*) is still in edit mode\)$")
@@ -151,7 +151,12 @@ def explain_compile_error(message, data):
         return text, "；".join(hints[:2])
     chapter = CHAPTER_ERROR.match(message)
     if chapter:
-        return (f"第 {chapter.group(1)} 章写法错误：{chapter.group(2)}",
+        kind, detail = chapter.group(2), chapter.group(3)
+        if kind == "relations":
+            return (f"第 {chapter.group(1)} 章写法错误：{detail}",
+                    "章节 relations 是同章对象间的表面距离契约：contact 需要 tol，gap 需要 min/max，"
+                    "clearance 需要 min；对象名必须在章末存在；" + DOC_POINTER)
+        return (f"第 {chapter.group(1)} 章写法错误：{detail}",
                 "章节 expect 以物体名为键，字段只支持 size/center/tol/frame/symmetric/waist/notch/modifiers/rays/topology/form；"
                 + DOC_POINTER)
     return message, "按报错修正课程 JSON 后重跑 python studio.py check <id>；" + DOC_POINTER
@@ -217,6 +222,15 @@ def reference_issues(data):
                     issues.append({"level": "error",
                                    "message": f"章 {ci} 的 expect 引用了不存在的对象 {key!r}（本章结束时的对象：{_names(names)}）",
                                    "hint": "expect 的键是章末对象名；名字来自 ADD/CYL/TOR/CIRC/PLANE/D/SEP/SPLIT 的 object 字段"})
+        relations = chapter.get("relations") if isinstance(chapter, dict) else None
+        if isinstance(relations, list):
+            for relation in relations:
+                objects = relation.get("objects") if isinstance(relation, dict) else None
+                for key in objects if isinstance(objects, list) else []:
+                    if isinstance(key, str) and key not in names:
+                        issues.append({"level": "error",
+                                       "message": f"章 {ci} 的 relations 引用了不存在的对象 {key!r}（本章结束时的对象：{_names(names)}）",
+                                       "hint": "relations 的 objects 必须是章末已有对象名；名字来自 ADD/CYL/TOR/CIRC/PLANE/D/SEP/SPLIT 的 object 字段"})
     colors = data.get("colors") if isinstance(data, dict) else None
     if isinstance(colors, dict):
         for key in colors:

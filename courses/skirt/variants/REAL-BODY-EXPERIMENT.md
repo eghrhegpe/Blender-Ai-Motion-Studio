@@ -52,3 +52,5 @@ blender -b -t 2 --factory-startup --python-exit-code 1 -P courses/skirt/variants
 ```
 
 目录参数应位于仓库外，生成的参考 NPZ 和 native body .blend 具有源数据授权边界，不应推送。脚本输出的 garment-only .blend 不含源身体对象；保存前显式删除参考对象及 mesh，并在重开时检查不存在；仍不提交任何实验 .blend，公开仅脚本及统计。实际可从 report.json 审阅每个 pose 的指标及输入 SHA-256。检验过源骨身份、左右反向和闭合/绕序的 3 项纯 Python 测试，以及 9 项独立 SDF 测试；旧运行时无 Torch 916 项 fast 单测通过，新加纯 Python 测试单独通过。未跑全仓 Blender/浏览器正式发布套件。本轮下一步应把裙子真正绑定到上述来源明确的骨架，固定站姿后使用留出动作、原生 Blender 蒙皮与局部修正作对照，不再单纯增加静态余量。
+
+后续：真实骨权驱动、局部形状键及原生 Cloth 的实测对照见 [动态裙装实验](REAL-DRIVE-EXPERIMENT.md)。

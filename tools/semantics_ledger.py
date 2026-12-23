@@ -8,7 +8,8 @@ semantic only asserted by a single course or not at all?*
 The ledger reads declarations that already exist; it adds no schema and does
 not run Blender:
 
-* ``lesson``    chapter-level ``expect`` in ``courses/<id>/<id>.json``
+* ``lesson``    chapter-level ``expect`` and assembly ``relations`` in
+                  ``courses/<id>/<id>.json``
 * ``step``      step-level ``expect`` (selection cardinality / ring geometry)
 * ``judgment``  declarative probes in ``courses/<id>/judgment.json``
 * ``structure`` ``scripts/course_structure_contracts.json``
@@ -48,11 +49,12 @@ SEMANTICS = (
     ("cavity", "空腔容积", "内底位置、封盖后闭环、容积与独立积分交叉校验"),
     ("control_cage", "控制笼与语义环", "修改器前控制环的数量、闭合性、路径邻接与语义环位置"),
     ("contact", "落地接触", "杯脚接触带、落地平坦半径与高度下沉"),
+    ("assembly", "装配表面关系", "同章对象表面最小距离：contact 接触 / gap 预期间隙 / clearance 安全间隙"),
     ("selection", "步骤选择意图", "步骤完成时选中的边/点/面数量、环半径/高度与选区跨度比"),
 )
 
 SOURCE_LABELS = {
-    "lesson": "章节 expect",
+    "lesson": "章节 expect / relations",
     "step": "步骤 expect",
     "judgment": "判断卡探针",
     "structure": "结构契约",
@@ -115,6 +117,8 @@ def _add(declared, course, semantic, source):
 
 def _lesson_layers(course, data, declared):
     for chapter in data.get("chapters", []):
+        if chapter.get("relations"):
+            _add(declared, course, "assembly", "lesson")
         for name, spec in (chapter.get("expect") or {}).items():
             if not isinstance(spec, dict):
                 continue

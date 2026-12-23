@@ -366,6 +366,9 @@ function wbCheckContract(contract,pose){
    }
   }
  }
+ for(const relation of contract.relations||[]){
+  results.push(delegated(relation))
+ }
  return results
 }
 function wbClearContract(){
@@ -445,7 +448,9 @@ function wbVerifyCurrent(){
  const list=wb$('wbContractList'),state=wb$('wbContractState'),note=wb$('wbContractNote')
  const contract=wbContractFor(practice.step),lab=!!wbLabPose
  wbClearContract()
- if(practice.loading||!contract||!contract.targets||!contract.targets.length)return
+ if(practice.loading||!contract)return
+ const targetCount=(contract.targets||[]).length,relationCount=(contract.relations||[]).length
+ if(!targetCount&&!relationCount)return
  // A regular step is not eligible merely because its geometry happens to
  // resemble the chapter end. Parameter experiments are explicitly diagnostic.
  if(!lab&&(!practice.finished||practice.step!==contract.lastStep))return

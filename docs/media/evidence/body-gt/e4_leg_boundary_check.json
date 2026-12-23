@@ -1,0 +1,37 @@
+{
+  "delta": 0.05,
+  "z_c": -0.0542,
+  "hard_boundary": {
+    "verts_below": 3142,
+    "verts_above": 10576,
+    "above_max_disp_mm": 0.0,
+    "below_min_disp_mm": 0.0292
+  },
+  "cross_boundary_tris": {
+    "count": 108,
+    "area_ratio_min": 1.0002,
+    "area_ratio_max": 1.049,
+    "normal_angle_deg_max": 1.19,
+    "normal_angle_deg_p95": 1.051,
+    "flipped": 0
+  },
+  "cross_boundary_edges": {
+    "count": 132,
+    "stretch_min": 1.0001,
+    "stretch_max": 1.0469,
+    "stretch_mean": 1.0138
+  },
+  "all_tris": {
+    "flipped": 0,
+    "min_area_mm2": 0.0718,
+    "area_ratio_min": 1.0,
+    "area_ratio_max": 1.05,
+    "normal_angle_deg_max": 1.4
+  },
+  "left_right_legs": {
+    "edges_connecting_LR": 0,
+    "min_inner_x_gap_mm_before": 7.608,
+    "min_inner_x_gap_mm_after": 7.608
+  },
+  "near_crotch_band_verts": 76
+}

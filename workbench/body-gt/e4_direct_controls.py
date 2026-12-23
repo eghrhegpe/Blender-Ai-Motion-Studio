@@ -30,10 +30,14 @@ for p in (str(ROOT), str(HERE)):
 import anny  # noqa: E402
 from e1_param_recovery import make_forward  # noqa: E402
 
-# 中性素体的解剖地标（来自 Anny rest_bone_heads，见 docs/BODY-GT-E4-DIRECT-CONTROLS.md）
-Z_CROTCH = -0.10
-Z_KNEE = -0.35
-Z_ANKLE = -0.749
+# 中性素体的解剖地标（单位 m）。注意：本脚本网格是 Anny identity-pose `vertices`，它相对
+# bind-time `rest_vertices` 不是严格整体平移（最佳刚体拟合残差 mean 4.56 / max 11.45 mm，
+# 见 e1_contract_check.json）。因此下列常量只是默认值；main() 里会用该姿态的 `bone_poses`
+# 实际把 rest 骨头变换到 identity 姿态坐标后覆盖（约 crotch −0.1000 / knee −0.3962 / ankle −0.7958）。
+Z_SHIFT_IDENTITY_VS_REST = -0.0458
+Z_CROTCH = -0.10          # rest −0.0542（upperleg02 头高 / 裆部表面）
+Z_KNEE = -0.3959          # rest −0.3501 (lowerleg01)
+Z_ANKLE = -0.7944         # rest −0.7486 (foot)
 SHOULDER_BAND = (0.36, 0.58)
 
 # 三个控制的标称幅度（同时用于量体变化与 Jacobian 点）
@@ -119,6 +123,17 @@ def main():
     forward = make_forward(model, pose)
     with torch.no_grad():
         v0 = forward(torch.full((6,), 0.5)).numpy().astype(np.float64)
+        o0 = model(pose_parameters=pose, phenotype_kwargs={k: torch.tensor([0.5]) for k in
+                                                           ("gender", "age", "muscle", "weight", "height", "proportions")})
+    names = list(model.bone_labels)
+    rest_m = o0["rest_bone_poses"][0].numpy().astype(np.float64)
+    posed_m = o0["bone_poses"][0].numpy().astype(np.float64)
+    def posed_head_z(bone):
+        i = names.index(bone)
+        return float((posed_m[i] @ np.linalg.inv(rest_m[i]) @ np.r_[rest_m[i, :3, 3], 1.0])[2])
+    global Z_CROTCH, Z_KNEE, Z_ANKLE
+    Z_CROTCH, Z_KNEE, Z_ANKLE = posed_head_z("upperleg02.R"), posed_head_z("lowerleg01.R"), posed_head_z("foot.R")
+    print("posed landmarks z: crotch", round(Z_CROTCH, 4), "knee", round(Z_KNEE, 4), "ankle", round(Z_ANKLE, 4))
     faces = model.faces.detach().numpy()
     n_vert = len(v0)
     print("neutral verts", n_vert, "faces", faces.shape, "height", round(v0[:, 2].max() - v0[:, 2].min(), 4))

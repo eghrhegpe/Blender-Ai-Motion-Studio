@@ -65,6 +65,14 @@
             "weight": 0.048,
             "height": 0.579,
             "proportions": -0.029
+          },
+          "original_param_loadings": {
+            "gender": -0.6034,
+            "age": 0.0961,
+            "muscle": -0.5876,
+            "weight": 0.512,
+            "height": 0.118,
+            "proportions": -0.0726
           }
         },
         {
@@ -77,6 +85,14 @@
             "weight": 0.694,
             "height": -0.115,
             "proportions": -0.201
+          },
+          "original_param_loadings": {
+            "gender": -0.0044,
+            "age": -0.001,
+            "muscle": -0.6484,
+            "weight": 0.7595,
+            "height": -0.0024,
+            "proportions": -0.052
           }
         },
         {
@@ -89,6 +105,14 @@
             "weight": -0.021,
             "height": -0.189,
             "proportions": 0.9
+          },
+          "original_param_loadings": {
+            "gender": -0.1081,
+            "age": -0.0038,
+            "muscle": -0.6853,
+            "weight": -0.0694,
+            "height": -0.0123,
+            "proportions": 0.7167
           }
         },
         {
@@ -101,6 +125,14 @@
             "weight": 0.606,
             "height": 0.252,
             "proportions": 0.354
+          },
+          "original_param_loadings": {
+            "gender": 0.0688,
+            "age": 0.0041,
+            "muscle": 0.5197,
+            "weight": 0.8436,
+            "height": 0.0068,
+            "proportions": 0.1161
           }
         },
         {
@@ -113,6 +145,14 @@
             "weight": -0.382,
             "height": 0.372,
             "proportions": 0.148
+          },
+          "original_param_loadings": {
+            "gender": 0.1029,
+            "age": 0.0042,
+            "muscle": -0.776,
+            "weight": -0.6196,
+            "height": 0.0116,
+            "proportions": 0.0565
           }
         },
         {
@@ -125,9 +165,34 @@
             "weight": -0.057,
             "height": -0.643,
             "proportions": -0.031
+          },
+          "original_param_loadings": {
+            "gender": 0.2344,
+            "age": 0.1783,
+            "muscle": -0.2288,
+            "weight": -0.8999,
+            "height": -0.195,
+            "proportions": -0.1148
           }
         }
       ],
+      "weakest_direction_normalized_params": {
+        "gender": 0.142,
+        "age": 0.7495,
+        "muscle": -0.0166,
+        "weight": -0.0571,
+        "height": -0.6431,
+        "proportions": -0.0309
+      },
+      "weakest_direction_original_params": {
+        "gender": 0.2344,
+        "age": 0.1783,
+        "muscle": -0.2288,
+        "weight": -0.8999,
+        "height": -0.195,
+        "proportions": -0.1148
+      },
+      "cos_with_e1_absolute_error_direction": 0.7821,
       "modes": [
         {
           "k": 1,
@@ -438,7 +503,8 @@
         "height": 0.313,
         "proportions": 0.078
       },
-      "measurement_condition_number_raw": 45.2
+      "measurement_condition_number_raw": 367.82,
+      "measurement_col_sensitivity_ratio": 45.2
     },
     "e1_hidden": {
       "label": "e1_hidden",
@@ -497,6 +563,14 @@
             "weight": -0.027,
             "height": 0.581,
             "proportions": -0.003
+          },
+          "original_param_loadings": {
+            "gender": -0.7423,
+            "age": 0.1129,
+            "muscle": -0.5765,
+            "weight": -0.2867,
+            "height": 0.147,
+            "proportions": -0.009
           }
         },
         {
@@ -509,6 +583,14 @@
             "weight": -0.608,
             "height": -0.148,
             "proportions": 0.713
+          },
+          "original_param_loadings": {
+            "gender": -0.0425,
+            "age": -0.0028,
+            "muscle": -0.2572,
+            "weight": -0.9115,
+            "height": -0.0054,
+            "proportions": 0.3181
           }
         },
         {
@@ -521,6 +603,14 @@
             "weight": 0.25,
             "height": -0.145,
             "proportions": -0.145
+          },
+          "original_param_loadings": {
+            "gender": -0.0234,
+            "age": -0.0019,
+            "muscle": -0.9496,
+            "weight": 0.308,
+            "height": -0.0043,
+            "proportions": -0.0532
           }
         },
         {
@@ -533,6 +623,14 @@
             "weight": 0.751,
             "height": -0.118,
             "proportions": 0.603
+          },
+          "original_param_loadings": {
+            "gender": -0.0311,
+            "age": -0.0,
+            "muscle": 0.1642,
+            "weight": 0.9589,
+            "height": -0.0036,
+            "proportions": 0.2292
           }
         },
         {
@@ -545,6 +643,14 @@
             "weight": -0.048,
             "height": -0.446,
             "proportions": -0.328
+          },
+          "original_param_loadings": {
+            "gender": -0.3903,
+            "age": -0.0167,
+            "muscle": 0.8125,
+            "weight": -0.1909,
+            "height": -0.0427,
+            "proportions": -0.3859
           }
         },
         {
@@ -557,9 +663,34 @@
             "weight": -0.045,
             "height": -0.638,
             "proportions": -0.018
+          },
+          "original_param_loadings": {
+            "gender": 0.366,
+            "age": 0.2517,
+            "muscle": -0.0488,
+            "weight": -0.8415,
+            "height": -0.2869,
+            "proportions": -0.0992
           }
         }
       ],
+      "weakest_direction_normalized_params": {
+        "gender": 0.1515,
+        "age": 0.7531,
+        "muscle": -0.0032,
+        "weight": -0.0453,
+        "height": -0.6383,
+        "proportions": -0.0179
+      },
+      "weakest_direction_original_params": {
+        "gender": 0.366,
+        "age": 0.2517,
+        "muscle": -0.0488,
+        "weight": -0.8415,
+        "height": -0.2869,
+        "proportions": -0.0992
+      },
+      "cos_with_e1_absolute_error_direction": 0.8361,
       "modes": [
         {
           "k": 1,
@@ -870,7 +1001,8 @@
         "height": -0.758,
         "proportions": -0.068
       },
-      "measurement_condition_number_raw": 45.6
+      "measurement_condition_number_raw": 58.71,
+      "measurement_col_sensitivity_ratio": 45.6
     },
     "random_0": {
       "label": "random_0",
@@ -929,6 +1061,14 @@
             "weight": -0.034,
             "height": 0.573,
             "proportions": -0.14
+          },
+          "original_param_loadings": {
+            "gender": -0.7933,
+            "age": 0.2051,
+            "muscle": -0.2929,
+            "weight": -0.1849,
+            "height": 0.1391,
+            "proportions": -0.435
           }
         },
         {
@@ -941,6 +1081,14 @@
             "weight": -0.749,
             "height": -0.018,
             "proportions": 0.589
+          },
+          "original_param_loadings": {
+            "gender": -0.0162,
+            "age": 0.0029,
+            "muscle": -0.4302,
+            "weight": -0.8246,
+            "height": -0.0009,
+            "proportions": 0.367
           }
         },
         {
@@ -953,6 +1101,14 @@
             "weight": -0.039,
             "height": -0.15,
             "proportions": -0.483
+          },
+          "original_param_loadings": {
+            "gender": -0.0139,
+            "age": -0.0049,
+            "muscle": -0.9713,
+            "weight": -0.0332,
+            "height": -0.0057,
+            "proportions": -0.235
           }
         },
         {
@@ -965,6 +1121,14 @@
             "weight": 0.659,
             "height": -0.06,
             "proportions": 0.629
+          },
+          "original_param_loadings": {
+            "gender": -0.0372,
+            "age": 0.007,
+            "muscle": -0.552,
+            "weight": 0.7327,
+            "height": -0.0029,
+            "proportions": 0.3961
           }
         },
         {
@@ -977,6 +1141,14 @@
             "weight": 0.032,
             "height": 0.467,
             "proportions": 0.019
+          },
+          "original_param_loadings": {
+            "gender": 0.6436,
+            "age": 0.0607,
+            "muscle": -0.7533,
+            "weight": 0.098,
+            "height": 0.0634,
+            "proportions": 0.0327
           }
         },
         {
@@ -989,9 +1161,34 @@
             "weight": -0.037,
             "height": -0.654,
             "proportions": -0.072
+          },
+          "original_param_loadings": {
+            "gender": 0.2362,
+            "age": 0.3755,
+            "muscle": 0.7483,
+            "weight": -0.2935,
+            "height": -0.2282,
+            "proportions": -0.3241
           }
         }
       ],
+      "weakest_direction_normalized_params": {
+        "gender": 0.1153,
+        "age": 0.7402,
+        "muscle": 0.0714,
+        "weight": -0.0371,
+        "height": -0.6536,
+        "proportions": -0.0723
+      },
+      "weakest_direction_original_params": {
+        "gender": 0.2362,
+        "age": 0.3755,
+        "muscle": 0.7483,
+        "weight": -0.2935,
+        "height": -0.2282,
+        "proportions": -0.3241
+      },
+      "cos_with_e1_absolute_error_direction": 0.7305,
       "modes": [
         {
           "k": 1,
@@ -1302,7 +1499,8 @@
         "height": 0.164,
         "proportions": 0.431
       },
-      "measurement_condition_number_raw": 2.7
+      "measurement_condition_number_raw": 38.33,
+      "measurement_col_sensitivity_ratio": 2.7
     },
     "random_1": {
       "label": "random_1",
@@ -1361,6 +1559,14 @@
             "weight": 0.166,
             "height": 0.541,
             "proportions": 0.002
+          },
+          "original_param_loadings": {
+            "gender": -0.2206,
+            "age": 0.0299,
+            "muscle": -0.727,
+            "weight": 0.6483,
+            "height": 0.0396,
+            "proportions": 0.002
           }
         },
         {
@@ -1373,6 +1579,14 @@
             "weight": 0.589,
             "height": -0.328,
             "proportions": 0.196
+          },
+          "original_param_loadings": {
+            "gender": -0.0197,
+            "age": -0.0045,
+            "muscle": -0.672,
+            "weight": 0.7385,
+            "height": -0.0077,
+            "proportions": 0.051
           }
         },
         {
@@ -1385,6 +1599,14 @@
             "weight": -0.412,
             "height": -0.018,
             "proportions": 0.897
+          },
+          "original_param_loadings": {
+            "gender": -0.0327,
+            "age": -0.0009,
+            "muscle": -0.0863,
+            "weight": -0.9077,
+            "height": -0.0007,
+            "proportions": 0.4093
           }
         },
         {
@@ -1397,6 +1619,14 @@
             "weight": -0.653,
             "height": -0.008,
             "proportions": -0.337
+          },
+          "original_param_loadings": {
+            "gender": 0.0008,
+            "age": -0.0009,
+            "muscle": -0.651,
+            "weight": -0.7548,
+            "height": -0.0002,
+            "proportions": -0.0807
           }
         },
         {
@@ -1409,6 +1639,14 @@
             "weight": -0.166,
             "height": -0.401,
             "proportions": -0.208
+          },
+          "original_param_loadings": {
+            "gender": -0.2654,
+            "age": -0.0108,
+            "muscle": 0.7784,
+            "weight": -0.55,
+            "height": -0.0248,
+            "proportions": -0.1429
           }
         },
         {
@@ -1421,9 +1659,34 @@
             "weight": -0.037,
             "height": -0.662,
             "proportions": 0.01
+          },
+          "original_param_loadings": {
+            "gender": 0.2262,
+            "age": 0.2141,
+            "muscle": -0.4418,
+            "weight": -0.7973,
+            "height": -0.2645,
+            "proportions": 0.0462
           }
         }
       ],
+      "weakest_direction_normalized_params": {
+        "gender": 0.1051,
+        "age": 0.7405,
+        "muscle": -0.0248,
+        "weight": -0.0373,
+        "height": -0.6622,
+        "proportions": 0.0104
+      },
+      "weakest_direction_original_params": {
+        "gender": 0.2262,
+        "age": 0.2141,
+        "muscle": -0.4418,
+        "weight": -0.7973,
+        "height": -0.2645,
+        "proportions": 0.0462
+      },
+      "cos_with_e1_absolute_error_direction": 0.5925,
       "modes": [
         {
           "k": 1,
@@ -1734,7 +1997,8 @@
         "height": -0.694,
         "proportions": -0.018
       },
-      "measurement_condition_number_raw": 57.6
+      "measurement_condition_number_raw": 99.8,
+      "measurement_col_sensitivity_ratio": 57.6
     },
     "random_2": {
       "label": "random_2",
@@ -1793,6 +2057,14 @@
             "weight": 0.148,
             "height": 0.551,
             "proportions": -0.061
+          },
+          "original_param_loadings": {
+            "gender": -0.6862,
+            "age": 0.1015,
+            "muscle": -0.5211,
+            "weight": 0.461,
+            "height": 0.1189,
+            "proportions": -0.1439
           }
         },
         {
@@ -1805,6 +2077,14 @@
             "weight": 0.655,
             "height": -0.229,
             "proportions": 0.231
+          },
+          "original_param_loadings": {
+            "gender": -0.0149,
+            "age": -0.0083,
+            "muscle": -0.7188,
+            "weight": 0.6711,
+            "height": -0.0163,
+            "proportions": 0.1801
           }
         },
         {
@@ -1817,6 +2097,14 @@
             "weight": 0.163,
             "height": -0.075,
             "proportions": -0.97
+          },
+          "original_param_loadings": {
+            "gender": 0.0295,
+            "age": -0.004,
+            "muscle": -0.1955,
+            "weight": 0.2111,
+            "height": -0.0068,
+            "proportions": -0.9572
           }
         },
         {
@@ -1829,6 +2117,14 @@
             "weight": 0.561,
             "height": 0.329,
             "proportions": 0.038
+          },
+          "original_param_loadings": {
+            "gender": 0.3356,
+            "age": 0.0194,
+            "muscle": 0.5316,
+            "weight": 0.7757,
+            "height": 0.0315,
+            "proportions": 0.0397
           }
         },
         {
@@ -1841,6 +2137,14 @@
             "weight": -0.448,
             "height": 0.351,
             "proportions": 0.013
+          },
+          "original_param_loadings": {
+            "gender": 0.255,
+            "age": 0.0088,
+            "muscle": -0.7952,
+            "weight": -0.549,
+            "height": 0.0298,
+            "proportions": 0.0117
           }
         },
         {
@@ -1853,9 +2157,34 @@
             "weight": 0.085,
             "height": 0.638,
             "proportions": -0.005
+          },
+          "original_param_loadings": {
+            "gender": -0.4277,
+            "age": -0.3494,
+            "muscle": 0.2742,
+            "weight": 0.6978,
+            "height": 0.3631,
+            "proportions": -0.0316
           }
         }
       ],
+      "weakest_direction_normalized_params": {
+        "gender": -0.1327,
+        "age": -0.7529,
+        "muscle": 0.0316,
+        "weight": 0.0849,
+        "height": 0.6382,
+        "proportions": -0.0051
+      },
+      "weakest_direction_original_params": {
+        "gender": -0.4277,
+        "age": -0.3494,
+        "muscle": 0.2742,
+        "weight": 0.6978,
+        "height": 0.3631,
+        "proportions": -0.0316
+      },
+      "cos_with_e1_absolute_error_direction": 0.6271,
       "modes": [
         {
           "k": 1,
@@ -2166,7 +2495,8 @@
         "height": -0.732,
         "proportions": -0.062
       },
-      "measurement_condition_number_raw": 27.6
+      "measurement_condition_number_raw": 140.39,
+      "measurement_col_sensitivity_ratio": 27.6
     }
   }
 }

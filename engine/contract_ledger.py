@@ -7,13 +7,15 @@ values), so this module re-evaluates all chapter-level `expect` entries from
 
 Supported fields mirror the contracts used by the composite bow and variants:
   size / center / symmetric / waist / notch / rays / modifiers / topology,
-  including `frame` (local orthonormal pose) and `waist.at`.
+  including `frame` (local orthonormal pose) and `waist.at`, plus chapter
+  assembly `relations` (surface distance contact / gap / clearance).
 """
 import json
 from pathlib import Path
 
 import numpy as np
 
+from assembly_contract import measure_relations
 from topology_math import orientation_conflicts
 
 AXES = "XYZ"
@@ -174,8 +176,9 @@ def evaluate_contracts(lesson, output_dir):
         records.append(item)
 
     for c, chapter in enumerate(lesson.get("chapters", [])):
-        exp = chapter.get("expect")
-        if not exp:
+        exp = chapter.get("expect") or {}
+        relations = chapter.get("relations") or []
+        if not exp and not relations:
             continue
         snap_index = snapshot_after_chapter(lesson, c)
         objects = evaluated_snap(snaps[snap_index], wire)
@@ -290,6 +293,20 @@ def evaluate_contracts(lesson, output_dir):
                         "" if ok else (f"Chapter {c + 1} {name} ray {label} hits "
                                        f"{[round(x, 4) for x in hits]} != expected {expected} (tol {tolray})"),
                         ray_name=label, tol=tolray)
+        if relations:
+            try:
+                rows = measure_relations(relations, objects, chapter=c + 1)
+            except ValueError as exc:
+                add(c, "/".join(r.get("objects", ["?"]) for r in relations), "relation", False,
+                    None, relations, str(exc), metric="surface_distance")
+            else:
+                for row in rows:
+                    label = " <-> ".join(row["objects"])
+                    add(c, label, "relation." + row["type"], row["ok"], round(row["distance"], 6),
+                        row["expected"], row["message"], metric=row["metric"],
+                        relations_objects=row["objects"], candidates=row["candidates"],
+                        raw_tri_pairs=row["raw_tri_pairs"], triangles=row["triangles"],
+                        bvh_nodes=row["bvh_nodes"])
     return records
 
 

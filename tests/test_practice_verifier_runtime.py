@@ -152,6 +152,16 @@ const cases = {
     assert.equal(wbCheckContract(c,{frame:1,key:'cube',override:[[0,0,0],[.02,0,0]]})[0].state,'bad');
     assert.equal(wbCheckContract(c,{frame:1,key:'cube',override:[[-.02,0,0],[.02,0,0]]})[0].state,'ok');
   },
+  relationsOnly() {
+    EXPECT_CONTRACT.chapters=[{
+      chapter:0,title:'装配',firstStep:0,lastStep:1,targets:[],
+      relations:[{type:'contact',label:'接触关系 · A ↔ B',support:'build',objects:['A','B'],tol:.001}],
+    }];
+    verify(1,true);
+    assert.match(state(),/1 项需 Blender 端校验/);
+    assert.match(note(),/Blender/);
+    assert.equal(wbCheckContract(EXPECT_CONTRACT.chapters[0],{frame:2,key:'cube'})[0].state,'build');
+  },
 };
 cases[${JSON.stringify(process.argv[2])}]();
 `, context);
@@ -161,7 +171,7 @@ cases[${JSON.stringify(process.argv[2])}]();
 @unittest.skipUnless(NODE, "Node.js is required to execute the practice verifier")
 class PracticeVerifierRuntimeTests(unittest.TestCase):
     def test_actual_runtime_against_terminal_and_trial_contracts(self):
-        for case in ("duplicate", "early", "terminal", "lab", "loading", "guard", "sync", "missingPose", "threshold", "dense"):
+        for case in ("duplicate", "early", "terminal", "lab", "loading", "guard", "sync", "missingPose", "threshold", "dense", "relationsOnly"):
             with self.subTest(case=case):
                 result = subprocess.run(
                     [NODE, "-", case], input=FIXTURE, text=True, capture_output=True,

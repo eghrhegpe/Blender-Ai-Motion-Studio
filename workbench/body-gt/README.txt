@@ -57,3 +57,40 @@ E4 网格空间直接语义控制（2026-12-23，分支 exp/body-e4-direct-contr
   复跑：python workbench/body-gt/e4_direct_controls.py --out workbench/body-gt/out
   要点：其余 14 个量体变化 <0.01mm；3 列余弦=单位阵、归一化 cond 1.0（区域互不重叠）；
         单位控制量灵敏度仍差 64×（leg_len 311 vs calf_girth 4.9 mm RMS）；骨骼/权重/姿态变形与自相交未验。
+
+审查修复（2026-12-23，详见 docs/BODY-REVIEW-FIXES-2026-12-23.md）
+  e1_contract_check.py      两套 E1 前向模型逐顶点等价核对 + identity vertices vs rest_vertices 平移量 + 目标偏移
+  e4_rest_binding.py        rest 空间 leg_len +5% 形变 + 34 根后代骨骼重定位 + 独立 NumPy LBS（供 Blender 对照）
+  blender_e4_lbs_check.py   Blender 原生 Armature 对照 E4 新绑定（rest/膝屈40/髋摆30/组合），数值一致性 ≤0.0005 mm
+  e1_metric_grad.py         新增 --precond colnorm / --lr / --tag：显式列归一化重参数化（结论：仅 T2 改善，T1/T3 变差）
+  重跑：python workbench/body-gt/e1_jacobian_svd.py; python workbench/body-gt/e1_metric_grad.py --precond colnorm --lr 0.01 --tag colnorm_lr01
+
+E1 交叉靶 + E3 拓扑迁移（2026-12-23，分支 feat/body-gt-e3；结论见 docs/BODY-GT-E1-CROSS.md 与 docs/BODY-GT-E3.md）
+  e1_cross_target.py    把上一会话失败的 4 参数隐藏目标（height .68/weight .64/muscle .62/proportions .66）交给：
+                        vertex_mse_m2_exact（原样复现 m² MSE 补偿解）/ rms_mm_adam（仅把损失改写成 mm RMS）/ icp_chamfer（可微 ICP Chamfer）；
+                        起点 neutral + 6 个随机初值；写 out/e1/e1_cross_report.json。
+                        复跑：python workbench/body-gt/e1_cross_target.py --out workbench/body-gt/out/e1 --random-runs 6
+                        加长版本：python workbench/body-gt/e1_cross_target.py --out workbench/body-gt/out/e1_1200 --outer 120 --routes icp_chamfer
+  e3_topology_transfer.py SDF 造形（C 拟合 Anny 腿 + 风格化 踝/小腿/膝）→ marching cubes 目标；
+                        路线1 6 参数 phenotype ICP 拟合对照；路线2 保持 Anny 腿 1635 顶点/1617 四边面，SDF 残差+ARAP 约束拟合；
+                        质量（ARAP 局部旋转翻转、边长/面积比例、轴段/足部分区）+ 40° 屈膝 LBS 冒烟；
+                        写 out/e3/e3_report.json + 三份 OBJ + e3_compare.png + e3_wireframe.png（约 60 s CPU）。
+                        复跑：python workbench/body-gt/e3_topology_transfer.py --out workbench/body-gt/out/e3
+  注意：Anny 默认坐标 +X 侧的骨骼链名是 *.L（上/下/脚 .L）；BODY-SDF 里按 x>0.01 叫「右腿」是按视图叫法，指同一块网格。
+  E3 关键发现：6 参数 phenotype 只能到 IoU .90/.85、SDF 残差 4.74 mm；拓扑迁移到 IoU .979/.968、残差 0.815 mm（93% ≤2mm）、
+              同拓扑同顶点顺序、40° 屈膝 0 翻转；足部 32 个翻转来自 SDF 椭球脚没有脚趾，轴段 0 翻转。
+  e4_sock_experiment.py      A/B/C/D 袜片适配实验：小腿表面 offset patch 袜（3 mm），同侧右髋30/膝40/踝20 LBS，trimesh signed_distance 穿入统计
+
+E5 独立服装适配（2026-12-23，结论见 docs/BODY-GT-E5-INDEPENDENT-SOCK.md）
+  e5_independent_sock.py     E5-A 截面法向偏移封闭过膝袜筒（64 环×40 段，4.5/2.5 mm 壁厚 2 mm）+ E5-B 三种独立权重转移
+                             （nearest_bone / surface_interp / volume_weights）+ E5-C 三角相交/自交/稠密采样间隙/体积/袜口；写 out/e5/e5_report.json（~208 s）
+                             结果：C(surface_interp) 静态/动态均 0 三角相交、0 自交，动态最差间隙 −0.262 mm；B 旧袜+新人体 1206/1037 相交
+  e4_leg_boundary_check.py   leg_len z 阈值边界的几何连续性（跨边界三角面积/法线、跨边拉伸、双腿间隙、翻转）；写 out/e4_leg_boundary_check.json
+
+E5-D 姿态优化权重 + 间隙达标 + 靴筒泛化（2026-12-23，见 docs/BODY-GT-E5-INDEPENDENT-SOCK.md §7）
+  e5d_pose_optimized.py      真 3D 距离环点（56 环×80 段 / 靴筒 44×64，壁厚 2 mm，静态间隙目标反馈收敛）+
+                             D 组权重（surface_interp → Laplacian 平滑 4 轮 + DQS 双四元数蒙皮）+
+                             三角穿插/自交/稠密间隙/拉伸/体积验收 + z-buffer 渲染；写 out/e5d/e5_report.json、e5d_views.webp（~160 s）
+                             结果：设计档（静态目标 4.0 mm）D 组 静态 3.97 / 动态 3.02 mm、0 三角穿插、0 自交、拉伸 1.79/0.53；
+                             贴体档（2.5 mm）动态 1.79 mm；C0（LBS k=0）动态 2.69 mm + 5 自交 + 拉伸 2.87/0.39；
+                             靴筒 D 组 静态 3.97 / 动态 4.18 mm、0/0、拉伸 1.84/0.61

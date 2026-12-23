@@ -1,0 +1,89 @@
+{
+  "numpy_lbs": {
+    "delta": 0.05,
+    "z_crotch_rest": -0.0542,
+    "landmarks_m": {
+      "knee_R": {
+        "before": -0.3501,
+        "after": -0.3649
+      },
+      "ankle_R": {
+        "before": -0.7486,
+        "after": -0.7833
+      },
+      "total_height": {
+        "before": 1.6262,
+        "after": 1.6644
+      }
+    },
+    "leg_hierarchy": {
+      "leg_bones": 38,
+      "moved_bones": 34,
+      "total_bones": 104,
+      "unmoved_leg_bones": [
+        "upperleg01.L",
+        "upperleg02.L",
+        "upperleg01.R",
+        "upperleg02.R"
+      ],
+      "boundary_edges_to_static_parent": [
+        {
+          "bone": "lowerleg01.L",
+          "parent": "upperleg02.L"
+        },
+        {
+          "bone": "lowerleg01.R",
+          "parent": "upperleg02.R"
+        }
+      ],
+      "assertions_passed": true
+    },
+    "bone_axis_angle_change_deg": {
+      "max": 1.165,
+      "bone": "foot.R",
+      "note": "旋转部分保持原样；非均匀 Z 拉伸下倾斜骨段的理想朝向会变，此处仅量化偏差"
+    },
+    "rest_lbs_identity_max_mm": 3.8e-05,
+    "mesh_health_before": {
+      "min_tri_area_mm2": 0.0718,
+      "zero_area_tris": 0
+    },
+    "mesh_health_after": {
+      "min_tri_area_mm2": 0.0718,
+      "zero_area_tris": 0
+    },
+    "clearance_anchor_note": {
+      "waist_z": "spine04 rest z unchanged (above crotch)",
+      "leg_z_band": "real_body_clearance 的 leg_z 区间若含膝/踝需按 landmarks_m 同步下移"
+    },
+    "npz": "/home/user/motion-studio-body-review/workbench/body-gt/out/e4_binding/e4_rest_binding.npz"
+  },
+  "blender_native_lbs": {
+    "blender": "5.2.5 LTS",
+    "rest_matrix_max_abs_error": 1.2218952178955078e-06,
+    "poses": {
+      "rest_after_retarget": {
+        "max_mm": 0.000348780215202045,
+        "mean_mm": 8.614755567567147e-05,
+        "pose_matrix_max_abs_error": 1.3113021850585938e-06
+      },
+      "right_knee40": {
+        "max_mm": 0.0004915860294263298,
+        "mean_mm": 8.607592076291487e-05,
+        "pose_matrix_max_abs_error": 1.3113021850585938e-06
+      },
+      "left_hip30": {
+        "max_mm": 0.0004287887222051365,
+        "mean_mm": 9.191119686009885e-05,
+        "pose_matrix_max_abs_error": 1.3113021850585938e-06
+      },
+      "right_chain_hip30_knee40_ankle20": {
+        "max_mm": 0.0005829321369651358,
+        "mean_mm": 0.00010039243735592625,
+        "pose_matrix_max_abs_error": 1.579523086714385e-06
+      }
+    },
+    "wrong_pose_control_max_mm": 349.77519683245947,
+    "scope": "numeric LBS equivalence only for E4 retargeted rest skeleton; not deformation quality"
+  }
+}

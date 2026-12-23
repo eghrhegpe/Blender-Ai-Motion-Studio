@@ -15,7 +15,7 @@
 | --- | --- |
 | `engine/lesson_chunks.py`（新增） | 分块编排：解码 → 按步切片 → 逐块复用既有几何池压缩 → 清单生成 → 重建一致性校验 |
 | `scripts/site_build.py` | split 产物拆为 base `lesson.data.js` + `chunks/<cid>-chunk-<i>.js`；清单与字节数进 manifest |
-| `engine/playback.js` | 前端分块加载器：按需取块、LRU 容量缓存、邻居预取、坏块/缺块错误提示、导航跳转包裹 |
+| `engine/playback.js` | 前端分块加载器：按需取块、LRU 容量缓存、邻居预取、坏块/缺块错误提示、导航跳转包裹；**播放推进/时间轴 scrub/逐帧步进同样触发当前步分块加载**（`__chunkHook`），失败释放 pending 并按步区间报错、1.5s 节流自动重试，缺块时 3D 不借用旧块位姿套新步相机 |
 | `tests/test_lesson_chunks.py`（新增） | 分块、重建相等性、缺 track 时间线、坏块拒绝、JS 转义安全 |
 | `tools/r7_progressive_verify.py`（新增） | Playwright + 系统 Chromium 实测脚本，产出 `docs/media/evidence/r7-progressive.json` |
 
@@ -124,5 +124,9 @@ python3 tools/r7_progressive_verify.py \
 3. **测试隔离既有瑕疵**：`test_viewer_split.py` 的 CLI 用例把引擎模块的
    `compile_course_steps`  monkeypatch 留在模块上；按默认收集顺序（site_practice 先于
    viewer_split）执行通过，倒置顺序会暴露该既有泄漏，本轮未改其测试结构。
-4. 时间轴直接 scrub（非按钮/菜单跳转）落到未加载块时，位姿可能缺失；当前覆盖按钮、
-   下拉、出招表三条入口，scrub 路径未做块等待。
+4. ~~时间轴直接 scrub（非按钮/菜单跳转）落到未加载块时，位姿可能缺失~~（已修）：
+   `present()` 现在对每一步调用 `__chunkHook.onStep(index)`，连续播放、原生时间轴拖动、
+   键盘逐帧和浏览器恢复播放位置都会加载当前步分块；加载完成即重绘当前帧。缺块期间
+   3D 显示已加载的上一块整体（`整体 · N 件`），不再把旧位姿套进新步的「操作区域」特写；
+   错误提示改为「第 25–30 步几何加载失败」，失败块 1.6s 后自动重试且不死锁 pending。
+   回归测试：`tests/test_chunk_playback_sync.py`。

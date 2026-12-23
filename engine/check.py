@@ -9,6 +9,7 @@ except ModuleNotFoundError as exc:
     raise
 from topology_math import self_intersections as _self_intersections
 from topology_math import orientation_conflicts as _orientation_conflicts
+from assembly_contract import check_relations
 from form_quality import slice_roundness as _slice_roundness
 from form_quality import max_dihedral as _max_dihedral
 from film import data, duration, starts, snaps, meshes, matrix
@@ -137,6 +138,10 @@ def topology_stats(snap,fields=()):
 def check_chapter(c,index):
     """Assert chapter-level geometry outcomes on the evaluated snapshot after its last step."""
     exp=R[c].get('expect')
+    relations=R[c].get('relations')
+    if not exp and not relations:return
+    if relations:
+        check_relations(c+1,relations,evaluated_meshes(snaps[index+1]))
     if not exp:return
     objects=evaluated_objects(snaps[index+1])
     fields={key for spec in exp.values() for key in spec.get('topology',{})}

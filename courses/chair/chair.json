@@ -425,6 +425,32 @@
             14
           ]
         }
+      ],
+      "relations": [
+        {
+          "objects": [
+            "坐面",
+            "椅腿前排"
+          ],
+          "type": "contact",
+          "tol": 0.001
+        },
+        {
+          "objects": [
+            "坐面",
+            "椅腿后排"
+          ],
+          "type": "contact",
+          "tol": 0.001
+        },
+        {
+          "objects": [
+            "坐面",
+            "靠背"
+          ],
+          "type": "contact",
+          "tol": 0.001
+        }
       ]
     }
   ],

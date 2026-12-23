@@ -46,7 +46,28 @@
           "cmd": "APPLY",
           "title": "应用柜体缩放"
         }
-      ]
+      ],
+      "expect": {
+        "柜体": {
+          "size": [
+            0.88,
+            0.8,
+            1.0
+          ],
+          "center": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        }
+      }
     },
     {
       "title": "挖出柜腔",
@@ -90,7 +111,28 @@
           "cmd": "G Z 0.25",
           "title": "让柜底落地"
         }
-      ]
+      ],
+      "expect": {
+        "柜体": {
+          "size": [
+            0.44,
+            0.4,
+            0.5
+          ],
+          "center": [
+            0.0,
+            0.0,
+            0.25
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        }
+      }
     },
     {
       "title": "两倍尺寸做抽屉",
@@ -122,7 +164,47 @@
           "cmd": "APPLY",
           "title": "应用抽屉缩放"
         }
-      ]
+      ],
+      "expect": {
+        "柜体": {
+          "size": [
+            0.44,
+            0.4,
+            0.5
+          ],
+          "center": [
+            0.0,
+            0.0,
+            0.25
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "下层抽屉": {
+          "size": [
+            0.72,
+            0.68,
+            0.42
+          ],
+          "center": [
+            -0.75,
+            0.0,
+            0.0
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        }
+      }
     },
     {
       "title": "一体式拉手",
@@ -171,7 +253,47 @@
           "cmd": "CLEAR",
           "title": "检查拉手倒角"
         }
-      ]
+      ],
+      "expect": {
+        "柜体": {
+          "size": [
+            0.44,
+            0.4,
+            0.5
+          ],
+          "center": [
+            0.0,
+            0.0,
+            0.25
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "下层抽屉": {
+          "size": [
+            0.72,
+            0.77,
+            0.42
+          ],
+          "center": [
+            -0.75,
+            -0.045,
+            0.0
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        }
+      }
     },
     {
       "title": "挖空抽屉",
@@ -211,7 +333,47 @@
           "cmd": "S 0.5",
           "title": "缩回实际尺寸"
         }
-      ]
+      ],
+      "expect": {
+        "柜体": {
+          "size": [
+            0.44,
+            0.4,
+            0.5
+          ],
+          "center": [
+            0.0,
+            0.0,
+            0.25
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "下层抽屉": {
+          "size": [
+            0.36,
+            0.385,
+            0.21
+          ],
+          "center": [
+            -0.75,
+            -0.0225,
+            0.0
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        }
+      }
     },
     {
       "title": "装配双抽",
@@ -254,6 +416,76 @@
             -33,
             23
           ]
+        }
+      ],
+      "expect": {
+        "柜体": {
+          "size": [
+            0.44,
+            0.4,
+            0.5
+          ],
+          "center": [
+            0.0,
+            0.0,
+            0.25
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "下层抽屉": {
+          "size": [
+            0.36,
+            0.385,
+            0.21
+          ],
+          "center": [
+            0.0,
+            -0.0525,
+            0.14
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "上层抽屉": {
+          "size": [
+            0.36,
+            0.385,
+            0.21
+          ],
+          "center": [
+            0.0,
+            -0.1925,
+            0.36
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        }
+      },
+      "relations": [
+        {
+          "objects": [
+            "下层抽屉",
+            "上层抽屉"
+          ],
+          "type": "gap",
+          "min": 0.009,
+          "max": 0.011
         }
       ]
     },
@@ -332,6 +564,103 @@
             -29,
             19
           ]
+        }
+      ],
+      "expect": {
+        "柜体": {
+          "size": [
+            0.44,
+            0.4,
+            0.5
+          ],
+          "center": [
+            0.0,
+            0.0,
+            0.25
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "下层抽屉": {
+          "size": [
+            0.36,
+            0.385,
+            0.21
+          ],
+          "center": [
+            0.0,
+            -0.0525,
+            0.14
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "上层抽屉": {
+          "size": [
+            0.36,
+            0.385,
+            0.21
+          ],
+          "center": [
+            0.0,
+            -0.1925,
+            0.36
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        },
+        "顶板": {
+          "size": [
+            0.48,
+            0.44,
+            0.04
+          ],
+          "center": [
+            0.0,
+            0.0,
+            0.52
+          ],
+          "tol": 0.001,
+          "topology": {
+            "components": 1,
+            "boundaries": 0,
+            "euler": 2,
+            "nonmanifold_edges": 0
+          }
+        }
+      },
+      "relations": [
+        {
+          "objects": [
+            "柜体",
+            "顶板"
+          ],
+          "type": "contact",
+          "tol": 0.001
+        },
+        {
+          "objects": [
+            "下层抽屉",
+            "上层抽屉"
+          ],
+          "type": "gap",
+          "min": 0.009,
+          "max": 0.011
         }
       ]
     }

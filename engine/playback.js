@@ -3,6 +3,7 @@ const ir=geometry[2],fps=ir.fps
 const clampFrame=f=>Math.max(0,Math.min(ir.length-1,f))
 const frameAt=t=>clampFrame(Math.floor(t*fps+.00001))
 let displayed=-1,previousPose
+var __chunkHook=null
 const sentence=text=>/[。！？.!?]$/.test(text)?text:text+'。'
 // Authored spatial notes stay out of the permanent layout: expose them as hover text.
 ir.steps.forEach((step,k)=>{if(step.narration&&list[k])list[k].title=step.narration})
@@ -30,7 +31,9 @@ function present(f){
  $('clock').textContent='F '+String(f).padStart(5,'0')
  const index=lastAtMost(ir.steps,f,s=>s.start)
  const step=ir.steps[index],ending=step&&f>=step.start+step.length
- const pose=index<0||ending?null:ir.track[lastAtMost(ir.track,f,p=>p[0])]
+ if(index>=0&&__chunkHook)__chunkHook.onStep(index)
+ let pose=index<0||ending?null:ir.track[lastAtMost(ir.track,f,p=>p[0])]
+ if(__chunkHook)pose=__chunkHook.pose(index,pose)
  const cue=step?step.cues[lastAtMost(step.cues,f-step.start,c=>c[0])]:undefined
  if(typeof updateKeyHud==='function')updateKeyHud(index,step,cue,f,ending)
  $('stateLabel').textContent=index<0?'成品预览':ending?'建模完成':'同步 3D'
@@ -172,7 +175,7 @@ applyPrefs()
 // R7-A 渐进加载：按步骤分块按需拉取几何（清单为空时整段不生效，离线 monolithic 不受影响）。
 const __chunks=(typeof data!=='undefined'&&Array.isArray(data.chunks))?data.chunks:[]
 const __chunkState=__chunks.length?{
-  loaded:new Set(),cache:new Map(),pending:new Map(),
+  loaded:new Set(),cache:new Map(),pending:new Map(),retry:new Map(),
   cap:(data.chunk_policy&&data.chunk_policy.cache_cap)||4,
   stats:{loads:0,hits:0,misses:0,evictions:0,prefetch:0,errors:0}
 }:null
@@ -208,13 +211,13 @@ function __loadChunk(i,prefetch){
   const promise=new Promise((resolve,reject)=>{
     const s=document.createElement('script');s.src=c.file
     let done=false
-    const fail=m=>{if(done)return;done=true;__chunkState.stats.errors++;reject(new Error(m))}
+    const fail=m=>{if(done)return;done=true;__chunkState.stats.errors++;__chunkState.pending.delete(i);__chunkState.retry.set(i,Date.now());if(s.parentNode)s.parentNode.removeChild(s);reject(new Error(m))}
     s.onload=()=>{
       if(done)return
       const payload=window.MOTION_LESSON_CHUNKS&&window.MOTION_LESSON_CHUNKS[i]
-      if(!payload){fail('第 '+(i+1)+' 步分块数据缺失，请刷新页面重试。');return}
+      if(!payload){fail(__chunkRange(i)+'几何数据缺失，请刷新页面重试。');return}
       let decoded
-      try{decoded=restoreGeometry(payload)}catch(e){fail('第 '+(i+1)+' 步分块几何损坏，请刷新页面重试。');return}
+      try{decoded=restoreGeometry(payload)}catch(e){fail(__chunkRange(i)+'几何损坏，请刷新页面重试。');return}
       __mergeChunk(i,decoded)
       __chunkState.loaded.add(i);__chunkState.stats.loads++
       if(prefetch)__chunkState.stats.prefetch++
@@ -223,11 +226,11 @@ function __loadChunk(i,prefetch){
         const old=__chunkState.cache.keys().next().value
         __chunkState.cache.delete(old);__chunkState.stats.evictions++
       }
-      __chunkState.pending.delete(i)
+      __chunkState.pending.delete(i);__chunkState.retry.delete(i)
       try{if(typeof document!=='undefined')document.dispatchEvent(new CustomEvent('lesson-chunk-loaded',{detail:{index:i}}))}catch{}
       resolve()
     }
-    s.onerror=()=>fail('第 '+(i+1)+' 步分块加载失败，请检查网络后刷新。')
+    s.onerror=()=>fail(__chunkRange(i)+'几何加载失败，请检查网络后重试。')
     document.head.appendChild(s)
   })
   __chunkState.pending.set(i,promise)
@@ -247,6 +250,46 @@ function __ensureStep(j){
     throw err
   })
 }
+// Playback-driven loading: continuous playback, native timeline scrubbing and
+// keyboard frame stepping all update the step from the full metadata table, so
+// they must request the matching geometry chunk too. Without this the synced 3D
+// stays frozen on the embedded first chunk while camera/cues move on.
+const __HELP_DEFAULT=($('help')&&$('help').textContent)||''
+let __chunkNotice=false
+function __chunkRange(i){
+ const c=__chunks[i]||{},s=c.steps||[]
+ if(s.length!==2)return '第 '+(i+1)+' 块'
+ return s[0]+1===s[1]?'第 '+(s[0]+1)+' 步':'第 '+(s[0]+1)+'–'+s[1]+' 步'
+}
+function __chunkLoaded(j){
+ const ci=__chunkState?__chunkForStep(j):-1
+ return ci<0||!__chunkState||__chunkState.loaded.has(ci)
+}
+function __chunkRefresh(){
+ previousPose=undefined;displayed=-1
+ present(frameAt(v.currentTime))
+}
+function __chunkOnStep(j){
+ if(j<0||!__chunkState)return
+ const ci=__chunkForStep(j),help=$('help')
+ if(ci<0||__chunkState.loaded.has(ci)){
+  if(__chunkNotice&&help){help.textContent=__HELP_DEFAULT;__chunkNotice=false}
+  return
+ }
+ if(__chunkState.pending.has(ci))return
+ if(Date.now()-(__chunkState.retry.get(ci)||0)<1500)return
+ if(help){help.textContent='正在载入'+__chunkRange(ci)+'几何…';__chunkNotice=true}
+ __ensureStep(j).then(()=>{
+  if(!__chunkState.loaded.has(ci))return
+  if(__chunkNotice&&help){help.textContent=__HELP_DEFAULT;__chunkNotice=false}
+  __chunkRefresh()
+ }).catch(()=>{
+  __chunkNotice=true
+  setTimeout(()=>{if(lastAtMost(ir.steps,displayed,s=>s.start)===j)__chunkOnStep(j)},1600)
+ })
+}
+__chunkHook={pose:(j,pose)=>__chunkLoaded(j)?pose:null,onStep:__chunkOnStep}
+if(displayed>=0)__chunkOnStep(lastAtMost(ir.steps,displayed,s=>s.start))
 const __go=go
 go=async j=>{try{await __ensureStep(j)}catch(e){return}__go(j)}
 const __seek=seekMove

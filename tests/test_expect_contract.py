@@ -48,12 +48,65 @@ class ExpectContractTests(unittest.TestCase):
         for course in ("goblet", "chair", "cup", "desk", "bow"):
             data = json.loads((ROOT / "courses" / course / f"{course}.json").read_text(encoding="utf8"))
             contract = expect_contract.export_contract(data["chapters"])
-            authored = [i for i, ch in enumerate(data["chapters"]) if ch.get("expect")]
+            authored = [i for i, ch in enumerate(data["chapters"])
+                        if ch.get("expect") or ch.get("relations")]
             self.assertEqual([c["chapter"] for c in contract["chapters"]], authored, course)
             for item in contract["chapters"]:
-                expected_objects = set(data["chapters"][item["chapter"]]["expect"])
+                chapter = data["chapters"][item["chapter"]]
+                expected_objects = set(chapter.get("expect") or {})
                 self.assertEqual({t["object"] for t in item["targets"]}, expected_objects, course)
                 self.assertTrue(all(t["checks"] for t in item["targets"]), course)
+                if chapter.get("relations"):
+                    self.assertEqual(len(item.get("relations", [])), len(chapter["relations"]), course)
+
+    def test_relations_are_exported_as_build_checks_even_without_expect(self):
+        chapters = [{
+            "title": "只有装配契约",
+            "steps": [{"cmd": "ADD"}, {"cmd": "G Z 1"}],
+            "relations": [
+                {"objects": ["Hinge", "Base"], "type": "contact", "tol": 0.001},
+                {"objects": ["抽屉", "柜体"], "type": "gap", "min": 0.004, "max": 0.006},
+                {"objects": ["罩", "柱"], "type": "clearance", "min": 0.002},
+            ],
+        }]
+        contract = expect_contract.export_contract(chapters)
+        self.assertEqual(contract["schema"], 1)
+        self.assertEqual(contract["supportedTypes"], ["size", "center", "symmetric"])
+        self.assertEqual(len(contract["chapters"]), 1)
+        item = contract["chapters"][0]
+        self.assertEqual(item["chapter"], 0)
+        self.assertEqual((item["firstStep"], item["lastStep"]), (0, 1))
+        self.assertEqual(item["targets"], [])
+        relations = item["relations"]
+        self.assertEqual([r["type"] for r in relations], ["contact", "gap", "clearance"])
+        self.assertTrue(all(r["support"] == "build" for r in relations))
+        self.assertEqual(relations[0]["objects"], ["Hinge", "Base"])
+        self.assertEqual(relations[0]["tol"], 0.001)
+        self.assertEqual(relations[1]["min"], 0.004)
+        self.assertEqual(relations[1]["max"], 0.006)
+        self.assertEqual(relations[2]["min"], 0.002)
+        self.assertTrue(all(r["label"] for r in relations))
+        json.dumps(contract, ensure_ascii=False, allow_nan=False)
+
+    def test_formal_course_relations_cover_their_chapters(self):
+        for course in ("chair", "desk", "lamp", "umbrella-structural", "nightstand"):
+            data = json.loads((ROOT / "courses" / course / f"{course}.json").read_text(encoding="utf8"))
+            contract = expect_contract.export_contract(data["chapters"])
+            by_chapter = {item["chapter"]: item for item in contract["chapters"]}
+            for ci, chapter in enumerate(data["chapters"]):
+                expected = chapter.get("relations") or []
+                if expected:
+                    self.assertEqual(by_chapter[ci].get("relations", []), [
+                        {
+                            "type": r["type"],
+                            "label": expect_contract._relation_label(r),
+                            "support": "build",
+                            "objects": r["objects"],
+                            **({k: r[k] for k in ("tol",) if k in r}),
+                            **({k: r[k] for k in ("min", "max") if k in r}),
+                        }
+                        for r in expected
+                    ], course)
 
     def test_goblet_chapter_zero_exposes_size_center_symmetry_to_browser(self):
         data = json.loads((ROOT / "courses/goblet/goblet.json").read_text(encoding="utf8"))
