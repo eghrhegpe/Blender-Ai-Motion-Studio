@@ -104,7 +104,7 @@ def finish_steps(part, bevel=None, sub=0):
 HELPER_RE = re.compile(r"_(section|sec)$")
 
 
-def coverage_of(blocking):
+def coverage_of(blocking, derived=()):
     """How much of the scene the draft actually teaches.
 
     Without this a draft is silently a fragment: the bed's blocking is 29 objects but the
@@ -120,16 +120,25 @@ def coverage_of(blocking):
                 "uncovered": [], "note": "blocking has no coverage block (old probe output)"}
     buckets = {"helper": [], "box_shaped": [], "procedural": []}
     for u in cov["uncovered"]:
+        if u["name"] in set(derived):
+            continue
         buckets.setdefault(u.get("kind") or "procedural", []).append(u)
     helpers = buckets["helper"] or [u for u in cov["uncovered"] if HELPER_RE.search(u["name"])]
     helper_v = sum(u["verts"] for u in helpers)
     deliverable = cov["scene_verts"] - helper_v
+    derivable = {u["name"]: u for u in cov.get("derivable", [])}
+    dv = sum(derivable[n].get("verts", 0) for n in derived if n in derivable)
     return {
         "objects": cov["objects"],
         "captured_objects": cov["captured_objects"],
+        "derived": list(derived),
+        "derived_vertex_total": dv,
+        "captured_objects_with_derived": cov["captured_objects"] + len(derived),
         "scene_verts": cov["scene_verts"],
         "captured_verts": cov["captured_verts"],
         "fraction": round(cov["captured_verts"] / cov["scene_verts"], 4) if cov["scene_verts"] else None,
+        "fraction_with_derived": round((cov["captured_verts"] + dv) / cov["scene_verts"], 4)
+        if cov["scene_verts"] else None,
         "deliverable_fraction": round(cov["captured_verts"] / deliverable, 4) if deliverable else None,
         "helper_verts": helper_v,
         "uncovered": cov["uncovered"],
@@ -144,17 +153,31 @@ def contract_for(size, loc):
             "topology": {"components": 1, "boundaries": 0, "euler": 2, "nonmanifold_edges": 0}}
 
 
-def draft(blocking, dedupe=True, bevel=None, sub=0):
+def draft(blocking, dedupe=True, bevel=None, sub=0, derive=False):
     boxes = [p for p in blocking["parts"] if p["kind"] == "box"]
+    derived = []
+    if derive:
+        have = {p["name"] for p in boxes}
+        for d in blocking.get("coverage", {}).get("derivable", []):
+            if d["name"] in have:
+                continue
+            boxes.append({"kind": "box", "name": d["name"], "size": d["size"], "loc": d["loc"],
+                          "finish": d.get("finish") or {"bevel": 0.0, "segments": 2, "subsurf": 0},
+                          "derived": True})
+            derived.append(d["name"])
     skipped = [p["name"] for p in blocking["parts"] if p["kind"] != "box"]
     chapters, order = {}, []
     for part in boxes:
-        key = group_of(part["name"])
+        key = (f"同尺寸 {part['size'][0]:.3f}×{part['size'][1]:.3f}×{part['size'][2]:.3f}"
+               if part.get("derived") else group_of(part["name"]))
         if key not in chapters:
             chapters[key] = {"title": f"{key}（块面）", "prep": "空场景，物体模式。",
                              "result": f"{key} 的块面尺寸与位置就位。", "steps": [], "expect": {}}
             order.append(key)
         chapters[key].setdefault("_instances", []).append(part)
+    derived_expect = {d["name"]: d.get("verts") for d in
+                      (x for x in blocking.get("coverage", {}).get("derivable", []))
+                      if d["name"] in set(derived)}
     taught = duplicated = 0
     for key in order:
         chapter = chapters[key]
@@ -191,10 +214,11 @@ def draft(blocking, dedupe=True, bevel=None, sub=0):
         "view": [30, 22],
         "color": [0.86, 0.60, 0.36],
         "chapters": [chapters[key] for key in order],
-        "coverage": coverage_of(blocking),
+        "coverage": coverage_of(blocking, derived),
         "source": {"script": blocking["script"], "skipped": skipped, "dedupe": dedupe,
                    "finish": {"bevel": bevel, "sub": sub},
                    "taught_parts": taught, "duplicated_parts": duplicated,
+                   "derived_verts": {k: v for k, v in derived_expect.items() if v},
                    "generated_by": "tools/script_to_course_draft.py"},
     }
     return course, skipped
@@ -219,7 +243,8 @@ def verify(course_path, workdir):
     snaps = json.loads((out / "mesh.json").read_text(encoding="utf-8"))[1][-1]
     measured = evaluated_snap(snaps, wire)
     course = json.loads(course_path.read_text(encoding="utf-8"))
-    rows, worst = [], 0.0
+    predicted = course.get("source", {}).get("derived_verts") or {}
+    rows, worst, vert_gap = [], 0.0, 0
     for chapter in course["chapters"]:
         for name, want in chapter["expect"].items():
             verts, _tris = measured[name]
@@ -229,9 +254,16 @@ def verify(course_path, workdir):
             err = max(max(abs(a - b) for a, b in zip(size, want["size"])),
                       max(abs(a - b) for a, b in zip(center, want["center"])))
             worst = max(worst, err)
-            rows.append({"name": name, "size": size, "center": center, "error_m": round(err, 5)})
+            row = {"name": name, "size": size, "center": center, "error_m": round(err, 5)}
+            if name in predicted:
+                got = int(len(verts))
+                row.update(verts_want=predicted[name], verts_got=got)
+                vert_gap = max(vert_gap, abs(got - predicted[name]))
+            rows.append(row)
     return {"ok": True, "parts": len(rows), "worst_error_m": round(worst, 5),
-            "pass": worst <= 0.001, "rows": rows, "output": str(out.relative_to(ROOT))}
+            "derived_parts": len(predicted), "worst_verts_gap": vert_gap,
+            "pass": worst <= 0.001 and vert_gap == 0, "rows": rows,
+            "output": str(out.relative_to(ROOT))}
 
 
 def record(script, module=None):
@@ -263,6 +295,8 @@ def main():
     ap.add_argument("--verify", action="store_true", help="export through engine/export.py and diff")
     ap.add_argument("--bevel", help="art pass: BEVMOD <width_m>/<segments>/<angle_deg> on taught parts")
     ap.add_argument("--sub", type=int, default=0, help="art pass: SUB <level> on taught parts")
+    ap.add_argument("--derive-boxes", action="store_true",
+                    help="also teach axis-aligned cubes the probe could not record (rebuilt from geometry)")
     ap.add_argument("--no-dedupe", action="store_true",
                     help="give every part its own ADD (one part = 7 steps) instead of Shift+D copies")
     ap.add_argument("--report", help="write the verification report here (JSON)")
@@ -275,7 +309,8 @@ def main():
         ap.error("give a blocking.json or --from <script.py>")
     blocking = json.loads(Path(args.blocking).read_text(encoding="utf-8"))
     bevel = tuple(float(v) for v in args.bevel.split("/")) if args.bevel else None
-    course, skipped = draft(blocking, dedupe=not args.no_dedupe, bevel=bevel, sub=args.sub)
+    course, skipped = draft(blocking, dedupe=not args.no_dedupe, bevel=bevel, sub=args.sub,
+                            derive=args.derive_boxes)
     out = Path(args.out)
     if not out.is_absolute():
         out = ROOT / out
@@ -294,7 +329,11 @@ def main():
                                        f"{cov['captured_verts']}/{cov['scene_verts']} verts "
                                        f"({cov['fraction'] * 100:.1f}%)",
                           "deliverable": f"{cov['deliverable_fraction'] * 100:.1f}%",
-                          "gap": {k: v for k, v in cov["gap"].items() if v}},
+                          "with_derived": (f"{cov['fraction_with_derived'] * 100:.1f}% "
+                                           f"({len(cov['derived'])} rebuilt)")
+                          if cov["derived"] else None,
+                          "gap": {k: (v[0] + (f" 等 {len(v)} 件" if len(v) > 1 else "")) if v else v
+                                  for k, v in cov["gap"].items() if v}},
                          ensure_ascii=False))
 
     if args.verify:

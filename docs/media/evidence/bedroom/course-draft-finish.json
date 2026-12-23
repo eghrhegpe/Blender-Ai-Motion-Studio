@@ -957,9 +957,13 @@
  "coverage": {
   "objects": 35,
   "captured_objects": 29,
+  "derived": [],
+  "derived_vertex_total": 0,
+  "captured_objects_with_derived": 29,
   "scene_verts": 13879,
   "captured_verts": 1652,
   "fraction": 0.119,
+  "fraction_with_derived": 0.119,
   "deliverable_fraction": 0.1323,
   "helper_verts": 1389,
   "uncovered": [
@@ -1026,6 +1030,7 @@
   },
   "taught_parts": 7,
   "duplicated_parts": 21,
+  "derived_verts": {},
   "generated_by": "tools/script_to_course_draft.py"
  }
 }

@@ -1,0 +1,971 @@
+{
+ "ok": true,
+ "parts": 60,
+ "worst_error_m": 0.0,
+ "derived_parts": 60,
+ "worst_verts_gap": 0,
+ "pass": true,
+ "rows": [
+  {
+   "name": "01 Cook base · Door 1",
+   "size": [
+    0.288,
+    0.024,
+    0.63
+   ],
+   "center": [
+    0.702,
+    2.991,
+    0.475
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "01 Cook base · Door 2",
+   "size": [
+    0.288,
+    0.024,
+    0.63
+   ],
+   "center": [
+    0.998,
+    2.991,
+    0.475
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "01 Cook base · carcass",
+   "size": [
+    0.588,
+    0.56,
+    0.69
+   ],
+   "center": [
+    0.85,
+    3.3,
+    0.485
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "04 Dishwasher bay · carcass",
+   "size": [
+    0.588,
+    0.56,
+    0.69
+   ],
+   "center": [
+    3.1,
+    3.3,
+    0.485
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "01 Cook base · recessed plinth",
+   "size": [
+    0.54,
+    0.48,
+    0.14
+   ],
+   "center": [
+    0.85,
+    3.285,
+    0.085
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "04 Dishwasher bay · recessed plinth",
+   "size": [
+    0.54,
+    0.48,
+    0.14
+   ],
+   "center": [
+    3.1,
+    3.285,
+    0.085
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "02 Prep drawers · Drawer 1",
+   "size": [
+    0.725,
+    0.024,
+    0.3115
+   ],
+   "center": [
+    1.525,
+    2.991,
+    0.3147
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "02 Prep drawers · Drawer 2",
+   "size": [
+    0.725,
+    0.024,
+    0.3115
+   ],
+   "center": [
+    1.525,
+    2.991,
+    0.6352
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "02 Prep drawers · carcass",
+   "size": [
+    0.738,
+    0.56,
+    0.69
+   ],
+   "center": [
+    1.525,
+    3.3,
+    0.485
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "02 Prep drawers · recessed plinth",
+   "size": [
+    0.69,
+    0.48,
+    0.14
+   ],
+   "center": [
+    1.525,
+    3.285,
+    0.085
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "03 Sink base · Door 1",
+   "size": [
+    0.438,
+    0.024,
+    0.63
+   ],
+   "center": [
+    2.127,
+    2.991,
+    0.475
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "03 Sink base · Door 2",
+   "size": [
+    0.438,
+    0.024,
+    0.63
+   ],
+   "center": [
+    2.573,
+    2.991,
+    0.475
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "03 Sink base · carcass",
+   "size": [
+    0.888,
+    0.56,
+    0.69
+   ],
+   "center": [
+    2.35,
+    3.3,
+    0.485
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "03 Sink base · recessed plinth",
+   "size": [
+    0.84,
+    0.48,
+    0.14
+   ],
+   "center": [
+    2.35,
+    3.285,
+    0.085
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Backsplash · pale mineral",
+   "size": [
+    2.72,
+    0.035,
+    0.26
+   ],
+   "center": [
+    1.92,
+    3.565,
+    1.055
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Backsplash · return",
+   "size": [
+    0.035,
+    1.18,
+    0.26
+   ],
+   "center": [
+    0.565,
+    2.4,
+    1.055
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Countertop · west return",
+   "size": [
+    0.6,
+    1.2,
+    0.05
+   ],
+   "center": [
+    0.3,
+    2.4,
+    0.875
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Dining chair 1 · back",
+   "size": [
+    0.47,
+    0.055,
+    0.66
+   ],
+   "center": [
+    2.55,
+    0.26,
+    0.82
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Dining chair 2 · back",
+   "size": [
+    0.47,
+    0.055,
+    0.66
+   ],
+   "center": [
+    2.55,
+    1.94,
+    0.82
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Dining chair 1 · leg",
+   "size": [
+    0.035,
+    0.035,
+    0.46
+   ],
+   "center": [
+    2.38,
+    0.32,
+    0.23
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Dining chair 1 · leg.001",
+   "size": [
+    0.035,
+    0.035,
+    0.46
+   ],
+   "center": [
+    2.38,
+    0.62,
+    0.23
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Dining chair 1 · leg.003",
+   "size": [
+    0.035,
+    0.035,
+    0.46
+   ],
+   "center": [
+    2.72,
+    0.62,
+    0.23
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Dining chair 1 · leg.002",
+   "size": [
+    0.035,
+    0.035,
+    0.46
+   ],
+   "center": [
+    2.72,
+    0.32,
+    0.23
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Dining chair 2 · leg.002",
+   "size": [
+    0.035,
+    0.035,
+    0.46
+   ],
+   "center": [
+    2.72,
+    1.58,
+    0.23
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Dining chair 2 · leg",
+   "size": [
+    0.035,
+    0.035,
+    0.46
+   ],
+   "center": [
+    2.38,
+    1.58,
+    0.23
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Dining chair 2 · leg.001",
+   "size": [
+    0.035,
+    0.035,
+    0.46
+   ],
+   "center": [
+    2.38,
+    1.88,
+    0.23
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Dining chair 2 · leg.003",
+   "size": [
+    0.035,
+    0.035,
+    0.46
+   ],
+   "center": [
+    2.72,
+    1.88,
+    0.23
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Dining chair 1 · seat",
+   "size": [
+    0.47,
+    0.45,
+    0.055
+   ],
+   "center": [
+    2.55,
+    0.47,
+    0.47
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Dining chair 2 · seat",
+   "size": [
+    0.47,
+    0.45,
+    0.055
+   ],
+   "center": [
+    2.55,
+    1.73,
+    0.47
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Dining table · oak top",
+   "size": [
+    1.24,
+    0.78,
+    0.045
+   ],
+   "center": [
+    2.55,
+    1.1,
+    0.755
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Dishwasher · dark control strip",
+   "size": [
+    0.54,
+    0.012,
+    0.035
+   ],
+   "center": [
+    3.1,
+    2.972,
+    0.775
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Dishwasher · stainless door",
+   "size": [
+    0.565,
+    0.035,
+    0.61
+   ],
+   "center": [
+    3.1,
+    2.994,
+    0.47
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "North wall · below window",
+   "size": [
+    1.62,
+    0.12,
+    1.08
+   ],
+   "center": [
+    2.25,
+    3.66,
+    0.54
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "North wall · east pier",
+   "size": [
+    0.96,
+    0.12,
+    2.7
+   ],
+   "center": [
+    3.72,
+    3.66,
+    1.35
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "North wall · west pier",
+   "size": [
+    1.44,
+    0.12,
+    2.7
+   ],
+   "center": [
+    0.72,
+    3.66,
+    1.35
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "North wall · window lintel",
+   "size": [
+    1.62,
+    0.12,
+    0.4
+   ],
+   "center": [
+    2.25,
+    3.66,
+    2.5
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Open shelf · oak",
+   "size": [
+    0.68,
+    0.24,
+    0.035
+   ],
+   "center": [
+    1.0,
+    3.44,
+    1.47
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Range hood · canopy",
+   "size": [
+    0.74,
+    0.4,
+    0.1
+   ],
+   "center": [
+    0.85,
+    3.35,
+    1.67
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Range hood · chimney",
+   "size": [
+    0.34,
+    0.2,
+    0.44
+   ],
+   "center": [
+    0.85,
+    3.51,
+    1.92
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Range hood · underside dark panel",
+   "size": [
+    0.55,
+    0.3,
+    0.018
+   ],
+   "center": [
+    0.85,
+    3.35,
+    1.615
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Refrigerator · cabinet",
+   "size": [
+    0.82,
+    0.7,
+    1.86
+   ],
+   "center": [
+    3.72,
+    3.2,
+    0.98
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Refrigerator · door seam",
+   "size": [
+    0.72,
+    0.006,
+    0.009
+   ],
+   "center": [
+    3.72,
+    2.807,
+    0.905
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Refrigerator · lower freezer door",
+   "size": [
+    0.78,
+    0.045,
+    0.48
+   ],
+   "center": [
+    3.72,
+    2.838,
+    0.675
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Refrigerator · upper door",
+   "size": [
+    0.78,
+    0.045,
+    0.95
+   ],
+   "center": [
+    3.72,
+    2.838,
+    1.4
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Refrigerator · vertical handle",
+   "size": [
+    0.024,
+    0.028,
+    0.22
+   ],
+   "center": [
+    4.04,
+    2.8,
+    1.4
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Refrigerator · vertical handle.001",
+   "size": [
+    0.024,
+    0.028,
+    0.22
+   ],
+   "center": [
+    4.04,
+    2.8,
+    0.68
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Room floor · 4.2 × 3.6 m",
+   "size": [
+    4.2,
+    3.6,
+    0.11
+   ],
+   "center": [
+    2.1,
+    1.8,
+    -0.055
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Upper cabinet · west carcass",
+   "size": [
+    0.54,
+    1.05,
+    0.62
+   ],
+   "center": [
+    0.3,
+    2.38,
+    1.83
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Upper cabinet · west front",
+   "size": [
+    0.025,
+    1.01,
+    0.59
+   ],
+   "center": [
+    0.588,
+    2.38,
+    1.83
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "West return · carcass",
+   "size": [
+    0.56,
+    1.18,
+    0.69
+   ],
+   "center": [
+    0.3,
+    2.4,
+    0.485
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "West return · front door",
+   "size": [
+    0.024,
+    1.12,
+    0.65
+   ],
+   "center": [
+    0.598,
+    2.4,
+    0.49
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "West return · plinth",
+   "size": [
+    0.5,
+    1.1,
+    0.14
+   ],
+   "center": [
+    0.3,
+    2.4,
+    0.085
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "West wall · cutaway return",
+   "size": [
+    0.12,
+    1.9,
+    2.7
+   ],
+   "center": [
+    0.06,
+    2.65,
+    1.35
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Window · center mullion",
+   "size": [
+    0.025,
+    0.09,
+    1.05
+   ],
+   "center": [
+    2.25,
+    3.675,
+    1.78
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Window · glazed opening",
+   "size": [
+    1.55,
+    0.025,
+    1.02
+   ],
+   "center": [
+    2.25,
+    3.705,
+    1.78
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Window · horizontal timber frame",
+   "size": [
+    1.59,
+    0.1,
+    0.035
+   ],
+   "center": [
+    2.25,
+    3.675,
+    1.23
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Window · horizontal timber frame.001",
+   "size": [
+    1.59,
+    0.1,
+    0.035
+   ],
+   "center": [
+    2.25,
+    3.675,
+    2.33
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Window · sill",
+   "size": [
+    1.68,
+    0.2,
+    0.055
+   ],
+   "center": [
+    2.25,
+    3.55,
+    1.19
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Window · vertical timber frame",
+   "size": [
+    0.035,
+    0.1,
+    1.1
+   ],
+   "center": [
+    1.47,
+    3.675,
+    1.78
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  },
+  {
+   "name": "Window · vertical timber frame.001",
+   "size": [
+    0.035,
+    0.1,
+    1.1
+   ],
+   "center": [
+    3.03,
+    3.675,
+    1.78
+   ],
+   "error_m": 0.0,
+   "verts_want": 96,
+   "verts_got": 96
+  }
+ ],
+ "output": "build/draft/_verify/output/kitchen"
+}

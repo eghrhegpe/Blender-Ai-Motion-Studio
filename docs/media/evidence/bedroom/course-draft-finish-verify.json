@@ -2,6 +2,8 @@
  "ok": true,
  "parts": 28,
  "worst_error_m": 0.0,
+ "derived_parts": 0,
+ "worst_verts_gap": 0,
  "pass": true,
  "rows": [
   {
@@ -397,5 +399,5 @@
    "error_m": 0.0
   }
  ],
- "output": "build/draft/_verify/output/bed-finish"
+ "output": "build/draft/_verify/output/course-draft-finish"
 }

@@ -1,0 +1,4066 @@
+{
+ "title": "build_scene 块面草案",
+ "number": "D1",
+ "subtitle": "由工作台脚本自动生成的几何骨架",
+ "closing": "块面草案导出完成",
+ "summary": "此草案含 ADD/S/APPLY/G 与按脚本参数复刻的倒角；软体与材质需人工补。",
+ "view": [
+  30,
+  22
+ ],
+ "color": [
+  0.86,
+  0.6,
+  0.36
+ ],
+ "chapters": [
+  {
+   "title": "同尺寸 0.288×0.024×0.630（2 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.288×0.024×0.630 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加01 Cook base · Door 1",
+     "object": "01 Cook base · Door 1"
+    },
+    {
+     "cmd": "S X 0.144",
+     "title": "01 Cook base · Door 1 沿 X 缩到 0.288 m"
+    },
+    {
+     "cmd": "S Y 0.012",
+     "title": "01 Cook base · Door 1 沿 Y 缩到 0.024 m"
+    },
+    {
+     "cmd": "S Z 0.315",
+     "title": "01 Cook base · Door 1 沿 Z 缩到 0.63 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用01 Cook base · Door 1的缩放"
+    },
+    {
+     "cmd": "G X 0.702",
+     "title": "01 Cook base · Door 1 沿 X 移到 0.702 m"
+    },
+    {
+     "cmd": "G Y 2.991",
+     "title": "01 Cook base · Door 1 沿 Y 移到 2.991 m"
+    },
+    {
+     "cmd": "G Z 0.475",
+     "title": "01 Cook base · Door 1 沿 Z 移到 0.475 m"
+    },
+    {
+     "cmd": "BEVMOD 0.004 3 40",
+     "title": "倒角 4 mm / 3 段（40° 以上）"
+    },
+    {
+     "cmd": "D X 0.296",
+     "title": "复制出01 Cook base · Door 2",
+     "object": "01 Cook base · Door 2"
+    }
+   ],
+   "expect": {
+    "01 Cook base · Door 1": {
+     "size": [
+      0.288,
+      0.024,
+      0.63
+     ],
+     "center": [
+      0.702,
+      2.991,
+      0.475
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "01 Cook base · Door 2": {
+     "size": [
+      0.288,
+      0.024,
+      0.63
+     ],
+     "center": [
+      0.998,
+      2.991,
+      0.475
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.588×0.560×0.690（2 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.588×0.560×0.690 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加01 Cook base · carcass",
+     "object": "01 Cook base · carcass"
+    },
+    {
+     "cmd": "S X 0.294",
+     "title": "01 Cook base · carcass 沿 X 缩到 0.588 m"
+    },
+    {
+     "cmd": "S Y 0.28",
+     "title": "01 Cook base · carcass 沿 Y 缩到 0.56 m"
+    },
+    {
+     "cmd": "S Z 0.345",
+     "title": "01 Cook base · carcass 沿 Z 缩到 0.69 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用01 Cook base · carcass的缩放"
+    },
+    {
+     "cmd": "G X 0.85",
+     "title": "01 Cook base · carcass 沿 X 移到 0.85 m"
+    },
+    {
+     "cmd": "G Y 3.3",
+     "title": "01 Cook base · carcass 沿 Y 移到 3.3 m"
+    },
+    {
+     "cmd": "G Z 0.485",
+     "title": "01 Cook base · carcass 沿 Z 移到 0.485 m"
+    },
+    {
+     "cmd": "BEVMOD 0.004 3 40",
+     "title": "倒角 4 mm / 3 段（40° 以上）"
+    },
+    {
+     "cmd": "D X 2.25",
+     "title": "复制出04 Dishwasher bay · carcass",
+     "object": "04 Dishwasher bay · carcass"
+    }
+   ],
+   "expect": {
+    "01 Cook base · carcass": {
+     "size": [
+      0.588,
+      0.56,
+      0.69
+     ],
+     "center": [
+      0.85,
+      3.3,
+      0.485
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "04 Dishwasher bay · carcass": {
+     "size": [
+      0.588,
+      0.56,
+      0.69
+     ],
+     "center": [
+      3.1,
+      3.3,
+      0.485
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.540×0.480×0.140（2 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.540×0.480×0.140 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加01 Cook base · recessed plinth",
+     "object": "01 Cook base · recessed plinth"
+    },
+    {
+     "cmd": "S X 0.27",
+     "title": "01 Cook base · recessed plinth 沿 X 缩到 0.54 m"
+    },
+    {
+     "cmd": "S Y 0.24",
+     "title": "01 Cook base · recessed plinth 沿 Y 缩到 0.48 m"
+    },
+    {
+     "cmd": "S Z 0.07",
+     "title": "01 Cook base · recessed plinth 沿 Z 缩到 0.14 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用01 Cook base · recessed plinth的缩放"
+    },
+    {
+     "cmd": "G X 0.85",
+     "title": "01 Cook base · recessed plinth 沿 X 移到 0.85 m"
+    },
+    {
+     "cmd": "G Y 3.285",
+     "title": "01 Cook base · recessed plinth 沿 Y 移到 3.285 m"
+    },
+    {
+     "cmd": "G Z 0.085",
+     "title": "01 Cook base · recessed plinth 沿 Z 移到 0.085 m"
+    },
+    {
+     "cmd": "BEVMOD 0.003 3 40",
+     "title": "倒角 3 mm / 3 段（40° 以上）"
+    },
+    {
+     "cmd": "D X 2.25",
+     "title": "复制出04 Dishwasher bay · recessed plinth",
+     "object": "04 Dishwasher bay · recessed plinth"
+    }
+   ],
+   "expect": {
+    "01 Cook base · recessed plinth": {
+     "size": [
+      0.54,
+      0.48,
+      0.14
+     ],
+     "center": [
+      0.85,
+      3.285,
+      0.085
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "04 Dishwasher bay · recessed plinth": {
+     "size": [
+      0.54,
+      0.48,
+      0.14
+     ],
+     "center": [
+      3.1,
+      3.285,
+      0.085
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.725×0.024×0.311（2 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.725×0.024×0.311 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加02 Prep drawers · Drawer 1",
+     "object": "02 Prep drawers · Drawer 1"
+    },
+    {
+     "cmd": "S X 0.3625",
+     "title": "02 Prep drawers · Drawer 1 沿 X 缩到 0.725 m"
+    },
+    {
+     "cmd": "S Y 0.012",
+     "title": "02 Prep drawers · Drawer 1 沿 Y 缩到 0.024 m"
+    },
+    {
+     "cmd": "S Z 0.15575",
+     "title": "02 Prep drawers · Drawer 1 沿 Z 缩到 0.3115 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用02 Prep drawers · Drawer 1的缩放"
+    },
+    {
+     "cmd": "G X 1.525",
+     "title": "02 Prep drawers · Drawer 1 沿 X 移到 1.525 m"
+    },
+    {
+     "cmd": "G Y 2.991",
+     "title": "02 Prep drawers · Drawer 1 沿 Y 移到 2.991 m"
+    },
+    {
+     "cmd": "G Z 0.3147",
+     "title": "02 Prep drawers · Drawer 1 沿 Z 移到 0.3147 m"
+    },
+    {
+     "cmd": "BEVMOD 0.004 3 40",
+     "title": "倒角 4 mm / 3 段（40° 以上）"
+    },
+    {
+     "cmd": "D Z 0.3205",
+     "title": "复制出02 Prep drawers · Drawer 2",
+     "object": "02 Prep drawers · Drawer 2"
+    }
+   ],
+   "expect": {
+    "02 Prep drawers · Drawer 1": {
+     "size": [
+      0.725,
+      0.024,
+      0.3115
+     ],
+     "center": [
+      1.525,
+      2.991,
+      0.3147
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "02 Prep drawers · Drawer 2": {
+     "size": [
+      0.725,
+      0.024,
+      0.3115
+     ],
+     "center": [
+      1.525,
+      2.991,
+      0.6352
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.738×0.560×0.690（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.738×0.560×0.690 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加02 Prep drawers · carcass",
+     "object": "02 Prep drawers · carcass"
+    },
+    {
+     "cmd": "S X 0.369",
+     "title": "02 Prep drawers · carcass 沿 X 缩到 0.738 m"
+    },
+    {
+     "cmd": "S Y 0.28",
+     "title": "02 Prep drawers · carcass 沿 Y 缩到 0.56 m"
+    },
+    {
+     "cmd": "S Z 0.345",
+     "title": "02 Prep drawers · carcass 沿 Z 缩到 0.69 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用02 Prep drawers · carcass的缩放"
+    },
+    {
+     "cmd": "G X 1.525",
+     "title": "02 Prep drawers · carcass 沿 X 移到 1.525 m"
+    },
+    {
+     "cmd": "G Y 3.3",
+     "title": "02 Prep drawers · carcass 沿 Y 移到 3.3 m"
+    },
+    {
+     "cmd": "G Z 0.485",
+     "title": "02 Prep drawers · carcass 沿 Z 移到 0.485 m"
+    },
+    {
+     "cmd": "BEVMOD 0.004 3 40",
+     "title": "倒角 4 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "02 Prep drawers · carcass": {
+     "size": [
+      0.738,
+      0.56,
+      0.69
+     ],
+     "center": [
+      1.525,
+      3.3,
+      0.485
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.690×0.480×0.140（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.690×0.480×0.140 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加02 Prep drawers · recessed plinth",
+     "object": "02 Prep drawers · recessed plinth"
+    },
+    {
+     "cmd": "S X 0.345",
+     "title": "02 Prep drawers · recessed plinth 沿 X 缩到 0.69 m"
+    },
+    {
+     "cmd": "S Y 0.24",
+     "title": "02 Prep drawers · recessed plinth 沿 Y 缩到 0.48 m"
+    },
+    {
+     "cmd": "S Z 0.07",
+     "title": "02 Prep drawers · recessed plinth 沿 Z 缩到 0.14 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用02 Prep drawers · recessed plinth的缩放"
+    },
+    {
+     "cmd": "G X 1.525",
+     "title": "02 Prep drawers · recessed plinth 沿 X 移到 1.525 m"
+    },
+    {
+     "cmd": "G Y 3.285",
+     "title": "02 Prep drawers · recessed plinth 沿 Y 移到 3.285 m"
+    },
+    {
+     "cmd": "G Z 0.085",
+     "title": "02 Prep drawers · recessed plinth 沿 Z 移到 0.085 m"
+    },
+    {
+     "cmd": "BEVMOD 0.003 3 40",
+     "title": "倒角 3 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "02 Prep drawers · recessed plinth": {
+     "size": [
+      0.69,
+      0.48,
+      0.14
+     ],
+     "center": [
+      1.525,
+      3.285,
+      0.085
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.438×0.024×0.630（2 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.438×0.024×0.630 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加03 Sink base · Door 1",
+     "object": "03 Sink base · Door 1"
+    },
+    {
+     "cmd": "S X 0.219",
+     "title": "03 Sink base · Door 1 沿 X 缩到 0.438 m"
+    },
+    {
+     "cmd": "S Y 0.012",
+     "title": "03 Sink base · Door 1 沿 Y 缩到 0.024 m"
+    },
+    {
+     "cmd": "S Z 0.315",
+     "title": "03 Sink base · Door 1 沿 Z 缩到 0.63 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用03 Sink base · Door 1的缩放"
+    },
+    {
+     "cmd": "G X 2.127",
+     "title": "03 Sink base · Door 1 沿 X 移到 2.127 m"
+    },
+    {
+     "cmd": "G Y 2.991",
+     "title": "03 Sink base · Door 1 沿 Y 移到 2.991 m"
+    },
+    {
+     "cmd": "G Z 0.475",
+     "title": "03 Sink base · Door 1 沿 Z 移到 0.475 m"
+    },
+    {
+     "cmd": "BEVMOD 0.004 3 40",
+     "title": "倒角 4 mm / 3 段（40° 以上）"
+    },
+    {
+     "cmd": "D X 0.446",
+     "title": "复制出03 Sink base · Door 2",
+     "object": "03 Sink base · Door 2"
+    }
+   ],
+   "expect": {
+    "03 Sink base · Door 1": {
+     "size": [
+      0.438,
+      0.024,
+      0.63
+     ],
+     "center": [
+      2.127,
+      2.991,
+      0.475
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "03 Sink base · Door 2": {
+     "size": [
+      0.438,
+      0.024,
+      0.63
+     ],
+     "center": [
+      2.573,
+      2.991,
+      0.475
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.888×0.560×0.690（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.888×0.560×0.690 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加03 Sink base · carcass",
+     "object": "03 Sink base · carcass"
+    },
+    {
+     "cmd": "S X 0.444",
+     "title": "03 Sink base · carcass 沿 X 缩到 0.888 m"
+    },
+    {
+     "cmd": "S Y 0.28",
+     "title": "03 Sink base · carcass 沿 Y 缩到 0.56 m"
+    },
+    {
+     "cmd": "S Z 0.345",
+     "title": "03 Sink base · carcass 沿 Z 缩到 0.69 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用03 Sink base · carcass的缩放"
+    },
+    {
+     "cmd": "G X 2.35",
+     "title": "03 Sink base · carcass 沿 X 移到 2.35 m"
+    },
+    {
+     "cmd": "G Y 3.3",
+     "title": "03 Sink base · carcass 沿 Y 移到 3.3 m"
+    },
+    {
+     "cmd": "G Z 0.485",
+     "title": "03 Sink base · carcass 沿 Z 移到 0.485 m"
+    },
+    {
+     "cmd": "BEVMOD 0.004 3 40",
+     "title": "倒角 4 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "03 Sink base · carcass": {
+     "size": [
+      0.888,
+      0.56,
+      0.69
+     ],
+     "center": [
+      2.35,
+      3.3,
+      0.485
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.840×0.480×0.140（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.840×0.480×0.140 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加03 Sink base · recessed plinth",
+     "object": "03 Sink base · recessed plinth"
+    },
+    {
+     "cmd": "S X 0.42",
+     "title": "03 Sink base · recessed plinth 沿 X 缩到 0.84 m"
+    },
+    {
+     "cmd": "S Y 0.24",
+     "title": "03 Sink base · recessed plinth 沿 Y 缩到 0.48 m"
+    },
+    {
+     "cmd": "S Z 0.07",
+     "title": "03 Sink base · recessed plinth 沿 Z 缩到 0.14 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用03 Sink base · recessed plinth的缩放"
+    },
+    {
+     "cmd": "G X 2.35",
+     "title": "03 Sink base · recessed plinth 沿 X 移到 2.35 m"
+    },
+    {
+     "cmd": "G Y 3.285",
+     "title": "03 Sink base · recessed plinth 沿 Y 移到 3.285 m"
+    },
+    {
+     "cmd": "G Z 0.085",
+     "title": "03 Sink base · recessed plinth 沿 Z 移到 0.085 m"
+    },
+    {
+     "cmd": "BEVMOD 0.003 3 40",
+     "title": "倒角 3 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "03 Sink base · recessed plinth": {
+     "size": [
+      0.84,
+      0.48,
+      0.14
+     ],
+     "center": [
+      2.35,
+      3.285,
+      0.085
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 2.720×0.035×0.260（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 2.720×0.035×0.260 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Backsplash · pale mineral",
+     "object": "Backsplash · pale mineral"
+    },
+    {
+     "cmd": "S X 1.36",
+     "title": "Backsplash · pale mineral 沿 X 缩到 2.72 m"
+    },
+    {
+     "cmd": "S Y 0.0175",
+     "title": "Backsplash · pale mineral 沿 Y 缩到 0.035 m"
+    },
+    {
+     "cmd": "S Z 0.13",
+     "title": "Backsplash · pale mineral 沿 Z 缩到 0.26 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Backsplash · pale mineral的缩放"
+    },
+    {
+     "cmd": "G X 1.92",
+     "title": "Backsplash · pale mineral 沿 X 移到 1.92 m"
+    },
+    {
+     "cmd": "G Y 3.565",
+     "title": "Backsplash · pale mineral 沿 Y 移到 3.565 m"
+    },
+    {
+     "cmd": "G Z 1.055",
+     "title": "Backsplash · pale mineral 沿 Z 移到 1.055 m"
+    },
+    {
+     "cmd": "BEVMOD 0.003 3 40",
+     "title": "倒角 3 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Backsplash · pale mineral": {
+     "size": [
+      2.72,
+      0.035,
+      0.26
+     ],
+     "center": [
+      1.92,
+      3.565,
+      1.055
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.035×1.180×0.260（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.035×1.180×0.260 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Backsplash · return",
+     "object": "Backsplash · return"
+    },
+    {
+     "cmd": "S X 0.0175",
+     "title": "Backsplash · return 沿 X 缩到 0.035 m"
+    },
+    {
+     "cmd": "S Y 0.59",
+     "title": "Backsplash · return 沿 Y 缩到 1.18 m"
+    },
+    {
+     "cmd": "S Z 0.13",
+     "title": "Backsplash · return 沿 Z 缩到 0.26 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Backsplash · return的缩放"
+    },
+    {
+     "cmd": "G X 0.565",
+     "title": "Backsplash · return 沿 X 移到 0.565 m"
+    },
+    {
+     "cmd": "G Y 2.4",
+     "title": "Backsplash · return 沿 Y 移到 2.4 m"
+    },
+    {
+     "cmd": "G Z 1.055",
+     "title": "Backsplash · return 沿 Z 移到 1.055 m"
+    },
+    {
+     "cmd": "BEVMOD 0.003 3 40",
+     "title": "倒角 3 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Backsplash · return": {
+     "size": [
+      0.035,
+      1.18,
+      0.26
+     ],
+     "center": [
+      0.565,
+      2.4,
+      1.055
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.600×1.200×0.050（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.600×1.200×0.050 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Countertop · west return",
+     "object": "Countertop · west return"
+    },
+    {
+     "cmd": "S X 0.3",
+     "title": "Countertop · west return 沿 X 缩到 0.6 m"
+    },
+    {
+     "cmd": "S Y 0.6",
+     "title": "Countertop · west return 沿 Y 缩到 1.2 m"
+    },
+    {
+     "cmd": "S Z 0.025",
+     "title": "Countertop · west return 沿 Z 缩到 0.05 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Countertop · west return的缩放"
+    },
+    {
+     "cmd": "G X 0.3",
+     "title": "Countertop · west return 沿 X 移到 0.3 m"
+    },
+    {
+     "cmd": "G Y 2.4",
+     "title": "Countertop · west return 沿 Y 移到 2.4 m"
+    },
+    {
+     "cmd": "G Z 0.875",
+     "title": "Countertop · west return 沿 Z 移到 0.875 m"
+    },
+    {
+     "cmd": "BEVMOD 0.004 3 40",
+     "title": "倒角 4 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Countertop · west return": {
+     "size": [
+      0.6,
+      1.2,
+      0.05
+     ],
+     "center": [
+      0.3,
+      2.4,
+      0.875
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.470×0.055×0.660（2 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.470×0.055×0.660 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Dining chair 1 · back",
+     "object": "Dining chair 1 · back"
+    },
+    {
+     "cmd": "S X 0.235",
+     "title": "Dining chair 1 · back 沿 X 缩到 0.47 m"
+    },
+    {
+     "cmd": "S Y 0.0275",
+     "title": "Dining chair 1 · back 沿 Y 缩到 0.055 m"
+    },
+    {
+     "cmd": "S Z 0.33",
+     "title": "Dining chair 1 · back 沿 Z 缩到 0.66 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Dining chair 1 · back的缩放"
+    },
+    {
+     "cmd": "G X 2.55",
+     "title": "Dining chair 1 · back 沿 X 移到 2.55 m"
+    },
+    {
+     "cmd": "G Y 0.26",
+     "title": "Dining chair 1 · back 沿 Y 移到 0.26 m"
+    },
+    {
+     "cmd": "G Z 0.82",
+     "title": "Dining chair 1 · back 沿 Z 移到 0.82 m"
+    },
+    {
+     "cmd": "BEVMOD 0.018 3 40",
+     "title": "倒角 18 mm / 3 段（40° 以上）"
+    },
+    {
+     "cmd": "D Y 1.68",
+     "title": "复制出Dining chair 2 · back",
+     "object": "Dining chair 2 · back"
+    }
+   ],
+   "expect": {
+    "Dining chair 1 · back": {
+     "size": [
+      0.47,
+      0.055,
+      0.66
+     ],
+     "center": [
+      2.55,
+      0.26,
+      0.82
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "Dining chair 2 · back": {
+     "size": [
+      0.47,
+      0.055,
+      0.66
+     ],
+     "center": [
+      2.55,
+      1.94,
+      0.82
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.035×0.035×0.460（8 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.035×0.035×0.460 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Dining chair 1 · leg",
+     "object": "Dining chair 1 · leg"
+    },
+    {
+     "cmd": "S X 0.0175",
+     "title": "Dining chair 1 · leg 沿 X 缩到 0.035 m"
+    },
+    {
+     "cmd": "S Y 0.0175",
+     "title": "Dining chair 1 · leg 沿 Y 缩到 0.035 m"
+    },
+    {
+     "cmd": "S Z 0.23",
+     "title": "Dining chair 1 · leg 沿 Z 缩到 0.46 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Dining chair 1 · leg的缩放"
+    },
+    {
+     "cmd": "G X 2.38",
+     "title": "Dining chair 1 · leg 沿 X 移到 2.38 m"
+    },
+    {
+     "cmd": "G Y 0.32",
+     "title": "Dining chair 1 · leg 沿 Y 移到 0.32 m"
+    },
+    {
+     "cmd": "G Z 0.23",
+     "title": "Dining chair 1 · leg 沿 Z 移到 0.23 m"
+    },
+    {
+     "cmd": "BEVMOD 0.005 3 40",
+     "title": "倒角 5 mm / 3 段（40° 以上）"
+    },
+    {
+     "cmd": "D Y 0.3",
+     "title": "复制出Dining chair 1 · leg.001",
+     "object": "Dining chair 1 · leg.001"
+    },
+    {
+     "cmd": "D X 0.34",
+     "title": "复制出Dining chair 1 · leg.003",
+     "object": "Dining chair 1 · leg.003"
+    },
+    {
+     "cmd": "D Y -0.3",
+     "title": "复制出Dining chair 1 · leg.002",
+     "object": "Dining chair 1 · leg.002"
+    },
+    {
+     "cmd": "D Y 1.26",
+     "title": "复制出Dining chair 2 · leg.002",
+     "object": "Dining chair 2 · leg.002"
+    },
+    {
+     "cmd": "D X -0.34",
+     "title": "复制出Dining chair 2 · leg",
+     "object": "Dining chair 2 · leg"
+    },
+    {
+     "cmd": "D Y 0.3",
+     "title": "复制出Dining chair 2 · leg.001",
+     "object": "Dining chair 2 · leg.001"
+    },
+    {
+     "cmd": "D X 0.34",
+     "title": "复制出Dining chair 2 · leg.003",
+     "object": "Dining chair 2 · leg.003"
+    }
+   ],
+   "expect": {
+    "Dining chair 1 · leg": {
+     "size": [
+      0.035,
+      0.035,
+      0.46
+     ],
+     "center": [
+      2.38,
+      0.32,
+      0.23
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "Dining chair 1 · leg.001": {
+     "size": [
+      0.035,
+      0.035,
+      0.46
+     ],
+     "center": [
+      2.38,
+      0.62,
+      0.23
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "Dining chair 1 · leg.003": {
+     "size": [
+      0.035,
+      0.035,
+      0.46
+     ],
+     "center": [
+      2.72,
+      0.62,
+      0.23
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "Dining chair 1 · leg.002": {
+     "size": [
+      0.035,
+      0.035,
+      0.46
+     ],
+     "center": [
+      2.72,
+      0.32,
+      0.23
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "Dining chair 2 · leg.002": {
+     "size": [
+      0.035,
+      0.035,
+      0.46
+     ],
+     "center": [
+      2.72,
+      1.58,
+      0.23
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "Dining chair 2 · leg": {
+     "size": [
+      0.035,
+      0.035,
+      0.46
+     ],
+     "center": [
+      2.38,
+      1.58,
+      0.23
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "Dining chair 2 · leg.001": {
+     "size": [
+      0.035,
+      0.035,
+      0.46
+     ],
+     "center": [
+      2.38,
+      1.88,
+      0.23
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "Dining chair 2 · leg.003": {
+     "size": [
+      0.035,
+      0.035,
+      0.46
+     ],
+     "center": [
+      2.72,
+      1.88,
+      0.23
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.470×0.450×0.055（2 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.470×0.450×0.055 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Dining chair 1 · seat",
+     "object": "Dining chair 1 · seat"
+    },
+    {
+     "cmd": "S X 0.235",
+     "title": "Dining chair 1 · seat 沿 X 缩到 0.47 m"
+    },
+    {
+     "cmd": "S Y 0.225",
+     "title": "Dining chair 1 · seat 沿 Y 缩到 0.45 m"
+    },
+    {
+     "cmd": "S Z 0.0275",
+     "title": "Dining chair 1 · seat 沿 Z 缩到 0.055 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Dining chair 1 · seat的缩放"
+    },
+    {
+     "cmd": "G X 2.55",
+     "title": "Dining chair 1 · seat 沿 X 移到 2.55 m"
+    },
+    {
+     "cmd": "G Y 0.47",
+     "title": "Dining chair 1 · seat 沿 Y 移到 0.47 m"
+    },
+    {
+     "cmd": "G Z 0.47",
+     "title": "Dining chair 1 · seat 沿 Z 移到 0.47 m"
+    },
+    {
+     "cmd": "BEVMOD 0.018 3 40",
+     "title": "倒角 18 mm / 3 段（40° 以上）"
+    },
+    {
+     "cmd": "D Y 1.26",
+     "title": "复制出Dining chair 2 · seat",
+     "object": "Dining chair 2 · seat"
+    }
+   ],
+   "expect": {
+    "Dining chair 1 · seat": {
+     "size": [
+      0.47,
+      0.45,
+      0.055
+     ],
+     "center": [
+      2.55,
+      0.47,
+      0.47
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "Dining chair 2 · seat": {
+     "size": [
+      0.47,
+      0.45,
+      0.055
+     ],
+     "center": [
+      2.55,
+      1.73,
+      0.47
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 1.240×0.780×0.045（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 1.240×0.780×0.045 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Dining table · oak top",
+     "object": "Dining table · oak top"
+    },
+    {
+     "cmd": "S X 0.62",
+     "title": "Dining table · oak top 沿 X 缩到 1.24 m"
+    },
+    {
+     "cmd": "S Y 0.39",
+     "title": "Dining table · oak top 沿 Y 缩到 0.78 m"
+    },
+    {
+     "cmd": "S Z 0.0225",
+     "title": "Dining table · oak top 沿 Z 缩到 0.045 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Dining table · oak top的缩放"
+    },
+    {
+     "cmd": "G X 2.55",
+     "title": "Dining table · oak top 沿 X 移到 2.55 m"
+    },
+    {
+     "cmd": "G Y 1.1",
+     "title": "Dining table · oak top 沿 Y 移到 1.1 m"
+    },
+    {
+     "cmd": "G Z 0.755",
+     "title": "Dining table · oak top 沿 Z 移到 0.755 m"
+    },
+    {
+     "cmd": "BEVMOD 0.014 3 40",
+     "title": "倒角 14 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Dining table · oak top": {
+     "size": [
+      1.24,
+      0.78,
+      0.045
+     ],
+     "center": [
+      2.55,
+      1.1,
+      0.755
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.540×0.012×0.035（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.540×0.012×0.035 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Dishwasher · dark control strip",
+     "object": "Dishwasher · dark control strip"
+    },
+    {
+     "cmd": "S X 0.27",
+     "title": "Dishwasher · dark control strip 沿 X 缩到 0.54 m"
+    },
+    {
+     "cmd": "S Y 0.006",
+     "title": "Dishwasher · dark control strip 沿 Y 缩到 0.012 m"
+    },
+    {
+     "cmd": "S Z 0.0175",
+     "title": "Dishwasher · dark control strip 沿 Z 缩到 0.035 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Dishwasher · dark control strip的缩放"
+    },
+    {
+     "cmd": "G X 3.1",
+     "title": "Dishwasher · dark control strip 沿 X 移到 3.1 m"
+    },
+    {
+     "cmd": "G Y 2.972",
+     "title": "Dishwasher · dark control strip 沿 Y 移到 2.972 m"
+    },
+    {
+     "cmd": "G Z 0.775",
+     "title": "Dishwasher · dark control strip 沿 Z 移到 0.775 m"
+    },
+    {
+     "cmd": "BEVMOD 0.003 3 40",
+     "title": "倒角 3 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Dishwasher · dark control strip": {
+     "size": [
+      0.54,
+      0.012,
+      0.035
+     ],
+     "center": [
+      3.1,
+      2.972,
+      0.775
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.565×0.035×0.610（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.565×0.035×0.610 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Dishwasher · stainless door",
+     "object": "Dishwasher · stainless door"
+    },
+    {
+     "cmd": "S X 0.2825",
+     "title": "Dishwasher · stainless door 沿 X 缩到 0.565 m"
+    },
+    {
+     "cmd": "S Y 0.0175",
+     "title": "Dishwasher · stainless door 沿 Y 缩到 0.035 m"
+    },
+    {
+     "cmd": "S Z 0.305",
+     "title": "Dishwasher · stainless door 沿 Z 缩到 0.61 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Dishwasher · stainless door的缩放"
+    },
+    {
+     "cmd": "G X 3.1",
+     "title": "Dishwasher · stainless door 沿 X 移到 3.1 m"
+    },
+    {
+     "cmd": "G Y 2.994",
+     "title": "Dishwasher · stainless door 沿 Y 移到 2.994 m"
+    },
+    {
+     "cmd": "G Z 0.47",
+     "title": "Dishwasher · stainless door 沿 Z 移到 0.47 m"
+    },
+    {
+     "cmd": "BEVMOD 0.006 3 40",
+     "title": "倒角 6 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Dishwasher · stainless door": {
+     "size": [
+      0.565,
+      0.035,
+      0.61
+     ],
+     "center": [
+      3.1,
+      2.994,
+      0.47
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 1.620×0.120×1.080（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 1.620×0.120×1.080 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加North wall · below window",
+     "object": "North wall · below window"
+    },
+    {
+     "cmd": "S X 0.81",
+     "title": "North wall · below window 沿 X 缩到 1.62 m"
+    },
+    {
+     "cmd": "S Y 0.06",
+     "title": "North wall · below window 沿 Y 缩到 0.12 m"
+    },
+    {
+     "cmd": "S Z 0.54",
+     "title": "North wall · below window 沿 Z 缩到 1.08 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用North wall · below window的缩放"
+    },
+    {
+     "cmd": "G X 2.25",
+     "title": "North wall · below window 沿 X 移到 2.25 m"
+    },
+    {
+     "cmd": "G Y 3.66",
+     "title": "North wall · below window 沿 Y 移到 3.66 m"
+    },
+    {
+     "cmd": "G Z 0.54",
+     "title": "North wall · below window 沿 Z 移到 0.54 m"
+    },
+    {
+     "cmd": "BEVMOD 0.006 3 40",
+     "title": "倒角 6 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "North wall · below window": {
+     "size": [
+      1.62,
+      0.12,
+      1.08
+     ],
+     "center": [
+      2.25,
+      3.66,
+      0.54
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.960×0.120×2.700（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.960×0.120×2.700 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加North wall · east pier",
+     "object": "North wall · east pier"
+    },
+    {
+     "cmd": "S X 0.48",
+     "title": "North wall · east pier 沿 X 缩到 0.96 m"
+    },
+    {
+     "cmd": "S Y 0.06",
+     "title": "North wall · east pier 沿 Y 缩到 0.12 m"
+    },
+    {
+     "cmd": "S Z 1.35",
+     "title": "North wall · east pier 沿 Z 缩到 2.7 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用North wall · east pier的缩放"
+    },
+    {
+     "cmd": "G X 3.72",
+     "title": "North wall · east pier 沿 X 移到 3.72 m"
+    },
+    {
+     "cmd": "G Y 3.66",
+     "title": "North wall · east pier 沿 Y 移到 3.66 m"
+    },
+    {
+     "cmd": "G Z 1.35",
+     "title": "North wall · east pier 沿 Z 移到 1.35 m"
+    },
+    {
+     "cmd": "BEVMOD 0.008 3 40",
+     "title": "倒角 8 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "North wall · east pier": {
+     "size": [
+      0.96,
+      0.12,
+      2.7
+     ],
+     "center": [
+      3.72,
+      3.66,
+      1.35
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 1.440×0.120×2.700（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 1.440×0.120×2.700 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加North wall · west pier",
+     "object": "North wall · west pier"
+    },
+    {
+     "cmd": "S X 0.72",
+     "title": "North wall · west pier 沿 X 缩到 1.44 m"
+    },
+    {
+     "cmd": "S Y 0.06",
+     "title": "North wall · west pier 沿 Y 缩到 0.12 m"
+    },
+    {
+     "cmd": "S Z 1.35",
+     "title": "North wall · west pier 沿 Z 缩到 2.7 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用North wall · west pier的缩放"
+    },
+    {
+     "cmd": "G X 0.72",
+     "title": "North wall · west pier 沿 X 移到 0.72 m"
+    },
+    {
+     "cmd": "G Y 3.66",
+     "title": "North wall · west pier 沿 Y 移到 3.66 m"
+    },
+    {
+     "cmd": "G Z 1.35",
+     "title": "North wall · west pier 沿 Z 移到 1.35 m"
+    },
+    {
+     "cmd": "BEVMOD 0.008 3 40",
+     "title": "倒角 8 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "North wall · west pier": {
+     "size": [
+      1.44,
+      0.12,
+      2.7
+     ],
+     "center": [
+      0.72,
+      3.66,
+      1.35
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 1.620×0.120×0.400（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 1.620×0.120×0.400 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加North wall · window lintel",
+     "object": "North wall · window lintel"
+    },
+    {
+     "cmd": "S X 0.81",
+     "title": "North wall · window lintel 沿 X 缩到 1.62 m"
+    },
+    {
+     "cmd": "S Y 0.06",
+     "title": "North wall · window lintel 沿 Y 缩到 0.12 m"
+    },
+    {
+     "cmd": "S Z 0.2",
+     "title": "North wall · window lintel 沿 Z 缩到 0.4 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用North wall · window lintel的缩放"
+    },
+    {
+     "cmd": "G X 2.25",
+     "title": "North wall · window lintel 沿 X 移到 2.25 m"
+    },
+    {
+     "cmd": "G Y 3.66",
+     "title": "North wall · window lintel 沿 Y 移到 3.66 m"
+    },
+    {
+     "cmd": "G Z 2.5",
+     "title": "North wall · window lintel 沿 Z 移到 2.5 m"
+    },
+    {
+     "cmd": "BEVMOD 0.006 3 40",
+     "title": "倒角 6 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "North wall · window lintel": {
+     "size": [
+      1.62,
+      0.12,
+      0.4
+     ],
+     "center": [
+      2.25,
+      3.66,
+      2.5
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.680×0.240×0.035（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.680×0.240×0.035 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Open shelf · oak",
+     "object": "Open shelf · oak"
+    },
+    {
+     "cmd": "S X 0.34",
+     "title": "Open shelf · oak 沿 X 缩到 0.68 m"
+    },
+    {
+     "cmd": "S Y 0.12",
+     "title": "Open shelf · oak 沿 Y 缩到 0.24 m"
+    },
+    {
+     "cmd": "S Z 0.0175",
+     "title": "Open shelf · oak 沿 Z 缩到 0.035 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Open shelf · oak的缩放"
+    },
+    {
+     "cmd": "G X 1",
+     "title": "Open shelf · oak 沿 X 移到 1 m"
+    },
+    {
+     "cmd": "G Y 3.44",
+     "title": "Open shelf · oak 沿 Y 移到 3.44 m"
+    },
+    {
+     "cmd": "G Z 1.47",
+     "title": "Open shelf · oak 沿 Z 移到 1.47 m"
+    },
+    {
+     "cmd": "BEVMOD 0.006 3 40",
+     "title": "倒角 6 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Open shelf · oak": {
+     "size": [
+      0.68,
+      0.24,
+      0.035
+     ],
+     "center": [
+      1.0,
+      3.44,
+      1.47
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.740×0.400×0.100（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.740×0.400×0.100 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Range hood · canopy",
+     "object": "Range hood · canopy"
+    },
+    {
+     "cmd": "S X 0.37",
+     "title": "Range hood · canopy 沿 X 缩到 0.74 m"
+    },
+    {
+     "cmd": "S Y 0.2",
+     "title": "Range hood · canopy 沿 Y 缩到 0.4 m"
+    },
+    {
+     "cmd": "S Z 0.05",
+     "title": "Range hood · canopy 沿 Z 缩到 0.1 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Range hood · canopy的缩放"
+    },
+    {
+     "cmd": "G X 0.85",
+     "title": "Range hood · canopy 沿 X 移到 0.85 m"
+    },
+    {
+     "cmd": "G Y 3.35",
+     "title": "Range hood · canopy 沿 Y 移到 3.35 m"
+    },
+    {
+     "cmd": "G Z 1.67",
+     "title": "Range hood · canopy 沿 Z 移到 1.67 m"
+    },
+    {
+     "cmd": "BEVMOD 0.018 3 40",
+     "title": "倒角 18 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Range hood · canopy": {
+     "size": [
+      0.74,
+      0.4,
+      0.1
+     ],
+     "center": [
+      0.85,
+      3.35,
+      1.67
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.340×0.200×0.440（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.340×0.200×0.440 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Range hood · chimney",
+     "object": "Range hood · chimney"
+    },
+    {
+     "cmd": "S X 0.17",
+     "title": "Range hood · chimney 沿 X 缩到 0.34 m"
+    },
+    {
+     "cmd": "S Y 0.1",
+     "title": "Range hood · chimney 沿 Y 缩到 0.2 m"
+    },
+    {
+     "cmd": "S Z 0.22",
+     "title": "Range hood · chimney 沿 Z 缩到 0.44 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Range hood · chimney的缩放"
+    },
+    {
+     "cmd": "G X 0.85",
+     "title": "Range hood · chimney 沿 X 移到 0.85 m"
+    },
+    {
+     "cmd": "G Y 3.51",
+     "title": "Range hood · chimney 沿 Y 移到 3.51 m"
+    },
+    {
+     "cmd": "G Z 1.92",
+     "title": "Range hood · chimney 沿 Z 移到 1.92 m"
+    },
+    {
+     "cmd": "BEVMOD 0.014 3 40",
+     "title": "倒角 14 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Range hood · chimney": {
+     "size": [
+      0.34,
+      0.2,
+      0.44
+     ],
+     "center": [
+      0.85,
+      3.51,
+      1.92
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.550×0.300×0.018（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.550×0.300×0.018 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Range hood · underside dark panel",
+     "object": "Range hood · underside dark panel"
+    },
+    {
+     "cmd": "S X 0.275",
+     "title": "Range hood · underside dark panel 沿 X 缩到 0.55 m"
+    },
+    {
+     "cmd": "S Y 0.15",
+     "title": "Range hood · underside dark panel 沿 Y 缩到 0.3 m"
+    },
+    {
+     "cmd": "S Z 0.009",
+     "title": "Range hood · underside dark panel 沿 Z 缩到 0.018 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Range hood · underside dark panel的缩放"
+    },
+    {
+     "cmd": "G X 0.85",
+     "title": "Range hood · underside dark panel 沿 X 移到 0.85 m"
+    },
+    {
+     "cmd": "G Y 3.35",
+     "title": "Range hood · underside dark panel 沿 Y 移到 3.35 m"
+    },
+    {
+     "cmd": "G Z 1.615",
+     "title": "Range hood · underside dark panel 沿 Z 移到 1.615 m"
+    },
+    {
+     "cmd": "BEVMOD 0.005 3 40",
+     "title": "倒角 5 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Range hood · underside dark panel": {
+     "size": [
+      0.55,
+      0.3,
+      0.018
+     ],
+     "center": [
+      0.85,
+      3.35,
+      1.615
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.820×0.700×1.860（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.820×0.700×1.860 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Refrigerator · cabinet",
+     "object": "Refrigerator · cabinet"
+    },
+    {
+     "cmd": "S X 0.41",
+     "title": "Refrigerator · cabinet 沿 X 缩到 0.82 m"
+    },
+    {
+     "cmd": "S Y 0.35",
+     "title": "Refrigerator · cabinet 沿 Y 缩到 0.7 m"
+    },
+    {
+     "cmd": "S Z 0.93",
+     "title": "Refrigerator · cabinet 沿 Z 缩到 1.86 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Refrigerator · cabinet的缩放"
+    },
+    {
+     "cmd": "G X 3.72",
+     "title": "Refrigerator · cabinet 沿 X 移到 3.72 m"
+    },
+    {
+     "cmd": "G Y 3.2",
+     "title": "Refrigerator · cabinet 沿 Y 移到 3.2 m"
+    },
+    {
+     "cmd": "G Z 0.98",
+     "title": "Refrigerator · cabinet 沿 Z 移到 0.98 m"
+    },
+    {
+     "cmd": "BEVMOD 0.012 3 40",
+     "title": "倒角 12 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Refrigerator · cabinet": {
+     "size": [
+      0.82,
+      0.7,
+      1.86
+     ],
+     "center": [
+      3.72,
+      3.2,
+      0.98
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.720×0.006×0.009（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.720×0.006×0.009 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Refrigerator · door seam",
+     "object": "Refrigerator · door seam"
+    },
+    {
+     "cmd": "S X 0.36",
+     "title": "Refrigerator · door seam 沿 X 缩到 0.72 m"
+    },
+    {
+     "cmd": "S Y 0.003",
+     "title": "Refrigerator · door seam 沿 Y 缩到 0.006 m"
+    },
+    {
+     "cmd": "S Z 0.0045",
+     "title": "Refrigerator · door seam 沿 Z 缩到 0.009 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Refrigerator · door seam的缩放"
+    },
+    {
+     "cmd": "G X 3.72",
+     "title": "Refrigerator · door seam 沿 X 移到 3.72 m"
+    },
+    {
+     "cmd": "G Y 2.807",
+     "title": "Refrigerator · door seam 沿 Y 移到 2.807 m"
+    },
+    {
+     "cmd": "G Z 0.905",
+     "title": "Refrigerator · door seam 沿 Z 移到 0.905 m"
+    },
+    {
+     "cmd": "BEVMOD 0.002 3 40",
+     "title": "倒角 2 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Refrigerator · door seam": {
+     "size": [
+      0.72,
+      0.006,
+      0.009
+     ],
+     "center": [
+      3.72,
+      2.807,
+      0.905
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.780×0.045×0.480（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.780×0.045×0.480 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Refrigerator · lower freezer door",
+     "object": "Refrigerator · lower freezer door"
+    },
+    {
+     "cmd": "S X 0.39",
+     "title": "Refrigerator · lower freezer door 沿 X 缩到 0.78 m"
+    },
+    {
+     "cmd": "S Y 0.0225",
+     "title": "Refrigerator · lower freezer door 沿 Y 缩到 0.045 m"
+    },
+    {
+     "cmd": "S Z 0.24",
+     "title": "Refrigerator · lower freezer door 沿 Z 缩到 0.48 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Refrigerator · lower freezer door的缩放"
+    },
+    {
+     "cmd": "G X 3.72",
+     "title": "Refrigerator · lower freezer door 沿 X 移到 3.72 m"
+    },
+    {
+     "cmd": "G Y 2.838",
+     "title": "Refrigerator · lower freezer door 沿 Y 移到 2.838 m"
+    },
+    {
+     "cmd": "G Z 0.675",
+     "title": "Refrigerator · lower freezer door 沿 Z 移到 0.675 m"
+    },
+    {
+     "cmd": "BEVMOD 0.008 3 40",
+     "title": "倒角 8 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Refrigerator · lower freezer door": {
+     "size": [
+      0.78,
+      0.045,
+      0.48
+     ],
+     "center": [
+      3.72,
+      2.838,
+      0.675
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.780×0.045×0.950（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.780×0.045×0.950 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Refrigerator · upper door",
+     "object": "Refrigerator · upper door"
+    },
+    {
+     "cmd": "S X 0.39",
+     "title": "Refrigerator · upper door 沿 X 缩到 0.78 m"
+    },
+    {
+     "cmd": "S Y 0.0225",
+     "title": "Refrigerator · upper door 沿 Y 缩到 0.045 m"
+    },
+    {
+     "cmd": "S Z 0.475",
+     "title": "Refrigerator · upper door 沿 Z 缩到 0.95 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Refrigerator · upper door的缩放"
+    },
+    {
+     "cmd": "G X 3.72",
+     "title": "Refrigerator · upper door 沿 X 移到 3.72 m"
+    },
+    {
+     "cmd": "G Y 2.838",
+     "title": "Refrigerator · upper door 沿 Y 移到 2.838 m"
+    },
+    {
+     "cmd": "G Z 1.4",
+     "title": "Refrigerator · upper door 沿 Z 移到 1.4 m"
+    },
+    {
+     "cmd": "BEVMOD 0.008 3 40",
+     "title": "倒角 8 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Refrigerator · upper door": {
+     "size": [
+      0.78,
+      0.045,
+      0.95
+     ],
+     "center": [
+      3.72,
+      2.838,
+      1.4
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.024×0.028×0.220（2 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.024×0.028×0.220 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Refrigerator · vertical handle",
+     "object": "Refrigerator · vertical handle"
+    },
+    {
+     "cmd": "S X 0.012",
+     "title": "Refrigerator · vertical handle 沿 X 缩到 0.024 m"
+    },
+    {
+     "cmd": "S Y 0.014",
+     "title": "Refrigerator · vertical handle 沿 Y 缩到 0.028 m"
+    },
+    {
+     "cmd": "S Z 0.11",
+     "title": "Refrigerator · vertical handle 沿 Z 缩到 0.22 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Refrigerator · vertical handle的缩放"
+    },
+    {
+     "cmd": "G X 4.04",
+     "title": "Refrigerator · vertical handle 沿 X 移到 4.04 m"
+    },
+    {
+     "cmd": "G Y 2.8",
+     "title": "Refrigerator · vertical handle 沿 Y 移到 2.8 m"
+    },
+    {
+     "cmd": "G Z 1.4",
+     "title": "Refrigerator · vertical handle 沿 Z 移到 1.4 m"
+    },
+    {
+     "cmd": "BEVMOD 0.008 3 40",
+     "title": "倒角 8 mm / 3 段（40° 以上）"
+    },
+    {
+     "cmd": "D Z -0.72",
+     "title": "复制出Refrigerator · vertical handle.001",
+     "object": "Refrigerator · vertical handle.001"
+    }
+   ],
+   "expect": {
+    "Refrigerator · vertical handle": {
+     "size": [
+      0.024,
+      0.028,
+      0.22
+     ],
+     "center": [
+      4.04,
+      2.8,
+      1.4
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "Refrigerator · vertical handle.001": {
+     "size": [
+      0.024,
+      0.028,
+      0.22
+     ],
+     "center": [
+      4.04,
+      2.8,
+      0.68
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 4.200×3.600×0.110（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 4.200×3.600×0.110 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Room floor · 4.2 × 3.6 m",
+     "object": "Room floor · 4.2 × 3.6 m"
+    },
+    {
+     "cmd": "S X 2.1",
+     "title": "Room floor · 4.2 × 3.6 m 沿 X 缩到 4.2 m"
+    },
+    {
+     "cmd": "S Y 1.8",
+     "title": "Room floor · 4.2 × 3.6 m 沿 Y 缩到 3.6 m"
+    },
+    {
+     "cmd": "S Z 0.055",
+     "title": "Room floor · 4.2 × 3.6 m 沿 Z 缩到 0.11 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Room floor · 4.2 × 3.6 m的缩放"
+    },
+    {
+     "cmd": "G X 2.1",
+     "title": "Room floor · 4.2 × 3.6 m 沿 X 移到 2.1 m"
+    },
+    {
+     "cmd": "G Y 1.8",
+     "title": "Room floor · 4.2 × 3.6 m 沿 Y 移到 1.8 m"
+    },
+    {
+     "cmd": "G Z -0.055",
+     "title": "Room floor · 4.2 × 3.6 m 沿 Z 移到 -0.055 m"
+    },
+    {
+     "cmd": "BEVMOD 0.012 3 40",
+     "title": "倒角 12 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Room floor · 4.2 × 3.6 m": {
+     "size": [
+      4.2,
+      3.6,
+      0.11
+     ],
+     "center": [
+      2.1,
+      1.8,
+      -0.055
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.540×1.050×0.620（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.540×1.050×0.620 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Upper cabinet · west carcass",
+     "object": "Upper cabinet · west carcass"
+    },
+    {
+     "cmd": "S X 0.27",
+     "title": "Upper cabinet · west carcass 沿 X 缩到 0.54 m"
+    },
+    {
+     "cmd": "S Y 0.525",
+     "title": "Upper cabinet · west carcass 沿 Y 缩到 1.05 m"
+    },
+    {
+     "cmd": "S Z 0.31",
+     "title": "Upper cabinet · west carcass 沿 Z 缩到 0.62 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Upper cabinet · west carcass的缩放"
+    },
+    {
+     "cmd": "G X 0.3",
+     "title": "Upper cabinet · west carcass 沿 X 移到 0.3 m"
+    },
+    {
+     "cmd": "G Y 2.38",
+     "title": "Upper cabinet · west carcass 沿 Y 移到 2.38 m"
+    },
+    {
+     "cmd": "G Z 1.83",
+     "title": "Upper cabinet · west carcass 沿 Z 移到 1.83 m"
+    },
+    {
+     "cmd": "BEVMOD 0.004 3 40",
+     "title": "倒角 4 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Upper cabinet · west carcass": {
+     "size": [
+      0.54,
+      1.05,
+      0.62
+     ],
+     "center": [
+      0.3,
+      2.38,
+      1.83
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.025×1.010×0.590（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.025×1.010×0.590 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Upper cabinet · west front",
+     "object": "Upper cabinet · west front"
+    },
+    {
+     "cmd": "S X 0.0125",
+     "title": "Upper cabinet · west front 沿 X 缩到 0.025 m"
+    },
+    {
+     "cmd": "S Y 0.505",
+     "title": "Upper cabinet · west front 沿 Y 缩到 1.01 m"
+    },
+    {
+     "cmd": "S Z 0.295",
+     "title": "Upper cabinet · west front 沿 Z 缩到 0.59 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Upper cabinet · west front的缩放"
+    },
+    {
+     "cmd": "G X 0.588",
+     "title": "Upper cabinet · west front 沿 X 移到 0.588 m"
+    },
+    {
+     "cmd": "G Y 2.38",
+     "title": "Upper cabinet · west front 沿 Y 移到 2.38 m"
+    },
+    {
+     "cmd": "G Z 1.83",
+     "title": "Upper cabinet · west front 沿 Z 移到 1.83 m"
+    },
+    {
+     "cmd": "BEVMOD 0.004 3 40",
+     "title": "倒角 4 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Upper cabinet · west front": {
+     "size": [
+      0.025,
+      1.01,
+      0.59
+     ],
+     "center": [
+      0.588,
+      2.38,
+      1.83
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.560×1.180×0.690（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.560×1.180×0.690 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加West return · carcass",
+     "object": "West return · carcass"
+    },
+    {
+     "cmd": "S X 0.28",
+     "title": "West return · carcass 沿 X 缩到 0.56 m"
+    },
+    {
+     "cmd": "S Y 0.59",
+     "title": "West return · carcass 沿 Y 缩到 1.18 m"
+    },
+    {
+     "cmd": "S Z 0.345",
+     "title": "West return · carcass 沿 Z 缩到 0.69 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用West return · carcass的缩放"
+    },
+    {
+     "cmd": "G X 0.3",
+     "title": "West return · carcass 沿 X 移到 0.3 m"
+    },
+    {
+     "cmd": "G Y 2.4",
+     "title": "West return · carcass 沿 Y 移到 2.4 m"
+    },
+    {
+     "cmd": "G Z 0.485",
+     "title": "West return · carcass 沿 Z 移到 0.485 m"
+    },
+    {
+     "cmd": "BEVMOD 0.004 3 40",
+     "title": "倒角 4 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "West return · carcass": {
+     "size": [
+      0.56,
+      1.18,
+      0.69
+     ],
+     "center": [
+      0.3,
+      2.4,
+      0.485
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.024×1.120×0.650（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.024×1.120×0.650 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加West return · front door",
+     "object": "West return · front door"
+    },
+    {
+     "cmd": "S X 0.012",
+     "title": "West return · front door 沿 X 缩到 0.024 m"
+    },
+    {
+     "cmd": "S Y 0.56",
+     "title": "West return · front door 沿 Y 缩到 1.12 m"
+    },
+    {
+     "cmd": "S Z 0.325",
+     "title": "West return · front door 沿 Z 缩到 0.65 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用West return · front door的缩放"
+    },
+    {
+     "cmd": "G X 0.598",
+     "title": "West return · front door 沿 X 移到 0.598 m"
+    },
+    {
+     "cmd": "G Y 2.4",
+     "title": "West return · front door 沿 Y 移到 2.4 m"
+    },
+    {
+     "cmd": "G Z 0.49",
+     "title": "West return · front door 沿 Z 移到 0.49 m"
+    },
+    {
+     "cmd": "BEVMOD 0.004 3 40",
+     "title": "倒角 4 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "West return · front door": {
+     "size": [
+      0.024,
+      1.12,
+      0.65
+     ],
+     "center": [
+      0.598,
+      2.4,
+      0.49
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.500×1.100×0.140（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.500×1.100×0.140 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加West return · plinth",
+     "object": "West return · plinth"
+    },
+    {
+     "cmd": "S X 0.25",
+     "title": "West return · plinth 沿 X 缩到 0.5 m"
+    },
+    {
+     "cmd": "S Y 0.55",
+     "title": "West return · plinth 沿 Y 缩到 1.1 m"
+    },
+    {
+     "cmd": "S Z 0.07",
+     "title": "West return · plinth 沿 Z 缩到 0.14 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用West return · plinth的缩放"
+    },
+    {
+     "cmd": "G X 0.3",
+     "title": "West return · plinth 沿 X 移到 0.3 m"
+    },
+    {
+     "cmd": "G Y 2.4",
+     "title": "West return · plinth 沿 Y 移到 2.4 m"
+    },
+    {
+     "cmd": "G Z 0.085",
+     "title": "West return · plinth 沿 Z 移到 0.085 m"
+    },
+    {
+     "cmd": "BEVMOD 0.003 3 40",
+     "title": "倒角 3 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "West return · plinth": {
+     "size": [
+      0.5,
+      1.1,
+      0.14
+     ],
+     "center": [
+      0.3,
+      2.4,
+      0.085
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.120×1.900×2.700（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.120×1.900×2.700 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加West wall · cutaway return",
+     "object": "West wall · cutaway return"
+    },
+    {
+     "cmd": "S X 0.06",
+     "title": "West wall · cutaway return 沿 X 缩到 0.12 m"
+    },
+    {
+     "cmd": "S Y 0.95",
+     "title": "West wall · cutaway return 沿 Y 缩到 1.9 m"
+    },
+    {
+     "cmd": "S Z 1.35",
+     "title": "West wall · cutaway return 沿 Z 缩到 2.7 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用West wall · cutaway return的缩放"
+    },
+    {
+     "cmd": "G X 0.06",
+     "title": "West wall · cutaway return 沿 X 移到 0.06 m"
+    },
+    {
+     "cmd": "G Y 2.65",
+     "title": "West wall · cutaway return 沿 Y 移到 2.65 m"
+    },
+    {
+     "cmd": "G Z 1.35",
+     "title": "West wall · cutaway return 沿 Z 移到 1.35 m"
+    },
+    {
+     "cmd": "BEVMOD 0.008 3 40",
+     "title": "倒角 8 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "West wall · cutaway return": {
+     "size": [
+      0.12,
+      1.9,
+      2.7
+     ],
+     "center": [
+      0.06,
+      2.65,
+      1.35
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.025×0.090×1.050（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.025×0.090×1.050 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Window · center mullion",
+     "object": "Window · center mullion"
+    },
+    {
+     "cmd": "S X 0.0125",
+     "title": "Window · center mullion 沿 X 缩到 0.025 m"
+    },
+    {
+     "cmd": "S Y 0.045",
+     "title": "Window · center mullion 沿 Y 缩到 0.09 m"
+    },
+    {
+     "cmd": "S Z 0.525",
+     "title": "Window · center mullion 沿 Z 缩到 1.05 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Window · center mullion的缩放"
+    },
+    {
+     "cmd": "G X 2.25",
+     "title": "Window · center mullion 沿 X 移到 2.25 m"
+    },
+    {
+     "cmd": "G Y 3.675",
+     "title": "Window · center mullion 沿 Y 移到 3.675 m"
+    },
+    {
+     "cmd": "G Z 1.78",
+     "title": "Window · center mullion 沿 Z 移到 1.78 m"
+    },
+    {
+     "cmd": "BEVMOD 0.003 3 40",
+     "title": "倒角 3 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Window · center mullion": {
+     "size": [
+      0.025,
+      0.09,
+      1.05
+     ],
+     "center": [
+      2.25,
+      3.675,
+      1.78
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 1.550×0.025×1.020（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 1.550×0.025×1.020 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Window · glazed opening",
+     "object": "Window · glazed opening"
+    },
+    {
+     "cmd": "S X 0.775",
+     "title": "Window · glazed opening 沿 X 缩到 1.55 m"
+    },
+    {
+     "cmd": "S Y 0.0125",
+     "title": "Window · glazed opening 沿 Y 缩到 0.025 m"
+    },
+    {
+     "cmd": "S Z 0.51",
+     "title": "Window · glazed opening 沿 Z 缩到 1.02 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Window · glazed opening的缩放"
+    },
+    {
+     "cmd": "G X 2.25",
+     "title": "Window · glazed opening 沿 X 移到 2.25 m"
+    },
+    {
+     "cmd": "G Y 3.705",
+     "title": "Window · glazed opening 沿 Y 移到 3.705 m"
+    },
+    {
+     "cmd": "G Z 1.78",
+     "title": "Window · glazed opening 沿 Z 移到 1.78 m"
+    },
+    {
+     "cmd": "BEVMOD 0.002 3 40",
+     "title": "倒角 2 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Window · glazed opening": {
+     "size": [
+      1.55,
+      0.025,
+      1.02
+     ],
+     "center": [
+      2.25,
+      3.705,
+      1.78
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 1.590×0.100×0.035（2 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 1.590×0.100×0.035 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Window · horizontal timber frame",
+     "object": "Window · horizontal timber frame"
+    },
+    {
+     "cmd": "S X 0.795",
+     "title": "Window · horizontal timber frame 沿 X 缩到 1.59 m"
+    },
+    {
+     "cmd": "S Y 0.05",
+     "title": "Window · horizontal timber frame 沿 Y 缩到 0.1 m"
+    },
+    {
+     "cmd": "S Z 0.0175",
+     "title": "Window · horizontal timber frame 沿 Z 缩到 0.035 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Window · horizontal timber frame的缩放"
+    },
+    {
+     "cmd": "G X 2.25",
+     "title": "Window · horizontal timber frame 沿 X 移到 2.25 m"
+    },
+    {
+     "cmd": "G Y 3.675",
+     "title": "Window · horizontal timber frame 沿 Y 移到 3.675 m"
+    },
+    {
+     "cmd": "G Z 1.23",
+     "title": "Window · horizontal timber frame 沿 Z 移到 1.23 m"
+    },
+    {
+     "cmd": "BEVMOD 0.004 3 40",
+     "title": "倒角 4 mm / 3 段（40° 以上）"
+    },
+    {
+     "cmd": "D Z 1.1",
+     "title": "复制出Window · horizontal timber frame.001",
+     "object": "Window · horizontal timber frame.001"
+    }
+   ],
+   "expect": {
+    "Window · horizontal timber frame": {
+     "size": [
+      1.59,
+      0.1,
+      0.035
+     ],
+     "center": [
+      2.25,
+      3.675,
+      1.23
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "Window · horizontal timber frame.001": {
+     "size": [
+      1.59,
+      0.1,
+      0.035
+     ],
+     "center": [
+      2.25,
+      3.675,
+      2.33
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 1.680×0.200×0.055（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 1.680×0.200×0.055 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Window · sill",
+     "object": "Window · sill"
+    },
+    {
+     "cmd": "S X 0.84",
+     "title": "Window · sill 沿 X 缩到 1.68 m"
+    },
+    {
+     "cmd": "S Y 0.1",
+     "title": "Window · sill 沿 Y 缩到 0.2 m"
+    },
+    {
+     "cmd": "S Z 0.0275",
+     "title": "Window · sill 沿 Z 缩到 0.055 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Window · sill的缩放"
+    },
+    {
+     "cmd": "G X 2.25",
+     "title": "Window · sill 沿 X 移到 2.25 m"
+    },
+    {
+     "cmd": "G Y 3.55",
+     "title": "Window · sill 沿 Y 移到 3.55 m"
+    },
+    {
+     "cmd": "G Z 1.19",
+     "title": "Window · sill 沿 Z 移到 1.19 m"
+    },
+    {
+     "cmd": "BEVMOD 0.012 3 40",
+     "title": "倒角 12 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "Window · sill": {
+     "size": [
+      1.68,
+      0.2,
+      0.055
+     ],
+     "center": [
+      2.25,
+      3.55,
+      1.19
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "同尺寸 0.035×0.100×1.100（2 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "同尺寸 0.035×0.100×1.100 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加Window · vertical timber frame",
+     "object": "Window · vertical timber frame"
+    },
+    {
+     "cmd": "S X 0.0175",
+     "title": "Window · vertical timber frame 沿 X 缩到 0.035 m"
+    },
+    {
+     "cmd": "S Y 0.05",
+     "title": "Window · vertical timber frame 沿 Y 缩到 0.1 m"
+    },
+    {
+     "cmd": "S Z 0.55",
+     "title": "Window · vertical timber frame 沿 Z 缩到 1.1 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用Window · vertical timber frame的缩放"
+    },
+    {
+     "cmd": "G X 1.47",
+     "title": "Window · vertical timber frame 沿 X 移到 1.47 m"
+    },
+    {
+     "cmd": "G Y 3.675",
+     "title": "Window · vertical timber frame 沿 Y 移到 3.675 m"
+    },
+    {
+     "cmd": "G Z 1.78",
+     "title": "Window · vertical timber frame 沿 Z 移到 1.78 m"
+    },
+    {
+     "cmd": "BEVMOD 0.004 3 40",
+     "title": "倒角 4 mm / 3 段（40° 以上）"
+    },
+    {
+     "cmd": "D X 1.56",
+     "title": "复制出Window · vertical timber frame.001",
+     "object": "Window · vertical timber frame.001"
+    }
+   ],
+   "expect": {
+    "Window · vertical timber frame": {
+     "size": [
+      0.035,
+      0.1,
+      1.1
+     ],
+     "center": [
+      1.47,
+      3.675,
+      1.78
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "Window · vertical timber frame.001": {
+     "size": [
+      0.035,
+      0.1,
+      1.1
+     ],
+     "center": [
+      3.03,
+      3.675,
+      1.78
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  }
+ ],
+ "coverage": {
+  "objects": 107,
+  "captured_objects": 0,
+  "derived": [
+   "01 Cook base · Door 1",
+   "01 Cook base · Door 2",
+   "01 Cook base · carcass",
+   "01 Cook base · recessed plinth",
+   "02 Prep drawers · Drawer 1",
+   "02 Prep drawers · Drawer 2",
+   "02 Prep drawers · carcass",
+   "02 Prep drawers · recessed plinth",
+   "03 Sink base · Door 1",
+   "03 Sink base · Door 2",
+   "03 Sink base · carcass",
+   "03 Sink base · recessed plinth",
+   "04 Dishwasher bay · carcass",
+   "04 Dishwasher bay · recessed plinth",
+   "Backsplash · pale mineral",
+   "Backsplash · return",
+   "Countertop · west return",
+   "Dining chair 1 · back",
+   "Dining chair 1 · leg",
+   "Dining chair 1 · leg.001",
+   "Dining chair 1 · leg.002",
+   "Dining chair 1 · leg.003",
+   "Dining chair 1 · seat",
+   "Dining chair 2 · back",
+   "Dining chair 2 · leg",
+   "Dining chair 2 · leg.001",
+   "Dining chair 2 · leg.002",
+   "Dining chair 2 · leg.003",
+   "Dining chair 2 · seat",
+   "Dining table · oak top",
+   "Dishwasher · dark control strip",
+   "Dishwasher · stainless door",
+   "North wall · below window",
+   "North wall · east pier",
+   "North wall · west pier",
+   "North wall · window lintel",
+   "Open shelf · oak",
+   "Range hood · canopy",
+   "Range hood · chimney",
+   "Range hood · underside dark panel",
+   "Refrigerator · cabinet",
+   "Refrigerator · door seam",
+   "Refrigerator · lower freezer door",
+   "Refrigerator · upper door",
+   "Refrigerator · vertical handle",
+   "Refrigerator · vertical handle.001",
+   "Room floor · 4.2 × 3.6 m",
+   "Upper cabinet · west carcass",
+   "Upper cabinet · west front",
+   "West return · carcass",
+   "West return · front door",
+   "West return · plinth",
+   "West wall · cutaway return",
+   "Window · center mullion",
+   "Window · glazed opening",
+   "Window · horizontal timber frame",
+   "Window · horizontal timber frame.001",
+   "Window · sill",
+   "Window · vertical timber frame",
+   "Window · vertical timber frame.001"
+  ],
+  "derived_vertex_total": 5760,
+  "captured_objects_with_derived": 60,
+  "scene_verts": 23920,
+  "captured_verts": 0,
+  "fraction": 0.0,
+  "fraction_with_derived": 0.2408,
+  "deliverable_fraction": 0.0,
+  "helper_verts": 0,
+  "uncovered": [
+   {
+    "name": "01 Cook base · Door 1",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "01 Cook base · Door 2",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "01 Cook base · Pull 1",
+    "type": "MESH",
+    "verts": 192,
+    "kind": "procedural"
+   },
+   {
+    "name": "01 Cook base · Pull 2",
+    "type": "MESH",
+    "verts": 192,
+    "kind": "procedural"
+   },
+   {
+    "name": "01 Cook base · carcass",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "01 Cook base · recessed plinth",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "02 Prep drawers · Drawer 1",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "02 Prep drawers · Drawer 2",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "02 Prep drawers · Drawer pull 1",
+    "type": "MESH",
+    "verts": 192,
+    "kind": "procedural"
+   },
+   {
+    "name": "02 Prep drawers · Drawer pull 2",
+    "type": "MESH",
+    "verts": 192,
+    "kind": "procedural"
+   },
+   {
+    "name": "02 Prep drawers · carcass",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "02 Prep drawers · recessed plinth",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "03 Sink base · Door 1",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "03 Sink base · Door 2",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "03 Sink base · Pull 1",
+    "type": "MESH",
+    "verts": 192,
+    "kind": "procedural"
+   },
+   {
+    "name": "03 Sink base · Pull 2",
+    "type": "MESH",
+    "verts": 192,
+    "kind": "procedural"
+   },
+   {
+    "name": "03 Sink base · carcass",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "03 Sink base · recessed plinth",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "04 Dishwasher bay · carcass",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "04 Dishwasher bay · recessed plinth",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Backsplash · pale mineral",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Backsplash · return",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Coffee cup · body",
+    "type": "MESH",
+    "verts": 256,
+    "kind": "procedural"
+   },
+   {
+    "name": "Coffee cup · handle",
+    "type": "MESH",
+    "verts": 576,
+    "kind": "procedural"
+   },
+   {
+    "name": "Counter · small utensil crock",
+    "type": "MESH",
+    "verts": 256,
+    "kind": "procedural"
+   },
+   {
+    "name": "Counter · utensil handle",
+    "type": "MESH",
+    "verts": 288,
+    "kind": "procedural"
+   },
+   {
+    "name": "Counter · utensil handle.001",
+    "type": "MESH",
+    "verts": 288,
+    "kind": "procedural"
+   },
+   {
+    "name": "Counter · utensil handle.002",
+    "type": "MESH",
+    "verts": 288,
+    "kind": "procedural"
+   },
+   {
+    "name": "Countertop · rear run with sink opening",
+    "type": "MESH",
+    "verts": 384,
+    "kind": "procedural"
+   },
+   {
+    "name": "Countertop · west return",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining chair 1 · back",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining chair 1 · leg",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining chair 1 · leg.001",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining chair 1 · leg.002",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining chair 1 · leg.003",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining chair 1 · seat",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining chair 2 · back",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining chair 2 · leg",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining chair 2 · leg.001",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining chair 2 · leg.002",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining chair 2 · leg.003",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining chair 2 · seat",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining table · leg",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining table · leg.001",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining table · leg.002",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining table · leg.003",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dining table · oak top",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dishwasher · dark control strip",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dishwasher · stainless door",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dishwasher · status lamp",
+    "type": "MESH",
+    "verts": 128,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dishwasher · status lamp.001",
+    "type": "MESH",
+    "verts": 128,
+    "kind": "procedural"
+   },
+   {
+    "name": "Dishwasher · status lamp.002",
+    "type": "MESH",
+    "verts": 128,
+    "kind": "procedural"
+   },
+   {
+    "name": "Drain · brushed steel bezel",
+    "type": "MESH",
+    "verts": 768,
+    "kind": "procedural"
+   },
+   {
+    "name": "Drain · dark open throat",
+    "type": "MESH",
+    "verts": 512,
+    "kind": "procedural"
+   },
+   {
+    "name": "Induction hob · black glass plate",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Induction hob · etched heating zone",
+    "type": "MESH",
+    "verts": 768,
+    "kind": "procedural"
+   },
+   {
+    "name": "Induction hob · etched heating zone.001",
+    "type": "MESH",
+    "verts": 768,
+    "kind": "procedural"
+   },
+   {
+    "name": "Induction hob · etched heating zone.002",
+    "type": "MESH",
+    "verts": 768,
+    "kind": "procedural"
+   },
+   {
+    "name": "Induction hob · etched heating zone.003",
+    "type": "MESH",
+    "verts": 768,
+    "kind": "procedural"
+   },
+   {
+    "name": "Induction hob · touch control",
+    "type": "MESH",
+    "verts": 128,
+    "kind": "procedural"
+   },
+   {
+    "name": "Induction hob · touch control.001",
+    "type": "MESH",
+    "verts": 128,
+    "kind": "procedural"
+   },
+   {
+    "name": "Induction hob · touch control.002",
+    "type": "MESH",
+    "verts": 128,
+    "kind": "procedural"
+   },
+   {
+    "name": "North wall · below window",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "North wall · east pier",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "North wall · west pier",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "North wall · window lintel",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Open shelf · oak",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Range hood · canopy",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Range hood · chimney",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Range hood · underside dark panel",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Refrigerator · cabinet",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Refrigerator · door seam",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Refrigerator · lower freezer door",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Refrigerator · upper door",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Refrigerator · vertical handle",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Refrigerator · vertical handle.001",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Room floor · 4.2 × 3.6 m",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Shelf plant · leaf 1",
+    "type": "MESH",
+    "verts": 222,
+    "kind": "procedural"
+   },
+   {
+    "name": "Shelf plant · leaf 2",
+    "type": "MESH",
+    "verts": 222,
+    "kind": "procedural"
+   },
+   {
+    "name": "Shelf plant · leaf 3",
+    "type": "MESH",
+    "verts": 222,
+    "kind": "procedural"
+   },
+   {
+    "name": "Shelf plant · leaf 4",
+    "type": "MESH",
+    "verts": 222,
+    "kind": "procedural"
+   },
+   {
+    "name": "Shelf plant · pot",
+    "type": "MESH",
+    "verts": 256,
+    "kind": "procedural"
+   },
+   {
+    "name": "Sink · 1.2 mm stainless basin",
+    "type": "MESH",
+    "verts": 2464,
+    "kind": "procedural"
+   },
+   {
+    "name": "Table setting · bowl lip",
+    "type": "MESH",
+    "verts": 768,
+    "kind": "procedural"
+   },
+   {
+    "name": "Table setting · ceramic bowl",
+    "type": "MESH",
+    "verts": 384,
+    "kind": "procedural"
+   },
+   {
+    "name": "Tap course source · 出水管",
+    "type": "MESH",
+    "verts": 1728,
+    "kind": "procedural"
+   },
+   {
+    "name": "Tap course source · 底座",
+    "type": "MESH",
+    "verts": 512,
+    "kind": "procedural"
+   },
+   {
+    "name": "Tap course source · 拨杆",
+    "type": "MESH",
+    "verts": 152,
+    "kind": "procedural"
+   },
+   {
+    "name": "Tap course source · 控制轴",
+    "type": "MESH",
+    "verts": 384,
+    "kind": "procedural"
+   },
+   {
+    "name": "Tap course source · 起泡器",
+    "type": "MESH",
+    "verts": 512,
+    "kind": "procedural"
+   },
+   {
+    "name": "Tap course source · 阀体",
+    "type": "MESH",
+    "verts": 512,
+    "kind": "procedural"
+   },
+   {
+    "name": "Upper cabinet · short pull",
+    "type": "MESH",
+    "verts": 160,
+    "kind": "procedural"
+   },
+   {
+    "name": "Upper cabinet · short pull.001",
+    "type": "MESH",
+    "verts": 160,
+    "kind": "procedural"
+   },
+   {
+    "name": "Upper cabinet · west carcass",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Upper cabinet · west front",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "West return · carcass",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "West return · front door",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "West return · plinth",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "West return · pull",
+    "type": "MESH",
+    "verts": 192,
+    "kind": "procedural"
+   },
+   {
+    "name": "West wall · cutaway return",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Window · center mullion",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Window · glazed opening",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Window · horizontal timber frame",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Window · horizontal timber frame.001",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Window · sill",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Window · vertical timber frame",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   },
+   {
+    "name": "Window · vertical timber frame.001",
+    "type": "MESH",
+    "verts": 96,
+    "kind": "procedural"
+   }
+  ],
+  "gap": {
+   "helper": [],
+   "box_shaped": [],
+   "procedural": [
+    "01 Cook base · Pull 1 (192 v)",
+    "01 Cook base · Pull 2 (192 v)",
+    "02 Prep drawers · Drawer pull 1 (192 v)",
+    "02 Prep drawers · Drawer pull 2 (192 v)",
+    "03 Sink base · Pull 1 (192 v)",
+    "03 Sink base · Pull 2 (192 v)",
+    "Coffee cup · body (256 v)",
+    "Coffee cup · handle (576 v)",
+    "Counter · small utensil crock (256 v)",
+    "Counter · utensil handle (288 v)",
+    "Counter · utensil handle.001 (288 v)",
+    "Counter · utensil handle.002 (288 v)",
+    "Countertop · rear run with sink opening (384 v)",
+    "Dining table · leg (96 v)",
+    "Dining table · leg.001 (96 v)",
+    "Dining table · leg.002 (96 v)",
+    "Dining table · leg.003 (96 v)",
+    "Dishwasher · status lamp (128 v)",
+    "Dishwasher · status lamp.001 (128 v)",
+    "Dishwasher · status lamp.002 (128 v)",
+    "Drain · brushed steel bezel (768 v)",
+    "Drain · dark open throat (512 v)",
+    "Induction hob · black glass plate (96 v)",
+    "Induction hob · etched heating zone (768 v)",
+    "Induction hob · etched heating zone.001 (768 v)",
+    "Induction hob · etched heating zone.002 (768 v)",
+    "Induction hob · etched heating zone.003 (768 v)",
+    "Induction hob · touch control (128 v)",
+    "Induction hob · touch control.001 (128 v)",
+    "Induction hob · touch control.002 (128 v)",
+    "Shelf plant · leaf 1 (222 v)",
+    "Shelf plant · leaf 2 (222 v)",
+    "Shelf plant · leaf 3 (222 v)",
+    "Shelf plant · leaf 4 (222 v)",
+    "Shelf plant · pot (256 v)",
+    "Sink · 1.2 mm stainless basin (2464 v)",
+    "Table setting · bowl lip (768 v)",
+    "Table setting · ceramic bowl (384 v)",
+    "Tap course source · 出水管 (1728 v)",
+    "Tap course source · 底座 (512 v)",
+    "Tap course source · 拨杆 (152 v)",
+    "Tap course source · 控制轴 (384 v)",
+    "Tap course source · 起泡器 (512 v)",
+    "Tap course source · 阀体 (512 v)",
+    "Upper cabinet · short pull (160 v)",
+    "Upper cabinet · short pull.001 (160 v)",
+    "West return · pull (192 v)"
+   ]
+  }
+ },
+ "source": {
+  "script": "workbench/kitchen/build_scene.py",
+  "skipped": [],
+  "dedupe": true,
+  "finish": {
+   "bevel": null,
+   "sub": 0
+  },
+  "taught_parts": 43,
+  "duplicated_parts": 17,
+  "derived_verts": {
+   "01 Cook base · Door 1": 96,
+   "01 Cook base · Door 2": 96,
+   "01 Cook base · carcass": 96,
+   "01 Cook base · recessed plinth": 96,
+   "02 Prep drawers · Drawer 1": 96,
+   "02 Prep drawers · Drawer 2": 96,
+   "02 Prep drawers · carcass": 96,
+   "02 Prep drawers · recessed plinth": 96,
+   "03 Sink base · Door 1": 96,
+   "03 Sink base · Door 2": 96,
+   "03 Sink base · carcass": 96,
+   "03 Sink base · recessed plinth": 96,
+   "04 Dishwasher bay · carcass": 96,
+   "04 Dishwasher bay · recessed plinth": 96,
+   "Backsplash · pale mineral": 96,
+   "Backsplash · return": 96,
+   "Countertop · west return": 96,
+   "Dining chair 1 · back": 96,
+   "Dining chair 1 · leg": 96,
+   "Dining chair 1 · leg.001": 96,
+   "Dining chair 1 · leg.002": 96,
+   "Dining chair 1 · leg.003": 96,
+   "Dining chair 1 · seat": 96,
+   "Dining chair 2 · back": 96,
+   "Dining chair 2 · leg": 96,
+   "Dining chair 2 · leg.001": 96,
+   "Dining chair 2 · leg.002": 96,
+   "Dining chair 2 · leg.003": 96,
+   "Dining chair 2 · seat": 96,
+   "Dining table · oak top": 96,
+   "Dishwasher · dark control strip": 96,
+   "Dishwasher · stainless door": 96,
+   "North wall · below window": 96,
+   "North wall · east pier": 96,
+   "North wall · west pier": 96,
+   "North wall · window lintel": 96,
+   "Open shelf · oak": 96,
+   "Range hood · canopy": 96,
+   "Range hood · chimney": 96,
+   "Range hood · underside dark panel": 96,
+   "Refrigerator · cabinet": 96,
+   "Refrigerator · door seam": 96,
+   "Refrigerator · lower freezer door": 96,
+   "Refrigerator · upper door": 96,
+   "Refrigerator · vertical handle": 96,
+   "Refrigerator · vertical handle.001": 96,
+   "Room floor · 4.2 × 3.6 m": 96,
+   "Upper cabinet · west carcass": 96,
+   "Upper cabinet · west front": 96,
+   "West return · carcass": 96,
+   "West return · front door": 96,
+   "West return · plinth": 96,
+   "West wall · cutaway return": 96,
+   "Window · center mullion": 96,
+   "Window · glazed opening": 96,
+   "Window · horizontal timber frame": 96,
+   "Window · horizontal timber frame.001": 96,
+   "Window · sill": 96,
+   "Window · vertical timber frame": 96,
+   "Window · vertical timber frame.001": 96
+  },
+  "generated_by": "tools/script_to_course_draft.py"
+ }
+}

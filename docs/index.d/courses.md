@@ -18,6 +18,7 @@
 | [FIRST-PASS.md](../FIRST-PASS.md) | 当前手册 | 写课入口（第一层，约 1.2k tokens）：最小课程结构、基本规则、能力查询方式与最短验证流程 |
 | [COURSE-AUTHORING.md](../COURSE-AUTHORING.md) | 当前手册 | 写课详表（按需）：几何口径、画面陷阱、验证产物、并行写课门禁 |
 | [COURSE-PACING.md](../COURSE-PACING.md) | 发布记录快照 | 各版本发布时的播放时长、帧数与分享素材体积；不代表当前实时指标 |
+| [SCRIPT-TO-COURSE.md](../SCRIPT-TO-COURSE.md) | 当前事实源 | 脚本→课程草案的覆盖口径与实测：方块/倒角方块逐件 0.00000 m 与顶点数相等，覆盖率三桶（录制/剖面/可推导/程序化）与跨线厨房验证 |
 | [COURSE-REUSE-AUDIT.md](../COURSE-REUSE-AUDIT.md) | 历史快照（`e2c13db`） | 当时 7 门课程的复用审计与契约缺口；新增课程未纳入 |
 | [SEMANTICS-LEDGER.md](../SEMANTICS-LEDGER.md) | 当前事实源 | 跨 17 门课程的 15 类几何语义台账：课程 JSON `expect`、判断卡探针、结构契约、器皿契约各覆盖什么、哪些语义仅单课程；由 `tools/semantics_ledger.py --write` 生成 |
 | [NOVEL-DEFECT-BENCH.md](../NOVEL-DEFECT-BENCH.md) | 当前事实源 | 未见过结构缺陷基线：现有验收层对未登记缺陷族的真实 Blender 拦截/存活矩阵与盲区 |

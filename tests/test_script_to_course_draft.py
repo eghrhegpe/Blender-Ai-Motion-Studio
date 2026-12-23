@@ -169,6 +169,39 @@ class DraftShapeTest(unittest.TestCase):
         course, _ = draft.draft({"script": "x.py", "parts": []})
         self.assertIn("no coverage", course["coverage"]["note"])
 
+    def test_derived_boxes_are_rebuilt_from_geometry_and_verified(self):
+        """Kitchen: the script uses its own cube(), so the probe records nothing. The
+        geometry still carries size, bevel width and segment count, and every rebuilt part
+        must land on the same bbox and the same vertex count."""
+        ev = Path("docs/media/evidence/course-draft/kitchen-verify.json")
+        verify = json.loads(ev.read_text(encoding="utf-8"))
+        self.assertEqual(verify["parts"], 60)
+        self.assertEqual(verify["worst_error_m"], 0.0)
+        self.assertEqual(verify["worst_verts_gap"], 0)
+        for row in verify["rows"]:
+            self.assertEqual(row["verts_got"], row["verts_want"], row["name"])
+            self.assertIn(row["verts_want"], (8, 24, 56, 96, 152), row["name"])
+
+    def test_derived_parts_group_by_size_not_by_name(self):
+        blocking = {"script": "x.py", "coverage": {
+            "objects": 3, "captured_objects": 0, "scene_verts": 300, "captured_verts": 0,
+            "uncovered": [], "derivable": [
+                {"name": "chair1 leg", "size": [0.04, 0.04, 0.45], "loc": [0.0, 0.0, 0.225],
+                 "finish": {"bevel": 0.002, "segments": 3, "subsurf": 0}, "verts": 96},
+                {"name": "chair2 leg", "size": [0.04, 0.04, 0.45], "loc": [0.5, 0.0, 0.225],
+                 "finish": {"bevel": 0.002, "segments": 3, "subsurf": 0}, "verts": 96},
+                {"name": "shelf", "size": [1.0, 0.3, 0.02], "loc": [0.0, 0.0, 1.0],
+                 "finish": {"bevel": 0.0, "segments": 2, "subsurf": 0}, "verts": 8}]},
+            "parts": []}
+        course, _ = draft.draft(blocking, derive=True)
+        self.assertEqual(len(course["chapters"]), 2)               # one size group + the shelf
+        group = next(c for c in course["chapters"] if "同尺寸" in c["title"])
+        self.assertEqual(len(group["expect"]), 2)                  # both legs land here
+        cmds = [st["cmd"] for st in group["steps"]]
+        self.assertEqual(sum(1 for c in cmds if c.startswith("D ")), 1)   # one becomes a copy
+        self.assertEqual(course["source"]["derived_verts"],
+                         {"chair1 leg": 96, "chair2 leg": 96, "shelf": 8})
+
     def test_round_trip_is_json(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "c.json"
