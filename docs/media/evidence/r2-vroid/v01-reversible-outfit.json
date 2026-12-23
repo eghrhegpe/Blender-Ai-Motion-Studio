@@ -1,0 +1,157 @@
+{
+  "source_sha256": "1995f174f6c8f2211f3c56c9e5fe4f9daf27ee5e648f129479582a259238149b",
+  "source_kind": ".vrm",
+  "blender": "4.3.2",
+  "bones": 83,
+  "skirt_bones": [
+    "J_Sec_L_SkirtBack",
+    "J_Sec_L_SkirtBack_end",
+    "J_Sec_L_SkirtFront",
+    "J_Sec_L_SkirtFront_end",
+    "J_Sec_L_SkirtSide",
+    "J_Sec_L_SkirtSide_end",
+    "J_Sec_R_SkirtBack",
+    "J_Sec_R_SkirtBack_end",
+    "J_Sec_R_SkirtFront",
+    "J_Sec_R_SkirtFront_end",
+    "J_Sec_R_SkirtSide",
+    "J_Sec_R_SkirtSide_end"
+  ],
+  "parts": {
+    "Body": {
+      "vertices": 6513,
+      "faces": 10406,
+      "loops": 31218,
+      "corner_normal_max_vector_error": 0.0,
+      "uv_exact": true,
+      "weights_exact": true,
+      "face_mapping_exact": true
+    },
+    "Skirt": {
+      "vertices": 742,
+      "faces": 700,
+      "loops": 2100,
+      "corner_normal_max_vector_error": 0.0,
+      "uv_exact": true,
+      "weights_exact": true,
+      "face_mapping_exact": true
+    },
+    "Shoe.negX": {
+      "vertices": 271,
+      "faces": 270,
+      "loops": 810,
+      "corner_normal_max_vector_error": 0.0,
+      "uv_exact": true,
+      "weights_exact": true,
+      "face_mapping_exact": true
+    },
+    "Shoe.posX": {
+      "vertices": 271,
+      "faces": 270,
+      "loops": 810,
+      "corner_normal_max_vector_error": 0.0,
+      "uv_exact": true,
+      "weights_exact": true,
+      "face_mapping_exact": true
+    }
+  },
+  "source_pose_motion_max_mm": {
+    "rest": 0.0,
+    "hip": 380.769113426296,
+    "knee": 410.0768185648193,
+    "combo": 158.86602235052754,
+    "skirt": 20.92604659844218
+  },
+  "evaluated_max_mm": {
+    "rest": {
+      "Body": 0.0,
+      "Skirt": 0.0,
+      "Shoe.negX": 0.0,
+      "Shoe.posX": 0.0
+    },
+    "hip": {
+      "Body": 0.0,
+      "Skirt": 0.0,
+      "Shoe.negX": 0.0,
+      "Shoe.posX": 0.0
+    },
+    "knee": {
+      "Body": 0.0,
+      "Skirt": 0.0,
+      "Shoe.negX": 0.0,
+      "Shoe.posX": 0.0
+    },
+    "combo": {
+      "Body": 0.0,
+      "Skirt": 0.0,
+      "Shoe.negX": 0.0,
+      "Shoe.posX": 0.0
+    },
+    "skirt": {
+      "Body": 0.0,
+      "Skirt": 0.0,
+      "Shoe.negX": 0.0,
+      "Shoe.posX": 0.0
+    }
+  },
+  "reopened_evaluated_max_mm": {
+    "combo": {
+      "Body": 0.0,
+      "Skirt": 0.0,
+      "Shoe.negX": 0.0,
+      "Shoe.posX": 0.0
+    },
+    "skirt": {
+      "Body": 0.0,
+      "Skirt": 0.0,
+      "Shoe.negX": 0.0,
+      "Shoe.posX": 0.0
+    },
+    "rest": {
+      "Body": 0.0,
+      "Skirt": 0.0,
+      "Shoe.negX": 0.0,
+      "Shoe.posX": 0.0
+    }
+  },
+  "original_restored": true,
+  "source_unchanged": true,
+  "skirt_edit": {
+    "max_displacement_mm": 35.0000262260437,
+    "waist_upper_30mm_max_mm": 0.0,
+    "other_parts_unchanged": true,
+    "return_to_original": true
+  },
+  "sock_tint": {
+    "original_material": "F00_001_01_Body_00_SKIN",
+    "edited_material": "V01 Skin (sock tint)",
+    "original_image": "F00_001_01_Body_00",
+    "edited_image": "V01 Sock Tint",
+    "image_size": [
+      2048,
+      2048
+    ],
+    "target_faces": 1604,
+    "protected_faces": 6128,
+    "masked_texels": 662444,
+    "changed_texels": 662444,
+    "shared_uv_texels_protected": 0,
+    "outside_mask_unchanged": true,
+    "alpha_unchanged": true
+  },
+  "scope": "partition, native evaluated equivalence and reversible design edits; no dynamic collision check",
+  "render_comparison": {
+    "resolution": [
+      480,
+      640
+    ],
+    "source_vs_partition": {
+      "changed_pixels": 0,
+      "max_channel_delta": 0.0
+    },
+    "partition_vs_edit": {
+      "changed_pixels": 29689,
+      "max_channel_delta": 0.7254902720451355
+    }
+  }
+}

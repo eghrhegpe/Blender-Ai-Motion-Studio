@@ -154,3 +154,33 @@ blender -b --factory-startup --python-exit-code 1 \
 ```
 
 [实际测量](media/evidence/r2-vroid/material-layers.json) 仅为原始底模静态材质/拓扑/纹理诊断，不是 R2a 组装后的动态碰撞、纹理重绘或拆分成衣验收。
+
+## 10. V01：真实角色的可逆裙鞋分离、裙长与纹理袜编辑
+
+基于已核对 SHA-256 的原始 Base_Female.vrm（同 §2），Blender 4.3.2 内置 glTF 导入实测；不是带移植发型与课程领结的 R2a 成品。原有 83 骨保留（包含 12 个裙骨节点，其中 6 个末端节点）。原 Body 全量保留在排除渲染的 Original collection，编辑副本使用原生 Separate 操作，三个来源整数属性记录顶点、面、循环身份；不重绑、不焊接。分件对象名使用物理 X 符号避免误标左右。
+
+| 结果 | 读数 |
+|---|---|
+| 裙、负 X 鞋、正 X 鞋 | 700 / 270 / 270 面 |
+| Body 剩余 | 10,406 面；合计 11,646 面、34,938 loops 全部保持 |
+| 原顶点坐标、逐顶点骨权重、UV 与面角 | 精确一致；原始自定义角法线误差 0 |
+| 站姿、髋25°、膝−45°、组合、裙骨局部动作 | 4 个对象 × 5 姿态最大求值位移误差 0mm；源姿态本身实际变化最大 20.926–410.077mm（非空动作） |
+| 存档重开 | 组合/裙骨/站姿 12 组对照误差 0mm；可恢复原版 |
+| 裙长 | 独立原生 Shape Key 最大下移 35.000mm，最上方30mm腰带区0mm；人体/两鞋不变，回零恢复 |
+| 原袜换色 | 2048² 原图保留，腿部 UV texel 中心遮罩+深色不透明阈值，只修改 662,444 像素；遮罩外像素和 alpha 均不变，独立图像已打包 |
+| 同镜头真实 Cycles 480×640 | 原 Body vs 分件默认态 0 像素差异；裙长+换色后 29,689 像素变化 |
+
+![V01 原始与编辑后（真实 Blender Cycles）](media/evidence/r2-vroid/v01-before-after.webp)
+
+复现（源 VRM 或符合相同材质条件的现有 .blend；本轮实际验收原始 VRM）：
+
+```bash
+blender -b -t 2 --factory-startup --python-exit-code 1 \
+  -P workbench/r-experiments/probe_vroid_reversible_outfit.py -- \
+  --source /path/to/Base_Female.vrm --blend build/Character-V01.blend \
+  --report build/v01-report.json --preview-dir build/v01-preview
+```
+
+打开生成的 .blend，选择 Skirt > Object Data > Shape Keys > Hem +35mm；选择 Body > Custom Properties > SockTint（0 原色、1 蓝绿色）。两者初始为0，均无需脚本即可编辑。鞋为独立网格但尚未替换鞋型。原始备份和编辑副本不用同时显示；材质仅复制本次编辑的皮肤和新图像，裙鞋原材质仍共享，后续材质编辑应先复制。该遮罩是针对这一个资产的 UV 与颜色证据，不是通用袜分割器；没有移除原袜、重建裸腿肤色、改变袜长，也未验收新裙长在动态动作中的碰撞。保留 E6 独立全袜研究，不将它作为角色创作交付的前置条件。
+
+[真实测量 JSON](media/evidence/r2-vroid/v01-reversible-outfit.json)；原始 VRM、纹理及生成 .blend 不入 Git 仓库。
