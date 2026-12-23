@@ -156,11 +156,12 @@ python3 scripts/check_character_inputs.py --stamp    # 只有它能写 docs/medi
 
 这几项测试读的是**已经提交的** `docs/media/evidence/r1x-*.json`，不是新跑出来的结果。所以它们证明的是"报告里的数字与证据一致"，**不证明"证据能由当前脚本再生成一次"**。脚本被改坏、证据留在原地，测试照样全绿——这是本轮之前真实存在的盲区。
 
-新加的 `tests/test_character_repro.py` 只能堵住其中一半，且必须是便宜的一半（不拉 Blender）：
+新加的 `tests/test_character_repro.py`（8 项）只能堵住其中一半，且必须是便宜的一半（不拉 Blender）：
 
 - probe 的 sha256 与 manifest 记录不符 → 报 `drift`，测试红，提示"改了脚本就重跑再 `--stamp`"；
 - 四个输入各有一条 rebuild 说明，空说明直接失败（没有重建路径的输入是死路）；
-- 每个 probe 的 docstring 必须写明 `blender -b <asset>` 与 `--skip-anim`，否则别人不知道复现成本能压到 60 s。
+- 每个 probe 的 docstring 必须写明 `blender -b <asset>` 与 `--skip-anim`，否则别人不知道复现成本能压到 60 s；
+- `--fetch` 的往返：包里的字节对不上就必须整包拒绝，且不留半成品。
 
 **堵不住的那一半照实说**：没有任何检查能证明"这些数字当初确实由这个脚本产出"，除非再跑一次并逐位比对。这是证据式交付的固有上限，不是漏做。
 
@@ -174,10 +175,41 @@ python3 scripts/check_character_inputs.py --stamp    # 只有它能写 docs/medi
 
 一句话：**提交保证的是"方法可读、数值可核、门禁可跑"，不保证"资产可再生"。** 后者要 74 MB 二进制（4 个输入）+ 每角色 ~33 MB 的 glb/vrm，`/build/` 被忽略是体积与许可的选择，不是遗漏。
 
-### 4. 如果要把资产也算进"可复现"
+### 4. 资产搬运已经做成可执行的两条命令（实测）
 
-三条路，按代价排序：
+```bash
+python3 scripts/check_character_inputs.py --pack dist/character-inputs.tar.gz   # 74 MB 输入 -> 一个包
+python3 scripts/check_character_inputs.py --fetch character-inputs.tar.gz --into /some/repo
+```
 
-1. **GitHub Release 附件**（推荐）：把 4 个输入打成一个 `character-inputs-2026-12.tar.zst`（约 40 MB，压缩后）挂在 release 上，`check_character_inputs.py` 加 `--fetch <url>`。仓库仍然只有文本，另一台机器一条命令补齐。
-2. **Git LFS**：把这 4 个 `.blend` 纳入 LFS。代价是每个 clone 都要拉 74 MB，且 LFS 配额会被渲染产物继续吃掉。
-3. **不提交，只写生成链**：接受"必须自备 CC0 模板 + 跑 R9"这个前提（现状）。文档已把这条链写清，但没有校验过"换一台机器真的能从模板造出同 sha256 的 R9 资产"——跨机器浮点差异未测，这一条仍是估计。
+`--pack` 实测 **3.6 s → 73.7 MB（sha256 `a536af3d…`）**，四个 `.blend` 打进去是一个 tar.gz，附带一份 manifest 副本。`--fetch` 先把每个成员解到临时目录、逐字节对 sha256，**全对才落盘**；有一个不对就整包拒绝、一个文件都不写：
+
+```
+  rejected build/round4/jk-girl-cc0.blend: want 706863690eb8ee7c… got 02800f0742d99b36…
+nothing written
+```
+
+**74 MB 基本压不动**（实测：74.1 MB → 73.7 MB，省 0.5%）——`.blend` 内部已经压过。换 `xz -6` 单个文件只到 86%（18.68 → 16.10 MB，全包约 63 MB，多花 30 s 和一个外部依赖），不值得。所以"压缩后再传"这个直觉在这里是错的，包就是这么大。
+
+搬运方式和代价：
+
+1. **GitHub Release 附件**（推荐，已可用）：`--pack` 出的包直接挂 release asset，另一台机器 `--fetch` 一条命令补齐并自动校验。仓库仍然只有文本。
+2. **Git LFS**：每次 clone 都要拉 74 MB，且配额会被后续渲染产物继续吃掉。
+3. **自备模板 + 跑 R9**（现状，不需要搬运）：链条已在 §6.1 写清，`--only SweetOval --skip-evidence` 只要 13 s。
+
+### 5. 重跑到底有多"同"：三份证据各重跑一次
+
+在**同一台机器、同一 Blender 5.2.5** 上，把 R10/R11/R12 各用 `--skip-anim` 重跑一遍，和提交的证据逐字段比对（`scripts/diff_character_evidence.py`）：
+
+| 对象 | 结果 |
+| --- | --- |
+| 几何/材质/姿态/服装/VRM 全部数值 | **逐字段完全相同**（R10 13560 v / 1326.5 mm；R11 13380 v / 1031.0 mm；R12 13336 v / 1169.0 mm） |
+| 渲染图（10 张） | 逐像素最大差 **1/255**，均值 0.000；其中 2 张完全一致 |
+| `.blend` | **不是逐字节相同**（R10 差 520 B、R11 差 20 B、R12 差 33 B）——Blender 把会话状态写进文件 |
+| 耗时 | 156.8 s（含待机）→ 66.4 s（`--skip-anim`） |
+
+结论：**输出哈希不能当复现判据**（正确重跑也会变），但**数值可以**。所以 `scripts/diff_character_evidence.py` 按路径分级：`generated_at_utc` / `seconds` / `outputs`（容器大小）/ `animation.skipped` 这些允许浮动，其余必须完全相同，不一致就退出码 1。
+
+### 6. 这套门禁当场抓到过一次真事
+
+`probe_character_r9.py` 在本轮之间被改过（`8acf239`，把 `Face`/`Hair001`/`Body` 从写死名字改成按结构解析）。`check_character_inputs.py` 立刻报 `drift`，测试变红。处理方式是文档里写的顺序：**先在副本目录重跑**（`--workdir /tmp/r9check`，不碰 R10–R12 的输入资产），确认 57 键 / 0.000179 mm / 6762 顶点 / 发梢 1362.6 mm 全部与提交证据一致，再 `--stamp --note "为什么"` 重新盖章。`--stamp` 只在人看过 diff 之后才应该运行，`--note` 把当时的判断留在 manifest 里，下一个人能看到"这次漂移是被审过的"。

@@ -29,3 +29,4 @@ workbench/mug-v2/mutants/*/shots/
 workbench/body-gt/out/
 workbench/bedroom/out/
 workbench/body-gt/__pycache__/
+/dist/

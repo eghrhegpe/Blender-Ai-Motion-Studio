@@ -20,6 +20,7 @@ DOC = ROOT / "docs" / "CHARACTER-REUSE-PREREQS.md"
 
 sys.path.insert(0, str(ROOT / "scripts"))
 import check_character_inputs as CCI  # noqa: E402
+import diff_character_evidence as DCE  # noqa: E402
 
 
 class CharacterReproTest(unittest.TestCase):
@@ -42,7 +43,7 @@ class CharacterReproTest(unittest.TestCase):
         stripped = json.loads(MANIFEST.read_text(encoding="utf-8"))
         stripped["inputs"] = {k: {**v, "sha256": "0" * 64} for k, v in stripped["inputs"].items()}
         rows = CCI.check(stripped)
-        self.assertTrue(all(r["status"] in ("ok", "mismatch", "missing") for r in rows))
+        self.assertTrue(all(r["status"] in ("ok", "mismatch", "missing", "drift") for r in rows))
         proc = subprocess.run([sys.executable, str(TOOL), "--json"], cwd=ROOT,
                               capture_output=True, text=True)
         self.assertIn("ok", json.loads(proc.stdout))
@@ -55,6 +56,62 @@ class CharacterReproTest(unittest.TestCase):
         # R10-R12 also document the cheap rerun (no idle clip, ~60 s instead of ~130 s)
         for rel in list(CCI.PROBES)[1:]:
             self.assertIn("--skip-anim", (ROOT / rel).read_text(encoding="utf-8"), rel)
+
+    def test_pack_fetch_round_trip_verifies_bytes(self):
+        """The bundle is only useful if a wrong byte is refused instead of silently placed."""
+        import hashlib
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            src = tmp / "src"; (src / "build" / "x").mkdir(parents=True)
+            (src / "build" / "x" / "a.blend").write_bytes(b"A" * 2048)
+            (src / "build" / "y.blend").write_bytes(b"B" * 4096)
+            manifest = {"inputs": {
+                "a": {**CCI.fingerprint(src / "build/x/a.blend"), "rebuild": "r"},
+                "b": {**CCI.fingerprint(src / "build/y.blend"), "rebuild": "r"},
+            }}
+            for row in manifest["inputs"].values():          # fingerprint() records absolute paths
+                row["path"] = row["path"].split("src/", 1)[1]
+            arc = tmp / "bundle.tar.gz"
+            info = CCI.pack(manifest, arc, root=src)
+            self.assertEqual(info["members"], 2)
+            self.assertEqual(info["sha256"], hashlib.sha256(arc.read_bytes()).hexdigest())
+
+            dest = tmp / "dest"
+            res = CCI.fetch(arc, dest, manifest)
+            self.assertTrue(res["ok"], res)
+            self.assertEqual((dest / "build/x/a.blend").read_bytes(), b"A" * 2048)
+            self.assertEqual((dest / "build/y.blend").read_bytes(), b"B" * 4096)
+
+            bad = {k: dict(v) for k, v in manifest["inputs"].items()}
+            bad["a"]["sha256"] = "0" * 64
+            dest2 = tmp / "dest2"
+            res2 = CCI.fetch(arc, dest2, {"inputs": bad})
+            self.assertFalse(res2["ok"])
+            self.assertEqual(res2["rejected"][0]["path"], "build/x/a.blend")
+            self.assertFalse(dest2.exists(), "a rejected member must leave nothing behind")
+
+    def test_diff_tool_separates_wall_clock_from_geometry(self):
+        base = json.loads((ROOT / "docs/media/evidence/r10-sweetoval/r10-sweetoval.json").read_text(encoding="utf-8"))
+        same = json.loads(json.dumps(base))
+        same["seconds"] += 90.0
+        same["generated_at_utc"] = "2030-01-01T00:00:00Z"
+        same["outputs"] = {k: v + 20 for k, v in same["outputs"].items()}
+        real, vol = DCE.diff(base, same)
+        self.assertEqual(real, [], "wall clock and container size must not count as a difference")
+        self.assertGreaterEqual(len(vol), 3)
+
+        broken = json.loads(json.dumps(base))
+        broken["hair"]["vertices"] += 1
+        real, _ = DCE.diff(base, broken)
+        self.assertEqual([r[0] for r in real], ["/hair/vertices"])
+
+    def test_volatile_matching_is_segment_wise(self):
+        """`hair/seconds` is geometry, not a clock - a substring match would hide it."""
+        self.assertIsNotNone(DCE.volatile_reason("/seconds"))
+        self.assertIsNotNone(DCE.volatile_reason("/outputs/SweetOval.blend"))
+        self.assertIsNone(DCE.volatile_reason("/hair/seconds_left"))
 
     def test_doc_states_the_boundary(self):
         text = DOC.read_text(encoding="utf-8")
