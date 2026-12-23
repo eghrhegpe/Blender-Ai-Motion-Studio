@@ -153,6 +153,21 @@ class BedroomDocTest(unittest.TestCase):
         for phrase in ("72 步", "202 步", "0.00000 m"):
             self.assertIn(phrase, text, phrase)
 
+    def test_finish_draft_mirrors_the_script_bevels(self):
+        draft = load("course-draft-finish.json")
+        verify = load("course-draft-finish-verify.json")
+        steps = sum(len(c["steps"]) for c in draft["chapters"])
+        self.assertEqual(steps, 79)                     # 72 blocking + 7 BEVMOD
+        self.assertEqual(verify["parts"], 28)
+        self.assertEqual(verify["worst_error_m"], 0.0)
+        # production hard-surface parts sum to 1648 verts; the draft must not inflate
+        prod = load("bed_structure.json")["parts"]
+        soft = {"mattress", "pillow_0", "pillow_1"}
+        self.assertEqual(sum(v["verts"] for k, v in prod.items() if k not in soft), 1648)
+        text = DOC.read_text(encoding="utf-8")
+        for phrase in ("1,648", "79"):
+            self.assertIn(phrase, text, phrase)
+
     def test_scripts_are_present(self):
         for name in ("bed_common.py", "bed_build.py", "bed_pillow_lanes.py",
                      "bed_duvet_lanes.py", "bedroom_scene.py", "bedroom_final.py"):

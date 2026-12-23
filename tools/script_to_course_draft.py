@@ -85,6 +85,22 @@ def steps_for(name, size, loc):
     return steps
 
 
+def finish_steps(part, bevel=None, sub=0):
+    """Art steps a taught part gets, mirroring what the script asked bed_common for."""
+    fin = part.get("finish") or {}
+    width = (bevel[0] if bevel else fin.get("bevel", 0.0)) or 0.0
+    segments = int(bevel[1] if bevel else fin.get("segments", 1))
+    angle = bevel[2] if bevel else 40.0
+    level = sub or int(fin.get("subsurf", 0))
+    steps = []
+    if width:
+        steps.append({"cmd": f"BEVMOD {width:g} {segments:g} {angle:g}",
+                      "title": f"倒角 {width * 1000:g} mm / {segments:g} 段（{angle:g}° 以上）"})
+    if level:
+        steps.append({"cmd": f"SUB {level}", "title": f"细分 {level} 级"})
+    return steps
+
+
 def contract_for(size, loc):
     return {"size": [round(v, 4) for v in size],
             "center": [round(v, 4) for v in loc],
@@ -92,7 +108,7 @@ def contract_for(size, loc):
             "topology": {"components": 1, "boundaries": 0, "euler": 2, "nonmanifold_edges": 0}}
 
 
-def draft(blocking, dedupe=True):
+def draft(blocking, dedupe=True, bevel=None, sub=0):
     boxes = [p for p in blocking["parts"] if p["kind"] == "box"]
     skipped = [p["name"] for p in blocking["parts"] if p["kind"] != "box"]
     chapters, order = {}, []
@@ -114,11 +130,13 @@ def draft(blocking, dedupe=True):
             if not path:                                   # diagonal-only: teach every copy
                 for part in parts:
                     chapter["steps"] += steps_for(part["name"], part["size"], part["loc"])
+                    chapter["steps"] += finish_steps(part, bevel, sub)
                     chapter["expect"][part["name"]] = contract_for(part["size"], part["loc"])
                 taught += len(parts)
                 continue
             first = parts[0]
             chapter["steps"] += steps_for(first["name"], first["size"], first["loc"])
+            chapter["steps"] += finish_steps(first, bevel, sub)
             chapter["expect"][first["name"]] = contract_for(first["size"], first["loc"])
             taught += 1
             for pos, i in enumerate(path[1:], start=1):      # Shift+D: one axis per copy
@@ -138,6 +156,7 @@ def draft(blocking, dedupe=True):
         "color": [0.86, 0.60, 0.36],
         "chapters": [chapters[key] for key in order],
         "source": {"script": blocking["script"], "skipped": skipped, "dedupe": dedupe,
+                   "finish": {"bevel": bevel, "sub": sub},
                    "taught_parts": taught, "duplicated_parts": duplicated,
                    "generated_by": "tools/script_to_course_draft.py"},
     }
@@ -205,6 +224,8 @@ def main():
     ap.add_argument("--module", help="shared module exposing box/plane (default: bedroom bed_common)")
     ap.add_argument("--out", default="build/draft/course.json")
     ap.add_argument("--verify", action="store_true", help="export through engine/export.py and diff")
+    ap.add_argument("--bevel", help="art pass: BEVMOD <width_m>/<segments>/<angle_deg> on taught parts")
+    ap.add_argument("--sub", type=int, default=0, help="art pass: SUB <level> on taught parts")
     ap.add_argument("--no-dedupe", action="store_true",
                     help="give every part its own ADD (one part = 7 steps) instead of Shift+D copies")
     ap.add_argument("--report", help="write the verification report here (JSON)")
@@ -216,7 +237,8 @@ def main():
     if not args.blocking:
         ap.error("give a blocking.json or --from <script.py>")
     blocking = json.loads(Path(args.blocking).read_text(encoding="utf-8"))
-    course, skipped = draft(blocking, dedupe=not args.no_dedupe)
+    bevel = tuple(float(v) for v in args.bevel.split("/")) if args.bevel else None
+    course, skipped = draft(blocking, dedupe=not args.no_dedupe, bevel=bevel, sub=args.sub)
     out = Path(args.out)
     if not out.is_absolute():
         out = ROOT / out

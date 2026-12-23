@@ -1,0 +1,971 @@
+{
+ "title": "bed_build 块面草案",
+ "number": "D1",
+ "subtitle": "由工作台脚本自动生成的几何骨架",
+ "closing": "块面草案导出完成",
+ "summary": "此草案只含 ADD/S/APPLY/G，用于几何比对；倒角、细分与材质需人工补。",
+ "view": [
+  30,
+  22
+ ],
+ "color": [
+  0.86,
+  0.6,
+  0.36
+ ],
+ "chapters": [
+  {
+   "title": "leg（4 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "leg 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加leg_-1_-1",
+     "object": "leg_-1_-1"
+    },
+    {
+     "cmd": "S X 0.03",
+     "title": "leg_-1_-1 沿 X 缩到 0.06 m"
+    },
+    {
+     "cmd": "S Y 0.03",
+     "title": "leg_-1_-1 沿 Y 缩到 0.06 m"
+    },
+    {
+     "cmd": "S Z 0.15",
+     "title": "leg_-1_-1 沿 Z 缩到 0.3 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用leg_-1_-1的缩放"
+    },
+    {
+     "cmd": "G X -0.73",
+     "title": "leg_-1_-1 沿 X 移到 -0.73 m"
+    },
+    {
+     "cmd": "G Y -0.98",
+     "title": "leg_-1_-1 沿 Y 移到 -0.98 m"
+    },
+    {
+     "cmd": "G Z 0.15",
+     "title": "leg_-1_-1 沿 Z 移到 0.15 m"
+    },
+    {
+     "cmd": "BEVMOD 0.004 2 40",
+     "title": "倒角 4 mm / 2 段（40° 以上）"
+    },
+    {
+     "cmd": "D Y 1.96",
+     "title": "复制出leg_-1_1",
+     "object": "leg_-1_1"
+    },
+    {
+     "cmd": "D X 1.46",
+     "title": "复制出leg_1_1",
+     "object": "leg_1_1"
+    },
+    {
+     "cmd": "D Y -1.96",
+     "title": "复制出leg_1_-1",
+     "object": "leg_1_-1"
+    }
+   ],
+   "expect": {
+    "leg_-1_-1": {
+     "size": [
+      0.06,
+      0.06,
+      0.3
+     ],
+     "center": [
+      -0.73,
+      -0.98,
+      0.15
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "leg_-1_1": {
+     "size": [
+      0.06,
+      0.06,
+      0.3
+     ],
+     "center": [
+      -0.73,
+      0.98,
+      0.15
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "leg_1_1": {
+     "size": [
+      0.06,
+      0.06,
+      0.3
+     ],
+     "center": [
+      0.73,
+      0.98,
+      0.15
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "leg_1_-1": {
+     "size": [
+      0.06,
+      0.06,
+      0.3
+     ],
+     "center": [
+      0.73,
+      -0.98,
+      0.15
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "side_rail（2 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "side_rail 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加side_rail_-1",
+     "object": "side_rail_-1"
+    },
+    {
+     "cmd": "S X 0.025",
+     "title": "side_rail_-1 沿 X 缩到 0.05 m"
+    },
+    {
+     "cmd": "S Y 0.99",
+     "title": "side_rail_-1 沿 Y 缩到 1.98 m"
+    },
+    {
+     "cmd": "S Z 0.085",
+     "title": "side_rail_-1 沿 Z 缩到 0.17 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用side_rail_-1的缩放"
+    },
+    {
+     "cmd": "G X -0.775",
+     "title": "side_rail_-1 沿 X 移到 -0.775 m"
+    },
+    {
+     "cmd": "G Z 0.215",
+     "title": "side_rail_-1 沿 Z 移到 0.215 m"
+    },
+    {
+     "cmd": "BEVMOD 0.003 2 40",
+     "title": "倒角 3 mm / 2 段（40° 以上）"
+    },
+    {
+     "cmd": "D X 1.55",
+     "title": "复制出side_rail_1",
+     "object": "side_rail_1"
+    }
+   ],
+   "expect": {
+    "side_rail_-1": {
+     "size": [
+      0.05,
+      1.98,
+      0.17
+     ],
+     "center": [
+      -0.775,
+      0.0,
+      0.215
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "side_rail_1": {
+     "size": [
+      0.05,
+      1.98,
+      0.17
+     ],
+     "center": [
+      0.775,
+      0.0,
+      0.215
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "end_rail（2 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "end_rail 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加end_rail_-1",
+     "object": "end_rail_-1"
+    },
+    {
+     "cmd": "S X 0.74",
+     "title": "end_rail_-1 沿 X 缩到 1.48 m"
+    },
+    {
+     "cmd": "S Y 0.025",
+     "title": "end_rail_-1 沿 Y 缩到 0.05 m"
+    },
+    {
+     "cmd": "S Z 0.085",
+     "title": "end_rail_-1 沿 Z 缩到 0.17 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用end_rail_-1的缩放"
+    },
+    {
+     "cmd": "G Y -1.025",
+     "title": "end_rail_-1 沿 Y 移到 -1.025 m"
+    },
+    {
+     "cmd": "G Z 0.215",
+     "title": "end_rail_-1 沿 Z 移到 0.215 m"
+    },
+    {
+     "cmd": "BEVMOD 0.003 2 40",
+     "title": "倒角 3 mm / 2 段（40° 以上）"
+    },
+    {
+     "cmd": "D Y 2.05",
+     "title": "复制出end_rail_1",
+     "object": "end_rail_1"
+    }
+   ],
+   "expect": {
+    "end_rail_-1": {
+     "size": [
+      1.48,
+      0.05,
+      0.17
+     ],
+     "center": [
+      0.0,
+      -1.025,
+      0.215
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "end_rail_1": {
+     "size": [
+      1.48,
+      0.05,
+      0.17
+     ],
+     "center": [
+      0.0,
+      1.025,
+      0.215
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "slat（16 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "slat 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加slat_00",
+     "object": "slat_00"
+    },
+    {
+     "cmd": "S X 0.73",
+     "title": "slat_00 沿 X 缩到 1.46 m"
+    },
+    {
+     "cmd": "S Y 0.0325",
+     "title": "slat_00 沿 Y 缩到 0.065 m"
+    },
+    {
+     "cmd": "S Z 0.01",
+     "title": "slat_00 沿 Z 缩到 0.02 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用slat_00的缩放"
+    },
+    {
+     "cmd": "G Y -0.88",
+     "title": "slat_00 沿 Y 移到 -0.88 m"
+    },
+    {
+     "cmd": "G Z 0.272",
+     "title": "slat_00 沿 Z 移到 0.272 m"
+    },
+    {
+     "cmd": "BEVMOD 0.002 2 40",
+     "title": "倒角 2 mm / 2 段（40° 以上）"
+    },
+    {
+     "cmd": "D Y 0.1173",
+     "title": "复制出slat_01",
+     "object": "slat_01"
+    },
+    {
+     "cmd": "D Y 0.1174",
+     "title": "复制出slat_02",
+     "object": "slat_02"
+    },
+    {
+     "cmd": "D Y 0.1173",
+     "title": "复制出slat_03",
+     "object": "slat_03"
+    },
+    {
+     "cmd": "D Y 0.1173",
+     "title": "复制出slat_04",
+     "object": "slat_04"
+    },
+    {
+     "cmd": "D Y 0.1174",
+     "title": "复制出slat_05",
+     "object": "slat_05"
+    },
+    {
+     "cmd": "D Y 0.1173",
+     "title": "复制出slat_06",
+     "object": "slat_06"
+    },
+    {
+     "cmd": "D Y 0.1173",
+     "title": "复制出slat_07",
+     "object": "slat_07"
+    },
+    {
+     "cmd": "D Y 0.1174",
+     "title": "复制出slat_08",
+     "object": "slat_08"
+    },
+    {
+     "cmd": "D Y 0.1173",
+     "title": "复制出slat_09",
+     "object": "slat_09"
+    },
+    {
+     "cmd": "D Y 0.1173",
+     "title": "复制出slat_10",
+     "object": "slat_10"
+    },
+    {
+     "cmd": "D Y 0.1174",
+     "title": "复制出slat_11",
+     "object": "slat_11"
+    },
+    {
+     "cmd": "D Y 0.1173",
+     "title": "复制出slat_12",
+     "object": "slat_12"
+    },
+    {
+     "cmd": "D Y 0.1173",
+     "title": "复制出slat_13",
+     "object": "slat_13"
+    },
+    {
+     "cmd": "D Y 0.1174",
+     "title": "复制出slat_14",
+     "object": "slat_14"
+    },
+    {
+     "cmd": "D Y 0.1173",
+     "title": "复制出slat_15",
+     "object": "slat_15"
+    }
+   ],
+   "expect": {
+    "slat_00": {
+     "size": [
+      1.46,
+      0.065,
+      0.02
+     ],
+     "center": [
+      0.0,
+      -0.88,
+      0.272
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "slat_01": {
+     "size": [
+      1.46,
+      0.065,
+      0.02
+     ],
+     "center": [
+      0.0,
+      -0.7627,
+      0.272
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "slat_02": {
+     "size": [
+      1.46,
+      0.065,
+      0.02
+     ],
+     "center": [
+      0.0,
+      -0.6453,
+      0.272
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "slat_03": {
+     "size": [
+      1.46,
+      0.065,
+      0.02
+     ],
+     "center": [
+      0.0,
+      -0.528,
+      0.272
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "slat_04": {
+     "size": [
+      1.46,
+      0.065,
+      0.02
+     ],
+     "center": [
+      0.0,
+      -0.4107,
+      0.272
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "slat_05": {
+     "size": [
+      1.46,
+      0.065,
+      0.02
+     ],
+     "center": [
+      0.0,
+      -0.2933,
+      0.272
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "slat_06": {
+     "size": [
+      1.46,
+      0.065,
+      0.02
+     ],
+     "center": [
+      0.0,
+      -0.176,
+      0.272
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "slat_07": {
+     "size": [
+      1.46,
+      0.065,
+      0.02
+     ],
+     "center": [
+      0.0,
+      -0.0587,
+      0.272
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "slat_08": {
+     "size": [
+      1.46,
+      0.065,
+      0.02
+     ],
+     "center": [
+      0.0,
+      0.0587,
+      0.272
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "slat_09": {
+     "size": [
+      1.46,
+      0.065,
+      0.02
+     ],
+     "center": [
+      0.0,
+      0.176,
+      0.272
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "slat_10": {
+     "size": [
+      1.46,
+      0.065,
+      0.02
+     ],
+     "center": [
+      0.0,
+      0.2933,
+      0.272
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "slat_11": {
+     "size": [
+      1.46,
+      0.065,
+      0.02
+     ],
+     "center": [
+      0.0,
+      0.4107,
+      0.272
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "slat_12": {
+     "size": [
+      1.46,
+      0.065,
+      0.02
+     ],
+     "center": [
+      0.0,
+      0.528,
+      0.272
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "slat_13": {
+     "size": [
+      1.46,
+      0.065,
+      0.02
+     ],
+     "center": [
+      0.0,
+      0.6453,
+      0.272
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "slat_14": {
+     "size": [
+      1.46,
+      0.065,
+      0.02
+     ],
+     "center": [
+      0.0,
+      0.7627,
+      0.272
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "slat_15": {
+     "size": [
+      1.46,
+      0.065,
+      0.02
+     ],
+     "center": [
+      0.0,
+      0.88,
+      0.272
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "headboard（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "headboard 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加headboard",
+     "object": "headboard"
+    },
+    {
+     "cmd": "S X 0.8",
+     "title": "headboard 沿 X 缩到 1.6 m"
+    },
+    {
+     "cmd": "S Y 0.025",
+     "title": "headboard 沿 Y 缩到 0.05 m"
+    },
+    {
+     "cmd": "S Z 0.475",
+     "title": "headboard 沿 Z 缩到 0.95 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用headboard的缩放"
+    },
+    {
+     "cmd": "G Y 1.075",
+     "title": "headboard 沿 Y 移到 1.075 m"
+    },
+    {
+     "cmd": "G Z 0.475",
+     "title": "headboard 沿 Z 移到 0.475 m"
+    },
+    {
+     "cmd": "BEVMOD 0.006 3 40",
+     "title": "倒角 6 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "headboard": {
+     "size": [
+      1.6,
+      0.05,
+      0.95
+     ],
+     "center": [
+      0.0,
+      1.075,
+      0.475
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "head_still（2 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "head_still 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加head_still_-1",
+     "object": "head_still_-1"
+    },
+    {
+     "cmd": "S X 0.025",
+     "title": "head_still_-1 沿 X 缩到 0.05 m"
+    },
+    {
+     "cmd": "S Y 0.035",
+     "title": "head_still_-1 沿 Y 缩到 0.07 m"
+    },
+    {
+     "cmd": "S Z 0.475",
+     "title": "head_still_-1 沿 Z 缩到 0.95 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用head_still_-1的缩放"
+    },
+    {
+     "cmd": "G X -0.775",
+     "title": "head_still_-1 沿 X 移到 -0.775 m"
+    },
+    {
+     "cmd": "G Y 1.105",
+     "title": "head_still_-1 沿 Y 移到 1.105 m"
+    },
+    {
+     "cmd": "G Z 0.475",
+     "title": "head_still_-1 沿 Z 移到 0.475 m"
+    },
+    {
+     "cmd": "BEVMOD 0.004 2 40",
+     "title": "倒角 4 mm / 2 段（40° 以上）"
+    },
+    {
+     "cmd": "D X 1.55",
+     "title": "复制出head_still_1",
+     "object": "head_still_1"
+    }
+   ],
+   "expect": {
+    "head_still_-1": {
+     "size": [
+      0.05,
+      0.07,
+      0.95
+     ],
+     "center": [
+      -0.775,
+      1.105,
+      0.475
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    },
+    "head_still_1": {
+     "size": [
+      0.05,
+      0.07,
+      0.95
+     ],
+     "center": [
+      0.775,
+      1.105,
+      0.475
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  },
+  {
+   "title": "head_cap（1 件块面）",
+   "prep": "空场景，物体模式。",
+   "result": "head_cap 的块面尺寸与位置就位。",
+   "steps": [
+    {
+     "cmd": "ADD",
+     "title": "添加head_cap",
+     "object": "head_cap"
+    },
+    {
+     "cmd": "S X 0.81",
+     "title": "head_cap 沿 X 缩到 1.62 m"
+    },
+    {
+     "cmd": "S Y 0.05",
+     "title": "head_cap 沿 Y 缩到 0.1 m"
+    },
+    {
+     "cmd": "S Z 0.02",
+     "title": "head_cap 沿 Z 缩到 0.04 m"
+    },
+    {
+     "cmd": "APPLY",
+     "title": "应用head_cap的缩放"
+    },
+    {
+     "cmd": "G Y 1.095",
+     "title": "head_cap 沿 Y 移到 1.095 m"
+    },
+    {
+     "cmd": "G Z 0.95",
+     "title": "head_cap 沿 Z 移到 0.95 m"
+    },
+    {
+     "cmd": "BEVMOD 0.006 3 40",
+     "title": "倒角 6 mm / 3 段（40° 以上）"
+    }
+   ],
+   "expect": {
+    "head_cap": {
+     "size": [
+      1.62,
+      0.1,
+      0.04
+     ],
+     "center": [
+      0.0,
+      1.095,
+      0.95
+     ],
+     "tol": 0.001,
+     "topology": {
+      "components": 1,
+      "boundaries": 0,
+      "euler": 2,
+      "nonmanifold_edges": 0
+     }
+    }
+   }
+  }
+ ],
+ "source": {
+  "script": "workbench/bedroom/bed_build.py",
+  "skipped": [
+   "Floor"
+  ],
+  "dedupe": true,
+  "finish": {
+   "bevel": null,
+   "sub": 0
+  },
+  "taught_parts": 7,
+  "duplicated_parts": 21,
+  "generated_by": "tools/script_to_course_draft.py"
+ }
+}

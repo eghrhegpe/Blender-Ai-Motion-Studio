@@ -46,7 +46,10 @@ _box, _plane = C.box, C.plane
 def box(name, size, loc, *a, **k):
     blocks.append({"kind": "box", "name": name,
                    "size": [round(float(v), 4) for v in size],
-                   "loc": [round(float(v), 4) for v in loc]})
+                   "loc": [round(float(v), 4) for v in loc],
+                   "finish": {"bevel": round(float(k.get("bevel", 0.0)), 5),
+                              "segments": int(k.get("segments", 2)),
+                              "subsurf": int(k.get("subsurf", 0))}})
     return _box(name, size, loc, *a, **k)
 
 

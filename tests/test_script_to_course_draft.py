@@ -130,6 +130,25 @@ class DraftShapeTest(unittest.TestCase):
         self.assertIn("--module", cmd)
         self.assertTrue(str(out).endswith("bed_build.json"))
 
+    def test_finish_steps_come_from_the_recording(self):
+        blocking = {"script": "x.py", "parts": [
+            {"kind": "box", "name": "a_-1", "size": [0.05, 1.9, 0.17], "loc": [0.0, 0.0, 0.085],
+             "finish": {"bevel": 0.003, "segments": 2, "subsurf": 0}},
+            {"kind": "box", "name": "a_1", "size": [0.05, 1.9, 0.17], "loc": [0.7, 0.0, 0.085],
+             "finish": {"bevel": 0.006, "segments": 3, "subsurf": 1}},
+        ]}
+        course, _ = draft.draft(blocking)
+        cmds = [st["cmd"] for c in course["chapters"] for st in c["steps"]]
+        self.assertIn("BEVMOD 0.003 2 40", cmds)          # taught part keeps its own bevel
+        self.assertNotIn("SUB", cmds)                      # its subsurf level is 0 -> no step
+        self.assertEqual(sum(1 for c in cmds if c.startswith("BEVMOD")), 1)   # copy inherits
+
+    def test_global_art_override_still_works(self):
+        course, _ = draft.draft(self.blocking, bevel=(0.004, 3, 40), sub=1)
+        cmds = [st["cmd"] for c in course["chapters"] for st in c["steps"]]
+        self.assertIn("BEVMOD 0.004 3 40", cmds)
+        self.assertIn("SUB 1", cmds)
+
     def test_round_trip_is_json(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "c.json"
