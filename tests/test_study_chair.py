@@ -23,8 +23,8 @@ class StudyChairCourseTest(unittest.TestCase):
         cls.cmds = [s["cmd"] for s in cls.steps]
 
     def test_structure_and_language(self):
-        self.assertEqual(len(self.chapters), 13)
-        self.assertEqual(len(self.steps), 74)
+        self.assertEqual(len(self.chapters), 14)
+        self.assertEqual(len(self.steps), 82)
         for cmd in ("ADD", "MIRROR X", "D Y -0.42", "D Z 0.36", "BEVEL 0.008 3", "ROUND 0.012 3"):
             self.assertIn(cmd, self.cmds)
         self.assertTrue(any(s.get("linked") for s in self.steps))
@@ -34,7 +34,7 @@ class StudyChairCourseTest(unittest.TestCase):
         self.assertAlmostEqual(seat["size"][0], 0.46, places=3)
         self.assertAlmostEqual(seat["size"][1], 0.44, places=3)
         self.assertAlmostEqual(seat["center"][2], 0.42, places=3)
-        cushion = self.chapters[12]["expect"]["座垫"]
+        cushion = self.chapters[13]["expect"]["座垫"]
         self.assertAlmostEqual(cushion["size"][0], 0.42, places=3)
         self.assertAlmostEqual(cushion["center"][2], 0.46, places=3)   # 坐在 0.44 的座面上
         self.assertEqual(cushion["modifiers"], ["BEVEL"])
@@ -43,11 +43,11 @@ class StudyChairCourseTest(unittest.TestCase):
         legs = self.chapters[2]["expect"]["椅腿后排"]
         self.assertAlmostEqual(legs["size"][2], 0.40, places=3)
         self.assertAlmostEqual(legs["center"][2] - legs["size"][2] / 2, 0.0, places=6)
-        side = self.chapters[10]["expect"]["侧横撑"]
+        side = self.chapters[11]["expect"]["侧横撑"]
         self.assertAlmostEqual(side["size"][1], 0.38, places=3)        # 连前后腿
         self.assertAlmostEqual(side["center"][2], 0.14, places=3)
         self.assertEqual(side["modifiers"], ["MIRROR"])
-        rear = self.chapters[11]["expect"]["后横撑"]
+        rear = self.chapters[12]["expect"]["后横撑"]
         self.assertAlmostEqual(rear["size"][0], 0.38, places=3)
         self.assertAlmostEqual(rear["center"][2], 0.14, places=3)
 
@@ -60,14 +60,17 @@ class StudyChairCourseTest(unittest.TestCase):
         self.assertAlmostEqual(pair["size"][0], 0.30, places=3)        # ±0.13 + 0.04
         self.assertEqual(pair["modifiers"], ["MIRROR"])
         self.assertEqual(pair["topology"]["components"], 2)
+        lumbar = self.chapters[10]["expect"]["靠背腰椎横档"]
+        self.assertAlmostEqual(lumbar["size"][0], 0.29, places=3)      # 两端埋进外侧竖档 5 mm
+        self.assertAlmostEqual(lumbar["center"][2], 0.69, places=3)    # 座面上 0.15–0.25 的腰椎区
         middle = self.chapters[9]["expect"]["中央竖档"]
         self.assertAlmostEqual(middle["size"][0], 0.04, places=3)
         self.assertAlmostEqual(middle["center"][2], 0.65, places=3)    # 0.50–0.80 卡在两档之间
 
     def test_assembly_relations_are_declared(self):
         self.assertEqual(len(self.chapters[5].get("relations", [])), 2)    # 坐面 ↔ 前后腿
-        final = self.chapters[12].get("relations", [])
-        self.assertEqual(len(final), 7)                                   # 座垫/横档/竖档/腿撑
+        final = self.chapters[13].get("relations", [])
+        self.assertEqual(len(final), 9)                                   # 座垫/三档横档/竖档/腿撑
         for rel in self.chapters[5].get("relations", []) + final:
             self.assertEqual(rel["type"], "contact")
             self.assertLessEqual(rel["tol"], 0.002)

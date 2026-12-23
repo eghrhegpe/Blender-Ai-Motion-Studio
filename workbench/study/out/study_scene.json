@@ -76,7 +76,7 @@
   "desk_underside_m": 0.72,
   "knee_clearance_m": 0.24,
   "knee_depth_m": 0.45,
-  "backrest_to_desk_edge_m": 0.03,
+  "backrest_to_desk_edge_m": 0.44,
   "chair_desk_clashes": [],
   "open_drawer_protrusion_m": 0.275,
   "drawer_height_m": [
@@ -96,6 +96,177 @@
     "lamp_on_desk": true,
     "clip_under_desk": true,
     "shelf_clears_desk": true,
-    "furniture_near_wall": true
+    "furniture_near_wall": true,
+    "chair_faces_desk": true,
+    "with_cushion:1.60:all": false,
+    "with_cushion:1.70:all": false,
+    "with_cushion:1.82:all": false,
+    "cushion_removed:1.60:all": false,
+    "cushion_removed:1.70:all": false,
+    "cushion_removed:1.82:all": false
+  },
+  "backrest_center_y_m": -0.365,
+  "seat_center_y_m": -0.16,
+  "ergonomics": {
+    "with_cushion": {
+      "1.60": {
+        "stature_m": 1.6,
+        "seat_top_m": 0.48,
+        "thigh_tilt_deg": 20.1,
+        "feet_to_floor_m": 0.085,
+        "thigh_clearance_m": 0.104,
+        "knee_clearance_under_desk_m": 0.255,
+        "seat_vs_buttock_popliteal_m": -0.002,
+        "elbow_above_seat_m": 0.231,
+        "desk_minus_elbow_m": 0.049,
+        "eye_height_sitting_m": 1.181,
+        "lumbar_zone_m": [
+          0.63,
+          0.73
+        ],
+        "lumbar_rail_hits": 1,
+        "verdict": {
+          "thigh_within_10deg": false,
+          "feet_reach_floor": false,
+          "thigh_clearance_ge_002": true,
+          "knee_clears_desk": true,
+          "seat_shorter_than_thigh": false,
+          "elbow_matches_desk": true,
+          "lumbar_supported": true
+        }
+      },
+      "1.70": {
+        "stature_m": 1.7,
+        "seat_top_m": 0.48,
+        "thigh_tilt_deg": 14.9,
+        "feet_to_floor_m": 0.06,
+        "thigh_clearance_m": 0.095,
+        "knee_clearance_under_desk_m": 0.23,
+        "seat_vs_buttock_popliteal_m": -0.03,
+        "elbow_above_seat_m": 0.245,
+        "desk_minus_elbow_m": 0.035,
+        "eye_height_sitting_m": 1.225,
+        "lumbar_zone_m": [
+          0.63,
+          0.73
+        ],
+        "lumbar_rail_hits": 1,
+        "verdict": {
+          "thigh_within_10deg": false,
+          "feet_reach_floor": false,
+          "thigh_clearance_ge_002": true,
+          "knee_clears_desk": true,
+          "seat_shorter_than_thigh": true,
+          "elbow_matches_desk": true,
+          "lumbar_supported": true
+        }
+      },
+      "1.82": {
+        "stature_m": 1.82,
+        "seat_top_m": 0.48,
+        "thigh_tilt_deg": 9.6,
+        "feet_to_floor_m": 0.03,
+        "thigh_clearance_m": 0.085,
+        "knee_clearance_under_desk_m": 0.2,
+        "seat_vs_buttock_popliteal_m": -0.063,
+        "elbow_above_seat_m": 0.262,
+        "desk_minus_elbow_m": 0.018,
+        "eye_height_sitting_m": 1.278,
+        "lumbar_zone_m": [
+          0.63,
+          0.73
+        ],
+        "lumbar_rail_hits": 1,
+        "verdict": {
+          "thigh_within_10deg": true,
+          "feet_reach_floor": false,
+          "thigh_clearance_ge_002": true,
+          "knee_clears_desk": true,
+          "seat_shorter_than_thigh": true,
+          "elbow_matches_desk": true,
+          "lumbar_supported": true
+        }
+      }
+    },
+    "cushion_removed": {
+      "1.60": {
+        "stature_m": 1.6,
+        "seat_top_m": 0.44,
+        "thigh_tilt_deg": 13.5,
+        "feet_to_floor_m": 0.045,
+        "thigh_clearance_m": 0.144,
+        "knee_clearance_under_desk_m": 0.255,
+        "seat_vs_buttock_popliteal_m": -0.002,
+        "elbow_above_seat_m": 0.231,
+        "desk_minus_elbow_m": 0.089,
+        "eye_height_sitting_m": 1.141,
+        "lumbar_zone_m": [
+          0.59,
+          0.69
+        ],
+        "lumbar_rail_hits": 1,
+        "verdict": {
+          "thigh_within_10deg": false,
+          "feet_reach_floor": false,
+          "thigh_clearance_ge_002": true,
+          "knee_clears_desk": true,
+          "seat_shorter_than_thigh": false,
+          "elbow_matches_desk": false,
+          "lumbar_supported": true
+        }
+      },
+      "1.70": {
+        "stature_m": 1.7,
+        "seat_top_m": 0.44,
+        "thigh_tilt_deg": 8.8,
+        "feet_to_floor_m": 0.02,
+        "thigh_clearance_m": 0.135,
+        "knee_clearance_under_desk_m": 0.23,
+        "seat_vs_buttock_popliteal_m": -0.03,
+        "elbow_above_seat_m": 0.245,
+        "desk_minus_elbow_m": 0.075,
+        "eye_height_sitting_m": 1.185,
+        "lumbar_zone_m": [
+          0.59,
+          0.69
+        ],
+        "lumbar_rail_hits": 1,
+        "verdict": {
+          "thigh_within_10deg": true,
+          "feet_reach_floor": false,
+          "thigh_clearance_ge_002": true,
+          "knee_clears_desk": true,
+          "seat_shorter_than_thigh": true,
+          "elbow_matches_desk": false,
+          "lumbar_supported": true
+        }
+      },
+      "1.82": {
+        "stature_m": 1.82,
+        "seat_top_m": 0.44,
+        "thigh_tilt_deg": 4.1,
+        "feet_to_floor_m": -0.01,
+        "thigh_clearance_m": 0.125,
+        "knee_clearance_under_desk_m": 0.2,
+        "seat_vs_buttock_popliteal_m": -0.063,
+        "elbow_above_seat_m": 0.262,
+        "desk_minus_elbow_m": 0.058,
+        "eye_height_sitting_m": 1.238,
+        "lumbar_zone_m": [
+          0.59,
+          0.69
+        ],
+        "lumbar_rail_hits": 1,
+        "verdict": {
+          "thigh_within_10deg": true,
+          "feet_reach_floor": true,
+          "thigh_clearance_ge_002": true,
+          "knee_clears_desk": true,
+          "seat_shorter_than_thigh": true,
+          "elbow_matches_desk": true,
+          "lumbar_supported": true
+        }
+      }
+    }
   }
 }
