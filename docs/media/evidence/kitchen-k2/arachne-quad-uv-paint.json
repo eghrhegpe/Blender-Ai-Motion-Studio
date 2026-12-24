@@ -1,0 +1,35 @@
+{
+ "arachne_cli_build_s": 415,
+ "rachne_cli_version": "0.4.0",
+ "autoquad_uv": {
+  "uv_area_sum": -0.0598,
+  "surface_area_m2": 0.097712,
+  "overlap_ratio": -0.61
+ },
+ "smart_uv_rewrap": {
+  "faces": 44906,
+  "smart_uv_ms": 80.8,
+  "uv_area_sum": 0.4943,
+  "surface_area_m2": 0.097712,
+  "flipped_faces": 9,
+  "zero_uv_faces": 45,
+  "uv_raster_overlap_pct": 0.006,
+  "uv_raster_covered_pct": 49.5,
+  "ratio_uv_over_3d": 5.06
+ },
+ "paint": {
+  "project_open": "ok, generatedUV false",
+  "fill_s": [
+   0.006,
+   0.009
+  ],
+  "preview_1024_s": 3.794,
+  "color_sha256": "217f7e635f113e73abaa2d52046156b137609922125f0ca2e2b50adbe94af443",
+  "texture_bytes": 73861
+ },
+ "observations": [
+  "base glaze renders uniform, no visible striping",
+  "checker and UV-gradient renders show mosaic inside faces -> detail textures not reliable",
+  "edge-wear band collapses into specks along the rim and base"
+ ]
+}
