@@ -1,1 +1,38 @@
-{"schema":1,"releases":[]}
+{
+  "schema": 1,
+  "releases": [
+    {
+      "scene": "n19",
+      "format": "landscape",
+      "runId": 51583327696,
+      "sourceCommit": "4114926635995ed6b8661fe84390cb29904d29d7",
+      "workflowId": 466754579,
+      "repository": "eghrhegpe/Blender-Ai-Motion-Studio",
+      "artifactId": 17767134520,
+      "artifactName": "arachne-v8-n19-full-landscape",
+      "artifactDigest": "sha256:5c339bea3dae9f55a39a04b36e2a7999df43b02c03e10f811452454e0e61496b",
+      "artifactBytes": 16134224,
+      "tag": "arachne-full-v8-n19-landscape-4114926635995ed6b8661fe84390cb29904d29d7",
+      "complete": true,
+      "video": {
+        "file": "n19-full-landscape.mp4",
+        "bytes": 12971599,
+        "sha256": "51d52603da563e6d9eb81408a683da0b851b84f013e1c7cf1ee8b5e17956d52c"
+      },
+      "totalSteps": 829,
+      "renderedSteps": 829,
+      "fps": 24,
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 829,
+      "sourceZipSha256": "b0ca2d7323c67c9c214f13fd4bc563493e9a18eaeb019f69e3e03f473ba8d971",
+      "sourceArchiveSha256": "5b82579795a4b289dab7ae426d15628b149bfa9800976cf21f36b2fc0218066c",
+      "manifestSHA256": "237d4873cf4272059268d2c962abe83c9b54badc01e00148f8a62a9b26b38137",
+      "checksumManifestSHA256": "1f3ea2c12342ddf009591b03c2536732973a08071f8a4d0263097fd90ee641d3",
+      "url": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/tag/arachne-full-v8-n19-landscape-4114926635995ed6b8661fe84390cb29904d29d7",
+      "releaseId": 496241591,
+      "registeredAt": "2026-12-24T14:47:55Z",
+      "publicationVerified": true
+    }
+  ]
+}
