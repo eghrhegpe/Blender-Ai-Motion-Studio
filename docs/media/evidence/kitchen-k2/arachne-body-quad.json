@@ -2,7 +2,6 @@
  "arachne_commit": "98fadbc2e0644cb3e0315d434a4040a67e03001e",
  "blender": "5.2.5 LTS",
  "node": "24.24.0",
- "source": "breakfast-teapot.blend rebuilt by teapot_study.py --preview",
  "input_glb_sha256": "f9e47cfd26067c132d84317c9daaa8bc1059a3517884a9fa40cb4756492e1f6b",
  "export": {
   "single_material": true,
@@ -24,33 +23,38 @@
   }
  },
  "quad": {
+  "input_sha256": "f9e47cfd26067c132d84317c9daaa8bc1059a3517884a9fa40cb4756492e1f6b",
   "n0p0": {
    "name": "Teapot body cleaned",
    "primitive": 0,
    "material": "Warm ivory porcelain",
    "triangles": 22296,
-   "loadMs": 45.14,
-   "faces": 22296,
-   "boundaryEdges": 38,
-   "sharpEdges": 0,
-   "seams": 0,
-   "quadMs": 1412.61,
-   "after": [
+   "load_ms": 39.06,
+   "faces_before": 22296,
+   "boundary_before": 38,
+   "quad_ms": 1433.45,
+   "output": [
     {
      "node": 0,
-     "primitive": 0,
      "name": "Teapot body cleaned",
-     "material": "Warm ivory porcelain",
      "triangles": 22296,
-     "faceGroups": "yes"
+     "faces": 22296,
+     "face_kinds": {
+      "3": 22296
+     },
+     "quad_share_pct": 0,
+     "boundary": 38
     },
     {
      "node": 1,
-     "primitive": 0,
      "name": "自动四边面 1",
-     "material": "自动四边面 1 材质",
      "triangles": 89812,
-     "faceGroups": "yes"
+     "faces": 44906,
+     "face_kinds": {
+      "4": 44906
+     },
+     "quad_share_pct": 100,
+     "boundary": 76
     }
    ],
    "history": [
@@ -68,19 +72,25 @@
      "nodeName": "Teapot body cleaned"
     }
    ]
-  }
+  },
+  "input_unchanged": true
+ },
+ "faces_dump": {
+  "faces": 44906,
+  "face_kinds": {
+   "4": 44906
+  },
+  "vertices": 44932,
+  "boundary_edges": 76
  },
  "rebuild": {
-  "faces": 44818,
+  "faces": 44906,
   "face_kinds": {
-   "4": 44818
+   "4": 44906
   },
-  "unrecoverable_groups": 88,
-  "group_size_histogram": {
-   "2": 44906
-  },
-  "vertices": 44841,
-  "boundary_edges": 22,
+  "vertices": 44932,
+  "degenerate_faces": 0,
+  "boundary_edges": 76,
   "nonmanifold_edges": 0,
   "surface_error_mm": {
    "source_to_quad": 1.8636413301464927e-05,
@@ -88,6 +98,7 @@
   },
   "source_celadon_area_pct": 4.46,
   "reattributed_celadon_area_pct": 4.46,
+  "uv_layer": "UVMap",
   "bounds_mm_quad": [
    240.103,
    126.96,
@@ -132,5 +143,6 @@
    126.96,
    115.186
   ]
- }
+ },
+ "note": "rebuild reads the topology Arachne loadPart resolved; a first pass re-derived rings from face groups and dropped 88 of 44,906 groups"
 }

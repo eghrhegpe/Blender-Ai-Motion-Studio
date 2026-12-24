@@ -145,8 +145,8 @@ arachne --json --data-dir /tmp/tea-paint --project ID project save --output /tmp
 - **修复只删这些零面积面**，跑在已求值副本上，源 `.blend` 和源网格都没改：46 个面被删，顶点数 11,169 不变，最小面面积从 0 升到 1.05×10⁻¹² m²，双向最近点表面误差 0。
 - `autoQuad` 还要求节点只有单材质。1,152 个青釉面（占 4.46% 面积）并入同一材质槽后导出；回挂时按最近源三角面恢复，恢复出的青釉面积比 4.46% 与源一致。
 - 22,296 三角 → 44,906 四边面，`evaluateMesh` 1.413 s。输入 GLB 的 SHA-256 前后一致（`f9e47cfd…`）。
-- 普通 glTF 导入只拿得回 89,744 个三角。按 `arachneFaceGroups` 逐组重建多边形环后：44,818 个面 **100% 四边**，88 组（0.2%）环不闭合被跳过；非流形边 0，边界边 22；表面误差 源→四边 1.86×10⁻⁵ mm、四边→源 0.0146 mm。
-- **仍未做**：88 组跳过是真实缺口，不能宣称无损；GLB 最终交付接口（要工作台进程）、UV 贴图往返、动画/VRM 都没碰。
+- 普通 glTF 导入只拿得回 89,744 个三角，四边语义读不回。**不要自己在 Python 里按 face groups 重推环**——第一版这么做，44,906 组里丢了 88 组（顶点量化规则与 Arachne 的 `editVertexIds` 不一致，边界边数判错，环断）。改用 Arachne 自己的 `loadPart` 导出它解析好的面拓扑（`arachne_body_faces.mjs`），Blender 按这份索引建面：**44,906 个面，100% 四边**，退化面 0，非流形边 0，边界边 76；表面误差 源→四边 1.86×10⁻⁵ mm、四边→源 0.0146 mm。
+- **仍未做**：边界 76 条来自 UV 副本自身的 38 条接缝，不是新洞，但没做缝合；GLB 最终交付接口（要工作台进程）、贴图往返、动画/VRM 都没碰。
 
 ```bash
 # 前置：/tmp/teapot-new/breakfast-teapot.blend（teapot_study.py --preview）
@@ -156,11 +156,12 @@ arachne --json --data-dir /tmp/tea-paint --project ID project save --output /tmp
 #   npm --prefix workbench/console ci --ignore-scripts
 blender -b /tmp/teapot-new/breakfast-teapot.blend -t 4 -P workbench/kitchen-assembly/arachne_body_export.py -- /tmp/tea-single --single
 node workbench/kitchen-assembly/arachne_body_quad.mjs /path/to/arachne /tmp/tea-single
-blender -b /tmp/teapot-new/breakfast-teapot.blend -t 4 -P workbench/kitchen-assembly/arachne_body_quad_rebuild.py -- /tmp/tea-single/n0p0-quad.glb /tmp/tea-quad-groups
+node workbench/kitchen-assembly/arachne_body_faces.mjs /path/to/arachne /tmp/tea-single/n0p0-quad.glb 1 /tmp/tea-single/quad-faces.json
+blender -b /tmp/teapot-new/breakfast-teapot.blend -t 4 -P workbench/kitchen-assembly/arachne_body_quad_rebuild.py -- /tmp/tea-single/quad-faces.json /tmp/tea-quad-groups
 # 普通 glTF 导入路径（只拿得回三角，用于对照）：
 blender -b /tmp/teapot-new/breakfast-teapot.blend -t 4 -P workbench/kitchen-assembly/arachne_body_import_check.py -- /tmp/tea-single/n0p0-quad.glb /tmp/tea-check
 ```
 
-三个脚本都只读源 `.blend`、写 `/tmp`，没有把 Arachne 加进依赖，也没改引擎。`arachne_body_export.py` 的 `--single` 是 Arachne 单材质要求导致的交换副本处理，去掉它就能复现被拒绝的原始状态。
+这些脚本都只读源 `.blend`、写 `/tmp`，没有把 Arachne 加进依赖，也没改引擎。`arachne_body_export.py` 的 `--single` 是 Arachne 单材质要求导致的交换副本处理，去掉它就能复现被拒绝的原始状态。
 
 [实测记录](media/evidence/kitchen-k2/arachne-body-quad.json) 含导出、autoQuad、face-group 重建与普通导入路径四段读数。
