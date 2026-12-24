@@ -150,9 +150,17 @@ arachne --json --data-dir /tmp/tea-paint --project ID project save --output /tmp
 
 ```bash
 # 前置：/tmp/teapot-new/breakfast-teapot.blend（teapot_study.py --preview）
+# Arachne 侧（本轮用 Blender 5.2.5 + Node 24.24.0 实测，顶点数与原记录一致）：
+#   git clone https://github.com/AvroraCL/arachne && cd arachne
+#   git checkout 98fadbc2e0644cb3e0315d434a4040a67e03001e
+#   npm --prefix workbench/console ci --ignore-scripts
 blender -b /tmp/teapot-new/breakfast-teapot.blend -t 4 -P workbench/kitchen-assembly/arachne_body_export.py -- /tmp/tea-single --single
-node /tmp/tea-exchange/quad-body.mjs /tmp/tea-single     # loadPart -> autoQuad
+node workbench/kitchen-assembly/arachne_body_quad.mjs /path/to/arachne /tmp/tea-single
 blender -b /tmp/teapot-new/breakfast-teapot.blend -t 4 -P workbench/kitchen-assembly/arachne_body_quad_rebuild.py -- /tmp/tea-single/n0p0-quad.glb /tmp/tea-quad-groups
+# 普通 glTF 导入路径（只拿得回三角，用于对照）：
+blender -b /tmp/teapot-new/breakfast-teapot.blend -t 4 -P workbench/kitchen-assembly/arachne_body_import_check.py -- /tmp/tea-single/n0p0-quad.glb /tmp/tea-check
 ```
+
+三个脚本都只读源 `.blend`、写 `/tmp`，没有把 Arachne 加进依赖，也没改引擎。`arachne_body_export.py` 的 `--single` 是 Arachne 单材质要求导致的交换副本处理，去掉它就能复现被拒绝的原始状态。
 
 [实测记录](media/evidence/kitchen-k2/arachne-body-quad.json) 含导出、autoQuad、face-group 重建与普通导入路径四段读数。
