@@ -33,3 +33,8 @@ workbench/body-gt/__pycache__/
 
 # probe by-product: a workbench script that writes a relative out/ when run from the root
 /out/
+
+# Arachne showcase assets explicitly pinned by its media catalog
+!docs/media/arachne/*/landscape.mp4
+!docs/media/arachne/*/portrait.mp4
+!docs/media/arachne/*/poster.png

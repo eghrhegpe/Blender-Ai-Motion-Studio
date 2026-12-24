@@ -104,6 +104,7 @@ import play_mirror  # noqa: E402  (lives beside this script; verifies Release vi
 import course_artifacts  # noqa: E402  (Pages-consumed course artifacts, independent from Releases)
 import split_viewer  # noqa: E402  (historical course source lookup for split viewer data)
 import site_course_actions  # noqa: E402
+import site_arachne  # noqa: E402
 import viewer_split  # noqa: E402  (latest player shell over versioned published lesson data)
 import viewer_shell  # noqa: E402  (lesson data serialization for the progressive base payload)
 import lesson_chunks  # noqa: E402  (R7-A progressive geometry chunk plan + reconstruction check)
@@ -226,11 +227,14 @@ class Plan:
         self.split_viewer = bool((self.practice_conf or {}).get("split_viewer"))
         self.presentation_conf = manifest.get("presentation")
         self.dev_conf = manifest.get("dev")
+        self.gallery_conf = manifest.get("gallery")
+        self.gallery_works = site_arachne.read_gallery(self.root, self.gallery_conf)
         self.paths_out = None  # learning paths are embedded in the course library, not a standalone page
         self.projects_out = "projects/index.html" if self.projects_conf else None
         self.practice_out = "practice/index.html" if self.practice_conf else None
         self.presentation_out = "presentation/index.html" if self.presentation_conf else None
         self.dev_out = "dev/index.html" if self.dev_conf else None
+        self.gallery_out = "arachne/index.html" if self.gallery_conf else None
 
         courses_conf = manifest.get("courses") or {}
         self.course_slug = normalize(courses_conf.get("slug") or "courses")
@@ -248,7 +252,7 @@ class Plan:
         self.course_ids.sort()
         known_outputs = (set(self.doc_pages.values()) | set(self.course_out.values()) | {self.course_index_out}
                          | {out for out in (self.home_out, self.paths_out, self.projects_out, self.practice_out,
-                                            self.presentation_out, self.dev_out) if out})
+                                            self.presentation_out, self.dev_out, self.gallery_out) if out})
         for from_out, to_out in self.redirects.items():
             if from_out in known_outputs:
                 raise ValueError(f"site.json: redirect source collides with a page: {from_out}")
@@ -282,6 +286,8 @@ class Plan:
             self.page_titles["presentation"] = self.presentation_conf.get("title") or "界面预览"
         if self.dev_conf:
             self.page_titles["dev"] = self.dev_conf.get("title") or "开发者文档"
+        if self.gallery_conf:
+            self.page_titles["gallery"] = self.gallery_conf.get("title") or "Arachne 作品"
 
     def excluded(self, repo_path):
         for pat in self.exclude:
@@ -369,7 +375,7 @@ class Plan:
             return self.home_out, self.page_titles["index"]
         if item == self.course_slug or item == f"{self.course_slug}.index" or item == "courses":
             return self.course_index_out, self.page_titles["courses"]
-        for key in ("paths", "projects", "practice", "presentation", "dev"):
+        for key in ("paths", "projects", "practice", "presentation", "dev", "gallery"):
             if item == key:
                 out = getattr(self, f"{key}_out")
                 if not out:
@@ -1049,13 +1055,13 @@ def load_manifest(root):
         raise ValueError("site.json: repository must look like owner/name")
     if "home" in data:
         _validate_home(data["home"])
-    for key in ("paths", "projects", "practice", "presentation", "dev"):
+    for key in ("paths", "projects", "practice", "presentation", "dev", "gallery"):
         if key not in data:
             continue
         section = data[key]
         if not isinstance(section, dict):
             raise ValueError(f"site.json: {key} must be an object")
-        if key in ("paths", "projects"):
+        if key in ("paths", "projects", "gallery"):
             source = section.get("source")
             if not _is_text(source):
                 raise ValueError(f"site.json: {key}.source must be a non-empty string")
@@ -1355,6 +1361,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
         pages[plan.presentation_out] = render_presentation_preview(plan)
         files[posixpath.join(posixpath.dirname(plan.presentation_out), PRESENTATION_CSS_FILE)] = (
             presentation_css(plan).encode("utf-8"))
+    if plan.gallery_out:
+        pages[plan.gallery_out] = site_arachne.render_gallery(plan)
     if plan.dev_out:
         pages[plan.dev_out] = render_dev_index(plan)
     for from_out, to_out in sorted(plan.redirects.items()):
@@ -1384,6 +1392,11 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
     inputs = {"site.json": sha256((root / "site.json").read_bytes()).hexdigest()}
     for source, _, _ in plan.docs:
         inputs[source] = sha256((root / source).read_bytes()).hexdigest()
+    if plan.gallery_out:
+        inputs[site_arachne.CATALOG] = sha256((root / site_arachne.CATALOG).read_bytes()).hexdigest()
+        for path in plan.assets:
+            if path.startswith(site_arachne.ASSET_ROOT + "/"):
+                inputs[path] = sha256(files[path]).hexdigest()
     for path in plan.project_fragments:
         inputs[path] = sha256((root / path).read_bytes()).hexdigest()
     for source in (plan.paths_conf.get("source") if plan.paths_conf else None,

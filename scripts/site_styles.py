@@ -574,6 +574,21 @@ def _learn_lab_css():
 @media (max-width:640px){
   .basic-lab-frame{height:570px}
 }
+
+/* Arachne portfolio, deliberately separate from Blender course cards. */
+.arachne-intro{max-width:49rem;margin-bottom:2rem}
+.arachne-intro .lede{font-size:1.15rem;color:var(--soft)}
+.arachne-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1.2rem;align-items:start}
+.arachne-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:.8rem;background:var(--surface)}
+.arachne-card>img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;display:block;background:var(--panel)}
+.arachne-copy{padding:1rem}
+.arachne-copy h2{border:0;margin:.35rem 0 .6rem;font-size:1.25rem}
+.arachne-meta{font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.arachne-evidence{font-size:.85rem;color:var(--soft);line-height:1.6}
+.arachne-downloads{border-top:1px solid var(--line);padding:.65rem 0;margin-top:.75rem}
+.arachne-downloads summary{cursor:pointer;font-size:.9rem;color:var(--link)}
+.arachne-downloads .cta-row{margin-top:.6rem;gap:.5rem}
+@media(max-width:640px){.arachne-gallery{grid-template-columns:1fr}.arachne-copy{padding:.9rem}}
 """
 
 

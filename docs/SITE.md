@@ -163,3 +163,9 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 - **本地只做预览与校验**：使用上面 `--no-releases --release-assets release-assets --out build/site-preview` 与 Pages 同参；`_site/` 是默认可丢弃临时输出，不作为交付物。
 - **本地目录分工**：`build/` 是构建/测试中间产物，完整保留；`releases/` 是本地历史归档（不可由源码自动重建的资产不能按临时目录清理），人工保留、不自动删除；`scripts/course_library.py` 是本地归档浏览工具，其输出 `releases/index.html` 不属于公开门户。
 - 生成 HTML 与 `releases/` 不入 Git；内容继承仓库的[许可范围](LICENSE-SCOPE.md)。
+
+## Arachne 作品专区
+
+独立的 [Arachne 作品专区](https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/arachne/index.html) 由 site.json 的 gallery 声明和 docs/media/arachne/catalog.json 派生。目录仅有完整原生场景，不新增 Blender 课程、不写入课程产物或 release 清单。媒体与归档按固定角色、大小和 SHA-256 校验，缺失或改变会停止建站；原有 Pages 资产预算继续适用。
+
+播放器沿用现有作品交付中的窄窗章节页，支持横竖屏、视频进度、真实阶段参数和下载离线课件。视频不是 GUI 录屏，原生 CLI 批次和 GUI 实证的范围在每个作品卡明确说明。脚本只在这三份独立播放器中运行，图库页面本身仍为无脚本静态页。发布物和源码许可请见 LICENSE-SCOPE.md；Arachne 上游链接保留在作品区。

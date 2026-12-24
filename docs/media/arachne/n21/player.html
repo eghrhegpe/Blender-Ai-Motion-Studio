@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="玻璃穹顶植物温室 的 Arachne 真实阶段视频与参数跟练，含横竖屏切换和 14 章。">
+<link rel="canonical" href="https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/docs/media/arachne/n21/player.html">
+<title>玻璃穹顶植物温室 · 原生CLI窄窗跟练</title>
+<link rel="stylesheet" href="player.css">
+<main>
+<h1 class="player-title">玻璃穹顶植物温室 · 阶段跟练</h1>
+<div class="stage"><video id="video" playsinline preload="metadata" src="portrait.mp4" aria-label="真实 Arachne 阶段检查点"></video></div>
+<details class="details" id="detailPanel">
+<summary id="detailTitle">当前阶段参数</summary>
+<div class="detailBody" id="detailBody">
+<div class="detailFont"><span>参数字号</span><select id="fontSize" aria-label="参数字号"><option value="16">标准</option><option value="20">大</option><option value="24">特大</option></select></div>
+<div id="semanticContent"></div>
+</div>
+</details>
+<nav aria-label="教程播放控制">
+<span id="stageName" hidden></span>
+<div class="row"><input id="seek" type="range" min="0" max="41" step=".0416667" value="0" aria-label="播放进度"><span id="phase" aria-live="polite"></span><span id="clock">00:00 / 00:41</span></div>
+<div class="row">
+<button id="prev" title="上一阶段" aria-label="上一阶段">⏮</button><button id="play" aria-label="播放或暂停">播放</button><button id="next" title="下一阶段" aria-label="下一阶段">⏭</button><button id="replay" aria-label="重播当前阶段">重播</button>
+<span class="spacer"></span><select id="rate" aria-label="播放速度"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+</div>
+<div class="row"><button id="practice" aria-pressed="false">逐步跟练</button><button id="quick" aria-pressed="true">快速观看</button><span class="spacer"></span><button id="p" aria-pressed="true">竖屏</button><button id="l" aria-pressed="false">横屏</button></div>
+<div style="padding:3px 0;width:100%;font-size:12px"><a href="tutorial.zip" download style="color:#9bf1dd">下载完整离线跟练包</a>　<a href="../../../../arachne/index.html" style="color:#9bf1dd">返回作品专区</a>　<span>阶段导览；GUI候选未核验</span></div><div id="statusMsg" role="status" aria-live="polite"></div>
+</nav>
+</main>
+<!-- Script wrapper of the actual native plan's lesson-steps.json. Local file://
+     viewers may disallow fetching JSON; script loading is supported offline. -->
+<script src="lesson-steps.js"></script>
+<script src="player.js"></script>
+</html>

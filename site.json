@@ -24,6 +24,10 @@
       {
         "label": "直接在线跟练",
         "target": "practice"
+      },
+      {
+        "label": "Arachne 场景作品",
+        "target": "gallery"
       }
     ],
     "featured": [
@@ -96,7 +100,8 @@
         "index",
         "courses",
         "learn",
-        "projects"
+        "projects",
+        "gallery"
       ]
     },
     {
@@ -215,5 +220,9 @@
     "docs/INDEX": "dev/index",
     "paths/index": "courses/index"
   },
-  "exclude": []
+  "exclude": [],
+  "gallery": {
+    "title": "Arachne 作品",
+    "source": "docs/media/arachne/catalog.json"
+  }
 }

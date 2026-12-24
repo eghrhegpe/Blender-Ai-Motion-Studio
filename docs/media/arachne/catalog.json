@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "works": [
+    {
+      "id": "n19",
+      "title": "雨夜书店",
+      "subtitle": "室内阅读空间",
+      "description": "深绿沙发、胡桃木书柜与冷色雨夜窗景。由建筑、陈设和阅读区逐步形成空间。",
+      "chapters": 13,
+      "parts": 829,
+      "duration": 38.5,
+      "geometry": "原生CLI批次及逐件重放已验证；GUI候选未实证。",
+      "files": {
+        "poster.png": {
+          "sha256": "5a30451c18f2d04ff44a3b0c8de9ac56e1df0f86c02aa7316876cd7040204a16",
+          "size": 323926
+        },
+        "landscape.mp4": {
+          "sha256": "107d0afbbc24d801150a4378a62bf1c89309cdb15e0b53ed6803d068f022576f",
+          "size": 726155
+        },
+        "portrait.mp4": {
+          "sha256": "1f26dfacd64ce4acf85550f1c96d1b70057343ef78d21d36b0bef3642c01e898",
+          "size": 522649
+        },
+        "player.html": {
+          "sha256": "3c3b5e95816aa146c9938255fa1de2f53740f0e9c800d3701081d26e8653d98f",
+          "size": 2773
+        },
+        "player.css": {
+          "sha256": "678b80d6e9fe0b4c89e1cb289eb2f92a124aa3bb0bad36dcd1934f28d72e0791",
+          "size": 2920
+        },
+        "player.js": {
+          "sha256": "53584f0acba1ac4e551c43927b3f71c774e4b5f46910b2e7da2a56d4ff5ca3c5",
+          "size": 11369
+        },
+        "lesson-steps.js": {
+          "sha256": "498f4c33283795233e966a1b3e801328cb215a096606394a759f1f3203d63086",
+          "size": 871693
+        },
+        "scene.arcd": {
+          "sha256": "5b82579795a4b289dab7ae426d15628b149bfa9800976cf21f36b2fc0218066c",
+          "size": 1073521
+        },
+        "tutorial.zip": {
+          "sha256": "e460345a77f1f01f84187f77c8e20a11d8d877ce4ba3af6f97bdc3e485d8993d",
+          "size": 2652727
+        },
+        "source.zip": {
+          "sha256": "b0ca2d7323c67c9c214f13fd4bc563493e9a18eaeb019f69e3e03f473ba8d971",
+          "size": 672040
+        }
+      }
+    },
+    {
+      "id": "n20",
+      "title": "午夜钟表工坊",
+      "subtitle": "机械与家具",
+      "description": "黄铜钟表、摆钟、精密工作台和入口织物，突出机械物件与工作流程。",
+      "chapters": 16,
+      "parts": 1195,
+      "duration": 46,
+      "geometry": "原生CLI批次及逐件重放已验证；静态齿轮近似，不是连续传动仿真。GUI候选未实证。",
+      "files": {
+        "poster.png": {
+          "sha256": "9c975b735168808cd76caf1b8a38c590d199002e3b66eed0eb2d3cc55adfea5e",
+          "size": 394628
+        },
+        "landscape.mp4": {
+          "sha256": "86d2a761212e2fbc65977000fca880c197c282ea11ffa81a659050112cb325da",
+          "size": 1040449
+        },
+        "portrait.mp4": {
+          "sha256": "7428ed1a2b11b2a22274ed4eff94d182a5cacb4fdd97450fdc83e867a08b7a6c",
+          "size": 547954
+        },
+        "player.html": {
+          "sha256": "6a057dd510fea9596010bb94f3c33002c89f75be701c7f00204cfdf2a9183b7b",
+          "size": 2789
+        },
+        "player.css": {
+          "sha256": "678b80d6e9fe0b4c89e1cb289eb2f92a124aa3bb0bad36dcd1934f28d72e0791",
+          "size": 2920
+        },
+        "player.js": {
+          "sha256": "53584f0acba1ac4e551c43927b3f71c774e4b5f46910b2e7da2a56d4ff5ca3c5",
+          "size": 11369
+        },
+        "lesson-steps.js": {
+          "sha256": "a61730a07db4541ed066b4a6fa65d51a92cc227a14e40e60c0573e812e892e22",
+          "size": 1189261
+        },
+        "scene.arcd": {
+          "sha256": "ae8c72574be989d63dddfd03c4bda07571971f367c728ea4245df6cf65e6c8dc",
+          "size": 701965
+        },
+        "tutorial.zip": {
+          "sha256": "00be8da118b1ba073b928eaaf848d25cf3fda541f0b2589bc4ce0f5ce55db1df",
+          "size": 3854830
+        },
+        "source.zip": {
+          "sha256": "0f1f83b2dd6b7b0b12ebf84ae2640e28e0b45dcbc2809853eccb35c30734cee3",
+          "size": 812436
+        }
+      }
+    },
+    {
+      "id": "n21",
+      "title": "玻璃穹顶植物温室",
+      "subtitle": "透明材质与建筑结构",
+      "description": "半椭圆拱肋、透射面板、园艺家具和六组风格化植物。",
+      "chapters": 14,
+      "parts": 1504,
+      "duration": 41,
+      "geometry": "原生CLI批次重放已验证，逐件配方未全量复跑。玻璃经单槽glTF材质派生和Arachne原生导入。独立GUI小课单次实跑成功，录制器漏记复制；未证实独立二次跟练。",
+      "files": {
+        "poster.png": {
+          "sha256": "d410bf333a80be39c95e603d2d819bdeb5b5a2a97906f92cd78adcd6a5ee5c31",
+          "size": 286352
+        },
+        "landscape.mp4": {
+          "sha256": "c6ea090e14d3a1f2c3676cbdfe15f48aaad97d493e1c2e93cd45f6d1a4b38f64",
+          "size": 1011992
+        },
+        "portrait.mp4": {
+          "sha256": "a14c232bb212c7dfd510184736c83f27899b121c6592e10822cd36927c488240",
+          "size": 677114
+        },
+        "player.html": {
+          "sha256": "044300d3154c4f9d7a5cbfdcfcf6cb893d64dc256d38741a735fbba70daa7202",
+          "size": 2807
+        },
+        "player.css": {
+          "sha256": "678b80d6e9fe0b4c89e1cb289eb2f92a124aa3bb0bad36dcd1934f28d72e0791",
+          "size": 2920
+        },
+        "player.js": {
+          "sha256": "53584f0acba1ac4e551c43927b3f71c774e4b5f46910b2e7da2a56d4ff5ca3c5",
+          "size": 11369
+        },
+        "lesson-steps.js": {
+          "sha256": "c481798b8d9659e80f06cc8780919542c713520beb13f4319ed76737458b33b1",
+          "size": 1514935
+        },
+        "scene.arcd": {
+          "sha256": "1d401544d5e1e53bf9ce4fd3ceaf6d449258ffa3bf984ffa8dbe73ced8631f69",
+          "size": 548829
+        },
+        "tutorial.zip": {
+          "sha256": "c588e190557127a2c134ae3c32a81ec33f428e0bfa4959fdb348a64cabd3e595",
+          "size": 4330119
+        },
+        "source.zip": {
+          "sha256": "31479aea6641e375e91c95c8057773a57e6567ff62116d6280445adf87a591a3",
+          "size": 1276585
+        },
+        "gui-practice.zip": {
+          "sha256": "d151b68dce868644a2f396d22280efad05a3bf148427b7a13f55527848d620a5",
+          "size": 2383643
+        }
+      }
+    }
+  ]
+}

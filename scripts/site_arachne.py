@@ -1,0 +1,108 @@
+"""Independent portfolio of Arachne work, not a Blender course or release manifest."""
+from hashlib import sha256
+from html import escape
+import json
+import re
+from pathlib import Path
+
+from site_common import register_asset, rel_url, render_shell
+
+CATALOG = "docs/media/arachne/catalog.json"
+ASSET_ROOT = "docs/media/arachne"
+REQUIRED = frozenset(("poster.png", "landscape.mp4", "portrait.mp4", "player.html",
+                      "player.css", "player.js", "lesson-steps.js", "scene.arcd",
+                      "tutorial.zip", "source.zip"))
+OPTIONAL = frozenset(("gui-practice.zip",))
+
+
+def read_gallery(root, conf):
+    """Fail closed on missing, escaping, or altered media. The filenames are fixed roles."""
+    if not conf:
+        return []
+    if conf.get("source") != CATALOG:
+        raise ValueError(f"site.json: gallery.source must be {CATALOG}")
+    root = Path(root).resolve()
+    base = root / ASSET_ROOT
+    if not base.is_dir() or not base.resolve().is_relative_to(root):
+        raise ValueError("gallery: invalid asset root")
+    catalog = root / CATALOG
+    if catalog.is_symlink():
+        raise ValueError("gallery: linked catalog not allowed")
+    doc = json.loads(catalog.read_text(encoding="utf-8"))
+    if not isinstance(doc, dict) or doc.get("schema") != 1 or not isinstance(doc.get("works"), list):
+        raise ValueError("gallery: invalid catalog schema")
+    seen = set()
+    for item in doc["works"]:
+        if not isinstance(item, dict):
+            raise ValueError("gallery: invalid work")
+        wid = item.get("id")
+        if not isinstance(wid, str) or not re.fullmatch(r"n[0-9]{2,3}", wid) or wid in seen:
+            raise ValueError(f"gallery: invalid or duplicate id {wid}")
+        seen.add(wid)
+        for key in ("title", "subtitle", "description", "geometry"):
+            if not isinstance(item.get(key), str) or not item[key].strip():
+                raise ValueError(f"gallery: {wid} missing {key}")
+        if any(type(item.get(k)) is not int or item[k] <= 0 for k in ("chapters", "parts")):
+            raise ValueError(f"gallery: {wid} invalid part/chapter count")
+        if type(item.get("duration")) not in (int, float) or not 0 < item["duration"] < 300:
+            raise ValueError(f"gallery: {wid} invalid duration")
+        roles = item.get("files")
+        if not isinstance(roles, dict) or not REQUIRED <= roles.keys() or roles.keys() - REQUIRED - OPTIONAL:
+            raise ValueError(f"gallery: {wid} missing/unknown asset role")
+        for name, record in roles.items():
+            rel = f"{ASSET_ROOT}/{wid}/{name}"
+            p = root / rel
+            if p.is_symlink() or not p.is_file() or not p.resolve().is_relative_to(base.resolve()):
+                raise ValueError(f"gallery: missing/escaping asset {rel}")
+            content = p.read_bytes()
+            if (not isinstance(record, dict) or type(record.get("size")) is not int
+                    or record["size"] != len(content) or record.get("sha256") != sha256(content).hexdigest()):
+                raise ValueError(f"gallery: asset mismatch {rel}")
+        # Exact archived player is the only scripted gallery page. All media are local.
+        html = (base / wid / "player.html").read_text(encoding="utf-8")
+        if (re.findall(r'<script\s+src="([^"]+)"', html) != ["lesson-steps.js", "player.js"]
+                or html.count("<script") != 2 or 'href="tutorial.zip"' not in html
+                or 'src="portrait.mp4"' not in html or 'href="../../../../arachne/index.html"' not in html
+                or re.search(r'<(?:script|iframe|video|img|source)\b[^>]*\bsrc\s*=\s*["\'](?:https?:|//)', html, re.I)):
+            raise ValueError(f"gallery: invalid offline player {wid}")
+    return doc["works"]
+
+
+def render_gallery(plan):
+    out = plan.gallery_out
+    e = escape
+    cards = []
+    for item in reversed(plan.gallery_works):
+        wid = item["id"]
+
+        def a(name):
+            return e(register_asset(plan, out, f"{ASSET_ROOT}/{wid}/{name}"), quote=True)
+
+        # Register all roles, including files used by the existing narrow player rather than card links.
+        for name in item["files"]:
+            a(name)
+        proof = (f'<a class="btn small" href="{a("gui-practice.zip")}" download>拱肋 GUI 小课</a>'
+                 if "gui-practice.zip" in item["files"] else "")
+        cards.append(f'''<article class="arachne-card">
+  <img src="{a("poster.png")}" alt="{e(item["title"])}原生场景成品" loading="lazy" width="960" height="720">
+  <div class="arachne-copy"><p class="eyebrow">{e(wid.upper())} · {e(item["subtitle"])}</p>
+  <h2>{e(item["title"])}</h2><p>{e(item["description"])}</p>
+  <p class="arachne-meta">{item["chapters"]} 章 · {item["duration"]:g} 秒 · {item["parts"]} 件</p>
+  <div class="cta-row"><a class="btn primary" href="{a("player.html")}">在线播放与章节跟练 →</a></div>
+  <p class="arachne-evidence">{e(item["geometry"])}</p>
+  <details class="arachne-downloads"><summary>工程、成片与离线资料</summary>
+  <div class="cta-row"><a class="btn small" href="{a("scene.arcd")}" download>原生 ARCD</a>
+  <a class="btn small" href="{a("landscape.mp4")}">横屏视频</a>
+  <a class="btn small" href="{a("portrait.mp4")}">竖屏视频</a>
+  <a class="btn small" href="{a("tutorial.zip")}" download>跟练 ZIP</a>
+  <a class="btn small" href="{a("source.zip")}" download>源码与证据</a>{proof}</div></details></div>
+</article>''')
+    title = plan.gallery_conf.get("title", "Arachne 作品")
+    body = f'''<section class="arachne-intro"><p class="eyebrow">ARACHNE · 原生创作实验</p>
+<h1>{e(title)}</h1><p class="lede">从空场景出发，完整创作一个可编辑的三维空间。</p>
+<p class="arachne-meta">{len(cards)} 件完整场景 · 横竖屏 · 原生工程与创作配方</p>
+<p>这些独立 Arachne 作品不计入 Blender 课程数。视频是实际阶段检查点导览，不是连续原生键鼠录屏；章节播放器提供真实参数，完整复现使用对应离线教程。</p></section>
+<div class="arachne-gallery">{"".join(cards)}</div>
+<p class="note">作品和媒体为此项目的创作实验交付，不自动适用源码 MIT 许可。Arachne 原生工具与上游项目见 <a href="https://github.com/AvroraCL/arachne">AvroraCL/arachne</a>。公开归档仅脱敏本地绝对路径，不修改模型、输入参数与原视频数据。</p>'''
+    return render_shell(plan, out, title, body, source=CATALOG,
+                        description="Arachne 完整室内场景、真实阶段成片、跟练与原生工程。")

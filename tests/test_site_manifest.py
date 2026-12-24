@@ -55,6 +55,14 @@ class SiteManifestContractTest(SiteBuildCase):
                     self.assertIn('<script src="lab.js"></script>', html)
                     self.assertNotIn('src="http', html)
                     continue
+                if rel in {f"docs/media/arachne/n{n}/player.html" for n in (19, 20, 21)}:
+                    # Only these already-delivered portable players are scripted; the gallery shell is not.
+                    self.assertEqual(re.findall(r'<script src="([^"]+)">', html),
+                                     ["lesson-steps.js", "player.js"])
+                    self.assertEqual(html.count("<script"), 2)
+                    self.assertNotIn('src="http', html)
+                    self.assertIn('href="tutorial.zip"', html)
+                    continue
                 self.assertNotIn("<script", html, f"{rel} should stay script-free")
                 self.assertNotIn('src="http', html, f"{rel} should not load remote assets")
 
