@@ -49,8 +49,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify publication-only contracts
-        run: python tests/test_arachne_publish_existing.py
+      - name: Install and verify publication media tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
+      - name: Verify publication-only contracts (no skipped tests)
+        shell: bash
+        run: |
+          python - <<'PY'
+          import unittest
+          suite = unittest.defaultTestLoader.discover("tests", pattern="test_arachne_publish*.py")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if not result.wasSuccessful() or not result.testsRun or result.skipped:
+              raise SystemExit("Publication contracts must pass without skips")
+          PY
       - name: Resolve the exact eligible full artifact via GitHub
         id: resolve
         shell: bash
@@ -87,12 +105,12 @@ jobs:
           set -euo pipefail
           WORK="$RUNNER_TEMP/publish-existing"
           [[ "$(git -C source-at-run rev-parse HEAD)" == "$SOURCE_COMMIT" ]] || exit 1
-          if ! command -v ffprobe; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$WORK/source.zip"
           mkdir "$WORK/verified"
           python scripts/arachne_publish_existing.py extract --archive "$WORK/source.zip" --receipt "$WORK/receipt.json" --out "$WORK/verified/bundle"
           python source-at-run/scripts/arachne_full.py --root source-at-run --scene "$SCENE" --out "$WORK/derived"
           python scripts/arachne_publish_existing.py verify --bundle "$WORK/verified/bundle" --derived "$WORK/derived" --receipt "$WORK/receipt.json" --out "$WORK/verified/publication-proof.json"
+          python scripts/arachne_publish_media.py --bundle "$WORK/verified/bundle" --proof "$WORK/verified/publication-proof.json"
           PROOF_SHA=$(sha256sum "$WORK/verified/publication-proof.json" | cut -d' ' -f1)
           echo "proof_sha=$PROOF_SHA" >> "$GITHUB_OUTPUT"
           cat "$WORK/verified/publication-proof.json"

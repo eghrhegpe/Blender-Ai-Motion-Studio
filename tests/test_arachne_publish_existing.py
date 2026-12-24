@@ -60,7 +60,7 @@ class PublishExistingTest(unittest.TestCase):
         derived=self.root/'derived';derived.mkdir();bundle=self.root/'bundle';bundle.mkdir()
         steps=[{'node':i,'name':f'part{i}','params':{},'gui':{'menu':['Add'] if i%2==0 else None,'status':'candidate-not-executed'}} for i in range(total)]
         pub.save(derived/'steps.json',{'steps':steps,'glassAnnex':None});(derived/'model.glb').write_bytes(b'fixture source geometry')
-        p={'scene':self.scene,'parts':total,'allOriginalNodeMappingsVerified':True,'stepsSha256':pub.sha(derived/'steps.json'),'glbSha256':pub.sha(derived/'model.glb'),'catalogInputs':{'source.zip':{'sha256':'c'*64},'scene.arcd':{'sha256':'a'*64}}}
+        p={'scene':self.scene,'parts':total,'allOriginalNodeMappingsVerified':True,'stepsSha256':pub.sha(derived/'steps.json'),'glbSha256':pub.sha(derived/'model.glb'),'catalogInputs':{'source.zip':{'sha256':'c'*64},'scene.arcd':{'sha256':'a'*64},'tutorial.zip':{'sha256':'d'*64}}}
         pub.save(derived/'proof.json',p);shutil.copyfile(derived/'proof.json',bundle/'source-proof.json');shutil.copyfile(derived/'steps.json',bundle/'steps.json')
         frames=[];samples=[]
         for i in range(1,total+1):
@@ -80,6 +80,21 @@ class PublishExistingTest(unittest.TestCase):
         b,d,m,encode,write,v=self.fixture_bundle()
         result=pub.verify_bundle(b,d,self.receipt)
         self.assertEqual(result['totalSteps'],6);self.assertEqual(result['durationSeconds'],6)
+        self.assertEqual(result['sourceTutorialZipSha256'],'d'*64)
+        original_proof=pub.load(d/'proof.json')
+        for bad in (None,{}, {'sha256':'invalid'}, {'sha256':42}):
+            forged=copy.deepcopy(original_proof)
+            if bad is None: forged['catalogInputs'].pop('tutorial.zip')
+            else: forged['catalogInputs']['tutorial.zip']=bad
+            # Even matching proof files must carry the verified tutorial digest.
+            pub.save(d/'proof.json',forged)
+            shutil.copyfile(d/'proof.json',b/'source-proof.json')
+            sums(b)
+            with self.subTest(bad=bad),self.assertRaisesRegex(ValueError,'tutorial archive digest'):
+                pub.verify_bundle(b,d,self.receipt)
+        pub.save(d/'proof.json',original_proof)
+        shutil.copyfile(d/'proof.json',b/'source-proof.json')
+        sums(b)
         for key,value in [('complete',False),('mode','smoke'),('scene','other'),('renderedSteps',5),('frames',m['frames'][1:]),('mergedDecodedSampleParity',False)]:
             write({**m,key:value})
             with self.subTest(key=key),self.assertRaises(ValueError):pub.verify_bundle(b,d,self.receipt)

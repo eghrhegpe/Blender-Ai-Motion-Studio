@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -10,12 +11,29 @@ import zipfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import arachne_full as full
 from arachne_local_stage import stage, pin
+import arachne_preview as preview
 
 
 def archive(path, entries):
     with zipfile.ZipFile(path, "w") as z:
         for name, raw in entries.items():
             z.writestr(name, raw)
+
+
+def plan_fixture(annex=False):
+    steps, chapters = [], [{"index": 0, "title": "empty", "partCount": 0,
+                           "endPartCount": 0, "revision": 0}]
+    for i in (1, 2):
+        steps.append({"node": i - 1, "chapter": i, "chapterTitle": str(i), "name": str(i),
+                      "params": {}, "provenance": {"historicalRevision": i},
+                      "gui": {"status": "candidate-not-executed", "menu": None,
+                              "material": {"status": "not-verified"}}, "status": "derived"})
+        chapters.append({"index": i, "title": str(i), "partCount": 1,
+                         "endPartCount": i, "revision": i})
+    return {"scene": "draft", "title": "fixture", "steps": steps, "chapters": chapters,
+            "glassAnnex": {"chapter": 3, "chapterTitle": "glass", "kind": "material-transform",
+                           "nodeIndices": [1], "derivedMaterial": {"name": "Glass"},
+                           "status": "derived"} if annex else None}
 
 
 class LocalStageTest(unittest.TestCase):
@@ -61,6 +79,40 @@ class LocalStageTest(unittest.TestCase):
                              got["files"])
             self.assertEqual(validate.call_count, 2)
         self.assertTrue(all(p.read_bytes() == raw for p, raw in original.items()))
+
+    def test_stage_plans_reuse_validation_and_match_separate_read_only_plans(self):
+        data = plan_fixture(annex=True)
+        seen = []
+        def fake_derive(root, scene, out):
+            seen.append(out)
+            out.mkdir()
+            (out / "steps.json").write_bytes(full.json_bytes(data))
+            return self.proof
+
+        originals = {p: p.read_bytes() for p in (self.source, self.arcd, self.lesson)}
+        with patch.object(full, "derive", side_effect=fake_derive) as derive, \
+             patch.object(subprocess, "run", side_effect=AssertionError("forbidden renderer/runtime call")) as run:
+            got = stage(self.source, self.arcd, self.lesson, self.out, "draft", plan_chapters=[1, 3])
+            derive.assert_called_once()
+            baseline = [preview.inspect_plan(self.out, "draft", chapter=i) for i in (1, 3)]
+            self.assertEqual([full.json_bytes(x) for x in got["previewPlans"]],
+                             [full.json_bytes(x) for x in baseline])
+            self.assertEqual(derive.call_count, 3)
+            run.assert_not_called()
+        self.assertTrue(all(not path.exists() for path in seen))
+        self.assertFalse((self.out / "verified").exists())
+        self.assertTrue(all(p.read_bytes() == raw for p, raw in originals.items()))
+
+    def test_invalid_stage_plan_cleans_own_output(self):
+        data = plan_fixture()
+        def fake_derive(root, scene, out):
+            out.mkdir()
+            (out / "steps.json").write_bytes(full.json_bytes(data))
+            return self.proof
+        with patch.object(full, "derive", side_effect=fake_derive):
+            with self.assertRaisesRegex(ValueError, "unknown chapter"):
+                stage(self.source, self.arcd, self.lesson, self.out, "draft", plan_chapters=[1, 99])
+        self.assertFalse(self.out.exists())
 
     def test_traversal(self):
         archive(self.lesson, {**self.members, "../escaped.json": b"{}"})

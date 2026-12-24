@@ -27,6 +27,7 @@
       "durationSeconds": 829,
       "sourceZipSha256": "b0ca2d7323c67c9c214f13fd4bc563493e9a18eaeb019f69e3e03f473ba8d971",
       "sourceArchiveSha256": "5b82579795a4b289dab7ae426d15628b149bfa9800976cf21f36b2fc0218066c",
+      "sourceTutorialZipSha256": "e460345a77f1f01f84187f77c8e20a11d8d877ce4ba3af6f97bdc3e485d8993d",
       "manifestSHA256": "237d4873cf4272059268d2c962abe83c9b54badc01e00148f8a62a9b26b38137",
       "checksumManifestSHA256": "1f3ea2c12342ddf009591b03c2536732973a08071f8a4d0263097fd90ee641d3",
       "url": "https://github.com/eghrhegpe/Blender-Ai-Motion-Studio/releases/tag/arachne-full-v8-n19-landscape-4114926635995ed6b8661fe84390cb29904d29d7",

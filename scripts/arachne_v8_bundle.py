@@ -39,7 +39,9 @@ def invoke(argv):
 def source(input_dir):
     data, proof = load(input_dir/'steps.json'), load(input_dir/'proof.json')
     steps = data['steps']
-    require(len(steps) == proof['parts'] > 5 and proof['allOriginalNodeMappingsVerified'], 'invalid native source proof')
+    # A short course can be complete; mode and exact coverage, not part count,
+    # distinguish a full film from the five-state smoke preview.
+    require(len(steps) == proof['parts'] > 0 and proof['allOriginalNodeMappingsVerified'], 'invalid native source proof')
     digests = {'stepsSha256': sha(input_dir/'steps.json'), 'glbSha256': sha(input_dir/'model.glb')}
     require(all(proof[k] == v for k, v in digests.items()), 'source mismatch')
     digests.update(archiveSha256=proof['catalogInputs']['scene.arcd']['sha256'], v8GitBlob='590ad52aaef95db5e66cc5150ce9d190803174a6')

@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from site_common import register_asset, rel_url, render_shell
+import arachne_full_player
 
 CATALOG = "docs/media/arachne/catalog.json"
 ASSET_ROOT = "docs/media/arachne"
@@ -97,6 +98,8 @@ def render_gallery(plan):
                       if entry["mirror"] else '<p class="note">尚未准备网站视频镜像，请直接下载 MP4 使用本地播放器。</p>')
             full_parts.append(f'<details class="arachne-downloads"><summary>完整逐件 · {orientation} · {duration} · {r["totalSteps"]} 步</summary>{player}<p class="note">真实原生几何按部件顺序派生的完整影像；不是真实历史 GUI 录屏。不使用旧短片章轴。</p><div class="cta-row"><a class="btn small" href="{download}">下载完整 MP4</a><a class="btn small" href="{release}">查看发布与证据</a></div></details>')
         full_entry = "".join(full_parts) if full_parts else '<p class="note">完整逐件成片：尚无已核验的当前版本公开发布。</p>'
+        if arachne_full_player.ready_entries(full_rows):
+            full_entry += f'<div class="cta-row"><a class="btn primary" href="{e(rel_url(out, arachne_full_player.player_output(wid)), quote=True)}">完整逐件 · 窄窗跟练 →</a></div>'
         cards.append(f'''<article class="arachne-card">
   <img src="{a("poster.png")}" alt="{e(item["title"])}原生场景成品" loading="lazy" width="960" height="720">
   <div class="arachne-copy"><p class="eyebrow">{e(wid.upper())} · {e(item["subtitle"])}</p>

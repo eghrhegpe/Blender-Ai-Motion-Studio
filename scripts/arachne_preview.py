@@ -5,8 +5,8 @@ Default/--plan checks original source, native registration and archived teaching
 via arachne_full. It creates no persistent files unless --out is explicitly given,
 and never starts Node, Chromium, the Arachne service, or a renderer. Sample indices
 are 1-based inclusive native reveal states, not fabricated individual GUI events.
-Use --chapter to inspect suggested beginning/middle/end ranges; render a range at
-a time so disjoint chapters are never concatenated as a continuous recording.
+Repeat --chapter for independent read-only plans from one validated derivation.
+Render a range at a time so disjoint chapters are never concatenated as a continuous recording.
 """
 from __future__ import annotations
 
@@ -187,13 +187,24 @@ def build_plan(data, proof, *, chapter=None, start=None, end=None, width=960, he
     }
 
 
-def derive_plan(root, scene, temp_output, **selection):
+def derive_plans(root, scene, temp_output, *, chapters, **selection):
+    """One fresh validated derivation, multiple independent plans; no persistent cache."""
+    chapters = tuple(chapters)
+    require(bool(chapters), "at least one chapter selection is required")
+    require(len(chapters) == 1 or (selection.get("start") is None and selection.get("end") is None),
+            "multiple chapter plans cannot be combined with --start/--end")
     catalog = Path(root) / full.BASE / "catalog.json"
     catalog_sha = full.sha(catalog.read_bytes())
     proof = full.derive(root, scene, temp_output)
     require(full.sha(catalog.read_bytes()) == catalog_sha, "original gallery catalog changed during inspection")
     data = json.loads((Path(temp_output) / "steps.json").read_bytes())
-    return build_plan(data, {**proof, "catalogSha256": catalog_sha}, **selection)
+    proof = {**proof, "catalogSha256": catalog_sha}
+    return [build_plan(data, proof, chapter=chapter, **selection) for chapter in chapters]
+
+
+def derive_plan(root, scene, temp_output, **selection):
+    chapter = selection.pop("chapter", None)
+    return derive_plans(root, scene, temp_output, chapters=(chapter,), **selection)[0]
 
 
 def inspect_plan(root, scene, **selection):
@@ -339,7 +350,7 @@ def main(argv=None):
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--plan", action="store_true", help="read-only validated plan (default); no renderer")
     mode.add_argument("--sample", action="store_true", help="explicitly render one contiguous scratch range using the native renderer")
-    p.add_argument("--chapter", type=int, help="restrict range; plan includes independent chapter begin/middle/end suggestions")
+    p.add_argument("--chapter", type=int, action="append", help="restrict range; repeat for independent plans from one validation (plan only)")
     p.add_argument("--start", type=int, help="absolute 1-based first reveal state (default: first state of requested chapter or scene)")
     p.add_argument("--end", type=int, help="inclusive last state; requires --start (default: up to five states)")
     p.add_argument("--width", type=int, default=960)
@@ -355,13 +366,18 @@ def main(argv=None):
     try:
         require(not args.sample or all(x is not None for x in (args.out, args.runtime, args.v8_dir)),
                 "--sample requires --out, --runtime and --v8-dir")
+        chapters = args.chapter or [None]
+        require(not args.sample or len(chapters) == 1, "--sample requires a single chapter")
         out = fresh_scratch(args.root, args.out) if args.out is not None else None
-        kwargs = dict(chapter=args.chapter, start=args.start, end=args.end, width=args.width, height=args.height,
+        kwargs = dict(start=args.start, end=args.end, width=args.width, height=args.height,
                       seconds=args.seconds_per_part, startup=args.startup_budget_seconds, per_state=args.capture_budget_seconds)
         validate_settings(args.width, args.height, args.seconds_per_part, args.startup_budget_seconds, args.capture_budget_seconds)
         with tempfile.TemporaryDirectory(prefix="arachne-preview-") as tmp:
             derived = Path(tmp) / "verified"
-            plan = derive_plan(args.root, args.scene, derived, **kwargs)
+            plans = derive_plans(args.root, args.scene, derived, chapters=chapters, **kwargs)
+            # Preserve the single-plan command contract. Repeated chapter selection
+            # yields a JSON array of independent plans, never a concatenated render.
+            plan = plans[0] if len(plans) == 1 else plans
             if args.sample:
                 status = render_sample(args.root, args.scene, derived, out, args.runtime, args.v8_dir, plan, node_path=args.node)
                 print(json.dumps(status, ensure_ascii=False, indent=2))

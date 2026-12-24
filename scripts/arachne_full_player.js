@@ -1,0 +1,82 @@
+'use strict';
+const $=id=>document.getElementById(id), v=$('video'), data=globalThis.ARACHNE_FULL;
+const controls=['chapter','prev','next','stepInput','go','play','practice','speed'].map($);
+let valid=false, switching=false, pending=null, armed=null, committed=null, shown=-1, currentFormat=data.defaultFormat;
+const total=data.totalSteps,fps=data.fps;
+const at=t=>Math.max(1,Math.min(total,Math.floor(t)+1));
+const midpoint=i=>i-.5;
+const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+const e=(tag,text)=>{let n=document.createElement(tag);n.textContent=text??'';return n};
+function status(text){$('status').textContent=text||'GUI 等效步骤未实证；不是原始键鼠录屏。'}
+function disable(b){controls.forEach(x=>x.disabled=b);document.querySelectorAll('[data-format]').forEach(x=>x.disabled=b);}
+function add(dl,label,value){if(value===undefined||value===null)return;
+ const row=document.createElement('div');row.append(e('dt',label),e('dd',Array.isArray(value)?value.join(' × '):typeof value==='object'?JSON.stringify(value):String(value)));dl.append(row)}
+function renderDetail(s,c){
+ const p=$('params');p.replaceChildren();p.append(e('p',c.cue));
+ const dl=document.createElement('dl');
+ if(s.annex){
+  add(dl,'原件数量',s.params.affectedPanels);add(dl,'原始材质',s.params.opaqueMaterial);add(dl,'派生材质',s.params.derivedMaterial);p.append(dl);
+  p.append(e('p','独立材质派生与原生导入，不是新增部件。GUI 操作未验证。'));return;
+ }
+ const a=s.params;
+ add(dl,'原生基元',a.shape);add(dl,'原生尺寸（Y-up m）',a.size);add(dl,'原生位置（Y-up m）',a.position);add(dl,'原生旋转（Y-up 世界XYZ °）',a.rotation);
+ add(dl,'圆角半径（m）',a.bevel);add(dl,'半径（m）',a.radius);
+ if(a.material){add(dl,'原生材质',a.material.name);add(dl,'颜色',a.material.color);add(dl,'粗糙度',a.material.roughness);add(dl,'金属度',a.material.metallic);}
+ p.append(dl);
+ const gui=s.gui||{},gu=document.createElement('dl');p.append(e('p','界面候选（未核验；数值相同≠几何/UV等价）'));
+ if(gui.menu)add(gu,'候选菜单',gui.menu.join(' › '));
+ else add(gu,'界面映射','无同源基元操作证明');
+ add(gu,'候选尺寸（Z-up m）',gui.dimensionsXYZ_Zup_m);add(gu,'候选位置（Z-up m）',gui.positionXYZ_Zup_m);add(gu,'候选旋转（Z-up °）',gui.rotationXYZ_Zup_deg);p.append(gu);
+ if(s.guiNoteIds?.length){const notes=document.createElement('ul');notes.className='candidate-notes';
+ for(const id of s.guiNoteIds)notes.append(e('li',data.guiNotes[id]));p.append(notes);}
+ p.append(e('p',data.perPartReplayVerified?'已验证逐件 CLI（需先按离线包顺序准备工程与前序步骤）：':'真实逐件 CLI 配方，未逐件执行验证：'),e('code',s.cli));
+}
+function update(){if(!valid||switching||v.seeking)return;
+ const i=at(v.currentTime),s=data.parts[i-1],c=data.chapters.find(x=>x.index===s.chapter);
+ $('counter').textContent=i+'/'+total+' · '+fmt(v.currentTime)+' / '+fmt(total);
+ $('play').textContent=v.paused?'播放':'暂停';$('prev').disabled=i<=1;$('next').disabled=i>=total;
+ if(shown!==i){shown=i;$('partName').textContent=s.name;if(document.activeElement!==$('stepInput'))$('stepInput').value=i;
+ $('evidence').textContent=s.annex?'独立材质派生 · GUI 未核验':(data.perPartReplayVerified?'逐件 CLI 已验证':'逐件 CLI 配方')+' · GUI 未核验';
+ $('chapter').value=String(c.index);renderDetail(s,c);}
+}
+function finishSwitch(){const q=pending;if(!q)return;pending=null;switching=false;disable(false);
+ v.playbackRate=q.rate;for(const b of document.querySelectorAll('[data-format]'))b.setAttribute('aria-pressed',String(b.dataset.format===currentFormat));
+ $('fullDownload').href=data.formats[currentFormat].download;update();
+ status(q.failed?'另一画幅无法读取，已恢复原画幅。':'');
+ if(!q.paused)v.play().catch(()=>status('请手动继续播放。'));}
+function mediaError(message){armed=null;valid=false;
+ if(pending&&!pending.failed){pending.failed=true;pending.seeking=false;currentFormat=pending.from;
+  status('正在恢复原画幅…');v.src=data.formats[currentFormat].src;v.load();return;}
+ pending=null;switching=false;disable(true);status(message);}
+function metadata(){const f=data.formats[currentFormat];
+ valid=Number.isFinite(v.duration)&&Math.abs(v.duration-total)<=1/fps+.002
+ &&v.videoWidth===f.width&&v.videoHeight===f.height;
+ if(!valid){mediaError('视频与验证的逐件时间轴或画幅不匹配；仅能原生回放。');return}
+ if(pending){pending.seeking=true;v.currentTime=Math.min(pending.time,v.duration);if(!v.seeking&&pending)finishSwitch();return}
+ disable(false);status();update();}
+function seekStep(i){if(!valid||switching)return;v.pause();armed=null;committed=null;v.currentTime=midpoint(Math.max(1,Math.min(total,i)));update();}
+function arm(){if(!valid||switching||!$('practice').checked||v.paused||v.seeking)return;
+ const i=at(v.currentTime)+(v.currentTime>=midpoint(at(v.currentTime))-.005?1:0);
+ armed=i<=total?midpoint(i):null;}
+function maybeStop(t){if(armed===null||v.paused||v.seeking||switching||t<armed-.001)return;
+ const target=armed;armed=null;committed=target;v.pause();v.currentTime=target;status('已暂停在该件完成状态。播放可继续下一件。');}
+function play(){if(!valid||switching)return;if(!v.paused){v.pause();return}
+ if(v.ended)v.currentTime=0;committed=null;v.play().catch(()=>status('自动播放被浏览器阻止，可使用视频自身播放按钮。'));}
+for(const c of data.chapters){const opt=e('option',c.title+' · '+fmt(c.start)+'–'+fmt(c.end));opt.value=c.index;$('chapter').append(opt);}
+$('chapter').onchange=()=>{const c=data.chapters.find(c=>String(c.index)===$('chapter').value);if(c)seekStep(c.start+1);};
+$('prev').onclick=()=>seekStep(at(v.currentTime)-1);$('next').onclick=()=>seekStep(at(v.currentTime)+1);
+$('go').onclick=()=>{const i=Number($('stepInput').value);if(Number.isInteger(i)&&i>=1&&i<=total)seekStep(i);else status('请输入 1–'+total+' 的整数步。');};
+$('stepInput').onkeydown=ev=>{if(ev.key==='Enter')$('go').click();};$('play').onclick=play;
+$('practice').onchange=()=>{armed=null;arm();};$('speed').onchange=()=>{v.playbackRate=Number($('speed').value);};
+v.addEventListener('loadedmetadata',metadata);v.addEventListener('error',()=>mediaError('完整视频无法加载，请使用下载入口。'));
+v.addEventListener('timeupdate',()=>{maybeStop(v.currentTime);update();});
+v.addEventListener('play',()=>{committed=null;status();arm();update();});v.addEventListener('pause',()=>{armed=null;update();});
+v.addEventListener('seeking',()=>{armed=null;if(committed!==null&&Math.abs(v.currentTime-committed)>.03)committed=null;if(valid)status('定位到真实帧…');});v.addEventListener('seeked',()=>{if(pending?.seeking&&valid){finishSwitch();return}arm();update();if(valid)status(committed!==null?'已暂停在该件完成状态。播放可继续下一件。':'');});
+v.addEventListener('ended',()=>{armed=null;update();});
+if(typeof v.requestVideoFrameCallback==='function'){const tick=(_now,meta)=>{maybeStop(meta.mediaTime);v.requestVideoFrameCallback(tick)};v.requestVideoFrameCallback(tick);}
+for(const b of document.querySelectorAll('[data-format]'))b.onclick=()=>{
+ const f=b.dataset.format;if(!valid||switching||f===currentFormat||!data.formats[f])return;
+ pending={from:currentFormat,time:v.currentTime,paused:v.paused,rate:v.playbackRate,failed:false,seeking:false};
+ armed=null;committed=null;v.pause();switching=true;disable(true);currentFormat=f;v.src=data.formats[f].src;v.load();
+};
+if(v.readyState>=1)metadata();

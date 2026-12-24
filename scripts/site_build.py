@@ -106,6 +106,7 @@ import split_viewer  # noqa: E402  (historical course source lookup for split vi
 import site_course_actions  # noqa: E402
 import site_arachne  # noqa: E402
 import arachne_release_index  # noqa: E402
+import arachne_full_player  # noqa: E402
 import viewer_split  # noqa: E402  (latest player shell over versioned published lesson data)
 import viewer_shell  # noqa: E402  (lesson data serialization for the progressive base payload)
 import lesson_chunks  # noqa: E402  (R7-A progressive geometry chunk plan + reconstruction check)
@@ -1368,6 +1369,12 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
             for entry in entries:
                 if entry["mirror"] is not None:
                     files[entry["out"]] = entry["mirror"].read_bytes()
+        for item in plan.gallery_works:
+            entries = plan.gallery_full.get(item["id"], [])
+            for path, content in arachne_full_player.build_player(item, entries).items():
+                if path in files and files[path] != content:
+                    raise ValueError(f"full player output collision: {path}")
+                files[path] = content
         pages[plan.gallery_out] = site_arachne.render_gallery(plan)
     if plan.dev_out:
         pages[plan.dev_out] = render_dev_index(plan)

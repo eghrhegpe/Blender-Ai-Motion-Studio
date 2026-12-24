@@ -27,6 +27,7 @@ def row_fixture():
            "tag":tag, "url":f"{full.GITHUB}/releases/tag/{tag}",
            "sourceZipSha256":WORK["files"]["source.zip"]["sha256"],
            "sourceArchiveSha256":WORK["files"]["scene.arcd"]["sha256"],
+           "sourceTutorialZipSha256":WORK["files"]["tutorial.zip"]["sha256"],
            "video":{"file":"n19-full-landscape.mp4","bytes":len(fake_mp4),"sha256":hashlib.sha256(fake_mp4).hexdigest()},
            "totalSteps":829,"renderedSteps":829,"durationSeconds":829.0,"fps":24,"width":1280,"height":720,
            "complete":True,"publicationVerified":True,"releaseId":123}
@@ -104,12 +105,36 @@ class FullEntryTest(unittest.TestCase):
 
     def test_stale_source_not_promoted(self):
         row,_=row_fixture()
-        for key in ("sourceZipSha256","sourceArchiveSha256"):
+        for key in ("sourceZipSha256","sourceArchiveSha256","sourceTutorialZipSha256"):
             with self.subTest(key=key), tempfile.TemporaryDirectory() as tmp:
                 root,index,assets,_=self.fixture(tmp,row)
                 changed={**row,key:"b"*64};index.write_text(json.dumps({"schema":1,"releases":[changed]}))
                 self.assertEqual(full.read_index(root,[WORK]),[])
                 self.assertEqual(full.inspect(root,[WORK],assets)["n19"],[])
+
+    def test_tutorial_only_catalog_change_invalidates_full_film(self):
+        row,_=row_fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            root,index,assets,folder=self.fixture(tmp,row)
+            rec=full.validate_public(row,release_fixture(row))
+            (folder/"arachne-public-release.json").write_text(json.dumps(rec))
+            current=copy.deepcopy(WORK)
+            current["files"]["tutorial.zip"]["sha256"]="d"*64
+            # Same source.zip and scene.arcd; stale teaching recipe must not be advertised.
+            self.assertEqual(full.read_index(root,[current]),[])
+            self.assertEqual(full.inspect(root,[current],assets)["n19"],[])
+
+    def test_tutorial_binding_missing_or_malformed_rejected(self):
+        row,_=row_fixture()
+        for bad in (None,"","bad",123):
+            with self.subTest(bad=bad), tempfile.TemporaryDirectory() as tmp:
+                root,index,_,_=self.fixture(tmp,row)
+                changed=dict(row)
+                if bad is None: changed.pop("sourceTutorialZipSha256")
+                else: changed["sourceTutorialZipSha256"]=bad
+                index.write_text(json.dumps({"schema":1,"releases":[changed]}))
+                with self.assertRaisesRegex(ValueError,"invalid original asset SHA"):
+                    full.read_index(root,[WORK])
 
     def test_private_or_wrong_release_metadata_not_advertised(self):
         row,_=row_fixture()
@@ -144,6 +169,7 @@ class FullEntryTest(unittest.TestCase):
         cid="n21";tag=f"arachne-full-v8-{cid}-landscape-{row['sourceCommit']}"
         row.update(scene=cid,tag=tag,url=f"{full.GITHUB}/releases/tag/{tag}",
                    sourceZipSha256=work["files"]["source.zip"]["sha256"],sourceArchiveSha256=work["files"]["scene.arcd"]["sha256"],
+                   sourceTutorialZipSha256=work["files"]["tutorial.zip"]["sha256"],
                    totalSteps=1505,renderedSteps=1505,durationSeconds=1505.0)
         row["video"]["file"]="n21-full-landscape.mp4"
         with tempfile.TemporaryDirectory() as tmp:

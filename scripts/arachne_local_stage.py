@@ -55,7 +55,8 @@ def lesson_members(path):
     return data
 
 
-def stage(source, archive, lesson, out, scene):
+def stage(source, archive, lesson, out, scene, *, plan_chapters=()):
+    plan_chapters = tuple(plan_chapters)
     scene = full.safe_scene_id(scene)
     source, archive, lesson, out = map(Path, (source, archive, lesson, out))
     for p in (source, archive, lesson):
@@ -91,9 +92,18 @@ def stage(source, archive, lesson, out, scene):
         for name, raw in blobs.items():
             (target / name).write_bytes(raw)
         (base / "catalog.json").write_bytes(full.json_bytes({"schema": 1, "works": [work]}))
-        # Reuse the existing strict validator. Scratch derivation is discarded, not rendered.
+        # Reuse the same strict validator exactly once. Optional plans consume
+        # the fresh verified data in-process; all temporary derivation files are
+        # still discarded, with no render or reusable on-disk trust cache.
+        plans = []
         with tempfile.TemporaryDirectory(prefix="arachne-stage-check-") as tmp:
-            proof = full.derive(out, scene, Path(tmp) / "verified")
+            verified = Path(tmp) / "verified"
+            if plan_chapters:
+                from arachne_preview import derive_plans
+                plans = derive_plans(out, scene, verified, chapters=plan_chapters)
+                proof = plans[0]["sourceProof"]
+            else:
+                proof = full.derive(out, scene, verified)
         full.require(source.read_bytes() == blobs["source.zip"] and archive.read_bytes() == blobs["scene.arcd"]
                      and lesson_members(lesson) == members
                      and (lesson_zip_pin is None or pin(lesson.read_bytes()) == lesson_zip_pin),
@@ -101,9 +111,12 @@ def stage(source, archive, lesson, out, scene):
     except BaseException:
         shutil.rmtree(out)
         raise
-    return {"root": str(out), "scene": scene, "files": pins, "lessonJsonMembers": len(members),
-            "inputTutorialZip": lesson_zip_pin, "parts": proof["parts"],
-            "chapters": proof["chapters"], "teaching": proof["teaching"]}
+    result = {"root": str(out), "scene": scene, "files": pins, "lessonJsonMembers": len(members),
+              "inputTutorialZip": lesson_zip_pin, "parts": proof["parts"],
+              "chapters": proof["chapters"], "teaching": proof["teaching"]}
+    if plans:
+        result["previewPlans"] = plans
+    return result
 
 
 def main():
@@ -111,8 +124,11 @@ def main():
     for name in ("source", "archive", "lesson", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--scene", required=True, type=full.safe_scene_id)
+    parser.add_argument("--plan-chapter", type=int, action="append", default=[],
+                        help="emit an independent read-only plan for this chapter while staging; repeat as needed")
     args = parser.parse_args()
-    print(json.dumps(stage(args.source, args.archive, args.lesson, args.out, args.scene), ensure_ascii=False))
+    print(json.dumps(stage(args.source, args.archive, args.lesson, args.out, args.scene,
+                           plan_chapters=args.plan_chapter), ensure_ascii=False))
 
 
 if __name__ == "__main__":

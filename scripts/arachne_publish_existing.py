@@ -87,6 +87,9 @@ def verify_bundle(bundle,derived,receipt):
     require(proof['scene']==receipt['scene'] and proof['allOriginalNodeMappingsVerified'] is True,'unverified derived source')
     require((bundle/'steps.json').read_bytes()==(derived/'steps.json').read_bytes() and (bundle/'source-proof.json').read_bytes()==(derived/'proof.json').read_bytes(),'artifact source proof/recipe differs from source commit')
     source={'stepsSha256':sha(derived/'steps.json'),'glbSha256':sha(derived/'model.glb'),'archiveSha256':proof['catalogInputs']['scene.arcd']['sha256'],'v8GitBlob':V8_BLOB}
+    # The source commit's verified recipe depends on its tutorial as well as source and archive.
+    tutorial=proof['catalogInputs'].get('tutorial.zip')
+    require(isinstance(tutorial,dict) and digest(tutorial.get('sha256')),'missing or invalid tutorial archive digest')
     require(source['stepsSha256']==proof['stepsSha256'] and source['glbSha256']==proof['glbSha256'],'source bytes/proof mismatch')
     manifest=load(bundle/'frame-manifest.json');steps=data['steps'];annex=data.get('glassAnnex');total=len(steps)+int(bool(annex))
     require(len(steps)==proof['parts'] and total>0,'empty or truncated source recipe')
@@ -129,7 +132,7 @@ def verify_bundle(bundle,derived,receipt):
     allowed={'steps.json','source-proof.json','frame-manifest.json','SHA256SUMS',expected}|{f'sample-{i:06d}.png' for i in seen}
     require({p.name for p in bundle.iterdir()}==allowed,'unexpected publication assets')
     probe=video_probe(path,total*24,w,h);duration=float(probe['format']['duration'])
-    return {**receipt,'complete':True,'video':video,'totalSteps':total,'renderedSteps':total,'fps':24,'width':w,'height':h,'durationSeconds':duration,'sourceZipSha256':proof['catalogInputs']['source.zip']['sha256'],'sourceArchiveSha256':source['archiveSha256'],'manifestSHA256':sha(bundle/'frame-manifest.json'),'checksumManifestSHA256':sha(bundle/'SHA256SUMS')}
+    return {**receipt,'complete':True,'video':video,'totalSteps':total,'renderedSteps':total,'fps':24,'width':w,'height':h,'durationSeconds':duration,'sourceZipSha256':proof['catalogInputs']['source.zip']['sha256'],'sourceArchiveSha256':source['archiveSha256'],'sourceTutorialZipSha256':tutorial['sha256'],'manifestSHA256':sha(bundle/'frame-manifest.json'),'checksumManifestSHA256':sha(bundle/'SHA256SUMS')}
 
 
 def require_absent_release(release_pages,tag):

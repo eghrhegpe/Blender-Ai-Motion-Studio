@@ -1,0 +1,177 @@
+"""Read-only navigation for a verified V8 merged film, never the old short timeline.
+
+The generated data is a presentation projection of the archived native steps.
+It contains no executable geometry instruction or inferred keyboard sequence.
+"""
+import hashlib
+from html import escape
+import json
+from pathlib import Path
+import re
+
+HERE = Path(__file__).resolve().parent
+MAX_EVIDENCE_BYTES = 16 * 1024 * 1024
+HEX = re.compile(r"[0-9a-f]{64}")
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError("Full-film navigation: " + message)
+
+
+def read_hashed(path, expected):
+    require(isinstance(expected, str) and HEX.fullmatch(expected), "invalid evidence digest")
+    path = Path(path)
+    require(not path.is_symlink() and path.is_file() and path.stat().st_size <= MAX_EVIDENCE_BYTES,
+            "invalid evidence file")
+    raw = path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == expected, "evidence digest mismatch")
+    return json.loads(raw)
+
+
+def navigation(row, manifest_path, steps_path):
+    """Bind presentation timing to the actual verified published video and state order."""
+    manifest = read_hashed(manifest_path, row.get("manifestSHA256"))
+    total = row["totalSteps"]
+    require(manifest.get("schema") == "arachne-native-v8-merged-v1"
+            and manifest.get("scene") == row["scene"] and manifest.get("layout") == row["format"]
+            and manifest.get("mode") == "full" and manifest.get("complete") is True
+            and manifest.get("video") == row["video"]
+            and manifest.get("totalSteps") == manifest.get("renderedSteps") == total
+            and row["durationSeconds"] == total
+            and manifest.get("fps") == row["fps"] == 24
+            and manifest.get("encodedFrameCount") == total * 24
+            and (manifest.get("width"), manifest.get("height")) == (row["width"], row["height"]),
+            "wrong manifest scene, media or timing")
+    source = manifest["source"]
+    require(source["archiveSha256"] == row["sourceArchiveSha256"], "wrong archive")
+    step_sha = source["stepsSha256"]
+    spec = read_hashed(steps_path, step_sha)
+    require(spec.get("schema") == "arachne-full-derived-v1" and spec.get("scene") == row["scene"]
+            and spec["sourceArchive"]["sha256"] == row["sourceArchiveSha256"],
+            "wrong step source")
+    steps, annex = spec["steps"], spec["glassAnnex"]
+    require(type(spec["perPartReplayVerified"]) is bool, "invalid CLI proof status")
+    require(len(steps) + int(bool(annex)) == total and len(manifest["frames"]) == total,
+            "wrong step count")
+    chapters, parts, notes = [], [], []
+    note_index = {}
+    cursor = 0
+    for n, c in enumerate(spec["chapters"]):
+        require(c["index"] == n and type(c["partCount"]) is int
+                and c["endPartCount"] == cursor + c["partCount"], "non-contiguous chapter")
+        if n == 0:
+            require(c["partCount"] == 0, "first chapter is not empty")
+            continue
+        require(c["partCount"] > 0 and c["endPartCount"] <= len(steps), "invalid chapter range")
+        end = c["endPartCount"]
+        chapters.append({"index": n, "title": c["title"], "cue": c["chapterCue"],
+                         "start": cursor, "end": end})
+        for i in range(cursor, end):
+            s, f = steps[i], manifest["frames"][i]
+            require(s["chapter"] == n and s["chapterTitle"] == c["title"] and
+                    f["step"] == f["visible"] == i + 1 and
+                    f["name"] == s["name"] and f["node"] == s["node"] and
+                    f["glassApplied"] is False and f["hasHistoricalKeys"] is False,
+                    "frame does not match native step")
+            p, gui, teaching = s["params"], s["gui"], s["teaching"]
+            require(gui["status"] == "candidate-not-executed" and teaching["status"] == gui["status"]
+                    and "keys" not in gui and teaching["perPartReplayVerified"] is spec["perPartReplayVerified"],
+                    "unsupported promotion of GUI evidence")
+            require(p["name"] == s["name"], "part name mismatch")
+            # Only the fields visible in the player are retained. Use the archived
+            # candidate values verbatim; do not convert coordinates in JavaScript.
+            ids = []
+            for note in gui.get("notes", []):
+                require(isinstance(note, str), "invalid GUI note")
+                if note not in note_index:
+                    note_index[note] = len(notes)
+                    notes.append(note)
+                ids.append(note_index[note])
+            parts.append({"name": s["name"], "chapter": n,
+                          "params": {k: v for k, v in p.items() if k != "name"},
+                          "gui": {k: gui[k] for k in ("menu", "positionXYZ_Zup_m", "dimensionsXYZ_Zup_m",
+                                                     "rotationXYZ_Zup_deg") if k in gui},
+                          "guiNoteIds": ids, "cli": teaching["singlePartCLI"]["shell"]})
+        cursor = end
+    require(cursor == len(steps), "chapter ranges do not cover all parts")
+    if annex:
+        f = manifest["frames"][-1]
+        require(annex["kind"] == "material-transform-not-native-part-add"
+                and annex["chapter"] == len(spec["chapters"])
+                and f["step"] == total and f["visible"] == len(steps)
+                and f["node"] is None and f["glassApplied"] is True and f["hasHistoricalKeys"] is False,
+                "derived material state is not a separate final state")
+        c = annex["chapter"]
+        chapters.append({"index": c, "title": annex["chapterTitle"], "cue": annex["status"],
+                         "start": len(steps), "end": total})
+        parts.append({"name": annex["chapterTitle"], "chapter": c, "annex": True,
+                      "params": {"affectedPanels": len(annex["nodeIndices"]),
+                                 "opaqueMaterial": annex["opaqueMaterial"],
+                                 "derivedMaterial": annex["derivedMaterial"]}})
+    require(len(parts) == total, "step projection incomplete")
+    require(all(isinstance(c["title"], str) and isinstance(c["cue"], str) for c in chapters)
+            and all(isinstance(s["name"], str) for s in parts), "invalid display labels")
+    return {"scene": row["scene"], "stepsSha256": step_sha, "fps": 24, "totalSteps": total,
+            "coordinateFrame": spec["coordinateFrame"], "perPartReplayVerified": spec["perPartReplayVerified"],
+            "chapters": chapters, "parts": parts, "guiNotes": notes}
+
+
+def ready_entries(entries):
+    return [entry for entry in entries if entry.get("mirror") is not None and entry.get("navigation") is not None]
+
+
+def player_output(scene):
+    return f"arachne/full/{scene}.html"
+
+
+def build_player(item, entries):
+    """Return generated files for one scene. Never alter any old course/media asset."""
+    ready = ready_entries(entries)
+    if not ready:
+        return {}
+    # Only source-identical and time-identical verified mirrors can switch format.
+    # A different full source remains downloadable in its own gallery row.
+    ready.sort(key=lambda e: (e["row"]["format"] != "portrait", e["row"]["format"]))
+    preferred = ready[0]
+    data = dict(preferred["navigation"])
+    data["formats"] = {
+        e["row"]["format"]: {"src": Path(e["out"]).name, "width": e["row"]["width"], "height": e["row"]["height"],
+                             "download": e["download"]}
+        for e in ready if e["navigation"] == preferred["navigation"]
+    }
+    data["defaultFormat"] = preferred["row"]["format"]
+    scene = item["id"]
+    data["sourceCommit"] = preferred["row"]["sourceCommit"]
+    data_script = ("globalThis.ARACHNE_FULL = " + json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+                   .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + ";\n")
+    title = escape(item["title"])
+    formats = "".join(f'<button type="button" data-format="{fmt}" aria-pressed="{str(fmt == data["defaultFormat"]).lower()}">'
+                      + ("竖屏" if fmt == "portrait" else "横屏") + "</button>" for fmt in data["formats"]) if len(data["formats"]) > 1 else ""
+    label = "横屏原片（窄窗适配）" if data["defaultFormat"] == "landscape" and not formats else "已验证完整成片"
+    url = escape(data["formats"][data["defaultFormat"]]["src"], quote=True)
+    download = escape(preferred["download"], quote=True)
+    html = f"""<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title} · 完整逐件窄窗</title><link rel="stylesheet" href="full-player.css">
+<main><header><a href="../index.html">← 作品专区</a><span>{label} · {data['totalSteps']} 状态 · {len(data['chapters'])} 章</span></header>
+<h1>{title}<small>DOT · 原生 CLI</small></h1>
+<div class="stage"><video id="video" controls playsinline preload="metadata" src="{url}" aria-label="{title} 完整影片"></video></div>
+<section class="operation" aria-label="当前部件">
+<div class="step-line"><span id="evidence"></span><span id="counter"></span></div>
+<h2 id="partName">载入逐件记录…</h2>
+<details id="detail"><summary>查看真实参数、候选界面值与 CLI</summary><div id="params"></div></details></section>
+<nav aria-label="逐件跟练控制">
+<div class="row"><label for="chapter">章节</label><select id="chapter" disabled></select></div>
+<div class="row"><button id="prev" disabled aria-label="上一个部件">−1 步</button><button id="next" disabled aria-label="下一个部件">+1 步</button>
+<label for="stepInput">第</label><input id="stepInput" type="number" min="1" max="{data['totalSteps']}" step="1" value="1" disabled><button id="go" disabled>跳转</button></div>
+<div class="row"><button id="play" disabled>播放</button><label><input type="checkbox" id="practice" disabled>逐件自动暂停</label>
+<label for="speed">速度</label><select id="speed" disabled><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>{formats}</div>
+<p class="note" id="status" role="status">GUI 等效步骤未实证；不是原始键鼠录屏。</p>
+</nav>
+<footer><a id="fullDownload" href="{download}">下载完整 MP4</a><a href="../../docs/media/arachne/{scene}/tutorial.zip" download>完整离线 CLI 跟练包</a><a href="../../docs/media/arachne/{scene}/player.html">原短片跟练</a></footer>
+</main><script src="{scene}-data.js"></script><script src="full-player.js"></script></html>
+"""
+    return {player_output(scene): html.encode(), f"arachne/full/{scene}-data.js": data_script.encode(),
+            "arachne/full/full-player.js": (HERE / "arachne_full_player.js").read_bytes(),
+            "arachne/full/full-player.css": (HERE / "arachne_full_player.css").read_bytes()}

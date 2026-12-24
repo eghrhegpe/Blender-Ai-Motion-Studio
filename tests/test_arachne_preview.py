@@ -80,6 +80,47 @@ class ArachnePreviewTest(unittest.TestCase):
         self.assertEqual(plan["renderBudget"]["exactSamplePlaybackSeconds"], 5)
         self.assertEqual(plan["renderBudget"]["estimatedSampleSecondsBeforeEncoding"], 110)
 
+    def test_multi_chapter_cli_plans_use_one_derivation_and_match_single_plans(self):
+        data, proof = fixture(annex=True)
+        seen = []
+        def fake_derive(root, scene, out):
+            seen.append(out)
+            out.mkdir()
+            (out / "steps.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            return proof
+
+        def main_plan(args):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(preview.main(["--root", str(ROOT), "--scene", "n21", *args]), 0)
+            return json.loads(output.getvalue())
+
+        with patch.object(preview.full, "derive", side_effect=fake_derive) as derive, \
+             patch.object(subprocess, "run", side_effect=AssertionError("forbidden renderer/runtime call")) as run:
+            many = main_plan(["--chapter", "1", "--chapter", "2", "--chapter", "3"])
+            derive.assert_called_once()
+            self.assertEqual(
+                [preview.full.json_bytes(x) for x in many],
+                [preview.full.json_bytes(main_plan(["--chapter", str(i)])) for i in (1, 2, 3)])
+            self.assertEqual(derive.call_count, 4)
+            run.assert_not_called()
+        self.assertTrue(all(not path.exists() for path in seen))
+        self.assertTrue(all(p["noRenderingPerformed"] for p in many))
+        self.assertTrue(all(not p["limits"]["guiVerified"] for p in many))
+        self.assertEqual(many[-1]["selection"]["steps"][0]["guiStatus"], "direct-material-edit-unsupported")
+
+    def test_multi_chapter_rejects_ambiguous_range_and_sample_before_derivation(self):
+        with patch.object(preview.full, "derive", side_effect=AssertionError("forbidden derivation")) as derive, \
+             patch.object(subprocess, "run", side_effect=AssertionError("forbidden renderer/runtime call")) as run, \
+             contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                preview.main(["--scene", "n19", "--chapter", "1", "--chapter", "2", "--start", "1"])
+            with self.assertRaises(SystemExit):
+                preview.main(["--scene", "n19", "--sample", "--chapter", "1", "--chapter", "2",
+                              "--out", "/tmp/forbidden", "--runtime", "/tmp/forbidden", "--v8-dir", "/tmp/forbidden"])
+            derive.assert_not_called()
+            run.assert_not_called()
+
     def test_chapter_absolute_range_and_annex_stay_separate(self):
         data, proof = fixture(annex=True)
         plan = preview.build_plan(data, proof, chapter=2, seconds=.5)

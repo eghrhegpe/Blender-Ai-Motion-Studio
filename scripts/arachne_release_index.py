@@ -15,6 +15,8 @@ from urllib.parse import urlsplit
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 import zipfile
 
+import arachne_full_player
+
 INDEX = "docs/media/arachne/full-releases.json"
 BASE = "docs/media/arachne"
 REPO = "eghrhegpe/Blender-Ai-Motion-Studio"
@@ -75,11 +77,13 @@ def read_index(root, works):
         require(isinstance(vid, dict) and vid.get("file") == f"{scene}-full-{layout}.mp4"
                 and isinstance(vid.get("sha256"), str) and HEX.fullmatch(vid["sha256"])
                 and type(vid.get("bytes")) is int and vid["bytes"] > 0, "invalid video identity")
-        require(all(isinstance(row.get(k), str) and HEX.fullmatch(row[k]) for k in ("sourceZipSha256", "sourceArchiveSha256")),
+        source_bindings = {"sourceZipSha256": "source.zip", "sourceArchiveSha256": "scene.arcd",
+                           "sourceTutorialZipSha256": "tutorial.zip"}
+        require(all(isinstance(row.get(k), str) and HEX.fullmatch(row[k]) for k in source_bindings),
                 "invalid original asset SHA")
-        # Older completed files are not silently presented as current versions.
+        # Older completed films are not promoted after a source, native archive or teaching recipe changes.
         original = current[scene]["files"]
-        if row["sourceZipSha256"] != original["source.zip"]["sha256"] or row["sourceArchiveSha256"] != original["scene.arcd"]["sha256"]:
+        if any(row[key] != original[role]["sha256"] for key, role in source_bindings.items()):
             continue
         with zipfile.ZipFile(Path(root) / BASE / scene / "source.zip") as source:
             annex = "final/derived-glass-proof.json" in source.namelist()
@@ -130,6 +134,49 @@ def validate_public(row, release):
             "videoSha256": row["video"]["sha256"], "videoBytes": row["video"]["bytes"], "download": download}
 
 
+def stage_navigation(row, release, folder):
+    """Optional metadata; an unavailable timeline must never hide a playable MP4."""
+    def download_asset(name, expected):
+        assets = [a for a in release.get("assets", []) if a.get("name") == name]
+        require(len(assets) == 1, f"missing or duplicate {name}")
+        asset = assets[0]
+        url = f"{GITHUB}/releases/download/{row['tag']}/{name}"
+        size = asset.get("size")
+        require(asset.get("state") == "uploaded" and asset.get("digest") == "sha256:" + expected
+                and type(size) is int and 0 < size <= arachne_full_player.MAX_EVIDENCE_BYTES
+                and asset.get("browser_download_url") == url, f"wrong {name} evidence")
+        record = {"bytes": size, "sha256": expected}
+        target = folder / name
+        if valid_file(target, record):
+            return target
+        with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
+            temp = Path(tmp.name)
+            try:
+                n = 0
+                with open_public(url) as resp:
+                    while chunk := resp.read(1 << 20):
+                        n += len(chunk)
+                        require(n <= size, f"{name} exceeds declared size")
+                        tmp.write(chunk)
+                tmp.flush()
+                require(valid_file(temp, record), f"{name} digest/size mismatch")
+            except BaseException:
+                tmp.close()
+                temp.unlink(missing_ok=True)
+                raise
+        temp.replace(target)
+        return target
+
+    manifest_sha = row.get("manifestSHA256")
+    require(isinstance(manifest_sha, str) and HEX.fullmatch(manifest_sha), "missing manifest SHA")
+    manifest = download_asset("frame-manifest.json", manifest_sha)
+    document = arachne_full_player.read_hashed(manifest, manifest_sha)
+    step_sha = document["source"]["stepsSha256"]
+    require(isinstance(step_sha, str) and HEX.fullmatch(step_sha), "missing step SHA")
+    steps = download_asset("steps.json", step_sha)
+    return arachne_full_player.navigation(row, manifest, steps)
+
+
 def stage(root, assets_dir):
     works = load(Path(root) / BASE / "catalog.json")["works"]
     rows = read_index(root, works)
@@ -149,6 +196,7 @@ def stage(root, assets_dir):
             print(f"Arachne {row['scene']} {row['format']}: release not verified; hidden ({type(exc).__name__})")
             continue
         vid, expected = folder / row["video"]["file"], row["video"]
+        mirror_ready = False
         if expected["bytes"] <= remaining:
             try:
                 if not valid_file(vid, expected):
@@ -169,11 +217,20 @@ def stage(root, assets_dir):
                             raise
                     temp.replace(vid)
                 remaining -= expected["bytes"]
+                mirror_ready = True
             except (OSError, URLError, ValueError) as exc:
                 vid.unlink(missing_ok=True)
                 print(f"Arachne {row['scene']} {row['format']}: no local mirror; download retained ({type(exc).__name__})")
         elif vid.exists():
             vid.unlink()
+        if mirror_ready:
+            try:
+                timeline = stage_navigation(row, release, folder)
+                receipt["navigationManifestSha256"] = row["manifestSHA256"]
+                receipt["navigationStepsSha256"] = timeline["stepsSha256"]
+            except (OSError, URLError, ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
+                # No navigation receipt this run: stale cached metadata is not advertised.
+                print(f"Arachne {row['scene']} {row['format']}: chapter navigation unavailable ({type(exc).__name__})")
         proof.write_text(json.dumps(receipt, sort_keys=True) + "\n", encoding="utf-8")
 
 
@@ -208,7 +265,15 @@ def inspect(root, works, assets_dir):
             continue
         vid = folder / row["video"]["file"]
         mirror = vid if valid_file(vid, row["video"]) else None
-        result[row["scene"]].append({"row": row, "download": download, "mirror": mirror,
+        timeline = None
+        if mirror is not None and receipt.get("navigationManifestSha256") == row.get("manifestSHA256") and row.get("manifestSHA256"):
+            try:
+                candidate = arachne_full_player.navigation(row, folder / "frame-manifest.json", folder / "steps.json")
+                if candidate["stepsSha256"] == receipt.get("navigationStepsSha256"):
+                    timeline = candidate
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError):
+                pass
+        result[row["scene"]].append({"row": row, "download": download, "mirror": mirror, "navigation": timeline,
                                     "out": f"arachne/full/{row['scene']}-{row['format']}.mp4"})
     return result
 
