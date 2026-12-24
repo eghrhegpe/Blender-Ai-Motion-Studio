@@ -1,0 +1,136 @@
+{
+ "arachne_commit": "98fadbc2e0644cb3e0315d434a4040a67e03001e",
+ "blender": "5.2.5 LTS",
+ "node": "24.24.0",
+ "source": "breakfast-teapot.blend rebuilt by teapot_study.py --preview",
+ "input_glb_sha256": "f9e47cfd26067c132d84317c9daaa8bc1059a3517884a9fa40cb4756492e1f6b",
+ "export": {
+  "single_material": true,
+  "vertices_before": 11169,
+  "polygons_before": 10761,
+  "vertices_after": 11169,
+  "polygons_after": 22296,
+  "removed_zero_area_faces": 46,
+  "min_area_m2_before": 0.0,
+  "min_area_m2_after": 1.047774497373033e-12,
+  "area_threshold_m2": 1e-12,
+  "source_faces_per_material": {
+   "Warm ivory porcelain": 9609,
+   "Sage celadon glaze": 1152
+  },
+  "surface_error_mm": {
+   "a_to_b": 0.0,
+   "b_to_a": 0.0
+  }
+ },
+ "quad": {
+  "n0p0": {
+   "name": "Teapot body cleaned",
+   "primitive": 0,
+   "material": "Warm ivory porcelain",
+   "triangles": 22296,
+   "loadMs": 45.14,
+   "faces": 22296,
+   "boundaryEdges": 38,
+   "sharpEdges": 0,
+   "seams": 0,
+   "quadMs": 1412.61,
+   "after": [
+    {
+     "node": 0,
+     "primitive": 0,
+     "name": "Teapot body cleaned",
+     "material": "Warm ivory porcelain",
+     "triangles": 22296,
+     "faceGroups": "yes"
+    },
+    {
+     "node": 1,
+     "primitive": 0,
+     "name": "自动四边面 1",
+     "material": "自动四边面 1 材质",
+     "triangles": 89812,
+     "faceGroups": "yes"
+    }
+   ],
+   "history": [
+    {
+     "type": "autoQuad",
+     "node": 0,
+     "primitive": 0,
+     "uniqueMaterial": false,
+     "uvLayout": 2,
+     "output": 1,
+     "targetFaces": 0,
+     "curvature": 0,
+     "protect": true,
+     "symmetry": false,
+     "nodeName": "Teapot body cleaned"
+    }
+   ]
+  }
+ },
+ "rebuild": {
+  "faces": 44818,
+  "face_kinds": {
+   "4": 44818
+  },
+  "unrecoverable_groups": 88,
+  "group_size_histogram": {
+   "2": 44906
+  },
+  "vertices": 44841,
+  "boundary_edges": 22,
+  "nonmanifold_edges": 0,
+  "surface_error_mm": {
+   "source_to_quad": 1.8636413301464927e-05,
+   "quad_to_source": 0.01457769758417271
+  },
+  "source_celadon_area_pct": 4.46,
+  "reattributed_celadon_area_pct": 4.46,
+  "bounds_mm_quad": [
+   240.103,
+   126.96,
+   115.186
+  ],
+  "bounds_mm_src": [
+   240.103,
+   126.96,
+   115.186
+  ]
+ },
+ "plain_import_check": {
+  "quad_vertices_after_weld": 44883,
+  "corner_vertices_before_weld": 179624,
+  "quad_faces": 89744,
+  "face_kinds": {
+   "3": 89744
+  },
+  "quad_share_pct": 0.0,
+  "boundary_edges": 59,
+  "nonmanifold_edges": 12,
+  "surface_error_mm": {
+   "source_to_quad": 1.862645149230957e-05,
+   "quad_to_source": 0.01457769758417271
+  },
+  "source_celadon_area_pct": 4.46,
+  "reattributed_celadon_area_pct": 4.46,
+  "reattributed_celadon_faces": 9216,
+  "alignment_offset_mm": 276.119,
+  "transform": [
+   -0.27612,
+   0.0,
+   0.0
+  ],
+  "bounds_mm_quad": [
+   240.103,
+   126.96,
+   115.186
+  ],
+  "bounds_mm_src": [
+   240.103,
+   126.96,
+   115.186
+  ]
+ }
+}

@@ -136,3 +136,23 @@ arachne --json --data-dir /tmp/tea-paint --project ID project save --output /tmp
 ```
 
 决策：Arachne 已适合独立静态涂装和高层非破坏性编辑参考；优先把贴图结果挂回源资产或专用 UV 副本，而不是替换主资产和教学引擎。仅当有真实作品需要时重复使用，不建立额外的适配平台。
+
+### 壶身四边面：从拒绝到可回挂（2026-12-24 补充）
+
+上一轮只有壶盖跑通，壶身 UV 副本被 `autoQuad` 拒绝，报「选区含非流形边或相反的面绕序」。这次定位了原因并跑通整件身体。
+
+- **根因不是绕序翻转**。按 Arachne 的 `editVertexIds` 位置合并后实测：同向共享边 0 条、被 3 个以上面共享的边 0 条、边界 384 条（两种材质各自的接缝）。真正触发 `boundary()` 的是 28 个退化三角形——布尔结果里有 46 个面积 < 10⁻¹² m² 的薄片，float32 写进 GLB 后其中 28 个三角的三个角落到同一顶点 id，被 `previous[0].id===a.id` 判成非流形或反向绕序。
+- **修复只删这些零面积面**，跑在已求值副本上，源 `.blend` 和源网格都没改：46 个面被删，顶点数 11,169 不变，最小面面积从 0 升到 1.05×10⁻¹² m²，双向最近点表面误差 0。
+- `autoQuad` 还要求节点只有单材质。1,152 个青釉面（占 4.46% 面积）并入同一材质槽后导出；回挂时按最近源三角面恢复，恢复出的青釉面积比 4.46% 与源一致。
+- 22,296 三角 → 44,906 四边面，`evaluateMesh` 1.413 s。输入 GLB 的 SHA-256 前后一致（`f9e47cfd…`）。
+- 普通 glTF 导入只拿得回 89,744 个三角。按 `arachneFaceGroups` 逐组重建多边形环后：44,818 个面 **100% 四边**，88 组（0.2%）环不闭合被跳过；非流形边 0，边界边 22；表面误差 源→四边 1.86×10⁻⁵ mm、四边→源 0.0146 mm。
+- **仍未做**：88 组跳过是真实缺口，不能宣称无损；GLB 最终交付接口（要工作台进程）、UV 贴图往返、动画/VRM 都没碰。
+
+```bash
+# 前置：/tmp/teapot-new/breakfast-teapot.blend（teapot_study.py --preview）
+blender -b /tmp/teapot-new/breakfast-teapot.blend -t 4 -P workbench/kitchen-assembly/arachne_body_export.py -- /tmp/tea-single --single
+node /tmp/tea-exchange/quad-body.mjs /tmp/tea-single     # loadPart -> autoQuad
+blender -b /tmp/teapot-new/breakfast-teapot.blend -t 4 -P workbench/kitchen-assembly/arachne_body_quad_rebuild.py -- /tmp/tea-single/n0p0-quad.glb /tmp/tea-quad-groups
+```
+
+[实测记录](media/evidence/kitchen-k2/arachne-body-quad.json) 含导出、autoQuad、face-group 重建与普通导入路径四段读数。
