@@ -83,13 +83,27 @@ def render_gallery(plan):
             a(name)
         proof = (f'<a class="btn small" href="{a("gui-practice.zip")}" download>拱肋 GUI 小课</a>'
                  if "gui-practice.zip" in item["files"] else "")
+        # Full-film gate is independent of the original short chapter player.
+        full_rows = getattr(plan, "gallery_full", {}).get(wid, [])
+        full_parts = []
+        for entry in full_rows:
+            r = entry["row"]
+            orientation = "横屏" if r["format"] == "landscape" else "竖屏"
+            minutes, seconds = divmod(int(r["durationSeconds"]), 60)
+            duration = f"{minutes}:{seconds:02d}"
+            download = e(entry["download"], quote=True)
+            release = e(r["url"], quote=True)
+            player = (f'<video class="arachne-full-video" controls preload="none" playsinline aria-label="{e(item["title"])}完整逐件{orientation}" src="{e(rel_url(out, entry["out"]), quote=True)}"></video>'
+                      if entry["mirror"] else '<p class="note">尚未准备网站视频镜像，请直接下载 MP4 使用本地播放器。</p>')
+            full_parts.append(f'<details class="arachne-downloads"><summary>完整逐件 · {orientation} · {duration} · {r["totalSteps"]} 步</summary>{player}<p class="note">真实原生几何按部件顺序派生的完整影像；不是真实历史 GUI 录屏。不使用旧短片章轴。</p><div class="cta-row"><a class="btn small" href="{download}">下载完整 MP4</a><a class="btn small" href="{release}">查看发布与证据</a></div></details>')
+        full_entry = "".join(full_parts) if full_parts else '<p class="note">完整逐件成片：尚无已核验的当前版本公开发布。</p>'
         cards.append(f'''<article class="arachne-card">
   <img src="{a("poster.png")}" alt="{e(item["title"])}原生场景成品" loading="lazy" width="960" height="720">
   <div class="arachne-copy"><p class="eyebrow">{e(wid.upper())} · {e(item["subtitle"])}</p>
   <h2>{e(item["title"])}</h2><p>{e(item["description"])}</p>
   <p class="arachne-meta">{item["chapters"]} 章 · {item["duration"]:g} 秒 · {item["parts"]} 件</p>
   <div class="cta-row"><a class="btn primary" href="{a("player.html")}">在线播放与章节跟练 →</a></div>
-  <p class="arachne-evidence">{e(item["geometry"])}</p>
+  <p class="arachne-evidence">{e(item["geometry"])}</p>{full_entry}
   <details class="arachne-downloads"><summary>工程、成片与离线资料</summary>
   <div class="cta-row"><a class="btn small" href="{a("scene.arcd")}" download>原生 ARCD</a>
   <a class="btn small" href="{a("landscape.mp4")}">横屏视频</a>

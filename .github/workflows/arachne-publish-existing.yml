@@ -1,0 +1,189 @@
+name: Publish existing verified Arachne full lesson
+
+# No render or master write. Explicitly select a previous successful full run.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Completed native V8 full-render Actions run ID
+        type: string
+        required: true
+      scene:
+        description: Scene catalog ID in that run (e.g. n19)
+        type: string
+        required: true
+      format:
+        description: Existing full video orientation
+        type: choice
+        default: landscape
+        options: [landscape, portrait]
+      publish:
+        description: Publish after validation (off = verify existing artifact only)
+        type: boolean
+        default: false
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  verify:
+    if: ${{ github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN: ${{ inputs.run_id }}
+      SCENE: ${{ inputs.scene }}
+      LAYOUT: ${{ inputs.format }}
+    outputs:
+      source_commit: ${{ steps.resolve.outputs.source_commit }}
+      tag: ${{ steps.resolve.outputs.tag }}
+      scene: ${{ steps.resolve.outputs.scene }}
+      layout: ${{ steps.resolve.outputs.layout }}
+      proof_sha: ${{ steps.verify.outputs.proof_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify publication-only contracts
+        run: python tests/test_arachne_publish_existing.py
+      - name: Resolve the exact eligible full artifact via GitHub
+        id: resolve
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]] || { echo '::error::Invalid source run ID'; exit 1; }
+          [[ "$GITHUB_REPOSITORY" == 'eghrhegpe/Blender-Ai-Motion-Studio' ]] || exit 1
+          mkdir "$RUNNER_TEMP/publish-existing"
+          WORK="$RUNNER_TEMP/publish-existing"
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/arachne-full-release.yml" > "$WORK/workflow.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > "$WORK/run.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts?per_page=100" > "$WORK/artifacts.json"
+          python scripts/arachne_publish_existing.py resolve --repo "$GITHUB_REPOSITORY" --run-id "$SOURCE_RUN" --scene "$SCENE" --format "$LAYOUT" --workflow "$WORK/workflow.json" --run "$WORK/run.json" --artifacts "$WORK/artifacts.json" --out "$WORK/receipt.json"
+          python - <<'PY'
+          import json, os, pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'publish-existing'/'receipt.json';r=json.loads(p.read_text())
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              for k,v in [('source_commit',r['sourceCommit']),('tag',r['tag']),('scene',r['scene']),('layout',r['format']),('artifact_id',r['artifactId'])]:
+                  print(f'{k}={v}',file=f)
+          PY
+      - name: Checkout the exact source commit separately
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.resolve.outputs.source_commit }}
+          path: source-at-run
+          persist-credentials: false
+      - name: Download and verify historical full artifact, not re-render
+        id: verify
+        shell: bash
+        env:
+          SOURCE_COMMIT: ${{ steps.resolve.outputs.source_commit }}
+          ARTIFACT_ID: ${{ steps.resolve.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/publish-existing"
+          [[ "$(git -C source-at-run rev-parse HEAD)" == "$SOURCE_COMMIT" ]] || exit 1
+          if ! command -v ffprobe; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$WORK/source.zip"
+          mkdir "$WORK/verified"
+          python scripts/arachne_publish_existing.py extract --archive "$WORK/source.zip" --receipt "$WORK/receipt.json" --out "$WORK/verified/bundle"
+          python source-at-run/scripts/arachne_full.py --root source-at-run --scene "$SCENE" --out "$WORK/derived"
+          python scripts/arachne_publish_existing.py verify --bundle "$WORK/verified/bundle" --derived "$WORK/derived" --receipt "$WORK/receipt.json" --out "$WORK/verified/publication-proof.json"
+          PROOF_SHA=$(sha256sum "$WORK/verified/publication-proof.json" | cut -d' ' -f1)
+          echo "proof_sha=$PROOF_SHA" >> "$GITHUB_OUTPUT"
+          cat "$WORK/verified/publication-proof.json"
+      - name: Retain verified original artifact and proposed release metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-existing-full
+          path: ${{ runner.temp }}/publish-existing/verified/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    if: ${{ inputs.publish && github.ref == 'refs/heads/master' }}
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      # Same per-release lock as the original render-and-publish workflow.
+      group: arachne-v8-release-${{ needs.verify.outputs.scene }}-${{ needs.verify.outputs.layout }}-${{ needs.verify.outputs.source_commit }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.verify.outputs.tag }}
+      SOURCE_COMMIT: ${{ needs.verify.outputs.source_commit }}
+      PROOF_SHA: ${{ needs.verify.outputs.proof_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-existing-full
+          path: ${{ runner.temp }}/verified-existing
+      - name: Create new draft, verify every downloaded byte, then publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/verified-existing"; BUNDLE="$ROOT/bundle"; RECEIPT="$ROOT/publication-proof.json"
+          [[ "$(sha256sum "$RECEIPT" | cut -d' ' -f1)" == "$PROOF_SHA" ]] || exit 1
+          [[ "$(jq -r .tag "$RECEIPT")" == "$TAG" && "$(jq -r .sourceCommit "$RECEIPT")" == "$SOURCE_COMMIT" ]] || exit 1
+          (cd "$BUNDLE" && sha256sum -c SHA256SUMS)
+          [[ "$(sha256sum "$BUNDLE/SHA256SUMS" | cut -d' ' -f1)" == "$(jq -r .checksumManifestSHA256 "$RECEIPT")" ]] || exit 1
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$ROOT/releases.json"
+          python scripts/arachne_publish_existing.py absent-release --releases "$ROOT/releases.json" --receipt "$RECEIPT"
+          set +e; response=$(gh api --include "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" 2>&1); result=$?; set -e
+          if [[ $result -eq 0 ]]; then echo '::error::Existing tag; no overwrite'; exit 1; fi
+          if ! grep -Eq '^HTTP/[^ ]+ 404([[:space:]]|$)' <<< "$response"; then echo '::error::Cannot confirm absence of tag'; exit 1; fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
+            -f tag_name="$TAG" -f target_commitish="$SOURCE_COMMIT" -F draft=true -f make_latest=false \
+            -f name="Arachne native V8 full lesson / $(jq -r .scene "$RECEIPT") / $(jq -r .format "$RECEIPT")" \
+            -f body="Publication of the exact validated existing full render from Actions run $(jq -r .runId "$RECEIPT"). Original artifact $(jq -r .artifactDigest "$RECEIPT"). Archived native state order; not historical GUI recording. A failed upload or verification leaves this as an unmodified draft for explicit review. Short Pages previews unchanged." > "$ROOT/draft.json"
+          RID=$(jq -r .id "$ROOT/draft.json"); [[ "$RID" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$(jq -r .draft "$ROOT/draft.json")" == true && "$(jq -r .tag_name "$ROOT/draft.json")" == "$TAG" ]] || exit 1
+          UPLOAD="https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RID/assets"
+          for file in "$BUNDLE"/*; do
+            name=$(basename "$file"); [[ "$name" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]+$ ]] || exit 1
+            curl --fail-with-body --silent --show-error --max-time 600 --request POST \
+              --header "Authorization: Bearer $GH_TOKEN" --header 'Content-Type: application/octet-stream' \
+              --data-binary "@$file" "$UPLOAD?name=$name" > "$ROOT/upload-result.json"
+            [[ "$(jq -r .name "$ROOT/upload-result.json")" == "$name" && "$(jq -r .state "$ROOT/upload-result.json")" == uploaded ]] || exit 1
+          done
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases/$RID/assets?per_page=100" > "$ROOT/assets.json"
+          mkdir "$ROOT/downloaded"
+          jq -r '.[][] | [.id,.name] | @tsv' "$ROOT/assets.json" | while IFS=$'\t' read -r aid name; do
+            [[ "$aid" =~ ^[0-9]+$ && "$name" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]+$ ]] || exit 1
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$aid" > "$ROOT/downloaded/$name"
+          done
+          diff <(find "$BUNDLE" -maxdepth 1 -type f -printf '%f\n' | sort) <(find "$ROOT/downloaded" -maxdepth 1 -type f -printf '%f\n' | sort)
+          cmp "$BUNDLE/SHA256SUMS" "$ROOT/downloaded/SHA256SUMS"
+          (cd "$ROOT/downloaded" && sha256sum -c SHA256SUMS)
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RID" -F draft=false -f make_latest=false > "$ROOT/published.json"
+          [[ "$(jq -r .draft "$ROOT/published.json")" == false && "$(jq -r .tag_name "$ROOT/published.json")" == "$TAG" ]] || exit 1
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > "$ROOT/tag.json"
+          [[ "$(jq -r .object.sha "$ROOT/tag.json")" == "$SOURCE_COMMIT" && "$(jq -r .object.type "$ROOT/tag.json")" == commit ]] || exit 1
+          # Re-download the now-public MP4 anonymously via its canonical asset URL.
+          FILE=$(jq -r .video.file "$RECEIPT"); URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$FILE"
+          curl --fail-with-body --location --silent --show-error --max-time 600 "$URL" -o "$ROOT/public-video.mp4"
+          [[ "$(sha256sum "$ROOT/public-video.mp4" | cut -d' ' -f1)" == "$(jq -r .video.sha256 "$RECEIPT")" ]] || exit 1
+          mkdir "$ROOT/registration"
+          jq --arg url "https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" --argjson rid "$RID" --arg registeredAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '. + {url:$url,releaseId:$rid,registeredAt:$registeredAt,publicationVerified:true}' "$RECEIPT" > "$ROOT/registration/release-registration.json"
+          cat "$ROOT/registration/release-registration.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-registration
+          path: ${{ runner.temp }}/verified-existing/registration/release-registration.json
+          if-no-files-found: error
+          retention-days: 14

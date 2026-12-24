@@ -39,6 +39,8 @@ jobs:
         run: |
           mkdir -p release-assets
           python scripts/play_mirror.py --index releases.index.json --assets-dir release-assets --fetch
+      - name: Stage verified Arachne full-movie releases
+        run: python scripts/arachne_release_index.py --root . --assets-dir release-assets
       - name: Build static site
         shell: bash
         run: |

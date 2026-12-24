@@ -1,0 +1,169 @@
+"""Full film listing never replaces the archived short film player."""
+import copy
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+import io
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import arachne_release_index as full
+import site_build
+
+WORK = json.loads((ROOT / full.BASE / "catalog.json").read_text())["works"][0]
+
+
+def row_fixture():
+    # No actual release creation; only mocked verified metadata in isolated tests.
+    commit = "a"*40
+    tag = f"arachne-full-v8-n19-landscape-{commit}"
+    fake_mp4 = b"test-only payload, not a public release"
+    row = {"scene":"n19", "format":"landscape", "sourceCommit":commit,
+           "tag":tag, "url":f"{full.GITHUB}/releases/tag/{tag}",
+           "sourceZipSha256":WORK["files"]["source.zip"]["sha256"],
+           "sourceArchiveSha256":WORK["files"]["scene.arcd"]["sha256"],
+           "video":{"file":"n19-full-landscape.mp4","bytes":len(fake_mp4),"sha256":hashlib.sha256(fake_mp4).hexdigest()},
+           "totalSteps":829,"renderedSteps":829,"durationSeconds":829.0,"fps":24,"width":1280,"height":720,
+           "complete":True,"publicationVerified":True,"releaseId":123}
+    return row, fake_mp4
+
+
+def release_fixture(row):
+    return {"id":123,"draft":False,"tag_name":row["tag"],"html_url":row["url"],
+            "assets":[{"name":row["video"]["file"],"state":"uploaded","size":row["video"]["bytes"],
+                       "digest":"sha256:"+row["video"]["sha256"],
+                       "browser_download_url":f"{full.GITHUB}/releases/download/{row['tag']}/{row['video']['file']}"}]}
+
+
+class FullEntryTest(unittest.TestCase):
+    def fixture(self,tmp,row):
+        root=Path(tmp)/"root"
+        dest=root/full.BASE/"n19"
+        dest.mkdir(parents=True)
+        shutil.copyfile(ROOT/full.BASE/"n19/source.zip",dest/"source.zip")
+        (root/full.BASE/"catalog.json").write_text(json.dumps({"schema":1,"works":[WORK]}))
+        index=root/full.INDEX
+        index.write_text(json.dumps({"schema":1,"releases":[row]}))
+        assets=Path(tmp)/"assets"
+        folder=assets/row["tag"]
+        folder.mkdir(parents=True)
+        return root,index,assets,folder
+
+    def test_empty_index_no_full_promotion_original_player_unchanged(self):
+        files=site_build.build(ROOT,use_releases=False)
+        gallery=files["arachne/index.html"].decode()
+        self.assertIn("完整逐件成片：尚无已核验的当前版本公开发布",gallery)
+        self.assertNotIn("下载完整 MP4",gallery)
+        self.assertNotIn("arachne/full/n19-landscape.mp4",files)
+        for scene in ("n19","n20","n21"):
+            for name in ("player.html","player.js","lesson-steps.js","portrait.mp4","landscape.mp4","source.zip","scene.arcd"):
+                rel=f"{full.BASE}/{scene}/{name}"
+                self.assertEqual(files[rel],(ROOT/rel).read_bytes())
+
+    def test_staged_public_receipt_and_mirror_are_both_required_for_online_play(self):
+        row,payload=row_fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            root,index,assets,folder=self.fixture(tmp,row)
+            self.assertEqual(full.read_index(root,[WORK]),[row])
+            self.assertEqual(full.inspect(root,[WORK],assets)["n19"],[])
+            rec=full.validate_public(row,release_fixture(row))
+            (folder/"arachne-public-release.json").write_text(json.dumps(rec))
+            item=full.inspect(root,[WORK],assets)["n19"][0]
+            self.assertIsNone(item["mirror"])
+            self.assertIn("/releases/download/",item["download"])
+            vid=folder/row["video"]["file"]
+            vid.write_bytes(payload)
+            ready=full.inspect(root,[WORK],assets)["n19"][0]
+            self.assertEqual(ready["mirror"],vid)
+            # Site-level integration with test-only mirror bytes, no actual index modified.
+            with patch("arachne_release_index.inspect",return_value={"n19":[ready],"n20":[],"n21":[]}):
+                files=site_build.build(ROOT,use_releases=False)
+            gallery=files["arachne/index.html"].decode()
+            self.assertIn('src="full/n19-landscape.mp4"',gallery)
+            self.assertIn("完整逐件 · 横屏 · 13:49 · 829 步",gallery)
+            self.assertIn("下载完整 MP4",gallery)
+            self.assertIn("player.html",gallery)
+            self.assertEqual(files["arachne/full/n19-landscape.mp4"],payload)
+            self.assertEqual(files[f"{full.BASE}/n19/lesson-steps.js"],(ROOT/full.BASE/"n19/lesson-steps.js").read_bytes())
+            vid.write_bytes(b"changed")
+            self.assertIsNone(full.inspect(root,[WORK],assets)["n19"][0]["mirror"])
+
+    def test_wrong_scene_tag_commit_layout_duration_and_public_flags_rejected(self):
+        row,_=row_fixture()
+        for key,bad in (("scene","n20"),("format","../portrait"),("sourceCommit","main"),("tag","fake"),
+                        ("durationSeconds",38.5),("totalSteps",5),("renderedSteps",5),("complete",False),("publicationVerified",False)):
+            with self.subTest(key=key), tempfile.TemporaryDirectory() as tmp:
+                root,index,_,_=self.fixture(tmp,row)
+                changed={**row,key:bad};index.write_text(json.dumps({"schema":1,"releases":[changed]}))
+                with self.assertRaises(ValueError):full.read_index(root,[WORK])
+
+    def test_stale_source_not_promoted(self):
+        row,_=row_fixture()
+        for key in ("sourceZipSha256","sourceArchiveSha256"):
+            with self.subTest(key=key), tempfile.TemporaryDirectory() as tmp:
+                root,index,assets,_=self.fixture(tmp,row)
+                changed={**row,key:"b"*64};index.write_text(json.dumps({"schema":1,"releases":[changed]}))
+                self.assertEqual(full.read_index(root,[WORK]),[])
+                self.assertEqual(full.inspect(root,[WORK],assets)["n19"],[])
+
+    def test_private_or_wrong_release_metadata_not_advertised(self):
+        row,_=row_fixture()
+        for path in ("draft","digest","url","size"):
+            with self.subTest(path=path):
+                r=release_fixture(row)
+                if path=="draft":r["draft"]=True
+                elif path=="digest":r["assets"][0]["digest"]="sha256:"+"c"*64
+                elif path=="size":r["assets"][0]["size"]+=1
+                else:r["assets"][0]["browser_download_url"]="https://example.com/not-safe"
+                with self.assertRaises(ValueError):full.validate_public(row,r)
+
+    def test_pages_staging_transient_failure_and_bounded_download_fallback(self):
+        row,_=row_fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            root,index,assets,folder=self.fixture(tmp,row)
+            (folder/"arachne-public-release.json").write_text(json.dumps(full.validate_public(row,release_fixture(row))))
+            with patch("arachne_release_index.open_public",side_effect=OSError("temporary network failure")):
+                full.stage(root,assets)
+            self.assertEqual(full.inspect(root,[WORK],assets)["n19"],[])
+            with patch("arachne_release_index.open_public",return_value=io.BytesIO(json.dumps(release_fixture(row)).encode())) as req:
+                with patch("arachne_release_index.MAX_MIRROR_BYTES",1):
+                    full.stage(root,assets)
+                self.assertEqual(req.call_count,1)
+            entry=full.inspect(root,[WORK],assets)["n19"][0]
+            self.assertIsNone(entry["mirror"])
+            self.assertIn("/releases/download/",entry["download"])
+
+    def test_n21_glass_annex_counts_as_separate_state(self):
+        row,_=row_fixture()
+        work=next(w for w in json.loads((ROOT/full.BASE/"catalog.json").read_text())["works"] if w["id"]=="n21")
+        cid="n21";tag=f"arachne-full-v8-{cid}-landscape-{row['sourceCommit']}"
+        row.update(scene=cid,tag=tag,url=f"{full.GITHUB}/releases/tag/{tag}",
+                   sourceZipSha256=work["files"]["source.zip"]["sha256"],sourceArchiveSha256=work["files"]["scene.arcd"]["sha256"],
+                   totalSteps=1505,renderedSteps=1505,durationSeconds=1505.0)
+        row["video"]["file"]="n21-full-landscape.mp4"
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);dest=root/full.BASE/cid;dest.mkdir(parents=True)
+            shutil.copyfile(ROOT/full.BASE/cid/"source.zip",dest/"source.zip")
+            index=root/full.INDEX;index.write_text(json.dumps({"schema":1,"releases":[row]}))
+            self.assertEqual(full.read_index(root,[work]),[row])
+            row.update(totalSteps=1504,renderedSteps=1504,durationSeconds=1504.0)
+            index.write_text(json.dumps({"schema":1,"releases":[row]}))
+            with self.assertRaisesRegex(ValueError,"invalid full film timing"):
+                full.read_index(root,[work])
+
+    def test_legitimate_small_full_film_not_confused_with_smoke(self):
+        row,_=row_fixture()
+        small={**WORK,"parts":1}
+        row.update(totalSteps=1,renderedSteps=1,durationSeconds=1)
+        with tempfile.TemporaryDirectory() as tmp:
+            root,index,_,_=self.fixture(tmp,row)
+            self.assertEqual(full.read_index(root,[small]),[row])
+
+
+if __name__=="__main__":
+    unittest.main()

@@ -105,6 +105,7 @@ import course_artifacts  # noqa: E402  (Pages-consumed course artifacts, indepen
 import split_viewer  # noqa: E402  (historical course source lookup for split viewer data)
 import site_course_actions  # noqa: E402
 import site_arachne  # noqa: E402
+import arachne_release_index  # noqa: E402
 import viewer_split  # noqa: E402  (latest player shell over versioned published lesson data)
 import viewer_shell  # noqa: E402  (lesson data serialization for the progressive base payload)
 import lesson_chunks  # noqa: E402  (R7-A progressive geometry chunk plan + reconstruction check)
@@ -1362,6 +1363,11 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
         files[posixpath.join(posixpath.dirname(plan.presentation_out), PRESENTATION_CSS_FILE)] = (
             presentation_css(plan).encode("utf-8"))
     if plan.gallery_out:
+        plan.gallery_full = arachne_release_index.inspect(root, plan.gallery_works, release_assets)
+        for entries in plan.gallery_full.values():
+            for entry in entries:
+                if entry["mirror"] is not None:
+                    files[entry["out"]] = entry["mirror"].read_bytes()
         pages[plan.gallery_out] = site_arachne.render_gallery(plan)
     if plan.dev_out:
         pages[plan.dev_out] = render_dev_index(plan)
@@ -1394,6 +1400,8 @@ def build(root=ROOT, releases_dir=None, use_releases=True, release_assets=None, 
         inputs[source] = sha256((root / source).read_bytes()).hexdigest()
     if plan.gallery_out:
         inputs[site_arachne.CATALOG] = sha256((root / site_arachne.CATALOG).read_bytes()).hexdigest()
+        if (root / arachne_release_index.INDEX).is_file():
+            inputs[arachne_release_index.INDEX] = sha256((root / arachne_release_index.INDEX).read_bytes()).hexdigest()
         for path in plan.assets:
             if path.startswith(site_arachne.ASSET_ROOT + "/"):
                 inputs[path] = sha256(files[path]).hexdigest()

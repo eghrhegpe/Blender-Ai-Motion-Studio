@@ -587,6 +587,7 @@ def _learn_lab_css():
 .arachne-evidence{font-size:.85rem;color:var(--soft);line-height:1.6}
 .arachne-downloads{border-top:1px solid var(--line);padding:.65rem 0;margin-top:.75rem}
 .arachne-downloads summary{cursor:pointer;font-size:.9rem;color:var(--link)}
+.arachne-full-video{display:block;width:100%;max-height:70vh;background:#111;margin:.75rem 0}
 .arachne-downloads .cta-row{margin-top:.6rem;gap:.5rem}
 @media(max-width:640px){.arachne-gallery{grid-template-columns:1fr}.arachne-copy{padding:.9rem}}
 """

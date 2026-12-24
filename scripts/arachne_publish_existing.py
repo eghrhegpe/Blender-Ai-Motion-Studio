@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Validate an already-completed full Arachne V8 workflow artifact for publication.
+No renderer, writes to the repository, or GitHub mutations occur in this helper.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import zipfile
+
+from arachne_v8_bundle import check_sums, video_probe
+
+WORKFLOW_PATH = '.github/workflows/arachne-full-release.yml'
+V8_BLOB = '590ad52aaef95db5e66cc5150ce9d190803174a6'
+REPO = 'eghrhegpe/Blender-Ai-Motion-Studio'
+MAX_ZIP = 2_000_000_000
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def load(p):
+    return json.loads(Path(p).read_text(encoding='utf-8'))
+
+
+def save(p, d):
+    Path(p).write_text(json.dumps(d, ensure_ascii=False, indent=2)+'\n',encoding='utf-8')
+
+
+def sha(p):
+    with Path(p).open('rb') as f:
+        return hashlib.file_digest(f,'sha256').hexdigest()
+
+
+def digest(value, size=64):
+    return isinstance(value,str) and bool(re.fullmatch(f'[0-9a-f]{{{size}}}',value))
+
+
+def scene_id(value):
+    require(isinstance(value,str) and re.fullmatch('[a-z0-9][a-z0-9-]{0,31}',value) and value!='all','unsafe catalog scene ID')
+    return value
+
+
+def resolve_run(repo, run_id, scene, layout, workflow, run, artifact_pages):
+    scene=scene_id(scene)
+    require(repo==REPO and isinstance(run_id,int) and run_id>0,'unexpected repository/run ID')
+    require(layout in ('landscape','portrait'),'unsupported orientation')
+    require(run['id']==run_id and run['status']=='completed' and run['conclusion']=='success','run is not completed successfully')
+    require(run['event']=='workflow_dispatch' and run['head_branch']=='master','source must be a manual master run')
+    require(workflow['path']==WORKFLOW_PATH and run['workflow_id']==workflow['id'] and run['path']==WORKFLOW_PATH,'run belongs to another workflow')
+    require(run['repository']['full_name'].lower()==repo.lower() and run['head_repository']['full_name'].lower()==repo.lower(),'source run from another repository/fork')
+    commit=run['head_sha'];require(digest(commit,40),'invalid source commit')
+    exp=f'arachne-v8-{scene}-full-{layout}'
+    matches=[a for page in artifact_pages for a in page['artifacts'] if a['name']==exp]
+    require(len(matches)==1,'exact full artifact missing/duplicated (smoke artifacts are not eligible)')
+    asset=matches[0];require(not asset['expired'] and asset['size_in_bytes']>0 and asset['size_in_bytes']<=MAX_ZIP,'artifact expired or unsupported size')
+    require(asset['workflow_run']['id']==run_id and asset['workflow_run']['head_sha']==commit and asset['workflow_run']['repository_id']==run['repository']['id'] and asset['workflow_run']['head_repository_id']==run['head_repository']['id'],'artifact is not bound to selected run/commit/repo')
+    d=asset['digest'];require(isinstance(d,str) and d.startswith('sha256:') and digest(d[7:]),'GitHub artifact SHA256 unavailable')
+    require(isinstance(asset['id'],int) and asset['id']>0,'invalid artifact ID')
+    return {'scene':scene,'format':layout,'runId':run_id,'sourceCommit':commit,'workflowId':workflow['id'],'repository':repo,'artifactId':asset['id'],'artifactName':exp,'artifactDigest':d,'artifactBytes':asset['size_in_bytes'],'tag':f'arachne-full-v8-{scene}-{layout}-{commit}'}
+
+
+def safe_extract(archive,out,receipt):
+    require(archive.stat().st_size==receipt['artifactBytes'] and 'sha256:'+sha(archive)==receipt['artifactDigest'],'download ZIP digest/length differs from GitHub artifact metadata')
+    out.mkdir(parents=True,exist_ok=False)
+    with zipfile.ZipFile(archive) as z:
+        entries=z.infolist()
+        require(0<len(entries)<=1000 and sum(i.file_size for i in entries)<=MAX_ZIP,'unsupported archive size/member count')
+        names=set()
+        for i in entries:
+            name=i.filename
+            require(not i.is_dir() and re.fullmatch('[A-Za-z0-9][A-Za-z0-9_.-]{0,150}',name) and name not in names and not (i.external_attr>>16 & 0o170000)==0o120000,'invalid/duplicate ZIP member')
+            names.add(name)
+        for i in entries:
+            with z.open(i) as src,(out/i.filename).open('xb') as dst:
+                shutil.copyfileobj(src,dst)
+    check_sums(out)
+
+
+def verify_bundle(bundle,derived,receipt):
+    check_sums(bundle)
+    data,proof=load(derived/'steps.json'),load(derived/'proof.json')
+    require(proof['scene']==receipt['scene'] and proof['allOriginalNodeMappingsVerified'] is True,'unverified derived source')
+    require((bundle/'steps.json').read_bytes()==(derived/'steps.json').read_bytes() and (bundle/'source-proof.json').read_bytes()==(derived/'proof.json').read_bytes(),'artifact source proof/recipe differs from source commit')
+    source={'stepsSha256':sha(derived/'steps.json'),'glbSha256':sha(derived/'model.glb'),'archiveSha256':proof['catalogInputs']['scene.arcd']['sha256'],'v8GitBlob':V8_BLOB}
+    require(source['stepsSha256']==proof['stepsSha256'] and source['glbSha256']==proof['glbSha256'],'source bytes/proof mismatch')
+    manifest=load(bundle/'frame-manifest.json');steps=data['steps'];annex=data.get('glassAnnex');total=len(steps)+int(bool(annex))
+    require(len(steps)==proof['parts'] and total>0,'empty or truncated source recipe')
+    require(manifest['schema']=='arachne-native-v8-merged-v1' and manifest['mode']=='full' and manifest['complete'] is True and manifest['scene']==receipt['scene'] and manifest['layout']==receipt['format'],'not the requested complete native V8 lesson')
+    require(manifest['source']==source and manifest['totalSteps']==manifest['renderedSteps']==total,'manifest source or total step mismatch')
+    w,h=(1280,720) if receipt['format']=='landscape' else (720,1280)
+    require((manifest['width'],manifest['height'],manifest['fps'],manifest['encodedFrameCount'])==(w,h,24,total*24),'manifest frame count/format mismatch')
+    require(manifest['mergedDecodedSampleParity'] is True and manifest['sampledFramesPerState']==2,'missing verified decoded source ordering')
+    frames=manifest['frames'];require([f['step'] for f in frames]==list(range(1,total+1)),'incomplete/reordered native sequence')
+    require(len({f['sha256'] for f in frames})==total,'duplicate image digests')
+    for i,f in enumerate(frames,1):
+        require(digest(f['sha256']) and digest(f['nativeCaptureSha256']) and f['file']==f'frames/{i:06d}.png','unverified frame evidence')
+        step=steps[i-1] if i<=len(steps) else None
+        params=step['params'] if step is not None else {}
+        gui=step.get('gui',{}) if step is not None else {}
+        menu=gui.get('menu')
+        if menu is None and step is not None:menu=step.get('teaching',{}).get('gui',{}).get('menu')
+        candidate=step is not None and isinstance(menu,list) and not params.get('bevel') and not params.get('radius') and gui.get('status')!='unsupported'
+        require(f['totalParts']==len(steps) and f['visible']==min(i,len(steps)) and f['node']==(step['node'] if step is not None else None) and f['name']==(step['name'] if step is not None else '玻璃透射材质导入') and f['glassApplied'] is (i>len(steps)) and f.get('hasHistoricalKeys') is False and f['guiCandidate'] is bool(candidate),'native state/GUI candidate claim mismatch')
+        if annex:
+            materials=f['glassMaterial'];require(f['glassObjects']==len(annex['nodeIndices']) and isinstance(materials,list) and len(materials)==1,'glass ownership mismatch')
+            m=materials[0];opaque=i<=len(steps);derived=annex['derivedMaterial'];pbr=annex['opaqueMaterialPbrLinear'] if opaque else derived['pbrMetallicRoughness']
+            close=lambda a,b:isinstance(a,(int,float)) and not isinstance(a,bool) and abs(a-b)<1e-8
+            t=0 if opaque else derived['extensions']['KHR_materials_transmission']['transmissionFactor']
+            require(close(m['transmission'],t) and close(m['roughness'],pbr['roughnessFactor']) and close(m['metalness'],pbr['metallicFactor']) and close(m['opacity'],pbr['baseColorFactor'][3]) and len(m['color'])==3 and all(close(a,b) for a,b in zip(m['color'],pbr['baseColorFactor'][:3])) and m['transparent'] is False and (opaque or close(m['ior'],derived['extensions']['KHR_materials_ior']['ior'])),'per-frame glass PBR differs from archived state')
+        else:require(f['glassObjects']==0 and f.get('glassMaterial') is None,'unexpected glass state')
+    next_step=1
+    for shard in manifest['shards']:
+        r=shard['range'];require(r['start']==next_step and r['start']<=r['end']<=total and digest(shard['manifestSHA256']) and digest(shard['videoSHA256']),'shard range/provenance mismatch')
+        next_step=r['end']+1
+    require(next_step==total+1,'incomplete shard coverage')
+    samples=manifest['samples'];seen=set()
+    for item in samples:
+        n=item['step'];name=f'sample-{n:06d}.png'
+        require(1<=n<=total and n not in seen and item['file']==name and item['sha256']==frames[n-1]['sha256']==sha(bundle/name),'sample image mismatch')
+        seen.add(n)
+    require(1 in seen and total in seen,'missing opening/final sample evidence')
+    expected=f'{receipt["scene"]}-full-{receipt["format"]}.mp4';video=manifest['video'];path=bundle/expected
+    require(video['file']==expected and video['bytes']==path.stat().st_size and video['sha256']==sha(path),'full video mismatch')
+    allowed={'steps.json','source-proof.json','frame-manifest.json','SHA256SUMS',expected}|{f'sample-{i:06d}.png' for i in seen}
+    require({p.name for p in bundle.iterdir()}==allowed,'unexpected publication assets')
+    probe=video_probe(path,total*24,w,h);duration=float(probe['format']['duration'])
+    return {**receipt,'complete':True,'video':video,'totalSteps':total,'renderedSteps':total,'fps':24,'width':w,'height':h,'durationSeconds':duration,'sourceZipSha256':proof['catalogInputs']['source.zip']['sha256'],'sourceArchiveSha256':source['archiveSha256'],'manifestSHA256':sha(bundle/'frame-manifest.json'),'checksumManifestSHA256':sha(bundle/'SHA256SUMS')}
+
+
+def require_absent_release(release_pages,tag):
+    require(not any(r['tag_name']==tag for page in release_pages for r in page),'tag already has a draft or published release; no overwrite')
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='cmd',required=True)
+    q=sub.add_parser('resolve');q.add_argument('--repo',required=True);q.add_argument('--run-id',type=int,required=True);q.add_argument('--scene',required=True);q.add_argument('--format',required=True);q.add_argument('--workflow',type=Path,required=True);q.add_argument('--run',type=Path,required=True);q.add_argument('--artifacts',type=Path,required=True);q.add_argument('--out',type=Path,required=True)
+    q=sub.add_parser('extract');q.add_argument('--archive',type=Path,required=True);q.add_argument('--receipt',type=Path,required=True);q.add_argument('--out',type=Path,required=True)
+    q=sub.add_parser('verify');q.add_argument('--bundle',type=Path,required=True);q.add_argument('--derived',type=Path,required=True);q.add_argument('--receipt',type=Path,required=True);q.add_argument('--out',type=Path,required=True)
+    q=sub.add_parser('absent-release');q.add_argument('--releases',type=Path,required=True);q.add_argument('--receipt',type=Path,required=True)
+    a=p.parse_args()
+    if a.cmd=='resolve':save(a.out,resolve_run(a.repo,a.run_id,a.scene,a.format,load(a.workflow),load(a.run),load(a.artifacts)))
+    elif a.cmd=='extract':safe_extract(a.archive,a.out,load(a.receipt))
+    elif a.cmd=='verify':save(a.out,verify_bundle(a.bundle,a.derived,load(a.receipt)))
+    else:require_absent_release(load(a.releases),load(a.receipt)['tag'])
+
+
+if __name__=='__main__':main()
