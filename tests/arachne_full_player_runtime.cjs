@@ -24,13 +24,23 @@ class Video extends Element{
  load(){const p=this.src.includes('portrait');if(p&&this.failPortrait){this.fire('error');return;}this.videoHeight=p?1280:720;this.videoWidth=p?720:1280;this._time=0;this.fire('loadedmetadata')}
 }
 const src=fs.readFileSync(join(__dirname,'../scripts/arachne_full_player.js'),'utf8');
-function load({badDuration=false,both=false}={}){
+function load({badDuration=false,both=false,batches=false}={}){
  const elems={},total=829;const video=new Video(badDuration?38.5:total);
  const data={totalSteps:total,fps:24,defaultFormat:'landscape',formats:{landscape:{src:'n19-landscape.mp4',width:1280,height:720,download:'landscape.mp4'}},perPartReplayVerified:true,
  chapters:[{index:1,title:'first',start:0,end:250,cue:''},{index:2,title:'second',start:250,end:500,cue:''},{index:3,title:'last',start:500,end:829,cue:''}],
  parts:Array.from({length:total},(_,i)=>({name:'part'+(i+1),chapter:i<250?1:i<500?2:3,params:{shape:'cube',size:[1,2,3]},gui:{menu:null},cli:'fixture'}))};
  if(both)data.formats.portrait={src:'n19-portrait.mp4',width:720,height:1280,download:'portrait.mp4'};
+ if(batches){
+  data.batchNavigation={nativeBatchCount:4,units:[
+    {index:1,kind:'native-batch',chapter:1,start:0,end:20,count:20,revision:1,repetitions:[]},
+    {index:2,kind:'native-batch',chapter:1,start:20,end:250,count:230,revision:2,repetitions:[]},
+    {index:3,kind:'native-batch',chapter:2,start:250,end:500,count:250,revision:3,repetitions:[]},
+    {index:4,kind:'native-batch',chapter:3,start:500,end:828,count:328,revision:4,repetitions:[]},
+    {index:5,kind:'material-annex',chapter:3,start:828,end:829,count:0,revision:null,repetitions:[]}]};
+  data.parts[828]={name:'derived glass',chapter:3,annex:true,params:{affectedPanels:192,opaqueMaterial:{},derivedMaterial:{}}};
+ }
  const ids=['chapter','prev','next','stepInput','go','play','practice','speed','status','params','counter','partName','evidence','fullDownload'];
+ if(batches)ids.push('batch','batchEnd','pauseUnit');
  for(const id of ids)elems[id]=new Element();
  elems.video=video;
  const buttons=both?Object.keys(data.formats).map(f=>{const b=new Element('button');b.dataset={format:f};return b}):[];
@@ -51,6 +61,7 @@ function load({badDuration=false,both=false}={}){
  assert.equal(v.paused,true);assert.equal(v.currentTime,.5);assert.match(e.status.textContent,/已暂停/);
  e.play.click();v.advance(1.55);assert.equal(v.paused,true);assert.equal(v.currentTime,1.5);
  e.speed.value='1.5';e.speed.onchange();assert.equal(v.playbackRate,1.5);
+ e.speed.value='3';e.speed.onchange();assert.equal(v.playbackRate,3);
 }
 {
  const {elems:e}=load({badDuration:true});assert.equal(e.chapter.disabled,true);assert.match(e.status.textContent,/不匹配/);
@@ -74,4 +85,18 @@ function load({badDuration=false,both=false}={}){
  v.flushSeek();assert.match(e.status.textContent,/已暂停/);assert.equal(v.seeking,false);
  e.play.click();v.advance(1.6);v.flushSeek();assert.equal(v.currentTime,1.5);assert.match(e.status.textContent,/已暂停/);
 }
-console.log('Full-player runtime: chapter/step/terminal clamp, exact pause, speed, 38.5s mismatch, two-format state sync passed');
+{
+ const {elems:e,video:v}=load({batches:true});v.deferSeek=true;
+ assert.equal(e.batch.children.length,5);assert.equal(e.batch.value,'1');
+ e.batch.value='2';e.batch.onchange();v.flushSeek();assert.equal(v.currentTime,20.5);
+ e.batchEnd.click();v.flushSeek();assert.equal(v.currentTime,249.5);assert.equal(e.partName.textContent,'part250');
+ e.pauseUnit.value='batch';e.practice.checked=true;e.pauseUnit.onchange();e.practice.onchange();e.play.click();v.advance(501);
+ assert.equal(v.paused,true);assert.equal(v.currentTime,499.5);v.flushSeek();assert.match(e.status.textContent,/原生批次完成态/);
+ e.batch.value='4';e.batch.onchange();v.flushSeek();assert.equal(v.currentTime,500.5);
+ e.batchEnd.click();v.flushSeek();assert.equal(v.currentTime,827.5);e.play.click();v.advance(829);
+ assert.equal(v.currentTime,828.5);v.flushSeek();assert.match(e.status.textContent,/独立材质派生终态/);
+ assert.equal(e.partName.textContent,'derived glass');assert.equal(e.batchEnd.textContent,'派生终态');
+ e.practice.checked=true;e.pauseUnit.value='part';e.pauseUnit.onchange();e.batch.value='1';e.batch.onchange();v.flushSeek();
+ assert.equal(v.currentTime,.5);e.play.click();v.advance(2.01);assert.equal(v.currentTime,1.5);v.flushSeek();assert.match(e.status.textContent,/该件完成状态/);
+}
+console.log('Full-player runtime: chapter/step/terminal clamp, exact pause, speed, 38.5s mismatch, two-format state sync and original batch/annex navigation passed');

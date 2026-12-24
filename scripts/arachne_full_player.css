@@ -16,7 +16,7 @@ nav{padding:.25rem 0;border-top:1px solid #304753}nav .row{justify-content:flex-
 button,select,input[type=number]{font:inherit;color:inherit;background:#213c47;border:1px solid #45616a;border-radius:.3rem;padding:.3rem .5rem;min-height:34px}
 button:enabled{cursor:pointer}button:disabled,select:disabled{opacity:.5}button[aria-pressed=true]{background:#9cd7cc;color:#0d202a}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #ffdc96;outline-offset:2px}
-#chapter{flex:1;min-width:0;max-width:100%;width:0}#stepInput{width:5.25rem}#speed{width:4.8rem}.note{margin:.35rem 0}
+#chapter,#batch{flex:1;min-width:0;max-width:100%;width:0}#stepInput{width:5.25rem}#speed{width:4.8rem}.note{margin:.35rem 0}
 footer{justify-content:flex-start;gap:.7rem;padding-top:.3rem;border-top:1px solid #304753}
 @media(max-width:480px){main{padding:.4rem;gap:.3rem}header,footer,.step-line,.note{font-size:.7rem}nav .row{gap:.3rem}
 button,select,input[type=number]{padding:.25rem .35rem;font-size:.8rem;min-height:34px}#stepInput{width:4.5rem}#speed{width:4.2rem}

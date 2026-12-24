@@ -169,3 +169,5 @@ python tools/verify_goblet_online.py --chromium /usr/local/bin/chromium   # 线�
 独立的 [Arachne 作品专区](https://eghrhegpe.github.io/Blender-Ai-Motion-Studio/arachne/index.html) 由 site.json 的 gallery 声明和 docs/media/arachne/catalog.json 派生。目录仅有完整原生场景，不新增 Blender 课程、不写入课程产物或 release 清单。媒体与归档按固定角色、大小和 SHA-256 校验，缺失或改变会停止建站；原有 Pages 资产预算继续适用。
 
 播放器沿用现有作品交付中的窄窗章节页，支持横竖屏、视频进度、真实阶段参数和下载离线课件。视频不是 GUI 录屏，原生 CLI 批次和 GUI 实证的范围在每个作品卡明确说明。脚本只在这三份独立播放器中运行，图库页面本身仍为无脚本静态页。发布物和源码许可请见 LICENSE-SCOPE.md；Arachne 上游链接保留在作品区。
+
+完整逐件播放器另由已验证长片的 `frame-manifest.json` 与 `steps.json` 生成，不替换短片章轴。原生批次导航使用真实回执的修订和累计部件数，并逐件检查来源索引；可在逐件与原批次完成态间选暂停粒度，独立材质派生仍单列。相同参数、同轴等距的相邻部件仅给出观察规律及误差，不伪造阵列或 GUI 行为。建模时可将同一设计章节的新增部件合批，保留章末检查点；不要求作者为每件保存或渲染。历史原逐件影片、来源文件和修订记录不得因合批而改写。

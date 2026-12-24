@@ -9,6 +9,8 @@ import json
 from pathlib import Path
 import re
 
+from arachne_native_batch_nav import native_batch_navigation
+
 HERE = Path(__file__).resolve().parent
 MAX_EVIDENCE_BYTES = 16 * 1024 * 1024
 HEX = re.compile(r"[0-9a-f]{64}")
@@ -112,9 +114,11 @@ def navigation(row, manifest_path, steps_path):
     require(len(parts) == total, "step projection incomplete")
     require(all(isinstance(c["title"], str) and isinstance(c["cue"], str) for c in chapters)
             and all(isinstance(s["name"], str) for s in parts), "invalid display labels")
+    batch_navigation = native_batch_navigation(spec)
     return {"scene": row["scene"], "stepsSha256": step_sha, "fps": 24, "totalSteps": total,
             "coordinateFrame": spec["coordinateFrame"], "perPartReplayVerified": spec["perPartReplayVerified"],
-            "chapters": chapters, "parts": parts, "guiNotes": notes}
+            "chapters": chapters, "parts": parts, "guiNotes": notes,
+            "batchNavigation": batch_navigation}
 
 
 def ready_entries(entries):
@@ -151,6 +155,16 @@ def build_player(item, entries):
     label = "横屏原片（窄窗适配）" if data["defaultFormat"] == "landscape" and not formats else "已验证完整成片"
     url = escape(data["formats"][data["defaultFormat"]]["src"], quote=True)
     download = escape(preferred["download"], quote=True)
+    batch = data.get("batchNavigation")
+    batch_controls = (
+        '<div class="row"><label for="batch">原生批次</label><select id="batch" disabled></select>'
+        '<button type="button" id="batchEnd" disabled>批次完成态</button></div>'
+    ) if batch else ""
+    pause_label = "自动暂停" if batch else "逐件自动暂停"
+    pause_unit = (
+        '<label for="pauseUnit">暂停单位</label><select id="pauseUnit" disabled>'
+        '<option value="part" selected>逐件</option><option value="batch">原始批次</option></select>'
+    ) if batch else ""
     html = f"""<!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · 完整逐件窄窗</title><link rel="stylesheet" href="full-player.css">
@@ -163,10 +177,11 @@ def build_player(item, entries):
 <details id="detail"><summary>查看真实参数、候选界面值与 CLI</summary><div id="params"></div></details></section>
 <nav aria-label="逐件跟练控制">
 <div class="row"><label for="chapter">章节</label><select id="chapter" disabled></select></div>
+{batch_controls}
 <div class="row"><button id="prev" disabled aria-label="上一个部件">−1 步</button><button id="next" disabled aria-label="下一个部件">+1 步</button>
 <label for="stepInput">第</label><input id="stepInput" type="number" min="1" max="{data['totalSteps']}" step="1" value="1" disabled><button id="go" disabled>跳转</button></div>
-<div class="row"><button id="play" disabled>播放</button><label><input type="checkbox" id="practice" disabled>逐件自动暂停</label>
-<label for="speed">速度</label><select id="speed" disabled><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>{formats}</div>
+<div class="row"><button id="play" disabled>播放</button><label><input type="checkbox" id="practice" disabled>{pause_label}</label>{pause_unit}
+<label for="speed">速度</label><select id="speed" disabled><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option></select>{formats}</div>
 <p class="note" id="status" role="status">GUI 等效步骤未实证；不是原始键鼠录屏。</p>
 </nav>
 <footer><a id="fullDownload" href="{download}">下载完整 MP4</a><a href="../../docs/media/arachne/{scene}/tutorial.zip" download>完整离线 CLI 跟练包</a><a href="../../docs/media/arachne/{scene}/player.html">原短片跟练</a></footer>
